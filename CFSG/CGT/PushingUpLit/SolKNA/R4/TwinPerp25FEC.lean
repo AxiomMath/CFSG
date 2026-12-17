@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -8,19 +10,10 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4.C2516
 
 open CFSG.ClassicalInvolution
 
-private theorem fec_exists_pow_two_pow_odd {Y : Type} [Group Y] [Finite Y] (c : Y) :
-    ∃ j : ℕ, Odd (orderOf (c ^ (2 ^ j))) := by
-  obtain ⟨k, m, hm, hk⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  have hpos : 0 < 2 ^ k := by positivity
-  have hdvd : 2 ^ k ∣ orderOf c := ⟨m, hk⟩
-  refine ⟨k, ?_⟩
-  rw [orderOf_pow_of_dvd hpos.ne' hdvd, hk, Nat.mul_div_cancel_left m hpos]
-  exact hm
-
 private theorem fec_exists_pow_mem {Y : Type} [Group Y] [Finite Y] (C K : Subgroup Y)
     (hK : ∀ x ∈ C, Odd (orderOf x) → x ∈ K) {c : Y} (hc : c ∈ C) :
     ∃ j : ℕ, c ^ (2 ^ j) ∈ K := by
-  obtain ⟨j, hj⟩ := fec_exists_pow_two_pow_odd c
+  obtain ⟨j, hj⟩ := exists_odd_pow c
   exact ⟨j, hK _ (pow_mem hc _) hj⟩
 
 private theorem fec_index_eq_two_pow {G : Type} [Group G] [Finite G] (K : Subgroup G) [K.Normal]
@@ -49,11 +42,6 @@ private theorem fec_mem_of_odd_orderOf {G : Type} [Group G] [Finite G] (N : Subg
       exact absurd hodd (by decide)
   rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
   exact h3
-
-private theorem fec_orderOf_conj {Y : Type} [Group Y] (c n : Y) :
-    orderOf (c * n * c⁻¹) = orderOf n := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj c) n
-  rwa [MulAut.conj_apply] at h
 
 private theorem fec_odd_index_subgroupOf {Y : Type} [Group Y] [Finite Y] (S₁ : Sylow 2 Y)
     {C : Subgroup Y} (hSC : (S₁ : Subgroup Y) ≤ C) :
@@ -192,7 +180,7 @@ theorem odd_mem_oddCoreIn_of_normal {Y : Type} [Group Y] [Finite Y] (S₁ : Sylo
   have hkey : ∀ c ∈ C, ∀ n ∈ S, c * n * c⁻¹ ∈ S := by
     intro c hc n hn
     obtain ⟨hnD, hnodd⟩ := (hSmem n).mp hn
-    exact (hSmem _).mpr ⟨hDn c hc n hnD, by rw [fec_orderOf_conj]; exact hnodd⟩
+    exact (hSmem _).mpr ⟨hDn c hc n hnD, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact hnodd⟩
   have hnorm : C ≤ Subgroup.normalizer (S : Set Y) := by
     intro c hc
     rw [Subgroup.mem_normalizer_iff]

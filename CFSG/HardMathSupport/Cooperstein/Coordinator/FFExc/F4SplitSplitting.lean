@@ -60,7 +60,7 @@ theorem s3K_apply (j : Ix) :
 theorem fT_eq (x : Fin e6Data.d →₀ K) : fT K x = x i12 + x i13 + x i14 := by
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add f g hf hg => rw [map_add, hf, hg]; simp only [Finsupp.add_apply]; ring
+  | add f g hf hg => rw [map_add, hf, hg]; simp only [add_apply]; ring
   | single j c =>
     have h : fT K (Finsupp.single j c) = c * s3K K j := by
       simp [fT, Finsupp.linearCombination_single]
@@ -72,7 +72,7 @@ theorem fT_eq (x : Fin e6Data.d →₀ K) : fT K x = x i12 + x i13 + x i14 := by
       · simp [h13]
       · by_cases h14 : j.val = 14
         · simp [h14]
-        · simp [h12, h13, h14]
+        · simp [h12, h13, h14, Ne.symm h12, Ne.symm h13, Ne.symm h14]
 
 theorem commSub_le_ker : commSub hV K ≤ LinearMap.ker (fT K) := by
   refine iSup₂_le fun g hg => ?_
@@ -98,15 +98,15 @@ theorem rho_gen_one (k : ℕ) (hk : k < 72) :
 theorem col_apply (k : ℕ) (hk : k < 72) (a i : Ix) :
     (hV.endo K (gen hV K (e6root k) 1) (Finsupp.single a (1 : K)) -
         Finsupp.single a (1 : K)) i = cast2 K ((Gm2 k - 1) i a) := by
-  rw [Finsupp.sub_apply]
+  rw [sub_apply]
   have h := congrFun (coe_endo hV (gen hV K (e6root k) 1) (Finsupp.single a (1 : K))) i
-  rw [Finsupp.single_eq_pi_single] at h
+  rw [Finsupp.coe_single] at h
   rw [h, Matrix.mulVec_single_one, rho_gen_one hV k hk]
   simp only [Matrix.sub_apply, Matrix.one_apply, Finsupp.single_apply, map_sub]
   by_cases h : a = i
   · subst h
     simp
-  · simp [h, Ne.symm h]
+  · simp [Ne.symm h]
 
 theorem isRoot_e6root {k : ℕ} (hk : k < 72) : IsRoot Tag.E6 (e6root k) :=
   RootCertificate.isRoot_root Tag.E6.rootCertificate_check k hk
@@ -121,7 +121,7 @@ theorem single_mem_commSub (b : Ix) (hb : ¬ (b.val = 12 ∨ b.val = 13 ∨ b.va
   rw [col_apply hV _ hk, hcol, Finsupp.single_apply]
   by_cases hi : i = b
   · subst hi; simp
-  · simp [hi, Ne.symm hi]
+  · simp [hi]
 
 abbrev i10 : Ix := ⟨10, by decide⟩
 
@@ -135,15 +135,15 @@ theorem single_i12_add_i13_mem_commSub :
   have h10 := single_mem_commSub hV (K := K) i10 (by decide)
   convert sub_mem h h10 using 1
   ext i
-  rw [Finsupp.sub_apply, col_apply hV _ (by decide), hcol]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Fin.ext_iff]
+  rw [sub_apply, col_apply hV _ (by decide), hcol]
+  simp only [add_apply, Finsupp.single_apply, Fin.ext_iff]
   by_cases h10 : i.val = 10
   · simp [h10]
   · by_cases h12 : i.val = 12
     · simp [h12]
     · by_cases h13 : i.val = 13
       · simp [h13]
-      · simp [h10, h12, h13, Ne.symm h10, Ne.symm h12, Ne.symm h13]
+      · simp [h10, h12, h13]
 
 theorem single_i13_add_i14_mem_commSub :
     Finsupp.single i13 (1 : K) + Finsupp.single i14 (1 : K) ∈ commSub hV K := by
@@ -153,15 +153,15 @@ theorem single_i13_add_i14_mem_commSub :
   have h11 := single_mem_commSub hV (K := K) i11 (by decide)
   convert sub_mem h h11 using 1
   ext i
-  rw [Finsupp.sub_apply, col_apply hV _ (by decide), hcol]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Fin.ext_iff]
+  rw [sub_apply, col_apply hV _ (by decide), hcol]
+  simp only [add_apply, Finsupp.single_apply, Fin.ext_iff]
   by_cases h11 : i.val = 11
   · simp [h11]
   · by_cases h13 : i.val = 13
     · simp [h13]
     · by_cases h14 : i.val = 14
       · simp [h14]
-      · simp [h11, h13, h14, Ne.symm h11, Ne.symm h13, Ne.symm h14]
+      · simp [h11, h13, h14]
 
 theorem ker_le_of_targets (W : Submodule K (Fin e6Data.d →₀ K))
     (h1 : ∀ b : Ix, ¬ (b.val = 12 ∨ b.val = 13 ∨ b.val = 14) → Finsupp.single b (1 : K) ∈ W)
@@ -175,7 +175,7 @@ theorem ker_le_of_targets (W : Submodule K (Fin e6Data.d →₀ K))
     x i14 • (Finsupp.single i13 1 + Finsupp.single i14 1) with hy
   have hy12 : y i12 = 0 := by simp [hy, Fin.ext_iff]
   have hy13 : y i13 = 0 := by
-    simp only [hy, Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.add_apply, Finsupp.single_apply,
+    simp only [hy, sub_apply, smul_apply, add_apply, Finsupp.single_apply,
       Fin.ext_iff]
     simp
     linear_combination hx + (-(x i12 + x i14)) * h2'

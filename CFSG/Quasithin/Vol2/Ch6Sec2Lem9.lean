@@ -37,7 +37,7 @@ theorem conj_mem_ZS_of_fix {x z : G} (hxV : x ∈ Subgroup.normalizer (V : Set G
     rw [D.conj_apply]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     show x * z * x⁻¹ = z
     rw [hxz, mul_inv_cancel_right]
   have hyx : x * y * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hxV y).mp hy.1
@@ -46,7 +46,7 @@ theorem conj_mem_ZS_of_fix {x z : G} (hxV : x ∈ Subgroup.normalizer (V : Set G
       (c / c₀) • Multiplicative.toAdd (D.E ⟨z, hz.1⟩) := by
     rw [hc, hc₀, smul_smul, div_mul_cancel₀ c hc₀0]
   have e2 : (⟨x * y * x⁻¹, hyx⟩ : ↥V) = conjAct V ⟨x, hxV⟩ ⟨y, hy.1⟩ :=
-    Subtype.ext (by rw [conjAct_apply_coe])
+    Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe])
   rw [e2, ← D.conj_apply, e1, hσ, hxz', hc₀, smul_smul]
 
 theorem mem_normalizer_ZS_of_fix {x z : G} (hxV : x ∈ Subgroup.normalizer (V : Set G))
@@ -84,7 +84,7 @@ theorem stmt6_2_9 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2) (h614
   have hNV := h.normalizer_V_le h432
   have hHN : H ≤ Subgroup.normalizer (Z : Set G) := Subgroup.centralizer_le_normalizer _
   have hVH : V ≤ H := fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw =>
-    B2F.isElemAbelian_comm h.toHyp611.isElemAbelian (hZV hw) hv
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian (hZV hw) hv
   have hKH : K ≤ H :=
     conjClosure_le fun a ha v hv => H.mul_mem (H.mul_mem ha (hVH hv)) (H.inv_mem ha)
   have key : ∀ x ∈ H, x ∈ Subgroup.normalizer (V : Set G) →

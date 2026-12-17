@@ -2,11 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Data
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3P45
-public import Certificates.Certificate2007
-public import Certificates.Certificate2012
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
-public import Certificates.Certificate2015
+import CFSG.Shared.Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -24,11 +20,11 @@ noncomputable def q3Data {K₀ : Type} [Group K₀] (e : K₀ ≃* QP45.original
   have hP : M.P = QP45.originalSubgroup := (exists_model e).choose_spec.1
   have hA : M.A = QA45.originalSubgroup := (exists_model e).choose_spec.2
   have hK : Nat.card K₀ = 2 ^ 6 * 405 := by
-    rw [Nat.card_congr e.toEquiv, card_P]
+    rw [Nat.card_congr e.toEquiv, OddStandard.SmallF3.Omega.card_QP45]
     norm_num
   exact
     { M := M
-      PA := by rw [hP, hA]; exact P_le_A
+      PA := by rw [hP, hA]; exact CertificateChecks.KernelSpor.PSp45.c6129P_le_A
       cent := by rw [hP, hA]; exact cent_triv
       card := by rw [hP, hA]; exact card_A_eq
       m := 405

@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.HallLiftThroughNormalPi
 import CFSG.FeitThompson.Foundations.CoprimeSubgroupInConjugateComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -35,7 +36,7 @@ theorem exists_normal_isMulCommutative_natCard_eq_pow (G : Type*) [Group G] [Fin
   obtain ⟨N, hN, _, _, _, _, ⟨e⟩⟩ := exists_minimal_normal_ne_bot_nonempty_mulEquiv (G := G)
   obtain ⟨hNn, hNb, -⟩ := minimal_normal_ne_bot_iff.1 hN
   obtain ⟨p, d, hp, hd, hcard⟩ := exists_prime_card_eq_pow_of_minimal_normal_ne_bot hN
-  exact ⟨N, hNn, isMulCommutative_of_mulEquiv e, p, d, hNb, hp, by omega, hcard⟩
+  exact ⟨N, hNn, Proofs.isMulComm_of_mulEquiv e, p, d, hNb, hp, by omega, hcard⟩
 
 theorem IsHallSubgroup.map_equiv {H : Subgroup G} (hH : IsHallSubgroup π H) (e : G ≃* G') :
     IsHallSubgroup π (H.map (e : G →* G')) where
@@ -86,7 +87,7 @@ private theorem exists_isHallSubgroup_ge_aux (n : ℕ) :
     have hAN : Nat.card ↥A = Nat.card ↥N :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNL).toEquiv
     have _iAc : IsMulCommutative ↥A :=
-      isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNL)
+      Proofs.isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNL)
     have hcardL : Nat.card ↥L = Nat.card ↥N * Nat.card ↥J := by
       rw [hL]
       have := natCard_comap_of_surjective (f := q) (QuotientGroup.mk'_surjective N) J

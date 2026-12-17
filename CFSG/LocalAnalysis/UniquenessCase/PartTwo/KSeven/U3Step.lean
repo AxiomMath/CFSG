@@ -168,11 +168,6 @@ private theorem ksu3s_isPerfect_of_simple_nonabelian {J : Type} [Group J] (F : S
     exact hab (isMulCommutative_iff.mp ((commutator_eq_bot_iff ↥F).mp h) a b)
   · exact h
 
-private theorem ksu3s_commutator_eq_self {J : Type} [Group J] (F : Subgroup J)
-    (hperf : Group.IsPerfect ↥F) : ⁅F, F⁆ = F := by
-  rw [← Subgroup.map_subtype_commutator F, Group.isPerfect_def.mp hperf, Subgroup.map_top,
-    Subgroup.range_subtype]
-
 end Helpers
 
 theorem u3_stepConcl_zpowers {p f : ℕ} {K : Type} [Field K]

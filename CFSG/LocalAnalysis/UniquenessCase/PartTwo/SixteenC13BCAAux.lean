@@ -10,20 +10,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c13bcA_mem_stabSub_of_map_eq {T : Type*} [CommGroup T] {W : Subgroup T}
-    {e : MulAut T} (h : W.map e.toMonoidHom = W) : e ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := e.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rwa [h] at hu'
-
 theorem s16c13bcA_wBar_isPGroup (D : Data G) {V : Subgroup G} (hV : IsElemAbelian 2 V) :
     IsPGroup 2 ↥(barSub ⊥ V hV (E3.wClos V D.k D.T)) :=
   s15_LP_isPGroup_barSub hV

@@ -31,11 +31,6 @@ theorem restrictHom_apply {G : Type*} [Group G] (K : Subgroup G) (A : Subgroup (
     (hA : ∀ β ∈ A, ∀ x ∈ K, β x ∈ K) (β : A) (x : K) :
     ((restrictHom K A hA β x : K) : G) = (β : MulAut G) x := rfl
 
-theorem conj_mul_eq {G : Type*} [Group G] (φ : MulAut G) (g : G) :
-    MulAut.conj g * φ = φ * MulAut.conj (φ⁻¹ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 end JROut
 
 open JROut in

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOffenderDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCentralQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -45,76 +49,6 @@ theorem toUnits_le_iff {L₀ A₀ : Subgroup (W ≃ₗ[ZMod 2] W)} :
 theorem supEquiv_val (L₀ A₀ : Subgroup (W ≃ₗ[ZMod 2] W)) (y : ↥(L₀ ⊔ A₀)) :
     ((supEquiv L₀ A₀ y : ↥(toUnits L₀ ⊔ toUnits A₀)) : (Module.End (ZMod 2) W)ˣ) =
       (unitsEquiv (ZMod 2) W).symm (y : W ≃ₗ[ZMod 2] W) := rfl
-
-theorem isPerfect_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (h : Group.IsPerfect A) :
-    Group.IsPerfect B := by
-  rw [Group.isPerfect_def, _root_.commutator_def]
-  have h1 : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ := by
-    rw [← _root_.commutator_def]; exact Group.isPerfect_def.1 h
-  calc ⁅(⊤ : Subgroup B), (⊤ : Subgroup B)⁆
-      = ⁅(⊤ : Subgroup A).map e.toMonoidHom, (⊤ : Subgroup A).map e.toMonoidHom⁆ := by
-        rw [Subgroup.map_top_of_surjective _ e.surjective]
-    _ = (⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆).map e.toMonoidHom :=
-        (Subgroup.map_commutator _ _ _).symm
-    _ = ⊤ := by rw [h1, Subgroup.map_top_of_surjective _ e.surjective]
-
-theorem center_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have ha' := Subgroup.mem_center_iff.mp (show a ∈ Subgroup.center A from ha)
-    refine Subgroup.mem_center_iff.mpr fun g => ?_
-    obtain ⟨x, rfl⟩ := e.surjective g
-    simp only [MulEquiv.coe_toMonoidHom, ← map_mul]
-    rw [ha' x]
-  · intro hb
-    have hb' := Subgroup.mem_center_iff.mp hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    refine Subgroup.mem_center_iff.mpr fun g => ?_
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hb' (e g)
-
-theorem isIrreducible_iff_invariant {G k V : Type*} [Monoid G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) : ρ.IsIrreducible ↔ Nontrivial V ∧
-    ∀ U : Submodule k V, (∀ g, ∀ u ∈ U, ρ g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
-  constructor
-  · intro h
-    refine ⟨?_, fun U hU => ?_⟩
-    · by_contra hv
-      rw [not_nontrivial_iff_subsingleton] at hv
-      exact bot_ne_top (α := Subrepresentation ρ)
-        (Subrepresentation.toSubmodule_injective (Subsingleton.elim _ _))
-    · rcases h.eq_bot_or_eq_top (⟨U, fun g _ hv => hU g _ hv⟩ : Subrepresentation ρ) with h1 | h1
-      · exact Or.inl (congrArg Subrepresentation.toSubmodule h1)
-      · exact Or.inr (congrArg Subrepresentation.toSubmodule h1)
-  · rintro ⟨hv, h⟩
-    have hnt : Nontrivial (Subrepresentation ρ) := by
-      refine ⟨⊥, ⊤, fun h' => ?_⟩
-      obtain ⟨x, y, hxy⟩ := hv
-      have h1 : (⊥ : Subrepresentation ρ).toSubmodule = (⊤ : Subrepresentation ρ).toSubmodule :=
-        congrArg Subrepresentation.toSubmodule h'
-      have h2 : (⊥ : Submodule k V) = ⊤ := h1
-      have h3 : x - y ∈ (⊥ : Submodule k V) := h2 ▸ Submodule.mem_top
-      exact hxy (sub_eq_zero.mp ((Submodule.mem_bot k).mp h3))
-    refine ⟨fun Z => ?_⟩
-    rcases h Z.toSubmodule (fun g u hu => Z.apply_mem_toSubmodule g hu) with h1 | h1
-    · exact Or.inl (Subrepresentation.toSubmodule_injective h1)
-    · exact Or.inr (Subrepresentation.toSubmodule_injective h1)
-
-theorem forall_toUnits_iff (A₀ : Subgroup (W ≃ₗ[ZMod 2] W)) (w : W) :
-    (∀ a ∈ toUnits A₀, a.val w = w) ↔ ∀ b ∈ A₀, b w = w := by
-  constructor
-  · intro h b hb
-    have hmem : (unitsEquiv (ZMod 2) W).symm b ∈ toUnits A₀ := by
-      show unitsEquiv (ZMod 2) W ((unitsEquiv (ZMod 2) W).symm b) ∈ A₀
-      rw [MulEquiv.apply_symm_apply]
-      exact hb
-    have := h _ hmem
-    rwa [← unitsEquiv_apply, MulEquiv.apply_symm_apply] at this
-  · intro h a ha
-    exact h _ ha
 
 theorem natCard_fixed_toUnits (A₀ : Subgroup (W ≃ₗ[ZMod 2] W)) :
     Nat.card {w : W // ∀ a ∈ toUnits A₀, a.val w = w} =
@@ -180,14 +114,14 @@ theorem central_quotient_SL2_alternatives_GL
         (NaturalAlt L₀ A₀ θ ∨ DeletedAlt n L₀ A₀ θ) ∧
         weight (MonoidHom.id (W ≃ₗ[ZMod 2] W)) A₀ = Nat.card W := by
   classical
-  have hcenmap := center_map_equiv (toUnitsEquiv L₀)
+  have hcenmap := center_map_mulEquiv (toUnitsEquiv L₀)
   let αU : (↥(toUnits L₀) ⧸ Subgroup.center ↥(toUnits L₀)) ≃* SL(2, F) :=
     (QuotientGroup.congr (Subgroup.center ↥(toUnits L₀)) (Subgroup.center ↥L₀)
       (toUnitsEquiv L₀) hcenmap).trans α₀
   have : CFSG.IsElementaryAbelian 2 ↥(toUnits A₀) :=
-    isElementaryAbelian_of_equiv (toUnitsEquiv A₀) inferInstance
+    Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (toUnitsEquiv A₀) inferInstance
   have hirrU : (repOfSubgroup (toUnits L₀)).IsIrreducible := by
-    rw [isIrreducible_iff_invariant]
+    rw [SL2Modules.isIrreducible_iff]
     refine ⟨hirr.1, fun U hU => hirr.2 U (fun x hx u hu => ?_)⟩
     have hmem : (unitsEquiv (ZMod 2) W).symm x ∈ toUnits L₀ := by
       show unitsEquiv (ZMod 2) W ((unitsEquiv (ZMod 2) W).symm x) ∈ L₀

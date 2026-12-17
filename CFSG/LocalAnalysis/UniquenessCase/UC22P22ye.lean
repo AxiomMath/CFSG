@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ya
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21p
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,9 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open Subgroup
 
 namespace P22y
-
-theorem commutator_self_le {A : Type} [Group A] (K : Subgroup A) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.2 fun _ ha _ hb => K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
 
 theorem card_commutator_of_card_six {H : Type} [Group H] [Finite H] (h6 : Nat.card H = 6)
     (hZ : Subgroup.center H = ⊥) : Nat.card ↥(⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ : Subgroup H) = 3 := by
@@ -64,13 +63,6 @@ theorem card_commutator_factor {A : Type} [Group A] [Finite A] (K : Subgroup A) 
   rw [← hmap, Subgroup.card_map_of_injective K.subtype_injective]
   exact card_commutator_of_card_six h6 hZ
 
-theorem card_iSup_of_iSupIndep {A : Type} [Group A] {ι : Type} [Fintype ι] {T : ι → Subgroup A}
-    (hcomm : Pairwise fun i j => ∀ x y : A, x ∈ T i → y ∈ T j → Commute x y) (hind : iSupIndep T) :
-    Nat.card ↥(⨆ i, T i) = ∏ i, Nat.card ↥(T i) := by
-  have hinj := Subgroup.injective_noncommPiCoprod_of_iSupIndep (hcomm := hcomm) hind
-  have hr : (Subgroup.noncommPiCoprod hcomm).range = ⨆ i, T i := Subgroup.noncommPiCoprod_range
-  rw [← hr, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_pi]
-
 end P22y
 
 open P22y
@@ -91,7 +83,7 @@ theorem uc22p22ye_three_lt_pRank (D : Data G) (Ch : Choice2011 G) (h51 : S22_5_1
     intro k
     obtain ⟨n, hn, -⟩ := hcl k
     exact card_commutator_factor (Nb k) ((hmemS k).1 k.2) (center_eq_bot_of_isL2Ev hn)
-  have hTle : ∀ k : ↥S, T k ≤ Nb k := fun k => commutator_self_le (Nb k)
+  have hTle : ∀ k : ↥S, T k ≤ Nb k := fun k => sd_commutator_self_le (Nb k)
   set X : Subgroup (MBar D.M D.U) := ⨆ k : ↥S, T k with hX
   have hXn : X.Normal := by
     refine ⟨fun x hx g => ?_⟩

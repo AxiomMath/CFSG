@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4B3Two
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4B3Defs
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 

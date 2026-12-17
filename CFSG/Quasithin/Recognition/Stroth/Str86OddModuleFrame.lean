@@ -43,7 +43,7 @@ theorem str86_imageS_props {L1 L2 S : Subgroup G} {m : ℕ}
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp ha
     obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp ht
     have hxmem : (s * s : ↥H) ∈ CFSG.Open.pCore 2 ↥H := by
-      rw [F1.mem_pCore_iff_coe, str86_pCoreOf_u3H hF.toW]
+      rw [A38c8.mem_pCore_iff_coe', str86_pCoreOf_u3H hF.toW]
       simpa using str86_sq_mem_q2 hF.toW hSB hm hL2 (Subgroup.mem_subgroupOf.mp hs)
     have hmk : (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H)) (s * s : ↥H) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr hxmem

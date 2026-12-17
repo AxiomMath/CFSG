@@ -8,59 +8,59 @@ namespace CFSG.OddStandard.AltStdSec
 
 open Equiv Subgroup
 
-theorem rootFive_orderOf {n : ℕ} {c : Perm (Fin n)} (hc : c.IsCycle) (h5 : c.support.card = 5) :
+theorem rootFive_orderOf {n : ℕ} {c : Perm (Fin n)} (hc : c.IsCycle) (h5 : c.supportFinset.card = 5) :
     orderOf c = 5 := by
   rw [hc.orderOf, h5]
 
-theorem rootFive_sign {n : ℕ} {c : Perm (Fin n)} (hc : c.IsCycle) (h5 : c.support.card = 5) :
+theorem rootFive_sign {n : ℕ} {c : Perm (Fin n)} (hc : c.IsCycle) (h5 : c.supportFinset.card = 5) :
     Perm.sign c = 1 := by
   rw [hc.sign, h5]
   decide
 
 theorem rootFive_mem_zpowers_of_commute {n : ℕ} {c g : Perm (Fin n)} (hc : c.IsCycle)
-    (hg : g * c = c * g) (hfix : ∀ i, i ∉ c.support → g i = i) : g ∈ zpowers c := by
+    (hg : g * c = c * g) (hfix : ∀ i, i ∉ c.supportFinset → g i = i) : g ∈ zpowers c := by
   obtain ⟨hinv, hmem⟩ := (hc.commute_iff).1 hg
   have h1 : Perm.ofSubtype (g.subtypePerm hinv) = g :=
     Perm.ofSubtype_subtypePerm hinv fun x hx => by_contra fun hxs => hx (hfix x hxs)
   rwa [h1] at hmem
 
 theorem rootFive_isCycle_of_orderOf {n : ℕ} {σ : Perm (Fin n)} {F : Finset (Fin n)}
-    (hF : F.card = 6) (hσ : orderOf σ = 5) (hs : σ.support ⊆ F) :
-    σ.IsCycle ∧ σ.support.card = 5 := by
-  have hdvd : 5 ∣ σ.support.card :=
+    (hF : F.card = 6) (hσ : orderOf σ = 5) (hs : σ.supportFinset ⊆ F) :
+    σ.IsCycle ∧ σ.supportFinset.card = 5 := by
+  have hdvd : 5 ∣ σ.supportFinset.card :=
     rootSupp_dvd_support_card_of_orderOf_prime (by norm_num) hσ
   have hne : σ ≠ 1 := by
     rintro rfl
     simp at hσ
-  have hpos : σ.support.card ≠ 0 := fun h => hne (Perm.card_support_eq_zero.1 h)
-  have hle : σ.support.card ≤ 6 := hF ▸ Finset.card_le_card hs
-  have h5 : σ.support.card = 5 := by omega
+  have hpos : σ.supportFinset.card ≠ 0 := fun h => hne (Perm.card_supportFinset_eq_zero.1 h)
+  have hle : σ.supportFinset.card ≤ 6 := hF ▸ Finset.card_le_card hs
+  have h5 : σ.supportFinset.card = 5 := by omega
   refine ⟨Perm.isCycle_of_prime_order (by rw [hσ]; norm_num) ?_, h5⟩
   omega
 
-theorem rootFive_swap_comm {n : ℕ} {c : Perm (Fin n)} {u v : Fin n} (hu : u ∉ c.support)
-    (hv : v ∉ c.support) : swap u v * c = c * swap u v := by
+theorem rootFive_swap_comm {n : ℕ} {c : Perm (Fin n)} {u v : Fin n} (hu : u ∉ c.supportFinset)
+    (hv : v ∉ c.supportFinset) : swap u v * c = c * swap u v := by
   refine (Perm.Disjoint.commute fun x => ?_)
   by_cases hxu : x = u
   · right
     rw [hxu]
-    exact Perm.notMem_support.1 hu
+    exact Perm.notMem_supportFinset_iff.1 hu
   by_cases hxv : x = v
   · right
     rw [hxv]
-    exact Perm.notMem_support.1 hv
+    exact Perm.notMem_supportFinset_iff.1 hv
   · left
     exact swap_apply_of_ne_of_ne hxu hxv
 
 theorem rootFive_exists_even_conj {n : ℕ} (hn : 12 ≤ n) {c c' : Perm (Fin n)}
-    (hc : c.IsCycle) (hc5 : c.support.card = 5) (hc' : c'.IsCycle) (hc'5 : c'.support.card = 5) :
+    (hc : c.IsCycle) (hc5 : c.supportFinset.card = 5) (hc' : c'.IsCycle) (hc'5 : c'.supportFinset.card = 5) :
     ∃ σ : Perm (Fin n), Perm.sign σ = 1 ∧ σ * c * σ⁻¹ = c' := by
   have hct : c.cycleType = c'.cycleType := by
     rw [hc.cycleType, hc'.cycleType, hc5, hc'5]
   obtain ⟨σ₀, hσ₀⟩ := isConj_iff.1 (Perm.isConj_iff_cycleType_eq.2 hct)
   rcases Int.units_eq_one_or (Perm.sign σ₀) with h | h
   · exact ⟨σ₀, h, hσ₀⟩
-  · have hcard : 1 < (c'.support)ᶜ.card := by
+  · have hcard : 1 < (c'.supportFinset)ᶜ.card := by
       rw [Finset.card_compl, Fintype.card_fin, hc'5]
       omega
     obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.1 hcard
@@ -75,12 +75,12 @@ theorem rootFive_exists_even_conj {n : ℕ} (hn : 12 ≤ n) {c c' : Perm (Fin n)
         _ = c' := by rw [hcomm, mul_inv_cancel_right]
 
 theorem rootFive_exists_cycle_in {n : ℕ} {F : Finset (Fin n)} (hF : 5 ≤ F.card) :
-    ∃ c : Perm (Fin n), c.IsCycle ∧ c.support.card = 5 ∧ c.support ⊆ F := by
+    ∃ c : Perm (Fin n), c.IsCycle ∧ c.supportFinset.card = 5 ∧ c.supportFinset ⊆ F := by
   obtain ⟨T, hTF, hT⟩ := Finset.exists_subset_card_eq hF
   have hnd : T.toList.Nodup := T.nodup_toList
   have hlen : T.toList.length = 5 := by rw [Finset.length_toList, hT]
-  have hsupp : (T.toList.formPerm).support = T := by
-    rw [List.support_formPerm_of_nodup _ hnd (fun x h => by rw [h] at hlen; simp at hlen),
+  have hsupp : (T.toList.formPerm).supportFinset = T := by
+    rw [List.supportFinset_formPerm_of_nodup _ hnd (fun x h => by rw [h] at hlen; simp at hlen),
       Finset.toList_toFinset]
   refine ⟨T.toList.formPerm, List.isCycle_formPerm hnd (by omega), ?_, ?_⟩
   · rw [hsupp, hT]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TA3M
 public import CFSG.GH74.Uniqueness.SU.SU13TA3Rec
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,7 +51,7 @@ theorem mpart10_of_recognition [Finite H] (hR1 : Recog1) (hR2 : Recog2) (hπ : T
     exact ⟨⟨q, Qh_le_M0 hπ c hq⟩, hq, hqO⟩
   have hy1 : y ∉ O.subgroupOf (M0 c) := fun h => by
     have hodd : Odd (orderOf c.t) :=
-      TwoCover.odd_orderOf_of_mem_isPGroup_three hO3 (Subgroup.mem_subgroupOf.mp h)
+      odd_orderOf_of_mem_isPGroup_three hO3 (Subgroup.mem_subgroupOf.mp h)
     have h2 : orderOf c.t = 2 := (c.elts hπ hz hz1).t_ord
     rw [h2] at hodd
     exact absurd hodd (by decide)

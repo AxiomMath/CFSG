@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSplitSp4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -33,36 +38,8 @@ theorem le_of_isPerfect_of_commutators {G : Type*} [Group G] {H N K : Subgroup G
   rw [commutatorElement_def]
   exact h x hx y hy
 
-theorem congr_conj_conj {G : Type*} [Group G] (g z : G) :
-    MulAut.congr (MulAut.conj g) (MulAut.conj z) = MulAut.conj (g * z * g⁻¹) := by
-  ext x
-  show (MulAut.conj g) ((MulAut.conj z) ((MulAut.conj g).symm x)) = _
-  rw [MulAut.conj_symm_apply, MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
 section G2
 
-
-theorem isSimpleGroup_adjointGroup_of_perfect (τ : Tag) (k : Type) [Field k] [Finite k]
-    (hperf : Group.IsPerfect (adjointGroup τ k)) : IsSimpleGroup (adjointGroup τ k) := by
-  have hnc := (opposite_simple_root_noncommutativity τ k).2.2.1
-  have : Nontrivial (adjointGroup τ k) := by
-    obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨⟨a * b, b * a, hab⟩⟩
-  have hZ : Subgroup.center (adjointGroup τ k) = ⊥ := center_adjointGroup_eq_bot
-  refine IsSimpleGroup.mk fun M hM => ?_
-  by_cases hbot : M = ⊥
-  · exact Or.inl hbot
-  · right
-    have hnot : ¬ M ≤ Subgroup.center (adjointGroup τ k) := by
-      rw [hZ]
-      exact fun h => hbot (le_bot_iff.1 h)
-    have hsolv := (noncentral_normal_solvable_quotient τ k M hnot).2.1
-    by_contra htop
-    have : Nontrivial (adjointGroup τ k ⧸ M) := by
-      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-      exact htop
-    exact Group.IsPerfect.not_isSolvable _ hsolv
 
 theorem CfgSEps.false_of_autFix_g2 {S : Type} [Group S] [Finite S] {A : Subgroup (MulAut S)}
     {σ : MulAut S} {K : Subgroup S} (hc : CfgSEps S A σ K) {k : Type} [Field k] [Finite k]
@@ -83,13 +60,13 @@ theorem CfgSEps.false_of_autFix_g2 {S : Type} [Group S] [Finite S] {A : Subgroup
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
-    have hCs : IsSimpleGroup (adjointGroup .G2 k) := isSimpleGroup_adjointGroup_of_perfect .G2 k
+    have hCs : IsSimpleGroup (adjointGroup .G2 k) := Ronan148L.isSimpleGroup_adjointGroup_of_isPerfect .G2 k
       (CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card k hk3)
     have hna : ∃ a b : adjointGroup .G2 k, a * b ≠ b * a :=
       (opposite_simple_root_noncommutativity .G2 k).2.2.1
     obtain ⟨hq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna
     have hcube := hc.isTypeEpsCube_of_le hc.le_autFix le_rfl
-      (CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm hq) (center_eq_bot_of_mulEquiv eC hZ)
+      (CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm hq) (GorensteinWalter.center_eq_bot_of_mulEquiv eC hZ)
     exact not_isTypeEpsCube_of_card_g2_even hm hcardC hcube
 
 theorem noCfgSEps_adjointG2 {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
@@ -109,7 +86,7 @@ theorem noCfgSEps_adjointG2 {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.
   have hα3 : α ^ 3 = 1 := hc.pow_three
   by_cases hin : IsInnerAut α
   · obtain ⟨z, rfl⟩ := hin
-    have hinj := conj_injective_of_center_eq_bot hZT
+    have hinj := conj_inj_of_center_bot hZT
     have hz3 : z ^ 3 = 1 := hinj (by rw [map_pow, hα3, map_one])
     have hz1 : z ≠ 1 := fun h => hc.ne_one (by rw [h, map_one])
     obtain ⟨g, hg⟩ := Sec11.KS11Lie7Proof.g2ThreeConjSL2_holds F hchar3 h4 z hz3 hz1
@@ -146,10 +123,10 @@ theorem noCfgSEps_adjointG2 {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.
       have hSq : IsQuasisimple (g2ShortSL2 F) :=
         Sec11.KS11Lie4Proof.isQuasisimple_g2ShortSL2 h4
       have hSZ : Subgroup.center (g2ShortSL2 F) = ⊥ :=
-        center_eq_bot_of_mulEquiv ι.symm Sec19.Item19Res2Proof.center_sl2_eq_bot
+        GorensteinWalter.center_eq_bot_of_mulEquiv ι.symm center_SL2_eq_bot'
       have hcube := hc'.isTypeEpsCube_of_le hKS hSC hSq hSZ
       refine not_isTypeEpsCube_of_card_sl2_even (n := n) (by omega) ?_ hcube
-      rw [← Nat.card_congr ι.toEquiv, card_SL_two, hF]
+      rw [← Nat.card_congr ι.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hF]
   ·
     obtain ⟨φ, hφ, k, hαk⟩ := g2_order_three_field_descent hchar3 h4 hα3 hin
     obtain ⟨h3n, -⟩ := eq_frobenius_pow_of_orderOf_eq_three Nat.prime_two (by omega) hF hφ

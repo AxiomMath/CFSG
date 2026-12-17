@@ -5,6 +5,8 @@ import CFSG.Quasithin.Background.B69Num
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Quasithin.EmptyFaithful.T1515Concl
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -16,19 +18,6 @@ section Specific
 
 variable {X : Type} [Group X]
 
-theorem card_of_isAlt {k : ℕ} (hk : 2 ≤ k) (h : IsAlt k X) : Nat.card X = Nat.factorial k / 2 := by
-  obtain ⟨e⟩ := h
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr hk
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-
-theorem card_isAlt_six (h : IsAlt 6 X) : Nat.card X = 360 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-theorem card_isAlt_seven (h : IsAlt 7 X) : Nat.card X = 2520 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
 theorem card_isPSL_three_two_one (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
@@ -38,24 +27,17 @@ theorem card_isPSL_four_two_one (h : IsPSL 4 2 1 X) : Nat.card X = 20160 :=
 theorem card_isPSL_five_two_one (h : IsPSL 5 2 1 X) : Nat.card X = 9999360 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_five_two h
 
-theorem card_isPSU_three_three_one (h : IsPSU 3 3 1 X) : Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
 end Specific
 
 section Families
 
 variable {X : Type} [Group X]
 
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  have h2 : Even (2 ^ n) := (Nat.even_pow' (by omega)).mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h2 odd_one
-
 theorem famL2 {n : ℕ} (hn : 2 ≤ n) (h : IsPSL 2 2 n X) (hle : Nat.card X ≤ orderBound) :
     Nat.card X ∈ famOrders ∧ (Nat.card X = 20160 → IsPSL 3 2 2 X) := by
   have h1 := B69.card_psl_two_mul h
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 :=
-    Nat.coprime_two_left.mpr (odd_two_pow_sub_one (by omega))
+    Nat.coprime_two_left.mpr (odd_two_pow_sub_one' (by omega))
   rw [hg, mul_one] at h1
   have hn12 := l2_le h1 hle
   interval_cases n <;> norm_num at h1 <;>
@@ -74,7 +56,7 @@ theorem famU3 {n : ℕ} (hn : 2 ≤ n) (h : IsPSU 3 2 n X) (hle : Nat.card X ≤
 theorem famL3 {n : ℕ} (h : IsPSL 3 2 n X) (hle : Nat.card X ≤ orderBound) :
     Nat.card X ∈ famOrders ∧ (Nat.card X = 20160 → IsPSL 3 2 2 X) := by
   have hn1 : 1 ≤ n := h.1.2.1
-  have h1 := B69.card_psl_three_mul h
+  have h1 := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
   have hg : Nat.gcd 3 (2 ^ n - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   have hn4 := l3_le hg h1 hle
   interval_cases n <;> norm_num at h1 <;>

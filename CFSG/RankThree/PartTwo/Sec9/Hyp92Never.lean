@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec10.Item102
 public import CFSG.RankThree.PartTwo.Sec11.Item116Points
 public import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 public import CFSG.RankThree.PartTwo.Sec9.Steps
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.RankThree.PartTwo.Sec9.Notation
 
 public section
 
@@ -118,10 +120,6 @@ theorem isSylowOf_imageModTheta {L X Y : Subgroup G} (hXY : IsSylowOf 3 X Y) (hY
     exact hXY
   exact Sec12.IsSylowOf.map h1 _
 
-theorem exists_sylow_coe_eq {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup X} (h : IsSylowOf p P ⊤) : ∃ Q : Sylow p X, (Q : Subgroup X) = P :=
-  ⟨Sylow.ofCard P (by rw [h.card_eq, Subgroup.card_top]), Sylow.coe_ofCard _ _⟩
-
 end General
 
 section Hyp
@@ -167,13 +165,13 @@ theorem hyp92Never_of (h95 : Item95) (hNL : Hyp92NormalizerL) (hK1 : SLPiInndiag
   have haA := h.a_mem
   have ha3 : a ^ 3 = 1 := hexp a haA
   have haN := h.a_mem_normalizer
-  have hAR : A ≤ R := Sec10.le_of_hyp91 h.toHyp91
+  have hAR : A ≤ R := Sec11.Item1133Proof.le_R h.toHyp91
   have hHL := hNL G A c L a R n h
   have hc3 : ∀ g : G, (g * c * g⁻¹) ^ 3 = 1 := fun g => by
     rw [conj_pow, hexp c hcA, mul_one, mul_inv_cancel]
   have hCH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun x hx =>
-    Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [Subgroup.mem_centralizer_singleton_iff.mp hx, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c)
   have hLC : L ≤ Subgroup.centralizer ({c} : Set G) :=
@@ -244,8 +242,8 @@ theorem hyp92Never_of (h95 : Item95) (hNL : Hyp92NormalizerL) (hK1 : SLPiInndiag
     exact hK3 G L n hn h.isSLThreePiAt a haN ha3 h.inducesStdKind _ (hbar S hS) _
       (hρ3 z (hAL hzA) (hexp z hzA))
       (thetaQuotMulAut_apply_eq_of_commute (hAL hzA) (fun s hs => hzS s hs.1))
-  obtain ⟨S, hS, hAS⟩ := Sec11.exists_isSylowOf_ge hA3 (le_inf hACa hAC)
-  obtain ⟨E, hE, hSE⟩ := Sec11.exists_isSylowOf_ge hS.isPGroup (hS.le.trans inf_le_left)
+  obtain ⟨S, hS, hAS⟩ := Late.exists_sylow_three_ge hA3 (le_inf hACa hAC)
+  obtain ⟨E, hE, hSE⟩ := Late.exists_sylow_three_ge hS.isPGroup (hS.le.trans inf_le_left)
   have hE3 : IsPGroup 3 E := hE.isPGroup
   have hECc : E ≤ Cc := by
     by_contra hcon
@@ -261,7 +259,7 @@ theorem hyp92Never_of (h95 : Item95) (hNL : Hyp92NormalizerL) (hK1 : SLPiInndiag
         have hx : (⟨x, hxE⟩ : E) ∈ S.subgroupOf E := htop ▸ Subgroup.mem_top _
         exact (hS.le.trans inf_le_right) (Subgroup.mem_subgroupOf.mp hx)
       have hlt2 := Group.normalizerCondition_of_isNilpotent (G := E) _ hlt
-      obtain ⟨y', hy'N, hy'S⟩ := IsConcreteLE.exists_of_lt hlt2
+      obtain ⟨y', hy'N, hy'S⟩ := exists_mem_notMem_of_lt hlt2
       refine ⟨y', y'.2, fun s hs => ?_, fun hyc => hy'S ?_⟩
       · have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy'N) ⟨s, hSE hs⟩).mp
           (Subgroup.mem_subgroupOf.mpr hs)
@@ -283,9 +281,9 @@ theorem hyp92Never_of (h95 : Item95) (hNL : Hyp92NormalizerL) (hK1 : SLPiInndiag
     have hk' : y ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
     exact hyc (Subgroup.mem_centralizer_singleton_iff.mpr
       (Sec12.commute_of_conj_mem_zpowers hco hc'c hk'))
-  obtain ⟨P, hP, hEP⟩ := Sec11.exists_isSylowOf_ge hE3 (hECc.trans hCH)
+  obtain ⟨P, hP, hEP⟩ := Late.exists_sylow_three_ge hE3 (hECc.trans hCH)
   have hP3 : IsPGroup 3 P := hP.isPGroup
-  have hPC : P ≤ Cc := Sec11.le_centralizer_of_le_normalizer_zpowers hco hP3 hP.le
+  have hPC : P ≤ Cc := Sec12.le_centralizer_of_isPGroup hco hP3 hP.le
   have hAP : A ≤ P := hAS.trans (hSE.trans hEP)
   have hcP : c ∈ P := hAP hcA
   have haP : a ∈ P := hAP haA
@@ -311,7 +309,7 @@ theorem hyp92Never_of (h95 : Item95) (hNL : Hyp92NormalizerL) (hK1 : SLPiInndiag
   have hPG : IsSylowOf 3 P ⊤ := by
     refine Sec12.isSylowOf_of_normalizer_le hP le_top ?_
     rintro g ⟨-, hg⟩
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     refine hZP _ ((Subgroup.mem_normalizer_iff.mp hg c).mp hcP) (hc3 g) ?_
     intro x hx
     have h1 : g⁻¹ * x * g ∈ P := by
@@ -380,7 +378,7 @@ theorem hyp92Never_of (h95 : Item95) (hNL : Hyp92NormalizerL) (hK1 : SLPiInndiag
       mem_of_commute_of_maximal hAel hAmax (hc3 g) (fun x hx => hgcZ x (hSE (hAS hx)))
     have hEac : IsSylowOf 3 E (Ca ⊓ Cc) := hE.of_le (le_inf hE.le hECc) inf_le_left
     have hgcc := hkey g hgcA (hfix3 E hEac _ hgcA hgcZ)
-    have hgL := hHL (Sec10.mem_normalizer_zpowers_of_conj_mem hgcc)
+    have hgL := hHL (mem_normalizer_zpowers hgcc)
     refine ⟨⟨a, haN⟩⁻¹ * (⟨g, hgL⟩⁻¹ * ⟨a, haN⟩ * ⟨g, hgL⟩), ?_, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap, map_mul, map_mul, map_mul, map_inv, map_inv]
     have h1 := hDc α⁻¹ (ρ ⟨g, hgL⟩)⁻¹

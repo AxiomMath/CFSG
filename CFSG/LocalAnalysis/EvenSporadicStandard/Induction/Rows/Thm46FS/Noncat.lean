@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.EvenCoverStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpKill
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -27,22 +28,9 @@ theorem suzCentralTwo_of_centralTwoBound (h : CentralTwoBound) : SuzCentralTwo :
 
 section Noncat
 
-theorem catalog_of_oddLieType {X : Type} [Group X] (h : OddLieType X) :
-    CFSG.Blueprint.Catalog X := by
-  obtain ⟨t, n, p, f, -, -, -, hm⟩ := h
-  exact lieModel_catalog X t n p f hm
-
 theorem catalog_of_alt {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n)
     (e : X ≃* alternatingGroup (Fin n)) : CFSG.Blueprint.Catalog X :=
   Or.inr (Or.inl ⟨n, hn, ⟨e⟩⟩)
-
-theorem catalog_of_isSporadic {X : Type} [Group X] {s : TauCeti.SporadicName}
-    (h : IsSporadic X s) : CFSG.Blueprint.Catalog X :=
-  Or.inr (Or.inr (Or.inr (Or.inr ⟨s, h⟩)))
-
-theorem catalog_of_evenSporadicOutcome {X : Type} [Group X]
-    (h : Recognition.EvenSporadicOutcome X) : CFSG.Blueprint.Catalog X := by
-  rcases h with h | h | h | h | h | h | h <;> exact catalog_of_isSporadic h
 
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
 
@@ -68,7 +56,7 @@ theorem catalog_of_genQuaternion (thm24_1 : Sol78Thm24_1Use) (hna : ∃ a b : G,
     CFSG.Blueprint.Catalog G := by
   have hfs := fStarSimple_top G hna
   have hodd := thm24_1 G ⊤ hfs (by rwa [Subgroup.card_top]) P hP ⟨S, hq⟩
-  exact CFSG.SectionRank.catalog_of_mulEquiv Subgroup.topEquiv.symm (catalog_of_oddLieType hodd)
+  exact CFSG.SectionRank.catalog_of_mulEquiv Subgroup.topEquiv.symm (ComponentClassification.HarrisLit.catalog_of_oddLieType hodd)
 
 theorem isCyclic_sylow_of_noncat (hRK : Outer.RankTwoStdRec) (thm24_1 : Sol78Thm24_1Use)
     (hna : ∃ a b : G, a * b ≠ b * a) (hkp : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G)
@@ -100,11 +88,11 @@ theorem sporadicRep_of_even_cyclic
   have hres := hCTE G hna hkp L hL hcore S hS htype hexc
   rcases hres.2 with hA | hB | hC | hD
   · exact hA.1
-  · exact (hnc (catalog_of_evenSporadicOutcome
+  · exact (hnc (ComponentClassification.StandardRecognition.CatalogRoute.catalog_of_evenSporadicOutcome
       (hSmall G hna hkp L hL hcore S hS htype hexc hres (Or.inl hB)))).elim
-  · exact (hnc (catalog_of_evenSporadicOutcome
+  · exact (hnc (ComponentClassification.StandardRecognition.CatalogRoute.catalog_of_evenSporadicOutcome
       (hSmall G hna hkp L hL hcore S hS htype hexc hres (Or.inr (Or.inl hC))))).elim
-  · exact (hnc (catalog_of_evenSporadicOutcome
+  · exact (hnc (ComponentClassification.StandardRecognition.CatalogRoute.catalog_of_evenSporadicOutcome
       (hSmall G hna hkp L hL hcore S hS htype hexc hres (Or.inr (Or.inr hD))))).elim
 
 theorem not_card_dvd_95040_of_gt {P : Subgroup G} (h : 95040 < Nat.card (↥P ⧸ center ↥P)) :

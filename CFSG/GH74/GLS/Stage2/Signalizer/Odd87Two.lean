@@ -26,19 +26,19 @@ theorem cell87_FTwo
     have hZ : center ↥(layer (Sec H₀ H₁)) = ⊥ := center_eq_bot_psl2_even hd.quasi (Or.inl rfl) h
     have eq0 : (↥(layer (Sec H₀ H₁)) ⧸ center ↥(layer (Sec H₀ H₁))) ≃* ↥(layer (Sec H₀ H₁)) :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    have hL := Transport.lieModel_of_mulEquiv eq0 h
+    have hL := LieModel.of_mulEquiv eq0 h
     exact (hVac _ (Or.inl hL) _ p _ (autCfg_of_cellData hd hZ)).elim
   ·
     have hZ : center ↥(layer (Sec H₀ H₁)) = ⊥ := center_eq_bot_psl2_even hd.quasi (Or.inr rfl) h
     have eq0 : (↥(layer (Sec H₀ H₁)) ⧸ center ↥(layer (Sec H₀ H₁))) ≃* ↥(layer (Sec H₀ H₁)) :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    have hL := Transport.lieModel_of_mulEquiv eq0 h
+    have hL := LieModel.of_mulEquiv eq0 h
     exact (hVac _ (Or.inr (Or.inl hL)) _ p _ (autCfg_of_cellData hd hZ)).elim
   ·
     by_cases hZ : center ↥(layer (Sec H₀ H₁)) = ⊥
     · have eq0 : (↥(layer (Sec H₀ H₁)) ⧸ center ↥(layer (Sec H₀ H₁))) ≃* ↥(layer (Sec H₀ H₁)) :=
         (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-      have hL := Transport.lieModel_of_mulEquiv eq0 h
+      have hL := LieModel.of_mulEquiv eq0 h
       obtain ⟨hPGL, hc3, hcent, hL2, hCJ⟩ := ftwo_L34_transport hd hZ hL hL34
       have hk := h85g h41a h41b G z k S hctx H₀ H₁ hz p X hsig hyp h hZ hL2
       exact Or.inr (Or.inr (Or.inr ⟨hk, hPGL, hL, hc3, hcent, hL2, hCJ⟩))
@@ -49,7 +49,7 @@ theorem cell87_FTwo
     by_cases hZ : center ↥(layer (Sec H₀ H₁)) = ⊥
     · have eq0 : (↥(layer (Sec H₀ H₁)) ⧸ center ↥(layer (Sec H₀ H₁))) ≃* ↥(layer (Sec H₀ H₁)) :=
         (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-      have hL := Transport.lieModel_of_mulEquiv eq0 h
+      have hL := LieModel.of_mulEquiv eq0 h
       exact (hVac _ (Or.inr (Or.inr hL)) _ p _ (autCfg_of_cellData hd hZ)).elim
     · exact (not_kindFactorAll_sz8 k h (layerBar_kindFactor hInv hctx hsig hyp hZ)).elim
 

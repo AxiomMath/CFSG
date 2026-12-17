@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.A78S4.Nat
 public import CFSG.CGT.PushingUpLit.A78G0.Basic
 public import CFSG.CGT.PushingUpLit.T2K.Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -99,7 +101,7 @@ theorem comm_mem_V_of_scalar (D : NatCoordK G L V K (GaloisField 2 e)) {y : G}
     have h2 := NatCoordK.act_twist (D := D) hyL hy hl w
     rw [hact, hact, mulVec_smul] at h2
     exact (smul_right_injective (Fin 2 → GaloisField 2 e) hlam h2).symm
-  have h3 : D.ρ (y * l * y⁻¹) = D.ρ l := CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec h1
+  have h3 : D.ρ (y * l * y⁻¹) = D.ρ l := eq_of_forall_mulVec h1
   have h4 : D.ρ (y * l * y⁻¹ * l⁻¹) = 1 := by
     rw [D.ρ_mul _ hl' _ (inv_mem hl), D.ρ_inv hl, h3, mul_inv_cancel]
   exact (D.ρ_eq_one _ (mul_mem hl' (inv_mem hl))).1 h4

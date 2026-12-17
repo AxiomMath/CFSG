@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem normal_of_component_of_card_sylow [Finite G] {M X : Subgroup G} (hM : Is
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hM.1]
   intro h hh
-  rw [CFSG.EvenSporadicStandard.Solomon78.mem_normalizer_iff_map_conj_eq]
+  rw [sz32b_mem_normalizer_iff_map]
   by_contra hne
   set N : Subgroup G := M.map (MulAut.conj h).toMonoidHom with hN
   have hNc : IsCompIn N X := hM.map_conj hh
@@ -66,13 +67,6 @@ theorem normal_of_component_of_card_sylow [Finite G] {M X : Subgroup G} (hM : Is
   have h2 := hSyl S
   omega
 
-theorem inn_normal (M : Type) [Group M] : ((MulAut.conj : M →* MulAut M).range).Normal := by
-  refine ⟨fun a ha β => ?_⟩
-  obtain ⟨l, rfl⟩ := ha
-  refine ⟨β l, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
-
 omit [Group G] in
 theorem relIndex_le_two_of_outTwo [Group G] {M H : Subgroup G} (hMH : M ≤ H)
     (hMn : (M.subgroupOf H).Normal) (hout : OutTwo ↥M) :
@@ -84,7 +78,7 @@ theorem relIndex_le_two_of_outTwo [Group G] {M H : Subgroup G} (hMH : M ≤ H)
   have hψ : ∀ (h : ↥H) (m : ↥M), ((ψ h m : ↥M) : G) = h * m * (h : G)⁻¹ := fun h m =>
     Subgroup.normalizerMonoidHom_apply_apply_coe M ⟨h, hHN h.2⟩ m
   let Inn : Subgroup (MulAut ↥M) := (MulAut.conj : ↥M →* MulAut ↥M).range
-  have : Inn.Normal := inn_normal ↥M
+  have : Inn.Normal := ggInn_normal ↥M
   let q : MulAut ↥M →* MulAut ↥M ⧸ Inn := QuotientGroup.mk' Inn
   let φ : ↥H →* MulAut ↥M ⧸ Inn := q.comp ψ
   have hker : ∀ h : ↥H, h ∈ φ.ker ↔ ∃ l : ↥M, ψ h = MulAut.conj l := by

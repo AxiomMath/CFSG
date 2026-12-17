@@ -14,32 +14,6 @@ namespace Sec526
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_centerOf_ne_bot {Q N : Subgroup G} (hQ : IsPGroup 2 Q) (hNQ : N ≤ Q)
-    (hn : Q ≤ Subgroup.normalizer (N : Set G)) (hN : N ≠ ⊥) : N ⊓ centerOf Q ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set H := N.subgroupOf Q with hH
-  have : H.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNQ).mpr hn
-  have : Group.IsNilpotent ↥Q := hQ.isNilpotent
-  have hH0 : H ≠ ⊥ := by
-    intro h0
-    apply hN
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hNQ hx⟩ : ↥Q) ∈ H := hx
-    rw [h0, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have h1 := Group.IsNilpotent.inf_center_ne_bot_of_normal hH0
-  obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h1
-  have hxH := (Subgroup.mem_inf.mp x.2).1
-  have hxZ := (Subgroup.mem_inf.mp x.2).2
-  refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨((x : ↥Q) : G), ?_, ?_⟩, fun h => hx1 ?_⟩
-  · exact Subgroup.mem_subgroupOf.mp hxH
-  · refine ⟨(x : ↥Q).2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.mp hxZ ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · have h2 : ((x : ↥Q) : G) = 1 := congrArg (fun z : ↥(N ⊓ centerOf Q) => (z : G)) h
-    exact Subtype.ext (Subtype.ext h2)
-
 theorem false_of_card_le_of_special {L R₀ : Subgroup G} {k f w : ℕ} (hk : 2 ≤ k) (hfk : f ≤ k)
     (hperf : ⁅L, L⁆ = L) (hL : IsL2Quot k (oTwoQuot ↥L)) (hR₀Q : R₀ ≤ pCoreOf 2 L)
     (hLR : L ≤ Subgroup.normalizer (R₀ : Set G)) (h1 : ⁅R₀, L⁆ ≠ ⊥)
@@ -54,7 +28,7 @@ theorem false_of_card_le_of_special {L R₀ : Subgroup G} {k f w : ℕ} (hk : 2 
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 L
   have hR₀1 : R₀ ≠ ⊥ := fun h0 => h1 (by rw [h0, Subgroup.commutator_bot_left])
   set W := R₀ ⊓ centerOf Q with hWdef
-  have hW1 : W ≠ ⊥ := inf_centerOf_ne_bot hQ2 hR₀Q (hQL.trans hLR) hR₀1
+  have hW1 : W ≠ ⊥ := E6.inf_centerOf_ne_bot hQ2 hR₀Q (hQL.trans hLR) hR₀1
   have hWR : W ≤ R₀ := inf_le_left
   have hLZ : L ≤ Subgroup.normalizer ((centerOf Q : Subgroup G) : Set G) := by
     intro g hg
@@ -88,7 +62,7 @@ theorem false_of_card_le_of_special {L R₀ : Subgroup G} {k f w : ℕ} (hk : 2 
   obtain ⟨a, ha⟩ := hW2.exists_card_eq
   have hWZ : Nat.card W ≤ 2 ^ f := by
     have := Subgroup.card_le_of_le (inf_le_right : W ≤ centerOf Q)
-    rw [card_centerOf_eq, hsp.2.2] at this
+    rw [l32n_card_centerOf, hsp.2.2] at this
     exact this
   have ha1 : 1 ≤ a := by
     by_contra h0
@@ -126,7 +100,7 @@ theorem false_of_card_le_of_special {L R₀ : Subgroup G} {k f w : ℕ} (hk : 2 
     commutator_le_of_isL2Quot (f := d - a) hk (by omega) hperf' hL hLR hLW hWR (hWn := hWn)
       (by rw [hd, ha, ← pow_add, Nat.sub_add_cancel had])
   apply h1
-  refine commutator_eq_bot_of_perfect hperf (le_bot_iff.mp ?_)
+  refine commutator_eq_bot_of_commutator_commutator_eq_bot hperf (le_bot_iff.mp ?_)
   exact (Subgroup.commutator_mono hRW le_rfl).trans hWbot
 
 theorem not_isShort2_of_card

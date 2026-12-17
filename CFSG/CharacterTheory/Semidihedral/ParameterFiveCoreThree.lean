@@ -6,6 +6,11 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveCent
 public import CFSG.CharacterTheory.Semidihedral.OrderedPairLocalTransport
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSylowFiveSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -99,7 +104,7 @@ theorem centralizer_sup_zpowers_eq_top
     [IsSimpleGroup (CFSG.generalizedFitting (Gamma t))]
     (hnonab : ∃ a b : CFSG.generalizedFitting (Gamma t), a * b ≠ b * a) {η : G}
     (hη : η * (fS (s n) : G) * η⁻¹ = t) : C t ⊔ Subgroup.zpowers η = ⊤ := by
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   apply eq_top_of_centralizer_le ht2 le_sup_left
@@ -141,7 +146,7 @@ theorem conj_not_mem_oddCore
     · exact absurd h hne
     · omega
   have hηN : η ∈ Subgroup.normalizer (N' : Set G) := by
-    apply Principal.TrivialCoreTorus.mem_normalizer_of_forall_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro x hx
     rw [← hzu] at hx hηu ⊢
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -151,7 +156,7 @@ theorem conj_not_mem_oddCore
     exact Subgroup.zpow_mem _ hηu k
   have hCN : C t ≤ Subgroup.normalizer (N' : Set G) := by
     intro c hc
-    apply Principal.TrivialCoreTorus.mem_normalizer_of_forall_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
     exact ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (inferInstance : (N t).Normal).conj_mem y hy _, rfl⟩
@@ -166,17 +171,6 @@ theorem conj_not_mem_oddCore
     have : IsCyclic G := isCyclic_of_prime_card hG3
     obtain ⟨a, b, hab⟩ := hGnonab
     exact hab ((IsCyclic.isMulCommutative (α := G)).is_comm.comm a b)
-
-theorem conj_mem_centralizer_of_mem_normalizer {G : Type} [Group G] {T : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (T : Set G)) (hx : x ∈ Subgroup.centralizer (T : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ T := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-  have h := hx _ hv'
-  calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-    _ = g * x * g⁻¹ * v := by group
 
 theorem theta_conj_eq_of_mem_centralizer
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
@@ -362,7 +356,7 @@ theorem theta_conj_eq_of_mem_centralizer
   have hss : s₀ * s₀ = 1 := by rw [← sq, ← hs2, pow_orderOf_eq_one]
   have htst : t * s₀ * t = s₀ := by rw [mul_assoc, hts, ← mul_assoc, htt, one_mul]
   have hηD : ∀ x ∈ D, η * x * η⁻¹ ∈ D := fun x hx =>
-    conj_mem_centralizer_of_mem_normalizer hηT hx
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hηT hx
   set d : G := (fS (r 4) : G) ^ 2 with hd
   have hdS : d ∈ (S : Subgroup G) := Subgroup.pow_mem _ (fS (r 4)).property _
   have hdC : d ∈ C t := hSC hdS
@@ -379,9 +373,9 @@ theorem theta_conj_eq_of_mem_centralizer
     have : d * (t * s₀) * d⁻¹ = (d * t * d⁻¹) * (d * s₀ * d⁻¹) := by group
     rw [this, hdt, hds, ← mul_assoc, htt, one_mul]
   have hdT : d ∈ Subgroup.normalizer (T : Set G) := by
-    apply Principal.TrivialCoreTorus.mem_normalizer_of_forall_conj_mem
+    apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
     intro x hx
-    rcases Principal.FieldFactorOneFixedCore.mem_closure_pair_cases hts.symm htt hss hx with
+    rcases Principal.TwoLinearLocal.mem_closure_pair hts.symm htt hss hx with
       rfl | rfl | rfl | rfl
     · rw [mul_one, mul_inv_cancel]
       exact T.one_mem
@@ -392,7 +386,7 @@ theorem theta_conj_eq_of_mem_centralizer
     · rw [hdts]
       exact hsT
   have hdD : ∀ x ∈ D, d * x * d⁻¹ ∈ D := fun x hx =>
-    conj_mem_centralizer_of_mem_normalizer hdT hx
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hdT hx
   have hn₁D : n₁ ∈ D := hN'D hn₁N
   have hkD : k ∈ D := hW₀D hkW
   have hdn : d * n₁ * d⁻¹ = n₁ := by
@@ -549,7 +543,7 @@ theorem theta_invariant_of_mem_normalizer
     rw [hc'', map_mul, map_mul, mul_comm, ← mul_assoc, map_inv, inv_mul_cancel, one_mul]
   have hTmem : ∀ x ∈ Subgroup.centralizer (T : Set G), ∀ g ∈ Subgroup.normalizer (T : Set G),
       g * x * g⁻¹ ∈ Subgroup.centralizer (T : Set G) := fun x hx g hg =>
-    conj_mem_centralizer_of_mem_normalizer hg hx
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg hx
   have hCT : Subgroup.centralizer (T : Set G) ≤ C t := fun x hx => by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact ((Subgroup.mem_centralizer_iff.mp hx) t htT).symm
@@ -560,7 +554,7 @@ theorem theta_invariant_of_mem_normalizer
       _ = 1 := by rw [h]; group)
   have hηinv : η⁻¹ ∈ Subgroup.normalizer (T : Set G) :=
     (Subgroup.normalizer (T : Set G)).inv_mem hηT
-  rcases Principal.FieldFactorOneFixedCore.mem_closure_pair_cases hts.symm htt hss hgt with
+  rcases Principal.TwoLinearLocal.mem_closure_pair hts.symm htt hss hgt with
     h | h | h | h
   · exact absurd h hgt1
   ·
@@ -638,7 +632,7 @@ theorem card_oddCore_eq_one_of_extension
       (CFSG.generalizedFitting (Gamma t)) .PSL 2 5 1) :
     Nat.card (N t) = 1 := by
   have : Fintype G := Fintype.ofFinite G
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := Principal.RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨hn4, -⟩ := Principal.simple_local_parameter_five_is_regular_with_exact_order hGnonab n
     hn S fS t ht hnonab hcentral hnc hmodel

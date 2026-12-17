@@ -92,13 +92,6 @@ theorem spCentFix_eq_one_iff (A : gsp r K) (g : spCent r K A) :
   · intro h
     exact Subtype.ext h
 
-theorem ker_proj_le_center : (proj r K).ker ≤ center (StatedSp r K) := by
-  rw [ker_proj]
-  intro z hz
-  rw [Subgroup.mem_subgroupOf, StatedScalars,
-    ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hz
-  exact Subgroup.mem_center_iff.mpr fun g => Subtype.ext (Subgroup.mem_center_iff.mp hz g)
-
 variable [Finite K]
 
 theorem card_ker_proj_le (hr : 1 ≤ r) : Nat.card ↥(proj r K).ker ≤ 2 := by
@@ -159,7 +152,7 @@ theorem ker_comp_spCentFix_le_center (A : gsp r K) {Q : Type} [Group Q]
   rw [Subgroup.mem_center_iff]
   intro q
   have h1 : (ι x).1 ∈ (proj r K).ker := (spCentFix_eq_one_iff A (ι x)).1 hx
-  have h2 := Subgroup.mem_center_iff.1 (ker_proj_le_center h1) (ι q).1
+  have h2 := Subgroup.mem_center_iff.1 (LocalAnalysis.GLTheoremA.H1431c.lieSEightSp_ker_proj_le_center h1) (ι q).1
   apply hι
   rw [map_mul, map_mul]
   exact Subtype.ext h2

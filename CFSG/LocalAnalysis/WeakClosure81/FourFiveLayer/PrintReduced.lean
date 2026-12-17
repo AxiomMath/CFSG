@@ -50,7 +50,7 @@ private theorem isInvColl_gamma_redP {T J : Subgroup G} {Ω : Set (Subgroup G)}
       ((F12.autNL T J).mul_mem hg (hSle hyS)) ((F12.autNL T J).inv_mem hg)
     simpa [mul_assoc] using this
   · rintro _ ⟨A, hAΩ, hAT, g, hg, rfl⟩
-    exact CFSG.Quasithin.E2.E22N.E111R.isElemAbelian_of_le
+    exact OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le
       (CFSG.Open.IsElemAbelian.map (hΩ.isElemAbelian A hAΩ) (MulAut.conj g).toMonoidHom)
       (Subgroup.map_mono inf_le_left)
   · rintro _ ⟨A, hAΩ, hAT, g, hg, rfl⟩ h hh

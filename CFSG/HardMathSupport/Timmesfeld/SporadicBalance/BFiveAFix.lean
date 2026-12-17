@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BTwoBLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2FiveRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -60,11 +62,6 @@ theorem mem_ker_of_local_quotient [Finite G] {p : ℕ} (hp : p.Prime) {K : Type*
     (coprime_card_GLAPPrimeCoreOf hp _).coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
   exact mem_of_oPrimeCoreTrivial_quotient hp (H := Subgroup.centralizer ({x} : Set G))
     (N := F.ker) hN e hK hsx hs hYH hYs hYn hYc q ⟨hq, hqx⟩
-
-theorem mem_centralizer_singleton_symm {a b : G} (h : a ∈ Subgroup.centralizer ({b} : Set G)) :
-    b ∈ Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-  exact h.symm
 
 theorem conj_mem_centralizer_conj {w g : G} (c : G) (hg : g ∈ Subgroup.centralizer ({w} : Set G)) :
     c * g * c⁻¹ ∈ Subgroup.centralizer ({c * w * c⁻¹} : Set G) := by
@@ -191,7 +188,7 @@ theorem card_ker_inf_centralizer_le (y : ↥(Subgroup.centralizer ({xB} : Set B)
       Subgroup ↥(Subgroup.centralizer ({xB} : Set B)))) ≤
       2 * 2 ^ (22 - ((fiveHom y).val.val - 1).rank) := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   set Y : Subgroup ↥(Subgroup.centralizer ({xB} : Set B)) :=
     fiveHom.ker ⊓ Subgroup.centralizer {y} with hY
   set φ : ↥Y →* Multiplicative (Wv (phi0 (coordOf rStar))) :=
@@ -260,7 +257,7 @@ theorem mem_ker_fiveHom_of_mem {y : B} (hy : orderOf y = 5)
     (hqx : q ∈ Subgroup.centralizer ({xB} : Set B)) :
     (⟨q, hqx⟩ : ↥(Subgroup.centralizer ({xB} : Set B))) ∈ fiveHom.ker := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hN : Nat.Coprime 5 (Nat.card fiveHom.ker) := by
     rw [card_ker_fiveHom]
     norm_num
@@ -320,7 +317,7 @@ theorem card_inf_centralizer_xB_le_three {y : B} (hy : orderOf y = 5)
     Nat.card ↥(GLAPPrimeCoreOf 5 (Subgroup.centralizer ({y} : Set B)) ⊓
       Subgroup.centralizer ({xB} : Set B)) ≤ 2 ^ 3 := by
   have hfin : Finite B :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.RankThree.OddKernel.card_B_eq]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [ComponentClassification.CatLeaf.card_nativeB']; norm_num)
   have hN : Nat.Coprime 5 (Nat.card fiveHom.ker) := by
     rw [card_ker_fiveHom]
     norm_num

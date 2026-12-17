@@ -29,24 +29,21 @@ theorem com_ev (a b : CV 42) :
 
 theorem wC42 : wC 42 = 6 := by decide +kernel
 
-theorem sB (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem o3_eq : o3 = fun q => orderIsP q 3 [3] := by
   funext q
   have h : orderIsP q 3 [3] = (powOneC q 3 && !powOneC q 1) := by
     simp [orderIsP, powOneC_eq]
-  rw [h, o3, sB, o3N]
+  rw [h, o3, CFSG.KS.PF.strictB_eqP, o3N]
   simp only [powOneC]
   delta img
   simp only [wC42]
 
 theorem hcF_cons (c : Nat) (a : CV 42) (L : List (CV 42)) :
     hcF c (a :: L) = (((elemsC QP).filter fun g => decide (g * a = a * g)).length == c) := by
-  rw [hcF, sB]
+  rw [hcF, CFSG.KS.PF.strictB_eqP]
   congr 3
   funext g
-  rw [sB, ← eq22C_eq, eq22C, wC42]
+  rw [CFSG.KS.PF.strictB_eqP, ← eq22C_eq, eq22C, wC42]
 
 theorem check6131 : l34Ord3Check = true := by
   have hK := k6131

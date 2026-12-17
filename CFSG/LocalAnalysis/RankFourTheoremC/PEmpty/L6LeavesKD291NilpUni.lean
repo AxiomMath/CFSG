@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291NilpAbs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291NilpKappaUni
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291NilpUniTwist
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseBUni
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,8 +17,7 @@ open CFSG.ComponentClassification.CatalogueBUnitaryIsometry (Uid mem_Uid_iff)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.LocalAnalysis.RankFourTheoremC (l212in_descend l212in_alpha_phi exists_cover_unitary
-  l212in_suConj l212in_suConj_coe l212in_suPhi l212in_suPhi_mk l212in_conj_scalar
-  scalar_mem_statedSU_iff)
+  l212in_suConj l212in_suConj_coe l212in_suPhi l212in_suPhi_mk scalar_mem_statedSU_iff)
 
 theorem kd291Nilp_uni (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} {Y : Type} [Group Y]
     [Finite Y] {P : Subgroup Y} {x z : Y} {L : Subgroup Y} (hcfg : LinUniCfg p P x z L)
@@ -31,7 +31,7 @@ theorem kd291Nilp_uni (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ} {Y : 
   have hn3 : 3 ≤ p := by omega
   have : Fact p.Prime := ⟨hp⟩
   have hL := hcfg.comp
-  have hLn : L.Normal := I291.normal_of_unique hL hcfg.uniq
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL hcfg.uniq
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hZp : IsPGroup p (center ↥L) := I291.isPGroup_center hY.core hL
   have hx1 : x ≠ 1 := by

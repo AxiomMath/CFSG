@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1Frat
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL1One
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -188,7 +191,7 @@ theorem Vertex.exists_mul_of_comm_mem_V {H T : Subgroup D} (hv : Vertex H T) {z 
   by_cases hfix : ∀ g ∈ H, g * r * g⁻¹ = r
   · refine ⟨r, ⟨hr, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩, 1, Subgroup.one_mem _,
       by simp⟩
-    exact mul_eq_of_conj_eq (hfix g hg)
+    exact CFSG.commute_of_conj_eq (hfix g hg)
   · push Not at hfix
     obtain ⟨g, hg, hgr⟩ := hfix
     have hrZ : r ∈ centerOf T := hRZ hr
@@ -233,7 +236,7 @@ theorem Vertex.exists_mul_of_comm_mem_V {H T : Subgroup D} (hv : Vertex H T) {z 
         rw [hy]; exact (Subgroup.mem_centralizer_iff.mp hNZ.2 t ht).symm⟩
       have hxC : x ∈ C := ⟨hxH, Subgroup.mem_centralizer_iff.mpr fun y hy => by
         rw [Set.mem_singleton_iff] at hy
-        rw [hy]; exact (mul_eq_of_conj_eq hxN).symm⟩
+        rw [hy]; exact (CFSG.commute_of_conj_eq hxN).symm⟩
       have hCH : C ≤ H := inf_le_left
       have h3 := Subgroup.relIndex_mul_relIndex T C H hTC hCH
       rw [hv.index_eq] at h3
@@ -268,25 +271,6 @@ theorem Vertex.exists_mul_of_comm_mem_V {H T : Subgroup D} (hv : Vertex H T) {z 
     · exact hNH y hy
     · rw [mul_assoc, hz'2, mul_one]
 
-omit [Finite D] in
-theorem card_sup_mul_card_inf_of_commute' {A B : Subgroup D}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have hBN : B ≤ Subgroup.normalizer (A : Set D) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    intro b hb
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact h a ha b hb
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer hBN
-  have h2 := Subgroup.relIndex_mul_card A (B ⊔ A)
-  have h3 := Subgroup.relIndex_mul_card A B
-  have h4 : A ⊓ (B ⊔ A) = A := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [sup_comm] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
 theorem card_le_four_of_factorizations {R K₁ K₂ : Subgroup D} {z : D} (hz2 : z * z = 1)
     (hz1 : z ≠ 1) (hK₁R : K₁ ≤ R) (hK₂R : K₂ ≤ R)
     (hR₁ : ∀ r ∈ R, ∃ k ∈ K₁, ∃ e ∈ Subgroup.zpowers z, r = k * e)
@@ -304,14 +288,14 @@ theorem card_le_four_of_factorizations {R K₁ K₂ : Subgroup D} {z : D} (hz2 :
       intro r hr
       obtain ⟨k, hk, e, he, rfl⟩ := hR r hr
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right he)
-    have h1 := card_sup_mul_card_inf_of_commute' hc
+    have h1 := card_sup_mul_card_inf_of_comm hc
     have hpos : 0 < Nat.card ↥(K ⊓ Subgroup.zpowers z) := Nat.card_pos
     have h2 : Nat.card R ≤ Nat.card ↥(K ⊔ Subgroup.zpowers z) := Subgroup.card_le_of_le hle
     rw [hzcard] at h1
     nlinarith
   have h₁ := key K₁ hR₁ hc₁
   have h₂ := key K₂ hR₂ hc₂
-  have h12 := card_sup_mul_card_inf_of_commute' hc₁₂
+  have h12 := card_sup_mul_card_inf_of_comm hc₁₂
   rw [hK, Subgroup.card_bot, mul_one] at h12
   have h3 : Nat.card ↥(K₁ ⊔ K₂) ≤ Nat.card R := Subgroup.card_le_of_le (sup_le hK₁R hK₂R)
   have hRpos : 0 < Nat.card R := Nat.card_pos

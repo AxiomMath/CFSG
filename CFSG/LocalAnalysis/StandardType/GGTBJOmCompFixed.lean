@@ -144,7 +144,7 @@ theorem TBJOmData.torusAut_component_fixed [Fact p.Prime] (hp2 : p ≠ 2) (Δ : 
       · rw [h, ha]
       · rw [h, ha, neg_zero]
     have h2 : 2 ≤ Nat.card {i : Fin r // P i} :=
-      tbjA_two_le_card_class_of_centralizer (Fact.out : p.Prime) (Δ.τΩ hA) f₀ J P hcent hcount
+      two_le_card_class_of_centralizer (Fact.out : p.Prime) (Δ.τΩ hA) f₀ J P hcent hcount
     let S : Finset (Fin r) := Finset.univ.filter P
     have hS_card : 2 ≤ S.card := by
       have h := h2

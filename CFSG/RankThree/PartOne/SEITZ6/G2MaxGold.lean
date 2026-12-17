@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.SEITZ6.GoldStruct
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxArith
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxSL2
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,20 +29,16 @@ theorem three_ne_two_pow (k : ℕ) : (3 : ℕ) ≠ 2 ^ k := by
   · have : 2 ∣ 3 := by rw [h, pow_succ]; exact dvd_mul_left 2 _
     omega
 
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem normal_pgroup_eq_bot [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n)
     (hF : Nat.card F = 2 ^ n)
     (R : Subgroup (SpecialLinearGroup (Fin 2) F × SpecialLinearGroup (Fin 2) F)) [R.Normal]
     (hR : IsPGroup 2 R) : R = ⊥ := by
   have h4 : 4 ≤ Nat.card F := by rw [hF]; exact four_le_two_pow hn
-  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F) := isSimpleGroup_SL2 h4
+  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F) := isSimpleGroup_SL_two_of_charTwo h4
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : 3 ∣ Nat.card (SpecialLinearGroup (Fin 2) F) := by
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-    exact (three_dvd_two_pow_sq_sub_one n).mul_left _
+    exact (three_dvd_sq_sub_one n).mul_left _
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 h3
   have key : ∀ f : SpecialLinearGroup (Fin 2) F →* SpecialLinearGroup (Fin 2) F ×
       SpecialLinearGroup (Fin 2) F, Function.Injective f → R.comap f = ⊥ := by
@@ -83,7 +82,7 @@ theorem normal_pgroup_eq_bot [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n)
     rw [h2, Subgroup.mem_bot] at h
     calc a * r₂ = a * r₂ * a⁻¹ * r₂⁻¹ * (r₂ * a) := by group
       _ = r₂ * a := by rw [h, one_mul]
-  rw [center_sl2_eq_bot, Subgroup.mem_bot] at e1 e2
+  rw [center_SL2_eq_bot', Subgroup.mem_bot] at e1 e2
   rw [e1, e2]
   rfl
 
@@ -98,7 +97,7 @@ theorem goldschmidt_finish (hgold : CFSG.Goldschmidt.TopStatement)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h4 : 4 ≤ Nat.card F := by rw [hF]; exact four_le_two_pow hn
-  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F) := isSimpleGroup_SL2 h4
+  have : IsSimpleGroup (SpecialLinearGroup (Fin 2) F) := isSimpleGroup_SL_two_of_charTwo h4
   have hX0 : Nat.card X ≠ 0 := Nat.card_pos.ne'
   have hSab : IsMulCommutative (S : Subgroup X) := by
     refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
@@ -196,7 +195,7 @@ theorem goldschmidt_finish (hgold : CFSG.Goldschmidt.TopStatement)
     exact (Nat.factorization_le_iff_dvd (hK0 K) hX0).2
       ((Subgroup.card_subgroup_dvd_card K.1).trans hYX) 2
   have hpown : 2 ^ n ∣ 2 ^ n * ((2 ^ n) ^ 2 - 1) := dvd_mul_right _ _
-  have hcarrier := exists_carrier hL hZ f₁ f₂ hf₁inj hf₂inj (center_sl2_eq_bot (K := F)) hcomm
+  have hcarrier := exists_carrier hL hZ f₁ f₂ hf₁inj hf₂inj (center_SL2_eq_bot' (F := F)) hcomm
   have hΨsurj : Function.Surjective Ψ := by
     rcases hcarrier with ⟨K, hK⟩ | ⟨K₁, K₂, hK12, hK1, hK2⟩
     ·
@@ -220,7 +219,7 @@ theorem goldschmidt_finish (hgold : CFSG.Goldschmidt.TopStatement)
       have hprod := card_eq_prod_components hL hZ
       have hsum : (Nat.card Y).factorization 2 =
           ∑ K : ComponentIndex Y, (Nat.card K.1).factorization 2 := by
-        rw [hprod, Nat.factorization_prod (fun K _ => hK0 K), Finsupp.finsetSum_apply]
+        rw [hprod, Nat.factorization_prod (fun K _ => hK0 K), sum_apply]
       have hYle : (Nat.card Y).factorization 2 ≤ 2 * n := by
         rw [← hv2X]
         exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hX0).2 hYX 2

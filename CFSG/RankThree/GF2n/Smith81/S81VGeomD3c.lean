@@ -22,14 +22,6 @@ variable {F : Type} [Field F] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F} {θ
 @[expose] def PU (a b : Fin 3 → Fin 6 → F) (θ : F) : Submodule F (Fin 6 → F) :=
   Submodule.span F {a 0, b 0, rr a b θ}
 
-private theorem herm_ba_of_frame (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (i j : Fin 3) :
-    herm σ (b i) (a j) = if i = j then 1 else 0 := by
-  rw [herm_conj σ hσ (a j) (b i), hf.ab j i]
-  by_cases h : i = j
-  · subst h
-    simp
-  · simp [h, Ne.symm h]
-
 omit [Field F] in
 private theorem range_v2 (x y : Fin 6 → F) : Set.range ![x, y] = ({x, y} : Set (Fin 6 → F)) :=
   Matrix.range_cons_cons_empty x y ![]
@@ -66,7 +58,7 @@ private theorem gram_three_det (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) 
   have h4 : herm σ x (a 0) = σ θ := by rw [herm_conj σ hσ, h1]
   have h5 : herm σ x (b 0) = 1 := by rw [herm_conj σ hσ, h2, map_one]
   rw [Matrix.det_fin_three]
-  simp [hf.aa, hf.bb, hf.ab, herm_ba_of_frame hσ hf, h1, h2, h3, h4, h5]; ring
+  simp [hf.aa, hf.bb, hf.ab, frameBA hσ hf, h1, h2, h3, h4, h5]; ring
 
 private theorem gram_three_ne (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (hθ : θ + σ θ ≠ 0)
     {x : Fin 6 → F} (h1 : herm σ (a 0) x = θ) (h2 : herm σ (b 0) x = 1)
@@ -88,13 +80,13 @@ private theorem herm_a0_rr (_hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
 private theorem herm_b0_rr (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
     herm σ (b 0) (rr a b θ) = 1 := by
   unfold rr
-  simp [hf.bb, herm_ba_of_frame hσ hf]
+  simp [hf.bb, frameBA hσ hf]
 
-private theorem herm_rr_rr [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
+public theorem herm_rr_rr [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
     herm σ (rr a b θ) (rr a b θ) = 0 := by
   have key : herm σ (rr a b θ) (rr a b θ) = 2 * (θ + σ θ) := by
     unfold rr
-    simp [hf.aa, hf.bb, hf.ab, herm_ba_of_frame hσ hf]
+    simp [hf.aa, hf.bb, hf.ab, frameBA hσ hf]
     ring
   rw [key, CharTwo.two_eq_zero, zero_mul]
 
@@ -106,13 +98,13 @@ private theorem herm_a0_v3 (_hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
 private theorem herm_b0_v3 (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
     herm σ (b 0) (v3 a b θ) = 1 := by
   unfold v3
-  simp [hf.bb, herm_ba_of_frame hσ hf]
+  simp [hf.bb, frameBA hσ hf]
 
-private theorem herm_v3_v3 [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
+public theorem herm_v3_v3 [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
     herm σ (v3 a b θ) (v3 a b θ) = 0 := by
   have key : herm σ (v3 a b θ) (v3 a b θ) = 2 * (θ + σ θ) := by
     unfold v3
-    simp [hf.aa, hf.bb, hf.ab, herm_ba_of_frame hσ hf]
+    simp [hf.aa, hf.bb, hf.ab, frameBA hσ hf]
     ring
   rw [key, CharTwo.two_eq_zero, zero_mul]
 
@@ -121,7 +113,7 @@ private theorem P_data_gram (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
   have hG : (Matrix.of fun i j => herm σ (![a 0, b 0, a 1, b 1] i)
       (![a 0, b 0, a 1, b 1] j)) = !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0] := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [hf.aa, hf.bb, hf.ab, herm_ba_of_frame hσ hf]
+    fin_cases i <;> fin_cases j <;> simp [hf.aa, hf.bb, hf.ab, frameBA hσ hf]
   rw [hG]
   simp [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.succAbove]
 
@@ -133,13 +125,13 @@ theorem P_data [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (hθ
   have hdet3 : (Matrix.of fun i j => herm σ (![a 0, b 0, a 1 + θ • b 1] i)
       (![a 0, b 0, a 1 + θ • b 1] j)).det ≠ 0 := by
     rw [Matrix.det_fin_three]
-    simp [hf.aa, hf.bb, hf.ab, herm_ba_of_frame hσ hf]
+    simp [hf.aa, hf.bb, hf.ab, frameBA hσ hf]
     intro h
     apply hθ
     linear_combination -h
   have hdet2 : (Matrix.of fun i j => herm σ (![a 0, b 0] i) (![a 0, b 0] j)).det ≠ 0 := by
     rw [Matrix.det_fin_two]
-    simp [hf.aa, hf.bb, hf.ab, herm_ba_of_frame hσ hf]
+    simp [hf.aa, hf.bb, hf.ab, frameBA hσ hf]
   have hdetU := gram_three_ne hσ hf hθ (herm_a0_rr hσ hf) (herm_b0_rr hσ hf)
     (herm_rr_rr hσ hf)
   have e4 : P4 a b = Submodule.span F (Set.range ![a 0, b 0, a 1, b 1]) := by
@@ -205,7 +197,7 @@ private theorem b1_not_mem_P3 (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
   intro hmem
   obtain ⟨α, β, γ, h⟩ := mem_P3 hmem
   have e1 : herm σ (b 1) (α • a 0 + β • b 0 + γ • (a 1 + θ • b 1)) = γ := by
-    simp [hf.bb, herm_ba_of_frame hσ hf]
+    simp [hf.bb, frameBA hσ hf]
   have e2 : herm σ (a 1) (α • a 0 + β • b 0 + γ • (a 1 + θ • b 1)) = γ * θ := by
     simp [hf.aa, hf.ab]
   have hγ : γ = 0 := by
@@ -239,7 +231,7 @@ private theorem P2_le_orth (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) :
   rcases hx with rfl | rfl
   · rw [SetLike.mem_coe]
     apply orth_of_b1
-    simp [herm_ba_of_frame hσ hf]
+    simp [frameBA hσ hf]
   · rw [SetLike.mem_coe]
     apply orth_of_b1
     simp [hf.bb]
@@ -253,7 +245,7 @@ theorem P_perp [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (_h�
       (mem_orth (σ := σ)).mp hxo (b 1) (Submodule.mem_span_singleton_self (b 1))
     obtain ⟨α, β, γ, hxe⟩ := mem_P3 hx3
     have e1 : herm σ (b 1) (α • a 0 + β • b 0 + γ • (a 1 + θ • b 1)) = γ := by
-      simp [hf.bb, herm_ba_of_frame hσ hf]
+      simp [hf.bb, frameBA hσ hf]
     rw [hxe, e1] at hbx
     rw [hxe, hbx, zero_smul, add_zero]
     unfold P2

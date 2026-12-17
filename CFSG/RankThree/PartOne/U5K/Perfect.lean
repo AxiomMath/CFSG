@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.RankThree.PartOne.U5K
 open scoped commutatorElement
 
 variable {X : Type*} [Group X]
-
-theorem commutatorElement_mul_central_left {z : X} (hz : z ∈ Subgroup.center X) (a b : X) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.1 hz (a * b * a⁻¹)
-  calc ⁅z * a, b⁆ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by simp [commutatorElement_def, mul_assoc]
-    _ = ⁅a, b⁆ := by
-      rw [← h]
-      simp [commutatorElement_def, mul_assoc]
-
-theorem commutatorElement_mul_central_right {z : X} (hz : z ∈ Subgroup.center X) (a b : X) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_central_left hz, commutatorElement_inv]
 
 theorem commutator_sup_center_eq_top (h : Group.IsPerfect (X ⧸ Subgroup.center X)) :
     commutator X ⊔ Subgroup.center X = ⊤ := by
@@ -55,7 +45,7 @@ theorem fixed_of_trivial_mod_center (α : MulAut X) (h : ∀ x : X, α x * x⁻�
   have ha : α a = (α a * a⁻¹) * a := by group
   have hb : α b = (α b * b⁻¹) * b := by group
   show α ⁅a, b⁆ = ⁅a, b⁆
-  rw [map_commutatorElement, ha, hb, commutatorElement_mul_central_left (h a),
-    commutatorElement_mul_central_right (h b)]
+  rw [map_commutatorElement, ha, hb, commutatorElement_central_mul_left (h a),
+    comm_central_mul_right (h b)]
 
 end CFSG.RankThree.PartOne.U5K

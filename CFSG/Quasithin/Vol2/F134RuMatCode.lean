@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134MatCode20
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -42,10 +43,6 @@ theorem testBit_blockSum_of_ge {w m : ℕ} (f : Fin m → ℕ) (hf : ∀ i, f i 
 
 @[expose] def matCode28 (M : Matrix (Fin 28) (Fin 28) (ZMod 2)) : ℕ :=
   ∑ i : Fin 28, rowBits28 M i * 2 ^ (28 * (i : ℕ))
-
-theorem val_zmod2 (a : ZMod 2) : a.val = 0 ∨ a.val = 1 := by
-  have := ZMod.val_lt a
-  omega
 
 theorem rowBits28_lt (M : Matrix (Fin 28) (Fin 28) (ZMod 2)) (i : Fin 28) :
     rowBits28 M i < 2 ^ 28 :=

@@ -39,27 +39,8 @@ theorem exists_eq_conj_J
   rw [h', MulAut.conj_apply]
   group
 
-theorem center_J :
-    center J = ⊥ := by
-  have hF := j4Facts
-  have : IsSimpleGroup J := isSimpleGroup_J hF
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center J) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ x y : J, x * y = y * x := by
-      intro x y
-      have hx : x ∈ center J := by
-        rw [h]
-        exact mem_top x
-      exact (mem_center_iff.mp hx y).symm
-    have hN : normalizer (Eg uJ 11 : Set J) = ⊤ := by
-      refine eq_top_iff.mpr fun g _ => mem_normalizer_iff.mpr fun x => ?_
-      rw [hcomm g x, mul_assoc, mul_inv_cancel, mul_one]
-    rw [normalizer_Eg_eq_Hj hF] at hN
-    exact (isCoatom_Hj hF).1 hN
-
 theorem autModel_J :
     AutModel J J ⊤ :=
-  autModel_top center_J exists_eq_conj_J
+  autModel_top Quasithin.H13.KGT3J4.center_J_eq_bot exists_eq_conj_J
 
 end CFSG.ComponentClassification.RankTwoSporadic.J4Fink

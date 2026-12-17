@@ -13,6 +13,11 @@ import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Local.FittingSplitsNormalHall
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -24,11 +29,6 @@ namespace CFSG.FeitThompson
 open Subgroup Pointwise
 
 variable {G : Type*} [Group G] [Finite G] {M E R W₁ W₂ : Subgroup G}
-
-private theorem conj_smul_eq_map_conj_aux {X : Type*} [Group X] (g : X) (S : Subgroup X) :
-    MulAut.conj g • S = S.map (MulAut.conj g : X →* X) := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 theorem exists_mem_commutator_map_conj_eq_of_sigmaCore_complement
     (hc : IsWitnessedPConfiguration M E W₁ W₂)
@@ -69,7 +69,7 @@ theorem exists_mem_commutator_map_conj_eq_of_sigmaCore_complement
   obtain ⟨x, hx⟩ := exists_conj_smul_eq_of_isHallSubgroup hRhall hEhall
   refine ⟨(x : G), x.2, ?_⟩
   have h := congrArg (Subgroup.map (⁅M, M⁆ : Subgroup G).subtype) hx
-  rwa [conj_smul_eq_map_conj_aux, map_subtype_map_conj,
+  rwa [conj_smul_eq_map_conj, map_subtype_map_conj,
     Subgroup.map_subgroupOf_eq_of_le hRle,
     Subgroup.map_subgroupOf_eq_of_le hc.le_commutator_E] at h
 

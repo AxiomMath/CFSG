@@ -2,16 +2,13 @@ module
 
 public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6.I923
 
 open CFSG.RankThree.PerfectCover CFSG.Blueprint.Multiplier
-
-theorem card_multiplicative_zmod (n : ℕ) : Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr Multiplicative.toAdd]
-  exact Nat.card_zmod n
 
 section
 

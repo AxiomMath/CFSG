@@ -5,6 +5,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem fieldAut_four_data {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) (K : 
   have h6 : 1 ≤ 2 * (d * 3) := by omega
   obtain ⟨fr, hfr, hord, -, -, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ h6 hK
   have hεfr : ε = fr ^ (d * (3 + 1)) :=
-    RingEquiv.ext fun c => by rw [hε, ringAut_pow_apply_of_frobenius hfr]
+    RingEquiv.ext fun c => by rw [hε, pow_apply_eq_pow_of_frobenius hfr]
   have hε3 : ε ^ 3 = 1 := by
     rw [hεfr, ← pow_mul]
     exact orderOf_dvd_iff_pow_eq_one.1 (by rw [hord]; exact ⟨2, by ring⟩)
@@ -76,7 +77,7 @@ theorem fieldAut_four_data {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) (K : 
       have : d * (3 + 1) * 2 = 2 * d + 2 * (d * 3) := by ring
       rw [this, pow_add, h6', mul_one]
     rw [e, pow_two, RingAut.mul_apply, hc, hc]
-  rwa [ringAut_pow_apply_of_frobenius hfr] at h2
+  rwa [pow_apply_eq_pow_of_frobenius hfr] at h2
 
 theorem twentySeven_dvd_card_fixedSubgroup_fieldActor {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d)
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = ℓ ^ (2 * (d * 3))) (σ ε : K ≃+* K)
@@ -109,7 +110,7 @@ theorem twentySeven_dvd_card_fixedSubgroup_fieldActor {ℓ d : ℕ} (hℓ : ℓ.
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_subgroupOf.1 hx
     refine Subtype.ext ?_
     change Units.map (entrywiseHom ε.toRingHom) (x : ModGL TwistTag.E6.tag K) = x
-    rw [← hyx, units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL]
+    rw [← hyx, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL]
     congr 2
     exact RingHom.ext fun c => c.2
   have hcardJ : Nat.card J = Nat.card (graphFixedRootGroup TwistTag.E6 S σ₀.toRingHom) :=

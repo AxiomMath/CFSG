@@ -9,6 +9,8 @@ public import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIn
 public import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.FeitThompson.Representations.AbelianGroupIrreducibleCharacters
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -164,10 +166,6 @@ end Induction
 namespace FixedFreeImage
 
 open SemidirectProduct
-
-instance instFintypeSemidirectProduct {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
-    [Fintype N] [Fintype G] : Fintype (N ⋊[φ] G) :=
-  Fintype.ofEquiv (N × G) equivProd.symm
 
 def mulAutMultiplicative {k E : Type*} [Semiring k] [AddCommGroup E] [Module k E] :
     (E ≃ₗ[k] E) →* MulAut (Multiplicative E) where
@@ -619,13 +617,13 @@ theorem exists_moving_character_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (
     indClassFun_coe_mem_Irr_of_inertiaGroup_le ψ₀ (inertiaGroup_kerPartChar_le r hD hl0 1),
     indClassFun_coe_mem_Irr_of_inertiaGroup_le ψ₁ (inertiaGroup_kerPartChar_le r hD hl0 ν),
     rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hα, NormalInducedFamily.indClassFun_one_eq_index_mul, index_kerPart, map_one]; simp
-  · rw [hβ, NormalInducedFamily.indClassFun_one_eq_index_mul, index_kerPart, map_one]; simp
+  · rw [hα, indClassFun_apply_one, index_kerPart, map_one]; simp
+  · rw [hβ, indClassFun_apply_one, index_kerPart, map_one]; simp
   · refine ⟨inl (Multiplicative.ofAdd s), inl_mem_basePart r s, ?_⟩
-    rw [hα, NormalInducedFamily.indClassFun_one_eq_index_mul, map_one, Units.val_one, mul_one]
+    rw [hα, indClassFun_apply_one, map_one, Units.val_one, mul_one]
     exact hE ψ₀ fun v h => kerPartChar_inl r _ _ v h
   · refine ⟨inl (Multiplicative.ofAdd s), inl_mem_basePart r s, ?_⟩
-    rw [hβ, NormalInducedFamily.indClassFun_one_eq_index_mul, map_one, Units.val_one, mul_one]
+    rw [hβ, indClassFun_apply_one, map_one, Units.val_one, mul_one]
     exact hE ψ₁ fun v h => kerPartChar_inl r _ _ v h
   · rw [hα, hψ₀]
     refine indClassFun_comp_mulEquiv (qAut r b σ hr)

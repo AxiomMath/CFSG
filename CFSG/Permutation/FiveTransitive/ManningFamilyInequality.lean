@@ -23,18 +23,18 @@ open scoped BigOperators commutatorElement
 theorem sum_minimum_add_edges_le
     {T X : Type*} [Fintype T] [Fintype X] [DecidableEq X]
     (g : Perm X) (v : T → Perm X) (m : ℕ) (e : T → ℕ)
-    (hmin : ∀ t, m + e t ≤ ⁅g, v t⁆.support.card) :
+    (hmin : ∀ t, m + e t ≤ ⁅g, v t⁆.supportFinset.card) :
     Nat.card T * m + (∑ t, e t) +
-      (∑ t, ((g.support ∩ (v t).support).filter (fun x => g x ∈ g.support ∩ (v t).support)).card) +
-      (∑ t, ((g.support ∩ (v t).support).filter (fun x => v t x ∈ g.support ∩ (v t).support)).card) ≤
-      3 * (∑ t, (g.support ∩ (v t).support).card) := by
+      (∑ t, ((g.supportFinset ∩ (v t).supportFinset).filter (fun x => g x ∈ g.supportFinset ∩ (v t).supportFinset)).card) +
+      (∑ t, ((g.supportFinset ∩ (v t).supportFinset).filter (fun x => v t x ∈ g.supportFinset ∩ (v t).supportFinset)).card) ≤
+      3 * (∑ t, (g.supportFinset ∩ (v t).supportFinset).card) := by
   classical
   have hpoint (t : T) := SymmetricCommutatorSupport.card_support_commutator_add_edges_le g (v t)
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun t _ =>
     (show m + e t +
-      ((g.support ∩ (v t).support).filter (fun x => g x ∈ g.support ∩ (v t).support)).card +
-      ((g.support ∩ (v t).support).filter (fun x => v t x ∈ g.support ∩ (v t).support)).card ≤
-      3 * (g.support ∩ (v t).support).card from by
+      ((g.supportFinset ∩ (v t).supportFinset).filter (fun x => g x ∈ g.supportFinset ∩ (v t).supportFinset)).card +
+      ((g.supportFinset ∩ (v t).supportFinset).filter (fun x => v t x ∈ g.supportFinset ∩ (v t).supportFinset)).card ≤
+      3 * (g.supportFinset ∩ (v t).supportFinset).card from by
         have hp := hpoint t
         dsimp only at hp
         have hl := hmin t

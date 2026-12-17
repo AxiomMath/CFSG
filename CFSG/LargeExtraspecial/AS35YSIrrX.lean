@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YRFrameX
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_ns_of_nondeg {Z : Submodule (ZMod 2) V}
     (hZ : ∀ z ∈ Z, (∀ z' ∈ Z, polar q z z' = 0) → z = 0) (hZ0 : Z ≠ ⊥) : ∃ z ∈ Z, q z = 1 := by
   by_contra hcon
   push Not at hcon
-  have h0 : ∀ z ∈ Z, q z = 0 := fun z hz => (Frame.zmod2_cases_YR _).resolve_right (hcon z hz)
+  have h0 : ∀ z ∈ Z, q z = 0 := fun z hz => (zmod2_cases _).resolve_right (hcon z hz)
   obtain ⟨z, hz, hz0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hZ0
   refine hz0 (hZ z hz fun z' hz' => ?_)
   have := h0 _ (Z.add_mem hz hz')
@@ -115,8 +117,8 @@ theorem exists_ns_polar_one [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.No
     push Not at hcon
     refine hr0 (eq_zero_of_perp_Xp hq F hr fun z hz => ?_)
     rw [polar_comm]
-    exact (Frame.zmod2_cases_YR _).resolve_right (hcon z hz)
-  rcases Frame.zmod2_cases_YR (q x) with h0 | h1
+    exact (zmod2_cases _).resolve_right (hcon z hz)
+  rcases zmod2_cases (q x) with h0 | h1
   · obtain ⟨z, hz, hqz, hzx, hzr⟩ := exists_ns_perp_pair hq F hX hx hr hxr
     refine ⟨x + z, F.Xp.add_mem hx hz, ?_, ?_⟩
     · rw [QuadraticMap.map_add q, h0, hqz, polar_comm, hzx, zero_add, add_zero]
@@ -190,15 +192,15 @@ theorem exists_ns_mem [FiniteDimensional (ZMod 2) V] (h : LeviInv F Y)
     (hq : q.polarBilin.Nondegenerate) (hX : 3 ≤ finrank (ZMod 2) F.Xp) (hYX : Y ≤ F.Xp)
     (hY0 : Y ≠ ⊥) : ∃ y₀ ∈ Y, q y₀ = 1 := by
   obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hY0
-  rcases Frame.zmod2_cases_YR (q y) with hq0 | hq1
+  rcases zmod2_cases (q y) with hq0 | hq1
   · obtain ⟨z, hz, hyz⟩ : ∃ z ∈ F.Xp, polar q y z = 1 := by
       by_contra hcon
       push Not at hcon
       exact hy0 (eq_zero_of_perp_Xp hq F (hYX hy) fun z hz =>
-        (Frame.zmod2_cases_YR _).resolve_right (hcon z hz))
+        (zmod2_cases _).resolve_right (hcon z hz))
     obtain ⟨x, hx, hqx, hxy, hxz⟩ := exists_ns_perp_pair hq F hX (hYX hy) hz hyz
     obtain ⟨v, hvX, hqv, hyv⟩ : ∃ v ∈ F.Xp, q v = 1 ∧ polar q y v = 1 := by
-      rcases Frame.zmod2_cases_YR (q z) with hz0 | hz1
+      rcases zmod2_cases (q z) with hz0 | hz1
       · refine ⟨z + x, F.Xp.add_mem hz hx, ?_, ?_⟩
         · rw [QuadraticMap.map_add q, hz0, hqx, polar_comm, hxz, zero_add, add_zero]
         · rw [polar_add_right, hyz, polar_comm, hxy, add_zero]
@@ -226,7 +228,7 @@ theorem mem_or_perp_of_refl {Y : Submodule (ZMod 2) V} {w : V} (hw : q w = 1)
   by_contra hcon
   push Not at hcon
   obtain ⟨hwY, z, hz, hzw⟩ := hcon
-  have hz1 : polar q z w = 1 := (Frame.zmod2_cases_YR _).resolve_left hzw
+  have hz1 : polar q z w = 1 := (zmod2_cases _).resolve_left hzw
   have := Y.sub_mem (hrefl z hz) hz
   rw [refl1_apply, hz1, one_smul, add_sub_cancel_left] at this
   exact hwY this

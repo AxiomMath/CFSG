@@ -22,7 +22,7 @@ theorem lemma29Alt_of_z_mem_bar {z : G} {k : Kind} {S : Subgroup G}
     show u ∈ centralizer ({z} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact comm_of_mem_four hU huU hzU
-  have hu2 : u * u = 1 := four_sq_eq_one hU huU
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU huU
   exact Or.inl ((hasNormal2Compl_iff_twoNilp _).mpr
     (twoNilp_centralizer_of_bar hzU huU hu (hbar u huS hu hu2 hu1)))
 
@@ -51,7 +51,7 @@ theorem lemma29FirstAt_of_bar {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2C
     show u ∈ centralizer ({z} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact comm_of_mem_four hU₁ huU₁ hzU₁
-  have hu2 : u * u = 1 := four_sq_eq_one hU₁ huU₁
+  have hu2 : u * u = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU₁ huU₁
   have hW : IsPGroup 2 ↥(zpowers u) := by
     have hord : orderOf u ∣ 2 ^ 1 := by
       rw [pow_one]

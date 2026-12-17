@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
 import CFSG.Milestones.ASVolI.F411.aL3Core
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -252,7 +253,7 @@ theorem mulAut_eq_bot_of_isPGroup_of_le_normalizer_projUnitriangular (p : ℕ) [
       MulAut.conj u ∈ normalizer (V : Set (MulAut (projectiveSL 3 F)))) : V = ⊥ := by
   have hp : p.Prime := Fact.out
   have hZ : center (projectiveSL 3 F) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)
+    SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)
   obtain ⟨S, hS⟩ := exists_sylow_projUnitriangular (K := F) p (n := 3) (by norm_num)
   have hUp : IsPGroup p (projUnitriangular 3 F) := by
     rw [← hS]

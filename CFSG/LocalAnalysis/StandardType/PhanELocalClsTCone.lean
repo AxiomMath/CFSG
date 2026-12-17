@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalClsT
 public import CFSG.LocalAnalysis.StandardType.PhanELocalAdm
+import CFSG.Shared.LocalAnalysis.StandardType.PhanELocalAdm
+import CFSG.Shared.LocalAnalysis.StandardType.PhanELocalClsT
 
 public section
 
@@ -11,106 +13,10 @@ open CFSG.Monster.B.Geometry Module
 
 variable {K : Type} [Field K]
 
-private theorem plh_map_le_Vtail (S : Submodule K (Fin 4 → K)) :
-    S.map tailProj ≤ (Vtail : Submodule K (Fin 4 → K)) := by
-  rintro _ ⟨v, -, rfl⟩
-  exact tailProj_mem v
-
-private theorem plh_inf_Vsub_eq_bot_of_finrank_map_eq {S : Submodule K (Fin 4 → K)}
-    (h : finrank K (S.map tailProj) = finrank K S) : S ⊓ Vsub 4 1 = ⊥ := by
-  have hrk := LinearMap.finrank_range_add_finrank_ker (tailProj.domRestrict S)
-  rw [LinearMap.range_domRestrict] at hrk
-  have hker : finrank K (LinearMap.ker (tailProj.domRestrict S)) = 0 := by
-    rw [h] at hrk
-    omega
-  have hmapker : (LinearMap.ker (tailProj.domRestrict S)).map S.subtype = S ⊓ Vsub 4 1 := by
-    rw [LinearMap.ker_domRestrict, ker_tailProj, Submodule.map_comap_subtype]
-  apply Submodule.finrank_eq_zero.mp
-  rw [← hmapker, Submodule.finrank_map_subtype_eq]
-  exact hker
-
-private theorem plh_admCh_of (D : TData K) {p L H : Submodule K (Fin 4 → K)}
-    (hp : finrank K p = 1) (hL : finrank K L = 2) (hH : finrank K H = 3)
-    (hpL : p ≤ L) (hLH : L ≤ H) (hH1 : H ⊓ Vsub 4 1 = ⊥)
-    (hok : D.okL (p.map tailProj) (L.map tailProj)) : AdmCh (AdmT D) p L H :=
-  ⟨⟨hp, hL, hH, hpL, hLH⟩, hH1, hok⟩
-
-private theorem plh_adm_point (D : TData K) {a b : Submodule K (Fin 4 → K)}
-    (hab : AdmAdj (AdmT D) a b) : finrank K a = 1 ∧ a ⊓ Vsub 4 1 = ⊥ := by
-  obtain ⟨-, L, H, ha, -⟩ := hab
-  obtain ⟨haFlag, haAdm⟩ := ha
-  obtain ⟨ha1, -, -, haL, hLH⟩ := haFlag
-  obtain ⟨hHV, -⟩ := haAdm
-  have hLV : L ⊓ Vsub 4 1 = ⊥ := by
-    rw [eq_bot_iff]
-    intro v hv
-    rw [Submodule.mem_bot]
-    obtain ⟨hvL, hvV⟩ := Submodule.mem_inf.mp hv
-    have : v ∈ H ⊓ Vsub 4 1 := ⟨hLH hvL, hvV⟩
-    rw [hHV] at this
-    simpa using this
-  refine ⟨ha1, ?_⟩
-  rw [eq_bot_iff]
-  intro v hv
-  rw [Submodule.mem_bot]
-  obtain ⟨hva, hvV⟩ := Submodule.mem_inf.mp hv
-  have : v ∈ L ⊓ Vsub 4 1 := ⟨haL hva, hvV⟩
-  rw [hLV] at this
-  simpa using this
-
 private theorem plh_bpt_of_adj (D : TData K) {a b : Submodule K (Fin 4 → K)}
     (hab : AdmAdj (AdmT D) a b) : BPt (a.map tailProj) := by
   obtain ⟨ha1, haV⟩ := plh_adm_point D hab
   exact ⟨plh_map_le_Vtail a, by rw [finrank_map_tailProj haV, ha1]⟩
-
-private theorem plh_badj_of_adj (D : TData K) {a b : Submodule K (Fin 4 → K)}
-    (hab : AdmAdj (AdmT D) a b) : BAdj D (a.map tailProj) (b.map tailProj) := by
-  obtain ⟨habne, L, H, ha, hb⟩ := hab
-  obtain ⟨haFlag, haAdm⟩ := ha
-  obtain ⟨hbFlag, hbAdm⟩ := hb
-  obtain ⟨ha1, hL2, -, haL, hLH⟩ := haFlag
-  obtain ⟨hb1, -, -, hbL, -⟩ := hbFlag
-  obtain ⟨hHV, haok⟩ := haAdm
-  obtain ⟨-, hbok⟩ := hbAdm
-  have hLV : L ⊓ Vsub 4 1 = ⊥ := by
-    rw [eq_bot_iff]
-    intro v hv
-    rw [Submodule.mem_bot]
-    obtain ⟨hvL, hvV⟩ := Submodule.mem_inf.mp hv
-    have : v ∈ H ⊓ Vsub 4 1 := ⟨hLH hvL, hvV⟩
-    rw [hHV] at this
-    simpa using this
-  have hsup : a ⊔ b = L := by
-    apply Submodule.eq_of_le_of_finrank_eq (sup_le haL hbL)
-    rw [finrank_sup_of_ne_pts ha1 hb1 habne, hL2]
-  have hne' : a.map tailProj ≠ b.map tailProj := by
-    intro hmap
-    exact habne (map_tailProj_inj hLV haL hbL hmap)
-  have hsup' : a.map tailProj ⊔ b.map tailProj = L.map tailProj := by
-    rw [← map_tailProj_sup, hsup]
-  refine ⟨hne', ?_, ?_⟩
-  · rw [hsup']; exact haok
-  · rw [hsup']; exact hbok
-
-private theorem plh_plane_finrank_inf {a b t : Submodule K (Fin 4 → K)}
-    (ha1 : finrank K a = 1) (hb1 : finrank K b = 1) (ht1 : finrank K t = 1)
-    (hab : a ≠ b) (htV : t ≤ Vtail)
-    (h3 : finrank K ↥(a.map tailProj ⊔ b.map tailProj ⊔ t) = 3) :
-    finrank K ↥(a ⊔ b ⊔ t) = 3 ∧ (a ⊔ b ⊔ t) ⊓ Vsub 4 1 = ⊥ := by
-  have hab2 : finrank K ↥(a ⊔ b) = 2 := finrank_sup_of_ne_pts ha1 hb1 hab
-  have hsupdim := Submodule.finrank_sup_add_finrank_inf_eq (a ⊔ b) t
-  rw [hab2, ht1] at hsupdim
-  have hle : finrank K ↥(a ⊔ b ⊔ t) ≤ 3 := by omega
-  have hmap : (a ⊔ b ⊔ t).map tailProj = a.map tailProj ⊔ b.map tailProj ⊔ t := by
-    rw [map_tailProj_sup (a ⊔ b) t, map_tailProj_sup a b, map_tailProj_of_le htV]
-  have hge : 3 ≤ finrank K ↥(a ⊔ b ⊔ t) := by
-    have hml := Submodule.finrank_map_le tailProj (a ⊔ b ⊔ t)
-    rw [hmap, h3] at hml
-    exact hml
-  have hH : finrank K ↥(a ⊔ b ⊔ t) = 3 := le_antisymm hle hge
-  refine ⟨hH, ?_⟩
-  apply plh_inf_Vsub_eq_bot_of_finrank_map_eq
-  rw [hmap, h3, hH]
 
 private theorem plh_side_data (D : TData K) {a b t : Submodule K (Fin 4 → K)}
     (hab : AdmAdj (AdmT D) a b) (ht : BPt t)

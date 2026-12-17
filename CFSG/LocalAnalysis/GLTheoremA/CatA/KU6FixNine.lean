@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.KU6FixLin
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SInnU6Lift
 import CFSG.Holt.H78.Lemma16Basic
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -197,9 +199,9 @@ theorem false_of_nine (A : Subgroup (MulAut S6)) (hA : IsElemAbelian 3 A) (hcard
     intro t ht
     apply Subtype.ext
     apply Units.ext
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
     have hv : v ∈ C := by rw [htop]; exact Submodule.mem_top
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact (mem_fixV.1 hv t ht).trans (Matrix.one_mulVec v).symm
   have hD1 : 1 ≤ finrank F4 D := by
     have h1 := Submodule.finrank_lt hCtop
@@ -276,7 +278,7 @@ theorem false_of_nine (A : Subgroup (MulAut S6)) (hA : IsElemAbelian 3 A) (hcard
     have hinj : Function.Injective ρ := Ah.subtype_injective.comp K.subtype_injective
     exact hinj (h1.trans (map_one ρ).symm)
   have hdvd : Nat.card K ∣ 63 := by
-    have h1 := CFSG.Holt.H78.L16.natCard_dvd_natCard_of_free hfree
+    have h1 := free_action_card_dvd hfree
     rwa [card_nonzero, hR3] at h1
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (hAhp.to_subgroup K)
   have hK9 : Nat.card K ≤ 9 := by

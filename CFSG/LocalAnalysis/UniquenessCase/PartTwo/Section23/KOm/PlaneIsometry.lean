@@ -5,6 +5,8 @@ import CFSG.LieType.Universal.Spin.Twisted.Short
 import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.Timmesfeld.Orders.ClassicalAnisotropic
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesPlane
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,14 +72,6 @@ theorem card_planeO [Finite K] [CharP K 2] {b c : K} (hirr : ∀ s : K, s ^ 2 + 
   · intro x hx
     rw [binaryForm_apply]
     exact CFSG.LieType.Universal.Spin.Twisted.binary_ne_zero hirr hx
-
-private theorem odd_card_add_one [Finite K] [CharP K 2] : Odd (Nat.card K + 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, -, hcard⟩ := FiniteField.card K 2
-  have heven : Even (Nat.card K) := by
-    rw [Nat.card_eq_fintype_card, hcard, even_iff_two_dvd]
-    exact dvd_pow_self 2 m.ne_zero
-  exact heven.add_one
 
 theorem pow_card_add_one_eq_one [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {X : GL (Fin 2) K} (hX : X ∈ planeO b c)

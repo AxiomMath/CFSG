@@ -43,7 +43,7 @@ theorem inner_le {G : Type*} [Group G] (component : Subgroup G) :
     ext member
     rfl
   change PerfectAutomorphisms.centerQuotientHom component (component.normalizerMonoidHom actor) = _
-  rw [hnormalizer, OuterAutomorphisms.centerQuotient_conj]
+  rw [hnormalizer, PerfectAutomorphisms.centerQuotientHom_conj]
 
 theorem image_two_bound {G : Type*} [Group G] [Finite G]
     (component : Subgroup G) (hquasisimple : IsQuasisimple component) :

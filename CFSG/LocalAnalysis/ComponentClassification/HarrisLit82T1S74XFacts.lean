@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74XShape
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -32,7 +33,7 @@ theorem card_centralizer_mul_spinJ₂ (hF4 : F4) (hA3 : A3) (hp : p.Prime) (hp2 
       _ = (g * a * g⁻¹) * (g * (h * b * h⁻¹) * g⁻¹) := by group
       _ = (g * a * g⁻¹) * (h * b * h⁻¹) := by rw [hgb]
       _ = _ := by rw [hga, hhb]
-  rw [← card_centralizer_conj' (g * h), hconj]
+  rw [← natCard_centralizer_conj (g * h), hconj]
   exact hF4 K hodd (hK ▸ h5) c d hc hd
 
 theorem card_centralizer_mul (hF4 : F4) (hA3 : A3) {i : spinGroup (quadOdd 3 K)}
@@ -52,7 +53,7 @@ theorem card_centralizer_mul (hF4 : F4) (hA3 : A3) {i : spinGroup (quadOdd 3 K)}
     have e : i * (a * b) * i⁻¹ = a * (i * b * i⁻¹) := by
       calc i * (a * b) * i⁻¹ = (i * a * i⁻¹) * (i * b * i⁻¹) := by group
         _ = a * (i * b * i⁻¹) := by rw [hia]
-    rw [← card_centralizer_conj' i, e]
+    rw [← natCard_centralizer_conj i, e]
     exact card_centralizer_mul_spinJ₂ hF4 hA3 hp hp2 hK h5 ha hb' ha1 hb1' hap hbp'
 
 theorem spinFacts_of (hF1 : F1) (hF2b : F2b) (hF4 : F4) (hA1 : A1) (hA2 : A2) (hA3 : A3)

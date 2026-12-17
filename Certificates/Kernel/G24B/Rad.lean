@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.G24B.Frames
 public import Certificates.Kernel.G24B.Checks733010
 public import CFSG.Quasithin.Recognition.St84.G24RadFacts
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Core
 
 public section
 
@@ -18,27 +21,16 @@ open CFSG.KC.Misc.G24 (mulF2 oneF2 nthV)
 open scoped commutatorElement
 
 
-theorem blt_lt {a b : ℕ} (h : Nat.blt a b = true) : a < b := by simpa [Nat.blt_eq] using h
-
-theorem orB_iff {a b : Bool} : CFSG.KLie.CT.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.orB]
-
 theorem commute_of_commK (hC : ChevFacts) {x z : Y} {X Z : ℕ} (hx : psi x = pkMat 28 X)
     (hz : psi z = pkMat 28 Z) (h : commK X Z = true) : x * z = z * x :=
-  psi_injective hC (by rw [map_mul, map_mul, hx, hz, ← pkMat_mulF2, ← pkMat_mulF2, beq_iff'.mp h])
-
-theorem commK_of_commute (_hC : ChevFacts) {x z : Y} {X Z : ℕ} (hx : psi x = pkMat 28 X)
-    (hz : psi z = pkMat 28 Z) (h : x * z = z * x) : commK X Z = true := by
-  have e : pkMat 28 (mulF2 28 X Z) = pkMat 28 (mulF2 28 Z X) := by
-    rw [pkMat_mulF2, pkMat_mulF2, ← hx, ← hz, ← map_mul, ← map_mul, h]
-  exact beq_iff'.mpr (eq_of_pk (mulF2_lt' _ _) (mulF2_lt' _ _) e)
+  psi_injective hC (by rw [map_mul, map_mul, hx, hz, ← pkMat_mulF2, ← pkMat_mulF2, beq_eq_true.mp h])
 
 theorem r10GoK_spec {EQ EZ : ℕ → ℕ} {GQ : List ℕ} {ngz nZ : ℕ} :
     ∀ (ws : List (ℕ × (ℕ × ℕ))) (s0 : ℕ), r10GoK EQ EZ GQ ngz nZ ws s0 = true →
       ∀ i < ws.length, r10StepK EQ EZ GQ ngz nZ (s0 + i) (ws.getD i (0, (0, 0))) = true
   | [], _, _ => fun i hi => absurd hi (Nat.not_lt_zero i)
   | d :: ws, s0, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro i hi
     rcases i with _ | i
     · exact h1
@@ -58,20 +50,20 @@ structure R10Parts (EQ EZ : ℕ → ℕ) (GQ : List ℕ) (k ngz nZ : ℕ) (ws : 
 
 theorem r10K_parts {EQ EZ : ℕ → ℕ} {GQ : List ℕ} {k ngz nZ : ℕ} {ws : List (ℕ × (ℕ × ℕ))}
     {cm : List ℕ} (h : r10K EQ EZ GQ k ngz nZ ws cm = true) : R10Parts EQ EZ GQ k ngz nZ ws cm := by
-  obtain ⟨h1, h⟩ := andB_iff.mp h
-  obtain ⟨h2, h⟩ := andB_iff.mp h
-  obtain ⟨h3, h⟩ := andB_iff.mp h
-  obtain ⟨h4, h5⟩ := andB_iff.mp h
-  have hlen : ws.length = 1024 := beq_iff'.mp h1
-  refine ⟨hlen, fun t ht m hm => allN_iff'.mp (allN_iff'.mp h2 t ht) m hm, fun s hs => ?_,
+  obtain ⟨h1, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h2, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h3, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h4, h5⟩ := KC.SortTree.andB_true_iff.mp h
+  have hlen : ws.length = 1024 := beq_eq_true.mp h1
+  refine ⟨hlen, fun t ht m hm => KC.FixBoundK.Pair.fbkP_allN.mp (KC.FixBoundK.Pair.fbkP_allN.mp h2 t ht) m hm, fun s hs => ?_,
     fun m hm m' hm' => ?_, fun s hs => ?_⟩
-  · have e := allN_iff'.mp h3 s hs
-    rw [strictB_eq'] at e
-    exact beq_iff'.mp e
-  · have e := allN_iff'.mp (allN_iff'.mp h4 m hm) m' hm'
-    rw [strictB_eq'] at e
-    obtain ⟨e1, e2⟩ := andB_iff.mp e
-    exact ⟨blt_lt e1, beq_iff'.mp e2⟩
+  · have e := KC.FixBoundK.Pair.fbkP_allN.mp h3 s hs
+    rw [KC.SurjK.Pf.strictB_m] at e
+    exact beq_eq_true.mp e
+  · have e := KC.FixBoundK.Pair.fbkP_allN.mp (KC.FixBoundK.Pair.fbkP_allN.mp h4 m hm) m' hm'
+    rw [KC.SurjK.Pf.strictB_m] at e
+    obtain ⟨e1, e2⟩ := KC.SortTree.andB_true_iff.mp e
+    exact ⟨lt_of_blt e1, beq_eq_true.mp e2⟩
   · have e := r10GoK_spec ws 0 h5 s (by omega)
     rwa [Nat.zero_add] at e
 
@@ -118,19 +110,19 @@ theorem rad_parts (hC : ChevFacts) {y : Fin 10 → Y} {G : List ℕ} {EQ EZ : �
     obtain ⟨s, hs, hx⟩ := hsorted x hxQ
     have e := P.step s hs
     unfold r10StepK at e
-    rw [strictB_eq'] at e
-    obtain ⟨e1, -⟩ := andB_iff.mp e
-    rcases orB_iff.mp e1 with e1 | e1
-    · obtain ⟨ew, enc⟩ := andB_iff.mp e1
-      have hw : (ws.getD s (0, (0, 0))).1 < 10 := blt_lt ew
-      have hc := commK_of_commute hC hx (hG ⟨_, hw⟩)
+    rw [KC.SurjK.Pf.strictB_m] at e
+    obtain ⟨e1, -⟩ := KC.SortTree.andB_true_iff.mp e
+    rcases Sporadic.Co1.Module.Odd.orB73.mp e1 with e1 | e1
+    · obtain ⟨ew, enc⟩ := KC.SortTree.andB_true_iff.mp e1
+      have hw : (ws.getD s (0, (0, 0))).1 < 10 := lt_of_blt ew
+      have hc := comm_of hC hx (hG ⟨_, hw⟩)
         (Subgroup.mem_centralizer_iff.mp hxC _ (Subgroup.subset_closure ⟨_, rfl⟩)).symm
-      rw [notB_iff] at enc
+      rw [KC.U45.notB45] at enc
       rw [hc] at enc
       exact absurd enc (by decide)
-    · obtain ⟨ep, ex⟩ := andB_iff.mp e1
+    · obtain ⟨ep, ex⟩ := KC.SortTree.andB_true_iff.mp e1
       have hp : (ws.getD s (0, (0, 0))).2.1 < nZ := by simpa [Nat.blt_eq] using ep
-      exact mem_of_sorted hC rZ hp (hx.trans (by rw [beq_iff'.mp ex]))
+      exact mem_of_sorted hC rZ hp (hx.trans (by rw [beq_eq_true.mp ex]))
   · intro z hz
     obtain ⟨s, hs, he⟩ := hZsorted z hz
     refine psi_injective hC ?_
@@ -139,12 +131,12 @@ theorem rad_parts (hC : ChevFacts) {y : Fin 10 → Y} {G : List ℕ} {EQ EZ : �
     obtain ⟨s, hs, hxs⟩ := hsorted x hx
     have e := P.step s hs
     unfold r10StepK at e
-    rw [strictB_eq'] at e
-    obtain ⟨-, e2⟩ := andB_iff.mp e
-    obtain ⟨eq, ex⟩ := andB_iff.mp e2
+    rw [KC.SurjK.Pf.strictB_m] at e
+    obtain ⟨-, e2⟩ := KC.SortTree.andB_true_iff.mp e
+    obtain ⟨eq, ex⟩ := KC.SortTree.andB_true_iff.mp e2
     have hq : (ws.getD s (0, (0, 0))).2.2 < nZ := by simpa [Nat.blt_eq] using eq
     refine mem_of_sorted hC rZ hq ?_
-    rw [pow_two, map_mul, hxs, ← pkMat_mulF2, beq_iff'.mp ex]
+    rw [pow_two, map_mul, hxs, ← pkMat_mulF2, beq_eq_true.mp ex]
   · intro x hx w hw
     refine CFSG.LocalAnalysis.ComponentInitial.LinearCover.commutatorElement_mem_of_mem_closure
       (fun g hg r hr => ?_) ?_ hx hw
@@ -183,10 +175,10 @@ theorem r10RelsK_spec {m : ℕ} {G Gi : ℕ → ℕ} :
       ∀ r ∈ rels, r10SgK G Gi r = oneF2 28
   | [], _ => by simp
   | r :: rels, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro r' hr'
     rcases List.mem_cons.mp hr' with rfl | hr'
-    · exact beq_iff'.mp h1
+    · exact beq_eq_true.mp h1
     · exact r10RelsK_spec h2 r' hr'
 
 theorem rels_of_check (hC : ChevFacts) {m : ℕ} {x : Fin m → Y} {G Gi : ℕ → ℕ}
@@ -217,7 +209,7 @@ theorem psi_inv_of (_hC : ChevFacts) {x : Y} {X P : ℕ} (hx : psi x = pkMat 28 
 theorem psi_inv_gen (hC : ChevFacts) {n : ℕ} {x : Fin n → Y} {G es : List ℕ}
     (hG : ∀ i : Fin n, psi (x i) = pkMat 28 (nthV G i.val)) (h : r10InvOK G es n = true)
     (i : Fin n) : psi (x i)⁻¹ = pkMat 28 (r10InvK G es i.val) :=
-  psi_inv_of hC (hG i) (beq_iff'.mp (allN_iff'.mp h i.val i.2))
+  psi_inv_of hC (hG i) (beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp h i.val i.2))
 
 @[expose] def zs1 : Fin 2 → Y := ![pc1Y 8, pc1Y 9]
 

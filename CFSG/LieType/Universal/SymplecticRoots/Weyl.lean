@@ -5,6 +5,7 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneratio
 import all TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transvection
 import all TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Weyl
 import all TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Diagonal.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -63,14 +64,6 @@ variable {R : Type*} [CommRing R] {m : ℕ}
 
 local notation "ι" => (finSumFinEquiv : Fin m ⊕ Fin m ≃ Fin (m + m))
 
-private theorem conj_mul {G : Type*} [Group G] (g x y : G) :
-    g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by
-  group
-
-private theorem conj_mul_mul {G : Type*} [Group G] (g x y z : G) :
-    g * (x * y * z) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * z * g⁻¹) := by
-  group
-
 private theorem swap_inl_inl_inl (i j x : Fin m) :
     Equiv.swap (ι (.inl i)) (ι (.inl j)) (ι (.inl x)) = ι (.inl (Equiv.swap i j x)) := by
   rw [← finSumFinEquiv.injective.map_swap, ← Sum.inl_injective.map_swap]
@@ -81,20 +74,20 @@ private theorem swap_inr_inr_inr (i j x : Fin m) :
 
 private theorem swap_inl_inl_inr (i j x : Fin m) :
     Equiv.swap (ι (.inl i)) (ι (.inl j)) (ι (.inr x)) = ι (.inr x) :=
-  Equiv.swap_apply_of_ne_of_ne (finSumFinEquiv_inr_ne_inl x i) (finSumFinEquiv_inr_ne_inl x j)
+  Equiv.swap_apply_of_ne_of_ne (Fin.finSumFinEquiv_inr_ne_inl x i) (Fin.finSumFinEquiv_inr_ne_inl x j)
 
 private theorem swap_inr_inr_inl (i j x : Fin m) :
     Equiv.swap (ι (.inr i)) (ι (.inr j)) (ι (.inl x)) = ι (.inl x) :=
-  Equiv.swap_apply_of_ne_of_ne (finSumFinEquiv_inl_ne_inr x i) (finSumFinEquiv_inl_ne_inr x j)
+  Equiv.swap_apply_of_ne_of_ne (Fin.finSumFinEquiv_inl_ne_inr x i) (Fin.finSumFinEquiv_inl_ne_inr x j)
 
 private theorem swap_inl_inr_inl_of_ne {k x : Fin m} (h : x ≠ k) :
     Equiv.swap (ι (.inl k)) (ι (.inr k)) (ι (.inl x)) = ι (.inl x) :=
   Equiv.swap_apply_of_ne_of_ne (differenceShortRoot_first_indices_ne h)
-    (finSumFinEquiv_inl_ne_inr x k)
+    (Fin.finSumFinEquiv_inl_ne_inr x k)
 
 private theorem swap_inl_inr_inr_of_ne {k x : Fin m} (h : x ≠ k) :
     Equiv.swap (ι (.inl k)) (ι (.inr k)) (ι (.inr x)) = ι (.inr x) :=
-  Equiv.swap_apply_of_ne_of_ne (finSumFinEquiv_inr_ne_inl x k)
+  Equiv.swap_apply_of_ne_of_ne (Fin.finSumFinEquiv_inr_ne_inl x k)
     (differenceShortRoot_second_indices_ne h.symm)
 
 theorem shortWeyl_conj_transvectionUnit {i j : Fin m} (hij : i ≠ j)
@@ -134,7 +127,7 @@ theorem shortWeyl_conj_positiveLong {i j : Fin m} (hij : i ≠ j) (a : Fin m) (c
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_positiveLongRootTransvectionUnit,
     coe_positiveLongRootTransvectionUnit, shortWeyl_conj_transvectionUnit hij _
-      (finSumFinEquiv_inl_ne_inr _ _) (Sum.map_inl _ _ _) (Sum.map_inr _ _ _)]
+      (Fin.finSumFinEquiv_inl_ne_inr _ _) (Sum.map_inl _ _ _) (Sum.map_inr _ _ _)]
   congr 1
   simp only [Sum.elim_inl, Sum.elim_inr, id_eq]
   by_cases ha : a = i <;> simp [ha]
@@ -146,7 +139,7 @@ theorem shortWeyl_conj_negativeLong {i j : Fin m} (hij : i ≠ j) (a : Fin m) (c
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_negativeLongRootTransvectionUnit,
     coe_negativeLongRootTransvectionUnit, shortWeyl_conj_transvectionUnit hij _
-      (finSumFinEquiv_inr_ne_inl _ _) (Sum.map_inr _ _ _) (Sum.map_inl _ _ _)]
+      (Fin.finSumFinEquiv_inr_ne_inl _ _) (Sum.map_inr _ _ _) (Sum.map_inl _ _ _)]
   congr 1
   simp only [Sum.elim_inl, Sum.elim_inr, id_eq]
   by_cases ha : a = i <;> simp [ha]
@@ -159,7 +152,7 @@ theorem shortWeyl_conj_difference {i j : Fin m} (hij : i ≠ j) {a b : Fin m} (h
         ((if a = i then -1 else 1) * (if b = i then -1 else 1) * c) := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_differenceShortRootUnit,
-    coe_differenceShortRootUnit, conj_mul,
+    coe_differenceShortRootUnit, aux_conj_mul,
     shortWeyl_conj_transvectionUnit hij _
       (differenceShortRoot_first_indices_ne ((Equiv.swap i j).injective.ne hab))
       (Sum.map_inl _ _ _) (Sum.map_inl _ _ _),
@@ -178,10 +171,10 @@ theorem shortWeyl_conj_positiveSum {i j : Fin m} (hij : i ≠ j) {a b : Fin m} (
         ((if a = i then -1 else 1) * (if b = i then -1 else 1) * c) := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_positiveSumShortRootUnit,
-    coe_positiveSumShortRootUnit, conj_mul,
-    shortWeyl_conj_transvectionUnit hij _ (finSumFinEquiv_inl_ne_inr _ _)
+    coe_positiveSumShortRootUnit, aux_conj_mul,
+    shortWeyl_conj_transvectionUnit hij _ (Fin.finSumFinEquiv_inl_ne_inr _ _)
       (Sum.map_inl _ _ _) (Sum.map_inr _ _ _),
-    shortWeyl_conj_transvectionUnit hij _ (finSumFinEquiv_inl_ne_inr _ _)
+    shortWeyl_conj_transvectionUnit hij _ (Fin.finSumFinEquiv_inl_ne_inr _ _)
       (Sum.map_inl _ _ _) (Sum.map_inr _ _ _)]
   simp only [Sum.elim_inl, Sum.elim_inr, id_eq]
   congr 2
@@ -195,10 +188,10 @@ theorem shortWeyl_conj_negativeSum {i j : Fin m} (hij : i ≠ j) {a b : Fin m} (
         ((if a = i then -1 else 1) * (if b = i then -1 else 1) * c) := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_negativeSumShortRootUnit,
-    coe_negativeSumShortRootUnit, conj_mul,
-    shortWeyl_conj_transvectionUnit hij _ (finSumFinEquiv_inr_ne_inl _ _)
+    coe_negativeSumShortRootUnit, aux_conj_mul,
+    shortWeyl_conj_transvectionUnit hij _ (Fin.finSumFinEquiv_inr_ne_inl _ _)
       (Sum.map_inr _ _ _) (Sum.map_inl _ _ _),
-    shortWeyl_conj_transvectionUnit hij _ (finSumFinEquiv_inr_ne_inl _ _)
+    shortWeyl_conj_transvectionUnit hij _ (Fin.finSumFinEquiv_inr_ne_inl _ _)
       (Sum.map_inr _ _ _) (Sum.map_inl _ _ _)]
   simp only [Sum.elim_inl, Sum.elim_inr, id_eq]
   congr 2
@@ -222,7 +215,7 @@ theorem longWeyl_conj_positiveLong_of_ne {k a : Fin m} (ha : a ≠ k) (c : R) :
         (positiveLongRootWeylElement k)⁻¹ = positiveLongRootTransvectionUnit a c := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_positiveLongRootTransvectionUnit,
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inl_ne_inr a a)
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inl_ne_inr a a)
       (swap_inl_inr_inl_of_ne ha) (swap_inl_inr_inr_of_ne ha)]
   congr 1
   simp [ha]
@@ -232,7 +225,7 @@ theorem longWeyl_conj_negativeLong_of_ne {k a : Fin m} (ha : a ≠ k) (c : R) :
         (positiveLongRootWeylElement k)⁻¹ = negativeLongRootTransvectionUnit a c := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_negativeLongRootTransvectionUnit,
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inr_ne_inl a a)
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inr_ne_inl a a)
       (swap_inl_inr_inr_of_ne ha) (swap_inl_inr_inl_of_ne ha)]
   congr 1
   simp [ha]
@@ -242,7 +235,7 @@ theorem longWeyl_conj_difference_of_ne {k a b : Fin m} (hab : a ≠ b) (ha : a �
     positiveLongRootWeylElement k * differenceShortRootUnit hab c *
         (positiveLongRootWeylElement k)⁻¹ = differenceShortRootUnit hab c := by
   apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_differenceShortRootUnit, conj_mul,
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_differenceShortRootUnit, aux_conj_mul,
     longWeyl_conj_transvectionUnit k _ (differenceShortRoot_first_indices_ne hab)
       (swap_inl_inr_inl_of_ne ha) (swap_inl_inr_inl_of_ne hb),
     longWeyl_conj_transvectionUnit k _ (differenceShortRoot_second_indices_ne hab)
@@ -254,10 +247,10 @@ theorem longWeyl_conj_difference_left {k b : Fin m} (hkb : k ≠ b) (c : R) :
         (positiveLongRootWeylElement k)⁻¹ = negativeSumShortRootUnit hkb (-c) := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_differenceShortRootUnit,
-    coe_negativeSumShortRootUnit, conj_mul,
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inr_ne_inl k b)
+    coe_negativeSumShortRootUnit, aux_conj_mul,
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inr_ne_inl k b)
       (Equiv.swap_apply_left _ _) (swap_inl_inr_inl_of_ne hkb.symm),
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inr_ne_inl b k)
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inr_ne_inl b k)
       (swap_inl_inr_inr_of_ne hkb.symm) (Equiv.swap_apply_right _ _)]
   congr 2 <;> simp [hkb.symm]
 
@@ -266,10 +259,10 @@ theorem longWeyl_conj_difference_right {a k : Fin m} (hak : a ≠ k) (c : R) :
         (positiveLongRootWeylElement k)⁻¹ = positiveSumShortRootUnit hak (-c) := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_differenceShortRootUnit,
-    coe_positiveSumShortRootUnit, conj_mul,
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inl_ne_inr a k)
+    coe_positiveSumShortRootUnit, aux_conj_mul,
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inl_ne_inr a k)
       (swap_inl_inr_inl_of_ne hak) (Equiv.swap_apply_left _ _),
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inl_ne_inr k a)
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inl_ne_inr k a)
       (Equiv.swap_apply_right _ _) (swap_inl_inr_inr_of_ne hak)]
   congr 2 <;> simp [hak]
 
@@ -278,10 +271,10 @@ theorem longWeyl_conj_positiveSum_of_ne {k a b : Fin m} (hab : a ≠ b) (ha : a 
     positiveLongRootWeylElement k * positiveSumShortRootUnit hab c *
         (positiveLongRootWeylElement k)⁻¹ = positiveSumShortRootUnit hab c := by
   apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_positiveSumShortRootUnit, conj_mul,
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inl_ne_inr a b)
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_positiveSumShortRootUnit, aux_conj_mul,
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inl_ne_inr a b)
       (swap_inl_inr_inl_of_ne ha) (swap_inl_inr_inr_of_ne hb),
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inl_ne_inr b a)
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inl_ne_inr b a)
       (swap_inl_inr_inl_of_ne hb) (swap_inl_inr_inr_of_ne ha)]
   congr 2 <;> simp [ha, hb]
 
@@ -290,7 +283,7 @@ theorem longWeyl_conj_positiveSum_right {a k : Fin m} (hak : a ≠ k) (c : R) :
         (positiveLongRootWeylElement k)⁻¹ = differenceShortRootUnit hak c := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_positiveSumShortRootUnit,
-    coe_differenceShortRootUnit, conj_mul,
+    coe_differenceShortRootUnit, aux_conj_mul,
     longWeyl_conj_transvectionUnit k _ (differenceShortRoot_first_indices_ne hak)
       (swap_inl_inr_inl_of_ne hak) (Equiv.swap_apply_right _ _),
     longWeyl_conj_transvectionUnit k _ (differenceShortRoot_second_indices_ne hak)
@@ -302,10 +295,10 @@ theorem longWeyl_conj_negativeSum_of_ne {k a b : Fin m} (hab : a ≠ b) (ha : a 
     positiveLongRootWeylElement k * negativeSumShortRootUnit hab c *
         (positiveLongRootWeylElement k)⁻¹ = negativeSumShortRootUnit hab c := by
   apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_negativeSumShortRootUnit, conj_mul,
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inr_ne_inl a b)
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_negativeSumShortRootUnit, aux_conj_mul,
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inr_ne_inl a b)
       (swap_inl_inr_inr_of_ne ha) (swap_inl_inr_inl_of_ne hb),
-    longWeyl_conj_transvectionUnit k _ (finSumFinEquiv_inr_ne_inl b a)
+    longWeyl_conj_transvectionUnit k _ (Fin.finSumFinEquiv_inr_ne_inl b a)
       (swap_inl_inr_inr_of_ne hb) (swap_inl_inr_inl_of_ne ha)]
   congr 2 <;> simp [ha, hb]
 
@@ -314,13 +307,13 @@ theorem longWeyl_conj_negativeSum_right {a k : Fin m} (hak : a ≠ k) (c : R) :
         (positiveLongRootWeylElement k)⁻¹ = differenceShortRootUnit hak.symm c := by
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, coe_negativeSumShortRootUnit,
-    coe_differenceShortRootUnit, conj_mul,
+    coe_differenceShortRootUnit, aux_conj_mul,
     longWeyl_conj_transvectionUnit k _ (differenceShortRoot_second_indices_ne hak.symm)
       (swap_inl_inr_inr_of_ne hak) (Equiv.swap_apply_left _ _),
     longWeyl_conj_transvectionUnit k _ (differenceShortRoot_first_indices_ne hak.symm)
       (Equiv.swap_apply_right _ _) (swap_inl_inr_inl_of_ne hak),
-    (commute_transvectionUnit _ _ (finSumFinEquiv_inr_ne_inl k k)
-      (finSumFinEquiv_inl_ne_inr a a) _ _).eq]
+    (commute_transvectionUnit _ _ (Fin.finSumFinEquiv_inr_ne_inl k k)
+      (Fin.finSumFinEquiv_inl_ne_inr a a) _ _).eq]
   congr 2 <;> simp [hak]
 
 private theorem shortWeyl_def {i j : Fin m} (hij : i ≠ j) :
@@ -345,7 +338,7 @@ private theorem shortWeyl_conj_shortWeyl {i j k : Fin m} (hij : i ≠ j) (hjk : 
     (hik : i ≠ k) :
     differenceShortRootWeylElement (R := R) hij * differenceShortRootWeylElement hjk *
       (differenceShortRootWeylElement hij)⁻¹ = differenceShortRootWeylElement hik := by
-  rw [shortWeyl_def hjk, conj_mul_mul]
+  rw [shortWeyl_def hjk, conj_mul3]
   simp only [shortWeyl_conj_difference]
   rw [shortWeyl_def hik]
   have hi := Equiv.swap_apply_right i j
@@ -360,7 +353,7 @@ private theorem shortWeyl_conj_shortWeyl' {i j k : Fin m} (hij : i ≠ j) (hkj :
     (hik : i ≠ k) :
     differenceShortRootWeylElement (R := R) hkj * differenceShortRootWeylElement hij *
       (differenceShortRootWeylElement hkj)⁻¹ = differenceShortRootWeylElement hik := by
-  rw [shortWeyl_def hij, conj_mul_mul]
+  rw [shortWeyl_def hij, conj_mul3]
   simp only [shortWeyl_conj_difference]
   rw [shortWeyl_def hik]
   have hi := Equiv.swap_apply_of_ne_of_ne hik hij
@@ -397,7 +390,7 @@ theorem shortWeyl_comm {i j k l : Fin m} (hij : i ≠ j) (hkl : k ≠ l) (hik : 
     (hjk : j ≠ k) (hjl : j ≠ l) :
     differenceShortRootWeylElement (R := R) hij * differenceShortRootWeylElement hkl =
       differenceShortRootWeylElement hkl * differenceShortRootWeylElement hij := by
-  rw [← mul_inv_eq_iff_eq_mul, shortWeyl_def hkl, conj_mul_mul]
+  rw [← mul_inv_eq_iff_eq_mul, shortWeyl_def hkl, conj_mul3]
   simp only [shortWeyl_conj_difference]
   have hk := Equiv.swap_apply_of_ne_of_ne hik.symm hjk.symm
   have hl := Equiv.swap_apply_of_ne_of_ne hil.symm hjl.symm
@@ -410,27 +403,27 @@ theorem shortWeyl_comm {i j k l : Fin m} (hij : i ≠ j) (hkl : k ≠ l) (hik : 
 theorem shortWeyl_comm_longWeyl {i j k : Fin m} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j) :
     differenceShortRootWeylElement (R := R) hij * positiveLongRootWeylElement k =
       positiveLongRootWeylElement k * differenceShortRootWeylElement hij := by
-  rw [← mul_inv_eq_iff_eq_mul, longWeyl_def k, conj_mul_mul]
+  rw [← mul_inv_eq_iff_eq_mul, longWeyl_def k, conj_mul3]
   simp only [shortWeyl_conj_positiveLong, shortWeyl_conj_negativeLong,
     Equiv.swap_apply_of_ne_of_ne hki hkj]
 
 private theorem longWeyl_comm {i j : Fin m} (hij : i ≠ j) :
     positiveLongRootWeylElement (R := R) i * positiveLongRootWeylElement j =
       positiveLongRootWeylElement j * positiveLongRootWeylElement i := by
-  rw [← mul_inv_eq_iff_eq_mul, longWeyl_def j, conj_mul_mul]
+  rw [← mul_inv_eq_iff_eq_mul, longWeyl_def j, conj_mul3]
   simp only [longWeyl_conj_positiveLong_of_ne hij.symm, longWeyl_conj_negativeLong_of_ne hij.symm]
 
 private theorem shortWeyl_conj_longWeyl {i j : Fin m} (hij : i ≠ j) :
     differenceShortRootWeylElement (R := R) hij * positiveLongRootWeylElement j *
       (differenceShortRootWeylElement hij)⁻¹ = positiveLongRootWeylElement i := by
-  rw [longWeyl_def j, conj_mul_mul]
+  rw [longWeyl_def j, conj_mul3]
   simp only [shortWeyl_conj_positiveLong, shortWeyl_conj_negativeLong, Equiv.swap_apply_right]
   rw [longWeyl_def]
 
 private theorem shortWeyl_conj_longWeyl' {i j : Fin m} (hij : i ≠ j) :
     differenceShortRootWeylElement (R := R) hij * positiveLongRootWeylElement i *
       (differenceShortRootWeylElement hij)⁻¹ = positiveLongRootWeylElement j := by
-  rw [longWeyl_def i, conj_mul_mul]
+  rw [longWeyl_def i, conj_mul3]
   simp only [shortWeyl_conj_positiveLong, shortWeyl_conj_negativeLong, Equiv.swap_apply_left]
   rw [longWeyl_def]
 
@@ -456,7 +449,7 @@ theorem shortWeyl_longWeyl_braid {i j : Fin m} (hij : i ≠ j) :
     _ = v * (u * v) * u := by rw [e1]
     _ = v * u * v * u := by group
 
-private theorem diagonal_eq_leviHom (t : Fin m → Rˣ) : diagonal t = leviHom (diagGL t) :=
+private theorem diagonal_eq_leviHom (t : Fin m → Rˣ) : diagonal t = leviHom (Matrix.GeneralLinearGroup.diagonal t) :=
   rfl
 
 theorem differenceShortRootUnit_inv {i j : Fin m} (hij : i ≠ j) (c : R) :
@@ -469,10 +462,10 @@ theorem diagonal_twoPoint_eq {i j : Fin m} (hij : i ≠ j) (a : Rˣ) :
       differenceShortRootUnit hij (a : R) * differenceShortRootUnit hij.symm (-((a⁻¹ : Rˣ) : R)) *
         differenceShortRootUnit hij (a : R) * differenceShortRootUnit hij (-1) *
         differenceShortRootUnit hij.symm 1 * differenceShortRootUnit hij (-1) := by
-  have h : (diagGL fun x => if x = i then a else if x = j then a⁻¹ else 1 : GL (Fin m) R) =
+  have h : (Matrix.GeneralLinearGroup.diagonal fun x => if x = i then a else if x = j then a⁻¹ else 1 : GL (Fin m) R) =
       Matrix.SpecialLinearGroup.toGL (Matrix.SpecialLinearGroup.diag2nUnit hij a) := by
     apply Units.ext
-    rw [diagGL_coe, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
       Matrix.SpecialLinearGroup.diag2nUnit_coe]
     congr 1
     funext x
@@ -500,8 +493,8 @@ theorem shortWeyl_sq {i j : Fin m} (hij : i ≠ j) :
 theorem longWeyl_sq (i : Fin m) :
     positiveLongRootWeylElement (R := R) i ^ 2 = (diagonal (Pi.mulSingle i (-1 : Rˣ)))⁻¹ := by
   rw [diagonal_mulSingle_eq, longWeyl_def]
-  simp only [_root_.mul_inv_rev, positiveLongRootTransvectionUnit_inv,
-    negativeLongRootTransvectionUnit_inv, inv_neg, inv_one, Units.val_neg, Units.val_one,
+  simp only [_root_.mul_inv_rev, ← positiveLongRootTransvectionUnit_neg,
+    ← negativeLongRootTransvectionUnit_neg, inv_neg, inv_one, Units.val_neg, Units.val_one,
     neg_neg, pow_two, mul_assoc]
 
 end Symplectic

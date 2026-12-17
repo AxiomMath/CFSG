@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuQCert
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuStein
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -15,14 +16,6 @@ namespace RuQCode
 
 theorem fin8_xor_cancel : ∀ a b c d : Fin 8, d = a ^^^ (b ^^^ c) → a = d ^^^ b ^^^ c := by
   decide
-
-theorem fin8_eq_of_xor_eq_zero : ∀ a b : Fin 8, a ^^^ b = 0 → a = b := by
-  decide
-
-theorem nat_eq_of_xor_eq_zero {a b : ℕ} (h : a ^^^ b = 0) : a = b := by
-  have h1 := congrArg (· ^^^ b) h
-  simp only [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, Nat.zero_xor] at h1
-  exact h1
 
 end RuQCode
 
@@ -174,7 +167,7 @@ omit [Finite G] in
 theorem ν_one : ν 1 = 0 := by
   have h := hM.ν_mul 1 (one_mem _) 1 (one_mem _)
   rw [mul_one (1 : G)] at h
-  have h1 : ν 1 ^^^ ν 1 = 0 := RuSimCode.fin8_xor_self _
+  have h1 : ν 1 ^^^ ν 1 = 0 := fin8_xor_self _
   rw [← h] at h1
   exact h1
 
@@ -192,7 +185,7 @@ omit [Finite G] in
 theorem μ_inv {x : G} (hx : x ∈ R) : μ x⁻¹ = μ x := by
   have h := hM.mul _ (inv_mem hx) _ hx
   rw [inv_mul_cancel, (hM.ker _ (one_mem _)).mpr (one_mem _)] at h
-  exact RuQCode.nat_eq_of_xor_eq_zero h.symm
+  exact Nat.eq_of_xor_eq_zero h.symm
 
 omit [Finite G] in
 theorem mul_inv_mem_of_μ_eq {x x' : G} (hx : x ∈ R) (hx' : x' ∈ R) (h : μ x = μ x') :
@@ -229,7 +222,7 @@ theorem comm {x x' : G} (hx : x ∈ R) (hx' : x' ∈ R) :
   have h3 : ν c⁻¹ = ν c := by
     have h4 := hM.ν_mul _ hcinv _ hcA
     rw [inv_mul_cancel, hM.ν_one] at h4
-    exact RuQCode.fin8_eq_of_xor_eq_zero _ _ h4.symm
+    exact fin8_eq_of_xor_eq_zero _ _ h4.symm
   rw [h3] at h2
   exact RuQCode.fin8_xor_cancel _ _ _ _ h2.symm
 

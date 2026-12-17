@@ -42,7 +42,7 @@ theorem eq_parP2_of_borel (h : UnitaryFieldData 2 m K) {p : ℕ} (hp : p.Prime)
       rwa [h.card, pow_mul']
   · have hI2 : I = {2} := by
       have hne' : I.Nonempty := by
-        rw [Set.nonempty_iff_ne_empty]
+        rw [← Set.ne_empty_iff_nonempty]
         intro hI0
         apply hne
         rw [hMI, hI0, UnitaryHigher.flagStabilizer_empty]

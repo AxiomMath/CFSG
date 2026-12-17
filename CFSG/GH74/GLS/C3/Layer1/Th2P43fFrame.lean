@@ -54,7 +54,6 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2A7ExcAux
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Aut
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Bal
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627N
-public import CFSG.GH74.GLS.C3.Layer1.Th2L83Gen
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64C
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64E
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G33Rel
@@ -120,7 +119,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421L246
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
 public import CFSG.Quasithin.EmptyFaithful.S146A2
 public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.NQBlockSourceModule
 public import CFSG.Quasithin.H13.NQSetupPrimePlane
 public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
@@ -129,7 +127,7 @@ public import CFSG.Quasithin.SteinbergCCLocalSylowAction
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.ThSchreier.AutCore
-public import Certificates.Certificate8026Base
+public import Certificates.Certificate7014
 
 public section
 
@@ -254,9 +252,9 @@ theorem exists_frame [Finite G] (hc5 : B_thm2_cent5) (hG : C3Hyp G) {x y : G}
       have h2' : e7 (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 := Subtype.ext h
       have h2 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
         e7.injective (h2'.trans (map_one e7).symm)
-      exact Setup91.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h2⟩
+      exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h2⟩
     · intro h
-      obtain ⟨hk', h2⟩ := Setup91.mem_pPrimeCoreOf_iff.1 h
+      obtain ⟨hk', h2⟩ := Bg.Iii2.mem_pPrimeCoreOf_iff.1 h
       have h3 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 := (QuotientGroup.eq_one_iff _).2 h2
       rw [h3, map_one]
       rfl

@@ -8,6 +8,7 @@ public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupChar
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
 public import CFSG.LocalAnalysis.SectionRank.SignLines
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem qtwoDB43_perp_nondegenerate {Q : QuadraticForm (ZMod 2) V}
     rwa [QuadraticMap.polarBilin_apply_apply] at h
   refine CFSG.ClassicalGroups.Orthogonal.eq_zero_of_polar_eq_zero hQ fun u => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    CFSG.ClassicalGroups.exists_add_eq (qtwoDB43_isCompl_perp hV₀nd) u
+    exists_add_of_isCompl (qtwoDB43_isCompl_perp hV₀nd) u
   rw [QuadraticMap.polar_add_right, horth b hb, add_zero, QuadraticMap.polar_comm Q]
   exact hxorth a ha
 
@@ -70,7 +71,7 @@ theorem qtwoDB43_ext_mem_orthogonalGroup {Q : QuadraticForm (ZMod 2) V}
     extEquiv hPW g ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
   rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro v
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq hPW v
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl hPW v
   rw [CFSG.ClassicalGroups.Orthogonal.extEquiv_add hPW g hp hw]
   have hgapp := (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hg) ⟨w, hw⟩
   have hQw : Q ((g ⟨w, hw⟩ : ↥(qtwoDB43_perp Q V₀)) : V) = Q w := by
@@ -132,7 +133,7 @@ theorem qtwoDB43_factor_through_ext {Q : QuadraticForm (ZMod 2) V}
     exact CFSG.ClassicalGroups.Orthogonal.map_of_mem (hρ γ) (m : V)
   · change extEquiv hPW (ρ' γ) = ρ γ
     refine LinearEquiv.ext fun v => ?_
-    obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq hPW v
+    obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl hPW v
     rw [CFSG.ClassicalGroups.Orthogonal.extEquiv_add hPW (ρ' γ) hp hw,
       map_add (ρ γ), hfix γ p hp]
     congr 1

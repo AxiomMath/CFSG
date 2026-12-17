@@ -165,7 +165,7 @@ theorem mem_of_noTransvection {p : ℕ} (hp : p.Prime) {B Bs : Subgroup G} (hBs 
   have hCP : P ⊓ Subgroup.centralizer (Bs : Set G) = P := by
     by_contra hne
     obtain ⟨v, hvP, hvN, hvC⟩ :=
-      exists_mem_normalizer_not_mem hPp (lt_of_le_of_ne inf_le_left hne)
+      kx_exists_mem_normalizer_not_mem_of_lt hPp (lt_of_le_of_ne inf_le_left hne)
     apply hvC
     refine ⟨hvP, hN v hvP ?_⟩
     have hle : Bs.map (MulAut.conj v).toMonoidHom ≤ Bs := by
@@ -175,7 +175,7 @@ theorem mem_of_noTransvection {p : ℕ} (hp : p.Prime) {B Bs : Subgroup G} (hBs 
       show v * b * v⁻¹ ∈ Bs
       refine hΩ _ hbC.2 ?_
       rw [conj_pow, hel.2 b hb, mul_one, mul_inv_cancel]
-    exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hle
+    exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj v).injective).ge)
   have hgC : g ∈ P ⊓ Subgroup.centralizer (Bs : Set G) := by
     rw [hCP]

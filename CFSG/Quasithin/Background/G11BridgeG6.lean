@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G11BridgeSQTK
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -110,7 +111,7 @@ structure Hypothesis61 (K : Subgroup (GLV V)) (a : GLV V) : Prop where
 
 theorem Hypothesis61.toMulSub [Finite V] {K : Subgroup (GLV V)} {a : GLV V}
     (h : Hypothesis61 K a) : G6.Hypothesis61 (toMulSub K) (linEquivMulAut a) where
-  sq_eq_one := fun v => multiplicative_sq_eq_one v
+  sq_eq_one := fun v => LocalAnalysis.WeakClosure81.multiplicative_sq_eq_one v
   pCoreOf_eq_bot := (pCoreOf_toMulSub_eq_bot_iff K).2 h.pCoreOf_eq_bot
   isQuotientOfSQTK :=
     (isQuotientOfSQTK_toMulSub_iff K).2 (isQuotientOfSQTK_of_tauCeti h.isQuotientOfSQTK)

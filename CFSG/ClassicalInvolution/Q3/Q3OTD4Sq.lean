@@ -40,8 +40,8 @@ theorem twinSq_plus4 (ψ : spinGroup Q₄ →* H) (hψ : ψ.ker ≤ Subgroup.cen
     alphaOf (Subgroup.closure ({FrameVertex.innerHom ψ k * v, FrameVertex.innerHom ψ x} :
       Set ↥(inducedAutOn ψ.range))) = ⊥ := by
   classical
-  have hodd := ModelFacts.TG3.odd_natCard_galoisField_three
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hF3 := Q3Z.natCard_galoisField_three
   have hn3 : 3 ≤ 4 := by norm_num
   have : Group.IsPerfect (spinGroup Q₄) := isPerfect_spinGroup_quadPlus hn3
   have hdim : 7 ≤ Module.finrank 𝔽₃ (Fin 4 ⊕ Fin 4 → 𝔽₃) := by

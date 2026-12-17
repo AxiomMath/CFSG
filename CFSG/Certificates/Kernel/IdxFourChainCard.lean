@@ -3,6 +3,8 @@ module
 
 public import CFSG.Certificates.Kernel.IdxFourChainSound
 public import CFSG.GF2Type.Smith1979.GammaU.StepABase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.GF2Type.Smith1979.GammaU
 
 variable {SP SI : Nat} {T O PS B : List Nat} {TL WD : List (List Nat)}
   {TR R : List (List (List Nat))} {k j0 n : Nat}
-
-theorem getD_of_lt {α : Type} {l : List α} {i : Nat} (d : α) (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
 
 theorem pathP_nil (ts : List Nat) : pathP ts [] = idP := by
   cases ts <;> rfl
@@ -202,7 +199,7 @@ theorem prod_le_card : O.prod ≤ Nat.card (lvlGrp SP TL 0) := by
       intro i hi
       have hik : i < k := by omega
       have hO : i < O.length := by rw [hC.lenO]; exact hik
-      rw [List.drop_eq_getElem_cons hO, List.prod_cons, ← getD_of_lt 0 hO]
+      rw [List.drop_eq_getElem_cons hO, List.prod_cons, ← Mtx.getD_of_lt 0 hO]
       exact (Nat.mul_le_mul_left _ (ih (i + 1) (by omega))).trans (hC.card_succ_le hik)
   simpa using key k 0 (by omega)
 
@@ -223,12 +220,12 @@ theorem path {i : Nat} : ∀ (as : List Nat) (s : Nat), i + 1 ≤ s →
       rw [List.drop_eq_getElem_cons hO] at h
       change (Nat.blt a O[s] && pathOK (O.drop (s + 1)) as) = true at h
       rw [Bool.and_eq_true, Nat.blt_eq] at h
-      obtain ⟨U, hU, hUP⟩ := hC.tr hsk a (by rw [getD_of_lt _ hO]; exact h.1)
+      obtain ⟨U, hU, hUP⟩ := hC.tr hsk a (by rw [Mtx.getD_of_lt _ hO]; exact h.1)
       obtain ⟨P, hP, hPP⟩ := path (i := i) as (s + 1) (by omega) h.2
       refine ⟨U * P, Subgroup.mul_mem _ (hC.le_of_le (by omega) hs hsk.le hU) hP, ?_⟩
       rw [List.drop_eq_getElem_cons hT]
       change IsP _ (mulP (look T[s] a) (pathP (T.drop (s + 1)) as))
-      rw [← getD_of_lt 0 hT]
+      rw [← Mtx.getD_of_lt 0 hT]
       exact hUP.mul hPP
     · rw [List.drop_eq_nil_of_le (by rw [hC.lenO]; omega)] at h
       exact absurd (h : false = true) Bool.false_ne_true
@@ -269,7 +266,7 @@ theorem surj {i : Nat} (hi : i < k) {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ lvl
       omega
     obtain ⟨y, as, -, hy, hpath, heq⟩ := recOK_spec SP T O TL (hC.rec_all hi _ hr)
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp, Nat.add_mul_div_left _ _ hN0,
-      Nat.div_eq_of_lt hp, Nat.zero_add, getD_of_lt _ hp, hpg] at heq
+      Nat.div_eq_of_lt hp, Nat.zero_add, Mtx.getD_of_lt _ hp, hpg] at heq
     obtain ⟨W, -, hWP⟩ := hC.tr hi y hy
     obtain ⟨P, hP, hPP⟩ := hC.path (i := i) as (i + 1) le_rfl hpath
     have hsv : s * V = W * P := IsP.inj (hs.mul hV) (by rw [heq]; exact hWP.mul hPP)
@@ -317,7 +314,7 @@ theorem card_zero : Nat.card (lvlGrp SP TL 0) = O.prod := by
       have hik : i < k := by omega
       have hO : i < O.length := by rw [hC.lenO]; exact hik
       rw [hC.card_succ hik, ih (i + 1) (by omega), List.drop_eq_getElem_cons hO, List.prod_cons,
-        getD_of_lt _ hO]
+        Mtx.getD_of_lt _ hO]
   simpa using key k 0 (by omega)
 
 theorem eq_one_of_fix {U : V12 ≃ₗ[ZMod 2] V12} (hU : U ∈ lvlGrp SP TL 0)

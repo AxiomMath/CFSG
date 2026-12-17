@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLAltCoverB
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.GH74.GLS.SP.Local
 
 open Subgroup CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
-
-theorem diag_pow_dvd_le {X : Type} [Group X] [Finite X] {z t : X} {A T₁ : Subgroup X}
-    (hX : XCtx X z t A T₁) (L : Subgroup X) {n : ℕ} (hn : 2 ^ n ∣ Nat.card ↥L) :
-    2 ^ n ≤ 2 * Nat.card ↥T₁ ^ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥L) 2 hn
-  have hKp : IsPGroup 2 ↥K := IsPGroup.of_card hK
-  have hP2 : IsPGroup 2 ↥(K.map L.subtype) :=
-    hKp.of_equiv (Subgroup.equivMapOfInjective K L.subtype L.subtype_injective)
-  have hPc : Nat.card ↥(K.map L.subtype) = 2 ^ n := by
-    rw [Subgroup.card_map_of_injective L.subtype_injective, hK]
-  have := hX.bound _ hP2
-  rwa [hPc] at this
 
 section Structure
 
@@ -52,7 +41,7 @@ theorem diag_range_eq (ctx : XCtx X z t A T₁) (hL : CFSG.IsComponent L)
   have hz' : z⁻¹ = z := inv_eq_of_mul_eq_one_right ctx.z_sq
   have hLq : CFSG.Assembly.IsQuasisimple L := assembly_isQuasisimple_of_isComponent hL
   have hperf : ⁅(swapDiag hAB).range, (swapDiag hAB).range⁆ = (swapDiag hAB).range :=
-    commutator_self_of_isQuasisimple (isQuasisimple_range_swapDiag hAB hLq)
+    StandardType.commutator_self_eq_of_isQuasisimple (isQuasisimple_range_swapDiag hAB hLq)
   refine le_antisymm (ctx.perfect_le _ (fun c hc => ?_) hperf) hAD
   obtain ⟨x, rfl⟩ := hc
   exact mem_centralizer_iff.1 (swapDiag_mem_centralizer hAB hz' x) z rfl
@@ -101,7 +90,7 @@ theorem diag_card_M (ctx : XCtx X z t A T₁) (hL : CFSG.IsComponent L)
     Nat.card ↥(L ⊔ conjSub z⁻¹ L) = Nat.card ↥(L ⊓ conjSub z⁻¹ L) * Nat.card ↥A ^ 2 := by
   have hcomm : ∀ x ∈ L, ∀ y ∈ conjSub z⁻¹ L, x * y = y * x := fun x hx y hy =>
     commute_of_commutator_conj_eq_bot hAB hx hy
-  have h1 := card_sup_mul_card_inf_of_commute hcomm
+  have h1 := card_sup_mul_card_inf_of_forall_commute hcomm
   rw [card_conjSub] at h1
   have h2 := diag_card_L ctx hL hAB hAD
   have hpos : 0 < Nat.card ↥(L ⊓ conjSub z⁻¹ L) := Nat.card_pos
@@ -152,37 +141,6 @@ theorem diag_zt_not_mem (ctx : XCtx X z t A T₁) (hAB : ⁅L, conjSub z⁻¹ L�
       calc z * t * x * (z * t)⁻¹ = z * (t * x * t⁻¹) * z⁻¹ := by group
         _ = z * x * z⁻¹ := by rw [← ctx.t_central x]; group
     rwa [e] at h
-
-omit [Finite X] in
-theorem diag_z_mem_normalizer (hz : z * z = 1) :
-    z ∈ normalizer ((L ⊔ conjSub z⁻¹ L : Subgroup X) : Set X) := by
-  have hz' : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have key : ∀ x : X, z * (z * x * z) * z = x := fun x => by
-    calc z * (z * x * z) * z = (z * z) * x * (z * z) := by group
-      _ = x := by rw [hz]; group
-  have hone : ∀ h : X, h ∈ L ⊔ conjSub z⁻¹ L → z * h * z⁻¹ ∈ L ⊔ conjSub z⁻¹ L := by
-    intro h hh
-    have hle : L ⊔ conjSub z⁻¹ L ≤
-        (L ⊔ conjSub z⁻¹ L).comap (MulAut.conj z).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun y hy => ?_)
-      · refine mem_sup_right ((diag_mem_conjSub_iff hz).2 ?_)
-        have : z * (z * x * z⁻¹) * z = x := by rw [hz']; exact key x
-        show z * (z * x * z⁻¹) * z ∈ L
-        rw [this]
-        exact hx
-      · refine mem_sup_left ?_
-        have h1 := (diag_mem_conjSub_iff hz).1 hy
-        simpa [hz'] using h1
-    exact hle hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hone h, fun hh => ?_⟩
-  have h1 := hone _ hh
-  have e : z * (z * h * z⁻¹) * z⁻¹ = h := by
-    rw [hz']
-    calc z * (z * h * z) * z = (z * z) * h * (z * z) := by group
-      _ = h := by rw [hz]; group
-  rwa [e] at h1
 
 theorem diag_t_not_mem (ctx : XCtx X z t A T₁) (hL : CFSG.IsComponent L)
     (hAB : ⁅L, conjSub z⁻¹ L⁆ = ⊥) (hAD : A ≤ (swapDiag hAB).range)

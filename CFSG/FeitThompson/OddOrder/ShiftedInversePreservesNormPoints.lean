@@ -9,6 +9,8 @@ import CFSG.FeitThompson.OddOrder.MobiusNormIteration
 import CFSG.FeitThompson.OddOrder.ModuleCancellationWord
 import CFSG.FeitThompson.OddOrder.DoubleCosetNormalForm
 import CFSG.FeitThompson.OddOrder.ComparisonUnitsVanish
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG.FeitThompson
 
@@ -20,10 +22,6 @@ set_option maxSynthPendingDepth 3
 open Multiplicative Subgroup
 
 variable {p q m : ℕ} {F : Type*} [Field F] {G : Type*} [Group G]
-
-private theorem conj_mem_of_mem_normalizer {U : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (U : Set G)) {x : G} (hx : x ∈ U) : g⁻¹ * x * g ∈ U :=
-  ((Subgroup.mem_set_normalizer_iff'' (S := (U : Set G)) (g := g)).1 hg x).1 hx
 
 private theorem exists_normalForm_of_mem_sup (hp : p.Prime) (hcard : Nat.card F = p ^ q)
     (hcop : Nat.Coprime ((p ^ q - 1) / (p - 1)) (p - 1))
@@ -130,7 +128,7 @@ theorem mem_normOneShiftSet_of_eq_shiftedInv [Finite G]
   have hsH : s ∈ P ⊔ U := le_sup_left (α := Subgroup G) (by rw [hs]; exact (Pe _).2)
   have hUH : ∀ x ∈ U, x ∈ P ⊔ U := fun x hx => le_sup_right (α := Subgroup G) hx
   have hconjt : ∀ (n : ℕ) (x : G), x ∈ U → (t ^ n)⁻¹ * x * t ^ n ∈ U :=
-    fun n x hx => conj_mem_of_mem_normalizer (pow_mem htU n) hx
+    fun n x hx => Quasithin.Asc94.conj_mem_of_normalizer (pow_mem htU n) hx
   have hW₁ : s * ((t ^ 3)⁻¹ * (Ue a : G)⁻¹ * t ^ 3) * (s ^ 2)⁻¹ ∈ P ⊔ U :=
     mul_mem (mul_mem hsH (hUH _ (hconjt 3 _ (inv_mem (Ue a).2)))) (inv_mem (pow_mem hsH 2))
   have hW₂ : s ^ 3 * ((t ^ 2)⁻¹ * ((Ue a : G) * (Ue b : G)⁻¹) * t ^ 2) * s⁻¹ ∈ P ⊔ U :=
@@ -225,7 +223,7 @@ theorem mapsTo_shiftedInv_normOneShiftImage [Finite G]
   have hga : (Ue' (e.symm u) : G) = (Ue u : G) := by rw [hUe'v, MulEquiv.apply_symm_apply]
   have hmem : shiftedInv t (Ue u : G) ∈ U := by
     rw [shiftedInv_apply]
-    exact conj_mem_of_mem_normalizer (pow_mem htU 3) (inv_mem (Ue u).2)
+    exact Quasithin.Asc94.conj_mem_of_normalizer (pow_mem htU 3) (inv_mem (Ue u).2)
   set A : normOneUnits F := Ue'.symm ⟨shiftedInv t (Ue u : G), hmem⟩ with hAdef
   have hAv : (Ue' A : G) = shiftedInv t (Ue u : G) := by rw [hAdef]; simp
   have hAmem : ((A : Fˣ) : F) ∈ normOneShiftSet F m :=

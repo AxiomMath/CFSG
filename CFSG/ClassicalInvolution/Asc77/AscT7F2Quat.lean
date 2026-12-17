@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRQuat
 public import CFSG.ClassicalInvolution.Asc77.AscL62Quat
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -45,13 +47,13 @@ theorem a_sq_ne_one (c : QuatCoord R a b n) : a * a ≠ 1 := by
   omega
 
 theorem b_not_mem (c : QuatCoord R a b n) : b ∉ Subgroup.zpowers a :=
-  T7DR.not_mem_zpowers_of_inv c.hbab c.a_sq_ne_one
+  not_mem_zpowers_of_inv c.hbab c.a_sq_ne_one
 
 theorem zpow_a_mul_b (c : QuatCoord R a b n) (i : ℤ) : a ^ i * b = b * a ^ (-i) :=
-  T7DR.zpow_mul_eq_of_inv c.hbab i
+  zpow_mul_eq_of_inv c.hbab i
 
 theorem conj_zpow (c : QuatCoord R a b n) (i : ℤ) : b * a ^ i * b⁻¹ = a ^ (-i) :=
-  T7DR.conj_zpow_of_inv c.hbab i
+  conj_zpow_of_inv c.hbab i
 
 theorem sq_mul (c : QuatCoord R a b n) (i : ℤ) : (b * a ^ i) * (b * a ^ i) = a ^ (2 ^ n) := by
   rw [T7DR.mul_zpow_mul_self_eq c.hbab i, c.hbb]

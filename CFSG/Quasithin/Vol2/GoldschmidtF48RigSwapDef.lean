@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Datum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -20,16 +21,6 @@ theorem isTwoLocal_map_aut (φ : MulAut D) {M : Subgroup D} (h : IsTwoLocal M) :
       (show Function.Injective φ.toMonoidHom from φ.injective)).1 hbot
   · exact Subgroup.map_equiv_normalizer_eq P φ
 
-theorem map_aut_map_inv (φ : MulAut D) (M : Subgroup D) :
-    (M.map φ.toMonoidHom).map φ⁻¹.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
-
 theorem isMaximalTwoLocal_map_aut (φ : MulAut D) {M : Subgroup D} (h : IsMaximalTwoLocal M) :
     IsMaximalTwoLocal (M.map φ.toMonoidHom) := by
   obtain ⟨h1, h2⟩ := h
@@ -44,32 +35,6 @@ theorem isMaximalTwoLocal_map_aut (φ : MulAut D) {M : Subgroup D} (h : IsMaxima
     simpa using (map_aut_map_inv φ⁻¹ M').symm
   rw [h6, h5]
 
-theorem mem_autStab_iff_map (φ : MulAut D) (P : Subgroup D) :
-    φ ∈ autStab P ↔ P.map φ.toMonoidHom = P := by
-  constructor
-  · intro h
-    ext x
-    rw [Subgroup.mem_map]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (h y).mp hy
-    · intro hx
-      refine ⟨φ⁻¹ x, ?_, by simp⟩
-      exact (h (φ⁻¹ x)).mpr (by simpa using hx)
-  · intro h x
-    constructor
-    · intro hx
-      rw [← h]
-      exact ⟨x, hx, rfl⟩
-    · intro hx
-      rw [← h] at hx
-      obtain ⟨y, hy, hyx⟩ := hx
-      have : y = x := φ.injective hyx
-      rwa [this] at hy
-
-theorem yamPair_symm {T P Q : Subgroup D} (h : IsYAmalgamPair T P Q) : IsYAmalgamPair T Q P :=
-  ⟨h.1, fun e => h.2.1 e.symm, fun M => (h.2.2 M).trans or_comm⟩
-
 theorem autStab_snd_of_fst {T P Q : Subgroup D} (h : IsYAmalgamPair T P Q) {φ : MulAut D}
     (hB : φ ∈ autStab (P ⊓ Q)) (h1 : φ ∈ autStab P) : φ ∈ autStab Q := by
   have hP := (h.2.2 P).mpr (Or.inl rfl)
@@ -82,10 +47,10 @@ theorem autStab_snd_of_fst {T P Q : Subgroup D} (h : IsYAmalgamPair T P Q) {φ :
     exact ((hB (φ⁻¹ x)).mpr (by simpa using hxB)).2
   rcases (h.2.2 _).mp ⟨hM, hN⟩ with e | e
   · exfalso
-    have h1' := (mem_autStab_iff_map φ P).mp h1
+    have h1' := (AG.mem_autStab_iff_map_eq φ P).mp h1
     exact h.2.1 (Subgroup.map_injective (show Function.Injective φ.toMonoidHom from
       φ.injective) (h1'.trans e.symm))
-  · exact (mem_autStab_iff_map φ Q).mpr e
+  · exact (AG.mem_autStab_iff_map_eq φ Q).mpr e
 
 end Transport
 

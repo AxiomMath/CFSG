@@ -6,6 +6,7 @@ import CFSG.GH74.GLS.NT44.RigidQuotientAut
 import CFSG.GH74.GLS.NT44.RootPreimageLift
 import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
 import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Model2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -628,10 +629,10 @@ theorem false_of_inner_rigid_actor_pair_of_two_lt_card
   have hXK_E : X_K ≤ E := fun a ha => Subgroup.subset_closure (Or.inl (Or.inr ha))
   have hΩ_E : Ω ⊆ E := fun a ha => Subgroup.subset_closure (Or.inr ha)
   have hXJ_ab : ∀ a ∈ X_J, ∀ b ∈ X_J, a * b = b * a :=
-    CFSG.GH74.GLS.Stage1.Thm4.P92.comm_of_sq
+    abelian_of_sq
       (fun x hx => by simpa [pow_two] using hXJ_sq x hx)
   have hXK_ab : ∀ a ∈ X_K, ∀ b ∈ X_K, a * b = b * a :=
-    CFSG.GH74.GLS.Stage1.Thm4.P92.comm_of_sq
+    abelian_of_sq
       (fun x hx => by simpa [pow_two] using hXK_sq x hx)
   have hgen_comm : ∀ a ∈ ((X_J : Set G) ∪ (X_K : Set G) ∪ Ω),
       ∀ b ∈ ((X_J : Set G) ∪ (X_K : Set G) ∪ Ω), a * b = b * a := by

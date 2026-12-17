@@ -18,7 +18,7 @@ open CFSG Subgroup Equiv
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -38,9 +38,9 @@ open CFSG Subgroup Equiv
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
       (∃ q ∈ Q, ∃ m ∈ S, m ∈ M ∧ (∀ y ∈ Q, y * m = m * y) ∧ s = q * m) →
       Q ⊓ centralizer ({s} : Set X) ≤ zpowers t
 
@@ -54,7 +54,7 @@ open CFSG Subgroup Equiv
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -74,9 +74,9 @@ open CFSG Subgroup Equiv
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
       (∃ q ∈ Q, ∃ m ∈ S, m ∈ M ∧ (∀ y ∈ Q, y * m = m * y) ∧ s = q * m) →
       Q = zpowers t →
     ∀ h ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
@@ -92,7 +92,7 @@ open CFSG Subgroup Equiv
       J ⊔ FooteLit.oddCoreIn M = M →
     ∀ (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)), IsPermAction θ ρ →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         ∀ K : Subgroup X, K ≤ centralizer ({x} : Set X) →
           IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))) →
           IsEmpty (↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9))) →
@@ -112,9 +112,9 @@ open CFSG Subgroup Equiv
     ∀ s ∈ S, s ∉ Q → ∀ g : X, g⁻¹ * t * g = s →
       g ∉ normalizer (Sol78.signalizerCompletion E E : Set X) → s * s = 1 →
       (∀ y ∈ Q, y * s = s * y → y ≠ 1 → ∀ hy : g * y * g⁻¹ ∈ normalizer (M : Set X),
-        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).support.card) →
+        6 ≤ (ρ ⟨g * y * g⁻¹, hy⟩).supportFinset.card) →
     ∀ hsN : s ∈ normalizer (M : Set X), ρ ⟨s, hsN⟩ * ρ ⟨s, hsN⟩ = 1 → ρ ⟨s, hsN⟩ ≠ 1 →
-      5 ≤ (ρ ⟨s, hsN⟩).support.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
+      5 ≤ (ρ ⟨s, hsN⟩).supportFinset.card → ρ ⟨s, hsN⟩ ∈ alternatingGroup (Fin 9) →
       (∃ q ∈ Q, ∃ m ∈ S, m ∈ M ∧ (∀ y ∈ Q, y * m = m * y) ∧ s = q * m) →
       Q = zpowers t →
       (∀ h ∈ normalizer (Sol78.signalizerCompletion E E : Set X),

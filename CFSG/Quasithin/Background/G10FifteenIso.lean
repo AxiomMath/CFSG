@@ -34,7 +34,7 @@ theorem isDualOf_conj_of_isotropic (h10 : G1010Concl Γ v₁ X L) (h11 : G1011Co
   have hrefl := hyp.toG101Hyp.isRefl
   have hiso' : Isotropic B (conjSub x I) := by
     rintro _ ⟨u, hu, rfl⟩ _ ⟨u', hu', rfl⟩
-    rw [LinearEquiv.coe_coe]
+    rw [LinearEquiv.coe_toLinearMap]
     show B (x u) (x u') = 0
     rw [hyp.isometry x (hyp.X_le hx)]
     exact hiso u hu u' hu'

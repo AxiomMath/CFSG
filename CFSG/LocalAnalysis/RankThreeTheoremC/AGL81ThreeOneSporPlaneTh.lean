@@ -4,21 +4,16 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeOneSporPlaneOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeOneSporPlaneThData
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ThFive
 public import CFSG.Sporadic.Bridge.ThSurj
-public import Certificates.Certificate31021
 public import CFSG.CGT.PushingUpLit.BHS.NaturalDefs
 public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -55,6 +50,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import Certificates.Kernel.ThCent.Plane31021Glue
 
 public section
 
@@ -192,7 +188,7 @@ theorem plane_facts (B : Subgroup ↥J) (hBQ : B ≤ Q5) (hB : IsElemAbelian 5 B
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨hQ3, -, hc1, hc5, hcQ, -, -, hcx, hcy⟩ := th5_cube
   obtain ⟨hx5, hy5, hxy, hnc⟩ := xy_facts
-  have hcB : c5 ∈ B := CFSG.AGLEmbedding.CoreD2.mem_of_central Nat.prime_five hQ3 hnc hBQ hB hc
+  have hcB : c5 ∈ B := AGLEmbedding.CoreE1.mem_of_central Nat.prime_five hQ3 hnc hBQ hB hc
     hcQ fun q hq => th5_Q_comm_c q hq
   obtain ⟨t, htB, htc⟩ : ∃ t ∈ B, t ∉ Subgroup.zpowers c5 := by
     by_contra hcon
@@ -253,12 +249,12 @@ theorem glbCore_one_eq_top_Th
   have hfac : (Nat.card ↥J).factorization 5 = 3 := by
     rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 5 ^ 3 * 725967551102976 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   exact @glbCore_one_eq_top_of_mulEquiv K _ _ 5 ↥J (Subgroup.toGroup J) _ 3 Nat.prime_five
     ((e₁.trans e₂.symm).trans thEquivJ) _ hQ3 hfac
-    (fun B hBQ hB hBc => ThFivePlane.glbCore_plane Certificates.certificate31021 B hBQ hB hBc)
+    (fun B hBQ hB hBc => ThFivePlane.glbCore_plane CertificateChecks.KernelThList.thPlaneOK_K B hBQ hB hBc)
     A hA hc
 
 theorem sporPlaneAt_Th :

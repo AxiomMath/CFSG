@@ -40,7 +40,7 @@ theorem exists_ghSylow {G : Type}
   set Q₀ : Sylow 2 NativeSporadic.HS :=
     Sylow.ofCard (closure ({z', l', α₁', α₂', α₃', α₄', x', y', a'} : Set NativeSporadic.HS)) (by
       rw [hcard', CFSG.Sporadic.HS.card_HS, show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 86625)]
       norm_num)

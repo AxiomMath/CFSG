@@ -1,7 +1,7 @@
 module
+public import Certificates.Certificate3135
+public meta import Certificates.Certificate3135
 
-public import CFSG.Monster.B.GSide.HInnerFusionI3Cert
-public meta import CFSG.Monster.B.GSide.HInnerFusionI3Cert
 
 public section
 

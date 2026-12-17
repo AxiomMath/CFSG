@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Alternating.Multipliers.Small
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,12 +13,6 @@ open scoped commutatorElement
 section Computation
 
 variable {P : Type*} [Group P]
-
-theorem commutator_mul_central {d d' z z' : P} (h1 : Commute z (d' * z')) (h2 : Commute d z') :
-    ⁅d * z, d' * z'⁆ = ⁅d, d'⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, h1.commutator_eq, commutatorElement_mul_right_eq_mul_conj,
-    h2.commutator_eq]
-  simp
 
 theorem commutator_perfect_of_central {H : Type*} [Group H] (π : P →* H) (Q : Subgroup P)
     (hcen : ∀ z ∈ Q, π z = 1 → ∀ g ∈ Q, g * z = z * g)
@@ -37,7 +32,7 @@ theorem commutator_perfect_of_central {H : Type*} [Group H] (π : P →* H) (Q :
   obtain ⟨d', hd', z', hz', hπz', rfl⟩ := hsplit h hh
   have hdQ := commutator_le_self Q hd
   have hd'Q := commutator_le_self Q hd'
-  rw [commutator_mul_central]
+  rw [commutator_mul_of_commute]
   · exact commutator_mem_commutator hd hd'
   · exact (hcen z hz hπz _ (Q.mul_mem hd'Q hz')).symm
   · exact (hcen z' hz' hπz' d hdQ)
@@ -210,7 +205,7 @@ theorem ker_eq_bot_of_odd_five_sq (hP : Group.IsPerfect P)
       rw [MonoidHom.mem_ker, map_mul, map_inv, hh, inv_mul_cancel])
     have eg : g = (d₁ * d₂) * ((d₁ * d₂)⁻¹ * g) := by group
     have eh : h = (d₁' * d₂') * ((d₁' * d₂')⁻¹ * h) := by group
-    rw [eg, eh, commutator_mul_central]
+    rw [eg, eh, commutator_mul_of_commute]
     · exact Subgroup.commutator_le_self (D₁ ⊔ D₂)
         (commutator_mem_commutator (mul_mem_sup hd₁ hd₂) (mul_mem_sup hd₁' hd₂'))
     · exact ((Subgroup.mem_center_iff.1 hzg) _).symm

@@ -198,21 +198,12 @@ theorem CaseB.eq_one_of_odd (hC : Config z n) {g : G}
   exact hC.eq_one_of_odd_mem_core hyQ hodd
 
 omit [Finite G] in
-theorem CaseB.conj_mul_self_eq_one (hC : Config z n) (g : G) :
-    (g⁻¹ * z * g) * (g⁻¹ * z * g) = 1 := by
-  have hz2 : z * z = 1 := by
-    rw [← sq, ← hC.orderOf_eq]
-    exact pow_orderOf_eq_one z
-  calc (g⁻¹ * z * g) * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group
-    _ = 1 := by rw [hz2]; group
-
-omit [Finite G] in
 theorem CaseB.mul_psi_eq (hC : Config z n) (g q : G) :
     (g⁻¹ * z * g) * psi (g⁻¹ * z * g) q = q * (g⁻¹ * z * g) * q⁻¹ := by
   unfold psi
   calc (g⁻¹ * z * g) * ((g⁻¹ * z * g) * (q * (g⁻¹ * z * g) * q⁻¹))
       = ((g⁻¹ * z * g) * (g⁻¹ * z * g)) * (q * (g⁻¹ * z * g) * q⁻¹) := by group
-    _ = q * (g⁻¹ * z * g) * q⁻¹ := by rw [CaseB.conj_mul_self_eq_one hC g, one_mul]
+    _ = q * (g⁻¹ * z * g) * q⁻¹ := by rw [cfg_conj_mul_self hC g, one_mul]
 
 theorem CaseB.fused_of_mem_R₁ (hC : Config z n) {g : G}
     (hH : g⁻¹ * z * g ∈ centralizer ({z} : Set G))
@@ -350,7 +341,7 @@ theorem CaseB.card_le_two_mul_inf (J K : Subgroup G)
   by_cases hJK : J ≤ K
   · rw [inf_eq_left.mpr hJK]
     omega
-  obtain ⟨x₀, hx₀J, hx₀K⟩ := IsConcreteLE.not_le_iff_exists.mp hJK
+  obtain ⟨x₀, hx₀J, hx₀K⟩ := not_le_iff_exists_mem_notMem.mp hJK
   have hinvJ : x₀⁻¹ ∈ J := J.inv_mem hx₀J
   have hinvK : x₀⁻¹ ∉ K := fun h => hx₀K (by simpa using K.inv_mem h)
   let F : J → Bool × (J ⊓ K : Subgroup G) := fun x =>
@@ -381,14 +372,6 @@ theorem CaseB.mul_mem_centralizer_of_core (hC : Config z n) {t x y : G} (ht : t 
     rw [hC.commutator_mul ht hx hy, key x hx hxt, key y hy hyt, hz2]
   exact Subgroup.mem_centralizer_singleton_iff.mpr
     (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
-
-theorem CaseB.card_le_two_of_subset {T : Subgroup G} {c : G} (h : ∀ j ∈ T, j = 1 ∨ j = c) :
-    Nat.card T ≤ 2 := by
-  have hsub : (T : Set G) ⊆ {1, c} := fun j hj => h j hj
-  calc Nat.card T = (T : Set G).ncard := Nat.card_coe_set_eq _
-    _ ≤ ({1, c} : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ ({c} : Set G).ncard + 1 := Set.ncard_insert_le 1 {c}
-    _ = 2 := by rw [Set.ncard_singleton]
 
 theorem CaseB.eq_comm_of_mem_K (hC : Config z n) {g : G}
     (hH : g⁻¹ * z * g ∈ centralizer ({z} : Set G))
@@ -451,7 +434,7 @@ theorem CaseB.false_of_forall_mem (hC : Config z n) {g : G}
   have h4 : Nat.card (coreAt z ⊓ centralizer ({g⁻¹ * z * g} : Set G) ⊓
       centralizer ({x} : Set G) ⊓ centralizer (centerAt (g⁻¹ * z * g) : Set G) ⊓
       centralizer (centerAt x : Set G) : Subgroup G) ≤ 2 := by
-    refine CaseB.card_le_two_of_subset (c := ⁅g⁻¹ * z * g, x⁆) (fun j hj => ?_)
+    refine CaseB.card_le_two_of_subset (b := ⁅g⁻¹ * z * g, x⁆) (fun j hj => ?_)
     obtain ⟨hj', hjK2⟩ := Subgroup.mem_inf.mp hj
     obtain ⟨hj'', hjK1⟩ := Subgroup.mem_inf.mp hj'
     exact CaseB.eq_comm_of_mem_K hC hH hK hall hxF hxc (Subgroup.mem_inf.mp hj'').1 hjK1 hjK2

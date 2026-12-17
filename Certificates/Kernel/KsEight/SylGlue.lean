@@ -5,6 +5,7 @@ public import Certificates.Kernel.KsEight.Syl
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3UExt
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Cover
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -235,7 +236,7 @@ theorem lab_spec : ∀ i < 1024, LB i < 8 ∧ xT i * (tP (LB i))⁻¹ ∈ P := b
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · rw [Nat.eq_of_beq_eq_true h0, xT_zero, tP_zero, inv_one, mul_one]
       exact ⟨by norm_num, one_mem _⟩
-    · obtain ⟨h1, h2, h3, -⟩ := (penumPt_specH (pe i (by rw [hcnt]; exact hi))).2.1 (by omega)
+    · obtain ⟨h1, h2, h3, -⟩ := (PEnum.penumPt_spec (pe i (by rw [hcnt]; exact hi))).2.1 (by omega)
       have ex : xT i = xT (parOf TS.PL i) * tau (labOf TS.PL i) := by
         refine pr_eq (pr_xT hi) ?_ rfl
         rw [h3]
@@ -286,7 +287,7 @@ theorem conj_two_group {H : Subgroup (Equiv.Perm (Fin 820))} (hH : H ≤ R) {n :
   have hZ : IsPGroup 2 (H.subgroupOf R) :=
     IsPGroup.of_card (n := n) (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv, hc])
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hZ
-  obtain ⟨g, hg⟩ := exists_conj_sylow S Q
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_sylow S Q
   refine ⟨g, g.2, fun h hh => ?_⟩
   have hXQ : (⟨h, hH hh⟩ : R) ∈ (Q : Subgroup R) := hQ (by rw [mem_subgroupOf]; exact hh)
   have hm := (hg ⟨h, hH hh⟩).1 hXQ
@@ -411,7 +412,7 @@ theorem listed {i : Nat} (hi : i < 1024) (hV : inV (LB i) = true) (h4 : xT i ^ 4
   unfold fourK at h
   rw [Raw.Orb.bIf_eq, ite_eq_left hV, Raw.Orb.bIf_eq] at h
   split_ifs at h with hb
-  · rw [Raw.Orb.hasBit_eq, ← Nat.eq_of_beq_eq_true ksLM, Raw.Orb.foldUp_eq] at hb
+  · rw [PK.hasBit_eq, ← Nat.eq_of_beq_eq_true ksLM, Raw.Orb.foldUp_eq] at hb
     exact testBit_fold LS 224 i hb
   · rw [Raw.Orb.strictB_eq] at h
     have hp := pr_pc (pr_pc (pr_xT hi) (pr_xT hi)) (pr_pc (pr_xT hi) (pr_xT hi))
@@ -703,7 +704,7 @@ theorem count_Ord8 {k : Nat} (hk : k < 8) (hV : VK k) :
           change x.1 * (tP k)⁻¹ * tP k = x.1
           group }
   · have hx : g * tP k ∈ Kv := ⟨g, hg, k, hk, hV, rfl⟩
-    have hv : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+    have hv : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (KernelCU43Aut.rep_tA k) hw
     have hsq : ∀ y ∈ Kv, y * y ∈ P := by
       rintro _ ⟨a, ha, m, hm, hmV, rfl⟩
       have hN := (mem_normalizer_iff.1 (tP_mem_normalizer m) a).1 ha

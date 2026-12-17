@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item152StepsConf
 public import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofFlag
 public import CFSG.RankThree.PartTwo.Sec15.Item152GenProofX
 import CFSG.RankThree.PartTwo.Sec10.Item109
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem oTwoOddIn_le_theta {X : Subgroup G}
       rw [heq]
       exact (Subgroup.card_map_dvd _ _).trans
         (Subgroup.card_dvd_of_le (Subgroup.map_comap_le _ _))
-    exact Odd.of_dvd_nat Sec10.odd_card_oddCore h1
+    exact Odd.of_dvd_nat SP.Local.zstar_odd_card_oddCore h1
   have hbot : O.map (QuotientGroup.mk' θ) = ⊥ := by
     rcases hXs.eq_bot_or_eq_top_of_normal (O.map (QuotientGroup.mk' θ)) with h | h
     · exact h
@@ -163,7 +164,7 @@ theorem map_inf_normalizer_eq_top {p : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) {X P 
     rw [← hQR]
     exact Subgroup.le_normalizer_map X.subtype ⟨n, hn, rfl⟩
   have hNRP : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := R)
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map (M := R)
       (P.subgroupOf R)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPR] at h
   refine ⟨n, Subgroup.mem_subgroupOf.mpr ⟨n.2, hNRP hnR⟩, ?_⟩
@@ -205,7 +206,7 @@ theorem inf_centralizer_le_frattini_or_le_of
   have hp : p.Prime := hP.prime
   set θ := aschbacherSolvableCore 3 ↥X with hθ
   obtain ⟨hXs, hX60⟩ := Proof152Gen.isSimpleGroup_theta_quot_of_ctx152 hctx
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hctx.mem_comp
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hctx.mem_comp
   have h2 : 2 ∣ Nat.card (↥X ⧸ θ) := by rw [hX60]; norm_num
   have hPp : IsPGroup p P := by
     rcases hP.type_p with ⟨-, h⟩ | ⟨-, h⟩
@@ -219,13 +220,13 @@ theorem inf_centralizer_le_frattini_or_le_of
       Subgroup.zpowers_le.mpr (hctx.norm_x hcA)
     have hcP : Subgroup.zpowers c' ≤
         Subgroup.normalizer ((Subgroup.normalizer (P : Set G) : Subgroup G) : Set G) :=
-      Subgroup.zpowers_le.mpr (Sec6.normalizer_le_normalizer_normalizer P (hP.norm_p hcA))
-    exact Late.le_normalizer_inf hcX hcP (Subgroup.mem_zpowers c')
+      Subgroup.zpowers_le.mpr (normalizer_le_normalizer_normalizer P (hP.norm_p hcA))
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hcX hcP (Subgroup.mem_zpowers c')
   have hNcov := Proof152Gen.map_inf_centralizer_eq_top (inf_le_left : W ≤ X) hcW hc3 hcC hWcov
   set Nc := W ⊓ Subgroup.centralizer ({c'} : Set G) with hNc
   have hNcU : Nc ≤ Subgroup.normalizer ((P ⊓ Subgroup.centralizer ({c'} : Set G) :
       Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans inf_le_right)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans inf_le_right)
       (inf_le_right.trans (Subgroup.le_normalizer))
   have hC : ∀ (x : G) (hx : x ∈ X), x ∈ Subgroup.centralizer (P : Set G) →
       (⟨x, hx⟩ : ↥X) ∈ θ := by

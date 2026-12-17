@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.N143.Statements
 public import CFSG.RankThree.PartOne.S12.Sec141Row
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem cent_of_generic {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.1 hG.quasisimple.1
   have hZc : ∀ z ∈ Subgroup.zpowers c, ∀ w ∈ L ⊔ Subgroup.zpowers c, z * w = w * z := by
     intro z hz w hw
-    obtain ⟨l, hl, z', hz', rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨l, hl, z', hz', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun l hl z hz => (Sec12Three.zpowers_comm_L h z hz l hl).symm) hw
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz'
@@ -207,3 +208,19 @@ theorem JGood.conj_mem_inf_centralizer (h : JGood p A c J) {x d : G}
   exact (Subgroup.mem_normalizer_iff.1 (h.centralizer_A_le_normalizer hx) d).1 hd.1
 
 end CFSG.RankThree.PartOne.N143
+
+end
+
+namespace CFSG.RankThree.PartOne.HESS
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartOne.N143
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {J : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.PartOne.N143.JGood.torusImage_le {c' : G} {J : Subgroup G} (h : JGood p A c' J) :
+    torusImage A J ≤ reflectionGroup p A := by
+  have h1 := h.facts12.three.1
+  rw [h1]
+  exact Subgroup.closure_mono Set.inter_subset_left
+
+end CFSG.RankThree.PartOne.HESS

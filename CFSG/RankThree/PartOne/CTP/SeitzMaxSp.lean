@@ -91,7 +91,7 @@ theorem fieldAutData_projectiveSp (hr : 2 ≤ r) (hpair : SubfieldPairSp r) {p :
     {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
     FieldAutData (StatedProj (StatedSp r K)) p := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero r := ⟨by omega⟩
   have hp2 : p ≠ 2 := by omega

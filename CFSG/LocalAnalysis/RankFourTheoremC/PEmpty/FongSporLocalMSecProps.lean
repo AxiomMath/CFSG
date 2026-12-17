@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.List.GetD
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalMSecDefs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalSimple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,7 +75,7 @@ theorem sound_of_props {G : Type*} [Group G] (c : PSimple) (hwf : c.wfB = true) 
   have hz' : z ∈ Subgroup.closure ({g1, g2} : Set G) := by
     rw [← hz]
     exact hC c.kz hkz
-  exact ⟨hA, hB, hz', three_dvd_card_of_orderOf_three (hC c.k3 hk3) (orderOf_eq_prime h3 h3')⟩
+  exact ⟨hA, hB, hz', three_dvd_card_of_orderOf (hC c.k3 hk3) (orderOf_eq_prime h3 h3')⟩
 
 theorem wfB_spec {c : PSimple} (hwf : c.wfB = true) :
     0 < c.par.length ∧

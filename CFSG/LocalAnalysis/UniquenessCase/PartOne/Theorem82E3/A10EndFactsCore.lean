@@ -101,7 +101,7 @@ private lemma inf_le_pPrimeCore_of_inf_sylow {S Z₁ Z₂ N₁ N₂ : Subgroup X
     have hpos := Nat.Prime.factorization_pos_of_dvd Nat.prime_three
       (Nat.card_pos.ne') hdvd
     omega
-  exact CFSG.le_pPrimeCore_of_normal_coprime inferInstance hcop
+  exact ComponentInitial.le_pPrimeCore inferInstance hcop
 
 lemma le_centralizer_sup_pPrimeCore_of_commutator_le {M N Z : Subgroup X}
     (hZN : Z ≤ N) (hZ3 : IsPGroup 3 Z) (hcomm : ⁅N, M⁆ ≤ CFSG.pPrimeCore 3 X) :

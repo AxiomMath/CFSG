@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S111ATrans
 public import CFSG.LargeExtraspecial.S5Four
 public import CFSG.LargeExtraspecial.S111ADisj
 public import CFSG.LargeExtraspecial.S5Three
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -19,7 +21,7 @@ theorem exists_form_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     ∃ f : V →ₗ[ZMod 2] ZMod 2, f x = 1 ∧ ∀ v ∈ p, f v = 0 := by
   obtain ⟨f, hfx, hfp⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
   refine ⟨f, ?_, fun v hv => ?_⟩
-  · rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (f x) with h | h
+  · rcases zmod2_cases (f x) with h | h
     · exact absurd h hfx
     · exact h
   · have h1 : f v ∈ p.map f := ⟨v, hv, rfl⟩
@@ -56,7 +58,7 @@ theorem IncClosed.exists_three (hA : IncClosed S A) {k : G} (hk : k * S.z * k⁻
   classical
   set a := S.cl (k * S.z * k⁻¹) with ha
   have hkQ := hA.le_QG hk
-  have ha0 : a ≠ 0 := cl_conj_z_ne_zero S hkQ hkz
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S hkQ hkz
   have haA : a ∈ S.clSub A := S.cl_mem_clSub hk hkQ
   obtain ⟨v₁, hv₁, hv₁s⟩ := exists_mem_not_mem_finset_submodule (S.clSub A) {0, a}
     (lt_of_lt_of_le (lt_of_le_of_lt (Finset.card_le_two) (by norm_num)) h8)
@@ -68,8 +70,8 @@ theorem IncClosed.exists_three (hA : IncClosed S A) {k : G} (hk : k * S.z * k⁻
   have hv₁p : v₁ ∉ Submodule.span (ZMod 2) {a, v₂} := by
     rw [Submodule.mem_span_pair]
     rintro ⟨r, s, hrs⟩
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases r with rfl | rfl <;>
-      rcases CFSG.RankThree.Literature.FSmith.zmod2_cases s with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl <;>
+      rcases zmod2_cases s with rfl | rfl
     · simp at hrs; exact hv₁0 hrs.symm
     · simp at hrs; exact hv₂1 hrs
     · simp at hrs; exact hv₁a hrs.symm
@@ -80,7 +82,7 @@ theorem IncClosed.exists_three (hA : IncClosed S A) {k : G} (hk : k * S.z * k⁻
   have hf₁a : f₁ a = 0 := hf₁p a (Submodule.subset_span (by simp))
   have hf₁2 : f₁ v₂ = 0 := hf₁p v₂ (Submodule.subset_span (by simp))
   have hv₂p : v₂ ∉ (ZMod 2) ∙ a := by
-    rw [mem_span_cl_iff]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hv₂0 h
     · exact hv₂a h
@@ -181,8 +183,8 @@ theorem Cfg111.eq_bot_of_odd (C : Cfg111 S g A) (h6 : 6 ≤ S.width) {k : G}
   have hmA := C.mem_of_Lbar_inf_ne_bot hk hkz hmQ (conj_ne_z' S m.2 hkz) hne
   have hcl : S.cl ((m : G) * k * S.z * ((m : G) * k)⁻¹) ≠ S.cl (k * S.z * k⁻¹) := fun h =>
     hLw (by rw [← hm, ← Lbar_mul S m k]; exact Lbar_eq_of_cl_eq S hkQ hkz hmQ h)
-  have h1 := mem_span_cl_iff.mp (C.inc.apply_sub_mem_span hk ht hv)
-  have h2 := mem_span_cl_iff.mp (C.inc.apply_sub_mem_span hmA htm hv)
+  have h1 := mem_span_singleton_iff.mp (C.inc.apply_sub_mem_span hk ht hv)
+  have h2 := mem_span_singleton_iff.mp (C.inc.apply_sub_mem_span hmA htm hv)
   rcases h1 with h1 | h1
   · exact htv (sub_eq_zero.mp h1)
   rcases h2 with h2 | h2

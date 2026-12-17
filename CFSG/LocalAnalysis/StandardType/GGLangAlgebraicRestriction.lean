@@ -70,7 +70,7 @@ theorem LangSetup.exists_algebraicRestriction
       P * Units.map (entrywiseHom Fr) (baseChangeGL ι g) * P⁻¹
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv, hbcP0]
     congr 1
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hcomm]
   obtain ⟨w, hw⟩ := S.D.n_weyl
   let n0 : ModGL τ L0 := canonicalRep (coxeterSystem τ) L0 w
@@ -163,18 +163,18 @@ theorem LangSetup.exists_algebraicRestriction
         rw [Subgroup.map_le_iff_le_comap, rootSubgroup, Subgroup.closure_le]
         rintro _ ⟨c, rfl⟩
         have hbc : baseChangeGL ι (D0.step (pinnedX τ L0 γ c)) ∈ rootSpan τ L {S.ρ γ} := by
-          rw [rootSpan_singleton, hD0step]
+          rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton, hD0step]
           have hmem : baseChangeGL ι (pinnedX τ L0 γ c) ∈ rootSubgroup τ L γ := by
-            rw [← rootSpan_singleton]
+            rw [← Quasithin.SmithCurtis.Chev.rootSpan_singleton]
             exact CFSG.RankThree.Classical2.baseChangeGL_mem_rootSpan (S := {γ}) ι
-              (by rw [rootSpan_singleton]; exact Subgroup.subset_closure ⟨c, rfl⟩)
+              (by rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton]; exact Subgroup.subset_closure ⟨c, rfl⟩)
           have hmem2 : S.D.step (baseChangeGL ι (pinnedX τ L0 γ c)) ∈
               (rootSubgroup τ L γ).map S.D.step :=
             Subgroup.mem_map_of_mem _ hmem
           rwa [S.frob.map_rootSubgroup γ hγ] at hmem2
         have hthis :=
           CFSG.LieType.AlgebraicGroups.mem_rootSpan_of_baseChangeGL_mem_algClosed ι {S.ρ γ} hbc
-        rwa [rootSpan_singleton] at hthis
+        rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hthis
       obtain ⟨ρ0, hroot0, hneg0, hform0, hstep0⟩ := exists_step_pinnedX D0
       obtain ⟨μ, hμ0, hμ⟩ := hstep0 γ hγ
       have hρ0 : ρ0 γ = S.ρ γ := by
@@ -196,7 +196,7 @@ theorem LangSetup.exists_algebraicRestriction
       exact Subgroup.mem_map_of_mem _ (Subgroup.subset_closure ⟨c, rfl⟩)
     · intro a ha γ hγ
       have hbcT : rootDiagUnit τ (fun i => Units.map ι.toMonoidHom (a i)) ∈ S.D.torus := by
-        rw [← baseChangeGL_rootDiagUnit ι a]
+        rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a]
         exact htor ▸ Subgroup.mem_map_of_mem _ ha
       have h1 := S.frob.rootChar_eq (fun i => Units.map ι.toMonoidHom (a i)) hbcT γ hγ
       apply Units.map_injective (f := ι.toMonoidHom) ι.injective

@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -55,7 +56,7 @@ theorem R847E3.normalizer_le_of_three_of_not_normal (hSE : StronglyEmbeddedFive)
     rw [h, Subgroup.card_bot] at hXc
     exact hq.one_lt.ne hXc
   have hKY : CFSG.IsKGroup (Bar2 Y) :=
-    uc22br4_isKGroup_catalog_of_open ((hK.of_le hYM).quotient (CFSG.pCore 2 ↥Y))
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open ((hK.of_le hYM).quotient (CFSG.pCore 2 ↥Y))
   obtain ⟨hs, ht⟩ := hThin (Bar2 Y) hKY hY.2.2 (PartTwo.s13_pCore_bar_eq_bot Y)
     fun r hr hr2 => PartTwo.s13_pRank_bar_le_one hthin hr hr2
   have := hs

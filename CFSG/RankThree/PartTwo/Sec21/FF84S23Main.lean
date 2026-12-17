@@ -5,6 +5,10 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.RankThree.PartTwo.Sec21.FF84S23KFacts
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -16,20 +20,6 @@ open CFSG.Assembly (InCatalog)
 variable {H : Type} [Group H] [Finite H]
 
 omit [Finite H] in
-theorem normal_centralizer_of_normal' (C : Subgroup H) [hC : C.Normal] :
-    (Subgroup.centralizer (C : Set H)).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro y hy
-  have hc : g⁻¹ * y * g ∈ C := by
-    have := hC.conj_mem y hy g⁻¹
-    simpa using this
-  have := hx _ hc
-  calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [this]
-    _ = (g * x * g⁻¹) * y := by group
-
-omit [Finite H] in
 theorem comp_inCatalog (hK : KCore.KGroupNonab InCatalog H) {C : Subgroup H}
     (hCs : IsSimpleGroup C) (hnab : ∃ a b : C, a * b ≠ b * a) : InCatalog C := by
   have hN : ((⊥ : Subgroup H).subgroupOf C).Normal := by
@@ -38,7 +28,7 @@ theorem comp_inCatalog (hK : KCore.KGroupNonab InCatalog H) {C : Subgroup H}
     mulEquivQuotientOfEqBot _ (Subgroup.bot_subgroupOf C)
   have : IsSimpleGroup (C ⧸ (⊥ : Subgroup H).subgroupOf C) := e.symm.isSimpleGroup
   have hnab' : ∃ a b : C ⧸ (⊥ : Subgroup H).subgroupOf C, a * b ≠ b * a :=
-    KCore.nonabelian_of_mulEquiv e.symm hnab
+    nonabelian_of_mulEquiv e.symm hnab
   exact CFSG.Assembly.inCatalog_isoInvariant e (hK C ⊥ bot_le inferInstance hnab')
 
 namespace Red3
@@ -49,7 +39,7 @@ include h
 theorem le_pPrimeCore_of_inf_bot {X : Subgroup H} [X.Normal] (hX : P ⊓ X = ⊥) :
     X ≤ pPrimeCore 3 H := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal h.toSylow X
+  obtain ⟨S, hS⟩ := exists_sylow_inf_normal h.toSylow X
   have hS' : Subgroup.map X.subtype (S : Subgroup X) = P ⊓ X := hS
   rw [hX] at hS'
   have hSbot : (S : Subgroup X) = ⊥ :=
@@ -138,7 +128,7 @@ theorem comp_card_three (hKS : FF84KSOut) (hK : KCore.KGroupNonab InCatalog H)
   obtain ⟨hCs, hnab⟩ := comp_simple hC hcen
   have hcat := comp_inCatalog hK hCs hnab
   set X : Subgroup H := Subgroup.centralizer (C : Set H) with hXdef
-  have hXn : X.Normal := normal_centralizer_of_normal' C
+  have hXn : X.Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal C
   have hCX : ⁅C, X⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro c hc

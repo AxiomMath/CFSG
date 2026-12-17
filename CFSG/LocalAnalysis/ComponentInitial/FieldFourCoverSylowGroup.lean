@@ -3,6 +3,9 @@ module
 public import Mathlib.Algebra.Group.Pointwise.Set.Card
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -12,16 +15,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {X : Type*} [Group X]
-
-theorem card_sup_le_of_le_normalizer [Finite X] {A B : Subgroup X}
-    (h : B ≤ normalizer (A : Set X)) : Nat.card (A ⊔ B : Subgroup X) ≤ Nat.card A * Nat.card B := by
-  have hc : ((A ⊔ B : Subgroup X) : Set X) = (A : Set X) * (B : Set X) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left A B h
-  calc Nat.card (A ⊔ B : Subgroup X) = Nat.card ((A : Set X) * (B : Set X)) := by
-        rw [← hc]
-        rfl
-    _ ≤ Nat.card (A : Set X) * Nat.card (B : Set X) := Set.natCard_mul_le
-    _ = Nat.card A * Nat.card B := rfl
 
 theorem card_closure_le_two_pow [Finite X] (S : Finset X)
     (hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hsq : ∀ a ∈ S, a ^ 2 = 1) :
@@ -53,7 +46,7 @@ theorem card_closure_le_two_pow [Finite X] (S : Finset X)
       Finset.card_insert_of_notMem haS, pow_succ]
     calc Nat.card (closure (S : Set X) ⊔ zpowers a : Subgroup X)
         ≤ Nat.card (closure (S : Set X)) * Nat.card (zpowers a) :=
-          card_sup_le_of_le_normalizer hle
+          card_sup_le_mul hle
       _ ≤ 2 ^ S.card * 2 := Nat.mul_le_mul ih' hza
 
 @[expose] def normOp (j v : X) : X :=
@@ -219,30 +212,6 @@ theorem commutatorElement_mul_left_eq (h : ⁅a', b⁆ * a = a * ⁅a', b⁆) :
         simp only [commutatorElement_def]
         group
 
-theorem commutatorElement_mul_right_eq (h : ⁅a, b'⁆ * b = b * ⁅a, b'⁆) :
-    ⁅a, b * b'⁆ = ⁅a, b⁆ * ⁅a, b'⁆ := by
-  calc ⁅a, b * b'⁆ = ⁅a, b⁆ * (b * ⁅a, b'⁆) * b⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅a, b⁆ * (⁅a, b'⁆ * b) * b⁻¹ := by rw [h]
-    _ = ⁅a, b⁆ * ⁅a, b'⁆ := by group
-
-theorem commutatorElement_inv_left_eq (h : ⁅a, b⁆ * a = a * ⁅a, b⁆) :
-    ⁅a⁻¹, b⁆ = ⁅a, b⁆⁻¹ := by
-  have h' : ⁅a, b⁆⁻¹ * a = a * ⁅a, b⁆⁻¹ := (Commute.inv_left (show Commute ⁅a, b⁆ a from h)).eq
-  calc ⁅a⁻¹, b⁆ = a⁻¹ * ⁅a, b⁆⁻¹ * a := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅a, b⁆⁻¹ := by rw [mul_assoc, h', inv_mul_cancel_left]
-
-theorem commutatorElement_inv_right_eq (h : ⁅a, b⁆ * b = b * ⁅a, b⁆) :
-    ⁅a, b⁻¹⁆ = ⁅a, b⁆⁻¹ := by
-  have h' : ⁅a, b⁆⁻¹ * b = b * ⁅a, b⁆⁻¹ := (Commute.inv_left (show Commute ⁅a, b⁆ b from h)).eq
-  calc ⁅a, b⁻¹⁆ = b⁻¹ * ⁅a, b⁆⁻¹ * b := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅a, b⁆⁻¹ := by rw [mul_assoc, h', inv_mul_cancel_left]
-
 theorem commutatorElement_mul_mul_eq (hac : a * c = c * a) (hbd : b * d = d * b)
     (h1 : ⁅b, c⁆ * a = a * ⁅b, c⁆) (h2 : ⁅a, d⁆ * c = c * ⁅a, d⁆) :
     ⁅a * b, c * d⁆ = ⁅b, c⁆ * ⁅a, d⁆ := by
@@ -267,7 +236,7 @@ theorem commutatorElement_central_mul (hc : ∀ g : X, g * c = c * g)
   have hc1 : ⁅c, d * b⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hc _).symm
   have hd1 : ⁅a, d⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (hd a)
   rw [commutatorElement_mul_left_eq (hc _), hc1, mul_one,
-    commutatorElement_mul_right_eq (hd _), hd1, one_mul]
+    mul_right_eq (hd _), hd1, one_mul]
 
 end CommutatorIdentities
 
@@ -284,11 +253,11 @@ theorem commutator_mem_of_mem_sup_right {x y₁ y₂ : X} (hx : x ∈ T) (hy₁ 
   let Bx : Subgroup X :=
     { carrier := {b | b ∈ T ∧ ⁅x, b⁆ ∈ D}
       mul_mem' := fun {b b'} hb hb' => ⟨mul_mem hb.1 hb'.1, by
-        rw [commutatorElement_mul_right_eq (hcent x hx b' hb'.1 b hb.1)]
+        rw [mul_right_eq (hcent x hx b' hb'.1 b hb.1)]
         exact mul_mem hb.2 hb'.2⟩
       one_mem' := ⟨one_mem _, by rw [commutatorElement_one_right]; exact one_mem _⟩
       inv_mem' := fun {b} hb => ⟨inv_mem hb.1, by
-        rw [commutatorElement_inv_right_eq (hcent x hx b hb.1 b hb.1)]
+        rw [comm_inv_right (hcent x hx b hb.1 b hb.1)]
         exact inv_mem hb.2⟩ }
   have hZB : Z ≤ Bx := fun z hz => ⟨hZT hz, by
     rw [commutatorElement_eq_one_iff_mul_comm.2 (hZc z hz x hx).symm]

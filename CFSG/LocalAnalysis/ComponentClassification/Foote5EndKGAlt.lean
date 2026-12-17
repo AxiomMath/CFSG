@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5EndKGFam
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentA
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -16,27 +19,17 @@ section Involution
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem card_support_eq_two_mul_of_sq_eq_one {σ : Perm α} (h2 : σ ^ 2 = 1) :
-    σ.support.card = 2 * σ.cycleFactorsFinset.card := by
+    σ.supportFinset.card = 2 * σ.cycleFactorsFinset.card := by
   rw [← sum_cycleType, cycleType_of_pow_prime_eq_one h2, Multiset.sum_replicate, smul_eq_mul,
     mul_comm, cycleType_def, Multiset.card_map]
   rfl
 
 theorem card_support_eq_two_of_mem_cycleFactorsFinset {σ : Perm α} (h2 : σ ^ 2 = 1) {c : Perm α}
-    (hc : c ∈ σ.cycleFactorsFinset) : c.support.card = 2 :=
+    (hc : c ∈ σ.cycleFactorsFinset) : c.supportFinset.card = 2 :=
   pow_prime_eq_one_iff.mp h2 _ (by rw [cycleType_def]; exact Multiset.mem_map_of_mem _ hc)
 
-theorem four_dvd_card_support_of_sq_eq_one {σ : Perm α} (h2 : σ ^ 2 = 1) (hs : sign σ = 1) :
-    4 ∣ σ.support.card := by
-  have hct := cycleType_of_pow_prime_eq_one h2
-  have h := hs
-  rw [sign_of_cycleType, hct, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul,
-    pow_add, pow_mul, Int.units_pow_two, one_mul, neg_one_pow_eq_one_iff_even (by decide)] at h
-  rw [← sum_cycleType, hct, Multiset.sum_replicate, smul_eq_mul]
-  obtain ⟨r, hr⟩ := h
-  omega
-
 theorem not_isSolvable_centralizer_of_sq_eq_one {σ : Perm α} (h2 : σ ^ 2 = 1)
-    (h10 : 10 ≤ σ.support.card) : ¬ Group.IsSolvable ↥(centralizer ({σ} : Set (Perm α))) := by
+    (h10 : 10 ≤ σ.supportFinset.card) : ¬ Group.IsSolvable ↥(centralizer ({σ} : Set (Perm α))) := by
   intro hs
   have hsurj : Function.Surjective (OnCycleFactors.toPermHom σ) := fun τ =>
     MonoidHom.mem_range.mp (OnCycleFactors.mem_range_toPermHom_iff.mpr fun c => by
@@ -82,7 +75,7 @@ theorem isSolvable_centralizer_perm_of_range_eq (ι : X →* Perm (Fin n))
 theorem map_eq_altOff_of_isTwoComponentAt (ι : X →* Perm (Fin n)) (hι : Function.Injective ι)
     (hrange : ι.range = alternatingGroup (Fin n)) {z : X} {K : Subgroup X}
     (hK : IsTwoComponentAt z K) :
-    5 ≤ n - (ι z).support.card ∧ K.map ι = altOff (ι z).support := by
+    5 ≤ n - (ι z).supportFinset.card ∧ K.map ι = altOff (ι z).supportFinset := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hz2, hKC, hKp⟩ := hK
@@ -145,19 +138,19 @@ theorem map_eq_altOff_of_isTwoComponentAt (ι : X →* Perm (Fin n)) (hι : Func
     have hcomp : (N.subtype.comp R.subtype).comp e₁.toMonoidHom = ι.comp C.subtype :=
       MonoidHom.ext fun c => rfl
     rw [hcomp, ← Subgroup.map_map, map_subgroupOf_eq_of_le hKC]
-  have hfix : ∀ a, a ∈ MulAction.fixedPoints Q (Fin n) ↔ a ∉ τ.support := by
+  have hfix : ∀ a, a ∈ MulAction.fixedPoints Q (Fin n) ↔ a ∉ τ.supportFinset := by
     intro a
-    rw [MulAction.mem_fixedPoints, Perm.notMem_support]
+    rw [MulAction.mem_fixedPoints, Perm.notMem_supportFinset_iff]
     constructor
     · intro h
       exact h ⟨τ, mem_zpowers τ⟩
     · rintro h ⟨g, hg⟩
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
       exact zpow_apply_eq_self_of_apply_eq_self h k
-  have hcardFix : Nat.card (MulAction.fixedPoints Q (Fin n)) = n - τ.support.card := by
-    rw [Nat.card_congr (Equiv.subtypeEquivRight hfix), Nat.card_eq_fintype_card, card_compl]
-  have h5 : 5 ≤ n - τ.support.card := hcardFix ▸ hdeg
-  have hle : K.map ι ≤ altOff τ.support := by
+  have hcardFix : Nat.card (MulAction.fixedPoints Q (Fin n)) = n - τ.supportFinset.card := by
+    rw [Nat.card_congr (Equiv.subtypeEquivRight hfix), Nat.card_eq_fintype_card, card_notMem_finset]
+  have h5 : 5 ≤ n - τ.supportFinset.card := hcardFix ▸ hdeg
+  have hle : K.map ι ≤ altOff τ.supportFinset := by
     intro y hy
     have hyA : y ∈ alternatingGroup (Fin n) := by
       rw [← hrange]
@@ -168,7 +161,7 @@ theorem map_eq_altOff_of_isTwoComponentAt (ι : X →* Perm (Fin n)) (hι : Func
     change (CatalogueBAlternating.fixedPointsNormalizerHom Q f : Perm (Fin n)) a = a
     rw [CatalogueBAlternating.fixedPointsNormalizerHom_coe]
     exact ofSubtype_apply_of_not_mem f fun h => (hfix a).mp h ha
-  have hcard : Nat.card (altOff τ.support) ≤ Nat.card (K.map ι) := by
+  have hcard : Nat.card (altOff τ.supportFinset) ≤ Nat.card (K.map ι) := by
     have : Nontrivial (MulAction.fixedPoints Q (Fin n)) :=
       Finite.one_lt_card_iff_nontrivial.mp (by omega)
     rw [card_altOff _ (by omega), ← hmapL, hLeq, card_map_of_injective N.subtype_injective,
@@ -178,14 +171,14 @@ theorem map_eq_altOff_of_isTwoComponentAt (ι : X →* Perm (Fin n)) (hι : Func
 
 theorem eight_le_card_support_of_eight_dvd {m : ℕ} {τ : Perm (Fin m)} (hτ2 : τ ^ 2 = 1)
     (hτs : sign τ = 1) (hτ1 : τ ≠ 1) {D : Subgroup (Perm (Fin m))}
-    (hDτ : ∀ x ∈ D, x * τ = τ * x) (hDfix : ∀ x ∈ D, ∀ a ∉ τ.support, x a = a)
-    (hDs : ∀ x ∈ D, sign x = 1) (h8 : 8 ∣ Nat.card D) : 8 ≤ τ.support.card := by
-  have h4 := four_dvd_card_support_of_sq_eq_one hτ2 hτs
-  have hpos : τ.support.card ≠ 0 := fun h =>
-    hτ1 (support_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
+    (hDτ : ∀ x ∈ D, x * τ = τ * x) (hDfix : ∀ x ∈ D, ∀ a ∉ τ.supportFinset, x a = a)
+    (hDs : ∀ x ∈ D, sign x = 1) (h8 : 8 ∣ Nat.card D) : 8 ≤ τ.supportFinset.card := by
+  have h4 := four_dvd_card_support hτ2 hτs
+  have hpos : τ.supportFinset.card ≠ 0 := fun h =>
+    hτ1 (supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h))
   by_contra hlt
-  have h4' : τ.support.card = 4 := by omega
-  let r : ↥D →* alternatingGroup {a // a ∈ τ.support} :=
+  have h4' : τ.supportFinset.card = 4 := by omega
+  let r : ↥D →* alternatingGroup {a // a ∈ τ.supportFinset} :=
     { toFun := fun x => ⟨(x : Perm (Fin m)).subtypePerm (mem_support_iff_of_comm (hDτ x x.2)), by
         have h := sign_subtypePerm (x : Perm (Fin m)) (mem_support_iff_of_comm (hDτ x x.2))
           (fun a ha => by_contra fun h => ha (hDfix x x.2 a h))
@@ -197,12 +190,12 @@ theorem eight_le_card_support_of_eight_dvd {m : ℕ} {τ : Perm (Fin m)} (hτ2 :
   have hr : Function.Injective r := by
     intro x y hxy
     refine Subtype.ext (Equiv.ext fun a => ?_)
-    by_cases ha : a ∈ τ.support
-    · exact congrArg (fun f : alternatingGroup {a // a ∈ τ.support} =>
-        ((f : Perm {a // a ∈ τ.support}) ⟨a, ha⟩ : Fin m)) hxy
+    by_cases ha : a ∈ τ.supportFinset
+    · exact congrArg (fun f : alternatingGroup {a // a ∈ τ.supportFinset} =>
+        ((f : Perm {a // a ∈ τ.supportFinset}) ⟨a, ha⟩ : Fin m)) hxy
     · rw [hDfix x x.2 a ha, hDfix y y.2 a ha]
   have hdvd := card_dvd_of_injective r hr
-  have : Nontrivial {a // a ∈ τ.support} :=
+  have : Nontrivial {a // a ∈ τ.supportFinset} :=
     Finite.one_lt_card_iff_nontrivial.mp (by rw [Nat.card_eq_finsetCard]; omega)
   rw [nat_card_alternatingGroup, Nat.card_eq_finsetCard, h4'] at hdvd
   exact absurd (dvd_trans h8 hdvd) (by decide)
@@ -226,7 +219,7 @@ theorem endKnownGroupsInputOn_alternating : EndKnownGroupsInputOn fun X _ =>
   have hzo : orderOf z = 2 := hK.1
   obtain ⟨h5, hKeq⟩ := map_eq_altOff_of_isTwoComponentAt ι hι hrange hK
   set τ := ι z with hτdef
-  have : IsSimpleGroup (altOff τ.support) := isSimpleGroup_altOff _ h5
+  have : IsSimpleGroup (altOff τ.supportFinset) := isSimpleGroup_altOff _ h5
   have : IsSimpleGroup K :=
     ((K.equivMapOfInjective ι hι).trans (MulEquiv.subgroupCongr hKeq)).isSimpleGroup
   have hOK : pPrimeCore 2 K = ⊥ := by
@@ -245,7 +238,7 @@ theorem endKnownGroupsInputOn_alternating : EndKnownGroupsInputOn fun X _ =>
     rw [hOK, Subgroup.map_bot, mem_bot] at h1
     calc d * k = d * k * (k⁻¹ * d⁻¹ * k * d) := by rw [h1, mul_one]
       _ = k * d := by group
-  have hDfix : ∀ d ∈ D, ∀ a ∉ τ.support, ι d a = a := by
+  have hDfix : ∀ d ∈ D, ∀ a ∉ τ.supportFinset, ι d a = a := by
     intro d hd a ha
     refine eq_of_comm_altOff h5 (fun x hx => ?_) ha
     rw [← hKeq] at hx
@@ -257,7 +250,7 @@ theorem endKnownGroupsInputOn_alternating : EndKnownGroupsInputOn fun X _ =>
     have h1 : z = 1 := hι (by rw [← hτdef, h, map_one])
     rw [h1, orderOf_one] at hzo
     omega
-  have h8 : 8 ≤ τ.support.card := by
+  have h8 : 8 ≤ τ.supportFinset.card := by
     refine eight_le_card_support_of_eight_dvd hτ2 (mem_alternatingGroup.mp (hιA z)) hτ1
       (D := D.map ι) ?_ ?_ ?_ ?_
     · rintro _ ⟨d, hd, rfl⟩
@@ -280,22 +273,22 @@ theorem endKnownGroupsInputOn_alternating : EndKnownGroupsInputOn fun X _ =>
         omega
       exact Nat.pow_dvd_pow 2 h3
   have htK : t ∈ K := hP.le htP
-  have ht'alt : ι t ∈ altOff τ.support := by
+  have ht'alt : ι t ∈ altOff τ.supportFinset := by
     rw [← hKeq]
     exact mem_map_of_mem ι htK
   have ht2 : t ^ 2 = 1 := by rw [← ht, pow_orderOf_eq_one]
   have ht'2 : ι t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
-  have ht'1 : (ι t).support.card ≠ 0 := fun h => by
-    have h1 : t = 1 := hι (by rw [support_eq_empty_iff.mp (Finset.card_eq_zero.mp h), map_one])
+  have ht'1 : (ι t).supportFinset.card ≠ 0 := fun h => by
+    have h1 : t = 1 := hι (by rw [supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h), map_one])
     rw [h1, orderOf_one] at ht
     omega
-  have h4t := four_dvd_card_support_of_sq_eq_one ht'2 (mem_alternatingGroup.mp (hιA t))
+  have h4t := four_dvd_card_support ht'2 (mem_alternatingGroup.mp (hιA t))
   have hdisj : Perm.Disjoint τ (ι t) := fun a => by
-    by_cases ha : a ∈ τ.support
+    by_cases ha : a ∈ τ.supportFinset
     · exact Or.inr (apply_eq_of_mem_altOff ht'alt ha)
-    · exact Or.inl (Perm.notMem_support.mp ha)
-  have hcard : 10 ≤ (ι (z * t)).support.card := by
-    rw [map_mul, ← hτdef, hdisj.card_support_mul]
+    · exact Or.inl (Perm.notMem_supportFinset_iff.mp ha)
+  have hcard : 10 ≤ (ι (z * t)).supportFinset.card := by
+    rw [map_mul, ← hτdef, hdisj.card_supportFinset_mul]
     omega
   have hσ2 : ι (z * t) ^ 2 = 1 := by
     rw [← map_pow, Commute.mul_pow hzt 2, hz2, ht2, mul_one, map_one]

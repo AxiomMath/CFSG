@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Steps
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Basic
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -62,7 +63,7 @@ theorem omega_le_of_stepOmegaU (hU : StepOmegaU) {G : Type} [Group G] [Finite G]
   have hQM : Q ≤ M := hopt.sylow_le Q hQp hQH hBQ
   have hUM : U ≤ M := hUQ.trans hQM
   have hUp : IsPGroup p U := elementary_isPGroup p U hUe
-  have hUrank : Open.pRank p U = 2 := pRank_eq_of_isElemAbelian hprime hUe hUc
+  have hUrank : Open.pRank p U = 2 := GLTheoremA.KD264Lie.X2E6.pRank_eq_of_card_eq hprime hUe hUc
   have hcore : GLBCore p 1 U ≤ M := by
     rw [CFSG.PreuniquenessRankFour.Helpers.fullCore_le_iff]
     intro S' hS'U hrank
@@ -70,10 +71,10 @@ theorem omega_le_of_stepOmegaU (hU : StepOmegaU) {G : Type} [Group G] [Finite G]
     · exact hS.normalizer_le (hUp.to_le hS'U) (hS'U.trans hUM) h2
     ·
       have hrk : Open.pRank p S' = 1 := by omega
-      have hS'e : IsElemAbelian p S' := isElemAbelian_mono hUe hS'U
+      have hS'e : IsElemAbelian p S' := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hUe hS'U
       obtain ⟨k, hk⟩ := (hUp.to_le hS'U).exists_card_eq
       have hk1 : k = 1 := by
-        have := pRank_eq_of_isElemAbelian hprime hS'e hk
+        have := GLTheoremA.KD264Lie.X2E6.pRank_eq_of_card_eq hprime hS'e hk
         omega
       subst hk1
       have hne : S' ≠ ⊥ := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4TI
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Fusion
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.NormMax
 public import CFSG.Sporadic.Bridge.J4Surj
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -64,7 +65,7 @@ theorem normMax_Q11_of_hover
     exact fusion_j hs hc
   intro Y hY
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  exact normMax_of_TI_involution_J4 Q11Sylow CFSG.Sporadic.Bridge.J4.card_J hN hR hTI (nrm₂ ^ 20) htN
+  exact normMax_of_TI_involution_J4 Q11Sylow CertificateChecks.KernelJ4Hub.card_J' hN hR hTI (nrm₂ ^ 20) htN
     (orderOf_nrm₂_pow_twenty) hfuse hover Y hY
 
 end CFSG.AGLEmbeddingD2.Wilson.Proving

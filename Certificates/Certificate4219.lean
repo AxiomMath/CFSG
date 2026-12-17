@@ -5,6 +5,7 @@ import Certificates.Kernel.J4Q.C4219
 import Certificates.Kernel.J4Q.Orb
 import CFSG.Certificates.Kernel.J4Q.VOrbPts
 import CFSG.Certificates.Kernel.J4Q.VOrbBFS
+import CFSG.Mathlib.Data.List.Basic
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KC.LQT.Syl CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT
   CFSG.Sporadic.J4.QT2 CFSG.Quasithin.J4Seven CertificateChecks.KernelJ4Q
@@ -17,20 +18,10 @@ theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := 
   · exact absurd h Bool.false_ne_true
   · exact ⟨rfl, h⟩
 
-theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-theorem notB_true {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
 theorem memK_mem {x : Nat} : ∀ {l : List Nat}, memK x l = true → x ∈ l
   | [], h => absurd h Bool.false_ne_true
   | y :: l, h => by
-    rcases orB_true (a := Nat.beq x y) (b := memK x l) h with h1 | h1
+    rcases CFSG.KS.J4Loc.orB_true (a := Nat.beq x y) (b := memK x l) h with h1 | h1
     · rw [Nat.eq_of_beq_eq_true h1]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (memK_mem h1)
@@ -42,9 +33,6 @@ theorem allK_spec {f : Nat → Bool} : ∀ {l : List Nat}, allK f l = true → �
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h1
     · exact allK_spec h2 x hx
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem x2_enc : WfA x2R ∧ encR x2R = L2 := by
   have hs : 2 < (locMats ()).size := by simp [locMats, localWords]
@@ -66,7 +54,7 @@ theorem ordF : eqRows (powRows sevenR 7) idRows = true ∧ eqRows sevenR idRows 
       enc_idRows hK]
     exact h1
   · rw [eqRows_eq s7_enc.1 wf_idRows, s7_enc.2, enc_idRows hK]
-    exact notB_true h2
+    exact CFSG.KC.J4NP.notB_true h2
 
 theorem pts_of {ℓ cap bits : Nat} {CH SPC : List (List Nat)} {P0 : List Nat} (hcap : cap < 2 ^ bits)
     (h32 : 4 * 2 ^ bits < 2 ^ 32) (hsize : sizeK cap CH SPC = true)
@@ -91,9 +79,9 @@ theorem pts_of {ℓ cap bits : Nat} {CH SPC : List (List Nat)} {P0 : List Nat} (
     (fun ch hch => Nat.le_of_ble_eq_true (List.all_eq_true.1 h4 ch hch)) htree hsinc
     (Nat.eq_of_beq_eq_true h2)
     (fun sc hsc => Nat.le_trans (Nat.le_of_ble_eq_true (List.all_eq_true.1 h5 sc hsc)) (by decide))
-    (forall_mem_of_getD (f := fun pc => inSK pc SPC.flatten) hin)
-    (forall_mem_of_getD (f := fun sc => spInK sc (pchK rm (v2N (pathVec (repPaths.getD ℓ []))) CH)) hsp)
-    (forall_mem_of_getD (f := fun pc => clB rm (rep 1 128 1024) [L0, L1, L2] pc SPC.flatten) hcl)
+    (CFSG.cm72_forall_mem (f := fun pc => inSK pc SPC.flatten) hin)
+    (CFSG.cm72_forall_mem (f := fun sc => spInK sc (pchK rm (v2N (pathVec (repPaths.getD ℓ []))) CH)) hsp)
+    (CFSG.cm72_forall_mem (f := fun pc => clB rm (rep 1 128 1024) [L0, L1, L2] pc SPC.flatten) hcl)
 
 theorem pts5 : ∀ v, v ∈ orbS5.pts ↔ v.wf = true ∧ v2N v ∈ vptsK rm (repK 5) CH5.flatten :=
   pts_of (ℓ := 5) (P0 := P05) (by decide) (by decide) size5 T5.all sinc5 (inSK_chunks (SQ := SQ5) I5.all)
@@ -110,7 +98,7 @@ theorem fixed_iff {v : V2} (hv : v.wf = true) :
     rw [e]
     exact Nat.beq_refl _
   · intro h
-    apply VOrbBFS.v2N_inj
+    apply CFSG.KC.J4Q.v2N_inj
     rw [v2N_frApply hK s7_enc.1 hv, s7_enc.2, ← vecLJ_rowsOfJ]
     exact Nat.eq_of_beq_eq_true h
 
@@ -122,7 +110,7 @@ theorem getD_mem4 {i : Nat} (hi : i < 4) : sevenFix.getD i rootV ∈ sevenFix :=
 theorem mem_SFK {v : V2} : v2N v ∈ SFK ↔ v ∈ sevenFix := by
   simp only [SFK, List.mem_cons, List.not_mem_nil, or_false]
   constructor
-  · rintro (h | h | h | h) <;> rw [VOrbBFS.v2N_inj h] <;> exact getD_mem4 (by norm_num)
+  · rintro (h | h | h | h) <;> rw [CFSG.KC.J4Q.v2N_inj h] <;> exact getD_mem4 (by norm_num)
   · intro hv
     obtain ⟨j, hj, hjv⟩ := List.getElem_of_mem hv
     have hl : sevenFix.length = 4 := rfl
@@ -154,7 +142,7 @@ theorem fix5 : ∀ v, v ∈ fixedS sevenR orbS5 ↔ v ∈ sevenFix := by
     refine mem_SFK.1 (memK_mem ?_)
     rcases List.mem_cons.1 hA with h0 | h1
     · rw [h0] at hf ⊢
-      rcases orB_true ch4219r with h | h
+      rcases CFSG.KS.J4Loc.orB_true ch4219r with h | h
       · rw [hf] at h
         exact absurd h Bool.false_ne_true
       · exact h
@@ -166,7 +154,7 @@ theorem fix5 : ∀ v, v ∈ fixedS sevenR orbS5 ↔ v ∈ sevenFix := by
         (memK (Nat.land e rm) SFK)) (l := CH5.getD i []) (ch4219f.all i hi15) e
         (by rw [List.getD_eq_getElem _ _ hi, hci]; exact hech)
       rw [← hev] at hf ⊢
-      rcases orB_true hc with h | h
+      rcases CFSG.KS.J4Loc.orB_true hc with h | h
       · rw [hf] at h
         exact absurd h Bool.false_ne_true
       · exact h
@@ -200,7 +188,7 @@ theorem cntN_eq (p : Nat → Bool) : ∀ n, ((List.range n).filter p).length = c
   | n + 1 => by
     have e : cntN (n + 1) p = Bool.rec (motive := fun _ => Nat) (cntN n p) (Nat.succ (cntN n p))
         (p n) :=
-      strictN_eq' (cntN n p) (fun a => Bool.rec (motive := fun _ => Nat) a (Nat.succ a) (p n))
+      CFSG.KS.Ord.strictN_eqO (cntN n p) (fun a => Bool.rec (motive := fun _ => Nat) a (Nat.succ a) (p n))
     rw [List.range_succ, List.filter_append, List.length_append, cntN_eq p n, e]
     cases h : p n <;> simp [h]
 
@@ -225,7 +213,7 @@ theorem cntFs_eq (k : Nat) : cntFs k = cntsK k := by
 theorem cntF_ne : ∀ k ∈ List.range' 1 6, cntF k ≠ cntFs k := fun k hk => by
   rw [List.mem_range'_1] at hk
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-  have h := notB_true (CFSG.KS.allN_spec ch4219c m (by omega))
+  have h := CFSG.KC.J4NP.notB_true (CFSG.KS.allN_spec ch4219c m (by omega))
   rw [cntF_eq, cntFs_eq]
   intro e
   rw [e, Nat.beq_refl] at h

@@ -38,15 +38,10 @@ private theorem comm_commTwoF_fixF : ∀ w : orth.W,
     w ∈ spanF (commGensF orth S5SylF commTwoF) ↔ ∀ b ∈ S5SylF, orth.act b w = w := by
   decide +kernel
 
-private theorem S5That_le_S5SylF : ∀ τ ∈ S5ThatF, τ ∈ S5SylF := by decide +kernel
-
 theorem nat_card_S5That : Nat.card S5That = 4 := by
   have h : S5ThatF.card = 4 := by decide +kernel
   rw [← h, ← Nat.card_eq_finsetCard]
   exact Nat.card_congr (Equiv.subtypeEquivRight mem_S5That_iff)
-
-theorem S5That_le_S5Syl : S5That ≤ S5Syl := fun τ hτ =>
-  (mem_S5Syl_iff τ).mpr (S5That_le_S5SylF τ ((mem_S5That_iff τ).mp hτ))
 
 theorem commIter_two_eq :
     F53Mod.commIter orth S5Syl 2 = commW orth S5Syl (commW orth S5Syl ⊤) := rfl

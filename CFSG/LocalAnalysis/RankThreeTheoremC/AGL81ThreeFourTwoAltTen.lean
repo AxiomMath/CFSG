@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoThreeSporBase
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupA10Perm
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -78,7 +79,7 @@ private theorem threeFourTwoAt_alternatingGroup_ten :
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv] at h5
     have := Nat.le_of_dvd (by norm_num) (h5.trans hout2)
     omega
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hTe, hTc⟩ := inf_isElemAbelian_of_altTen e R T hT
   have hN : normalizer (((R : Subgroup Y) ⊓ K : Subgroup Y) : Set Y) ≤ Y₀ :=
     normalizer_inf_le_of_isElemAbelian R hER hE hEc hcore hZK hout5 hTe

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3MTG2Pair
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Struct
 public import CFSG.ClassicalInvolution.ModelFacts.CF3A
 public import CFSG.LieType.HighestRoot.CentTrialityFixed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -270,8 +271,8 @@ theorem chart_neg_one_eq_td4 [Finite K] [CharP K 3] (hσ3 : ∀ c, σ c = c ^ 3)
   obtain ⟨ε⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three hF3
   have hsymm : ε.symm (-1) = -1 := by
     have hsq : ε.symm (-1) * ε.symm (-1) = 1 := by
-      rw [← map_mul, sl23_neg_one_mul_self, map_one]
-    rcases sl2_sq_eq_one h2F hsq with h | h
+      rw [← map_mul, neg_one_mul_self, map_one]
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2F hsq with h | h
     · exact absurd (ε.symm.injective (h.trans (map_one ε.symm).symm)) sl23_neg_one_ne_one
     · exact h
   have key := eq_central_of_le_mul3 h2 ((slLong σ hσ).comp ε.symm.toMonoidHom) (slB σ hσ)

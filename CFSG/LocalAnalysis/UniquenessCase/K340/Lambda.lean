@@ -38,19 +38,13 @@ private theorem subtype_comp_jEquiv {H T : Subgroup G} (P : Sylow 2 ↥H)
   exact (jEquiv_coe P hP y).symm
 
 omit [Finite G] in
-private theorem normalizerMonoidHom_coe {T : Subgroup G}
-    (n : ↥(Subgroup.normalizer (T : Set G))) (z : T) :
-    (((T.normalizerMonoidHom n) z : T) : G) = (n : G) * (z : G) * (n : G)⁻¹ :=
-  rfl
-
-omit [Finite G] in
 private theorem normalizerMonoidHom_subtype {T : Subgroup G}
     (n : ↥(Subgroup.normalizer (T : Set G))) :
     T.subtype.comp (T.normalizerMonoidHom n).toMonoidHom =
       (MulAut.conj (n : G)).toMonoidHom.comp T.subtype := by
   ext z
   change (((T.normalizerMonoidHom n) z : T) : G) = (MulAut.conj (n : G)) ((z : T) : G)
-  rw [normalizerMonoidHom_coe n z, MulAut.conj_apply]
+  rw [normalizerMonoidHom_val n z, MulAut.conj_apply]
 
 private theorem jEquiv_comp_congr_normalizerMonoidHom {H T : Subgroup G} (P : Sylow 2 ↥H)
     (hP : (P : Subgroup ↥H).map H.subtype = T)
@@ -137,7 +131,7 @@ private theorem lam_inner {H T X : Subgroup G} (P : Sylow 2 ↥H)
           congrArg Subtype.val (DFunLike.congr_fun
             (jEquiv_comp_congr_normalizerMonoidHom P hP n) y)
     _ = (H.subtype x)⁻¹ * (jEquiv P hP y : G) * (H.subtype x) := by
-          rw [normalizerMonoidHom_coe n (jEquiv P hP y)]
+          rw [normalizerMonoidHom_val n (jEquiv P hP y)]
           simp only [n, inv_inv]
     _ = H.subtype (x⁻¹ * y * x) := by
           rw [jEquiv_coe P hP y, map_mul, map_mul, map_inv]

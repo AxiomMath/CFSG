@@ -117,7 +117,7 @@ theorem Sec5Hyp.eq_of_Pc_le_normalizer (hS : Sec5Hyp M V) {E : Subgroup G}
       rw [← Subgroup.commutator_comm] at hPEbot
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hPEbot
     rw [hH.centralizer_Pc] at hEcentP
-    exact Subgroup.eq_of_le_of_card_ge hEcentP (le_of_eq (card_conjSubgroup g V).symm)
+    exact Subgroup.eq_of_le_of_card_ge hEcentP (le_of_eq (Stroth80.natCard_conjSubgroup g V).symm)
 
 theorem Sec6Hyp.odd_ncard_gammaAt (hS : Sec6Hyp M V) : Odd (gammaAt V).ncard := by
   have hP2 : IsPGroup 2 (Pc M V) := (inSubgroup_pCore_two M).1.to_le inf_le_left

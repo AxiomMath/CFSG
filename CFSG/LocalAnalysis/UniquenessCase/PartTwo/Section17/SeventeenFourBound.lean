@@ -52,8 +52,8 @@ theorem b17_4BoundA_holds (hW4 : Inputs1719.W4Lem4_16b) (h77 : Inputs1719.W4Lem7
     have h2stab : L₂ ≤ stabTil V₀ V := le_sup_right.trans h12stab
     have hsupbar : barSub V₀ V hV.isElemAbelian L₁ ⊔ barSub V₀ V hV.isElemAbelian L₂ =
         barSub V₀ V hV.isElemAbelian L ⊔ barSub V₀ V hV.isElemAbelian D.T := by
-      rw [← s16c7_barSub_sup V₀ V hV.isElemAbelian h1stab h2stab, ← hsup',
-        s16c7_barSub_sup V₀ V hV.isElemAbelian hLstab hTstab]
+      rw [← s16h_uelem_barSub_sup V₀ V hV.isElemAbelian h1stab h2stab, ← hsup',
+        s16h_uelem_barSub_sup V₀ V hV.isElemAbelian hLstab hTstab]
     set Δ : Set (Subgroup (MulAut (Vtil V₀ V hV.isElemAbelian))) :=
       {barSub V₀ V hV.isElemAbelian L₁, barSub V₀ V hV.isElemAbelian L₂} with hΔdef
     have hΔfin : Δ.Finite := Set.toFinite _
@@ -80,8 +80,8 @@ theorem b17_4BoundA_holds (hW4 : Inputs1719.W4Lem4_16b) (h77 : Inputs1719.W4Lem7
             (barSub V₀ V hV.isElemAbelian L₁) (by simp [hΔdef])
         · exact le_iSup₂ (f := fun H (_ : H ∈ Δ) => H)
             (barSub V₀ V hV.isElemAbelian L₂) (by simp [hΔdef])
-      rw [h1, ← s16c7_barSub_sup V₀ V hV.isElemAbelian h1stab h2stab, ← hsup',
-        s16c7_barSub_sup V₀ V hV.isElemAbelian hLstab hTstab]
+      rw [h1, ← s16h_uelem_barSub_sup V₀ V hV.isElemAbelian h1stab h2stab, ← hsup',
+        s16h_uelem_barSub_sup V₀ V hV.isElemAbelian hLstab hTstab]
     have hι : ∀ H ∈ Δ, CFSG.LocalAnalysis.WeakClosure81.InFSq 1 H := by
       intro H hH
       rcases hmem H hH with rfl | rfl

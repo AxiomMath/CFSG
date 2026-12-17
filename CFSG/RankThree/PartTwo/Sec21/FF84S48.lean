@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S48Core
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreBasic
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Inputs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -22,10 +23,6 @@ structure S48Ctx (b : G) (L B K : Subgroup G) (b₁ b₂ : G) : Prop where
   post : FF84Post b L B K b₁ b₂
   f47 : S47Facts b B b₁ b₂
   hD : Cen (b * b₁) ≤ Nor (Subgroup.closure ({b, b₁} : Set G))
-
-omit [Finite G] in
-theorem conj_inv_of {n x y : G} (h : n * x * n⁻¹ = y) : n⁻¹ * y * n = x := by
-  rw [← h]; group
 
 omit [Finite G] in
 theorem conj_comp {n m x y z : G} (h1 : m * x * m⁻¹ = y) (h2 : n * y * n⁻¹ = z) :

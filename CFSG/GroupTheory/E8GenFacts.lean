@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 
 import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem E8Facts.of_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) {A : Sub
     have hmap : (⨆ a ∈ A, ⨆ (_ : a ≠ 1),
         Subgroup.centralizer ({a} : Set G)).map e.toMonoidHom = ⊤ := by
       simp_rw [Subgroup.map_iSup]
-      simp only [CFSG.centralizer_singleton_map e]
+      simp only [map_centralizer_singleton_eq e]
       rw [hsup, h2]
     rw [← Subgroup.comap_map_eq_self_of_injective (f := e.toMonoidHom)
       (H := ⨆ a ∈ A, ⨆ (_ : a ≠ 1), Subgroup.centralizer ({a} : Set G)) e.injective]
@@ -55,7 +56,7 @@ theorem E8Facts.of_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) {A : Sub
       (fun h => ha1 (e.injective (by simpa using h)))
     rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom)
         (K := Subgroup.centralizer ({a} : Set G)) e.injective,
-      CFSG.centralizer_singleton_map e a]
+      map_centralizer_singleton_eq e a]
     exact h4a
 
 theorem E8GenFacts.of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)

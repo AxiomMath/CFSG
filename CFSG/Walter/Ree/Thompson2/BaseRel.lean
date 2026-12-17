@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Ree.Thompson2.BaseRel.Iso
 public import CFSG.Walter.Ree.Thompson3.Base
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -13,11 +14,6 @@ open scoped Pointwise
 section Thompson
 
 variable {k : Type} [Field k] [CharP k 3] (σ : k ≃+* k) (d : k)
-
-theorem two_ne_zero_of_charThree : (2 : k) ≠ 0 := by
-  intro h
-  have h3 := three_eq_zero' (k := k)
-  exact one_ne_zero (by linear_combination h3 - h)
 
 theorem thompsonJ_ne_one : ThompsonN.J σ ≠ 1 := by
   intro h
@@ -35,7 +31,7 @@ theorem thompsonJ_sq : ThompsonN.J σ ^ 2 = 1 := by
 
 theorem tT_pow_three : tT σ ^ 3 = 1 := by
   rw [pow_three', tT, pp, ThompsonN.mul_P, ThompsonN.mul_P]
-  have h3 := three_eq_zero' (k := k)
+  have h3 := Hopkins.three_eq_zero (k := k)
   ext
   · rfl
   · simp
@@ -46,7 +42,7 @@ theorem tT_pow_three : tT σ ^ 3 = 1 := by
 theorem tY_pow_nine : tY σ d ^ 9 = 1 := by
   rw [show 9 = 3 * 3 from rfl, pow_mul, tY_cube, pow_three', pp, ThompsonN.mul_P,
     ThompsonN.mul_P]
-  have h3 := three_eq_zero' (k := k)
+  have h3 := Hopkins.three_eq_zero (k := k)
   ext
   · rfl
   · simp

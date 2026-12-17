@@ -40,10 +40,10 @@ theorem orderForm_of_oddOutcome
     · rw [show Nat.card (Carrier .J2) = 604800 from CFSG.Sporadic.J2.card_J2]; norm_num
     · rw [show Nat.card (Carrier .HS) = 44352000 from CFSG.Sporadic.HS.card_HS]; norm_num
     · rw [show Nat.card (Carrier .McL) = 898128000 from CFSG.Sporadic.McL.card_McL]; norm_num
-    · rw [show Nat.card (Carrier .Ly) = 51765179004000000 from CFSG.Sporadic.Ly.card_Ly]
+    · rw [show Nat.card (Carrier .Ly) = 51765179004000000 from CFSG.Sporadic.Ly.card_Ly']
       norm_num
     · rw [show Nat.card (Carrier .Suz) = 448345497600 from CFSG.Sporadic.Suz.card_Suz]; norm_num
     · rw [show Nat.card (Carrier .He) = 4030387200 from CFSG.Sporadic.He.card_He]; norm_num
-    · rw [show Nat.card (Carrier .ONan) = 460815505920 from CFSG.Sporadic.ON.card_ON]; norm_num
+    · rw [show Nat.card (Carrier .ONan) = 460815505920 from CFSG.Sporadic.ON.card_ON_eq]; norm_num
 
 end CFSG.OddStandard

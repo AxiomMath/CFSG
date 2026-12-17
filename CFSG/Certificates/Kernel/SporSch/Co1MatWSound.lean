@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporSch.Co1MatW
 public import CFSG.Certificates.Kernel.SporSch.Co1MatSound
 public import CFSG.Certificates.Kernel.SporSch.Co1BfsSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -29,7 +30,7 @@ theorem wordWK_eq (M MI : Nat → Nat) (w : List Nat) :
   generalize idM = a
   induction w generalizing a with
   | nil => rfl
-  | cons c w ih => exact (strictN_eq _ _).trans (ih _)
+  | cons c w ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 theorem wordPWK_eq (A B : Nat) (w : List Nat) :
     wordPWK A B w =
@@ -38,7 +39,7 @@ theorem wordPWK_eq (A B : Nat) (w : List Nat) :
   generalize idM = a
   induction w generalizing a with
   | nil => rfl
-  | cons j w ih => exact (strictN_eq _ _).trans (ih _)
+  | cons j w ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 theorem wordEqWK_sound {A B R : Nat} {w : List Nat} (h : wordEqWK A B w R = true)
     (is : List Rows) :
@@ -89,7 +90,7 @@ theorem dagW_fold {M MI : Nat → Nat} {N : Nat} (hinv : ∀ i < N, invOKW (M i)
   | nil => intro k _ _; rfl
   | cons w ws ih =>
     intro k hk hrec
-    simp only [bAnd_eq, Bool.and_eq_true] at hrec
+    simp only [KC.C690.gcBA, Bool.and_eq_true] at hrec
     obtain ⟨h1, h2, h3⟩ := hrec
     simp only [List.length_cons] at hk
     obtain ⟨hm, hi⟩ := invOKW_sound (hinv k (by omega))
@@ -101,7 +102,7 @@ theorem dagW_fold {M MI : Nat → Nat} {N : Nat} (hinv : ∀ i < N, invOKW (M i)
         beq_self_eq_true, Bool.and_true]
     have e : k + 1 + ws.length = k + (ws.length + 1) := by omega
     rw [List.map_cons, List.foldl_cons, hs,
-      ih (k + 1) (by omega) (by simpa only [bAnd_eq, Nat.succ_eq_add_one] using h3),
+      ih (k + 1) (by omega) (by simpa only [KC.C690.gcBA, Nat.succ_eq_add_one] using h3),
       List.length_cons, e]
 
 theorem dagWK_inv {M MI : Nat → Nat} {nb N : Nat} {ws : List (List Nat)}

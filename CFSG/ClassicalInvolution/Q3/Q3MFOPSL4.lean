@@ -16,7 +16,7 @@ open scoped MatrixGroups
 
 
 theorem fixedOddFreeFund_psl4 : FixedOddFreeFund (CompData.model .PSL 4) := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := natCard_gf3
+  have hF : Nat.card (GaloisField 3 1) = 3 := Q3Z.natCard_galoisField_three
   have hadmL : StatedLieAdmissible .PSL 4 3 1 :=
     ⟨Nat.prime_three, le_rfl, by norm_num, by decide, by decide⟩
   have hadmS : StatedLieAdmissible .PSp 2 3 1 :=

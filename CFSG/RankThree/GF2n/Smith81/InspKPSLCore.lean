@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoPSLCent
 public import CFSG.CGT.T75P.Mat3
 public import CFSG.HardMathSupport.Cooperstein.Transport
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -43,7 +44,7 @@ theorem isTransvection_transvection {n : ℕ} {F : Type} [Field F] {i j : Fin n}
     · simp [Matrix.mulVec, dotProduct, hl, Ne.symm hl]
   · intro h
     have := congrArg (fun g : SpecialLinearGroup (Fin n) F => (g : Matrix (Fin n) (Fin n) F) i j) h
-    simp [SpecialLinearGroup.transvection_coe, hij] at this
+    simp [hij] at this
     exact hc this
 
 

@@ -27,7 +27,7 @@ theorem tw78_finrank_big {k : Type} [Field k] [Finite k] [CharP k 2] [Algebra K 
     (h78 : Tw78Type hf K hK σ hσ k χ J) : m = 78 := by
   obtain ⟨b, β, hβ⟩ := twE6_iso_78 hf hK σ hσ hρ ht h78
   have h1 := LinearEquiv.finrank_eq β
-  rw [finrank_frobTwist, Module.finrank_fin_fun, Module.finrank_baseChange, finrank_adj78] at h1
+  rw [finrank_frobTwist, Module.finrank_fin_fun, Module.finrank_baseChange, Min.finrank_adj78] at h1
   exact h1.symm
 
 include hf hK hσ in

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.TAIL.LSideOutAut
 public import CFSG.RankThree.PartOne.TAIL.LSideSym
 public import CFSG.RankThree.PartOne.TAIL.LSideConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -54,7 +55,7 @@ theorem irr_modelB (k : ℕ) : ∀ d ∈ modelB k, d ≠ 1 →
   have hd0 : eB (Fin k) i j ≠ 1 := fun h => hd1 (by rw [h, map_one])
   obtain ⟨g₀, hg₀, hng⟩ := irreducible_B0 _ (eB_mem_B0 i j) hd0
   refine ⟨slRe (e0 k) g₀, ?_, ?_⟩
-  · refine mem_normalizer_of_conj_mem' fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨i', j', rfl⟩ := mem_modelB.1 hy
     have hc : g₀ * eB (Fin k) i' j' * g₀⁻¹ ∈ B0 (Fin k) :=
       (Subgroup.mem_normalizer_iff.1 hg₀ _).1 (eB_mem_B0 i' j')

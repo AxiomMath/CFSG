@@ -7,7 +7,6 @@ public section
 namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open CFSG CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs
-open CFSG.RankThree.PartOne.KCUnitary (commutator_self_le)
 open scoped commutatorElement
 
 theorem key_of_sq_mem {Xs : Type} [Group Xs] {F N : Subgroup Xs} (hN : N ≤ F)
@@ -60,6 +59,6 @@ theorem lift_blocks_of_orbit_family_sq {Xs : Type} [Group Xs] [Finite Xs] (q : �
       (∀ i, IsTypeL2 q (N i) → ∀ _b ∈ Subgroup.centralizer ({a} : Set Xs), _b ^ 3 = 1 →
         ∃ s ∈ N i, ∀ m ∈ N i, _b * m * _b⁻¹ = s * m * s⁻¹) :=
   lift_blocks_of_orbit_family q a F hc hjoin htame fun i hq hT _b hb hb3 =>
-    key_of_sq_mem (commutator_self_le (F i)) (hsq i hq hT) hb hb3
+    key_of_sq_mem (Subgroup.commutator_le_self (F i)) (hsq i hq hT) hb hb3
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

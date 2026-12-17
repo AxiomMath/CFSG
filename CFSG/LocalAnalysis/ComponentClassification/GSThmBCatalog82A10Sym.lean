@@ -8,6 +8,7 @@ public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitLocation
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -15,18 +16,6 @@ namespace CFSG.ComponentClassification.GSThmB.Catalog82A10
 
 open CFSG Subgroup Equiv Equiv.Perm CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.UnbalancedLayer
-
-theorem conjNormal_injective_of_centralizer {H : Type} [Group H] (G : Subgroup H) [G.Normal]
-    (hC : centralizer (G : Set H) = ⊥) :
-    Function.Injective (MulAut.conjNormal : H →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro t ht
-  rw [← hC, mem_centralizer_iff]
-  intro g hg
-  have h1 := congrArg (fun φ : MulAut G => ((φ ⟨g, hg⟩ : G) : H)) (MonoidHom.mem_ker.mp ht)
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc g * t = t * g * t⁻¹ * t := by rw [h1]
-    _ = t * g := by group
 
 theorem exists_perm_embedding {H : Type} [Group H] (G : Subgroup H) [G.Normal]
     (hC : centralizer (G : Set H) = ⊥) (e : G ≃* alternatingGroup (Fin 10)) :
@@ -37,7 +26,7 @@ theorem exists_perm_embedding {H : Type} [Group H] (G : Subgroup H) [G.Normal]
     Perm (Fin 10) →* MulAut (alternatingGroup (Fin 10))) hbij
   refine ⟨ψ.symm.toMonoidHom.comp ((MulAut.congr e).toMonoidHom.comp MulAut.conjNormal),
     ψ.symm.injective.comp ((MulAut.congr e).injective.comp
-      (conjNormal_injective_of_centralizer G hC)), fun s => ?_⟩
+      (conjNormal_injective_of_centralizer_eq_bot G hC)), fun s => ?_⟩
   apply ψ.injective
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
   apply MulEquiv.ext
@@ -73,27 +62,6 @@ theorem exists_conj_normal {H : Type} [Group H] (φ : H →* Perm (Fin 10))
     group
   · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact hτ
-
-theorem ordA_one_two_mul {q : ℕ} (hq : Odd q) : Open.ordA 1 q * 2 = q * (q ^ 2 - 1) := by
-  obtain ⟨k, rfl⟩ := hq
-  unfold Open.ordA
-  have hg : Nat.gcd (1 + 1) (2 * k + 1 - 1) = 2 := by
-    rw [show 2 * k + 1 - 1 = 2 * k by omega]
-    exact Nat.gcd_eq_left (dvd_mul_right 2 k)
-  rw [show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton, hg]
-  apply Nat.div_mul_cancel
-  have h1 : (2 * k + 1) ^ 2 - 1 = 2 * (2 * k * (k + 1)) := by
-    have : (2 * k + 1) ^ 2 = 2 * (2 * k * (k + 1)) + 1 := by ring
-    omega
-  rw [h1]
-  exact Dvd.dvd.mul_left (dvd_mul_right 2 _) _
-
-theorem sq_dvd_ordA {q : ℕ} (hq : Odd q) : q ^ 2 ∣ Open.ordA 1 (q ^ 2) := by
-  have hq2 : Odd (q ^ 2) := hq.pow
-  have h1 := ordA_one_two_mul hq2
-  have hcop : Nat.Coprime (q ^ 2) 2 := Nat.coprime_two_right.mpr hq2
-  exact hcop.dvd_of_dvd_mul_right ⟨_, h1⟩
 
 theorem arith_sec8 {p f m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hm1 : 1 ≤ m)
     (hm5 : m ≤ 5)
@@ -138,27 +106,14 @@ theorem arith_sec8 {p f m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (
     have := hbound (by norm_num) (by norm_num) h1
     interval_cases q <;> norm_num at h1
 
-theorem ne_bot_of_isPComp {X : Type*} [Group X] {L : Subgroup X} (hL : IsPComponent 2 L) :
-    L ≠ ⊥ := by
-  obtain ⟨K, hK, -, hLK, -⟩ := hL
-  intro h
-  rw [h, Subgroup.map_bot] at hLK
-  subst hLK
-  obtain ⟨a, b, hab⟩ := hK.1.2.2
-  apply hab
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  have : a = b := Subsingleton.elim _ _
-  rw [this]
-
 theorem map_eq_altOn {H : Type} [Group H] [Finite H] (φ : H →* Perm (Fin 10))
     (hinj : Function.Injective φ) (hA : alternatingGroup (Fin 10) ≤ φ.range) (ι : H)
     (J : Subgroup H) (hJC : J ≤ centralizer ({ι} : Set H))
     (hJ : IsPComponent 2 (J.subgroupOf (centralizer ({ι} : Set H))))
-    (hS : (φ ι).support.card ≤ 4) : J.map φ = altOn (φ ι).supportᶜ := by
+    (hS : (φ ι).supportFinset.card ≤ 4) : J.map φ = altOn (φ ι).supportFinsetᶜ := by
   classical
   set C := centralizer ({ι} : Set H)
-  set T := (φ ι).supportᶜ
+  set T := (φ ι).supportFinsetᶜ
   have hT : 6 ≤ T.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
@@ -168,19 +123,19 @@ theorem map_eq_altOn {H : Type} [Group H] [Finite H] (φ : H →* Perm (Fin 10))
       (f := (subgroupOfEquivOfLe hJC).toMonoidHom) (subgroupOfEquivOfLe hJC).surjective
     exact Subgroup.isPerfect_iff.mp this
   have hmapperf : ⁅J.map φ, J.map φ⁆ = J.map φ := by rw [← Subgroup.map_commutator, hJperf]
-  have hpres : ∀ g ∈ J.map φ, ∀ x, g x ∈ (φ ι).support ↔ x ∈ (φ ι).support := by
+  have hpres : ∀ g ∈ J.map φ, ∀ x, g x ∈ (φ ι).supportFinset ↔ x ∈ (φ ι).supportFinset := by
     rintro _ ⟨j, hj, rfl⟩ x
     apply mem_support_iff_of_commute
     have hjc : ι * j = j * ι := mem_centralizer_iff.mp (hJC hj) ι rfl
     rw [← map_mul, ← map_mul, hjc]
-  have hfix := perfect_fix_small (J.map φ) hmapperf (φ ι).support hS hpres
+  have hfix := perfect_fix_small (J.map φ) hmapperf (φ ι).supportFinset hS hpres
   have halt := perfect_le_alternating (J.map φ) hmapperf
   have hle : J.map φ ≤ altOn T := by
     intro g hg
     refine mem_altOn.mpr ⟨halt hg, fun x hx => ?_⟩
     rw [Finset.mem_compl]
     intro hxσ
-    exact (Equiv.Perm.mem_support.mp hx) (hfix g hg x hxσ)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (hfix g hg x hxσ)
   set N := (altOn T).comap φ
   have hJN : J ≤ N := Subgroup.map_le_iff_le_comap.mp hle
   have hNC : N ≤ C := by
@@ -227,7 +182,7 @@ theorem lieModel_of_equiv_psl {X : Type} [Group X] {F : Type} [Field F] [Finite 
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact Blueprint.LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)
 

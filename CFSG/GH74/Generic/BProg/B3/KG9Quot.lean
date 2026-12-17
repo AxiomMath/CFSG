@@ -21,7 +21,7 @@ theorem pPrimeCore_le_center_of_sl2 (hq : IsQuasisimple L) {F : Type} [Field F] 
     (hodd : Odd (Fintype.card F)) (e : L ⧸ pPrimeCore 2 L ≃* SL(2, F)) :
     pPrimeCore 2 L ≤ center L := by
   classical
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  rcases LocalCores.quasisimple_normal_subgroups hq
     (CFSG.pPrimeCore_normal : (pPrimeCore 2 L).Normal) with htop | hle
   · exfalso
     have hall : ∀ g : SL(2, F), g = 1 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Section
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OutLift
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem HSOuterSetup.ctx_mul (h : HSOuterSetup G L t S z n v s) :
     apply h.ctx.v_outer
     have : v = t * (t * v) := by rw [← mul_assoc, h.t_sq, one_mul]
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right (mem_zpowers t)) hm
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (mem_zpowers t)) hm
   v_sq := by
     have hvt : t * v = v * t := h.t_comm_v
     calc t * v * (t * v) = t * (v * t) * v := by group

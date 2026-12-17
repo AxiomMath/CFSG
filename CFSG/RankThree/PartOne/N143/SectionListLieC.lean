@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.N143.SectionListProof
 public import CFSG.RankThree.PartOne.N143.SecRankHard
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 
 public section
 
@@ -95,11 +96,11 @@ theorem primeCoverLie_of_griess (hGA : GriessMultipliersAllModels) {ℓ : ℕ} (
   have hrange := (LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1
   cases d with
   | A r q =>
-    rcases cases2 (lieModel_typeA r q hv) with ⟨-, h1, h2⟩ | ⟨h, -⟩
+    rcases cases2 (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv) with ⟨-, h1, h2⟩ | ⟨h, -⟩
     · exact ⟨h1, by simpa only [PrimePower.card_def] using h2⟩
     · exact absurd h (by decide)
   | twistedA r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _))
     rcases cases2 hm with ⟨h, -⟩ | ⟨-, h1, h2⟩
     · exact absurd h (by decide)
@@ -107,28 +108,28 @@ theorem primeCoverLie_of_griess (hGA : GriessMultipliersAllModels) {ℓ : ℕ} (
   | B r q =>
     have hr : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · have hm := lieModel_of_statedClassicalModel
+    · have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv (MulEquiv.refl _))
       rcases cases2 hm with ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
     · by_cases hp : q.p = 2
-      · have hm := lieModel_of_statedClassicalModel
+      · have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hp hr3
             (MulEquiv.refl _))
         rcases cases2 hm with ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
-      · have hm := lieModel_of_statedClassicalModel
+      · have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp hr3
             (MulEquiv.refl _))
         rcases cases2 hm with ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
   | C r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv (MulEquiv.refl _))
     rcases cases2 hm with ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
   | D r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv (MulEquiv.refl _))
     rcases cases2 hm with ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
   | twistedD r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv (MulEquiv.refl _))
     rcases cases2 hm with ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
   | E6 q =>

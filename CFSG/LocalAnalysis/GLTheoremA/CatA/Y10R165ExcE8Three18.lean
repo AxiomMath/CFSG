@@ -422,13 +422,13 @@ theorem iform_e8A2Roots_eq_zero_of_mem_e8T3ZKernel
   simp only [e8A2Roots, Set.mem_ofPred_eq] at hβ
   rcases hβ with rfl | rfl | rfl | rfl | rfl | rfl
   · exact h1
-  · rw [iform_neg_right, h1, neg_zero]
+  · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h1, neg_zero]
   · rw [e8A2Beta_lit]
     exact h2
-  · rw [e8A2NegBeta_lit, e8A2NegBeta_eq_neg, iform_neg_right, h2, neg_zero]
+  · rw [e8A2NegBeta_lit, e8A2NegBeta_eq_neg, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h2, neg_zero]
   · rw [e8A2Delta_lit]
     exact h3
-  · rw [e8A2Gamma_lit, e8A2Gamma_eq_neg_delta, iform_neg_right, h3, neg_zero]
+  · rw [e8A2Gamma_lit, e8A2Gamma_eq_neg_delta, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h3, neg_zero]
 
 theorem commute_e8A2Roots_of_mem_e8T3ZKernel {L : Type} [Field L]
     {α β : Fin Tag.E8.rank → ℤ} (hα : α ∈ e8T3ZKernel) (hαS : α ∉ e8A2Roots)

@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.Misc.PermWitSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.OddTranspositions.PartThree CFSG.OddTranspositions.PartThree.MinusFram
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.PermWit CFSG.KC.PermPinK
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer CFSG.RankThree.Native
 local notation "AI" => CFSG.KS.Raw.Orb.allN_iff
-
-theorem and_of {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa using h
-
-theorem keysOK : ∀ p ∈ minusBase, p < 65 := by decide
 
 theorem numsS : S0.ng = 3 ∧ S0.N = 16 ∧ SL.ng = 15 ∧ SL.N = 120 ∧ SA.ng = 2 ∧ SA.N = 60 := by
   have h := kNumsS
@@ -39,48 +35,48 @@ theorem perm0 : ∀ k < S0.ng,
     permOK 65 7 (mask 7) (65 * 7) (S0.G k) (pinvS 65 7 (mask 7) (S0.G k)) = true := by
   intro k hk
   rw [numsS.1] at hk
-  exact AI.1 (and_of (and_of kPermS).1).1 k hk
+  exact AI.1 (CFSG.and_of (CFSG.and_of kPermS).1).1 k hk
 
 theorem permL : ∀ k < SL.ng,
     permOK 65 7 (mask 7) (65 * 7) (SL.G k) (pinvS 65 7 (mask 7) (SL.G k)) = true := by
   intro k hk
   rw [numsS.2.2.1] at hk
-  exact AI.1 (and_of (and_of kPermS).1).2 k hk
+  exact AI.1 (CFSG.and_of (CFSG.and_of kPermS).1).2 k hk
 
 theorem permA : ∀ k < SA.ng,
     permOK 65 7 (mask 7) (65 * 7) (SA.G k) (pinvS 65 7 (mask 7) (SA.G k)) = true := by
   intro k hk
   rw [numsS.2.2.2.2.1] at hk
-  exact AI.1 (and_of kPermS).2 k hk
+  exact AI.1 (CFSG.and_of kPermS).2 k hk
 
 theorem pin0 : (t0Cert ()).pts = Array.ofFn (n := S0.N) fun i => unpack 65 7 (S0.T i.val) :=
   enumBfs_pts_base (by rw [bind0.1, numsS.1])
-    (fun k hk => bind0.2 k (by rw [numsS.1] at hk; exact hk)) S0.ok keysOK kK0
+    (fun k hk => bind0.2 k (by rw [numsS.1] at hk; exact hk)) S0.ok KernelMinusEnum.keysM kK0
     (by have := numsS.2.1; omega)
 
 theorem pinL : (l0Cert ()).pts = Array.ofFn (n := SL.N) fun i => unpack 65 7 (SL.T i.val) :=
   enumBfs_pts_base (by rw [bindL.1, numsS.2.2.1])
-    (fun k hk => bindL.2 k (by rw [numsS.2.2.1] at hk; exact hk)) SL.ok keysOK kKL
+    (fun k hk => bindL.2 k (by rw [numsS.2.2.1] at hk; exact hk)) SL.ok KernelMinusEnum.keysM kKL
     (by have := numsS.2.2.2.1; omega)
 
 theorem pinA : (aCert ()).pts = Array.ofFn (n := SA.N) fun i => unpack 65 7 (SA.T i.val) :=
   enumBfs_pts_base (by rw [bindA.1, numsS.2.2.2.2.1])
-    (fun k hk => bindA.2 k (by rw [numsS.2.2.2.2.1] at hk; exact hk)) SA.ok keysOK kKA
+    (fun k hk => bindA.2 k (by rw [numsS.2.2.2.2.1] at hk; exact hk)) SA.ok KernelMinusEnum.keysM kKA
     (by have := numsS.2.2.2.2.2; omega)
 
 theorem enum0 : enumOK 65 t0Gens minusBase (t0Cert ()) = true :=
   enumOK_of_bfsK_base (by rw [bind0.1, numsS.1])
-    (fun k hk => bind0.2 k (by rw [numsS.1] at hk; exact hk)) perm0 S0.ok keysOK kK0
+    (fun k hk => bind0.2 k (by rw [numsS.1] at hk; exact hk)) perm0 S0.ok KernelMinusEnum.keysM kK0
     (by have := numsS.2.1; omega)
 
 theorem enumL : enumOK 65 l0Gens minusBase (l0Cert ()) = true :=
   enumOK_of_bfsK_base (by rw [bindL.1, numsS.2.2.1])
-    (fun k hk => bindL.2 k (by rw [numsS.2.2.1] at hk; exact hk)) permL SL.ok keysOK kKL
+    (fun k hk => bindL.2 k (by rw [numsS.2.2.1] at hk; exact hk)) permL SL.ok KernelMinusEnum.keysM kKL
     (by have := numsS.2.2.2.1; omega)
 
 theorem enumA : enumOK 65 aGens minusBase (aCert ()) = true :=
   enumOK_of_bfsK_base (by rw [bindA.1, numsS.2.2.2.2.1])
-    (fun k hk => bindA.2 k (by rw [numsS.2.2.2.2.1] at hk; exact hk)) permA SA.ok keysOK kKA
+    (fun k hk => bindA.2 k (by rw [numsS.2.2.2.2.1] at hk; exact hk)) permA SA.ok KernelMinusEnum.keysM kKA
     (by have := numsS.2.2.2.2.2; omega)
 
 theorem memK_eq {N : Nat} {T : Nat → Nat} {x : Nat} :
@@ -113,28 +109,6 @@ theorem any_pin {c : ArrCert} {N : ℕ} {T : ℕ → ℕ}
   · rintro ⟨j, hj, h⟩
     exact ⟨j, hj, by rwa [eqA_unpack hp (hT j hj)]⟩
 
-theorem keyInj {N : ℕ} {T : ℕ → ℕ} {SK : List ℕ} (hK : keysSK 65 7 minusBase N T SK = true) :
-    ∀ i < N, ∀ j < N, keyA 65 minusBase (unpack 65 7 (T i)) =
-      keyA 65 minusBase (unpack 65 7 (T j)) → i = j := by
-  intro i hi j hj e
-  rw [keyA_unpack keysOK, keyA_unpack keysOK] at e
-  exact keysSK_spec hK i hi j hj e
-
-theorem t0Chk : t0Check (t0Cert ()) = true := by
-  have h : (t0Cert ()).pts.size = 16 := by rw [pin0, Array.size_ofFn, numsS.2.1]
-  simp [t0Check, enum0, h]
-
-theorem frameMem : frameMemCheck (t0Cert ()) = true := by
-  unfold frameMemCheck
-  rw [List.all_eq_true]
-  intro k hk
-  have hk' := List.mem_range.1 hk
-  have hk2 : k < CertificateChecks.KernelMinusEnum.ME.ng := by
-    rw [CertificateChecks.KernelMinusEnum.nums.1]; exact hk'
-  rw [CertificateChecks.KernelMinusEnum.bind.2 k hk2,
-    any_pin pin0 (bfsK_canon S0.ok) (allN_spec CertificateChecks.KernelMinusEnum.kG k hk2)]
-  exact allN_spec kFrameMem k hk'
-
 theorem cent_lt' (i : Fin 15) : centArr[(i : ℕ)]! < 65 := by
   revert i
   decide
@@ -154,14 +128,14 @@ theorem l0Chk : l0Check () = true := by
     cases e : Nat.beq (pg 7 (mask 7) (SL.T j) centArr[(a : ℕ)]!) centArr[(b : ℕ)]!
     · rfl
     · refine absurd ⟨j, hj, ?_⟩ hne
-      rw [unpack_get' (cent_lt' a), beq_iff_eq]
+      rw [SporSch.unpack_getT (cent_lt' a), beq_iff_eq]
       exact Nat.eq_of_beq_eq_true e
   rw [hall] at h
   exact Bool.false_ne_true h
 
 theorem simpleA : conjSimpleOK 65 minusBase (aCert ()) = true := by
   have hN := numsS.2.2.2.2.2
-  refine conjSimpleOK_of_ctree (WT := WA) CertificateChecks.KernelMinusEnum.kSz keysOK enumA pinA
+  refine conjSimpleOK_of_ctree (WT := WA) CertificateChecks.KernelMinusEnum.kSz KernelMinusEnum.keysM enumA pinA
     (fun i hi => AI.1 kPermTA i (by rw [hN] at hi; exact hi))
     (Nat.eq_of_beq_eq_true kT0A) (keyInj kKA) (fun k hk => ?_)
   rw [hN] at hk ⊢
@@ -175,7 +149,7 @@ theorem aNotT : (aCert ()).pts.toList.all (fun g => !(eqA 65 g (tArr ()))) = tru
   rw [List.mem_range] at hj
   simp only [Function.comp]
   rw [eqA_unpack (bfsK_canon SA.ok j hj) (canonX (by omega))]
-  exact AI.1 (and_of kA).1 j (by rw [numsS.2.2.2.2.2] at hj; exact hj)
+  exact AI.1 (CFSG.and_of kA).1 j (by rw [numsS.2.2.2.2.2] at hj; exact hj)
 
 theorem aSub : (aGens.toList.all fun a => (l0Cert ()).pts.toList.any (eqA 65 a)) = true := by
   rw [List.all_eq_true]
@@ -188,15 +162,8 @@ theorem aSub : (aGens.toList.all fun a => (l0Cert ()).pts.toList.any (eqA 65 a))
   suffices h : (l0Cert ()).pts.toList.any (eqA 65 aGens[k]!) = true by
     rwa [getElem!_pos aGens k hk] at h
   rw [bindA.2 k hk', any_pin pinL (bfsK_canon SL.ok) (PP_gen SA.ok permA k hk2).1]
-  have h := AI.1 (and_of kA).2 k hk'
+  have h := AI.1 (CFSG.and_of kA).2 k hk'
   rwa [numsS.2.2.2.1]
-
-theorem aChk : aCheck () = true := by
-  unfold aCheck
-  dsimp only
-  have hsz : (aCert ()).pts.size = 60 := by rw [pinA, Array.size_ofFn, numsS.2.2.2.2.2]
-  rw [enumA, hsz, aNotT, aSub, simpleA]
-  rfl
 
 end CertificateChecks.KernelMinusFrame
 

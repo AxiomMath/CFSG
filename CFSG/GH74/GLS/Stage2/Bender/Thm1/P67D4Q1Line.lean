@@ -28,7 +28,7 @@ theorem triEmb_rootDiagUnit {K : Type} [Field K] {σ : K ≃+* K} {L : Type} [Fi
       rootDiagUnit TwistTag.D4.tag a) :
     triEmb K σ L v = rootDiagUnit TwistTag.D4.tag
       (fun i => Units.map (algebraMap K L).toMonoidHom (a i)) := by
-  rw [triEmb_apply, hv, baseChangeGL_rootDiagUnit]
+  rw [triEmb_apply, hv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
 
 end Base
 

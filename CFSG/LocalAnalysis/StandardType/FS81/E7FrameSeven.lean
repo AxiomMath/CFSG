@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.E7FrameSigma
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 
@@ -13,20 +17,14 @@ section Congr
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem congr_conj (e : A ≃* B) (a : A) :
-    MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  refine MulEquiv.ext fun b => ?_
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulAut.conj_apply,
-    MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem isInnerAut_congr_iff (e : A ≃* B) (φ : MulAut A) :
     IsInnerAut (MulAut.congr e φ) ↔ IsInnerAut φ := by
   constructor
   · rintro ⟨b, hb⟩
     refine ⟨e.symm b, (MulAut.congr e).injective ?_⟩
-    rw [hb, congr_conj, MulEquiv.apply_symm_apply]
+    rw [hb, congr_conj', MulEquiv.apply_symm_apply]
   · rintro ⟨a, rfl⟩
-    exact ⟨e a, congr_conj e a⟩
+    exact ⟨e a, congr_conj' e a⟩
 
 theorem out_le_two_congr (e : A ≃* B)
     (h : ∀ φ₁ φ₂ : MulAut A, ¬ IsInnerAut φ₁ → ¬ IsInnerAut φ₂ → IsInnerAut (φ₁⁻¹ * φ₂)) :
@@ -41,16 +39,6 @@ theorem out_le_two_congr (e : A ≃* B)
 end Congr
 
 variable {G : Type} [Group G] {K : Subgroup G}
-
-theorem conj_inv_mem_of_map {X Y : Subgroup G} {g : G}
-    (h : X.map (MulAut.conj g).toMonoidHom = Y) {y : G} (hy : y ∈ Y) : g⁻¹ * y * g ∈ X := by
-  rw [← h] at hy
-  obtain ⟨x, hx, rfl⟩ := hy
-  have e : g⁻¹ * (MulAut.conj g).toMonoidHom x * g = x := by
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  rw [e]
-  exact hx
 
 theorem map_conj_congr {X : Subgroup G} {g h : G}
     (hgh : ∀ x ∈ X, g * x * g⁻¹ = h * x * h⁻¹) :
@@ -172,7 +160,7 @@ theorem exists_sigma6 (hW : E7NatWeyl) (ψ : ↥L7 ≃* ↥K) (σ : G)
     rw [tr_map_conj, hkM]
   have hσ₆ : (tr ψ M6).map (MulAut.conj (((ψ ⟨k, hkL⟩ : ↥K) : G) * σ *
       ((ψ ⟨k, hkL⟩ : ↥K) : G)⁻¹)).toMonoidHom = tr ψ M6 := by
-    rw [hM6, map_conj_map_conj, inv_mul_cancel_right, ← map_conj_map_conj, hσM]
+    rw [hM6, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel_right, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hσM]
   refine ⟨_, (ψ ⟨k, hkL⟩).2, by rw [tr_map_conj, hk6], hσ₆, ?_⟩
   rw [conjAut_m6 ψ hkL hkM σ hσM hσ₆, isInnerAut_congr_iff]
   exact hout
@@ -209,7 +197,7 @@ theorem exists_sigma' (hC : E7NatCent) (hT : E7NatTau) (hW : E7NatWeyl) (ψ : �
       (Subgroup.le_normalizer ((coe_mem_tr_iff ψ _).mpr m₆.2))
   have hσ'M : (tr ψ M6).map (MulAut.conj (k₆ * σ * k₆⁻¹ *
       ((ψ ⟨m₆, (inf_le_left : M6 ≤ L7) m₆.2⟩ : ↥K) : G))).toMonoidHom = tr ψ M6 := by
-    rw [← map_conj_map_conj, hpM, hσ₆]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hpM, hσ₆]
   have hσ' : conjAut ψ (inf_le_left : M6 ≤ L7) (k₆ * σ * k₆⁻¹ *
       ((ψ ⟨m₆, (inf_le_left : M6 ≤ L7) m₆.2⟩ : ↥K) : G)) hσ'M = τ := by
     rw [conjAut_mul_psi ψ inf_le_left _ hσ₆ m₆ hσ'M, ← hm₆, mul_inv_cancel_left]
@@ -241,8 +229,8 @@ theorem exists_sigma' (hC : E7NatCent) (hT : E7NatTau) (hW : E7NatWeyl) (ψ : �
       Subgroup.mem_centralizer_iff.mp (hK₀ hx) _ (ψ _).2
     have hk : ∀ x ∈ K₀, k₆⁻¹ * x = x * k₆⁻¹ := fun x hx =>
       Subgroup.mem_centralizer_iff.mp (hK₀ hx) _ (K.inv_mem hk₆K)
-    rw [← map_conj_map_conj, map_conj_eq_of_forall_commute hp, ← map_conj_map_conj,
-      map_conj_eq_of_forall_commute hk, ← map_conj_map_conj, h0', hk₆]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_conj_eq_of_forall_commute hp, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
+      map_conj_eq_of_forall_commute hk, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h0', hk₆]
 
 theorem root_of_mem_tr_jn0 (hW : E7NatWeyl) (ψ : ↥L7 ≃* ↥K) {x : G} (hx : x ∈ tr ψ (Jn 0)) :
     ∃ (ψ' : ↥(adjointGroup .E7 (ZMod 2)) ≃* ↥K) (r : ↥(adjointGroup .E7 (ZMod 2))),
@@ -289,17 +277,17 @@ theorem h77_of_sigma [Finite G] {b₀ : G} (hF : E7NatFrame) (hC : E7NatCent) (h
       _ = σ * (σ⁻¹ * y * σ * σ') * σ⁻¹ := by rw [hy]
       _ = y * ρ := by rw [hρ]; group
   have hρK₀ : ∀ y ∈ K₀, ρ * y = y * ρ := fun y hy =>
-    hρfix y (hσ'fix _ (Or.inl (conj_inv_mem_of_map h0 hy)))
+    hρfix y (hσ'fix _ (Or.inl (mem_of_map_inv h0 hy)))
   have hρ5 : ∀ y ∈ tr ψ (Jn 5), ρ * y = y * ρ := fun y hy =>
-    hρfix y (hσ'fix _ (Or.inr (Or.inr (Or.inr (Or.inl (conj_inv_mem_of_map h3 hy))))))
+    hρfix y (hσ'fix _ (Or.inr (Or.inr (Or.inr (Or.inl (mem_of_map_inv h3 hy))))))
   have hρ6 : ∀ y ∈ tr ψ (Jn 6), ρ * y = y * ρ := fun y hy =>
-    hρfix y (hσ'fix _ (Or.inr (Or.inl (conj_inv_mem_of_map h1 hy))))
+    hρfix y (hσ'fix _ (Or.inr (Or.inl (mem_of_map_inv h1 hy))))
   have hρ1 : ∀ y ∈ tr ψ (Jn 1), ρ * y = y * ρ := fun y hy =>
-    hρfix y (hσ'fix _ (Or.inr (Or.inr (Or.inr (Or.inr (conj_inv_mem_of_map hlam hy))))))
+    hρfix y (hσ'fix _ (Or.inr (Or.inr (Or.inr (Or.inr (mem_of_map_inv hlam hy))))))
   have hρ0 : (tr ψ (Jn 0)).map (MulAut.conj ρ).toMonoidHom = tr ψ (J mu) := by
     have hσinv : (tr ψ (Jn 0)).map (MulAut.conj σ⁻¹).toMonoidHom = K₀ := by
-      rw [← h0', map_conj_inv_map_conj]
-    rw [hρ, ← map_conj_map_conj, ← map_conj_map_conj, hσinv, hσ'K₀, h6]
+      rw [← h0', ggQ2s08t1c_map_conj_map_conj_inv]
+    rw [hρ, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hσinv, hσ'K₀, h6]
   have hρC : ρ ∈ Subgroup.centralizer ({b₀} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr (hρK₀ b₀ hb₀)
   have hRbK : R ⊔ Subgroup.zpowers b₀ ≤ Subgroup.centralizer (K : Set G) :=
@@ -337,7 +325,7 @@ theorem h77_of_sigma [Finite G] {b₀ : G} (hF : E7NatFrame) (hC : E7NatCent) (h
     have hψt := congrArg (fun v : ↥L7 => ((ψ v : ↥K) : G)) hty
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hψy] at hψt
     refine ⟨σ⁻¹ * ((ψ t' : ↥K) : G) * σ,
-      conj_inv_mem_of_map h0' (mem_tr.mpr ⟨t', htJ, rfl⟩), ?_⟩
+      mem_of_map_inv h0' (mem_tr.mpr ⟨t', htJ, rfl⟩), ?_⟩
     calc σ⁻¹ * ((ψ t' : ↥K) : G) * σ * b₀ * (σ⁻¹ * ((ψ t' : ↥K) : G) * σ)⁻¹ =
         σ⁻¹ * (((ψ t' : ↥K) : G) * (σ * b₀ * σ⁻¹) * ((ψ t' : ↥K) : G)⁻¹) * σ := by group
       _ = σ⁻¹ * (σ * b₀ * σ⁻¹)⁻¹ * σ := by rw [hψt]
@@ -391,7 +379,7 @@ theorem h77_of_sigma [Finite G] {b₀ : G} (hF : E7NatFrame) (hC : E7NatCent) (h
       rintro _ ⟨x, hx, rfl⟩
       exact L7.mul_mem (L7.mul_mem α.2 (hF.1 0 hx)) (L7.inv_mem α.2)
     have h2 := tr_injective ψ hmapL hμL h1
-    rw [Subgroup.coe_inv, ← h2, map_conj_inv_map_conj]
+    rw [Subgroup.coe_inv, ← h2, ggQ2s08t1c_map_conj_map_conj_inv]
   have hle : ∀ {X : Subgroup (ModGL .E7 (ZMod 2))}, X ≤ L7 →
       (∀ y ∈ tr ψ X, ∀ x ∈ tr ψ (Jn 2), x * (σ⁻¹ * y * σ) = σ⁻¹ * y * σ * x) →
       X ≤ pull ψ ((Subgroup.centralizer (tr ψ (Jn 2) : Set G)).comap
@@ -405,13 +393,13 @@ theorem h77_of_sigma [Finite G] {b₀ : G} (hF : E7NatFrame) (hC : E7NatCent) (h
     exact h y hy x hx
   have hθ := hA5 _ (α⁻¹).2 (hnat hρ5) (hnat hρ6) (hnat hρ1) hmu0 _
     (hle (hF.1 0) fun y hy x hx =>
-      Subgroup.mem_centralizer_iff.mp (hK₀ (conj_inv_mem_of_map h0' hy)) x (hJ2K hx))
+      Subgroup.mem_centralizer_iff.mp (hK₀ (mem_of_map_inv h0' hy)) x (hJ2K hx))
     (hle hμL fun y hy x hx =>
       tr_commute ψ (hF.2.1 2 6 (by decide) (by decide) (by decide)) x hx _
-        (conj_inv_mem_of_map h6 hy))
+        (mem_of_map_inv h6 hy))
     (hle (hF.1 3) fun y hy x hx =>
       tr_commute ψ (hF.2.1 2 5 (by decide) (by decide) (by decide)) x hx _
-        (conj_inv_mem_of_map h5 hy))
+        (mem_of_map_inv h5 hy))
     ⟨α⁻¹, by
       show ((ψ α⁻¹ : ↥K) : G) ∈ (Subgroup.centralizer (tr ψ (Jn 2) : Set G)).comap
         (MulAut.conj σ⁻¹).toMonoidHom
@@ -439,7 +427,7 @@ theorem hCR_of_conj_mem_zpowers {b₀ : G} (hF : E7NatFrame) (ψ : ↥L7 ≃* �
   have hjK : ((ψ ⟨m, hmL⟩ : ↥K) : G) ∈ K := (ψ ⟨m, hmL⟩).2
   have hjx : (tr ψ (Jn 0)).map (MulAut.conj (((ψ ⟨m, hmL⟩ : ↥K) : G) * x)).toMonoidHom =
       tr ψ (Jn 0) := by
-    rw [← map_conj_map_conj, hxμ, tr_map_conj]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hxμ, tr_map_conj]
     exact congrArg (tr ψ) hm
   have hw : (((ψ ⟨m, hmL⟩ : ↥K) : G) * x) * z * (((ψ ⟨m, hmL⟩ : ↥K) : G) * x)⁻¹ ∈
       tr ψ (Jn 0) := by

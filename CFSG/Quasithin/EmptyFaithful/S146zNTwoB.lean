@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.S146D5
 public import CFSG.Quasithin.EmptyFaithful.S146C5
 public import CFSG.Quasithin.EmptyFaithful.S146zGNum
 public import CFSG.Quasithin.EmptyFaithful.S146zNBrG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,11 +53,11 @@ theorem a6rk_rank4 (hA6 : A6Amt) (S : Setting146 G T M) {K U₁ U₂ : Subgroup 
     S.conjClosure_le_normalizer_Z hG
   have hZU : Zz ≤ conjClosure (VZ T M) (mcOf T) := Z_le_conjClosure_VZ T M (mcOf T)
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) (mcOf T)) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (conjClosure (VZ T M) (mcOf T)) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (conjClosure (VZ T M) (mcOf T)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hQK : pCoreOf 2 K ≤ pCoreOf 2 (mcOf T) :=
     A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hUKU : ⁅conjClosure (VZ T M) (mcOf T), K⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-    S145.commutator_le_of_le_normalizer (hKH.trans hHU)
+    commutator_le_left_of_le_normalizer (hKH.trans hHU)
   obtain ⟨E, hEdef⟩ : ∃ E : Subgroup G,
       E = ⁅conjClosure (VZ T M) (mcOf T), K⁆ ⊔ Zz := ⟨_, rfl⟩
   have hEU : E ≤ conjClosure (VZ T M) (mcOf T) := hEdef ▸ sup_le hUKU hZU
@@ -62,7 +65,7 @@ theorem a6rk_rank4 (hA6 : A6Amt) (S : Setting146 G T M) {K U₁ U₂ : Subgroup 
   have hHE : mcOf T ≤ Subgroup.normalizer (E : Set G) := by
     rw [hEdef]
     exact fun h hh => Subgroup.inf_normalizer_le_normalizer_sup _ _
-      ⟨F9.le_normalizer_commutator_of_le hHU hKn hh, hHZ hh⟩
+      ⟨LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHU hKn hh, hHZ hh⟩
   have hsup : U₁ ⊔ U₂ = E := by
     rw [hEdef]
     exact hdec.sup.symm
@@ -110,7 +113,7 @@ theorem a6rk_rank4 (hA6 : A6Amt) (S : Setting146 G T M) {K U₁ U₂ : Subgroup 
   have hCU : mIdx (conjClosure (VZ T M) (mcOf T))
       (centralizerMod Zz (conjClosure (VZ T M) (mcOf T)) X) ≤
       2 * mIdx X (X ⊓ pCoreOf 2 (mcOf T)) := by
-    have hXp : IsPGroup 2 X := isPGroup_of_isElemAbelian hXab
+    have hXp : IsPGroup 2 X := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
     rw [HypF98.relIndex_eq_two_pow_mIdx hUp, HypF98.relIndex_eq_two_pow_mIdx hXp, ← pow_mul,
       mul_comm] at hidx
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hidx

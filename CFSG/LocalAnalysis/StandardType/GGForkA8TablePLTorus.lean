@@ -19,11 +19,6 @@ open CFSG CFSG.Assembly CFSG.Open
     (lab.tag = .D ∧ 4 ≤ lab.rank) ∨ (lab.tag = .twD ∧ 5 ≤ lab.rank) ∨
     lab.tag = .E6 ∨ lab.tag = .E7 ∨ lab.tag = .E8 ∨ lab.tag = .F4
 
-private theorem ta2_labelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (hPP' : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F)
-    (h : LargeEvenLabelAll lab P) : LargeEvenLabelAll lab P' := fun Q hQ =>
-  largeEvenRawDatum_mono (fun R _ I F hq => ⟨hq.1, hPP' R I F hq.2⟩) (h Q hQ)
-
 private theorem ta2_seven_dvd {lab : LargeEvenLabel} (hn : lab.n = 3) : 7 ∣ 2 ^ lab.n - 1 := by
   rw [hn]
   norm_num
@@ -31,7 +26,7 @@ private theorem ta2_seven_dvd {lab : LargeEvenLabel} (hn : lab.n = 3) : 7 ∣ 2 
 private theorem ta2_typeA_five {lab : LargeEvenLabel} (hn : lab.n = 3)
     (htag : lab.tag = .A) (hr : 5 ≤ lab.rank) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 7 4 R :=
-  ta2_labelAll_mono (fun R _ I F hlift => ggTorusLift_mono (by norm_num) hlift (by omega))
+  LargeEvenLabelAll.mono (fun R _ I F hlift => ggTorusLift_mono (by norm_num) hlift (by omega))
     (largeEvenLabelAll_torusLift_typeA (p := 7) (by norm_num) htag (by omega)
       (ta2_seven_dvd hn))
 
@@ -48,7 +43,7 @@ private theorem ta2_typeA_four {lab : LargeEvenLabel} (hn : lab.n = 3)
   have : CharP K 2 := charP_two_of_card hK
   have hpK : 7 ∣ Nat.card K - 1 := by rw [hK, hn]; norm_num
   refine ⟨K, inferInstance, inferInstance, hK, hQ', ?_⟩
-  exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 5 K)
+  exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 5 K)
     (TypeA.ggTorusLift_coprime (p := 7) (by norm_num) hpK (by norm_num) (by norm_num)
       (TypeA.slHasSections_of_five_le (K := K) (by norm_num)))
 
@@ -77,13 +72,13 @@ private theorem ta2_typeBC {lab : LargeEvenLabel} (hn : lab.n = 3)
 private theorem ta2_typeD {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hn : lab.n = 3) (htag : lab.tag = .D) (hr : 4 ≤ lab.rank) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 7 4 R :=
-  ta2_labelAll_mono (fun R _ I F hlift => ggTorusLift_mono (by norm_num) hlift hr)
+  LargeEvenLabelAll.mono (fun R _ I F hlift => ggTorusLift_mono (by norm_num) hlift hr)
     (largeEvenLabelAll_torusLift_D htag hlab hr (p := 7) (by norm_num) (ta2_seven_dvd hn))
 
 private theorem ta2_type_twD {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hn : lab.n = 3) (htag : lab.tag = .twD) (hr : 5 ≤ lab.rank) :
     LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 7 4 R :=
-  ta2_labelAll_mono (fun R _ I F hlift => ggTorusLift_mono (by norm_num) hlift (by omega))
+  LargeEvenLabelAll.mono (fun R _ I F hlift => ggTorusLift_mono (by norm_num) hlift (by omega))
     (largeEvenLabelAll_torusLift_twD htag hlab (by omega) (p := 7) (by norm_num)
       (ta2_seven_dvd hn))
 

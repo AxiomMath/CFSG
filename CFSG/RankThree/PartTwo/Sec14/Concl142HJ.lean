@@ -19,6 +19,10 @@ import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -234,23 +238,6 @@ end General
 section Quotient
 
 omit [Finite G] in
-theorem not_three_dvd_card_comap {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K)
-    {W : Subgroup K} (hW : ¬ 3 ∣ Nat.card W) (hker : ¬ 3 ∣ Nat.card f.ker) :
-    ¬ 3 ∣ Nat.card (W.comap f) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  intro h
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h
-  have hx' : orderOf (x : H) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
-  have hfx : f x ∈ W := x.2
-  have hdvd : orderOf (f x) ∣ 3 := by
-    rw [← hx']
-    exact orderOf_map_dvd f _
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-  · have hker' : (x : H) ∈ f.ker := MonoidHom.mem_ker.mpr (orderOf_eq_one_iff.mp h1)
-    exact hker (hx' ▸ Subgroup.orderOf_dvd_natCard f.ker hker')
-  · exact hW (h3 ▸ Subgroup.orderOf_dvd_natCard W hfx)
-
-omit [Finite G] in
 theorem eq_one_of_mem_aschbacherSolvableCore {L : Subgroup G} [Finite L] {x : ↥L}
     (hx : x ∈ aschbacherSolvableCore 3 ↥L) (hx3 : x ^ 3 = 1) : x = 1 := by
   obtain ⟨-, -, hθ3, -⟩ :=
@@ -282,23 +269,14 @@ end Quotient
 
 section Point
 
-omit [Finite G] in
-theorem three_dvd_card_of_thetaQuot_j2 {L : Subgroup G}
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2)) :
-    3 ∣ Nat.card L := by
-  obtain ⟨φ⟩ := hJ
-  have h1 := Subgroup.card_quotient_dvd_card (aschbacherSolvableCore 3 ↥L)
-  rw [Nat.card_congr φ.toEquiv, KFacts.KS14.card_nativeJ2] at h1
-  exact (by norm_num : (3 : ℕ) ∣ 604800).trans h1
-
 theorem centralizer_le_normalizer_of_j2 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2)) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   intro x hxc
-  have hL3 := three_dvd_card_of_thetaQuot_j2 hJ
-  refine mem_normalizer_of_map_conj_eq
+  have hL3 := Sec16.three_dvd_card_of_j2 hJ
+  refine mem_normalizer_of_map_conj_eq_self
     ((h.chosen136.2 c h.toSec13Data.zpowers_mem_omegaA L h.toSec13Data.mem_lA).2 _
-      (Sec6.map_conj_mem_thetaComponentsAt hxc h.toSec13Data.mem_thetaComponentsAt) ?_)
+      (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hxc h.toSec13Data.mem_thetaComponentsAt) ?_)
   rwa [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 omit [Finite G] in
@@ -387,7 +365,7 @@ theorem inf_le_residual_of_central {A L : Subgroup G} (hA : CFSG.Assembly.IsElem
       J'.map L.subtype := by
     rw [hJ', CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective
       L.subtype L.subtype_injective, hCL,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+      map_subtype_centralizer]
   have hd'3 : d' ^ 3 = 1 := Subtype.ext (by simpa using hA.2 b hbA)
   have hd'1 : d' ≠ 1 := fun h => hb1 (congrArg Subtype.val h)
   have hd3 : IsPGroup 3 (Subgroup.zpowers d') :=
@@ -525,7 +503,7 @@ theorem le_pPrimeCoreOf_of_not_central {A L : Subgroup G} (hA : CFSG.Assembly.Is
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hZ hz).2)
     exact ⟨⟨z, hzL⟩, ⟨hUW ⟨⟨z, hzL⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩, hzC⟩, rfl⟩
   have hRle : R ≤ L ⊓ Subgroup.centralizer ({b} : Set G) := by
-    rw [← CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton L b']
+    rw [← map_subtype_centralizer L b']
     exact Subgroup.map_mono inf_le_right
   have hR3 : ¬ 3 ∣ Nat.card R := by
     rw [hR, Subgroup.card_map_of_injective L.subtype_injective]
@@ -533,7 +511,7 @@ theorem le_pPrimeCoreOf_of_not_central {A L : Subgroup G} (hA : CFSG.Assembly.Is
     have hker : ¬ 3 ∣ Nat.card π.ker := by
       rw [hπ, QuotientGroup.ker_mk']
       exact hθ3
-    exact not_three_dvd_card_comap π hW3 hker (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
+    exact not_dvd_card_comap π hW3 hker (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hRn : L ⊓ Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (R : Set G) := by
     intro g hg
     have hgL : g ∈ L := hg.1
@@ -544,7 +522,7 @@ theorem le_pPrimeCoreOf_of_not_central {A L : Subgroup G} (hA : CFSG.Assembly.Is
     have hπg : π g' ∈ Subgroup.normalizer (W : Set (↥L ⧸ θ)) :=
       hWN (mk_mem_centralizer_of_mem_centralizer (L := L) hbL hg'C)
     have hg'N : g' ∈ Subgroup.normalizer (((W.comap π) ⊓ CL : Subgroup ↥L) : Set ↥L) :=
-      Late.le_normalizer_inf (A := Subgroup.zpowers g')
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (S := Subgroup.zpowers g')
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer_comap π hπg))
         (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hg'C)) (Subgroup.mem_zpowers g')
     exact Subgroup.le_normalizer_map L.subtype ⟨g', hg'N, rfl⟩
@@ -585,7 +563,7 @@ theorem inf_centralizer_le_qBound_of_j2 {A L : Subgroup G} {c : G}
   have hAB : A ≤ Subgroup.centralizer (B : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy => hAab y (hB.1 hy) x hx
   have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) :=
-    Late.le_normalizer_inf hAY (hAB.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAY (hAB.trans Subgroup.le_normalizer)
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 3
     Nat.prime_three A Y' hA.isPGroup hAY' ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hY'3)
   rw [← hfac]
@@ -601,7 +579,7 @@ theorem inf_centralizer_le_qBound_of_j2 {A L : Subgroup G} {c : G}
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB)
   set Z := ⁅Y', A⁆ with hZ
   have hZY' : Z ≤ Y' :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Y' A hAY'
+    commutator_le_of_normalized Y' A hAY'
   have hZL : Z ≤ L := commutator_le_of_eq_zpowers_sup hAc hcA hAab hLc hY'c (hY'c.trans hCL)
   have hZb : Z ≤ L ⊓ Subgroup.centralizer ({b} : Set G) :=
     le_inf hZL (hZY'.trans (inf_le_right.trans hCBb))
@@ -613,7 +591,7 @@ theorem inf_centralizer_le_qBound_of_j2 {A L : Subgroup G} {c : G}
     · exact (Subgroup.mem_centralizer_singleton_iff.mp hx.2).symm
   have hCB : Subgroup.centralizer (B : Set G) ≤
       Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hCBc.trans hCL) (hCBb.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCBc.trans hCL) (hCBb.trans Subgroup.le_normalizer)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
@@ -635,7 +613,7 @@ theorem inf_centralizer_le_qBound_of_j2 {A L : Subgroup G} {c : G}
     have hSb : (S : Subgroup ↥L) ≤ Subgroup.centralizer ({b'} : Set ↥L) :=
       le_centralizer_of_mk_mem_center S hb'S hbZ.2
     have hJ2 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) := by
-      have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp
+      have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp
         hD.ne_one (top_le_iff.mp (htop ▸ hLc))
       exact Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
         (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hJ
@@ -652,7 +630,7 @@ theorem inf_centralizer_le_qBound_of_j2 {A L : Subgroup G} {c : G}
         ((inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) : Subgroup G) :
           Set G) :=
       (inf_le_right.trans hCB).trans
-        (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map _ _
+        (normalizer_le_normalizer_characteristic_map _ _
           inferInstance)
     exact (commutator_le_of_eq_zpowers_sup_inf hAc hcA hAab hLc hY'c (hY'c.trans hCL) hY'J
       hEJ).trans (hJB.trans le_sup_right)
@@ -730,3 +708,21 @@ theorem rank3II_14_4_4_of_concl142HJ (h142 : Concl142HJ) {A L : Subgroup G} {c :
     (Late.isE27_of_mem_partTwoE h.toSec13Data.mem_partTwoE).1.1 h1431
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Res7MemFix
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.LocalRank
+open CFSG.GH74.GLS
+variable {G : Type} [Group G] [Finite G]
+
+public theorem theta_le_of_mem {a : G} {X : Subgroup G} (hX : X ∈ thetaComponentsAt 3 a) :
+    inSubgroup (aschbacherSolvableCore 3) X ≤
+      pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
+  rw [Sec6.theta_eq_inf_of_mem_thetaComponentsIn (M := Subgroup.centralizer ({a} : Set G)) hX]
+  exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
+
+end CFSG.RankThree.PartTwo.Sec14.Res7MemFix

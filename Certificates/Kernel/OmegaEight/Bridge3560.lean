@@ -53,7 +53,7 @@ theorem conjP_eq : conjP = conjSA saCodes := by
 
 theorem invP_eq : invP = invSA saCodes := by
   funext i
-  simp only [invP, invSA, saMat_eq, matMulK_eq, idK_eq]
+  simp only [invP, invSA, saMat_eq, matMulK_eq, CFSG.KC.O8P.idK_eq]
 
 theorem uniqP : uniqCheckW 8192 commP conjP invP wUP = true := by
   rw [commP_eq, conjP_eq, invP_eq, wUP_eq]
@@ -104,7 +104,7 @@ theorem conjM_eq : conjM = conjSA saCodes := by
 
 theorem invM_eq : invM = invSA saCodes := by
   funext i
-  simp only [invM, invSA, saMat_eqM, matMulK_eq, idK_eq]
+  simp only [invM, invSA, saMat_eqM, matMulK_eq, CFSG.KC.O8P.idK_eq]
 
 theorem uniqM : uniqCheckW 8192 commM conjM invM wUM = true := by
   rw [commM_eq, conjM_eq, invM_eq, wUM_eq]

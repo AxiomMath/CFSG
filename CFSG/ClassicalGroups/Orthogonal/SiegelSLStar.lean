@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelSLAxis
 import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Dim4
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.ClassicalGroups.Orthogonal.SiegelI4FamilyPi
 
 public section
 
@@ -13,12 +16,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [CharP K 2] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {m' : ℕ} {Qf : QuadraticForm K V} {ρ : SL(m' + 2, K) →* (V ≃ₗ[K] V)}
-
-omit [Finite K] [CharP K 2] in
-private theorem single_zero_ne_zero :
-    (Pi.single (0 : Fin (m' + 2)) (1 : K) : Fin (m' + 2) → K) ≠ 0 := by
-  intro h
-  simpa using congrFun h 0
 
 omit [Finite K] [FiniteDimensional K V] [CharP K 2] in
 private theorem ne_zero_of_linearIndependent_pair {c d : Fin (m' + 2) → K}
@@ -90,33 +87,7 @@ theorem SLSetting.polar_eq_zero_of_isStar (hs : SLSetting Qf ρ)
       axisInf ((tvCenterSL e).map ρ) ≤ commutatorSpace ((tvAxisSL γ).map ρ) := fun {e} he h =>
     (hs.axisInf_center_le_movedSpace h he hγ).trans
       (movedSpace_le_commutatorSpace (Subgroup.mem_map_of_mem ρ ⟨e, h, rfl⟩))
-  exact polar_eq_zero_of_totallySingular hsing (hle hc hγc hx) (hle hd hγd hy)
-
-omit [Finite K] in
-private theorem apply_eq_self_of_involution_of_map_eq {u : V ≃ₗ[K] V} (hu : u * u = 1)
-    {P : Submodule K V} (hP : finrank K P = 1) (hmap : P.map (u : V →ₗ[K] V) = P) :
-    ∀ v ∈ P, u v = v := by
-  obtain ⟨p, hp0, rfl⟩ := exists_ne_zero_span_eq_of_finrank_eq_one hP
-  have hup : u p ∈ Submodule.span K {p} := by
-    rw [← hmap]
-    exact Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self p)
-  obtain ⟨s, hs⟩ := Submodule.mem_span_singleton.mp hup
-  have hu2 : u (u p) = p := by simpa using congrArg (fun g : V ≃ₗ[K] V => g p) hu
-  have hss : s * s = 1 := by
-    have h1 : (s * s) • p = (1 : K) • p := by
-      calc (s * s) • p = s • (s • p) := mul_smul _ _ _
-        _ = s • u p := by rw [hs]
-        _ = u (s • p) := (map_smul u s p).symm
-        _ = u (u p) := by rw [hs]
-        _ = (1 : K) • p := by rw [hu2, one_smul]
-    exact smul_left_injective K hp0 h1
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hs1 : s = 1 := by
-    have h3 : (s - 1) * (s - 1) = 0 := by linear_combination hss - s * h2 + h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp h3)
-  intro v hv
-  obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.mp hv
-  rw [map_smul, ← hs, hs1, one_smul]
+  exact polar_eq_zero_of_totally_singular hsing (hle hc hγc hx) (hle hd hγd hy)
 
 theorem SLSetting.apply_eq_self_of_mulVec_eq (hs : SLSetting Qf ρ)
     (hst : IsStar ((tvCenterSL (Pi.single (0 : Fin (m' + 2)) (1 : K))).map ρ))
@@ -140,7 +111,7 @@ theorem SLSetting.apply_eq_self_of_mulVec_eq (hs : SLSetting Qf ρ)
     intro t htt hte
     have hmap := axisInf_map_center_mulVec ρ t (Pi.single (0 : Fin (m' + 2)) (1 : K))
     rw [hte] at hmap
-    exact apply_eq_self_of_involution_of_map_eq (by rw [← map_mul, htt, map_one]) hP1 hmap.symm
+    exact SiegelRT1.apply_eq_self_of_map_eq (by rw [← map_mul, htt, map_one]) hP1 hmap.symm
   exact mem_of_forall_involution_fix (by have := hs.three_le; omega) H hH hg v hv
 
 end CFSG.ClassicalGroups.Orthogonal.SiegelSL

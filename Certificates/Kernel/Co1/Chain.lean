@@ -8,6 +8,7 @@ public import Certificates.Data.Kernel.BindRange
 public import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Co1.Checks.Bind
+import CFSG.Certificates.Kernel.BindByte
 
 public section
 
@@ -107,23 +108,6 @@ theorem stmap_hM {G : Type*} [Group G] (pg : ℕ → G) {ST : ℕ → ℕ} {K M 
   obtain ⟨h1, h2, h3⟩ := BindS.stMap_sound (Nat.eq_of_beq_eq_true hM) h0 g hg hm
   exact ⟨by omega, bval_single pg h2 h3 hg⟩
 
-theorem img_eq {G : Type*} (f : ℕ → G) (a b : ℕ) (h : ∀ x, x < a ↔ 2 * x < b) :
-    f '' {j | j < a} = f '' {g | 2 * g < b} := by
-  congr 1
-  ext x
-  exact h x
-
-theorem card_le_step' {G : Type*} [Group G] {H K : Subgroup G} {N M : ℕ}
-    (h : H.relIndex K ≠ 0 ∧ H.relIndex K ≤ N) (hH : Nat.card H ≠ 0 ∧ Nat.card H ≤ M) :
-    Nat.card K ≠ 0 ∧ Nat.card K ≤ N * M := by
-  have hf : Finite H := Nat.finite_of_card_ne_zero hH.1
-  have hi : (H ⊓ K).relIndex K = H.relIndex K := Subgroup.inf_relIndex_right H K
-  have hf' : Finite (H ⊓ K : Subgroup G) :=
-    Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_left : H ⊓ K ≤ H))
-  have hc : Nat.card (H ⊓ K : Subgroup G) ≠ 0 ∧ Nat.card (H ⊓ K : Subgroup G) ≤ M :=
-    ⟨Nat.card_pos.ne', (Subgroup.card_le_of_le inf_le_left).trans hH.2⟩
-  exact KB.card_le_step ⟨inf_le_right, hi ▸ h.1, hi ▸ h.2⟩ hc
-
 abbrev Tab {G : Type*} [Group G] (gen : ℕ → G) (ST : ℕ → ℕ) (nS L a : ℕ) : Prop :=
   (Subgroup.closure ((fun j => bval gen (wWord (ST j)) (wLen (ST j))) '' {j | j < nS})).relIndex
       (Subgroup.closure (gen '' {g | 2 * g < L})) ≠ 0 ∧
@@ -140,7 +124,7 @@ theorem r1 : ∀ r < 45, bval g0 (wWord (CFSG.KD.C1.selRT r)) (wLen (CFSG.KD.C1.
   exact top_val hq
 
 theorem r2 : ∀ r < 33, bval cg2 (wWord (CFSG.KD.C2.selRT r)) (wLen (CFSG.KD.C2.selRT r)) = 1 :=
-  BindS.relsSub_sound g0 cg2 CFSG.KD.Co1B.b2 (stmap_hM g0 CFSG.KD.Co1B.bM12 (by decide) (by decide))
+  BindL.relsSub_sound' g0 cg2 CFSG.KD.Co1B.b2 (stmap_hM g0 CFSG.KD.Co1B.bM12 (by decide) (by decide))
     r1 (relsBelow_spec (by quickRfl))
 
 theorem r2_below : ∀ r < 33, ∀ q < wLen (CFSG.KD.C2.selRT r), wLet (wWord (CFSG.KD.C2.selRT r)) q < 2 * 7 :=

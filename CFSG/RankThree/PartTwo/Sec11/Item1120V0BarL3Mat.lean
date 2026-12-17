@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCent
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem factorization_mul_of_not_dvd_left {m n : ℕ} (hm : ¬ 3 ∣ m) :
   · have hm0 : m ≠ 0 := by
       rintro rfl
       exact hm (dvd_zero 3)
-    rw [Nat.factorization_mul hm0 hn.ne', Finsupp.add_apply,
+    rw [Nat.factorization_mul hm0 hn.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hm, zero_add]
 
 theorem factorization_mul_of_not_dvd_right {m n : ℕ} (hn : ¬ 3 ∣ n) :
@@ -35,21 +36,16 @@ theorem factorization_mul_of_not_dvd_right {m n : ℕ} (hn : ¬ 3 ∣ n) :
   · have hn0 : n ≠ 0 := by
       rintro rfl
       exact hn (dvd_zero 3)
-    rw [Nat.factorization_mul hm.ne' hn0, Finsupp.add_apply,
+    rw [Nat.factorization_mul hm.ne' hn0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hn, add_zero]
-
-theorem factorization_three_mul (n : ℕ) (hn : n ≠ 0) :
-    (3 * n).factorization 3 = 1 + n.factorization 3 := by
-  rw [Nat.factorization_mul (show (3 : ℕ) ≠ 0 by norm_num) hn, Finsupp.add_apply,
-    Nat.prime_three.factorization_self]
 
 theorem factorization_twentySeven_mul_sq (c : ℕ) (hc : c ≠ 0) :
     (27 * c ^ 2).factorization 3 = 3 + 2 * c.factorization 3 := by
   have h27 : (27 : ℕ).factorization 3 = 3 := by
-    rw [show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [show (27 : ℕ) = 3 ^ 3 by norm_num, Nat.factorization_pow, smul_apply,
       Nat.prime_three.factorization_self, smul_eq_mul, mul_one]
   rw [Nat.factorization_mul (show (27 : ℕ) ≠ 0 by norm_num) (pow_ne_zero 2 hc),
-    Finsupp.add_apply, h27, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul]
+    add_apply, h27, Nat.factorization_pow, smul_apply, smul_eq_mul]
 
 theorem factorization_mul_sq_sub_one (π : Bool) (q : ℕ) (hq : ModThree π q) :
     (q * (q ^ 2 - 1)).factorization 3 = (qSubPi π q).factorization 3 := by
@@ -96,7 +92,7 @@ theorem factorization_card_sl3_order (π : Bool) (q : ℕ) (hq : ModThree π q) 
       ring
     rw [h2, h3, hq1, e, factorization_mul_of_not_dvd_right hU,
       factorization_twentySeven_mul_sq (b + 1) (by omega),
-      factorization_three_mul (b + 1) (by omega)]
+      l2cr_ofg_fact3_three_mul (b + 1) (by omega)]
     omega
   · change q % 3 = 1 at hq
     change (q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1)).factorization 3 = 2 * (q - 1).factorization 3 + 1
@@ -118,7 +114,7 @@ theorem factorization_card_sl3_order (π : Bool) (q : ℕ) (hq : ModThree π q) 
         = 27 * b ^ 2 * ((3 * b + 1) ^ 3 * (3 * b + 2) * (3 * b ^ 2 + 3 * b + 1)) := by
       ring
     rw [h2, h3, h1, e, factorization_mul_of_not_dvd_right hU, factorization_twentySeven_mul_sq b hb,
-      factorization_three_mul b hb]
+      l2cr_ofg_fact3_three_mul b hb]
     omega
 end Arith
 
@@ -246,29 +242,6 @@ theorem orderOf_conj_of_coe_eq (hKf : PiField π p f Kf) (hq : ModThree π (p ^ 
     KS11LieProof.pow_eq_one_iff_of_conj hKf hq hq2 (β := MulAut.conj x) (h₀ := h₀) (l := t)
       hβ n
 
-theorem conj_injective_projImage (hKf : PiField π p f Kf) (hq : ModThree π (p ^ f))
-    (hq2 : 2 < p ^ f) :
-    Function.Injective (MulAut.conj : projImage (slPi π 3 (p ^ f) Kf) →*
-      MulAut (projImage (slPi π 3 (p ^ f) Kf))) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  obtain ⟨⟨g0, hg0⟩, rfl⟩ := projOf_surjective (slPi π 3 (p ^ f) Kf) g
-  have hcomm : ∀ s ∈ slPi π 3 (p ^ f) Kf,
-      ProjGenLinGroup.mk g0 * ProjGenLinGroup.mk s =
-        ProjGenLinGroup.mk s * ProjGenLinGroup.mk g0 := by
-    intro s hs
-    have h1 : MulAut.conj (projOf (slPi π 3 (p ^ f) Kf) ⟨g0, hg0⟩)
-        (projOf (slPi π 3 (p ^ f) Kf) ⟨s, hs⟩) =
-        projOf (slPi π 3 (p ^ f) Kf) ⟨s, hs⟩ := by
-      rw [hg]
-      rfl
-    rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at h1
-    have h3 := congrArg (fun y : projImage (slPi π 3 (p ^ f) Kf) =>
-      (y : ProjGenLinGroup (Fin 3) Kf)) h1
-    simpa only [Subgroup.coe_mul, coe_projOf] using h3
-  have hscal := Sec13.mem_statedScalars_of_commute_mk hKf hq hq2 hcomm
-  exact MonoidHom.mem_ker.mp ((mem_ker_projOf ⟨g0, hg0⟩).mpr hscal)
-
 theorem mk_diagE_commute_blockProj (hKf : PiField π p f Kf) {h₀ : GL (Fin 3) Kf}
     (hh₀ : h₀ ∈ glPi π 3 (p ^ f) Kf) (t : Kfˣ) (B : slPi π 2 (p ^ f) Kf) :
     ProjGenLinGroup.mk (h₀ * diagE t * h₀⁻¹) *
@@ -349,7 +322,7 @@ theorem factorization_card_projImage (hKf : PiField π p f Kf) (hq : ModThree π
     exact hpos hmul.symm
   have h3 : (Nat.card (projImage (slPi π 3 (p ^ f) Kf)) * 3).factorization 3 =
       (Nat.card (projImage (slPi π 3 (p ^ f) Kf))).factorization 3 + 1 := by
-    rw [mul_comm, factorization_three_mul _ hn0]
+    rw [mul_comm, l2cr_ofg_fact3_three_mul _ hn0]
     omega
   rw [hmul] at h3
   have key := factorization_card_sl3_order π (p ^ f) hq hq2

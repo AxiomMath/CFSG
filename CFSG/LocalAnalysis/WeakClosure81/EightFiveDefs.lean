@@ -15,7 +15,6 @@ public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Background.B2FactorizationSum
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -95,5 +94,34 @@ abbrev WreathSym (L : Type) [Group L] (m : ℕ) : Type :=
 @[expose] def IsThreeCoverOrth6Minus (X : Type) [Group X] : Prop :=
   ∃ (Y : Type) (_ : Group Y) (φ : X →* Y), Function.Surjective φ ∧ Nat.card φ.ker = 3 ∧
     φ.ker ≤ Subgroup.center X ∧ IsOrth6MinusMod Y
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem w183_hasQuotShape_of_mulEquiv {K L L' : Subgroup G} (e : ↥L ≃* ↥L')
+    (hK : ∀ l : ↥L, (l : G) ∈ K ↔ (e l : G) ∈ K) {P : ∀ (X : Type) [Group X], Prop}
+    (hQ : HasQuotShape L K P) : HasQuotShape L' K P := by
+  obtain ⟨X, hX, φ, hφs, hφk, hPX⟩ := hQ
+  refine ⟨X, hX, φ.comp e.symm.toMonoidHom, hφs.comp e.symm.surjective, ?_, hPX⟩
+  intro k
+  change φ (e.symm k) = 1 ↔ (k : G) ∈ K
+  rw [hφk (e.symm k)]
+  have h := hK (e.symm k)
+  rwa [show e (e.symm k) = k from e.apply_symm_apply k] at h
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+
+public theorem three_le_of_isPSUGp {Y : Type} [Group Y] {m n : ℕ} (h : IsPSUGp Y m n) :
+    3 ≤ m ∧ 1 ≤ n := by
+  have h1 := CFSG.Blueprint.LieModel.admissible h
+  exact ⟨h1.2.2.1, h1.2.1⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -17,22 +17,6 @@ section Abstract
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem ne_bot_of_glaPComponent {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
-    L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ :=
-    by rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
-omit [Finite G] in
 theorem dvd_card_quotient_center_of_not_commute {p : ℕ} (hp : p.Prime) {L : Subgroup G}
     {x y : G} (hx : x ∈ L) (hy : y ∈ L) (hxp : x ^ p = 1) (hxy : x * y ≠ y * x) :
     p ∣ Nat.card (↥L ⧸ Subgroup.center ↥L) := by
@@ -61,7 +45,7 @@ theorem eq_of_glaPComponent_of_commutator_le {p : ℕ} {X J K : Subgroup G} (hJX
     rw [← hperf]
     exact (Subgroup.commutator_mono hKX hKX).trans hXJ
   have hsnJ : IsSubnormal K J := by
-    have := CFSG.ClassicalInvolution.isSubnormal_inf hK.2.1 J
+    have := IsSubnormal.inf hK.2.1 J
     rwa [inf_eq_left.2 hKJ, inf_eq_right.2 hJX] at this
   by_contra hne
   obtain ⟨M, hKM, hMJ, hMne, hMn, -⟩ :=
@@ -80,7 +64,7 @@ theorem eq_of_glaPComponent_of_commutator_le {p : ℕ} {X J K : Subgroup G} (hJX
     have hb' : (⟨b, hKJ hb⟩ : J) ∈ M.subgroupOf J := hKM hb
     have := Subgroup.mem_center_iff.1 (hMc hb') ⟨a, hKJ ha⟩
     simpa using this
-  exact ne_bot_of_glaPComponent hK (hperf ▸ hKcomm)
+  exact cq_glaPComponent_ne_bot hK (hperf ▸ hKcomm)
 
 end Abstract
 

@@ -31,11 +31,6 @@ private theorem twE6SplitTheta_apply {p : ℕ} [NeZero p] (s : Fin Tag.F4.rank �
   show (((s (orbitIdx i)).val : ℤ) : ZMod p) = s (orbitIdx i)
   rw [Int.cast_natCast, ZMod.natCast_zmod_val]
 
-private theorem E6_symmetrizedCartan_eq :
-    TwistTag.E6.tag.symmetrizedCartan = TwistTag.E6.tag.cartan := by
-  rw [Tag.symmetrizedCartan]
-  exact one_mul _
-
 private theorem sum_orbitIndex_mul {p : ℕ} (β : Fin TwistTag.E6.tag.rank → ℤ)
     (f : Fin Tag.F4.rank → ZMod p) :
     (∑ j, (β j : ZMod p) * f (orbitIdx j)) =
@@ -89,7 +84,7 @@ theorem frameCoord_twE6SplitTheta {p : ℕ} [NeZero p] (s : Fin Tag.F4.rank → 
         s (orbitIdx j))
         = ∑ j, ((Tag.E6.cartan i j : ℤ) : ZMod p) * s (orbitIdx j) := by
           refine Finset.sum_congr rfl fun j _ => ?_
-          rw [E6_symmetrizedCartan_eq]
+          rw [TwE6RootKill.symmetrizedCartan_twE6]
           rfl
     _ = ∑ b, ((∑ k ∈ orbitF4 b, Tag.E6.cartan i k : ℤ) : ZMod p) * s b :=
           sum_orbitIndex_mul (fun k => Tag.E6.cartan i k) s

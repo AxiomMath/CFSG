@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Enum.ZCV
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Init.Core
 
 public section
 
@@ -52,7 +53,7 @@ theorem vChkS_prep {T : Nat → Nat} {sh lm rb rm pm p o i h hi : Nat} {Z Zi VP 
     ∀ e < p, g * (gz ^ e * u * (gz ^ e)⁻¹) * g⁻¹ ∈
       Subgroup.closure {c | c ∈ (List.range p).map (fun e => gz ^ e * u * (gz ^ e)⁻¹)} := by
   unfold vChkS at hv
-  simp only [PK.strictB_eq, PK.allN_iff, PK.bAnd_eq, Bool.and_eq_true, beq_iff,
+  simp only [PK.strictB_eq, PK.allN_iff, PK.bAnd_eq, Bool.and_eq_true, nat_beq_iff,
     Nat.add_eq] at hv
   have hVP : ∀ e < p, PRep n w (VP (o + e)) (gz ^ e * u * (gz ^ e)⁻¹) := fun e he =>
     eq3_prep (hv e he).1 (hZ e he).1 hu (hZ e he).2

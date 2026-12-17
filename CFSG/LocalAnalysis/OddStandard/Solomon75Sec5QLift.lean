@@ -6,6 +6,9 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Basic
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -19,26 +22,6 @@ section Sup
 
 variable {X : Type} [Group X]
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {H K : Subgroup X}
-    (hK : K ≤ normalizer (H : Set X)) {x : X} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let T : Subgroup X :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * (k * h' * k⁻¹), mul_mem hh ((Subgroup.mem_normalizer_iff.1 (hK hk) h').1 hh'),
-          k * k', mul_mem hk hk', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨k⁻¹ * h⁻¹ * k, ?_, k⁻¹, inv_mem hk, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hK (inv_mem hk)) h⁻¹).1 (inv_mem hh)
-        simpa using this }
-  have hHT : H ≤ T := fun h hh => ⟨h, hh, 1, one_mem _, by simp⟩
-  have hKT : K ≤ T := fun k hk => ⟨1, one_mem _, k, hk, by simp⟩
-  exact (sup_le hHT hKT) hx
-
 theorem comm_mem_oddCoreOf_of_sup {r s : X} (hrs : r * s = s * r)
     (hsup : centralizer ({r} : Set X) = oddCoreOf (centralizer ({r} : Set X)) ⊔
       (centralizer ({s} : Set X) ⊓ centralizer ({r} : Set X))) :
@@ -49,7 +32,7 @@ theorem comm_mem_oddCoreOf_of_sup {r s : X} (hrs : r * s = s * r)
       normalizer (oddCoreOf (centralizer ({r} : Set X)) : Set X) :=
     inf_le_right.trans fun y hy => le_normalizer_oddCoreOf _ hy
   rw [hsup] at hc
-  obtain ⟨o, ho, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hK hc
+  obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hK hc
   have hys : y * s = s * y := Subgroup.mem_centralizer_singleton_iff.1 hy.1
   have e1 : ⁅o * y, s⁆ = o * (s * o⁻¹ * s⁻¹) := by
     simp only [commutatorElement_def]
@@ -84,12 +67,6 @@ theorem exists_involution_pow {r : G} {j : ℕ} (hj : r ^ (2 ^ j) = 1) (hr : r �
   rw [this, Nat.mul_div_cancel_left _ (by positivity)]
 
 end Pow
-
-theorem map_mem_zpowers {G K : Type*} [Group G] [Group K] (f : G →* K) {y w : G}
-    (hw : w ∈ zpowers y) : f w ∈ zpowers (f y) := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  rw [map_zpow]
-  exact Subgroup.zpow_mem_zpowers _ _
 
 section Lift
 

@@ -104,16 +104,6 @@ section Perfect
 
 variable {G : Type*} [Group G]
 
-theorem commutator_eq_of_subgroupOf {C Q : Subgroup G} (hQC : Q ≤ C)
-    (hQ : ⁅Q.subgroupOf C, Q.subgroupOf C⁆ = Q.subgroupOf C) : ⁅Q, Q⁆ = Q := by
-  have := congrArg (Subgroup.map C.subtype) hQ
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQC] at this
-
-theorem commutator_subgroupOf_eq {C Q : Subgroup G} (hQC : Q ≤ C) (hQ : ⁅Q, Q⁆ = Q) :
-    ⁅Q.subgroupOf C, Q.subgroupOf C⁆ = Q.subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQC, hQ]
-
 end Perfect
 
 end CFSG.RankThree.PartOne.K159G

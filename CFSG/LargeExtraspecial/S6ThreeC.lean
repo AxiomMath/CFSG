@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S6ThreeB
 public import CFSG.LargeExtraspecial.S2RadCard
 public import CFSG.LargeExtraspecial.S6FiveC
 public import CFSG.LargeExtraspecial.S6OneC
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -46,19 +47,8 @@ theorem card_inf_Nbar_eq {t : S.O} [hN : NQHyp S g t] (ht1 : t ≠ 1) (htt : t *
       exact ⟨⟨n, Subgroup.mem_inf.mpr ⟨hnX, n.2⟩⟩, Multiplicative.toAdd.injective hn⟩
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker] at h1
-  have h2 := S2.natCard_submodule (nqSub S g t X)
+  have h2 := natCard_submodule (nqSub S g t X)
   omega
-
-theorem self_mem_Nbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : t ∈ Nbar S g t := by
-  refine mem_Nbar.mpr ⟨Lbar_le_Rbar ht ht, fun v hv => ?_⟩
-  unfold Vt at hv
-  induction hv using Submodule.span_induction with
-  | mem v hv =>
-    obtain ⟨h, hth, rfl⟩ := hv
-    exact S.mem_fixLbar.mp (S.cl_mem_fixLbar_self (H.mul h).conj_mem) t hth
-  | zero => exact map_zero _
-  | add u w _ _ hu hw => rw [map_add, hu, hw]
-  | smul c u _ hu => rw [map_smul, hu]
 
 theorem exists_pair (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g) :
@@ -99,7 +89,7 @@ theorem LhmodN_eq_spPointRadical (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   set e := resV H.conj_mem t ⟨S.ρ h, hh⟩ with he
   have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
   have hea := resV_aV H.conj_mem ht hh hth
-  have heI : e ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ heR
+  have heI : e ∈ LinearMap.isometryGroup (beta H C ht ht1 hVQ) := hSp.eq_sp ▸ heR
   rw [LhmodN_eq_map_conj H ht hth heR hea, hSp.LmodN_eq]
   apply le_antisymm
   · rintro _ ⟨w, hw, rfl⟩
@@ -137,8 +127,8 @@ theorem finrank_NQ_eq :
   have htt := mul_self_of_mem_Lbar S H.conj_mem ht
   have h1 := Submodule.finrank_add_eq_of_isCompl
     (isCompl_nqSub_Lbar H C ht ht1 hVQ hgen hN0 hh hb)
-  have h2 := card_inf_Nbar_eq ht1 htt (self_mem_Nbar H ht) ht
-  have h3 := card_inf_Nbar_eq ht1 htt (self_mem_Nbar H ht) hth
+  have h2 := card_inf_Nbar_eq ht1 htt (S5.mem_Nbar_self H ht) ht
+  have h3 := card_inf_Nbar_eq ht1 htt (S5.mem_Nbar_self H ht) hth
   rw [card_Lbar_mul_inf_Nbar H hh, h2] at h3
   have := Nat.pow_right_injective le_rfl (Nat.eq_of_mul_eq_mul_left (by norm_num) h3)
   omega
@@ -161,7 +151,7 @@ theorem odd_width_sp (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2 S g)
     (by rw [S2.spPerp_bot]; exact Submodule.mem_top)
     (by rw [S2.spPerp_bot]; exact Submodule.mem_top) (beta_aV_bV H C ht ht1 hVQ hh hb) hD
   rw [finrank_top, finrank_NQ_eq H C ht ht1 hVQ hgen hN0 hh hb] at hdvd
-  have hcard := card_inf_Nbar_eq ht1 (mul_self_of_mem_Lbar S H.conj_mem ht) (self_mem_Nbar H ht) ht
+  have hcard := card_inf_Nbar_eq ht1 (mul_self_of_mem_Lbar S H.conj_mem ht) (S5.mem_Nbar_self H ht) ht
   rw [card_Lbar_inf_Nbar_sp H C ht ht1 hVQ hSp, ← pow_succ'] at hcard
   have he := Nat.pow_right_injective le_rfl hcard
   have hw := finrank_Vt_le_width H ht1

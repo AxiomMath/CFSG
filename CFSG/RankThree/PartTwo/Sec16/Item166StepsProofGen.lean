@@ -6,6 +6,7 @@ import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -195,7 +196,7 @@ theorem gen166_of (h : Sec17Std G A c L Y₀)
   rw [Subgroup.map_sup] at hmem
   have hle1 : CK.map K.subtype ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ K := by
     rintro _ ⟨y, hy, rfl⟩
-    exact ⟨centralizer_singleton_le_normalizer_zpowers c hy, y.2⟩
+    exact ⟨ggCentralizer_le_normalizer_zpowers c hy, y.2⟩
   have hle : CK.map K.subtype ⊔ UK.map K.subtype ≤
       (Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓ K) ⊔ U :=
     sup_le_sup hle1 hUKmap.le

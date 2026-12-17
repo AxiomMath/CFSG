@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -121,11 +122,6 @@ theorem pow_val_one (e : V) : e ^ (1 : ZMod p).val = e := by
 omit [Finite V] in
 theorem pow_val_neg (e : V) (x : ZMod p) : e ^ (-x).val = (e ^ x.val)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← hV.pow_val_add, neg_add_cancel, ZMod.val_zero, pow_zero]
-
-omit hp hV in
-theorem exists_pow_eq_of_mem_zpowers {e v : V} (h : v ∈ Subgroup.zpowers e) :
-    ∃ n : ℕ, e ^ n = v :=
-  (Submonoid.mem_powers_iff v e).mp (mem_powers_iff_mem_zpowers.mpr h)
 
 omit [Finite V] in
 theorem pow_not_mem_zpowers {e f : V} (hf : f ∉ Subgroup.zpowers e) {j : ℕ} (hj : ¬ p ∣ j) :
@@ -395,7 +391,7 @@ theorem exists_inv_of_not_mem_zpowers {u₁ u₂ : MulAut V} {k₁ k₂ : ℕ} (
   by_cases hmem : e₂ ∈ Subgroup.zpowers e₁
   · exfalso
     apply hu₂
-    obtain ⟨n, hn⟩ := Plane.exists_pow_eq_of_mem_zpowers hmem
+    obtain ⟨n, hn⟩ := exists_pow_eq_of_mem_zpowers hmem
     have hpn : ¬ p ∣ n := by
       rintro ⟨c, rfl⟩
       rw [pow_mul, hV.pow, one_pow] at hn

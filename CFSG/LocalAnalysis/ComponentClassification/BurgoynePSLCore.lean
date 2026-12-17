@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLSlice
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -19,17 +20,6 @@ theorem exists_semilinear_of_odd [Finite K] (hn : 3 ≤ n) {y : MulAut (projecti
   mem_semilinearAutGroup_iff.1
     (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.mem_semilinearAutGroup_of_pow_odd hn hy
       (pow_orderOf_eq_one y))
-
-theorem ringEquiv_eq_one_of_prime_card [Finite K] (hp : (Nat.card K).Prime) (σ : K ≃+* K) :
-    σ = 1 := by
-  have : Fact (Nat.card K).Prime := ⟨hp⟩
-  have htop : AddSubgroup.zmultiples (1 : K) = ⊤ := by
-    rcases AddSubgroup.eq_bot_or_eq_top_of_prime_card (AddSubgroup.zmultiples (1 : K)) with h | h
-    · exact absurd (h ▸ AddSubgroup.mem_zmultiples (1 : K)) (by simp)
-    · exact h
-  ext x
-  obtain ⟨k, rfl⟩ : x ∈ AddSubgroup.zmultiples (1 : K) := htop ▸ AddSubgroup.mem_top x
-  simp
 
 @[expose] def slCentralizer (D₀ : GL (Fin n) K) : Subgroup (Matrix.SpecialLinearGroup (Fin n) K) :=
   (centralizer ({D₀} : Set (GL (Fin n) K))).comap Matrix.SpecialLinearGroup.toGL
@@ -134,7 +124,7 @@ theorem apply_proj_eq_of_commute
     {y : MulAut (projectiveSL n K)} {g : Matrix.SpecialLinearGroup (Fin n) K}
     (h : y * conjProj n K g = conjProj n K g * y) : y (proj n K g) = proj n K g := by
   apply hinj
-  rw [← mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   change y * conjProj n K g * y⁻¹ = conjProj n K g
   rw [h, mul_inv_cancel_right]
 

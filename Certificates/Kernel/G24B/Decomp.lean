@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Recognition.St84.G24DecompFacts
 public import Certificates.Kernel.G24B.Normal
 public import Certificates.Kernel.G24B.Checks733007
 import CFSG.GroupTheory.ClosurePairCommute
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,31 +22,18 @@ open CFSG.KC.Misc.G24 (mulF2 oneF2 wordF4 nthV nthL nthLL)
 open CFSG.Quasithin.St84.G24Ident (k1 k2 xa xb)
 open CFSG.Quasithin.F112R.St84
 
-theorem orB_iff' {a b : Bool} : CFSG.KLie.CT.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.orB]
-
-theorem bIf_true' {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bIf_false' {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true)
-    (hc : c = false) : e = true := by
-  subst hc
-  exact h
-
 theorem dcZipK_spec {α : Type} {d : α} {f : ℕ → α → Bool} :
     ∀ {L : List ℕ} {D : List α}, dcZipK d f L D = true → ∀ i < L.length, f (L.getD i 0) (D.getD i d) = true
   | [], _, _ => by simp
   | x :: L, [], h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro i hi
     rcases i with _ | i
     · exact h1
     · have := dcZipK_spec (L := L) (D := []) h2 i (by simpa using hi)
       simpa using this
   | x :: L, y :: D, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro i hi
     rcases i with _ | i
     · exact h1
@@ -170,24 +161,24 @@ theorem exists_pos_of_sq (hC : ChevFacts) (hM : Facts) {y : Y} (hy : y ∈ B0) (
     exact Q2.mul_mem (Q2.inv_mem hc) (Q2.inv_mem hq)
   have hcos := ch733007_cos
   unfold dcCosK at hcos
-  obtain ⟨hc4, hcos⟩ := andB_iff.mp hcos
-  have e := allN_iff'.mp hcos i hi
+  obtain ⟨hc4, hcos⟩ := KC.SortTree.andB_true_iff.mp hcos
+  have e := KC.FixBoundK.Pair.fbkP_allN.mp hcos i hi
   cases hin : dcIn4 i with
   | false =>
-    have e2 := bIf_false' e hin
-    rw [strictB_eq'] at e2
+    have e2 := bIf_f e hin
+    rw [KC.SurjK.Pf.strictB_m] at e2
     exact absurd hrr (not_mem_of_gap (rQ2 hC) (mulF2_lt' _ _)
       (by rw [map_mul, psi_rY hC hi, ← pkMat_mulF2]) e2)
   | true =>
     have hc : ∃ c < 4, i = nthV dcI4 c := by
       unfold dcIn4 at hin
-      rcases orB_iff'.mp hin with h | h
-      · exact ⟨0, by norm_num, beq_iff'.mp h⟩
-      rcases orB_iff'.mp h with h | h
-      · exact ⟨1, by norm_num, beq_iff'.mp h⟩
-      rcases orB_iff'.mp h with h | h
-      · exact ⟨2, by norm_num, beq_iff'.mp h⟩
-      · exact ⟨3, by norm_num, beq_iff'.mp h⟩
+      rcases Sporadic.Co1.Module.Odd.orB73.mp hin with h | h
+      · exact ⟨0, by norm_num, beq_eq_true.mp h⟩
+      rcases Sporadic.Co1.Module.Odd.orB73.mp h with h | h
+      · exact ⟨1, by norm_num, beq_eq_true.mp h⟩
+      rcases Sporadic.Co1.Module.Odd.orB73.mp h with h | h
+      · exact ⟨2, by norm_num, beq_eq_true.mp h⟩
+      · exact ⟨3, by norm_num, beq_eq_true.mp h⟩
     obtain ⟨c, hc, rfl⟩ := hc
     obtain ⟨t, ht, he⟩ := exists_entry_of_recOK (rQ2 hC) hq
     obtain ⟨s, hs, hse⟩ := exists_sorted_of_entry (rQ2 hC).h ht
@@ -199,7 +190,7 @@ theorem ord2K_of {X : ℕ} (h1 : mulF2 28 X X = oneF2 28) (h2 : X ≠ oneF2 28) 
   rw [h1, Nat.beq_refl]
   cases hb : Nat.beq X (oneF2 28) with
   | false => rfl
-  | true => exact absurd (beq_iff'.mp hb) h2
+  | true => exact absurd (beq_eq_true.mp hb) h2
 
 theorem dcScan_spec {cm : List ℕ} {lo n : ℕ} (h : dcScanK cm lo n = true) :
     ∀ i < n, Bool.rec (motive := fun _ => Bool) true
@@ -207,8 +198,8 @@ theorem dcScan_spec {cm : List ℕ} {lo n : ℕ} (h : dcScanK cm lo n = true) :
         (dcBit (nthV cm a) (lo + i)) (commK (dcX (lo + i)) (nthV dcHm (Nat.succ a))))
       (ord2K (dcX (lo + i))) = true := by
   intro i hi
-  have e := allN_iff'.mp h i hi
-  rw [strictB_eq'] at e
+  have e := KC.FixBoundK.Pair.fbkP_allN.mp h i hi
+  rw [KC.SurjK.Pf.strictB_m] at e
   exact e
 
 theorem mem_cl {x : ℕ} (hx : x < 4096) {a : ℕ} (ha : a < 8)
@@ -231,9 +222,9 @@ theorem mem_cl {x : ℕ} (hx : x < 4096) {a : ℕ} (ha : a < 8)
     · exact dcScan_spec ch733007_scan5 r hr
     · exact dcScan_spec ch733007_scan6 r hr
     · exact dcScan_spec ch733007_scan7 r hr
-  have e := bIf_true' (hs x hx) (ord2K_of h1 h2)
-  have e2 := bIf_true' (allN_iff'.mp e a ha) hc
-  have hm := beq_iff'.mp (allN_iff'.mp ch733007_mask a ha)
+  have e := bIf_of (hs x hx) (ord2K_of h1 h2)
+  have e2 := bIf_of (KC.FixBoundK.Pair.fbkP_allN.mp e a ha) hc
+  have hm := beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp ch733007_mask a ha)
   rw [← hm] at e2
   exact mem_of_testBit_dcMaskOf (testBit_of_dcBit e2)
 
@@ -254,13 +245,13 @@ theorem dcCand_at {a b : ℕ} (ha : 1 ≤ a) (ha9 : a < 9) (hb : b < 9) (hdet : 
     · exact ch733007_cand6
     · exact ch733007_cand7
     · exact ch733007_cand8
-  have e := bIf_true' (allN_iff'.mp hc b hb) hdet
+  have e := bIf_of (KC.FixBoundK.Pair.fbkP_allN.mp hc b hb) hdet
   unfold dcPairK at e
-  rw [strictB_eq', strictB_eq'] at e
+  rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m] at e
   have e1 := dcZipK_spec e i hi
-  rw [strictB_eq'] at e1
+  rw [KC.SurjK.Pf.strictB_m] at e1
   have e2 := dcZipK_spec e1 j hj
-  rw [strictB_eq'] at e2
+  rw [KC.SurjK.Pf.strictB_m] at e2
   exact e2
 
 theorem dcRec_cases {im : List ℕ} {r : ℕ × List (List ℕ)} (h : dcRecK im r = true) :
@@ -268,16 +259,16 @@ theorem dcRec_cases {im : List ℕ} {r : ℕ × List (List ℕ)} (h : dcRecK im 
       dcDecK im (Nat.sub r.1 12) r.2 = true := by
   unfold dcRecK at h
   cases h1 : Nat.blt r.1 12
-  · exact Or.inr (Or.inr (bIf_false' h h1))
-  · have h' := bIf_true' h h1
+  · exact Or.inr (Or.inr (bIf_f h h1))
+  · have h' := bIf_of h h1
     cases h2 : Nat.beq r.1 0
-    · exact Or.inr (Or.inl ⟨_, notB_iff.mp (bIf_false' h' h2)⟩)
-    · exact Or.inl (bIf_true' h' h2)
+    · exact Or.inr (Or.inl ⟨_, KC.U45.notB45.mp (bIf_f h' h2)⟩)
+    · exact Or.inl (bIf_of h' h2)
 
 theorem dcLt8_spec : ∀ {w : List ℕ}, dcLt8 w = true → ∀ c ∈ w, c < 8
   | [], _ => by simp
   | c :: w, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro c' hc'
     rcases List.mem_cons.mp hc' with rfl | hc'
     · exact Nat.le_of_ble_eq_true h1
@@ -286,7 +277,7 @@ theorem dcLt8_spec : ∀ {w : List ℕ}, dcLt8 w = true → ∀ c ∈ w, c < 8
 theorem dcLt8L_spec : ∀ {L : List (List ℕ)}, dcLt8L L = true → ∀ w ∈ L, ∀ c ∈ w, c < 8
   | [], _ => by simp
   | w :: L, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro w' hw'
     rcases List.mem_cons.mp hw' with rfl | hw'
     · exact dcLt8_spec h1
@@ -298,10 +289,10 @@ theorem dcRelsK_spec : ∀ {L : List (List ℕ)},
     ∀ w ∈ L, dcEvS gK w = oneF2 28
   | [], _ => by simp
   | w :: L, h => by
-    obtain ⟨h1, h2⟩ := andB_iff.mp h
+    obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
     intro w' hw'
     rcases List.mem_cons.mp hw' with rfl | hw'
-    · exact beq_iff'.mp h1
+    · exact beq_eq_true.mp h1
     · exact dcRelsK_spec h2 w' hw'
 
 theorem rels_at_gK (ρ : ℕ) : dcEvS gK (nthL dcRl ρ) = oneF2 28 := by
@@ -316,7 +307,7 @@ theorem rels_letters (ρ : ℕ) : ∀ c ∈ nthL dcRl ρ, c < 8 := by
   rw [nthL_eq]
   by_cases h : ρ < dcRl.length
   · rw [List.getD_eq_getElem _ _ h]
-    exact dcLt8L_spec (andB_iff.mp ch733007_letters).1 _ (List.getElem_mem h)
+    exact dcLt8L_spec (KC.SortTree.andB_true_iff.mp ch733007_letters).1 _ (List.getElem_mem h)
   · rw [List.getD_eq_default _ _ (by omega)]
     simp
 
@@ -326,18 +317,18 @@ theorem dcDec4_spec {im : List ℕ} {d : ℕ} {R : List ℕ} {ws : List (List �
       (d ≠ 0 → (∀ c ∈ nthL ws k, c < 8) ∧ wordF4 gK (nthL ws k) = nthV im k ∧
         wordF4 (nthL dcWr d) (nthL ws k) = mulF2 28 (mulF2 28 hW (nthV R k)) (mulF2 28 hW hW)) := by
   unfold dcDec4K at h
-  obtain ⟨h1, h2⟩ := andB_iff.mp h
+  obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
   refine ⟨Nat.le_of_ble_eq_true h1, fun k hk => ?_⟩
-  have e := allN_iff'.mp h2 k hk
-  rw [strictB_eq'] at e
+  have e := KC.FixBoundK.Pair.fbkP_allN.mp h2 k hk
+  rw [KC.SurjK.Pf.strictB_m] at e
   cases hd : Nat.beq d 0
-  · have e' := bIf_false' e hd
-    obtain ⟨e1, e'⟩ := andB_iff.mp e'
-    obtain ⟨e2, e3⟩ := andB_iff.mp e'
+  · have e' := bIf_f e hd
+    obtain ⟨e1, e'⟩ := KC.SortTree.andB_true_iff.mp e'
+    obtain ⟨e2, e3⟩ := KC.SortTree.andB_true_iff.mp e'
     refine ⟨fun h0 => absurd (h0 ▸ hd) (by simp [Nat.beq_refl]), fun _ =>
-      ⟨dcLt8_spec e1, beq_iff'.mp e2, beq_iff'.mp e3⟩⟩
-  · have e' := bIf_true' e hd
-    exact ⟨fun _ => beq_iff'.mp e', fun h0 => absurd (beq_iff'.mp hd) h0⟩
+      ⟨dcLt8_spec e1, beq_eq_true.mp e2, beq_eq_true.mp e3⟩⟩
+  · have e' := bIf_of e hd
+    exact ⟨fun _ => beq_eq_true.mp e', fun h0 => absurd (beq_eq_true.mp hd) h0⟩
 
 theorem getD_map' {α β : Type} (f : α → β) (l : List α) (n : ℕ) (d : α) (d' : β) (hd : f d = d') :
     (l.map f).getD n d' = f (l.getD n d) := by
@@ -345,7 +336,7 @@ theorem getD_map' {α β : Type} (f : α → β) (l : List α) (n : ℕ) (d : α
 
 theorem dcWl_eq (i k : ℕ) : nthL (nthLL dcWl i) k =
     ((CFSG.Quasithin.St84.G24DC.wWords.getD i []).getD k []).map fun l => 2 * l.val := by
-  have hw : dcWl = dcWords := beq_iff_eq.mp (andB_iff.mp ch733007_rows).1
+  have hw : dcWl = dcWords := beq_iff_eq.mp (KC.SortTree.andB_true_iff.mp ch733007_rows).1
   rw [nthL_eq, nthLL_eq, hw, dcWords, getD_map' _ _ _ [] [] rfl, getD_map' _ _ _ [] [] rfl]
 
 theorem yW_map_two (w : List (Fin 4)) : yW gsB (w.map fun l => 2 * l.val) = (w.map gB0).prod := by
@@ -360,7 +351,7 @@ theorem yW_map_two (w : List (Fin 4)) : yW gsB (w.map fun l => 2 * l.val) = (w.m
 theorem psi_row (hC : ChevFacts) {i : ℕ} (hi : i < 12) {k : ℕ} (hk : k < 4) :
     psi (((CFSG.Quasithin.St84.G24DC.wWords.getD i []).getD k []).map gB0).prod =
       pkMat 28 (nthV (nthL dcWr i) k) := by
-  have hr := beq_iff'.mp (allN_iff'.mp (allN_iff'.mp (andB_iff.mp ch733007_rows).2 i hi) k hk)
+  have hr := beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp (KC.FixBoundK.Pair.fbkP_allN.mp (KC.SortTree.andB_true_iff.mp ch733007_rows).2 i hi) k hk)
   rw [hr, ← yW_map_two, ← dcWl_eq]
   refine (pk_wordF4 (pk_gK hC) _ ?_).symm
   intro c hc
@@ -403,7 +394,7 @@ theorem dcPowH0 (hM : Facts) {z : Y} (hz : z ∈ G24M.H0) :
   have h1 : k1Y ^ 3 = 1 := by rw [← hM.orderOf_k1Y]; exact pow_orderOf_eq_one k1Y
   have h2 : k2Y ^ 3 = 1 := by rw [← hM.orderOf_k2Y]; exact pow_orderOf_eq_one k2Y
   have hz' : z ∈ Subgroup.closure ({k1Y, k2Y} : Set Y) := hz
-  rw [CFSG.GroupTheory.mem_closure_pair_iff_of_commute hM.commute_k1Y_k2Y] at hz'
+  rw [OddStandard.AltStdSec.SwapPartner.mem_closure_pair_of_commute hM.commute_k1Y_k2Y] at hz'
   obtain ⟨m, n, hmn⟩ := hz'
   have hm : 0 ≤ m % 3 := Int.emod_nonneg m (by norm_num)
   have hn : 0 ≤ n % 3 := Int.emod_nonneg n (by norm_num)
@@ -588,7 +579,7 @@ theorem dcDet_of {s t u v : ℕ} (_hs : s < 3) (ht : t < 3) (_hu : u < 3) (hv : 
   rw [e1, e2, e3, e4]
   cases hb : Nat.beq (Nat.mod (Nat.mul s v) 3) (Nat.mod (Nat.mul t u) 3) with
   | false => rfl
-  | true => exact absurd (beq_iff'.mp hb) h
+  | true => exact absurd (beq_eq_true.mp hb) h
 
 theorem coe_evM (gB : Fin 4 → ↥(M1 ⊓ M2)) (w : List ℕ) :
     ((evM gB w : ↥(M1 ⊓ M2)) : Y) = evM (fun k => (gB k : Y)) w :=
@@ -616,14 +607,14 @@ theorem xc_of (hC : ChevFacts) (n : MulAut ↥(M1 ⊓ M2)) (gB : Fin 4 → ↥(M
     (hgB : ∀ k, (gB k : Y) = gB0 k) {im : List ℕ}
     (hz : ∀ k : Fin 4, psi ((n (gB k) : ↥(M1 ⊓ M2)) : Y) = pkMat 28 (nthV im k.val)) :
     dcXcK im = false := by
-  have hw := dcLt8_spec (andB_iff.mp ch733007_letters).2
+  have hw := dcLt8_spec (KC.SortTree.andB_true_iff.mp ch733007_letters).2
   cases hk : dcXcK im with
   | false => rfl
   | true =>
     exfalso
     unfold dcXcK at hk
-    rw [strictB_eq'] at hk
-    have hsq := beq_iff'.mp hk
+    rw [KC.SurjK.Pf.strictB_m] at hk
+    have hsq := beq_eq_true.mp hk
     have h1 : psi ((n (evM gB dcXh ^ 2) : ↥(M1 ⊓ M2)) : Y) = 1 := by
       rw [map_pow, Subgroup.coe_pow, map_pow, n_evM, pk_dcEvS hC hz _ hw, pow_two, ← pkMat_mulF2, hsq,
         pkMat_oneF2]
@@ -638,7 +629,7 @@ theorem xc_of (hC : ChevFacts) (n : MulAut ↥(M1 ⊓ M2)) (gB : Fin 4 → ↥(M
     have h4 := (pk_one_iff (mulF2_lt' _ _)).mp h3
     have h5 : dcXcK gK = true := by
       unfold dcXcK
-      rw [strictB_eq', h4, Nat.beq_refl]
+      rw [KC.SurjK.Pf.strictB_m, h4, Nat.beq_refl]
     have h6 := ch733007_xc
     rw [h5] at h6
     exact Bool.noConfusion h6
@@ -795,18 +786,9 @@ theorem inv_facts (hC : ChevFacts) {w : Y} {X : ℕ} (hw : psi w = pkMat 28 X)
   apply psi_injective hC
   rw [hw, hX1, pkMat_oneF2, map_one]
 
-theorem comm_of (_hC : ChevFacts) {w h : Y} {X H : ℕ} (hw : psi w = pkMat 28 X)
-    (hh : psi h = pkMat 28 H) (hc : w * h = h * w) : commK X H = true := by
-  have e : pkMat 28 (mulF2 28 X H) = pkMat 28 (mulF2 28 H X) := by
-    rw [pkMat_mulF2, pkMat_mulF2, ← hw, ← hh, ← map_mul, ← map_mul, hc]
-  have e2 := eq_of_pk (mulF2_lt' _ _) (mulF2_lt' _ _) e
-  unfold commK
-  rw [e2]
-  exact Nat.beq_refl _
-
 theorem psi_hEl (hC : ChevFacts) {s t : ℕ} (hs : s < 3) (ht : t < 3) :
     psi (k1Y ^ s * k2Y ^ t) = pkMat 28 (nthV dcHm (3 * s + t)) := by
-  have e := beq_iff'.mp (allN_iff'.mp (allN_iff'.mp ch733007_h s hs) t ht)
+  have e := beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp (KC.FixBoundK.Pair.fbkP_allN.mp ch733007_h s hs) t ht)
   rw [show 3 * s + t = Nat.add (Nat.mul 3 s) t from rfl, e, map_mul, psi_pow_dcPow (psi_k1 hC),
     psi_pow_dcPow (psi_k2 hC), pkMat_mulF2]
 

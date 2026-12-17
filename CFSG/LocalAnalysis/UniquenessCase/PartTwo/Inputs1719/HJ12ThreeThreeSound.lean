@@ -97,7 +97,7 @@ theorem hjRows_invs {x : MulAut W12} {r : Array Nat}
     have h := HJBridge.rowsOf_mul hxr hxr
     rw [show x * x = 1 from by rw [← pow_two]; exact hsq] at h
     exact rows_eq_of_rowsOf h HJBridge.rowsOf_one
-      ⟨by rw [size_mulR, hcan.1], mulR_lt hcan.2⟩ (by decide)
+      ⟨by rw [size_mulR, hcan.1], GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hcan.2⟩ (by decide)
   have hrne : r ≠ idR := by
     intro h
     exact hne (HJBridge.rowsOf_unique (h ▸ hxr) HJBridge.rowsOf_one)
@@ -234,7 +234,7 @@ theorem hjE16_not_mem_aSet_three {A₀ : Subgroup (MulAut W12)} {w₁ w₂ wg : 
       exact ⟨hc, hc₂⟩)
   have hvB : v ∈ fixV B := by
     rw [show B = Subgroup.zpowers b₁ ⊔ Subgroup.zpowers b₂ from rfl,
-      CFSG.Quasithin.FixVLat.fixV_sup_eq]
+      RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact ⟨hv₁, hv₂⟩
   have hvA : v ∉ fixV A₀ := by
     intro hv
@@ -353,8 +353,8 @@ theorem hjCommR_of_commute {x y : MulAut W12} {rx ry : Array Nat}
     (hxy : x * y = y * x) : HJ12.commR rx ry = true := by
   have h1 : CFSG.GammaU.Native.mulR rx ry = CFSG.GammaU.Native.mulR ry rx := by
     refine rows_eq_of_rowsOf (rowsOf_mul hxr hyr) ?_
-      ⟨(size_mulR rx ry).trans hycan.1, mulR_lt (g := rx) (h := ry) hxcan.2⟩
-      ⟨(size_mulR ry rx).trans hxcan.1, mulR_lt (g := ry) (h := rx) hycan.2⟩
+      ⟨(size_mulR rx ry).trans hycan.1, GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR (g := rx) (h := ry) hxcan.2⟩
+      ⟨(size_mulR ry rx).trans hxcan.1, GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR (g := ry) (h := rx) hycan.2⟩
     rw [hxy]
     exact rowsOf_mul hyr hxr
   simpa only [HJ12.commR, beq_iff_eq] using h1
@@ -430,16 +430,16 @@ theorem exists_rows_triple
   · exact ⟨x, hxA, hx1, hxr, hxcan⟩
   · exact ⟨y, hyA, hy1, hyr, hycan⟩
   · exact ⟨x * y, hxyA, hxy1, rowsOf_mul hxr hyr,
-      (size_mulR rx ry).trans hycan.1, mulR_lt hxcan.2⟩
+      (size_mulR rx ry).trans hycan.1, GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hxcan.2⟩
   · exact ⟨z, hzA, hz1, hzr, hzcan⟩
   · exact ⟨z * x, hzxA, hzx1, rowsOf_mul hzr hxr,
-      (size_mulR rz rx).trans hxcan.1, mulR_lt hzcan.2⟩
+      (size_mulR rz rx).trans hxcan.1, GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hzcan.2⟩
   · exact ⟨z * y, hzyA, hzy1, rowsOf_mul hzr hyr,
-      (size_mulR rz ry).trans hycan.1, mulR_lt hzcan.2⟩
+      (size_mulR rz ry).trans hycan.1, GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hzcan.2⟩
   · exact ⟨x * y * z, hxyzA, hxyz1,
       rowsOf_mul (rowsOf_mul hxr hyr) hzr,
       (size_mulR (CFSG.GammaU.Native.mulR rx ry) rz).trans hzcan.1,
-      mulR_lt (mulR_lt hxcan.2)⟩
+      GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR (GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR hxcan.2)⟩
 
 theorem exists_rows_invs {x : MulAut W12} (hx : x ∈ hjT1)
     (hsq : x ^ 2 = 1) (hne : x ≠ 1) :
@@ -466,7 +466,7 @@ theorem not_mem_aSet_three_hjT1 :
   have hAel := hA.2.2.1
   have hAle : A ≤ hjT1 := hA.1
   have hA16 : Nat.card A ≤ 16 := (hE16 A hAle hAel).1
-  have hA2p : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hAel
+  have hA2p : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hAel
   have hm3 : 3 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA
   have hcardpow : Nat.card A = 2 ^ E3.mQuot A ⊥ := by
     rw [← E3.relIndex_eq_two_pow hA2p ⊥, Subgroup.relIndex_bot_left]
@@ -650,7 +650,7 @@ theorem aParam_normalizer_hjL0_le_two :
   refine CFSG.Quasithin.RonanE42.aParam_le_of_aSet_empty N 2 ?_
   intro A hA
   have hAel := hA.2.2.1
-  have hAp : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hAel
+  have hAp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hAel
   obtain ⟨g, hgN, hconj⟩ :=
     exists_conj_le_of_quasithin_isSylowIn hSyl hA.1 hAp
   have hconjA : CFSG.Quasithin.conjAutSub g A ∈ E3.aSet 3 (CFSG.Quasithin.conjAutSub g N) :=

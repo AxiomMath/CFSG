@@ -161,7 +161,7 @@ theorem TX_eq (h : Wr p T M J₁ J₂ z₁) : T ⊓ (J₁ ⊔ J₂) = (T ⊓ J�
   have hX' := h.sylow_X.card_eq
   have hpos1 : Nat.card ↥J₁ ≠ 0 := Nat.card_pos.ne'
   have hpos2 : Nat.card ↥J₂ ≠ 0 := Nat.card_pos.ne'
-  rw [hX', hS, h1, h2, hX, Nat.factorization_mul hpos1 hpos2, Finsupp.add_apply, pow_add]
+  rw [hX', hS, h1, h2, hX, Nat.factorization_mul hpos1 hpos2, add_apply, pow_add]
 
 theorem psl₂ (h : Wr p T M J₁ J₂ z₁) : IsPSL 2 p 1 ↥J₂ := by
   obtain ⟨t, -, ht⟩ := h.swap
@@ -194,7 +194,7 @@ theorem exists_not_cent (h : Wr p T M J₁ J₂ z₁) {A : Subgroup G} (hA : A �
   rw [h.cent] at hA'
   exact le_bot_iff.mp hA'
 
-private theorem J₁_ne_J₂ (h : Wr p T M J₁ J₂ z₁) : J₁ ≠ J₂ := by
+public theorem J₁_ne_J₂ (h : Wr p T M J₁ J₂ z₁) : J₁ ≠ J₂ := by
   intro heq
   have hbot : J₁ = ⊥ := by
     have := h.disj

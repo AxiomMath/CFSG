@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.SporRank
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBFrontier
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 

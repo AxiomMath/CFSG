@@ -9,7 +9,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,10 +64,6 @@ theorem ggNot_dvd_outer_alternating {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     have h1 := Nat.le_of_dvd (by norm_num) (hd.trans h2)
     have := hp.two_le
     omega
-
-theorem ggCard_outer_congr {K K' : Type} [Group K] [Group K'] (e : K ≃* K') :
-    Nat.card (Outer K) = Nat.card (Outer K') :=
-  Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv
 
 theorem ggMem_generalizedFitting_of_pow {W : Type} [Group W] [Finite W] {p : ℕ} (hp : p.Prime)
     (hsimple : IsSimpleGroup ↥(CFSG.generalizedFitting W))
@@ -140,9 +141,9 @@ theorem ggIsComponentOf_altImage {H C : Subgroup W} (hC : IsComponentOf C (H ⊓
   have h1 := ggIsComponentOf_subgroupOf hC (inf_le_right : H ⊓ K ≤ K)
   rw [Subgroup.inf_subgroupOf_right] at h1
   have h2 := ggIsComponentOf_map e.toMonoidHom h1
-    (ggNotLe_ker_of_injective e.injective (ggComponent_ne_bot h1))
+    (ggNotLe_ker_of_injective e.injective (ne_bot_of_isComponentOf' h1))
   exact ggIsComponentOf_map (alternatingGroup (Fin n)).subtype h2
-    (ggNotLe_ker_of_injective (alternatingGroup (Fin n)).subtype_injective (ggComponent_ne_bot h2))
+    (ggNotLe_ker_of_injective (alternatingGroup (Fin n)).subtype_injective (ne_bot_of_isComponentOf' h2))
 
 theorem ggExists_isComponentOf_of_altImage {H : Subgroup W} {C' : Subgroup (Perm (Fin n))}
     (hC' : IsComponentOf C' (ggAltImage e H)) :
@@ -154,13 +155,13 @@ theorem ggExists_isComponentOf_of_altImage {H : Subgroup W} {C' : Subgroup (Perm
     Subgroup.comap_map_eq_self_of_injective (alternatingGroup (Fin n)).subtype_injective _
   rw [heq1] at h1
   have h2 := ggIsComponentOf_map e.symm.toMonoidHom h1
-    (ggNotLe_ker_of_injective e.symm.injective (ggComponent_ne_bot h1))
+    (ggNotLe_ker_of_injective e.symm.injective (ne_bot_of_isComponentOf' h1))
   have hid : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id _ := by
     ext x
     simp
   rw [Subgroup.map_map, hid, Subgroup.map_id] at h2
   have h3 := ggIsComponentOf_map K.subtype h2
-    (ggNotLe_ker_of_injective K.subtype_injective (ggComponent_ne_bot h2))
+    (ggNotLe_ker_of_injective K.subtype_injective (ne_bot_of_isComponentOf' h2))
   rw [Subgroup.subgroupOf_map_subtype] at h3
   exact ⟨_, h3, ⟨(Subgroup.equivMapOfInjective _ K.subtype K.subtype_injective).symm.trans
     ((Subgroup.equivMapOfInjective _ e.symm.toMonoidHom e.symm.injective).symm.trans
@@ -253,7 +254,7 @@ theorem ggKGroupFusionAt_alternating_of (hNM : GGAltNotMarkedInput) :
       by_contra h
       push Not at h
       exact h5 ⟨⟨fun a b => e5.symm.injective (by rw [map_mul, map_mul]; exact h _ _)⟩⟩
-    have hZ := ggCenter_eq_bot_of_simple hnabC
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabC
     exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e5⟩
   ·
     exfalso
@@ -266,7 +267,7 @@ theorem ggKGroupFusionAt_alternating_of (hNM : GGAltNotMarkedInput) :
       rw [Subgroup.inf_subgroupOf_left]
       exact hKn.subgroupOf H
     have hLcH : IsComponentOf L H :=
-      ⟨hLH, ggIsSubnormal_trans hLc.2.1 (ggIsSubnormal_of_normal inf_le_left hnorm), hLc.2.2⟩
+      ⟨hLH, IsSubnormal.trans hLc.2.1 (ggIsSubnormal_of_normal inf_le_left hnorm), hLc.2.2⟩
     have hL1 := ggIsComponentOf_subgroupOf hLcH (le_refl H)
     rw [Subgroup.subgroupOf_self] at hL1
     set π := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hπ

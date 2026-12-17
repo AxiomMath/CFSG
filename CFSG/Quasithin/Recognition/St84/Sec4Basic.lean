@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Sec4Setup
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -140,7 +141,7 @@ private theorem int_path_aut {σ : ℤ → ℤ} (hinj : Function.Injective σ)
 theorem GT_eq_K_of_odd (H : X.Sec4Hyp s r) : X.GT = X.K := by
   have hQT : X.QT = ⊥ := by
     have hbot := inf_eq_bot_of_odd_of_isPGroup (A := X.GT) (B := X.QT) H.odd_GT
-      (pCoreOf_isPGroup' X.GT)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
     rw [show X.GT ⊓ X.QT = X.QT from inf_eq_right.mpr X.QT_le_GT] at hbot
     exact hbot
   rw [(X.GT_eq_K_sup_QT).1, hQT, sup_bot_eq]
@@ -396,7 +397,7 @@ private theorem fixSet_Z_symm (H : X.Sec4Hyp s r) (i j : ℤ) :
 theorem exists_hasB (H : X.Sec4Hyp s r) (i : ℤ) : ∃ d : ℕ, X.HasB i d := by
   have hZne : X.Z i ≠ ⊥ := X.Z_ne_bot_of i (X.Q_ne_bot H.char i)
   have hZ2 : IsPGroup 2 ↥(X.Z i) :=
-    (pCoreOf_isPGroup' (X.Gi i)).to_le (X.Z_le_Q i)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le (X.Z_le_Q i)
   have hi_mem : i ∈ X.fixSet (X.Z i) := by
     rw [X.mem_fixSet_iff_le_Gi]
     exact X.Z_le_Gi i
@@ -639,7 +640,7 @@ theorem pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ)
   have hPA : P ≤ A := CFSG.LieType.BorelTits.pCoreOf_le 2 A
   have hPinfQa : P ⊓ X.Q a = ⊥ := by
     by_contra hcon
-    have hU2 : IsPGroup 2 ↥(P ⊓ X.Q a) := (pCoreOf_isPGroup' A).to_le inf_le_left
+    have hU2 : IsPGroup 2 ↥(P ⊓ X.Q a) := (ASVolI.burnsideI23x_pCoreOf_isPGroup A).to_le inf_le_left
     have hUfix : P ⊓ X.Q a ≤ X.arcStab (a - 1) (a + (r : ℤ)) := by
       rw [X.arcStab_eq_inf (show a - 1 ≤ a + (r : ℤ) by omega)]
       refine le_inf ?_ ?_
@@ -655,7 +656,7 @@ theorem pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ)
     omega
   have hPinfQb : P ⊓ X.Q (a + r) = ⊥ := by
     by_contra hcon
-    have hU2 : IsPGroup 2 ↥(P ⊓ X.Q (a + r)) := (pCoreOf_isPGroup' A).to_le inf_le_left
+    have hU2 : IsPGroup 2 ↥(P ⊓ X.Q (a + r)) := (ASVolI.burnsideI23x_pCoreOf_isPGroup A).to_le inf_le_left
     have hUfix : P ⊓ X.Q (a + (r : ℤ)) ≤ X.arcStab a (a + (r : ℤ) + 1) := by
       rw [X.arcStab_eq_inf (show a ≤ a + (r : ℤ) + 1 by omega)]
       refine le_inf ?_ ?_
@@ -680,7 +681,7 @@ theorem pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ)
     have hfix' : P ≤ X.arcStab (a - 1) ((a - 1) + ((r + 1 : ℕ) : ℤ)) := by
       rw [show a - 1 + ((r + 1 : ℕ) : ℤ) = a + (r : ℤ) by push_cast; ring]
       exact hfix
-    have hle' := X.le_r_of_fixes H (pCoreOf_isPGroup' A) hne hfix'
+    have hle' := X.le_r_of_fixes H (ASVolI.burnsideI23x_pCoreOf_isPGroup A) hne hfix'
     omega
   have hRight : X.RightTransAt a (a + (r : ℤ)) := by
     rw [X.rightTransAt_iff H hlt]
@@ -692,7 +693,7 @@ theorem pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ)
     have hfix' : P ≤ X.arcStab a (a + ((r + 1 : ℕ) : ℤ)) := by
       rw [show a + ((r + 1 : ℕ) : ℤ) = a + (r : ℤ) + 1 by push_cast; ring]
       exact hfix
-    have hle' := X.le_r_of_fixes H (pCoreOf_isPGroup' A) hne hfix'
+    have hle' := X.le_r_of_fixes H (ASVolI.burnsideI23x_pCoreOf_isPGroup A) hne hfix'
     omega
   exact ⟨hcard, hPinfQa, hPinfQb, hLeft, hRight⟩
 
@@ -774,7 +775,7 @@ private theorem isElemAbelian_of_invariant_eq_top {G : Type*} [Group G]
       P.subtype_injective).mp hbot
   have hUle : U ≤ P := Subgroup.map_subtype_le V
   have hKU : K ≤ Subgroup.normalizer (U : Set G) :=
-    hKP.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic V)
+    hKP.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map V)
   have hUeq : U = P := hmax U hUle hKU hUne
   have hΩelem : CFSG.IsElementaryAbelian p ↥Ω :=
     CFSG.IsElementaryAbelian.omega₁_of_isMulCommutative ↥C
@@ -789,7 +790,7 @@ private theorem isElemAbelian_of_invariant_eq_top {G : Type*} [Group G]
     · intro w hw
       have hc := Subgroup.mem_center_iff.mp z.2 (⟨w, hw⟩ : ↥P)
       exact (congrArg (fun t : ↥P => (t : G)) hc).symm
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨?_, ?_⟩
   · intro x hx y hy
     exact (hkey x hx).2 y hy
@@ -801,7 +802,7 @@ theorem isElemAbelian_pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ) :
   set A := X.arcStab a (a + r) with hAdef
   set P := pCoreOf 2 A with hPdef
   by_cases hbot : P = ⊥
-  · rw [hbot, F7.isElemAbelian_iff]
+  · rw [hbot, EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
     exact ⟨fun x hx y hy => by rw [Subgroup.mem_bot.mp hx, Subgroup.mem_bot.mp hy],
       fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
   · have hlt : a < a + (r : ℤ) := by
@@ -814,7 +815,7 @@ theorem isElemAbelian_pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ) :
       (Subgroup.inclusion_injective _)
     have hP2 : IsPGroup 2 P := by
       rw [hPdef]
-      exact pCoreOf_isPGroup' A
+      exact ASVolI.burnsideI23x_pCoreOf_isPGroup A
     have hPK : X.K ≤ Subgroup.normalizer (P : Set G) := by
       have hKA : X.K ≤ A := X.K_le_GT.trans (X.GT_le_arcStab a (a + (r : ℤ)))
       simpa [hPdef] using hKA.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A)
@@ -864,7 +865,7 @@ theorem Ki_fpf_pCoreOf_arcStab_r (H : X.Sec4Hyp s r) (a : ℤ) {k : G} (hk : k �
       X.arcStab_eq_inf (show a - 1 ≤ a + (r : ℤ) by omega)]
     exact Subgroup.zpowers_le.mpr (Subgroup.mem_inf.mpr ⟨huAm1, huAr⟩)
   have hP2 : IsPGroup 2 (Subgroup.zpowers u) :=
-    (pCoreOf_isPGroup' (X.arcStab a (a + (r : ℤ)))).to_le (Subgroup.zpowers_le.mpr hu)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.arcStab a (a + (r : ℤ)))).to_le (Subgroup.zpowers_le.mpr hu)
   have hPne : Subgroup.zpowers u ≠ ⊥ := by
     intro hbot
     have : u ∈ (⊥ : Subgroup G) := hbot ▸ Subgroup.mem_zpowers u

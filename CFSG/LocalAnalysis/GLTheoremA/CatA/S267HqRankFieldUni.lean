@@ -6,47 +6,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.ClassicalInvolution.Asc77.AscSCH19
 import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
 import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5SU2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S267.HqRank
 
 open CFSG.Open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial
-
-private theorem exists_not_comm_of_commutator_eq_top {G : Type} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_eq_bot_iff_center_eq_top, eq_top_iff]
-    intro x _
-    rw [mem_center_iff]
-    intro y
-    exact hcon y x
-  rw [hbot] at h
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hxb : x ∈ (⊥ : Subgroup G) := h.symm ▸ mem_top x
-  exact hx (mem_bot.1 hxb)
-
-private theorem lt_of_primitive {p ℓ m : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hℓp : ℓ ≠ p)
-    (hprim : ∀ k : ℕ, 0 < k → k < m → ¬ ℓ ∣ p ^ k - 1) : m < ℓ := by
-  by_contra hle
-  push Not at hle
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have ha : (p : ZMod ℓ) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact fun h => hℓp ((Nat.prime_dvd_prime_iff_eq hℓ hp).1 h)
-  apply hprim (ℓ - 1) (by have := hℓ.two_le; omega) (by have := hℓ.two_le; omega)
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hp.pos), Nat.cast_pow,
-    ZMod.pow_card_sub_one_eq_one ha, Nat.cast_one, sub_self]
-
-private theorem ne_of_primitive {p ℓ m : ℕ} (hℓ : ℓ.Prime) (hm : 0 < m) (hd : ℓ ∣ p ^ m - 1) :
-    ℓ ≠ p := by
-  rintro rfl
-  have h1 : ℓ ∣ ℓ ^ m := dvd_pow_self ℓ (by omega)
-  have h2 := Nat.dvd_sub h1 hd
-  rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hℓ.pos)] at h2
-  exact hℓ.one_lt.ne' (Nat.dvd_one.mp h2)
 
 section Field
 
@@ -55,7 +21,7 @@ variable {K : Type} [Field K] [Finite K]
 theorem two_mul_le_pRank_PSU4 {p f : ℕ} (h : UnitaryFieldData p f K) (hp2 : p ≠ 2) :
     2 * f ≤ CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedSU 4 (p ^ f) K))) := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2 := CFSG.RankThree.PartTwo.Census.two_ne_zero_of_unitaryFieldData h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P, hP⟩ := CFSG.RankThree.Classical.exists_fourFrame h h2
   obtain ⟨c, hc⟩ := h.exists_bar_ne
   have hη0 : c - h.bar c ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
@@ -111,7 +77,7 @@ theorem six_le_pRank_of_surj_PSU4
   obtain ⟨hperf, ⟨eM⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.SUClosed.psu_hopfMultiplier hK (by decide : Even 4) le_rfl
       hq4
-  have hnc := exists_not_comm_of_commutator_eq_top hperf
+  have hnc := simpleFactors_exists_noncomm hperf
   have hM : ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier
       (StatedProj (StatedSU 4 (p ^ f) K))) := by
     rw [Nat.card_congr eM.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
@@ -133,7 +99,7 @@ theorem six_le_twoLocalRank_of_PSU_field
     6 ≤ GLATwoLocalRank p X := by
   have : Fact p.Prime := ⟨h.prime⟩
   have hp := h.prime
-  have h2 := CFSG.RankThree.PartTwo.Census.two_ne_zero_of_unitaryFieldData h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hne : (-1 : K) ≠ 1 := fun h' => h2 (by linear_combination -h')
   have hk : 0 + 4 ≤ N := by omega
   set ψ := (CFSG.ComponentClassification.Burgoyne.Proj.projH (StatedSU N (p ^ f) K)).comp

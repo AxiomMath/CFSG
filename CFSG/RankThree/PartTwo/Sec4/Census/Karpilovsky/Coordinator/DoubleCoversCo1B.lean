@@ -78,11 +78,6 @@ section B
 
 open CFSG.Monster.B CFSG.Blueprint.NativeSporadic
 
-theorem nonempty_B_equiv_Cbar :
-    Nonempty (NativeSporadic.B ≃* Cbar) :=
-  pinned_B_explicit_native_isomorphism_simplicity_and_order.2.1.elim fun e _ =>
-    ⟨e.trans (MulEquiv.inv' Cbar).symm⟩
-
 theorem doubleCover_B_core :
     (∃ (E : Type) (_ : Group E) (_ : Finite E) (_ : Group.IsPerfect E)
         (π : E →* NativeSporadic.Carrier .B),

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2dAuxPhi
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2dAuxFormCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -17,13 +19,6 @@ open CFSG.LieType.Universal.Spin
     (Φ : Set (Fin n → ℤ)) : Set (Fin n) :=
   {a | ∃ β ∈ Φ, toStdD n β a ≠ 0}
 
-private theorem levTwoS2d_intCast_ne_zero {p : ℕ} [Fact p.Prime] {s : ℤ}
-    (hs : s = 1 ∨ s = -1) : (s : ZMod p) ≠ 0 := by
-  rcases hs with rfl | rfl
-  · rw [Int.cast_one]; exact (one_ne_zero : (1 : ZMod p) ≠ 0)
-  · rw [Int.cast_neg, Int.cast_one]
-    exact neg_ne_zero.mpr (one_ne_zero : (1 : ZMod p) ≠ 0)
-
 theorem levTwoS2d_suppRoot_side {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤ n) (hp2 : p ≠ 2)
     (c : Fin n → ZMod p) {Φ : Set (Fin n → ℤ)}
     (hΦ : LevTwoData (isFiniteType_cartanD n) p c Φ) {β : Fin n → ℤ} (hβ : β ∈ Φ) :
@@ -33,8 +28,8 @@ theorem levTwoS2d_suppRoot_side {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤ n
     (levTwoS2d_isRt_iff n (by omega) β).1 (hΦ.isRt β hβ)
   have hlam := hΦ.fix β hβ
   rw [levTwoS2d_lam_eps n hn hp2 c hcoord] at hlam
-  have hs0 := levTwoS2d_intCast_ne_zero (p := p) hs
-  have ht0 := levTwoS2d_intCast_ne_zero (p := p) ht
+  have hs0 := levTwoS2b_intCast_ne_zero' (p := p) hs
+  have ht0 := levTwoS2b_intCast_ne_zero' (p := p) ht
   have hiff : levTwoS2d_d n hn c i = 0 ↔ levTwoS2d_d n hn c j = 0 := by
     constructor
     · intro hi
@@ -177,27 +172,6 @@ theorem levTwoS2d_d_supp_abs {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤ n) (
   · exact Or.inl (neg_add_eq_zero.mp hlam)
   · exact Or.inr (neg_add_eq_zero.mp hlam)
 
-private theorem levTwoS2d_sign_symm {p : ℕ} {x y : ZMod p} (h : x = y ∨ x = -y) :
-    y = x ∨ y = -x := by
-  rcases h with h | h
-  · exact Or.inl h.symm
-  · refine Or.inr ?_
-    rw [h]; ring
-
-private theorem levTwoS2d_sign_trans {p : ℕ} {x y c₀ : ZMod p}
-    (hxy : x = y ∨ x = -y) (hx : x = c₀ ∨ x = -c₀) : y = c₀ ∨ y = -c₀ := by
-  rcases hxy with h | h
-  · rcases hx with hx | hx
-    · exact Or.inl (h.symm.trans hx)
-    · exact Or.inr (h.symm.trans hx)
-  · rcases hx with hx | hx
-    · refine Or.inr ?_
-      calc y = -x := by rw [h]; ring
-        _ = -c₀ := by rw [hx]
-    · refine Or.inl ?_
-      calc y = -x := by rw [h]; ring
-        _ = c₀ := by rw [hx]; ring
-
 theorem levTwoS2d_Q_preserved {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤ n) (hp2 : p ≠ 2)
     (c : Fin n → ZMod p) {Φ : Set (Fin n → ℤ)}
     (hΦ : LevTwoData (isFiniteType_cartanD n) p c Φ)
@@ -224,11 +198,11 @@ theorem levTwoS2d_Q_preserved {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤ n) 
     rcases ha' with h | h
     · rw [h] at hda'; exact hda'
     · rw [h] at hda'
-      exact levTwoS2d_sign_trans (levTwoS2d_sign_symm hduv) hda'
+      exact levTwoS2b_sign_trans (levTwoS2b_sign_symm hduv) hda'
   have hdv : levTwoS2d_d n hn c v = c₀ ∨ levTwoS2d_d n hn c v = -c₀ := by
     rcases ha' with h | h
     · rw [h] at hda'
-      exact levTwoS2d_sign_trans hduv hda'
+      exact levTwoS2b_sign_trans hduv hda'
     · rw [h] at hda'; exact hda'
   rcases hzu_mem a ha with rfl | rfl
   · exact hdu

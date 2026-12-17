@@ -1,13 +1,16 @@
 module
 
 public import CFSG.GroupTheory.PGroup.ClassTwoCoordinates
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.GroupTheory
 
 open CFSG.Quasithin.KGC31 (eElt eElt_zero eElt_single eElt_add eElt_injective EBasis eSub
-  eSub_eq_closure commute_eElt add_self_zmod2)
+  eSub_eq_closure commute_eElt)
 open scoped commutatorElement Matrix
 
 variable {G G' : Type*} [Group G] [Group G']
@@ -20,29 +23,6 @@ structure IsQuotFrame {n : ℕ} (Q Z : Subgroup G) (f : Fin n → G) : Prop wher
   cm : ∀ i j, ⁅f i, f j⁆ ∈ Z
   indep : ∀ v, eElt f v ∈ Z → v = 0
   card : Nat.card Q = 2 ^ n * Nat.card Z
-
-private theorem eElt_of_mem_closure {d : ℕ} {z : Fin d → G}
-    (hz2 : ∀ t, z t * z t = 1) (hzz : ∀ t s, Commute (z t) (z s)) {x : G}
-    (hx : x ∈ Subgroup.closure (Set.range z)) : ∃ u, eElt z u = x := by
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨t, rfl⟩ := hy
-    exact ⟨Pi.single t 1, eElt_single z t⟩
-  | one => exact ⟨0, eElt_zero z⟩
-  | mul a b _ _ ha hb =>
-    obtain ⟨u, rfl⟩ := ha
-    obtain ⟨v, rfl⟩ := hb
-    exact ⟨u + v, eElt_add hz2 hzz u v⟩
-  | inv a _ ha =>
-    obtain ⟨u, rfl⟩ := ha
-    refine ⟨u, ?_⟩
-    have h2 : eElt z u * eElt z u = 1 := by
-      rw [← eElt_add hz2 hzz u u, add_self_zmod2, eElt_zero]
-    exact (inv_eq_of_mul_eq_one_right h2).symm
-
-private theorem card_coord (n : ℕ) : Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n := by
-  rw [← Nat.card_congr (Multiplicative.ofAdd (α := Fin n → ZMod 2))]
-  rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
 
 private noncomputable def eEltHom {d : ℕ} {Z : Subgroup G} {z : Fin d → G}
     (hzZ : ∀ t, z t ∈ Z) (hz2 : ∀ t, z t * z t = 1) (hzz : ∀ t s, Commute (z t) (z s)) :
@@ -133,7 +113,7 @@ theorem eElt_indep_of_card {n : ℕ} {Q Z : Subgroup G} [Finite ↥Q] [(Z.subgro
     exact (Nat.mul_right_cancel hpos h1).symm
   have hbij : Function.Bijective (quotFrameHom hfQ hZc hsq hcm) :=
     (Nat.bijective_iff_surjective_and_card _).mpr
-      ⟨quotFrameHom_surjective hZQ hfQ hZc hsq hcm hgen, by rw [hcardq, card_coord]⟩
+      ⟨quotFrameHom_surjective hZQ hfQ hZc hsq hcm hgen, by rw [hcardq, card_vec]⟩
   intro v hv
   have h1 : quotFrameHom hfQ hZc hsq hcm (Multiplicative.ofAdd v) = 1 := by
     rw [quotFrameHom_apply]
@@ -175,7 +155,7 @@ theorem isEBasisOf_of_card {d : ℕ} {Z : Subgroup G} {z : Fin d → G} (hzZ : �
     exact ⟨Multiplicative.ofAdd u, Subtype.ext hu⟩
   have hbij : Function.Bijective (eEltHom hzZ hz2 hzz) :=
     (Nat.bijective_iff_surjective_and_card _).mpr ⟨hsurj, by
-      rw [hcard, card_coord]⟩
+      rw [hcard, card_vec]⟩
   have hne : ∀ c, eElt z c = 1 → c = 0 := by
     intro c hc
     have h1 : eEltHom hzZ hz2 hzz (Multiplicative.ofAdd c) = eEltHom hzZ hz2 hzz 1 := by
@@ -532,7 +512,7 @@ theorem sq_eElt_mul {n d : ℕ} {Z : Subgroup G} {f : Fin n → G} {z : Fin d �
     (eElt f v * y) ^ 2 = eElt z (quadMapOfCoeffs sq cm v) := by
   obtain ⟨u, rfl⟩ := hz.span y hy
   have hy2 : eElt z u * eElt z u = 1 := by
-    rw [← eElt_add hz.ebasis.sq hz.ebasis.comm u u, add_self_zmod2, eElt_zero]
+    rw [← eElt_add hz.ebasis.sq hz.ebasis.comm u u, inv_add_self_fin, eElt_zero]
   have hc : Commute (eElt f v) (eElt z u) :=
     commute_eElt (v := z)
       (fun t => (commute_eElt (v := f) (fun i => hzf t i) v).symm) u

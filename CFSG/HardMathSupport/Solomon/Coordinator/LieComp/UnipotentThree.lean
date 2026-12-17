@@ -11,7 +11,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator
 
-private theorem commute_zpowers_of_mem_fixSub_conj {S : Type} [Group S] {s c : S}
+public theorem commute_zpowers_of_mem_fixSub_conj {S : Type} [Group S] {s c : S}
     (hc : c ∈ Lemma510Ns.fixSub (MulAut.conj s)) {h : S} (hh : h ∈ Subgroup.zpowers s) :
     c * h = h * c := by
   have hcs : Commute c s := by
@@ -23,7 +23,7 @@ private theorem commute_zpowers_of_mem_fixSub_conj {S : Type} [Group S] {s c : S
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
   exact (hcs.zpow_right k).eq
 
-private theorem fixSub_conj_le_normalizer_zpowers {S : Type} [Group S] (s : S) :
+public theorem fixSub_conj_le_normalizer_zpowers {S : Type} [Group S] (s : S) :
     Lemma510Ns.fixSub (MulAut.conj s) ≤ Subgroup.normalizer (Subgroup.zpowers s : Set S) := by
   intro c hc
   rw [Subgroup.mem_normalizer_iff]
@@ -44,7 +44,7 @@ private theorem fixSub_conj_le_normalizer_zpowers {S : Type} [Group S] (s : S) :
     rw [hy]
     exact hh
 
-private theorem conj_mem_fixSub_conj_of_mem_normalizer {S : Type} [Group S] {s n c : S}
+public theorem conj_mem_fixSub_conj_of_mem_normalizer {S : Type} [Group S] {s n c : S}
     (hn : n ∈ Subgroup.normalizer (Subgroup.zpowers s : Set S))
     (hc : c ∈ Lemma510Ns.fixSub (MulAut.conj s)) :
     n * c * n⁻¹ ∈ Lemma510Ns.fixSub (MulAut.conj s) := by
@@ -62,7 +62,7 @@ private theorem conj_mem_fixSub_conj_of_mem_normalizer {S : Type} [Group S] {s n
     _ = n * (c * t * t⁻¹) * n⁻¹ := by rw [← hct]
     _ = n * c * n⁻¹ := by group
 
-private theorem gLAPPrimeCore_three_eq_bot_of_constrained {G : Type*} [Group G] [Finite G]
+public theorem gLAPPrimeCore_three_eq_bot_of_constrained {G : Type*} [Group G] [Finite G]
     (N : Subgroup G)
     (hcen : ∀ h ∈ N, (∀ r ∈ pCoreOf 3 N, h * r = r * h) → h ∈ pCoreOf 3 N) :
     GLAPPrimeCore 3 ↥N = ⊥ := by

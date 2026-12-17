@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscData
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPfCore
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2208
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -30,35 +32,10 @@ theorem q8_centralizer_aux : ∀ w x : QuaternionGroup 2, w ^ 2 ≠ 1 → x * w 
 
 variable {G : Type} [Group G]
 
-theorem eq_of_comm_q8 {R : Subgroup G} (e : ↥R ≃* QuaternionGroup 2) {w x : G} (hw : w ∈ R)
-    (hx : x ∈ R) (hw2 : w * w ≠ 1) (hc : x * w = w * x) :
-    x = 1 ∨ x = w ∨ x = w * w ∨ x = w * w * w := by
-  have hw2' : (e ⟨w, hw⟩) ^ 2 ≠ 1 := by
-    intro h1
-    apply hw2
-    have : (⟨w, hw⟩ : ↥R) ^ 2 = 1 := e.injective (by rw [map_pow, h1, map_one])
-    simpa [pow_two] using congrArg Subtype.val this
-  have hc' : e ⟨x, hx⟩ * e ⟨w, hw⟩ = e ⟨w, hw⟩ * e ⟨x, hx⟩ := by
-    rw [← map_mul, ← map_mul]
-    exact congrArg e (Subtype.ext hc)
-  rcases q8_centralizer_aux _ _ hw2' hc' with h | h | h | h
-  · left
-    have := e.injective (h.trans (map_one e).symm)
-    simpa using congrArg Subtype.val this
-  · right; left
-    have := e.injective h
-    simpa using congrArg Subtype.val this
-  · right; right; left
-    have := e.injective (h.trans (by rw [← map_pow]))
-    simpa [pow_two] using congrArg Subtype.val this
-  · right; right; right
-    have := e.injective (h.trans (by rw [← map_pow]))
-    simpa [pow_succ, mul_assoc] using congrArg Subtype.val this
-
 theorem q8_of_sylow [Finite G] {K R P : Subgroup G} (hR : IsSylow2In R K) (hP : IsSylow2In P K)
     (e : Nonempty (↥P ≃* QuaternionGroup 2)) : Nonempty (↥R ≃* QuaternionGroup 2) := by
   obtain ⟨e⟩ := e
-  obtain ⟨x, -, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hR hP
+  obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hR hP
   exact ⟨(Subgroup.equivMapOfInjective R (MulAut.conj x).toMonoidHom (MulAut.conj x).injective).trans
     ((MulEquiv.subgroupCongr hx).trans e)⟩
 
@@ -153,8 +130,8 @@ theorem inv_cases_of_mem_sup_inf_W (hΩ : HypOmegaGen Ω) {K J : Subgroup G} {t 
   subst hρa'
   obtain ⟨eK⟩ := hq8K R₁ hR₁
   obtain ⟨eJ⟩ := hq8J R₂ hR₂
-  have e1 : wK * wK = t := T7A.sq_eq_of_orderOf_four hz hwKK oK
-  have e2 : wJ * wJ = t := T7A.sq_eq_of_orderOf_four hzJ hwJJ oJ
+  have e1 : wK * wK = t := U4.mul_self_eq_of_orderOf_four hz hwKK oK
+  have e2 : wJ * wJ = t := U4.mul_self_eq_of_orderOf_four hzJ hwJJ oJ
   have ht2 : t * t = 1 := hz.sq
   have ht1 : t ≠ 1 := hz.ne_one
   have hρK : ρ ∈ K := hR₁.1 hρ
@@ -177,8 +154,8 @@ theorem inv_cases_of_mem_sup_inf_W (hΩ : HypOmegaGen Ω) {K J : Subgroup G} {t 
         _ = (ρ * wJ) * ρ' := by rw [hc ρ hρ wJ hwJ]
         _ = ρ * (wJ * ρ') := by group
     exact mul_left_cancel h2
-  have hρc := sq_cases_of_cyc e1 ht2 (eq_of_comm_q8 eK hwK hρ (by rw [e1]; exact ht1) c1)
-  have hρ'c := sq_cases_of_cyc e2 ht2 (eq_of_comm_q8 eJ hwJ hρ' (by rw [e2]; exact ht1) c2)
+  have hρc := sq_cases_of_cyc e1 ht2 (mem_zpowers_of_comm eK hwK hρ (by rw [e1]; exact ht1) c1)
+  have hρ'c := sq_cases_of_cyc e2 ht2 (mem_zpowers_of_comm eJ hwJ hρ' (by rw [e2]; exact ht1) c2)
   have hcomm : ρ * ρ' = ρ' * ρ := hc ρ hρ ρ' hρ'
   have hsqa : (ρ * ρ') * (ρ * ρ') = (ρ * ρ) * (ρ' * ρ') := by
     calc (ρ * ρ') * (ρ * ρ') = ρ * (ρ' * ρ) * ρ' := by group
@@ -231,11 +208,11 @@ theorem centralizersPrinted_of_adapted (hP : Q3CL.PartIHypG Ω)
   · obtain ⟨wK, hwK, oK⟩ := exists_orderOf_four_of_mem_USet hΩ hq8 hKW
     have hwKK : wK ∈ K := (inf_le_left : K ⊓ W ≤ K) hwK
     have hwKW : wK ∈ W := (inf_le_right : K ⊓ W ≤ W) hwK
-    have e1 : wK * wK = t := T7A.sq_eq_of_orderOf_four hd.hz hwKK oK
+    have e1 : wK * wK = t := U4.mul_self_eq_of_orderOf_four hd.hz hwKK oK
     have htW : t ∈ W := e1 ▸ W.mul_mem hwKW hwKW
     have hzJ : IsUniqueInvolution J t := isUniqueInvolution_of_mem_twinSet hd.hz hJt
     have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP hW
-    obtain ⟨ρJ, hρJ⟩ := Q3.TL4.exists_rep_of_involution_mem_gen c hP.cls hJt.1 hzJ htW
+    obtain ⟨ρJ, hρJ⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hJt.1 hzJ htW
     obtain ⟨wJ, hwJ, oJ⟩ := Q3T8.Asc77.C22G.exists_orderOf_four_mem_inf_W c ρJ
     rw [hρJ] at hwJ
     have hwJJ : wJ ∈ J := hwJ.1

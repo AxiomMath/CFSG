@@ -36,17 +36,4 @@ theorem conj_pairClosure_le {P N Y : Subgroup Q} (hN : N ≤ Subgroup.normalizer
     rw [e]
     exact hmem
 
-theorem le_or_le_of_subset_union {Y M₁ M₂ : Subgroup Q}
-    (h : (Y : Set Q) ⊆ (M₁ : Set Q) ∪ (M₂ : Set Q)) : Y ≤ M₁ ∨ Y ≤ M₂ := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨h1, h2⟩ := hcon
-  obtain ⟨y₁, hy₁, hy₁M⟩ := IsConcreteLE.not_le_iff_exists.1 h1
-  obtain ⟨y₂, hy₂, hy₂M⟩ := IsConcreteLE.not_le_iff_exists.1 h2
-  have hy₁' : y₁ ∈ M₂ := (h hy₁).resolve_left hy₁M
-  have hy₂' : y₂ ∈ M₁ := (h hy₂).resolve_right hy₂M
-  rcases h (Y.mul_mem hy₁ hy₂) with hm | hm
-  · exact hy₁M (by simpa using M₁.mul_mem hm (M₁.inv_mem hy₂'))
-  · exact hy₂M (by simpa using M₂.mul_mem (M₂.inv_mem hy₁') hm)
-
 end CFSG.StandardType.SylowPair

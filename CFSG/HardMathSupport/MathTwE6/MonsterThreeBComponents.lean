@@ -2,8 +2,12 @@ module
 
 public import CFSG.HardMathSupport.MathTwE6.MonsterThreeBIrr
 public import CFSG.HardMathSupport.MathTwE6.ExtraspecialComponentsApply
-public import Certificates.Certificate136201
 public import Certificates.Certificate136207
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Kernel.M3BSyl.Sylow
+import CFSG.Shared.Certificates.Kernel.M3BIrr
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,22 +24,11 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF (QQ tbL tbL_conj Q
   tbb₂_mem card_QQ not_three_pow_21_dvd factorization_tbL le_zpowers_of_le_CQ isAct_b₁ isAct_b₂)
 
 
-theorem conj_mem_zpowers {G : Type*} [Group G] {b w : G} (h : b⁻¹ * w * b ∈ Subgroup.zpowers w) :
-    ∀ g ∈ Subgroup.zpowers w, b⁻¹ * g * b ∈ Subgroup.zpowers w := by
-  rintro _ ⟨k, rfl⟩
-  have e : b⁻¹ * w ^ k * b = (b⁻¹ * w * b) ^ k := by
-    have := conj_zpow (a := b⁻¹) (b := w) (i := k)
-    rw [inv_inv] at this
-    exact this.symm
-  simp only
-  rw [e]
-  exact zpow_mem h k
-
 theorem tbL_le_normalizer_zpowers :
     tbL ≤ Subgroup.normalizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat) := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro b hb
-  refine mem_normalizer_of_conj ?_
+  refine StandardType.mem_normalizer_of_forall_conj_mem ?_
   refine conj_mem_of_mem_closure (S := {tbb₁, tbb₂} ∪ Set.range tbq) ?_ hb
   rintro b' ((rfl | rfl) | ⟨j, rfl⟩)
   · refine conj_mem_zpowers ?_
@@ -58,13 +51,13 @@ theorem components_dvd_card_mulAut (hirr : irrCheck () = true)
       CFSG.Open.IsComponentOf J
         (Subgroup.centralizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat)) →
       9 ∣ (Subgroup.center J).index → 3 ^ 12 ∣ Nat.card (MulAut J) := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hcardG : Nat.card Gmat = CFSG.Open.monsterOrder := CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder
   have hLQ : tbL ≤ Subgroup.normalizer (QQ : Set Gmat) := fun b hb =>
-    mem_normalizer_of_conj (tbL_conj b hb)
+    StandardType.mem_normalizer_of_forall_conj_mem (tbL_conj b hb)
   have hLX : tbL ≤ Subgroup.normalizer
       (Subgroup.centralizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat) : Set Gmat) :=
-    fun b hb => CFSG.HardMathSupport.MathTwE6.mem_normalizer_centralizer
+    fun b hb => mem_normalizer_centralizer_of_mem
       (tbL_le_normalizer_zpowers hb)
   have hL3 : (Nat.card Gmat).factorization 3 ≤ (Nat.card tbL).factorization 3 := by
     rw [factorization_tbL hsyl]
@@ -93,7 +86,7 @@ theorem components_dvd_card_mulAut_of_certificates :
       CFSG.Open.IsComponentOf J
         (Subgroup.centralizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat)) →
       9 ∣ (Subgroup.center J).index → 3 ^ 12 ∣ Nat.card (MulAut J) :=
-  components_dvd_card_mulAut Certificates.certificate136207
-    Certificates.certificate136201
+  components_dvd_card_mulAut CertificateChecks.KernelM3BIrr.irrCheck_true
+    CFSG.KC.M3BS.m3bs_sylFact
 
 end CFSG.HardMathSupport.MathTwE6.M3BIrr

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HTup
 public import CFSG.RankThree.Chevalley.SteinbergBID4A2CharCentralizer
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HTits
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

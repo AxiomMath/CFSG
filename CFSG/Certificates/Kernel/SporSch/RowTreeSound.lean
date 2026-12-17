@@ -8,6 +8,7 @@ import Aesop.BuiltinRules
 import Mathlib.Data.Nat.Basic
 import Mathlib.Tactic.Attr.Core
 import Mathlib.Tactic.ToAdditive
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -92,10 +93,6 @@ theorem reachK_succ (par : Nat → Nat) (f x : Nat) :
       · exact absurd (Nat.eq_of_beq_eq_true h) hx
     rw [this]
 
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
 variable {NW0 NW1 : Nat} {g0 g1 : Nat → Nat} {Row par lab : Nat → Nat} {D : Nat → Prop}
   {H : Nat → Nat → Nat} {TI : Nat → Nat → Nat}
 
@@ -114,7 +111,7 @@ theorem rows_sound {lab' : Nat → Nat} {c' : Nat} (h0 : NetOf NW0 g0) (h1 : Net
   have hR := andB_iff'.1 hroot
   have hroot' : Nat.shiftRight (Row 0) 4060 = 0 ∧
       ∀ y < 4060, ((Row 0).testBit y = true ↔ D (TI 0 y)) := by
-    refine ⟨beq_true hR.1, fun y hy => ?_⟩
+    refine ⟨Nat.eq_of_beq_eq_true hR.1, fun y hy => ?_⟩
     have := rngK_spec hR.2 y (Nat.zero_le _) (by omega)
     have hb' : bt (Row 0) y = Nat.beq (lab' y) c' := by
       revert this
@@ -127,7 +124,7 @@ theorem rows_sound {lab' : Nat → Nat} {c' : Nat} (h0 : NetOf NW0 g0) (h1 : Net
     induction f with
     | zero =>
       intro x _ hx
-      rw [beq_true hx]
+      rw [Nat.eq_of_beq_eq_true hx]
       exact hroot'
     | succ f ih =>
       intro x hxn hx
@@ -141,42 +138,42 @@ theorem rows_sound {lab' : Nat → Nat} {c' : Nat} (h0 : NetOf NW0 g0) (h1 : Net
         have hk := andB_iff'.1 (hrow x (Nat.pos_of_ne_zero hx0) hxn)
         rw [sB_eq, sB_eq] at hk
         have he := andB_iff'.1 hk.2
-        have hxr := beq_true he.1
+        have hxr := Nat.eq_of_beq_eq_true he.1
         have hT' := hT x (Nat.pos_of_ne_zero hx0) hxn
         refine ⟨hxr, fun y hy => ?_⟩
         have hb := he.2
         rw [hT' y hy]
         by_cases c1 : lab x = 1
         · rw [c1] at hb ⊢
-          have e := beq_true hb
+          have e := Nat.eq_of_beq_eq_true hb
           rw [fwd_spec h0 hH1 hpr e hy]
           exact hpy _ (hH1 y hy).1
         · have hb1 : Nat.beq (lab x) 1 = false := by
             cases h : Nat.beq (lab x) 1
             · rfl
-            · exact absurd (beq_true h) c1
+            · exact absurd (Nat.eq_of_beq_eq_true h) c1
           rw [hb1] at hb
           by_cases c2 : lab x = 2
           · rw [c2] at hb ⊢
-            have e := beq_true hb
+            have e := Nat.eq_of_beq_eq_true hb
             rw [fwd_spec h1 hH2 hpr e hy]
             exact hpy _ (hH2 y hy).1
           · have hb2 : Nat.beq (lab x) 2 = false := by
               cases h : Nat.beq (lab x) 2
               · rfl
-              · exact absurd (beq_true h) c2
+              · exact absurd (Nat.eq_of_beq_eq_true h) c2
             rw [hb2] at hb
             by_cases c3 : lab x = 3
             · rw [c3] at hb ⊢
-              have e := beq_true hb
+              have e := Nat.eq_of_beq_eq_true hb
               rw [bwd_spec h0 hxr e hy, hH3 y hy]
               exact hpy _ (h0.2.2.1 y hy)
             · have hb3 : Nat.beq (lab x) 3 = false := by
                 cases h : Nat.beq (lab x) 3
                 · rfl
-                · exact absurd (beq_true h) c3
+                · exact absurd (Nat.eq_of_beq_eq_true h) c3
               rw [hb3] at hb
-              have e := beq_true hb
+              have e := Nat.eq_of_beq_eq_true hb
               rw [bwd_spec h1 hxr e hy, hH4 (lab x) c1 c2 c3 y hy]
               exact hpy _ (h1.2.2.1 y hy)
   intro x hx
@@ -198,10 +195,10 @@ theorem fp_inj {F Lk Pk : Nat → Nat} {inS : Nat → Bool} {m n : Nat}
       have hstep : F (Lk j) < F (Lk (j + 1)) := by
         rcases hs with hs | hs
         · exfalso
-          have hb : Nat.blt (Nat.succ j) m = true := blt_iff.2 hj
+          have hb : Nat.blt (Nat.succ j) m = true := blt_eq_true.2 hj
           rw [hb] at hs
           exact absurd hs (by decide)
-        · exact blt_iff.1 hs
+        · exact blt_eq_true.1 hs
       rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h | h
       · exact lt_trans (ih h (by omega)) hstep
       · rw [h]
@@ -213,7 +210,7 @@ theorem fp_inj {F Lk Pk : Nat → Nat} {inS : Nat → Bool} {m n : Nat}
     · rw [hs] at h
       exact absurd h (by decide)
     · obtain ⟨h1, h2⟩ := andB_iff'.1 h
-      exact ⟨blt_iff.1 h1, beq_true h2⟩
+      exact ⟨blt_eq_true.1 h1, Nat.eq_of_beq_eq_true h2⟩
   obtain ⟨hx1, hx2⟩ := cov x hx hsx
   obtain ⟨hy1, hy2⟩ := cov y hy hsy
   rcases Nat.lt_trichotomy (Pk x) (Pk y) with h | h | h

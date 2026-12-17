@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPCitedL3RigidBeta
 import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

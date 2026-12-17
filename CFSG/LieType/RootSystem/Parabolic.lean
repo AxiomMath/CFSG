@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LieType.RootSystem.Form
-public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.Coxeter.Parabolic.Basic
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -41,11 +42,6 @@ theorem eq_single_of_sum_eq_one {v : I → ℤ} (h0 : 0 ≤ v) (h1 : ∑ k, v k 
     have h4 : 0 ≤ v k := h0 k
     rw [Pi.single_apply, ite_eq_right hk]
     omega
-
-theorem sum_smul_single (v : I → ℤ) : ∑ m, v m • Pi.single m (1 : ℤ) = v := by
-  conv_rhs => rw [← Finset.univ_sum_single v]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  rw [← Pi.single_smul, smul_eq_mul, mul_one]
 
 omit [DecidableEq I] in
 private theorem sum_sum_smul {ι : Type*} [Fintype ι] (c : ι → ℤ) (f : ι → I → ℤ) :
@@ -224,3 +220,34 @@ theorem exists_parabolic_of_support (J : Set I) (w : (coxeterMatrix hA).Group) (
     weylAction_simple_single, neg_neg]
 
 end CFSG.LieType.RootSystem
+
+end
+
+namespace CFSG.LieType.Chevalley.ExceptionalCover
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LieType.Ree.ReeTag.exists_orderOf_eq_card_sub_one [Finite K] : ∃ u : Kˣ, orderOf u = Nat.card K - 1 := by
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
+  exact ⟨g, by rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]⟩
+
+end CFSG.LieType.Chevalley.ExceptionalCover
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open Polynomial
+
+public theorem card_le_three_pow_of_injective {G α K : Type*} [Finite G] [Fintype α] [Field K]
+    (φ : G → α → K) (hφ : Function.Injective φ) (h3 : ∀ g a, φ g a ^ 3 = 1) :
+    Nat.card G ≤ 3 ^ Fintype.card α := by
+  classical
+  set S : Finset K := (nthRoots 3 (1 : K)).toFinset
+  have hS : S.card ≤ 3 := (Multiset.toFinset_card_le _).trans (card_nthRoots 3 1)
+  let ψ : G → (α → S) := fun g a =>
+    ⟨φ g a, by rw [Multiset.mem_toFinset, mem_nthRoots (by norm_num)]; exact h3 g a⟩
+  have hψ : Function.Injective ψ := fun g g' h =>
+    hφ (funext fun a => congrArg Subtype.val (congrFun h a))
+  calc Nat.card G ≤ Nat.card (α → S) := Nat.card_le_card_of_injective ψ hψ
+    _ = S.card ^ Fintype.card α := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_coe]
+    _ ≤ 3 ^ Fintype.card α := Nat.pow_le_pow_left hS _
+
+end CFSG.RankThree.PartTwo.Sec4

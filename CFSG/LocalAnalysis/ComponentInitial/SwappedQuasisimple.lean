@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -33,24 +34,6 @@ theorem conj_mem_conjSub {x : G} (hx : x ∈ A) : t⁻¹ * x * t ∈ conjSub t�
 
 theorem swapDiag_apply (hAB : ⁅A, conjSub t⁻¹ A⁆ = ⊥) (x : A) :
     swapDiag hAB x = x * (t⁻¹ * x * t) := rfl
-
-theorem commutatorElement_mul_mul_of_commute {a b z w : G} (hzb : Commute z b)
-    (hzw : Commute z w) (hwa : Commute w a) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ = a * (z * b) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by
-        group
-    _ = a * (b * z) * w * z⁻¹ * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzb.eq]
-    _ = a * b * (z * w * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * w * a⁻¹ * w⁻¹ * b⁻¹ := by rw [hzw.eq, mul_inv_cancel_right]
-    _ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [hwa.inv_right.eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutator_self_of_isQuasisimple {L : Subgroup G} (hL : CFSG.Assembly.IsQuasisimple L) :
-    ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.1
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
 
 theorem mem_of_mem_conjSub_of_mem_centralizer {z : G} (hz : z ∈ conjSub t⁻¹ A)
     (hzt : z ∈ centralizer ({t} : Set G)) : z ∈ A := by
@@ -90,7 +73,7 @@ theorem coe_sup_conjSub : ((A ⊔ conjSub t⁻¹ A : Subgroup G) : Set G) =
   exact (commute_of_commutator_conj_eq_bot hAB hx hy).symm
 
 theorem swapDiag_mem_sup (x : A) : swapDiag hAB x ∈ A ⊔ conjSub t⁻¹ A :=
-  mul_mem (mem_sup_left x.2) (mem_sup_right (conj_mem_conjSub x.2))
+  mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right (conj_mem_conjSub x.2))
 
 theorem swapDiag_mem_centralizer (ht : t⁻¹ = t) (x : A) :
     swapDiag hAB x ∈ centralizer ({t} : Set G) := by
@@ -141,7 +124,7 @@ theorem inf_centralizer_le_center :
   intro z hz
   obtain ⟨hzI, -⟩ := Subgroup.mem_inf.1 hz
   rw [Subgroup.mem_map]
-  refine ⟨⟨z, mem_sup_left (Subgroup.mem_inf.1 hzI).1⟩, ?_, rfl⟩
+  refine ⟨⟨z, Subgroup.mem_sup_left (Subgroup.mem_inf.1 hzI).1⟩, ?_, rfl⟩
   rw [Subgroup.mem_center_iff]
   intro w
   exact Subtype.ext (mem_centralizer_iff.1 (inf_le_centralizer_sup hAB hzI) w w.2)
@@ -159,13 +142,13 @@ theorem commutator_fixed_eq_range_swapDiag (ht : t⁻¹ = t) (hA : CFSG.Assembly
     obtain ⟨x₂, z₂, hz₂, rfl⟩ := exists_swapDiag_mul hAB ht hc₂.1 hc₂.2
     have hcz₁ := inf_le_centralizer_sup hAB hz₁.1
     have hcz₂ := inf_le_centralizer_sup hAB hz₂.1
-    rw [commutatorElement_mul_mul_of_commute
+    rw [commutatorElement_mul_mul
       (mem_centralizer_iff.1 hcz₁ _ (swapDiag_mem_sup hAB x₂)).symm
-      (mem_centralizer_iff.1 hcz₁ z₂ (mem_sup_left hz₂.1.1)).symm
+      (mem_centralizer_iff.1 hcz₁ z₂ (Subgroup.mem_sup_left hz₂.1.1)).symm
       (mem_centralizer_iff.1 hcz₂ _ (swapDiag_mem_sup hAB x₁)).symm]
     exact ⟨⁅x₁, x₂⁆, map_commutatorElement _ _ _⟩
   · calc (swapDiag hAB).range = ⁅(swapDiag hAB).range, (swapDiag hAB).range⁆ :=
-          (commutator_self_of_isQuasisimple (isQuasisimple_range_swapDiag hAB hA)).symm
+          (StandardType.commutator_self_eq_of_isQuasisimple (isQuasisimple_range_swapDiag hAB hA)).symm
       _ ≤ _ := commutator_mono hΔC hΔC
 
 theorem isComponentOf_fixed_iff [Finite G] (ht : t⁻¹ = t) (hA : CFSG.Assembly.IsQuasisimple A)
@@ -191,7 +174,7 @@ theorem isComponentOf_fixed_iff [Finite G] (ht : t⁻¹ = t) (hA : CFSG.Assembly
   rcases isComponentOf_eq_or_commute hQ hΔcomp with h | h
   · exact h
   · exfalso
-    have hQQ := commutator_self_of_isQuasisimple hQ.2.2
+    have hQQ := StandardType.commutator_self_eq_of_isQuasisimple hQ.2.2
     have hQΔ : Q ≤ (swapDiag hAB).range :=
       calc Q = ⁅Q, Q⁆ := hQQ.symm
         _ ≤ ⁅C, C⁆ := commutator_mono hQ.1 hQ.1
@@ -245,7 +228,7 @@ theorem swapped_quasisimple_fixed_central_product [Finite G] (ht : orderOf t = 2
       obtain ⟨x, z, hz, rfl⟩ := exists_swapDiag_mul hAB ht' hc.1 hc.2
       exact ⟨_, ⟨x, rfl⟩, z, hz, rfl⟩
     · rintro ⟨d, hd, z, hz, rfl⟩
-      exact mul_mem (hΔC hd) ⟨mem_sup_left (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hz).1).1,
+      exact mul_mem (hΔC hd) ⟨Subgroup.mem_sup_left (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hz).1).1,
         (Subgroup.mem_inf.1 hz).2⟩
   · have hlayer : CFSG.layer C = Δ.subgroupOf C := by
       have hset : {K : Subgroup C | CFSG.IsComponent K} = {Δ.subgroupOf C} := by

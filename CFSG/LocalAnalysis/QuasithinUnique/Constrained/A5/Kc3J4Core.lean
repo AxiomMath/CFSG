@@ -3,6 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Block
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -177,7 +179,7 @@ theorem kc3_core {G : Type} [Group G] [Finite G] {K L S₀ T₀ : Subgroup G}
   have hSK : S₀ ≤ Subgroup.normalizer (K : Set G) := hST.trans hTK
   set C : Subgroup G := K ⊓ Subgroup.centralizer (L : Set G) with hC
   have hSC : S₀ ≤ Subgroup.normalizer (C : Set G) := by
-    refine le_normalizer_of_conj_mem fun s hs c hc => ?_
+    refine le_normalizer_of_conj fun s hs c hc => ?_
     obtain ⟨hcK, hcC⟩ := hc
     refine ⟨(Subgroup.mem_normalizer_iff.1 (hSK hs) c).1 hcK, ?_⟩
     refine Subgroup.mem_centralizer_iff.2 ?_
@@ -197,7 +199,7 @@ theorem kc3_core {G : Type} [Group G] [Finite G] {K L S₀ T₀ : Subgroup G}
   set D : Subgroup G := K ⊓ Subgroup.centralizer ({y} : Set G) with hD
   set R : Subgroup G := pCoreOf 2 D with hR
   have hND : N ≤ D := le_inf hNK hNc
-  have hDN : D ≤ Subgroup.normalizer (N : Set G) := le_normalizer_of_conj_mem hKN
+  have hDN : D ≤ Subgroup.normalizer (N : Set G) := le_normalizer_of_conj hKN
   have hNR : N ≤ R := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hND hDN hN2
   have hRD : R ≤ D := CFSG.LieType.BorelTits.pCoreOf_le 2 D
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 D
@@ -229,7 +231,7 @@ theorem kc3_core {G : Type} [Group G] [Finite G] {K L S₀ T₀ : Subgroup G}
       _ = (s * y * s⁻¹) * (s * d * s⁻¹) := by group
       _ = y * (s * d * s⁻¹) := by rw [h2]
   have hSR : S₀ ≤ Subgroup.normalizer (R : Set G) := by
-    refine le_normalizer_of_conj_mem fun s hs r hr => ?_
+    refine le_normalizer_of_conj fun s hs r hr => ?_
     let f : G ≃* G := MulAut.conj s
     have hDf : D.map f.toMonoidHom = D := by
       apply le_antisymm

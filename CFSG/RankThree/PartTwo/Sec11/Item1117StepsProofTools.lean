@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ProofBasic
 public import CFSG.RankThree.PartTwo.Sec11.RFactsK
+import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 
 public section
 
@@ -42,7 +43,7 @@ theorem false_of_commutator_le_closure_c_d (h45 : Sec4.Item4_5) (h113 : Item113)
     rintro y (rfl | rfl)
     · exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) h.c_mem_zpowers_s
     · exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))
-        (Item1117Proof.d_mem_zpowers_x h)
+        (Item1115Proof.d_mem_zpowers_x h)
   have hgV : g ∈ Subgroup.normalizer
       ((Subgroup.closure ({s, x} : Set G) : Subgroup G) : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun v hv => ?_

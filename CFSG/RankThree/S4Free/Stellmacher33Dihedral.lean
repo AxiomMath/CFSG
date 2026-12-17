@@ -2,6 +2,10 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import TauCeti.Algebra.Group.Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,58 +15,12 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj_iff {H : Subgroup G} {u x : G} :
-    x ∈ H.map (MulAut.conj u).toMonoidHom ↔ u⁻¹ * x * u ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [mul_assoc] using hh
-  · intro hx
-    exact ⟨u⁻¹ * x * u, hx, by simp [mul_assoc]⟩
-
-theorem conj_mem_map_conj {H : Subgroup G} {u h : G} (hh : h ∈ H) :
-    u * h * u⁻¹ ∈ H.map (MulAut.conj u).toMonoidHom :=
-  ⟨h, hh, rfl⟩
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {u : G}
-    (hu : u ∈ normalizer (H : Set G)) : H.map (MulAut.conj u).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj_iff]
-  constructor
-  · intro hx
-    have := (mem_normalizer_iff.mp hu (u⁻¹ * x * u)).mp hx
-    simpa [mul_assoc] using this
-  · intro hx
-    have := (mem_normalizer_iff.mp (inv_mem hu) x).mp hx
-    simpa [mul_assoc] using this
-
-theorem map_conj_inf (H K : Subgroup G) (u : G) :
-    (H ⊓ K).map (MulAut.conj u).toMonoidHom =
-      H.map (MulAut.conj u).toMonoidHom ⊓ K.map (MulAut.conj u).toMonoidHom :=
-  map_inf_eq _ _ _ (MulAut.conj u).injective
-
-theorem map_conj_map_conj (H : Subgroup G) (u v : G) :
-    (H.map (MulAut.conj u).toMonoidHom).map (MulAut.conj v).toMonoidHom =
-      H.map (MulAut.conj (v * u)).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem le_normalizer_of_forall_conj_mem {H K : Subgroup G}
-    (hK : ∀ g ∈ K, ∀ x ∈ H, g * x * g⁻¹ ∈ H) : K ≤ normalizer (H : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => hK g hg x hx, fun hx => ?_⟩
-  have := hK g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem mem_normalizer_sup_zpowers {X : Subgroup G} {s g : G} (hg : g ∈ normalizer (X : Set G))
     (h₁ : g * s * g⁻¹ ∈ X ⊔ zpowers s) (h₂ : g⁻¹ * s * g ∈ X ⊔ zpowers s) :
     g ∈ normalizer ((X ⊔ zpowers s : Subgroup G) : Set G) := by
   have key : ∀ g' : G, g' ∈ normalizer (X : Set G) → g' * s * g'⁻¹ ∈ X ⊔ zpowers s →
       X ⊔ zpowers s ≤ (X ⊔ zpowers s).comap (MulAut.conj g').toMonoidHom := fun g' hg' hs =>
-    sup_le (fun y hy => mem_sup_left ((mem_normalizer_iff.mp hg' y).mp hy)) (zpowers_le.mpr hs)
+    sup_le (fun y hy => Subgroup.mem_sup_left ((mem_normalizer_iff.mp hg' y).mp hy)) (zpowers_le.mpr hs)
   rw [mem_normalizer_iff]
   intro x
   refine ⟨fun hx => key g hg h₁ hx, fun hx => ?_⟩
@@ -70,13 +28,6 @@ theorem mem_normalizer_sup_zpowers {X : Subgroup G} {s g : G} (hg : g ∈ normal
   have := key g⁻¹ (inv_mem hg) h₂' hx
   change g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ ∈ X ⊔ zpowers s at this
   simpa [mul_assoc] using this
-
-theorem mem_of_odd_pow_mem {K : Subgroup G} {g : G} {k m : ℕ} (hk : g ^ 2 ^ k = 1) (hm : Odd m)
-    (hgm : g ^ m ∈ K) : g ∈ K := by
-  obtain ⟨i, j, hij⟩ := TauCeti.exists_zpow_mul_zpow_eq_of_coprime (G := G)
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm))
-  rw [← hij g, hk, one_zpow, one_mul]
-  exact zpow_mem hgm j
 
 def fixMod (K N : Subgroup G) (hN : K ≤ normalizer (N : Set G)) (c : G) : Subgroup G where
   carrier := {g | g ∈ K ∧ c⁻¹ * (g * c * g⁻¹) ∈ N}
@@ -199,20 +150,20 @@ include h
 theorem u_mem_normalizer_P : u ∈ normalizer (P : Set G) := h.L_le_normalizer_P h.u_mem
 
 theorem map_conj_P : P.map (MulAut.conj u).toMonoidHom = P :=
-  map_conj_eq_of_mem_normalizer h.u_mem_normalizer_P
+  map_conj_eq_of_mem_normalizer' h.u_mem_normalizer_P
 
 theorem u_mul_u_mem_normalizer_W : u * u ∈ normalizer (W : Set G) :=
   h.P_le_normalizer_W h.u_mul_u_mem
 
 theorem map_conj_Wu : (Wu W u).map (MulAut.conj u).toMonoidHom = W := by
-  rw [Wu, map_conj_map_conj]
-  exact map_conj_eq_of_mem_normalizer h.u_mul_u_mem_normalizer_W
+  rw [Wu, Subgroup.map_conj_map_conj]
+  exact map_conj_eq_of_mem_normalizer' h.u_mul_u_mem_normalizer_W
 
 theorem P_le_normalizer_Wu : P ≤ normalizer (Wu W u : Set G) := by
   intro p hp
   rw [mem_normalizer_iff]
   intro x
-  rw [Wu, mem_map_conj_iff, mem_map_conj_iff]
+  rw [Wu, mem_map_conj_iff', mem_map_conj_iff']
   have hp' : u⁻¹ * p * u ∈ P := by
     have hu := h.u_mem_normalizer_P
     have := (mem_normalizer_iff''.mp hu p).mp hp
@@ -224,10 +175,10 @@ theorem P_le_normalizer_Wu : P ≤ normalizer (Wu W u : Set G) := by
   exact key
 
 theorem map_conj_A : (A W P).map (MulAut.conj u).toMonoidHom = B W P u := by
-  rw [A, map_conj_inf, h.map_conj_P]
+  rw [A, burnsideJ4NP_map_conj_inf, h.map_conj_P]
 
 theorem map_conj_B : (B W P u).map (MulAut.conj u).toMonoidHom = A W P := by
-  rw [B, map_conj_inf, h.map_conj_Wu, h.map_conj_P]
+  rw [B, burnsideJ4NP_map_conj_inf, h.map_conj_Wu, h.map_conj_P]
 
 theorem elemAb_Wu : CFSG.Open.IsElemAbelian 2 (Wu W u) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
@@ -314,7 +265,7 @@ theorem comm_P_W_mem_A {x w : G} (hx : x ∈ P) (hw : w ∈ W) : w * x * w⁻¹ 
 
 theorem comm_P_Wu_mem_B {x w : G} (hx : x ∈ P) (hw : w ∈ Wu W u) :
     w * x * w⁻¹ * x⁻¹ ∈ B W P u := by
-  have hwL : w ∈ L := h.sup_eq ▸ mem_sup_right hw
+  have hwL : w ∈ L := h.sup_eq ▸ Subgroup.mem_sup_right hw
   refine ⟨?_, ?_⟩
   · have h1 : x * w⁻¹ * x⁻¹ ∈ Wu W u :=
       (mem_normalizer_iff.mp (h.P_le_normalizer_Wu hx) w⁻¹).mp (inv_mem hw)
@@ -323,31 +274,31 @@ theorem comm_P_Wu_mem_B {x w : G} (hx : x ∈ P) (hw : w ∈ Wu W u) :
     exact P.mul_mem h1 (inv_mem hx)
 
 theorem W_le_normalizer_X : W ≤ normalizer (X W P u : Set G) := by
-  refine le_normalizer_of_forall_conj_mem (fun w hw x hx => ?_)
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun w hw x hx => ?_)
   have hsub : X W P u ≤ (X W P u).comap (MulAut.conj w).toMonoidHom := by
     refine sup_le (fun a ha => ?_) (fun b hb => ?_)
     · change w * a * w⁻¹ ∈ X W P u
       rw [h.comm_W hw ha.1, mul_inv_cancel_right]
-      exact mem_sup_left ha
+      exact Subgroup.mem_sup_left ha
     · change w * b * w⁻¹ ∈ X W P u
       have hc := h.comm_P_W_mem_A (CFSG.RankThree.S4Free.Stell33.LCfgCore.B_le_P hb) hw
       have : w * b * w⁻¹ = (w * b * w⁻¹ * b⁻¹) * b := by group
       rw [this]
-      exact mul_mem (mem_sup_left hc) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hb)
   exact hsub hx
 
 theorem Wu_le_normalizer_X : Wu W u ≤ normalizer (X W P u : Set G) := by
-  refine le_normalizer_of_forall_conj_mem (fun w hw x hx => ?_)
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward (fun w hw x hx => ?_)
   have hsub : X W P u ≤ (X W P u).comap (MulAut.conj w).toMonoidHom := by
     refine sup_le (fun a ha => ?_) (fun b hb => ?_)
     · change w * a * w⁻¹ ∈ X W P u
       have hc := h.comm_P_Wu_mem_B (CFSG.RankThree.S4Free.Stell33.LCfgCore.A_le_P ha) hw
       have : w * a * w⁻¹ = (w * a * w⁻¹ * a⁻¹) * a := by group
       rw [this]
-      exact mul_mem (mem_sup_right hc) (mem_sup_left ha)
+      exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left ha)
     · change w * b * w⁻¹ ∈ X W P u
       rw [h.comm_Wu hw hb.1, mul_inv_cancel_right]
-      exact mem_sup_right hb
+      exact Subgroup.mem_sup_right hb
   exact hsub hx
 
 theorem L_le_normalizer_X : L ≤ normalizer (X W P u : Set G) := by
@@ -519,12 +470,12 @@ theorem mem_D_of_comm_mem_D {x : G} (hx : x ∈ X W P u)
     · have e : u * a * u⁻¹ = (u * a * u⁻¹ * a⁻¹) * a := by group
       rw [e]
       exact mul_mem (CFSG.RankThree.S4Free.Stell33.LCfgCore.D_le_A hcu) ha
-    · have := conj_mem_map_conj (u := u) ha
+    · have := CGT.Foote81L6.TStruct.conj_mem_map_conj (g := u) ha
       rwa [h.map_conj_A] at this
   have hub : u * b * u⁻¹ ∈ D W P u := by
     have hcu := LCfgCore.comm_mem_D_symm (hLb h.u_mem).2
     refine ⟨?_, ?_⟩
-    · have := conj_mem_map_conj (u := u) hb
+    · have := CGT.Foote81L6.TStruct.conj_mem_map_conj (g := u) hb
       rwa [h.map_conj_B] at this
     · have e : u * b * u⁻¹ = (u * b * u⁻¹ * b⁻¹) * b := by group
       rw [e]
@@ -552,7 +503,7 @@ theorem sup_zpowers_eq {v : G} (hv : v ∈ W) (hvA : v ∉ A W P) :
   have hne : (A W P).relIndex (A W P ⊔ zpowers v) ≠ 1 := by
     rw [Ne, relIndex_eq_one]
     intro hle'
-    exact hvA (hle' (mem_sup_right (mem_zpowers v)))
+    exact hvA (hle' (Subgroup.mem_sup_right (mem_zpowers v)))
   have h2 : (A W P ⊔ zpowers v).relIndex W = 1 := by
     rcases Nat.eq_zero_or_pos ((A W P ⊔ zpowers v).relIndex W) with h0 | hpos
     · rw [h0, mul_zero] at hmul
@@ -617,7 +568,7 @@ theorem A_le_sup_of_not_le [Finite G] {V : Subgroup G} (hVW : V ≤ W)
     exact inv_mem hkD
   have hcard := card_le_of_hom_mod LCfgCore.D_le_B hDA'
     (fun g hg d hd => by rw [h.conj_D hd (h.X_le_L (CFSG.RankThree.S4Free.Stell33.LCfgCore.A_le_X (hA'A hg)))]; exact hd)
-    (fun b => v * b * v⁻¹ * b⁻¹) (fun b hb => mem_sup_left (hcV b hb)) hmul
+    (fun b => v * b * v⁻¹ * b⁻¹) (fun b hb => Subgroup.mem_sup_left (hcV b hb)) hmul
     (fun b hb hbD => h.mem_D_of_comm_mem_D (CFSG.RankThree.S4Free.Stell33.LCfgCore.B_le_X hb)
       (fun g hg => LCfgCore.comm_mem_D_symm ((h.L_le_commD_of_B hb hvW hvA hbD) hg).2))
   rw [Subgroup.eq_of_le_of_card_ge hA'A (h.card_A_eq_card_B.le.trans hcard)]
@@ -636,7 +587,7 @@ theorem exists_mem_not_mem_A : ∃ w ∈ W, w ∉ A W P := by
   omega
 
 theorem rot_mem_L {w : G} (hw : w ∈ W) : rot w u ∈ L :=
-  L.mul_mem (h.W_le hw) (h.Wu_le_L (conj_mem_map_conj hw))
+  L.mul_mem (h.W_le hw) (h.Wu_le_L (CGT.Foote81L6.TStruct.conj_mem_map_conj hw))
 
 theorem conj_rot {w : G} (hw : w ∈ W) : w * rot w u * w⁻¹ = (rot w u)⁻¹ := by
   have hww := h.mul_self_eq_one hw
@@ -656,8 +607,8 @@ theorem rot_mul {w : G} (hw : w ∈ W) : rot w u * w = w * (rot w u)⁻¹ := by
 theorem L_le_sup_rot {w : G} (hw : w ∈ W) (hwA : w ∉ A W P) :
     L ≤ X W P u ⊔ zpowers w ⊔ zpowers (rot w u) := by
   have hwT : w ∈ X W P u ⊔ zpowers w ⊔ zpowers (rot w u) :=
-    mem_sup_left (mem_sup_right (mem_zpowers w))
-  have hcT : rot w u ∈ X W P u ⊔ zpowers w ⊔ zpowers (rot w u) := mem_sup_right (mem_zpowers _)
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers w))
+  have hcT : rot w u ∈ X W P u ⊔ zpowers w ⊔ zpowers (rot w u) := Subgroup.mem_sup_right (mem_zpowers _)
   have hXT : X W P u ≤ X W P u ⊔ zpowers w ⊔ zpowers (rot w u) := le_sup_left.trans le_sup_left
   have hW : W ≤ X W P u ⊔ zpowers w ⊔ zpowers (rot w u) := by
     refine le_trans (le_of_eq (h.sup_zpowers_eq hw hwA).symm) (sup_le (CFSG.RankThree.S4Free.Stell33.LCfgCore.A_le_X.trans hXT) ?_)
@@ -698,21 +649,21 @@ theorem exists_odd_pow_rot_mem_X {w : G} (hw : w ∈ W) (hwA : w ∉ A W P) :
     · rw [zpowers_le]
       refine mem_normalizer_sup_zpowers (h.L_le_normalizer_X hwL) ?_ ?_
       · rw [hsq]
-        exact mem_sup_right (inv_mem (mem_zpowers _))
+        exact Subgroup.mem_sup_right (inv_mem (mem_zpowers _))
       · have hsq' := hsq
         rw [hwi] at hsq' ⊢
         rw [hsq']
-        exact mem_sup_right (inv_mem (mem_zpowers _))
+        exact Subgroup.mem_sup_right (inv_mem (mem_zpowers _))
     · rw [zpowers_le]
       refine mem_normalizer_sup_zpowers (h.L_le_normalizer_X hcL) ?_ ?_
       · rw [show c * c ^ 2 * c⁻¹ = c ^ 2 by simp [sq, mul_assoc]]
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
       · rw [show c⁻¹ * c ^ 2 * c = c ^ 2 by simp [sq]]
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
   have hF : L ≤ fixMod L E hEn w := by
     refine hgen.trans (sup_le (sup_le ?_ ?_) ?_)
     · intro x hx
-      refine ⟨h.X_le_L hx, mem_sup_left ?_⟩
+      refine ⟨h.X_le_L hx, Subgroup.mem_sup_left ?_⟩
       have h1 : w⁻¹ * x * w⁻¹⁻¹ ∈ X W P u :=
         (mem_normalizer_iff.mp (h.L_le_normalizer_X (inv_mem hwL)) x).mp hx
       have e : w⁻¹ * (x * w * x⁻¹) = (w⁻¹ * x * w⁻¹⁻¹) * x⁻¹ := by group
@@ -723,7 +674,7 @@ theorem exists_odd_pow_rot_mem_X {w : G} (hw : w ∈ W) (hwA : w ∉ A W P) :
       rw [mul_inv_cancel_right, inv_mul_cancel]
       exact one_mem _
     · rw [zpowers_le]
-      refine ⟨hcL, mem_sup_right ?_⟩
+      refine ⟨hcL, Subgroup.mem_sup_right ?_⟩
       have e : w⁻¹ * (c * w * c⁻¹) = (c ^ 2)⁻¹ := by
         rw [hcw]
         simp [sq, mul_assoc]
@@ -866,9 +817,9 @@ theorem P_le_X [Finite G] (hL : ¬ IsPGroup 2 L) : P ≤ X W P u := by
   have hwY : w ∈ normalizer ((X W P u ⊔ zpowers c : Subgroup G) : Set G) := by
     refine mem_normalizer_sup_zpowers (h.L_le_normalizer_X hwL) ?_ ?_
     · rw [hconj]
-      exact mem_sup_right (inv_mem (mem_zpowers c))
+      exact Subgroup.mem_sup_right (inv_mem (mem_zpowers c))
     · rw [show w⁻¹ * c * w = w * c * w⁻¹ by rw [hwi], hconj]
-      exact mem_sup_right (inv_mem (mem_zpowers c))
+      exact Subgroup.mem_sup_right (inv_mem (mem_zpowers c))
   have hpL : p ∈ (X W P u ⊔ zpowers c) ⊔ zpowers w := by
     have := hgen (h.P_le hp)
     rwa [sup_right_comm] at this
@@ -882,8 +833,8 @@ theorem P_le_X [Finite G] (hL : ¬ IsPGroup 2 L) : P ≤ X W P u := by
     exact hy
   rw [zpow_add, zpow_mul, zpow_two, hww, one_zpow, one_mul, zpow_one] at hyz
   have ht : c * y * c * y⁻¹ ∈ X W P u := by
-    refine hPY _ ?_ (mul_mem (mul_mem (mul_mem (mem_sup_right (mem_zpowers c)) hy)
-      (mem_sup_right (mem_zpowers c))) (inv_mem hy))
+    refine hPY _ ?_ (mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_right (mem_zpowers c)) hy)
+      (Subgroup.mem_sup_right (mem_zpowers c))) (inv_mem hy))
     have h1 : c * p * c⁻¹ * p⁻¹ ∈ P :=
       mul_mem ((mem_normalizer_iff.mp (h.L_le_normalizer_P hcL) p).mp hp) (inv_mem hp)
     have e : c * p * c⁻¹ * p⁻¹ = c * y * c * y⁻¹ := by

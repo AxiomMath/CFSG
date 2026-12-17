@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8Bend
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,9 +16,6 @@ open scoped MatrixGroups
 section Member
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
-
-private theorem sl2Three_sq_eq_one : ∀ y : SL(2, ZMod 3), y * y = 1 → y = 1 ∨ y = -1 := by
-  decide +kernel
 
 private theorem odd_orderOf_oddCore {Y : Type} [Group Y] [Finite Y]
     (a : classicalInvolutionOddCore Y) : Odd (orderOf a) :=
@@ -53,7 +51,7 @@ theorem IsClassicalMember3.eq_of_sq_eq_one (hK : Q3.IsClassicalMember3 K z) {u v
       rw [← map_mul, ← map_mul]
       have : (⟨w, hw⟩ : ↥K) * ⟨w, hw⟩ = 1 := Subtype.ext (by simpa using hw2)
       rw [this, map_one, map_one]
-    rcases sl2Three_sq_eq_one _ hsq with h | h
+    rcases eq_of_mul_self _ hsq with h | h
     · exfalso
       have h1 : mk ⟨w, hw⟩ = 1 := by
         apply e.injective
@@ -129,20 +127,11 @@ section Nilpotent
 
 variable {G : Type} [Group G]
 
-theorem comm_of_sq_eq_one {G : Type} [Group G] {Z : Subgroup G} (hZsq : ∀ c ∈ Z, c * c = 1) :
-    ∀ c₁ ∈ Z, ∀ c₂ ∈ Z, c₁ * c₂ = c₂ * c₁ := by
-  intro c₁ h₁ c₂ h₂
-  have h12 := hZsq _ (Z.mul_mem h₁ h₂)
-  have e1 : c₁⁻¹ = c₁ := inv_eq_of_mul_eq_one_right (hZsq _ h₁)
-  have e2 : c₂⁻¹ = c₂ := inv_eq_of_mul_eq_one_right (hZsq _ h₂)
-  have : c₁ * c₂ = (c₁ * c₂)⁻¹ := (inv_eq_of_mul_eq_one_right h12).symm
-  rw [this, mul_inv_rev, e1, e2]
-
 theorem centralizes_of_ψ_nilpotent {Z : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
     (hZsq : ∀ c ∈ Z, c * c = 1) (hZnorm : ∀ c ∈ Z, x * c * x⁻¹ ∈ Z) (N : ℕ)
     (hN : ∀ c ∈ Z, (fun y : G => x * y * x⁻¹ * y⁻¹)^[N] c = 1) : ∀ c ∈ Z, x * c * x⁻¹ = c := by
   have hψZ : ∀ c ∈ Z, x * c * x⁻¹ * c⁻¹ ∈ Z := fun c hc => Z.mul_mem (hZnorm c hc) (Z.inv_mem hc)
-  have hcomm : ∀ c₁ ∈ Z, ∀ c₂ ∈ Z, c₁ * c₂ = c₂ * c₁ := comm_of_sq_eq_one hZsq
+  have hcomm : ∀ c₁ ∈ Z, ∀ c₂ ∈ Z, c₁ * c₂ = c₂ * c₁ := abelian_of_sq hZsq
   have hx3' : x * x * x = 1 := by
     calc x * x * x = x ^ 3 := (pow_three' x).symm
       _ = 1 := hx3
@@ -208,7 +197,7 @@ theorem IsClassicalMember3.centralizes_of_subnormal (hK : Q3.IsClassicalMember3 
     (hZsq : ∀ c ∈ Z, c * c = 1) (hZnorm : ∀ c ∈ Z, x * c * x⁻¹ ∈ Z) (hx : x ∈ K)
     (hx3 : x ^ 3 = 1) : ∀ c ∈ Z, x * c * x⁻¹ = c := by
   obtain ⟨m, hm⟩ := Q3T8.exists_iterate_comm_mem hK.subnormal hQ hx
-  have hKX : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hK.subnormal
+  have hKX : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hK.subnormal
   have hxz : x * z * x⁻¹ = z := by
     have := Subgroup.mem_centralizer_singleton_iff.mp (hKX hx)
     rw [this]
@@ -222,7 +211,7 @@ theorem IsClassicalMember3.centralizes_of_subnormal (hK : Q3.IsClassicalMember3 
       intro c hc
       rw [Function.iterate_succ_apply]
       exact ih _ (hψZ c hc)
-  have hcomm := comm_of_sq_eq_one hZsq
+  have hcomm := abelian_of_sq hZsq
   refine centralizes_of_ψ_nilpotent hx3 hZsq hZnorm (m + 1) (fun c hc => ?_)
   rw [Function.iterate_succ_apply']
   set u := (fun y : G => x * y * x⁻¹ * y⁻¹)^[m] c with hu

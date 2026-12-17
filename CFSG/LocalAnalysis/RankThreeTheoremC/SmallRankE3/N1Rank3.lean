@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +38,7 @@ theorem p65_primeCore_le_of_rank_three {p : ℕ} {P : Sylow p G} {M : Subgroup G
   obtain ⟨E, hEQ, hEa, hEc⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.exists_isElemAbelian_of_le_pRank hprime hQrk
   have hE3 : 3 ≤ Open.pRank p E :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian hprime le_rfl hEa hEc
+    GLTheoremA.S11.y10xE_le_pRank hprime le_rfl hEa hEc
   obtain ⟨U, hUE, hUa, hUc⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.exists_isElemAbelian_of_le_pRank
     hprime (k := 2) (by omega : 2 ≤ Open.pRank p E)
   refine p65_le_of_plane_centralizers_le hprime hUa hUc ?_
@@ -51,17 +54,13 @@ theorem p65_primeCore_le_of_rank_three {p : ℕ} {P : Sylow p G} {M : Subgroup G
       rw [mem_centralizer_singleton_iff]
       exact congrArg Subtype.val (hEa.1.is_comm.comm ⟨e, he⟩ ⟨u, huE⟩)
 
-private theorem p65r3_le_pRank (hp : p.Prime) {E H : Subgroup G} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ Open.pRank p H :=
-  CFSG.SectionRank.le_pRank hp.one_lt hEH hE hk
-
 private theorem p65r3_normalizer_zpowers_le (hS : Sit G p P M) {y : G} (hyM : y ∈ M)
     (hyo : orderOf y = p) {E : Subgroup G} (hEM : E ≤ M) (hE : IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 3) (hEy : E ≤ centralizer ({y} : Set G)) :
     normalizer ((zpowers y : Subgroup G) : Set G) ≤ M := by
   have hprime := hS.prime
   have : Fact p.Prime := ⟨hprime⟩
-  have hE3 : 3 ≤ Open.pRank p E := p65r3_le_pRank hprime le_rfl hE hEc
+  have hE3 : 3 ≤ Open.pRank p E := RankFourTheoremC.PEmpty.p65r3_le_pRank hprime le_rfl hE hEc
   have hCM : centralizer ({y} : Set G) ≤ M :=
     hS.centralizer_le_of_pRank hyM hyo
       (hE3.trans (CFSG.SectionRank.pRank_mono hprime.one_lt (le_inf hEM hEy)))
@@ -69,10 +68,10 @@ private theorem p65r3_normalizer_zpowers_le (hS : Sit G p P M) {y : G} (hyM : y 
     RankThreeTheoremC.exists_sylow_le_of_isPGroup hprime hEy (elementary_isPGroup p E hE)
   have hSsyl : CFSG.ABGLocalTools.IsSylowOf p S (centralizer ({y} : Set G)) :=
     CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hSC, hSp, hSidx⟩
-  have hS3 : 3 ≤ Open.pRank p S := p65r3_le_pRank hprime hES hE hEc
+  have hS3 : 3 ≤ Open.pRank p S := RankFourTheoremC.PEmpty.p65r3_le_pRank hprime hES hE hEc
   have hSM : normalizer (S : Set G) ≤ M := hS.normalizer_le hSp (hSC.trans hCM) (by omega)
   exact (RankThreeTheoremC.le_sup_normalizer_of_isSylowOf
-    (RankThreeTheoremC.normalizer_zpowers_le_normalizer_centralizer y) hSsyl).trans (sup_le hCM hSM)
+    (normalizer_zpowers_le_normalizer_centralizer' y) hSsyl).trans (sup_le hCM hSM)
 
 private theorem p65r3_normalizer_le_of_le_elem (hS : Sit G p P M) {E S : Subgroup G}
     (hEM : E ≤ M) (hEa : IsElemAbelian p E) (hE3 : Nat.card E = p ^ 3) (hSE : S ≤ E)
@@ -84,7 +83,7 @@ private theorem p65r3_normalizer_le_of_le_elem (hS : Sit G p P M) {E S : Subgrou
   by_cases h2 : 2 ≤ Open.pRank p S
   · exact hS.normalizer_le hSp (hSE.trans hEM) h2
   · obtain ⟨k, hk⟩ := hSp.exists_card_eq
-    have hk1 : k ≤ Open.pRank p S := p65r3_le_pRank hprime le_rfl hSa hk
+    have hk1 : k ≤ Open.pRank p S := RankFourTheoremC.PEmpty.p65r3_le_pRank hprime le_rfl hSa hk
     have hne : S ≠ ⊥ := by
       rintro rfl
       obtain ⟨A, hAS, -, hAc⟩ := pRank_attained p ⊥ hS1
@@ -106,25 +105,6 @@ private theorem p65r3_normalizer_le_of_le_elem (hS : Sit G p P M) {E S : Subgrou
     rw [← hzp]
     exact p65r3_normalizer_zpowers_le hS (hEM (hSE y.2)) (orderOf_eq_prime hyp hyne) hEM hEa hE3
       fun e he => mem_centralizer_singleton_iff.2 (hEa.comm he (hSE y.2))
-
-private theorem p65r3_exists_mem_normalizer_not_mem {q : ℕ} [Fact q.Prime] {Q R : Subgroup G}
-    (hR : IsPGroup q R) (hQR : Q < R) : ∃ y ∈ R, y ∈ normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : Q.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hQR.ne ?_
-    exact le_antisymm hQR.le (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := R) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQR.le, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-private theorem p65r3_coprime_two_mul {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) (hfp : f ≠ p)
-    (hp : p.Prime) {E : Subgroup G} (hE : IsPGroup f E) : Nat.Coprime (Nat.card E) (2 * p) := by
-  have : Fact f.Prime := ⟨hf⟩
-  obtain ⟨k, hk⟩ := hE.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_left k (Nat.Coprime.mul_right
-    ((Nat.coprime_primes hf Nat.prime_two).2 hf2) ((Nat.coprime_primes hf hp).2 hfp))
 
 private theorem p65r3_normalizer_ne_top (hS : Sit G p P M) (hx : SmallRankPoint P M x)
     {W : Subgroup G} (hW1 : W ≠ ⊥) (hWM : W ≤ M) : normalizer (W : Set G) ≠ ⊤ := by
@@ -156,7 +136,7 @@ theorem p65_rankThree_applyAt (hK : KFactP65RankThreeAt G) (hS : Sit G p P M) (h
   have hpl := hS.plane hx hz
   have hBP : zpowers x ⊔ zpowers z ≤ (P : Subgroup G) := hpl.isIsolatedPlane.1
   have hQM : Q ≤ M := hS.le_of_plane_le hBP (hS.centralizer_plane_le hx hz) hQ hBQ
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
   have hcat : CatalogSimpleSections ↥(normalizer (W : Set G)) :=
     catalogSimpleSections_of_isKProper hS.setting.kProper _
       (p65r3_normalizer_ne_top hS hx hW1 hWM)
@@ -197,47 +177,12 @@ theorem p65_rank_three_enlargeAt (hK : KFactP65RankThreeAt G) (hS : Sit G p P M)
   have hBE : zpowers x ⊔ zpowers z ≤ normalizer ((Fs ⊓ normalizer (F : Set G) : Subgroup G) :
       Set G) := (le_inf hBFs (hBF.trans le_normalizer)).trans inf_normalizer_le_normalizer_inf
   refine ⟨Fs ⊓ normalizer (F : Set G), ?_, hEp, hBE,
-    hβ _ inf_le_right hBE (p65r3_coprime_two_mul hf hf2 hfp hprime hEp),
+    hβ _ inf_le_right hBE (RankFourTheoremC.PEmpty.p65r3_coprime_two_mul hf hf2 hfp hprime hEp),
     p65_primeCore_le_of_rank_three hS hx hz hQH hQp hQidx hrank hBQ⟩
-  obtain ⟨y, hyFs, hyN, hyF⟩ := p65r3_exists_mem_normalizer_not_mem hFs hFFs
+  obtain ⟨y, hyFs, hyN, hyF⟩ := kx_exists_mem_normalizer_not_mem_of_lt hFs hFFs
   refine lt_of_le_of_ne (le_inf hFFs.le le_normalizer) fun heq => hyF ?_
   rw [heq]
   exact ⟨hyFs, hyN⟩
-
-private theorem p65r3_exists_hom_extension {Γ Λ Q : Type*} [Group Γ] [Group Λ] [Group Q]
-    (D : Subgroup Γ) [D.Normal] (ι : Λ →* Γ) (ψ : Λ →* Q)
-    (hdec : ∀ m : Γ, ∃ d ∈ D, ∃ n : Λ, m = d * ι n) (hψ : ∀ u : Λ, ι u ∈ D → ψ u = 1) :
-    ∃ φ : Γ →* Q, ∀ n : Λ, φ (ι n) = ψ n := by
-  let q : Λ →* Γ ⧸ D := (QuotientGroup.mk' D).comp ι
-  have hq : Function.Surjective q := by
-    intro y
-    obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨d, hd, n, rfl⟩ := hdec m
-    refine ⟨n, ?_⟩
-    have h1 : ((d : Γ) : Γ ⧸ D) = 1 := (QuotientGroup.eq_one_iff d).2 hd
-    simp [q, QuotientGroup.mk_mul, h1]
-  have hker : q.ker ≤ ψ.ker := by
-    intro u hu
-    rw [MonoidHom.mem_ker] at hu ⊢
-    exact hψ u ((QuotientGroup.eq_one_iff _).1 hu)
-  refine ⟨(q.liftOfSurjective hq ⟨ψ, hker⟩).comp (QuotientGroup.mk' D), fun n => ?_⟩
-  exact q.liftOfRightInverse_comp_apply _ (Function.rightInverse_surjInv hq) ⟨ψ, hker⟩ n
-
-omit [Finite G] in
-private theorem p65r3_mem_of_coprime {H N : Subgroup G} (hNn : (N.subgroupOf H).Normal)
-    (hNp : (N.subgroupOf H).index = p) {g : G} (hgH : g ∈ H)
-    (hg : Nat.Coprime p (orderOf g)) : g ∈ N := by
-  have := hNn
-  have hcard : Nat.card (H ⧸ N.subgroupOf H) = p := hNp
-  have h1 : orderOf (QuotientGroup.mk' (N.subgroupOf H) ⟨g, hgH⟩) ∣ p := by
-    rw [← hcard]
-    exact orderOf_dvd_natCard _
-  have h2 : orderOf (QuotientGroup.mk' (N.subgroupOf H) ⟨g, hgH⟩) ∣ orderOf g := by
-    have h2' : orderOf (⟨g, hgH⟩ : H) = orderOf g := (Subgroup.orderOf_coe (⟨g, hgH⟩ : H)).symm
-    rw [← h2']
-    exact orderOf_map_dvd _ _
-  have h3 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hg) h2
-  exact mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 (orderOf_eq_one_iff.1 h3))
 
 private theorem p65r3_false_of_normal_index (hS : Sit G p P M) {H N Q : Subgroup G}
     (hdec : ∀ m ∈ M, ∃ d ∈ rankThreePrimeCore p M, ∃ n ∈ M ⊓ H, m = d * n)
@@ -328,7 +273,7 @@ theorem p65_false_of_isMaxAt (hK : KFactP65RankThreeAt G) (hS : Sit G p P M)
     obtain ⟨a, ha, ha1, b, hb, hb1, hab⟩ := hE Q₀ (hQ0Q.trans hQM) hQ0a hQ0c
     obtain ⟨g, hg, hga⟩ := hQ0g a ha ha1 b hb hb1
     have hQ0rk : 2 ≤ Open.pRank p Q₀ := by
-      have := p65r3_le_pRank hprime le_rfl hQ0a hQ0c
+      have := RankFourTheoremC.PEmpty.p65r3_le_pRank hprime le_rfl hQ0a hQ0c
       have := hS.p_ge
       omega
     have hQ0M : normalizer (Q₀ : Set G) ≤ M :=

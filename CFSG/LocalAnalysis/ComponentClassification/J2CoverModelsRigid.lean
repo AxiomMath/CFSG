@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsOuter
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Basic
+import Certificates.Kernel.J2Cover.M22Grp
 
 public section
 
@@ -29,11 +32,6 @@ variable {R : Type*} [Group R] (D : TwistData R)
 
 @[expose] def zPow (k : ZMod 2) : R := if k = 0 then 1 else D.z
 
-theorem zmod_two_cases (e : ZMod 2) : e = 0 ∨ e = 1 := by
-  fin_cases e
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem tauPow_zero (y : R) : tauPow D 0 y = y := by simp [tauPow]
 
 theorem tauPow_one (y : R) : tauPow D 1 y = D.τ y := by simp [tauPow]
@@ -43,41 +41,41 @@ theorem zPow_zero : zPow D 0 = 1 := by simp [zPow]
 theorem zPow_one : zPow D 1 = D.z := by simp [zPow]
 
 theorem tauPow_mul (e : ZMod 2) (a b : R) : tauPow D e (a * b) = tauPow D e a * tauPow D e b := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · simp only [tauPow_zero]
   · simp only [tauPow_one, map_mul]
 
 theorem tauPow_one_elt (e : ZMod 2) : tauPow D e 1 = 1 := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [tauPow_zero]
   · rw [tauPow_one, map_one]
 
 theorem tauPow_inv (e : ZMod 2) (a : R) : tauPow D e a⁻¹ = (tauPow D e a)⁻¹ := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · simp only [tauPow_zero]
   · simp only [tauPow_one, map_inv]
 
 theorem tauPow_add (e d : ZMod 2) (y : R) : tauPow D (e + d) y = tauPow D e (tauPow D d y) := by
-  rcases zmod_two_cases e with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
   · simp only [add_zero, tauPow_zero]
   · simp only [zero_add, tauPow_zero]
   · simp only [add_zero, tauPow_zero]
   · rw [show (1 : ZMod 2) + 1 = 0 by decide, tauPow_zero, tauPow_one, tauPow_one, D.τ_τ]
 
 theorem tauPow_zPow (e k : ZMod 2) : tauPow D e (zPow D k) = zPow D k := by
-  rcases zmod_two_cases e with rfl | rfl <;> rcases zmod_two_cases k with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl <;> rcases zmod2_cases k with rfl | rfl
   · rw [tauPow_zero]
   · rw [tauPow_zero]
   · rw [tauPow_one, zPow_zero, map_one]
   · rw [tauPow_one, zPow_one, D.τ_z]
 
 theorem zPow_mul_comm (k : ZMod 2) (a : R) : zPow D k * a = a * zPow D k := by
-  rcases zmod_two_cases k with rfl | rfl
+  rcases zmod2_cases k with rfl | rfl
   · rw [zPow_zero, one_mul, mul_one]
   · rw [zPow_one, D.z_mul]
 
 theorem zPow_add (k l : ZMod 2) : zPow D (k + l) = zPow D k * zPow D l := by
-  rcases zmod_two_cases k with rfl | rfl <;> rcases zmod_two_cases l with rfl | rfl
+  rcases zmod2_cases k with rfl | rfl <;> rcases zmod2_cases l with rfl | rfl
   · rw [add_zero, zPow_zero, one_mul]
   · rw [zero_add, zPow_zero, one_mul]
   · rw [add_zero, zPow_zero, mul_one]
@@ -228,13 +226,11 @@ theorem card_center_of_codes {G : Type*} [Group G] {n : ℕ} {mul : ℕ → ℕ 
   rw [this, Finset.card_insert_of_notMem (by simp [Fin.ext_iff]),
     Finset.card_insert_of_notMem (by simp [Fin.ext_iff]), Finset.card_pair (by simp [Fin.ext_iff])]
 
-theorem zmod_two_val_lt (e : ZMod 2) : e.val < 2 := ZMod.val_lt e
-
 @[expose] noncomputable def codeR (x : Rf) : ℕ := idx x.g + 128 * x.e.val
 
 theorem codeR_lt (x : Rf) : codeR x < 256 := by
   have := idx_lt x.g
-  have := zmod_two_val_lt x.e
+  have := zval_lt x.e
   rw [codeR]
   omega
 
@@ -337,7 +333,7 @@ theorem groupCheck_parts :
     centerOK 512 (mulT 0) = true ∧ rootCounts 512 (mulT 0) = [(0, 0), (48, 64), (56, 160)] ∧
     centerOK 512 (mulT 1) = true ∧
       rootCounts 512 (mulT 1) = [(16, 0), (96, 64), (40, 160)] := by
-  have h := groupCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.grpC
   simp only [groupCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -406,21 +402,21 @@ theorem codeT_div {ε : ZMod 2} (p : Teps ε) : codeT p / 256 = p.e.val := by
 
 theorem codeT_lt {ε : ZMod 2} (p : Teps ε) : codeT p < 512 := by
   have := codeR_lt p.x
-  have := zmod_two_val_lt p.e
+  have := zval_lt p.e
   rw [codeT]
   omega
 
 theorem codeR_tauPow {ε : ZMod 2} (e : ZMod 2) (y : Rf) :
     codeR (TwistExt.tauPow (tData ε) e y) =
       if e.val = 1 then tauC (codeR y) else codeR y := by
-  rcases TwistExt.zmod_two_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [TwistExt.tauPow_zero, ite_eq_right (by decide)]
   · rw [TwistExt.tauPow_one, ite_eq_left (by decide)]
     exact codeR_tauR y
 
 theorem codeR_mul_zPow {ε : ZMod 2} (k : ZMod 2) (r : Rf) :
     codeR (r * TwistExt.zPow (tData ε) k) = if k = 1 then mulR (codeR r) 128 else codeR r := by
-  rcases TwistExt.zmod_two_cases k with rfl | rfl
+  rcases zmod2_cases k with rfl | rfl
   · rw [TwistExt.zPow_zero, mul_one, ite_eq_right (by decide)]
   · rw [TwistExt.zPow_one, ite_eq_left rfl, codeR_mul,
       show (tData ε).z = CocExt.central from rfl, codeR_central]
@@ -430,9 +426,9 @@ theorem codeT_mul {ε : ZMod 2} (p q : Teps ε) : codeT (p * q) = mulT ε.val (c
     codeR_mul_zPow, codeR_mul, codeR_tauPow, val_add_two]
   have hε : (tData ε).ε = ε := rfl
   have hc : (ε * p.e * q.e = 1) = (ε.val = 1 ∧ p.e.val = 1 ∧ q.e.val = 1) := by
-    rcases TwistExt.zmod_two_cases ε with rfl | rfl <;>
-      rcases TwistExt.zmod_two_cases p.e with h1 | h1 <;>
-      rcases TwistExt.zmod_two_cases q.e with h2 | h2 <;> rw [h1, h2] <;> decide
+    rcases zmod2_cases ε with rfl | rfl <;>
+      rcases zmod2_cases p.e with h1 | h1 <;>
+      rcases zmod2_cases q.e with h2 | h2 <;> rw [h1, h2] <;> decide
   rw [hε]
   simp only [hc]
 

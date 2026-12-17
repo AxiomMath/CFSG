@@ -86,7 +86,7 @@ theorem transport (c : CE G M J) (g : G) :
           rw [mem_rightConjugate_iff, e]
           exact hm
         have h2 := hn h1
-        rw [mem_normalizer_rightConjugate, e] at h2
+        rw [ComponentClassification.Asc76.Sec5.mem_normalizer_rightConjugate, e] at h2
         exact h2 }
 
 end CE

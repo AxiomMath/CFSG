@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918M0
 public import CFSG.Quasithin.Background.F918N2
 public import CFSG.Quasithin.Background.F918N6
 public import CFSG.Quasithin.EmptyFaithful.S153ZE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,25 +30,25 @@ theorem z35_split_sum (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (htT : t ∈ Tb)
     · exact h1
     · have := (stabSub Vb).mul_mem ht h1
       rwa [mul_inv_cancel_left] at this
-  have hmapt : Vb.map t.toMonoidHom ≠ Vb := fun he => htn (mem_stabSub_iff_map_eq.2 he)
+  have hmapt : Vb.map t.toMonoidHom ≠ Vb := fun he => htn (StabLat.mem_stabSub_iff_map.2 he)
   have hsum : Vb ⊔ Vb.map t.toMonoidHom = ⊤ := by
     rw [eq_top_iff, ← h.gen]
     refine iSup₂_le fun s hs => ?_
     rcases hsplit s hs with h1 | h1
-    · rw [mem_stabSub_iff_map_eq.1 h1]
+    · rw [StabLat.mem_stabSub_iff_map.1 h1]
       exact le_sup_left
-    · rw [show s = t * (t⁻¹ * s) by group, map_mul_aut', mem_stabSub_iff_map_eq.1 h1]
+    · rw [show s = t * (t⁻¹ * s) by group, map_mul_aut', StabLat.mem_stabSub_iff_map.1 h1]
       exact le_sup_right
   have hinf : Vb ⊓ Vb.map t.toMonoidHom = ⊥ := by
     have hmem1 : Vb ∈ {S : Subgroup X | ∃ t ∈ Tb, S = Vb.map t.toMonoidHom} :=
-      ⟨1, Tb.one_mem, (n6_map_one Vb).symm⟩
+      ⟨1, Tb.one_mem, (n5_map_one Vb).symm⟩
     have hmem2 : Vb.map t.toMonoidHom ∈
         {S : Subgroup X | ∃ t ∈ Tb, S = Vb.map t.toMonoidHom} := ⟨t, htT, rfl⟩
     have hd := h.indep.pairwiseDisjoint hmem1 hmem2 hmapt.symm
     exact disjoint_iff.1 hd
   refine ⟨htn, hsum, hinf, fun hiso => ?_⟩
-  have h1 := h.homog t htT 1 Tb.one_mem (by rw [n6_map_one]; exact hiso)
-  rw [n6_map_one] at h1
+  have h1 := h.homog t htT 1 Tb.one_mem (by rw [n5_map_one]; exact hiso)
+  rw [n5_map_one] at h1
   exact hmapt h1
 
 theorem isFFModule_of_rkIdx_le (hX : ∀ x : X, x ^ 2 = 1) {G A : Subgroup (MulAut X)}
@@ -65,7 +66,7 @@ variable {W : Type} [CommGroup W] {T : Subgroup (MulAut W)} {V VT C : Subgroup W
 
 theorem n2Rho_mem_stabSub (g : ↥(stabSub VT ⊓ stabSub C)) (hg : (g : MulAut W) ∈ stabSub V) :
     n2Rho VT C g ∈ stabSub (sec35Img VT C V) := by
-  rw [mem_stabSub_iff_map_eq, n2_map_rho_sec35Img, mem_stabSub_iff_map_eq.1 hg]
+  rw [StabLat.mem_stabSub_iff_map, n2_map_rho_sec35Img, StabLat.mem_stabSub_iff_map.1 hg]
 
 theorem split_autSec (hT : T ≤ stabSub VT ⊓ stabSub C) {t : MulAut W} (htT : t ∈ T)
     (hsplit : ∀ s ∈ T, s ∈ stabSub V ∨ t⁻¹ * s ∈ stabSub V) :

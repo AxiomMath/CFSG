@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ExcDatum
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -158,18 +159,18 @@ theorem exc3_twisted_structure {c : ModGL τ k} (hc : Exc3Frob D c)
   have hC₀Γ : C₀ ≤ Γ₀ := Subgroup.map_mono (exc3_orbitGroup_le_fixedGroup D)
   have hsub : IsSubnormal C₀ Y := by
     have h1 : IsSubnormal C₀ (Γ₀ ⊓ Y) := by
-      refine isSubnormal_of_normal_subgroupOf (le_inf hC₀Γ hCY) ⟨fun n hn g => ?_⟩
+      refine Quasithin.A3.subnormal_of_normal (le_inf hC₀Γ hCY) ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact hconjC _ g.2.1 _ hn
     have h2 : IsSubnormal (Γ₀ ⊓ Y) (X₀ ⊓ Y) := by
-      refine isSubnormal_of_normal_subgroupOf (inf_le_inf_right _ hΓX) ⟨fun n hn g => ?_⟩
+      refine Quasithin.A3.subnormal_of_normal (inf_le_inf_right _ hΓX) ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact ⟨hXΓ _ g.2.1 _ hn.1, Y.mul_mem (Y.mul_mem g.2.2 hn.2) (Y.inv_mem g.2.2)⟩
     have h3 : IsSubnormal (X₀ ⊓ Y) Y := by
-      refine isSubnormal_of_normal_subgroupOf inf_le_right ⟨fun n hn g => ?_⟩
+      refine Quasithin.A3.subnormal_of_normal inf_le_right ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact ⟨hYn _ g.2 _ hn.1, Y.mul_mem (Y.mul_mem g.2 hn.2) (Y.inv_mem g.2)⟩
-    exact isSubnormal_trans h1 (isSubnormal_trans h2 h3)
+    exact IsSubnormal.trans h1 (IsSubnormal.trans h2 h3)
   have hcomm : ∀ i j : Unit, i ≠ j → ∀ a ∈ C₀, ∀ b ∈ C₀, a * b = b * a :=
     fun i j hij => absurd (Subsingleton.elim i j) hij
   have hCY' : ∀ i : Unit, C₀ ≤ Y := fun _ => hCY
@@ -179,7 +180,7 @@ theorem exc3_twisted_structure {c : ModGL τ k} (hc : Exc3Frob D c)
   · obtain ⟨i, hi, hLi⟩ := exc3_member_eq_small_amb (fun _ : Unit => C₀) hCY' hcomm hC
       (fun _ _ => hsub) hexp (fun i j _ _ => Subsingleton.elim i j) hLY eL hL
     obtain ⟨e⟩ := hi
-    exact false_of_isQuasisimple_of_isSolvable (ModelFacts.open_isQuasisimple hBig₀.1)
+    exact HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hBig₀.1)
       (CFSG.LieType.HighestRoot.isSolvable_of_mulEquiv (Nat.card_zmod 3)
         (e.symm : _ ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)))
 

@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Co1Block.IotaBase
 
-public import CFSG.Sporadic.Co1Block.IotaCheck
 public import CFSG.Sporadic.Schreier.Co1StabLift
 public import CFSG.Sporadic.Co2Schreier.ThirdOrder
 public import CFSG.Sporadic.Co2Schreier.Centralizers
@@ -12,12 +11,10 @@ public import CFSG.Sporadic.Co2Schreier.Tuples
 public import CFSG.Sporadic.Co2Schreier.Chains
 public import CFSG.Sporadic.Co1Block.IotaCheckInputs
 public meta import CFSG.Sporadic.Co1Block.IotaData
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public meta import CFSG.Sporadic.Schreier.Co1StabData
 public meta import CFSG.Sporadic.Co2Schreier.ThirdCheck
 public meta import CFSG.Sporadic.Co2Schreier.Arrays
-public meta import CFSG.Sporadic.Co2Schreier.TextCheck
 public meta import CFSG.Sporadic.Co2Cert.Cert
 public meta import Certificates.Data.CFSGNative.Co1Schreier.Base
 public meta import Certificates.Data.CFSGNative.Co1.Data
@@ -43,7 +40,6 @@ public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
 public meta import CFSG.Sporadic.Schreier.Co1LiftData
 public meta import CFSG.Sporadic.Co2Cert.Data
 public import CFSG.Sporadic.Schreier.Co1SplitCheckInputs
-public meta import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
 public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public import CFSG.Sporadic.Schreier.Co1StabCheckInputs
@@ -51,6 +47,8 @@ public import CFSG.Sporadic.Schreier.Co1ThreeLocalInputs
 public import Certificates.Data.CFSGNative.Co1.Data
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import Certificates.Kernel.Co1B.C2042
 
 public noncomputable section
 
@@ -66,14 +64,14 @@ theorem iota_facts :
     eqA 2300 (extendArrs aArrs iotaDerivs)[23]! zArr = true ∧
     eqA 2300 (extendArrs aArrs iotaDerivs)[51]! uArr = true ∧
     ∀ k < 8, eqA 2300 (extendArrs aArrs iotaDerivs)[36 + k]! qArrs[k]! = true := by
-  have h := iota_check
+  have h := CertificateChecks.KernelCo1B.C2042.iota_check
   simp only [iotaCheckOf, Bool.and_eq_true, allLt_iff] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
 theorem repTuple_iota :
     RepTuple 2300 (extendArrs aArrs iotaDerivs) (extendTuple aSeeds iotaDerivs) :=
-  repTuple_a.extend (by rw [show aSeeds.length = 2 from rfl]; exact iota_facts.2.1)
+  CertificateChecks.KernelSporSch.Co2M.repTupleK_a.extend (by rw [show aSeeds.length = 2 from rfl]; exact iota_facts.2.1)
     iota_facts.2.2.1
 
 theorem cls_iotaH
@@ -96,7 +94,7 @@ theorem stabPermEquiv_iotaC :
 
 theorem clsHom_iotaQ
     {k : ℕ} (hk : k < 8) : clsHom (iotaQ k) = qTuple.getD k 1 :=
-  eq_of_eqA (cls_iotaH (k := 36 + k) (by omega)) (repTuple_q.2 k (by rw [qTuple_length']; exact hk))
+  eq_of_eqA (cls_iotaH (k := 36 + k) (by omega)) (repTuple_q.2 k (by rw [CFSG.Sporadic.Co2Schreier.qTuple_length]; exact hk))
     (iota_facts.2.2.2.2.2 k hk)
 
 theorem iotaA_eq :

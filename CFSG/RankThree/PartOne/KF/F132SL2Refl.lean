@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KF.F132Core
 public import CFSG.RankThree.PartOne.KF.F132LayerData
 public import CFSG.RankThree.PartOne.KF.F132Sl2
 public import CFSG.RankThree.PartOne.KLAY.SL2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,8 +39,8 @@ theorem reflection_of_cover_sl2 {G : Type} [Group G] [Finite G] {p : ℕ} {A L E
     rw [hKM]
     exact isQuasisimple_of_mulEquiv (MonoidHom.ofInjective hι) hqSL
   have hc1 : Nat.card (Subgroup.center ↥ι.range) = 1 := by
-    rw [← card_center_mulEquiv (MonoidHom.ofInjective hι)]
-    exact KFU.card_center_SL_two
+    rw [← card_center_congr (MonoidHom.ofInjective hι)]
+    exact LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two
   have := h.A_elem
   have hbp : x ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) x hxA
   obtain ⟨K₀, hK₀eq, hqs, hz', hAK, ⟨e⟩, hiso⟩ := layerData_of_cover hp h.A_elem ε q hε hq hxA hxL
@@ -46,7 +48,7 @@ theorem reflection_of_cover_sl2 {G : Type} [Group G] [Finite G] {p : ℕ} {A L E
   obtain ⟨eKD⟩ := hiso hεinj hqinj
   have hZ : Subgroup.center ↥K₀ = ⊥ := by
     apply Subgroup.eq_bot_of_card_eq
-    rw [card_center_mulEquiv eKD, hKM, hc1]
+    rw [card_center_congr eKD, hKM, hc1]
   have hmodel : StatedClassicalModel (↥K₀ ⧸ Subgroup.center ↥K₀) .PSL 2 2 g :=
     statedModel_psl_two_of_layer hkg hg hι hKM e
   subst hK₀eq

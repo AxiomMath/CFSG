@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpComp
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinBstarSplit
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinateRegular
 public import CFSG.RankThree.PartOne.S11d.OrthModels
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,30 +22,6 @@ open CFSG.LieType.Universal
 open CFSG.LieType.Universal
 
 namespace A8Coord
-
-private lemma om3_eq_one_of_mem_centralizer_of_center_eq_bot {G : Type*} [Group G]
-    {X : Subgroup G} (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
-
-private theorem om3_exists_nat_pow {G : Type*} [Group G] {x : G} (hord : orderOf x = 7)
-    {c : G} (hc : c ∈ Subgroup.zpowers x) : ∃ k : ℕ, x ^ k = c := by
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hc
-  refine ⟨(n % 7).toNat, ?_⟩
-  rw [← zpow_natCast,
-    Int.toNat_of_nonneg (Int.emod_nonneg n (by norm_num : (7 : ℤ) ≠ 0))]
-  have h1 : x ^ (n % (7 : ℤ)) = x ^ n := by
-    have h := zpow_mod_orderOf x n
-    rwa [hord] at h
-  rw [h1, hn]
 
 private theorem om3_pow_val_add {M : Type*} [Monoid M] {x : M} (hx : x ^ 7 = 1)
     (a b : ZMod 7) : x ^ (a + b).val = x ^ a.val * x ^ b.val := by
@@ -488,7 +465,7 @@ theorem ggA8Nbr_omFrame {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x :
     rw [Subgroup.eq_bot_iff_forall]
     intro y hy
     obtain ⟨hyx, hyL⟩ := Subgroup.mem_inf.mp hy
-    exact om3_eq_one_of_mem_centralizer_of_center_eq_bot hZL hyL
+    exact cKind_eq_one_of_mem_centralizer hZL hyL
       ((Subgroup.zpowers_le.mpr hxcent) hyx)
   let ΦFun : (Fin 4 → ZMod 7) → ↥Bs := fun v =>
     ⟨x ^ (v 0).val * ιT (Fin.tail v), Bs.mul_mem (Bs.pow_mem hxBs _) (hιT_mem _)⟩

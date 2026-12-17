@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.Six
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -18,17 +19,10 @@ theorem pv_getD (i : ℕ) : co2PackedVecs[i]! = packVec (co2Rec.vectors.getD i [
       packVec_nil]
     rfl
 
-theorem arr_getD (l : List ℕ) (j : ℕ) : l.toArray[j]! = l.getD j 0 := by
-  by_cases hj : j < l.length
-  · rw [getElem!_pos _ j (by simpa using hj), List.getD_eq_getElem _ _ hj]
-    simp
-  · rw [getElem!_neg _ j (by simpa using hj), List.getD_eq_default _ _ (by omega)]
-    rfl
-
 theorem sixImage_toArray (l : List ℕ) (k : ℕ) :
     sixImage l.toArray k = packVec (co2Rec.vectors.getD (l.getD (sixIdx k) 0) []) ^^^
       packVec (co2Rec.vectors.getD (l.getD sixAnchorIdx 0) []) := by
-  rw [sixImage, pv_getD, pv_getD, arr_getD l, arr_getD l]
+  rw [sixImage, pv_getD, pv_getD, arr_get l, arr_get l]
 
 @[expose] def eK (j : ℕ) : ℕ :=
   packVec (co2Rec.vectors.getD (sixIdx j) []) ^^^ packVec (co2Rec.vectors.getD sixAnchorIdx [])
@@ -42,7 +36,7 @@ theorem idx_lt : ∀ j < 6, sixIdx j < 2300 := by decide +kernel
 theorem anchor_lt : sixAnchorIdx < 2300 := by decide +kernel
 
 theorem sixVec_eK (j : Fin 6) : sixVec j = toVecD 22 (eK j) := by
-  rw [sixVec, co2Vec_eq_toVecD (idx_lt j j.2), co2Vec_eq_toVecD anchor_lt, pv_getD, pv_getD, eK,
+  rw [sixVec, CFSG.Sporadic.Co2Cert.co2Vec_eq (idx_lt j j.2), CFSG.Sporadic.Co2Cert.co2Vec_eq anchor_lt, pv_getD, pv_getD, eK,
     toVecD_xor]
 
 theorem smul_term (c : ℕ) (j : Fin 6) : toVecD 6 c j • sixVec j = toVecD 22 (tK c j) := by

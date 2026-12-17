@@ -17,9 +17,6 @@ variable {X : Type} [Group X] [Finite X]
 theorem center_eq_bot_of_j2 (hX : Nonempty (X ≃* NativeSporadic.J2)) : Subgroup.center X = ⊥ :=
   KS14.center_eq_bot_of_j2 rank3II_4_15 hX
 
-theorem center_nativeJ2_eq_bot : Subgroup.center NativeSporadic.J2 = ⊥ :=
-  KS14.center_nativeJ2_eq_bot rank3II_4_15
-
 theorem j2_exists_sylow_of_card_nine (hX : Nonempty (X ≃* NativeSporadic.J2)) {E : Subgroup X}
     (hE9 : Nat.card E = 9) :
     ∃ P : Sylow 3 X, E ≤ P ∧
@@ -92,3 +89,29 @@ theorem j2_exists_conjugate_of_card_twentySeven_of_quot {L : Subgroup Y} {N : Su
     hzE hzE' h27 h27'
 
 end CFSG.RankThree.PartTwo.KFacts.KS14.Native
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts.KS166
+open Subgroup
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+open CFSG.ComponentClassification.J2Cover
+
+public theorem exists_mulEquiv_E0
+    {X : Type} [Group X]
+    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {E : Subgroup X}
+    (hE9 : Nat.card E = 9) : ∃ ψ : X ≃* GJ, E.map ψ.toMonoidHom = E0 := by
+  obtain ⟨e⟩ := hX
+  let ε₀ : X ≃* GJ := e.trans CFSG.ComponentClassification.J2Cover.nativeEquivP
+  have hcard : Nat.card (E.map ε₀.toMonoidHom) = 9 := by
+    rw [Subgroup.card_map_of_injective ε₀.injective, hE9]
+  have hE0 : Nat.card E0 = 9 := by rw [card_E0]; norm_num
+  obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.KFacts.KS14.Native.j2_exists_conjugate_of_card_nine
+    ⟨CFSG.ComponentClassification.J2Cover.nativeEquivP.symm⟩ hcard hE0
+  refine ⟨ε₀.trans (MulAut.conj g⁻¹), ?_⟩
+  have e1 : (ε₀.trans (MulAut.conj g⁻¹)).toMonoidHom =
+      (MulAut.conj g⁻¹).toMonoidHom.comp ε₀.toMonoidHom := rfl
+  rw [e1, ← Subgroup.map_map]
+  exact hg.symm
+
+end CFSG.RankThree.PartTwo.KFacts.KS166

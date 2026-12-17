@@ -116,11 +116,11 @@ theorem WongHyp.isConj_x_of_outer_outer [Finite G] (h : WongHyp t i₁.range i�
   have ht2 : t ^ 2 = 1 := by rw [← h.orderOf_t]; exact pow_orderOf_eq_one t
   have ht_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact ht2)
   have htK : t ∈ i₁.range ⊔ i₂.range := by
-    apply mem_sup_left
+    apply Subgroup.mem_sup_left
     rw [eq_i1_neg_one hi₁ h.orderOf_t h.inf_eq]
     exact ⟨-1, rfl⟩
   have hxK : i₁ hM * i₂ hM ∈ i₁.range ⊔ i₂.range :=
-    mul_mem (mem_sup_left ⟨hM, rfl⟩) (mem_sup_right ⟨hM, rfl⟩)
+    mul_mem (Subgroup.mem_sup_left ⟨hM, rfl⟩) (Subgroup.mem_sup_right ⟨hM, rfl⟩)
   have htxK : t * (i₁ hM * i₂ hM) ∈ i₁.range ⊔ i₂.range := mul_mem htK hxK
   have htC : t ∈ centralizer ({t} : Set G) := h.sup_le_centralizer htK
   have hxC : i₁ hM * i₂ hM ∈ centralizer ({t} : Set G) := h.sup_le_centralizer hxK
@@ -313,9 +313,9 @@ theorem WongHyp.isConj_t_n_of_outer_outer [Finite G] (h : WongHyp t i₁.range i
     · exact (by decide : hM ≠ 1) h2
     · exact (by decide : hM ≠ -1) h2
   have hyK : i₁ cM * i₂ cM ∈ i₁.range ⊔ i₂.range :=
-    mul_mem (mem_sup_left ⟨cM, rfl⟩) (mem_sup_right ⟨cM, rfl⟩)
+    mul_mem (Subgroup.mem_sup_left ⟨cM, rfl⟩) (Subgroup.mem_sup_right ⟨cM, rfl⟩)
   have hhyK : i₁ hM * (i₁ cM * i₂ cM) ∈ i₁.range ⊔ i₂.range :=
-    mul_mem (mem_sup_left ⟨hM, rfl⟩) hyK
+    mul_mem (Subgroup.mem_sup_left ⟨hM, rfl⟩) hyK
   have hy2 : (i₁ cM * i₂ cM) ^ 2 = 1 := by
     rw [(hcomm cM cM).mul_pow 2]
     rw [show (i₁ cM) ^ 2 = t by
@@ -457,7 +457,7 @@ theorem WongHyp.isConj_t_n_of_outer_outer [Finite G] (h : WongHyp t i₁.range i
           = k⁻¹ * (c⁻¹ * (i₁ cM * i₂ cM) * c) * k by group]
     exact mul_mem (mul_mem (inv_mem hkK) hyK') hkK
   have hih_t : Commute (i₁ hM) t :=
-    mem_centralizer_singleton_iff.mp (h.sup_le_centralizer (mem_sup_left ⟨hM, rfl⟩))
+    mem_centralizer_singleton_iff.mp (h.sup_le_centralizer (Subgroup.mem_sup_left ⟨hM, rfl⟩))
   have hy_t : Commute (i₁ cM * i₂ cM) t :=
     mem_centralizer_singleton_iff.mp (h.sup_le_centralizer hyK)
   have hc'ihx : Commute (c'⁻¹ * i₁ hM * c') (i₁ hM * i₂ hM) := by

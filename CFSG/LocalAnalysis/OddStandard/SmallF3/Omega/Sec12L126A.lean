@@ -170,10 +170,10 @@ theorem sec126_rank_ct [Finite G] {t : G} {S A : Subgroup G}
   have hF'e : CFSG.Open.IsElemAbelian 2 (CFSG.conjugate F c⁻¹) :=
     sec4_isElemAbelian_conjugate hFe c⁻¹
   obtain ⟨hle, heq⟩ := sec126_jElem_bound hA hAS hJ _ hF'S hF'e
-  rw [sec126_card_conjugate] at hle heq
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at hle heq
   refine ⟨hle, fun h32 => ⟨c, hcC, ?_⟩⟩
   have h := heq h32
-  have := sec126_conjugate_inv_cancel F c⁻¹
+  have := Quasithin.H13.conjugate_conjugate_inv' F c⁻¹
   rw [h, inv_inv] at this
   exact this.symm
 

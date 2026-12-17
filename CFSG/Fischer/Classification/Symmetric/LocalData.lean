@@ -7,24 +7,17 @@ import CFSG.Fischer.Classification.PartIII.Symp.SymCount
 import CFSG.Fischer.Classification.Uniqueness.Triple
 import CFSG.Fischer.Classification.Recognition.CaseSym
 import CFSG.Fischer.Classification.Orthogonal2.Local
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.Fischer.Classification.SymPair
 
 open CFSG.Blueprint.Fischer CFSG.Fischer Equiv Equiv.Perm
-open CFSG.Fischer.Classification.LocalSymp (ne_of_commute_swap swap_ne_swap swap_mul_swap_comm)
+open CFSG.Fischer.Classification.LocalSymp (ne_of_commute_swap swap_ne_swap)
 
 variable {n : ℕ}
-
-private theorem exists_ne_four (hn : 5 ≤ n) (a b c d : Fin n) :
-    ∃ r : Fin n, r ≠ a ∧ r ≠ b ∧ r ≠ c ∧ r ≠ d := by
-  classical
-  obtain ⟨r, -, hr⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, d} : Finset (Fin n))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact lt_of_le_of_lt Finset.card_le_four (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hr
-  exact ⟨r, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2⟩
 
 private theorem exists_swap_swap_of_not_commute {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d)
     (hne : swap a b * swap c d ≠ swap c d * swap a b) :
@@ -45,7 +38,7 @@ private theorem exists_swap_swap_of_not_commute {a b c d : Fin n} (hab : a ≠ b
   · subst hdb
     refine ⟨a, d, c, hab, hcd.symm, fun hac => hne ?_, rfl, swap_comm _ _⟩
     rw [← hac]
-  exact absurd (swap_mul_swap_comm (Ne.symm hca) (Ne.symm hda) (Ne.symm hcb) (Ne.symm hdb)) hne
+  exact absurd (LieType.Universal.Unitary.swap_mul_swap_comm (Ne.symm hca) (Ne.symm hda) (Ne.symm hcb) (Ne.symm hdb)) hne
 
 theorem tripleProperty_isSwap (hn : 5 ≤ n) : TripleProperty {σ : Perm (Fin n) | σ.IsSwap} := by
   rintro e x ⟨a₀, b₀, hab₀, rfl⟩ ⟨c₀, d₀, hcd₀, rfl⟩ hne y ⟨⟨p, q, hpq, rfl⟩, hsub⟩
@@ -54,8 +47,8 @@ theorem tripleProperty_isSwap (hn : 5 ≤ n) : TripleProperty {σ : Perm (Fin n)
   have hmu : ∀ u r : Fin n, u ≠ r → u ≠ a → u ≠ b → u ≠ c → r ≠ a → r ≠ b → r ≠ c →
       swap u r ∈ muSet {σ : Perm (Fin n) | σ.IsSwap} (swap a b) (swap b c) :=
     fun u r hur hua hub huc hra hrb hrc =>
-      ⟨⟨⟨u, r, hur, rfl⟩, swap_ne_swap hur hua hub, swap_mul_swap_comm hua hub hra hrb⟩,
-        ⟨⟨u, r, hur, rfl⟩, swap_ne_swap hur hub huc, swap_mul_swap_comm hub huc hrb hrc⟩⟩
+      ⟨⟨⟨u, r, hur, rfl⟩, swap_ne_swap hur hua hub, LieType.Universal.Unitary.swap_mul_swap_comm hua hub hra hrb⟩,
+        ⟨⟨u, r, hur, rfl⟩, swap_ne_swap hur hub huc, LieType.Universal.Unitary.swap_mul_swap_comm hub huc hrb hrc⟩⟩
   have hmem : ∀ u v : Fin n, u ≠ v → swap u v = swap p q → u = a ∨ u = b ∨ u = c := by
     intro u v huv huvy
     by_contra hu
@@ -116,7 +109,7 @@ theorem localGroup_swap {a b : Fin n} (hab : a ≠ b) :
     have huv' : (u : Fin n) ≠ v := fun h => huv (Subtype.ext h)
     rw [ofSubtype_swap_eq]
     exact ⟨⟨u, v, huv', rfl⟩, swap_ne_swap huv' u.2.1 u.2.2,
-      swap_mul_swap_comm u.2.1 u.2.2 v.2.1 v.2.2⟩
+      LieType.Universal.Unitary.swap_mul_swap_comm u.2.1 u.2.2 v.2.1 v.2.2⟩
 
 noncomputable def localGroupSwapEquiv {a b : Fin n} (hab : a ≠ b) :
     Perm {x : Fin n // x ≠ a ∧ x ≠ b} ≃* LocalGroup {σ : Perm (Fin n) | σ.IsSwap} (swap a b) :=

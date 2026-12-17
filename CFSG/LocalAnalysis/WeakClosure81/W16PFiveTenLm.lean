@@ -40,7 +40,7 @@ theorem IsMinFam16.exists_conj_eq_of_inCalO (h : Cex16 M V₀ V U S) {x k : G}
     exact h.n_lt_mBar
   have h65 : Hyp65 (E3.mQuot V (U ⊔ V₀)) (conjSubgroup M x) (conjSubgroup V₀ x)
       (conjSubgroup V x) (x⁻¹ * k) :=
-    ⟨hVx, hV₀x, fun hbot => h.hyp.ne_bot (conjSubgroup_eq_bot_iff.1 hbot),
+    ⟨hVx, hV₀x, fun hbot => h.hyp.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.1 hbot),
       by rw [← E3.conjSubgroup_normalizer, hH.normalizer_eq],
       by rw [← E3.conjSubgroup_normalizer, h.hyp.normalizer₀],
       isTI_conj h.hyp.isTI x,

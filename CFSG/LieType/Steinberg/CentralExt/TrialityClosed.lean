@@ -400,8 +400,8 @@ theorem triality_exists_section_of_pKernel [Finite K] {q : ℕ} (hq : 3 ≤ q)
       (hjb : chi σ j.1 j.2 (rep b) = 1),
       ∀ s t, Xr hσ π a s * Xr hσ π b t = Xr hσ π b t * Xr hσ π a s := by
     intro a b ha hb hxy j hja hjb s t
-    refine PosLift.commute_of_rev_sep hcen (hD a ha).Xadd (hD a ha).lift (hD b hb).lift hxy
-      (e := TorusLift.lift hπ (tor hσ j.1 j.2)) (fun h => hja (Units.val_eq_one.1 h))
+    refine RootLift.commute_lifts hcen (hD a ha).Xadd (hD a ha).lift (hD b hb).lift hxy
+      (h := TorusLift.lift hπ (tor hσ j.1 j.2)) (fun h => hja (Units.val_eq_one.1 h))
       (fun c => (hD a ha).conj j _ (TorusLift.map_lift hπ _) c) (fun c => ?_) s t
     rw [(hD b hb).conj j _ (TorusLift.map_lift hπ _) c, hjb, Units.val_one, one_mul]
   refine PosLift.exists_section_of_posLift' (twistedDatum_isCTGroupDatum σ hσ)

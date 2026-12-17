@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosLiftE
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosRank
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerGrp
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPermAux9
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,12 +30,6 @@ theorem ggNSPosPF3C_scalar_pow_three {G : Type} [Group G] [Finite G] {p : ℕ} {
     z ^ 3 = 1 := by
   have h3 := ggNSPosPF_commutator_pow_prime_aux h hb₁ hb₂ h₁ h₂ hz
   rwa [hp] at h3
-
-private theorem ggNSPosPF3C_smul_one_pow {K : Type} [Semiring K] {n : ℕ} (z : K) (k : ℕ) :
-    (z • (1 : Matrix (Fin n) (Fin n) K)) ^ k = z ^ k • 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, Matrix.smul_mul, Matrix.one_mul, smul_smul, pow_succ]
 
 theorem ggNSPosPF3C_scalarGL_coe {K : Type} [Field K] {n : ℕ} (z : K) (hz0 : z ≠ 0) :
     ((ggNSPosPF3C_scalarGL (n := n) z hz0 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = z • 1 := by
@@ -63,7 +58,7 @@ theorem ggNSPosPF3C_scalar_ne_zero {G : Type} [Group G] [Finite G] {p : ℕ} {B 
 theorem ggNSPosPF3C_scalarGL_pow_three {K : Type} [Field K] {n : ℕ} {z : K} (hz0 : z ≠ 0)
     (hz3 : z ^ 3 = 1) : ggNSPosPF3C_scalarGL (n := n) z hz0 ^ 3 = 1 := by
   apply Units.ext
-  rw [Units.val_pow_eq_pow_val, ggNSPosPF3C_scalarGL_coe, ggNSPosPF3C_smul_one_pow, hz3, one_smul,
+  rw [Units.val_pow_eq_pow_val, ggNSPosPF3C_scalarGL_coe, ggNSPosPF_smul_one_pow, hz3, one_smul,
     Units.val_one]
 
 theorem ggNSPosPF3C_scalarGL_eq_one_iff {K : Type} [Field K] {n : ℕ} (hn : 0 < n) {z : K}
@@ -153,39 +148,19 @@ theorem ggNSPosPF3C_scalarSU_mem_Bs {G : Type} [Group G] [Finite G] {p : ℕ} {B
   rw [hp, ← map_pow, hx3, map_one]
 
 
-private theorem ggNSPosPF3C_induces_inv {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2]
-    {f n : ℕ} {ψ : Su K 2 f n →* G} {b : G} {g : GL (Fin n) K}
-    (hg : GGInducesUnitary (p := 2) (f := f) ψ b g) :
-    GGInducesUnitary (p := 2) (f := f) ψ b⁻¹ g⁻¹ := by
-  have hzU : ggIsUnitaryMat (p := 2) (f := f) g⁻¹ := ggNSPosPA_ggIsUnitaryMat_inv hg.1
-  refine ⟨hzU, fun x => ?_⟩
-  let x' : Su K 2 f n := ⟨g⁻¹ * (x : GL (Fin n) K) * g, InnerDiagSU.conj_mem_SUid hzU x.2⟩
-  obtain ⟨y, hy, hby⟩ := hg.2 x'
-  have hyx : y = x := by
-    apply Subtype.ext
-    rw [hy]
-    change g * (g⁻¹ * (x : GL (Fin n) K) * g) * g⁻¹ = (x : GL (Fin n) K)
-    group
-  refine ⟨x', ?_, ?_⟩
-  · rw [inv_inv]
-  · rw [hyx] at hby
-    rw [show (b⁻¹)⁻¹ = b from inv_inv b]
-    rw [← hby]
-    group
-
 private def ggNSPosPF3C_Lam {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (ψ : Su K 2 f 6 →* G) (Bs : Subgroup G) : Subgroup (GL (Fin 6) K) where
   carrier := {g | ∃ b ∈ Bs, GGInducesUnitary (p := 2) (f := f) ψ b g}
   mul_mem' := by
     rintro _ _ ⟨b, hb, hbg⟩ ⟨c, hc, hch⟩
-    exact ⟨b * c, Bs.mul_mem hb hc, ggNSPosPA7_induces_mul hbg hch⟩
+    exact ⟨b * c, Bs.mul_mem hb hc, ggNSPosPE_induces_mul hbg hch⟩
   one_mem' := by
     refine ⟨1, Bs.one_mem, ?_⟩
     have h1 := ggNSPosPA_induces_self (ψ := ψ) (1 : Su K 2 f 6)
     rwa [map_one, Subgroup.coe_one] at h1
   inv_mem' := by
     rintro _ ⟨b, hb, hbg⟩
-    exact ⟨b⁻¹, Bs.inv_mem hb, ggNSPosPF3C_induces_inv hbg⟩
+    exact ⟨b⁻¹, Bs.inv_mem hb, ggNSPosLE_induces_inv hbg⟩
 
 section Retained
 
@@ -260,7 +235,7 @@ private theorem ggNSPosPF3C_rel (h : GGNSLocalHyp 3 B Bs K f 6 ψ) {z : K} (hz1 
     rw [ggNSPosPF3C_scalarSU_coe, Subgroup.coe_pow, hx]
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, ggNSPosPF3C_scalarGL_coe, ggNSPosPF3C_scalarGL_coe,
-      ggNSPosPF3C_smul_one_pow]
+      ggNSPosPF_smul_one_pow]
   have hrel0 : b' * ψ Y * b'⁻¹ = (ψ x) ^ k * ψ Y := by
     rw [hbY, hy₀Z, hZk, map_mul, map_pow]
   have hcom : Commute (ψ x) (ψ Y) := hcx Y
@@ -303,7 +278,7 @@ private theorem ggNSPosPF3C_det_one_commute (h : GGNSLocalHyp 3 B Bs K f 6 ψ) {
     obtain ⟨k, hk, -⟩ := ggNSPosPF3C_rel (Y := Y) h hz1 hz0 hz3 hx hord hcx hb hc hY' hg''
     exact ⟨k, hk⟩
   have hNorm : (ψ Y)⁻¹ ∈ Subgroup.normalizer (Bs : Set G) := by
-    apply ggNSPosPF3C_mem_normalizer_of_conj_mem
+    apply CFSG.mem_normalizer_of_forall_conj_mem
     intro c hc
     obtain ⟨k, hk⟩ := hrel c hc
     rw [inv_inv, hk]

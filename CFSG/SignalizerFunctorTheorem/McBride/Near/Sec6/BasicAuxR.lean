@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.BasicAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.BasicAuxGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,8 +26,8 @@ theorem isCyclic_quotient_of_cyclicMod {A C : Subgroup G} (hA : IsMulCommutative
   refine ⟨⟨QuotientGroup.mk ⟨a, ha⟩, fun x => ?_⟩⟩
   obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective x
   have hcomm : ∀ c ∈ C, ∀ l ∈ Subgroup.zpowers a, Commute c l := fun c hc l hl =>
-    Sec6Gen.commute_of_mem_comm hA (hCA hc) ((Subgroup.zpowers_le.mpr ha) hl)
-  obtain ⟨c, hc, l, hl, hcl⟩ := (mem_sup_iff_of_commute hcomm).mp (hle hy)
+    commute_of_mem_comm hA (hCA hc) ((Subgroup.zpowers_le.mpr ha) hl)
+  obtain ⟨c, hc, l, hl, hcl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp (hle hy)
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hl
   refine Subgroup.mem_zpowers_iff.mpr ⟨i, ?_⟩
   rw [← QuotientGroup.mk_zpow, QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -35,7 +36,7 @@ theorem isCyclic_quotient_of_cyclicMod {A C : Subgroup G} (hA : IsMulCommutative
     apply Subtype.ext
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_zpow]
     rw [← hcl]
-    have hc' := Sec6Gen.commute_of_mem_comm hA (hCA hc) hai
+    have hc' := commute_of_mem_comm hA (hCA hc) hai
     rw [hc'.eq]
     group
   rw [this]
@@ -79,7 +80,7 @@ theorem exists_rSetN_two_ge_of_one
   obtain ⟨hF1, hFA, -⟩ := h.mem_rSet_iff.mp hFr
   obtain ⟨hHm, P, hP⟩ := hFr.2.2
   obtain ⟨Z₁, Z₂, hZ₁, hZ₂, hZ, hZ₂s, hcyc⟩ :=
-    exists_solvable_pair hθ h.bot_mem_dset (X₁ := P.1) (X₂ := P.2) hP.1
+    exists_solvable_pair' hθ h.bot_mem_dset (X₁ := P.1) (X₂ := P.2) hP.1
   have hZm₁ : Z₁ ∈ mhat p A θ := hZ.1.1
   have hZm₂ : Z₂ ∈ mhat p A θ := hZ.1.2.1
   have hAZ₁ : A ≤ Subgroup.normalizer (Z₁ : Set G) := hZm₁.1.1
@@ -121,7 +122,7 @@ theorem exists_rSetN_two_ge_of_one
   have hBelem : IsElemAbelian p B :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le p hθ.elemAbelian hBA
   have hfact := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization p
-    hθ.prime B Z₁ (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p B hBelem)
+    hθ.prime B Z₁ (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p B hBelem)
     (hBA.trans hAZ₁) hZm₁.1.2.1
   have hcomm : ⁅Z₁, B⁆ ≤ Z₂ := by
     refine Subgroup.commutator_le.mpr fun z hz b hb => ?_
@@ -150,13 +151,6 @@ theorem exists_rSetN_two_ge
   rcases h.card_of_mem_rSet hB with hc | hc
   · exact h.exists_rSetN_two_ge_of_one ⟨hB, hc.trans (pow_one p).symm⟩
   · exact ⟨B, ⟨hB, hc⟩, le_rfl⟩
-
-theorem rSetN_two_nonempty_aux
-    (h : Counterexample p A θ) : (rSetN p A θ 2).Nonempty := by
-  obtain ⟨a, ha, ha1, hns⟩ := h.exists_not_solvable
-  obtain ⟨B, hB, -⟩ := h.exists_rSetN_two_ge_of_one
-    ((h.zpowers_mem_rSetN_one_iff).mpr ⟨ha, ha1, hns⟩)
-  exact ⟨B, hB⟩
 
 omit [Finite G] in
 theorem card_eq_mul_relIndex {A H : Subgroup G} (hHA : H ≤ A) :
@@ -201,7 +195,7 @@ theorem inf_kOf_eq_of_le
   have hXF : thetaOf θ F ∈ cset p A θ ⊥ := hF.2.2
   have hKFE : kOf (thetaOf θ F) ≤ kOf (thetaOf θ E) := by
     have h1 : kOf (thetaOf θ F) ≤ perfRes (thetaOf θ E) :=
-      Nonsolvable.le_perfectResidual_map_of_isPerfect (h.isPerfect_kOf hXF)
+      RankThree.Classical2.le_map_perfectResidual (h.isPerfect_kOf hXF)
         ((kOf_le _).trans (thetaOf_anti hEF))
     exact h1.trans (h.perfRes_eq_kOf hXE).le
   by_cases hEeq : E = F
@@ -221,7 +215,7 @@ theorem inf_kOf_eq_of_le
   have hEA : E ∈ signalizerFunctorEk p 1 A := ⟨hEm.2.1, by rw [hcard.1, pow_one]⟩
   obtain ⟨a, ha, ha1, hza⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one hθ.prime hEA
   have hnle : ¬ F ≤ E := fun hle => hEeq (le_antisymm hEF hle)
-  obtain ⟨b, hbF, hbE⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨b, hbF, hbE⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hbA : b ∈ A := hFm.2.1 hbF
   have hb1 : b ≠ 1 := fun h1 => hbE (h1 ▸ one_mem _)
   have hbna : b ∉ Subgroup.zpowers a := hza ▸ hbE

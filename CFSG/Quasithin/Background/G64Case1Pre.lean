@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.G64ProofGroup
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.Quasithin.Background.G64ProofBasic
 public import CFSG.Quasithin.Background.G64RankOne
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -20,14 +23,6 @@ open scoped Matrix
 section Zorn
 
 variable {F : Type} [Field F]
-
-theorem mem_zornO0 {x : Multiplicative (quasithinZorn F)} :
-    x ∈ zornO0 F ↔ (Multiplicative.toAdd x).1 + (Multiplicative.toAdd x).2.2.2 = 0 :=
-  Iff.rfl
-
-theorem mem_zornR {x : Multiplicative (quasithinZorn F)} :
-    x ∈ zornR F ↔ ∃ c : F, Multiplicative.toAdd x = (c, 0, 0, c) :=
-  Iff.rfl
 
 theorem card_le_two_of_zornQ {Γ : Subgroup (quasithinZorn F ≃ₗ[F] quasithinZorn F)} {γ : ↥Γ}
     (h : ModelTransvec (FFModel.zornQ Γ) γ) : Nat.card F ≤ 2 := by
@@ -135,30 +130,10 @@ theorem dualNat_faithful {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [F
   have h4 : γ⁻¹ = 1 := Subtype.ext (Units.ext h3)
   exact inv_eq_one.1 h4
 
-theorem IsQuasisimple.exists_ne {X : Type*} [Group X] (h : CFSG.IsQuasisimple X) :
-    ∃ x y : X, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun hxy => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxy]
-
-theorem commutator_le_of_index_two {X : Type*} [Group X] {N : Subgroup X} (hN : N.index = 2) :
-    commutator X ≤ N := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  rw [commutatorElement_def]
-  have h1 : x * y ∈ N ↔ x⁻¹ * y⁻¹ ∈ N := by
-    rw [Subgroup.mul_mem_iff_of_index_two hN, Subgroup.mul_mem_iff_of_index_two hN,
-      N.inv_mem_iff, N.inv_mem_iff]
-  have h2 : x * y * x⁻¹ * y⁻¹ = (x * y) * (x⁻¹ * y⁻¹) := by group
-  rw [h2, Subgroup.mul_mem_iff_of_index_two hN]
-  exact h1
-
 theorem not_isQuasisimple_of_index_two {X : Type*} [Group X] {N : Subgroup X}
     (hN : N.index = 2) : ¬ CFSG.IsQuasisimple X := by
   intro h
-  have hle := commutator_le_of_index_two hN
+  have hle := Wreathed.BrauerWong.commutator_le_of_index_two hN
   rw [h.1.commutator_eq_top, top_le_iff] at hle
   rw [hle, Subgroup.index_top] at hN
   omega
@@ -181,23 +156,6 @@ theorem not_isQuasisimple_of_card_six {X : Type*} [Group X] [Finite X] (h6 : Nat
 
 variable {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} {a : MulAut V}
 
-theorem comm_of_fix_commV {X : Subgroup (MulAut V)}
-    (h : ∀ x ∈ X, ∀ v ∈ commV X, x v = v) : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
-  intro x hx y hy
-  ext v
-  rw [MulAut.mul_apply, MulAut.mul_apply]
-  have e1 : x (y v) = (y v * v⁻¹) * (x v * v⁻¹) * v := by
-    calc x (y v) = x ((y v * v⁻¹) * v) := by congr 1; group
-      _ = x (y v * v⁻¹) * x v := map_mul _ _ _
-      _ = (y v * v⁻¹) * x v := by rw [h x hx _ (G6.mem_commV_of_mem hy v)]
-      _ = (y v * v⁻¹) * (x v * v⁻¹) * v := by group
-  have e2 : y (x v) = (x v * v⁻¹) * (y v * v⁻¹) * v := by
-    calc y (x v) = y ((x v * v⁻¹) * v) := by congr 1; group
-      _ = y (x v * v⁻¹) * y v := map_mul _ _ _
-      _ = (x v * v⁻¹) * y v := by rw [h y hy _ (G6.mem_commV_of_mem hx v)]
-      _ = (x v * v⁻¹) * (y v * v⁻¹) * v := by group
-  rw [e1, e2, mul_comm (y v * v⁻¹)]
-
 theorem le_normalizer_fstar :
     G ≤ Subgroup.normalizer
       (quasithinGenFitting (conjClosure (Subgroup.zpowers a) G) : Set (MulAut V)) :=
@@ -214,7 +172,7 @@ theorem commV_eq_top_of_fstar [Finite V] (h : Hyp61 G a)
   have hGL : G ≤ Subgroup.normalizer
       (quasithinGenFitting (conjClosure (Subgroup.zpowers a) G) : Set (MulAut V)) :=
     le_normalizer_fstar
-  have hUG : ∀ g ∈ G, ∀ u ∈ U, g u ∈ U := fun g hg u hu => G6.apply_mem_commV
+  have hUG : ∀ g ∈ G, ∀ u ∈ U, g u ∈ U := fun g hg u hu => commV_apply_mem_of_normalizes
     (fun x hx => (Subgroup.mem_normalizer_iff.1 (hGL hg) x).1 hx) hu
   by_cases haU : commV (Subgroup.zpowers a) ≤ U
   ·
@@ -227,7 +185,7 @@ theorem commV_eq_top_of_fstar [Finite V] (h : Hyp61 G a)
     have hw1 : w ≠ 1 := fun e => hwU (e ▸ U.one_mem)
     have haf : ∀ u ∈ U, a u = u := by
       intro u hu
-      rcases eq_one_or_eq_of_card_two htr hw hw1 (G6.mem_commV_of_mem (Subgroup.mem_zpowers a) u)
+      rcases eq_one_or_eq_of_card_two htr hw hw1 (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers a) u)
         with h1 | h1
       · exact mul_inv_eq_one.1 h1
       · exfalso
@@ -245,10 +203,10 @@ theorem commV_eq_top_of_fstar [Finite V] (h : Hyp61 G a)
         exact mem_fixPt.1 ((fixPt U).zpow_mem ha' k) _ hgu
       rw [h1, hak]
       simp
-    obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := IsQuasisimple.exists_ne hq
+    obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     apply hxy
     apply Subtype.ext
-    exact comm_of_fix_commV (fun z hz u hu => mem_fixPt.1 (hKU (hLK hz)) u hu) x hx y hy
+    exact C116Three.comm_of_act_trivial (fun z hz u hu => mem_fixPt.1 (hKU (hLK hz)) u hu) x hx y hy
 
 theorem exists_moved_of_fstar [Finite V] (h : Hyp61 G a)
     (hq : CFSG.IsQuasisimple ↥(quasithinGenFitting (conjClosure (Subgroup.zpowers a) G))) :
@@ -274,13 +232,13 @@ theorem exists_moved_of_fstar [Finite V] (h : Hyp61 G a)
   have hcl : Subgroup.closure (transSet G a) = K := closure_transSet G a
   have hle : commV K ≤ fixV L := by
     rw [← hcl]
-    refine G6.commV_closure_le ?_
+    refine FixVLat.commV_closure_le ?_
     rintro _ ⟨g, hg, rfl⟩ v
     have : (g * a * g⁻¹) v * v⁻¹ = g (a (g⁻¹ v) * (g⁻¹ v)⁻¹) := by simp
     rw [this]
     exact hCG g hg _ (hcon _)
   rw [hKV] at hle
-  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := IsQuasisimple.exists_ne hq
+  obtain ⟨⟨x, hx⟩, ⟨y, hy⟩, hxy⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   apply hxy
   have hx1 : x = 1 := MulEquiv.ext fun v => (mem_fixV.1 (hle (Subgroup.mem_top v))) x hx
   have hy1 : y = 1 := MulEquiv.ext fun v => (mem_fixV.1 (hle (Subgroup.mem_top v))) y hy

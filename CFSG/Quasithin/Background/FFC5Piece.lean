@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.FFC5S3
 public import CFSG.Quasithin.Background.FFC4Small1
 public import CFSG.Quasithin.Background.FFC5Res
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +23,7 @@ theorem B511Split.fixV_inf_comm {G G₁ G₂ : Subgroup (MulAut V)} (h : B511Spl
   · exact inf_le_inf_right _ (B1.fixV_le_fixV h.G₁_le)
   · rintro x ⟨hx1, hx2⟩
     refine ⟨?_, hx2⟩
-    rw [← h.sup, fixV_sup]
+    rw [← h.sup, LocalAnalysis.RankThreeUC.fixV_sup_RT]
     exact ⟨hx1, fun b hb => h.triv₁ b hb x hx2⟩
 
 theorem extend_fixV {G G₁ : Subgroup (MulAut V)} (hGG : G₁ ≤ G) {D : FFModel} {U Z : Subgroup V}
@@ -69,7 +70,7 @@ theorem eq_one_of_fixed_perm_five (m : G6.PermMod 5) (hm : m ∈ G6.coreMod 5)
 
 theorem fixV_inf_eq_bot_of_sym5 {H : Subgroup (MulAut V)} {U : Subgroup V}
     {π : Equiv.Perm (Fin 5) →* ↥H} (h : (FFModel.symDn 5).RealizesVia H U ⊥ π) : fixV H ⊓ U = ⊥ :=
-  fixV_inf_eq_bot_of_model symDn_ker_five (fun m hm hfix => eq_one_of_fixed_perm_five m hm hfix) h
+  fixV_inf_eq_bot_of_model B42L2.symDn_five_ker (fun m hm hfix => eq_one_of_fixed_perm_five m hm hfix) h
 
 theorem directSum_extend {L : Subgroup (MulAut V)} {C U : Subgroup V} {K : Type} [Field K]
     {π : ↥(StatedSL 3 K) →* ↥L} (hC : C ≤ fixV L) (I : Fin 2 → Subgroup V)
@@ -150,10 +151,10 @@ theorem piece_case1 (h : B511Split G L G₂) {n : ℕ}
     (hn : BinaryNaturalSL L (commV L) (fixV L ⊓ commV L) 2 n) :
     (B56FactorList ↥L ∧ B56Piece L (commV L ⊔ fixV G) (fixV G)) ∧ S3Elems ↥L := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := hn
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hUZ : commV L ⊓ fixV G = fixV L ⊓ commV L := by rw [inf_comm]; exact h.fixV_inf_comm
   have hext := extend_fixV h.G₁_le hπ hUZ
-  have : CharP K 2 := charP_two_of_card_pow hc
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   exact ⟨⟨Or.inl ⟨n, K, hK, hf, one_le_of_card_field hc, hc,
     ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩⟩,
     Or.inl ⟨rfl, Or.inl ⟨n, K, hK, hf, hc, π, hext⟩⟩⟩, s3Elems_statedSL_two.of_injective π hinj⟩
@@ -180,8 +181,8 @@ theorem piece_case3 (h : B511Split G L G₂) {m : ℕ} {K : Type} [Field K] [Fin
     (B56FactorList ↥L ∧ B56Piece L (commV L ⊔ fixV G) (fixV G)) ∧ S3Elems ↥L := by
   have hCfix : fixV G ≤ fixV L := B1.fixV_le_fixV h.G₁_le
   obtain ⟨I, π, -, hind, hsup, hreal⟩ := hd
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0)
-  have : CharP K 2 := charP_two_of_card_pow hc
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   have hdir := directSum_extend (π := π) hCfix I hind hsup hreal
   exact ⟨⟨Or.inr (Or.inr ⟨m, K, inferInstance, inferInstance, one_le_of_card_field hc, hm, hc,
     ⟨(MulEquiv.ofBijective π ⟨hinj, (hreal 0).1⟩).symm⟩⟩),
@@ -192,7 +193,7 @@ theorem piece_case4 (h : B511Split G L G₂) {m : ℕ} (hm : Odd m)
     (hn : BinaryNaturalSL L (commV L) ⊥ 3 m) :
     (B56FactorList ↥L ∧ B56Piece L (commV L ⊔ fixV G) (fixV G)) ∧ S3Elems ↥L := by
   obtain ⟨K, hK, hf, hc, π, hπ⟩ := hn
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hbot : fixV L ⊓ commV L = ⊥ := fixV_inf_eq_bot_of_nat (by norm_num : 2 ≤ 3) hπ
   have hUZ : commV L ⊓ fixV G = ⊥ := by
     have h1 := h.fixV_inf_comm
@@ -200,7 +201,7 @@ theorem piece_case4 (h : B511Split G L G₂) {m : ℕ} (hm : Odd m)
     rw [inf_comm]
     exact h1
   have hext := extend_fixV h.G₁_le hπ hUZ
-  have : CharP K 2 := charP_two_of_card_pow hc
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
   exact ⟨⟨Or.inr (Or.inr ⟨m, K, hK, hf, one_le_of_card_field hc, hm, hc,
     ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩⟩),
     Or.inl ⟨rfl, Or.inr (Or.inr ⟨m, K, hK, hf, hc, π, hext⟩)⟩⟩,

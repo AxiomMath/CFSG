@@ -24,14 +24,6 @@ section Section10
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-omit [Finite G] in
-public theorem CFSG.section10_ambient_sylow_le_base
-    {S : Subgroup G} {p : Nat.Primes} (P : Sylow p.val S) :
-    section10AmbientSylowSubgroup S P ≤ S := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
 private theorem CFSG.section10_lemma_6_5_ambient_normalizer_endpoint
     {M X : Subgroup G} {p : Nat.Primes}
     (hM : M ∈ section9MaximalSubgroups G) (hpβ : p ∉ section10BetaPrimes M)
@@ -57,7 +49,7 @@ private theorem CFSG.section10_lemma_6_5_ambient_normalizer_endpoint
     rcases hx with ⟨y, _hy, rfl⟩
     exact y.property
   have hPG_le_M : PG ≤ M :=
-    (section10_ambient_sylow_le_base (G := G) P).trans hDg_le_M
+    (CFSG.section12_ambient_sylow_le (G := G) P).trans hDg_le_M
   let H : Subgroup M := PG.subgroupOf M
   let K : Subgroup M := section10MbetaSubgroup M
   let UM : Subgroup M := U.subgroupOf M
@@ -65,7 +57,7 @@ private theorem CFSG.section10_lemma_6_5_ambient_normalizer_endpoint
   have hH_le_D : H ≤ D := by
     intro x hx
     have hxDg : (x : G) ∈ Dg :=
-      section10_ambient_sylow_le_base (G := G) P hx
+      CFSG.section12_ambient_sylow_le (G := G) P hx
     change (x : G) ∈ ambientDerivedSubgroup M at hxDg
     rw [ambientDerivedSubgroup, Subgroup.mem_map] at hxDg
     rcases hxDg with ⟨y, hyD, hyx⟩
@@ -135,7 +127,7 @@ private theorem CFSG.section10_lemma_6_5_ambient_normalizer_endpoint
   exact hx_map_comm
 
 omit [Finite G] in
-private theorem CFSG.section10_local_normalizer_le_subgroupNormalizerIn
+public theorem CFSG.section10_local_normalizer_le_subgroupNormalizerIn
     {M X : Subgroup G} (hXleM : X ≤ M) :
     Subgroup.normalizer (((X.subgroupOf M) : Subgroup M) : Set M) ≤
       (subgroupNormalizerIn M (X : Set G)).subgroupOf M := by
@@ -146,7 +138,7 @@ private theorem CFSG.section10_local_normalizer_le_subgroupNormalizerIn
   intro x hx
   change (x : G) ∈ U
   change (x : G) ∈ subgroupNormalizerIn M (X : Set G)
-  rw [section10_mem_subgroupNormalizerIn]
+  rw [CFSG.mem_subgroupNormalizerIn]
   constructor
   · rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -645,7 +637,7 @@ public theorem CFSG.section10_mbeta_sup_ambient_normalizer_of_derived_sylow
     rcases hx with ⟨y, _hy, rfl⟩
     exact y.property
   have hXG_le_Dg : XG ≤ Dg := by
-    simpa [XG, Dg] using section10_ambient_sylow_le_base (G := G) X
+    simpa [XG, Dg] using CFSG.section12_ambient_sylow_le (G := G) X
   have hXG_le_M : XG ≤ M := hXG_le_Dg.trans hDg_le_M
   have hXM_le_D : XM ≤ D := by
     intro x hx
@@ -708,7 +700,7 @@ public theorem CFSG.corollary_10_9_a_3
     rcases hx with ⟨y, _hy, rfl⟩
     exact y.property
   have hXG_le_Dg : XG ≤ Dg := by
-    simpa [XG, Dg] using section10_ambient_sylow_le_base (G := G) X
+    simpa [XG, Dg] using CFSG.section12_ambient_sylow_le (G := G) X
   have hXG_le_M : XG ≤ M := hXG_le_Dg.trans hDg_le_M
   have hXG_q : IsPGroup q.val XG := by
     change IsPGroup q.val

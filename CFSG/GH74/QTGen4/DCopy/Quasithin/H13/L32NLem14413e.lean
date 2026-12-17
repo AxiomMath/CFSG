@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14413e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14413d
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_b_F4 : ∃ b ∈ ⁅V₂, X⁆, b ∉ V₂ := by
 theorem U_le_H3_F4 : fsuU T V ≤ lOne L V₂ ⊔ X ⊔ T := C.UT_F4.trans le_sup_right
 
 theorem oTwoUpper_p128_le_F4 : oTwoUpper (p128 T L V) ≤ lOne L V₂ := by
-  rw [← oTwoUpper_oTwoUpper (p128 T L V)]
+  rw [← S15221.oTwoUpper_idem_eq (p128 T L V)]
   exact oTwoUpper_mono (le_inf (L128P.oTwoUpper_p128_le C.s1282.hyp)
     ((oTwoUpper_le _).trans (L128P.p128_le_normalizer le_rfl C.plane.1)))
 

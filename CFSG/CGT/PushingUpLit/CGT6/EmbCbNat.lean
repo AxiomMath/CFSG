@@ -36,22 +36,12 @@ theorem Lift4.inClassX_of_natSection (hV : ∀ v : V, v ^ 2 = 1) {a : ℕ} (ha :
       have := Nat.pow_right_injective (le_refl 2) hcard
       omega
 
-private theorem cbnSetup (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)}
-    [Group.IsPerfect ↥Y] (hZ : Subgroup.center ↥Y = ⊥) (hshort : IsShortGroup ↥(yuHol Y)) {n : ℕ}
-    (halt : IsNaturalAltModule ↥(yuHol Y) n) :
-    ∃ (θ : ↥Y ≃* alternatingGroup (Fin (2 * n + 1)))
-      (β : ↥(commV Y) →* ↥(G6.coreMod (2 * n + 1))), Function.Surjective β ∧
-      β.ker = (commV Y ⊓ fixV Y).subgroupOf (commV Y) ∧
-      ∀ (x : ↥Y) (p : ↥(commV Y)) (hp : (x : MulAut V) p ∈ commV Y),
-        β ⟨(x : MulAut V) p, hp⟩ = altAct (2 * n + 1) (θ x) (β p) :=
-  CFSG.CGT.PushingUpLit.CGT6.altY_setup hV hZ hshort halt
-
 theorem natSection_of_isNaturalAltModule (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulAut V)}
     [Group.IsPerfect ↥Y] (hZ : Subgroup.center ↥Y = ⊥) (hshort : IsShortGroup ↥(yuHol Y)) {n : ℕ}
     (hn : 2 ≤ n) (halt : IsNaturalAltModule ↥(yuHol Y) n) :
     ∃ θ : ↥Y ≃* alternatingGroup (Fin (2 * n + 1)),
       IsNatSectionWith (altAct (2 * n + 1)) θ (commV Y) ⊥ := by
-  obtain ⟨θ, β, hβs, hβk, hβe⟩ := cbnSetup hV hZ hshort halt
+  obtain ⟨θ, β, hβs, hβk, hβe⟩ := altY_setup hV hZ hshort halt
   have hC := commV_inf_fixV_eq_bot_of_quot hV (odd_two_mul_add_one n) (by omega) θ β hβs hβk hβe
   refine ⟨θ, fun x hx p hp => apply_mem_commV_self Y hx hp, β, hβs, ?_, hβe⟩
   rw [hβk, hC]
@@ -70,9 +60,6 @@ private theorem cbn_permAct_e (σ : Equiv.Perm (Fin N)) (a : Fin N) :
   apply Multiplicative.toAdd.injective
   funext i
   simp [G6.permAct_apply, cbnE_apply, Pi.single_apply, Equiv.symm_apply_eq]
-
-private theorem cbn_permAct_allOnes (σ : Equiv.Perm (Fin N)) :
-    G6.permAct N σ (G6.allOnes N) = G6.allOnes N := rfl
 
 private theorem cbnE_mul_allOnes_mem (hN : Odd N) (a : Fin N) :
     cbnE a * G6.allOnes N ∈ G6.coreMod N := by
@@ -191,7 +178,7 @@ private theorem cbn_stab_of_count (hN : Odd N) {n : ℕ} (hn : 5 ≤ n)
     have hw := hD g (cbnE r * G6.allOnes N) (cbnE_mul_allOnes_mem hN r)
     have h1 : G6.permAct N ((g : alternatingGroup (Fin N)) : Equiv.Perm (Fin N))
         (cbnE r * G6.allOnes N) * (cbnE r * G6.allOnes N)⁻¹ = cbnE r * cbnE (g • r) := by
-      rw [map_mul, cbn_permAct_e, cbn_permAct_allOnes]
+      rw [map_mul, cbn_permAct_e, LocalAnalysis.UniquenessCase.PartTwo.s1614_permAct_allOnes]
       have key : ∀ u v w : ZMod 2, u + w + -(v + w) = v + u := by decide
       apply Multiplicative.toAdd.injective
       funext i
@@ -311,7 +298,7 @@ theorem natSection_stab_of_natSection (hV : ∀ v : V, v ^ 2 = 1) {a b : ℕ} (h
     have h1 : Nat.card D = Nat.card ((commV Y).subgroupOf (commV L)) := by
       rw [Subgroup.card_map_of_injective (G6.coreMod (2 * a + 1)).subtype_injective,
         Subgroup.card_map_of_injective hβinj]
-    rw [h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (commV_mono hYL)).toEquiv,
+    rw [h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (GroupTheory.commV_mono_g7m hYL)).toEquiv,
       card_commV_of_natural (by omega : 1 ≤ 2 * b + 1) φ hY]
     rfl
   have hD : ∀ g : G₀, ∀ w ∈ G6.coreMod (2 * a + 1),

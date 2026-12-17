@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Sylow
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -99,7 +101,7 @@ theorem s168e3_pRank_lt_two_of_p1p2 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     · exact hq3 rfl
     · exact absurd hq (by norm_num)
   have hge'' : 2 ≤ CFSG.pRank q A := by
-    rw [UC6.groupPRank_eq_pRank]
+    rw [UniqueFourCatalog.groupPRank_eq_pRank]
     exact hge'
   obtain ⟨E, hEA, hEel, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := A) (k := 2) hq hge''
@@ -150,7 +152,7 @@ theorem s168e3_pRank_lt_two_of_p1p2 [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       exact h
     rw [← hidx, hmul]
   have hdiv : q ^ 2 ∣ Nat.card X :=
-    CFSG.LargeExtraspecial.dvd_natCard_of_forall_dvd_ncard_orbit horb
+    dvd_natCard_of_forall_dvd_ncard_orbit horb
   have hXcard : Nat.card X = 63 := by
     have := Fintype.ofFinite W
     show Nat.card {w : W // w ≠ 1} = 63

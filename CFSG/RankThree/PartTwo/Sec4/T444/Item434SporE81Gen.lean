@@ -5,28 +5,14 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
 public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Item434SporE81
 
 open CFSG.Assembly (IsElemAbelian)
-
-theorem isElemAbelian_closure_of_comm {Y : Type*} [Group Y] {S : Set Y}
-    (hc : ∀ x ∈ S, ∀ y ∈ S, Commute x y) (h3 : ∀ x ∈ S, x ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.closure S) := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hc x hx y hy
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact h3 x hx
-  | one => exact one_pow 3
-  | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := by
-      have := hcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-      exact congrArg Subtype.val this
-    rw [hxy.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ihx => rw [inv_pow, ihx, inv_one]
 
 theorem exists_e81_of_e27_le {G : Type*} [Group G] [Finite G] {Q R : Subgroup G} {z : G}
     (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) (hzQ : z ∈ Q) (hzc : ∀ q ∈ Q, q * z = z * q)
@@ -152,14 +138,6 @@ theorem exists_e81_of_e27 {G : Type*} [Group G] [Finite G] {Q R : Subgroup G} {z
   · rintro _ ⟨b, hb, rfl⟩ _ ⟨d, hd, rfl⟩
     rw [← map_mul, ← map_mul, hBE b hb d hd]
 
-theorem isElemAbelian_subgroupOf {W : Type*} [Group W] {p : ℕ} {E : Subgroup W} (J : Subgroup W)
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf J) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE J
-
-theorem card_subgroupOf_of_le {W : Type*} [Group W] {E J : Subgroup W} (h : E ≤ J) :
-    Nat.card (E.subgroupOf J) = Nat.card E :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem exists_e81_of_e27_ambient {W : Type*} [Group W] {J : Subgroup W} [Finite J]
     {Q R : Subgroup W} {z : W}
     (hQJ : Q ≤ J) (hQ : Nat.card Q = 3 ^ (Nat.card J).factorization 3)
@@ -173,7 +151,7 @@ theorem exists_e81_of_e27_ambient {W : Type*} [Group W] {J : Subgroup W} [Finite
   have hRJ : R ≤ J := hRQ.trans hQJ
   refine exists_e81_of_e27 (Q := Q.subgroupOf J) (R := R.subgroupOf J)
     (z := (⟨z, hQJ hzQ⟩ : J)) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hP hP27
-  · rw [card_subgroupOf_of_le hQJ]
+  · rw [natCard_subgroupOf hQJ]
     exact hQ
   · exact Subtype.ext (by simpa using hz3)
   · intro h
@@ -182,7 +160,7 @@ theorem exists_e81_of_e27_ambient {W : Type*} [Group W] {J : Subgroup W} [Finite
   · intro q hq
     exact Subtype.ext (hzc q.1 (Subgroup.mem_subgroupOf.mp hq))
   · exact Subgroup.subgroupOf_mono J hRQ
-  · rw [card_subgroupOf_of_le hQJ, card_subgroupOf_of_le hRJ]
+  · rw [natCard_subgroupOf hQJ, natCard_subgroupOf hRJ]
     exact hR
   · intro s hsR hs3 hsz
     have hs3' : (s : W) ^ 3 = 1 := by simpa using congrArg Subtype.val hs3
@@ -193,7 +171,7 @@ theorem exists_e81_of_e27_ambient {W : Type*} [Group W] {J : Subgroup W} [Finite
       hgood s (Subgroup.mem_subgroupOf.mp hsR) hs3' hsz'
     refine ⟨E.subgroupOf J, isElemAbelian_subgroupOf J hEe, ?_,
       Subgroup.mem_subgroupOf.mpr hsE, Subgroup.mem_subgroupOf.mpr hzE⟩
-    rw [card_subgroupOf_of_le hEJ]
+    rw [natCard_subgroupOf hEJ]
     exact hE81
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SporE81

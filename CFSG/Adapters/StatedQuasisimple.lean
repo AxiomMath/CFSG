@@ -10,11 +10,6 @@ namespace CFSG.Open.StatedAPI
 
 open CFSG.Assembly.LowTwoRank
 
-theorem isQuasisimple_statedSL_of_two_le {m : ℕ} (hm : 2 ≤ m) (K : Type) [Field K] :
-    CFSG.IsQuasisimple ↥(StatedSL (m + 1) K) :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv (specialLinearGroupEquivStatedSL (m + 1) K)
-    (CFSG.LieType.Universal.SpecialLinear.isQuasisimple m K hm)
-
 theorem isQuasisimple_statedSU_three_of_prime {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = p ^ 2) : CFSG.IsQuasisimple ↥(StatedSU 3 p K) := by
   have : Fact p.Prime := ⟨hp⟩

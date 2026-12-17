@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpTType
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpChainVertical
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -25,7 +27,7 @@ theorem VertT.left_congr {Q Q₀ Q' : Type} [Group Q] [Group Q₀] [Group Q'] (e
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   refine ⟨fun ⟨f⟩ => h1 ⟨e.symm.trans f⟩, fun j hj ⟨f⟩ => h2 j hj ⟨e.symm.trans f⟩,
     fun ⟨f⟩ => h3 ⟨e.symm.trans f⟩, fun ⟨f⟩ => h4 ⟨e.symm.trans f⟩, fun ⟨f⟩ => h5 ⟨e.symm.trans f⟩,
-    fun i hi hL => h6 i hi (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hL)⟩
+    fun i hi hL => h6 i hi (LieModel.of_mulEquiv e hL)⟩
 
 variable {G : Type} [Group G]
 

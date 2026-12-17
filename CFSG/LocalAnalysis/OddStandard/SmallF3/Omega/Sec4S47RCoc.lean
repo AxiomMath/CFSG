@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47Odd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +36,7 @@ theorem sec4S47R_sq_conj (h : Sec4FSetup t L S z A B φ) {y y' : G}
   have hdO : y⁻¹ * y' ∈ A ⊔ oddCoreIn (centralizer (A : Set G)) := by
     rw [h.sup_oddCore]
     exact hd
-  obtain ⟨a, ha, o, ho, hdo⟩ := sec4F_mem_sup_comm hcomm hdO
+  obtain ⟨a, ha, o, ho, hdo⟩ := exists_mul_of_mem_sup_of_comm hcomm hdO
   refine ⟨a, ha, ?_⟩
   have hya : y⁻¹ * a * y ∈ A := (Subgroup.mem_set_normalizer_iff''.mp hyN a).mp ha
   have hyo : y⁻¹ * o * y ∈ oddCoreIn (centralizer (A : Set G)) := by

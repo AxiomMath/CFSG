@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixBstarUniqueToralA
 import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdModel
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvd
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -23,7 +25,7 @@ private theorem actsDiag_apply_eq_self_of_const_on_block {n : ℕ} {F : Type} [F
     {u : SpecialLinearGroup (Fin (n + 1)) F} (hu : u ∈ blockSpecialLinear I) :
     a (φ u) = φ u := by
   obtain ⟨D, hD, haD⟩ := ha
-  let e : Fin (n + 1) → Fˣ := fun k => Units.mk0 (t k) (TypeA.diag_ne_zero hD k)
+  let e : Fin (n + 1) → Fˣ := fun k => Units.mk0 (t k) (ne_zero_of_diagonal hD k)
   have hD' : D = InnerDiagA.diagGL e := by
     apply Units.ext
     rw [hD, InnerDiagA.coe_diagGL]
@@ -33,7 +35,7 @@ private theorem actsDiag_apply_eq_self_of_const_on_block {n : ℕ} {F : Type} [F
     intro i hi j hj
     apply Units.ext
     rw [Units.val_mk0, Units.val_mk0, ht i hi j hj]
-  rw [haD, hD', RootPlaneA.slConjugation_eq_conjSL,
+  rw [haD, hD', LinModel.slConjugation_eq_conjSL,
     LinFusion.conjSL_diagGL_of_mem_blockSpecialLinear he hu]
 
 private theorem mem_ggFixingJ_of_actsDiag_const_on_block {G : Type} [Group G]

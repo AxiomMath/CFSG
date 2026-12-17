@@ -33,6 +33,7 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -117,13 +118,6 @@ is cyclic"). -/
 
 /-! ## Proposition 9 (Part II, pp. 218--220): proper subgroups -/
 
-/-- Proposition 9 proof (p. 219): "the subgroups of a dihedral `2`-group are
-either cyclic or dihedral `2`-groups." -/
-public theorem gw_prop9_subgroups_dihedral_twoGroup_cyclic_or_dihedral
-    {m : ℕ} (hm : 1 ≤ m) (H : Subgroup (DihedralGroup (2 ^ m))) :
-    IsCyclic H ∨ ∃ k : ℕ, 1 ≤ k ∧ Nonempty (H ≃* DihedralGroup (2 ^ k)) := by
-  exact subgroups_dihedral_twoGroup_cyclic_or_dihedral hm H
-
 /-- Proposition 9 proof (p. 219): "Burnside's transfer theorem implies that
 `H` has a normal `2`-complement" — a finite group with cyclic Sylow
 `2`-subgroups has a normal `2`-complement. -/
@@ -148,7 +142,7 @@ public theorem gw_prop9_burnside_cyclicSylowTwo_normalTwoComplement
       exact (Subgroup.mem_centralizer_iff.mp (hNC hg) s hs).symm
     have hcomp : HasNormalPComplement 2 G :=
       hasNormalPComplement_of_sylow_le_center_normalizer (G := G) 2 S hScenter
-    exact normalPComplement_of_hasNormalPComplement hcomp
+    exact Glauberman.normalPComplement_of_hasNormalPComplement hcomp
   · have hodd : Odd (Nat.card G) := by
       rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
       exact h2
@@ -160,7 +154,7 @@ public theorem gw_prop9_burnside_cyclicSylowTwo_normalTwoComplement
         have hsub : Subsingleton (G ⧸ (⊤ : Subgroup G)) :=
           QuotientGroup.subsingleton_quotient_top
         simpa using (@Subsingleton.elim _ hsub x 1)
-    exact normalPComplement_of_hasNormalPComplement hcomp
+    exact Glauberman.normalPComplement_of_hasNormalPComplement hcomp
 
 /-- Proposition 9, second assertion (p. 219): every proper subgroup `H` of a
 minimal counterexample is a `D`-group or possesses a normal `2`-complement.
@@ -174,13 +168,6 @@ public theorem gw_prop9_properSubgroups_dGroup_or_normalTwoComplement
   exact Or.inl (properSubgroups_areDGroups hmin H hH)
 
 /-! ## Proposition 9: `O(G) = 1` and the minimal-normal-subgroup analysis -/
-
-/-- Proposition 9 proof (p. 219): "Hence `O(𝔊) = 1`." -/
-public theorem gw_prop9_oddCore_trivial
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G) :
-    pPrimeCore 2 G = ⊥ := by
-  exact pPrimeCore_two_eq_bot_of_minimalCounterexample hmin
 
 /-! ## Minimal-normal quotient transport
 
@@ -553,7 +540,7 @@ public theorem gw_prop9_centralizer_dihedral_normalTwoComplement
     exact hcomm.symm
   have hcomp : HasNormalPComplement 2 (↥C) :=
     hasNormalPComplement_of_sylow_le_center_normalizer (G := ↥C) 2 P hPcenter
-  exact normalPComplement_of_hasNormalPComplement hcomp
+  exact Glauberman.normalPComplement_of_hasNormalPComplement hcomp
 
 /-- Proposition 9 proof (p. 219), dihedral case: "and hence `O(C(H)) = 1`".
 Stated for every normal `H`: the odd core of `C_G(H)` is characteristic in
@@ -673,13 +660,6 @@ public theorem gw_prop9_dihedral_normal_subgroup_outer_automorphism
     rw [hc_eq]
     exact H.mul_mem hnH hcH
   exact hg hgH
-
-/-- Proposition 9 proof (p. 219): "If `|H| > 4`, `Aut(H)` is a `2`-group" —
-for a dihedral `2`-group of order `2^(m+1)` with `m ≥ 2` (order at least
-`8`), written `MulAut` for the paper's `Aut`. -/
-public theorem gw_prop9_aut_dihedral_is_twoGroup {m : ℕ} (hm : 2 ≤ m) :
-    IsPGroup 2 (MulAut (DihedralGroup (2 ^ m))) := by
-  exact dihedral_mulAut_is_twoGroup hm
 
 /-- Proposition 9 proof (p. 219): "If `|H| = 4`, `Aut(H)` is isomorphic to
 the symmetric group `S₃`" — the automorphism group (written `MulAut`) of a
@@ -1058,7 +1038,7 @@ public theorem gw_prop9_cyclic_minimalNormal_normalTwoComplement
       (Subgroup.topEquiv (G := (↥(⊤ : Subgroup G)))) hcompOp
   have hcompG : HasNormalPComplement 2 G :=
     hasNormalPComplement_of_equiv 2 (Subgroup.topEquiv (G := G)) hcompTop
-  exact normalPComplement_of_hasNormalPComplement hcompG
+  exact Glauberman.normalPComplement_of_hasNormalPComplement hcompG
 
 /-- **[10]-wave addition, pending review.** Proposition 9, cyclic case
 (p. 220): "and again Theorem 1 holds for `𝔊`" — a minimal counterexample with

@@ -15,8 +15,8 @@ theorem GoldMLB.normalizer_le_of_isParabolic2 {K P S₀ : Subgroup G} (hP : IsPa
     (hS₀ : IsSylowTwoOf S₀ K) (hS₀P : S₀ ≤ P) : K ⊓ Subgroup.normalizer (S₀ : Set G) ≤ P := by
   obtain ⟨hPK, S₁, hS₁, hN⟩ := hP
   have hS₁P : S₁ ≤ P := fun x hx => hN ⟨hS₁.1 hx, Subgroup.le_normalizer hx⟩
-  have h₀ := isSylowTwoOf_of_le_of_le hS₀ hS₀P hPK
-  have h₁ := isSylowTwoOf_of_le_of_le hS₁ hS₁P hPK
+  have h₀ := A5.S2.isSylow_of_le_of_le hS₀ hS₀P hPK
+  have h₁ := A5.S2.isSylow_of_le_of_le hS₁ hS₁P hPK
   obtain ⟨k, hkP, hk⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj
     (isSylowTwoOf_iff_isSylowOf.1 h₁) (isSylowTwoOf_iff_isSylowOf.1 h₀)
   rintro g ⟨hgK, hgN⟩

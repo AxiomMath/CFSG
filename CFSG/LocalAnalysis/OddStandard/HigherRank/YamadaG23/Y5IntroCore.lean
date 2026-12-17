@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YSetBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YIdx2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,27 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private theorem mem_zpowers_of_orderOf_eq_two {v x : G} (hv : orderOf v = 2) :
-    x ∈ Subgroup.zpowers v ↔ x = 1 ∨ x = v := by
-  have h2 : v ^ (2 : ℤ) = 1 := by
-    have := pow_orderOf_eq_one v
-    rw [hv] at this
-    rw [zpow_ofNat, this]
-  constructor
-  · rintro ⟨k, rfl⟩
-    rcases Int.emod_two_eq_zero_or_one k with hk | hk
-    · left
-      change v ^ k = 1
-      rw [← Int.ediv_mul_add_emod k 2, hk, add_zero, mul_comm, zpow_mul, h2, one_zpow]
-    · right
-      change v ^ k = v
-      rw [← Int.ediv_mul_add_emod k 2, hk, zpow_add, mul_comm, zpow_mul, h2, one_zpow,
-        one_mul, zpow_one]
-  · rintro (h | h) <;> rw [h]
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers v
 
 theorem intro5_core {s : Setting3 G L} (e : Setting3.Ext s) (hLF : LFactsA s) (hdef : e.FactDef)
     (hf32 : e.Fact32) (hC : centIn s.T s.fr.A = zt s) (hnb : ¬ BranchA e) :
@@ -74,7 +54,7 @@ theorem intro5_core {s : Setting3 G L} (e : Setting3.Ext s) (hLF : LFactsA s) (h
       exact hyCen
     simpa [SFrame.Z] using hyZ
   have hxt : x * s.t * x⁻¹ = s.fr.z * s.t := by
-    rcases (mem_zpowers_of_orderOf_eq_two (s3_z_order s hLF)).mp hyZp with hy1 | hyz
+    rcases (mem_zpowers_iff_of_order (s3_z_order s hLF)).mp hyZp with hy1 | hyz
     · exfalso
       rw [hy1, one_mul] at hy_eq
       have hcomm : s.t * x = x * s.t := by

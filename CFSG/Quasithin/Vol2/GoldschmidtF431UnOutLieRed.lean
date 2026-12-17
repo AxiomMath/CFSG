@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieYam
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieMapB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnOutLieIsoB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructLoc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -31,19 +33,6 @@ theorem unOutConcl_of_kiso {D D' : Type} [Group D] [Group D'] {A : LieAmalgamExt
 
 section Normalize
 
-theorem unred_map_conj_conj_inv {H : Type} [Group H] (U : Subgroup H) (c : H) :
-    (U.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj c).toMonoidHom = MonoidHom.id H := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this, Subgroup.map_id]
-
-theorem unred_map_refl {H : Type} [Group H] (X : Subgroup H) :
-    X.map (MulEquiv.refl H).toMonoidHom = X := by
-  ext x
-  simp
-
 theorem exists_unNormalized {D : Type} [Group D] {f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 f K) [CharP K 2]
     (hY : CFSG.Quasithin.H13.Sec53F.Yam.YamStd (Xg h) (Psy h) (Pt h) (Ln h)) (e : D ≃* Xg h)
@@ -53,25 +42,25 @@ theorem exists_unNormalized {D : Type} [Group D] {f : ℕ} {K : Type} [Field K]
   let E1 : LieExt (Xg h) A.N1 A.N2 := A.toLieExt.congr e
   let L1 : LocIso A.toLieExt E1 := A.toLieExt.congrOfLocIso e _ rfl
   obtain ⟨c, hTD, hP⟩ := hY.pair (MulEquiv.refl (Xg h)) E1.yam
-  rw [unred_map_refl] at hTD
+  rw [map_refl_eq] at hTD
   let E2 : LieExt (Xg h) A.N1 A.N2 := E1.conjSylow c⁻¹
   let L2 : LocIso E1 E2 :=
     E1.congrOfLocIso (MulAut.conj c⁻¹) E1.Mbar (E1.Mbar_eq_map_conj c⁻¹)
   refine ⟨E2.toLieAmalgamExt, ?_, ?_, ⟨(L1.trans L2).toKIso⟩⟩
   · show E1.TD.map (MulAut.conj c⁻¹).toMonoidHom = _
-    rw [hTD, unred_map_conj_conj_inv]
+    rw [hTD, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   · show (E1.P1.map (MulAut.conj c⁻¹).toMonoidHom = _ ∧
         E1.P2.map (MulAut.conj c⁻¹).toMonoidHom = _) ∨
       (E1.P1.map (MulAut.conj c⁻¹).toMonoidHom = _ ∧
         E1.P2.map (MulAut.conj c⁻¹).toMonoidHom = _)
     rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [unred_map_refl] at h1 h2
+    · rw [map_refl_eq] at h1 h2
       left
-      rw [h1, h2, unred_map_conj_conj_inv, unred_map_conj_conj_inv]
+      rw [h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
-    · rw [unred_map_refl] at h1 h2
+    · rw [map_refl_eq] at h1 h2
       right
-      rw [h1, h2, unred_map_conj_conj_inv, unred_map_conj_conj_inv]
+      rw [h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
 
 end Normalize

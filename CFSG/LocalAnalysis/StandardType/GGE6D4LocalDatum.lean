@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeIndepDatumOfTor
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG CFSG.Assembly
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace E6D4Loc
-
-private lemma coxeter_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
 
 theorem ggResXDatumE6x_of_wit_of_mem {G : Type} [Group G] [Finite G] {p m : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hm : Odd m) (hpm : p ∣ m) {Bs X : Subgroup G}
@@ -46,7 +40,7 @@ theorem ggResXDatumE6x_of_wit_of_mem {G : Type} [Group G] [Finite G] {p m : ℕ}
   refine ⟨Fin 6, inferInstance, inferInstance, CoxeterMatrix.E₆, (CartanMatrix.E 6), V, hVadd,
     hVmod, ι, (fun k => ggTDρB X Bs (ggTDnH w hnk k)),
     (fun k => ι (Additive.ofMul (⟨_, hbk k⟩ : ↥Bs))), α, Equiv.refl _,
-    coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl, fun h => absurd h hz⟩
+    ggHLT_coxeter_reindex_refl _, hM, hMC, hlin, ?_, hpair, ⟨e, he⟩, hcl, fun h => absurd h hz⟩
   intro i
   exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 

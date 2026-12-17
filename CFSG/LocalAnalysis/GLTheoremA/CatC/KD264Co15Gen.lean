@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporHN3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,9 +39,9 @@ theorem glaPComponent_of_simple_bound {G : Type} [Group G] [Finite G] {p : ℕ} 
       rw [Subgroup.mem_center_iff]
       intro b
       exact Subtype.ext (hFcen x hxF b (hLC b.2)).symm
-    rw [Seven.center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hmem
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hmem
     exact Subgroup.mem_bot.2 (congrArg Subtype.val hmem)
-  have hprod := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hFN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hFN
   rw [hinf, mul_one] at hprod
   have hsup : F ⊔ L = C :=
     Subgroup.eq_of_le_of_card_ge (sup_le hFC hLC) (by rw [hprod]; exact hcard)
@@ -170,7 +173,7 @@ theorem kd264RowData_of_A0 {G : Type} [Group G] [Finite G] {Q A0 F1 F2 : Subgrou
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   intro A hA hmax k hk1 hk2 _
   have h125 : 125 ≤ Nat.card A := hA0c ▸ hmax _ hA0
-  obtain ⟨g, hg⟩ := exists_conj_le_of_full hQ (isPGroup_of_isElemAbelian hA)
+  obtain ⟨g, hg⟩ := exists_conj_le_of_full hQ (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   have hA'el : IsElemAbelian 5 (A.map (MulAut.conj g).toMonoidHom) := hA.map _
   have hA'card : Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
@@ -193,7 +196,7 @@ theorem kd264RowData_of_A0 {G : Type} [Group G] [Finite G] {Q A0 F1 F2 : Subgrou
     rw [e]
     exact ha
   · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hF0c]
-  · rw [← HN3.map_conj_centralizer_sub]
+  · rw [← map_conj_centralizer_sub]
     exact CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_five
       (MulAut.conj g⁻¹) hJ
 

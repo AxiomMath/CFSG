@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma45
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitNormalFour
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalGrowth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -15,45 +20,6 @@ open scoped Pointwise
 variable {G : Type} [Group G]
 
 
-theorem isPGroup_center_quotient (X : Type*) [Group X] [Finite X] :
-    IsPGroup 2 (center (X ⧸ pPrimeCore 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hO : pPrimeCore 2 (X ⧸ pPrimeCore 2 X) = ⊥ := pPrimeCore_quotient_pPrimeCore_eq_bot 2
-  intro z
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨k, ?_⟩
-  set w := z ^ (2 ^ k) with hw
-  have hwo : orderOf w = m := by
-    rw [hw, orderOf_pow_of_dvd (by positivity) ⟨m, hkm⟩, hkm,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hwc : ((w : center _) : X ⧸ pPrimeCore 2 X) ∈ center (X ⧸ pPrimeCore 2 X) := w.2
-  have hn : (zpowers ((w : center _) : X ⧸ pPrimeCore 2 X)).Normal :=
-    ⟨fun n hn g => by
-      have hnc : n ∈ center (X ⧸ pPrimeCore 2 X) := zpowers_le.mpr hwc hn
-      rw [mem_center_iff.mp hnc g, mul_inv_cancel_right]
-      exact hn⟩
-  have hcop : Nat.Coprime 2 (Nat.card (zpowers ((w : center _) : X ⧸ pPrimeCore 2 X))) := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hwo]
-    exact Nat.coprime_two_left.mpr hm
-  have hle : zpowers ((w : center _) : X ⧸ pPrimeCore 2 X) ≤ pPrimeCore 2 (X ⧸ pPrimeCore 2 X) :=
-    le_sSup ⟨hn, hcop⟩
-  rw [hO] at hle
-  have := hle (mem_zpowers _)
-  rw [mem_bot] at this
-  exact Subtype.ext this
-
-
-theorem fusionZStar_eq_comap_pPrimeCore (L : Type*) [Group L] :
-    Open.fusionZStar L =
-      (center (L ⧸ pPrimeCore 2 L)).comap (QuotientGroup.mk' (pPrimeCore 2 L)) := by
-  have h : Open.fusionOddCore L = pPrimeCore 2 L := GSThmB.fusionOddCore_eq_pPrimeCore L
-  have key : ∀ (N N' : Subgroup L) [N.Normal] [N'.Normal], N = N' →
-      (center (L ⧸ N)).comap (QuotientGroup.mk' N) =
-        (center (L ⧸ N')).comap (QuotientGroup.mk' N') := by
-    intro N N' _ _ hNN'
-    subst hNN'
-    rfl
-  exact key _ _ h
 
 theorem card_fusionZStar (L : Type*) [Group L] [Finite L] :
     Nat.card (Open.fusionZStar L) = Nat.card (pPrimeCore 2 L) *
@@ -76,7 +42,7 @@ theorem card_fusionZStar (L : Type*) [Group L] [Finite L] :
 theorem exists_card_zStarIn [Finite G] (J : Subgroup G) :
     ∃ e : ℕ, Nat.card (zStarIn J) = Nat.card (oddIn J) * 2 ^ e := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e, he⟩ := (IsPGroup.iff_card (p := 2)).mp (isPGroup_center_quotient ↥J)
+  obtain ⟨e, he⟩ := (IsPGroup.iff_card (p := 2)).mp (FooteLit.isPGroup_center_quotient_pPrimeCore ↥J)
   refine ⟨e, ?_⟩
   rw [zStarIn, oddIn, card_map_of_injective J.subtype_injective,
     card_map_of_injective J.subtype_injective, card_fusionZStar, he]
@@ -153,17 +119,6 @@ theorem exists_mul_mem_normalizer_of_isSylowTwoIn [Finite G] {P K : Subgroup G}
     exact ⟨y, hy, by group⟩
 
 
-theorem oddIn_le_zStarIn (J : Subgroup G) : oddIn J ≤ zStarIn J := by
-  rintro _ ⟨o, ho, rfl⟩
-  refine ⟨o, ?_, rfl⟩
-  show QuotientGroup.mk' (Open.fusionOddCore ↥J) o ∈ center _
-  have h : Open.fusionOddCore ↥J = pPrimeCore 2 ↥J := GSThmB.fusionOddCore_eq_pPrimeCore ↥J
-  have hmk : QuotientGroup.mk' (Open.fusionOddCore ↥J) o = 1 := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, h]
-    exact ho
-  rw [hmk]
-  exact one_mem _
-
 theorem zStarIn_le_oddIn_sup [Finite G] {J P : Subgroup G} (hP : IsSylowTwoIn P J) :
     zStarIn J ≤ oddIn J ⊔ (P ⊓ zStarIn J) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -198,22 +153,6 @@ theorem zStarIn_le_oddIn_sup [Finite G] {J P : Subgroup G} (hP : IsSylowTwoIn P 
   exact relIndex_eq_one.mp h5
 
 
-theorem card_eq_card_map_mul_card_inf_ker {A B : Type*} [Group A] [Group B] [Finite A]
-    (f : A →* B) (K : Subgroup A) :
-    Nat.card K = Nat.card (K.map f) * Nat.card ↥(K ⊓ f.ker) := by
-  set g := f.comp K.subtype with hg
-  have hr : g.range = K.map f := by
-    rw [hg, MonoidHom.range_eq_map, ← Subgroup.map_map, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  have hk : Nat.card g.ker = Nat.card ↥(K ⊓ f.ker) := by
-    have h1 : g.ker = f.ker.subgroupOf K := by
-      rw [hg, ← MonoidHom.comap_ker]
-      rfl
-    rw [h1, ← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hr, hk]
-
 
 theorem exists_card_eq_of_le_zStarIn [Finite G] {J H : Subgroup G} (hH : H ≤ zStarIn J) :
     ∃ e : ℕ, Nat.card H = Nat.card ↥(H ⊓ oddIn J) * 2 ^ e := by
@@ -230,9 +169,9 @@ theorem exists_card_eq_of_le_zStarIn [Finite G] {J H : Subgroup G} (hH : H ≤ z
     rw [fusionZStar_eq_comap_pPrimeCore] at hz'
     exact hz'
   obtain ⟨e, he⟩ := (IsPGroup.iff_card (p := 2)).mp
-    ((isPGroup_center_quotient ↥J).to_le himg)
+    ((FooteLit.isPGroup_center_quotient_pPrimeCore ↥J).to_le himg)
   refine ⟨e, ?_⟩
-  have h1 := card_eq_card_map_mul_card_inf_ker f K
+  have h1 := card_eq_card_map_mul_card_inf f K
   have h2 : Nat.card ↥(K ⊓ f.ker) = Nat.card ↥(H ⊓ oddIn J) := by
     rw [hf, QuotientGroup.ker_mk', ← Subgroup.card_map_of_injective J.subtype_injective,
       Subgroup.map_inf _ _ _ J.subtype_injective, hK, Subgroup.subgroupOf_map_subtype,
@@ -247,7 +186,7 @@ theorem nine_dvd_card_image [Finite G] {J : Subgroup G} {x : G}
       (QuotientGroup.mk' (Open.fusionZStar ↥J))) := by
   set K := (J ⊓ centralizer ({x} : Set G)).subgroupOf J with hK
   set π := QuotientGroup.mk' (Open.fusionZStar ↥J) with hπ
-  have h1 := card_eq_card_map_mul_card_inf_ker π K
+  have h1 := card_eq_card_map_mul_card_inf π K
   have hHle : J ⊓ centralizer ({x} : Set G) ⊓ zStarIn J ≤ zStarIn J := inf_le_right
   obtain ⟨e, he⟩ := exists_card_eq_of_le_zStarIn hHle
   have hOZ := oddIn_le_zStarIn J
@@ -289,7 +228,7 @@ theorem mem_sup_zStarIn_of_mk_mem {J X : Subgroup G} {w : J}
     exact hte
   have h2 : ((t⁻¹ * w : J) : G) ∈ zStarIn J := ⟨_, h1, rfl⟩
   rw [show (w : G) = (t : G) * ((t⁻¹ * w : J) : G) by simp]
-  exact mul_mem (mem_sup_left (show (t : G) ∈ X from ht)) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left (show (t : G) ∈ X from ht)) (Subgroup.mem_sup_right h2)
 
 theorem le_zStarIn_sup_of_parabolic (hPar : L34ParabolicFact) [Finite G] {J P : Subgroup G}
     {x : G} (hL34 : IsL34Type (J ⧸ Open.fusionZStar J)) (hP : IsSylowTwoIn P J)
@@ -354,14 +293,14 @@ theorem le_zStarIn_sup_of_parabolic (hPar : L34ParabolicFact) [Finite G] {J P : 
       exact mul_mem (inv_mem hmJ) k.2
     have hkeq : k = ⟨m, hmJ⟩ * ⟨n, hnJ⟩ := Subtype.ext hkmn
     rw [hkeq, map_mul]
-    refine mul_mem ?_ ⟨⟨n, hnJ⟩, mem_sup_left (mem_inf.mpr ⟨hnJ, hn⟩), rfl⟩
+    refine mul_mem ?_ ⟨⟨n, hnJ⟩, Subgroup.mem_sup_left (mem_inf.mpr ⟨hnJ, hn⟩), rfl⟩
     obtain ⟨t, ht, hte⟩ := himT ⟨m, hmJ⟩ hm
     refine ⟨t, ?_, hte⟩
     rw [hT₀] at ht
-    exact mem_sup_left (mem_inf.mpr ⟨hPJ ht, le_normalizer ht⟩)
+    exact Subgroup.mem_sup_left (mem_inf.mpr ⟨hPJ ht, le_normalizer ht⟩)
   have h9 : 9 ∣ Nat.card W' := by
     refine (nine_dvd_card_image h72).trans (Subgroup.card_dvd_of_le ?_)
-    exact Subgroup.map_mono (fun y hy => mem_sup_right hy)
+    exact Subgroup.map_mono (fun y hy => Subgroup.mem_sup_right hy)
   have htop := hPar _ hL34 T W' hN h9
   intro j hj
   have hj' : π ⟨j, hj⟩ ∈ W' := by rw [htop]; exact mem_top _
@@ -399,9 +338,9 @@ theorem isSylowTwoIn_sup_odd [Finite G] {E O : Subgroup G} (hE : IsPGroup 2 E)
     rw [← coe_mul_of_left_le_normalizer_right E O hEO]
     exact q.2
   obtain ⟨e, he, o, ho, heo⟩ := hq'
-  have heQ : (⟨e, mem_sup_left he⟩ : ↥(E ⊔ O)) ∈ Q := hEQ he
-  have hoQ : (⟨o, mem_sup_right ho⟩ : ↥(E ⊔ O)) ∈ Q := by
-    have : (⟨o, mem_sup_right ho⟩ : ↥(E ⊔ O)) = (⟨e, mem_sup_left he⟩ : ↥(E ⊔ O))⁻¹ * q :=
+  have heQ : (⟨e, Subgroup.mem_sup_left he⟩ : ↥(E ⊔ O)) ∈ Q := hEQ he
+  have hoQ : (⟨o, Subgroup.mem_sup_right ho⟩ : ↥(E ⊔ O)) ∈ Q := by
+    have : (⟨o, Subgroup.mem_sup_right ho⟩ : ↥(E ⊔ O)) = (⟨e, Subgroup.mem_sup_left he⟩ : ↥(E ⊔ O))⁻¹ * q :=
       Subtype.ext (by simp [← heo])
     rw [this]
     exact mul_mem (inv_mem heQ) hq
@@ -409,11 +348,11 @@ theorem isSylowTwoIn_sup_odd [Finite G] {E O : Subgroup G} (hE : IsPGroup 2 E)
   have ho1 : o = 1 := by
     have hbot := UnbalancedLayer.eq_bot_of_le_two_group_of_le_odd hQ2 hO
       (zpowers_le.mpr ⟨_, hoQ, rfl⟩) (zpowers_le.mpr ho)
-    have h := mem_zpowers ((E ⊔ O).subtype ⟨o, mem_sup_right ho⟩)
+    have h := mem_zpowers ((E ⊔ O).subtype ⟨o, Subgroup.mem_sup_right ho⟩)
     rw [hbot, mem_bot] at h
     simpa using h
   have heo' : e * o = q := heo
-  have hqe : q = ⟨e, mem_sup_left he⟩ := Subtype.ext (by rw [← heo', ho1, mul_one])
+  have hqe : q = ⟨e, Subgroup.mem_sup_left he⟩ := Subtype.ext (by rw [← heo', ho1, mul_one])
   rw [hqe]
   exact he
 
@@ -432,13 +371,13 @@ theorem centralizer_le_oddIn_sup_normalizer [Finite G] {J V : Subgroup G} {x : G
       have := conj_mem_oddIn (inv_mem hj) hy
       rwa [show j⁻¹ * (j * y * j⁻¹) * j⁻¹⁻¹ = y by group] at this⟩
   have hxO : x ∈ normalizer (O : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J) hxN
+    normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J) hxN
   have hEO : E₀ ≤ normalizer (O : Set G) := sup_le (hVJ.trans hJO) (zpowers_le.mpr hxO)
-  have hOodd : Odd (Nat.card O) := odd_card_map_pPrimeCore J
+  have hOodd : Odd (Nat.card O) := UnbalancedGS.odd_card_map_pPrimeCore_two J
   have hSyl := isSylowTwoIn_sup_odd hE.isPGroup hEO hOodd
-  have hx2 : x * x = 1 := hE.2 x (mem_sup_right (mem_zpowers x))
-  have hxV : ∀ v ∈ V, v * x = x * v := fun v hv => hE.1 v (mem_sup_left hv) x
-    (mem_sup_right (mem_zpowers x))
+  have hx2 : x * x = 1 := hE.2 x (Subgroup.mem_sup_right (mem_zpowers x))
+  have hxV : ∀ v ∈ V, v * x = x * v := fun v hv => hE.1 v (Subgroup.mem_sup_left hv) x
+    (Subgroup.mem_sup_right (mem_zpowers x))
   intro c hc
   have hcJ : c ∈ J := (mem_inf.mp hc).1
   have hcx : c * x = x * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2
@@ -450,7 +389,7 @@ theorem centralizer_le_oddIn_sup_normalizer [Finite G] {J V : Subgroup G} {x : G
     obtain ⟨e, he, o, ho, rfl⟩ := hy'
     have hdo : d * o * d⁻¹ ∈ O := conj_mem_oddIn hdJ ho
     rw [show d * (e * o) * d⁻¹ = (d * e * d⁻¹) * (d * o * d⁻¹) by group]
-    refine mul_mem ?_ (mem_sup_right hdo)
+    refine mul_mem ?_ (Subgroup.mem_sup_right hdo)
     rcases mem_or_mul_of_mem_sup_zpowers hx2 hxV he with hev | ⟨v, hv, rfl⟩
     ·
       have hvK : e ∈ coreActionKernel J := by
@@ -459,7 +398,7 @@ theorem centralizer_le_oddIn_sup_normalizer [Finite G] {J V : Subgroup G} {x : G
       have h1 := (mem_coreActionKernel.mp hvK).2 d⁻¹ (inv_mem hdJ)
       rw [inv_inv] at h1
       rw [show d * e * d⁻¹ = e * (e⁻¹ * d * e * d⁻¹) by group]
-      refine mul_mem (mem_sup_left (mem_sup_left hev)) (mem_sup_right ?_)
+      refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hev)) (Subgroup.mem_sup_right ?_)
       have := inv_mem h1
       rwa [show (d * e⁻¹ * d⁻¹ * e)⁻¹ = e⁻¹ * d * e * d⁻¹ by group] at this
     · have hvK : v ∈ coreActionKernel J := by
@@ -468,8 +407,8 @@ theorem centralizer_le_oddIn_sup_normalizer [Finite G] {J V : Subgroup G} {x : G
       have h1 := (mem_coreActionKernel.mp hvK).2 d⁻¹ (inv_mem hdJ)
       rw [inv_inv] at h1
       rw [show d * (v * x) * d⁻¹ = v * (v⁻¹ * d * v * d⁻¹) * (d * x * d⁻¹) by group, hdx]
-      refine mul_mem (mul_mem (mem_sup_left (mem_sup_left hv)) (mem_sup_right ?_))
-        (mem_sup_left (mem_sup_right (mem_zpowers x)))
+      refine mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hv)) (Subgroup.mem_sup_right ?_))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x)))
       have := inv_mem h1
       rwa [show (d * v⁻¹ * d⁻¹ * v)⁻¹ = v⁻¹ * d * v * d⁻¹ by group] at this
   have hcN : c ∈ normalizer ((E₀ ⊔ O : Subgroup G) : Set G) := by
@@ -496,7 +435,7 @@ theorem centralizer_le_oddIn_sup_normalizer [Finite G] {J V : Subgroup G} {x : G
     rw [show e * n = (e * o * e⁻¹)⁻¹ * c by rw [hcmn]; group]
     exact mul_mem (inv_mem (hOJ heo)) hcJ
   rw [hcmn, show e * o * n = (e * o * e⁻¹) * (e * n) by group]
-  exact mul_mem (mem_sup_left heo) (mem_sup_right (mem_inf.mpr ⟨henJ, hen⟩))
+  exact mul_mem (Subgroup.mem_sup_left heo) (Subgroup.mem_sup_right (mem_inf.mpr ⟨henJ, hen⟩))
 
 
 end CFSG.ComponentClassification.GrSLit.GrS4
@@ -518,16 +457,16 @@ theorem l34Lemma44_of_inputs (hU : L34UnbalancingUnitaryStep) (hC : L34UnitaryCe
   have hP : IsSylowTwoIn (S ⊓ J) J := isSylowTwoIn_inf hS
   have hxU : IsL34Unitary J x := hU G a x J hU3 hL34
   have hJper : ⁅J, J⁆ = J :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hU3.2.2.2.1 hU3.2.2.2.2.1
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hU3.2.2.2.1 hU3.2.2.2.2.1
   have hxN : x ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    UnbalancedLayer.normalizer_inf_mem (le_normalizer hxS) hxU.1
+    mem_normalizer_inf_of_mem (le_normalizer hxS) hxU.1
   obtain ⟨hinv, hcard8, h72, -, -, hE8, -, -⟩ := hC G J (S ⊓ J) x hJper hL34 hxU hP hxN
   have hzJ : zStarIn J ≤ J := map_subtype_le _
   have hZP : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := by rw [inf_assoc, inf_eq_right.mpr hzJ]
   have hnc : ¬ IsCyclic ↥(S ⊓ J ⊓ zStarIn J) := by rwa [hZP]
   have hRel : IsElemTwo (S ⊓ J ⊓ centralizer ({x} : Set G)) := hE8 hnc
   have hx2 : x * x = 1 := hxU.2.1
-  have hxJ : x ∉ J := fun h => hxU.2.2.1 (mem_sup_left h)
+  have hxJ : x ∉ J := fun h => hxU.2.2.1 (Subgroup.mem_sup_left h)
   have hxR : x ∉ S ⊓ J ⊓ centralizer ({x} : Set G) := fun h =>
     hxJ (mem_inf.mp (mem_inf.mp h).1).2
   have hRx : ∀ r ∈ S ⊓ J ⊓ centralizer ({x} : Set G), r * x = x * r := fun r hr =>
@@ -549,7 +488,7 @@ theorem l34Lemma44_of_inputs (hU : L34UnbalancingUnitaryStep) (hC : L34UnitaryCe
       have := conj_mem_oddIn (inv_mem hj) hy
       rwa [show j⁻¹ * (j * y * j⁻¹) * j⁻¹⁻¹ = y by group] at this⟩
   have hxO : x ∈ normalizer ((oddIn J : Subgroup G) : Set G) :=
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J) hxU.1
+    normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J) hxU.1
   have hOY : oddIn J ≤ Y := by
     have hBN : B ≤ normalizer ((oddIn J : Subgroup G) : Set G) :=
       sup_le (fun r hr => hJO (mem_inf.mp (mem_inf.mp hr).1).2) (zpowers_le.mpr hxO)
@@ -559,14 +498,14 @@ theorem l34Lemma44_of_inputs (hU : L34UnbalancingUnitaryStep) (hC : L34UnitaryCe
       exact hBel.2 u hu
     have hgen := SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 3
       Nat.prime_two B (oddIn J) hBea (by rw [hBc, hcard8]; norm_num) hBN
-      (Nat.coprime_two_left.mpr (odd_card_map_pPrimeCore J))
+      (Nat.coprime_two_left.mpr (UnbalancedGS.odd_card_map_pPrimeCore_two J))
     rw [← hgen]
     refine iSup₂_le fun F hF => ?_
     obtain ⟨hFB, hF8⟩ := hF
     refine (le_inf (inf_le_left.trans (map_subtype_le _)) ?_).trans
       (hmemY F (Or.inl hFB) ⟨hBel.mono hFB, hF8⟩)
     intro y hy
-    exact mem_normalizer_of_le_centralizer fun f hf =>
+    exact e16k_mem_normalizer fun f hf =>
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (mem_inf.mp hy).2 f hf)
   have hPeq : S ⊓ J ⊓ zStarIn J = S ⊓ zStarIn J := hZP
   have hNY : J ⊓ normalizer ((S ⊓ J : Subgroup G) : Set G) ≤ Y := by
@@ -584,7 +523,7 @@ theorem l34Lemma44_of_inputs (hU : L34UnbalancingUnitaryStep) (hC : L34UnitaryCe
     have hvS := (mem_inf.mp (mem_inf.mp hv).1).1
     have hcS : u⁻¹ * v⁻¹ * u * v ∈ S :=
       mul_mem (mul_mem (mul_mem (inv_mem huS) (inv_mem hvS)) huS) hvS
-    have hbot := UnbalancedLayer.eq_bot_of_le_two_group_of_le_odd hS2 (odd_card_map_pPrimeCore J)
+    have hbot := UnbalancedLayer.eq_bot_of_le_two_group_of_le_odd hS2 (UnbalancedGS.odd_card_map_pPrimeCore_two J)
       (zpowers_le.mpr hcS) (zpowers_le.mpr hc)
     have h1 : u⁻¹ * v⁻¹ * u * v = 1 := by
       have := mem_zpowers (u⁻¹ * v⁻¹ * u * v)
@@ -602,7 +541,7 @@ theorem l34Lemma44_of_inputs (hU : L34UnbalancingUnitaryStep) (hC : L34UnitaryCe
       _ = x * z := by rw [h1]
   have hux := hcomx u hu hu2
   have hvx := hcomx v hv hv2
-  have hvu : v ∉ zpowers u := fun h => (eq_one_or_eq_of_mem_zpowers hu2 h).elim hv1 huv.symm
+  have hvu : v ∉ zpowers u := fun h => (eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 h).elim hv1 huv.symm
   obtain ⟨hVel, hVc⟩ := isElemTwo_sup_zpowers (isElemTwo_zpowers hu2) hv2 hvu fun e he => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp he
     exact Commute.zpow_left (hZcomm u hu v hv) k
@@ -629,3 +568,27 @@ theorem l34Lemma44_of_inputs (hU : L34UnbalancingUnitaryStep) (hC : L34UnitaryCe
     (sup_le (sup_le hNY hCxY) hZY)
 
 end CFSG.ComponentClassification.GrSLit
+
+end
+
+namespace CFSG.ComponentClassification.SolMax.FiveCat.C5Exc
+open CFSG
+open Subgroup
+open CFSG.Open
+open scoped MatrixGroups
+
+public theorem eq_one_of_mem_center_of_zStar {P : Type} [Group P] [Finite P]
+    (hZ : Open.fusionZStar P = pPrimeCore 2 P) {w : P} (hw : w ∈ center P) (hww : w * w = 1) :
+    w = 1 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hwZ : w ∈ Open.fusionZStar P := by
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, Subgroup.mem_comap, Subgroup.mem_center_iff]
+    intro y'
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ y'
+    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw y]
+  rw [hZ] at hwZ
+  have hcop := LocalAnalysis.ComponentInitial.coprime_orderOf_of_mem_pPrimeCore (p := 2) hwZ
+  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hww)
+  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop.symm h2)
+
+end CFSG.ComponentClassification.SolMax.FiveCat.C5Exc

@@ -30,10 +30,10 @@ theorem rank_eq_one_of_forall_mulVec {n : ℕ} {K : Type*} [Field K]
     exact Submodule.smul_mem _ t (Submodule.mem_span_singleton_self a)
   have h1 : M.rank ≤ 1 := by
     have := Submodule.finrank_mono hle
-    rwa [finrank_span_singleton ha0] at this
+    rwa [finrank_span_singleton ha0, Matrix.finrank_range_mulVecLin] at this
   have h2 : M.rank ≠ 0 := by
     intro h0
-    rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
+    rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
     apply hx₀
     have := LinearMap.congr_fun h0 x₀
     rwa [Matrix.mulVecLin_apply] at this

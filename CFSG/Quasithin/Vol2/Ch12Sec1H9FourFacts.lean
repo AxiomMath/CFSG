@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9FourModel
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Iso
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -157,13 +159,6 @@ theorem card_ptW₁ : Nat.card ptW₁ = 2 ^ 4 := by
       right_inv := fun _ => rfl }
   rw [Nat.card_congr e, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
 
-theorem length_elems (gs : List Elt) : (elems gs).length = 2 ^ gs.length := by
-  induction gs with
-  | nil => rfl
-  | cons g gs ih =>
-    rw [elems_cons, List.length_append, List.length_map, ih, List.length_cons, pow_succ]
-    ring
-
 theorem mem_sub_of_mem_elems {gs : List Elt} (h : Good gs) {e : Elt} (he : e ∈ elems gs) :
     e.sem ∈ sub gs :=
   (mem_sub_iff h.1 h.2.1 h.2.2 _).mpr ⟨e, he, rfl⟩
@@ -189,7 +184,7 @@ theorem isElemAbelian2_sub {gs : List Elt} (h : Good gs) : IsElemAbelian2 (sub g
   | inv y _ ih => rw [inv_pow, ih, inv_one]
 
 theorem isPGroup_sub {gs : List Elt} (h : Good gs) : IsPGroup 2 ↥(sub gs) :=
-  isPGroup_of_isElemAbelian2 (isElemAbelian2_sub h)
+  IsElemAbelian2.isPGroup (isElemAbelian2_sub h)
 
 theorem conjAut_bot (m : MulAut Pt) : conjAut ⊥ m = ⊥ := Subgroup.map_bot _
 
@@ -203,31 +198,19 @@ theorem card_commV_conjAut (X : Subgroup (MulAut Pt)) (m : MulAut Pt) :
   rw [conjAut_eq_isoAut]
   exact H9Iso.card_commV_isoAut m X
 
-theorem mem_zpowers_of_sq {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left
-    show x ^ (2 * j) = 1
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    show x ^ (2 * j + 1) = x
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem four_le_card {X : Subgroup (MulAut Pt)} (hX : IsElemAbelian2 X) {x y : MulAut Pt}
     (hx : x ∈ X) (hy : y ∈ X) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy : x ≠ y) : 4 ≤ Nat.card X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx2 : x * x = 1 := by rw [← pow_two]; exact hX.2 x hx
   have hlt : Subgroup.zpowers x < X := by
     refine lt_of_le_of_ne ((Subgroup.zpowers_le).mpr hx) fun h => ?_
-    rcases mem_zpowers_of_sq hx2 (by rw [h]; exact hy) with h1 | h1
+    rcases mem_zpowers_involution hx2 (by rw [h]; exact hy) with h1 | h1
     · exact hy1 h1
     · exact hxy h1.symm
   have h1 := Subgroup.card_lt_of_lt hlt
   rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1,
-    card_eq_two_pow_of_isPGroup (isPGroup_of_isElemAbelian2 hX)] at h1
-  rw [card_eq_two_pow_of_isPGroup (isPGroup_of_isElemAbelian2 hX)]
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hX)] at h1
+  rw [card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hX)]
   generalize rk ↥X = r at h1 ⊢
   rcases r with _ | _ | r
   · norm_num at h1
@@ -281,12 +264,12 @@ theorem mem_fixPts_pair (e f : Elt) (w : Pt) :
 
 theorem mem_fixPts₁ {e : Elt} (he : e.valid = true) (w : Pt) :
     w ∈ fixPts₁ [e] ↔ w ∈ fixV (Subgroup.zpowers e.sem) ⊓ ptW₁ := by
-  rw [fixPts₁, List.mem_filter, mem_fixPts_single, Subgroup.mem_inf, H.mem_fixV_zpowers_iff,
+  rw [fixPts₁, List.mem_filter, mem_fixPts_single, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply,
     Elt.sem_apply he, mem_ptW₁, beq_iff_eq]
 
 theorem mem_fixPts₂ {e : Elt} (he : e.valid = true) (w : Pt) :
     w ∈ fixPts₂ [e] ↔ w ∈ fixV (Subgroup.zpowers e.sem) ⊓ ptW₂ := by
-  rw [fixPts₂, List.mem_filter, mem_fixPts_single, Subgroup.mem_inf, H.mem_fixV_zpowers_iff,
+  rw [fixPts₂, List.mem_filter, mem_fixPts_single, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply,
     Elt.sem_apply he, mem_ptW₂, beq_iff_eq]
 
 theorem card_fixPts₁ {e : Elt} (he : e.valid = true) :
@@ -375,7 +358,7 @@ theorem fixPts₁_eq {e f : Elt} (he : e.valid = true)
       ((w.2 == 1) && ([g].all fun g' => g'.act w == w)) = true ↔
         w ∈ fixV (Subgroup.zpowers g.sem) ⊓ ptW₁ := by
     intro g hg w
-    rw [Subgroup.mem_inf, H.mem_fixV_zpowers_iff, Elt.sem_apply hg, mem_ptW₁]
+    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff_apply, Elt.sem_apply hg, mem_ptW₁]
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_cons, List.all_nil, Bool.and_true]
     exact And.comm
   unfold fixPts₁ fixPts
@@ -391,7 +374,7 @@ theorem fixPts₂_eq {e f : Elt} (he : e.valid = true)
       ((w.1 == 1) && ([g].all fun g' => g'.act w == w)) = true ↔
         w ∈ fixV (Subgroup.zpowers g.sem) ⊓ ptW₂ := by
     intro g hg w
-    rw [Subgroup.mem_inf, H.mem_fixV_zpowers_iff, Elt.sem_apply hg, mem_ptW₂]
+    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff_apply, Elt.sem_apply hg, mem_ptW₂]
     simp only [Bool.and_eq_true, beq_iff_eq, List.all_cons, List.all_nil, Bool.and_true]
     exact And.comm
   unfold fixPts₂ fixPts

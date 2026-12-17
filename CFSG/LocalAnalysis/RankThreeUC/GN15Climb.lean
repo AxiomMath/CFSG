@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B6Basic
 import CFSG.Quasithin.Background.Equivariance
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open
 open scoped commutatorElement
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem mem_normalizer_of_normal {B : Subgroup X} (hB : B.Normal) (g : X) :
-    g ∈ Subgroup.normalizer (B : Set X) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top g
 
 private theorem mem_normalizer_thompsonJ_of_conjSub_le {T : Subgroup X} {c : X}
     (h : B6.conjSub c (thompsonJ T) ≤ T) : c ∈ Subgroup.normalizer (thompsonJ T : Set X) := by
@@ -44,7 +39,7 @@ theorem eq_mul_normalizer_thompsonJ_of_commutator_le {T : Subgroup X} (hT : IsSy
   have hJT : J ≤ T := B6.thompsonJ_le T
   have hTH : T ≤ Subgroup.normalizer ((B ⊔ J : Subgroup X) : Set X) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_sup B J
-      ⟨mem_normalizer_of_normal hB t, B6.le_normalizer_thompsonJ T ht⟩
+      ⟨FeitThompson.mem_normalizer_of_normal hB t, B6.le_normalizer_thompsonJ T ht⟩
   have hBH : B ≤ Subgroup.normalizer ((B ⊔ J : Subgroup X) : Set X) :=
     le_sup_left.trans Subgroup.le_normalizer
   have hTBsyl : IsSylowTwoOf T (T ⊔ B) := B6.isSylowTwoOf_mono hT le_sup_left le_top
@@ -86,7 +81,7 @@ private theorem frattini_of_normal_ge {T : Subgroup X} (hT : IsSylowTwoOf T ⊤)
     (hW : W.Normal) (hJ : thompsonJ T ≤ W) (x : X) :
     ∃ w ∈ W, ∃ n ∈ Subgroup.normalizer (thompsonJ T : Set X), x = w * n := by
   have hWn : (⊤ : Subgroup X) ≤ Subgroup.normalizer (W : Set X) := fun g _ =>
-    mem_normalizer_of_normal hW g
+    FeitThompson.mem_normalizer_of_normal hW g
   have hsyl : IsSylowTwoOf (T ⊓ W) W := B6.isSylowTwoOf_inf_normal hT le_top hWn
   have hfr := B6.frattini_two (H := ⊤) le_top hWn hsyl
   have hx : x ∈ W ⊔ ((⊤ : Subgroup X) ⊓ Subgroup.normalizer ((T ⊓ W : Subgroup X) : Set X)) :=
@@ -94,7 +89,7 @@ private theorem frattini_of_normal_ge {T : Subgroup X} (hT : IsSylowTwoOf T ⊤)
   obtain ⟨w, hw, n, hn, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hx
   refine ⟨w, hw, n, ?_, rfl⟩
   have hJTW : thompsonJ T ≤ T ⊓ W := le_inf (B6.thompsonJ_le T) hJ
-  have hEq : thompsonJ (T ⊓ W) = thompsonJ T := B6.thompsonJ_eq_of_le hJTW inf_le_left
+  have hEq : thompsonJ (T ⊓ W) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJTW inf_le_left
   have := normalizer_le_normalizer_thompsonJ (T ⊓ W) hn.2
   rwa [hEq] at this
 
@@ -174,7 +169,7 @@ omit [Finite X] in
 private theorem normalizer_baum_le_normalizer {T T₂ : Subgroup X} (h2 : T₂ ≤ baum T)
     (h2c : (T₂.subgroupOf (baum T)).Characteristic) :
     Subgroup.normalizer (baum T : Set X) ≤ Subgroup.normalizer (T₂ : Set X) := by
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (T₂.subgroupOf (baum T))
   rwa [Subgroup.map_subgroupOf_eq_of_le h2] at h
 
@@ -200,18 +195,18 @@ private theorem le_sup_of_isTwoQuotient {A B D S : Subgroup X} (hB : B.Normal) (
     (h2 : ∀ d ∈ D, ∃ k : ℕ, d ^ 2 ^ k ∈ B) (hS : IsSylowTwoOf S A) : D ≤ B ⊔ S := by
   have hSD : IsSylowTwoOf (S ⊓ D) D := B6.isSylowTwoOf_inf_normal hS hDA hAD
   have hsup : B ⊔ (S ⊓ D) = D :=
-    B6.sup_eq_of_isTwoQuotient hBD (fun d _ => mem_normalizer_of_normal hB d) h2 hSD
+    B6.sup_eq_of_isTwoQuotient hBD (fun d _ => FeitThompson.mem_normalizer_of_normal hB d) h2 hSD
   calc D = B ⊔ (S ⊓ D) := hsup.symm
     _ ≤ B ⊔ S := sup_le_sup_left inf_le_left B
 
-private theorem le_sup_inf_centralizer_of_two_group {T T₁ : Subgroup X} (hT : IsSylowTwoOf T ⊤)
+public theorem le_sup_inf_centralizer_of_two_group {T T₁ : Subgroup X} (hT : IsSylowTwoOf T ⊤)
     (h1 : T₁ ≤ omegaOneCenterOf T) {A B : Subgroup X} (hA : A.Normal) (hB : B.Normal)
     (hBA : B ≤ A) (h2 : ∀ a ∈ A, ∃ k : ℕ, a ^ 2 ^ k ∈ B) :
     A ≤ B ⊔ (A ⊓ Subgroup.centralizer (T₁ : Set X)) := by
   have hS : IsSylowTwoOf (T ⊓ A) A :=
-    B6.isSylowTwoOf_inf_normal hT le_top fun g _ => mem_normalizer_of_normal hA g
+    B6.isSylowTwoOf_inf_normal hT le_top fun g _ => FeitThompson.mem_normalizer_of_normal hA g
   have hsup : B ⊔ (T ⊓ A) = A :=
-    B6.sup_eq_of_isTwoQuotient hBA (fun d _ => mem_normalizer_of_normal hB d) h2 hS
+    B6.sup_eq_of_isTwoQuotient hBA (fun d _ => FeitThompson.mem_normalizer_of_normal hB d) h2 hS
   have hTC := le_centralizer_of_le_omegaOneCenterOf h1
   calc A = B ⊔ (T ⊓ A) := hsup.symm
     _ ≤ B ⊔ (A ⊓ Subgroup.centralizer (T₁ : Set X)) :=
@@ -227,23 +222,23 @@ private theorem commutator_thompsonJ_le_of_chief {T : Subgroup X} (hT : IsSylowT
   have hAH : A ≤ Subgroup.normalizer ((B ⊔ J : Subgroup X) : Set X) := by
     refine hAN.trans (sup_le (le_sup_left.trans Subgroup.le_normalizer) ?_)
     intro n hn
-    exact Subgroup.inf_normalizer_le_normalizer_sup B J ⟨mem_normalizer_of_normal hB n, hn⟩
+    exact Subgroup.inf_normalizer_le_normalizer_sup B J ⟨FeitThompson.mem_normalizer_of_normal hB n, hn⟩
   set Q : Subgroup X := A ⊓ (B ⊔ J)
   have hAQ : A ≤ Subgroup.normalizer (Q : Set X) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ha, hAH ha⟩
   have hBQ : B ≤ Q := le_inf hBA le_sup_left
   have hQ2 : ∀ q ∈ Q, ∃ k : ℕ, q ^ 2 ^ k ∈ B := fun q hq =>
-    B6.isTwoQuotient_of_sup_eq hJ2 (fun d _ => mem_normalizer_of_normal hB d)
+    B6.isTwoQuotient_of_sup_eq hJ2 (fun d _ => FeitThompson.mem_normalizer_of_normal hB d)
       (rfl : J ⊔ B = J ⊔ B) q (by rw [sup_comm]; exact hq.2)
   have hS₀ : IsSylowTwoOf (T ⊓ A) A :=
-    B6.isSylowTwoOf_inf_normal hT le_top fun g _ => mem_normalizer_of_normal hA g
+    B6.isSylowTwoOf_inf_normal hT le_top fun g _ => FeitThompson.mem_normalizer_of_normal hA g
   have hQK : ∀ q ∈ Q, ∀ g : X, g * q * g⁻¹ ∈ B ⊔ (T ⊓ A) := by
     intro q hq g
     have hT' : IsSylowTwoOf (B6.conjSub g⁻¹ T) ⊤ := by
       have := B6.isSylowTwoOf_conjSub hT g⁻¹
       rwa [(B6.conjSub g⁻¹).map_top] at this
     have hS' : IsSylowTwoOf (B6.conjSub g⁻¹ T ⊓ A) A :=
-      B6.isSylowTwoOf_inf_normal hT' le_top fun g _ => mem_normalizer_of_normal hA g
+      B6.isSylowTwoOf_inf_normal hT' le_top fun g _ => FeitThompson.mem_normalizer_of_normal hA g
     have hQS : Q ≤ B ⊔ (B6.conjSub g⁻¹ T ⊓ A) :=
       le_sup_of_isTwoQuotient hB hBQ inf_le_left hAQ hQ2 hS'
     obtain ⟨b, hb, s, hs, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp (hQS hq)
@@ -281,7 +276,7 @@ private theorem commutator_thompsonJ_le_of_chief {T : Subgroup X} (hT : IsSylowT
     have hAK : A ≤ B ⊔ (T ⊓ A) :=
       calc A = (B ⊔ (T ⊓ A)).normalCore := h.symm
         _ ≤ B ⊔ (T ⊓ A) := Subgroup.normalCore_le _
-    exact B6.isTwoQuotient_of_sup_eq hS₀.2.1 (fun d _ => mem_normalizer_of_normal hB d)
+    exact B6.isTwoQuotient_of_sup_eq hS₀.2.1 (fun d _ => FeitThompson.mem_normalizer_of_normal hB d)
       (le_antisymm (sup_le inf_le_right hBA) (by rw [sup_comm]; exact hAK))
 
 private theorem exists_mul_normalizer_baum {T : Subgroup X} (hT : IsSylowTwoOf T ⊤)
@@ -326,7 +321,7 @@ private theorem exists_mul_normalizer_baum {T : Subgroup X} (hT : IsSylowTwoOf T
   obtain ⟨r, hr, hrS⟩ := B6.isSylowTwoOf_exists_conj hSR hSaR
   have hKn : S ≤ Subgroup.normalizer ((B ⊓ K : Subgroup X) : Set X) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨mem_normalizer_of_normal hB s, Subgroup.le_normalizer (hSK hs)⟩
+      ⟨FeitThompson.mem_normalizer_of_normal hB s, Subgroup.le_normalizer (hSK hs)⟩
   have hr' : r ∈ ((B ⊓ K) ⊔ S : Subgroup X) := hr
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left (B ⊓ K) S hKn] at hr'
   obtain ⟨u, hu, s₀, hs₀, hur⟩ := hr'
@@ -364,8 +359,8 @@ theorem cover_of_chief_factor_normalizer {T T₁ T₂ : Subgroup X} (hT : IsSylo
   have hW := centralizerSection_normal hA hB
   have hNn : N ≤ Subgroup.normalizer ((B ⊔ (A ⊓ K) : Subgroup X) : Set X) := fun n hn =>
     Subgroup.inf_normalizer_le_normalizer_sup B (A ⊓ K)
-      ⟨mem_normalizer_of_normal hB n, Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨mem_normalizer_of_normal hA n, normalizer_le_normalizer_kPart T hn⟩⟩
+      ⟨FeitThompson.mem_normalizer_of_normal hB n, Subgroup.inf_normalizer_le_normalizer_inf
+        ⟨FeitThompson.mem_normalizer_of_normal hA n, normalizer_le_normalizer_kPart T hn⟩⟩
   have hWc : ∀ w ∈ centralizerSection A B hB, ∀ y ∈ B ⊔ (A ⊓ K), w * y * w⁻¹ ∈ B ⊔ (A ⊓ K) := by
     intro w hw y hy
     obtain ⟨b, hb, k, hk, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hy
@@ -375,7 +370,7 @@ theorem cover_of_chief_factor_normalizer {T T₁ T₂ : Subgroup X} (hT : IsSylo
     rw [hbk]
     exact Subgroup.mul_mem_sup (B.mul_mem (hB.conj_mem b hb w) (hw k hk.1)) hk
   have hWn : centralizerSection A B hB ≤ Subgroup.normalizer ((B ⊔ (A ⊓ K) : Subgroup X) : Set X) :=
-    fun w hw => B6.mem_normalizer_of_forall_mem (hWc w hw) fun y hy => by
+    fun w hw => r5e_mem_normalizer_of_conj (hWc w hw) fun y hy => by
       simpa using hWc w⁻¹ ((centralizerSection A B hB).inv_mem hw) y hy
   have hBKn : (B ⊔ (A ⊓ K)).Normal := by
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalCards2
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalM11M24
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalExclB
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalRank2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

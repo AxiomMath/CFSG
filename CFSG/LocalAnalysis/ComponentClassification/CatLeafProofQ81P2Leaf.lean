@@ -83,9 +83,9 @@ theorem harris81Lemma33Step_of_simple (h33 : Harris81Lemma33Simple) :
   have := hq.1
   have hcov : ∃ (Q : Type) (_ : Group Q) (_ : Finite Q), IsQuasisimple Q ∧ center Q ≠ ⊥ ∧
       IsPGroup 2 ↥(center Q) ∧ Nonempty (Q ⧸ center Q ≃* Y) := by
-    refine ⟨↥A, inferInstance, inferInstance, ?_, hZA, isPGroup_center_of_pPrimeCore_eq_bot hOA,
+    refine ⟨↥A, inferInstance, inferInstance, ?_, hZA, Sol78.center_isPGroup_two hOA,
       ⟨(QuotientGroup.quotientMulEquivOfEq
-        (fusionZStar_eq_center_of_pPrimeCore_eq_bot hOA).symm).trans e⟩⟩
+        (N36.fusionZStar_eq_center hOA).symm).trans e⟩⟩
     exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr
       ((QuotientGroup.quotientMulEquivOfEq hOA).trans QuotientGroup.quotientBot)).1 hq.2
   set σ : MulAut ↥A := A.normalizerMonoidHom ⟨x, hxN⟩ with hσ
@@ -133,6 +133,6 @@ theorem harris81Lemma33Step_of_simple (h33 : Harris81Lemma33Simple) :
     exact Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl (two_dvd_card_of_harrisF hY) hc
   · obtain ⟨m, hm2, hm⟩ := h33 Y hY hcov a (orderOf_eq_prime (by rw [sq]; exact haa) ha1)
       (isPGroup_fixedPoints_congr e (zStarAut σ) hF)
-    exact ⟨m, hm2, GSThmB.OddQuot.lieModel_of_equiv e.symm hm⟩
+    exact ⟨m, hm2, Blueprint.LieModel.of_mulEquiv e.symm hm⟩
 
 end CFSG.ComponentClassification.HarrisLit

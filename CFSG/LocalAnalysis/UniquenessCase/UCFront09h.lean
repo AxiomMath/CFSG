@@ -36,7 +36,7 @@ theorem ker_bar2_eq {L X : Subgroup G} (hXL : X ≤ L) (hcov : L = X ⊔ pCoreOf
       CFSG.pCore 2 ↥X := by
   ext x
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    ← CFSG.mem_openPCoreOf_iff, ← CFSG.mem_openPCoreOf_iff,
+    ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff,
     ← inf_pCoreOf_eq_of_isAlt_bar2 hXL hcov hA5, Subgroup.coe_inclusion, Subgroup.mem_inf]
   exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
 

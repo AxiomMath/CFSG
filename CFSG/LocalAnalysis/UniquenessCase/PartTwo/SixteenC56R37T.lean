@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R37Cnt
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -25,9 +26,9 @@ theorem conjSubgroup_le_M_of_E {D : Data G} {V₀ V L : Subgroup G} {hV : IsElem
     have h := E3.conjSubgroup_mono_left g⁻¹ hEM
     rwa [E3.conjSubgroup_conj_inv] at h
   have hX : IsElemAbelian 2 (conjSubgroup E g⁻¹) :=
-    E3.isElemAbelian_conjSubgroup (B2F.isElemAbelian_mono hEV hV) g⁻¹
+    E3.isElemAbelian_conjSubgroup (Fan86.Sigma3.elem_mono hEV hV) g⁻¹
   have hXcard : 2 * Nat.card ↥V₀ < Nat.card ↥(conjSubgroup E g⁻¹) := by
-    rw [E3.card_conjSubgroup E g⁻¹, hEcard, hSK]
+    rw [S153E.card_conjSubgroup153 E g⁻¹, hEcard, hSK]
     have h4 : 4 ≤ 2 ^ m := by
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2

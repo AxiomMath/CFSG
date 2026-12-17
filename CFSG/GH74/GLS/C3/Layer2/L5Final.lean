@@ -26,8 +26,8 @@ theorem sameCentralizer_of_hom {G Gs : Type} [Group G] [Group Gs] [Finite G] [Fi
     (Cx : Nonempty (↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({x'} : Set Gs))))
     (Cv : Nonempty (↥(centralizer ({v} : Set G)) ≃* ↥(centralizer ({v'} : Set Gs)))) :
     SameCentralizerOfInvolutionPattern G Gs := by
-  obtain ⟨Q, hQ⟩ := L4.PartB6.exists_sylow_eq_of_isSylowOf_top hS
-  obtain ⟨Q', hQ'⟩ := L4.PartB6.exists_sylow_eq_of_isSylowOf_top hsyl
+  obtain ⟨Q, hQ⟩ := GroupTheory.isSylowOf_top_exists hS
+  obtain ⟨Q', hQ'⟩ := GroupTheory.isSylowOf_top_exists hsyl
   let e : ↥(Q : Subgroup G) ≃* ↥(Q' : Subgroup Gs) :=
     (MulEquiv.subgroupCongr hQ).trans
       ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hQ'.symm))
@@ -88,10 +88,10 @@ theorem approxTo_of_config_five
   have hxS : x ∈ S := L.hxS
   have hnx : numMoved (ψ ⟨x, hxS⟩) = 4 := by
     rw [hψ.x_eq]
-    exact nmE_f1
+    exact CertificateChecks.Batch5091.nmE_f1_18
   have hnv : numMoved (ψ ⟨x * (a * x * a⁻¹), L.hvS⟩) = 8 := by
     rw [hψ.v_eq]
-    exact numMoved_yS
+    exact CertificateChecks.Batch5072.numMoved_yS_19
   have hxord : orderOf (⟨x, hxS⟩ : ↥S) = 2 :=
     L4.orderOf_eq_two_of_mul_self _ (L4.x_mul_self h) h.x_ne_one
   have hvord : orderOf (⟨x * (a * x * a⁻¹), L.hvS⟩ : ↥S) = 2 :=

@@ -10,15 +10,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.SectionRank.Ccomm
 
-theorem card_GL_two_three : Nat.card (GL (Fin 2) (ZMod 3)) = 48 := by
-  rw [card_GL_zmod (p := 3) 2]
-  simp [Fin.prod_univ_two]
-
-theorem card_GL_two_five : Nat.card (GL (Fin 2) (ZMod 5)) = 480 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [card_GL_zmod (p := 5) 2]
-  simp [Fin.prod_univ_two]
-
 theorem prime_dvd_card_aut_of_pRank_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {P : Type*} [Group P]
     [Finite P] (hP : IsPGroup p P) (hr : CFSG.Open.pRank p (⊤ : Subgroup P) ≤ 2) {q : ℕ} (hq : q.Prime)
     (hdvd : q ∣ Nat.card (MulAut P)) : q = p ∨ q ∣ Nat.card (GL (Fin 2) (ZMod p)) := by

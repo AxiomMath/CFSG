@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OddCoreFreeInvolutionLayer
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,12 +13,6 @@ open Subgroup CFSG.LocalCores CFSG.ComponentClassification OuterAutomorphisms
 open scoped commutatorElement
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem inv_mul_mul_mem_of_mem_normalizer {S : Subgroup H} {t : H}
-    (ht : t ∈ normalizer (S : Set H)) {k : H} (hk : k ∈ S) : t⁻¹ * k * t ∈ S := by
-  have := (mem_normalizer_iff.1 ((normalizer (S : Set H)).inv_mem ht) k).1 hk
-  simpa using this
 
 theorem layerMul_fixed_coord_commute {t : H}
     (ht : ∀ K : ComponentIndex H, t ∈ normalizer (K.1 : Set H)) {a : ∀ K : ComponentIndex H, K.1}
@@ -69,7 +65,7 @@ theorem commutator_layerMul_mem {t : H}
   set w : H := (b K : H)⁻¹ * (t⁻¹ * (b K : H) * t) with hw_def
   have hwK : w ∈ K.1 :=
     K.1.mul_mem (K.1.inv_mem (b K).2)
-      (inv_mul_mul_mem_of_mem_normalizer (ht K) (b K).2)
+      (Quasithin.Asc94.conj_mem_of_normalizer (ht K) (b K).2)
   have hak : t⁻¹ * (a K : H) * t = (a K : H) * u := by rw [hu_def]; group
   have hbk : t⁻¹ * (b K : H) * t = (b K : H) * w := by rw [hw_def]; group
   have hconj : t⁻¹ * ⁅(a K : H), (b K : H)⁆ * t =
@@ -146,7 +142,7 @@ theorem odd_core_free_involution_Schreier_component_embedding
     {L : Subgroup (centralizer ({t} : Set H))} (hL : CFSG.IsComponent L) :
     ∃ K : Subgroup H, CFSG.IsComponent K ∧ L.map (centralizer ({t} : Set H)).subtype ≤ K := by
   have hcore' : CFSG.pPrimeCore 2 H = ⊥ := by
-    rw [← EscapingLocal.oddCore_eq_pPrimeCore]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hcore
   exact exists_component_le_of_le_layer htK rfl hL
     (LocalAnalysis.ComponentInitial.odd_core_free_Schreier_involution_component_enters_layer

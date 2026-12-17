@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CatalogueThreePrime
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem not_three_dvd_card_of_mem_calC {D : Data G} {L L' J : Subgroup G}
     Nat.prime_three (by norm_num) c.isA5xA5_barImage (C := barImage D.M J) hJC
   have hsup : CFSG.Open.pRank 3 (barImage D.M (conjClosure D.M L) ⊔ barImage D.M J) =
       CFSG.Open.pRank 3 (conjClosure D.M L ⊔ J) := by
-    rw [← s13_barImage_sup hXM hJM,
+    rw [← UC22.u4x_barImage_sup hXM hJM,
       s13_pRank_barImage Nat.prime_three (by norm_num) (sup_le hXM hJM)]
   have h3le : 3 ≤ CFSG.Open.pRank 3 (conjClosure D.M L ⊔ J) := by
     calc 3 = CFSG.Open.pRank 3 (conjClosure D.M L) + CFSG.Open.pRank 3 J := by

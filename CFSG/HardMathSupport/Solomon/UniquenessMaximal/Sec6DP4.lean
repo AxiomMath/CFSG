@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DPhase1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,9 +16,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p ↥E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 theorem card_centralizerQuot_le {B K₀ S₀ : Subgroup G}
     (hBel : IsElemAbelian 3 B) (hBc : Nat.card B = 81) (hSC : IsSCp 3 ⊤ B)
@@ -34,7 +32,7 @@ theorem card_centralizerQuot_le {B K₀ S₀ : Subgroup G}
   set O₀ := GLAPPrimeCoreOf 3 K₀ with hO₀
   set Cq := B ⊓ centralizerQuot K₀ O₀ with hCq
   have hBc' : B ≤ Subgroup.normalizer (S₀ : Set G) := hBS
-  have hP := card_sup_mul_card_inf hBc'
+  have hP := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBc'
   have hPp : IsPGroup 3 ↥(S₀ ⊔ B) := by
     obtain ⟨a, ha⟩ := exists_card_eq_pow hSp
     obtain ⟨b, hb⟩ := exists_card_eq_pow hBp
@@ -65,7 +63,7 @@ theorem card_centralizerQuot_le {B K₀ S₀ : Subgroup G}
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
       exact (Commute.zpow_left (show Commute n b from (hnc b (Subgroup.mem_sup_right hb)).symm) m).eq
     have hE : IsElemAbelian 3 (B ⊔ Subgroup.zpowers n) :=
-      isElemAbelian_sup_of_commute hBel (isElemAbelian_zpowers hn3) hcentr
+      AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hBel (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hn3) hcentr
     have hEB : B ⊔ Subgroup.zpowers n = B := hSC.2.2 _ le_top hE le_sup_left
     have hnB : n ∈ B := by
       rw [← hEB]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers n)
@@ -106,7 +104,7 @@ theorem card_centralizerQuot_le {B K₀ S₀ : Subgroup G}
     apply Subgroup.centralizer_le_normalizer
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
-    exact (elemAbelian_comm hBel hb (hCqB hc)).symm
+    exact (StandardType.a8nr_comm_of_mem hBel hb (hCqB hc)).symm
   by_contra hbig
   push Not at hbig
   obtain ⟨j, hj⟩ := exists_card_eq_pow hCqp
@@ -122,7 +120,7 @@ theorem card_centralizerQuot_le {B K₀ S₀ : Subgroup G}
     have hk0 : k = 0 := by omega
     apply hE₀ne
     exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, hk0]; simp)
-  have hprod := card_sup_mul_card_inf (A := Cq) (B := B ⊓ K₀) (hBnormCq.trans' hE₀B)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Cq) (B := B ⊓ K₀) (hBnormCq.trans' hE₀B)
   have hinfbot : Cq ⊓ (B ⊓ K₀) = ⊥ := by rw [inf_comm]; exact hBK0
   rw [hinfbot, Subgroup.card_bot, mul_one] at hprod
   have hle81 : Nat.card ↥(Cq ⊔ (B ⊓ K₀)) ≤ 81 := by
@@ -145,7 +143,7 @@ theorem card_centralizerQuot_le {B K₀ S₀ : Subgroup G}
     rw [hBc, hprod, hj, hk, hj4, hk3]
     norm_num
   have hEel : IsElemAbelian 3 (Cq ⊔ S₀) :=
-    isElemAbelian_sup_of_commute (isElemAbelian_mono hBel hCqB) hSel hCqS
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel hCqB) hSel hCqS
   have hBle : B ≤ Cq ⊔ S₀ := by
     rw [← hCqE]
     exact sup_le_sup le_rfl hE₀S

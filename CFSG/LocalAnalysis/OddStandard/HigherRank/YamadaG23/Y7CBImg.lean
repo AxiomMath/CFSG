@@ -34,11 +34,6 @@ theorem y7c_M3_le_pre (Y : Subgroup (y7cGam s)) : M3 s ≤ y7cPre s Y := by
   rw [(y7cPi_eq_one_iff s ⟨x, y7c_M3_le_X s hx⟩).mpr hx]
   exact Y.one_mem
 
-theorem y7cImg_mono {H₁ H₂ : Subgroup G} (h : H₁ ≤ H₂) : y7cImg s H₁ ≤ y7cImg s H₂ := by
-  intro γ hγ
-  obtain ⟨x, hx, rfl⟩ := (mem_y7cImg s).mp hγ
-  exact (mem_y7cImg s).mpr ⟨x, h hx, rfl⟩
-
 theorem y7cPre_img {H : Subgroup G} (hX : H ≤ y7cX s) (hM : M3 s ≤ H) :
     y7cPre s (y7cImg s H) = H := by
   ext x
@@ -104,11 +99,6 @@ theorem y7cPre_bot : y7cPre s ⊥ = M3 s := by
   · intro hx
     exact ⟨y7c_M3_le_X s hx,
       Subgroup.mem_bot.mpr ((y7cPi_eq_one_iff s ⟨x, y7c_M3_le_X s hx⟩).mpr hx)⟩
-
-theorem y7cImg_sup {H₁ H₂ : Subgroup G} (h₁ : H₁ ≤ y7cX s) (h₂ : H₂ ≤ y7cX s) :
-    y7cImg s (H₁ ⊔ H₂) = y7cImg s H₁ ⊔ y7cImg s H₂ := by
-  unfold y7cImg
-  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
 
 theorem y7c_card_img {H : Subgroup G} (hX : H ≤ y7cX s) (hM : M3 s ≤ H) :
     Nat.card (y7cImg s H) * Nat.card (M3 s) = Nat.card H := by

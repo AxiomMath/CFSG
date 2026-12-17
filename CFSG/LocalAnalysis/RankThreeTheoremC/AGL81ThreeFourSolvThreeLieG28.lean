@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourSolvThreeTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourSolvThreeToolsGen
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourSolvThreeToolsAut
 import CFSG.GH74.Uniqueness.Bender.Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Solvable
 
 set_option linter.unusedSectionVars false
 
@@ -29,7 +31,7 @@ private theorem isSolvable_of_symThree_solvG28 {I₀ : Type} [Group I₀] [Finit
           (by rw [Fintype.card_perm, Fintype.card_fin]; rfl)
       exact Group.isSolvable_of_isSolvable_injective (f := f.toMonoidHom) f.injective
     · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have : CharP L 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card (f := 2) (by rw [hL]; norm_num)
+      have : CharP L 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hL]; norm_num)
       have hc := CFSG.SectionRank.OddCover.card_statedSU_three (K := L) (p := 2) (f := 1)
         (by rw [hL]; norm_num)
       rw [pow_one] at hc
@@ -50,7 +52,7 @@ private theorem exists_mul_of_two_pow_solvG28 {Y : Type} [Group Y] {K : Subgroup
     (hy : y ^ 2 ^ k = 1) : ∃ g ∈ K, ∃ c ∈ centralizer (K : Set Y), y = g * c := by
   set θ : Y →* MulAut ↥K := MulAut.conjNormal with hθ
   have : (MulAut.conj : ↥K →* MulAut ↥K).range.Normal :=
-    CFSG.GH74.Uniqueness.Bender.normal_range_conj ↥K
+    CFSG.normal_range_conj ↥K
   have hmem : θ y ∈ (MulAut.conj : ↥K →* MulAut ↥K).range := by
     rw [← QuotientGroup.eq_one_iff]
     have h3 : orderOf ((θ y : MulAut ↥K) : MulAut ↥K ⧸ (MulAut.conj : ↥K →* MulAut ↥K).range) ∣
@@ -84,7 +86,7 @@ theorem threeFourSolvThreeNoneAt_g28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     (MulEquiv.refl (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group)
   rw [hq2, hq3] at hF
   have hF8 : Nat.card F = 8 := by rw [hF]; norm_num
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   obtain ⟨M⟩ := exists_model (K := F) hF8
   let e₂ : (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group ≃* adjointGroup .G2 F :=
     e₁.trans ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
@@ -209,13 +211,13 @@ theorem threeFourSolvThreeNoneAt_g28 (q : TauCeti.PrimePower) (d : TauCeti.Valid
     rcases le_or_commutator_eq_bot_of_isSubnormal hVY₀ hVprop hσs with hVD | h
     · exfalso
       have hDs : Group.IsSolvable σ.range := Group.isSolvable_of_surjective σ.rangeRestrict_surjective
-      exact hVne (CFSG.AGLEmbedding.eq_bot_of_commutator_eq_self_of_le hVD hDs hVperf)
+      exact hVne (eq_bot_of_commutator_eq_self_of_le hVD hDs hVperf)
     · exact h
   have hidx : (MulAut.conj : ↥K →* MulAut ↥K).range.index = 3 := by
     have hcA : Nat.card (MulAut ↥K) = 3 * Nat.card ↥K := by
       rw [Nat.card_congr (MulAut.congr e).toEquiv, card_aut hF8, Nat.card_congr e.toEquiv]
     have hcI : Nat.card (MulAut.conj : ↥K →* MulAut ↥K).range = Nat.card ↥K :=
-      Nat.card_range_of_injective (conj_injective_of_center_eq_bot hZ)
+      Nat.card_range_of_injective (conj_injective_of_center_bot hZ)
     have h := (MulAut.conj : ↥K →* MulAut ↥K).range.card_mul_index
     rw [hcI, hcA] at h
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h.trans (mul_comm _ _))

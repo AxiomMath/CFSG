@@ -95,7 +95,7 @@ theorem step1919CoreSplitLie_of_rest
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hE := isE27_of_mem_partTwoE hctx.mem_partTwoT.1
   set F := E ⊓ L with hFdef
-  have hFel : CFSG.Assembly.IsElemAbelian 3 F := isElemAbelian_of_le hE.1 inf_le_left
+  have hFel : CFSG.Assembly.IsElemAbelian 3 F := Sec5.isElemAbelian_of_le hE.1 inf_le_left
   have hF3 : IsPGroup 3 F := fun x => ⟨1, Subtype.ext (by simpa using hFel.2 x x.2)⟩
   have hFJ : F ≤ J := by
     rw [← hEJF]

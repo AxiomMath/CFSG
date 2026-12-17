@@ -2,7 +2,8 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlRootFrame
 public import CFSG.Sporadic.Co2Smith.GlDataF0
-public import CFSG.Sporadic.Co2Smith.GlU62WeylCheck
+import Certificates.Kernel.Co2Smith.Weyl
+public import CFSG.Sporadic.Co2Smith.GlU62WeylInputs
 
 public section
 
@@ -30,7 +31,7 @@ theorem glWeyl_spec :
     ∀ g < 5, ∀ r < 18, ∀ t < 4, (Native.glWAct g r t).1 < 18 ∧ (Native.glWAct g r t).2 < 4 ∧
       Native.glConj (Native.glWGen.getD g #[]) (Native.glRootRows r t) =
         Native.glRootRows (Native.glWAct g r t).1 (Native.glWAct g r t).2 := by
-  have h := glWeylChart_check
+  have h := CertificateChecks.KernelCo2Smith.weylChart_ok
   simp only [Native.glWeylChartOK, Native.glWeylOK, Bool.and_eq_true, List.all_eq_true,
     List.mem_range, decide_eq_true_eq, beq_iff_eq] at h
   intro g hg r hr t ht
@@ -40,7 +41,7 @@ theorem glWeyl_spec :
 theorem conj_xRootK {g r t : ℕ}
     (hg : g < 5) (hr : r < 18) (ht : t < 4) :
     wGen g * xRootK r t * wGen g = xRootK (Native.glWAct g r t).1 (Native.glWAct g r t).2 :=
-  eq_of_val_rows (val_mul3 (wGen_val hg) (xRootK_val r t) (wGen_val hg)) (xRootK_val _ _)
+  eq_of_rows (val_mul3 (wGen_val hg) (xRootK_val r t) (wGen_val hg)) (xRootK_val _ _)
     (glWeyl_spec g hg r hr t ht).2.2
 
 theorem w1K_mul_self :
@@ -164,14 +165,11 @@ theorem comm_mul3 {a b c d : K} (ha : a * d = d * a) (hb : b * d = d * b) (hc : 
   rw [mul_assoc, hc, ← mul_assoc, mul_assoc a, hb, ← mul_assoc, ha]
   group
 
-theorem xLongK_comm_lit {k l : ℕ} (hk : k < 6) (hl : l < 6) (h : k % 3 ≠ l % 3) :
-    xLongK k * xLongK l = xLongK l * xLongK k := xLongK_comm hk hl h
-
 theorem w2K_comm_long {l : ℕ} (hl : l < 6) (h : l % 3 ≠ 1) : w2K * xLongK l = xLongK l * w2K := by
   rw [w2K_eq]
-  have h1 : x25K * xLongK l = xLongK l * x25K := xLongK_comm_lit (k := 1) (by norm_num) hl
+  have h1 : x25K * xLongK l = xLongK l * x25K := CFSG.Sporadic.Co2Smith.xLongK_comm (k := 1) (by norm_num) hl
     (by omega)
-  have h4 : x52K * xLongK l = xLongK l * x52K := xLongK_comm_lit (k := 4) (by norm_num) hl
+  have h4 : x52K * xLongK l = xLongK l * x52K := CFSG.Sporadic.Co2Smith.xLongK_comm (k := 4) (by norm_num) hl
     (by omega)
   exact comm_mul3 h1 h4 h1
 

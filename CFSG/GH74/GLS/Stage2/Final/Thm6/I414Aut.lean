@@ -29,10 +29,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms
     change φ a = a at ha
     rw [map_inv, ha]
 
-theorem centralizer_generalizedFitting_le_fitting (A : Type*) [Group A] [Finite A] :
-    Subgroup.centralizer ((generalizedFitting A : Subgroup A) : Set A) ≤ fittingSubgroup A :=
-  CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup A
-
 theorem eq_one_of_fixes_generalizedFitting {X : Type*} [Group X] [Finite X] {p : ℕ}
     (hXp : p.Coprime (Nat.card X)) (φ : MulAut X) {n : ℕ} (hφ : φ ^ (p ^ n) = 1)
     (hfix : ∀ x ∈ generalizedFitting X, φ x = x) : φ = 1 := by
@@ -53,7 +49,7 @@ theorem eq_one_of_fixes_generalizedFitting {X : Type*} [Group X] [Finite X] {p :
         _ = g⁻¹ * (g * f * g⁻¹) * φ g := by rw [h1]
         _ = f * u := by rw [hu]; group
     exact h2.symm
-  have huF : u ∈ fittingSubgroup X := centralizer_generalizedFitting_le_fitting X hcent
+  have huF : u ∈ fittingSubgroup X := Quasithin.G8.centralizer_generalizedFitting_le_fitting X hcent
   have hφu : φ u = u := hfix u ((le_sup_left : fittingSubgroup X ≤ generalizedFitting X) huF)
   have hiter : ∀ k : ℕ, (φ ^ k) g = g * u ^ k := by
     intro k

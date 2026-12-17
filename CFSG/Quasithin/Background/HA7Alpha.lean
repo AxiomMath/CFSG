@@ -210,7 +210,7 @@ theorem rk_add_two_le_rkIdx_fixV
   have : Finite (MulAut (PairMod (Fin 4) (ZMod 2))) := MulEquiv.finite_left
   have hmain := card_mul_card_fixV_le α hAN hA2 hA1
   have hAcard : Nat.card A = 2 ^ rk ↥A :=
-    card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA2)
+    card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA2)
   refine SL3Pair.le_rkIdx_of_card_mul_le card_pairMod_four _ ?_
   rw [pow_add, ← hAcard]
   calc Nat.card ↥(fixV A) * (Nat.card A * 2 ^ 2) = 4 * (Nat.card A * Nat.card ↥(fixV A)) := by

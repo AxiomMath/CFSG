@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2Stmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2J
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4K2L31
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,23 +16,6 @@ open scoped commutatorElement
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem k2_mem_map_conj {K : Subgroup G} {g y : G} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem k2_mem_normalizer_map_conj {K : Subgroup G} {z : G} (x : G)
-    (hz : z ∈ normalizer (K : Set G)) :
-    x * z * x⁻¹ ∈ normalizer ((K.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hz ⊢
-  intro h
-  rw [k2_mem_map_conj, k2_mem_map_conj]
-  have := hz (x⁻¹ * h * x)
-  have e : x⁻¹ * (x * z * x⁻¹ * h * (x * z * x⁻¹)⁻¹) * x = z * (x⁻¹ * h * x) * z⁻¹ := by
-    group
-  rw [e]
-  exact this
 
 theorem k2_mem_centralizer_map_conj {K : Subgroup G} {y : G} (x : G) :
     x * y * x⁻¹ ∈ centralizer ((K.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) ↔
@@ -91,10 +75,10 @@ theorem ivk_8_13_two_of_KA (hKA : KATwoComps) : IVK_8_13_two := by
     calc x * z * x⁻¹ * (x * z * x⁻¹) = x * (z * z) * x⁻¹ := by group
       _ = 1 := by rw [hz2]; group
   have hz'₁ : z' ∈ normalizer (J₁ : Set G) := by
-    have := k2_mem_normalizer_map_conj (K := J₂) x hz₂
+    have := k2_mem_normalizer_map_conj (A := J₂) x hz₂
     rwa [hx₂] at this
   have hz'₂ : z' ∈ normalizer (J₂ : Set G) := by
-    have := k2_mem_normalizer_map_conj (K := J₁) x hz₁
+    have := k2_mem_normalizer_map_conj (A := J₁) x hz₁
     rwa [hx₁] at this
   have hJ₁z' : ⁅J₁, zpowers z'⁆ = J₁ := by
     have := k2_comm_map_conj (K := J₂) x hJ₂z
@@ -107,12 +91,12 @@ theorem ivk_8_13_two_of_KA (hKA : KATwoComps) : IVK_8_13_two := by
   have hPN₂ : P ≤ normalizer (J₂ : Set G) := fun y hy => (hPHN hy).2
   have hP'N₁ : P' ≤ normalizer (J₁ : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
-    have := k2_mem_normalizer_map_conj (K := J₂) x (hPN₂ hy)
+    have := k2_mem_normalizer_map_conj (A := J₂) x (hPN₂ hy)
     rw [hx₂] at this
     simpa [hf, MulAut.conj_apply] using this
   have hP'N₂ : P' ≤ normalizer (J₂ : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
-    have := k2_mem_normalizer_map_conj (K := J₁) x (hPN₁ hy)
+    have := k2_mem_normalizer_map_conj (A := J₁) x (hPN₁ hy)
     rw [hx₁] at this
     simpa [hf, MulAut.conj_apply] using this
   have hP'nc₁ : ¬ P' ≤ centralizer (J₁ : Set G) := by
@@ -144,7 +128,7 @@ theorem ivk_8_13_two_of_KA (hKA : KATwoComps) : IVK_8_13_two := by
       calc x⁻¹ * c * x * z = x⁻¹ * (c * (x * z * x⁻¹)) * x := by group
         _ = x⁻¹ * ((x * z * x⁻¹) * c) * x := by rw [hcz2]
         _ = z * (x⁻¹ * c * x) := by group
-    have h1 := k2_mem_normalizer_map_conj (K := P) x (hPnorm _ hc' hcz')
+    have h1 := k2_mem_normalizer_map_conj (A := P) x (hPnorm _ hc' hcz')
     have e3 : x * (x⁻¹ * c * x) * x⁻¹ = c := by group
     rwa [e3] at h1
   have hKA₁ : KATwoY (↥J₁ ⧸ center ↥J₁) := hKA G z k S hctx H J₁ J₂ hH hJ₁ hJ₂ hne

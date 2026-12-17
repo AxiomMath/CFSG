@@ -69,8 +69,8 @@ theorem b51Hyp_J_F4 (hhat : ¬ IsHatA6 L)
         exact CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥H)) hSQ
     exact hrange ▸ h1
   have hSQK : SQTKGroup ↥Kp :=
-    A6Fifteen.sqtkGroup_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKX)
-      (InternalSec.sqtkGroup_subgroup hSQX (Kp.subgroupOf X))
+    SmithD37.sqtkGroup_congr (Subgroup.subgroupOfEquivOfLe hKX)
+      (SBd19F.sqtkGroup_subgroup hSQX (Kp.subgroupOf X))
   have hO2 := S.pCoreOf_plus_eq_bot_F4 hNS h13315 h1356two hH hab hNU hhat hLem
   have hb53 : B53Hyp J := by
     rw [hJ, ← hrange]
@@ -99,7 +99,7 @@ theorem card_commV_le_four_F4
   have hAH := C.A_le_H_F4 hNS h13315 h1356two hH hab hhat
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
   have hUH : conjClosure S.V3 H ≤ H := hF.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 H)
-  have hBW := (B19.commV_mono hBA).trans (C.commV_A_plus_le hUH hAH fun u hu a ha =>
+  have hBW := (Mat.commV_mono_mat hBA).trans (C.commV_A_plus_le hUH hAH fun u hu a ha =>
     C.comm_UH_A_mem_F4 hNS h13315 h1356two hH hab hhat hna h13314 hu ha)
   exact (Subgroup.card_le_of_le hBW).trans (S.card_V3_plus_F4 hNS h13315 h1356two hH h13314).le
 
@@ -143,10 +143,10 @@ theorem exists_K_b42_F4
   have hB4 := C.card_commV_le_four_F4 hNS h13315 h1356two hH hab hhat hna h13314 hBA
   have hBJ : IsFFStarOffender (ffJ (autSec (autOn H (conjClosure S.V3 H)) ⊤
       ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H)))) B :=
-    ⟨B6.le_ffJ hB.1, hB.1.2.1, hB.1.2.2.1, hB.1.2.2.2⟩
+    ⟨B19.le_ffJ hB.1, hB.1.2.1, hB.1.2.2.1, hB.1.2.2.2⟩
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hV := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hV := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))
   refine ⟨B, hB, hBA, K, hKc, hKcomp, hBN, hBnot, hXN, hcomm, hFJ, hB4, ?_⟩
   rcases hcases with h1 | h2

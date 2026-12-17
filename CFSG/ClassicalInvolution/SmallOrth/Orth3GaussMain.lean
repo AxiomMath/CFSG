@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3GaussTheta
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerCentralKernel
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -32,8 +33,8 @@ theorem isPerfect_suid {m : ℕ} (hm : 3 ≤ m) : Group.IsPerfect (SUid (gaussSi
     card_gaussField_sq hm hnq
   let e : SUid (gaussSigma (F := F)) m ≃* StatedSU m (3 ^ 1) (GaussField F) :=
     MulEquiv.subgroupCongr (SUid_eq_statedSU card_gaussField_sq m)
-  exact ⟨(CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
-    (CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hq'.1)).1⟩
+  exact ⟨(LocalAnalysis.GLTheoremA.T263.DX.open_of_native
+    (LocalCores.isQuasisimple_of_mulEquiv e.symm hq'.1)).1⟩
 
 end SU
 

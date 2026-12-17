@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux4
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.SummaryAux5
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem thm61
   have d₀ : Sec6S34.Data h E f₀ := ⟨hE, hf₀A, hf₀E⟩
   obtain ⟨J₀, hJ₀⟩ := d₀.lcal_nonempty
   obtain ⟨-, -, hJs, hJnc⟩ := mem_lcal_iff.mp hJ₀
-  refine ⟨E, hE₁, ↥J₀, inferInstance, hJs, exists_mul_ne_of_not_isMulCommutative hJnc,
+  refine ⟨E, hE₁, ↥J₀, inferInstance, hJs, exists_mul_ne_mul hJnc,
     hE.isSolvable h, fun f hf hfE => ?_, hE.maximal h, ?_, hE.directProduct h⟩
   · have d : Sec6S34.Data h E f := ⟨hE, hf, hfE⟩
     exact ⟨d.nonempty_mulEquiv_pi d₀ hJ₀, h.thm617b hE₁ hE₂ hf hfE, d.eq_khat,

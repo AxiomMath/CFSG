@@ -14,14 +14,6 @@ namespace Swap
 
 variable {G : Type} [Group G] {H : Subgroup G}
 
-theorem cjSub_mem_cComp {K : Subgroup G} (hK : K ∈ cComp H) {s : G} (hs : s ∈ H) :
-    cjSub s K ∈ cComp H := by
-  have h1 := cComp_map_mulEquiv (MulAut.conj s) hK
-  have h2 : H.map (MulAut.conj s).toMonoidHom = H :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hs)
-  rw [h2] at h1
-  exact h1
-
 theorem kbar_mem_cComp_top [Finite G] {K : Subgroup G} (hK : K ∈ cComp H) :
     E2P.kbar H K ∈ cComp (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) :=
   map_mem_cComp_top (E2P.barMap H) (QuotientGroup.mk'_surjective _) (E2P.isSolvable_ker_barMap H)

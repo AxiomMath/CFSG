@@ -19,7 +19,7 @@ variable {Ω : Set (Subgroup G)} (h : StarHyp Ω)
 include h
 
 omit [Finite G] in
-private theorem mem_pCore_of_isUniqueInvolution {L : Subgroup G} (hL : L ∈ Ω) {z : G}
+public theorem mem_pCore_of_isUniqueInvolution {L : Subgroup G} (hL : L ∈ Ω) {z : G}
     (hz : IsUniqueInvolution L z) : z ∈ pCore 2 G := by
   obtain ⟨Q, hQn, hQ2, hzQ⟩ := h.thmD.inO2 L hL z hz
   exact (le_sSup ⟨hQn, hQ2⟩ : Q ≤ pCore 2 G) hzQ
@@ -50,9 +50,9 @@ private theorem mem_dstarComp_of_four_le {K J : Subgroup G} (hK : K ∈ Ω) (hJ 
     omega
   · exact Relation.ReflTransGen.single ⟨hJ, Or.inl ⟨hJ, hJK, V, hVU, hVJ, hVN⟩⟩
   ·
-    have hVJ' : V = J := ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ hVR hVJ).eq_of_le
+    have hVJ' : V = J := ((Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hVR hVJ).eq_of_le
       (h.thmD.two J hJ) le_rfl hVJ).symm
-    rw [hVJ', TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two K hK)] at hVK
+    rw [hVJ', TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.thmD.two K hK)] at hVK
     refine h.mem_dstarComp_of_commutes hJ hK fun x hx y hy => ?_
     have hc := hVK (Subgroup.commutator_mem_commutator hx hy)
     rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
@@ -136,7 +136,7 @@ theorem not_mem_compStab {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω)
     ⟨h.le_compStab S.isPGroup hK hKS, S.isPGroup, fun _ _ hV2 hSV => le_antisymm (S.maximal_isPGroup.2 hV2 hSV) hSV⟩
   obtain ⟨T, hT, huT⟩ := IsSylow2In.exists_ge
     ((h.thmD.two J hJ).to_le (Subgroup.zpowers_le.mpr hu)) (Subgroup.zpowers_le.mpr huC)
-  obtain ⟨x, hxC, hxT⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hT hSs
+  obtain ⟨x, hxC, hxT⟩ := Thompson.exists_conj_of_isSylow2In hT hSs
   have hJ' : conjSub x J ∈ Ω := hΩ.conjInvariant x J hJ
   have hJ'K : conjSub x J ∉ dstarComp Ω K := fun hc => hJK ((mem_compStab.mp hxC J).mpr hc)
   have hJ'S : 2 < Nat.card ↥(conjSub x J ⊓ (S : Subgroup G)) := by

@@ -32,7 +32,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecSSym2
 public import CFSG.Quasithin.Vol2.Ch11SecSSym4
 public import CFSG.Quasithin.Vol2.Ch11SecSSym5
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate100
 public import Certificates.Certificate101
 public import Certificates.Certificate102
@@ -47,6 +46,9 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,13 +70,6 @@ theorem exists_conj_of_sylow {S₁ S₂ : Subgroup G} (h₁ : quasithinIsSylowTw
   have h := congrArg (fun T : Sylow 2 G => (T : Subgroup G)) hx
   rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
   exact h
-
-theorem exists_maxTwoLocal_ge {K : Subgroup G} (hK : CFSG.Open.IsTwoLocal K) :
-    ∃ M : Subgroup G, CFSG.Open.quasithinIsMaxTwoLocal M ∧ K ≤ M := by
-  obtain ⟨M', hM'⟩ := Set.Finite.exists_maximal
-    (s := {X : Subgroup G | CFSG.Open.IsTwoLocal X ∧ K ≤ X}) (Set.toFinite _) ⟨K, hK, le_rfl⟩
-  exact ⟨M', ⟨hM'.1.1, fun H hH hMH => le_antisymm (hM'.2 ⟨hH, hM'.1.2.trans hMH⟩ hMH) hMH⟩,
-    hM'.1.2⟩
 
 omit [Finite G] in
 theorem isTwoLocal_map (φ : G ≃* G) {K : Subgroup G} (hK : CFSG.Open.IsTwoLocal K) :
@@ -150,7 +145,7 @@ theorem faithful_LA [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
   have hXN : X ≤ NA := sup_le hLAN hTAN
   have hTX : TA ≤ X := le_sup_right
   have hAT : A ≤ TA := (le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hA2).trans
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hTAsyl hTAN))
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hTAsyl hTAN))
   have hAO : A ≤ pCoreOf 2 X := le_pCoreOf_of_le_normalizer 2 (hAT.trans hTX) hXN hA2
   have hA1 : A ≠ ⊥ := by
     intro h
@@ -175,11 +170,11 @@ theorem faithful_LA [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
     refine Subgroup.mem_centralizer_iff.mpr fun t ht => ?_
     have h1 := hzT (conjAct A ⟨t, hTAN ht⟩) (Subgroup.mem_map.mpr ⟨⟨t, hTAN ht⟩, ht, rfl⟩)
     have h2 := congrArg Subtype.val h1
-    rw [conjAct_apply_coe'] at h2
+    rw [AutOn.coe_conjAct_apply] at h2
     calc t * (z : G) = t * z * t⁻¹ * t := by group
       _ = z * t := by rw [h2]
   have hR := isTwoReducedIn_conjClosure_of_sylowIn hTX hTAsyl.1
-    (isSylowTwoOf_of_quasithinIsSylowTwo hTAsyl hTX).2.2
+    (isSylowTwoOf_of_isSylowTwo hTAsyl hTX).2.2
     (charTwo_of_inH C.S.hyp.fsu.qtke.2.1 ST hInH) (Subgroup.zpowers_le.mpr hzZ)
   have hVL : ⁅conjClosure (Subgroup.zpowers (z : G)) X, LA⁆ ≠ ⊥ := by
     intro hbot
@@ -192,7 +187,7 @@ theorem faithful_LA [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
       (le_conjClosure (Subgroup.zpowers (z : G)) X (Subgroup.mem_zpowers (z : G))) hl'
     rw [hbot, Subgroup.mem_bot, commutatorElement_def] at h1
     apply Subtype.ext
-    rw [conjAct_apply_coe']
+    rw [AutOn.coe_conjAct_apply]
     calc (l : G) * z * (l : G)⁻¹ = ((z : G) * l * (z : G)⁻¹ * (l : G)⁻¹)⁻¹ * z := by group
       _ = z := by rw [h1]; group
   have hex : ∃ W, IsTwoReducedIn X W ∧ ⁅W, LA⁆ ≠ ⊥ := ⟨_, hR, hVL⟩
@@ -264,7 +259,7 @@ theorem false_of_TA [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
     exact hz₂1 ((FixR.rho_eq_one_iff C.h91 z₂).mpr (hcharH hzc))
   have hloc : CFSG.Open.IsTwoLocal (Subgroup.normalizer (pCoreOf 2 K : Set G)) :=
     ⟨_, hO2K, pCoreOf_isPGroup 2 K, rfl⟩
-  obtain ⟨M, hM, hMle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M, hM, hMle⟩ := U3.exists_maxTwoLocal_le hloc
   have hNK : Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 K
   have hLAM : LA ⊔ TA ≤ M := (sup_le hLAK hTAK).trans (hNK.trans hMle)
@@ -306,7 +301,7 @@ theorem false_of_TA [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
         have hαt : α ∈ autOn LA A := htop ▸ Subgroup.mem_top α
         obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hαt
         show ((conjAct A l a : ↥A) : G) ∈ conjClosure (fsuV1 T V) LA
-        rw [conjAct_apply_coe']
+        rw [AutOn.coe_conjAct_apply]
         exact (Subgroup.mem_normalizer_iff.mp
           (le_normalizer_conjClosure (fsuV1 T V) LA (show (l : G) ∈ LA from hl)) (a : G)).mp ha
     intro a ha
@@ -352,10 +347,10 @@ theorem false_of_TA [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V H
     rw [eq_bot_iff]
     intro w hw
     have h1 : w ∈ cw e₁ ⊓ fixV (Subgroup.zpowers e₁) := by
-      refine ⟨D.cw_le hw, mem_fixV_zpowers_iff.mpr ?_⟩
+      refine ⟨D.cw_le hw, mem_fixV_zpowers_iff_apply.mpr ?_⟩
       obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp he₁z
       rw [← hj]
-      have h2 : ∀ n : ℕ, (FixR.rho C.h91 z₁ ^ n) w = w := fun n => pow_apply_eq_self (hfix w hw) n
+      have h2 : ∀ n : ℕ, (FixR.rho C.h91 z₁ ^ n) w = w := fun n => pow_apply_of_fix (hfix w hw) n
       rcases Int.eq_nat_or_neg j with ⟨n, rfl | rfl⟩
       · rw [zpow_natCast, h2]
       · rw [zpow_neg, zpow_natCast]

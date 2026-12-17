@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsInvolution
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -97,26 +99,13 @@ theorem mul_factor_eq_zero {J : Module.End K V} (hJ2 : ∀ v, J (J v) = -v - J v
   simp
 
 omit [FiniteDimensional K V] in
-omit [AddCommGroup V] in
-private theorem range_pair_eq (a b : V) : Set.range ![a, b] = ({a, b} : Set V) := by
-  ext y
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · intro hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
-
-omit [FiniteDimensional K V] in
 private theorem finrank_span_pair_eq_two {J : Module.End K V}
     (hJ2 : ∀ v, J (J v) = -v - J v)
     (hnosplit : ∀ s : K, s ^ 2 + s + 1 ≠ 0) {v : V} (hv : v ≠ 0) :
     Module.finrank K (Submodule.span K ({v, J v} : Set V)) = 2 := by
   have hli := linearIndependent_pair_of_quadratic hJ2 hnosplit hv
   have h := finrank_span_eq_card (b := ![v, J v]) hli
-  rw [range_pair_eq v (J v)] at h
+  rw [range_two v (J v)] at h
   simpa [Fintype.card_fin] using h
 
 omit [FiniteDimensional K V] in
@@ -321,9 +310,9 @@ private theorem span_pair_le_polarPair {Q : QuadraticForm K V} {J : Module.End K
     Submodule.span K ({s, J s} : Set V) ≤ polarPair Q J s := by
   intro w hw
   rw [mem_polarPair]
-  exact ⟨CFSG.SeitzReduction.OmegaPilot.polar_eq_zero_of_totallySingular
+  exact ⟨polar_eq_zero_of_singular
       (quadratic_eq_zero_of_mem_span_pair hJ hJ2 hsQ) hw (Submodule.subset_span (by simp)),
-    CFSG.SeitzReduction.OmegaPilot.polar_eq_zero_of_totallySingular
+    polar_eq_zero_of_singular
       (quadratic_eq_zero_of_mem_span_pair hJ hJ2 hsQ) hw (Submodule.subset_span (by simp))⟩
 
 private theorem exists_singular_mem_polarPair_not_mem [Finite K]
@@ -419,7 +408,7 @@ private theorem disjoint_span_pair_of_mem_polarPair_not_mem {Q : QuadraticForm K
       · exact map_mem_span_pair_of_mem hJ2 hy
     · have hdimx : Module.finrank K (Submodule.span K ({x, J x} : Set V)) = 2 := by
         have h := finrank_span_eq_card (b := ![x, J x]) hli
-        rw [range_pair_eq x (J x)] at h
+        rw [range_two x (J x)] at h
         simpa [Fintype.card_fin] using h
       rw [hdimx, hR2dim]
   have hspanle : Submodule.span K ({x, J x} : Set V) ≤

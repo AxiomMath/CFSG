@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSTypeCtx
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

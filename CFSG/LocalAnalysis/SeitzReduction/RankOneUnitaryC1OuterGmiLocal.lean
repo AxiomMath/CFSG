@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmgLocal
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmhConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,7 +59,7 @@ theorem gmi_eq_one_of_conj_eq {e : G} (heT : e ∈ normalizer (szT₁ L T : Set 
     h.exists_W_of_card_sylow hS2 hW.tw_mem hW.tw_sq hW.tw_not_mem
   have hWVN : W' ≤ normalizer (V : Set G) := fun y hy =>
     hL.muOne_T₁_le_normalizer hS (hW'T₁ hy)
-  obtain ⟨y, hy, r, hr, rfl⟩ := ncyc_exists_mul_of_mem_sup hWVN (hW.F_le hW'iff hx)
+  obtain ⟨y, hy, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup hWVN (hW.F_le hW'iff hx)
   have hyT : y ∈ szT₁ L T := hW'T₁ hy
   have heyT : e * y * e⁻¹ ∈ szT₁ L T := (mem_normalizer_iff.mp heT y).mp hyT
   have herV : e * r * e⁻¹ ∈ V := (mem_normalizer_iff.mp heV r).mp hr

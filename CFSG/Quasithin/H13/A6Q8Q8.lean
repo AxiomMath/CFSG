@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6Statements
 public import CFSG.Quasithin.H13.A5OrthAct
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -9,20 +11,13 @@ namespace CFSG.Quasithin.H13.A6
 
 open CFSG.Quasithin CFSG.Quasithin.H13.A5.Orth
 
-theorem q8_center : ∀ x : QuaternionGroup 2, (∀ g : QuaternionGroup 2, x * g = g * x) →
-    x = 1 ∨ x = QuaternionGroup.a 2 := by
-  decide +kernel
-
-theorem q8_a_two_ne_one : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by
-  decide
-
 theorem card_q8_prod : Nat.card (QuaternionGroup 2 × QuaternionGroup 2) = 64 := by
   rw [Nat.card_prod, Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem q8_central_of {P : Type} [Group P] {C : Subgroup P} (e : ↥C ≃* QuaternionGroup 2)
     (x : QuaternionGroup 2) (h : ∀ c ∈ C, ((e.symm x : ↥C) : P) * c = c * (e.symm x : ↥C)) :
     x = 1 ∨ x = QuaternionGroup.a 2 := by
-  refine q8_center x fun g => ?_
+  refine ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central x fun g => ?_
   have h1 : e.symm x * e.symm g = e.symm g * e.symm x := Subtype.ext (h _ (e.symm g).2)
   have h2 := congrArg e h1
   simpa using h2
@@ -61,7 +56,7 @@ theorem nonempty_mulEquiv_q8Q8 {P : Type} [Group P] [Finite P] (hP : IsQ8Sq P) :
         Subgroup.mem_centralizer_iff.mp (hAB (eA.symm x).2) c hc).inv_right.eq.symm
     have hne : ∀ (C : Subgroup P) (e : ↥C ≃* QuaternionGroup 2),
         ((e.symm (QuaternionGroup.a 2) : ↥C) : P) ≠ 1 := fun C e h1 => by
-      apply q8_a_two_ne_one
+      apply q8_ne
       have h2 : e.symm (QuaternionGroup.a 2) = 1 := Subtype.ext h1
       simpa using congrArg e h2
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl

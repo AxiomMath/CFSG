@@ -6,6 +6,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.GroupTheory.GroupAction.Defs
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 namespace CFSG.FeitThompson
 
@@ -28,7 +29,7 @@ theorem stabilizer_eq_bot_of_free (ω : Ω) : stabilizer D ω = ⊥ :=
 
 include hfree in
 theorem natCard_orbit_eq_natCard_of_free (ω : Ω) : Nat.card (orbit D ω) = Nat.card D := by
-  have h := natCard_orbit_mul_natCard_stabilizer (G := D) (x := ω)
+  have h := QuasithinUnique.Vol2Native.L239.card_orbit_mul_card_stabilizer (Γ := D) (x := ω)
   rw [stabilizer_eq_bot_of_free hfree ω] at h
   simpa using h
 

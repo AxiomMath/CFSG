@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31FactRA
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -81,12 +82,6 @@ theorem scalar_of_card_prime (hp : p.Prime) (hp2 : p ≠ 2) [Finite Q] {σ : Mul
     exact Subgroup.eq_of_le_of_card_ge (fixSub_le σ L) (by rw [h, hcard])
 
 variable {Bh : Type*} [Group Bh]
-
-theorem comm_of_sq_eq_one (hB : ∀ b : Bh, b * b = 1) (b c : Bh) : b * c = c * b := by
-  have h := hB (b * c)
-  calc b * c = (b * c)⁻¹ := (eq_inv_of_mul_eq_one_left h)
-    _ = c⁻¹ * b⁻¹ := mul_inv_rev b c
-    _ = c * b := by rw [inv_eq_of_mul_eq_one_right (hB c), inv_eq_of_mul_eq_one_right (hB b)]
 
 theorem act_invol (act : Bh →* MulAut Q) (hB : ∀ b : Bh, b * b = 1) (b : Bh) (x : Q) :
     act b (act b x) = x := by

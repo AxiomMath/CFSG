@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Q0PlanesAux
-public import Certificates.Certificate450285
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Elements
+import Certificates.Kernel.RouteP.Plane.Glue
+import CFSG.Shared.Mathlib.Tactic.ReduceModChar
 
 public section
 
@@ -57,7 +58,7 @@ theorem lettersInvOK_spec {gs : Array Table} (h : lettersInvOK gs = true) :
     gs.size = 16 ∧ ∀ l < 16, invOK degree gs[l]! (invT degree gs[l]!) = true := by
   unfold lettersInvOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨h.1, fun l hl => allIn_zero_iff.1 h.2 l hl⟩
+  exact ⟨h.1, fun l hl => CFSG.KS.TW.allIn_iff.1 h.2 l hl⟩
 
 theorem rowOK_spec {r : Array ℕ} (h : rowOK r = true) :
     r.size = 24 ∧ (∀ j < 24, r[j]! < 920808) ∧ ∀ j < 23, r[j]! < r[j + 1]! := by
@@ -65,27 +66,27 @@ theorem rowOK_spec {r : Array ℕ} (h : rowOK r = true) :
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun j hj => ?_, fun j hj => ?_⟩
-  · simpa using allIn_zero_iff.1 h2 j hj
-  · simpa using allIn_zero_iff.1 h3 j hj
+  · simpa using CFSG.KS.TW.allIn_iff.1 h2 j hj
+  · simpa using CFSG.KS.TW.allIn_iff.1 h3 j hj
 
 theorem rowsOK_spec {X : Array (Array ℕ)} (h : rowsOK X = true) :
     X.size = 891 ∧ ∀ i < 891, rowOK X[i]! = true := by
   unfold rowsOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨h.1, fun i hi => allIn_zero_iff.1 h.2 i hi⟩
+  exact ⟨h.1, fun i hi => CFSG.KS.TW.allIn_iff.1 h.2 i hi⟩
 
 theorem baseOK_spec {X : Array (Array ℕ)} (h : baseOK X = true) :
     ∀ j < 24, ∃ i < 24, planeArr[i]! = (X[0]!)[j]! := by
   unfold baseOK at h
   intro j hj
-  obtain ⟨i, -, hi, h2⟩ := anyIn_eq_true.1 (allIn_zero_iff.1 h j hj)
+  obtain ⟨i, -, hi, h2⟩ := CertificateChecks.KernelRouteP.anyIn_iff.1 (CFSG.KS.TW.allIn_iff.1 h j hj)
   exact ⟨i, hi, by simpa using h2⟩
 
 theorem distinctOK_spec {X : Array (Array ℕ)} (h : distinctOK X = true) :
     ∀ i < 891, ∀ j < i, ∃ a < 24, ∀ b < 24, (X[j]!)[b]! ≠ (X[i]!)[a]! := by
   unfold distinctOK at h
   intro i hi j hj
-  obtain ⟨a, -, ha, h2⟩ := anyIn_eq_true.1 (allIn_zero_iff.1 (allIn_zero_iff.1 h i hi) j hj)
+  obtain ⟨a, -, ha, h2⟩ := CertificateChecks.KernelRouteP.anyIn_iff.1 (CFSG.KS.TW.allIn_iff.1 (CFSG.KS.TW.allIn_iff.1 h i hi) j hj)
   refine ⟨a, ha, fun b hb hbe => ?_⟩
   have := memRow_eq_true.2 ⟨b, hb, hbe⟩
   simp [this] at h2
@@ -96,10 +97,10 @@ theorem sepOK_spec {X : Array (Array ℕ)} {sep : Array ℕ} (h : sepOK X sep = 
   unfold sepOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨h.1, fun t ht => ?_⟩
-  have h1 := allIn_zero_iff.1 h.2 t ht
+  have h1 := CFSG.KS.TW.allIn_iff.1 h.2 t ht
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
   refine ⟨h1.1, fun i hi => ?_⟩
-  have h2 := allIn_zero_iff.1 h1.2 i hi
+  have h2 := CFSG.KS.TW.allIn_iff.1 h1.2 i hi
   rw [beq_iff_eq] at h2
   constructor
   · rintro ⟨b, hb, hbe⟩
@@ -117,7 +118,7 @@ theorem dwordsOK_spec {dws : Array (List ℤ)} (h : dwordsOK dws = true) :
   unfold dwordsOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨h.1, fun s hs l hl => ?_⟩
-  have := allIn_zero_iff.1 h.2 s hs
+  have := CFSG.KS.TW.allIn_iff.1 h.2 s hs
   simpa using List.all_eq_true.1 this l hl
 
 theorem fix3_spec {t : Table} (h : fix3 t = true) :
@@ -130,7 +131,7 @@ theorem fixTripleOK_spec {G : Array Table} (h : fixTripleOK G = true) :
     G.size = 14 ∧ ∀ s < 14, ap G[s]! 0 = 0 ∧ ap G[s]! 1479 = 1479 ∧ ap G[s]! 99705 = 99705 := by
   unfold fixTripleOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨h.1, fun s hs => fix3_spec (allIn_zero_iff.1 h.2 s hs)⟩
+  exact ⟨h.1, fun s hs => fix3_spec (CFSG.KS.TW.allIn_iff.1 h.2 s hs)⟩
 
 theorem actOK_spec {G : Array Table} {X T : Array (Array ℕ)} (h : actOK G X T = true) :
     T.size = 14 ∧ ∀ s < 14, T[s]!.size = 891 ∧ ∀ i < 891, (T[s]!)[i]! < 891 ∧
@@ -138,12 +139,12 @@ theorem actOK_spec {G : Array Table} {X T : Array (Array ℕ)} (h : actOK G X T 
   unfold actOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   refine ⟨h.1, fun s hs => ?_⟩
-  have h1 := allIn_zero_iff.1 h.2 s hs
+  have h1 := CFSG.KS.TW.allIn_iff.1 h.2 s hs
   simp only [Bool.and_eq_true, beq_iff_eq] at h1
   refine ⟨h1.1, fun i hi => ?_⟩
-  have h2 := allIn_zero_iff.1 h1.2 i hi
+  have h2 := CFSG.KS.TW.allIn_iff.1 h1.2 i hi
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h2
-  exact ⟨h2.1, fun a ha => memRow_eq_true.1 (allIn_zero_iff.1 h2.2 a ha)⟩
+  exact ⟨h2.1, fun a ha => memRow_eq_true.1 (CFSG.KS.TW.allIn_iff.1 h2.2 a ha)⟩
 
 theorem planeTreeOK_spec {T : Array (Array ℕ)} {par lab : Array ℕ}
     (h : planeTreeOK T par lab = true) :
@@ -178,16 +179,13 @@ theorem PlanesFacts.of_planesOKAt {tabs : Array Table} {X T : Array (Array ℕ)}
     hAs, fun s hs => (hAa s hs).1, fun s hs i hi => ((hAa s hs).2 i hi).1,
     fun s hs i hi a ha => ?_, hTp, hTl, hTt, hM⟩
   · have := hFf s hs
-    rwa [getElem!_map_range _ hs] at this
+    rwa [ComponentClassification.RankTwoSporadic.RootCensus.getElem!_map_range _ hs] at this
   · have := ((hAa s hs).2 i hi).2 a ha
-    rwa [getElem!_map_range _ hs] at this
-
-theorem q0PlanesOK_eq_true : q0PlanesOK () = true :=
-  Certificates.certificate450285
+    rwa [ComponentClassification.RankTwoSporadic.RootCensus.getElem!_map_range _ hs] at this
 
 theorem planesFacts :
     PlanesFacts objTabs (planeXData ()) (planeTabs ()) (planePar ()) (planeLab ()) (planeSep ())
       (planeDWords ()) (planeUWord ()) (planeVWord ()) :=
-  PlanesFacts.of_planesOKAt q0PlanesOK_eq_true
+  PlanesFacts.of_planesOKAt CertificateChecks.KernelRouteP.q0PlanesOK_true
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model

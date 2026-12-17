@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S6SevenB
 public import CFSG.LargeExtraspecial.S6Five
 public import CFSG.LargeExtraspecial.S6One
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,9 +37,9 @@ theorem cl_mem_orbit_of_omegaCase (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hN
   have hcQ : c ∈ S.QG := conj_mem_QG' S h.2 H.conj_mem
   have hcz : c ≠ S.z := conj_ne_z' S h.2 H.conj_ne
   set c' : Vt S g t := ⟨S.cl c, hhV⟩ with hc'
-  have hc'0 : c' ≠ 0 := fun h0 => cl_conj_z_ne_zero S hcQ hcz (congrArg Subtype.val h0)
+  have hc'0 : c' ≠ 0 := fun h0 => Setting.cl_conj_z_ne_zero S hcQ hcz (congrArg Subtype.val h0)
   by_contra hcorb
-  have hQc : Qf c' = 1 := zmod2_eq_one_of_ne_zero fun h0 => hcorb ((horb c' hc'0).mp h0)
+  have hQc : Qf c' = 1 := zmod_two_eq_one fun h0 => hcorb ((horb c' hc'0).mp h0)
   have hWc : 3 ≤ finrank (ZMod 2) (LinearMap.ker (β c')) := by
     have := finrank_ker_add_one hnd hc'0
     omega
@@ -105,7 +108,7 @@ theorem cl_mem_orbit_of_omegaCase (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hN
   have hFdim : finrank (ZMod 2) K0 ≤ finrank (ZMod 2) F + 1 := by
     refine finrank_le_finrank_add_one_of_add_mem inf_le_left fun v hv w hw hvF hwF => ?_
     refine ⟨add_mem hv hw, LinearMap.mem_ker.mpr ?_⟩
-    rw [map_add, hφd v hv hvF, hφd w hw hwF, vec_add_self]
+    rw [map_add, hφd v hv hvF, hφd w hw hwF, f2_add_self]
   have hK0dim : finrank (ZMod 2) K0 + 1 = finrank (ZMod 2) (Vt S g t) :=
     finrank_ker_add_one hnd hd0
   have hdF : d ∈ F := ⟨LinearMap.mem_ker.mpr (beta_isAlt H C ht ht1 hVQ d),
@@ -149,7 +152,7 @@ theorem cl_mem_orbit_of_omegaCase (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hN
     rw [← hinf]
     exact ⟨(mem_normalizer_iff.mp hn₅ t).mp htk₅, (mem_normalizer_iff.mp hn₆ t).mp htk₆⟩
   have htt : S.ρ yM * t * (S.ρ yM)⁻¹ = t := by
-    rcases (Setting.mem_zpowers_iff_of_mul_self (mul_self_of_mem_Lbar S H.conj_mem ht)).mp ht'
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq (mul_self_of_mem_Lbar S H.conj_mem ht)).mp ht'
       with h1 | h1
     · exfalso
       apply ht1

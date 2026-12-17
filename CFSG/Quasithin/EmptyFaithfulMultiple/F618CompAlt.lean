@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.F618CompBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Foundations.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,21 +12,6 @@ namespace CFSG.Quasithin.EmptyFaithfulMultiple
 namespace F618Comp
 
 open CFSG.Assembly.LowTwoRank
-
-theorem exists_ne_comm_of_center_eq_bot {G : Type*} [Group G] [Nontrivial G]
-    (h : Subgroup.center G = ⊥) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  have : Subgroup.center G = ⊤ :=
-    eq_top_iff.mpr fun x _ => Subgroup.mem_center_iff.mpr fun g => hcomm g x
-  rw [h] at this
-  exact (bot_ne_top : (⊥ : Subgroup G) ≠ ⊤) this
-
-theorem exists_ne_comm_alternatingGroup {n : ℕ} (hn : 4 ≤ n) :
-    ∃ a b : ↥(alternatingGroup (Fin n)), a * b ≠ b * a :=
-  have : Nontrivial ↥(alternatingGroup (Fin n)) :=
-    alternatingGroup.nontrivial_of_three_le_card (by simp; omega)
-  exists_ne_comm_of_center_eq_bot (alternatingGroup.center_eq_bot (by simp; omega))
 
 theorem centralizer_alternatingGroup_eq_bot {α : Type*} [Fintype α] [DecidableEq α]
     (h5 : 5 ≤ Nat.card α) :
@@ -40,16 +28,12 @@ theorem centralizer_alternatingGroup_eq_bot {α : Type*} [Fintype α] [Decidable
   exact (bot_ne_top : (⊥ : Subgroup ↥(alternatingGroup α)) ≠ ⊤) hc
 
 theorem notSL2_alternating_seven : NotSL2 ↥(alternatingGroup (Fin 7)) :=
-  notSL2_of_card 3 (by rw [F6.card_alternating_seven]; norm_num)
-    (by rw [F6.card_alternating_seven]; norm_num)
-
-theorem isQuasisimple_alternating_seven : CFSG.IsQuasisimple ↥(alternatingGroup (Fin 7)) :=
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  isQuasisimple_of_isSimpleGroup (exists_ne_comm_alternatingGroup (by norm_num))
+  notSL2_of_card 3 (by rw [card_alt7]; norm_num)
+    (by rw [card_alt7]; norm_num)
 
 theorem socle_alternating_seven : Socle ↥(alternatingGroup (Fin 7)) :=
   have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  socle_of_isSimpleGroup (exists_ne_comm_alternatingGroup (by norm_num)) notSL2_alternating_seven
+  socle_of_isSimpleGroup (alternatingGroup_nonabelian (by norm_num)) notSL2_alternating_seven
 
 theorem socle_perm_seven : Socle (Equiv.Perm (Fin 7)) := by
   have hC := centralizer_alternatingGroup_eq_bot (α := Fin 7) (by simp)
@@ -64,7 +48,7 @@ variable {W : Type*} [Group W] {n : ℕ}
 
 theorem isQuasisimple_of_isHatAlt (h : F6.IsHatAlt n W) (hn : 4 ≤ n) : CFSG.IsQuasisimple W := by
   obtain ⟨⟨hperf, hs⟩, -, ⟨e⟩⟩ := h
-  obtain ⟨a, b, hab⟩ := exists_ne_comm_alternatingGroup hn
+  obtain ⟨a, b, hab⟩ := alternatingGroup_nonabelian hn
   refine ⟨Group.isPerfect_def.mpr hperf, hs, e.symm a, e.symm b, fun h' => hab ?_⟩
   have := congrArg e h'
   simpa only [map_mul, MulEquiv.apply_symm_apply] using this
@@ -82,9 +66,9 @@ theorem socle_of_isHatAlt (h : F6.IsHatAlt n W) (hn : 4 ≤ n) (hS : NotSL2 W) :
 theorem notSL2_of_isHatAlt (h : F6.IsHatAlt n W) (hn : n = 6 ∨ n = 7) : NotSL2 W := by
   have hc := card_of_isHatAlt h
   rcases hn with rfl | rfl
-  · rw [card_alternating_six] at hc
+  · rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
     exact notSL2_of_card 3 (by rw [hc]; norm_num) (by rw [hc]; norm_num)
-  · rw [F6.card_alternating_seven] at hc
+  · rw [card_alt7] at hc
     exact notSL2_of_card 3 (by rw [hc]; norm_num) (by rw [hc]; norm_num)
 
 theorem socle_of_isHatSym (h : F6.IsHatSym n W) (hn : n = 6 ∨ n = 7) : Socle W := by

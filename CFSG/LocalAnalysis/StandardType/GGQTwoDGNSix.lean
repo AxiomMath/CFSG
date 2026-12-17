@@ -42,10 +42,10 @@ theorem qTwoD_gn_of_u62 {G : Type} [Group G] [Finite G] {B Bs L D J : Subgroup G
   have hm6 : m' = 6 := by omega
   subst hm6
   have hLie : LieModel (↥X ⧸ Subgroup.center ↥X) .PSU 6 2 1 :=
-    qtwoDNbr_lieModel_of_su hK (by norm_num) le_rfl θ
+    qTwoNbrLabel_lieModel_of_su hK (by norm_num) le_rfl θ
   obtain ⟨hM⟩ := qTwoNbrRec_core hC hLB hPJ hnbr hJX hcomp (by norm_num)
     (hmark.mono' fun _ h => h.1) hLie
-  exact qTwoNbr_gen hM (qTwoNbr_comp_transport hM) (qTwoNbr_fourBlock hM)
+  exact qTwoNbrH_K_le_joinSup hM (qTwoNbr_comp_transport hM) (qTwoNbr_fourBlock hM)
     (qTwoNbr_normalTransport hC.2.1 hM)
 
 theorem ggQTwoGNInputOn_six (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.E6.StdF4DegreeLinear
 public import CFSG.Monster.B.E6.StdF4RadicalChars
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -91,10 +92,10 @@ theorem mem_wSpace_charOfMask
       mul_comm]
   · rw [rhoZ_one, map_one, Units.val_one, one_smul, one_apply_eq_self]
   · intro j _
-    rcases zmod_two_cases (u.toAdd j) with h0 | h1
-    · rw [h0, val_zero_two, pow_zero, rhoZ_one, map_one, Units.val_one, one_smul,
+    rcases zmod2_cases (u.toAdd j) with h0 | h1
+    · rw [h0, val_zero2, pow_zero, rhoZ_one, map_one, Units.val_one, one_smul,
         one_apply_eq_self]
-    · rw [h1, val_one_two, pow_one, h j, charOfMask_zBZ]
+    · rw [h1, val_one2, pow_one, h j, charOfMask_zBZ]
 
 theorem tZ_mem_groupJ :
     (rootInvM : ModGL Tag.E6 K) ∈ groupJ :=

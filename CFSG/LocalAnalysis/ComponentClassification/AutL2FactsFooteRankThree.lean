@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupA7
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -47,7 +50,7 @@ theorem perm7_card_le_eight_of_sq (E : Subgroup (Perm (Fin 7))) (hE : ∀ x ∈ 
   have hmem : ∀ z ∈ H, g * (z : Perm (Fin 7)) * g⁻¹ ∈ E := by
     intro z hz
     have h1 : g * (z : Perm (Fin 7)) * g⁻¹ ∈ (P : Subgroup (Perm (Fin 7))) := by
-      rw [← hg, mem_smul_sylow_iff_conj, show g⁻¹ * (g * (z : Perm (Fin 7)) * g⁻¹) * g =
+      rw [← hg, mem_sylow_smul_iff, show g⁻¹ * (g * (z : Perm (Fin 7)) * g⁻¹) * g =
         (z : Perm (Fin 7)) by group]
       exact hQ ⟨z, hz, rfl⟩
     exact h1

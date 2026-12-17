@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614GA5
 public import CFSG.LieType.ChevTwo.OutData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -94,8 +96,8 @@ theorem mem_normalizer_zpowers_sup (c : Ctx M B H S K z) {t g : G} (ht : t ∈ H
     have hnt : n * t * n⁻¹ ∈ zpowers t ⊔ pCoreOf 2 H := by
       have e2 : n * t * n⁻¹ = (n * t * n⁻¹ * t⁻¹) * t := by group
       rw [e2]
-      exact mul_mem (mem_sup_right hc) (mem_sup_left (mem_zpowers t))
-    exact mul_mem (zpow_mem hnt j) (mem_sup_right (c.core_conj_mem hn ho))
+      exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left (mem_zpowers t))
+    exact mul_mem (zpow_mem hnt j) (Subgroup.mem_sup_right (c.core_conj_mem hn ho))
   rw [mem_normalizer_iff]
   intro x
   refine ⟨key g hg h x, fun hx => ?_⟩
@@ -112,7 +114,7 @@ theorem fix_mem_kbarM (c : Ctx M B H S K z)
     (htO : t ∉ pCoreOf 2 H) (q : Kbar K) (hq : c.rho ⟨t, c.S_le ht⟩ q = q) : q ∈ kbarM K M := by
   have htH := c.S_le ht
   have hN : normalizer ((zpowers t ⊔ pCoreOf 2 H : Subgroup G) : Set G) ≤ M := by
-    refine c.norm_le _ (lt_of_le_of_ne le_sup_right fun h => htO (h ▸ mem_sup_left
+    refine c.norm_le _ (lt_of_le_of_ne le_sup_right fun h => htO (h ▸ Subgroup.mem_sup_left
       (mem_zpowers t))) (sup_le (zpowers_le.mpr ht) c.core_le) (sup_le (fun s hs => ?_)
         (fun b hb => ?_))
     · exact c.mem_normalizer_zpowers_sup htH (c.S_le hs) (hSS s hs t ht)

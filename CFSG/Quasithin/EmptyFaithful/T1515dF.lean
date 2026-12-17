@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dStruct
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -11,38 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isQuasisimple_of_perfect_of_isSimple1521d {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup Q) : CFSG.IsQuasisimple Q := by
-  have := hs
-  have hnt : Nontrivial Q := hs.toNontrivial
-  have hnc : ∃ a b : Q, a * b ≠ b * a := by
-    by_contra hcon
-    push Not at hcon
-    have hc : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      exact Subgroup.mem_centralizer_iff.2 fun y _ => hcon y x
-    have h1 : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤ := by
-      have := hperf.commutator_eq_top
-      rwa [_root_.commutator_def] at this
-    rw [h1] at hc
-    obtain ⟨x, hx⟩ := exists_ne (1 : Q)
-    exact hx (Subgroup.mem_bot.1 (hc ▸ Subgroup.mem_top x))
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b) a)
-  let e : (Q ⧸ Subgroup.center Q) ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, ?_, ?_⟩
-  · exact MulEquiv.isSimpleGroup e
-  · obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨e.symm a, e.symm b, fun h => hab (by
-      have := congrArg e h
-      simpa using this)⟩
 
 omit [Finite G] in
 theorem isQuasisimple_pCoreQuot_of_block1521d {L : Subgroup G} (hsh : IsShort2 L)
@@ -82,7 +51,7 @@ theorem isQuasisimple_pCoreQuot_of_component1521d {L H : Subgroup G} (hc : IsCom
   have hcenter_le : Subgroup.center ↥L ≤ CFSG.pCore 2 ↥L := le_sSup ⟨inferInstance, h2⟩
   have hperfL : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hq.1
   have hpc_le : CFSG.pCore 2 ↥L ≤ Subgroup.center ↥L := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (CFSG.pCore 2 ↥L) with h | h
     · exact h
     · exfalso
@@ -101,7 +70,7 @@ theorem isQuasisimple_pCoreQuot_of_component1521d {L H : Subgroup G} (hc : IsCom
     (MulEquiv.isSimpleGroup_congr (QuotientGroup.quotientMulEquivOfEq hZ.symm)).1 hq.2
   have hperf : Group.IsPerfect (↥L ⧸ CFSG.pCore 2 ↥L) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  exact isQuasisimple_of_perfect_of_isSimple1521d hperf hs
+  exact isQuasisimple_of_perfect_of_isSimpleGroup hperf hs
 
 theorem lemma15121InputU_of (hSt : Struct15121) (hI20 : Lemma15120InputU)
     (h1416 : StageLemma1416) (h15 : StageLemma1515CE) : Lemma15121InputU := by

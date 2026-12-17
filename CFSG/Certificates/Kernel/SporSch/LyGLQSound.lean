@@ -6,6 +6,8 @@ public import CFSG.Sporadic.Schreier.LyCheckGLQ
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.SporSch.LyLoop
 
 public section
 
@@ -24,10 +26,6 @@ theorem tbl_tm {MT : Nat → Nat} {i j : Nat} (hi : i < 256) (hj : j < 256) :
   unfold tm TBL
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn,
     getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-
-theorem tpowK_succ (MT : Nat → Nat) (x e : Nat) : tpowK MT x (e + 1) = tmK MT (tpowK MT x e) x := by
-  change strictN (tpowK MT x e) (fun a => tmK MT a x) = _
-  exact LyLoop.strictN_eqP _ _
 
 theorem tpowK_lt (MT : Nat → Nat) (x : Nat) : ∀ e, tpowK MT x e < 256
   | 0 => (by decide : (0 : Nat) < 256)
@@ -59,12 +57,7 @@ theorem sig_eq {MT : Nat → Nat} {SG : Nat} (h : allN 256 (sigQ MT SG) = true) 
   rw [Nat.eq_of_beq_eq_true c, nIf_eq0, nIf_eq0]
   rfl
 
-private theorem ksGWlenL (L : List Nat) : lenL L = L.length := by
-  induction L with
-  | nil => rfl
-  | cons _ _ ih => exact congrArg Nat.succ ih
-
-private theorem ksGWgetW (W : List (List Nat)) (t : Nat) : getW W t = W.getD t [] := by
+public theorem ksGWgetW (W : List (List Nat)) (t : Nat) : getW W t = W.getD t [] := by
   induction W generalizing t with
   | nil => rfl
   | cons w W ih =>
@@ -90,14 +83,14 @@ private theorem ksGWeqL : ∀ {a b : List Nat}, eqL a b = true → a = b
     rw [Nat.eq_of_beq_eq_true h1, ksGWeqL h2]
 
 private theorem ksGWhasBit_one (z : Nat) : hasBit 1 z = decide (z = 0) := by
-  rw [CFSG.KS.Raw.Orb.hasBit_eq]
+  rw [PK.hasBit_eq]
   have e : (1 : Nat) = 2 ^ 0 := rfl
   rw [e, Nat.testBit_two_pow]
   exact decide_eq_decide.mpr eq_comm
 
 private theorem ksGWhasBit_or (M z w : Nat) :
     hasBit (Nat.lor M (Nat.shiftLeft 1 z)) w = (hasBit M w || decide (z = w)) := by
-  rw [CFSG.KS.Raw.Orb.hasBit_eq, CFSG.KS.Raw.Orb.hasBit_eq]
+  rw [PK.hasBit_eq, PK.hasBit_eq]
   change (M ||| Nat.shiftLeft 1 z).testBit w = (M.testBit w || decide (z = w))
   rw [Nat.testBit_or, show Nat.shiftLeft 1 z = 2 ^ z by exact Nat.one_shiftLeft z,
     Nat.testBit_two_pow]
@@ -348,7 +341,7 @@ private theorem ksGWwPair_check {MT : Nat → Nat} {W : List (List Nat)} {x k M 
       eqL (getW W (tmK MT (b8 gK k) x)) (k :: getW W x) = true := by
   intro hb
   unfold wStep at hw
-  rw [LyLoop.strictB_eqB, LyLoop.bIf_eqP] at hw
+  rw [KC.C690.gcSB, ON.bIfE] at hw
   have hbn : ¬ (hasBit M (tmK MT (b8 gK k) x) = true) := by rw [hb]; simp
   rw [ite_eq_right hbn] at hw
   exact (bAnd_iff _ _).1 hw |>.1
@@ -358,7 +351,7 @@ private theorem ksGWwPair_cont {MT : Nat → Nat} {W : List (List Nat)} {x k M :
     {cont : List Nat → Nat → Bool} (hw : wStep MT W x k Q M cont = true) :
     cont (ksGWwPair MT k x (Q, M)).1 (ksGWwPair MT k x (Q, M)).2 = true := by
   unfold wStep at hw
-  rw [LyLoop.strictB_eqB, LyLoop.bIf_eqP] at hw
+  rw [KC.C690.gcSB, ON.bIfE] at hw
   unfold ksGWwPair
   by_cases hb : hasBit M (tmK MT (b8 gK k) x) = true
   · rw [ite_eq_left hb] at hw
@@ -514,7 +507,7 @@ private theorem ksGWwRun_cont {MT : Nat → Nat} {W : List (List Nat)} {n h : Na
         wStep MT W x 2 Q'' M'' (wRun MT W n (h + 1)))) = true := by
   subst hx
   rw [ksGWwRun_succ] at hw
-  rw [LyLoop.bIf_eqP, ite_eq_left (Nat.blt_eq.mpr hh), LyLoop.strictB_eqB] at hw
+  rw [ON.bIfE, ite_eq_left (Nat.blt_eq.mpr hh), KC.C690.gcSB] at hw
   simpa using hw
 
 private theorem ksGWwRun_step {MT : Nat → Nat} {W : List (List Nat)} {h : Nat}
@@ -533,7 +526,7 @@ private theorem ksGWwRun_step {MT : Nat → Nat} {W : List (List Nat)} {h : Nat}
     simpa [ksGWwNext, ksGWw3, ite_eq_left hs] using h3
   · have hw' : wRun MT W ((256 - (h + 1)) + 1) h Q M = true := by rwa [← hn]
     rw [ksGWwRun_succ] at hw'
-    rw [LyLoop.bIf_eqP, ite_eq_right (by rw [Nat.blt_eq]; exact hs)] at hw'
+    rw [ON.bIfE, ite_eq_right (by rw [Nat.blt_eq]; exact hs)] at hw'
     simpa [ksGWwNext, ite_eq_right hs] using hw'
 
 private theorem ksGWq_get {Q : List Nat} {q : Array Nat} (hq : q.toList = Q)
@@ -683,7 +676,7 @@ private theorem ksGWl_final {MT : Nat → Nat} {W : List (List Nat)} {M : Nat}
         change allN 256 (fun x => bIf(hasBit M x, true, eqL (getW W x) [])) = true at hf
         exact hf
       have htest := allN_spec hf' z hz
-      rw [LyLoop.bIf_eqP, ite_eq_right (by rw [hbf]; simp)] at htest
+      rw [ON.bIfE, ite_eq_right (by rw [hbf]; simp)] at htest
       have hzempty : getW W z = [] := ksGWeqL htest
       have hz0 : z = 0 := by
         have hev := hEval z hz
@@ -764,8 +757,6 @@ theorem evK_cons (MT : Nat → Nat) (y k : Nat) (w : List Nat) :
     evK MT y (k :: w) = tmK MT (b8 y k) (evK MT y w) :=
   LyLoop.strictN_eqP _ _
 
-theorem tmK_lt (MT : Nat → Nat) (i j : Nat) : tmK MT i j < 256 := b8_lt _ _
-
 theorem evK_lt (MT : Nat → Nat) (y : Nat) : ∀ w, evK MT y w < 256
   | [] => by rw [evK_nil]; decide
   | k :: w => by
@@ -815,18 +806,11 @@ theorem lv_eq {MT : Nat → Nat} {SG : Nat} (h : allN 256 (sigQ MT SG) = true) {
     cases e : Nat.beq x 0
     · simp [Nat.ne_of_beq_eq_false e]
     · simp [Nat.eq_of_beq_eq_true e]
-  rw [LyLoop.bAnd_eqP, sg_beq h hx (b8_lt _ _), hg, e0]
+  rw [KC.C690.gcBA, sg_beq h hx (b8_lt _ _), hg, e0]
 
 theorem lv_lt {SG k x : Nat} (hx : x ∈ lvK SG k) : x < 256 := by
   unfold lvK at hx
   exact List.mem_range.mp (List.mem_filter.mp hx).1
-
-theorem fm_congr {α β : Type} {f g : α → List β} :
-    ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.flatMap f = l.flatMap g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.flatMap_cons, List.flatMap_cons, h x (by simp),
-      fm_congr fun y hy => h y (by simp [hy])]
 
 theorem fm_filter {α β : Type} (p : α → Bool) (f : α → List β) :
     ∀ l : List α, (l.filter p).flatMap f = l.flatMap fun x => if p x = true then f x else []
@@ -861,7 +845,7 @@ theorem tests_eq {MT : Nat → Nat} {SG : Nat} (h : allN 256 (sigQ MT SG) = true
   have p1 : pickY (a, b, c) 1 = b := rfl
   have p2 : pickY (a, b, c) 2 = c := rfl
   unfold grp0 grp1 grp2a grp2b
-  simp only [LyLoop.bAnd_eqP]
+  simp only [KC.C690.gcBA]
   rw [tst_eq h (t := (a, b, c)) [0] (by simp [p0, h0]),
     tst_eq h (t := (a, b, c)) [1] (by simp [p1, f1]),
     tst_eq h (t := (a, b, c)) [0, 1] (by simp [p0, p1, f0, f1]),
@@ -888,7 +872,7 @@ theorem cands_sound {MT : Nat → Nat} {SG : Nat} (h : allN 256 (sigQ MT SG) = t
   simp only [List.filter_flatMap, List.map_flatMap, List.map_map, List.filter_map,
     Function.comp_def]
   rw [fm_filter]
-  refine fm_congr fun a ha => ?_
+  refine flatMap_congr' fun a ha => ?_
   have ha' := lv_lt ha
   by_cases h0 : grp0 MT SG a = true
   · rw [ite_eq_left h0]
@@ -896,7 +880,7 @@ theorem cands_sound {MT : Nat → Nat} {SG : Nat} (h : allN 256 (sigQ MT SG) = t
     simp only [List.map_flatMap, List.filter_map, List.flatMap_map, List.filter_filter,
       List.map_map, Function.comp_def]
     rw [fm_filter]
-    refine fm_congr fun b hb => ?_
+    refine flatMap_congr' fun b hb => ?_
     have hb' := lv_lt hb
     by_cases h1 : grp1 MT SG (Nat.add a (Nat.mul 256 b)) = true
     · rw [ite_eq_left h1]

@@ -41,26 +41,6 @@ theorem involutionGraph_disconnected_iff_stronglyEmbedded (G : Type) [Group G] [
   · rintro ⟨M, hM⟩
     exact InvolutionGraph.not_preconnected_of_stronglyEmbedded M hM
 
-theorem component_free_oddCore_eq_bot (G : Type) [Group G] [Finite G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) (hrank : 3 ≤ twoRank G)
-    (hcomp : ¬ IsComponentType G) (hse : ∀ M : Subgroup G, ¬ dichotomyStronglyEmbedded M)
-    (t : G) (ht : orderOf t = 2) :
-    oddCore (Subgroup.centralizer ({t} : Set G)) = ⊥ :=
-  _root_.CFSG.Milestones.cls_component_free_involution_odd_cores_trivial G hnonab hrank hcomp hse t ht
-
-theorem component_free_centralizer_quotient_charTwo (G : Type) [Group G] [Finite G]
-    (hcomp : ¬ IsComponentType G) (t : G) (ht : orderOf t = 2) :
-    dichotomyCharP 2 (Subgroup.centralizer ({t} : Set G) ⧸
-        oddCore (Subgroup.centralizer ({t} : Set G))) ∧
-      (oddCore (Subgroup.centralizer ({t} : Set G)) = ⊥ →
-        dichotomyCharP 2 (Subgroup.centralizer ({t} : Set G))) :=
-  _root_.CFSG.Milestones.cls_component_free_centralizer_quotient_characteristic_two G hcomp t ht
-
-theorem charTwoType_of_involution_centralizers (G : Type) [Group G] [Finite G]
-    (hC : ∀ t : G, orderOf t = 2 → dichotomyCharP 2 (Subgroup.centralizer ({t} : Set G))) :
-    IsCharTwoType G :=
-  _root_.CFSG.Milestones.cls_involution_centralizers_characteristic_two_transfer G hC
-
 theorem even_card_of_three_le_twoRank (G : Type) [Group G] [Finite G]
     (hrank : 3 ≤ twoRank G) : Even (Nat.card G) := by
   have hpos : 0 < twoRank G := by omega
@@ -81,8 +61,8 @@ theorem component_dichotomy (G : Type) [Group G] [Finite G] [IsSimpleGroup G]
   have heven := even_card_of_three_le_twoRank G hrank
   have hse : ∀ M : Subgroup G, ¬ dichotomyStronglyEmbedded M := fun M hM =>
     (involutionGraph_disconnected_iff_stronglyEmbedded G heven).2 ⟨M, hM⟩ hconn.preconnected
-  refine charTwoType_of_involution_centralizers G fun t ht => ?_
-  exact (component_free_centralizer_quotient_charTwo G hcomp t ht).2
-    (component_free_oddCore_eq_bot G hnonab hrank hcomp hse t ht)
+  refine Milestones.cls_involution_centralizers_characteristic_two_transfer G fun t ht => ?_
+  exact (Milestones.cls_component_free_centralizer_quotient_characteristic_two G hcomp t ht).2
+    (Dichotomy.oddCore_centralizer_eq_bot_of_componentFree G hnonab hrank hcomp hse t ht)
 
 end CFSG.Assembly

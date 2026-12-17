@@ -118,7 +118,7 @@ theorem mem_of_commutator_mem_frattini {N Q : Subgroup G} (hQ : Q = pCoreOf 2 N)
   have hQ2 : IsPGroup 2 Q := hQ ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N
   set Φ : Subgroup G := (frattini ↥Q).map Q.subtype with hΦ
   have hΦnorm : Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (Φ : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (frattini ↥Q)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (frattini ↥Q)
   have hconj : ∀ g ∈ N, ∀ x ∈ Φ, g * x * g⁻¹ ∈ Φ := fun g hg x hx =>
     (Subgroup.mem_normalizer_iff.mp (hΦnorm (hnorm hg)) x).mp hx
   have hconjQ : ∀ g ∈ N, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q := fun g hg q hq =>

@@ -13,16 +13,6 @@ open CFSG.QuasithinUnique.Vol2Native.A312L (exists_finset_card_four)
 
 set_option linter.unusedSectionVars false
 
-theorem commutator_le_perfectCore {G : Type*} [Group G] {P Q : Subgroup G} (hQP : Q ≤ P) :
-    ⁅Q, perfectCore P⁆ ≤ perfectCore P := by
-  refine Subgroup.commutator_le.2 fun q hq m hm => ?_
-  have hn : q * m * q⁻¹ ∈ perfectCore P :=
-    (Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer.trans
-      (normalizer_le_normalizer_perfectCore P) (hQP hq)) m).1 hm
-  have e : ⁅q, m⁆ = (q * m * q⁻¹) * m⁻¹ := by simp [commutatorElement_def, mul_assoc]
-  rw [e]
-  exact mul_mem hn (inv_mem hm)
-
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ3 : σ.toRingHom ^ 3 = 1)
 
@@ -51,13 +41,13 @@ theorem exists_card_four_fa1 (hk4 : 4 ≤ Nat.card ↥(trialityFixedField K τ�
 include hσ3 in
 theorem Q0_le_perfectCore (hK4 : 4 ≤ Nat.card K) : Q0 σ ≤ perfectCore (P0 σ) :=
   (generation_a0 σ hσ3 (isPGroup_posUnipotent σ hσ3) hK4).trans
-    (commutator_le_perfectCore (library_facts σ fa0 singleton_ne_univ_fa0).1)
+    (ReeF4.commutator_le_perfectCore (library_facts σ fa0 singleton_ne_univ_fa0).1)
 
 include hσ3 in
 theorem Q1_le_perfectCore (hk4 : 4 ≤ Nat.card ↥(trialityFixedField K τ₀)) :
     Q1 σ ≤ perfectCore (P1 σ) :=
   (generation_a1 σ hσ3 (isPGroup_posUnipotent σ hσ3) hk4).trans
-    (commutator_le_perfectCore (library_facts σ fa1 singleton_ne_univ_fa1).1)
+    (ReeF4.commutator_le_perfectCore (library_facts σ fa1 singleton_ne_univ_fa1).1)
 
 include hσ3 in
 theorem posUnipotent_le_perfectCore_P0 (hK4 : 4 ≤ Nat.card K) :

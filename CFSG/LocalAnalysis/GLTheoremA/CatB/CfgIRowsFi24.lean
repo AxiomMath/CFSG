@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.CfgITriangular
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.RkBMFi24Inv
 public import Certificates.Certificate10142
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,15 +23,13 @@ section Certs
 theorem lt_of_all {w : List ℕ} (h : w.all (· < 26) = true) : ∀ l ∈ w, l < 26 := fun l hl =>
   of_decide_eq_true (List.all_eq_true.1 h l hl)
 
-theorem nil_lt : ∀ _l ∈ ([] : List ℕ), _l < 26 := fun _l hl => absurd hl List.not_mem_nil
-
 theorem conj_of_eqOnBase {n x y : List ℕ} (hn : ∀ l ∈ n, l < 26) (hx : ∀ l ∈ x, l < 26)
     (hy : ∀ l ∈ y, l < 26)
     (h : eqOnBase CFSG.Sporadic.Fi24.letters (n ++ x ++ invWord n) y = true) :
     wordElt n * wordElt x * (wordElt n)⁻¹ = wordElt y := by
   have e := rkBMFi24_eq_of_eqOnBase
-    (rkBMFi24_append_lt (rkBMFi24_append_lt hn hx) (rkBMFi24_invWord_lt hn)) hy h
-  rw [rkBMFi24_wordElt_append, rkBMFi24_wordElt_append, Fi24Sylow.wordElt_invWord] at e
+    (app_lt (app_lt hn hx) (rkBMFi24_invWord_lt hn)) hy h
+  rw [KD.Fi24Pump.wordElt_append, KD.Fi24Pump.wordElt_append, Fi24Sylow.wordElt_invWord] at e
   exact e
 
 noncomputable def xs (i : Fin 6) : CFSG.Sporadic.Fi24.J := wordElt (xWords[i.val]!)
@@ -56,9 +55,9 @@ theorem facts (i : Fin 6) :
   have hx' := lt_of_all hx
   have hn' := lt_of_all hn
   refine ⟨?_, ?_, ?_, ?_⟩
-  · have e := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt (rkBMFi24_append_lt hx' hx') hx')
+  · have e := rkBMFi24_eq_of_eqOnBase (app_lt (app_lt hx' hx') hx')
       nil_lt h3
-    rw [rkBMFi24_wordElt_append, rkBMFi24_wordElt_append, rkBMFi24_wordElt_nil] at e
+    rw [KD.Fi24Pump.wordElt_append, KD.Fi24Pump.wordElt_append, rkBMFi24_wordElt_nil] at e
     rw [xs, pow_three, ← mul_assoc]
     exact e
   · intro he
@@ -74,9 +73,9 @@ theorem facts (i : Fin 6) :
       not_lt] at hjj
     obtain ⟨hc, hf⟩ := hjj
     refine ⟨?_, fun hlt => ?_⟩
-    · have e := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt hx' (hxlt j))
-        (rkBMFi24_append_lt (hxlt j) hx') hc
-      rw [rkBMFi24_wordElt_append, rkBMFi24_wordElt_append] at e
+    · have e := rkBMFi24_eq_of_eqOnBase (app_lt hx' (hxlt j))
+        (app_lt (hxlt j) hx') hc
+      rw [KD.Fi24Pump.wordElt_append, KD.Fi24Pump.wordElt_append] at e
       exact e
     · rcases hf with hle | he
       · exact absurd hlt (not_lt.2 (Fin.le_def.2 hle))

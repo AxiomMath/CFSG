@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4S1Vertex
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzQuadratic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -28,7 +29,7 @@ theorem sectionRep_isIrreducible (hstep : IsChiefStep H U L N) (hUH : U ≤ H)
     (sectionRep hHL hHN hNL hE hO e).IsIrreducible := by
   let : CommGroup (Ch3z.chiefMod L N) := l2ChiefSectionCommGroup hE
   let : Module (ZMod 2) (Additive (Ch3z.chiefMod L N)) := l2ChiefSectionModule hE
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [Setup.SL2Modules.isIrreducible_iff]
   refine ⟨?_, ?_⟩
   · have hntE : Nontrivial (Ch3z.chiefMod L N) := by
       obtain ⟨n, hnN, hnL⟩ := Set.exists_of_ssubset (SetLike.coe_ssubset_coe.mpr hstep.2.2.1)
@@ -273,7 +274,7 @@ theorem str83G4_centralizerMod_le_q1
   have : Fact ρ.IsIrreducible :=
     ⟨sectionRep_isIrreducible hstep hXH hHL hHN hNL hE hO e⟩
   have hnt : ∃ g, ρ g ≠ 1 := by
-    obtain ⟨y, hyR, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+    obtain ⟨y, hyR, hyC⟩ := not_le_iff_exists_mem_notMem.mp hnc
     have hyH : y ∈ L1 ⊔ S := twoResidual_le _ hyR
     obtain ⟨n, hnN, hn⟩ : ∃ n ∈ N, y * n * y⁻¹ * n⁻¹ ∉ L := by
       by_contra hall

@@ -9,6 +9,8 @@ public import CFSG.Sporadic.Schreier.RuModel
 public import CFSG.Sporadic.Schreier.PairJ3Pairs
 public import CFSG.Sporadic.Schreier.PairHSPairs
 public import CFSG.Sporadic.Schreier.ONSchreier
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_4
 
 public section
 
@@ -24,17 +26,11 @@ theorem sporadicSchreierCase_J2 : SporadicSchreierCase .J2 :=
 theorem sporadicSchreierCase_J3 : SporadicSchreierCase .J3 :=
   sporadicSchreierCase_of_outer Sporadic.Schreier.AT_J3_Schreier.2
 
-theorem sporadicSchreierCase_HS : SporadicSchreierCase .HS :=
-  sporadicSchreierCase_of_outer Sporadic.Schreier.AT_HS_Schreier.2
-
 theorem sporadicSchreierCase_ON : SporadicSchreierCase .ONan :=
   sporadicSchreierCase_of_outer ONSchreier.at_on_schreier
 
 theorem sporadicSchreierCase_Co3 : SporadicSchreierCase .Co3 :=
   sporadicSchreierCase_of_outer Sporadic.Schreier.Co3.AT_Co3_Schreier
-
-theorem sporadicSchreierCase_Ru : SporadicSchreierCase .Ru :=
-  sporadicSchreierCase_of_outer Sporadic.RuSchreier.AT_Ru_model_Schreier.{0}.1
 
 theorem tits_model_outer_solvable (S : Type) [Group S] (p f : ℕ)
     (h : ReeTitsModel S .Tits p f) : Group.IsSolvable (OuterAutomorphisms.Outer S) :=

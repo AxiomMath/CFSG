@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerUnbalancingTriple
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreFreeComponentWitness
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreActiveTwoComponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,9 +40,9 @@ theorem exists_active_two_component {K : Type*} [Group K] [Finite K] {x : K}
     fun d hd => mem_normalizer_of_map hJ (by rw [hJK]; exact hDbK (mem_map_of_mem _ hd))
   have hxz := zpowers_le.mpr hxJ
   refine ⟨_, hJ, hxJ, hDJ, ?_, ?_⟩
-  · exact eq_of_le_of_map_eq hJ (commutator_le_left_of_le_normalizer hDJ)
+  · exact eq_of_le_of_map_eq hJ (comm_le_of_le_normalizer hDJ)
       (commutator_isSubnormal hJsub hDJ) (by rw [map_commutator, hJK, hKD])
-  · exact eq_of_le_of_map_eq hJ (commutator_le_left_of_le_normalizer hxz)
+  · exact eq_of_le_of_map_eq hJ (comm_le_of_le_normalizer hxz)
       (commutator_isSubnormal hJsub hxz) (by rw [map_commutator, hJK, MonoidHom.map_zpowers, hKx])
 
 variable {G : Type*} [Group G] [Finite G]

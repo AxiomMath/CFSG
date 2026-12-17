@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Quasithin.Background.Module
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.HardMathSupport.U4FF
 
 open CFSG.Quasithin
-
-theorem apply_apply_of_mul_self_eq_one {S : Type} [CommGroup S] {a₀ : MulAut S}
-    (ha₀ : a₀ * a₀ = 1) (y : S) : a₀ (a₀ y) = y := by
-  have h := congrArg (fun f : MulAut S => f y) ha₀
-  exact h
 
 theorem split_decomp {S : Type} [CommGroup S] (a₀ : MulAut S) (S₁ : Subgroup S)
     (hsup : S₁ ⊔ S₁.map a₀.toMonoidHom = ⊤) (v : S) :
@@ -68,7 +64,7 @@ theorem card_fixV_le_of_split {S : Type} [CommGroup S] [Finite S] (a₀ : MulAut
     obtain ⟨x, hx, y, hy, rfl⟩ := split_decomp a₀ S₁ hsup v
     have hfix : a₀ (x * a₀ y) = x * a₀ y := mem_fixV.mp hv a₀ ha₀A
     have hax : a₀ x * y = x * a₀ y := by
-      rw [map_mul, apply_apply_of_mul_self_eq_one ha₀] at hfix
+      rw [map_mul, S153Q.Q4B.bc_invol_apply ha₀] at hfix
       exact hfix
     have hxy : x = y := (split_inj a₀ S₁ hinf hx hy hy hx (hax.symm.trans (mul_comm _ _))).1
     subst hxy

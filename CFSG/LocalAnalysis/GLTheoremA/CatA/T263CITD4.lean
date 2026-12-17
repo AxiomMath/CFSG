@@ -14,13 +14,12 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.StrongMain
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma32
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C22PfH
 public import CFSG.Quasithin.H13.J4Classes
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
-public import Certificates.Certificate214002
 public import Certificates.Certificate214003
 public import Certificates.Certificate5118
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -72,13 +71,6 @@ private theorem t263CI_core3_of_equiv {S : Type} [Group S] {C : Subgroup S} {Y :
   · rw [hcE]
     exact h3
 
-private theorem t263CI_three_dvd_sq_sub_one (f : ℕ) : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-  have h : (2 ^ f) ^ 2 % 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num [Nat.pow_mod]
-  have h1 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  omega
-
 end Pure
 
 section Dispatch
@@ -95,7 +87,7 @@ private theorem t263CI_core3_adjointG2 (hf : 2 ≤ f) (hk : Nat.card k = 2 ^ f) 
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (K := k) (by omega)
   obtain ⟨hs, a, b, hab⟩ :=
-    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.isSimple_of_isQuasisimple_center_bot hq
+    RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have hadm : StatedLieAdmissible .G2 0 2 f := ⟨Nat.prime_two, by omega, rfl, by omega⟩
   have hZ : Subgroup.center ↥(adjointGroup .G2 k) = ⊥ :=
@@ -110,7 +102,7 @@ private theorem t263CI_core3_adjointG2 (hf : 2 ≤ f) (hk : Nat.card k = 2 ^ f) 
     fun hh => hab (congrArg Subtype.val hh)⟩, fun T _ => le_top, ?_⟩
   rw [Subgroup.card_top, hcard]
   unfold ordG2
-  exact Dvd.dvd.mul_left (t263CI_three_dvd_sq_sub_one f) _
+  exact Dvd.dvd.mul_left (three_dvd_sq_sub_one f) _
 
 end G2
 
@@ -140,7 +132,7 @@ private theorem t263CI_core3_projImage (hK : PiField π 2 f F) (hmod : ModThree 
   have : Nontrivial ↥(CFSG.PGLModel.projImage (slPi π 3 (2 ^ f) F)) := hs.toNontrivial
   have hc3 := Sec13.card_projImage_slPi_mul_three hK hmod
   have h3 : 3 ∣ Nat.card ↥(CFSG.PGLModel.projImage (slPi π 3 (2 ^ f) F)) := by
-    have hq2' := t263CI_three_dvd_sq_sub_one f
+    have hq2' := three_dvd_sq_sub_one f
     obtain ⟨u, hu⟩ := hq2'
     cases π
     ·
@@ -203,7 +195,7 @@ theorem t263CI_td4_core3 {G : Type} [Group G] [Finite G] {X L : Subgroup G} {b :
   let e' : PSimple 3 L ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom := eS.trans eC
   have hφ3 : MulAut.congr e' (indAut 3 L b hb) ^ 3 = 1 := by rw [← map_pow, hβ3, map_one]
   have hφout : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut (MulAut.congr e' (indAut 3 L b hb)) :=
-    fun h => hβout ((FQ.congr_mem_range_conj e' _).1 h)
+    fun h => hβout ((congr_mem_range_conj_iff e' _).1 h)
   have eFix : ↥(FP.fixSub (indAut 3 L b hb)) ≃* ↥(Sec4.autFix (MulAut.congr e' (indAut 3 L b hb))) :=
     (FR.fixSubEquivCongr e' (indAut 3 L b hb)).trans
       (MulEquiv.subgroupCongr (fixSub_eq_autFix _))
@@ -230,7 +222,7 @@ theorem t263CI_td4_core3 {G : Type} [Group G] [Finite G] {X L : Subgroup G} {b :
   ·
     have eA : ↥(Sec4.autFix φ) ≃* ↥(Sec4.autFix (fieldActor (t := TwistTag.D4) σ σ)) := by
       rw [hβ', ← CFSG.RankThree.PartTwo.Sec8.LangTwistedProof.mulAut_congr_eq]
-      exact (Sec4.autFixCongrEquiv β' _).trans (MulEquiv.subgroupCongr (autFix_inv'' _))
+      exact (Sec4.autFixCongrEquiv β' _).trans (MulEquiv.subgroupCongr (autFix_inv' _))
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨eG⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.nonempty_fixSubgroup_fieldActor_equiv_G2
@@ -249,14 +241,14 @@ theorem t263CI_td4_core3 {G : Type} [Group G] [Finite G] {X L : Subgroup G} {b :
       have hq4 : 2 < 2 ^ q.exponent :=
         lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2)
       exact ⟨_, inferInstance, ⟨eFix.trans (e2.trans e3)⟩,
-        t263CI_core3_projImage hPi (modThree_two_pow (π := true) hfe) hq4⟩
+        t263CI_core3_projImage hPi (T158G.t158g_modThree (π := true) hfe) hq4⟩
     · obtain ⟨F, _, _, hF, ⟨e3⟩⟩ :=
         CFSG.RankThree.PartTwo.Sec8.kF82D4SecondCentY0_holds q.exponent hfo K σ hK' hσ'
       have hPi : PiField false 2 q.exponent F := ⟨Nat.prime_two, hf, hF⟩
       have hq4 : 2 < 2 ^ q.exponent :=
         lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2)
       exact ⟨_, inferInstance, ⟨eFix.trans (e2.trans e3)⟩,
-        t263CI_core3_projImage hPi (modThree_two_pow (π := false) hfo) hq4⟩
+        t263CI_core3_projImage hPi (T158G.t158g_modThree (π := false) hfo) hq4⟩
 
 end Dispatch
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72YCount
 public import CFSG.Timmesfeld.Bridge.Asc72Theorem
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -99,14 +102,6 @@ end Group
 
 namespace CentralQuot
 
-theorem isPGroup_zpowers_of_pow {Y : Type*} [Group Y] {q : Y} {k : ℕ} (h : q ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers q) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨k, Subtype.ext ?_⟩
-  change (q ^ j) ^ 2 ^ k = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
 variable {X : Type} [Group X] [Finite X] {z : X} [(Subgroup.zpowers z).Normal]
 
 variable (hzz : z * z = 1) {E : Set X} (hE : IsOddTransp E) (hzE : z ∉ E)
@@ -124,7 +119,7 @@ theorem exists_odd_pow_mem {p : X} (hp : p ∈ zStar X) :
   refine ⟨orderOf (mk z p), ?_, ?_⟩
   · have h1 := orderOf_dvd_natCard (⟨mk z p, hcen⟩ : Subgroup.center (X ⧸ Subgroup.zpowers z))
     rw [Subgroup.orderOf_mk] at h1
-    exact Odd.of_dvd_nat (odd_card_center hO2') h1
+    exact Odd.of_dvd_nat (GroupTheory.odd_card_center_of_pCore hO2') h1
   · have h1 : mk z (p ^ orderOf (mk z p)) = 1 := by rw [map_pow, pow_orderOf_eq_one]
     exact (QuotientGroup.eq_one_iff _).mp h1
 
@@ -133,9 +128,9 @@ theorem mk_zStar_ne_one {x : X} (hx : x ∈ E) : QuotientGroup.mk' (zStar X) x �
   intro h
   have hxS : x ∈ zStar X := (QuotientGroup.eq_one_iff x).mp h
   have hxx : x ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two, hE.mul_self_eq_one hx]
-  have hmem := mem_zpowers_of_mem_zStar hzz hO2 (isPGroup_zpowers_of_pow hxx)
+  have hmem := mem_zpowers_of_mem_zStar hzz hO2 (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxx)
     (Subgroup.mem_zpowers x) hxS
-  rcases (mem_zpowers_of_mul_self hzz).mp hmem with h1 | h1
+  rcases (mem_zpowers_sq hzz).mp hmem with h1 | h1
   · exact hE.ne_one hx h1
   · exact hzE (h1 ▸ hx)
 
@@ -154,9 +149,9 @@ theorem eq_of_mk_zStar_eq {x y : X} (hx : x ∈ E) (hy : y ∈ E)
   · have hqq : (x * y) ^ 2 ^ 1 = 1 := by
       rw [pow_one, pow_two, show x * y * (x * y) = x * (y * x) * y by group, ← hc.eq,
         show x * (x * y) * y = (x * x) * (y * y) by group, hxx, hyy, one_mul]
-    have hmem := mem_zpowers_of_mem_zStar hzz hO2 (isPGroup_zpowers_of_pow hqq)
+    have hmem := mem_zpowers_of_mem_zStar hzz hO2 (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hqq)
       (Subgroup.mem_zpowers _) hq
-    rcases (mem_zpowers_of_mul_self hzz).mp hmem with h1 | h1
+    rcases (mem_zpowers_sq hzz).mp hmem with h1 | h1
     · exact hE.eq_of_mul_eq_one hx h1
     · by_contra hne
       exact hz2 x hx y hy hne hc h1.symm
@@ -179,10 +174,10 @@ theorem eq_of_mk_zStar_eq {x y : X} (hx : x ∈ E) (hy : y ∈ E)
     have h3 : (x * y) * (x * y) ∈ Subgroup.zpowers z := (QuotientGroup.eq_one_iff _).mp h2
     have h4 : (x * y) ^ 2 ^ 2 = 1 := by
       rw [show (2 : ℕ) ^ 2 = 2 * 2 by norm_num, pow_mul, sq (x * y)]
-      rcases (mem_zpowers_of_mul_self hzz).mp h3 with h5 | h5
+      rcases (mem_zpowers_sq hzz).mp h3 with h5 | h5
       · rw [h5, one_pow]
       · rw [h5, sq z, hzz]
-    have h6 := eq_one_of_isPGroup_of_odd (isPGroup_zpowers_of_pow h4) (Subgroup.mem_zpowers _)
+    have h6 := Quasithin.F53Push.eq_one_of_odd_of_mem (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two h4) (Subgroup.mem_zpowers _)
       hodd
     rw [hE.eq_of_mul_eq_one hx h6]
 

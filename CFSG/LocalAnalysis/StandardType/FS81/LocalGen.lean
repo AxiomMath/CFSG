@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.AutMat
 public import CFSG.LocalAnalysis.StandardType.FS81.Realized
 public import CFSG.LocalAnalysis.StandardType.FS81.SpMatAlg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -165,15 +167,6 @@ theorem realized_mono {k : ℕ} (B : Basis3 G k) {H H' : Subgroup G} (h : H ≤ 
   rintro A ⟨g, hg, hA⟩
   exact ⟨g, h hg, hA⟩
 
-private theorem centralizer_le_normalizer_zpowers (x : G) :
-    Subgroup.centralizer ({x} : Set G) ≤
-      Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  rw [Subgroup.zpowers_eq_closure]
-  calc Subgroup.centralizer ({x} : Set G) = Subgroup.normalizer ({x} : Set G) :=
-        (Subgroup.normalizer_singleton x).symm
-    _ ≤ Subgroup.normalizer (Subgroup.closure ({x} : Set G)) :=
-        Subgroup.normalizer_le_normalizer_closure _
-
 theorem realized_one {k : ℕ} (B : Basis3 G k) (H : Subgroup G) :
     (1 : Matrix (Fin k) (Fin k) (ZMod 3)) ∈ B.realized H :=
   ⟨1, H.one_mem, B.acts_one⟩
@@ -219,42 +212,6 @@ private theorem perm_inv_zero {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))} (h : σ 
     σ⁻¹ 0 = 0 := by
   simpa [h] using Equiv.symm_apply_apply σ (0 : Fin (n + 1))
 
-private theorem isSign_ne_zero {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) :
-    s i ≠ 0 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
-
-private theorem single_eq_single_of_ne_zero {k : ℕ} {i j : Fin k} {a b : ZMod 3}
-    (ha : a ≠ 0)
-    (h : Pi.single (M := fun _ => ZMod 3) i a =
-      Pi.single (M := fun _ => ZMod 3) j b) : i = j ∧ a = b := by
-  have hi := congrFun h i
-  rw [Pi.single_eq_same, Pi.single_apply] at hi
-  by_cases hij : i = j
-  · subst j
-    rw [ite_eq_left rfl] at hi
-    exact ⟨rfl, hi⟩
-  · rw [ite_eq_right hij] at hi
-    exact absurd hi ha
-
-private theorem spMat_inj_of_isSign {k : ℕ} {σ τ : Equiv.Perm (Fin k)}
-    {s t : Fin k → ZMod 3} (hs : IsSign s) (_ht : IsSign t) (h : spMat σ s = spMat τ t) :
-    σ = τ ∧ s = t := by
-  have hcol : ∀ j, Pi.single (M := fun _ => ZMod 3) (σ j) (s j) =
-      Pi.single (M := fun _ => ZMod 3) (τ j) (t j) := by
-    intro j
-    rw [← spMat_col σ s j, ← spMat_col τ t j, h]
-  constructor
-  · apply Equiv.ext
-    intro j
-    exact (single_eq_single_of_ne_zero (isSign_ne_zero hs j) (hcol j)).1
-  · funext j
-    exact (single_eq_single_of_ne_zero (isSign_ne_zero hs j) (hcol j)).2
-
-private theorem spMat_one_one {k : ℕ} :
-    spMat (1 : Equiv.Perm (Fin k)) (fun _ => (1 : ZMod 3)) = 1 := by
-  ext i j
-  by_cases h : i = j <;> simp [spMat, Matrix.one_apply, h]
-
 private theorem spMat_inv {k : ℕ} (σ : Equiv.Perm (Fin k)) (s : Fin k → ZMod 3)
     (hs : IsSign s) :
     (spMat σ s)⁻¹ = spMat σ⁻¹ (fun i => (s (σ⁻¹ i))⁻¹) := by
@@ -267,7 +224,7 @@ private theorem spMat_inv {k : ℕ} (σ : Equiv.Perm (Fin k)) (s : Fin k → ZMo
     · funext j
       rw [mul_inv_cancel₀ (isSign_ne_zero hs (σ⁻¹ j))]
   have h : spMat σ s * spMat σ⁻¹ (fun i => (s (σ⁻¹ i))⁻¹) = 1 := by
-    rw [hmain, spMat_one_one]
+    rw [hmain, spMat_one]
   exact Matrix.inv_eq_right_inv h
 
 private theorem isSign_inv {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) :
@@ -342,7 +299,7 @@ private theorem mem_monoFix0_iff {n : ℕ}
     A ∈ monoFix0 n ↔
       ∃ σ s, IsSign s ∧ (σ 0 = 0 ∧ s 0 = 1) ∧ A = spMat σ s := Iff.rfl
 
-private theorem mem_evenFix0_iff {n : ℕ}
+public theorem mem_evenFix0_iff {n : ℕ}
     {A : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)} :
     A ∈ evenFix0 n ↔ ∃ σ s, IsSign s ∧
       (σ 0 = 0 ∧ s 0 = 1 ∧ (∏ i : Fin n, s i.succ) = 1) ∧ A = spMat σ s := Iff.rfl
@@ -392,7 +349,7 @@ private theorem realized_centralizer_subset_monoFix0 {n : ℕ} (B : Basis3 G (n 
     B.realized (Subgroup.centralizer ({b₀} : Set G)) ⊆ monoFix0 n := by
   intro A hA
   have hAN : A ∈ B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) :=
-    realized_mono B (centralizer_le_normalizer_zpowers b₀) hA
+    realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hA
   have hAm := hmono hAN
   rw [mem_monoN0_iff] at hAm
   rcases hAm with ⟨σ, s, hs, hσ, hEq⟩
@@ -443,7 +400,7 @@ private theorem spMat_mul_inv {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
       simp
     · funext j
       rw [mul_inv_cancel₀ (isSign_ne_zero hs (σ⁻¹ j))]
-  rw [hmain, spMat_one_one]
+  rw [hmain, spMat_one]
 
 private theorem spMat_mul_inv_mul {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (s : Fin (n + 1) → ZMod 3) (hs : IsSign s)
@@ -457,7 +414,7 @@ private theorem prod_succ_of_mem_evenFix0 {n : ℕ}
     (hEq : A = spMat σ s) : (∏ i : Fin n, s i.succ) = 1 := by
   rw [mem_evenFix0_iff] at hA
   rcases hA with ⟨τ, t, ht, ⟨hτ, ht0, htp⟩, hAt⟩
-  have hst : s = t := (spMat_inj_of_isSign hs ht (hEq.symm.trans hAt)).2
+  have hst : s = t := (nm_spMat_inj hs ht (hEq.symm.trans hAt)).2
   rw [hst]
   exact htp
 
@@ -654,7 +611,7 @@ private theorem realized_normalizer_eq_monoFix0_of_no_neg {n : ℕ} (B : Basis3 
     rwa [hR] at hAC
   · intro A hA
     have hAC : A ∈ B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
-    exact realized_mono B (centralizer_le_normalizer_zpowers b₀) hAC
+    exact realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hAC
 
 private theorem realized_normalizer_eq_evenFix0_of_no_neg {n : ℕ} (B : Basis3 G (n + 1))
     {b₀ : G} (h0 : B.b 0 = b₀)
@@ -669,7 +626,7 @@ private theorem realized_normalizer_eq_evenFix0_of_no_neg {n : ℕ} (B : Basis3 
     rwa [hR] at hAC
   · intro A hA
     have hAC : A ∈ B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
-    exact realized_mono B (centralizer_le_normalizer_zpowers b₀) hAC
+    exact realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hAC
 
 private theorem realized_normalizer_eq_monoN0_of_neg {n : ℕ} (B : Basis3 G (n + 1))
     {b₀ : G} (_h0 : B.b 0 = b₀)
@@ -685,7 +642,7 @@ private theorem realized_normalizer_eq_monoN0_of_neg {n : ℕ} (B : Basis3 G (n 
   by_cases hs0 : s 0 = 1
   · have hfix : M ∈ monoFix0 n := ⟨σ, s, hs, ⟨hσ, hs0⟩, hEq⟩
     have hAC : M ∈ B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
-    exact realized_mono B (centralizer_le_normalizer_zpowers b₀) hAC
+    exact realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hAC
   · have hs0neg : s 0 = -1 := by
       rcases hs 0 with h | h
       · exact absurd h hs0
@@ -697,7 +654,7 @@ private theorem realized_normalizer_eq_monoN0_of_neg {n : ℕ} (B : Basis3 G (n 
         B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
     have hBN : (spMat σ₀ s₀)⁻¹ * spMat σ s ∈
         B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) :=
-      realized_mono B (centralizer_le_normalizer_zpowers b₀) hBR
+      realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hBR
     have hA₀N' : spMat σ₀ s₀ ∈
         B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) := by
       rwa [← hA₀Eq]
@@ -831,7 +788,7 @@ private theorem realized_evenN0_subset_normalizer_of_neg {n : ℕ} [Finite G]
   by_cases hs0 : s 0 = 1
   · have hFix : A ∈ evenFix0 n := ⟨σ, s, hs, ⟨hσ, hs0, hp⟩, hEq⟩
     have hAC : A ∈ B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
-    exact realized_mono B (centralizer_le_normalizer_zpowers b₀) hAC
+    exact realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hAC
   · have hs0neg : s 0 = -1 := by
       rcases hs 0 with h | h
       · exact absurd h hs0
@@ -852,7 +809,7 @@ private theorem realized_evenN0_subset_normalizer_of_neg {n : ℕ} [Finite G]
         B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
     have hBN : (spMat σ₀ s₀)⁻¹ * spMat σ s ∈
         B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) :=
-      realized_mono B (centralizer_le_normalizer_zpowers b₀) hBR
+      realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hBR
     have hA₀N' : spMat σ₀ s₀ ∈
         B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) := by rwa [← hA₀Eq]
     have hmul := realized_mul B hA₀N' hBN
@@ -879,7 +836,7 @@ private theorem realized_evenAll0_subset_normalizer_of_neg {n : ℕ} [Finite G]
       exact hp
     have hFix : A ∈ evenFix0 n := ⟨σ, s, hs, ⟨hσ, hs0, hps⟩, hEq⟩
     have hAC : A ∈ B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
-    exact realized_mono B (centralizer_le_normalizer_zpowers b₀) hAC
+    exact realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hAC
   · have hs0neg : s 0 = -1 := by
       rcases hs 0 with h | h
       · exact absurd h hs0
@@ -902,7 +859,7 @@ private theorem realized_evenAll0_subset_normalizer_of_neg {n : ℕ} [Finite G]
         B.realized (Subgroup.centralizer ({b₀} : Set G)) := by rwa [hR]
     have hBN : (spMat σ₀ s₀)⁻¹ * spMat σ s ∈
         B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) :=
-      realized_mono B (centralizer_le_normalizer_zpowers b₀) hBR
+      realized_mono B (ggCentralizer_le_normalizer_zpowers b₀) hBR
     have hA₀N' : spMat σ₀ s₀ ∈
         B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) := by rwa [← hA₀Eq]
     have hmul := realized_mul B hA₀N' hBN

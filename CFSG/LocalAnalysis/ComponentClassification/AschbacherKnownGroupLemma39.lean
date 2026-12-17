@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public section
 
@@ -12,18 +17,6 @@ namespace Lemma39
 
 variable {G : Type*} [Group G]
 
-theorem zpow_eq_one_or_self {a : G} (ha : a ^ 2 = 1) (k : ℤ) : a ^ k = 1 ∨ a ^ k = a := by
-  have hsq : a * a = 1 := by rw [← pow_two]; exact ha
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hpow : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, zpow_two, hsq, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hpow, h, zpow_zero]
-  · right
-    rw [hpow, h, zpow_one]
-
 theorem mem_zpowers_sup {Y : Subgroup G} {a : G} (ha : a ^ 2 = 1)
     (haY : a ∈ normalizer (Y : Set G)) {x : G} (hx : x ∈ zpowers a ⊔ Y) :
     x ∈ Y ∨ ∃ y ∈ Y, x = a * y := by
@@ -32,7 +25,7 @@ theorem mem_zpowers_sup {Y : Subgroup G} {a : G} (ha : a ^ 2 = 1)
   rw [coe_mul_of_left_le_normalizer_right _ _ hle] at hxs
   obtain ⟨c, hc, y, hy, rfl⟩ := Set.mem_mul.1 hxs
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hc
-  rcases zpow_eq_one_or_self ha k with h | h
+  rcases zpow_sq_eq ha k with h | h
   · left
     rw [h, one_mul]
     exact hy
@@ -49,44 +42,6 @@ theorem mem_of_mem_zpowers_sup_of_mem {L Y : Subgroup G} {a : G} (ha : a ^ 2 = 1
     have : a = (a * y) * y⁻¹ := by group
     rw [this]
     exact L.mul_mem hxL (L.inv_mem (hYL hy))
-
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-theorem mem_normalizer_inf_centralizer {L : Subgroup G} {a g : G}
-    (hgL : g ∈ normalizer (L : Set G)) (hga : g * a = a * g) :
-    g ∈ normalizer ((L ⊓ centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  simp only [mem_inf, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨hxL, hxa⟩
-    refine ⟨(mem_normalizer_iff.1 hgL x).1 hxL, ?_⟩
-    calc g * x * g⁻¹ * a = g * x * (g⁻¹ * a * g) * g⁻¹ := by group
-      _ = g * x * a * g⁻¹ := by
-          rw [show g⁻¹ * a * g = a by
-            calc g⁻¹ * a * g = g⁻¹ * (g * a) := by rw [hga]; group
-              _ = a := by group]
-      _ = g * (a * x) * g⁻¹ := by rw [mul_assoc g x a, ← hxa]
-      _ = a * (g * x * g⁻¹) := by
-          calc g * (a * x) * g⁻¹ = (g * a) * x * g⁻¹ := by group
-            _ = (a * g) * x * g⁻¹ := by rw [hga]
-            _ = a * (g * x * g⁻¹) := by group
-  · rintro ⟨hxL, hxa⟩
-    refine ⟨(mem_normalizer_iff.1 hgL x).2 hxL, ?_⟩
-    have hga' : g⁻¹ * a = a * g⁻¹ := by
-      calc g⁻¹ * a = g⁻¹ * (a * g) * g⁻¹ := by group
-        _ = g⁻¹ * (g * a) * g⁻¹ := by rw [hga]
-        _ = a * g⁻¹ := by group
-    calc x * a = g⁻¹ * (g * x * g⁻¹) * (g * a) := by group
-      _ = g⁻¹ * (g * x * g⁻¹) * (a * g) := by rw [hga]
-      _ = g⁻¹ * ((g * x * g⁻¹) * a) * g := by group
-      _ = g⁻¹ * (a * (g * x * g⁻¹)) * g := by rw [hxa]
-      _ = (g⁻¹ * a) * (g * x * g⁻¹) * g := by group
-      _ = (a * g⁻¹) * (g * x * g⁻¹) * g := by rw [hga']
-      _ = a * x := by group
 
 theorem center_eq_bot {L : Type*} [Group L] [IsSimpleGroup L] (hLd : HasDihedralSylowTwo L) :
     center L = ⊥ := by
@@ -126,19 +81,19 @@ theorem centralizer_le_of_maximal {L : Subgroup G} {a b : G} (ha : a ^ 2 = 1)
     L ⊓ centralizer ({b} : Set G) ≤ L ⊓ centralizer ({a} : Set G) := by
   set Ca := L ⊓ centralizer ({a} : Set G)
   set Cb := L ⊓ centralizer ({b} : Set G)
-  have haCa : a ∈ normalizer (Ca : Set G) := mem_normalizer_inf_centralizer haN rfl
-  have haCb : a ∈ normalizer (Cb : Set G) := mem_normalizer_inf_centralizer haN hab
-  have haY : a ∈ normalizer ((Ca ⊔ Cb : Subgroup G) : Set G) := mem_normalizer_sup haCa haCb
+  have haCa : a ∈ normalizer (Ca : Set G) := Extraspecial.mem_normalizer_inf_centralizer haN rfl
+  have haCb : a ∈ normalizer (Cb : Set G) := Extraspecial.mem_normalizer_inf_centralizer haN hab
+  have haY : a ∈ normalizer ((Ca ⊔ Cb : Subgroup G) : Set G) := mem_normalizer_sup' haCa haCb
   have hYL : Ca ⊔ Cb ≤ L := sup_le inf_le_left inf_le_left
   rcases hmax (zpowers a ⊔ (Ca ⊔ Cb)) (sup_le_sup_left le_sup_left _)
       (sup_le_sup_left hYL _) with h | h
   · intro x hx
-    have hxM : x ∈ zpowers a ⊔ Ca := h ▸ (mem_sup_right (mem_sup_right hx))
+    have hxM : x ∈ zpowers a ⊔ Ca := h ▸ (Subgroup.mem_sup_right (Subgroup.mem_sup_right hx))
     exact mem_of_mem_zpowers_sup_of_mem ha haCa inf_le_left haL hxM (mem_inf.1 hx).1
   · exfalso
     apply hgen
     intro l hl
-    have hlK : l ∈ zpowers a ⊔ (Ca ⊔ Cb) := h ▸ mem_sup_right hl
+    have hlK : l ∈ zpowers a ⊔ (Ca ⊔ Cb) := h ▸ Subgroup.mem_sup_right hl
     exact mem_of_mem_zpowers_sup_of_mem ha haY hYL haL hlK hl
 
 end Lemma39
@@ -160,8 +115,8 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
   set Ca := L ⊓ centralizer ({a} : Set G) with hCa
   set Cb := L ⊓ centralizer ({b} : Set G) with hCb
   set M := zpowers a ⊔ Ca with hM
-  have haL : a ∉ L := fun h => hout (mem_sup_left h)
-  have hbL : b ∉ L := fun h => houtb (mem_sup_left h)
+  have haL : a ∉ L := fun h => hout (Subgroup.mem_sup_left h)
+  have hbL : b ∉ L := fun h => houtb (Subgroup.mem_sup_left h)
   have hasq : a * a = 1 := by rw [← pow_two]; exact ha
   have hba : Cb ≤ Ca := centralizer_le_of_maximal ha haN hab haL hmax hgen
   have hab' : Ca ≤ Cb := centralizer_le_of_maximal hb hbN hab.symm hbL hmaxb
@@ -184,7 +139,7 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
       _ = y * c * x * (y * c)⁻¹ := by group
   have hALN : zpowers a ⊔ L ≤ normalizer (L : Set G) :=
     sup_le (zpowers_le.2 haN) le_normalizer
-  have hyAL : y ∈ zpowers a ⊔ L := mul_mem (mem_sup_left (mem_zpowers a)) (mem_sup_right hl)
+  have hyAL : y ∈ zpowers a ⊔ L := mul_mem (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right hl)
   have hcentral : ∀ w ∈ zpowers a ⊔ L, w ∈ centralizer (L : Set G) → w = 1 := by
     intro w hw hwC
     rcases mem_zpowers_sup ha haN hw with hwL | ⟨l', hl', rfl⟩
@@ -193,7 +148,7 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
       apply hout
       have : a = (a * l') * l'⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_right hwC) (mem_sup_left (L.inv_mem hl'))
+      exact mul_mem (Subgroup.mem_sup_right hwC) (Subgroup.mem_sup_left (L.inv_mem hl'))
   have hanC : ∀ z ∈ centralizer (L : Set G), a * z * a⁻¹ ∈ centralizer (L : Set G) := by
     intro z hz
     rw [mem_centralizer_iff]
@@ -216,22 +171,22 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
       exact mul_mem hc (hanC _ (inv_mem hc))
     have hwAL : c * a * c⁻¹ * a⁻¹ ∈ zpowers a ⊔ L := by
       rw [← hrel]
-      exact mul_mem (mul_mem (mul_mem (inv_mem hyAL) (mem_sup_left (mem_zpowers a))) hyAL)
-        (inv_mem (mem_sup_left (mem_zpowers a)))
+      exact mul_mem (mul_mem (mul_mem (inv_mem hyAL) (Subgroup.mem_sup_left (mem_zpowers a))) hyAL)
+        (inv_mem (Subgroup.mem_sup_left (mem_zpowers a)))
     have h1 := hcentral _ hwAL hwC
     rw [← hrel] at h1
     calc y * a = y * (y⁻¹ * a * y * a⁻¹) * a := by rw [h1]; group
       _ = a * y := by group
   have hyN : y ∈ normalizer (M : Set G) := by
-    refine mem_normalizer_sup ?_ (mem_normalizer_inf_centralizer (hALN hyAL) hya)
+    refine mem_normalizer_sup' ?_ (Extraspecial.mem_normalizer_inf_centralizer (hALN hyAL) hya)
     rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
     change zpowers (y * a * y⁻¹) = zpowers a
     rw [hya, mul_inv_cancel_right]
-  have haCa : a ∈ normalizer (Ca : Set G) := mem_normalizer_inf_centralizer haN rfl
+  have haCa : a ∈ normalizer (Ca : Set G) := Extraspecial.mem_normalizer_inf_centralizer haN rfl
   have hyM : y ∈ M := by
     have hMAL : M ≤ zpowers a ⊔ L := sup_le le_sup_left (inf_le_left.trans le_sup_right)
     rcases hmax (M ⊔ zpowers y) le_sup_left (sup_le hMAL (zpowers_le.2 hyAL)) with h | h
-    · exact h ▸ mem_sup_right (mem_zpowers y)
+    · exact h ▸ Subgroup.mem_sup_right (mem_zpowers y)
     · exfalso
       have hLN : L ≤ normalizer (M : Set G) := by
         calc L ≤ zpowers a ⊔ L := le_sup_right
@@ -240,7 +195,7 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
       have hconj : ∀ l' ∈ L, ∀ x ∈ Ca, l' * x * l'⁻¹ ∈ Ca := by
         intro l' hl' x hx
         have hxM : l' * x * l'⁻¹ ∈ M :=
-          (mem_normalizer_iff.1 (hLN hl') x).1 (mem_sup_right hx)
+          (mem_normalizer_iff.1 (hLN hl') x).1 (Subgroup.mem_sup_right hx)
         exact mem_of_mem_zpowers_sup_of_mem ha haCa inf_le_left haL hxM
           (L.mul_mem (L.mul_mem hl' (mem_inf.1 hx).1) (L.inv_mem hl'))
       have hnormal : (Ca.subgroupOf L).Normal := by
@@ -252,7 +207,7 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
         obtain ⟨l₀, hl₀⟩ := exists_ne (1 : L)
         apply hl₀
         have hla : (l₀ : G) * a * (l₀ : G)⁻¹ ∈ M :=
-          (mem_normalizer_iff.1 (hLN l₀.2) a).1 (mem_sup_left (mem_zpowers a))
+          (mem_normalizer_iff.1 (hLN l₀.2) a).1 (Subgroup.mem_sup_left (mem_zpowers a))
         rcases mem_zpowers_sup ha haCa hla with h1 | ⟨x, hx, h1⟩
         · exfalso
           apply haL
@@ -277,7 +232,7 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
           exact hl₀C
       ·
         apply hout
-        apply mem_sup_right
+        apply Subgroup.mem_sup_right
         rw [mem_centralizer_iff]
         intro x hx
         have hx1 : (⟨x, hx⟩ : L) ∈ Ca.subgroupOf L := h0 ▸ mem_top _
@@ -296,12 +251,12 @@ theorem lemma_3_9 (hK : AschbacherKnownGroupFacts) {G : Type} [Group G] [Finite 
         _ = x * y := by rw [← hxb]; group
     exact (mem_centralizer_singleton_iff.1 (hMC hm)).symm
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hyZ
-  rcases zpow_eq_one_or_self ha k with h1 | h1
+  rcases zpow_sq_eq ha k with h1 | h1
   ·
     exfalso
     apply houtb
     rw [hbyc, ← hk, h1, one_mul]
-    exact mem_sup_right hc
+    exact Subgroup.mem_sup_right hc
   · rw [hbyc, ← hk, h1, ← mul_assoc, hasq, one_mul]
     exact hc
 

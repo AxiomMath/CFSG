@@ -170,7 +170,7 @@ theorem exists_hypWeyl :
     sumCongr_mem_hypWeyl _
   have hw1 : Equiv.sumCongr (Equiv.swap (1 : Fin 3) 2) (Equiv.swap 1 2) ∈ hypWeyl 3 :=
     sumCongr_mem_hypWeyl _
-  have hw2 : swapSet ({2} : Finset (Fin 3)) ∈ hypWeyl 3 := swapSet_mem_hypWeyl _
+  have hw2 : swapSet ({2} : Finset (Fin 3)) ∈ hypWeyl 3 := UnitarySixFieldTwo.swapSet_mem_hypWeyl _
   refine ⟨![weylElt (r := 3) (ε := 0) h hc hc0 hw0,
     weylElt (r := 3) (ε := 0) h hc hc0 hw1,
     weylElt (r := 3) (ε := 0) h hc hc0 hw2], ?_⟩

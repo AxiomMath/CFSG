@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.F10.Mog22Defs
 public import CFSG.Quasithin.Background.HCocCode22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -44,7 +45,7 @@ theorem mog22RhoB_mem : mog22RhoB ∈ (rho11 mog22 mog22_le_autPerm).range := �
 theorem range_rho11_mog22_le_closure :
     (rho11 mog22 mog22_le_autPerm).range ≤ Subgroup.closure {mog22RhoA, mog22RhoB} := by
   rw [MonoidHom.range_eq_map,
-    ← CFSG.Sporadic.Mathieu.closure_pair_eq_top mog22_eq_closure mogA_mem22 mogB_mem22,
+    ← closure_pair_top mog22_eq_closure mogA_mem22 mogB_mem22,
     MonoidHom.map_closure, Set.image_pair]
   rfl
 

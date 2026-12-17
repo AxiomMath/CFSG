@@ -76,10 +76,10 @@ private theorem le_oOf_of_complement_odd {M _V : Subgroup G} {h : G} {T OT : Sub
     rw [Subgroup.orderOf_coe, hz] at hzo
     exact (by norm_num : ¬ Odd 2) hzo
   have hcop : Nat.Coprime 2 (Nat.card ↥(OT.subgroupOf (rOf M h))) := by
-    rw [natCard_subgroupOf_eq OT (rOf M h) hOTR]
+    rw [rankThree_card_subgroupOf_eq OT (rOf M h) hOTR]
     exact hOTodd.coprime_two_left
   have hle : OT.subgroupOf (rOf M h) ≤ pPrimeCore 2 ↥(rOf M h) :=
-    CFSG.le_pPrimeCore_of_normal_coprime hOTsub hcop
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hOTsub hcop
   intro x hx
   have hxR : (⟨x, hOTR hx⟩ : ↥(rOf M h)) ∈ pPrimeCore 2 ↥(rOf M h) :=
     hle (Subgroup.mem_subgroupOf.mpr hx)
@@ -107,7 +107,7 @@ theorem rOf_inf_cenOf_p0Of_eq (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f)
   have hVcent : V ≤ cenOf P0 := Subgroup.le_centralizer_iff.mp hP0centV
   have hRT : R ≤ Subgroup.normalizer (T : Set G) := by
     intro r hr
-    exact mem_normalizer_inf (Subgroup.le_normalizer hr)
+    exact ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hr)
       (mem_normalizer_centralizer (rOf_le_normalizer_p0 hS.toSec6Hyp hD hS1 hr))
   have hVT : V ≤ T := le_inf hVR hVcent
   have hmax : ∀ Q : Subgroup G, Q ≤ T → IsPGroup 2 Q → V ≤ Q → Q ≤ V := by
@@ -233,9 +233,9 @@ private theorem one_lt_card_secMod_p0 (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 
     Sec7.le_Op_p'p_rOf_of_normal hP0R
       (rOf_le_normalizer_p0 hS.toSec6Hyp hD hS1) hP02
   have hcardE : Nat.card ↥(P0.subgroupOf U) = Nat.card P0 :=
-    natCard_subgroupOf_eq P0 U hP0U
+    rankThree_card_subgroupOf_eq P0 U hP0U
   have hcardA : Nat.card ↥(V.subgroupOf U) = Nat.card V :=
-    natCard_subgroupOf_eq V U (hVP0.trans hP0U)
+    rankThree_card_subgroupOf_eq V U (hVP0.trans hP0U)
   have hn4 : 4 ≤ n := hS.four_le
   have hcard : Nat.card ↥(P0.subgroupOf U) =
       Nat.card V ^ (2 * n - 4) * Nat.card ↥(V.subgroupOf U) := by
@@ -458,7 +458,7 @@ theorem commutator_mem_V_of_mem_Op_p'p (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72
   have hKinf : K ≤ Subgroup.normalizer (S : Set G) :=
     le_normalizer_fixedPoints_Op_p'p hS hD hS1 S rfl
   have hKN : K ≤ Subgroup.normalizer (N : Set G) := fun k hk =>
-    mem_normalizer_inf (hKP0 hk) (by simpa [S, N] using hKinf hk)
+    ABGLocalTools.mem_normalizer_inf (hKP0 hk) (by simpa [S, N] using hKinf hk)
   have hN_eq : N = P0 := by
     rcases hirr N hVN inf_le_left hKN with h | h
     · exact absurd h hNV

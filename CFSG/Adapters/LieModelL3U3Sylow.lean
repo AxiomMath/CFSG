@@ -13,16 +13,8 @@ import CFSG.GH74.BNPair.Defs
 import CFSG.GH74.GLS.IVK.L2.F1
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LieType.Chevalley.RootCommutator
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure
@@ -46,16 +38,20 @@ import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-import Certificates.Certificate1
-import Certificates.Certificate2
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -64,34 +60,6 @@ namespace CFSG.Blueprint
 open CFSG.Open
 
 variable {X : Type} [Group X]
-
-private theorem matrix_pow_p_eq_one_of_pow_prime_pow {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
-    [CharP K p] (hp3 : 3 ≤ p) (M : Matrix (Fin 3) (Fin 3) K) (k : ℕ)
-    (hMk : M ^ (p ^ k) = 1) : M ^ p = 1 := by
-  have hN : (M - 1) ^ (p ^ k) = 0 := by
-    rw [sub_pow_char_pow_of_commute p k (Commute.one_right M), hMk, one_pow, sub_self]
-  have hnil : IsNilpotent (M - 1) := ⟨p ^ k, hN⟩
-  have hnil' : IsNilpotent (Matrix.toLin' (M - 1)) := (Matrix.isNilpotent_toLin'_iff _).2 hnil
-  have hch := IsNilpotent.charpoly_eq_X_pow_finrank hnil'
-  have hca := LinearMap.aeval_self_charpoly (Matrix.toLin' (M - 1))
-  rw [hch] at hca
-  have hfr : Module.finrank K (Fin 3 → K) = 3 := by simp
-  rw [hfr] at hca
-  simp only [map_pow, Polynomial.aeval_X] at hca
-  have h3 : (M - 1) ^ 3 = 0 := by
-    have h1 : Matrix.toLinAlgEquiv' (R := K) ((M - 1) ^ 3) = 0 := by
-      rw [map_pow]
-      exact hca
-    exact (map_eq_zero_iff _ (Matrix.toLinAlgEquiv' (R := K)).injective).1 h1
-  have hNp : (M - 1) ^ p = 0 := by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hp3
-    rw [pow_add, h3, zero_mul]
-  have hMp : M ^ p = 1 := by
-    have h1 : (M - 1 + 1) ^ p = (M - 1) ^ p + 1 ^ p :=
-      add_pow_char_of_commute p (Commute.one_right _)
-    rw [sub_add_cancel, hNp, one_pow, zero_add] at h1
-    exact h1
-  exact hMp
 
 private theorem statedSU_pow_p_eq_one {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime]
     [CharP K p] (hp3 : 3 ≤ p) (x : StatedSU 3 (p ^ f) K) (k : ℕ)
@@ -134,7 +102,7 @@ theorem LieModel.pow_eq_one_of_psu3 {X : Type} [Group X] {p f : ℕ} (h : LieMod
   have hK' : Nat.card K = p ^ (2 * f) := by
     rw [hK, ← pow_mul, Nat.mul_comm]
   have hchar : CharP K p :=
-    CFSG.GH74.GLS.IVK.Proofs2.Ivk41R.charP_of_natCard_eq_pow hp hK'
+    LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hK'
   have : CharP K p := hchar
   let H := StatedSU 3 (p ^ f) K
   let N := (StatedScalars (Fin 3) K).subgroupOf H

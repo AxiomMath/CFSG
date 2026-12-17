@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3B513NC3F
 import CFSG.Adapters.StatedSLPerfect
 public import CFSG.Quasithin.Vol2.Ch3B513NC3E
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -10,16 +11,9 @@ namespace CFSG.Quasithin.B513N
 
 open CFSG.Assembly.LowTwoRank
 
-theorem perfect_statedSL3 (K : Type) [Field K] : Group.IsPerfect ↥(StatedSL 3 K) :=
-  CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le (by norm_num) K
-
-theorem perfect_statedSL2 {K : Type} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    Group.IsPerfect ↥(StatedSL 2 K) :=
-  CFSG.Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card hK
-
 theorem card_le_two_sl2 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (E : Subgroup ↥(StatedSL 2 K)) (hE2 : ∀ e ∈ E, e ^ 2 = 1) : Nat.card E ≤ 2 := by
-  have hcard := card_statedSL_two1527d (F := K)
+  have hcard := GH74.GLS.Stage4.Rest.ng_card_statedSL (F := K)
   rw [hK] at hcard
   calc Nat.card E ≤ 2 ^ 1 :=
         card_le_of_card_eq (m := 3) (by decide) (by rw [hcard]; norm_num) hE2
@@ -36,7 +30,7 @@ theorem card_le_two_of_sl2 {L : Subgroup (MulAut W)} {U Z : Subgroup W} {K : Typ
     (hr : (FFModel.nat (StatedSL 2 K)).RealizesVia L U Z π) (E : Subgroup (MulAut W))
     (hEL : E ≤ L) (hE : IsElemAbelian2 E) : Nat.card E ≤ 2 :=
   card_le_of_equiv hEL
-    (MulEquiv.ofBijective π ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hr, hr.1⟩).symm
+    (MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hr, hr.1⟩).symm
     (card_le_two_sl2 hK) hE.2
 
 variable [Finite W]
@@ -133,7 +127,7 @@ theorem cent_or_hasGood (hW : ∀ w : W, w ^ 2 = 1) {G Gi Gj : Subgroup (MulAut 
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
       let π' : ↥(StatedSL 2 K) →* ↥Gi := π
       have hπ' : Function.Surjective π' := hr.1
-      exact Or.inl (hperf (commutator_eq_of_surjective (perfect_statedSL2 h4) hπ'))
+      exact Or.inl (hperf (commutator_eq_of_surjective (Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card h4) hπ'))
   · exact Or.inr (hasGood_of_sym5 hW hGi rfl hWi' hS5)
   · obtain ⟨m, K, _, _, -, π, hr⟩ := hSL3
     let π' : ↥(StatedSL 3 K) →* ↥Gi := π

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransNTConj
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransInterfaces
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -14,10 +15,10 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem comm_Fz_of_isConj {z : G} (hset : HSSetting G z) {p : G} (hp : IsConj z p) {x y : G}
     (hx : x ∈ Fz p) (hy : y ∈ Fz p) : ⁅x, y⁆ = 1 ∨ ⁅x, y⁆ = p := by
-  obtain ⟨g, rfl⟩ := Transport.exists_eq_of_isConj hp
+  obtain ⟨g, rfl⟩ := exists_inv_conj hp
   obtain ⟨⟨-, -, hz, -⟩, hZ4⟩ := hset
   obtain ⟨Z, A, hD⟩ := Width.exists_Z4Data hZ4
-  rw [Transport.Fz_eq, Width.mem_conjugate_iff] at hx hy
+  rw [Transport.Fz_eq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx hy
   have e : ⁅g * x * g⁻¹, g * y * g⁻¹⁆ = g * ⁅x, y⁆ * g⁻¹ := by
     simp only [commutatorElement_def]
     group

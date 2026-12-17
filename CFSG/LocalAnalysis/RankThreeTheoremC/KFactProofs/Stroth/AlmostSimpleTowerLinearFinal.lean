@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerDispatch
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerLinearOuter
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerBlocks
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -44,7 +45,7 @@ theorem linearOuterResidual_holds : LinearOuterResidual := by
     (MulAut.congr eL).toMonoidHom.comp MulAut.conjNormal
   have hψ : Function.Injective ψ := by
     have h1 : Function.Injective (MulAut.conjNormal : X →* MulAut ↥L) :=
-      CFSG.LieType.SeitzGeneration.conjNormal_injective hC
+      EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
     exact (MulAut.congr eL).injective.comp h1
   have hL : ∀ y : projectiveSL (m + 1) (GaloisField q.p q.exponent),
       ∃ l ∈ L, ψ l = MulAut.conj y := by

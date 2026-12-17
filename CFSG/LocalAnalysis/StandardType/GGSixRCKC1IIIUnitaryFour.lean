@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIp
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotXiCaseS
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignBlock
 import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectW
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -152,9 +153,9 @@ theorem card_centralizer_of_mem_suPair_four
     apply Subtype.ext
     change A * (r₀ : GL (Fin 4) F) * A⁻¹ = (g : GL (Fin 4) F)
     rw [hAg, mul_assoc, mul_inv_cancel, mul_one]
-  rw [← hconj, card_centralizer_mulEquiv
+  rw [← hconj, card_centralizer_equiv
       (CFSG.SeitzReduction.SymplecticPilot.ctuaConjAut σ A hA hA') r₀]
-  rw [← card_centralizer_mulEquiv e r₀]
+  rw [← card_centralizer_equiv e r₀]
   change Nat.card (Subgroup.centralizer ({e (e.symm su4U)} : Set (SU f4Frob 4))) = 96
   rw [e.apply_symm_apply]
   exact su4_card_centralizer_u
@@ -213,7 +214,7 @@ theorem card_centralizer_of_short_root_via_unitary_four
     exact hy
   have hcard := card_centralizer_of_mem_suPair_four
     (card_galoisField_two_mul 2 1 (by decide)) hfr hyPair hy1
-  rw [← hyr, ← he, card_centralizer_mulEquiv e]
+  rw [← hyr, ← he, card_centralizer_equiv e]
   exact hcard
 
 end Certificates
@@ -236,7 +237,7 @@ theorem cent96At_of_shortAt_psu_four
     simpa [pow_two] using hFour.2.2.1.2 r hFour.1
   have hrb1 : QuotientGroup.mk' (Subgroup.center ↥J) rJ ≠ 1 := by
     intro hrb1
-    have hrJ1 : rJ = 1 := eq_of_mk_eq_of_mul_self_eq_one hOddJ hrJ2
+    have hrJ1 : rJ = 1 := CFSG.eq_of_mk_eq_of_mul_self_eq_one hOddJ hrJ2
       (show (1 : J) * 1 = 1 by simp) (by simpa using hrb1)
     apply hFour.2.2.2.2.1
     rw [← hrJ, hrJ1]

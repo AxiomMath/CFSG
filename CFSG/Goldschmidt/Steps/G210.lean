@@ -3,6 +3,7 @@ module
 public import CFSG.Goldschmidt.Steps.G2Semi
 public import CFSG.Goldschmidt.Steps.G2Grp
 public import CFSG.Goldschmidt.Steps.G28
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -30,9 +31,9 @@ theorem G210 : S_G210 := by
     rw [Ne, sub_eq_sub_iff] at hxW
     set W := A ⊓ Subgroup.centralizer ({y} : Set G) with hW
     have hxW' : conjSub (x : G)⁻¹ W ≠ W := by
-      rwa [hW, conjSub_inf, hxA]
+      rwa [hW, Goldschmidt75.conjSub_inf, hxA]
     have hk' : conjSub (y ^ k)⁻¹ (conjSub (x : G)⁻¹ W) = conjSub (x : G)⁻¹ W := by
-      rw [hW, conjSub_inf, conjSub_inf, hxA, hykA]
+      rw [hW, Goldschmidt75.conjSub_inf, Goldschmidt75.conjSub_inf, hxA, hykA]
       simpa using hk
     have hk'' : conjSub (y ^ k) (conjSub (x : G)⁻¹ W) = conjSub (x : G)⁻¹ W := by
       conv_lhs => rw [← hk']

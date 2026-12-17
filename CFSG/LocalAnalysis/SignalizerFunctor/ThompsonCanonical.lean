@@ -15,14 +15,6 @@ theorem maximum_order_abelian_family_eq_setOf_isMaxCardAbelian :
     maximumOrderAbelianFamily GroupType = {A : Subgroup GroupType | CFSG.IsMaxCardAbelian A} :=
   rfl
 
-theorem order_thompson_subgroup_eq_maxCardThompson :
-    orderThompsonSubgroup GroupType = CFSG.maxCardThompson GroupType :=
-  rfl
-
-theorem order_thompson_center_eq_maxCardZJ :
-    orderThompsonCenter GroupType = CFSG.maxCardZJ GroupType :=
-  rfl
-
 variable [Finite GroupType]
 
 theorem maximum_order_abelian_family_eq_maxOrderAbelianFamily :
@@ -35,10 +27,10 @@ theorem maximum_abelian_order_eq_maxAbelianOrder :
 
 theorem order_thompson_subgroup_eq_orderThompson :
     orderThompsonSubgroup GroupType = CFSG.orderThompson GroupType :=
-  (order_thompson_subgroup_eq_maxCardThompson GroupType).trans CFSG.maxCardThompson_eq_orderThompson
+  (orderThompsonSubgroup_eq_canonical GroupType).trans CFSG.maxCardThompson_eq_orderThompson
 
 theorem order_thompson_center_eq_orderZJ :
     orderThompsonCenter GroupType = CFSG.orderZJ GroupType :=
-  (order_thompson_center_eq_maxCardZJ GroupType).trans CFSG.maxCardZJ_eq_orderZJ
+  (orderThompsonCenter_eq_canonical GroupType).trans CFSG.maxCardZJ_eq_orderZJ
 
 end CFSG.SignalizerFunctor.Helpers

@@ -12,6 +12,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthInnerThree
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThree
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_6D4Outer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -41,14 +43,6 @@ private theorem four_le_card_of_ne {q : TauCeti.PrimePower} (h2 : q.card ≠ 2) 
       exact dvd_pow_self _ q.exponent_pos.ne'
     exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 hd
   omega
-
-private theorem card_ne_two_of_p_ne_two {q : TauCeti.PrimePower} (h : q.p ≠ 2) : q.card ≠ 2 := by
-  intro hc
-  apply h
-  have hd : q.p ∣ 2 := by
-    rw [← hc, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 hd
 
 theorem localTwoCrossFamCat_three_A : LocalTwoCrossFamCat 3 .A := by
   rintro ⟨d, hv⟩ hk hc hnexc
@@ -122,7 +116,7 @@ theorem localTwoCrossFamAt_three_B_symplectic :
   subst hd
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.B r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = q.p ^ q.exponent := by
@@ -153,7 +147,7 @@ theorem localTwoCrossFamCat_three_C : LocalTwoCrossFamCat 3 .C := by
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr : 3 ≤ r := hrange.1
   have hq2 : q.p ≠ 2 := hrange.2
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   have hK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField
       (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)) = q.p ^ q.exponent := by
@@ -161,7 +155,7 @@ theorem localTwoCrossFamCat_three_C : LocalTwoCrossFamCat 3 .C := by
     simp [TauCeti.ValidLieTypeIndex.fieldOrder]
   have hpq : 3 ≠ q.p := fun h => hc (by simp [h])
   have hq4 : 4 ≤ q.p ^ q.exponent := by
-    have := four_le_card_of_ne (card_ne_two_of_p_ne_two hq2) (fun h => hpq h.symm)
+    have := four_le_card_of_ne (card_ne_two hq2) (fun h => hpq h.symm)
     rwa [TauCeti.PrimePower.card_def] at this
   exact IsLocallyBalancedAbs.of_mulEquiv
     (CFSG.QuasithinUnique.SQTK.typeCGroupEquivStatedProj r q hv)
@@ -174,7 +168,7 @@ theorem localTwoCrossFamAt_three_B_orth :
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hpq : 3 ≠ q.p := fun h => hc (by simp [h])
@@ -182,7 +176,7 @@ theorem localTwoCrossFamAt_three_B_orth :
   have hmodel : StatedClassicalModel (Cat ⟨.B r q, hv⟩) .POmegaOdd r q.p q.exponent :=
     statedClassicalModel_typeB_odd r q hv hq2 hr (MulEquiv.refl _)
   obtain ⟨-, hnd, hT, -, -, -⟩ := coordinate_model_witness_odd hmodel F hcard e₁
-  have hinjP := CFSG.RankThree.PartOne.K133C.conj_injective_of_center_bot
+  have hinjP := conj_injective_of_center_bot
     (CFSG.RankThree.PartOne.KCOrthogonalSubfield.center_matrix_eq_bot (by omega) hnd hT)
   have hfin : Finite (matrixProjectiveDerived (coordinateQuadOdd r F)) := inferInstance
   have hout := outerFields_matrix_odd_three hmodel hpq F hcard e₁ hinjP
@@ -259,7 +253,7 @@ theorem isLocallyBalancedAbs_three_D_ge_five (hR6 : OrthTwoThreeInnerBalance) (r
     (h3 : q.p ≠ 3) : IsLocallyBalancedAbs 3 2 (Cat ⟨.D r q, hv⟩) := by
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hpq : 3 ≠ q.p := fun h => h3 h.symm
@@ -267,7 +261,7 @@ theorem isLocallyBalancedAbs_three_D_ge_five (hR6 : OrthTwoThreeInnerBalance) (r
   have hmodel : StatedClassicalModel (Cat ⟨.D r q, hv⟩) .POmegaPlus r q.p q.exponent :=
     statedClassicalModel_typeD r q hv (MulEquiv.refl _)
   obtain ⟨-, hnd, hT, -⟩ := coordinate_model_witness_plus hmodel F hcard e₁
-  have hinjP := CFSG.RankThree.PartOne.K133C.conj_injective_of_center_bot
+  have hinjP := conj_injective_of_center_bot
     (CFSG.RankThree.PartOne.KCOrthogonalSubfield.center_matrix_eq_bot (by omega) hnd hT)
   have hfin : Finite (matrixProjectiveDerived (coordinateQuadPlus r F)) := inferInstance
   have hout := outerFields_matrix_plus_three hmodel (by omega) hpq F hcard e₁ hinjP
@@ -282,7 +276,7 @@ theorem isLocallyBalancedAbs_three_D_four (hR6 : OrthTwoThreeInnerBalance)
     IsLocallyBalancedAbs 3 2 (Cat ⟨.D 4 q, hv⟩) := by
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D 4 q, hv⟩ 4 q (Or.inr (Or.inl rfl))
   let e₁ := Carrier.SpinD.typeDGroupEquivStatedProj_of_valid 4 q hv
@@ -325,7 +319,7 @@ theorem localTwoCrossFamCat_three_twistedD (hR6 : OrthTwoThreeInnerBalance) :
   have h3 : q.p ≠ 3 := fun h => hc (by simp [h])
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hpq : 3 ≠ q.p := fun h => h3 h.symm
@@ -334,7 +328,7 @@ theorem localTwoCrossFamCat_three_twistedD (hR6 : OrthTwoThreeInnerBalance) :
     statedClassicalModel_typeTwistedD r q hv (MulEquiv.refl _)
   have hn : 1 ≤ r := by omega
   obtain ⟨-, hnd, hT, -⟩ := coordinate_model_witness_minus hmodel F hcard b c hirr e₁
-  have hinjP := CFSG.RankThree.PartOne.K133C.conj_injective_of_center_bot
+  have hinjP := conj_injective_of_center_bot
     (CFSG.RankThree.PartOne.KCOrthogonalSubfield.center_matrix_eq_bot (by omega) hnd hT)
   have hfin : Finite (matrixProjectiveDerived (coordinateQuadMinus r F hn b c)) := inferInstance
   have hout := outerFields_matrix_minus_three hmodel hn hpq F hcard b c hirr e₁ hinjP

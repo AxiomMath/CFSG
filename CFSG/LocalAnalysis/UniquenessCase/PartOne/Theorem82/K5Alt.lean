@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -32,25 +34,11 @@ theorem pRank_mulAut_le_perm {Y : Type} [Group Y] [Finite Y] {n p : ℕ}
           CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp
             (MulEquiv.ofBijective (MulAut.conjNormal (H := alternatingGroup (Fin n))) hconj).symm
 
-theorem not_sq_dvd_factorial_nine {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
-    ¬ p ^ 2 ∣ 9 ! := by
-  intro h
-  have hd : p ∣ 9 ! := (dvd_pow_self p (by norm_num)).trans h
-  have hle : p ≤ 9 := (hp.dvd_factorial).mp hd
-  interval_cases p <;> (first | (norm_num at hp; done) | norm_num at h)
-
 theorem not_cube_dvd_factorial_ten {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
     ¬ p ^ 3 ∣ 10 ! := by
   intro h
   have hd : p ∣ 10 ! := (dvd_pow_self p (by norm_num)).trans h
   have hle : p ≤ 10 := (hp.dvd_factorial).mp hd
-  interval_cases p <;> (first | (norm_num at hp; done) | norm_num at h)
-
-theorem not_cube_dvd_factorial_eleven {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
-    ¬ p ^ 3 ∣ 11 ! := by
-  intro h
-  have hd : p ∣ 11 ! := (dvd_pow_self p (by norm_num)).trans h
-  have hle : p ≤ 11 := (hp.dvd_factorial).mp hd
   interval_cases p <;> (first | (norm_num at hp; done) | norm_num at h)
 
 theorem k5A9_holds : K5A9 := by

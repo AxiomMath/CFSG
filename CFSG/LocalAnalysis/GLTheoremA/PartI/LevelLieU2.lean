@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU1
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
 import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -264,7 +265,7 @@ theorem centralizer_diag_solvable (g : M5) (d : Fin 5 → F4) (hg : mM5 g = Matr
   let K := (detHom hg).ker
   have hU : ∀ c : F4, Group.IsSolvable ↥(Ucat d c) := fun c => isSolvable_Ucat d c (hcard c)
   have : Group.IsSolvable (∀ c : F4, ↥(Ucat d c)) :=
-    CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210.isSolvable_pi_of_finite
+    isSolvable_pi_of_finite
   let F : ↥K →* ∀ c : F4, ↥(Ucat d c) := MonoidHom.pi fun c =>
     ((blkHom hg c).comp K.subtype).codRestrict (Ucat d c) (fun y => by
       have hy : detHom hg y.1 = 1 := MonoidHom.mem_ker.1 y.2

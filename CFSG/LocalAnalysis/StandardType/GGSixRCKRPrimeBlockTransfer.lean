@@ -18,7 +18,8 @@ private lemma rckRPbt_fix {ι F K W : Type} [Fintype ι] [DecidableEq ι] [Field
   set φ : W →ₗ[F] (ι → F) := (LinearMap.range (Matrix.toLin' e)).subtype ∘ₗ eW.toLinearMap
   have hTφ : x *ᵥ φ u = φ (T u) := hT u
   calc
-    Matrix.toLin' (x - 1) (φ u) = (x - 1) *ᵥ φ u := Matrix.toLin'_apply _ _
+    Matrix.toLin' (x - 1) (φ u) = (x - 1) *ᵥ φ u := by
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     _ = x *ᵥ φ u - φ u := by rw [Matrix.sub_mulVec, Matrix.one_mulVec]
     _ = φ (T u) - φ u := by rw [hTφ]
     _ = φ ((T - LinearMap.id : W →ₗ[K] W) u) := by
@@ -38,7 +39,9 @@ private lemma rckRPbt_range {ι F K W : Type} [Fintype ι] [DecidableEq ι] [Fie
   have hstep : ∀ (a : ι → F) (u : W), Matrix.toLin' e a = φ u →
       Matrix.toLin' ((x - 1) * e) a = φ (S u) := by
     intro a u ha
-    rw [Matrix.toLin'_mul_apply, ha]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at ha
+    rw [ha]
     exact rckRPbt_fix eW hT u
   change LinearMap.range (Matrix.toLin' ((x - 1) * e)) =
       ((LinearMap.range S).restrictScalars F).map φ
@@ -50,7 +53,7 @@ private lemma rckRPbt_range {ι F K W : Type} [Fintype ι] [DecidableEq ι] [Fie
     let u : W := eW.symm ⟨Matrix.toLin' e a, ⟨a, rfl⟩⟩
     have hu : φ u = Matrix.toLin' e a := by
       rw [hφ_apply u]
-      simp [u]
+      simp only [u, LinearEquiv.apply_symm_apply]
     refine Submodule.mem_map.mpr ⟨S u, ?_, ?_⟩
     · rw [Submodule.restrictScalars_mem]
       exact LinearMap.mem_range.mpr ⟨u, rfl⟩
@@ -95,7 +98,7 @@ private lemma rckRPbt_ker {ι F K W : Type} [Fintype ι] [DecidableEq ι] [Field
     let w : W := eW.symm ⟨v, hvr⟩
     have hw : φ w = v := by
       rw [hφ_apply w]
-      simp [w]
+      simp only [w, LinearEquiv.apply_symm_apply]
     refine Submodule.mem_map.mpr ⟨w, ?_, hw⟩
     rw [Submodule.restrictScalars_mem, LinearMap.mem_ker]
     have hzero : φ (S w) = 0 := by

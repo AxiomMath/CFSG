@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.F918Z5ATensor
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.RonanF918Four
 public import CFSG.Quasithin.Background.RonanF918Nat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_17
 
 public section
 
@@ -19,53 +22,10 @@ open scoped Pointwise commutatorElement
 
 theorem isF918FiveListU_of_fiveShape {X : Type} [Group X] (h : FiveShape X) : IsF918FiveListU X := by
   rcases h with ⟨n, h⟩ | ⟨n, h⟩ | h | h
-  · exact Or.inl ⟨n, lieModel_of_isPSL h⟩
+  · exact Or.inl ⟨n, H13.T326.lieModel_of_isPSL h⟩
   · exact Or.inr (Or.inl ⟨n, lieModel_of_isSz h⟩)
   · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr (lieModel_of_isPSL h)))
-
-theorem charP_two_of_card_pow_two {F : Type} [Field F] [Finite F] {n : ℕ}
-    (h : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem isPSL_two_equiv_statedSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ n ∧
-      Nonempty (X ≃* ↥(StatedSL 2 F)) := by
-  obtain ⟨-, F, hF, hFin, hcard, ⟨e⟩⟩ := h
-  have : CharP F 2 := charP_two_of_card_pow_two hcard
-  refine ⟨F, hF, hFin, hcard, ⟨e.trans ?_⟩⟩
-  exact (QuotientGroup.quotientMulEquivOfEq
-    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot).trans QuotientGroup.quotientBot
-
-theorem units_eq_one_of_card_two {F : Type} [Field F] (hF : Nat.card F = 2) (c : Fˣ) : c = 1 := by
-  have h1 : Nat.card Fˣ = 1 := by
-    rw [Nat.card_units, hF]
-  obtain ⟨hu⟩ := Nat.card_eq_one_iff_unique.mp h1
-  exact hu.elim c 1
-
-theorem statedScalars_subgroupOf_statedSL_eq_bot_of_card_two {F : Type} [Field F]
-    (hF : Nat.card F = 2) (n : ℕ) :
-    (StatedScalars (Fin n) F).subgroupOf (StatedSL n F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 hg
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hc, units_eq_one_of_card_two hF c, map_one]
-  rfl
-
-theorem isPSL_three_equiv_statedSL_zmod_two {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
-    Nonempty (X ≃* ↥(StatedSL 3 (ZMod 2))) := by
-  obtain ⟨-, F, hF, hFin, hcard, ⟨e⟩⟩ := h
-  rw [pow_one] at hcard
-  have e2 : F ≃+* ZMod 2 := by
-    have : Fintype F := Fintype.ofFinite F
-    exact (ZMod.ringEquivOfPrime F Nat.prime_two (by rw [← Nat.card_eq_fintype_card, hcard])).symm
-  refine ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq
-    (statedScalars_subgroupOf_statedSL_eq_bot_of_card_two hcard 3)).trans
-      (QuotientGroup.quotientBot.trans (statedSLMapEquiv 3 e2)))⟩
+  · exact Or.inr (Or.inr (Or.inr (H13.T326.lieModel_of_isPSL h)))
 
 section Tilde
 
@@ -260,7 +220,7 @@ theorem five_two_of_modFive (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H
         ModelOnU (FFModel.tensorNat 3 F) (tildeOf V₁ (conjClosure K T)) (tildeOf V₁ I) := by
   refine ⟨H_le_normalizer_of_autIH_le_stabSub h hV₁I hIU hM, ZMod 2, inferInstance, inferInstance,
     Nat.card_zmod 2, ?_, modelOnU_tilde_of_realizes h hIU hKI hT⟩
-  obtain ⟨eF⟩ := isPSL_three_equiv_statedSL_zmod_two hL
+  obtain ⟨eF⟩ := HSRuLoc.Mod.nonempty_statedSL_of_isPSL hL
   have hKH : K ≤ H := le_of_mem_cComp h.K_cComp
   have hLV : autIH V₁ I H K ≤ stabSub (subM V₁ (conjClosure I H) I) :=
     (CFSG.Quasithin.AutOn.autOn_mono (V := tildeOf V₁ (conjClosure I H))

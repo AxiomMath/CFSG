@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56L
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -73,7 +77,7 @@ theorem not_forall_commute_conjugate_Q (hD : Foote5AutData 𝕊 Lin)
           rw [hbot, mem_bot, mul_inv_eq_one] at h2
           rw [h2]
           exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-      exact (SmallLocal.card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_two
+      exact (card_le_of_forall_mem_finset _ hsub).trans Finset.card_le_two
     · push Not at hex
       have hsub : ∀ v ∈ conjugate Q s, v ∈ ({1} : Finset G) := by
         intro v hv
@@ -81,8 +85,8 @@ theorem not_forall_commute_conjugate_Q (hD : Foote5AutData 𝕊 Lin)
         · rw [h1]
           exact Finset.mem_singleton_self _
         · exact absurd h1 (hex v hv)
-      exact (SmallLocal.card_le_of_forall_mem_finset _ hsub).trans (by simp)
-  rw [card_conjugate_eq_card, hQ4] at hcard
+      exact (card_le_of_forall_mem_finset _ hsub).trans (by simp)
+  rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4] at hcard
   omega
 
 theorem t_mem_conjugate_Q (hD : Foote5AutData 𝕊 Lin)
@@ -104,7 +108,7 @@ theorem t_mem_conjugate_Q (hD : Foote5AutData 𝕊 Lin)
     calc v * r = v * r * v⁻¹ * r⁻¹ * (r * v) := by group
       _ = r * v := by rw [hcN, one_mul]
   have hSN : S ≤ normalizer ((conjugate Q s ⊓ (S ⊓ L) : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem fun g hg y hy => mem_inf.mpr
+    le_normalizer_of_conj fun g hg y hy => mem_inf.mpr
       ⟨h.conj_mem_conjugate_Q hsN hg (mem_inf.mp hy).1, h.conj_mem_R hg (mem_inf.mp hy).2⟩
   obtain ⟨u, huN, hu2, huS⟩ :=
     exists_involution_center h.isPGroup_S (inf_le_left.trans hQsS) hSN hNne
@@ -119,7 +123,7 @@ theorem inf_conjugate_R_eq_bot_of_t_mem (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S �
     {s : G} (hsN : s ∈ normalizer (S : Set G)) (htQs : t ∈ conjugate Q s) :
     S ⊓ L ⊓ conjugate (S ⊓ L) s = ⊥ :=
   h.inf_conjugate_R_eq_bot hna hsN fun h1 => h.t_not_mem_Q (by
-    have h2 := mem_conjugate_iff.mp htQs
+    have h2 := SolAltLit.mem_conjugate_iff_conj.mp htQs
     rwa [h1] at h2)
 
 include ε in
@@ -128,14 +132,14 @@ theorem nonempty_R_equiv_dihedral_four (hD : Foote5AutData 𝕊 Lin)
     (hsN : s ∈ normalizer (S : Set G)) (hRs : S ⊓ L ⊓ conjugate (S ⊓ L) s = ⊥) :
     Nonempty (↥(S ⊓ L) ≃* DihedralGroup 4) := by
   obtain ⟨m, hm1, ⟨e⟩⟩ := h.exists_dihedral_R
-  have hRsS : conjugate (S ⊓ L) s ≤ S := conjugate_le_of_mem_normalizer hsN inf_le_left
+  have hRsS : conjugate (S ⊓ L) s ≤ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left
   have hcent : ∀ a ∈ conjugate (S ⊓ L) s, ∀ r ∈ S ⊓ L, a * r = r * a :=
     fun a ha r hr => h.commute_of_inf_conjugate_eq_bot hsN hRs hr ha
   have hsq : ∀ a ∈ S ⊓ L, ∀ b ∈ S ⊓ L,
       a * b * a⁻¹ * b⁻¹ * (a * b * a⁻¹ * b⁻¹) = 1 := by
     intro a ha b hb
     have hconj : ∀ c ∈ S ⊓ L, s⁻¹ * c * s ∈ conjugate (S ⊓ L) s := fun c hc => by
-      rw [mem_conjugate_iff, show s * (s⁻¹ * c * s) * s⁻¹ = c by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show s * (s⁻¹ * c * s) * s⁻¹ = c by group]
       exact hc
     have h1 := hQsq _ (h.commutator_mem_Q_of_centralizes ε hD hRsS hcent (hconj a ha)
       (hconj b hb))

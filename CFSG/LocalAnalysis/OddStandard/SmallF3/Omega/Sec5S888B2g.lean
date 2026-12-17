@@ -16,11 +16,6 @@ theorem exists_sylow_ge {G : Type} [Group G] [Finite G] {N M : Subgroup G} (hMN 
   calc M = (M.subgroupOf N).map N.subtype := (map_subgroupOf_eq_of_le hMN).symm
     _ ≤ (P : Subgroup ↥N).map N.subtype := map_mono hMP
 
-private theorem s888b2g_isPGroup_twoCoreIn {G : Type} [Group G] (X : Subgroup G) :
-    IsPGroup 2 (twoCoreIn X) := by
-  unfold twoCoreIn CFSG.inSubgroup
-  exact (CFSG.pCore_isPGroup (G := ↥X) (p := 2)).map X.subtype
-
 theorem mem_Qsub_of_sq_mem (h516a : Asc82Lemma516a) {G : Type} [Group G] [Finite G] {t : G}
     {L S : Subgroup G} {z r : G} {B A K₁ K₂ : Subgroup G} {h : G}
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h)
@@ -30,7 +25,7 @@ theorem mem_Qsub_of_sq_mem (h516a : Asc82Lemma516a) {G : Type} [Group G] [Finite
   intro s hsN hs2 hcomm
   have hQ2 : IsPGroup 2 (Qsub K₁ K₂ h) := by
     unfold Qsub
-    exact s888b2g_isPGroup_twoCoreIn _
+    exact isPGroup_twoCoreIn _
   obtain ⟨n, hn⟩ := hQ2 ⟨s * s, hs2⟩
   have hs_pow : s ^ (2 ^ (n + 1)) = 1 := by
     have h1 : (s * s) ^ (2 ^ n) = 1 := by

@@ -179,8 +179,8 @@ theorem exLie_of_twinE4 {X L : Subgroup Q} (hLX : L ≤ X) (hLn : (L.subgroupOf 
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective θ hθs)
   rcases hQ' with hQ | hQ
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hQ)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hQ)
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e.symm hQ)
+  · exact Or.inr (Blueprint.LieModel.of_mulEquiv e.symm hQ)
 
 end Vtx
 

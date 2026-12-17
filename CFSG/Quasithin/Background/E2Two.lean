@@ -80,3 +80,53 @@ abbrev StarQuot (M H : Subgroup Γ) : Type := ↥H ⧸ (kerIn M H).subgroupOf H
 end E2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Background.Harris.KFact2d
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.E2.E22N.plumb_star_mono {M H X Y : Subgroup G} (h : X ≤ Y) : E2.star M H X ≤ E2.star M H Y :=
+  Subgroup.map_mono (Subgroup.subgroupOf_mono H h)
+
+end CFSG.Quasithin.Background.Harris.KFact2d
+
+namespace CFSG.Quasithin.E2
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.E2
+
+namespace CFSG.Quasithin.E2P
+
+public theorem isSp4Prime_one_iff {Y : Type} [Group Y] : E2.IsSp4Prime 1 Y ↔ IsAlt 6 Y := by
+  simp [E2.IsSp4Prime]
+
+end CFSG.Quasithin.E2P
+
+namespace CFSG.Quasithin.SimsE210
+
+public theorem natCard_star_eq_relIndex {Γ : Type} [Group Γ] {M X V : Subgroup Γ} (hVX : V ≤ X) :
+    Nat.card (E2.star M X V) = (kerIn M X ⊓ V).relIndex V := by
+  have h := Subgroup.relIndex_ker (V.subgroupOf X) (QuotientGroup.mk' ((kerIn M X).subgroupOf X))
+  rw [QuotientGroup.ker_mk', Subgroup.relIndex_subgroupOf hVX] at h
+  rw [Subgroup.inf_relIndex_right]
+  exact h.symm
+
+end CFSG.Quasithin.SimsE210
+
+namespace CFSG.Quasithin.E2.E22N
+open scoped Pointwise commutatorElement
+variable {Γ : Type} [Group Γ]
+
+end CFSG.Quasithin.E2.E22N
+
+namespace CFSG.Quasithin.E2
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G}
+
+omit [Finite G] in
+public theorem star_mono {A B : Subgroup G} (hAB : A ≤ B) : star M H A ≤ star M H B :=
+  Subgroup.map_mono (Subgroup.subgroupOf_mono H hAB)
+
+end CFSG.Quasithin.E2

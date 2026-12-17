@@ -49,7 +49,7 @@ theorem fixedPSL_pComponent_projectiveSpecialUnitary (n : ℕ) (K : Type u) [Fie
   let eLN : L ≃* N := (L.equivMapOfInjective e.toMonoidHom e.injective).trans
     (M.equivMapOfInjective (fixedT n K sigma).subtype (fixedT n K sigma).subtype_injective)
   refine ⟨CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv eLN (CatalogueBAlternating.quasisimple_iff_native.mp hNquasi)), ?_⟩
+    (Open.IsQuasisimple.of_mulEquiv eLN (CatalogueBAlternating.quasisimple_iff_native.mp hNquasi)), ?_⟩
   exact ⟨(eLN.trans (MulEquiv.subgroupCongr hNeq)).trans
     (projectiveSpecialUnitaryEquivImage n K sigma).symm⟩
 
@@ -98,7 +98,7 @@ theorem graphField_involution_fixed_pComponent_projectiveSpecialUnitary
   obtain ⟨hMquasi, ⟨eM⟩⟩ := fixedPSL_pComponent_projectiveSpecialUnitary n K sigma hsigma hne hn hnq p hp M hM
   let eL := L.equivMapOfInjective e.toMonoidHom e.injective
   exact ⟨CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv eL (CatalogueBAlternating.quasisimple_iff_native.mp hMquasi)),
+    (Open.IsQuasisimple.of_mulEquiv eL (CatalogueBAlternating.quasisimple_iff_native.mp hMquasi)),
     ⟨eL.trans eM⟩⟩
 
 end

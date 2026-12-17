@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CHP
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CLin
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95COne
 public import CFSG.RankThree.GF2n.Stroth80.Sec91b
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,11 +19,6 @@ namespace HS9
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-omit [Finite G] in
-theorem conjSubgroup_sup95 (g : G) (A B' : Subgroup G) :
-    conjSubgroup g (A ⊔ B') = conjSubgroup g A ⊔ conjSubgroup g B' :=
-  Subgroup.map_sup _ _ _
-
 theorem card_A2_95 (h34 : Stroth34Statement) (h91b : Stroth91bStatement) {hc : Ctx M Q Z B}
     {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {r : G} (hr : Sec7A hc t r) :
     Nat.card ↥((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t) =
@@ -35,12 +31,12 @@ theorem card_A2_95 (h34 : Stroth34Statement) (h91b : Stroth91bStatement) {hc : C
   have hA₁eq : ((QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
       Vt M (LB M Q B) B Z t) = conjSubgroup r ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
       Vt M (LB M Q B) B Z t) := by
-    rw [conjSubgroup_sup95, conjSubgroup_inf, QB_conj, sec9_conj_Wt_eq hc ht hrR,
+    rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, QB_conj, sec9_conj_Wt_eq hc ht hrR,
       sec9_conj_Vt_eq hc ht hrR]
   have hcard12 : Nat.card ↥((QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
       Vt M (LB M Q B) B Z t) = Nat.card ↥((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
       Vt M (LB M Q B) B Z t) := by
-    rw [hA₁eq, card_conjSubgroup]
+    rw [hA₁eq, natCard_conjSubgroup]
   have hnorm : ((QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔
       Vt M (LB M Q B) B Z t) ≤ Subgroup.normalizer
       (((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t : Subgroup G) :
@@ -52,7 +48,7 @@ theorem card_A2_95 (h34 : Stroth34Statement) (h91b : Stroth91bStatement) {hc : C
       group
     rw [key]
     exact Subgroup.mul_mem _ (hVA₂ hcb) hb
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   have hsup' : ((QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t) ⊔
       ((QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t) =
       Wt Q (Vt M (LB M Q B) B Z t) := by rw [sup_comm]; exact hsup
@@ -127,7 +123,7 @@ theorem rank95_le_six (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
   have hyN : y ∈ hc.CN t := (Subgroup.mem_inf.mp hy).2
   set V := Vt M (LB M Q B) B Z t with hV
   have hVQ : V ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
   have hZW : Z ≤ Wt Q V := n12l3_Z_le_W hc t
   have hWQ : Wt Q V ≤ Q := inf_le_left

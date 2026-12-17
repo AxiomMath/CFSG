@@ -9,7 +9,6 @@ public meta import CFSG.GH74.E2.Q8C2Check
 public meta import CFSG.GH74.KGroups.A6
 public import Certificates.Certificate5003
 public import Certificates.Certificate5108
-public import CFSG.Foundations
 public import CFSG.GH74.SectionalRank
 public import CFSG.GH74.Statements
 public import CFSG.LieType.CurtisTits.Conclusion
@@ -29,14 +28,10 @@ namespace CFSG.GH74.E2
 
 open CFSG.GH74.KGroups
 
-theorem a6_q8c2_ok :
-    q8c2free (elemsT A6.QA) = true :=
-  Certificates.certificate5003
-
 theorem noQ8C2_A6
     {K : Type} [Group K] (hK : ShapeA6 K) : NoQ8C2 (MulAut K) := by
   obtain ⟨e⟩ := A6.equiv_of_alt6 (shapeA6_alternating hK)
   obtain ⟨M, -, hA⟩ := A6.autModel e
-  exact noQ8C2_mulAut_of_check M A6.QA A6.QA_ok hA a6_q8c2_ok
+  exact noQ8C2_mulAut_of_check M A6.QA A6.QA_ok hA Certificates.certificate5003
 
 end CFSG.GH74.E2

@@ -29,3 +29,21 @@ instance aschbacherThm5OddCore_normal (H : Type*) [Group H] :
     ⨆ l, K l = X
 
 end CFSG.Open
+
+end
+
+namespace CFSG.GH74.GLS.PU3.Thm5
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oddCore_eq (X : Type*) [Group X] :
+    CFSG.Open.aschbacherThm5OddCore X = pPrimeCore 2 X := by
+  unfold CFSG.Open.aschbacherThm5OddCore CFSG.pPrimeCore
+  congr 1
+  ext K
+  exact and_congr_right fun _ => Nat.coprime_two_left.symm
+
+end CFSG.GH74.GLS.PU3.Thm5

@@ -63,7 +63,7 @@ theorem caseA_Z_ne_bot {a : ℕ}
     apply le_bot_iff.mp
     intro z hz
     have hzP1 : z ∈ P1 L1 L2 S :=
-      (le_trans (omegaOneCenterOf_le (Q1 L1 L2 S))
+      (le_trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S))
         (CFSG.LieType.BorelTits.pCoreOf_le 2 (P1 L1 L2 S))) hz
     obtain ⟨h, hh⟩ := (f112StabEquiv0 L1 L2 S).surjective ⟨z, hzP1⟩
     have hzh : (f112StabEquiv0 L1 L2 S h : G) = z := by

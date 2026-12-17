@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteOrbits
 public import CFSG.CharacterTheory.Wreathed.WreathColumnRigidity
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteFrame
 public import CFSG.CharacterTheory.Wreathed.ConditionalSquareRootAlgebra
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -97,7 +99,7 @@ theorem r_ne_M {r : ℕ} (hr : r ∈ Finset.Ico 1 M) : (r : ZMod m) ≠ M := by
   rw [Finset.mem_Ico] at hr
   have := hD.hm
   intro h
-  have := natCast_inj_of_lt (m := m) (by omega) (by omega) h
+  have := twNat_eq (m := m) (by omega) (by omega) h
   omega
 
 theorem rM_ne_M {r : ℕ} (hr : r ∈ Finset.Ico 1 M) : (r : ZMod m) + M ≠ M := by
@@ -113,13 +115,13 @@ theorem diag_ne {r r' : ℕ} (hr : r ∈ Finset.Ico 1 M) (hr' : r' ∈ Finset.Ic
       (r : ZMod m) + M ≠ (r' : ZMod m) + M := by
   rw [Finset.mem_Ico] at hr hr'
   have hm := hD.hm
-  refine ⟨fun h => hne (natCast_inj_of_lt (by omega) (by omega) h), fun h => ?_, fun h => ?_,
-    fun h => hne (natCast_inj_of_lt (m := m) (by omega) (by omega) (by linear_combination h))⟩
+  refine ⟨fun h => hne (twNat_eq (by omega) (by omega) h), fun h => ?_, fun h => ?_,
+    fun h => hne (twNat_eq (m := m) (by omega) (by omega) (by linear_combination h))⟩
   · have h' : (r : ZMod m) = ((r' + M : ℕ) : ZMod m) := by push_cast; exact h
-    have := natCast_inj_of_lt (by omega) (by omega) h'
+    have := twNat_eq (by omega) (by omega) h'
     omega
   · have h' : ((r + M : ℕ) : ZMod m) = (r' : ZMod m) := by push_cast; exact h
-    have := natCast_inj_of_lt (by omega) (by omega) h'
+    have := twNat_eq (by omega) (by omega) h'
     omega
 
 end Basic
@@ -166,7 +168,7 @@ theorem exists_frame (hD : ColumnData m M d X Y c V) :
         · subst hh
           simp
         · have hne : (h.1 : ZMod m) ≠ (h'.1 : ZMod m) := fun he =>
-            hh (Subtype.ext (natCast_inj_of_lt (hoddlt h) (hoddlt h') he))
+            hh (Subtype.ext (twNat_eq (hoddlt h) (hoddlt h') he))
           rw [ite_eq_right hne, ite_eq_right hh]
           norm_num)
       (fun k l => by

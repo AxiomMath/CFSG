@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinKL
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem reduceP {G : Type} [Group G] [Finite G] {K P : Subgroup G}
     exact ⟨x, by rw [hπx, hx]; group⟩
   have hπ1 : ∀ x : ↥K, π x = 1 ↔ π₀ x = 1 := fun x => by
     rw [hπx]
-    exact conj_eq_one_iff m _
+    exact conj_eq_one_iff' m _
   have hkerπ : π.ker = π₀.ker := by
     ext x
     simp only [MonoidHom.mem_ker]

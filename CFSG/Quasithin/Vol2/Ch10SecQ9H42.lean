@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H39
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H40
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -59,7 +61,7 @@ theorem mem_range_actQ1 {X : Subgroup (Matrix.SpecialLinearGroup (Fin (1 + 4)) (
     exact ⟨⟨φ x, hφS x⟩, Subgroup.mem_subgroupOf.mpr ⟨x, rfl⟩, (hφ₃x x).symm⟩
   have himg : (φ.range.subgroupOf (stabStd 3 1)).map (topH 3 1) = ⊤ :=
     Subgroup.eq_top_of_le_card _ (by
-      rw [card_SL_three_two]
+      rw [E9P2.FinL3.card_sl3]
       exact (card_range_ge φ₃ hker hcard).trans (Subgroup.card_le_of_le hle))
   have hfwd : ∀ B : Matrix (Fin 3) (Fin 1) (ZMod 2), ∀ z ∈ φ.range,
       utSL B * z * (utSL B)⁻¹ ∈ φ.range := by

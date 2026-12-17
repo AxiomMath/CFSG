@@ -7,10 +7,10 @@ public import CFSG.CGT.Stroth77.Extension22Cocycle
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Stroth77.Extension22FourC4
 public import CFSG.CGT.Stroth77.TorusCard
-public import CFSG.Foundations
 public import CFSG.GH74.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -63,26 +63,26 @@ private theorem gens_sub (a b c a' b' c' : ℤ) :
   rw [sub_smul, sub_smul, sub_smul]
   abel
 
-private theorem gens_zero : (0 : Torus Type321.k) = (0 : ℤ) • g0 + (0 : ℤ) • g1 + (0 : ℤ) • g2 := by
+public theorem gens_zero : (0 : Torus Type321.k) = (0 : ℤ) • g0 + (0 : ℤ) • g1 + (0 : ℤ) • g2 := by
   simp
 
-private theorem two_pow_k (i : Fin 3) : (2 : ℤ) ^ Type321.k i = 8 := by
+public theorem two_pow_k (i : Fin 3) : (2 : ℤ) ^ Type321.k i = 8 := by
   fin_cases i <;> simp [Type321.k]
 
-private theorem dvd_of_eq {p q r p' q' r' : ℤ}
+public theorem dvd_of_eq {p q r p' q' r' : ℤ}
     (h : p • g0 + q • g1 + r • g2 = p' • g0 + q' • g1 + r' • g2) :
     (8 : ℤ) ∣ p' - p ∧ (8 : ℤ) ∣ q' - q ∧ (8 : ℤ) ∣ r' - r := by
   have := zsmul_gens_dvd_of_eq h
   simpa only [two_pow_k] using this
 
-private theorem eq_of_dvd {p q r p' q' r' : ℤ} (h0 : (8 : ℤ) ∣ p' - p) (h1 : (8 : ℤ) ∣ q' - q)
+public theorem eq_of_dvd {p q r p' q' r' : ℤ} (h0 : (8 : ℤ) ∣ p' - p) (h1 : (8 : ℤ) ∣ q' - q)
     (h2 : (8 : ℤ) ∣ r' - r) : p • g0 + q • g1 + r • g2 = p' • g0 + q' • g1 + r' • g2 :=
   zsmul_gens_eq_of_dvd (by rw [two_pow_k]; exact h0) (by rw [two_pow_k]; exact h1)
     (by rw [two_pow_k]; exact h2)
 
 private theorem coord_zero (p q r : ℤ) :
     (p • g0 + q • g1 + r • g2) 0 = 0 ↔ (8 : ℤ) ∣ p := by
-  rw [zsmul_gens_apply_zero]
+  rw [gens_apply_zero]
   have := ZMod.intCast_zmod_eq_zero_iff_dvd p (2 ^ Type321.k 0)
   rw [this]
   norm_num [Type321.k]
@@ -236,26 +236,26 @@ private theorem gens_sub (a b c a' b' c' : ℤ) :
   rw [sub_smul, sub_smul, sub_smul]
   abel
 
-private theorem gens_zero : (0 : Torus Type331.k) = (0 : ℤ) • g0 + (0 : ℤ) • g1 + (0 : ℤ) • g2 := by
+public theorem gens_zero : (0 : Torus Type331.k) = (0 : ℤ) • g0 + (0 : ℤ) • g1 + (0 : ℤ) • g2 := by
   simp
 
-private theorem two_pow_k (i : Fin 3) : (2 : ℤ) ^ Type331.k i = 8 := by
+public theorem two_pow_k (i : Fin 3) : (2 : ℤ) ^ Type331.k i = 8 := by
   fin_cases i <;> simp [Type331.k]
 
-private theorem dvd_of_eq {p q r p' q' r' : ℤ}
+public theorem dvd_of_eq {p q r p' q' r' : ℤ}
     (h : p • g0 + q • g1 + r • g2 = p' • g0 + q' • g1 + r' • g2) :
     (8 : ℤ) ∣ p' - p ∧ (8 : ℤ) ∣ q' - q ∧ (8 : ℤ) ∣ r' - r := by
   have := zsmul_gens_dvd_of_eq h
   simpa only [two_pow_k] using this
 
-private theorem eq_of_dvd {p q r p' q' r' : ℤ} (h0 : (8 : ℤ) ∣ p' - p) (h1 : (8 : ℤ) ∣ q' - q)
+public theorem eq_of_dvd {p q r p' q' r' : ℤ} (h0 : (8 : ℤ) ∣ p' - p) (h1 : (8 : ℤ) ∣ q' - q)
     (h2 : (8 : ℤ) ∣ r' - r) : p • g0 + q • g1 + r • g2 = p' • g0 + q' • g1 + r' • g2 :=
   zsmul_gens_eq_of_dvd (by rw [two_pow_k]; exact h0) (by rw [two_pow_k]; exact h1)
     (by rw [two_pow_k]; exact h2)
 
 private theorem coord_zero (p q r : ℤ) :
     (p • g0 + q • g1 + r • g2) 0 = 0 ↔ (8 : ℤ) ∣ p := by
-  rw [zsmul_gens_apply_zero]
+  rw [gens_apply_zero]
   have := ZMod.intCast_zmod_eq_zero_iff_dvd p (2 ^ Type331.k 0)
   rw [this]
   norm_num [Type331.k]

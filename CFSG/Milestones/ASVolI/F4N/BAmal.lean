@@ -11,14 +11,6 @@ namespace CFSG.ASVolI
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.Completion
 open CFSG.ASVolI.ChF
 
-theorem burnsideF4nB_le_pCoreOf {E : Type} [Group E] {Q P : Subgroup E} (hQP : Q ≤ P)
-    (hN : P ≤ Subgroup.normalizer (Q : Set E)) (hQ : IsPGroup 2 Q) : Q ≤ pCoreOf 2 P := by
-  have hn : (Q.subgroupOf P).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hQP).mpr hN
-  have h1 : Q.subgroupOf P ≤ CFSG.pCore 2 ↥P := le_sSup ⟨hn, hQ.comap_subtype⟩
-  have h2 := Subgroup.map_mono (f := P.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hQP] at h2
-
 @[expose] def burnsideF4nB_invSet {E : Type} [Group E] (M₁ M₂ : Subgroup E) (b₀ : E) : Set E :=
   {e | e * e = 1 ∧ b₀⁻¹ * e ∈ M₁ ⊓ M₂}
 
@@ -119,32 +111,6 @@ theorem burnsideF4nB_v1_mem (a : (RankTwoAmalgam.ofSubgroups M₁ M₂).G1) :
 theorem burnsideF4nB_v2_mem (b : (RankTwoAmalgam.ofSubgroups M₁ M₂).G2) :
     burnsideF4nB_v2 M₁ M₂ b ∈ M₂ := (show ↥M₂ from b).2
 
-theorem burnsideF4nB_f1_alpha1 {α : RankTwoAmalgam.{0}} {Z : Type} [Group Z]
-    (c : α.Completion Z) (g : α.G12) : f1 (c := c) (α.α1 g) = f2 (c := c) (α.α2 g) := by
-  apply Subtype.ext
-  show c.φ1 (α.α1 g) = c.φ2 (α.α2 g)
-  rw [c.comm1, c.comm2]
-
-theorem burnsideF4nB_f2_smul_xv_iff {α : RankTwoAmalgam.{0}} {Z : Type} [Group Z]
-    (c : α.Completion Z) (hc : c.IsFaithful) (b : α.G2) :
-    f2 (c := c) b • c.xv = c.xv ↔ b ∈ α.α2.range := by
-  constructor
-  · intro h
-    have h1 : ((f2 (c := c) b : c.G0) : Z) ∈ c.φ1.range :=
-      (burnsideF4b_mem_stv_xv c _).mp (MulAction.mem_stabilizer_iff.mpr h)
-    have h2 : c.φ2 b ∈ c.φ1.range ⊓ c.φ2.range := ⟨h1, ⟨b, rfl⟩⟩
-    rw [c.inter] at h2
-    obtain ⟨d, hd⟩ := h2
-    exact ⟨d, hc.2.2 (by rw [c.comm2]; exact hd)⟩
-  · intro hb
-    exact MulAction.mem_stabilizer_iff.mp (burnsideF4b_f2_mem_stv_xv c hb)
-
-theorem burnsideF4nB_stv_lv_eq_range {α : RankTwoAmalgam.{0}} {Z : Type} [Group Z]
-    (c : α.Completion Z) : stv c c.lv = (f2 (c := c)).range :=
-  le_antisymm (stv_lv_le_range_f2 c) (by
-    rintro _ ⟨a, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a))
-
 theorem burnsideF4nB_mem_alpha2 (m : (RankTwoAmalgam.ofSubgroups M₁ M₂).G2) :
     m ∈ (RankTwoAmalgam.ofSubgroups M₁ M₂).α2.range ↔ burnsideF4nB_v2 M₁ M₂ m ∈ M₁ ⊓ M₂ := by
   rw [show (RankTwoAmalgam.ofSubgroups M₁ M₂).α2.range = (M₁ ⊓ M₂).subgroupOf M₂ from
@@ -164,11 +130,11 @@ theorem burnsideF4nB_N1_eq (β : Cpl M₁ M₂ Y) (hβ : β.IsFaithful)
         (burnsideF4nB_v2 M₁ M₂ b₀)⁻¹ * burnsideF4nB_v2 M₁ M₂ m ∈ M₁ ⊓ M₂ := by
     intro m
     rw [← hy, ← inv_smul_eq_iff, ← mul_smul, ← map_inv, ← map_mul,
-      burnsideF4nB_f2_smul_xv_iff β hβ, burnsideF4nB_mem_alpha2, map_mul, map_inv]
+      burnsideF4n_f2_smul_xv_iff β hβ, burnsideF4nB_mem_alpha2, map_mul, map_inv]
   ext s
   constructor
   · rintro ⟨hs, hs2, -, hsx, -⟩
-    rw [burnsideF4nB_stv_lv_eq_range] at hs
+    rw [burnsideF4n_stv_lv_eq_range] at hs
     obtain ⟨m, rfl⟩ := hs
     refine ⟨m, ⟨?_, (key m).1 hsx⟩, rfl⟩
     have : m * m = 1 := f2_injective β hβ (by rw [map_mul, hs2, map_one])
@@ -214,7 +180,7 @@ theorem burnsideF4nB_exists_b₀ (β : Cpl M₁ M₂ Y) (hβ : β.IsFaithful) {y
   obtain ⟨b₀, rfl⟩ := stv_lv_le_range_f2 β (MulAction.mem_stabilizer_iff.mpr hg1)
   refine ⟨b₀, hg2, fun h => hyx ?_⟩
   rw [← hg2]
-  exact (burnsideF4nB_f2_smul_xv_iff β hβ b₀).2 ((burnsideF4nB_mem_alpha2 b₀).2 h)
+  exact (burnsideF4n_f2_smul_xv_iff β hβ b₀).2 ((burnsideF4nB_mem_alpha2 b₀).2 h)
 
 theorem burnsideF4nB_N2_eq (β : Cpl M₁ M₂ Y) (a₀ : (RankTwoAmalgam.ofSubgroups M₁ M₂).G1)
     (y' : β.Γ) :
@@ -253,7 +219,7 @@ theorem burnsideF4nB_Qu_lv_cc {p f : ℕ} {Gp : Subgroup E} {κ : GLKind}
     (hyp : HypF_4_4 κ p f Gp M₁ M₂) (β : Cpl M₁ M₂ Y) (a₀ : (RankTwoAmalgam.ofSubgroups M₁ M₂).G1) :
     Qu p Gp β β.lv = Ql p Gp β ∧
       Qu p Gp β (f1 (c := β) a₀ • β.lv) = conjSub (f1 (c := β) a₀) (Ql p Gp β) := by
-  have hQ := burnsideF4b_QNormalized p hyp.normal β
+  have hQ := burnsideF4k_QNormalized p hyp.normal β
   refine ⟨Qvert_baseVert hQ true, ?_⟩
   have hv : CosetGeom.vtype (f1 (c := β) a₀ • β.lv) = true := by
     rw [CosetGeom.vtype_smul]; rfl
@@ -271,7 +237,7 @@ theorem burnsideF4nB_Z_le_Qu {p f : ℕ} {κ : GLKind} (hyp : HypF_4_4 κ p f �
   have hd12 : d ∈ M₁ ⊓ M₂ := Subgroup.mem_inf.2 ⟨hd1, hd2⟩
   have hdd : f1 (c := β) (burnsideF4nB_mk1 M₁ M₂ d hd1) =
       f2 (c := β) (burnsideF4nB_mk2 M₁ M₂ d hd2) :=
-    burnsideF4nB_f1_alpha1 β (burnsideF4nB_mk12 M₁ M₂ d hd12)
+    burnsideF4n_f1_alpha1 β (burnsideF4nB_mk12 M₁ M₂ d hd12)
   have hQl : f1 (c := β) (burnsideF4nB_mk1 M₁ M₂ d hd1) ∈ Ql p ⊤ β := by
     rw [hdd]
     refine ⟨burnsideF4nB_mk2 M₁ M₂ d hd2, ?_, rfl⟩

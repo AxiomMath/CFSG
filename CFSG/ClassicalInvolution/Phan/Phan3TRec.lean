@@ -37,7 +37,7 @@ theorem weakPhan3_recognition_of_extension (hK : Nat.card K = (p ^ f) ^ 2) (hq :
         intro h
         have : p ^ f = 2 := (Prod.mk.inj h).2
         omega)).1
-    exact isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK (n + 1))).symm h
+    exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK (n + 1))).symm h
   have hnontriv : ∃ k, ψ k ≠ 1 := by
     obtain ⟨i⟩ : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
     by_contra hall

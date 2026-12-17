@@ -125,7 +125,7 @@ theorem exists_lift_of_commonNeighbors
       have := sq_eq_one_of_isShort hr
       rwa [pow_two] at this
     rw [← rhoG_mul, h]
-    exact Subtype.ext rhoEquiv_one'
+    exact Subtype.ext Short.rhoEquiv_one
   have hv : ((rhoVert ha (isShortCoord_mul_zQ_iff.2 hr) : ConjVert a) : Gmat) =
       rhoG r * xmatG := (rhoG_mul_xmatG r).symm
   have hz : rhoG r * ((rhoVert ha (isShortCoord_mul_zQ_iff.2 hr) : ConjVert a) : Gmat) =

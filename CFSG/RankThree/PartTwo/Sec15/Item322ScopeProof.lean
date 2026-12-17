@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item322ScopeProofDefs
 public import CFSG.RankThree.PartTwo.Sec15.Item322ScopeProofJ2
 import CFSG.RankThree.PartTwo.Sec3.TwoOfThreeNormal
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -50,11 +51,11 @@ theorem item3_22TwoJ_holds :
         (Subgroup.centralizer (A : Set X)).relIndex V :=
       Subgroup.relIndex_le_of_le_left
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
-        (relIndex_ne_zero_of_finite _ _)
+        (relIndex_ne_zero_of_finite' _ _)
     have h2 : (Subgroup.centralizer (V : Set X)).relIndex A ≤ Q.relIndex A :=
-      Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite' _ _)
     have h3 : Q.relIndex A ≤ Q.relIndex R :=
-      Subgroup.relIndex_le_of_le_right hA.1 (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_right hA.1 (relIndex_ne_zero_of_finite' _ _)
     rw [pow_zero, one_mul] at hstd
     omega
   rw [map_higherElemThompson R 0]

@@ -113,7 +113,7 @@ theorem P9_U6a_inner_le_range (h : UnitaryFieldData 2 1 F) {φ : ↥(unitarySU 2
     rw [← Units.coe_prod, hd1]
     rfl
   obtain ⟨D, hD⟩ := exists_diagSU h hu hprod
-  have hmem : MulAut.conj (φ D) ∈ A := conj_mem_of_selfCent_U hSC hdiag hD hu
+  have hmem : MulAut.conj (φ D) ∈ A := UnitTB.conj_mem_of_selfCent hSC hdiag hD hu
   refine MonoidHom.mem_range.mpr ⟨⟨MulAut.conj (φ D), hmem⟩, ?_⟩
   have hconj : ActsDiagU φ (MulAut.conj (φ D)) (fun i => (d i : F)) := actsDiagU_conj hD
   simpa [QuotientGroup.mk'_apply] using hι ⟨MulAut.conj (φ D), hmem⟩ d hconj

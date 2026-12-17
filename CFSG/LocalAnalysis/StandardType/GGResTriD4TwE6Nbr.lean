@@ -12,12 +12,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6wT_largeEvenLabelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (himp : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F)
-    (h : LargeEvenLabelAll lab P) : LargeEvenLabelAll lab P' := by
-  intro Q hQ
-  exact largeEvenRawDatum_mono (fun R _ I F hh => ⟨hh.1, himp R I F hh.2⟩) (h Q hQ)
-
 theorem ggTriD4_L_false
     {G : Type} [Group G] [Finite G] (hKG : GGTwE6TriD4RankKnown)
     (hRig : GGLabelRigidInput) (hRB : GGTwE6ThreeBstarRankInput) {p : ℕ}
@@ -58,7 +52,7 @@ theorem ggTriD4_L_false
               ∀ A : Subgroup (MulAut L'), IsElemAbelian 3 A → e ∈ A →
                 (∀ a ∈ A, ∃ φ ∈ I, ∀ l : L', φ (ψ l) = ψ (a l)) → Nat.card A ≤ 3 ^ 4
   have hKG' : LargeEvenLabelAll (⟨.twE6, 0, labX.n⟩ : LargeEvenLabel) Q := by
-    refine l6wT_largeEvenLabelAll_mono ?_ (hKG labX.n hΛX' hdvdX)
+    refine LargeEvenLabelAll.mono ?_ (hKG labX.n hΛX' hdvdX)
     refine fun R _ I F h => ?_
     intro L' _ _ ψ hψ hker hperf e he hφ J hJcomp hJlab
     refine ⟨hdvdX, ?_⟩
@@ -107,7 +101,7 @@ theorem ggTriD4_K_false
               ∀ A : Subgroup (MulAut L'), IsElemAbelian 3 A → e ∈ A →
                 (∀ a ∈ A, ∃ φ ∈ I, ∀ l : L', φ (ψ l) = ψ (a l)) → Nat.card A ≤ 3 ^ 4
   have hKG' : LargeEvenLabelAll (⟨.twE6, 0, labX.n⟩ : LargeEvenLabel) Q := by
-    refine l6wT_largeEvenLabelAll_mono ?_ (hKG labX.n hΛX' hdvdX)
+    refine LargeEvenLabelAll.mono ?_ (hKG labX.n hΛX' hdvdX)
     refine fun R _ I F h => ?_
     intro L' _ _ ψ hψ hker hperf e he hφ J hJcomp hJlab
     refine ⟨hdvdX, ?_⟩

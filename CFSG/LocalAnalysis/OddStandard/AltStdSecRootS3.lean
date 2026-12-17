@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem false_of_isZStar_pair (d : Cyc L Q z) (hRD : RootData L z R B m) (hm : 4
     exact mul_mem hc1 hc2
   have hwB : (QuotientGroup.mk ⟨y, hyC⟩ : Sec G R) ∈ secImage R B := hRD.mk_mem ⟨y, hyC⟩ hyL
   obtain ⟨eB⟩ := hRD.shape.iso
-  have hcenter : center ↥(secImage R B) = ⊥ := center_eq_bot_of_alt hm eB
+  have hcenter : center ↥(secImage R B) = ⊥ := center_eq_bot_of_mulEquiv_alt hm eB
   have hw' : (⟨QuotientGroup.mk ⟨y, hyC⟩, hwB⟩ : ↥(secImage R B)) ∈ center ↥(secImage R B) := by
     rw [Subgroup.mem_center_iff]
     intro a

@@ -3,33 +3,13 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LThreeFourAutDefs
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamTorus
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81AutSectionTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.AutSection
 
 variable {q : ℕ} [Fact q.Prime]
-
-private lemma three_ne_zero_zmod (hq3 : q ≠ 3) : (3 : ZMod q) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : ZMod q) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hq3 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).mp h')
-
-private lemma exists_cube_root (h1 : q % 3 = 1) : ∃ ω : ZMod q, ω ^ 2 + ω + 1 = 0 := by
-  have h3 : 3 ∣ Fintype.card (ZMod q)ˣ := by
-    rw [ZMod.card_units]
-    omega
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card 3 h3
-  have hu3 : (u : ZMod q) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hu, pow_orderOf_eq_one, Units.val_one]
-  have hu1 : (u : ZMod q) ≠ 1 := by
-    intro h
-    rw [Units.val_eq_one.mp h, orderOf_one] at hu
-    norm_num at hu
-  refine ⟨u, ?_⟩
-  have h : ((u : ZMod q) - 1) * ((u : ZMod q) ^ 2 + u + 1) = 0 := by linear_combination hu3
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hu1)
 
 private lemma comm_on_invariant (hq3 : q ≠ 3) {W : Type} [AddCommGroup W] [Module (ZMod q) W]
     [Module.Finite (ZMod q) W] {T : Subgroup (Module.End (ZMod q) W)ˣ} (hT : IsPGroup 3 T)
@@ -236,7 +216,7 @@ theorem similitudeThreeAbelian {q : ℕ} [Fact q.Prime] (_hq2 : q ≠ 2) (hq3 : 
     intro h
     rcases hq.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h) with h' | h' <;> omega
   rcases (by omega : q % 3 = 1 ∨ q % 3 = 2) with h1 | h2
-  · obtain ⟨ω, hω⟩ := exists_cube_root h1
+  · obtain ⟨ω, hω⟩ := exists_root_zmod h1
     by_contra hna
     have : Nontrivial W := Module.nontrivial_of_finrank_pos (R := ZMod q) (by omega)
     obtain ⟨u₀, hu₀⟩ := exists_ne (0 : W)

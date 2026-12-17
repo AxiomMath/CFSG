@@ -16,9 +16,6 @@ theorem fix_comm_of_quadratic {A : Subgroup (MulAut V)} (hq : commSeries A 2 = �
   have hw : t v * v⁻¹ ∈ commV A := Subgroup.subset_closure ⟨t, ht, v, rfl⟩
   exact hQ hw s hs
 
-theorem vm_inv_eq {n : ℕ} (c : MaskCoords V n) (m : ℕ) : (c.vm m)⁻¹ = c.vm m :=
-  inv_eq_of_mul_eq_one_right (by rw [← c.vm_xor, Nat.xor_self, c.vm_zero])
-
 variable {n : ℕ} {P : Type*} [Group P] {c : MaskCoords V n} {aut : P →* MulAut V}
   {act : P → ℕ → ℕ} {l : List P} {A : Subgroup (MulAut V)}
 
@@ -41,7 +38,7 @@ theorem rkIdx_fixV_of_chain (hc : ChainAct c aut act) (hA : IsChainSub aut l A) 
 theorem rk_of_chain [DecidableEq P] (hA : IsChainSub aut l A) (hinj : Function.Injective aut)
     (hl : IndepList l) : rk ↥A = l.length := by
   unfold rk
-  rw [card_of_chainSub hA hinj hl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  rw [ASVolI.AppH.chain_card hA hinj hl, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 theorem two_lt_qOf_of_forall [Finite V] {G : Subgroup (MulAut V)}
     (h : ∀ A, IsA2 G A → commSeries A 2 = ⊥ → 2 * rk ↥A < rkIdx (fixV A)) :

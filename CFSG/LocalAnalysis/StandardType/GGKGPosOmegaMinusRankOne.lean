@@ -464,7 +464,7 @@ theorem not_mem_ggTorus (hν : GGWeylLift (minusDatum 4 hirr) ν) (i : Fin (4 - 
   have hext := minusDatum_steinbergExtras 4 hirr
   have hα : Pi.single i 1 ∈ (minusDatum 4 hirr).roots :=
     (isCTRootSystem (minusDatum 4 hirr).isFiniteType (minusDatum 4 hirr).divisible).single_mem i
-  have hN := mem_normalizer_iff_map_conj.mp
+  have hN := sz32b_mem_normalizer_iff_map.mp
     (Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hT (Pi.single i 1)) hα)
   have hact := ggStdPos_actsAs_weylLift hν
     ((coxeterMatrix (minusDatum 4 hirr).isFiniteType).toCoxeterSystem.simple i) _ hα

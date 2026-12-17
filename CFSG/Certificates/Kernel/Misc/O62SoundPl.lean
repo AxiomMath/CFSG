@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.O62SoundBits
+import CFSG.Init.Prelude
 
 public section
 
@@ -27,7 +28,7 @@ theorem plLane_lt (p i : ℕ) : plLane p i < 2 ^ 37 := by
 theorem plPush_eq (p x : ℕ) :
     plPush p x = (((p >>> 8) <<< 37 ||| x) <<< 8) + (plCnt p + 1) := by
   unfold plPush
-  rw [letN_eq]
+  rw [KS.PK.letN_val]
   rfl
 
 theorem plPush_shr8 {p x : ℕ} (hc : plCnt p < 255) :
@@ -178,19 +179,19 @@ theorem mem_plLanes_filterFrom {C i ℓ : ℕ} {f : ℕ → Bool} :
       pushIf C (fun j => andB (Nat.blt i j) (letB (plAt C j) f)) (plCnt C) := rfl
   have h255 : plCnt C ≤ 255 := by have := plCnt_lt C; omega
   rw [e, plLanes_pushIf _ _ _ h255]
-  simp [andB_eq, letB_eq, and_assoc]
+  simp [E6Std.andB_eq', E6Std.letB_eq', and_assoc]
 
 theorem mem_plLanes_filter {C ℓ : ℕ} {f : ℕ → Bool} :
     ℓ ∈ plLanes (plFilter C f) ↔ ∃ j < plCnt C, f (plAt C j) = true ∧ plLane C j = ℓ := by
   have e : plFilter C f = pushIf C (fun j => letB (plAt C j) f) (plCnt C) := rfl
   have h255 : plCnt C ≤ 255 := by have := plCnt_lt C; omega
   rw [e, plLanes_pushIf _ _ _ h255]
-  simp [letB_eq, and_assoc]
+  simp [E6Std.letB_eq', and_assoc]
 
 theorem plMem_iff (p y : ℕ) : plMem p y = true ↔ ∃ i < plCnt p, plAt p i = y := by
   unfold plMem
-  rw [letB_eq, anyN_iff]
-  simp [beq_eq_decide]
+  rw [E6Std.letB_eq', anyN_iff]
+  simp [cen_beq]
 
 end CFSG.KC.Misc.O62
 

@@ -54,8 +54,8 @@ theorem exists_flag {K Y : Subgroup A} {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n ≤ 5)
   have hSsyl := isSylowTwoOf_img hker hψ.2 hS (hZ ▸ bot_le)
   obtain ⟨Pu, hPu⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) (by omega)
   have hUsyl : IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ :=
-    hPu ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Pu
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hUsyl hSsyl
+    hPu ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow Pu
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hUsyl hSsyl
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp ψ with hθ
   have hθi : Function.Injective θ := (MulAut.conj g⁻¹).injective.comp hψ.1
   have hθker : θ.ker ≤ Subgroup.center ↥K := by

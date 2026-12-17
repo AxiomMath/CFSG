@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.ONanF2.Checks
 public import Certificates.Kernel.ONanF2K.Check
 public import CFSG.Certificates.Kernel.ONanF2Sound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Certificates.Data.ONanF2Tools
 
 public section
 
@@ -19,8 +22,6 @@ theorem cmE (x : AlpE) {c : ℕ} (hc : c < 512) : cmK (enc x) c = true ↔ x * d
 
 theorem cmE' (x : AlpE) {c : ℕ} (hc : c < 512) : cmK c (enc x) = true ↔ dec c * x = x * dec c := by
   rw [cmK_iff hc (enc_lt x), dec_enc]
-
-theorem eq_of_beq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
 
 theorem bound_maskOf (q : ℕ → Bool) (c : ℕ) (h : (maskOf q 512).testBit c = true) : c < 512 := by
   rw [testBit_maskOf, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -74,10 +75,6 @@ theorem getD_classLists (i : Fin 7) : classLists.getD i [] = orbitC genE (invE i
   simp only [List.getD_eq_getElem?_getD, classLists, invEL, List.map_ofFn, List.getElem?_ofFn,
     i.isLt, ↓reduceDIte, Option.getD_some, Function.comp_apply, Fin.eta]
 
-theorem getD_invEL (i : Fin 7) : invEL.getD i 1 = invE i := by
-  simp only [List.getD_eq_getElem?_getD, invEL, List.getElem?_ofFn, i.isLt, ↓reduceDIte,
-    Option.getD_some, Fin.eta]
-
 theorem genMax_eq : ∀ i : Fin 7, genMaxE i = (gMaxL i).map dec := by decide +kernel
 theorem genCent_eq : ∀ i : Fin 3, genCentE i = (gCentL i).map dec := by decide +kernel
 theorem genCV_eq : ∀ i : Fin 7, genCV i = (gCVL i).map dec := by decide +kernel
@@ -104,7 +101,7 @@ theorem hCls (i : Fin 7) :
   exact classOK_of_clsOKB pairsE pairsE_inv genE genE_eq (invC_lt i) _ _ (chCls i)
 
 theorem hInv (u : AlpE) : mInv.testBit (enc u) = true ↔ u * u = 1 ∧ u ≠ 1 := by
-  rw [← eq_of_beq chInv, testBit_maskOf_enc, Bool.and_eq_true, Bool.not_eq_true', ← enc_mul,
+  rw [← Nat.eq_of_beq_eq_true chInv, testBit_maskOf_enc, Bool.and_eq_true, Bool.not_eq_true', ← enc_mul,
     beqE _ (by decide), dec_zero]
   constructor
   · rintro ⟨h1, h2⟩
@@ -119,7 +116,7 @@ theorem hInv (u : AlpE) : mInv.testBit (enc u) = true ↔ u * u = 1 ∧ u ≠ 1 
       exact absurd h h2
 
 theorem mInv_lt (c : ℕ) (h : mInv.testBit c = true) : c < 512 :=
-  bound_maskOf _ c (by rw [eq_of_beq chInv]; exact h)
+  bound_maskOf _ c (by rw [Nat.eq_of_beq_eq_true chInv]; exact h)
 
 theorem factCentre_holds : factCentre := by
   refine ⟨by decide +kernel, fun x hx => ?_⟩
@@ -142,13 +139,13 @@ theorem factClasses_holds : factClasses := by
     ?_, fun i => ?_⟩
   · rw [allInvs, List.mem_filter, decide_eq_true_eq] at hu
     have hb := (hInv u).2 hu.2
-    have hz := eq_of_beq chInvCover
+    have hz := Nat.eq_of_beq_eq_true chInvCover
     have hU : (Nat.lor (mCls 0) (Nat.lor (mCls 1) (Nat.lor (mCls 2) (Nat.lor (mCls 3)
         (Nat.lor (mCls 4) (Nat.lor (mCls 5) (mCls 6))))))).testBit (enc u) = true := by
       have := congrArg (fun m => m.testBit (enc u)) hz
       simp only [testBit_diffM, hb, Nat.zero_testBit, Bool.true_and, Bool.not_eq_false'] at this
       exact this
-    simp only [testBit_lor, Bool.or_eq_true] at hU
+    simp only [tb_lor, Bool.or_eq_true] at hU
     rcases hU with h | h | h | h | h | h | h
     · exact ⟨0, ((hCls 0).2.1 u).2 h⟩
     · exact ⟨1, ((hCls 1).2.1 u).2 h⟩
@@ -160,13 +157,13 @@ theorem factClasses_holds : factClasses := by
   · have h1 := ((hCls i).2.1 u).1 hu
     have h2 := ((hCls j).2.1 u).1 hu'
     have := congrArg (fun m => m.testBit (enc u)) (chClsDisj i j hij)
-    simp only [testBit_land, h1, h2, Bool.true_and, Nat.zero_testBit] at this
+    simp only [tb_land, h1, h2, Bool.true_and, Nat.zero_testBit] at this
     exact Bool.noConfusion this
   · rw [card_eq_cntM _ mInv (fun x => by
       rw [Finset.mem_filter, hInv]
       simp) mInv_lt]
-    exact eq_of_beq chInvCnt
-  · rw [getD_invEL, invE_eq,
+    exact Nat.eq_of_beq_eq_true chInvCnt
+  · rw [OddStandard.ONanRec.Model.invEL_getD, invE_eq,
       card_filter_cntQ _ (fun g => cmK g (invC i)) (fun x => cmE x (invC_lt i)), chCentr i]
 
 theorem nvL_lt : ∀ p ∈ nvL1 ++ nvL2 ++ nvL3, p.1 < 512 := by decide +kernel
@@ -177,13 +174,13 @@ theorem factNonV_holds : factNonV := by
     have : x.d.val ≠ 0 := fun h => hx (Fin.ext h)
     simp only [enc, Nat.add_eq, Nat.mul_eq]
     omega
-  have hz := eq_of_beq chNvCover
+  have hz := Nat.eq_of_beq_eq_true chNvCover
   have hU : (Nat.lor (lorP nvL1) (Nat.lor (lorP nvL2) (lorP nvL3))).testBit (enc x) = true := by
     have := congrArg (fun m => m.testBit (enc x)) hz
     simp only [testBit_diffM, bit_nonV _ (enc_lt x) hge, Nat.zero_testBit, Bool.true_and,
       Bool.not_eq_false'] at this
     exact this
-  simp only [testBit_lor, Bool.or_eq_true, testBit_lorP] at hU
+  simp only [tb_lor, Bool.or_eq_true, testBit_lorP] at hU
   obtain ⟨p, hp, hb⟩ : ∃ p ∈ nvL1 ++ nvL2 ++ nvL3, p.2.testBit (enc x) = true := by
     rcases hU with ⟨p, hp, hb⟩ | ⟨p, hp, hb⟩ | ⟨p, hp, hb⟩ <;> exact ⟨p, by simp [hp], hb⟩
   have hs : clsB pairsE p.1 p.2 = true ∧ 16 ≤ cntM p.2 512 := by
@@ -210,15 +207,15 @@ theorem factMax_holds : factMax := by
 theorem factQR_holds : factQR := by
   have hRL : Rep mR (rL.map dec) := by
     have := rep_lorL rL (by decide +kernel)
-    rwa [eq_of_beq chRL] at this
+    rwa [Nat.eq_of_beq_eq_true chRL] at this
   refine ⟨fun x hxQ hxR => ?_, fun x => ?_, fun u hu h1 h2 => ?_, fun x hx h1 => ?_⟩
   · have hb : (Nat.land mQ mR).testBit (enc x) = true := by
-      rw [testBit_land, (hQ.2.1 x).1 hxQ, (hR.2.1 x).1 hxR]
+      rw [tb_land, (hQ.2.1 x).1 hxQ, (hR.2.1 x).1 hxR]
       rfl
-    rw [eq_of_beq chQR1] at hb
+    rw [Nat.eq_of_beq_eq_true chQR1] at hb
     exact List.mem_singleton.1 ((rep_one.1 x).2 hb)
   · have hb : (imgM (rmulK rL) mQ 512).testBit (enc x) = true := by
-      rw [eq_of_beq chQR2]
+      rw [Nat.eq_of_beq_eq_true chQR2]
       exact bit_all _ (enc_lt x)
     obtain ⟨c, hc, hQc, hy⟩ := (testBit_imgM _ _ _ _).1 hb
     obtain ⟨z, hz, hze⟩ := (hn_rmul rL c hc (enc x)).1 hy
@@ -229,11 +226,11 @@ theorem factQR_holds : factQR := by
     rw [← hx, mul_inv_cancel_right]
     exact (hQ.2.1 _).2 (by rwa [enc_dec hc])
   · have hb : (Nat.land mQ mInv).testBit (enc u) = true := by
-      rw [testBit_land, (hQ.2.1 u).1 hu, (hInv u).2 ⟨h1, h2⟩]
+      rw [tb_land, (hQ.2.1 u).1 hu, (hInv u).2 ⟨h1, h2⟩]
       rfl
-    have := congrArg (fun m => m.testBit (enc u)) (eq_of_beq chQR3)
+    have := congrArg (fun m => m.testBit (enc u)) (Nat.eq_of_beq_eq_true chQR3)
     simp only [testBit_diffM, hb, Nat.zero_testBit, Bool.true_and, Bool.not_eq_false',
-      testBit_lor, Bool.or_eq_true] at this
+      tb_lor, Bool.or_eq_true] at this
     rcases this with h | h | h
     · exact Or.inl (((hCls 1).2.1 u).2 h)
     · exact Or.inr (Or.inl (((hCls 2).2.1 u).2 h))
@@ -241,9 +238,9 @@ theorem factQR_holds : factQR := by
   · by_cases hx1 : x = 1
     · exact Or.inl hx1
     · have hb : (Nat.land mR mInv).testBit (enc x) = true := by
-        rw [testBit_land, (hR.2.1 x).1 hx, (hInv x).2 ⟨h1, hx1⟩]
+        rw [tb_land, (hR.2.1 x).1 hx, (hInv x).2 ⟨h1, hx1⟩]
         rfl
-      rw [eq_of_beq chQR4] at hb
+      rw [Nat.eq_of_beq_eq_true chQR4] at hb
       have := List.mem_singleton.1 (((rep_single (by decide : (34 : ℕ) < 512)).1 x).2 hb)
       exact Or.inr (this.trans dec34)
 
@@ -254,20 +251,20 @@ theorem factCent_holds : factCent := by
   refine ⟨fun i g => ?_, fun i j => ?_, fun g => ?_, fun g => ?_, fun g => ?_⟩
   · rw [hc3, rep_maskOf (chC i) (hCent i).2 g, cmE g (hlt3 i)]
   · rw [length_filter_eq (hCent i).2 (hCent i).1.2.2.1 _ (P := Nat.land mInv (mCls j)) (fun x => by
-      rw [testBit_land, Bool.and_eq_true, ← (hCls j).2.1 x, hInv x, and_assoc]),
+      rw [tb_land, Bool.and_eq_true, ← (hCls j).2.1 x, hInv x, and_assoc]),
       chCentCount i j]
-  · rw [rep_maskOf (eq_of_beq chCVt) hVt.2 g, cmE g (by decide),
+  · rw [rep_maskOf (Nat.eq_of_beq_eq_true chCVt) hVt.2 g, cmE g (by decide),
       (by decide +kernel : dec 8 = AlpE.gen 1 ^ 2)]
   · have hM0 : Rep (mMax 0) (ballMaxL.getD 0 []) := (hMax 0).2
-    rw [rep_maskOf (eq_of_beq chCM0) hM0 g, cmE g (by decide),
+    rw [rep_maskOf (Nat.eq_of_beq_eq_true chCM0) hM0 g, cmE g (by decide),
       (by decide +kernel : dec 17 = AlpE.gen 0 * AlpE.gen 2)]
   · have hM1 : Rep (mMax 1) (ballMaxL.getD 1 []) := (hMax 1).2
-    rw [rep_maskOf (eq_of_beq chCM1) hM1 g, cmE g (by decide),
+    rw [rep_maskOf (Nat.eq_of_beq_eq_true chCM1) hM1 g, cmE g (by decide),
       (by decide +kernel : dec 27 = xE)]
 
 theorem factDerived_holds : factDerived := by
   refine ⟨fun x hx => (hPd.2.mem_iff hComm.2 x).1 hx, fun x => ?_⟩
-  rw [hPd.2.1, eq_of_beq chDer, testBit_land, testBit_land, Bool.and_eq_true, Bool.and_eq_true,
+  rw [hPd.2.1, Nat.eq_of_beq_eq_true chDer, tb_land, tb_land, Bool.and_eq_true, Bool.and_eq_true,
     ← (hMax 0).2.1, ← (hMax 1).2.1, ← (hMax 3).2.1]
   exact Iff.rfl
 
@@ -282,9 +279,6 @@ theorem ordE (x : AlpE) : ordB8 x.d.val (enc (x ^ 2)) (enc (x ^ 4)) (enc (x ^ 8)
 theorem beq0E (y : AlpE) : Nat.beq (enc y) 0 = true ↔ y = 1 := by
   rw [beqE y (by decide), dec_zero]
 
-theorem nbF {a b : ℕ} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, Nat.beq_eq]
-
 theorem encE0 (y : AlpE) : enc y = 0 ↔ y = 1 := by rw [← enc_one, enc_inj]
 
 theorem encEc (y : AlpE) {c : ℕ} (hc : c < 512) : enc y = c ↔ y = dec c :=
@@ -295,7 +289,7 @@ theorem ordB8_spec (d : ℕ) (x2 x4 x8 : AlpE) (h : ordB8 d (enc x2) (enc x4) (e
     ((d = 2 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 7) → x8 = 1) ∧
     ((d = 2 ∨ d = 4 ∨ d = 6) → x4 = 1 → x2 ≠ 1 → x2 = dec 34) ∧
     (d = 5 → x4 = 1 → x2 ≠ 1 → x2 = dec 40) ∧ (d = 7 → x4 = 1 → x2 ≠ 1 → x2 = dec 10) := by
-  simp only [ordB8, ← enc_mul, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', nbF,
+  simp only [ordB8, ← enc_mul, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', beqF_iff,
     Nat.beq_eq, ne_eq, encE0, encEc x2 (by decide : (34 : ℕ) < 512),
     encEc x2 (by decide : (40 : ℕ) < 512), encEc x2 (by decide : (10 : ℕ) < 512)] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
@@ -350,12 +344,12 @@ theorem wL_lt : ∀ c ∈ wL, c < 512 := by decide +kernel
 theorem factW_holds : factW := by
   have hWL : Rep mW (wL.map dec) := by
     have := rep_lorL wL wL_lt
-    rwa [eq_of_beq chWL] at this
+    rwa [Nat.eq_of_beq_eq_true chWL] at this
   have hdz : ∀ g : AlpE, Nat.beq (dC (enc g)) 0 = true ↔ g.d = 0 := fun g => by
     rw [Nat.beq_eq, dC_enc, Fin.ext_iff]
     rfl
   refine ⟨fun x hd => ?_, fun g => ?_, fun g => ?_, fun g w hw => ?_⟩
-  · rw [rep_maskOf (eq_of_beq chW1) hW.2 x, Bool.and_eq_true, hdz, ← enc_mul, beq0E]
+  · rw [rep_maskOf (Nat.eq_of_beq_eq_true chW1) hW.2 x, Bool.and_eq_true, hdz, ← enc_mul, beq0E]
     exact ⟨fun h => ⟨hd, h⟩, fun h => h.2⟩
   · have h := forall_of_allB chW2 g
     rw [iffB_iff, Bool.and_eq_true, Bool.and_eq_true, cmE g (by decide), cmE g (by decide),
@@ -379,12 +373,5 @@ theorem factW_holds : factW := by
       rw [dec_mulK, dec_mulK, dec_enc, hi]
     rw [hW.2.1, ← he, enc_dec (mulK_lt _ _)]
     exact hb
-
-theorem f2Check_true : f2Check = true := by
-  simp only [f2Check, decide_eq_true factCentre_holds, decide_eq_true factClasses_holds,
-    decide_eq_true factNonV_holds, decide_eq_true factSub_holds, decide_eq_true factMax_holds,
-    decide_eq_true factQR_holds, decide_eq_true factCent_holds, decide_eq_true factDerived_holds,
-    decide_eq_true factOrders_holds, decide_eq_true factCV_holds, decide_eq_true factW_holds,
-    Bool.and_self]
 
 end CFSG.KC.ONanF2.Glue

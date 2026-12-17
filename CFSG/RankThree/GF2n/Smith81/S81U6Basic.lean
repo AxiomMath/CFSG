@@ -38,7 +38,7 @@ theorem coord_theta (ξ : Cube K) (I : Set.powersetCard (Fin 6) 3) :
     coord K (theta σ ξ) (cmpl I) = σ (coord K ξ I) := by
   rw [theta_apply]
   unfold coord
-  simp only [map_sum, map_smul, _root_.Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, FunLike.coe_sum, Finset.sum_apply, smul_apply,
     Module.Basis.repr_self, smul_eq_mul]
   rw [Finset.sum_eq_single I]
   · simp
@@ -61,13 +61,6 @@ theorem theta_theta (hσ : ∀ c, σ (σ c) = c) (ξ : Cube K) : theta σ (theta
   rw [cmpl_cmpl] at h1
   rw [h1, h2, hσ]
 
-private theorem rho_one' : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
-private theorem rho_mul_apply' (g h : GL (Fin 6) K) (ξ : Cube K) :
-    rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, mul_apply_eq_comp]
-
 abbrev Idx : Type := Set.powersetCard (Fin 6) 3
 
 @[expose] noncomputable def cmat (g : GL (Fin 6) K) : Matrix Idx Idx K :=
@@ -76,8 +69,8 @@ abbrev Idx : Type := Set.powersetCard (Fin 6) 3
 theorem coord_rho (g : GL (Fin 6) K) (ξ : Cube K) (I : Idx) :
     coord K (rho K g ξ) I = ∑ J, cmat g I J * coord K ξ J := by
   conv_lhs => rw [← (cubeBasis K).sum_repr ξ]
-  simp only [map_sum, map_smul, coord, cmat, smul_eq_mul, _root_.Finsupp.coe_finsetSum,
-    Finset.sum_apply, Finsupp.smul_apply]
+  simp only [map_sum, map_smul, coord, cmat, smul_eq_mul, FunLike.coe_sum,
+    Finset.sum_apply, smul_apply]
   refine Finset.sum_congr rfl fun J _ => ?_
   rw [mul_comm]
 
@@ -85,16 +78,16 @@ theorem cmat_mul (g h : GL (Fin 6) K) : cmat (g * h) = cmat g * cmat h := by
   ext I J
   rw [Matrix.mul_apply]
   unfold cmat
-  rw [rho_mul_apply']
+  rw [A5Cube.m5a_rho_mul_apply]
   exact coord_rho g (rho K h (cubeBasis K J)) I
 
 theorem cmat_one : cmat (1 : GL (Fin 6) K) = 1 := by
   ext I J
   unfold cmat
-  rw [rho_one', one_apply_eq_self, Matrix.one_apply]
+  rw [A5Cube.rho_one_scr, one_apply_eq_self, Matrix.one_apply]
   unfold coord
-  rw [Module.Basis.repr_self, Finsupp.single_apply]
-  simp [eq_comm]
+  rw [Module.Basis.repr_self]
+  simp [Finsupp.single_apply]
 
 theorem cmat_apply_det (g : GL (Fin 6) K) (I J : Idx) :
     cmat g I J = (Matrix.of fun (i j : Fin 3) =>
@@ -226,9 +219,9 @@ theorem cmat_beta (g : GL (Fin 6) K) :
   simp only [e1, e2] at h
   have hr : ∑ a, ∑ b, coord K (cubeBasis K I) a * coord K (cubeBasis K J) b * bmat a b =
       bmat I J := by
-    have c1 : ∀ a, coord K (cubeBasis K I) a = if I = a then 1 else 0 := by
+    have c1 : ∀ a, coord K (cubeBasis K I) a = if a = I then 1 else 0 := by
       intro a; simp [coord, Module.Basis.repr_self, Finsupp.single_apply]
-    have c2 : ∀ b, coord K (cubeBasis K J) b = if J = b then 1 else 0 := by
+    have c2 : ∀ b, coord K (cubeBasis K J) b = if b = J then 1 else 0 := by
       intro b; simp [coord, Module.Basis.repr_self, Finsupp.single_apply]
     simp [c1, c2]
   rw [hr] at h
@@ -437,15 +430,8 @@ theorem mem_Fσ_iff {c : K} : c ∈ Fσ σ ↔ σ c = c := Iff.rfl
 
 theorem mem_Wform_iff {ξ : Cube K} : ξ ∈ Wform σ ↔ ξ ∈ Wsub σ := Iff.rfl
 
-private theorem rho_one_wact : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
 private theorem rho_one_apply_wact (ξ : Cube K) : rho K (1 : GL (Fin 6) K) ξ = ξ :=
-  congrArg (fun f : Cube K →ₗ[K] Cube K => f ξ) rho_one_wact
-
-private theorem rho_mul_apply_wact (g h : GL (Fin 6) K) (ξ : Cube K) :
-    rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, mul_apply_eq_comp]
+  congrArg (fun f : Cube K →ₗ[K] Cube K => f ξ) A5Cube.rho_one_scr
 
 @[expose] noncomputable def wactLin [CharP K 2] (g : SUid σ 6) : Wform σ →ₗ[Fσ σ] Wform σ where
   toFun w := ⟨rho K (g : GL (Fin 6) K) (w : Cube K),
@@ -465,12 +451,12 @@ private theorem rho_mul_apply_wact (g h : GL (Fin 6) K) (ξ : Cube K) :
     apply Subtype.ext
     show rho K ((g⁻¹ : SUid σ 6) : GL (Fin 6) K) (rho K (g : GL (Fin 6) K) (w : Cube K)) =
       (w : Cube K)
-    rw [← rho_mul_apply_wact, Subgroup.coe_inv, inv_mul_cancel, rho_one_apply_wact]
+    rw [← A5Cube.m5a_rho_mul_apply, Subgroup.coe_inv, inv_mul_cancel, rho_one_apply_wact]
   right_inv w := by
     apply Subtype.ext
     show rho K (g : GL (Fin 6) K) (rho K ((g⁻¹ : SUid σ 6) : GL (Fin 6) K) (w : Cube K)) =
       (w : Cube K)
-    rw [← rho_mul_apply_wact, Subgroup.coe_inv, mul_inv_cancel, rho_one_apply_wact]
+    rw [← A5Cube.m5a_rho_mul_apply, Subgroup.coe_inv, mul_inv_cancel, rho_one_apply_wact]
 
 @[expose] noncomputable def Wact [CharP K 2] (σ : K ≃+* K) : SUid σ 6 →* (Wform σ ≃ₗ[Fσ σ] Wform σ) where
   toFun g := wactEquiv g
@@ -486,7 +472,7 @@ private theorem rho_mul_apply_wact (g h : GL (Fin 6) K) (ξ : Cube K) :
     apply Subtype.ext
     show rho K ((g * h : SUid σ 6) : GL (Fin 6) K) (w : Cube K) =
       rho K (g : GL (Fin 6) K) (rho K (h : GL (Fin 6) K) (w : Cube K))
-    rw [Subgroup.coe_mul, rho_mul_apply_wact]
+    rw [Subgroup.coe_mul, A5Cube.m5a_rho_mul_apply]
 
 theorem Wact_apply [CharP K 2] (g : SUid σ 6) (w : Wform σ) :
     ((Wact σ g w : Wform σ) : Cube K) = rho K (g : GL (Fin 6) K) (w : Cube K) := rfl
@@ -507,5 +493,15 @@ theorem Wact_eq_one_iff [CharP K 2] (hσ : IsUnitaryInvolution σ) (g : SUid σ 
     apply Subtype.ext
     rw [Wact_apply]
     exact h w (mem_Wform_iff.mp w.2)
+
+end CFSG.RankThree.GF2n.Smith81.U6Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.U6Cube
+open CFSG.RankThree.GF2n.Smith81
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {F : Type} [Field F] [CharP F 2]
 
 end CFSG.RankThree.GF2n.Smith81.U6Cube

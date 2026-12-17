@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.OddStandard.ThmCTWr
 public import CFSG.Open.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,27 +22,6 @@ open Subgroup CFSG.OddStandard.ThmC.T CFSG.GroupTheory
 open scoped Pointwise
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-private lemma card_subgroupOf_of_le {T H : Subgroup K} (hH : H ≤ T) :
-    Nat.card (H.subgroupOf T) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv
-
-omit [Finite K] in
-private lemma eq_of_subgroupOf_eq {T H₁ H₂ : Subgroup K} (h₁ : H₁ ≤ T) (h₂ : H₂ ≤ T)
-    (h : H₁.subgroupOf T = H₂.subgroupOf T) : H₁ = H₂ := by
-  rwa [Subgroup.subgroupOf_inj, inf_eq_left.mpr h₁, inf_eq_left.mpr h₂] at h
-
-omit [Finite K] in
-private lemma map_conj_inv_eq_self {H : Subgroup K} {a : K}
-    (h : H.map (MulAut.conj a).toMonoidHom = H) :
-    H.map (MulAut.conj a⁻¹).toMonoidHom = H := by
-  have h1 : (H.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom = H := by
-    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_one]
-    exact Subgroup.map_id H
-  have h2 : (H.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      H.map (MulAut.conj a).toMonoidHom := by rw [h1, h]
-  exact Subgroup.map_injective (MulAut.conj a).injective h2
 
 omit [Finite K] in
 private lemma sq_eq_one_of_mem_left {T : Sylow 2 K} {D F : Subgroup K} (hDT : D ≤ T)
@@ -107,10 +90,10 @@ private lemma map_conj_left_eq_left_or_right {T : Sylow 2 K} {D F : Subgroup K} 
   have hle : D.map (MulAut.conj n).toMonoidHom ≤ T :=
     (Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) hDT).trans hTmap.le
   have hcardD : Nat.card D = 16 := by
-    rw [← card_subgroupOf_of_le hDT]
+    rw [← toAConfig_aux_card hDT]
     exact hDF.card_left
   have hEcard : Nat.card ((D.map (MulAut.conj n).toMonoidHom).subgroupOf T) = 16 := by
-    rw [card_subgroupOf_of_le hle, Subgroup.card_map_of_injective (MulAut.conj n).injective,
+    rw [toAConfig_aux_card hle, Subgroup.card_map_of_injective (MulAut.conj n).injective,
       hcardD]
   have hEsq : ∀ x ∈ (D.map (MulAut.conj n).toMonoidHom).subgroupOf T, x * x = 1 := by
     intro x hx
@@ -121,9 +104,9 @@ private lemma map_conj_left_eq_left_or_right {T : Sylow 2 K} {D F : Subgroup K} 
     exact Subtype.ext hval
   rcases hDF.eq_or ((D.map (MulAut.conj n).toMonoidHom).subgroupOf T) hEsq hEcard with h | h
   · left
-    exact eq_of_subgroupOf_eq hle hDT h
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hle hDT h
   · right
-    exact eq_of_subgroupOf_eq hle hFT h
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hle hFT h
 
 omit [Finite K] in
 private lemma map_conj_right_eq_right_or_left {T : Sylow 2 K} {D F : Subgroup K} (hDT : D ≤ T)
@@ -135,10 +118,10 @@ private lemma map_conj_right_eq_right_or_left {T : Sylow 2 K} {D F : Subgroup K}
   have hle : F.map (MulAut.conj n).toMonoidHom ≤ T :=
     (Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) hFT).trans hTmap.le
   have hcardF : Nat.card F = 16 := by
-    rw [← card_subgroupOf_of_le hFT]
+    rw [← toAConfig_aux_card hFT]
     exact hDF.card_right
   have hEcard : Nat.card ((F.map (MulAut.conj n).toMonoidHom).subgroupOf T) = 16 := by
-    rw [card_subgroupOf_of_le hle, Subgroup.card_map_of_injective (MulAut.conj n).injective,
+    rw [toAConfig_aux_card hle, Subgroup.card_map_of_injective (MulAut.conj n).injective,
       hcardF]
   have hEsq : ∀ x ∈ (F.map (MulAut.conj n).toMonoidHom).subgroupOf T, x * x = 1 := by
     intro x hx
@@ -149,9 +132,9 @@ private lemma map_conj_right_eq_right_or_left {T : Sylow 2 K} {D F : Subgroup K}
     exact Subtype.ext hval
   rcases hDF.eq_or ((F.map (MulAut.conj n).toMonoidHom).subgroupOf T) hEsq hEcard with h | h
   · right
-    exact eq_of_subgroupOf_eq hle hDT h
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hle hDT h
   · left
-    exact eq_of_subgroupOf_eq hle hFT h
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hle hFT h
 
 private lemma odd_index_normalizer {T : Sylow 2 K} :
     Odd (T.subgroupOf (normalizer (T : Set K))).index := by
@@ -311,10 +294,10 @@ private lemma map_conj_eq_self_of_le {T : Sylow 2 K} {D F : Subgroup K} (hDT : D
     (hg : F.map (MulAut.conj g).toMonoidHom ≤ T) :
     F.map (MulAut.conj g).toMonoidHom = F := by
   have hcardF : Nat.card F = 16 := by
-    rw [← card_subgroupOf_of_le hFT]
+    rw [← toAConfig_aux_card hFT]
     exact hDF.card_right
   have hEcard : Nat.card ((F.map (MulAut.conj g).toMonoidHom).subgroupOf T) = 16 := by
-    rw [card_subgroupOf_of_le hg, Subgroup.card_map_of_injective (MulAut.conj g).injective,
+    rw [toAConfig_aux_card hg, Subgroup.card_map_of_injective (MulAut.conj g).injective,
       hcardF]
   have hEsq : ∀ x ∈ (F.map (MulAut.conj g).toMonoidHom).subgroupOf T, x * x = 1 := by
     intro x hx
@@ -325,8 +308,8 @@ private lemma map_conj_eq_self_of_le {T : Sylow 2 K} {D F : Subgroup K} (hDT : D
     exact Subtype.ext hval
   rcases hDF.eq_or ((F.map (MulAut.conj g).toMonoidHom).subgroupOf T) hEsq hEcard with h | h
   · exfalso
-    exact false_of_map_conj_eq_left hDT hFT hDF hNF (eq_of_subgroupOf_eq hg hDT h)
-  · exact eq_of_subgroupOf_eq hg hFT h
+    exact false_of_map_conj_eq_left hDT hFT hDF hNF (GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hg hDT h)
+  · exact GH74.GLS.Stage2.Signalizer.Ivk8.P2S4.eq_of_subgroupOf_eq hg hFT h
 
 private lemma exists_conj_mem_normalizer_right {T : Sylow 2 K} {D F : Subgroup K}
     (hFT : F ≤ T) (hDF : IsTwoE16 ↥T (D.subgroupOf T) (F.subgroupOf T))
@@ -337,10 +320,10 @@ private lemma exists_conj_mem_normalizer_right {T : Sylow 2 K} {D F : Subgroup K
     {x y : K} (hxF : x ∈ F) (hyF : y ∈ F) (hx1 : x ≠ 1) (hy1 : y ≠ 1) :
     ∃ k ∈ normalizer (F : Set K), k * x * k⁻¹ = y := by
   have hx2 : orderOf x = 2 := by
-    rw [orderOf_eq_two_iff_sq]
+    rw [orderOf_two_iff]
     exact ⟨sq_eq_one_of_mem_right hFT hDF hxF, hx1⟩
   have hy2 : orderOf y = 2 := by
-    rw [orderOf_eq_two_iff_sq]
+    rw [orderOf_two_iff]
     exact ⟨sq_eq_one_of_mem_right hFT hDF hyF, hy1⟩
   obtain ⟨g, hg⟩ := isConj_iff.mp (hinv x y hx2 hy2)
   let C : Subgroup K := Subgroup.centralizer ({y} : Set K)
@@ -392,7 +375,7 @@ private lemma centralizer_le_normalizer_right {T : Sylow 2 K} {D F : Subgroup K}
     {x : K} (hxF : x ∈ F) (hx1 : x ≠ 1) :
     Subgroup.centralizer ({x} : Set K) ≤ normalizer (F : Set K) := by
   have hx2 : orderOf x = 2 := by
-    rw [orderOf_eq_two_iff_sq]
+    rw [orderOf_two_iff]
     exact ⟨sq_eq_one_of_mem_right hFT hDF hxF, hx1⟩
   let C : Subgroup K := Subgroup.centralizer ({x} : Set K)
   have hCcard : Nat.card C = 64 := hcent x hx2
@@ -462,7 +445,7 @@ private lemma card_normalizer_right {T : Sylow 2 K} {D F : Subgroup K} (hFT : F 
       rwa [hmap] at hx'⟩
   let _ : NormalizesSet (normalizer (F : Set K)) (F : Set K) := hNF
   have hFcard : Nat.card ↥F = 16 := by
-    rw [← card_subgroupOf_of_le hFT]
+    rw [← toAConfig_aux_card hFT]
     exact hDF.card_right
   have hFne : F ≠ ⊥ := by
     intro hbot
@@ -472,7 +455,7 @@ private lemma card_normalizer_right {T : Sylow 2 K} {D F : Subgroup K} (hFT : F 
   have hxF : (x' : K) ∈ F := x'.2
   have hx1 : (x' : K) ≠ 1 := fun h => hx'1 (Subtype.ext h)
   have hx2 : orderOf (x' : K) = 2 := by
-    rw [orderOf_eq_two_iff_sq]
+    rw [orderOf_two_iff]
     exact ⟨sq_eq_one_of_mem_right hFT hDF hxF, hx1⟩
   let C : Subgroup K := Subgroup.centralizer ({(x' : K)} : Set K)
   have hCcard : Nat.card C = 64 := hcent (x' : K) hx2
@@ -481,7 +464,7 @@ private lemma card_normalizer_right {T : Sylow 2 K} {D F : Subgroup K} (hFT : F 
   have hstab : MulAction.stabilizer ↥(normalizer (F : Set K)) x' = C.subgroupOf
       (normalizer (F : Set K)) := stabilizer_normalizesSet x'
   have hstabCard : Nat.card (MulAction.stabilizer ↥(normalizer (F : Set K)) x') = 64 := by
-    rw [hstab, card_subgroupOf_of_le hCN]
+    rw [hstab, toAConfig_aux_card hCN]
     exact hCcard
   have horb : (MulAction.orbit ↥(normalizer (F : Set K)) x' : Set ↥F) = {y : ↥F | y ≠ 1} := by
     ext y
@@ -526,11 +509,11 @@ private lemma card_normalizer_T {T : Sylow 2 K} (hT : IsT ↥T) {D F : Subgroup 
   let TD : Subgroup ↥ND := (T : Subgroup K).subgroupOf ND
   let DD : Subgroup ↥ND := D.subgroupOf ND
   have hTDcard : Nat.card TD = 64 := by
-    rw [show Nat.card TD = Nat.card (T : Subgroup K) from card_subgroupOf_of_le hTND]
+    rw [show Nat.card TD = Nat.card (T : Subgroup K) from toAConfig_aux_card hTND]
     exact hT.card_eq
   have hDcard : Nat.card DD = 16 := by
-    rw [show Nat.card DD = Nat.card D from card_subgroupOf_of_le hDND,
-      ← card_subgroupOf_of_le hDT]
+    rw [show Nat.card DD = Nat.card D from toAConfig_aux_card hDND,
+      ← toAConfig_aux_card hDT]
     exact hDF.card_left
   have hDDTD : DD ≤ TD := Subgroup.subgroupOf_mono ND hDT
   let U : Subgroup (alternatingGroup (Fin 5)) := TD.map π
@@ -573,7 +556,7 @@ private lemma card_normalizer_T {T : Sylow 2 K} (hT : IsT ↥T) {D F : Subgroup 
   have hNND : Subgroup.normalizer (T : Set K) ≤ ND := hND
   have step1 : Nat.card ↥(normalizer (T : Set K)) =
       Nat.card ↥((Subgroup.normalizer (T : Set K)).subgroupOf ND) :=
-    (card_subgroupOf_of_le hNND).symm
+    (toAConfig_aux_card hNND).symm
   have step2 : Nat.card ↥((Subgroup.normalizer (T : Set K)).subgroupOf ND) =
       Nat.card ↥(Subgroup.normalizer (TD : Set ↥ND)) := by
     rw [hnormT]
@@ -602,7 +585,7 @@ private lemma card_sylow_normalizer_right {T : Sylow 2 K} {F : Subgroup K}
       (Subgroup.normalizer (T : Set K)).subgroupOf N :=
     (Subgroup.subgroupOf_normalizer_eq hTN).symm
   have hnormTNcard : Nat.card ↥(Subgroup.normalizer (TN : Set ↥N)) = 192 := by
-    rw [hnormTN, card_subgroupOf_of_le hNT, hNTcard]
+    rw [hnormTN, toAConfig_aux_card hNT, hNTcard]
   have hindex : (Subgroup.normalizer (TN : Set ↥N)).index = 5 := by
     rw [Subgroup.index_eq_card_div, hN, hnormTNcard]
   have hPcoe : ((T.subtype hTN : Sylow 2 ↥N) : Subgroup ↥N) = TN :=
@@ -622,8 +605,8 @@ private lemma subgroupOf_le_toPermHom_ker {T : Sylow 2 K} {D F : Subgroup K} (hF
   intro f hf
   rw [MonoidHom.mem_ker]
   have hFcard : Nat.card ↥(F.subgroupOf (normalizer (F : Set K))) = 16 := by
-    rw [card_subgroupOf_of_le (le_normalizer : F ≤ normalizer (F : Set K)),
-      ← card_subgroupOf_of_le hFT]
+    rw [toAConfig_aux_card (le_normalizer : F ≤ normalizer (F : Set K)),
+      ← toAConfig_aux_card hFT]
     exact hDF.card_right
   have hF2 : IsPGroup 2 ↥(F.subgroupOf (normalizer (F : Set K))) :=
     IsPGroup.of_card (n := 4) (by rw [hFcard]; norm_num)
@@ -671,13 +654,13 @@ private lemma card_ker_eq_mul_card_inf {T : Sylow 2 K} {N : Subgroup K}
     (Subgroup.subgroupOf_normalizer_eq hTN).symm
   have hRL : R ≤ L := hR.trans hL.ge
   have hLcard : Nat.card ↥L = 192 := by
-    rw [hL, card_subgroupOf_of_le hNT, hNTcard]
+    rw [hL, toAConfig_aux_card hNT, hNTcard]
   have hPcard : Nat.card ↥P = 64 := by
-    rw [show Nat.card ↥P = Nat.card ↥(T : Subgroup K) from card_subgroupOf_of_le hTN]
+    rw [show Nat.card ↥P = Nat.card ↥(T : Subgroup K) from toAConfig_aux_card hTN]
     exact hTcard
   have hPnorm : (P.subgroupOf L).Normal := Subgroup.normal_in_normalizer
   have hidx : (P.subgroupOf L).index = 3 := by
-    rw [Subgroup.index_eq_card_div, hLcard, card_subgroupOf_of_le le_normalizer, hPcard]
+    rw [Subgroup.index_eq_card_div, hLcard, toAConfig_aux_card le_normalizer, hPcard]
   have hdvd : (P.subgroupOf L).relIndex (R.subgroupOf L) ∣ 3 := by
     rw [← hidx]
     exact Subgroup.relIndex_dvd_index_of_normal (H := P.subgroupOf L) (K := R.subgroupOf L)
@@ -923,7 +906,7 @@ private lemma false_of_card_inf_eq_sixtyfour {T : Sylow 2 K} {Ng : Subgroup K}
     (hPcard : Nat.card ↥(R ⊓ (T : Subgroup K).subgroupOf Ng) = 64) : False := by
   classical
   have hTNcard : Nat.card ↥((T : Subgroup K).subgroupOf Ng) = 64 := by
-    rw [card_subgroupOf_of_le hTN]
+    rw [toAConfig_aux_card hTN]
     exact hT.card_eq
   have hPle : (T : Subgroup K).subgroupOf Ng ≤ R := by
     have hEq : R ⊓ (T : Subgroup K).subgroupOf Ng = (T : Subgroup K).subgroupOf Ng :=
@@ -965,10 +948,10 @@ private lemma toPermHom_ker_eq {T : Sylow 2 K} (hT : IsT ↥T) {D F : Subgroup K
     toPermHom_ker_le_normalizer_T hNT
   have hRnorm : R.Normal := MonoidHom.normal_ker _
   have hTNcard : Nat.card ↥TN = 64 := by
-    rw [show Nat.card ↥TN = Nat.card ↥(T : Subgroup K) from card_subgroupOf_of_le hTN]
+    rw [show Nat.card ↥TN = Nat.card ↥(T : Subgroup K) from toAConfig_aux_card hTN]
     exact hT.card_eq
   have hFcardN : Nat.card ↥(F.subgroupOf Ng) = 16 := by
-    rw [card_subgroupOf_of_le (le_normalizer : F ≤ Ng), ← card_subgroupOf_of_le hFT]
+    rw [toAConfig_aux_card (le_normalizer : F ≤ Ng), ← toAConfig_aux_card hFT]
     exact hDF.card_right
   have hFleTN : F.subgroupOf Ng ≤ TN := Subgroup.subgroupOf_mono Ng hFT
   have hFRTN : F.subgroupOf Ng ≤ R ⊓ TN := le_inf hFR hFleTN
@@ -1039,7 +1022,7 @@ theorem exists_alt5_of_normalizer_other_e16 (T : Sylow 2 K) (hT : IsT ↥T) {D F
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker, MonoidHom.comp_apply]
     exact MulEquiv.map_eq_one_iff e.permCongrHom
   have hFcard : Nat.card ↥(F.subgroupOf Ng) = 16 := by
-    rw [card_subgroupOf_of_le (le_normalizer : F ≤ Ng), ← card_subgroupOf_of_le hFT]
+    rw [toAConfig_aux_card (le_normalizer : F ≤ Ng), ← toAConfig_aux_card hFT]
     exact hDF.card_right
   have hrangeCard : Nat.card ↥ψ.range = 60 := by
     have h := Subgroup.card_ker_mul_card_range ψ

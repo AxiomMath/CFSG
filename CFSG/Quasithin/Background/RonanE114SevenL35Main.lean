@@ -18,7 +18,7 @@ open scoped MatrixGroups
 theorem l35OutSolvablePair : L35OutSolvablePair := by
   intro G _ _ T hSQ hFs hT hFT hP hTL
   set L := CFSG.generalizedFitting G with hL
-  have : Fact (Nat.Prime 5) := fact_prime_five
+  have : Fact (Nat.Prime 5) := CFSG.Foundations.fact_prime_five
   obtain ⟨e⟩ := E2P.Asc80.exists_equiv_psl3 (p := 5) hP
   have hnab : ∃ a b : ↥L, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := SecU1.L3I.exists_ne_comm_psl3 (p := 5)

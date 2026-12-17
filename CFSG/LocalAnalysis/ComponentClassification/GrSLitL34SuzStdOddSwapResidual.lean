@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Res
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedStdStandard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35HLambda
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.SylowAutomorphism
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -65,7 +66,7 @@ theorem map_conj_centralizerResidual_eq_of_l34SuzOdd
   set L : Subgroup G := HarrisLit.centralizerResidual A d with hL
   have hLperf : Group.IsPerfect ↥L := by
     rw [hL, HarrisLit.centralizerResidual]
-    exact HarrisLit.isPerfect_perfectResidual_map _
+    exact SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _
   have hLle : L ≤ A ⊓ centralizer ({d} : Set G) := by
     rw [hL]
     exact HarrisLit.centralizerResidual_le

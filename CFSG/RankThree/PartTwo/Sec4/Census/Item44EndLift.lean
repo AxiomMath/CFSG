@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.A3ComponentsBasic
 import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,25 +21,10 @@ open scoped Matrix
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem odd_card_of_forall_odd_orderOf {H : Type*} [Group H] [Finite H]
-    (h : ∀ x : H, Odd (orderOf x)) : Odd (Nat.card H) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  have := h x
-  rw [hx] at this
-  exact (Nat.not_odd_iff_even.mpr even_two) this
-
 theorem coprime_two_card_ker_mk' :
     Nat.Coprime 2 (Nat.card (QuotientGroup.mk' (oddCore G)).ker) := by
   rw [QuotientGroup.ker_mk']
-  exact Nat.coprime_two_left.mpr (CFSG.ABGDGroups.odd_card_oddCore G)
-
-theorem odd_orderOf_of_mem_oddCore' {o : G} (ho : o ∈ oddCore G) : Odd (orderOf o) := by
-  have h := orderOf_dvd_natCard (⟨o, ho⟩ : oddCore G)
-  rw [Subgroup.orderOf_mk] at h
-  exact (CFSG.ABGDGroups.odd_card_oddCore G).of_dvd_nat h
+  exact Nat.coprime_two_left.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G)
 
 theorem exists_lift_two (Q : Subgroup (G ⧸ oddCore G)) (hQ : IsPGroup 2 Q) :
     ∃ R : Subgroup G, R.map (QuotientGroup.mk' (oddCore G)) = Q ∧
@@ -203,7 +189,7 @@ theorem le_center_of_perfect_lift {H : Type*} [Group H] {ρ : G →* H}
       have h1 : orderOf (ρM m) ∣ orderOf m := orderOf_map_dvd ρM m
       have h2 : Odd (orderOf m) := by
         rw [← Subgroup.orderOf_coe]
-        exact odd_orderOf_of_mem_oddCore' hm
+        exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hm
       rw [← Subgroup.orderOf_coe]
       exact h2.of_dvd_nat h1
     have hbot := hodd N₁ hN₁n hN₁odd
@@ -346,7 +332,7 @@ theorem pairBound (hp5 : 5 ≤ p) {ρ : G →* GL (Fin 4) (ZMod p)}
     have h1 : orderOf (ρ o) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hoo])
     have h2 : orderOf (ρ o) ∣ orderOf o := orderOf_map_dvd ρ o
     have h3 : orderOf (ρ o) = 1 := Nat.eq_one_of_dvd_coprimes
-      (Nat.coprime_two_left.mpr (odd_orderOf_of_mem_oddCore' hoO)) h1 h2
+      (Nat.coprime_two_left.mpr (OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hoO)) h1 h2
     rw [hzo, orderOf_eq_one_iff.mp h3, one_mul]
   have hsq : ∀ {x : G ⧸ oddCore G} {r : G}, r ∈ R → π r = x → (x * x = 1 ∨ x * x = z₀) →
       ((ρ r : Matrix (Fin 4) (Fin 4) (ZMod p)) * (ρ r : Matrix (Fin 4) (Fin 4) (ZMod p)) = 1 ∨

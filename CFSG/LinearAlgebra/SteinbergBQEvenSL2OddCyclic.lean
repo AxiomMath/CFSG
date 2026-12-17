@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public noncomputable section
 
@@ -10,12 +11,6 @@ namespace CFSG.LinearAlgebra.SteinbergBQ
 
 open Matrix
 open scoped MatrixGroups
-
-theorem mul_self_fin_two {R : Type*} [CommRing R] (A : Matrix (Fin 2) (Fin 2) R) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) R) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 theorem eq_one_of_scalar_charTwo {k : Type*} [Field k] [CharP k 2] {g : SL(2, k)}
     (h01 : (g : Matrix (Fin 2) (Fin 2) k) 0 1 = 0) (h10 : (g : Matrix (Fin 2) (Fin 2) k) 1 0 = 0)
@@ -73,7 +68,7 @@ theorem even_SL2_odd_prime_subgroups_cyclic {k : Type*} [Field k] [Finite k] [Ch
   have hv0 : v ≠ 0 := hv.2
   have hxv : M x *ᵥ v = μ • v := by
     have := hv.apply_eq_smul
-    rwa [Matrix.toLin'_apply] at this
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   set f := Matrix.toLin' (M x - μ • (1 : Matrix (Fin 2) (Fin 2) L)) with hfdef
   have hf0 : f ≠ 0 := by
     intro h0
@@ -93,7 +88,7 @@ theorem even_SL2_odd_prime_subgroups_cyclic {k : Type*} [Field k] [Finite k] [Ch
       simp
   have hker : LinearMap.ker f = Submodule.span L {v} := by
     have hvker : v ∈ LinearMap.ker f := by
-      rw [LinearMap.mem_ker, hfdef, Matrix.toLin'_apply, Matrix.sub_mulVec, hxv,
+      rw [LinearMap.mem_ker, hfdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, hxv,
         Matrix.smul_mulVec, Matrix.one_mulVec, sub_self]
     refine (Submodule.eq_of_le_of_finrank_le
       ((Submodule.span_singleton_le_iff_mem _ _).2 hvker) ?_).symm
@@ -114,7 +109,7 @@ theorem even_SL2_odd_prime_subgroups_cyclic {k : Type*} [Field k] [Finite k] [Ch
   have hline : ∀ g ∈ P, M g *ᵥ v = c g • v := by
     intro g hg
     have hmem : M g *ᵥ v ∈ LinearMap.ker f := by
-      rw [LinearMap.mem_ker, hfdef, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.mulVec_mulVec,
+      rw [LinearMap.mem_ker, hfdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.mulVec_mulVec,
         ← hMmul, ← hxc g hg, hMmul, ← Matrix.mulVec_mulVec, hxv, Matrix.mulVec_smul,
         Matrix.smul_mulVec, Matrix.one_mulVec, sub_self]
     rw [hker] at hmem

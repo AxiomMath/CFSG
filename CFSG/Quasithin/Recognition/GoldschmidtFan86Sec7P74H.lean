@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74N
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -40,11 +42,11 @@ theorem ballStab_four_nbr_eq_bot (h40 : Fan40 F) (hΞ : ∃ T : Track Γ G, InXi
     refine mem_ballStab.2 fun w hw => mem_ballStab.1 hg w ?_
     have := F.isTree.connected.dist_triangle (u := β) (v := a2) (w := w)
     omega
-  rcases eq_one_or_self_of_mem_zpowers (L.z_mul_self h5) hg1 with h | h
+  rcases mem_zpowers_involution (L.z_mul_self h5) hg1 with h | h
   · exact h
   · exfalso
     rw [h] at hg2
-    rcases eq_one_or_self_of_mem_zpowers (L.z_mul_self hv5) hg2 with h' | h'
+    rcases mem_zpowers_involution (L.z_mul_self hv5) hg2 with h' | h'
     · exact L.z_ne_one h5 h'
     · exact hne (h71c.z_injective h5 hv5 h').symm
 

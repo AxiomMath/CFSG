@@ -1,12 +1,14 @@
 module
 
 public import Certificates.Data.HePresCheck
-public import CFSG.Certificates.Kernel.CosetJ.ModelSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.JsonGz
 import CFSG.Certificates.Kernel.Common.Repo
 import all Certificates.Data.HePresData
 import all Certificates.Data.HePresCheck
+import CFSG.Certificates.Kernel.CosetJ.ModelKS
+public import CFSG.Certificates.Kernel.Misc.Coset.PG
+public import Certificates.Data.Kernel.CosetJ.Model
 
 #kc_repo #kc_json CertificateChecks.KernelCosetJ.HeModel
   "Certificates/Kernel/CosetJ/data/hemodel.json" 7868 2565357447463072950
@@ -29,16 +31,16 @@ theorem kE : modelK 64 8 (hePiEArrs.toList.map Array.toList) IE RE = true := by 
 theorem kF : modelK 64 8 (hePiFArrs.toList.map Array.toList) IF RF = true := by quickRfl
 
 theorem modelC0 : modelCheck 32 (hePiCArrs false) hePiRelsC = true :=
-  modelK_sound (by rw [relsC_eq]; exact kC0)
+  CFSG.KC.CosetJ.ModelKS.modelCheck_of_modelK (by rw [relsC_eq]; exact kC0)
 
 theorem modelC1 : modelCheck 32 (hePiCArrs true) hePiRelsC = true :=
-  modelK_sound (by rw [relsC_eq]; exact kC1)
+  CFSG.KC.CosetJ.ModelKS.modelCheck_of_modelK (by rw [relsC_eq]; exact kC1)
 
 theorem modelE : modelCheck 64 hePiEArrs hePiRelsE = true :=
-  modelK_sound (by rw [relsE_eq]; exact kE)
+  CFSG.KC.CosetJ.ModelKS.modelCheck_of_modelK (by rw [relsE_eq]; exact kE)
 
 theorem modelF : modelCheck 64 hePiFArrs hePiRelsF = true :=
-  modelK_sound (by rw [relsF_eq]; exact kF)
+  CFSG.KC.CosetJ.ModelKS.modelCheck_of_modelK (by rw [relsF_eq]; exact kF)
 
 end CertificateChecks.KernelCosetJ.HeModel
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,11 +38,6 @@ theorem eq_one_of_mem_of_coprime {p : ℕ} {H : Subgroup X} (hH : IsPGroup p H) 
   have hk' : x ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
   exact orderOf_eq_one_iff.mp ((hcop.pow_right k).eq_one_of_dvd (orderOf_dvd_of_pow_eq_one hk'))
 
-theorem exists_pow_prime_pow_eq_one_of_mem {p : ℕ} {H : Subgroup X} (hH : IsPGroup p H) {x : X}
-    (hx : x ∈ H) : ∃ k, x ^ p ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hH ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 theorem isPGroup_of_forall_coprime_eq_one [Finite X] {p : ℕ} (hp : p.Prime) (K : Subgroup X)
     (h : ∀ x ∈ K, (orderOf x).Coprime p → x = 1) : IsPGroup p K := by
   intro y
@@ -52,28 +49,6 @@ theorem isPGroup_of_forall_coprime_eq_one [Finite X] {p : ℕ} (hp : p.Prime) (K
   rw [orderOf_pow_of_dvd (pow_ne_zero _ hp.ne_zero) (hord ▸ dvd_mul_right _ _), hord,
     Nat.mul_div_cancel_left _ (pow_pos hp.pos _)]
   exact ((Nat.Prime.coprime_iff_not_dvd hp).mpr hm).symm
-
-theorem commutatorElement_mem_centralizer_of_isCyclic {Z : Subgroup X} [Z.Normal]
-    (hZ : IsCyclic Z) (x y : X) : ⁅x, y⁆ ∈ Subgroup.centralizer (Z : Set X) := by
-  have hcomm : ∀ σ τ : MulAut Z, σ * τ = τ * σ := by
-    intro σ τ
-    obtain ⟨m, hm⟩ := MonoidHom.map_cyclic σ.toMonoidHom
-    obtain ⟨n, hn⟩ := MonoidHom.map_cyclic τ.toMonoidHom
-    have hm' : ∀ g, σ g = g ^ m := hm
-    have hn' : ∀ g, τ g = g ^ n := hn
-    apply MulEquiv.ext
-    intro z
-    change σ (τ z) = τ (σ z)
-    rw [hm', hn', hn', hm', ← zpow_mul, ← zpow_mul, mul_comm]
-  have hker : ⁅x, y⁆ ∈ (MulAut.conjNormal (H := Z)).ker := by
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  have h := congrArg (fun σ : MulAut Z => ((σ ⟨z, hz⟩ : Z) : X)) (MonoidHom.mem_ker.mp hker)
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h
-  rw [mul_inv_eq_iff_eq_mul] at h
-  exact h.symm
 
 theorem normal_sup_of_commutator_mem {L E : Subgroup X} [L.Normal]
     (h : ∀ g : X, ∀ e ∈ E, g * e * g⁻¹ * e⁻¹ ∈ L) : (L ⊔ E).Normal := by
@@ -110,7 +85,7 @@ theorem mem_centralizer_of_coprime [Finite X] {p : ℕ} {A B : Subgroup X} (hB :
   have hd := hdisp a ha
   have h1 := eq_one_of_conj_eq_mul_of_coprime (mul_inv_cancel_left a _).symm
     ((Subgroup.mem_centralizer_iff.mp hxB) _ hd).symm
-    (exists_pow_prime_pow_eq_one_of_mem hB hd) hx
+    (LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hB hd) hx
   rw [inv_mul_eq_one, eq_mul_inv_iff_mul_eq] at h1
   exact h1
 

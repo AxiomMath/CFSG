@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LcY
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LcCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LcFacts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 

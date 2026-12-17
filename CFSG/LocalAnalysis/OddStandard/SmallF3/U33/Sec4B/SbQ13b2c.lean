@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,7 +86,7 @@ theorem q13b_core (h : Q13Om t L S x₁ x₂ lam rho tau om) {f : G}
       centralizer ((ctxCO t tau x₁ x₂ rho : Subgroup G) : Set G) := ⟨hdCO, hd_cent⟩
   have hd_tau : d ∈ zpowers tau := by
     rwa [h.c11.CO_center] at hd_inf
-  have hd_cases : d = 1 ∨ d = tau := q13b_mem_zpowers_sq (q13a_tau_mul_self h) hd_tau
+  have hd_cases : d = 1 ∨ d = tau := CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (q13a_tau_mul_self h) hd_tau
   have hd2 : d * d = 1 := by
     rcases hd_cases with h1 | h1
     · rw [h1]; group

@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Shared.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 
 public section
 
@@ -30,7 +32,7 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48
 open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K hK)
 open CFSG.RankThree.Classical (unitaryDiagGL unitaryPermGL unitaryDiagGL_mem_gramSU
   unitaryPermGL_mem_gramSU)
-open CFSG.RankThree.PartTwo.Sec4.Item434Kit (WreathFacts vecElt baseA pow_val_add card_baseA)
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit (WreathFacts vecElt baseA card_baseA)
 open CFSG.RankThree.PartTwo.Sec8.Item812Res12 (sgnV)
 open CFSG.LieType.Universal.Unitary (SUid)
 
@@ -48,7 +50,7 @@ private theorem dg_add {u : Kˣ} (hu : u ^ 3 = 1) (e e' : Fin 4 → ZMod 3) :
   rw [Units.val_mul, coe_dg, coe_dg, coe_dg, Matrix.diagonal_mul_diagonal]
   congr 1
   funext i
-  rw [Pi.add_apply, pow_val_add hu, Units.val_mul]
+  rw [Pi.add_apply, pow_val_add_of_pow_three hu, Units.val_mul]
 
 private theorem dg_zero (u : Kˣ) : dg u 0 = 1 := by
   apply Units.ext
@@ -175,25 +177,6 @@ private theorem conj_tauSU {u : Kˣ} (hu : u ^ 3 = 1) (π : Equiv.Perm (Fin 4))
   simp only [toAdd_ofAdd, h]
 
 
-private theorem vec_sum : ∀ v : Fin 3 → ZMod 3,
-    (v 0).val • (Pi.single 0 1 : Fin 3 → ZMod 3) + (v 1).val • (Pi.single 1 1 : Fin 3 → ZMod 3) +
-      (v 2).val • (Pi.single 2 1 : Fin 3 → ZMod 3) = v := by
-  decide
-
-private theorem vecElt_tau {H : Type} [Group H] (τ : Multiplicative (Fin 3 → ZMod 3) →* H)
-    (v : Fin 3 → ZMod 3) :
-    vecElt (fun i => τ (Multiplicative.ofAdd (Pi.single i 1))) v =
-      τ (Multiplicative.ofAdd v) := by
-  have e : ∀ (i : Fin 3) (n : ℕ), τ (Multiplicative.ofAdd (Pi.single i 1)) ^ n =
-      τ (Multiplicative.ofAdd (n • (Pi.single i 1 : Fin 3 → ZMod 3))) := by
-    intro i n
-    rw [ofAdd_nsmul, map_pow]
-  simp only [vecElt]
-  rw [e, e, e, ← map_mul, ← map_mul]
-  congr 1
-  apply Multiplicative.toAdd.injective
-  simpa only [toAdd_mul, toAdd_ofAdd] using vec_sum v
-
 private theorem three_smul_single (i : Fin 3) : 3 • (Pi.single i 1 : Fin 3 → ZMod 3) = 0 := by
   revert i
   decide
@@ -209,7 +192,7 @@ private theorem wreathFacts_of_tau {H : Type} [Group H]
     rw [← map_pow, ← ofAdd_nsmul, three_smul_single, ofAdd_zero, map_one]
   comm_z i j := (Commute.all _ _).map τ
   inj v hv := by
-    rw [vecElt_tau] at hv
+    rw [Sec4.RonanK432.vecElt_tau] at hv
     have h1 : τ (Multiplicative.ofAdd v) = τ 1 := by rw [map_one]; exact hv
     exact ofAdd_eq_one.mp (hτ h1)
   pow_t := hw3
@@ -232,7 +215,7 @@ private theorem wreathFacts_of_tau {H : Type} [Group H]
     rw [e] at h
     exact h
   t_ne v hv := by
-    rw [vecElt_tau] at hv
+    rw [Sec4.RonanK432.vecElt_tau] at hv
     exact hne v hv
 
 
@@ -251,7 +234,7 @@ private theorem tauSU_ne_permT {u : Kˣ} (hu : u ^ 3 = 1) (v : Fin 3 → ZMod 3)
   intro h
   have h1 := congrArg (fun g : SU4 => ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) 1 3) h
   change (Matrix.diagonal _ : Matrix (Fin 4) (Fin 4) K) 1 3 = (permT.permMatrix K) 1 3 at h1
-  rw [Matrix.diagonal_apply_ne _ (by decide), CFSG.RankThree.Classical.permMatrix_apply',
+  rw [Matrix.diagonal_apply_ne _ (by decide), permMatrix_apply,
     ite_eq_left (by decide)] at h1
   exact zero_ne_one h1
 
@@ -275,7 +258,7 @@ private theorem conjSignModel_SU4 : ConjSignModel SU4 := by
   have hf := wreathFacts_of_tau (tauSU hu3) hτ permT_pow_three
     (fun v => conj_tauSU hu3 permT sign_permT v _ (lin4_rot v)) (tauSU_ne_permT hu3)
   refine ⟨_, permSU permT sign_permT, permSU permS sign_permS, hf, fun w => ?_, fun E hE => ?_⟩
-  · rw [vecElt_tau, vecElt_tau]
+  · rw [Sec4.RonanK432.vecElt_tau, Sec4.RonanK432.vecElt_tau]
     exact conj_tauSU hu3 permS sign_permS w _ (lin4_sgnV w)
   · obtain ⟨g, hg⟩ := exists_map_conj_Dstd hE.1 hE.2
     exact ⟨g, by rw [baseA_tau_eq_Dstd hu3 hf]; exact hg⟩

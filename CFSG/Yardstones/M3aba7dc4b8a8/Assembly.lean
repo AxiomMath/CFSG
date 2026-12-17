@@ -16,6 +16,7 @@ public import CFSG.LargeExtraspecial.AS35WFinal
 public import CFSG.LargeExtraspecial.AS35WRMain
 public import CFSG.LargeExtraspecial.S14C12Lit
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -90,7 +91,7 @@ theorem lc_gl_gf2_recognition_rank_four_of_yardstones_legacy
   suffices hlist : GF2TypeList G from
     QTFaithfulEmptyTauCeti.inCatalog_of_catalog G (catalog_of_gf2TypeList hlist)
   obtain ⟨M, hMmax, hsymp, B, hB, hBM⟩ := hgf2
-  have hchar' : IsCharacteristicPType G 2 := CFSG.GH74.isCharTwoType_iff.mp hchar
+  have hchar' : IsCharacteristicPType G 2 := Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar
   have he' : 4 ≤ twoLocalOddRank G := by
     rw [CFSG.RankThree.GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank]
     exact he

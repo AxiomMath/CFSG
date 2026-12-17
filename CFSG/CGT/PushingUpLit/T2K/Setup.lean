@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.CGT.PushingUpLit.BlocksCommuteDefs
 public import CFSG.CGT.PushingUpLit.SixThreeShort
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -25,19 +26,6 @@ namespace NatBlock
 
 variable {L : Subgroup G} {n : ℕ}
 
-theorem exists_four (hn : 2 ≤ n) : ∃ s : Finset (GaloisField 2 n), s.card = 4 := by
-  let _ : Fintype (GaloisField 2 n) := Fintype.ofFinite _
-  have hcard : Fintype.card (GaloisField 2 n) = 2 ^ n := by
-    rw [Fintype.card_eq_nat_card]
-    exact GaloisField.card 2 n (by omega)
-  have h2 : 4 ≤ Fintype.card (GaloisField 2 n) := by
-    rw [hcard]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq
-    (s := (Finset.univ : Finset (GaloisField 2 n))) (n := 4) (by simpa using h2)
-  exact ⟨t, ht⟩
-
 theorem perfect (h : NatBlock L n) : ⁅L, L⁆ = L := by
   classical
   obtain ⟨φ, -⟩ := h.nat
@@ -58,7 +46,7 @@ theorem perfect (h : NatBlock L n) : ⁅L, L⁆ = L := by
       rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
     have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
       CFSG.LinearGroups.special_linear_isPerfect (K := GaloisField 2 n) (n := 2) le_rfl
-        (Or.inr (exists_four h.two_le))
+        (Or.inr (exists_finset_card_four_galoisField h.two_le))
     have hCm : C.map φ' = ⊤ := by
       rw [hC, commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ hφs]
       exact Group.IsPerfect.commutator_eq_top
@@ -117,7 +105,7 @@ theorem nonempty_natData (h : NatBlock L n) : Nonempty (NatData L n) := by
     hψs.comp eU.symm.surjective, ?_, ?_⟩⟩
   · intro l
     show φ (QuotientGroup.mk l) = 1 ↔ _
-    rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, oTwoIn_eq_map]
+    rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, ThreeFromEight.oTwoIn_eq_map]
     exact (Subgroup.mem_map_iff_mem L.subtype_injective).symm
   · intro v
     have hv : (((eU.symm v : ↥(shortU ↥L)) : ↥L) : G) = (v : G) := by
@@ -164,20 +152,12 @@ namespace NatData
 
 variable {L : Subgroup G} {n : ℕ}
 
-theorem eq_one_of_forall_mulVec {F : Type} [Field F]
-    {g : Matrix.SpecialLinearGroup (Fin 2) F}
-    (h : ∀ v : Fin 2 → F, (g : Matrix (Fin 2) (Fin 2) F).mulVec v = v) : g = 1 := by
-  apply Subtype.ext
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
-
 omit [Finite G] in
 theorem mem_oTwoIn_of_centralizes (D : NatData L n) {l : G} (hl : l ∈ L)
     (h : ∀ v ∈ blockU L, l * v * l⁻¹ = v) :
     l ∈ oTwoIn L := by
   have h1 : D.φ ⟨l, hl⟩ = 1 := by
-    apply eq_one_of_forall_mulVec
+    apply QuasithinUnique.Lin2.sl2_eq_one_of_fix
     intro w
     obtain ⟨v, hv⟩ := D.ψ_surj (Multiplicative.ofAdd w)
     have hlv : l * (v : G) * l⁻¹ ∈ blockU L := conj_mem_blockU (Subgroup.le_normalizer hl) v.2
@@ -202,7 +182,7 @@ theorem inf_centralizer_blockU (h : NatBlock L n) :
     have := Subgroup.mem_centralizer_iff.1 hl.2 v hv
     rw [← this, mul_inv_cancel_right]
   · intro r hr
-    refine Subgroup.mem_inf.2 ⟨oTwoIn_le L hr, Subgroup.mem_centralizer_iff.2 fun v hv => ?_⟩
+    refine Subgroup.mem_inf.2 ⟨SixThree.oTwoIn_le L hr, Subgroup.mem_centralizer_iff.2 fun v hv => ?_⟩
     exact blockU_comm_of_short h.short v hv r hr
 
 theorem blockU_comm (h : NatBlock L n) : ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a :=

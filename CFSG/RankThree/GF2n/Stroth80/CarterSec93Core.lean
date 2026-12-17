@@ -27,7 +27,7 @@ theorem isPGroup_LB_of_ctx (hc : Ctx M Q Z B) : IsPGroup 2 ↥(LB M Q B) := by
   have hB : IsZConjugate Z B := hc.conj
   have hQB : IsPGroup 2 ↥(QB B) := hB.isPGroup_QB hc.hyp
   have hQBM : IsPGroup 2 ↥(QB B ⊓ M) := hQB.to_inf_left
-  have hQ : IsPGroup 2 ↥Q := isPGroup_Q' hc.hyp
+  have hQ : IsPGroup 2 ↥Q := isPGroup_Q hc.hyp
   have hnorm : (QB B ⊓ M) ≤ Subgroup.normalizer (Q : Set G) :=
     inf_le_right.trans hc.hyp.Q_normal.2
   change IsPGroup 2 ↥(Q ⊔ (QB B ⊓ M))

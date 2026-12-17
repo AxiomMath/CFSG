@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.SporSch.TabSum
 import CFSG.Certificates.Kernel.SporSch.TabChainLv
 public import CFSG.Certificates.Kernel.Spor.RawOrbSound
 public import CFSG.Certificates.Kernel.SporSch.PairClTDefs
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -38,9 +39,6 @@ theorem nfPtT_sound {w kS nb BP NS CH NR NL NT BT NQ BQ : Nat} {PS PSI LR Ts LT 
       RepF n (nfPtT w NR NL LT PT nb F) (nfElt n S base (nfArr nb F)) :=
   Tab.nfPtT_spec hT.1 hT.2.1 hT.2.2.1 hT.2.2.2.1 hT.2.2.2.2.1 hF
 
-theorem strictB_val (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem RepF.lt {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (h : RepF n f g) {x : Nat} (hx : x < n) :
     f x < n := by
   rw [h x hx]
@@ -59,16 +57,8 @@ theorem RepF.congr {f : Nat → Nat} {g g' : Equiv.Perm (Fin n)} (h : RepF n f g
     RepF n f g' :=
   e ▸ h
 
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  simpa [Nat.blt_eq] using h
-
-theorem blt_false {a b : Nat} (h : ¬a < b) : Nat.blt a b = false := by
-  cases h' : Nat.blt a b
-  · rfl
-  · exact absurd (by simpa [Nat.blt_eq] using h') h
-
 theorem powF_succ (f : Nat → Nat) (e x : Nat) : powF f (e + 1) x = f (powF f e x) :=
-  strictN_val _ _
+  QMdlK.strictN_q _ _
 
 theorem RepF.powF {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (h : RepF n f g) :
     ∀ e, RepF n (CFSG.KS.SporSch.powF f e) (g ^ e)
@@ -184,9 +174,9 @@ theorem scanAt_eq (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {X Z : Na
       orderOf (z ^ 2 * eltOf S base (nfX 4 (X i)) * z) = 9 then 1 else 0 := by
   unfold scanAt
   by_cases hi : i < c
-  · rw [blt_true hi]
+  · rw [blt_t hi]
     change strictN (nfX 4 (X i)) _ = _
-    rw [strictN_val]
+    rw [QMdlK.strictN_q]
     have hR := (nfPtT4 hT (hV hi)).2
     have hEi := hE hi
     have h1 : RepF n (fun b => nfPtT w NR NL LT PT (nat_lit 4) (nfX 4 (X i)) (Z b))
@@ -207,9 +197,9 @@ theorem invAt_spec (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {X : Nat
       eltOf (n := n) S base (nfX 4 (X i)) ∈ H) :
     nfValidK 4 LR (nfX 4 (X i)) = true ∧ orderOf (eltOf (n := n) S base (nfX 4 (X i))) = 2 := by
   unfold invAt at h
-  rw [blt_true hi] at h
+  rw [blt_t hi] at h
   change strictB (nfX 4 (X i)) _ = true at h
-  rw [strictB_val, bAnd_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hR := nfPtT4 hT h1
   exact ⟨h1, (ordPL_iff hH hbs hR.2 (hE hR.1) Nat.prime_two).1 h2⟩
@@ -220,7 +210,7 @@ theorem bind_spec {F P : Nat} (hF : nfValidK 4 LR F = true)
   intro x hx
   have h1 := h x hx
   unfold bindAt at h1
-  rw [blt_true hx] at h1
+  rw [blt_t hx] at h1
   rw [Nat.eq_of_beq_eq_true h1]
   exact (nfPtT4 hT hF).2 x hx
 
@@ -229,3 +219,28 @@ end Checks
 end CFSG.KS.SporSch
 
 end
+
+namespace CertificateChecks.KernelSporSch.PHSCount
+open CFSG.KS
+open CFSG.KS.SporSch
+set_option maxRecDepth 400000
+
+public theorem chunk_sum (m B : Nat) (f V : Nat → Nat)
+    (h : ∀ q < m, sumN B (fun j => f (Nat.add (Nat.mul q B) j)) = V q) :
+    sumN (m * B) f = sumN m V := by
+  rw [sumN_mul, sumN_eq, sumN_eq]
+  exact congrArg List.sum (List.map_congr_left fun q hq => h q (List.mem_range.1 hq))
+
+end CertificateChecks.KernelSporSch.PHSCount
+
+namespace CertificateChecks.KernelHeLoc.FiveL
+open CFSG.KS
+open CFSG.KS.SporSch
+open scoped commutatorElement
+set_option maxRecDepth 400000
+
+public theorem eqOnL_symm {l : List Nat} {f g : Nat → Nat} (h : eqOnL l f g = true) :
+    eqOnL l g f = true :=
+  (eqOnL_iff _ _ _).2 fun b hb => ((eqOnL_iff _ _ _).1 h b hb).symm
+
+end CertificateChecks.KernelHeLoc.FiveL

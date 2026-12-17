@@ -33,7 +33,7 @@ theorem pPrimeCore_eq_bot (h : BlockData X) : pPrimeCore 2 X = ⊥ :=
     (MonoidHom.id X) Function.surjective_id
 
 theorem fusionZStar_eq (h : BlockData X) : Open.fusionZStar X = center X :=
-  fusionZStar_eq_center_of_pPrimeCore_eq_bot h.pPrimeCore_eq_bot
+  N36.fusionZStar_eq_center h.pPrimeCore_eq_bot
 
 omit [Finite X] in
 theorem even_card_center (h : BlockData X) : Even (Nat.card ↥(center X)) := by
@@ -43,7 +43,7 @@ theorem even_card_center (h : BlockData X) : Even (Nat.card ↥(center X)) := by
 
 theorem classBShape (h : BlockData X) : ClassBShape X := by
   obtain ⟨τ, n, hm, hs⟩ := h.shape
-  exact ⟨τ, n, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+  exact ⟨τ, n, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq h.fusionZStar_eq).symm hm, hs⟩
 
 theorem ordProj_eq (h : BlockData X) :
@@ -60,7 +60,7 @@ theorem ordProj_eq (h : BlockData X) :
       (RankThree.PerfectCover.hopfMultiplierEquivGriess (X ⧸ center X)).symm.toEquiv
   have hdvd : Nat.card ↥(center X) ∣
       Nat.card (Open.griessHopfMultiplier (X ⧸ center X)) :=
-    Center47.card_center_dvd_card_griessHopfMultiplier h.quasisimple
+    SmallF3.Omega.l34g_card_center_dvd_hopf h.quasisimple
   have hfac : (Nat.card ↥(center X)).factorization 2 =
       (Nat.card (Open.griessHopfMultiplier (X ⧸ center X))).factorization 2 := by
     refine le_antisymm ?_ ?_

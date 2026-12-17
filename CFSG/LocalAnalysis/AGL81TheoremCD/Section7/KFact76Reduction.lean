@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section7.KFact76ReductionTools
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transfer
 import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +30,7 @@ theorem zpowers_normal_of_no_component {G : Type} [Group G] [Finite G]
   have hlayer : CFSG.layer H = ⊥ := by
     apply sSup_eq_bot.mpr
     intro K hK
-    exact (hno _ (Item432Proof.isComponent_map_subtype hK) (Subgroup.map_subtype_le K)).elim
+    exact (hno _ (GH74.GLS.Stage2.Bender.Thm2.L102.isComponent_map_subtype hK) (Subgroup.map_subtype_le K)).elim
   have hcore : CFSG.pPrimeCore 3 H = ⊥ := by
     have hsub : ((CFSG.pPrimeCore 3 H).map H.subtype).IsSubnormal :=
       (CFSG.pPrimeCore_normal (p := 3) (G := H)).isSubnormal.trans'
@@ -41,7 +43,7 @@ theorem zpowers_normal_of_no_component {G : Type} [Group G] [Finite G]
     exact Subgroup.map_injective H.subtype_injective (by rw [hle, Subgroup.map_bot])
   have hchar := CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot H 3 hcore hlayer
   set O₃ := (CFSG.pCore 3 H).map H.subtype with hO₃
-  have hO₃n : O₃.Normal := Item432Proof.map_subtype_normal_of_characteristic (CFSG.pCore 3 H)
+  have hO₃n : O₃.Normal := map_normal_of_characteristic (CFSG.pCore 3 H)
   have hO₃p : IsPGroup 3 O₃ := (CFSG.pCore_isPGroup (p := 3) (G := H)).map _
   have hZp : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
   have hsup : IsPGroup 3 (Z ⊔ O₃ : Subgroup G) := hZp.to_sup_of_normal_right hO₃p
@@ -78,7 +80,7 @@ theorem pRank_fixed_le_two_of_not_mem {G : Type} [Group G] [Finite G] {H L : Sub
     rintro _ ⟨e, he, rfl⟩
     have h0 : L.normalizerMonoidHom ⟨z, hzN⟩ e = e := hEC he
     have h1 : z * (e : G) * z⁻¹ = e := by
-      rw [← normalizerMonoidHom_apply_coe hzN e, h0]
+      rw [← StandardType.GGRootNorm.coe_normalizerMonoidHom hzN e, h0]
     calc (e : G) * z = z * e * z⁻¹ * z := by rw [h1]
       _ = z * e := by group
   have h : CFSG.Open.pRank 3 C + 1 ≤ CFSG.Open.pRank 3 H :=
@@ -111,7 +113,7 @@ theorem kFact76RankThree_of_rows (hrow : Rows76RankThree) : KFact76RankThree := 
       rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
       intro l hl
       have h2 := congrArg (fun τ : MulAut L => ((τ ⟨l, hl⟩ : L) : Y)) h1
-      simp only [hσ, normalizerMonoidHom_apply_coe, MulAut.one_apply] at h2
+      simp only [hσ, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply] at h2
       calc l * z = z * l * z⁻¹ * z := by rw [h2]
         _ = z * l := by group
     have hwcσ : RonanK432.AutWeaklyClosed σ := fun x hx =>
@@ -136,7 +138,7 @@ theorem kFact76RankThree_of_rows (hrow : Rows76RankThree) : KFact76RankThree := 
         exact (Subgroup.mem_normalizer_iff.mp this x).mp hx⟩
       have hHL : H = L := le_antisymm (Subgroup.normalClosure_le_normal hZL) hLH
       have hσb : σ = MulAut.conj (⟨z, hzL⟩ : L) :=
-        Item432Proof.normalizerMonoidHom_eq_conj ⟨z, hzL⟩
+        normalizerMonoidHom_eq_conj ⟨z, hzL⟩
       have hb3 : (⟨z, hzL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hz3)
       obtain ⟨hs, hc⟩ := isSimpleGroup_of_listRow76 hL.1 hZ3 hrowL.1 hb3
         (by rw [← hσb]; exact hσ1) (by rw [← hσb]; exact hwcσ)

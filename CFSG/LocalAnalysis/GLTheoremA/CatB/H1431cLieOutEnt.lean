@@ -15,7 +15,6 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevall
   CFSG.RankThree.Chevalley CFSG.RankThree.LocalRank CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Dickson.Sec6.I923
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv)
 open scoped commutatorElement
 
 variable {T : TauCeti.CFSGIndex → Prop}
@@ -38,7 +37,7 @@ theorem typeLayer_entrywise {τ : Tag} {K : Type} [Field K] [Finite K] (σ : K �
     (Subgroup.subgroupOfEquivOfLe hJC).trans eJ.symm
   have : IsSimpleGroup ↥S := e.isSimpleGroup
   refine typeLayer_of_simple_normal_comm _ S ?_ ?_ inferInstance ?_ fun h =>
-    hG (catalogIs_of_mulEquiv e h)
+    hG (ys03_catalogIs_of_mulEquiv e h)
   · rw [fixSubgroup_entrywiseAdjointAut]
     intro x hx
     exact Subgroup.mem_subgroupOf.2 (hJΓ (Subgroup.mem_subgroupOf.1 hx))

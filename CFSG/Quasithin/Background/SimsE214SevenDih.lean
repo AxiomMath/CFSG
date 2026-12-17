@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.SimsE214SevenSec
 public import CFSG.Quasithin.Background.SmithB45SzNat
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -11,26 +17,6 @@ namespace E214S
 
 open CFSG.Quasithin CFSG.Quasithin.B45Sz CFSG.QuasithinUnique.Setup.SL2Modules
   CFSG.QuasithinUnique.Setup.Layer CFSG.QuasithinUnique.Setup.Layer.Actor
-
-theorem eq_zero_or_one_of_card_two {D : Type*} [Field D] [Finite D] (hD : Nat.card D = 2)
-    (x : D) : x = 0 ∨ x = 1 := by
-  classical
-  by_contra hx
-  push Not at hx
-  have := Fintype.ofFinite D
-  have h3 : ({0, 1, x} : Finset D).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [hx.1.symm]), Finset.card_pair (Ne.symm hx.2)]
-  have h4 := Finset.card_le_univ ({0, 1, x} : Finset D)
-  rw [h3, ← Nat.card_eq_fintype_card, hD] at h4
-  omega
-
-theorem eq_of_add_eq_zero_zmod {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] {x y : W}
-    (h : x + y = 0) : x = y := by
-  have hyy : y + y = 0 := by
-    rw [← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 by decide, zero_smul]
-  calc x = x + (y + y) := by rw [hyy, add_zero]
-    _ = (x + y) + y := (add_assoc _ _ _).symm
-    _ = y := by rw [h, zero_add]
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
@@ -84,7 +70,7 @@ theorem Sec.isNaturalSection_of_dih5 {I P Z J : Subgroup Γ} (hS : Sec I P Z J)
   have hW16 : Nat.card W = 16 := hWQ.trans hcard
   have : Nontrivial W := Finite.one_lt_card_iff_nontrivial.mp (by rw [hW16]; norm_num)
   have : Fact (repOfG π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOfG π)).mpr ⟨inferInstance, hirrW⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOfG π)).mpr ⟨inferInstance, hirrW⟩⟩
   set R := repOfG π with hR
   have hfinD : Finite (EndRing R) := finite_endRing R
   let ω : Module.End (ZMod 2) W :=
@@ -134,13 +120,13 @@ theorem Sec.isNaturalSection_of_dih5 {I P Z J : Subgroup Γ} (hS : Sec I P Z J)
   ·
     exfalso
     have hD2 : Nat.card (EndRing R) = 2 := by rw [hDcard, h1, pow_one]
-    rcases eq_zero_or_one_of_card_two hD2 ψω with h0 | h0
+    rcases eq_zero_or_eq_one_of_natCard_two hD2 ψω with h0 | h0
     ·
       have hω0 : ∀ v, π (DihedralGroup.r 1) v = π (DihedralGroup.r (-1)) v := by
         intro v
         have h := congrFun hψω v
         rw [h0, LinearMap.zero_apply, hωapp] at h
-        exact eq_of_add_eq_zero_zmod h.symm
+        exact eq_of_add_eq_zero_V h.symm
       have h3 := hπinj (LinearEquiv.ext hω0)
       exact absurd (DihedralGroup.r.inj h3) (by decide)
     ·
@@ -237,7 +223,7 @@ theorem Sec.isNaturalSection_of_dih5 {I P Z J : Subgroup Γ} (hS : Sec I P Z J)
     · ext u
       rw [MonoidHom.mem_ker, hψ, ← ofAdd_zero, Multiplicative.ofAdd.apply_eq_iff_eq,
         ← map_zero b.equivFun, b.equivFun.injective.eq_iff, ← toAdd_one,
-        Multiplicative.toAdd.apply_eq_iff_eq, MulEquiv.map_eq_one_iff, Sec.mk_eq_one_iff,
+        Multiplicative.toAdd.apply_eq_iff_eq, MulEquiv.map_eq_one_iff, StandardType.FrameRoute.FS81.quot_eq_one_iff,
         Subgroup.mem_subgroupOf]
     · intro i u v huv
       have hv : v = ⟨(i : Γ) * u * (i : Γ)⁻¹,

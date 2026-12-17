@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Parrott.ExtraspecialJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

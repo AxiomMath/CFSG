@@ -2,17 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.LocalBalance
-
-theorem card_of_catalogIs_u4two {S : Type} [Group S] (h : catalogIs S S9.isU4two) :
-    Nat.card S = 25920 := by
-  obtain ⟨e⟩ := bridge_u4two h
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Multipliers.U42.card_PSp43]
 
 theorem card_le_card_range_of_ker_le {J A B : Type} [Group J] [Group A] [Group B] [Finite J]
     (Φ : J →* A) (Ψ : J →* B) (hΨ : Function.Surjective Ψ) (hker : Φ.ker ≤ Ψ.ker) :
@@ -31,11 +28,6 @@ theorem card_le_card_range_of_ker_le {J A B : Type} [Group J] [Group A] [Group B
     _ = Nat.card Φ.ker * Nat.card Φ.range := h1.symm
     _ ≤ Nat.card Ψ.ker * Nat.card Φ.range := Nat.mul_le_mul_right _ hle
 
-theorem mulAut_mul_conj_mul_inv {Q : Type} [Group Q] (φ : MulAut Q) (g : Q) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
 theorem conj_central_mul {Q : Type} [Group Q] {c : Q} (hc : c ∈ Subgroup.center Q) (g : Q) :
     MulAut.conj (c * g) = MulAut.conj g := by
   ext x
@@ -44,14 +36,6 @@ theorem conj_central_mul {Q : Type} [Group Q] {c : Q} (hc : c ∈ Subgroup.cente
   calc c * g * x * (g⁻¹ * c⁻¹) = c * (g * x * g⁻¹) * c⁻¹ := by group
     _ = (g * x * g⁻¹) * c * c⁻¹ := by rw [← hcx]
     _ = g * x * g⁻¹ := by group
-
-theorem aut_mem_center {Q : Type} [Group Q] (v : MulAut Q) {z : Q} (hz : z ∈ Subgroup.center Q) :
-    v z ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro h
-  obtain ⟨h', rfl⟩ := v.surjective h
-  have := congrArg v (hz h')
-  simpa [map_mul] using this
 
 theorem innerAut_mulEquiv_quot (Q : Type) [Group Q] :
     Nonempty (Q ⧸ Subgroup.center Q ≃* innerAut Q) := by
@@ -97,8 +81,8 @@ theorem u4two_inner {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.Open.IsQuasisimpl
     GLAPPrimeCoreOf 3 (innerAut Q ⊓ Subgroup.centralizer ({v} : Set (MulAut Q))) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨J, hJsub, _hJq, hJcat⟩ := hU
-  have hSn : Nat.card (Q ⧸ Subgroup.center Q) = 25920 := card_of_catalogIs_u4two hZ
-  have hPn : Nat.card (PSimple 3 J) = 25920 := card_of_catalogIs_u4two hJcat
+  have hSn : Nat.card (Q ⧸ Subgroup.center Q) = 25920 := U48.card_of_isU4two hZ
+  have hPn : Nat.card (PSimple 3 J) = 25920 := U48.card_of_isU4two hJcat
   let Φ : ↥J →* (Q ⧸ Subgroup.center Q) :=
     (QuotientGroup.mk' (Subgroup.center Q)).comp J.subtype
   let Ψ : ↥J →* PSimple 3 J :=
@@ -159,7 +143,7 @@ theorem u4two_inner {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.Open.IsQuasisimpl
       have := conj_central_mul (hfix g) g
       rw [show v g * g⁻¹ * g = v g from by group] at this
       exact this
-    have hcj := mulAut_mul_conj_mul_inv v g
+    have hcj := mul_conj_mul_inv v g
     rw [hconj] at hcj
     calc v * MulAut.conj g = (v * MulAut.conj g * v⁻¹) * v := by group
       _ = MulAut.conj g * v := by rw [hcj]

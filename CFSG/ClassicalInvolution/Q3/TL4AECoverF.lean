@@ -46,14 +46,9 @@ theorem exists_isUniqueInvolution [Finite G] (I : AEIdent P k) (hk : 5 ≤ k) {L
   · right
     exact I.injOn hk hL h8 hlab hy hu (h1.trans hue.symm)
 
-theorem mem_aeModel (I : AEIdent P k) (x : ↥(pSpan P)) : I.φ x ∈ TL4.aeModel k := by
-  show I.φ x ∈ (aeSub k).map (mkQ k)
-  rw [← I.range_eq]
-  exact ⟨x, rfl⟩
-
 @[expose] noncomputable def permHom (I : AEIdent P k) : ↥(pSpan P) →* alternatingGroup (Fin k) :=
   ((permQ k).comp I.φ).codRestrict (alternatingGroup (Fin k)) fun x =>
-    permQ_mem_alt (mem_aeModel I x)
+    permQ_mem_alt (AEIdent.mem_aeModel I x)
 
 theorem coe_permHom (I : AEIdent P k) (x : ↥(pSpan P)) :
     ((permHom I x : alternatingGroup (Fin k)) : Equiv.Perm (Fin k)) = permQ k (I.φ x) := rfl

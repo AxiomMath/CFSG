@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14113bFStar
 public import CFSG.Quasithin.EmptyFaithful.S14113bBlocks
 public import CFSG.Quasithin.EmptyFaithful.S14113Case
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,14 +48,6 @@ private theorem eq_bot_or_eq_zpowers_of_pow_three {c : B} (hc3 : c ^ 3 = 1) (hc1
         simpa using hc4.symm
       rw [this]; exact Y.pow_mem y.2 2
   exact le_antisymm hY (Subgroup.zpowers_le.mpr hcY)
-
-private theorem isPGroup_zpowers_of_pow_eq_one {x : B} {n : ℕ} (h : x ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 end Cyclic
 
@@ -112,17 +106,6 @@ private theorem image_le_normalizer_of_le {X Y : Subgroup G}
   rwa [e2] at h1
 
 omit [Finite G] in
-private theorem normal_image_of_normalizes {K : Subgroup G} (hKM : K ≤ M)
-    (hK : M ≤ Subgroup.normalizer (K : Set G)) : (imageOTwoQuot M K).Normal := by
-  have : (K.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mpr hK
-  exact Subgroup.Normal.map this (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-
-omit [Finite G] in
-private theorem isPGroup_image_of_le {X : Subgroup G} (hXM : X ≤ M) (hX : IsPGroup 2 X) :
-    IsPGroup 2 (imageOTwoQuot M X) :=
-  (A4.isPGroup_subgroupOf_of_le hXM hX).map _
-
-omit [Finite G] in
 private theorem image_eq_zpowers {X W : Subgroup G} {c : G} (hA : A4Data X W c) (hXM : X ≤ M)
     (hWQ : W ≤ pCoreOf 2 M) :
     imageOTwoQuot M X =
@@ -161,22 +144,6 @@ private theorem mk_c_pow_three_ne_one {X W : Subgroup G} {c : G} (hA : A4Data X 
     rw [hord] at hd
     have h3' : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow (by norm_num) hd
     omega
-
-private theorem mem_pCoreOf_of_mem_oTwoFIn_of_pow {x : G} (hx : x ∈ oTwoFIn M) {n : ℕ}
-    (hxn : x ^ 2 ^ n = 1) : x ∈ pCoreOf 2 M := by
-  have hxM : x ∈ M := C2Six.oTwoFIn_le hx
-  have hfit := (mem_oTwoFIn_iff_mk ⟨x, hxM⟩).mp hx
-  set y : OTwoQuot M := QuotientGroup.mk ⟨x, hxM⟩ with hy
-  have hyn : y ^ 2 ^ n = 1 := by
-    rw [hy, ← QuotientGroup.mk_pow]
-    have : (⟨x, hxM⟩ : ↥M) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hxn)
-    rw [this]; rfl
-  have hS := isPGroup_zpowers_of_pow_eq_one hyn
-  have hbot := eq_bot_of_isPGroup_of_le_fitting (pCore_two_quot_eq_bot M) hS
-    (Subgroup.zpowers_le.mpr hfit)
-  have : y ∈ Subgroup.zpowers y := Subgroup.mem_zpowers y
-  rw [hbot, Subgroup.mem_bot] at this
-  exact (mk_eq_one_iff_mem_pCoreOf ⟨x, hxM⟩).mp this
 
 end Quot
 
@@ -275,7 +242,7 @@ private theorem inf_image_blockCentralizer_eq_bot (hcharM : CharTwo M) {r : ℕ}
     rw [← hk2]
     exact (Commute.pow_left (show Commute k l from (hkcomm l hl).symm) _).eq
   have hdF : d ∈ oTwoFIn M := (iSup_le hLF : D ≤ oTwoFIn M) hdD
-  have hdQ : d ∈ pCoreOf 2 M := mem_pCoreOf_of_mem_oTwoFIn_of_pow hdF hdN
+  have hdQ : d ∈ pCoreOf 2 M := C2Six.mem_pCoreOf_of_pow_eq_one hdF hdN
   have hkQ : k ∈ pCoreOf 2 M := by
     have : k = d * (d⁻¹ * k) := by group
     rw [this]
@@ -290,7 +257,7 @@ private theorem image_fixed_eq_one {X W J : Subgroup G} {c : G} (hA : A4Data X W
     ∀ x ∈ imageOTwoQuot M X, (∀ j ∈ imageOTwoQuot M J, j * x = x * j) → x = 1 := by
   intro x hx hfix
   by_contra hx1
-  have hJN : J ≤ Subgroup.normalizer (X : Set G) := le_normalizer_of_commutator_eq hJX
+  have hJN : J ≤ Subgroup.normalizer (X : Set G) := le_normalizer_of_commutator_eq1521 hJX
   obtain ⟨h3, h1⟩ := mk_c_pow_three_ne_one hA hXM hQ2
   have himg := image_eq_zpowers hA hXM hWQ
   set ĉ : OTwoQuot M := QuotientGroup.mk (⟨c, hXM hA.mem_X⟩ : ↥M) with hĉ
@@ -394,7 +361,7 @@ theorem blockCentralizer_le_of_blocks {T Mc M H : Subgroup G} (h : quasithinQTFE
   have hQR : pCoreOf 2 M ≤ pCoreOf 2 H := c2_1_pCore_le hyp.radical
   have hRH : pCoreOf 2 H ≤ H := pCoreOf_le 2 H
   have hRM : pCoreOf 2 H ≤ M := hRH.trans hHM
-  have hJR : thompsonJ (pCoreOf 2 H) ≤ pCoreOf 2 H := thompsonJ_le_self _
+  have hJR : thompsonJ (pCoreOf 2 H) ≤ pCoreOf 2 H := S152Fin.thompsonJ_le_left _
   have hJM : thompsonJ (pCoreOf 2 H) ≤ M := hJR.trans hRM
   have hQ2 : IsPGroup 2 (pCoreOf 2 M) := pCoreOf_isPGroup 2 M
   have hAs : ∀ i, ∃ c, A4Data (Lb i) (blockU (Lb i)) c := fun i =>
@@ -408,7 +375,7 @@ theorem blockCentralizer_le_of_blocks {T Mc M H : Subgroup G} (h : quasithinQTFE
   have hWQ : ∀ i, blockU (Lb i) ≤ pCoreOf 2 M := fun i =>
     S14110.A4Data.W_le_pCoreOf (hA i) (hLM i) (hLs i)
   have hJN : ∀ i, thompsonJ (pCoreOf 2 H) ≤ Subgroup.normalizer (Lb i : Set G) := fun i =>
-    le_normalizer_of_commutator_eq (hLb i).2.2
+    le_normalizer_of_commutator_eq1521 (hLb i).2.2
   have hB : CFSG.pCore 2 (OTwoQuot M) = ⊥ := pCore_two_quot_eq_bot M
   have hKnorm : (imageOTwoQuot M (blockCentralizer M)).Normal :=
     normal_image_of_normalizes blockCentralizer_le (le_normalizer_blockCentralizer M)

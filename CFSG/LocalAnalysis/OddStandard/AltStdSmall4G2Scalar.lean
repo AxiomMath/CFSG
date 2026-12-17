@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Beta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -69,7 +72,7 @@ theorem mat_of_betaHat_eq_one {g : normalizer (A : Set G)} (hg : (g : G) ∈ RA 
     mat ι g = 1 ∨ mat ι g = mat ι ⟨z, h.z_mem_normalizer (z_mul_self c)⟩ := by
   set zN : normalizer (A : Set G) := ⟨z, h.z_mem_normalizer (z_mul_self c)⟩ with hzN
   have hk : 1 ≤ k := hι.one_le
-  have hzE : red k (mat ι zN) = 1 := red_mat_eq_one ι hι (z_mem_centralizer_E c)
+  have hzE : red k (mat ι zN) = 1 := red_mat_eq_one ι hι (TermData.z_mem_centralizer_E c)
   have hZ2 : mat ι zN * mat ι zN = 1 := by
     rw [← map_mul, show zN * zN = 1 from Subtype.ext (z_mul_self c), map_one]
   obtain ⟨u, -, hu⟩ := mat_z ι h.zAct (z_mul_self c)
@@ -82,7 +85,7 @@ theorem mat_of_betaHat_eq_one {g : normalizer (A : Set G)} (hg : (g : G) ∈ RA 
     (mat_eq_one_iff ι aN).2 fun b hb => by rw [h.comm ha hb, mul_inv_cancel_right]
   set cN := aN⁻¹ * g with hcN
   have hcR : (cN : G) ∈ RA θ c.hn8 z A :=
-    mul_mem (inv_mem (sup_le_RA c h (mem_sup_left ha))) hg
+    mul_mem (inv_mem (sup_le_RA c h (Subgroup.mem_sup_left ha))) hg
   have hcz : (cN : G) ∈ centralizer ({z} : Set G) := haz
   have hgc : mat ι g = mat ι cN := by
     have e : g = aN * cN := by rw [hcN, mul_inv_cancel_left]
@@ -260,7 +263,7 @@ theorem exists_stepData (hT : ¬ Terminal θ c.hn8 A) :
   have hsc := LevelDatum.scalar c h hT
   have hzz := z_mul_self c
   have hzi := z_inv c
-  have hzP : z ∈ P := hXP (mem_sup_right (mem_zpowers z))
+  have hzP : z ∈ P := hXP (Subgroup.mem_sup_right (mem_zpowers z))
   have hzC := h.z_not_mem_centralizer
   have hzN : z ∈ normalizer (A : Set G) := h.z_mem_normalizer hzz
   set A' := P ⊓ centralizer (A : Set G) with hA'
@@ -309,9 +312,9 @@ theorem exists_stepData (hT : ¬ Terminal θ c.hn8 A) :
     apply le_antisymm (sup_le inf_le_left (zpowers_le.2 hzP))
     intro p hp
     rcases hsplit p hp with h1 | h1
-    · exact mem_sup_left h1
+    · exact Subgroup.mem_sup_left h1
     · rw [show p = p * z * z⁻¹ by group]
-      exact mul_mem (mem_sup_left h1) (inv_mem (mem_sup_right (mem_zpowers z)))
+      exact mul_mem (Subgroup.mem_sup_left h1) (inv_mem (Subgroup.mem_sup_right (mem_zpowers z)))
   have hinf : A' ⊓ zpowers z = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hyA', hyz⟩
@@ -323,10 +326,10 @@ theorem exists_stepData (hT : ¬ Terminal θ c.hn8 A) :
       exact absurd hyA' hzA'
   have hord : orderOf z = 2 := orderOf_eq_prime (by rw [sq, hzz]) (z_ne_one c)
   have hcardA' : Nat.card A' = 8 * Nat.card A := by
-    have h1 := card_sup_of_inf_eq_bot (zpowers_le.2 hzNA') hinf
+    have h1 := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot (zpowers_le.2 hzNA') hinf
     rw [hsupP, hcard, Nat.card_zpowers, hord] at h1
     omega
-  have hβz : betaHat k z z = 1 := betaHat_eq_one_of_mem_sup c h (mem_sup_right (mem_zpowers z))
+  have hβz : betaHat k z z = 1 := betaHat_eq_one_of_mem_sup c h (Subgroup.mem_sup_right (mem_zpowers z))
   have hAC : A ≤ centralizer (A : Set G) := fun a ha =>
     mem_centralizer_iff.2 fun b hb => h.comm hb ha
   refine ⟨P, A', ⟨h, hPR, hPp, hXP, rfl, hsplit, hcardA', ?_, ?_, hsc⟩⟩

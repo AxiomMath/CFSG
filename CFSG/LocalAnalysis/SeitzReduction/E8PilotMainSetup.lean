@@ -15,7 +15,7 @@ section Transport
 
 theorem baseChangeGL_mem_adjointGroup_E8 {K K' : Type} [Field K] [Field K'] (ε : K →+* K')
     (g : adjointGroup .E8 K) : baseChangeGL ε (g : ModGL .E8 K) ∈ adjointGroup .E8 K' :=
-  map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
+  TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
 
 @[expose] noncomputable def adjointGroupE8RingEquiv {K K' : Type} [Field K] [Field K']
     (ε : K ≃+* K') : adjointGroup .E8 K ≃* adjointGroup .E8 K' where
@@ -83,7 +83,7 @@ theorem exists_e8Work {G : Type} [Group G] [Finite G] {L : Subgroup G} (hset : S
   let e : L ≃* adjointGroup .E8 (fixSubfield σ) :=
     (e₀.trans (CFSG.RankThree.Chevalley.adjointQuotientEquiv .E8 K)).trans
       (adjointGroupE8RingEquiv (FiniteField.ringEquivOfCardEq hc))
-  obtain ⟨t, htC, ht⟩ := F4Pilot.exists_orderOf_eq_two_mem_centralizer hset.standardSetting
+  obtain ⟨t, htC, ht⟩ := OmegaEight.Stage1.exists_involution_mem_centralizer hset.standardSetting
   exact ⟨K₂, inferInstance, inferInstance, inferInstance, σ, ⟨hK₂, hσ, hσc⟩, e, t,
     ⟨hset, hf, hk, ht, htC⟩⟩
 

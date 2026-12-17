@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136Norm
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311SL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -165,18 +166,10 @@ theorem exists_coboundary {K : Type*} [Group K] {k : ℕ} {c : F} (hc0 : c ≠ 0
   simp only [hf'] at h
   exact sub_eq_zero.mp h
 
-theorem transvection_inv {i j : Fin 3} (hij : i ≠ j) (b : F) :
-    (Matrix.SpecialLinearGroup.transvection hij b)⁻¹ =
-      Matrix.SpecialLinearGroup.transvection hij (-b) := by
-  refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  show Matrix.transvection i j b * Matrix.transvection i j (-b) = 1
-  rw [transvection_mul_transvection_same i j hij, add_neg_cancel, transvection_zero]
-
 theorem dualHom_transvection_mulVec {i j : Fin 3} (hij : i ≠ j) (b : F) (w : Fin 3 → F) :
     ((dualHom (Matrix.SpecialLinearGroup.transvection hij b) : SpecialLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) *ᵥ w = w - Pi.single j (b * w i) := by
-  rw [coe_dualHom, transvection_inv, Matrix.SpecialLinearGroup.transvection_coe, transpose_add,
+  rw [coe_dualHom, inv_transvection, Matrix.SpecialLinearGroup.transvection_coe, transpose_add,
     transpose_one, transpose_single, add_mulVec, one_mulVec, single_mulVec, neg_mul]
   funext l
   by_cases hl : l = j
@@ -193,7 +186,7 @@ theorem eq_zero_of_dual_equivariant (φ : (Fin 3 → F) → (Fin 3 → F))
     intro i j hij w hw
     have h1 := h (Matrix.SpecialLinearGroup.transvection hij 1) w
     rw [dualHom_transvection_mulVec, hw, mul_zero, Pi.single_zero, sub_zero,
-      transvection_mulVec] at h1
+      transvection_mulVec_hom] at h1
     have h2 := congrFun h1 i
     simp only [Pi.add_apply, Pi.single_eq_same, one_mul] at h2
     linear_combination -h2
@@ -232,3 +225,21 @@ theorem eq_zero_of_dual_equivariant_pi {k : ℕ} (φ : (Fin k → Fin 3 → F) �
 end CFSG.Quasithin.H13.Ch4.C135
 
 end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.H13.Ch4
+open CFSG.Quasithin.H13.Ch4.C135 (slNat coe_slNat moduleAct_false_eq)
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {F : Type} [Field F] {α : ↥L →* ↥(StatedSL 3 F)}
+
+public theorem burnsideC135_slNat_surj {K : Type*} [Group K] {α : K →* ↥(StatedSL 3 F)}
+    (hα : Function.Surjective α) : Function.Surjective (slNat α) := by
+  intro γ
+  obtain ⟨g, hg⟩ := hα (specialLinearGroupEquivStatedSL 3 F γ)
+  refine ⟨g, ?_⟩
+  simp only [slNat, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, hg, MulEquiv.symm_apply_apply]
+
+end CFSG.ASVolI

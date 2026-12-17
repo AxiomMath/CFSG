@@ -35,21 +35,6 @@ theorem section_swap_of_near_partner (h : Setting G L n) (d : Cyc L Q z) (T : Sh
     (by simp only [Fintype.card_fin]; omega) hε'
   simpa using this
 
-theorem not_isSwap_mul_of_comm {α : Type*} [DecidableEq α] [Fintype α] {σ₁ σ₂ : Perm α}
-    (h₁ : σ₁.IsSwap) (h₂ : σ₂.IsSwap) (hc : σ₁ * σ₂ = σ₂ * σ₁) (hne : σ₁ ≠ σ₂) :
-    ¬ (σ₁ * σ₂).IsSwap := by
-  intro h3
-  have hd : σ₁.Disjoint σ₂ := by
-    intro i
-    by_cases hi : σ₂ i = i
-    · exact Or.inr hi
-    · left
-      exact fixes_of_comm_swap h₂ h₁ hc hne hi
-  have hcard := hd.card_support_mul
-  rw [Perm.card_support_eq_two.2 h₁, Perm.card_support_eq_two.2 h₂,
-    Perm.card_support_eq_two.2 h3] at hcard
-  omega
-
 theorem not_isConj_both (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z u)
     (e : L ≃* alternatingGroup (Fin n)) {S₀ : Finset (Fin n)} (hk : S₀.card = 3 ∨ S₀.card = 4)
     (hkn : S₀.card + 7 ≤ n) (hII : CaseIIAt e z S₀) {τ : Perm (Fin n)} (hτ : τ.IsSwap) :
@@ -64,7 +49,7 @@ theorem not_isConj_both (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z 
   have hps : permOf h d e hsC = τ := permOf_swapIota h d T e τ
   have hpzs : permOf h d e hzsC = τ := by
     rw [permOf_mul h d e hzC hsC hzsC, permOf_self h d e hzC, one_mul, hps]
-  have hfix : (fixFin τ).card = n - 2 := card_fixFin_of_isSwap hτ
+  have hfix : (fixFin τ).card = n - 2 := AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ
   obtain ⟨S, hSF, hScard⟩ := Finset.exists_subset_card_eq
     (show S₀.card ≤ (fixFin τ).card by omega)
   have hE : ExactShape z L n := exactShape_of_setting h d T.card
@@ -117,7 +102,7 @@ theorem not_isConj_both (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z 
     exact congrArg Subtype.val this
   have hne : ε.symm (QuotientGroup.mk ⟨z, hzS⟩) ≠ ε.symm (QuotientGroup.mk ⟨s, hsR⟩) :=
     fun h' => mk_ne_of_partner d hsC hsz hss hzS hsR (ε.symm.injective h').symm
-  exact not_isSwap_mul_of_comm hε hsw₁ hcomm hne (hprod ▸ hsw₂)
+  exact AltStdCycTwo.Two.not_isSwap_mul_of_comm' hε hsw₁ hcomm hne (hprod ▸ hsw₂)
 
 theorem exists_swap_partner (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z u)
     (e : L ≃* alternatingGroup (Fin n)) {S₀ : Finset (Fin n)} (hkn : S₀.card + 7 ≤ n)
@@ -268,29 +253,15 @@ theorem caseII_twist (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z u)
     rw [hz2, one_mul] at h1
     exact hnot τ hτ ⟨h1, key z (Or.inr rfl) h0 τ hτ⟩
 
-omit [Finite G] in
-theorem mem_or_mul_mem_of_mem_sup_zpowers {u : G} (hu : u ∈ normalizer (L : Set G))
-    (hu2 : u ^ 2 = 1) {c : G} (hc : c ∈ L ⊔ zpowers u) : c ∈ L ∨ c * u ∈ L := by
-  obtain ⟨l, hl, w, hw, rfl⟩ := (mem_sup_zpowers_iff_of_mem_normalizer hu).1 hc
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hw
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    simpa [hu2] using hl
-  · right
-    rw [zpow_add, zpow_mul, zpow_one]
-    have hu1 : u * u = 1 := by rw [← pow_two, hu2]
-    simpa [hu2, mul_assoc, hu1] using hl
-
 theorem mem_of_mem_sup_zpowers_both (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z u)
     {x : G} (hx : x ∈ L ⊔ zpowers u) (hx' : x ∈ L ⊔ zpowers (u * z)) : x ∈ L := by
   obtain ⟨e⟩ := h.iso
   obtain ⟨hcent', -, hsq'⟩ := shapeTwo_mul_z d T.cent T.outer T.sq
   have huN : u ∈ normalizer (L : Set G) := AltStdBal.centralizer_le_normalizer h d T.cent
   have huzN : u * z ∈ normalizer (L : Set G) := AltStdBal.centralizer_le_normalizer h d hcent'
-  rcases mem_or_mul_mem_of_mem_sup_zpowers huN T.sq hx with h1 | h1
+  rcases AltStdCycTwo.Two.mem_or_mul_mem_of_mem_complement huN T.sq hx with h1 | h1
   · exact h1
-  rcases mem_or_mul_mem_of_mem_sup_zpowers huzN hsq' hx' with h2 | h2
+  rcases AltStdCycTwo.Two.mem_or_mul_mem_of_mem_complement huzN hsq' hx' with h2 | h2
   · exact h2
   exfalso
   have hzL : z ∈ L := by

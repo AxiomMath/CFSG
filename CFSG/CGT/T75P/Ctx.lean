@@ -21,14 +21,11 @@ theorem sec6Ctx_of_natural (h214 : Lemma214) (hInv : InvolutionClassInput)
   have hI : Sec3IsoGlobal T := Sec3IsoGlobal.of_input hIso hy.nonab hS
   exact ⟨hy, hS, hI, hq, hT, Or.inr (Or.inl hnat)⟩
 
-theorem normIn_le_normalizer : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) :=
-  fun _ hz => (mem_normIn.1 hz).2
-
 theorem hSub_data (T T₁ : Subgroup G) :
     T ≤ hSub T (normIn T₁ T) ∧ hSub T (normIn T₁ T) ≤ Subgroup.normalizer (T : Set G) ∧
       ∀ g ∈ Subgroup.normalizer (T : Set G), ∀ h ∈ hSub T (normIn T₁ T),
         g * h * g⁻¹ ∈ hSub T (normIn T₁ T) :=
-  ⟨left_le_hSub, hSub_le_normalizer normIn_le_normalizer, fun _ hg _ hh =>
+  ⟨left_le_hSub, hSub_le_normalizer T75I.normIn_le_normalizer', fun _ hg _ hh =>
     mul_mul_inv_mem_hSub hg hh⟩
 
 end CFSG.CGT.T75P

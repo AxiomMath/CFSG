@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoK1OfI1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAjSetting
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGammaNbrPosE6
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,8 +21,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggQ2ad_four_ne : ((4 : ℤ) : ZMod 3) ≠ 0 := by decide
 
 theorem ggQ2_gammaNbr_of_ambD (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h5 : GGQTwoCentralizerInput) {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
@@ -74,12 +74,16 @@ theorem ggQ2_gammaNbr_of_ambD (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
       (fun i : {k // k ≠ M.a} => (i : M.ι))).det : ZMod 3) ≠ 0 := by
     have hsub : M.cartan.submatrix (fun i : {k // k ≠ M.a} => (i : M.ι))
         (fun i : {k // k ≠ M.a} => (i : M.ι)) =
-        (CartanMatrix.D (2 * k)).submatrix f.symm f.symm := by
+        ((CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev).submatrix f.symm f.symm := by
       ext i j
       simp only [Matrix.submatrix_apply]
-      rw [← hf (f.symm i) (f.symm j)]
+      rw [show CartanMatrix.D (2 * k) (f.symm i).rev (f.symm j).rev = _ from
+        (hf (f.symm i) (f.symm j)).symm]
       simp
-    rw [hsub, Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
+    rw [hsub, Matrix.det_submatrix_equiv_self,
+      show (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D (2 * k)).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     exact ggQ2ad_four_ne
   have hV := M.span_insert_xV rfl hbas hdet hy0
   obtain ⟨A, hAdef⟩ : ∃ A : Subgroup (M.V ≃ₗ[ZMod 3] M.V),

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep8
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
 
-omit [Finite G] in
-theorem S_le_normalizer_conjJoin' (S L : Subgroup G) :
-    S ≤ Subgroup.normalizer (conjJoin S L : Set G) := fun _ hs => C56.S_le_normalizer_conjJoin L hs
-
 namespace S2Base
 
 variable (B : S2Base T M H S L D n t M₀ x₀ q W)
@@ -26,7 +23,7 @@ theorem pCore_L : pCoreOf 2 L = blockU L :=
   le_antisymm B.su.blockQ_le_blockU (blockU_le_pCoreOf L)
 
 theorem pCore_L₂ : pCoreOf 2 (conjR L t) = blockU (conjR L t) := by
-  rw [conjR_pCoreOf, B.pCore_L, DoubleA3.blockU_conjR]
+  rw [conjR_pCoreOf, B.pCore_L, YG.DoubleA3.blockU_conjR]
 
 theorem centerOf_L : centerOf L = blockZ L := (blockZ_eq_centerOf B.hL.2.1 B.pCore_L).symm
 
@@ -43,17 +40,17 @@ theorem L_inf_L₂ : L ⊓ conjR L t = ⊥ := by
   rw [B.centerOf_L] at h1
   rw [B.centerOf_L₂] at h2
   have h3 : g ∈ blockU L ⊓ conjR (blockU L) t :=
-    ⟨blockZ_le_blockU L h1, by rw [← DoubleA3.blockU_conjR]; exact blockZ_le_blockU _ h2⟩
+    ⟨H13.Ch4.G2Ru.blockZ_le_blockU L h1, by rw [← YG.DoubleA3.blockU_conjR]; exact H13.Ch4.G2Ru.blockZ_le_blockU _ h2⟩
   have := B.su.U₁_inf_U₂
   have h4 : g ∈ blockU L ⊓ conjSubgroup (blockU L) t := h3
   rw [this] at h4
   exact h4
 
 theorem L_le_normalizer_L₂ : L ≤ Subgroup.normalizer ((conjR L t : Subgroup G) : Set G) :=
-  le_normalizer_of_commute fun a ha b hb => (B.comm_elem b hb a ha).symm
+  le_normalizer_of_elementwise_commute fun a ha b hb => (B.comm_elem b hb a ha).symm
 
 theorem L₂_le_normalizer_L : conjR L t ≤ Subgroup.normalizer (L : Set G) :=
-  le_normalizer_of_commute fun a ha b hb => B.comm_elem a ha b hb
+  le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a ha b hb
 
 theorem R_le_normalizer_L : thompsonJ S ≤ Subgroup.normalizer (L : Set G) := by
   have h := B.dbl.baum_le_normalizer

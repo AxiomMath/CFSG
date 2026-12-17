@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.Harris.Alt6.Module
 public import CFSG.Quasithin.Background.Harris.Alt6.Form
 public import CFSG.Quasithin.Background.Harris.Alt6.SpNatural
 public import CFSG.Quasithin.Background.Harris.Alt6.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem oneCompFor_famAlt6 : OneCompFor (FamAlt 6) := by
     Group.isPerfect_def.mpr (commutator_alternatingGroup_eq_top (by simp))
   have hperf : Group.IsPerfect ↥L := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
     e.symm.surjective
-  have hcard : Nat.card L = 360 := (Nat.card_congr e.toEquiv).trans card_alt_six
+  have hcard : Nat.card L = 360 := (Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hcomm := (eq_commutator_spSub hsymp (hd4.trans rfl) hLB (Subgroup.isPerfect_iff.1 hperf)
     hcard).1
   refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl

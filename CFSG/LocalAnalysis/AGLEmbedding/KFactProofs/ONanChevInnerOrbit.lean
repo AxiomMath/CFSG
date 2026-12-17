@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Basic
 public import Mathlib.Tactic.SplitIfs
 public import Mathlib.Tactic.ToAdditive
 public import Mathlib.Tactic.ToDual
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -15,11 +16,6 @@ namespace CFSG.AGLEmbedding
 @[expose] def bfsAux (act : ℕ → ℕ → ℕ) : List (ℕ × ℕ) → ℕ → Option ℕ
   | [], m => some m
   | (p, g) :: rest, m => if m.testBit p then bfsAux act rest (m ||| 1 <<< act g p) else none
-
-theorem testBit_or_shiftLeft (m x c : ℕ) :
-    (m ||| 1 <<< x).testBit c = (m.testBit c || decide (c = x)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-  simp [eq_comm]
 
 theorem bfsAux_sound {R : ℕ → Prop} (act : ℕ → ℕ → ℕ) (hact : ∀ g c, R c → R (act g c)) :
     ∀ (steps : List (ℕ × ℕ)) (m m' : ℕ), (∀ c, m.testBit c = true → R c) →
@@ -37,7 +33,7 @@ theorem bfsAux_sound {R : ℕ → Prop} (act : ℕ → ℕ → ℕ) (hact : ∀ 
     simp only [bfsAux] at h
     split_ifs at h with hp
     refine ih _ m' (fun c hc => ?_) h
-    rw [testBit_or_shiftLeft] at hc
+    rw [testBit_or_pow] at hc
     simp only [Bool.or_eq_true, decide_eq_true_eq] at hc
     rcases hc with hc | rfl
     · exact hm c hc

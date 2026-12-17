@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviSU
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviSpinMinus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviTwD4
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.LeviTwE6
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -110,7 +113,7 @@ theorem hasBQLevi_alt_eight {Y : Type} [Group Y]
 
 theorem hasBQLevi_model_seven {Y : Type} [Group Y]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL 2 7 1) : HasBQLevi Y := by
-  obtain ⟨e7⟩ := CFSG.QuasithinUnique.Bridge.Over.nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e7⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact hasBQLevi_psl (m := 2) (F := ZMod 2)
     (((QuotientGroup.quotientMulEquivOfEq
@@ -277,8 +280,8 @@ theorem hasBQLevi_or_residual {Y : Type} [Group Y] (h : IsChevTwo Y) :
     · obtain ⟨dd, hv⟩ := d
       simp only at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       exact Or.inl (hasBQLevi_model_seven h)
     · exact Or.inr (Or.inr (Or.inl ⟨d, ⟨q, hq, hdq⟩, ⟨e⟩⟩))

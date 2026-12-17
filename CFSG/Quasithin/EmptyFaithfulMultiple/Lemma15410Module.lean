@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Quasithin.Background.D2Coprime
 public import CFSG.Quasithin.Background.D2Params
 public import Mathlib.Algebra.Order.Star.Rat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,13 +27,6 @@ structure IsE9 (P : Subgroup H) : Prop where
 
 @[expose] def cd3 (x y : H) (i j : ZMod 3) : H := x ^ i.val * y ^ j.val
 
-theorem pow_mod_three {x : H} (hx : x ^ 3 = 1) (n : ℕ) : x ^ (n % 3) = x ^ n := by
-  conv_rhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hx, one_pow, one_mul]
-
-theorem pow_val_add {x : H} (hx : x ^ 3 = 1) (i i' : ZMod 3) :
-    x ^ (i + i').val = x ^ i.val * x ^ i'.val := by
-  rw [ZMod.val_add, pow_mod_three hx, pow_add]
-
 variable {x y : H}
 
 theorem cd3_zero : cd3 x y 0 0 = 1 := by simp [cd3]
@@ -40,7 +38,7 @@ theorem cd3_zero_one : cd3 x y 0 1 = y := by simp [cd3, ZMod.val_one]
 theorem cd3_mul (hxy : x * y = y * x) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (i j i' j' : ZMod 3) :
     cd3 x y i j * cd3 x y i' j' = cd3 x y (i + i') (j + j') := by
   unfold cd3
-  rw [pow_val_add hx, pow_val_add hy]
+  rw [pow_val_add_of_pow_three hx, pow_val_add_of_pow_three hy]
   have h : y ^ j.val * x ^ i'.val = x ^ i'.val * y ^ j.val :=
     ((Commute.pow_pow (show Commute x y from hxy) i'.val j.val).eq).symm
   calc x ^ i.val * y ^ j.val * (x ^ i'.val * y ^ j'.val)
@@ -66,15 +64,6 @@ theorem cd3_inv (hxy : x * y = y * x) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (i j : Z
     (cd3 x y i j)⁻¹ = cd3 x y (2 * i) (2 * j) := by
   have h : ∀ a : ZMod 3, a + 2 * a = 0 := by decide
   rw [inv_eq_iff_mul_eq_one, cd3_mul hxy hx hy, h, h, cd3_zero]
-
-theorem exists_pow_eq_zpow {g : H} (hg : g ^ 3 = 1) (k : ℤ) : ∃ n : ℕ, n < 3 ∧ g ^ k = g ^ n := by
-  set r := k % 3 with hr
-  have h2 : 0 ≤ r := Int.emod_nonneg k (by norm_num)
-  have h3 : r < 3 := Int.emod_lt_of_pos k (by norm_num)
-  have h1 : k = 3 * (k / 3) + r := (Int.mul_ediv_add_emod k 3).symm
-  refine ⟨r.toNat, by omega, ?_⟩
-  have hg' : g ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hg
-  rw [h1, zpow_add, zpow_mul, hg', one_zpow, one_mul, ← zpow_natCast, Int.toNat_of_nonneg h2]
 
 theorem cd3_eq_one (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hx1 : x ≠ 1)
     (hyx : y ∉ Subgroup.zpowers x) {a b : ZMod 3} (h : cd3 x y a b = 1) : a = 0 ∧ b = 0 := by
@@ -229,18 +218,9 @@ variable {V : Type*} [CommGroup V]
 
 theorem nrm3_apply (d : MulAut V) (v : V) : nrm3 d v = v * d v * d (d v) := rfl
 
-theorem apply_apply_apply_of_pow_three {d : MulAut V} (hd : d ^ 3 = 1) (v : V) :
-    d (d (d v)) = v := by
-  have h : (d * d * d) v = v := by rw [← pow_three', hd]; rfl
-  rwa [MulAut.mul_apply, MulAut.mul_apply] at h
-
 theorem apply_nrm3 {d : MulAut V} (hd : d ^ 3 = 1) (v : V) : d (nrm3 d v) = nrm3 d v := by
-  rw [nrm3_apply, map_mul, map_mul, apply_apply_apply_of_pow_three hd]
+  rw [nrm3_apply, map_mul, map_mul, apply_three hd]
   ac_rfl
-
-theorem mul_self_eq_one_of_sq (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v * v = 1 := by
-  rw [← pow_two]
-  exact hV v
 
 theorem nrm3_of_apply_eq (hV : ∀ v : V, v ^ 2 = 1) {d : MulAut V} {v : V} (h : d v = v) :
     nrm3 d v = v := by
@@ -267,7 +247,7 @@ theorem nrm3_identity (hV : ∀ v : V, v ^ 2 = 1) {x y : MulAut V} (hxy : x * y 
     (hy : y ^ 3 = 1) (v : V) :
     nrm3 x v * nrm3 y v * nrm3 (x * y) v * nrm3 (x * y * y) v = v * nrm3 x (nrm3 y v) := by
   have hc : ∀ w, y (x w) = x (y w) := apply_comm_of_mul_comm hxy
-  have hy3 := apply_apply_apply_of_pow_three hy
+  have hy3 := apply_three hy
   simp only [nrm3_apply, MulAut.mul_apply, map_mul, hc, hy3]
   exact prod_four_triples _ _ _ _ _ _ _ _ _ (mul_self_eq_one_of_sq hV v)
 
@@ -282,16 +262,7 @@ variable {V : Type*} [CommGroup V] {P : Subgroup (MulAut V)}
   fixV (Subgroup.zpowers d) ⊓ commV P
 
 theorem mem_piece {d : MulAut V} {v : V} : v ∈ piece P d ↔ d v = v ∧ v ∈ commV P := by
-  rw [piece, Subgroup.mem_inf, mem_fixV_zpowers_iff]
-
-theorem pow_apply_eq_self {g : MulAut V} {v : V} (h : g v = v) (n : ℕ) : (g ^ n) v = v := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
-
-theorem apply_mem_commV {g : MulAut V} (hg : ∀ h ∈ P, g * h * g⁻¹ ∈ P) {c : V}
-    (hc : c ∈ commV P) : g c ∈ commV P :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hg hc
+  rw [piece, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply]
 
 theorem IsE9.normalizes (_hP : IsE9 P) {g : MulAut V} (hg : g ∈ P) :
     ∀ h ∈ P, g * h * g⁻¹ ∈ P :=
@@ -313,7 +284,7 @@ theorem IsE9.mem_fixV_of_isBasis (hP : IsE9 P) {x y : MulAut V} (hb : IsBasis P 
     (hx : x v = v) (hy : y v = v) : v ∈ fixV P := by
   intro g hg
   obtain ⟨i, j, rfl⟩ := hP.exists_cd3 hb.1 hb.2 hb.3 hb.4 g hg
-  rw [cd3, MulAut.mul_apply, pow_apply_eq_self hy, pow_apply_eq_self hx]
+  rw [cd3, MulAut.mul_apply, pow_apply_of_fix hy, pow_apply_of_fix hx]
 
 theorem IsE9.eq_one_of_isBasis [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P) {x y : MulAut V}
     (hb : IsBasis P x y) {v : V} (hvc : v ∈ commV P) (hx : x v = v) (hy : y v = v) : v = 1 := by
@@ -323,8 +294,8 @@ theorem IsE9.eq_one_of_isBasis [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9
 
 theorem nrm3_mem_commV (hP : IsE9 P) {d : MulAut V} (hd : d ∈ P) {u : V} (hu : u ∈ commV P) :
     nrm3 d u ∈ commV P := by
-  have h1 := apply_mem_commV (hP.normalizes hd) hu
-  have h2 := apply_mem_commV (hP.normalizes hd) h1
+  have h1 := commV_apply_mem_of_normalizes (hP.normalizes hd) hu
+  have h2 := commV_apply_mem_of_normalizes (hP.normalizes hd) h1
   rw [nrm3_apply]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hu h1) h2
 
@@ -362,7 +333,7 @@ theorem eq_prod_nrm3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P) {x y :
 theorem apply_mem_piece {g : MulAut V} (hg : ∀ h ∈ P, g * h * g⁻¹ ∈ P) {d : MulAut V} {v : V}
     (hv : v ∈ piece P d) : g v ∈ piece P (g * d * g⁻¹) := by
   obtain ⟨h1, h2⟩ := mem_piece.mp hv
-  refine mem_piece.mpr ⟨?_, apply_mem_commV hg h2⟩
+  refine mem_piece.mpr ⟨?_, commV_apply_mem_of_normalizes hg h2⟩
   simp [MulAut.mul_apply, h1]
 
 theorem piece_eq_of_zpowers_eq {d d' : MulAut V}
@@ -677,7 +648,7 @@ theorem two_le_rk_piece (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P) {d : MulAut V}
   have hw1' : w ≠ 1 := fun h => hw1 (Subtype.ext h)
   obtain ⟨hdw, hwc⟩ := mem_piece.mp hw
   have hew : e w ∈ piece P d := by
-    refine mem_piece.mpr ⟨?_, apply_mem_commV (hP.normalizes hb.2) hwc⟩
+    refine mem_piece.mpr ⟨?_, commV_apply_mem_of_normalizes (hP.normalizes hb.2) hwc⟩
     rw [apply_comm_of_mul_comm (hP.comm e hb.2 d hb.1), hdw]
   have hne' : e w ≠ w := fun h => hw1' (hP.eq_one_of_isBasis hV hb hwc hdw h)
   have hw2 : w ^ 2 = 1 := hV w
@@ -821,15 +792,6 @@ theorem piece_ne_bot (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P) {K : Subgroup (Mu
     · exact hpieces m hm hm3
 
 
-theorem zpow_eq_one_or_self {H : Type*} [Group H] {a : H} (ha2 : a ^ 2 = 1) (k : ℤ) :
-    a ^ k = 1 ∨ a ^ k = a := by
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, show ((2 : ℤ)) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, ha2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, show ((2 : ℤ)) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, ha2,
-      one_zpow, one_mul, zpow_one]
-
 theorem three_le_rkIdx_of_involution (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
     (hne : ∀ d ∈ P, d ≠ 1 → piece P d ≠ ⊥) {a : MulAut V} (ha2 : a ^ 2 = 1)
     (haP : ∀ h ∈ P, a * h * a⁻¹ ∈ P) (hact : ∃ h ∈ P, a * h ≠ h * a) :
@@ -885,8 +847,8 @@ theorem three_le_rkIdx_of_involution (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
           calc (u₂ * d u₂') * (d u₁')⁻¹ * u₂⁻¹ = d u₂' * (d u₁')⁻¹ * (u₂ * u₂⁻¹) := by ac_rfl
             _ = d u₂' * (d u₁')⁻¹ := by rw [mul_inv_cancel, mul_one]
     have hsC : u₁ * u₂⁻¹ ∈ C := C.mul_mem hu₁ (C.inv_mem hu₂)
-    have hat : a t = t := (mem_fixV_zpowers_iff).mp htC.2
-    have has : a (u₁ * u₂⁻¹) = u₁ * u₂⁻¹ := (mem_fixV_zpowers_iff).mp hsC.2
+    have hat : a t = t := (mem_fixV_zpowers_iff_apply).mp htC.2
+    have has : a (u₁ * u₂⁻¹) = u₁ * u₂⁻¹ := (mem_fixV_zpowers_iff_apply).mp hsC.2
     have hdt : d t = d⁻¹ t := by
       have h1 : a (d t) = d⁻¹ (a t) := by
         rw [← MulAut.mul_apply, ← MulAut.mul_apply]
@@ -898,7 +860,7 @@ theorem three_le_rkIdx_of_involution (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
     have hdt' : d t = t := by
       have h1 : d (d t) = t := by rw [hdt]; simp
       calc d t = d (d (d t)) := by rw [h1]
-        _ = t := apply_apply_apply_of_pow_three hd3 t
+        _ = t := apply_three hd3 t
     have ht1 : t = 1 := hUfix t htC.1 hdt'
     have hs1 : u₁ * u₂⁻¹ = 1 := by rw [hs', ht1, map_one]
     have e1 : u₁ = u₂ := mul_inv_eq_one.mp hs1
@@ -938,7 +900,7 @@ theorem four_le_rkIdx_of_inverting (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
   have hinv_piece : ∀ g ∈ P, ∀ k ∈ Subgroup.zpowers c, ∀ w ∈ piece P g, k w ∈ piece P g := by
     intro g hg k hk w hw
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
-    rcases zpow_eq_one_or_self hc2 n with h | h
+    rcases zpow_sq_eq hc2 n with h | h
     · rw [h]; exact hw
     · rw [h]; exact hcpiece g hg w hw
   set T : Fin 4 → Subgroup V := fun i => commSub (piece P (lineGen x y i)) (Subgroup.zpowers c)
@@ -959,8 +921,8 @@ theorem four_le_rkIdx_of_inverting (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
       have := apply_mem_piece (hP.normalizes hge.2) hw
       have h2 : e * g * e⁻¹ = g := by rw [hP.comm e hge.2 g hg]; group
       rwa [h2] at this
-    have h1 : c (e w) = e w := mem_fixV_zpowers_iff.mp (hfix hew)
-    have h2 : c w = w := mem_fixV_zpowers_iff.mp (hfix hw)
+    have h1 : c (e w) = e w := mem_fixV_zpowers_iff_apply.mp (hfix hew)
+    have h2 : c w = w := mem_fixV_zpowers_iff_apply.mp (hfix hw)
     have hce : c * e = e⁻¹ * c := by
       calc c * e = (c * e * c⁻¹) * c := by group
         _ = e⁻¹ * c := by rw [hcinv e hge.2]
@@ -972,7 +934,7 @@ theorem four_le_rkIdx_of_inverting (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
     have h4 : e w = w := by
       have h5 : e (e w) = w := by rw [← h1, h3]; simp
       calc e w = e (e (e w)) := by rw [h5]
-        _ = w := apply_apply_apply_of_pow_three (hP.pow e hge.2) w
+        _ = w := apply_three (hP.pow e hge.2) w
     exact hP.eq_one_of_isBasis hV hge (mem_piece.mp hw).2 (mem_piece.mp hw).1 h4
   have hindep : iSupIndep T := (iSupIndep_piece hV hP hb).mono hTle
   have hsum := rk_iSup_biSup_eq_sum T hindep Finset.univ
@@ -1032,7 +994,7 @@ theorem five_le_rkIdx_of_pair (hV : ∀ v : V, v ^ 2 = 1) (hP : IsE9 P)
     have heq := eq_of_le_of_rk_le hV hle (by omega)
     have hwA : w ∈ fixV A := by
       rw [heq]
-      exact mem_fixV_zpowers_iff.mpr hcw
+      exact mem_fixV_zpowers_iff_apply.mpr hcw
     exact hbw (hwA b hbA)
   have h1 := rk_add_rkIdx (fixV A)
   have h2 := rk_add_rkIdx (fixV (Subgroup.zpowers c))

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
+import CFSG.Mathlib.Algebra.Group.Semigroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,30 +14,7 @@ namespace CFSG.SignalizerFunctorTheorem.McBride
 
 variable {G : Type*} [Group G]
 
-private theorem exists_mul_ne_of_not_isMulCommutative {H : Type*} [Mul H]
-    (h : ¬ IsMulCommutative H) : ∃ a b : H, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact h (IsMulCommutative.of_comm hcon)
-
-private theorem exists_mem_mul_ne_of_not_isMulCommutative {T : Subgroup G}
-    (h : ¬ IsMulCommutative T) : ∃ x ∈ T, ∃ y ∈ T, x * y ≠ y * x := by
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_not_isMulCommutative h
-  exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
-
-private theorem not_isMulCommutative_of_mem_mul_ne {T : Subgroup G}
-    (h : ∃ x ∈ T, ∃ y ∈ T, x * y ≠ y * x) : ¬ IsMulCommutative T := by
-  intro hT
-  obtain ⟨x, hx, y, hy, hxy⟩ := h
-  exact hxy (congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : T) ⟨y, hy⟩))
-
-private theorem eq_one_of_forall_mul_comm {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) {z : H} (hz : ∀ t : H, t * z = z * t) : z = 1 := by
-  have hZ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
-  have : z ∈ Subgroup.center H := Subgroup.mem_center_iff.mpr hz
-  rwa [hZ, Subgroup.mem_bot] at this
-
-private theorem isComponent_subgroupOf_of_mem_lcal {Y J : Subgroup G} (hJ : J ∈ lcal Y) :
+public theorem isComponent_subgroupOf_of_mem_lcal {Y J : Subgroup G} (hJ : J ∈ lcal Y) :
     CFSG.IsComponent (J.subgroupOf Y) := by
   obtain ⟨hJY, hsub, hs, hnc⟩ := mem_lcal_iff.mp hJ
   obtain ⟨hq, -⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup
@@ -63,7 +44,7 @@ private theorem IsSemisimple.eq_one_of_forall_commute [Finite G] {K : Subgroup G
     refine IsDirectProduct.ext_coord hK fun T hT => ?_
     rw [map_one]
     have hTs := hT.2.2.1
-    refine eq_one_of_forall_mul_comm ?_ fun t => ?_
+    refine GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple ?_ fun t => ?_
     · obtain ⟨x, hx, y, hy, hxy⟩ := hT.2.2.2
       exact ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy (congrArg Subtype.val h)⟩
     · have ht : IsDirectProduct.coord hK hT ⟨(t : G), hK.le hT t.2⟩ = t :=
@@ -203,7 +184,7 @@ theorem isDirectProduct_orbit [Finite G] {A Y J : Subgroup G}
       rw [Subgroup.mem_centralizer_iff]
       exact fun h hh => mul_comm_of_mem_lcal (hmem K₁ hK₁) (hmem K' hK'.1) (Ne.symm hK'.2) hh hy
     have h1 : (⟨x, hx₁⟩ : K₁) = 1 := by
-      refine eq_one_of_forall_mul_comm (exists_mul_ne_of_not_isMulCommutative hnc) fun t => ?_
+      refine GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple (exists_mul_ne_of_not_isMulCommutative hnc) fun t => ?_
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcent hxL) t t.2)
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val h1)
   · refine le_antisymm (sSup_le ?_) (orbitClosure_le fun a ha => le_sSup ⟨a, ha, rfl⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointInvariantCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeneratedPairGrowthHypotheses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -73,7 +74,7 @@ theorem opposite_pair_odd_core_odd_and_normalized [Finite G]
       (oppositePairStabilizer H z beta).subtype))
     rw [Subgroup.card_subtype]
     exact CFSG.ComponentClassification.OddCore.odd_card _
-  · exact (generatedPairGrowth_normalizer_le_characteristic_image
+  · exact (normalizer_le_normalizer_characteristic_map
       (oppositePairStabilizer H z beta) (CFSG.oddCore (oppositePairStabilizer H z beta))
       (CFSG.ComponentClassification.OddCore.characteristic _))
       (opposite_pair_normalized_by_distinguished h beta)

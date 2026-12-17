@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.ClosureSpec
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -86,39 +90,6 @@ theorem forIn_range_yield {β : Type} (I : ℕ → β → Prop) (f : ℕ → β 
     rw [h1] at hb'
     cases hb'
 
-theorem get!_push_lt {α : Type} [Inhabited α] (xs : Array α) (x : α) {i : ℕ}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem get!_push_eq {α : Type} [Inhabited α] (xs : Array α) (x : α) :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
-theorem get!_set!_eq {α : Type} [Inhabited α] (a : Array α) (k r : ℕ) (v : α) (hr : r < a.size) :
-    (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
-
-theorem size_set!' {α : Type} (a : Array α) (k : ℕ) (v : α) : (a.set! k v).size = a.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
-theorem compA_size (n : ℕ) (t u : Array ℕ) : (compA n t u).size = n := by
-  simp [compA]
-
-theorem idA_size (n : ℕ) : (idA n).size = n := by
-  simp [idA]
-
-theorem arr_eq_of_rep {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : t.size = n)
-    (hu : u.size = n) (htg : Rep n t g) (hug : Rep n u g) : t = u := by
-  refine Array.ext (by rw [ht, hu]) fun i h1 h2 => ?_
-  have hi : i < n := ht ▸ h1
-  have e1 := htg.apply hi
-  have e2 := hug.apply hi
-  rw [getElem!_pos t i h1] at e1
-  rw [getElem!_pos u i h2] at e2
-  rw [e1, e2]
-
 theorem arr_eq_of_eqA {n : ℕ} {t u : Array ℕ} (ht : t.size = n) (hu : u.size = n)
     (h : eqA n t u = true) : t = u := by
   rw [eqA, allLt_iff] at h
@@ -126,11 +97,6 @@ theorem arr_eq_of_eqA {n : ℕ} {t u : Array ℕ} (ht : t.size = n) (hu : u.size
   have := h i (ht ▸ h1)
   rw [beq_iff_eq, getElem!_pos t i h1, getElem!_pos u i h2] at this
   exact this
-
-theorem eqA_self (n : ℕ) (t : Array ℕ) : eqA n t t = true := by
-  rw [eqA, allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
 
 @[expose] def idxMap (E : Array (Array ℕ)) (m : ℕ) : Std.HashMap (Array ℕ) ℕ :=
   forIn (m := Id) [:m] ({} : Std.HashMap (Array ℕ) ℕ) fun i idx =>
@@ -189,7 +155,7 @@ theorem csNxt_spec (n : ℕ) (gens E : Array (Array ℕ)) (idx : Std.HashMap (Ar
         subst e
         exact inner.2.2 k hk
     · obtain ⟨hs, hold, hnew⟩ := hJ
-      refine ⟨by rw [size_set!', hs], fun i hi k hk => ?_, fun k hk => ?_⟩
+      refine ⟨by rw [KS.Fi22LH.size_set!, hs], fun i hi k hk => ?_, fun k hk => ?_⟩
       · rw [get!_set!_eq _ _ _ _ (by rw [hs]; exact hlt i (by omega) k hk), ite_eq_right ?_]
         · exact hold i hi k hk
         · intro e
@@ -307,7 +273,7 @@ theorem ginv_size_le {E : Array (Array ℕ)} {par gen : Array ℕ} {idx : Std.Ha
     simp only [f] at hg
     rw [hg] at hi
     exact Fin.ext (ginv_inj H i i.2 j j.2
-      (arr_eq_of_rep (hrep i i.2).1 (hrep j j.2).1 hi hj))
+      (Monster.B.Mathieu.eq_of_rep_of_size (hrep i i.2).1 (hrep j j.2).1 hi hj))
   have := Nat.card_le_card_of_injective f hinj
   simpa using this
 
@@ -381,7 +347,7 @@ theorem closureSearch_spec (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs k)) {b
     refine ⟨?_, fun i hi => (hrep i hi).1, hinj⟩
     unfold closureOK
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨⟨⟨hpos, by rw [h0]; exact eqA_self _ _⟩, allLt_iff.2 fun i hi => ?_⟩,
+    refine ⟨⟨⟨hpos, by rw [h0]; exact KC.B0SuzK.eqA_self _ _⟩, allLt_iff.2 fun i hi => ?_⟩,
       allLt_iff.2 fun i hi => allLt_iff.2 fun k hk => ?_⟩
     · by_cases hi0 : i = 0
       · simp [hi0]
@@ -389,7 +355,7 @@ theorem closureSearch_spec (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs k)) {b
         simp only [Bool.or_eq_true, beq_iff_eq, hi0, false_or, Bool.and_eq_true,
           decide_eq_true_eq]
         rw [← c]
-        exact ⟨⟨a, b⟩, eqA_self _ _⟩
+        exact ⟨⟨a, b⟩, KC.B0SuzK.eqA_self _ _⟩
     · have hc := hcl i hi k hk
       rw [Std.HashMap.contains_eq_isSome_getElem?, Option.isSome_iff_exists] at hc
       obtain ⟨j, hj⟩ := hc
@@ -397,7 +363,7 @@ theorem closureSearch_spec (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs k)) {b
       rw [hnx i hi k hk, Std.HashMap.getD_eq_getD_getElem?, hj, Option.getD_some]
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       rw [hje]
-      exact ⟨hjs, eqA_self _ _⟩
+      exact ⟨hjs, KC.B0SuzK.eqA_self _ _⟩
   rw [closureSearch_eq_cs]
   refine key _ (forIn_range_break (fun q (s : CSt) => GInv n gens Gs s.1 s.2.1 s.2.2.1 s.2.2.2.1 ∧
       s.2.2.2.2 = q ∧ q ≤ s.1.size ∧
@@ -452,7 +418,7 @@ theorem closureSearch_size (hgens : ∀ k < gens.size, Rep n gens[k]! (Gs k)) {b
     have hj := (hrec j j.2).choose_spec.2
     simp only [f] at hg
     rw [hg] at hi
-    exact Fin.ext (hinj i i.2 j j.2 (arr_eq_of_rep (hsz i i.2) (hsz j j.2) hi hj))
+    exact Fin.ext (hinj i i.2 j j.2 (Monster.B.Mathieu.eq_of_rep_of_size (hsz i i.2) (hsz j j.2) hi hj))
   have hsurj : Function.Surjective f := by
     rintro ⟨g, hg⟩
     obtain ⟨i, hi, hig⟩ := exists_rep_of_mem_closure hgens hok hg

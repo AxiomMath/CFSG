@@ -2,6 +2,7 @@ module
 
 import Mathlib.Tactic.Group
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4GenPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.Quasithin.NoE9Z4GenGrp
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem rpp_conj_comm (y a b : G) : y * ⁅a, b⁆ * y⁻¹ = ⁅y * a * y⁻¹, y * b * y⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem rpp_comm_inv_right {x : G} (hx : x * x = 1) (r : G) :
-    ⁅x, r⁻¹⁆ = x * (r⁻¹ * x * r) := by
-  rw [commutatorElement_def, inv_eq_of_mul_eq_one_left hx]
-  group
 
 theorem rpp_comm_mem_U {Q U Z Cq Hs : Subgroup G} {z : G} (P : PairCtx Q U Z Cq Hs z) {u h : G}
     (hu : u ∈ U) (hh : h ∈ Hs) : ⁅u, h⁆ ∈ U := by
@@ -90,7 +82,7 @@ theorem rpp_conj_z {z : G} {R : Subgroup G} {y : G} (hy : ∀ a ∈ R, y * a * y
   · rw [← h]
     exact Subgroup.commutator_mem_commutator
       (Subgroup.commutator_mem_commutator ha hb) (Subgroup.commutator_mem_commutator hc hb)
-  · rw [← h, rpp_conj_comm, rpp_conj_comm, rpp_conj_comm]
+  · rw [← h, conj_commutatorElement_eq, conj_commutatorElement_eq, conj_commutatorElement_eq]
     exact Subgroup.commutator_mem_commutator
       (Subgroup.commutator_mem_commutator (hy a ha) (hy b hb))
       (Subgroup.commutator_mem_commutator (hy c hc) (hy b hb))

@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4InnerAux.Stein
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyTw
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OutTriD4
 import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 
 public section
 
@@ -60,9 +62,9 @@ theorem exists_langSetup_of_inner_triD4_eq_kd264alg
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hx1 (triEmb_injective (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hpℓ.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_twisted TwistTag.D4 f hf hufix hconj
-  have hd := langDescent_triD4_inner (K := K) (L := L) hℓ hf hK σ hσ hFr D hΦ (p := p)
+  have hd := HardMathSupport.Timmesfeld.LangTorus.langDescent_triD4 (K := K) (L := L) hℓ hf hK σ hσ hFr D hΦ (p := p)
   have hβ' : ∀ c, triEmb K σ L (MulAut.conj x c) = u * triEmb K σ L c * u⁻¹ := fun c => by
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv]
   have hq' : 5 ≤ p₀ ∨ 4 ≤ D.q := by
@@ -94,10 +96,10 @@ theorem compAlgAt_trialityModel
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hx3 : x ^ 3 = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_pow, hβ3, map_one])
+    conj_injective_of_center_bot hZ (by rw [map_pow, hβ3, map_one])
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
   have hxw : x * w = w * x :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ (by rw [map_mul, map_mul]; exact hβx')
+    conj_injective_of_center_bot hZ (by rw [map_mul, map_mul]; exact hβx')
   have hmon : MonomialToralAt Tag.D4 3 := monomialToralAt_three_of_block a2BlockToral_D4
   obtain ⟨S, a, ι, hSq, hT, hap, h1, hinj, hrange, hx⟩ :=
     exists_langSetup_of_inner_triD4_eq_kd264alg Nat.prime_two (by norm_num) hK' σ hσ'
@@ -110,9 +112,9 @@ theorem compAlgAt_trialityModel
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK' (by norm_num)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL (fun h => absurd h (by decide)) hT
     hap h1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hW : rootCharStabilizerSubgroup a ≤ kernelReflectionGroup a :=
     (CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.rootCharStabilizerSubgroup_eq_kernelReflectionGroup_D4_three
       a hap).le

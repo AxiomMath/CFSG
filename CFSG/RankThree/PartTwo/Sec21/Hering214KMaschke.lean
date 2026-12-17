@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering214L3Std
 public import CFSG.RankThree.PartTwo.Sec21.Hering214Reduce
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -90,11 +92,6 @@ section Lift
 
 variable {X : Type} [Group X]
 
-theorem apply_apply_apply_of_pow_three {ρ : MulAut X} (h : ρ ^ 3 = 1) (x : X) :
-    ρ (ρ (ρ x)) = x := by
-  have := congrArg (fun f : MulAut X => f x) h
-  simpa [pow_succ, MulAut.mul_apply] using this
-
 theorem closure_pair_eq_of_card_nine {Ē : Subgroup (MulAut X)} (hE3 : IsElemAbelian 3 Ē)
     (hE9 : Nat.card Ē = 9) {σ τ : MulAut X} (hσ : σ ∈ Ē) (hτ : τ ∈ Ē) (hσ1 : σ ≠ 1)
     (hτσ : τ ∉ Subgroup.zpowers σ) : Subgroup.closure ({σ, τ} : Set (MulAut X)) = Ē := by
@@ -169,11 +166,11 @@ theorem eInvFour_of_elemAbelian_two {Ē : Subgroup (MulAut X)} (hE3 : IsElemAbel
   have hσ3R : ∀ x : R, σR (σR (σR x)) = x := fun x => by
     apply Subtype.ext
     rw [hσR, hσR, hσR]
-    exact apply_apply_apply_of_pow_three hσ3 x
+    exact aut_cube_apply hσ3 x
   have hτ3R : ∀ x : R, τR (τR (τR x)) = x := fun x => by
     apply Subtype.ext
     rw [hτR, hτR, hτR]
-    exact apply_apply_apply_of_pow_three hτ3 x
+    exact aut_cube_apply hτ3 x
   have hcommR : ∀ x : R, σR (τR x) = τR (σR x) := fun x => by
     apply Subtype.ext
     rw [hσR, hτR, hτR, hσR]
@@ -292,7 +289,7 @@ theorem eInvFour_of_elemAbelian_two {Ē : Subgroup (MulAut X)} (hE3 : IsElemAbel
       rw [hxinv]
       have := hx _ (hx w hw)
       simpa [MulAut.mul_apply] using this
-  refine ⟨W, isElemAbelian_closure_pair huu hvv huv, card_closure_pair huu hvv huv hu1 hv1 huv',
+  refine ⟨W, LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair huu hvv huv, card_closure_pair huu hvv huv hu1 hv1 huv',
     hĒW, σ, hσE, u, huW, ?_⟩
   intro h
   apply huv'

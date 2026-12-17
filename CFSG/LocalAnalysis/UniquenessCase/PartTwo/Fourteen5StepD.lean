@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen5Core
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen5StepC
 public import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

@@ -100,7 +100,7 @@ theorem exists_goodT [IsSimpleGroup G]
       have hdim := Y.finrank_Vt_of_not_mem hτ hτE hτ1 hVQτ
       have h2 := card_Lbar_eq_mul Y.haQ hτ (t := τ)
       rw [Y.C.card_Lbar] at h2
-      have hτA : τ ∈ S.Lbar g ⊓ Nbar S g τ := ⟨hτ, S6.self_mem_Nbar Y.H hτ⟩
+      have hτA : τ ∈ S.Lbar g ⊓ Nbar S g τ := ⟨hτ, S5.mem_Nbar_self Y.H hτ⟩
       have hτ2 : Nat.card (zpowers τ) = 2 := S7.card_zpowers_eq_two Y.H hτ hτ1
       rcases hcase with hSp | hA | hΩτ | hP
       · exfalso

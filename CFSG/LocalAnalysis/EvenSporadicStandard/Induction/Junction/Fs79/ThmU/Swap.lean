@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Diagonal
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Amb
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,7 +29,7 @@ namespace SwapConfig
 variable {B M : Subgroup G} {x y : G}
 
 theorem x_mul_self (h : SwapConfig B x y M) : x * x = 1 :=
-  mul_self_eq_one_of_orderOf h.x_ord
+  mul_self_eq_one_of_orderOf_eq_two h.x_ord
 
 theorem isCompIn_cj (h : SwapConfig B x y M) :
     IsCompIn (cj x M) (centralizer ({y} : Set G)) :=
@@ -128,7 +130,7 @@ theorem commutator_zpowers_le_sup_cj {L : Subgroup G} {x : G} (hx : x * x = 1) :
     rw [heq]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hmem)
 
-private theorem isCompIn_nine7_aux {M X : Subgroup G} (h : IsCompIn M X) :
+public theorem isCompIn_nine7_aux {M X : Subgroup G} (h : IsCompIn M X) :
     CFSG.CGT.PushingUpLit.CGT6.Nine7.IsCompIn M X :=
   ⟨h.1, h.2.2, h.isQuasisimple.1.commutator_eq_top, h.isQuasisimple.2.1⟩
 
@@ -161,7 +163,7 @@ theorem exists_swapConfig [Finite G] (hLB : LayerBalanceAt G) (hglaub : Glauberm
     have hcard : Nat.card B = Nat.card L := Nat.card_congr e.toEquiv
     have hEq : B = L := Subgroup.eq_of_le_of_card_ge hleL hcard.ge
     exact (hy.2.2 (hEq.symm ▸ hL)).elim
-  · have hxmul : x * x = 1 := mul_self_eq_one_of_orderOf hx.1
+  · have hxmul : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx.1
     have hLcj : IsCompIn (cj x L) X := isCompIn_cj_centralizer hxy hL
     have hneL' : cj x L ≠ L := by
       have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxmul

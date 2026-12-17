@@ -14,27 +14,10 @@ open CFSG.KD.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.InvFam CFSG.KC
   CFSG.Sporadic.Co1.Module CFSG.Sporadic.Co1.Module.TwoBK CFSG.Sporadic.Co1.Module.InvFam
   CFSG.Sporadic.SmallF2 CertificateChecks.KernelVec.Co1
 
-theorem word_elem (w : List Bool) : ∃ g : NativeSporadic.Co1, matHom g = wordMat w := by
-  induction w with
-  | nil => exact ⟨1, by simp [wordMat]⟩
-  | cons b w ih =>
-    obtain ⟨g, hg⟩ := ih
-    cases b
-    · obtain ⟨a, ha⟩ := exists_co1_matB
-      refine ⟨a * g, ?_⟩
-      have h1 : matHom a = matB := ha
-      rw [map_mul, h1, hg]
-      simp [wordMat, letterMat]
-    · obtain ⟨a, ha⟩ := exists_co1_matA
-      refine ⟨a * g, ?_⟩
-      have h1 : matHom a = matA := ha
-      rw [map_mul, h1, hg]
-      simp [wordMat, letterMat]
-
 theorem pm_word {w : List Bool} {M : Nat}
     (h : Nat.beq (wordABFrom CertificateChecks.KernelCo1Cover.R0 CertificateChecks.KernelCo1Cover.R1
       w oneK) M = true) : ∃ x, PM x M := by
-  obtain ⟨g, hg⟩ := word_elem w
+  obtain ⟨g, hg⟩ := CFSG.Sporadic.Co1.Module.exists_co1_wordMat w
   refine ⟨g, ?_⟩
   unfold PM
   rw [hg, ← rowsMatrix_wordRows, CertificateChecks.KernelCo1B.wordRows_eq, Nat.eq_of_beq_eq_true h]
@@ -42,15 +25,12 @@ theorem pm_word {w : List Bool} {M : Nat}
 theorem and3 {a b c : Bool} (h : andB a (andB b c) = true) : a = true ∧ b = true ∧ c = true := by
   cases a <;> cases b <;> cases c <;> simp_all [andB]
 
-theorem and2 {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem hits_of {w : Nat} {J : Nat → Nat} (h : ∀ s < 384, hitSl w J s = true) :
     ∀ j < 98304, hitAt 98280 (hitTest w) 552 J 10 j = true := by
   intro j hj
   have hs := h (j / 256) (by omega)
   unfold hitSl allS at hs
-  have := allN_spec hs (j % 256) (Nat.mod_lt _ (by norm_num))
+  have := CFSG.KC.Co1F2.ctAllN_spec hs (j % 256) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul (j / 256) 256) (j % 256) = j := by
     change j / 256 * 256 + j % 256 = j
     omega

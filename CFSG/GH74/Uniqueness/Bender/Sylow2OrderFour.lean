@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Bender.Models
 import CFSG.GH74.Uniqueness.Bender.UnitaryAut
 import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5SzComm
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderUnitaryCoord
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -63,7 +64,7 @@ theorem BenderType.exists_conj_not_commute_of_sq_ne {n i e : ℕ}
     have hinj : ∀ {w w' : hermitianUnipotentCoord J},
         Commute (ε (ψ w)) (ε (ψ w')) → w' * w = w * w' := by
       intro w w' hww
-      apply CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+      apply BenderSuzuki.Converse.hUPSU_injective J hJ
       apply ε.injective
       simpa [map_mul] using hww.eq.symm
     have hfst : ∀ {w : hermitianUnipotentCoord J}, orderOf (ε (ψ w)) = 4 → w.1.1 ≠ 0 := by

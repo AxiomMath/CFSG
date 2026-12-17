@@ -11,7 +11,6 @@ public meta import CFSG.Sporadic.Co1.Module.Orbits
 public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Co1.Odd
 public meta import Certificates.Data.CFSGNative.Co1.CoverCheck
-public import CFSG.Sporadic.Co1.Module.InvDataBase
 public import CFSG.Sporadic.Co1.Module.InvRepsBase
 public meta import CFSG.Sporadic.Co1.Module.InvRepsBase
 

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.U3L15U
 public import CFSG.Quasithin.H13.U3L15L
 public import CFSG.Quasithin.H13.U3L15A
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,7 +33,7 @@ theorem stmt13_3_15_of
   obtain ⟨-, -, -, hcomm, hmod⟩ := hVall V hV
   rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, hnat, -⟩ | ⟨hu, -, -⟩
   · exfalso
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful (by norm_num)) h5
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
     exact hA5.false e
   · obtain ⟨S⟩ := setting4_of_case_b h1332 hH hV hzv h6
     exact u3Stmt13_3_15_of_A6 h1332 h13314 hhatP S hV2 hXhat hXn hI₂
@@ -37,16 +41,16 @@ theorem stmt13_3_15_of
     rw [hzv, card_bot] at hc2
     norm_num at hc2
   · have hnh : ¬ IsHatA6 L := by
-      obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hl
+      obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hl
       have hsSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-        HSType.isSimpleGroup_SL_three_two
+        ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
       have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := (MulEquiv.isSimpleGroup_congr e).2 hsSL
       have hna : ∃ a b : ↥L ⧸ CFSG.pCore 2 ↥L, a * b ≠ b * a := by
         have hna0 : ∃ a b : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), a * b ≠ b * a := by
           decide
         obtain ⟨a, b, hab⟩ := hna0
         exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-      exact not_isHatA6_of_center_eq_bot (center_eq_bot_of_isSimpleGroup hna)
+      exact not_isHatA6_of_center_eq_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
     exact u3Stmt13_3_15_of_L32 h1332 h13314 hH hl hnat hV hzv hV2 (hXn hnh) hI₂
   · exact u3Stmt13_3_15_of_U3 h1332 h13314 hH hu hV hV2 (hXn (not_isHatA6_of_U3 hu)) hI₂
 
@@ -74,12 +78,12 @@ theorem u3_abelian_centralizer_hull_of_13314
     rw [S.H_eq]
     apply le_antisymm
     · refine iSup₂_le fun h hh x hx => ?_
-      rw [mem_conjugate_iff'] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       have := mem_conjClosure (Z := V) (inv_mem hh) hx
       rwa [show h⁻¹ * (h * x * h⁻¹) * h⁻¹⁻¹ = x by group] at this
     · refine conjClosure_le fun k hk v hv => ?_
       have hmem : k * v * k⁻¹ ∈ CFSG.conjugate V k⁻¹ := by
-        rw [mem_conjugate_iff', inv_inv]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
         simpa [mul_assoc] using hv
       exact (le_iSup₂ (f := fun h (_ : h ∈ centralizer ({z} : Set G)) =>
         CFSG.conjugate V h) k⁻¹ (inv_mem hk)) hmem
@@ -92,16 +96,16 @@ theorem u3_abelian_centralizer_hull_of_13314
       have hkM := hHM (inv_mem hk)
       rcases hTI _ hkM with h | h
       · have : k * v * k⁻¹ ∈ CFSG.conjugate V k⁻¹ := by
-          rw [mem_conjugate_iff', inv_inv]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
           simpa [mul_assoc] using hv
         rwa [h] at this
       · exfalso
         have hz : z ∈ V ⊓ CFSG.conjugate V k⁻¹ := mem_inf.2 ⟨S.hzV, by
-          rw [mem_conjugate_iff', S.conj_V₁_of_H (inv_mem hk) S.z_mem_V₁]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, S.conj_V₁_of_H (inv_mem hk) S.z_mem_V₁]
           exact S.hzV⟩
         rw [h] at hz
         exact S.hz1 hz
-    exact (F7.isElemAbelian_mono hVea hle).1
+    exact (RankThree.PartTwo.Sec5.isElemAbelian_of_le hVea hle).1
   · have hcod' : ∀ F : Subgroup G, F ≤ V → F.relIndex V ≤ 8 →
         centralizer (F : Set G) ≤ normalizer (V : Set G) :=
       fun F hFV hidx => hcod G T L V z hH hU3 hF F hFV hidx

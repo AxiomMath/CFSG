@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3WFour
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -17,12 +18,12 @@ variable {G : Type*} [Group G]
 theorem ElemAbMod.sup_of_le_normalizer {N B : Subgroup G} (hBN : B ≤ normalizer (N : Set G))
     (hB : ElemAbMod N B) : ElemAbMod N (N ⊔ B) := by
   refine ⟨fun x hx => ?_, fun x hx y hy => ?_⟩
-  · obtain ⟨n, hn, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hBN hx
+  · obtain ⟨n, hn, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hBN hx
     have e : n * b * (n * b) = n * (b * n * b⁻¹) * (b * b) := by group
     rw [e]
     exact mul_mem (mul_mem hn ((mem_normalizer_iff.1 (hBN hb) n).1 hn)) (hB.1 b hb)
-  · obtain ⟨n, hn, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hBN hx
-    obtain ⟨n', hn', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hBN hy
+  · obtain ⟨n, hn, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hBN hx
+    obtain ⟨n', hn', b', hb', rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hBN hy
     have e : ⁅n * b, n' * b'⁆ = n * (b * n' * b⁻¹) * ⁅b, b'⁆ * (n' * (b' * n * b'⁻¹))⁻¹ := by
       simp only [commutatorElement_def]
       group
@@ -78,7 +79,7 @@ theorem Hyp.card_FB₃ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
     Nat.card (d.F ⊔ d.B₃ : Subgroup G) = 2 * (2 ^ f) ^ 12 := by
   have hN : d.B₃ ≤ normalizer (d.F : Set G) :=
     (d.B₃_le_tP.trans hd.tP_le_T).trans (hd.T_le_normalizer_F hGMS)
-  have h1 := Common.card_sup_mul_card_inf_eq hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hd.F_inf_B₃ hGMS, hd.card_F hGMS, hd.card_B₃, d.card_A₁] at h1
   have hq : 0 < (2 ^ f) ^ 4 := by positivity
   refine Nat.eq_of_mul_eq_mul_right hq (h1.trans ?_)
@@ -98,11 +99,11 @@ theorem Hyp.card_le_of_elemAbMod_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement
   set Y := E ⊓ d.T with hY
   have hEeq : E = d.F ⊔ Y := by
     refine le_antisymm (fun e he => ?_) (sup_le hFE inf_le_left)
-    obtain ⟨a, ha, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hTF (hET he)
+    obtain ⟨a, ha, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hTF (hET he)
     have hsE : s ∈ E := by
       have := mul_mem (inv_mem (hFE ha)) he
       rwa [inv_mul_cancel_left] at this
-    exact mul_mem (mem_sup_left ha) (mem_sup_right (Subgroup.mem_inf.2 ⟨hsE, hs⟩))
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨hsE, hs⟩))
   have hFY : d.F ⊓ Y = d.A₁ := by
     rw [hY, ← inf_assoc, inf_eq_left.2 hFE, hd.F_inf_T hGMS]
   have hYA : ElemAbMod d.A₁ Y := by
@@ -116,7 +117,7 @@ theorem Hyp.card_le_of_elemAbMod_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement
   have hY' : ElemAbMod d.B₁ (zpowers d.t ⊔ Y) := ElemAbMod.zpowers_sup hd.t_mul_t hYA hYt
   have hY'T : zpowers d.t ⊔ Y ≤ d.T := sup_le (zpowers_le.2 hd.t_mem_T) inf_le_right
   obtain ⟨hc, hc'⟩ := hd.card_le_of_elemAbMod_B₁ hY'T hY'
-  have h1 := Common.card_sup_mul_card_inf_eq (show Y ≤ normalizer (d.F : Set G) from
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (show Y ≤ normalizer (d.F : Set G) from
     inf_le_right.trans hTF)
   rw [← hEeq, hFY, hd.card_F hGMS, d.card_A₁] at h1
   have hYY : Nat.card Y ≤ Nat.card (zpowers d.t ⊔ Y : Subgroup G) := card_le_of_le le_sup_right

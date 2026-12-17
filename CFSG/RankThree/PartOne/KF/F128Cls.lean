@@ -23,11 +23,6 @@ theorem false_of_three_le_localRank {T : Type} [Group T] [Finite T] {p : ℕ} (h
     exists_elemAbelian_of_le_localRank hp (by omega : 1 ≤ 3) h3
   exact hLR2 E hE hEc U hU1 hU2 hEN
 
-theorem statedClassicalModel_congr {G H : Type} [Group G] [Group H] (ε : H ≃* G)
-    {t : StatedLieTag} {n p f : ℕ} (h : StatedClassicalModel G t n p f) :
-    StatedClassicalModel H t n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ε.symm h
-
 theorem localRank_le_three_of_cover {J T : Type} [Group J] [Finite J] [Group T] [Finite T]
     (π : J →* T) (hπ : Function.Surjective π) (he : evenRank J ≤ 3) {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hZ : ¬ r ∣ Nat.card π.ker) : localRank r T ≤ 3 := by
@@ -47,7 +42,7 @@ theorem center_eq_bot_of_cover {J T : Type} [Group J] (hJ : Group.IsPerfect J) [
   have hperf : Group.IsPerfect T := by
     have := hJ
     exact Group.IsPerfect.ofSurjective (f := π) hπ
-  apply center_eq_bot_of_simple'
+  apply HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
   by_contra hc
   push Not at hc
   have h1 : (commutator T : Subgroup T) = ⊥ := by
@@ -140,17 +135,6 @@ theorem false_of_row {r : ℕ} (hrow : KF122Row r) {T : Type} [Group T] [Finite 
     (MulAut.congr ε.symm α) ?_ ?_ (localRankAut_congr ε.symm hp hLRA)
   · rw [← map_pow, hαp, map_one]
   · exact fun h => hαinn ((mem_innerAut_congr ε.symm α).1 h)
-
-theorem card_ker_dvd_multiplier_cls {J T : Type} [Group J] [Finite J] [Group T] [Finite T]
-    (hq : CFSG.IsQuasisimple J) (π : J →* T) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center J)
-    (hGA : CFSG.Open.GriessAllModelsStatement)
-    {t : StatedLieTag} {n f : ℕ} (hm : Models.LieModel T t n 2 f) :
-    Nat.card π.ker ∣ Nat.card (Blueprint.Multiplier.generic t n 2 f ×
-      Blueprint.Multiplier.exceptional t n 2 f) := by
-  obtain ⟨hperf, hcard⟩ := card_hopfMultiplier_of_model hGA hm
-  have hd := card_ker_dvd_card_hopfMultiplier hperf hq.1 π hπ hker
-  rwa [hcard] at hd
 
 theorem isPerfect_fixRes {T : Type} [Group T] [Finite T] (α : MulAut T) :
     Group.IsPerfect ↥(fixRes α) := by

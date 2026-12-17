@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.S3Fusion
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -232,36 +234,6 @@ theorem odd_card_of_normal_nilpotent {Γ : Type} [Group Γ] [Finite Γ] (hΓ : p
   rw [hx1, orderOf_one] at hx
   omega
 
-theorem charP_two_of_card_eq_two_pow {K : Type*} [Field K] [Finite K] {k : ℕ}
-    (h : Nat.card K = 2 ^ k) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 2 ^ k := by
-    rw [← h, Nat.card_eq_fintype_card, hn]
-    exact dvd_pow_self _ n.ne_zero
-  have h2 : ringChar K ∣ 2 := hp.dvd_of_dvd_pow hdvd
-  have : ringChar K = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
-  exact ringChar.eq_iff.mp this
-
-theorem isQuasisimple_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsQuasisimple A) : CFSG.IsQuasisimple B := by
-  obtain ⟨hp, hs, a, b, hab⟩ := h
-  have hrange : (e : A →* B).range = ⊤ := MonoidHom.range_eq_top.mpr e.surjective
-  have hcenter : (Subgroup.center A).map (e : A →* B) = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  let e' : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
-    QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e hcenter
-  refine ⟨?_, (MulEquiv.isSimpleGroup_congr e').mp hs, e' a, e' b, ?_⟩
-  · have hmap : (commutator A).map (e : A →* B) = commutator B := by
-      rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, hrange, commutator_def]
-    have : Group.IsPerfect A := hp
-    refine ⟨?_⟩
-    rw [← hmap, Group.IsPerfect.commutator_eq_top, Subgroup.map_top]
-    exact hrange
-  · intro h
-    exact hab (e'.injective (by rw [map_mul, map_mul]; exact h))
-
 theorem comm_of_commutators_central {Γ : Type*} [Group Γ] {X : Subgroup Γ} [Group.IsPerfect X]
     {t : Γ} (hn : t ∈ Subgroup.normalizer (X : Set Γ))
     (hc : ∀ x ∈ X, ∀ y ∈ X, y * (t⁻¹ * x⁻¹ * t * x) = (t⁻¹ * x⁻¹ * t * x) * y) :
@@ -445,7 +417,7 @@ theorem comm_of_inter_eq_bot {Γ : Type} [Group Γ] [Finite Γ] {Λ X : Subgroup
       calc (g : Γ)⁻¹ * z * (g : Γ) = z * (z⁻¹ * ((g : Γ)⁻¹ * z * (g : Γ))) := by group
         _ = z := by rw [hwΛX, mul_one]
     obtain ⟨-, hcent⟩ :=
-      CFSG.Milestones.glauberman_zStar_central_sylow_involution P z' hzcen hz2 hwc'
+      Adapters.glauberman_zStar P z' hzcen hz2 hwc'
     have hmk := Subgroup.mem_center_iff.mp hcent
       (QuotientGroup.mk (⟨x, hxY⟩ : ↥Y) : ↥Y ⧸ CFSG.oddCore ↥Y)
     have hq : (QuotientGroup.mk ((⟨x, hxY⟩ : ↥Y) * ⟨z, hzY⟩) : ↥Y ⧸ CFSG.oddCore ↥Y) =
@@ -455,7 +427,7 @@ theorem comm_of_inter_eq_bot {Γ : Type} [Group Γ] [Finite Γ] {Λ X : Subgroup
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   have hq' : CFSG.IsQuasisimple ↥(X.subgroupOf Y) :=
-    isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hXY).symm hXq
+    LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hXY).symm hXq
   rcases quasisimple_le_or_comm (X := X.subgroupOf Y) (N := CFSG.oddCore ↥Y) hq' with hle | hcm
   · exfalso
     have hle2 : X.subgroupOf Y ≤ CFSG.pPrimeCore 2 ↥Y := hle.trans (sSup_le fun N hN =>

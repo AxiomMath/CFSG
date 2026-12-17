@@ -17,41 +17,6 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem oTwoUpper_sup_eq_of_sylow {T H : Subgroup G} (hT : IsSylowTwoOf T H) :
-    oTwoUpper H ⊔ T = H := by
-  classical
-  have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
-  have hNH : oTwoUpper H ⊔ T ≤ H := sup_le hKH hT.1
-  refine le_antisymm hNH ?_
-  have h1 : (oTwoUpper H ⊔ T).relIndex H ∣ T.relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_right
-  have h2 : (oTwoUpper H ⊔ T).relIndex H ∣ (oTwoUpper H).relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_left
-  have h3 : ∃ m : ℕ, (oTwoUpper H).relIndex H = 2 ^ m := by
-    have hn : ((oTwoUpper H).subgroupOf H).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr (le_normalizer_oTwoUpper H)
-    have hp : IsPGroup 2 (↥H ⧸ (oTwoUpper H).subgroupOf H) := by
-      intro q
-      obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper H h.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact Subgroup.mem_subgroupOf.mpr hk
-    obtain ⟨m, hm⟩ := hp.exists_card_eq
-    exact ⟨m, by rw [Subgroup.relIndex, Subgroup.index_eq_card, hm]⟩
-  obtain ⟨m, hm⟩ := h3
-  rw [hm] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    apply hT.2.2
-    have h2d : 2 ∣ (oTwoUpper H ⊔ T).relIndex H := by
-      rw [hj]
-      exact dvd_pow_self 2 hne
-    exact h2d.trans h1
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.mp hj
-
 end General
 
 section Standing
@@ -110,7 +75,7 @@ theorem normalizer_le :
     have := s.c11.card
     rw [h, Subgroup.card_bot] at this
     omega
-  obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M'', hM'', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer ((⁅V154 T Mc M, B⁆ : Subgroup G) : Set G))
     ⟨_, hZ1, hZ2, rfl⟩
   have hHM'' : H ≤ M'' := s.H_le_normalizer.trans hle

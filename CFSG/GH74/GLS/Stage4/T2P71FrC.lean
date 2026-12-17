@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2P71FrB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,7 +111,7 @@ theorem Z_lt_sylow (h : T6Ctx N u p) (h' : T6Ctx N.swap u p) {P : Subgroup G}
   have hfac : (Nat.card ↥B * Nat.card ↥(A ⊓ M)).factorization p =
       (Nat.card ↥A * Nat.card ↥M).factorization p := by rw [hcount]
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, Finsupp.add_apply] at hfac
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, add_apply] at hfac
   have hvB : (Nat.card ↥B).factorization p ≤ s := by omega
   have hrel : P.relIndex B * Nat.card ↥P = Nat.card ↥B := by
     have := Subgroup.relIndex_mul_card P B

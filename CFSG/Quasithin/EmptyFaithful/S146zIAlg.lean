@@ -138,16 +138,6 @@ theorem index_le_two_of_forall {Γ : Type*} [Group Γ] [Finite Γ] (D : Subgroup
 theorem padicValNat_two_le_one {n : ℕ} (h0 : 0 < n) (h2 : n ≤ 2) : padicValNat 2 n ≤ 1 := by
   interval_cases n <;> simp [padicValNat]
 
-theorem eq_one_or_eq_of_card_subgroup_two {G : Type*} [Group G] (K : Subgroup G) (hK : Nat.card K = 2) {x : G}
-    (hx : x ∈ K) (hx1 : x ≠ 1) {x' : G} (hx' : x' ∈ K) : x' = 1 ∨ x' = x := by
-  obtain ⟨c, hc1, hcu⟩ := (Nat.card_eq_two_iff' (1 : ↥K)).mp hK
-  by_cases h1 : x' = 1
-  · exact Or.inl h1
-  · right
-    have h2 : (⟨x', hx'⟩ : ↥K) = c := hcu _ (fun e => h1 (congrArg Subtype.val e))
-    have h3 : (⟨x, hx⟩ : ↥K) = c := hcu _ (fun e => hx1 (congrArg Subtype.val e))
-    exact congrArg Subtype.val (h2.trans h3.symm)
-
 theorem mul_self_eq_one_of_card_two {G : Type*} [Group G] (K : Subgroup G) (hK : Nat.card K = 2)
     {x : G} (hx : x ∈ K) : x * x = 1 := by
   have h1 : (⟨x, hx⟩ : ↥K) ^ Nat.card K = 1 := pow_card_eq_one'

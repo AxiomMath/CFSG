@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.E6GraphInvolutionForms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -19,7 +21,7 @@ theorem simpleRootSL2_injective_of_two
   intro B hB
   obtain ⟨l, hl, hBl⟩ := (exceptional_ordinary_rank_one_central_image τ E i).choose_spec.2.2.2.2.2.1
     B (MonoidHom.mem_ker.2 hB)
-  have hl1 : (l : E) = 1 := eq_one_of_mul_self_eq_one_of_two_eq_zero h2 (by rw [← sq]; exact hl)
+  have hl1 : (l : E) = 1 := eq_one_of_mul_self_eq_one_char_two h2 (by rw [← sq]; exact hl)
   refine Subtype.ext ?_
   rw [hBl, hl1, one_smul, Matrix.SpecialLinearGroup.coe_one]
 
@@ -85,7 +87,7 @@ theorem detector_pow_ne_one
     group
   intro hpow
   rw [hg] at hpow
-  obtain ⟨q'', hq'', he⟩ := exists_mul_pow_eq_mul_pow hq' (hMN hmM) (2 ^ n)
+  obtain ⟨q'', hq'', he⟩ := mul_pow_mem_of_normalizes hq' (hMN hmM) (2 ^ n)
   rw [he] at hpow
   have hmn : m ^ 2 ^ n ∈ parabolicRadical TwistTag.E6.tag E {e6Idx 1} ⊓
       parabolicLevi TwistTag.E6.tag E {e6Idx 1} := by

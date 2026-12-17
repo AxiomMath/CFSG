@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE1Masks
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistReduction
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem e7_exists_lift {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 1 ≤ n)
   have hxG : x ∈ adjointGroup .E7 L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift .E7 L b).1
   have hdb : baseChangeGL ι (rootDiagUnit .E7 a) = rootDiagUnit .E7 b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup .E7 F,
       x * baseChangeGL ι (h : ModGL .E7 F) * x⁻¹ = baseChangeGL ι (α h : ModGL .E7 F) := by
     intro h
@@ -140,7 +141,7 @@ theorem e7_innerDiag_orbit_component {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
         ((conjOrbitGroup D' J' w).comap (entryLift (adjointGroup .E7 K))).map
           (entryLift (adjointGroup .E7 K)) = conjOrbitGroup D' J' w := by
   have : CharP K p := finite_field_prime_power_characteristic (Fact.out : p.Prime) hn hK
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   obtain ⟨x, hxR, hx2, hmap⟩ := e7_exists_lift hp2 hn hK hαg hα
   obtain ⟨h7, -, -⟩ := rational_toral_sign_diagram_arithmetic
   obtain ⟨n7, -, -⟩ :=
@@ -154,7 +155,7 @@ theorem e7_innerDiag_orbit_component {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) 
     obtain ⟨r, hr, l, hl, -, -, g₁, hg₁, hg₁x, hg₁F, -⟩ :=
       isFiniteToralTwistReduction_of_reps_exact p hp2 hn (map_conj_one_adjointGroup _ _) 1
         (fun b hb => by
-          rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p n hb, one_mul, inv_one,
+          rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p n hb, one_mul, inv_one,
             mul_one]
           rfl)
         e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer

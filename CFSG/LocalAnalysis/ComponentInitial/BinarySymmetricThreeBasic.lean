@@ -34,7 +34,7 @@ theorem det_eq_binarySymDetThree {B : Matrix (Fin 3) (Fin 3) (ZMod 2)}
 theorem card_image_mulVec_eq_pow_rank {m n K : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     [Field K] [Fintype K] [DecidableEq K] (A : Matrix m n K) :
     (Finset.univ.image A.mulVec).card = Fintype.card K ^ A.rank := by
-  rw [Matrix.rank, ← Module.card_eq_pow_finrank, ← Set.toFinset_range, Set.toFinset_card]
+  rw [← Matrix.finrank_range_mulVecLin, ← Module.card_eq_pow_finrank, ← Set.toFinset_range, Set.toFinset_card]
   exact Fintype.card_congr (Equiv.subtypeEquivRight fun _ => by rw [LinearMap.mem_range]; rfl)
 
 theorem rank_eq_one_iff_card_image_mulVec {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapCent
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapSpin
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -39,8 +42,8 @@ theorem commutator_sup_le_of_le_centralizer {A D : Subgroup G}
   obtain ⟨a₁, ha₁, d₁, hd₁, rfl⟩ := Set.mem_mul.1 hg₁'
   obtain ⟨a₂, ha₂, d₂, hd₂, rfl⟩ := Set.mem_mul.1 hg₂'
   rw [commutatorElement_mul_mul_of_le_centralizer hAD ha₁ ha₂ hd₁ hd₂]
-  exact mul_mem (mem_sup_left (commutator_mem_commutator ha₁ ha₂))
-    (mem_sup_right (commutator_mem_commutator hd₁ hd₂))
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator ha₁ ha₂))
+    (Subgroup.mem_sup_right (commutator_mem_commutator hd₁ hd₂))
 
 theorem perfectCore_sup_eq_of_isSolvable {M U : Subgroup G} (hMU : M ≤ centralizer (U : Set G))
     (hM : Group.IsSolvable M) (hU : ⁅U, U⁆ = U) : perfectCore (M ⊔ U) = U := by
@@ -62,34 +65,6 @@ theorem perfectCore_sup_eq_of_isSolvable {M U : Subgroup G} (hMU : M ≤ central
   calc perfectCore (M ⊔ U) ≤ derivedSeriesOf (M ⊔ U) n := perfectCore_le_derivedSeriesOf _ n
     _ ≤ derivedSeriesOf M n ⊔ U := hstep n
     _ = U := by rw [hMn, bot_sup_eq]
-
-theorem inf_sup_eq_sup_inf_of_le {A B C : Subgroup G} (hAC : A ≤ C)
-    (hAB : A ≤ normalizer (B : Set G)) : C ⊓ (A ⊔ B) = A ⊔ (C ⊓ B) := by
-  have hABC : A ≤ normalizer ((C ⊓ B : Subgroup G) : Set G) := fun a ha =>
-    mem_normalizer_iff.2 fun x => by
-      rw [mem_inf, mem_inf, (mem_normalizer_iff.1 (hAB ha) x)]
-      constructor
-      · rintro ⟨hx, hx'⟩
-        exact ⟨mul_mem (mul_mem (hAC ha) hx) (inv_mem (hAC ha)), hx'⟩
-      · rintro ⟨hx, hx'⟩
-        refine ⟨?_, hx'⟩
-        have := mul_mem (mul_mem (inv_mem (hAC ha)) hx) (hAC ha)
-        rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at this
-  apply SetLike.coe_injective
-  rw [coe_inf, coe_mul_of_left_le_normalizer_right _ _ hAB,
-    coe_mul_of_left_le_normalizer_right _ _ hABC, inf_comm C B, mul_inf_assoc A B C hAC,
-    Set.inter_comm]
-
-theorem isSolvable_sup_of_le_centralizer {A B : Subgroup G} (hAB : A ≤ centralizer (B : Set G))
-    (hA : Group.IsSolvable A) (hB : Group.IsSolvable B) : Group.IsSolvable (A ⊔ B : Subgroup G) := by
-  have hcomm : ∀ (a : A) (b : B), Commute (A.subtype a) (B.subtype b) := fun a b =>
-    (mem_centralizer_iff.1 (hAB a.2) b b.2).symm
-  let φ : A × B →* G := MonoidHom.noncommCoprod A.subtype B.subtype hcomm
-  have hrange : φ.range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, range_subtype, range_subtype]
-  have := Group.isSolvable_of_surjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
-  exact Group.isSolvable_of_surjective (f := (MulEquiv.subgroupCongr hrange).toMonoidHom)
-    (MulEquiv.subgroupCongr hrange).surjective
 
 end GroupTheory
 
@@ -120,7 +95,7 @@ theorem adjointGroup_inf_centralizer_rootPair_eq [CharP K 2] (ω : List (Fin (Ta
     (Or.inr (Or.inl rfl))
   have h2 := congrArg (Subgroup.map (MulAut.conj (wordRepE7 K ω : ModGL .E7 K)).toMonoidHom) h
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_adjointGroup_of_mem (wordRepE7 K ω).2, F4Pilot.map_centralizer_mulEquiv,
+    map_conj_adjointGroup_of_mem (wordRepE7 K ω).2, map_centralizer_tri,
     EPilot.highRootSL2, map_conj_wordRepE7_rootPair ω (isRoot_highRoot _), hω,
     map_conj_wordRepE7_rootSpan ω (S := EPilot.perpRoots .E7) (fun γ hγ => hγ.1), perpRoots_eq_orthRoots,
     image_smul_orthRoots, hω] at h2
@@ -151,8 +126,8 @@ theorem adjointGroup_inf_centralizer_rootPair_inf_centralizer_rootPair [CharP K 
     (wordRepE7 K (overlapWord N N') : ModGL .E7 K)).toMonoidHom) h0
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
-    map_conj_adjointGroup_of_mem (wordRepE7 K _).2, F4Pilot.map_centralizer_mulEquiv,
-    F4Pilot.map_centralizer_mulEquiv, EPilot.highRootSL2, d6HighRootSL2,
+    map_conj_adjointGroup_of_mem (wordRepE7 K _).2, map_centralizer_tri,
+    map_centralizer_tri, EPilot.highRootSL2, d6HighRootSL2,
     map_conj_wordRepE7_rootPair _ (isRoot_highRoot _), map_conj_wordRepE7_rootPair _
       isRoot_d6HighRoot, h1, h2, map_conj_wordRepE7_rootSpan _ (S := parabolicRoots .E7 overlapNodes) (fun γ hγ => hγ.1), h3] at h4
   exact h4
@@ -163,9 +138,9 @@ theorem levi_inf_levi_eq [CharP K 2] (hK1 : ∀ u : Kˣ, u = 1) {N N' : E7Neighb
   apply map_injective (adjointGroup .E7 K).subtype_injective
   rw [Subgroup.map_inf_eq _ _ _ (adjointGroup .E7 K).subtype_injective, levi, levi,
     subgroupOf_map_subtype, subgroupOf_map_subtype, subgroupOf_map_subtype,
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _),
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _),
-    inf_of_le_left (EPilot.rootSpan_le_adjointGroup' _),
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _),
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _),
+    inf_of_le_left (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _),
     ← adjointGroup_inf_centralizer_rootPair_root_eq N,
     ← adjointGroup_inf_centralizer_rootPair_root_eq N',
     ← adjointGroup_inf_centralizer_rootPair_inf_centralizer_rootPair hK1 h,
@@ -194,8 +169,8 @@ theorem centralizer_map_conj_rep_nonsplit [Finite K] [CharP K 2] (N : E7Neighbou
         centralizer (N.levi K : Set (adjointGroup .E7 K)) := by
   obtain ⟨h1, -, h3⟩ := centralizer_nonsplit_E7_of_finite hAJ hA hcyc
   refine ⟨?_, ?_⟩
-  · rw [← F4Pilot.map_centralizer_mulEquiv, h1, Subgroup.map_sup, map_conj_rep_perpLevi]
-  · rw [← map_conj_rep_perpLevi N, ← F4Pilot.map_centralizer_mulEquiv]
+  · rw [← map_centralizer_tri, h1, Subgroup.map_sup, map_conj_rep_perpLevi]
+  · rw [← map_conj_rep_perpLevi N, ← map_centralizer_tri]
     exact Subgroup.map_mono h3
 
 theorem isSolvable_SL2_of_card_eq_two [Finite K] (hK2 : Nat.card K = 2) :
@@ -221,11 +196,6 @@ theorem rootSpan_union_E7 (S T : Set (Fin (Tag.rank .E7) → ℤ)) :
   simp only [rootSpan]
   exact iSup_union
 
-theorem rootSpan_pair_E7 (γ : Fin (Tag.rank .E7) → ℤ) :
-    rootSpan .E7 K {γ, -γ} = rootSubgroup .E7 K γ ⊔ rootSubgroup .E7 K (-γ) := by
-  simp only [rootSpan]
-  exact iSup_pair
-
 theorem levi_inf_levi_eq_sup [CharP K 2] (hK1 : ∀ u : Kˣ, u = 1) {N N' : E7Neighbour}
     (h : N ≠ N') :
     N.levi K ⊓ N'.levi K =
@@ -238,12 +208,12 @@ theorem levi_inf_levi_eq_sup [CharP K 2] (hK1 : ∀ u : Kˣ, u = 1) {N N' : E7Ne
     simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff, or_assoc]
   rw [levi_inf_levi_eq hK1 h, hset, rootSpan_union_E7, rootSpan_pair_E7, overlapSpanD4,
     subgroupOf_sup (sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _))
-      (EPilot.rootSpan_le_adjointGroup' _)]
+      (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)]
 
 theorem e7TwoOverlapInput (K : Type) [Field K] : E7TwoOverlapInput K := by
   intro hK2 A hAJ hA N N' h
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : CharP K 2 := F4Pilot.charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hK2]; rfl)
+  have : CharP K 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hK2]; rfl)
   have : Finite (adjointGroup .E7 K) := by
     have : Finite (ModGL Tag.E7 K) := finite_modGL
     infer_instance

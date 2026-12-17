@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56F
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -14,20 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mul_mem_of_card_eq_two_mul {A S : Subgroup G} (hAS : A ≤ S)
-    (hcard : Nat.card S = 2 * Nat.card A) {y g : G} (hyS : y ∈ S) (hgS : g ∈ S)
-    (hyA : y ∉ A) (hgA : g ∉ A) : y * g ∈ A := by
-  have h1 := relIndex_mul_card A S
-  rw [inf_of_le_left hAS, hcard] at h1
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  have h2 : A.relIndex S = 2 := by
-    have h3 : A.relIndex S * Nat.card A = 2 * Nat.card A := h1
-    exact Nat.eq_of_mul_eq_mul_right hpos h3
-  have h4 := (mul_mem_iff_of_index_two (H := A.subgroupOf S) h2
-    (a := ⟨y, hyS⟩) (b := ⟨g, hgS⟩)).mpr
-    ⟨fun h5 => absurd (mem_subgroupOf.mp h5) hyA, fun h5 => absurd (mem_subgroupOf.mp h5) hgA⟩
-  exact mem_subgroupOf.mp h4
 
 theorem gen4_of_three_involutions (hMW : MacWilliamsStatement) {T : Subgroup G}
     (hT : IsSylowOf 2 T ⊤) {e₁ e₂ e₃ : G} (h1T : e₁ ∈ T) (h2T : e₂ ∈ T) (h3T : e₃ ∈ T)
@@ -73,7 +61,7 @@ theorem gen4_of_three_involutions (hMW : MacWilliamsStatement) {T : Subgroup G}
     · right
       rw [zpow_add, zpow_mul, zpow_two, h33, one_zpow, one_mul, zpow_one]
   have hnorm : zpowers e₃ ≤ normalizer (V : Set G) := by
-    refine le_normalizer_of_commute fun v hv w hw => ?_
+    refine LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun v hv w hw => ?_
     rcases hzp w hw with rfl | rfl
     · rw [mul_one, one_mul]
     · exact hV3 v hv
@@ -127,13 +115,13 @@ theorem gen4_of_three_involutions (hMW : MacWilliamsStatement) {T : Subgroup G}
     · exact hVsq v hv
     · rw [show v * e₃ * (v * e₃) = v * (e₃ * v) * e₃ by group, ← hV3 v hv,
         show v * (v * e₃) * e₃ = (v * v) * (e₃ * e₃) by group, hVsq v hv, h33, one_mul]
-  · have hy1 := hy e₁ (mem_sup_left ((hVmem e₁).mpr (Or.inr (Or.inl rfl))))
-    have hy2 := hy e₂ (mem_sup_left ((hVmem e₂).mpr (Or.inr (Or.inr (Or.inl rfl)))))
-    have hy3 := hy e₃ (mem_sup_right (mem_zpowers e₃))
+  · have hy1 := hy e₁ (Subgroup.mem_sup_left ((hVmem e₁).mpr (Or.inr (Or.inl rfl))))
+    have hy2 := hy e₂ (Subgroup.mem_sup_left ((hVmem e₂).mpr (Or.inr (Or.inr (Or.inl rfl)))))
+    have hy3 := hy e₃ (Subgroup.mem_sup_right (mem_zpowers e₃))
     rcases hcent y hyT hy1 hy2 hy3 with h1 | h1
-    · exact mem_sup_left ((hVmem y).mpr h1)
+    · exact Subgroup.mem_sup_left ((hVmem y).mpr h1)
     · rw [show y = y * e₃ * e₃ by rw [mul_assoc, h33, mul_one]]
-      exact mul_mem (mem_sup_left ((hVmem _).mpr h1)) (mem_sup_right (mem_zpowers e₃))
+      exact mul_mem (Subgroup.mem_sup_left ((hVmem _).mpr h1)) (Subgroup.mem_sup_right (mem_zpowers e₃))
 
 namespace WreathCfg
 
@@ -143,8 +131,8 @@ include h
 theorem gen4 (hMW : MacWilliamsStatement) (hT : IsSylowOf 2 T ⊤) : GH74.Gen4 G := by
   have hx'X' := h.sX x h.xX
   have ha'X' := h.sX a h.aX
-  have hpS : x * (s * x * s) ∈ X ⊔ X' := mul_mem (mem_sup_left h.xX) (mem_sup_right hx'X')
-  have hrS : a * (s * a * s) ∈ X ⊔ X' := mul_mem (mem_sup_left h.aX) (mem_sup_right ha'X')
+  have hpS : x * (s * x * s) ∈ X ⊔ X' := mul_mem (Subgroup.mem_sup_left h.xX) (Subgroup.mem_sup_right hx'X')
+  have hrS : a * (s * a * s) ∈ X ⊔ X' := mul_mem (Subgroup.mem_sup_left h.aX) (Subgroup.mem_sup_right ha'X')
   have ha1 : a ≠ 1 := fun h1 => by
     obtain ⟨d, -, hd⟩ := h.anc
     rw [h1, mul_one, one_mul] at hd
@@ -159,7 +147,7 @@ theorem gen4 (hMW : MacWilliamsStatement) (hT : IsSylowOf 2 T ⊤) : GH74.Gen4 G
     exact hc1 h2
   have hpr : x * (s * x * s) ≠ a * (s * a * s) := by
     intro h1
-    obtain ⟨h2, -⟩ := eq_of_mul_eq_mul_of_disjoint h.bot h.xX h.aX hx'X' ha'X' h1
+    obtain ⟨h2, -⟩ := eq_of_mul_eq_of_inf_eq_bot h.bot h.xX h.aX hx'X' ha'X' h1
     obtain ⟨d, hd, hda⟩ := h.anc
     rw [← h2] at hda
     exact hda (h.xZ d hd)

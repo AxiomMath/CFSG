@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.FullCenterOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public noncomputable section
 open scoped Classical Pointwise commutatorElement
@@ -31,21 +32,6 @@ theorem normalizer_map_of_surjective_coprime_kernel [Finite G]
       rw [CFSG.normalizer_map_quotient_eq_map_normalizer p V f.ker inferInstance hcop]
     _ = (Subgroup.normalizer (V : Set G)).map f := by
       rw [Subgroup.map_map, hcomp]
-
-theorem covering_quotient_restriction_surjective
-    (R B : Subgroup G) [R.Normal] (hcover : R ⊔ B = ⊤) :
-    Function.Surjective ((QuotientGroup.mk' R).comp B.subtype) := by
-  let q := QuotientGroup.mk' R
-  intro y
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective R y
-  have hg : g ∈ B ⊔ R := by
-    rw [sup_comm, hcover]
-    exact Subgroup.mem_top g
-  obtain ⟨b, hb, r, hr, hbr⟩ := Subgroup.mem_sup_of_normal_right.mp hg
-  refine ⟨⟨b, hb⟩, ?_⟩
-  change q b = q g
-  have hqr : q r = 1 := (QuotientGroup.eq_one_iff r).mpr hr
-  rw [← hbr, map_mul, hqr, mul_one]
 
 theorem odd_quotient_injective_on_two_subgroup [Finite G]
     (R V : Subgroup G) [R.Normal] (hR : Odd (Nat.card R))

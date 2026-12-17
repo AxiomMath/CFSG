@@ -50,6 +50,6 @@ theorem j2_maxInvariant_two_transitive (h415 : Sec4.Item4_15)
   obtain ⟨y₂, hy₂, rfl⟩ := hU₂
   have hN := j2_le_normalizer_of_card_nine h415 hX P hAP hA9
   refine ⟨y₁⁻¹ * y₂, mul_mem (inv_mem hy₁) hy₂, hN (mul_mem (inv_mem hy₁) hy₂), ?_⟩
-  rw [conjugate_conjugate_eq_mul, mul_inv_cancel_left]
+  rw [GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel_left]
 
 end CFSG.RankThree.PartTwo.KFacts.KS14

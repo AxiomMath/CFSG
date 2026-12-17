@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi22.Cent17336K
 public import Certificates.Kernel.Sporadic.Fi22.Five8124G
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem okDX' : isP D = true ∧ isP X = true ∧ Fi22X.siftP D = true ∧ Fi22X
     Nat.beq (ev X 1) 0 = false ∧ Nat.beq (ev X 1) 1 = false ∧
     Nat.beq (cntN (ev X) 3510) 126 = true := by
   have h := okDX
-  simp only [Fv8124.strictB_eq, chkDX, Bool.and_eq_true, Bool.not_eq_true'] at h
+  simp only [CFSG.KS.PF.strictB_eqP, chkDX, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
 
@@ -106,8 +107,8 @@ theorem strong_pe {j : ℕ} (hj : j < 19) : fi22StrongPerm j = pe (Fi22ChT.F j) 
 
 theorem okS' {j : ℕ} (hj : j < 19) : chkS D X (Fi22ChT.F j) = true := by
   have h := okS
-  simp only [Fv8124.strictB_eq] at h
-  exact allN_spec' h hj
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  exact Q3AG.allN_get h hj
 
 theorem exists_strong_of_mem {s : Equiv.Perm (Fin 3510)} (hs : s ∈ fi22Chain.strong.toList) :
     ∃ j : ℕ, j < 19 ∧ s = fi22StrongPerm j := by
@@ -187,28 +188,12 @@ theorem stab01_comm
   rw [RawSchreierDatum.mem_levelSubgroup_iff _ fi22_hQ 2 (by decide), base_take_two]
   exact ⟨hg, by simp [h0, h1]⟩
 
-theorem gen_pe {k : ℕ} (hk : k < 2) : fi22GenPerm k = pe (Fi22CGT.F k) := by
-  unfold fi22GenPerm pe
-  rw [Fi22G.gen_eq hk]
-
-theorem gen_mem {k : ℕ} (hk : k < 2) : fi22GenPerm k ∈ fi22P := by
-  rw [fi22P, RawSchreierDatum.originalSubgroup]
-  refine Subgroup.subset_closure ?_
-  change fi22GenPerm k ∈ (Vector.ofFn fun k : Fin 2 => fi22GenPerm k).toList
-  rw [Vector.toList_ofFn, List.mem_ofFn]
-  exact ⟨⟨k, hk⟩, rfl⟩
-
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem nIf_beq_zero {p : ℕ} (a b : ℕ) (hp : p = 0) : nIf(Nat.beq p 0, a, b) = a := by
   subst hp
   rfl
 
 theorem nIf_beq_ne {p : ℕ} (a b : ℕ) (hp : p ≠ 0) : nIf(Nat.beq p 0, a, b) = b := by
-  rw [beq_false hp]
+  rw [CFSG.nbeqF hp]
 
 section Tree
 
@@ -354,8 +339,8 @@ theorem treeRow_specG (hT : chkT a0 a1 (Fi22X.inv a1) P0 P1 P2 = true) {p : ℕ}
     at12 P1 p < 3 ∧ at12 P0 p < 3510 ∧ at12 P2 (at12 P0 p) + 1 = at12 P2 p ∧ at12 P2 p ≤ 64 ∧
       ev (gp a0 a1 (Fi22X.inv a1) (at12 P1 p)) (at12 P0 p) = p := by
   rw [chkT.eq_1, Bool.and_eq_true] at hT
-  have h := allN_spec' hT.2 hp
-  rw [treeRow.eq_1, beq_false hp0] at h
+  have h := Q3AG.allN_get hT.2 hp
+  rw [treeRow.eq_1, CFSG.nbeqF hp0] at h
   simp only [Bool.false_or, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, Nat.eq_of_beq_eq_true h3, h4, Nat.eq_of_beq_eq_true h5⟩
@@ -402,8 +387,8 @@ theorem sq_ne_oneG (h0 : PP 3510 12 a0) (h1 : PP 3510 12 a1) (hd : PP 3510 12 d)
     {p : ℕ} (hp : p < 3510) (hp0 : p ≠ 0) (hp1 : p ≠ 1) (hpx : p ≠ ev x 1) :
     cQ a0 a1 d x P0 P1 p * cQ a0 a1 d x P0 P1 p ≠ 1 := by
   rw [chkI.eq_1] at hI
-  have h := allN_spec' hI hp
-  rw [invRow.eq_1, beq_false hp0, beq_false hp1, beq_false hpx] at h
+  have h := Q3AG.allN_get hI hp
+  rw [invRow.eq_1, CFSG.nbeqF hp0, CFSG.nbeqF hp1, CFSG.nbeqF hpx] at h
   simp only [Bool.false_or, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at h
   obtain ⟨hw, hne⟩ := h
   obtain ⟨w, hwv⟩ : ∃ w : Fin 3510, (w : ℕ) = at12 P3 p := ⟨⟨_, hw⟩, rfl⟩
@@ -463,20 +448,20 @@ end Gen
 theorem pA_mem : pe A0 ∈ fi22P ∧ pe A1 ∈ fi22P := by
   refine ⟨?_, ?_⟩
   · rw [A0, ← gen_pe (k := 0) (by norm_num)]
-    exact gen_mem (by norm_num)
+    exact Fi22Nine.pPerm_mem (by norm_num)
   · rw [A1, ← gen_pe (k := 1) (by norm_num)]
-    exact gen_mem (by norm_num)
+    exact Fi22Nine.pPerm_mem (by norm_num)
 
 theorem chkT_ok :
     chkT A0 A1 (Fi22X.inv A1) (Fi22CentR.R 0) (Fi22CentR.R 1) (Fi22CentR.R 2) = true := by
   have h := okT
-  simp only [Fv8124.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 theorem chkI_ok : chkI A0 A1 (Fi22X.inv A0) (Fi22X.inv A1) D X (Fi22CentR.R 0) (Fi22CentR.R 1)
     (Fi22CentR.R 3) = true := by
   have h := okI
-  simp only [Fv8124.strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   exact h
 
 theorem orbit_zero

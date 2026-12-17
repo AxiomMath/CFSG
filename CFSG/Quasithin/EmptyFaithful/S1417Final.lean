@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Core
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,11 +16,6 @@ section Final
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V : Subgroup G}
 
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsElemAbelian 2 (A ⊔ B) := CFSG.Open.IsElemAbelian.sup_of_commute hA hB hc
-
 theorem isTwoReducedIn_sup_VZ (h : quasithinQTFE14Cat G T Mc) (hM : InM T M)
     (hV : IsTwoReducedIn M V) : IsTwoReducedIn M (V ⊔ VZ T M) := by
   obtain ⟨hVT, hTM, hMN, hT'⟩ := core_basic h hM hV
@@ -32,10 +28,10 @@ theorem isTwoReducedIn_sup_VZ (h : quasithinQTFE14Cat G T Mc) (hM : InM T M)
   obtain ⟨hVZle, hVZel⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hTM h.sylow.1 hTodd hF
     (Z := quasithinOmegaOneCenter T) le_rfl
   have hVO : V ≤ CFSG.Open.pCoreOf 2 M :=
-    le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1 (B2F.isPGroup_of_isElemAbelian hV.2.2.1)
+    le_pCoreOf_of_le_normalizer 2 hV.1 hV.2.1 (G92.isPGroup_two_of_elem hV.2.2.1)
   have hcomm : ∀ a ∈ V, ∀ b ∈ VZ T M, a * b = b * a := fun a ha b hb =>
     (hVZle hb).2 a (hVO ha)
-  refine ⟨sup_le hV.1 hVZred.1, ?_, isElemAbelian_sup_of_commute hV.2.2.1 hVZel hcomm, ?_⟩
+  refine ⟨sup_le hV.1 hVZred.1, ?_, S151S8.isElemAbelian_sup_of_comm hV.2.2.1 hVZel hcomm, ?_⟩
   · intro g hg
     rw [B2F.mem_normalizer_iff_cjSub_eq]
     have hgV := B2F.mem_normalizer_iff_cjSub_eq.1 (hV.2.1 hg)
@@ -108,7 +104,7 @@ theorem core_with_Z (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoRe
   obtain ⟨u, -, hu1, huZ⟩ := exists_Z_of_stable h hVe hVT hTN (U := ⊤) htop
     (fun g _ u _ => Subgroup.mem_top _)
   have hZV : quasithinOmegaOneCenter T ≤ V := by
-    obtain ⟨s, -, -, hsu⟩ := exists_eq_of_card_eq_two hZ2
+    obtain ⟨s, -, -, hsu⟩ := exists_of_card_two hZ2
     have hu1' : u.val ≠ 1 := fun h1 => hu1 (IntMod.val_injective (by simpa using h1))
     have hus : u.val = s := (hsu _ huZ).resolve_left hu1'
     intro x hx

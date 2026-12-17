@@ -96,7 +96,7 @@ private theorem conj_eq_of_mem_zpowers {z w h : X} (hh : h * z = z * h)
 private theorem e7CentHY
     {Y : Subgroup X} {ψ : ↥(adjointGroup .E7 (ZMod 2)) ≃* ↥Y} (hQ : E7CentModelQ) :
     e7CentH ψ ⊓ Y = e7CentQ ψ ⊔ e7CentL ψ := by
-  have h := centralizer_singleton_inf_range_eq_map (e7CentHom ψ)
+  have h := map_cent_single (e7CentHom ψ)
     (e7CentHom_injective (ψ := ψ)) e7HighInv
   rw [e7CentHom_range] at h
   obtain ⟨-, hsup, -, -⟩ := hQ.2.2

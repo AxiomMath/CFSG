@@ -10,7 +10,9 @@ import CFSG.CGT.Timmesfeld75.Sec3TwelveAlg
 import CFSG.CGT.Timmesfeld75.NormalClosure
 import CFSG.RankThree.GF2n.Tim77Prop24TwoL2
 import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Sec5
-import CFSG.Timmesfeld.RankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -258,7 +260,7 @@ theorem exists_hom_SL2_of_moufang_quot {P₁ P₂ R : Subgroup G}
     have h1 := card_map_eq_card_of_inf_ker_eq_bot
       (QuotientGroup.mk' (R.subgroupOf (P₁ ⊔ P₂))) hker
     have h2 : Nat.card ↥(P₁.subgroupOf (P₁ ⊔ P₂)) = Nat.card ↥P₁ :=
-      CFSG.Timmesfeld.card_subgroupOf_of_le le_sup_left
+      natCard_subgroupOf_eq_natCard_of_le le_sup_left
     exact h1.trans h2
   have hq' : 4 ≤ Nat.card ((P₁.subgroupOf (P₁ ⊔ P₂)).map
       (QuotientGroup.mk' (R.subgroupOf (P₁ ⊔ P₂)))) := by

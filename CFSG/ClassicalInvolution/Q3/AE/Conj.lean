@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.AE.Bar
 public import CFSG.ClassicalInvolution.Q3.AE.Models
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem conj_e0_kStarList :
 theorem twinVec_mul_self (ι : Fin 4 ↪ Fin n) (j : Fin n) : twinVec ι j * twinVec ι j = 1 := by
   refine Wr.ext (funext fun x => ?_) rfl
   rw [mul_vec]
-  exact zmod_two_add_self _
+  exact zmod2_add_self _
 
 theorem twinVec_conj_embed (ι : Fin 4 ↪ Fin n) {j : Fin n} (hj : j ∉ Set.range ι) (k : Wr 4) :
     twinVec ι j * embed ι k * twinVec ι j =
@@ -50,7 +51,7 @@ theorem twinVec_conj_embed (ι : Fin 4 ↪ Fin n) {j : Fin n} (hj : j ∉ Set.ra
       rw [embedVec_of_not_mem ι _ hx, embed_perm, embedPerm_symm_of_not_mem ι _ hx,
         embedVec_of_not_mem ι _ hx]
       simp only [hx0, ite_false, zero_add, add_zero]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
   · show (1 * (embed ι k).perm) * 1 = embedPerm ι ((1 * k.perm) * 1)
     simp only [one_mul, mul_one, embed_perm]
 
@@ -62,7 +63,7 @@ theorem twinVec_mem (ι : Fin 4 ↪ Fin n) {j : Fin n} (hj : j ∉ Set.range ι)
     have h0 : ι 0 ≠ j := fun h => hj ⟨0, h⟩
     rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
     simp only [Finset.mem_univ, ite_true]
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   · show (permHom n) (twinVec ι j) ∈ A
     exact A.one_mem
 

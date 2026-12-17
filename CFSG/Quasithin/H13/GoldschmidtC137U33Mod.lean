@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Hyp
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Tr
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,7 +67,7 @@ theorem facts_of_frame [Finite W] [Finite M] {X₀ L₀ : Subgroup (MulAut W)}
       (fun h0 => hA1 ((Subgroup.map_eq_bot_iff_of_injective A (cg_injective e)).1 h0))
       ((isElemAbelian2_map_cg_iff e).2 hAe) ?_
     have h0 := hbest ⊥ bot_le
-    rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at h0
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
     rw [card_map_cg, card_fixV_map_cg, ← Nat.card_congr e.toEquiv]
     exact h0
   have hX : X₀.map (cg e) = Gm := eq_of_sandwich hL' hXle hGL hne
@@ -83,7 +84,7 @@ theorem g2Facts_of_natural (hcov : G2NaturalCover) (hnorm : G2DerivedNormalizerZ
   · rw [hZ] at hnat
     obtain ⟨K, _, _, hK, hR⟩ := hnat
     have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ L₀ ⊤ ⊥).1 hR
     let e : W ≃* (FFModel.zornQ (quasithinG2 K)).Mod :=
       realizeEquiv (D := FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆) hβ
@@ -93,7 +94,7 @@ theorem g2Facts_of_natural (hcov : G2NaturalCover) (hnorm : G2DerivedNormalizerZ
     exact facts_of_frame e hL (map_le_of_normalizer e hXN _ _ hL (hnorm K hK2).1) hLX hcard hoff
       (hfacts K hK2).1
   · obtain ⟨K, _, _, hK2, hR⟩ := hWeyl
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ L₀ ⊤ ⊥).1 hR
     let e : W ≃* (zornO0Model (quasithinG2 K)).Mod :=
       realizeEquiv (D := zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆) hβ

@@ -50,7 +50,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 
 public section
@@ -86,21 +85,6 @@ theorem exists_psl_of_l154Lin {T : Type} [Group T] (h : catalogIs T l154Lin) :
             (GaloisField q.p q.exponent))⟩⟩
       rw [GaloisField.card q.p q.exponent (Nat.pos_iff_ne_zero.1 q.exponent_pos), hq]
     | _ => simp [l154Lin, onLie] at hi
-
-theorem famLin_of_canon {lab : GLALabel} {a m : ℕ} (h : canonLabel lab = ⟨.A, a, m⟩) : FamLin lab := by
-  obtain ⟨tag, rank, n⟩ := lab
-  cases tag
-  all_goals try first
-    | exact Or.inl rfl
-    | (simp [canonLabel] at h; done)
-  · by_cases h3 : rank = 3
-    · exact Or.inr (Or.inl ⟨rfl, h3⟩)
-    · simp [canonLabel, h3] at h
-  · by_cases h3 : rank = 3
-    · simp [canonLabel, h3] at h
-    · by_cases h2 : rank = 2
-      · exact Or.inr (Or.inr ⟨rfl, h2⟩)
-      · simp [canonLabel, h3, h2] at h
 
 theorem lin_data_transport {L : Type} [Group L] {d : ℕ} {K : Type} [Field K]
     {H : Subgroup (GL (Fin d) K)} (hH : H = StatedSL d K)
@@ -178,7 +162,7 @@ theorem lin_marking_data (hLD : Y10GInnLin.LinLabelDict) {p : ℕ} (hp : p.Prime
   obtain ⟨d, m0, hd, hm0, hiff⟩ := famLin_recipe hΛ hfam
   obtain ⟨K, instF, instFin, hK, hs, hna, θ, ⟨hlt, f, hf, u, hu, hord, hindy⟩, φx, hφx, hindx⟩ :=
     (hiff _).1 hraw
-  have : CharP K 2 := charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   obtain ⟨A, -, hA⟩ := hφx
   obtain ⟨U, -, hU⟩ := hu

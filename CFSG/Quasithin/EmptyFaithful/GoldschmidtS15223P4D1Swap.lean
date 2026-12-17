@@ -26,7 +26,7 @@ theorem normal_or_swap (c : P4Ctx T Mc M H B₀ I X) (h37 : A37ForSQTK) (h38 : A
   rcases h1 with hn | ⟨hcard, -⟩
   · exact Or.inl ((Subgroup.normal_subgroupOf_iff_le_normalizer c.X_le_I).mp hn)
   right
-  obtain ⟨s, hsS, hsn⟩ := SBc2.exists_not_mem_normalizer_of_ncard_two c.sylow hcard
+  obtain ⟨s, hsS, hsn⟩ := H13.A5.exists_not_mem_normalizer_of_ncard_two c.sylow hcard
   have hsI : s ∈ I := S_le_I152 c.inputs hsS
   have hne : conjSub s X ≠ X := fun h => hsn (mem_normalizer_of_conjSub_eq152 h)
   have hX' : conjSub s X ∈ cComp I := conjSub_mem_cComp_of_mem c.comp hsI

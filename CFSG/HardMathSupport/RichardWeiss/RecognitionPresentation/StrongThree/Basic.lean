@@ -77,7 +77,7 @@ theorem exists_sylow_le_of_le {M E : Subgroup G} (hM : GLBStronglyEmbedded 3 M) 
     refine lt_top_iff_ne_top.mpr fun h => hSM fun x hx => ?_
     have hxH : (⟨x, hx⟩ : ↥(S : Subgroup G)) ∈ H := h ▸ Subgroup.mem_top _
     exact Subgroup.map_subtype_le (Q : Subgroup ↥M) hxH
-  obtain ⟨y, hyN, hyH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hHtop)
+  obtain ⟨y, hyN, hyH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hHtop)
   have hyQ' : (y : G) ∉ Q' := hyH
   have hyM : (y : G) ∉ M := fun hyM => hyQ' (hSMQ ⟨y.2, hyM⟩)
   have hnorm : ∀ x : G, x ∈ Q' → (y : G) * x * (y : G)⁻¹ ∈ Q' := by

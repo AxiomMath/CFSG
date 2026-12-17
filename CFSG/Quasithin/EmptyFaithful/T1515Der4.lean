@@ -16,15 +16,11 @@ section Components
 
 variable {X : Type*} [Group X]
 
-theorem open_isSubnormal_top_of_mathlib1516 {H : Subgroup X} (h : H.IsSubnormal) :
-    CFSG.Open.IsSubnormal H ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib h
-
 theorem mem_cComp_top_of_isComponent1516 {C : Subgroup X} (hC : CFSG.IsComponent C) :
     C ∈ cComp (⊤ : Subgroup X) := by
   have hq : CFSG.IsQuasisimple ↥C := hC.1
   have hperf : ⁅C, C⁆ = C := Subgroup.isPerfect_iff.mp hq.1
-  refine ⟨?_, hperf, open_isSubnormal_top_of_mathlib1516 hC.2, ?_⟩
+  refine ⟨?_, hperf, IsSubnormal.of_mathlib hC.2, ?_⟩
   · intro hb
     have := CFSG.LocalCores.isQuasisimple_nontrivial hq
     exact (Subgroup.nontrivial_iff_ne_bot C).mp this hb

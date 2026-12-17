@@ -129,7 +129,7 @@ theorem Sec10Hyp.exists_conj_mem_QB_zpowers (h57 : Stroth57Statement) {hc : Ctx 
     ∃ w ∈ Q, ∃ a ∈ conjSubgroup (w * m) B, a ≠ 1 ∧ a ∈ QB (Subgroup.zpowers t) := by
   have hV : Vt M (LB M Q B) B Z t ≤ (Q ⊓ QB (Subgroup.zpowers t)) ⊔ Z :=
     Sec10Hyp.Vt_le h57 H ht
-  have hCV : conjSubgroup m B ≤ Vt M (LB M Q B) B Z t := sec39_conjB_le_Vt hm htm
+  have hCV : conjSubgroup m B ≤ Vt M (LB M Q B) B Z t := aux_le_Vt hm htm
   obtain ⟨w, hw, a, ha, ha1, haQ⟩ :=
     Ctx.exists_conj_mem_of_le_sup (hc := hc) (m := m) (P := Q ⊓ QB (Subgroup.zpowers t))
       hm inf_le_left (hCV.trans hV)
@@ -155,7 +155,7 @@ theorem Ctx.mem_QB_of_inf_QB_zpowers {X Y : Subgroup G} (hX : Ctx M Q Z X) {t : 
   have hXeq : conjSubgroup t X = X := by
     rw [hXh, ← conjSubgroup_mul]
     exact hZeq.symm
-  have htN : t ∈ Subgroup.normalizer (X : Set G) := conjSubgroup_eq_self_iff.mp hXeq
+  have htN : t ∈ Subgroup.normalizer (X : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hXeq
   have htM : t ∈ conjSubgroup h M := by
     have hN := (hX.QB_eq hXh).1
     rwa [hN] at htN
@@ -187,7 +187,7 @@ theorem Ctx.exists_comm_eq_of_mem_QB {X : Subgroup G} (hX : Ctx M Q Z X) {n : �
   have hQcard : Nat.card Q = Nat.card Z ^ (2 * n + 1) := hw
   have hcard : Nat.card ↥(Q ⊓ QB X) ^ 2 =
       Nat.card (conjSubgroup h Q) * Nat.card (conjSubgroup h Z) := by
-    rw [card_conjSubgroup, card_conjSubgroup, hAcard, hQcard]
+    rw [natCard_conjSubgroup, natCard_conjSubgroup, hAcard, hQcard]
     have h1 : (Nat.card Z ^ (n + 1)) ^ 2 = Nat.card Z ^ (2 * n + 2) := by
       rw [show 2 * n + 2 = (n + 1) * 2 by omega, pow_mul]
     have h2 : Nat.card Z ^ (2 * n + 1) * Nat.card Z = Nat.card Z ^ (2 * n + 2) := by
@@ -267,7 +267,7 @@ theorem stroth_10_2 (h57 : Stroth57Statement) :
       exact Subgroup.map_mono sec39_Q_le_LB h1
     have hLB : LB M Q (conjSubgroup (w * m) B) = conjSubgroup m (LB M Q B) := by
       rw [hc.LB_conj hwm, conjSubgroup_mul,
-        conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwLB)]
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hwLB)]
     have hmain := hX.LB_le_sup_centralizer H.width (by have := H.n_gt; omega : 1 ≤ n)
       hno htX ht.2.2.1
     rw [hLB] at hmain

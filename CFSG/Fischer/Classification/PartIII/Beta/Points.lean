@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.PartIII.Beta.Data
 public import CFSG.Fischer.Classification.PartIII.Beta.Forms
 public import CFSG.Fischer.Classification.PartIII.Beta.Transport
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 public section
 
@@ -33,10 +34,6 @@ theorem bijective_reflBar_of_reps (hf : IsF3Form f) (hm : 4 ≤ m) {N : ℕ}
     rw [← hq]
     rcases hsurj w hw with h1 | h1 <;> rw [h1]
     exact reflBar_neg w
-
-theorem vec5_eq (w : Fin 5 → ZMod 3) : w = ![w 0, w 1, w 2, w 3, w 4] := by
-  ext i
-  fin_cases i <;> rfl
 
 theorem diagF3_five_apply (δ : ZMod 3) (x y : Fin 5 → ZMod 3) :
     diagF3 5 δ x y = dot5 δ x y := by

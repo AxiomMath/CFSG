@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S49AOne
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4C6
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4A8
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.RankThree.PartTwo.Sec21.FF84.S3 (P8 A8s)
 
 open Equiv Equiv.Perm in
 private theorem isThreeCycle_dd : dd.IsThreeCycle :=
-  card_support_eq_three_iff.mp (by decide +kernel)
+  card_supportFinset_eq_three_iff.mp (by decide +kernel)
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B K : Subgroup G} {b₁ b₂ : G}
 
@@ -63,7 +66,7 @@ theorem a49_s_not_cenS_L (hA : A8Model L)
   have hKL := A49_K_le_L h
   have hs1 : b₁ * s = s * b₁ :=
     Subgroup.mem_centralizer_iff.1 hsc b₁ (Subgroup.subset_closure (by simp))
-  have hsq : s * s = 1 := mul_self_eq_one_of_orderOf_two hs2
+  have hsq : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs2
   have hbn : n⁻¹ * b * n = b₁ := by rw [← hnb₁]; group
   set s₁ : G := n * s * n⁻¹ with hs₁def
   have hs₁b : s₁ * b = b * s₁ := by
@@ -78,7 +81,7 @@ theorem a49_s_not_cenS_L (hA : A8Model L)
   have hs₁L : s₁ ∈ L := sq_mem_L h (Subgroup.mem_centralizer_singleton_iff.2 hs₁b) hs₁sq
   have hs₁1 : s₁ ≠ 1 := by
     intro h1
-    apply ne_one_of_orderOf_two hs2
+    apply OddStandard.Solomon75.sca_ne_one hs2
     calc s = n⁻¹ * (n * s * n⁻¹) * n := by group
       _ = 1 := by rw [← hs₁def, h1]; group
   have hKn : ∀ k : ↥K, n * (k : G) * n⁻¹ ∈ L := fun k => a49_conj_K_le_L hA h hnb₁ k.2
@@ -154,7 +157,7 @@ theorem P4_inv_outer (hA : A8Model L) (hodd : A_cent_A5_odd_stmt)
     Subgroup.mem_centralizer_iff.1 hsc b₁ (Subgroup.subset_closure (by simp))
   have hs2 : b₂ * s = s * b₂ :=
     Subgroup.mem_centralizer_iff.1 hsc b₂ (Subgroup.subset_closure (by simp))
-  have hsq : s * s = 1 := mul_self_eq_one_of_orderOf_two hs
+  have hsq : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs
   set S : ↥(Nor L) := ⟨s, hsN⟩ with hS
   have hSb₁ : S * ⟨b₁, hLN hb₁L⟩ = ⟨b₁, hLN hb₁L⟩ * S := Subtype.ext hs1.symm
   have hSb₂ : S * ⟨b₂, hLN hb₂L⟩ = ⟨b₂, hLN hb₂L⟩ * S := Subtype.ext hs2.symm

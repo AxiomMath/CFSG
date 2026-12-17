@@ -66,7 +66,7 @@ theorem hasNaturalFstar_of_single_block {P V : Subgroup G} (hV : IsElemAbelian 2
         (ε k : Matrix (Fin 2) (Fin 2) F) *ᵥ Multiplicative.toAdd (β₀.comp incl u) := by
     intro k u v hv
     have hu : ((hP k : ↥L) : MulAut (IntMod V hV)) (incl u : IntMod V hV) ∈ commV L :=
-      G6.apply_mem_commV (hnormL _) (incl u).2
+      commV_apply_mem_of_normalizes (hnormL _) (incl u).2
     have hv' : incl v = ⟨((hP k : ↥L) : MulAut (IntMod V hV)) (incl u : IntMod V hV), hu⟩ := by
       apply Subtype.ext
       apply IntMod.val_injective
@@ -113,6 +113,6 @@ theorem hasNaturalFstar_of_single_block {P V : Subgroup G} (hV : IsElemAbelian 2
   · ext k
     simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     exact hεker k
-  · rw [MonoidHom.range_eq_top.2 hεsurj, commutator_sl2_eq_top h4]
+  · rw [MonoidHom.range_eq_top.2 hεsurj, Vol2.KGNat.commutator_SL2_eq_top h4]
 
 end CFSG.Quasithin.C126.Nat

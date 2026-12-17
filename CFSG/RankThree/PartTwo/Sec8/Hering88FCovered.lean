@@ -47,7 +47,7 @@ theorem classB_covered (h45 : Sec4.Item4_5) (hF : KF84Field) (hG2Two : G2TwoCent
     · obtain ⟨-, -, -, hcases⟩ := Item87Proof.isGammaIndex_cases h.isGammaIndex
       rcases hcases with ⟨hRee, -⟩ | ⟨-, hKL2⟩
       · exact (false_of_isGammaTypeRee h hn2 hRee hY hIJ hcN hodd hm2 hG2).elim
-      · exact classB_x_eq_c h45 hF Hering88C.inputs47ClassesD4_holds h hn2 hKL2 hY hIJ hxY hodd
+      · exact classB_x_eq_c h45 hF Sec4.inputs47ClassesD4_holds h hn2 hKL2 hY hIJ hxY hodd
           hm2 hc1 hG2 hdcl hdc hdA hd3 hdN hin hne
   · subst hm1
     exact (false_of_small h45 hF hG2Two h hn2 hIJ hcN hZ (Or.inr hP) hdcl hdA hd3 hdN hin

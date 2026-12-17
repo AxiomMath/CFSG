@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarOrthFrameD4Frame
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarOrthFrameD4Class
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderOmega
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_orthFrame_of_spinModel {Bs : Subgroup G} (hBs : CFSG.Assembly.IsE
   have hgN' : g ∈ Subgroup.normalizer (φ.range : Set G) := by rw [hφrange]; exact hgN
   have hmem : ∀ X : Om8 K, ∃ Y : Om8 K, φ Y = g⁻¹ * φ X * g := by
     intro X
-    obtain ⟨Y, hY⟩ := NoOffOm.inv_mul_mul_mem hgN' (MonoidHom.mem_range.mpr ⟨X, rfl⟩)
+    obtain ⟨Y, hY⟩ := inv_conj_mem_of_mem_normalizer hgN' (MonoidHom.mem_range.mpr ⟨X, rfl⟩)
     exact ⟨Y, hY⟩
   choose α₀ hα₀ using hmem
   have hα₀mul : ∀ X Y, α₀ (X * Y) = α₀ X * α₀ Y := fun X Y => hφinj (by
@@ -76,7 +77,7 @@ theorem exists_orthFrame_of_spinModel {Bs : Subgroup G} (hBs : CFSG.Assembly.IsE
     intro x
     have h1 : φ (α (ι₁ (ofAdd x))) ∈ Bs := by
       rw [hα]
-      refine NoOffOm.inv_mul_mul_mem hgB ?_
+      refine inv_conj_mem_of_mem_normalizer hgB ?_
       rw [← hrange]
       exact MonoidHom.mem_range.mpr ⟨ofAdd x, rfl⟩
     rw [← hrange] at h1
@@ -113,7 +114,7 @@ theorem ggSixBstarOrthFrameOn_D4Three : GGSixBstarOrthFrameOn GGPOmegaPlusD4Thre
   intro G _ _ p B Bs x L D J t n f ψ hP
   obtain ⟨rfl, rfl, rfl⟩ := hP
   revert ψ
-  rw [ggU_POmegaPlus_eq (by norm_num : 3 ≤ 4)]
+  rw [ggU_pOmegaPlus (by norm_num : 3 ≤ 4)]
   intro ψ hctx hC
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hrange, hker⟩ := hctx.2.2.2.2.1

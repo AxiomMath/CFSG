@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntLinB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -19,7 +21,7 @@ theorem commSp_le_fixSp {c : V ≃ₗ[ZMod 2] V} (hcc : c * c = 1) {T : Submodul
     rw [← mul_apply_eq_comp, hcc]
     rfl
   rw [map_sub, hcs]
-  have := zmod2_neg (c s - s)
+  have := neg_V (c s - s)
   rw [neg_sub] at this
   exact this
 

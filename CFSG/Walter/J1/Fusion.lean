@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.J1.Signalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,10 +24,10 @@ theorem eq_of_isPGroup_of_normalizer {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
     have : (⟨x, hx⟩ : Q) ∈ P' := h ▸ Subgroup.mem_top _
     exact this
   obtain ⟨q, hqN, hqP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent P' hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent P' hlt)
   apply hqP
   have hqNG : (q : G) ∈ Subgroup.normalizer (P : Set G) := by
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hxQ : (⟨x, hPQ hx⟩ : Q) ∈ P' := hx
     have := (Subgroup.mem_normalizer_iff.mp hqN _).mp hxQ
     exact this
@@ -60,7 +63,7 @@ theorem map_conj_le_F {X : Subgroup G} (hodd : Odd (Nat.card X)) {g : G}
   have hXF : X ≤ (h.conj g).F := (h.conj g).le_F_of_odd hX hodd
   rw [conj_F] at hXF
   have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hXF
-  rwa [map_conj_inv_map_conj] at this
+  rwa [conj_conj_inv] at this
 
 include h in
 theorem exists_conj_of_good {p : ℕ} (hp : p = 3 ∨ p = 5) {X Y : Subgroup G}
@@ -77,8 +80,8 @@ theorem exists_conj_of_good {p : ℕ} (hp : p = 3 ∨ p = 5) {X Y : Subgroup G}
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g₁⁻¹).injective, hX])
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g₂⁻¹).injective, hY])
   refine ⟨g₂ * f * g₁⁻¹, ?_⟩
-  rw [map_conj_mul, map_conj_mul, hf]
-  have := map_conj_inv_map_conj Y g₂⁻¹
+  rw [map_conj_mul_eq, map_conj_mul_eq, hf]
+  have := conj_conj_inv Y g₂⁻¹
   rwa [inv_inv] at this
 
 end JankoHyp

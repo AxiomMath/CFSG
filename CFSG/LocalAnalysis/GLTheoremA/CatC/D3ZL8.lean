@@ -187,7 +187,7 @@ theorem jstable {g : ModGL Tag.D4 K} (hg : g ∈ borelGroup Tag.D4 K) (a : Fin T
 theorem rho_pow_thrice {ε : ℕ} (i : Fin Tag.D4.rank) :
     (d4Rho ^ ε) ((d4Rho ^ ε) ((d4Rho ^ ε) i)) = i := by
   have h : (d4Rho ^ ε) ^ 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, d4Rho_pow_three, one_pow]
+    rw [← pow_mul, mul_comm, pow_mul, CFSG.HardMathSupport.Lang.D4Three.d4Rho_pow_three', one_pow]
   have := congrArg (fun p : Equiv.Perm (Fin Tag.D4.rank) => p i) h
   simpa [pow_succ, Equiv.Perm.mul_apply] using this
 

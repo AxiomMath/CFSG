@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseSetting
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseColumns
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -82,26 +84,6 @@ theorem diag_difference {A Bq Dq ω : ι} {σ τ₀ κ : ℤ} {γ : Fin 4 → ι
 
 @[expose] def OnPair1 (γ : Fin 4 → ι) (ε : Fin 4 → ℤ) (b : ι → ℤ) (s : ℤ) : Prop :=
   b (γ 0) = 0 ∧ b (γ 1) = 0 ∧ b (γ 2) = s * ε 2 ∧ b (γ 3) = -(s * ε 3)
-
-theorem exists_unique_unit_of_sum_sq_eq_one {R : Finset ι} {b : ι → ℤ}
-    (h : ∑ φ ∈ R, b φ * b φ = 1) :
-    ∃ η ∈ R, (b η = 1 ∨ b η = -1) ∧ ∀ φ ∈ R, φ ≠ η → b φ = 0 := by
-  obtain ⟨η, hηR, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [h]; norm_num :
-    ∑ φ ∈ R, b φ * b φ ≠ 0)
-  have hsplit := Finset.add_sum_erase R (fun φ => b φ * b φ) hηR
-  have hrest : 0 ≤ ∑ φ ∈ R.erase η, b φ * b φ := Finset.sum_nonneg fun φ _ => mul_self_nonneg _
-  have hη1 : 1 ≤ b η * b η := by
-    have hb : b η ≠ 0 := fun h0 => hne (by rw [h0, mul_zero])
-    rcases lt_or_gt_of_ne hb with h' | h' <;> nlinarith
-  have hηeq : b η * b η = 1 := by linarith
-  have hzero : ∑ φ ∈ R.erase η, b φ * b φ = 0 := by linarith
-  refine ⟨η, hηR, ?_, fun φ hφ hφη => ?_⟩
-  · have h1 : b η ≤ 1 := by nlinarith
-    have h2 : -1 ≤ b η := by nlinarith
-    have hb : b η ≠ 0 := fun h0 => hne (by rw [h0, mul_zero])
-    omega
-  · exact mul_self_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg fun φ _ =>
-      mul_self_nonneg (b φ)).mp hzero φ (Finset.mem_erase.mpr ⟨hφη, hφ⟩))
 
 
 theorem unit_pair_of_sum_sq_eq_one {a b : ℤ} (h : a * a + b * b = 1) :
@@ -235,8 +217,8 @@ theorem diag_pair {M : ℕ} (hM : 2 ≤ M) (hJ : M ≤ J.card)
       rw [h0, h0'] at hd0
       norm_num at hd0
     ·
-      refine ⟨ε 2 * c (γ 2), ε 0 * c' (γ 0), sign_mul (hQ.sign 2) h2,
-        sign_mul (hQ.sign 0) h0', Or.inr ⟨?_, ?_⟩⟩
+      refine ⟨ε 2 * c (γ 2), ε 0 * c' (γ 0), sign_mul_sign (hQ.sign 2) h2,
+        sign_mul_sign (hQ.sign 0) h0', Or.inr ⟨?_, ?_⟩⟩
       · refine ⟨h0, by rw [hc1, h0]; ring, ?_, ?_⟩
         · linear_combination -(c (γ 2)) * hε2 2
         · rw [hc3]
@@ -248,8 +230,8 @@ theorem diag_pair {M : ℕ} (hM : 2 ≤ M) (hJ : M ≤ J.card)
         · rw [hc3', h2']
           ring
     ·
-      refine ⟨ε 0 * c (γ 0), ε 2 * c' (γ 2), sign_mul (hQ.sign 0) h0,
-        sign_mul (hQ.sign 2) h2', Or.inl ⟨?_, ?_⟩⟩
+      refine ⟨ε 0 * c (γ 0), ε 2 * c' (γ 2), sign_mul_sign (hQ.sign 0) h0,
+        sign_mul_sign (hQ.sign 2) h2', Or.inl ⟨?_, ?_⟩⟩
       · refine ⟨?_, ?_, h2, ?_⟩
         · linear_combination -(c (γ 0)) * hε2 0
         · rw [hc1]
@@ -266,7 +248,7 @@ theorem diag_pair {M : ℕ} (hM : 2 ≤ M) (hJ : M ≤ J.card)
   refine ⟨hagree, hcA, hcχ, hpairs, ?_⟩
   rcases hform with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
   · have hR1 := hR5 (hFn5 ⟨h1, h2, h3⟩)
-    obtain ⟨η, hηR, hη, hzero⟩ := exists_unique_unit_of_sum_sq_eq_one hR1
+    obtain ⟨η, hηR, hη, hzero⟩ := exists_unit_of_sum_mul_self_eq_one hR1
     refine Or.inl ⟨h1, h2, h3, η, (Finset.mem_filter.mp hηR).1, (Finset.mem_filter.mp hηR).2,
       hη, fun φ hφB hφ hφη => hzero φ (Finset.mem_filter.mpr ⟨hφB, hφ⟩) hφη⟩
   · have hR0 := hR6 (hFn6 ⟨h1, h2, h3⟩)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSTypeZQ
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -164,15 +165,6 @@ theorem exists_conj_eq_of_mem_V [Finite G] (h : HSSetting z V) {v : G} (hv : v �
   have hvo : v ∈ MulAction.orbit ↥(hsM V) z := heq ▸ ⟨hv, hv1⟩
   obtain ⟨m, hm⟩ := hvo
   exact ⟨m, m.2, (hsmul m z).symm.trans hm⟩
-
-omit [Group G] in
-theorem iterate_conj [Group G] (y w : G) (n : ℕ) :
-    (fun w => y * w * y⁻¹)^[n] w = y ^ n * w * (y ^ n)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, pow_succ']
-    group
 
 theorem K_transitive [Finite G] (h : HSSetting z V) {x x' : G} (hx : x ∈ hsQ z)
     (hx2 : x * x = 1) (hxZ : x ∉ hsZQ z) (hx' : x' ∈ hsQ z) (hx'2 : x' * x' = 1)

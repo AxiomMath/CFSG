@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Emb
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -13,10 +15,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.PumpTC7
 open Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.ComponentClassification.HarrisLit.P1.L43 CFSG.Blueprint
 
-theorem card_GL_four_three : Nat.card (GL (Fin 4) (ZMod 3)) = 24261120 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
 theorem not_seven_dvd_card_mulAut_l43 : ¬ 7 ∣ Nat.card (MulAut (projectiveSL 4 (ZMod 3))) := by
   set D := (conjAut 4 (ZMod 3)).range with hD
   have hδδ : dualAut 4 (ZMod 3) * dualAut 4 (ZMod 3) = 1 :=
@@ -24,7 +22,7 @@ theorem not_seven_dvd_card_mulAut_l43 : ¬ 7 ∣ Nat.card (MulAut (projectiveSL 
   have hidx : D.index ∣ 2 := by
     rw [Subgroup.index_dvd_two_iff']
     refine ⟨dualAut 4 (ZMod 3), fun b => ?_⟩
-    obtain ⟨A, ε, hε, rfl⟩ := exists_aut_form b
+    obtain ⟨A, ε, hε, rfl⟩ := OddStandard.SmallF3.Omega.sec63PT_std_form b
     interval_cases ε
     · exact Or.inr ⟨A, by rw [pow_zero, mul_one]⟩
     · refine Or.inl ⟨Matrix.GeneralLinearGroup.inverseTranspose A, ?_⟩

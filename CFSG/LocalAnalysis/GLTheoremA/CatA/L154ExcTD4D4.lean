@@ -152,7 +152,7 @@ theorem l154td4_d4_untw
         hsq).elim
     · exact (l154td4_not_inner_sq_leafThreeCycle h14 h24.symm h12 hv1 hv4 hv2 hu' hu'' fw hact
         hsq).elim
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 end Untwisted
@@ -339,7 +339,7 @@ theorem l154td4_d4_tw {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSe
     rw [heq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e hlayer.1
   refine ⟨f, by rw [ringChar.eq L ℓ, hq], ?_⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs, heq, ringChar.eq L ℓ]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs, heq, ringChar.eq L ℓ]
   exact OmegaMinus8Fine.map_conj (MulAut.conj g) hlayer.2
 
 end TwComponent

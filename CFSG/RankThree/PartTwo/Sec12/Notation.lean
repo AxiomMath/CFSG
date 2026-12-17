@@ -126,3 +126,16 @@ structure Sec12StdE (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L 
             Subgroup.zpowers a ∈ omegaA A ∧ K ∈ lA A a
 
 end CFSG.RankThree.PartTwo.Sec12
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec3.Sims321
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_pCoreOf_le_of_isSylowOf {G : Type*} [Group G] [Finite G] {T X : Subgroup G}
+    (hT : CFSG.ABGLocalTools.IsSylowOf 2 T X) : CFSG.Open.pCoreOf 2 X ≤ T := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨S, rfl⟩ := hT
+  have : (CFSG.pCore 2 X).Normal := CFSG.pCore_normal
+  exact Subgroup.map_mono (CFSG.pCore_isPGroup.le_sylow_of_normal S)
+
+end CFSG.RankThree.PartTwo.Sec3.Sims321

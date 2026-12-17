@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Solomon.Proving.OddCore
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.U5HeisCentOdd
 public import CFSG.HardMathSupport.Solomon.Proving.LowerElt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L5Conj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -18,19 +20,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Timmesfeld.Balance.Alt
   CFSG.HardMathSupport.Solomon.Proving
 
-theorem mod_four_eq_two_of_five_dvd {m : ℕ} (h5 : 5 ∣ 2 ^ m + 1) : m % 4 = 2 := by
-  obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 4 ∧ m = 4 * k + r :=
-    ⟨m / 4, m % 4, Nat.mod_lt _ (by norm_num), (Nat.div_add_mod m 4).symm⟩
-  have h16 : 16 ^ k % 5 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h1 : (2 ^ (4 * k + r) + 1) % 5 = 0 := Nat.mod_eq_zero_of_dvd h5
-  rw [pow_add, pow_mul, show (2 : ℕ) ^ 4 = 16 by norm_num, Nat.add_mod, Nat.mul_mod, h16,
-    one_mul, Nat.mod_mod] at h1
-  have hm : (4 * k + r) % 4 = r := by omega
-  rw [hm]
-  interval_cases r <;> simp_all
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem heis_map_of_injective {Lb P : Type*} [Group Lb] [Group P] (ψ : MulAut Lb →* MulAut P)
@@ -41,7 +30,7 @@ theorem heis_map_of_injective {Lb P : Type*} [Group Lb] [Group P] (ψ : MulAut L
     IsElemAbelian 5 (D.map ψ) ∧ Nat.card (D.map ψ) = 5 ^ 2 ∧ innerAut P ≤ H.map ψ ∧
       D.map ψ ≤ Subgroup.normalizer ((H.map ψ : Subgroup (MulAut P)) : Set (MulAut P)) ∧
       localDeltaIn 5 (H.map ψ) (D.map ψ) ≠ ⊥ := by
-  refine ⟨i1910_isElemAbelian_map ψ hD, by rw [Subgroup.card_map_of_injective hψ, hD2],
+  refine ⟨StandardType.ggIE_isElemAbelian_map ψ hD, by rw [Subgroup.card_map_of_injective hψ, hD2],
     hinn.trans (Subgroup.map_mono hH), (Subgroup.map_mono hDH).trans (Subgroup.le_normalizer_map ψ),
     fun h0 => hΔ ?_⟩
   have hle := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_localDeltaIn_le 5 ψ hψ H D
@@ -60,7 +49,7 @@ theorem input19_10ClauseC_five_primeFormP_even {X B : Subgroup G} (hBX : B ≤ X
   have hp : Nat.Prime 5 := Nat.prime_five
   have : Fact (Nat.Prime 5) := ⟨hp⟩
   have := h.finite
-  have hm4 := mod_four_eq_two_of_five_dvd h5
+  have hm4 := mod_four_of_dvd_five h5
   have hperf : commutator (barOf 5 L) = ⊤ := (isQuasisimple_barOf hp hL).1
   have hodd := odd_card_center_barOf hp (by norm_num) L
   set Γ := centerQuotHom e with hΓ
@@ -221,7 +210,7 @@ theorem input19_10ClauseC_five_primeFormP_even {X B : Subgroup G} (hBX : B ≤ X
     have := Subgroup.mem_centralizer_iff.1 (hPC hx) ⟨c, hCB.trans hBX hc⟩ hc
     exact congrArg Subtype.val this
   have hrkPmap : CFSG.Open.pRank 5 (P.map X.subtype) = γ + β + 1 :=
-    pRank_eq_of_card hp (i1910_isElemAbelian_map X.subtype hP)
+    pRank_eq_of_card hp (StandardType.ggIE_isElemAbelian_map X.subtype hP)
       (by rw [Subgroup.card_map_of_injective X.subtype_injective, hPcard'])
   have hrkC : γ + β + 1 ≤ CFSG.Open.pRank 5 (X ⊓ Subgroup.centralizer (C : Set G)) := by
     rw [← hrkPmap]
@@ -289,7 +278,7 @@ theorem input19_10ClauseC_five_primeFormP_even {X B : Subgroup G} (hBX : B ≤ X
       have hC₂ := centB_le_centB_gLBConj (p := 5) (L := L) htB
       obtain ⟨eL⟩ := nonempty_barOf_gLBConj hp L t
       obtain ⟨E₁, U, hE₁, hE₁c, hE₁Z, hU1, hU2, hE₁U⟩ := hA2
-      have hE₂ : IsElemAbelian 5 (E₁.map eL.toMonoidHom) := i1910_isElemAbelian_map _ hE₁
+      have hE₂ : IsElemAbelian 5 (E₁.map eL.toMonoidHom) := StandardType.ggIE_isElemAbelian_map _ hE₁
       have hE₂c : Nat.card (E₁.map eL.toMonoidHom) = 5 ^ 2 := by
         rw [Subgroup.card_map_of_injective eL.injective, hE₁c]
       have hE₂Z : E₁.map eL.toMonoidHom ⊓ Subgroup.center (barOf 5 (GLBConj t L)) = ⊥ := by

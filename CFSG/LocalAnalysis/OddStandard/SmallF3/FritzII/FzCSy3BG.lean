@@ -58,7 +58,7 @@ theorem fzc_sy3_a_norm (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x�
   have haP : a ∈ ⁅fzR t x₁ x₂, zpowers rho⁆ := by rw [← fzc_sy3_P_eq hq]; exact ha
   exact fzc_sy3_norm (R := fzR t x₁ x₂) (N := baseGrp x₁ x₂ ⊔ zpowers t)
     ((fzc_sy3_Wp_le_W h).trans hq.W_le_R) (fzc_sy3_R_Wp h hq hK hq4 hqt) hq.rho_norm_R
-    (fzc_sy3_rho_Wp h) (fzc_sy3_R_comm h hq hK hq4 hqt) (fzc_sy3_rho3 h) a haP
+    (fzc_sy3_rho_Wp h) (fzc_sy3_R_comm h hq hK hq4 hqt) (S4A.n4_rho_cube h) a haP
 
 theorem fzc_sy3_b_notin (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ x₂ lam rho)
     (hK : twoCore t = zpowers q) (hq4 : orderOf q = 4) (hqt : q ^ 2 = t)

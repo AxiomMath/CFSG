@@ -103,7 +103,7 @@ theorem eq_flagSpace_of_regular {u : SpecialLinearGroup (Fin n) K} (hu : u ∈ u
     exact hmin n (by omega) htop
   rcases m with _ | j
   · exact ⟨0, Nat.zero_le _, le_antisymm hWm (by rw [flagSpace_zero]; exact bot_le)⟩
-  · obtain ⟨w, hw, hwj⟩ := IsConcreteLE.not_le_iff_exists.mp (hmin j (Nat.lt_succ_self j))
+  · obtain ⟨w, hw, hwj⟩ := not_le_iff_exists_mem_notMem.mp (hmin j (Nat.lt_succ_self j))
     have hwF := hWm hw
     rw [mem_flagSpace] at hwj
     push Not at hwj

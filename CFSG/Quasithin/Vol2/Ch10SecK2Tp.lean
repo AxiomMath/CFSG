@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecK2To
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Ord
 public import CFSG.Quasithin.Background.SmithB42G2Id
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +28,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
       ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | h6 | ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   ·
     refine (false_of_sl2_order hY (one_le_of_card_field hK) (hN _ ?_)).elim
-    rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
   ·
     have hn := one_le_of_card_field hK
     rcases Nat.lt_or_ge n 2 with h2 | h2
@@ -40,7 +43,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
     rcases Nat.lt_or_ge n 2 with h2 | h2
     · obtain rfl : n = 1 := by omega
       have hX : Nat.card X = 720 := by
-        rw [Nat.card_congr e.toEquiv, Ch11.SecC.B51.card_Sp4_eq_pow hK]
+        rw [Nat.card_congr e.toEquiv, SecA.card_Sp4_pow hK]
         norm_num
       exact (false_of_two_adic hY (hN _ hX) (v := 4) (u₀ := 45) (by norm_num) (by decide)
         (fun f _ hv => by omega) (fun f hf hv => by omega) (fun f _ hv => by omega)).elim
@@ -58,7 +61,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
       decide
     · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
       obtain ⟨c, hc0, hc1⟩ :=
-        B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow h2)
+        exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow h2)
       have hc : quasithinG2 K = ⁅quasithinG2 K, quasithinG2 K⁆ := by
         rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
           JonesParshall.cayley_commutator_eq hc0 hc1]
@@ -66,7 +69,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
         Or.inr (Or.inr ⟨e.trans (MulEquiv.subgroupCongr hc)⟩)⟩
   ·
     have hX : Nat.card X = 360 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, SecA.card_alt 6 (by norm_num)]
       decide
     refine (false_of_two_adic hY (hN _ hX) (v := 3) (u₀ := 45) (by norm_num) (by decide)
       (fun f _ hv => ?_) (fun f hf hv => by omega) (fun f hf hv => by omega)).elim
@@ -74,7 +77,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
     decide
   ·
     have hX : Nat.card X = 2520 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, SecA.card_alt 7 (by norm_num)]
       decide
     refine (false_of_two_adic hY (hN _ hX) (v := 3) (u₀ := 315) (by norm_num) (by decide)
       (fun f _ hv => ?_) (fun f hf hv => by omega) (fun f hf hv => by omega)).elim
@@ -82,7 +85,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
     decide
   ·
     have hX : Nat.card X = 1080 :=
-      card_of_isHat1527d h6 (by rw [card_alternatingGroup1527d 6 (by norm_num)]; decide)
+      card_of_isHat1527d h6 (by rw [SecA.card_alt 6 (by norm_num)]; decide)
     refine (false_of_two_adic hY (hN _ hX) (v := 3) (u₀ := 135) (by norm_num) (by decide)
       (fun f _ hv => ?_) (fun f hf hv => by omega) (fun f hf hv => by omega)).elim
     obtain rfl : f = 1 := by omega
@@ -94,7 +97,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
       (fun f _ hv => by omega) (fun f hf hv => by omega) (fun f hf hv => by omega)).elim
   ·
     have hX : Nat.card X = 20160 := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
     exact (false_of_l42 hY (hN _ hX)
       (f := (Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 (ZMod 2)).symm.toMonoidHom.comp
         (e.toMonoidHom.comp π))
@@ -102,7 +105,7 @@ theorem type_of_list {Y X : Type} [Group Y] [Finite Y] [Group X] [Finite X] (hY 
         (e.surjective.comp hπ))).elim
   ·
     have hX : Nat.card X = 9999360 := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_five_zmod1527d]
+      rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_five_zmod_two]
     exact (false_of_two_adic hY (hN _ hX) (v := 10) (u₀ := 9765) (by norm_num) (by decide)
       (fun f _ hv => by omega) (fun f hf hv => by omega) (fun f hf hv => by omega)).elim
 

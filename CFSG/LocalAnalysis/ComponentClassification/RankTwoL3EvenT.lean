@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenFrame
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38Core
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -26,7 +34,7 @@ theorem exists_psi_eq_of_mem_sup
       ψ ⟨t, htN⟩ = ψ ⟨a, le_normalizer ha⟩ := by
   have hKN : centralizer (A : Set G) ≤ normalizer (A : Set G) :=
     Subgroup.centralizer_le_normalizer (A : Set G)
-  obtain ⟨a, ha, k, hk, hak⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hKN ht
+  obtain ⟨a, ha, k, hk, hak⟩ := ABGTheoremB.exists_mul_of_mem_sup hKN ht
   subst hak
   have hkN : k ∈ normalizer (A : Set G) := hKN hk
   refine ⟨a, ha, by rw [inv_mul_cancel_left]; exact hk, ?_⟩
@@ -37,7 +45,7 @@ theorem commute_of_mem_sup {t : G} (ht : t ∈ A ⊔ centralizer (A : Set G)) :
     ∀ z ∈ A ⊓ centralizer (A : Set G), t * z = z * t := by
   have hKN : centralizer (A : Set G) ≤ normalizer (A : Set G) :=
     Subgroup.centralizer_le_normalizer (A : Set G)
-  obtain ⟨a, ha, k, hk, hak⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer hKN ht
+  obtain ⟨a, ha, k, hk, hak⟩ := ABGTheoremB.exists_mul_of_mem_sup hKN ht
   subst hak
   intro z hz
   have h1 : a * z = z * a := mem_centralizer_iff.1 hz.2 a ha
@@ -53,7 +61,7 @@ theorem not_mem_centralizer_of_mem_rightConjugate (hA : standardComponentIsStand
   intro htC
   have hg' : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rwa [AS76b.normalizer_centralizer_eq hA]
-  have hodd := (AS76b.tightlyEmbedded_centralizer hA).2 g hg'
+  have hodd := (standardComponentIsStandard.tightlyEmbedded_centralizer hA).2 g hg'
   have hmem : t ∈ centralizer (A : Set G) ⊓ rightConjugate (centralizer (A : Set G)) g :=
     ⟨htC, htK⟩
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [sq, ht2]) ht1
@@ -85,11 +93,6 @@ theorem projTorus_pow_card_sub_one (l : Fˣ) : projTorus F l ^ (Nat.card F - 1) 
     rw [← Nat.card_units]
     exact pow_card_eq_one'
   rw [projTorus, ← map_pow, torusSL_pow, hl, torusSL_one, map_one]
-
-theorem exists_pow_eq_one_of_isPGroup {M : Type*} [Group M] {H : Subgroup M} (hH : IsPGroup 2 H)
-    {x : M} (hx : x ∈ H) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hH ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem exists_frame (hA : standardComponentIsStandard A)
     (hψ : IsActionHom A (MulAut.conj : projectiveSL 3 F →* MulAut (projectiveSL 3 F)).range ψ)
@@ -153,7 +156,7 @@ theorem exists_frame (hA : standardComponentIsStandard A)
       refine ⟨pow_mem hwA q, (hψ.eq_one_iff ⟨w ^ q, le_normalizer (pow_mem hwA q)⟩).1 ?_⟩
       rw [psi_pow (le_normalizer hwA), hwψ, conj_pow, ← map_pow, projTorus_pow_card_sub_one,
         map_one, mul_one, mul_inv_cancel]
-    have hzo := odd_orderOf_of_mem hZ hz
+    have hzo := ABGTheoremB.odd_orderOf_of_mem hZ hz
     have hdvd : orderOf w ∣ q * orderOf (w ^ q) := by
       refine orderOf_dvd_of_pow_eq_one ?_
       rw [pow_mul, pow_orderOf_eq_one]
@@ -172,7 +175,7 @@ theorem exists_frame (hA : standardComponentIsStandard A)
       congr 1
       exact Subtype.ext (hTcomm s hs t₀ ht₀)
     have h3 : (γ⁻¹ * ψ ⟨s, hTN hs⟩ * γ) ^ 2 ^ 1 = 1 := by
-      rw [conj_inv_pow, pow_one, sq, hTsqψ s hs, mul_one, inv_mul_cancel]
+      rw [Wreathed.BrauerWong.inv_conj_pow, pow_one, sq, hTsqψ s hs, mul_one, inv_mul_cancel]
     obtain ⟨u, hu, hu'⟩ := mem_map_projUnip_of_commute h1 h2 h3
     refine mem_unipA.2 ⟨u, hu, ?_⟩
     rw [hu']
@@ -194,7 +197,7 @@ theorem exists_frame (hA : standardComponentIsStandard A)
       refine commute_of_psi_commute hψ hZ (hTN ht₀) (hTsq t₀ ht₀) ht₀Z hccA ?_
       rw [hccψ, hγ]
       exact (commute_centerA_unipA (mem_centerA.2 ⟨x0 F, x0_mem_projCenterW, rfl⟩) hcbU).symm
-    have htight := AS76b.tightlyEmbedded_rightConjugate (AS76b.tightlyEmbedded_centralizer hA) g
+    have htight := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) g
     have hccN : cc ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) :=
       mem_normalizer_of_commute_of_mem htight (hTK ht₀) ht₀1 (hTsq t₀ ht₀) hcct
     have hmemA : ⁅cc, s⁆ ∈ A := by
@@ -207,18 +210,18 @@ theorem exists_frame (hA : standardComponentIsStandard A)
       have h1 : cc * s * cc⁻¹ ∈ rightConjugate (centralizer (A : Set G)) g :=
         (mem_normalizer_iff.1 hccN s).1 (hTK hs)
       exact mul_mem h1 (inv_mem (hTK hs))
-    have hodd := odd_orderOf_of_mem (hKey g) ⟨hmemA, hmemK⟩
+    have hodd := ABGTheoremB.odd_orderOf_of_mem (hKey g) ⟨hmemA, hmemK⟩
     have hψc : ψ ⟨⁅cc, s⁆, le_normalizer hmemA⟩ = ⁅cb, ψ ⟨s, hTN hs⟩⁆ := by
       rw [hcb, ← hccψ]
       exact psi_commutatorElement (le_normalizer hccA) (hTN hs)
     have hU : ⁅cb, ψ ⟨s, hTN hs⟩⁆ ∈ unipA γ := commutatorElement_mem' hcbU hsU
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup (isPGroup_unipA hF γ) hU
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one (isPGroup_unipA hF γ) hU
     have hodd' : Odd (orderOf ⁅cb, ψ ⟨s, hTN hs⟩⁆) := by
       rw [← hψc]
       refine hodd.of_dvd_nat ?_
       refine (orderOf_map_dvd ψ _).trans ?_
       rw [Subgroup.orderOf_mk]
-    have h1 := eq_one_of_odd_of_pow_two hodd' hk
+    have h1 := eq_one_of_odd_orderOf hodd' hk
     rw [commutatorElement_eq_one_iff_mul_comm] at h1
     exact h1.symm
   exact mem_centerA_of_commute hsU (key 1 0 0 (by ring)) (key 0 1 0 (by ring))
@@ -231,14 +234,6 @@ theorem exists_mul_ne_mul_SL2 : ∃ a b : SL2 F, a * b ≠ b * a := by
     ((vSL 1 : SL2 F) * (uSL 1 : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 at h00
   simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at h00
 
-omit [CharP F 2] in
-theorem isPerfect_SL2 (h4 : 4 ≤ Nat.card F) : Group.IsPerfect (SL2 F) := by
-  have := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq
-    (show 4 ≤ (Finset.univ : Finset F).card by
-      rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩
-
 theorem mem_normalizer_of_mem_normalizer_sylow {K R : Subgroup G} (hK : TightlyEmbedded K)
     (hR : IsSylowOf 2 R K) (hR1 : R ≠ ⊥) {y : G} (hy : y ∈ normalizer (R : Set G)) :
     y ∈ normalizer (K : Set G) := by
@@ -248,13 +243,7 @@ theorem mem_normalizer_of_mem_normalizer_sylow {K R : Subgroup G} (hK : TightlyE
     refine le_inf hR.le fun r hr => ?_
     rw [mem_rightConjugate_iff]
     exact hR.le ((mem_normalizer_iff.1 hy r).1 hr)
-  exact hR1 (two_subgroup_of_odd_eq_bot R _ hR.isPGroup hodd hle)
-
-omit [Finite G] in
-theorem mem_centralizer_zpowers_iff {w x : G} :
-    x ∈ centralizer (zpowers w : Set G) ↔ w * x = x * w := by
-  rw [zpowers_eq_closure, centralizer_closure, mem_centralizer_singleton_iff]
-  exact eq_comm
+  exact hR1 (two_in_odd_eq_bot R _ hR.isPGroup hodd hle)
 
 omit [Finite F] [CharP F 2] in
 theorem inv_pow_three_ne_one {l : Fˣ} (hl : (l : F) ^ 3 ≠ 1) : l⁻¹ ^ 3 ≠ 1 := by
@@ -282,7 +271,7 @@ theorem leviLift_le_inf_centralizer :
     leviLift ψ (leviA γ) ≤ A ⊓ centralizer (zpowers w : Set G) := by
   refine le_inf leviLift_le fun x hx => ?_
   have h := leviLift_le_centralizer hψ (le_normalizer hwA) (fun s hs => ?_) hx
-  · rw [mem_centralizer_zpowers_iff]
+  · rw [BrauerLinearThree.mem_centralizer_zpowers_iff]
     exact (mem_centralizer_singleton_iff.1 h).symm
   · rw [psi_w_eq hwA hwψ]
     exact commute_torus_leviA _ γ hs
@@ -296,7 +285,7 @@ theorem normalizer_inf_centralizer_le [Group.IsPerfect (SL2 F)] (hl : (l : F) ^ 
   refine mem_normalizer_leviLift hyN (mem_normalizer_leviA (inv_pow_three_ne_one hl) ?_)
   rw [← psi_w_eq hwA hwψ, ← psi_mul hyN (le_normalizer hwA), ← psi_mul (le_normalizer hwA) hyN]
   congr 1
-  exact Subtype.ext ((mem_centralizer_zpowers_iff.1 hyW).symm)
+  exact Subtype.ext ((BrauerLinearThree.mem_centralizer_zpowers_iff.1 hyW).symm)
 
 theorem isSylowOf_inf_centralizer [Group.IsPerfect (SL2 F)] (hl : (l : F) ^ 3 ≠ 1)
     (hA : standardComponentIsStandard A) {R : Subgroup G}
@@ -311,14 +300,14 @@ theorem isSylowOf_inf_centralizer [Group.IsPerfect (SL2 F)] (hl : (l : F) ^ 3 �
   have hRle : R ≤ centralizer (zpowers w : Set G) ⊓
       centralizer (leviLift ψ (leviA γ) : Set G) ⊓ normalizer (R : Set G) :=
     le_inf (le_inf (hR.le.trans hKW) (hR.le.trans hKL)) le_normalizer
-  obtain ⟨S, hS, hRS⟩ := AS76b.exists_isSylowOf_le hRle hR.isPGroup
+  obtain ⟨S, hS, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hRle hR.isPGroup
   have hSK : S ≤ centralizer (A : Set G) := by
     intro y hy
     obtain ⟨⟨hyW, hyL⟩, hyR⟩ := hS.le hy
-    have hyNK := mem_normalizer_of_mem_normalizer_sylow (AS76b.tightlyEmbedded_centralizer hA)
+    have hyNK := mem_normalizer_of_mem_normalizer_sylow (standardComponentIsStandard.tightlyEmbedded_centralizer hA)
       hR hR1 hyR
     have hyN : y ∈ normalizer (A : Set G) := by rwa [← AS76b.normalizer_centralizer_eq hA]
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hS.isPGroup hy
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hS.isPGroup hy
     have hψk : (ψ ⟨y, hyN⟩) ^ 2 ^ k = 1 := by
       rw [← psi_pow hyN]
       have h1 : (⟨y ^ 2 ^ k, pow_mem hyN _⟩ : normalizer (A : Set G)) = 1 := Subtype.ext hk
@@ -328,7 +317,7 @@ theorem isSylowOf_inf_centralizer [Group.IsPerfect (SL2 F)] (hl : (l : F) ^ 3 �
       rw [← psi_w_eq hwA hwψ, ← psi_mul hyN (le_normalizer hwA),
         ← psi_mul (le_normalizer hwA) hyN]
       congr 1
-      exact Subtype.ext (mem_centralizer_zpowers_iff.1 hyW).symm
+      exact Subtype.ext (BrauerLinearThree.mem_centralizer_zpowers_iff.1 hyW).symm
     have hL : ∀ s ∈ leviA γ, ψ ⟨y, hyN⟩ * s = s * ψ ⟨y, hyN⟩ := by
       intro s hs
       obtain ⟨x, hx, hxs⟩ := exists_mem_leviLift hψ (leviA_le_innerP γ) (commutator_leviA γ) hs
@@ -383,14 +372,14 @@ theorem le_sup_leviLift [Group.IsPerfect (SL2 F)]
           one_mul]]
   have hkmem : (a⁻¹ * s) ^ e ∈ R := by
     have hP : IsPGroup 2 (zpowers ((a⁻¹ * s) ^ e) ⊔ R : Subgroup G) :=
-      IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_two (he2 _)) hR.isPGroup
+      IsPGroup.to_sup_of_normal_right' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (he2 _)) hR.isPGroup
         ((zpowers_le).2 (Subgroup.centralizer_le_normalizer (R : Set G)
           (mem_centralizer_iff.2 fun r hr => (hkR r hr).symm)))
     have heq : zpowers ((a⁻¹ * s) ^ e) ⊔ R = R :=
       hR.eq_of_le le_sup_right (sup_le ((zpowers_le).2 hkC) hR.le) hP
-    exact heq ▸ mem_sup_left (mem_zpowers _)
+    exact heq ▸ Subgroup.mem_sup_left (mem_zpowers _)
   rw [hse]
-  exact mul_mem (mem_sup_right hae) (mem_sup_left hkmem)
+  exact mul_mem (Subgroup.mem_sup_right hae) (Subgroup.mem_sup_left hkmem)
 
 end Levi
 

@@ -16,12 +16,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
 
-omit [Finite G] in
-theorem O_normal_M (t tau x₁ x₂ : G) : NormalIn (ctxO t tau x₁ x₂) (ctxM t tau x₁ x₂) :=
-  ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 (ctxM t tau x₁ x₂), fun _ hg _ hk =>
-    (Subgroup.mem_normalizer_iff.mp
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (ctxM t tau x₁ x₂) hg) _).mp hk⟩
-
 section Basic
 
 variable (hc : Ctx4L t L S x₁ x₂ lam rho tau)
@@ -29,11 +23,8 @@ include hc
 
 theorem U_le_M : ctxU t tau x₁ x₂ lam ≤ ctxM t tau x₁ x₂ := hc.U_sylow.1
 
-omit [Finite G] hc in
-theorem O_le_U : ctxO t tau x₁ x₂ ≤ ctxU t tau x₁ x₂ lam := le_sup_left
-
 theorem q_mem_U : t * lam ∈ ctxU t tau x₁ x₂ lam :=
-  mul_mem (mem_sup_left hc.toCtx4Q.t_mem_O) (mem_sup_right (mem_zpowers lam))
+  mul_mem (Subgroup.mem_sup_left hc.toCtx4Q.t_mem_O) (Subgroup.mem_sup_right (mem_zpowers lam))
 
 theorem q_mem_M : t * lam ∈ ctxM t tau x₁ x₂ := U_le_M hc (q_mem_U hc)
 
@@ -51,7 +42,7 @@ theorem norm_U_le_LO :
 
 theorem card_U : Nat.card (ctxU t tau x₁ x₂ lam) = 2 ^ 9 := by
   have hfac : (3 * 2 ^ 9).factorization 2 = 9 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3),
       Nat.factorization_pow_self Nat.prime_two]
   rw [S4B.card_eq_of_isSylowIn hc.U_sylow, hc.card_M, hfac]
@@ -96,7 +87,7 @@ theorem inv_mul_mem_O {a b : G} (ha : a ∈ ctxU t tau x₁ x₂ lam) (hb : b �
     (ha' : a ∉ ctxO t tau x₁ x₂) (hb' : b ∉ ctxO t tau x₁ x₂) : a⁻¹ * b ∈ ctxO t tau x₁ x₂ := by
   have hrel : (ctxO t tau x₁ x₂).relIndex (ctxU t tau x₁ x₂ lam) = 2 := by
     have h := Subgroup.relIndex_mul_card (H := ctxO t tau x₁ x₂) (K := ctxU t tau x₁ x₂ lam)
-    rw [inf_eq_left.mpr (O_le_U), card_U hc, hc.card_O] at h
+    rw [inf_eq_left.mpr (L34Z.O_le_U), card_U hc, hc.card_O] at h
     have h9 : (2 : ℕ) ^ 9 = 2 * 2 ^ 8 := by norm_num
     rw [h9] at h
     exact Nat.mul_right_cancel (by norm_num) h

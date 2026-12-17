@@ -68,7 +68,7 @@ theorem k1419ClsUniLabel (hRig : CFSG.StandardType.GGLabelRigidInput) {X : Type}
         obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
         have hiso : CFSG.StandardType.GGLabelIso labJ ⟨.twA, b, m⟩ :=
           hRig labJ ⟨.twA, b, m⟩ (X ⧸ Subgroup.center X) hlam
-            (Y10GInnUni.largeEvenInLambda2_twA hm (by omega) fun hb => by omega) hhas
+            (StandardType.ggTUClA_lambda2_twA hm (by omega) fun hb => by omega) hhas
             (Y10GInnUni.ggHasLabel_twA hE (e.trans ψ))
         have hc := Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso
         rw [show canonLabel (⟨.twA, b, m⟩ : GLALabel) = ⟨.twA, b, m⟩ from rfl] at hc

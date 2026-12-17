@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ36c
 public import CFSG.Quasithin.Recognition.RuTypeJ31c
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -147,7 +149,7 @@ theorem mem_P5_of_centralizes
 theorem card_normalizer_P5_eq
     : Nat.card (MP5 b) = 4000 * rP5 b := by
   have h := ((NB5 b).subgroupOf (MP5 b)).card_mul_index
-  rw [card_subgroupOf_of_le normalizer_B5_le_normalizer_P5, card_normalizer_B5 hbH hb5] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq normalizer_B5_le_normalizer_P5, card_normalizer_B5 hbH hb5] at h
   exact h.symm
 
 theorem not_two_dvd_index_normalizer
@@ -173,7 +175,7 @@ theorem not_two_dvd_index_normalizer
   have hS2 : ¬ 2 ∣ (S2 : Subgroup (MP5 b)).index := S2.not_dvd_index
   have hS2c : Nat.card (S2 : Subgroup (MP5 b)) = 32 := by
     rw [show (S2 : Subgroup (MP5 b)) = (RB5 hbH hb5).subgroupOf (MP5 b) from rfl,
-      card_subgroupOf_of_le hRX, card_RB5 hbH hb5]
+      GH74.GLS.TwoThin.card_subgroupOf_eq hRX, card_RB5 hbH hb5]
   have h := (S2 : Subgroup (MP5 b)).card_mul_index
   rw [hS2c, card_normalizer_P5_eq hbH hb5] at h
   have hS2i : (S2 : Subgroup (MP5 b)).index = 125 * rP5 b := by omega
@@ -282,7 +284,7 @@ theorem not_comm_P5
       _ = g⁻¹ * (c * i) * g := by rw [hci]
       _ = g⁻¹ * c * g * (g⁻¹ * i * g) := by group
   have hco' : orderOf (g⁻¹ * c * g) = 5 := by
-    rw [show g⁻¹ * c * g = g⁻¹ * c * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, hco]
+    rw [show g⁻¹ * c * g = g⁻¹ * c * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, hco]
   obtain ⟨h, hh, hmem⟩ := M.exists_conj_five hcH hbH hco' hb5
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hmem
   set u := h * g⁻¹

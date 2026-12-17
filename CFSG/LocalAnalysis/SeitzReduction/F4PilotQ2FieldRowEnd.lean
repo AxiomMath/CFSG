@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2FieldRowCT
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Field
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.SeitzReduction.F4Pilot
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.EvenSmallLie
 open CFSG.Quasithin (perfectCore)
 
-
-theorem mem_normalizer_sup_q2 {G : Type*} [Group G] {A B : Subgroup G} {t : G}
-    (hA : t ∈ normalizer (A : Set G)) (hB : t ∈ normalizer (B : Set G)) :
-    t ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 section Step3
 
@@ -97,7 +92,7 @@ theorem false_of_q2FieldRow_of_injective (hw : F4Work L (fixSubfield σ) t 1)
   have hLG : L ≤ G₀ := le_sup_right
   have htX : t ∈ centralizer (X : Set G) := centralizer_le hXL htC
   have htN : t ∈ normalizer (G₀ : Set G) :=
-    mem_normalizer_sup_q2
+    mem_normalizer_sup'
       (normalizer_le_normalizer_centralizerPerfectCore X (centralizer_le_normalizer X htX))
       (centralizer_le_normalizer L htC)
   have htG : t ∉ G₀ := not_mem_F4_field hw.standard hw.card_eq e htC hw.orderOf_eq hq.card_eq e₀

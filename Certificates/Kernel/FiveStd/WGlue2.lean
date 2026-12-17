@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.FiveStd.WGlue
 public import Certificates.Kernel.FiveStd.WChk2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -9,7 +11,7 @@ namespace CertificateChecks.FiveStd
 
 open CFSG.KC.FiveStdK CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five
 
-local instance instFact5''' : Fact (Nat.Prime 5) := fact5
+local instance instFact5''' : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
 
 local notation "ιF" => Mat.ιF (ZMod 5)
 
@@ -45,7 +47,7 @@ theorem norm_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = tru
     eqL (Cs.filter fun c => normG c [conjE t g] (powers (conjE t g) 5))
       (prod3 (powers (conjE t g) 5) K1l (ppE a b 4 4)) = true := by
   have hcl' := hcl
-  rw [Bool.and_eq_true, beq_iff_eq', beq_iff_eq'] at hcl'
+  rw [Bool.and_eq_true, CFSG.nat_beq_iff, CFSG.nat_beq_iff] at hcl'
   obtain ⟨h1, h2⟩ := hcl'
   set g2 := conjE t g with hg2d
   have hg2 : validE g2 = true := hM5.valid_conjE ht hg
@@ -76,7 +78,7 @@ theorem norm_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = tru
     obtain ⟨hcC, hn⟩ := List.mem_filter.1 hc
     have hcv := (mem_Cs_iff c).1 hcC
     unfold normG at hn
-    rw [List.all_cons, List.all_nil, Bool.and_true, conjI_inv, inL, List.contains_iff_mem,
+    rw [List.all_cons, List.all_nil, Bool.and_true, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq, inL, List.contains_iff_mem,
       mem_powers5] at hn
     obtain ⟨i, hi, hci⟩ := hn
     have hi0 : i ≠ 0 := by
@@ -90,7 +92,7 @@ theorem norm_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = tru
       rw [this] at hne
       exact absurd hne (by decide)
     have hv := (allN_iff _ _).1 hVi (i - 1) (by omega)
-    rw [letB_eq, Bool.and_eq_true, beq_iff_eq'] at hv
+    rw [letB_eq, Bool.and_eq_true, CFSG.nat_beq_iff] at hv
     obtain ⟨hvH, hvc⟩ := hv
     rw [show Nat.succ (i - 1) = i by omega] at hvc
     obtain ⟨h, hhH, hhc⟩ := mem_codes hH (memL_iff.1 hvH)
@@ -163,7 +165,7 @@ theorem norm_filter_of {t g a b : E} (ht : validE t = true) (hg : validE g = tru
     rw [inL, List.contains_iff_mem, List.mem_filter]
     refine ⟨(mem_Cs_iff _).2 hyv, ?_⟩
     unfold normG
-    rw [List.all_cons, List.all_nil, Bool.and_true, conjI_inv, inL, List.contains_iff_mem, mem_powers5]
+    rw [List.all_cons, List.all_nil, Bool.and_true, CFSG.GH74.GLS.LU.Local.FiveStd.Model.conjI_eq, inL, List.contains_iff_mem, mem_powers5]
     refine ⟨i, hi, ?_⟩
     apply hM5.inj _ _ (hM5.valid_powE hg2 i) (hM5.valid_conjE hyv hg2)
     rw [hM5.map_powE hg2, hM5.map_conjE hyv hg2, hM5.map_mul _ _ hxkv hhv]

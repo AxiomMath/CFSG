@@ -88,7 +88,7 @@ private theorem cElem_mem_sup_ZL (hK : Nat.card K = 4) {ω : K}
     exact Subgroup.pow_mem (USixTwo.torU K) (threeA_mem_torU hω) k
   obtain ⟨e, he, heπ⟩ := Subgroup.mem_map.mp (by rw [hmap']; exact hc_tor)
   have hker : (cElem hNL n b * e⁻¹ : ↥L) ∈ Subgroup.center L := by
-    rw [← piOf_ker_aux θ, MonoidHom.mem_ker]; rw [map_mul, map_inv, heπ]; group
+    rw [← piOf_ker θ, MonoidHom.mem_ker]; rw [map_mul, map_inv, heπ]; group
   have hmemZ : ((cElem hNL n b * e⁻¹ : ↥L) : G) ∈ ZL (L := L) := by
     refine (mem_ZL (L := L)).mpr ⟨(cElem hNL n b * e⁻¹ : ↥L).2, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
@@ -300,7 +300,7 @@ private theorem ZL_piOf_eq_one
     intro l
     exact Subtype.ext
       (Subgroup.mem_centralizer_iff.mp ((mem_ZL (L := L)).mp hz0Z).2 (l : G) l.2)
-  rw [← MonoidHom.mem_ker, piOf_ker_aux θ]
+  rw [← MonoidHom.mem_ker, piOf_ker θ]
   exact hz0c
 
 omit [Finite G] [Finite K] in

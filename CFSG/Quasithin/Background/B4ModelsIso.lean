@@ -92,3 +92,75 @@ theorem BinaryNaturalSz.exists_equiv {f : ℕ} (h : BinaryNaturalSz H ⊤ ⊥ f)
 end IsoTypes
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.FFC
+
+public theorem a7Four_faithful (α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :
+    (FFModel.a7Four α).Faithful := by
+  intro (γ : ↥(alternatingGroup (Fin 7))) h
+  have h1 : (⟨α (altLift7 γ), Subgroup.mem_top _⟩ : ↥(⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 4)
+      (ZMod 2)))) = 1 := by
+    refine natAct_faithful (⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 4) (ZMod 2))) _ ?_
+    intro m
+    exact Subgroup.mem_bot.1 (h m (Subgroup.mem_top _))
+  have h2 : α (altLift7 γ) = 1 := congrArg Subtype.val h1
+  have h3 : altLift7 γ = 1 := α.injective (h2.trans (map_one α).symm)
+  have h4 : Function.Injective (altLift7 : ↥(alternatingGroup (Fin 7)) →* ↥(alternatingGroup (Fin 8))) := by
+    intro a b hab
+    have := congrArg Subtype.val hab
+    exact Subtype.ext (Equiv.Perm.viaEmbeddingHom_injective (Fin.castSuccEmb : Fin 7 ↪ Fin 8) this)
+  exact h4 (h3.trans (map_one altLift7).symm)
+
+end CFSG.Quasithin.FFC
+
+namespace CFSG.Quasithin.S146zU.UC1
+
+public theorem _root_.CFSG.Quasithin.S153M.twoB56_injective_of_faithful {V : Type} [CommGroup V] {D : FFModel}
+    (hD : D.Faithful) {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥H}
+    (h : D.RealizesVia H U Z π) : Function.Injective π := by
+  rw [injective_iff_map_eq_one]
+  intro γ hγ
+  obtain ⟨-, -, -, hHU, -, hsec, -, β, hβs, hβk, hβe⟩ := h
+  apply hD
+  intro m hm
+  obtain ⟨u, hu⟩ := hβs (QuotientGroup.mk ⟨m, hm⟩)
+  have hact : D.act γ m ∈ D.sec := hsec γ m hm
+  have hu' : ((π γ : ↥H) : MulAut V) (u : V) ∈ U := hHU (π γ) u u.2
+  have h1 := hβe γ u ⟨m, hm⟩ hu' hact hu
+  have h2' : ((π γ : ↥H) : MulAut V) (u : V) = (u : V) := by rw [hγ]; rfl
+  have h2 : (⟨((π γ : ↥H) : MulAut V) (u : V), hu'⟩ : ↥U) = u := Subtype.ext h2'
+  rw [h2, hu] at h1
+  have h3 := QuotientGroup.eq.mp h1
+  have h4 : m⁻¹ * D.act γ m ∈ D.ker := h3
+  rw [mul_comm]
+  exact h4
+
+end CFSG.Quasithin.S146zU.UC1
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+
+public theorem s15k_jp_symDn3_faithful : (FFModel.symDn 3).Faithful := by
+  have key : ∀ σ : Equiv.Perm (Fin 3), (∀ m : G6.PermMod 3, ∑ i, Multiplicative.toAdd m i = 0 →
+      G6.permAct 3 σ m * m⁻¹ = 1) → σ = 1 := by
+    decide +kernel
+  intro σ hσ
+  refine key σ fun m hm => ?_
+  have h1 : G6.permAct 3 σ m * m⁻¹ ∈ Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 := hσ m hm
+  have h2 : Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 = ⊥ := s15k_jp_ker_three
+  rwa [h2, Subgroup.mem_bot] at h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.S146zU.UC1
+
+public theorem bijective_of_nat {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {ι : Type}
+    [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
+    {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)}
+    {U Z : Subgroup V} {π : ↥Γ →* ↥L} (h : (FFModel.nat Γ).RealizesVia L U Z π) :
+    Function.Bijective π :=
+  ⟨S153M.twoB56_injective_of_faithful (FFModel.nat_faithful Γ) h, h.1⟩
+
+end CFSG.Quasithin.S146zU.UC1

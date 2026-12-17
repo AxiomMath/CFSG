@@ -11,21 +11,6 @@ open scoped MatrixGroups
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
-private theorem s888b_goldschmidtSimpleType_of_mulEquiv {L M : Type} [Group L] [Group M]
-    (h : goldschmidtSimpleType L) (e : L ≃* M) : goldschmidtSimpleType M := by
-  classical
-  simp only [goldschmidtSimpleType] at h ⊢
-  rcases h with ⟨f, hf, hne⟩ | ⟨n, hn, hne⟩ | ⟨f, hf, hne⟩ |
-    ⟨p, f, hp, hpo, hf, hp5, h8, hne⟩ | ⟨m, hm, hcard⟩ | hne
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans hne.some⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans hne.some⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans hne.some⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨p, f, hp, hpo, hf, hp5, h8, ⟨e.symm.trans hne.some⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, (Nat.card_congr e.toEquiv).symm.trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans hne.some⟩))))
-
 theorem component_classification {Y : Type} [Group Y] [Finite Y] (hY : IsGoldSemisimple Y)
     (D : Sylow 2 Y) (hDcomm : ∀ a ∈ (D : Subgroup Y), ∀ b ∈ (D : Subgroup Y), a * b = b * a)
     {J : Subgroup Y} (hJ : IsComponentOf J ⊤) {m : ℕ} (hm : 1 ≤ m)
@@ -42,7 +27,7 @@ theorem component_classification {Y : Type} [Group Y] [Finite Y] (hY : IsGoldSem
   have : IsSimpleGroup (↥J ⧸ Subgroup.center ↥J) := hJ.2.2.2
   have : IsSimpleGroup ↥J := eJ.symm.isSimpleGroup
   have htype : goldschmidtSimpleType ↥J :=
-    s888b_goldschmidtSimpleType_of_mulEquiv (hY.comps J hJ) eJ
+    s888_goldschmidtSimpleType_of_mulEquiv (hY.comps J hJ) eJ
   have hT : CFSG.ABGLocalTools.IsSylowOf 2 (D : Subgroup Y) ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
     exact ⟨le_top, D.isPGroup, by rw [Subgroup.relIndex_top_right]; exact D.not_dvd_index⟩

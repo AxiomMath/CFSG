@@ -11,6 +11,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOBlock
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOThree
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -48,11 +53,11 @@ theorem det_blkL_commutator {F : Type} [Field F] {m : Type*} [Fintype m] [Decida
 theorem mem_coordBlock_of_blkL {J : Finset (Fin n)} {M : Matrix (Fin n) (Fin n) K}
     (hM : M * compInd K J = compInd K J * M) {g : SpecialLinearGroup (Fin n) K}
     (hg : (g : Matrix (Fin n) (Fin n) K) = blkL (compInd K J) M) : g ∈ coordBlock K J := by
-  have hc := compInd_mul_self (K := K) J
+  have hc := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self (K := K) J
   refine ⟨?_, ?_⟩
-  · rw [hg, blkL, mul_add, ← mul_assoc, ← hM, mul_assoc, mul_one_sub_self hc, mul_zero, zero_add,
+  · rw [hg, blkL, mul_add, ← mul_assoc, ← hM, mul_assoc, kaU4S3_idem_pq hc, mul_zero, zero_add,
       hc]
-  · rw [hg, blkL, add_mul, mul_assoc, one_sub_mul_self hc, mul_zero, zero_add, hc]
+  · rw [hg, blkL, add_mul, mul_assoc, kaU4S3_idem_qp hc, mul_zero, zero_add, hc]
 
 theorem commute_compInd_of_mem_slCentralizer (h2 : (2 : K) ≠ 0) {J : Finset (Fin n)}
     {g : SpecialLinearGroup (Fin n) K} (hg : g ∈ slCentralizer (signGL K J)) :
@@ -64,8 +69,8 @@ theorem commute_compInd_of_mem_slCentralizer (h2 : (2 : K) ≠ 0) {J : Finset (F
 theorem commutator_slCentralizer_le (h2 : (2 : K) ≠ 0) (J : Finset (Fin n)) :
     ⁅slCentralizer (signGL K J), slCentralizer (signGL K J)⁆ ≤
       coordBlock K J ⊔ coordBlock K Jᶜ := by
-  have hc := compInd_mul_self (K := K) J
-  have hc' : (1 - compInd K J) * (1 - compInd K J) = 1 - compInd K J := one_sub_mul_one_sub hc
+  have hc := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self (K := K) J
+  have hc' : (1 - compInd K J) * (1 - compInd K J) = 1 - compInd K J := one_sub_idempotent hc
   rw [commutator_le]
   intro g hg h hh
   have hcom : ∀ {u : SpecialLinearGroup (Fin n) K}, u ∈ slCentralizer (signGL K J) →
@@ -107,26 +112,7 @@ theorem commutator_slCentralizer_le (h2 : (2 : K) ≠ 0) (J : Finset (Fin n)) :
     apply Subtype.ext
     exact (blkL_mul_blkL_one_sub hc (hcom hC)).symm
   rw [hCu]
-  exact mul_mem (mem_sup_left hu₁) (mem_sup_right hu₂)
-
-theorem subsingleton_SL_of_le_one {m : ℕ} (hm : m ≤ 1) :
-    Subsingleton (SpecialLinearGroup (Fin m) K) := by
-  interval_cases m
-  · constructor
-    intro a b
-    apply Subtype.ext
-    ext i
-    exact i.elim0
-  · constructor
-    intro a b
-    apply Subtype.ext
-    ext i j
-    fin_cases i
-    fin_cases j
-    have ha := a.2
-    have hb := b.2
-    rw [det_fin_one] at ha hb
-    exact ha.trans hb.symm
+  exact mul_mem (Subgroup.mem_sup_left hu₁) (Subgroup.mem_sup_right hu₂)
 
 variable [Finite K]
 
@@ -145,7 +131,7 @@ theorem orderOf_proj_signSL (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {a b : Fin n}
   · intro h1
     rw [proj_eq_one_iff] at h1
     obtain ⟨c, -, hc⟩ := mem_scalars.1 h1
-    obtain ⟨k, hk⟩ := PSL.exists_not_mem_pair hn a b
+    obtain ⟨k, hk⟩ := exists_not_mem_pair hn a b
     have ha := congrFun (congrFun hc a) a
     have hk' := congrFun (congrFun hc k) k
     rw [coe_signSL, signMat, diagonal_apply_eq, scalar_apply, diagonal_apply_eq] at ha hk'
@@ -158,20 +144,20 @@ theorem blockOK_coordBlock (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {I : Finset (F
     (hk : k ∉ I) : BlockOK K ((coordBlock K I).map (proj n K)) := by
   set e := coordBlockProjEquiv (K := K) hk with he
   have hK3 : 3 ≤ Nat.card K := by
-    have := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+    have := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
     have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
     obtain ⟨j, hj⟩ := this
     omega
   by_cases h1 : I.card ≤ 1
   · left
-    have := subsingleton_SL_of_le_one (K := K) h1
+    have := ClassicalInvolution.ModelFacts.subsingleton_sl_of_le_one (F := K) h1
     have : Subsingleton (coordBlock K I) :=
       (coordBlockEquiv (K := K) I).symm.injective.subsingleton
     have : Subsingleton ((coordBlock K I).map (proj n K)) := e.symm.injective.subsingleton
     infer_instance
   by_cases h23 : I.card = 2 ∧ Nat.card K = 3
   · left
-    have hs : Group.IsSolvable SL(2, K) := isSolvable_SL_two_of_card_three h23.2
+    have hs : Group.IsSolvable SL(2, K) := CatalogueBOrthogonalFourSplitComponents.specialLinearTwo_three_solvable h23.2
     have e2 : (coordBlock K I).map (proj n K) ≃* SL(2, K) :=
       (e.symm.trans (coordBlockEquiv I).symm).trans (slReindex K (finCongr h23.1))
     exact Group.isSolvable_of_isSolvable_injective (f := e2.toMonoidHom) e2.injective

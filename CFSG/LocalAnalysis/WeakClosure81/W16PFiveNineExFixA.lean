@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveNineExFix
 public import CFSG.GH74.GLS.Stage4.T6SylG
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -14,25 +17,10 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {M V₀ V U S H : Subgroup G}
 
-private lemma orderOf_conj_eq {Y : Type} [Group Y] (k c : Y) :
-    orderOf (k * c * k⁻¹) = orderOf c :=
-  (SemiconjBy.orderOf_eq k (x := c) (y := k * c * k⁻¹)
-    (by simp [SemiconjBy, mul_assoc])).symm
-
 private lemma conj_mem_center_map_subtype {X : Type} [Group X] {N : Subgroup X} [N.Normal]
     {x : X} (hx : x ∈ (Subgroup.center ↥N).map N.subtype) (g : X) :
     g * x * g⁻¹ ∈ (Subgroup.center ↥N).map N.subtype :=
   (inferInstance : ((Subgroup.center ↥N).map N.subtype).Normal).conj_mem x hx g
-
-private theorem odd_card_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 private lemma eq_one_of_mem_of_pow_two_eq_one {X : Type} [Group X] {N : Subgroup X}
     (hodd : Odd (Nat.card N)) {x : X} (hx : x ∈ N) (k : ℕ) (h2 : x ^ 2 ^ k = 1) :
@@ -72,7 +60,7 @@ theorem centralizer_closure_of_map_mem_center (c : ExCfg M V₀ V U S H φ p)
     Subgroup.map_subtype_le (Subgroup.center ↥(fusionOddCore X)) hq2ZN
   have hq2_eq_one : φ q2 = 1 := by
     obtain ⟨k, hk⟩ := hq2_two
-    refine eq_one_of_mem_of_pow_two_eq_one (odd_card_fusionOddCore X) hq2N k ?_
+    refine eq_one_of_mem_of_pow_two_eq_one (OddCoreLiftSC.odd_card_fusionOddCore X) hq2N k ?_
     have := congrArg φ hk
     simpa using this
   have hI_le : conjClosure V₀ (conjClosure V H) ≤ iSub16 V H :=
@@ -92,7 +80,7 @@ theorem centralizer_closure_of_map_mem_center (c : ExCfg M V₀ V U S H φ p)
       let kinv : ↥(conjClosure V H) :=
         ⟨(g : G)⁻¹, (conjClosure V H).inv_mem hg⟩
       have hodd : Odd (orderOf (kinv * q2' * kinv⁻¹)) := by
-        rw [orderOf_conj_eq]
+        rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
         exact hq2'_odd
       have hφq2' : φ q2' ∈
           (Subgroup.center ↥(fusionOddCore X)).map (fusionOddCore X).subtype := by
@@ -156,7 +144,7 @@ theorem map_mem_center_of_mem_centralizer_closure (c : ExCfg M V₀ V U S H φ p
     exact hle hmem
   have hq2_eq_one : φ q2 = 1 := by
     obtain ⟨k, hk⟩ := hq2_two
-    refine eq_one_of_mem_of_pow_two_eq_one (odd_card_fusionOddCore X) hq2N k ?_
+    refine eq_one_of_mem_of_pow_two_eq_one (OddCoreLiftSC.odd_card_fusionOddCore X) hq2N k ?_
     have := congrArg φ hk
     simpa using this
   have hq2'_I' : (q2' : G) ∈

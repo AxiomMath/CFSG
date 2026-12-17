@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even20AAlg
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,27 +15,14 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem Vst_le_Vn (δ : Geo H M) : Vst δ ≤ Vn δ :=
-  commutator_le_left_of_le_normalizer ((pCoreOf_le 2 _).trans (stab_le_normalizer_Vn δ))
-
-omit [Finite G] in
-theorem stab_le_normalizer_Vst (δ : Geo H M) :
-    stab δ ≤ Subgroup.normalizer (Vst δ : Set G) :=
-  le_normalizer_commutator (stab_le_normalizer_Vn δ) (le_normalizer_pCoreOf 2 _)
-
 theorem Vst_comm (hA : F53Amalgam H M S) (hb : 3 ≤ bMin H M) (δ : Geo H M) {x y : G}
     (hx : x ∈ Vst δ) (hy : y ∈ Vst δ) : x * y = y * x :=
-  isElemAbelian_comm (isElemAbelian_Vn hA hb δ) (Vst_le_Vn δ hx) (Vst_le_Vn δ hy)
+  StandardType.a8nr_comm_of_mem (isElemAbelian_Vn hA hb δ) (E20B.Vst_le_Vn δ hx) (E20B.Vst_le_Vn δ hy)
 
 theorem Vst_sq (hA : F53Amalgam H M S) (hb : 3 ≤ bMin H M) (δ : Geo H M) {x : G}
     (hx : x ∈ Vst δ) : x * x = 1 := by
   rw [← pow_two]
-  exact isElemAbelian_pow_eq_one (isElemAbelian_Vn hA hb δ) (Vst_le_Vn δ hx)
-
-omit [Finite G] in
-theorem A_le_Vst {δ l : Geo H M} (hl : l ∈ nbrs δ) : ⁅Zv l, Qv δ⁆ ≤ Vst δ :=
-  Subgroup.commutator_mono (Sit43.Zv_le_Vn_nbrs hl) le_rfl
+  exact isElemAbelian_pow_eq_one (isElemAbelian_Vn hA hb δ) (E20B.Vst_le_Vn δ hx)
 
 variable {α δ : Geo H M}
 
@@ -70,8 +60,8 @@ theorem comm_A_Qv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (fun c hc z hz => (Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA l hc) z
       (hs.comm_le_Zv hA h26 hδ hl hz)).symm)
     (hQδl.trans (le_normalizer_pCoreOf 2 (stab l)))
-    (le_normalizer_commutator (hQδl.trans (stab_le_normalizer_Zv hA l)) Subgroup.le_normalizer)
-  rw [← h1, hs.sup_Qv_edge hA h26 hlv (nbrs_symm hl), hs.Yv_eq_comm_comm hA h26 hδ hl,
+    (le_normalizer_commutator_of (hQδl.trans (stab_le_normalizer_Zv hA l)) Subgroup.le_normalizer)
+  rw [← h1, hs.sup_Qv_edge hA h26 hlv (S42B1.nbrs_symm hl), hs.Yv_eq_comm_comm hA h26 hδ hl,
     hs.comm_Qv_eq hA h26 hδ hl]
 
 theorem comm_Qv_Yv_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
@@ -148,7 +138,7 @@ theorem mem_A_of_mem_Vst (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
     h2 (by simpa using (⁅Zv l₂, Qv δ⁆).mul_mem hb2 (hs.Yv_le_comm hA h26 hδ hl₂ h))
   have hc3 : b⁻¹ * v ∉ ⁅Zv l₃, Qv δ⁆ := fun h =>
     hcY (A_inf_A_le hA h26 hs hδ hl₁ hl₃ h29.ne₁₃ ⟨hc1, h⟩)
-  have := mul_mem_of_relIndex_two (relIndex_A_Vst hA h26 hs hb hδ hl₃ h4) hbV
+  have := index_two_mul_mem (relIndex_A_Vst hA h26 hs hb hδ hl₃ h4) hbV
     ((Vst δ).mul_mem ((Vst δ).inv_mem hbV) hv) hb3 hc3
   simpa using this
 

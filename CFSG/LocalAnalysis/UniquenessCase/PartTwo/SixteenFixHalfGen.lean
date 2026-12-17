@@ -6,6 +6,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.B4Models
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Shared.Quasithin.Background.B4Models
 
 public section
 
@@ -14,51 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W]
-
-theorem s16fh_le_commSub_sup {D : FFModel} {H : Subgroup (MulAut W)}
-    {I Z : Subgroup W} {π : D.Gam →* ↥H} (h : D.RealizesVia H I Z π)
-    (hG : D.sec ≤
-      Subgroup.closure {x | ∃ γ : D.Gam, ∃ y ∈ D.sec, D.act γ y * y⁻¹ = x} ⊔ D.ker) :
-    I ≤ commSub I H ⊔ Z := by
-  obtain ⟨-, -, hks, hIinv, -, hsec, -, β, hβs, hβk, hβe⟩ := h
-  have key : ∀ x ∈ Subgroup.closure
-        {x | ∃ γ : D.Gam, ∃ y ∈ D.sec, D.act γ y * y⁻¹ = x} ⊔ D.ker,
-      ∃ hx : x ∈ D.sec, ∃ c : ↥I, (c : W) ∈ commSub I H ∧
-        β c = QuotientGroup.mk ⟨x, hx⟩ := by
-    intro x hx
-    rw [← Subgroup.closure_eq D.ker, ← Subgroup.closure_union] at hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with ⟨γ, y, hy, rfl⟩ | hx
-      · obtain ⟨u, hu⟩ := hβs (QuotientGroup.mk ⟨y, hy⟩)
-        have hπu : ((π γ : ↥H) : MulAut W) (u : W) ∈ I := hIinv (π γ) u u.2
-        have hy' : D.act γ (y : D.Amb) ∈ D.sec := hsec γ y hy
-        refine ⟨D.sec.mul_mem hy' (D.sec.inv_mem hy), ⟨_, hπu⟩ * u⁻¹,
-          Subgroup.subset_closure ⟨((π γ : ↥H) : MulAut W), (π γ).2, (u : W), u.2, rfl⟩, ?_⟩
-        rw [map_mul, map_inv, hβe γ u ⟨y, hy⟩ hπu hy' hu, hu]
-        rfl
-      · refine ⟨hks hx, 1, (commSub I H).one_mem, ?_⟩
-        rw [map_one, eq_comm, QuotientGroup.eq_one_iff]
-        exact Subgroup.mem_subgroupOf.mpr hx
-    | one => exact ⟨D.sec.one_mem, 1, (commSub I H).one_mem, by rw [map_one]; rfl⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨hx, c, hc, hcx⟩ := hx
-      obtain ⟨hy, d, hd, hdy⟩ := hy
-      exact ⟨D.sec.mul_mem hx hy, c * d, (commSub I H).mul_mem hc hd,
-        by rw [map_mul, hcx, hdy]; rfl⟩
-    | inv x _ hx =>
-      obtain ⟨hx, c, hc, hcx⟩ := hx
-      exact ⟨D.sec.inv_mem hx, c⁻¹, (commSub I H).inv_mem hc, by rw [map_inv, hcx]; rfl⟩
-  intro w hw
-  obtain ⟨m, hm⟩ := QuotientGroup.mk_surjective (β ⟨w, hw⟩)
-  obtain ⟨hmx, c, hc, hcm⟩ := key m (hG m.2)
-  have h1 : β (⟨w, hw⟩ * c⁻¹) = 1 := by
-    rw [map_mul, map_inv, hcm, ← hm]
-    exact mul_inv_cancel _
-  have h2 := (hβk _).mp h1
-  have e : w = (w * (c : W)⁻¹) * c := by group
-  rw [e]
-  exact (commSub I H ⊔ Z).mul_mem (Subgroup.mem_sup_right h2) (Subgroup.mem_sup_left hc)
 
 private theorem s16fh_pairVec_mul {n : ℕ} (i k l : Fin n) :
     G64.pairVec i k * G64.pairVec i l = G64.pairVec k l := by
@@ -78,12 +34,6 @@ private theorem s16fh_pairVec_inv {n : ℕ} (i j : Fin n) :
     rw [s16fh_pairVec_mul i j j, s16fh_pairVec_self j]
   exact inv_eq_of_mul_eq_one_right h
 
-private theorem s16fh_pairVec_comm {n : ℕ} (i j : Fin n) :
-    G64.pairVec i j = G64.pairVec j i := by
-  show Multiplicative.ofAdd (Pi.single i 1 + Pi.single j 1) =
-    Multiplicative.ofAdd (Pi.single j 1 + Pi.single i 1)
-  rw [add_comm]
-
 private theorem s16fh_pairVec_mem_comm {n : ℕ} {a b c : Fin n}
     (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     G64.pairVec b c ∈
@@ -100,7 +50,7 @@ private theorem s16fh_pairVec_mem_comm {n : ℕ} {a b c : Fin n}
       rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hab hac, Equiv.swap_apply_left]
     have hsc : (Equiv.swap a b * Equiv.swap b c) c = a := by
       rw [Equiv.Perm.mul_apply, Equiv.swap_apply_right, Equiv.swap_apply_right]
-    rw [G64.permAct_pairVec, hsa, hsc, s16fh_pairVec_comm b a, s16fh_pairVec_inv a c,
+    rw [G64.permAct_pairVec, hsa, hsc, C124.YZ.pairVec_comm b a, s16fh_pairVec_inv a c,
       s16fh_pairVec_mul a b c]
 
 private theorem s16fh_coreMod_le_closure_pairVec {n : ℕ} (i : Fin n) :
@@ -162,7 +112,7 @@ theorem s16fh_commSub_sup_alt {n : ℕ} (hn : 3 ≤ n) {L : Subgroup (MulAut W)}
   obtain ⟨π, hπ⟩ := h
   refine le_antisymm (sup_le ?_ hπ.2.1) ?_
   · exact commSub_le_of_invariant fun x hx w hw => hπ.2.2.2.1 ⟨x, hx⟩ w hw
-  · exact s16fh_le_commSub_sup hπ (s16fh_altDn_generator hn)
+  · exact s16jp_le_commSub_sup hπ (s16fh_altDn_generator hn)
 
 theorem s16fh_commSub_sup_nat {K : Type} [Field K] {d : ℕ} (hd : 2 ≤ d) {L : Subgroup (MulAut W)}
     {I Z : Subgroup W} (h : (FFModel.nat (StatedSL d K)).Realizes L I Z) :
@@ -170,7 +120,7 @@ theorem s16fh_commSub_sup_nat {K : Type} [Field K] {d : ℕ} (hd : 2 ≤ d) {L :
   obtain ⟨π, hπ⟩ := h
   refine le_antisymm (sup_le ?_ hπ.2.1) ?_
   · exact commSub_le_of_invariant fun x hx w hw => hπ.2.2.2.1 ⟨x, hx⟩ w hw
-  · exact s16fh_le_commSub_sup hπ (CFSG.Quasithin.H13.M338.nat_gen hd)
+  · exact s16jp_le_commSub_sup hπ (CFSG.Quasithin.H13.M338.nat_gen hd)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
 

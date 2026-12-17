@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Elem
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,15 +26,6 @@ theorem sq_mem_of_mul_mem (hVD : ∀ v ∈ V, v ∈ normalizer (D : Set G)) {x a
   have e : x⁻¹ * ((x * a) * (x * a⁻¹)⁻¹) * x⁻¹⁻¹ = a * a := by group
   rwa [e] at h4
 
-theorem mem_of_sq_mem {a : G} (hodd : Odd (orderOf a)) (h : a * a ∈ D) : a ∈ D := by
-  obtain ⟨m, hm⟩ := hodd
-  have hpow : a ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one a
-  have hbm : a = (a * a) ^ (m + 1) := by
-    calc a = a ^ (2 * m + 1) * a := by rw [hpow, one_mul]
-      _ = (a * a) ^ (m + 1) := by rw [← pow_succ, ← pow_two, ← pow_mul]; ring_nf
-  have h2 := Subgroup.pow_mem D h (m + 1)
-  rwa [← hbm] at h2
-
 theorem lift_fixed {t : G} (ht : t * t = 1) (hDV : D ≤ V) (hVD : ∀ v ∈ V, v ∈ normalizer (D : Set G))
     (hodd : ∀ d ∈ D, Odd (orderOf d)) {v : G} (hv : v ∈ V) (hfix : t * v * t⁻¹ * v⁻¹ ∈ D) :
     ∃ u ∈ V, v⁻¹ * u ∈ D ∧ t * u * t⁻¹ = u := by
@@ -43,7 +35,7 @@ theorem lift_fixed {t : G} (ht : t * t = 1) (hDV : D ≤ V) (hVD : ∀ v ∈ V, 
     have e : v⁻¹ * (t * v * t⁻¹ * v⁻¹) * v⁻¹⁻¹ = w := by rw [hw]; group
     rwa [e] at h1
   have htw : t * w * t⁻¹ = w⁻¹ := by
-    have hc := conj_conj_of_mul_self ht v
+    have hc := conj_conj_eq_of_mul_self ht v
     rw [hw]
     calc t * (v⁻¹ * (t * v * t⁻¹)) * t⁻¹ = (t * v * t⁻¹)⁻¹ * (t * (t * v * t⁻¹) * t⁻¹) := by group
       _ = (t * v * t⁻¹)⁻¹ * v := by rw [hc]

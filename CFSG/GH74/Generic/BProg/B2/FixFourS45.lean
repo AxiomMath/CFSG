@@ -442,11 +442,6 @@ theorem fourConj_of_data {Pr : ∀ (Kt : Type) [Group Kt], Prop}
   ext x
   simp [MulAut.conj_apply, mul_assoc]
 
-open CFSG.Blueprint CFSG.GH74.Generic.BProg in
-theorem reeTitsModel_of_lieModel {T : Type} [Group T] {f : ℕ}
-    (h : LieModel T .twistedG2 0 3 f) : ReeTitsModel T .twistedG2 3 f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-
 section Ree
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.Walter.Ree.Model
@@ -455,7 +450,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.Walter.Ree.Mo
 theorem shape4_data {T : Type} [Group T] [Finite T] (h : QShape4 T) :
     HasE8Sylow T ∧ InvolConj T := by
   obtain ⟨f, hf⟩ := h
-  have hR := reeTitsModel_of_lieModel hf
+  have hR := B1.reeTitsModel_of_lieModel_twistedG2 hf
   obtain ⟨a, K, _, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.GLS.IVK.GHInv.ree_model_data hR
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (CFSG.LieType.Chevalley.coxeterSystem ReeTag.G2.tag).length
   have : Finite ↥(ReeTag.G2.reeGamma K a) := Finite.of_equiv T e.toEquiv

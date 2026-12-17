@@ -10,6 +10,8 @@ import CFSG.Holt.H78.DataSocle
 import CFSG.Holt.H78.Sec4AltSylow
 import CFSG.Holt.H78.Prelim
 import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -23,7 +25,7 @@ section Perm
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
 theorem mem_alternatingGroup_iff_four_dvd_card_support {σ : Perm X} (hσ : σ ^ 2 = 1) :
-    σ ∈ alternatingGroup X ↔ 4 ∣ σ.support.card := by
+    σ ∈ alternatingGroup X ↔ 4 ∣ σ.supportFinset.card := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hk := cycleType_of_pow_prime_eq_one (p := 2) hσ
   have hsum := sum_cycleType σ
@@ -34,7 +36,7 @@ theorem mem_alternatingGroup_iff_four_dvd_card_support {σ : Perm X} (hσ : σ ^
   omega
 
 theorem card_support_add_card_fixed (σ : Perm X) :
-    σ.support.card + (Finset.univ.filter fun x => σ x = x).card = Fintype.card X := by
+    σ.supportFinset.card + (Finset.univ.filter fun x => σ x = x).card = Fintype.card X := by
   rw [← Finset.card_univ, ← Finset.card_filter_add_card_filter_not (s := Finset.univ)
     (fun x => σ x ≠ x)]
   congr 2
@@ -72,10 +74,10 @@ theorem IsNaturalSE.eq_alternatingGroup_of_card_eq_five
   have hord : orderOf ((g : M) : Perm X) = 3 := by
     rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hg]
   have hcyc : ((g : M) : Perm X).IsThreeCycle := by
-    rw [← card_support_eq_three_iff]
-    have hsub : ((g : M) : Perm X).support ⊆ (Finset.univ.erase a).erase b := by
+    rw [← card_supportFinset_eq_three_iff]
+    have hsub : ((g : M) : Perm X).supportFinset ⊆ (Finset.univ.erase a).erase b := by
       intro x hx
-      rw [mem_support] at hx
+      rw [mem_supportFinset_iff] at hx
       simp only [Finset.mem_erase, Finset.mem_univ, and_true]
       exact ⟨fun h => hx (h ▸ hgb), fun h => hx (h ▸ hga)⟩
     have hle := Finset.card_le_card hsub
@@ -181,13 +183,6 @@ theorem exists_commute_mul_mem_longInv {s : Perm X} {a b c p : X}
     · rw [hxr', her', hsq] at hx; exact absurd hx hr'p.symm
     rw [he, Perm.mul_apply, swap_apply_of_ne_of_ne hxq hxr', swap_apply_of_ne_of_ne hxp hxr] at hx
     exact hfix x hx
-
-private theorem exists_not_mem_finset (s : Finset X) (h : s.card < Fintype.card X) :
-    ∃ x, x ∉ s := by
-  by_contra! hx
-  have := Finset.card_le_card (fun x _ => hx x : (Finset.univ : Finset X) ⊆ s)
-  rw [Finset.card_univ] at this
-  omega
 
 end Perm
 
@@ -323,10 +318,6 @@ theorem ncard_fixed_orbit_mul {N : Subgroup X} [N.Normal] (hN : Odd (Nat.card N)
   rw [c1, c2, c3, c4, Nat.card_coe_set_eq] at key
   exact key
 
-private theorem ncard_setOf_eq_one {Y : Type*} {b : Set Y} {P : Y → Prop} {x₀ : Y} (h0 : x₀ ∈ b)
-    (hP0 : P x₀) (hP : ∀ x ∈ b, P x → x = x₀) : {x | x ∈ b ∧ P x}.ncard = 1 :=
-  Set.ncard_eq_one.mpr ⟨x₀, Set.ext fun x => ⟨fun h => hP x h.1 h.2, fun h => h ▸ ⟨h0, hP0⟩⟩⟩
-
 private theorem forall_of_ncard_setOf_eq {Y : Type*} [Finite Y] {b : Set Y} {P : Y → Prop}
     (h : {x | x ∈ b ∧ P x}.ncard = b.ncard) : ∀ x ∈ b, P x := by
   have hsub : {x : Y | x ∈ b ∧ P x} ⊆ b := fun _ hx => hx.1
@@ -390,7 +381,7 @@ private theorem ne_of_mem_holtDelta' {α β δ : Ω} (hαβ : α ≠ β) (hδ : 
   · calc α = t • β := by rw [← ht.2, ← mul_smul, htt, one_smul]
       _ = β := by rw [← h]; exact htδ
 
-private theorem mem_fixSet_zpowers_iff' {v : G} {ω : Ω} :
+public theorem mem_fixSet_zpowers_iff' {v : G} {ω : Ω} :
     ω ∈ fixSet Ω (Subgroup.zpowers v) ↔ v • ω = ω := by
   rw [fixSet_zpowers, mem_fixedBy]
 
@@ -430,7 +421,7 @@ private theorem ne : α ≠ (C.b : Ω) := fun h => C.a_ne_b (Subtype.ext h)
 
 include C in
 private theorem isPGroup : IsPGroup 2 (Subgroup.zpowers v) :=
-  isPGroup_zpowers_of_orderOf_eq_two C.hv.orderOf_eq_two
+  isPGroup_zpowers_of_orderOf_two C.hv.orderOf_eq_two
 
 variable [Fintype Ω] [DecidableEq Ω]
 
@@ -517,7 +508,7 @@ private theorem exists_w (hS : Sec4Setting G Ω) :
       longInv (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) :=
     (hS.mem_longInv_centralizerImage_iff C.isPGroup (C.three_le hS) _).mpr
       ⟨t, ht.1, htC, fun _ => rfl⟩
-  obtain ⟨x, hx⟩ := exists_not_mem_finset {C.D.coord C.a C.i, C.D.coord C.b C.i}
+  obtain ⟨x, hx⟩ := exists_ne_of_card_lt {C.D.coord C.a C.i, C.D.coord C.b C.i}
     (lt_of_le_of_lt (Finset.card_le_two) (by have := C.seven; omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
   obtain ⟨δ, hδ, -⟩ := C.exists_mem_holtDelta_coord_eq hS hx.1 hx.2
@@ -629,7 +620,7 @@ private theorem exists_isPGroup_fixSet {A B : Set (C.D.Ψc C.i)} (hAB : A ⊆ B)
     (MulAction.toPermHom Z (fixSet Ω (Subgroup.zpowers v))).rangeRestrict
   have hvZ : v ∈ Z := mem_centralizer_zpowers_iff_commute'.mpr (Commute.refl v)
   set E := Subgroup.zpowers (⟨v, hvZ⟩ : Z)
-  have hEp : IsPGroup 2 E := isPGroup_zpowers_of_orderOf_eq_two (by
+  have hEp : IsPGroup 2 E := isPGroup_zpowers_of_orderOf_two (by
     rw [← Subgroup.orderOf_coe]; exact C.hv.orderOf_eq_two)
   have hf1 : f ⟨v, hvZ⟩ = 1 := Subtype.ext (Equiv.ext fun ω => Subtype.ext
     (mem_fixSet_zpowers_iff'.mp ω.2))
@@ -920,15 +911,15 @@ private theorem jOddCore_eq_bot (hS : Sec4Setting G Ω) :
     (fun δ _ => Subtype.ext (by rw [hvD, hvD, ← mul_smul, C.v_mul_self, one_smul]))
     (fun δ _ => Subtype.ext (by rw [hwD, hvD, hvD, hwD, ← mul_smul, ← mul_smul, C.commute_v.eq]))
   have e1 : {δ | δ ∈ orbit N C.γΔ ∧ wD • δ = δ}.ncard = 1 :=
-    ncard_setOf_eq_one (mem_orbit_self _) (Subtype.ext C.w_fix) (fun δ _ h =>
+    ncard_setOf_and_eq_one (mem_orbit_self _) (Subtype.ext C.w_fix) (fun δ _ h =>
       Subtype.ext (C.w_unique (congrArg Subtype.val h)))
   have e3 : {δ | δ ∈ orbit N C.γΔ ∧ wD • vD • δ = δ}.ncard = 1 :=
-    ncard_setOf_eq_one (mem_orbit_self _) (Subtype.ext (by
+    ncard_setOf_and_eq_one (mem_orbit_self _) (Subtype.ext (by
       show C.w • v • C.γ = C.γ
       rw [C.v_smul_γ, C.w_fix])) (fun δ _ h => Subtype.ext (C.wv_unique (by
         rw [mul_smul]; exact congrArg Subtype.val h)))
   have e4 : {δ | δ ∈ orbit N C.γΔ ∧ wD • δ = δ ∧ vD • δ = δ}.ncard = 1 :=
-    ncard_setOf_eq_one (mem_orbit_self _) ⟨Subtype.ext C.w_fix, Subtype.ext C.v_smul_γ⟩
+    ncard_setOf_and_eq_one (mem_orbit_self _) ⟨Subtype.ext C.w_fix, Subtype.ext C.v_smul_γ⟩
       (fun δ _ h => Subtype.ext (C.w_unique (congrArg Subtype.val h.1)))
   rw [e1, e3, e4, one_mul, mul_one, one_pow, mul_one] at hF
   have hbΦ := forall_of_ncard_setOf_eq hF
@@ -952,10 +943,10 @@ private theorem jOddCore_eq_bot (hS : Sec4Setting G Ω) :
         rw [hwD, hgD, hgD, hwD]
         exact hcomm _ (mem_fixSet_zpowers_iff'.mpr (congrArg Subtype.val (hbΦ δ' hδ')))))
     have f2 : {δ | δ ∈ orbit N C.γΔ ∧ gD • δ = δ}.ncard = 1 :=
-      ncard_setOf_eq_one (mem_orbit_self _) (Subtype.ext hgγ) (fun δ _ h =>
+      ncard_setOf_and_eq_one (mem_orbit_self _) (Subtype.ext hgγ) (fun δ _ h =>
         Subtype.ext (hg.1.2.unique (congrArg Subtype.val h) hgγ))
     have f4 : {δ | δ ∈ orbit N C.γΔ ∧ wD • δ = δ ∧ gD • δ = δ}.ncard = 1 :=
-      ncard_setOf_eq_one (mem_orbit_self _) ⟨Subtype.ext C.w_fix, Subtype.ext hgγ⟩
+      ncard_setOf_and_eq_one (mem_orbit_self _) ⟨Subtype.ext C.w_fix, Subtype.ext hgγ⟩
         (fun δ _ h => Subtype.ext (C.w_unique (congrArg Subtype.val h.1)))
     rw [e1, f2, f4, one_mul, one_mul, one_pow, mul_one] at hBW
     exact hmove (congrArg Subtype.val (forall_of_ncard_setOf_eq hBW δ hδ))
@@ -1003,7 +994,7 @@ private theorem exists_line (hS : Sec4Setting G Ω)
       ∀ j, j ≠ i₁ → D'.coord δ j = D'.coord C.γΔ j := by
   have hγΦ : (C.γΔ : Ω) ∈ fixSet Ω (Subgroup.zpowers v) := C.γ_mem_fixSet
   obtain ⟨-, hγa, hγb⟩ := (C.mem_holtDelta_iff hS C.γΦ).mp C.γ_mem_holtDelta
-  obtain ⟨y, hy⟩ := exists_not_mem_finset
+  obtain ⟨y, hy⟩ := exists_ne_of_card_lt
     {C.D.coord C.a C.i, C.D.coord C.b C.i, C.D.coord C.γΦ C.i}
     (lt_of_le_of_lt Finset.card_le_three (by have := C.seven; omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
@@ -1152,7 +1143,7 @@ include hS in
 private theorem exists_ne_γΔ : ∃ x : holtDelta G Ω α C.b,
     (x : Ω) ∈ fixSet Ω (Subgroup.zpowers v) ∧ x ≠ C.γΔ := by
   obtain ⟨-, hγa, hγb⟩ := (C.mem_holtDelta_iff hS C.γΦ).mp C.γ_mem_holtDelta
-  obtain ⟨y, hy⟩ := exists_not_mem_finset
+  obtain ⟨y, hy⟩ := exists_ne_of_card_lt
     {C.D.coord C.a C.i, C.D.coord C.b C.i, C.D.coord C.γΦ C.i}
     (lt_of_le_of_lt Finset.card_le_three (by have := C.seven; omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
@@ -1171,7 +1162,7 @@ private theorem card_mod_four {j : D'.ι} (hj : j ≠ i₁) : Fintype.card (D'.�
     refine ⟨orderOf_eq_prime ?_ fun h1 => ?_, D'.coord C.γΔ j, hfix,
       fun p hp => C.fixed_eq_of_ne hS D' hO' i₁ hline hj hp⟩
     · rw [sq, ← map_mul, C.vH_mul_self, map_one]
-    · obtain ⟨p, hp⟩ := exists_not_mem_finset {D'.coord C.γΔ j}
+    · obtain ⟨p, hp⟩ := exists_ne_of_card_lt {D'.coord C.γΔ j}
         (by have := D'.five_le_card j; rw [Finset.card_singleton]; omega)
       exact hp (Finset.mem_singleton.mpr (C.fixed_eq_of_ne hS D' hO' i₁ hline hj
         (Equiv.ext_iff.mp h1 p)))
@@ -1408,8 +1399,8 @@ private theorem nonempty_altConfig (hS : Sec4Setting G Ω)
           y ≠ C.γΦ ∧ x ≠ y ∧ B = insert (C.D.coord x C.i) (insert (C.D.coord y C.i) A)) := by
     by_cases h3mod : Fintype.card (D'.Ψc i₁) % 4 = 3
     · have hd := C.card_i₁_mod_four hS D' hO' i₁ hline
-      obtain ⟨xi, hxi⟩ := exists_not_mem_finset A (by omega)
-      obtain ⟨yi, hyi⟩ := exists_not_mem_finset (insert xi A) (by
+      obtain ⟨xi, hxi⟩ := exists_ne_of_card_lt A (by omega)
+      obtain ⟨yi, hyi⟩ := exists_ne_of_card_lt (insert xi A) (by
         rw [Finset.card_insert_of_notMem hxi]
         have : Fintype.card (C.D.Ψc C.i) % 4 = 1 := by omega
         omega)
@@ -1519,7 +1510,7 @@ theorem Sec4Setting.isNaturalSE_factor_typeLSection_of (hS : Sec4Setting G Ω)
   obtain ⟨hA, h7⟩ := (D.factor i).resolve_right hSE
   have hOK : jOddCore (typeLSection G Ω v) (fixSet Ω (Subgroup.zpowers v)) = ⊥ :=
     le_bot_iff.mp (hO ▸ jOddCore_le_pPrimeCore)
-  obtain ⟨x, hx⟩ := exists_not_mem_finset {D.coord ⟨α, hv.mem_fixSet_zpowers⟩ i}
+  obtain ⟨x, hx⟩ := exists_ne_of_card_lt {D.coord ⟨α, hv.mem_fixSet_zpowers⟩ i}
     (by rw [Finset.card_singleton]; omega)
   rw [Finset.mem_singleton] at hx
   obtain ⟨b, hb⟩ := D.exists_coord_eq_update ⟨α, hv.mem_fixSet_zpowers⟩ i x

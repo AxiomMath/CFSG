@@ -167,7 +167,7 @@ theorem gramCore_le_isomGL (J : Matrix ι ι K) :
   intro x y
   have h := congrArg (fun B : LinearMap.BilinForm K (ι → K) => B x y)
     (Matrix.toBilin'_comp J (g : Matrix ι ι K) (g : Matrix ι ι K))
-  simp only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply,
+  simp only [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply,
     transpose_mul_mul_of_mem_gramCore hg] at h
   exact h
 

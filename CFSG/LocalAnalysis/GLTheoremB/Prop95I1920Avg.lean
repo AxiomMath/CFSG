@@ -4,18 +4,13 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95I1920
 
 open scoped IsMulCommutative
-
-theorem aut_mem_center {G : Type*} [Group G] (φ : MulAut G) {x : G}
-    (hx : x ∈ Subgroup.center G) : φ x ∈ Subgroup.center G := by
-  have h := Subgroup.map_center_eq φ
-  rw [← h]
-  exact Subgroup.mem_map_of_mem _ hx
 
 theorem average_fixed {G : Type*} [Group G] {E : Type*} [Group E] [Fintype E]
     (α : E →* MulAut G) (k : G) (hz : ∀ e, k⁻¹ * α e k ∈ Subgroup.center G) :
@@ -26,7 +21,7 @@ theorem average_fixed {G : Type*} [Group G] {E : Type*} [Group E] [Fintype E]
     show α e k = k * (k⁻¹ * α e k)
     group
   let αZ : E → (↥(Subgroup.center G) →* ↥(Subgroup.center G)) := fun e =>
-    ((α e).toMonoidHom.comp (Subgroup.center G).subtype).codRestrict (Subgroup.center G) (fun x => aut_mem_center (α e) x.2)
+    ((α e).toMonoidHom.comp (Subgroup.center G).subtype).codRestrict (Subgroup.center G) (fun x => mulAut_mem_center (α e) x.2)
   have hαZ : ∀ e (x : ↥(Subgroup.center G)), ((αZ e x : ↥(Subgroup.center G)) : G) = α e (x : G) := fun e x => rfl
   have hcoc : ∀ e f, (z (e * f) : G) = (z e : G) * α e (z f : G) := by
     intro e f

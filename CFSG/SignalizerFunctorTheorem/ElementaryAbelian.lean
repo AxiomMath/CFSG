@@ -12,10 +12,6 @@ namespace CFSG.SignalizerFunctorTheorem
 
 variable {G : Type*} [Group G]
 
-private theorem exists_map_subtype {A E : Subgroup G} (hE : E ≤ A) :
-    ∃ E' : Subgroup A, E'.map A.subtype = E :=
-  ⟨E.subgroupOf A, by rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hE]⟩
-
 private abbrev commGroupOfIsMulCommutative (A : Subgroup G) [IsMulCommutative A] : CommGroup A :=
   { A.toGroup with mul_comm := mul_comm' }
 
@@ -30,8 +26,8 @@ theorem card_sup_of_le_elemAbelian [Finite G] {p : ℕ} {A E F : Subgroup G}
     Nat.card (E ⊔ F : Subgroup G) = Nat.card E * Nat.card F := by
   have := hA.1
   let _ := commGroupOfIsMulCommutative A
-  obtain ⟨E', rfl⟩ := exists_map_subtype hE
-  obtain ⟨F', rfl⟩ := exists_map_subtype hF
+  obtain ⟨E', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hE
+  obtain ⟨F', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hF
   rw [← Subgroup.map_sup]
   simp only [Subgroup.card_map_of_injective A.subtype_injective]
   exact CFSG.SignalizerFunctor.Helpers.cardinality_sup_of_disjoint_commutative E' F'
@@ -42,9 +38,9 @@ private theorem sup_inf_assoc_of_le_elemAbelian {p : ℕ} {A E F S : Subgroup G}
     (E ⊔ F) ⊓ S = E ⊔ F ⊓ S := by
   have := hA.1
   let _ := commGroupOfIsMulCommutative A
-  obtain ⟨E', rfl⟩ := exists_map_subtype hE
-  obtain ⟨F', rfl⟩ := exists_map_subtype hF
-  obtain ⟨S', rfl⟩ := exists_map_subtype hS
+  obtain ⟨E', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hE
+  obtain ⟨F', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hF
+  obtain ⟨S', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hS
   rw [Subgroup.map_le_map_iff_of_injective A.subtype_injective] at hES
   rw [← Subgroup.map_sup, ← Subgroup.map_inf _ _ _ A.subtype_injective,
     ← Subgroup.map_inf _ _ _ A.subtype_injective, ← Subgroup.map_sup, sup_inf_assoc_of_le F' hES]
@@ -54,8 +50,8 @@ theorem exists_complement_containing [Finite G] {p : ℕ} (hp : p.Prime) {A E R 
     ∃ F : Subgroup G, F ≤ A ∧ R ≤ F ∧ E ⊓ F = ⊥ ∧ E ⊔ F = A := by
   have := hA.1
   let _ := commGroupOfIsMulCommutative A
-  obtain ⟨E', rfl⟩ := exists_map_subtype hE
-  obtain ⟨R', rfl⟩ := exists_map_subtype hR
+  obtain ⟨E', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hE
+  obtain ⟨R', rfl⟩ := QuasithinUnique.Setup.Campbell.exists_map_subtype hR
   obtain ⟨C, hC⟩ := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isCompl_exists p hp A
     (fun x => Subtype.ext (hA.2 x x.2)) (E' ⊔ R')
   have hdisj' : Disjoint E' (R' ⊔ C) :=
@@ -85,13 +81,6 @@ theorem sup_mem_Ek_succ [Finite G] {p k : ℕ} {A E R : Subgroup G}
   refine ⟨sup_le hE.1 hR.1, ?_⟩
   rw [card_sup_of_le_elemAbelian hA hE.1 hR.1 hdisj, hE.2, hR.2, pow_one, pow_succ]
 
-private theorem card_zpowers_of_isElemAbelian {p : ℕ} (hp : p.Prime) {A : Subgroup G}
-    (hA : IsElemAbelian p A) {x : G} (hxA : x ∈ A) (hx : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = p := by
-  rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one (hA.2 x hxA)) with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hx
-  · rw [Nat.card_zpowers, h]
-
 theorem inf_eq_bot_of_not_le {p : ℕ} (hp : p.Prime) {E R : Subgroup G} [Finite G]
     (hR : Nat.card R = p) (hRE : ¬ R ≤ E) : E ⊓ R = ⊥ := by
   have hdvd : Nat.card (E ⊓ R : Subgroup G) ∣ p := hR ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -105,8 +94,8 @@ theorem exists_rankOne_disjoint_of_ne [Finite G] {p k : ℕ} (hp : p.Prime) {A E
     ∃ R ∈ signalizerFunctorEk p 1 A, R ≤ E' ∧ E ⊓ R = ⊥ := by
   have hnle : ¬ E' ≤ E := fun h =>
     hne (Subgroup.eq_of_le_of_card_ge h (by rw [hE.2, hE'.2])).symm
-  obtain ⟨x, hxE', hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
-  have hcard := card_zpowers_of_isElemAbelian hp hA (hE'.1 hxE') (fun h => hxE (h ▸ E.one_mem))
+  obtain ⟨x, hxE', hxE⟩ := not_le_iff_exists_mem_notMem.mp hnle
+  have hcard := LocalAnalysis.RankFourTheoremC.card_zpowers_of_isElemAbelian hp hA (hE'.1 hxE') (fun h => hxE (h ▸ E.one_mem))
   refine ⟨Subgroup.zpowers x,
     ⟨Subgroup.zpowers_le.mpr (hE'.1 hxE'), by rw [hcard, pow_one]⟩,
     Subgroup.zpowers_le.mpr hxE', ?_⟩
@@ -124,8 +113,8 @@ theorem exists_hyperplane_decomposition [Finite G] {p k : ℕ} (hp : p.Prime) {A
     have hle := Subgroup.card_le_of_le h
     rw [hS.2, hEcard] at hle
     exact absurd hle (not_le.mpr (Nat.pow_lt_pow_succ hp.one_lt))
-  obtain ⟨x, hxS, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
-  have hcard := card_zpowers_of_isElemAbelian hp hA (hS.1 hxS) (fun h => hxE (h ▸ E.one_mem))
+  obtain ⟨x, hxS, hxE⟩ := not_le_iff_exists_mem_notMem.mp hnle
+  have hcard := LocalAnalysis.RankFourTheoremC.card_zpowers_of_isElemAbelian hp hA (hS.1 hxS) (fun h => hxE (h ▸ E.one_mem))
   have hRS : Subgroup.zpowers x ≤ S := Subgroup.zpowers_le.mpr hxS
   have hdisj : E ⊓ Subgroup.zpowers x = ⊥ :=
     inf_eq_bot_of_not_le hp hcard (fun h => hxE (h (Subgroup.mem_zpowers x)))

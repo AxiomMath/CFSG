@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeTIFactsSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,21 +52,6 @@ theorem eq_quarter_or_neg {m : ℕ} (hm : 0 < m) (h4m : 4 ∣ m) {α : ZMod m} (
       ring
     exact eq_neg_of_add_eq_zero_left h1
 
-theorem exists_element {m : ℕ} (g : Wreath m) : ∃ a b e, g = element m a b e := by
-  obtain ⟨⟨a, b, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
-  exact ⟨a, b, e, rfl⟩
-
-theorem element_eq_element_iff {m : ℕ} {a b a' b' : ZMod m} {e e' : ZMod 2} :
-    element m a b e = element m a' b' e' ↔ a = a' ∧ b = b' ∧ e = e' := by
-  constructor
-  · intro h
-    have h' := congrArg (coordinateEquiv m) h
-    simp only [coordinateEquiv, Equiv.coe_fn_mk, element_left_zero, element_left_one,
-      element_right, toAdd_ofAdd, Prod.mk.injEq] at h'
-    exact h'
-  · rintro ⟨rfl, rfl, rfl⟩
-    rfl
-
 theorem rightHom_element (m : ℕ) (a b : ZMod m) (e : ZMod 2) :
     RegularWreathProduct.rightHom (element m a b e) = Multiplicative.ofAdd e :=
   rfl
@@ -76,15 +62,15 @@ theorem quarter_mem_range {m : ℕ} (hm : 0 < m) (h4m : 4 ∣ m)
   set r : Wreath m →* Multiplicative (ZMod 2) := RegularWreathProduct.rightHom with hr
   have hcases : ∀ t : Multiplicative (ZMod 2), t = 1 ∨ t = Multiplicative.ofAdd 1 := by
     intro t
-    rcases swap_exponent_cases (Multiplicative.toAdd t) with h | h
+    rcases zmod2_cases (Multiplicative.toAdd t) with h | h
     · left
       exact congrArg Multiplicative.ofAdd h
     · right
       exact congrArg Multiplicative.ofAdd h
   have hbase : ∀ g h : Wreath m, r g = 1 → r h = 1 → g * h = h * g := by
     intro g h hg hh
-    obtain ⟨a, b, e, rfl⟩ := exists_element g
-    obtain ⟨c, d, e', rfl⟩ := exists_element h
+    obtain ⟨a, b, e, rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element g
+    obtain ⟨c, d, e', rfl⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element h
     rw [rightHom_element] at hg hh
     have he : e = 0 := congrArg Multiplicative.toAdd hg
     have he' : e' = 0 := congrArg Multiplicative.toAdd hh
@@ -108,13 +94,13 @@ theorem quarter_mem_range {m : ℕ} (hm : 0 < m) (h4m : 4 ∣ m)
       rw [map_mul, map_mul, h1, h2]
       decide
   obtain ⟨u, v, hvu, hu2, hu4, hru, hrv⟩ := key
-  obtain ⟨α, β, e₁, hu⟩ := exists_element (ψ u)
-  obtain ⟨γ, δ, e₂, hv⟩ := exists_element (ψ v)
+  obtain ⟨α, β, e₁, hu⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element (ψ u)
+  obtain ⟨γ, δ, e₂, hv⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.KDType.exists_element (ψ v)
   rw [hu, rightHom_element] at hru
   rw [hv, rightHom_element] at hrv
   have he₁ : e₁ = 0 := congrArg Multiplicative.toAdd hru
   have he₂ : e₂ = 1 := by
-    rcases swap_exponent_cases e₂ with h | h
+    rcases zmod2_cases e₂ with h | h
     · exact absurd (by rw [h]; rfl) hrv
     · exact h
   subst he₁ he₂
@@ -203,36 +189,6 @@ theorem wreath_quaternion_element (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
       rw [hy₀, ← hq]
       exact (e₀ q).property
     exact hmem
-
-theorem mem_oddCoreIn_of_odd [Finite G] {C P : Subgroup G} (hP : IsPGroup 2 P)
-    (hC : oddCoreIn C ⊔ P = C) {c : G} (hc : c ∈ C) (hodd : Odd (orderOf c)) :
-    c ∈ oddCoreIn C := by
-  have hPC : P ≤ C := hC ▸ le_sup_right
-  set K : Subgroup C := CFSG.oddCore C with hK
-  have hKn : K.Normal := CFSG.oddCore_normal C
-  set Q : Subgroup C := P.subgroupOf C with hQ
-  have hsup : K ⊔ Q = ⊤ := by
-    apply Subgroup.map_injective C.subtype_injective
-    rw [Subgroup.map_sup, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hQ,
-      Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPC]
-    exact hC
-  have hmem : (⟨c, hc⟩ : C) ∈ K ⊔ Q := by rw [hsup]; trivial
-  obtain ⟨k, hk, x, hx, hkx⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
-  set π := QuotientGroup.mk' K with hπ
-  have hk1 : π k = 1 := by
-    rw [← MonoidHom.mem_ker, hπ, QuotientGroup.ker_mk']
-    exact hk
-  have hπx : π ⟨c, hc⟩ = π x := by
-    rw [← hkx, map_mul, hk1, one_mul]
-  obtain ⟨j, hj⟩ := (hP.to_le le_rfl) ⟨(x : G), Subgroup.mem_subgroupOf.mp hx⟩
-  have hxj : x ^ 2 ^ j = 1 := Subtype.ext (by simpa using congrArg Subtype.val hj)
-  have h1 : (π ⟨c, hc⟩) ^ 2 ^ j = 1 := by rw [hπx, ← map_pow, hxj, map_one]
-  have h2 : (π ⟨c, hc⟩) ^ orderOf c = 1 := by
-    rw [← map_pow, show (⟨c, hc⟩ : C) ^ orderOf c = 1 from Subtype.ext (by simp), map_one]
-  have hcop : Nat.Coprime (2 ^ j) (orderOf c) := (Nat.coprime_two_left.mpr hodd).pow_left j
-  have h3 := pow_gcd_eq_one.mpr ⟨h1, h2⟩
-  rw [hcop.gcd_eq_one, pow_one, ← MonoidHom.mem_ker, hπ, QuotientGroup.ker_mk'] at h3
-  exact ⟨⟨c, hc⟩, h3, rfl⟩
 
 theorem wreath_C_odd_le_oddCore [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) (p f : ℕ) :

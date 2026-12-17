@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporSch.SpanK3
 public import CFSG.Certificates.Kernel.SporSch.SpanKSound
 public import Certificates.Data.Co2RowChk
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem stepK3_eq {T0 T1 T2 : Array ℕ} {f0 f1 f2 : ℕ → ℕ}
         (if S.testBit n = true then
           spanIns (spanIns (spanIns _ (vecMulN 8 T0 n)) (vecMulN 8 T1 n)) (vecMulN 8 T2 n)
         else _)
-      rw [strictN_eq, ih (by omega), bitK_eq, insK_eq, insK_eq, insK_eq,
+      rw [CFSG.KS.PF.strictN_eqP, ih (by omega), bitK_eq, insK_eq, insK_eq, insK_eq,
         h0 n (by omega), h1 n (by omega), h2 n (by omega)]
       cases S.testBit n <;> rfl
   unfold stepK3 spanStepL
@@ -48,7 +49,7 @@ theorem iterK3_eq {T0 T1 T2 : Array ℕ} {f0 f1 f2 : ℕ → ℕ}
   | n + 1, S => by
     change CFSG.KC.Enum.strictN (stepK3 f0 f1 f2 S) (iterK3 f0 f1 f2 n) =
       spanIterL [T0, T1, T2] n (spanStepL [T0, T1, T2] S)
-    rw [strictN_eq, stepK3_eq h0 h1 h2, iterK3_eq h0 h1 h2 n]
+    rw [CFSG.KS.PF.strictN_eqP, stepK3_eq h0 h1 h2, iterK3_eq h0 h1 h2 n]
 
 end CFSG.KS.SpanK
 

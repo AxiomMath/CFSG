@@ -281,7 +281,7 @@ theorem mem_gamma (hinv : InvolFact1248) {W : Subgroup G}
     rw [hF.normalizer_V_eq]
     exact (Subgroup.centralizer_le hWU).trans hle
   · rw [hF.inf_centralizer_eq hinv hW]
-    exact twoPrimeResidual_le_self _
+    exact E6.E68Proof.twoPrimeResidual_le_self _
 
 theorem lemma115Hyp (hinv : InvolFact1248) {W : Subgroup G}
     (hW : W = U ∨ (W ≤ U ∧ W.relIndex U = 2)) :

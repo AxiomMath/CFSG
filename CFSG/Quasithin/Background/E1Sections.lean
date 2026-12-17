@@ -179,3 +179,53 @@ theorem ten_two [Finite G] {T X Y K H : Subgroup G} [Y.Normal] (hT : IsSylowIn 2
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open scoped Pointwise
+
+public theorem cfCover {X Y : Type} [Group X] [Group Y] (f : X →* Y) {L : Type} [Group L]
+    (N M : Subgroup Y) (hNM : N ≤ M) (hN : (N.subgroupOf M).Normal)
+    (hNs : N.IsSubnormal) (hMs : M.IsSubnormal)
+    (hs : IsSimpleGroup (M ⧸ N.subgroupOf M)) (e : (M ⧸ N.subgroupOf M) ≃* L)
+    (hcov : ∀ m ∈ M, ∃ x : X, ∃ n ∈ N, f x * n = m) : E1.IsCompositionFactor X L := by
+  have := hN
+  have := hs
+  let g : ↥(M.comap f) →* ↥M :=
+    (f.comp (M.comap f).subtype).codRestrict M (fun x => Subgroup.mem_comap.mp x.2)
+  let Φ : ↥(M.comap f) →* ↥M ⧸ N.subgroupOf M := (QuotientGroup.mk' (N.subgroupOf M)).comp g
+  have hΦ : ∀ x : ↥(M.comap f), Φ x = ((g x : ↥M) : ↥M ⧸ N.subgroupOf M) := fun x => rfl
+  have hker : Φ.ker = (N.comap f).subgroupOf (M.comap f) := by
+    ext x
+    rw [MonoidHom.mem_ker, hΦ, QuotientGroup.eq_one_iff]
+    exact Iff.rfl
+  have hsurj : Function.Surjective Φ := by
+    intro q
+    obtain ⟨m, hm⟩ := QuotientGroup.mk'_surjective (N.subgroupOf M) q
+    subst hm
+    obtain ⟨x, n, hn, hxn⟩ := hcov m.1 m.2
+    have hfx : x ∈ M.comap f := by
+      rw [Subgroup.mem_comap]
+      have hfx' : f x = m.1 * n⁻¹ := by rw [← hxn]; group
+      rw [hfx']
+      exact M.mul_mem m.2 (M.inv_mem (hNM hn))
+    refine ⟨⟨x, hfx⟩, ?_⟩
+    have key : ((g ⟨x, hfx⟩)⁻¹ * m : ↥M).1 = n := by
+      show (f x)⁻¹ * m.1 = n
+      rw [← hxn]
+      group
+    rw [hΦ, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf, key]
+    exact hn
+  have hKn : ((N.comap f).subgroupOf (M.comap f)).Normal := by
+    rw [← hker]
+    infer_instance
+  let Ψ : (↥(M.comap f) ⧸ (N.comap f).subgroupOf (M.comap f)) ≃* (↥M ⧸ N.subgroupOf M) :=
+    (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
+      (QuotientGroup.quotientKerEquivOfSurjective Φ hsurj)
+  unfold E1.IsCompositionFactor
+  exact ⟨N.comap f, M.comap f, hKn, Subgroup.comap_mono hNM, hNs.comap f, hMs.comap f,
+    Ψ.isSimpleGroup, ⟨Ψ.trans e⟩⟩
+
+end CFSG.LocalAnalysis.WeakClosure81

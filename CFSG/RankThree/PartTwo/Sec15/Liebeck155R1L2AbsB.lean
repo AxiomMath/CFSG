@@ -5,6 +5,12 @@ import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2Y
 import CFSG.RankThree.PartTwo.Sec15.MathUC155ThmC
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1U3Frat
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.RankOne
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -14,35 +20,6 @@ open CFSG.Assembly.RankThreeEven (localRank projSL)
 open CFSG.RankThree.PartTwo.Sec15
 
 section Helpers
-
-theorem res1L2B_mem_normalizer {G : Type*} [Group G] [Finite G] (R : Subgroup G) {w : G}
-    (hw : ∀ s ∈ R, w * s * w⁻¹ ∈ R) : w ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨s, hs, rfl⟩
-    exact hw s hs
-  · exact (Subgroup.card_map_of_injective (f := (MulAut.conj w).toMonoidHom)
-      (MulAut.conj w).injective).ge
-
-theorem res1L2B_mem_normalizer_zpowers {H : Type*} [Group H] {a x : H} (h : a * x * a⁻¹ = x⁻¹) :
-    a ∈ Subgroup.normalizer (Subgroup.zpowers x : Set H) := by
-  have key : ∀ b : H, b * x * b⁻¹ = x⁻¹ →
-      ∀ y ∈ Subgroup.zpowers x, b * y * b⁻¹ ∈ Subgroup.zpowers x := by
-    intro b hb y hy
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← conj_zpow, hb]
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers x)) _
-  have h2 : a * x⁻¹ * a⁻¹ = x := by
-    have := congrArg (fun t => t⁻¹) h
-    simpa [mul_assoc] using this
-  have h' : a⁻¹ * x * a⁻¹⁻¹ = x⁻¹ := by
-    calc a⁻¹ * x * a⁻¹⁻¹ = a⁻¹ * (a * x⁻¹ * a⁻¹) * a⁻¹⁻¹ := by rw [h2]
-      _ = x⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key a h y, fun hy => ?_⟩
-  have := key a⁻¹ h' _ hy
-  simpa [mul_assoc] using this
 
 theorem res1L2B_exists_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (B R : Subgroup G) (hRB : R ≤ B) (hR : IsPGroup p R)
@@ -82,26 +59,10 @@ theorem res1L2B_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p
   have h := Sylow.not_dvd_index S
   rwa [hS] at h
 
-theorem res1L2B_card_eq {G H : Type*} [Group G] [Group H] (f : G →* H) (X : Subgroup G) :
-    Nat.card X = Nat.card (f.ker ⊓ X : Subgroup G) * Nat.card (X.map f) := by
-  have h1 : Nat.card (f.ker.subgroupOf X) * (f.ker.subgroupOf X).index = Nat.card X :=
-    Subgroup.card_mul_index _
-  have h2 : (f.ker.subgroupOf X).index = Nat.card (X.map f) := Subgroup.relIndex_ker X f
-  have h3 : Nat.card (f.ker.subgroupOf X) = Nat.card (f.ker ⊓ X : Subgroup G) := by
-    rw [← Subgroup.inf_subgroupOf_right f.ker X]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  rw [← h1, h2, h3]
-
 theorem res1L2B_finite_map {G H : Type*} [Group G] [Finite G] [Group H] (f : G →* H)
     (X : Subgroup G) : Finite (X.map f) :=
   Finite.of_surjective (fun x : X => (⟨f x, x, x.2, rfl⟩ : X.map f))
     (by rintro ⟨_, x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩)
-
-theorem res1L2B_isPGroup_zpowers {G : Type*} [Group G] {p : ℕ} [hp : Fact p.Prime] {x : G}
-    (hx : x ^ p = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp.out).1
-    (orderOf_dvd_of_pow_eq_one (n := p ^ 1) (by simpa using hx))
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
 
 theorem res1L2B_card_le_sup {G H : Type*} [Group G] [Finite G] [Group H] (ρ : G →* H) {p : ℕ}
     [Fact p.Prime] (R : Subgroup G) (hRker : R ≤ ρ.ker) (hR : IsPGroup p R)
@@ -118,7 +79,7 @@ theorem res1L2B_card_le_sup {G H : Type*} [Group G] [Finite G] [Group H] (ρ : G
   intro X hX hXp
   have hl : Nat.card R * p ≤ Nat.card (R ⊔ Subgroup.zpowers j : Subgroup G) := by
     have := res1L2B_finite_map ρ (R ⊔ Subgroup.zpowers j)
-    rw [res1L2B_card_eq ρ (R ⊔ Subgroup.zpowers j)]
+    rw [card_eq_card_ker_inf_mul_card_map ρ (R ⊔ Subgroup.zpowers j)]
     refine Nat.mul_le_mul ?_ ?_
     · exact Subgroup.card_le_of_le (le_inf hRker le_sup_left)
     · rw [← hzp]
@@ -130,33 +91,13 @@ theorem res1L2B_card_le_sup {G H : Type*} [Group G] [Finite G] [Group H] (ρ : G
   have hX2 : Nat.card (X.map ρ) ≤ p := by
     rw [← hzp]
     exact Subgroup.card_le_of_le (Subgroup.map_le_iff_le_comap.mpr hX)
-  calc Nat.card X = Nat.card (ρ.ker ⊓ X : Subgroup G) * Nat.card (X.map ρ) := res1L2B_card_eq ρ X
+  calc Nat.card X = Nat.card (ρ.ker ⊓ X : Subgroup G) * Nat.card (X.map ρ) := card_eq_card_ker_inf_mul_card_map ρ X
     _ ≤ Nat.card R * p := Nat.mul_le_mul hX1 hX2
     _ ≤ _ := hl
 
 end Helpers
 
 section Cover
-
-private theorem res1L2B_isTwoLocal_map_mulEquiv {G H : Type*} [Group G] [Group H] {K : Subgroup G}
-    (hK : CFSG.Open.IsTwoLocal K) (e : G ≃* H) : CFSG.Open.IsTwoLocal (K.map e.toMonoidHom) := by
-  obtain ⟨P, hP, hP2, rfl⟩ := hK
-  refine ⟨P.map e.toMonoidHom, ?_, hP2.map _, Subgroup.map_equiv_normalizer_eq P e⟩
-  rwa [Ne, Subgroup.map_eq_bot_iff_of_injective P e.injective]
-
-private theorem res1L2B_localRank_le_of_mulEquiv {G H : Type*} [Group G] [Group H] [Finite G]
-    [Finite H] (e : G ≃* H) {p : ℕ} (hp : p.Prime) : localRank p G ≤ localRank p H := by
-  apply csSup_le'
-  rintro _ ⟨K, hK, rfl⟩
-  calc CFSG.Open.pRank p K ≤ CFSG.Open.pRank p (K.map e.toMonoidHom) :=
-        CFSG.RankThreeEvenClassification.Helpers.pRank_le_map_of_injective p hp e.toMonoidHom
-          e.injective K
-    _ ≤ localRank p H := by
-        refine le_csSup ⟨Nat.card H, ?_⟩
-          ⟨K.map e.toMonoidHom, res1L2B_isTwoLocal_map_mulEquiv hK e, rfl⟩
-        rintro _ ⟨Z, -, rfl⟩
-        exact (CFSG.RankThreeEvenClassification.Helpers.pRank_le_card p hp Z).trans
-          (Subgroup.card_le_card_group Z)
 
 theorem res1L2B_false_of_cover_act
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
@@ -181,7 +122,7 @@ theorem res1L2B_false_of_cover_act
       e1.injective).toMonoidHom) (MulEquiv.surjective _)
   let e2 : Pi' ⧸ N' ≃* projSL 2 (GaloisField 2 f) := (QuotientGroup.congr N N' e1 rfl).symm.trans e
   have hloc' : localRank p (Shrink.{0} G) < 3 :=
-    lt_of_le_of_lt (res1L2B_localRank_le_of_mulEquiv φ.symm (Fact.out : p.Prime)) hloc
+    lt_of_le_of_lt (CentralLift.localRank_le_of_mulEquiv φ.symm (Fact.out : p.Prime)) hloc
   have hS' : IsPGroup p S' := hS.map _
   have hPS' : Pi' ≤ Subgroup.normalizer (S' : Set (Shrink.{0} G)) := by
     have h := Subgroup.map_mono (f := φ.toMonoidHom) hPS
@@ -267,7 +208,7 @@ theorem res1L2B_cyclic (D : Res1L2Abs P Y p) (R : Subgroup P) (hRΘ : R ≤ D.Θ
       _ = D.j * e := by group
   have hjE : D.j ∉ E := fun h => D.hρj (D.hΘker (hRΘ (hEle h).1))
   have hel : CFSG.Open.IsElemAbelian p (E ⊔ Subgroup.zpowers D.j) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hE (CFSG.Open.isElemAbelian_zpowers D.hj)
+    CFSG.Open.IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one D.hj)
       (fun a ha b hb => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         exact (Commute.zpow_right (show Commute a D.j from hEj a ha) i).eq)
@@ -460,7 +401,7 @@ theorem Res1L2Abs.false_of_sylow_noncentral
     rw [hg, hy0]
     have h : MulAut.conj (w * y0 * w⁻¹) = MulAut.conj y0⁻¹ := by rw [hwy]
     simpa [map_mul, map_inv] using h
-  have hgY : g ∈ Yb := res1L2B_mem_normalizer_zpowers hginv
+  have hgY : g ∈ Yb := GroupTheory.mem_normalizer_zpowers_of_inv hginv
   have hgc : g ∈ Subgroup.centralizer (R : Set P) := by
     rw [Subgroup.mem_centralizer_iff]
     intro r hr

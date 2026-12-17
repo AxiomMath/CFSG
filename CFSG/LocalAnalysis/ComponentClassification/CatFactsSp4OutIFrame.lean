@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutI
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 

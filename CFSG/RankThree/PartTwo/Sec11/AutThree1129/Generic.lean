@@ -2,10 +2,15 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofSpor
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
-import CFSG.LocalAnalysis.SectionRank.Sporadic.HeLocal
 import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 import CFSG.Sporadic.Schreier.PairHePairs
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
+import Certificates.Certificate8019
+import Certificates.Data.CFSGNative.SectionRank.HeLocal
+meta import Certificates.Data.CFSGNative.SectionRank.HeLocal
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -185,7 +190,7 @@ theorem autThreeAut_spor : AutThreeAut (fun (X : Type) [Group X] =>
         CFSG.Blueprint.NativeSporadic.M24) ≤ 2 := by
       have hinner : CFSG.ComponentClassification.OuterAutomorphisms.inner
           CFSG.Blueprint.NativeSporadic.M24 = ⊤ :=
-        CFSG.Sporadic.Schreier.inner_eq_top_of_card_le CFSG.Sporadic.Schreier.m24_center_eq_bot'
+        CFSG.Sporadic.Schreier.inner_eq_top_of_card_le Sec21.Item21Early2Proof.center_nativeM24_eq_bot
           CFSG.Sporadic.Schreier.m24_mulAut_card
       change (CFSG.ComponentClassification.OuterAutomorphisms.inner
         CFSG.Blueprint.NativeSporadic.M24).index ≤ 2
@@ -193,8 +198,8 @@ theorem autThreeAut_spor : AutThreeAut (fun (X : Type) [Group X] =>
       norm_num
     obtain ⟨g⟩ := nonempty_mulEquiv_of_commutator hpf f e
     exact card_le_27_of_equiv g (card_le_27_of_isPGroup
-      CFSG.Sporadic.Schreier.m24_center_eq_bot' hout h3) P hP
-  · obtain ⟨x, y, -, -, -, hz, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+      Sec21.Item21Early2Proof.center_nativeM24_eq_bot hout h3) P hP
+  · obtain ⟨x, y, -, -, -, hz, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
     have hs : IsSimpleGroup CFSG.Blueprint.NativeSporadic.He :=
       CFSG.Sporadic.He.isSimpleGroup_He
     have hpf : Group.IsPerfect CFSG.Blueprint.NativeSporadic.He :=

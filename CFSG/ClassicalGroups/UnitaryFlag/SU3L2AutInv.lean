@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.SU3L2Centralizer
 public import CFSG.ClassicalGroups.UnitaryFlag.SU3AutLineStabilizer
 import CFSG.RankThree.PartTwo.KFacts.AutPSUSylowPoint
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -82,7 +83,7 @@ theorem suConj_mul_suField_barEquiv_mulVec_eq_smul_of_hermPerp
     simp [x]
   have hBy : ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y = w := by
     simpa only [y, Matrix.GeneralLinearGroup.coe_inv] using
-      mulVec_conj_inv (B : GL (Fin 3) K) w
+      mul_inv_mulVec (B : GL (Fin 3) K) w
   have hδvperp : stdHermForm h 3 (h.barEquiv ∘ v) y = 0 := by
     have hiso := isometry_of_mem_unitaryIsom3 h B (h.barEquiv ∘ v) y
     simp only [Units.smul_def, Matrix.smul_eq_mulVec] at hiso

@@ -119,7 +119,7 @@ theorem not_mem_normalizer_diag (hp2 : p ≠ 2) (P : GL (Fin 4) K)
     (hβ : β ≠ 0) (hg : cP P g = gfix β γ) :
     thU p f K g ∉ Subgroup.normalizer (J' : Set (StatedProj (StatedSU 4 (p ^ f) K))) := by
   intro hN
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hcomm : ∀ u : unitarySU p f K 4, thU p f K u ∈ J' → u ^ p = 1 →
       A * ((g⁻¹ * u * g : unitarySU p f K 4) : GL (Fin 4) K) =
         ((g⁻¹ * u * g : unitarySU p f K 4) : GL (Fin 4) K) * A := by
@@ -192,10 +192,6 @@ theorem not_mem_normalizer_diag (hp2 : p ≠ 2) (P : GL (Fin 4) K)
     group
   rw [hg, hPA, hW] at hE
   exact hβ (eq_zero_of_blk_mul_gfix h2K hl0 hE)
-
-theorem det_X1' (l : K) : (X1 l).det = l ^ 4 := by
-  rw [CSU.X1_eq_blk, det_blk]
-  ring
 
 include h in
 theorem exists_conj_of_mod_four (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)

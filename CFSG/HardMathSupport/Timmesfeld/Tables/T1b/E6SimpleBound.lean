@@ -5,7 +5,6 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6SimpleWeylCheck
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeHyperplane
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27DiagTorus
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.TorusBound
-public import Certificates.Certificate63001
 public import CFSG.Blueprint.ChevalleyRootArtifact
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaModSound
@@ -18,6 +17,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.Direct.C63001
 
 public section
 
@@ -140,7 +141,7 @@ theorem card_e6HypInter_le {w w' : WeylGroup Tag.E6} {A B : List ℕ}
 section Finite
 
 theorem e6SimpleFacts_holds : E6SimpleFacts :=
-  e6SimpleFacts_of_check Certificates.certificate63001
+  e6SimpleFacts_of_check CertificateChecks.KernelDirect.C63001.e6SimpleCheck_eq_true
 
 theorem card_e6HypFix_mul_card_le_of_le_syl (F : Subgroup (WeylGroup Tag.E6))
     (hF : IsElemAbelian 3 F) (hFP : F ≤ e6Syl) :
@@ -383,7 +384,7 @@ theorem card_e6Hyp_mul_card_le (F : Subgroup (WeylGroup Tag.E6)) (hF : IsElemAbe
   have hp : IsPGroup 3 F := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hF.2 g g.2)⟩
   obtain ⟨Q, hFQ⟩ := hp.exists_le_sylow
   let P : Sylow 3 (WeylGroup Tag.E6) :=
-    Sylow.ofCard e6Syl (by rw [card_e6Syl, card_weylGroup_E6', factorization_51840]; norm_num)
+    Sylow.ofCard e6Syl (by rw [card_e6Syl, card_weylGroup_E6, factorization_51840]; norm_num)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (WeylGroup Tag.E6) Q P
   have hle : F.map (MulAut.conj g).toMonoidHom ≤ e6Syl := by
     rintro _ ⟨x, hx, rfl⟩

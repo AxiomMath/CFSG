@@ -10,6 +10,8 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsChevMap
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevTrichotomyLocal
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCoprimeMap
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedEmbedded
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,22 +38,6 @@ private def GomiChevLeviCenterless : Prop :=
 private abbrev gomiMap (ψ : ↥(normalizer (L : Set G)) →* Γ) (K : Subgroup G) : Subgroup Γ :=
   (K.subgroupOf (normalizer (L : Set G))).map ψ
 
-private lemma inf_centralizer_subgroupOf_eq_center (L : Subgroup G) :
-    (L ⊓ centralizer (L : Set G)).subgroupOf L = center ↥L := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨-, hx⟩ g
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hx) g g.2)
-  · intro hx
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val (hx ⟨g, hg⟩)
-
-private lemma natCard_inf_centralizer_eq_card_center (L : Subgroup G) :
-    Nat.card ↥(L ⊓ centralizer (L : Set G)) = Nat.card (center ↥L) := by
-  rw [← inf_centralizer_subgroupOf_eq_center L]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-
 private lemma inf_centralizer_le_inf_normalizer {L : Subgroup G} {S : Subgroup G} (hSL : S ≤ L) :
     L ⊓ centralizer (L : Set G) ≤ L ⊓ normalizer (S : Set G) :=
   le_inf inf_le_left (inf_le_right.trans
@@ -65,14 +51,14 @@ private lemma inf_centralizer_le_centralizer {L : Subgroup G} {S : Subgroup G} (
 private lemma coprime_card_inf_centralizer [Finite G] {L : Subgroup G}
     (hL : IsGomiChevTwo ↥L) :
     Nat.Coprime (Nat.card ↥(L ⊓ centralizer (L : Set G))) 2 := by
-  rw [natCard_inf_centralizer_eq_card_center L]
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer L]
   exact hL.coprime_card_center
 
 theorem IsGomiChevTwo.not_two_dvd_relIndex_inf_centralizer [Finite G] (hL : IsGomiChevTwo ↥L)
     (S : Subgroup G) : ¬ 2 ∣ S.relIndex (L ⊓ centralizer (L : Set G)) := by
   intro h
   have hdvd : 2 ∣ Nat.card (center ↥L) := by
-    rw [← natCard_inf_centralizer_eq_card_center L]
+    rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer L]
     exact h.trans (Subgroup.relIndex_dvd_card S (L ⊓ centralizer (L : Set G)))
   exact (Nat.prime_two.coprime_iff_not_dvd.mp hL.coprime_card_center.symm) hdvd
 
@@ -111,7 +97,7 @@ private lemma coprime_card_ker_subgroupOf_normalizer [Finite G]
   have hcard : Nat.card ψ.ker = Nat.card (center ↥L) := by
     rw [hker]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans le_normalizer)).toEquiv,
-      natCard_inf_centralizer_eq_card_center L]
+      LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer L]
   rw [hcard]
   exact hL.coprime_card_center
 

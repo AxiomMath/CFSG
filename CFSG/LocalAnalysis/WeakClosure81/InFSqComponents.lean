@@ -22,11 +22,6 @@ open scoped Pointwise commutatorElement
 variable {Q : Type} [Group Q] [Finite Q]
 
 omit [Finite Q] in
-theorem isComponent_map_conjAut {K : Subgroup Q} (hK : CFSG.IsComponent K) (t : Q) :
-    CFSG.IsComponent (K.map (MulAut.conj t).toMonoidHom) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hK
-
-omit [Finite Q] in
 theorem orbitClosure_normal {K T : Subgroup Q} (hKT : orbitClosure K T ⊔ T = ⊤) :
     (orbitClosure K T).Normal := by
   have hF : orbitClosure K T ≤ Subgroup.normalizer (orbitClosure K T : Set Q) :=
@@ -113,7 +108,7 @@ theorem centralizer_orbitClosure_le {K T : Subgroup Q}
   have hNnorm : ∀ x ∈ (⊤ : Subgroup Q), ∀ y ∈ S.map C.subtype, x * y * x⁻¹ ∈ S.map C.subtype :=
     fun x _ y hy => hSN.conj_mem y hy x
   have hSNbot : S.map C.subtype ≤ pCoreOf 2 (⊤ : Subgroup Q) :=
-    CFSG.ClassicalGroups.PCoreSection.le_pCoreOf le_top hNnorm hN2
+    ASVolI.ChH.le_pCoreOf_of_isPGroup_normal le_top hNnorm hN2
   rw [hO2] at hSNbot
   have hSbot : (S : Subgroup C) = ⊥ := by
     have hmapbot : S.map C.subtype = ⊥ := le_bot_iff.mp hSNbot
@@ -133,7 +128,7 @@ omit [Finite Q] in
 theorem orbitClosure_le_layer {K T : Subgroup Q} (hK : CFSG.IsComponent K) :
     orbitClosure K T ≤ CFSG.layer Q := by
   refine orbitClosure_le fun a _ => ?_
-  exact CFSG.LocalCores.component_le_layer (isComponent_map_conjAut hK a)
+  exact CFSG.LocalCores.component_le_layer (RankThree.PartTwo.Sec4.dmr_conj_isComponent hK a)
 
 theorem layer_le_orbitClosure {K T : Subgroup Q}
     (hO2 : pCoreOf 2 (⊤ : Subgroup Q) = ⊥) (hT : IsPGroup 2 T)
@@ -174,7 +169,7 @@ theorem comm_subgroup_map_conj_of_isComponent {K K' : Subgroup Q}
     (hK : CFSG.IsComponent K) (hK' : K'.Normal) (t : Q) :
     K.map (MulAut.conj t).toMonoidHom ≤ K' ∨
       ⁅K.map (MulAut.conj t).toMonoidHom, K'⁆ = ⊥ :=
-  CFSG.LocalCores.component_normal_subgroup (isComponent_map_conjAut hK t) hK'
+  CFSG.LocalCores.component_normal_subgroup (RankThree.PartTwo.Sec4.dmr_conj_isComponent hK t) hK'
 
 theorem isChiefFactorOf_orbitClosure {K T : Subgroup Q} (hK : CFSG.IsComponent K)
     (hKT : orbitClosure K T ⊔ T = ⊤) :
@@ -281,7 +276,7 @@ theorem inFSq_of_components (h43c : W3Lem45_2Chief) {G : Type} [Group G] [Finite
       CompFactorAutInF m ⊤ T) :
     InFSq m H := by
   have hO2 : pCoreOf 2 (⊤ : Subgroup (Bar2 H)) = ⊥ := by
-    rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq, pCore_two_bar2_eq_bot]
+    rw [ASVolI.burnsideB2d_pCoreOf_top, UniquenessCase.PartTwo.s13_pCore_bar_eq_bot]
   exact inF_top_of_components h43c hm hO2 hK hT hKT hcf
 
 end CFSG.LocalAnalysis.WeakClosure81

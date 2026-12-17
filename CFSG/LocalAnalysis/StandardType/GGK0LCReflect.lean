@@ -33,11 +33,6 @@ private lemma lk0xlcrefl_shift_node_zero {τ : Tag} (K : KacPt τ) (j : Fin τ.r
     have : (0 : ℤ) < (K.p : ℤ) := by exact_mod_cast K.p_pos
     exact ne_of_gt this)
 
-private lemma lk0xlcrefl_simple_mul_self {τ : Tag}
-    (i : Fin τ.rank) : simple τ i * simple τ i = 1 := by
-  refine ext_single fun k => ?_
-  rw [mul_smul, simple_smul, simple_smul, reflect_reflect, one_smul]
-
 private lemma lk0xlcrefl_smul_ext {τ : Tag} {w : WeylGroup τ} {i : Fin τ.rank}
     (hw : w • (Pi.single i 1 : Fin τ.rank → ℤ) = theta τ) (γ : Fin τ.rank → ℤ) :
     (w * simple τ i * w⁻¹) • γ =

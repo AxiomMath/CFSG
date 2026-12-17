@@ -4,6 +4,8 @@ public import Mathlib.Algebra.CharP.CharAndCard
 public import Mathlib.Algebra.BigOperators.Ring.Nat
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.FieldTheory.Galois.IsGaloisGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
 
 public section
 
@@ -27,10 +29,9 @@ theorem characteristic_of_prime_power_card (F : Type u) [Field F] {p n : ℕ}
 @[expose] def primeFieldAutEquiv (p : ℕ) (F : Type u) [Field F] [Fact p.Prime]
     [Algebra (ZMod p) F] : (F ≃+* F) ≃* (F ≃ₐ[ZMod p] F) where
   toFun e :=
-    { e with
-      commutes' := fun r => DFunLike.congr_fun
-        (RingHom.ext_zmod (e.toRingHom.comp (algebraMap (ZMod p) F))
-          (algebraMap (ZMod p) F)) r }
+    AlgEquiv.ofCommutes e fun r => DFunLike.congr_fun
+      (RingHom.ext_zmod (e.toRingHom.comp (algebraMap (ZMod p) F))
+        (algebraMap (ZMod p) F)) r
   invFun e := e.toRingEquiv
   left_inv _ := rfl
   right_inv e := by ext x; rfl
@@ -178,20 +179,6 @@ theorem finite_field_automorphism_fixed_field_cardinality_int
     · rw [← Int.toNat_of_nonneg hn0, ← Int.natCast_ediv, Int.toNat_natCast]
       exact hsize
 
-theorem odd_square_mod_eight {q0 : ℕ} (hodd : Odd q0) : q0 ^ 2 % 8 = 1 := by
-  have hmod : q0 % 8 % 2 = 1 := by
-    rw [Nat.mod_mod_of_dvd q0 (by decide : 2 ∣ 8)]
-    exact Nat.odd_iff.mp hodd
-  have hlt : q0 % 8 < 8 := Nat.mod_lt _ (by decide)
-  have hres : q0 % 8 = 1 ∨ q0 % 8 = 3 ∨ q0 % 8 = 5 ∨ q0 % 8 = 7 := by omega
-  rcases hres with hres | hres | hres | hres <;> rw [Nat.pow_mod, hres]
-
-theorem odd_power_mod_eight {q0 d : ℕ} (hodd : Odd q0) (hd : Odd d) :
-    q0 ^ d % 8 = q0 % 8 := by
-  obtain ⟨m, rfl⟩ := hd
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod, odd_square_mod_eight hodd, one_pow]
-  simp
-
 theorem odd_geometric_sum {q0 d : ℕ} (hodd : Odd q0) (hd : Odd d) :
     Odd (∑ i ∈ Finset.range d, (q0 ^ 2) ^ i) := by
   apply (Finset.odd_sum_iff_odd_card_odd fun i => (q0 ^ 2) ^ i).mpr
@@ -209,7 +196,7 @@ theorem odd_extension_square_sub_one_factorization {q0 d : ℕ}
   have hgeom : s * (q0 ^ 2 - 1) = (q0 ^ d) ^ 2 - 1 := by
     have h := geom_sum_mul_of_one_le (show 1 ≤ q0 ^ 2 by nlinarith) d
     simpa only [s, ← pow_mul, Nat.mul_comm 2 d] using h
-  rw [← hgeom, Nat.factorization_mul hs hbase, Finsupp.add_apply,
+  rw [← hgeom, Nat.factorization_mul hs hbase, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hsodd.not_two_dvd_nat, zero_add]
 
 theorem odd_field_extension_arithmetic {q0 d : ℕ}

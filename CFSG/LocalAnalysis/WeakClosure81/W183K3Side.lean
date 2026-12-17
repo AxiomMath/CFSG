@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3Core
 public import CFSG.LocalAnalysis.WeakClosure81.W183TwoBase
 import CFSG.RankThree.PartOne.F106.OddRadBlocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -58,7 +60,7 @@ theorem Br3TwoComp.mem_kStar_of_cent (h : Br3TwoComp Y T L₁ L₂) {y : LGL 2 V
     (h₁ : ∀ l ∈ L₁, y * l = l * y) (h₂ : ∀ l ∈ L₂, y * l = l * y) :
     y ∈ quasiCentre L₁ ⊔ quasiCentre L₂ := by
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    w183two_exists_mul_of_mem_sup h.comm (h.cent y hy h₁ h₂)
+    mem_sup_of_comm h.comm (h.cent y hy h₁ h₂)
   have ha_cent : a ∈ quasiCentre L₁ := by
     rw [mem_quasiCentre]
     refine ⟨ha, fun l hl => ?_⟩

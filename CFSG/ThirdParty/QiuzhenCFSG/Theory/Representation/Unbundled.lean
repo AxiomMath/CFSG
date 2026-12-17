@@ -73,3 +73,48 @@ public theorem trace_pi_map_perm {R : Type*} [Field R]
 end TracePi
 
 end CFSG.Theory.Representation
+
+end
+
+section
+open _root_.Representation
+open Module
+open scoped DirectSum
+open scoped BigOperators
+open scoped TensorProduct
+open scoped MonoidAlgebra
+open scoped Function
+open scoped commutatorElement
+
+public theorem CFSG.equiv_of_irreducible_char_eq
+    {G : Type*} [Group G] [Finite G]
+    {F : Type*} [Field F] [IsAlgClosed F]
+    {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    {W : Type*} [AddCommGroup W] [Module F W] [FiniteDimensional F W]
+    {ρ : Representation F G V} {σ : Representation F G W}
+    [IsIrreducible ρ] [IsIrreducible σ]
+    (hc : ¬ ringChar F ∣ Nat.card G)
+    (hchar : ρ.character = σ.character) :
+    Nonempty (Equiv σ ρ) := by
+  let : Fintype G := Fintype.ofFinite G
+  have hcard_ne_zero : (Nat.card G : F) ≠ 0 := by
+    intro hzero
+    exact hc ((ringChar.spec F (Nat.card G)).1 hzero)
+  let : Invertible (Nat.card G : F) := invertibleOfNonzero hcard_ne_zero
+  by_cases hE : Nonempty (Equiv σ ρ)
+  · exact hE
+  · have horth := Representation.char_orthonormal (ρ := ρ) (σ := σ)
+    have hself := Representation.char_orthonormal (ρ := ρ) (σ := ρ)
+    rw [hchar] at horth
+    have horth' :
+        (Nat.card G : F)⁻¹ * ∑ g : G, ρ.character g * ρ.character g⁻¹ = (0 : F) := by
+      have horthσ :
+          (Nat.card G : F)⁻¹ * ∑ g : G, σ.character g * σ.character g⁻¹ = (0 : F) := by
+        simpa [hE] using horth
+      simpa [hchar] using horthσ
+    have hself' :
+        (Nat.card G : F)⁻¹ * ∑ g : G, ρ.character g * ρ.character g⁻¹ = (1 : F) := by
+      simpa [show Nonempty (Equiv ρ ρ) from ⟨Representation.Equiv.refl ρ⟩] using hself
+    exact False.elim (zero_ne_one (horth'.symm.trans hself'))
+
+end

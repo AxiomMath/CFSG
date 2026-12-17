@@ -154,7 +154,7 @@ theorem coord_EF (hd : d.Hyp) {e : G} (he : e ∈ d.E ⊓ d.F) :
     · exact mem_inf.2 ⟨hd.s56_z_mem_E, hd.s56_z_mem_F⟩
     · exact mem_inf.2 ⟨Data.s56_pv11_mem_E d, pv_mem_F (i := 11) (by simp)⟩
     · exact mem_inf.2 ⟨hd.s56_pv10_mem_E, pv_mem_F (i := 10) (by simp)⟩
-    · exact mem_inf.2 ⟨node09K_pv9_mem_E d, node09K_pv9_mem_F d⟩
+    · exact mem_inf.2 ⟨node09K_pv9_mem_E d, KappaA.pv9_mem_F d⟩
     · exact absurd hj (by decide)
     · exact absurd hj (by decide)
   obtain ⟨a, ha, rfl⟩ := exists_coord hd (k := 4) (by norm_num)

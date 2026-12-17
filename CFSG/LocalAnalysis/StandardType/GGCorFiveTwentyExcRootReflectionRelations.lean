@@ -16,7 +16,7 @@ variable {τ : Tag}
 
 theorem corootPair_eq_iform_of_symmetrizer_eq_one (hτ : ∀ i, τ.symmetrizer i i = 1)
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (v : Fin τ.rank → ℤ) : corootPair α v = iform α v := by
-  rw [corootPair, iform_self_eq_two hτ hα, Int.mul_ediv_cancel_left _ (by norm_num)]
+  rw [corootPair, TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα, Int.mul_ediv_cancel_left _ (by norm_num)]
 
 theorem iform_single_single_of_ne (hτ : ∀ i, τ.symmetrizer i i = 1) {i j : Fin τ.rank}
     (_hij : i ≠ j) :
@@ -58,7 +58,7 @@ theorem eq_or_eq_neg_of_rootReflection_eq (hτ : ∀ i, τ.symmetrizer i i = 1)
     have hsub : iform γ β • γ = β - (-β) := eq_sub_iff_add_eq.mpr h1''
     rw [hsub]
     abel
-  have hββ : iform β β = 2 := iform_self_eq_two hτ hβ
+  have hββ : iform β β = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβ
   have h4 : iform γ β ^ 2 = 4 := by
     have := congrArg (iform β) h2
     rw [iform_smul_right, iform_smul_right, hββ, iform_comm β γ] at this
@@ -101,7 +101,7 @@ theorem iform_eq_zero_of_commute_rootReflection (hτ : ∀ i, τ.symmetrizer i i
       abel
     have h4 : iform β γ ^ 2 = 4 := by
       have := congrArg (iform γ) h2
-      rw [iform_smul_right, iform_smul_right, iform_self_eq_two hτ hγ, iform_comm γ β] at this
+      rw [iform_smul_right, iform_smul_right, TableBExcTwo.iform_self_eq_two_of_isRoot hτ hγ, iform_comm γ β] at this
       simpa [pow_two] using this
     rcases hmem with hc | hc | hc <;> rw [hc] at h4 <;> norm_num at h4
 
@@ -125,7 +125,7 @@ theorem commute_simple_iff (hτ : ∀ i, τ.symmetrizer i i = 1) {i j : Fin τ.r
   · intro h
     have h0 : iform (Pi.single i 1 : Fin τ.rank → ℤ) (Pi.single j 1) = 0 := by
       rw [iform_single_single_of_ne hτ hij, h]
-    have hcomm := rootReflection_commute_of_iform_eq_zero (isRoot_single τ i)
+    have hcomm := LieType.Chevalley.rootReflection_commute (isRoot_single τ i)
       (isRoot_single τ j) h0
     rwa [hsi, hsj] at hcomm
 

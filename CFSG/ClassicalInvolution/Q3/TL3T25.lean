@@ -1,6 +1,13 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,22 +23,6 @@ variable {G : Type} [Group G]
 section Count
 
 variable [Finite G]
-
-theorem card_le_two_mul_of_mem_or {K C : Subgroup G} {k₀ : G}
-    (h : ∀ k ∈ K, k ∈ C ∨ k₀⁻¹ * k ∈ C) : Nat.card K ≤ 2 * Nat.card C := by
-  classical
-  let f : ↥K → Bool × ↥C := fun k =>
-    if hk : (k : G) ∈ C then (false, ⟨k, hk⟩) else (true, ⟨k₀⁻¹ * k, (h k k.2).resolve_left hk⟩)
-  have hf : Function.Injective f := by
-    intro a b hab
-    by_cases ha : (a : G) ∈ C <;> by_cases hb : (b : G) ∈ C <;>
-      simp only [f, ha, hb, dite_true, dite_false, Prod.mk.injEq, Subtype.mk.injEq,
-        Bool.false_eq_true, Bool.true_eq_false, false_and, true_and] at hab
-    · exact Subtype.ext hab
-    · exact Subtype.ext (mul_left_cancel hab)
-  calc Nat.card K ≤ Nat.card (Bool × ↥C) := Nat.card_le_card_of_injective f hf
-    _ = 2 * Nat.card C := by rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool),
-        Fintype.card_bool]
 
 theorem card_le_two_mul_centralizer {K : Subgroup G} {y z : G} (hz : ∀ k ∈ K, k * z = z * k)
     (hzz : z * z = 1) (h : ∀ k ∈ K, k * y * k⁻¹ = y ∨ k * y * k⁻¹ = z * y) :
@@ -73,28 +64,6 @@ section Q8
 
 variable [Finite G]
 
-theorem mem_or_of_card_eq_two_mul {K C : Subgroup G} (hCK : C ≤ K)
-    (hcard : Nat.card K = 2 * Nat.card C) {x₀ x : G} (hx₀ : x₀ ∈ K) (hx₀C : x₀ ∉ C) (hx : x ∈ K) :
-    x ∈ C ∨ x₀⁻¹ * x ∈ C := by
-  have hidx : (C.subgroupOf K).index = 2 := by
-    have h1 := Subgroup.card_mul_index (C.subgroupOf K)
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCK).toEquiv, hcard] at h1
-    have hC0 : 0 < Nat.card C := Nat.card_pos
-    nlinarith
-  by_cases hxC : x ∈ C
-  · exact Or.inl hxC
-  right
-  have h := (Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨x₀, hx₀⟩ : ↥K)⁻¹)
-    (b := (⟨x, hx⟩ : ↥K))).mpr
-  have h' : (⟨x₀, hx₀⟩ : ↥K)⁻¹ * ⟨x, hx⟩ ∈ C.subgroupOf K := by
-    apply h
-    constructor
-    · intro h0
-      exact absurd (by simpa [Subgroup.mem_subgroupOf] using h0) hx₀C
-    · intro h0
-      exact absurd (by simpa [Subgroup.mem_subgroupOf] using h0) hxC
-  simpa [Subgroup.mem_subgroupOf] using h'
-
 omit [Finite G] in
 theorem sq_eq_of_quat8 {K : Subgroup G} (hq : IsQuatSub K) (h8 : Nat.card K = 8) {z : G}
     (hz : IsUniqueInvolution K z) {k : G} (hk : k ∈ K) (hk1 : k ≠ 1) (hkz : k ≠ z) :
@@ -111,17 +80,6 @@ theorem sq_eq_of_quat8 {K : Subgroup G} (hq : IsQuatSub K) (h8 : Nat.card K = 8)
     · exact hk1 h'
     · exact hkz h'
   · exact h
-
-omit [Finite G] in
-theorem orderOf_eq_four_of_sq {k z : G} (hkk : k * k = z) (hz1 : z ≠ 1) (hzz : z * z = 1) :
-    orderOf k = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := orderOf_eq_prime_pow (x := k) (p := 2) (n := 1) ?_ ?_
-  · simpa using h
-  · rw [pow_one, pow_two, hkk]
-    exact hz1
-  · have h2 : k ^ 2 = z := by rw [pow_two, hkk]
-    rw [show (2 : ℕ) ^ (1 + 1) = 2 * 2 from rfl, pow_mul, h2, pow_two, hzz]
 
 theorem le_ker_of_three {A : Type*} [CommGroup A] (ψ : G →* A) {K : Subgroup G}
     (hq : IsQuatSub K) (h8 : Nat.card K = 8) {z : G} (hz : IsUniqueInvolution K z)
@@ -141,7 +99,7 @@ theorem le_ker_of_three {A : Type*} [CommGroup A] (ψ : G →* A) {K : Subgroup 
   have hyz : y * z * y⁻¹ = z := hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hyK)
   have hzp : ∀ k : G, k * k = z → ∀ m ∈ Subgroup.zpowers k, m = 1 ∨ m = k ∨ m = z ∨ m = k⁻¹ := by
     intro k hkk m hm
-    have ho := orderOf_eq_four_of_sq hkk hz.ne_one hz.sq
+    have ho := late_orderOf_four hkk hz.ne_one hz.sq
     rw [mem_zpowers_iff_mem_range_orderOf, ho] at hm
     simp only [Finset.mem_image, Finset.mem_range] at hm
     obtain ⟨i, hi, rfl⟩ := hm
@@ -153,7 +111,7 @@ theorem le_ker_of_three {A : Type*} [CommGroup A] (ψ : G →* A) {K : Subgroup 
       have h4 : k ^ 4 = 1 := by rw [← ho, pow_orderOf_eq_one]
       rw [eq_inv_iff_mul_eq_one, ← pow_succ, h4]
   have hcard4 : ∀ k : G, k * k = z → Nat.card (Subgroup.zpowers k) = 4 := fun k hkk => by
-    rw [Nat.card_zpowers, orderOf_eq_four_of_sq hkk hz.ne_one hz.sq]
+    rw [Nat.card_zpowers, late_orderOf_four hkk hz.ne_one hz.sq]
   have step1 : ∀ k ∈ K, k * k = z → y * k * y⁻¹ ∉ Subgroup.zpowers k := by
     intro k hk hkk hmem
     have hαk2 : (y * k * y⁻¹) * (y * k * y⁻¹) = z := by
@@ -285,22 +243,6 @@ theorem le_ker_of_three {A : Type*} [CommGroup A] (ψ : G →* A) {K : Subgroup 
 
 end Q8
 
-theorem le_normalizer_of_comm {A B : Subgroup G} (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [h a ha b hb, mul_inv_cancel_right]
-    exact hb
-  · intro hb
-    have hc := h a ha _ hb
-    have e : a⁻¹ * (a * b * a⁻¹) * a = a * b * a⁻¹ := by
-      rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
-    rw [show b = a⁻¹ * (a * b * a⁻¹) * a by group, e]
-    exact hb
-
 section E8Fam
 
 variable [Finite G] {r : ℕ} {Ω : Set (Subgroup G)} {E : Subgroup G}
@@ -340,7 +282,7 @@ omit [Finite G] in
 theorem card_sup_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
     (hz : IsUniqueInvolution K z) : Nat.card ↥(K ⊔ E) * 2 = Nat.card K * 8 := by
   have := normal_of_e8 hE
-  have h := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := E)
+  have h := nfCard_sup_mul_card_inf (A := K) (B := E)
     Subgroup.le_normalizer_of_normal
   rw [card_inf_e8 hD hE hK hz, hE.card] at h
   exact h
@@ -375,8 +317,8 @@ theorem le_normalizer_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup
     refine natCard_subgroup_le_two_of_subset (a := 1) (b := z) fun x hx => ?_
     refine hz.unique x hx.1 (hq.sq_eq_one_of_central hx.1 fun w hw => ?_)
     exact (hcomm w hw x hx.2).symm
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := conjSub e K)
-    (le_normalizer_of_comm hcomm)
+  have hprod := nfCard_sup_mul_card_inf (A := K) (B := conjSub e K)
+    (q_normalizes_of_comm hcomm)
   have hcardJ : Nat.card ↥(conjSub e K) = Nat.card K := by rw [hD.card _ hJ, hD.card K hK]
   have hle : Nat.card ↥(K ⊔ conjSub e K) ≤ Nat.card ↥(K ⊔ E) :=
     Subgroup.card_le_of_le (sup_le le_sup_left hJKE)
@@ -389,7 +331,7 @@ theorem le_normalizer_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup
   have heq : K ⊔ conjSub e K = K ⊔ E :=
     Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left hJKE) hge
   have heN : e ∈ K ⊔ conjSub e K := heq ▸ Subgroup.mem_sup_right he
-  exact hne ((sup_le (Subgroup.le_normalizer) (le_normalizer_of_comm fun x hx y hy =>
+  exact hne ((sup_le (Subgroup.le_normalizer) (q_normalizes_of_comm fun x hx y hy =>
     (hcomm y hy x hx).symm)) heN)
 
 theorem conj_mem_or_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
@@ -441,7 +383,7 @@ theorem card_inf_centralizer_le_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K 
     (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z) [DecidableEq G] {j e₀ : G}
     (F : E8Frame E z j e₀) : Nat.card ↥(K ⊓ Subgroup.centralizer {j}) ≤ 4 := by
   have hzc : ∀ k ∈ K ⊓ Subgroup.centralizer {j}, k * z = z * k :=
-    fun k hk => isUniqueInvolution_comm hz hk.1
+    fun k hk => Sec13.comm_uniqueInvolution hz hk.1
   have h1 := card_le_two_mul_centralizer hzc hz.sq
     (fun k hk => conj_mem_or_e8 hD hE hK hz hk.1 F.eE)
   have h2 : Nat.card ↥((K ⊓ Subgroup.centralizer {j}) ⊓ Subgroup.centralizer {e₀}) ≤ 2 := by
@@ -449,7 +391,7 @@ theorem card_inf_centralizer_le_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K 
     have hxK : x ∈ K := hx.1.1
     have hxj : x * j = j * x := Subgroup.mem_centralizer_singleton_iff.mp hx.1.2
     have hxe : x * e₀ = e₀ * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
-    have hxz : x * z = z * x := isUniqueInvolution_comm hz hxK
+    have hxz : x * z = z * x := Sec13.comm_uniqueInvolution hz hxK
     have hxE : x ∈ E := hE.cent x (Subgroup.mem_top x) (F.comm_of_comm hxz hxj hxe)
     exact hz.unique x hxK (hE.sq x hxE)
   omega
@@ -462,7 +404,7 @@ theorem card_eq_eight_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup
   obtain ⟨j, hjE, hj1, hjz⟩ := exists_ne_e8 hE z
   obtain ⟨e₀, F⟩ := exists_frame_e8 hE hzE hz.ne_one hjE hj1 (Ne.symm hjz)
   have h1 := card_le_two_mul_centralizer (K := K) (y := j)
-    (fun k hk => isUniqueInvolution_comm hz hk) hz.sq
+    (fun k hk => Sec13.comm_uniqueInvolution hz hk) hz.sq
     (fun k hk => conj_mem_or_e8 hD hE hK hz hk hjE)
   have h2 := card_inf_centralizer_le_e8 hD hE hK hz F
   have h8 := (Sec6Gen.isQuatSub_of_mem_RSet hD.hyp
@@ -610,7 +552,7 @@ theorem card_centralizer_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgr
     · rintro ⟨hxE, hx1⟩
       obtain ⟨g, hg⟩ := exists_conj_e8 hD hE hK hz hxE hx1
       exact ⟨g⁻¹, by rw [← hg]; group⟩
-  have h1 := CFSG.GorensteinWalter.card_conjClass_eq_centralizer_index_local z
+  have h1 := card_conjClass_eq_index z
   have hsub1 : ({1} : Set G) ⊆ E := by
     intro x hx
     rw [Set.mem_singleton_iff] at hx
@@ -634,7 +576,7 @@ theorem exists_v_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup G} (
   have hqL : IsQuatSub L :=
     Sec6Gen.isQuatSub_of_mem_RSet hD.hyp (TC.mem_RSet_of_isPGroup hL (hD.two L hL))
   have h1 := card_le_two_mul_centralizer (K := L) (y := z)
-    (fun l hl => isUniqueInvolution_comm ht hl) ht.sq
+    (fun l hl => Sec13.comm_uniqueInvolution ht hl) ht.sq
     (fun l hl => conj_mem_or_e8 hD hE hL ht hl hzE)
   obtain ⟨v, hv, hv1, hvt⟩ : ∃ v ∈ L ⊓ Subgroup.centralizer {z}, v ≠ 1 ∧ v ≠ t := by
     by_contra hcon
@@ -671,7 +613,7 @@ theorem exists_v_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup G} (
   refine ⟨v, hvL, hvz, hvv, hvN, fun hvKE => ?_⟩
   have := normal_of_e8 hE
   obtain ⟨k, hk, e, he, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hvKE
-  have hex : e * x * e⁻¹ = x := by rw [comm_of_sq hE.sq he hxE, mul_inv_cancel_right]
+  have hex : e * x * e⁻¹ = x := by rw [four_comm hE.sq he hxE, mul_inv_cancel_right]
   have h2 : k * e * x * (k * e)⁻¹ = k * x * k⁻¹ := by
     calc k * e * x * (k * e)⁻¹ = k * (e * x * e⁻¹) * k⁻¹ := by group
       _ = k * x * k⁻¹ := by rw [hex]
@@ -713,9 +655,9 @@ theorem card_S_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup G} (hK
   have := normal_of_e8 hE
   have hvNKE : Subgroup.zpowers v ≤ Subgroup.normalizer ((K ⊔ E : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (mem_normalizer_sup_normal hvN)
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hvNKE
+  have hprod := nfCard_sup_mul_card_inf hvNKE
   have hv4 : Nat.card (Subgroup.zpowers v) = 4 := by
-    rw [Nat.card_zpowers, orderOf_eq_four_of_sq hvv ht1 (hE.sq t htE)]
+    rw [Nat.card_zpowers, late_orderOf_four hvv ht1 (hE.sq t htE)]
   have hKE := card_sup_e8 hD hE hK hz
   rw [card_eq_eight_e8 hD hE hK] at hKE
   have htD : t ∈ Subgroup.zpowers v ⊓ (K ⊔ E) :=
@@ -753,7 +695,7 @@ theorem twin_comm [Finite G] (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup
       · rw [h]; exact Subgroup.one_mem _
       · rw [h]; exact Subgroup.le_normalizer hzJ.mem
     · exact hΩ.omega5 J hJ K hK (Ne.symm hKJ) z hzJ k hk hc
-        ((h2 K hK).to_le (Subgroup.zpowers_le.mpr hk)) (isUniqueInvolution_comm hz hk)
+        ((h2 K hK).to_le (Subgroup.zpowers_le.mpr hk)) (Sec13.comm_uniqueInvolution hz hk)
   have hP2 : IsPGroup 2 ↥(K ⊔ J) := (h2 K hK).to_sup_of_normal_right' (h2 J hJ) hKN
   obtain ⟨S, hPS⟩ := hP2.exists_le_sylow
   exact Q3CP.l67Gen G Ω hΩ S K (TC.mem_RSet_of_isPGroup hK (h2 K hK)) J
@@ -779,8 +721,8 @@ theorem eq_of_inv_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K J : Subgroup G
     have hKJc := twin_comm hD.hyp hD.two hK hJ hKJ hz hzJ
     have hKLc := twin_comm hD.hyp hD.two hK hL (Ne.symm hcon.1) hz hzL
     have hJLc := twin_comm hD.hyp hD.two hJ hL (Ne.symm hcon.2) hzJ hzL
-    have h1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := J)
-      (le_normalizer_of_comm hKJc)
+    have h1 := nfCard_sup_mul_card_inf (A := K) (B := J)
+      (q_normalizes_of_comm hKJc)
     have hKJJ : ∀ x ∈ K ⊔ J, ∀ y ∈ L, x * y = y * x := by
       have hle : K ⊔ J ≤ Subgroup.centralizer (L : Set G) := by
         refine sup_le (fun x hx => ?_) (fun x hx => ?_) <;>
@@ -789,8 +731,8 @@ theorem eq_of_inv_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K J : Subgroup G
         · exact (hJLc x hx y hy).symm
       intro x hx y hy
       exact ((Subgroup.mem_centralizer_iff.mp (hle hx)) y hy).symm
-    have h2 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K ⊔ J) (B := L)
-      (le_normalizer_of_comm hKJJ)
+    have h2 := nfCard_sup_mul_card_inf (A := K ⊔ J) (B := L)
+      (q_normalizes_of_comm hKJJ)
     have hi1 : Nat.card ↥(K ⊓ J) ≤ 2 := hcen J hJ hzJ K hKJc
     have hi2 : Nat.card ↥((K ⊔ J) ⊓ L) ≤ 2 := hcen L hL hzL _ hKJJ
     have hi1' : 1 < Nat.card ↥(K ⊓ J) := by
@@ -836,8 +778,8 @@ theorem eq_of_inv_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K J : Subgroup G
     refine le_inf (sup_le (Subgroup.zpowers_le.mpr hvN)
       (sup_le Subgroup.le_normalizer (le_normalizer_e8 hD hE hK))) (sup_le ?_ (sup_le ?_ ?_))
     · exact Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hvz)
-    · exact fun k hk => Subgroup.mem_centralizer_singleton_iff.mpr (isUniqueInvolution_comm hz hk)
-    · exact fun e he => Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_sq hE.sq he hzE)
+    · exact fun k hk => Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.comm_uniqueInvolution hz hk)
+    · exact fun e he => Subgroup.mem_centralizer_singleton_iff.mpr (four_comm hE.sq he hzE)
   have h64 : 64 ∣ Nat.card N := hS ▸ Subgroup.card_dvd_of_le hSN
   have hcover : ∀ c ∈ Subgroup.centralizer ({z} : Set G), c ∈ N ∨ g⁻¹ * c ∈ N := by
     intro c hc
@@ -904,8 +846,8 @@ theorem exists_three_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup 
         _ = x * e * x⁻¹ * (k * e * k⁻¹)⁻¹ * k := by rw [hck]; group
         _ = x * e * x⁻¹ * e⁻¹ * k := by rw [h]
     · rw [h] at hck
-      have hzf : z * (x * e * x⁻¹) = (x * e * x⁻¹) * z := comm_of_sq hE.sq hzE hxe
-      have hze : z * e⁻¹ = e⁻¹ * z := comm_of_sq hE.sq hzE (E.inv_mem he)
+      have hzf : z * (x * e * x⁻¹) = (x * e * x⁻¹) * z := four_comm hE.sq hzE hxe
+      have hze : z * e⁻¹ = e⁻¹ * z := four_comm hE.sq hzE (E.inv_mem he)
       calc k * (x * e * x⁻¹ * e⁻¹) = k * (x * e * x⁻¹) * k⁻¹ * (k * e * k⁻¹)⁻¹ * k := by group
         _ = x * (z * e) * x⁻¹ * (z * e)⁻¹ * k := by rw [hck, h]
         _ = (x * z * x⁻¹) * (x * e * x⁻¹) * e⁻¹ * z⁻¹ * k := by group
@@ -942,10 +884,6 @@ theorem exists_three_e8 (hD : ThmDHyp r Ω) (hE : E8Struct ⊤ E) {K : Subgroup 
   norm_num at this
 
 end E8Fam
-
-theorem commutatorElement_mul_central {a b c d : G} (hc : c ∈ Subgroup.center G)
-    (hd : d ∈ Subgroup.center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ :=
-  CFSG.ClassicalInvolution.Asc77.AscE186.commutator_mul_central hc hd
 
 section Lift
 
@@ -1143,7 +1081,7 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
   have hK' : K.map πc ∈ quotFam Ω := ⟨K, hK, rfl⟩
   have hz' := isUniqueInvolution_quot hZK hK hz
   have hK8 : Nat.card K = 8 := by
-    rw [← card_map_mk_eq (hZK K hK)]
+    rw [← card_map_eq_of_inf_eq_bot (hZK K hK)]
     exact card_eq_eight_e8 hD' hE hK'
   have hq : IsQuatSub K :=
     Sec6Gen.isQuatSub_of_mem_RSet hD.hyp (TC.mem_RSet_of_isPGroup hK (hD.two K hK))
@@ -1151,7 +1089,7 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
   have hEGZ := normalClosure_inf_center_e8 hD hZK hE hK hz
   have hEGmap := map_normalClosure_e8 hD hZK hE hK hz
   have hEG8 : Nat.card EG = 8 := by
-    rw [← card_map_mk_eq hEGZ, hEGmap, hE.card]
+    rw [← card_map_eq_of_inf_eq_bot hEGZ, hEGmap, hE.card]
   have hzEG : z ∈ EG := Subgroup.subset_normalClosure (Set.mem_singleton z)
   obtain ⟨eb, hebE, heb1, hebz⟩ := exists_ne_e8 hE (πc z)
   obtain ⟨gb, hgb⟩ := exists_conj_e8 hD' hE hK' hz' hebE heb1
@@ -1184,7 +1122,7 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
     rw [hB_def, Subgroup.map_sup, Subgroup.map_sup, MonoidHom.map_zpowers, hEGmap]
   have htE' : πc t ∈ Ē := mk_inv_mem_e8 hD hZK hE hK hz g
   have hS' := card_S_e8 hD' hE hK' hz' hv'N hv'v htE' ht'.ne_one hv'KE
-  have hKEG := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := EG)
+  have hKEG := nfCard_sup_mul_card_inf (A := K) (B := EG)
     Subgroup.le_normalizer_of_normal
   have hKEG2 : 1 < Nat.card ↥(K ⊓ EG) := by
     rw [Subgroup.one_lt_card_iff_ne_bot]
@@ -1195,9 +1133,9 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
   rw [hK8, hEG8] at hKEG
   have hvNKEG : Subgroup.zpowers v ≤ Subgroup.normalizer ((K ⊔ EG : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr (mem_normalizer_sup_normal hvN)
-  have hBprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hvNKEG
+  have hBprod := nfCard_sup_mul_card_inf hvNKEG
   have hv4 : Nat.card (Subgroup.zpowers v) = 4 := by
-    rw [Nat.card_zpowers, orderOf_eq_four_of_sq hvv ht1 ht.sq]
+    rw [Nat.card_zpowers, late_orderOf_four hvv ht1 ht.sq]
   have hD2 : 1 < Nat.card ↥(Subgroup.zpowers v ⊓ (K ⊔ EG)) := by
     rw [Subgroup.one_lt_card_iff_ne_bot]
     intro h
@@ -1240,9 +1178,9 @@ theorem center_eq_bot_of_e8 (hD : ThmDHyp r Ω) (hZK : ∀ K ∈ Ω, Subgroup.ce
     obtain ⟨b₂, hb₂, c₂, hc₂, he₂⟩ := Subgroup.mem_sup_of_normal_right.mp h₂.2
     have : ((⁅h₁, h₂⁆ : ↥H) : G) = ⁅(h₁ : G), (h₂ : G)⁆ := by
       simp [commutatorElement_def]
-    rw [this, ← he₁, ← he₂, commutatorElement_mul_central hc₁ hc₂, commutatorElement_def]
+    rw [this, ← he₁, ← he₂, sd_commutator_mul_central hc₁ hc₂, commutatorElement_def]
     exact B.mul_mem (B.mul_mem (B.mul_mem hb₁ hb₂) (B.inv_mem hb₁)) (B.inv_mem hb₂)
-  have hZ2 := isPGroup_center_of_oddCore hD.odd
+  have hZ2 := Generic.isPGroup_center_of_corefree hD.odd
   have hTZ : ∀ c ∈ Subgroup.center G, T c = 1 → c = 1 := by
     intro c hc hTc
     have hkey : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * c ^ k * g₀ ∈ H → g₀⁻¹ * c ^ k * g₀ = c ^ k := by

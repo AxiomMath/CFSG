@@ -36,18 +36,11 @@ theorem permLattice_mem_parabolicRadicalRoots_setA {α : Fin TwistTag.E6.tag.ran
     (hα : α ∈ parabolicRadicalRoots TwistTag.E6.tag E6GraphLevi.setA) :
     permLattice TwistTag.E6.perm α ∈ parabolicRadicalRoots TwistTag.E6.tag E6GraphLevi.setA := by
   rw [mem_parabolicRadicalRoots_setA_iff] at hα ⊢
-  refine ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hα.2.1, ?_⟩
+  refine ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2.1, ?_⟩
   have h1 : TwistTag.E6.perm.symm 1 = 1 := by decide
   change α (TwistTag.E6.perm.symm 1) ≠ 0
   rw [h1]
   exact hα.2.2
-
-theorem parabolicRadicalRoots_setA_closed :
-    ∀ α ∈ parabolicRadicalRoots TwistTag.E6.tag E6GraphLevi.setA,
-      ∀ β ∈ parabolicRadicalRoots TwistTag.E6.tag E6GraphLevi.setA, ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
-        IsRoot TwistTag.E6.tag (a • α + b • β) →
-          a • α + b • β ∈ parabolicRadicalRoots TwistTag.E6.tag E6GraphLevi.setA :=
-  fun _ hα _ hβ _ _ ha hb hr => add_mem_parabolicRadicalRoots hα.1 hβ ha hb hr
 
 end Roots
 
@@ -146,7 +139,7 @@ theorem tRadical_le_perfectCore [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 
   have hQX : ∀ v (hv : v ∈ tRadical σ), (⟨v, (mem_inf.1 hv).2⟩ : C₀) ∈ X := by
     intro v hv
     rw [hXeq]
-    exact mem_sup_left (mem_subgroupOf.2 hv)
+    exact Subgroup.mem_sup_left (mem_subgroupOf.2 hv)
   obtain ⟨σE, rfl⟩ := exists_ringEquiv_toRingHom_eq σ
   have hσσ : ∀ x, σE.toRingHom (σE.toRingHom x) = x := apply_apply_eq hK hσ
   set S : Set (Fin TwistTag.E6.tag.rank → ℤ) :=
@@ -163,7 +156,7 @@ theorem tRadical_le_perfectCore [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 
     have hbC : rootDiagUnit TwistTag.E6.tag b ∈ C₀ := (mem_inf.1 hbL).2
     have hbchar : ∀ β ∈ TwistTag.E6.diagramOrbit α, rootChar b β ≠ 1 := by
       intro β hβ
-      rw [diagramOrbit_eq_pair_twistedE6Classes, Finset.mem_insert, Finset.mem_singleton] at hβ
+      rw [C2E6Std.RelativeRoots.diagramOrbit_eq_pair, Finset.mem_insert, Finset.mem_singleton] at hβ
       rcases hβ with rfl | rfl
       · exact hb1
       · exact hb2
@@ -200,7 +193,7 @@ theorem tRadical_le_perfectCore [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 
     exact mul_mem (mul_mem (mul_mem m1 m2) (inv_mem m1)) (inv_mem m2)
   have hall : rootSpan TwistTag.E6.tag K S ⊓ twistedFixedGroup TwistTag.E6 K σE.toRingHom ≤ P := by
     refine rootSpan_inf_twistedFixedGroup_le_of_forall σE.surjective hSpos hSρ
-      parabolicRadicalRoots_setA_closed fun α hα => ?_
+      CFSG.LieType.Chevalley.E6GraphRadical.radRoots_closed fun α hα => ?_
     by_cases hα' : α = e6HighestRoot
     · rw [hα']
       exact hθ

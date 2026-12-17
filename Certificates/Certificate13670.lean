@@ -19,8 +19,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate13670 : Timmesfeld.Co1Five.globalOK CFSG.Sporadic.Co1.Native.co1Data.rowsA
-    CFSG.Sporadic.Co1.Native.co1Data.rowsB = true :=
-  KernelCo1FiveK.globalOK_eq_true
-
 end Certificates

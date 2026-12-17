@@ -672,3 +672,19 @@ theorem stdLag_inf_dFlipSub (hσ : ∀ x, σ (σ x) = x) :
   | inr i => exact h1 i
 
 end CFSG.ClassicalInvolution.PhanDn
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanDn
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem polar_eq_zero_of_qSing {W : Submodule K (Fin n ⊕ Fin n → K)}
+    (hW : QSing W) {u v : Fin n ⊕ Fin n → K} (hu : u ∈ W) (hv : v ∈ W) :
+    polar (quadPlus n K) u v = 0 := by
+  have h := QuadraticMap.map_add (quadPlus n K) u v
+  rw [hW u hu, hW v hv, hW (u + v) (W.add_mem hu hv)] at h
+  simpa using h.symm
+
+end CFSG.ClassicalInvolution.PhanDn

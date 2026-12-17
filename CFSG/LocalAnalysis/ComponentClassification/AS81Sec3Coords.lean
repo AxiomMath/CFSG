@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Step
-public import CFSG.Foundations
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
@@ -21,7 +20,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,7 +48,7 @@ theorem sec3Coords_of
     Sec3Coords A A₁ x := by
   have hconj : Function.Injective
       (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)) :=
-    RankTwoHypIIY.conj_injective_of_center_eq_bot LieType.Chevalley.center_adjointGroup_eq_bot
+    conj_injective_of_center_bot LieType.Chevalley.center_adjointGroup_eq_bot
   set e := MonoidHom.ofInjective hconj
   set ψA : ↥A →* ↥(MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)).range :=
     (ψ.comp (inclusion le_normalizer)).codRestrict _ (fun a => hψ.map_mem a.1 a.2)

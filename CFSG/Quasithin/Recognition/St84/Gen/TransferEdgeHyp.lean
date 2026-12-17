@@ -6,6 +6,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
 import CFSG.Quasithin.Recognition.St84.Gen.TreeLLBase
 import CFSG.Quasithin.Recognition.St84.Gen.TransferL2Torus
 import CFSG.GroupTheory.PCore.NormalPCoreOf
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -31,7 +32,7 @@ private theorem f112ll_borel_edge_le_K {L1 L2 S : Subgroup H} {m n : ℕ}
   have hTleLβ : T ≤ Lβ := f112sa_T_le_oTwoPrime_P2'_of_hyp111R hF hR
   have hDleLβ : D ≤ Lβ :=
     hDX2.trans ((f112sa_X2_le_oTwoRes L1 L2 S).trans
-      (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2))
+      (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2))
   have hDnt : D ≤ Subgroup.normalizer (T : Set H) := by
     have h := (hDX2.trans (f112sa_X2_le_bigB L1 L2 S)).trans
       ((f112sa_bigB_le_normalizer_K hF).trans
@@ -153,7 +154,7 @@ private theorem f112ll_o2_edge {L1 L2 S : Subgroup H} {m n : ℕ}
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (f112saK L1 L2 S))
     rwa [f112ll_pCoreOf_K_eq hF hm hn h1 h2] at h
   have hB_NE' : bigB L1 L2 S ≤ Subgroup.normalizer (E' : Set H) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup hB_NLα hB_NLβ) hB_NT
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup hB_NLα hB_NLβ) hB_NT
   have hLα_NE' : oTwoPrime (f112saP1' L1 L2 S) ≤ Subgroup.normalizer (E' : Set H) :=
     (le_sup_left.trans le_sup_left).trans Subgroup.le_normalizer
   have hLβ_NE' : oTwoPrime (f112saP2' L1 L2 S) ≤ Subgroup.normalizer (E' : Set H) :=
@@ -161,7 +162,7 @@ private theorem f112ll_o2_edge {L1 L2 S : Subgroup H} {m n : ℕ}
   have hP1_NE' : oTwoRes L1 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (E' : Set H) :=
     sup_le ((f112sa_oTwoRes_le_oTwoPrime_P1'_of_isL2Quot hm h1).trans hLα_NE') hB_NE'
   have hP2_NE' : oTwoRes L2 ⊔ bigB L1 L2 S ≤ Subgroup.normalizer (E' : Set H) :=
-    sup_le ((f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2).trans hLβ_NE') hB_NE'
+    sup_le ((f112sl_oTwoRes_le_oTwoPrime_P2' hn h2).trans hLβ_NE') hB_NE'
   have hG0_NE' : G₀ ≤ Subgroup.normalizer (E' : Set H) :=
     sup_le (sup_le ((f112sa_L1_le_oTwoRes_sup_bigB hF).trans hP1_NE')
       ((f112sa_L2_le_oTwoRes_sup_bigB hF).trans hP2_NE'))

@@ -8,6 +8,7 @@ public import Certificates.Kernel.H13.DataS7Conj
 public import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Mat8PSet
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -21,14 +22,6 @@ open CFSG.Quasithin.H13.Mat8Cert CFSG.Quasithin.H13.S7Conj CFSG.KC.Mat8P
 
 theorem repsStepT_def : repsStepT = fun st h =>
     if memLR st.1 h then st else ((orbOf h).foldl insLR st.1, h :: st.2) := rfl
-
-theorem all_congr_mem {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih (fun x hx => h x (List.mem_cons_of_mem a hx))]
 
 theorem foldl_insert_rel (l : List (List ℕ)) :
     ∀ (hs : Std.HashSet (List ℕ)) (t : NT (List ℕ)), (∀ y, hs.contains y = memLR t y) →
@@ -104,13 +97,10 @@ theorem mul8_c7 (m : ℕ) : mul8 (unpackM m) c7 = unpackM (mulP m (code64R c7)) 
   conv_lhs => rw [c7_eq]
   exact mul8_unpackM _ _
 
-theorem beq_one_unpack (a b : ℕ) : (unpackM (mulP a b) == one8) = (mulP a b == oneP) := by
-  rw [← oneP_eq, unpackM_beq (mulP_lt _ _) oneP_lt]
-
 theorem conjB_unpackM (m r : ℕ) (hr : r < 2 ^ 64) :
     conjB (unpackM m, inv8 (unpackM m)) (unpackM r) = conjBP m (invP m) (unpackM r) := by
   simp only [conjB, conjBP, inv8_unpackM, validB_unpackM, Bool.true_and, mul8_c7, mul8_unpackM,
-    code64R_unpackM hr, s7H_mulP, beq_one_unpack]
+    code64R_unpackM hr, s7H_mulP, CFSG.KC.Mat8S.beq_one_mulP]
 
 theorem hB_unpackM (r : ℕ) (hr : r < 2 ^ 64) : hB (unpackM r) = hBF (unpackM r) := by
   have hs : s8EI.any (fun p => conjB p (unpackM r)) =
@@ -297,17 +287,13 @@ theorem c7P_eqC : c7P = s7cC7P.map unpackM := by
   rw [c7P, c7_eqC, ← oneP_eq, ← h, List.map_map]
   exact List.map_congr_left fun k _ => iter_unpackM _ _ _
 
-theorem beq_unpack_mulP (a b c d : ℕ) :
-    (unpackM (mulP a b) == unpackM (mulP c d)) = (mulP a b == mulP c d) :=
-  unpackM_beq (mulP_lt _ _) (mulP_lt _ _)
-
 theorem nE_pred (m : ℕ) :
     (c7P.any fun c => mul8 (unpackM m) c7 == mul8 c (unpackM m)) =
       (s7cC7P.any fun c => mulP m s7cC7 == mulP c m) := by
   rw [c7P_eqC, List.any_map, c7_eqC]
   congr 1
   funext c
-  simp only [Function.comp_apply, mul8_unpackM, beq_unpack_mulP]
+  simp only [Function.comp_apply, mul8_unpackM, CFSG.KC.Mat8S.beq_mulP_mulP]
 
 theorem s7c_s8L_len : D.s8L.length ≤ (0 + 20) * 2016 := by decide +kernel
 
@@ -350,7 +336,7 @@ theorem invs8_eq : invs8 = s7cInv.map unpackM := by
 theorem s7c_nB_true : CFSG.Quasithin.H13.S7Conj.nB = true := by
   rw [nB, nE_eq, List.all_map]
   simp only [Function.comp_def, validB_unpackM, Bool.true_and, mul8_unpackM, nE_pred,
-    beq_one_unpack]
+    CFSG.KC.Mat8S.beq_one_mulP]
   decide +kernel
 
 theorem reps_eq : reps = D.repsL.map unpackM := by
@@ -379,7 +365,7 @@ theorem reps_all_hB : reps.all hB = true := by
   intro r hr
   rw [Function.comp_apply, hB_unpackM r (repsL_lt r hr)]
   refine hBF_of_hBP r (repsL_lt r hr) (List.all_eq_true.1 ?_ r hr)
-  apply CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 1 28 (by rw [repsL_length])
+  apply CFSG.all_of_keyChunks _ _ 1 28 (by rw [repsL_length])
   intro j hj
   interval_cases j
   · exact hBk0

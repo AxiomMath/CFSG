@@ -12,38 +12,7 @@ namespace CFSG.Quasithin.H13.NQTerm
 open Subgroup
 open scoped Pointwise commutatorElement
 
-theorem isQuasisimple_of_isSimpleGroup_of_nonabelian {D : Type*} [Group D] [IsSimpleGroup D]
-    (hnab : ∃ a b : D, a * b ≠ b * a) : CFSG.IsQuasisimple D := by
-  have hZ : center D = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center D) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  let e : D ⧸ center D ≃* D :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  have hcomm : commutator D = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator D) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ commutator D :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    · exact h
-  refine ⟨⟨hcomm⟩, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
 variable {H : Type*} [Group H]
-
-theorem isComponent_conjugate {K : Subgroup H} (hK : CFSG.IsComponent K) (g : H) :
-    CFSG.IsComponent (CFSG.conjugate K g) := by
-  have hsurj : Function.Surjective (MulAut.conj g⁻¹).toMonoidHom := (MulAut.conj g⁻¹).surjective
-  refine ⟨?_, hK.2.map hsurj⟩
-  exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
-    (K.equivMapOfInjective _ (MulAut.conj g⁻¹).injective)).mp hK.1
 
 theorem exists_isElementaryAbelian_card_pRank {p : ℕ} (hp : 1 < p) (G : Type*) [Group G]
     [Finite G] : ∃ E : Subgroup G, CFSG.IsElementaryAbelian p E ∧
@@ -72,7 +41,7 @@ theorem SQTK_conjugate_component_pair_thin_central_quotient
   classical
   have : Fact r.Prime := ⟨hr⟩
   set J₂ := CFSG.conjugate J h with hJ₂def
-  have hJ₂ : CFSG.IsComponent J₂ := isComponent_conjugate hJ h
+  have hJ₂ : CFSG.IsComponent J₂ := ComponentClassification.UnbalancedLayer.isComponent_conjugate hJ h
   have hcomm : ⁅J, J₂⁆ = ⊥ :=
     (CFSG.LocalCores.distinct_components_commute hJ hJ₂).resolve_left (Ne.symm hh)
   have hc : ∀ a ∈ J, ∀ b ∈ J₂, a * b = b * a := fun a ha b hb => by
@@ -191,7 +160,7 @@ theorem SQTK_conjugate_component_pair_thin_central_quotient
       CFSG.IsComponent α.range := by
     intro Q _ _ hQ α hα hn
     refine ⟨(CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
-      (MonoidHom.ofInjective hα)).mp (isQuasisimple_of_isSimpleGroup_of_nonabelian hQ), ?_⟩
+      (MonoidHom.ofInjective hα)).mp (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hQ), ?_⟩
     refine Subgroup.Normal.isSubnormal ⟨fun n hn' g => ?_⟩
     obtain ⟨x, rfl⟩ := hn'
     obtain ⟨y, hy⟩ := hn g x
@@ -271,8 +240,8 @@ theorem SQTK_conjugate_component_pair_thin_central_quotient
       exact CFSG.elemPow_eq_one_of_isElementaryAbelian _ (Subgroup.mem_prod.mp x.2).1
     · rw [Subgroup.coe_pow, Prod.pow_snd, Subgroup.coe_one, Prod.snd_one]
       exact CFSG.elemPow_eq_one_of_isElementaryAbelian _ (Subgroup.mem_prod.mp x.2).2
-  have h1 := CFSG.LieType.SteinbergBR.le_pRank_of_card hr.one_lt F hFe hFc
-  have h2 := CFSG.RankThree.OddKernel.pRank_le_of_injective hr.one_lt Θ hΘinj
+  have h1 := RankThree.PartOne.le_pRank_of_elementaryAbelian hr.one_lt F hFe hFc
+  have h2 := ComponentClassification.FooteLit.pRank_le_pRank_of_injective hr.one_lt Θ hΘinj
   have h3 := hSQT r hr hr2
   omega
 

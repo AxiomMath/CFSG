@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -15,44 +19,9 @@ open CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_map_of_characteristic {Q : Subgroup G} (K : Subgroup Q)
-    [K.Characteristic] :
-    Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (K.map Q.subtype : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (Q : Set G), ∀ x ∈ K.map Q.subtype,
-      g * x * g⁻¹ ∈ K.map Q.subtype := by
-    rintro g hg _ ⟨k, hk, rfl⟩
-    set φ : MulAut Q := Q.normalizerMonoidHom ⟨g, hg⟩
-    have hφ : K.map φ.toMonoidHom = K := Subgroup.characteristic_iff_map_eq.mp inferInstance φ
-    have hk' : φ k ∈ K := by
-      rw [← hφ]
-      exact ⟨k, hk, rfl⟩
-    exact ⟨φ k, hk', rfl⟩
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 section InQ
 
 variable {P : Type} [Group P] [Finite P] {p : ℕ}
-
-omit [Finite P] in
-theorem card_sup_of_commute_of_disjoint' {F K : Subgroup P}
-    (hc : ∀ f ∈ F, ∀ k ∈ K, f * k = k * f) (hd : F ⊓ K = ⊥) :
-    Nat.card ↥(F ⊔ K) = Nat.card F * Nat.card K := by
-  have hcomm : ∀ (m : ↥F) (n : ↥K), Commute (F.subtype m) (K.subtype n) :=
-    fun m n => hc m m.2 n n.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod F.subtype K.subtype hcomm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨F.subtype_injective, K.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange := MonoidHom.noncommCoprod_range F.subtype K.subtype hcomm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
 
 theorem isElemAbelian_sup_zpowers [hp : Fact p.Prime] {E : Subgroup P}
     (hE : IsElemAbelian p E) {c : P} (hcE : c ∉ E) (hc : orderOf c = p)
@@ -109,20 +78,9 @@ theorem isElemAbelian_sup_zpowers [hp : Fact p.Prime] {E : Subgroup P}
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, hcard])
         have hy' : c ∈ E ⊓ Subgroup.zpowers c := by rw [heq]; exact Subgroup.mem_zpowers c
         exact hcE hy'.1
-    rw [card_sup_of_commute_of_disjoint' (fun a ha b hb => ?_) hd, hcard]
+    rw [card_sup_eq_mul (fun a ha b hb => ?_) hd, hcard]
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hcc a ha) k).eq
-
-omit [Finite P] in
-theorem isElemAbelian_zpowers {z : P} (hz : z ^ p = 1) : IsElemAbelian p (Subgroup.zpowers z) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul, ← hi, ← hj]
-    exact (Commute.zpow_zpow_self z i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
 
 theorem exists_characteristic_rankTwo [hp : Fact p.Prime] (hp2 : p ≠ 2) (hP : IsPGroup p P)
     (hrk : Open.pRank p (⊤ : Subgroup P) = 2) :
@@ -162,7 +120,7 @@ theorem exists_characteristic_rankTwo [hp : Fact p.Prime] (hp2 : p ≠ 2) (hP : 
       have hxord : orderOf x = p := by
         refine orderOf_eq_prime (hDp x hx) fun h => hxz ?_
         rw [h]; exact one_mem _
-      obtain ⟨hF, hFc⟩ := isElemAbelian_sup_zpowers (isElemAbelian_zpowers hzp) hxz hxord
+      obtain ⟨hF, hFc⟩ := isElemAbelian_sup_zpowers (GLTheoremA.idiag_elemAbelian_zpowers hzp) hxz hxord
         hcomm
       have hFD : Subgroup.zpowers (z : P) ⊔ Subgroup.zpowers x ≤ D :=
         sup_le ((Subgroup.zpowers_le).2 hzD) ((Subgroup.zpowers_le).2 hx)
@@ -237,7 +195,7 @@ theorem pGroupRankTwoCharSubgroup : PGroupRankTwoCharSubgroup G := by
     rw [← CFSG.SectionRank.pRank_coe_eq_openPRank, ← CFSG.pRank_congr_of_mulEquiv e,
       CFSG.SectionRank.pRank_coe_eq_openPRank]
     exact hD2
-  refine ⟨Y, Subgroup.map_subtype_le D, normalizer_le_normalizer_map_of_characteristic D, hY2, ?_⟩
+  refine ⟨Y, Subgroup.map_subtype_le D, fit3_normalizer_le_of_characteristic D, hY2, ?_⟩
   rcases hD with ⟨hDel, hDcard⟩ | ⟨hab, hDcard, hDp⟩
   · exact Or.inl ⟨CFSG.SectionRank.isElemAbelian_map hDel Q.subtype, hYc.trans hDcard⟩
   · refine Or.inr ⟨fun h => hab ?_, hYc.trans hDcard, ?_⟩

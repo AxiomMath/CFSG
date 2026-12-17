@@ -16,6 +16,9 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -39,7 +42,7 @@ theorem mem_range_conj_sp (hK : Nat.card K = 2) (hm : 3 ≤ m)
   obtain ⟨A, σ, hα⟩ := hgen α
   have hσ : σ = 1 := by
     ext x
-    rcases eq_zero_or_eq_one_of_card hK x with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK x with rfl | rfl
     · simp
     · simp
   have hin := CFSG.SeitzReduction.SymplecticPilot.spLinearAutGroup_le_inner (K := K) (r := m)
@@ -250,7 +253,7 @@ theorem ggTorusLift_sp_two (hK : Nat.card K = 2) :
   have hu₀2 : u₀ ^ 2 ^ 1 = 1 := by
     rw [pow_one, hu₀, ← map_pow, ← Pi.mulSingle_pow, unipGL_sq, Pi.mulSingle_one, map_one]
   refine ggTorusLift_of_torus Nat.prime_three (by norm_num) τ hτi ?_ (U := Subgroup.zpowers u₀)
-    ?_ (isPGroup_two_zpowers hu₀2) ?_
+    ?_ (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hu₀2) ?_
   · intro i j
     refine ⟨planeProj hK (Pi.mulSingle i.castSucc (swapGL (K := K))), ?_, fun hji => ?_⟩
     · rw [hbasis, ← map_inv, ← map_mul, ← map_mul, ← Pi.mulSingle_inv, ← Pi.mulSingle_mul,
@@ -330,3 +333,16 @@ theorem ggBstarInputOn_spTwoThree : GGBstarInputOn GGSpTwoThreeLabel :=
     largeEvenLabelAll_spTwoThree hlab h
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TwoThree
+open Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem det_swapGL :
+    ((swapGL (K := K) : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).det = 1 := by
+  change (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) K).det = 1
+  rw [Matrix.det_fin_two_of, zero_mul, one_mul, zero_sub, CharTwo.neg_eq]
+
+end CFSG.StandardType.TwoThree

@@ -30,7 +30,7 @@ theorem exists_diag6 (B : primeFormUnitary hF4 (idGram F4 6)) (hB3 : B ^ 3 = 1) 
     have h3 : B ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hB3
     rw [← zpow_natCast, Nat.cast_ofNat, ← zpow_mul, mul_comm, zpow_mul, h3, one_zpow]
   obtain ⟨P, hP⟩ := CFSG.RankThree.PartOne.Q1327C.exists_unitary_conj_diag_m hF4
-    F4_omega_primitive (by norm_num) (Subgroup.zpowers B) hcomm hpow
+    CatB.U42Cat.primRoot_omega (by norm_num) (Subgroup.zpowers B) hcomm hpow
   exact ⟨P, _, (hP B (Subgroup.mem_zpowers B)).diagonal_diag.symm⟩
 
 theorem map_CenD_conj (Q : primeFormUnitary hF4 (idGram F4 6)) (B : GL (Fin 6) F4) :

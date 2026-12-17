@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQFuse
 public import CFSG.Certificates.Kernel.MonsterB.CTIBBfsSound
 public import Certificates.Data.CFSGNative.CTIB.Coset
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -252,11 +253,6 @@ theorem natBfs_native {act : ℕ → ℕ → ℕ} {ngen : ℕ} {valid : ℕ → 
 @[expose] noncomputable def qrecs (k PT npts : ℕ) : List (ℕ × ℕ) :=
   (List.range npts).map fun p => (repOf PT p, sizeOf k PT p)
 
-theorem card_filter_range (P : ℕ → Prop) [DecidablePred P] (n : ℕ) :
-    ((Finset.range n).filter P).card = ((List.range n).filter fun q => decide (P q)).length := by
-  rw [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-
 variable {AP k Bs T w VT PT TR RT npts : ℕ} {Gs Ds : List ℕ} {off : ℕ}
 
 theorem fuse_rec (R : RankOK (gArr ()) AP k Bs T w VT PT TR RT npts Gs Ds off)
@@ -282,7 +278,7 @@ theorem fuse_rec (R : RankOK (gArr ()) AP k Bs T w VT PT TR RT npts Gs Ds off)
   · rw [Array.all_eq_true]
     intro i hi
     exact decide_eq_true ((hSv _ ((hmem _).1 (Array.getElem_mem hi))).2)
-  · rw [card_filter_range, qrecs, List.filter_map, List.length_map]
+  · rw [CFSG.collAux_card_filter, qrecs, List.filter_map, List.length_map]
     congr 1
     refine List.filter_congr fun q hq => ?_
     have hq' := List.mem_range.1 hq
@@ -382,3 +378,12 @@ theorem cosetOK_of {count nl : ℕ} {S CT : List ℕ} {Steps : List (List ℕ)}
 end CertificateChecks.KernelBM.CTIB.CosetQ
 
 end
+
+namespace CertificateChecks.KernelBM.CTIB.Frame3135
+open CFSG.Monster.B.CTIB
+open CFSG.Monster.B.CTIB.Native
+set_option maxRecDepth 400000
+
+public theorem rankOff6 (j : ℕ) : rankOff 6 + j = j := by simp [rankOff]
+
+end CertificateChecks.KernelBM.CTIB.Frame3135

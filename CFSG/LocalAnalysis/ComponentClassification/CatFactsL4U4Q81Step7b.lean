@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step7a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL219D
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitTypeStep
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7Cover
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.ClassicalInvolution.WeakCT.Main
@@ -27,21 +26,15 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Count
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -56,6 +49,10 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate9310
 public import Certificates.Certificate9314
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -104,7 +101,7 @@ theorem exists_component_isOfType (hO : pPrimeCore 2 G = ⊥) (hKG : SectionRank
   obtain ⟨K, hK2, hcases, -⟩ := (harris82Lemma219Input_holds G b hb).2 J hJ
   have hKc : IsComponent K := (isTwoComponent_iff_isComponent hO K).mp hK2
   have hOK : pPrimeCore 2 ↥K = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hO hKc.2
-  have hZK : Open.fusionZStar ↥K = center ↥K := fusionZStar_eq_center_of_pPrimeCore_eq_bot hOK
+  have hZK : Open.fusionZStar ↥K = center ↥K := N36.fusionZStar_eq_center hOK
   have hb2 : b * b = 1 := by rw [← sq, ← hb, pow_orderOf_eq_one]
   refine ⟨K, hKc, hK2.2, ?_⟩
   rcases hcases with ⟨hKb, hJK⟩ | ⟨hKb, hJeq⟩

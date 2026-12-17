@@ -85,9 +85,9 @@ theorem range_quatLift (a b : G) (ha : a ^ 4 = 1) (hb : b * b = a * a)
   apply le_antisymm
   · rintro _ ⟨i | i, rfl⟩
     · rw [quatLift_a]
-      exact mem_sup_left (pow_mem (mem_zpowers a) _)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _)
     · rw [quatLift_xa]
-      exact mul_mem (mem_sup_right (mem_zpowers b)) (mem_sup_left (pow_mem (mem_zpowers a) _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers b)) (Subgroup.mem_sup_left (pow_mem (mem_zpowers a) _))
   · refine sup_le (zpowers_le.mpr ⟨QuaternionGroup.a 1, ?_⟩)
       (zpowers_le.mpr ⟨QuaternionGroup.xa 0, ?_⟩)
     · rw [quatLift_a, show (1 : ZMod (2 * 2)).val = 1 from rfl, pow_one]
@@ -127,10 +127,6 @@ theorem l34q_tab_facts :
       comp 42 l34qaT r₄T = comp 42 r₄T l34qaT ∧ comp 42 l34qbT r₄T = comp 42 r₄T l34qbT ∧
       comp 42 g₅T g₆T = comp 42 g₆T g₅T := by
   decide +kernel
-
-theorem g₅_mul_g₆ : g₅ * g₆ = g₆ * g₅ := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h⟩ := l34q_tab_facts
-  exact ((tabRep_g₅.comp tabRep_g₆).eq_iff (tabRep_g₆.comp tabRep_g₅)).mp h
 
 theorem l34q_mem_C₄ : l34qa ∈ C₄ ∧ l34qb ∈ C₄ := by
   obtain ⟨-, -, -, -, -, -, -, -, h1, h2, -⟩ := l34q_tab_facts
@@ -202,7 +198,7 @@ theorem nonempty_quaternion_sylow_C₄ (P : Sylow 2 ↥C₄) :
       Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hfac : (Nat.card C₄).factorization 2 = 3 := by
     rw [card_C₄, show (72 : ℕ) = 2 ^ 3 * 9 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcard : Nat.card (Q.subgroupOf C₄) = 2 ^ (Nat.card C₄).factorization 2 := by
@@ -260,7 +256,7 @@ theorem mem_cosets_of_comm_g₅ {s : Equiv.Perm (Fin 42)} (hs : s ∈ R) (hc : s
     omega
   have hg5 : g₅ * g₅ = 1 := g₅_mul_g₅
   have hg6 : g₆ * g₆ = 1 := g₆_mul_g₆
-  have hcomm := g₅_mul_g₆
+  have hcomm := OddStandard.ChengHeld.H3.g₅_g₆
   have hmem : ∀ (y : Equiv.Perm (Fin 42)) (hy : y ∈ R), y * g₅ = g₅ * y →
       (⟨y, hy⟩ : R) ∈ C := fun y hy hyc => by
     rw [hCdef, mem_centralizer_singleton_iff]
@@ -332,7 +328,7 @@ theorem conj_r₃_r₄_of_comm_g₅ {s : Equiv.Perm (Fin 42)} (hs : s ∈ R) (hs
       ((∃ y ∈ S, y * r₄ * y⁻¹ = s) ∧ ∃ y ∈ S, y * r₃ * y⁻¹ = s * g₅) := by
   have hg5 : g₅ * g₅ = 1 := g₅_mul_g₅
   have hg6 : g₆ * g₆ = 1 := g₆_mul_g₆
-  have hcomm := g₅_mul_g₆
+  have hcomm := OddStandard.ChengHeld.H3.g₅_g₆
   have hg5i : g₅⁻¹ = g₅ := inv_eq_of_mul_eq_one_right hg5
   have hg6i : g₆⁻¹ = g₆ := inv_eq_of_mul_eq_one_right hg6
   have hR5 : g₅ ∈ R := g₅_mem_R

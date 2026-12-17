@@ -11,6 +11,10 @@ public import Certificates.Kernel.Co1M.Data10040
 public import CFSG.Certificates.Kernel.Co1M.GmsWitSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -46,7 +50,7 @@ theorem lab1_eq (w : Nat) :
     rw [vecMulN_eq_vmF qRows_rows, parity24N_eq]
     rfl
   unfold tyLabN l1K
-  rw [eq, e, andB_eq, andB_eq, notB_eq, notB_eq, notB_eq, beq_dec]
+  rw [eq, e, andB_eq, andB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.cen_beq]
   by_cases h0 : w = 0
   · simp [h0]
   · cases qK QP w <;> cases orbMemK 98280 (CFSG.KC.VecK.lk CertificateChecks.KernelVec.Co1.S 32) 17 w <;>
@@ -62,19 +66,17 @@ theorem lab3_eq (w : Nat) :
     rw [vecMulN_eq_vmF qRows_rows, parity24N_eq]
     rfl
   unfold tyLabN l3K
-  rw [eq, e, andB_eq, andB_eq, notB_eq, notB_eq, beq_dec]
+  rw [eq, e, andB_eq, andB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.cen_beq]
   by_cases h0 : w = 0
   · simp [h0]
   · cases qK QP w <;> cases orbMemK 98280 (CFSG.KC.VecK.lk CertificateChecks.KernelVec.Co1.S 32) 17 w <;>
       simp [h0]
 
-theorem xor_eq' (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-
 theorem pat0_eq (v : Nat) :
     pat0 qRows (orbitOf 2 98280).pts (posTable 24 (orbitOf 2 98280).pts) 98280 2 4 40 v =
       pat0K QP (orbMemK 98280 (CFSG.KC.VecK.lk CertificateChecks.KernelVec.Co1.S 32) 17) v := by
   unfold pat0 pat0K
-  simp only [lab1_eq, lab3_eq, andB_eq, xor_eq', Nat.xor_assoc, Nat.reduceXor]
+  simp only [lab1_eq, lab3_eq, andB_eq, CFSG.raw_xor, Nat.xor_assoc, Nat.reduceXor]
   simp only [Bool.and_comm, Bool.and_left_comm, Bool.and_assoc]
 
 theorem killed_eq (path : List Nat) (hp : ∀ l ∈ path, l < 3) (v : Nat) :
@@ -85,10 +87,10 @@ theorem killed_eq (path : List Nat) (hp : ∀ l ∈ path, l < 3) (v : Nat) :
       CFSG.KLie.CT.andB (Nat.blt w (CFSG.KLie.CT.pw2 24))
         (CFSG.KLie.CT.andB (CFSG.KLie.CT.notB (Nat.beq w 0)) (CFSG.KLie.CT.notB (P w))) := by
     intro P w
-    rw [andB_eq, andB_eq, notB_eq, notB_eq, blt_dec, beq_dec, pw2_eq]
+    rw [andB_eq, andB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.KC.O8.PA.ctNotB_eq, CFSG.blt_eq_decide, CFSG.cen_beq, CFSG.KS.SporSch.PF2.pw2_eq]
     by_cases h1 : w < 16777216 <;> by_cases h0 : w = 0 <;> simp [h1, h0]
   unfold killed killedK
-  rw [cosetRowsT_eq, applyPath_eq _ hp, strictB_eq, ← applyK_eq]
+  rw [cosetRowsT_eq, applyPath_eq _ hp, CFSG.KC.SurjK.Pf.strictB_m, ← applyK_eq]
   simp only [pat0_eq]
   exact aux _ _
 
@@ -131,7 +133,7 @@ theorem wcount : countBelow (fun v =>
   obtain ⟨j, hj, hSj⟩ := exists_of_orbMemK (by norm_num) h2.2.2
   have hw := wit40All j hj
   unfold wit40 witAt at hw
-  rw [strictB_eq, strictB_eq, hSj] at hw
+  rw [CFSG.KC.SurjK.Pf.strictB_m, CFSG.KC.SurjK.Pf.strictB_m, hSj] at hw
   have hvv : Nat.xor (Nat.xor v 2) 2 = v := by
     change (v ^^^ 2) ^^^ 2 = v
     rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
@@ -153,13 +155,13 @@ theorem wcount : countBelow (fun v =>
     rw [e6, e2] at e
     simpa using e.symm
   have hb : Nat.blt (Nat.xor v 2) (CFSG.KLie.CT.pw2 24) = true := by
-    rw [pw2_eq, Nat.blt_eq]
+    rw [CFSG.KS.SporSch.PF2.pw2_eq, Nat.blt_eq]
     exact hp24
   have hb1 : Nat.beq v 1 = false := by
     rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq]
     exact hv1
   rw [hb, hX, hY, hpat, hb1, hkA, hkB] at hw
-  simp [andB_eq, orB_eq, notB_eq] at hw
+  simp [andB_eq, CFSG.KC.HeAutK.oB_eq, CFSG.KC.O8.PA.ctNotB_eq] at hw
 
 theorem c10040_wit : witCheckRef = true := by
   unfold witCheckRef witCheck

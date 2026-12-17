@@ -45,7 +45,7 @@ private theorem a2c_le_twoLocalRank_of_torusLift {p r s : ℕ} (hp : p.Prime)
   have hEX : ∀ a ∈ EJ.map L.subtype, ∀ c ∈ E, a * c = c * a := by
     rintro _ ⟨e, he, rfl⟩ c hc
     exact (hEL c hc e e.2).symm
-  have hE' : IsElemAbelian p (EJ.map L.subtype ⊔ E) := TableB.isElemAbelian_sup hEG hE hEX
+  have hE' : IsElemAbelian p (EJ.map L.subtype ⊔ E) := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hEG hE hEX
   have hdisj : Disjoint (EJ.map L.subtype) E := by
     rw [Subgroup.disjoint_def]
     rintro _ ⟨e, he, rfl⟩ ha
@@ -81,7 +81,7 @@ private theorem a2c_le_twoLocalRank_of_torusLift {p r s : ℕ} (hp : p.Prime)
         obtain ⟨u, -, rfl⟩ := hg
         exact (hEL y hy u u.2).symm)
   have hbound := TableB.le_twoLocalRank hp.one_lt hTL
-    (TableB.le_pRank_of_le hp.one_lt hle hE' hcard)
+    (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt hle hE' hcard)
   omega
 
 theorem ggA2EightAb_card_le {X : Type} [Group X] [Finite X] {A Ab : Subgroup (MulAut X)}
@@ -118,15 +118,15 @@ theorem ggCentJRank_a2Eight {X : Type} [Group X] [Finite X] {A Ab : Subgroup (Mu
     dsimp only [LargeEvenRawDatum] at hhJ
     unfold LargeEvenRecipeLinear at hhJ
     obtain ⟨K, hKf, hKfin, hKcard, ⟨e⟩⟩ := hhJ
-    have : CharP K 2 := CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow hKcard
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
     have hsec : TypeA.SLHasSections 3 K :=
       TypeA.slHasSections_of_card (d := 3) (K := K) (by norm_num) (by omega) (by omega) (by omega)
     have hproj := TypeA.ggTorusLift_coprime (p := 7) (d := 3) (K := K) (by norm_num)
       (by rw [hKcard]; norm_num) (by norm_num) (by norm_num) hsec
-    exact TypeA.ggTorusLift_of_mulEquiv (e.trans (TypeA.recipeEquiv 3 K)) hproj
+    exact TableBF4.ggTorusLift_of_mulEquiv (e.trans (TypeA.recipeEquiv 3 K)) hproj
   intro hcop E hE hcent
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  obtain ⟨s, hs⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨s, hs⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hmain : s + 2 ≤ LargeEvenTwoLocalRank 7 X :=
     a2c_le_twoLocalRank_of_torusLift (p := 7) (r := 2) (s := s) (by norm_num)
       hE hs hcent hperfJ (MulEquiv.refl _) hlift

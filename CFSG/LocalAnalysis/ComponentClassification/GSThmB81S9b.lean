@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9a
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Frontier
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,14 +29,14 @@ theorem centralizer_le_normalizer_J (H₁ : h.L81Hyp) :
   intro g hg
   have := H₁.J_normal
   rw [normal_subgroupOf_iff h.J_le] at this
-  exact Eight2.mem_normalizer_of_conj_mem_fin fun x hx => this x g hx hg
+  exact mem_normalizer_of_forall fun x hx => this x g hx hg
 
 theorem P_sylow_Y9 (H₁ : h.L81Hyp) :
     ∃ R : Sylow 2 ↥(Y9 h), (R : Subgroup _) = h.P.subgroupOf (Y9 h) := by
   have hJN := H₁.centralizer_le_normalizer_J
   have hMK : centralizer ({h.a} : Set H) ≤ normalizer ((Y9 h : Subgroup H) : Set H) :=
-    fun g hg => mem_normalizer_inf (le_normalizer hg)
-      (Eight2.mem_normalizer_of_conj_mem_fin fun x hx =>
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
+      (mem_normalizer_of_forall fun x hx =>
         UnbalancedLayer.conj_mem_coreActionKernel (hJN hg) hx)
   obtain ⟨R, hR⟩ := exists_sylow_inf_of_le_normalizer (inf_le_left : Y9 h ≤ _) hMK
     (fun x hx => (mem_inf.mp (h.S_le hx)).1) H₁.S_sylow_C

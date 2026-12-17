@@ -9,11 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open Subgroup
 
-theorem IsSLn.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSLn X n a) : IsSLn Y n a := by
-  obtain ⟨K, hKf, hKfin, hcard, ⟨e'⟩⟩ := h
-  exact ⟨K, hKf, hKfin, hcard, ⟨e.symm.trans e'⟩⟩
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22
@@ -59,9 +54,9 @@ theorem map_pCore_comap_eq_bot_of_isSLn {X Y : Type} [Group X] [Finite X]
   have hshapeY : PartTwo.IsSLn (Y ⧸ P) 3 j := by
     have eP : Y ⧸ P ≃* Y :=
       (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-    exact PartTwo.IsSLn.of_mulEquiv eP.symm hshape
+    exact KAdjE.isSLn_of_mulEquiv_A01 eP.symm hshape
   have hshapeX : PartTwo.IsSLn ((X ⧸ N) ⧸ K) 3 j :=
-    PartTwo.IsSLn.of_mulEquiv e.symm hshapeY
+    KAdjE.isSLn_of_mulEquiv_A01 e.symm hshapeY
   have hcommX : ⁅(⊤ : Subgroup (X ⧸ N)), (⊤ : Subgroup (X ⧸ N))⁆ = ⊤ := by
     rw [← _root_.commutator_def]
     exact Group.IsPerfect.commutator_eq_top

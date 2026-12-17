@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeMaximal
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem ree_involution_centralizer
   intro p hp hp2 Y hY1 hY2 hY3
   have hmapC : (centralizer ({k} : Set T)).map ψ.toMonoidHom =
       centralizer ({J.t} : Set ↥(ReeTag.G2.reeGamma K a)) := by
-    rw [CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' ψ k, hψk]
+    rw [map_centralizer_singleton_eq ψ k, hψk]
   set Y' := Y.map ψ.toMonoidHom with hY'
   have hY'le : Y' ≤ zpowers J.t ⊔ J.F := by
     rw [← J.centralizer_eq, ← hmapC]; exact Subgroup.map_mono hY1

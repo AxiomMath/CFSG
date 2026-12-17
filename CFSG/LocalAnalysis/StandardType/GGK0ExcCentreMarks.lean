@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGK0MarkedKacIface1587
+import CFSG.Mathlib.Algebra.WithConv
 
 public section
 
@@ -13,16 +14,6 @@ private lemma lk0xpa0_marks_sum_ne_zero (T : GGKacType) :
     (∑ i : Fin (k0DiagOf T).marks.length,
       (((k0DiagOf T).marks.getD i.val 0 : ℕ) : ℤ)) ≠ 0 := by
   cases T <;> decide
-
-private lemma lk0xpa0_eq_sum_single {n : ℕ} (v : Fin n → ℤ) :
-    v = ∑ i, v i • Pi.single i (1 : ℤ) := by
-  funext k
-  rw [Finset.sum_apply, Finset.sum_eq_single k]
-  · simp
-  · intro b _ hb
-    simp [hb]
-  · intro hk
-    exact absurd (Finset.mem_univ k) hk
 
 theorem PA0_marks_perm_invariant
     {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2]
@@ -50,8 +41,8 @@ theorem PA0_marks_perm_invariant
     exact Submodule.subset_span (by simp [m])
   have hm : ρ.nodeMap m = 0 := by
     rwa [LinearMap.mem_ker] at hm_mem
-  have hvec_m : m = ∑ j, m j • Pi.single j 1 := lk0xpa0_eq_sum_single m
-  have hvec_w : w = ∑ k, w k • Pi.single k 1 := lk0xpa0_eq_sum_single w
+  have hvec_m : m = ∑ j, m j • Pi.single j 1 := eq_sum_single m
+  have hvec_w : w = ∑ k, w k • Pi.single k 1 := eq_sum_single w
   have hmN : ρ.nodeMap m = ∑ j, m j • ρ.nodeMap (Pi.single j 1) := by
     have h := congrArg ρ.nodeMap hvec_m
     rw [map_sum] at h

@@ -67,19 +67,19 @@ theorem Vt_eq_of_mem_Z0 (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
       rw [e1] at hb'
       exact hb'
     have hVn : conjSubgroup ρ (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-      conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hρ)
-    refine hle1.trans (sup_le ?_ sec39_Z_le_Vt)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hρ)
+    refine hle1.trans (sup_le ?_ aux_Z_le_Vt)
     calc conjSubgroup ρ B ≤ conjSubgroup ρ (Vt M (LB M Q B) B Z t) :=
           Subgroup.map_mono (hc.B_le_Vt ht)
       _ = Vt M (LB M Q B) B Z t := hVn
   refine le_antisymm ?_ ?_
   · show Z ⊔ ⨆ (m : G) (_ : m ∈ M) (_ : s ∈ conjSubgroup m (LB M Q B)), conjSubgroup m B ≤ _
-    refine sup_le sec39_Z_le_Vt (iSup₂_le fun m hm => iSup_le fun hsm => hBV m hm ?_)
+    refine sup_le aux_Z_le_Vt (iSup₂_le fun m hm => iSup_le fun hsm => hBV m hm ?_)
     rw [← hRs]
     unfold Rt
     exact le_iSup₂_of_le m hm (le_iSup_of_le hsm le_rfl)
   · show Z ⊔ ⨆ (m : G) (_ : m ∈ M) (_ : t ∈ conjSubgroup m (LB M Q B)), conjSubgroup m B ≤ _
-    refine sup_le sec39_Z_le_Vt (iSup₂_le fun m hm => iSup_le fun htm => ?_)
+    refine sup_le aux_Z_le_Vt (iSup₂_le fun m hm => iSup_le fun htm => ?_)
     have hle : conjSubgroup m (LB M Q B) ≤ Rt M (LB M Q B) t := by
       unfold Rt
       exact le_iSup₂_of_le m hm (le_iSup_of_le htm le_rfl)

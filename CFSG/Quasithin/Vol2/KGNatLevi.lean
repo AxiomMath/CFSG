@@ -11,16 +11,10 @@ open CFSG.Quasithin
 
 section Residual
 
-theorem map_perfectResidual_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.perfectResidual A).map e.toMonoidHom = CFSG.perfectResidual B := by
-  unfold CFSG.perfectResidual
-  rw [Subgroup.map_iInf _ e.injective]
-  exact iInf_congr fun n => Subgroup.map_derivedSeries_eq e.surjective n
-
 @[expose] noncomputable def perfectResidualCongr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     ↥(CFSG.perfectResidual A) ≃* ↥(CFSG.perfectResidual B) :=
   ((CFSG.perfectResidual A).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_perfectResidual_equiv e))
+    (MulEquiv.subgroupCongr (LieType.SteinbergBR.perfectResidual_map_equiv e))
 
 @[expose] noncomputable def perfectCoreEquiv {G : Type*} [Group G] (X : Subgroup G) :
     ↥(perfectCore X) ≃* ↥(CFSG.perfectResidual ↥X) :=

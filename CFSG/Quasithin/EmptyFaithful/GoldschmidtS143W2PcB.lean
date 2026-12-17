@@ -29,17 +29,13 @@ theorem conj_z_mem_K0 (h : Ctx T M g A t d x) : x * (d * d) * x⁻¹ ∈ K0 T d 
   exact ⟨uOfL22_le_oTwoUpper h.c haU, Subgroup.mem_centralizer_singleton_iff.mpr
     (Xgen_comm h.c h.hD h.hd4 _ haX _ (wOfX_mem_Xgen h.c h.hD h.hx))⟩
 
-theorem x_mem_Gw (h : Ctx T M g A t d x) : x ∈ Gw d x :=
-  Subgroup.mem_centralizer_singleton_iff.mpr
-    (mul_inv_eq_iff_eq_mul.mp (x_comm_wOfX h.c h.hD h.hd4 h.hx h.hx3))
-
 theorem exists_noncomm_conj (h : Ctx T M g A t d x) :
     ∃ y ∈ K0 T d x, (x * (d * d) * x⁻¹) * (y * (x * (d * d) * x⁻¹) * y⁻¹) ≠
       (y * (x * (d * d) * x⁻¹) * y⁻¹) * (x * (d * d) * x⁻¹) := by
   obtain ⟨a, ha, -, haZ, -, haa, -⟩ := three_cycle_x h.c h.hD h.hd4 h.hx h.hx3
   have hdd := dd_facts h.hd4
   have hzZ := sq_mem_omegaOneCenter h.c h.hD h.hd4
-  have hzK := sq_mem_K0 h
+  have hzK := Ctx.z_mem_K0 h
   have haK : a ∈ K0 T d x := ha ▸ conj_z_mem_K0 h
   obtain ⟨ι, -, -, -, hι, -⟩ := z4StarSL23_struct h.hO
   have hzc : ∀ k : ↥(K0 T d x), k * (⟨d * d, hzK⟩ : ↥(K0 T d x)) = ⟨d * d, hzK⟩ * k := fun k =>
@@ -67,7 +63,7 @@ theorem z_not_mem_pCore_Gw (h : Ctx T M g A t d x) : d * d ∉ pCoreOf 2 (Gw d x
   have hzc : ∀ p ∈ pCoreOf 2 (Gw d x), (d * d) * p = p * (d * d) := fun p hp =>
     (Subgroup.mem_centralizer_iff.mp (mem_quasithinOmegaOneCenter_iff.mp hzZ).2.1 p
       (pCore_Gw_le_T h hp)).symm
-  have hxG := x_mem_Gw h
+  have hxG := Ctx.x_mem_Gw h
   have hyxG : y * x ∈ Gw d x := Subgroup.mul_mem _ hyK.2 hxG
   have hcP : ∀ c ∈ Gw d x, c * (d * d) * c⁻¹ ∈ pCoreOf 2 (Gw d x) := fun c hc =>
     (Subgroup.mem_normalizer_iff.mp (hnorm hc) _).mp hz

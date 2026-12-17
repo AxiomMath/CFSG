@@ -416,7 +416,7 @@ theorem l154r4_rationalComponent_of_d4_twE6 {L : Type} [Field L] [IsAlgClosed L]
     rw [heq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e hlayer.1
   refine ⟨f, by rw [ringChar.eq L ℓ, hq], ?_⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs, heq, ringChar.eq L ℓ]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs, heq, ringChar.eq L ℓ]
   exact l154r4_model_map_conj (MulAut.conj g) hlayer.2
 
 end TwComponent

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S3.L3ClassC2T2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -29,30 +31,6 @@ theorem not_cube_dvd {q N : ℕ} (hq5 : 5 ≤ q) (hqodd : q % 2 = 1) (hN : N ∣
     omega
   exact not_cube_dvd_odd_part hq5 hqodd (hcop.dvd_of_dvd_mul_left h1)
 
-theorem sixteen_dvd_prod_sub {q : ℕ} (hq : q % 2 = 1) :
-    16 ∣ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = 2 * m + 1 := ⟨q / 2, by omega⟩
-  have h2 : (2 * m + 1) ^ 2 - 1 = 4 * (m * (m + 1)) := by
-    have : (2 * m + 1) ^ 2 = 4 * (m * (m + 1)) + 1 := by ring
-    omega
-  have h3 : (2 * m + 1) ^ 3 - 1 = 2 * (4 * m ^ 3 + 6 * m ^ 2 + 3 * m) := by
-    have : (2 * m + 1) ^ 3 = 2 * (4 * m ^ 3 + 6 * m ^ 2 + 3 * m) + 1 := by ring
-    omega
-  obtain ⟨k, hk⟩ := Nat.even_mul_succ_self m
-  rw [h2, h3, hk]
-  exact ⟨(2 * m + 1) ^ 3 * (k * (4 * m ^ 3 + 6 * m ^ 2 + 3 * m)), by ring⟩
-
-theorem sixteen_dvd_prod_add {q : ℕ} (hq : q % 2 = 1) :
-    16 ∣ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = 2 * m + 1 := ⟨q / 2, by omega⟩
-  have h2 : (2 * m + 1) ^ 2 - 1 = 4 * (m * (m + 1)) := by
-    have : (2 * m + 1) ^ 2 = 4 * (m * (m + 1)) + 1 := by ring
-    omega
-  have h3 : (2 * m + 1) ^ 3 + 1 = 2 * (4 * m ^ 3 + 6 * m ^ 2 + 3 * m + 1) := by ring
-  obtain ⟨k, hk⟩ := Nat.even_mul_succ_self m
-  rw [h2, h3, hk]
-  exact ⟨(2 * m + 1) ^ 3 * (k * (4 * m ^ 3 + 6 * m ^ 2 + 3 * m + 1)), by ring⟩
-
 theorem sixteen_dvd_ordA_two {q : ℕ} (hq : q % 2 = 1) : 16 ∣ ordA 2 q := by
   have h := L3Ord.ordA_two_mul q (by omega)
   have hd : 16 ∣ ordA 2 q * Nat.gcd 3 (q - 1) := by rw [h]; exact sixteen_dvd_prod_sub hq
@@ -67,33 +45,6 @@ theorem sixteen_dvd_ordTwistedA_two {q : ℕ} (hq : q % 2 = 1) : 16 ∣ ordTwist
     Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 3 (q + 1)) (by norm_num)
   exact hcop.dvd_of_dvd_mul_right hd
 
-
-theorem not_sixteen_dvd_ordRee (k : ℕ) : ¬ 16 ∣ ordRee (3 ^ (2 * k + 1)) := by
-  have hq : 3 ^ (2 * k + 1) % 16 = 3 ∨ 3 ^ (2 * k + 1) % 16 = 11 := by
-    induction k with
-    | zero => simp
-    | succ n ih =>
-      rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by ring, pow_add]
-      omega
-  unfold ordRee
-  generalize 3 ^ (2 * k + 1) = Q at *
-  have hQ1 : 1 ≤ Q := by omega
-  have key : (Q ^ 3 * (Q ^ 3 + 1) * (Q - 1)) % 16 = 8 := by
-    have h3 : Q ^ 3 % 16 = 11 ∨ Q ^ 3 % 16 = 3 := by
-      rcases hq with h | h
-      · left; rw [Nat.pow_mod, h]
-      · right; rw [Nat.pow_mod, h]
-    rw [Nat.mul_mod, Nat.mul_mod (Q ^ 3)]
-    rcases hq with h | h
-    · have e1 : Q ^ 3 % 16 = 11 := by rw [Nat.pow_mod, h]
-      have e2 : (Q ^ 3 + 1) % 16 = 12 := by omega
-      have e3 : (Q - 1) % 16 = 2 := by omega
-      rw [e1, e2, e3]
-    · have e1 : Q ^ 3 % 16 = 3 := by rw [Nat.pow_mod, h]
-      have e2 : (Q ^ 3 + 1) % 16 = 4 := by omega
-      have e3 : (Q - 1) % 16 = 10 := by omega
-      rw [e1, e2, e3]
-  omega
 
 theorem three_mul_card_ge {X : Type} [Group X] {t : StatedLieTag} {p f : ℕ}
     (ht : t = .PSL ∨ t = .PSU) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
@@ -177,18 +128,6 @@ theorem card_lt_four_mul {X Y : Type} [Group X] [Group Y] {tX tY : StatedLieTag}
   omega
 
 
-theorem exists_factor_of_ker_le {A B C : Type*} [Group A] [Group B] [Group C] (ψ : A →* B)
-    (hψ : Function.Surjective ψ) (π : A →* C) (h : ψ.ker ≤ π.ker) :
-    ∃ π' : B →* C, ∀ a, π' (ψ a) = π a := by
-  refine ⟨(QuotientGroup.lift ψ.ker π h).comp
-    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm.toMonoidHom, ?_⟩
-  intro a
-  have : (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm (ψ a) = (a : A ⧸ ψ.ker) := by
-    apply (QuotientGroup.quotientKerEquivOfSurjective ψ hψ).injective
-    simp only [MulEquiv.apply_symm_apply]
-    rfl
-  simp [this]
-
 theorem card_le_six_of_lt_four_mul {L : Type} [Group L] [Finite L] (hs : IsSimpleGroup L)
     {A : Subgroup L} (hA : A ≠ ⊤) (h : Nat.card L < 4 * Nat.card A) : Nat.card L ≤ 6 := by
   have hidx : A.index * Nat.card A = Nat.card L := A.index_mul_card
@@ -229,8 +168,8 @@ include h
 theorem simple : IsSimpleGroup K₀ := by
   obtain ⟨t, ht, hm⟩ := h.model
   rcases ht with rfl | rfl
-  · exact isSimpleGroup_of_lieModel_L3' (Or.inl hm)
-  · exact isSimpleGroup_of_lieModel_L3' (Or.inr hm)
+  · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inl hm)
+  · exact ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inr hm)
 
 theorem card_bounds :
     124000 ≤ Nat.card K₀ ∧ Nat.card K₀ ≤ (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) ∧

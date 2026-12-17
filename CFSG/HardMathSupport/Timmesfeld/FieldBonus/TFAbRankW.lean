@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbRank
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.SectionRank.ClassicalEven (torusDiag torusDiag_mem_SL torusDiag_mem_SU
   torusDiag_injective)
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem exists_cuberoot_of_dvd (h3 : 3 ∣ Nat.card K - 1) : ∃ ω : Kˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [Nat.card_units]; exact h3)
-
-omit [Finite K] in
-theorem neg_one_units_ne_one (hK : (-1 : K) ≠ 1) : (-1 : Kˣ) ≠ 1 := fun h =>
-  hK (by simpa using congrArg (fun u : Kˣ => (u : K)) h)
 
 omit [Finite K] in
 theorem torusDiag_signs_ne_one (hK : (-1 : K) ≠ 1) :
@@ -36,7 +30,7 @@ theorem torusDiag_signs_sq : torusDiag (K := K) ![-1, -1, 1] ^ 2 = 1 := by
 
 theorem wGeTwoSL3Odd (hK : (-1 : K) ≠ 1) (h3 : 3 ∣ Nat.card K - 1) :
     2 ≤ CFSG.Open.GLATwoLocalRank 3 ↥(StatedSL 3 K) := by
-  obtain ⟨ω, hω⟩ := exists_cuberoot_of_dvd h3
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3
   exact two_le_glaTwoLocalRank_of_involution hω
     (torusDiag_mem_SL (by simp [Fin.prod_univ_three])) (torusDiag_mem_SL (by simp [Fin.prod_univ_three]))
     (d := ![-1, -1, 1]) (torusDiag_mem_SL (by simp [Fin.prod_univ_three]))
@@ -123,7 +117,7 @@ theorem glU3_conj (d : Fin 3 → Kˣ) (t : K) :
 
 theorem wGeTwoSL3Even [Finite K] [CharP K 2] (h3 : 3 ∣ Nat.card K - 1) :
     2 ≤ CFSG.Open.GLATwoLocalRank 3 ↥(StatedSL 3 K) := by
-  obtain ⟨ω, hω⟩ := exists_cuberoot_of_dvd h3
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3
   have hconj : ∀ (d : Fin 3 → Kˣ) (g : GL (Fin 3) K), g ∈ (uHom3 K).range →
       torusDiag d * g * (torusDiag d)⁻¹ ∈ (uHom3 K).range := by
     rintro d _ ⟨x, rfl⟩

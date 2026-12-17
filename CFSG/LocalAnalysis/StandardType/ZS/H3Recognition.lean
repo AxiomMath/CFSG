@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 import CFSG.LocalAnalysis.StandardType.ZS.PrimExtBond
 import CFSG.LocalAnalysis.StandardType.ZS.RootMatrix
 import CFSG.LocalAnalysis.StandardType.ZS.PrimExtModelH3
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -89,40 +91,11 @@ private theorem rh3_toMatrix_reflection_diagSignMat {f : Module.Basis (Fin 4) (Z
 section Rh3Aux
 
 omit [Module.Finite (ZMod p) W] in
-private theorem rh3_linearIndependent_of_det {n : ℕ} {u : Fin n → W}
-    {φ : Fin n → Module.Dual (ZMod p) W}
-    (hdet : (Matrix.of fun i j => φ i (u j)).det ≠ 0) : LinearIndependent (ZMod p) u := by
-  rw [Fintype.linearIndependent_iff]
-  intro g hg
-  have hrow : ∀ i, ∑ j, φ i (u j) * g j = 0 := by
-    intro i
-    have h := congrArg (φ i) hg
-    simp only [map_sum, map_smul, smul_eq_mul, map_zero] at h
-    rwa [Finset.sum_congr rfl fun j _ => mul_comm (g j) (φ i (u j))] at h
-  have hM : Matrix.mulVec (Matrix.of fun i j => φ i (u j)) g = 0 := by
-    ext i
-    simpa [Matrix.mulVec, dotProduct] using hrow i
-  intro i
-  simpa using congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet hM) i
-
-omit [Module.Finite (ZMod p) W] in
 private theorem rh3_repr_smul_self {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) W) (i : Fin n)
     (c : ZMod p) : (fun k => f.repr (c • f i) k) = Pi.single i c := by
   funext k
-  rw [map_smul, Finsupp.smul_apply, Module.Basis.repr_self]
+  rw [map_smul, smul_apply, Module.Basis.repr_self]
   simp [Pi.single_apply, Finsupp.single_apply, smul_eq_mul, eq_comm]
-
-omit [Module.Finite (ZMod p) W] in
-private theorem rh3_repr_sum_single {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) W)
-    (ρ : Fin n → ZMod p) (i : Fin n) : f.repr (∑ j, ρ j • f j) i = ρ i := by
-  have h1 : f.repr (∑ j, ρ j • f j) = ∑ j, Finsupp.single j (ρ j) := by
-    simp [map_sum, map_smul, Module.Basis.repr_self, Finsupp.smul_single]
-  rw [h1, Finsupp.finsetSum_apply]
-  simp only [Finsupp.single_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hij; rw [ite_eq_right hij]
-  · intro hi; simp at hi
 
 omit [Module.Finite (ZMod p) W] in
 private theorem rh3_repr_eq_of_sum {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) W) {r : W}
@@ -130,7 +103,7 @@ private theorem rh3_repr_eq_of_sum {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) 
     (fun k => f.repr r k) = ρ := by
   subst hr
   funext k
-  exact rh3_repr_sum_single f ρ k
+  exact repr_sum_smul f ρ k
 
 omit [Module.Finite (ZMod p) W] in
 private theorem rh3_dual_sum {m : ℕ} (φ : Module.Dual (ZMod p) W) (c : Fin m → ZMod p)
@@ -236,7 +209,7 @@ private theorem rh3_scale_comm (a b : K) (ha : a ≠ 0) : a * (b * a⁻¹) = b :
 end Rh3Field
 
 omit [Module.Finite (ZMod p) W] in
-private theorem rh3_final (hp : p ≠ 2) {X : Subgroup (W ≃ₗ[ZMod p] W)}
+public theorem rh3_final (hp : p ≠ 2) {X : Subgroup (W ≃ₗ[ZMod p] W)}
     (hcard : Nat.card X = 120) {f : Module.Basis (Fin 4) (ZMod p) W}
     {h0 h1 h2 a : W ≃ₗ[ZMod p] W} {α : ZMod p} (hα : α ^ 2 = α + 1)
     (hh0X : h0 ∈ X) (hh1X : h1 ∈ X) (hh2X : h2 ∈ X) (haX : a ∈ X)
@@ -323,7 +296,7 @@ private theorem rh3_li (hp : p ≠ 2) {r0 r1 r2 : W}
     (hz20 : φ2 r0 = 0) (hz21 : φ2 r1 = 0) :
     LinearIndependent (ZMod p) (![r0, r1, r2] : Fin 3 → W) := by
   have h2ne : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
-  refine rh3_linearIndependent_of_det (u := ![r0, r1, r2]) (φ := ![φ0, φ1, φ2]) ?_
+  refine linearIndependent_of_det_ne_zero (u := ![r0, r1, r2]) (φ := ![φ0, φ1, φ2]) ?_
   have hmat : (Matrix.of fun i j =>
       (![φ0, φ1, φ2] : Fin 3 → Module.Dual (ZMod p) W) i
         ((![r0, r1, r2] : Fin 3 → W) j)) =
@@ -756,22 +729,7 @@ private theorem rh3_pair_data {α : ZMod p} {y : Fin 3 → ZMod p} {s : Fin 3 �
   exact ⟨hφ0e0, hφ0e1, hφ0e2, hφ1e0, hφ1e1, hφ1e2, hφ2e0, hφ2e1, hφ2e2,
     hψe0, hψe1, hψe2⟩
 
-omit [Module.Finite (ZMod p) W] in
-private theorem rh3_conclude (hp : p ≠ 2) {X : Subgroup (W ≃ₗ[ZMod p] W)}
-    (hcard : Nat.card X = 120) {f : Module.Basis (Fin 4) (ZMod p) W}
-    {h0 h1 h2 a : W ≃ₗ[ZMod p] W} {α : ZMod p} (hα : α ^ 2 = α + 1)
-    (hh0X : h0 ∈ X) (hh1X : h1 ∈ X) (hh2X : h2 ∈ X) (haX : a ∈ X)
-    (hm0 : LinearMap.toMatrix f f (h0 : W →ₗ[ZMod p] W) =
-      Matrix.blockSucc (diagSignMat (0 : Fin 3)))
-    (hm1 : LinearMap.toMatrix f f (h1 : W →ₗ[ZMod p] W) =
-      Matrix.blockSucc (diagSignMat (1 : Fin 3)))
-    (hm2 : LinearMap.toMatrix f f (h2 : W →ₗ[ZMod p] W) =
-      Matrix.blockSucc (diagSignMat (2 : Fin 3)))
-    (hma : LinearMap.toMatrix f f (a : W →ₗ[ZMod p] W) = Matrix.blockSucc (h3BlockMat α)) :
-    X = basisClosure f (h3Mats α) :=
-  rh3_final hp hcard hα hh0X hh1X hh2X haX hm0 hm1 hm2 hma
-
-private theorem rh3_exists (hp : p ≠ 2) (hp5 : p ≠ 5) (hW : Module.finrank (ZMod p) W = 4)
+public theorem rh3_exists (hp : p ≠ 2) (hp5 : p ≠ 5) (hW : Module.finrank (ZMod p) W = 4)
     {X : Subgroup (W ≃ₗ[ZMod p] W)} (hX : SplitSupport X 3) (hcard : Nat.card X = 120)
     (hF : H3Frame p X) :
     ∃ (α : ZMod p) (f : Module.Basis (Fin 4) (ZMod p) W),
@@ -813,18 +771,11 @@ private theorem rh3_exists (hp : p ≠ 2) (hp5 : p ≠ 5) (hW : Module.finrank (
   have hf1' : f 1 = y 1 • r1 := by rw [hf1, show v 1 = r1 from rfl, hs1]
   have hf2' : f 2 = y 2 • r2 := by rw [hf2, show v 2 = r2 from rfl, hs2]
   have hrepr_r := rh3_repr_r hy' hα2 hf0' hf1' hf2'
-  exact ⟨α, f, hα, rh3_conclude hp hcard hα hh0 hh1 hh2 ha
+  exact ⟨α, f, hα, rh3_final hp hcard hα hh0 hh1 hh2 ha
     (rh3_matrix_h0 hφ0 h0eq hcd0 hr0 hφf0)
     (rh3_matrix_h1 hφ1 h1eq hcd1 hr1 hφf1)
     (rh3_matrix_h2 hφ2 h2eq hcd2 hr2 hφf2)
     (rh3_matrix_a hψ haeq hα h2ne hrepr_r hψf)⟩
-
-theorem exists_basis_eq_h3Mats_of_h3Frame (hp : p ≠ 2) (hp5 : p ≠ 5)
-    (hW : Module.finrank (ZMod p) W = 4) {X : Subgroup (W ≃ₗ[ZMod p] W)} (hX : SplitSupport X 3)
-    (hcard : Nat.card X = 120) (hF : H3Frame p X) :
-    ∃ (α : ZMod p) (f : Module.Basis (Fin 4) (ZMod p) W),
-      α ^ 2 = α + 1 ∧ X = basisClosure f (h3Mats α) := by
-  exact rh3_exists hp hp5 hW hX hcard hF
 
 end CFSG.StandardType.ZS
 

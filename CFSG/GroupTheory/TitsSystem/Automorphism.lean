@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.TitsSystem.Basic
 import CFSG.GroupTheory.TitsSystem.Atoms
 import CFSG.GroupTheory.TitsSystem.Exchange
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

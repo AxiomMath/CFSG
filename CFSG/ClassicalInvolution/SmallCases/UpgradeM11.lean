@@ -35,7 +35,7 @@ theorem card_centralizer_ge_of_isClassicalMember {p f : ℕ} [Fact p.Prime] {Y :
     rw [← Nat.card_congr e.toEquiv]
     exact Nat.card_le_card_of_surjective _ (QuotientGroup.mk_surjective)
   have h2 : Nat.card L ≤ Nat.card (Subgroup.centralizer ({z} : Set Y)) :=
-    Subgroup.card_le_of_le (isSubnormal_le h.subnormal)
+    Subgroup.card_le_of_le (IsSubnormal.le h.subnormal)
   exact (le_card_sl2_galoisField hq).trans (h1.trans h2)
 
 theorem not_isClassicalMember_of_isSporadic_m11 {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]

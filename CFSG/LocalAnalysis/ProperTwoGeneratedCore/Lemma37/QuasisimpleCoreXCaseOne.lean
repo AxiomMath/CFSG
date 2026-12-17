@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXConfig
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.CaseOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem isStronglyEmbedded_subgroupOf (hc : BaseConfig Y e) {W : Subgroup X} (he
     BenderSuzuki.IsStronglyEmbedded (Y.subgroupOf W) := by
   refine ⟨fun htop => hWY (Subgroup.subgroupOf_eq_top.mp htop),
     ⟨⟨t, htW⟩, Subgroup.mem_subgroupOf.mpr htY,
-      isInvolution_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, ht])⟩, ?_⟩
+      ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf (by rw [Subgroup.orderOf_mk, ht])⟩, ?_⟩
   intro g hg y hyB hyconj hyinv
   have hgY : (g : X) ∉ Y := fun h => hg (Subgroup.mem_subgroupOf.mpr h)
   obtain ⟨b, hb, hby⟩ := Subgroup.mem_map.mp hyconj
@@ -35,7 +37,7 @@ theorem isStronglyEmbedded_subgroupOf (hc : BaseConfig Y e) {W : Subgroup X} (he
     exact Subgroup.mem_subgroupOf.mp hb
   have hy2 : orderOf (y : X) = 2 := by
     rw [Subgroup.orderOf_coe]
-    exact orderOf_eq_two_of_isInvolution hyinv
+    exact ComponentClassification.AschbacherStrongEmbedding.orderOf_of_isInvolution hyinv
   have hye := hc.eq_of_conj_mem hgY (Subgroup.mem_subgroupOf.mp hyB) hgy hy2
   exact heW (hye ▸ y.property)
 
@@ -68,7 +70,7 @@ theorem involution_mem_component_or {t : X} (ht : orderOf t = 2) : t ∈ L ∨ e
   have hnormal := hc.component_normal hL heL
   obtain ⟨g, hsY⟩ := hc.exists_conj_mem ht
   set s := g⁻¹ * t * g with hs
-  have hs2 : orderOf s = 2 := (orderOf_inv_mul_mul g t).trans ht
+  have hs2 : orderOf s = 2 := (orderOf_conj_inv g t).trans ht
   have hsL : s ∉ L := by
     intro h
     apply htL
@@ -85,11 +87,11 @@ theorem involution_mem_component_or {t : X} (ht : orderOf t = 2) : t ∈ L ∨ e
   have heW : e ∉ W := by
     intro hmem
     obtain ⟨j, hj, k, hk, hjk⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
-    rcases eq_one_or_eq_of_mem_zpowers hs2 hk with rfl | rfl
+    rcases involution_zpowers_elements hs2 hk with rfl | rfl
     · rw [mul_one] at hjk
       exact heL (hjk ▸ hj)
     · apply hesL
-      rwa [← hjk, mul_assoc, mul_self_eq_one_of_orderOf_eq_two hs2, mul_one]
+      rwa [← hjk, mul_assoc, mul_self_of_orderOf_eq_two hs2, mul_one]
   have hWY : ¬ W ≤ Y := fun h => hc.component_not_le hL heL (le_sup_left.trans h)
   have hB := hc.isStronglyEmbedded_subgroupOf heW hWY hsW hsY hs2
   obtain ⟨a, haL, -, -, ha2, -⟩ :=
@@ -116,7 +118,7 @@ theorem mul_self_ne_of_mem_component_sup {x : X} (hx : x ∈ L ⊔ Subgroup.zpow
   intro hsq
   apply heL
   have hkk : l * k * (l * k) = l * l := by
-    rcases eq_one_or_eq_of_mem_zpowers hc.order hk with hk1 | hke
+    rcases involution_zpowers_elements hc.order hk with hk1 | hke
     · rw [hk1, mul_one]
     · rw [hke, mul_assoc l e, ← mul_assoc e l e, ← (hc.commute_center l).eq, mul_assoc l e e,
         hc.mul_self, mul_one]

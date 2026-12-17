@@ -59,7 +59,7 @@ theorem card_centralizer_spARep_lt {n j : ℕ} (hj : 1 ≤ j) (hjn : 2 * j ≤ n
     intro g
     have hg : g ∈ centralizer ({spARep n j} : Set (StatedSp n K)) := htop ▸ mem_top g
     exact mem_centralizer_singleton_iff.1 hg
-  rw [center_statedSp_eq_bot, mem_bot] at hz
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at hz
   exact spARep_ne_one hj hjn hz
 
 end Rep

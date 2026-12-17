@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Lem96
 public import CFSG.GH74.GLS.Stage2.Signalizer.L64Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -26,10 +30,10 @@ theorem z_mem_N (h : Hyp95 z M p N A B) : z ∈ N := h.B_norm h.B_inv
 
 theorem z_mem_normalizer_PN (hC : Ctx9 G z k S M p) (hzN : z ∈ N) :
     z ∈ normalizer ((Op p M ⊓ N : Subgroup G) : Set G) :=
-  Thm1.mem_normalizer_inf (le_normalizer_Op' p M hC.z_mem) (Subgroup.le_normalizer hzN)
+  mem_normalizer_inf_of (le_normalizer_Op' p M hC.z_mem) (Subgroup.le_normalizer hzN)
 
 theorem A1_le (hC : Ctx9 G z k S M p) (hzN : z ∈ N) : A1 z M N p ≤ Op p M ⊓ N :=
-  commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr (z_mem_normalizer_PN hC hzN))
+  commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr (z_mem_normalizer_PN hC hzN))
 
 theorem A1_comm (hC : Ctx9 G z k S M p) (hzN : z ∈ N) : ⁅A1 z M N p, zpowers z⁆ = A1 z M N p :=
   commutator_zpowers_idem hC.orderOf_z hC.prime hC.odd (hC.P_pgroup.to_le inf_le_left)
@@ -51,9 +55,9 @@ theorem inv_A1 (hC : Ctx9 G z k S M p) {c : G} (hcN : c ∈ N)
     (hcz : c ∈ centralizer ({z} : Set G)) : c ∈ normalizer ((A1 z M N p : Subgroup G) : Set G) := by
   have hcM : c ∈ M := hC.cen_le hcz
   have hcPN : c ∈ normalizer ((Op p M ⊓ N : Subgroup G) : Set G) :=
-    Thm1.mem_normalizer_inf (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcN)
-  exact mem_normalizer_commutator hcPN
-    (mem_normalizer_zpowers_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hcz))
+    mem_normalizer_inf_of (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcN)
+  exact mem_normalizer_commutator_of_mem hcPN
+    (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_singleton_iff.mp hcz))
 
 theorem sig4Sub_A1 (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B) :
     Sig4Sub G z N p (A1 z M N p) := by

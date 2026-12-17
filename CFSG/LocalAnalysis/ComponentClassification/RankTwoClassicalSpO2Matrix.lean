@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSpO2Blocks
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,13 +13,6 @@ open CFSG.RankThree.PartOne.KCPrimary CFSG.Assembly.LowTwoRank
 open CFSG.RankThree.PartOne.KCUnitary (unitaryCentralizer mem_unitaryCentralizer)
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] in
-theorem cast_ne_zero_of_odd {m : ℕ} (hm : Odd m) : (m : K) ≠ 0 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, CharTwo.two_eq_zero, zero_mul, zero_add,
-    Nat.cast_one]
-  exact one_ne_zero
 
 theorem eq_bot_of_le_centralizer_statedSp {z : StatedSp n K} (hz : Odd (orderOf z))
     {Q : Subgroup (StatedSp n K)} (hQ : Q ≤ Subgroup.centralizer {z}) (hQ2 : IsPGroup 2 Q)

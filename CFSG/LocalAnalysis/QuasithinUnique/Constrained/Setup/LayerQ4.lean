@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderTensor
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -40,18 +42,11 @@ end Res
 
 section Transport
 
-theorem isPerfect_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Group.IsPerfect G) : Group.IsPerfect H := by
-  rw [Group.isPerfect_def] at h ⊢
-  rw [commutator_def] at h ⊢
-  rw [← Subgroup.map_top_of_surjective e.toMonoidHom e.surjective, ← Subgroup.map_commutator, h,
-    Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-
 theorem isPerfect_of_map_eq {G H : Type*} [Group G] [Group H] (f : G →* H)
     (hf : Function.Injective f) (K : Subgroup G) {K' : Subgroup H} (hK : K.map f = K')
     (h : Group.IsPerfect ↥K') : Group.IsPerfect ↥K := by
   subst hK
-  exact isPerfect_of_mulEquiv (K.equivMapOfInjective f hf).symm h
+  exact isPerfect_of_equiv (K.equivMapOfInjective f hf).symm h
 
 theorem nontrivial_of_map_eq {G H : Type*} [Group G] [Group H] (f : G →* H)
     (hf : Function.Injective f) (K : Subgroup G) {K' : Subgroup H} (hK : K.map f = K')

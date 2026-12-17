@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltArm
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.Milestones.CT_catalog_nonabelian_type_partition
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -54,7 +56,7 @@ theorem even_arm
   by_cases hin : σ ∈ (MulAut.conj : S →* MulAut S).range
   · exfalso
     obtain ⟨u, hu⟩ := hin
-    have hκ := mulAut_conj_injective_of_simple hna
+    have hκ := conj_injective_of_simple hna
     have hu2 : orderOf u = 2 := by
       rw [← orderOf_injective _ hκ u, hu]
       exact hσ
@@ -69,17 +71,17 @@ theorem even_arm
     exact hEI S heven u hu2 (D.map φ.toMonoidHom) (CFSG.LocalCores.isComponent_map_mulEquiv φ hD)
   · refine ⟨hin, ?_⟩
     have hP : IsPComponent 2 D :=
-      CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+      GH74.E2.isPComponent_two_of_component hD
     have hZD : Open.fusionZStar ↥D = center ↥D :=
       fusionZStar_eq_center_of_quasisimple hD.1 (pPrimeCore_ne_top_of_isPComponent hP)
     let e : ↥D ⧸ Open.fusionZStar ↥D ≃* ↥D ⧸ center ↥D := QuotientGroup.quotientMulEquivOfEq hZD
     obtain ⟨τ, n, f, hadm, hmod⟩ := heven
     rcases hEO S τ n f hadm hmod σ hσ hin D hP with
       ⟨τ', n', f', hadm', hmod'⟩ | hA | hU
-    · exact Or.inl ⟨τ', n', f', hadm', CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmod'⟩
+    · exact Or.inl ⟨τ', n', f', hadm', LieModel.of_mulEquiv e hmod'⟩
     · obtain ⟨eA⟩ := hA
       exact Or.inr (Or.inl ⟨e.symm.trans eA⟩)
-    · exact Or.inr (Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hU))
+    · exact Or.inr (Or.inr (LieModel.of_mulEquiv e hU))
 
 theorem catalog_fixed_component
     (hGLS : GLS3OddLieAutComponentsInput)

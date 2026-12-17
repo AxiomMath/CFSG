@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
 public import CFSG.GH74.GLS.Stage1.Main.NoFAutProof
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2SylIAMain
 public import CFSG.GH74.GLS.Stage1.Main.BrG2Quat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -23,21 +27,6 @@ theorem S_le_Cen (hS : IsSylowOf 2 S (Cen z)) : S ≤ Cen z := by
   obtain ⟨Q, hQ⟩ := hS
   rw [← hQ]
   exact Subgroup.map_subtype_le _
-
-theorem sylow_barS (hS : IsSylowOf 2 S (Cen z)) : IsSylowOf 2 (barOf z S) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hS
-  have h1 : barOf z S = (Q : Subgroup ↥(Cen z)).map (toBar z) := by
-    unfold barOf
-    rw [← hQ, show ((Q : Subgroup ↥(Cen z)).map (Cen z).subtype).subgroupOf (Cen z) = Q from
-      Subgroup.comap_map_eq_self_of_injective (Cen z).subtype_injective _]
-  rw [h1, ← Sylow.coe_mapSurjective (toBar_surjective z) Q]
-  rw [isSylowOf_iff]
-  refine ⟨le_top, (Sylow.mapSurjective (toBar_surjective z) Q).isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact Sylow.not_dvd_index _
-
-theorem LBar_normal (z : G) : (LBar z).Normal := Stage1.Thm6.Prod.LBar_isNormal z
 
 omit [Finite G] in
 theorem le_normalizer_of_commute {A B : Subgroup (CentralizerBar z)}
@@ -62,7 +51,7 @@ theorem bar_sylow_structure (hS : IsSylowOf 2 S (Cen z)) (hP : Stage1Pair G z S 
     IsSylowOf 2 (barOf z S ⊓ LBar z) (LBar z) ∧
     IsSylowOf 2 (barOf z S ⊓ L₁) L₁ ∧ IsSylowOf 2 (barOf z S ⊓ L₂) L₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSB := sylow_barS hS
+  have hSB := Final.isSylowOf_barOf hS
   have hLn := LBar_normal z
   have hR : IsSylowOf 2 (barOf z S ⊓ LBar z) (LBar z) :=
     hSB.inf_of_le_normalizer le_top (by rw [Subgroup.normalizer_eq_top]) 
@@ -168,8 +157,8 @@ theorem bar_sup_eq (hz : IsCentralInvolution z) (hS : IsSylowOf 2 S (Cen z))
   refine ⟨?_, hA12⟩
   have hcomm : ∀ x ∈ barOf z S ⊓ L₁, ∀ y ∈ barOf z S ⊓ L₂, x * y = y * x :=
     fun x hx y hy => hP.prod.2.1 x hx.2 y hy.2
-  have hprodA := RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm
-  have hprodL := RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hP.prod.2.1
+  have hprodA := card_sup_mul_card_inf_of_forall_commute hcomm
+  have hprodL := card_sup_mul_card_inf_of_forall_commute hP.prod.2.1
   rw [hP.prod.1, hP.prod.2.2] at hprodL
   rw [hA12, hP.prod.2.2] at hprodA
   have hc1 := h1.card_eq
@@ -182,8 +171,8 @@ theorem bar_sup_eq (hz : IsCentralInvolution z) (hS : IsSylowOf 2 S (Cen z))
   rw [← hN] at hprodL
   have hfact : (Nat.card ↥(LBar z)).factorization 2 + 1 = 2 * k := by
     have h := congrArg (fun n => n.factorization 2) hprodL
-    rw [Nat.factorization_mul hLpos.ne' (by norm_num), Finsupp.add_apply,
-      Nat.factorization_mul hNpos.ne' hNpos.ne', Finsupp.add_apply] at h
+    rw [Nat.factorization_mul hLpos.ne' (by norm_num), add_apply,
+      Nat.factorization_mul hNpos.ne' hNpos.ne', add_apply] at h
     have h2 : (2 : ℕ).factorization 2 = 1 := Nat.Prime.factorization_self Nat.prime_two
     rw [h2] at h
     omega
@@ -427,8 +416,8 @@ theorem pair_data_of_stage1_t (hz : IsCentralInvolution z)
       exact (Stage1.Thm6.Prod.mem_LC_iff_of_pElt (z := z) ⟨r, hSC hrS⟩ hk).1 hrL
     rw [hAeq] at hrbar
     obtain ⟨a₁, ha₁, a₂, ha₂, hprod⟩ :=
-      Stage1.Main.exists_mul_of_mem_sup_of_commute'
-        (A := barOf z S ⊓ L₁) (B := barOf z S ⊓ L₂)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+        (V := barOf z S ⊓ L₁) (R := barOf z S ⊓ L₂)
         (fun x hx y hy => hP.prod.2.1 x hx.2 y hy.2) hrbar
     obtain ⟨s₁, hs₁⟩ := (mem_barOf_S_iff hS _).1 ha₁.1
     obtain ⟨s₂, hs₂⟩ := (mem_barOf_S_iff hS _).1 ha₂.1

@@ -28,11 +28,4 @@ theorem asI16Cover328_holds :
   · exact a7Four_eq_bot hV2 hI h
   · exact tripleA6Six_eq_bot hV2 hI h
 
-theorem asI16Cover_holds : AsI16Cover := by
-  intro V _ _ hV2 L hI h
-  rcases h with ⟨n, hn, h⟩ | h | h
-  · exact binaryNaturalSL_three_eq_bot hV2 hI hn h
-  · exact binaryNaturalSL_four_eq_bot hV2 hI h
-  · exact binaryNaturalSL_five_eq_bot hV2 hI h
-
 end CFSG.Quasithin.H13.VolI

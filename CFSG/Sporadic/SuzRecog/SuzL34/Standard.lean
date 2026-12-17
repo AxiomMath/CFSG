@@ -8,8 +8,6 @@ public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Commutator.Basic
 public import CFSG.Assembly.OddCoreSpan
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.Foundations
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.OrthoF2Fixed
 public import CFSG.LargeExtraspecial.OrthoF2SpRadical
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15
@@ -39,7 +37,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensu
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Monster.Code.Weights
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
@@ -58,14 +55,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -78,6 +71,7 @@ public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -94,7 +88,7 @@ theorem isSylowOf_of_fourGroup {G : Type} [Group G] [Finite G] {R C : Subgroup G
   classical
   have : Fintype ↥R := Fintype.ofFinite ↥R
   have hR2 : IsPGroup 2 R := IsPGroup.of_card (n := 2) (by rw [hR4]; norm_num)
-  refine Sec2Quot.isSylowOf_of_forall_mem_normalizer hRC hR2 ?_
+  refine CGT.PushingUpLit.A78G0.isSylowOf_of_mem_normalizer hRC hR2 ?_
   intro c hcC hcN hc2
   obtain ⟨k, hk⟩ := hc2
   let f : Function.End ↥R := fun x =>

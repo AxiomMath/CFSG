@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.MultiModelGlue
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Local
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -49,7 +50,7 @@ theorem tag_ne_of_commuting_star [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : 
   have hync : ¬ ({w₁} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : w₁ ∈ Subgroup.center G := hsub rfl
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hw₁.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
@@ -137,17 +138,17 @@ theorem multiStar_of_sharedInvolution (hconn : ModelConnFactNe p) (hstar : Model
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hyc.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨Dy⟩ := NonClassical.exists_lieSystemData h.ih hync
   have hKa₁ : Commutes K a₁ := (hKc a₁ ha₁V).1
-  have ha₁a₂ : Commutes a₁ a₂ := Gaps.commutes_symm (hKc a₁ ha₁V).2
+  have ha₁a₂ : Commutes a₁ a₂ := Commutes.symm (hKc a₁ ha₁V).2
   have hKy : K ∈ centralizingMembers (conjClass K) {y} :=
     mem_centralizingMembers_of_commutes (mem_conjClass_self K) hyc.mem (hKc c hcV).1
   have ha₁y : a₁ ∈ centralizingMembers (conjClass K) {y} :=
-    mem_centralizingMembers_of_commutes ha₁V.1.1 hyc.mem (Gaps.commutes_symm hca₁)
+    mem_centralizingMembers_of_commutes ha₁V.1.1 hyc.mem (Commutes.symm hca₁)
   have ha₂y : a₂ ∈ centralizingMembers (conjClass K) {y} :=
     mem_centralizingMembers_of_commutes ha₂.1.1 hyc.mem (hKc c hcV).2
   have hqy : q ∈ centralizingMembers (conjClass K) {y} :=

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParSp4
 public import CFSG.Quasithin.Vol2.Ch11SecOE7M
 public import CFSG.Quasithin.Vol2.Ch11SecOE7N
 public import CFSG.Quasithin.Vol2.Ch11SecOE9D
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +42,7 @@ theorem nParam_le_of_isPSp4_of_untwisted {T : Subgroup G} {n : ℕ}
   obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_sylow_projUnipotent
     (K := K) 2 (r := 2) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P
+    hP ▸ HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P
   have hU₀' := CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_map_top e.symm hU₀
   have hTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal
@@ -88,7 +90,7 @@ theorem nParam_le_of_isPSp4_of_untwisted {T : Subgroup G} {n : ℕ}
     intro j
     set eq := (perfectCore (Q2 K j)).equivMapOfInjective ι hι
     refine ⟨K, inferInstance, inferInstance, inferInstance, (blkN j).comp eq.symm.toMonoidHom,
-      (blkN_surjective (exists_finset_card_four' h4) j).comp eq.symm.surjective,
+      (blkN_surjective (exists_finset_four h4) j).comp eq.symm.surjective,
       isPGroup_ker_comp (blkN j) eq.symm (blkN_ker_isPGroup ⟨n, hK⟩ j), hK⟩
   have hgen : (⨆ j, X j) ⊔ T = ⊤ := by
     have h2 := congrArg (Subgroup.map L.subtype) hpkg.sup_perfectCore_eq_top

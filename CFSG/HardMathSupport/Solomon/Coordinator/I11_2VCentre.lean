@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FinalAux
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -184,8 +185,8 @@ theorem i112v_rank_lt (hO : GLAPPrimeCore 3 X = ⊥) (hB : IsElemAbelian 3 B)
     omega
   set Z := i112J B L ⊓ Subgroup.centralizer (i112J B L : Set X) with hZdef
   have hZE := i112_isElemAbelian_Z (B := B) hLc (Or.inr hZc)
-  have hBc : IsElemAbelian 3 (i112Bc B L) := isElemAbelian_of_le hB i112Bc_le_B
-  obtain ⟨b, hb⟩ := exists_card_eq_of_isElemAbelian hp hBc
+  have hBc : IsElemAbelian 3 (i112Bc B L) := IsElemAbelian.mono hB i112Bc_le_B
+  obtain ⟨b, hb⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hBc
   have hbrank : CFSG.Open.pRank 3 (i112Bc B L) = b := pRank_eq_of_card hp1 hBc hb
   have hBcJ : i112Bc B L ≤ Subgroup.centralizer (i112J B L : Set X) := inf_le_right
   have hcommBZ : ∀ u ∈ i112Bc B L, ∀ v ∈ Z, u * v = v * u := fun u hu v hv =>
@@ -194,7 +195,7 @@ theorem i112v_rank_lt (hO : GLAPPrimeCore 3 X = ⊥) (hB : IsElemAbelian 3 B)
     Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hv).2, i112Bc_le_B (Subgroup.mem_inf.1 hv).1⟩
   have hc1 := i112_pRank_Z_inf_B_le_one hp rfl hO hB hL hnL hidx hZc
   obtain ⟨hE₀a, hE₀card⟩ := card_mul_le_card_sup_mul_pow hp hBc hZE hcommBZ hWZ hc1
-  obtain ⟨e₀, he₀⟩ := exists_card_eq_of_isElemAbelian hp hE₀a
+  obtain ⟨e₀, he₀⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hE₀a
   have he₀b : b + 1 ≤ e₀ := by
     rw [hb, hZ9, he₀, show (9 : ℕ) = 3 ^ 2 by norm_num, ← pow_add, ← pow_add] at hE₀card
     have := (Nat.pow_le_pow_iff_right hp1).1 hE₀card
@@ -213,7 +214,7 @@ theorem i112v_rank_lt (hO : GLAPPrimeCore 3 X = ⊥) (hB : IsElemAbelian 3 B)
     show CFSG.Open.pRank 3 (centreIn (k : Subgroup X)) ≤ 1
     rw [pRank_centreIn_orbit hp1 k.2]
     have hE : IsElemAbelian 3 (Subgroup.center ↥L) :=
-      isElemAbelian_of_forall (fun u _ v hv => Subgroup.mem_center_iff.1 hv u) fun z hz => by
+      i227ug_isElemAbelian_of_comm_pow (fun u _ v hv => Subgroup.mem_center_iff.1 hv u) fun z hz => by
         have h1 : orderOf (⟨z, hz⟩ : Subgroup.center ↥L) ∣ 3 := hZc ▸ orderOf_dvd_natCard _
         exact congrArg Subtype.val (orderOf_dvd_iff_pow_eq_one.1 h1)
     rw [pRank_eq_of_card hp1 hE (by rw [hZc, pow_one])]

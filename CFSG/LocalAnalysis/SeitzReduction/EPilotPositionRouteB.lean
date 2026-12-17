@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionCore
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,16 +14,6 @@ open Subgroup CFSG.Open CFSG.EvenSmallLie CFSG.ComponentClassification.OuterAuto
 open CFSG.Quasithin (perfectCore)
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem range_subtype_comp_mulEquiv_symm {C : Type*} [Group C] (e : L ≃* C) :
-    (L.subtype.comp e.symm.toMonoidHom).range = L := by
-  ext g
-  constructor
-  · rintro ⟨c, rfl⟩
-    exact (e.symm c).2
-  · intro hg
-    exact ⟨e ⟨g, hg⟩, by simp⟩
 
 theorem exists_conj_le_centralizer_mulEquiv_of_inner (hset : StandardSetting G L)
     (hOut : Group.IsSolvable (Outer L)) {C : Type*} [Group C] (e : L ≃* C) {t : G}
@@ -88,8 +80,8 @@ theorem exists_conj_le_centralizer_mulEquiv_of_inner (hset : StandardSetting G L
       _ = t := by rw [← htc]; group
   have hmem₁ : g₁⁻¹ * t * g₁ ∈ L ⊔ zpowers t := by
     rcases hg₁ with h | h <;> rw [h]
-    · exact mem_sup_left (hφL _)
-    · exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hφL _))
+    · exact Subgroup.mem_sup_left (hφL _)
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hφL _))
   obtain ⟨w', hw'L, hact⟩ := hinner g₁ hne₁ hmem₁
   have hw'2 : orderOf w' = 2 := orderOf_eq_two_of_inner ht hKt (hφL (rep k)) hg₁ hne₁ hw'L hact
   set φ'₀ : C →* G := (MulAut.conj g₁⁻¹).toMonoidHom.comp φ with hφ'₀def
@@ -161,7 +153,7 @@ theorem not_normal_map_oddCore_of_inner (hset : StandardSetting G L)
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   set DG := (DC.map e.symm.toMonoidHom).map L.subtype with hDG
   have hDGL : DG ≤ L := map_subtype_le _
-  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_of_mem_centralizer htK.1)
+  have hDt : DG ≤ centralizer ({t} : Set G) := hDGL.trans (le_centralizer_singleton_of_mem htK.1)
   have hyD : (e.symm (rep k) : G) ∈ DG := ⟨e.symm (rep k), ⟨rep k, hrepD k, rfl⟩, rfl⟩
   have hy1 : (e.symm (rep k) : G) ≠ 1 := by
     intro h

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.F112PlusDefs
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5S
 public import CFSG.Quasithin.Background.C2PushY
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,9 +59,9 @@ theorem false_of_pCoreOf_eq_bot_plus (hF : L2TorusFact) (h311 : Theorem311Stmt)
   have hYN : M ⊓ K ≤ Subgroup.normalizer (Y : Set G) := by
     rw [← hMKeq]
     refine sup_le ?_ ?_
-    · exact le_normalizer_sup_of_le (s.B_le_normalizer_z518 hF h331 hR)
+    · exact Ch4.CentK.le_normalizer_sup_centKU5 (s.B_le_normalizer_z518 hF h331 hR)
         ((le_sup_right.trans le_sup_left).trans hSN)
-    · exact inf_le_left.trans (le_normalizer_sup_of_le (s.T_le_normalizer_z518 hF)
+    · exact inf_le_left.trans (Ch4.CentK.le_normalizer_sup_centKU5 (s.T_le_normalizer_z518 hF)
         (le_sup_right.trans hSN))
   have hBorK₂M : borelOf K₂ S ≤ M ⊓ K := by
     intro x hx
@@ -71,7 +72,7 @@ theorem false_of_pCoreOf_eq_bot_plus (hF : L2TorusFact) (h311 : Theorem311Stmt)
     rw [hMK]
     exact ⟨hK₂K hx.1, hBorK₂ ⟨hx.1, hx2⟩⟩
   have hcharM : CharTwo M :=
-    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
+    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
   have hcharMp := h.charTwo_Mp h5114
   have hDM : D₅ ≤ M := s.D₅_le.trans (s.hyp.notation59.2.1.1.trans (inf_le_left.trans hh.L_le))
   have hYM : Y ≤ M :=
@@ -101,7 +102,7 @@ theorem false_of_pCoreOf_eq_bot_plus (hF : L2TorusFact) (h311 : Theorem311Stmt)
   have hqt : IsQuasithinSub (K₂ ⊔ Y ⊔ S) := by
     intro p hp hp2 R _ hR' hR2
     exact (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right).trans
-      (pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
+      (Ch4.pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
   have hnorm : (S.subgroupOf (S ⊔ borelOf Y S)).Normal := by
     rw [hborY, sup_idem, Subgroup.subgroupOf_self]
     infer_instance
@@ -109,7 +110,7 @@ theorem false_of_pCoreOf_eq_bot_plus (hF : L2TorusFact) (h311 : Theorem311Stmt)
     rw [hborY, sup_assoc, sup_idem]
     have hZne : quasithinOmegaOneCenter T ≠ ⊥ :=
       CFSG.Quasithin.quasithinOmegaOneCenter_ne_bot hh.sylow.1 hh.T_ne_bot
-    have hZT := quasithinOmegaOneCenter_le_inf T
+    have hZT := SzF53B2.B2Base.zb_le_S T
     have hOMT : pCoreOf 2 M ≤ T := F7.isSylowTwoOf_pCoreOf_le (hh.isSylowTwoOf hh.T_le)
     have hZH := (h5114 G T M L V H B D n h.hyp h.notation59 h.module h.l34).2.1.1
     have hZC : quasithinOmegaOneCenter T ≤ Subgroup.centralizer (H : Set G) :=

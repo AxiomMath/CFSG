@@ -21,7 +21,7 @@ theorem i141U9Fam_lin : I141U9Fam u9FamLin := by
   intro Γ _ _ K J x a hQ hx ha hxa hxna hI1 hI2 hJ hJU hZ hF
   exfalso
   have hxN : x ∈ Subgroup.normalizer (K : Set Γ) := hI1.1 (Subgroup.mem_zpowers x)
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx
   have hα3 : chevAut 3 K ⟨x, hxN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hxN hx
   have hJ' := glaPComponent_chevTransfer Nat.prime_three hxN hxp hJ
   obtain ⟨eJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hJ
@@ -50,7 +50,7 @@ theorem i141U9Fam_lin : I141U9Fam u9FamLin := by
       obtain ⟨labK, hlab, hin⟩ := innDiagKind_chevAut hxN hq hI1
       have hdict := Y10GInnLin.linLabelDict_holds (PQuot 3 K) labK (r + 1) q.exponent K₀
         hadm.2.2.1 hK₀card hlab ⟨eK⟩
-      have hFam : Y10GField.FamLin labK := u9_famLin_of_canonLabel hdict
+      have hFam : Y10GField.FamLin labK := K155X.famLin_of_canon hdict
       have hcen : Subgroup.center (PSimple 3 K) = ⊥ := Y10F.center_centerQuot_eq_bot hq
       obtain ⟨a', m', E', hE'f, hE'fin, ha', hE'card, ⟨eJ'⟩⟩ := u9_lin_pSimple hcen hFam hin hα3 hJ'
       exact u9_card_psl_ne_u38 ha' hE'card (by rw [← Nat.card_congr eJ'.toEquiv]; exact hcardJ)

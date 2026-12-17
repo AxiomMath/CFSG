@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76N3f
 public import CFSG.Quasithin.H13.A6S1372L19c
 public import CFSG.Quasithin.H13.A6S1372L74g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,8 +30,8 @@ theorem le_normalizer_sup_QH {K : Subgroup G} (hKH : K ≤ H)
     (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
     H ≤ Subgroup.normalizer ((K ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
   intro h hh
-  refine A6L19.mem_normalizer_of_conj fun y hy => ?_
-  obtain ⟨n, hn, q, hq, rfl⟩ := (A6L19.mem_sup_iff (hKH.trans (le_normalizer_pCoreOf 2 H))).1 hy
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+  obtain ⟨n, hn, q, hq, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer (hKH.trans (le_normalizer_pCoreOf 2 H))).1 hy
   have e : h * (n * q) * h⁻¹ = (h * n * h⁻¹) * (h * q * h⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem _
@@ -82,8 +86,8 @@ theorem L1_inf_sup_le (hhat : ¬ IsHatA6 L) {K : Subgroup G}
   rintro x ⟨hxA, m, hm, hxm⟩
   have hxL1 : x ∈ S.L1 := Subgroup.subset_closure ⟨hxA, m, hm, hxm⟩
   have h1 : x ∈ K ⊔ pCoreOf 2 H :=
-    A6L74.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 S.L1) hPN (hx x hxL1) hm hxm
-  exact A6L74.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 H)
+    A5.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 S.L1) hPN (hx x hxL1) hm hxm
+  exact A5.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 H)
     ((pCoreOf_le 2 H).trans hHK) h1 hm hxm
 
 theorem eq_one_of_cube_of_mem_M (h1337 : Stmt13_3_7)
@@ -106,7 +110,7 @@ theorem eq_one_of_cube_of_mem_M (h1337 : Stmt13_3_7)
   have h45 : S.frame.ρ dn ^ 45 = 1 := by
     rw [show (45 : ℕ) = 3 * 15 by norm_num, pow_mul, hρ3, one_pow]
   obtain ⟨h4, h5⟩ := fix45_of_odd _ hfix h45
-  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (A6L19.sign_eq_one_of_cube hρ3) h4 h5 hρ3
+  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (sign_of_pow_three hρ3) h4 h5 hρ3
   have hy : ((x⁻¹ * dn : ↥(Subgroup.normalizer (V : Set G))) : G) ∈
       Subgroup.centralizer (V : Set G) :=
     (S.rho_eq_one_iff _).1 (by rw [map_mul, map_inv, hρx, inv_mul_cancel])
@@ -125,7 +129,7 @@ theorem eq_one_of_cube_of_mem_M (h1337 : Stmt13_3_7)
   have hyH : (x : G)⁻¹ * d ∈ H := H.mul_mem (H.inv_mem hxH) hdH
   have hxm : (x : G) ^ m ∈ K ⊔ pCoreOf 2 H := by
     have e : (x : G) = d * ((x : G)⁻¹ * d)⁻¹ := by group
-    obtain ⟨l', hl', he⟩ := U3.pow_mem_mul_of_normalizes' (Subgroup.mem_sup_left hdK :
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul (Subgroup.mem_sup_left hdK :
       d ∈ K ⊔ pCoreOf 2 H) (hHN (H.inv_mem hyH)) m
     rw [inv_pow, hym, inv_one, mul_one] at he
     rw [e, he]

@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate5183
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import Certificates.Kernel.LocalComp.L34Syl.Glue
+public import Certificates.Data.CFSGNative.PSL3Four.L34Syl
 
 public section
 
@@ -10,19 +11,13 @@ open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
 
-theorem tabRep_of_comp_idTab {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (hs : t.size = n)
-    (h : TabRep (comp n t (idTab n)) g) : TabRep t g := by
-  refine ⟨hs, fun i => ?_⟩
-  have := h.2 i
-  rwa [TabRep.comp_getElem!, TabRep.idTab_getElem!] at this
-
 theorem enumerates_center {n : ℕ} {P : Subgroup (Equiv.Perm (Fin n))} {T : Array Tab}
     (hP : Enumerates P T.toList) :
     Enumerates (Subgroup.centralizer (P : Set (Equiv.Perm (Fin n))) ⊓ P)
       (T.filter fun t => allBelow T.size fun j => comp n t T[j]! == comp n T[j]! t).toList := by
   rw [Array.toList_filter]
   refine hP.filter _ fun t g hg => ?_
-  rw [Subgroup.mem_centralizer_iff, allBelow_eq_true]
+  rw [Subgroup.mem_centralizer_iff, KS.BfsReplay.allBelow_iff]
   constructor
   · intro h x hx
     obtain ⟨j, hj, hxj⟩ := hP.exists_pos hx
@@ -49,7 +44,7 @@ theorem exists_sylCfg_model :
       (∀ f ∈ F, ∀ g ∈ F, f * g = g * f) ∧ (∀ f ∈ F, f * f = 1) ∧
       (∀ e ∈ E, e ≠ 1 → ∀ e' ∈ E, e' ≠ 1 →
         ∃ n ∈ S, n ∈ Subgroup.normalizer (P : Set (Equiv.Perm (Fin 42))) ∧ n * e * n⁻¹ = e') := by
-  have h : l34SylCheck enumS.tabs = true := Certificates.certificate5183
+  have h : l34SylCheck enumS.tabs = true := CertificateChecks.KernelLC.L34Syl.syl_true
   unfold l34SylCheck at h
   extract_lets EP EPi idxP Et EF idxF nI at h
   simp only [Bool.and_eq_true, and_assoc] at h
@@ -59,7 +54,7 @@ theorem exists_sylCfg_model :
   have hr3i : r₃⁻¹ = r₃ := inv_eq_of_mul_eq_one_right hr3r3
   have hgensS : ∀ j < pGens.size, ∃ a ∈ S, TabRep pGens[j]! a := by
     intro j hj
-    obtain ⟨k, hk, hkj⟩ := memTab_iff.1 ((allBelow_eq_true.1 c1) j hj)
+    obtain ⟨k, hk, hkj⟩ := memTab_iff.1 ((KS.BfsReplay.allBelow_iff.1 c1) j hj)
     obtain ⟨a, haS, har⟩ := enumerates_S.exists_elt hk
     exact ⟨a, haS, by rw [← hkj]; exact har⟩
   set A : Set (Equiv.Perm (Fin 42)) := {a | ∃ j < pGens.size, TabRep pGens[j]! a}
@@ -79,11 +74,11 @@ theorem exists_sylCfg_model :
   have hexp : ∀ x ∈ P, x ^ 4 = 1 := by
     intro x hx
     obtain ⟨k, hk, hxk⟩ := hP.exists_pos hx
-    exact ((hxk.pow 4).beq_iff TabRep.idTab).1 ((allBelow_eq_true.1 c5) k hk)
+    exact ((hxk.pow 4).beq_iff TabRep.idTab).1 ((KS.BfsReplay.allBelow_iff.1 c5) k hk)
   have hr3P : ∀ x ∈ P, r₃ * x * r₃⁻¹ ∈ P := by
     intro x hx
     obtain ⟨k, hk, hxk⟩ := hP.exists_pos hx
-    obtain ⟨g, hgP, hg⟩ := hP.sound _ (mem_of_found ((allBelow_eq_true.1 c6) k hk))
+    obtain ⟨g, hgP, hg⟩ := hP.sound _ (mem_of_found ((KS.BfsReplay.allBelow_iff.1 c6) k hk))
     have hr : TabRep r₃T r₃⁻¹ := by rw [hr3i]; exact tabRep_r₃
     rw [(tabRep_r₃.conjTab hxk hr).perm_eq hg]
     exact hgP
@@ -96,8 +91,8 @@ theorem exists_sylCfg_model :
       ∃ a ∈ P, ∃ b ∈ P, a * b * a⁻¹ * b⁻¹ = e := by
     intro e he
     obtain ⟨k, hk, hek⟩ := hE.exists_pos he
-    have h8 := (allBelow_eq_true.1 c8) k hk
-    simp only [Bool.and_eq_true, anyBelow_eq_true] at h8
+    have h8 := (KS.BfsReplay.allBelow_iff.1 c8) k hk
+    simp only [Bool.and_eq_true, KS.MaxD2.anyBelow_iff] at h8
     obtain ⟨⟨h1, h2⟩, a, ha, b, hb, h3⟩ := h8
     obtain ⟨x, hxP, hxa⟩ := hP.exists_elt ha
     obtain ⟨y, hyP, hyb⟩ := hP.exists_elt hb
@@ -109,7 +104,7 @@ theorem exists_sylCfg_model :
     rwa [commutatorElement_def] at this
   have hEFtab : ∀ k < EF.tabs.size, ∃ g ∈ P, TabRep EF.tabs[k]! g := by
     intro k hk
-    have h11 := (allBelow_eq_true.1 c11) k hk
+    have h11 := (KS.BfsReplay.allBelow_iff.1 c11) k hk
     simp only [Bool.and_eq_true] at h11
     exact hP.sound _ (mem_of_found h11.1.1)
   have hfsz : ∀ j < fGens.size, (fGens[j]!).size = 42 := by decide
@@ -142,16 +137,16 @@ theorem exists_sylCfg_model :
   have hFdata : ∀ f ∈ F, f * f = 1 ∧ ∀ g ∈ F, f * g = g * f := by
     intro f hf
     obtain ⟨k, hk, hfk⟩ := hF.exists_pos hf
-    have h11 := (allBelow_eq_true.1 c11) k hk
+    have h11 := (KS.BfsReplay.allBelow_iff.1 c11) k hk
     simp only [Bool.and_eq_true] at h11
     obtain ⟨⟨-, h2⟩, h3⟩ := h11
     refine ⟨((hfk.comp hfk).beq_iff TabRep.idTab).1 h2, fun g hg => ?_⟩
     obtain ⟨l, hl, hgl⟩ := hF.exists_pos hg
-    exact ((hfk.comp hgl).beq_iff (hgl.comp hfk)).1 ((allBelow_eq_true.1 h3) l hl)
+    exact ((hfk.comp hgl).beq_iff (hgl.comp hfk)).1 ((KS.BfsReplay.allBelow_iff.1 h3) l hl)
   have hEF : E ≤ F := by
     intro e he
     obtain ⟨k, hk, hek⟩ := hE.exists_pos he
-    obtain ⟨g, hgF, hg⟩ := hF.sound _ (mem_of_found ((allBelow_eq_true.1 c12) k hk))
+    obtain ⟨g, hgF, hg⟩ := hF.sound _ (mem_of_found ((KS.BfsReplay.allBelow_iff.1 c12) k hk))
     rw [hek.perm_eq hg]
     exact hgF
   obtain ⟨kn, hkn, hknT⟩ := memTab_iff.1 c13
@@ -162,7 +157,7 @@ theorem exists_sylCfg_model :
   have hnorm : ∀ x ∈ P, n * x * n⁻¹ ∈ P ∧ n⁻¹ * x * n ∈ P := by
     intro x hx
     obtain ⟨k, hk, hxk⟩ := hP.exists_pos hx
-    have h15 := (allBelow_eq_true.1 c15) k hk
+    have h15 := (KS.BfsReplay.allBelow_iff.1 c15) k hk
     rw [Bool.and_eq_true] at h15
     obtain ⟨g1, hg1P, hg1⟩ := hP.sound _ (mem_of_found h15.1)
     obtain ⟨g2, hg2P, hg2⟩ := hP.sound _ (mem_of_found h15.2)
@@ -189,7 +184,7 @@ theorem exists_sylCfg_model :
     intro e he he1 e' he' he1'
     obtain ⟨a, ha, hea⟩ := hE.exists_pos he
     obtain ⟨b, hb, heb⟩ := hE.exists_pos he'
-    have h16 := (allBelow_eq_true.1 ((allBelow_eq_true.1 c16) a ha)) b hb
+    have h16 := (KS.BfsReplay.allBelow_iff.1 ((KS.BfsReplay.allBelow_iff.1 c16) a ha)) b hb
     simp only [Bool.or_eq_true] at h16
     rcases h16 with (((h | h) | h) | h) | h
     · exact absurd ((hea.beq_iff TabRep.idTab).1 h) he1

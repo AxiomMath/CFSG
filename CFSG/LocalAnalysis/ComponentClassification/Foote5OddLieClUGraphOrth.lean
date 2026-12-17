@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUGraphFix
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphOrth
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +82,7 @@ theorem ClU.graphOrth_eq_one (hp2 : p ≠ 2) (hn : 3 ≤ n)
           ∀ X ∈ ⁅Iso, Iso⁆, Y * X * Y⁻¹ ∈ ⁅Iso, Iso⁆ :=
     fun Y μ hμ hY X hX => conj_mem_commutator_isometryGroup_of_similitude hY hμ hX
   intro y hy
-  have hodd := ClSp.odd_orderOf_of_mem hYodd hy
+  have hodd := ABGTheoremB.odd_orderOf_of_mem hYodd hy
   have hyBC := hYi _ hy
   obtain ⟨D, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq y
   have hτm : τ ^ orderOf (uConjAut h (by omega) D * uFieldAut h (by omega) τ) = 1 :=

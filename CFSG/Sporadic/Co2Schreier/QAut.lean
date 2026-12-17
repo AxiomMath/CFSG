@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.QMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public noncomputable section
 
@@ -78,7 +80,7 @@ theorem locC_perfect_and_inner :
 theorem commForm_qc_isAlt :
     (commForm commutator_qc_le qcChi.toMonoidHom).IsAlt := by
   intro v
-  obtain ⟨x, rfl⟩ := exists_ofMul_of v
+  obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
   rw [commForm_apply]
   have h : commRight commutator_qc_le x x = 1 := Subtype.ext (commutatorElement_self x)
   rw [h, map_one, toAdd_one]
@@ -101,7 +103,7 @@ theorem CTUC_Co2_extraspecial_core_module_rigidity :
     Submodule.span (ZMod 2) {w : QV | ∃ (c : locC) (v : QV),
       w = conjEnd (Q := locQ.subgroupOf locC) c v - v} = ⊤ ∧
     commutator locC = ⊤ := by
-  refine ⟨qc_extraspecial, card_qc, center_qc, commutator_qc.trans center_qc, finrank_QV,
+  refine ⟨qc_extraspecial, CFSG.Sporadic.Co2Schreier.card_locQ_subgroupOf, center_qc, commutator_qc.trans center_qc, finrank_QV,
     commForm_qc_isAlt, commForm_qc_nondegenerate, fun X => ⟨fun h => ?_, ?_⟩,
     qmod_commutator_span, locC_perfect_and_inner.1.commutator_eq_top⟩
   · exact qmod_commutant X (h (cGen 0)) (h (cGen 1))

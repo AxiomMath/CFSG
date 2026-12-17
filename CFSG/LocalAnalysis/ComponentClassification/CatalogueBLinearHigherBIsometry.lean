@@ -89,16 +89,10 @@ theorem orthogonalGroup_matrixQuadraticForm (hodd : ringChar K ≠ 2) (R : GL (F
   rw [TauCeti.QuadraticMap.orthogonalGroup_eq_isometryGroup_polarBilin
     (IsRegular.of_ne_zero htwo).isSMulRegular]
   ext g
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff,
+  rw [LinearMap.mem_isometryGroup_iff,
     CatalogueBAlternatingIsometry.mem_isometryGroup_iff, polarBilin_matrixQuadraticForm R hR]
   simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
   exact forall₂_congr fun x y => mul_right_inj' htwo
-
-theorem odd_card_of_ringChar_ne_two (K : Type u) [Field K] [Finite K] (hodd : ringChar K ≠ 2) :
-    Odd (Nat.card K) := by
-  let := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.mpr (FiniteField.odd_card_of_char_ne_two hodd)
 
 theorem alternating_isometry_pComponent_quasisimple [Finite K] (hodd : ringChar K ≠ 2)
     (hn : 4 ≤ n) (R : GL (Fin n) K)
@@ -107,7 +101,7 @@ theorem alternating_isometry_pComponent_quasisimple [Finite K] (hodd : ringChar 
     (hJ : CFSG.IsPComponent p J) : CFSG.IsQuasisimple J := by
   have hsymp := CatalogueBAlternatingIsometry.odd_symplectic_isometry_p_components (matrixForm R)
     (matrixForm_isAlt hodd R hR) (matrixForm_nondegenerate R)
-    (by rwa [Module.finrank_fin_fun]) (odd_card_of_ringChar_ne_two K hodd)
+    (by rwa [Module.finrank_fin_fun]) (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hodd)
   exact CatalogueBProjectiveInvolution.pComponent_quasisimple_of_equiv p
     (isometryGroupEquiv R).symm (fun L hL => (hsymp.2 p hp L hL).2) J hJ
 
@@ -117,7 +111,7 @@ theorem symmetric_isometry_pComponent_quasisimple [Finite K] (hodd : ringChar K 
     (p : ℕ) (hp : p.Prime) (J : Subgroup (CatalogueBGraphForm.isometryGroup n K R))
     (hJ : CFSG.IsPComponent p J) : CFSG.IsQuasisimple J := by
   have horth := CatalogueBOrthogonalAssembly.odd_orthogonal_p_components_assembly
-    (odd_card_of_ringChar_ne_two K hodd)
+    (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hodd)
     (matrixQuadraticForm R) (polarBilin_matrixQuadraticForm_nondegenerate hodd R hR)
     (by rwa [Module.finrank_fin_fun]) p hp
   exact CatalogueBProjectiveInvolution.pComponent_quasisimple_of_equiv p

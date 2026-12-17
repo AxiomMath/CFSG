@@ -184,7 +184,7 @@ theorem exists_sylowThroughL_of_mem (C : Config A) [Finite A] {e : A} (he2 : e *
     (_he1 : e ≠ 1) (he : e ∈ C.K₁) :
     ∃ P : Sylow 2 A, C.L ≤ (P : Subgroup A) ∧ e ∈ (P : Subgroup A) := by
   have hH : IsPGroup 2 ↥(Subgroup.zpowers e) :=
-    (CFSG.Open.isElemAbelian_zpowers (p := 2) (by rwa [pow_two])).isPGroup
+    (isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by rwa [pow_two])).isPGroup
   have hK : IsPGroup 2 ↥C.L := C.isElemAbelian_L.isPGroup
   have hHK : Subgroup.zpowers e ≤ normalizer (C.L : Set A) := by
     rw [Subgroup.zpowers_le]

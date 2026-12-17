@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Recognition.R3Order
 public import CFSG.Fischer.Classification.Recognition.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -90,7 +91,7 @@ theorem moves_of_isotropic (hf : IsF3Form f) {a z z' : Fin n → ZMod 3} (ha : f
   · by_cases hind : ∃ c : ZMod 3, z' = c • z
     · obtain ⟨c, rfl⟩ := hind
       have hc : c ≠ 0 := by rintro rfl; exact hz' (zero_smul _ z)
-      exact moves_smul ha hza (F3.mul_self_of_ne_zero hc)
+      exact moves_smul ha hza (sign_sq hc)
     · push Not at hind
       obtain ⟨x, hxx, hxa, hxz, hxz'⟩ :=
         F3.exists_isotropic_pairings hf ha hz hzz hza hz'a hzz' hind 1
@@ -108,7 +109,7 @@ theorem exists_isotropic_of_not_commute (hf : IsF3Form f) {a b : Fin n → ZMod 
   push Not at hab
   obtain ⟨hab0, hba, hbna⟩ := hab
   have hba0 : f b a ≠ 0 := by rwa [hf.symm]
-  have hs := F3.mul_self_of_ne_zero hba0
+  have hs := sign_sq hba0
   have hs' : f b a = 1 ∨ f b a = -1 := by revert hba0; generalize f b a = c; revert c; decide
   refine ⟨f b a, hs, f b a • b - a, ?_, ?_, ?_, by abel⟩
   · intro h
@@ -226,7 +227,7 @@ theorem exists_conj_not_commute {Y : Type*} [Group Y] {K : Subgroup Y}
       exact inv_mem hy
   rcases CFSG.LocalCores.quasisimple_normal_subgroups (localCores_isQuasisimple hK) hHn with
     h | h
-  · exact IsQuasisimple.not_le_of_comm hK hA ((Subgroup.subgroupOf_eq_top.1 h).trans hHA)
+  · exact HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hK hA ((Subgroup.subgroupOf_eq_top.1 h).trans hHA)
   ·
     have hcen : ∀ k ∈ K, ∀ x ∈ K, δ k * x = x * δ k := fun k hk x hx => by
       have hmem : (⟨δ k, hδK k hk⟩ : K) ∈ H.subgroupOf K :=
@@ -290,7 +291,7 @@ theorem exists_reflElt_not_commute (hK : CFSG.Open.IsQuasisimple K) :
       exact hall a ha k hk
     rw [Subgroup.closure_closure_coe_preimage] at hk'
     exact Subgroup.mem_center_iff.2 fun y => Subgroup.mem_centralizer_iff.1 hk' y trivial
-  exact IsQuasisimple.not_le_of_comm hK (A := K)
+  exact HardMathSupport.Solomon.UniquenessMaximal.not_isQuasisimple_of_le_comm hK (A := K)
     (fun x _ y hy => Subgroup.mem_center_iff.1 (hcen y hy) x) le_rfl
 
 theorem reflElt_mul_mem (hf : IsF3Form f) (hn : 4 ≤ n) (hKn : K.Normal)
@@ -374,7 +375,7 @@ theorem linearIndependent_of_norm_one {u w : Fin n → ZMod 3} (hu : f u u = 1) 
     by_contra ht
     exact F3.ne_zero_of_norm_one hw ((smul_eq_zero.1 hst).resolve_left ht)
   · exfalso
-    have hss := F3.mul_self_of_ne_zero hs
+    have hss := sign_sq hs
     have hu' : u = (-(s * t)) • w := by
       calc u = (s * s) • u := by rw [hss, one_smul]
         _ = s • (s • u + t • w) - (s * t) • w := by

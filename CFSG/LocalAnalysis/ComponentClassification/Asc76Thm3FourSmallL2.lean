@@ -6,6 +6,10 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Thm3FourTwo
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,28 +22,9 @@ open CFSG.LocalAnalysis.ComponentInitial
   (unique_field_nine_projective_linear_alternating_six_isomorphism)
 open scoped MatrixGroups
 
-theorem factorization_two_pow_mul {a m : ℕ} (hm : Odd m) : (2 ^ a * m).factorization 2 = a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact absurd hm (by decide)
-  rw [Nat.factorization_mul (pow_ne_zero a two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hm)
-      (even_iff_two_dvd.mpr h)), add_zero]
-
-theorem isSolvable_of_card_two_three {X : Type*} [Group X] [Finite X] {a b : ℕ}
-    (h : Nat.card X = 2 ^ a * 3 ^ b) : Group.IsSolvable X := by
-  have : Fintype X := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem a4_sq_mul : ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 →
-    a * b * (a * b) = 1 := by
-  decide
-
 @[expose] def a4V : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {σ | σ * σ = 1}
-  mul_mem' {a b} ha hb := a4_sq_mul a b ha hb
+  mul_mem' {a b} ha hb := SolMax.altFour_sq_mul a b ha hb
   one_mem' := mul_one 1
   inv_mem' {a} ha := by
     change a⁻¹ * a⁻¹ = 1
@@ -129,15 +114,15 @@ theorem psl2_overgroup {F : Type} [Field F] [Finite F] {p f : ℕ}
     rcases hpf with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · left
       rw [show 5 ^ 1 * ((5 ^ 1) ^ 2 - 1) / 2 = 2 ^ 2 * 15 by norm_num,
-        factorization_two_pow_mul (by decide)] at hd
+        factorization_two_pow_mul_odd (by decide)] at hd
       exact ⟨by norm_num, hd⟩
     · right
       rw [show 7 ^ 1 * ((7 ^ 1) ^ 2 - 1) / 2 = 2 ^ 3 * 21 by norm_num,
-        factorization_two_pow_mul (by decide)] at hd
+        factorization_two_pow_mul_odd (by decide)] at hd
       exact ⟨by norm_num, hd⟩
     · right
       rw [show 3 ^ 2 * ((3 ^ 2) ^ 2 - 1) / 2 = 2 ^ 3 * 45 by norm_num,
-        factorization_two_pow_mul (by decide)] at hd
+        factorization_two_pow_mul_odd (by decide)] at hd
       exact ⟨by norm_num, hd⟩
   clear hd hP hPH hcardX hIOP
   have h4 : 4 ∣ Nat.card H := by
@@ -271,13 +256,6 @@ theorem psl2_overgroup {F : Type} [Field F] [Finite F] {p f : ℕ}
 
 variable {X : Type} [Group X]
 
-theorem le_normalizer_of_conj {H V : Subgroup X}
-    (hV : ∀ h ∈ H, ∀ v ∈ V, h * v * h⁻¹ ∈ V) : H ≤ normalizer (V : Set X) := fun h hh =>
-  mem_normalizer_iff.mpr fun y => ⟨fun hy => hV h hh y hy, fun hy => by
-    have h1 := hV h⁻¹ (inv_mem hh) _ hy
-    have e : h⁻¹ * (h * y * h⁻¹) * h⁻¹⁻¹ = y := by group
-    rwa [e] at h1⟩
-
 theorem card_pullback {H : Subgroup X} {Y : Type*} [Group Y] (e : H ≃* Y) (V : Subgroup Y) :
     Nat.card ((V.comap e.toMonoidHom).map H.subtype) = Nat.card V := by
   rw [card_map_of_injective H.subtype_injective, comap_equiv_eq_map_symm',
@@ -361,7 +339,7 @@ theorem local_of_psl2 {F : Type} [Field F] [Finite F] {p f : ℕ}
       have hv'' : v * v = 1 := congrArg Subtype.val hv'
       calc h * v * h⁻¹ * (h * v * h⁻¹) = h * (v * v) * h⁻¹ := by group
         _ = 1 := by rw [hv'']; group
-    · refine isSolvable_of_card_two_three (a := 2) (b := 1) ?_
+    · refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 2) (b := 1) ?_
       rw [Nat.card_congr eHA.toEquiv, nat_card_alternatingGroup]
       simp [Nat.factorial]
   ·
@@ -458,7 +436,7 @@ theorem local_of_psl2 {F : Type} [Field F] [Finite F] {p f : ℕ}
     have hVR : V ⊔ R = R := hR.eq_of_le le_sup_right (sup_le hVK hRK) hVR2
     have hVR' : V = R := eq_of_le_of_card_ge (hVR ▸ le_sup_left) (by rw [hVcard, h4])
     refine ⟨hVR' ▸ hVn, ?_⟩
-    refine isSolvable_of_card_two_three (a := 3) (b := 1) ?_
+    refine QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 3) (b := 1) ?_
     rw [Nat.card_congr eHT.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
 

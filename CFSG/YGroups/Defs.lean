@@ -97,3 +97,20 @@ theorem closure_yGen (p q r : ℕ) :
   exact PresentedGroup.closure_range_of _
 
 end CFSG.YGroups
+
+end
+
+namespace CFSG.YGroups
+open CFSG.Certificates.CosetEnumeration
+
+public theorem lift_wordFG {G : Type*} [Group G] {n : ℕ} (f : Fin n → G) (w : List ℕ) :
+    FreeGroup.lift f (wordFG n w) = evalWord (fun c => if h : c < n then f ⟨c, h⟩ else 1) w := by
+  induction w with
+  | nil => simp [wordFG, evalWord]
+  | cons c w ih =>
+    simp only [wordFG, List.map_cons, List.prod_cons, map_mul] at ih ⊢
+    rw [ih, evalWord_cons]
+    congr 1
+    by_cases hc : c < n <;> simp [hc]
+
+end CFSG.YGroups

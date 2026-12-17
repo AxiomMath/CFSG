@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndL34Model
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitAssembly46e
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -18,7 +20,7 @@ theorem EndB.card_center_le_of_isSylowOf {P Q : Subgroup X} (hP : IsSylowOf 2 P 
     (hQ : IsSylowOf 2 Q ⊤) :
     Nat.card ↥(Q ⊓ centralizer (Q : Set X)) ≤ Nat.card ↥(P ⊓ centralizer (P : Set X)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, -, hk⟩ := GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf hP le_top hQ.isPGroup
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP le_top hQ.isPGroup
   set φ := (MulAut.conj k⁻¹).toMonoidHom with hφ
   have hφy : ∀ y, φ y = k⁻¹ * y * k := fun y => by
     rw [hφ, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
@@ -121,7 +123,7 @@ theorem conj_t_mem_of_relIndex_two (hs : Setting46e t L p f S w z V i j)
     rw [this]; group
   by_cases hvS : v ∈ S
   · exact Or.inl (htS v hvS)
-  · have hmem := inv_mul_mem_of_relIndex_two hSV hv₁U.1 hv hv₁S hvS
+  · have hmem := inv_mul_mem_of_not_mem hSV hv₁U.1 hv hv₁S hvS
     have : v * t * v⁻¹ = v₁ * t * v₁⁻¹ := by
       calc v * t * v⁻¹ = v₁ * ((v₁⁻¹ * v) * t * (v₁⁻¹ * v)⁻¹) * v₁⁻¹ := by group
         _ = v₁ * t * v₁⁻¹ := by rw [htS _ hmem]

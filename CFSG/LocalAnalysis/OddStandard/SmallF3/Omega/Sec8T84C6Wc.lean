@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec26
 public import CFSG.GH74.GLS.C3.Layer2.L5C7
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,12 +31,6 @@ private lemma exists_pow_ne_one_mul_self_eq_one {M : Type*} [Group M] {h : M}
   · have hexp : 2 ^ (Nat.find h2 - 1) * 2 = 2 ^ Nat.find h2 := by
       rw [← pow_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hpos.ne')]
     rw [← pow_two, ← pow_mul, hexp, hk0]
-
-private lemma mulAut_pow_apply_eq_self {E : Type*} [Group E] (h : MulAut E) {e : E}
-    (he : h e = e) (n : ℕ) : (h ^ n) e = e := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, he, ih]
 
 private lemma card_inf_centralizer_eq_card_fix {G : Type*} [Group G] {E : Subgroup G}
     {x : G} (hx : x ∈ Subgroup.normalizer (E : Set G)) :
@@ -105,7 +100,7 @@ private lemma card_inf_centralizer_le_of_not_mem_sup {G : Type} [Group G] [Finit
   have hle : Nat.card {e : ↥E // h e = e} ≤
       Nat.card {e : ↥E // (h ^ n) e = e} :=
     Finite.card_le_of_embedding
-      ⟨fun e => ⟨e.1, mulAut_pow_apply_eq_self h e.2 n⟩,
+      ⟨fun e => ⟨e.1, szh2_pow_apply_eq h e.2 n⟩,
         fun a b hab => Subtype.ext (congrArg (fun z => z.1) hab)⟩
   rw [hcard_cent]
   omega
@@ -145,7 +140,7 @@ private lemma relIndex_le_of_isElemAbelian {G : Type} [Group G] [Finite G]
         exact ⟨hker2 x hx.1 ⟨1, by simpa using hBel.2 x hx.2⟩, hx.2⟩
       · intro x hx
         exact ⟨Subgroup.mem_centralizer_iff.mpr (fun y hy =>
-          CFSG.OddStandard.Seitz77.L34.comm_of_isElemAbelian hE hy hx.1), hx.2⟩
+          LocalAnalysis.RankThreeTheoremC.parity_comm hE hy hx.1), hx.2⟩
     have hker_inf : E.normalizerMonoidHom.ker ⊓ B'N =
         (E ⊓ B').subgroupOf (Subgroup.normalizer (E : Set G)) := by
       rw [hker_eq]
@@ -239,7 +234,7 @@ theorem fusion_in_E {G : Type} [Group G] [Finite G] (E B : Subgroup G) (t : G)
     have h2 := hweak g⁻¹ h1
     simpa [CFSG.ComponentClassification.AschbacherTightEmbedding.rightConjugate] using h2
   have hburn := CFSG.GH74.GLS.C3.Layer2.L5.burnside_weak S E hS.isPGroup hSyl2 hES
-    (fun a ha b hb => CFSG.OddStandard.Seitz77.L34.comm_of_isElemAbelian hE.1 ha hb) hweak'
+    (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hE.1 ha hb) hweak'
   intro x hx y hy hxy
   obtain ⟨c, hc⟩ := isConj_iff.mp hxy
   have hcyx : c⁻¹ * y * c = x := by rw [← hc]; group

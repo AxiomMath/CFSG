@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42LnL5Inv
 public import CFSG.Quasithin.Background.F918T0
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -37,17 +38,6 @@ theorem Indep3.of_map {G H : Type*} [Group G] [Group H] (f : G →* H) {x y z : 
     fun h => h3 (by rw [h, map_one]), fun h => h12 (by rw [← map_mul, h, map_one]),
     fun h => h13 (by rw [← map_mul, h, map_one]), fun h => h23 (by rw [← map_mul, h, map_one]),
     fun h => h123 (by rw [← map_mul, ← map_mul, h, map_one])⟩
-
-theorem injective_five {X : Type*} {a b c d e : X} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
-    (hae : a ≠ e) (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hcd : c ≠ d) (hce : c ≠ e)
-    (hde : d ≠ e) : Function.Injective ![a, b, c, d, e] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> first
-    | exact hab hij | exact hab hij.symm | exact hac hij | exact hac hij.symm
-    | exact had hij | exact had hij.symm | exact hae hij | exact hae hij.symm
-    | exact hbc hij | exact hbc hij.symm | exact hbd hij | exact hbd hij.symm
-    | exact hbe hij | exact hbe hij.symm | exact hcd hij | exact hcd hij.symm
-    | exact hce hij | exact hce hij.symm | exact hde hij | exact hde hij.symm
 
 theorem Indep3.false_of_card_eq_four {X : Type*} [CommGroup X] (hX : ∀ x : X, x * x = 1)
     {H : Subgroup X} [Finite H] (hH : Nat.card H = 4) {u₁ u₂ u₃ : X}

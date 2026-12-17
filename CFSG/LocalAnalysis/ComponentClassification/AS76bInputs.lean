@@ -45,3 +45,69 @@ variable {G : Type*} [Group G]
       IsSimpleGroup (CFSG.generalizedFitting G)
 
 end CFSG.ComponentClassification.AS76b
+
+end
+
+namespace CFSG.ComponentClassification.Asc75T4
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+variable {G : Type*} [Group G]
+
+public theorem normalIn_le_normalizer {M X : Subgroup G} (h : NormalIn M X) :
+    X ≤ normalizer (M : Set G) :=
+  (normal_subgroupOf_iff_le_normalizer h.1).mp h.2
+
+end CFSG.ComponentClassification.Asc75T4
+
+namespace CFSG.ComponentClassification.Asc75T4
+open Subgroup
+open CFSG.ComponentClassification.AS76b
+open scoped MatrixGroups Pointwise commutatorElement
+variable {H : Type} [Group H] [Finite H]
+
+omit [Finite H] in
+public theorem oUpperTwoPrime_mono {X Z : Subgroup H} (h : X ≤ Z) :
+    oUpperTwoPrime X ≤ oUpperTwoPrime Z :=
+  closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
+
+end CFSG.ComponentClassification.Asc75T4
+
+namespace CFSG.ComponentClassification.AS76b
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ComponentClassification.AS81.oUpper_le' (X : Subgroup G) : oUpperTwoPrime X ≤ X :=
+  (closure_le _).mpr fun _ hx => hx.1
+
+end CFSG.ComponentClassification.AS76b
+
+namespace CFSG.ComponentClassification.AS76b
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem mem_oUpperTwoPrime {X : Subgroup G} {x : G} (hx : x ∈ X) {n : ℕ}
+    (hn : x ^ 2 ^ n = 1) : x ∈ oUpperTwoPrime X :=
+  subset_closure ⟨hx, n, hn⟩
+
+end CFSG.ComponentClassification.AS76b
+
+namespace CFSG.ComponentClassification.AS76b
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.ComponentClassification.Asc76X.oddCoreIn_le (K : Subgroup G) : oddCoreIn K ≤ K :=
+  map_subtype_le _
+
+end CFSG.ComponentClassification.AS76b
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ComponentClassification.AS76b
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {T : Type} [Group T]
+
+public theorem oUpperTwoPrime_idem (X : Subgroup T) : oUpperTwoPrime (oUpperTwoPrime X) = oUpperTwoPrime X :=
+  le_antisymm (Subgroup.closure_mono fun _ hx => ⟨ComponentClassification.AS81.oUpper_le' X hx.1, hx.2⟩)
+    ((Subgroup.closure_le _).mpr fun _ hx => Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

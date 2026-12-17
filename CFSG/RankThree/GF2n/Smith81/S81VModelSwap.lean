@@ -14,7 +14,7 @@ variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F} {a b : Fin 3 → Fin 
   (Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3))).permMatrix F
 
 omit [CharP F 2] in
-private theorem swapM_apply (p q : Fin 3 ⊕ Fin 3) :
+public theorem swapM_apply (p q : Fin 3 ⊕ Fin 3) :
     swapM F p q = if q = Equiv.swap (Sum.inl (0 : Fin 3)) (Sum.inr (0 : Fin 3)) p then 1 else 0 := by
   simp only [swapM, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
 

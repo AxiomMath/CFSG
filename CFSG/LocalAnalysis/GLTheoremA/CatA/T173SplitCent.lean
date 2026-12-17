@@ -55,7 +55,7 @@ theorem exists_eq_X_sub_C_of_mem_primaryFactors {p : ℕ} (hp : p.Prime) (hpq : 
     simp
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_weight_of_mem_primaryFactors_aux1 {m : ℕ} {e f : Fin m → V}
+public theorem exists_weight_of_mem_primaryFactors_aux1 {m : ℕ} {e f : Fin m → V}
     (hef : IsHypFamily Q e f) {c : Fin m → Fˣ} {d : V ≃ₗ[F] V} (hd : IsHypDiag Q e f c d)
     (v : V) (j : Fin m) :
     QuadraticMap.polar Q (d v) (f j) = QuadraticMap.polar Q v (f j) * (c j : F) := by
@@ -91,7 +91,7 @@ private theorem exists_weight_of_mem_primaryFactors_aux1 {m : ℕ} {e f : Fin m 
     rw [h1, h2, mul_one, mul_zero, add_zero]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_weight_of_mem_primaryFactors_aux2 {m : ℕ} {e f : Fin m → V}
+public theorem exists_weight_of_mem_primaryFactors_aux2 {m : ℕ} {e f : Fin m → V}
     (hef : IsHypFamily Q e f) {c : Fin m → Fˣ} {d : V ≃ₗ[F] V} (hd : IsHypDiag Q e f c d)
     (v : V) (j : Fin m) :
     QuadraticMap.polar Q (d v) (e j) = QuadraticMap.polar Q v (e j) * (((c j)⁻¹ : Fˣ) : F) := by
@@ -176,20 +176,6 @@ theorem exists_weight_of_mem_primaryFactors (_hQ : (QuadraticMap.polarBilin Q).N
   · exact hv0 h2
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem finrank_fixedSpace_of_weightOne_aux1 {m : ℕ} {e f : Fin m → V}
-    (hef : IsHypFamily Q e f) {c : Fin m → Fˣ} {d : V ≃ₗ[F] V} (hd : IsHypDiag Q e f c d)
-    (v : V) (j : Fin m) :
-    QuadraticMap.polar Q (d v) (f j) = QuadraticMap.polar Q v (f j) * (c j : F) :=
-  exists_weight_of_mem_primaryFactors_aux1 hef hd v j
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem finrank_fixedSpace_of_weightOne_aux2 {m : ℕ} {e f : Fin m → V}
-    (hef : IsHypFamily Q e f) {c : Fin m → Fˣ} {d : V ≃ₗ[F] V} (hd : IsHypDiag Q e f c d)
-    (v : V) (j : Fin m) :
-    QuadraticMap.polar Q (d v) (e j) = QuadraticMap.polar Q v (e j) * (((c j)⁻¹ : Fˣ) : F) :=
-  exists_weight_of_mem_primaryFactors_aux2 hef hd v j
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem finrank_fixedSpace_of_weightOne_aux3 {m : ℕ} {e f : Fin m → V}
     (hef : IsHypFamily Q e f) {c : Fin m → Fˣ} {d : V ≃ₗ[F] V} (hd : IsHypDiag Q e f c d)
     {j : Fin m} (hcj : c j ≠ 1) (_hc1 : ∀ i, i ≠ j → c i = 1) :
@@ -201,7 +187,7 @@ private theorem finrank_fixedSpace_of_weightOne_aux3 {m : ℕ} {e f : Fin m → 
   constructor
   · have h1 : QuadraticMap.polar Q (e j) v = 0 := by
       rw [QuadraticMap.polar_comm Q (e j) v]
-      have h := finrank_fixedSpace_of_weightOne_aux2 hef hd v j
+      have h := exists_weight_of_mem_primaryFactors_aux2 hef hd v j
       rw [hv] at h
       have hne : (((c j)⁻¹ : Fˣ) : F) ≠ 1 := fun hc => hcj (by
         have h1 : (c j)⁻¹ = 1 := Units.ext hc
@@ -212,7 +198,7 @@ private theorem finrank_fixedSpace_of_weightOne_aux3 {m : ℕ} {e f : Fin m → 
     exact h1
   · have h3 : QuadraticMap.polar Q (f j) v = 0 := by
       rw [QuadraticMap.polar_comm Q (f j) v]
-      have h := finrank_fixedSpace_of_weightOne_aux1 hef hd v j
+      have h := exists_weight_of_mem_primaryFactors_aux1 hef hd v j
       rw [hv] at h
       have hne : ((c j : Fˣ) : F) ≠ 1 := fun hc => hcj (Units.ext hc)
       have h2 : QuadraticMap.polar Q v (f j) * ((c j : F) - 1) = 0 := by

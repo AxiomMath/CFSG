@@ -4,6 +4,7 @@ import CFSG.ClassicalInvolution.Phan.PhanS9A1Act
 import CFSG.ClassicalInvolution.Phan.PhanS9B2Rot
 public import CFSG.ClassicalInvolution.Phan.PhanS12Close
 public import CFSG.ClassicalInvolution.Phan.PhanS7Def
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -65,7 +66,7 @@ theorem extK_La1_vE2_l23 (A : SL(2, F)) (X Y : K)
       ((2 : K)⁻¹ * (X - Y)) • vE2 D + ((2 : K)⁻¹ * (X + Y)) • vE3 D := by
   subst hX hY
   rw [HA1.extK_La1_vE2]
-  exact mk7_l23 D (HA1.two_ne_zero_K (K := K) h2) _ _
+  exact mk7_l23 D (CFSG.two_ne_zero_of (K := K) h2) _ _
 
 theorem extK_La1_vE3_l23 (A : SL(2, F)) (X Y : K)
     (hX : X = algebraMap F K (A 0 0) + 2 * algebraMap F K (A 0 1) * D.θ)
@@ -74,7 +75,7 @@ theorem extK_La1_vE3_l23 (A : SL(2, F)) (X Y : K)
       ((2 : K)⁻¹ * (X - Y)) • vE2 D + ((2 : K)⁻¹ * (X + Y)) • vE3 D := by
   subst hX hY
   rw [HA1.extK_La1_vE3]
-  exact mk7_l23 D (HA1.two_ne_zero_K (K := K) h2) _ _
+  exact mk7_l23 D (CFSG.two_ne_zero_of (K := K) h2) _ _
 
 theorem det_l23 (a b c d θ X Y X' Y' : K) (h2K : (2 : K) ≠ 0) (hθ : θ ^ 2 = -1)
     (hd : a * d - b * c = 1) (hX : X = a - 2 * b * θ) (hY : Y = -d - c * θ / 2)
@@ -90,7 +91,7 @@ theorem piDetOne_of_La1 (A : SL(2, F)) {g : spinGroup (quadOdd 3 F)}
     (hg : spinAction (quadOdd 3 F) g = La1 h2 A) : PiDetOne D g := by
   have hx : ∀ x : W7 K, actK g x = extK (La1 h2 A).toLinearMap x := fun x => by
     simp [actK, hg]
-  have h2K := HA1.two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   have hdA : A 0 0 * A 1 1 - A 0 1 * A 1 0 = 1 := by
     have := A.2
     rwa [Matrix.det_fin_two] at this

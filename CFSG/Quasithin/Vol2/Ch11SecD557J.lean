@@ -22,7 +22,7 @@ noncomputable def autOnHom (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
 
 theorem autOnHom_apply (hLW : L ≤ Subgroup.normalizer (W : Set G)) (l : ↥L) (w : ↥W) :
     (((autOnHom hLW l : ↥(autOn L W)) : MulAut ↥W) w : G) = (l : G) * w * (l : G)⁻¹ :=
-  conjAct_coe_apply W _ w
+  AutOn.coe_conjAct_apply W _ w
 
 theorem autOnHom_surjective (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
     Function.Surjective (autOnHom hLW) := by
@@ -75,7 +75,7 @@ theorem binaryNaturalSL_autOn (hn : 0 < n) (D : NatData3 n L K V V₁) [IsMulCom
   · rintro ⟨_, x, hx, rfl⟩ u hu
     rw [Subgroup.mem_subgroupOf] at hu ⊢
     show ((conjAct W x u : ↥W) : G) ∈ V
-    rw [conjAct_coe_apply]
+    rw [AutOn.coe_conjAct_apply]
     exact (Subgroup.mem_normalizer_iff.mp (D.hnorm hx) u).mp hu
   · intro h z hz
     rw [Subgroup.mem_bot] at hz ⊢
@@ -102,7 +102,7 @@ theorem binaryNaturalSL_autOn (hn : 0 < n) (D : NatData3 n L K V V₁) [IsMulCom
         Subgroup.mem_subgroupOf.mp hu⟩ : ↥V) =
         conjAct V ⟨l, D.hnorm l.2⟩ ⟨((u : ↥W) : G), Subgroup.mem_subgroupOf.mp u.2⟩ := by
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       show (((π γ : ↥(autOn L W)) : MulAut ↥W) (u : ↥W) : G) = _
       rw [hπl, autOnHom_apply]
     rw [hf, hf, hconj, D.equiv l, natAct3_apply, hl]

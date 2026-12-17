@@ -142,7 +142,7 @@ theorem g112A2OpenConcl6U33_holds : G112A2OpenConcl6U33 := by
   intro V _ _ _ B Γ v₁ W X X₀ hyp h6
   obtain ⟨-, φ, π, hsurj, hker, hint⟩ := h6
   refine z6_core B Γ v₁ W X X₀ hyp
-    ⁅CFSG.Open.quasithinG2 (ZMod 2), CFSG.Open.quasithinG2 (ZMod 2)⁆ z6_commutator_le_G2 φ π
+    ⁅CFSG.Open.quasithinG2 (ZMod 2), CFSG.Open.quasithinG2 (ZMod 2)⁆ CFSG.Quasithin.H13.VolI.g2Derived_two_le φ π
     hsurj hker hint ?_
   intro u h1 h2
   obtain ⟨p, hp, hsu⟩ := z6_F5 u h1 h2

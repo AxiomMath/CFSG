@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem16A8Zv
 public import CFSG.Quasithin.Background.C1PackS15212A
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.Quasithin.Vol2.Ch12Sec2Wired
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -18,39 +21,6 @@ namespace Lem16A8
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_pow_mul_eq {L : Subgroup G} {t l : G} (ht : t ∈ Subgroup.normalizer (L : Set G))
-    (hl : l ∈ L) : ∀ n : ℕ, ∃ l' ∈ L, (t * l) ^ n = t ^ n * l' := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have h1 : t⁻¹ * l' * t ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) l').mp hl'
-      simpa using this
-    refine ⟨(t⁻¹ * l' * t) * l, L.mul_mem h1 hl, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-omit [Finite G] in
-theorem mem_of_odd_of_mem_sup {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) {x : G} (hx : x ∈ L ⊔ T)
-    (hodd : Odd (orderOf x)) : x ∈ L := by
-  have hx' : x ∈ ((T ⊔ L : Subgroup G) : Set G) := by
-    rw [sup_comm]
-    exact hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T L hTL] at hx'
-  obtain ⟨t, htT, l, hl, rfl⟩ := hx'
-  obtain ⟨k, hk⟩ := hT ⟨t, htT⟩
-  have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨l', hl', h⟩ := exists_pow_mul_eq (hTL htT) hl (2 ^ k)
-  have hmem : (t * l) ^ 2 ^ k ∈ L := by
-    rw [h, hk', one_mul]
-    exact hl'
-  exact B6.mem_of_pow_mem_of_coprime hmem
-    (Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd))
-
 theorem le_sup_of_sylow {L T C S : Subgroup G} (hT : IsPGroup 2 ↥T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hS : IsSylowTwoOf S C) (hST : S ≤ T)
     (hTC : ∀ t ∈ T, ∃ l ∈ L, t * l ∈ C) : T ≤ L ⊔ S := by
@@ -61,7 +31,7 @@ theorem le_sup_of_sylow {L T C S : Subgroup G} (hT : IsPGroup 2 ↥T)
   have hOL : oTwoUpper X ≤ L := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hxX, hodd⟩
-    exact mem_of_odd_of_mem_sup hT hTL hxX.1 hodd
+    exact odd_mem_of_sup hT hTL hxX.1 hodd
   have hXLS : X ≤ L ⊔ S := hXeq ▸ sup_le_sup hOL le_rfl
   intro t ht
   obtain ⟨l, hl, htl⟩ := hTC t ht
@@ -71,24 +41,12 @@ theorem le_sup_of_sylow {L T C S : Subgroup G} (hT : IsPGroup 2 ↥T)
   rw [e]
   exact Subgroup.mul_mem _ (hXLS htlX) (le_sup_left (b := S) (L.inv_mem hl))
 
-omit [Finite G] in
-theorem quasithinIsMaxTwoLocal_conj {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) (g : G) :
-    quasithinIsMaxTwoLocal (M.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨IsTwoLocal.map_equiv hM.1 (MulAut.conj g), fun H hH hle => ?_⟩
-  have h1 : IsTwoLocal (H.map (MulAut.conj g).symm.toMonoidHom) :=
-    IsTwoLocal.map_equiv hH (MulAut.conj g).symm
-  have h2 : M ≤ H.map (MulAut.conj g).symm.toMonoidHom := by
-    have := Subgroup.map_mono (f := (MulAut.conj g).symm.toMonoidHom) hle
-    rwa [map_equiv_symm_map_equiv] at this
-  have h3 := hM.2 _ h1 h2
-  rw [← h3, map_equiv_map_equiv_symm]
-
 theorem mem_of_map_conj_eq {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) {g : G}
     (hg : M.map (MulAut.conj g).toMonoidHom = M) : g ∈ M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP1, hP2, hPM⟩ := hM.1
   have hPO : P ≤ pCoreOf 2 M := by
-    refine le_pCoreOf_of_normalizes ?_ ?_ hP2
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' ?_ ?_ hP2
     · rw [hPM]
       exact Subgroup.le_normalizer
     · rw [hPM]
@@ -232,7 +190,7 @@ theorem lem12216CoreEight_of_zv (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
     set a : ↥V := ⟨v, hvV⟩ with ha
     set h₀ : MulAut ↥V := A4.actionOn V T hTV ⟨t⁻¹, T.inv_mem ht⟩ with hh₀
     have hh₀A : h₀ ∈ autOn T V := (A4.mem_autOn_iff hTV).mpr ⟨_, rfl⟩
-    have hh₀N := Lem16.autOn_le_normalizer_of_le hLV hTV hyp.normalizes hh₀A
+    have hh₀N := autOn_le_normalizer hLV hTV hyp.normalizes hh₀A
     have hcard := Lem16.card_orbitIn_apply hh₀N a
     have hw : ((h₀ a : ↥V) : G) = t⁻¹ * v * t := by
       rw [hh₀, A4.actionOn_apply_coe, inv_inv]
@@ -332,7 +290,7 @@ theorem lem12216CoreEight_of_zv (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
       refine ⟨g⁻¹ * y * g, hCx h1, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
-    have heq := huniq M' (quasithinIsMaxTwoLocal_conj hMmax g) hLTM'
+    have heq := huniq M' (quasithinIsMaxTwoLocal_map_conj hMmax g) hLTM'
     exact mem_of_map_conj_eq hMmax heq
   have hZvsub : ∀ x ∈ Zv, ∃ c ∈ C, ∃ b ∈ ZL, x = c * b := by
     rintro x ⟨hxT, hxc, hx2⟩

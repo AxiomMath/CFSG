@@ -23,7 +23,7 @@ variable {D : Data G} {L D₃ Y H : Subgroup G}
 
 theorem card_bar2_opp_dvd_card_xbar9 (S : SliceCore D L D₃ Y H) :
     Nat.card (Bar2 (Opp 3 Y)) ∣ Nat.card (xbar9 Y H) := by
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   have hle : F09.img9 H (Opp 3 Y) ≤ F09.img9 H (F09.L9 Y H) :=
     Subgroup.map_mono fun y hy => F09.opp_le_L9 Y H hy
   obtain ⟨e⟩ := CFSG.nonempty_quotient_pCore_equiv_of_surjective_of_isPGroup_ker (toImg9 hXH)
@@ -34,8 +34,8 @@ theorem card_bar2_opp_dvd_card_xbar9 (S : SliceCore D L D₃ Y H) :
   exact Dvd.intro _ rfl
 
 theorem xbar9_le_wbar9 (S : SliceCore D L D₃ Y H) : xbar9 Y H ≤ wbar9 D Y H := by
-  have hXM : Opp 3 Y ≤ H ⊓ D.M := le_inf ((opp_le 3 Y).trans S.Y_le_H)
-    ((opp_le 3 Y).trans S.Y_le_M)
+  have hXM : Opp 3 Y ≤ H ⊓ D.M := le_inf ((F09.opp_le_self 3 Y).trans S.Y_le_H)
+    ((F09.opp_le_self 3 Y).trans S.Y_le_M)
   have hle : F09.img9 H (Opp 3 Y) ≤ F09.img9 H (H ⊓ D.M) :=
     Subgroup.map_mono fun y hy => hXM hy
   exact fun z hz => Subgroup.mem_subgroupOf.2 (hle (Subgroup.mem_subgroupOf.1 hz))

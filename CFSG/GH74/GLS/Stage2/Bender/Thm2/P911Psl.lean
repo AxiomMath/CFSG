@@ -10,6 +10,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Glue
 public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -173,7 +176,7 @@ theorem oddCoreCyclic_psl {p f : ℕ} [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) 
   have : CharP K p := charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
   have hK : ringChar K ≠ 2 := by rw [ringChar.eq K p]; exact hp2
   have hinj : Function.Injective (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)) :=
-    conj_injective_of_center_eq_bot (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn)
+    conj_inj_of_center_bot (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn)
   have hψ : Function.Injective B.subtype := Subtype.val_injective
   have hInn : (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range ≤
       B.subtype.range := by

@@ -108,3 +108,18 @@ theorem elemAbelian_barX {G : Type*} [Group G] [Finite G] {p : ℕ} (_hp : p.Pri
   isElemAbelian_barX hE
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13c
+
+public theorem isLThreeFour_quotient_center_of_SL {X : Type} [Group X] (h : IsSLThreeFour X) :
+    IsLThreeFour (X ⧸ Subgroup.center X) := by
+  obtain ⟨F, _, _, hcard, ⟨e⟩⟩ := h
+  have e₁ : X ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
+    e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm
+  exact ⟨F, inferInstance, inferInstance, hcard,
+    ⟨(QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)).trans
+      (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F)⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Sec13c

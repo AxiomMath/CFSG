@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ClassicalThreeLeaves
 public import CFSG.LieType.SeitzGeneration.OrthManyParabolic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -89,7 +90,7 @@ theorem seitzInnerThreeOrthogonal_of_master (h : OrthMasterThree) :
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv hq
       hr3
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -113,14 +114,14 @@ theorem seitzInnerThreeOrthogonal_of_master (h : OrthMasterThree) :
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthogonalOddPlanes_three_of_master h r _ hr3
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') h2 E₁ hE₁ hcard₁
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') h2 E₁ hE₁ hcard₁
   ·
     have hq' : 3 ≠ q.p := by simpa using hpd
     have hr4 : 4 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1)
     let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -134,7 +135,7 @@ theorem seitzInnerThreeOrthogonal_of_master (h : OrthMasterThree) :
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthogonalPlusPlanes_three_of_master h r _ hr4
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') E₁ hE₁ hcard₁
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') E₁ hE₁ hcard₁
   ·
     have hq' : 3 ≠ q.p := by simpa using hpd
     have hr4 : 4 ≤ r := ((TauCeti.LieTypeIndex.inStandardRange_iff _).1
@@ -143,7 +144,7 @@ theorem seitzInnerThreeOrthogonal_of_master (h : OrthMasterThree) :
       CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
         r q hv
     have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
         q.p ^ q.exponent := by
       rw [card_fixedField_eq]
@@ -157,6 +158,6 @@ theorem seitzInnerThreeOrthogonal_of_master (h : OrthMasterThree) :
     refine planeGen_of_inner_model hinj e ?_ hE hc hinner
     intro E₁ hE₁ hcard₁
     exact orthogonalMinusPlanes_three_of_master h r _ b c hr4 hirr
-      (by rw [hcard]; exact not_dvd_pow_of_ne hp q.prime_p hq') E₁ hE₁ hcard₁
+      (by rw [hcard]; exact pn_pow hp q.prime_p hq') E₁ hE₁ hcard₁
 
 end CFSG.LieType.SeitzGeneration

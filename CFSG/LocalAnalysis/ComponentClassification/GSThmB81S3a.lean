@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S9d
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -107,7 +108,7 @@ theorem comm_b_mem_oddCoreIn {r : H} (hr : r ∈ coreActionKernel h.J)
       _ = d.b⁻¹ * (d.b * d.z) * (r⁻¹ * d.z⁻¹ * r) := by rw [h1]
       _ = d.z * (d.z⁻¹ * r⁻¹ * d.z * r)⁻¹ * d.z⁻¹ := by group
   rw [h2]
-  exact (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.J
+  exact (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic h.J
     (pPrimeCore 2 ↥h.J) (le_normalizer d.z_mem_J)) _).mp (inv_mem hz)
 
 theorem exists_four_of_le_kernel {Q₀ : Subgroup H} (hQ₀ : IsPGroup 2 Q₀)
@@ -140,7 +141,7 @@ theorem exists_four_of_le_kernel {Q₀ : Subgroup H} (hQ₀ : IsPGroup 2 Q₀)
   obtain ⟨g, hgY, hgR⟩ := exists_conjugate_le_of_sylow (P_sylow_Y9 H₁)
     (hRK.trans inf_le_left) hR2
   have hconj : ∀ r ∈ R, g⁻¹ * r * g ∈ h.P := fun r hr => hgR (by
-    rw [mem_conjugate_iff, show g * (g⁻¹ * r * g) * g⁻¹ = r by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * r * g) * g⁻¹ = r by group]
     exact hr)
   have hga1 := mem_centralizer_singleton_iff.mp (mem_inf.mp hgY).1
   have hga : g⁻¹ * h.a * g = h.a := by rw [mul_assoc, ← hga1, inv_mul_cancel_left]
@@ -203,7 +204,7 @@ theorem exists_four_of_le_kernel {Q₀ : Subgroup H} (hQ₀ : IsPGroup 2 Q₀)
       _ = h.a * (k * d.b * k⁻¹) := by rw [hka]
   · intro w hw
     have h1 : k⁻¹ * w * k ∈ R := hkQ (by
-      rw [mem_conjugate_iff, show k * (k⁻¹ * w * k) * k⁻¹ = w by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show k * (k⁻¹ * w * k) * k⁻¹ = w by group]
       exact hw)
     have hw' : w = k * (k⁻¹ * w * k) * k⁻¹ := by group
     rcases hRsub _ h1 with h2 | h2 | h2 | h2 <;> rw [hw', h2]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinTransport
 public import CFSG.LocalAnalysis.ComponentClassification.PComponentCentralizers
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.ComponentClassification.CatalogueBPrimeJoin
 open CFSG CFSG.LocalCores
 
 variable {G : Type*} [Group G]
-
-theorem subgroupOf_isSubnormal_of_le {L C A : Subgroup G} (hCA : C ≤ A)
-    (h : (L.subgroupOf A).IsSubnormal) : (L.subgroupOf C).IsSubnormal := by
-  have h1 : ((L.subgroupOf A).subgroupOf (C.subgroupOf A)).IsSubnormal := h.subgroupOf
-  have hcomap : L.subgroupOf C = ((L.subgroupOf A).subgroupOf (C.subgroupOf A)).comap
-      (Subgroup.subgroupOfEquivOfLe hCA).symm.toMonoidHom := by
-    ext x
-    rfl
-  rw [hcomap]
-  exact h1.comap _
 
 theorem subgroupOf_isSubnormal_iff {L C A : Subgroup G} (hLC : L ≤ C) (hCA : C ≤ A)
     (hC : (C.subgroupOf A).IsSubnormal) :
@@ -33,27 +25,6 @@ theorem subgroupOf_isSubnormal_iff {L C A : Subgroup G} (hLC : L ≤ C) (hCA : C
     rw [hcomap]
     exact h.comap _
   exact Subgroup.IsSubnormal.trans (fun x hx => hLC hx) h1 hC
-
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have hfwd : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hw : g⁻¹ * v * g⁻¹⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) v).1 hv
-    have hwc := Subgroup.mem_centralizer_iff.1 hc _ hw
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g⁻¹⁻¹) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g⁻¹⁻¹)) * g⁻¹ := by rw [hwc]
-      _ = g * c * g⁻¹ * v := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨hfwd g hg c, fun hc => ?_⟩
-  have h := hfwd g⁻¹ (inv_mem hg) _ hc
-  have e : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
-  rwa [e] at h
 
 variable [Finite G] {p : ℕ} [Fact p.Prime]
 
@@ -111,7 +82,7 @@ theorem pComponent_iff_centralizer_of_le_normalizer {V A : Subgroup G} (hVp : Is
         IsPComponent p (L.subgroupOf (Subgroup.centralizer (V : Set G)))) := by
   have hCn : ((Subgroup.centralizer (V : Set G)).subgroupOf A).IsSubnormal :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hCA).2
-      (hAN.trans (normalizer_le_normalizer_centralizer V))).isSubnormal
+      (hAN.trans (normalizer_le_centralizer_normalizer V))).isSubnormal
   constructor
   · rintro ⟨hLA, hL⟩
     have hVAn : (V.subgroupOf A).Normal :=
@@ -185,3 +156,26 @@ theorem central_two_enlargement_normalizer_badTwo {S Z : Subgroup G} (hS : IsPGr
   · exact (central_p_enlargement_normalizer_components hS hZ hZp L).2 ⟨hL, hLc⟩
 
 end CFSG.ComponentClassification.CatalogueBPrimeJoin
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.HeDB
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem not_odd_card {C J : Subgroup G} (hJC : J ≤ C) (hJ : IsPComponent 2 (J.subgroupOf C)) :
+    ¬ Odd (Nat.card J) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  intro hodd
+  obtain ⟨-, -, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J C hJC).mp hJ
+  have htop : pPrimeCore 2 ↥J = ⊤ := by
+    refine eq_top_iff.mpr (le_sSup (s := {K : Subgroup ↥J | K.Normal ∧
+      Nat.Coprime 2 (Nat.card K)}) ⟨inferInstance, ?_⟩)
+    rw [card_top]
+    exact Nat.coprime_two_left.mpr hodd
+  have hnt := LocalCores.isQuasisimple_nontrivial hq
+  have : Subsingleton (↥J ⧸ pPrimeCore 2 ↥J) := QuotientGroup.subsingleton_iff.mpr htop
+  exact false_of_nontrivial_of_subsingleton (↥J ⧸ pPrimeCore 2 ↥J)
+
+end CFSG.ComponentClassification.GrSLit.HeDB

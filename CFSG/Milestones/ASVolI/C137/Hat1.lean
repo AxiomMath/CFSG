@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.SmithC27OTwoZ
 public import CFSG.Milestones.ASVolI.C137.A6Out
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.H13.GoldschmidtC137H6Str
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -27,19 +30,13 @@ theorem burnsideC137_le_blockU [Finite G] {X V L : Subgroup G} (hred : IsTwoRedu
   have hVX : V ≤ X := (le_pCoreOf_of_reduced hred).trans (pCoreOf_le 2 X)
   have hUL : ⁅V, L⁆ ≤ L := Subgroup.le_normalizer_iff_commutator_le_right.mp (hVX.trans hn)
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hred.2.1 hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hred.2.1 hg) (hn hg)
   have hUV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp (hLX.trans hred.2.1)
   have hU2 : IsPGroup 2 ↥⁅V, L⁆ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hUV hred.2.2.1)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hUV hred.2.2.1)
   have hUQ : ⁅V, L⁆ ≤ pCoreOf 2 L := le_pCoreOf_of_le_normalizer 2 hUL (hLX.trans hXU) hU2
   rw [← hUU]
   exact Subgroup.commutator_mono hUQ le_rfl
-
-theorem burnsideC137_relIndex_pCoreOf (L : Subgroup G) :
-    (pCoreOf 2 L).relIndex L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  have hR : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L :=
-    Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective L) _
-  rw [Subgroup.relIndex, hR, Subgroup.index_eq_card]
 
 theorem burnsideC137_card_autI_of_hatBlock [Finite G] {X V L : Subgroup G}
     (hred : IsTwoReducedIn X V) (hLX : L ≤ X) (hn : X ≤ normalizer (L : Set G))
@@ -47,7 +44,7 @@ theorem burnsideC137_card_autI_of_hatBlock [Finite G] {X V L : Subgroup G}
     (hB : IsHatA6Block L) :
     Nat.card ↥(autI hU L) = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hred.2.1 hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hred.2.1 hg) (hn hg)
   have hLU : L ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := hLX.trans hXU
   have hle := burnsideC137_le_blockU hred hLX hn hUU
   have heq : ⁅V, L⁆ = blockU L :=
@@ -56,8 +53,8 @@ theorem burnsideC137_card_autI_of_hatBlock [Finite G] {X V L : Subgroup G}
     rw [heq]
     exact hB.2.2.2
   have h1 : Nat.card ↥(autI hU L) = (L ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G)).relIndex L :=
-    card_autOn_eq_relIndex hLU
-  rw [h1, hcent, burnsideC137_relIndex_pCoreOf]
+    AutOn.card_autOn_eq_relIndex hLU
+  rw [h1, hcent, S15223P4.B.relIndex_pCoreOf_eq_card_quot]
 
 theorem burnsideC137_fixV_eq_bot {W : Type} [CommGroup W] (hsq : ∀ w : W, w ^ 2 = 1)
     {H : Subgroup (MulAut W)} (hcomm : commV H = ⊤)
@@ -188,10 +185,6 @@ theorem burnsideC137_o2Z_le_of_maximal [Finite G] {X T L M : Subgroup G}
     exact M.mul_mem (hLM hl) (hTM ht)
   exact hMX.not_ge hXM
 
-theorem burnsideC137_card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem burnsideC137_not_o2Z_le [Finite G] {X T L P M : Subgroup G} (hT : IsSylowTwoOf T X)
     (hprod : ∀ x ∈ X, ∃ l ∈ L, ∃ t ∈ T, x = l * t) (hL : L ∈ cComp X)
     (hH : IsHat (↥L ⧸ CFSG.pCore 2 ↥L) ↥(alternatingGroup (Fin 6)))
@@ -296,7 +289,7 @@ theorem burnsideC137_not_o2Z_le [Finite G] {X T L P M : Subgroup G} (hT : IsSylo
     have h2 : orderOf (⟨x, hxL⟩ : ↥L) = orderOf x := Subgroup.orderOf_mk x hxL
     exact Odd.of_dvd_nat hxo (h2 ▸ h1)
   have hcardP : Nat.card ↥(PL.map ψ) * (PL.map ψ).index = 360 := by
-    rw [Subgroup.card_mul_index, burnsideC137_card_alt6]
+    rw [Subgroup.card_mul_index, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hb5 : (ML.map ψ).index ≤ 5 := by
     by_contra h6
     push Not at h6
@@ -386,7 +379,7 @@ theorem burnsideC137_concl5_of_le [Finite G] {X T L P V U : Subgroup G} (hV : Is
     rw [Subgroup.mem_normalizer_iff]
     intro y
     have h1 := Subgroup.mem_normalizer_iff.1 (hXU hx) y
-    have h2 := Subgroup.mem_normalizer_iff.1 (burnsideC137_mem_normalizer_centralizer (hXL hx)) y
+    have h2 := Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hXL hx)) y
     simp only [Subgroup.mem_inf]
     rw [h1, h2]
   obtain ⟨f, hfs, hfk, hfaith, hX, hX'⟩ := burnsideC137_s6Marking hk N hXeq
@@ -431,7 +424,7 @@ theorem burnsideC137_concl5_of_le [Finite G] {X T L P V U : Subgroup G} (hV : Is
       norm_num at hidx
   have hAV : Nat.card ↥(autOn A V) = Nat.card ↥(autOn A U) := by
     have hAX : A ≤ X := hA.1.trans hTX
-    rw [card_autOn_eq_relIndex (hAX.trans hXV), card_autOn_eq_relIndex (hAX.trans hXU)]
+    rw [AutOn.card_autOn_eq_relIndex (hAX.trans hXV), AutOn.card_autOn_eq_relIndex (hAX.trans hXU)]
     have hAC : A ⊓ centralizer (U : Set G) = A ⊓ centralizer (V : Set G) := by
       have h1 : A ⊓ (X ⊓ centralizer (U : Set G)) = A ⊓ (X ⊓ centralizer (V : Set G)) := by
         rw [hC]

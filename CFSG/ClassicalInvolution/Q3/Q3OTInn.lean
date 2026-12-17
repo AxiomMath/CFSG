@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3NMClass
 public import CFSG.ClassicalInvolution.Q3.Q3NMTwin
 public import CFSG.ClassicalInvolution.Q3.Q3OTKlein
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerAbs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,26 +27,9 @@ theorem innL_coe (L : Subgroup H) (t : ↥L) :
   ext y
   rfl
 
-theorem conj_eq_one_iff_mem_center {X : Type} [Group X] (t : X) :
-    MulAut.conj t = 1 ↔ t ∈ Subgroup.center X := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut X => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * t = (t * g * t⁻¹) * t := by rw [this]
-      _ = t * g := by group
-  · intro h
-    ext g
-    have := Subgroup.mem_center_iff.mp h g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc t * g * t⁻¹ = g * t * t⁻¹ := by rw [this]
-      _ = g := by group
-
 theorem innL_eq_one_iff (L : Subgroup H) (t : ↥L) :
     innL L t = 1 ↔ t ∈ Subgroup.center ↥L := by
-  rw [Subtype.ext_iff, innL_coe, Subgroup.coe_one, conj_eq_one_iff_mem_center]
+  rw [Subtype.ext_iff, innL_coe, Subgroup.coe_one, mulAut_conj_eq_one_iff]
 
 @[expose] noncomputable def innHom (L : Subgroup H) :
     (↥L ⧸ Subgroup.center ↥L) →* ↥(inducedAutOn L) :=
@@ -215,7 +201,7 @@ theorem alphaOf_klein_outer_good3 (L : Subgroup H) {y b : ↥(inducedAutOn L)} (
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hab.symm, hbI⟩
   refine alphaOf_eq_bot_of_cover I (a₀ := b) ?_ hbB hb1 hb0
   intro a ha ha1
-  rcases CFSG.ClassicalInvolution.ModelFacts.Orth15.klein_mem_closure hy2 hb2 hyb ha with
+  rcases mem_closure_pair_of_comm hy2 hb2 hyb ha with
     h | h | h | h
   · exact absurd h ha1
   · rw [h]

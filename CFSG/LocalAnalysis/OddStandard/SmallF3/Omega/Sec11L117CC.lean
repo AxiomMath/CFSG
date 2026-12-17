@@ -57,7 +57,7 @@ theorem sec11_W_norm [Finite G] {t : G} {L S : Subgroup G} {z : G} {K1 K2 T R : 
     (hctx : Sec11Ctx G t L S z K1 K2 T R) :
     ∀ g ∈ T, ∀ w ∈ secCTQ K1 K2 T ⊔ secQ K1 K2, g * w * g⁻¹ ∈ secCTQ K1 K2 T ⊔ secQ K1 K2 := by
   intro g hg w hw
-  obtain ⟨c, hc, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute sec11_C_Q hw
+  obtain ⟨c, hc, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp sec11_C_Q hw
   have hCnorm : g * c * g⁻¹ ∈ secCTQ K1 K2 T := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_centralizer_iff.mpr (fun q' hq' => ?_), ?_⟩
     · have hq'' : g⁻¹ * q' * g ∈ secQ K1 K2 := by

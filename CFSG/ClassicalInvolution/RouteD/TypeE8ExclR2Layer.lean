@@ -1,6 +1,5 @@
 module
 
-public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclR2Vis
 public import CFSG.ClassicalInvolution.ModelFacts.E8ExclTwin
 public import CFSG.ClassicalInvolution.ModelFacts.E8ExclLayerStmt
 public import Certificates.Certificate45
@@ -43,6 +42,10 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.ClassicalInvolution.RouteD.TypeE8Attached
+public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclR2Basic
+public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclR2Corr
 
 public section
 
@@ -77,7 +80,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TypeE8
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.RouteD.NonClassical (mem_centralizingMembers_pair Linked NCEdge)
-open CFSG.ClassicalInvolution.RouteD.Gaps (commutes_symm)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {z : G}
@@ -156,7 +158,7 @@ theorem exists_visible_equiv_D8 (c : ETCtx p f .E7 0 Ω K z) {w₁ w₂ : G}
       have hNz : N ∈ centralizingMembers Ω {z} := ⟨hNΩ, hNz'⟩
       obtain ⟨A, hA, hNA⟩ := c.exists_fund_of_ne hNz hNK
       have hAT : Commutes A T :=
-        commutes_symm ((c.commutes_iff_fund hNρ hNz hT hNρimg hNA).mp hcomm)
+        Commutes.symm ((c.commutes_iff_fund hNρ hNz hT hNρimg hNA).mp hcomm)
       refine ⟨some (some (e ⟨A, hA, hAT⟩)), Subtype.ext ?_⟩
       show Lof (e.symm (e ⟨A, hA, hAT⟩)) = N
       rw [Equiv.symm_apply_apply]
@@ -167,10 +169,10 @@ theorem exists_visible_equiv_D8 (c : ETCtx p f .E7 0 Ω K z) {w₁ w₂ : G}
     · exact iff_false_intro (not_commutes_self_of_isClassicalMember c.hz)
     · exact iff_true_intro (c.commutes_K_of_ne hNρ hNρK)
     · exact iff_true_intro (c.commutes_K_of_ne (hLz _) (hLK _))
-    · exact iff_true_intro (commutes_symm (c.commutes_K_of_ne hNρ hNρK))
+    · exact iff_true_intro (Commutes.symm (c.commutes_K_of_ne hNρ hNρK))
     · exact iff_false_intro (not_commutes_self_of_mem c.hΩ hNρ.1)
-    · exact iff_true_intro (commutes_symm (hLρ _))
-    · exact iff_true_intro (commutes_symm (c.commutes_K_of_ne (hLz _) (hLK _)))
+    · exact iff_true_intro (Commutes.symm (hLρ _))
+    · exact iff_true_intro (Commutes.symm (c.commutes_K_of_ne (hLz _) (hLK _)))
     · exact iff_true_intro (hLρ _)
     · refine (c.commutes_iff_fund (hLz _) (hLz _) (e.symm R).2.1 (hLimg _) (hLimg _)).trans ?_
       have := he (e.symm R) (e.symm R')
@@ -269,7 +271,7 @@ theorem linked_of_visible_D8 (c : ETCtx p f .E7 0 Ω K z) {w₁ w₂ : G}
     exact hKρ
   · obtain ⟨B, hB, hRB⟩ := c.exists_fund_of_ne hRz hRK
     have hBT : Commutes B T :=
-      commutes_symm ((c.commutes_iff_fund hNρ hRz hT hNρimg hRB).mp hcomm)
+      Commutes.symm ((c.commutes_iff_fund hNρ hRz hT hNρimg hRB).mp hcomm)
     have hRδ : Linked Ω (w₁ * w₂) R N₀ :=
       chain ⟨B, hB, hBT⟩ ⟨A₀, hA₀, hA₀T⟩ (hconn _ _) R N₀ hRz hN₀ hRB hN₀img
     have hKδ : Linked Ω (w₁ * w₂) K N₀ := hKβ.trans (Relation.ReflTransGen.single

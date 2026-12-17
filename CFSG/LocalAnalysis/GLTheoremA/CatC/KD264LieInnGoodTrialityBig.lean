@@ -10,6 +10,7 @@ import CFSG.Assembly.OrderReductions.LinearOrders
 import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuNHom
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeAOne
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -37,11 +38,6 @@ theorem rootChar_rho_iterate {b : Fin τ.rank → Lˣ} (hTb : rootDiagUnit τ b 
   | succ n ih =>
     rw [Function.iterate_succ_apply', S.frob.rootChar_eq b hTb _ (S.iterate_isRoot n hγ), ih,
       ← pow_mul, pow_succ]
-
-omit [IsAlgClosed L] in
-theorem rootChar_neg_eq_inv {b : Fin τ.rank → Lˣ} (x : Fin τ.rank → ℤ) :
-    rootChar b (-x) = (rootChar b x)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
 
 section RankOne
 
@@ -108,7 +104,7 @@ theorem rankOne_perfect_dvd_p {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
       rw [← hζord]
       exact orderOf_dvd_of_pow_eq_one h2
     · right
-      rw [h, rootChar_neg_eq_inv] at hkey
+      rw [h, StandardType.rootChar_neg_unit] at hkey
       have h2 : ζ ^ (S.D.q ^ s + 1) = 1 := by
         rw [pow_succ, ← hkey]
         exact inv_mul_cancel ζ
@@ -130,7 +126,7 @@ theorem rankOne_perfect_dvd_p {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     apply Units.ext
     apply Subtype.ext
     simpa using congrArg (fun x : Lˣ => (x : L)) h
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   obtain ⟨f, hf1, hker, hf2⟩ :=
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
@@ -140,7 +136,7 @@ theorem rankOne_perfect_dvd_p {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     le_antisymm (hf2 (Subgroup.isPerfect_iff.1 hperfC)) hf1
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom ta) i =
       (CFSG.LieType.Chevalley.rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom ta) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -192,7 +188,7 @@ theorem splitFrame_perfect_dvd_p {p : ℕ} (hp : p.Prime) {ta tb : Fin τ.rank �
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom ta) i) with hsdef
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := split_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom ta) i :=
     le_antisymm (hf2 hperf) hf1
   set ω : Fin ν → Fin ν → Lˣ := fun x y => rootChar tb (σ x y) with hω
@@ -207,7 +203,7 @@ theorem splitFrame_perfect_dvd_p {p : ℕ} (hp : p.Prime) {ta tb : Fin τ.rank �
     rw [← hπ x y _hxy, rootChar_rho_iterate S hTb s (hψ.isRoot x y _hxy), zpow_natCast]
   obtain ⟨m, hm2, hmν, hdvd⟩ :=
     exists_cycle_dvd hp π ((S.D.q ^ s : ℕ) : ℤ) ω hωp hcoc hωπ (x₀ := x₀) (y₀ := y₀) hχ
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := r) (n := e * s)
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r) (n := e * s)
     (Nat.mul_pos he hs0) σQ hσc
   have : Finite ↥(fixSubfield σQ) := hfinK
   have hQe : S.D.q ^ s = r ^ (e * s) := by rw [hq, ← pow_mul]
@@ -258,7 +254,7 @@ theorem unitaryFrame_perfect_dvd_p {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {ta 
       rw [← hπ x y hxy, rootChar_rho_iterate S hTb s (hψ.isRoot x y hxy)]
     have h2 : ω (π x) (π y) = (ω (π y) (π x))⁻¹ := by
       simp only [hω]
-      rw [hψ.neg (π y) (π x), rootChar_neg_eq_inv]
+      rw [hψ.neg (π y) (π x), StandardType.rootChar_neg_unit]
     rw [h2, h1, zpow_neg, zpow_natCast]
   obtain ⟨m, hm2, hmν, hdvd⟩ :=
     exists_cycle_dvd hp π (-((S.D.q ^ s : ℕ) : ℤ)) ω hωp hcoc hωπ (x₀ := x₀) (y₀ := y₀) hχ

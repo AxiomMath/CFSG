@@ -11,29 +11,11 @@ import CFSG.Certificates.Kernel.LocalQTCovEqns
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 import CFSG.Certificates.Kernel.Spor.DecLinesRead
+import CFSG.Init.Core
 
 namespace CFSG.KC.I22F.Pf
 
 open CFSG.KC.DecText CFSG.KS.DecLines CFSG.KS.SporSch.LyTxt
-
-theorem dDigits_cons (ch : Char) (cs : List Char) :
-    digitsOK (ch :: cs) = ((Nat.beq ch.toNat 32 || (Nat.ble 48 ch.toNat && Nat.ble ch.toNat 57)) &&
-      digitsOK cs) := rfl
-
-theorem dRun_nil (cur : Nat) (st : Bool) : natsRun [] cur st = if st then [cur] else [] := by
-  cases st <;> rfl
-
-theorem dRun_cons (ch : Char) (cs : List Char) (cur : Nat) (st : Bool) :
-    natsRun (ch :: cs) cur st = if Nat.beq ch.toNat 32 = true then
-      (if st then cur :: natsRun cs 0 false else natsRun cs 0 false)
-      else natsRun cs (cur * 10 + (ch.toNat - 48)) true := by
-  have e : natsRun (ch :: cs) cur st = Bool.rec (motive := fun _ => List Nat)
-      (natsRun cs (Nat.add (Nat.mul cur 10) (Nat.sub ch.toNat 48)) true)
-      (Bool.rec (motive := fun _ => List Nat) (natsRun cs 0 false)
-        (List.cons cur (natsRun cs 0 false)) st) (Nat.beq ch.toNat 32) := rfl
-  rw [e]
-  generalize Nat.beq ch.toNat 32 = b
-  cases b <;> cases st <;> rfl
 
 theorem dDigits_mem : ∀ {cs : List Char}, digitsOK cs = true → ∀ c ∈ cs, c = ' ' ∨ c.isDigit = true
   | [], _, c, hc => absurd hc List.not_mem_nil
@@ -137,10 +119,6 @@ theorem chkL_spec {P : Nat} : ∀ (l : List Nat) (i : Nat), chkL P l i = true �
       rw [List.getElem_cons_succ, hv k (by simpa using hj)]
       congr 1
       omega
-
-theorem TR_congr {n : Nat} {t : Table} {f g : Nat → Nat} (h : TR n t f) (e : ∀ i < n, f i = g i) :
-    TR n t g :=
-  ⟨h.1, fun i hi => by rw [← e i hi]; exact h.2 i hi⟩
 
 theorem tab_TR {P : Nat} {l : List Nat} (hc : chkL P l 0 = true)
     (hb : ∀ i < 32256, pp P i < 32256) :
@@ -332,20 +310,6 @@ theorem prod_TR (hn : n < 2 ^ 32) {gen : Nat → Table} {G : Nat → Nat → Nat
   | [] => idT_TR hn
   | l :: w => compT_TR (hg l) (prod_TR hn hg w)
 
-theorem notR_iff (c : Bool) : Bool.rec (motive := fun _ => Bool) true false c = true ↔ c = false := by
-  cases c <;> simp
-
-theorem beqF_iff {a b : Nat} : Nat.beq a b = false ↔ a ≠ b := by
-  constructor
-  · intro h e
-    subst e
-    rw [Nat.beq_refl] at h
-    exact absurd h (by decide)
-  · intro h
-    cases e : Nat.beq a b
-    · rfl
-    · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem recK_spec : ∀ {wl : List (Nat × Nat × Nat)} {v w : Nat}, recK wl v w = true →
     ∃ r ∈ wl, r.1 = v ∧ r.2.1 = w
   | [], _, _, h => absurd h Bool.false_ne_true
@@ -379,7 +343,7 @@ theorem witsD_spec {sA sB : List (Nat × Bool)} {D : CFSG.KC.LQT.Cov.CD} :
     obtain ⟨-, -, hw, hrest⟩ := h
     rcases List.mem_cons.1 hr' with rfl | hr'
     · unfold witOK at hw
-      rw [PK.bAnd_eq, Bool.and_eq_true, notR_iff, beqF_iff, Nat.blt_eq] at hw
+      rw [PK.bAnd_eq, Bool.and_eq_true, bNot_eq_true, beqF_iff, Nat.blt_eq] at hw
       exact hw
     · exact witsD_spec hrest r' hr'
 
@@ -511,12 +475,12 @@ theorem i22fCheckT_of {A AI B BI Z cA cB : Nat} {ca cb ct : List Char} {WL : Lis
       have h1 := wordTab_TR hn hL (natWord m22SurjA)
       have e : natWord m22SurjA = sAK := by decide +kernel
       rw [e] at h1
-      exact TR_congr h1 fun y _ => (wimg_eq sAK y).symm
+      exact Co2Eleven.Snd.tr_congr h1 fun y _ => (wimg_eq sAK y).symm
     have rBP : TR 32256 tBP (wimg A AI B BI sBK) := by
       have h1 := wordTab_TR hn hL (natWord m22SurjB)
       have e : natWord m22SurjB = sBK := by decide +kernel
       rw [e] at h1
-      exact TR_congr h1 fun y _ => (wimg_eq sBK y).symm
+      exact Co2Eleven.Snd.tr_congr h1 fun y _ => (wimg_eq sBK y).symm
     set gen : Nat → Table := fun l => if l = 0 then tAP else tBP with hgen
     have hg : ∀ l, TR 32256 (gen l) (GLt A AI B BI sAK sBK l) := by
       intro l
@@ -547,7 +511,7 @@ theorem i22fCheckT_of {A AI B BI Z cA cB : Nat} {ca cb ct : List Char} {WL : Lis
       have htx : ∀ l : Nat, TR 32256 (tx[l % 3]!) (xpt A AI B BI sAK sBK D.xw (l % 3)) := by
         intro l
         rw [htxdef, getElem!_ofFn_of_lt _ (Nat.mod_lt l (by norm_num)), hxwOf]
-        refine TR_congr (prod_TR hn hg _) fun p _ => ?_
+        refine Co2Eleven.Snd.tr_congr (prod_TR hn hg _) fun p _ => ?_
         dsimp only
         rw [xpt_xL, xL_eq]
       have e : (i22fVertexTabs 32256 tAP tBP)[v]! =
@@ -555,7 +519,7 @@ theorem i22fCheckT_of {A AI B BI Z cA cB : Nat} {ca cb ct : List Char} {WL : Lis
         unfold i22fVertexTabs
         exact getElem!_ofFn_of_lt _ hv
       rw [e, hword v]
-      refine TR_congr (prod_TR (gen := fun l => tx[l % 3]!)
+      refine Co2Eleven.Snd.tr_congr (prod_TR (gen := fun l => tx[l % 3]!)
         (G := fun l => xpt A AI B BI sAK sBK D.xw (l % 3)) hn htx _) fun p _ => ?_
       generalize getK D.words v [] = wd
       induction wd with
@@ -587,7 +551,7 @@ theorem i22fCheckT_of {A AI B BI Z cA cB : Nat} {ca cb ct : List Char} {WL : Lis
       have l2 : isInvK (getK (eltsOf cA cB D) v 0) = true ↔
           (d.tab.el d.x v ≠ 1 ∧ d.tab.el d.x v * d.tab.el d.x v = 1) := by
         unfold isInvK
-        rw [PK.bAnd_eq, Bool.and_eq_true, notR_iff, hE v hv, c1, cm, cb, beqF_iff, Ne, Ne, ce]
+        rw [PK.bAnd_eq, Bool.and_eq_true, bNot_eq_true, hE v hv, c1, cm, cb, beqF_iff, Ne, Ne, ce]
       rw [Bool.eq_iff_iff, l1, l2]
     have hpc : ∀ v < D.nV, ∀ w < D.nV,
         i22fPartner 32256 covData.elaTab (i22fVertexTabs 32256 tAP tBP) v w = true →
@@ -602,7 +566,7 @@ theorem i22fCheckT_of {A AI B BI Z cA cB : Nat} {ca cb ct : List Char} {WL : Lis
       have hvv := hvert v (by rw [hnV]; exact hv)
       have hww := hvert w (by rw [hnV]; exact hwn)
       unfold candK
-      rw [PK.bAnd_eq, PK.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, notR_iff, notR_iff, beqF_iff,
+      rw [PK.bAnd_eq, PK.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, bNot_eq_true, bNot_eq_true, beqF_iff,
         hE v hv, hE w hwn, cm, cm, cb]
       refine ⟨bne_iff_ne.1 h1, hc2, ?_⟩
       rw [Bool.eq_false_iff]
@@ -623,7 +587,7 @@ theorem i22fCheckT_of {A AI B BI Z cA cB : Nat} {ca cb ct : List Char} {WL : Lis
       exact List.filter_congr fun v hv => hinv v (List.mem_range.1 hv)
     rw [hinvs]
     rw [cntD] at hc'
-    simp only [Nat.ble_eq, CFSG.KC.LQT.Cov.Perm.slenK_eq] at hc'
+    simp only [Nat.ble_eq, Eqns.lenK_eq] at hc'
     refine le_trans ?_ hc'
     refine len_filter_le _ fun v hv h => ?_
     have hvn : v < D.nV := List.mem_range.1 (List.mem_filter.1 hv).1

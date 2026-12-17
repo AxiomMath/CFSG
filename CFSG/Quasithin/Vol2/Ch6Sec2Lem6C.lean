@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem6B
 public import CFSG.Quasithin.Background.E2SeventeenSolv
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19Aux
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -22,17 +26,17 @@ theorem inf_zpowers_sup_eq_bot_ch626 {P : Subgroup G} (hP : IsPGroup 2 P) {ρ σ
   have hodd : ∀ c ∈ Subgroup.zpowers ρ, c ∈ P → c = 1 := fun c hc hcP => by
     obtain ⟨k, hk⟩ := hP ⟨c, hcP⟩
     have hk' : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact E2.eq_one_of_odd_orderOf_of_pow_two_pow
+    exact eq_one_of_odd_of_pow
       (Odd.of_dvd_nat hρ (orderOf_dvd_of_mem_zpowers hc)) hk'
   have hσN' : Subgroup.zpowers σ ≤ Subgroup.normalizer (Subgroup.zpowers ρ : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
     intro c
     constructor
     · intro hc
-      rw [E2.conj_eq_inv_of_mem_zpowers hrel hc]
+      rw [conj_eq_inv_of_mem_zpowers hrel hc]
       exact (Subgroup.zpowers ρ).inv_mem hc
     · intro hc
-      have h1 := E2.conj_eq_inv_of_mem_zpowers hrel hc
+      have h1 := conj_eq_inv_of_mem_zpowers hrel hc
       have e : σ * (σ * c * σ⁻¹) * σ⁻¹ = c := by
         calc σ * (σ * c * σ⁻¹) * σ⁻¹ = (σ * σ) * c * (σ * σ)⁻¹ := by group
           _ = c := by rw [hσ]; group
@@ -57,7 +61,7 @@ theorem inf_zpowers_sup_eq_bot_ch626 {P : Subgroup G} (hP : IsPGroup 2 P) {ρ σ
     exfalso
     have h1 : σ * (c * σ) * σ⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hσN _).mp hgP
     have e1 : σ * (c * σ) * σ⁻¹ = c⁻¹ * σ := by
-      rw [← E2.conj_eq_inv_of_mem_zpowers hrel hc]
+      rw [← conj_eq_inv_of_mem_zpowers hrel hc]
       group
     rw [e1] at h1
     have h2 : c * σ * (c⁻¹ * σ)⁻¹ = c ^ 2 ^ 1 := by
@@ -67,7 +71,7 @@ theorem inf_zpowers_sup_eq_bot_ch626 {P : Subgroup G} (hP : IsPGroup 2 P) {ρ σ
       have := P.mul_mem hgP (P.inv_mem h1)
       rw [h2] at this
       exact hodd _ (Subgroup.pow_mem _ hc _) this
-    have hc1 : c = 1 := E2.eq_one_of_odd_orderOf_of_pow_two_pow
+    have hc1 : c = 1 := eq_one_of_odd_of_pow
       (Odd.of_dvd_nat hρ (orderOf_dvd_of_mem_zpowers hc)) hc2
     rw [hc1, one_mul] at hgP
     exact hσP hgP
@@ -88,7 +92,7 @@ theorem pCoreOf_le_of_perm_three_ch626 {I D : Subgroup G} (φ : ↥I →* Equiv.
     · exact h
     · have h1 : orderOf (φ z) ∣ 3 := orderOf_dvd_of_pow_eq_one h
       have hodd : Odd (orderOf (φ z)) := Odd.of_dvd_nat (by decide) h1
-      rw [E2.eq_one_of_odd_orderOf_of_pow_two_pow hodd hk'', one_pow]
+      rw [eq_one_of_odd_of_pow hodd hk'', one_pow]
   intro x hx
   have hxI : x ∈ I := pCoreOf_le 2 I hx
   have hτ := key (φ ⟨x, hxI⟩) (hsq ⟨x, hxI⟩ hx) (fun σ => ?_)
@@ -143,7 +147,7 @@ theorem card_Q (p : Pair626 X Y) :
     Nat.card ↥((X ⊓ Subgroup.normalizer (Y : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (X : Set G))) =
       32 := by
   have h := card_sup_mul_card_inf_ch62 (A := X ⊓ Subgroup.normalizer (Y : Set G))
-    (B := Y ⊓ Subgroup.normalizer (X : Set G)) A_le_normalizer_U
+    (C := Y ⊓ Subgroup.normalizer (X : Set G)) A_le_normalizer_U
   rw [U_inf_A, p.cardB, p.card_U, p.card_A] at h
   omega
 
@@ -152,17 +156,17 @@ theorem Q_le_centralizer_B (p : Pair626 X Y) :
     (X ⊓ Subgroup.normalizer (Y : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (X : Set G)) ≤
       Subgroup.centralizer ((X ⊓ Y : Subgroup G) : Set G) :=
   sup_le (fun _ hu => Subgroup.mem_centralizer_iff.mpr fun _ hb =>
-      B2F.isElemAbelian_comm p.elemX hb.1 hu.1)
+      LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hb.1 hu.1)
     (fun _ ha => Subgroup.mem_centralizer_iff.mpr fun _ hb =>
-      B2F.isElemAbelian_comm p.elemY hb.2 ha.1)
+      LocalAnalysis.RankThreeTheoremC.parity_comm p.elemY hb.2 ha.1)
 
 omit [Finite G] in
 theorem mul_self_mem_B (p : Pair626 X Y) {q : G}
     (hq : q ∈ (X ⊓ Subgroup.normalizer (Y : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (X : Set G))) :
     q * q ∈ X ⊓ Y := by
   obtain ⟨u, hu, a, ha, rfl⟩ := mem_Q hq
-  have hui : u⁻¹ = u := inv_eq_self_ch626 p.elemX hu.1
-  have hai : a⁻¹ = a := inv_eq_self_ch626 p.elemY ha.1
+  have hui : u⁻¹ = u := OddStandard.SmallF3.Omega.local_u_inv p.elemX hu.1
+  have hai : a⁻¹ = a := OddStandard.SmallF3.Omega.local_u_inv p.elemY ha.1
   have h1 := comm_mem_B' ha hu
   rw [hui, hai] at h1
   have e : u * a * (u * a) = u * a * u * a := by group
@@ -177,7 +181,7 @@ theorem mem_B_of_mem_center (p : Pair626 X Y) {c : G}
   have haU : ∀ u' ∈ X ⊓ Subgroup.normalizer (Y : Set G), a * u' = u' * a := by
     intro u' hu'
     have h1 := hcomm u' (Subgroup.mem_sup_left hu')
-    have huu : u' * u = u * u' := B2F.isElemAbelian_comm p.elemX hu'.1 hu.1
+    have huu : u' * u = u * u' := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hu'.1 hu.1
     calc a * u' = u⁻¹ * ((u * a) * u') := by group
       _ = u⁻¹ * (u' * (u * a)) := by rw [← h1]
       _ = u⁻¹ * ((u' * u) * a) := by group
@@ -186,7 +190,7 @@ theorem mem_B_of_mem_center (p : Pair626 X Y) {c : G}
   have huA : ∀ a' ∈ Y ⊓ Subgroup.normalizer (X : Set G), u * a' = a' * u := by
     intro a' ha'
     have h1 := hcomm a' (Subgroup.mem_sup_right ha')
-    have haa : a * a' = a' * a := B2F.isElemAbelian_comm p.elemY ha.1 ha'.1
+    have haa : a * a' = a' * a := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemY ha.1 ha'.1
     calc u * a' = (u * (a' * a)) * a⁻¹ := by group
       _ = (u * (a * a')) * a⁻¹ := by rw [haa]
       _ = ((u * a) * a') * a⁻¹ := by group
@@ -232,20 +236,20 @@ theorem isExtraspecialPlus (p : Pair626 X Y) :
       have h1 : Nat.card ↥(X ⊓ Y) = Nat.card ↥(X ⊓ Subgroup.normalizer (Y : Set G)) := by rw [h]
       rw [p.cardB, p.card_U] at h1
       exact absurd h1 (by norm_num)
-    obtain ⟨u, hu, huB⟩ := IsConcreteLE.exists_of_lt hBU
+    obtain ⟨u, hu, huB⟩ := exists_mem_notMem_of_lt hBU
     refine nontrivial_of_ne ((⟨u, Subgroup.mem_sup_left hu⟩ : ↥Q) : ↥Q ⧸ Subgroup.center ↥Q) 1
       fun h => huB ?_
     rw [QuotientGroup.eq_one_iff, hcen, Subgroup.mem_subgroupOf] at h
     exact h
   exact ⟨⟨hZcard, hEA, hnt⟩, p.card_Q.trans (by norm_num), X ⊓ Subgroup.normalizer (Y : Set G),
-    le_sup_left, B2F.isElemAbelian_mono inf_le_left p.elemX, p.card_U.trans (by norm_num)⟩
+    le_sup_left, Fan86.Sigma3.elem_mono inf_le_left p.elemX, p.card_U.trans (by norm_num)⟩
 
 theorem conj_mem_Q (p : Pair626 X Y) {x q : G} (hx : x ∈ X)
     (hq : q ∈ (X ⊓ Subgroup.normalizer (Y : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (X : Set G))) :
     x * q * x⁻¹ ∈
       (X ⊓ Subgroup.normalizer (Y : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (X : Set G)) := by
   obtain ⟨u, hu, a, ha, rfl⟩ := mem_Q hq
-  have hxu : x * u = u * x := B2F.isElemAbelian_comm p.elemX hx hu.1
+  have hxu : x * u = u * x := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hx hu.1
   have h1 := p.comm_mem_U hx ha
   have e : x * (u * a) * x⁻¹ = u * (x * a * x⁻¹ * a⁻¹) * a := by
     calc x * (u * a) * x⁻¹ = (x * u) * a * x⁻¹ := by group
@@ -294,17 +298,17 @@ theorem rho_data (p : Pair626 X Y) {v w : G} (hv : v ∈ X)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set Q := (X ⊓ Subgroup.normalizer (Y : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (X : Set G))
     with hQ
-  have hv2 : v * v = 1 := mul_self_eq_one_ch626 p.elemX hv
-  have hw2 : w * w = 1 := mul_self_eq_one_ch626 p.elemY hw
+  have hv2 : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemX hv
+  have hw2 : w * w = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemY hw
   have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
   have hwi : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw2
   have hr3 := p.pow_three_mem hv hvU hw hwA
-  have hr6 : (v * w) ^ 3 * (v * w) ^ 3 = 1 := mul_self_eq_one_ch626 p.elemY hr3.1
+  have hr6 : (v * w) ^ 3 * (v * w) ^ 3 = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq p.elemY hr3.1
   have hQU : Q ≤ Subgroup.normalizer ((X ⊓ Subgroup.normalizer (Y : Set G) : Subgroup G) :
       Set G) := sup_le Subgroup.le_normalizer A_le_normalizer_U
   have hrQ : v * w ∉ Q := by
     intro h
-    have h1 := conjSub_eq_of_mem_normalizer' (hQU h)
+    have h1 := zl_conjSub_eq (hQU h)
     rw [p.conjSub_U_eq hv hvU hw hwA] at h1
     have h2 := p.cardB
     rw [← U_inf_A, h1, inf_idem, p.card_U] at h2
@@ -330,11 +334,11 @@ theorem rho_data (p : Pair626 X Y) {v w : G} (hv : v ∈ X)
   have hvQ : v ∉ Q := by
     intro h
     apply hvU
-    have hA := conjSub_eq_of_mem_normalizer' (hAN h)
+    have hA := zl_conjSub_eq (hAN h)
     have hle : Y ⊓ Subgroup.normalizer (X : Set G) ≤ conjSub v Y := by
       rw [← hA]
       exact conjSub_mono _ inf_le_left
-    exact ⟨hv, mem_normalizer_of_conjSub_eq_ch626 (p.uniqY v hle)⟩
+    exact ⟨hv, zl_mem_normalizer (p.uniqY v hle)⟩
   refine ⟨orderOf_eq_prime hρ3 hρ1, ?_, hv2, fun h => hvU (h ▸ Subgroup.one_mem _), hvQ⟩
   rw [← conj_pow, hvr, inv_pow]
 
@@ -367,7 +371,7 @@ theorem exists_surjective_perm_three (p : Pair626 X Y) :
       intro x hx
       by_cases hxU : x ∈ X ⊓ Subgroup.normalizer (Y : Set G)
       · exact Subgroup.mem_sup_right (Subgroup.mem_sup_left hxU)
-      · have h1 := mul_mem_of_relIndex_two_ch626 p.idxU (X.inv_mem hv) hx
+      · have h1 := index_two_mul_mem p.idxU (X.inv_mem hv) hx
           (fun h => hvU (by simpa using (X ⊓ Subgroup.normalizer (Y : Set G)).inv_mem h)) hxU
         have e : x = v * (v⁻¹ * x) := by group
         rw [e]
@@ -385,7 +389,7 @@ theorem exists_surjective_perm_three (p : Pair626 X Y) :
       intro y hy
       by_cases hyA : y ∈ Y ⊓ Subgroup.normalizer (X : Set G)
       · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hyA)
-      · have h1 := mul_mem_of_relIndex_two_ch626 p.idxA (Y.inv_mem hw) hy
+      · have h1 := index_two_mul_mem p.idxA (Y.inv_mem hw) hy
           (fun h => hwA (by simpa using (Y ⊓ Subgroup.normalizer (X : Set G)).inv_mem h)) hyA
         have e : y = w * (w⁻¹ * y) := by group
         rw [e]
@@ -414,14 +418,14 @@ theorem comm_mem_oTwoUpper (p : Pair626 X Y) {v w u : G} (hv : v ∈ X)
   have hr3A := p.pow_three_mem hv hvU hw hwA
   have hruA := p.conj_mem_A hv hvU hw hwA hu
   have hc : (v * w) ^ 3 * ((v * w) * u * (v * w)⁻¹) = ((v * w) * u * (v * w)⁻¹) * (v * w) ^ 3 :=
-    B2F.isElemAbelian_comm p.elemY hr3A.1 hruA.1
+    LocalAnalysis.RankThreeTheoremC.parity_comm p.elemY hr3A.1 hruA.1
   have hρu : (v * w) ^ 4 * u * ((v * w) ^ 4)⁻¹ = (v * w) * u * (v * w)⁻¹ := by
     rw [pow_succ (v * w) 3]
     calc (v * w) ^ 3 * (v * w) * u * ((v * w) ^ 3 * (v * w))⁻¹ =
           (v * w) ^ 3 * ((v * w) * u * (v * w)⁻¹) * ((v * w) ^ 3)⁻¹ := by group
       _ = ((v * w) * u * (v * w)⁻¹) * (v * w) ^ 3 * ((v * w) ^ 3)⁻¹ := by rw [hc]
       _ = (v * w) * u * (v * w)⁻¹ := by group
-  have hvu : v * u = u * v := B2F.isElemAbelian_comm p.elemX hv hu.1
+  have hvu : v * u = u * v := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hv hu.1
   have e : v * (u * (v * w) ^ 4 * u⁻¹ * ((v * w) ^ 4)⁻¹) * v⁻¹ = u * w * u⁻¹ * w⁻¹ := by
     have e1 : u * (v * w) ^ 4 * u⁻¹ * ((v * w) ^ 4)⁻¹ =
         u * ((v * w) ^ 4 * u * ((v * w) ^ 4)⁻¹)⁻¹ := by group
@@ -474,10 +478,10 @@ theorem pCoreOf_le_oTwoUpper (p : Pair626 X Y) : pCoreOf 2 (X ⊔ Y) ≤ oTwoUpp
     set u₁ := v * a₁ * v⁻¹ * a₁⁻¹ with hu₁def
     have hc := N.mul_mem (N.mul_mem (N.mul_mem (hva a₁ ha₁) hn₀) (N.inv_mem (hva a₁ ha₁)))
       (N.inv_mem hn₀)
-    have hbu : b * u₁ = u₁ * b := B2F.isElemAbelian_comm p.elemX hb.2 hu₁.1
+    have hbu : b * u₁ = u₁ * b := LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hb.2 hu₁.1
     have hcB := comm_mem_B' ha₀ hu₁
     have hbc : b * (u₁ * a₀ * u₁⁻¹ * a₀⁻¹) = (u₁ * a₀ * u₁⁻¹ * a₀⁻¹) * b :=
-      B2F.isElemAbelian_comm p.elemX hb.2 hcB.1
+      LocalAnalysis.RankThreeTheoremC.parity_comm p.elemX hb.2 hcB.1
     have e : u₁ * (b * a₀) * u₁⁻¹ * (b * a₀)⁻¹ = u₁ * a₀ * u₁⁻¹ * a₀⁻¹ := by
       calc u₁ * (b * a₀) * u₁⁻¹ * (b * a₀)⁻¹ = (u₁ * b) * a₀ * u₁⁻¹ * a₀⁻¹ * b⁻¹ := by group
         _ = (b * u₁) * a₀ * u₁⁻¹ * a₀⁻¹ * b⁻¹ := by rw [hbu]

@@ -63,7 +63,7 @@ theorem barOf_V_conj {a b : Hbar V H} (ha : a ∈ barOf V H V) (hb : b ∈ barOf
 
 theorem dbarOf_isClass : ∃ d₀ ∈ dbarOf V H, ∀ y : Hbar V H,
     y ∈ dbarOf V H ↔ ∃ x ∈ barOf V H (xOf V H), y = x * d₀ * x⁻¹ := by
-  obtain ⟨d, hdV, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨d, hdV, hdW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hdH : d ∈ H := hc.V_le_H hdV
   have hd1 : piBar V H ⟨d, hdH⟩ ≠ 1 := fun h => hdW ((piBar_eq_one_iff _).1 h)
   have hd0 : piBar V H ⟨d, hdH⟩ ∈ dbarOf V H :=

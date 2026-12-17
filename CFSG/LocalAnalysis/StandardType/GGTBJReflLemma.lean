@@ -1,28 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Reflection
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem ggReflCross_of_commute {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {x y : V} {f g : Module.Dual (ZMod p) V}
-    (hfx : f x = 2) (hgy : g y = 2)
-    (hcomm : Commute (Module.reflection hfx) (Module.reflection hgy)) (w : V) :
-    (f y * g w) • x = (g x * f w) • y := by
-  have hw := congrArg (fun T : V ≃ₗ[ZMod p] V => T w)
-    ((commute_iff_eq (Module.reflection hfx) (Module.reflection hgy)).mp hcomm)
-  simp only [mul_apply_eq_comp] at hw
-  have hdiff : Module.reflection hfx (Module.reflection hgy w) -
-        Module.reflection hgy (Module.reflection hfx w)
-      = (f y * g w) • x - (g x * f w) • y := by
-    simp only [Module.reflection_apply, map_sub, map_smul]
-    module
-  have hzero : Module.reflection hfx (Module.reflection hgy w) -
-      Module.reflection hgy (Module.reflection hfx w) = 0 := sub_eq_zero.mpr hw
-  rw [hdiff] at hzero
-  exact sub_eq_zero.mp hzero
 
 theorem ggReflEq_of_commute_of_adjacent {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -32,8 +16,8 @@ theorem ggReflEq_of_commute_of_adjacent {p : ℕ} [Fact p.Prime]
     Module.reflection hfx = Module.reflection hgy := by
   obtain ⟨hx0, _⟩ := ne_zero_of_apply_eq_two hp2 hfx
   obtain ⟨hy0, _⟩ := ne_zero_of_apply_eq_two hp2 hgy
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero (p := p) hp2
-  have hcross := ggReflCross_of_commute hfx hgy hcomm
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two (p := p) hp2
+  have hcross := commute_smul_eq hfx hgy hcomm
   have hI : (2 * f y) • x = (f y * g x) • y := by
     have h := hcross y
     rw [hgy, mul_comm (f y) 2, mul_comm (g x) (f y)] at h

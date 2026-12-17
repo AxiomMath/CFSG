@@ -7,6 +7,7 @@ import CFSG.CGT.PushingUpLit.E3A.Borel
 import CFSG.CGT.PushingUpLit.T2KSW.Prop28
 import CFSG.CGT.PushingUpLit.T2KSW.TransvCent
 import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem list_false_le
   · by_cases hm3 : 3 ≤ m
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
       obtain ⟨-, hEc⟩ := hstd.of_psl hm3 K hK e
-      exact hL1 (eq_bot_of_perfect_of_pairwise_comm hperf
+      exact hL1 (eq_bot_of_perfect_of_comm hperf
         (comm_of_le_centralizer_transv (by omega) K hK e hEc hLE))
     · have hm2 : m = 2 := by omega
       subst hm2

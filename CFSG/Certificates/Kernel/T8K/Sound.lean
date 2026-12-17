@@ -23,10 +23,8 @@ open MonsterB.P0Rank CFSG.KC.P0Col CFSG.KC.WordRelK
 theorem pcElt_toPC (c : ℕ × ℕ × ℕ) : pcElt (toPC c) = wordX (nfWord c) := by
   simp only [pcElt, pcL, toPC, nfWord, lD, tD, uE, wordX_append]
 
-private theorem uProd_zero : uProd 0 = ([] : List XLetter) := by decide +kernel
-
 theorem pcElt_zero : pcElt ((0, 0), 0) = 1 := by
-  simp only [pcElt, pcL, pc_lD_zero, pc_tD_zero, uE, uProd_zero, wordX_nil, mul_one]
+  simp only [pcElt, pcL, WordRel.lD_zero, WordRel.tD_zero, uE, uProd_zero, wordX_nil, mul_one]
 
 private theorem sq_of {c : ℕ × ℕ × ℕ}
     (h : (MonsterB.P0Rank.pmul p0Data (toPC c) (toPC c) == ((0, 0), 0)) = true) :

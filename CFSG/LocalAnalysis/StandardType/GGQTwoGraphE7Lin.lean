@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphE7Fin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoGraphCommon
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoLin
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem ggQ2g_E7_coord (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
   have hκ1 : ∀ i, B.equivFun (D.coroot (e i)) = Pi.single i 1 := fun i => by
     rw [← hB i]
     simp only [Module.Basis.equivFun_apply, Module.Basis.repr_self]
-    exact Finsupp.single_eq_pi_single i 1
+    exact Finsupp.coe_single i 1
   have hκ2 : ∀ j v, D.root (e j) v = ∑ k, ggg7_C j k * B.equivFun v k := fun j v => by
     conv_lhs => rw [← B.sum_equivFun v]
     simp only [map_sum, map_smul, smul_eq_mul, hB, D.pairing]
@@ -133,15 +135,16 @@ theorem ggQ2g_y_not_mem {p : ℕ} [Fact p.Prime] (D : GGQ2Lin p) (e₀ : D.ι) (
 theorem ggQ2g_E7_sigma {ι : Type} (C : Matrix ι ι ℤ) (e : Fin 7 ≃ ι) (e₀ : ι) (he0 : e₀ = e 0)
     (hcart : ∀ i j, C (e i) (e j) = CartanMatrix.E 7 i j) :
     ∃ σ : Fin 6 ≃ {i // i ≠ e₀}, (∀ j, (σ j : ι) = e (![6, 5, 4, 3, 1, 2] j)) ∧
-      ∀ i j, C (σ i : ι) (σ j : ι) = CartanMatrix.D 6 i j := by
+      ∀ i j, C (σ i : ι) (σ j : ι) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j := by
   subst he0
   let τ : Fin 6 → Fin 7 := ![6, 5, 4, 3, 1, 2]
   have hτ0 : ∀ j, τ j ≠ 0 := by decide
   have hτi : ∀ a b, τ a = τ b → a = b := by decide
   have hτs : ∀ t : Fin 7, t ≠ 0 → ∃ j, τ j = t := by decide
-  have hτc : ∀ i j : Fin 6, CartanMatrix.E 7 (τ i) (τ j) = CartanMatrix.D 6 i j := by
+  have hτc : ∀ i j : Fin 6,
+      CartanMatrix.E 7 (τ i) (τ j) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j := by
     intro i j
-    fin_cases i <;> fin_cases j <;> simp [τ, CartanMatrix.E, CartanMatrix.D]
+    fin_cases i <;> fin_cases j <;> decide
   let σ : Fin 6 ≃ {i // i ≠ e 0} := Equiv.ofBijective
     (fun j => ⟨e (τ j), fun h => hτ0 j (e.injective h)⟩)
     ⟨fun a b hab => hτi a b (e.injective (Subtype.ext_iff.mp hab)), by
@@ -173,7 +176,7 @@ theorem ggQ2g_E7_false (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
   have hy0 : y ≠ 0 := fun h =>
     ggQ2g_y_not_mem D (e 0) y hbas hV (by rw [h]; exact Submodule.zero_mem _)
   obtain ⟨r, hr, hκyr⟩ : ∃ r : ZMod 3, (r = 1 ∨ r = 2) ∧ κ y = r • ggg7_y := by
-    have hal := ggQ2g_alpha_fixed rfl D (e 0) y hfix
+    have hal := ggQ2gc_alpha_xV rfl D (e 0) y hfix
     have hrows : ∀ j : Fin 7, j ≠ 0 → ∑ k, ggg7_C j k * κ y k = 0 := by
       intro j hj
       rw [← hκ2 j y]

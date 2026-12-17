@@ -8,6 +8,7 @@ import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldForms
 import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneModel
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneWiring
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 
 public section
 
@@ -28,35 +29,10 @@ open CFSG.RankThree.PartOne.KCOrthogonalNoninner (mem_of_pow_eq_one_of_relIndex_
 open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.inner_normal
   OuterAutomorphisms.congr_conj)
 
-private theorem perfectInLayer_of_fix_eq_omega {S : Type*} [Group S] {β : MulAut S}
-    {N J : Subgroup S} (hfix : fixSubgroup β = N) (hJN : J ≤ N) (hJn : (J.subgroupOf N).Normal)
-    (hJq : CFSG.IsQuasisimple J) (hsol : Group.IsSolvable (↥N ⧸ J.subgroupOf N)) :
-    PerfectInLayer β := by
-  subst hfix
-  have := hJn
-  exact perfectInLayer_of_normal_quasisimple hJN hJq hsol
-
 section Field
 
 variable {K : Type} [Field K] [Finite K] {k : Subfield K} {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q : QuadraticForm K (Fin d → K)} {σ : K ≃+* K} {p : ℕ}
-
-private theorem perfectInLayer_fieldAutT_omega (S : SubfieldSetup k Q₀ Q σ p) :
-    PerfectInLayer (fieldAutT Q σ S.hQσ) := by
-  have hd : 0 < d := three_le_of_totallySingular k S.hT₀
-  obtain ⟨hsimp, hnonab⟩ := matrix_simple_nonabelian hd S.hnd₀ S.hT₀
-  have hJq : CFSG.IsQuasisimple ↥(subfieldDerivedImage k S.hext) :=
-    CFSG.IsQuasisimple.of_mulEquiv (inclEquiv k S.hext hd).symm
-      (isQuasisimple_of_isSimpleGroup hsimp hnonab)
-  have hfix : fixSubgroup (fieldAutT Q σ S.hQσ) = subfieldFixedGroup k Q₀ Q :=
-    Subgroup.ext fun t => fieldAutT_apply_iff S t
-  have hJn := subfieldDerivedImage_normal k S.hext
-  have := hJn
-  have hquot := fixedGroup_quotient_isPGroup k S.hext S.hnd₀ S.hT₀
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := IsPGroup.isNilpotent hquot
-  exact perfectInLayer_of_fix_eq_omega hfix (subfieldDerivedImage_le k S.hext) hJn hJq
-    inferInstance
 
 private theorem perfectInLayer_of_fieldDescent_omega {Q' : QuadraticForm K (Fin d → K)}
     {Q₀' : QuadraticForm k (Fin d → k)} (S : SubfieldSetup k Q₀' Q' σ p) (U : similarityPairs Q)
@@ -80,33 +56,6 @@ section Gates
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f p : ℕ}
 
-omit [Finite K] in
-private theorem mem_E_of_pow_eq_one_omega (hg : OrthogonalGates Q f) (hp : p.Prime)
-    (h : 3 < p ∨ projectivePointFamilyAut Q = ⊤) {β : MulAut (matrixProjectiveDerived Q)}
-    (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  rcases h with hp3 | htop
-  · have hpg : IsPGroup p (Subgroup.zpowers β) := by
-      intro g
-      obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-      refine ⟨1, Subtype.ext ?_⟩
-      rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-        zpow_natCast, hβp, one_zpow]
-      rfl
-    have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-    have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-    rw [hg.2.2.2.2.2.1] at h1
-    exact h1
-  · have h1 : β ∈ projectivePointFamilyAut Q := htop ▸ Subgroup.mem_top β
-    rwa [hg.2.2.2.2.2.1] at h1
-
-private theorem mem_inner_of_mem_D_omega (hg : OrthogonalGates Q f) (hp : p.Prime) (hp2 : p ≠ 2)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
-    (hβp : β ^ p = 1) : ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
-  obtain ⟨-, k, hk⟩ := hg.2.2.1
-  have : (OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
-    OuterAutomorphisms.inner_normal _
-  exact mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp hp2 hβD hβp
-
 private theorem perfectInLayer_of_gates_outer {G : Type} [Group G]
     (e : G ≃* matrixProjectiveDerived Q) (hg : OrthogonalGates Q f) (hp : p.Prime) (hp2 : p ≠ 2)
     (β : MulAut G) (hβ : β ^ p = 1) (hE : MulAut.congr e β ∈ matrixProjectiveImage Q)
@@ -116,7 +65,7 @@ private theorem perfectInLayer_of_gates_outer {G : Type} [Group G]
   have hβ' : MulAut.congr e β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   by_cases hD : MulAut.congr e β ∈ (linearConjugationHom Q).range
   · exfalso
-    obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega hg hp hp2 hD hβ'
+    obtain ⟨t, ht⟩ := Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hg hp hp2 hD hβ'
     refine hout (e.symm t) ((MulAut.congr e).injective ?_)
     rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ht]
   · have hne1 : MulAut.congr e β ≠ 1 := fun h => hD (h ▸ one_mem _)

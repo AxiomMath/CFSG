@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B19Decomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -248,7 +250,7 @@ theorem part5 {A K : Subgroup (MulAut V)} (hA : IsFFStarMin X A) (hKX : K ≤ X)
     have hKF : K ≤ FOf Φ t := by
       rw [← hKA, Subgroup.commutator_le]
       intro k hk a ha
-      rcases eq_one_or_eq_of_mem_zpowers hsq ha with h | h
+      rcases mem_zpowers_involution hsq ha with h | h
       · rw [h, commutatorElement_one_right]
         exact Subgroup.one_mem _
       · rw [h]

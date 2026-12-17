@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6L3
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneL1
 public import CFSG.Quasithin.Background.B4L3Two
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,24 +16,6 @@ namespace CFSG.Quasithin.H13
 namespace N1246
 
 open CFSG.Quasithin CFSG.Quasithin.L3 CFSG.Assembly.LowTwoRank
-
-theorem zpow_eq_one_or_self {M : Type*} [Group M] {a : M} (ha : a ^ 2 = 1) (k : ℤ) :
-    a ^ k = 1 ∨ a ^ k = a := by
-  have hainv : a⁻¹ = a := by
-    rw [pow_two] at ha
-    exact inv_eq_of_mul_eq_one_right ha
-  induction k using Int.induction_on with
-  | zero => left; rw [zpow_zero]
-  | succ i ih =>
-    rw [zpow_add_one]
-    rcases ih with h | h
-    · right; rw [h, one_mul]
-    · left; rw [h, ← pow_two, ha]
-  | pred i ih =>
-    rw [zpow_sub_one, hainv]
-    rcases ih with h | h
-    · right; rw [h, one_mul]
-    · left; rw [h, ← pow_two, ha]
 
 variable {V : Type*} [CommGroup V]
 
@@ -47,7 +31,7 @@ theorem exists_of_mem_commV_zpowers {a : MulAut V} (ha : a ^ 2 = 1) {w : V}
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨b, hb, u, rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    rcases zpow_eq_one_or_self ha k with hk | hk
+    rcases zpow_sq_eq ha k with hk | hk
     · exact ⟨1, by simp [φ, hk]⟩
     · exact ⟨u, by simp [φ, hk]⟩
   obtain ⟨u, hu⟩ := hle hw
@@ -108,7 +92,7 @@ theorem cocycle_cob (hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 16) {G : S
     have hfix : f x ∈ fixV (Subgroup.zpowers (D.rho x)) := by
       rintro c hc
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-      rcases zpow_eq_one_or_self ha2 k with hk | hk
+      rcases zpow_sq_eq ha2 k with hk | hk
       · rw [hk]; rfl
       · rw [hk]; exact h'
     rw [← (hFF _ (D.rho_mem x) ha1 ha2).1] at hfix

@@ -40,6 +40,8 @@ import CFSG.Quasithin.Vol2.Ch11StatementsInputs
 import CFSG.Quasithin.Vol2.Ch4Sec4W443
 import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
 import CFSG.Quasithin.Vol2.KGFact4413Borel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 

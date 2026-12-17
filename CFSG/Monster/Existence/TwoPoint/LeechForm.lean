@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Cbar.LocalE
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -11,8 +12,6 @@ namespace CFSG.Monster.Existence
 
 open CFSG CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.B.Short CFSG.Monster.B CFSG.Monster.VisCert Subgroup
-
-private theorem zmod_two_cases' : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
 
 theorem leech_zmod_two_add_eq_one :
     ∀ a b : ZMod 2, a + b = 1 → (a = 1 ∧ b = 0) ∨ (a = 0 ∧ b = 1) := by
@@ -32,13 +31,13 @@ theorem leech_exists_dual {u v : L2} (hu : u ≠ 0) (hv : v ≠ 0) (huv : u ≠ 
   have key : (∃ y : L2, bL u y = 1 ∧ bL v y = 0) ∧ (∃ y : L2, bL u y = 0 ∧ bL v y = 1) := by
     rcases leech_zmod_two_add_eq_one _ _ hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · refine ⟨⟨yc, h1, h2⟩, ?_⟩
-      rcases zmod_two_cases' (bL u yb) with h | h
+      rcases zmod2_cases (bL u yb) with h | h
       · exact ⟨yb, h, hyb⟩
       · refine ⟨yb + yc, ?_, ?_⟩
         · simp only [map_add, h, h1]; decide
         · simp only [map_add, hyb, h2]; decide
     · refine ⟨?_, ⟨yc, h1, h2⟩⟩
-      rcases zmod_two_cases' (bL v ya) with h | h
+      rcases zmod2_cases (bL v ya) with h | h
       · exact ⟨ya, hya, h⟩
       · refine ⟨ya + yc, ?_, ?_⟩
         · simp only [map_add, hya, h1]; decide
@@ -53,7 +52,7 @@ theorem leech_linearIndependent_pair {u v : L2} (hu : u ≠ 0) (hv : v ≠ 0) (h
     LinearIndependent (ZMod 2) ![u, v] := by
   rw [LinearIndependent.pair_iff]
   intro s t h
-  rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
   · exact ⟨rfl, rfl⟩
   · simp only [zero_smul, one_smul, zero_add] at h
     exact absurd h hv
@@ -147,9 +146,6 @@ theorem natCard_leechMulSub (S : Submodule (ZMod 2) L2) :
     Nat.card (leechMulSub S) = Nat.card S :=
   Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)
 
-theorem leech_natCard_L2 : Nat.card L2 = 2 ^ 24 := by
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), finrank_L2, Nat.card_zmod]
-
 theorem natCard_leechPre (S : Submodule (ZMod 2) L2) : Nat.card (leechPre S) = 2 * Nat.card S := by
   have hcomap : leechPre S = (leechMulSub S).comap phiQ := by
     ext q
@@ -159,7 +155,7 @@ theorem natCard_leechPre (S : Submodule (ZMod 2) L2) : Nat.card (leechPre S) = 2
   have h2 := (leechMulSub S).card_mul_index
   rw [hcomap, Subgroup.index_comap_of_surjective (H := leechMulSub S) phiQ_surjective,
     natCard_Q] at h1
-  rw [natCard_leechMulSub, Nat.card_congr Multiplicative.toAdd, leech_natCard_L2] at h2
+  rw [natCard_leechMulSub, Nat.card_congr Multiplicative.toAdd, AxisCount.Baby.natCard_L2] at h2
   have hidx : (leechMulSub S).index ≠ 0 := by
     intro h0
     rw [h0, mul_zero] at h2
@@ -225,7 +221,7 @@ theorem span_pair_le_leechPerp {u v : L2} (h : bL u v = 0) :
 theorem qL_eq_zero_of_mem_span_pair {u v : L2} (hu : qL u = 0) (hv : qL v = 0) (h : bL u v = 0)
     {w : L2} (hw : w ∈ Submodule.span (ZMod 2) {u, v}) : qL w = 0 := by
   obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 hw
-  rcases zmod_two_cases' a with rfl | rfl <;> rcases zmod_two_cases' b with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
   · simp
   · simpa using hv
   · simpa using hu

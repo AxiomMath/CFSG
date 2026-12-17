@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryExcludedConstruct
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -33,7 +34,7 @@ theorem exists_sylow_central_involution {B : Subgroup G} {u₀ : G} (hu₀ : u�
   set y : B := ⟨u₀, hu₀⟩
   have hy : orderOf y = 2 := by rw [← Subgroup.orderOf_coe]; exact hu₀2
   have hy2 : y ^ 2 ^ 1 = 1 := by rw [pow_one, ← hy, pow_orderOf_eq_one]
-  obtain ⟨S, hS⟩ := (isPGroup_zpowers hy2).exists_le_sylow
+  obtain ⟨S, hS⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hy2).exists_le_sylow
   have hyS : y ∈ (S : Subgroup B) := hS (Subgroup.mem_zpowers y)
   have hy1 : y ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hy; omega
   have : Nontrivial (S : Subgroup B) :=

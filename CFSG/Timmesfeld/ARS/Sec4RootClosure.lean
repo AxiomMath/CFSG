@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec4RadicalLines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

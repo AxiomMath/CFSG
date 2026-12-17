@@ -1,6 +1,6 @@
 module
+public import Certificates.Certificate441663
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.AParts
 
 public section
 
@@ -10,14 +10,12 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
   CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
-private theorem uWords_length : uWords.length = 6 := by decide
-
 section Cert
 
-theorem uElem_mul_self {i : ℕ} (hi : i < 6) : uElem i * uElem i = 1 := aFacts.u_sq i hi
+theorem uElem_mul_self {i : ℕ} (hi : i < 6) : uElem i * uElem i = 1 := Certificates.certificate441663.u_sq i hi
 
 theorem uElem_comm {i j : ℕ} (hi : i < 6) (hj : j < 6) : uElem i * uElem j = uElem j * uElem i :=
-  aFacts.u_comm i hi j hj
+  Certificates.certificate441663.u_comm i hi j hj
 
 private noncomputable def piPowHom {C : Type*} [CommGroup C] {r : ℕ} (c : Fin r → C)
     (hc : ∀ i, c i ^ 2 = 1) : Multiplicative (Fin r → ZMod 2) →* C where

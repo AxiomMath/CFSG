@@ -13,6 +13,9 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.RootCharacterConjugation
 public import CFSG.LieType.Chevalley.HeightSeries
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -68,27 +71,9 @@ theorem commute_of_mem_posUnipotent (hθ : IsMaxHeight τ θ) {g : ModGL τ K}
     exact (commute_pinnedX_of_isMaxHeight hθ hβ.1 hβ.2 a b).eq
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
 
-theorem torusGroup_le_normalizer_rootSubgroup {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    torusGroup τ K ≤ Subgroup.normalizer (rootSubgroup τ K α : Set (ModGL τ K)) := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, s⟩, rfl⟩
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
-  intro g
-  have h := map_conj_torusElt_rootSubgroup i s hα (R := K)
-  constructor
-  · intro hg
-    rw [← h]
-    exact ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← h] at hg
-    obtain ⟨g', hg', he⟩ := hg
-    have : g' = g := by
-      simpa [MulAut.conj_apply] using he
-    rwa [← this]
-
 theorem borelGroup_le_normalizer_rootSubgroup (hθ : IsMaxHeight τ θ) :
     borelGroup τ K ≤ Subgroup.normalizer (rootSubgroup τ K θ : Set (ModGL τ K)) := by
-  refine sup_le (torusGroup_le_normalizer_rootSubgroup hθ.1) fun u hu => ?_
+  refine sup_le (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup hθ.1) fun u hu => ?_
   have hc : ∀ g ∈ rootSubgroup τ K θ, u * g * u⁻¹ = g := by
     intro g hg
     obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hg
@@ -141,16 +126,6 @@ theorem eq_of_pinnedX_eq (hθ : IsRoot τ θ) (hθp : 0 < height θ) {β : Fin �
       exact Subgroup.mem_sup_right (pinnedX_mem_posUnipotent hθ hθp e)
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hd (pinnedX_injective τ K β (hmem.trans (pinnedX_zero _ _ _).symm))
-
-theorem canonicalRep_mul_pinnedX_mul_inv_of_two (h2 : (2 : K) = 0) (w : WeylGroup τ)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (c : K) :
-    canonicalRep (coxeterSystem τ) K w * pinnedX τ K α c *
-      (canonicalRep (coxeterSystem τ) K w)⁻¹ = pinnedX τ K (w • α) c := by
-  obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hα
-  have hε1 : ε = 1 := by
-    have h' : (ε - 1) ^ 2 = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h')
-  rw [h, hε1, one_mul]
 
 theorem mem_parabolicWeylGroup_of_smul_eq {i₀ : Fin τ.rank} {c : ℤ} (hc : c ≠ 0)
     (hform : ∀ v, CFSG.LieType.Steinberg.Adjoint.iform θ v = c * v i₀) {w : WeylGroup τ}
@@ -206,24 +181,6 @@ theorem mem_parabolicSubgroup_of_conj (h2 : (2 : K) = 0) (hθ : IsMaxHeight τ �
 @[expose] def leviGens (τ : Tag) (K : Type) [Field K] (A : Set (Fin τ.rank)) : Set (ModGL τ K) :=
   {g | ∃ j ∈ A, ∃ c : K, g = xUnit τ K j c ∨ g = yUnit τ K j c}
 
-theorem mem_normalizer_closure_of {G : Type*} [Group G] {X : Set G} {t : G}
-    (h1 : ∀ x ∈ X, t * x * t⁻¹ ∈ Subgroup.closure X)
-    (h2 : ∀ x ∈ X, t⁻¹ * x * t ∈ Subgroup.closure X) :
-    t ∈ Subgroup.normalizer (Subgroup.closure X : Set G) := by
-  have key : ∀ s : G, (∀ x ∈ X, s * x * s⁻¹ ∈ Subgroup.closure X) →
-      ∀ g ∈ Subgroup.closure X, s * g * s⁻¹ ∈ Subgroup.closure X := by
-    intro s hs g hg
-    have hle : (Subgroup.closure X).map (MulAut.conj s).toMonoidHom ≤ Subgroup.closure X := by
-      rw [MonoidHom.map_closure, Subgroup.closure_le]
-      rintro _ ⟨x, hx, rfl⟩
-      exact hs x hx
-    exact hle ⟨g, hg, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨key t h1 g, fun hg => ?_⟩
-  have h := key t⁻¹ (by simpa using h2) _ hg
-  rwa [show t⁻¹ * (t * g * t⁻¹) * t⁻¹⁻¹ = g by group] at h
-
 theorem torusElt_conj_xUnit (i j : Fin τ.rank) (s : Kˣ) (c : K) :
     torusElt τ K i s * xUnit τ K j c * (torusElt τ K i s)⁻¹ =
       xUnit τ K j (((s ^ τ.cartan i j : Kˣ) : K) * c) := by
@@ -254,7 +211,7 @@ theorem torusGroup_le_normalizer_leviGens (A : Set (Fin τ.rank)) :
       exact Subgroup.subset_closure ⟨j, hj, _, Or.inr rfl⟩
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨⟨i, s⟩, rfl⟩
-  refine mem_normalizer_closure_of (hgen i s) fun x hx => ?_
+  refine mem_normalizer_closure_of_conj (hgen i s) fun x hx => ?_
   have h := hgen i s⁻¹ x hx
   have e : (torusElt τ K i s⁻¹)⁻¹ = torusElt τ K i s := by
     rw [inv_eq_iff_mul_eq_one, ← torusElt_mul, inv_mul_cancel, torusElt_one]
@@ -273,13 +230,6 @@ theorem torusElt_mem_closure_leviGens {A : Set (Fin τ.rank)} {i : Fin τ.rank} 
     rw [weylElt_eq_xUnit_mul]
     exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
   exact mul_mem (hw s) (hw (-1))
-
-theorem prod_zpow_eq_zpow_finsetSum {M : Type*} [CommGroup M] {ι : Type*} (s : Finset ι) (a : M)
-    (f : ι → ℤ) : ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, zpow_add]
 
 variable (τ K) in
 @[expose] noncomputable def cartanCharHom : (Fin τ.rank → Kˣ) →* (Fin τ.rank → Kˣ) where

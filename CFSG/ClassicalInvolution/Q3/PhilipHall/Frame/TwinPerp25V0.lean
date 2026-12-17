@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.Fusion
 public import CFSG.ClassicalInvolution.Asc77.AscC5O1G
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,7 +12,6 @@ set_option autoImplicit false
 namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5X
 
 open CFSG.ClassicalInvolution
-open CFSG.ClassicalInvolution.Asc77.C5O (eq_one_of_isPGroup_of_odd)
 
 section Frattini
 
@@ -53,7 +53,7 @@ theorem frattini_lift {N P : Subgroup X} [N.Normal] (hN : Odd (Nat.card N)) (hP 
       have : o = p' * p⁻¹ := by rw [hop]; group
       rw [this]
       exact P'.mul_mem hp' (P'.inv_mem hpP')
-    have ho1 : o = 1 := eq_one_of_isPGroup_of_odd hP'2 hN hoP' ho
+    have ho1 : o = 1 := eq_one_of_pgroup_of_odd hP'2 hN hoP' ho
     rw [hop, ho1, one_mul]
     exact hp
   have hxH : conjSubgroup x (N ⊔ P) = N ⊔ P := by
@@ -112,7 +112,7 @@ theorem exists_involution_lift {N P : Subgroup X} [N.Normal] (hN : Odd (Nat.card
   have hn₂N : n₂ * n₂ ∈ N := by
     rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_mul, hmk₂, hτ2]
   have hn₂sq : n₂ * n₂ = 1 :=
-    eq_one_of_isPGroup_of_odd h2 hN (Subgroup.mul_mem _ (Subgroup.mem_zpowers n₂)
+    eq_one_of_pgroup_of_odd h2 hN (Subgroup.mul_mem _ (Subgroup.mem_zpowers n₂)
       (Subgroup.mem_zpowers n₂)) hn₂N
   have hτn₂ : τ * n₂ ∈ N := by
     rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_mul, hmk₂, hτ2]
@@ -120,46 +120,6 @@ theorem exists_involution_lift {N P : Subgroup X} [N.Normal] (hN : Odd (Nat.card
   exact ⟨ν, hν, by rw [← hνn]; exact hn₂P⟩
 
 end Frattini
-
-theorem mem_sup_comm {G : Type} [Group G] {P Q : Subgroup G} (h : ∀ x ∈ P, ∀ y ∈ Q, x * y = y * x)
-    {e : G} (he : e ∈ P ⊔ Q) : ∃ x ∈ P, ∃ y ∈ Q, e = x * y := by
-  rw [Subgroup.sup_eq_closure] at he
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ he
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, Q.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, P.one_mem, x, hx, (one_mul x).symm⟩
-  · exact ⟨1, P.one_mem, 1, Q.one_mem, (mul_one 1).symm⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, P.mul_mem hy₁ hy₂, z₁ * z₂, Q.mul_mem hz₁ hz₂, ?_⟩
-    calc y₁ * z₁ * (y₂ * z₂) = y₁ * (z₁ * y₂) * z₂ := by group
-      _ = y₁ * (y₂ * z₁) * z₂ := by rw [← h y₂ hy₂ z₁ hz₁]
-      _ = y₁ * y₂ * (z₁ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, P.inv_mem hy, z⁻¹, Q.inv_mem hz, ?_⟩
-    calc (y * z)⁻¹ = z⁻¹ * y⁻¹ := by group
-      _ = y⁻¹ * z⁻¹ := by rw [← h y⁻¹ (P.inv_mem hy) z⁻¹ (Q.inv_mem hz)]
-
-theorem conj_mem_sup_of {G : Type} [Group G] {A B : Subgroup G} {g : G}
-    (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A ⊔ B) (hB : ∀ x ∈ B, g * x * g⁻¹ ∈ A ⊔ B) :
-    ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-  have h1 : A ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := fun x hx => by
-    simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hA x hx
-  have h2 : B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := fun x hx => by
-    simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hB x hx
-  intro x hx
-  have := sup_le h1 h2 hx
-  simpa only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
-
-theorem norm_inv_of_norm {G : Type} [Group G] [Finite G] {P : Subgroup G} {n : G}
-    (h : ∀ y ∈ P, n * y * n⁻¹ ∈ P) : ∀ y ∈ P, n⁻¹ * y * n ∈ P := by
-  have hle : conjSubgroup n P ≤ P := by
-    intro w hw
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hw
-    exact h y hy
-  have heq : conjSubgroup n P = P := Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
-  intro y hy
-  rw [← heq] at hy
-  exact mem_conjSubgroup_iff.mp hy
 
 section Lift
 

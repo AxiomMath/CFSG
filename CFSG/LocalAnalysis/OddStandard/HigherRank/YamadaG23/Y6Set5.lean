@@ -75,22 +75,6 @@ theorem Ctx5.y6cfg5 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
       _ = c.d * (c.s.t * a) := by rw [hta]
       _ = (c.d * c.s.t) * a := by group
 
-theorem s5_T_le_NHA {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    s.T ≤ normIn s.H s.fr.A := by
-  intro x hx
-  refine ⟨s.sylow_T.1 hx, ?_⟩
-  have hx1 : x ∈ e.T₁ := e.T_le hx
-  have hx2 : x⁻¹ ∈ e.T₁ := inv_mem hx1
-  show x ∈ normalizer (s.fr.A : Set G)
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    exact s3_conj_A s e hH.h32 hx1 ha
-  · intro ha
-    have := s3_conj_A s e hH.h32 hx2 ha
-    simpa [mul_assoc] using this
-
 theorem s5_Y_eq (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     normalizer ((c.s.fr.A ⊔ zpowers c.s.t : Subgroup G) : Set G) =
       normIn c.s.H c.s.fr.A ⊔ zpowers c.d :=

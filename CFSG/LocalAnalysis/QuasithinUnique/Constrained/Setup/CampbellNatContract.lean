@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatOutput
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAdapter
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -15,19 +17,6 @@ open scoped LinearAlgebra.Projectivization Pointwise commutatorElement
 section SL2Lemmas
 
 variable {F : Type*} [Field F]
-
-theorem center_sl2_eq_bot [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Subgroup.mem_bot]
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hr' : r ^ 2 = 1 := by simpa using hr
-  have hsq : (r - 1) ^ 2 = 0 := by linear_combination hr' + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hsq)
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem normal_sl2_eq_top [CharP F 2] [Finite F] (h4 : ∃ s : Finset F, s.card = 4)
     (N : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) [N.Normal] (hN : N ≠ ⊥) : N = ⊤ := by
@@ -47,7 +36,7 @@ theorem normal_sl2_eq_top [CharP F 2] [Finite F] (h4 : ∃ s : Finset F, s.card 
         N.map (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))) :=
       ⟨x, hx, rfl⟩
     rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      center_sl2_eq_bot] at h1
+      ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at h1
     exact h1
   · rw [eq_top_iff]
     intro s _
@@ -57,7 +46,7 @@ theorem normal_sl2_eq_top [CharP F 2] [Finite F] (h4 : ∃ s : Finset F, s.card 
     obtain ⟨n, hn, hns⟩ := h1
     have h2 : n⁻¹ * s ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) :=
       QuotientGroup.eq.mp hns
-    rw [center_sl2_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at h2
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot, inv_mul_eq_one] at h2
     rw [← h2]
     exact hn
 
@@ -68,45 +57,18 @@ theorem not_commutative_sl2 : ¬ ∀ a b : Matrix.SpecialLinearGroup (Fin 2) F, 
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h1
   simp [unipotent, lowerElt, Matrix.mul_apply, Fin.sum_univ_two] at h1
 
-omit [Field F] in
-theorem le_normalizer_commutator_left {G : Type*} [Group G] (A B : Subgroup G) :
-    A ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ A, ∀ x ∈ (⁅A, B⁆ : Subgroup G), a * x * a⁻¹ ∈ (⁅A, B⁆ : Subgroup G) := by
-    intro a ha x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨a', ha', b, hb, rfl⟩ := hx
-      have : a * ⁅a', b⁆ * a⁻¹ = ⁅a * a', b⁆ * ⁅a, b⁆⁻¹ := by
-        simp only [commutatorElement_def]; group
-      rw [this]
-      exact mul_mem (Subgroup.commutator_mem_commutator (mul_mem ha ha') hb)
-        (inv_mem (Subgroup.commutator_mem_commutator ha hb))
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have := mul_mem ihx ihy
-      simpa [mul_assoc] using this
-    | inv x _ ih =>
-      have := inv_mem ih
-      simpa [mul_assoc] using this
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key a ha x, fun hx => ?_⟩
-  have := key a⁻¹ (inv_mem ha) _ hx
-  simpa [mul_assoc] using this
-
 theorem commutator_top_sl2_eq_top [CharP F 2] [Finite F] (h4 : ∃ s : Finset F, s.card = 4)
     (U : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) (hU : U ≠ ⊥) :
     ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)), U⁆ = ⊤ := by
   have hnormal : (⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)), U⁆ :
       Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)).Normal :=
     Subgroup.normalizer_eq_top_iff.mp
-      (top_le_iff.mp (le_normalizer_commutator_left ⊤ U))
+      (top_le_iff.mp (Subgroup.normalizer_commutator_ge_left ⊤ U))
   obtain ⟨w, hwU, hw1⟩ : ∃ w ∈ U, w ≠ (1 : Matrix.SpecialLinearGroup (Fin 2) F) := by
     obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU
     exact ⟨u, u.2, fun h => hu1 (Subtype.ext h)⟩
   have hnc : w ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-    rw [center_sl2_eq_bot]
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
     exact fun h => hw1 (Subgroup.mem_bot.mp h)
   rw [Subgroup.mem_center_iff] at hnc
   push Not at hnc
@@ -143,7 +105,7 @@ theorem commutator_zpowers_eq [CharP F 2] [Finite F] (hcard : Nat.card F = 2)
     have hu1' : (u : Matrix.SpecialLinearGroup (Fin 2) F) ≠ 1 := fun h => hu1 (Subtype.ext h)
     have hcomm : (u : Matrix.SpecialLinearGroup (Fin 2) F) * t =
         t * (u : Matrix.SpecialLinearGroup (Fin 2) F) :=
-      (mul_comm_of_commutator_eq_bot hbot (Subgroup.mem_zpowers t) u.2).symm
+      (RankThree.PartTwo.Sec14.Item148PtRes.commute_of_commutator_eq_bot hbot (Subgroup.mem_zpowers t) u.2).symm
     have hu2 : orderOf (u : Matrix.SpecialLinearGroup (Fin 2) F) = 2 :=
       orderOf_eq_prime (by rw [pow_two]; exact hU2 u u.2) hu1'
     have hcop : Nat.Coprime (orderOf (u : Matrix.SpecialLinearGroup (Fin 2) F)) (orderOf t) := by
@@ -255,7 +217,7 @@ theorem actual_Campbell_natural_minimal_parabolic_chi0_block (h : IsNatQuotSetti
   obtain ⟨ℓ, -, -, hJρ, -⟩ := h.Baumann_Sylow hJ
   have hmem := h.rho_mem_baumannOvergroup hJ
   have hLG : L ≤ Gb := le_sup_left
-  have hQmap : blockQ Gb = (CFSG.pCore 2 ↥Gb).map Gb.subtype := blockQ_eq_map Gb
+  have hQmap : blockQ Gb = (CFSG.pCore 2 ↥Gb).map Gb.subtype := HardMathSupport.Curtis.Proving.blockQ_eq_map Gb
   have hKodd' : (Kodd ↥Gb).map Gb.subtype = L := hKodd
   have hUmap : (⁅blockQ Gb, L⁆ : Subgroup H) = (⁅CFSG.pCore 2 ↥Gb, Kodd ↥Gb⁆).map Gb.subtype := by
     rw [hQmap, ← hKodd', Subgroup.map_commutator]
@@ -354,7 +316,7 @@ theorem actual_Campbell_natural_minimal_parabolic_chi0_block (h : IsNatQuotSetti
   have hcomm := commutator_rhoK_eq hn hcard hsetup hmod (rootGrp ℓ) hne hsq
   have hDL : ⁅L', J'⁆ ≤ L' := Subgroup.commutator_le_left L' J'
   have hDn : ((⁅L', J'⁆ : Subgroup ↥Gb).subgroupOf L').Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hDL).mpr (le_normalizer_commutator_left L' J')
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hDL).mpr (Subgroup.normalizer_commutator_ge_left L' J')
   have hmapD : (⁅L', J'⁆ : Subgroup ↥Gb).map ρ₀ = L'.map ρ₀ := by
     rw [Subgroup.map_commutator, hJ'map]
     exact hcomm

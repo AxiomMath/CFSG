@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208g2YKey
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -157,7 +160,7 @@ theorem ykey_three (f₁ : Factor Sb Rb L₁ L₂ r₁ 3) (hn₂ : L₂.Normal)
   have hucen : u ∈ centralizer ((L₁ ⊔ Wb : Subgroup Y) : Set Y) := by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := L26.exists_mul_of_mem_sup_of_commute hLW hx
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hLW hx
     calc x₁ * x₂ * u = x₁ * (x₂ * u) := by group
       _ = x₁ * (u * x₂) := by rw [← hu2 x₂ hx₂]
       _ = (x₁ * u) * x₂ := by group
@@ -166,7 +169,7 @@ theorem ykey_three (f₁ : Factor Sb Rb L₁ L₂ r₁ 3) (hn₂ : L₂.Normal)
   have huF : u ∈ generalizedFitting Y :=
     CFSG.centralizer_generalizedFitting_le Y (Subgroup.centralizer_le hF hucen)
   have huLW : u ∈ L₁ ⊔ Wb := hF huF
-  obtain ⟨l, hl, b, hb, hulb⟩ := L26.exists_mul_of_mem_sup_of_commute hLW huLW
+  obtain ⟨l, hl, b, hb, hulb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hLW huLW
   have hlcen : ∀ c ∈ L₁, c * l = l * c := by
     intro c hc
     have h1 : l = u * b⁻¹ := by rw [hulb]; group
@@ -197,7 +200,7 @@ theorem ykey_three (f₁ : Factor Sb Rb L₁ L₂ r₁ 3) (hn₂ : L₂.Normal)
     have h1 : e * k₁ * e⁻¹ = k₁ := by rw [← hwk, hew]; group
     rw [h1] at hr₁
     exact mul_eq_one_iff_eq_inv.2 hr₁
-  exact hw1 (hwk.trans (eq_one_of_mul_self_of_odd hk₁sq hk₁o))
+  exact hw1 (hwk.trans (eq_one_of_mul_self_of_odd_orderOf hk₁sq hk₁o))
 
 end Three
 

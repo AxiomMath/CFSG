@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.PermCent.SmallF3TwinBase
 public import CFSG.GH74.KGroups.L33Inputs
 public import CFSG.Certificates.Kernel.PermCent.KGrpConjSound
 public import Certificates.Data.Kernel.PermCent.L33Cov
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -16,16 +17,6 @@ open CFSG.GH74.KGroups.L33 CFSG.Certificates CFSG.Sporadic.Schreier
   CFSG.Certificates.Kernel.PkCV.KGrp CFSG.GH74.KGroups
 
 section Conj
-
-theorem any_congr_list {M : Type*} {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (p : M → Bool) :
-    C.any p = D.any p := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-  simp only [h]
-
-theorem all_congr_list {M : Type*} {C D : List M} (h : ∀ x, x ∈ C ↔ x ∈ D) (p : M → Bool) :
-    C.all p = D.all p := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  simp only [h]
 
 variable {n : Nat} [Small n]
 

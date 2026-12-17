@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec16.Item16Res6ProofCyc
 import CFSG.RankThree.PartTwo.Sec21.Item22L2
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -140,7 +141,7 @@ theorem actHyp_of_data {G : Type} [Group G] [Finite G] {K V : Subgroup G} {m : �
     exact hVc
   refine ⟨hKp, fun H _ f hf => ?_, fun H _ f hf => ?_⟩
   · exact Res6Cyc.range_eq_bot_of_not_three_dvd hKp hVab hsimp
-      (hQc ▸ Res6Cyc.three_dvd_mul_sq_sub_one _) f hf
+      (hQc ▸ three_dvd_mul_sq_sub_one _) f hf
   · set e' := e.trans (Sec21.projSLTwoEquivSL F) with he'
     refine range_eq_bot_of_inv hKp hVab hV2 hVK' hsimp (u := e'.symm (transvU F))
       (l := e'.symm (transvL F)) ?_ ?_ f hf

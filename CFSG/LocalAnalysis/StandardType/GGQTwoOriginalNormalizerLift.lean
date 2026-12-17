@@ -48,9 +48,9 @@ theorem bstar_le_normalizer_j (hS : GGQTwoSetting p B Bs x L D J)
   intro b hb
   have hnC : b ∈ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf_centralizer (hN hb) (hBsD hb)
+    l94_normalizes_inf (hN hb) (hBsD hb)
   rw [hpre.2.2.2.2.1]
-  exact le_normalizer_of_map_conj_le (S := Subgroup.zpowers b)
+  exact le_normalizer_of_map_conj_le (K := Subgroup.zpowers b)
     (fun g hg => map_conj_largeEvenLayer_le ((Subgroup.zpowers_le.mpr hnC) hg))
     (Subgroup.mem_zpowers b)
 
@@ -123,7 +123,7 @@ theorem exists_original_normalizer_lift (hS : GGQTwoSetting p B Bs x L D J)
   have hBPN : B₀ ≤ Subgroup.normalizer (Pg : Set Y) :=
     (le_top : B₀ ≤ ⊤).trans
       (Subgroup.le_normalizer_of_normal.trans
-        (normalizer_le_normalizer_of_characteristic hPgC hPgchar))
+        (CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic hPgC hPgchar))
   have hPcyc : IsCyclic Pg := by
     let P_G : Subgroup G := Pg.map Y.subtype
     have hP_GC : P_G ≤ Subgroup.centralizer (L : Set G) := by

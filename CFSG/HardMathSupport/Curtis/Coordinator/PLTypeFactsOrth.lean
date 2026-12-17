@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeAltOrder
 public import CFSG.HardMathSupport.Curtis.Coordinator.PLTypeDefs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -12,25 +16,6 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator.PLType
 
 open TauCeti CFSG.Open
 
-theorem center_eq_bot_of_isSimpleGroup {G : Type} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hb | ht
-  · exact hb
-  · exfalso
-    have hcomm : IsMulCommutative G := ⟨⟨fun a b => (Subgroup.mem_center_iff.1
-      (ht ▸ Subgroup.mem_top a) b).symm⟩⟩
-    let _ : CommGroup G := { ‹Group G› with mul_comm := hcomm.is_comm.comm }
-    exact h (Group.is_simple_iff_prime_card.mp inferInstance)
-
-theorem odd_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  obtain ⟨k, hk⟩ : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  have : 0 < 2 ^ m := by positivity
-  exact ⟨k - 1, by omega⟩
-
-theorem odd_two_pow_add_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m + 1) := by
-  obtain ⟨k, hk⟩ : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  exact ⟨k, by omega⟩
-
 theorem odd_prod_four_pow_sub_one (m : ℕ) :
     Odd (∏ i ∈ Finset.Icc 1 (m - 1), (4 ^ i - 1)) := by
   refine Finset.prod_induction _ Odd (fun a b ha hb => ha.mul hb) odd_one fun i hi => ?_
@@ -38,13 +23,6 @@ theorem odd_prod_four_pow_sub_one (m : ℕ) :
   obtain ⟨k, hk⟩ : 4 ∣ 4 ^ i := dvd_pow_self 4 (by omega)
   have : 0 < 4 ^ i := by positivity
   exact ⟨2 * k - 1, by omega⟩
-
-theorem factorization_two_pow_mul_of_odd {e c : ℕ} (hc : Odd c) :
-    (2 ^ e * c).factorization 2 = e := by
-  rw [Nat.factorization_mul (by positivity) hc.pos.ne', Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd hc.not_two_dvd_nat]
-  simp
 
 theorem isSimpleGroup_lie_typeD_two (m : ℕ) (d : ValidLieTypeIndex) (q : PrimePower)
     (hq : q.card = 2) (hd : d.1 = .D m q) : IsSimpleGroup (CFSGIndex.lie d).Group := by
@@ -113,26 +91,26 @@ theorem tauCetiOrthFacts_holds : TauCetiOrthFacts := by
       have hs := isSimpleGroup_lie_typeD_two m d q hq hd
       have hc := card_lie_typeD_two m d q hq hd
       have hodd : Odd ((2 ^ m - 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (4 ^ i - 1)) :=
-        (odd_two_pow_sub_one (by omega)).mul (odd_prod_four_pow_sub_one m)
+        (odd_two_pow_sub_one' (by omega)).mul (odd_prod_four_pow_sub_one m)
       have hf : (Nat.card (CFSGIndex.lie d).Group).factorization 2 = m * (m - 1) := by
         rw [hc, mul_assoc]
-        exact factorization_two_pow_mul_of_odd hodd
-      exact ⟨center_eq_bot_of_isSimpleGroup
+        exact factorization_two_pow_mul_odd hodd
+      exact ⟨center_eq_bot_of_isSimpleGroup_of_not_prime
         (not_prime_of_two_le_factorization (hf ▸ two_le_mul_pred hm)), hf⟩
     · have hm : 4 ≤ m := four_le_of_valid_twistedD (hd ▸ d.2)
       have hs := isSimpleGroup_lie_twistedD_two m d q hq hd
       have hc := card_lie_twistedD_two m d q hq hd
       have hodd : Odd ((2 ^ m + 1) * ∏ i ∈ Finset.Icc 1 (m - 1), (4 ^ i - 1)) :=
-        (odd_two_pow_add_one (by omega)).mul (odd_prod_four_pow_sub_one m)
+        (odd_two_pow_add_one_of_pos (by omega)).mul (odd_prod_four_pow_sub_one m)
       have hf : (Nat.card (CFSGIndex.lie d).Group).factorization 2 = m * (m - 1) := by
         rw [hc, mul_assoc]
-        exact factorization_two_pow_mul_of_odd hodd
-      exact ⟨center_eq_bot_of_isSimpleGroup
+        exact factorization_two_pow_mul_odd hodd
+      exact ⟨center_eq_bot_of_isSimpleGroup_of_not_prime
         (not_prime_of_two_le_factorization (hf ▸ two_le_mul_pred hm)), hf⟩
   · rintro d ⟨q, hq, hd⟩
     have hs := isSimpleGroup_lie_twistedA_three_two d q hq hd
     have hc := card_lie_twistedA_three_two d q hq hd
-    refine ⟨center_eq_bot_of_isSimpleGroup ?_, hc⟩
+    refine ⟨center_eq_bot_of_isSimpleGroup_of_not_prime ?_, hc⟩
     rw [hc]
     norm_num
 

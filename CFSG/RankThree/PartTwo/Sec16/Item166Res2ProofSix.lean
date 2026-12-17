@@ -16,6 +16,11 @@ import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -42,7 +47,7 @@ theorem mem_squares_of_conj_mul_inv_mem_pow (hq : q.Prime) (hq2 : q ≠ 2) {x : 
   have hXH : X ≤ H := le_sup_right
   have hFH : F ≤ H := (squares_le U).trans hUH
   have hHF : H ≤ normalizer (F : Set G) :=
-    sup_le (le_normalizer_squares (fun _ hg => mem_normalizer_of_forall_conj_mem fun _ hk =>
+    sup_le (le_normalizer_squares (fun _ hg => mem_normalizer_of_forall fun _ hk =>
       mul_mem (mul_mem hg hk) (inv_mem hg))) (le_normalizer_squares hXU)
   have hN : (F.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hFH).mpr hHF
   let π := QuotientGroup.mk' (F.subgroupOf H)
@@ -98,7 +103,7 @@ theorem mem_squares_of_conj_mul_inv_mem_pow (hq : q.Prime) (hq2 : q ≠ 2) {x : 
     exact hq2'.coprime_dvd_right h2
   have hinf := CFSG.RankThree.Coprime.commutator_inf_centralizer_eq_bot hKc hBK hcop
   have hKB : ⁅K, B⁆ = K := by
-    rw [hK, hB, ← map_commutator, commutator_subgroupOf hUH hXH, hUX]
+    rw [hK, hB, ← map_commutator, qd46_commutator_subgroupOf hUH hXH, hUX]
   set ū := π ⟨u, hUH hu⟩ with hū
   have hūK : ū ∈ K := ⟨⟨u, hUH hu⟩, hu, rfl⟩
   have hūC : ū ∈ centralizer (B : Set (H ⧸ F.subgroupOf H)) := by
@@ -177,7 +182,7 @@ theorem mem_squares_of_commutator_mem_pow (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
       (fun y hy f hf => conj_eq_of_mem_squares hq hq2 hX hU hXU hU1 hmin hy hf) hw
   have hXR : X ≤ normalizer (R : Set G) := by
     intro y hy
-    apply mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro g ⟨hg, hg'⟩
     refine ⟨(mem_normalizer_iff.mp (hXU hy) g).mp hg, fun v hv => ?_⟩
     have hv' : y⁻¹ * v * y ∈ U := by
@@ -201,13 +206,6 @@ theorem mem_squares_of_commutator_mem_pow (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
   exact one_mem _
 
 end Minimal
-
-theorem isPGroup_zpowers_of_pow_eq_one {M : Type*} [Group M] {q k : ℕ} {γ : M}
-    (hγq : γ ^ (q ^ k) = 1) : IsPGroup q (zpowers γ) := fun g => ⟨k, by
-  obtain ⟨j, hj⟩ := mem_zpowers_iff.mp g.2
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, ← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hγq,
-    one_zpow, Subgroup.coe_one]⟩
 
 theorem false_of_elemAbelian_action_pow {p q k : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hq : q.Prime) (hq3 : 3 < q) {D : Type*} [Group D] [Finite D] (hD : IsPGroup p D)
@@ -246,13 +244,13 @@ theorem false_of_elemAbelian_action_pow {p q k : ℕ} [hp : Fact p.Prime] (hp2 :
             obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
             change (ρ (a ^ k)) x = x
             rw [map_zpow]
-            exact zpow_apply_eq_self_of_apply_eq_self h k
+            exact zpow_apply_eq_self h k
         rw [heq]
         exact hfix a ha)).1
     omega
   have hmod : Nat.card A ≡ 1 [MOD q] := by
     let Γ := zpowers γ
-    have hΓ : IsPGroup q Γ := isPGroup_zpowers_of_pow_eq_one hγq
+    have hΓ : IsPGroup q Γ := isPGroup_zpowers_of_pow_pow_eq_one hγq
     have h := hΓ.card_modEq_card_fixedPoints A
     have hfp : Nat.card (MulAction.fixedPoints Γ A) = 1 := by
       rw [Nat.card_eq_one_iff_exists]
@@ -300,7 +298,7 @@ theorem eq_five_of_extraspecial_action_pow {p q k : ℕ} [hp : Fact p.Prime] (hp
   have hψ : ∀ s : S, ψ γ (s : S ⧸ Subgroup.center S) = ((γ s : S) : S ⧸ Subgroup.center S) :=
     fun s => CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism_apply _ γ s
   let Γ := zpowers (ψ γ)
-  have hΓ : IsPGroup q Γ := isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hγq, map_one])
+  have hΓ : IsPGroup q Γ := isPGroup_zpowers_of_pow_pow_eq_one (by rw [← map_pow, hγq, map_one])
   have h := hΓ.card_modEq_card_fixedPoints (S ⧸ Subgroup.center S)
   have hfp : Nat.card (MulAction.fixedPoints Γ (S ⧸ Subgroup.center S)) = 1 := by
     rw [Nat.card_eq_one_iff_exists]
@@ -680,10 +678,10 @@ theorem rank3II_3_6_pow {G : Type*} [Group G] [Finite G] {p q : ℕ} (hp : p.Pri
     set D₀ := D ⊓ centralizer (Z₀ : Set G) with hD₀
     have hD₀P : D₀ ≤ P := inf_le_left.trans hDP
     have hU₀D₀ : U₀ ≤ normalizer (D₀ : Set G) := fun u hu =>
-      mem_normalizer_inf (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => (hZc z (hZ₀Z hz) u hu).symm))
     have hxD₀ : x ∈ normalizer (D₀ : Set G) :=
-      mem_normalizer_inf hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => by
           have := hxZ z (hZ₀Z hz)
           calc x * z = x * z * x⁻¹ * x := by group
@@ -696,7 +694,7 @@ theorem rank3II_3_6_pow {G : Type*} [Group G] [Finite G] {p q : ℕ} (hp : p.Pri
         have := conj_eq_of_mem_squares hq hq2 hX hU₀2 hXU₀ hU₀1 hmin hy (hZ₀Z hz)
         calc y * z = y * z * y⁻¹ * y := by group
           _ = z * y := by rw [this]
-      exact mem_normalizer_inf (hXU₀ hy) (mem_normalizer_centralizer (mem_normalizer_inf
+      exact LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hXU₀ hy) (mem_normalizer_centralizer (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4
         (hND (hXP hy)) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute hyZ₀))))
     have hKX := commutator_eq_bot_of_ne hq hq2 hX hU₀2 hmin inf_le_left hXK hKne
     have hKZ : K ≤ Z := fun k hk => hfpf k hk.1 (by

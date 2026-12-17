@@ -26,10 +26,10 @@ theorem exc3core_wobs_E7 {L : Type} [Field L] (a : Fin Tag.E7.rank → Lˣ) (ha 
     rcases hn with h | h | h <;> (rw [h]; decide)
   have hcap : Tag.E7.artifactRoots.length < 127 := by decide +kernel
   refine ⟨?_, ?_⟩
-  · exact exc3core_wobs_of_check RD.noG2_E7 127 exc3core_uniE7 exc3core_dngE7 hcap
+  · exact exc3core_wobs_of_check CFSG.LieType.Steinberg.Adjoint.noG2_E7 127 exc3core_uniE7 exc3core_dngE7 hcap
       exc3core_eCheck_E7 a ha i hu hw
   · exact exc3core_unique_of_ker_lt (rootCharHom a) i
-      (exc3core_ker_lt_of_check RD.noG2_E7 127 exc3core_uniE7 exc3core_dngE7 hcap
+      (exc3core_ker_lt_of_check CFSG.LieType.Steinberg.Adjoint.noG2_E7 127 exc3core_uniE7 exc3core_dngE7 hcap
         exc3core_eCheck_E7 a ha i hu)
 
 theorem exc3core_uniq_E7_D6 {L : Type} [Field L] (a : Fin Tag.E7.rank → Lˣ) (ha : ∀ j, a j ^ 3 = 1)
@@ -41,7 +41,7 @@ theorem exc3core_uniq_E7_D6 {L : Type} [Field L] (a : Fin Tag.E7.rank → Lˣ) (
     rw [hn]; decide
   have hcap : Tag.E7.artifactRoots.length < 127 := by decide +kernel
   exact exc3core_unique_of_ker_lt (rootCharHom a) i
-    (exc3core_ker_lt_of_check RD.noG2_E7 127 exc3core_uniE7 exc3core_dngE7 hcap
+    (exc3core_ker_lt_of_check CFSG.LieType.Steinberg.Adjoint.noG2_E7 127 exc3core_uniE7 exc3core_dngE7 hcap
       exc3core_eCheck_E7 a ha i hu)
 
 end CFSG.LocalAnalysis.GLTheoremA.I167

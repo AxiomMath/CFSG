@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -101,20 +102,6 @@ section SFPCore
 
 open CFSG
 
-private lemma card_comap_eq_mul_card_ker {H L : Type*} [Group H] [Group L]
-    (f : H →* L) (hf : Function.Surjective f) (K : Subgroup L) :
-    Nat.card (K.comap f) = Nat.card K * Nat.card f.ker := by
-  have hle : f.ker ≤ K.comap f := by
-    intro h hh
-    rw [MonoidHom.mem_ker] at hh
-    rw [Subgroup.mem_comap, hh]
-    exact K.one_mem
-  have h1 : f.ker.relIndex (K.comap f) = Nat.card K := by
-    rw [Subgroup.relIndex_ker, Subgroup.map_comap_eq_self_of_surjective hf]
-  have h2 := Subgroup.relIndex_mul_card (H := f.ker) (K := K.comap f)
-  rw [inf_eq_left.mpr hle, h1] at h2
-  exact h2.symm
-
 theorem pPrimeCore_map_quotient_eq_bot {M : Type*} [Group M] [Finite M] (R : Subgroup M)
     (N₀ : Subgroup M) [N₀.Normal] (hN₀ : N₀ = (CFSG.pPrimeCore 3 R).map R.subtype) :
     CFSG.pPrimeCore 3 ↥(R.map (QuotientGroup.mk' N₀)) = ⊥ := by
@@ -141,7 +128,7 @@ theorem pPrimeCore_map_quotient_eq_bot {M : Type*} [Group M] [Finite M] (R : Sub
   intro K hK hKc
   have hH'n : (K.comap ι).Normal := Subgroup.Normal.comap hK ι
   have hcard : Nat.card (K.comap ι) = Nat.card K * Nat.card (CFSG.pPrimeCore 3 ↥R) := by
-    rw [card_comap_eq_mul_card_ker ι hι K, hkerEq]
+    rw [card_comap_surj ι hι K, hkerEq]
   have hcop : Nat.Coprime 3 (Nat.card (K.comap ι)) := by
     rw [hcard]
     exact Nat.Coprime.mul_right hKc (CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥R))
@@ -247,14 +234,6 @@ end SFMineA
 section SFMineB
 
 open CFSG Subgroup
-
-theorem normal_map_of_characteristic {M : Type*} [Group M] (R : Subgroup M) [R.Normal]
-    (H : Subgroup R) [H.Characteristic] : (H.map R.subtype).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨r, hr, rfl⟩ g
-  refine ⟨MulAut.conjNormal g r, ?_, ?_⟩
-  · exact (Subgroup.characteristic_iff_le_comap.mp ‹H.Characteristic› (MulAut.conjNormal g)) hr
-  · simp [MulAut.conjNormal_apply]
 
 theorem exists_involution_lift_of_odd_ker {G H : Type*} [Group G] [Finite G] [Group H]
     (f : G →* H) (hker : Odd (Nat.card f.ker)) {x : G} (hx : orderOf (f x) = 2) :

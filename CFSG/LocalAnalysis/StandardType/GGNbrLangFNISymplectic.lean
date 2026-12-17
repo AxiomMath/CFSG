@@ -172,7 +172,7 @@ theorem kgFieldRestrictionCont_symplectic {K : Type} [Field K] [Finite K] [CharP
   have hJ₁ : IsComponentOf (J₀.map e.toMonoidHom)
       ((Subgroup.centralizer {(u : GL (Fin r ⊕ Fin r) K)}).comap (StatedSp r K).subtype) := by
     have hmap := isComponentOf_iff_open.mpr
-      (CFSG.isComponentOf_map_mulEquiv e (isComponentOf_iff_open.mp hJ₀))
+      (LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e (isComponentOf_iff_open.mp hJ₀))
     convert hmap using 1
     ext y
     rw [Subgroup.mem_map, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]

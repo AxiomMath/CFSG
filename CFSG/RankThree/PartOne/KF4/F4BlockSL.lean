@@ -126,20 +126,6 @@ theorem f4rhoShort_transvection_10 (c : L) :
   rw [← hrep]
   exact f4rhoShort_f4ShortRep hmem
 
-theorem WSL_mul_uSL_mul_inv (c : L) : (WSL : SL(2, L)) * uSL c * WSL⁻¹ = vSL (-c) := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, coe_WSL,
-    coe_uSL, coe_vSL, Matrix.adjugate_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_mul_vSL_mul_inv (c : L) : (WSL : SL(2, L)) * vSL c * WSL⁻¹ = uSL (-c) := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, coe_WSL,
-    coe_uSL, coe_vSL, Matrix.adjugate_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem f4rhoShort_blockSL (Y : SL(2, L)) :
     f4rhoShort L (blockSL L 2 1 Y) =
       simpleRootSL2 Tag.F4 L (f4Index 2) WSL * simpleRootSL2 Tag.F4 L (f4Index 2) Y *
@@ -153,7 +139,7 @@ theorem f4rhoShort_blockSL (Y : SL(2, L)) :
         simpleRootSL2 Tag.F4 L (f4Index 2) WSL * simpleRootSL2 Tag.F4 L (f4Index 2) (uSL c) *
           (simpleRootSL2 Tag.F4 L (f4Index 2) WSL)⁻¹
       rw [blockSL_uSL, f4rhoShort_transvection_01, ← map_inv, ← map_mul, ← map_mul,
-        WSL_mul_uSL_mul_inv, simpleRootSL2_vSL]
+        LocalAnalysis.EvenBN.LinearThree.WSL_conj_uSL, simpleRootSL2_vSL]
     · change f4rhoShort L (blockSL L 2 1 (vSL c)) =
         simpleRootSL2 Tag.F4 L (f4Index 2) WSL * simpleRootSL2 Tag.F4 L (f4Index 2) (vSL c) *
           (simpleRootSL2 Tag.F4 L (f4Index 2) WSL)⁻¹

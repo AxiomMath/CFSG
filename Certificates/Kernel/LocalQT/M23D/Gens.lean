@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM23DataInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM11
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -176,13 +178,6 @@ theorem testBit_enc (t : Finset (Fin 23)) (i : ℕ) :
     Finset.toFinset_bitIndices_sum_two_pow]
   simp
 
-theorem land_shiftRight_one (m i : ℕ) :
-    Nat.land (Nat.shiftRight m i) 1 = if m.testBit i then 1 else 0 := by
-  change (m >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ i) with h | h <;> simp [h]
-
 theorem pmR_eq_sum (c m n : ℕ) :
     pmR c m n = ∑ i ∈ Finset.range n,
       Nat.shiftLeft (Nat.land (Nat.shiftRight m i) 1) (img c i) := by
@@ -200,7 +195,7 @@ theorem pm_enc {c : ℕ} {σ : Perm (Fin 23)} (h : ∀ x : Fin 23, (σ x : ℕ) 
   have hx : ∀ x : Fin 23, Nat.shiftLeft (Nat.land (Nat.shiftRight (enc t) x) 1) (img c x) =
       if x ∈ t then 2 ^ (σ x : ℕ) else 0 := by
     intro x
-    rw [land_shiftRight_one, ← h x]
+    rw [ExcExtK.land_one_bit, ← h x]
     by_cases hx : x ∈ t
     · have hb : (enc t).testBit x := (testBit_enc t x).2 ⟨x, hx, rfl⟩
       simp only [hb, hx, ↓reduceIte]

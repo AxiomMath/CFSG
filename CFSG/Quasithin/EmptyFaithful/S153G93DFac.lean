@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153G93DSplit
 public import CFSG.Quasithin.EmptyFaithful.S153E58In
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,56 +15,11 @@ open scoped commutatorElement
 
 section General
 
-theorem nonab_of_quasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    ∃ x y : Q, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
-theorem isSimpleGroup_of_quasisimple_center {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    (hZ : Subgroup.center Q = ⊥) : IsSimpleGroup Q := by
-  have := hQ.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
-theorem center_eq_bot_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (h : ∃ x y : Q, x * y ≠ y * x) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h0 | h0
-  · exact h0
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    have hx : x ∈ Subgroup.center Q := by rw [h0]; exact Subgroup.mem_top x
-    exact hxy ((Subgroup.mem_center_iff.mp hx y).symm)
-
-theorem mem_sup_iff_mul {G : Type*} [Group G] {K T : Subgroup G}
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) {x : G} :
-    x ∈ K ⊔ T ↔ ∃ k ∈ K, ∃ t ∈ T, x = k * t := by
-  constructor
-  · intro hx
-    let Q : Subgroup G :=
-      { carrier := {x | ∃ k ∈ K, ∃ t ∈ T, x = k * t}
-        one_mem' := ⟨1, K.one_mem, 1, T.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨k₁, hk₁, t₁, ht₁, rfl⟩ ⟨k₂, hk₂, t₂, ht₂, rfl⟩
-          have h1 : t₁ * k₂ * t₁⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hTK ht₁) k₂).mp hk₂
-          exact ⟨k₁ * (t₁ * k₂ * t₁⁻¹), K.mul_mem hk₁ h1, t₁ * t₂, T.mul_mem ht₁ ht₂, by group⟩
-        inv_mem' := by
-          rintro _ ⟨k, hk, t, ht, rfl⟩
-          have h1 : t⁻¹ * k⁻¹ * t⁻¹⁻¹ ∈ K :=
-            (Subgroup.mem_normalizer_iff.mp (hTK (T.inv_mem ht)) k⁻¹).mp (K.inv_mem hk)
-          exact ⟨t⁻¹ * k⁻¹ * t⁻¹⁻¹, h1, t⁻¹, T.inv_mem ht, by group⟩ }
-    have hle : K ⊔ T ≤ Q := sup_le (fun k hk => ⟨k, hk, 1, T.one_mem, by simp⟩)
-      (fun t ht => ⟨1, K.one_mem, t, ht, by simp⟩)
-    exact hle hx
-  · rintro ⟨k, hk, t, ht, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right ht)
-
 theorem exists_pow_mem_of_sup {G : Type*} [Group G] {K T : Subgroup G} (hT : IsPGroup 2 T)
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     ∀ x ∈ K ⊔ T, ∃ e : ℕ, x ^ 2 ^ e ∈ K := by
   intro x hx
-  obtain ⟨k, hk, t, ht, rfl⟩ := (mem_sup_iff_mul hTK).mp hx
+  obtain ⟨k, hk, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTK).mp hx
   have hYn : K ⊔ T ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hTK
   have hnormK : (K.subgroupOf (K ⊔ T)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hYn
@@ -117,11 +73,6 @@ theorem minNormal_subgroupOf (hK : IsMinNormalIn Γ K)
     intro x hx y hy
     exact congrArg Subtype.val (hall ⟨x, hKΓ hx⟩ (Subgroup.mem_subgroupOf.mpr hx)
       ⟨y, hKΓ hy⟩ (Subgroup.mem_subgroupOf.mpr hy))
-
-theorem pCore_eq_bot_of_pCoreOf (hO2 : pCoreOf 2 Γ = ⊥) : CFSG.pCore 2 ↥Γ = ⊥ := by
-  have h := hO2
-  unfold pCoreOf at h
-  exact (Subgroup.map_eq_bot_iff_of_injective _ Γ.subtype_injective).mp h
 
 theorem exists_twoStruct_of_minNormal [Finite G] (h38 : A38ForSQTKCat) (hS : A38TypesSimple)
     (hq : G64.IsQuotientOfSQTKCat ↥Γ) (hO2 : pCoreOf 2 Γ = ⊥) (hK : IsMinNormalIn Γ K)

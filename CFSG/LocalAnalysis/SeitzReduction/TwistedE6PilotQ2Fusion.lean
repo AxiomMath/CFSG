@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2Fusion
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -98,7 +101,7 @@ theorem commutator_centralizer_of_twoCentral_two [CharP K 2] (hk : Nat.card k = 
   have hwn : w = n⁻¹ * stdRepC (apply_apply_eq hK hσ) 0 * n⁻¹⁻¹ := by
     rw [← hn]
     group
-  rw [hwn, ← E6Pilot.map_conj_centralizer_singleton_q2, ← map_commutator,
+  rw [hwn, ← map_conj_cen, ← map_commutator,
     commutator_centralizer_stdRepC_zero_two hk hK hσ]
 
 theorem card_fixedSubgroup_dvd_of_outer_two [CharP K 2] (hk : Nat.card k = 2 ^ 1)
@@ -115,7 +118,7 @@ theorem card_fixedSubgroup_dvd_of_outer_two [CharP K 2] (hk : Nat.card k = 2 ^ 1
       Nat.card (fixedSubgroup β₀) ∣ Nat.card (adjointGroup Tag.F4 k) →
       Nat.card (fixedSubgroup β) ∣ Nat.card (adjointGroup Tag.F4 k) := by
     rintro β₀ ⟨φ, rfl⟩ h
-    rwa [swapFixedSubgroup_conj, Subgroup.card_map_of_injective φ.injective] at h
+    rwa [SymplecticPilot.fixedSubgroup_conj_eq_map, Subgroup.card_map_of_injective φ.injective] at h
   rcases (conj_etaAut_or_xiAut_of_outer hf hK σ hσ).1 β hβ hin with h | h
   · refine key _ h ?_
     change Nat.card ((etaAut σ (apply_apply_eq hK hσ)).toMonoidHom.eqLocus
@@ -171,7 +174,7 @@ theorem not_forall_commute_sylow_conj_twistedE6_two (hset : StandardSetting G L)
   set φ : graphFixedRootGroup TwistTag.E6 K σ →* G := L.subtype.comp e.symm.toMonoidHom
     with hφdef
   have hφ : Function.Injective φ := L.subtype_injective.comp e.symm.injective
-  have hφr : φ.range = L := F4Pilot.range_subtype_comp_symm e
+  have hφr : φ.range = L := range_subtype_comp_symm e
   set wC : graphFixedRootGroup TwistTag.E6 K σ := e ⟨w, hwL⟩ with hwCdef
   have hφw : φ wC = w := by simp [hφdef, hwCdef]
   have hw2 : orderOf w = 2 := by
@@ -202,7 +205,7 @@ theorem not_forall_commute_sylow_conj_twistedE6_two (hset : StandardSetting G L)
   have hPC := commutator_centralizer_of_twoCentral_two hk hK hσ hwC2 ⟨UC, hwCU⟩
   set P := (centralizer ({wC} : Set (graphFixedRootGroup TwistTag.E6 K σ))).map φ with hPdef
   have hPeq : P = L ⊓ centralizer ({w} : Set G) := by
-    rw [hPdef, F4Pilot.map_centralizer_singleton hφ, hφr, hφw]
+    rw [hPdef, map_centralizer_singleton_of_injective' hφ, hφr, hφw]
   have hP : ⁅P, P⁆ = P := by rw [hPdef, ← map_commutator, hPC]
   have hPL : P ≤ L := hPeq ▸ inf_le_left
   have hPw : P ≤ centralizer ({g⁻¹ * t * g} : Set G) := hPeq ▸ inf_le_right
@@ -242,7 +245,7 @@ theorem mem_range_conj_of_sq_eq_one_of_fix_sylow_twistedE6_two (hk : Nat.card k 
     rfl
   have hUfix : (UC : Subgroup (graphFixedRootGroup TwistTag.E6 K σ)) ≤ fixedSubgroup β' := by
     intro c hc
-    apply swapMem_fixedSubgroup_iff.2
+    apply ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.2
     rw [hβ', MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply,
       hβU _ ((hmemUC c).1 hc), MulEquiv.apply_symm_apply]
   have h1 := (two_pow_dvd_card_sylow_twistedE6_two hK hσ UC).trans
@@ -291,7 +294,7 @@ theorem exists_conj_eq_mul_twoSided_twistedE6_two (hset : StandardSetting G L)
       ∀ l ∈ CFSG.conjugate L x, t * l * t⁻¹ = z * l * z⁻¹ := by
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
   exact exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2

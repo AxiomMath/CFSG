@@ -239,7 +239,7 @@ theorem four_dvd_aut_of_quasisimple_F4 {L : Type} [Field L] [IsAlgClosed L] [Cha
   · have ha : a = 1 := by
       funext j
       have h := hall (Pi.single j 1) (isRoot_single Tag.F4 j)
-      simpa only [rootChar_single, Pi.one_apply] using h
+      simpa only [CTTorus.rootChar_single, Pi.one_apply] using h
     exact False.elim (h1 (by rw [ha, rootDiagUnit_one]))
   · have h3L : (3 : L) ≠ 0 := by
       have h2 : (2 : L) = 0 := CharP.cast_eq_zero L 2

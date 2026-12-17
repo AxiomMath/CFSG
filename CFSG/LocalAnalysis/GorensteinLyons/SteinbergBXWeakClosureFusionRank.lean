@@ -15,46 +15,6 @@ open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
 
 variable {D : Type*} [Group D]
 
-theorem mem_conjugate_iff_wc {X : Subgroup D} {g x : D} :
-    x ∈ CFSG.conjugate X g ↔ g * x * g⁻¹ ∈ X := by
-  rw [CFSG.conjugate, mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-theorem conjugate_conjugate_wc (X : Subgroup D) (a b : D) :
-    CFSG.conjugate (CFSG.conjugate X a) b = CFSG.conjugate X (a * b) := by
-  ext x
-  rw [mem_conjugate_iff_wc, mem_conjugate_iff_wc, mem_conjugate_iff_wc]
-  have : a * (b * x * b⁻¹) * a⁻¹ = a * b * x * (a * b)⁻¹ := by group
-  rw [this]
-
-theorem card_conjugate_wc (X : Subgroup D) (g : D) :
-    Nat.card (CFSG.conjugate X g) = Nat.card X :=
-  card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem conjugate_mono_wc {X Y : Subgroup D} (h : X ≤ Y) (g : D) :
-    CFSG.conjugate X g ≤ CFSG.conjugate Y g :=
-  map_mono h
-
-theorem conjugate_inf_wc (X Y : Subgroup D) (g : D) :
-    CFSG.conjugate (X ⊓ Y) g = CFSG.conjugate X g ⊓ CFSG.conjugate Y g := by
-  ext x
-  rw [mem_inf, mem_conjugate_iff_wc, mem_conjugate_iff_wc, mem_conjugate_iff_wc, mem_inf]
-
-theorem conjugate_eq_self_iff_wc {X : Subgroup D} {g : D} :
-    CFSG.conjugate X g = X ↔ g ∈ normalizer (X : Set D) := by
-  rw [mem_normalizer_iff]
-  constructor
-  · intro h y
-    conv_lhs => rw [← h]
-    exact mem_conjugate_iff_wc
-  · intro h
-    ext x
-    rw [mem_conjugate_iff_wc, ← h]
-
-theorem mem_conjugate_of_mem_wc {X : Subgroup D} {x : D} (hx : x ∈ X) (g : D) :
-    g⁻¹ * x * g ∈ CFSG.conjugate X g := by
-  rw [mem_conjugate_iff_wc]
-  simpa [mul_assoc] using hx
-
 theorem exists_conjugate_le_of_isSylowOf [Finite D] {p : ℕ} [Fact p.Prime] {K R P : Subgroup D}
     (hR : IsSylowOf p R K) (hPK : P ≤ K) (hP : IsPGroup p P) :
     ∃ a ∈ K, CFSG.conjugate P a ≤ R := by
@@ -63,7 +23,7 @@ theorem exists_conjugate_le_of_isSylowOf [Finite D] {p : ℕ} [Fact p.Prime] {K 
   have hQK : IsSylowOf p ((Q : Subgroup K).map K.subtype) K := ⟨Q, rfl⟩
   obtain ⟨a, ha, hconj⟩ := hR.exists_mem_conj hQK
   refine ⟨a, ha, fun x hx => ?_⟩
-  rw [mem_conjugate_iff_wc] at hx
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
   have h1 : a * x * a⁻¹ ∈ (Q : Subgroup K).map K.subtype :=
     ⟨⟨_, hPK hx⟩, hQ (mem_subgroupOf.mpr hx), rfl⟩
   have h2 := (hconj _).mp h1
@@ -108,10 +68,10 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
       exact hE.2 x (hX x.2))⟩
   have hSN : (S : Subgroup D) ≤ normalizer (E : Set D) := by
     intro s hs
-    rw [← conjugate_eq_self_iff_wc]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     apply hwc
     intro x hx
-    rw [mem_conjugate_iff_wc] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have : x = s⁻¹ * (s * x * s⁻¹) * s := by group
     rw [this]
     exact mul_mem (mul_mem (inv_mem hs) (hES hx)) hs
@@ -128,22 +88,22 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
       rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply]
     have hcy : CFSG.conjugate E (c * y) = E := by
       apply hwc
-      rw [← conjugate_conjugate_wc]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       intro x hx
-      rw [mem_conjugate_iff_wc] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       have h1 := (hQy _).mp (hcQ hx)
       simpa [mul_assoc] using h1
     intro q hq
-    rw [← conjugate_eq_self_iff_wc]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     have hqS : y⁻¹ * q * y ∈ (S : Subgroup D) := (hQy q).mp hq
-    have hE1 := (conjugate_eq_self_iff_wc (X := E)).mpr (hSN hqS)
+    have hE1 := (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff (H := E)).mpr (hSN hqS)
     have e1 : CFSG.conjugate E c = CFSG.conjugate E y⁻¹ := by
       have h2 := congrArg (fun X => CFSG.conjugate X y⁻¹) hcy
-      simp only [conjugate_conjugate_wc, mul_inv_cancel_right] at h2
+      simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right] at h2
       exact h2
-    rw [e1, conjugate_conjugate_wc]
+    rw [e1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     calc CFSG.conjugate E (y⁻¹ * q) = CFSG.conjugate E ((y⁻¹ * q * y) * y⁻¹) := by group
-      _ = CFSG.conjugate (CFSG.conjugate E (y⁻¹ * q * y)) y⁻¹ := (conjugate_conjugate_wc _ _ _).symm
+      _ = CFSG.conjugate (CFSG.conjugate E (y⁻¹ * q * y)) y⁻¹ := (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
       _ = CFSG.conjugate E y⁻¹ := by rw [hE1]
   have ht2 : t * t = 1 := by
     have h1 := hE2 _ hg₀
@@ -159,7 +119,7 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
   have hg : g⁻¹ * t * g ∈ E := (Finset.mem_filter.mp hgGt).2
   set E' := CFSG.conjugate E g⁻¹ with hE'def
   have hmemE' : ∀ x, x ∈ E' ↔ g⁻¹ * x * g ∈ E := fun x => by
-    rw [hE'def, mem_conjugate_iff_wc, inv_inv]
+    rw [hE'def, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have htE' : t ∈ E' := (hmemE' t).mpr hg
   have hE'comm : ∀ a ∈ E', ∀ b ∈ E', a * b = b * a := by
     intro a ha b hb
@@ -248,7 +208,7 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
       refine sup_le (fun x hx => ?_) (zpowers_le.mpr ?_)
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
           hEcomm e he.1 x (mem_inf.mp hx).1, mul_inv_cancel_right]
-        exact mem_sup_left hx
+        exact Subgroup.mem_sup_left hx
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
         have hc := hEcomm _ (htE e he.1) _ (inv_mem he.1)
         have : e * t * e⁻¹ = t * δ e := by
@@ -256,7 +216,7 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
           rw [← hc]
           group
         rw [this]
-        exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left he.2)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left he.2)
     intro x hx
     have := hle hx
     rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
@@ -276,21 +236,21 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
   obtain ⟨a, ha, haR⟩ := exists_conjugate_le_of_isSylowOf hR hE₂N (hEp hE₂E)
   have hP₂ : CFSG.conjugate E₂ (a * g) ≤ normalizer (E : Set D) := by
     intro x hx
-    rw [← conjugate_conjugate_wc] at hx
-    rw [← conjugate_eq_self_iff_wc]
-    rw [mem_conjugate_iff_wc] at hx
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hx
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h1 := hQN (hRQ (haR hx))
-    rw [← conjugate_eq_self_iff_wc] at h1
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff] at h1
     have h2 : CFSG.conjugate E' g = E := by
-      rw [hE'def, conjugate_conjugate_wc, inv_mul_cancel]
+      rw [hE'def, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel]
       ext y
-      rw [mem_conjugate_iff_wc]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simp
     calc CFSG.conjugate E x = CFSG.conjugate (CFSG.conjugate E' g) x := by rw [h2]
-      _ = CFSG.conjugate E' (g * x) := conjugate_conjugate_wc _ _ _
+      _ = CFSG.conjugate E' (g * x) := Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _
       _ = CFSG.conjugate E' ((g * x * g⁻¹) * g) := by group
       _ = CFSG.conjugate (CFSG.conjugate E' (g * x * g⁻¹)) g :=
-          (conjugate_conjugate_wc _ _ _).symm
+          (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
       _ = E := by rw [h1, h2]
   have hSsyl : IsSylowOf 2 (S : Subgroup D) (normalizer (E : Set D)) := by
     rw [isSylowOf_iff]
@@ -302,28 +262,28 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
     ((hEp hE₂E).map (MulAut.conj (a * g)⁻¹).toMonoidHom)
   set h := a * g * n with hhdef
   have hE₂hS : CFSG.conjugate E₂ h ≤ S := by
-    rw [hhdef, ← conjugate_conjugate_wc]
+    rw [hhdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hnS
   have hE₁h : CFSG.conjugate E₁ h ≤ E := by
-    have h1 : CFSG.conjugate E₁ a = E₁ := conjugate_eq_self_iff_wc.mpr ha
+    have h1 : CFSG.conjugate E₁ a = E₁ := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr ha
     have h2 : CFSG.conjugate E₁ g ≤ E := by
       intro x hx
-      rw [mem_conjugate_iff_wc] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       have h3 := (hmemE' _).mp (hE₁E' hx)
       simpa [mul_assoc] using h3
-    have h3 : CFSG.conjugate E n = E := conjugate_eq_self_iff_wc.mpr hn
-    rw [hhdef, ← conjugate_conjugate_wc, ← conjugate_conjugate_wc, h1]
+    have h3 : CFSG.conjugate E n = E := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hn
+    rw [hhdef, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1]
     calc CFSG.conjugate (CFSG.conjugate E₁ g) n ≤ CFSG.conjugate E n := conjugate_mono_wc h2 n
       _ = E := h3
-  have hth : h⁻¹ * t * h ∈ E := hE₁h (mem_conjugate_of_mem_wc (mem_sup_right (mem_zpowers t)) h)
+  have hth : h⁻¹ * t * h ∈ E := hE₁h (mem_conjugate_of_mem_wc (Subgroup.mem_sup_right (mem_zpowers t)) h)
   have hmax := hgmax h (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hth⟩)
   have hcardh : Nat.card (E ⊓ CFSG.conjugate E h : Subgroup D) =
       Nat.card (E ⊓ CFSG.conjugate E h⁻¹ : Subgroup D) := by
     have e1 : CFSG.conjugate (E ⊓ CFSG.conjugate E h⁻¹) h = CFSG.conjugate E h ⊓ E := by
-      rw [conjugate_inf_wc, conjugate_conjugate_wc, inv_mul_cancel]
+      rw [conjugate_inf_wc, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel]
       congr 1
       ext y
-      rw [mem_conjugate_iff_wc]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simp
     rw [inf_comm, ← e1, card_conjugate_wc]
   have hE₀h : CFSG.conjugate E₀ h ≤ E ⊓ CFSG.conjugate E h :=
@@ -355,7 +315,7 @@ theorem goldschmidt_weak_closure_fusion_rank_frontier [Finite D] (S : Sylow 2 D)
     · intro he
       have h1 : h⁻¹ * (e : D) * h ∈ E ⊓ CFSG.conjugate E₂ h :=
         mem_inf.mpr ⟨he, mem_conjugate_of_mem_wc e.2 h⟩
-      rw [hEE₂h, mem_conjugate_iff_wc] at h1
+      rw [hEE₂h, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
       simpa [mul_assoc] using h1
     · intro he
       have h1 := mem_conjugate_of_mem_wc he h

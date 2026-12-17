@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PCat
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PMain
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrders
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -56,7 +57,7 @@ theorem gomiLemma1PInputK
     obtain ⟨a, ha, b, hb, hab⟩ := hfacts.nonabelian
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
   have hcat : Catalog ↥(genFittingLayer X) :=
-    CFSG.EvenSmallLie.CatalogOrders.catalog_of_kProper_of_surjective hK (genFittingLayer X) hLtop
+    EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hK (genFittingLayer X) hLtop
       ↥(genFittingLayer X) hnab (MonoidHom.id _) Function.surjective_id
   exact gomi1P_of_ident hO ht hY htn hout hcent (gomi1PIdent_of_catalog hY hcat)
 

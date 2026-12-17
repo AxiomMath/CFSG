@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -14,7 +15,7 @@ theorem exists_conj_of_orderOf_three_psl_three_four {L : Type} [Group L]
     (hy : orderOf y = 3) : ∃ g : L, g⁻¹ * x * g = y := by
   classical
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have : Finite (projectiveSL 3 K) :=
     Nat.finite_of_card_ne_zero (by rw [card_projectiveSL hK4]; norm_num)

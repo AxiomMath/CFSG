@@ -25,10 +25,10 @@ private theorem le_normalizer_pCoreOf_of_normal {G : Type} [Group G] {J K : Subg
   intro x
   constructor
   · intro hx
-    exact CFSG.Walter.conj_mem_map_of_characteristic (D := CFSG.pCore 2 ↥J) (hKJ hk) hx
+    exact conj_mem_map_of_characteristic' (D := CFSG.pCore 2 ↥J) (hKJ hk) hx
   · intro hx
     have hk' : k⁻¹ ∈ Subgroup.normalizer (J : Set G) := inv_mem (hKJ hk)
-    have h := CFSG.Walter.conj_mem_map_of_characteristic (D := CFSG.pCore 2 ↥J) hk' hx
+    have h := conj_mem_map_of_characteristic' (D := CFSG.pCore 2 ↥J) hk' hx
     rwa [show k⁻¹ * (k * x * k⁻¹) * (k⁻¹)⁻¹ = x from by group] at h
 
 private theorem le_normalizer_map_solvableRadical {G : Type} [Group G] {K : Subgroup G} :
@@ -66,7 +66,7 @@ private theorem pCoreOf_le_map_solvableRadical {G : Type} [Group G] [Finite G]
       (f := (Subgroup.subgroupOfEquivOfLe hQK).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hQK).symm.surjective
   have hle : (pCoreOf 2 J).subgroupOf K ≤ CFSG.solvableRadical ↥K :=
-    A3.le_solvableRadical hNn hNs
+    Timmesfeld.Bridge.le_solvableRadical' hNn hNs
   have hmap := Subgroup.map_mono (f := K.subtype) hle
   rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQK] at hmap
 

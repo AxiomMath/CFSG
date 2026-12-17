@@ -89,7 +89,7 @@ theorem exists_sylow_centralizerPerfect :
   have hT0P : hsT0 ≤ hsP := hT0C1.trans inf_le_left
   have hT0Hcard : Nat.card (hsT0.subgroupOf hsP) = 2 ^ (Nat.card ↥hsP).factorization 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hT0P).toEquiv, hcard, card_hsP,
-      show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num, factorization_two_pow_mul (by norm_num)]
+      show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num, factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   refine ⟨Sylow.ofCard (hsT0.subgroupOf hsP) hT0Hcard, ?_⟩
   rw [Sylow.coe_ofCard]

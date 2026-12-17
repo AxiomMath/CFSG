@@ -5,6 +5,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
 import CFSG.GroupTheory.SylowIntersectionControl.GomiComponentIsolated
 import CFSG.GroupTheory.NormalizerInterval
 import CFSG.LocalAnalysis.ComponentClassification.SubgroupFixedInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,14 +20,8 @@ private def conjOrbit (H A : Subgroup G) : Set (Subgroup G) :=
   {B | ∃ h ∈ H, B = A.map (MulAut.conj h).toMonoidHom}
 
 omit [Finite G] in
-private theorem map_conj_one_eq (B : Subgroup G) :
-    B.map (MulAut.conj (1 : G)).toMonoidHom = B := by
-  ext y
-  simp
-
-omit [Finite G] in
 private theorem self_mem_conjOrbit (H A : Subgroup G) : A ∈ conjOrbit H A :=
-  ⟨1, one_mem H, (map_conj_one_eq A).symm⟩
+  ⟨1, one_mem H, (conj_map_one A).symm⟩
 
 omit [Finite G] in
 private theorem conjOrbit_subset {S : Set (Subgroup G)} {H A : Subgroup G}
@@ -44,24 +40,7 @@ omit [Finite G] in
 private theorem of_map_conj_mem_conjOrbit {H A B : Subgroup G} {k : G} (hk : k ∈ H)
     (hB : B.map (MulAut.conj k).toMonoidHom ∈ conjOrbit H A) : B ∈ conjOrbit H A := by
   have := map_conj_mem_conjOrbit hB (inv_mem hk)
-  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one_eq] at this
-
-private theorem mem_normalizer_of_forall_conj_mem {X : Subgroup G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ normalizer (X : Set G) := by
-  let f : X → X := fun x => ⟨g * x * g⁻¹, h x x.2⟩
-  have hf : Function.Surjective f := Finite.injective_iff_surjective.mp fun a b hab =>
-    Subtype.ext (by simpa [f] using congrArg Subtype.val hab)
-  refine mem_normalizer_iff.mpr fun x => ⟨h x, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := hf ⟨_, hx⟩
-  have hyx : (y : G) = x := by simpa [f] using congrArg Subtype.val hy
-  exact hyx ▸ y.2
-
-private theorem mem_normalizer_sSup {T : Set (Subgroup G)} {k : G}
-    (h : ∀ B ∈ T, B.map (MulAut.conj k).toMonoidHom ∈ T) :
-    k ∈ normalizer ((sSup T : Subgroup G) : Set G) := by
-  have hle : (sSup T).map (MulAut.conj k).toMonoidHom ≤ sSup T :=
-    map_le_iff_le_comap.mpr (sSup_le fun B hB => map_le_iff_le_comap.mp (le_sSup (h B hB)))
-  exact mem_normalizer_of_forall_conj_mem fun x hx => hle ⟨x, hx, rfl⟩
+  rwa [Subgroup.map_conj_map_conj, inv_mul_cancel, conj_map_one] at this
 
 private theorem sSup_conjOrbit_inf_sSup_sdiff_eq_bot {S : Set (Subgroup G)} {N H A : Subgroup G}
     (hN : IsDirectProduct S N)

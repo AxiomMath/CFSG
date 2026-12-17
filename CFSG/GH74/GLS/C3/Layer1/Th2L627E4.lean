@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2L627Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,10 +31,10 @@ theorem e4_false {t u : G} {J T : Subgroup G} {a : G}
   set Q := T ⊓ CxK t J with hQ
   have hcd : Th2.CommDisj P Q := commDisj_inf hT2 hcen
   have hcardPQ : Nat.card ↥(P ⊔ Q) = Nat.card ↥P * Nat.card ↥Q :=
-    card_sup_of_commute_of_disjoint hcd.comm hcd.inf
+    card_sup_of_commute_of_inf hcd.comm hcd.inf
   have huPQ : u ∉ P ⊔ Q := by
     intro hu
-    obtain ⟨p, hp, q, hq, hupq⟩ := mem_sup_of_commute hcd.comm hu
+    obtain ⟨p, hp, q, hq, hupq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcd.comm hu
     have hψq : ψ ⟨q, hq.1⟩ = 1 := (actHom_eq_one_iff_mem hTC hnormT hq.1).2 hq.2
     have hψu : ψ ⟨u, huT⟩ = ψ ⟨p, hp.1⟩ * ψ ⟨q, hq.1⟩ := by
       rw [← map_mul]
@@ -73,13 +74,13 @@ theorem e4_false {t u : G} {J T : Subgroup G} {a : G}
     simpa using this
   have hQaT : conjugate Q a ≤ T := by
     intro g hg
-    have h1 : a * g * a⁻¹ ∈ T := (mem_conjugate_iff'.1 hg).1
+    have h1 : a * g * a⁻¹ ∈ T := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hg).1
     have := haT' _ h1
     have e : a⁻¹ * (a * g * a⁻¹) * a = g := by group
     rwa [e] at this
   have hQac : ∀ g ∈ conjugate Q a, ∀ τ ∈ T, g * τ = τ * g := by
     intro g hg τ hτ
-    have hg' : a * g * a⁻¹ ∈ Q := mem_conjugate_iff'.1 hg
+    have hg' : a * g * a⁻¹ ∈ Q := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hg
     have := hQc _ hg' _ (haT τ hτ)
     have e1 : a * g * a⁻¹ * (a * τ * a⁻¹) = a * (g * τ) * a⁻¹ := by group
     have e2 : a * τ * a⁻¹ * (a * g * a⁻¹) = a * (τ * g) * a⁻¹ := by group
@@ -101,7 +102,7 @@ theorem e4_false {t u : G} {J T : Subgroup G} {a : G}
     have h1 : (g₁ : G) * (g₂ : G)⁻¹ ∈ Q ⊓ conjugate Q a := ⟨⟨hQaT hmem, hCx⟩, hmem⟩
     rw [hdisj, Subgroup.mem_bot] at h1
     exact Subtype.ext (mul_inv_eq_one.1 h1)
-  have hcard4 : Nat.card ↥(conjugate Q a) = 4 := by rw [card_conjugate', hQ4]
+  have hcard4 : Nat.card ↥(conjugate Q a) = 4 := by rw [Stage1.Thm3.Sec8.conjugate_card, hQ4]
   have hcent : ∀ g : ↥(conjugate Q a), ψ' g = 1 ∨ ψ' g = z := by
     intro g
     refine hzu _ ⟨⟨g, hQaT g.2⟩, rfl⟩ (fun p hp => ?_)

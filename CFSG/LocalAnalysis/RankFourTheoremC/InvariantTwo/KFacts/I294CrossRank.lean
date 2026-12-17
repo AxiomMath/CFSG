@@ -36,32 +36,6 @@ theorem card_inf_mul_card_map (E N : Subgroup G) [N.Normal] :
   rw [← hker, ← hrange]
   exact h1
 
-theorem exists_card_eq_pow_of_isElemAbelian [Fact p.Prime] {E : Subgroup G}
-    (hE : IsElemAbelian p E) : ∃ m : ℕ, Nat.card E = p ^ m :=
-  exists_card_eq_pow_of_forall_pow_eq_one hE.2
-
-omit [Finite G] in
-theorem crossRank_isElemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => hE.2 y (hFE hy)⟩
-  apply Subtype.ext
-  exact setLike_mul_comm (hFE a.2) (hFE b.2)
-
-omit [Finite G] in
-theorem crossRank_isElemAbelian_subgroupOf {E : Subgroup G} (hE : IsElemAbelian p E) (L : Subgroup G) :
-    IsElemAbelian p (E.subgroupOf L) := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have ha : ((a : L) : G) ∈ E := a.2
-    have hb : ((b : L) : G) ∈ E := b.2
-    exact setLike_mul_comm ha hb
-  · apply Subtype.ext
-    have := hE.2 (y : G) hy
-    simpa using this
-
 omit [Finite G] in
 theorem exists_isElemAbelian_subgroupOf {E : Subgroup G} (hE : IsElemAbelian p E)
     (L : Subgroup G) :

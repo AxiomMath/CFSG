@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.KeyTreeChunks
 import Mathlib.Data.Finset.Card
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.KC.KeyTree
 def KT.ents : KT → List (Nat × Nat)
   | .leaf => []
   | .node l k v r => l.ents ++ (k, v) :: r.ents
-
-theorem band_true {a b : Bool}
-    (h : (Bool.rec (motive := fun _ => Bool) false b a : Bool) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h (by simp)
-  · exact ⟨rfl, h⟩
 
 theorem KT.find_ents : ∀ (t : KT) {x v : Nat}, t.find x = v + 1 → (x, v) ∈ t.ents
   | .leaf, _, _, h => absurd h (by simp [KT.find])
@@ -51,10 +47,6 @@ theorem nthC_eq : ∀ (cs : List (List Nat)) (c : Nat), nthC cs c = cs.getD c []
     rw [List.getD_cons_succ]
     exact nthC_eq cs c
 
-theorem getD_eq {α : Type} {l : List α} {i : Nat} {d : α} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 theorem lenC_eq : ∀ cs : List (List Nat), lenC cs = cs.length
   | [] => rfl
   | _ :: cs => by
@@ -84,7 +76,7 @@ theorem chunkGo_sound {t : KT} {hasNx : Bool} {nx e : Nat} : ∀ (l : List Nat) 
     ∀ y ∈ (l ++ (if hasNx = true then [nx] else [])).head?, lo ≤ y
   | [], pos, lo, h => by
     change bAnd(Nat.beq pos e, bIf(hasNx, Nat.ble lo nx, true)) = true at h
-    have h' := band_true h
+    have h' := KS.SporSch.Pf.band_t h
     refine ⟨fun j h => absurd h (Nat.not_lt_zero _), by simpa using Nat.eq_of_beq_eq_true h'.1,
       ?_, ?_⟩
     · cases hasNx <;> simp
@@ -95,8 +87,8 @@ theorem chunkGo_sound {t : KT} {hasNx : Bool} {nx e : Nat} : ∀ (l : List Nat) 
   | k :: l, pos, lo, h => by
     change bAnd(Nat.ble lo k, bAnd(Nat.beq (KT.find k t) (Nat.succ pos),
       strictKB (Nat.succ pos) (fun p => chunkGo t hasNx nx e l p (Nat.succ k)))) = true at h
-    have h1 := band_true h
-    have h2 := band_true h1.2
+    have h1 := KS.SporSch.Pf.band_t h
+    have h2 := KS.SporSch.Pf.band_t h1.2
     have hlo : lo ≤ k := Nat.le_of_ble_eq_true h1.1
     have hf : t.find k = pos + 1 := Nat.eq_of_beq_eq_true h2.1
     have hr : chunkGo t hasNx nx e l (pos + 1) (k + 1) = true := h2.2
@@ -124,8 +116,8 @@ theorem chunkOK_sound {t : KT} {sz N : Nat} {cs : List (List Nat)} {c : Nat} (hc
   unfold KT.chunkOK at h
   rw [nthC_eq, nthC_eq, lenC_eq] at h
   obtain ⟨h1, h2, h3, -⟩ := chunkGo_sound _ _ _ h
-  rw [getD_eq hc, nxs_eq] at h3
-  rw [getD_eq hc] at h1 h2
+  rw [U6Three.getD_lt hc, nxs_eq] at h3
+  rw [U6Three.getD_lt hc] at h1 h2
   simp only [Nat.mul_eq] at h1 h2
   refine ⟨fun j hj => h1 j hj, ?_, h3⟩
   rw [h2]
@@ -235,7 +227,7 @@ theorem KT.chunks_sound {t : KT} {sz N : Nat} {cs : List (List Nat)} (hne : cs �
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hz
     have hi' := List.mem_range.mp hi
     apply KT.find_ents
-    rw [getD_eq hi']
+    rw [U6Three.getD_lt hi']
     exact f1 i hi'
   have hfs : L.toFinset = t.ents.toFinset :=
     Finset.eq_of_subset_of_card_le (fun z hz => List.mem_toFinset.2 (hsub (List.mem_toFinset.1 hz)))
@@ -249,7 +241,7 @@ theorem KT.chunks_sound {t : KT} {sz N : Nat} {cs : List (List Nat)} (hne : cs �
   obtain ⟨i, hi, hiz⟩ := List.mem_map.mp hmem
   have hi' := List.mem_range.mp hi
   obtain ⟨h1, rfl⟩ := Prod.mk.inj hiz
-  exact ⟨hi', by rw [← h1, getD_eq hi']⟩
+  exact ⟨hi', by rw [← h1, U6Three.getD_lt hi']⟩
 
 theorem KT.idx_eq {t : KT} {N : Nat} {K : List Nat}
     (hf : ∀ i (hi : i < K.length), t.find K[i] = i + 1)

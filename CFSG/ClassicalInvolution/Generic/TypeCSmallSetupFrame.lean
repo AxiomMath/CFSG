@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.SmallCases.DisconnectedQuaternion
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 public import CFSG.ClassicalInvolution.Balance.BootstrapTriple
 public import CFSG.ClassicalInvolution.Balance.PassTwoConj
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -70,7 +72,7 @@ theorem exists_sq_eq_involution [Finite G] {K : Subgroup G} {z : G} (hp2 : p ≠
     rw [← Subgroup.orderOf_coe]
     exact hz'2
   have hez : e zT = QuaternionGroup.a ((2 ^ (r - 2) : ℕ) : ZMod (2 * 2 ^ (r - 2))) :=
-    CFSG.ClassicalInvolution.QuaternionStructure.quaternionGroup_eq_a_of_orderOf_eq_two
+    quaternionGroup_eq_a_of_orderOf_eq_two
       ((e.orderOf_eq zT).trans hzT2)
   have h1 : e.symm (QuaternionGroup.xa 0) * e.symm (QuaternionGroup.xa 0) = zT := by
     apply e.injective
@@ -132,7 +134,7 @@ theorem exists_edge_distinct_involutions [IsSimpleGroup G] (hnab : ∃ x y : G, 
     have hg : conjSub g K ∈ CFSG.ClassicalInvolution.conjugateSet K := by
       rw [conjugateSet_eq_range]; exact ⟨g, rfl⟩
     exact key _ (hΔ K hKmem _ hg) _ (hz.conj g)
-  apply singleton_not_subset_center hnab hz.ne_one
+  apply not_subset_center_of_ne_one hnab hz.ne_one
   intro x hx
   rw [Set.mem_singleton_iff] at hx
   subst hx

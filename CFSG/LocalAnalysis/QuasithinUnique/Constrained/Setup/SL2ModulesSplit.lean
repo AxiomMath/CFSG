@@ -3,15 +3,16 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesReindex
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFaithful
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
 namespace CFSG.QuasithinUnique.Setup.SL2Modules
 
 open scoped MatrixGroups
-
-theorem two_eq_zero_k (k : Type*) [Field k] [CharP k 2] : (2 : k) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero k 2
 
 section TwoLevel
 
@@ -110,7 +111,7 @@ theorem tensorRep_liftZ (e : Option (Option ι) → ℕ)
       show tensorRep F k (fun z => e (some (some z))) g (0 : (ι → Fin 2) → k) y' = 0
       rw [map_zero]; rfl
   simp only [hslice]
-  rcases fin2_cases a' with rfl | rfl <;> rcases fin2_cases b' with rfl | rfl <;>
+  rcases fin_two_cases a' with rfl | rfl <;> rcases fin_two_cases b' with rfl | rfl <;>
     simp
   · linear_combination (G 0 0 * G 0 1 * R) * h2
   · linear_combination R * hdet
@@ -184,7 +185,7 @@ theorem tensorRep_liftS (e : Option (Option ι) → ℕ)
   set G := twistMat k (e none) g with hG
   set u0 := tensorRep F k (fun z => e (some (some z))) g (fun z => w (optCons 0 z)) y'
   set u1 := tensorRep F k (fun z => e (some (some z))) g (fun z => w (optCons 1 z)) y'
-  rcases fin2_cases a' with rfl | rfl <;> rcases fin2_cases b' with rfl | rfl <;> simp <;> ring
+  rcases fin_two_cases a' with rfl | rfl <;> rcases fin_two_cases b' with rfl | rfl <;> simp <;> ring
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem ker_projQ_le (f : (Option (Option ι) → Fin 2) → k) (hf : projQ f = 0) :
@@ -198,10 +199,10 @@ theorem ker_projQ_le (f : (Option (Option ι) → Fin 2) → k) (hf : projQ f = 
   have hneg : f (optCons 1 (optCons 0 y)) = f (optCons 0 (optCons 1 y)) := by
     have := neg_eq_of_add_eq_zero_right (hy : f (optCons 0 (optCons 1 y)) +
       f (optCons 1 (optCons 0 y)) = 0)
-    rw [neg_eq_self_of_charTwo k] at this
+    rw [Quasithin.InvolMat.neg_eq_self k] at this
     exact this.symm
   simp only [Pi.add_apply, liftZ_apply, liftS_apply, optCons_none]
-  rcases fin2_cases a with rfl | rfl <;> rcases fin2_cases b with rfl | rfl <;> simp [hneg]
+  rcases fin_two_cases a with rfl | rfl <;> rcases fin_two_cases b with rfl | rfl <;> simp [hneg]
 
 omit [CharP k 2] in
 theorem surjective_of_intertwiner {G M E : Type*} [Monoid G] [AddCommGroup M] [Module k M]

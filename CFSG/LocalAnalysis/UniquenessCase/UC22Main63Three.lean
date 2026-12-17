@@ -55,7 +55,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22K227
 public import CFSG.LocalAnalysis.UniquenessCase.UC22KFinB
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import CFSG.RankThree.PartTwo.Sec11.Item116R2K1
-public import CFSG.Milestones.ASVolI.B6Holds
 public import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.UniquenessCase.UC22ListB
@@ -77,8 +76,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2213e
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU
-public import Certificates.Certificate7224
-public import Certificates.Certificate7226
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2213f
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ud
 import CFSG.LocalAnalysis.UniquenessCase.UCFront78Nar
@@ -207,9 +204,7 @@ import CFSG.Milestones.ASVolI.C2
 import CFSG.Milestones.ASVolI.C3
 import CFSG.Milestones.ASVolI.C4
 import CFSG.Quasithin.Background.B610Two
-import CFSG.Quasithin.Background.C116Three.L3Local
 import CFSG.Quasithin.Background.C126HoldsFinal
-import CFSG.Quasithin.Background.C2
 import CFSG.Quasithin.Background.C2PushH129
 import CFSG.Quasithin.Background.E6TwentyThreeD
 import CFSG.Quasithin.Background.E6TwentyThreeE
@@ -232,10 +227,7 @@ import CFSG.Quasithin.EmptyFaithful.S1565E
 import CFSG.Quasithin.EmptyFaithful.S1565G
 import CFSG.Quasithin.EmptyFaithful.S1565J
 import CFSG.Quasithin.EmptyFaithful.S1565L17
-import CFSG.Quasithin.EmptyFaithful.S1565L18
-import CFSG.Quasithin.EmptyFaithful.S1565M1
 import CFSG.Quasithin.EmptyFaithful.S1565M11
-import CFSG.Quasithin.EmptyFaithful.S1565M12
 import CFSG.Quasithin.EmptyFaithful.S1565M13
 import CFSG.Quasithin.EmptyFaithful.S1565M3
 import CFSG.Quasithin.EmptyFaithful.SBd3L3
@@ -249,8 +241,9 @@ import CFSG.Quasithin.H13.KG14726Elim
 import CFSG.Quasithin.H13.L32NThm1443
 import CFSG.Quasithin.Vol2.Ch4Sec3A7Perm
 import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelCentral
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 import TauCeti.GroupTheory.SemidirectProduct
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -309,7 +302,7 @@ theorem notTIStage1930_of_steps63Three
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
     RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
       PartOne.Section7.KIB3Small_holds)

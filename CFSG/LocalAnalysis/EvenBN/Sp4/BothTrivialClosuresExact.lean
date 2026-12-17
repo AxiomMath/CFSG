@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.EvenBN.GMSK.ConsumerSections
 public import Certificates.Certificate117
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -26,36 +28,18 @@ section Model
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem weyl_two_conj_uElt (b : K) :
-    weylElt K Axis.two * uElt 0 b 0 0 * weylElt K Axis.two = uElt b 0 0 0 := by
-  apply antiSp_ext
-  change glMat (weylElt K Axis.two : GL (Fin 4) K) * glMat (uElt 0 b 0 0 : GL (Fin 4) K) *
-    glMat (weylElt K Axis.two : GL (Fin 4) K) = _
-  rw [glMat_weylElt, glMat_uElt, glMat_uElt]
-  ext k l
-  fin_cases k <;> fin_cases l <;> simp [weylMat, uMat, Matrix.mul_apply, Fin.sum_univ_four]
-
-theorem weyl_one_conj_uElt (c : K) :
-    weylElt K Axis.one * uElt 0 0 c 0 * weylElt K Axis.one = uElt 0 0 0 c := by
-  apply antiSp_ext
-  change glMat (weylElt K Axis.one : GL (Fin 4) K) * glMat (uElt 0 0 c 0 : GL (Fin 4) K) *
-    glMat (weylElt K Axis.one : GL (Fin 4) K) = _
-  rw [glMat_weylElt, glMat_uElt, glMat_uElt]
-  ext k l
-  fin_cases k <;> fin_cases l <;> simp [weylMat, uMat, Matrix.mul_apply, Fin.sum_univ_four]
-
 theorem weyl_conj_rootU_mem_rootC (i : Axis) {u : antiSp K} (hu : u ∈ rootU K i) :
     weylElt K i.swap * u * weylElt K i.swap ∈ rootC K i := by
   cases i
   · obtain ⟨b, rfl⟩ := hu
     change weylElt K Axis.two * uElt 0 b 0 0 * weylElt K Axis.two ∈ rootC K Axis.one
-    rw [weyl_two_conj_uElt, rootC, mem_centralizer_iff]
+    rw [SingleCommParts.sixH_s2_w2_conj_u1, rootC, mem_centralizer_iff]
     rintro _ ⟨b', rfl⟩
     rw [uElt_mul, uElt_mul]
     congr 1 <;> ring
   · obtain ⟨c, rfl⟩ := hu
     change weylElt K Axis.one * uElt 0 0 c 0 * weylElt K Axis.one ∈ rootC K Axis.two
-    rw [weyl_one_conj_uElt, rootC, mem_centralizer_iff]
+    rw [SingleCommParts.sixH_s2_w1_conj_u2, rootC, mem_centralizer_iff]
     rintro _ ⟨c', rfl⟩
     rw [uElt_mul, uElt_mul]
     congr 1 <;> ring
@@ -65,16 +49,16 @@ theorem eq_one_of_weyl_conj_rootU_mem_rootA (i : Axis) {u : antiSp K} (hu : u �
   cases i
   · obtain ⟨b, rfl⟩ := hu
     change weylElt K Axis.two * uElt 0 b 0 0 * weylElt K Axis.two ∈ radA1 K at hA
-    rw [weyl_two_conj_uElt] at hA
+    rw [SingleCommParts.sixH_s2_w2_conj_u1] at hA
     obtain ⟨b', c', d', e⟩ := hA
     have hb := (uElt_inj e).1
-    rw [hb, uElt_zero_eq_one]
+    rw [hb, UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
   · obtain ⟨c, rfl⟩ := hu
     change weylElt K Axis.one * uElt 0 0 c 0 * weylElt K Axis.one ∈ radA2 K at hA
-    rw [weyl_one_conj_uElt] at hA
+    rw [SingleCommParts.sixH_s2_w1_conj_u2] at hA
     obtain ⟨a', b', c', e⟩ := hA
     have hc := (uElt_inj e).2.2.2
-    rw [hc, uElt_zero_eq_one]
+    rw [hc, UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
 
 end Model
 
@@ -104,7 +88,7 @@ theorem barSub_eq_normalClosure {X Y N : Subgroup G} (hY : Y ≤ normalizer (X :
   rintro _ ⟨m, hm, rfl⟩
   refine ⟨m, mem_subgroupOf.mpr ?_, rfl⟩
   rw [hN]
-  exact Subgroup.subset_closure ⟨1, one_mem _, m, mem_sup_left (mem_subgroupOf.mp hm), by group⟩
+  exact Subgroup.subset_closure ⟨1, one_mem _, m, Subgroup.mem_sup_left (mem_subgroupOf.mp hm), by group⟩
 
 end Generic
 
@@ -245,7 +229,7 @@ theorem perfect_and_centralizes (h : FCHyp L K n φ t)
   have := hf.elem_S
   obtain ⟨e, -⟩ := hf.equiv_K
   have hnab : ∃ x y : ↥(barSub 𝐗[i] (L ⊓ centralizer (𝐔[i] : Set G))), x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := K)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨e x, e y, fun h' => hxy (e.injective (by rw [map_mul, map_mul, h']))⟩
   obtain ⟨hperf, hcent, -⟩ :=
     ComponentInitial.elementary_involution_commutator_centralizes_odd_normal_core

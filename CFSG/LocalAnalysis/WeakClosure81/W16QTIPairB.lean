@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16QTIPair
 public import CFSG.LocalAnalysis.WeakClosure81.W16QTIAbs
 public import CFSG.LocalAnalysis.WeakClosure81.W19ModE
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -32,14 +35,14 @@ structure ModDataB {K : Subgroup G} {X : Type} [Group X] (φ : ↥K →* X) (B :
 attribute [instance] ModDataB.addCommGroup ModDataB.module ModDataB.finite
 
 omit [Finite G] in
-private theorem w16q_ι_one {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
+public theorem w16q_ι_one {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
     {B : Subgroup X} {E : Subgroup G} (D : ModDataB φ B E) : D.ι 1 = 0 := by
   have h := D.ι_mul 1 E.one_mem 1 E.one_mem
   rw [mul_one] at h
   exact left_eq_add.mp h
 
 omit [Finite G] in
-private theorem w16q_ι_inv {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
+public theorem w16q_ι_inv {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
     {B : Subgroup X} {E : Subgroup G} (D : ModDataB φ B E) {e : G} (he : e ∈ E) :
     D.ι e⁻¹ = - D.ι e := by
   have h := D.ι_mul e he e⁻¹ (E.inv_mem he)
@@ -110,7 +113,7 @@ private theorem w16q_conj_mem_conjPairSub_left (d : DichCfg M V₀ V U S H φ)
     (hw : w ∈ conjPairSub V₀ x y) : u * w * u⁻¹ ∈ conjPairSub V₀ x y := by
   obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := w16q_exists_mul_of_mem_conjPairSub d hw
   have hw₁V : w₁ ∈ conjSubgroup V (x : G) :=
-    conjSubgroup_mono d.cfg.cex.hyp.h6.le (x : G) hw₁
+    nineThree_conj_mono d.cfg.cex.hyp.h6.le (x : G) hw₁
   have hfix₁ : u * w₁ * u⁻¹ = w₁ := by
     have hc := (w16q_conjV_elemAbelian d x).comm hu hw₁V
     rw [hc]
@@ -131,7 +134,7 @@ private theorem w16q_conj_mem_conjPairSub_right (d : DichCfg M V₀ V U S H φ)
     (hw : w ∈ conjPairSub V₀ x y) : u * w * u⁻¹ ∈ conjPairSub V₀ x y := by
   obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := w16q_exists_mul_of_mem_conjPairSub d hw
   have hw₂V : w₂ ∈ conjSubgroup V (y : G) :=
-    conjSubgroup_mono d.cfg.cex.hyp.h6.le (y : G) hw₂
+    nineThree_conj_mono d.cfg.cex.hyp.h6.le (y : G) hw₂
   have hfix₂ : u * w₂ * u⁻¹ = w₂ := by
     have hc := (w16q_conjV_elemAbelian d y).comm hu hw₂V
     rw [hc]
@@ -151,7 +154,7 @@ private theorem w16q_exists_lift (_d : DichCfg M V₀ V U S H φ)
     {z : ↥(conjClosure V H)} {a : X} (ha : a ∈ yConj V H φ z) :
     ∃ u : ↥(conjClosure V H), (u : G) ∈ conjSubgroup V (z : G) ∧ φ u = a := by
   have h : a ∈ SevenK.barSub (conjClosure V H) φ (conjSubgroup V (z : G)) := by
-    rw [barSub_conjSubgroup φ V z]
+    rw [w16q_barSub_conjSubgroup φ V z]
     exact ha
   exact SevenK.mem_barSub.mp h
 
@@ -166,21 +169,21 @@ theorem mem_normalizer_conjPairSub (d : DichCfg M V₀ V U S H φ) (x y k : ↥(
     (k : G) ∈ normalizer ((conjPairSub V₀ x y : Subgroup G) : Set G) := by
   have hVxK : conjSubgroup V (x : G) ≤ conjClosure V H := by
     calc conjSubgroup V (x : G) ≤ conjSubgroup (conjClosure V H) (x : G) :=
-          conjSubgroup_mono (le_conjClosure V H) (x : G)
+          nineThree_conj_mono (le_conjClosure V H) (x : G)
       _ = conjClosure V H :=
           conjSubgroup_eq_iff_mem_normalizer.2 (le_normalizer (H := conjClosure V H) x.2)
   have hVyK : conjSubgroup V (y : G) ≤ conjClosure V H := by
     calc conjSubgroup V (y : G) ≤ conjSubgroup (conjClosure V H) (y : G) :=
-          conjSubgroup_mono (le_conjClosure V H) (y : G)
+          nineThree_conj_mono (le_conjClosure V H) (y : G)
       _ = conjClosure V H :=
           conjSubgroup_eq_iff_mem_normalizer.2 (le_normalizer (H := conjClosure V H) y.2)
   have hVx : conjSubgroup V (x : G) ≤ normalizer (conjPairSub V₀ x y : Set G) := fun u hu =>
-    E1.mem_normalizer_of_conj_mem fun w hw => w16q_conj_mem_conjPairSub_left d hu hw
+    mem_normalizer_of_forall fun w hw => w16q_conj_mem_conjPairSub_left d hu hw
   have hVy : conjSubgroup V (y : G) ≤ normalizer (conjPairSub V₀ x y : Set G) := fun u hu =>
-    E1.mem_normalizer_of_conj_mem fun w hw => w16q_conj_mem_conjPairSub_right d hu hw
+    mem_normalizer_of_forall fun w hw => w16q_conj_mem_conjPairSub_right d hu hw
   have hI : iSub16 V H ≤ normalizer (conjPairSub V₀ x y : Set G) := by
     intro i hi
-    refine E1.mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     have hwi : w ∈ iSub16 V H := w16q_conjPair_le_iSub16 d x y hw
     have heq : i * w * i⁻¹ = w := by
       have hc := (w16q_iSub16_elemAbelian d).comm hi hwi
@@ -192,7 +195,7 @@ theorem mem_normalizer_conjPairSub (d : DichCfg M V₀ V U S H φ) (x y k : ↥(
       normalizer (conjPairSub V₀ x y : Set G) := sup_le (sup_le hVx hVy) hI
   have hkA : φ k ∈ SevenK.barSub (conjClosure V H) φ
       (conjSubgroup V (x : G) ⊔ conjSubgroup V (y : G)) := by
-    rw [barSub_sup hVxK hVyK φ, barSub_conjSubgroup φ V x, barSub_conjSubgroup φ V y]
+    rw [barSub_sup hVxK hVyK φ, w16q_barSub_conjSubgroup φ V x, w16q_barSub_conjSubgroup φ V y]
     exact hk
   have hkA' : φ k ∈ ((conjSubgroup V (x : G) ⊔ conjSubgroup V (y : G) ⊔ iSub16 V H).subgroupOf
       (conjClosure V H)).map φ := by
@@ -279,7 +282,7 @@ theorem fixed_iff (d : DichCfg M V₀ V U S H φ) {x y : ↥(conjClosure V H)}
     · rintro ⟨e, he, rfl⟩
       obtain ⟨u, hu, rfl⟩ := w16q_exists_lift d ha
       have heV : e ∈ conjSubgroup V (x : G) :=
-        conjSubgroup_mono d.cfg.cex.hyp.h6.le (x : G) he
+        nineThree_conj_mono d.cfg.cex.hyp.h6.le (x : G) he
       have hfix : (u : G) * e * (u : G)⁻¹ = e := by
         have hc := (w16q_conjV_elemAbelian d x).comm hu heV
         rw [hc]
@@ -296,7 +299,7 @@ theorem fixed_iff (d : DichCfg M V₀ V U S H φ) {x y : ↥(conjClosure V H)}
       have hconj : (u : G) * e * (u : G)⁻¹ = e := w16q_ι_injOn D humem heE hfix'
       obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := w16q_exists_mul_of_mem_conjPairSub d heE
       have he₁V : e₁ ∈ conjSubgroup V (x : G) :=
-        conjSubgroup_mono d.cfg.cex.hyp.h6.le (x : G) he₁
+        nineThree_conj_mono d.cfg.cex.hyp.h6.le (x : G) he₁
       have hfix₁ : (u : G) * e₁ * (u : G)⁻¹ = e₁ := by
         have hc := (w16q_conjV_elemAbelian d x).comm hu he₁V
         rw [hc]
@@ -319,7 +322,7 @@ theorem fixed_iff (d : DichCfg M V₀ V U S H φ) {x y : ↥(conjClosure V H)}
     · rintro ⟨e, he, rfl⟩
       obtain ⟨u, hu, rfl⟩ := w16q_exists_lift d ha
       have heV : e ∈ conjSubgroup V (y : G) :=
-        conjSubgroup_mono d.cfg.cex.hyp.h6.le (y : G) he
+        nineThree_conj_mono d.cfg.cex.hyp.h6.le (y : G) he
       have hfix : (u : G) * e * (u : G)⁻¹ = e := by
         have hc := (w16q_conjV_elemAbelian d y).comm hu heV
         rw [hc]
@@ -336,7 +339,7 @@ theorem fixed_iff (d : DichCfg M V₀ V U S H φ) {x y : ↥(conjClosure V H)}
       have hconj : (u : G) * e * (u : G)⁻¹ = e := w16q_ι_injOn D humem heE hfix'
       obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := w16q_exists_mul_of_mem_conjPairSub d heE
       have he₂V : e₂ ∈ conjSubgroup V (y : G) :=
-        conjSubgroup_mono d.cfg.cex.hyp.h6.le (y : G) he₂
+        nineThree_conj_mono d.cfg.cex.hyp.h6.le (y : G) he₂
       have hfix₂ : (u : G) * e₂ * (u : G)⁻¹ = e₂ := by
         have hc := (w16q_conjV_elemAbelian d y).comm hu he₂V
         rw [hc]

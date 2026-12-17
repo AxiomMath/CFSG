@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,12 +98,6 @@ section Elementary
 
 variable {X : Type*} [Group X]
 
-theorem zpow_of_sq_eq_one {y : X} (hy : y * y = 1) (n : ℤ) : y ^ n = 1 ∨ y ^ n = y := by
-  have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' n
-  · left; rw [hm, zpow_mul, h2, one_zpow]
-  · right; rw [hm, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem conj_eq_iff {H Z : Subgroup X} {s : X}
     (hs : ∀ c ∈ H, s * c = c * s → c ∈ Z)
     (hsZ : ∀ c ∈ Z, s * c = c * s) {g g' : X} (hg : g ∈ H) (hg' : g' ∈ H) :
@@ -151,7 +147,7 @@ theorem mem_Z_iff (hS : ZSetup K₁ K₂ z t) {x : X} :
   constructor
   · intro hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    exact zpow_of_sq_eq_one hS.z_mul_z n
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hS.z_mul_z n
   · rintro (h | h)
     · rw [h]; exact one_mem _
     · rw [h]; exact Subgroup.mem_zpowers z
@@ -376,7 +372,7 @@ theorem z_not_mem_zpowers_mul_z (hS : ZSetup K₁ K₂ z t) {a : X} (hc : a * z 
       _ = a * (a * z) * z := by rw [hc]
       _ = (a * a) * (z * z) := by group
       _ = 1 := by rw [hsq, hS.z_mul_z, one_mul]
-  rcases zpow_of_sq_eq_one hy n with h | h
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hy n with h | h
   · exact hS.z_ne_one (by rw [← hn, h])
   · have h1 : a * z = z := h.symm.trans hn
     have h2 : a * z = 1 * z := by rw [one_mul]; exact h1

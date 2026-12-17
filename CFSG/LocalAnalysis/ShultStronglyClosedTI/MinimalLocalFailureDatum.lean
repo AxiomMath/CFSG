@@ -38,7 +38,7 @@ theorem minimalLocalFailure_hull_eq_normalClosure (z : G) :
     simp only [Set.mem_singleton_iff, exists_eq_left]
   change Subgroup.closure (involutionPointClass z) =
     Subgroup.closure (Group.conjugatesOfSet ({z} : Set G))
-  rw [hclass, localPointHullClass_eq_conjugatesOf]
+  rw [hclass, localInduction_pointClass_eq_conjugatesOf]
 
 theorem minimalLocalFailure_hull_normal (z : G) : (involutionPointHull z).Normal := by
   rw [minimalLocalFailure_hull_eq_normalClosure]
@@ -50,7 +50,7 @@ theorem minimalLocalFailure_internal_hull_top [Finite G] {H : Subgroup G} {z : G
     let zL : L := ⟨z, localPointHull_distinguished_mem z⟩
     involutionPointHull zL = (⊤ : Subgroup L) := by
   change Subgroup.closure (involutionPointClass _) = ⊤
-  rw [localPointHullClass_eq_conjugatesOf]
+  rw [localInduction_pointClass_eq_conjugatesOf]
   exact localPointHull_internal_class_generates h
 
 theorem minimalLocalFailure_hull_not_le_point [Finite G] {H : Subgroup G} {z : G}

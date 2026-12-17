@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.AS91Sec8Equiv
 import Mathlib.Tactic.Group
 public import Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

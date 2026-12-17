@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -12,21 +15,6 @@ namespace Stellmacher.L3YC
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.ComponentClassification Matrix CFSG.Open
-
-theorem eq_zero_or_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (r : K) :
-    r = 0 ∨ r = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : ({0, 1} : Finset K).card = Fintype.card K := by
-    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK]
-  have h := Finset.eq_univ_of_card _ hc
-  have hr' : r ∈ ({0, 1} : Finset K) := h ▸ Finset.mem_univ r
-  simpa using hr'
-
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases eq_zero_or_one_of_card_two hK x with rfl | rfl <;> simp
 
 theorem conjAut_mem_range_of_card_two {n : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (A : GL (Fin n) K) :
@@ -67,7 +55,7 @@ theorem inner_of_three_pow_projectiveSL {n : ℕ} (hn : 3 ≤ n) {K : Type} [Fie
     (hK : Nat.card K = 2) (α : MulAut (projectiveSL n K)) {m : ℕ} (hα : α ^ 3 ^ m = 1) :
     α ∈ (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range := by
   obtain ⟨A, σ, ε, hε, h⟩ := (automorphism_generation (K := K) hn).2 α
-  rw [ringEquiv_eq_one_of_card_two hK σ, map_one, mul_one] at h
+  rw [LocalAnalysis.GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK σ, map_one, mul_one] at h
   obtain ⟨p, hp⟩ := conjAut_mem_range_of_card_two (n := n) hK A
   have hδδ : dualAut n K * dualAut n K = 1 := standard_automorphism_transport.2.2.2.1
   have hnorm : ∀ (φ : MulAut (projectiveSL n K)) (q : projectiveSL n K),

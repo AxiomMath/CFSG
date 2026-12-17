@@ -13,30 +13,6 @@ namespace S143
 
 section Util
 
-theorem commutator_mem_of_index_eq_two {A : Type*} [Group A] {H : Subgroup A} (h : H.index = 2)
-    (a b : A) : a * b * a⁻¹ * b⁻¹ ∈ H := by
-  have hN : H.Normal := Subgroup.normal_of_index_eq_two h
-  have hcard : Nat.card (A ⧸ H) = 2 := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : IsCyclic (A ⧸ H) := isCyclic_of_prime_card hcard
-  obtain ⟨g, hg⟩ := hc.exists_generator
-  have hcomm : ∀ x y : A ⧸ H, x * y = y * x := by
-    intro x y
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg x)
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg y)
-    exact (Commute.zpow_zpow_self g i j).eq
-  have h1 := hcomm (QuotientGroup.mk a) (QuotientGroup.mk b)
-  have h2 : ((a * b * a⁻¹ * b⁻¹ : A) : A ⧸ H) = 1 := by
-    rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
-      QuotientGroup.mk_inv]
-    rw [h1]; group
-  exact (QuotientGroup.eq_one_iff _).mp h2
-
-theorem commutator_mem_of_relIndex_two {G : Type*} [Group G] {N H : Subgroup G}
-    (h : N.relIndex H = 2) {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b * a⁻¹ * b⁻¹ ∈ N := by
-  have h1 := commutator_mem_of_index_eq_two (H := N.subgroupOf H) h ⟨a, ha⟩ ⟨b, hb⟩
-  exact h1
-
 end Util
 
 section Model

@@ -78,14 +78,9 @@ theorem IsElementaryAbelian.le_elementaryAbelianPRank [Finite P] {d : ℕ} (hp :
   CFSG.FeitThompson.le_elementaryAbelianPRank hp.one_lt
     (hA.mem_elementaryAbelianRanks_of_le hp hd hAB)
 
-private theorem normal_of_le_center (hZ : Z ≤ center P) : Z.Normal where
-  conj_mem n hn x := by
-    have := (mem_center_iff.1 (hZ hn)) x
-    simpa [this] using hn
-
 theorem exists_mul_eq_of_mem_sup_of_le_center (hZ : Z ≤ center P) {g : P} (hg : g ∈ X ⊔ Z) :
     ∃ x ∈ X, ∃ z ∈ Z, x * z = g := by
-  have := normal_of_le_center hZ
+  have := Subgroup.normal_of_le_center hZ
   obtain ⟨x, hx, z, hz, rfl⟩ : g ∈ ((X : Set P) * (Z : Set P)) := X.mul_normal Z ▸ hg
   exact ⟨x, hx, z, hz, rfl⟩
 

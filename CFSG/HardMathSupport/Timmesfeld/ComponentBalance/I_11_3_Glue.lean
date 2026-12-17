@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_Core
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3
 public import CFSG.LocalAnalysis.GLTheoremB.PCompBasics
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,46 +17,8 @@ theorem i113g_isL2_of_equiv {L L' : Type*} [Group L] [Group L'] (e : L ≃* L')
   obtain ⟨n, hn, hn1, ⟨f⟩⟩ := h
   exact ⟨n, hn, hn1, ⟨e.symm.trans f⟩⟩
 
-theorem i113g_card_barX {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {C B : Subgroup G} (hB : IsPGroup p B) (hBC : B ≤ C) :
-    Nat.card (barX p C B) = Nat.card B := by
-  have hfi := injective_barX_comp hp hB hBC
-  have hrange : ((QuotientGroup.mk' (GLAPPrimeCore p ↥C)).comp (B.subgroupOf C).subtype).range
-      = barX p C B := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    rfl
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hfi).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBC).toEquiv]
-
 
 section Bar
-
-theorem i113g_barX_le_gLBConj {G : Type*} [Group G] (p : ℕ) {C : Subgroup G} {j : G} (hj : j ∈ C)
-    (T : Subgroup G) :
-    barX p C (GLBConj j T) ≤
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨j, hj⟩) (barX p C T) := by
-  rintro _ ⟨c, hc, rfl⟩
-  have hc' : (c : G) ∈ GLBConj j T := (Subgroup.mem_subgroupOf).1 hc
-  rw [mem_gLBConj, ← map_inv, ← map_mul, ← map_mul]
-  refine ⟨⟨j, hj⟩ * c * ⟨j, hj⟩⁻¹, ?_, rfl⟩
-  show (⟨j, hj⟩ * c * ⟨j, hj⟩⁻¹ : ↥C) ∈ T.subgroupOf C
-  rw [Subgroup.mem_subgroupOf]
-  simpa using mem_gLBConj.1 hc'
-
-theorem i113g_barX_gLBConj_eq {G : Type*} [Group G] (p : ℕ) {M : Subgroup G} {g : G} (hg : g ∈ M)
-    (K : Subgroup G) :
-    barX p M (GLBConj g K) =
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩) (barX p M K) := by
-  refine le_antisymm (i113g_barX_le_gLBConj p hg K) ?_
-  have h := i113g_barX_le_gLBConj p (M.inv_mem hg) (GLBConj g K)
-  rw [gLBConj_inv_gLBConj] at h
-  have h2 := gLBConj_mono (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩) h
-  have e : QuotientGroup.mk' (GLAPPrimeCore p ↥M) (⟨g⁻¹, M.inv_mem hg⟩ : ↥M) =
-      (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩)⁻¹ := by
-    rw [← map_inv]
-    rfl
-  rw [e, gLBConj_gLBConj_inv] at h2
-  exact h2
 
 end Bar
 
@@ -99,7 +62,7 @@ theorem i113g_relIndex_barX {X : Type} [Group X] [Finite X] {p : ℕ}
     · intro h
       have h1 : ((b : ↥(⊤ : Subgroup X))) ∈ Subgroup.normalizer
           ((L.subgroupOf ⊤ : Subgroup ↥(⊤ : Subgroup X)) : Set ↥(⊤ : Subgroup X)) := by
-        rw [normalizer_subgroupOf_eq le_top]
+        rw [normalizer_subgroupOf le_top]
         exact h
       exact Subgroup.le_normalizer_map _ ⟨_, h1, rfl⟩
   calc _ = (Subgroup.normalizer ((barX p ⊤ L : Subgroup (↥(⊤ : Subgroup X) ⧸
@@ -230,7 +193,7 @@ theorem kernel11_3a_of_core (h112 : I112) (hC : NoL2RankBound) (hD : NoL2Reduced
   have hBel : IsElemAbelian 3 (barX 3 ⊤ B : Subgroup (↥(⊤ : Subgroup X) ⧸ N)) :=
     isElemAbelian_barX hB.1
   have hBcard : Nat.card (barX 3 ⊤ B : Subgroup (↥(⊤ : Subgroup X) ⧸ N)) =
-      3 ^ GLATwoLocalRank 3 X := (i113g_card_barX hp3 hBp le_top).trans hB.2.1
+      3 ^ GLATwoLocalRank 3 X := (Solomon.Coordinator.i224_card_barX hp3 hBp le_top).trans hB.2.1
   have hQcore : GLAPPrimeCore 3 (↥(⊤ : Subgroup X) ⧸ N) = ⊥ := glaPPrimeCore_quotient_eq_bot hp3
   have hLcomp : IsComponentOf (barX 3 ⊤ L : Subgroup (↥(⊤ : Subgroup X) ⧸ N)) ⊤ := hL.2.2.1
   have hL2 : IsL2TwoPowOdd ↥(barX 3 ⊤ L : Subgroup (↥(⊤ : Subgroup X) ⧸ N)) :=
@@ -281,7 +244,7 @@ theorem kernel11_3a_of_core (h112 : I112) (hC : NoL2RankBound) (hD : NoL2Reduced
       · have h1 : (B.subgroupOf (⊤ : Subgroup X)) ≤
             Subgroup.normalizer ((U.subgroupOf (⊤ : Subgroup X) : Subgroup ↥(⊤ : Subgroup X)) :
               Set ↥(⊤ : Subgroup X)) := by
-          rw [normalizer_subgroupOf_eq le_top]
+          rw [normalizer_subgroupOf le_top]
           intro b hb
           exact hBU hb
         exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map _)

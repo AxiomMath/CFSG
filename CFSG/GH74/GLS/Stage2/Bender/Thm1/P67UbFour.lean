@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UbDiag
 public import CFSG.GH74.GLS.Stage2.OddAut.ElemAbBasis
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UbGen
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -81,8 +82,8 @@ theorem exists_four_elements {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {ξ : K}
       rwa [Four.pow_add_sub_eq_one hα₁ hβ₁ i'.isLt.le j'.isLt.le h1,
         Four.pow_add_sub_eq_one hα₂ hβ₂ i'.isLt.le j'.isLt.le h2] at this
     obtain ⟨d1, d2⟩ := hind _ _ (Four.eq_one_of_diagOn_one hy hspan)
-    exact Prod.ext (Fin.ext (CFSG.GH74.GLS.Stage2.OddAut.eq_of_dvd_add_sub' i.isLt i'.isLt d1))
-      (Fin.ext (CFSG.GH74.GLS.Stage2.OddAut.eq_of_dvd_add_sub' j.isLt j'.isLt d2))
+    exact Prod.ext (Fin.ext (eq_of_dvd_add_sub i.isLt i'.isLt d1))
+      (Fin.ext (eq_of_dvd_add_sub j.isLt j'.isLt d2))
   have hΦbij : Function.Bijective Φ := by
     rw [Fintype.bijective_iff_injective_and_card]
     refine ⟨hΦinj, ?_⟩

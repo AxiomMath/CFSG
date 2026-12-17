@@ -50,10 +50,6 @@ private theorem ggRKR_recipe {τ : Tag} (hτ' : τ = .E7 ∨ τ = .E8 ∨ τ = .
   exact ggTorusRootSL2_of_rootDatum hp (hIp K hK)
     (TableBExc.center_recipeGroup_eq_bot τ K) (hcp K hK) hroot
 
-private theorem ggRKR_outdiagPrime_of_subset {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
-    (h : I ⊆ Set.range (MulAut.conj : R →* MulAut R)) : GGOutdiagPrime p R I :=
-  fun _ hφ _ => h hφ
-
 theorem ggRealRootSL2On_e7Nonsplit :
     GGRealRootSL2On fun p lab => 5 ≤ p ∧ GGKGRowLabel .e7Nonsplit p lab := by
   intro p lab hp hlab hR hs
@@ -66,7 +62,7 @@ theorem ggRealRootSL2On_e7Nonsplit :
   exact ggRKR_recipe (τ := .E7) (Or.inl rfl) hp (by omega) hpn hR.2.1
     (fun K _ _ _ hK => ggKGExcInputNonsplit_E7 K p hp hp5 (by rw [hK]; exact hpn))
     (fun K _ _ _ hK => ggTorusLift_E7Plus hp (by omega) (by rw [hK]; exact hpn))
-    (fun K _ _ _ _ => ggRKR_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E7 K))
+    (fun K _ _ _ _ => ggKGRg_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E7 K))
     (fun K _ _ _ hK => ExcSplitL.ggCenterPrime_recipe_E7 hlab.1 hK hp (by omega)) hQ
 
 theorem ggRealRootSL2On_e8Nonsplit :
@@ -81,7 +77,7 @@ theorem ggRealRootSL2On_e8Nonsplit :
   exact ggRKR_recipe (τ := .E8) (Or.inr (Or.inl rfl)) hp (by omega) hpn hR.2.1
     (fun K _ _ _ hK => ggKGExcInputNonsplit_E8 K p hp hp5 (by rw [hK]; exact hpn))
     (fun K _ _ _ hK => ggTorusLift_E8Plus hp (by omega) (by rw [hK]; exact hpn))
-    (fun K _ _ _ _ => ggRKR_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E8 K))
+    (fun K _ _ _ _ => ggKGRg_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E8 K))
     (fun K _ _ _ _ => ExcSplitL.ggCenterPrime_recipe_E8 hp (by omega)) hQ
 
 theorem ggRealRootSL2On_f4Nonsplit :
@@ -96,7 +92,7 @@ theorem ggRealRootSL2On_f4Nonsplit :
   exact ggRKR_recipe (τ := .F4) (Or.inr (Or.inr rfl)) hp (by omega) hpn hR.2.1
     (fun K _ _ _ hK => ggKGExcInputNonsplit_F4 K p hp hp5 (by rw [hK]; exact hpn))
     (fun K _ _ _ hK => ggTorusLift_F4Plus hp (by omega) (by rw [hK]; exact hpn))
-    (fun K _ _ _ _ => ggRKR_outdiagPrime_of_subset (TableBF4.idImage_subset_inn K))
+    (fun K _ _ _ _ => ggKGRg_outdiagPrime_of_subset (TableBF4.idImage_subset_inn K))
     (fun K _ _ _ _ => ExcSplitL.ggCenterPrime_recipe_F4 hp (by omega)) hQ
 
 theorem ggRealKGThreeRow_e7Nonsplit : GGRealKGThreeRow .e7Nonsplit := by
@@ -111,7 +107,7 @@ theorem ggRealKGThreeRow_e7Nonsplit : GGRealKGThreeRow .e7Nonsplit := by
     (fun K _ _ _ hK => excSCTorusInput_nonsplit_three_five (τ := .E7) (Or.inl rfl) (Or.inl rfl)
       (by rw [hK]; exact hpn))
     (fun K _ _ _ hK => ggTorusLift_E7Plus hp (by decide) (by rw [hK]; exact hpn))
-    (fun K _ _ _ _ => ggRKR_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E7 K))
+    (fun K _ _ _ _ => ggKGRg_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E7 K))
     (fun K _ _ _ hK => ExcSplitL.ggCenterPrime_recipe_E7 hlab.1 hK hp (by decide)) hQ
 
 theorem ggRealKGThreeRow_e8Nonsplit : GGRealKGThreeRow .e8Nonsplit := by
@@ -126,7 +122,7 @@ theorem ggRealKGThreeRow_e8Nonsplit : GGRealKGThreeRow .e8Nonsplit := by
     (fun K _ _ _ hK => excSCTorusInput_nonsplit_three_five (τ := .E8) (Or.inr rfl) (Or.inl rfl)
       (by rw [hK]; exact hpn))
     (fun K _ _ _ hK => ggTorusLift_E8Plus hp (by decide) (by rw [hK]; exact hpn))
-    (fun K _ _ _ _ => ggRKR_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E8 K))
+    (fun K _ _ _ _ => ggKGRg_outdiagPrime_of_subset (TableBExc.idImage_subset_inn_E8 K))
     (fun K _ _ _ _ => ExcSplitL.ggCenterPrime_recipe_E8 hp (by decide)) hQ
 
 end CFSG.StandardType

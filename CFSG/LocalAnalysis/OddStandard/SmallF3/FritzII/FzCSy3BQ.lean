@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzCSy3BR
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzCSy3BT
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,12 +12,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33 CFSG.GH74.GLS.Stage1.Thm6.Sec13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho q : G}
-
-omit [Finite G] in
-private theorem fzc_sy3_cocycle (q x y : G) :
-    q * (x * y) * q⁻¹ * (x * y)⁻¹ =
-      (q * x * q⁻¹ * x⁻¹) * (x * (q * y * q⁻¹ * y⁻¹) * x⁻¹) := by
-  group
 
 theorem fzc_sy3_Wp_le_P (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ x₂ lam rho)
     (ht : t ∈ fzP t x₁ x₂ rho) : baseGrp x₁ x₂ ⊔ zpowers t ≤ fzP t x₁ x₂ rho :=
@@ -128,7 +123,7 @@ theorem fzc_sy3_P_sq (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁
       (fun a ha b hb => by
         rw [commutatorElement_def]
         exact fzc_sy3_R_comm h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) b (fzc_sy3_P_le_R hq hb))
-      hq.rho_norm_P (fzc_sy3_rho_Wp h) (fzc_sy3_rho3 h) (fzc_sy3_rho_PWp h hq hK hq4 hqt ht)
+      hq.rho_norm_P (fzc_sy3_rho_Wp h) (S4A.n4_rho_cube h) (fzc_sy3_rho_PWp h hq hK hq4 hqt ht)
       hp hpW g hg with hg1 | hg1 | hg1 | hg1
     · exact key 1 (one_mem _) (by rw [one_pow]; exact one_mem _) g (by rwa [inv_one, mul_one])
     · exact key p hpR hp2 g hg1
@@ -151,7 +146,7 @@ theorem fzc_sy3_P_sq (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁
     exact hnE _ (fzc_sy3_P_le_R hq (inv_mem hb)) _ (inv_mem (hsq a ha))
   have h3 := fzc_sy3_norm_fix (R := fzP t x₁ x₂ rho) (N := baseGrp x₁ x₂)
     (fzc_sy3_E_le_P h hq) (fun r hr e he => hnE r (fzc_sy3_P_le_R hq hr) e he) hq.rho_norm_P
-    (fzc_sy2_rho_nrm_E h) hab (fzc_sy3_rho3 h)
+    (fzc_sy2_rho_nrm_E h) hab (S4A.n4_rho_cube h)
     (by rw [fzc_sy3_P_rho_eq h hq hK hqt ht]; exact ht) (fzc_sy3_rho_comm_t h)
   rw [pow_succ, fzc_sy2_t_sq h, one_mul] at h3
   exact fzc_sy2_t_notin_E h h3
@@ -239,11 +234,11 @@ private theorem fzc_sy3_K_P_q (h : Ctx0 t L S x₁ x₂ lam rho)
     exact fzc_sy3_rho_tE h (fzc_sy3_rho_tE h hc₁)
   have hc₁₂ : q * (p * (rho * p * rho⁻¹)) * q⁻¹ * (p * (rho * p * rho⁻¹))⁻¹ ∈
       baseGrp x₁ x₂ := by
-    rw [fzc_sy3_cocycle q p (rho * p * rho⁻¹)]
+    rw [comm_mul_eq q p (rho * p * rho⁻¹)]
     exact fzc_sy3_tE_mul h hc₁ (hR p hpR _ hc₂)
   have hn : t * (q * (p * (rho * p * rho⁻¹) * (rho⁻¹ * p * rho)) * q⁻¹ *
       (p * (rho * p * rho⁻¹) * (rho⁻¹ * p * rho))⁻¹) ∈ baseGrp x₁ x₂ := by
-    rw [fzc_sy3_cocycle q (p * (rho * p * rho⁻¹)) (rho⁻¹ * p * rho)]
+    rw [comm_mul_eq q (p * (rho * p * rho⁻¹)) (rho⁻¹ * p * rho)]
     exact fzc_sy3_E_tE h hc₁₂ (hR _ (mul_mem hpR hp₂) _ hc₃)
   have hnorm := fzc_sy3_norm (R := fzP t x₁ x₂ rho) (N := baseGrp x₁ x₂ ⊔ zpowers t)
     (fzc_sy3_Wp_le_P h hq ht)
@@ -251,7 +246,7 @@ private theorem fzc_sy3_K_P_q (h : Ctx0 t L S x₁ x₂ lam rho)
     hq.rho_norm_P (fzc_sy3_rho_Wp h)
     (fun a ha b hb =>
       fzc_sy3_R_comm h hq hK hq4 hqt a (fzc_sy3_P_le_R hq ha) b (fzc_sy3_P_le_R hq hb))
-    (fzc_sy3_rho3 h) p (by rw [fzc_sy3_P_rho_eq h hq hK hqt ht]; exact hp)
+    (S4A.n4_rho_cube h) p (by rw [fzc_sy3_P_rho_eq h hq hK hqt ht]; exact hp)
   rw [fzc_sy3_q_comm_W h hK _ (fzc_sy3_Wp_le_W h hnorm), mul_inv_cancel_right,
     mul_inv_cancel, mul_one] at hn
   exact fzc_sy2_t_notin_E h hn
@@ -272,7 +267,7 @@ theorem fzc_sy3_K_P (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁ 
           q * (q ^ m * p * (q ^ m)⁻¹ * p⁻¹) * q⁻¹ * (q * p * q⁻¹ * p⁻¹) := by group
       rw [e]
       refine mul_mem ?_ (hq1 p hp)
-      rw [fzc_sy3_q_comm_W h hK _ (mem_sup_right (ih p hp)), mul_inv_cancel_right]
+      rw [fzc_sy3_q_comm_W h hK _ (Subgroup.mem_sup_right (ih p hp)), mul_inv_cancel_right]
       exact ih p hp
   intro k hk p hp
   rw [mem_zpowers_iff_mem_range_orderOf, Finset.mem_image] at hk

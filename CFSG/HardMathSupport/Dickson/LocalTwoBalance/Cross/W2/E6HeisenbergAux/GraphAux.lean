@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2Diag
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidE6
+import CFSG.Mathlib.Algebra.WithConv
 
 public noncomputable section
 
@@ -17,10 +18,6 @@ abbrev rhoE6 : Equiv.Perm (Fin Tag.E6.rank) := TwistTag.E6.perm
 section Lattice
 
 variable {n : ℕ}
-
-theorem eq_sum_single (v : Fin n → ℤ) : v = ∑ i, v i • (Pi.single i 1 : Fin n → ℤ) := by
-  ext j
-  simp [Finset.sum_apply, Pi.single_apply]
 
 theorem addMonoidHom_apply_eq_of_single {F G : (Fin n → ℤ) →+ (Fin n → ℤ)}
     (h : ∀ i, F (Pi.single i 1) = G (Pi.single i 1)) (v : Fin n → ℤ) : F v = G v := by
@@ -59,13 +56,7 @@ theorem rootChar_apply_eq_of_single (a : Fin τ.rank → Kˣ) (F : (Fin τ.rank 
   conv_lhs => rw [eq_sum_single v, map_sum, CFSG.LieType.Chevalley.rootChar_sum]
   conv_rhs => rw [eq_sum_single v, CFSG.LieType.Chevalley.rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [map_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, h i]
-
-theorem rootChar_pow_three {a : Fin τ.rank → Kˣ} (ha : ∀ i, a i ^ 3 = 1) (v : Fin τ.rank → ℤ) :
-    rootChar a v ^ 3 = 1 := by
-  simp only [rootChar, ← Finset.prod_pow]
-  refine Finset.prod_eq_one fun i _ => ?_
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha i, one_zpow]
+  rw [map_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h i]
 
 end Characters
 
@@ -131,7 +122,7 @@ theorem MapsRootLinesBy.rootChar_eq_of_commute
     rootDiag a ((g : Module.End K (RootModule τ K)) (rootVec τ K α)) at h1
   rw [rootDiag_rootVec a hα, map_smul, hgc, map_smul, rootDiag_rootVec a hfα, smul_smul,
     smul_smul] at h1
-  have h2 := eq_of_smul_rootVec_eq_smul hfα h1
+  have h2 := RankThree.PartTwo.Census.Carrier.D4Even.eq_of_smul_rootVec hfα h1
   rw [mul_comm] at h2
   exact (Units.ext (mul_left_cancel₀ c.ne_zero h2)).symm
 
@@ -241,7 +232,7 @@ theorem rootChar_e6Shift_eq_one_of_hom {K : Type} [Field K] {a : Fin Tag.E6.rank
         rootChar a (e6Shift w) * (rootChar a (e6Shift w) * rootChar a (e6Shift w)) := by
         rw [hsq, mul_one]
     _ = rootChar a (e6Shift w) ^ 3 := by rw [pow_three]
-    _ = 1 := rootChar_pow_three ha _
+    _ = 1 := LocalAnalysis.GLTheoremA.KD264Lie.X1Exc.rootChar_pow_three_eq_one' ha _
 
 theorem rootChar_e6Shift_eq_one {K : Type} [Field K] {a : Fin Tag.E6.rank → Kˣ}
     (ha : ∀ i, a i ^ 3 = 1) {w : WeylGroup Tag.E6} (hw : ∀ v, rootChar a (w • v) = rootChar a v)

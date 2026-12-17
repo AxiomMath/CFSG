@@ -47,7 +47,7 @@ theorem Sit.exists_comm_eq_of_forall {Y : Subgroup G} {t : G} (hs : Sit M Q Z Y 
     exact hht (commutatorElement_eq_one_iff_mul_comm.mpr hth.symm)
   have hcard : Nat.card Z ≤ Nat.card Y := by
     obtain ⟨g, hg⟩ := hs.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   obtain ⟨s, hsz⟩ := (Function.Injective.bijective_of_nat_card_le hinj hcard).2 ⟨z, hz⟩
   exact ⟨s, s.2, congrArg Subtype.val hsz⟩
 

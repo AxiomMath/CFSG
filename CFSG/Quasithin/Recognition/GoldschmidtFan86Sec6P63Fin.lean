@@ -76,7 +76,7 @@ theorem ballStab_four (D : LineData L ℓ j) {δ : V} (hδ : valence Γ δ = 5) 
   have hne : u₂ ≠ w := fun h => by
     rw [← h, hd₂] at h4
     omega
-  obtain ⟨g, hg1, hg2, hg3⟩ := exists_arc_map F h40 D.val hv₃ (ℓ.adj j) (adj_j_j2 ℓ j) (ℓ.nb j)
+  obtain ⟨g, hg1, hg2, hg3⟩ := exists_arc_map F h40 D.val hv₃ (ℓ.adj j) (Line.adj_add_two ℓ j) (ℓ.nb j)
     hu₂u₃ hu₃w hne
   have hbr' : Br Γ δ u₁ ((Line.smul F.adj_smul g ℓ).vert j) := by
     show Br Γ δ u₁ (g • ℓ.vert j)

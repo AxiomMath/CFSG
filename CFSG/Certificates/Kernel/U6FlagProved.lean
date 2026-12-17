@@ -4,6 +4,10 @@ import CFSG.Certificates.Kernel.U6LinProved
 public import CFSG.Certificates.Kernel.U6LinSound
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2FlagData
 public import Certificates.Data.Kernel.U6.FlagK
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -13,43 +17,6 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2
 open CFSG.EvenSmallLie.UnitarySix.YamadaPar (bxor testBit_bitsOf xorFold xorFold_succ)
 open CFSG.EvenSmallLie.UnitarySix.YamadaN2 (msum2 blk2Bits emb2Bits par640)
 
-private theorem strictB_eqF (y : ℕ) (k : ℕ → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem blt_falseF {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (by simpa using e) h
-
-private theorem pw2_eqF(w : ℕ) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
-private theorem bit_eqF (X i : ℕ) : bit X i = X.testBit i := by
-  have e : bit X i = Nat.beq ((X >>> i) % 2) 1 := by
-    change Nat.beq ((X >>> i) &&& 1) 1 = _
-    rw [Nat.and_one_is_mod]
-  have h2 : X.testBit i = decide ((X >>> i) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rw [e, h2]
-  rcases Nat.mod_two_eq_zero_or_one (X >>> i) with h | h <;> rw [h] <;> rfl
-
-private theorem testBit_nIfF (c : Bool) (x y t : ℕ) :
-    (Bool.rec (motive := fun _ => ℕ) y x c).testBit t = (if c then x.testBit t else y.testBit t) := by
-  cases c <;> rfl
-
-private theorem testBit_orN_anyF (f : ℕ → ℕ) (p : ℕ) : ∀ n,
-    (orN n f).testBit p = (List.range n).any fun i => (f i).testBit p
-  | 0 => by
-    have e : orN 0 f = 0 := rfl
-    rw [e]
-    simp
-  | n + 1 => by
-    have e : orN (n + 1) f = f n ||| orN n f := rfl
-    rw [e, Nat.testBit_or, testBit_orN_anyF f p n, List.range_succ, List.any_append]
-    simp [Bool.or_comm]
-
-private theorem testBit_ltF {x w j : ℕ} (hx : x < 2 ^ w) (hj : w ≤ j) : x.testBit j = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hj))
-
 private theorem bit_packM18 {r c : ℕ} (M : Array ℕ) (hr : r < 18) (hc : c < 18) :
     (packM 18 M).testBit (18 * r + c) = (M.getD r 0).testBit c := by
   rw [testBit_packM]
@@ -58,29 +25,9 @@ private theorem bit_packM18 {r c : ℕ} (M : Array ℕ) (hr : r < 18) (hc : c < 
   have e2 : (18 * r + c) % 18 = c := by omega
   simp [h1, e1, e2]
 
-private theorem packM_zero8F : packM 8 CFSG.EvenSmallLie.UnitarySix.YamadaPar.zero8 = 0 := by
-  decide
-
-private theorem packM_foldl_msum2 (mask : ℕ) (f : ℕ → Array ℕ) : ∀ k,
-    packM 8 ((List.range k).foldl (fun acc m => if mask.testBit m then bxor 8 acc (f m) else acc)
-      CFSG.EvenSmallLie.UnitarySix.YamadaPar.zero8) = msumK k mask fun m => packM 8 (f m)
-  | 0 => packM_zero8F
-  | k + 1 => by
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    have e : msumK (k + 1) mask (fun m => packM 8 (f m)) =
-        Bool.rec (motive := fun _ => ℕ) (msumK k mask fun m => packM 8 (f m))
-          (Nat.xor (packM 8 (f k)) (msumK k mask fun m => packM 8 (f m))) (bit mask k) := rfl
-    rw [e, bit_eqF]
-    cases h : mask.testBit k
-    · simp only [Bool.false_eq_true, ↓reduceIte]
-      exact packM_foldl_msum2 mask f k
-    · simp only [↓reduceIte]
-      rw [packM_bxor_proved, packM_foldl_msum2 mask f k]
-      exact Nat.xor_comm _ _
-
 theorem packM_msum2_proved (k mask : ℕ) (f : ℕ → Array ℕ) :
     packM 8 (msum2 k mask f) = msumK k mask fun m => packM 8 (f m) :=
-  packM_foldl_msum2 mask f k
+  packM_foldl_msum mask f k
 
 private theorem c2CL_spec : ∀ k < 16, getLD 0 c2CL k = CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2C k ∧
     CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2C k < 18 := by
@@ -91,11 +38,11 @@ private theorem c2IL_spec : ∀ c < 18, getLD 0 c2IL c = CFSG.EvenSmallLie.Unita
 
 theorem blk2Bits_eq_proved (M : Array ℕ) : blk2Bits M = blk2K (packM 18 M) := by
   unfold blk2K
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [blk2Bits, testBit_bitsOf, testBit_orN_anyF]
-  simp only [testBit_nIfF, pw2_eqF, Nat.testBit_two_pow]
+  rw [blk2Bits, testBit_bitsOf, testBit_orN_any]
+  simp only [testBit_nIfF, pw2_eqU, Nat.testBit_two_pow]
   apply Bool.eq_iff_iff.2
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true, List.mem_range]
   have key : ∀ k < 32, bit (packM 18 M)
@@ -104,7 +51,7 @@ theorem blk2Bits_eq_proved (M : Array ℕ) : blk2Bits M = blk2K (packM 18 M) := 
         (CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2C (k % 16)) := by
     intro k hk
     obtain ⟨h1, h2⟩ := c2CL_spec (k % 16) (Nat.mod_lt _ (by decide))
-    rw [bit_eqF]
+    rw [F2Mat.bit_eq_testBit]
     change (packM 18 M).testBit (Bool.rec (motive := fun _ => ℕ) 162 0 (Nat.blt k 16) +
       getLD 0 c2CL (k % 16)) = _
     rw [h1]
@@ -113,7 +60,7 @@ theorem blk2Bits_eq_proved (M : Array ℕ) : blk2Bits M = blk2K (packM 18 M) := 
       rw [this]
       have := bit_packM18 M (r := 0) (by decide) h2
       simpa [hk16] using this
-    · rw [blt_falseF hk16]
+    · rw [blt_false hk16]
       have := bit_packM18 M (r := 9) (by decide) h2
       simpa [hk16] using this
   constructor
@@ -140,17 +87,17 @@ private noncomputable def emb2G (d c : ℕ) : ℕ :=
 
 private theorem emb2K_eq (d : ℕ) : emb2K d = orN 18 (emb2G d) := by
   unfold emb2K
-  rw [strictN_eq]
-  apply orN_congr
+  rw [KS.Ord.strictN_eqO]
+  apply CTIBq.Aux.orN_congr
   intro c hc
   beta_reduce
-  rw [c2IL_spec c hc, bit_eqF, bit_eqF, pw2_eqF, pw2_eqF, emb2G]
+  rw [c2IL_spec c hc, F2Mat.bit_eq_testBit, F2Mat.bit_eq_testBit, pw2_eqU, pw2_eqU, emb2G]
   by_cases h1 : CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2I c < 16
   · have hb : Nat.blt (CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2I c) 16 = true := by simpa using h1
     rw [hb, ite_eq_left h1]
     cases d.testBit (CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2I c) <;>
       cases d.testBit (Nat.add 16 (CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2I c)) <;> rfl
-  · rw [blt_falseF h1, ite_eq_right h1]
+  · rw [blt_false h1, ite_eq_right h1]
 
 private theorem testBit_emb2G (d c p : ℕ) : (emb2G d c).testBit p =
     (decide (CFSG.EvenSmallLie.UnitarySix.YamadaN2.c2I c < 16) &&
@@ -167,7 +114,7 @@ theorem packM_emb2_proved (d : ℕ) : packM 18 (emb2Bits d) = emb2K d := by
   rw [emb2K_eq]
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [testBit_packM, testBit_orN_anyF]
+  rw [testBit_packM, testBit_orN_any]
   simp only [testBit_emb2G]
   apply Bool.eq_iff_iff.2
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true, List.mem_range,
@@ -217,7 +164,7 @@ theorem par640_eq_proved (n : ℕ) : par640 n = parK 640 n := by
   have e : parK 640 n = Nat.rec (motive := fun _ => Bool) false
       (fun i acc => Bool.rec (motive := fun _ => Bool) acc (notB acc) (bit n i)) 640 := by
     unfold parK
-    exact strictB_eqF n _
+    exact SurjK.Pf.strictB_m n _
   rw [e, par640]
   have : ∀ w, xorFold w (fun i => n.testBit i) = Nat.rec (motive := fun _ => Bool) false
       (fun i acc => Bool.rec (motive := fun _ => Bool) acc (notB acc) (bit n i)) w := by
@@ -227,7 +174,7 @@ theorem par640_eq_proved (n : ℕ) : par640 n = parK 640 n := by
     | succ w ih =>
       rw [xorFold_succ, ih]
       change _ = Bool.rec (motive := fun _ => Bool) _ (notB _) (bit n w)
-      rw [bit_eqF]
+      rw [F2Mat.bit_eq_testBit]
       cases n.testBit w <;> cases (Nat.rec (motive := fun _ => Bool) false
         (fun i acc => Bool.rec (motive := fun _ => Bool) acc (notB acc) (bit n i)) w) <;> rfl
   exact this 640
@@ -249,7 +196,7 @@ private theorem testBit_catW (w : ℕ) (hw : 0 < w) : ∀ (L : List ℕ) (p : �
       simp [hp, e1, e2, h3, h4]
     · obtain ⟨q, rfl⟩ : ∃ q, p = q + w := ⟨p - w, by omega⟩
       have h1 : (a % 2 ^ w).testBit (q + w) = false :=
-        testBit_ltF (Nat.mod_lt _ (Nat.two_pow_pos w)) (by omega)
+        bit_hi (Nat.mod_lt _ (Nat.two_pow_pos w)) (by omega)
       have e1 : (q + w) / w = q / w + 1 := Nat.add_div_right q hw
       have e2 : (q + w) % w = q % w := Nat.add_mod_right q w
       have e3 : q + w - w = q := by omega
@@ -263,7 +210,7 @@ theorem cat20_eq_proved (f : ℕ → ℕ) :
       orN 20 fun k => Nat.shiftLeft (Nat.mod (f k) (2 ^ 32)) (Nat.mul k 32) := by
   apply Nat.eq_of_testBit_eq
   intro p
-  rw [CFSG.EvenSmallLie.UnitarySix.YamadaN2.cat20, testBit_catW 32 (by decide), testBit_orN_anyF]
+  rw [CFSG.EvenSmallLie.UnitarySix.YamadaN2.cat20, testBit_catW 32 (by decide), testBit_orN_any]
   simp only [List.length_map, List.length_range]
   apply Bool.eq_iff_iff.2
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true, List.mem_range]
@@ -281,7 +228,7 @@ theorem cat20_eq_proved (f : ℕ → ℕ) :
     have hlt : p - k * 32 < 32 := by
       apply Nat.lt_of_not_le
       intro hc
-      rw [testBit_ltF (Nat.mod_lt _ (Nat.two_pow_pos 32)) hc] at hb
+      rw [bit_hi (Nat.mod_lt _ (Nat.two_pow_pos 32)) hc] at hb
       exact absurd hb (by decide)
     have e1 : p / 32 = k := by omega
     have e2 : p % 32 = p - k * 32 := by omega

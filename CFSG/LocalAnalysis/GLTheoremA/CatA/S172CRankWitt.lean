@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.Timmesfeld.Orders.ClassicalAnisotropic
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -26,12 +28,12 @@ theorem exists_mem_orthogonalGroup_apply_eq_of_map_eq (hQ : (polarBilin Q).Nonde
     (k := 1) ![x] ![y] (linearIndependent_unique_iff.2 (by simpa using hx))
     (linearIndependent_unique_iff.2 (by simpa using hy)) (fun i => by simpa using hxy)
     (fun i j => by
-      simp only [Matrix.cons_val_fin_one, polar_self_eq_two_mul, h2, zero_mul])
+      simp only [Matrix.cons_val_fin_one, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul])
   exact ⟨g, hg, by simpa using hgx 0⟩
 
 theorem reflect_mul_reflect_mem_orthDerived (hQ : (polarBilin Q).Nondegenerate) {x y : V}
     (hx : Q x ≠ 0) (hy : Q y ≠ 0) : reflect Q x * reflect Q y ∈ orthDerived Q := by
-  obtain ⟨c, hc⟩ := CFSG.Timmesfeld.ClassicalOrders.exists_sq_eq_of_charTwo (Q x / Q y)
+  obtain ⟨c, hc⟩ := exists_sq_eq_charTwo (Q x / Q y)
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [zero_pow two_ne_zero, eq_comm, div_eq_zero_iff] at hc

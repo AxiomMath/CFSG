@@ -58,7 +58,7 @@ theorem spEnd_exists_endNode_of_compatible_lifts {p m : ℕ} (hp : p.Prime) (hp2
     intro h
     have h1 : lam (0 : Fin (m + 1)) g = 1 := hφ₁ (by simpa using h)
     have h1' : lam (0 : Fin (m + 1)) g = lam (0 : Fin (m + 1)) 1 := by simpa using h1
-    exact hg1 (lam_injective (0 : Fin (m + 1)) h1')
+    exact hg1 (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin (m + 1)) h1')
   have hypow : y ^ p = 1 := by
     rw [hy]
     calc (φ₁ (lam (0 : Fin (m + 1)) g)) ^ p
@@ -179,7 +179,7 @@ theorem spEnd_exists_endNode_of_compatible_lifts {p m : ℕ} (hp : p.Prime) (hp2
     intro h
     have h1 : lam j1.succ g = 1 := hφ₁ (by simpa using h)
     have h1' : lam j1.succ g = lam j1.succ 1 := by simpa using h1
-    exact hg1 (lam_injective j1.succ h1')
+    exact hg1 (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective j1.succ h1')
   have heβ : φ₁ (lam j1.succ g) = φ₂ (lam j1.succ g) := by
     rw [← spLeviBlock_lam j1 g]
     exact hβ (lam j1 g)

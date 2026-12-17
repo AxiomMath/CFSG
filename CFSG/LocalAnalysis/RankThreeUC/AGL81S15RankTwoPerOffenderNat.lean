@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderDefs
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -61,13 +62,6 @@ structure NatQuot {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZM
   equiv : ∀ (l : ↥L) (v : ↥I),
     π ⟨ρ l v, inv l l.2 v v.2⟩ = (Mat l : Matrix (Fin r) (Fin r) F) *ᵥ π v
   ker_iff : ∀ v : ↥I, π v = 0 ↔ ∀ l ∈ L, ρ l v = v
-
-private lemma natq_rho_comm {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    {ρ : Representation (ZMod 2) G V} {c l : G} (hcl : c * l = l * c) (y : V) :
-    ρ c (ρ l y) = ρ l (ρ c y) := by
-  have h : (ρ c : V →ₗ[ZMod 2] V) * ρ l = ρ l * ρ c := by
-    rw [← map_mul, hcl, map_mul]
-  simpa only [mul_apply_eq_comp] using congrArg (fun f : V →ₗ[ZMod 2] V => f y) h
 
 private lemma natq_theta_add {G : Type*} [Group G] {V : Type*} [AddCommGroup V]
     [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V} {L : Subgroup G} {F : Type*} [Field F]

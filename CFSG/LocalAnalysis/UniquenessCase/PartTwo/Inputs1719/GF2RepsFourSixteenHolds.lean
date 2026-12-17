@@ -140,7 +140,7 @@ theorem Wk_mono {k j j' : ℕ} {Y T : Subgroup (MulAut W)} {Ω : Set (Subgroup (
     have h1 : E3.mQuot V ⊥ = E3.mQuot U ⊥ + j := by rw [hadd, hmVU]
     rwa [h1] at hrank
   have hc : j' - j < rk ↥U := by
-    rw [← H.mQuot_bot_eq_rk U]
+    rw [← E3.mQuot_bot_eq_rk U]
     omega
   intro u hu
   obtain ⟨D, hDU, huD, hmD⟩ := E3.exists_mem_le_mQuot_eq (H.isElemAbelian2_iff.mp hUab) hc hu
@@ -171,13 +171,13 @@ theorem Wk_ne_bot {k j : ℕ} {Y T : Subgroup (MulAut W)} {Ω : Set (Subgroup (M
     Wk j T Ω ≠ ⊥ := by
   obtain ⟨A, hAΩ⟩ := hΩne
   have hA := hΩa A hAΩ
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   obtain ⟨g, hgY, hgA⟩ := exists_conj_le_of_quasithin_isSylowIn hsyl hA.1 hA2
   have hBΩ : A.map (MulAut.conj g).toMonoidHom ∈ Ω := hΩinv A hAΩ g hgY
   have hrank : k + 1 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA
   obtain ⟨b, hbne⟩ := ne_bot_iff_exists_ne_one.mp hA.2.1
   have hc : j < rk ↥A := by
-    rw [← H.mQuot_bot_eq_rk A]
+    rw [← E3.mQuot_bot_eq_rk A]
     omega
   obtain ⟨D, hDA, hbD, hmD⟩ := E3.exists_mem_le_mQuot_eq (H.isElemAbelian2_iff.mp hA.2.2.1) hc b.2
   have hDne : D ≠ ⊥ := by
@@ -276,7 +276,7 @@ theorem w4Lem4_16_case_one {Y L T : Subgroup (MulAut W)} {Ω : Set (Subgroup (Mu
     exact Wk_map_conj_le hTY hΩinv ht (Subgroup.mem_map_of_mem _ hw)
   have hTstab : T ≤ stabSub (fixV (Wk j T Ω)) := by
     intro t ht
-    rw [mem_stabSub_iff_map_eq]
+    rw [StabLat.mem_stabSub_iff_map]
     have h' := fixV_map_conj_eq (Wk j T Ω) t
     rw [Wk_map_conj_eq hTY hΩinv ht] at h'
     exact h'.symm
@@ -297,7 +297,7 @@ theorem w4Lem4_16_case_one {Y L T : Subgroup (MulAut W)} {Ω : Set (Subgroup (Mu
       rw [← hsup]
       exact sup_le hTstab ((hCentSub H hHΓ).trans (centSub_le_stabSub _))
     · intro h hh
-      rw [mem_stabSub_iff_map_eq]
+      rw [StabLat.mem_stabSub_iff_map]
       have hWh : (Wk j T Ω).map (MulAut.conj h).toMonoidHom = Wk j T Ω :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hcase H hHΔ hHΓ hh)
       have h' := fixV_map_conj_eq (Wk j T Ω) h
@@ -313,7 +313,7 @@ theorem w4Lem4_16_case_one {Y L T : Subgroup (MulAut W)} {Ω : Set (Subgroup (Mu
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hN₀le, Subgroup.le_normalizer_iff]
     intro y hy c hc
     refine ⟨Y.mul_mem (Y.mul_mem hy hc.1) (Y.inv_mem hy), ?_⟩
-    exact CFSG.Quasithin.conj_mem_centSub (hYstab hy) hc.2
+    exact B15P4.conj_mem_centSub (hYstab hy) hc.2
   have hcompA : CFSG.Assembly.IsComponentOf L Y :=
     (CFSG.Assembly.isComponentOf_iff_open (L := L) (K := Y)).mpr hcomp
   have hNsubA : CFSG.Assembly.IsSubnormal N₀ Y :=
@@ -455,11 +455,11 @@ theorem w4Lem4_16_case_two_core (h45 : W4Lem4_5K)
   have hTnormF : T ≤ Subgroup.normalizer (centSub F : Set (MulAut W)) := by
     rw [Subgroup.le_normalizer_iff]
     intro t ht
-    have hstab : t ∈ stabSub F := (mem_stabSub_iff_map_eq (g := t) (J := F)).mpr (hFmap t ht)
+    have hstab : t ∈ stabSub F := (StabLat.mem_stabSub_iff_map (g := t) (J := F)).mpr (hFmap t ht)
     intro c hc
-    exact CFSG.Quasithin.conj_mem_centSub hstab hc
+    exact B15P4.conj_mem_centSub hstab hc
   have hO2H : twoResidual H ≤ centSub F :=
-    RonanE111.twoResidual_le_of_le_sup_two hTnormF hsyl.isPGroup (by simpa [hM₀] using hHM)
+    TwelveEighteen.twoResidual_le_of_le_sup_two hTnormF hsyl.isPGroup (by simpa [hM₀] using hHM)
   exact hF.symm ▸ hO2H
 
 theorem w4Lem4_16_case_two (h45 : W4Lem4_5K)
@@ -591,7 +591,7 @@ theorem aParam_le_of_part_one {Y L T : Subgroup (MulAut W)} {k : ℕ}
     intro A hA
     rw [hempty] at hA
     exact hA
-  · have hne : (E3.aSet (k + 1) Y).Nonempty := Set.nonempty_iff_ne_empty.mpr hempty
+  · have hne : (E3.aSet (k + 1) Y).Nonempty := Set.ne_empty_iff_nonempty.mp hempty
     have hinv : ∀ A ∈ E3.aSet (k + 1) Y, ∀ g ∈ Y,
         A.map (MulAut.conj g).toMonoidHom ∈ E3.aSet (k + 1) Y := by
       intro A hA g hg
@@ -609,7 +609,7 @@ theorem aParam_le_of_part_one {Y L T : Subgroup (MulAut W)} {k : ℕ}
       have h := (commSub_eq_bot_iff).mp hcomm
       exact fun l hl => mem_centSub.mpr fun v hv => mem_fixV.mp (h hv) l hl
     have hle : fixV T ≤ fixV Y := by
-      rw [← hLT, FFC.fixV_sup]
+      rw [← hLT, RankThreeUC.fixV_sup_RT]
       refine le_inf ?_ le_rfl
       intro v hv l hl
       exact mem_centSub.mp (hLcent hl) v (hF' hv)

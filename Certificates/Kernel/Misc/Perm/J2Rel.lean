@@ -28,10 +28,10 @@ variable {a b t : Array ℕ} {p q r : ℕ}
 theorem R.id : R (idA 315) I := ⟨hI.symm, pI⟩
 
 theorem R.comp (ha : R a p) (hb : R b q) : R (compA 315 a b) (cm p q) :=
-  ⟨by rw [ha.1, hb.1, comp_unpack hw ha.2 hb.2]; rfl, permB_pcomp hw ha.2 hb.2⟩
+  ⟨by rw [ha.1, hb.1, comp_unpack hw ha.2 hb.2]; rfl, CFSG.KC.Wit3.permB_mul hw ha.2 hb.2⟩
 
 theorem R.inv (ha : R a p) : R (invCand 315 a) (iv p) :=
-  ⟨by rw [ha.1, inv_unpack ha.2]; rfl, permB_pinvS hw ha.2⟩
+  ⟨by rw [ha.1, inv_unpack ha.2]; rfl, CFSG.KC.Wit3.permB_inv hw ha.2⟩
 
 theorem R.conj (ha : R a p) (hb : R b q) : R (conjA 315 a b) (cm p (cm q (iv p))) :=
   ha.comp (hb.comp ha.inv)
@@ -43,7 +43,7 @@ theorem R.pow (ha : R a p) (e : ℕ) : R (powArr 315 a e) (pw p e) :=
   ⟨by rw [ha.1, pow_unpack hw ha.2]; rfl, permB_ppow hw ha.2 e⟩
 
 theorem R.eq (ha : R a p) (hb : R b q) : eqA 315 a b = Nat.beq p q := by
-  rw [ha.1, hb.1, eqA_unpack hw ha.2 hb.2]
+  rw [ha.1, hb.1, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw ha.2 hb.2]
 
 theorem R.commA (ha : R a p) (hb : R b q) :
     CFSG.ComponentClassification.J2Cover.commA a b = Nat.beq (cm p q) (cm q p) :=

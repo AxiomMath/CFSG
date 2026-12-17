@@ -11,18 +11,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.SignalizerFunctorTheorem.Catal
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open scoped commutatorElement
 
-theorem commutatorElement_mul_mul_of_central {M : Type*} [Group M] {g g' z z' : M}
-    (hz : ∀ w, w * z = z * w) (hz' : ∀ w, w * z' = z' * w) : ⁅g * z, g' * z'⁆ = ⁅g, g'⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * z * (g' * z') * (g * z)⁻¹ * (g' * z')⁻¹
-      = g * (z * g') * z' * z⁻¹ * g⁻¹ * z'⁻¹ * g'⁻¹ := by group
-    _ = g * (g' * z) * z' * z⁻¹ * g⁻¹ * z'⁻¹ * g'⁻¹ := by rw [← hz g']
-    _ = g * g' * (z * z' * z⁻¹) * g⁻¹ * z'⁻¹ * g'⁻¹ := by group
-    _ = g * g' * z' * g⁻¹ * z'⁻¹ * g'⁻¹ := by rw [← hz z', mul_inv_cancel_right]
-    _ = g * g' * (z' * g⁻¹) * z'⁻¹ * g'⁻¹ := by group
-    _ = g * g' * (g⁻¹ * z') * z'⁻¹ * g'⁻¹ := by rw [← hz' g⁻¹]
-    _ = g * g' * g⁻¹ * g'⁻¹ := by group
-
 variable {G : Type} [Group G]
 
 theorem fixSubgroup_conj (α γ : MulAut G) :

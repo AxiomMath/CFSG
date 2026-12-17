@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc73Central
 public import CFSG.Timmesfeld.Bridge.SchurNarrowBasic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,21 +12,13 @@ open scoped commutatorElement
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem eq_one_of_mem_odd_of_mem_two {M S : Subgroup X} (hM : Odd (Nat.card M))
-    (hS : IsPGroup 2 S) {g : X} (hgM : g ∈ M) (hgS : g ∈ S) : g = 1 := by
-  obtain ⟨n, hn⟩ := hS ⟨g, hgS⟩
-  have hg : g ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have h1 := eq_one_of_pow_two_pow_of_odd hM (k := ⟨g, hgM⟩) (n := n)
-    (Subtype.ext (by simpa using hg))
-  simpa using congrArg Subtype.val h1
-
 theorem sylow_le_of_odd_index {N : Subgroup X} [N.Normal] (hN : Odd N.index) (S : Sylow 2 X) :
     (S : Subgroup X) ≤ N := by
   intro s hs
   obtain ⟨n, hn⟩ := S.isPGroup ⟨s, hs⟩
   have hsn : s ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   have hodd : Odd (Nat.card (X ⧸ N)) := by rwa [Subgroup.index] at hN
-  have h1 := eq_one_of_pow_two_pow_of_odd hodd (k := QuotientGroup.mk' N s) (n := n)
+  have h1 := GH74.GLS.Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hodd (x := QuotientGroup.mk' N s) (m := n)
     (by rw [← map_pow, hsn, map_one])
   exact (QuotientGroup.eq_one_iff s).mp h1
 
@@ -189,7 +182,7 @@ theorem sylowBorelData_of_section {M N : Subgroup X} [N.Normal] [(M.subgroupOf N
       have hd2 : ((d : N) : X) ^ 2 ^ 1 = 1 := by
         rw [pow_one, ← hd, ← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe]
         exact pow_orderOf_eq_one _
-      have h3 := eq_one_of_pow_two_pow_of_odd hM (k := ⟨((d : N) : X), hdM⟩) (n := 1)
+      have h3 := GH74.GLS.Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hM (x := ⟨((d : N) : X), hdM⟩) (m := 1)
         (Subtype.ext (by simpa using hd2))
       have h4 : ((d : N) : X) = 1 := by simpa using congrArg Subtype.val h3
       have h5 : orderOf ((d : N) : X) = 2 := by

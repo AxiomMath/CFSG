@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInnerLay
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -31,7 +34,7 @@ theorem dichot_proj_field (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq
         β (e.symm (QuotientGroup.mk s)) = e.symm (QuotientGroup.mk t) := by
       intro s t ht
       have h1 := hxs s t ht
-      rw [hε, congr_trans', congr_symm_congr, MulAut.congr_apply] at h1
+      rw [hε, congr_trans_apply, congr_symm_congr, MulAut.congr_apply] at h1
       rw [← h1]
       simp
     let ν : ↥(slPi π 3 (p ^ f) K) →* Y :=
@@ -295,7 +298,7 @@ theorem inner_lay_iso (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 
         ⟨A, fun h => hΦA (by simpa using congrArg Subtype.val h)⟩
     have hqS : CFSG.Open.IsQuasisimple ↥(⁅fixSub β, fixSub β⁆) := by
       rw [hS0]
-      exact isQuasisimple_open hq0
+      exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq0
     refine ⟨Φ2, hΦinj, fun J hJ => ?_⟩
     have hperf := glaPComponent_perfect hJ
     have hJF : J ≤ fixSub β := hJ.1
@@ -305,9 +308,9 @@ theorem inner_lay_iso (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 
     have hSF : ⁅fixSub β, fixSub β⁆ ≤ fixSub β := by
       rw [hS0]
       exact hΦ2le
-    have hsn := isSubnormal_of_le_of_le hJ.2.1 hJS hSF
+    have hsn := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJS hSF
     rw [← hS0]
-    exact eq_of_isSubnormal_of_quasisimple hqS hsn hperf (glaPComponent_ne_bot hJ)
+    exact eq_of_isSubnormal_of_quasisimple hqS hsn hperf (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ)
   · exact Or.inl (hnone (isSolvable_centMod _ _ (by have := hcyc; exact inferInstance)))
 
 

@@ -13,13 +13,11 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
@@ -47,27 +45,15 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate116
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -79,6 +65,26 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Monster.B.TwoA.Sp8.Par1Center
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -121,35 +127,6 @@ theorem ker_eq_top_of_index_four {A : Type*} [Group A] {H : Subgroup A} (hH : H.
 theorem zmod_two_eq_one_iff : ∀ x y : Multiplicative (ZMod 2), x * y = 1 → (x = 1 ↔ y = 1) := by
   decide
 
-theorem zmod_two_mul_self : ∀ x : Multiplicative (ZMod 2), x * x = 1 := by
-  decide
-
-theorem sq_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx : orderOf x = 2) :
-    x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rwa [hx, pow_two] at this
-
-theorem commute_conj_of {G : Type*} [Group G] (q k v : G)
-    (h : (q⁻¹ * k * q) * v = v * (q⁻¹ * k * q)) : k * (q * v * q⁻¹) = (q * v * q⁻¹) * k := by
-  calc k * (q * v * q⁻¹) = q * ((q⁻¹ * k * q) * v) * q⁻¹ := by group
-    _ = q * (v * (q⁻¹ * k * q)) * q⁻¹ := by rw [h]
-    _ = (q * v * q⁻¹) * k := by group
-
-theorem centralizer_sup_zpowers {G : Type*} [Group G] (X : Subgroup G) (v : G) :
-    centralizer ((X ⊔ zpowers v : Subgroup G) : Set G) =
-      centralizer (X : Set G) ⊓ centralizer ({v} : Set G) := by
-  ext g
-  simp only [mem_inf, mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff,
-    forall_eq]
-  constructor
-  · intro h
-    exact ⟨fun k hk => h k (mem_sup_left hk), h v (mem_sup_right (mem_zpowers v))⟩
-  · rintro ⟨h1, h2⟩ k hk
-    have hle : X ⊔ zpowers v ≤ centralizer ({g} : Set G) :=
-      sup_le (fun a ha => mem_centralizer_singleton_iff.2 (h1 a ha))
-        (zpowers_le.2 (mem_centralizer_singleton_iff.2 h2))
-    exact mem_centralizer_singleton_iff.1 (hle hk)
-
 end General
 
 namespace InnerD8Config
@@ -158,9 +135,9 @@ variable {G : Type*} [Group G] {L : Subgroup G} {t : G} (c : InnerD8Config L t)
 
 theorem u_mem_P : c.u ∈ c.P := mem_centralizer_singleton_iff.2 rfl
 
-theorem u_sq : c.u * c.u = 1 := sq_eq_one_of_orderOf_eq_two c.u_ord
+theorem u_sq : c.u * c.u = 1 := mul_self_of_orderOf_eq_two c.u_ord
 
-theorem u₁_sq : c.u₁ * c.u₁ = 1 := sq_eq_one_of_orderOf_eq_two c.u₁_ord
+theorem u₁_sq : c.u₁ * c.u₁ = 1 := mul_self_of_orderOf_eq_two c.u₁_ord
 
 theorem u_ne_one : c.u ≠ 1 := by
   intro h
@@ -334,7 +311,7 @@ open Classical in
         (q : G) * ((q' : G) * c.u₁ * (q' : G)⁻¹) * (q : G)⁻¹ := by
       simp [mul_assoc]
     have hne : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-    have hsq := zmod_two_mul_self (Multiplicative.ofAdd (1 : ZMod 2))
+    have hsq := z2_mul_self (Multiplicative.ofAdd (1 : ZMod 2))
     rcases c.conj_u₁_cases q.2 with ha | ha <;> rcases c.conj_u₁_cases q'.2 with hb | hb
     · rw [hmul, hb, ha]
       simp
@@ -386,7 +363,7 @@ theorem psi_t : c.psi ⟨t, c.t_mem_P⟩ = Multiplicative.ofAdd 1 := by
 
 theorem rho_of_mem_L₁ (k : ↥c.L₁) :
     c.rho ⟨k, c.pair.K_le k.2⟩ = base (MulAut.conj (c.eL₁ k)) 1 := by
-  rw [rho_apply, c.pair.rho_of_mem k k.2, mapEquiv_base, map_one, congr_conj]
+  rw [rho_apply, c.pair.rho_of_mem k k.2, mapEquiv_base, map_one, congr_conj_eq]
 
 @[expose] noncomputable def phi : ↥c.P →* Multiplicative (ZMod 2) :=
   c.psi * swapChar.comp c.rho
@@ -400,7 +377,7 @@ theorem phi_ker : c.rho.ker ≤ c.phi.ker := by
 
 theorem phi_t : c.phi ⟨t, c.t_mem_P⟩ = 1 := by
   rw [phi_apply, c.psi_t, c.rho_t, swapChar_tau]
-  exact zmod_two_mul_self _
+  exact z2_mul_self _
 
 theorem phi_of_commute (q : ↥c.P) (hq : Commute (q : G) c.u₁) {A B : MulAut (alternatingGroup (Fin 6))}
     (h : c.rho q = base A B) : c.phi q = 1 := by
@@ -582,7 +559,7 @@ theorem card_centralizer_Z [Finite G] (c : InnerD8Config L t) (hρ : c.rho.range
   have hle : c.P ⊓ centralizer ((c.L₁ ⊓ centralizer ({c.x} : Set G) : Subgroup G) : Set G) ⊓
       centralizer ({c.u₁} : Set G) ≤ c.P := inf_le_left.trans inf_le_left
   rw [← Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, hcomap,
-    card_comap_of_surj c.rho hsurj, c.card_ker_rho, hD]
+    card_comap_of_surjective c.rho hsurj, c.card_ker_rho, hD]
 
 theorem card_centralizer_X_sup_u₁ [Finite G] (c : InnerD8Config L t) (hρ : c.rho.range = ⊤)
     (hψ : ∀ q : ↥c.P, Commute (q : G) c.u₁ ↔ c.rho q ∈ Wreath.baseSubgroup)
@@ -591,7 +568,7 @@ theorem card_centralizer_X_sup_u₁ [Finite G] (c : InnerD8Config L t) (hρ : c.
       ∃ b ∈ centralizer ({c.eL₁ ⟨c.x, c.x_mem⟩} : Set _), α = MulAut.conj b) :
     Nat.card ↥(c.P ⊓ centralizer (((c.L₁ ⊓ centralizer ({c.x} : Set G) : Subgroup G) ⊔
       zpowers c.u₁ : Subgroup G) : Set G)) = 51840 := by
-  rw [centralizer_sup_zpowers, ← inf_assoc]
+  rw [burnsideJ4NP_centralizer_sup_zpowers, ← inf_assoc]
   exact c.card_centralizer_Z hρ hψ hX
 
 end InnerD8Config

@@ -70,7 +70,7 @@ theorem setNormalizer_iSup_le (h : Hyp41 P D) (hD₀ : D₀ ⊆ D)
   intro n hn
   refine ⟨hP₀P hn.1, fun B => ⟨key n hn B, fun hB => ?_⟩⟩
   have := key n⁻¹ (Subgroup.inv_mem _ hn) _ hB
-  rwa [FourTwoTools.conjSub_inv_conjSub] at this
+  rwa [E1.conjSub_inv_left_cancel] at this
 
 end Hyp41
 
@@ -89,7 +89,7 @@ theorem ne_core_iSup (hnorm : ∀ A ∈ D₀, ∀ g ∈ P, conjSub g A ∈ D₀)
   have h2 := h1.2 1 (Subgroup.one_mem _)
   rw [conjSub_one] at h2
   have h3 := conjSub_mono g (h2.trans inf_le_left)
-  rwa [FourTwoTools.conjSub_conjSub_inv] at h3
+  rwa [E1.conjSub_inv_right_cancel] at h3
 
 theorem restrict_normalSet (h : Hyp42 P D T M) (hD₀ : D₀ ⊆ D)
     (hnorm : ∀ A ∈ D₀, ∀ g ∈ P, conjSub g A ∈ D₀) (hcore : ¬ D₀ ⊆ dCore P D M) :

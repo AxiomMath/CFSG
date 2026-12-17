@@ -52,7 +52,7 @@ theorem coeff_h0 (K : Type) [Field K] (n : ℕ) :
     have h1 : n ≠ 1 := by omega
     have h0' : n ≠ 0 := by omega
     simp only [coeff_add, coeff_X_pow, coeff_X, coeff_one]
-    simp [h0', h1, h2, Ne.symm h1]
+    simp [h0', h1, h2]
 
 theorem irreducible_h0_F8 : Irreducible (h0 F8) := by
   apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot

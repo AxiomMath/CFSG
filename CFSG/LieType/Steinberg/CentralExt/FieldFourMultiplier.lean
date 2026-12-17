@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.ExceptionalFieldFourCover
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.LieType.Steinberg.Adjoint.Perfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,27 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open scoped commutatorElement
 
 namespace CFSG.LieType.Steinberg.CentralExt.FieldFour
-
-theorem mem_center_of_forall_commutator_mem_center {P : Type*} [Group P] [Group.IsPerfect P]
-    {y : P} (h : ∀ g, ⁅y, g⁆ ∈ Subgroup.center P) : y ∈ Subgroup.center P := by
-  let _ := TorusLift.centerCommGroup P
-  let φ : P →* Subgroup.center P :=
-    { toFun := fun g => ⟨⁅y, g⁆, h g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        change ⁅y, a * b⁆ = ⁅y, a⁆ * ⁅y, b⁆
-        have hb := Subgroup.mem_center_iff.1 (h b) a
-        have e : ⁅y, a * b⁆ = ⁅y, a⁆ * (a * ⁅y, b⁆ * a⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e, hb, mul_inv_cancel_right]) }
-  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  refine Subgroup.mem_center_iff.2 fun g => ?_
-  have h1 : φ g = 1 := hker (Subgroup.mem_top g)
-  have h2 : ⁅y, g⁆ = 1 := congrArg Subtype.val h1
-  rw [commutatorElement_eq_one_iff_mul_comm] at h2
-  exact h2.symm
 
 theorem exists_section_of_ker_eq_bot {G : Type} [Group G] [Finite G] [Group.IsPerfect G] {p : ℕ}
     (htriv : ∀ (P : Type) [Group P] [Finite P] [Group.IsPerfect P] (η : P →* G),

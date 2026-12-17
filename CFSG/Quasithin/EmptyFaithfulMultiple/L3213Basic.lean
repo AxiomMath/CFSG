@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.Quasithin.EmptyFaithfulMultiple.L3213
 open scoped commutatorElement
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_of_pow_mem_of_pow_mem {Q : Subgroup Γ} {x : Γ} {m n : ℕ} (hmn : Nat.Coprime m n)
-    (hm : x ^ m ∈ Q) (hn : x ^ n ∈ Q) : x ∈ Q := by
-  have h1 : x ^ ((m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n) =
-      (x ^ m) ^ m.gcdA n * (x ^ n) ^ m.gcdB n := by
-    rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast]
-  have h2 : (m : ℤ) * m.gcdA n + (n : ℤ) * m.gcdB n = 1 := by
-    rw [← Nat.gcd_eq_gcd_ab, Nat.Coprime.gcd_eq_one hmn, Nat.cast_one]
-  rw [h2, zpow_one] at h1
-  rw [h1]
-  exact Q.mul_mem (Q.zpow_mem hm _) (Q.zpow_mem hn _)
 
 theorem eq_one_of_conj_coprime {a d β : Γ} {m n : ℕ} (hmn : Nat.Coprime m n)
     (ham : a ^ m * d * (a ^ m)⁻¹ = d) (had : a * d * a⁻¹ = β * d) (haβ : a * β * a⁻¹ = β)
@@ -83,26 +73,6 @@ theorem commutator_mem_of_series_coprime {N B D : Subgroup Γ} {a : Γ} {m n : �
   have h5 := eq_one_of_conj_coprime hmn h4 h1' h2 h3
   exact (hker γ).mp h5
 
-theorem commutatorElement_mul_mul_of_commute {x y z₁ z₂ : Γ} (h1x : Commute z₁ x)
-    (h1y : Commute z₁ y) (h12 : Commute z₁ z₂) (h2x : Commute z₂ x) (h2y : Commute z₂ y) :
-    ⁅z₁ * x, z₂ * y⁆ = ⁅x, y⁆ := by
-  have c1 : Commute z₁ (x * z₂ * y * x⁻¹) :=
-    ((h1x.mul_right h12).mul_right h1y).mul_right h1x.inv_right
-  have c2 : Commute z₂ (y * x⁻¹) := h2y.mul_right h2x.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z₁ * x * (z₂ * y) * (z₁ * x)⁻¹ * (z₂ * y)⁻¹
-      = (z₁ * (x * z₂ * y * x⁻¹) * z₁⁻¹) * y⁻¹ * z₂⁻¹ := by group
-    _ = x * (z₂ * (y * x⁻¹)) * y⁻¹ * z₂⁻¹ := by rw [c1.eq, mul_inv_cancel_right]; group
-    _ = x * (y * x⁻¹ * z₂) * y⁻¹ * z₂⁻¹ := by rw [c2.eq]
-    _ = x * y * x⁻¹ * (z₂ * y⁻¹ * z₂⁻¹) := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by
-        rw [(h2y.inv_right).eq, mul_inv_cancel_right]
-
-theorem commutator_le_self (D : Subgroup Γ) : ⁅D, D⁆ ≤ D :=
-  Subgroup.commutator_le.mpr fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact D.mul_mem (D.mul_mem (D.mul_mem hx hy) (D.inv_mem hx)) (D.inv_mem hy)
-
 theorem conj_commutator_mem_of_central {N D : Subgroup Γ} {a : Γ} (hND : N ≤ D)
     (hDN : D ≤ Subgroup.normalizer (N : Set Γ)) (haN : a ∈ Subgroup.normalizer (N : Set Γ))
     (hcen : ∀ d ∈ D, ∀ b ∈ ⁅D, D⁆ ⊔ N, d * b * d⁻¹ * b⁻¹ ∈ N)
@@ -110,7 +80,7 @@ theorem conj_commutator_mem_of_central {N D : Subgroup Γ} {a : Γ} (hND : N ≤
     ∀ b ∈ ⁅D, D⁆ ⊔ N, a * b * a⁻¹ * b⁻¹ ∈ N := by
   have hconjN : ∀ y ∈ D, ∀ c ∈ N, y * c * y⁻¹ ∈ N := fun y hy c hc =>
     (Subgroup.mem_normalizer_iff.mp (hDN hy) c).mp hc
-  have hΦD : ⁅D, D⁆ ⊔ N ≤ D := sup_le (commutator_le_self D) hND
+  have hΦD : ⁅D, D⁆ ⊔ N ≤ D := sup_le (Subgroup.commutator_le_self D) hND
   let S : Subgroup Γ :=
     { carrier := {y | y ∈ D ∧ a * y * a⁻¹ * y⁻¹ ∈ N}
       one_mem' := ⟨D.one_mem, by simp [N.one_mem]⟩
@@ -140,7 +110,7 @@ theorem conj_commutator_mem_of_central {N D : Subgroup Γ} {a : Γ} (hND : N ≤
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_inv_eq_one] at h
     exact (mul_inv_eq_iff_eq_mul.mp h).symm
   have hcommS : ⁅D, D⁆ ≤ S := by
-    refine Subgroup.commutator_le.mpr fun d₁ hd₁ d₂ hd₂ => ⟨commutator_le_self D
+    refine Subgroup.commutator_le.mpr fun d₁ hd₁ d₂ hd₂ => ⟨Subgroup.commutator_le_self D
       (Subgroup.commutator_mem_commutator hd₁ hd₂), ?_⟩
     set β₁ := a * d₁ * a⁻¹ * d₁⁻¹ with hβ₁
     set β₂ := a * d₂ * a⁻¹ * d₂⁻¹ with hβ₂
@@ -155,13 +125,13 @@ theorem conj_commutator_mem_of_central {N D : Subgroup Γ} {a : Γ} (hND : N ≤
     let y₁ : D := ⟨β₁, hΦD hb₁⟩
     let y₂ : D := ⟨β₂, hΦD hb₂⟩
     have hmem : (⁅y₁ * x₁, y₂ * x₂⁆ * ⁅x₁, x₂⁆⁻¹ : D) = (⟨⁅β₁ * d₁, β₂ * d₂⁆ * ⁅d₁, d₂⁆⁻¹,
-        D.mul_mem (commutator_le_self D (Subgroup.commutator_mem_commutator
+        D.mul_mem (Subgroup.commutator_le_self D (Subgroup.commutator_mem_commutator
           (D.mul_mem (hΦD hb₁) hd₁) (D.mul_mem (hΦD hb₂) hd₂)))
-          (D.inv_mem (commutator_le_self D (Subgroup.commutator_mem_commutator hd₁ hd₂)))⟩ : D) :=
+          (D.inv_mem (Subgroup.commutator_le_self D (Subgroup.commutator_mem_commutator hd₁ hd₂)))⟩ : D) :=
       rfl
     have key := (hker (⁅y₁ * x₁, y₂ * x₂⁆ * ⁅x₁, x₂⁆⁻¹)).mp (by
       rw [map_mul, map_inv, map_commutatorElement, map_commutatorElement, map_mul, map_mul,
-        commutatorElement_mul_mul_of_commute (hcomm x₁ y₁ hb₁) (hcomm x₂ y₁ hb₁)
+        commutatorElement_central_mul_central (hcomm x₁ y₁ hb₁) (hcomm x₂ y₁ hb₁)
           (hcomm y₂ y₁ hb₁) (hcomm x₁ y₂ hb₂) (hcomm x₂ y₂ hb₂), mul_inv_cancel])
     rw [hmem] at key
     exact key
@@ -175,8 +145,8 @@ theorem commutator_mem_of_frattini_coprime {N D : Subgroup Γ} {a : Γ} {m n : �
     (hcen : ∀ d ∈ D, ∀ b ∈ ⁅D, D⁆ ⊔ N, d * b * d⁻¹ * b⁻¹ ∈ N)
     (h5 : ∀ d ∈ D, a * d * a⁻¹ * d⁻¹ ∈ ⁅D, D⁆ ⊔ N) :
     ∀ d ∈ D, a * d * a⁻¹ * d⁻¹ ∈ N :=
-  commutator_mem_of_series_coprime hmn ham haN hDN (sup_le (commutator_le_self D) hND)
-    (fun b hb => hexp b (sup_le (commutator_le_self D) hND hb)) h5
+  commutator_mem_of_series_coprime hmn ham haN hDN (sup_le (Subgroup.commutator_le_self D) hND)
+    (fun b hb => hexp b (sup_le (Subgroup.commutator_le_self D) hND hb)) h5
     (conj_commutator_mem_of_central hND hDN haN hcen h5)
 
 theorem commutator_le_centralizer_of_card_dvd {p : ℕ} [hp : Fact p.Prime] {P : Subgroup Γ}

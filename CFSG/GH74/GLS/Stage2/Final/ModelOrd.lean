@@ -4,6 +4,8 @@ public import CFSG.GH74.L5U5.ModelsBasic
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -77,10 +79,6 @@ theorem card_gl_two :
   rw [e]
   simp
 
-theorem card_statedSL_two :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
 theorem card_statedSL_four :
     Nat.card ↥(StatedSL 4 F) =
       Nat.card F ^ 6 * ((Nat.card F ^ 2 - 1) * ((Nat.card F ^ 3 - 1) * (Nat.card F ^ 4 - 1))) := by
@@ -88,15 +86,6 @@ theorem card_statedSL_four :
   have e : Finset.Icc 2 4 = {2, 3, 4} := by decide
   rw [e]
   simp
-
-variable {F} in
-theorem odd_card_of_two_ne_zero (h2 : (2 : F) ≠ 0) : Odd (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : ringChar F ≠ 2 := fun h => h2 (by
-    have := (ringChar.spec F 2).2 (by rw [h])
-    exact_mod_cast this)
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.2 (FiniteField.odd_card_of_char_ne_two hchar)
 
 theorem arith_lin {q : ℕ} (hq : Odd q) :
     ∃ m, Odd m ∧ q ^ 6 * ((q ^ 2 - 1) * ((q ^ 3 - 1) * (q ^ 4 - 1))) =
@@ -128,7 +117,7 @@ theorem odd_index_lin (F : Type) [Field F] [Finite F] (h2 : (2 : F) ≠ 0) :
     Nat.card_congr Subgroup.topEquiv.toEquiv
   have hH : Nat.card ↥(ModelData.lin F).H2 = Nat.card ↥(StatedSL 2 F) := rfl
   have hK : Nat.card ↥(ModelData.lin F).K4 = Nat.card ↥(StatedSL 4 F) := rfl
-  rw [hU, hH, hK, card_gl_two, card_statedSL_two, card_statedSL_four]
+  rw [hU, hH, hK, card_gl_two, Open.StatedAPI.card_statedSL_two, card_statedSL_four]
   exact arith_lin (odd_card_of_two_ne_zero h2)
 
 section Unitary
@@ -137,16 +126,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag CFSG.L
   CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 variable {F : Type} [Field F] {p f : ℕ}
-
-theorem card_statedSU_int (h : UnitaryFieldData p f F) {n : ℕ} (hn : 1 ≤ n) :
-    (Nat.card ↥(StatedSU n (p ^ f) F) : ℤ) =
-      ((p ^ f : ℕ) : ℤ) ^ (n * (n - 1) / 2) *
-        ∏ i ∈ Finset.Icc 2 n, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) := by
-  have hU := (unitary_full_group_order h
-    (gramForm_isSymm h (G := (1 : Matrix (Fin n) (Fin n) F)) (by simp))
-    (gramForm_separatingLeft h (by simp)) (Module.finrank_fin_fun _) hn).2.1
-  rw [show StatedSU n (p ^ f) F = unitarySU p f F n from rfl, unitarySU_eq_gramSU h, card_gramSU,
-    hU]
 
 theorem card_uniGL_int [Finite F] [Fact p.Prime] [CharP F p] (h : UnitaryFieldData p f F)
     {n : ℕ} (hn : 1 ≤ n) :
@@ -214,7 +193,7 @@ theorem odd_index_uni {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
     · exact hf
   have h : UnitaryFieldData p f F := ⟨Fact.out, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have hodd : Odd (p ^ f) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF]; exact hodd.pow)
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF]; exact hodd.pow)
   rw [card_centralizer_yK (ModelData.uni hF) h2]
   have hK : (Nat.card ↥(ModelData.uni hF).K4 : ℤ) = ((p ^ f : ℕ) : ℤ) ^ 6 *
       ((((p ^ f : ℕ) : ℤ) ^ 2 - 1) * ((((p ^ f : ℕ) : ℤ) ^ 3 + 1) *

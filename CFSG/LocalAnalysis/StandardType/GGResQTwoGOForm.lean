@@ -14,7 +14,8 @@ import Mathlib.Tactic.FinCases
 public import CFSG.GH74.Generic.Front.Final
 public import CFSG.GH74.Generic.FrontEnd
 public import CFSG.GH74.Generic.S1.Defs
-public import CFSG.Sporadic.McL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -609,7 +610,7 @@ theorem fixed_extra_ne_smul (r : GGQTwoRec) (hr : r ∈ ggQTwoRecords) (c : ZMod
     refl r.C (extra r.tag) (fixed r.tag) ≠ c • fixed r.tag := by
   intro h
   have hc_mem : c ∈ ([0, 1, 2] : List (ZMod 3)) := by
-    rcases ggResQTwoZMod3_cases c with rfl | rfl | rfl <;> simp
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases c with rfl | rfl | rfl <;> simp
   have h1 : fixedExtraOK r = true := List.all_eq_true.mp fixedExtraOK_all r hr
   have h2 : (([0, 1, 2] : List (ZMod 3)).all fun c =>
       ([0, 1, 2, 3] : List (Fin 4)).any fun j =>

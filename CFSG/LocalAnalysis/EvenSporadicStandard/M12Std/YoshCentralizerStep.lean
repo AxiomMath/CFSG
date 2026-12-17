@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshInput
 import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshCentralQuotient
 import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshExistsE
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,12 +39,6 @@ private theorem eq_bot_of_normal_odd {G : Type*} [Group G] (c : G)
     exact ⟨⟨g, Subgroup.mem_centralizer_singleton_iff.2 hg⟩ * q *
       ⟨g, Subgroup.mem_centralizer_singleton_iff.2 hg⟩⁻¹, hQ.conj_mem q hq _, rfl⟩
   · rwa [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-
-private theorem commutator_subgroupOf_eq_self {G : Type*} [Group G] {H K : Subgroup G}
-    (hHK : H ≤ K) (hperf : ⁅H, H⁆ = H) :
-    ⁅H.subgroupOf K, H.subgroupOf K⁆ = H.subgroupOf K := by
-  refine Subgroup.map_injective (Subgroup.subtype_injective K) ?_
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hHK, hperf]
 
 theorem centralizer_quotient_out {G : Type} [Group G] [Finite G] (c : G)
     (L S E N : Subgroup G) (y₀ h : G)
@@ -92,7 +87,7 @@ theorem centralizer_quotient_out {G : Type} [Group G] [Finite G] (c : G)
     Sylow.card_eq_multiplicity ((Sylow.ofCard S hS).subtype hSC)
   have hperf : commutator ↥(Subgroup.centralizer ({c} : Set G)) = ⊤ := by
     refine commutator_eq_top_of_normalizer_le (S.subgroupOf _) (L.subgroupOf _) hSyl
-      (Subgroup.subgroupOf_mono _ hSL) (commutator_subgroupOf_eq_self hLC hLperf) fun p hp => ?_
+      (Subgroup.subgroupOf_mono _ hSL) (perfect_subgroupOf hLC hLperf) fun p hp => ?_
     refine Subgroup.mem_subgroupOf.2 (hLS p ((hmemC p).1 p.2) fun s hs => ?_)
     exact Subgroup.mem_subgroupOf.1
       ((Subgroup.mem_normalizer_iff.1 hp ⟨s, hSC hs⟩).1 (Subgroup.mem_subgroupOf.2 hs))

@@ -18,18 +18,6 @@ section Inverse
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem mat_inv_eq_sp (g : StatedSp n K) :
-    mat n K g⁻¹ = -(gram K n * (mat n K g)ᵀ * gram K n) := by
-  have h1 : -(gram K n * (mat n K g)ᵀ * gram K n) * mat n K g = 1 := by
-    calc -(gram K n * (mat n K g)ᵀ * gram K n) * mat n K g =
-        -(gram K n * ((mat n K g)ᵀ * gram K n * mat n K g)) := by
-          simp only [Matrix.neg_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [mat_transpose_mul_gram_mul, gram_mul_gram, neg_neg]
-  have h2 : mat n K g * mat n K g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  calc mat n K g⁻¹ = -(gram K n * (mat n K g)ᵀ * gram K n) * mat n K g * mat n K g⁻¹ := by
-        rw [h1, Matrix.one_mul]
-    _ = -(gram K n * (mat n K g)ᵀ * gram K n) := by rw [Matrix.mul_assoc, h2, Matrix.mul_one]
-
 theorem mat_inv_apply_sp (g : StatedSp n K) (r t : Fin n ⊕ Fin n) :
     mat n K g⁻¹ r t = -(sgn K r * mat n K g (par t) (par r) * sgn K (par t)) := by
   rw [mat_inv_eq_sp, Matrix.neg_apply, Matrix.mul_apply, Finset.sum_eq_single (par t)]

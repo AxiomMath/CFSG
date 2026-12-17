@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ZUniBound
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSUDescent
 import CFSG.GH74.Uniqueness.SU.SU7Gen3
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -32,7 +34,7 @@ theorem exists_fieldAut_mem [Finite K] (h : UnitaryFieldData ℓ f K) (hℓ : �
         (primeFormConjHom h _ M)⁻¹ * α * primeFormConjHom h _ M =
           primeFormFieldHom h (isPrimeFormGram_one (n := 3)) σ := by
   have : Fact p.Prime := ⟨hp⟩
-  have h1 := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker (fieldFactor h hℓ) E
+  have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker (fieldFactor h hℓ) E
   rw [ker_fieldFactor, hcard] at h1
   have hmap := card_map_fieldFactor_le h hℓ hp hE
   have hinf := card_inf_innDiag_le h hp hp2 hpℓ hE
@@ -57,14 +59,14 @@ theorem exists_fieldAut_mem [Finite K] (h : UnitaryFieldData ℓ f K) (hℓ : �
   have hσp : σ ^ p = 1 := by rw [hσdef, ← map_pow, hαp, map_one]
   have hσord : orderOf σ = p := orderOf_eq_prime hσp hσ1
   obtain ⟨hpf, hK0, hbar, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h (n := 3)
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h (n := 3)
       (le_refl 3) (not_three_two_of_ne_two h.prime hℓ) hp hp2 α hαord σ rfl hσord
   have hq1 : p ∣ ℓ ^ f + 1 := dvd_add_one_of_le_card_inf_innDiag h hℓ hp hp2 hpℓ hE hinf2
   have hfp : ℓ ^ f = (ℓ ^ (f / p)) ^ p := by
     rw [← pow_mul, Nat.div_mul_cancel hpf]
   rw [hfp] at hq1
   exact ⟨α, hαE, hαD, σ, hσord, rfl, hpf,
-    CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.dvd_pow_prime_add_one_iff.1 hq1, hK0,
+    dvd_pow_add_one_iff.1 hq1, hK0,
     hbar, M, hM⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.S267Z.Uni

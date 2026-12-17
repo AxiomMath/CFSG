@@ -3,21 +3,13 @@ module
 public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowPrime
 public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowHyperplane
 public import CFSG.GroupTheory.SmallFixedTwoGroup.EightSylowTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GroupTheory.SmallFixedTwoGroup
 
 open Subgroup
-
-theorem le_of_relIndex_prime {G : Type*} [Group G] {T C N : Subgroup G} (hTC : T ≤ C)
-    (hCN : C ≤ N) (hprime : (T.relIndex N).Prime) {x : G} (hxC : x ∈ C) (hxT : x ∉ T) :
-    N ≤ C := by
-  have hmul : T.relIndex C * C.relIndex N = T.relIndex N :=
-    Subgroup.relIndex_mul_relIndex T C N hTC hCN
-  rcases Nat.prime_mul_iff.mp (hmul ▸ hprime) with ⟨_, hC1⟩ | ⟨_, hT1⟩
-  · exact Subgroup.relIndex_eq_one.mp hC1
-  · exact absurd (Subgroup.relIndex_eq_one.mp hT1 hxC) hxT
 
 theorem false_of_relIndex_normalizer_eq_three {E : Type*} [Group E] [Finite E]
     (hE : ∀ N : Subgroup E, N.index ≠ 2) (P : Sylow 2 E)

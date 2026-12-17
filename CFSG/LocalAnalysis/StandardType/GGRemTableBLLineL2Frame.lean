@@ -52,7 +52,7 @@ theorem exists_normalizer_move (hK : Nat.card K = 2)
   classical
   have hchar : CharP K 2 := charP_two_of_card (m := 1) (by simpa using hK)
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   obtain ⟨g, hg, hgd⟩ := exists_irreducible_factor_cyclotomic_three K
   have : Fact (Irreducible g) := ⟨hg⟩
   have hnsplit : ¬ 3 ∣ Nat.card K - 1 := by rw [hK]; decide

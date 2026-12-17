@@ -159,7 +159,7 @@ theorem smRCl_not_badPair {m : ℕ} {R : Set (SMV m × SMV m)} (hR : SMRCl R) {r
       rw [hb]
       rfl
   rw [badPair]
-  rw [hrepeat, hmismatch, hzero, hfix]
+  simp only [hrepeat, hmismatch, hzero, hfix]
   rfl
 
 end Certificates.SUSmall

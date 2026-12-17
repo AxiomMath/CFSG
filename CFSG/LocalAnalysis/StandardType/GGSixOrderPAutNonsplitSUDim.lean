@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSUCount
 public import CFSG.LocalAnalysis.StandardType.GGSUNonsplitTwoBlockPair
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitRank
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneDimension
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -105,7 +107,7 @@ theorem two_mul_natDegree_le (h : UnitaryFieldData 2 f K) {p : ℕ} (hp : p.Prim
   have : Finite K := h.finite
   have : CharP K 2 := h.charP
   have hpK : (p : K) ≠ 0 := by
-    rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   have hd := OrdPNS.natDegree_eq_ordQ hp hpK hg hgd
   have hdpos : 0 < g.natDegree := Irreducible.natDegree_pos hg
@@ -205,7 +207,7 @@ theorem unitaryPrimaryData_of_pow (h : UnitaryFieldData 2 f K) {p : ℕ} (hp : p
   squarefree := by
     have : CharP K 2 := h.charP
     have hpK : (p : K) ≠ 0 := by
-      rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+      rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
       exact one_ne_zero
     refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - 1) ?_ ?_
     · have := (separable_X_pow_sub_C (1 : K) hpK one_ne_zero).squarefree
@@ -223,7 +225,7 @@ theorem finrank_le_ordNegQ_of_minimal (h : UnitaryFieldData 2 f K) {p : ℕ} (hp
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
   have hpK : (p : K) ≠ 0 := by
-    rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   set B := stdHermForm h n with hB
   set x := toUnit y with hx

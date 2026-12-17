@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherCentralizerTwo
 public import CFSG.LocalAnalysis.ComponentInitial.CentralQuotientComponentLift
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -210,7 +211,7 @@ theorem split_case {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 
     norm_num at hl
   have hTT' : spOp T * spOp T = (l ^ 2) • 1 := by rw [hl, one_smul]; exact hTT
   have hc : IsCompl (eigenPlus l (spOp T)) (eigenMinus l (spOp T)) :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hTT')
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hTT')
   obtain ⟨E', hE'⟩ : ∃ E' : Subgroup.centralizer {T} ≃*
       sesqUnitaryGroup (B.domRestrict₁₂ (eigenPlus l (spOp T)) (eigenPlus l (spOp T))) ×
         sesqUnitaryGroup (B.domRestrict₁₂ (eigenMinus l (spOp T)) (eigenMinus l (spOp T))),

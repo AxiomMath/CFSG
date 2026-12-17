@@ -13,7 +13,7 @@ variable {Q : Type} [Group Q] [Finite Q]
 theorem map_fittingSubgroup_le_fittingSubgroup (N : Subgroup Q) [N.Normal] :
     (CFSG.fittingSubgroup ↥N).map N.subtype ≤ CFSG.fittingSubgroup Q := by
   refine le_sSup ⟨?_, ?_⟩
-  · have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  · have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.fittingSubgroup ↥N)
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance] at h1
     exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp h1)

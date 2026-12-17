@@ -49,6 +49,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -61,19 +62,6 @@ theorem listedTwin_plus {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n : ℕ}
     (ht : t = .POmegaPlus) (hn : n = 4) : Asc77.ListedTwin t n := by
   subst ht hn
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))))
-
-theorem exists_third_index {n : ℕ} (hn : 3 ≤ n) (a b : Fin n) : ∃ j : Fin n, j ≠ a ∧ j ≠ b := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b} := fun j _ => by
-    by_cases hja : j = a
-    · simp [hja]
-    · simp [h j hja]
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at hcard
-  have h2 := Finset.card_le_two (a := a) (b := b)
-  omega
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {z : G}
 
@@ -109,7 +97,7 @@ theorem exists_ctxData (C : Asc77.XCtx p f Ω z)
     · obtain ⟨T, -, -, hTz, hTr⟩ := Cover.A1_member_twin C hnoF hQ hi₀ hK₀ (hrest j hj) hj₀
       rw [← hTr]
       exact oddQuotMk_mem_modOdd hTz.mem hzC
-  obtain ⟨i₂, h20, h21⟩ := exists_third_index h3 i₀ i₁
+  obtain ⟨i₂, h20, h21⟩ := exists_ne_ne h3 i₀ i₁
   exact ⟨i₀, i₂, h01, Ne.symm h21, Ne.symm h20, hi₀, hrest i₂ h21,
     listedTwin_plus hi₁.1 hi₁.2, hK₀, (hothers i₂ h21).2, hothers⟩
 

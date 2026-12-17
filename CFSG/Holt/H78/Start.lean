@@ -8,6 +8,11 @@ import CFSG.Holt.H78.DataSocle
 import CFSG.Holt.H78.AltModelAut
 import CFSG.Holt.H78.SEModelFive
 import CFSG.Holt.H78.DataPrimitive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,18 +38,6 @@ theorem inf_eq_bot_or_le_of_isSimpleGroup {L V : Subgroup X} [IsSimpleGroup L]
     rw [h, Subgroup.mem_bot] at hx'
     exact (Subgroup.mem_bot).mpr (congrArg Subtype.val hx')
   · exact Or.inr (Subgroup.subgroupOf_eq_top.mp h)
-
-theorem commute_of_inf_eq_bot {A B : Subgroup X} (hA : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A)
-    (hB : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) (h : A ⊓ B = ⊥) {a b : X} (ha : a ∈ A)
-    (hb : b ∈ B) : a * b = b * a := by
-  have hc : a * b * a⁻¹ * b⁻¹ ∈ A ⊓ B := by
-    refine ⟨?_, B.mul_mem (hB a ha b hb) (B.inv_mem hb)⟩
-    have : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
-    rw [this]
-    exact A.mul_mem ha (hA b hb _ (A.inv_mem ha))
-  rw [h, Subgroup.mem_bot] at hc
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [hc, one_mul]
 
 theorem le_of_forall_commute_eq_one {N M L V : Subgroup X} [IsSimpleGroup L]
     (hperf : ⁅L, L⁆ = L) (hLM : L ≤ M) (hMN : M ≤ N) (hVN : V ≤ N)
@@ -84,25 +77,6 @@ theorem le_of_forall_commute_eq_one {N M L V : Subgroup X} [IsSimpleGroup L]
     exact hx (Subtype.ext (hL1 x x.2))
   · exact h
 
-theorem commutator_le_of_relIndex_le_two [Finite X] {A B : Subgroup X}
-    (h2 : A.relIndex B ≤ 2) : ⁅B, B⁆ ≤ A := by
-  have h0 : A.relIndex B ≠ 0 :=
-    (Subgroup.index_ne_zero_of_finite : (A.subgroupOf B).index ≠ 0)
-  rcases (by omega : A.relIndex B = 1 ∨ A.relIndex B = 2) with h1 | h2'
-  · refine Subgroup.commutator_le.mpr fun x hx y hy => Subgroup.relIndex_eq_one.mp h1 ?_
-    rw [commutatorElement_def]
-    exact B.mul_mem (B.mul_mem (B.mul_mem hx hy) (B.inv_mem hx)) (B.inv_mem hy)
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have hidx : (A.subgroupOf B).index = 2 := h2'
-  have key : ∀ a b : B, a * b ∈ A.subgroupOf B ↔ (a ∈ A.subgroupOf B ↔ b ∈ A.subgroupOf B) :=
-    fun a b => Subgroup.mul_mem_iff_of_index_two hidx
-  have hmem : (⟨x, hx⟩ * ⟨y, hy⟩ : B) * ((⟨x, hx⟩ : B)⁻¹ * (⟨y, hy⟩ : B)⁻¹) ∈
-      A.subgroupOf B := by
-    rw [key, key, key, (A.subgroupOf B).inv_mem_iff, (A.subgroupOf B).inv_mem_iff]
-  rw [Subgroup.mem_subgroupOf] at hmem
-  simpa [commutatorElement_def, mul_assoc] using hmem
-
 theorem relIndex_le_two_of_sup_zpowers [Finite X] {P B : Subgroup X} {τ : X}
     (hτ : τ * τ = 1) (hPB : P ≤ B) (hτB : τ ∈ B) (hnorm : ∀ b ∈ B, ∀ p ∈ P, b * p * b⁻¹ ∈ P)
     (hsup : Subgroup.zpowers τ ⊔ P = B) : P.relIndex B ≤ 2 := by
@@ -122,22 +96,6 @@ theorem relIndex_le_two_of_sup_zpowers [Finite X] {P B : Subgroup X} {τ : X}
     _ = orderOf (⟨τ, hτB⟩ : B) := Nat.card_zpowers _
     _ ≤ 2 := Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one (by
         rw [pow_two]; exact Subtype.ext hτ))
-
-theorem mem_normalizer_iSup {ι : Sort*} {U : ι → Subgroup X} {g : X}
-    (h : ∀ i, g ∈ Subgroup.normalizer (U i : Set X)) :
-    g ∈ Subgroup.normalizer ((⨆ i, U i : Subgroup X) : Set X) := by
-  have key : ∀ g' : X, (∀ i, g' ∈ Subgroup.normalizer (U i : Set X)) →
-      ∀ x ∈ ⨆ i, U i, g' * x * g'⁻¹ ∈ ⨆ i, U i := by
-    intro g' hg' x hx
-    have hle : (⨆ i, U i) ≤ (⨆ i, U i).comap (MulAut.conj g').toMonoidHom :=
-      iSup_le fun i y hy => Subgroup.mem_iSup_of_mem i
-        (((Subgroup.mem_normalizer_iff).mp (hg' i) y).mp hy)
-    exact hle hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g h x, fun hx => ?_⟩
-  have := key g⁻¹ (fun i => Subgroup.inv_mem _ (h i)) _ hx
-  simpa [mul_assoc] using this
 
 theorem isPGroup_iSup_of_commute {p : ℕ} {ι : Type*} [Finite ι] {U : ι → Subgroup X}
     (hU : ∀ i, IsPGroup p (U i))
@@ -382,7 +340,7 @@ theorem false_of_isPretransitive_oddCore_block (hG : IsStarGroup G Ω)
     exact Subgroup.one_mem _
   have hcomm : ∀ n : K.normalCore, ∀ o ∈ O',
       blockKernelHom G α K n * o = o * blockKernelHom G α K n := fun n o ho =>
-    commute_of_inf_eq_bot (fun b _ a ha => hκN.conj_mem a ha b)
+    commute_of_inf_eq_bot' (fun b _ a ha => hκN.conj_mem a ha b)
       (fun a _ b hb => (jOddCore_normal).conj_mem b hb a) hinf ⟨n, rfl⟩ ho
   have hodd : Odd (Nat.card (K ⧸ (stabilizer G α).subgroupOf K)) := by
     have := hG.isPretransitive
@@ -427,10 +385,6 @@ theorem HoltData.even_card_W (D : HoltData X Δ) (hO : jOddCore X Δ = ⊥) (B :
   obtain ⟨m, hm⟩ : 4 ∣ (Fintype.card (D.Ψc i) - 1).factorial :=
     Nat.dvd_factorial (by norm_num) (by omega)
   exact ⟨m, by omega⟩
-
-omit [Finite X] in
-theorem isPGroup_two_of_mul_self_eq_one {W : Subgroup X} (hW : ∀ w ∈ W, w * w = 1) :
-    IsPGroup 2 W := fun w => ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext (hW w w.2)⟩
 
 end WFacts
 
@@ -642,7 +596,7 @@ theorem false_of_kernel_eq_bot (hG : IsStarGroup G Ω)
         ∀ x ∈ ((D'.W c₁ i).subgroupOf K).map πB,
           ∀ y ∈ ((D'.W c₁ i).subgroupOf K).map πB, x * y = y * x := by
     intro i hi
-    refine ⟨(isPGroup_two_of_mul_self_eq_one fun w hw =>
+    refine ⟨(CFSG.isPGroup_of_mul_self fun w hw =>
       Subtype.ext (D'.mul_self_eq_one_of_mem_W hO' hi hw)).map πB, ?_⟩
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul]
@@ -746,7 +700,7 @@ theorem false_of_kernel_eq_bot (hG : IsStarGroup G Ω)
         rw [Subgroup.mem_centralizer_iff]
         intro x hx
         have hi := (key i).resolve_right (hex i)
-        exact commute_of_inf_eq_bot (fun b hb a ha => hLnorm b (hWbH i hb) a ha)
+        exact commute_of_inf_eq_bot' (fun b hb a ha => hLnorm b (hWbH i hb) a ha)
           (fun a ha b hb => (Subgroup.mem_normalizer_iff.mp (hnorm i (hLH ha)) b).mp hb)
           (by rwa [inf_comm] at hi) hx hy
       exact hLc ⟨⟨fun a b => Subtype.ext
@@ -787,7 +741,7 @@ theorem false_of_kernel_eq_bot (hG : IsStarGroup G Ω)
         exact IsPGroup.of_bot) hcomm
     have hH2 : IsPGroup 2 Hb := by
       rw [hHb]
-      refine IsPGroup.to_sup_of_normal_right' (isPGroup_two_of_mul_self_eq_one fun w hw => ?_)
+      refine IsPGroup.to_sup_of_normal_right' (CFSG.isPGroup_of_mul_self fun w hw => ?_)
         hP2 ((Subgroup.zpowers_le).mpr (mem_normalizer_iSup fun i => htN i))
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
       rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, htb2, one_zpow]
@@ -868,7 +822,7 @@ theorem HoltData.eq_empty_of_finsetSup_normal [FaithfulSMul X Δ] [IsPreprimitiv
     (D : HoltData X Δ) (hO : jOddCore X Δ = ⊥) {s : Finset D.ι} (hs : (s.sup D.L).Normal)
     {j : D.ι} (hj : j ∉ s) : s = ∅ := by
   by_contra hne
-  obtain ⟨k, hk⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨k, hk⟩ := Finset.ne_empty_iff_nonempty.mp hne
   by_cases hfix : fixedPoints ↥(s.sup D.L) Δ = Set.univ
   · have hLk : D.L k = ⊥ := by
       rw [eq_bot_iff]
@@ -966,14 +920,14 @@ theorem exists_component_of_kernel_ne_bot (hG : IsStarGroup G Ω)
       rw [eq_bot_iff]
       intro v hv
       refine (Subgroup.mem_bot).mpr (D.eq_one_of_forall_commute_L hOB fun j y hy => ?_)
-      exact commute_of_inf_eq_bot (fun b _ a ha => hVn.conj_mem a ha b)
+      exact commute_of_inf_eq_bot' (fun b _ a ha => hVn.conj_mem a ha b)
         (fun a ha b hb => (Subgroup.mem_normalizer_iff.mp (D.le_normalizer j ha.2) b).mp hb)
         (hVL j) hv hy
     apply hN
     rw [eq_bot_iff]
     intro n hn
     have h1 : blockKernelHom G α K ⟨n, hn⟩ = 1 := D.eq_one_of_forall_commute_L hOB
-      fun j y hy => commute_of_inf_eq_bot (fun b _ a ha => hκN.conj_mem a ha b)
+      fun j y hy => commute_of_inf_eq_bot' (fun b _ a ha => hκN.conj_mem a ha b)
         (fun a _ b hb => (jHull_normal).conj_mem b hb a) hV ⟨_, rfl⟩ (D.L_le j hy)
     exact (Subgroup.mem_bot).mpr (congrArg Subtype.val (hκ (h1.trans (map_one _).symm)))
   obtain ⟨j₁, hj₁⟩ := hex
@@ -1129,7 +1083,7 @@ theorem exists_component_of_kernel_ne_bot (hG : IsStarGroup G Ω)
           intro y hy
           rw [Subgroup.mem_centralizer_iff]
           intro z hz
-          exact commute_of_inf_eq_bot (fun b hb a ha => hSn b (hCle k' hb) a ha)
+          exact commute_of_inf_eq_bot' (fun b hb a ha => hSn b (hCle k' hb) a ha)
             (fun a ha b hb => hCnorm k' a (hSCs ha) b hb) hk'S hz hy
         exact Subgroup.mem_centralizer_iff.mp (hle hx) s hs
       obtain ⟨x, hx⟩ := exists_ne (1 : ((D.L k).comap (blockKernelHom G α K)).map

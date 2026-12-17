@@ -53,7 +53,7 @@ theorem le_normalizer_and_exists_isComponentOf_of_plane
       rw [← hbJ']
       exact Subgroup.map_mono hJK
     have hKeq : K.map (MulAut.conj b).toMonoidHom = K :=
-      CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hJqs hKb hKcomp hJKb hJK
+      LieKnownR2.ExcPos.strictNbr_component_eq hJqs hKb hKcomp hJKb hJK
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr hKeq
   ·
     have hepow : e ^ p = 1 := hApow e heA

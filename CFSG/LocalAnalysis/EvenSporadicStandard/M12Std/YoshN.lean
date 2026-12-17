@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshW
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -104,9 +107,6 @@ theorem Nn_inf_centralizer : Nn e₀ ⊓ centralizer ({e} : Set G) = HcG e₀ :=
   · intro y hy
     exact ⟨HcG_le_Nn e₀ hy, hy.1⟩
 
-theorem Multiplicative_zmod_two_sq (a : Multiplicative (ZMod 2)) : a * a = 1 := by
-  revert a; decide
-
 include e₀ in
 theorem not_isSq_e (he2 : orderOf e = 2) : ¬ ∃ g : G, g * g = e := by
   rintro ⟨g, hg⟩
@@ -121,7 +121,7 @@ theorem not_isSq_e (he2 : orderOf e = 2) : ¬ ∃ g : G, g * g = e := by
   rw [← hgj, ← map_mul] at hg
   have h1 := congrArg Prod.fst (jH_injective e₀ (hg.trans he))
   have h2 : a * a = Multiplicative.ofAdd (1 : ZMod 2) := h1
-  rw [Multiplicative_zmod_two_sq] at h2
+  rw [z2_mul_self] at h2
   exact ofAdd_one_ne_one h2.symm
 
 theorem isSq_ιH {w : G12} (hw : w ∈ Wsub) : ∃ g : G, g * g = ιH e₀ w := by
@@ -190,10 +190,6 @@ theorem dW_conj_ιH (hd : CentralSwap e₀ α d) {m : G12} (hm : m * Jelt * m⁻
           rw [cG_def, map_mul, map_mul, map_inv]]
         rw [map_mul (ιH e₀) w' ((m * Jelt * m⁻¹) ^ _), map_pow]
 
-theorem mult_zmod_two_cases (a : Multiplicative (ZMod 2)) :
-    a = 1 ∨ a = Multiplicative.ofAdd 1 := by
-  revert a; decide
-
 include e₀ in
 theorem dW_mem_Nn (he2 : orderOf e = 2) (hd : CentralSwap e₀ α d) {m : G12}
     (hm : m * Jelt * m⁻¹ ∈ Wsub) : dW e₀ d m ∈ Nn e₀ := by
@@ -211,7 +207,7 @@ theorem dW_mem_Nn (he2 : orderOf e = 2) (hd : CentralSwap e₀ α d) {m : G12}
       intro x y; group
     rw [hsplit, hfac]
     refine mul_mem ?_ ?_
-    · rcases mult_zmod_two_cases a' with rfl | rfl
+    · rcases zmodTwo_cases a' with rfl | rfl
       · have h1 : jH e₀ (1, 1) = 1 := map_one (jH e₀)
         rw [h1]
         simp
@@ -271,7 +267,7 @@ theorem orbit_e_eq (he2 : orderOf e = 2) (hd : CentralSwap e₀ α d) :
   · rintro ⟨n, rfl⟩
     have hnV : (n : G) * e * (n : G)⁻¹ ∈ Vg e₀ := (mem_normalizer_iff.1 n.2 e).1 heV
     obtain ⟨a, w, hw, hEq⟩ := (mem_Vg_iff e₀).1 hnV
-    rcases mult_zmod_two_cases a with rfl | rfl
+    rcases zmodTwo_cases a with rfl | rfl
     · exfalso
       have h1 : jH e₀ (1, w) = ιH e₀ w := rfl
       rw [h1] at hEq

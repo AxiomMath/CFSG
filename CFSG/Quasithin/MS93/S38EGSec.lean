@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S38ESecMod
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,7 +32,7 @@ theorem card_commV_sec [Finite Y] (hNW : N ≤ W) (B : Subgroup G) :
       | H w =>
         refine ⟨⟨ρ b w, hW b w w.2⟩ * w⁻¹, ?_, ?_⟩
         · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-          exact le_sup_left (b := N) (mem_commOn_of (Subgroup.mem_map_of_mem _ hb) w.2)
+          exact le_sup_left (b := N) (G6.mem_commOn_of_mem (Subgroup.mem_map_of_mem _ hb) w.2)
         · rw [map_mul, map_inv]
           rfl
     · rintro _ ⟨d, hd, rfl⟩
@@ -195,7 +196,7 @@ theorem gSecRho_eq_one_of_mem {P : Subgroup U₀} (hPG : P ≤ G₀)
     simpa using this
 
 theorem le_card_geS : e ≤ Nat.card (hS.geS lam hlam1 W N hirr) := by
-  rw [card_map_eq_relIndex_ker]
+  rw [card_map_eq_relIndex]
   have h1 := hS.le_relIndex_kerRel lam hlam1 _ _ hirr hnc
   refine h1.trans (le_of_eq ?_)
   rw [← Subgroup.relIndex_comap, ← Subgroup.inf_relIndex_right,

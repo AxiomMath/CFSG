@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCoreCanonicalAmbient
 public import CFSG.Quasithin.SteinbergCDPrimePlaneSylowNormalizer
 public import CFSG.Quasithin.H13.NQRigidConjugate
 public import CFSG.Quasithin.Vol2.Ch1Unique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -94,17 +95,17 @@ theorem snCanonical {T D : Subgroup G} (hT : quasithinIsSylowTwo T)
   have hexp : Monoid.exponent (X ⧸ CFSG.pCore 2 X) = p := by
     rw [← Monoid.exponent_eq_of_mulEquiv eQ, hW'.exponent]
   have hrk : CFSG.pRank p (X ⧸ CFSG.pCore 2 X) = 2 := by
-    rw [← NQRigid.pRank_congr hp1 eQ, hW'.pRank]
+    rw [← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 eQ, hW'.pRank]
   have hW : Nat.card ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) = p ^ 2 := by
     rw [← Nat.card_congr eW.toEquiv, hW'.card_W]
   have hXp : IsPGroup p (X ⧸ CFSG.pCore 2 X) := hW'.isPGroup.of_equiv eQ
   set J := normalizer (D : Set G) with hJdef
   have hJX : J ≤ normalizer (X : Set G) :=
-    NQSetup.normalizer_le_normalizer_of_characteristic hXD hXchar
+    normalizer_le_normalizer_of_characteristic hXD hXchar
   have hDJ : D ≤ J := le_normalizer
   have hXJ : X ≤ J := hXD.trans hDJ
   have hXn : (X.subgroupOf J).Normal := (normal_subgroupOf_iff_le_normalizer hXJ).mpr hJX
-  have hXsubn : IsSubnormal X J := A4.subnormal_of_normal hXJ hXn
+  have hXsubn : IsSubnormal X J := A3.subnormal_of_normal hXJ hXn
   have hcharX : CharTwo X := A4.charTwo_of_subnormal hXsubn hA.charTwo_normalizer
   have hX1 : X ≠ ⊥ := by
     intro hbot

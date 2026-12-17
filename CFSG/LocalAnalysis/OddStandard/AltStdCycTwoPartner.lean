@@ -197,7 +197,7 @@ theorem exists_corr_eq_conj₂ (T : Shape G L Q n z u) (θ : L ≃* alternatingG
       hbot | htop
     · exfalso
       have h2K : 2 ∣ Nat.card ↥(conjSub g⁻¹ N) := by
-        rw [card_eq_of_equiv_alt (by omega) hφ']
+        rw [card_of_alt (by omega) hφ']
         have h4 : 4 ∣ F.card.factorial := Nat.dvd_factorial (by norm_num) (by omega)
         omega
       obtain ⟨x, hx2⟩ := exists_prime_orderOf_dvd_card' (G := ↥(conjSub g⁻¹ N)) 2 h2K
@@ -272,7 +272,7 @@ theorem exists_corr_eq_conj₂ (T : Shape G L Q n z u) (θ : L ≃* alternatingG
     · show s * (x : G) * s⁻¹ ∈ conjSub g⁻¹ N
       exact mem_conjSub_inv_iff.2 (by rw [hsx]; simpa [mul_assoc] using hywy)
     · have hsN : s ∈ normalizer (L : Set G) := cent_le_normalizer T.std T.cyc hsC
-      have h1 := rho_conj_apply θ T.hn hsN x ⟨s * (x : G) * s⁻¹, hsxL⟩ rfl
+      have h1 := AltStdSmall4.rho_conj_eq θ T.hn hsN x ⟨s * (x : G) * s⁻¹, hsxL⟩ rfl
       have h2 : rho θ T.hn ⟨s, hsN⟩ = c := hs
       rw [h2] at h1
       rw [← h1]
@@ -380,11 +380,6 @@ theorem mk_eq_conj_thetaHom_or (T : Shape G L Q n z u) (θ : L ≃* alternatingG
     rw [hκ]
     exact h1
 
-private theorem isSwap_conj {α : Type*} [DecidableEq α] {τ : Perm α} (hτ : τ.IsSwap)
-    (c : Perm α) : (c * τ * c⁻¹).IsSwap := by
-  obtain ⟨x, y, hxy, rfl⟩ := hτ
-  exact ⟨c x, c y, fun h => hxy (c.injective h), (Equiv.swap_apply_apply c x y).symm⟩
-
 private theorem mk_z_mul_self (B : Base G L Q n z) {R : Subgroup G}
     (hz : z ∈ centralizer (R : Set G)) :
     (QuotientGroup.mk ⟨z, hz⟩ : Sec G R) * QuotientGroup.mk ⟨z, hz⟩ = 1 := by
@@ -470,7 +465,7 @@ theorem near_partner_swap (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup 
     have h1 : ε.symm ab' = (ε.symm yb)⁻¹ * ε.symm ab * ((ε.symm yb)⁻¹)⁻¹ := by
       rw [hab', map_mul, map_mul, map_inv, inv_inv]
     rw [h1]
-    exact isSwap_conj hτ' _
+    exact isSwap_conj' hτ' _
   set Ψ : Perm ↥Sᶜ →* Perm (Fin (n - S.card + 2)) :=
     ε.symm.toMonoidHom.comp (thetaHom T θ S) with hΨ
   have hinj : Function.Injective Ψ :=
@@ -591,36 +586,6 @@ theorem section_swap_of_near_partner (T : Shape G L Q n z u) (θ : L ≃* altern
   have := isSwap_map_of_mulEquiv (ε'.trans ε.symm) rfl
     (by simp only [Fintype.card_fin]; omega) hε'
   simpa using this
-
-omit [Finite G] in
-private theorem card_fixFin_of_isSwap' {σ : Perm (Fin n)} (hσ : σ.IsSwap) :
-    (fixFin σ).card = n - 2 := by
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i => σ i = i)
-  simp only [Finset.card_univ, Fintype.card_fin] at h
-  have hs : σ.support = Finset.univ.filter (fun i => ¬ σ i = i) := by
-    ext i
-    simp [Perm.mem_support]
-  have h2 : (fixFin σ).card + σ.support.card = n := by
-    rw [hs]
-    exact h
-  rw [Perm.card_support_eq_two.2 hσ] at h2
-  omega
-
-private theorem not_isSwap_mul_of_comm' {α : Type*} [DecidableEq α] [Fintype α]
-    {σ₁ σ₂ : Perm α} (h₁ : σ₁.IsSwap) (h₂ : σ₂.IsSwap) (hc : σ₁ * σ₂ = σ₂ * σ₁)
-    (hne : σ₁ ≠ σ₂) : ¬ (σ₁ * σ₂).IsSwap := by
-  intro h3
-  have hd : σ₁.Disjoint σ₂ := by
-    intro i
-    by_cases hi : σ₂ i = i
-    · exact Or.inr hi
-    · left
-      exact fixes_of_comm_swap h₂ h₁ hc hne hi
-  have hcard := hd.card_support_mul
-  rw [Perm.card_support_eq_two.2 h₁, Perm.card_support_eq_two.2 h₂,
-    Perm.card_support_eq_two.2 h3] at hcard
-  omega
 
 theorem not_isConj_both (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup (Fin n))
     {S₀ : Finset (Fin n)} (hk : S₀.card = 3 ∨ S₀.card = 4) (hkn : S₀.card + 7 ≤ n)
@@ -895,7 +860,7 @@ theorem Shape.mul_z (T : Shape G L Q n z u) : Shape G L Q n z (u * z) := by
       _ = z * (u * z) := mul_assoc _ _ _
   · intro hmem
     apply T.outer
-    have hzK : z ∈ L ⊔ centralizer (L : Set G) := mem_sup_right (T.cyc.le T.cyc.mem)
+    have hzK : z ∈ L ⊔ centralizer (L : Set G) := Subgroup.mem_sup_right (T.cyc.le T.cyc.mem)
     have := mul_mem hmem (inv_mem hzK)
     simpa [mul_assoc] using this
   · rw [(Commute.mul_pow hcomm 2), T.sq, hz2, one_mul]
@@ -923,7 +888,7 @@ theorem swapIota_mul_z_eq (T : Shape G L Q n z u) (θ : L ≃* alternatingGroup 
       _ = (swapIota T θ τ : G) * u * (u * z) := by group
   have hmem : z * (swapIota T θ τ : G) ∈ L ⊔ zpowers (u * z) := by
     rw [hzs]
-    exact mul_mem (mem_sup_left hsu) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hsu) (Subgroup.mem_sup_right (mem_zpowers _))
   have hzC : z ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.2 rfl
   have hrho : rhoSwap T.mul_z θ ⟨_, hmem⟩ = τ := by
     show permOf T.toBase θ (mul_mem hzC hsC) = τ

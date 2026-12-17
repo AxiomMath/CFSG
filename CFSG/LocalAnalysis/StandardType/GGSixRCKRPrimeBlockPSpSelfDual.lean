@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeGeoCard
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeSmall
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelSelfDualPSp
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRootSubGeo
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -13,26 +14,6 @@ namespace CFSG.StandardType.RCKRP
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
-
-private lemma rckRPb1_neg_one_matrix_eq_one {ι F : Type} [DecidableEq ι] [Field F]
-    [CharP F 2] : (-1 : Matrix ι ι F) = 1 := by
-  ext i j
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
-
-private lemma rckRPb1_J_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  simp only [Matrix.mul_zero, Matrix.mul_one, zero_add,
-    add_zero, Matrix.mul_neg, neg_zero]
-  rw [rckRPb1_neg_one_matrix_eq_one, Matrix.fromBlocks_one]
-
-private lemma rckRPb1_J_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    Matrix.transpose (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  rw [Matrix.fromBlocks_transpose]
-  simp only [Matrix.transpose_zero, Matrix.transpose_one, rckRPb1_neg_one_matrix_eq_one]
 
 private lemma rckRPb1_J_alt {n f : ℕ} (x : (Fin n ⊕ Fin n) → GaloisField 2 f) :
     x ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 :
@@ -49,7 +30,7 @@ private lemma rckRPb1_J_mulVec_ne_zero {n f : ℕ}
   have hJJ : (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) *
       Matrix.fromBlocks 0 1 (-1) 0 = 1 :=
-    rckRPb1_J_mul_self (n := n) (F := GaloisField 2 f)
+    jMat_mul_self (n := n) (F := GaloisField 2 f)
   have h' := congrArg (fun M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f) =>
     M.mulVec v) hJJ
   rw [← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero, Matrix.one_mulVec] at h'
@@ -60,7 +41,7 @@ private lemma rckRPb1_J_det_ne_zero (n f : ℕ) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).det ≠ 0 :=
   isUnit_iff_ne_zero.mp
     (Matrix.isUnit_det_of_right_inverse
-      (rckRPb1_J_mul_self (n := n) (F := GaloisField 2 f)))
+      (jMat_mul_self (n := n) (F := GaloisField 2 f)))
 
 private lemma rckRPb1_one_toMonoidHom {K : Type} [Group K] :
     ((1 : K ≃* K) : K →* K) = MonoidHom.id K := rfl
@@ -92,7 +73,7 @@ private lemma rckRPb1_glGeoFlag_altSiegel {n f : ℕ}
     isUnit_iff_ne_zero.mpr (rckRPb1_J_det_ne_zero n f)
   have hsymm : Matrix.transpose (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) =
-      Matrix.fromBlocks 0 1 (-1) 0 := rckRPb1_J_transpose
+      Matrix.fromBlocks 0 1 (-1) 0 := spBlockGram_transpose
   have halt : ∀ x : (Fin n ⊕ Fin n) → GaloisField 2 f,
       x ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec x = 0 :=
@@ -224,16 +205,6 @@ private lemma rckRPb1_PSp_one_P0
   · rw [hX₀']
     exact rckRPb1_glGeoFlag_matTransv hv
 
-private lemma rckRPb1_spForm_isometry_subtype (n f : ℕ) :
-    ∀ y : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)),
-      ∀ b ∈ spForm n (GaloisField 2 f), ∀ m m' : (Fin n ⊕ Fin n) → GaloisField 2 f,
-        b (((y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
-            Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec m)
-          (((y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
-            Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec m') = b m m' := by
-  intro y
-  exact spForm_isometry n (GaloisField 2 f) (y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) y.2
-
 private theorem rckRPb1_PSp_case_one
     {n f : ℕ} (hf : 1 ≤ f)
     (h4 : 4 ≤ Nat.card (GaloisField 2 f))
@@ -268,7 +239,7 @@ private theorem rckRPb1_PSp_case_one
       (spForm n (GaloisField 2 f)) κ := by
     refine rckRP_rootFlags_PSL_two (j := (CFSG.Open.StatedSp n (GaloisField 2 f)).subtype)
       (B := spForm n (GaloisField 2 f))
-      (hiso := rckRPb1_spForm_isometry_subtype n f) (hf := hf2) (κ := κ)
+      (hiso := rckRPb2_isometry n f) (hf := hf2) (κ := κ)
       (P₀ := P₀) ?_ ?_ ?_ ?_
     · intro y hy
       have hy1 : κ y = 1 := hy
@@ -397,7 +368,7 @@ private lemma rckRPb1m_card_rootGroup_PSp
     rw [hX']
     exact card_altSiegelGroup
       (isUnit_iff_ne_zero.mpr (rckRPb1_J_det_ne_zero n f))
-      (rckRPb1_J_transpose (n := n) (F := GaloisField 2 f))
+      (spBlockGram_transpose (n := n) (F := GaloisField 2 f))
       (rckRPb1_J_alt (n := n) (f := f)) hli horth
 
 private theorem rckRPb1m_case_ge_two

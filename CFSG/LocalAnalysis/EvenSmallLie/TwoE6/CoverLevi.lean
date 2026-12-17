@@ -3,6 +3,12 @@ module
 public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
 public import CFSG.Timmesfeld.LieEmbed.CaseMInputs
 public import CFSG.LieType.Chevalley.CLSTwistedE6FieldTwoCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,9 +20,6 @@ open scoped commutatorElement MatrixGroups
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  commutator_le.2 fun _ ha _ hb => mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem commute_of_mem_commutator {a : G} {Y : Subgroup G}
     (h : ∀ y ∈ Y, ⁅a, y⁆ ∈ center G) {y : G} (hy : y ∈ ⁅Y, Y⁆) : Commute a y := by
@@ -52,32 +55,13 @@ theorem mem_center_of_map_mem_center [Group.IsPerfect G] {H : Type*} [Group H] (
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
   exact (mem_center_iff.1 hx (η y)).symm
 
-theorem commutator_sup_le_of_le_center
-    {A Z : Subgroup G} (hZ : Z ≤ center G) :
-    ⁅A ⊔ Z, A ⊔ Z⁆ ≤ ⁅A, A⁆ := by
-  have := normal_of_le_center hZ
-  rw [commutator_le]
-  intro a ha b hb
-  rw [← SetLike.mem_coe, mul_normal] at ha hb
-  obtain ⟨f, hf, z, hz, rfl⟩ := ha
-  obtain ⟨f', hf', z', hz', rfl⟩ := hb
-  rw [CFSG.LieType.Steinberg.Isogeny.commutatorElement_mul_mul_of_mem_center f f' (hZ hz)
-    (hZ hz')]
-  exact commutator_mem_commutator hf hf'
-
-theorem map_inf_comap_of_le {H : Type*} [Group H] (ι : G →* H) {A : Subgroup G}
-    {X : Subgroup H} (hX : X ≤ A.map ι) : (A ⊓ X.comap ι).map ι = X := by
-  refine le_antisymm ((map_mono inf_le_right).trans (map_comap_le ι X)) fun x hx => ?_
-  obtain ⟨a, ha, rfl⟩ := hX hx
-  exact ⟨a, ⟨ha, hx⟩, rfl⟩
-
 theorem le_commutator_of_injOn {H : Type*} [Group H] (ι : G →* H) {A : Subgroup G}
     (hinj : ∀ x ∈ A, ι x = 1 → x = 1) (hA : ⁅A.map ι, A.map ι⁆ = A.map ι) : A ≤ ⁅A, A⁆ := by
   intro a ha
   rw [← map_commutator] at hA
   obtain ⟨b, hb, hab⟩ : ι a ∈ (⁅A, A⁆).map ι := hA ▸ Subgroup.mem_map_of_mem ι ha
   have h1 : ι (b * a⁻¹) = 1 := by rw [map_mul, map_inv, hab, mul_inv_cancel]
-  have h2 := hinj _ (mul_mem (commutator_self_le A hb) (inv_mem ha)) h1
+  have h2 := hinj _ (mul_mem (Subgroup.commutator_le_self A hb) (inv_mem ha)) h1
   rwa [← mul_inv_eq_one.1 h2]
 
 theorem injOn_sup_of_commute {H : Type*} [Group H] (ι : G →* H) {A B : Subgroup G}
@@ -127,11 +111,6 @@ theorem oddPart_le : oddPart N hN ≤ N :=
 
 instance oddPart_normal : (oddPart N hN).Normal :=
   normal_of_le_center (oddPart_le.trans hN)
-
-theorem eq_one_of_odd_orderOf {x : G} (hx : Odd (orderOf x)) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x = 1 :=
-  orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd
-    (Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hx)) (orderOf_dvd_of_pow_eq_one hk))
 
 theorem lift_oddPart [Finite G] {S : Type*} [Group S] (φ : G →* S) (hφ : Function.Surjective φ)
     (hZ : φ.ker ≤ center G) :
@@ -190,7 +169,7 @@ theorem commutator_comap_inf_ker_eq_bot
       F := by
     rw [map_commutator]
     exact ((commutator_mono hPle hPle).trans (commutator_sup_le_of_le_center hβ'C)).trans
-      (commutator_self_le F)
+      (Subgroup.commutator_le_self F)
   rw [eq_bot_iff]
   rintro c ⟨hcP, hcC⟩
   have hcF : (c : E ⧸ oddPart (β.comp η).ker hNZ) ∈ F := hle ⟨c, hcP, rfl⟩
@@ -250,7 +229,7 @@ theorem ker_eq_bot_of_lifts
           rw [← commutator_def, Group.IsPerfect.commutator_eq_top]
       _ = ⁅ψ.range ⊔ ι.ker, ψ.range ⊔ ι.ker⁆ := by rw [htop]
       _ ≤ ⁅ψ.range, ψ.range⁆ := commutator_sup_le_of_le_center hC
-      _ ≤ ψ.range := commutator_self_le _
+      _ ≤ ψ.range := Subgroup.commutator_le_self _
   rw [eq_bot_iff]
   intro g hg
   obtain ⟨u, rfl⟩ : g ∈ ψ.range := hrange ▸ mem_top g
@@ -295,10 +274,10 @@ theorem exists_rankOne_short
     rintro _ ⟨g, ⟨c, rfl⟩ | ⟨c, rfl⟩, rfl⟩
     · have hx : m (1, tv 0 1 c) ∈ ((twistedE6Datum 2 1).rootGroup (Pi.single j 1) : Set _) :=
         hp ▸ ⟨c, rfl⟩
-      exact mem_sup_left hx
+      exact Subgroup.mem_sup_left hx
     · have hx : m (1, tv 1 0 c) ∈ ((twistedE6Datum 2 1).rootGroup (-Pi.single j 1) : Set _) :=
         hn ▸ ⟨c, rfl⟩
-      exact mem_sup_right hx
+      exact Subgroup.mem_sup_right hx
   · refine sup_le (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨c, rfl⟩ : x ∈ Set.range fun c => m (1, tv 0 1 c) := hp ▸ hx
       exact ⟨tv 0 1 c, rfl⟩
@@ -310,18 +289,13 @@ theorem isPerfect_sl_two_four
   CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card _
     (CFSG.LieType.Steinberg.Isogeny.four_le_card_galoisField 2 1 le_rfl)
 
-theorem commutator_range_eq_range {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (f : G →* H) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
-
 theorem commutator_rankOne_short
     (j : Fin (twistedE6Datum 2 1).rank) (hj : j = 2 ∨ j = 3) :
     ⁅rankOne (twistedE6Datum 2 1).rootGroup j, rankOne (twistedE6Datum 2 1).rootGroup j⁆ =
       rankOne (twistedE6Datum 2 1).rootGroup j := by
   obtain ⟨m, -, hm⟩ := exists_rankOne_short j hj
   have := isPerfect_sl_two_four
-  rw [← hm, commutator_range_eq_range]
+  rw [← hm, range_perfect]
 
 theorem eq_one_of_mem_rankOne_short
     {j : Fin (twistedE6Datum 2 1).rank} (hj : j = 2 ∨ j = 3)
@@ -333,11 +307,7 @@ theorem eq_one_of_mem_rankOne_short
   have hg : g ∈ center SL(2, GaloisField 2 (2 * 1)) := mem_center_iff.2 fun h => hinj (by
     rw [map_mul, map_mul]
     exact (hc (m h) (hm ▸ ⟨h, rfl⟩)).symm)
-  rw [CFSG.Timmesfeld.LevisExtras.eq_one_of_mem_center_sl2 hg, map_one]
-
-theorem commutatorElement_mem {G : Type*} [Group G] (H : Subgroup G) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : ⁅a, b⁆ ∈ H :=
-  commutator_self_le H (commutator_mem_commutator ha hb)
+  rw [eq_one_of_mem_center_sl2 hg, map_one]
 
 theorem single_zero_eq : (Pi.single 0 1 : Fin 4 → ℤ) = ![1, 0, 0, 0] := by decide
 
@@ -353,17 +323,17 @@ theorem levi_zero_one_le_commutator :
     rankOne_le_levi _ (by simp [levi123])
   have hr1 : rankOne (twistedE6Datum 2 1).rootGroup 1 ≤ L :=
     rankOne_le_levi _ (by simp [levi123])
-  have e01 : ∀ c, l (tv 0 1 c) ∈ L := fun c => hr0 (mem_sup_left (by
+  have e01 : ∀ c, l (tv 0 1 c) ∈ L := fun c => hr0 (Subgroup.mem_sup_left (by
     have : l (tv 0 1 c) ∈ ((twistedE6Datum 2 1).rootGroup ![1, 0, 0, 0] : Set _) := h0 ▸ ⟨c, rfl⟩
     rwa [← single_zero_eq] at this))
-  have e10 : ∀ c, l (tv 1 0 c) ∈ L := fun c => hr0 (mem_sup_right (by
+  have e10 : ∀ c, l (tv 1 0 c) ∈ L := fun c => hr0 (Subgroup.mem_sup_right (by
     have : l (tv 1 0 c) ∈ ((twistedE6Datum 2 1).rootGroup (-![1, 0, 0, 0]) : Set _) :=
       h0' ▸ ⟨c, rfl⟩
     rwa [← single_zero_eq] at this))
-  have e12 : ∀ c, l (tv 1 2 c) ∈ L := fun c => hr1 (mem_sup_left (by
+  have e12 : ∀ c, l (tv 1 2 c) ∈ L := fun c => hr1 (Subgroup.mem_sup_left (by
     have : l (tv 1 2 c) ∈ ((twistedE6Datum 2 1).rootGroup ![0, 1, 0, 0] : Set _) := h1 ▸ ⟨c, rfl⟩
     rwa [← single_one_eq] at this))
-  have e21 : ∀ c, l (tv 2 1 c) ∈ L := fun c => hr1 (mem_sup_right (by
+  have e21 : ∀ c, l (tv 2 1 c) ∈ L := fun c => hr1 (Subgroup.mem_sup_right (by
     have : l (tv 2 1 c) ∈ ((twistedE6Datum 2 1).rootGroup (-![0, 1, 0, 0]) : Set _) :=
       h1' ▸ ⟨c, rfl⟩
     rwa [← single_one_eq] at this))
@@ -378,7 +348,7 @@ theorem levi_zero_one_le_commutator :
         (by decide : (0 : Fin 3) ≠ 1) (by decide : (1 : Fin 3) ≠ 2) hij c 1
       rw [mul_one] at e
       rw [SetLike.mem_coe, ← e, map_commutatorElement, ← tv_of_ne, ← tv_of_ne]
-      exact commutatorElement_mem L (e01 c) (e12 1)
+      exact commutator_mem_of_mem L (e01 c) (e12 1)
     · rw [SetLike.mem_coe, ← tv_of_ne hij]; exact e10 c
     · exact absurd rfl hij
     · rw [SetLike.mem_coe, ← tv_of_ne hij]; exact e12 c
@@ -386,7 +356,7 @@ theorem levi_zero_one_le_commutator :
         (by decide : (2 : Fin 3) ≠ 1) (by decide : (1 : Fin 3) ≠ 0) hij c 1
       rw [mul_one] at e
       rw [SetLike.mem_coe, ← e, map_commutatorElement, ← tv_of_ne, ← tv_of_ne]
-      exact commutatorElement_mem L (e21 c) (e10 1)
+      exact commutator_mem_of_mem L (e21 c) (e10 1)
     · rw [SetLike.mem_coe, ← tv_of_ne hij]; exact e21 c
     · exact absurd rfl hij
   have hle : (twistedE6Datum 2 1).levi {0, 1} ≤ l.range := by
@@ -407,13 +377,13 @@ theorem levi_zero_one_le_commutator :
   have := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (K := GaloisField 2 1)
     (n := 3) le_rfl
   calc (twistedE6Datum 2 1).levi {0, 1} ≤ l.range := hle
-    _ = ⁅l.range, l.range⁆ := (commutator_range_eq_range l).symm
+    _ = ⁅l.range, l.range⁆ := (range_perfect l).symm
     _ ≤ ⁅L, L⁆ := commutator_mono hrange hrange
 
 theorem commutator_levi123 :
     ⁅(twistedE6Datum 2 1).levi levi123, (twistedE6Datum 2 1).levi levi123⁆ =
       (twistedE6Datum 2 1).levi levi123 := by
-  refine le_antisymm (commutator_self_le _) (iSup₂_le fun j hj => ?_)
+  refine le_antisymm (Subgroup.commutator_le_self _) (iSup₂_le fun j hj => ?_)
   rcases (by simpa [levi123] using hj : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
   · exact (rankOne_le_levi _ (by simp)).trans levi_zero_one_le_commutator
   · exact (rankOne_le_levi _ (by simp)).trans levi_zero_one_le_commutator
@@ -708,7 +678,7 @@ theorem commutator_levi_of_subset_levi34
     {S : Finset (Fin (twistedE6Datum 2 1).rank)}
     (hS : S ⊆ levi34) :
     ⁅(twistedE6Datum 2 1).levi S, (twistedE6Datum 2 1).levi S⁆ = (twistedE6Datum 2 1).levi S := by
-  refine le_antisymm (commutator_self_le _) (iSup₂_le fun j hj => ?_)
+  refine le_antisymm (Subgroup.commutator_le_self _) (iSup₂_le fun j hj => ?_)
   have hj' : j = 2 ∨ j = 3 := by simpa [levi34] using hS hj
   exact (le_of_eq (commutator_rankOne_short j hj').symm).trans
     (commutator_mono (rankOne_le_levi _ hj) (rankOne_le_levi _ hj))
@@ -792,7 +762,7 @@ theorem ker_eq_bot_of_injOn_levi
         have hsub' : J.1 ∩ levi34 ⊆ J.1.erase 3 := fun x hx => Finset.mem_erase.2
           ⟨fun h => hJ (h ▸ Finset.mem_of_mem_inter_left hx), Finset.mem_of_mem_inter_left hx⟩
         exact le_inf (hat_mono (levi_mono _ (hsub'.trans (herase J.1))))
-          ((commutator_self_le _).trans (comap_mono (levi_mono _ hsub')))
+          ((Subgroup.commutator_le_self _).trans (comap_mono (levi_mono _ hsub')))
       intro x hx
       rw [sup_eq_left.2 hBA] at hx
       exact hAinj J.1 x hx

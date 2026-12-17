@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.NQCoreP134Normal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,26 +15,6 @@ open CFSG.QuasithinUnique.Vol2Native CFSG.Quasithin.Ch1Sec3
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-theorem index_two' {L L' : Subgroup Γ}
-    (hconj : ∀ g : Γ, L.map (MulAut.conj g).toMonoidHom = L ∨
-      L.map (MulAut.conj g).toMonoidHom = L')
-    {x y : Γ} (hx : x ∉ Subgroup.normalizer (L : Set Γ))
-    (hy : y ∉ Subgroup.normalizer (L : Set Γ)) :
-    x⁻¹ * y ∈ Subgroup.normalizer (L : Set Γ) := by
-  have hxL : L.map (MulAut.conj x).toMonoidHom = L' :=
-    (hconj x).resolve_left fun h => hx (A38.map_conj_eq_iff.mp h)
-  have hyL : L.map (MulAut.conj y).toMonoidHom = L' :=
-    (hconj y).resolve_left fun h => hy (A38.map_conj_eq_iff.mp h)
-  have hxy := hxL.trans hyL.symm
-  rw [Subgroup.mem_normalizer_iff]
-  intro l
-  have h1 := (SetLike.ext_iff.mp hxy) (y * l * y⁻¹)
-  rw [A38.mem_map_conj, A38.mem_map_conj] at h1
-  have e1 : y⁻¹ * (y * l * y⁻¹) * y = l := by group
-  have e2 : x⁻¹ * (y * l * y⁻¹) * x = x⁻¹ * y * l * (x⁻¹ * y)⁻¹ := by group
-  rw [e1, e2] at h1
-  exact h1.symm
 
 theorem frattiniIn_le_of_index_two [Finite Γ] {N M : Subgroup Γ}
     (hidx : ∀ x ∈ N, ∀ y ∈ N, x ∉ M → y ∉ M → x⁻¹ * y ∈ M) : frattiniIn N ≤ N ⊓ M := by
@@ -102,13 +86,13 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
     have hle : L.map (MulAut.conj g).toMonoidHom ≤ L ⊔ L' := by
       rw [← hcl]
       intro x hx
-      rw [A38.mem_map_conj] at hx
+      rw [burnsideJ27_mem_map_conj] at hx
       have := mem_conjClosure (Subgroup.mem_top g) hx
       simpa [mul_assoc] using this
     exact A38.eq_or_eq_of_le_sup h37 (A38.cComp_conj hLc) hLc hL'c hle
   have hidx : ∀ x y : Γ, x ∉ Subgroup.normalizer (L : Set Γ) →
       y ∉ Subgroup.normalizer (L : Set Γ) → x⁻¹ * y ∈ Subgroup.normalizer (L : Set Γ) :=
-    fun x y hx hy => index_two' hconj hx hy
+    fun x y hx hy => LocalAnalysis.UniquenessCase.UC22.uc22p22r_inv_mul_mem_normalizer hconj hx hy
   have hPNL : P ≤ Subgroup.normalizer (L : Set Γ) := by
     intro a ha
     by_contra hna
@@ -132,7 +116,7 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hcomm
   have hKNL : L ⊔ L' ≤ Subgroup.normalizer (L : Set Γ) :=
-    sup_le Subgroup.le_normalizer (hL'C.trans (P134.centralizer_le_normalizer_self L))
+    sup_le Subgroup.le_normalizer (hL'C.trans (centralizer_le_normalizer_set L))
   have hNL' : Subgroup.normalizer (L : Set Γ) ≤ Subgroup.normalizer (L' : Set Γ) := by
     intro g hg
     have hgt : L'.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj (g * t)).toMonoidHom := by
@@ -143,9 +127,9 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
     rcases hconj (g * t) with h | h
     · exfalso
       apply htn
-      have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) (A38.map_conj_eq_iff.mp h)
+      have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
       rwa [inv_mul_cancel_left] at this
-    · exact A38.map_conj_eq_iff.mp (hgt.trans h)
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hgt.trans h)
   have hTL : ¬ T ≤ Subgroup.normalizer (L : Set Γ) := by
     intro hTle
     have hidx2 : (Subgroup.normalizer (L : Set Γ)).index = 2 := by
@@ -203,7 +187,7 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
     push Not at hall
     have hNL : N ≤ Subgroup.normalizer (L : Set Γ) := fun n hn => hall n hn
     have hNK : N ≤ Subgroup.normalizer ((L ⊔ L' : Subgroup Γ) : Set Γ) :=
-      le_normalizer_of_normal hKn N
+      sd_hBN hKn N
     rcases inf_le_or_le_of_irreducible hPp hexp hNP hirr hNK with h | h
     ·
       have hPL : P ⊓ L ≤ ⁅P, P⁆ := (inf_le_inf_left P le_sup_left).trans h
@@ -226,10 +210,10 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
       have hOK : O ≤ L ⊔ L' := hOX _ hKn h
       exact hTL (hTON.trans (sup_le (hOK.trans hKNL) hNL))
   have hnL' : L.map (MulAut.conj n).toMonoidHom = L' :=
-    (hconj n).resolve_left fun h => hnL (A38.map_conj_eq_iff.mp h)
+    (hconj n).resolve_left fun h => hnL (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   set A := P ⊓ L with hA
   set A' := P ⊓ L' with hA'
-  have hPn : P.map (MulAut.conj n).toMonoidHom = P := A38.map_conj_eq_iff.mpr (hNP hnN)
+  have hPn : P.map (MulAut.conj n).toMonoidHom = P := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hNP hnN)
   have hAA'map : A.map (MulAut.conj n).toMonoidHom = A' := by
     rw [hA, hA', Subgroup.map_inf_eq _ _ (MulAut.conj n).toMonoidHom (MulAut.conj n).injective,
       hPn, hnL']
@@ -319,16 +303,16 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
             congr 1
             ext x
             simp [MulAut.conj_apply, mul_assoc]
-          rw [e, hnL', A38.map_conj_eq_iff.mpr (hNL' hg.2), ← hnL', Subgroup.map_map]
+          rw [e, hnL', LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hNL' hg.2), ← hnL', Subgroup.map_map]
           have e2 : ((MulAut.conj n⁻¹).toMonoidHom.comp (MulAut.conj n).toMonoidHom) =
               MonoidHom.id Γ := by
             ext x
             simp [MulAut.conj_apply, mul_assoc]
           rw [e2, Subgroup.map_id]
-        exact A38.map_conj_eq_iff.mp h1
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1
       have hbA : n⁻¹ * b * n ∈ A := by
         rw [← hAA'map] at hb
-        rw [A38.mem_map_conj] at hb
+        rw [burnsideJ27_mem_map_conj] at hb
         exact hb
       have h1 := hall _ ⟨hg'N, hg'L⟩ _ hbA
       calc g * b * g⁻¹ = n * ((n⁻¹ * g * n) * (n⁻¹ * b * n) * (n⁻¹ * g * n)⁻¹) * n⁻¹ := by
@@ -365,7 +349,7 @@ theorem pair_case_odd (hyp : SQTKHypCat Γ) (h37 : A37Statement Γ) (h38 : A38Pa
     (Subgroup.zpowers_le.mpr haA) (by rw [hAp, Nat.card_zpowers, hao])
   have hU : IsSylowTwoOf (T ⊓ L) L := by
     have h1 : IsSylowTwoOf (T ⊓ (L ⊔ L')) (L ⊔ L') :=
-      A4.isSylowTwoOf_inf_normal hT le_top (le_normalizer_of_normal hKn ⊤)
+      A4.isSylowTwoOf_inf_normal hT le_top (sd_hBN hKn ⊤)
     have h2 := A4.isSylowTwoOf_inf_normal h1 le_sup_left hKNL
     rwa [inf_assoc, show (L ⊔ L') ⊓ L = L from inf_eq_right.mpr le_sup_left] at h2
   have hB2p : ∀ q : ℕ, q.Prime → q ∣ Nat.card (L ⊓ (P ⊔ T) : Subgroup Γ) → q = 2 ∨ q = p :=

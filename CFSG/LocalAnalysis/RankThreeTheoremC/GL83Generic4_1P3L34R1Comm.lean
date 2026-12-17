@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34R1Omega
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerNoncentral2_7KFact
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerSubgroupIndices
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem l34cm_isSimpleGroup {M : Subgroup G} {x : G} {J : Subgroup G} (hJ : IsL3
   have hker : φ.ker = (rankThreePrimeCore 3 J).subgroupOf J := ker_r1sHom_l34 hJ
   have hOJ : rankThreePrimeCore 3 J ≤ J := sSup_le fun _ hN => hN.1
   have : Nontrivial ↥(r1sBar x J) := by
-    obtain ⟨j, hjJ, hjO⟩ := IsConcreteLE.exists_of_lt hJ.lt_core
+    obtain ⟨j, hjJ, hjO⟩ := exists_mem_notMem_of_lt hJ.lt_core
     refine ⟨⟨φ ⟨j, hjJ⟩, 1, fun h => ?_⟩⟩
     have : (⟨j, hjJ⟩ : ↥J) ∈ φ.ker := h
     rw [hker] at this
@@ -173,7 +174,7 @@ theorem l34_commutator_mem (hS : Setting G) (hU0 : FullCoreLocal G) (hK1 : KFact
     exact (CFSG.AGLEmbedding.mem_primeComplementCore_iff_mem_glbPrimeCore 3 _).mp
       (l34_mem_of_ker_of_mem_J hK1 hK2 hJ ⁅tc, bc⁆ hJmem h1)
   intro t ht r hr
-  have hCz := p34_centralizer_zpowers x
+  have hCz := centralizer_zpowers' x
   have hBN : R₁ ⊓ J ≤ normalizer ((zpowers x : Subgroup G) : Set G) := fun b hb =>
     centralizer_le_normalizer _ (by rw [hCz]; exact hBC hb)
   have hr' : r ∈ ((R₁ ⊓ J ⊔ zpowers x : Subgroup G) : Set G) := by

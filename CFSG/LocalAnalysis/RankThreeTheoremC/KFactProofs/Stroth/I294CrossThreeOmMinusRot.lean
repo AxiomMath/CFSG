@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -30,9 +32,9 @@ include h
 
 theorem polar_vu : polar Q v u = -c := by rw [polar_comm]; exact h.polar_uv
 
-theorem polar_uu : polar Q u u = 2 * c := by rw [polar_self_eq_two_mul, h.Q_u]
+theorem polar_uu : polar Q u u = 2 * c := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.Q_u]
 
-theorem polar_vv : polar Q v v = 2 * c := by rw [polar_self_eq_two_mul, h.Q_v]
+theorem polar_vv : polar Q v v = 2 * c := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.Q_v]
 
 omit h in
 theorem rotMap_apply' (x : V) :

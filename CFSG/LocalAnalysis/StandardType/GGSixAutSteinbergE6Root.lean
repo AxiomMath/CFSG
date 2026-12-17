@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergRoot
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 public import CFSG.LieType.Steinberg.Adjoint.CertE6Valid
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -35,12 +36,12 @@ theorem xPar_one_inv [CharP K 2] (γ : Fin τ.rank → ℤ) : (xPar F γ (1 : K)
 
 theorem reflect_single_of_cartan {i j : Fin τ.rank} (h : τ.cartan i j = -1) :
     reflect τ i (Pi.single j 1) = Pi.single j 1 + Pi.single i 1 := by
-  rw [reflect, sum_cartan_mul_single, h, neg_one_smul, sub_neg_eq_add]
+  rw [reflect, LieType.Chevalley.sum_cartan_mul_pi_single, h, neg_one_smul, sub_neg_eq_add]
 
 theorem reflect_single_add_of_cartan {i j : Fin τ.rank} (h : τ.cartan j i = -1) :
     reflect τ j (Pi.single j 1 + Pi.single i 1) = Pi.single i 1 := by
   have hs : ∑ l, τ.cartan j l * (Pi.single j 1 + Pi.single i 1 : Fin τ.rank → ℤ) l = 1 := by
-    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, sum_cartan_mul_single,
+    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, LieType.Chevalley.sum_cartan_mul_pi_single,
       Tag.cartan_self, h]
     norm_num
   rw [reflect, hs, one_smul, add_sub_cancel_left]
@@ -136,14 +137,6 @@ theorem commute_xPar_neg_single_neg_single {D : AdjData τ} (hD : D.Valid) (hτ 
     exact not_isRoot_single_add_single_of_cartan_eq_zero hjk h0 h'
   exact commute_xPar hD hτ (isRoot_neg_single τ j) (isRoot_neg_single τ k) hne hn c d
 
-theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {x₁ y₁ x₂ y₂ : G}
-    (h1 : Commute x₁ x₂) (h2 : Commute x₁ y₂) (h3 : Commute y₁ x₂) (h4 : Commute y₁ y₂) :
-    ⁅x₁ * x₂, y₁ * y₂⁆ = ⁅x₁, y₁⁆ * ⁅x₂, y₂⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-  rw [h3.symm.left_comm, h1.symm.inv_inv.left_comm, h2.symm.inv_right.left_comm,
-    h1.symm.inv_right.left_comm, h4.symm.inv_inv.eq, h3.symm.inv_inv.left_comm,
-    h4.symm.inv_right.left_comm, h3.symm.inv_right.left_comm]
-
 theorem not_commute_xPar_mul_xPar_neg [CharP K 2] {i k : Fin τ.rank} (hk : τ.cartan i k = -1) :
     ¬Commute (xPar F (Pi.single i 1) (1 : K) * xPar F (-Pi.single i 1) 1)
       (xPar F (Pi.single i 1) 1) := by
@@ -176,7 +169,7 @@ theorem e6A_eq [CharP K 2] :
       (xPar F (Pi.single (e6Node 5) 1) (1 : K) * xPar F (-Pi.single (e6Node 5) 1) (1 : K)) ^ 2 := by
   have h05 : e6Node 0 ≠ e6Node 5 := by decide
   have h50 : e6Node 5 ≠ e6Node 0 := by decide
-  rw [commutatorElement_mul_mul_of_commute
+  rw [commutatorElement_mul_mul_eq_mul
     (commute_xPar_single_single e6AdjData_valid noG2_E6 h05 (by decide) 1 1)
     (commute_xPar_single_neg_single e6AdjData_valid noG2_E6 h05 1 1)
     (commute_xPar_single_neg_single e6AdjData_valid noG2_E6 h50 1 1).symm

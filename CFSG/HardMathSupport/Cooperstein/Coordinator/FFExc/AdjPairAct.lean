@@ -5,6 +5,7 @@ public import CFSG.Blueprint.ChevalleyRootGroupsTorus
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc.AdjRank
 public import CFSG.LieType.Chevalley.RankOneGaussian
 public import CFSG.LieType.Steinberg.Minuscule.CertInputs
+import CFSG.Mathlib.Algebra.Notation.Pi.Defs
 
 public noncomputable section
 
@@ -23,26 +24,6 @@ theorem weylElt_one_rootVec_char2 (i : Fin τ.rank) {α : Fin τ.rank → ℤ} (
       rootVec τ K (reflect τ i α) := by
   rw [weylElt_rootVec i 1 hα]
   simp [CharTwo.neg_eq]
-
-theorem wordReflect_isRoot (w : List ℕ) : ∀ {ν : Fin τ.rank → ℤ}, IsRoot τ ν →
-    IsRoot τ (wordReflect τ w ν) := by
-  induction w with
-  | nil => intro ν h; exact h
-  | cons i w ih => intro ν h; exact ih (IsRoot.reflect _ h)
-
-theorem wordReflectInv_isRoot (w : List ℕ) : ∀ {ν : Fin τ.rank → ℤ}, IsRoot τ ν →
-    IsRoot τ (wordReflectInv τ w ν) := by
-  induction w with
-  | nil => intro ν h; exact h
-  | cons i w ih => intro ν h; exact IsRoot.reflect _ (ih h)
-
-theorem wordReflectInv_wordReflect (w : List ℕ) :
-    ∀ v : Fin τ.rank → ℤ, wordReflectInv τ w (wordReflect τ w v) = v := by
-  induction w with
-  | nil => intro v; rfl
-  | cons i w ih =>
-    intro v
-    rw [wordReflect_cons, wordReflectInv_cons, ih, reflect_reflect]
 
 theorem prodWeyl_rootVec (w : List ℕ) : ∀ {ν : Fin τ.rank → ℤ}, IsRoot τ ν →
     ((((w.map fun i => weylElt τ K (τ.idx i) 1).reverse).prod : (Module.End K (RootModule τ K))ˣ) :
@@ -82,7 +63,7 @@ theorem e6_two_aux : ∀ j : Fin Tag.E6.rank,
 theorem not_isRoot_two_single (j : Fin Tag.E6.rank) :
     ¬ IsRoot .E6 (Pi.single j 1 + Pi.single j 1 : Fin Tag.E6.rank → ℤ) := by
   intro h
-  rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn'] at h
+  rw [isRoot_iff_mem_artifactRoots, ← zipWith_add_ofFn] at h
   exact e6_two_aux j h
 
 theorem e6_sub_aux : ∀ j : Fin Tag.E6.rank, ∀ l ∈ Tag.E6.artifactRoots, l ≠ eL .E6 j →
@@ -94,7 +75,7 @@ theorem not_isRoot_sub_of_add (j : Fin Tag.E6.rank) {β : Fin Tag.E6.rank → �
     ¬ IsRoot .E6 (β - Pi.single j 1) := by
   intro h
   rw [isRoot_iff_mem_artifactRoots] at hβ h3 h
-  rw [← zipWith_add_ofFn' (a := β) (b := Pi.single j 1)] at h3
+  rw [← zipWith_add_ofFn (a := β) (b := Pi.single j 1)] at h3
   rw [← zipWith_sub_ofFn' (a := β) (b := Pi.single j 1)] at h
   exact e6_sub_aux j _ hβ (fun e => h1 (List.ofFn_injective e)) (fun e => h2 (List.ofFn_injective e))
     h3 h
@@ -107,7 +88,7 @@ variable {K : Type*} [Field K] [CharP K 2]
 
 theorem rootVec_ne_zero {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     rootVec τ K β ≠ 0 := by
-  rw [rootVec_eq_single' hβ]
+  rw [LocalAnalysis.ComponentInitial.FourGroupChevalley.rootVec_eq_single hβ]
   exact Finsupp.single_ne_zero.2 one_ne_zero
 
 theorem infE_rootVec_of_add_root (j : Fin Tag.E6.rank) {β : Fin Tag.E6.rank → ℤ}

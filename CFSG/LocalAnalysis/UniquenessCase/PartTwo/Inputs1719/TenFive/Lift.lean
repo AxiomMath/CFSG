@@ -45,18 +45,6 @@ private theorem conjAction_apply {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
     MulAut.conjNormal_apply, he]
   simp
 
-private theorem mulAut_mul_inv_mul_eq {G : Type*} [Group G] (σ : MulAut G) {a b : G}
-    (hb : σ b * b⁻¹ ∈ Subgroup.center G) :
-    σ (a * b) * (a * b)⁻¹ = (σ a * a⁻¹) * (σ b * b⁻¹) := by
-  have hc : ∀ g : G, g * (σ b * b⁻¹) = (σ b * b⁻¹) * g :=
-    fun g => Subgroup.mem_center_iff.mp hb g
-  rw [map_mul, mul_inv_rev]
-  calc (σ a * σ b) * (b⁻¹ * a⁻¹)
-      = σ a * (σ b * b⁻¹) * a⁻¹ := by group
-    _ = σ a * ((σ b * b⁻¹) * a⁻¹) := by rw [mul_assoc]
-    _ = σ a * (a⁻¹ * (σ b * b⁻¹)) := by rw [← hc a⁻¹]
-    _ = (σ a * a⁻¹) * (σ b * b⁻¹) := by rw [mul_assoc]
-
 theorem exists_quotAut_of_involution {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
     (hLn : (L.subgroupOf Y).Normal) (hF : Fstar Y = L) (hLq : CFSG.IsQuasisimple ↥L)
     (hO2 : O2Trivial L) {t : MulAut W} (htY : t ∈ Y) (ht : orderOf t = 2) :
@@ -178,7 +166,7 @@ theorem eight_le_mParam_of_involInvertsGood (hW : ∀ w : W, w ^ 2 = 1)
     (hI : InvolInvertsGood p (↥L ⧸ center ↥L)) : 8 ≤ E3.mParam Y := by
   have hY : ∃ t ∈ Y, orderOf t = 2 := by
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2
-      ((E6.two_dvd_card_of_isQuasisimple hLq).trans (Subgroup.card_dvd_of_le hLY))
+      ((E6.E68Proof.two_dvd_card_of_quasisimple hLq).trans (Subgroup.card_dvd_of_le hLY))
     exact ⟨t, t.2, (Subgroup.orderOf_coe t).trans ht⟩
   refine eight_le_mParam_of_forall_inverts hW hp hp2 hY ?_
   intro t htY ht

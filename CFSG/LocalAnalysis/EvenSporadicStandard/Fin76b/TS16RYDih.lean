@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,13 +19,6 @@ theorem d8iso_zpow_eq_of_cast_eq {G : Type} [Group G] {a : G} (ha8 : a ^ 8 = 1) 
 theorem d8iso_cast_val (k : ZMod 8) : (((k.val : ℕ) : ℤ) : ZMod 8) = k := by
   rw [Int.cast_natCast, ZMod.natCast_zmod_val]
 
-theorem d8iso_conj_zpow {G : Type} [Group G] {a b : G} (hba : b * a * b⁻¹ = a⁻¹) (k : ℤ) :
-    a ^ k * b = b * a ^ (-k) := by
-  have h1 : b * a ^ (-k) * b⁻¹ = a ^ k := by
-    rw [← conj_zpow, hba, inv_zpow', neg_neg]
-  calc a ^ k * b = (b * a ^ (-k) * b⁻¹) * b := by rw [h1]
-    _ = b * a ^ (-k) := by simp [mul_assoc]
-
 @[expose] def d8iso_map {G : Type} [Group G] (a b : G) : DihedralGroup 8 → G
   | .r i => a ^ ((i.val : ℕ) : ℤ)
   | .sr i => b * a ^ ((i.val : ℕ) : ℤ)
@@ -32,7 +26,7 @@ theorem d8iso_conj_zpow {G : Type} [Group G] {a b : G} (hba : b * a * b⁻¹ = a
 theorem d8iso_map_mul {G : Type} [Group G] {a b : G} (ha8 : a ^ 8 = 1) (hb2 : b * b = 1)
     (hba : b * a * b⁻¹ = a⁻¹) (x y : DihedralGroup 8) :
     d8iso_map a b (x * y) = d8iso_map a b x * d8iso_map a b y := by
-  have hc := d8iso_conj_zpow hba
+  have hc := zpow_mul_eq_of_inv hba
   have E1 : ∀ p q : ℤ, a ^ p * (b * a ^ q) = b * a ^ (-p + q) := by
     intro p q
     rw [← mul_assoc, hc p, mul_assoc, ← zpow_add]

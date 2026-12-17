@@ -49,7 +49,7 @@ theorem ordinary_isTwoComponent_of_corefree {G : Type*} [Group G] [Finite G]
   have hkernel : projection.ker = ⊥ := by rw [QuotientGroup.ker_mk', hcomponentCore]
   let equivalence := MulEquiv.ofBijective projection
     ⟨(MonoidHom.ker_eq_bot_iff projection).mp hkernel, QuotientGroup.mk'_surjective _⟩
-  exact Components.quasisimple_of_equiv equivalence.symm hcomponent.2.2
+  exact Open.IsQuasisimple.of_mulEquiv equivalence.symm hcomponent.2.2
 
 theorem eq_layer_of_corefree {G : Type*} [Group G] [Finite G]
     (hcorefree : componentClassificationOddCore G = ⊥) :

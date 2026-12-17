@@ -50,13 +50,13 @@ theorem IsRootB.exists_conj {D E : Subgroup G} (hD : IsRootB M B D) (hE : IsRoot
 theorem Ctx.conj_sup_Z_of_mem_Q (hc : Ctx M Q Z B) {p : G} (hp : p ∈ Q) :
     conjSubgroup p (B ⊔ Z) = B ⊔ Z := by
   have hle : conjSubgroup p (B ⊔ Z) ≤ B ⊔ Z := by
-    rw [conjSubgroup_sup', hc.conj_Z_eq (hc.hyp.Q_normal.1 hp)]
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq (hc.hyp.Q_normal.1 hp)]
     refine sup_le (fun x hx => ?_) le_sup_right
     have hb : p⁻¹ * x * p ∈ B := mem_conjSubgroup.mp hx
     have hZ : ⁅p, p⁻¹ * x * p⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hp (hc.le hb)
     rw [show x = ⁅p, p⁻¹ * x * p⁆ * (p⁻¹ * x * p) by rw [commutatorElement_def]; group]
     exact (B ⊔ Z).mul_mem (Subgroup.mem_sup_right hZ) (Subgroup.mem_sup_left hb)
-  exact Subgroup.eq_of_le_of_card_ge hle (card_conjSubgroup p _).ge
+  exact Subgroup.eq_of_le_of_card_ge hle (natCard_conjSubgroup p _).ge
 
 theorem Ctx.conj_inf_QB_of_mem_Q (hc : Ctx M Q Z B) {p : G} (hp : p ∈ Q) :
     Q ⊓ QB (conjSubgroup p B) = Q ⊓ QB B := by
@@ -65,7 +65,7 @@ theorem Ctx.conj_inf_QB_of_mem_Q (hc : Ctx M Q Z B) {p : G} (hp : p ∈ Q) :
     have hx' : p⁻¹ * x * p ∈ Q ⊓ QB B := mem_conjSubgroup.mp hx
     rw [show x = p * (p⁻¹ * x * p) * p⁻¹ by group]
     exact hc.conj_mem_inf hp hx'
-  have heq := Subgroup.eq_of_le_of_card_ge hle (card_conjSubgroup p _).ge
+  have heq := Subgroup.eq_of_le_of_card_ge hle (natCard_conjSubgroup p _).ge
   rw [QB_conj, ← hc.conj_Q_eq (hc.hyp.Q_normal.1 hp), ← conjSubgroup_inf,
     hc.conj_Q_eq (hc.hyp.Q_normal.1 hp), heq]
 

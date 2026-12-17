@@ -69,7 +69,7 @@ theorem conj_okW (chunks : Nat) :
     have eB : orbLit.beta = tabOf 40 := rfl
     rw [eB, ap_tabOf 40 hi, ap_tabOf 40 h1, ap_tabOf 40 (rng 40 (by norm_num) _ h1), (ord_pt hi).2,
       beq_self_eq_true]
-  · exact CFSG.KS.PC.parAll_of fun k hk => check_atW (by rwa [hs] at hk)
+  · exact CFSG.KC.VecK.parAll_of fun k hk => check_atW (by rwa [hs] at hk)
 
 end CertificateChecks.KernelFi23M
 

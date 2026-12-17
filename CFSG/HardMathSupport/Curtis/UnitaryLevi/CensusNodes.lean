@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.UnitaryBlocks
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherParabolicData
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -68,24 +70,6 @@ theorem injective_subgroupMap_hypProj {p f : ℕ} {K : Type} [Field K] {h : Unit
   rw [hA, Subgroup.mem_bot] at h2
   exact Subtype.ext h2
 
-theorem commutator_sup_self {G : Type*} [Group G] {U₁ U₂ : Subgroup G} (h₁ : ⁅U₁, U₁⁆ = U₁)
-    (h₂ : ⁅U₂, U₂⁆ = U₂) : ⁅U₁ ⊔ U₂, U₁ ⊔ U₂⁆ = U₁ ⊔ U₂ := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.commutator_le]
-    intro x hx y hy
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
-      (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
-  · refine sup_le ?_ ?_
-    · calc U₁ = ⁅U₁, U₁⁆ := h₁.symm
-        _ ≤ ⁅U₁ ⊔ U₂, U₁ ⊔ U₂⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-    · calc U₂ = ⁅U₂, U₂⁆ := h₂.symm
-        _ ≤ ⁅U₁ ⊔ U₂, U₁ ⊔ U₂⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
-theorem commutator_range_self {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (ρ : G →* H) : ⁅ρ.range, ρ.range⁆ = ρ.range := by
-  have := Group.IsPerfect.range ρ
-  exact Subgroup.commutator_eq_self
-
 end Generic
 
 section Field
@@ -138,7 +122,7 @@ theorem isPerfect_sl_two : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K)
 theorem isPerfect_nodePair : ⁅nodePair (ε := ε) h ha₁ ha₂, nodePair (ε := ε) h ha₁ ha₂⁆ =
     nodePair (ε := ε) h ha₁ ha₂ := by
   have := isPerfect_sl_two h
-  exact commutator_sup_self (commutator_range_self _) (commutator_range_self _)
+  exact commutator_sup_eq_of_perfect (range_perfect _) (range_perfect _)
 
 theorem nodePair_le_flagStabilizer {I : Set ℕ} (hI : I ⊆ Set.Icc 1 r) (hI₁ : a₁ + 1 ∉ I)
     (hI₂ : a₂ + 1 ∉ I) :

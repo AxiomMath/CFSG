@@ -29,14 +29,6 @@ theorem native_permAct : Native.Cover.permAct = permN := rfl
 
 theorem native_signAct : Native.Cover.signAct = signN := rfl
 
-theorem native_actGo (rows : Array ℕ) (v : ℕ) :
-    ∀ n acc, Native.Cover.actGo rows v n acc = actGo rows v n acc
-  | 0, _ => rfl
-  | n + 1, acc => by rw [Native.Cover.actGo, actGo, native_actGo rows v n]
-
-theorem native_actRows (rows : Array ℕ) (v : ℕ) : Native.Cover.actRows rows v = actRows rows v :=
-  native_actGo rows v 24 0
-
 theorem pairBit_eq (w : ℕ → ℤ) (k : ℕ) :
     Native.Cover.pairBit w k = decide ((sumTo (fun i => w i * ellN k i) 24 / 8) % 2 = 1) := by
   unfold Native.Cover.pairBit
@@ -226,7 +218,7 @@ theorem smul_dec_of_ellCls {T : GLV} {rows : Array ℕ}
 theorem psiVis_toLin_smul_dec (g : Native.Gen) (hg : g.isVis = true) (v : ℕ) :
     psiVis ⟨g.toLin, Native.Gen.toLin_mem_Gvis g (Native.Gen.ne_tau_of_isVis hg)⟩ • dec v =
       dec (Native.Cover.actRows g.l2Rows v) := by
-  rw [native_actRows]
+  rw [CFSG.Monster.VisCert.cover_actRows_eq]
   exact smul_dec_of_ellCls (psiVis_toLin_smul_ellCls g hg) v
 
 theorem l2Word_nil (v : ℕ) : Native.Cover.l2Word [] v = v := rfl
@@ -270,7 +262,7 @@ theorem psiVis_wordLin_smul_dec_wordRows (w : List Native.Gen) (hw : ∀ g ∈ w
     (v : ℕ) :
     psiVis ⟨wordLin w, wordLin_mem_Gvis_of_isVis w hw⟩ • dec v =
       dec (Native.Cover.actRows (Native.Cover.wordRows w) v) := by
-  rw [native_actRows]
+  rw [CFSG.Monster.VisCert.cover_actRows_eq]
   refine smul_dec_of_ellCls (fun i => ?_) v
   rw [wordRows_get, ← dec_two_pow, psiVis_wordLin_smul_dec w hw]
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cPerm
 public import CFSG.Quasithin.Background.D216Six
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
+import CFSG.Shared.Quasithin.Background.D2Fitting
 
 public section
 
@@ -13,33 +17,13 @@ section Orbit151c
 
 variable {V : Type*} [CommGroup V] [Finite V] {X Tb Xc : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem isElemAbelian2_zpowers151c {s : MulAut V} (hs : s ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers s) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hs
-
-omit [CommGroup V] [Finite V] in
-theorem isPGroup_sup_of_commute151c {H : Type*} [Group H] {p : ℕ} {K N : Subgroup H}
-    (hK : IsPGroup p K) (hN : IsPGroup p N) (h : ∀ a ∈ K, ∀ b ∈ N, a * b = b * a) :
-    IsPGroup p ↥(K ⊔ N) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute216 h hx
-  obtain ⟨i, hi⟩ := hK ⟨a, ha⟩
-  obtain ⟨j, hj⟩ := hN ⟨b, hb⟩
-  have hi' : a ^ p ^ i = 1 := congrArg Subtype.val hi
-  have hj' : b ^ p ^ j = 1 := congrArg Subtype.val hj
-  refine ⟨i + j, Subtype.ext ?_⟩
-  show (a * b) ^ p ^ (i + j) = 1
-  have hc : Commute a b := h a ha b hb
-  rw [hc.mul_pow, pow_add, pow_mul, hi', one_pow, mul_comm (p ^ i), pow_mul, hj', one_pow, one_mul]
-
 open Classical in
 theorem block_exists_involution {I : Finset (Subgroup (MulAut V))}
     (hI : IsBlocks216 (Jhat X) I) {L : Subgroup (MulAut V)} (hL : L ∈ I) :
     ∃ t ∈ L, t ≠ 1 ∧ t ^ 2 = 1 := by
   obtain ⟨A, hA⟩ := block_qstar_nonempty hI hL
   obtain ⟨r', -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA
-  have hAL : A ≤ L := le_of_mem_QhatStar216 hA
+  have hAL : A ≤ L := QhatStar_le hA
   obtain ⟨⟨t, htA⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hA2.ne_bot
   exact ⟨t, hAL htA, fun h => ht1 (Subtype.ext h), hA2.isElemAbelian2.2 t htA⟩
 
@@ -70,20 +54,6 @@ theorem block_fitting_pgroup (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X 
     hs.eq_of_resHom_eq hpow L.one_mem (by rw [e, hk']; exact (map_one (resHom (commV L))).symm)
   exact ⟨k, Subtype.ext h3⟩
 
-omit [CommGroup V] [Finite V] in
-theorem exists_orderOf_eq_of_isPGroup_ne_bot {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {P : Subgroup G} (hP : IsPGroup p P) (hne : P ≠ ⊥) :
-    ∃ x ∈ P, orderOf x = p := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.mp (by simpa using hn))
-  have hdvd : p ∣ Nat.card P := by
-    rw [hn]
-    exact dvd_pow_self p hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥P) p hdvd
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
 open Classical in
 theorem cyclic_of_commuting_pgroup (h : Setting151c X Tb Xc) {I : Finset (Subgroup (MulAut V))}
     (hI : IsBlocks216 (Jhat X) I) {L : Subgroup (MulAut V)} (hL : L ∈ I) {p : ℕ} (hp : p.Prime)
@@ -98,11 +68,11 @@ theorem cyclic_of_commuting_pgroup (h : Setting151c X Tb Xc) {I : Finset (Subgro
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hLX)
   have htt : t * t = 1 := by rw [← pow_two]; exact ht2
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  have hFcent := centralizer_fittingOf_le_of_solvable hLsolv
+  have hFcent := RankThree.S4Free.Stell.inf_centralizer_fittingOf_le hLsolv
   set P₁ := fittingOf L with hP₁def
   have hP₁L : P₁ ≤ L := fittingOf_le L
   set P : Subgroup (MulAut V) := P₁ ⊔ Q with hPdef
-  have hPp : IsPGroup p P := isPGroup_sup_of_commute151c hFp hQp (fun a ha q hq => hQF q hq a ha)
+  have hPp : IsPGroup p P := GH74.GLS.IVK.isPGroup_sup_of_commute hFp hQp (fun a ha q hq => hQF q hq a ha)
   have hPX : P ≤ X := sup_le (hP₁L.trans hLX) hQX
   have hQP : Q ≤ P := le_sup_right
   have hP₁P : P₁ ≤ P := le_sup_left
@@ -156,7 +126,7 @@ theorem cyclic_of_commuting_pgroup (h : Setting151c X Tb Xc) {I : Finset (Subgro
       rwa [e] at this
   have hAX : Subgroup.zpowers t ≤ X := Subgroup.zpowers_le.mpr (hLX htL)
   have hcyc := isCyclic_inf_centralizer_of_faithful (X := X) (P := P) (A := Subgroup.zpowers t)
-    hp2 hPX hPp (isElemAbelian2_zpowers151c ht2) hAX hAn h.sqtk hfaith (Subgroup.mem_zpowers t) ht1
+    hp2 hPX hPp (StabLat.isElemAbelian2_zpowers ht2) hAX hAn h.sqtk hfaith (Subgroup.mem_zpowers t) ht1
   have hQZ : Q ≤ P ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) := by
     intro q hq
     refine ⟨hQP hq, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
@@ -205,7 +175,7 @@ theorem not_three_blocks (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r
   obtain ⟨t, htL, ht1, ht2⟩ := block_exists_involution hI hL
   have htt : t * t = 1 := by rw [← pow_two]; exact ht2
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  have hFcent := centralizer_fittingOf_le_of_solvable hLsolv
+  have hFcent := RankThree.S4Free.Stell.inf_centralizer_fittingOf_le hLsolv
   set P₁ := fittingOf L with hP₁def
   have hP₁ne : P₁ ≠ ⊥ := by
     intro hbot
@@ -249,7 +219,7 @@ theorem not_three_blocks (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r
     hI.comm L₂ hL₂ L₃ hL₃ h23 a (hP₂L ha) b (hP₃L hb)
   have hc123 : ∀ a ∈ P₁ ⊔ P₂, ∀ b ∈ P₃, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute216 hc12 ha
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 ha
     calc a₁ * a₂ * b = a₁ * (a₂ * b) := by group
       _ = a₁ * (b * a₂) := by rw [hc23 a₂ ha₂ b hb]
       _ = (a₁ * b) * a₂ := by group
@@ -257,7 +227,7 @@ theorem not_three_blocks (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r
       _ = b * (a₁ * a₂) := by group
   set P := (P₁ ⊔ P₂) ⊔ P₃ with hPdef
   have hPp : IsPGroup p P :=
-    isPGroup_sup_of_commute151c (isPGroup_sup_of_commute151c hFp hP₂p hc12) hP₃p hc123
+    GH74.GLS.IVK.isPGroup_sup_of_commute (GH74.GLS.IVK.isPGroup_sup_of_commute hFp hP₂p hc12) hP₃p hc123
   have hP₁P : P₁ ≤ P :=
     le_trans (le_sup_left : P₁ ≤ P₁ ⊔ P₂) (le_sup_left : P₁ ⊔ P₂ ≤ (P₁ ⊔ P₂) ⊔ P₃)
   have hP₂P : P₂ ≤ P :=
@@ -324,14 +294,14 @@ theorem not_three_blocks (h : Setting151c X Tb Xc) {r : ℚ} (hr : qhatOf X = (r
       rwa [e] at this
   have hAX : Subgroup.zpowers t ≤ X := Subgroup.zpowers_le.mpr (hLX L hL htL)
   have hcyc := isCyclic_inf_centralizer_of_faithful (X := X) (P := P) (A := Subgroup.zpowers t)
-    hp2 hPX hPp (isElemAbelian2_zpowers151c ht2) hAX hAn h.sqtk hfaith (Subgroup.mem_zpowers t) ht1
-  obtain ⟨y₂, hy₂, ho₂⟩ := exists_orderOf_eq_of_isPGroup_ne_bot hP₂p hP₂ne
-  obtain ⟨y₃, hy₃, ho₃⟩ := exists_orderOf_eq_of_isPGroup_ne_bot hP₃p hP₃ne
+    hp2 hPX hPp (StabLat.isElemAbelian2_zpowers ht2) hAX hAn h.sqtk hfaith (Subgroup.mem_zpowers t) ht1
+  obtain ⟨y₂, hy₂, ho₂⟩ := rcn_exists_orderOf_eq hP₂p hP₂ne
+  obtain ⟨y₃, hy₃, ho₃⟩ := rcn_exists_orderOf_eq hP₃p hP₃ne
   set Z : Subgroup (MulAut V) := P ⊓ Subgroup.centralizer ({t} : Set (MulAut V)) with hZ
   have hcentr : ∀ y ∈ P₂ ⊔ P₃, y ∈ Subgroup.centralizer ({t} : Set (MulAut V)) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute216 hc23 hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc23 hy
     have e1 : t * a * t⁻¹ = a := htP₂ a ha
     have e2 : t * b * t⁻¹ = b := htP₃ b hb
     have h1 : t * a = a * t := by

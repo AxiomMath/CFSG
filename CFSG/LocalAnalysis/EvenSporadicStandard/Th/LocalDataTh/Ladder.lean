@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.Sylow
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +107,7 @@ theorem A_card : Nat.card A = 16 := by
   rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, card_Ksem3, Nat.card_zmod]
 
 theorem commutator_nf_zero {σ : J} (hσ : σ ∈ M) (s : ZMod 2) : ⁅nf s 0, σ⁆ = 1 := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases s with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl
   · rw [nf_zero_zero]
     simp
   · have h1 : (nf 1 0 : J) = z := CFSG.Certificates.ExtraspecialNF.nf_one_zero z q

@@ -13,10 +13,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.OrbRow CFSG.KS.Raw.Orb CFSG.KS.PF
 
 variable {n w : ℕ}
 
-theorem prep_unique {x : ℕ} {g g' : Equiv.Perm (Fin n)} (h : PRep n w x g) (h' : PRep n w x g') :
-    g = g' :=
-  Equiv.ext fun y => Fin.ext (by rw [← h y, ← h' y])
-
 theorem prep_of_comp {A S Gp C : ℕ} {a g c : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32)
     (hS : canonK n w (mask w) (n * w) S = true) (hA : PRep n w A a) (hG : PRep n w Gp g)
     (hC : PRep n w C c)
@@ -91,7 +87,7 @@ theorem recP_eq {x : ℕ} {g : Equiv.Perm (Fin n)} (h : PRep n w x g) : recP n w
   have he : ∃ g, PRep n w x g := ⟨g, h⟩
   unfold recP
   rw [dite_eq_left he]
-  exact prep_unique he.choose_spec h
+  exact Suz27216.suzPrep_eq he.choose_spec h
 
 @[expose] def baseF (hn0 : 0 < n) (B : ℕ → ℕ) (i : ℕ) : Fin n :=
   if h : B i < n then ⟨B i, h⟩ else ⟨0, hn0⟩
@@ -150,7 +146,7 @@ theorem chain_prep (hn0 : 0 < n) (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (L : �
     rw [hGc i hi, Subgroup.closure_le]
     rintro g ⟨q, hq, hr⟩
     obtain ⟨g', hg', hr'⟩ := hgen i hi q hq
-    rw [prep_unique hr hr']
+    rw [Suz27216.suzPrep_eq hr hr']
     exact hg'
   have hGP : ∀ i ≤ L, G i ≤ P := by
     intro i hi
@@ -175,7 +171,7 @@ theorem chain_prep (hn0 : 0 < n) (hn : n < 16777216) (hw : n + 1 < 2 ^ w) (L : �
       obtain ⟨hTR, -, -⟩ := treeK_sound (htr i hi)
       have hT := tree_prep hn hw (htr i hi) (G i) (hmemG i hi)
       obtain ⟨g', hg', hr', -⟩ := sch_prep hn32 (hB i hi) (hsch i hi1) hTR (G i) (hmemG i hi) hT q hq
-      rw [prep_unique hr hr']
+      rw [Suz27216.suzPrep_eq hr hr']
       exact hg'
     · have : G (i + 1) = ⊥ := ite_eq_right (by omega)
       rw [this]

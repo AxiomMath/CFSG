@@ -41,7 +41,7 @@ theorem no_conj_z_eq_of_mem_tJ_equalityBranch (h : Tim79a.ParrottHyp z)
     have hq1 : qH D t = 1 := (J_mem_iff D t).mp (Subgroup.mem_subgroupOf.mpr htJ)
     have h1 := (J_mem_iff D _).mp ht
     rw [map_mul, map_inv, qH_tH, hq1, mul_one, inv_eq_one] at h1
-    exact t_ne_one (congrArg Subtype.val h1)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val h1)
   have hmain := no_conj_z_eq_of_mem_tJ_exists_sylow (t := t) (σ := (σ : G))
     (congrArg Subtype.val htσ) htJ σ.2 ((Subgroup.orderOf_coe σ).trans hσ3)
     (reduce_tJ_tCJ_of_equalityBranch D h hσ₂ hq₂ hcomm hEq hσ ht htσ)

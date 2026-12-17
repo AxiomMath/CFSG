@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,35 +19,11 @@ section Aut
 
 variable {K : Type*} [Group K]
 
-theorem ker_conj_eq_center (K : Type*) [Group K] :
-    (MulAut.conj : K →* MulAut K).ker = center K := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have h' := congrArg (fun α : MulAut K => α x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h'
-    calc x * g = g * x * g⁻¹ * g := by rw [h']
-      _ = g * x := by group
-  · intro h
-    ext x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h x]
-    group
-
 theorem card_innerAut (K : Type*) [Group K] :
     Nat.card (innerAut K) = Nat.card (K ⧸ center K) := by
-  rw [← Nat.card_congr (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center K)).toEquiv]
+  rw [← Nat.card_congr (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center K)).toEquiv]
   exact (Nat.card_congr
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : K →* MulAut K)).toEquiv).symm
-
-theorem commutator_mul_central {d d' z z' : K} (hz : z ∈ center K) (hz' : z' ∈ center K) :
-    ⁅d * z, d' * z'⁆ = ⁅d, d'⁆ := by
-  have h1 : Commute z (d' * z') := (mem_center_iff.1 hz _).symm
-  have h2 : Commute d z' := mem_center_iff.1 hz' _
-  rw [commutatorElement_mul_left_eq_conj_mul, h1.commutator_eq,
-    commutatorElement_mul_right_eq_mul_conj, h2.commutator_eq]
-  simp
 
 theorem eq_of_forall_mem_center (hK : commutator K = ⊤) (φ ψ : K →* K)
     (h : ∀ g, (φ g)⁻¹ * ψ g ∈ center K) : φ = ψ := by
@@ -57,7 +35,7 @@ theorem eq_of_forall_mem_center (hK : commutator K = ⊤) (φ ψ : K →* K)
     have e1 : ψ g = φ g * ((φ g)⁻¹ * ψ g) := by group
     have e2 : ψ g' = φ g' * ((φ g')⁻¹ * ψ g') := by group
     show φ ⁅g, g'⁆ = ψ ⁅g, g'⁆
-    rw [map_commutatorElement, map_commutatorElement, e1, e2, commutator_mul_central hg hg']
+    rw [map_commutatorElement, map_commutatorElement, e1, e2, commutatorElement_mul_center hg hg']
   rw [hK] at hle
   ext g
   exact hle (mem_top g)

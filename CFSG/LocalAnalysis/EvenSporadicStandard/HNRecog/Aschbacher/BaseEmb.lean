@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.A5WrTwoFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -10,19 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.EvenSporadicStandard.HNRecog
 
 open Subgroup
-
-private theorem coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-private theorem ofAdd_one_ne_one :
-    (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) ≠ 1 := by
-  decide
 
 def A5WrTwo.baseEmb : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) →* A5WrTwo where
   toFun p := ⟨fun i => if i = 1 then p.1 else p.2, 1⟩
@@ -60,7 +50,7 @@ theorem A5WrTwo.range_baseEmb : A5WrTwo.baseEmb.range = commutator A5WrTwo := by
     · change (fun i => if i = 1 then g.left 1 else g.left (Multiplicative.ofAdd 1)) =
         g.left
       funext q
-      rcases coord_cases q with rfl | rfl <;> simp
+      rcases zmodTwo_cases q with rfl | rfl <;> simp
     · change (1 : Multiplicative (ZMod 2)) = g.right
       rw [hgright]
 
@@ -73,8 +63,52 @@ theorem A5WrTwo.swap_mul_baseEmb_mul_inv (x y : alternatingGroup (Fin 5)) :
       Multiplicative.ofAdd 1 := inv_eq_of_mul_eq_one_right hσ2
   apply RegularWreathProduct.ext
   · funext q
-    rcases coord_cases q with rfl | rfl <;>
+    rcases zmodTwo_cases q with rfl | rfl <;>
       simp [A5WrTwo.baseEmb, RegularWreathProduct.mul_def, hσ2, hσinv]
   · simp [A5WrTwo.baseEmb, RegularWreathProduct.mul_def, hσ2, hσinv]
 
 end CFSG.EvenSporadicStandard.HNRecog
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem _root_.CFSG.EvenSporadicStandard.HNRecog.CSide.gsb_baseEmb_right (p : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
+    (A5WrTwo.baseEmb p).right = 1 := by
+  have hmem : A5WrTwo.baseEmb p ∈ A5WrTwo.baseEmb.range := MonoidHom.mem_range.mpr ⟨p, rfl⟩
+  rw [A5WrTwo.range_baseEmb, A5WrTwo.commutator_eq_ker] at hmem
+  exact hmem
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem baseEmb_conj (p q : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
+    A5WrTwo.baseEmb p * A5WrTwo.baseEmb q * (A5WrTwo.baseEmb p)⁻¹ =
+      A5WrTwo.baseEmb (p * q * p⁻¹) := by
+  rw [← map_mul, ← map_inv, ← map_mul]
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem _root_.CFSG.EvenSporadicStandard.HNRecog.CSide.cSideShape_baseEmb_right (p q : alternatingGroup (Fin 5)) :
+    (A5WrTwo.baseEmb (p, q)).right = 1 := by
+  have hmem : A5WrTwo.baseEmb (p, q) ∈
+      (RegularWreathProduct.rightHom : A5WrTwo →* Multiplicative (ZMod 2)).ker := by
+    rw [← A5WrTwo.commutator_eq_ker, ← A5WrTwo.range_baseEmb]
+    exact MonoidHom.mem_range.mpr ⟨(p, q), rfl⟩
+  exact hmem
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
+
+public theorem baseEmb_pair_pow (a b : alternatingGroup (Fin 5)) (n : ℕ) :
+    (A5WrTwo.baseEmb (a, b)) ^ n = A5WrTwo.baseEmb (a ^ n, b ^ n) := by
+  rw [← A5WrTwo.baseEmb.map_pow,
+    show (a, b) ^ n = (a ^ n, b ^ n) from
+      Prod.ext (map_pow (MonoidHom.fst _ _) (a, b) n)
+        (map_pow (MonoidHom.snd _ _) (a, b) n)]
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3

@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec12Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec83ChiEndo
 public import CFSG.RankThree.GF2n.Stroth80.Sec83UpperModule
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailAssembly1015
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -39,13 +40,6 @@ theorem n12l3_normalizes_Q {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G
     (hc : Ctx M Q Z B) {g : G} (hgM : g ∈ M) {a : G} (ha : a ∈ Q) : g * a * g⁻¹ ∈ Q :=
   (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hgM) a).mp ha
 
-theorem n12l3_conj_eq_of_H0 {G : Type} [Group G] {M Z : Subgroup G} {g : G}
-    (hg : g ∈ H0 M Z) {z : G} (hz : z ∈ Z) : g * z * g⁻¹ = z := by
-  have hgC : g ∈ Subgroup.centralizer (Z : Set G) :=
-    (show g ∈ M ⊓ Subgroup.centralizer (Z : Set G) from hg).2
-  have hzg : z * g = g * z := Subgroup.mem_centralizer_iff.mp hgC z hz
-  exact mul_inv_eq_iff_eq_mul.mpr hzg.symm
-
 theorem n12l3_Z_le_W {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     (hc : Ctx M Q Z B) (t : G) : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) :=
   fun _z hz => ⟨hc.Z_le_Q hz, Subgroup.mem_centralizer_iff.mpr fun _v hv =>
@@ -53,13 +47,6 @@ theorem n12l3_Z_le_W {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 theorem n12l3_Wt_le_Q {G : Type} [Group G] (Q V : Subgroup G) : Wt Q V ≤ Q :=
   inf_le_left
-
-theorem n12l3_secHyp {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-    (hc : Ctx M Q Z B) {R : Subgroup G} (hRM : R ≤ M) : SecHyp R Q Z :=
-  ⟨hc.Z_le_Q, fun _x hx _y hy => hc.hyp.toHyp79.comm_mem_V hx hy,
-    fun _x hx => hc.hyp.toHyp79.sq_mem_V hx,
-    fun _r hr _x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hRM hr)) _x).mp hx,
-    fun _r hr _x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hRM hr)) _x).mp hx⟩
 
 theorem n12l3_comm_mem_W {G : Type} [Group G] [Finite G] {R Q Z V W : Subgroup G} {t : G}
     (hSec : SecHyp R Q Z) (hchi : IsChiIso Q R W V Z t) (hVQ : V ≤ Q) (hZW : Z ≤ W)
@@ -117,13 +104,13 @@ theorem n12Lemma3_of (h34 : Stroth34Statement) (h52a : Stroth52aStatement)
   have hrM : r ∈ M := hc.Rt_le_M t hr.mem
   have hc' : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) :=
-    Vt_le_Wt_of_34 h34 hc hs.toSec5
+    HS6.Vt_le_Wt h34 hc hs.toSec5
   obtain ⟨hWdec, hNW⟩ := h52a G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
     (conjSubgroup r B) (hc.CN t) (Vt M (LB M Q B) B Z t) (Wt Q (Vt M (LB M Q B) B Z t))
     rfl rfl rfl rfl
   have hchi := h52c G M Q Z B hc n t hs.toSec5 hs.omegaNat (Rt M (LB M Q B) t)
     (Vt M (LB M Q B) B Z t) (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl
-  have hSec : SecHyp (Rt M (LB M Q B) t) Q Z := n12l3_secHyp hc (hc.Rt_le_M t)
+  have hSec : SecHyp (Rt M (LB M Q B) t) Q Z := sec7ctr_secHyp hc (hc.Rt_le_M t)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro g hg a ha
     exact n12l3_normalizes_Q hc (n12l3_union_facts hc hrM hg).1 ha

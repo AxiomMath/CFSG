@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteCross
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -39,7 +41,7 @@ theorem sum_sq_q_of {k : K} {w : I → ℤ}
         (η k (pairA (1 - e)) * w (q k (pairA (1 - e))))) := by
   have hsq : ∀ l, (η k l * w (q k l)) * (η k l * w (q k l)) = w (q k l) * w (q k l) := by
     intro l
-    have h := sign_mul_self (F.sη k l)
+    have h := mul_self_of_sign (F.sη k l)
     linear_combination (w (q k l) * w (q k l)) * h
   have e1 : w (q k 1) * w (q k 1) = w (q k 0) * w (q k 0) := by
     rw [← hsq 0, ← hsq 1, show η k 1 * w (q k 1) = -(η k 0 * w (q k 0)) by linarith]
@@ -173,9 +175,9 @@ theorem dot_generic (k : K) {w w' : I → ℤ} {ψ ψ' : I} {γ γ' : ℤ}
       γ * (if ψ = ψ' then γ' else 0) := by
     rw [Finset.sum_eq_single ψ (fun i hi hiψ => by rw [hwv i hi, ite_eq_right hiψ, zero_mul])
       (fun h => absurd hψ h), hwv ψ hψ, ite_eq_left rfl, hw'v ψ hψ]
-  have s₀ := sign_mul_self F.sδ₀
-  have s₁ := sign_mul_self F.sδ₁
-  have s₄ := sign_mul_self F.sδ₄
+  have s₀ := mul_self_of_sign F.sδ₀
+  have s₁ := mul_self_of_sign F.sδ₁
+  have s₄ := mul_self_of_sign F.sδ₄
   rw [hvw, hsplit, hodd, hq, hrest, v0, v1, v2, v3, v4, u0, u1, u2, u3, u4]
   simp only [caseZ0, caseZ2, caseW, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero]
   linear_combination s₀ + s₁ + 4 * s₄

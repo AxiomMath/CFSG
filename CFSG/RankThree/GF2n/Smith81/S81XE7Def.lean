@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81E7Form
 public import CFSG.RankThree.GF2n.Smith81.S81XOps
 public import CFSG.LieType.Steinberg.Minuscule.Unipotent
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -48,19 +49,6 @@ theorem levA_shift (a : Fin e7Data.d) {γ : Fin (Tag.rank .E7) → ℤ} (hγ : I
     {b : Fin e7Data.d} (hb : pr b γ = -1) : levA a (shift γ b) = levA a b + dE7 * pr a γ :=
   e7Data.isGrading_fgrade (prHom a) b (shift γ b) γ (wt_shift hγ hb)
 
-private theorem sum_ite_eq_of_nodup {α M : Type*} [DecidableEq α] [AddCommMonoid M] (L : List α)
-    (hnd : L.Nodup) (δ : α) (f : α → M) :
-    (L.map fun γ => if γ = δ then f γ else 0).sum = if δ ∈ L then f δ else 0 := by
-  induction L with
-  | nil => simp
-  | cons x L ih =>
-    rw [List.nodup_cons] at hnd
-    simp only [List.map_cons, List.sum_cons, ih hnd.2]
-    by_cases hx : x = δ
-    · subst hx
-      simp [hnd.1]
-    · simp [hx, Ne.symm hx]
-
 variable [CharP K 2]
 
 set_option maxRecDepth 20000 in
@@ -72,7 +60,7 @@ theorem rootOp_raises {a : Fin e7Data.d} {γ : Fin (Tag.rank .E7) → ℤ} (hγ 
   · rw [ite_eq_left hb, Finsupp.single_apply] at hne
     by_cases h : shift γ b = b'
     · rw [← h, levA_shift a hγ hb, ha, mul_one]
-    · rw [ite_eq_right h] at hne
+    · rw [ite_eq_right (Ne.symm h)] at hne
       exact absurd rfl hne
   · rw [ite_eq_right hb] at hne
     exact absurd rfl hne
@@ -104,14 +92,14 @@ theorem coef_prod (a : Fin e7Data.d) (L : List (Fin (Tag.rank .E7) → ℤ))
             have h2 := wt_shift hδ hb
             rw [e] at h1
             exact add_left_cancel (h1.symm.trans h2)))
-          rw [ite_eq_right hne, ite_eq_right h, mul_zero]
+          rw [ite_eq_right (Ne.symm hne), ite_eq_right h, mul_zero]
       · rw [ite_eq_right hbγ]
         by_cases h : γ = δ
         · exfalso
           subst h
           exact hbγ hb
         · simp [h]
-    rw [List.map_congr_left hterm, sum_ite_eq_of_nodup L hnd δ c]
+    rw [List.map_congr_left hterm, sum_ite_eq_of_nodup' L hnd δ c]
   · have hδL : δ ∉ L := fun h => hδa (hL δ h).2
     rw [ite_eq_right hδL]
     have hlt : levA a (shift δ b) < levA a b + dE7 := by

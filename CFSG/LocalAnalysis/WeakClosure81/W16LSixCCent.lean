@@ -293,7 +293,7 @@ theorem IsMinFam16.ker_barTheta_central (h1 : W16One G) (h5 : W16Five G) (hS : S
   refine ⟨hθker_center, ?_⟩
   set R₂ : Subgroup X := ((QuotientGroup.mk' (Subgroup.center (hatX D V))).comp θ).ker with hR₂
   have hZodd : Odd (Nat.card (Subgroup.center (hatX D V))) :=
-    odd_card_center_of_pCore_eq_bot
+    GroupTheory.odd_card_center_of_pCore
       (IsMinFam16.barSituation_hat h1 h5 hS h hH hV D).pCore_eq_bot
   have hθ_le_R₂ : θ.ker ≤ R₂ := by
     intro r hr

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3InspA312KG
 public import CFSG.Quasithin.Vol2.F134Orders
 public import CFSG.Quasithin.Background.A3Structure312Quotient
 public import CFSG.GH74.KGroups.L3EpsUniSyl
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -50,15 +54,9 @@ end Quot
 
 section TwoParts
 
-theorem ordProj_two_eq_two {n : ℕ} (h : n % 4 = 2) : ordProj[2] n = 2 := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = 2 * (2 * k + 1) := ⟨n / 4, by omega⟩
-  rw [Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by omega), pow_one]
-
 theorem ordProj_two_of_eq_mul {n k m : ℕ} (h : n = 2 ^ k * m) (hm : m % 2 = 1) :
     ordProj[2] n = 2 ^ k := by
-  rw [h, Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by omega), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by omega), add_zero]
 
@@ -141,19 +139,6 @@ theorem card_of_isL2_odd {p e : ℕ} (hp2 : p ≠ 2) (h : F6.IsL2 p e W) :
     obtain ⟨k, hk⟩ := hodd
     rw [hk, Nat.add_sub_cancel]
     exact Nat.gcd_eq_left (dvd_mul_right 2 k)
-  rw [hb, hg, show Finset.Icc 2 2 = {2} by rfl, Finset.prod_singleton]
-  norm_num
-
-theorem card_of_isPSL_two_two {n : ℕ} (h : IsPSL 2 2 n W) :
-    Nat.card W = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have hb := (CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound W 2 2 n h).1
-  have hn : 1 ≤ n := h.1.2.1
-  have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := by
-    have : (2 ^ n - 1) % 2 = 1 := by
-      have : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
-      have h2 : 2 ^ n % 2 = 0 := by simp [Nat.pow_mod, show n ≠ 0 by omega]
-      omega
-    exact Nat.coprime_two_left.mpr (Nat.odd_iff.mpr this)
   rw [hb, hg, show Finset.Icc 2 2 = {2} by rfl, Finset.prod_singleton]
   norm_num
 
@@ -267,9 +252,6 @@ theorem f618Orders (hE : ExclInputs) [IsSimpleGroup W] (h : F618SimpleType W) : 
     have := dvd_trans h1 hd
     norm_num at this
 
-theorem eq_of_two_pow_eq {n k : ℕ} (h : 2 ^ n = 2 ^ k) : n = k :=
-  Nat.pow_right_injective le_rfl h
-
 theorem cube_dvd_card_mul_three {p : ℕ}
     (h : IsPSL 3 p 1 W ∨ IsPSU 3 p 1 W) : p ^ 3 ∣ Nat.card W * 3 := by
   rcases h with h | h
@@ -301,7 +283,7 @@ theorem cube_dvd_card_mul_three {p : ℕ}
 theorem not_f618_of_isPSL_two_two (hE : ExclInputs) [IsSimpleGroup W] {n : ℕ}
     (hS : IsPSL 2 2 n W) (hF : F618SimpleType W) : False := by
   have hn : 1 ≤ n := hS.1.2.1
-  have hcard := card_of_isPSL_two_two hS
+  have hcard := Ch837.card_of_isPSL_two_two hS
   have h2 : ordProj[2] (Nat.card W) = 2 ^ n := by rw [hcard]; exact ordProj_two_card_L2_even n hn
   rcases hF with (⟨p, e, hp, he1, he2, hL, hc⟩ | ⟨⟨f⟩⟩ | ⟨⟨f⟩⟩ | hM) | ⟨p, hp8, hT⟩
   · obtain ⟨-, hq7, hcardL, h48⟩ := f618L2_props hp he1 he2 hL hc
@@ -309,11 +291,11 @@ theorem not_f618_of_isPSL_two_two (hE : ExclInputs) [IsSimpleGroup W] {n : ℕ}
     rw [← hcardL] at h168
     rcases h48 with h | h
     · rw [h2, show (4 : ℕ) = 2 ^ 2 by norm_num] at h
-      obtain rfl := eq_of_two_pow_eq h
+      obtain rfl := two_pow_inj h
       rw [hcard] at h168
       norm_num at h168
     · rw [h2, show (8 : ℕ) = 2 ^ 3 by norm_num] at h
-      obtain rfl := eq_of_two_pow_eq h
+      obtain rfl := two_pow_inj h
       have h504 : p ^ e * ((p ^ e) ^ 2 - 1) / 2 = 504 := by rw [← hcardL, hcard]; norm_num
       have hq10 : p ^ e ≤ 10 := by
         by_contra hq
@@ -331,7 +313,7 @@ theorem not_f618_of_isPSL_two_two (hE : ExclInputs) [IsSimpleGroup W] {n : ℕ}
         Fintype.card_fin]
       decide
     rw [hc, ordProj_two_of_eq_mul (k := 3) (m := 45) (by norm_num) (by norm_num)] at h2
-    obtain rfl := eq_of_two_pow_eq h2.symm
+    obtain rfl := two_pow_inj h2.symm
     rw [hc] at hcard
     norm_num at hcard
   · have hc : Nat.card W = 2520 := by
@@ -339,18 +321,18 @@ theorem not_f618_of_isPSL_two_two (hE : ExclInputs) [IsSimpleGroup W] {n : ℕ}
         Fintype.card_fin]
       decide
     rw [hc, ordProj_two_of_eq_mul (k := 3) (m := 315) (by norm_num) (by norm_num)] at h2
-    obtain rfl := eq_of_two_pow_eq h2.symm
+    obtain rfl := two_pow_inj h2.symm
     rw [hc] at hcard
     norm_num at hcard
   · obtain ⟨f⟩ := hM
     have hc : Nat.card W = 95040 := by rw [Nat.card_congr f.toEquiv, hE.m12Card]
     rw [hc, ordProj_two_of_eq_mul (k := 6) (m := 1485) (by norm_num) (by norm_num)] at h2
-    obtain rfl := eq_of_two_pow_eq h2.symm
+    obtain rfl := two_pow_inj h2.symm
     rw [hc] at hcard
     norm_num at hcard
   · obtain ⟨hmodel, -, h32⟩ := f618L3_props hp8 hT
     rw [h32, show (32 : ℕ) = 2 ^ 5 by norm_num] at h2
-    obtain rfl := eq_of_two_pow_eq h2.symm
+    obtain rfl := two_pow_inj h2.symm
     have hcube := cube_dvd_card_mul_three (hmodel.imp (fun h => h.2) (fun h => h.2))
     rw [hcard] at hcube
     norm_num at hcube
@@ -375,7 +357,7 @@ section Excluded
 theorem exists_noncomm_of_f618Orders {W : Type} [Group W] [IsSimpleGroup W] (h : F618Orders W) :
     ∃ a b : W, a * b ≠ b * a := by
   have : Finite W := Nat.finite_of_card_ne_zero h.card_pos.ne'
-  refine CFSG.Quasithin.A314.exists_noncomm_of_simple inferInstance fun hp => ?_
+  refine nonab_of_simple inferInstance fun hp => ?_
   have h3 := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h.three_dvd
   exact h.not_dvd (by rw [← h3]; norm_num)
 
@@ -424,9 +406,6 @@ theorem false_of_isAlt_five (hE : ExclInputs) (hC : CoversF618 B) (hB : IsAlt 5 
     infer_instance
   · rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
-
-theorem false_of_c8_right (hE : ExclInputs) (hC : CoversF618 B) (hB : IsAlt 5 ↥B) : False :=
-  false_of_isAlt_five hE hC hB
 
 theorem false_of_c15 (hE : ExclInputs) (hC : CoversF618 B) (h : A312C15 B L) : False :=
   false_of_isAlt_five hE hC h.1

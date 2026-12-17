@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtE217Mem
 public import CFSG.Quasithin.Vol2.Ch3E213MSL2PairE
 public import CFSG.Quasithin.Vol2.Ch3E213MP5L
 public import CFSG.Quasithin.Vol2.Ch3E213MP6AC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,12 +50,12 @@ theorem false_of_pair (hS : Setting H T M V K) {T' : Sylow 2 ↥H}
   have : Finite k' := Nat.finite_of_card_ne_zero (by rw [hk']; positivity)
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, SL2Pair.card_quotient_pCore_eq hψs hψk',
+    rw [hker, ← hIX, relIndex_pCoreOf_map_subtype, P3.card_quotient_pCore_eq hψs hψk',
       Nat.card_congr eL.toEquiv, card_projectiveSL_two_pow hk']
   have hstar := relIndex_le_of_psl2 hpair hc2 hm hcard fun hm3 => by
     subst hm3
     obtain ⟨c, hc9⟩ := exists_orderOf_nine_projectiveSL hk'
-    obtain ⟨x, hx, hx9⟩ := SL2Pair.exists_orderOf_nine_of_surjective hψs
+    obtain ⟨x, hx, hx9⟩ := exists_orderOf_nine_of_surjective hψs
       (c := eL.symm c) (by rw [MulEquiv.orderOf_eq, hc9])
     exact ⟨x, hIX ▸ hx, hx9⟩
   have h4 : 4 ∣ (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
@@ -67,7 +69,7 @@ theorem false_of_sp4Member {g : G} {F₀ : Type} [Field F₀] [Finite F₀] [Cha
     (hq : (((3 : ℚ) / 2 : ℚ) : WithTop ℚ) ≤ qhatOf (autI hel H))
     (h : Sp4Member H T M V g F₀) : False := by
   obtain ⟨hg, hpair, hc2, hne, -, ⟨ψ, hψs, hψk⟩, hVB⟩ := h
-  obtain ⟨e, he1, hq'⟩ := CFSG.QuasithinUnique.Setup.X7b.exists_card_eq_two_pow (K := F₀)
+  obtain ⟨e, he1, hq'⟩ := exists_card_eq_two_pow_of_charTwo (K := F₀)
   have hcard : (kerIn (M ⊓ Ch3n.pairI V g) (Ch3n.pairI V g)).relIndex (Ch3n.pairI V g) =
       Nat.card (CFSG.ComponentClassification.UnbalancedCatalog.SpChain.antiSp F₀) := by
     rw [Subgroup.relIndex, Subgroup.index, ← hψk]

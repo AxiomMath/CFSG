@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.FongPerm
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -20,7 +22,7 @@ theorem forceL_eq (l : List ℕ) (k : List ℕ → Bool) : forceL l k = k l := b
   | nil => rfl
   | cons x l ih =>
     change letB x (fun x => forceL l fun ys => k (x :: ys)) = _
-    rw [letB_eq, ih]
+    rw [Misc.E6Std.letB_eq', ih]
 
 theorem mulS_eq (n s t : ℕ) : mulS n s t = mul n s t := by
   simp only [mulS, letN_eq]
@@ -82,15 +84,9 @@ theorem appK_eq (l r : List ℕ) : appK l r = l ++ r := by
 theorem allN_eq (m : ℕ) (f : ℕ → Bool) : allN m f = (List.range m).all f :=
   Bool.eq_iff_iff.2 (by rw [allN_iff]; simp)
 
-theorem beq_dec (a b : ℕ) : Nat.beq a b = decide (a = b) :=
-  Bool.eq_iff_iff.2 (by rw [beq_iff]; simp)
-
-theorem blt_dec (a b : ℕ) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.2 (by rw [blt_iff]; simp)
-
 theorem clsIs_eq (o : Option (ℕ × ℕ)) (i : ℕ) :
     clsIs o i = decide (o.map Prod.snd = some i) := by
-  cases o <;> simp [clsIs, beq_dec]
+  cases o <;> simp [clsIs, cen_beq]
 
 variable {n : ℕ}
 
@@ -146,7 +142,7 @@ theorem prodK_code (hn : n ≤ 32) (S : ℕ → Perm (Fin n)) (l : List ℕ) :
 
 theorem checkBase_eq (hn : n ≤ 32) (a b : Perm (Fin n)) (c : PGen) :
     checkBaseK n (code a) (code b) c = PGen.checkBase a b c := by
-  simp only [checkBaseK, PGen.checkBase, letB_eq, evW_code hn, allLK_eq, anyLK_eq, mulS_eq,
+  simp only [checkBaseK, PGen.checkBase, Misc.E6Std.letB_eq', evW_code hn, allLK_eq, anyLK_eq, mulS_eq,
     powS_eq, code_pow hn, code_mul hn, code_one, beq_code_dec hn, mul_inv_eq_iff_eq_mul,
     decide_not]
 
@@ -215,7 +211,7 @@ theorem elemsP_spec (hn : n ≤ 32) (c : PSimple) (g1 g2 : Perm (Fin n)) (m : �
   induction m with
   | zero =>
     refine ⟨by norm_num [elemsP], fun k => ?_⟩
-    simp [laneD, PSimple.elemsAux, code_one, blt_dec]
+    simp [laneD, PSimple.elemsAux, code_one, blt_eq_decide]
   | succ m ih =>
     obtain ⟨hb, hl⟩ := ih
     set P := elemsP n c (code g1) (code g2) m
@@ -232,7 +228,7 @@ theorem elemsP_spec (hn : n ≤ 32) (c : PSimple) (g1 g2 : Perm (Fin n)) (m : �
       · subst hm
         simp [x, code_one]
       · have hb0 : Nat.beq m 0 = false := by
-          rw [beq_dec]
+          rw [cen_beq]
           simpa using hm
         rw [hb0]
         change mulS n _ _ = _
@@ -244,22 +240,22 @@ theorem elemsP_spec (hn : n ≤ 32) (c : PSimple) (g1 g2 : Perm (Fin n)) (m : �
     rw [hs]
     simp only [laneD]
     rcases Nat.lt_trichotomy k m with h | rfl | h
-    · have hk : Nat.blt k (m + 1) = true := blt_iff.2 (by omega)
+    · have hk : Nat.blt k (m + 1) = true := blt_eq_true.2 (by omega)
       rw [hk]
       change lane _ k = _
       rw [lane_eq, digit_low P _ h, ← lane_eq]
       have := hl k
-      have hkm : Nat.blt k m = true := blt_iff.2 h
+      have hkm : Nat.blt k m = true := blt_eq_true.2 h
       simp only [laneD, hkm] at this
       change lane P k = _ at this
       rw [this, List.getD_append _ _ _ _ (by omega)]
-    · have hk : Nat.blt k (k + 1) = true := blt_iff.2 (by omega)
+    · have hk : Nat.blt k (k + 1) = true := blt_eq_true.2 (by omega)
       rw [hk]
       change lane _ k = _
       rw [lane_eq, digit_top P _ k hb hxl, List.getD_append_right _ _ _ _ (by omega)]
       simp [hlen]
     · have hk : Nat.blt k (m + 1) = false := by
-        rw [blt_dec]
+        rw [blt_eq_decide]
         simp only [decide_eq_false_iff_not, not_lt]
         omega
       rw [hk, code_one]
@@ -304,15 +300,15 @@ theorem check_eq_rec {G : Type*} [Group G] [DecidableEq G] (c : PSimple) (g1 g2 
 
 theorem simpleK_eq (hn : n ≤ 32) (c : PSimple) (g1 g2 z : Perm (Fin n)) :
     simpleK n c (code g1) (code g2) (code z) = c.check g1 g2 z := by
-  simp only [simpleK, letB_eq, lenK_eq]
+  simp only [simpleK, Misc.E6Std.letB_eq', lenK_eq]
   rw [laneD_elems hn]
   simp only [check_eq_rec, rowK, ncK, allN_eq, allLK_eq, getK_eq, lenK_eq, mulS_eq, powS_eq,
-    code_pow hn, code_mul hn, code_one, beq_code_dec hn, beq_dec, blt_dec, decide_not,
+    code_pow hn, code_mul hn, code_one, beq_code_dec hn, cen_beq, blt_eq_decide, decide_not,
     prodK_code hn, clsIs_eq, Bool.decide_or]
 
 theorem secK_eq (hn : n ≤ 32) (a b : Perm (Fin n)) (c : PSec) :
     secK n (code a) (code b) c = PSec.check canonPerm a b c := by
   rw [secK, PSec.check, checkBase_eq hn, forceL_eq, regsK_code hn]
-  simp only [letB_eq, evI_code hn, evW_code hn, simpleK_eq hn, canonPerm_eq]
+  simp only [Misc.E6Std.letB_eq', evI_code hn, evW_code hn, simpleK_eq hn, canonPerm_eq]
 
 end CFSG.KC.FongPerm

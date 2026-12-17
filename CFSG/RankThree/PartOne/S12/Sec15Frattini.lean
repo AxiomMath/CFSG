@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

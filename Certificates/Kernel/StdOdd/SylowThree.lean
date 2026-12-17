@@ -11,6 +11,9 @@ public import Certificates.Data.CFSGNative.Chevalley.C2E6CertSylowThree
 public import Certificates.Data.Kernel.StdOdd.SylowThreeVals
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.MonsterExist.P5.Table
+import CFSG.Shared.Certificates.Kernel.StdOdd.ThreeBlow
 
 public section
 
@@ -109,12 +112,9 @@ theorem WV.chk : allN 81 (fun k => Nat.beq (wB k) (nthV WV.V k)) = true := by qu
 theorem WV.all : ∀ k < 81, Nat.beq (wB k) (nthV WV.V k) = true :=
   fun k hk => allN_true WV.chk k hk
 
-theorem codes : codesOK bracketCodes = true := by quickRfl
-theorem gam : allN 72 (fun j => Nat.blt (nthV gamTable j) 72) = true := by quickRfl
 theorem rLt : allN 6 (fun i => ltW (rWord i)) = true := by quickRfl
 theorem fixedR : allN 6 (fun i => Nat.beq (mulB (wordFromB (twLB bracketCodes formBits gamTable)
     (nWord i) (nthV GV.V 2)) (nthV GV.V 3)) (nthV RV.V i)) = true := by quickRfl
-theorem eLt : allN 5 (fun j => ltW (eWord j)) = true := by quickRfl
 
 theorem conj0 : allN 5 (fun j => Nat.beq (mulB (nthV RV.V 0) (nthV EV.V j))
     (mulB (psiB EV.V (nthLL colsData (Nat.add (Nat.mul 5 0) j))) (nthV RV.V 0))) = true := by
@@ -148,10 +148,6 @@ theorem sA : allN 81 (fun j => Nat.beq (mulB (nthV WV.V j) (lineB RV.V tAidx))
 theorem sB : allN 81 (fun j => Nat.beq (mulB (nthV WV.V j) (lineB RV.V tBidx))
     (nthV WV.V (nthV rbData j))) = true := by quickRfl
 
-theorem getD_range_map {α : Type*} (f : ℕ → α) (d : α) {n i : ℕ} (hi : i < n) :
-    ((List.range n).map f).getD i d = f i := by
-  simp [List.getD_eq_getElem?_getD, hi]
-
 theorem rWord_lt : ∀ i < 6, ∀ l ∈ rWord i, l.1 < 72 := fun i hi => ltW_true (allN_true rLt i hi)
 
 theorem eWord_lt : ∀ j < 5, ∀ l ∈ eWord j, l.1 < 72 := fun j hj => ltW_true (allN_true eLt j hj)
@@ -176,7 +172,7 @@ theorem hR : ∀ i < ((List.range 6).map rWord).length,
       true := by
   intro i hi
   simp only [List.length_map, List.length_range] at hi
-  rw [getD_range_map _ _ hi]
+  rw [getD_map_range _ _ hi]
   exact RV.all i hi
 
 theorem hE : ∀ j < ((List.range 5).map eWord).length,
@@ -184,12 +180,12 @@ theorem hE : ∀ j < ((List.range 5).map eWord).length,
       true := by
   intro j hj
   simp only [List.length_map, List.length_range] at hj
-  rw [getD_range_map _ _ hj]
+  rw [getD_map_range _ _ hj]
   exact EV.all j hj
 
 theorem fixed_r_ok :
     CertNative.fixedOK bracketCodes formBits gamTable ((List.range 6).map rWord) = true := by
-  refine fixedOK_of codes formBits gam rs_lt fun w hw => ?_
+  refine fixedOK_of CFSG.KD.Misc.E6Std.codes formBits gam rs_lt fun w hw => ?_
   obtain ⟨i, hi, rfl⟩ := mem_range_map hw
   have h1 : wordTB bracketCodes formBits gamTable (rWord i) = nthV RV.V i := by
     rw [wordTB_eq_wordFromB, rWord]
@@ -203,14 +199,14 @@ theorem fixed_r_ok :
 
 theorem conj_ok : CertNative.conjOK bracketCodes formBits ((List.range 6).map rWord)
     ((List.range 5).map eWord) colsData = true := by
-  refine conjOK_of codes formBits rs_lt es_lt (by simp) (by simp) hR hE fun i hi => ?_
+  refine conjOK_of CFSG.KD.Misc.E6Std.codes formBits rs_lt es_lt (by simp) (by simp) hR hE fun i hi => ?_
   interval_cases i
   exacts [conj0, conj1, conj2, conj3, conj4, conj5]
 
 theorem sylow_split : CertNative.splitOK bracketCodes formBits ((List.range 6).map rWord)
     tAidx tBidx pwData raData rbData = true := by
   have hlen : ((List.range 6).map rWord).length = 6 := by simp
-  refine splitOK_of (W := WV.V) codes formBits rs_lt hR (fun i hi => ?_) (fun i hi => ?_) (fun j hj => ?_)
+  refine splitOK_of (W := WV.V) CFSG.KD.Misc.E6Std.codes formBits rs_lt hR (fun i hi => ?_) (fun i hi => ?_) (fun j hj => ?_)
     (fun j hj => ?_) (fun j hj => ?_) (fun j hj => ?_) tA3 tB3 (fun j hj => ?_) (fun j hj => ?_)
   · rw [hlen]
     have h := allL_true tA_lt i hi
@@ -232,8 +228,6 @@ theorem sylow_split : CertNative.splitOK bracketCodes formBits ((List.range 6).m
     exact allN_true sA j hj
   · rw [← nthV_eq_getD]
     exact allN_true sB j hj
-
-theorem pw_zero : P5.pw 0 = [] := rfl
 
 theorem colsData_getD (i : Fin 6) (j : Fin 5) : colsData.getD (5 * i + j) [] =
     [(colVec i j 0).val, (colVec i j 1).val, (colVec i j 2).val, (colVec i j 3).val,
@@ -262,7 +256,7 @@ theorem facts : (CertNative.fixedOK bracketCodes formBits gamTable
     ∧ (CertNative.splitOK bracketCodes formBits ((List.range 6).map rWord)
       tAidx tBidx pwData raData rbData = true)
     ∧ (P5.pw 0 = []) :=
-  ⟨fixed_r_ok, rWord_lt, conj_ok, colsData_getD, sylow_split, pw_zero⟩
+  ⟨fixed_r_ok, rWord_lt, conj_ok, colsData_getD, sylow_split, CertificateChecks.MonsterExist.P5.pw_zero⟩
 
 end CFSG.KD.StdOdd.SylowThree
 

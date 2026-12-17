@@ -85,9 +85,6 @@ theorem closureOK_spec_le (hQ : ValidSchreier Q) {bs : List ℕ}
 
 end Facts
 
-theorem contains_iff_mem {l : List ℕ} {a : ℕ} : l.contains a = true ↔ a ∈ l := by
-  simp
-
 theorem exists_conj_of_coverOK {Q : RawSchreierDatum n} {O S : Array (Array ℕ)}
     {base : Array ℕ} {W : Array (List ℤ)} {chunks : ℕ} (hA : ChainArrays Q O S base W)
     (hc : 0 < chunks) (hQc : rawChainOK n O S base W chunks = true) {bs : List ℕ}
@@ -125,7 +122,7 @@ theorem exists_conj_of_coverOK {Q : RawSchreierDatum n} {O S : Array (Array ℕ)
     rw [coverTest, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true',
       Bool.not_eq_true', Bool.not_eq_true', fixB_iff_eq_one hH hbs hw hgQ,
       ← Bool.not_eq_true, fixB_iff_eq_one hH hbs hw hgQ, pow_one, ← Bool.not_eq_true,
-      beq_iff_eq, ← Bool.not_eq_true, contains_iff_mem, imgKey_baseImgs hbs hw]
+      beq_iff_eq, ← Bool.not_eq_true, KD.HS589207.Final.contains_iff, imgKey_baseImgs hbs hw]
     constructor
     · rintro ⟨⟨⟨h2, h1⟩, ht'⟩, hk⟩
       exact ⟨h2, h1, fun e => ht' ((baseImgs_eq_iff hbs hw (RepW.single ht)).2 fun _ _ => by

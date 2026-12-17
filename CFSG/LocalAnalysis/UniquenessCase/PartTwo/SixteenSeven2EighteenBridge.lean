@@ -28,20 +28,6 @@ theorem s16c167_rk_imgTil {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hU : U �
   unfold rk
   rw [s16c167_card_imgTil_bot hV hU]
 
-omit [Finite G] in
-private theorem s16c167_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil ⊥ V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
-
 theorem s16c167_mQuot_imgTil {V : Subgroup G} (hV : IsElemAbelian 2 V) {I C : Subgroup G}
     (hI : I ≤ V) (hC : C ≤ I) :
     E3.mQuot (imgTil ⊥ V hV I) (imgTil ⊥ V hV C) = E3.mQuot I C := by
@@ -55,34 +41,6 @@ theorem s16c167_mQuot_imgTil {V : Subgroup G} (hV : IsElemAbelian 2 V) {I C : Su
   rw [inf_eq_left.2 hC] at h2
   unfold E3.mQuot
   rw [Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)]
-
-omit [Finite G] in
-theorem s16c167_fixV_actTil {V : Subgroup G} (hV : IsElemAbelian 2 V) {m : G}
-    (hm : m ∈ stabTil (⊥ : Subgroup G) V) :
-    fixV (Subgroup.zpowers (actTil ⊥ V hV ⟨m, hm⟩)) =
-      imgTil ⊥ V hV (V ⊓ centralizer ({m} : Set G)) := by
-  ext q
-  obtain ⟨x, rfl⟩ := mkTil_surjective ⊥ V hV q
-  rw [mem_fixV_zpowers, actTil_mk, mem_imgTil]
-  constructor
-  · intro h
-    rw [mkTil_eq_iff, actStab_apply_val, Subgroup.mem_bot] at h
-    refine ⟨x, ⟨x.val_mem, ?_⟩, rfl⟩
-    have h2 : m * x.val * m⁻¹ = x.val := mul_inv_eq_one.1 h
-    have h4 : m * x.val = x.val * m := mul_inv_eq_iff_eq_mul.1 h2
-    show ∀ h' ∈ ({m} : Set G), h' * x.val = x.val * h'
-    intro h' hh
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    exact h4
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := s16c167_mkTil_bot_injective hV hyx
-    rw [hyx'] at hy
-    have hyC : x.val ∈ centralizer ({m} : Set G) := (Subgroup.mem_inf.1 hy).2
-    rw [mkTil_eq_iff, actStab_apply_val, Subgroup.mem_bot]
-    have h4 : m * x.val = x.val * m := (Subgroup.mem_centralizer_iff.1 hyC) m (by simp)
-    have h5 : m * x.val * m⁻¹ = x.val := mul_inv_eq_iff_eq_mul.2 h4
-    rw [h5, mul_inv_cancel]
 
 theorem s16c167_rkIdx_fixV_actTil {V : Subgroup G} (hV : IsElemAbelian 2 V) {m : G}
     (hm : m ∈ stabTil (⊥ : Subgroup G) V) :
@@ -241,5 +199,32 @@ theorem s16c167_imgTil_wConj {M V : Subgroup G} (hV : IsElemAbelian 2 V)
       rw [hg']
       exact hgφ
     rw [h1]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16c167_imgTil_inj {V U U' : Subgroup G} (hV : IsElemAbelian 2 V)
+    (hU : U ≤ V) (hU' : U' ≤ V) (h : imgTil ⊥ V hV U = imgTil ⊥ V hV U') : U = U' := by
+  have hmkTil_inj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) :=
+    s16c167_mkTil_bot_injective hV
+  have hmain : (intSub V hV U).map (mkTil (⊥ : Subgroup G) V hV) =
+      (intSub V hV U').map (mkTil (⊥ : Subgroup G) V hV) := h
+  have h1 : intSub V hV U = intSub V hV U' := by
+    have hc := congrArg (Subgroup.comap (mkTil (⊥ : Subgroup G) V hV)) hmain
+    rw [Subgroup.comap_map_eq_self_of_injective hmkTil_inj,
+      Subgroup.comap_map_eq_self_of_injective hmkTil_inj] at hc
+    exact hc
+  have h2 : (U.subgroupOf V).map V.subtype = (U'.subgroupOf V).map V.subtype := by
+    simpa only [intSub] using congrArg (Subgroup.map V.subtype) h1
+  rwa [Subgroup.map_subgroupOf_eq_of_le hU, Subgroup.map_subgroupOf_eq_of_le hU'] at h2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

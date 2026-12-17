@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporSch.HNF5Sound
 public import CFSG.Certificates.Kernel.SporSch.HNF5Lane
 import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Core
 
 public section
 
@@ -330,7 +331,7 @@ theorem krRow_spec {S M F Q cs x c : Nat} (h : krRow S M F Q cs x c = true) :
     ∃ u sc D q : Nat, u = Nat.land (Nat.shiftRight (x * cs) 2112) M ∧ sc = krSpr S M c ∧
       D = u + F - sc ∧ q = D / 5 ∧ sc ≤ u + F ∧ q * 5 = D ∧ Nat.land q Q = q := by
   unfold krRow at h
-  simp only [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.band_iff, Nat.ble_eq, Nat.beq_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq, band_true, Nat.ble_eq, Nat.beq_eq] at h
   exact ⟨_, _, _, _, rfl, rfl, rfl, rfl, h.1, h.2.1, h.2.2⟩
 
 theorem krRow_core {Y : Nat → Nat} (hY : ∀ j < 133, canon5 (Y j) = true) {x c : Nat}
@@ -481,7 +482,7 @@ theorem krCanon_sound {x : Nat} (h : krCanon (krConst 65528 1) (krConst 3 1) x =
   unfold krCanon at h
   generalize hM80 : krConst 65528 1 = M8 at h
   generalize hK30 : krConst 3 1 = K3 at h
-  simp only [CFSG.KC.Pack.band_iff, Nat.beq_eq] at h
+  simp only [band_true, Nat.beq_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   change x >>> 2128 = 0 at h1
   rw [Nat.shiftRight_eq_div_pow] at h1
@@ -515,7 +516,7 @@ theorem krCanon_sound {x : Nat} (h : krCanon (krConst 65528 1) (krConst 3 1) x =
   have hs : Nat.beq (x >>> 2128) 0 = true := by
     rw [Nat.beq_eq, Nat.shiftRight_eq_div_pow, h1]
   unfold canon5
-  rw [CFSG.KC.Pack.band_iff]
+  rw [band_true]
   refine ⟨hs, CFSG.KS.Raw.Orb.allN_iff.2 fun j hj => ?_⟩
   rw [Nat.blt_eq]
   exact h5 j hj
@@ -534,7 +535,7 @@ theorem krBlk_sound {MT OP L R : Nat → Nat} {a n : Nat} (h : krBlk MT OP L R a
     omega
   rw [e] at hk
   unfold krEnt at hk
-  simp only [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.band_iff] at hk
+  simp only [CFSG.KC.Pack.strictB_eq, band_true] at hk
   obtain ⟨hcan, hrest⟩ := hk
   have hC : Canon5 (slice5 MT k) := fun i hi => krCanon_sound (CFSG.KC.Pack.allN_spec hcan i hi)
   refine ⟨hC, fun ho hl hr => ?_, fun ho => ?_⟩

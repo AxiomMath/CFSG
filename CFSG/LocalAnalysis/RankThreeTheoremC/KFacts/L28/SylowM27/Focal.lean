@@ -6,6 +6,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -68,24 +69,6 @@ theorem exists_cyclic_inf_commutator (P : Sylow 3 X) (hmeta : CFSG.IsMetacyclic 
     simpa using this
   have hcomm : CFSG.derivedSubgroup X = commutator X := rfl
   rwa [hcomm] at hfocal
-
-omit [Finite X] in
-theorem le_commutator {K : Subgroup X} (hKs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) :
-    K ≤ commutator X := by
-  have htop : commutator K = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h | h
-    · obtain ⟨a, b, hab⟩ := hnab
-      refine (hab ?_).elim
-      have hmem : ⁅a, b⁆ ∈ commutator K :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at hmem
-      exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-    · exact h
-  intro k hk
-  have hmem : (⟨k, hk⟩ : K) ∈ commutator K := htop ▸ Subgroup.mem_top _
-  have hmap := Subgroup.mem_map_of_mem K.subtype hmem
-  rw [Subgroup.map_subtype_commutator] at hmap
-  exact Subgroup.commutator_mono le_top le_top hmap
 
 theorem isCyclic_inf_and_not_le {K Q : Subgroup X} (hKs : IsSimpleGroup K)
     (hKnab : ∃ a b : K, a * b ≠ b * a) (hQsyl : IsSylowOf 3 Q ⊤) (hQ : Nat.card Q = 3 ^ 3)

@@ -24,33 +24,11 @@ open CFSG.Monster.B.Classical.Plane
 @[expose] def IsSixArc (X : Finset (Fin 21)) : Prop :=
   X.card = 6 ∧ ∀ a, (X ∩ projLine a).card ≤ 2
 
-theorem lineMasks_spec :
-    ∀ a x : Fin 21, (lineMasks[a.val]!).testBit x = decide (x ∈ projLine a) :=
-  Certificates.certificate2028.1
-
-theorem arcs_listed : ∀ x₀ x₁ : Fin 21, x₀ < x₁ → ArcLevel2 x₀ x₁ :=
-  Certificates.certificate2028.2.1
-
-theorem class_facts : hyperClass0.length = 56 ∧ hyperClass1.length = 56 ∧
-    hyperClass2.length = 56 ∧ allHyper.Nodup ∧
-    hyperClass0.all (fun X => hyperClass1.all fun Y => (X ∩ Y).card % 2 == 1) = true ∧
-    hyperClass0.all (fun X => hyperClass2.all fun Y => (X ∩ Y).card % 2 == 1) = true ∧
-    hyperClass1.all (fun X => hyperClass2.all fun Y => (X ∩ Y).card % 2 == 1) = true :=
-  Certificates.certificate2028.2.2.1
-
-theorem delta_facts : (∀ x, ofTable21 deltaInvTab (ofTable21 deltaTab x) = x) ∧
-    (∀ x, ofTable21 deltaTab (ofTable21 deltaInvTab x) = x) ∧
-    (∀ a : Fin 21, ∃ b : Fin 21, (projLine a).image (ofTable21 deltaTab) = projLine b) ∧
-    hyperClass0.all (fun X => hyperClass1.contains (X.image (ofTable21 deltaTab))) = true ∧
-    hyperClass1.all (fun X => hyperClass2.contains (X.image (ofTable21 deltaTab))) = true ∧
-    hyperClass2.all (fun X => hyperClass0.contains (X.image (ofTable21 deltaTab))) = true :=
-  Certificates.certificate2028.2.2.2
-
 theorem nc3_iff (x y z : Fin 21) :
     nc3 x y z = true ↔ ∀ a, ¬(x ∈ projLine a ∧ y ∈ projLine a ∧ z ∈ projLine a) := by
   rw [nc3, List.all_eq_true]
   simp only [List.mem_finRange, true_implies, Bool.not_eq_true', Bool.and_eq_false_iff,
-    lineMasks_spec, decide_eq_false_iff_not]
+    CertificateChecks.Batch2028.lineMasks_spec_0, decide_eq_false_iff_not]
   constructor
   · intro h a ⟨hx, hy, hz⟩
     rcases h a with (h | h) | h <;> contradiction
@@ -93,7 +71,7 @@ theorem mem_allHyper {X : Finset (Fin 21)} (hX : IsSixArc X) : X ∈ allHyper :=
       fin_cases i <;> simp [f]
     · rintro (h | h | h | h | h | h) <;> exact ⟨_, h.symm⟩
   rw [hX']
-  exact arcs_listed _ _ (hlt 0 1 (by decide)) _ (hlt 1 2 (by decide))
+  exact CertificateChecks.Batch2028.arcs_listed_1 _ _ (hlt 0 1 (by decide)) _ (hlt 1 2 (by decide))
     (hnc 0 1 2 (by decide) (by decide) (by decide)) _ (hlt 2 3 (by decide))
     (hnc 0 1 3 (by decide) (by decide) (by decide)) (hnc 0 2 3 (by decide) (by decide) (by decide))
     (hnc 1 2 3 (by decide) (by decide) (by decide)) _ (hlt 3 4 (by decide))
@@ -120,7 +98,7 @@ theorem mem_hyperClasses {X : Finset (Fin 21)} (hX : IsSixArc X) : ∃ i, X ∈ 
 
 theorem card_inter_odd {i j : Fin 3} (hij : i ≠ j) {X Y : Finset (Fin 21)} (hX : X ∈ hyperClass i)
     (hY : Y ∈ hyperClass j) : (X ∩ Y).card % 2 = 1 := by
-  obtain ⟨-, -, -, -, h01, h02, h12⟩ := class_facts
+  obtain ⟨-, -, -, -, h01, h02, h12⟩ := CertificateChecks.Batch2028.class_facts_2
   have key : ∀ {L L' : List (Finset (Fin 21))},
       L.all (fun X => L'.all fun Y => (X ∩ Y).card % 2 == 1) = true →
       ∀ X ∈ L, ∀ Y ∈ L', (X ∩ Y).card % 2 = 1 := by
@@ -139,14 +117,14 @@ theorem card_inter_odd {i j : Fin 3} (hij : i ≠ j) {X Y : Finset (Fin 21)} (hX
   · exact absurd rfl hij
 
 theorem length_hyperClass (i : Fin 3) : (hyperClass i).length = 56 := by
-  obtain ⟨h0, h1, h2, -⟩ := class_facts
+  obtain ⟨h0, h1, h2, -⟩ := CertificateChecks.Batch2028.class_facts_2
   fin_cases i
   · exact h0
   · exact h1
   · exact h2
 
 theorem nodup_hyperClass (i : Fin 3) : (hyperClass i).Nodup := by
-  have h := class_facts.2.2.2.1
+  have h := CertificateChecks.Batch2028.class_facts_2.2.2.2.1
   simp only [allHyper, List.nodup_append] at h
   fin_cases i
   · exact h.1.1
@@ -156,20 +134,20 @@ theorem nodup_hyperClass (i : Fin 3) : (hyperClass i).Nodup := by
 @[expose] def deltaPerm : Equiv.Perm (Fin 21) where
   toFun := ofTable21 deltaTab
   invFun := ofTable21 deltaInvTab
-  left_inv := delta_facts.1
-  right_inv := delta_facts.2.1
+  left_inv := CertificateChecks.Batch2028.delta_facts_3.1
+  right_inv := CertificateChecks.Batch2028.delta_facts_3.2.1
 
 theorem deltaPerm_mem_lineAut : deltaPerm ∈ lineAut := by
   rw [mem_lineAut]
   intro a
-  obtain ⟨b, hb⟩ := delta_facts.2.2.1 a
+  obtain ⟨b, hb⟩ := CertificateChecks.Batch2028.delta_facts_3.2.2.1 a
   refine ⟨b, ?_⟩
   rw [Finset.map_eq_image]
   exact hb
 
 theorem map_delta_class (i : Fin 3) {X : Finset (Fin 21)} (hX : X ∈ hyperClass i) :
     X.map deltaPerm.toEmbedding ∈ hyperClass (i + 1) := by
-  obtain ⟨-, -, -, h0, h1, h2⟩ := delta_facts
+  obtain ⟨-, -, -, h0, h1, h2⟩ := CertificateChecks.Batch2028.delta_facts_3
   rw [Finset.map_eq_image]
   have key : ∀ {L L' : List (Finset (Fin 21))},
       L.all (fun X => L'.contains (X.image (ofTable21 deltaTab))) = true →

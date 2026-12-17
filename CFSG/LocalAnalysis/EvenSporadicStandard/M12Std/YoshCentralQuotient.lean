@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshInput
 import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshBurnside
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -69,15 +70,6 @@ theorem center_quotient_eq_bot_of_commutators_mem_center {C : Type*} [Group C]
   rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact hxy.symm
 
-theorem eq_top_of_isPGroup_quotient_of_isPerfect {K : Type*} [Group K] [Finite K]
-    [Group.IsPerfect K] (N : Subgroup K) [N.Normal] (hN : IsPGroup 2 (K ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Subsingleton (K ⧸ N) := by
-    by_contra hns
-    have : Nontrivial (K ⧸ N) := not_subsingleton_iff_nontrivial.1 hns
-    exact Group.IsPerfect.not_isNilpotent (K ⧸ N) hN.isNilpotent
-  exact eq_top_iff.2 fun k _ => (QuotientGroup.eq_one_iff k).1 (Subsingleton.elim _ _)
-
 theorem odd_normal_quotient_eq_bot_of_central_order_two {C : Type*} [Group C] [Finite C]
     (Z : Subgroup C) [Z.Normal] (hZc : ∀ z ∈ Z, ∀ g : C, z * g = g * z) (hZ2 : Nat.card Z = 2)
     (hO : ∀ Q : Subgroup C, Q.Normal → Odd (Nat.card Q) → Q = ⊥)
@@ -104,7 +96,7 @@ theorem odd_normal_quotient_eq_bot_of_central_order_two {C : Type*} [Group C] [F
       _ = Nat.card (C ⧸ Z) * Nat.card Z := h3.symm
       _ = 2 * Nat.card Qbar * Qbar.index := by rw [← h2, hZ2]; ring
   have hfac : (Nat.card Q).factorization 2 = 1 := by
-    rw [hQcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hQcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd, add_zero]
     rintro ⟨j, hj⟩
     obtain ⟨k, hk⟩ := hodd
@@ -137,7 +129,7 @@ theorem fusionSimple_quotient {C : Type} [Group C] [Finite C]
   exact ⟨fun Qbar _ hodd => odd_normal_quotient_eq_bot_of_central_order_two (Subgroup.center C)
       (fun z hz g => (Subgroup.mem_center_iff.1 hz g).symm) hZ2 hO Qbar hodd,
     center_quotient_eq_bot_of_commutators_mem_center hZZ,
-    fun N _ hN => eq_top_of_isPGroup_quotient_of_isPerfect N hN⟩
+    fun N _ hN => eq_top_of_isPGroup_quot N hN⟩
 
 theorem exists_normal_isPGroup_of_commutators_mem_pair {C : Type*} [Group C] [Finite C] (c : C)
     (hc : c ∈ Subgroup.center C) (hc2 : c * c = 1) (hc1 : c ≠ 1)

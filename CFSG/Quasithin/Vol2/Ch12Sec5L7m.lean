@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5Odd
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,10 +89,8 @@ theorem uni_eq_ub {c : W10} (h0 : c 0 = 0) (h1 : c 1 = 0) (h2 : c 2 = 0) (h4 : c
   ext i j
   fin_cases i <;> fin_cases j <;> simp [uni, ub, h0, h1, h2, h4, h5, h7]
 
-theorem add_self_two : ∀ x : ZMod 2, x + x = 0 := by decide
-
 theorem ub_sq (b : Fin 4 → ZMod 2) : ub b * ub b = 1 := by
-  rw [ub_mul, show b + b = 0 from funext fun i => add_self_two (b i), ub_zero]
+  rw [ub_mul, show b + b = 0 from funext fun i => two_add_self (b i), ub_zero]
 
 theorem det_ub (b : Fin 4 → ZMod 2) : (ub b).det = 1 :=
   S125Odd.det_eq_one_of_pow (n := 2) (by norm_num) (by rw [pow_two, ub_sq])
@@ -201,11 +200,6 @@ theorem exists_ker {E : Subgroup SL5} (f g : SL5 → ZMod 2)
     have h := congrArg Multiplicative.toAdd (φ.mem_ker.1 hu)
     change (f u, g u) = (0, 0) at h
     exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 theorem sq02 : ∀ a b e : ZMod 2, a + b * e + a = b * e := by decide
 

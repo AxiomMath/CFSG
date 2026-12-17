@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Orbit
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -22,7 +23,7 @@ include hS
 
 theorem conj_t_eq {g : G} (hg : g ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G)) :
     ∃ v, g * t * g⁻¹ = t * ψ v := by
-  obtain ⟨v, h | h⟩ := hS.mem_E_iff.1 ((mem_normalizer_iff.1 hg t).1 t_mem_E)
+  obtain ⟨v, h | h⟩ := hS.mem_E_iff.1 ((mem_normalizer_iff.1 hg t).1 t_mem_sup)
   · exact absurd (h ▸ hS.Q_le_L (hS.rad.ψ_mem v)) (hS.shape.conj_not_mem hS.rad.odd g)
   · exact ⟨v, h⟩
 
@@ -62,7 +63,7 @@ theorem card_normalizer_E [Finite G] :
   exact (card_conj_orbit_mul _ t).symm
 
 theorem c_pow_mem_L {k : ℕ} (hk : k < 4) (h : c ^ k ∈ L) : k = 0 := by
-  have hc : c ∉ L := fun h => hS.shape.c_not_mem (mem_sup_left h)
+  have hc : c ∉ L := fun h => hS.shape.c_not_mem (Subgroup.mem_sup_left h)
   interval_cases k
   · rfl
   · exact absurd (by simpa using h) hc
@@ -73,7 +74,7 @@ theorem c_pow_mem_L {k : ℕ} (hk : k < 4) (h : c ^ k ∈ L) : k = 0 := by
       rw [pow_succ, pow_two, hS.shape.sq, ← hS.shape.c_comm, mul_assoc, hS.shape.mul_self,
         mul_one]
     rw [← h3]
-    exact mul_mem (mem_sup_left h) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem c_mem_NC : c ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) ⊓
     centralizer ({t} : Set G) := ⟨hS.c_mem_normalizer_E, hS.shape.c_mem_centralizer⟩

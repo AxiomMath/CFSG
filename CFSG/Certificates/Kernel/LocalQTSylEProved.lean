@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TightGen
 
 import CFSG.Certificates.Kernel.LocalQTSylProved
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -19,12 +21,9 @@ variable {n : ℕ} (H : Subgroup (Perm (Fin n)))
 private theorem map_codeP (L : List H) :
     L.map (fun x : H => codeP (x : Perm (Fin n))) = L.map (cH H) := rfl
 
-private theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
-  cases y <;> rfl
-
 private theorem sqK_succ (n x a : ℕ) : sqK n x (a + 1) = sqK n (P.mul n x x) a := by
   have : sqK n x (a + 1) = letN (P.mul n x x) (fun y => sqK n y a) := rfl
-  rw [this, letN_eq]
+  rw [this, CM.letN_eq']
 
 private theorem sqK_H {H : Subgroup (Perm (Fin n))} (hn : n ≤ 32) (a : ℕ) :
     ∀ x : H, sqK n (cH H x) a = cH H (x ^ (2 ^ a)) := by
@@ -42,11 +41,11 @@ theorem listSylG_sound' (L G : List H) {LC GC : List ℕ} (a : ℕ)
   rw [map_codeP] at hL hG
   subst hL hG
   unfold sylG2K at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := h
   have hn : n ≤ 32 := Nat.le_of_ble_eq_true h1
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [P.beq_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at h2
+  · rw [beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
     exact h2
   · exact List.Nodup.of_map _ (CFSG.KC.LQT.T2.nodup_of_distinctS h3)
   · rw [CFSG.KC.LQT.S.memL_iff, cH_one, mem_map_cH hn] at h4
@@ -73,11 +72,11 @@ theorem sub_sound' (L E : List H) {LC EC : List ℕ} (a : ℕ)
   rw [map_codeP] at hL hE
   subst hL hE
   unfold subOK at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ := h
   have hn : n ≤ 32 := Nat.le_of_ble_eq_true h1
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [P.beq_iff, CFSG.KC.LQT.S.lenL_eq, List.length_map] at h2
+  · rw [beq_eq_true, Misc.M12Hyp.lenL_eq, List.length_map] at h2
     exact h2
   · exact List.Nodup.of_map _ (CFSG.KC.LQT.T2.nodup_of_distinctS h3)
   · rw [CFSG.KC.LQT.S.memL_iff, cH_one, mem_map_cH hn] at h4
@@ -99,12 +98,12 @@ theorem heavy_sound' (L E : List H) {LC EC : List ℕ} (m c : ℕ) (hn : n ≤ 3
   rw [map_codeP] at hL hE
   subst hL hE
   unfold lenIs heavyK at h
-  rw [P.beq_iff, lenK_eq, invK_eq hn, CFSG.KC.LQT.T2.filtL_eqT, List.filter_map,
+  rw [beq_eq_true, Cov.Eqns.lenK_eq, invK_eq hn, CFSG.KC.LQT.T2.filtL_eqT, List.filter_map,
     List.length_map] at h
   rw [← h, heavyList, List.filter_filter]
   congr 1
   refine List.filter_congr fun x _ => ?_
-  rw [Function.comp_apply, CFSG.KC.LQT.T2.filtL_eqT, List.filter_map, CFSG.KC.LQT.S.lenL_eq,
+  rw [Function.comp_apply, CFSG.KC.LQT.T2.filtL_eqT, List.filter_map, Misc.M12Hyp.lenL_eq,
     List.length_map]
   have hf : ((invG L).filter ((fun y => andB (notB (Nat.beq y (cH H x))) (P.comm n (cH H x) y)) ∘
       cH H)) = (invG L).filter fun y => decide (y ≠ x ∧ x * y = y * x) := by

@@ -13,15 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem not_muIsoZ2_of_muIsoS3 {Ω : Set (Subgroup G)} {W : Subgroup G} (h3 : MuIsoS3 Ω W) :
-    ¬ MuIsoZ2 Ω W := by
-  rintro ⟨e2⟩
-  obtain ⟨e3⟩ := h3
-  have h := (Nat.card_congr e2.toEquiv).symm.trans (Nat.card_congr e3.toEquiv)
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_perm, Nat.card_fin] at h
-  norm_num [Nat.factorial] at h
-
 theorem not_allTypeTwo_of_muIsoS3 [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K : Subgroup G}
     {S : Sylow 2 G} {R : Subgroup G} {z : G} (hstd : Std6 p f Ω K S R z) {W : Subgroup G}
     (hW : W ∈ WSet Ω) (hS3 : MuIsoS3 Ω W) : ¬ AllTypeTwo K z := by

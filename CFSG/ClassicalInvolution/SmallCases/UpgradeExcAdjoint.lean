@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsOrthogonal
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalCentral
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLang
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -102,16 +104,16 @@ theorem card_eq_of_isClassicalMember_e6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hθ := e6Isogeny_surjective K
   have hker : (e6Isogeny K).ker ≤ Subgroup.center _ :=
     ker_le_center_of_isQuasisimple hqs (e6Isogeny_ne_one K)
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_odd_card hK)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hK)
   have hz : e6Isogeny K z ≠ 1 := by
     intro h1
     have hzc : z ∈ Subgroup.center _ := hker (MonoidHom.mem_ker.2 h1)
     obtain ⟨y₁, y₂, hy₁, hy₂, hne⟩ := ModelFacts.exists_two_involutions_minGroup e6Data_valid K h2
       (i := ⟨0, by decide⟩) (j := ⟨1, by decide⟩) (by simp)
     by_cases h' : y₁ = z
-    · exact ModelFacts.false_of_isClassicalMember_of_central (ModelFacts.open_isQuasisimple hqs)
+    · exact ModelFacts.false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs)
         hodd h hzc hy₂ (fun h'' => hne (h'.trans h''.symm))
-    · exact ModelFacts.false_of_isClassicalMember_of_central (ModelFacts.open_isQuasisimple hqs)
+    · exact ModelFacts.false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs)
         hodd h hzc hy₁ h'
   have hL' := ModelFacts.isClassicalMember_map_central (e6Isogeny K) hθ hker hodd h hz
   exact card_eq_of_isClassicalMember_adjoint (τ := .E6) (Or.inr (Or.inr (Or.inl rfl))) hp2 hq hK

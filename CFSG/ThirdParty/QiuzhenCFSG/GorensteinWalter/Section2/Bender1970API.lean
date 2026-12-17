@@ -6,6 +6,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Data.Nat.PrimeFin
 
 namespace CFSG
 end CFSG
@@ -69,88 +71,8 @@ public def pResidualOf {G : Type u} [Group G] [Finite G] (H : Subgroup G) (p : �
 
 /-! ## Private machinery for the `O_q`/`O_π` API proofs -/
 
-/-- If all prime divisors of `n` equal `p`, then `n` is a power of `p`. -/
-private lemma exists_pow_of_primeFactors_subset_singleton {n : ℕ} (hn : n ≠ 0) {p : ℕ}
-    (hp : ∀ r : ℕ, r ∈ n.primeFactors → r = p) : ∃ k : ℕ, n = p ^ k := by
-  let S : Finset ℕ := n.primeFactors
-  have hmain : n = (p ^ n.factorization p) ^ S.card := by
-    calc
-      n = ∏ r ∈ S, r ^ n.factorization r := by
-        simpa [S] using (Nat.prod_primeFactors_pow_factorization hn)
-      _ = ∏ r ∈ S, p ^ n.factorization p := by
-        apply Finset.prod_congr rfl
-        intro r hr
-        have hrp : r = p := hp r hr
-        simp [hrp]
-      _ = (p ^ n.factorization p) ^ S.card := by
-        simp
-  exact ⟨n.factorization p * S.card, by
-    rw [pow_mul]
-    exact hmain⟩
-
-/-- The pointwise product of a normal subgroup with any subgroup is their join. -/
-private lemma mul_eq_sup_of_normal {G : Type u} [Group G] (A B : Subgroup G)
-    (hA : A.Normal) : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) := by
-  apply le_antisymm
-  · intro x hx
-    change x ∈ A ⊔ B at hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction'' ?_ ?_ ?_ ?_ hx
-    · intro y hy
-      rcases hy with hyA | hyB
-      · exact Set.mem_mul.mpr ⟨y, hyA, 1, B.one_mem, mul_one y⟩
-      · exact Set.mem_mul.mpr ⟨1, A.one_mem, y, hyB, one_mul y⟩
-    · intro x hx
-      rcases hx with hxA | hxB
-      · exact Set.mem_mul.mpr ⟨x⁻¹, A.inv_mem hxA, 1, B.one_mem, mul_one x⁻¹⟩
-      · exact Set.mem_mul.mpr ⟨1, A.one_mem, x⁻¹, B.inv_mem hxB, one_mul x⁻¹⟩
-    · exact Set.mem_mul.mpr ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-    · intro a b hx hy ha hb
-      rcases (Set.mem_mul).1 ha with ⟨a₁, ha₁, b₁, hb₁, rfl⟩
-      rcases (Set.mem_mul).1 hb with ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-      refine Set.mem_mul.mpr ⟨a₁ * (b₁ * a₂ * b₁⁻¹), ?_, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-      · exact A.mul_mem ha₁ (hA.conj_mem a₂ ha₂ b₁)
-      · group
-  · intro x hx
-    rcases (Set.mem_mul).1 hx with ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-/-- The join of a normal subgroup with a subgroup has cardinality dividing the
-product of the cardinalities. -/
-private lemma card_sup_dvd_card_mul {G : Type u} [Group G] [Finite G]
-    (A B : Subgroup G) (hA : A.Normal) :
-    Nat.card (↥(A ⊔ B)) ∣ Nat.card (↥A) * Nat.card (↥B) := by
-  have hset : ((A ⊔ B : Subgroup G) : Set G) = (B : Set G) * (A : Set G) := by
-    have h1 : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-      mul_eq_sup_of_normal A B hA
-    have h2 : (A : Set G) * (B : Set G) = (B : Set G) * (A : Set G) := by
-      apply le_antisymm
-      · intro x hx
-        rcases (Set.mem_mul).1 hx with ⟨a, ha, b, hb, rfl⟩
-        refine Set.mem_mul.mpr ⟨b, hb, b⁻¹ * a * b, by simpa using hA.conj_mem a ha b⁻¹, ?_⟩
-        group
-      · intro x hx
-        rcases (Set.mem_mul).1 hx with ⟨b, hb, a, ha, rfl⟩
-        refine Set.mem_mul.mpr ⟨b * a * b⁻¹, hA.conj_mem a ha b, b, hb, ?_⟩
-        group
-    exact h1.trans h2
-  have h1 : Nat.card ((B : Set G) * (A : Set G)) =
-      Nat.card ↥A * Nat.card ((B : Set G).image (QuotientGroup.mk' A)) :=
-    Subgroup.card_mul_eq_card_subgroup_mul_card_quotient (s := A) (t := (B : Set G))
-  have h2 : Nat.card ((B : Set G).image (QuotientGroup.mk' A)) =
-      Nat.card (B.map (QuotientGroup.mk' A)) := by
-    rfl
-  have h3 : Nat.card (B.map (QuotientGroup.mk' A)) ∣ Nat.card ↥B :=
-    Subgroup.card_map_dvd (f := QuotientGroup.mk' A) (H := B)
-  calc
-    Nat.card (↥(A ⊔ B)) = Nat.card (((A ⊔ B : Subgroup G) : Set G)) := rfl
-    _ = Nat.card ((B : Set G) * (A : Set G)) := by rw [hset]
-    _ = Nat.card ↥A * Nat.card ((B : Set G).image (QuotientGroup.mk' A)) := h1
-    _ = Nat.card ↥A * Nat.card (B.map (QuotientGroup.mk' A)) := by rw [h2]
-    _ ∣ Nat.card ↥A * Nat.card ↥B := Nat.mul_dvd_mul_left (Nat.card ↥A) h3
-
 /-- The set of normal π-subgroups is nonempty. -/
-private lemma normalPiSubgroups_nonempty {G : Type u} [Group G] [Finite G]
+public lemma normalPiSubgroups_nonempty {G : Type u} [Group G] [Finite G]
     (π : Set ℕ) : (normalPiSubgroups (G := G) π).Nonempty := by
   refine ⟨⊥, ?_⟩
   constructor
@@ -160,7 +82,7 @@ private lemma normalPiSubgroups_nonempty {G : Type u} [Group G] [Finite G]
 
 /-- The set of normal π-subgroups is directed: the join of two members is a
 member (normal, and every prime divisor of its order lies in `π`). -/
-private lemma directedOn_normalPiSubgroups {G : Type u} [Group G] [Finite G]
+public lemma directedOn_normalPiSubgroups {G : Type u} [Group G] [Finite G]
     (π : Set ℕ) : DirectedOn (· ≤ ·) (normalPiSubgroups (G := G) π) := by
   intro A hA B hB
   have hA_normal : A.Normal := hA.1
@@ -171,7 +93,7 @@ private lemma directedOn_normalPiSubgroups {G : Type u} [Group G] [Finite G]
     have hqpf : q ∈ (Nat.card (↥(A ⊔ B))).primeFactors := hq
     have hqprime : q.Prime := Nat.prime_of_mem_primeFactors hqpf
     have hdvd : q ∣ Nat.card (↥A) * Nat.card (↥B) :=
-      (Nat.dvd_of_mem_primeFactors hqpf).trans (card_sup_dvd_card_mul A B hA.1)
+      (Nat.dvd_of_mem_primeFactors hqpf).trans (card_sup_dvd_card_mul_local A B hA.1)
     rcases (Nat.Prime.dvd_mul hqprime).mp hdvd with hqA | hqB
     · exact hA.2 q (Nat.mem_primeFactors.mpr ⟨hqprime, hqA, Nat.card_pos.ne'⟩)
     · exact hB.2 q (Nat.mem_primeFactors.mpr ⟨hqprime, hqB, Nat.card_pos.ne'⟩)
@@ -594,5 +516,265 @@ public theorem bender1970_1_1_thompson
   exact centralizes_of_pResidualOf_eq_self_of_coprime_subgroups
     K B p hp hK hKB hcop
 
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `O_π(G)` is normal. -/
+public theorem _root_.CFSG.GorensteinWalter.piCore_normal_local
+    {G : Type u} [Group G] [Finite G] (π : Set ℕ) :
+    (piCore π G).Normal := by
+  refine ⟨?_⟩
+  intro n hn g
+  change n ∈ sSup (normalPiSubgroups (G := G) π) at hn
+  rw [sSup_eq_iSup', Subgroup.iSup_eq_closure] at hn
+  have hgen : ∀ y : G,
+      y ∈ ⋃ N : {N : Subgroup G // N ∈ normalPiSubgroups (G := G) π},
+        (N.1 : Set G) → g * y * g⁻¹ ∈ piCore π G := by
+    intro y hy
+    rcases (Set.mem_iUnion).1 hy with ⟨N, hN⟩
+    have hNnorm : (N : Subgroup G).Normal := N.2.1
+    have hy' : g * y * g⁻¹ ∈ (N : Subgroup G) := hNnorm.conj_mem y hN g
+    exact Subgroup.mem_sSup_of_mem N.2 hy'
+  refine Subgroup.closure_induction'' hgen ?_ ?_ ?_ hn
+  · intro y hy
+    simpa [mul_assoc] using (piCore π G).inv_mem (hgen y hy)
+  · simp
+  · intro a b _ _ ha hb
+    simpa [mul_assoc, mul_left_comm, mul_right_comm] using
+      (piCore π G).mul_mem ha hb
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- A normal `p`-subgroup of `A` lies in `O_p(A)`. -/
+public theorem le_qCoreOf_of_isNormalIn_pGroup
+    {G : Type u} [Group G] [Finite G]
+    (A Q : Subgroup G) (p : ℕ) (hp : p.Prime)
+    (hQA : Q ≤ A) (hQ : IsNormalIn Q A) (hQp : IsPGroup p Q) :
+    Q ≤ qCoreOf A p := by
+  let : Fact p.Prime := ⟨hp⟩
+  have hQsub : Q.subgroupOf A ≤ pCore p (↥A) :=
+    le_sSup ⟨by
+      exact Subgroup.normal_subgroupOf_of_le_normalizer (H := A) (N := Q)
+        (by
+          intro x hx
+          rw [Subgroup.mem_normalizer_iff]
+          intro y
+          constructor
+          · intro hy
+            exact hQ.2 x hx y hy
+          · intro hy
+            have hxinv : x⁻¹ ∈ A := A.inv_mem hx
+            have h := hQ.2 x⁻¹ hxinv (x * y * x⁻¹) hy
+            simpa [mul_assoc] using h), by
+      exact hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQA).symm⟩
+  have hmap := Subgroup.map_mono (f := A.subtype) hQsub
+  have hQmap : (Q.subgroupOf A).map A.subtype = Q :=
+    Subgroup.map_subgroupOf_eq_of_le hQA
+  simpa [qCoreOf, hQmap] using hmap
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `O_p(A) ≤ F(A)`. -/
+public theorem qCoreOf_le_fittingSubgroupOf {G : Type u} [Group G] [Finite G]
+    (A : Subgroup G) (p : ℕ) (hp : p.Prime) : qCoreOf A p ≤ fittingSubgroupOf A := by
+  let : Fact p.Prime := ⟨hp⟩
+  have hle : pCore p (↥A) ≤ fittingSubgroup (↥A) :=
+    pCore_le_fitting (G := ↥A) p
+  exact Subgroup.map_mono (f := A.subtype) hle
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `O^p(H)` is characteristic in `H`. -/
+public theorem pResidualOf_subgroupOf_characteristic
+    {G : Type u} [Group G] [Finite G]
+    (H : Subgroup G) (p : ℕ) :
+    ((pResidualOf H p).subgroupOf H).Characteristic := by
+  classical
+  let family : Set (Subgroup H) :=
+    {N : Subgroup H | N.Normal ∧ ∃ n : ℕ, N.index = p ^ n}
+  have hNres : (pResidualOf H p).subgroupOf H = sInf family := by
+    unfold pResidualOf
+    exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective (sInf family)
+  rw [hNres]
+  rw [Subgroup.characteristic_iff_map_eq]
+  intro e
+  exact pResidual_map_iso (G := H) (H := H) p e
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- If `H / N` is a `p`-group and `N` is normal in `H`, then
+`O^p(H) ≤ N`. -/
+public theorem pResidualOf_le_of_quotient_isPGroup
+    {G : Type u} [Group G] [Finite G]
+    (H N : Subgroup G) (p : ℕ) (hp : p.Prime)
+    (hNle : N ≤ H)
+    (hN : (N.subgroupOf H).Normal)
+    (hQ : IsPGroup p (H ⧸ N.subgroupOf H)) :
+    pResidualOf H p ≤ N := by
+  let : Fact p.Prime := ⟨hp⟩
+  rcases (IsPGroup.iff_card.mp hQ) with ⟨n, hn⟩
+  have hidx : ∃ n : ℕ, (N.subgroupOf H).index = p ^ n := ⟨n, by
+    rw [← hn]
+    exact (Subgroup.index_eq_card (N.subgroupOf H)).symm⟩
+  have hle := pResidualOf_le_of_normal_index H p (N.subgroupOf H) hN hidx
+  simpa [Subgroup.map_subgroupOf_eq_of_le hNle] using hle
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+open CFSG
+open scoped Pointwise commutatorElement BigOperators
+
+/-- For distinct primes, `O_q(A)` centralizes `O_p(A)`. -/
+public theorem qCoreOf_centralizer_of_ne {G : Type u} [Group G] [Finite G]
+    (A : Subgroup G) {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    qCoreOf A q ≤ Subgroup.centralizer ((qCoreOf A p : Subgroup G) : Set G) := by
+  let : Fact p.Prime := ⟨hp⟩
+  let : Fact q.Prime := ⟨hq⟩
+  intro x hx
+  rw [Subgroup.mem_centralizer_iff]
+  intro y hy
+  rcases (Subgroup.mem_map).1 hx with ⟨x₀, hx₀, rfl⟩
+  rcases (Subgroup.mem_map).1 hy with ⟨y₀, hy₀, rfl⟩
+  have hdisj : Disjoint (pCore q (↥A)) (pCore p (↥A)) :=
+    IsPGroup.disjoint_of_ne q p (hne.symm)
+      (pCore q (↥A)) (pCore p (↥A))
+      (pCore_isPGroup (p := q) (G := ↥A)) (pCore_isPGroup (p := p) (G := ↥A))
+  have hcomm₀ : ⁅x₀, y₀⁆ = (1 : ↥A) := by
+    have hmem : ⁅x₀, y₀⁆ ∈ ⁅pCore q (↥A), pCore p (↥A)⁆ :=
+      Subgroup.commutator_mem_commutator hx₀ hy₀
+    have hle : ⁅pCore q (↥A), pCore p (↥A)⁆ ≤
+        pCore q (↥A) ⊓ pCore p (↥A) :=
+      Subgroup.commutator_le_inf (H₁ := pCore q (↥A)) (H₂ := pCore p (↥A))
+    have hinf : (pCore q (↥A) ⊓ pCore p (↥A) : Subgroup (↥A)) = ⊥ := by
+      exact hdisj.eq_bot
+    have : ⁅x₀, y₀⁆ ∈ (⊥ : Subgroup (↥A)) := by
+      rw [← hinf]
+      exact hle hmem
+    simpa using this
+  exact congrArg Subtype.val ((commutatorElement_eq_one_iff_mul_comm.mp hcomm₀).symm)
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- `F(A)` is the join of its `O_q(A)` over the prime divisors of `|A|`. -/
+public theorem fittingSubgroupOf_eq_iSup_qCoreOf {G : Type u} [Group G] [Finite G]
+    (A : Subgroup G) :
+    fittingSubgroupOf A =
+      ⨆ q : (Nat.card (↥A)).primeFactors.attach, qCoreOf A q.1.1 := by
+  unfold fittingSubgroupOf qCoreOf
+  rw [fitting_eq_sup_pCore, Subgroup.map_iSup]
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.GorensteinWalter
+universe u
+open CFSG
+open scoped Pointwise commutatorElement BigOperators
+set_option maxHeartbeats 400000
+
+/-- Bender 1.1(iv), normal case: a `p`-group acting on a solvable `p'`-group
+centralizes it once it centralizes a normal subgroup whose centralizer is
+self-centralizing.  This is the Lean copy of Gagen's Lemma 2.2 normal case. -/
+public theorem centralizes_of_normal_selfCentralizing_coprime_local
+    {G : Type u} [Group G] [Finite G]
+    (P K K₁ : Subgroup G)
+    (hPK : P ≤ Subgroup.normalizer (K : Set G))
+    (hK1_le_K : K₁ ≤ K)
+    (hK1N : (K₁.subgroupOf K).Normal)
+    (hPK₁ : P ≤ Subgroup.centralizer (K₁ : Set G))
+    (hself : K ⊓ Subgroup.centralizer (K₁ : Set G) ≤ K₁)
+    (hcop : Nat.Coprime (Nat.card P) (Nat.card K))
+    (hsolv : Group.IsSolvable K) :
+    P ≤ Subgroup.centralizer (K : Set G) := by
+  classical
+  have h1 : ⁅⁅P, K₁⁆, K⁆ = ⊥ := by
+    have hPK1_bot : ⁅P, K₁⁆ = ⊥ :=
+      (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hPK₁
+    simp [hPK1_bot]
+  have hK1K_le : ⁅K₁, K⁆ ≤ K₁ := by
+    exact (Subgroup.le_normalizer_iff_commutator_le_left (H := K) (K := K₁)).1
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer hK1_le_K).1 hK1N)
+  have hK1P_bot : ⁅K₁, P⁆ = ⊥ := by
+    rw [Subgroup.commutator_comm]
+    exact (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr hPK₁
+  have h2 : ⁅⁅K₁, K⁆, P⁆ = ⊥ := by
+    apply le_bot_iff.mp
+    exact (Subgroup.commutator_mono hK1K_le le_rfl).trans (by simp [hK1P_bot])
+  have hKPK1_bot : ⁅⁅K, P⁆, K₁⁆ = ⊥ :=
+    Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := K) (H₂ := P) (H₃ := K₁) h1 h2
+  have hKP_le_K : ⁅K, P⁆ ≤ K := (Subgroup.le_normalizer_iff_commutator_le_left).1 hPK
+  have hKP_cent : ⁅K, P⁆ ≤ Subgroup.centralizer (K₁ : Set G) :=
+    (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hKPK1_bot
+  have hKP_le_K1 : ⁅K, P⁆ ≤ K₁ := (le_inf hKP_le_K hKP_cent).trans hself
+  have hKPP_bot : ⁅⁅K, P⁆, P⁆ = ⊥ := by
+    apply le_bot_iff.mp
+    exact (Subgroup.commutator_mono hKP_le_K1 le_rfl).trans (by simp [hK1P_bot])
+  let : P.Normalizes K := ⟨hPK⟩
+  let : MulDistribMulAction (↥P) (↥K) :=
+    Subgroup.conjMulDistribMulActionOfLeNormalizer P K hPK
+  let C : Subgroup (↥K) := commutatorAction (A := ↥P) (G := ↥K)
+  have hCmap : C.map K.subtype = ⁅K, P⁆ := by
+    simpa [C] using (commutatorAction_subgroup_conj_map_eq_commutator K P hPK)
+  have hcomm₂_map_le :
+      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype ≤ ⁅⁅K, P⁆, P⁆ := by
+    let S : Set (↥K) := {x : ↥K | ∃ a : ↥P, ∃ g : ↥K, g ∈ C ∧ x = g⁻¹ * (a • g)}
+    calc
+      (commutatorAction₂ (A := ↥P) (G := ↥K)).map K.subtype = (Subgroup.closure S).map K.subtype := by
+        rfl
+      _ = Subgroup.closure (K.subtype '' S) := by
+        simpa using (MonoidHom.map_closure (f := K.subtype) S)
+      _ ≤ ⁅⁅K, P⁆, P⁆ := by
+        refine (Subgroup.closure_le (K := ⁅⁅K, P⁆, P⁆)).2 ?_
+        rintro _ ⟨y, hy, rfl⟩
+        rcases hy with ⟨a, g, hgC, rfl⟩
+        have hgKP : (g : G) ∈ ⁅K, P⁆ := by
+          rw [← hCmap]
+          exact Subgroup.mem_map_of_mem K.subtype hgC
+        have hgen : ⁅((g : ↥K) : G)⁻¹, (a : G)⁆ ∈ ⁅⁅K, P⁆, P⁆ :=
+          Subgroup.commutator_mem_commutator (H₁ := ⁅K, P⁆) (H₂ := P)
+            (Subgroup.inv_mem (H := ⁅K, P⁆) hgKP) a.2
+        simpa [commutatorElement_def,
+          Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, mul_assoc] using hgen
+  have hcomm₂_bot : commutatorAction₂ (A := ↥P) (G := ↥K) = ⊥ := by
+    apply (Subgroup.map_eq_bot_iff_of_injective
+      (H := commutatorAction₂ (A := ↥P) (G := ↥K)) (f := K.subtype) K.subtype_injective).1
+    exact le_antisymm (hcomm₂_map_le.trans (by simp [hKPP_bot])) bot_le
+  have htriv : ActsTrivially (A := ↥P) (G := ↥K) :=
+    actsTrivially_of_commutatorAction₂_eq_bot_of_solvable_coprime
+      (G := ↥K) (A := ↥P) hsolv hcop hcomm₂_bot
+  intro p hp
+  rw [Subgroup.mem_centralizer_iff]
+  intro k hk
+  let a : ↥P := ⟨p, hp⟩
+  let kK : ↥K := ⟨k, hk⟩
+  have htrivK : a • kK = kK := htriv a kK
+  have hsmulK : ↑(a • kK) = p * k * p⁻¹ := by
+    simp [a, kK]
+  have hconj : p * k * p⁻¹ = k :=
+    hsmulK.trans (congrArg Subtype.val htrivK)
+  calc
+    k * p = (p * k * p⁻¹) * p := by rw [hconj]
+    _ = p * k := by group
 
 end CFSG.GorensteinWalter

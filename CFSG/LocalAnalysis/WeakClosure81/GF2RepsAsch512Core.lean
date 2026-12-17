@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512Gen
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch513
 public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -49,7 +51,7 @@ theorem isSolvable_relPPrimeCore_three {H : Subgroup G} (hK : CFSG.Open.IsKGroup
   have := hs
   have : IsSimpleGroup L := eL.symm.isSimpleGroup
   have hnabM : ∃ x y : ↥M ⧸ N.subgroupOf M, x * y ≠ y * x :=
-    CFSG.KCore.nonabelian_of_mulEquiv eL hnab
+    nonabelian_of_mulEquiv eL hnab
   obtain ⟨i, ⟨ei⟩⟩ := hK M N hle hs hnabM
   have hcat : CFSG.Assembly.InCatalog L := ⟨i, ⟨eL.symm.trans ei⟩⟩
   have h3 : ¬ 3 ∣ Nat.card L := fun h3 =>

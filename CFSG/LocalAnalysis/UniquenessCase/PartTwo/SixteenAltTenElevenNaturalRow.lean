@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTwoLn
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactAutAlt
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeSection
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTwoCommon
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
@@ -50,7 +51,7 @@ theorem s16nt_concl163F_of_natural_alt_ten_eleven
           Nat.card (MulAut (alternatingGroup (Fin n))) :=
           Nat.card_congr (MulAut.congr eA).toEquiv
       _ = n.factorial :=
-          CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_eq_factorial
+          OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup
             n (by omega) (by omega)
   have hMfac : Nat.card ↥(Mbar D.M V₀ V hV) ∣ n.factorial := by
     rwa [hcardAut] at hEmbedCard

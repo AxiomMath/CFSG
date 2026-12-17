@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A6S1355
 public import CFSG.Quasithin.Background.F8G2
 public import CFSG.Quasithin.H13.A6S4Reduced
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -59,20 +62,6 @@ instance (σ : Perm (Fin 6)) : Decidable (SpanMod σ) := by unfold SpanMod; infe
 
 theorem fpf_of : ∀ σ : Perm (Fin 6), StabW2 σ → σ ^ 45 = 1 → MovesW2 σ → FPF σ ∧ SpanMod σ := by
   decide +kernel
-
-theorem pow_45_of_odd {σ : Perm (Fin 6)} {m : ℕ} (hm : Odd m) (h : σ ^ m = 1) : σ ^ 45 = 1 := by
-  rw [← orderOf_dvd_iff_pow_eq_one]
-  have h1 : orderOf σ ∣ m := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf σ ∣ 2 ^ 4 * 45 := by
-    have := orderOf_dvd_card (x := σ)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  have hcop : (orderOf σ).Coprime (2 ^ 4) :=
-    Nat.Coprime.pow_right 4 (Nat.coprime_two_right.2 (Odd.of_dvd_nat hm h1))
-  exact hcop.dvd_of_dvd_mul_left h2
-
-theorem orderOf_c3 : orderOf (swap (0 : Fin 3) 1 * swap 1 2) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime (by decide) (by decide)
 
 namespace Setting4
 
@@ -190,7 +179,7 @@ theorem exists_X2_elem (h13315 : Stmt13_3_15) :
       rw [← QuotientGroup.mk_pow, h, map_one]
     rw [map_pow, hy, MulEquiv.apply_symm_apply] at h1
     have h2 := orderOf_dvd_of_pow_eq_one h1
-    rw [orderOf_c3] at h2
+    rw [orderOf_cycle_three] at h2
     have h3 := Nat.prime_three.dvd_of_dvd_pow h2
     omega
   refine ⟨((y ^ (2 ^ a) : ↥I₂) : G), ?_, ⟨m, hm, by simpa using congrArg Subtype.val hym⟩,
@@ -201,7 +190,7 @@ theorem exists_X2_elem (h13315 : Stmt13_3_15) :
     have : ((y ^ (2 ^ a) : ↥I₂) : G) ∈ pCoreOf 2 I₂ := by
       rw [← h3]
       exact ⟨(y ^ (2 ^ a)).2, hC⟩
-    exact (mem_pCore_iff _).2 this
+    exact (szN4_mem_pCore_iff _).2 this
 
 theorem NV2_le_NX2 (h13315 : Stmt13_3_15) :
     Subgroup.normalizer (S.V2 : Set G) ≤ Subgroup.normalizer (S.X2 : Set G) := by
@@ -267,7 +256,7 @@ theorem almostSpecialHyp_V2 (h13315 : Stmt13_3_15) :
     · exact Or.inl (le_antisymm hW h1)
     right
     refine le_antisymm h2 fun v hv => ?_
-    obtain ⟨w, hwW, hwV2⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+    obtain ⟨w, hwW, hwV2⟩ := not_le_iff_exists_mem_notMem.1 hW
     have hwV : w ∈ V := h2 hwW
     obtain ⟨x, hxX, ⟨m, hm, hxm⟩, hxC, hxN⟩ := S.exists_X2_elem h13315
     have hxL2 : x ∈ S.L2 := S.X2_le_L2 hxX
@@ -320,7 +309,7 @@ theorem V_le_pCoreOf_G2 (h13315 : Stmt13_3_15) :
   have hvU : v ∈ conjClosure V (Subgroup.normalizer (S.V2 : Set G)) := le_conjClosure _ _ hv
   have hQ : tmk S.V2 ⟨v, hcc hvU⟩ ∈
       tildeOf S.V2 (pCoreOf 2 (Subgroup.normalizer (S.V2 : Set G))) :=
-    omegaOneCenterOf_le _ ((secImg_le_iff.1 hU) ⟨v, hcc hvU⟩ hvU)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hU) ⟨v, hcc hvU⟩ hvU)
   exact (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 hQ
 
 theorem comm_mem_V2 (h13315 : Stmt13_3_15) {u u' : G}
@@ -334,7 +323,7 @@ theorem comm_mem_V2 (h13315 : Stmt13_3_15) {u u' : G}
       tmk S.V2 ⟨u, hcc hu⟩ ∈
         omegaOneCenterOf (tildeOf S.V2 (pCoreOf 2 (Subgroup.normalizer (S.V2 : Set G)))) :=
     fun u hu => (secImg_le_iff.1 hU) ⟨u, hcc hu⟩ hu
-  have hyQ := omegaOneCenterOf_le _ (hmemY u' hu')
+  have hyQ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmemY u' hu')
   have hxy := (mem_centralizer_of_mem_omegaOneCenterOf (hmemY u hu) hyQ).symm
   exact commutator_mem_of_secMk_commute hxy
 
@@ -376,7 +365,7 @@ theorem lemma13_5_6_three (hNS : ¬ LieModel G .PSp 3 2 1) (h1356two : Input1356
     refine F7.mem_normalizer_of_conj_le e.le ?_
     rw [← e, conjSub_conjSub_inv, e]
   have hVk : conjSub g⁻¹ V = conjSub (l⁻¹ * g)⁻¹ V := by
-    rw [mul_inv_rev, inv_inv, conjSub_mul, A5.conjSub_self_of_mem (S.frame.L_le hlL)]
+    rw [mul_inv_rev, inv_inv, conjSub_mul, zl_conjSub_eq (S.frame.L_le hlL)]
   rw [hVk]
   set k := l⁻¹ * g
   set U := conjClosure V (Subgroup.normalizer (S.V2 : Set G))

@@ -64,7 +64,7 @@ theorem card_Msec : Nat.card (Msec m) = 16 := by
   rw [← m.card_U]
   exact (Nat.card_congr (φeq m).toEquiv).symm
 
-theorem exp_Msec : ∀ x : Msec m, x ^ 2 = 1 := sec_sq_eq_one (fun v => IntMod.sq_eq_one v) _ _
+theorem exp_Msec : ∀ x : Msec m, x ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' (fun v => IntMod.sq_eq_one v) _ _
 
 end Module
 

@@ -68,13 +68,13 @@ theorem card_modEq_filter_fix {H : Type*} [DecidableEq H] (p : ℕ) [hp : Fact p
     ext x
     rw [hiter p x, hper]
     rfl
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) hσ
-  have h2 : σ.supportᶜ.card = (S.filter (fun x => f x = x)).card := by
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) hσ
+  have h2 : σ.supportFinsetᶜ.card = (S.filter (fun x => f x = x)).card := by
     apply Finset.card_bij (fun a _ => a.1)
     · intro a ha
       have hfix : σ a = a := by
         have h := ha
-        rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at h
+        rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at h
         exact h
       rw [Finset.mem_filter]
       exact ⟨a.2, congrArg Subtype.val hfix⟩
@@ -83,7 +83,7 @@ theorem card_modEq_filter_fix {H : Type*} [DecidableEq H] (p : ℕ) [hp : Fact p
     · intro b hb
       obtain ⟨hbS, hfb⟩ := Finset.mem_filter.mp hb
       refine ⟨⟨b, hbS⟩, ?_, rfl⟩
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       exact Subtype.ext hfb
   rw [Fintype.card_coe, h2] at h1
   exact h1.symm

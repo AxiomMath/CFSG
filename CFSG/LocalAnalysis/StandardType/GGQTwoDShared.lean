@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.StandardType.GGNSJoinRankOneOfRk1
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneCard
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim
 import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -108,7 +110,7 @@ theorem qtwoSystem_of_local {m : ℕ} {H : Subgroup G} {U : Fin m → Subgroup G
     QTwoWeakPhanSystemD (GaloisField 2 2) m H U W := by
   refine
     { card_four := natCard_galoisField_two_two
-      hlab := fun i j h => ggCoxeterMatrixD_two_or_three i j h
+      hlab := fun i j h => ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced i j h
       iso := hiso
       symm := hsymm
       join := hjoin
@@ -169,7 +171,7 @@ theorem qtwo_rankOne_six_of_rk1 (hRk1 : GGSecFiveRk1PhanInput) {G : Type} [Group
     ggRankOneIn_sl2_of_rk1 hRk1 hcfg hns hpres h3 (Or.inl rfl) hrA hr
   have := hchar
   have hcard : Nat.card F * (Nat.card F ^ 2 - 1) = 6 := by
-    rw [← h6, ← hθrange, ← ggSL2_card F]
+    rw [← h6, ← hθrange, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F]
     exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv
   have hq : Nat.card F = 2 := by
     have := Fintype.ofFinite F

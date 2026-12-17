@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.VecKOrbit
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.List.Control
+import CFSG.Init.GetElem
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_6
 
 public section
 
@@ -13,9 +16,6 @@ namespace CFSG.KS.SporSch.VOrb
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.M24 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Th.Native CFSG.KS.Raw
-
-theorem ptK_lt (T : Nat → Nat) (k : Nat) : ptK T k < 2 ^ 24 :=
-  lt_of_le_of_lt (Nat.and_le_right (n := recK T k) (m := 16777215)) (by norm_num)
 
 theorem iaK_le (T : Nat → Nat) (k : Nat) : iaK T k ≤ 131071 :=
   Nat.and_le_right
@@ -26,7 +26,7 @@ theorem ibK_le (T : Nat → Nat) (k : Nat) : ibK T k ≤ 131071 :=
 theorem imgStep_ok {T : Nat → Nat} {w i c : Nat} (h : imgStep T w i c < failC) :
     i ≤ c ∧ ptK T i = w ∧ imgStep T w i c = if i = c then c + 1 else c := by
   unfold imgStep at h ⊢
-  simp only [Orb.nIf_eq, Orb.bAnd_eq, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h ⊢
+  simp only [KC.SlpM.chk_nIf, Orb.bAnd_eq, Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h ⊢
   by_cases h1 : i ≤ c ∧ ptK T i = w
   · rw [ite_eq_left h1]
     refine ⟨h1.1, h1.2, ?_⟩
@@ -39,12 +39,12 @@ theorem imgStep_ok {T : Nat → Nat} {w i c : Nat} (h : imgStep T w i c < failC)
 theorem bfsStep_fail {A B : Nat} {T : Nat → Nat} {n h c : Nat} (hc : ¬ c < failC) :
     bfsStep A B T n h c = failC := by
   unfold bfsStep
-  simp only [Orb.nIf_eq, Nat.blt_eq, hc, ite_false]
+  simp only [KC.SlpM.chk_nIf, Nat.blt_eq, hc, ite_false]
 
 theorem bfsStep_high {A B : Nat} {T : Nat → Nat} {n h c : Nat} (hc : c < failC) (hh : ¬ h < n) :
     bfsStep A B T n h c = c := by
   unfold bfsStep
-  simp only [Orb.nIf_eq, Nat.blt_eq, hc, hh, ite_true, ite_false]
+  simp only [KC.SlpM.chk_nIf, Nat.blt_eq, hc, hh, ite_true, ite_false]
 
 theorem bfsStep_ok {A B : Nat} {T : Nat → Nat} {n h c : Nat} (hc : c < failC) (hh : h < n)
     (hr : bfsStep A B T n h c < failC) :
@@ -52,7 +52,7 @@ theorem bfsStep_ok {A B : Nat} {T : Nat → Nat} {n h c : Nat} (hc : c < failC) 
       bfsStep A B T n h c =
         imgStep T (actK B (ptK T h)) (ibK T h) (imgStep T (actK A (ptK T h)) (iaK T h) c) := by
   unfold bfsStep at hr ⊢
-  simp only [Orb.nIf_eq, Nat.blt_eq, hc, hh, ite_true, Orb.strictN_eq] at hr ⊢
+  simp only [KC.SlpM.chk_nIf, Nat.blt_eq, hc, hh, ite_true, QMdlK.strictN_q] at hr ⊢
   by_cases h1 : h < c
   · rw [ite_eq_left h1] at hr ⊢
     by_cases h2 : imgStep T (actK A (ptK T h)) (iaK T h) c < failC
@@ -279,8 +279,8 @@ theorem bsK_succ (T S : Nat → Nat) (v f lo len : Nat) :
       nIf(Nat.blt (ptK T (msK S (Nat.add lo h))) v,
         bsK T S v f (Nat.succ (Nat.add lo h)) (Nat.sub (Nat.sub len h) 1), bsK T S v f lo h))) = _
   have e : Nat.shiftRight len 1 = len / 2 ^ 1 := Nat.shiftRight_eq_div_pow len 1
-  rw [Orb.strictN_eq, e, Nat.pow_one]
-  simp only [Orb.nIf_eq, Nat.beq_eq, Nat.blt_eq, Nat.succ_eq_add_one]
+  rw [QMdlK.strictN_q, e, Nat.pow_one]
+  simp only [KC.SlpM.chk_nIf, Nat.beq_eq, Nat.blt_eq, Nat.succ_eq_add_one]
   rfl
 
 theorem bsK_spec {S T : Nat → Nat} {n : Nat} (v : Nat)
@@ -358,17 +358,6 @@ theorem memK_iff {S T : Nat → Nat} {n NS L : Nat} (hn : n < 131072) (hL : n �
 def pIns (t : Table) (h : Nat) (s : Array Nat × Nat) : Array Nat × Nat :=
   if (ap t h == s.2) = true then (s.1.set! s.2 h, s.2 + 1) else s
 
-theorem forIn_yield_foldl {σ : Type} (g : σ → Nat → σ) (f : Nat → σ → Id (ForInStep σ))
-    (hf : ∀ h s, f h s = pure (.yield (g s h))) :
-    ∀ (l : List Nat) (init : σ), (forIn l init f : Id σ) = pure (l.foldl g init) := by
-  intro l
-  induction l with
-  | nil => intro init; rfl
-  | cons a l ih =>
-    intro init
-    rw [List.forIn_cons, hf, List.foldl_cons]
-    exact ih _
-
 theorem parentsOf_eq (O : VOrbit) (n : Nat) :
     parentsOf O n = ((List.range n).foldl (fun s h => pIns O.beta h (pIns O.alpha h s))
       (Array.replicate n 0, 1)).1 := by
@@ -410,28 +399,12 @@ theorem pIns_inv {t : Table} {h x n c : Nat} {par : Array Nat} (Q : Nat → Nat 
     simp only [hb, Bool.false_eq_true, ite_false, hxe]
     exact ⟨by simp, hsz, hI⟩
 
-theorem arr_get (p : Nat → Nat) {m y : Nat} (hy : y < m) :
-    ((List.range m).map p).toArray[y]! = p y := by
-  rw [getElem!_pos _ y (by simpa using hy)]
-  simp
-
 theorem ap_arr {n : Nat} (f : Nat → Nat) (hf : ∀ i < n, f i < n) (hn : n < 2 ^ 32) {i : Nat}
     (hi : i < n) : ap ((List.range n).map fun h => UInt32.ofNat (f h)).toArray i = f i := by
   unfold ap
   rw [getElem!_pos _ i (by simpa using hi)]
   simp only [List.getElem_toArray, List.getElem_map, List.getElem_range, UInt32.toNat_ofNat']
   exact Nat.mod_eq_of_lt (by have := hf i hi; omega)
-
-theorem allIn_iff' {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i h1 h2
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [Nat.add_sub_cancel' h1] using this
-  · intro h ⟨k, hk⟩ _
-    exact h (lo + k) (by omega) (by omega)
 
 theorem vorbK_sound_proved {A B v₀ n NS L : Nat} {T S C : Nat → Nat}
     (hr : ptK T 0 = v₀) (hn0 : 0 < n) (hn : n < 131072) (hL : n ≤ NS * L)
@@ -500,7 +473,7 @@ theorem vorbK_sound_proved {A B v₀ n NS L : Nat} {T S C : Nat → Nat}
   rw [hr] at hO
   rw [hO]
   have hget : ∀ i < n, ((List.range n).map (ptK T)).toArray[i]! = ptK T i :=
-    fun i hi => arr_get (ptK T) hi
+    fun i hi => arr_get' (ptK T) hi
   have hapA := fun i (hi : i < n) => ap_arr (iaK T) haN (by omega) hi
   have hapB := fun i (hi : i < n) => ap_arr (ibK T) hbN (by omega) hi
   have hsz : ((List.range n).map (ptK T)).toArray.size = n := by simp
@@ -568,7 +541,7 @@ theorem vorbK_sound_proved {A B v₀ n NS L : Nat} {T S C : Nat → Nat}
       obtain ⟨k1, -, k3⟩ := key n (le_refl _)
       rw [k1, hcn] at k3
       unfold connOK
-      rw [allIn_iff']
+      rw [PK.mth_allIn_iff]
       intro j hj1 hj2
       obtain ⟨l1, l2⟩ := k3 j hj1 hj2
       simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq]

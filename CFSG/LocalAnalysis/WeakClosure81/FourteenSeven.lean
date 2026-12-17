@@ -25,34 +25,6 @@ variable {G : Type} [Group G] [Finite G]
     ∀ v ∈ V, v ∉ UOf M V g → ∀ w ∈ V, w ∉ UOf M V g →
       ∃ y ∈ Y, y * v * y⁻¹ * w⁻¹ ∈ UOf M V g
 
-private theorem fixV_ne_bot_of_isPGroup {W : Type*} [CommGroup W] [Finite W]
-    (hW : ∀ w : W, w ^ 2 = 1) [Nontrivial W] {P : Subgroup (MulAut W)}
-    (hP : IsPGroup 2 ↥P) : fixV P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := hP.card_modEq_card_fixedPoints W
-  have hfix : Nat.card (MulAction.fixedPoints ↥P W) = Nat.card (fixV P) := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
-    constructor
-    · intro h x hx
-      exact h ⟨x, hx⟩
-    · intro h x
-      exact h x x.2
-  rw [hfix] at hmod
-  have hW2 : IsPGroup 2 W := fun v => ⟨1, by rw [pow_one]; exact hW v⟩
-  obtain ⟨n, hn⟩ := hW2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne' hn
-  have heven : Nat.card W % 2 = 0 := by
-    rw [hn]
-    exact Nat.mod_eq_zero_of_dvd (dvd_pow_self 2 hn0)
-  intro hbot
-  rw [hbot, Subgroup.card_bot] at hmod
-  have := hmod.symm
-  unfold Nat.ModEq at this
-  omega
-
 omit [Finite G] in
 theorem eq_bot_or_eq_top_of_stable {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hM : M ≤ Subgroup.normalizer (V : Set G)) (hM₀ : M ≤ Subgroup.normalizer (V₀ : Set G))
@@ -110,7 +82,7 @@ theorem eq_bot_of_isPGroup_of_stable {M V₀ V : Subgroup G} (hV : IsElemAbelian
     rw [show p * m = m * (m⁻¹ * p * m) by group]
     rw [MulAut.mul_apply, he _ hmemP]
   have hfixne : fixV P ≠ ⊥ := by
-    refine fixV_ne_bot_of_isPGroup (W := Vtil V₀ V hV) ?_ hP
+    refine UniquenessCase.PartTwo.s15_LP_fixV_ne_bot_of_two_group (W := Vtil V₀ V hV) ?_ hP
     intro v
     obtain ⟨x, rfl⟩ := mkTil_surjective V₀ V hV v
     rw [← map_pow, IntMod.sq_eq_one, map_one]
@@ -268,7 +240,7 @@ theorem barSub_fixes_fixV_BOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       have hnV : n ∈ V := by
         have hle : NOf M V g ⊔ V₀ ≤ V := by rw [← hE]; exact preTil_le V₀ V hV _
         exact hle (Subgroup.mem_sup_left hn)
-      rw [mem_preTil_iff_of_mem V₀ V hV _ hnV, mem_fixV_zpowers, actTil_mk, mkTil_eq_iff,
+      rw [mem_preTil_iff_of_mem V₀ V hV _ hnV, ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mkTil_eq_iff,
         actStab_apply_val]
       simp only [IntMod.mk, IntMod.val]
       have hnL : n ∈ LOf V g :=
@@ -277,7 +249,7 @@ theorem barSub_fixes_fixV_BOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
       rw [show (y : G) * n * (y : G)⁻¹ * n⁻¹ = 1 by rw [hcomm]; group]
       exact V₀.one_mem
     · intro v hv
-      rw [mem_preTil_iff_of_mem V₀ V hV _ (h.le hv), mem_fixV_zpowers, actTil_mk, mkTil_eq_iff,
+      rw [mem_preTil_iff_of_mem V₀ V hV _ (h.le hv), ASVolI.ChH.mem_fixV_zpowers, actTil_mk, mkTil_eq_iff,
         actStab_apply_val]
       simp only [IntMod.mk, IntMod.val]
       have hyV₀ : (y : G) * v * (y : G)⁻¹ ∈ V₀ :=
@@ -292,7 +264,7 @@ theorem barSub_fixes_fixV_BOf {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     obtain ⟨y', hy', hy'mem⟩ := (mem_preTil V₀ V hV _).1 hmem
     have hyx : y' = x := IntMod.val_injective hy'
     simpa [hyx] using hy'mem
-  exact (mem_fixV_zpowers (actTil V₀ V hV y) (mkTil V₀ V hV x)).1 hqmem
+  exact (ASVolI.ChH.mem_fixV_zpowers (actTil V₀ V hV y) (mkTil V₀ V hV x)).1 hqmem
 
 theorem fourteen_seven_three {n : ℕ} {M V₀ V : Subgroup G} {g : G}
     (h : Hyp64 n M V₀ V g) (hgen : GenHyp M V g)

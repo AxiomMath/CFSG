@@ -4,6 +4,9 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,32 +15,6 @@ namespace CFSG.Quasithin
 namespace SBd
 
 section Perm3
-
-theorem perm_three_aut_inner (α : MulAut (Equiv.Perm (Fin 3))) :
-    ∃ g : Equiv.Perm (Fin 3), ∀ x, α x = g * x * g⁻¹ := by
-  let a : Equiv.Perm (Fin 3) := Equiv.swap 0 1
-  let c : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
-  have hall : ∀ x : Equiv.Perm (Fin 3), ∃ (i : Fin 2) (j : Fin 3), x = c ^ (j : ℕ) * a ^ (i : ℕ) := by
-    decide
-  have hrel : ∀ p q : Equiv.Perm (Fin 3),
-      (p * p = 1 ∧ q * q * q = 1 ∧ p ≠ 1 ∧ q ≠ 1 ∧ p * q * p⁻¹ = q⁻¹) →
-        ∃ g : Equiv.Perm (Fin 3), g * a * g⁻¹ = p ∧ g * c * g⁻¹ = q := by
-    decide
-  have ha2 : a * a = 1 := by decide
-  have hc3 : c * c * c = 1 := by decide
-  have ha1 : a ≠ 1 := by decide
-  have hc1 : c ≠ 1 := by decide
-  have hac : a * c * a⁻¹ = c⁻¹ := by decide
-  have h1 : α a * α a = 1 := by rw [← map_mul, ha2, map_one]
-  have h2 : α c * α c * α c = 1 := by rw [← map_mul, ← map_mul, hc3, map_one]
-  have h3 : α a ≠ 1 := fun h => ha1 (α.injective (by rw [h, map_one]))
-  have h4 : α c ≠ 1 := fun h => hc1 (α.injective (by rw [h, map_one]))
-  have h5 : α a * α c * (α a)⁻¹ = (α c)⁻¹ := by rw [← map_inv, ← map_mul, ← map_mul, hac, map_inv]
-  obtain ⟨g, hga, hgc⟩ := hrel _ _ ⟨h1, h2, h3, h4, h5⟩
-  refine ⟨g, fun x => ?_⟩
-  obtain ⟨i, j, rfl⟩ := hall x
-  rw [map_mul, map_pow, map_pow, ← hga, ← hgc, conj_pow, conj_pow]
-  group
 
 noncomputable def conjEquivPerm3 : Equiv.Perm (Fin 3) ≃* MulAut (Equiv.Perm (Fin 3)) :=
   MulEquiv.ofBijective (MulAut.conj : Equiv.Perm (Fin 3) →* MulAut (Equiv.Perm (Fin 3)))
@@ -72,18 +49,6 @@ theorem exists_hom_extending_perm_three {Q : Type*} [Group Q] (K : Subgroup Q) [
   show conjEquivPerm3.symm (MulAut.congr e (κ (k : Q))) = e k
   rw [h, MulEquiv.symm_apply_apply]
 
-theorem mem_zpowers_involution {K : Type*} [Group K] {s : K} (hs : s * s = 1) {x : K}
-    (hx : x ∈ Subgroup.zpowers s) : x = 1 ∨ x = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : s ^ 2 = 1 := by rw [pow_two]; exact hs
-  have : s ^ k = s ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul]
-    simp [h2]
-  rw [this]
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hk with h | h <;> simp [h]
-
 theorem nonempty_mulEquiv_perm_three_of_card_six {K : Type*} [Group K] [Finite K]
     (h6 : Nat.card K = 6) (hnc : ∃ x y : K, x * y ≠ y * x) :
     Nonempty (K ≃* Equiv.Perm (Fin 3)) := by
@@ -109,7 +74,7 @@ theorem nonempty_mulEquiv_perm_three_of_card_six {K : Type*} [Group K] [Finite K
     have hker : Hs.normalCore = π.ker := Subgroup.normalCore_eq_ker Hs
     have hxcore : x ∈ Hs.normalCore := by rw [hker]; exact hx
     have hxH : x ∈ Hs := Subgroup.normalCore_le Hs hxcore
-    have hxs : x = s := (mem_zpowers_involution hss hxH).resolve_left hx1
+    have hxs : x = s := (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hss hxH).resolve_left hx1
     have hscen : ∀ g : K, g * s * g⁻¹ = s := by
       intro g
       have hmem : g * s * g⁻¹ ∈ Hs.normalCore := by
@@ -120,7 +85,7 @@ theorem nonempty_mulEquiv_perm_three_of_card_six {K : Type*} [Group K] [Finite K
         have e : s = g⁻¹ * (g * s * g⁻¹) * g := by group
         rw [h] at e
         simpa using e)
-      exact (mem_zpowers_involution hss hmemH).resolve_left hne
+      exact (RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hss hmemH).resolve_left hne
     have hsZ : s ∈ Subgroup.center K := by
       rw [Subgroup.mem_center_iff]
       intro g

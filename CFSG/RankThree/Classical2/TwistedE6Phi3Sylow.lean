@@ -148,7 +148,7 @@ theorem phi3_sylow_layer {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   have hTspos : Nat.card Ts ≠ 0 := Nat.card_pos.ne'
   have hfTs : (Nat.card Ts).factorization p = (Nat.card T₀).factorization p := by
     rw [← hT₀card, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hTspos,
-      Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      add_apply, Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd hp3', smul_zero, zero_add]
   have hT₀val := (natCard_phi3Torus hFr hq0).1
   have hq1 : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ hℓ.pos

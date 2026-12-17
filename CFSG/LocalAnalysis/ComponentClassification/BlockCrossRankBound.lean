@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BlockProperTwoAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
 public import CFSG.LocalAnalysis.ComponentClassification.InvolutionGeneratedSubgroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

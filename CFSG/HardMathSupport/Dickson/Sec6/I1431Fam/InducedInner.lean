@@ -32,7 +32,7 @@ theorem S1431Cfg.false_of_induced_inner {P : Type} [Group P] [Finite P]
   have hnot := not_isInnerAut_descend_of_fieldAut hU hF hQ hα3 hα1 hfld c.typeL2 c.not_dvd
     c.ne_eight
   obtain ⟨u, hu⟩ := hinn η hηA hηψ h
-  exact hnot ⟨QuotientGroup.mk u, by rw [← hu, CFSG.HardMathSupport.Solomon.Coordinator.centerDescend_conj]⟩
+  exact hnot ⟨QuotientGroup.mk u, by rw [← hu, RankThree.PartTwo.KFacts.centerDescend_conj]⟩
 
 theorem isInnerAut_inducedBarHom_of_barX {G : Type} [Group G] [Finite G] {X J : Subgroup G}
     (hJ : GLAPComponent 3 X J) {b : G} (_hbX : b ∈ X) (h : MulAut.conj b ∈ stabAut J)

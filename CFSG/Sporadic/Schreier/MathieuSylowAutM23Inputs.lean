@@ -8,14 +8,13 @@ public meta import CFSG.Sporadic.Schreier.MathieuSylowAutMain
 public meta import CFSG.Sporadic.Schreier.M23
 public meta import CFSG.Sporadic.Schreier.M23Pinned
 public meta import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
-public import CFSG.Sporadic.M23.M23Group
-public meta import CFSG.Sporadic.M23.M23Group
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 

@@ -8,6 +8,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,9 +27,9 @@ theorem involution_two_fixed (hV : finrank (ZMod 2) V = 3) {t : V ≃ₗ[ZMod 2]
     have h1 : t (t u) = u := by
       have := congrArg (fun g : V ≃ₗ[ZMod 2] V => g u) ht
       simpa [pow_two] using this
-    simp only [hφ, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub, h1]
-    have h3 := add_self_vec (t u)
-    have h4 := add_self_vec u
+    simp only [hφ, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub, h1]
+    have h3 := f2_add_self (t u)
+    have h4 := f2_add_self u
     have : u - t u - (t u - u) = (u + u) - (t u + t u) := by abel
     rw [this, h3, h4]; simp
   have hle : LinearMap.range φ ≤ LinearMap.ker φ := by
@@ -51,7 +52,7 @@ theorem involution_two_fixed (hV : finrank (ZMod 2) V = 3) {t : V ≃ₗ[ZMod 2]
     rintro u ⟨hu, hu0⟩
     refine ⟨?_, by simpa using hu0⟩
     have : φ u = 0 := hu
-    simp only [hφ, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at this
+    simp only [hφ, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at this
     exact sub_eq_zero.1 this
   exact ⟨a, b, (hfix a ha).2, (hfix b hb).2, hab, (hfix a ha).1, (hfix b hb).1⟩
 

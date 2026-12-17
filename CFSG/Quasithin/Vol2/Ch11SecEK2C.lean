@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecEK1E
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Siegel
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -15,18 +17,9 @@ namespace EK2
 
 variable {F : Type*} [Field F] [CharP F 2]
 
-theorem isSimpleGroup_SL2 (h4 : 4 ≤ Nat.card F) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ :=
-    eq_bot_iff.mpr fun A hA => Subgroup.mem_bot.mpr (SecE.EK1.eq_one_of_mem_center hA)
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  exact (QuotientGroup.quotientBot.symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hc.symm)).isSimpleGroup
-
 theorem not_isSolvable_SL2 (h4 : 4 ≤ Nat.card F) :
     ¬ Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have := isSimpleGroup_SL2 h4
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo h4
   intro hs
   have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr hs
   let A : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
@@ -47,7 +40,7 @@ theorem factSolvPointG2_holds : FactSolvPointG2 := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have := finite_cayleyGroup (F := K)
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU := eq_U1_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU₁)
@@ -87,7 +80,7 @@ theorem factSolvPointG2_holds : FactSolvPointG2 := by
   have hNn : N.Normal := hS'n.map levi1 levi1_surjective
   have hNsolv : Group.IsSolvable ↥N :=
     Group.isSolvable_of_surjective (levi1.subgroupMap_surjective S')
-  have := isSimpleGroup_SL2 (F := K) h4
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) h4
   have hN : N = ⊥ := by
     rcases Subgroup.Normal.eq_bot_or_eq_top N with h | h
     · exact h

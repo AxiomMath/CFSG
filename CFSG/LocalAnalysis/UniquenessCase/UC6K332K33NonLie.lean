@@ -29,7 +29,7 @@ theorem k33Models_alternating {n : ℕ} (hn : 5 ≤ n) {L : Type} [Group L] [Fin
   rcases (show n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 ∨ 9 ≤ n by omega) with h | h | h | h | h
   · subst h
     have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin 5))) ≤ 1 :=
-      CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three
+      RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three
         (k := 1) (by rw [nat_card_alternatingGroup, Nat.card_fin]; decide)
     omega
   · subst h
@@ -87,7 +87,7 @@ theorem k33Models_sporadic
       have e' : L ≃* Carrier .J1 := e.trans b.symm
       have : Finite (Carrier .J1) := Finite.of_equiv L e'.toEquiv
       have hle : CFSG.Open.pRank 3 (⊤ : Subgroup (Carrier .J1)) ≤ 1 :=
-        CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd Nat.prime_three
+        RankThreeTheoremC.TwelveRanksNotLe.pRank_top_le_of_not_dvd_card Nat.prime_three
           (k := 1) (by rw [hJ1]; decide)
       rw [pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e'] at h2
       omega

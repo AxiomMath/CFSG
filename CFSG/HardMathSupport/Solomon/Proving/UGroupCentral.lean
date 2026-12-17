@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma86Aux11
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.HardMathSupport.Solomon.Proving
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.UniquenessMaximal
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_two_of_le {E F : Subgroup G} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 theorem exists_isUGroup_of_two_le_pRank_centerOf {T : Subgroup G}
     (h2 : 2 ≤ pRank 2 (centerOf T)) : ∃ U : Subgroup G, IsUGroup 2 T U := by

@@ -23,9 +23,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
@@ -35,12 +33,11 @@ import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartOne.S10.Defs
 import CFSG.RankThree.PartOne.S12.Hyp
 import CFSG.RankThree.PartOne.S12.InputsLinear
-import CFSG.Sporadic.J4Base
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-import Certificates.Certificate8026Base
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 
 public section
 
@@ -61,7 +58,7 @@ private theorem gl32_invol_mul_pow_twelve_z7 (a b : GL32) (ha : a * a = 1)
   by_cases ha1 : a = 1
   · subst a
     rw [one_mul, show (12 : ℕ) = 2 * 6 from rfl, pow_mul, pow_two, hb, one_pow]
-  · have hAdet : (a : Mat2).det = 1 := det_GL32 a
+  · have hAdet : (a : Mat2).det = 1 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one a
     have hA2 : (a : Mat2) * (a : Mat2) = 1 := by
       simpa using congrArg (fun u : GL32 => (u : Mat2)) ha
     have hA1 : (a : Mat2) ≠ 1 := fun h =>
@@ -80,7 +77,7 @@ private theorem gl32_invol_mul_pow_twelve_z7 (a b : GL32) (ha : a * a = 1)
       show (k⁻¹ * b * k) * (k⁻¹ * b * k) = 1
       rw [show (k⁻¹ * b * k) * (k⁻¹ * b * k) = k⁻¹ * (b * b) * k by group, hb]
       group
-    have hb'det : (b' : Mat2).det = 1 := det_GL32 b'
+    have hb'det : (b' : Mat2).det = 1 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one b'
     have hb'2 : (b' : Mat2) * (b' : Mat2) = 1 := by
       simpa using congrArg (fun u : GL32 => (u : Mat2)) hb'2u
     have hcheck := mat_A0m_mul_invol_pow_twelve_z7 (b' : Mat2) hb'det hb'2
@@ -339,12 +336,12 @@ theorem excData_of_glThreeTwo (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3 → ZM
   have hp7ne : p ≠ 7 := by
     rintro rfl
     rcases hp7 with h | h | h <;> norm_num at h
-  let : Group.IsPerfect GL32 := isPerfect_GL32
+  let : Group.IsPerfect GL32 := QuasithinUnique.Setup.Family.GL32_isPerfect
   have hcard : 2 * Nat.card GL32 = ExcRow.J34.ord := by
-    rw [CFSG.LieType.SteinbergBR.AutGL32.card_GL32]
+    rw [LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
     decide
   have hZK : Subgroup.center GL32 = ⊥ :=
-    CFSG.QuasithinUnique.Setup.Family.center_GL32
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32
   have hcen : 2 = ExcRow.J34.cen := by decide
   let : Group.IsPerfect H :=
     Group.IsPerfect.ofSurjective (f := e32.symm.toMonoidHom) e32.symm.surjective
@@ -447,7 +444,7 @@ theorem j34Frame_of_glThreeTwo (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3 → Z
     (hn : ∀ g ∈ A.map (autGL e).toMonoidHom, ∀ x ∈ H, g * x * g⁻¹ ∈ H)
     (hirr : IsIrreducibleMatrixRep H.subtype) (e32 : H ≃* GL (Fin 3) (ZMod 2))
     (hp7 : p ≠ 7) : J34Frame p A := by
-  let : Group.IsPerfect GL32 := isPerfect_GL32
+  let : Group.IsPerfect GL32 := QuasithinUnique.Setup.Family.GL32_isPerfect
   let : Group.IsPerfect H :=
     Group.IsPerfect.ofSurjective (f := e32.symm.toMonoidHom) e32.symm.surjective
   have hnc : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by

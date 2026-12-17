@@ -45,7 +45,7 @@ theorem range_model3 (h0 : ModelClauseZero) {c : CompData} {t : StatedLieTag} {n
   subst hc
   obtain ⟨hK, hmodel⟩ := h0 t n 3 1 Nat.prime_three ht hadm
   have hq := Quasisimple.central_quotient hK ψ.ker hker
-  refine ⟨Components.quasisimple_of_equiv (QuotientGroup.quotientKerEquivRange ψ).symm hq, ?_⟩
+  refine ⟨Open.IsQuasisimple.of_mulEquiv (QuotientGroup.quotientKerEquivRange ψ).symm hq, ?_⟩
   have hn : t = .PSL → 3 ≤ n := by
     intro h
     subst h
@@ -103,7 +103,7 @@ theorem range_m11 (hM : M11Facts) {c : CompData} (hc : c = CompData.m11) (ψ : c
       · exact h
     exact ⟨hcomm, ((QuotientGroup.quotientMulEquivOfEq hcenter).trans
       QuotientGroup.quotientBot).isSimpleGroup⟩
-  exact ⟨Components.quasisimple_of_equiv e.symm hq, ⟨e.symm⟩⟩
+  exact ⟨Open.IsQuasisimple.of_mulEquiv e.symm hq, ⟨e.symm⟩⟩
 
 theorem fund_eq_top_of_sl23 {c : CompData} (hc : c = CompData.sl23) :
     ∀ R ∈ c.fund, R = (⊤ : Subgroup c.G) := by
@@ -224,7 +224,7 @@ theorem normal_subgroupOf (i : D.ι) : ((D.Q i).subgroupOf Y).Normal := by
 
 theorem isSubnormal_top [Y.Normal] (i : D.ι) : IsSubnormal (D.Q i) ⊤ :=
   IsSubnormal.step (D.le_join i) (D.normal_subgroupOf i)
-    (isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf)
+    (Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf)
 
 theorem isComponentOf [Y.Normal] (i : D.ι) (hq : CFSG.Open.IsQuasisimple (D.Q i)) :
     IsComponentOf (D.Q i) ⊤ :=

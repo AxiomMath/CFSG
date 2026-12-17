@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12DWSetting
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -33,7 +34,7 @@ theorem two_pow_dvd_card_M (S : Setting G) (hn : 1 ≤ S.width)
   have hO := S12DW.card_orthogonalGroup_eq S.q_nondegenerate
   have hOz := S12DW.card_orthogonalGroup_mul_ncard_eq S.q_nondegenerate hfin
   have hc := CFSG.Fischer.Classification.LocalSymp.two_mul_ncard_quadratic S.q
-    (S12DW.polar_eq_zero_imp S.q_nondegenerate) (S12DW.natCard_eq_four_pow hfin)
+    (polar_eq_zero_imp S.q_nondegenerate) (S12DW.natCard_eq_four_pow hfin)
   have h0 := S12DW.ncard_eq_zero_eq S.q
   rw [S12DW.natCard_eq_four_pow hfin] at h0
   set N1 := {x | S.q x = 1}.ncard

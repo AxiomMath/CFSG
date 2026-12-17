@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.H13.QRCPairedFactors
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 public import CFSG.Quasithin.H13.QRCPairLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -43,26 +51,6 @@ section Coord
 
 variable {A : Type*} [Group A] {k : Type} [Field k]
 
-theorem map_conj_eq_of_mem_normalizer' {X : Subgroup A} {g : A}
-    (hg : g ∈ normalizer (X : Set A)) : X.map (MulAut.conj g).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 hx
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, (mem_normalizer_iff.1 hg _).2 ?_, ?_⟩
-    · rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-theorem map_conj_mul (X : Subgroup A) (a b : A) :
-    X.map (MulAut.conj (a * b)).toMonoidHom =
-      (X.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
 @[expose] noncomputable def conjEquiv (a : A) {X Y : Subgroup A}
     (h : X.map (MulAut.conj a).toMonoidHom = Y) : X ≃* Y :=
   (X.equivMapOfInjective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective).trans
@@ -92,7 +80,7 @@ theorem apply {a : A} {σ : RingAut k} (h : ActsAsField θ θ' a σ) (x : X) :
 theorem mul {a b : A} {σ τ : RingAut k} (h₁ : ActsAsField θ' θ'' a σ)
     (h₂ : ActsAsField θ θ' b τ) : ActsAsField θ θ'' (a * b) (σ * τ) := by
   refine ⟨?_, fun x z hz => ?_⟩
-  · rw [← h₁.1, ← h₂.1, map_conj_mul]
+  · rw [← h₁.1, ← h₂.1, map_conj_mul_eq]
   · have hz' : (z : A) = a * (⟨b * x * b⁻¹, h₂.mem x.2⟩ : Y) * a⁻¹ := by
       rw [hz]
       change a * b * (x : A) * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹
@@ -101,7 +89,7 @@ theorem mul {a b : A} {σ τ : RingAut k} (h₁ : ActsAsField θ' θ'' a σ)
 
 theorem inv {a : A} {σ : RingAut k} (h : ActsAsField θ θ' a σ) : ActsAsField θ' θ a⁻¹ σ⁻¹ := by
   refine ⟨?_, fun y x hx => ?_⟩
-  · rw [← h.1, ← map_conj_mul, inv_mul_cancel]
+  · rw [← h.1, ← map_conj_mul_eq, inv_mul_cancel]
     have : (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
       ext y
       simp
@@ -125,20 +113,20 @@ theorem conj {a c : A} {σ : RingAut k} (h : ActsAsField θ θ' a σ)
     ActsAsField ((conjEquiv c⁻¹ hX).trans θ) ((conjEquiv c⁻¹ hY).trans θ') (c * a * c⁻¹) σ := by
   have hXc : X.map (MulAut.conj c).toMonoidHom = X := by
     conv_lhs => rw [← hX]
-    rw [← map_conj_mul, mul_inv_cancel]
+    rw [← map_conj_mul_eq, mul_inv_cancel]
     have : (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
       ext y
       simp
     rw [this, map_id]
   have hYc : Y.map (MulAut.conj c).toMonoidHom = Y := by
     conv_lhs => rw [← hY]
-    rw [← map_conj_mul, mul_inv_cancel]
+    rw [← map_conj_mul_eq, mul_inv_cancel]
     have : (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
       ext y
       simp
     rw [this, map_id]
   refine ⟨?_, fun x y hy => ?_⟩
-  · rw [map_conj_mul, map_conj_mul, hX, h.1, hYc]
+  · rw [map_conj_mul_eq, map_conj_mul_eq, hX, h.1, hYc]
   · simp only [MulEquiv.trans_apply]
     refine h.2 _ _ ?_
     rw [coe_conjEquiv, coe_conjEquiv, hy]
@@ -252,7 +240,7 @@ theorem sup_inf_fieldPermGroup_eq_bot (θ₁ : K₁ ≃* SL(2, k)) (θ₂ : K₂
     (K₁ ⊔ K₂) ⊓ fieldPermGroup θ₁ θ₂ = ⊥ := by
   rw [eq_bot_iff]
   rintro a ⟨haK, σ₁, σ₂, ⟨h₁, h₂⟩ | ⟨h₁, -⟩⟩
-  · obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc haK
+  · obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_comm hc haK
     have e₁ : a₁ = 1 := eq_one_of_actsAsField hk h₁ ha₁ fun x hx => by
       rw [show a₁ * a₂ * x * (a₁ * a₂)⁻¹ = a₁ * (a₂ * x * a₂⁻¹) * a₁⁻¹ by group,
         ← hc x hx a₂ ha₂, mul_inv_cancel_right]
@@ -262,7 +250,7 @@ theorem sup_inf_fieldPermGroup_eq_bot (θ₁ : K₁ ≃* SL(2, k)) (θ₂ : K₂
     rw [e₁, e₂, mul_one, mem_bot]
   · exfalso
     have hN : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set A) :=
-      sup_le le_normalizer (le_normalizer_of_commute hc)
+      sup_le le_normalizer (le_normalizer_of_elementwise_commute hc)
     have h1 := h₁.1
     rw [map_conj_eq_of_mem_normalizer' (hN haK)] at h1
     have h2 : (θ₁.symm (sl2UpperUnipotent 1) : A) ∈ K₁ ⊓ K₂ :=
@@ -292,7 +280,7 @@ theorem eq_one_of_central [CharP k 2] {X : Subgroup A} (θ : X ≃* SL(2, k)) {z
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hcen y y.2).symm
-  rw [sl2_center_eq_bot, mem_bot, θ.map_eq_one_iff] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot, θ.map_eq_one_iff] at h1
   exact congrArg Subtype.val h1
 
 theorem isSimpleGroup_of_sl2 [CharP k 2] (hk4 : 4 ≤ Nat.card k) {X : Subgroup A}
@@ -300,19 +288,6 @@ theorem isSimpleGroup_of_sl2 [CharP k 2] (hk4 : 4 ≤ Nat.card k) {X : Subgroup 
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) k) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hk4
   exact MulEquiv.isSimpleGroup (θ.trans sl2EquivPSL2)
-
-theorem mem_normalizer_of_commute {Y : Subgroup A} {c : A} (hc : ∀ y ∈ Y, c * y = y * c) :
-    c ∈ normalizer (Y : Set A) := by
-  refine mem_normalizer_iff.2 fun y => ⟨fun hy => ?_, fun hy => ?_⟩
-  · rw [hc y hy, mul_inv_cancel_right]
-    exact hy
-  · have h1 := hc _ hy
-    have h2 : y = c * y * c⁻¹ := by
-      calc y = c⁻¹ * ((c * y * c⁻¹) * c) := by group
-        _ = c⁻¹ * (c * (c * y * c⁻¹)) := by rw [h1]
-        _ = c * y * c⁻¹ := by group
-    rw [h2]
-    exact hy
 
 theorem actsAsField_of_semilinear {X Y : Subgroup A} {θ : X ≃* SL(2, k)} {θ' : Y ≃* SL(2, k)}
     {a : A} (h : X.map (MulAut.conj a).toMonoidHom = Y) {g : SL(2, k)} {σ : RingAut k}
@@ -323,9 +298,9 @@ theorem actsAsField_of_semilinear {X Y : Subgroup A} {θ : X ≃* SL(2, k)} {θ'
   set cY : A := ((θ'.symm g : Y) : A) with hcY
   have hcYY : cY ∈ Y := (θ'.symm g).2
   have hcN : (cY * cO)⁻¹ ∈ normalizer (Y : Set A) :=
-    inv_mem (mul_mem (le_normalizer hcYY) (mem_normalizer_of_commute hO))
+    inv_mem (mul_mem (le_normalizer hcYY) (mem_normalizer_of_commutes hO))
   refine ⟨?_, fun x y hy => ?_⟩
-  · rw [map_conj_mul, h, map_conj_eq_of_mem_normalizer' hcN]
+  · rw [map_conj_mul_eq, h, map_conj_eq_of_mem_normalizer' hcN]
   · have hw := hg x
     have hyw : y = (θ'.symm g)⁻¹ * conjEquiv a h x * θ'.symm g := by
       apply Subtype.ext

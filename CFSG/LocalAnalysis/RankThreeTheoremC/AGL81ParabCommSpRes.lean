@@ -4,14 +4,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81RankOneCentLinUnitParabGroup
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympTypes
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp
 
 open CFSG.AGLEmbedding.LeviBlock CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
-open CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab
-  (normal_eq_top_or_le_center not_isSolvable_of_isQuasisimple)
 
 theorem le_center_of_card_dvd_two {G : Type*} [Group G] {N : Subgroup G} [hN : N.Normal]
     (h : Nat.card N ∣ 2) : N ≤ Subgroup.center G := by
@@ -37,23 +36,8 @@ theorem le_center_of_card_dvd_two {G : Type*} [Group G] {N : Subgroup G} [hN : N
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] in
-theorem center_statedSp_eq_bot (m : ℕ) : Subgroup.center (StatedSp m K) = ⊥ :=
-  (CFSG.LieType.Universal.Symplectic.center_eq m K).trans
-    (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot m)
-
-omit [Finite K] [CharP K 2] in
-theorem subsingleton_statedSp_zero : Subsingleton (StatedSp 0 K) :=
-  ⟨fun _ _ => Subtype.ext (Units.ext (Matrix.ext fun i _ => by
-    rcases i with i | i <;> exact i.elim0))⟩
-
 omit [CharP K 2] in
 theorem card_statedSp_one_of_card_two (hK : Nat.card K = 2) : Nat.card (StatedSp 1 K) = 6 := by
-  rw [SymplecticFlag.card_statedSp, hK]
-  decide
-
-omit [CharP K 2] in
-theorem card_statedSp_two_of_card_two (hK : Nat.card K = 2) : Nat.card (StatedSp 2 K) = 720 := by
   rw [SymplecticFlag.card_statedSp, hK]
   decide
 
@@ -65,7 +49,7 @@ theorem center_commutator_statedSp_two (hK : Nat.card K = 2) :
   have hcard : Nat.card ↥G' = 360 * Nat.card ↥Z := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Z, h360]
   have hdvd : Nat.card ↥G' ∣ 720 := by
-    rw [← card_statedSp_two_of_card_two hK]
+    rw [← Quasithin.S153M.card_statedSp_two_of_two hK]
     exact Subgroup.card_subgroup_dvd_card G'
   have hZ2 : Nat.card ↥Z ∣ 2 := by
     rw [hcard] at hdvd
@@ -93,7 +77,7 @@ theorem center_commutator_statedSp_two (hK : Nat.card K = 2) :
       _ = g * (z * (g⁻¹ * w * g)) * g⁻¹ := by rw [hc']
       _ = g * z * g⁻¹ * w := by group
   have hle := le_center_of_card_dvd_two (N := Zg) (hZgcard ▸ hZ2)
-  rw [center_statedSp_eq_bot] at hle
+  rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at hle
   rw [eq_bot_iff]
   intro z hz
   have : (z : StatedSp 2 K) ∈ (⊥ : Subgroup (StatedSp 2 K)) := hle ⟨z, hz, rfl⟩
@@ -114,14 +98,14 @@ theorem eq_one_of_commute_spResBlock (m : ℕ) {γ : StatedSp m K}
     γ = 1 := by
   classical
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · have := subsingleton_statedSp_zero (K := K)
+  · have := WeakClosure81.wc85s0_subsingleton_statedSp_zero (K := K)
     exact Subsingleton.elim _ _
   by_cases hs : m = 1 ∧ Nat.card K = 2
   · have hγc : γ ∈ Subgroup.center (StatedSp m K) := by
       rw [Subgroup.mem_center_iff]
       intro c
       exact (h c (by rw [spResBlock, ite_eq_left hs]; trivial)).symm
-    rw [center_statedSp_eq_bot] at hγc
+    rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at hγc
     exact Subgroup.mem_bot.mp hγc
   have hres : spResBlock K m = commutator (StatedSp m K) := by rw [spResBlock, ite_eq_right hs]
   by_cases h22 : m = 2 ∧ Nat.card K = 2
@@ -141,7 +125,7 @@ theorem eq_one_of_commute_spResBlock (m : ℕ) {γ : StatedSp m K}
       refine (h c ?_).symm
       rw [hres, hq.1]
       trivial
-    rw [center_statedSp_eq_bot] at hγc
+    rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at hγc
     exact Subgroup.mem_bot.mp hγc
 
 theorem eq_bot_of_isPGroup_normal_statedSp (m : ℕ) {N : Subgroup (StatedSp m K)} [hN : N.Normal]
@@ -149,7 +133,7 @@ theorem eq_bot_of_isPGroup_normal_statedSp (m : ℕ) {N : Subgroup (StatedSp m K
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · have := subsingleton_statedSp_zero (K := K)
+  · have := WeakClosure81.wc85s0_subsingleton_statedSp_zero (K := K)
     exact Subsingleton.elim _ _
   by_cases hs : m = 1 ∧ Nat.card K = 2
   · obtain ⟨rfl, hK⟩ := hs
@@ -164,7 +148,7 @@ theorem eq_bot_of_isPGroup_normal_statedSp (m : ℕ) {N : Subgroup (StatedSp m K
       have := hcop.dvd_of_dvd_mul_right h6
       exact this
     have := le_center_of_card_dvd_two h2
-    rw [center_statedSp_eq_bot] at this
+    rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at this
     exact le_bot_iff.mp this
   by_cases h22 : m = 2 ∧ Nat.card K = 2
   · obtain ⟨rfl, hK⟩ := h22
@@ -179,18 +163,18 @@ theorem eq_bot_of_isPGroup_normal_statedSp (m : ℕ) {N : Subgroup (StatedSp m K
       have hnorm : (N.subgroupOf G').Normal := hN.subgroupOf G'
       have hpg : IsPGroup 2 ↥(N.subgroupOf G') :=
         hP.comap_of_injective G'.subtype (Subgroup.subtype_injective G')
-      rcases normal_eq_top_or_le_center hq hnorm with htop | hc
+      rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hnorm with htop | hc
       · exfalso
         have hP' : IsPGroup 2 ↥G' := by
           rw [htop] at hpg
           exact hpg.of_equiv Subgroup.topEquiv
         have := hP'.isNilpotent
-        exact not_isSolvable_of_isQuasisimple hq inferInstance
+        exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hq inferInstance
       · have hx : (⟨x, hxG⟩ : ↥G') ∈ N.subgroupOf G' := hxN
         have := hc hx
         rw [hZ, Subgroup.mem_bot] at this
         exact congrArg Subtype.val this
-    have hcardG := card_statedSp_two_of_card_two hK
+    have hcardG := Quasithin.S153M.card_statedSp_two_of_two hK
     have hindex : Nat.card (StatedSp 2 K ⧸ G') = 2 := by
       have := Subgroup.card_eq_card_quotient_mul_card_subgroup G'
       rw [hcardG, hG'card] at this
@@ -210,17 +194,17 @@ theorem eq_bot_of_isPGroup_normal_statedSp (m : ℕ) {N : Subgroup (StatedSp m K
       · exact one_dvd _
       · exact dvd_refl _
     have := le_center_of_card_dvd_two h2
-    rw [center_statedSp_eq_bot] at this
+    rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at this
     exact le_bot_iff.mp this
   · have hq := isQuasisimple_statedSp_of_not_small (K := K) hm hs h22
-    rcases normal_eq_top_or_le_center hq hN with htop | hc
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hN with htop | hc
     · exfalso
       have hP' : IsPGroup 2 (StatedSp m K) := by
         rw [htop] at hP
         exact hP.of_equiv Subgroup.topEquiv
       have := hP'.isNilpotent
-      exact not_isSolvable_of_isQuasisimple hq inferInstance
-    · rw [center_statedSp_eq_bot] at hc
+      exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hq inferInstance
+    · rw [KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at hc
       exact le_bot_iff.mp hc
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp

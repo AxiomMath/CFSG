@@ -8,7 +8,6 @@ import CFSG.LieType.HighestRoot.CentChevalley
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcData
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcField
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSplit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
@@ -27,12 +26,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -43,7 +40,6 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
@@ -61,7 +57,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.L3FATArith
 import CFSG.HardMathSupport.Solomon.Coordinator.L3G515Core
 import CFSG.HardMathSupport.Solomon.Coordinator.L3NoSLInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTwRigidLang
@@ -70,7 +65,6 @@ import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicData
@@ -88,10 +82,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -145,16 +137,14 @@ import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KGD.D4QA1
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Sporadic.ThSchreier.AutCore
-import CFSG.Timmesfeld.RankOne
 import CFSG.Timmesfeld.Transvection.Statement
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
-import Certificates.Certificate10050
 import Certificates.Certificate13660
 import Certificates.Certificate8117
 import Certificates.Kernel.J4Count.Prim
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -286,7 +276,7 @@ theorem rckA1_mem_CQ_of_commute {τ : Tag} {L : Type} [Field L] [CharP L 2] {M :
   have hβ : IsRoot τ β := CFSG.LieType.Chevalley.isRoot_of_mem_componentRoots hβmem
   have hspan : rootSpan τ L (componentRoots χ i) = (rootSL2 τ L β).range := by
     rw [hΨ, CFSG.LieType.HighestRoot.rootSpan_pair_eq,
-      CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+      ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
   rw [hspan] at hg
   obtain ⟨A, rfl⟩ := hg
   set C : Matrix.SpecialLinearGroup (Fin 2) L :=
@@ -347,7 +337,7 @@ theorem rckA1_mem_CQ_of_commute {τ : Tag} {L : Type} [Field L] [CharP L 2] {M :
       exact hg i j⟩
   have hC : componentRootSpan (fixSubfield σ) χ i =
       (rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots χ i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -408,7 +398,7 @@ theorem rckA1_exists_cover {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : 
   have hβ : IsRoot τ β := CFSG.LieType.Chevalley.isRoot_of_mem_componentRoots hβmem
   have hC : componentRootSpan (fixSubfield σ) (rootCharHom a) i =
       (rootSL2 τ (fixSubfield σ) β).range := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
     show rootSpan τ (fixSubfield σ) (componentRoots (rootCharHom a) i) = _
     rw [hΨ]
     simp only [rootSpan, iSup_insert, iSup_singleton]
@@ -474,7 +464,7 @@ theorem rckA1_exists_cover {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : 
         MonoidHom.range_eq_top_of_surjective e.toMonoidHom e.surjective,
         Subgroup.map_top]
       exact hRf
-    · exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ker_comp_mulEquiv_le_center
+    · exact central_kernel_comp
         e f hker
   · exfalso
     have hle : h * s ≤ 1 := by omega
@@ -493,7 +483,7 @@ theorem rckA1_exists_cover {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : 
       Group.isSolvable_of_surjective (f := f.rangeRestrict) f.rangeRestrict_surjective
     have : Group.IsSolvable ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hf1)
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
       hqs inferInstance
 
 end Cover

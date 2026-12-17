@@ -36,16 +36,11 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec8.HeringBMem
-
-theorem zmod2_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  decide +revert
-
-theorem zmod2_zero_ne_one : (0 : ZMod 2) ≠ 1 := by
-  decide
 
 theorem tv_core {V : Type*} [AddCommGroup V] (B : V → V → ZMod 2)
     (hBl : ∀ u u' w, B (u + u') w = B u w + B u' w)

@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.FiveReflection
 import CFSG.OddTranspositions.PartThree.FiveReflectionFischer
 import CFSG.LocalAnalysis.ComponentInitial.LinearOrthogonalBasis
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AHStr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,62 +12,13 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_modEq_card_inf_centralizer {p : ℕ} [Fact p.Prime] {y : G} (hy : y ^ p = 1)
-    {D : Subgroup G} (hyD : y ∈ Subgroup.normalizer (D : Set G)) :
-    Nat.card ↥D ≡ Nat.card ↥(D ⊓ Subgroup.centralizer ({y} : Set G)) [MOD p] := by
-  classical
-  have _ : Fintype ↥D := Fintype.ofFinite _
-  let f : Function.End ↥D := fun d =>
-    ⟨y * d * y⁻¹, (Subgroup.mem_normalizer_iff.mp hyD d).mp d.2⟩
-  have hfn : ∀ n : ℕ, ∀ d : ↥D, (((f ^ n) d : ↥D) : G) = y ^ n * d * (y ^ n)⁻¹ := by
-    intro n
-    induction n with
-    | zero =>
-      intro d
-      show (d : G) = y ^ 0 * d * (y ^ 0)⁻¹
-      simp
-    | succ n ih =>
-      intro d
-      rw [pow_succ]
-      show (((f ^ n) (f d) : ↥D) : G) = _
-      rw [ih]
-      show y ^ n * (y * d * y⁻¹) * (y ^ n)⁻¹ = y ^ (n + 1) * d * (y ^ (n + 1))⁻¹
-      rw [pow_succ]
-      group
-  have hfp : f ^ p ^ 1 = 1 := by
-    funext d
-    apply Subtype.ext
-    rw [pow_one, hfn, hy, one_mul, inv_one, mul_one]
-    rfl
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (p := p) (n := 1) hfp
-  have hfix : Fintype.card (Function.fixedPoints f) =
-      Nat.card ↥(D ⊓ Subgroup.centralizer ({y} : Set G)) := by
-    rw [← Nat.card_eq_fintype_card]
-    refine Nat.card_congr
-      { toFun := fun d => ⟨d.1.1, d.1.2, ?_⟩
-        invFun := fun c => ⟨⟨c.1, (Subgroup.mem_inf.mp c.2).1⟩, ?_⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    · have hd : y * d.1.1 * y⁻¹ = d.1.1 := congrArg Subtype.val d.2
-      show (d.1.1 : G) ∈ Subgroup.centralizer ({y} : Set G)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      calc d.1.1 * y = (y * d.1.1 * y⁻¹) * y := by rw [hd]
-        _ = y * d.1.1 := by group
-    · apply Subtype.ext
-      show y * c.1 * y⁻¹ = c.1
-      have h1 := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp c.2).2
-      rw [← h1]
-      group
-  rw [hfix, ← Nat.card_eq_fintype_card] at hmod
-  exact hmod
-
 theorem card_modEq_card_of_fix {p : ℕ} [Fact p.Prime] {y : G} (hy : y ^ p = 1)
     {D₁ D₂ : Subgroup G} (h12 : D₁ ≤ D₂) (hy1 : y ∈ Subgroup.normalizer (D₁ : Set G))
     (hy2 : y ∈ Subgroup.normalizer (D₂ : Set G))
     (hC : D₂ ⊓ Subgroup.centralizer ({y} : Set G) ≤ D₁) :
     Nat.card ↥D₂ ≡ Nat.card ↥D₁ [MOD p] := by
-  have h1 := card_modEq_card_inf_centralizer hy hy1
-  have h2 := card_modEq_card_inf_centralizer hy hy2
+  have h1 := CFSG.card_modEq_card_inf_centralizer hy hy1
+  have h2 := CFSG.card_modEq_card_inf_centralizer hy hy2
   have e : D₂ ⊓ Subgroup.centralizer ({y} : Set G) = D₁ ⊓ Subgroup.centralizer ({y} : Set G) :=
     le_antisymm (le_inf hC inf_le_right) (inf_le_inf_right _ h12)
   rw [e] at h2
@@ -139,15 +92,6 @@ theorem relIndex_inf_centralizer_eq {p : ℕ} [Fact p.Prime] {y : G} (hy : y ^ p
   ext x
   simp only [hC, Subgroup.mem_inf]
   exact ⟨fun ⟨⟨_, h2⟩, h3⟩ => ⟨h3, h2⟩, fun ⟨h3, h2⟩ => ⟨⟨hNP h3, h2⟩, h3⟩⟩
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {g : G} {H : Subgroup G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 @[expose] def fixMod (s : G) (X U : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ X ∧ x ∈ Subgroup.normalizer (U : Set G) ∧ s * x * s⁻¹ * x⁻¹ ∈ U}
@@ -285,7 +229,7 @@ theorem fixMod_eq_of_pow_five {s : G} (hs5 : s ^ 5 = 1) {X U : Subgroup G}
     rw [hF, h]
     exact mul_mem_conjSub hx
   have hsF : s ∈ Subgroup.normalizer (F : Set G) :=
-    mem_normalizer_of_conj_mem (hconj s hsX hsU (by group))
+    normalizer_of_both (hconj s hsX hsU (by group))
       (fun x hx => by
         have h := hconj s⁻¹ (inv_mem hsX) (inv_mem hsU) (by group) x hx
         rwa [inv_inv] at h)
@@ -309,16 +253,6 @@ theorem fixMod_eq_of_pow_five {s : G} (hs5 : s ^ 5 = 1) {X U : Subgroup G}
   have h1 : F.relIndex X = 1 := by
     interval_cases hr : F.relIndex X <;> omega
   exact le_antisymm hFX (Subgroup.relIndex_eq_one.mp h1)
-
-omit [Finite G] in
-theorem pow_mul_inv_pow_mem {N : Subgroup G} {q n : G} (hq : q ∈ Subgroup.normalizer (N : Set G))
-    (hn : n ∈ N) (j : ℕ) : (n * q) ^ j * (q ^ j)⁻¹ ∈ N := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [show (n * q) ^ (j + 1) * (q ^ (j + 1))⁻¹ =
-      ((n * q) ^ j * (q ^ j)⁻¹) * (q ^ j * n * (q ^ j)⁻¹) by rw [pow_succ, pow_succ]; group]
-    exact mul_mem ih ((Subgroup.mem_normalizer_iff.mp (pow_mem hq j) n).mp hn)
 
 theorem oTwoUpper_le_of_mem_perm5 {H N : Subgroup G} {φ : ↥H →* Equiv.Perm (Fin 5)}
     (hs : Function.Surjective φ) (hk : φ.ker = CFSG.Open.pCore 2 ↥H) (hNH : N ≤ H)
@@ -362,14 +296,14 @@ theorem oTwoUpper_le_of_mem_perm5 {H N : Subgroup G} {φ : ↥H →* Equiv.Perm 
   obtain ⟨n, hnN, hnx⟩ := hx2
   have hq : n⁻¹ * ⟨x, hx⟩ ^ 2 ∈ CFSG.Open.pCore 2 ↥H := by
     rw [← hk, MonoidHom.mem_ker, map_mul, map_inv, hnx, inv_mul_cancel]
-  have hqQ : ((n⁻¹ * ⟨x, hx⟩ ^ 2 : ↥H) : G) ∈ pCoreOf 2 H := mem_pCoreOf_iff'.mpr hq
+  have hqQ : ((n⁻¹ * ⟨x, hx⟩ ^ 2 : ↥H) : G) ∈ pCoreOf 2 H := Stroth.mem_pCoreOf_iff_mem_pCore.mpr hq
   obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) ⟨_, hqQ⟩
   have hm' : ((n⁻¹ * ⟨x, hx⟩ ^ 2 : ↥H) : G) ^ 2 ^ m = 1 := by
     simpa using congrArg Subtype.val hm
   refine ⟨m + 1, ?_⟩
   have hqH := (n⁻¹ * ⟨x, hx⟩ ^ 2 : ↥H).2
   have hqN : ((n⁻¹ * ⟨x, hx⟩ ^ 2 : ↥H) : G) ∈ Subgroup.normalizer (N : Set G) :=
-    mem_normalizer_of_conj_mem (hN _ hqH) (fun w hw => by
+    normalizer_of_both (hN _ hqH) (fun w hw => by
       have := hN _ (inv_mem hqH) w hw
       rwa [inv_inv] at this)
   have h1 := pow_mul_inv_pow_mem hqN (Subgroup.mem_subgroupOf.mp hnN) (2 ^ m)

@@ -67,17 +67,17 @@ theorem nineteen_eleven_of_exists (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {
       have : (C.subgroupOf R).Characteristic := hCch
       have hx' : x ∈ (C.subgroupOf R).map R.subtype := by
         rwa [Subgroup.map_subgroupOf_eq_of_le hCR]
-      have h := uc22br4_conj_mem_map_of_characteristic (D := C.subgroupOf R) heR hx'
+      have h := conj_mem_map_of_characteristic' (D := C.subgroupOf R) heR hx'
       rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h
     · intro hx
       have : (C.subgroupOf R).Characteristic := hCch
       have hx' : e * x * e⁻¹ ∈ (C.subgroupOf R).map R.subtype := by
         rwa [Subgroup.map_subgroupOf_eq_of_le hCR]
-      have h := uc22br4_conj_mem_map_of_characteristic (D := C.subgroupOf R) heR' hx'
+      have h := conj_mem_map_of_characteristic' (D := C.subgroupOf R) heR' hx'
       rw [Subgroup.map_subgroupOf_eq_of_le hCR] at h
       simpa [mul_assoc] using h
   have hloc : IsTwoLocal (normalizer (C : Set G)) := ⟨C, hCne, hC2, rfl⟩
-  obtain ⟨H, hHmax, hHle⟩ := UC6.exists_rankThreeIsMaxTwoLocal_ge_uc6 hloc
+  obtain ⟨H, hHmax, hHle⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
   have hHE : E ≤ H := hEC.trans hHle
   have hHM : H = D.M := by
     have hmem : H ∈ calMOf E := ⟨hHmax, hHE⟩

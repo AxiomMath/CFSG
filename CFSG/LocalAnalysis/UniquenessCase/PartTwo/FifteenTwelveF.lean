@@ -14,12 +14,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s15_Twelve_conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup _ _ _
-
 private theorem s15_Twelve_conj_mem_wConj {D : Data G} {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) {X : Subgroup G} (hX : X ∈ wConj D.M V₀ V hV L) {r : G}
     (hr : r ∈ D.M) : conjSubgroup X r ∈ wConj D.M V₀ V hV L := by
@@ -47,7 +41,7 @@ theorem s15_Twelve_exists_inner (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgr
   obtain ⟨X₀, hX₀, hPX₀⟩ := hPexists
   have hPV₁ : conjSubgroup V k⁻¹ ⊓ D.M ≤
       normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    hPM.trans (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV)
+    hPM.trans (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV)
   have hPX₀F : conjSubgroup V k⁻¹ ⊓ D.M ≤
       normalizer (fSub15 D.M V₀ V hV L X₀ : Set G) :=
     (le_inf hPX₀ hPV₁).trans (inf_normalizer_le_normalizer_sup X₀ (v1Sub D.M V₀ V hV L))
@@ -89,7 +83,7 @@ theorem s15_Twelve_normalizes_all (D : Data G) (h1217 : R1217 D) {V₀ V L : Sub
     (E3.isPGroup_conjSubgroup hV.isPGroup k).to_le inf_le_left
   have hR'M : conjSubgroup V k ⊓ D.M ≤ D.M := inf_le_right
   have hR'V₁ : conjSubgroup V k ⊓ D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    hR'M.trans (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV)
+    hR'M.trans (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV)
   have hnotN : ¬ conjSubgroup V k ⊓ D.M ≤ normalizer (Z₁ : Set G) := by
     intro hN
     exact hR ((le_inf hN hR'V₁).trans
@@ -133,7 +127,7 @@ theorem s15_Twelve_normalizes_all (D : Data G) (h1217 : R1217 D) {V₀ V L : Sub
       conjSubgroup (fSub15 D.M V₀ V hV L Z₁) r := by
     rw [hZ₂def]
     simp only [fSub15]
-    rw [s15_Twelve_conjSubgroup_sup, s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV hrM]
+    rw [WeakClosure81.nineThree_conj_sup, s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV hrM]
   have hZ₂in : conjSubgroup (fSub15 D.M V₀ V hV L Z₂) k⁻¹ ≤ D.M := by
     have hvV : k * r * k⁻¹ ∈ V := mem_conjSubgroup_iff.mp hrV
     have hvM : k * r * k⁻¹ ∈ D.M := h.hyp151.hyp125.pairFacts.le_M hvV
@@ -154,7 +148,7 @@ theorem s15_Twelve_normalizes_all (D : Data G) (h1217 : R1217 D) {V₀ V L : Sub
     have h1 := s15_Twelve_inner_fixes D h1217 h hV hL hk hs3 hZ₁ hin hX
     have h2 : conjSubgroup (fSub15 D.M V₀ V hV L Z₁) k⁻¹ ≤
         normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-      hin.trans (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV)
+      hin.trans (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV)
     exact (le_inf h1 h2).trans (inf_normalizer_le_normalizer_sup X (v1Sub D.M V₀ V hV L))
   have hE₂ : ∀ X ∈ wConj D.M V₀ V hV L,
       conjSubgroup (fSub15 D.M V₀ V hV L Z₂) k⁻¹ ≤
@@ -163,7 +157,7 @@ theorem s15_Twelve_normalizes_all (D : Data G) (h1217 : R1217 D) {V₀ V L : Sub
     have h1 := s15_Twelve_inner_fixes D h1217 h hV hL hk hs3 hZ₂mem hZ₂in hX
     have h2 : conjSubgroup (fSub15 D.M V₀ V hV L Z₂) k⁻¹ ≤
         normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-      hZ₂in.trans (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV)
+      hZ₂in.trans (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV)
     exact (le_inf h1 h2).trans (inf_normalizer_le_normalizer_sup X (v1Sub D.M V₀ V hV L))
   have hFixW : ∀ X ∈ wConj D.M V₀ V hV L,
       ySub15 D.M V₀ V hV L W k⁻¹ ≤ normalizer (fSub15 D.M V₀ V hV L X : Set G) := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieLocB
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -45,11 +47,6 @@ theorem syl_det_norm {A : Matrix (Fin 2) (Fin 2) K}
   have h' : A.det * h.bar A.det * (-1) = -1 := by linear_combination this
   linear_combination -h'
 
-theorem syl_eq_one_of_mul_self [CharP K 2] {x : K} (hx : x * x = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (x - 1) * (x - 1) = 0 := by linear_combination hx + (1 - x) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-
 theorem syl_scalar_decomp {A : Matrix (Fin 2) (Fin 2) K}
     (hA : A * !![0, 1; 1, 0] * (A.map h.bar)ᵀ = !![0, 1; 1, 0]) :
     ∃ (lam : K) (B : SpecialLinearGroup (Fin 2) h.fixedField),
@@ -59,7 +56,7 @@ theorem syl_scalar_decomp {A : Matrix (Fin 2) (Fin 2) K}
   obtain ⟨lam, hlam⟩ := isSquare_of_charTwo' A.det
   have hnorm := syl_det_norm hA
   have hl1 : lam * h.bar lam = 1 := by
-    apply syl_eq_one_of_mul_self
+    apply RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     rw [hlam, map_mul] at hnorm
     linear_combination hnorm
   have hl0 : lam ≠ 0 := left_ne_zero_of_mul_eq_one hl1

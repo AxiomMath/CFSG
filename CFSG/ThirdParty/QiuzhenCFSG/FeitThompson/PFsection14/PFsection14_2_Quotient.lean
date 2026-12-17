@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_2_SourceData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Algebra.CharP.CharAndCard
 
 namespace CFSG
 end CFSG
@@ -19,23 +23,6 @@ attribute [local instance] Fintype.ofFinite
 namespace CFSG.Section14
 
 universe u v w
-
-public theorem section14_subgroupOf_eq_bot_of_eq_bot
-    {G : Type u} [Group G] {C U : Subgroup G}
-    (hCbot : C = ⊥) :
-    C.subgroupOf U = ⊥ := by
-  ext x
-  constructor
-  · intro hx
-    have hxC : (x : G) ∈ C := by
-      simpa [Subgroup.mem_subgroupOf] using hx
-    have hxbot : (x : G) ∈ (⊥ : Subgroup G) := by
-      simpa [hCbot] using hxC
-    exact Subtype.ext (by simpa using hxbot)
-  · intro hx
-    have hxone : x = 1 := by simpa using hx
-    rw [hxone]
-    exact Subgroup.one_mem (C.subgroupOf U)
 
 public theorem section14_quotient_bot_equiv_apply_eq_out
     {A : Type u} [Group A] {N : Subgroup A} [N.Normal]
@@ -131,108 +118,6 @@ public theorem section14_map_trans_equiv
     rcases hz with ⟨y, hy, rfl⟩
     rcases hy with ⟨x, hx, rfl⟩
     exact ⟨x, hx, rfl⟩
-
-public theorem section14_map_symm_map_equiv
-    {A : Type u} {B : Type v} [Group A] [Group B]
-    (e : A ≃* B) (L : Subgroup A) :
-    Subgroup.map e.symm.toMonoidHom (Subgroup.map e.toMonoidHom L) = L := by
-  ext x
-  constructor
-  · intro hx
-    rcases hx with ⟨y, hy, hxy⟩
-    rcases hy with ⟨z, hz, rfl⟩
-    have hxz : x = z := by simpa using hxy.symm
-    simpa [hxz] using hz
-  · intro hx
-    refine ⟨e x, ⟨x, hx, rfl⟩, ?_⟩
-    simp
-
-public theorem section14_isFrobeniusGroupWithKernelComplement_map_mulEquiv
-    {A B : Type*} [Group A] [Finite A] [Group B] [Finite B]
-    (e : A ≃* B) {K R : Subgroup A}
-    (hFrob : IsFrobeniusGroupWithKernelComplement K R) :
-    IsFrobeniusGroupWithKernelComplement
-      (K.map e.toMonoidHom) (R.map e.toMonoidHom) := by
-  classical
-  rcases hFrob with ⟨hKnorm, hComp, hDisj, hKne, hRne⟩
-  have hKmap_ne : K.map e.toMonoidHom ≠ ⊥ := by
-    intro hbot
-    exact hKne
-      ((Subgroup.map_eq_bot_iff_of_injective
-        (H := K) (f := e.toMonoidHom) e.injective).1 hbot)
-  have hRmap_ne : R.map e.toMonoidHom ≠ ⊥ := by
-    intro hbot
-    exact hRne
-      ((Subgroup.map_eq_bot_iff_of_injective
-        (H := R) (f := e.toMonoidHom) e.injective).1 hbot)
-  have hKmap_norm : (K.map e.toMonoidHom).Normal :=
-    hKnorm.map e.toMonoidHom e.surjective
-  have hCompMap :
-      (K.map e.toMonoidHom).IsComplement' (R.map e.toMonoidHom) := by
-    refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-    · rw [Subgroup.disjoint_def]
-      intro x hxK hxR
-      rcases Subgroup.mem_map.mp hxK with ⟨k, hkK, hkx⟩
-      rcases Subgroup.mem_map.mp hxR with ⟨r, hrR, hrx⟩
-      have hkr : k = r := e.injective (hkx.trans hrx.symm)
-      have hkbot : k ∈ (⊥ : Subgroup A) :=
-        hComp.disjoint.le_bot ⟨hkK, by simpa [hkr] using hrR⟩
-      have hxone : x = 1 := by
-        rw [← hkx]
-        simpa using congrArg e hkbot
-      simp [hxone]
-    · rw [Set.eq_univ_iff_forall]
-      intro b
-      let a : A := e.symm b
-      rcases hComp.2 a with ⟨kr, hkr⟩
-      rcases kr with ⟨k, r⟩
-      rcases k with ⟨k, hkK⟩
-      rcases r with ⟨r, hrR⟩
-      refine ⟨e k, Subgroup.mem_map.mpr ⟨k, hkK, rfl⟩,
-        e r, Subgroup.mem_map.mpr ⟨r, hrR, rfl⟩, ?_⟩
-      calc
-        e k * e r = e (k * r) := (e.map_mul k r).symm
-        _ = e a := by
-          have hkrA : k * r = a := by
-            simpa using hkr
-          rw [hkrA]
-        _ = b := e.apply_symm_apply b
-  refine (lemma_3_1 (K.map e.toMonoidHom) (R.map e.toMonoidHom)
-    hKmap_ne hRmap_ne hKmap_norm hCompMap).mpr ?_
-  intro x hxne
-  rcases x.property with ⟨r, hrR, hrx⟩
-  let rSub : R := ⟨r, hrR⟩
-  have hrne : rSub ≠ 1 := by
-    intro hrone
-    apply hxne
-    apply Subtype.ext
-    rw [← hrx]
-    have hrA : r = 1 := by
-      exact congrArg (fun x : R => (x : A)) hrone
-    simp [hrA]
-  have hcentral :=
-    (lemma_3_1 K R hKne hRne hKnorm hComp).mp
-      ⟨hKnorm, hComp, hDisj, hKne, hRne⟩ rSub hrne
-  rw [Subgroup.eq_bot_iff_forall]
-  intro y hy
-  rcases hy with ⟨hyK, hyCent⟩
-  rcases Subgroup.mem_map.mp hyK with ⟨k, hkK, hky⟩
-  have hkCent : k ∈ elementCentralizerIn K (r : A) := by
-    refine ⟨hkK, ?_⟩
-    change k ∈ Subgroup.centralizer ({r} : Set A)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    have hcommB : y * (x : B) = (x : B) * y :=
-      Subgroup.mem_centralizer_singleton_iff.mp hyCent
-    rw [← hky, ← hrx] at hcommB
-    simpa using hcommB
-  have hkbot : k ∈ (⊥ : Subgroup A) := by
-    rw [← hcentral]
-    exact hkCent
-  have hkone : k = 1 := by
-    simpa using hkbot
-  rw [← hky, hkone]
-  simp
 
 @[expose] public noncomputable def section14_addEquivToMulEquivMultiplicative
     (A : Type u) (F : Type v) [Group A] [AddGroup F]
@@ -462,7 +347,7 @@ public theorem section14_appendixCP0InP_map_ePmodel_eq_subgroupOf
         rw [← hW2.2]
       _ = Subgroup.map (QuotientGroup.mk' ((⊥ : Subgroup G).subgroupOf P))
               (W2.subgroupOf P) :=
-        section14_map_symm_map_equiv φH _
+        map_symm_map_mulEquiv φH _
   calc
     Subgroup.map ePmodel.toMonoidHom (appendixCP0InP p q) =
         Subgroup.map ePquot.toMonoidHom
@@ -620,14 +505,6 @@ public theorem section14_finiteField_ringEquiv_appendixC
     GaloisField.algEquivGaloisFieldOfFintype (K := F) (p := p) (n := q) hFcard'
   exact ⟨e.toRingEquiv⟩
 
-public theorem section14_subgroup_pow_natCard_eq_one
-    {A : Type u} [Group A] {L : Subgroup A} {y : A} (hyL : y ∈ L) :
-    y ^ Nat.card L = 1 := by
-  have hyPowL : (⟨y, hyL⟩ : L) ^ Nat.card L = 1 := pow_card_eq_one'
-  rw [← L.coe_pow (⟨y, hyL⟩ : L) (Nat.card L)]
-  change ((↑((⟨y, hyL⟩ : L) ^ Nat.card L) : A) = (↑(1 : L) : A))
-  exact congrArg (fun z : L => (z : A)) hyPowL
-
 public theorem section14_cyclic_subgroup_le_of_natCard_eq
     {A : Type u} [Group A] [Finite A] [IsCyclic A]
     {K L : Subgroup A}
@@ -650,13 +527,13 @@ public theorem section14_cyclic_subgroup_le_of_natCard_eq
     intro y hy
     have hyL : y ∈ L := by simpa [T] using hy
     have hyPowA : y ^ n = 1 := by
-      simpa [n] using section14_subgroup_pow_natCard_eq_one (L := L) hyL
+      simpa [n] using pow_card_eq_one_of_mem (N := L) hyL
     simp [S, hyPowA]
   have hScard_le : S.card ≤ n := by
     simpa [S] using (IsCyclic.card_pow_eq_one_le (α := A) (n := n) hnpos)
   have hxpow : x ^ n = 1 := by
     have hxPowA : x ^ Nat.card K = 1 :=
-      section14_subgroup_pow_natCard_eq_one (L := K) hxK
+      pow_card_eq_one_of_mem (N := K) hxK
     have hxPowL : x ^ Nat.card L = 1 := by
       rw [← hcard]
       exact hxPowA

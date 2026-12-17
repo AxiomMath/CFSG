@@ -215,18 +215,18 @@ theorem d7_core (M : Subgroup P7) (hM : M ≤ G6.coreMod 7) (hcard : Nat.card �
     simpa using this
   have hsum : ∀ m ∈ M, ∑ i, Multiplicative.toAdd m i = 0 := fun m hm => hM hm
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hmod : (σ.support)ᶜ.card ≡ Fintype.card (Fin 7) [MOD 3] :=
-    Perm.card_compl_support_modEq (p := 3) (n := 1) (by simpa using hσ3)
-  have hcompl : σ.support.card + (σ.support)ᶜ.card = 7 := by
+  have hmod : (σ.supportFinset)ᶜ.card ≡ Fintype.card (Fin 7) [MOD 3] :=
+    Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) (by simpa using hσ3)
+  have hcompl : σ.supportFinset.card + (σ.supportFinset)ᶜ.card = 7 := by
     rw [Finset.card_add_card_compl, Fintype.card_fin]
-  have hs : σ.support.card = 0 ∨ σ.support.card = 3 ∨ σ.support.card = 6 := by
+  have hs : σ.supportFinset.card = 0 ∨ σ.supportFinset.card = 3 ∨ σ.supportFinset.card = 6 := by
     simp only [Nat.ModEq, Fintype.card_fin] at hmod
     omega
-  have hsupp : ∀ F : Finset (Fin 7 → ZMod 2), ∀ i, i ∉ σ.support → σ i = i := fun F i hi =>
-    Perm.notMem_support.mp hi
+  have hsupp : ∀ F : Finset (Fin 7 → ZMod 2), ∀ i, i ∉ σ.supportFinset → σ i = i := fun F i hi =>
+    Perm.notMem_supportFinset_iff.mp hi
   rcases hs with h0 | h3 | h6
   ·
-    have hσ1 : σ = 1 := Perm.card_support_eq_zero.mp h0
+    have hσ1 : σ = 1 := Perm.card_supportFinset_eq_zero.mp h0
     have hbot : M = ⊥ := by
       rw [eq_bot_iff]
       intro m hm
@@ -237,35 +237,35 @@ theorem d7_core (M : Subgroup P7) (hM : M ≤ G6.coreMod 7) (hcard : Nat.card �
   ·
     exfalso
     set F : Finset (Fin 7 → ZMod 2) := Finset.univ.filter (fun f : Fin 7 → ZMod 2 =>
-      (∀ i, i ∉ σ.support → f i = 0) ∧ ∑ i, f i = 0) with hF
+      (∀ i, i ∉ σ.supportFinset → f i = 0) ∧ ∑ i, f i = 0) with hF
     have h1 : Nat.card ↥M ≤ F.card := by
       refine card_le_of_subset F fun m hm => ?_
       simp only [hF, Finset.mem_filter, Finset.mem_univ, true_and]
       exact ⟨fun i hi => hfixed m hm i (hsupp F i hi), hsum m hm⟩
-    have h2 : F.card ≤ 4 := count_three σ.support (le_of_eq h3)
+    have h2 : F.card ≤ 4 := count_three σ.supportFinset (le_of_eq h3)
     omega
   ·
-    have hne : σ.support.Nonempty := by
+    have hne : σ.supportFinset.Nonempty := by
       rw [← Finset.card_pos]
       omega
     obtain ⟨i₀, hi₀⟩ := hne
-    have hmov : σ i₀ ≠ i₀ := Perm.mem_support.mp hi₀
+    have hmov : σ i₀ ≠ i₀ := Perm.mem_supportFinset_iff.mp hi₀
     obtain ⟨hc3, hst, hmv⟩ := orbit_facts hσ3 hmov
     set O₁ : Finset (Fin 7) := {i₀, σ i₀, σ (σ i₀)} with hO₁
-    have hO₁sub : O₁ ⊆ σ.support := fun i hi => Perm.mem_support.mpr (hmv i hi)
-    set O₂ : Finset (Fin 7) := σ.support \ O₁ with hO₂
+    have hO₁sub : O₁ ⊆ σ.supportFinset := fun i hi => Perm.mem_supportFinset_iff.mpr (hmv i hi)
+    set O₂ : Finset (Fin 7) := σ.supportFinset \ O₁ with hO₂
     have hc2 : O₂.card = 3 := by
       rw [hO₂, Finset.card_sdiff_of_subset hO₁sub, h6, hc3]
     set F : Finset (Fin 7 → ZMod 2) := Finset.univ.filter (fun f : Fin 7 → ZMod 2 =>
-      (∀ i, i ∉ σ.support → f i = 0) ∧ ∑ i, f i = 0 ∧ ∑ i ∈ O₁, f i = 0) with hF
+      (∀ i, i ∉ σ.supportFinset → f i = 0) ∧ ∑ i, f i = 0 ∧ ∑ i ∈ O₁, f i = 0) with hF
     have hFM : ∀ m ∈ M, Multiplicative.toAdd m ∈ F := by
       intro m hm
       simp only [hF, Finset.mem_filter, Finset.mem_univ, true_and]
       refine ⟨fun i hi => hfixed m hm i (hsupp F i hi), hsum m hm, ?_⟩
       obtain ⟨u, -, rfl⟩ := hsplit m hm
       exact sum_stable σ u O₁ hst
-    have hFcard : F.card ≤ 16 := count_six σ.support O₁ hO₁sub h6 hc3
-    have hmem : ∀ a b : Fin 7, a ≠ b → a ∈ σ.support → b ∈ σ.support → (a ∈ O₁ ↔ b ∈ O₁) →
+    have hFcard : F.card ≤ 16 := count_six σ.supportFinset O₁ hO₁sub h6 hc3
+    have hmem : ∀ a b : Fin 7, a ≠ b → a ∈ σ.supportFinset → b ∈ σ.supportFinset → (a ∈ O₁ ↔ b ∈ O₁) →
         Multiplicative.ofAdd (ind a b) ∈ M := by
       intro a b hab ha hb hO
       refine mem_of_card_le F hFM (by omega) ?_
@@ -274,8 +274,8 @@ theorem d7_core (M : Subgroup P7) (hM : M ≤ G6.coreMod 7) (hcard : Nat.card �
       have hia : i ≠ a := fun e => hi (e ▸ ha)
       have hib : i ≠ b := fun e => hi (e ▸ hb)
       simp [ind, hia, hib]
-    have hfix3 : ∀ a b c : Fin 7, a ≠ b → a ≠ c → b ≠ c → a ∈ σ.support → b ∈ σ.support →
-        c ∈ σ.support → ((a ∈ O₁ ↔ b ∈ O₁) ∧ (a ∈ O₁ ↔ c ∈ O₁) ∧ (b ∈ O₁ ↔ c ∈ O₁)) →
+    have hfix3 : ∀ a b c : Fin 7, a ≠ b → a ≠ c → b ≠ c → a ∈ σ.supportFinset → b ∈ σ.supportFinset →
+        c ∈ σ.supportFinset → ((a ∈ O₁ ↔ b ∈ O₁) ∧ (a ∈ O₁ ↔ c ∈ O₁) ∧ (b ∈ O₁ ↔ c ∈ O₁)) →
         x a = a ∧ x b = b ∧ x c = c := by
       intro a b c hab hac hbc ha hb hc ⟨h1, h2, h3⟩
       exact triple_fix hab hac hbc (hx _ (hmem a b hab ha hb h1)) (hx _ (hmem a c hac ha hc h2))
@@ -304,7 +304,7 @@ theorem d7_core (M : Subgroup P7) (hM : M ≤ G6.coreMod 7) (hcard : Nat.card �
       have ha : a ∈ O₂ := by rw [hO2e]; simp
       have hb : b ∈ O₂ := by rw [hO2e]; simp
       have hc : c ∈ O₂ := by rw [hO2e]; simp
-      have hO₂sub : ∀ i ∈ O₂, i ∈ σ.support ∧ i ∉ O₁ := fun i hi => by
+      have hO₂sub : ∀ i ∈ O₂, i ∈ σ.supportFinset ∧ i ∉ O₁ := fun i hi => by
         rw [hO₂, Finset.mem_sdiff] at hi
         exact hi
       obtain ⟨e0, e1, e2⟩ := hfix3 a b c hab hac hbc (hO₂sub a ha).1 (hO₂sub b hb).1
@@ -315,7 +315,7 @@ theorem d7_core (M : Subgroup P7) (hM : M ≤ G6.coreMod 7) (hcard : Nat.card �
       rw [hO2e] at hi
       simp only [Finset.mem_insert, Finset.mem_singleton] at hi
       rcases hi with rfl | rfl | rfl <;> assumption
-    have hxs : x.support ⊆ (σ.support)ᶜ := by
+    have hxs : x.supportFinset ⊆ (σ.supportFinset)ᶜ := by
       intro i hi
       rw [Finset.mem_compl]
       intro hiσ
@@ -323,14 +323,14 @@ theorem d7_core (M : Subgroup P7) (hM : M ≤ G6.coreMod 7) (hcard : Nat.card �
         by_cases h1 : i ∈ O₁
         · exact hin1 i h1
         · exact hin2 i (by rw [hO₂, Finset.mem_sdiff]; exact ⟨hiσ, h1⟩)
-      exact Perm.mem_support.mp hi hxi
-    have hcx : x.support.card ≤ 1 := by
+      exact Perm.mem_supportFinset_iff.mp hi hxi
+    have hcx : x.supportFinset.card ≤ 1 := by
       have := Finset.card_le_card hxs
       omega
-    have h0 : x.support.card = 0 := by
-      have := Perm.card_support_ne_one x
+    have h0 : x.supportFinset.card = 0 := by
+      have := Perm.card_supportFinset_ne_one x
       omega
-    exact Perm.card_support_eq_zero.mp h0
+    exact Perm.card_supportFinset_eq_zero.mp h0
 
 end D7
 
@@ -349,7 +349,7 @@ theorem alt7_fix {L : Subgroup (MulAut V)} {U Z : Subgroup V} (h : AlternatingNa
   let π : ↥(alternatingGroup (Fin 7)) →* ↥L := π₀
   have hπ : (FFModel.altDn 7).RealizesVia L U Z π := hπ₀
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   obtain ⟨τ, hτ⟩ : ∃ τ : ↥(alternatingGroup (Fin 7)), π τ = ⟨a, ha⟩ := hπ.1 ⟨a, ha⟩
   obtain ⟨γ, hγ⟩ : ∃ γ : ↥(alternatingGroup (Fin 7)), π γ = ⟨x, hx⟩ := hπ.1 ⟨x, hx⟩
   have hτ3 : τ ^ 3 = 1 := by

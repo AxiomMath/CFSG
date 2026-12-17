@@ -40,7 +40,7 @@ theorem Sec4FSetup.false_of_two_cycles (h : Sec4FSetup t L S z A B φ) {s : G}
   let w : Fin 7 → ZMod 2 := sec4MV x + sec4MV y + sec4MV (σ x) + sec4MV (σ y)
   have hw_even : IsEvenVec w := by
     show IsEvenVec (sec4MV x + sec4MV y + sec4MV (σ x) + sec4MV (σ y))
-    exact isEvenVec_add (isEvenVec_add (isEvenVec_add (sec4MV_even x) (sec4MV_even y))
+    exact sec1011_isEvenVec_add (sec1011_isEvenVec_add (sec1011_isEvenVec_add (sec4MV_even x) (sec4MV_even y))
       (sec4MV_even (σ x))) (sec4MV_even (σ y))
   have hw_weight : vecWeight w = 4 := by
     show vecWeight (sec4MV x + sec4MV y + sec4MV (σ x) + sec4MV (σ y)) = 4
@@ -65,8 +65,8 @@ theorem Sec4FSetup.false_of_two_cycles (h : Sec4FSetup t L S z A B φ) {s : G}
           = (sec4MV x + sec4MV y) + (sec4MV (σ x) + sec4MV (σ y))
       abel
     rw [hw']
-    exact h.data.bdata.perm.1 _ _ (isEvenVec_add (sec4MV_even x) (sec4MV_even y))
-      (isEvenVec_add (sec4MV_even (σ x)) (sec4MV_even (σ y)))
+    exact h.data.bdata.perm.1 _ _ (sec1011_isEvenVec_add (sec4MV_even x) (sec4MV_even y))
+      (sec1011_isEvenVec_add (sec4MV_even (σ x)) (sec4MV_even (σ y)))
   have hφw : φ w = a * (s * a * s⁻¹) := by
     rw [hsa]
     rw [ha, hφw_split, ← sec4MPt_mul h.data x y, ← sec4MPt_mul h.data (σ x) (σ y)]

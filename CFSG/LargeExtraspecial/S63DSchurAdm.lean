@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S63CD4A
 public import CFSG.LargeExtraspecial.S63CD4B
 public import CFSG.LargeExtraspecial.S63DSchurAt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

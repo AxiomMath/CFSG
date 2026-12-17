@@ -16,11 +16,6 @@ theorem rkIdx_fixV_conjAut {W : Type*} [CommGroup W] (g : MulAut W) (Y : Subgrou
   rw [B1.fixV_conjAut]
   exact congrArg (padicValNat 2) (Subgroup.index_map_equiv (fixV Y) g)
 
-theorem conjAut_one_gc {W : Type*} [CommGroup W] (Y : Subgroup (MulAut W)) :
-    B1.conjAut 1 Y = Y := by
-  ext x
-  simp [B1.mem_conjAut]
-
 theorem starPreIn_self {V R : Subgroup G} (hV : IsElemAbelian 2 V)
     (hRN : R ≤ normalizer (V : Set G)) : starPreIn hV R (autI hV R) = R := by
   ext g

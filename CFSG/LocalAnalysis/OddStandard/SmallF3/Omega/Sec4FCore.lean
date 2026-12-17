@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FMonoAct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FEven
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,10 +15,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B : Subgroup G}
   {φ : (Fin 7 → ZMod 2) → G}
-
-private lemma sec4FCore_sec4MV_pair (a b : Fin 7) :
-    sec4MV (some a) + sec4MV (some b) = Pi.single a (1 : ZMod 2) + Pi.single b 1 := by
-  decide +kernel +revert
 
 private lemma sec4FCore_comm_of_cases (h : Sec4FSetup t L S z A B φ) {μ x b : G}
     (hμt : μ * t = t * μ) (hxμ : x * μ = μ * x) (hx : x = b ∨ x = b * t) :
@@ -53,7 +50,7 @@ theorem Sec4FSetup.fiber_core_cent (h : Sec4FSetup t L S z A B φ) {μ x : G} {i
   set qτ : G := sec4MPt t φ (some j) with hqτ
   have hμ2 : orderOf μ = 2 := by
     obtain ⟨g, hg⟩ := hμ
-    rw [hg, orderOf_conjugate_eq]
+    rw [hg, GF2Type.CenterFour.orderOf_conj_eq']
     exact h.ctx.involution
   have hμc : μ ∈ centralizer ({t} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hμt
@@ -80,7 +77,7 @@ theorem Sec4FSetup.fiber_core_cent (h : Sec4FSetup t L S z A B φ) {μ x : G} {i
       rw [← hφv, hv0]
       exact IsPermModuleVia.map_zero h.data.bdata.perm
     · right
-      rw [← hφv, hvpair, ← sec4FCore_sec4MV_pair,
+      rw [← hφv, hvpair, ← sec4F_sec4MV_pair,
         ← sec4MPt_mul h.data (some i) (some j)]
   rcases hxcase with hxb | hxbt
   · rcases hb_cases with hb1 | hbpq

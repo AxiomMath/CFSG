@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenSixGlue
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,13 +39,13 @@ theorem s15_Six_two_le_mQuot_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp15
       (s15SixKer (conjSubgroup (wSub V₀ V hV L) g)
         ((wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L : Subgroup G) : Set G) (v1Sub D.M V₀ V hV L)) := by
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   obtain ⟨hBA, hBM⟩ := s15_Six_conj_wSub_le_M (V₀ := V₀) (L := L) D hV hg
   have hB2 : IsPGroup 2 (conjSubgroup (wSub V₀ V hV L) g) :=
     E3.isPGroup_conjSubgroup (hV.isPGroup.to_le hWV) g
-  obtain ⟨w, hwW, hwN, hwV₁⟩ := s15_Six_exists_not_mem (W := wSub V₀ V hV L)
-    (H₁ := normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G))
-    (H₂ := v1Sub D.M V₀ V hV L) hW (s15_Six_not_wSub_le_v1Sub D h hV hL)
+  obtain ⟨w, hwW, hwN, hwV₁⟩ := exists_mem_not_mem_two (B := wSub V₀ V hV L)
+    (A := normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G))
+    (M := v1Sub D.M V₀ V hV L) hW (s15_Six_not_wSub_le_v1Sub D h hV hL)
   have h1 := s15_Six_le_mQuot_conj D h hV (hg.1 (hWV hwW)) hwN
   have horb : ∀ e ∈ s15SixKer (conjSubgroup (wSub V₀ V hV L) g) ({w} : Set G)
       (v1Sub D.M V₀ V hV L), w⁻¹ * (e⁻¹ * w * e) ∈
@@ -62,7 +64,7 @@ theorem s15_Six_two_le_mQuot_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp15
     (F := v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L) (v := w) hB2 (fun x hx => hx.1)
     (hV.isPGroup.to_le (inf_le_left.trans hV₁V)) horb
   have h3 : E3.mQuot (v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L) ⊥ = delta15 D.M V₀ V hV L :=
-    s15_FiveTen_mQuot_bot_eq_rk _
+    WeakClosure81.nineStep6b_mQuot_bot _
   have hle : s15SixKer (conjSubgroup (wSub V₀ V hV L) g)
       ((wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L : Subgroup G) : Set G) (v1Sub D.M V₀ V hV L) ≤
       s15SixKer (conjSubgroup (wSub V₀ V hV L) g) ({w} : Set G) (v1Sub D.M V₀ V hV L) := by
@@ -80,7 +82,7 @@ theorem s15_Six_comm_cancel {V : Subgroup G} (hV : IsElemAbelian 2 V) {b x y : G
     (h : b * y * b⁻¹ * y⁻¹ = b * x * b⁻¹ * x⁻¹) :
     b * (y * x⁻¹) * b⁻¹ * (y * x⁻¹)⁻¹ = 1 := by
   have hX : b * x * b⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hb x).1 hx
-  have hc : ∀ p ∈ V, ∀ q ∈ V, Commute p q := fun p hp q hq => B2F.isElemAbelian_comm hV hp hq
+  have hc : ∀ p ∈ V, ∀ q ∈ V, Commute p q := fun p hp q hq => RankThreeTheoremC.parity_comm hV hp hq
   have hyz : y * (b * x * b⁻¹)⁻¹ * x * y⁻¹ = (b * x * b⁻¹)⁻¹ * x := by
     have hc1 : Commute y ((b * x * b⁻¹)⁻¹ * x) :=
       Commute.mul_right (Commute.inv_right (hc y hy _ hX)) (hc y hy x hx)
@@ -106,9 +108,9 @@ theorem s15_Six_comm_mem_v1Sub (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 
   have hA := E3.isElemAbelian_conjSubgroup hV g
   have hN := h.hyp125.pairFacts.le_normalizer
   have hu := s15_Six_comm_mem_inf hN hg.1 hg.2 (hWV hx) (hBA hb)
-  have hbb' : b' * b = b * b' := B2F.isElemAbelian_comm hA (hBA hb') (hBA hb)
+  have hbb' : b' * b = b * b' := RankThreeTheoremC.parity_comm hA (hBA hb') (hBA hb)
   have hb'u : b' * (b * x * b⁻¹ * x⁻¹) = (b * x * b⁻¹ * x⁻¹) * b' :=
-    B2F.isElemAbelian_comm hA (hBA hb') (Subgroup.mem_inf.1 hu).2
+    RankThreeTheoremC.parity_comm hA (hBA hb') (Subgroup.mem_inf.1 hu).2
   have hyW : b' * x * b'⁻¹ ∈ wSub V₀ V hV L := (Subgroup.mem_normalizer_iff.1 hb'N x).1 hx
   have hcomm : b * (b' * x * b'⁻¹) * b⁻¹ * (b' * x * b'⁻¹)⁻¹ = b * x * b⁻¹ * x⁻¹ := by
     have h1 : b' * b * b'⁻¹ = b := by rw [hbb']; group
@@ -137,14 +139,14 @@ theorem s15_Six_le_normalizer_of_ker (D : Data G) {V₀ V L : Subgroup G} (h : H
         ((wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L : Subgroup G) : Set G) (v1Sub D.M V₀ V hV L))) :
     conjSubgroup (wSub V₀ V hV L) g ≤ normalizer (wSub V₀ V hV L : Set G) := by
   by_contra hBN
-  obtain ⟨b, hbB, hbN⟩ := IsConcreteLE.not_le_iff_exists.1 hBN
+  obtain ⟨b, hbB, hbN⟩ := not_le_iff_exists_mem_notMem.1 hBN
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   obtain ⟨hBA, hBM⟩ := s15_Six_conj_wSub_le_M (V₀ := V₀) (L := L) D hV hg
   have hB2 : IsPGroup 2 (conjSubgroup (wSub V₀ V hV L) g) :=
     E3.isPGroup_conjSubgroup (hV.isPGroup.to_le hWV) g
   have hN₁ : ∀ x ∈ D.M, x ∈ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    fun x hx => s15_Infra_le_normalizer_v1Sub h.hyp125 hV hx
+    fun x hx => s15_LP_le_normalizer_v1Sub h.hyp125 hV hx
   have hle : conjSubgroup (wSub V₀ V hV L) g ⊓ normalizer (wSub V₀ V hV L : Set G) ≤
       s15SixKer (conjSubgroup (wSub V₀ V hV L) g)
         ((wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L : Subgroup G) : Set G)
@@ -153,7 +155,7 @@ theorem s15_Six_le_normalizer_of_ker (D : Data G) {V₀ V L : Subgroup G} (h : H
     obtain ⟨hb'B, hb'N⟩ := Subgroup.mem_inf.1 hb'
     refine ⟨hb'B, hN₁ _ (hBM hb'B), fun d hd => ?_⟩
     obtain ⟨x, hx, v, hv, rfl⟩ :=
-      s15_Six_mem_sup_of_commute (fun x hx y hy => B2F.isElemAbelian_comm hV (hWV hx) (hV₁V hy)) hd
+      exists_mul_of_mem_sup_of_comm (fun x hx y hy => RankThreeTheoremC.parity_comm hV (hWV hx) (hV₁V hy)) hd
     have hxM : x ∈ D.M := h.hyp125.pairFacts.le_M (hWV hx)
     have h1 := s15_Six_comm_mem_v1Sub D h hV hg hbB hbN hb'B hb'N hx
     have h2 : b' * v * b'⁻¹ * v⁻¹ ∈ v1Sub D.M V₀ V hV L :=
@@ -186,12 +188,12 @@ theorem s15_Six_comm_mem_v1Sub_of_mem_axis (D : Data G) {V₀ V L : Subgroup G}
     x * k * x⁻¹ * k⁻¹ ∈ v1Sub D.M V₀ V hV L := by
   have h125 := h.hyp151.hyp125
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h125 hV
   obtain ⟨-, hBM⟩ := s15_Six_conj_wSub_le_M (V₀ := V₀) (L := L) D hV hg
   have hN₁ : ∀ y ∈ D.M, y ∈ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    fun y hy => s15_Infra_le_normalizer_v1Sub h125 hV hy
-  obtain ⟨n, hn, v, hv, rfl⟩ := s15_Six_mem_sup_of_commute
-    (fun a ha c hc => B2F.isElemAbelian_comm hV (hWV (Subgroup.mem_inf.1 ha).1) (hV₁V hc)) hk
+    fun y hy => s15_LP_le_normalizer_v1Sub h125 hV hy
+  obtain ⟨n, hn, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm
+    (fun a ha c hc => RankThreeTheoremC.parity_comm hV (hWV (Subgroup.mem_inf.1 ha).1) (hV₁V hc)) hk
   have hnM : n ∈ D.M := h125.pairFacts.le_M (hWV (Subgroup.mem_inf.1 hn).1)
   have h1 : x * n * x⁻¹ * n⁻¹ = 1 :=
     s15_Six_comm_of_normalizers (s15_Six_inf_conj_wSub_eq_bot D h hV hgM)
@@ -218,14 +220,14 @@ theorem s15_Six_mQuot_axis_eq_one (D : Data G) {V₀ V L : Subgroup G} (h : Hyp1
         v1Sub D.M V₀ V hV L) = 1 := by
   have h125 := h.hyp151.hyp125
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h125 hV
+  have hV₁V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h125 hV
   have hWV₁ : IsPGroup 2 ↥(wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L : Subgroup G) :=
     hV.isPGroup.to_le (sup_le hWV hV₁V)
   obtain ⟨-, hBM⟩ := s15_Six_conj_wSub_le_M (V₀ := V₀) (L := L) D hV hg
   have hB2 : IsPGroup 2 (conjSubgroup (wSub V₀ V hV L) g) :=
     E3.isPGroup_conjSubgroup (hV.isPGroup.to_le hWV) g
   have hN₁ : ∀ y ∈ D.M, y ∈ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    fun y hy => s15_Infra_le_normalizer_v1Sub h125 hV hy
+    fun y hy => s15_LP_le_normalizer_v1Sub h125 hV hy
   have hKle : (wSub V₀ V hV L ⊓ normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G)) ⊔
       v1Sub D.M V₀ V hV L ≤ wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L :=
     sup_le (inf_le_left.trans le_sup_left) le_sup_right
@@ -235,7 +237,7 @@ theorem s15_Six_mQuot_axis_eq_one (D : Data G) {V₀ V L : Subgroup G} (h : Hyp1
     have h1 := s15_Six_mQuot_sup_le (W := wSub V₀ V hV L) (Q := v1Sub D.M V₀ V hV L)
       (K := (wSub V₀ V hV L ⊓ normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G)) ⊔
         v1Sub D.M V₀ V hV L) le_sup_right hWV₁
-      (fun x hx y hy => B2F.isElemAbelian_comm hV (hWV hx) (hV₁V hy))
+      (fun x hx y hy => RankThreeTheoremC.parity_comm hV (hWV hx) (hV₁V hy))
     have h2 := E3.mQuot_mono (V := wSub V₀ V hV L)
       (le_sup_left : wSub V₀ V hV L ⊓ normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G) ≤
         (wSub V₀ V hV L ⊓ normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G)) ⊔
@@ -274,7 +276,7 @@ theorem s15_Six_gamma_eq_three (D : Data G) (hT7 : RT7 D) {V₀ V L : Subgroup G
   have hBN := s15_Six_le_normalizer_of_ker D h151 hV hg (by omega) hker
   have hK := s15_Six_mQuot_axis_eq_one D h hV hgM hg (by omega) hBN hker
   have hN₁ : ∀ y ∈ D.M, y ∈ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    fun y hy => s15_Infra_le_normalizer_v1Sub h125 hV hy
+    fun y hy => s15_LP_le_normalizer_v1Sub h125 hV hy
   have hKle : (wSub V₀ V hV L ⊓ normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G)) ⊔
       v1Sub D.M V₀ V hV L ≤ wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L :=
     sup_le (inf_le_left.trans le_sup_left) le_sup_right

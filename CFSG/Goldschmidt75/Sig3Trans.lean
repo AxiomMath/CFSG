@@ -7,6 +7,10 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Goldschmidt.Steps.Balance
 public import CFSG.Goldschmidt.Steps.G310Bar
 public import CFSG.Goldschmidt.Steps.G37Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,18 +20,11 @@ open CFSG.Open CFSG.Goldschmidt Subgroup
 
 variable {G : Type} [Group G]
 
-theorem centralizer_zpowers_eq (t : G) :
-    centralizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem isPGroup_zpowers {t : G} (ht : orderOf t = 2) : IsPGroup 2 (zpowers t) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
-
 variable [Finite G]
 
 theorem oddCoreOf_inf_le_of_le {H K : Subgroup G} (hKH : K ≤ H) :
     oddCoreOf H ⊓ K ≤ oddCoreOf K := by
-  refine Completion.le_oddCoreOf inf_le_right (fun g hg => mem_normalizer_inf
+  refine Completion.le_oddCoreOf inf_le_right (fun g hg => mem_normalizer_inf_of_mem
     (Completion.le_normalizer_oddCoreOf H (hKH hg)) (le_normalizer hg)) ?_
   exact Odd.of_dvd_nat (Balance.odd_card_oddCoreOf _) (card_dvd_of_le inf_le_left)
 
@@ -55,10 +52,10 @@ theorem barOf_le_oddCent {L X : Subgroup G} {t : G} (htL : t ∈ L) (ht : orderO
     (hX : X ≤ oddCent t) :
     barOf L X ≤ oddCent (QuotientGroup.mk' (goldschmidtOddCore L) ⟨t, htL⟩) := by
   have hX' : X ≤ oddCoreOf (centralizer ((zpowers t : Subgroup G) : Set G)) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact hX
-  have h := barOf_le_oddCoreOf (zpowers_le.mpr htL) (isPGroup_zpowers ht) hX'
-  rwa [G37.barOf_zpowers htL, centralizer_zpowers_eq] at h
+  have h := barOf_le_oddCoreOf (zpowers_le.mpr htL) (isPGroup_zpowers_of_two ht) hX'
+  rwa [G37.barOf_zpowers htL, centralizer_zpowers'] at h
 
 theorem orderOf_mk_eq_two {L : Subgroup G} {t : G} (htL : t ∈ L) (ht : orderOf t = 2) :
     orderOf (QuotientGroup.mk' (goldschmidtOddCore L) ⟨t, htL⟩) = 2 := by
@@ -69,7 +66,7 @@ theorem orderOf_mk_eq_two {L : Subgroup G} {t : G} (htL : t ∈ L) (ht : orderOf
     rw [this, map_one]
   · intro h
     have hmem := (QuotientGroup.eq_one_iff _).mp h
-    have h1 := Completion.eq_one_of_sq_eq_one odd_card_oddCore hmem (Subtype.ext ht2)
+    have h1 := secTwo_eq_one_of_sq odd_card_oddCore hmem (Subtype.ext ht2)
     have : t = 1 := congrArg Subtype.val h1
     rw [this, orderOf_one] at ht
     exact absurd ht (by norm_num)

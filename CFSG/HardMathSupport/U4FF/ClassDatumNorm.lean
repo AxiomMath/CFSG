@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.U4FF.ClassDatumRoot
 public import CFSG.HardMathSupport.U4FF.ClassDatumPerm
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -253,9 +254,9 @@ theorem Hd_rel' {h : G4 K n} (hh : h ∈ Hd K n) :
     gm h 0 0 ^ 2 ^ n * gm h 3 3 = 1 ∧ gm h 1 1 ^ 2 ^ n * gm h 2 2 = 1 ∧
       gm h 2 2 ^ 2 ^ n * gm h 1 1 = 1 := by
   refine ⟨?_, ?_, ?_⟩
-  · simpa [rev0] using Hd_rel hh 0
-  · simpa [rev1] using Hd_rel hh 1
-  · simpa [rev2] using Hd_rel hh 2
+  · simpa [CFSG.fin4_rev0] using Hd_rel hh 0
+  · simpa [CFSG.fin4_rev1] using Hd_rel hh 1
+  · simpa [CFSG.fin4_rev2] using Hd_rel hh 2
 
 theorem H_normX0 {h x : G4 K n} (hh : h ∈ Hd K n) (hx : x ∈ X0 K n) :
     h * x * h⁻¹ ∈ X0 K n := by

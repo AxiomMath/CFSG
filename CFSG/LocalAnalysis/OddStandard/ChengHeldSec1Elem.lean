@@ -21,7 +21,7 @@ include K
 theorem elemAb32_le_S {E : Subgroup G} (hE : E ≤ d.X) (hab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
     (h2 : ∀ a ∈ E, a * a = 1) (hcard : Nat.card E = 32) : E ≤ d.S := by
   by_contra hnot
-  obtain ⟨e, heE, heS⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨e, heE, heS⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have heX : e ∈ d.X := hE heE
   have heQS : e ∉ d.QS := fun h => heS (K.c.involutions_in_S K.h K.sf K.hc h (h2 e heE))
   set E₀ : Subgroup G := d.QS ⊓ E with hE₀

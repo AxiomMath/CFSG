@@ -4,8 +4,12 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Numerics
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
 public import CFSG.RankThree.Native.SuzFiveCentralizers
 public import Certificates.Certificate36907
-public import Certificates.Certificate214031
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Arith
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.SuzPump.PairFacts
+import CFSG.Shared.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,107 +29,11 @@ section Generic
 
 open scoped Pointwise
 
-theorem exists_conj_le_sylow_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P K : Subgroup G) (hP : Nat.card P = p ^ (Nat.card G).factorization p)
-    (hK : IsPGroup p K) : ∃ g : G, ∀ k ∈ K, g * k * g⁻¹ ∈ P := by
-  obtain ⟨Q, hKQ⟩ := hK.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (Sylow.ofCard P hP)
-  have hP' : (P : Subgroup G) = MulAut.conj g • (Q : Subgroup G) := by
-    have := congrArg (fun S : Sylow p G => (S : Subgroup G)) hg
-    simpa [Sylow.coe_subgroup_smul, Sylow.coe_ofCard] using this.symm
-  refine ⟨g, fun k hk => ?_⟩
-  rw [hP']
-  exact (Subgroup.mem_smul_pointwise_iff_exists _ (MulAut.conj g) _).2
-    ⟨k, hKQ hk, by simp [MulAut.smul_def]⟩
-
 
 end Generic
 
 section Checks
 
-
-theorem okP_spec {g : Array ℕ} (h : okP (levels ()) g = true) :
-    Rep 1782 g (permOfArr 1782 g) ∧ permOfArr 1782 g ∈ suzM := by
-  simp only [okP, Bool.and_eq_true] at h
-  exact ⟨rep_of_validA h.1, mem_suzM_of_inP (rep_of_validA h.1) h.2⟩
-
-theorem validA_of_okP {L : Array Level} {g : Array ℕ} (h : okP L g = true) :
-    validA 1782 g = true := by
-  simp only [okP, Bool.and_eq_true] at h
-  exact h.1
-
-theorem fuseCheckG_sound {tab ts ns : Array (Array ℕ)} {xA y x1 : Array ℕ}
-    {Y X1 : Equiv.Perm (Fin 1782)} (hY : Rep 1782 y Y) (hX1 : Rep 1782 x1 X1)
-    {cs : ℕ → ArrCert} (h : fuseCheckG (levels ()) tab ts ns xA y x1 cs = true) :
-    Rep 1782 xA (permOfArr 1782 xA) ∧ permOfArr 1782 xA ∈ suzM ∧ permOfArr 1782 xA ^ 3 = 1 ∧
-    permOfArr 1782 xA ≠ 1 ∧
-    (∀ i < 6, ∀ k < (cs i).pts.size, ∀ p : Equiv.Perm (Fin 1782),
-      Rep 1782 (cs i).pts[k]! p → p ^ 3 = 1 → p ≠ 1 →
-        ∃ n ∈ suzM, n * p * n⁻¹ = permOfArr 1782 xA ∨ n * p * n⁻¹ = Y) ∧
-    (∀ k < (cs 0).pts.size, ∀ p : Equiv.Perm (Fin 1782), Rep 1782 (cs 0).pts[k]! p →
-      p ^ 3 = 1 → p ≠ 1 → p * X1 ≠ X1 * p) := by
-  simp only [fuseCheckG, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨hxA, hx3⟩, hx1⟩, hrows⟩, hcov⟩ := h
-  obtain ⟨hXr, hXm⟩ := okP_spec hxA
-  have hX3 : permOfArr 1782 xA ^ 3 = 1 :=
-    (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hXr 3) rep_idA).1 hx3
-  have hXne : permOfArr 1782 xA ≠ 1 := fun h1 => by
-    have := (eqA_iff hXr rep_idA).2 h1
-    rw [this] at hx1
-    exact absurd hx1 (by decide)
-  have hrow : ∀ j < tab.size, ∃ T N : Equiv.Perm (Fin 1782), Rep 1782 ts[j]! T ∧ N ∈ suzM ∧
-      (N * T * N⁻¹ = permOfArr 1782 xA ∨ N * T * N⁻¹ = Y) := by
-    intro j hj
-    have hr := allLt_spec hrows hj
-    simp only [Bool.and_eq_true] at hr
-    obtain ⟨⟨hts, hns⟩, heq⟩ := hr
-    obtain ⟨hTr, -⟩ := okP_spec hts
-    obtain ⟨hNr, hNm⟩ := okP_spec hns
-    have hc := rep_conjA (g := ns[j]!) (y := ts[j]!) (validA_of_okP hns) hTr
-    refine ⟨permOfArr 1782 ts[j]!, permOfArr 1782 ns[j]!, hTr, hNm, ?_⟩
-    unfold repOf at heq
-    split_ifs at heq with hr0
-    · exact Or.inl ((eqA_iff hc hXr).1 heq)
-    · exact Or.inr ((eqA_iff hc hY).1 heq)
-  refine ⟨hXr, hXm, hX3, hXne, ?_, ?_⟩
-  · intro i hi k hk p hp hp3 hp1
-    have hik := allLt_spec (allLt_spec hcov hi) hk
-    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hik
-    rcases hik with (h1 | h2) | ⟨h3, -⟩
-    · rw [(eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hp 3) rep_idA).2 hp3] at h1
-      exact absurd h1 (by decide)
-    · exact absurd ((eqA_iff hp rep_idA).1 h2) hp1
-    · obtain ⟨j, hj, hjj⟩ := Co2T.anyLt_true h3
-      simp only [Bool.and_eq_true, beq_iff_eq] at hjj
-      obtain ⟨T, N, hTr, hNm, hNT⟩ := hrow j hj
-      have hpT : p = T := (eqA_iff hp hTr).1 hjj.2
-      subst hpT
-      exact ⟨N, hNm, hNT⟩
-  · intro k hk p hp hp3 hp1 hcomm
-    have hik := allLt_spec (allLt_spec hcov (by norm_num : 0 < 6)) hk
-    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hik
-    rcases hik with (h1 | h2) | ⟨-, h4⟩
-    · rw [(eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hp 3) rep_idA).2 hp3] at h1
-      exact absurd h1 (by decide)
-    · exact absurd ((eqA_iff hp rep_idA).1 h2) hp1
-    · simp only [bne_iff_ne, ne_eq, not_true_eq_false, false_or] at h4
-      have hc := (commA_iff hp hX1).2 hcomm
-      rw [hc] at h4
-      exact absurd h4 (by decide)
-
-theorem permsA_two_suz {n : ℕ} {gs : Array (Array ℕ)} (h : gs.size = 2) :
-    permsA n gs = {permOfArr n gs[0]!, permOfArr n gs[1]!} := by
-  ext x
-  simp only [permsA, h, Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, rfl⟩
-    · exact ⟨1, by norm_num, rfl⟩
 
 
 end Checks
@@ -154,17 +62,6 @@ end Facts
 section Classes
 
 
-theorem orderOf_conj_eq {G : Type*} [Group G] (h s : G) :
-    orderOf (h * s * h⁻¹) = orderOf s := by
-  have := (MulAut.conj h : G ≃* G).orderOf_eq s
-  simpa [MulAut.conj_apply] using this
-
-theorem card_suzFiveQ_sylow :
-    Nat.card (suzFiveQ.subgroupOf suzM) = 5 ^ (Nat.card suzM).factorization 5 := by
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe suzFiveQ_le_M).toEquiv, suzFiveQ_spec.2.1,
-    factorization_card_suzM_five]
-  norm_num
-
 theorem exists_conj_into_C {s g : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hg : g ∈ suzM)
     (hg5 : orderOf g = 5) (hcomm : g * s = s * g) :
     ∃ h ∈ suzM, ∃ i : Fin 6, h * s * h⁻¹ ∈ suzFiveC i := by
@@ -176,13 +73,13 @@ theorem exists_conj_into_C {s g : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hg :
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEP).toEquiv, hEcard]
     norm_num
-  obtain ⟨k, hk⟩ := exists_conj_le_sylow_of_card (suzFiveQ.subgroupOf suzM) (E.subgroupOf suzM)
+  obtain ⟨k, hk⟩ := CFSG.exists_conj_le_sylow_of_card (suzFiveQ.subgroupOf suzM) (E.subgroupOf suzM)
     card_suzFiveQ_sylow hEG
   set kP : Equiv.Perm (Fin 1782) := (k : Equiv.Perm (Fin 1782)) with hkP
   have hgq : kP * g * kP⁻¹ ∈ suzFiveQ :=
     Subgroup.mem_subgroupOf.1 (hk ⟨g, hg⟩ (Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers g)))
   set g' := kP * g * kP⁻¹ with hg'
-  have hg'5 : orderOf g' = 5 := by rw [hg', orderOf_conj_eq, hg5]
+  have hg'5 : orderOf g' = 5 := by rw [hg', Monster.GMS.orderOf_conj_aux, hg5]
   have hH : Subgroup.zpowers g' ∈
       {H : Subgroup (Equiv.Perm (Fin 1782)) | H ≤ suzFiveQ ∧ Nat.card H = 5} :=
     ⟨(Subgroup.zpowers_le).2 hgq, by rw [Nat.card_zpowers, hg'5]⟩
@@ -207,10 +104,6 @@ theorem exists_conj_into_C {s g : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hg :
   rw [hC]
   exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 hxs.symm, suzM_le_suzT hs'M⟩
 
-theorem exists_rep_of_mem_C {i : Fin 6} {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzFiveC i) :
-    ∃ k < (suzFiveCCert i).pts.size, Rep 1782 (suzFiveCCert i).pts[k]! s :=
-  enumOK_exists_rep suzFiveKeys_lt (suzFiveC_check_spec i.2).1 hs
-
 theorem no_order25_centralized {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM)
     (hs3 : orderOf s = 3) {E : Subgroup (Equiv.Perm (Fin 1782))} (hEP : E ≤ suzM)
     (hE : Nat.card E = 25) (hcomm : ∀ e ∈ E, e * s = s * e) : False := by
@@ -219,7 +112,7 @@ theorem no_order25_centralized {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM)
     refine IsPGroup.of_card (n := 2) ?_
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEP).toEquiv, hE]
     norm_num
-  obtain ⟨k, hk⟩ := exists_conj_le_sylow_of_card (suzFiveQ.subgroupOf suzM) (E.subgroupOf suzM)
+  obtain ⟨k, hk⟩ := CFSG.exists_conj_le_sylow_of_card (suzFiveQ.subgroupOf suzM) (E.subgroupOf suzM)
     card_suzFiveQ_sylow hEG
   set kP : Equiv.Perm (Fin 1782) := (k : Equiv.Perm (Fin 1782)) with hkP
   set E' : Subgroup (Equiv.Perm (Fin 1782)) := E.map (MulAut.conj kP).toMonoidHom with hE'
@@ -253,9 +146,9 @@ theorem no_order25_centralized {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM)
   obtain ⟨j, hj, hjrep⟩ := exists_rep_of_mem_C hs'C
   have hs'3 : s' ^ 3 = 1 := by
     have := pow_orderOf_eq_one s'
-    rwa [hs', orderOf_conj_eq, hs3] at this
+    rwa [hs', Monster.GMS.orderOf_conj_aux, hs3] at this
   have hs'1 : s' ≠ 1 := fun h1 => by
-    have : orderOf s' = 3 := by rw [hs', orderOf_conj_eq, hs3]
+    have : orderOf s' = 3 := by rw [hs', Monster.GMS.orderOf_conj_aux, hs3]
     rw [h1, orderOf_one] at this
     omega
   exact fuse_facts.2.2.2.2.2 j hj s' hjrep hs'3 hs'1 (hcomm' _ hx1).symm
@@ -294,9 +187,9 @@ theorem classes_of_order_three {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM)
     obtain ⟨j, hj, hjrep⟩ := exists_rep_of_mem_C hi
     have hs'3 : (h * s * h⁻¹) ^ 3 = 1 := by
       have := pow_orderOf_eq_one (h * s * h⁻¹)
-      rwa [orderOf_conj_eq, hs3] at this
+      rwa [Monster.GMS.orderOf_conj_aux, hs3] at this
     have hs'1 : h * s * h⁻¹ ≠ 1 := fun h1 => by
-      have : orderOf (h * s * h⁻¹) = 3 := by rw [orderOf_conj_eq, hs3]
+      have : orderOf (h * s * h⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hs3]
       rw [h1, orderOf_one] at this
       omega
     obtain ⟨n, hn, hcase⟩ := fuse_facts.2.2.2.2.1 i i.2 j hj _ hjrep hs'3 hs'1
@@ -319,14 +212,9 @@ end Classes
 section YClass
 
 
-theorem yPerm_ne_one : yPerm ≠ 1 := fun h1 => by
-  have := (eqA_iff rep_y rep_idA).2 h1
-  rw [cCheck_parts.2.2.2.1] at this
-  exact absurd this (by decide)
-
 theorem yPerm_ord : orderOf yPerm = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime yPerm_pow yPerm_ne_one
+  exact orderOf_eq_prime yPerm_pow RankThree.PartTwo.Sec4.RonanK432.suz_yPerm_ne_one
 
 theorem card_Cy : Nat.card (Subgroup.centralizer ({yPerm} : Set (Equiv.Perm (Fin 1782))) ⊓
     suzM : Subgroup (Equiv.Perm (Fin 1782))) = 3 ^ 1 * 1080 := by
@@ -346,7 +234,7 @@ theorem pairEqCheckG_sound {xA : Array ℕ} {X : Equiv.Perm (Fin 1782)} (hX : Re
       Nat.card (Subgroup.closure ({g₁, g₂} : Set (Equiv.Perm (Fin 1782)))) = N := by
   simp only [pairEqCheckG, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨hsz, hall⟩, henum, hN⟩ := h
-  have hspec := enumOK_spec suzFiveKeys_lt henum
+  have hspec := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt henum
   have hcard : Nat.card (Subgroup.closure (permsA 1782 gs)) =
       (enumBfs 1782 gs suzFiveKeys fuel).pts.size := hspec.2.1
   have hone : ∀ k, k < 2 → orderOf (permOfArr 1782 gs[k]!) = 5 ∧ permOfArr 1782 gs[k]! ∈ suzM ∧
@@ -368,7 +256,7 @@ theorem pairEqCheckG_sound {xA : Array ℕ} {X : Equiv.Perm (Fin 1782)} (hX : Re
   obtain ⟨o1, m1, c1⟩ := hone 1 (by norm_num)
   refine ⟨_, _, m0, m1, c0, c1, o0, o1, ?_⟩
   have hs : Subgroup.closure (permsA 1782 gs) = Subgroup.closure ({permOfArr 1782 gs[0]!,
-      permOfArr 1782 gs[1]!} : Set (Equiv.Perm (Fin 1782))) := by rw [permsA_two_suz hsz]
+      permOfArr 1782 gs[1]!} : Set (Equiv.Perm (Fin 1782))) := by rw [permsA_two hsz]
   rw [← hs, hcard]
   exact hN
 
@@ -377,7 +265,7 @@ theorem pair_xA :
     ∃ g₁ g₂ : Equiv.Perm (Fin 1782), g₁ ∈ suzM ∧ g₂ ∈ suzM ∧ g₁ * xA = xA * g₁ ∧
       g₂ * xA = xA * g₂ ∧ orderOf g₁ = 5 ∧ orderOf g₂ = 5 ∧
       Nat.card (Subgroup.closure ({g₁, g₂} : Set (Equiv.Perm (Fin 1782)))) = 405 := by
-  have h := Certificates.certificate214031
+  have h := CertificateChecks.KernelSuzPump.pair_ok
   unfold pairEqCheck at h
   exact pairEqCheckG_sound fuse_facts.1 h
 
@@ -385,12 +273,8 @@ theorem xA_ord : orderOf xA = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact orderOf_eq_prime fuse_facts.2.2.1 fuse_facts.2.2.2.1
 
-theorem card_suzM_eq : Nat.card ↥suzM = 448345497600 := by
-  rw [← Nat.card_congr suzEquivM.toEquiv]
-  exact CFSG.Sporadic.Suz.card_Suz
-
 theorem l3Excl_suz : L3Excl (Nat.card ↥suzM) 5 4 := by
-  rw [card_suzM_eq]
+  rw [CFSG.Sporadic.SuzOddCore.suzM_card]
   exact l3Excl_448345497600_5_4
 
 theorem noL3Comp_xA :
@@ -417,11 +301,11 @@ end SuzCopy
 
 theorem sporL3DownInner_Suz
     (hbr : SporadicBridges) : SporL3DownInner .Suz := by
-  have : Finite ↥suzM := Nat.finite_of_card_ne_zero (by rw [SuzCopy.card_suzM_eq]; norm_num)
+  have : Finite ↥suzM := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.SuzOddCore.suzM_card]; norm_num)
   have hM : Nonempty (↥suzM ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group) :=
     ⟨suzEquivM.symm.trans (hbr .Suz).some⟩
   refine sporL3DownInner_of_perm_comp (G := Equiv.Perm (Fin 1782)) suzM hM
-    (by rw [SuzCopy.card_suzM_eq]; exact noL3Eq_448345497600) ?_
+    (by rw [CFSG.Sporadic.SuzOddCore.suzM_card]; exact noL3Eq_448345497600) ?_
   intro x hx hx3
   rcases SuzCopy.classes_of_order_three hx hx3 with h5 | ⟨k, hk, hkx⟩ | ⟨k, hk, hky⟩
   · exact noL3Comp_of_not_dvd_sub inf_le_right (by norm_num) (by norm_num) SuzCopy.l3Excl_suz h5

@@ -4,14 +4,13 @@ module
 public import CFSG.Sporadic.HNOddCore.InvFixBase
 
 public import CFSG.Sporadic.HNOddCore.InvDefs
-public import CFSG.Sporadic.HNOddCore.XCheck
-public import CFSG.Sporadic.HNOddCore.DCheck
 public import CFSG.Sporadic.HNOddCore.Restrict
 public import CFSG.Sporadic.HNOddCore.DCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
+import Certificates.Kernel.Sporadic.OddCore.HND
+public import Certificates.Kernel.SporSch.HN.Pt2094
 
 public noncomputable section
 
@@ -37,9 +36,9 @@ theorem x_parts :
         (pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) InvData.m2ConjH)) = true ∧
     row2OK hnsData.n hStrongArr (pinvs hnsData.n hStrongArr)
       (pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) InvData.t2Word) = true := by
-  have h := x_cert
+  have h := CertificateChecks.KernelSporSch.HNPt2094.xChecks_ok
   unfold xChecksO xChecksR xChecksS at h
-  rw [← hRegs_eq, ← hStrongArr_eq, cTab_eq] at h
+  rw [← hRegs_eq, ← hStrongArr_eq, CertificateChecks.KernelSporSch.HNCTab.cTab_eq] at h
   unfold xChecksH at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
@@ -48,7 +47,7 @@ theorem data_parts :
     InvData.f1Arr.size = 1156 ∧ InvData.f4Arr.size = 800 ∧
     InvData.f6Arr.size = 8800 ∧ InvData.f1Arr[0]! = 0 ∧ InvData.f4Arr[0]! = 0 ∧
     InvData.f6Arr[0]! = 0 ∧ (InvData.o1Lists[0]!)[0]! = 0 ∧ (InvData.o6Lists[0]!)[0]! = 0 := by
-  have h := data_cert
+  have h := CertificateChecks.KernelSpor.HND.facts2084
   unfold dataChecks fixSizesOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, -⟩, -⟩, -⟩ := h

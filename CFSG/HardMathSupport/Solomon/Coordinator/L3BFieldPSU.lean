@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BFieldPSL
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,7 +83,7 @@ theorem commutator_fix_le_l3bUT :
   rw [← map_commutatorElement]
   apply mem_l3bUT_of_fixed h hf h₀
   rw [map_commutatorElement, e₁, e₂]
-  exact l3bf_commutator_central_mul (unitaryScalars_le_center h 3 hs₁)
+  exact commutatorElement_mul_center (unitaryScalars_le_center h 3 hs₁)
     (unitaryScalars_le_center h 3 hs₂)
 
 theorem cube_fix_mem_l3bUT {d : unitaryPSU h 3} (hd : d ∈ l3bFix (psuField h σ)) :

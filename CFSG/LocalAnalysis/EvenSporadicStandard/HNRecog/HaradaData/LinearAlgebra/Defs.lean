@@ -160,3 +160,62 @@ set_option maxRecDepth 100000 in
 theorem card_X28 : X28.card = 28 := by decide +kernel
 
 end CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public theorem qm_zero : qm (0 : V6) = 0 := by decide
+
+end CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+namespace CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public theorem bil_zero_right (x : V6) : bil x 0 = 0 := by
+  simp [bil]
+
+end CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+namespace CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public theorem bil_zero_left (x : V6) : bil 0 x = 0 := by
+  simp [bil]
+
+end CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Harada
+open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public theorem card_subtype_eq_of_iff {P : V6 → Prop} {F : Finset V6} (h : ∀ v, P v ↔ v ∈ F) :
+    Nat.card {v : V6 // P v} = F.card := by
+  rw [Nat.card_congr (Equiv.subtypeEquivRight h), Nat.card_eq_fintype_card, Fintype.card_coe]
+
+end CFSG.EvenSporadicStandard.HNRecog.Harada
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
+open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public theorem v6_add_self (v : V6) : v + v = 0 := by
+  funext i
+  exact CharTwo.add_self_eq_zero (v i)
+
+end CFSG.EvenSporadicStandard.HNRecog.Harada.L27
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Harada
+open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public lemma qm_tv : qm tv = 1 := by decide +kernel
+
+end CFSG.EvenSporadicStandard.HNRecog.Harada
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
+open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+
+public theorem v6_eq_of_add_eq_zero {a b : V6} (h : a + b = 0) : a = b := by
+  calc a = a + 0 := (add_zero a).symm
+    _ = a + (b + b) := by rw [v6_add_self b, add_zero]
+    _ = (a + b) + b := by rw [add_assoc]
+    _ = 0 + b := by rw [h]
+    _ = b := zero_add b
+
+end CFSG.EvenSporadicStandard.HNRecog.Harada.L27

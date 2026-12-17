@@ -6,6 +6,8 @@ public import CFSG.GH74.Uniqueness.SU.SU10BenderTypes
 public import CFSG.GH74.Uniqueness.SU.SU10Alt
 public import CFSG.GH74.Uniqueness.SU.SU10Z
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldArithmetic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,8 +35,8 @@ theorem endgame212 {S : Sylow 2 G} {M : Subgroup G} {z : G} (h : Hyp21 S M z)
     False := by
   classical
   have hz2 : orderOf z = 2 := h.z_invol
-  have hx2 : orderOf x = 2 := orderOf_eq_two_of_isConj hz2 hx
-  have hy2 : orderOf y = 2 := orderOf_eq_two_of_isConj hz2 hy
+  have hx2 : orderOf x = 2 := y4aTypes_orderOf hz2 hx
+  have hy2 : orderOf y = 2 := y4aTypes_orderOf hz2 hy
   have hxx : x * x = 1 := by
     have := pow_orderOf_eq_one x
     rwa [hx2, sq] at this
@@ -196,14 +198,14 @@ theorem prop212 (hKI6 : K.KI6) :
   have hz2 : orderOf z = 2 := h.z_invol
   have hrank2 : 2 ≤ Open.pRank 2 (S : Subgroup G) := le_trans (by norm_num) h.rank
   have hzH : z ∈ centralizer ({z} : Set G) := mem_centralizer_self z
-  refine ⟨⟨fun g hg => orderOf_eq_two_of_isConj hz2 hg, fun g hg c => ?_⟩, ?_⟩
+  refine ⟨⟨fun g hg => y4aTypes_orderOf hz2 hg, fun g hg c => ?_⟩, ?_⟩
   · exact IsConj.trans hg (isConj_iff.mpr ⟨c⁻¹, by rw [inv_inv]⟩)
   · refine ⟨h.maximal.1, ⟨z, IsConj.refl z, hHM hzH⟩, ?_, ?_⟩
     · intro z' hz' hz'M g
       have hz'c : IsConj z z' := hz'
       constructor
       · intro hg
-        have hz'2 := orderOf_eq_two_of_isConj hz2 hz'c
+        have hz'2 := y4aTypes_orderOf hz2 hz'c
         obtain ⟨m, hmM, hm⟩ := controls_involution_fusion S hrank2 h.gamma_le hz'2 hz'M hg
         have hcz : g * m⁻¹ ∈ centralizer ({z'} : Set G) := by
           rw [Subgroup.mem_centralizer_singleton_iff]

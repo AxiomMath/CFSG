@@ -6,6 +6,12 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 public import CFSG.Walter.Bender1970.S4.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -131,8 +137,8 @@ theorem componentLayerOf_eq
       (fun x hx => ⟨⟨x, hUX hx⟩, hUS (Subgroup.mem_subgroupOf.mpr hx), rfl⟩)
       (Subgroup.map_subtype_le _)
     have h2 : 2 ∣ Nat.card (J.subgroupOf X) := by
-      rw [natCard_subgroupOf_of_le hJ.1]
-      exact IsQuasisimple.two_dvd_card hJ.2.2
+      rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hJ.1]
+      exact GorensteinWalter.quasisimple_even_card hJ.2.2
     apply sylow_inf_ne_bot_of_isSubnormal S hJ.2.1 h2
     rw [eq_bot_iff]
     rintro x ⟨hxS, hxJ⟩
@@ -168,14 +174,6 @@ theorem componentLayerOf_eq
 
 namespace Bender51
 
-theorem exists_orderOf_eq_two_of_ne_bot {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) :
-    ∃ w ∈ P, orderOf w = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot _).mpr hP1
-  obtain ⟨k, hk, hcard⟩ := (IsPGroup.nontrivial_iff_card hP).mp inferInstance
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := P) 2 (hcard ▸ dvd_pow_self 2 hk.ne')
-  exact ⟨w, w.2, by rw [Subgroup.orderOf_coe, hw]⟩
-
 variable (hG : BenderCounterexample G)
 include hG
 
@@ -187,7 +185,7 @@ theorem inf_eq_bot
     ((T : Subgroup G) ⊓ Subgroup.centralizer (K : Set G)) ⊓
       ((T : Subgroup G) ⊓ Subgroup.centralizer (L : Set G)) = ⊥ := by
   by_contra hne
-  obtain ⟨w, hw, hw2⟩ := exists_orderOf_eq_two_of_ne_bot
+  obtain ⟨w, hw, hw2⟩ := exists_orderOf_eq_two_of_isPGroup
     (T.isPGroup.to_le (inf_le_left.trans inf_le_left)) hne
   have h1 := Bender44.benderM_eq_singleton hG ht hH T htT hK (Or.inr hG.noJRComponents) hw.1 hw2
   have h2 := Bender44.benderM_eq_singleton hG hs hM T hsT hL (Or.inr hG.noJRComponents) hw.2 hw2
@@ -220,7 +218,7 @@ theorem not_componentLayerOf_le
       rfl)
   have hU₀M : U₀ ≤ M := (hU₀U.trans inf_le_left).trans hTM
   have hO : oddCoreOf M ≤ H := le_of_forall_centralizer_le_of_odd hU₀
-    (hU₀M.trans (le_normalizer_of_isNormalIn (oddCoreOf_isNormalIn' M)))
+    (hU₀M.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (oddCoreOf_isNormalIn' M)))
     (odd_card_oddCoreOf M) hU₀C
   have hMH' := le_of_oddCoreOf_le hMA (bender1970_4_3 hG hs hM) T hTM hO hE hTH
     (inf_le_right.trans (Bender44.normalizer_le hG ht hH T htT hK hres))
@@ -287,7 +285,7 @@ theorem le_generalizedFittingSubgroupOf_centralizer
   have hUCK : U ≤ CK := inf_le_right
   have hUY₀ : U ≤ Subgroup.centralizer (Y₀ : Set G) := by
     refine le_centralizer_of_le_centralizer_commutator
-      (hUCK.trans (le_normalizer_of_isNormalIn hY₀n)) (hcop (odd_card_oddCoreOf CK)) ?_
+      (hUCK.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hY₀n)) (hcop (odd_card_oddCoreOf CK)) ?_
     have h1 : ⁅Y₀, U⁆ ≤ Y₀ ⊓ generalizedFittingSubgroupOf H := by
       rw [Subgroup.commutator_le]
       intro y hy u hu
@@ -313,8 +311,8 @@ theorem le_generalizedFittingSubgroupOf_centralizer
             (Subgroup.card_dvd_of_le inf_le_left))
         have hN : CK ≤ Subgroup.normalizer
             ((Y₀ ⊓ generalizedFittingSubgroupOf H : Subgroup G) : Set G) := fun g hg =>
-          mem_normalizer_inf (le_normalizer_of_isNormalIn hY₀n hg)
-            (le_normalizer_of_isNormalIn (generalizedFittingSubgroupOf_isNormalIn H) (hCKH hg))
+          LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (GorensteinWalter.le_normalizer_of_isNormalIn_local hY₀n hg)
+            (GorensteinWalter.le_normalizer_of_isNormalIn_local (generalizedFittingSubgroupOf_isNormalIn H) (hCKH hg))
         exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
           (isComponentOf_commutator_eq_bot_of_isSolvable hJC hsolv (inf_le_left.trans hY₀n.1) hN)
     exact Subgroup.le_centralizer_iff.mp ((h1.trans h2).trans hUFit)
@@ -324,13 +322,13 @@ theorem le_generalizedFittingSubgroupOf_centralizer
   have hUX : U ≤ X := fun u hu =>
     Subgroup.mem_centralizer_iff.mpr fun r hr => (Subgroup.mem_centralizer_iff.mp hu.2) r (hRK hr)
   have hDH : D ≤ H := le_of_forall_centralizer_le_of_odd hU₀
-    ((hU₀U.trans hUX).trans (le_normalizer_of_isNormalIn hDn)) (odd_card_oddCoreOf X) hU₀C
+    ((hU₀U.trans hUX).trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hDn)) (odd_card_oddCoreOf X) hU₀C
   have hDN : D ≤ Subgroup.normalizer (K : Set G) := fun d hd =>
     mem_normalizer_of_mem_centralizer_of_le hK hRK hRnc (hDH hd) (hDn.1 hd)
   have hCKX : CK ≤ X := Subgroup.centralizer_le hRK
   have hUD : U ≤ Subgroup.centralizer (D : Set G) := by
     refine le_centralizer_of_le_centralizer_commutator
-      (hUX.trans (le_normalizer_of_isNormalIn hDn)) (hcop (odd_card_oddCoreOf X)) ?_
+      (hUX.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hDn)) (hcop (odd_card_oddCoreOf X)) ?_
     have h1 : ⁅D, U⁆ ≤ D ⊓ CK := by
       rw [Subgroup.commutator_le]
       intro d hd u hu
@@ -394,7 +392,7 @@ theorem eq_of_isPGroup_of_le_centralizer
     apply hCu₀
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact congrArg Subtype.val (hPab.is_comm.comm ⟨x, hSP hx⟩ ⟨u₀, hSP (hUS (hU₀U hu₀))⟩)
-  obtain ⟨h, hhH, hh⟩ := exists_conj_le_sylow_of_isPGroup T hTH hSH hSp
+  obtain ⟨h, hhH, hh⟩ := ComponentClassification.GrSLit.GrS4.exists_conj_le_sylow T hTH hSH hSp
   set T' : Sylow 2 G := h • T with hT'def
   have hT' : (T' : Subgroup G) = (T : Subgroup G).map (MulAut.conj h).toMonoidHom :=
     CFSG.Glauberman.sylow_smul_subgroup_eq_map_conj h T
@@ -484,7 +482,7 @@ theorem false_of_le_normalizer
     rw [← mul_assoc r w, hRU r hr w hw]
     group
   have hRT : R ≤ Subgroup.normalizer ((T : Subgroup G) : Set G) := fun r hr =>
-    mem_normalizer_of_conj_mem' fun x hx => by
+    mem_normalizer_of_forall_conj_mem fun x hx => by
       obtain ⟨w, hw, v, hv, rfl⟩ := hTUQ x hx
       rw [hconjwv r hr w hw v]
       exact (T : Subgroup G).mul_mem hw.1 ((Subgroup.mem_normalizer_iff.mp (hRN hr) v).mp hv).1
@@ -522,7 +520,7 @@ theorem false_of_le_normalizer
   have hRV : ∀ r ∈ R, ∀ x ∈ (T : Subgroup G) ⊓ Subgroup.centralizer (L : Set G),
       r * x * r⁻¹ ∈ (T : Subgroup G) ⊓ Subgroup.centralizer (L : Set G) := fun r hr x hx =>
     ⟨(Subgroup.mem_normalizer_iff.mp (hRT hr) x).mp hx.1,
-      (Subgroup.mem_normalizer_iff.mp (Bender35.mem_normalizer_centralizer (hRL hr)) x).mp hx.2⟩
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hRL hr)) x).mp hx.2⟩
   have hRTL : ∀ r ∈ R, ∀ x ∈ (T : Subgroup G) ⊓ L, r * x * r⁻¹ ∈ (T : Subgroup G) ⊓ L :=
     fun r hr x hx => ⟨(Subgroup.mem_normalizer_iff.mp (hRT hr) x).mp hx.1,
       (Subgroup.mem_normalizer_iff.mp (hRL hr) x).mp hx.2⟩
@@ -645,12 +643,12 @@ theorem false_of_le_normalizer
           hU₀ hU₀C hJ hJ2))
   have hNL : Subgroup.normalizer (L : Set G) = M :=
     hG.normalizer_eq_of_isNormalIn hMco ⟨hL.1, fun g hg k hk =>
-      (Subgroup.mem_normalizer_iff.mp (hLM hg) k).mp hk⟩ (ne_bot_of_isComponentOf hL)
+      (Subgroup.mem_normalizer_iff.mp (hLM hg) k).mp hk⟩ (Bender37.ne_bot_of_isComponentOf hL)
   have hNR : Subgroup.normalizer (R : Set G) ≤ M := fun n hn => by
-    have h1 := mem_normalizer_componentLayerOf (Bender35.mem_normalizer_centralizer hn)
+    have h1 := mem_normalizer_componentLayerOf (mem_normalizer_centralizer_of_mem_normalizer hn)
     rw [hE, hNL] at h1
     exact h1
-  have hKM : K ≤ M := hRgen M (fun k hk => hNTM (mem_normalizer_of_conj_mem' fun x hx => by
+  have hKM : K ≤ M := hRgen M (fun k hk => hNTM (mem_normalizer_of_forall_conj_mem fun x hx => by
       obtain ⟨w, hw, v, hv, rfl⟩ := hTUQ x hx
       have hkw : k * w = w * k := (Subgroup.mem_centralizer_iff.mp hw.2) k hk.1
       have : k * (w * v) * k⁻¹ = w * (k * v * k⁻¹) := by rw [← mul_assoc k w, hkw]; group

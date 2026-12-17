@@ -2,6 +2,7 @@ module
 
 import CFSG.Permutation.FiveTransitive.Degree22SevenCycle
 public import CFSG.Permutation.FiveTransitive.Helpers
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -38,7 +39,7 @@ private theorem tripleSwap_cycleType :
 private theorem tripleSwap_difference_small :
     ∀ x y : Fin 22, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := tripleSwap * (comparisonTripleSwap x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 private def doubleThreeCycle : Perm (Fin 22) :=
@@ -59,7 +60,7 @@ private theorem doubleThreeCycle_difference_small :
     ∀ x y : Fin 22, 5 ≤ x.val → 5 ≤ y.val → x ≠ y →
       let w := doubleThreeCycle *
         (comparisonDoubleThreeCycle x y)⁻¹
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide
 
 end FiniteChecks
@@ -94,8 +95,8 @@ private theorem alternatingGroup_le_of_tripleSwap_mem
         FiniteChecks.comparisonTripleSwap x y
     rw [← Equiv.permCongr_eq_mul, FiniteChecks.tripleSwap,
       Equiv.permCongr_mul, Equiv.permCongr_mul,
-      Helpers.permCongr_formPerm, Helpers.permCongr_formPerm,
-      Helpers.permCongr_formPerm]
+      permCongr_formPerm, permCongr_formPerm,
+      permCongr_formPerm]
     simp [FiniteChecks.comparisonTripleSwap, x, y,
       hp0, hp1, hp2, hp3]
   let w :=
@@ -143,7 +144,7 @@ private theorem alternatingGroup_le_of_doubleThreeCycle_mem
         FiniteChecks.comparisonDoubleThreeCycle x y
     rw [← Equiv.permCongr_eq_mul,
       FiniteChecks.doubleThreeCycle, Equiv.permCongr_mul,
-      Helpers.permCongr_formPerm, Helpers.permCongr_formPerm]
+      permCongr_formPerm, permCongr_formPerm]
     simp [FiniteChecks.comparisonDoubleThreeCycle, x, y,
       hp0, hp1, hp2, hp3]
   let w :=
@@ -168,7 +169,7 @@ theorem alternatingGroup_le_of_prime_order_support_six
       ∃ g : P, ∀ i, g • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {q : ℕ} (hq : q.Prime) (hgorder : orderOf g = q)
-    (hgsupport : g.support.card = 6) :
+    (hgsupport : g.supportFinset.card = 6) :
     alternatingGroup X ≤ P := by
   classical
   let e₀ : X ≃ Fin 22 := Fintype.equivFinOfCardEq hcard
@@ -181,9 +182,9 @@ theorem alternatingGroup_le_of_prime_order_support_six
     rw [hg₁order]
     exact hq
   have hsupportMap :
-      g₁.support = g.support.map e₀.toEmbedding := by
+      g₁.supportFinset = g.supportFinset.map e₀.toEmbedding := by
     ext y
-    simp [g₁, Equiv.Perm.mem_support,
+    simp [g₁, Equiv.Perm.mem_supportFinset_iff,
       Equiv.permCongr_apply]
     constructor
     · intro h h'
@@ -193,7 +194,7 @@ theorem alternatingGroup_le_of_prime_order_support_six
       apply h
       apply e₀.injective
       simpa using h'
-  have hg₁support : g₁.support.card = 6 := by
+  have hg₁support : g₁.supportFinset.card = 6 := by
     rw [hsupportMap, Finset.card_map, hgsupport]
   obtain ⟨m, hm⟩ :=
     Equiv.Perm.cycleType_prime_order hg₁prime

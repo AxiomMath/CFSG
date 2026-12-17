@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.RouteCK
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -375,9 +376,6 @@ theorem key2 : ∀ x, x < 64 → SwapKey 4 1085102592571150095 x := by decide
 theorem key3 : ∀ x, x < 64 → SwapKey 8 71777214294589695 x := by decide
 theorem key4 : ∀ x, x < 64 → SwapKey 16 281470681808895 x := by decide
 theorem key5 : ∀ x, x < 64 → SwapKey 32 4294967295 x := by decide
-
-theorem xor_lt64 {x y : Nat} (hx : x < 64) (hy : y < 64) : x ^^^ y < 64 :=
-  Nat.xor_lt_two_pow (n := 6) hx hy
 
 theorem bitK_mul_lt (b j s : Nat) (hs : s < 64) : bitK b j * s < 64 := by
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (bitK_le b j) with h | h <;> rw [h] <;> omega

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.LevelOne
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.SuzukiSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,42 +21,6 @@ open scoped commutatorElement
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem mem_normalizer_commutator {M : Subgroup X} {g : X} (hg : g ∈ normalizer (M : Set X)) :
-    g ∈ normalizer ((⁅M, M⁆ : Subgroup X) : Set X) := by
-  have hM : M.map (MulAut.conj g).toMonoidHom = M := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (mem_normalizer_iff.1 hg y).1 hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-      have := (mem_normalizer_iff.1 (inv_mem hg) x).1 hx
-      rwa [inv_inv] at this
-  have hC : ⁅M, M⁆.map (MulAut.conj g).toMonoidHom = ⁅M, M⁆ := by
-    rw [map_commutator, hM]
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hC]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hC] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have e : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      exact mul_left_cancel (mul_right_cancel e)
-    rwa [← this]
-
-theorem card_le_of_isSylowOf [Finite X] {p : ℕ} [Fact p.Prime] {P K Q : Subgroup X}
-    (hP : IsSylowOf p P K) (hQK : Q ≤ K) (hQ : IsPGroup p Q) : Nat.card Q ≤ Nat.card P := by
-  have hQ' : IsPGroup p (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨S, hS⟩ := hQ'.exists_le_sylow
-  have h1 : Nat.card (Q.subgroupOf K) ≤ Nat.card S := Subgroup.card_le_of_le hS
-  rw [Nat.card_congr (subgroupOfEquivOfLe hQK).toEquiv, Sylow.card_eq_multiplicity] at h1
-  rw [hP.card_eq]
-  exact h1
 
 theorem isSylowOf_of_forall_card_le [Finite X] {p : ℕ} [Fact p.Prime] {P K : Subgroup X}
     (hPK : P ≤ K) (hP : IsPGroup p P)
@@ -114,11 +83,11 @@ theorem Ht_le_centralizer_Ht (i : Idx) : h.Ht i ≤ centralizer (h.Ht i : Set G)
   h.pull_le_centralizer ((torusHi_le_torusH i).trans (torusH_le_centralizer_torusHi i))
 
 theorem commutator_N (i : Idx) : ⁅h.N i, h.N i⁆ = h.N i :=
-  commutator_eq_self_of_isSimpleGroup (h.isSimpleGroup_N i).1 (h.isSimpleGroup_N i).2
+  commutator_eq_self_of_simple (h.isSimpleGroup_N i).1 (h.isSimpleGroup_N i).2
 
 theorem eq_one_of_mem_N_of_commute (i : Idx) {m : G} (hm : m ∈ h.N i)
     (hc : ∀ m' ∈ h.N i, m * m' = m' * m) : m = 1 :=
-  eq_one_of_forall_commute_of_isSimpleGroup (h.isSimpleGroup_N i).1 (h.isSimpleGroup_N i).2 hm hc
+  eq_one_of_mem_center (h.isSimpleGroup_N i).1 (h.isSimpleGroup_N i).2 hm hc
 
 theorem L_inf_centralizer_Ht_le {i : Idx} (hi : i.isCenter = false) {x : G}
     (hx : x ∈ h.L ⊓ centralizer (h.Ht i : Set G)) (hxN : ∀ n ∈ h.N i, x * n = n * x) :
@@ -157,7 +126,7 @@ theorem C_inf_centralizer_Ht_le_normalizer_N {i : Idx} (hi : i.isCenter = false)
   intro x hx
   obtain ⟨hxC, hxH⟩ := mem_inf.1 hx
   rw [← hcomm]
-  refine mem_normalizer_commutator (mem_normalizer_iff.2 fun y => ?_)
+  refine mem_normalizer_commutator_self (mem_normalizer_iff.2 fun y => ?_)
   have hxL := mem_normalizer_iff.1 (h.centralizer_le_normalizer hxC) y
   have hxH' := mem_normalizer_iff.1 (Subgroup.le_normalizer hxH) y
   simp only [mem_inf]
@@ -193,7 +162,7 @@ theorem mem_Ht_sup_of_commute_N {i : Idx} (hi : i.isCenter = false)
     rw [← h.sec3_1.1]
     exact hc
   rw [hxlc]
-  exact mul_mem (mem_sup_left hlHt) (mem_sup_right hcT)
+  exact mul_mem (Subgroup.mem_sup_left hlHt) (Subgroup.mem_sup_right hcT)
 
 theorem fieldFactor_eq_one_of_commute_N5 (x : h.C) (hx : ∀ n ∈ h.N .i5, (x : G) * n = n * x) :
     h.fieldFactor x = 1 :=
@@ -263,7 +232,7 @@ theorem card_le_of_isPGroup_C_inf {i : Idx} (hi : i.isCenter = false) {Q : Subgr
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxL, hxt⟩ := mem_inf.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t hxt with h1 | h1
+    rcases mem_zpowers_involution h.t_mul_t hxt with h1 | h1
     · rw [h1]; exact one_mem _
     · exact absurd (h1 ▸ hxL) h.t_not_mem_L
   have hcardLT : Nat.card (h.L ⊔ zpowers h.t : Subgroup G) = Nat.card h.L * 2 := by
@@ -295,7 +264,7 @@ theorem card_V_sup_t (i : Idx) : Nat.card (h.V i ⊔ zpowers h.t : Subgroup G) =
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxV, hxt⟩ := mem_inf.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t hxt with h1 | h1
+    rcases mem_zpowers_involution h.t_mul_t hxt with h1 | h1
     · rw [h1]; exact one_mem _
     · exact absurd (h1 ▸ (h.pull_le_L _ hxV)) h.t_not_mem_L
   have := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (h.V i) (zpowers h.t)

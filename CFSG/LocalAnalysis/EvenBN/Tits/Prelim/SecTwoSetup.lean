@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoTools
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoTwoGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -168,7 +170,7 @@ theorem SecTwoHyp.constrained_setup (h : SecTwoHyp X t u) {Q : Subgroup X} (hQn 
         calc a * t = t * a * t⁻¹ * t := by rw [hta]
           _ = t * a := by group
       obtain ⟨c, hc, hcR⟩ := secTwo_exists_conj_le h.sylow hWt
-        (isPGroup_of_sq_eq_one fun a ha => secTwoOmegaZ_sq ha)
+        (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq fun a ha => secTwoOmegaZ_sq ha)
       have hct : c * t * c⁻¹ = t := by
         rw [mem_centralizer_singleton_iff] at hc
         rw [hc, mul_assoc, mul_inv_cancel, mul_one]

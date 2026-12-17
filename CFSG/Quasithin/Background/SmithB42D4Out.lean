@@ -240,7 +240,7 @@ theorem card_le_index {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
   obtain ⟨-, -, ⟨Θ, -, -, hker, hinv⟩, -⟩ :=
     even_triality_exact_automorphism_normal_form hf K hK σ hσ
   set φ := Θ.comp F.subtype with hφ
-  have hcard := card_eq_range_mul_ker φ
+  have hcard := LocalAnalysis.GLTheoremA.CatB.card_eq_range_mul_ker φ
   have hkerφ : Nat.card φ.ker = Nat.card (F ⊓ (MulAut.conj :
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
         MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range : Subgroup _) := by

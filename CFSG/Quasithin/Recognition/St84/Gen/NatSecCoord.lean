@@ -32,19 +32,6 @@ private lemma le_normalizer_of_isElemSec {K E : Subgroup G} (h : IsElemSec K E) 
   rw [Subgroup.le_normalizer_iff_commutator_le_right]
   exact (Subgroup.commutator_mono le_rfl h.1).trans h.2.1
 
-private lemma le_relCent_of_le_normalizer {E Z A : Subgroup G} (hZE : Z ≤ E)
-    (hEZ : E ≤ Subgroup.normalizer (Z : Set G))
-    (hAZ : A ≤ Subgroup.normalizer (Z : Set G)) : Z ≤ relCent E Z A := by
-  intro z hz
-  rw [mem_relCent hEZ]
-  refine ⟨hZE hz, fun a ha => ?_⟩
-  have hconj : a * z * a⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hAZ ha) z).mp hz
-  have e : ⁅z, a⁆ = z * (a * z * a⁻¹)⁻¹ := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact Z.mul_mem hz (Z.inv_mem hconj)
-
 private lemma normalizer_relCent_of_le {E Z A L : Subgroup G}
     (hLE : L ≤ Subgroup.normalizer (E : Set G))
     (hLZ : L ≤ Subgroup.normalizer (Z : Set G))
@@ -137,7 +124,7 @@ theorem isNatSecOf_of_two_pow_le (hn : 2 ≤ n) (hF : Fintype.card F = 2 ^ n)
       _ = 0 := by rw [hx1]; rfl
   let B : Subgroup SL(2, F) := (T.subgroupOf L).map α
   have hBsyl : IsSylowTwoOf B ⊤ :=
-    CFSG.Quasithin.Vol2.Ch10.SecA.isSylowTwoOf_map_of_surjective hT α hα
+    L619.isSylowTwoOf_map_surj hT α hα
   obtain ⟨S, hS⟩ := CFSG.QuasithinUnique.Unc25K1.exists_sylow_of_isSylowTwoOf_top hBsyl
   obtain ⟨hBelem, hBcardF, -⟩ := CFSG.RankThree.PartTwo.KFacts.sylow_two_sl2 S
   have hBelemB : CFSG.Open.IsElemAbelian 2 B := by
@@ -406,7 +393,7 @@ private lemma two_pow_le_relIndex_relCent (hn : 1 ≤ n)
   classical
   have hEZ : E ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_isElemSec hsec
   have hLZ : L ≤ Subgroup.normalizer (Z : Set G) := hL.trans inf_le_right
-  have hZY : Z ≤ relCent E Z L := le_relCent_of_le_normalizer hsec.1 hEZ hLZ
+  have hZY : Z ≤ relCent E Z L := z_le_relCent hsec.1 hEZ hLZ
   have hYE : relCent E Z L ≤ E := relCent_le E Z L
   have hsecY : IsElemSec (relCent E Z L) E := isElemSec_of_le_of_le hZY hYE hsec
   have hLY : L ≤ Subgroup.normalizer ((relCent E Z L) : Set G) :=
@@ -420,7 +407,7 @@ private lemma two_pow_le_relIndex_relCent (hn : 1 ≤ n)
         (⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥H)) ?_
     rintro ⟨x, hx⟩
     obtain ⟨e, he, l, hl, hxl⟩ :=
-      CFSG.Quasithin.F53Push.mem_sup_of_le_normalizer (hL.trans inf_le_left) hx
+      ABGTheoremB.exists_mul_of_mem_sup (hL.trans inf_le_left) hx
     exact ⟨⟨⟨e, he⟩, ⟨l, hl⟩⟩, Subtype.ext hxl.symm⟩
   have : Finite ↥H := hHfin
   let V' : Subgroup ↥H := E.subgroupOf H
@@ -467,7 +454,7 @@ private lemma two_pow_le_relIndex_relCent (hn : 1 ≤ n)
     intro p hp v hv
     have hpL : (p : G) ∈ pCoreOf 2 L := by
       have hmem := Subgroup.mem_map_of_mem (f := H.subtype) hp
-      rwa [CFSG.Quasithin.Vol2.Ch10.SecB.KRP.map_pCoreOf_subgroupOf hLH] at hmem
+      rwa [LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map hLH] at hmem
     have hvE : (v : G) ∈ E := Subgroup.mem_subgroupOf.mp hv
     have hcomm : ⁅(p : G), (v : G)⁆ ∈ Z := hcore (p : G) hpL (v : G) hvE
     have hcoe : ((⁅p, v⁆ : ↥H) : G) = ⁅(p : G), (v : G)⁆ :=
@@ -508,7 +495,7 @@ theorem isNatSecOf_of_two_pow_le_of_nontrivial (hn : 2 ≤ n)
   have hEZ : E ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_isElemSec hsec
   have hLZ : L ≤ Subgroup.normalizer (Z : Set G) := hL.trans inf_le_right
   let Y : Subgroup G := relCent E Z L
-  have hZY : Z ≤ Y := le_relCent_of_le_normalizer hsec.1 hEZ hLZ
+  have hZY : Z ≤ Y := z_le_relCent hsec.1 hEZ hLZ
   have hYE : Y ≤ E := relCent_le E Z L
   have hLY : L ≤ Subgroup.normalizer (Y : Set G) :=
     normalizer_relCent_of_le (hL.trans inf_le_left) hLZ Subgroup.le_normalizer

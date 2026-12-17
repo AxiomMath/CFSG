@@ -12,6 +12,9 @@ import CFSG.LieType.Classical.SteinbergBLSymplectic
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -31,39 +34,6 @@ private theorem finite_of_card_eq_nine {K : Type} (hK : Nat.card K = 9) : Finite
 
 variable {K : Type} [Field K]
 
-private theorem charP_of_card_eq_prime {q : ℕ} (hq : q.Prime) (hK : Nat.card K = q) : CharP K q := by
-  have hfin : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact hq.ne_zero)
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have hcard : Fintype.card K = q := by rw [← Nat.card_eq_fintype_card, hK]
-  have hdvd : ringChar K ∣ q := by
-    rw [← hcard, hn]
-    exact dvd_pow_self _ n.ne_zero
-  exact ringChar.of_eq ((Nat.prime_dvd_prime_iff_eq hp hq).1 hdvd)
-
-private theorem ringChar_ne_two_of_card_eq_three_or_five (hK : Nat.card K = 3 ∨ Nat.card K = 5) :
-    ringChar K ≠ 2 := by
-  rcases hK with h | h
-  · have h3 : CharP K 3 := charP_of_card_eq_prime (by norm_num) h
-    have : ringChar K = 3 := ringChar.eq_iff.mpr h3
-    omega
-  · have h5 : CharP K 5 := charP_of_card_eq_prime (by norm_num) h
-    have : ringChar K = 5 := ringChar.eq_iff.mpr h5
-    omega
-
-private theorem ringChar_ne_two_of_card_eq_nine (hK : Nat.card K = 9) : ringChar K ≠ 2 := by
-  have hfin : Finite K := finite_of_card_eq_nine hK
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have h9 : Fintype.card K = 9 := by rw [← Nat.card_eq_fintype_card, hK]
-  have hpow : ringChar K ^ (n : ℕ) = 3 ^ 2 := by rw [← hn, h9]; norm_num
-  have hdvd : ringChar K ∣ 3 ^ 2 := by
-    rw [← hpow]
-    exact dvd_pow_self _ n.pos.ne'
-  have hdvd3 : ringChar K ∣ 3 := hp.dvd_of_dvd_pow hdvd
-  have hp3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hdvd3
-  omega
-
 private theorem not_isSquare_two_of_card_eq_three_or_five (hK : Nat.card K = 3 ∨ Nat.card K = 5) :
     ¬ IsSquare (2 : K) := by
   have hKfin : Finite K := finite_of_card_eq_three_or_five hK
@@ -72,20 +42,6 @@ private theorem not_isSquare_two_of_card_eq_three_or_five (hK : Nat.card K = 3 �
   have hcard : Fintype.card K = 3 ∨ Fintype.card K = 5 := by
     rw [← Nat.card_eq_fintype_card]; exact hK
   rcases hcard with h | h <;> simp [h]
-
-private theorem factorization_51840_two : (51840 : ℕ).factorization 2 = 7 := by
-  rw [show (51840 : ℕ) = 2 ^ 7 * (3 ^ 4 * 5) by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self]
-  exact Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (3 ^ 4 * 5 : ℕ))
-
-private theorem factorization_9360000_two : (9360000 : ℕ).factorization 2 = 7 := by
-  rw [show (9360000 : ℕ) = 2 ^ 7 * (3 ^ 2 * 5 ^ 4 * 13) by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self]
-  exact Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (3 ^ 2 * 5 ^ 4 * 13 : ℕ))
 
 private theorem factorization_13063680_two : (13063680 : ℕ).factorization 2 = 9 := by
   rw [show (13063680 : ℕ) = 2 ^ 9 * (3 ^ 6 * 5 * 7) by norm_num]
@@ -110,23 +66,6 @@ private theorem card_scalars_statedSp_two (hK : Nat.card K = 3 ∨ Nat.card K = 
     CFSG.LieType.Classical.card_sq_eq_one_units]
   rcases hK with h | h <;> rw [h] <;> norm_num
 
-private theorem scalar_injective_fin_four :
-    Function.Injective (GeneralLinearGroup.scalar (Fin 4) : Kˣ →* GL (Fin 4) K) := by
-  intro a b h
-  have h1 := congrArg (fun g : GL (Fin 4) K => (g : Matrix (Fin 4) (Fin 4) K) 0 0) h
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at h1
-  exact Units.ext h1
-
-private theorem exists_units_orderOf_eq_four_of_card_eq_nine (hK : Nat.card K = 9) :
-    ∃ i : Kˣ, orderOf i = 4 := by
-  classical
-  have hKfin : Finite K := finite_of_card_eq_nine hK
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hord : orderOf g = 8 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hK]
-  refine ⟨g ^ 2, ?_⟩
-  rw [orderOf_pow_of_dvd (by norm_num) (by rw [hord]; norm_num), hord]
-
 private theorem card_scalars_statedSU_four_three (hK : Nat.card K = 9) :
     Nat.card ((StatedScalars (Fin 4) K).subgroupOf (StatedSU 4 3 K)) = 4 := by
   classical
@@ -145,7 +84,7 @@ private theorem card_scalars_statedSU_four_three (hK : Nat.card K = 9) :
         (⟨GeneralLinearGroup.scalar (Fin 4) (c : Kˣ),
           Subgroup.mem_inf.2 ⟨(hmem (c : Kˣ)).2 c.2, ⟨(c : Kˣ), rfl⟩⟩⟩ :
           ↥(StatedSU 4 3 K ⊓ StatedScalars (Fin 4) K))) ⟨fun c d h => ?_, fun A => ?_⟩)).symm
-    · exact Subtype.ext (scalar_injective_fin_four (congrArg Subtype.val h))
+    · exact Subtype.ext (scalar_fin4_injective (congrArg Subtype.val h))
     · obtain ⟨hAS, c, hc⟩ := Subgroup.mem_inf.1 A.2
       rw [← hc] at hAS
       exact ⟨⟨c, (hmem c).1 hAS⟩, Subtype.ext hc⟩
@@ -153,7 +92,7 @@ private theorem card_scalars_statedSU_four_three (hK : Nat.card K = 9) :
   refine le_antisymm ?_ ?_
   · rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     exact IsCyclic.card_pow_eq_one_le (n := 4) (by norm_num)
-  · obtain ⟨i, hiord⟩ := exists_units_orderOf_eq_four_of_card_eq_nine hK
+  · obtain ⟨i, hiord⟩ := LinearGroups.UnitaryThreeOverNine.exists_units_orderOf_eq_four hK
     rw [Nat.card_eq_fintype_card]
     have hinj : Function.Injective
         (fun z : Subgroup.zpowers i => (⟨z.1, by
@@ -174,7 +113,7 @@ theorem sp4_sylowPQMaximal {K : Type} [Field K] (hK : Nat.card K = 3 ∨ Nat.car
   have hKfin : Finite K := finite_of_card_eq_three_or_five hK
   let : Fintype K := Fintype.ofFinite K
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK2 : ringChar K ≠ 2 := ringChar_ne_two_of_card_eq_three_or_five hK
+  have hK2 : ringChar K ≠ 2 := ringChar_ne_two_of_card hK
   have hnotsq : ¬ IsSquare (2 : K) := not_isSquare_two_of_card_eq_three_or_five hK
   have hGfin : Finite (StatedSp 2 K) := Subtype.finite
   have hHfin : Finite H := Subtype.finite
@@ -275,11 +214,11 @@ theorem sp4_sylowPQMaximal {K : Type} [Field K] (hK : Nat.card K = 3 ∨ Nat.car
     isPGroup_two_scalars (ι := Fin 2 ⊕ Fin 2) ρ hρ hΓ hO5
   have hGfac : (Nat.card (StatedSp 2 K)).factorization 2 = 7 := by
     rcases hK with h3 | h5
-    · rw [card_statedSp_two_of_card_eq_three h3]; exact factorization_51840_two
+    · rw [card_statedSp_two_of_card_eq_three h3]; exact factorization_E6_two
     · have hcard : Nat.card (StatedSp 2 K) = 9360000 := by
         rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two, h5]
         norm_num
-      rw [hcard]; exact factorization_9360000_two
+      rw [hcard]; exact factorization_two_card_pgsp45
   have hPcard : Nat.card (P : Subgroup (StatedSp 2 K)) = 128 := by
     rw [P.card_eq_multiplicity, hGfac]
     norm_num

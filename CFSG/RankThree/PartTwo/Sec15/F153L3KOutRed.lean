@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Defs
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFReduction
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.BotCaseOut
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,21 +26,6 @@ theorem central_hom_eq_one {G : Type*} [Group G] (hperf : Group.IsPerfect G) (ψ
   rw [hperf.commutator_eq_top] at hle
   intro g
   exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g))
-
-theorem conj_trivial_of_perfect {G : Type*} [Group G] (hperf : Group.IsPerfect G) (c : G →* G)
-    (hc : ∀ g, c g * g⁻¹ ∈ Subgroup.center G) : ∀ g, c g = g := by
-  have hmul : ∀ a b : G, c (a * b) * (a * b)⁻¹ = (c a * a⁻¹) * (c b * b⁻¹) := by
-    intro a b
-    have hb' : (c b * b⁻¹) * a⁻¹ = a⁻¹ * (c b * b⁻¹) :=
-      (Subgroup.mem_center_iff.mp (hc b) a⁻¹).symm
-    calc c (a * b) * (a * b)⁻¹ = c a * ((c b * b⁻¹) * a⁻¹) := by rw [map_mul]; group
-      _ = c a * (a⁻¹ * (c b * b⁻¹)) := by rw [hb']
-      _ = (c a * a⁻¹) * (c b * b⁻¹) := by rw [mul_assoc]
-  let ψ : G →* G := MonoidHom.mk' (fun g => c g * g⁻¹) hmul
-  have h := central_hom_eq_one hperf ψ hc
-  intro g
-  have h' : c g * g⁻¹ = 1 := h g
-  exact mul_inv_eq_one.mp h'
 
 theorem persist_outer {K M : Type*} [Group K] [Group M] {L B : Subgroup K}
     (hperf : Group.IsPerfect ↥L) (hBN : B ≤ Subgroup.normalizer (L : Set K))
@@ -86,7 +72,7 @@ theorem persist_outer {K M : Type*} [Group K] [Group M] {L B : Subgroup K}
     apply hker
     rw [map_mul, map_inv, hcg]
     simp [map_mul, map_inv, hτx]
-  have hcid := conj_trivial_of_perfect hperf c hc
+  have hcid := eq_of_perfect hperf c hc
   have hxC : (x : K) ∈ Subgroup.centralizer (L : Set K) := by
     rw [Subgroup.mem_centralizer_iff]
     intro h hh

@@ -17,37 +17,6 @@ section SpDescent
 
 variable {K₀ K : Type} [Field K₀] [Field K]
 
-theorem isSymplectic_of_mem_statedSp {n : ℕ} {A : GL (Fin n ⊕ Fin n) K}
-    (hA : A ∈ StatedSp n K) :
-    (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 *
-        (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = Matrix.fromBlocks 0 1 (-1) 0 := by
-  induction hA using closure_induction with
-  | mem A hA => exact hA
-  | one => simp
-  | mul A B _ _ hA hB =>
-    rw [Units.val_mul, Matrix.transpose_mul]
-    calc (B : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ *
-          (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 *
-            ((A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) *
-              (B : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K))
-        = (B : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ *
-            ((A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 *
-              (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) *
-                (B : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by
-          simp only [Matrix.mul_assoc]
-      _ = Matrix.fromBlocks 0 1 (-1) 0 := by rw [hA, hB]
-  | inv A _ hA =>
-    set M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K := A.val with hM
-    set N : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K := (A⁻¹).val with hN
-    have hAA : M * N = 1 := by
-      rw [hM, hN, ← Units.val_mul, mul_inv_cancel, Units.val_one]
-    calc Nᵀ * Matrix.fromBlocks 0 1 (-1) 0 * N
-        = Nᵀ * (Mᵀ * Matrix.fromBlocks 0 1 (-1) 0 * M) * N := by rw [hA]
-      _ = (M * N)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 * (M * N) := by
-          simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = Matrix.fromBlocks 0 1 (-1) 0 := by
-          rw [hAA, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
-
 theorem statedSpMap_comp {K₁ : Type} [Field K₁] (κ : K₀ →+* K₁) (ι : K₁ →+* K) (n : ℕ)
     (g : StatedSp n K₀) :
     statedSpMap ι n (statedSpMap κ n g) = statedSpMap (ι.comp κ) n g := by
@@ -92,7 +61,7 @@ theorem range_statedSpMap_eq_eqLocus (ι : K₀ →+* K) (σ : K →+* K)
       change (B' : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K₀)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 *
           (B' : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K₀) = Matrix.fromBlocks 0 1 (-1) 0
       rw [← isSymplectic_map_iff ι, hB', hBA]
-      exact isSymplectic_of_mem_statedSp A.2
+      exact ComponentClassification.RankTwoClassical.gram_of_mem_statedSp A.2
     refine ⟨⟨B', hsp⟩, ?_⟩
     ext i j
     simp only [coe_statedSpMap, coe_map_GL, Matrix.map_apply, hB']

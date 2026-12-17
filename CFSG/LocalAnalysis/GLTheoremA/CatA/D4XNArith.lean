@@ -11,11 +11,6 @@ open CFSG.Open
 theorem orderA_one_eq (n : ℕ) : orderA 1 n = n * (n ^ 2 - 1) / Nat.gcd 2 (n - 1) := by
   simp [orderA]
 
-theorem orderA_two_eq (n : ℕ) :
-    orderA 2 n = n ^ 3 * ((n ^ 2 - 1) * (n ^ 3 - 1)) / Nat.gcd 3 (n - 1) := by
-  have hI : Finset.Icc 2 3 = {2, 3} := by decide
-  simp [orderA, hI]
-
 theorem orderTwistedA_two_eq (n : ℕ) :
     orderTwistedA 2 n = n ^ 3 * ((n ^ 2 - 1) * (n ^ 3 + 1)) / Nat.gcd 3 (n + 1) := by
   have hI : Finset.Icc 2 3 = {2, 3} := by decide
@@ -41,7 +36,7 @@ theorem A1_ne (n : ℕ) (hn : n % 2 = 0) (h2 : 2 ≤ n) : orderA 1 n ≠ 1741824
 
 theorem A2_ne (n : ℕ) (h9 : n % 9 = 4 ∨ n % 9 = 7) : orderA 2 n ≠ 174182400 := by
   intro h
-  rw [orderA_two_eq, Nat.gcd_eq_left (show 3 ∣ n - 1 by omega)] at h
+  rw [I137C3.Core3Arith.orderA_two, Nat.gcd_eq_left (show 3 ∣ n - 1 by omega)] at h
   by_cases hbig : 13 ≤ n
   · have h1 : 13 ^ 2 - 1 ≤ n ^ 2 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hbig 2) 1
     have h2' : 13 ^ 3 - 1 ≤ n ^ 3 - 1 := Nat.sub_le_sub_right (Nat.pow_le_pow_left hbig 3) 1

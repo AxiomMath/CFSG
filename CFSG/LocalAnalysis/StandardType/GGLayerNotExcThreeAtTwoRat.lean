@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReducti
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE6
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE7
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE8
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -52,9 +53,9 @@ theorem excThreeTwoRatNotExc_E8 : ExcThreeTwoRatNotExc .E8 := by
   intro L hL hLac p₀ S hFr hq2 a hT hap h1 i hqs
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -109,9 +110,9 @@ theorem excThreeTwoRatNotExc_E7 : ExcThreeTwoRatNotExc .E7 := by
   intro L hL hLac p₀ S hFr hq2 a hT hap h1 i hqs
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -163,9 +164,9 @@ theorem excThreeTwoRatNotExc_E6 : ExcThreeTwoRatNotExc .E6 := by
   intro L hL hLac p₀ S hFr hq2 a hT hap h1 i hqs
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -200,9 +201,9 @@ theorem excThreeTwoRatNotExc_F4 : ExcThreeTwoRatNotExc .F4 := by
   intro L hL hLac p₀ S hFr hq2 a hT hap h1 i hqs
   classical
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.F4 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.F4 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

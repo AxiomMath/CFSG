@@ -12,28 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.WeakClosure81
 
-private theorem s16h_mem_stabSub_of_mem_normalizer {W : Type} [CommGroup W]
-    {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hgu
-    have hg' : g⁻¹ ∈ Subgroup.normalizer (L : Set (MulAut W)) :=
-      (Subgroup.normalizer (L : Set (MulAut W))).inv_mem hg
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b (X := L) (g := g⁻¹)
-        (fun x hx => (Subgroup.mem_normalizer_iff.mp hg' x).mp hx) (g u) hgu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b (X := L) (g := g)
-      (fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx) u hu
-
-private theorem s16h_le_stabSub_commSub_top {W : Type} [CommGroup W]
-    (L : Subgroup (MulAut W)) : L ≤ stabSub (commSub ⊤ L) :=
-  fun _l hl => s16h_mem_stabSub_of_mem_normalizer (Subgroup.le_normalizer hl)
-
 private theorem s16h_map_subtype_mem_irrSet {W : Type} [CommGroup W]
     {L : Subgroup (MulAut W)} {U : Subgroup W} (hLU : L ≤ stabSub U)
     {J : Subgroup U} (hJ : J ∈ irrSet (autSub L U)) :
@@ -105,7 +83,7 @@ theorem s16h_L3_res_trans {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (M
       ∃ g ∈ autSub (A ⊓ Subgroup.normalizer (L : Set (MulAut W))) (commSub ⊤ L),
         J₂ = J₁.map g.toMonoidHom := by
   intro J₁ hJ₁ J₂ hJ₂
-  have hLU : L ≤ stabSub (commSub ⊤ L) := s16h_le_stabSub_commSub_top L
+  have hLU : L ≤ stabSub (commSub ⊤ L) := s16t_elev_le_stabSub_commSub L
   have hI₁ : J₁.map (commSub ⊤ L).subtype ∈ irrSet L :=
     s16h_map_subtype_mem_irrSet hLU hJ₁
   have hI₂ : J₂.map (commSub ⊤ L).subtype ∈ irrSet L :=
@@ -113,7 +91,7 @@ theorem s16h_L3_res_trans {W : Type} [CommGroup W] [Finite W] {A L : Subgroup (M
   obtain ⟨g, hg, hgeq⟩ := hk (J₁.map (commSub ⊤ L).subtype) hI₁
     (J₂.map (commSub ⊤ L).subtype) hI₂
   have hgN : g ∈ Subgroup.normalizer (L : Set (MulAut W)) := (Subgroup.mem_inf.mp hg).2
-  have hgU : g ∈ stabSub (commSub ⊤ L) := s16h_mem_stabSub_of_mem_normalizer hgN
+  have hgU : g ∈ stabSub (commSub ⊤ L) := s16h_zresGroup_commSub_stab hgN
   refine ⟨resHom (commSub ⊤ L) ⟨g, hgU⟩,
     mem_autSub.mpr ⟨⟨g, hgU⟩, hg, rfl⟩, ?_⟩
   have hcomp : (commSub ⊤ L).subtype.comp

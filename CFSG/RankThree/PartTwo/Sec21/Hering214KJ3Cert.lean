@@ -165,7 +165,7 @@ theorem j3_nine :
     ∃ c ∈ j3P, c * tp 6156 (j3CentTbl 21) = tp 6156 (j3CentTbl 21) * c ∧ orderOf c = 9 := by
   have hOK : (permOK 6156 (j3CentTbl 21) && permOK 6156 (j3NineTbl ()) &&
       commTT 6156 (j3NineTbl ()) (j3CentTbl 21) && ordTest 6156 9 (j3NineTbl ())) = true :=
-    Certificates.certificate799250
+    CertificateChecks.Batch799250.holds
   simp only [Bool.and_eq_true] at hOK
   obtain ⟨⟨⟨hp2, hpc⟩, hcomm⟩, hord⟩ := hOK
   have hw : ∀ l ∈ j3NineWord, l < 2 := by decide

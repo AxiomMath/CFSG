@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpInner
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10Sp4In
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClBarIso
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -34,43 +39,6 @@ theorem card_mul_two_of_lieModel_psp_two {X : Type} [Group X] {p f : ℕ} (hp : 
     exact Nat.gcd_eq_left ⟨k, by omega⟩
   rw [hg] at hc'
   exact hc'
-
-theorem card_mul_two_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hX : LieModel X .PSL 2 p f) :
-    Nat.card X * 2 = p ^ f * ((p ^ f) ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_mul_two_of_statedClassicalModel_psl_two_odd hp hp2 (hX.statedClassicalModel (by decide))
-
-theorem eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  have key : ∀ {x y : ℕ}, 1 ≤ x → x < y → x * (x ^ 2 - 1) < y * (y ^ 2 - 1) := by
-    intro x y hx hxy
-    have h1 : x ^ 2 - 1 < y ^ 2 - 1 := by
-      have h2 : x ^ 2 < y ^ 2 := Nat.pow_lt_pow_left hxy (by norm_num)
-      have h3 : 1 ≤ x ^ 2 := Nat.one_le_pow _ _ hx
-      omega
-    exact mul_lt_mul'' hxy h1 (Nat.zero_le _) (Nat.zero_le _)
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (key ha hab).ne
-  · exact hab
-  · exact absurd h (key hb hab).ne'
-
-theorem psp4_order_le {a b : ℕ} (h : a ≤ b) :
-    a ^ 4 * ((a ^ 2 - 1) * (a ^ 4 - 1)) ≤ b ^ 4 * ((b ^ 2 - 1) * (b ^ 4 - 1)) :=
-  Nat.mul_le_mul (Nat.pow_le_pow_left h 4)
-    (Nat.mul_le_mul (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
-      (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 4) 1))
-
-theorem conjAut_statedSp_apply {r : ℕ} {K : Type} [Field K] (g : StatedSp r K)
-    (x : StatedProj (StatedSp r K)) :
-    conjAut r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ x =
-      (g : StatedProj (StatedSp r K)) * x * (g : StatedProj (StatedSp r K))⁻¹ := by
-  obtain ⟨g', rfl⟩ := QuotientGroup.mk_surjective x
-  have hconj : conjSp r K ⟨(g : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g.2⟩ g' = g * g' * g⁻¹ :=
-    Subtype.ext ((coe_conjSp _ g').trans rfl)
-  change conjAut r K _ (proj r K g') = _
-  rw [conjAut_proj, hconj]
-  show ((g * g' * g⁻¹ : StatedSp r K) : StatedProj (StatedSp r K)) = _
-  rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
 
 theorem exists_mul_self_eq_smul_one {r : ℕ} {K : Type} [Field K] (g : StatedSp r K)
     (hg : (g : StatedProj (StatedSp r K)) * g = 1) :
@@ -103,14 +71,14 @@ theorem false_of_barConfig_statedSp_two {K : Type} [Field K] [Finite K] {p f f�
         fun h1 => hLtop ((Subgroup.card_eq_iff_eq_top L).1 h1))
   have hqq : p ^ f < p ^ f₀ := by
     by_contra hge
-    have := psp4_order_le (not_lt.mp hge)
+    have := ordSp4_mono (not_lt.mp hge)
     omega
   have hq₀ : 5 ≤ p ^ f₀ := by omega
   have hq1 : 1 ≤ p ^ f := Nat.one_le_pow _ _ hp.pos
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
   set A : gsp 2 K := ⟨(g : GL (Fin 2 ⊕ Fin 2) K), statedSp_le_gsp g.2⟩ with hAdef
   have hα : ∀ x, conjAut 2 K A x = (g : StatedProj (StatedSp 2 K)) * x *
-      (g : StatedProj (StatedSp 2 K))⁻¹ := conjAut_statedSp_apply g
+      (g : StatedProj (StatedSp 2 K))⁻¹ := HarrisLit.T1.P51e.Sp.conjAut_statedSp_apply g
   have hcent : centralizer ({(g : StatedProj (StatedSp 2 K))} : Set _) =
       fixOf (conjAut 2 K A) := by
     ext x
@@ -139,13 +107,13 @@ theorem false_of_barConfig_statedSp_two {K : Type} [Field K] [Finite K] {p f f�
   have hJc' : IsPComponent 2 (J.subgroupOf (fixOf (conjAut 2 K A))) := by
     rw [← hcent]
     exact hJc
-  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := lieModel_psl_two_isSimpleGroup hJm
+  have hJs : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := LieModel.isSimpleGroup_psl_two hJm
   have : Group.IsPerfect ↥J := isPerfect_of_isPComponent hJX hJc'
   have : Group.IsPerfect (↥J ⧸ pPrimeCore 2 ↥J) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (pPrimeCore 2 ↥J))
       (QuotientGroup.mk'_surjective _)
-  have hZJ : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := center_eq_bot_of_simple_perfect'
-  have hJ2 := card_mul_two_of_lieModel_psl_two hp hp2 hJm
+  have hZJ : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
+  have hJ2 := CF23I.Sp4.card_mul_two_of_lieModel hp hp2 hJm
   have hsimple : IsSimpleGroup ↥J →
       Nat.card ↥J * 2 = p ^ f * ((p ^ f) ^ 2 - 1) := fun hs => by
     have hO : pPrimeCore 2 ↥J = ⊥ := by
@@ -229,7 +197,7 @@ theorem false_of_barConfig_psp {P : Type} [Group P] [Finite P] {n p f f₀ : ℕ
       FixedTwoComponentsQuasisimple.of_mulEquiv e.symm hFT
     obtain ⟨t, -, -, hJ⟩ := exists_component_of_barConfig hQ hZ h'
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
-    obtain ⟨hA, J', hJ'c, hJ'z, hJ'm⟩ := hJ _ (conjAut_statedSp_apply g)
+    obtain ⟨hA, J', hJ'c, hJ'z, hJ'm⟩ := hJ _ (HarrisLit.T1.P51e.Sp.conjAut_statedSp_apply g)
     rcases CatLeafProof.X10Sp.inner_psp_component_cases hp hp2 hK hadm hn3 _ hA hJ'c with
       ⟨z, hz, hzc, hzz, hz1⟩ | hcm | ⟨-, hcm⟩ | hcm
     · exact hz1 (hJ'z z hz hzc hzz)

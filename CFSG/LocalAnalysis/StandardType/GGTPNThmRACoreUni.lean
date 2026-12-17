@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinPieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniComp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Pieces
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -31,7 +33,7 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 open TableBU TablePThreeKG CFSG.RankThree.PartOne.KCUnitaryModel
 open Polynomial Module Matrix
 
-private theorem raUni_exists_unitary_model {p : ℕ} {X : Type} [Group X]
+public theorem raUni_exists_unitary_model {p : ℕ} {X : Type} [Group X]
     {A : Subgroup (MulAut X)} {labX : LargeEvenLabel} (hA : labX.tag = .twA)
     (hm : GGTPNMarked p (fun _ lab => lab = labX) A) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = (2 ^ labX.n) ^ 2 ∧
@@ -78,7 +80,7 @@ private theorem raUni_exists_unitary_lift {N n : ℕ} {K : Type} [Field K] [Fini
   show M * (g : GL (Fin N) K) * M⁻¹ = (g' : GL (Fin N) K)
   rw [hgg', InndiagSU.scalar_mul_conj]
 
-private theorem raUni_projConj_eq_of_isConjBy {N n : ℕ} {K : Type} [Field K] {d : GL (Fin N) K}
+public theorem raUni_projConj_eq_of_isConjBy {N n : ℕ} {K : Type} [Field K] {d : GL (Fin N) K}
     (hN : d ∈ Subgroup.normalizer
       (LargeEvenSUGroup (Fin N) K (2 ^ n) : Set (GL (Fin N) K)))
     {δ' : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin N) K (2 ^ n)))}
@@ -93,7 +95,7 @@ private theorem raUni_projConj_eq_of_isConjBy {N n : ℕ} {K : Type} [Field K] {
   rw [TableB.projConj_mk]
   exact hδ g _ rfl
 
-private theorem raUni_pow_scalar_of_isConjBy {p N n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_pow_scalar_of_isConjBy {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hK : Nat.card K = (2 ^ n) ^ 2)
     (hN3 : 3 ≤ N) (hNq : (N, 2 ^ n) ≠ (3, 2)) (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
     {d : GL (Fin N) K} (hd : d ∈ primeFormUnitary hUF (idGram K N))
@@ -217,11 +219,11 @@ private theorem raUni_component_primeForm_basic {N n : ℕ} {K : Type} [Field K]
         (MulAut.congr e δ') =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
         (primeFormConjHom hUF (idGram K N) ⟨d, hd⟩) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
     exact hfix
   have hcomp : CFSG.Assembly.IsComponentOf T
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr e δ')) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
     refine ⟨Subgroup.map_mono hJbar.1, CFSG.Assembly.IsSubnormal.map e.toMonoidHom hJbar.2.1, ?_⟩
     exact CFSG.Assembly.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective Jbar e.toMonoidHom e.injective).symm hJbar.2.2
@@ -269,7 +271,7 @@ private theorem raUni_component_primeForm {p N n : ℕ} {K : Type} [Field K] [Fi
     (hd := hd) (Jbar := Jbar) (T := T) hTJ hfix hdes.2.1
   exact ⟨Jbar, T, hdes.1, hTJ, hT, huniq, hiso⟩
 
-private theorem raUni_nonSplit_label_A {p N n : ℕ} {K F : Type} [Field K] [Finite K]
+public theorem raUni_nonSplit_label_A {p N n : ℕ} {K F : Type} [Field K] [Finite K]
     [Field F] [Fintype F] (hUF : UnitaryFieldData 2 n K) (hnp3 : 3 ≤ n * p)
     (hcardF : Fintype.card F = 2 ^ (n * p))
     {T : Subgroup (primeFormP hUF (idGram K N))}
@@ -342,7 +344,7 @@ private theorem raUni_nonSplit_label_twA {p N n : ℕ} {K E : Type} [Field K] [F
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.ggHasLabel_twA (b := N / p - 1) (m := p * n)
       (by simpa [Nat.mul_comm] using hEcard') e3
   have hΛ : LargeEvenInLambda2 ⟨.twA, N / p - 1, p * n⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA
+    ggTUClA_lambda2_twA
       (le_trans (by norm_num) hpn3) (by omega)
       (fun _ => le_trans (by norm_num) hpn3)
   exact ⟨hΛ, hlab⟩
@@ -363,7 +365,7 @@ private theorem raUni_nonSplit_component {p N n : ℕ} {K : Type} [Field K] [Fin
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp2ne : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hUF.one_le hpq
+  have hp2ne : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hUF.one_le hpq
   have hp2 : 2 ≤ p := hp.two_le
   have hp3 : 3 ≤ p := by omega
   have hpn3 : 3 ≤ p * n := by
@@ -375,7 +377,7 @@ private theorem raUni_nonSplit_component {p N n : ℕ} {K : Type} [Field K] [Fin
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open T).mpr hT.2.2)
   obtain ⟨-, -, -, hcase⟩ :=
     unitary_fieldType_component (p := p) (ℓ := 2) (f := n) (n := N) hp hUF
-      (TableBU.ne_two_of_dvd_two_pow_add_one hUF.one_le hpq)
+      (ne_two_of_dvd_two_pow_add_one hUF.one_le hpq)
       ⟨d, hd⟩ hdp hc hT
   rcases hcase with ⟨hNp2, F, hF, hFt, hcardF, g, hg, hgk⟩ |
     ⟨h3Np, E, hE, hEt, hcardE, g, hg, hgk⟩
@@ -488,23 +490,7 @@ private theorem raUni_nonSplit_bound_elemAbelian {p N n : ℕ} {K : Type} [Field
   exact raUni_frame_diag_contradiction (p := p) (hN := by omega)
     hMdiag hM_eq hdp hc
 
-private theorem raUni_two_pow_le_of_dvd {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ 2 ^ n + 1) : 2 ≤ 2 ^ n := by
-  have h1 : 1 ≤ n := by
-    rcases Nat.eq_zero_or_pos n with h | h
-    · exfalso
-      rw [h] at hpq
-      norm_num at hpq
-      exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpq)
-    · exact h
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h1
-
-private theorem raUni_two_pow_sq_sub_one (n : ℕ) :
-    (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
-  rw [mul_comm, ← Nat.sq_sub_sq (2 ^ n) 1]
-
-private theorem raUni_primaryFactor_linear {p N n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_primaryFactor_linear {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (_hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (_hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1)
     {d : GL (Fin N) K} (hdp : d ^ p = 1)
@@ -512,12 +498,12 @@ private theorem raUni_primaryFactor_linear {p N n : ℕ} {K : Type} [Field K] [F
       Module.End K (Fin N → K))) :
     ∃ μ : K, a = X - C μ := by
   have hpK : p ∣ Nat.card K - 1 := by
-    rw [hcard, raUni_two_pow_sq_sub_one n]
+    rw [hcard, ltrca_two_pow_sq_sub_one n]
     exact Dvd.dvd.mul_left hpq _
   obtain ⟨ω, hω⟩ := CFSG.RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpK
   exact exists_eq_X_sub_C_of_mem_primaryFactors hp.ne_zero hω hdp ha
 
-private theorem raUni_primaryFactor_selfDual {p N n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_primaryFactor_selfDual {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1)
     {d : GL (Fin N) K} (hdp : d ^ p = 1)
@@ -558,7 +544,7 @@ private theorem raUni_dvd_card_specialBlock {p N n : ℕ} {K : Type} [Field K] [
     (ha : IsGoodBlock hUF x a) :
     p ∣ Nat.card (specialBlock (idForm hUF N) x (a : K[X])) := by
   have hnat : p ∣ (2 ^ n) ^ 2 - 1 := by
-    rw [raUni_two_pow_sq_sub_one n]
+    rw [ltrca_two_pow_sq_sub_one n]
     exact Dvd.dvd.mul_left hpq _
   have hpj : (p : ℤ) ∣ (((2 ^ n) : ℤ)) ^ 2 - (-1 : ℤ) ^ 2 := by
     have hcast : (((2 ^ n) ^ 2 - 1 : ℕ) : ℤ) = (((2 ^ n) : ℤ)) ^ 2 - (-1 : ℤ) ^ 2 := by
@@ -663,7 +649,7 @@ private theorem raUni_exists_nonScalarOn {ℓ f N : ℕ} {K : Type} [Field K] [F
   exact (bot_ne_top : (⊥ : Subgroup ↥(unitaryPreimageBlock h (x := x) (a : K[X]))) ≠ ⊤)
     (hbot.symm.trans hqS.1.commutator_eq_top)
 
-private theorem raUni_primaryFactor_natDegree {p N n : ℕ} {K : Type} [Field K]
+public theorem raUni_primaryFactor_natDegree {p N n : ℕ} {K : Type} [Field K]
     [Finite K] (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1)
     {d : GL (Fin N) K} (hdp : d ^ p = 1)
@@ -707,14 +693,6 @@ private theorem raUni_card_primaryFactors_le {p N n : ℕ} {K : Type} [Field K] 
           Module.End K (Fin N → K))) := by rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     _ ≤ Nat.card (rootsOfUnity p K) := Nat.card_le_card_of_injective _ hinj
     _ ≤ p := card_rootsOfUnity K p
-
-private theorem raUni_toLin_scalar_apply {N : ℕ} {K : Type} [Field K] (c : Kˣ)
-    (v : Fin N → K) :
-    ((Matrix.GeneralLinearGroup.toLin (Matrix.GeneralLinearGroup.scalar (Fin N) c) :
-      LinearMap.GeneralLinearGroup K (Fin N → K)) : Module.End K (Fin N → K)) v = (c : K) • v := by
-  ext i
-  simp [Matrix.GeneralLinearGroup.coe_toLin, Matrix.GeneralLinearGroup.coe_scalar,
-    Matrix.mulVec_diagonal]
 
 private theorem raUni_primeFormConjHom_eq_one_of_scalar {ℓ f n : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData ℓ f K} {A : primeFormUnitary h (idGram K n)} {c : Kˣ}
@@ -776,7 +754,7 @@ private theorem raUni_components_ne {p N n : ℕ} {K : Type} [Field K] [Finite K
       (Matrix.GeneralLinearGroup.toLin d) :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryBlocks.primaryData_toLin'
       hUF hd hp hp2 (by rw [hdp, map_one])
-  have hq : 2 ≤ 2 ^ n := raUni_two_pow_le_of_dvd hp hp2 hpq
+  have hq : 2 ≤ 2 ^ n := ltrca_two_pow_le_of_dvd hp hp2 hpq
   have hqA := raUni_preimageBlock_quasisimple (h := hUF) (x :=
     Matrix.GeneralLinearGroup.toLin d) H hq a hgood
   have hle : unitaryPreimageBlock hUF (x := Matrix.GeneralLinearGroup.toLin d) (a : K[X]) ≤
@@ -813,7 +791,7 @@ private theorem raUni_unique_good {p N n : ℕ} {K : Type} [Field K] [Finite K]
   have H : UnitaryPrimaryData hUF.bar (idForm hUF N) (Matrix.GeneralLinearGroup.toLin d) :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryBlocks.primaryData_toLin'
       hUF hd hp hp2 (by rw [hdp, map_one])
-  have hq : 2 ≤ 2 ^ n := raUni_two_pow_le_of_dvd hp hp2 hpq
+  have hq : 2 ≤ 2 ^ n := ltrca_two_pow_le_of_dvd hp hp2 hpq
   have hselfb : dualPoly hUF.bar (b : K[X]) = b :=
     raUni_primaryFactor_selfDual hUF hcard hp hp2 hpq hdp b.2
   have hselfa : dualPoly hUF.bar (a₀.1 : K[X]) = a₀.1 :=
@@ -838,7 +816,7 @@ private theorem raUni_unique_good {p N n : ℕ} {K : Type} [Field K] [Finite K]
   exact raUni_components_ne hUF hp hp2 hpq hd hdp hselfb hselfa hbgood
     (fun h => hb (Subtype.ext h)) hJeq
 
-private theorem raUni_selfDual_block_field {ℓ f : ℕ} {K : Type} [Field K]
+public theorem raUni_selfDual_block_field {ℓ f : ℕ} {K : Type} [Field K]
     {h : UnitaryFieldData ℓ f K} {V : Type} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {B : V →ₛₗ[h.bar] V →ₗ[K] K}
     {x : LinearMap.GeneralLinearGroup K V}
@@ -925,7 +903,7 @@ private theorem raUni_eq_scalar_of_single_primaryFactor {p N n : ℕ} {K : Type}
   apply Units.ext
   rw [hxscal]
   refine LinearMap.ext fun v => ?_
-  rw [raUni_toLin_scalar_apply, Units.val_mk0]
+  rw [LocalAnalysis.GLTheoremA.CanonU3.toLin_scalar_apply, Units.val_mk0]
   simp
 
 section
@@ -1108,7 +1086,7 @@ private theorem raUni_split_count {p N n : ℕ} {K : Type} [Field K] [Finite K]
   · exact raUni_map_toList_length_lt hUF hcard hp hp2 hpq hd hdp a₀
   · exact raUni_entries hUF hcard hp hp2 hpq hd hdp hTonly a₀ haT
 
-private theorem raUni_split_component {p N n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_split_component {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1)
     {d : GL (Fin N) K} (hd : d ∈ primeFormUnitary hUF (idGram K N)) (hdp : d ^ p = 1)
@@ -1138,7 +1116,7 @@ private theorem raUni_split_component {p N n : ℕ} {K : Type} [Field K] [Finite
   have H : UnitaryPrimaryData hUF.bar (idForm hUF N) (Matrix.GeneralLinearGroup.toLin d) :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryBlocks.primaryData_toLin'
       hUF hd hp hp2 (by rw [hdp, map_one])
-  have hq : 2 ≤ 2 ^ n := raUni_two_pow_le_of_dvd hp hp2 hpq
+  have hq : 2 ≤ 2 ^ n := ltrca_two_pow_le_of_dvd hp hp2 hpq
   subst haT
   have hdega : (a₀.1 : K[X]).natDegree = 1 :=
     raUni_primaryFactor_natDegree hUF hcard hp hp2 hpq hdp a₀.1.2
@@ -1176,7 +1154,7 @@ private theorem raUni_split_component {p N n : ℕ} {K : Type} [Field K] [Finite
     exact (Subgroup.comap_mono hψker).trans
       (Subgroup.comap_center_le_center (f := e.symm.toMonoidHom) e.symm.injective)
 
-private theorem raUni_marking {p : ℕ} {X : Type} [Group X] {A : Subgroup (MulAut X)}
+public theorem raUni_marking {p : ℕ} {X : Type} [Group X] {A : Subgroup (MulAut X)}
     {labX : LargeEvenLabel} (hm : GGTPNMarked p (fun _ lab => lab = labX) A) :
     commutator X = ⊤ ∧ LargeEvenInLambda2 labX := by
   rw [GGTPNMarked, LargeEvenMarking] at hm
@@ -1191,7 +1169,7 @@ private theorem raUni_label_eq_twA {lab : LargeEvenLabel} (h : lab.tag = .twA) :
   simp only at h
   rw [h]
 
-private theorem raUni_conjHom_scalar_mul {N n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_conjHom_scalar_mul {N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) {d : GL (Fin N) K}
     (hd : d ∈ primeFormUnitary hUF (idGram K N)) {u : Kˣ} (hu : hUF.norm (u : K) = 1) :
     primeFormConjHom hUF (idGram K N)
@@ -1205,7 +1183,7 @@ private theorem raUni_conjHom_scalar_mul {N n : ℕ} {K : Type} [Field K] [Finit
     congr 1
     exact Subtype.ext (InndiagSU.scalar_mul_conj u d (g : GL (Fin N) K))
 
-private theorem raUni_pow_norm {p n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_pow_norm {p n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) {b : K} (hb0 : b ≠ 0) {c : K}
     (hbc : b ^ p = c) (hcn : hUF.norm c = 1) :
@@ -1246,7 +1224,7 @@ private theorem raUni_pow_norm {p n : ℕ} {K : Type} [Field K] [Finite K]
       (orderOf_dvd_iff_pow_eq_one.mpr hzp) (orderOf_dvd_iff_pow_eq_one.mpr hzq)
   exact orderOf_eq_one_iff.mp hord
 
-private theorem raUni_rescale {p N n : ℕ} {K : Type} [Field K] [Finite K]
+public theorem raUni_rescale {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
     (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
     {d : GL (Fin N) K} {c : Kˣ}
@@ -1361,7 +1339,7 @@ private theorem raUni_split_label_A {n : ℕ} {R S : Type} [Group R] [Group S]
       ⟨e.trans (e1.symm.trans eZ)⟩⟩
   exact ⟨largeEvenInLambda2_typeA hSC, ggHasLabel_typeA hSC⟩
 
-private theorem raUni_split_label_twA {a n : ℕ} {R S : Type} [Group R] [Group S]
+public theorem raUni_split_label_twA {a n : ℕ} {R S : Type} [Group R] [Group S]
     {E : Type} [Field E] [Fintype E]
     (hE : Fintype.card E = (2 ^ n) ^ 2) (hn : 1 ≤ n) (h3a : 3 ≤ a)
     (hane : (a, 2 ^ n) ≠ (3, 2))
@@ -1389,14 +1367,14 @@ private theorem raUni_split_label_twA {a n : ℕ} {R S : Type} [Group R] [Group 
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.ggHasLabel_twA (b := a - 1) (m := n)
       hEnat eT
   have hΛ : LargeEvenInLambda2 ⟨.twA, a - 1, n⟩ := by
-    refine CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.largeEvenInLambda2_twA
-      (b := a - 1) (m := n) hn (by omega) ?_
+    refine ggTUClA_lambda2_twA
+      (k := a - 1) (n := n) hn (by omega) ?_
     intro hb2
     have ha3 : a = 3 := by omega
     by_contra hn2
     have hn1 : n = 1 := by omega
     exact hane (by rw [ha3, hn1]; norm_num)
-  exact ⟨hΛ, ggHasLabel_of_mulEquiv e.symm hlabS⟩
+  exact ⟨hΛ, ggTP_hasLabel_of_mulEquiv e.symm hlabS⟩
 
 private theorem raUni_nonSplit_bound {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
@@ -1456,8 +1434,8 @@ private theorem raUni_nonSplit_component_label {p N n : ℕ} {K : Type} [Field K
     exact h2
   rcases raUni_nonSplit_component hUF hcard hp hpq hpN h2Np hd hdp hc hT with
     ⟨hNp2, hΛ, hlab⟩ | ⟨h3Np, hΛ, hlab⟩
-  · exact ⟨h2Np, Or.inl ⟨hNp2, hΛ, ggHasLabel_of_mulEquiv e.symm hlab⟩⟩
-  · exact ⟨h2Np, Or.inr ⟨h3Np, hΛ, ggHasLabel_of_mulEquiv e.symm hlab⟩⟩
+  · exact ⟨h2Np, Or.inl ⟨hNp2, hΛ, ggTP_hasLabel_of_mulEquiv e.symm hlab⟩⟩
+  · exact ⟨h2Np, Or.inr ⟨h3Np, hΛ, ggTP_hasLabel_of_mulEquiv e.symm hlab⟩⟩
 
 private theorem raUni_nonSplit_case {p N n : ℕ} {K : Type} [Field K] [Finite K]
     (hUF : UnitaryFieldData 2 n K) (hcard : Nat.card K = (2 ^ n) ^ 2)
@@ -1535,7 +1513,7 @@ private theorem raUni_split_component_label {p N n : ℕ} {K : Type} [Field K] [
   have hT' : CFSG.Open.IsComponentOf T
       (fixSubgroup (primeFormConjHom hUF (idGram K N) ⟨d', hd'⟩)) := by
     rw [hconj]; exact hT
-  have hq : 2 ≤ 2 ^ n := raUni_two_pow_le_of_dvd hp hp2 hpq
+  have hq : 2 ≤ 2 ^ n := ltrca_two_pow_le_of_dvd hp hp2 hpq
   have H : UnitaryPrimaryData hUF.bar (idForm hUF N) (Matrix.GeneralLinearGroup.toLin d') :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryBlocks.primaryData_toLin'
       hUF hd' hp hp2 (by rw [hd'p, map_one])

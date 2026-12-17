@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersLayerElements
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CharacterTheory.Wreathed.CentralSL2.SemilinearInvolutions
 
 public section
 
@@ -24,12 +27,12 @@ theorem rootGroup_mem_signalizers [Fintype F] (h2 : (2 : F) ≠ 0) (hd : Odd (Na
     rootGroup b m hm heven Sigma hSigma i hi ∈
       signalizers (modelLayer b m hm heven Sigma hSigma) (modelC b m hm heven Sigma hSigma) p := by
   refine ⟨rootGroup_le_modelLayer hi, IsPGroup.of_card (by rw [card_rootGroup, hcard]), ?_, ?_⟩
-  · apply le_normalizer_of_forall_conj_mem
+  · apply le_normalizer_of_forall_conj
     intro c hc x hx
     obtain ⟨l, rfl⟩ := mem_rootGroup_iff.mp hx
     obtain ⟨G, hG⟩ := exists_projectiveMap_eq c.left
     have hGc := (mem_modelC_iff_commute hG).mp hc
-    rw [conj_inl_specialInclusion hG, fieldSL_rootSL hd h2,
+    rw [Sec11W.conj_inl_specialInclusion_eq hG, fieldSL_rootSL hd h2,
       matrixConjugation_rootSL_of_commute hi hGc]
     exact inl_rootSL_mem_rootGroup hi _
   · rw [eq_bot_iff]
@@ -88,7 +91,7 @@ theorem conjSub_rootGroup_of_conj_modelY [Fintype F] (h2 : (2 : F) ≠ 0)
       (rootSL i hi l)) * h⁻¹ = SemidirectProduct.inl (specialInclusion F b m hm heven
         (rootSL (-i) (neg_mul_neg_eq_neg_one hi) ((h.right : F ≃+* F) l * μ))) := by
     intro l
-    rw [conj_inl_specialInclusion hG, fieldSL_rootSL hd h2,
+    rw [Sec11W.conj_inl_specialInclusion_eq hG, fieldSL_rootSL hd h2,
       matrixConjugation_rootSL_of_conj_eq_inv hi hGJ]
   have hμ0 : μ ≠ 0 := by
     obtain ⟨h11, h01⟩ := entries_of_conj_weyl_eq_inv hGJ
@@ -122,7 +125,7 @@ theorem signalizer_le_rootGroup_or [Fintype F] (h2 : (2 : F) ≠ 0) (hq : 5 < Na
       (modelC b m hm heven Sigma hSigma) r) :
     X ≤ rootGroup b m hm heven Sigma hSigma i hi ∨
       X ≤ rootGroup b m hm heven Sigma hSigma (-i) (neg_mul_neg_eq_neg_one hi) :=
-  le_or_le_of_forall_mem_or_mem fun _ hx =>
+  le_or_le_of_forall_mem_or fun _ hx =>
     mem_rootGroup_of_mem_signalizer h2 hq h4 hi hr hr2 hX hx
 
 theorem eq_bot_or_eq_rootGroup [Fintype F] (h2 : (2 : F) ≠ 0) {i : F} (hi : i * i = -1)
@@ -168,7 +171,7 @@ theorem eq_bot_or_eq_rootGroup [Fintype F] (h2 : (2 : F) ≠ 0) {i : F} (hi : i 
             SemilinearExtension F b m hm heven Sigma hSigma).left =
           ProjGenLinGroup.mk (SpecialLinearGroup.toGL (t : SpecialLinearGroup (Fin 2) F)) :=
       projectiveMap_specialInclusion F b m hm heven _
-    rw [conj_inl_specialInclusion hG] at hmem
+    rw [Sec11W.conj_inl_specialInclusion_eq hG] at hmem
     simp only [SemidirectProduct.right_inl, OneMemClass.coe_one, fieldSL_one,
       MulAut.one_apply] at hmem
     rw [matrixConjugation_rootSL_of_commute hi (toGL_commute_weyl_of_mem htT)] at hmem
@@ -201,7 +204,7 @@ theorem eq_bot_or_eq_rootGroup [Fintype F] (h2 : (2 : F) ≠ 0) {i : F} (hi : i 
   apply le_antisymm hXQ
   intro y hy
   obtain ⟨l, rfl⟩ := mem_rootGroup_iff.mp hy
-  obtain ⟨a, c, hac⟩ := CFSG.Wreathed.OddFieldTorus.exists_sq_add_sq h2 (l / l₀)
+  obtain ⟨a, c, hac⟩ := exists_sq_add_sq_eq h2 (l / l₀)
   have hl : l = l₀ * a ^ 2 + l₀ * c ^ 2 := by
     rw [← mul_add, hac, mul_div_cancel₀ _ hl₀]
   rw [hl]

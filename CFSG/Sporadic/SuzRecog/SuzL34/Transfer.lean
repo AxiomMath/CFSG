@@ -2,6 +2,11 @@ module
 
 public import CFSG.GroupTheory.OddOrderClosure
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -74,16 +79,6 @@ theorem le_oddOrderClosure_of_fixedPointFree {G : Type*} [Group G] [Finite G]
   rw [hcx]
   exact (CFSG.GroupTheory.oddOrderClosure D).mul_mem hmem1 hmem2
 
-private theorem pow_eq_one_of_even_of_sq_eq_one {A : Type*} [Monoid A] {x : A}
-    (hx : x * x = 1) {n : ℕ} (hn : Even n) : x ^ n = 1 := by
-  obtain ⟨k, rfl⟩ := even_iff_exists_two_mul.mp hn
-  rw [pow_mul, pow_two, hx, one_pow]
-
-private theorem pow_eq_self_of_odd_of_sq_eq_one {A : Type*} [Monoid A] {x : A}
-    (hx : x * x = 1) {n : ℕ} (hn : Odd n) : x ^ n = x := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, pow_two, hx, one_pow, one_mul]
-
 private theorem map_eq_one_of_odd_order_of_card_two {H : Type*} [Group H] {A : Type*} [Group A]
     [Finite A] {f : H →* A} (hcard : Nat.card A = 2) {x : H} (hx : Odd (orderOf x)) :
     f x = 1 := by
@@ -103,14 +98,6 @@ private theorem conj_mul_self_eq_one {H : Type*} [Group H] {g x : H} (hx : x * x
   simp only [pow_two, hx, mul_one, inv_inv] at h
   rw [inv_mul_cancel] at h
   simpa [pow_two] using h
-
-private theorem conj_ne_one {H : Type*} [Group H] {g x : H} (hx : x ≠ 1) :
-    g⁻¹ * x * g ≠ 1 := by
-  intro h
-  apply hx
-  calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    _ = g * 1 * g⁻¹ := by rw [h]
-    _ = 1 := by group
 
 private def supZpowersUnion {H : Type*} [Group H] (T₁ : Subgroup H) (x : H)
     (hxN : ∀ y ∈ T₁, x * y * x⁻¹ ∈ T₁) (hx2T : x * x ∈ T₁) : Subgroup H where
@@ -301,13 +288,13 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
     refine transfer_eq_pow_index φa haT ?_
     intro g n hn
     by_cases hn_even : Even n
-    · have han : a ^ n = 1 := pow_eq_one_of_even_of_sq_eq_one ha2 hn_even
+    · have han : a ^ n = 1 := pow_eq_one_of_even_of_mul_self ha2 hn_even
       have hz1 : g⁻¹ * a ^ n * g = 1 := by rw [han]; group
       have hsub : (⟨g⁻¹ * a ^ n * g, hn⟩ : T) = 1 := Subtype.ext hz1
       rw [hsub, map_one]
-      exact (pow_eq_one_of_even_of_sq_eq_one (A := T ⧸ UaT) hφa_sq hn_even).symm
+      exact (pow_eq_one_of_even_of_mul_self (A := T ⧸ UaT) hφa_sq hn_even).symm
     · have hn_odd : Odd n := Nat.not_even_iff_odd.mp hn_even
-      have han : a ^ n = a := pow_eq_self_of_odd_of_sq_eq_one ha2 hn_odd
+      have han : a ^ n = a := cbtPow_odd ha2 hn_odd
       let z : H := g⁻¹ * a * g
       have hzT : z ∈ T := by
         rw [show z = g⁻¹ * a ^ n * g by rw [han]]
@@ -354,7 +341,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
         · have h1 : z * lam⁻¹ = y := by rw [hzy]; group
           exact hinvz.2 (h1 ▸ hy)
       have hmemUa : a⁻¹ * z ∈ Ua :=
-        CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUa_index haT hzT haUa hzUa
+        inv_mul_mem_of_not_mem hUa_index haT hzT haUa hzUa
       have hker : φa ⟨a⁻¹ * z, T.mul_mem (T.inv_mem haT) hzT⟩ = 1 := by
         have h1 : (⟨a⁻¹ * z, T.mul_mem (T.inv_mem haT) hzT⟩ : T) ∈ UaT :=
           Subgroup.mem_subgroupOf.mpr hmemUa
@@ -371,9 +358,9 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
       have hsub : (⟨g⁻¹ * a ^ n * g, hn⟩ : T) = ⟨z, hzT⟩ := by
         apply Subtype.ext
         simp [z, han]
-      rw [hsub, hza, pow_eq_self_of_odd_of_sq_eq_one hφa_sq hn_odd]
+      rw [hsub, hza, cbtPow_odd hφa_sq hn_odd]
   have hVa_a_ne : Va a ≠ 1 := by
-    rw [hVa_a_val, pow_eq_self_of_odd_of_sq_eq_one hφa_sq hTodd]
+    rw [hVa_a_val, cbtPow_odd hφa_sq hTodd]
     exact hφa_a_ne
   have hker_UaT : ∀ (z : H) (hzT : z ∈ T), z ∈ T₁ → φa ⟨z, hzT⟩ = 1 := by
     intro z hzT hzT₁
@@ -404,11 +391,11 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
       Subtype.ext hconj
     rw [hsub]
     by_cases hn_even : Even n
-    · have htn : t ^ n = 1 := pow_eq_one_of_even_of_sq_eq_one ht2 hn_even
+    · have htn : t ^ n = 1 := pow_eq_one_of_even_of_mul_self ht2 hn_even
       have h1 : (⟨t ^ n, T.pow_mem htT n⟩ : T) = 1 := Subtype.ext htn
       rw [h1, map_one, hφa_t, one_pow]
     · have hn_odd : Odd n := Nat.not_even_iff_odd.mp hn_even
-      have htn : t ^ n = t := pow_eq_self_of_odd_of_sq_eq_one ht2 hn_odd
+      have htn : t ^ n = t := cbtPow_odd ht2 hn_odd
       have h1 : (⟨t ^ n, T.pow_mem htT n⟩ : T) = ⟨t, htT⟩ := Subtype.ext htn
       rw [h1, hφa_t, one_pow]
   have hVa_t : Va t = 1 := by rw [hVa_t_val, hφa_t, one_pow]
@@ -424,7 +411,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
         intro g n hn
         have hφz : φa ⟨g⁻¹ * x ^ n * g, hn⟩ = 1 := by
           by_cases hn_even : Even n
-          · have hxn : x ^ n = 1 := pow_eq_one_of_even_of_sq_eq_one hx2 hn_even
+          · have hxn : x ^ n = 1 := pow_eq_one_of_even_of_mul_self hx2 hn_even
             have hsub : (⟨g⁻¹ * x ^ n * g, hn⟩ : T) = 1 := by
               apply Subtype.ext
               show g⁻¹ * x ^ n * g = 1
@@ -432,7 +419,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
               simp
             rw [hsub, map_one]
           · have hn_odd : Odd n := Nat.not_even_iff_odd.mp hn_even
-            have hxn : x ^ n = x := pow_eq_self_of_odd_of_sq_eq_one hx2 hn_odd
+            have hxn : x ^ n = x := cbtPow_odd hx2 hn_odd
             let z : H := g⁻¹ * x * g
             have hzT : z ∈ T := by
               rw [show z = g⁻¹ * x ^ n * g by rw [hxn]]
@@ -486,7 +473,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
           have hexp : 2 * k + 1 + (2 * k + 1) = 2 * (2 * k + 1) := by ring
           rw [hexp, pow_mul]
           rw [show lam ^ 2 = t by rw [pow_two, hlam]]
-          exact pow_eq_self_of_odd_of_sq_eq_one ht2 (odd_two_mul_add_one k)
+          exact cbtPow_odd ht2 (odd_two_mul_add_one k)
         have h := conj_pow (a := g⁻¹) (b := lam ^ (2 * k + 1)) (i := 2)
         simp only [pow_two, inv_inv] at h
         rw [hsq] at h
@@ -516,11 +503,11 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
       Subtype.ext hconj
     rw [hsub]
     by_cases hn_even : Even n
-    · have htn : t ^ n = 1 := pow_eq_one_of_even_of_sq_eq_one ht2 hn_even
+    · have htn : t ^ n = 1 := pow_eq_one_of_even_of_mul_self ht2 hn_even
       have h1 : (⟨t ^ n, T.pow_mem htT n⟩ : T) = 1 := Subtype.ext htn
       rw [h1, map_one, hφl_t, one_pow]
     · have hn_odd : Odd n := Nat.not_even_iff_odd.mp hn_even
-      have htn : t ^ n = t := pow_eq_self_of_odd_of_sq_eq_one ht2 hn_odd
+      have htn : t ^ n = t := cbtPow_odd ht2 hn_odd
       have h1 : (⟨t ^ n, T.pow_mem htT n⟩ : T) = ⟨t, htT⟩ := Subtype.ext htn
       rw [h1, hφl_t, one_pow]
   have hVl_t : Vl t = 1 := by rw [hVl_t_val, hφl_t, one_pow]
@@ -536,7 +523,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
         intro g n hn
         have hφz : φl ⟨g⁻¹ * x ^ n * g, hn⟩ = 1 := by
           by_cases hn_even : Even n
-          · have hxn : x ^ n = 1 := pow_eq_one_of_even_of_sq_eq_one hx2 hn_even
+          · have hxn : x ^ n = 1 := pow_eq_one_of_even_of_mul_self hx2 hn_even
             have hsub : (⟨g⁻¹ * x ^ n * g, hn⟩ : T) = 1 := by
               apply Subtype.ext
               show g⁻¹ * x ^ n * g = 1
@@ -544,7 +531,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
               simp
             rw [hsub, map_one]
           · have hn_odd : Odd n := Nat.not_even_iff_odd.mp hn_even
-            have hxn : x ^ n = x := pow_eq_self_of_odd_of_sq_eq_one hx2 hn_odd
+            have hxn : x ^ n = x := cbtPow_odd hx2 hn_odd
             let z : H := g⁻¹ * x * g
             have hzT : z ∈ T := by
               rw [show z = g⁻¹ * x ^ n * g by rw [hxn]]
@@ -602,7 +589,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
           have hexp : 2 * k + 1 + (2 * k + 1) = 2 * (2 * k + 1) := by ring
           rw [hexp, pow_mul]
           rw [show lam ^ 2 = t by rw [pow_two, hlam]]
-          exact pow_eq_self_of_odd_of_sq_eq_one ht2 (odd_two_mul_add_one k)
+          exact cbtPow_odd ht2 (odd_two_mul_add_one k)
         have h := conj_pow (a := g⁻¹) (b := lam ^ (2 * k + 1)) (i := 2)
         simp only [pow_two, inv_inv] at h
         rw [hsq] at h
@@ -621,9 +608,9 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
         rw [heq, map_mul, hker, one_mul]
       have hsub : (⟨g⁻¹ * lam ^ (2 * k + 1) * g, hn⟩ : T) = ⟨z, hzT⟩ :=
         Subtype.ext rfl
-      rw [hsub, hφz, pow_eq_self_of_odd_of_sq_eq_one hφl_sq (odd_two_mul_add_one k)]
+      rw [hsub, hφz, cbtPow_odd hφl_sq (odd_two_mul_add_one k)]
   have hVl_lam_ne : Vl lam ≠ 1 := by
-    rw [hVl_lam_val, pow_eq_self_of_odd_of_sq_eq_one hφl_sq hTodd]
+    rw [hVl_lam_val, cbtPow_odd hφl_sq hTodd]
     exact hφl_lam_ne
   let B : Subgroup H := Va.ker ⊓ Vl.ker
   let Φ : H →* (T ⧸ UaT) × (T ⧸ UlT) := Va.prod Vl
@@ -638,7 +625,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
     intro x hxT hx
     by_contra hxUa
     have hmem : a⁻¹ * x ∈ Ua :=
-      CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUa_index haT hxT haUa hxUa
+      inv_mul_mem_of_not_mem hUa_index haT hxT haUa hxUa
     have hker : Va (a⁻¹ * x) = 1 := MonoidHom.mem_ker.mp (hUa_le_kernel hmem)
     have hxa : Va x = Va a := by
       calc Va x = Va (a * (a⁻¹ * x)) := by rw [mul_inv_cancel_left]
@@ -773,7 +760,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
     have h := pow_card_eq_one' (G := T₁B ⧸ T₀B) (x := φb ⟨y, hy⟩)
     rwa [hQbCard, pow_two] at h
   have hWt_ne : W y ≠ 1 := by
-    rw [hWt_val, pow_eq_self_of_odd_of_sq_eq_one hφb_sq hT₁B_odd]
+    rw [hWt_val, cbtPow_odd hφb_sq hT₁B_odd]
     exact hφb_t_ne
   have hWx : ∀ x (hxT₀ : x ∈ T₀), x * x = 1 → P x →
       W ⟨x, hT₁B (hT₀T₁ hxT₀)⟩ = 1 := by
@@ -792,7 +779,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
         have hzT₁B : z ∈ T₁B := hn
         have hzT : (z : H) ∈ T := hT₁T (Subgroup.mem_subgroupOf.mp hzT₁B)
         by_cases hn_even : Even n
-        · have hxn : x ^ n = 1 := pow_eq_one_of_even_of_sq_eq_one hx2 hn_even
+        · have hxn : x ^ n = 1 := pow_eq_one_of_even_of_mul_self hx2 hn_even
           have hz1 : (z : H) = 1 := by
             change ((g : Bg) : H)⁻¹ * ((y : Bg) : H) ^ n * ((g : Bg) : H) = 1
             rw [show ((y : Bg) : H) = x from rfl, hxn]
@@ -810,7 +797,7 @@ private theorem core_le {H : Type*} [Group H] [Finite H] {T T₀ T₁ : Subgroup
             change φb ⟨z, hzT₁B⟩ = 1
             exact hφb_of_T₀ z hzT₁B
               (Subgroup.mem_subgroupOf.mpr (by rw [hz1]; exact T₀.one_mem))
-          · have hxn : x ^ n = x := pow_eq_self_of_odd_of_sq_eq_one hx2 hn_odd
+          · have hxn : x ^ n = x := cbtPow_odd hx2 hn_odd
             have hz1 : (z : H) = ((g : Bg) : H)⁻¹ * x * ((g : Bg) : H) := by
               change ((g : Bg) : H)⁻¹ * ((y : Bg) : H) ^ n * ((g : Bg) : H) =
                 ((g : Bg) : H)⁻¹ * x * ((g : Bg) : H)

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiLayer
 public import CFSG.Monster.B.Recog.GenericGoldschmidtArithOmega
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.WalterRoute
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,12 +18,6 @@ namespace CFSG.SeitzReduction.RankOne
 
 open Subgroup CFSG.ABGLocalTools CFSG.Open
 open scoped MatrixGroups
-
-theorem gmi_three_dvd (f : ℕ) : 3 ∣ 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-  refine Dvd.dvd.mul_left ?_ _
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 f
-  rw [one_pow, show (4 : ℕ) - 1 = 3 by norm_num] at h
-  rwa [← pow_mul, mul_comm, pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
 
 theorem gmi_five_dvd : 5 ∣ 2 ^ 2 * ((2 ^ 2) ^ 2 - 1) := by norm_num
 
@@ -32,7 +32,7 @@ theorem not_sz (hC4 : GmiCatFourInput) {K : Subgroup X}
   refine ⟨fun e' => ?_⟩
   have h3 := CFSG.Monster.B.Recog.GoldschmidtArithOmega.sz_not_three_dvd e'
   apply h3
-  exact (h.card_K₀ ▸ gmi_three_dvd f).trans (h.card_K₀_dvd hC4 hK)
+  exact (h.card_K₀ ▸ three_dvd_card_mul f).trans (h.card_K₀_dvd hC4 hK)
 
 theorem not_ree (hC4 : GmiCatFourInput) {K : Subgroup X} (hK : CFSG.IsComponent K) (m : ℕ) :
     Nat.card (K ⧸ Subgroup.center K) ≠ ordRee (3 ^ (2 * m + 1)) := by
@@ -131,7 +131,7 @@ theorem center_eq_bot (hC4 : GmiCatFourInput)
 
 theorem inf_centralizer_eq_bot {K : Subgroup X} (hZ : Subgroup.center K = ⊥) :
     K ⊓ centralizer (K : Set X) = ⊥ := by
-  rw [CFSG.GroupTheory.inf_centralizer_eq_map_center, hZ, Subgroup.map_bot]
+  rw [inf_centralizer_self_eq, hZ, Subgroup.map_bot]
 
 theorem v_not_mem_layer (hcen : ∀ K : Subgroup X, CFSG.IsComponent K → Subgroup.center K = ⊥) :
     v ∉ CFSG.layer X := by
@@ -164,9 +164,9 @@ theorem card_le_of_le_omega (hcen : ∀ K : Subgroup X, CFSG.IsComponent K → S
   have hle : Y ⊓ (F ⊔ zpowers v) ≤ F := by
     intro x hx
     obtain ⟨hxY, hxA⟩ := mem_inf.mp hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := ncyc_exists_mul_of_mem_sup
+    obtain ⟨a, ha, b, hb, rfl⟩ := gmh_exists_mul_of_mem_sup
       (fun a _ => gmi_top_le_normalizer h.zpowers_v_normal (mem_top a)) hxA
-    rcases mem_zpowers_involution_eq_one_or_eq h.v_sq hb with hb1 | hbv
+    rcases mem_zpowers_of_sq h.v_sq hb with hb1 | hbv
     · rwa [hb1, mul_one]
     · exfalso
       apply hvE
@@ -237,7 +237,7 @@ theorem mem_normalizer_of_le_omega {A : Subgroup X} (hA : A ≤ gmiOmega Q) {b :
 
 theorem card_sup_of_le_omega {A B : Subgroup X} (hA : A ≤ gmiOmega Q) (hB : B ≤ gmiOmega Q)
     (hAB : A ⊓ B = ⊥) : Nat.card (A ⊔ B : Subgroup X) = Nat.card A * Nat.card B := by
-  have hc := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer (A := A)
+  have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A)
     (B := B) (fun b hb => h.mem_normalizer_of_le_omega hA (hB hb))
   rwa [hAB, Subgroup.card_bot, mul_one] at hc
 

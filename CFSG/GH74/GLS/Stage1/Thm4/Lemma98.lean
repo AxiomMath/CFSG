@@ -47,7 +47,7 @@ theorem core (hA : IVK_5_1_index) (hC : IVK_5_1f) (hD : IVK_5_1d) (hF : Step9_8_
   have : (K.subgroupOf (Cz z)).Normal := h.K_normal_C
   have hyp := h.hypC hF hn8 hn11 hcov
   have hc := core_S_le (N := pPrimeCore 2 ↥(Cz z)) (K := K.subgroupOf (Cz z))
-    (S := S.subgroupOf (Cz z)) hA hD hyp odd_card_pPrimeCore h.sylowC (fun u hu hu2 => by
+    (S := S.subgroupOf (Cz z)) hA hD hyp ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h.sylowC (fun u hu hu2 => by
       have hu2' : orderOf (u : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hu2
       exact hinv G Lh z t S K h.std h.r1 h.q1 (u : G) hu hu2'
         (h.inv_S_conj hA hC hF h96 hn8 hn11 hcov hsimple hnab hSylG (u : G) hu hu2'))
@@ -74,7 +74,7 @@ theorem sporadic (hA : IVK_5_1_index) (hB : IVK_5_1g) (hC : IVK_5_1f) (hD : IVK_
   have hcore := h.core hA hC hD hF h96 hinv hn8 hn11 hcov hsimple hnab hSylG
   have hbar : barOf z K = ⊤ := barOf_eq_top_of_sup hcore.2
   have hcover : IsDoubleCoverOfAlt (CentralizerBar z) n :=
-    isDoubleCoverOfAlt_congr ((MulEquiv.subgroupCongr hbar).trans Subgroup.topEquiv) (h.cover_bar hcov)
+    IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv ((MulEquiv.subgroupCongr hbar).trans Subgroup.topEquiv) (h.cover_bar hcov)
   have hL : LBar z = ⊤ := LBar_eq_top_of_cover z (by omega) hcover
   have hSL : S ≤ LC z := h.S_le_LC hL
   have hRC : RC S z = S := inf_eq_left.2 hSL

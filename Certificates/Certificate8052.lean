@@ -4054,7 +4054,7 @@ private theorem params_cases : ∀ ν α β : ZMod 5, ν * ν = -1 →
     (ν = 2 ∨ ν = 3) ∧ α = 0 ∧ (β = 2 ∨ β = 3) := by
   decide +kernel
 
-private theorem search_all_0 : ∀ ν α β : ZMod 5, ∀ m ∈ [3, 7], ν * ν = -1 →
+public theorem search_all_0 : ∀ ν α β : ZMod 5, ∀ m ∈ [3, 7], ν * ν = -1 →
     (gen ν α β)^[4] (0, 1, 0) = (0, -1, 0) → (gen ν α β)^[4] (0, 0, 1) = (0, 0, -1) →
     (tablesOKb ⟨ν, α, β, m⟩ (orbitData ⟨ν, α, β, m⟩) && g8b ⟨ν, α, β, m⟩ &&
       search ⟨ν, α, β, m⟩ (orbitData ⟨ν, α, β, m⟩) 17
@@ -4070,13 +4070,5 @@ end CertificateChecks.Batch8052
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG CFSG.UnitaryThreeRecognition CFSG.UnitaryThreeRecognition.AbelianQFive in
-theorem certificate8052 : ∀ ν α β : ZMod 5, ∀ m ∈ [3, 7], ν * ν = -1 →
-    (gen ν α β)^[4] (0, 1, 0) = (0, -1, 0) → (gen ν α β)^[4] (0, 0, 1) = (0, 0, -1) →
-    (tablesOKb ⟨ν, α, β, m⟩ (orbitData ⟨ν, α, β, m⟩) && g8b ⟨ν, α, β, m⟩ &&
-      search ⟨ν, α, β, m⟩ (orbitData ⟨ν, α, β, m⟩) 17
-        (Array.replicate (orbitData ⟨ν, α, β, m⟩).reps.size none)) = true := by
-  exact CertificateChecks.Batch8052.search_all_0
 
 end Certificates

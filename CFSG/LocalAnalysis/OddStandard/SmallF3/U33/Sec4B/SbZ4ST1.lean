@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4B1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -68,7 +69,7 @@ include hp
 
 theorem cent_rho_decomp {n : G} (hnM : n ∈ ctxM t tau x₁ x₂) (hnρ : n * rho = rho * n) :
     ∃ e : G, (e = 1 ∨ e = rho ∨ e = rho⁻¹) ∧ ∃ n' ∈ closure ({t, tau} : Set G), n = e * n' := by
-  have hyV : x₁ ^ 2 ∈ fourGrp x₁ x₂ := CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V
+  have hyV : x₁ ^ 2 ∈ fourGrp x₁ x₂ := FritzII.x1sq_mem
   have hconj : n * x₁ ^ 2 * n⁻¹ ∈ fourGrp x₁ x₂ := hp.normal_V.2 n hnM _ hyV
   have hne : n * x₁ ^ 2 * n⁻¹ ≠ 1 := by
     intro h
@@ -127,7 +128,7 @@ theorem two_elt_cent_rho {n : G} (hnM : n ∈ ctxM t tau x₁ x₂) (hnρ : n * 
     · exact mem_centralizer_singleton_iff.mpr hp.rho_comm_tau.symm
   have hnr : n' * rho = rho * n' := mem_centralizer_singleton_iff.mp (hle hn')
   have hn'2 : n' * n' = 1 := by
-    have h4 := (S4B.mem_closure_pair_of_invol hp.t_mul_self hp.tau_mul_self hp.t_comm_tau).mp hn'
+    have h4 := (mem_closure_pair_of_invol hp.t_mul_self hp.tau_mul_self hp.t_comm_tau).mp hn'
     rcases h4 with rfl | rfl | rfl | rfl
     · group
     · exact hp.t_mul_self

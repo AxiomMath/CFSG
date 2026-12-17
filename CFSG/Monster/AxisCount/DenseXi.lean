@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.AxisCount.DenseGD
 public import CFSG.Monster.B.Rep4371.KeyActXi
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -37,12 +38,6 @@ theorem xiRows_get (r : ℕ) (hr : r < 4096) :
   rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, Array.getElem?_map,
     Array.getElem?_range]
   simp [hr]
-
-theorem sum_map_range {M : Type*} [AddCommMonoid M] (F : ℕ → M) (n : ℕ) :
-    ((List.range n).map F).sum = ∑ i ∈ Finset.range n, F i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]; simp
 
 theorem sum_row_f (η : Bool) (c : ℕ) (f : Bool) :
     (((if Native.xiGammaN c f == 0 then ([] : List (ℕ × ℤ)) else (List.range 64).map fun ν =>

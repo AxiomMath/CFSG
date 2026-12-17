@@ -118,7 +118,7 @@ private theorem RootSetup.pCore_normalizer_le (h : RootSetup X Δ f) {T : Subgro
     · exact le_inf (h.le T hT) Subgroup.le_normalizer
     · exact inf_le_right
   have hSnormalN : N ≤ Subgroup.normalizer (S : Set K) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 N
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 N
   have : (T.subgroupOf S).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hTleS).mpr (hSN.trans inf_le_right)
   have hTne : T ≠ ⊥ := by
@@ -127,14 +127,14 @@ private theorem RootSetup.pCore_normalizer_le (h : RootSetup X Δ f) {T : Subgro
     rw [hbot, Subgroup.card_bot] at hcard
     have h4 : 4 ≤ 2 ^ f :=
       calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ f := pow_le_pow_right' (by norm_num) h.two_le
+        _ ≤ 2 ^ f := pow_le_pow_right (by norm_num) h.two_le
     omega
   have hHne : T.subgroupOf S ≠ ⊥ := by
     intro hbot
     apply hTne
     rw [← Subgroup.map_subgroupOf_eq_of_le hTleS, hbot, Subgroup.map_bot]
   have : Group.IsNilpotent ↥S :=
-    (CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 N).isNilpotent
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 N).isNilpotent
   have hinfne : (T.subgroupOf S) ⊓ Subgroup.center ↥S ≠ ⊥ :=
     Group.IsNilpotent.inf_center_ne_bot_of_normal hHne
   obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hinfne
@@ -162,7 +162,7 @@ private theorem RootSetup.pCore_normalizer_le (h : RootSetup X Δ f) {T : Subgro
         _ = (y * ((a : ↥S) : K) * y⁻¹) * s := by group
         _ = u * s := by rw [hyconj]
   refine CFSG.RankThree.GroupTheory.SteinbergBY.le_inSubgroup_pCore
-    (CFSG.RankThree.GroupTheory.SteinbergBY.isPGroup_inSubgroup_pCore 2 N) ?_ ?_
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 N) ?_ ?_
   · refine le_inf (hSN.trans inf_le_left) fun s hs => ?_
     rw [Subgroup.mem_centralizer_iff]
     exact fun u hu => (hconj u hu s hs).symm

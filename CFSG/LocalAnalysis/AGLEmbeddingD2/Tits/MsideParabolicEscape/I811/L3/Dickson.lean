@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Parabolic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupPSL2
 public import CFSG.Dihedral.Glauberman.DicksonMaxTables
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +33,7 @@ theorem normalizer_nonsplit_maximal (hF : Nat.card F = p ^ f)
   rw [hndef] at hN
   set NS := Subgroup.normalizer (S : Set (PSL2MatrixGroup F)) with hNSdef
   have hp : p.Prime := Fact.out
-  have hf0 : f ≠ 0 := CFSG.BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF'
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF'
   have hp3 : p ≠ 3 := by
     rintro rfl
     have : 3 ∣ q := hF ▸ dvd_pow_self 3 hf0
@@ -139,14 +141,14 @@ theorem normalizer_nonsplit_maximal (hF : Nat.card F = p ^ f)
     have hq5 : q = 5 := by rcases hg with h | h <;> rw [h, hn] at hng <;> omega
     have hH12 : Nat.card H = 12 := by
       rw [Nat.card_congr e.toEquiv]
-      exact QuatTable.card_alternatingFour
+      exact card_alternatingGroup_four
     have hidx : ((NS.subgroupOf H).map (e : H →* alternatingGroup (Fin 4))).index = 2 := by
       rw [Subgroup.index_map_equiv]
       have h1 := Subgroup.relIndex_mul_card NS H
       rw [inf_of_le_left hH, hNScard, hn, hH12] at h1
       rw [← Subgroup.relIndex]
       omega
-    exact QuatTable.alternatingFour_index_ne_two _ hidx
+    exact alternatingFour_index_ne_two _ hidx
   ·
     exfalso
     have hord := CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2.orderOf_dvd_of_equiv_perm_four
@@ -185,7 +187,7 @@ theorem normalizer_nonsplit_maximal (hF : Nat.card F = p ^ f)
     norm_num at h60
     refine Subgroup.eq_top_of_card_eq H ?_
     rw [h60, Nat.card_congr e.toEquiv]
-    exact MaxUp.card_alternatingFive'
+    exact card_alternatingGroup_fin_five
   ·
     exfalso
     have hNnorm : N.Normal := hNn

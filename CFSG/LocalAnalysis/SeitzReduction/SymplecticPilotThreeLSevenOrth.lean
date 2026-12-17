@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeLSevenGen
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOrthPlane
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeShortRows
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallJ
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -171,7 +176,7 @@ theorem pieceCore_two_le_centralizer_simpleRootSL2_zero (hset : SeitzSetting G L
         (CFSG.LieType.Steinberg.sl2Upper (1 : F)) = CFSG.LieType.Steinberg.sl2Upper 1 := by
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.SpecialLinearGroup.map_apply_coe]
+        simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.SpecialLinearGroup.map_apply_coe]
     rw [h1, phi_ctEmbed_longBlock_one e σ Φ hN1, h2, hzdef, siegDiag_eq_longBlock,
       upperUnit_eq_sl2Upper]
   set g : G := Φ (oddRegUnip F) with hgdef
@@ -210,7 +215,7 @@ theorem pieceCore_two_le_centralizer_simpleRootSL2_zero (hset : SeitzSetting G L
     change g⁻¹ * z * g⁻¹⁻¹ = z
     rw [((show Commute g z from hgz).inv_left).eq, mul_inv_cancel_right]
   set j : SL(2, K) →* G := φ'.comp (longBlock K 3 (2 : Fin 3)) with hjdef
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := K) hK
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hK
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK
   have hj : ∀ A, j A = g⁻¹ * ((e.symm (longBlock K 3 2 A) : L) : G) * g := by
     intro A
@@ -264,7 +269,7 @@ theorem pieceCore_two_le_centralizer_simpleRootSL2_zero (hset : SeitzSetting G L
     have hzJ : z ∈ J := symm_mem_modelToG e (siegDiag_mem_longRootSp2 2 1)
     exact (mem_centralizer_iff.1 (hJ0J hx) z hzJ).symm
   have hcore := le_centralizer_of_conj_eq_mul_three_two hset.standardSetting hOut hK e htC ht hg
-    hφ' hφ'r hφ'z (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+    hφ' hφ'r hφ'z (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt hSY hzS hBperf hBL hBz hJ0Y
   set H : Subgroup SL(3, F) := ((centralizer (J0 : Set G)).comap Φ).comap (iota3 F) with hH
   have hJF : ∀ B : SL(2, F), Φ (ctEmbed 1 (longBlock F 2 1 B)) ∈ centralizer (J0 : Set G) :=
@@ -497,13 +502,13 @@ theorem pieceCore_zero_le_centralizer_of_oddStd (hK : 4 ≤ Nat.card K) (e : L �
     intro c
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.SpecialLinearGroup.map_apply_coe]
+      simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.SpecialLinearGroup.map_apply_coe]
   have hmapL : ∀ c : K, Matrix.SpecialLinearGroup.map (σ : K →+* F)
       (CFSG.LieType.Steinberg.sl2Lower c) = CFSG.LieType.Steinberg.sl2Lower (σ c) := by
     intro c
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [CFSG.LieType.Steinberg.coe_sl2Lower, Matrix.SpecialLinearGroup.map_apply_coe]
+      simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.SpecialLinearGroup.map_apply_coe]
   have hP : ∀ c : F, tr5 0 2 (by decide) c * tr5 3 1 (by decide) c ∈ H := by
     intro c
     have h := hJ (CFSG.LieType.Steinberg.sl2Upper (σ.symm c))
@@ -623,7 +628,7 @@ end Pair
 theorem spThreeLinearOddOrthInput_holds :
     SpThreeLinearOddOrthInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot hstd
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hK : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨F₀, _, _, _, σ₀, Φ₀, -, hr₀, hk₀, hN1₀, hN3₀⟩ :=
     spThreeOddGraphNormalized_of_standard hset hKc hf e htC ht 0 (hroot 0) hstd

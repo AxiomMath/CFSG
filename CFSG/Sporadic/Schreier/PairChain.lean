@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.PairWords
 public import CFSG.Certificates.NativeSchreierEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -11,11 +12,6 @@ open CFSG.Certificates CFSG.Certificates.ChainArrays CFSG.Certificates.Native CF
   CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.PairNative
 
 variable {n : ℕ}
-
-theorem map_val_finRange (m : ℕ) : (List.finRange m).map Fin.val = List.range m := by
-  apply List.ext_getElem (by simp)
-  intro k _ _
-  simp
 
 theorem baseFaithful_of_valid {Q : RawSchreierDatum n} (hQ : ValidSchreier Q) :
     BaseFaithful Q.originalSubgroup (Q.base.toList.map Fin.val) := by

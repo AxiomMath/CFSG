@@ -18,21 +18,11 @@ section Fifty2G
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
-theorem pCoreOf_Y_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) : pCoreOf 2 (Y153 Mc M) ≤ T := by
-  have hYN : Y153 Mc M ≤ Subgroup.normalizer (pCoreOf 2 (Y153 Mc M) : Set G) :=
-    le_normalizer_pCoreOf 2 (Y153 Mc M)
-  have hTN : T ≤ Subgroup.normalizer (pCoreOf 2 (Y153 Mc M) : Set G) :=
-    ((T_le_M cx).trans (le_normalizer_Y153 Mc M)).trans (normalizer_le_normalizer_pCoreOf 2 _)
-  have h1 : pCoreOf 2 (Y153 Mc M) ≤ pCoreOf 2 (Y153 Mc M ⊔ T) :=
-    le_pCoreOf_of_le_normalizer 2 (pCoreOf_le 2 _ |>.trans le_sup_left) (sup_le hYN hTN)
-      (pCoreOf_isPGroup 2 _)
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf cx.hF.sylow_LT)
-
 theorem pCoreOf_Y_le_V (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
     (hAV : ∀ x ∈ pCoreOf 2 (Y153 Mc M), ∀ y ∈ Y153 Mc M, x * y * x⁻¹ * y⁻¹ ∈ VZ T M) :
     pCoreOf 2 (Y153 Mc M) ≤ VZ T M := by
   by_contra hnot
-  obtain ⟨x, hxA, hxV⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hxA, hxV⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨D, -, hDY, hD3, hDi⟩ :=
     exists_sylow_ge (p := 3) (Q := (⊥ : Subgroup G)) (K := Y153 Mc M)
@@ -90,7 +80,7 @@ theorem pCoreOf_Y_le_V (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ 
           _ = (c⁻¹ * x₁) * x₁⁻¹ := by rw [← this]
           _ = c⁻¹ := by group
       have h4 : c * (a * x₁ * a⁻¹ * x₁⁻¹) = (a * x₁ * a⁻¹ * x₁⁻¹) * c :=
-        B2F.isElemAbelian_comm hVe hc hφV
+        LocalAnalysis.RankThreeTheoremC.parity_comm hVe hc hφV
       rw [h2, h3, h4]
       group
     have h1 := hCV _ hφV hfixed
@@ -145,7 +135,7 @@ theorem pCoreOf_Y_le_V (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ 
     have e : t'⁻¹ * (t' * q * t'⁻¹) * t'⁻¹⁻¹ = q := by group
     rwa [e] at this
   have hT2 : IsPGroup 2 T := cx.hF.sylow_H.2.1
-  have hQT : Q ≤ T := inf_le_left.trans (pCoreOf_Y_le_T cx)
+  have hQT : Q ≤ T := inf_le_left.trans (S153E59.pCoreOf_Y_le_T cx)
   obtain ⟨z₀, hz₀Q, hz₀1, hz₀c⟩ := exists_ne_one_mem_center_of_normalized hT2 hQT hQne hTNQ
   obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hT2) ⟨z₀, hQT hz₀Q⟩
   rw [Subgroup.orderOf_mk] at hj

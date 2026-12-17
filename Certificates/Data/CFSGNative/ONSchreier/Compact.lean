@@ -234,3 +234,66 @@ termination_by levels.size - l
         z[tr2App levels stepsAll i₁ i₂ k₁ k₂ p]!).length).sum
 
 end CFSG.ONSchreier.Native
+
+end
+
+namespace CFSG.RankThree.Native
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+
+public theorem onThree_t_letters : plettersOK 7 [6] = true := by decide
+
+end CFSG.RankThree.Native
+
+namespace CFSG.KS.PW
+open CFSG.ONSchreier.Native
+
+public theorem pcomp_get' {n : Nat} {t u : Array Nat} {i : Nat} (hi : i < n) :
+    (pcomp n t u)[i]! = t[u[i]!]! := by
+  unfold pcomp
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
+
+end CFSG.KS.PW
+
+namespace CFSG.KS.PW
+open CFSG.ONSchreier.Native
+
+public theorem pid_get' {n i : Nat} (hi : i < n) : (pid n)[i]! = i := by
+  unfold pid
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
+
+end CFSG.KS.PW
+
+namespace CertificateChecks.KernelSpor.ONOrd
+open CFSG.ONSchreier.Native
+
+public theorem pinvCand_size (n : Nat) (t : Array Nat) : (pinvCand n t).size = n := by
+  have heq : pinvCand n t =
+      (List.range' 0 n).foldl (fun p i => p.set! t[i]! i) (Array.replicate n 0) := by
+    unfold pinvCand
+    simp [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
+      List.forIn_pure_yield_eq_foldl]
+  rw [heq]
+  have : ∀ (l : List Nat) (p : Array Nat), (l.foldl (fun p i => p.set! t[i]! i) p).size = p.size := by
+    intro l
+    induction l with
+    | nil => intro p; rfl
+    | cons a l ih => intro p; rw [List.foldl_cons, ih]; simp
+  rw [this]
+  simp
+
+end CertificateChecks.KernelSpor.ONOrd
+
+namespace CFSG.KS.CH
+open CFSG.ONSchreier.Native
+
+public theorem allBelowN_iff' {n : Nat} {p : Nat → Bool} : allBelowN n p = true ↔ ∀ i < n, p i = true := by
+  unfold allBelowN
+  rw [Nat.all_eq_finRange_all, List.all_eq_true]
+  constructor
+  · intro h i hi
+    exact h ⟨i, hi⟩ (List.mem_finRange _)
+  · intro h i _
+    exact h i i.2
+
+end CFSG.KS.CH

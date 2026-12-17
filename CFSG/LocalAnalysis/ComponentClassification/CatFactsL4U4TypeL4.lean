@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Conj4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L4Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -151,17 +152,6 @@ theorem exists_centralizer_embedding {F : Type} [Field F] [Fintype F] (h2 : (2 :
 
 variable {F : Type} [Field F] [Fintype F]
 
-omit [Fintype F] in
-theorem scalar_neg_one_eq (n : ℕ) :
-    (GeneralLinearGroup.scalar (Fin n) (-1 : Fˣ) : GL (Fin n) F) = -1 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.coe_scalar, Units.val_neg, Units.val_one]
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp [Matrix.scalar_apply]
-  · simp [Matrix.scalar_apply, Matrix.diagonal_apply_ne _ hij, Matrix.one_apply_ne hij]
-
 theorem sq_eq_neg_one_of_comm_orderOf (hq : Odd (Fintype.card F))
     {u v : StatedProj (StatedSL 4 F)} (hu1 : u ≠ 1) (hu2 : u ^ 2 = 1) {s : ℕ} (hs : s.Prime)
     (hs2 : s ≠ 2) (hsq : s ∣ Fintype.card F ^ 2 + 1) (hv : orderOf v = s) (huv : u * v = v * u)
@@ -185,9 +175,9 @@ theorem sq_eq_neg_one_of_comm_orderOf (hq : Odd (Fintype.card F))
     (by rw [hg, ← map_pow, ← hv, pow_orderOf_eq_one, map_one])
     (by rw [hg, hA, ← map_mul, ← map_mul, huv])
   obtain ⟨hl1, -⟩ := sq_eq_neg_one_of_det_eq_one (X : GL (Fin 4) F) l hl hns
-    (det_eq_one_of_mem_statedSL X.2)
+    (Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 X.2)
   have hl' : l = -1 := Units.ext (by rw [hl1, Units.val_neg, Units.val_one])
-  rw [hl', scalar_neg_one_eq] at hl
+  rw [hl', GH74.L5U5.scalar_neg_one_eq] at hl
   have := congrArg (fun A : GL (Fin 4) F => (A : Matrix (Fin 4) (Fin 4) F)) hl
   simpa [sq] using this
 
@@ -214,7 +204,7 @@ theorem exists_lift_sq_eq_neg_one_of_perfect (hF : Fintype.card F % 4 = 3) (k : 
   set π : StatedSL 4 F →* StatedProj (StatedSL 4 F) := QuotientGroup.mk' Z with hπ
   set kG : GL (Fin 4) F := (k : GL (Fin 4) F) with hkG
   have hk2 : kG ^ 2 = GeneralLinearGroup.scalar (Fin 4) (-1 : Fˣ) := by
-    rw [scalar_neg_one_eq]
+    rw [GH74.L5U5.scalar_neg_one_eq]
     apply Units.ext
     rw [Units.val_pow_eq_pow_val, sq, hk, Units.val_neg, Units.val_one]
   obtain ⟨E, _, ρ, h2E, hρinj, hρneg⟩ := exists_centralizer_embedding h2F kG (-1)
@@ -280,7 +270,7 @@ theorem exists_lift_sq_eq_neg_one_of_perfect (hF : Fintype.card F % 4 = 3) (k : 
   have hc4 : (c : F) ^ 4 = 1 := by
     have h1 : GeneralLinearGroup.det ((X ^ 2 : StatedSL 4 F) : GL (Fin 4) F) = 1 :=
       Units.ext (by rw [GeneralLinearGroup.val_det_apply, Units.val_one]
-                    exact det_eq_one_of_mem_statedSL (X ^ 2).2)
+                    exact Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 (X ^ 2).2)
     rw [← hc, GeneralLinearGroup.det_scalar, Fintype.card_fin] at h1
     rw [← Units.val_pow_eq_pow_val, h1, Units.val_one]
   have hneg1 : (-1 : GL (Fin 4) F) ∈ StatedSL 4 F := by
@@ -297,7 +287,7 @@ theorem exists_lift_sq_eq_neg_one_of_perfect (hF : Fintype.card F % 4 = 3) (k : 
     congr 1
     apply Subtype.ext
     change (-1 : GL (Fin 4) F) = _
-    rw [ordinaryCentralizerScalar_apply, scalar_neg_one_eq]
+    rw [ordinaryCentralizerScalar_apply, GH74.L5U5.scalar_neg_one_eq]
   rcases eq_one_or_eq_neg_one_of_pow_four hF hc4 with h1 | h1
   ·
     exfalso
@@ -322,11 +312,11 @@ theorem exists_lift_sq_eq_neg_one_of_perfect (hF : Fintype.card F % 4 = 3) (k : 
       apply hz1
       rw [this, hφ, MonoidHom.comp_apply, Subgroup.coe_subtype, hπ, QuotientGroup.mk'_apply,
         QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      exact ⟨-1, scalar_neg_one_eq 4⟩
+      exact ⟨-1, GH74.L5U5.scalar_neg_one_eq 4⟩
   · refine ⟨X, rfl, ?_⟩
     have hc1 : c = -1 := Units.ext (by rw [h1, Units.val_neg, Units.val_one])
     have h3 : ((X : GL (Fin 4) F)) ^ 2 = -1 := by
-      rw [← Subgroup.coe_pow, ← hc, hc1, scalar_neg_one_eq]
+      rw [← Subgroup.coe_pow, ← hc, hc1, GH74.L5U5.scalar_neg_one_eq]
     have := congrArg (fun A : GL (Fin 4) F => (A : Matrix (Fin 4) (Fin 4) F)) h3
     simpa [sq] using this
 

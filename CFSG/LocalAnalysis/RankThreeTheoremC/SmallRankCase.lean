@@ -143,10 +143,6 @@ theorem le_of_two_le_pRank_of_largeObstruction_empty (hS : Setting G) (hD2 : The
     exact Nat.pow_le_pow_right hprime.pos hk
   exact hplane y z (hRP hyR) hy1 hyp hyM hzP hzc hz1 hzp H' hH' (hBR.trans hRH')
 
-omit [Finite G] in
-private theorem thompsonSubgroup_le' (S : Subgroup G) : thompsonSubgroup S ≤ S :=
-  CFSG.ambientMaxCardThompson_le S
-
 theorem smallRankCase_of_inputs (hS : Setting G) (hD2 : TheoremD2 G) (hU0 : FullCoreLocal G)
     (hA : GL83SmallRankPrimeThree G) (hB : GL83SmallRankStructure G) (hC : GL83SmallRankQ8 G)
     (hD : GL83SmallRankUniquePlane G) : SmallRankCase G := by
@@ -155,10 +151,10 @@ theorem smallRankCase_of_inputs (hS : Setting G) (hD2 : TheoremD2 G) (hU0 : Full
   obtain ⟨hsolv, ⟨e⟩⟩ := hB hp P M hM hfail hempty
   have hPM := (sylow_le_of_isCoreMaxLocal hS hp hM).1
   have hΓJ : rankThreeGamma 1 3 (thompsonSubgroup (P : Subgroup G)) ≤ M :=
-    gamma_one_le_of_forall_centralizer_le hS hU0 hp hM (thompsonSubgroup_le' _)
+    gamma_one_le_of_forall_centralizer_le hS hU0 hp hM (RankThreeUC.thompsonSubgroup_le' _)
       fun y hy hy1 hy3 => by
         by_contra hCM
-        exact hempty y ⟨hPM (thompsonSubgroup_le' _ hy), hy1, hy3,
+        exact hempty y ⟨hPM (RankThreeUC.thompsonSubgroup_le' _ hy), hy1, hy3,
           (three_le_pRank_inf_centralizer_of_mem_thompsonSubgroup e hy).trans
             (pRank_mono 3 (by norm_num) inf_le_right), hCM⟩
   refine ⟨Or.inr (Or.inr ⟨rfl, hsolv, ⟨e⟩, hΓJ, hC hp P M hM hfail hempty hsolv ⟨e⟩⟩),

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactSLnTwo
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +17,7 @@ variable {n : ℕ}
 
 theorem additive_single {M : Type*} [AddCommGroup M] (φ : (Fin n → ZMod 2) →+ M) (j : Fin n)
     (c : ZMod 2) : φ (Pi.single j c) = if c = 1 then φ (Pi.single j 1) else 0 := by
-  rcases zmod_two_cases c with rfl | rfl <;> simp
+  rcases zmod2_cases c with rfl | rfl <;> simp
 
 @[expose] def matOf (φ : (Fin n → ZMod 2) →+ (Fin n → ZMod 2)) :
     Matrix (Fin n) (Fin n) (ZMod 2) :=
@@ -27,22 +30,11 @@ theorem matOf_mulVec (φ : (Fin n → ZMod 2) →+ (Fin n → ZMod 2)) (x : Fin 
   ext i
   simp only [Matrix.mulVec, dotProduct, matOf, Matrix.of_apply, Finset.sum_apply]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rcases zmod_two_cases (x j) with h | h
+  rcases zmod2_cases (x j) with h | h
   · rw [h]
     simp
   · rw [h]
     simp
-
-theorem matrix_ext_mulVec {B C : Matrix (Fin n) (Fin n) (ZMod 2)} (h : ∀ x, B *ᵥ x = C *ᵥ x) :
-    B = C := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
-theorem vec_ext_dot {u w : Fin n → ZMod 2} (h : ∀ x, u ⬝ᵥ x = w ⬝ᵥ x) : u = w := by
-  ext i
-  have := h (Pi.single i 1)
-  simpa using this
 
 theorem additive_eq_zero_or_id {φ : (Fin n → ZMod 2) →+ (Fin n → ZMod 2)}
     (h : ∀ (g : SpecialLinearGroup (Fin n) (ZMod 2)) (x : Fin n → ZMod 2),
@@ -53,7 +45,7 @@ theorem additive_eq_zero_or_id {φ : (Fin n → ZMod 2) →+ (Fin n → ZMod 2)}
       matOf φ * (g : Matrix (Fin n) (Fin n) (ZMod 2)) =
         (g : Matrix (Fin n) (Fin n) (ZMod 2)) * matOf φ := by
     intro g
-    refine matrix_ext_mulVec fun x => ?_
+    refine mat_ext_mulVec fun x => ?_
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, matOf_mulVec, matOf_mulVec, h]
   rcases eq_zero_or_one_of_commute hc with h0 | h1
   · left
@@ -101,7 +93,7 @@ theorem additive_twisted_eq_zero (hn : 3 ≤ n) {φ : (Fin n → ZMod 2) →+ (F
     rw [coe_slConjugation]
     have hc : matOf φ * (g : Matrix (Fin n) (Fin n) (ZMod 2)) =
         (slGraphAut n (ZMod 2) g : Matrix (Fin n) (Fin n) (ZMod 2)) * matOf φ := by
-      refine matrix_ext_mulVec fun x => ?_
+      refine mat_ext_mulVec fun x => ?_
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, matOf_mulVec, matOf_mulVec, h]
     have hA : (A : Matrix (Fin n) (Fin n) (ZMod 2)) = matOf φ := rfl
     rw [hA, hc, Matrix.mul_assoc, ← hA, Units.mul_inv, Matrix.mul_one]
@@ -125,7 +117,7 @@ theorem pairing_eq_zero_or_dot {P : (Fin n → ZMod 2) → (Fin n → ZMod 2) �
       rw [map_sum]
     rw [e, dotProduct]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rcases zmod_two_cases (x j) with h | h
+    rcases zmod2_cases (x j) with h | h
     · rw [h]
       simp
     · rw [h]

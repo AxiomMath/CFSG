@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGWAutCommon
 public import CFSG.LocalAnalysis.StandardType.GGQ2MixedCentreLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -51,9 +52,6 @@ private theorem ggQ2Hyp_proj [Module.Finite (ZMod 3) V] (H : Submodule (ZMod 3) 
     rw [hμ, hv, hsub]
     exact hh
 
-private theorem ggQ2Hyp_two_smul (x : V) : (2 : ZMod 3) • x = -x := by
-  rw [show (2 : ZMod 3) = -1 by decide, neg_one_smul]
-
 private theorem ggQ2Hyp_exists_notMem [Module.Finite (ZMod 3) V] {H : Submodule (ZMod 3) V}
     (hhyp : Module.finrank (ZMod 3) H + 1 = Module.finrank (ZMod 3) V) : ∃ v, v ∉ H := by
   have hHne : H ≠ ⊤ := by
@@ -62,7 +60,7 @@ private theorem ggQ2Hyp_exists_notMem [Module.Finite (ZMod 3) V] {H : Submodule 
       rw [htop]
       exact finrank_top _ _
     omega
-  obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hHne)
+  obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hHne)
   exact ⟨v, hv⟩
 
 theorem ggQ2Hyp_eq_one [Module.Finite (ZMod 3) V] (A : Subgroup (V ≃ₗ[ZMod 3] V))
@@ -77,7 +75,7 @@ theorem ggQ2Hyp_eq_one [Module.Finite (ZMod 3) V] (A : Subgroup (V ≃ₗ[ZMod 3
       rw [htop]
       exact finrank_top _ _
     omega
-  obtain ⟨v₀, -, hv₀⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hHne)
+  obtain ⟨v₀, -, hv₀⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hHne)
   obtain ⟨f, hfv₀, hfH, hfv⟩ := ggQ2Hyp_proj H hhyp hv₀
   have huH : g v₀ - v₀ ∈ H := hV v₀
   have hform : ∀ v, g v = v + f v • (g v₀ - v₀) := by
@@ -180,7 +178,7 @@ theorem ggQ2Hyp_no_refl_ker
     rw [hcoef, neg_smul]
     calc h + μ • c₀ - -(μ • c₀) = h + (μ • c₀ + μ • c₀) := by abel
       _ = h + (2 : ZMod 3) • (μ • c₀) := by rw [two_smul]
-      _ = h + -(μ • c₀) := by rw [ggQ2Hyp_two_smul]
+      _ = h + -(μ • c₀) := by rw [two_smul_eq_neg]
       _ = h - μ • c₀ := by abel
   have htneg : ∀ v, t v + v ∈ H := by
     intro v
@@ -189,7 +187,7 @@ theorem ggQ2Hyp_no_refl_ker
     have hsum : (h - μ • c₀) + (h + μ • c₀) = -h := by
       calc (h - μ • c₀) + (h + μ • c₀) = h + h := by abel
         _ = (2 : ZMod 3) • h := (two_smul _ _).symm
-        _ = -h := ggQ2Hyp_two_smul h
+        _ = -h := two_smul_eq_neg h
     rw [hsum]
     exact H.neg_mem hh
   have htinv : t⁻¹ = t := by
@@ -246,10 +244,10 @@ theorem ggQ2Hyp_no_refl_ker
         change t' * a = t * a
         rw [ht'eq]
   have htc₀ : t c₀ = -c₀ := by
-    rw [htv, hφ, ggQ2Hyp_two_smul]
+    rw [htv, hφ, two_smul_eq_neg]
     calc c₀ - -c₀ = c₀ + c₀ := by abel
       _ = (2 : ZMod 3) • c₀ := (two_smul _ _).symm
-      _ = -c₀ := ggQ2Hyp_two_smul c₀
+      _ = -c₀ := two_smul_eq_neg c₀
   have heig : ∀ a ∈ A, a c₀ ∈ Submodule.span (ZMod 3) {c₀} := by
     intro a ha
     have hfixed : t (a c₀) = -(a c₀) := by

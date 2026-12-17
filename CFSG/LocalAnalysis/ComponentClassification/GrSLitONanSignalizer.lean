@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanInnerFour
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitWGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -124,7 +125,7 @@ theorem oddIn_le_normalizer_wGroup_of_on_of_twoBalanced
   have hEnorm : E ≤ normalizer (oddIn P : Set G) := hEP.trans hPnorm
   have htnorm : Subgroup.zpowers t ≤ normalizer (oddIn P : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine GrS5.mem_normalizer_of_commute fun y hy => ?_
+    refine sec35_mem_normalizer_of_comm fun y hy => ?_
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hy
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hPt u.2)).symm
   refine le_normalizer_wGroup_of_odd_of_twoBalanced hB hA h16 (sup_le hEnorm htnorm) ?_

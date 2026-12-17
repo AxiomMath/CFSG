@@ -28,31 +28,12 @@ theorem mem_nor_cenS_of_mem_nor {H : Subgroup G} {g : G} (hg : g ∈ Nor H) : g 
       _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [hch]
       _ = g * c * g⁻¹ * h := by group
 
-theorem conjBy_eq_of_mem_nor {T : Subgroup G} {g : G} (hg : g ∈ Nor T) : conjBy g T = T :=
-  Subgroup.eq_of_le_of_card_ge
-    (by rintro _ ⟨t, ht, rfl⟩; exact (Subgroup.mem_normalizer_iff.mp hg t).mp ht)
-    (by rw [card_conjBy])
-
 theorem mem_nor_commutator {T : Subgroup G} {g : G} (hg : g ∈ Nor T) : g ∈ Nor ⁅T, T⁆ :=
   Subgroup.mem_normalizer_fintype fun c hc => by
     have h : g * c * g⁻¹ ∈ (⁅T, T⁆).map (MulAut.conj g).toMonoidHom := ⟨c, hc, rfl⟩
     rw [Subgroup.map_commutator] at h
     change _ ∈ ⁅conjBy g T, conjBy g T⁆ at h
-    rwa [conjBy_eq_of_mem_nor hg] at h
-
-theorem mem_nor_sup {X Y : Subgroup G} {g : G} (hX : g ∈ Nor X) (hY : g ∈ Nor Y) :
-    g ∈ Nor (X ⊔ Y) :=
-  Subgroup.mem_normalizer_fintype fun c hc => by
-    have h : g * c * g⁻¹ ∈ (X ⊔ Y).map (MulAut.conj g).toMonoidHom := ⟨c, hc, rfl⟩
-    rw [Subgroup.map_sup] at h
-    change _ ∈ conjBy g X ⊔ conjBy g Y at h
-    rwa [conjBy_eq_of_mem_nor hX, conjBy_eq_of_mem_nor hY] at h
-
-theorem mem_nor_zpowers {t g : G} (h : g * t = t * g) : g ∈ Nor (Subgroup.zpowers t) :=
-  Subgroup.mem_normalizer_fintype fun c hc => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-    rw [(Commute.zpow_right h k).eq, mul_inv_cancel_right]
-    exact Subgroup.zpow_mem_zpowers t k
+    rwa [H4.conjBy_eq_of_mem_nor hg] at h
 
 theorem dot_sub_smul (f w x : Fin 3 → ZMod 3) (c : ZMod 3) :
     dot f (w - c • x) = dot f w - c * dot f x := by
@@ -104,12 +85,8 @@ theorem mem_nor_inf_cenS_hyp (hB : FF81Basis b L B b₁ b₂ b₃) {X : Subgroup
 
 variable {t₀ : G}
 
-omit [Finite G] in
-theorem le_cen_of_cenS (ht₀L : t₀ ∈ CenS L) : L ≤ Cen t₀ := fun l hl =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp ht₀L l hl)
-
 theorem cen_le_nor_op_two : Cen t₀ ≤ Nor (Op 2 (Cen t₀)) := fun _ hg =>
-  Subgroup.mem_normalizer_fintype fun _ hu => op_two_conj hg hu
+  Subgroup.mem_normalizer_fintype fun _ hu => FF79.op2_conj_mem hg hu
 
 omit [Finite G] in
 theorem card_zpowers_t₀ (ht₀ : orderOf t₀ = 2) : Nat.card (Subgroup.zpowers t₀) = 2 := by
@@ -124,9 +101,6 @@ theorem eq_zpowers_of_card (ht₀ : orderOf t₀ = 2) {X : Subgroup G} (ht₀X :
     (hX : Nat.card X ≤ 2) : X = Subgroup.zpowers t₀ :=
   (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ht₀X)
     (by rw [card_zpowers_t₀ ht₀]; exact hX)).symm
-
-theorem pow_le_two_pow {e n : ℕ} (h : 2 ^ e ≤ 2 ^ n) : e ≤ n :=
-  (Nat.pow_le_pow_iff_right (by norm_num)).mp h
 
 theorem exps_of_le (hKF : KF_Sp6RefS)
     (hB : FF81Basis b L B b₁ b₂ b₃) (hbad : CaseBad b B) (ht₀ : orderOf t₀ = 2)

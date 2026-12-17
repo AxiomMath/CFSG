@@ -93,8 +93,8 @@ theorem Wd11_eq : wordK 3510 12 (mask 12) Wd12 Fi22W.G Fi22W.GI (((fcWord1).drop
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem Wd1_v : Fi22W.W (fcWord1) = Wd1v := by
-  rw [Fi22W.W, ← List.take_append_drop 96 (fcWord1), wordK_append,
-    ← List.take_append_drop 96 ((fcWord1).drop 96), wordK_append, Wd12_eq, Wd11_eq]
+  rw [Fi22W.W, ← List.take_append_drop 96 (fcWord1), CF24.wordK_append,
+    ← List.take_append_drop 96 ((fcWord1).drop 96), CF24.wordK_append, Wd12_eq, Wd11_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 #kc_natval Wd22 := wordK 3510 12 (mask 12) (pidn 3510 12) Fi22W.G Fi22W.GI (((fcWord2).drop 105).drop 105)
@@ -108,8 +108,8 @@ theorem Wd21_eq : wordK 3510 12 (mask 12) Wd22 Fi22W.G Fi22W.GI (((fcWord2).drop
   Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem Wd2_v : Fi22W.W (fcWord2) = Wd2v := by
-  rw [Fi22W.W, ← List.take_append_drop 105 (fcWord2), wordK_append,
-    ← List.take_append_drop 105 ((fcWord2).drop 105), wordK_append, Wd22_eq, Wd21_eq]
+  rw [Fi22W.W, ← List.take_append_drop 105 (fcWord2), CF24.wordK_append,
+    ← List.take_append_drop 105 ((fcWord2).drop 105), CF24.wordK_append, Wd22_eq, Wd21_eq]
   exact Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem allOK : allK = true := by
@@ -121,14 +121,11 @@ theorem lettersOK' : bAnd(lettersK 2 fcWord1, bAnd(lettersK 2 fcWord2,
 
 theorem tabsHi : bAnd(hiK PAR, bAnd(hiK LAB, hiK DEP)) = true := by quickRfl
 
-private theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem forceL_eq : ∀ (l : List Nat) (k : List Nat → Bool), forceL l k = k l
   | [], _ => rfl
   | x :: xs, k => by
     change strictB x (fun x' => forceL xs fun ys => k (x' :: ys)) = k (x :: xs)
-    rw [strictB_eq', forceL_eq xs]
+    rw [Raw.strictB_eq, forceL_eq xs]
 
 @[expose] noncomputable def C1 : Nat := W fcWord1
 @[expose] noncomputable def C2 : Nat := W fcWord2
@@ -152,7 +149,7 @@ theorem chk_spec {c1 c2 c1i c2i : Nat} (h : chkK c1 c2 c1i c2i = true) :
 
 theorem allK_eq : allK = chkK C1 C2 (Fi22X.inv C1) (Fi22X.inv C2) := by
   unfold allK C1 C2
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq']
+  rw [Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq]
 
 theorem facts : Fi22X.cn C1 = true ∧ Fi22X.cn C2 = true ∧ Fi22X.cn T = true ∧
     allN 2 (fun j => permOK 3510 12 (mask 12) (3510 * 12) (sel C1 C2 j)

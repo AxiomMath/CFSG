@@ -100,7 +100,7 @@ theorem step462Alt_core (hKL2 : KLTwoCentralizer) (hKC2 : KChevTwoCentralizer)
   have hU2 : IsPGroup 2 U := IsPGroup.of_card (n := 2) (by rw [hU4]; norm_num)
   have hAU : A ≤ Subgroup.normalizer (U : Set G) := by
     rw [← hUA]
-    exact Sec6.le_normalizer_commutator_right U A
+    exact Subgroup.normalizer_commutator_ge_right U A
   have hUθ : U ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set G)) := by
     rw [hUO, hCB]
     exact Item462Proof.inSubgroup_pCore_two_le_theta _

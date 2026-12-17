@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoBasic
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenLocalCoreIntersection
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofConj
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -11,28 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo
 
 open CFSG CFSG.RankThree.PartTwo.Sec4.Item462AltProof
 open CFSG.Blueprint.Chevalley CFSG.RankThree.PartTwo.Sec11
-
-private theorem three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h1 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    ring
-  rw [h2]
-  generalize 4 ^ k = d at h1 ⊢
-  omega
-
-private theorem four_le_two_pow {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
-private theorem odd_two_pow_sq_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd ((2 ^ f) ^ 2 - 1) := by
-  have heven : Even ((2 ^ f) ^ 2) :=
-    Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, by omega⟩, two_ne_zero⟩
-  have hpos : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  exact Nat.Even.sub_odd hpos heven odd_one
 
 theorem gTwo_outer_false
     {f : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ f)
@@ -48,15 +30,10 @@ theorem gTwo_outer_false
   have hβB : β ∈ B := Subgroup.mem_sup_right (Subgroup.mem_zpowers β)
   have hord : orderOf (⟨β, hβB⟩ : B) = 3 := by rw [Subgroup.orderOf_mk, hβ]
   exact h.false_of_localCore
-    (conj_injective_of_center_eq_bot CFSG.LieType.Chevalley.center_adjointGroup_eq_bot) B hInnB
+    (conj_injective_of_center_bot CFSG.LieType.Chevalley.center_adjointGroup_eq_bot) B hInnB
     le_rfl hβB
     (CFSG.RankThree.Chevalley.EvenG2.localCore_eq_bot_of_noninner hf hK Nat.prime_three hInnB
       hout hord)
-
-private theorem conj_apply_eq_iff_mem_centralizer {G : Type*} [Group G] (z y : G) :
-    MulAut.conj z y = y ↔ y ∈ Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, conj_apply_eq_iff]
-  exact eq_comm
 
 theorem gTwo_threeA_false
     {f : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ f)
@@ -108,7 +85,7 @@ theorem gTwo_threeB_false
     have hb : c ^ (Nat.card K ^ 2 - 1) = 1 :=
       hexp c ((conj_apply_eq_iff_mem_centralizer z c).mp hc)
         (Subgroup.mem_centralizer_iff.mpr fun s hs => (hcS s hs).symm)
-    have hodd : Odd (Nat.card K ^ 2 - 1) := hK ▸ odd_two_pow_sq_sub_one (by omega)
+    have hodd : Odd (Nat.card K ^ 2 - 1) := hK ▸ StandardType.l02qu6_odd_card_sub_one (by omega)
     exact hodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hb)
 
 theorem gTwo_inner_false
@@ -130,7 +107,7 @@ theorem gTwo_not_pullDatum
     ¬ PullDatum β := by
   by_cases hin : β ∈ (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)).range
   · obtain ⟨x, rfl, hx3, hx1⟩ := exists_conj_of_isInnerAut
-      (conj_injective_of_center_eq_bot CFSG.LieType.Chevalley.center_adjointGroup_eq_bot) hβ hin
+      (conj_injective_of_center_bot CFSG.LieType.Chevalley.center_adjointGroup_eq_bot) hβ hin
     exact gTwo_inner_false hf hK h3 hx3 hx1
   · exact gTwo_outer_false hf hK hβ hin
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4Frob
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -18,39 +19,6 @@ open scoped MatrixGroups
 
 
 variable {L : Type} [Field L] [CharP L 2]
-
-theorem twistHom_triple (Fr : L →+* L) (j : Fin 3) (a b c : L) :
-    twistHom TwistTag.D4 L Fr (pinnedX TwistTag.D4.tag L (secVec j 0) a *
-        pinnedX TwistTag.D4.tag L (secVec j 1) b * pinnedX TwistTag.D4.tag L (secVec j 2) c) =
-      pinnedX TwistTag.D4.tag L (secVec j 0) (Fr c) *
-        pinnedX TwistTag.D4.tag L (secVec j 1) (Fr a) *
-          pinnedX TwistTag.D4.tag L (secVec j 2) (Fr b) := by
-  obtain ⟨e0, e1, e2⟩ := permLattice_secVec j
-  rw [map_mul, map_mul, twistHom_pinnedX_of_two Fr (isRoot_secVec j 0) a,
-    twistHom_pinnedX_of_two Fr (isRoot_secVec j 1) b,
-    twistHom_pinnedX_of_two Fr (isRoot_secVec j 2) c, e0, e1, e2]
-  have c10 := commute_secVec_pp (L := L) j (i := 1) (k := 0) (Fr a) (Fr c)
-  have c20 := commute_secVec_pp (L := L) j (i := 2) (k := 0) (Fr b) (Fr c)
-  rw [mul_assoc, c20.eq, ← mul_assoc, c10.eq]
-
-theorem twistHom_neg_triple (Fr : L →+* L) (j : Fin 3) (a b c : L) :
-    twistHom TwistTag.D4 L Fr (pinnedX TwistTag.D4.tag L (-secVec j 0) a *
-        pinnedX TwistTag.D4.tag L (-secVec j 1) b * pinnedX TwistTag.D4.tag L (-secVec j 2) c) =
-      pinnedX TwistTag.D4.tag L (-secVec j 0) (Fr c) *
-        pinnedX TwistTag.D4.tag L (-secVec j 1) (Fr a) *
-          pinnedX TwistTag.D4.tag L (-secVec j 2) (Fr b) := by
-  obtain ⟨e0, e1, e2⟩ := permLattice_secVec j
-  rw [map_mul, map_mul, twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 0)) a,
-    twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 1)) b,
-    twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 2)) c, permLattice_neg,
-    permLattice_neg, permLattice_neg, e0, e1, e2]
-  have c10 := commute_secVec_nn (L := L) j (i := 1) (k := 0) (Fr a) (Fr c)
-  have c20 := commute_secVec_nn (L := L) j (i := 2) (k := 0) (Fr b) (Fr c)
-  rw [mul_assoc, c20.eq, ← mul_assoc, c10.eq]
-
-theorem fin3_cases (j : Fin 3) : j = 0 ∨ j = 1 ∨ j = 2 := by
-  revert j
-  decide
 
 section Orbits
 

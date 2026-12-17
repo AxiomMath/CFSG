@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.NDBD4Ctx
 public import CFSG.ClassicalInvolution.Asc77.WP3FramePSCNine
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_ctxData_g2 (C : XCtx p f Ω z)
     · obtain ⟨T, -, -, hTz, hTr⟩ := Cover.A1_member_twin C hnoF hQ hi₀ hK₀ (hrest j hj) hj₀
       rw [← hTr]
       exact oddQuotMk_mem_modOdd hTz.mem hzC
-  obtain ⟨i₂, h20, h21⟩ := D4.exists_third_index h3 i₀ i₁
+  obtain ⟨i₂, h20, h21⟩ := exists_ne_ne h3 i₀ i₁
   exact ⟨i₀, i₂, h01, Ne.symm h21, Ne.symm h20, hi₀, hrest i₂ h21, hK₀, (hothers i₂ h21).2,
     hothers⟩
 

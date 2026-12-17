@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,30 +18,6 @@ theorem sylow_eq_top_of_isPGroup {F : Type*} [Group F] [Finite F] {p : ℕ} [Fac
     | zero => simpa using hm
     | succ m => exact absurd (hm ▸ dvd_pow_self p (Nat.succ_ne_zero m)) h1
   exact Subgroup.index_eq_one.1 h3
-
-theorem map_sylow_comap {M T : Type*} [Group M] [Group T] [Finite M] (π : M →* T)
-    (hπ : Function.Surjective π) {p : ℕ} [Fact p.Prime] {F : Subgroup T} (hF : IsPGroup p F)
-    (P : Sylow p (F.comap π)) :
-    ((P : Subgroup (F.comap π)).map (F.comap π).subtype).map π = F := by
-  classical
-  let f : F.comap π →* F := (π.comp (F.comap π).subtype).codRestrict F fun x => x.2
-  have hf : Function.Surjective f := fun y => by
-    obtain ⟨x, hx⟩ := hπ y
-    exact ⟨⟨x, by rw [Subgroup.mem_comap, hx]; exact y.2⟩, Subtype.ext hx⟩
-  have : Finite F := Finite.of_surjective f hf
-  have h1 : (P : Subgroup (F.comap π)).map f = ⊤ :=
-    sylow_eq_top_of_isPGroup hF (P.mapSurjective hf)
-  rw [Subgroup.map_map]
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact x.2
-  · intro hy
-    have : (⟨y, hy⟩ : F) ∈ (P : Subgroup (F.comap π)).map f := by
-      rw [h1]
-      exact Subgroup.mem_top _
-    obtain ⟨x, hx, hxy⟩ := this
-    exact ⟨x, hx, congrArg Subtype.val hxy⟩
 
 theorem exists_pSubgroup_lift {M T : Type*} [Group M] [Group T] [Finite M] (π : M →* T)
     (hπ : Function.Surjective π) {p : ℕ} [Fact p.Prime] (hpk : ¬ p ∣ Nat.card π.ker)

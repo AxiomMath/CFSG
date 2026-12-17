@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S217L2Three
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeK
 import CFSG.GroupTheory.SurjectiveRangeFactor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

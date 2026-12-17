@@ -26,7 +26,7 @@ theorem localized_groupAlgebra_residue_zero_canonical {group : Type*} [Group gro
   rw [MonoidAlgebra.coeff_mapRingHom]
   apply (localized_residue_zero_iff_canonical ideal _).mp
   have hcoefficient := congrArg (fun algebraElement => algebraElement.coeff element) hzero
-  simpa only [MonoidAlgebra.coeff_mapRingHom, MonoidAlgebra.coeff_zero, Finsupp.zero_apply] using hcoefficient
+  simpa only [MonoidAlgebra.coeff_mapRingHom, MonoidAlgebra.coeff_zero, zero_apply] using hcoefficient
 
 theorem centralCoefficientLiftHom_subgroup_projection {group : Type*} [Group group] [Fintype group]
     (ring : Subring ℂ) (subgroup : Subgroup group) (value : centralCoefficientSubring (G := group) ring) :

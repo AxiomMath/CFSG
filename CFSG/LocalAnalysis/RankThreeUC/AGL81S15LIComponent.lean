@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCoverUncond
 public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCartanRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -40,7 +41,7 @@ theorem odd_centralizer_centralizes_of_component_A
       (f := (⊤ : Subgroup SL).subtype) Subtype.coe_injective
     simpa [Subgroup.map_subgroupOf_eq_of_le le_top] using h.symm
   have hoddF : Odd (Nat.card F - 1) :=
-    CFSG.ClassicalGroups.SpecialLinear.odd_card_sub_one_of_char_two
+    odd_card_sub_one
   have hcenter_dvd : Nat.card (Subgroup.center SL) ∣ Nat.card F - 1 := by
     rw [← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center]
     exact CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_scalars_dvd (n := m + 1)

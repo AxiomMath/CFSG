@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.SporSch.HNStrongGlue
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.SporSch.HNF5KronSound
 import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Core
 
 public section
 
@@ -44,7 +45,7 @@ theorem mulE {K l r : Nat} (hK : K < 133) (ho : HNS.OP K = 0) (hl : HNS.L K = l)
     (hr : HNS.R K = r) : ∀ i < 133, vm5 (ss r) (ss l i) = ss K i := by
   subst hl hr
   have hs := CFSG.KC.Pack.allN_spec specLt K hK
-  rw [CFSG.KC.Pack.band_iff, Nat.blt_eq, Nat.blt_eq] at hs
+  rw [CFSG.band_true, Nat.blt_eq, Nat.blt_eq] at hs
   exact (entK hK).2.1 ho (canon _ hs.1) (canon _ hs.2)
 
 theorem copyE {K l : Nat} (hK : K < 133) (ho : HNS.OP K = 1) (hl : HNS.L K = l) :
@@ -163,9 +164,6 @@ theorem mletter_eq {l : Int} (h0 : l ≠ 0) (h17 : l.natAbs ≤ 17) :
     (List.range (w.length - 1)).all fun u => HNS.OP (o + u + 1) == 0 &&
       HNS.L (o + u + 1) == letK (w.getD (w.length - 2 - u) 0) && HNS.R (o + u + 1) == o + u
 
-theorem mword_one (S Si : Array (Array (Array Nat))) (l : Int) :
-    mword S Si [l] = mulM 5 133 (mletter S Si l) (idM 133) := rfl
-
 theorem chain_eq {w : List Int} {o : Nat} (h : chainB w o = true) :
     mword SA SIA w = rows5 (ss (o + w.length - 1)) := by
   simp only [chainB, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
@@ -186,7 +184,7 @@ theorem chain_eq {w : List Int} {o : Nat} (h : chainB w o = true) :
       have e : w.drop (w.length - 1 - 0) = [w.getD (w.length - 1) 0] := by
         rw [Nat.sub_zero, List.drop_eq_getElem_cons (by omega), List.drop_of_length_le (by omega),
           List.getD_eq_getElem _ _ (by omega)]
-      rw [e, mword_one, (hlet _ (by omega)).1, mulM5_idR (canon _ (hlet _ (by omega)).2), Nat.add_zero,
+      rw [e, SporSch.mword_one, (hlet _ (by omega)).1, mulM5_idR (canon _ (hlet _ (by omega)).2), Nat.add_zero,
         copy_eq (by omega) ho hL]
     | succ t ih =>
       intro ht

@@ -14,18 +14,13 @@ variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {z
   {R0 F : Subgroup G} (h : Setting25 G t z z₁ ι zv R0 F)
   {φ : ↥(normalizer (Rgrp h : Set G)) →* A5WrTwo}
 
-omit [Finite G] in
-private theorem z_mem_Cgrp (h : Setting25 G t z z₁ ι zv R0 F) : z ∈ Cgrp ι zv := by
-  rw [← h.coord_z]
-  exact (coordElt_mem_Cgrp h.injective_ι).mpr (bil_self zv)
-
 private theorem card_ker_piq_inf_Cgrp (h : Setting25 G t z z₁ ι zv R0 F) :
     Nat.card ↥((piq z).ker ⊓ (Cgrp ι zv).subgroupOf (Mgrp z)) = 2 := by
   have hker_le : (piq z).ker ≤ (Cgrp ι zv).subgroupOf (Mgrp z) := by
     rw [ker_piq z]
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr
-      (Subgroup.zpowers_le.mpr (z_mem_Cgrp h) (Subgroup.mem_subgroupOf.mp hx))
+      (Subgroup.zpowers_le.mpr (L27.z_mem_Cgrp h) (Subgroup.mem_subgroupOf.mp hx))
   rw [inf_of_le_left hker_le, ker_piq z]
   have hzM : zpowers z ≤ Mgrp z :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr (Commute.refl z))

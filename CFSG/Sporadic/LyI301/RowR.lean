@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Recognition.LyonsAS4Local
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -159,7 +160,7 @@ theorem lyRel (D : LyData G t ρ) : ExtraspecialNF.Rel (lyZ t) (lyQ D) lyC where
     by_cases hij : i = j
     · subst hij
       rw [lyC_diag i, ZMod.val_zero, pow_zero, mul_one]
-    · rcases ExtraspecialNF.zmod_two_cases (lyC i j) with h0 | h1
+    · rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (lyC i j) with h0 | h1
       · rw [h0, ZMod.val_zero, pow_zero, mul_one]
         have h := D.cover.sq_eq_one_of_type2222_lift (x := lyQ D i * lyQ D j)
           (by rw [map_mul, rho_lyQ D i, rho_lyQ D j]; exact cycleType_lyU_mul_of_zero hij h0)
@@ -189,8 +190,8 @@ theorem lyNf_injective (D : LyData G t ρ) :
     unfold ExtraspecialNF.nf at h
     exact mul_right_cancel h
   have hz : (lyZ t : ↥(centralizer ({t} : Set G))) ≠ 1 := D.cover.ne_one
-  rcases ExtraspecialNF.zmod_two_cases s with rfl | rfl <;>
-    rcases ExtraspecialNF.zmod_two_cases s' with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one s' with rfl | rfl
   · rfl
   · rw [ZMod.val_zero, ExtraspecialNF.val_one_two, pow_zero, pow_one] at hs
     exact absurd hs.symm hz
@@ -254,7 +255,7 @@ theorem center_comap_lyVS (D : LyData G t ρ) {h : ↥(centralizer ({t} : Set G)
   (lyVS.comap ρ).equivMapOfInjective _ (centralizer ({t} : Set G)).subtype_injective
 
 theorem lyR_extraspecial (D : LyData G t ρ) : IsExtraspecialPGroup 2 ↥(lyR ρ) :=
-  CFSG.Monster.Existence.IsExtraspecialPGroup.of_mulEquiv lyREquiv (comap_lyVS_extraspecial D)
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv lyREquiv (comap_lyVS_extraspecial D)
 
 theorem card_lyR (D : LyData G t ρ) : Nat.card ↥(lyR ρ) = 32 := by
   rw [← Nat.card_congr (lyREquiv (ρ := ρ)).toEquiv, card_comap_lyVS D]

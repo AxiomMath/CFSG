@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -21,7 +24,7 @@ theorem mem_L1_of_mem_centralizer {P : Subgroup G} (hP : IsPGroup 2 P) (hL1P : L
   have hLN : ∀ l ∈ L1, ∀ y ∈ N, l * y * l⁻¹ ∈ N := fun l hl y hy =>
     S.N_norm l (mem_centralizer_iff.2 fun w hw => S.L1_comm w hw l hl) y hy
   have hc : p ∈ N ⊔ L1 := by rw [S.N_sup]; exact hpC
-  obtain ⟨n, hn, l, hl, rfl⟩ := exists_mul_of_normalizes hLN hc
+  obtain ⟨n, hn, l, hl, rfl⟩ := mem_sup_of_normalizes hLN hc
   have hnP : n ∈ P := by
     have : n = n * l * l⁻¹ := by group
     rw [this]
@@ -105,7 +108,7 @@ theorem exists_conj_of_image_eq_one {P : Subgroup G} (hP : IsPGroup 2 P) (hL1P :
   have hO : (QuotientGroup.mk ⟨y * z, hyz⟩ : Xbar L1) ∈ fusionOddCore (Xbar L1) :=
     (QuotientGroup.eq_one_iff _).1 h1
   exact S.exists_conj_of_odd_image hP hL1P hzP hyP hy2 hyz
-    (Odd.of_dvd_nat (natCard_fusionOddCore_odd (Xbar L1)) (Subgroup.orderOf_dvd_natCard _ hO))
+    (Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore (Xbar L1)) (Subgroup.orderOf_dvd_natCard _ hO))
 
 end Finite
 

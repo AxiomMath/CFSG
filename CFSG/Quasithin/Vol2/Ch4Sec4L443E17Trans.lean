@@ -16,9 +16,4 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T M L B Tp VB : Subgroup G}
 
-theorem isFFModule_of_le {V : Type*} [CommGroup V] {X Y : Subgroup (MulAut V)} (hXY : X ≤ Y)
-    (h : IsFFModule X) : IsFFModule Y := by
-  obtain ⟨A, hA, hrest⟩ := h
-  exact ⟨A, hA.trans hXY, hrest⟩
-
 end CFSG.Quasithin.H13.Ch4.E443

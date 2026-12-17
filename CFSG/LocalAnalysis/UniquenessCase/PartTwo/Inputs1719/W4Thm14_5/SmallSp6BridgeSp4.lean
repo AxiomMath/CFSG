@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6BridgeRoots
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Sp4Factors
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Sub
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -100,8 +101,8 @@ theorem factorsFinrankLe_extend_root_of_irreducible
     have hBirr : B.quotient.IsIrreducible := by
       have : Nontrivial (A.toSubmodule ⧸ B.toSubmodule) :=
         (Equiv.nontrivial_congr β.toLinearEquiv.toEquiv).mpr
-          ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).1
-      exact (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff B.quotient).mpr
+          ((QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr).1
+      exact (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff B.quotient).mpr
         ⟨inferInstance, fun U hU => by
           let U' : Subrepresentation ρ :=
             { toSubmodule := U.map β.toLinearEquiv.toLinearMap

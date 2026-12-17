@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14412b
 public import CFSG.Quasithin.H13.L32NLem144Bc
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -39,7 +42,7 @@ theorem xMN_le_H (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (M : Subgroup (GL (
 
 theorem oTwoUpper_xMN (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (M : Subgroup (GL (Fin n) (ZMod 2))) :
     oTwoUpper (xMN D e M) = xMN D e M :=
-  oTwoUpper_idem _
+  Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
 
 structure PlaneDataN (V₂ : Subgroup G) (g : G) (D : HatModelU (fsuU T V))
     (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) (a : G) (O : Subgroup (GL (Fin n) (ZMod 2)))
@@ -171,9 +174,9 @@ theorem e_pi_commN (e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)) {a x : G} (ha : a
   have haU := C.V2U ha
   have hc : a * x * a⁻¹ * x⁻¹ = (x * a * x⁻¹ * a⁻¹)⁻¹ := by group
   have hcU : x * a * x⁻¹ * a⁻¹ ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem (HN hx) haU) (Subgroup.inv_mem _ haU)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' (HN hx) haU) (Subgroup.inv_mem _ haU)
   rw [hc, L128A.HatU.π_inv D hcU, ← L128A.HatU.rho_sub_π D (HN hx) haU, neg_sub,
-    sub_eq_add_neg, neg_eq_self_zmod2, map_add, matOfN_mulVec, add_comm]
+    sub_eq_add_neg, neg_eq_self', map_add, matOfN_mulVec, add_comm]
 
 variable {e : D.V ≃ₗ[ZMod 2] (Fin n → ZMod 2)} {M : Subgroup (GL (Fin n) (ZMod 2))} {a : G}
   {w₁ w₂ : Fin n → ZMod 2}
@@ -228,7 +231,7 @@ theorem V1_le_commutatorN (hM : M ≤ imgN D e (l32nH T V)) (ha : a ∈ V₂)
   obtain ⟨u, hu, hue⟩ := D.π_surj (e.symm v)
   set r := x' * u * x'⁻¹ * u⁻¹ with hr
   have hrU : r ∈ fsuU T V :=
-    Subgroup.mul_mem _ (L128A.HatU.conj_mem hx'N hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (conj_mem_of_mem_normalizer' hx'N hu) (Subgroup.inv_mem _ hu)
   have hrX : r ∈ xMN D e M := by
     rw [hr, show x' * u * x'⁻¹ * u⁻¹ = x' * (u * x'⁻¹ * u⁻¹) by group]
     exact Subgroup.mul_mem _ hx' ((Subgroup.mem_normalizer_iff.mp
@@ -238,7 +241,7 @@ theorem V1_le_commutatorN (hM : M ≤ imgN D e (l32nH T V)) (ha : a ∈ V₂)
         Matrix (Fin n) (Fin n) (ZMod 2)).mulVec v + v) := by
       apply e.injective
       rw [LinearEquiv.apply_symm_apply, hr, ← L128A.HatU.rho_sub_π D hx'N hu, sub_eq_add_neg,
-        neg_eq_self_zmod2, map_add, ← matOfN_mulVec, hue, LinearEquiv.apply_symm_apply]
+        neg_eq_self', map_add, ← matOfN_mulVec, hue, LinearEquiv.apply_symm_apply]
     have h2 : D.π s = e.symm w₁ := by rw [← hes, LinearEquiv.symm_apply_apply]
     rw [h1, h2]
     exact hv

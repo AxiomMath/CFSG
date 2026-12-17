@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Reach
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -59,7 +61,7 @@ theorem reachV3_chain (pf : FiPinned) (ih : BelowSec (Sol78PredS fiTypes) H)
     intro hk
     have hk' := ihk (by omega)
     have hLq : CFSG.IsQuasisimple ↥(L (k + 1)) := (hch.comp (k + 1) hk).2.isQuasisimple
-    have hLL : InL (L (k + 1)) := chain_inL hch hT (by omega) hk
+    have hLL : InL (L (k + 1)) := Eng.chain_inL hch hT (by omega) hk
     have hLne : L (k + 1) ≠ N := inL_ne_of_fStarSimple hN hLL
     refine reached_succ hch (by omega) hk hk' ?_
     rcases hch.link (k + 1) (by omega) hk with h5a | h5b
@@ -118,7 +120,7 @@ theorem isKFi23_quot_of_klike {K₁ : Subgroup H} (hq : CFSG.IsQuasisimple ↥K�
   obtain ⟨e⟩ := cqEquiv_of_cover (QuotientGroup.mk' (CFSG.oddCore ↥K₁))
     (QuotientGroup.mk'_surjective _) hker
   obtain ⟨f⟩ := hcq
-  exact ⟨inferInstance, isQuasisimple_of_cover hq _ (QuotientGroup.mk'_surjective _) hker,
+  exact ⟨inferInstance, LocalCores.isQuasisimple_of_surjective hq _ (QuotientGroup.mk'_surjective _) hker,
     ⟨e.symm.trans f⟩⟩
 
 theorem desc_v3 (pf : FiPinned) (junction : JunctionStmtAt H)

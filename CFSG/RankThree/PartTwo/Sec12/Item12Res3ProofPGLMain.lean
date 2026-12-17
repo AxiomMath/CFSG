@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec10.HWNormalizes
 import CFSG.RankThree.PartTwo.Sec12.Item128BarProofTools
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -95,7 +97,7 @@ theorem mem_of_pgl {A L : Subgroup G} {c : G} (h : Sec12StdBar G A c L) (hAE : A
   obtain ⟨tb, htbc, hP3, hcomm⟩ := exists_conj_inv_of_type3 hK.1 hcK hc3 hc1 hxc hxN hx
   have hc'3 : (⟨c, hcK⟩ : K) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
   have hCp : IsPGroup 3 (Subgroup.zpowers (⟨c, hcK⟩ : K)) :=
-    KS128NotHJTC.isPGroup_zpowers_of_pow_three hc'3
+    LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3
   have htbN : tb ∈ Subgroup.normalizer (((Subgroup.zpowers (⟨c, hcK⟩ : K)).map
       (QuotientGroup.mk' (aschbacherSolvableCore 3 K)) :
         Subgroup (K ⧸ aschbacherSolvableCore 3 K)) : Set (K ⧸ aschbacherSolvableCore 3 K)) := by
@@ -138,7 +140,7 @@ theorem mem_of_pgl {A L : Subgroup G} {c : G} (h : Sec12StdBar G A c L) (hAE : A
   have hAP : ∀ g (hg : g ∈ A), thetaBarAct K ⟨g, hAK hg⟩ ∈ P := by
     have hac : a * c = c * a := hAc a haA c h.mem_A
     have haz : a ∉ Subgroup.zpowers c := fun h1 => haK (Subgroup.zpowers_le.mpr hcK h1)
-    have h9 := card_zpowers_sup_eq_nine ha3 hc3 hc1 hac haz
+    have h9 := Sec21.Item211Res3Proof.card_sup_zpowers_eq_nine ha3 hc3 hc1 hac haz
     have hxac : x ∉ Subgroup.zpowers a ⊔ Subgroup.zpowers c :=
       Sec14.Proof142Res.not_mem_sup_of_inducesTypeOn_three hK.1 hKa haNK hac hcK hx
     have hAeq : Subgroup.zpowers x ⊔ (Subgroup.zpowers a ⊔ Subgroup.zpowers c) = A :=
@@ -213,7 +215,7 @@ theorem mem_of_pgl {A L : Subgroup G} {c : G} (h : Sec12StdBar G A c L) (hAE : A
     set L' := L.map (MulAut.conj t).toMonoidHom with hL'def
     have hL' : L' ∈ thetaComponentsAt 3 c := by
       have h1 := KS128NotHJSL.map_conj_mem_thetaComponentsAt Nat.prime_three hL t
-      rwa [htc, thetaComponentsAt_inv'] at h1
+      rwa [htc, Sec13.RonanStep131b.thetaComponentsAt_inv_eq] at h1
     have hne : L ≠ L' := by
       intro h1
       apply htL

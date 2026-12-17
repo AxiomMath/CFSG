@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S23
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,101 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84
 
 open CFSG CFSG.RankThree.PartTwo.Sec21
 open CFSG.Assembly (InCatalog)
-
-lemma lemmaQ_inf_eq_bot {Γ : Type*} [Group Γ] [Finite Γ] {S N : Subgroup Γ}
-    (hS : IsPGroup 3 S) (hcop : Nat.Coprime 3 (Nat.card N)) : S ⊓ N = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  obtain ⟨k, hk⟩ := hS ⟨x, hx.1⟩
-  have hk' : x ^ (3 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf (⟨x, hx.2⟩ : ↥N) ∣ 3 ^ k :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hk'))
-  have h2 : orderOf (⟨x, hx.2⟩ : ↥N) ∣ Nat.card N := orderOf_dvd_natCard _
-  have h3 := Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left k hcop) h1 h2
-  have := orderOf_eq_one_iff.1 h3
-  simpa using congrArg Subtype.val this
-
-private lemma lq_card_sup {Γ : Type*} [Group Γ] [Finite Γ] (A B : Subgroup Γ) [B.Normal]
-    (h : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_sup_right A B
-  have h2 : B.relIndex A = Nat.card A := by
-    rw [← Subgroup.inf_relIndex_right B A, inf_comm, h, Subgroup.relIndex_bot_left]
-  have h3 := Subgroup.card_mul_index (B.subgroupOf (A ⊔ B))
-  have h4 : Nat.card ↥(B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h4] at h3
-  have h5 : (B.subgroupOf (A ⊔ B)).index = Nat.card A := by
-    rw [← h2, ← h1]; rfl
-  rw [h5] at h3
-  rw [← h3, mul_comm]
-
-open scoped Pointwise in
-private lemma lq_conj_into {Γ : Type*} [Group Γ] [Finite Γ] (N S T : Subgroup Γ) [N.Normal]
-    (hcop : Nat.Coprime 3 (Nat.card N)) (hS : IsPGroup 3 S) (hT : IsPGroup 3 T)
-    (hTle : T ≤ S ⊔ N) : ∃ n ∈ N, ∀ t ∈ T, n * t * n⁻¹ ∈ S := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hSM : S ≤ S ⊔ N := le_sup_left
-  have hcardM : Nat.card ↥(S ⊔ N) = Nat.card S * Nat.card N :=
-    lq_card_sup S N (lemmaQ_inf_eq_bot hS hcop)
-  have hS' : IsPGroup 3 (S.subgroupOf (S ⊔ N)) := by
-    obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hS
-    exact IsPGroup.of_card ((Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv).trans ha)
-  obtain ⟨P₁, hP₁le⟩ := hS'.exists_le_sylow
-  have hP₁ : (P₁ : Subgroup ↥(S ⊔ N)) = S.subgroupOf (S ⊔ N) := by
-    refine (Subgroup.eq_of_le_of_card_ge hP₁le ?_).symm
-    obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 P₁.isPGroup
-    have hdvd : Nat.card (P₁ : Subgroup ↥(S ⊔ N)) ∣ Nat.card S * Nat.card N := by
-      rw [← hcardM]; exact Subgroup.card_subgroup_dvd_card _
-    rw [ha] at hdvd
-    have hdS : 3 ^ a ∣ Nat.card S := (Nat.Coprime.pow_left a hcop).dvd_of_dvd_mul_right hdvd
-    rw [ha, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv]
-    exact Nat.le_of_dvd Nat.card_pos hdS
-  have hT' : IsPGroup 3 (T.subgroupOf (S ⊔ N)) := by
-    obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hT
-    exact IsPGroup.of_card ((Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTle).toEquiv).trans ha)
-  obtain ⟨P₂, hP₂le⟩ := hT'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥(S ⊔ N)) P₁ P₂
-  have hconj : ∀ t ∈ T, (g : Γ)⁻¹ * t * (g : Γ) ∈ S := by
-    intro t ht
-    have htM : t ∈ S ⊔ N := hTle ht
-    have h1 : (⟨t, htM⟩ : ↥(S ⊔ N)) ∈ (P₂ : Subgroup ↥(S ⊔ N)) :=
-      hP₂le (Subgroup.mem_subgroupOf.2 ht)
-    rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h1
-    have h2 : g⁻¹ * (⟨t, htM⟩ : ↥(S ⊔ N)) * g ∈ (P₁ : Subgroup ↥(S ⊔ N)) := by
-      simpa [MulAut.smul_def] using h1
-    rw [hP₁] at h2
-    exact Subgroup.mem_subgroupOf.1 h2
-  have hgM : (g : Γ)⁻¹ ∈ S ⊔ N := (S ⊔ N).inv_mem g.2
-  have hgmem : (g : Γ)⁻¹ ∈ (S : Set Γ) * (N : Set Γ) := by
-    rw [← Subgroup.mul_normal]; exact hgM
-  obtain ⟨s₀, hs₀, n₀, hn₀, hgs⟩ := hgmem
-  have hgs' : s₀ * n₀ = (g : Γ)⁻¹ := hgs
-  refine ⟨n₀, hn₀, fun t ht => ?_⟩
-  have e : (g : Γ) = (s₀ * n₀)⁻¹ := by rw [hgs']; simp
-  have e2 : n₀ * t * n₀⁻¹ = s₀⁻¹ * ((g : Γ)⁻¹ * t * (g : Γ)) * s₀ := by
-    rw [e]; group
-  rw [e2]
-  exact S.mul_mem (S.mul_mem (S.inv_mem hs₀) (hconj t ht)) hs₀
-
-lemma lemmaQ_card_map {H : Type} [Group H] (O K : Subgroup H) [O.Normal]
-    (hK : K ⊓ O = ⊥) : Nat.card (K.map (QuotientGroup.mk' O)) = Nat.card K := by
-  have hinj : Function.Injective (fun x : K =>
-      (⟨QuotientGroup.mk' O (x : H), Subgroup.mem_map_of_mem _ x.2⟩ :
-        K.map (QuotientGroup.mk' O))) := by
-    intro x y hxy
-    have h1 : QuotientGroup.mk' O (x : H) = QuotientGroup.mk' O (y : H) :=
-      congrArg Subtype.val hxy
-    have h2 : (x : H)⁻¹ * (y : H) ∈ O := QuotientGroup.eq.1 h1
-    have h3 : (x : H)⁻¹ * (y : H) ∈ K ⊓ O := ⟨K.mul_mem (K.inv_mem x.2) y.2, h2⟩
-    rw [hK, Subgroup.mem_bot, inv_mul_eq_one] at h3
-    exact Subtype.ext h3
-  have hsurj : Function.Surjective (fun x : K =>
-      (⟨QuotientGroup.mk' O (x : H), Subgroup.mem_map_of_mem _ x.2⟩ :
-        K.map (QuotientGroup.mk' O))) := by
-    rintro ⟨a, ha⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ha
-    exact ⟨⟨x, hx⟩, rfl⟩
-  exact (Nat.card_congr (Equiv.ofBijective _ ⟨hinj, hsurj⟩)).symm
 
 theorem lemmaQ_sylow_map {X : Type} [Group X] [Finite X] (P : Subgroup X)
     (hP : IsSylowOf 3 P ⊤) (hP9 : Nat.card P = 9) (hPO : P ⊓ pPrimeCore 3 X = ⊥) :
@@ -160,7 +68,7 @@ theorem lemmaQ_quot_inf_bot (hKF1 : FF84KF1) (hKS : FF84KSOut) {X : Type} [Group
   have hP3 : Nat.Coprime 3 P.index := by rwa [Subgroup.relIndex_top_right] at hP3'
   have hAP : A ≤ P := hA
   have hBP : B ≤ P := hB
-  have hPO : P ⊓ O = ⊥ := lemmaQ_inf_eq_bot hPgrp hOcop
+  have hPO : P ⊓ O = ⊥ := cfg_inf_eq_bot hPgrp hOcop
   have hKinf : ∀ K : Subgroup X, K ≤ P → K ⊓ O = ⊥ := fun K hKP =>
     eq_bot_iff.2 ((inf_le_inf hKP le_rfl).trans hPO.le)
   have hK' : KCore.KGroupNonab InCatalog (X ⧸ O) :=
@@ -218,7 +126,7 @@ theorem lemmaQ_quot_inf_bot (hKF1 : FF84KF1) (hKS : FF84KSOut) {X : Type} [Group
         obtain ⟨j, -, hj⟩ :=
           (Nat.dvd_prime_pow Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one huk)
         exact (IsPGroup.iff_card).2 ⟨j, by rw [Nat.card_zpowers, hj]⟩
-      obtain ⟨n, hnO, hnP⟩ := lq_conj_into O P (Subgroup.zpowers u) hOcop hPgrp hzp
+      obtain ⟨n, hnO, hnP⟩ := ff84r_conj_into O P (Subgroup.zpowers u) hOcop hPgrp hzp
         (Subgroup.zpowers_le.2 huPO)
       have hcut : n * u * n⁻¹ ∈ P := hnP u (Subgroup.mem_zpowers u)
       have hgP : (g₀ * n⁻¹)⁻¹ * y * (g₀ * n⁻¹) ∈ P := by

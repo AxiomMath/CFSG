@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S15K.FamilyBlock
 public import CFSG.RankThree.PartOne.S15K.OrthModel
 public import CFSG.RankThree.PartOne.S15K.FamilyHerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.RingTheory.TensorProduct.MvPolynomial
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -47,21 +50,6 @@ theorem apply_mem_orthogonal_fixedSub {Q : QuadraticForm K V} {S : Subgroup (V �
   rw [QuadraticMap.polarBilin_apply_apply] at this ⊢
   rw [h1]
   exact this
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-theorem aeval_mem_of_stable {x : V ≃ₗ[K] V} {R : Submodule K V} (hR : ∀ r ∈ R, x r ∈ R)
-    (f : K[X]) {r : V} (hr : r ∈ R) : aeval x.toLinearMap f r ∈ R := by
-  induction f using Polynomial.induction_on' generalizing r with
-  | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact R.add_mem (hp hr) (hq hr)
-  | monomial n c =>
-    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
-    refine R.smul_mem _ ?_
-    clear c
-    induction n generalizing r with
-    | zero => simpa using hr
-    | succ n ih =>
-      rw [pow_succ, mul_apply_eq_comp]
-      exact ih (hR r hr)
 
 end Stable
 
@@ -157,7 +145,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
     intro r hr
     have hrperp : ∀ n ∈ fixedSubmodule S, QuadraticMap.polarBilin Q n r = 0 :=
       LinearMap.BilinForm.mem_orthogonal_iff.mp hr.2
-    obtain ⟨u, hu, o, ho, rfl⟩ := KCOrthogonal.exists_add_of_isCompl hcompl r
+    obtain ⟨u, hu, o, ho, rfl⟩ := exists_add_of_isCompl hcompl r
     have h1 : ∀ o' ∈ othersSpace x.toLinearMap h, QuadraticMap.polar Q o' o = 0 := by
       intro o' ho'
       have := hrperp o' (hOF o' ho')
@@ -166,7 +154,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
       exact this
     have h2 : o = 0 := by
       refine hQ.1 o fun v => ?_
-      obtain ⟨u', hu', o'', ho'', rfl⟩ := KCOrthogonal.exists_add_of_isCompl hcompl v
+      obtain ⟨u', hu', o'', ho'', rfl⟩ := exists_add_of_isCompl hcompl v
       rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_add_right,
         QuadraticMap.polar_comm Q o u', horth u' hu' o ho, QuadraticMap.polar_comm Q o o'',
         h1 o'' ho'', zero_add]
@@ -233,7 +221,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
         obtain ⟨f, rfl⟩ := AdjoinRoot.mk_surjective c
         show ((AdjoinRoot.mk h f • v : primaryComponent x.toLinearMap h) : V) ∈ R
         rw [coe_mk_smul_primaryComponent]
-        exact aeval_mem_of_stable hRx f hv }
+        exact aeval_mem hRx f hv }
   have hRhne : Rh ≠ ⊥ := by
     intro hbot
     apply hr00
@@ -293,7 +281,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
     have hcommSg : ∀ s ∈ S, ∀ e, s * g e = g e * s := by
       intro s hs e
       refine LinearEquiv.ext fun v => ?_
-      obtain ⟨u, hu, o, ho, rfl⟩ := KCOrthogonal.exists_add_of_isCompl hcompl v
+      obtain ⟨u, hu, o, ho, rfl⟩ := exists_add_of_isCompl hcompl v
       simp only [mul_apply_eq_comp, map_add]
       congr 1
       · obtain ⟨f, hf⟩ := AdjoinRoot.mk_surjective (μ e j₁)
@@ -406,7 +394,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
         (∀ u ∈ othersSpace x.toLinearMap h, QuadraticMap.polar Q v u = 0) → v = 0 := by
       intro v hv hperp
       refine hQ.1 v fun w => ?_
-      obtain ⟨u', hu', o', ho', rfl⟩ := KCOrthogonal.exists_add_of_isCompl hcompl w
+      obtain ⟨u', hu', o', ho', rfl⟩ := exists_add_of_isCompl hcompl w
       rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_add_right,
         QuadraticMap.polar_comm Q v u', horth u' hu' v hv, hperp o' ho', zero_add]
     have hOan : ∀ v ∈ othersSpace x.toLinearMap h, Q v = 0 → v = 0 := by
@@ -420,7 +408,7 @@ theorem no_two_subgroup_selfDual_block (hQ : (QuadraticMap.polarBilin Q).Nondege
       apply hgi
       rw [map_one]
       refine LinearEquiv.ext fun v => ?_
-      obtain ⟨u, hu, o, ho, rfl⟩ := KCOrthogonal.exists_add_of_isCompl hcompl v
+      obtain ⟨u, hu, o, ho, rfl⟩ := exists_add_of_isCompl hcompl v
       rw [map_add, hgtriv u hu, hcon o ho]
       rfl
     exact hV (isPlusType_of_four_aniso_planes hdim (hPdim j₁) (hPdim j₂) (hPdim k) hOdim
@@ -448,22 +436,6 @@ open CFSG.RankThree.Classical2 CFSG.ClassicalGroups.Orthogonal
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-theorem map_mem_normalizer_map {G H : Type*} [Group G] [Group H] (Ψ : G →* H)
-    {S : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (S : Set G)) :
-    Ψ t ∈ Subgroup.normalizer ((S.map Ψ : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    refine ⟨t * s * t⁻¹, (Subgroup.mem_normalizer_iff.mp ht s).mp hs, ?_⟩
-    simp
-  · rintro ⟨s', hs', hy⟩
-    refine ⟨t⁻¹ * s' * t⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (inv_mem ht) s').mp hs', ?_⟩
-    simp only [map_mul, map_inv, inv_inv]
-    rw [hy]
-    group
 
 theorem special_selfDual_no_two_subgroup (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hdim : finrank K V = 8) (hV : ¬ IsPlusType Q) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -520,8 +492,8 @@ theorem special_selfDual_no_two_subgroup (hQ : (QuadraticMap.polarBilin Q).Nonde
     (fun e => by rw [hgapp, ← hxΨ, ← map_mul, ← map_mul, hacomm])
     (fun e e' => by rw [hgapp, hgapp, ← map_mul, ← map_mul, hacomm])
     (fun e => by rw [hgapp, ← map_pow, hap, map_one]) hSΨ (hS2.map Ψ)
-    (by rw [← hxΨ]; exact map_mem_normalizer_map Ψ (hSn b))
-    (fun e => map_mem_normalizer_map Ψ (hSn e)) hSc'
+    (by rw [← hxΨ]; exact map_mem_normalizer Ψ (hSn b))
+    (fun e => map_mem_normalizer Ψ (hSn e)) hSc'
   exact (Subgroup.map_eq_bot_iff_of_injective S hΨinj).mp this
 
 end Transport

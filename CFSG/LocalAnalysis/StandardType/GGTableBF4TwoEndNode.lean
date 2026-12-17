@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Two
 public import CFSG.LieType.Steinberg.CentralExt.F4TwoMultiplier
 import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,21 +18,10 @@ section Descent
 
 variable {L' R : Type*} [Group L'] [Group R] {ψ : L' →* R}
 
-theorem center_le_ker_of_surjective (hψ : Function.Surjective ψ)
-    (hZ : Subgroup.center R = ⊥) : Subgroup.center L' ≤ ψ.ker := by
-  intro z hz
-  have hz' : ψ z ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro r
-    obtain ⟨l, rfl⟩ := hψ r
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-  rw [hZ, Subgroup.mem_bot] at hz'
-  exact hz'
-
 theorem map_mem_ker_of_mem (hψ : Function.Surjective ψ) (hZ : Subgroup.center R = ⊥)
     (hker : ψ.ker ≤ Subgroup.center L') (α : MulAut L') {z : L'} (hz : z ∈ ψ.ker) :
     α z ∈ ψ.ker := by
-  apply center_le_ker_of_surjective hψ hZ
+  apply SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hψ hZ
   have hzc := hker hz
   rw [Subgroup.mem_center_iff] at hzc ⊢
   intro g
@@ -191,7 +182,7 @@ theorem exists_endNode_of_image (hψ : Function.Surjective ψ) (hker : ψ.ker �
   · obtain ⟨s', hs'⟩ := hψ (χ ⟨a', ha'⟩)
     have hinn' := hinner ⟨a', ha'⟩ s' hs'
     set Kb := LargeEvenLayer (Subgroup.centralizer ({ψ t'} : Set R)) with hKb
-    have hKbq : CFSG.IsQuasisimple Kb := (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+    have hKbq : CFSG.IsQuasisimple Kb := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
     have hKbperf : ⁅Kb, Kb⁆ = Kb := Subgroup.isPerfect_iff.1 hKbq.1
     have hmapK := CFSG.RankThree.PartOne.S15K.map_commutator_comap hψ hKbperf
     have hcent' := hcent (χ ⟨a', ha'⟩) ⟨⟨a', ha'⟩, rfl⟩
@@ -247,16 +238,6 @@ end Lift
       τ ^ 2 = 1 → ∀ A : Subgroup (TableBF4.RecipeGroup K), IsElemAbelian 3 A →
         (∀ a ∈ A, MulAut.conj a * τ = τ * MulAut.conj a) → Nat.card A < 3 ^ 3
 
-theorem sq_eq_one_of_card_le_two {H : Type*} [Group H] [Finite H] (hc : Nat.card H ≤ 2) (x : H) :
-    x ^ 2 = 1 := by
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hd : orderOf x ∣ 2 := by
-    have h1 := orderOf_dvd_natCard x
-    rcases (show Nat.card H = 1 ∨ Nat.card H = 2 by omega) with h | h <;> rw [h] at h1
-    · exact h1.trans (one_dvd 2)
-    · exact h1
-  exact orderOf_dvd_iff_pow_eq_one.mp hd
-
 theorem sq_eq_one_zmod_two (x : Multiplicative (ZMod (2 * 1))) : x ^ 2 = 1 := by
   have h : ∀ y : ZMod (2 * 1), 2 • y = 0 := by decide
   rw [← ofAdd_toAdd x, ← ofAdd_nsmul, h, ofAdd_zero]
@@ -271,7 +252,7 @@ theorem center_eq_ker_card_le_two (hK : Nat.card K = 2) {L' : Type} [Group L'] [
     {ψ : L' →* TableBF4.RecipeGroup K} (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤) :
     Subgroup.center L' = ψ.ker ∧ Nat.card ψ.ker ≤ 2 := by
-  refine ⟨le_antisymm (center_le_ker_of_surjective hψ (TableBF4.center_recipeGroup_eq_bot K))
+  refine ⟨le_antisymm (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hψ (TableBF4.center_recipeGroup_eq_bot K))
     hker, ?_⟩
   have hP : Group.IsPerfect L' := ⟨hperf⟩
   set η := (TableBF4.recipeEquiv K).toMonoidHom.comp ψ with hη

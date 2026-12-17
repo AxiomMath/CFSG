@@ -7,6 +7,7 @@ public import Certificates.Kernel.SporSch.PairJ3.C66Out1
 public import Certificates.Kernel.SporSch.PairJ3.C81Facts
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -31,10 +32,10 @@ theorem keyL_eqOn {n : Nat} {f g : Nat → Nat} : ∀ {bs : List Nat},
     have h' : f b + n * keyL n f bs = g b + n * keyL n g bs := by
       have e1 : keyL n f (b :: bs) = f b + n * keyL n f bs := by
         change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) = _
-        exact strictN_val _ _
+        exact QMdlK.strictN_q _ _
       have e2 : keyL n g (b :: bs) = g b + n * keyL n g bs := by
         change strictN (keyL n g bs) (fun r => Nat.add (g b) (Nat.mul n r)) = _
-        exact strictN_val _ _
+        exact QMdlK.strictN_q _ _
       rw [← e1, ← e2]
       exact h
     obtain ⟨hf, hg⟩ := hlt b List.mem_cons_self
@@ -50,14 +51,12 @@ theorem keyL_eqOn {n : Nat} {f g : Nat → Nat} : ∀ {bs : List Nat},
     · exact hb
     · exact keyL_eqOn (fun c hc => hlt c (List.mem_cons_of_mem _ hc)) hrest c hc
 
-theorem ltB {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa [Nat.blt_eq] using h
-
 section J3
 
 
 theorem eqOfKeyF {f g : Nat → Nat} {x y : Equiv.Perm (Fin 6156)} (hf : RepF 6156 f x)
     (hg : RepF 6156 g y) (hxy : y⁻¹ * x ∈ P3) (h : keyL 6156 f bs = keyL 6156 g bs) : x = y := by
-  have hon := keyL_eqOn (fun b hb => ⟨hf.lt (hbs b hb), hg.lt (hbs b hb)⟩) h
+  have hon := keyL_eqOn (fun b hb => ⟨hf.lt (CFSG.Sporadic.Schreier.j3_bs_lt b hb), hg.lt (CFSG.Sporadic.Schreier.j3_bs_lt b hb)⟩) h
   have h1 := hH (y⁻¹ * x) hxy fun z hz => by
     rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq]
     refine Fin.ext ?_
@@ -70,12 +69,12 @@ theorem fAtG_spec {r N ng nr : Nat} {s : Nat → Nat → Nat} {K P G D R : Nat �
     (D j = 0 ∧ P j < nr ∧ R (P j) = j) ∨
       (P j < N ∧ G j < ng ∧ D j = D (P j) + 1 ∧ cKey r (G j) (s (P j)) = K j) := by
   unfold fAtG at h
-  rw [blt_true hj] at h
+  rw [CFSG.blt_t hj] at h
   by_cases hD : D j = 0
   · have e : Nat.beq (D j) 0 = true := by rw [hD]; rfl
     rw [e] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-    exact Or.inl ⟨hD, ltB h1, Nat.eq_of_beq_eq_true h2⟩
+    exact Or.inl ⟨hD, CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2⟩
   · have e : Nat.beq (D j) 0 = false := by
       cases h' : Nat.beq (D j) 0
       · rfl
@@ -84,7 +83,7 @@ theorem fAtG_spec {r N ng nr : Nat} {s : Nat → Nat → Nat} {K P G D R : Nat �
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
-    exact Or.inr ⟨ltB h1, ltB h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
+    exact Or.inr ⟨CFSG.lt_of_blt h1, CFSG.lt_of_blt h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
 
 theorem fiRow {j : Nat} (hj : j < 26163) : fiAt j = true := by
   have h0 : allBlk (Nat.mul (Nat.add (Nat.mul (j / 3420) 6) (j / 570 % 6)) 570) fiAt 570 = true :=
@@ -200,10 +199,10 @@ theorem cl_cover {s : Equiv.Perm (Fin 6156)} (hs : s ∈ conjClass j3P (Tb 21)) 
   let f : Fin 20520 → Equiv.Perm (Fin 6156) := fun i => sOE i
   have hf : Function.Injective f := by
     intro a b hab
-    have hk : clKey (C81D.CL a) = clKey (C81D.CL b) := keyL_congr 6156 fun x hx =>
-      ((conjE_rep (clRow a.2).1) x (hbs x hx)).trans
-        ((congrArg (fun g : Equiv.Perm (Fin 6156) => (g ⟨x, hbs x hx⟩ : ℕ)) hab).trans
-          ((conjE_rep (clRow b.2).1) x (hbs x hx)).symm)
+    have hk : clKey (C81D.CL a) = clKey (C81D.CL b) := CFSG.KS.SporSch.keyL_congr' 6156 fun x hx =>
+      ((conjE_rep (clRow a.2).1) x (CFSG.Sporadic.Schreier.j3_bs_lt x hx)).trans
+        ((congrArg (fun g : Equiv.Perm (Fin 6156) => (g ⟨x, CFSG.Sporadic.Schreier.j3_bs_lt x hx⟩ : ℕ)) hab).trans
+          ((conjE_rep (clRow b.2).1) x (CFSG.Sporadic.Schreier.j3_bs_lt x hx)).symm)
     rw [(clRow a.2).2.1, (clRow b.2).2.1] at hk
     by_contra hne
     rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with h | h

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtCMaxCen
 public import CFSG.CGT.T75E.J2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ2Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,8 +20,8 @@ theorem j2_sylow_data :
     ∃ S : Subgroup XJ, Nat.card S = 2 ^ 7 ∧
       ∃ z : XJ, orderOf z = 2 ∧ centerOf S = Subgroup.zpowers z := by
   classical
-  obtain ⟨hs0len, hs0sort, hs01, hs0gen, hs0pow⟩ := s0_facts
-  obtain ⟨hA1len, -, -, -, -⟩ := a_facts
+  obtain ⟨hs0len, hs0sort, hs01, hs0gen, hs0pow⟩ := KD.LQT.C4091.s0_facts
+  obtain ⟨hA1len, -, -, -, -⟩ := KD.LQT.C4091.a_facts
   have hsub0 := closureListH_subset tabX tabX_eq hkey s0gen 40
   have hS0nd : S0X.Nodup := nodup_of_strictAsc enc S0X hs0sort
   have hS0gen' : ∀ x ∈ S0X, ∀ g ∈ s0gen, x * g ∈ S0X := fun x hx g hg =>

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4GO3N
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4GO3S
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUGOrth
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAU4SplitThree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -148,7 +150,7 @@ theorem kaU4G3_of_data {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryF
     exact (hL i).2.2 _ hx _ hl
   ·
     intro p' hp' hp2' e hpg hc hfixL
-    have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hp' hp2' hpg (Subgroup.mem_zpowers e)
+    have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hp' hp2' hpg (Subgroup.mem_zpowers e)
     obtain ⟨D, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h (by norm_num) hq e
     refine kaUGOrth_trivial h hp2 (by norm_num) hPPi hPiP hb hbP hs hw hR hodd hc ?_
     intro X hX
@@ -170,7 +172,7 @@ theorem kaU4G3_nonsplit {p f : ℕ} {K : Type} [Field K] [Finite K] (h : Unitary
     KAAll (uConjAut h (by norm_num) A * uFieldAut h (by norm_num) (barEq h)) := by
   have hF3 : Nat.card h.fixedField = 3 := by rw [h.card_fixedField, hp3]
   have : Finite h.fixedField := Nat.finite_of_card_ne_zero (by rw [hF3]; norm_num)
-  have hF2 : ringChar h.fixedField ≠ 2 := ka_ringChar_ne_two_of_card_three hF3
+  have hF2 : ringChar h.fixedField ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hF3
   obtain ⟨P', Pi', w, hw, Q, hPPi', hPiP', hbP', hR', hQ⟩ :=
     kaU4G3_normalize h hF2 hPPi hPiP hbP hRs hR
   have hsymD : ((PSL.diagGL hw.1 : GL (Fin 4) h.fixedField) :
@@ -453,7 +455,7 @@ theorem kaU4G3_split {p f : ℕ} {K : Type} [Field K] [Finite K] (h : UnitaryFie
     KAAll (uConjAut h (by norm_num) A * uFieldAut h (by norm_num) (barEq h)) := by
   have hF3 : Nat.card h.fixedField = 3 := by rw [h.card_fixedField, hp3]
   have : Finite h.fixedField := Nat.finite_of_card_ne_zero (by rw [hF3]; norm_num)
-  have hK : ringChar h.fixedField ≠ 2 := ka_ringChar_ne_two_of_card_three hF3
+  have hK : ringChar h.fixedField ≠ 2 := ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hF3
   obtain ⟨S, hS2, hS0⟩ := hsp
   obtain ⟨ψ, e, -, -, hψ⟩ := split_four_determinant_form_isometry (matrixQuadraticForm R)
     (polarBilin_matrixQuadraticForm_nondegenerate hK R hRs) (Module.finrank_fin_fun h.fixedField)

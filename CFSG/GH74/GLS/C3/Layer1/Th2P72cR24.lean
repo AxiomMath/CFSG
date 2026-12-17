@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR15
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR17
+import CFSG.Adapters.StatedSmallProjOrders
 
 public section
 
@@ -14,7 +15,7 @@ theorem hasL2Model_card {L : Type} [Group L] {P : ℕ → Prop} (hPr : ∀ q, P 
     (h : HasL2Model L P) : ∃ q : ℕ, P q ∧ 5 ≤ q ∧ Nat.card L = q * (q ^ 2 - 1) / 2 := by
   obtain ⟨p, f, hp, hf, hP, hL⟩ := h
   obtain ⟨⟨hp', hf', hn2, h22, h23⟩, F, hFfield, hFfin, hF, ⟨e⟩⟩ :=
-    CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+    Generic.BProg.B2.T4.T4OutCore.stated_PSL hL
   have hodd : Odd (p ^ f) := hPr _ hP
   have hq3 : p ^ f ≠ 3 := fun h3 => h23 (by rw [h3])
   have hq2 : 2 ≤ p ^ f := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
@@ -24,7 +25,7 @@ theorem hasL2Model_card {L : Type} [Group L] {P : ℕ → Prop} (hPr : ∀ q, P 
   have hoddF : Odd (Nat.card F) := hF ▸ hodd
   refine ⟨p ^ f, hP, hq5, ?_⟩
   rw [Nat.card_congr e.toEquiv,
-    CFSG.ComponentClassification.CatFactsSp4.card_statedProj_statedSL_two_odd hoddF, hF]
+    Open.StatedAPI.card_statedProj_statedSL_two_of_odd hoddF, hF]
 
 theorem eight_dvd_of_isFM9 {q : ℕ} (hodd : Odd q) (h5 : 5 ≤ q) (hfm : IsFM9 q) (hne : q ≠ 5) :
     8 ∣ q * (q ^ 2 - 1) / 2 := by

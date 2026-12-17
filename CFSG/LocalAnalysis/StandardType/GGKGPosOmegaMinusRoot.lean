@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerMinusTorus
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusPosLift
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.SplitTorusSpinMinus
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflSp
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem centralizer_spinMinus_splitPrimeTorus
       fun k hk => hoff g hg i hk (Or.inr hj)
     have hnonzero :
         (spinMatrix Q g : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) j j ≠ 0 := by
-      obtain ⟨k, hk⟩ := ReflSp.exists_ne_zero_col (spinMatrix Q g) j
+      obtain ⟨k, hk⟩ := ggKGOmM_exists_ne_zero_col (spinMatrix Q g) j
       by_cases hkj : k = j
       · simpa only [hkj] using hk
       · exact False.elim (hk (hcol k hkj))

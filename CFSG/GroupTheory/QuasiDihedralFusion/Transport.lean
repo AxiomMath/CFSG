@@ -19,23 +19,10 @@ theorem toMonoidHom_surjective (σ : H ≃* H') : Function.Surjective σ.toMonoi
   rw [MulEquiv.coe_toMonoidHom]
   exact σ.surjective
 
-theorem noIndexTwo_of_mulEquiv {A : Type*} {B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∀ M : Subgroup A, M.index ≠ 2) : ∀ M : Subgroup B, M.index ≠ 2 := by
-  intro M hM
-  apply h (M.comap e.toMonoidHom)
-  rw [Subgroup.index_comap_of_surjective _ e.surjective, hM]
-
 theorem index_map_mulEquiv (σ : H ≃* H') (K : Subgroup H) :
     (K.map σ.toMonoidHom).index = K.index := by
   rw [Subgroup.index_map_of_injective _ σ.injective,
     MonoidHom.range_eq_top.mpr σ.surjective, Subgroup.index_top, mul_one]
-
-theorem isMulCommutative_of_mulEquiv {A : Type*} {B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsMulCommutative A) : IsMulCommutative B := by
-  rw [isMulCommutative_iff] at h ⊢
-  intro a b
-  apply e.symm.injective
-  rw [map_mul, map_mul, h]
 
 theorem exists_sylow_equiv [Finite H'] {p : ℕ} [Fact p.Prime] (σ : H ≃* H') (S' : Sylow p H') :
     ∃ S : Sylow p H, Nonempty ((S : Subgroup H) ≃* S') := by
@@ -234,7 +221,7 @@ theorem IsDGroupData.map_mulEquiv [Finite H] [Finite H'] (σ : H ≃* H') {K : S
         hasDihedralSylowTwo_of_mulEquiv (K.equivMapOfInjective _ σ.injective).symm hK⟩
     · refine Or.inr ⟨n, hH.of_mulEquiv σ, fun P => ?_⟩
       obtain ⟨Q, ⟨eQ⟩⟩ := exists_sylow_equiv (K.equivMapOfInjective _ σ.injective) P
-      exact isMulCommutative_of_mulEquiv eQ (hK Q)
+      exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eQ (hK Q)
 
 theorem IsDGroup.of_mulEquiv [Finite H] [Finite H'] (e : H ≃* H') (hH : IsDGroup H) :
     IsDGroup H' := by
@@ -246,18 +233,6 @@ theorem IsDGroup.of_mulEquiv [Finite H] [Finite H'] (e : H ≃* H') (hH : IsDGro
 end Classes
 
 section Conjugation
-
-theorem map_conj_eq_of_normal (K : Subgroup H) [hK : K.Normal] (g : H) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  apply le_antisymm
-  · rintro _ ⟨k, hk, rfl⟩
-    exact hK.conj_mem k hk g
-  · intro k hk
-    refine ⟨g⁻¹ * k * g, ?_, ?_⟩
-    · have h := hK.conj_mem k hk g⁻¹
-      rwa [inv_inv] at h
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 theorem IsQGroup.exists_data [Finite H] (hH : IsQGroup H) (R : Sylow 2 H) :
     ∃ K : Subgroup H, IsQGroupData R K := by

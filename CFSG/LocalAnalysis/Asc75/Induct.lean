@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.Asc75.Central
 public import CFSG.LocalAnalysis.Asc75.Restrict
 public import CFSG.LocalAnalysis.Asc75.Interface
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -154,7 +157,7 @@ theorem Hyp.centralizer_diag_le (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj :
   have hreduce : Subgroup.centralizer ({c⁻¹ * u * c} : Set G) ≤ H → K ≤ H := by
     intro hK' x hx
     have hxc : c⁻¹ * x * c ∈ Subgroup.centralizer ({c⁻¹ * u * c} : Set G) := by
-      rw [hKconj, mem_conjugate_iff]
+      rw [hKconj, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       rwa [show c * (c⁻¹ * x * c) * c⁻¹ = x by group]
     have := hK' hxc
     have e : x = c * (c⁻¹ * x * c) * c⁻¹ := by group
@@ -237,7 +240,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
   have htt' : t⁻¹ * t⁻¹ = 1 := by rw [htinv, ht2]
   have hcent : ∀ x : G, x * t = t * x → x ∈ conjugate H g := by
     intro x hx
-    rw [mem_conjugate_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     apply hC
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc g * x * g⁻¹ * u = g * (x * (g⁻¹ * u * g)) * g⁻¹ := by group
@@ -248,7 +251,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
     intro a haA hat
     by_contra ha1
     have hfa : FixedOnlyElt H a := h.fixedOnlyElt hdisj (Or.inl haA) ha1
-    have hconj : g * a * g⁻¹ ∈ H := mem_conjugate_iff.1 (hcent a hat)
+    have hconj : g * a * g⁻¹ ∈ H := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 (hcent a hat)
     have hginv : g⁻¹ ∈ H := hfa.2 g⁻¹ (by simpa using hconj)
     exact hgH (by simpa using H.inv_mem hginv)
   have htS : t ∈ S := hg
@@ -263,7 +266,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
     · exact hs
   have hdA : ∀ a ∈ A₁, t⁻¹ * a * t ∈ A₂ := by
     intro a ha
-    have := conj_mem_conjugate ha t
+    have := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc ha t
     rwa [hswap.1] at this
   have hdd_comm : ∀ a ∈ A₁, t⁻¹ * (a * (t⁻¹ * a * t)) * t = a * (t⁻¹ * a * t) := by
     intro a haA
@@ -328,7 +331,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
   have hyK : y ∈ conjugate H g := hcent y hyt
   have hK := h.conj g
   have hB : conjugate A₁ g ⊓ conjugate A₂ g = ⊥ := by
-    rw [← conjugate_inf, hdisj, conjugate_bot]
+    rw [← LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hdisj, ASVolI.burnsideJ4_conjugate_bot]
   have hWS : Subgroup.closure ({x, y} : Set G) ≤ S := (Subgroup.closure_le _).2 (by
     intro z hz
     rcases hz with rfl | hz
@@ -371,7 +374,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
           have e : k⁻¹ * (x * y) * k = (k⁻¹ * x * k) * (k⁻¹ * y * k) := by group
           show k⁻¹ * (x * y) * k ∈ Subgroup.normalizer ((conjugate A₁ g : Subgroup G) : Set G)
           rw [e]
-          refine mem_normalizer_of_conjugate_eq ?_
+          refine LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_
           rw [conjugate_mul, hs1, hs2']
   obtain ⟨a'', ha''A, ha''1, ha''2, hvT, hvN⟩ := hv
   have hQ : IsPGroup 2 (Subgroup.zpowers (k⁻¹ * (a'' * (t⁻¹ * a'' * t)) * k) ⊔ conjugate A₁ g :
@@ -386,7 +389,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
         = k * (b * (k⁻¹ * (a'' * (t⁻¹ * a'' * t)) * k)) * k⁻¹ := by group
       _ = k * ((k⁻¹ * (a'' * (t⁻¹ * a'' * t)) * k) * b) * k⁻¹ := by rw [hbv]
       _ = (a'' * (t⁻¹ * a'' * t)) * (k * b * k⁻¹) := by group
-  have hab : g * b * g⁻¹ ∈ A₁ := mem_conjugate_iff.1 hbB
+  have hab : g * b * g⁻¹ ∈ A₁ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hbB
   have hab1 : g * b * g⁻¹ ≠ 1 := fun e => hb1 (by
     calc b = g⁻¹ * (g * b * g⁻¹) * g := by group
       _ = 1 := by rw [e]; group)
@@ -396,7 +399,7 @@ theorem Hyp.mem_of_diag_conj_mem (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj 
     have e : (g * k⁻¹)⁻¹ * (g * b * g⁻¹) * (g * k⁻¹) = k * b * k⁻¹ := by group
     rw [e]
     exact hkb
-  have hgk : g * k * g⁻¹ ∈ H := mem_conjugate_iff.1 hkK
+  have hgk : g * k * g⁻¹ ∈ H := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hkK
   apply hgH
   have e : g = (g * k * g⁻¹) * (g * k⁻¹) := by group
   rw [e]
@@ -436,7 +439,7 @@ theorem Hyp.fixedOnlyElt_diag (IH : IndHyp G) (h : Hyp S A₁ A₂ H) (hdisj : A
       _ = 1 := by rw [hu2]; group
   obtain ⟨k, hkH, hk⟩ := exists_conj_mem_sylow H h.sylowG h.S_le_H (Subgroup.zpowers b)
     ((Subgroup.zpowers_le).2 hg)
-    (isPGroup_zpowers_of_orderOf_eq_two (orderOf_eq_two_of_mul_self_eq_one hb2 hb1))
+    (isPGroup_zpowers_of_orderOf_two (orderOf_eq_two' hb2 hb1))
   have hbk : k⁻¹ * b * k ∈ S := hk b (Subgroup.mem_zpowers b)
   have hgk : (g * k)⁻¹ * (a₁ * a₂) * (g * k) = k⁻¹ * b * k := by rw [hb]; group
   have hgkH : g * k ∈ H :=

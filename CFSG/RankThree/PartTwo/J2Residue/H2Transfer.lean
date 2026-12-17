@@ -10,9 +10,6 @@ open CFSG.ComponentClassification.CentralCover
 
 variable {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem neg_eq_self_zmod2 (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 @[expose] def IsNormCoc (ρ : G →* Module.End (ZMod 2) V) (c : G → G → V) : Prop :=
   (∀ h, c 1 h = 0) ∧ (∀ g, c g 1 = 0) ∧
     ∀ g h k, ρ g (c h k) - c (g * h) k + c g (h * k) - c g h = 0

@@ -34,7 +34,7 @@ theorem j4_data {K : Type} [Group K] (hK : IsJ4Type 11 K) :
   have eKJ : K ≃* J :=
     e.trans ((CFSG.Sporadic.Bridge.J4.nonempty_mulEquiv.some).symm.trans
       (seedEquiv j4Facts.mat))
-  exact ⟨⟨e⟩, @center_eq_bot_of_mulEquiv K _ J (Subgroup.toGroup J) eKJ center_J⟩
+  exact ⟨⟨e⟩, @center_eq_bot_of_mulEquiv K _ J (Subgroup.toGroup J) eKJ Quasithin.H13.KGT3J4.center_J_eq_bot⟩
 
 theorem j4_extra :
     (∀ (K : Type) [Group K] [Finite K], IsJ4Type 11 K → SylowIsHeisenberg 11 K) ∧

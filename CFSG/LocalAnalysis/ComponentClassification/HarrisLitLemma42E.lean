@@ -49,7 +49,7 @@ theorem card_le_of_field [Finite X] (hKC : AutPSL2CentralizerInput) (h : Standin
       (centralizer ({t} : Set X)).subtype) (centralizer ({t} : Set X)) := ⟨S'₀, rfl⟩
   have hQ'S' : Q ⊔ zpowers t ≤ (S'₀ : Subgroup ↥(centralizer ({t} : Set X))).map
       (centralizer ({t} : Set X)).subtype := fun x hx => ⟨⟨x, hQ'H hx⟩, hS'₀ hx, rfl⟩
-  have hcard := h.card_eq_two_mul hS' hQ'S' (mem_sup_right (mem_zpowers t))
+  have hcard := h.card_eq_two_mul hS' hQ'S' (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨-, hcent⟩ := hKC (Bar L) p f h.config.prime h.config.ne_two
     (h.dihedral.even p f h.config.prime h.config.ne_two h.config.lieModel) h.sixteen
     h.config.lieModel
@@ -88,15 +88,15 @@ theorem map_rho_T [Finite X] (hσ : Setup42 h hS w z) :
     exact Subtype.ext ((commute_iff_eq _ _).mp (mem_centralizer_singleton_iff.mp hxu.2))
   · refine sup_le ?_ ?_
     · rw [hR]
-      exact map_mono fun x hx => mem_sup_left (mem_sup_right hx)
+      exact map_mono fun x hx => Subgroup.mem_sup_left (Subgroup.mem_sup_right hx)
     · rw [zpowers_le]
-      exact ⟨⟨w, hS.le hσ.lift.mem⟩, mem_sup_right (mem_zpowers w), rfl⟩
+      exact ⟨⟨w, hS.le hσ.lift.mem⟩, Subgroup.mem_sup_right (mem_zpowers w), rfl⟩
 
 theorem card_T [Finite X] (hσ : Setup42 h hS w z) :
     Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) =
       2 * Nat.card (((S.subgroupOf (centralizer ({t} : Set X))).map h.rho ⊓ innAut (Bar L)) ⊔
         zpowers (h.rho ⟨w, hS.le hσ.lift.mem⟩) : Subgroup (MulAut (Bar L))) := by
-  rw [h.card_eq_two_mul hS hσ.T_le (mem_sup_left (mem_sup_left (mem_zpowers t))), hσ.map_rho_T]
+  rw [h.card_eq_two_mul hS hσ.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))), hσ.map_rho_T]
 
 theorem isFieldAut_rho [Finite X] (hKC : AutPSL2CentralizerInput) (hσ : Setup42 h hS w z)
     (i j : ℕ) (hτ : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ centralizer ({t} : Set X)) :

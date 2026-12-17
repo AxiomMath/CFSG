@@ -90,7 +90,7 @@ private theorem w183finSp44_ent_lt (r k : Nat) : ent r k < 4 := by
   rw [ent]
   exact h
 
-private theorem w183finSp44_row_lt (B k : Nat) : row B k < 256 := by
+public theorem w183finSp44_row_lt (B k : Nat) : row B k < 256 := by
   have h := Nat.and_lt_two_pow (B >>> (8 * k)) (show (255 : Nat) < 2 ^ 8 by norm_num)
   rw [row]
   exact h
@@ -99,7 +99,7 @@ private theorem w183finSp44_scal_lt (a b : Nat) (ha : a < 4) (hb : b < 256) : sc
   have h : ∀ a' : Fin 4, ∀ b' : Fin 256, scal a'.val b'.val < 256 := by decide +kernel
   exact h ⟨a, ha⟩ ⟨b, hb⟩
 
-private theorem w183finSp44_mulRow_lt (r B : Nat) : mulRow r B < 256 := by
+public theorem w183finSp44_mulRow_lt (r B : Nat) : mulRow r B < 256 := by
   have h0 : scal (ent r 0) (row B 0) < 2 ^ 8 :=
     w183finSp44_scal_lt _ _ (w183finSp44_ent_lt r 0) (w183finSp44_row_lt B 0)
   have h1 : scal (ent r 1) (row B 1) < 2 ^ 8 :=
@@ -153,7 +153,7 @@ private theorem w183finSp44_e2_mmul (A B i j : Nat) (hi : i < 4) (hj : j < 4) :
     w183finSp44_ent_row B 0 j hj, w183finSp44_ent_row B 1 j hj, w183finSp44_ent_row B 2 j hj,
     w183finSp44_ent_row B 3 j hj]
 
-private theorem w183finSp44_e2_lt (M i j : Nat) : e2 M i j < 4 := by
+public theorem w183finSp44_e2_lt (M i j : Nat) : e2 M i j < 4 := by
   have h := Nat.and_lt_two_pow (M >>> (2 * (4 * i + j))) (show (3 : Nat) < 2 ^ 2 by norm_num)
   rw [e2]
   exact h
@@ -696,3 +696,22 @@ theorem decodeM_encodeM (M : Matrix (Fin 4) (Fin 4) GF4) : decodeM (encodeM M) =
 end CFSG.LocalAnalysis.WeakClosure81.Sp44
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Sp44
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.Sp44.mmul_lt_K (A B : Nat) : mmul A B < 4294967296 := by
+  rw [show (4294967296 : Nat) = 2^32 by norm_num]
+  unfold mmul
+  have hm0 := w183finSp44_mulRow_lt (row A 0) B
+  have hm1 := w183finSp44_mulRow_lt (row A 1) B
+  have hm2 := w183finSp44_mulRow_lt (row A 2) B
+  have hm3 := w183finSp44_mulRow_lt (row A 3) B
+  apply Nat.or_lt_two_pow (n := 32)
+  · apply Nat.or_lt_two_pow (n := 32)
+    · apply Nat.or_lt_two_pow (n := 32)
+      · exact lt_of_lt_of_le hm0 (by norm_num)
+      · exact lt_of_lt_of_le (Nat.shiftLeft_lt (n := 8) hm1) (by norm_num)
+    · exact lt_of_lt_of_le (Nat.shiftLeft_lt (n := 8) hm2) (by norm_num)
+  · exact Nat.shiftLeft_lt (n := 8) hm3
+
+end CFSG.LocalAnalysis.WeakClosure81.Sp44

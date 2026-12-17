@@ -16,8 +16,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible StatedClassicalModel)
 open CFSG.ComponentClassification.CatLeaf
   (lieOrderNumerator lieOrderDivisor LieOrderFormulasInput)
-open CFSG.HardMathSupport.Lang.Coordinator
-  (card_fixedSubgroup_congr card_fixedSubgroup_eq_of_intertwine congr_mem_inner_iff)
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr)
 
 theorem projectiveSpecialLinearEquivProjectiveSL_pslFieldAut {F : Type} [Field F] (n : ℕ)
     (σ : F ≃+* F) (x : Matrix.ProjectiveSpecialLinearGroup (Fin n) F) :
@@ -44,7 +43,7 @@ theorem card_fixedSubgroup_fieldAut_dvd {F : Type} [Field F] [Finite F] {n : ℕ
         (Nat.card (CFSG.ComponentClassification.CatalogueBHigherLinearField.fixedField F σ)) := by
   have h1 : Nat.card (fixedSubgroup (pslFieldAut (Fin n) F σ)) =
       Nat.card (fixedSubgroup (fieldAut n F σ)) :=
-    card_fixedSubgroup_eq_of_intertwine (LinearCover.projectiveSpecialLinearEquivProjectiveSL n F)
+    UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (LinearCover.projectiveSpecialLinearEquivProjectiveSL n F)
       (pslFieldAut (Fin n) F σ) (fieldAut n F σ)
       (fun x => (projectiveSpecialLinearEquivProjectiveSL_pslFieldAut n σ x).symm)
   have h2 : Nat.card (fixedSubgroup (pslFieldAut (Fin n) F σ)) ∣
@@ -82,7 +81,7 @@ private theorem dvd_numerator_of_field_descent {K : Type} [Group K]
   obtain ⟨H, rfl⟩ := mem_linearAutGroup_iff.mp hh
   have hcard1 : Nat.card (fixedSubgroup (MulAut.congr θ α)) =
       Nat.card (fixedSubgroup (fieldAut n F σ)) := by
-    refine (card_fixedSubgroup_eq_of_intertwine (conjAut n F H) (fieldAut n F σ)
+    refine (UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (conjAut n F H) (fieldAut n F σ)
       (MulAut.congr θ α) ?_).symm
     intro x
     rw [hβh]
@@ -127,7 +126,7 @@ private theorem false_of_not_inner_PSL (hLie : LieOrderFormulasInput) {K : Type}
   have hβp : (MulAut.congr θ α) ^ 3 = 1 := by
     rw [← map_pow, hα, map_one]
   have hβout : MulAut.congr θ α ∉ inner (projectiveSL n F) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   obtain ⟨P', hfix'⟩ := exists_sylow_fix_congr θ P hfix
   by_cases hD : MulAut.congr θ α ∈ linearAutGroup n F
   · exact hβout (mem_inner_of_mem_linearAutGroup hn h3n (by rwa [hFcard]) P' hβp hfix' hD)

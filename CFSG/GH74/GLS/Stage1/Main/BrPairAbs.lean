@@ -11,7 +11,6 @@ public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.Statements
 public import CFSG.LieType.CurtisTits.Conclusion
@@ -30,6 +29,8 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Shared.FeitThompson.OddOrderTheorem_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -49,7 +50,7 @@ theorem isSubnormal_of_comm_normal {A B : Subgroup Γ} (hcomm : ∀ a ∈ A, ∀
     constructor
     intro n hn g
     obtain ⟨g, hg⟩ := g
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have e : a * b * (n : Γ) * (a * b)⁻¹ = a * n * a⁻¹ := by
       have hbn : b * (n : Γ) = (n : Γ) * b := (hcomm n hn b hb).symm
@@ -79,7 +80,7 @@ theorem comps_of_pair {A₁ A₂ : Subgroup Γ} (hQ₁ : IsQuasisimple ↥A₁) 
       intro k hk
       apply hC
       intro a ha
-      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm ha
+      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm ha
       have e1 : a₁ * k = k * a₁ := by
         have : ⁅k, a₁⁆ = 1 := by
           have hmem : ⁅k, a₁⁆ ∈ ⁅K, A₁⁆ := Subgroup.commutator_mem_commutator hk ha₁
@@ -129,38 +130,9 @@ theorem perfect_le_oResidual {Y : Type*} [Group Y] [Finite Y] (K : Subgroup Y) (
     exact this
   exact (QuotientGroup.eq_one_iff x).1 h1
 
-theorem odd_index_oPrimeResidual' (Y : Type*) [Group Y] [Finite Y] :
-    Odd (oPrimeResidual 2 Y).index := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 Y) := inferInstance
-  have hP : (P : Subgroup Y) ≤ oPrimeResidual 2 Y := by
-    intro x hx
-    obtain ⟨k, hk⟩ := P.isPGroup ⟨x, hx⟩
-    refine Subgroup.subset_closure ⟨k, ?_⟩
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hdvd : (oPrimeResidual 2 Y).index ∣ (P : Subgroup Y).index := Subgroup.index_dvd_of_le hP
-  have hnd : ¬ 2 ∣ (P : Subgroup Y).index := P.not_dvd_index
-  exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (fun h2 => hnd (h2.trans hdvd)))
-
-theorem perfect_le_oPrimeResidual' {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y}
-    (hK : Group.IsPerfect K) : K ≤ oPrimeResidual 2 Y := by
-  have : (oPrimeResidual 2 Y).Normal := CFSG.GH74.GLS.Stage1.Thm6.Prod.oPrimeResidual_normal 2 Y
-  have hodd : Odd (Nat.card (Y ⧸ oPrimeResidual 2 Y)) := odd_index_oPrimeResidual' Y
-  have hsolv : Group.IsSolvable (Y ⧸ oPrimeResidual 2 Y) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have himg : K.map (QuotientGroup.mk' (oPrimeResidual 2 Y)) = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥(K.map (QuotientGroup.mk' (oPrimeResidual 2 Y))) :=
-      (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    have := hK
-    have : Group.IsPerfect ↥(K.map (QuotientGroup.mk' (oPrimeResidual 2 Y))) :=
-      Group.IsPerfect.map (QuotientGroup.mk' (oPrimeResidual 2 Y))
-    exact Group.IsPerfect.not_isSolvable ↥(K.map (QuotientGroup.mk' (oPrimeResidual 2 Y))) inferInstance
-  rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at himg
-
 theorem perfect_le_oPrimePResidual' {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y}
     (hK : Group.IsPerfect K) : K ≤ oPrimePResidual 2 Y := by
-  have hKY : K ≤ oPrimeResidual 2 Y := perfect_le_oPrimeResidual' hK
+  have hKY : K ≤ oPrimeResidual 2 Y := Stage2.Final.LayerFD.perfect_le_oPrimeResidual hK
   have hK'perf : Group.IsPerfect ↥(K.subgroupOf (oPrimeResidual 2 Y)) := by
     have e : ↥(K.subgroupOf (oPrimeResidual 2 Y)) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKY
     exact Group.IsPerfect.ofSurjective (G := ↥K) (G' := ↥(K.subgroupOf (oPrimeResidual 2 Y)))

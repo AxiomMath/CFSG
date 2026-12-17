@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Frame
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Cover
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKC2
 public import CFSG.Quasithin.Vol2.Ch11G2Q8ParG2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem factRadicalPointG2_holds : FactRadicalPointG2 := by
     refine ⟨hmapU τ hτZ hOτ' u, fun h => ?_⟩
     have h1 := hmapU τ⁻¹ hτZ' (by simpa using hOτ) _ h
     rwa [MulAut.inv_apply_self] at h1
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 := eq_U1_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU)

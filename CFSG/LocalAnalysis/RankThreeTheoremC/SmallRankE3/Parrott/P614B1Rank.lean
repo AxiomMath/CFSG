@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614B1Lift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614L615
 public import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,27 +19,11 @@ section SubgroupOf
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (M : Subgroup G)
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf M) := by
-  obtain ⟨hcomm, hpow⟩ := hE
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun y hy => Subtype.ext (hpow _ hy)⟩
-  have h := mul_comm' (⟨a.1.1, Subgroup.mem_subgroupOf.mp a.2⟩ : E)
-    ⟨b.1.1, Subgroup.mem_subgroupOf.mp b.2⟩
-  have h' := congrArg Subtype.val h
-  exact h'
-
-theorem mem_normalizer_subgroupOf {A M : Subgroup G} {y : ↥M}
-    (hy : (y : G) ∈ normalizer (A : Set G)) :
-    y ∈ normalizer ((A.subgroupOf M : Subgroup ↥M) : Set ↥M) := by
-  rw [mem_normalizer_iff]
-  intro t
-  exact mem_normalizer_iff.mp hy (t : G)
-
 theorem isMaxTwoInvariantIn_subgroupOf {B M T : Subgroup G} (hBM : B ≤ M)
     (hT : IsMaxTwoInvariantIn B M T) :
     IsMaxTwoInvariantIn (B.subgroupOf M) ⊤ (T.subgroupOf M) := by
   obtain ⟨⟨hTM, hT2, hBT⟩, hmax⟩ := hT
-  refine ⟨⟨le_top, hT2.comap_subtype, fun b hb => mem_normalizer_subgroupOf (hBT hb)⟩, ?_⟩
+  refine ⟨⟨le_top, hT2.comap_subtype, fun b hb => RankThree.PartTwo.Sec10.Sec10XProof.mem_normalizer_subgroupOf_of_mem_normalizer (hBT hb)⟩, ?_⟩
   rintro S' ⟨-, hS'2, hBS'⟩ hTS'
   have hinv : IsTwoInvariantIn B M (S'.map M.subtype) := by
     refine ⟨map_subtype_le _, hS'2.map _, fun b hb => ?_⟩
@@ -103,12 +88,12 @@ theorem l62_caseDelta_rank (k292 : KFact292) (hNC : T29.NoncyclicCentreRank)
   obtain ⟨hxbar, hCmap, -, hcent⟩ := l62_bar_point h
   have hrank : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Bar X)) :=
     hB'.rank.ge.trans (pRank_mono 3 (by norm_num) le_top)
-  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := K2.qs_not_dvd_core
+  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := GL83P3L28Red.not_dvd_core
   have hsurj : Function.Surjective (barMk X) := QuotientGroup.mk'_surjective _
   have hPxbar : CFSG.ABGLocalTools.IsSylowOf 3 (Px.map (barMk X))
       (centralizer ({barMk X x} : Set (Bar X))) := by
     rw [hCmap]
-    exact isSylowOf_map_hom hPx (barMk X)
+    exact Quasithin.H13.NQBlock.isSylowOf_map' hPx (barMk X)
   have hΩbar : ∀ q ∈ Px.map (barMk X), q ^ 3 = 1 → q ∈ B.map (barMk X) := by
     rintro _ ⟨p, hp, rfl⟩ hq3
     have hp3 : p ^ 3 ∈ primeComplementCore (G := X) 3 :=
@@ -148,7 +133,7 @@ theorem l62_caseDelta_rank (k292 : KFact292) (hNC : T29.NoncyclicCentreRank)
     have h1 : H₀.map (barMk X) = normalizer (Tst : Set (Bar X)) :=
       Subgroup.map_comap_eq_self_of_surjective hsurj _
     have hcop : ¬ 3 ∣ Nat.card ↥(H₀ ⊓ (barMk X).ker) := fun hd =>
-      hO (hd.trans (Subgroup.card_dvd_of_le (inf_le_right.trans K2.qs_ker.le)))
+      hO (hd.trans (Subgroup.card_dvd_of_le (inf_le_right.trans K2.pa_ker.le)))
     have h2 := K2.pRank_map_eq_of_coprime_ker (barMk X) Nat.prime_three hcop
     rw [h1] at h2
     omega

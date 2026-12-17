@@ -1,8 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenArr
-public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenJ2HSMcLCheck
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
+import Certificates.Kernel.Item434.J2Facts
+public import Certificates.Certificate8099
 
 public section
 
@@ -22,14 +23,14 @@ theorem j2_chain :
     rawChainOK 315 ((pushWords 315 j2SigArrs j2Words).extract 0 j2SigArrs.size)
       (pushWords 315 j2SigArrs j2Words) (j2Base.map Fin.val).toArray
       (wordsOf j2SigArrs.size j2Words) 4 = true := by
-  have h := j2_chain_check
+  have h := CertificateChecks.KernelItem434.j2_chain
   simp only [j2ChainCheck, Bool.and_eq_true] at h
   exact h.1
 
 theorem j2_orbits :
     rawOrbitSizes 315 (pushWords 315 j2SigArrs j2Words) (j2Base.map Fin.val).toArray =
       [315, 32, 20, 3] := by
-  have h := j2_chain_check
+  have h := CertificateChecks.KernelItem434.j2_chain
   simp only [j2ChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -44,7 +45,7 @@ theorem j2_sifts :
         (j2Base.map Fin.val).toArray 0 zArr = true ∧
       siftA 315 (rawLevels 315 (pushWords 315 j2SigArrs j2Words) (j2Base.map Fin.val).toArray)
         (j2Base.map Fin.val).toArray 0 xArr = true := by
-  have h := j2_sift_check
+  have h := CertificateChecks.KernelItem434.j2_sift
   simp only [j2SiftCheck, j2Levels, j2GenS, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -60,7 +61,7 @@ theorem closure_j2Sig :
     · exact ⟨_, CFSG.ComponentClassification.J2Cover.rep_strong (by norm_num), j2_sifts.2.1⟩
 
 theorem j2_sig : sigCheck 315 j2SigArrs j2Ords j2PExps zArr xArr = true := by
-  have h := j2_elt_check
+  have h := CertificateChecks.KernelItem434.j2_elt
   simp only [j2EltCheck, Bool.and_eq_true] at h
   exact h.2
 
@@ -117,7 +118,7 @@ theorem item434Spor_J2_9 :
     (Nat.card_congr (equivalence eJ).toEquiv).symm
   refine Item434SporGen.item434SporAtCard_nine_of_kill9 (eJ.symm.trans b₀) ?_
     (by rw [CFSG.ComponentClassification.J2Cover.card_P]; norm_num) Item434SporGen.kill9_j2
-  refine Item434Spor.not_three_dvd_card_outer_of_le_two ?_
+  refine not_three_dvd_card_outer_of_le_two ?_
   rw [hout]
   exact CFSG.Sporadic.Schreier.AT_J2_Schreier.1
 

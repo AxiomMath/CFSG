@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915T2
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Bridge
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -42,22 +47,13 @@ theorem isSolvable_sup_of_commute {Y : Type} [Group Y] {A B : Subgroup Y}
     exact ⟨p, Subtype.ext hp⟩
   exact Group.isSolvable_of_surjective hsurj
 
-theorem isSolvable_quaternion_two : Group.IsSolvable (QuaternionGroup 2) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (QuaternionGroup 2) := by
-    refine IsPGroup.of_card (n := 3) ?_
-    rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-    norm_num
-  have := hp.isNilpotent
-  infer_instance
-
 theorem solvable_centralizer_of_m12 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
     (hdata : Stage1Data G z S Kind.m12) : Group.IsSolvable ↥(centralizer ({z} : Set G)) := by
   cases hdata with
   | m12 h =>
     obtain ⟨A, B, hAB, ⟨eA⟩, ⟨eB⟩, -⟩ := h.W_shape
     obtain ⟨hWn, ⟨eQ⟩⟩ := h.quot
-    have : Group.IsSolvable (QuaternionGroup 2) := isSolvable_quaternion_two
+    have : Group.IsSolvable (QuaternionGroup 2) := isSolvable_quat
     have hAs : Group.IsSolvable ↥A :=
       Group.isSolvable_of_isSolvable_injective (f := eA.toMonoidHom) eA.injective
     have hBs : Group.IsSolvable ↥B :=
@@ -84,37 +80,6 @@ end Solv
 
 section Lift
 
-theorem odd_card_center_of_no_central_involution {G : Type} [Group G] [Finite G] {J : Subgroup G}
-    (hnoc : ∀ c ∈ J, (∀ g ∈ J, c * g = g * c) → c * c = 1 → c = 1) :
-    Odd (Nat.card ↥(center ↥J)) := by
-  by_contra hne
-  have heven : Even (Nat.card ↥(center ↥J)) := Nat.not_odd_iff_even.mp hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥J)) 2 heven.two_dvd
-  set c' : ↥J := (c : ↥J) with hc'
-  set g : G := (c' : G) with hg
-  have hog : orderOf g = 2 := by
-    rw [hg, Subgroup.orderOf_coe, hc', Subgroup.orderOf_coe, hc]
-  have hg2 : g * g = 1 := by
-    have := pow_orderOf_eq_one g
-    rw [hog, pow_two] at this
-    exact this
-  have hgJ : g ∈ J := c'.2
-  have hgc : ∀ x ∈ J, g * x = x * g := by
-    intro x hx
-    have := congrArg Subtype.val (Subgroup.mem_center_iff.mp c.2 ⟨x, hx⟩)
-    simpa [hg, hc', Subgroup.coe_mul] using this.symm
-  have := hnoc g hgJ hgc hg2
-  rw [this, orderOf_one] at hog
-  omega
-
-theorem exists_finset_card_four' {F : Type} [Field F] [Finite F] (h : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h)
-  exact ⟨s, hs⟩
-
 theorem exists_perfect_lift_of_lieModel {G : Type} [Group G] [Finite G] {z : G} {J : Subgroup G}
     (hzJ : z ∈ J) (hz : orderOf z = 2)
     (hnoc : ∀ c ∈ J, (∀ g ∈ J, c * g = g * c) → c * c = 1 → c = 1) {p n : ℕ} (hp : p.Prime)
@@ -124,7 +89,7 @@ theorem exists_perfect_lift_of_lieModel {G : Type} [Group G] [Finite G] {z : G} 
         ∃ φ : ↥Y →* SpecialLinearGroup (Fin 2) F, Function.Surjective φ ∧
           ∀ a : ↥Y, φ a = 1 → (a : ↥J) ∈ center ↥J := by
   obtain ⟨F, iF, fF, hFcard, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hFodd : Odd (Nat.card F) := by
     rw [hFcard]
     exact (hp.odd_of_ne_two hp2).pow
@@ -148,7 +113,7 @@ theorem exists_perfect_lift_of_lieModel {G : Type} [Group G] [Finite G] {z : G} 
     rw [this, orderOf_one] at hz
     omega
   obtain ⟨Y, hYC, hYperf, φ, hφs, hφk⟩ :=
-    exists_perfect_lift_centralizer (odd_card_center_of_no_central_involution hnoc) hFodd
+    exists_perfect_lift_centralizer (odd_card_center_of_noInvol hnoc) hFodd
       (exists_finset_card_four' h4) ι hz2 hz1
   exact ⟨F, iF, fF, hFcard, Y, hYC, hYperf, φ, hφs, hφk⟩
 

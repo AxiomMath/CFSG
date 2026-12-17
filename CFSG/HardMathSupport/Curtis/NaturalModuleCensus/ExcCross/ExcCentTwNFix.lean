@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcCentTw
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNGenFix
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcWeylWords
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.HardMathSupport.Curtis.UnitaryLevi.ExcWeylWords
 
 public noncomputable section
 
@@ -26,17 +28,6 @@ variable (F L : Type) [Field F] [Finite F] [Field L] [Algebra F L] [IsAlgClosure
 variable {F L}
 
 theorem mem_μC {ζ : Lˣ} : ζ ∈ μC F L ↔ ζ ^ (Nat.card F + 1) = 1 := mem_rootsOfUnity _ _
-
-theorem exists_char_dvd_card (F : Type) [Field F] [Finite F] (L : Type) [Field L] [Algebra F L] :
-    ∃ ℓ : ℕ, ℓ.Prime ∧ CharP L ℓ ∧ ℓ ∣ Nat.card F := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨f, hℓ, hf⟩ := FiniteField.card F (ringChar F)
-  have : Fact (ringChar F).Prime := ⟨hℓ⟩
-  have hq : Nat.card F = ringChar F ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hf
-  have : CharP F (ringChar F) := ringChar.charP F
-  refine ⟨ringChar F, hℓ, charP_of_injective_algebraMap (algebraMap F L).injective _, ?_⟩
-  rw [hq]
-  exact dvd_pow_self _ f.ne_zero
 
 theorem neZero_card_succ (F L : Type) [Field F] [Finite F] [Field L] [Algebra F L] :
     NeZero (((Nat.card F + 1 : ℕ)) : L) := by
@@ -76,14 +67,6 @@ theorem weylMat_eq_of_smul {v : WeylGroup τ} {M : Matrix (Fin τ.rank) (Fin τ.
 theorem weylMat_wordW (l : List (Fin τ.rank)) :
     weylMat (wordW τ l) = (l.map (Smat τ)).prod :=
   weylMat_eq_of_smul fun u => wordW_smul τ l u
-
-theorem wordW_inv (l : List (Fin τ.rank)) : (wordW τ l)⁻¹ = wordW τ l.reverse := by
-  induction l with
-  | nil => simp [wordW]
-  | cons a l ih =>
-    have e1 : wordW τ (a :: l) = simple τ a * wordW τ l := by simp [wordW]
-    have e2 : wordW τ [a] = simple τ a := by simp [wordW]
-    rw [e1, mul_inv_rev, ih, simple_inv, List.reverse_cons, wordW_append, e2]
 
 @[expose] def Atw (w : WeylGroup τ) : Matrix (Fin τ.rank) (Fin τ.rank) ℤ := (weylMat w⁻¹)ᵀ
 
@@ -200,3 +183,61 @@ end NFixSetting
 end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 
 end
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.Timmesfeld.ExceptionalOrders (zpowMatrix zpowMatrix_apply)
+open scoped Matrix
+set_option linter.unusedSectionVars false
+
+public theorem weylTuple_eq_mactC {τ : Tag} (w : WeylGroup τ) {L : Type} [Field L]
+    (a : Fin τ.rank → Lˣ) : weylTuple w a = mactC (Atw w) a := by
+  funext i
+  rw [weylTuple_eq_zpowMatrix, zpowMatrix_apply]
+  simp [mactC, Atw]
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_Atw_mul {τ : Tag} (v w : WeylGroup τ) :
+    Atw (v * w) = Atw v * Atw w := by
+  rw [Atw, Atw, Atw, mul_inv_rev, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw.weylMat_mul, Matrix.transpose_mul]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_Atw_injective {τ : Tag} :
+    Function.Injective (Atw (τ := τ)) := by
+  intro v w h
+  have h' : weylMat v⁻¹ = weylMat w⁻¹ := by
+    have := congrArg Matrix.transpose h
+    simpa only [Atw, Matrix.transpose_transpose] using this
+  exact inv_injective (ggKGW5_weylMat_injective h')
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open scoped Matrix
+
+public theorem ggKGW5_Atw_one {τ : Tag} : Atw (1 : WeylGroup τ) = 1 := by
+  rw [Atw, inv_one, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.Untw.weylMat_one, Matrix.transpose_one]
+
+end CFSG.StandardType

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGDepED4Pat2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -185,114 +187,14 @@ private lemma lr6p6_embJ_inj : Function.Injective lr6p6_embJ := by
   intro a b h
   exact lr6p6_emb_inj (congrArg Subtype.val h)
 
-private lemma lr6p6_J_val (j : {c : Fin 6 // GGDepED4In c}) :
-    j.1 = 1 ∨ j.1 = 2 ∨ j.1 = 3 ∨ j.1 = 4 := by
-  revert j
-  decide +kernel
-
 private lemma lr6p6_J_exists (j : {c : Fin 6 // GGDepED4In c}) :
     ∃ i : Fin 4, lr6p6_embJ i = j := by
   obtain ⟨v, hv⟩ := j
-  rcases lr6p6_J_val ⟨v, hv⟩ with h | h | h | h
+  rcases l05nD4Q_J_val ⟨v, hv⟩ with h | h | h | h
   · exact ⟨0, Subtype.ext (by rw [h]; rfl)⟩
   · exact ⟨1, Subtype.ext (by rw [h]; rfl)⟩
   · exact ⟨2, Subtype.ext (by rw [h]; rfl)⟩
   · exact ⟨3, Subtype.ext (by rw [h]; rfl)⟩
-
-lemma lr6p6_cartanE6_off (i j : Fin 6) (hij : i ≠ j) :
-    CartanMatrix.E 6 i j = 0 ∨ CartanMatrix.E 6 i j = -1 := by
-  fin_cases i <;> fin_cases j <;> simp_all <;> decide
-
-lemma lr6p6_coxeterE6_off (i j : Fin 6) (hij : i ≠ j) :
-    CoxeterMatrix.E₆ i j = if CartanMatrix.E 6 i j = 0 then 2 else 3 := by
-  fin_cases i <;> fin_cases j <;> simp_all <;> decide
-
-private lemma lr6p6_mod3_zero_three {c c' e : ℤ} (hc : (c : ZMod 3) = (e : ZMod 3))
-    (hc' : (c' : ZMod 3) = (e : ZMod 3)) (h : c * c' = 3) (hcn : c < 0) (hcn' : c' < 0)
-    (he : e = 0 ∨ e = -1) : False := by
-  have hcc : ((c * c' : ℤ) : ZMod 3) = ((3 : ℤ) : ZMod 3) := by rw [h]
-  rw [Int.cast_mul, hc, hc'] at hcc
-  rcases he with rfl | rfl
-  · rcases int_neg_pair_of_mul_eq (Or.inr rfl) hcn hcn' h with ⟨hc1, -⟩ | ⟨hc3, -⟩
-    · rw [hc1] at hc
-      norm_num at hc
-    · have hc'1 : c' = -1 := by nlinarith [h, hc3]
-      rw [hc'1] at hc'
-      norm_num at hc'
-  · exact absurd hcc (by decide)
-
-private lemma lr6p6_mod3_zero_two {c c' e : ℤ} (hc : (c : ZMod 3) = (e : ZMod 3))
-    (hc' : (c' : ZMod 3) = (e : ZMod 3)) (h : c * c' = 2) (he : e = 0) : False := by
-  have hcc : ((c * c' : ℤ) : ZMod 3) = ((2 : ℤ) : ZMod 3) := by rw [h]
-  rw [Int.cast_mul, hc, hc', he] at hcc
-  exact absurd hcc (by decide)
-
-private lemma lr6p6_mod3_neg_two_three {c c' : ℤ} {k : ℤ}
-    (hc : (c : ZMod 3) = ((-1 : ℤ) : ZMod 3)) (hc' : (c' : ZMod 3) = ((-1 : ℤ) : ZMod 3))
-    (h : c * c' = k) (hk : k = 2 ∨ k = 3) : False := by
-  have hcc : ((c * c' : ℤ) : ZMod 3) = ((k : ℤ) : ZMod 3) := by rw [h]
-  rw [Int.cast_mul, hc, hc'] at hcc
-  rcases hk with rfl | rfl <;> exact absurd hcc (by decide)
-
-lemma lr6p6_MJ {ι : Type*} {M : CoxeterMatrix ι} {C : Matrix ι ι ℤ}
-    (hC : GGIntCartan M C) {emb : {c : Fin 6 // GGDepED4In c} → ι}
-    (hemb : Function.Injective emb)
-    (hJ : ∀ i j : {c : Fin 6 // GGDepED4In c},
-      (C (emb i) (emb j) : ZMod 3) = (CartanMatrix.E 6 i.1 j.1 : ZMod 3)) :
-    ∀ i j : {c : Fin 6 // GGDepED4In c},
-      M (emb i) (emb j) = CoxeterMatrix.E₆ i.1 j.1 := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [M.diagonal (emb i), (CoxeterMatrix.E₆).diagonal i.1]
-  · have hne : emb i ≠ emb j := fun h => hij (hemb h)
-    have hkl : i.1 ≠ j.1 := fun h => hij (Subtype.ext h)
-    have hJij := hJ i j
-    have hJji : (C (emb j) (emb i) : ZMod 3) = ((CartanMatrix.E 6) i.1 j.1 : ZMod 3) := by
-      have hs : CartanMatrix.E 6 j.1 i.1 = CartanMatrix.E 6 i.1 j.1 :=
-        congrFun (congrFun (CartanMatrix.E_transpose 6) i.1) j.1
-      rw [hJ j i, hs]
-    have hcase := hC.2 (emb i) (emb j) hne
-    rw [lr6p6_coxeterE6_off i.1 j.1 hkl]
-    rcases lr6p6_cartanE6_off i.1 j.1 hkl with he | he
-    · rw [ite_eq_left he]
-      rcases hcase with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, h1, h2, h3⟩ | ⟨hm, h1, h2, h3⟩
-      · exact hm
-      · exfalso
-        rw [h1, he] at hJij
-        norm_num at hJij
-      · exfalso
-        exact lr6p6_mod3_zero_two hJij hJji h1 he
-      · exfalso
-        exact lr6p6_mod3_zero_three hJij hJji h1 h2 h3 (Or.inl he)
-    · rw [ite_eq_right (by omega)]
-      rcases hcase with ⟨hm, h1, -⟩ | ⟨hm, -, -⟩ | ⟨hm, h1, h2, h3⟩ | ⟨hm, h1, h2, h3⟩
-      · exfalso
-        rw [h1, he] at hJij
-        norm_num at hJij
-      · exact hm
-      · exfalso
-        exact lr6p6_mod3_neg_two_three (by rw [hJij, he]) (by rw [hJji, he]) h1 (Or.inl rfl)
-      · exfalso
-        exact lr6p6_mod3_neg_two_three (by rw [hJij, he]) (by rw [hJji, he]) h1 (Or.inr rfl)
-
-lemma lr6p6_cartan_of_two {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (hC : GGIntCartan M C) {u v : Γ} (huv : u ≠ v) (h2 : M u v = 2) :
-    C u v = 0 ∧ C v u = 0 := by
-  rcases hC.entries huv with ⟨-, h1, h2'⟩ | ⟨hm, -, -⟩ | ⟨hm, -⟩ | ⟨hm, -⟩
-  · exact ⟨h1, h2'⟩
-  · rw [h2] at hm; omega
-  · rw [h2] at hm; omega
-  · rw [h2] at hm; omega
-
-lemma lr6p6_cartan_of_three {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (hC : GGIntCartan M C) {u v : Γ} (huv : u ≠ v) (h3 : M u v = 3) :
-    C u v = -1 ∧ C v u = -1 := by
-  rcases hC.entries huv with ⟨hm, -, -⟩ | ⟨-, h1, h2'⟩ | ⟨hm, -⟩ | ⟨hm, -⟩
-  · rw [h3] at hm; omega
-  · exact ⟨h1, h2'⟩
-  · rw [h3] at hm; omega
-  · rw [h3] at hm; omega
 
 theorem ggDepED4_pattern6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa : Nat.card Λa = 2)
     {MK : CoxeterMatrix ({c : Fin 6 // GGDepED4In c} ⊕ Λa)}
@@ -304,7 +206,7 @@ theorem ggDepED4_pattern6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa : N
   classical
   have hMA : ∀ i j : {c : Fin 6 // GGDepED4In c},
       MK (Sum.inl i) (Sum.inl j) = CoxeterMatrix.E₆ i.1 j.1 :=
-    lr6p6_MJ hCK (emb := Sum.inl) (fun _ _ h => Sum.inl.inj h) (fun i j => hJ i j)
+    l05nD4Q_MJ hCK (emb := Sum.inl) (fun _ _ h => Sum.inl.inj h) (fun i j => hJ i j)
   have hcardJ : Fintype.card {c : Fin 6 // GGDepED4In c} = 4 := by
     have hbij : Function.Bijective lr6p6_embJ := ⟨lr6p6_embJ_inj, lr6p6_J_exists⟩
     have h := Fintype.card_congr (Equiv.ofBijective lr6p6_embJ hbij)
@@ -399,11 +301,11 @@ theorem ggDepED4_pattern6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa : N
             rw [ite_eq_right hik, ite_eq_right hjk]
         by_cases hjk : j.1 = lr6p6_emb k
         · have h3 : MK (Sum.inr a) (Sum.inl j) = 3 := by rw [hM', ite_eq_left hjk]
-          have hres := lr6p6_cartan_of_three hCK (Sum.inr_ne_inl) h3
+          have hres := lr7ep_cartan_of_three hCK (Sum.inr_ne_inl) h3
           rw [ite_eq_left hjk]
           exact hres
         · have h2 : MK (Sum.inr a) (Sum.inl j) = 2 := by rw [hM', ite_eq_right hjk]
-          have hres := lr6p6_cartan_of_two hCK (Sum.inr_ne_inl) h2
+          have hres := lr7ep_cartan_of_two hCK (Sum.inr_ne_inl) h2
           rw [ite_eq_right hjk]
           exact hres
       have hrow0 : ∀ (a : Λa),
@@ -418,7 +320,7 @@ theorem ggDepED4_pattern6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa : N
               ggCoxeterMatrixD 6 (tt a) (ψ j) := by rw [hD, CoxeterMatrix.reindex_apply]
           rw [h1, lr6p6_d6_apply (tt a, ψ j), hfi]
           exact hkrow i
-        exact lr6p6_cartan_of_two hCK (Sum.inr_ne_inl) hM
+        exact lr7ep_cartan_of_two hCK (Sum.inr_ne_inl) hM
       have hbuild : ∀ (x y : Λa) (k : Fin 4), (k = 0 ∨ k = 1 ∨ k = 3) →
           (∀ i : Fin 4, lr6p6_tD6 (tt x) (f i) = if i = k then 3 else 2) →
           (∀ i : Fin 4, lr6p6_tD6 (tt y) (f i) = 2) →
@@ -431,7 +333,7 @@ theorem ggDepED4_pattern6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa : N
               = ggCoxeterMatrixD 6 (tt x) (tt y) := by rw [hD, CoxeterMatrix.reindex_apply]
             _ = lr6p6_tD6 (tt x) (tt y) := lr6p6_d6_apply (tt x, tt y)
             _ = 3 := hxy
-        have h12 := lr6p6_cartan_of_three hCK (fun h => hxyne (Sum.inr.inj h)) hMxy
+        have h12 := lr7ep_cartan_of_three hCK (fun h => hxyne (Sum.inr.inj h)) hMxy
         refine ⟨x, y, lr6p6_emb k, hxyne, ?_, ?_, h12.1, h12.2, ?_, ?_⟩
         · rcases hk with rfl | rfl | rfl <;> (unfold GGDepED4Leaf; decide)
         · intro j

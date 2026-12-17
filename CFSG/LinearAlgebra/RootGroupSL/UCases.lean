@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.RootGroupSL.UCasesStep
 public import CFSG.LinearAlgebra.RootGroupSL.NormOneGen
 public import CFSG.LinearAlgebra.RootGroupSL.UCasesIrr
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LinearAlgebra.RootGroupSL.FpfArith
 
 public section
 

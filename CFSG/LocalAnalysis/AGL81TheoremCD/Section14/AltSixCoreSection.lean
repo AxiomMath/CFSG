@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,16 +15,6 @@ open scoped commutatorElement
 universe u
 
 variable {K : Type u} [Group K] [Finite K]
-
-omit [Finite K] in
-private theorem normal_subgroupOf_of_commutator {A B : Subgroup K} (hBA : B ≤ A)
-    (hcomm : ∀ x ∈ A, ∀ y ∈ A, ⁅x, y⁆ ∈ B) :
-    (B.subgroupOf A).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff hBA]
-  intro h k hh hk
-  have hk' : k * h * k⁻¹ = ⁅k, h⁆ * h := by group
-  rw [hk']
-  exact B.mul_mem (hcomm k hk h (hBA hh)) hh
 
 omit [Finite K] in
 private theorem quotient_mul_comm {A B : Subgroup K} (_hBA : B ≤ A)

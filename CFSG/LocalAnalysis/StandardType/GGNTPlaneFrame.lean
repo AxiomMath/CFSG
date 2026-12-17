@@ -13,46 +13,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem rcf_map_conj_centralizer {G : Type} [Group G] (g : G) (D : Subgroup G) :
-    (Subgroup.centralizer (D : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((D.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-    obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 hz
-    have h := Subgroup.mem_centralizer_iff.mp hy w hw
-    show g * w * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * w * g⁻¹)
-    calc g * w * g⁻¹ * (g * y * g⁻¹) = g * (w * y) * g⁻¹ := by group
-      _ = g * (y * w) * g⁻¹ := by rw [h]
-      _ = g * y * g⁻¹ * (g * w * g⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx
-    refine Subgroup.mem_map.2 ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
-      have h := hx (g * w * g⁻¹) (Subgroup.mem_map.2 ⟨w, hw, by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩)
-      show w * (g⁻¹ * x * g) = g⁻¹ * x * g * w
-      calc w * (g⁻¹ * x * g) = g⁻¹ * ((g * w * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * w * g⁻¹)) * g := by rw [h]
-        _ = g⁻¹ * x * g * w := by group
-    · show g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-private theorem rcf_ggCompFieldAt_congr {G H : Type} [Group G] [Group H]
-    {X : Subgroup G} {Y : Subgroup H} {Q : ℕ}
-    (h : GGCompFieldAt Q X) (θ : ↥X ≃* ↥Y) : GGCompFieldAt Q Y := by
-  obtain ⟨lab, hlab, hchar, hdeg, h1, h2, h3, hhas, R, instR, hR, ⟨φ⟩⟩ := h
-  let : Group R := instR
-  have hq : (↥X ⧸ Subgroup.center ↥X) ≃* (↥Y ⧸ Subgroup.center ↥Y) :=
-    QuotientGroup.congr _ _ θ (Subgroup.map_center_eq θ)
-  have hhas' : GGHasLabel lab (↥Y ⧸ Subgroup.center ↥Y) := by
-    unfold GGHasLabel at hhas ⊢
-    refine largeEvenRawDatum_mono ?_ hhas
-    rintro R' _ I F ⟨ψ⟩
-    exact ⟨hq.symm.trans ψ⟩
-  exact ⟨lab, hlab, hchar, hdeg, h1, h2, h3, hhas', R, instR, hR, ⟨hq.symm.trans φ⟩⟩
-
 theorem ntp_frame
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
     (S : LangSetup .E6 L p₀) (hAlg : S.IsAlgebraic)
@@ -207,13 +167,13 @@ theorem ntp_frame
   have hS'Γ : S'.Γ = S.Γ.map (MulAut.conj c').toMonoidHom := by
     rw [show S'.Γ = D'.Γ from rfl, hD'Γ]
   have hK' : IsComponentOf K' (S'.Γ ⊓ Subgroup.centralizer (D'' : Set (ModGL Tag.E6 L))) := by
-    have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj c') hK
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj c') hK
     have heq : S'.Γ ⊓ Subgroup.centralizer (D'' : Set (ModGL Tag.E6 L)) =
         (S.Γ ⊓ Subgroup.centralizer (D : Set (ModGL Tag.E6 L))).map
           (MulAut.conj c').toMonoidHom := by
       rw [hS'Γ]
       rw [show D'' = D.map (MulAut.conj c').toMonoidHom from rfl,
-        ← rcf_map_conj_centralizer c' D,
+        ← ggMap_conj_centralizer c' D,
         ← Subgroup.map_inf S.Γ (Subgroup.centralizer (D : Set (ModGL Tag.E6 L)))
           (MulAut.conj c').toMonoidHom (MulAut.conj c').injective]
     rw [heq]

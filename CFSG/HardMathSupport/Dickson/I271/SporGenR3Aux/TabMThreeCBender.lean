@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveEmb
 public import CFSG.LargeExtraspecial.AS35EBender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -177,7 +182,7 @@ theorem false_of_sylow_cyclic_or_quaternion {X : Type} [Group X] [Finite X] {a b
       (fun h => ha1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
     exact hne (congrArg Subtype.val this)
   · have : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩
-    have := eq_of_sq_eq_one_quaternion (x := e ⟨a, haS⟩) (y := e ⟨b, hbS⟩)
+    have := Quasithin.A94.He42SE.he42s2_eq_of_sq_eq_one_quaternion (x := e ⟨a, haS⟩) (y := e ⟨b, hbS⟩)
       (by rw [← map_pow, show (⟨a, haS⟩ : (S : Subgroup X)) ^ 2 = 1 from
         Subtype.ext (by simpa using ha), map_one])
       (by rw [← map_pow, show (⟨b, hbS⟩ : (S : Subgroup X)) ^ 2 = 1 from
@@ -248,11 +253,11 @@ theorem stronglyEmbedded_of_involutions {C : Type*} [Group C] [Finite C] {D : Su
     intro g hg
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
-    obtain ⟨u, hu, hu2⟩ := TabMSeven.exists_involution_mem_of_even hev
+    obtain ⟨u, hu, hu2⟩ := exists_involution_mem_of_even hev
     obtain ⟨huD, huDg⟩ := Subgroup.mem_inf.1 hu
-    have hd : g⁻¹ * u * g ∈ D := (TabMSeven.mem_map_conj_iff D g u).1 huDg
+    have hd : g⁻¹ * u * g ∈ D := (ffTorus_mem_map_conj_iff D g u).1 huDg
     have hd2 : orderOf (g⁻¹ * u * g) = 2 := by
-      have := TabMSeven.orderOf_conj_eq g⁻¹ u
+      have := Monster.GMS.orderOf_conj_aux g⁻¹ u
       rw [inv_inv] at this
       rw [this, hu2]
     obtain ⟨k, hk, hku⟩ := hconj _ hd u huD hd2 hu2

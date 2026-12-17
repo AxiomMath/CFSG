@@ -40,7 +40,7 @@ theorem s16h_e3_l3_two_all_involution_rank
     4 ≤ rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V h.hyp151.isElemAbelian))
       (Subgroup.zpowers τ)) := by
   have hpow : ∀ w : Vtil ⊥ V h.hyp151.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
+    s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian
   obtain ⟨hk2, hd2⟩ := hdim
   subst hk2
   by_cases hτn : τ ∈ Subgroup.normalizer (lBar ⊥ V h.hyp151.isElemAbelian L :

@@ -2,6 +2,15 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410W
 public import CFSG.Quasithin.H13.NQS13410I
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -68,7 +77,7 @@ theorem not_a5_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
   set R := pCoreOf 2 (L₁ ⊔ T) with hRdef
   obtain ⟨-, ⟨hTK, -, -, huniqK⟩, -, -⟩ := h1332 G T L S.h13 K hKf
   have hZK := center_eq_bot_of_simple_types (Or.inl hK5)
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hWe : IsElemAbelian 2 W := ⟨‹_›, fun w hw => hred.2.2.1.2 w (hWR hw)⟩
   have hW2 : IsPGroup 2 ↥W := fun w => ⟨1, Subtype.ext (by simpa using hWe.2 w w.2)⟩
   have hTsyl : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, hKf.1.1, hKf.1.2.2.1⟩
@@ -81,7 +90,7 @@ theorem not_a5_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
     rw [A5.card_W5, h, Subgroup.card_bot] at h16
     omega
   have hNL : normalizer (W : Set G) ≤ normalizer (K : Set G) := by
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨W, hW1, hW2, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
     have := huniqK M' hM' ((sup_le hKW hTW).trans hle)
     exact this ▸ hle
@@ -104,7 +113,7 @@ theorem not_a5_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       rw [← F.equiv t ⟨w, hwW⟩]
       congr 1
       apply Subtype.ext
-      rw [A5.conjAct_val]
+      rw [M22F.conjAct_apply_m22f]
       have := mem_centralizer_iff.mp hwT (t : G) htT
       calc (t : G) * w * (t : G)⁻¹ = w * t * (t : G)⁻¹ := by rw [this]
         _ = w := by group
@@ -116,7 +125,7 @@ theorem not_a5_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
         exact A5Model.pact_W4 A5.c3p_four
     rw [← F.equiv ⟨y, hyNW⟩ ⟨w, hwW⟩] at hy
     have h2 := congrArg Subtype.val (F.ψ.injective hy)
-    rw [A5.conjAct_val] at h2
+    rw [M22F.conjAct_apply_m22f] at h2
     have h2' : y * w * y⁻¹ = w := h2
     calc y * w = y * w * y⁻¹ * y := by group
       _ = w * y := by rw [h2']
@@ -137,14 +146,14 @@ theorem not_a5_of_hat (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8)
       simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
       exact this
     have hm' : (y ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hym', one_pow]
-    exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+    exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
   have hy1 : y ≠ 1 := fun h => hyW (h ▸ one_mem _)
   have hyL1 : y ∈ L₁ := mem_L1_of_orderOf_three h1332 h1228 S hyZ (orderOf_eq_prime hy3 hy1)
   have hRT : R ≤ T := s134_R_le_T S
   have hRN : R ≤ normalizer (W : Set G) := hRT.trans hTW
   have hWR' : W ≤ R := le_R_of_le S hTK hTsyl hL1K hWK hW2 hKW hTW
   have hyR : y ∈ normalizer (R : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (mem_sup_left hyL1)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (Subgroup.mem_sup_left hyL1)
   have hRK4 : ∀ r : ↥(normalizer (W : Set G)), (r : G) ∈ R → A5.InK4 (F.ρ r) := by
     intro r hr
     have hyr : y * r * y⁻¹ ∈ R := (mem_normalizer_iff.mp hyR r).mp hr
@@ -184,18 +193,18 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
   have hTsyl : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, hKf.1.1, hKf.1.2.2.1⟩
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTK)
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hR2e : IsElemAbelian 2 R2 := hred.2.2.1
   have hcomm : ∀ a ∈ R2, ∀ b ∈ R2, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hR2e.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hKR2 : K ≤ normalizer (R2 : Set G) := le_sup_left.trans hred.2.1
-  have hR2Q : R2 ≤ Q := R2_le_pCoreOf (K ⊔ T)
-  have hQC : Q ≤ centralizer (R2 : Set G) := pCoreOf_le_centralizer_R2 (K ⊔ T)
+  have hR2Q : R2 ≤ Q := reducedAggregate_le_pCoreOf (K ⊔ T)
+  have hQC : Q ≤ centralizer (R2 : Set G) := pCoreOf_le_centralizer_reducedAggregate (K ⊔ T)
   have hQT : Q ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl
   have h168 : Nat.card ↥(autOn K R2) ≤ 168 := by
     have h1 := U3.card_autOn_le_card_quot hKR2
-      ((A6.pCoreOf_le_pCoreOf_sup hTK).trans hQC)
-    rwa [card_of_statedClassicalModel_psl32 (statedClassicalModel_of_lieModel_psl32 hK3)] at h1
+      ((U3.pCoreOf_le_pCoreOf_sup_of_le hTK).trans hQC)
+    rwa [StatedAPI.card_of_statedClassicalModel_psl_three_two (statedClassicalModel_of_lieModel_psl32 hK3)] at h1
   obtain ⟨I₀, I₁, hI₀R, hI₁R, hKI₀, hKI₁, hinf, hsup, ⟨hc₀, hnat₀⟩, φ, hφ⟩ :=
     exists_two_copies hKR2 hii h168
   have hc₁ : IsMulCommutative ↥I₁ := isMulCommutative_of_le' hI₁R
@@ -206,11 +215,11 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
   have hUe : IsElemAbelian 2 U := ⟨isMulCommutative_of_le' hUR2, fun u hu => hR2e.2 u (hUR2 hu)⟩
   have hU2 : IsPGroup 2 ↥U := fun u => ⟨1, Subtype.ext (by simpa using hUe.2 u u.2)⟩
   have hnorm : ∀ {A B : Subgroup G}, A ≤ R2 → B ≤ R2 → B ≤ normalizer (A : Set G) :=
-    fun {A B} hA hB => A5.le_normalizer_of_forall_conj_mem fun b hb a ha => by
+    fun {A B} hA hB => CFSG.le_normalizer_of_conj fun b hb a ha => by
       rw [hcomm b (hB hb) a (hA ha), mul_inv_cancel_right]
       exact ha
   have hI₁N : I₁ ≤ normalizer (I₀ : Set G) := hnorm hI₀R hI₁R
-  have h8₀ : Nat.card ↥I₀ = 8 := card_eq_eight_of_l32 hnat₀
+  have h8₀ : Nat.card ↥I₀ = 8 := L32NSym.card_of_natural hnat₀
   have h8₁ : Nat.card ↥I₁ = 8 := by
     have := Nat.card_congr φ.toEquiv
     rw [← this, h8₀]
@@ -222,26 +231,26 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
     exists_conj_R2 hTsyl hTK hKW hTW htopW hCW2 ht
   have hTI : ∀ {I : Subgroup G}, I ≤ R2 → K ≤ normalizer (I : Set G) →
       T ≤ normalizer (I : Set G) := fun {I} hIR hKI =>
-    A5.le_normalizer_of_forall_conj_mem fun t ht x hx => by
+    CFSG.le_normalizer_of_conj fun t ht x hx => by
       obtain ⟨k, hk, hkt⟩ := hTact t ht
       rw [hkt x (hIR hx)]
       exact (mem_normalizer_iff.mp (hKI hk) x).mp hx
   have hTI₀ := hTI hI₀R hKI₀
   have hTI₁ := hTI hI₁R hKI₁
-  have hKU : K ≤ normalizer (U : Set G) := A5.le_normalizer_of_forall_conj_mem fun k hk x hx => by
+  have hKU : K ≤ normalizer (U : Set G) := CFSG.le_normalizer_of_conj fun k hk x hx => by
     rw [← hsup'] at hx ⊢
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hI₁N hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hI₁N hx
     have e : k * (a * b) * k⁻¹ = (k * a * k⁻¹) * (k * b * k⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hKI₀ hk) a).mp ha))
-      (mem_sup_right ((mem_normalizer_iff.mp (hKI₁ hk) b).mp hb))
-  have hTU : T ≤ normalizer (U : Set G) := A5.le_normalizer_of_forall_conj_mem fun t ht x hx => by
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hKI₀ hk) a).mp ha))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hKI₁ hk) b).mp hb))
+  have hTU : T ≤ normalizer (U : Set G) := CFSG.le_normalizer_of_conj fun t ht x hx => by
     rw [← hsup'] at hx ⊢
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hI₁N hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hI₁N hx
     have e : t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp (hTI₀ ht) a).mp ha))
-      (mem_sup_right ((mem_normalizer_iff.mp (hTI₁ ht) b).mp hb))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hTI₀ ht) a).mp ha))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hTI₁ ht) b).mp hb))
   have hφT : ∀ t ∈ T, ∀ (u : ↥I₀) (hu : t * (u : G) * t⁻¹ ∈ I₀),
       ((φ ⟨t * u * t⁻¹, hu⟩ : ↥I₁) : G) = t * (φ u : G) * t⁻¹ := by
     intro t ht u hu
@@ -270,7 +279,7 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
     rw [mem_centralizer_iff]
     intro x hx
     rw [← hsup'] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hI₁N hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hI₁N hx
     calc a * b * k = a * (k * b) := by rw [mul_assoc, mem_centralizer_iff.mp hk₁ b hb]
       _ = k * (a * b) := by rw [← mul_assoc, mem_centralizer_iff.mp hkC a ha, mul_assoc]
   have hCK₀ : IsPGroup 2 ↥(K ⊓ centralizer (I₀ : Set G)) := hCW2.to_le fun k hk =>
@@ -315,7 +324,7 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
       simp only [Subgroup.coe_pow, Subgroup.coe_one] at h2
       exact h2
     have hm' : (y ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hym, one_pow]
-    exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+    exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
   have hy1 : y ≠ 1 := fun h => hyI₀ (h ▸ one_mem _)
   have hyfix₁ : ∀ v ∈ I₁, v ∈ centralizer (T : Set G) → y * v = v * y := by
     intro v hv hvT
@@ -348,7 +357,7 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
   have hyfixU : ∀ u ∈ U, u ∈ centralizer (T : Set G) → y * u = u * y := by
     intro x hx hxT
     rw [← hsup'] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hI₁N hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hI₁N hx
     have hab : ∀ t ∈ T, t * a * t⁻¹ = a ∧ t * b * t⁻¹ = b := fun t ht =>
       conj_eq_of_mul hinf ha hb (hTI₀ ht) (hTI₁ ht) (by
         rw [mem_centralizer_iff.mp hxT t ht, mul_inv_cancel_right])
@@ -369,7 +378,7 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
     le_normalizer_iff_commutator_le_right.mp ((hR2Q.trans hQT).trans hTK)
   have hUR : U ≤ R := le_R_of_le S hTK hTsyl hL1K hUK hU2 hKU hTU
   have hyR : y ∈ normalizer (R : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (mem_sup_left hyL1)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (Subgroup.mem_sup_left hyL1)
   have hRN₀ : R ≤ normalizer (I₀ : Set G) := hRT.trans hTI₀
   obtain ⟨C⟩ := exists_l3Coords hnat₀
   set yN : ↥(normalizer (I₀ : Set G)) := ⟨y, hKI₀ hyK⟩ with hyN
@@ -417,7 +426,7 @@ theorem not_case1ii_of_hat (h1332 : Stmt13_3_2)
       have hv' : v ∈ I₁ ⊓ centralizer (A : Set G) := by rw [h]; exact hv
       exact (mem_centralizer_iff.mp (mem_inf.1 hv').2 a ha).symm
     have hU64 : 64 ≤ Nat.card ↥U := by
-      have := card_mul_le_card_sup hinf
+      have := sa_card_mul_le_sup hinf
       rw [h8₀, h8₁, hsup'] at this
       exact this
     rw [hAU] at hle

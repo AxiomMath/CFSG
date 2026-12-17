@@ -60,9 +60,6 @@ theorem krHom_zQ : krHom ⟨zQ, zQ_mem_centralizer_rStar⟩ = xbar := by
   show rhoHom zQ = xmat
   exact rhoHom_zQ
 
-theorem xbar_comm_of_mem_Ebar {y : Cbar} (hy : y ∈ Ebar) : y * xbar = xbar * y :=
-  congrArg Subtype.val (xbarE_comm ⟨y, hy⟩)
-
 theorem qL_phi0_coordOf_rStar : qL (phi0 (coordOf rStar)) = 0 :=
   (mul_self_eq_one_iff_qL rStar).1 rStar_mul_self
 

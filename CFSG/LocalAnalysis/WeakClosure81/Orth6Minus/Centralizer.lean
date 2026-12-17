@@ -24,7 +24,7 @@ private theorem exists_diagGL_of_mem_orthogonalGroup_sumSqForm {ι K : Type*} [F
     [DecidableEq ι] [Field K] {g : GL ι K}
     (hg : g ∈ CFSG.PGLModel.orthogonalGroup (sumSqForm (ι := ι) (K := K)))
     (hd : ∀ i j : ι, i ≠ j → (g : Matrix ι ι K) i j = 0) :
-    ∃ d : ι → Kˣ, g = TauCeti.diagGL d ∧ ∀ i, (d i : K) ^ 2 = 1 := by
+    ∃ d : ι → Kˣ, g = Matrix.GeneralLinearGroup.diagonal d ∧ ∀ i, (d i : K) ^ 2 = 1 := by
   have hne : ∀ i, (g : Matrix ι ι K) i i ≠ 0 := by
     intro i hi
     have hsq := sq_apply_self_eq_one_of_mem hg hd i
@@ -35,61 +35,61 @@ private theorem exists_diagGL_of_mem_orthogonalGroup_sumSqForm {ι K : Type*} [F
     ext i j
     by_cases hij : i = j
     · subst hij
-      simp [TauCeti.diagGL_apply]
-    · simp [TauCeti.diagGL_apply, hij, hd i j hij]
+      simp [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply]
+    · simp [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, hij, hd i j hij]
   · intro i
     simpa using sq_apply_self_eq_one_of_mem hg hd i
 
 private lemma exists_mul_scalar_of_commute_permutationGL {K : Type*} [Field K]
     {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → Kˣ} {σ : Equiv.Perm ι}
-    (hcomm : Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) *
+    (hcomm : Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) *
         Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) σ) =
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) σ) *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d)) :
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d)) :
     ∃ u : Kˣ, ∀ i, d (σ i) = d i * u := by
   classical
   set P : GL ι K := TauCeti.permutationGL (k := K) σ
-  have hconj : Matrix.ProjGenLinGroup.mk (P⁻¹ * TauCeti.diagGL d * P) =
-      Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) := by
+  have hconj : Matrix.ProjGenLinGroup.mk (P⁻¹ * Matrix.GeneralLinearGroup.diagonal d * P) =
+      Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) := by
     have h1 : (Matrix.ProjGenLinGroup.mk P)⁻¹ *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) * Matrix.ProjGenLinGroup.mk P =
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) := by
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) * Matrix.ProjGenLinGroup.mk P =
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) := by
       calc (Matrix.ProjGenLinGroup.mk P)⁻¹ *
-            Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) * Matrix.ProjGenLinGroup.mk P
+            Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) * Matrix.ProjGenLinGroup.mk P
           = (Matrix.ProjGenLinGroup.mk P)⁻¹ *
-              (Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) * Matrix.ProjGenLinGroup.mk P) := by
+              (Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) * Matrix.ProjGenLinGroup.mk P) := by
             group
         _ = (Matrix.ProjGenLinGroup.mk P)⁻¹ *
-              (Matrix.ProjGenLinGroup.mk P * Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d)) := by
+              (Matrix.ProjGenLinGroup.mk P * Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d)) := by
             rw [hcomm]
-        _ = Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) := by group
+        _ = Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) := by group
     rw [map_mul, map_mul, map_inv]
     exact h1
   obtain ⟨u, hu⟩ := Matrix.ProjGenLinGroup.mk_eq_mk_iff.mp hconj.symm
-  have hL : TauCeti.diagGL d * Matrix.GeneralLinearGroup.scalar ι u =
-      TauCeti.diagGL (fun i => d i * u) := by
+  have hL : Matrix.GeneralLinearGroup.diagonal d * Matrix.GeneralLinearGroup.scalar ι u =
+      Matrix.GeneralLinearGroup.diagonal (fun i => d i * u) := by
     rw [← TauCeti.diagGL_const (a := u), ← map_mul]
     rfl
-  have hR : P⁻¹ * TauCeti.diagGL d * P = TauCeti.diagGL (d ∘ σ) := by
+  have hR : P⁻¹ * Matrix.GeneralLinearGroup.diagonal d * P = Matrix.GeneralLinearGroup.diagonal (d ∘ σ) := by
     have hPinv : ((P⁻¹ : GL ι K) : Matrix ι ι K) = σ.permMatrix K := by
       rw [show P = TauCeti.permutationGL (k := K) σ from rfl, ← map_inv,
         TauCeti.permutationGL_coe, inv_inv]
-    calc P⁻¹ * TauCeti.diagGL d * P
-        = TauCeti.diagGL (d ∘ σ) * P⁻¹ * P := by
+    calc P⁻¹ * Matrix.GeneralLinearGroup.diagonal d * P
+        = Matrix.GeneralLinearGroup.diagonal (d ∘ σ) * P⁻¹ * P := by
           rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix P⁻¹ σ hPinv d]
-      _ = TauCeti.diagGL (d ∘ σ) := by group
+      _ = Matrix.GeneralLinearGroup.diagonal (d ∘ σ) := by group
   have hfun : (fun i => d i * u) = d ∘ σ := by
-    apply TauCeti.diagGL_injective
+    apply Matrix.GeneralLinearGroup.diagonal_injective
     rw [← hL, ← hR]
     exact hu
   exact ⟨u, fun i => (congrFun hfun i).symm⟩
 
 private theorem diagGL_apply_perm_eq_of_commute_permutationGL {K : Type*} [Field K]
     {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → Kˣ} {σ : Equiv.Perm ι}
-    (hcomm : Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) *
+    (hcomm : Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) *
         Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) σ) =
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) σ) *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d))
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d))
     {j : ι} (hj : σ j = j) (i : ι) : d (σ i) = d i := by
   obtain ⟨u, hu⟩ := exists_mul_scalar_of_commute_permutationGL hcomm
   have hi : d (σ i) = d i * u := hu i
@@ -104,14 +104,14 @@ private theorem diagGL_apply_perm_eq_of_commute_permutationGL {K : Type*} [Field
   simpa using hi
 
 private lemma diagGL_relations {K : Type*} [Field K] {d : Six → Kˣ}
-    (hA : Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) *
+    (hA : Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) *
         Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permA) =
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permA) *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d))
-    (hC : Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) *
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d))
+    (hC : Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) *
         Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permC) =
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permC) *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d)) :
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d)) :
     d (coord 1) = d (coord 0) ∧ d (coord 3) = d (coord 2) ∧
       d (coord 4) = d (coord 2) ∧ d (coord 5) = d (coord 3) := by
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -173,7 +173,7 @@ private lemma diagGL_eq_ite_of_relations {K : Type*} [Field K] {d : Six → Kˣ}
 
 private lemma diagGL_ite_eq_negCoordGL_mul_scalar {K : Type*} [Field K] (s : Finset Six)
     (b : Kˣ) :
-    TauCeti.diagGL (fun i => if i ∈ s then -b else b) =
+    Matrix.GeneralLinearGroup.diagonal (fun i => if i ∈ s then -b else b) =
       negCoordGL s * Matrix.GeneralLinearGroup.scalar Six b := by
   rw [negCoordGL, ← TauCeti.diagGL_const (a := b), ← map_mul]
   congr 1
@@ -184,9 +184,9 @@ private lemma mk_diagGL_eq_one_of_relations {K : Type*} [Field K] {d : Six → K
     (h01 : d (coord 1) = d (coord 0)) (h32 : d (coord 3) = d (coord 2))
     (h42 : d (coord 4) = d (coord 2)) (h53 : d (coord 5) = d (coord 3))
     (hαβ : d (coord 0) = d (coord 2)) :
-    Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) = 1 := by
+    Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) = 1 := by
   have hconst := diagGL_eq_const_of_relations h01 h32 h42 h53 hαβ
-  have hg_scalar : TauCeti.diagGL d =
+  have hg_scalar : Matrix.GeneralLinearGroup.diagonal d =
       Matrix.GeneralLinearGroup.scalar Six (d (coord 2)) := by
     rw [hconst, TauCeti.diagGL_const]
   rw [hg_scalar, Matrix.ProjGenLinGroup.mk_scalar]
@@ -196,15 +196,15 @@ private lemma mk_diagGL_eq_mk_tGL_of_relations {K : Type*} [Field K] {d : Six �
     (h01 : d (coord 1) = d (coord 0)) (h32 : d (coord 3) = d (coord 2))
     (h42 : d (coord 4) = d (coord 2)) (h53 : d (coord 5) = d (coord 3))
     (hαβ : d (coord 0) ≠ d (coord 2)) :
-    Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) =
+    Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) =
       Matrix.ProjGenLinGroup.mk (tGL K) := by
   have hite := diagGL_eq_ite_of_relations (hsq (coord 0)) (hsq (coord 2))
     h01 h32 h42 h53 hαβ
-  have hg_eq : TauCeti.diagGL d =
+  have hg_eq : Matrix.GeneralLinearGroup.diagonal d =
       tGL K * Matrix.GeneralLinearGroup.scalar Six (d (coord 2)) := by
     rw [hite, diagGL_ite_eq_negCoordGL_mul_scalar]
     rfl
-  calc Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d)
+  calc Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d)
       = Matrix.ProjGenLinGroup.mk
           (tGL K * Matrix.GeneralLinearGroup.scalar Six (d (coord 2))) := by rw [hg_eq]
     _ = Matrix.ProjGenLinGroup.mk (tGL K) *
@@ -228,16 +228,16 @@ theorem mk_eq_one_or_eq_mk_tGL {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {g : G
   obtain ⟨d, hgd, hsq⟩ := exists_diagGL_of_mem_orthogonalGroup_sumSqForm hg hdiag
   have hmemA : TauCeti.permutationGL (k := K) permA ∈ gens K := Or.inr (by simp)
   have hmemC : TauCeti.permutationGL (k := K) permC ∈ gens K := Or.inr (by simp)
-  have hcommA : Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) *
+  have hcommA : Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) *
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permA) =
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permA) *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) := by
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) := by
     rw [← hgd]
     exact hc _ hmemA
-  have hcommC : Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) *
+  have hcommC : Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) *
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permC) =
       Matrix.ProjGenLinGroup.mk (TauCeti.permutationGL (k := K) permC) *
-        Matrix.ProjGenLinGroup.mk (TauCeti.diagGL d) := by
+        Matrix.ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.diagonal d) := by
     rw [← hgd]
     exact hc _ hmemC
   obtain ⟨h01, h32, h42, h53⟩ := diagGL_relations hcommA hcommC

@@ -10,6 +10,8 @@ import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.RankThree.PartTwo.Sec6.Item65One
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 
 public section
 
@@ -22,12 +24,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 variable {G : Type} [Group G] [Finite G]
 
 namespace Main148
-
-theorem isSimpleGroup_of_isQuasisimple_of_center148 {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (hZ : Subgroup.center Q = ⊥) : IsSimpleGroup Q := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2.1
-  exact MulEquiv.isSimpleGroup
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
 
 section Quot
 
@@ -170,17 +166,11 @@ theorem isSimpleGroup_of_isLThreeEpsAt148 {X : Type} [Group X] {p f : ℕ} [Fact
   · have := Sec19.Step1914TriProof.isSimpleGroup_projSU_three_of_ne_two p f hf (by omega)
     exact MulEquiv.isSimpleGroup φ
 
-theorem isLThreeEpsAt_congr148 {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p f : ℕ}
-    [Fact p.Prime] (h : IsLThreeEpsAt X p f) : IsLThreeEpsAt X' p f := by
-  rcases h with ⟨⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact Or.inl ⟨e.symm.trans φ⟩
-  · exact Or.inr ⟨hq, ⟨e.symm.trans φ⟩⟩
-
 theorem isSimpleGroup_of_mem_lA148
     {A L : Subgroup G} {c : G}
     (h : Sec14Std G A c L) {e : G} {Le : Subgroup G} (he : Subgroup.zpowers e ∈ omegaA A)
     (hLe : Le ∈ lA A e) : IsSimpleGroup (↥Le ⧸ aschbacherSolvableCore 3 ↥Le) :=
-  isSimpleGroup_of_isQuasisimple_of_center148 (Sec6.isQuasisimple_of_mem_thetaComponentsAt hLe.1)
+  Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center (Sec6.isQuasisimple_of_mem_thetaComponentsAt hLe.1)
     (Sec15.center_eq_bot_of_types hLe.1 (h.chosen136.2 e he Le hLe).1)
 
 theorem isSimpleGroup_a7_148 :
@@ -313,7 +303,7 @@ theorem step148KTheta_of_step148KType
   have hKM : K ≤ Y ⊔ A := ((le_of_mem_thetaComponentsIn hK).trans inf_le_left).trans le_sup_left
   have hkt := hKT G A c L h Y hY hs hYB B Q e K Le hP
   have hKp : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
-  exact (theta_equiv_of_img148 hKM hKp (Sec6.isQuasisimple_of_mem_thetaComponentsIn hK)
+  exact (theta_equiv_of_img148 hKM hKp (Sec18.quasisimple_of_mem_thetaComponentsIn hK)
     (isSimpleGroup_img148_of_kType148 h hkt) (MulEquiv.refl _)).1
 
 theorem step148KThetaOmega_of_step148KType
@@ -325,7 +315,7 @@ theorem step148KThetaOmega_of_step148KType
   have hKM : K ≤ Y ⊔ A := ((le_of_mem_thetaComponentsIn hK).trans inf_le_left).trans le_sup_left
   have hkt := hKT G A c L h Y hY hs hYB B Q e K Le hP
   have hKp : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   obtain ⟨-, ⟨ψ⟩⟩ := theta_equiv_of_img148 hKM hKp hKq (isSimpleGroup_img148_of_kType148 h hkt)
     (MulEquiv.refl _)
   rcases hkt.2 with ⟨-, -, ⟨⟨φ⟩⟩ | ⟨hL, ⟨φ⟩⟩ | ⟨p, f, e', hp, hf, he', hiso, hL3⟩⟩ |
@@ -344,7 +334,7 @@ theorem step148KThetaON_of_step148KType
   have hKM : K ≤ Y ⊔ A := ((le_of_mem_thetaComponentsIn hK).trans inf_le_left).trans le_sup_left
   have hkt := hKT G A c L h Y hY hs hYB B Q e K Le hP
   have hKp : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   obtain ⟨-, ⟨ψ⟩⟩ := theta_equiv_of_img148 hKM hKp hKq (isSimpleGroup_img148_of_kType148 h hkt)
     (MulEquiv.refl _)
   rcases hkt.2 with ⟨he, hLe, -⟩ | ⟨-, ⟨⟨φ⟩⟩ | ⟨h7, ⟨φ⟩⟩⟩
@@ -353,3 +343,20 @@ theorem step148KThetaON_of_step148KType
   · exact Or.inr ⟨h7, ⟨ψ.trans φ⟩⟩
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Res8ON
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec15.Proof15Res6.isQuasisimple_of_isTripleCover_of_isPerfect {X Y : Type*} [Group X] [Group Y] [IsSimpleGroup Y]
+    (hXp : Group.IsPerfect X) (htc : Sec4.IsTripleCover X Y) : IsQuasisimple X := by
+  obtain ⟨-, ⟨φ⟩⟩ := htc
+  have hs : IsSimpleGroup (X ⧸ Subgroup.center X) := MulEquiv.isSimpleGroup φ
+  have : Nontrivial (X ⧸ Subgroup.center X) := hs.toNontrivial
+  have : Group.IsPerfect X := hXp
+  have hp : Group.IsPerfect (X ⧸ Subgroup.center X) :=
+    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center X))
+      (QuotientGroup.mk'_surjective _)
+  exact ⟨hXp, hs, exists_ne_comm_of_isPerfect hp⟩
+
+end CFSG.RankThree.PartTwo.Sec14.Res8ON

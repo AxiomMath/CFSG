@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12Index
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R4M22
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R7cHSB
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -31,7 +32,7 @@ theorem lemma12_6_12_of_corrected (h1222 : Stmt12_2_2)
   have hVvO := S126T2.Vv_le_pCoreOf h1222 hH hv
   have hcz := S126T2.center_Kv_eq h1222 h36 hC hq
   have hlist : CFSG.Milestones.SQTKSimpleList (↥Kv ⧸ Subgroup.center ↥Kv) :=
-    CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hcz)
+    F6.sqtkSimpleList_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hcz)
       (S126T2.a23List_Kv h1222 h36 hC)
   have hTv : S126T2.Tv T v ≤ Subgroup.normalizer (S126T2.Lv L v : Set G) := fun t ht =>
     normalizer_le_normalizer_perfectCore _ (Subgroup.inf_normalizer_le_normalizer_inf

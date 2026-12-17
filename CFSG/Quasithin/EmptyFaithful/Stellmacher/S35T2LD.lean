@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ColFacts
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Plane
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35T2LA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -68,23 +71,23 @@ theorem plane_input (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false) (
         by_contra h; exact hcon ⟨z, hz, h⟩
       have := Subgroup.relIndex_eq_one.mpr hle
       omega
-    have hπz : c.π ⟨z, Zv_le_Vn hl hz⟩ = vp (c.pt l) := π_eq_vp_of_mem_Zv_nbr c hS hδ hl hz hzZ
+    have hπz : c.π ⟨z, S34.Zv_le_Vn_nbr hl hz⟩ = vp (c.pt l) := π_eq_vp_of_mem_Zv_nbr c hS hδ hl hz hzZ
     have hvp : vp (c.pt l) ∈ c.img X := himg ▸ vp_mem_commW_dl c hS hl
     obtain ⟨x0, hx0⟩ := c.π_surj (vp (c.pt l))
     have hx0X : (x0 : G) ∈ X := (c.mem_img_iff hCX x0).mp (hx0 ▸ hvp)
     have hN : Cb δ ≤ Subgroup.normalizer ((⁅Vn δ, D⁆ : Subgroup G) : Set G) :=
-      le_normalizer_of_comm fun k hk q hq =>
-        Vn_comm hS δ (S34.Cb_le_Vn δ hk) (hDV hq)
+      CFSG.q_normalizes_of_comm fun k hk q hq =>
+        C56.Vn_comm hS δ (S34.Cb_le_Vn δ hk) (hDV hq)
     obtain ⟨u, hu, b, hb, hub⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hN).mp hx0X
     have hπu : c.π ⟨u, hDV hu⟩ = vp (c.pt l) := by
       have h1 : c.π ⟨b, S34.Cb_le_Vn δ hb⟩ = 1 := (c.π_eq_one _).mpr hb
       have e : x0 = ⟨u, hDV hu⟩ * ⟨b, S34.Cb_le_Vn δ hb⟩ := Subtype.ext hub
       rw [← hx0, e, map_mul, h1, mul_one]
     set w : G := z * u⁻¹ with hw
-    have hwV : w ∈ Vn δ := (Vn δ).mul_mem (Zv_le_Vn hl hz) ((Vn δ).inv_mem (hDV hu))
+    have hwV : w ∈ Vn δ := (Vn δ).mul_mem (S34.Zv_le_Vn_nbr hl hz) ((Vn δ).inv_mem (hDV hu))
     have hwC : w ∈ Cb δ := by
       refine (c.π_eq_one ⟨w, hwV⟩).mp ?_
-      have e : (⟨w, hwV⟩ : ↥(Vn δ)) = ⟨z, Zv_le_Vn hl hz⟩ * (⟨u, hDV hu⟩)⁻¹ := rfl
+      have e : (⟨w, hwV⟩ : ↥(Vn δ)) = ⟨z, S34.Zv_le_Vn_nbr hl hz⟩ * (⟨u, hDV hu⟩)⁻¹ := rfl
       rw [e, map_mul, map_inv, hπz, hπu, mul_inv_cancel]
     have hwZ : w ∉ Zv δ := by
       intro hwZ
@@ -99,7 +102,7 @@ theorem plane_input (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false) (
       have hle := relIndex_Zv_Cb_le hS hδ
       have h1 : (Zv δ).relIndex (Cb δ) ≠ 1 := fun h =>
         hCZ (le_antisymm (Subgroup.relIndex_eq_one.mp h) (S34.Zv_le_Cb hS.glob hδ))
-      have h0 := relIndex_ne_zero' (Zv δ) (Cb δ)
+      have h0 := Stroth.s1_relIndex_ne_zero (Zv δ) (Cb δ)
       omega
     have hwA : w ∈ A := A.mul_mem (hZA hz) (A.inv_mem (hDA hu))
     intro y hy
@@ -112,7 +115,7 @@ theorem plane_input (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false) (
       rw [e]
       exact A.mul_mem (hZA (Zv_le_Zv_of_nbr hS hδ hl hyw)) hwA
   have hXA : X ≤ A := sup_le hDA hCA
-  have hAV : A ≤ Vn δ := sup_le hDV (Zv_le_Vn hl)
+  have hAV : A ≤ Vn δ := sup_le hDV (S34.Zv_le_Vn_nbr hl)
   have h := Subgroup.relIndex_mul_relIndex X A (Vn δ) hXA hAV
   rw [hX2] at h
   exact Nat.le_of_dvd (by norm_num) (Dvd.intro_left _ h)

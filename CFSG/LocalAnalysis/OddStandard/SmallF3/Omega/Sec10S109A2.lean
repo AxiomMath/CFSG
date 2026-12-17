@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109A2Idx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109AInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,15 +47,15 @@ theorem asc82Step109AOuter_of (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : Asc8
   have hKcomm : ∀ a ∈ K1, ∀ b ∈ oddCoreIn (secK0 t z), a * b = b * a := fun a ha b hb' =>
     Subgroup.mem_centralizer_iff.mp (hOC hb') a (hctx.pocket1.2.1 ha).1
   refine ⟨⟨?_, ?_⟩, ?_, sec10A2_sq_cent h3 h hf hb hctxA hfs hψ2⟩
-  · refine sec10A2_mem_normalizer_of_map_le fun a ha => ?_
-    refine sec10A2_conj_sup_le (fun k hk => ?_) (fun n hn => ?_) a ha
+  · refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
+    refine conj_mem_sup_of_conj_mem (fun k hk => ?_) (fun n hn => ?_) a ha
     · obtain ⟨n, hn, hkn⟩ := hfs y ⟨k, Subgroup.mem_sup_left hk⟩
       rw [hkn]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hn)
         (Subgroup.mem_sup_left (hψ1 ⟨k, Subgroup.mem_sup_left hk⟩ hk))
     · exact Subgroup.mem_sup_right (sec10A2_conj_N0 h hb hctxA y y.2 n hn)
   · rintro ⟨k, hk, hkprop⟩
-    obtain ⟨a, ha, n0, hn0, rfl⟩ := exists_mul_of_mem_sup_of_commute hKcomm hk
+    obtain ⟨a, ha, n0, hn0, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hKcomm hk
     refine hψout ⟨⟨a, Subgroup.mem_sup_left ha⟩, ha, fun w hw => ?_⟩
     obtain ⟨n, hn, hnw⟩ := hfs y w
     have hprop := hkprop (w : G) (Subgroup.mem_sup_left hw)

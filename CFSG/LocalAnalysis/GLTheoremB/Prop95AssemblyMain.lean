@@ -19,8 +19,8 @@ theorem prop95_of (h96 : Lemma96) (h97 : Lemma97) (hi : Prop95i) (hii : Prop95ii
       ((barX p M L : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)) : Set (↥M ⧸ GLAPPrimeCore p ↥M))
   · exact Or.inl hc
   · right
-    have hp : p.Prime := prime_of_standing hS
-    have hp2 : p ≠ 2 := ne_two_of_standing hS
+    have hp : p.Prime := GLStanding.prime hS
+    have hp2 : p ≠ 2 := GLStanding.ne_two hS
     have hQ : ⁅gammaD D, GLAPPrimeCoreOf p M⁆ ≤ pCoreOf 2 M := h97 G m p hS M D hD
     have hcomp : IsComponentOf (tl M L) ⊤ := isComponentOf_tl hp hp2 hD hL hn hc hQ
     have hcomm : ⁅tl M (gammaD D), tl M L⁆ = tl M L := tl_commutator_gammaD hp hD hL hn hc

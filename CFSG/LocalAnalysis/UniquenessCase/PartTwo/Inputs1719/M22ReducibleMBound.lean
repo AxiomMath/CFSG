@@ -15,14 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.SU3H1
 open CFSG.Quasithin.H13.A5.M22Hat
 
-theorem stabSub_apply_mem {V : Type} [CommGroup V] {U : Subgroup V} {g : MulAut V}
-    (hg : g ∈ stabSub U) {w : V} (hw : w ∈ U) : g w ∈ U :=
-  (mem_stabSub.mp hg w).mpr hw
-
-theorem stabSub_inv_apply_mem {V : Type} [CommGroup V] {U : Subgroup V} {g : MulAut V}
-    (hg : g ∈ stabSub U) {w : V} (hw : w ∈ U) : g⁻¹ w ∈ U :=
-  (mem_stabSub.mp ((stabSub U).inv_mem hg) w).mpr hw
-
 theorem mem_stabSub_conj {V : Type} [CommGroup V] {U : Subgroup V} {g a : MulAut V}
     (hg : g ∈ stabSub U) (ha : a ∈ stabSub U) : g * a * g⁻¹ ∈ stabSub U := by
   rw [mem_stabSub] at hg ha ⊢
@@ -62,7 +54,7 @@ theorem ten_le_rkIdx_of_eleven {V : Type} [CommGroup V] [Finite V]
     rw [← map_pow, hgpow, map_one])
   have hF : Nat.card {x : V // MulAut.toPerm V g x = x} =
       Nat.card (fixV (Subgroup.zpowers g)) :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun x => (mem_fixV_zpowers_iff (g := g)).symm)
+    Nat.card_congr (Equiv.subtypeEquivRight fun x => (Quasithin.mem_fixV_zpowers_iff_apply (g := g)).symm)
   have hcardV : Nat.card V = 2 ^ rk V := card_eq_two_pow_rk hV
   have hcardF : Nat.card (fixV (Subgroup.zpowers g)) = 2 ^ rk (fixV (Subgroup.zpowers g)) :=
     card_eq_two_pow hV _
@@ -209,13 +201,13 @@ theorem eqOn_of_commute_of_isIrrOn {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v ^ 2 = 1) {M : Subgroup (MulAut V)} {I : Subgroup V}
     (hirr : IsIrrOn M I ⊥) {g : MulAut V} (hg2 : g * g = 1) (hgI : g ∈ stabSub I)
     (hcomm : ∀ m ∈ M, g * m = m * g) : ∀ w ∈ I, g w = w := by
-  have hMI : M ≤ stabSub I := le_stabSub_of_stableUnder hirr.2.1
+  have hMI : M ≤ stabSub I := Thm14_5.le_stabSub_of_stableUnder hirr.2.1
   have hKstab : StableUnder M (I ⊓ fixV (Subgroup.zpowers g)) := by
     intro m hm w hw
     have hwI : w ∈ I := hw.1
-    have hwg : g w = w := (mem_fixV_zpowers_iff (g := g)).mp hw.2
+    have hwg : g w = w := (Quasithin.mem_fixV_zpowers_iff_apply (g := g)).mp hw.2
     refine ⟨stabSub_apply_mem (hMI hm) hwI, ?_⟩
-    exact (mem_fixV_zpowers_iff (g := g)).mpr (by
+    exact (Quasithin.mem_fixV_zpowers_iff_apply (g := g)).mpr (by
       have h1 : g (m w) = m (g w) := by
         have h := congrArg (fun f : MulAut V => f w) (hcomm m hm)
         simpa [MulAut.mul_apply] using h
@@ -236,14 +228,14 @@ theorem eqOn_of_commute_of_isIrrOn {V : Type} [CommGroup V] [Finite V]
       simpa [sq] using hV (u * (g u)⁻¹)
     have hmem : g w * w⁻¹ ∈ I ⊓ fixV (Subgroup.zpowers g) := by
       refine ⟨hδmem w hw, ?_⟩
-      exact (mem_fixV_zpowers_iff (g := g)).mpr (by
+      exact (Quasithin.mem_fixV_zpowers_iff_apply (g := g)).mpr (by
         have h := hδδ w hw
         rwa [mul_inv_eq_one] at h)
     rw [hbot, Subgroup.mem_bot] at hmem
     exact mul_inv_eq_one.mp hmem
   · intro w hw
     have hle : I ≤ fixV (Subgroup.zpowers g) := htop ▸ inf_le_right
-    exact (mem_fixV_zpowers_iff (g := g)).mp (hle hw)
+    exact (Quasithin.mem_fixV_zpowers_iff_apply (g := g)).mp (hle hw)
 
 theorem commute_of_fix_on_faithful {V : Type} [CommGroup V] {M : Subgroup (MulAut V)}
     {I : Subgroup V} (hMI : M ≤ stabSub I)
@@ -387,7 +379,7 @@ theorem ten_le_rk_of_isIrrOn {V : Type} [CommGroup V] [Finite V]
     (hirr : IsIrrOn M I ⊥) (hfaith : M ⊓ centSub I = ⊥) (h11 : 11 ∣ Nat.card ↥M) :
     10 ≤ rk I := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  have hMI : M ≤ stabSub I := le_stabSub_of_stableUnder hirr.2.1
+  have hMI : M ≤ stabSub I := Thm14_5.le_stabSub_of_stableUnder hirr.2.1
   obtain ⟨mL, hmord⟩ := exists_prime_orderOf_dvd_card' (G := ↥M) 11 h11
   have hyI : ((mL : ↥M) : MulAut V) ∈ stabSub I := hMI mL.2
   have hyne : ((mL : ↥M) : MulAut V) ∉ centSub I := by
@@ -467,7 +459,7 @@ theorem six_le_mParam_of_M22
     have h := hI.2
     rwa [hfix, inf_bot_eq] at h
   have hMI_of : ∀ I ∈ irrSet L, L ≤ stabSub I := fun I hI =>
-    le_stabSub_of_stableUnder (hirr_of I hI).2.1
+    Thm14_5.le_stabSub_of_stableUnder (hirr_of I hI).2.1
   have hfaith_of : ∀ I ∈ irrSet L, L ⊓ centSub I = ⊥ := by
     intro I hI
     have hirr := hirr_of I hI
@@ -543,7 +535,7 @@ theorem six_le_mParam_of_M22
             Subgroup.card_map_of_injective (MulEquiv.injective s)
           have heq : I = I.map s.toMonoidHom :=
             Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard)
-          exact CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq heq.symm
+          exact s16n9b_mem_stabSub_of_map_eq heq.symm
       have h10 : 10 ≤ rk I := ten_le_rk_of_isIrrOn hw hirr (hfaith_of I hI) h11L
       have hcardmap : rk (I.map s.toMonoidHom) = rk I := by
         unfold rk
@@ -560,7 +552,7 @@ theorem six_le_mParam_of_M22
     ·
       push Not at hmove
       have hstab : ∀ I ∈ irrSet L, s ∈ stabSub I := fun I hI =>
-        CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq (hmove I hI)
+        s16n9b_mem_stabSub_of_map_eq (hmove I hI)
       have hne' : ∀ I ∈ irrSet L, ∃ w ∈ I, s w ≠ w := by
         intro I hI
         by_contra hcon
@@ -575,7 +567,7 @@ theorem six_le_mParam_of_M22
         have htop : (⊤ : Subgroup W) ≤ fixV (Subgroup.zpowers s) := by
           rw [← hss]
           refine iSup₂_le fun J hJ w hw' => ?_
-          exact (mem_fixV_zpowers_iff (g := s)).mpr
+          exact (Quasithin.mem_fixV_zpowers_iff_apply (g := s)).mpr
             (eqOn_of_commute_of_isIrrOn hw (hirr_of J hJ) hsst (hstab J hJ) hcent w hw')
         exact hs1 (eq_one_of_fixV_eq_top (top_le_iff.mp htop))
       have hβne_of : ∀ {I : Subgroup W}, I ∈ irrSet L → ∃ m ∈ L, s * m * s⁻¹ ≠ m := by
@@ -605,7 +597,7 @@ theorem six_le_mParam_of_M22
         exact inf_le_inf hle₁ hle₂
       have hsum : rk ↥(commSub I₁ (Subgroup.zpowers s) ⊔ commSub I₂ (Subgroup.zpowers s)) =
           rk (commSub I₁ (Subgroup.zpowers s)) + rk (commSub I₂ (Subgroup.zpowers s)) :=
-        CFSG.Quasithin.A6Amt.rk_sup_of_inf_eq_bot hdisj'
+        MultSpace.rk_sup_of_disjoint hdisj'
       have hsup : commSub I₁ (Subgroup.zpowers s) ⊔ commSub I₂ (Subgroup.zpowers s) ≤
           commSub (⊤ : Subgroup W) (Subgroup.zpowers s) :=
         sup_le (commSub_mono (W := I₁) (W' := ⊤) (X := Subgroup.zpowers s)
@@ -621,7 +613,7 @@ theorem six_le_mParam_of_M22
   refine CFSG.Quasithin.H.Mathieu.le_mParam_of (V := W) (M := Y) (b := 6) ?_ hall
   have hb₁ : 10 ≤ rk I₁ := ten_le_rk_of_isIrrOn hw (hirr_of I₁ hI₁) (hfaith_of I₁ hI₁) h11L
   have hb₂ : 10 ≤ rk I₂ := ten_le_rk_of_isIrrOn hw (hirr_of I₂ hI₂) (hfaith_of I₂ hI₂) h11L
-  have hsum : rk ↥(I₁ ⊔ I₂) = rk I₁ + rk I₂ := CFSG.Quasithin.A6Amt.rk_sup_of_inf_eq_bot hdisj
+  have hsum : rk ↥(I₁ ⊔ I₂) = rk I₁ + rk I₂ := MultSpace.rk_sup_of_disjoint hdisj
   have hle : rk ↥(I₁ ⊔ I₂) ≤ rk W := by
     have h := rk_mono (le_top : I₁ ⊔ I₂ ≤ (⊤ : Subgroup W))
     rwa [rk_top] at h

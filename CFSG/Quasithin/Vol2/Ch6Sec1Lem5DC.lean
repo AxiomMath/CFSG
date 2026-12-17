@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QJ
 public import CFSG.Quasithin.Vol2.Ch6NatLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,7 +41,7 @@ theorem mem_permKer615_iff (hc : QCoord L N S F ψ Y) {g : G} :
 theorem normNL_le_normalizer_permKer615 [Finite G] (hc : QCoord L N S F ψ Y) :
     normNL N L ≤ Subgroup.normalizer (hc.permKer615 : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem_ch6 fun k hk => ?_
+  refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
   obtain ⟨hkN, hk1⟩ := hc.mem_permKer615_iff.mp hk
   refine hc.mem_permKer615_iff.mpr ⟨(normNL N L).mul_mem ((normNL N L).mul_mem hg hkN)
     ((normNL N L).inv_mem hg), ?_⟩
@@ -66,7 +67,7 @@ theorem permHom_normalizes_ch615 (hc : QCoord L N S F ψ Y) (y : ↥(normNL N L)
     (g : SL(2, F)) :
     ∃ g' : SL(2, F), (hc.permHom y)⁻¹ * slPerm F g * hc.permHom y = slPerm F g' := by
   have hLN := hc.le_normalizer
-  obtain ⟨l₀, hl₀L, hl₀⟩ := mem_autOn_iff.mp (ψ.symm g).2
+  obtain ⟨l₀, hl₀L, hl₀⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
   have hlNL : (l₀ : G) ∈ normNL N L := ⟨l₀.2, Subgroup.le_normalizer hl₀L⟩
   have hψl : ψ (autHom hLN ⟨l₀, hl₀L⟩) = g := by
     have : autHom hLN ⟨l₀, hl₀L⟩ = ψ.symm g := Subtype.ext hl₀
@@ -97,7 +98,7 @@ theorem isSemilinearWith_refl_ch615 [Finite G] [Finite F] {T D : Subgroup G}
   have hyv : hc.permHom y v₀ = v₀ := by
     rw [hv₀, ← hc.permHom_spec]
     congr 2
-    exact Subtype.ext (by rw [conjAct_apply_coe]; exact hyz)
+    exact Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]; exact hyz)
   have hyz' : (y : G)⁻¹ * z * y = z := by
     calc (y : G)⁻¹ * z * y = (y : G)⁻¹ * ((y : G) * z * (y : G)⁻¹) * y := by rw [hyz]
       _ = z := by group
@@ -123,7 +124,7 @@ theorem isSemilinearWith_refl_ch615 [Finite G] [Finite F] {T D : Subgroup G}
       have e1 : conjAct N ⟨y, y.2.1⟩ w =
           ((autHom hLN ⟨e, heL⟩ : ↥(autOn L N)) : MulAut ↥N) w := by
         apply Subtype.ext
-        rw [conjAct_apply_coe, autHom_apply_coe, hw, autHom_apply_coe]
+        rw [Ch4.G2Ru.conjAct_apply_coe, autHom_apply_coe, hw, autHom_apply_coe]
         show (y : G) * (δ * z * δ⁻¹) * (y : G)⁻¹ =
           (y : G) * δ * (y : G)⁻¹ * δ⁻¹ * (δ * z * δ⁻¹) * ((y : G) * δ * (y : G)⁻¹ * δ⁻¹)⁻¹
         calc (y : G) * (δ * z * δ⁻¹) * (y : G)⁻¹ =
@@ -155,7 +156,7 @@ theorem permHom_single_ch615 [Finite G] [Finite F] {T D : Subgroup G}
   have hyv : hc.permHom y v₀ = v₀ := by
     rw [hv₀, ← hc.permHom_spec]
     congr 2
-    exact Subtype.ext (by rw [conjAct_apply_coe]; exact hyz)
+    exact Subtype.ext (by rw [Ch4.G2Ru.conjAct_apply_coe]; exact hyz)
   have ha : v₀ 0 ≠ 0 := by
     intro h0
     apply hz0

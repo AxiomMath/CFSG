@@ -3,6 +3,8 @@ module
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OPSL
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -68,11 +70,6 @@ theorem card_le_of_surjective {K Y X : Type} [Group K] [Group Y] [Group X] [Fini
   obtain ⟨e⟩ := nonempty_mulEquiv_of_two_surjective hY hgab hN hQ ψ hψ g hgs
   rw [Nat.card_congr e.toEquiv]
   exact Subgroup.card_quotient_dvd_card M' |> Nat.le_of_dvd Nat.card_pos
-
-theorem card_alt {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem card_isPSL_three_two_one {X : Type} [Group X] (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h

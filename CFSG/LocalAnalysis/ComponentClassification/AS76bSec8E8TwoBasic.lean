@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 public import CFSG.Blueprint.ChevalleyRootArtifact
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,18 +16,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_or_eq_one_of_card_two_e8 (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra h
-  rw [not_or] at h
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := Fintype.ofFinite K
-  have h3 : ({0, 1, c} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm h.1]), Finset.card_pair (Ne.symm h.2)]
-  have hle := Finset.card_le_univ ({0, 1, c} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at hle
-  omega
-
 theorem mem_posUnipotent_of_mem_borelGroup_two
     (hK : Nat.card K = 2) {g : ModGL .E8 K}
     (hg : g ∈ borelGroup .E8 K) : g ∈ posUnipotent .E8 K := by
@@ -34,7 +23,7 @@ theorem mem_posUnipotent_of_mem_borelGroup_two
     rw [torusGroup, Subgroup.closure_eq_bot_iff]
     rintro _ ⟨⟨i, t⟩, rfl⟩
     have ht : t = 1 :=
-      Units.ext ((eq_zero_or_eq_one_of_card_two_e8 hK (t : K)).resolve_left t.ne_zero)
+      Units.ext ((eq_zero_or_eq_one_of_card hK (t : K)).resolve_left t.ne_zero)
     subst ht
     show torusElt .E8 K i 1 ∈ ({1} : Set (ModGL .E8 K))
     rw [torusElt_one]
@@ -204,13 +193,6 @@ theorem coeff_eq_zero_of_commute_neg_mem_e8
   · rw [← e]
     exact hcomm
 
-theorem wordProd_smul_eq_foldr_e8
-    (ω : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem .E8).wordProd ω • v = ω.foldr (reflect .E8) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 @[expose] noncomputable def e8WordElt
     (ω : List (Fin Tag.E8.rank)) : adjointGroup .E8 K :=
   ⟨(ω.map fun i => weylElt .E8 K i 1).prod, list_prod_mem fun _ hx => by
@@ -239,7 +221,7 @@ theorem coeff_smul_eq_of_commute_word_e8
     refine congrArg List.prod (List.map_congr_left fun σ hσ => ?_)
     simp only [Function.comp_apply]
     rw [hn, CFSG.RankThree.Chevalley.list_prod_weylElt_conj_pinnedX_of_charTwo ω (hF σ hσ).1 (c σ),
-      wordProd_smul_eq_foldr_e8]
+      HardMathSupport.Timmesfeld.CrossChar.wordProd_smul_E8]
     show pinnedX .E8 K (act σ) (c σ) = pinnedX .E8 K (act σ) (c (act (act σ)))
     rw [show act (act σ) = σ from hinv σ hσ]
   have hw : (F.map fun σ => pinnedX .E8 K σ (c σ)).prod =
@@ -275,7 +257,7 @@ theorem wordProd_comm_framePt_e8
       refine List.map_congr_left fun σ hσ => ?_
       simp only [Function.comp_apply]
       rw [hn, CFSG.RankThree.Chevalley.list_prod_weylElt_conj_pinnedX_of_charTwo ω (hF σ hσ) 1,
-        wordProd_smul_eq_foldr_e8]
+        HardMathSupport.Timmesfeld.CrossChar.wordProd_smul_E8]
     rw [e]
     exact (classD4_frame_prod_perm hτ hF horth hperm.symm fun _ => (1 : K)).symm
   calc n * P = n * P * n⁻¹ * n := by group
@@ -315,7 +297,7 @@ theorem eq_one_or_eq_of_coeffs_e8
   rcases F.eq_nil_or_concat with rfl | ⟨L, σ₀, rfl⟩
   · exact Or.inl (by simp)
   have hσ₀ : σ₀ ∈ L.concat σ₀ := by simp
-  rcases eq_zero_or_eq_one_of_card_two_e8 hK (c σ₀) with h0 | h1
+  rcases eq_zero_or_eq_one_of_card hK (c σ₀) with h0 | h1
   · refine Or.inl (List.prod_eq_one fun x hx => ?_)
     obtain ⟨σ, hσ, rfl⟩ := List.mem_map.1 hx
     rw [hc σ hσ σ₀ hσ₀, h0, pinnedX_zero]

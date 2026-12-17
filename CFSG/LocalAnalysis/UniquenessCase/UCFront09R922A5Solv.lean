@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,7 +44,7 @@ theorem not_three_dvd_card_sup_I9 {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPG
     ¬ 3 ∣ Nat.card ↥(R ⊔ I9 H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hRH.trans (CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_inSubgroup_pPrimeCore 3 H))
   intro h3
   rw [sup_comm] at h3

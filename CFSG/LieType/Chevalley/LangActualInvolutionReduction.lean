@@ -10,12 +10,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.GroupTheory
 
-theorem map_baseChangeGL_adjointGroup_le
-    {τ : Tag} {K L : Type} [Field K] [Field L]
-    (f : K →+* L) : (adjointGroup τ K).map (baseChangeGL f) ≤ adjointGroup τ L := by
-  rintro _ ⟨g, hg, rfl⟩
-  exact baseChangeGL_mem_adjointGroup f hg
-
 variable (τ : Tag) (K L : Type) [Field K] [Field L] [Algebra K L]
 
 abbrev langRationalImage :
@@ -66,7 +60,7 @@ theorem exceptional_Lang_actual_involution_conjugacy_reduction
     Subtype.ext ((hS2 u).trans (entrywise_frobenius_langRationalImage Fr hFr u))
   have hαmap : H.map (MulAut.conj x * S).toMonoidHom = H := by
     rw [map_toMonoidHom_mul_mulAut, hSH]
-    exact map_conj_eq_of_mem_normalizer hx
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hx
   refine ⟨⟨mulAutRestrict H (MulAut.conj x * S) hαmap, fun u => ?_⟩, fun α hα hα2 => ?_⟩
   · rw [coe_mulAutRestrict, MulAut.mul_apply, MulAut.conj_apply]
   have hcomm : ∀ u : H, x * S x * u = u * (x * S x) := by
@@ -80,7 +74,7 @@ theorem exceptional_Lang_actual_involution_conjugacy_reduction
     obtain ⟨-, -, hC, -⟩ :=
       exceptional_Lang_finite_root_centralizer_faithfulness τ K hK L (algebraMap K L)
     refine Subtype.ext (hC _ (x * S x).2 fun g hg => ?_)
-    have := hcomm ⟨⟨g, map_baseChangeGL_adjointGroup_le _ hg⟩, mem_langRationalImage.2 hg⟩
+    have := hcomm ⟨⟨g, TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le _ hg⟩, mem_langRationalImage.2 hg⟩
     exact congrArg Subtype.val this
   obtain ⟨h, hhR, hxh, -⟩ := exceptional_Lang_norm_one_descent S.toMonoidHom (m := 2)
     (by norm_num) hLang x (by simpa [List.range_succ] using hz)
@@ -95,7 +89,7 @@ theorem exceptional_Lang_actual_involution_conjugacy_reduction
     intro g
     rw [hHdef, mem_langRationalImage, mem_langRationalImage]
     exact Subgroup.mem_normalizer_iff.1 hhN₀ g
-  set ψ : MulAut H := mulAutRestrict H (MulAut.conj h) (map_conj_eq_of_mem_normalizer hhN)
+  set ψ : MulAut H := mulAutRestrict H (MulAut.conj h) (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hhN)
     with hψdef
   have hψ : ∀ u : H, (ψ u : adjointGroup τ L) = h * u * h⁻¹ := fun u => by
     rw [hψdef, coe_mulAutRestrict, MulAut.conj_apply]
@@ -132,3 +126,18 @@ theorem exceptional_Lang_actual_involution_conjugacy_reduction
       ψ.injective).trans (MulEquiv.subgroupCongr hmap), fun u => rfl⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.SeitzReduction.E8Pilot
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem baseChangeGL_mem_adjointGroup_E7 {K K' : Type} [Field K] [Field K'] (ε : K →+* K')
+    (g : adjointGroup .E7 K) : baseChangeGL ε (g : ModGL .E7 K) ∈ adjointGroup .E7 K' :=
+  TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
+
+end CFSG.SeitzReduction.E8Pilot

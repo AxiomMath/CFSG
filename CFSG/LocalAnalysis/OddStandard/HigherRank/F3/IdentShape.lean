@@ -58,7 +58,7 @@ theorem shape_cover_input (hGA : ComponentClassification.TBLit.GriessMultipliers
   obtain ⟨τ, n, hm, hs'⟩ := hs
   obtain ⟨e⟩ := L35.nonempty_fusionZStar_quotient_equiv J
   have hm' : Blueprint.LieModel ((J ⧸ pPrimeCore 2 J) ⧸ center (J ⧸ pPrimeCore 2 J))
-      τ n 3 1 := ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e hm
+      τ n 3 1 := Blueprint.LieModel.of_mulEquiv e hm
   have hker : ¬ 2 ∣ Nat.card (QuotientGroup.mk' (pPrimeCore 2 J)).ker :=
     ComponentClassification.GSThmB.OddQuot.not_two_dvd_card_ker (H := J)
   rcases hs' with hPSL | hPSU | hPSp | hPOm | hE7shape

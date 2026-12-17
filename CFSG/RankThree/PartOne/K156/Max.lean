@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K156.Gen
 public import CFSG.RankThree.PartOne.S15K.LayerData
+import CFSG.RankThree.PartOne.S12.RowFacts
 
 public section
 
@@ -41,7 +42,7 @@ theorem node156_of_E_eq_A
     obtain ⟨f, hf1, hpf, hm⟩ := hL3
     obtain ⟨hclos, r, hr1, hr12, -, hweyl, -, -⟩ := hF'.three
     obtain ⟨s, hs, s', hs', hne⟩ := exists_noncommuting_of_closure hclos
-      (nonabelian_of_rowWeylIso hr1 hr12 hweyl)
+      (rowWeylIso_nonabelian hr1 hr12 hweyl)
     exact row1_le_of_ne hGA h' hF' hEB hpf hf1 hm hs.1 hs.2 hs'.1 hs'.2
       (fun hss => hne (by rw [hss]))
   ·

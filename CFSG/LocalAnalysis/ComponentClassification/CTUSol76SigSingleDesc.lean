@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleFam
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -138,29 +140,6 @@ theorem map_subgroupOf_normal {x : Q} {S : Subgroup Q}
   refine ⟨q * s' * q⁻¹, (mem_normalizer_iff.mp hqN s').mp hs', ?_⟩
   simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
 
-omit [Finite Q] in
-theorem isSubnormal_subgroupOf_of_normal {G : Type*} [Group G] {L C₀ D : Subgroup G}
-    (hLC : L ≤ C₀) (hCD : C₀ ≤ D) (hL : (L.subgroupOf C₀).IsSubnormal)
-    (hN : (C₀.subgroupOf D).Normal) : (L.subgroupOf D).IsSubnormal := by
-  have hLD : L.subgroupOf D ≤ C₀.subgroupOf D := fun _ hx => hLC hx
-  refine Subgroup.IsSubnormal.trans hLD ?_ hN.isSubnormal
-  have h2 := hL.map (f := (subgroupOfEquivOfLe hCD).symm.toMonoidHom)
-    (subgroupOfEquivOfLe hCD).symm.surjective
-  convert h2 using 1
-  ext ⟨⟨y, hyD⟩, hyC⟩
-  constructor
-  · intro hy
-    refine ⟨⟨y, hyC⟩, ?_, ?_⟩
-    · simpa [mem_subgroupOf] using hy
-    · rfl
-  · rintro ⟨z, hz, hzy⟩
-    have hzy' : (z : G) = y := by
-      have := congrArg (fun w : ↥(C₀.subgroupOf D) => ((w : ↥D) : G)) hzy
-      simpa using this
-    simp only [mem_subgroupOf] at hz ⊢
-    rw [← hzy']
-    exact hz
-
 theorem isTwoComponentIn_map_center (hO : pPrimeCore 2 Q = ⊥) {x : Q} {P : Subgroup Q}
     (hP : IsTwoComponentIn P (centralizer ({x} : Set Q))) :
     IsTwoComponentIn (P.map (QuotientGroup.mk' (center Q)))
@@ -232,17 +211,6 @@ theorem oddCoverAt_map (hO : pPrimeCore 2 Q = ⊥) {X Y : Subgroup Q} (hXZ : X �
     (Subgroup.card_map_dvd _ _)
 
 omit [Finite Q] in
-theorem injective_subgroupMap_mk {X : Subgroup Q} (hXZ : X ⊓ center Q = ⊥) :
-    Function.Injective ((QuotientGroup.mk' (center Q)).subgroupMap X) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have h1 : QuotientGroup.mk' (center Q) (a : Q) = 1 := congrArg Subtype.val ha
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  have ha' : (a : Q) ∈ X ⊓ center Q := ⟨a.2, h1⟩
-  rw [hXZ, mem_bot] at ha'
-  exact Subtype.ext ha'
-
-omit [Finite Q] in
 theorem isQuasisimple_map_mk {X : Subgroup Q} (hXZ : X ⊓ center Q = ⊥)
     (hXq : IsQuasisimple (↥X ⧸ pPrimeCore 2 ↥X)) :
     IsQuasisimple (↥(X.map (QuotientGroup.mk' (center Q))) ⧸
@@ -251,7 +219,7 @@ theorem isQuasisimple_map_mk {X : Subgroup Q} (hXZ : X ⊓ center Q = ⊥)
     MulEquiv.ofBijective _ ⟨injective_subgroupMap_mk hXZ,
       (QuotientGroup.mk' (center Q)).subgroupMap_surjective X⟩
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).symm
+    (Open.IsQuasisimple.of_mulEquiv (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).symm
       (CatalogueBAlternating.quasisimple_iff_native.mp hXq))
 
 theorem pRank_le_pRank_map_mk {X : Subgroup Q} (hXZ : X ⊓ center Q = ⊥) :

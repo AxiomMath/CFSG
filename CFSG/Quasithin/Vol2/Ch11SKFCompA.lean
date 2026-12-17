@@ -9,16 +9,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecS.KF
 
 open Subgroup
 
-theorem gwQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.GorensteinWalter.IsQuasisimple A) : CFSG.GorensteinWalter.IsQuasisimple B := by
-  obtain ⟨hnt, hcomm, hsimp⟩ := h
-  have hc : (center A).map (e : A →* B) = center B := Subgroup.map_center_eq e
-  let e' : A ⧸ center A ≃* B ⧸ center B := QuotientGroup.congr _ _ e hc
-  refine ⟨e.symm.toEquiv.nontrivial, ?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hcomm ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator,
-    hcomm]
-
 variable {G : Type} [Group G]
 
 theorem isComponentOf_map_conj {H J : Subgroup G}
@@ -50,15 +40,6 @@ theorem mul_comm_of_ne [Finite G] {H K K' : Subgroup G}
   rw [h, Subgroup.mem_bot] at hmem
   calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
     _ = b * a := by rw [hmem, one_mul]
-
-theorem two_dvd_card_of_gwQuasisimple {Q : Type*} [Group Q] [Finite Q]
-    (h : CFSG.GorensteinWalter.IsQuasisimple Q) : 2 ∣ Nat.card Q := by
-  obtain ⟨hnt, hcomm, -⟩ := h
-  have : Group.IsPerfect Q := Group.isPerfect_def.mpr hcomm
-  by_contra hodd
-  have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard (G := Q)
-    (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
-  exact Group.IsPerfect.not_isSolvable Q hsolv
 
 theorem exists_odd_prime_dvd_card {Q : Type*} [Group Q] [Finite Q] [Nontrivial Q]
     [Group.IsPerfect Q] : ∃ p, p.Prime ∧ p ≠ 2 ∧ p ∣ Nat.card Q := by

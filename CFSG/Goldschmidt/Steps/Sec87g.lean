@@ -4,6 +4,9 @@ import CFSG.Goldschmidt.Steps.Sec84b
 import CFSG.Goldschmidt.Steps.Sec85a
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.StrongClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +20,7 @@ omit [Finite G] in
 theorem conjSub_le_and_le_normalizer [Finite G] {D K : Subgroup G} {g : G} (hKD : K ≤ D)
     (hDK : D ≤ Subgroup.normalizer (K : Set G)) (hg : g ∈ Subgroup.normalizer (D : Set G)) :
     conjSub g K ≤ D ∧ D ≤ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) := by
-  refine ⟨fun z hz => ?_, fun y hy => mem_normalizer_of_conj_le fun z hz => ?_⟩
+  refine ⟨fun z hz => ?_, fun y hy => uc611_fus_mem_normalizer_of_conj_le fun z hz => ?_⟩
   · have h1 := hKD (mem_conjSub.mp hz)
     simpa [mul_assoc] using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) _).mp h1
   · rw [mem_conjSub] at hz ⊢
@@ -33,7 +36,7 @@ theorem inf_eq_bot_of_involutions [Finite G] {K K' : Subgroup G} (hK : IsPGroup 
     (hc : ∀ k ∈ K, k ^ 2 = 1 → k = 1 ∨ k = c) (hc' : ∀ k ∈ K', k ^ 2 = 1 → k = 1 ∨ k = c')
     (hcc : c ≠ c') : K ⊓ K' = ⊥ := by
   by_contra hne
-  obtain ⟨t, ⟨htK, htK'⟩, ht1, ht2⟩ := exists_involution (hK.to_le inf_le_left) hne
+  obtain ⟨t, ⟨htK, htK'⟩, ht1, ht2⟩ := exists_involution_of_ne_bot (hK.to_le inf_le_left) hne
   exact hcc (((hc t htK ht2).resolve_left ht1).symm.trans ((hc' t htK' ht2).resolve_left ht1))
 
 omit [Finite G] in

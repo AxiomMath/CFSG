@@ -7,7 +7,6 @@ public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 import CFSG.Perm.OrbitTree
 import all CFSG.Blueprint.NativeSporadic
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -97,7 +96,7 @@ theorem vOrbitOK_facts {d n : ℕ} {cA cB : Array ℕ} {O : VOrbit}
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, fun i hi => ?_⟩
-  have := (allIn_eq_true.1 h4) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
   obtain ⟨⟨⟨⟨⟨h5, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := this
   exact ⟨h5, h6, h7, h8, h9, h10⟩
@@ -113,7 +112,7 @@ theorem treeOK_arith {n r : ℕ} {T : Tree} {letters : Array Table} {lv : Array 
   simp only [Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨hm, h0⟩, hall⟩ := h
   refine ⟨hm, h0, fun k hk => ?_⟩
-  have := (allIn_eq_true.1 hall) k (Nat.zero_le _) hk
+  have := (KS.PK.mth_allIn_iff.1 hall) k (Nat.zero_le _) hk
   simp only [Perm.Native.treeAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
     Array.all_eq_true, Bool.or_eq_true, Array.contains_iff_mem] at this
   obtain ⟨⟨⟨hlt, hpos⟩, hcl⟩, hpar⟩ := this
@@ -353,3 +352,21 @@ theorem range_co1Act (v : Vec24) :
     exact ⟨g, by show co1Act g v = h • v; rw [smul_eq_mulVec, ← hg]; rfl⟩
 
 end CFSG.Sporadic.Co1.Module
+
+end
+
+namespace CFSG.KC.Co1Orb
+open CFSG.Sporadic.Co1.Module
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem toVecD_surj24 (w : Vec24) : ∃ x < 2 ^ 24, toVecD 24 x = w := by
+  refine ⟨ofBits 24 fun j => if h : j < 24 then decide (w ⟨j, h⟩ = 1) else false,
+    ofBits_lt 24 _, ?_⟩
+  funext j
+  rw [toVecD_ofBits]
+  simp only [j.isLt, dite_true]
+  have hz : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
+  rcases hz (w j) with h | h <;> simp [h]
+
+end CFSG.KC.Co1Orb

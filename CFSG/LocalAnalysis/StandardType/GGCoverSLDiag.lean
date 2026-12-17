@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSLPSL
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkFieldFix
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB Matrix CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private theorem scalar_mul_eq_smul_mat {d : ℕ} {K : Type} [Field K] (c : K)
-    (M : Matrix (Fin d) (Fin d) K) : Matrix.scalar (Fin d) c * M = c • M := by
-  ext i j
-  rw [Matrix.scalar_apply, Matrix.mul_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro b _ hb; simp [Matrix.diagonal_apply_ne _ (Ne.symm hb)]
-  · intro h; exact absurd (Finset.mem_univ i) h
 
 private theorem toGL_injective {d : ℕ} {K : Type} [Field K] :
     Function.Injective (fun u : SpecialLinearGroup (Fin d) K => SpecialLinearGroup.toGL u) := by
@@ -59,15 +51,6 @@ private theorem toGL_wSL {d : ℕ} {K : Type} [Field K] (D : GL (Fin d) K) (σ :
     SpecialLinearGroup.toGL (wSL D σ x) =
       D * Matrix.GeneralLinearGroup.map σ.toRingHom (SpecialLinearGroup.toGL x) * D⁻¹ :=
   toGL_slOfDetOne _ _
-
-private theorem toGL_slConjugation {d : ℕ} {K : Type} [Field K] (D : GL (Fin d) K)
-    (x : SpecialLinearGroup (Fin d) K) :
-    SpecialLinearGroup.toGL
-        (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K D x) =
-      D * SpecialLinearGroup.toGL x * D⁻¹ := by
-  apply Units.ext
-  rw [SpecialLinearGroup.coe_GL_coe_matrix, coe_slConjugation, Units.val_mul, Units.val_mul,
-    SpecialLinearGroup.coe_GL_coe_matrix]
 
 private theorem conj_scalar_mul {G : Type} [Group G] (s : G)
     (hs : ∀ N : G, s * N = N * s) (A : G) : s * A * s⁻¹ = A := by
@@ -197,8 +180,8 @@ theorem exists_rho_commute_diag_SL {d p : ℕ} {K : Type} [Field K] [Finite K] (
       SpecialLinearGroup.toGL
         (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K E (wSL D σ x))
     rw [toGL_wSL D σ (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K E x),
-      toGL_slConjugation E (wSL D σ x), toGL_wSL D σ x]
-    rw [toGL_slConjugation E x]
+      LinUnitL.toGL_slConjugation E (wSL D σ x), toGL_wSL D σ x]
+    rw [LinUnitL.toGL_slConjugation E x]
     rw [map_mul, map_mul, map_inv, hσE]
     rw [show (s * E) * Matrix.GeneralLinearGroup.map σ.toRingHom (SpecialLinearGroup.toGL x) *
           (s * E)⁻¹ =

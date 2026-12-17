@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.G64Case3Piece
 public import CFSG.Quasithin.Background.G64ProofGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,27 +20,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 section Conj
 
 variable {M : Type*} [Group M]
-
-theorem mem_map_conj {H : Subgroup M} {g x : M} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by simp [mul_assoc]⟩
-
-theorem map_conj_mul (H : Subgroup M) (g h : M) :
-    H.map (MulAut.conj (g * h)).toMonoidHom =
-      (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (H : Subgroup M) : H.map (MulAut.conj (1 : M)).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj]
-  simp
 
 theorem map_conj_le {H L : Subgroup M} {g : M} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ L) :
     H.map (MulAut.conj g).toMonoidHom ≤ L := by
@@ -48,7 +34,7 @@ theorem le_of_map_conj_le {H L : Subgroup M} {g : M}
     (h : H.map (MulAut.conj g).toMonoidHom ≤ L.map (MulAut.conj g).toMonoidHom) : H ≤ L := by
   intro x hx
   have := h ⟨x, hx, rfl⟩
-  rw [mem_map_conj] at this
+  rw [mem_map_conj_iff'] at this
   simpa [mul_assoc] using this
 
 end Conj
@@ -100,13 +86,13 @@ theorem map_conj_le_or [Finite V] {G₁ G₂ : Subgroup (MulAut V)} {W₂ : Subg
   have hfixY : ∀ y ∈ E'', ∀ v ∈ Y, y v = v := by
     intro y hy v hv
     have hle : Y ≤ fixV (Subgroup.zpowers y) := by
-      refine G6.commV_closure_le ?_
+      refine FixVLat.commV_closure_le ?_
       intro x hx w
-      rw [fixV_zpowers_iff]
+      rw [mem_fixV_zpowers_iff_apply]
       exact apply_eq_of_commute (hDtr x hx.1) (hcommE x hx y hy).symm
-        (G6.mem_commV_of_mem (Subgroup.mem_zpowers x) w)
-    exact fixV_zpowers_iff.1 (hle hv)
-  have hYW : Y ≤ commV G₁ := G6.commV_mono ((Subgroup.closure_le _).2 fun x hx => hx.2.1)
+        (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers x) w)
+    exact mem_fixV_zpowers_iff_apply.1 (hle hv)
+  have hYW : Y ≤ commV G₁ := H13.Mat.commV_mono_mat ((Subgroup.closure_le _).2 fun x hx => hx.2.1)
   have hYinv : ∀ x ∈ G₁, ∀ y ∈ Y, x y ∈ Y := by
     have hle : G₁ ≤ invSub Y := by
       rw [← hcl, Subgroup.closure_le]
@@ -114,7 +100,7 @@ theorem map_conj_le_or [Finite V] {G₁ G₂ : Subgroup (MulAut V)} {W₂ : Subg
       rcases hD12 _ (hgD d hd) with h | h
       · intro y hy
         have hdH : d ∈ H' := Subgroup.subset_closure (show d ∈ E' from ⟨hd, hd₁, h⟩)
-        exact G6.apply_mem_commV (fun x hx => H'.mul_mem (H'.mul_mem hdH hx) (H'.inv_mem hdH)) hy
+        exact commV_apply_mem_of_normalizes (fun x hx => H'.mul_mem (H'.mul_mem hdH hx) (H'.inv_mem hdH)) hy
       · intro y hy
         rw [hfixY d ⟨hd, hd₁, h⟩ y hy]
         exact hy
@@ -122,7 +108,7 @@ theorem map_conj_le_or [Finite V] {G₁ G₂ : Subgroup (MulAut V)} {W₂ : Subg
   have hYne : Y ≠ ⊥ := by
     intro hbot
     have hle : commV (Subgroup.zpowers e') ≤ Y :=
-      G6.commV_mono (Subgroup.zpowers_le.2
+      H13.Mat.commV_mono_mat (Subgroup.zpowers_le.2
         (Subgroup.subset_closure (show e' ∈ E' from ⟨he'D, he'₁, he'₁'⟩)))
     rw [hbot, le_bot_iff] at hle
     have := hDtr e' he'D
@@ -147,13 +133,13 @@ theorem RedPiece.types {Gi : Subgroup (MulAut V)} (hp : RedPiece Gi (commV Gi) �
   · refine ⟨Or.inl ⟨3, by norm_num, by norm_num, ZMod 2, inferInstance, inferInstance, by simp,
       π, hπ⟩, Or.inr (Or.inl ⟨(MulEquiv.ofBijective π ⟨natSL_injective hπ, hπ.1⟩).symm⟩)⟩
   · refine ⟨Or.inr (Or.inl ⟨5, le_rfl, by norm_num, π, hπ⟩), Or.inr (Or.inr ⟨(MulEquiv.ofBijective
-      π ⟨RealizesVia.injective_of_faithful' (symDn_faithful le_rfl) hπ, hπ.1⟩).symm⟩)⟩
+      π ⟨FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful le_rfl) hπ, hπ.1⟩).symm⟩)⟩
 
 theorem RedPiece.exists_eq_on [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Gi : Subgroup (MulAut V)}
     (hp : RedPiece Gi (commV Gi) ⊥) {d : MulAut V} (hd : d ∈ Gi)
     (htr : Nat.card (commV (Subgroup.zpowers d)) = 2) {g : MulAut V}
     (hg : ∀ x ∈ Gi, g * x * g⁻¹ ∈ Gi) : ∃ k ∈ Gi, ∀ w ∈ commV Gi, g w = k w := by
-  have hgW : ∀ w ∈ commV Gi, g w ∈ commV Gi := fun w hw => G6.apply_mem_commV hg hw
+  have hgW : ∀ w ∈ commV Gi, g w ∈ commV Gi := fun w hw => commV_apply_mem_of_normalizes hg hw
   rcases hp with ⟨π, hπ⟩ | ⟨π, hπ⟩ | ⟨π, hπ⟩
   · obtain ⟨k, hk, hkw⟩ := exists_eq_on_of_natSL hπ hgW
     exact ⟨k, hk, fun w hw => (hkw w hw).symm⟩
@@ -162,7 +148,7 @@ theorem RedPiece.exists_eq_on [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) {Gi : Subg
   · set π' : Perm (Fin 5) →* ↥Gi := π with hπ'def
     have hπ' : (FFModel.symDn 5).RealizesVia Gi (commV Gi) ⊥ π' := hπ
     have hinj : Function.Injective π' :=
-      RealizesVia.injective_of_faithful' (symDn_faithful le_rfl) hπ'
+      FFModel.RealizesVia.injective_of_faithful_on (symDn_faithful le_rfl) hπ'
     set θ : ↥Gi ≃* Perm (Fin 5) := (MulEquiv.ofBijective π' ⟨hinj, hπ'.1⟩).symm with hθ
     have hπθ : ∀ x : ↥Gi, π' (θ x) = x := fun x =>
       (MulEquiv.ofBijective π' ⟨hinj, hπ'.1⟩).apply_symm_apply x
@@ -206,10 +192,6 @@ theorem ne_bot_of_factorList {Gi : Subgroup (MulAut V)} (hf : B56FactorList ↥G
   · obtain ⟨x, hx⟩ := statedSL_ne_bot (n := 3) (by norm_num) F
     exact hx (e.symm.injective (hsub _ _))
 
-theorem commV_sup_le (G₁ G₂ : Subgroup (MulAut V)) :
-    commV (G₁ ⊔ G₂) ≤ commV G₁ ⊔ commV G₂ :=
-  CFSG.Quasithin.FixVLat.commV_sup_le G₁ G₂
-
 theorem case3_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G a)
     (htr : Nat.card (commV (Subgroup.zpowers a)) = 2)
     (hC : B56Case3 (conjClosure (Subgroup.zpowers a) G)) :
@@ -233,24 +215,24 @@ theorem case3_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G a)
   have hKinv₂ : ∀ k ∈ K, ∀ w ∈ W₂, k w ∈ W₂ := fun k hk w hw => hinv₂ ⟨k, hk⟩ w hw
   have hinv₁' : ∀ g ∈ G₁, ∀ w ∈ W₁, g w ∈ W₁ := fun g hg => hKinv₁ g (hG₁K hg)
   have hinv₂' : ∀ g ∈ G₂, ∀ w ∈ W₂, g w ∈ W₂ := fun g hg => hKinv₂ g (hG₂K hg)
-  have hcV₁ : commV G₁ ≤ W₁ := B56Piece.commV_le hp₁
-  have hcV₂ : commV G₂ ≤ W₂ := B56Piece.commV_le hp₂
+  have hcV₁ : commV G₁ ≤ W₁ := InternalSec.commV_le_of_b56Piece hp₁
+  have hcV₂ : commV G₂ ≤ W₂ := InternalSec.commV_le_of_b56Piece hp₂
   have htriv₁₂ : ∀ g ∈ G₁, ∀ w ∈ W₂, g w * w⁻¹ ∈ C := by
     intro g hg w hw
     rw [← hWinf]
-    exact ⟨hcV₁ (G6.mem_commV_of_mem hg w),
+    exact ⟨hcV₁ (AGLEmbeddingD2.GN.mem_commV_gen' hg w),
       W₂.mul_mem (hKinv₂ g (hG₁K hg) w hw) (W₂.inv_mem hw)⟩
   have htriv₂₁ : ∀ g ∈ G₂, ∀ w ∈ W₁, g w * w⁻¹ ∈ C := by
     intro g hg w hw
     rw [← hWinf]
     exact ⟨W₁.mul_mem (hKinv₁ g (hG₂K hg) w hw) (W₁.inv_mem hw),
-      hcV₂ (G6.mem_commV_of_mem hg w)⟩
+      hcV₂ (AGLEmbeddingD2.GN.mem_commV_gen' hg w)⟩
   have hCfix : ∀ k ∈ K, ∀ c ∈ C, k c = c := fun k hk c hc => (mem_fixV.1 hc) k hk
   have hfaith₁ : ∀ {g : MulAut V}, g ∈ G₁ → (∀ w ∈ W₁, g w * w⁻¹ ∈ C) → g = 1 :=
     fun hg ht => B56Piece.faithful hp₁ hinv₁' hCW₁ hg ht
   have hfaith₂ : ∀ {g : MulAut V}, g ∈ G₂ → (∀ w ∈ W₂, g w * w⁻¹ ∈ C) → g = 1 :=
     fun hg ht => B56Piece.faithful hp₂ hinv₂' hCW₂ hg ht
-  have h12n : G₁ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := le_normalizer_of_commute hcomm
+  have h12n : G₁ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := shift_le_normalizer_of_comm hcomm
   have hDsplit : ∀ d ∈ D, d ∈ G₁ ∨ d ∈ G₂ := by
     intro d hd
     have hdK : d ∈ K := transSet_subset G a hd
@@ -320,14 +302,14 @@ theorem case3_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G a)
   have hd₂tr := card_commV_conj htr hd₂D
   have hVle : (⊤ : Subgroup V) ≤ commV G₁ ⊔ commV G₂ := by
     rw [← hKV, ← hsup]
-    exact commV_sup_le G₁ G₂
+    exact commV_sup_le151c G₁ G₂
   have hmc : ∀ {Gi Gj : Subgroup (MulAut V)} {Wi Wj : Subgroup V},
       Wi ⊔ Wj = ⊤ → Wi ⊓ Wj = C → C ≤ Wi → (∀ g ∈ Gi, ∀ w ∈ Wi, g w ∈ Wi) →
       (∀ g ∈ Gi, ∀ w ∈ Wj, g w * w⁻¹ ∈ C) → commV Gj ≤ Wj →
       (⊤ : Subgroup V) ≤ commV Gi ⊔ commV Gj → Wi ≤ modComm Gi Wi ⊔ C := by
     intro Gi Gj Wi Wj hWij hWinf' hCWi hinvi htrivij hcVj hVle'
     have hci : commV Gi ≤ modComm Gi Wi ⊔ C := by
-      rw [G6.commV_le_iff]
+      rw [FixVLat.commV_le_iff]
       intro g hg v
       have hv : v ∈ Wi ⊔ Wj := by rw [hWij]; trivial
       obtain ⟨wi, hwi, wj, hwj, rfl⟩ := Subgroup.mem_sup.1 hv
@@ -490,7 +472,7 @@ theorem conclusion_of_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
     obtain ⟨k₁, hk₁, hgk₁⟩ := RedPiece.exists_eq_on hV2 hr₁ ha₁ htr hn₁
     obtain ⟨k₂, hk₂, hgk₂⟩ := RedPiece.exists_eq_on hV2 hr₂ hd₂ hd₂tr hn₂
     have hk₂W : ∀ w ∈ commV G₂, k₂ w ∈ commV G₂ := fun w hw =>
-      G6.apply_mem_commV (fun x hx => G₂.mul_mem (G₂.mul_mem hk₂ hx) (G₂.inv_mem hk₂)) hw
+      commV_apply_mem_of_normalizes (fun x hx => G₂.mul_mem (G₂.mul_mem hk₂ hx) (G₂.inv_mem hk₂)) hw
     have : g = k₁ * k₂ := by
       ext v
       have hv : v ∈ commV G₁ ⊔ commV G₂ := by rw [hW]; trivial
@@ -499,10 +481,10 @@ theorem conclusion_of_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
         map_mul, hfix₁₂ k₁ hk₁ _ (hk₂W w₂ hw₂)]
     rw [this]
     exact K.mul_mem (hG₁K hk₁) (hG₂K hk₂)
-  have h12n : G₁ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := le_normalizer_of_commute hcomm
+  have h12n : G₁ ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := shift_le_normalizer_of_comm hcomm
   have hg₀sq : g₀ * g₀ ∈ K := by
     refine hN _ (G.mul_mem hg₀G hg₀G) ?_
-    rw [map_conj_mul, hg₀, hg₀']
+    rw [map_conj_mul_eq, hg₀, hg₀']
   obtain ⟨k₀, hk₀, k₁, hk₁, hk₀₁⟩ := mem_sup_of_normalizer h12n (hsup ▸ hg₀sq)
   have hgk₀ : g₀ * k₀ * g₀⁻¹ ∈ G₂ := by rw [← hg₀]; exact ⟨k₀, hk₀, rfl⟩
   have hgk₁ : g₀ * k₁ * g₀⁻¹ ∈ G₁ := by rw [← hg₀']; exact ⟨k₁, hk₁, rfl⟩
@@ -513,7 +495,7 @@ theorem conclusion_of_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
       _ = g₀ * (g₀ * g₀) * g₀⁻¹ := by rw [hk₀₁]
       _ = g₀ * g₀ := by group
       _ = k₀ * k₁ := hk₀₁
-  obtain ⟨e1, -⟩ := G6.eq_of_mul_eq_mul_of_disjoint (disjoint_iff.2 hinf) hgk₁ hk₀ hgk₀ hk₁ hprod
+  obtain ⟨e1, -⟩ := wreath_uniq (disjoint_iff.2 hinf) hgk₁ hk₀ hgk₀ hk₁ hprod
   set t := g₀ * k₀⁻¹ with ht
   have hk₀K : k₀ ∈ K := hG₁K hk₀
   have htG : t ∈ G := G.mul_mem hg₀G (G.inv_mem (hKG hk₀K))
@@ -532,16 +514,16 @@ theorem conclusion_of_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
   have hk₀G₁ : G₁.map (MulAut.conj k₀⁻¹).toMonoidHom = G₁ :=
     Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer (G₁.inv_mem hk₀))
   have ht₀ : G₁.map (MulAut.conj t).toMonoidHom = G₂ := by
-    rw [ht, map_conj_mul, hk₀G₁, hg₀]
+    rw [ht, map_conj_mul_eq, hk₀G₁, hg₀]
   have ht1 : t ≠ 1 := by
     intro h1
-    rw [h1, map_conj_one] at ht₀
+    rw [h1, map_conj_one'] at ht₀
     exact hbot₂₁ ht₀.le
   have hGt : G = K ⊔ Subgroup.zpowers t := by
     refine le_antisymm (fun g hg => ?_) (sup_le hKG (Subgroup.zpowers_le.2 htG))
     rcases hperm g hg with ⟨h1, -⟩ | ⟨-, h2⟩
     · exact Subgroup.mem_sup_left (hN g hg h1)
-    · have hgt : g * t ∈ K := hN _ (G.mul_mem hg htG) (by rw [map_conj_mul, ht₀, h2])
+    · have hgt : g * t ∈ K := hN _ (G.mul_mem hg htG) (by rw [map_conj_mul_eq, ht₀, h2])
       have : g = (g * t) * t⁻¹ := by group
       rw [this]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hgt)
@@ -561,7 +543,7 @@ theorem conclusion_of_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
     have hKt : t ∉ K := by
       intro htK
       have : G₁.map (MulAut.conj t).toMonoidHom = G₁ :=
-        Subgroup.mem_normalizer_iff_map_conj_eq.1 ((hsup ▸ sup_le_normalizer_left hcomm) htK)
+        Subgroup.mem_normalizer_iff_map_conj_eq.1 ((hsup ▸ sup_le_normalizer_of_commute hcomm) htK)
       rw [ht₀] at this
       exact hbot₂₁ this.ge
     have hdvd : K.relIndex G ∣ 2 := by
@@ -569,7 +551,7 @@ theorem conclusion_of_split [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (h : Hyp61 G
       refine ⟨t, htG, fun b hb => ?_⟩
       rcases hperm b hb with ⟨h1, -⟩ | ⟨-, h2⟩
       · exact Or.inr (hN b hb h1)
-      · exact Or.inl (hN _ (G.mul_mem hb htG) (by rw [map_conj_mul, ht₀, h2]))
+      · exact Or.inl (hN _ (G.mul_mem hb htG) (by rw [map_conj_mul_eq, ht₀, h2]))
     have hne1 : K.relIndex G ≠ 1 := fun h1 => hKt (Subgroup.relIndex_eq_one.1 h1 htG)
     have h2 : K.relIndex G = 2 := ((Nat.dvd_prime Nat.prime_two).1 hdvd).resolve_left hne1
     have hmul := Subgroup.relIndex_mul_relIndex T K G hTK hKG

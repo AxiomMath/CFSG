@@ -416,7 +416,7 @@ private theorem commutator_mem_Z_of_pCoreOf_conj {D : Data G} {Ch : Choice2011 G
     have hmem : (MulAut.conj g⁻¹) u ∈ (CFSG.Open.pCoreOf 2 c.K).map
         (MulAut.conj g⁻¹).toMonoidHom := Subgroup.mem_map_of_mem _ hu
     have hKmap : c.K.map (MulAut.conj g⁻¹).toMonoidHom = c.K := by
-      have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+      have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
       have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (F.h12 F.h1930 c)
       exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (hMN (D.M.inv_mem hg))
@@ -469,7 +469,7 @@ theorem SL3Facts.commutator_mem_Z_of_pCoreOf {D : Data G} {Ch : Choice2011 G}
 
 private theorem K_conj_mem {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
     (F : c.SL3Facts) {k g : G} (hk : k ∈ c.K) (hg : g ∈ D.M) : g * k * g⁻¹ ∈ c.K := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (F.h12 F.h1930 c)
   exact (Subgroup.mem_normalizer_iff.mp (hMN hg) k).mp hk
@@ -478,7 +478,7 @@ private theorem pCoreOf_conj_mem {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D
     (F : c.SL3Facts) {k g : G} (hk : k ∈ CFSG.Open.pCoreOf 2 c.K) (hg : g ∈ D.M) :
     g * k * g⁻¹ ∈ CFSG.Open.pCoreOf 2 c.K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hMN : D.M ≤ Subgroup.normalizer (c.K : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKM).mp (F.h12 F.h1930 c)
   have hKmap : c.K.map (MulAut.conj g).toMonoidHom = c.K :=
@@ -531,7 +531,7 @@ private theorem mem_Ztil_of_commutator_mem_V {D : Data G} {Ch : Choice2011 G}
         ((c.phiL F.hV e : MulAut (c.toCtx23L.W F.hV))
           (mkTil (⊥ : Subgroup G) c.V F.hV (IntMod.mk F.hV ⟨v, hv⟩))) ∈
       c.toCtx23L.Ztil F.hV := by
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hcommZ : ⁅v⁻¹, (e : G)⁆ ∈ D.Z := by
     have hv' : v⁻¹ * ⁅(e : G), v⁆ * v = ⁅(e : G), v⁆ := by
       have hcv : v⁻¹ * ⁅(e : G), v⁆ = ⁅(e : G), v⁆ * v⁻¹ :=
@@ -651,7 +651,7 @@ theorem SL3Facts.mem_Z_of_commutator_mem {D : Data G} {Ch : Choice2011 G}
     ∀ x ∈ c.E, ⁅k, x⁆ ∈ D.Z → x ∈ D.Z := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hkM : k ∈ D.M := hKM hk
   have hZM : D.M ≤ Subgroup.normalizer (D.Z : Set G) := by
     rw [F.normalizer_Z_eq]
@@ -663,7 +663,7 @@ theorem SL3Facts.mem_Z_of_commutator_mem {D : Data G} {Ch : Choice2011 G}
     rw [hEeq]
     exact (iSup_range (f := f) (g := fun A : Subgroup G => A)).symm
   have hZB : D.Z ≤ c.E :=
-    (uc22p22v_le_conjClosure c.N D.Z).trans (uc22p22v_le_conjClosure D.M c.V)
+    (InS3.Campbell340.le_conjClosure_self c.N D.Z).trans (InS3.Campbell340.le_conjClosure_self D.M c.V)
   have hdV : k ∈ Subgroup.normalizer (D.Z : Set G) := by
     rw [F.normalizer_Z_eq]
     exact hkM
@@ -765,7 +765,7 @@ private theorem map_E_invariant {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D 
     ∀ k ∈ (c.K.subgroupOf c.L).map (c.phiL F.hV),
       ∀ x ∈ (c.E.subgroupOf c.L).map (c.phiL F.hV),
         k * x * k⁻¹ ∈ (c.E.subgroupOf c.L).map (c.phiL F.hV) := by
-  have hKM : c.K ≤ D.M := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  have hKM : c.K ≤ D.M := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   have hEL : c.E ≤ c.L :=
     (le_pCoreOf_parts c F.h1930 F.h4 F.h12 F.hN8 F.hker).1.trans
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 c.K).trans c.K_le_L)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroLayerSylow
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalD1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,12 +40,6 @@ theorem commutator_mem_of_mul_self_mem_D4 {G : Type*} [Group G] {X N : Subgroup 
 section Normalizers
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem mem_normalizer_inf_D4 {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  mem_normalizer_fintype fun x hx => Subgroup.mem_inf.2
-    ⟨(mem_normalizer_iff.1 hA x).1 (Subgroup.mem_inf.1 hx).1,
-      (mem_normalizer_iff.1 hB x).1 (Subgroup.mem_inf.1 hx).2⟩
 
 theorem mem_normalizer_centralizer_D4 {A : Subgroup G} {g : G}
     (hg : g ∈ normalizer (A : Set G)) :
@@ -85,10 +83,10 @@ theorem center_sup_center_D4 {X P : Subgroup G} (hPX : P ≤ X)
       rwa [mul_inv_cancel_right] at this
     have hpZ : p ∈ X ⊓ centralizer (X : Set G) :=
       hP (Subgroup.mem_inf.2 ⟨hp, mem_centralizer_iff.2 fun y hy =>
-        mem_centralizer_iff.1 hpc y (mem_sup_left hy)⟩)
+        mem_centralizer_iff.1 hpc y (Subgroup.mem_sup_left hy)⟩)
     exact mul_mem hpZ hw
   · intro z hz
-    refine Subgroup.mem_inf.2 ⟨mem_sup_right hz, mem_centralizer_iff.2 fun y hy => ?_⟩
+    refine Subgroup.mem_inf.2 ⟨Subgroup.mem_sup_right hz, mem_centralizer_iff.2 fun y hy => ?_⟩
     exact mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 y (hQX hy)
 
 end Normalizers
@@ -144,11 +142,11 @@ theorem D_le_sup_conj_W : d.D ≤ d.W ⊔ d.W.map (MulAut.conj d.u).toMonoidHom 
   show d.U₂ ⊔ (d.U₃ ⊔ d.W) ≤ _
   refine sup_le ?_ (sup_le ?_ le_sup_left)
   · rintro _ ⟨a, rfl⟩
-    exact mem_sup_right (d.u_x₅ a ▸ hW' _ (d.x₅_mem_W a))
+    exact Subgroup.mem_sup_right (d.u_x₅ a ▸ hW' _ (d.x₅_mem_W a))
   · rintro _ ⟨a, rfl⟩
     have e := d.u_conj_x₄_eq_x₃ a
     rw [d.u_inv] at e
-    exact mem_sup_right (e ▸ hW' _ (d.x₄_mem_W a))
+    exact Subgroup.mem_sup_right (e ▸ hW' _ (d.x₄_mem_W a))
 
 theorem torus_one_conj_x₄ {m : d.Γˣ} (hm : d.nmUnits m = 1) (a : d.Γ) :
     d.torus (1, m) * d.x₄ a * (d.torus (1, m))⁻¹ = d.x₄ ((m : d.Γ)⁻¹ * a) := by
@@ -170,11 +168,6 @@ namespace Setup
 
 section Inclusions
 
-omit [Finite G] in
-theorem coe_mem_normalizer_map {E : Subgroup L} {l : L} (hl : l ∈ normalizer (E : Set L)) :
-    (l : G) ∈ normalizer ((E.map L.subtype : Subgroup G) : Set G) :=
-  map_le_normalizer_map ((zpowers_le).2 hl) ⟨l, mem_zpowers l, rfl⟩
-
 theorem t_mem_normalizer_map_D1 (h : Setup G L f t) (E : Subgroup L) :
     t ∈ normalizer ((E.map L.subtype : Subgroup G) : Set G) :=
   mem_normalizer_fintype fun x hx => by
@@ -191,7 +184,7 @@ theorem map_inf_centralizer_map {E N : Subgroup L} (hE : E ⊓ centralizer (E : 
     exact ⟨p, Subgroup.mem_inf.2 ⟨hp, mem_centralizer_of_coe_mem hpc⟩, rfl⟩
   · rintro _ ⟨p, hp, rfl⟩
     exact Subgroup.mem_inf.2 ⟨⟨p, (Subgroup.mem_inf.1 hp).1, rfl⟩,
-      coe_mem_centralizer_of_mem (Subgroup.mem_inf.1 hp).2⟩
+      coe_mem_centralizer_map (Subgroup.mem_inf.1 hp).2⟩
 
 omit [Finite G] in
 theorem mul_self_eq_one_of_mem_V_map {q : ℕ} (d : TrialityD4Data L q) {v : G}
@@ -206,7 +199,7 @@ theorem yamadaC₁_le_normalizer_D_D1 (h : Setup G L f t) (d : TrialityD4Data L 
   (yamadaC₁_le d t).trans (h.yamada_5_3_1_all d).2.2.1
 
 theorem t_mem_yamadaC₁_D1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) : t ∈ yamadaC₁ d t :=
-  h.tD_le_yamadaC₁ d (mem_sup_right (mem_zpowers t))
+  h.tD_le_yamadaC₁ d (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem D_map_le_yamadaC₁ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     d.D.map L.subtype ≤ yamadaC₁ d t :=
@@ -333,7 +326,7 @@ theorem t_not_mem_yamadaD₁ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
 
 theorem t_mem_normalizer_yamadaD₁_D1 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     t ∈ normalizer (yamadaD₁ d t : Set G) :=
-  mem_normalizer_sup (mem_normalizer_inf_D4 (le_normalizer (h.t_mem_yamadaC₁_D1 d))
+  conj_sup_mem (mem_normalizer_inf_D4 (le_normalizer (h.t_mem_yamadaC₁_D1 d))
     (le_normalizer_jZeroLayer d (h.t_mem_centralizer_J₀ d))) (h.t_mem_normalizer_map_D1 d.D)
 
 theorem card_yamadaD₁_mul (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) (hlay : h.LayerHyp d) :
@@ -389,7 +382,7 @@ theorem map_normalizer_V_le_normalizer_yamadaD₁ (h : Setup G L f t)
   have hNC : ∀ l : L, l ∈ normalizer (d.V : Set L) →
       (l : G) ∈ normalizer ((yamadaC₁ d t : Subgroup G) : Set G) := fun l hl =>
     le_normalizer_yamadaC₁ d t (h.centralizer_inf_normalizer_V_le d
-      (Subgroup.mem_inf.2 ⟨h.L_le_centralizer l.2, coe_mem_normalizer_map hl⟩))
+      (Subgroup.mem_inf.2 ⟨h.L_le_centralizer l.2, Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hl⟩))
   have hS : d.S ≤ K := by
     intro s hs
     show (s : G) ∈ normalizer (yamadaD₁ d t : Set G)
@@ -402,14 +395,14 @@ theorem map_normalizer_V_le_normalizer_yamadaD₁ (h : Setup G L f t)
   have hJ : d.J ≤ K := by
     intro j hj
     show (j : G) ∈ normalizer (yamadaD₁ d t : Set G)
-    exact mem_normalizer_sup (mem_normalizer_inf_D4 (hNC j (d.J_le_normalizer_V hj))
+    exact conj_sup_mem (mem_normalizer_inf_D4 (hNC j (d.J_le_normalizer_V hj))
       (le_normalizer_jZeroLayer d (J_map_le_centralizer_J₀ d ⟨j, hj, rfl⟩)))
-      (coe_mem_normalizer_map (d.J_le_normalizer_D hj))
+      (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (d.J_le_normalizer_D hj))
   have hu : d.u ∈ K := by
     show (d.u : G) ∈ normalizer (yamadaD₁ d t : Set G)
-    exact mem_normalizer_sup (mem_normalizer_inf_D4 (hNC d.u d.u_mem_normalizer_V)
-      (normalizer_le_normalizer_jZeroLayer d (coe_mem_normalizer_map d.u_mem_normalizer_J₀)))
-      (coe_mem_normalizer_map d.u_mem_normalizer_D)
+    exact conj_sup_mem (mem_normalizer_inf_D4 (hNC d.u d.u_mem_normalizer_V)
+      (normalizer_le_normalizer_jZeroLayer d (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map d.u_mem_normalizer_J₀)))
+      (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map d.u_mem_normalizer_D)
   rintro _ ⟨g, hg, rfl⟩
   show g ∈ K
   rcases d.normalizer_V_cases hg with hB | ⟨x, hx, j, hj, y, hy, rfl⟩
@@ -615,7 +608,7 @@ theorem yamadaV₁_eq_center (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
         centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) : Subgroup G) : Set G) :=
       mem_normalizer_inf_D4 (h.map_normalizer_V_le_normalizer_yamadaD₁ d
         ⟨d.u, d.u_mem_normalizer_V, rfl⟩)
-        (mem_normalizer_centralizer_D4 (coe_mem_normalizer_map d.u_mem_normalizer_J₀))
+        (mem_normalizer_centralizer_D4 (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map d.u_mem_normalizer_J₀))
     have huZ := mem_normalizer_inf_D4 huQ (mem_normalizer_centralizer_D4 huQ)
     rw [hcen] at huZ
     exact fun z hz => (mem_normalizer_iff''.1 huZ z).1 hz
@@ -744,7 +737,7 @@ theorem yamadaV₁_le_yamadaL₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ 
     refine ⟨s', ?_, rfl⟩
     rw [← d.S_inf_centralizer_Y]
     exact Subgroup.mem_inf.2 ⟨hs', mem_centralizer_of_coe_mem hsY⟩
-  exact mul_mem hl (h.tM_le_yamadaL₂ d (mem_sup_left hsM))
+  exact mul_mem hl (h.tM_le_yamadaL₂ d (Subgroup.mem_sup_left hsM))
 
 theorem exists_isSylowOf_jZeroLayer_yamadaD₁ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
     (hlay : h.LayerHyp d) :

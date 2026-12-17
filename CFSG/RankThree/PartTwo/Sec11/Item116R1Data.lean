@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Quot
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3KFact
 public import CFSG.RankThree.PartTwo.Sec11.Item116EiiO
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,14 +19,6 @@ noncomputable def thetaImage (a : G) (Y' : Subgroup G) :
       aschbacherSolvableCore 3 ↥(Subgroup.centralizer ({a} : Set G))) :=
   (Y'.subgroupOf (Subgroup.centralizer ({a} : Set G))).map
     (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥(Subgroup.centralizer ({a} : Set G))))
-
-omit [Finite G] in
-theorem ad1_le_centralizer_of_mem {a : G} {Y : Subgroup G} (hY : Y ∈ thetaComponentsAt 3 a) :
-    Y ≤ Subgroup.centralizer ({a} : Set G) := by
-  obtain ⟨L, -, rfl⟩ := hY
-  rintro x hx
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
-  exact y.2
 
 theorem ad1_inSubgroup_theta_eq {C Y : Subgroup G} (hYC : Y ≤ C) :
     inSubgroup (aschbacherSolvableCore 3) Y =
@@ -98,10 +92,10 @@ theorem thetaImage_injective {a : G} {Y₁ Y₂ : Subgroup G} (h₁ : Y₁ ∈ t
       (subgroupOf_mem_thetaComponents h₂) h
   calc Y₁ = (Y₁.subgroupOf (Subgroup.centralizer ({a} : Set G))).map
         (Subgroup.centralizer ({a} : Set G)).subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le (ad1_le_centralizer_of_mem h₁)).symm
+          (Subgroup.map_subgroupOf_eq_of_le (Sec14.le_centralizer_of_mem_thetaComponentsAt h₁)).symm
     _ = (Y₂.subgroupOf (Subgroup.centralizer ({a} : Set G))).map
         (Subgroup.centralizer ({a} : Set G)).subtype := by rw [hL]
-    _ = Y₂ := Subgroup.map_subgroupOf_eq_of_le (ad1_le_centralizer_of_mem h₂)
+    _ = Y₂ := Subgroup.map_subgroupOf_eq_of_le (Sec14.le_centralizer_of_mem_thetaComponentsAt h₂)
 
 theorem thetaImage_eq_map_of_eq_sup {a : G} {Y' K : Subgroup G} (hY' : Y' ∈ thetaComponentsAt 3 a)
     (_hKY : K ≤ Y') (hKa : K ≤ Subgroup.centralizer ({a} : Set G))
@@ -110,7 +104,7 @@ theorem thetaImage_eq_map_of_eq_sup {a : G} {Y' K : Subgroup G} (hY' : Y' ∈ th
       (K.subgroupOf (Subgroup.centralizer ({a} : Set G))).map
         (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥(Subgroup.centralizer ({a} : Set G)))) := by
   unfold thetaImage
-  exact ad1_image_eq_aux (ad1_le_centralizer_of_mem hY') hKa
+  exact ad1_image_eq_aux (Sec14.le_centralizer_of_mem_thetaComponentsAt hY') hKa
     (subgroupOf_mem_thetaComponents hY') hsup
 
 end CFSG.RankThree.PartTwo.Sec11
@@ -220,7 +214,7 @@ theorem aComponentData (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Sec4.Item4
       h.not_mem_zpowers hD8 n hnW hnc hnd hna
   have hYnL : Y.map (MulAut.conj n).toMonoidHom ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, TheoremO.thetaComponentsAt_eq_of_zpowers_eq
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna' hna1)] at h1
   have hYK : Y = sec11K L a ⊔ inSubgroup (aschbacherSolvableCore 3) Y :=
     hP2c G A c L a R Y hs d h.inf_eq_zpowers h.normalizer_le h.isIrreducibleOn h.isSylowOf_top
@@ -230,9 +224,9 @@ theorem aComponentData (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Sec4.Item4
     (Subgroup.map_subtype_le _).trans inf_le_right
   have hnC : n ∈ Subgroup.normalizer
       ((Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-    refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-    rw [map_centralizer_singleton, MulAut.conj_apply]
-    exact TheoremO.centralizer_eq_of_zpowers_eq
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
+    exact centralizer_singleton_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna' hna1)
   set Kn : Subgroup G := (sec11K L a).map (MulAut.conj n).toMonoidHom with hKn
   have hKnY : Kn ≤ Y.map (MulAut.conj n).toMonoidHom := Subgroup.map_mono hKY

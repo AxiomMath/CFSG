@@ -132,7 +132,7 @@ theorem Sec5Hyp.eq_V_or_mem_fSet_or_eq_commutator (hS : Sec5Hyp M V)
   · exact Or.inl hXV
   right
   obtain ⟨x₁, hx₁X, hx₁V⟩ :=
-    _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hVX (fun h => hXV h.symm))
+    _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hVX (fun h => hXV h.symm))
   obtain ⟨A₁, hA₁, hx₁A₁, hA₁X⟩ := hX x₁ hx₁X hx₁V
   by_cases hA₁eq : A₁ = X
   · exact Or.inl (hA₁eq ▸ hA₁)
@@ -140,7 +140,7 @@ theorem Sec5Hyp.eq_V_or_mem_fSet_or_eq_commutator (hS : Sec5Hyp M V)
     obtain ⟨-, -, U₀, -, x₀, -, hEq⟩ := hA₁
     rw [hEq]
     exact le_sup_left
-  obtain ⟨x₂, hx₂X, hx₂A₁⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hA₁X hA₁eq)
+  obtain ⟨x₂, hx₂X, hx₂A₁⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hA₁X hA₁eq)
   have hx₂V : x₂ ∉ V := fun h => hx₂A₁ (hVA₁ h)
   obtain ⟨A₂, hA₂, hx₂A₂, hA₂X⟩ := hX x₂ hx₂X hx₂V
   have hcap : A₁ ⊓ A₂ = V := by
@@ -225,13 +225,13 @@ theorem RootHyp.isHMember_sup_conj_comm (h : RootHyp M V) (a b : G) :
   let c := a⁻¹ * b
   have hX : conjSubgroup a (Pc M V) ⊔ conjSubgroup b (Pc M V) =
       conjSubgroup a (hOf M V c) := by
-    rw [hOf, conjSubgroup_sup]
+    rw [hOf, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
     congr 1
     rw [show b = a * c by rw [show c = a⁻¹ * b from rfl]; group]
     exact (CGT.Timmesfeld75.conjSubgroup_conjSubgroup a c (Pc M V)).symm
   have hOf_inv : hOf M V c⁻¹ = conjSubgroup c⁻¹ (hOf M V c) := by
     unfold hOf
-    rw [conjSubgroup_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
+    rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, inv_mul_cancel,
       conjSubgroup_one, sup_comm]
   have h1 : IsHMember (conjSubgroup a M) (conjSubgroup a V)
       (conjSubgroup a (Pc M V) ⊔ conjSubgroup b (Pc M V)) ↔

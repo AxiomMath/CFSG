@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMcLOuter
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61Sp
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ theorem fixed_four_of_fixSub_equiv {K C : Type} [Group K] [Group C] (α : MulAut
   refine ⟨(E.map eC.symm.toMonoidHom).map (fixSub α).subtype, ?_, ?_, ?_⟩
   · rintro _ ⟨x, -, rfl⟩
     exact mem_fixSub.1 x.2
-  · exact SU4.isElemAbelian_map _ (SU4.isElemAbelian_map eC.symm.toMonoidHom hE)
+  · exact Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map eC.symm.toMonoidHom hE)
   · rw [Subgroup.card_map_of_injective (fixSub α).subtype_injective,
       Subgroup.card_map_of_injective eC.symm.injective]
     exact hcard
@@ -83,7 +84,7 @@ theorem strictSp_McL :
     CFSG.Sporadic.McL.fam_mcl_simplicity.2.2
   have hsK : IsSimpleGroup K := e.isSimpleGroup
   have hnab : ∃ a b : K, a * b ≠ b * a :=
-    FamSp1.exists_noncomm_of_simple (by
+    nonab_of_simple_card (by
       rw [Nat.card_congr e.toEquiv]
       show ¬ (Nat.card NativeSporadic.McL).Prime
       rw [CFSG.Sporadic.McL.card_McL]

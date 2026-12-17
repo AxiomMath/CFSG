@@ -28,11 +28,6 @@ theorem mk0_pow (u : ZMod 5 → ZMod 5) (n : ℕ) : mk0 u ^ n = mk0 (n • u) :=
   | succ n ih =>
     rw [pow_succ, ih, mk0_mul, succ_nsmul]
 
-theorem pow_c (w : Wr) (n : ℕ) : (w ^ n).c = n • w.c := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_c, ih, succ_nsmul]
-
 @[expose] def cHom : Wr →* Multiplicative (ZMod 5) where
   toFun w := Multiplicative.ofAdd w.c
   map_one' := rfl

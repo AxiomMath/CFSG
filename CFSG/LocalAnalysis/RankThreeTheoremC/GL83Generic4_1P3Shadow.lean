@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 import CFSG.LocalAnalysis.RankThreeTheoremC.LayerNormal
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.AGLEmbedding.CentralizerTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -79,7 +80,7 @@ theorem two_le_pRank_zpowers_sup (h : GenericShadow3 p S z Γ) {t : Y} (ht : ord
     2 ≤ CFSG.Open.pRank p (zpowers z ⊔ zpowers t) :=
   CFSG.AGLEmbedding.two_le_pRank_of_commute_of_not_mem_zpowers h.prime h.orderOf_eq
     (ht ▸ pow_orderOf_eq_one t) htz (mem_center_iff.mp h.mem_center t).symm
-    (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers t))
+    (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem le_of_ne_isComponentOf (h : GenericShadow3 p S z Γ) {L L' : Subgroup Y}
     (hL : IsComponentOf L ⊤) (hL' : IsComponentOf L' ⊤) (hne : L' ≠ L) : L ≤ Γ := by
@@ -126,8 +127,8 @@ theorem eq_of_isComponentOf (h : GenericShadow3 p S z Γ) {L₁ L₂ : Subgroup 
   have hcomm : Commute t₁ t₂ := (mem_centralizer_iff.mp (h12 ht₁L) t₂ ht₂L).symm
   have h2 : 2 ≤ CFSG.Open.pRank p (zpowers t₁ ⊔ zpowers t₂) :=
     CFSG.AGLEmbedding.two_le_pRank_of_commute_of_not_mem_zpowers hp ht₁o
-      (ht₂o ▸ pow_orderOf_eq_one t₂) ht₂ hcomm (mem_sup_left (mem_zpowers t₁))
-      (mem_sup_right (mem_zpowers t₂))
+      (ht₂o ▸ pow_orderOf_eq_one t₂) ht₂ hcomm (Subgroup.mem_sup_left (mem_zpowers t₁))
+      (Subgroup.mem_sup_right (mem_zpowers t₂))
   have hL₁E : L₁ ≤ rankThreeLayer (⊤ : Subgroup Y) := le_sSup h₁
   have hL₂E : L₂ ≤ rankThreeLayer (⊤ : Subgroup Y) := le_sSup h₂
   have hle : zpowers t₁ ⊔ zpowers t₂ ≤ (S : Subgroup Y) ⊓ rankThreeLayer (⊤ : Subgroup Y) :=
@@ -163,7 +164,7 @@ theorem not_le_of_isComponentOf (h : GenericShadow3 p S z Γ)
     sup_le inf_le_left (zpowers_le.mpr h.mem_sylow)
   have htSL : t ∈ (S : Subgroup Y) ⊓ L := ⟨htS, htL⟩
   have hle : zpowers z ⊔ zpowers t ≤ (S : Subgroup Y) ⊓ L ⊔ zpowers z :=
-    sup_le le_sup_right (zpowers_le.mpr (mem_sup_left htSL))
+    sup_le le_sup_right (zpowers_le.mpr (Subgroup.mem_sup_left htSL))
   have h2' : 2 ≤ CFSG.Open.pRank p ((S : Subgroup Y) ⊓ L ⊔ zpowers z) :=
     h2.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp hle)
   have hN : normalizer (((S : Subgroup Y) ⊓ L : Subgroup Y) : Set Y) ≤ Γ :=
@@ -223,7 +224,7 @@ theorem exists_sylow_map_eq_inf (h : GenericShadow3 p S z Γ) {L : Subgroup Y}
     ∃ T : Sylow p L, (T : Subgroup L).map L.subtype = (S : Subgroup Y) ⊓ L := by
   have : Fact p.Prime := ⟨h.prime⟩
   exact CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
 
 theorem pRank_inf_le_two (h : GenericShadow3 p S z Γ) (hK : KFactComponentPCoreThree)
@@ -242,27 +243,13 @@ theorem pRank_inf_le_two (h : GenericShadow3 p S z Γ) (hK : KFactComponentPCore
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
       exact (Commute.zpow_left (hcomm e he).symm k |>.symm).eq.symm
   have hE := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p hA
-    (CFSG.AGLEmbedding.isElemAbelian_zpowers hzp) hAz
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp) hAz
   have hle : A ⊔ zpowers z ≤ (S : Subgroup Y) :=
     sup_le (hAU.trans inf_le_left) (zpowers_le.mpr h.mem_sylow)
   have hk := le_pRank_of_elemAbelian_card (p := p) hle hE
     (k := CFSG.Open.pRank p ((S : Subgroup Y) ⊓ L) + 1) (by rw [hcard, hAc, pow_succ])
   have := h.rank_eq
   omega
-
-theorem exists_orderOf_eq_of_one_le_pRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    {H : Subgroup X} (h1 : 1 ≤ CFSG.Open.pRank p H) : ∃ t ∈ H, orderOf t = p := by
-  obtain ⟨E, hEH, hE, hEc⟩ := CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp H
-  have hne : E ≠ ⊥ := by
-    intro hbot
-    rw [hbot, Subgroup.card_bot] at hEc
-    have : p ^ 1 ≤ p ^ CFSG.Open.pRank p H := Nat.pow_le_pow_right hp.pos h1
-    have h2 : 1 < p ^ 1 := by simpa using hp.one_lt
-    omega
-  obtain ⟨⟨t, ht⟩, ht1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
-  have ht1' : t ≠ 1 := fun h => ht1 (Subtype.ext h)
-  have : Fact p.Prime := ⟨hp⟩
-  exact ⟨t, hEH ht, orderOf_eq_prime (hE.2 t ht) ht1'⟩
 
 theorem rankThreeGamma_ne_top (h : GenericShadow3 p S z Γ) (hK : KFactComponentPCoreThree)
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) (T : Sylow p L)
@@ -274,7 +261,7 @@ theorem rankThreeGamma_ne_top (h : GenericShadow3 p S z Γ) (hK : KFactComponent
     refine sSup_le ?_
     rintro N ⟨Q, hQT, hQ1, rfl⟩ n hn
     change (n : Y) ∈ Γ
-    obtain ⟨q, hqQ, hqo⟩ := exists_orderOf_eq_of_one_le_pRank hp hQ1
+    obtain ⟨q, hqQ, hqo⟩ := GenericShadow.exists_orderOf_eq_of_one_le_pRank hp hQ1
     have hQS : Q.map L.subtype ≤ (S : Subgroup Y) ⊓ L :=
       hT ▸ Subgroup.map_mono hQT
     have htq : ((q : L) : Y) ∈ Q.map L.subtype := mem_map_of_mem _ hqQ
@@ -294,7 +281,7 @@ theorem rankThreeGamma_ne_top (h : GenericShadow3 p S z Γ) (hK : KFactComponent
       sup_le (hQS.trans inf_le_left) (zpowers_le.mpr h.mem_sylow)
     have h2' : 2 ≤ CFSG.Open.pRank p (Q.map L.subtype ⊔ zpowers z) :=
       h2.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_mono p hp
-        (sup_le le_sup_right (zpowers_le.mpr (mem_sup_left htq))))
+        (sup_le le_sup_right (zpowers_le.mpr (Subgroup.mem_sup_left htq))))
     have hn' : (n : Y) ∈ normalizer ((Q.map L.subtype : Subgroup Y) : Set Y) :=
       Subgroup.le_normalizer_map L.subtype ⟨n, hn, rfl⟩
     exact h.normalizer_le _ hDS h2' (h.normalizer_le_sup_zpowers _ hn')

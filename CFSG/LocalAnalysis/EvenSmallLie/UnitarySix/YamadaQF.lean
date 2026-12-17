@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQFData
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQFSetting
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQ416
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem φ_xs (k : Fin 4) : φ * d.xs k * φ⁻¹ = d.xs (frobIdx k) := by
 
 omit h in
 theorem φ_mem_X₄ : φ ∈ d.X₄ :=
-  mem_normalizer_sup hF.φ_norm_A₄ (mem_normalizer_zpowers hF.φ_comm_t)
+  conj_sup_mem hF.φ_norm_A₄ (mem_normalizer_zpowers hF.φ_comm_t)
 
 theorem φ_mem_normalizer_D₄ : φ ∈ normalizer (d.D₄ : Set G) :=
   h.X₄_le_normalizer_D₄ (φ_mem_X₄ hF)
@@ -38,7 +40,7 @@ theorem φ_mem_normalizer_D₄ : φ ∈ normalizer (d.D₄ : Set G) :=
 omit [Finite G] in
 theorem φ_basG_lo (d₀ : G) (k : Fin 4) :
     φ * d.basG d₀ ⟨k, by omega⟩ * φ⁻¹ = d.basG d₀ ⟨frobIdx k, by omega⟩ := by
-  rw [Data.basG_lo d₀ _ (by simp), Data.basG_lo d₀ _ (by simp), conj_mul_conj,
+  rw [Data.basG_lo d₀ _ (by simp), Data.basG_lo d₀ _ (by simp), conj_id_two,
     show φ * d.xs ⟨(k : ℕ) % 4, Nat.mod_lt _ (by norm_num)⟩ =
       d.xs (frobIdx k) * φ by
         rw [show (⟨(k : ℕ) % 4, Nat.mod_lt _ (by norm_num)⟩ : Fin 4) = k from

@@ -18,6 +18,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +50,7 @@ theorem exists_conj_residual {X : Subgroup G} {M₀ : Type*} [Group M₀]
           (inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G))) ≃*
         inSubgroup perfectResidual (Subgroup.centralizer ({w} : Set M₀))) := by
   obtain ⟨w, hw⟩ := hin
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hw3 : w ^ 3 = 1 := by
     apply hinj
     rw [map_pow MulAut.conj w 3, hw, map_one]
@@ -112,7 +118,7 @@ theorem false_of_central_three {X K : Subgroup G} (hKX : K ≤ X)
 theorem center_projSL_two_eq_bot {k : ℕ} (hk : 2 ≤ k) :
     Subgroup.center (projSL 2 (GaloisField 2 k)) = ⊥ := by
   have : IsSimpleGroup (projSL 2 (GaloisField 2 k)) := Sec21.isSimpleGroup_projSL_two hk
-  apply Item84Pair.center_eq_bot_of_isSimpleGroup
+  apply GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
   obtain ⟨-, -, u, v, huv⟩ := Item87Proof.isQuasisimple_projSL_two hk
   obtain ⟨u', rfl⟩ := QuotientGroup.mk_surjective u
   obtain ⟨v', rfl⟩ := QuotientGroup.mk_surjective v
@@ -141,29 +147,14 @@ theorem exists_conj_residual_class {X : Subgroup G} {M₀ : Type*} [Group M₀]
   obtain ⟨g, hg⟩ := hP w₀ hw₀3 hw₀1
   set E' := E.trans (MulAut.conj g) with hE'
   have hcE' : inducedAutHom X E' ⟨c, hcN⟩ = MulAut.conj (g * w₀ * g⁻¹) := by
-    rw [hE', inducedAutHom_trans_conj, ← hw₀, KFacts.mul_mulAutConj_mul_inv, MulAut.conj_apply]
+    rw [hE', inducedAutHom_trans_conj, ← hw₀, Fischer.mul_conj_mul_inv, MulAut.conj_apply]
   have hin' : IsInnerAut (inducedAutHom X E' ⟨c, hcN⟩) := by
     rw [hcE']
     exact ⟨_, rfl⟩
   obtain ⟨w, hw, hw3, hw1, hiso⟩ := exists_conj_residual E' hZ hcN hc3 hin' hne
   have hww : w = g * w₀ * g⁻¹ :=
-    Item812Res7.conj_injective_of_center_trivial hZ (hw.trans hcE')
+    conj_injective_of_center_bot hZ (hw.trans hcE')
   exact ⟨E', w, hw, hw3, hw1, hww ▸ hg, hiso⟩
-
-theorem ringChar_eq_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hp, k, hpr, hk⟩ := FiniteField.card' K
-  have h1 : p ∣ 2 ^ f := by
-    rw [← hK, Nat.card_eq_fintype_card, hk]
-    exact dvd_pow_self p k.ne_zero
-  have h2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_two).mp (hpr.dvd_of_dvd_pow h1)
-  subst h2
-  exact ringChar.eq K 2
-
-theorem four_le_two_pow {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 theorem ringEquiv_pow_three_eq_one {K : Type} [Field K] [Finite K] {q : ℕ} {σ : K ≃+* K}
     (hK : Nat.card K = q ^ 3) (hσ : ∀ c, σ c = c ^ q) : σ ^ 3 = 1 := by
@@ -259,7 +250,7 @@ theorem g2_residualShape (hC : Sec11.KS11Lie4Proof.G2ThreeConjSL2Minus)
     (E : X ⧸ aschbacherSolvableCore 3 X ≃* CFSG.Blueprint.Chevalley.adjointGroup .G2 K) :
     ResidualShape (imageModTheta X
       (inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)))) f := by
-  have hK3 : ringChar K ≠ 3 := by rw [ringChar_eq_two_of_card hK]; decide
+  have hK3 : ringChar K ≠ 3 := by rw [exc_ringChar_two hK]; decide
   have hK4 : 4 ≤ Nat.card K := hK ▸ four_le_two_pow hf
   have : Finite (CFSG.Blueprint.Chevalley.adjointGroup .G2 K) := Finite.of_equiv _ E.toEquiv
   have hin : IsInnerAut (inducedAutHom X E ⟨c, hcN⟩) := by
@@ -321,7 +312,7 @@ theorem d4_residualShape {X : Subgroup G} {c : G}
       have hbot := Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable
         (Item87Proof.isPerfect_residual _)
         (Group.isSolvable_of_isSolvable_injective
-          (f := Subgroup.inclusion (Item87Proof.residual_le
+          (f := Subgroup.inclusion (PartOne.FieldFix.inSubgroup_perfectResidual_le_self
             (Subgroup.centralizer ({w} : Set (graphFixedRootGroup
               TwistTag.D4 K σ.toRingHom)))))
           (Subgroup.inclusion_injective _))
@@ -420,7 +411,7 @@ theorem sp4_residual (hSp : KF84Sp4ThreeCent) {X : Subgroup G} {c : G}
       (CFSG.Assembly.LowTwoRank.StatedSp 2 F)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp F 2 (by norm_num)
       (Or.inl (Or.inr hF4))
-  have hZ := Item84Pair.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨w, -, hw3, hw1, ⟨eW⟩⟩ := exists_conj_residual e hZ hcN hc3 ⟨w₀, hw₀⟩ hne
   obtain ⟨ι⟩ := hSp F hF4 w (orderOf_eq_prime hw3 hw1)
   obtain ⟨σ⟩ := KFacts.nonempty_sl2_mulEquiv_projSL hF

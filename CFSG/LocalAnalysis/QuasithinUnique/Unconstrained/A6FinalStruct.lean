@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,46 +24,10 @@ theorem A6Final.mem_normalizer_conjugate_of {A : Subgroup G} {x g : G}
     g ∈ Subgroup.normalizer ((CFSG.conjugate A x : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff] at h ⊢
   intro y
-  rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have e : x * (g * y * g⁻¹) * x⁻¹ = (x * g * x⁻¹) * (x * y * x⁻¹) * (x * g * x⁻¹)⁻¹ := by group
   rw [e]
   exact h (x * y * x⁻¹)
-
-theorem closed_sup_of {X Y : Subgroup G} {g : G} (hX : ∀ y ∈ X, g * y * g⁻¹ ∈ X ⊔ Y)
-    (hY : ∀ y ∈ Y, g * y * g⁻¹ ∈ X ⊔ Y) : ∀ y ∈ X ⊔ Y, g * y * g⁻¹ ∈ X ⊔ Y := by
-  intro y hy
-  rw [Subgroup.sup_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact hX y hy
-    · exact hY y hy
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact (X ⊔ Y).mul_mem ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact (X ⊔ Y).inv_mem ha
-
-theorem mem_normalizer_of_conj_mem [Finite G] {E : Subgroup G} {g : G}
-    (h : ∀ y ∈ E, g * y * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  let φ : ↥E → ↥E := fun z => ⟨g * z * g⁻¹, h z z.2⟩
-  have hinj : Function.Injective φ := by
-    intro a b hab
-    have h1 : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-    apply Subtype.ext
-    simpa using h1
-  obtain ⟨z, hz⟩ := Finite.injective_iff_surjective.mp hinj ⟨g * y * g⁻¹, hy⟩
-  have h1 : g * (z : G) * g⁻¹ = g * y * g⁻¹ := congrArg Subtype.val hz
-  have : (z : G) = y := by simpa using h1
-  rw [← this]
-  exact z.2
 
 end Generic
 
@@ -114,7 +83,7 @@ theorem FinalCtx.x_zK (C : FinalCtx N t zK D) : N.x * zK * N.x⁻¹ = t := by
 
 theorem FinalCtx.SKx_le_S (_C : FinalCtx N t zK D) {b : G} (hb : b ∈ CFSG.conjugate N.SK N.x) :
     b ∈ N.S := by
-  have h1 : N.x * b * N.x⁻¹ ∈ N.SK := BenderBranch.mem_conjugate_iff.mp hb
+  have h1 : N.x * b * N.x⁻¹ ∈ N.SK := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
   have h2 := N.x_conj_S' (N.SK_le_S h1)
   simpa [mul_assoc] using h2
 
@@ -128,7 +97,7 @@ theorem FinalCtx.SK_inf_SKx (C : FinalCtx N t zK D) :
   by_contra hne
   have hWS : N.SK ⊓ CFSG.conjugate N.SK N.x ≤ N.S := inf_le_left.trans N.SK_le_S
   have hSW := N.S_le_normalizer_SK_inf C.hKH C.S_le_normalizer_SKx
-  have hne' := inf_centralizer_ne_bot_of_normalizes hS2 hWS hSW hne
+  have hne' := inf_centralizer_ne_bot_of_normalized hS2 hWS hSW hne
   obtain ⟨⟨w, hw⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne'
   have hw1' : w ≠ 1 := fun e => hw1 (Subtype.ext e)
   have hwS : w ∈ N.S := hWS hw.1
@@ -137,7 +106,7 @@ theorem FinalCtx.SK_inf_SKx (C : FinalCtx N t zK D) :
   rcases mem_zpowers_involution C.hf.zK_sq hwZ with h1 | h1
   · exact hw1' h1
   · have hwx : w ∈ CFSG.conjugate N.SK N.x := hw.1.2
-    rw [BenderBranch.mem_conjugate_iff, h1, C.x_zK] at hwx
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, h1, C.x_zK] at hwx
     have htK : t ∈ N.K := hwx.2
     have h3 : t ∈ N.K0 ⊓ N.SC := ⟨C.hK0 ▸ htK, C.hf.t_mem⟩
     rw [C.h258.K0_inf_SC, Subgroup.mem_bot] at h3
@@ -189,7 +158,7 @@ theorem FinalCtx.refl_image (C : FinalCtx N t zK D) {b : G} (hb : b ∈ N.SK)
     apply D.inj_K C.hsimple (N.K.mul_mem hbK hbK) N.K.one_mem
     rw [D.mul b hbH b hbH, hbr.2.2.2.2, D.Φ_one]
   have hfmem : f ∈ CFSG.conjugate N.SK N.x := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : N.x * f * N.x⁻¹ = b := by rw [hfdef]; group
     rw [this]; exact hb
   have hf2 : f * f = 1 := by
@@ -343,7 +312,7 @@ theorem FinalCtx.SKx_inf_SC (C : FinalCtx N t zK D) {e : G} (he : e ∈ N.SK)
     have : (w : G) = w' := mul_right_cancel h1
     rw [Subtype.ext this]
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Fin 4), Fintype.card_fin,
-    show Nat.card ↥(CFSG.conjugate N.SK N.x) = Nat.card ↥N.SK from card_conjugate _ _] at hcount
+    show Nat.card ↥(CFSG.conjugate N.SK N.x) = Nat.card ↥N.SK from LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _] at hcount
   have hB'2 : Nat.card ↥B' ≤ 2 := by
     have := C.card_SK_le
     omega
@@ -351,7 +320,7 @@ theorem FinalCtx.SKx_inf_SC (C : FinalCtx N t zK D) {e : G} (he : e ∈ N.SK)
   by_contra hcon
   push Not at hcon
   have htx : t ∈ CFSG.conjugate N.SK N.x := by
-    rw [BenderBranch.mem_conjugate_iff, C.x_t]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, C.x_t]
     exact C.hf.zK_mem_SK C.hK0
   let h3 : Fin 3 → ↥B' := ![⟨1, B'.one_mem⟩, ⟨t, ⟨htx, C.hf.t_mem⟩⟩, ⟨w, ⟨hw, hwC⟩⟩]
   have hinj3 : Function.Injective h3 := by
@@ -409,10 +378,10 @@ theorem FinalCtx.normKlein_of_normalizes {E : Subgroup G} {e : G} (C : FinalCtx 
 theorem FinalCtx.mem_conj_E {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : FinalE C E e) :
     N.x⁻¹ * e * N.x ∈ CFSG.conjugate E N.x ∧ t ∈ CFSG.conjugate E N.x := by
   refine ⟨?_, ?_⟩
-  · rw [BenderBranch.mem_conjugate_iff]
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : N.x * (N.x⁻¹ * e * N.x) * N.x⁻¹ = e := by group
     rw [this]; exact hE.heE
-  · rw [BenderBranch.mem_conjugate_iff, C.x_t]
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, C.x_t]
     exact hE.hzKE
 
 theorem FinalCtx.normS_conj {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : FinalE C E e)
@@ -442,7 +411,7 @@ theorem FinalCtx.normS_conj {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE
     · rw [hfeq, h1, mul_one]; exact hf1E
     · rw [hfeq, h1]; exact (CFSG.conjugate E N.x).mul_mem hf1E htE
   intro g hg
-  have hy : N.x * g * N.x⁻¹ ∈ E := BenderBranch.mem_conjugate_iff.mp hg
+  have hy : N.x * g * N.x⁻¹ ∈ E := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hg
   have hgeq : g = N.x⁻¹ * (N.x * g * N.x⁻¹) * N.x := by group
   have hst : s * t * s⁻¹ = t := by rw [C.t_comm hsS]; group
   rcases hE.hEel _ hy with h1 | h1 | h1 | h1
@@ -498,7 +467,7 @@ theorem FinalCtx.normK_conj {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE
     rw [hfeq, hκy]
     exact (E ⊔ CFSG.conjugate E N.x).mul_mem (hsupR hf1E) (hsupL hyE)
   intro g hg
-  have hy : N.x * g * N.x⁻¹ ∈ E := BenderBranch.mem_conjugate_iff.mp hg
+  have hy : N.x * g * N.x⁻¹ ∈ E := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hg
   have hgeq : g = N.x⁻¹ * (N.x * g * N.x⁻¹) * N.x := by group
   have hnt : n * t * n⁻¹ = t := by
     have := Subgroup.mem_centralizer_iff.mp (N.SC_le_centralizer C.hf.t_mem) n (C.hK0 ▸ hnK)
@@ -540,7 +509,7 @@ theorem FinalCtx.decomp {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : F
   have hcSC : c ∈ N.SC := D.mem_SC_of_Φ_eq_one C.hK0 hcS hΦc
   have hheq : h = n * (s₀ * c) := by rw [hcdef]; group
   refine ⟨n, s₀ * c, hnK, ?_, N.S.mul_mem hs₀S hcS, ?_, hheq⟩
-  · apply mem_normalizer_of_conj_mem
+  · apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hyK : y ∈ N.K := (hE.hEK hy).2
     have hyH := N.K_le_H hyK
@@ -553,7 +522,7 @@ theorem FinalCtx.decomp {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : F
         _ = (ε' * ψ) * ψ⁻¹ := by rw [hψε]
         _ = ε' := by group)
     rw [this]; exact hy'E
-  · apply mem_normalizer_of_conj_mem
+  · apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hyK : y ∈ N.K := (hE.hEK hy).2
     have hyH := N.K_le_H hyK
@@ -583,12 +552,12 @@ theorem FinalCtx.norm_H_le {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE 
   have hsupL : E ≤ E ⊔ CFSG.conjugate E N.x := le_sup_left
   have hsupR : CFSG.conjugate E N.x ≤ E ⊔ CFSG.conjugate E N.x := le_sup_right
   have hcs : ∀ y ∈ E ⊔ CFSG.conjugate E N.x, s * y * s⁻¹ ∈ E ⊔ CFSG.conjugate E N.x :=
-    closed_sup_of (fun y hy => hsupL ((Subgroup.mem_normalizer_iff.mp hsE y).mp hy))
+    conj_mem_sup_of (fun y hy => hsupL ((Subgroup.mem_normalizer_iff.mp hsE y).mp hy))
       (fun y hy => hsupR (C.normS_conj hE hsS hsE y hy))
   have hcn : ∀ y ∈ E ⊔ CFSG.conjugate E N.x, n * y * n⁻¹ ∈ E ⊔ CFSG.conjugate E N.x :=
-    closed_sup_of (fun y hy => hsupL ((Subgroup.mem_normalizer_iff.mp hnE y).mp hy))
+    conj_mem_sup_of (fun y hy => hsupL ((Subgroup.mem_normalizer_iff.mp hnE y).mp hy))
       (fun y hy => C.normK_conj hE hnK hnE y hy)
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   have h1 := hcn _ (hcs y hy)
   have e1 : n * s * y * (n * s)⁻¹ = n * (s * y * s⁻¹) * n⁻¹ := by group
@@ -599,7 +568,7 @@ theorem FinalCtx.A_le {E : Subgroup G} {e : G} (C : FinalCtx N t zK D) (hE : Fin
     E ⊔ CFSG.conjugate E N.x ≤ N.H ⊓ Subgroup.normalizer (E : Set G) := by
   refine sup_le (le_inf (fun y hy => N.S_le_H (N.SK_le_S (hE.hEK hy))) Subgroup.le_normalizer)
     (fun g hg => ?_)
-  have hg' : g ∈ CFSG.conjugate N.SK N.x := BenderBranch.conjugate_mono hE.hEK N.x hg
+  have hg' : g ∈ CFSG.conjugate N.SK N.x := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hE.hEK N.x hg
   refine ⟨N.S_le_H (C.SKx_le_S hg'), ?_⟩
   apply Subgroup.centralizer_le_normalizer
   rw [Subgroup.mem_centralizer_iff]

@@ -70,20 +70,6 @@ theorem ggE0_twE6_mem_inn_of_pow
     (ℓ := 2) hp hK hσ hpg hcube hβp hβI
 
 
-private theorem fixSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem ggE0_twE6_normalizes
     {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f)
@@ -129,7 +115,7 @@ theorem ggE0_twE6_normalizes
     · exact CFSG.LocalAnalysis.GLTheoremA.S267.Gen.compNormal_twistedE6
         (ℓ := 2) Nat.prime_two hf hK σ hσ hp hp2 hp3 hp2 β hβmem hβp hβ1
   have hfix : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β =
-      Subgroup.centralizer ({s} : Set C) := fixSubgroup_conj_eq_centralizer s
+      Subgroup.centralizer ({s} : Set C) := LocalAnalysis.GLTheoremA.u42_fix_conj s
   have hX' : CFSG.Open.IsComponentOf X
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β) := by
     rw [hfix]

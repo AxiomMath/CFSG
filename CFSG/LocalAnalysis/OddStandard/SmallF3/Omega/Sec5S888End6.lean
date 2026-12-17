@@ -4,6 +4,7 @@ public import CFSG.Open.GoldschmidtStronglyClosedAbelianMilestoneDefs
 import CFSG.Goldschmidt.Steps.GoldType
 import CFSG.Quasithin.Recognition.St84.L2Group
 import CFSG.LocalAnalysis.ComponentClassification.GMS78BasicUnitary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -23,7 +24,7 @@ private theorem sylow_eight_of_card_eight_mul {G : Type*} [Group G] [Finite G]
     (T : Sylow 2 G) {u : ℕ} (hu : Odd u) (hG : Nat.card G = 8 * u) :
     Nat.card (T : Subgroup G) = 8 := by
   rw [T.card_eq_multiplicity, hG,
-    CFSG.ComponentClassification.WalterSchur.factorization_two_eight_mul hu]
+    factorization_eight_mul_odd hu]
   norm_num
 
 private theorem false_of_abelian_center_lt {G : Type*} [Group G] {T : Sylow 2 G} {q k : ℕ}

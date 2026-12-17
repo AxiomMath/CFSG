@@ -88,3 +88,45 @@ open scoped commutatorElement
       ∃ u : Y, orderOf u = 2 ∧ u ≠ t ∧ u * t = t * u
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsL4U4
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.GSThmB
+open scoped commutatorElement
+
+public theorem map_centralizerCore516 {Y Z : Type*} [Group Y] [Group Z] [Finite Y] [Finite Z]
+    (e : Y ≃* Z) (q : ℕ) (ℓ : Y) :
+    (centralizerCore516 q ℓ).map e.toMonoidHom = centralizerCore516 q (e ℓ) := by
+  have hC : (centralizer ({ℓ} : Set Y)).map e.toMonoidHom = centralizer {e ℓ} := by
+    ext z
+    rw [mem_map, mem_centralizer_singleton_iff]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      rw [mem_centralizer_singleton_iff] at hy
+      show e y * e ℓ = e ℓ * e y
+      rw [← map_mul, ← map_mul, hy.eq]
+    · intro hz
+      refine ⟨e.symm z, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
+      rw [mem_centralizer_singleton_iff]
+      apply e.injective
+      rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz]
+  unfold centralizerCore516
+  split_ifs with hq
+  · rw [MonoidHom.map_closure]
+    congr 1
+    ext z
+    constructor
+    · rintro ⟨y, ⟨hy, hyo⟩, rfl⟩
+      refine ⟨?_, by rwa [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq]⟩
+      rw [← hC]
+      exact ⟨y, hy, rfl⟩
+    · rintro ⟨hz, hzo⟩
+      rw [← hC] at hz
+      obtain ⟨y, hy, rfl⟩ := hz
+      exact ⟨y, ⟨hy, by rwa [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq] at hzo⟩, rfl⟩
+  · rw [Quasithin.map_perfectCore, hC]
+
+end CFSG.ComponentClassification.CatFactsL4U4

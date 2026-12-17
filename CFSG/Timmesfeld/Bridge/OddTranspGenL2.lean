@@ -2,6 +2,7 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 

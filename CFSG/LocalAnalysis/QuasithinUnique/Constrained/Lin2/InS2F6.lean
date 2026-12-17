@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,16 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
-
-omit [Finite G] in
-theorem isElemAbelian_of_sq {E : Subgroup G} (hsq : ∀ e ∈ E, e * e = 1) : IsElemAbelian 2 E :=
-  C5.isElemAbelian_two_iff.2 ⟨comm_of_sq hsq, fun a ha => by rw [pow_two]; exact hsq a ha⟩
-
-omit [Finite G] in
-theorem sq_of_isElemAbelian {E : Subgroup G} (h : IsElemAbelian 2 E) : ∀ e ∈ E, e * e = 1 :=
-  fun e he => by
-    have := (C5.isElemAbelian_two_iff.1 h).2 e he
-    rwa [pow_two] at this
 
 namespace S2Ok
 
@@ -47,9 +40,9 @@ theorem four_le_q : 4 ≤ q := by
 theorem card_Q : Nat.card ↥(blockU L ⊔ conjR (blockU L) t) = q ^ 4 := by
   have hB := O.base
   have hN : conjR (blockU L) t ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun a ha b hb =>
+    le_normalizer_of_elementwise_commute fun a ha b hb =>
       hB.comm_elem a (blockU_le L ha) b (conjR_mono (blockU_le L) t hb)
-  have h := card_sup_mul_card_inf hN
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
   have hbot : conjR (blockU L) t ⊓ blockU L = ⊥ := by
     rw [eq_bot_iff, ← hB.L_inf_L₂, inf_comm]
     exact inf_le_inf (blockU_le L) (conjR_mono (blockU_le L) t)
@@ -91,7 +84,7 @@ theorem card_lt_q4_of_not_le_S {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e �
 theorem card_le_q4 {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e ∈ A, e * e = 1) :
     Nat.card A ≤ q ^ 4 := by
   by_cases hAS : A ≤ S
-  · have := O.isMax_Q.2.2 A hAS (isElemAbelian_of_sq hsq)
+  · have := O.isMax_Q.2.2 A hAS (ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self hsq)
     rwa [O.card_Q] at this
   · exact (O.card_lt_q4_of_not_le_S hA hsq hAS).le
 
@@ -99,27 +92,27 @@ theorem le_R_of_q4_le_card {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e ∈ A
     (hc : q ^ 4 ≤ Nat.card A) : A ≤ thompsonJ S := by
   by_cases hAS : A ≤ S
   · have hmax : IsMaxElemAbelian S A := by
-      refine ⟨hAS, isElemAbelian_of_sq hsq, fun B' hB'S hB'e => ?_⟩
+      refine ⟨hAS, ComponentClassification.FooteLit.F5.isElemAbelian_of_mul_self hsq, fun B' hB'S hB'e => ?_⟩
       have := O.isMax_Q.2.2 B' hB'S hB'e
       rw [O.card_Q] at this
       exact this.trans hc
-    exact GammaExtra.le_thompsonJ hmax
+    exact B6.le_thompsonJ hmax
   · exact absurd (O.card_lt_q4_of_not_le_S hA hsq hAS) (not_lt.2 hc)
 
 theorem thompsonJ_M₀ : thompsonJ M₀ = thompsonJ S := by
   have hB := O.base
   apply le_antisymm
-  · refine GammaExtra.thompsonJ_le fun A hA => ?_
+  · refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
     have hQ := hA.2.2 (blockU L ⊔ conjR (blockU L) t) (O.isMax_Q.1.trans hB.hSM) O.isMax_Q.2.1
     rw [O.card_Q] at hQ
-    exact O.le_R_of_q4_le_card hA.1 (sq_of_isElemAbelian hA.2.1) hQ
-  · refine GammaExtra.thompsonJ_le fun A hA => ?_
+    exact O.le_R_of_q4_le_card hA.1 (SimsF5.atElem_sq hA.2.1) hQ
+  · refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => ?_
     have hQ := hA.2.2 (blockU L ⊔ conjR (blockU L) t) O.isMax_Q.1 O.isMax_Q.2.1
     rw [O.card_Q] at hQ
     have hmax : IsMaxElemAbelian M₀ A := by
       refine ⟨hA.1.trans hB.hSM, hA.2.1, fun B' hB'M hB'e => ?_⟩
-      exact (O.card_le_q4 hB'M (sq_of_isElemAbelian hB'e)).trans hQ
-    exact GammaExtra.le_thompsonJ hmax
+      exact (O.card_le_q4 hB'M (SimsF5.atElem_sq hB'e)).trans hQ
+    exact B6.le_thompsonJ hmax
 
 end S2Ok
 

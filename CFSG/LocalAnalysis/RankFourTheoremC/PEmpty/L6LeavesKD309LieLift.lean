@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309LieMap
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309LieConj
 public import CFSG.GroupTheory.CoprimeQuotientNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,17 +14,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD309
 open scoped commutatorElement
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem card_map_eq_of_inj {Z : Type} [Group Z] (π : Y →* Z) (A : Subgroup Y)
-    (hinj : ∀ a ∈ A, ∀ b ∈ A, π a = π b → a = b) : Nat.card (A.map π) = Nat.card A := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun x : A => (⟨π x, Subgroup.mem_map_of_mem π x.2⟩ : A.map π)) ⟨?_, ?_⟩)
-  · intro a b h
-    exact Subtype.ext (hinj a a.2 b b.2 (congrArg Subtype.val h))
-  · rintro ⟨_, a, ha, rfl⟩
-    exact ⟨⟨a, ha⟩, rfl⟩
 
 omit [Finite Y] in
 theorem relIndex_map_dvd {Z : Type} [Group Z] (π : Y →* Z) (S N : Subgroup Y) (hSN : S ≤ N) :

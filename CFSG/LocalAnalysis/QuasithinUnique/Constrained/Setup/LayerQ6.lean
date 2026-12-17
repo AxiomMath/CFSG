@@ -125,7 +125,7 @@ theorem perfect_section {H A : Subgroup (V ≃ₗ[k] V)}
     let ρ' : ↥AI →* (↥I ≃ₗ[k] ↥I) := (MonoidHom.id (↥I ≃ₗ[k] ↥I)).comp AI.subtype
     have hρ'w : weight ρ' ⊤ = weight (MonoidHom.id (↥I ≃ₗ[k] ↥I)) AI := by
       show weight ((MonoidHom.id (↥I ≃ₗ[k] ↥I)).comp AI.subtype) ⊤ = _
-      rw [weight_comp_subtype, map_subtype_top]
+      rw [weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     have hZ' : ∀ x : ↥AI, ∀ z ∈ fixIn H I, ρ' x z ∈ fixIn H I := by
       rintro ⟨_, a, rfl⟩ z hz
       exact fixIn_invariant hAn hinvA a z hz

@@ -84,13 +84,6 @@ private theorem uc22s2112r34_ordA_three_ne_two {q : ℕ} (hq : 3 ≤ q) (hodd : 
   intro heq
   exact hnot (heq ▸ ((Nat.pow_dvd_pow q (by norm_num : 2 ≤ 3)).trans hdiv))
 
-private theorem uc22s2112r34_blockMat_three {F : Type} [Field F] (A : Matrix (Fin 2) (Fin 2) F) :
-    CFSG.ClassicalInvolution.Phan.blockMat 3 0 A =
-      !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 private theorem uc22s2112r34_fieldAutOdd_projectiveSL_notLinear
     {K : Type} [Field K] [Finite K] {n p f r : ℕ}
     (hp : p.Prime) (_hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (hn : 3 ≤ n)
@@ -150,7 +143,7 @@ private theorem uc22s2112r34_linear_projective
       ∃ R' : Subgroup (SL(n, F)), R' ∈ longRootSet (K := F) (by omega : 2 ≤ n) ∧
         ∀ x ∈ R', θ' (proj n F x) = proj n F x := by
   subst hn
-  obtain ⟨c, hg3⟩ := (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.conjAut_eq_one_iff
+  obtain ⟨c, hg3⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le
     (n := 3) (by norm_num : 3 ≤ 3) (g ^ 3)).mp hconj
   classical
   have har : a ^ r = 1 := by
@@ -256,7 +249,7 @@ private theorem uc22s2112r34_linear_projective
       calc g' * kG = (g' * kG * g'⁻¹) * g' := by group
         _ = kG * g' := by rw [hcommG]
     have h := congrArg (fun z : GL (Fin 3) F => (z : Matrix (Fin 3) (Fin 3) F)) h'
-    have hb := uc22s2112r34_blockMat_three (A : Matrix (Fin 2) (Fin 2) F)
+    have hb := ClassicalInvolution.ModelFacts.Orth15.ChainL.blockMat_three (A : Matrix (Fin 2) (Fin 2) F)
     simpa [gM, kG, CFSG.ClassicalInvolution.WeakCT.coe_blockSL, hb] using h
   obtain ⟨b, hbdet⟩ | ⟨P, μ, ν, hPdet, hPg⟩ :=
     uc22s2112r34_cube_or_conj_diag (K := F) (g := gM) hgMdet
@@ -327,7 +320,7 @@ private theorem uc22s2112r34_linear_projective
       apply Units.ext
       change Matrix.diagonal ![μ, μ, ν] * blockMat 3 0 (A0 : Matrix (Fin 2) (Fin 2) F) =
         blockMat 3 0 (A0 : Matrix (Fin 2) (Fin 2) F) * Matrix.diagonal ![μ, μ, ν]
-      rw [uc22s2112r34_blockMat_three]
+      rw [ClassicalInvolution.ModelFacts.Orth15.ChainL.blockMat_three]
       ext a b
       fin_cases a <;> fin_cases b <;>
         simp [Matrix.diagonal_apply, Matrix.mul_apply, mul_comm]
@@ -409,7 +402,7 @@ theorem uc22s2112r34_l3E2_trichotomy_psl {X : Type} [Group X] [Finite X] [IsSimp
     exact hp3.trans (Nat.le_self_pow (by omega : f ≠ 0) p)
   have hoddq : Odd (p ^ f) := hpodd.pow
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.ComponentClassification.RankTwoOddLie.center_eq_bot_of_simple
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (exists_noncommuting_of_isFundamentalOver hK)
   have hL2 : ¬ IsL2Over17 (X ⧸ Subgroup.center X) (p ^ f) := by
     intro hL2

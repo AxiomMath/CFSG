@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2e
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -83,7 +84,7 @@ theorem exists_E8 : ∃ E₈ : Subgroup X, E₈ ≤ V ∧ ElemAbelianTwo E₈ �
     exact absurd this (by decide)
   have hpq : q ∉ (⊥ ⊔ zpowers p : Subgroup X) := by
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers hp2 ((sup_le bot_le le_rfl :
+    rcases mem_zpowers_of_sq hp2 ((sup_le bot_le le_rfl :
       (⊥ ⊔ zpowers p : Subgroup X) ≤ zpowers p) h) with h' | h'
     · exact absurd (C.wordV_injective (h'.trans h1.symm)) (by decide)
     · exact absurd (C.wordV_injective h') (by decide)
@@ -112,7 +113,7 @@ theorem exists_E8 : ∃ E₈ : Subgroup X, E₈ ≤ V ∧ ElemAbelianTwo E₈ �
   have hscomm : ∀ a ∈ (⊥ ⊔ zpowers p ⊔ zpowers q : Subgroup X), s * a = a * s := by
     intro a ha
     rcases hV2m a ha with h | h
-    · rcases eq_one_or_eq_of_mem_zpowers hp2 ((sup_le bot_le le_rfl :
+    · rcases mem_zpowers_of_sq hp2 ((sup_le bot_le le_rfl :
         (⊥ ⊔ zpowers p : Subgroup X) ≤ zpowers p) h) with rfl | rfl
       · group
       · exact hsp
@@ -120,7 +121,7 @@ theorem exists_E8 : ∃ E₈ : Subgroup X, E₈ ≤ V ∧ ElemAbelianTwo E₈ �
         (⊥ ⊔ zpowers p : Subgroup X) ≤ zpowers p) h
       have ha' : a = (a * q) * q := by
         rw [mul_assoc, ← pow_two, hq2, mul_one]
-      rcases eq_one_or_eq_of_mem_zpowers hp2 hap with h' | h' <;> rw [ha', h']
+      rcases mem_zpowers_of_sq hp2 hap with h' | h' <;> rw [ha', h']
       · rw [one_mul]; exact hsq
       · calc s * (p * q) = p * (s * q) := by rw [← mul_assoc, hsp, mul_assoc]
           _ = p * q * s := by rw [hsq, mul_assoc]
@@ -129,11 +130,11 @@ theorem exists_E8 : ∃ E₈ : Subgroup X, E₈ ≤ V ∧ ElemAbelianTwo E₈ �
     sup_le (hV2E.trans hEV) (zpowers_le.mpr hs), hV3, ?_, fun v hv hc => ?_⟩
   · rw [hV3c, hV2c, hV1c, Subgroup.card_bot]
   have hpE8 : p ∈ (⊥ ⊔ zpowers p ⊔ zpowers q ⊔ zpowers s : Subgroup X) :=
-    mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers p)))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers p)))
   have hqE8 : q ∈ (⊥ ⊔ zpowers p ⊔ zpowers q ⊔ zpowers s : Subgroup X) :=
-    mem_sup_left (mem_sup_right (mem_zpowers q))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers q))
   have hsE8 : s ∈ (⊥ ⊔ zpowers p ⊔ zpowers q ⊔ zpowers s : Subgroup X) :=
-    mem_sup_right (mem_zpowers s)
+    Subgroup.mem_sup_right (mem_zpowers s)
   have hvfix : ∀ w : V4, C.wordV w ∈ (⊥ ⊔ zpowers p ⊔ zpowers q ⊔ zpowers s : Subgroup X) →
       Mσ (C.π (C.ofV hVN hv)) w = w := by
     intro w hw

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -18,7 +22,7 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
 theorem Hyp.sec39i_A₃_le_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
-    d.A₃ ≤ d.B₆ := fun _ hb => hd.FB₃_le_B₆ hGMS (mem_sup_right (d.A₃_le_B₃ hb))
+    d.A₃ ≤ d.B₆ := fun _ hb => hd.FB₃_le_B₆ hGMS (Subgroup.mem_sup_right (d.A₃_le_B₃ hb))
 
 theorem Hyp.sec39i_A₃_le_D (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hF : d.F ≤ d.D) : d.A₃ ≤ d.D := by
@@ -29,7 +33,7 @@ theorem Hyp.sec39i_A₃_le_D (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
   obtain ⟨c, hc, e, he, rfl⟩ :=
     CFSG.LocalAnalysis.EvenBN.TwoF4.exists_mul_inf_centralizer_commutator
       (hd.sec39e_I₁_le_normalizer_A₃) 
-      (CFSG.LocalAnalysis.EvenBN.TwoF4.isSolvable_of_isPGroup Nat.prime_two h2)
+      (isSolvable_of_isPGroup Nat.prime_two h2)
       (coprime_card_of_odd hodd h2) ha
   have hcA : c ∈ d.A₃ := (mem_inf.1 hc).1
   have hcA₁ : c ∈ d.A₁ := by
@@ -92,7 +96,7 @@ theorem Hyp.sec39i_conj_N₁ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
     exact congrArg _ (Subtype.ext hct)
   have hg : proj d.F ⟨n, hnF⟩ ∈ AB d := proj_mem_bar hn
   obtain ⟨g', hg', hact⟩ := hd.normalizes_AB hGMS _ hx _ hg
-  obtain ⟨⟨n', hn'F⟩, hn'N, rfl⟩ := exists_proj_of_mem_bar hg'
+  obtain ⟨⟨n', hn'F⟩, hn'N, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hg'
   refine ⟨n', hn'N, ?_⟩
   have hnt : ∀ {m : G}, m ∈ d.N₁ → m * d.t = d.t * m := fun hm =>
     mem_centralizer_singleton_iff.1 (hd.N₁_le hm).2
@@ -141,8 +145,8 @@ theorem Hyp.sec39i_proj_comm (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
     {δ : G} (hδ : δ ∈ d.B₆) {y : Bar d.F} (hy : y ∈ YB d) :
     proj d.F ⟨δ, hd.B₆_le_normalizer_F hGMS hδ⟩ * y =
       y * proj d.F ⟨δ, hd.B₆_le_normalizer_F hGMS hδ⟩ := by
-  obtain ⟨⟨a, haF⟩, haX, rfl⟩ := exists_proj_of_mem_bar hy
-  exact proj_mul_comm_of_commutator_mem (hd.commutator_B₆_FA₃_mem_F hGMS hδ haX)
+  obtain ⟨⟨a, haF⟩, haX, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hy
+  exact G2.ModCoset.proj_comm_of_commutator_mem (hd.commutator_B₆_FA₃_mem_F hGMS hδ haX)
 
 theorem Hyp.sec39i_mem_FB₃_of_two (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (_hZ : CFSG.centerIn d.D = d.F) {c : G}
@@ -163,7 +167,7 @@ theorem Hyp.sec39i_mem_FB₃_of_two (hGMS : GMSK.GMSUnitarySharpKRankOneStatemen
     have hA : d.A₃ ≤ d.A₁ := by
       intro a ha
       rw [← hd.F_inf_A₃ hGMS]
-      exact mem_inf.2 ⟨h (mem_sup_right ha), ha⟩
+      exact mem_inf.2 ⟨h (Subgroup.mem_sup_right ha), ha⟩
     have h1 := Subgroup.card_le_of_le hA
     rw [d.card_A₃, d.card_A₁] at h1
     have h4 : 4 ≤ 2 ^ f := hd.four_le
@@ -189,7 +193,7 @@ theorem Hyp.sec39i_mem_FB₃_of_two (hGMS : GMSK.GMSUnitarySharpKRankOneStatemen
     · rw [hw1]
       group
     · obtain ⟨g, hg, hgy⟩ := hd.exists_AB_conj hGMS hyY hw hy1 hw1
-      obtain ⟨⟨n, hnF⟩, hnN, rfl⟩ := exists_proj_of_mem_bar hg
+      obtain ⟨⟨n, hnF⟩, hnN, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hg
       have hδ₀ := hcn n hnN
       have hδD : c * ((c * n)⁻¹ * (n * c))⁻¹ * c⁻¹ ∈ d.D :=
         (mem_normalizer_iff.1 hcD _).1 (inv_mem hδ₀)
@@ -255,7 +259,7 @@ theorem sec39i_normalizer_D_ne_top (hp : d.CaseHyp) (he : d.Sec39e) :
 
 theorem sec39i_kgroup (hp : d.CaseHyp) (he : d.Sec39e) :
     CFSG.SectionRank.IsKGroupCat (Bar d.D) :=
-  (CFSG.QuasithinUnique.isKGroupCat_of_kProper hp.hyp.setting.std.kProper
+  (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hp.hyp.setting.std.kProper
     (sec39i_normalizer_D_ne_top hp he)).quotient _
 
 theorem sec39i_order_two (hp : d.CaseHyp) (he : d.Sec39e)
@@ -274,7 +278,7 @@ theorem sec39i_order_two (hp : d.CaseHyp) (he : d.Sec39e)
 theorem sec39i_centralizes (hp : d.CaseHyp) (ht : d.t ∈ normalizer (d.D : Set G)) :
     proj d.D ⟨d.t, ht⟩ ∈ centralizer ((bar d.D d.N₁ : Subgroup (Bar d.D)) : Set (Bar d.D)) := by
   refine mem_centralizer_iff.2 fun y hy => ?_
-  obtain ⟨⟨n, hnD⟩, hnN, rfl⟩ := exists_proj_of_mem_bar hy
+  obtain ⟨⟨n, hnD⟩, hnN, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hy
   rw [← map_mul, ← map_mul]
   exact congrArg _ (Subtype.ext (mem_centralizer_singleton_iff.1 (hp.hyp.N₁_le hnN).2))
 
@@ -311,7 +315,7 @@ theorem sec39i_field (hp : d.CaseHyp) :
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center d.N₁) with hc | hc
       · obtain ⟨z, hz⟩ := exists_ne (1 : center d.N₁)
         exact hz (Subtype.ext (Subgroup.mem_bot.1 (hc.le z.2)))
-      · obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := K)
+      · obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
         have hxc : d.N₁equiv x ∈ center d.N₁ := by rw [hc]; exact mem_top _
         apply hxy
         apply d.N₁equiv.injective
@@ -360,7 +364,7 @@ theorem Hyp.sec39i_mem_normalizer_N₁D (hd : d.Hyp) {g : G} (hgD : g ∈ normal
   rw [SetLike.mem_coe]
   have e1 : g * (n * e) * g⁻¹ = (g * n * g⁻¹) * (g * e * g⁻¹) := by group
   rw [e1]
-  exact mul_mem (h n hn) (mem_sup_right ((mem_normalizer_iff.1 hgD e).1 he))
+  exact mul_mem (h n hn) (Subgroup.mem_sup_right ((mem_normalizer_iff.1 hgD e).1 he))
 
 theorem Hyp.sec39i_normalizes (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hZ : CFSG.centerIn d.D = d.F) (he : d.Sec39e) {x : G} (hxD : x ∈ normalizer (d.D : Set G))
@@ -381,16 +385,16 @@ theorem Hyp.sec39i_normalizes (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd
     obtain ⟨n', hn', ha⟩ := hd.sec39i_conj_N₁ hGMS hc hn
     have e : c * n * c⁻¹ = n' * (n'⁻¹ * (c * n * c⁻¹)) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hn') (mem_sup_right (hA₃D ha))
+    exact mul_mem (Subgroup.mem_sup_left hn') (Subgroup.mem_sup_right (hA₃D ha))
   · rcases hd.sec39e_B₆_eq hGMS hF hs with h1 | ⟨y, hy, rfl⟩
-    · exact le_normalizer (mem_sup_right h1)
+    · exact le_normalizer (Subgroup.mem_sup_right h1)
     · have htN : d.t ∈ normalizer ((d.N₁ ⊔ d.D : Subgroup G) : Set G) := by
         refine hd.sec39i_mem_normalizer_N₁D hd.t_mem_normalizer_D fun n hn => ?_
         have hnt : n * d.t = d.t * n := mem_centralizer_singleton_iff.1 (hd.N₁_le hn).2
         have : d.t * n * d.t⁻¹ = n := by rw [← hnt, mul_inv_cancel_right]
         rw [this]
-        exact mem_sup_left hn
-      exact mul_mem htN (le_normalizer (mem_sup_right hy))
+        exact Subgroup.mem_sup_left hn
+      exact mul_mem htN (le_normalizer (Subgroup.mem_sup_right hy))
 
 theorem sec39i_normal (hp : d.CaseHyp) (k : d.Know92) (he : d.Sec39e)
     (ht : d.t ∈ normalizer (d.D : Set G)) :
@@ -409,8 +413,8 @@ theorem sec39i_normal (hp : d.CaseHyp) (k : d.Know92) (he : d.Sec39e)
     simpa using hcomm
   have hnorm := hp.hyp.sec39i_normalizes hp.gms hZ he hxD hxt
   refine mem_normalizer_fintype fun a ha => ?_
-  obtain ⟨⟨n, hnD⟩, hnN, rfl⟩ := exists_proj_of_mem_bar (SetLike.mem_coe.1 ha)
-  have hxn : x * n * x⁻¹ ∈ d.N₁ ⊔ d.D := (mem_normalizer_iff.1 hnorm n).1 (mem_sup_left hnN)
+  obtain ⟨⟨n, hnD⟩, hnN, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar (SetLike.mem_coe.1 ha)
+  have hxn : x * n * x⁻¹ ∈ d.N₁ ⊔ d.D := (mem_normalizer_iff.1 hnorm n).1 (Subgroup.mem_sup_left hnN)
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _
     hp.hyp.N₁_le_normalizer_D] at hxn
   obtain ⟨n₂, hn₂, e₂, he₂, hxe⟩ := hxn
@@ -467,7 +471,7 @@ theorem sec39i_rank_of_rank_centralizer {H : Type*} [Group H] [Finite H] {A : Su
     rw [← hzpow] at hzR
     obtain ⟨m, hm⟩ := mem_zpowers_iff.1 hzR
     have hz1 : ((z : Q') : H) = t := by
-      rcases zpow_eq_one_or_eq_of_mul_self htt m with h1 | h1
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt m with h1 | h1
       · exfalso
         apply hz
         apply Subtype.ext
@@ -572,7 +576,7 @@ theorem sec39i_rank_core (hp : d.CaseHyp) (k : d.Know92) (he : d.Sec39e)
     sup_le (zpowers_le.2 (mem_inf.2 ⟨sec39i_centralizes hp ht,
       mem_centralizer_singleton_iff.2 rfl⟩)) hR
   exact (Subgroup.card_le_of_le le_sup_right).trans
-    (sec39i_rank_core' hp k he ht _ hR'le hR'2 (mem_sup_left (mem_zpowers _)))
+    (sec39i_rank_core' hp k he ht _ hR'le hR'2 (Subgroup.mem_sup_left (mem_zpowers _)))
 
 theorem sec39_input (hp : d.CaseHyp) (k : d.Know92) (he : d.Sec39e) : d.Sec39Input :=
   ⟨hp.hyp.t_mem_normalizer_D, sec39i_kgroup hp he, sec39i_field hp,

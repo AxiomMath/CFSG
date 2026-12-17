@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822R1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -184,7 +185,7 @@ theorem eq_bot_or_top_of_perfect_subnormal_kz3 {Y : Type} [Group Y] (hY : CFSG.I
 
 theorem isQuasisimple_of_simple_nonab_kz3 {Y : Type} [Group Y] [IsSimpleGroup Y]
     (hY : ¬ ∀ a b : Y, a * b = b * a) : CFSG.IsQuasisimple Y := by
-  have hc : Subgroup.center Y = ⊥ := res822_center_bot_of_simple hY
+  have hc : Subgroup.center Y = ⊥ := center_eq_bot_of_simple_noncomm hY
   have hperf : Group.IsPerfect Y := by
     rw [Group.isPerfect_def]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
@@ -206,25 +207,5 @@ theorem isQuasisimple_of_simple_nonab_kz3 {Y : Type} [Group Y] [IsSimpleGroup Y]
   have h2 := congrArg e h
   simp only [map_mul, MulEquiv.apply_symm_apply] at h2
   exact h2
-
-theorem isQuasisimple_of_isAlt6_kz3 {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 6)) :
-    CFSG.IsQuasisimple Y := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have : IsSimpleGroup Y := MulEquiv.isSimpleGroup e
-  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-    have hperm : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-      simp [Nat.factorial]
-    omega
-  have hA6 : ¬ ∀ a b : alternatingGroup (Fin 6), a * b = b * a :=
-    res822_nonabelian_of_not_prime (by rw [hcard]; norm_num)
-  apply isQuasisimple_of_simple_nonab_kz3
-  intro hc
-  apply hA6
-  intro a b
-  have h1 := hc (e.symm a) (e.symm b)
-  have h2 := congrArg e h1
-  simpa using h2
 
 end CFSG.Quasithin.H13

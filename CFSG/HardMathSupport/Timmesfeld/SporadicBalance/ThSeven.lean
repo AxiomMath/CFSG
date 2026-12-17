@@ -23,14 +23,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -39,13 +31,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -55,15 +42,14 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -91,8 +77,6 @@ local notation "R7" => slpJ a b prog7
 
 theorem prog7_lt : prog7.all (Op.lt 43) = true := by decide +kernel
 
-theorem thSeven_facts : ThList.ThSevenFacts := Certificates.certificate16948
-
 theorem rowsMatrix_regs7 : (regs7).size = 43 ∧ ∀ r < 43, rowsMatrix regs7[r]! = matJ (R7 r) :=
   rowsMatrix_slpRows rowsMatrix_seedA rowsMatrix_seedB prog7_lt
 
@@ -115,12 +99,12 @@ theorem hR7 : ∀ r < (regs7).size, rowsMatrix regs7[r]! = matJ (R7 r) := fun r 
 
 theorem thSeven_pair : x7 ^ 7 = 1 ∧ y7 ^ 7 = 1 ∧ matJ x7 * matJ y7 = matJ y7 * matJ x7 ∧
     x7 ≠ 1 ∧ ∀ k < 7, y7 ≠ x7 ^ k :=
-  ⟨thSeven_facts.x_pow, thSeven_facts.y_pow, by rw [← matJ_mul, ← matJ_mul, thSeven_facts.comm],
-    thSeven_facts.x_ne, thSeven_facts.y_ne⟩
+  ⟨Certificates.certificate16948.x_pow, Certificates.certificate16948.y_pow, by rw [← matJ_mul, ← matJ_mul, Certificates.certificate16948.comm],
+    Certificates.certificate16948.x_ne, Certificates.certificate16948.y_ne⟩
 
 theorem thSeven_conj {a b : ℕ} (ha : a < 7) (hb : b < 7) (hab : a + b ≠ 0) :
     ∃ m : J, matJ m * (matJ x7 ^ a * matJ y7 ^ b) = matJ z7 * matJ m := by
-  obtain ⟨m, hm⟩ := thSeven_facts.conj a b ha hb hab
+  obtain ⟨m, hm⟩ := Certificates.certificate16948.conj a b ha hb hab
   refine ⟨m, ?_⟩
   rw [← matJ_pow, ← matJ_pow, ← matJ_mul, ← matJ_mul, ← matJ_mul]
   exact congrArg matJ hm
@@ -129,7 +113,7 @@ set_option maxRecDepth 100000 in
 theorem thSeven_mem : ∀ i < 1176, ThList.el7 i ∈ Subgroup.centralizer ({z7} : Set J) := by
   intro i hi
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact thSeven_facts.list_comm i hi
+  exact Certificates.certificate16948.list_comm i hi
 
 theorem exists_conj_z7 {s : J} (hs : orderOf s = 7) : ∃ g : J, g * s * g⁻¹ = z7 := by
   obtain ⟨h7x, h7y, hcomm, hx1, hpow⟩ := thSeven_pair
@@ -141,7 +125,7 @@ theorem exists_conj_z7 {s : J} (hs : orderOf s = 7) : ∃ g : J, g * s * g⁻¹ 
     exact hcomm
   · rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)]
+      factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)]
   · obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
     refine ⟨m, matJ_injective ?_⟩
     simp only [matJ_mul, matJ_pow] at hm ⊢
@@ -158,15 +142,15 @@ theorem thSeven_complete :
     (∀ c ∈ Subgroup.centralizer ({z7} : Set J), ∃ i < 1176, ThList.el7 i = c) ∧
       Nat.card (Subgroup.centralizer ({z7} : Set J)) = 1176 := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
-  exact list_complete ThList.el7 thSeven_mem thSeven_facts.list_ne card_centralizer_z7_le
+  exact list_complete ThList.el7 thSeven_mem Certificates.certificate16948.list_ne card_centralizer_z7_le
 
 set_option maxRecDepth 100000 in
 theorem gLAPPrimeCoreOf_z7_eq_bot :
     GLAPPrimeCoreOf 7 (Subgroup.centralizer ({z7} : Set J)) = ⊥ := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   exact gLAPPrimeCoreOf_eq_bot_of_list Nat.prime_seven (k := 2) (by decide) ThList.el7
-    thSeven_mem thSeven_facts.list_ne card_centralizer_z7_le (fun i => list7.wit[i]!)
-    ThList.wit7_lt thSeven_facts.list_wit
+    thSeven_mem Certificates.certificate16948.list_ne card_centralizer_z7_le (fun i => list7.wit[i]!)
+    ThList.wit7_lt Certificates.certificate16948.list_wit
 
 theorem oPrimeCoreTrivialAt_Th_seven : OPrimeCoreTrivialAt 7 J := by
   obtain ⟨h7x, h7y, hcomm, hx1, hpow⟩ := thSeven_pair
@@ -178,7 +162,7 @@ theorem oPrimeCoreTrivialAt_Th_seven : OPrimeCoreTrivialAt 7 J := by
     exact hcomm
   · rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)]
+      factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)]
   · obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
     refine ⟨m, matJ_injective ?_⟩
     simp only [matJ_mul, matJ_pow] at hm ⊢

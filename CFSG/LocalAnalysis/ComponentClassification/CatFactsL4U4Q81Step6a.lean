@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81FBar
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSL25
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecData
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2Leaf
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -13,60 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 open scoped MatrixGroups
 
 namespace Q81
-
-theorem sl2_mul_self_eq_one {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
-    {A : Matrix.SpecialLinearGroup (Fin 2) F} (hA : A * A = 1) :
-    (A : Matrix (Fin 2) (Fin 2) F) = 1 ∨ (A : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  have hdet : (A : Matrix (Fin 2) (Fin 2) F).det = 1 := A.2
-  have hsq : (A : Matrix (Fin 2) (Fin 2) F) * A = 1 := congrArg Subtype.val hA
-  rw [Matrix.det_fin_two] at hdet
-  have e00 := congrFun (congrFun hsq 0) 0
-  have e01 := congrFun (congrFun hsq 0) 1
-  have e10 := congrFun (congrFun hsq 1) 0
-  have e11 := congrFun (congrFun hsq 1) 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e00 e01 e10 e11
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1
-  by_cases had : a + d = 0
-  · exfalso
-    apply h2
-    have hd : d = -a := by linear_combination had
-    rw [hd] at hdet e11
-    linear_combination -e00 - hdet
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right had
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right had
-    rw [hb] at e00 e11 hdet
-    rw [hc] at e00 e11 hdet
-    have ha2 : a * a = 1 := by linear_combination e00
-    have had1 : a * d = 1 := by linear_combination hdet
-    have hda : d = a := by
-      have h1 : a * (d - a) = 0 := by linear_combination had1 - ha2
-      have ha0 : a ≠ 0 := fun h => by rw [h, zero_mul] at ha2; exact one_ne_zero ha2.symm
-      linear_combination (mul_eq_zero.mp h1).resolve_left ha0
-    have hd1 : d = a := hda
-    rcases mul_self_eq_one_iff.mp ha2 with h1 | h1
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j
-      · simpa using h1
-      · simpa using hb
-      · simpa using hc
-      · exact (hd1.trans h1).trans (by simp)
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j
-      · simpa using h1
-      · simpa using hb
-      · simpa using hc
-      · exact (hd1.trans h1).trans (by simp)
 
 theorem psl_two_double_cover (hGO : TBLit.GriessMultipliersOdd)
     (hGC : TBLit.GriessMultipliersCentralCovers) {Q : Type} [Group Q] [Finite Q]
@@ -161,11 +109,11 @@ theorem component_psl_two (h219 : Harris82Lemma219Input) (hP2 : Harris81Lemma33S
       Subtype.ext (by change t * t = 1; rw [← sq, ← ht, pow_orderOf_eq_one])
     rw [this, QuotientGroup.mk_one]
   obtain ⟨m, hm2, hm⟩ := harris81Lemma33Step_of_simple hP2 _ A hAt hOA hZ1 _ hN ht2 hP
-  have hm' := GSThmB.OddQuot.lieModel_of_equiv
-    (QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_center_of_pPrimeCore_eq_bot hOA)) hm
-  have hZ := isPGroup_center_of_pPrimeCore_eq_bot hOA
+  have hm' := Blueprint.LieModel.of_mulEquiv
+    (QuotientGroup.quotientMulEquivOfEq (N36.fusionZStar_eq_center hOA)) hm
+  have hZ := Sol78.center_isPGroup_two hOA
   refine ⟨m, hm2, hm', hZ, ?_⟩
-  have hdvd := Center47.card_center_dvd_card_griessHopfMultiplier hA.1
+  have hdvd := OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf hA.1
   obtain ⟨e⟩ := (hGO _ .PSL 2 3 m (TBLit.models_lieModel_of_lieModel_psl_two hm')
     (by norm_num) (Or.inl rfl)).2
   obtain ⟨k, hk, hcard⟩ := TBLit.card_psl_two_multiplier_table Nat.prime_three (by norm_num)

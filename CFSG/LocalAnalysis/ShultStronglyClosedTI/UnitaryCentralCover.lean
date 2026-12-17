@@ -118,10 +118,6 @@ theorem unitaryCover_exact_simple {K : Type} [Field K] [Finite K]
     IsSimpleGroup (GLAProj (GLASUGroup (Fin 3) K (2 ^ f))) :=
   (glaSU3EquivNative f hf hcard).isSimpleGroup_congr.mpr (unitaryCover_native_simple f hf)
 
-theorem unitaryCover_psu_admissible (f : ℕ) (hf : 2 ≤ f) :
-    CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSU 3 2 f :=
-  CFSG.RankTwoShapes.statedLieAdmissible_PSU_three_two f hf
-
 theorem unitaryCover_equiv_lieModel {K L : Type} [Field K] [Finite K] [Group L]
     (f : ℕ) (hf : 2 ≤ f) (hcard : Nat.card K = 2 ^ (2 * f))
     (e : L ≃* GLAProj (GLASUGroup (Fin 3) K (2 ^ f))) :
@@ -132,7 +128,7 @@ theorem unitaryCover_equiv_lieModel {K L : Type} [Field K] [Finite K] [Group L]
   have hc : Nat.card K = (2 ^ f) ^ 2 := by
     simpa only [← pow_mul, Nat.mul_comm] using hcard
   have hclass : CFSG.Assembly.LowTwoRank.StatedClassicalModel L .PSU 3 2 f :=
-    ⟨unitaryCover_psu_admissible f hf, K, inferInstance, inferInstance, hc, ⟨e.trans eC⟩⟩
+    ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two f hf, K, inferInstance, inferInstance, hc, ⟨e.trans eC⟩⟩
   exact Or.inl ⟨by simp [CFSG.Blueprint.classicalTags], hclass⟩
 
 theorem unitaryCover_native_center_quotient_full

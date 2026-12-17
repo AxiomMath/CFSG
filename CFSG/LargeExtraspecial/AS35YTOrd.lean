@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModOrdCard
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -29,7 +30,7 @@ theorem ordA_ne_ordBC {n m : ℕ} (hn : 2 ≤ n) : ordA n 2 ≠ ordBC m 2 := by
   have hA := A2Mod.Ord.profile_A (n := n) (by omega)
   rw [h] at hA
   have hN := (hA.transfer (A2Mod.Ord.profile_BC m)).1
-  have h2 := A2Mod.Ord.two_mul_tri n
+  have h2 := two_mul_tri n
   rw [hN] at h2
   rcases Nat.even_or_odd n with ⟨j, hj⟩ | ⟨j, hj⟩
   ·

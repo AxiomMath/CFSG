@@ -19,6 +19,7 @@ public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 
 public section
 
@@ -30,20 +31,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
   CFSG.LieType.Steinberg.CentralExt.MinusculeClosed
-
-private theorem l10mlift_e6StarS_map {k L : Type} [Field k] [Field L] (ι : k →+* L)
-    (j : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → kˣ) :
-    e6StarS j (fun l => Units.map ι.toMonoidHom (v l)) =
-      fun l => Units.map ι.toMonoidHom (e6StarS j v l) := by
-  funext l
-  simp only [e6StarS, Pi.mul_apply, map_mul]
-  congr 1
-  by_cases hl : l = j
-  · subst hl
-    simp only [Pi.mulSingle_eq_same]
-    rw [map_prod]
-    exact Finset.prod_congr rfl fun i _ => (map_zpow (Units.map ι.toMonoidHom) (v i) _).symm
-  · rw [Pi.mulSingle_eq_of_ne hl, Pi.mulSingle_eq_of_ne hl, map_one]
 
 theorem twE6Fp_map {k L : Type} [Field k] [Field L] (ι : k →+* L) (θ : k →+* k) (Fr : L →+* L)
     (h : Fr.comp ι = ι.comp θ) (ω : List (Fin Tag.E6.rank)) (u : Fin Tag.E6.rank → kˣ) :
@@ -63,63 +50,14 @@ theorem twE6Fp_map {k L : Type} [Field k] [Field L] (ι : k →+* L) (θ : k →
       simp only [twE6Fp, List.foldr_cons]
     have h2 : twE6Fp θ (j :: ω) u = e6StarS j (twE6Fp θ ω u) := by
       simp only [twE6Fp, List.foldr_cons]
-    rw [h1, h2, ih, l10mlift_e6StarS_map]
-
-private theorem l10mlift_sigma_minTorus
-    {k : Type} [Field k] (θ : k →+* k) (u : Fin Tag.E6.rank → kˣ) :
-    TwistedE6.sigma k θ (minTorus e6Data_valid k u) =
-      minTorus e6Data_valid k (fun l => Units.map θ.toMonoidHom (u (e6RhoFour l))) := by
-  induction u using CFSG.LieType.Chevalley.ExceptionalCover.torusVec_induction with
-  | h1 =>
-    have e : (fun l => Units.map θ.toMonoidHom ((1 : Fin Tag.E6.rank → kˣ) (e6RhoFour l))) =
-        1 := by
-      funext l
-      simp
-    rw [map_one, map_one, e, map_one]
-  | hmul t t' ht ht' =>
-    have e : (fun l => Units.map θ.toMonoidHom ((t * t') (e6RhoFour l))) =
-        (fun l => Units.map θ.toMonoidHom (t (e6RhoFour l))) *
-          fun l => Units.map θ.toMonoidHom (t' (e6RhoFour l)) := by
-      funext l
-      simp
-    rw [map_mul, map_mul, ht, ht', e, map_mul]
-  | hsingle a s =>
-    have e : (fun l => Units.map θ.toMonoidHom
-        ((Pi.mulSingle a s : Fin Tag.E6.rank → kˣ) (e6RhoFour l))) =
-        Pi.mulSingle (e6RhoFour a) (Units.map θ.toMonoidHom s) := by
-      funext l
-      by_cases hl : l = e6RhoFour a
-      · subst hl
-        simp [e6RhoFour_apply_apply]
-      · have : e6RhoFour l ≠ a := fun h => hl (by rw [← h, e6RhoFour_apply_apply])
-        simp [Pi.mulSingle_eq_of_ne hl, Pi.mulSingle_eq_of_ne this]
-    rw [e, minTorus_mulSingle, minTorus_mulSingle, TwistedE6.sigma_hm]
-    rfl
-
-private theorem l10mlift_sigma_minBC
-    {k k' : Type} [Field k] [Field k'] (ι : k →+* k')
-    (θ : k →+* k) (θ' : k' →+* k') (h : θ'.comp ι = ι.comp θ) (g : e6Data_valid.minGroup k) :
-    TwistedE6.sigma k' θ' (minBC e6Data_valid ι g) =
-      minBC e6Data_valid ι (TwistedE6.sigma k θ g) := by
-  have hh : (TwistedE6.sigma k' θ').comp (minBC e6Data_valid ι) =
-      (minBC e6Data_valid ι).comp (TwistedE6.sigma k θ) := by
-    refine MonoidHom.eq_of_eqOn_dense (closure_xm_simple_eq_top e6Data_valid k) ?_
-    rintro _ ⟨i, c, rfl | rfl⟩
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_single, TwistedE6.sigma_xm_single, TwistedE6.sigma_xm_single, minBC_xm_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_neg_single, TwistedE6.sigma_xm_neg_single, TwistedE6.sigma_xm_neg_single,
-        minBC_xm_neg_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-  exact DFunLike.congr_fun hh g
+    rw [h1, h2, ih, LieType.SeitzGeneration.ExcHighThree.twl_e6StarS_map]
 
 private theorem l10mlift_nWord_sigma_minTorus
     {k : Type} [Field k] (θ : k →+* k) (ω : List (Fin Tag.E6.rank))
     (u : Fin Tag.E6.rank → kˣ) :
     e6NWord k ω * TwistedE6.sigma k θ (minTorus e6Data_valid k u) * (e6NWord k ω)⁻¹ =
       minTorus e6Data_valid k (twE6Fp θ ω u) := by
-  rw [twE6Fp, l10mlift_sigma_minTorus, e6RhoFour_eq_twistPerm, nWord_conj_minTorus]
+  rw [twE6Fp, LieType.SeitzGeneration.ExcHighThree.twl_sigma_minTorus, e6RhoFour_eq_twistPerm, nWord_conj_minTorus]
   rfl
 
 theorem twE6_fixed_lift
@@ -142,7 +80,7 @@ theorem twE6_fixed_lift
     have : Fintype K := Fintype.ofFinite K
     have h := FiniteField.pow_card c
     rw [← Nat.card_eq_fintype_card, hK] at h
-    simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ, ← pow_mul]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ, ← pow_mul]
     exact h
   have hk4 : 4 ≤ Nat.card K := hK.ge
   obtain ⟨⟨sK, hsKfix⟩, hsK⟩ : t ∈ (e6IsogenyFixed σ.toRingHom).range := by
@@ -156,12 +94,12 @@ theorem twE6_fixed_lift
   rw [← hθkdef] at hLang ⊢
   have hθkc : ∀ c, θk c = c ^ 2 := fun c => by rw [hθkdef, iterateFrobenius_two_one]
   have hcomp : θk.comp ι = ι.comp σ.toRingHom := RingHom.ext fun c => by
-    simp only [RingHom.comp_apply, hθkc, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ,
+    simp only [RingHom.comp_apply, hθkc, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ,
       map_pow]
   have hn : ((e6Isogeny k (e6NWord k ω) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
       canonicalRep (coxeterSystem Tag.E6) k ((coxeterSystem Tag.E6).wordProd ω) := by
     rw [e6Isogeny_nWord,
-      CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo]
+      RankThree.PartOne.KE.qplus_canonicalRep_wordProd]
   have hσgt : ((e6Isogeny k (TwistedE6.sigma k θk gt) : adjointGroup Tag.E6 k) :
       ModGL Tag.E6 k) = g₀ * canonicalRep (coxeterSystem Tag.E6) k
         ((coxeterSystem Tag.E6).wordProd ω) := by
@@ -180,7 +118,7 @@ theorem twE6_fixed_lift
       _ = z⁻¹ * (z * w) := by rw [h]
       _ = w := by group
   refine ⟨gt⁻¹ * minBC e6Data_valid ι sK * gt, ?_, ?_⟩
-  · rw [map_mul, map_mul, map_inv, hσg, l10mlift_sigma_minBC ι σ.toRingHom θk hcomp, hsKσ]
+  · rw [map_mul, map_mul, map_inv, hσg, SmallQ3.sigma_minBC ι σ.toRingHom θk hcomp, hsKσ]
     calc e6NWord k ω * ((gt * e6NWord k ω * z)⁻¹ * minBC e6Data_valid ι sK *
           (gt * e6NWord k ω * z)) * (e6NWord k ω)⁻¹ =
         e6NWord k ω * (z⁻¹ * ((e6NWord k ω)⁻¹ * gt⁻¹ * minBC e6Data_valid ι sK * gt *

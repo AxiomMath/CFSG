@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -10,22 +13,6 @@ namespace LinearCover
 
 open Subgroup Matrix LinearFlag
 open scoped commutatorElement
-
-theorem exists_fin_ne_three {n : ℕ} (hn : 4 ≤ n) (i j l : Fin n) :
-    ∃ m : Fin n, m ≠ i ∧ m ≠ j ∧ m ≠ l := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {i, j, l} := fun m _ => by
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    by_cases hi : m = i
-    · exact Or.inl hi
-    by_cases hj : m = j
-    · exact Or.inr (Or.inl hj)
-    exact Or.inr (Or.inr (h m hi hj))
-  have h3 := (Finset.card_le_card hsub).trans Finset.card_le_three
-  rw [Finset.card_univ, Fintype.card_fin] at h3
-  omega
 
 section RootHom
 
@@ -63,7 +50,7 @@ theorem lift_rootHom_mul_comm_of_ne {i j k l : Fin n} (hij : i ≠ j) (hjk : j �
   by_cases hik : i = k
   ·
     have hjl : j ≠ l := fun h => hne (by rw [hik, h])
-    obtain ⟨m, hmi, hmj, hml⟩ := exists_fin_ne_three hn i j l
+    obtain ⟨m, hmi, hmj, hml⟩ := exists_ne_three hn i j l
     refine lift_rootHom_mul_comm_of_diag ρ η hker hη (prod_corootVec j m hc0) hjk hli ?_ ?_
       he he'
     · rw [corootVec_apply_of_ne hij (Ne.symm hmi), corootVec_apply_left (Ne.symm hmj)]
@@ -72,7 +59,7 @@ theorem lift_rootHom_mul_comm_of_ne {i j k l : Fin n} (hij : i ≠ j) (hjk : j �
         corootVec_apply_of_ne (Ne.symm hjl) (Ne.symm hml)]
   by_cases hjl : j = l
   ·
-    obtain ⟨m, hmi, hmk, hmj⟩ := exists_fin_ne_three hn i k j
+    obtain ⟨m, hmi, hmk, hmj⟩ := exists_ne_three hn i k j
     refine lift_rootHom_mul_comm_of_diag ρ η hker hη (prod_corootVec i m hc0) hjk hli ?_ ?_
       he he'
     · rw [corootVec_apply_left (Ne.symm hmi), corootVec_apply_of_ne (Ne.symm hij) (Ne.symm hmj)]
@@ -82,7 +69,7 @@ theorem lift_rootHom_mul_comm_of_ne {i j k l : Fin n} (hij : i ≠ j) (hjk : j �
   refine lift_rootHom_mul_comm_of_diag ρ η hker hη (prod_corootVec i j hc0) hjk hli ?_ ?_ he he'
   · rw [corootVec_apply_left hij, corootVec_apply_right hij]
     intro h
-    apply mul_self_ne_one hc1
+    apply mul_self_ne_one_of_ne_one hc1
     calc c * c = c * c⁻¹ := by rw [← h]
       _ = 1 := mul_inv_cancel₀ hc0
   · rw [corootVec_apply_of_ne (Ne.symm hik) (Ne.symm hjk),
@@ -137,7 +124,7 @@ theorem exists_rootHom_lift (i j : Fin n) :
         corootVec_apply_right hij, inv_inv]
   obtain ⟨xl, hxl, hadd, hconj⟩ := exists_torus_lift η hker hη (x := fun a => ρ (rootElt i j a))
     hx (fun e e' a b he he' => lift_rootHom_mul_comm ρ η hker hη hn hc0 hc1 hij (Ne.symm hij)
-      (Ne.symm hij) he he') (mul_self_ne_one hc1) ht₀
+      (Ne.symm hij) he he') (mul_self_ne_one_of_ne_one hc1) ht₀
   refine ⟨xl, hxl, hadd, fun g s hs hg a => hconj g _ ?_ (fun a => ?_) a⟩
   · rw [hg, ← map_mul, ← map_mul, diagElt_mul_comm]
   · rw [hg, ← map_inv, ← map_mul, ← map_mul, diagElt_conj_rootElt]
@@ -156,7 +143,7 @@ theorem ker_eq_bot_of_rootHom {K : Type*} [Field K] [Finite K] [CharP K 2] (hK :
   have hrel : ∀ i j l : Fin n, i ≠ j → j ≠ l → i ≠ l → ∀ a b,
       ⁅xl i j a, xl j l b⁆ = xl i l (a * b) := by
     intro i j l hij hjl hil a b
-    obtain ⟨m, hmi, hmj, hml⟩ := exists_fin_ne_three hn i j l
+    obtain ⟨m, hmi, hmj, hml⟩ := exists_ne_three hn i j l
     obtain ⟨g, hg⟩ := hη (ρ (diagElt (corootVec i m c) (prod_corootVec i m hc0)))
     have hsi : corootVec i m c i = c := corootVec_apply_left (Ne.symm hmi) c
     have hsj : corootVec i m c j = 1 := corootVec_apply_of_ne (Ne.symm hij) (Ne.symm hmj) c

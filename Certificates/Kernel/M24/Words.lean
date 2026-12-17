@@ -10,6 +10,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,23 +18,9 @@ namespace CFSG.KM24.Words
 
 open CFSG.KM24 CFSG.Certificates
 
-theorem land_65535 (x : ℕ) : Nat.land x 65535 = x % 65536 := by
-  have h := Nat.and_two_pow_sub_one_eq_mod x 16
-  norm_num at h
-  exact h
-
-theorem land_255 (x : ℕ) : Nat.land x 255 = x % 256 := by
-  have h := Nat.and_two_pow_sub_one_eq_mod x 8
-  norm_num at h
-  exact h
-
 theorem lt_eq (w i : ℕ) : lt w i = w / 2 ^ (16 * i) % 65536 := by
   change Nat.land (w >>> (16 * i)) 65535 = _
   rw [land_65535, Nat.shiftRight_eq_div_pow]
-
-theorem wLet_eq (w i : ℕ) : CFSG.KC.wLet w i = w / 2 ^ (8 * i) % 256 := by
-  change Nat.land (w >>> (8 * i)) 255 = _
-  rw [land_255, Nat.shiftRight_eq_div_pow]
 
 theorem lor_shift (c v k : ℕ) (hc : c < 2 ^ k) : Nat.lor c (Nat.shiftLeft v k) = v * 2 ^ k + c := by
   change c ||| v <<< k = _
@@ -266,7 +253,7 @@ theorem bval_chkByteRel {G : Type*} [Group G] (gen : ℕ → G) {L : List ℕ} {
   intro j hj
   rw [List.mem_range] at hj
   have hj' := hall j hj
-  rw [wLet_eq, hv', hspec.2 j hj, letV_eq_letP _ _ (by omega)]
+  rw [CertificateChecks.KernelCo2.wLet_eq, hv', hspec.2 j hj, letV_eq_letP _ _ (by omega)]
 
 theorem bval_rtBind {G : Type*} [Group G] (gen : ℕ → G) {RT : ℕ → ℕ} {Rn : List ℕ} {nR k2 : ℕ}
     (hk : k2 ≤ 255) (h : rtBind RT Rn nR k2 = true) :

@@ -147,7 +147,7 @@ theorem bridge_rels [CharP K 2] (O : CommOrder (Φ8 K)) :
         lift_chevOf _ hr]
       change ⁅pinnedX TwistTag.D4.tag K (bL α) c, pinnedX TwistTag.D4.tag K (bL β) d⁆ *
         (pinnedX TwistTag.D4.tag K (bL (α + β)) ((SpinPlus.commC α β (1, 1) : K) * c * d))⁻¹ = 1
-      rw [intCast_commC, one_mul, map_add]
+      rw [SeitzReduction.OmegaPilot.intCast_commC_eq_one, one_mul, map_add]
       have hrel := (d4_even_root_pair_relations (R := K) hLα hLβ hne hne' c d).1 hroot
       change ⁅pinnedX Tag.D4 K (bL α) c, pinnedX Tag.D4 K (bL β) d⁆ *
         (pinnedX Tag.D4 K (bL α + bL β) (c * d))⁻¹ = 1

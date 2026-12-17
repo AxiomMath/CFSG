@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Torus
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Aut
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,21 +16,11 @@ open CFSG.SeitzReduction (highRoot isRoot_highRoot)
 
 variable {K : Type} [Field K]
 
-theorem odd_card_of_forall_pow_eq_one {G : Type*} [Group G] [Finite G] {N : ℕ} (hN : Odd N)
-    (h : ∀ g : G, g ^ N = 1) : Odd (Nat.card G) := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 hne
-  have h2 : orderOf g ∣ N := orderOf_dvd_of_pow_eq_one (h g)
-  rw [hg] at h2
-  exact (Nat.not_even_iff_odd.2 hN) (even_iff_two_dvd.2 h2)
-
 theorem odd_card_torusGroup_e8
     [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
     Odd (Nat.card (torusGroup .E8 K)) := by
   have : Finite (ModGL .E8 K) := finite_modGL
-  exact odd_card_of_forall_pow_eq_one (odd_card_units_e8 hm hK) fun g =>
+  exact odd_card_of_pow_eq_one (odd_card_units_e8 hm hK) fun g =>
     Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_one]
       exact pow_card_units_eq_one_of_mem_torusGroup g.2)
@@ -37,7 +29,7 @@ theorem odd_card_e8T
     [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m) :
     Odd (Nat.card (e8T K)) := by
   have : Finite (ModGL .E8 K) := finite_modGL
-  exact odd_card_of_forall_pow_eq_one (odd_card_units_e8 hm hK) fun g =>
+  exact odd_card_of_pow_eq_one (odd_card_units_e8 hm hK) fun g =>
     Subtype.ext (Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one, Subgroup.coe_one]
       exact pow_card_units_eq_one_of_mem_torusGroup g.2))

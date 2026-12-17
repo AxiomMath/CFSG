@@ -10,6 +10,7 @@ import CFSG.RankThree.GF2n.Tim81.Sec6.M0Setup
 import CFSG.Timmesfeld.Bridge.RootStructR2ManySection
 import CFSG.Timmesfeld.Bridge.SchurNarrowTransport
 public import CFSG.GroupTheory.CentralizerSup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -387,7 +388,7 @@ private theorem oddCoreSwap_of_memP0Hyp {y : G} (C : MemP0Hyp M V A B h n f y) :
       ((imgQ M (A ⊔ B) ⊔ imgQ M R0 : Subgroup (MBar M)) : Set (MBar M))) =
       Subgroup.centralizer
         ((imgQ M (A ⊔ B) ⊔ imgQ M R0 : Subgroup (MBar M)) : Set (MBar M))
-    rw [← CFSG.CGT.Timmesfeld75.centralizer_conjSubgroup_eq, conjSubgroup_sup,
+    rw [← CFSG.CGT.Timmesfeld75.centralizer_conjSubgroup_eq, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
       hgX, hgR0, sup_comm]
   let Obar : Subgroup (MBar M) := (pPrimeCore 2 ↥Cbar).map Cbar.subtype
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -398,7 +399,7 @@ private theorem oddCoreSwap_of_memP0Hyp {y : G} (C : MemP0Hyp M V A B h n f y) :
     rw [Subgroup.card_map_of_injective Cbar.subtype_injective]
     exact hoddCore
   have hgN : gbar ∈ Subgroup.normalizer (Obar : Set (MBar M)) :=
-    CFSG.normalizer_le_normalizer_image_of_characteristic Cbar (pPrimeCore 2 ↥Cbar)
+    normalizer_le_normalizer_map_characteristic Cbar (pPrimeCore 2 ↥Cbar)
       (mem_normalizer_iff_conjSubgroup_eq.mpr hgCbar)
   have hgObar : conjSubgroup gbar Obar = Obar := mem_normalizer_iff_conjSubgroup_eq.mp hgN
   have hmemObar_iff : ∀ x : MBar M, MulAut.conj gbar x ∈ Obar ↔ x ∈ Obar := fun x =>

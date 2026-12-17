@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Lifted.PGLQuot
 public import CFSG.GH74.GLS.IVK.Lifted.CentSylow
 public import CFSG.GH74.GLS.IVK.L2.Lemma19c
 public import CFSG.GH74.GLS.IVK.Lifted.TwoGroups2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +49,7 @@ omit [Finite G] in
 theorem exists_index_two_pair {P T₁ : Subgroup G} {y : G} (hT₁ : T₁ = P ⊔ zpowers y)
     (hyP : y ∉ P) (hyy : y * y = 1) (hyN : y ∈ normalizer (P : Set G)) :
     (P.subgroupOf T₁).index = 2 := by
-  have hyT : y ∈ T₁ := hT₁ ▸ mem_sup_right (mem_zpowers y)
+  have hyT : y ∈ T₁ := hT₁ ▸ Subgroup.mem_sup_right (mem_zpowers y)
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨y, hyT⟩, fun b => ?_⟩
   have hb : (b : G) ∈ P ⊔ zpowers y := hT₁ ▸ b.2
@@ -85,8 +86,8 @@ theorem semidihedral_of_outer
   have hyP : y ∉ P := fun hy => hyR (hPR hy)
   have hzP : z ∈ P := ⟨hzS, hzK⟩
   have hz2 : orderOf z = 2 := std6r1_orderOf_z h
-  have hz1G : z ≠ 1 := ne_one_of_orderOf_eq_two hz2
-  have hzzG : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hz1G : z ≠ 1 := fendel_ne_one hz2
+  have hzzG : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hKC : K ≤ centralizer ({z} : Set G) := (std6r1_comp_isPCompIn h).1
   have hT₁S : T₁ ≤ S := sup_le inf_le_left (zpowers_le.2 hyS)
   have hT₁X : T₁ ≤ K ⊔ zpowers y := sup_le (inf_le_right.trans le_sup_left) le_sup_right
@@ -99,7 +100,7 @@ theorem semidihedral_of_outer
     exact std6r1_P_norm h hyS hn
   have hindex := exists_index_two_pair (P := P) (T₁ := T₁) hT₁ hyP hyy hyPn
   have hzT₁ : z ∈ T₁ := hPT₁ hzP
-  have hyT₁ : y ∈ T₁ := mem_sup_right (mem_zpowers y)
+  have hyT₁ : y ∈ T₁ := Subgroup.mem_sup_right (mem_zpowers y)
   let π : ↥T₁ →* PGL2 F := θ.comp (Subgroup.inclusion hT₁X)
   let z' : ↥T₁ := ⟨z, hzT₁⟩
   let y' : ↥T₁ := ⟨y, hyT₁⟩
@@ -133,7 +134,7 @@ theorem semidihedral_of_outer
       · rw [h2]
         exact one_mem _
       · rw [h2]
-        exact mem_sup_right (mem_zpowers z)
+        exact Subgroup.mem_sup_right (mem_zpowers z)
   have hcardHat : Nat.card (Hat K) = Nat.card (PGL2 F) := by
     rw [Nat.card_congr e.toEquiv, sl2_card_formula, pgl2_card_formula]
   have hQ : Nat.card ↥(P.subgroupOf T₁) = Nat.card ↥P :=
@@ -156,7 +157,7 @@ theorem semidihedral_of_outer
     · exact Or.inl hx1
     right
     have hx1' : (x : G) ≠ 1 := fun h1 => hx1 (Subtype.ext h1)
-    have hord : orderOf (x : G) = 2 := orderOf_eq_two_of_mul_self_eq_one hxx' hx1'
+    have hord : orderOf (x : G) = 2 := orderOf_eq_two' hxx' hx1'
     have hcomm : (x : G) * z = z * (x : G) :=
       Subgroup.mem_centralizer_singleton_iff.1 (hKC hxP.2)
     exact Subtype.ext (eq_of_pRank_one (std6r1_comp_pRank h) hxP.2 hzK hord hz2 hcomm)
@@ -228,7 +229,7 @@ theorem ivk_1_9_outer_of_II4
     rw [std6r1_Rz_eq h]
     have e1 : y = (y * k₀⁻¹) * k₀ := by group
     rw [e1]
-    exact mul_mem (mem_sup_right hk) (mem_sup_left hk₀)
+    exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left hk₀)
   have hwin' : ¬ phi K y hyN ∈ innOf (Hat K) := fun hh => hyin ((phi_mem_inn_iff K hyN).1 hh)
   rcases sl_or_a7 hOK.sl2 with ⟨F, hFf, hFin, hodd, h3, ⟨e⟩⟩ | h7
   · have hα2 : MulAut.congr e (phi K y hyN) * MulAut.congr e (phi K y hyN) = 1 := by

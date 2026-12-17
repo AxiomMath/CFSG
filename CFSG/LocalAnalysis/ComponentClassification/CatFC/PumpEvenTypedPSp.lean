@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpEvenTyped
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitFixedL34
 
 public section
 
@@ -14,41 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial SymplecticFlag SymplecticHigher
 open CFSG.ComponentClassification.UnbalancedCatalog
   CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 open CFSG.ComponentClassification.CatLeafProof
-
-theorem evenPSpTypedConclusion_of_mulEquiv {τ : StatedLieTag} {n f : ℕ} {X Y : Type} [Group X]
-    [Group Y] [Finite X] [Finite Y] (Φ : X ≃* Y)
-    (h : ∀ M : Subgroup Y, IsPComponent 2 M → EvenOuterTypedConclusion τ n f M) {P : Subgroup X}
-    (hP : IsPComponent 2 P) : EvenOuterTypedConclusion τ n f P := by
-  have hM := LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 Φ hP
-  obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv'
-    (P.equivMapOfInjective Φ.toMonoidHom Φ.injective)
-  rcases h _ hM with ⟨τ', n', f', hadm, hL, hc⟩ | ⟨⟨e⟩⟩ | hL
-  · exact Or.inl ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hL, hc⟩
-  · exact Or.inr (Or.inl ⟨eZ.trans e⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hL))
-
-theorem evenPSpTypedConclusion_of_simple {τ : StatedLieTag} {n f : ℕ} {X Y : Type} [Group X]
-    [Finite X] [Group Y] [IsSimpleGroup Y] (e : X ≃* Y)
-    (hY : (∃ (τ' : StatedLieTag) (n' f' : ℕ), StatedLieAdmissible τ' n' 2 f' ∧
-        Blueprint.LieModel Y τ' n' 2 f' ∧ (τ' ≠ .PSL ∨ n' ≠ 4)) ∨
-      Nonempty (Y ≃* alternatingGroup (Fin 6)) ∨ Blueprint.LieModel Y .PSU 3 3 1)
-    {P : Subgroup X} (hP : IsPComponent 2 P) : EvenOuterTypedConclusion τ n f P := by
-  have hXs : IsSimpleGroup X := e.isSimpleGroup
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsub := ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 P).mp hP).1
-  have htop : P = ⊤ := by
-    rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hXs hsub with h | h
-    · exfalso
-      have hnt := GrSLit.nontrivial_of_isPComponent hP
-      rw [h] at hnt
-      exact not_nontrivial_iff_subsingleton.mpr inferInstance hnt
-    · exact h
-  obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
-    (((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv).trans e)
-  rcases hY with ⟨τ', n', f', hadm, hm, hne⟩ | ⟨⟨eA⟩⟩ | hm
-  · exact EvenOuterTypedConclusion.of_ne hadm (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hm) hne
-  · exact Or.inr (Or.inl ⟨eZ.trans eA⟩)
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm hm))
 
 theorem evenPSpTypedConclusion_statedSp {τ : StatedLieTag} {N F : ℕ} {K : Type} [Field K]
     [Finite K] {f r : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hr : 1 ≤ r)
@@ -79,7 +45,7 @@ theorem evenPSpTypedConclusion_statedSp {τ : StatedLieTag} {N F : ℕ} {K : Typ
       have hstated : StatedClassicalModel (StatedProj (StatedSL 2 K)) .PSL 2 2 f :=
         ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
       have := (LieType.Simplicity.fam_PSL_simplicity _ 2 2 f hstated).2
-      exact evenPSpTypedConclusion_of_simple
+      exact EvenTypedPSL.of_simple
         ((ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K).symm.trans e₂)
         (Or.inl ⟨.PSL, 2, f, hadm, Or.inl ⟨by decide, hstated⟩, Or.inr (by decide)⟩) hM
   · by_cases h21 : r = 2 ∧ f = 1
@@ -108,7 +74,7 @@ theorem evenPSpTypedConclusion_statedSp {τ : StatedLieTag} {N F : ℕ} {K : Typ
         rw [Prod.mk.injEq] at h
         obtain ⟨rfl, h2⟩ := h
         exact h21 ⟨rfl, Nat.pow_right_injective le_rfl (h2.trans (pow_one 2).symm)⟩⟩
-      exact evenPSpTypedConclusion_of_simple eProj.symm
+      exact EvenTypedPSL.of_simple eProj.symm
         (Or.inl ⟨.PSp, r, f, hadm, Or.inl ⟨by decide, hadm, K, inferInstance, inferInstance, hK,
           ⟨MulEquiv.refl _⟩⟩, Or.inl (by decide)⟩) hM
 
@@ -161,7 +127,7 @@ theorem even_sp_field_PSpTyped {τ : StatedLieTag} {N F : ℕ} {r : ℕ} {K : Ty
       ((fixedSubgroupCongrEquiv _ _).symm.trans
         ((fixedInnerEquiv hcj _).trans
           ((MulEquiv.subgroupCongr hN).trans (MonoidHom.ofInjective hιjinj).symm)))
-  exact evenPSpTypedConclusion_of_mulEquiv (τ := τ) (n := N) (f := F) Φ
+  exact EvenTypedPSL.of_mulEquiv (τ := τ) (n := N) (f := F) Φ
     (fun M' hM' => evenPSpTypedConclusion_statedSp (by omega) hk (by omega) M' hM') hM
 
 theorem even_sp_suzuki_PSpTyped {τ : StatedLieTag} {N F : ℕ}
@@ -190,7 +156,7 @@ theorem even_sp_suzuki_PSpTyped {τ : StatedLieTag} {N F : ℕ}
           ((MulEquiv.subgroupCongr hrange.symm).trans (MonoidHom.ofInjective hψinj).symm)))
   have hadm : StatedLieAdmissible .twistedB2 0 2 (2 * m + 1) :=
     ⟨Nat.prime_two, by omega, rfl, rfl, ⟨m, rfl⟩, by omega⟩
-  exact evenPSpTypedConclusion_of_simple Φ (Or.inl ⟨.twistedB2, 0, 2 * m + 1, hadm,
+  exact EvenTypedPSL.of_simple Φ (Or.inl ⟨.twistedB2, 0, 2 * m + 1, hadm,
     Or.inr (Or.inr (Or.inr ⟨rfl, rfl, rfl, m, hm, K, inferInstance, inferInstance, rfl, hK,
       ⟨MulEquiv.refl _⟩⟩)), Or.inl (by decide)⟩) hM
 
@@ -209,9 +175,9 @@ theorem evenOuterTypedFamilyInput_PSp :
   have hβ2 : MulAut.congr e α * MulAut.congr e α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr e α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
-  refine evenPSpTypedConclusion_of_mulEquiv (fixedSubgroupCongrEquiv e α) ?_ hP
+  refine EvenTypedPSL.of_mulEquiv (fixedSubgroupCongrEquiv e α) ?_ hP
   have hE : MulAut.congr e α ∈ spSemilinearAutGroup n K →
       ∀ M : Subgroup (fixedSubgroup (MulAut.congr e α)), IsPComponent 2 M →
         EvenOuterTypedConclusion .PSp n f M := by

@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.DWFldOrthGeom
 public import CFSG.LargeExtraspecial.DWFldLinear
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -164,7 +166,7 @@ theorem eq_one_of_fix_single {ι : Type} [Fintype ι] [DecidableEq ι]
     {t : (ι → K) ≃ₗ[K] (ι → K)} (h : ∀ k, t (Pi.single k 1) = Pi.single k 1) : t = 1 := by
   apply LinearEquiv.toLinearMap_injective
   refine (Pi.basisFun K ι).ext fun k => ?_
-  rw [Pi.basisFun_apply, LinearEquiv.coe_coe, h]
+  rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, h]
   rfl
 
 theorem exists_singular_quadPlus (hn : 2 ≤ n) {t : (Fin n ⊕ Fin n → K) ≃ₗ[K] (Fin n ⊕ Fin n → K)}
@@ -228,8 +230,8 @@ theorem false_of_lieModel_POmegaPlus [Finite X] {f : ℕ} (hf : 2 ≤ f)
     (h : LieModel X .POmegaPlus n 2 f) (hD : IsTransClass34 D) : False := by
   rcases h with ⟨-, hcl⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · obtain ⟨⟨-, -, hn⟩, K, _, _, hK, ⟨e⟩⟩ := hcl
-    have := charP_two_of_card_eq hK
-    obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_ne_one_of_card hK hf
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    obtain ⟨s, hs0, hs1⟩ := burnsideI23x_exists_ne_zero_one hK hf
     exact false_of_statedProj_statedOmega (coe_quadPlus n K) (nondegenerate_polarBilin_quadPlus n K)
       (commutator_orthogonalGroup_quadPlus (by omega)) hs0 hs1
       (fun t ht htt ht1 => exists_singular_quadPlus (by omega) ht htt ht1) e hD
@@ -242,8 +244,8 @@ theorem false_of_lieModel_POmegaMinus [Finite X] {f : ℕ} (hf : 2 ≤ f)
     (h : LieModel X .POmegaMinus n 2 f) (hD : IsTransClass34 D) : False := by
   rcases h with ⟨-, hcl⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · obtain ⟨⟨-, -, hn⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := hcl
-    have := charP_two_of_card_eq hK
-    obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_ne_one_of_card hK hf
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    obtain ⟨s, hs0, hs1⟩ := burnsideI23x_exists_ne_zero_one hK hf
     exact false_of_statedProj_statedOmega (coe_quadMinus n K b c)
       (nondegenerate_polarBilin_quadMinus_of_finite n K hirr)
       (commutator_orthogonalGroup_quadMinus hn hirr) hs0 hs1

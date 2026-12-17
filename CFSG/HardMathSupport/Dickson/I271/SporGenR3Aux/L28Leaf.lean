@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.Presented
 public import CFSG.Adapters.StatedSmallProjOrders
 public import Certificates.Certificate17371
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Leaf
+import CFSG.Shared.Quasithin.Recognition.CertF8
 
 public section
 

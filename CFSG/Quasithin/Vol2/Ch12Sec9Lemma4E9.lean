@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -324,7 +325,7 @@ theorem exists_e9 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
     (fun x x' y => by rw [hpolar, hpolar, hpolar, LinearMap.map_add₂])
     (fun a x y => by rw [hpolar, hpolar, LinearMap.map_smul₂])
   have hQnd : (polarBilin Q).Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx =>
+    nondegenerate_polarBilin fun x hx =>
       hB x fun w => by rw [← hpolar]; exact hx w
   obtain ⟨P₁, P₂, hP, hv0⟩ := exists_two_hypPairs_perp hQnd hdim hSd (fun x hx => hSq x hx) hv
   obtain ⟨x, y, hxQ, hyQ, hx3, hy3, hxy, hx1, hy1, hxy1, hxy2, hxv, hyv⟩ :=

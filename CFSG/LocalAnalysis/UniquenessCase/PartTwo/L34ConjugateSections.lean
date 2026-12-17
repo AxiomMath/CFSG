@@ -76,7 +76,7 @@ theorem exists_l34_active_conjugate
   let A : Subgroup (MulAut W) := Mbar D.M V₀ V hV
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   let U : Subgroup W := commSub (⊤ : Subgroup W) H
-  have hW : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   obtain ⟨t, htA, ht2, htne, hrk, hc⟩ := c.conc
   have hcross : ∀ g ∈ A, g ∉ Subgroup.normalizer (H : Set (MulAut W)) →
       commSub (commSub (⊤ : Subgroup W) H) (H.map (MulAut.conj g).toMonoidHom) = ⊥ :=

@@ -8,6 +8,7 @@ import TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81AutSectionAutomizer
 import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -271,13 +272,6 @@ private theorem prod_factor_eq_zero {F W : Type} [Field F] [AddCommGroup W] [Mod
   have h := congrArg (aeval f) hpoly
   simpa [map_mul, map_sub, map_pow, hz3] using h
 
-private theorem not_isMulCommutative_of_noncommuting {G : Type*} [Group G]
-    {D : Subgroup G} (hna : ∃ x ∈ D, ∃ x' ∈ D, x * x' ≠ x' * x) :
-    ¬ IsMulCommutative D := by
-  intro hab
-  obtain ⟨x, hx, x', hx', hne⟩ := hna
-  exact hne (congrArg Subtype.val (hab.is_comm.comm ⟨x, hx⟩ ⟨x', hx'⟩))
-
 private theorem nontrivial_of_exists_noncommuting {F W : Type} [Field F] [AddCommGroup W]
     [Module F W] {D : Subgroup (Module.End F W)ˣ}
     (hna : ∃ x ∈ D, ∃ x' ∈ D, x * x' ≠ x' * x) : Nontrivial W := by
@@ -498,7 +492,7 @@ private theorem exists_eq_algebraMap_of_three_dvd {q : ℕ} [Fact q.Prime] (hq3 
       have hzero : f - algebraMap (ZMod q) (Module.End (ZMod q) W) lam = 0 :=
         LinearMap.ker_eq_top.mp htop
       exact sub_eq_zero.mp hzero
-    · exact (not_isMulCommutative_of_noncommuting hna)
+    · exact (not_isMulCommutative_of_mem_mul_ne hna)
         (isMulCommutative_of_scalar_kernel hq3 hW hD hexp h3F h3card hz hzc htop hnu)
   rcases hnonunit with h1 | h2 | h3
   · exact key 1 (by norm_num) h1
@@ -533,7 +527,7 @@ theorem exists_eq_algebraMap_of_mem_centralizer {q : ℕ} [Fact q.Prime] (hq3 : 
   by_cases h3dvd : 3 ∣ q - 1
   · exact exists_eq_algebraMap_of_three_dvd hq3 hW hD hexp hna hz hzc h3F h3card h3dvd
   · exact absurd (isMulCommutative_of_three_not_dvd_sub_one hq3 hW hD h3dvd)
-      (not_isMulCommutative_of_noncommuting hna)
+      (not_isMulCommutative_of_mem_mul_ne hna)
 
 private theorem jointEigenvector_apply {q : ℕ} [Fact q.Prime]
     {W : Type} [AddCommGroup W] [Module (ZMod q) W] [Module.Finite (ZMod q) W]
@@ -905,10 +899,10 @@ private theorem critical_subgroup_normalizer {q : ℕ} [Fact q.Prime]
   intro d
   constructor
   · intro hd
-    have := CFSG.Walter.conj_mem_map_of_characteristic (X := T) (D := D0) hy hd
+    have := conj_mem_map_of_characteristic' (X := T) (D := D0) hy hd
     simpa using this
   · intro hd
-    have h1 := CFSG.Walter.conj_mem_map_of_characteristic (X := T) (D := D0)
+    have h1 := conj_mem_map_of_characteristic' (X := T) (D := D0)
       (Subgroup.inv_mem _ hy) hd
     have h2 : y⁻¹ * (y * d * y⁻¹) * (y⁻¹)⁻¹ = d := by group
     rwa [h2] at h1
@@ -1012,17 +1006,6 @@ private theorem exists_pow_of_abelian {q : ℕ} [Fact q.Prime] (hq3 : q ≠ 3)
       rw [pow_succ]; ring
     rwa [hexp]
 
-private theorem noncommuting_of_not_isMulCommutative {G : Type*} [Group G]
-    {D : Subgroup G} (hDab : ¬ IsMulCommutative D) :
-    ∃ x ∈ D, ∃ x' ∈ D, x * x' ≠ x' * x := by
-  by_contra h
-  apply hDab
-  refine isMulCommutative_iff.mpr ?_
-  intro a b
-  apply Subtype.ext
-  by_contra hne
-  exact h ⟨a, a.2, b, b.2, hne⟩
-
 private theorem centralizer_scalars_commute {q : ℕ} [Fact q.Prime] (hq3 : q ≠ 3)
     {W : Type} [AddCommGroup W] [Module (ZMod q) W] [Module.Finite (ZMod q) W]
     (hW : Module.finrank (ZMod q) W ≤ 3) {D : Subgroup (Module.End (ZMod q) W)ˣ}
@@ -1061,7 +1044,7 @@ private theorem exists_pow_of_nonabelian {q : ℕ} [Fact q.Prime] (hq3 : q ≠ 3
       (∀ z ∈ D, z ∈ Subgroup.centralizer (D : Set G) → y * z = z * y) →
       ∀ x ∈ D, y ^ 36 * x = x * y ^ 36) :
     ∃ k : ℕ, ∀ x ∈ T, y ^ (4 * 3 ^ k) * x = x * y ^ (4 * 3 ^ k) := by
-  have hna := noncommuting_of_not_isMulCommutative hDab
+  have hna := exists_mem_mul_ne_of_not_isMulCommutative hDab
   have hyZ := centralizer_scalars_commute (y := y) hq3 hW hD hexp hna
   have hidx := relIndex_centralizer_eq_nine hq3 hW hD hexp hcl hna
   have h36c := h36 (G := (Module.End (ZMod q) W)ˣ) (D := D0.map T.subtype)

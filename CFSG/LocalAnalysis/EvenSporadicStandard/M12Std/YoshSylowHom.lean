@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshSylowHomCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -112,16 +113,6 @@ private theorem exists_graph_hom {X Y : Type*} [Group X] [Group Y] [Finite X] [F
     rw [h2]
     exact (e.symm a).2
 
-private theorem card_eq_two_of_forall_mem {X : Type*} [Group X] (H : Subgroup X) (a : X)
-    (ha : a ≠ 1) (haH : a ∈ H) (h : ∀ x ∈ H, x = 1 ∨ x = a) : Nat.card H = 2 := by
-  rw [Nat.card_eq_two_iff]
-  refine ⟨1, ⟨a, haH⟩, fun h1 => ha (congrArg Subtype.val h1).symm, ?_⟩
-  ext x
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-  rcases h x x.2 with h1 | h1
-  · exact Or.inl (Subtype.ext h1)
-  · exact Or.inr (Subtype.ext h1)
-
 private noncomputable def pairGroup (gS g12 : Array Table) :
     Subgroup (Equiv.Perm (Fin 16) × Equiv.Perm (Fin 12)) :=
   Subgroup.closure ((fun i => (tp 16 gS[i]!, tp 12 g12[i]!)) '' {i | i < gS.size})
@@ -153,7 +144,7 @@ theorem sylow_hom_model (hc : Rep 16 cT c) (hS : tsubOK gS 1024 = true)
     Array.mem_map.2 ⟨i, Array.mem_range.2 hi, rfl⟩
   have hglueTp : ∀ i < gS.size,
       tp 28 (glueT gS[i]! g12[i]!) = glue (tp 16 gS[i]!, tp 12 g12[i]!) := fun i hi =>
-    rep_unique (rep_tp (hE.perm _ (hglueMem i hi)))
+    TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hE.perm _ (hglueMem i hi)))
       (rep_glueT (rep_tp (hperm16 i hi)) (rep_tp (hg12 _ (hmem12 i hi)).1))
   have hmapfst : Γ.map (MonoidHom.fst _ _) = tsub gS := by
     rw [hΓ, pairGroup, MonoidHom.map_closure, Set.image_image]
@@ -212,9 +203,9 @@ theorem sylow_hom_model (hc : Rep 16 cT c) (hS : tsubOK gS 1024 = true)
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at h3
     rcases h3 with h3 | h3
     · left
-      exact glue_injective (by rw [(tblEq_iff_eq hrep (Rep.idT (by norm_num))).1 h3, map_one])
+      exact glue_injective (by rw [(KS.Tbl.tblEq_iff_eq hrep (Rep.idT (by norm_num))).1 h3, map_one])
     · right
-      exact glue_injective ((tblEq_iff_eq hrep hrepc).1 h3)
+      exact glue_injective ((KS.Tbl.tblEq_iff_eq hrep hrepc).1 h3)
   obtain ⟨f₀, hgraph⟩ := exists_graph_hom (tsub gS) Γ hmapfst (by rw [hΓcard, hcardA])
   have hf₀alt : ∀ a : tsub gS, f₀ a ∈ alternatingGroup (Fin 12) := fun a =>
     hΓalt _ ((hgraph a (f₀ a)).2 rfl)
@@ -243,11 +234,11 @@ theorem sylow_hom_model (hc : Rep 16 cT c) (hS : tsubOK gS 1024 = true)
   have hc_ne : c ≠ 1 := by
     intro h1
     rw [h1] at hc
-    have h2 := (tblEq_iff_eq hc (Rep.idT (by norm_num))).2 rfl
+    have h2 := (KS.Tbl.tblEq_iff_eq hc (Rep.idT (by norm_num))).2 rfl
     rw [hc1] at h2
     exact Bool.false_ne_true h2
   have hkerCard : Nat.card f₁.ker = 2 :=
-    card_eq_two_of_forall_mem _ ⟨c, hcA⟩ (fun h1 => hc_ne (congrArg Subtype.val h1))
+    card_eq_two_of_forall_eq _ ⟨c, hcA⟩ (fun h1 => hc_ne (congrArg Subtype.val h1))
       ((hker1 _).2 (Or.inr rfl)) fun x hx => by
         rcases (hker1 x).1 hx with h1 | h1
         · exact Or.inl (Subtype.ext h1)

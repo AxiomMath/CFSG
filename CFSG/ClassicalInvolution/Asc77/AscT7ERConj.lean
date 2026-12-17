@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7ERAlg
 import CFSG.ClassicalInvolution.Asc77.AscE187P1a
 public import CFSG.ClassicalInvolution.Asc77.AscT7BHyp23
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_conj_mem_sylow_of_centralizes (S : Sylow 2 G)
     Subgroup.mem_centralizer_singleton_iff.mpr (hzS x hx)
   have hsM : Subgroup.zpowers s ≤ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hsz)
-  obtain ⟨c, hcM, hc⟩ := exists_conj_sylow_ge hSM (isPGroup_zpowers_of_sq hs2) hsM
+  obtain ⟨c, hcM, hc⟩ := exists_conj_sylow_ge hSM (isPGroup_zpowers_of_mul_self hs2) hsM
   refine ⟨c, Subgroup.mem_centralizer_singleton_iff.mp hcM, ?_⟩
   have : s ∈ conjSub c (S : Subgroup G) := hc (Subgroup.mem_zpowers s)
   rwa [mem_conjSub_iff] at this

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2InLLeafSel
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcRaw
 public import CFSG.LocalAnalysis.StandardType.GGQTwoD6Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,9 +66,9 @@ theorem ggQ2_fixedZK_of_K1 {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {
   have hZiff : (b : G) ∈ ggBarCentralizer 3 Bs K ↔ b ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
     constructor
     · intro hb
-      exact (QTwoD6.ggQ2d6_zpowers_subtype_iff hy b).mp (hK1 y K hnb (b : G) hb.1 hb.2.2)
+      exact (gg2ldml_zpowers_subtype_iff hy b).mp (hK1 y K hnb (b : G) hb.1 hb.2.2)
     · intro hb
-      have hby : (b : G) ∈ Subgroup.zpowers y := (QTwoD6.ggQ2d6_zpowers_subtype_iff hy b).mpr hb
+      have hby : (b : G) ∈ Subgroup.zpowers y := (gg2ldml_zpowers_subtype_iff hy b).mpr hb
       have htr := (hnb.1.2.2.2.2.2 (b : G)).mpr hby
       exact ⟨b.2, htr.2.1, htr.2.2⟩
   exact (hfix _).trans ((QTwoD6.ggQ2d6_model_span_iff ι hy b).trans hZiff.symm)

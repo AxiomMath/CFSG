@@ -2,6 +2,9 @@ module
 
 import CFSG.ClassicalInvolution.Asc77.WP3FramePSCCover
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,7 +23,7 @@ section Coprime
 
 theorem exists_conj_sylow {P P' M : Subgroup G} (h : IsSylow2In P M) (h' : IsSylow2In P' M) :
     ∃ c ∈ M, conjSub c P = P' := by
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥M) (sylowOfIsSylow2In h)
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥M) (sylowOfIsSylow2In h)
     (sylowOfIsSylow2In h')
   refine ⟨x, x.2, ?_⟩
   have hPx : conjSub (x : G) P ≤ M := by
@@ -35,27 +38,6 @@ theorem exists_conj_sylow {P P' M : Subgroup G} (h : IsSylow2In P M) (h' : IsSyl
     exact hx
   have h2 := Subgroup.subgroupOf_inj.mp h1
   rwa [inf_eq_left.mpr hPx, inf_eq_left.mpr h'.1] at h2
-
-omit [Finite G] in
-theorem mem_sup_normalForm {N R : Subgroup G} (hRN : R ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ N ⊔ R) : ∃ n ∈ N, ∃ r ∈ R, x = n * r := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, R.one_mem, by simp⟩
-    · exact ⟨1, N.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, N.one_mem, 1, R.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, r, hr, rfl⟩ := hx
-    obtain ⟨n', hn', r', hr', rfl⟩ := hy
-    refine ⟨n * (r * n' * r⁻¹), N.mul_mem hn ?_, r * r', R.mul_mem hr hr', by group⟩
-    exact (Subgroup.mem_normalizer_iff.mp (hRN hr) n').mp hn'
-  | inv x _ hx =>
-    obtain ⟨n, hn, r, hr, rfl⟩ := hx
-    refine ⟨r⁻¹ * n⁻¹ * r, ?_, r⁻¹, R.inv_mem hr, by group⟩
-    have h1 := (Subgroup.mem_normalizer_iff.mp (hRN (R.inv_mem hr)) n⁻¹).mp (N.inv_mem hn)
-    simpa [mul_assoc] using h1
 
 theorem exists_conj_centralizes {N R : Subgroup G} {c : G} (hc2 : c * c = 1)
     (hNodd : Odd (Nat.card N)) (hR2 : IsPGroup 2 R) (hRN : R ≤ Subgroup.normalizer (N : Set G))
@@ -119,7 +101,7 @@ theorem exists_conj_centralizes {N R : Subgroup G} {c : G} (hc2 : c * c = 1)
   have hRsyl : IsSylow2In R T := by
     refine ⟨hRT, hR2, fun V hVT hV2 hRV => ?_⟩
     refine le_antisymm (fun x hx => ?_) hRV
-    obtain ⟨n, hn, r, hr, rfl⟩ := mem_sup_normalForm hRN (hVT hx)
+    obtain ⟨n, hn, r, hr, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hRN (hVT hx)
     have hnV : n ∈ V := by
       have : n = (n * r) * r⁻¹ := by group
       rw [this]
@@ -129,7 +111,7 @@ theorem exists_conj_centralizes {N R : Subgroup G} {c : G} (hc2 : c * c = 1)
     rw [hn1, one_mul]
     exact hr
   obtain ⟨y, hy, hyP⟩ := exists_conj_sylow hRsyl hP
-  obtain ⟨n, hn, r, hr, rfl⟩ := mem_sup_normalForm hRN hy
+  obtain ⟨n, hn, r, hr, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hRN hy
   refine ⟨n, hn, ?_⟩
   have : conjSub (n * r) R = conjSub n R := by
     rw [conjSub_mul, conjSub_eq_self_of_mem hr]
@@ -137,20 +119,11 @@ theorem exists_conj_centralizes {N R : Subgroup G} {c : G} (hc2 : c * c = 1)
   rw [hyP]
   intro x hx
   have := hPc hx
-  rwa [centralizer_zpowers_eq_singleton'] at this
+  rwa [centralizer_zpowers'] at this
 
 end Coprime
 
 section NoMember
-
-omit [Finite G] in
-theorem mem_normalizer_oddCoreOf {Y : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (Y : Set G)) : g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => mem_normalizer_oddCoreOf_of_mem_normalizer hg hx, fun hx => ?_⟩
-  have h1 := mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.inv_mem _ hg) hx
-  simpa [mul_assoc] using h1
 
 theorem no_member_commutes (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     {K K' : Subgroup G} {z u v' : G} (hK : K ∈ Ω) (hz : IsUniqueInvolution K z)
@@ -174,7 +147,7 @@ theorem no_member_commutes (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod 
   have hRN : R₀ ≤ Subgroup.normalizer (oddCoreOf (exactLayer Ω u) : Set G) := fun r hr =>
     normalizer_oddCoreIn (exactLayer Ω u) (hR₀Y hr)
   obtain ⟨n, hn, hnR⟩ := exists_conj_centralizes hz.sq hNodd hR₀core.2.1 hRN
-    (mem_normalizer_oddCoreOf hzY) (fun r hr => by
+    (mem_normalizer_oddCore_of_mem_normalizer hzY) (fun r hr => by
       have h1 := hzv r (hR₀Y hr)
       have h2 : ⁅z, r⁆ = ⁅v', r⁆ := by
         simp only [commutatorElement_def]

@@ -28,6 +28,10 @@ public import CFSG.LocalAnalysis.StandardType.GGFusionOrthPlaneComp
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaDecomp
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoOneLinear
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockOmegaIsoUnitary
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,10 +52,6 @@ private noncomputable def ggOmW5a_com {ι K : Type} [Fintype ι] [DecidableEq ι
 private noncomputable def ggOmW5a_toLinEquiv {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (s : GL ι K) : (ι → K) ≃ₗ[K] (ι → K) :=
   (Matrix.GeneralLinearGroup.toLin s).toLinearEquiv
-
-private theorem ggOmW5a_polar_apply {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (Q : QuadraticForm K V) (u v : V) :
-    Q (u + v) - Q u - Q v = QuadraticMap.polar Q u v := rfl
 
 private lemma ggOmW5aA_toLinEquiv_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (b : GL ι K) (v : ι → K) :
@@ -182,12 +182,12 @@ private theorem ggOmW5a_polar_fix_com_zero {ι K : Type} [Fintype ι] [Decidable
     ∀ u ∈ ggOmW5a_fix b, ∀ w ∈ ggOmW5a_com b, QuadraticMap.polarBilin Φ u w = 0 := by
   intro u hu w hw
   have hu' : (b : Matrix ι ι K) *ᵥ u = u := by
-    rw [ggOmW5a_fix, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply,
+    rw [ggOmW5a_fix, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       LinearMap.id_apply, sub_eq_zero] at hu
     exact hu
   rw [ggOmW5a_com, LinearMap.mem_range] at hw
   obtain ⟨v, hv⟩ := hw
-  rw [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply] at hv
+  rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply] at hv
   rw [← hv, QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_sub_right,
     show QuadraticMap.polar Φ u ((b : Matrix ι ι K) *ᵥ v) =
       QuadraticMap.polar Φ ((b : Matrix ι ι K) *ᵥ u) ((b : Matrix ι ι K) *ᵥ v) by rw [hu'],
@@ -239,7 +239,7 @@ private theorem ggOmW5a_s_maps_fix {ι K : Type} [Fintype ι] [DecidableEq ι] [
     (b s : GL ι K) (hsb : s * b = b * s) :
     ∀ u : ι → K, u ∈ ggOmW5a_fix b → (s : Matrix ι ι K) *ᵥ u ∈ ggOmW5a_fix b := by
   intro u hu
-  simp only [ggOmW5a_fix, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply,
+  simp only [ggOmW5a_fix, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     LinearMap.id_apply, sub_eq_zero] at hu ⊢
   rw [ggOmW5aA_mulVec_comm b s hsb u, hu]
 
@@ -253,7 +253,7 @@ private theorem ggOmW5a_commSpace_le_fix {ι K : Type} [Fintype ι] [DecidableEq
   rw [← ggOmW5a_com_eq_commSpace s] at hx
   rw [ggOmW5a_com, LinearMap.mem_range] at hx
   obtain ⟨v, hv⟩ := hx
-  rw [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply] at hv
+  rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply] at hv
   rw [← hv]
   have htop : ggOmW5a_fix b ⊔ ggOmW5a_com b = ⊤ :=
     (ggOmW5a_fix_isCompl_com b hodd).sup_eq_top
@@ -282,57 +282,6 @@ private theorem ggOmW5a_matrixOrthogonal_iff_orthogonalGroup {ι K : Type} [Fint
   · simpa [ggOmW5aA_toLinEquiv_apply] using h v
   · simpa [ggOmW5aA_toLinEquiv_apply] using h v
 
-private lemma ggOmW5aA_exists_ne_zero_ne_one_of_card_ne_two {K : Type} [Field K] [Fintype K]
-    (hK : Nat.card K ≠ 2) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  have : Nontrivial K := ⟨0, 1, zero_ne_one⟩
-  have h1 : 1 < Nat.card K := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  have h2 : 2 < Nat.card K := by omega
-  have hcard : ({0, 1} : Finset K).card = 2 := by
-    rw [Finset.card_pair_eq_two_iff]
-    exact zero_ne_one
-  have hlt : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [hcard, Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact h2
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
-  refine ⟨c, ?_, ?_⟩
-  · intro h
-    exact hc (by simp [h])
-  · intro h
-    exact hc (by simp [h])
-
-private theorem ggOmW5aA_omegaGroup_le_commutator {ι K : Type} [Fintype ι]
-    [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h4 : 4 ≤ Fintype.card ι)
-    (h5 : 5 ≤ Fintype.card ι) :
-    CFSG.RankThree.OrthogonalInvolutions.omegaGroup Φ hΦ ≤
-      ⁅TauCeti.QuadraticMap.orthogonalGroup Φ, TauCeti.QuadraticMap.orthogonalGroup Φ⁆ := by
-  have hdim : Module.finrank K (ι → K) = Fintype.card ι :=
-    Module.finrank_fintype_fun_eq_card K
-  have h4' : 4 ≤ Module.finrank K (ι → K) := by rw [hdim]; exact h4
-  have h5' : 5 ≤ Module.finrank K (ι → K) := by rw [hdim]; exact h5
-  refine (CFSG.RankThree.GF2n.Smith81.omegaGroup_le_elementaryGroup_of_four_le
-    (V := ι → K) hΦ h4').trans ?_
-  by_cases hK2 : Nat.card K = 2
-  · have : CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2 K :=
-      CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2.of_natCard_eq_two hK2
-    exact CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.elementaryGroup_le_commutator
-      (V := ι → K) hΦ (Or.inl h5')
-  · obtain ⟨c, hc0, hc1⟩ := ggOmW5aA_exists_ne_zero_ne_one_of_card_ne_two (K := K) hK2
-    exact CFSG.RankThree.GF2n.Stroth80.Classify.elementaryGroup_le_commutator
-      (V := ι → K) hΦ hc0 hc1
-
-private theorem ggOmW5aA_omegaGroup_eq_commutator {ι K : Type} [Fintype ι]
-    [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h4 : 4 ≤ Fintype.card ι)
-    (h5 : 5 ≤ Fintype.card ι) :
-    CFSG.RankThree.OrthogonalInvolutions.omegaGroup Φ hΦ =
-      ⁅TauCeti.QuadraticMap.orthogonalGroup Φ, TauCeti.QuadraticMap.orthogonalGroup Φ⁆ :=
-  le_antisymm (ggOmW5aA_omegaGroup_le_commutator Φ hΦ h4 h5)
-    (CFSG.LargeExtraspecial.DW.commutator_le_omegaGroup hΦ)
-
 private theorem ggOmW5a_statedOmega_iff_omegaGroup {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι) (s : GL ι K) :
@@ -340,7 +289,7 @@ private theorem ggOmW5a_statedOmega_iff_omegaGroup {ι K : Type} [Fintype ι] [D
       ggOmW5a_toLinEquiv s ∈
         CFSG.RankThree.OrthogonalInvolutions.omegaGroup Φ hΦ := by
   rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap (Q := Φ) (Q₀ := ⇑Φ) rfl,
-    ← ggOmW5aA_omegaGroup_eq_commutator Φ hΦ (by omega) (by omega),
+    ← ggJSo1_omegaGroup_eq_commutator Φ hΦ (by omega) (by omega),
     Subgroup.mem_comap]
   rfl
 
@@ -355,24 +304,6 @@ private theorem ggOmW5a_fix_s_not_mem_omega {ι K : Type} [Fintype ι] [Decidabl
   refine (CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup (Q := Φ)
     (hQ := hΦ)).mpr ⟨?_, heven⟩
   exact (ggOmW5a_matrixOrthogonal_iff_orthogonalGroup Φ s).mp hs
-
-private theorem ggOmW5a_block_decomp {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
-    (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) :
-    ∃ P : Finset (Matrix ι ι K),
-      (∀ ε ∈ P, IsPrimAdjIdemIn (RingHom.id K)
-        (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-        (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε) ∧
-      (∀ ε ∈ P, ∀ ε' ∈ P, ε ≠ ε' → ε * ε' = 0) ∧ ∑ ε ∈ P, ε = 1 ∧
-      (∀ ε ∈ P, ∀ ε' ∈ P, ε ≠ ε' →
-        ∀ x ∈ glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε,
-        ∀ y ∈ glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε', Commute x y) ∧
-      (⨆ ε ∈ P, glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) =
-        (Subgroup.centralizer {b}).comap (StatedOmega ⇑Φ).subtype ∧
-      Nat.card ↥((Subgroup.centralizer {b}).comap (StatedOmega ⇑Φ).subtype) =
-        ∏ ε ∈ P, Nat.card ↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) :=
-  centralizer_block_decomp_Omega Φ hΦ h8 b hb hodd
 
 private theorem ggOmW5a_block_iso_linear {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
@@ -391,33 +322,7 @@ private theorem ggOmW5a_block_iso_linear {ι K : Type} [Fintype ι] [DecidableEq
       Nonempty (↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) ≃* GL (Fin m) E) :=
   blockGroup_iso_Omega_linear Φ hΦ h8 b hb hodd hε he he' hne hεe
 
-private theorem ggOmW5a_block_iso_unitary {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
-    (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b))
-    {ε : Matrix ι ι K}
-    (hε : IsPrimAdjIdemIn (RingHom.id K) (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-      (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε)
-    (hp : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε)
-    (h1 : (b : Matrix ι ι K) * ε ≠ ε) :
-    ∃ (d m : ℕ) (E : Type) (_ : Field E) (_ : Fintype E), 1 ≤ d ∧
-      Fintype.card E = (Fintype.card K ^ d) ^ 2 ∧
-      2 * d * m = Module.finrank K (LinearMap.range (Matrix.toLin' ε)) ∧
-      blockDegree (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε = 2 * d ∧
-      Nonempty (↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) ≃*
-        ↥(GUFull m (Fintype.card K ^ d) E)) :=
-  blockGroup_iso_Omega_unitary Φ hΦ h8 b hb hodd hε hp h1
-
 open CFSG.RankThree.PartOne.KCPrimary
-
-private lemma ggOmW5aB_toLinEquiv_eq {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (s : GL ι K) :
-    ggOmW5a_toLinEquiv s = CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K s := rfl
-
-private lemma ggOmW5aB_toLinEquiv_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (s : GL ι K) (v : ι → K) :
-    ggOmW5a_toLinEquiv s v = (s : Matrix ι ι K) *ᵥ v := by
-  rw [ggOmW5aB_toLinEquiv_eq, CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
 
 private lemma ggOmW5aB_toLinEquiv_toLinearMap {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (s : GL ι K) :
@@ -425,19 +330,19 @@ private lemma ggOmW5aB_toLinEquiv_toLinearMap {ι K : Type} [Fintype ι] [Decida
   apply LinearMap.ext
   intro v
   change ggOmW5a_toLinEquiv s v = Matrix.toLin' (s : Matrix ι ι K) v
-  rw [ggOmW5aB_toLinEquiv_apply, Matrix.toLin'_apply]
+  rw [ggOmW5aA_toLinEquiv_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 private lemma ggOmW5aB_toLinEquiv_mul {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (s t : GL ι K) :
     ggOmW5a_toLinEquiv (s * t) = ggOmW5a_toLinEquiv s * ggOmW5a_toLinEquiv t := by
-  rw [ggOmW5aB_toLinEquiv_eq, ggOmW5aB_toLinEquiv_eq, ggOmW5aB_toLinEquiv_eq, map_mul]
+  rw [ggOmW5aA_toLinEquiv_eq_lib, ggOmW5aA_toLinEquiv_eq_lib, ggOmW5aA_toLinEquiv_eq_lib, map_mul]
 
 private lemma ggOmW5aB_toLinAlgEquiv'_eq_toLin' {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (M : Matrix ι ι K) :
     Matrix.toLinAlgEquiv' M = Matrix.toLin' M := by
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 private lemma ggOmW5aB_oddOrderIsometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [CharP K 2] (Φ : QuadraticForm K (ι → K))
@@ -448,9 +353,9 @@ private lemma ggOmW5aB_oddOrderIsometry {ι K : Type} [Fintype ι] [DecidableEq 
   · have h := hb
     rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap (Q := Φ) (Q₀ := ⇑Φ) rfl,
       Subgroup.mem_comap] at h
-    rw [ggOmW5aB_toLinEquiv_eq]
+    rw [ggOmW5aA_toLinEquiv_eq_lib]
     exact CFSG.RankThree.PartOne.KCOrthogonal.orthDerived_le_orthogonalGroup (Q := Φ) h
-  · rw [ggOmW5aB_toLinEquiv_eq]
+  · rw [ggOmW5aA_toLinEquiv_eq_lib]
     have h := map_pow (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K) b (orderOf b)
     rw [pow_orderOf_eq_one b, map_one] at h
     exact h.symm
@@ -467,19 +372,6 @@ private lemma ggOmW5aB_squarefree_minpoly {ι K : Type} [Fintype ι] [DecidableE
     Squarefree (minpoly K (Matrix.toLin' (b : Matrix ι ι K))) := by
   rw [← ggOmW5aB_toLinEquiv_toLinearMap b]
   exact (ggOmW5aB_oddOrderIsometry Φ hΦ b hb hodd).squarefree_minpoly
-
-private lemma ggOmW5aB_adjoin_mul_comm {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (b : GL ι K) {a c : Matrix ι ι K}
-    (ha : a ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))))
-    (hc : c ∈ Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) :
-    a * c = c * a := by
-  have hA : Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K))) =
-      Algebra.adjoin K ({(b : Matrix ι ι K)} : Set (Matrix ι ι K)) := by
-    rw [Set.image_singleton]
-  rw [hA, Algebra.adjoin_singleton_eq_range_aeval] at ha hc
-  obtain ⟨r, hr⟩ := ha
-  obtain ⟨s, hs⟩ := hc
-  rw [← hr, ← hs, ← map_mul, ← map_mul, mul_comm r s]
 
 private noncomputable def ggOmW5aB_fixedProjection {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (b : GL ι K) : Matrix ι ι K :=
@@ -537,115 +429,6 @@ private lemma ggOmW5aB_fixedProjection_idem {ι K : Type} [Fintype ι] [Decidabl
   exact CFSG.RankThree.PartOne.KCUnitary.primaryProjection_mul_self
     (ggOmW5aB_squarefree_minpoly Φ hΦ b hb hodd) hX1
 
-private lemma ggOmW5aB_G_isUnit_det {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det := by
-  have hEqB : Matrix.toLinearMap₂' K (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-      = QuadraticMap.polarBilin Φ := by
-    rw [show LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ) from rfl]
-    exact Matrix.toLinearMap₂'_toMatrix' _
-  have hJnd : (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).Nondegenerate := by
-    refine ⟨Matrix.separatingLeft_def.mpr fun v hv => ?_,
-      Matrix.separatingRight_def.mpr fun w hw => ?_⟩
-    · apply hΦ.1 v
-      intro w
-      have h := hv w
-      rwa [← Matrix.toLinearMap₂'_apply'
-        (M := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)), hEqB] at h
-    · apply hΦ.2 w
-      intro v
-      have h := hw v
-      rwa [← Matrix.toLinearMap₂'_apply'
-        (M := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)), hEqB] at h
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp hJnd)
-
-private lemma ggOmW5aB_formAdj_id {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (G a : Matrix ι ι K) : formAdj (RingHom.id K) G a = G⁻¹ * a.transpose * G := by
-  unfold formAdj
-  rw [show a.map (⇑(RingHom.id K)) = a from by ext i j; rfl]
-
-private lemma ggOmW5aB_formAdj_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {G a : Matrix ι ι K} (hG : IsUnit G.det) (y : ι → K) :
-    G.mulVec ((formAdj (RingHom.id K) G a).mulVec y) = a.transpose.mulVec (G.mulVec y) := by
-  have hmat : G * (G⁻¹ * a.transpose * G) = a.transpose * G := by
-    rw [← Matrix.mul_assoc G (G⁻¹ * a.transpose) G,
-      ← Matrix.mul_assoc G G⁻¹ a.transpose, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
-  rw [ggOmW5aB_formAdj_id, Matrix.mulVec_mulVec, hmat, Matrix.mulVec_mulVec]
-
-private lemma ggOmW5aB_dotProduct_mulVec_transpose {ι K : Type} [Fintype ι] [CommSemiring K]
-    (M : Matrix ι ι K) (x y : ι → K) :
-    dotProduct (M.mulVec x) y = dotProduct x (M.transpose.mulVec y) := by
-  exact ((Matrix.dotProduct_mulVec x M.transpose y).trans
-    (by rw [Matrix.vecMul_transpose])).symm
-
-private lemma ggOmW5aB_polar_eq_dot {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) (x y : ι → K) :
-    QuadraticMap.polar Φ x y =
-      dotProduct x ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma ggOmW5aB_formAdj_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K))
-    (hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det)
-    (a : Matrix ι ι K) (x y : ι → K) :
-    QuadraticMap.polar Φ (a.mulVec x) y =
-      QuadraticMap.polar Φ x ((formAdj (RingHom.id K)
-        (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) a).mulVec y) := by
-  rw [ggOmW5aB_polar_eq_dot Φ, ggOmW5aB_polar_eq_dot Φ,
-    ggOmW5aB_dotProduct_mulVec_transpose a x
-      ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).mulVec y),
-    ggOmW5aB_formAdj_mulVec hG y]
-
-private lemma ggOmW5aB_polar_primaryProjection_reciprocal
-    {K V : Type} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x)
-    {r : K[X]} (hr : r ∈ primaryFactors x.toLinearMap) {u : V}
-    (hu : u ∈ primaryComponent x.toLinearMap r) (y : V) :
-    QuadraticMap.polar Q u y =
-      QuadraticMap.polar Q u (primaryProjection x.toLinearMap (reciprocalPolynomial r) y) := by
-  classical
-  have hsum : y = ∑ a ∈ primaryFactors x.toLinearMap, primaryProjection x.toLinearMap a y := by
-    have := LinearMap.congr_fun (sum_primaryProjection hx.squarefree_minpoly) y
-    rw [LinearMap.sum_apply] at this
-    simpa using this.symm
-  have h := map_sum (QuadraticMap.polarBilin Q u)
-    (fun a => primaryProjection x.toLinearMap a y) (primaryFactors x.toLinearMap)
-  simp only [QuadraticMap.polarBilin_apply_apply] at h
-  conv_lhs => rw [hsum]
-  rw [h, Finset.sum_eq_single (reciprocalPolynomial r)]
-  · intro a ha har
-    exact hx.polar_primaryComponent_eq_zero hr ha har hu
-      (primaryProjection_mem hx.squarefree_minpoly ha y)
-  · intro hr'
-    exact absurd (hx.reciprocalPolynomial_mem hr) hr'
-
-private lemma ggOmW5aB_polar_adjoint_primaryProjection
-    {K V : Type} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p x)
-    {c : K[X]} (hc : c ∈ primaryFactors x.toLinearMap) (u w : V) :
-    QuadraticMap.polar Q (primaryProjection x.toLinearMap c u) w =
-      QuadraticMap.polar Q u (primaryProjection x.toLinearMap (reciprocalPolynomial c) w) := by
-  have h1 := ggOmW5aB_polar_primaryProjection_reciprocal hx hc
-    (primaryProjection_mem hx.squarefree_minpoly hc u) w
-  have hc' := hx.reciprocalPolynomial_mem hc
-  have h2 := ggOmW5aB_polar_primaryProjection_reciprocal hx hc'
-    (primaryProjection_mem hx.squarefree_minpoly hc' w) u
-  rw [hx.reciprocal_reciprocal_eq hc] at h2
-  calc QuadraticMap.polar Q (primaryProjection x.toLinearMap c u) w
-      = QuadraticMap.polar Q (primaryProjection x.toLinearMap c u)
-          (primaryProjection x.toLinearMap (reciprocalPolynomial c) w) := h1
-    _ = QuadraticMap.polar Q (primaryProjection x.toLinearMap (reciprocalPolynomial c) w)
-          (primaryProjection x.toLinearMap c u) := QuadraticMap.polar_comm Q _ _
-    _ = QuadraticMap.polar Q (primaryProjection x.toLinearMap (reciprocalPolynomial c) w) u :=
-          h2.symm
-    _ = QuadraticMap.polar Q u (primaryProjection x.toLinearMap (reciprocalPolynomial c) w) :=
-          QuadraticMap.polar_comm Q _ _
-
 private lemma ggOmW5aB_matrix_adjoint_primaryProjection
     {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate)
@@ -656,7 +439,7 @@ private lemma ggOmW5aB_matrix_adjoint_primaryProjection
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e) =
       primaryProjection x.toLinearMap (reciprocalPolynomial c) := by
   have hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det :=
-    ggOmW5aB_G_isUnit_det Φ hΦ
+    polarGram_isUnit_det Φ hΦ
   rw [ggOmW5aB_toLinAlgEquiv'_eq_toLin']
   apply LinearMap.ext
   intro w
@@ -668,8 +451,8 @@ private lemma ggOmW5aB_matrix_adjoint_primaryProjection
   have h1 : QuadraticMap.polar Φ u (Matrix.toLin' (formAdj (RingHom.id K)
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e) w) =
       QuadraticMap.polar Φ (e.mulVec u) w := by
-    rw [Matrix.toLin'_apply, ← ggOmW5aB_formAdj_apply Φ hG e u w]
-  rw [h1, ← ggOmW5aB_polar_adjoint_primaryProjection hx hc u w,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← ggOmegaBlk_formAdj_apply Φ hG e u w]
+  rw [h1, ← ggOmegaBlk_polar_adjoint_primaryProjection hx hc u w,
     ← Matrix.toLinAlgEquiv'_apply, hae]
 
 private lemma ggOmW5aB_fixedProjection_adjoint {ι K : Type} [Fintype ι] [DecidableEq ι]
@@ -751,7 +534,7 @@ private lemma ggOmW5aB_fixedProjection_mul_eps_eq_zero {ι K : Type} [Fintype ι
   have hfadj : formAdj (RingHom.id K)
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) f = f := by
     rw [hf, CFSG.StandardType.ClassicalPosition.Geo.formAdj_mul (RingHom.id K)
-      (ggOmW5aB_G_isUnit_det Φ hΦ) E₁ ε, hε.2.2.2.1,
+      (polarGram_isUnit_det Φ hΦ) E₁ ε, hε.2.2.2.1,
       hE₁adj, hcomm ε hε.1 E₁ hE₁mem]
   have hfe : f * ε = f := by
     rw [hf, mul_assoc, hε.2.1.eq]
@@ -773,13 +556,14 @@ private lemma ggOmW5aB_fixedProjection_mul_eps_eq_zero {ι K : Type} [Fintype ι
     have hEε : ∀ v, Matrix.toLin' ε v = Matrix.toLin' E₁ (Matrix.toLin' ε v) := by
       intro v
       conv_lhs => rw [← heq]
-      rw [Matrix.toLin'_mul_apply]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+      rw [Matrix.mulVec_mulVec]
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
     calc Matrix.toLin' ((b : Matrix ι ι K) * ε) v
         = Matrix.toLin' (b : Matrix ι ι K) (Matrix.toLin' ε v) :=
-          Matrix.toLin'_mul_apply (b : Matrix ι ι K) ε v
+          (Matrix.mulVec_mulVec v (b : Matrix ι ι K) ε).symm
       _ = Matrix.toLin' (b : Matrix ι ι K) (Matrix.toLin' E₁ (Matrix.toLin' ε v)) :=
             congrArg (Matrix.toLin' (b : Matrix ι ι K)) (hEε v)
       _ = Matrix.toLin' E₁ (Matrix.toLin' ε v) := hproj_apply _
@@ -808,7 +592,6 @@ private lemma ggOmW5aB_eps_apply_fix_eq_zero {ι K : Type} [Fintype ι] [Decidab
           Matrix.toLin' (b : Matrix ι ι K) - 1 from by rw [map_sub, aeval_X, map_one]]
       exact LinearMap.mem_ker.mp hu
     have hu'' : ggOmW5aB_fixedProjection b *ᵥ u = u := by
-      rw [← Matrix.toLin'_apply]
       exact hu'
     calc (ε : Matrix ι ι K) *ᵥ u
         = ε *ᵥ (ggOmW5aB_fixedProjection b *ᵥ u) := by rw [hu'']
@@ -839,7 +622,7 @@ private lemma ggOmW5aB_restrictFixed_eq_one {ι K : Type} [Fintype ι] [Decidabl
     apply ggOmW5aB_eps_apply_fix_eq_zero Φ hΦ b hb hodd ε hε hne
     rw [ggOmW5a_fix_eq_fixSpace b]
     exact w.2
-  rw [ggOmW5aB_toLinEquiv_apply]
+  rw [ggOmW5aA_toLinEquiv_apply]
   calc (g : Matrix ι ι K) *ᵥ (w : ι → K)
       = (g : Matrix ι ι K) *ᵥ ((1 - ε : Matrix ι ι K) *ᵥ (w : ι → K)) := by
         rw [Matrix.sub_mulVec, Matrix.one_mulVec, heps0, sub_zero]
@@ -901,113 +684,15 @@ private theorem ggOmW5a_block_fix_complement_mem_omega {ι K : Type} [Fintype ι
     CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup.mpr ⟨hgm, heven⟩
   exact (ggOmW5a_statedOmega_iff_omegaGroup Φ hΦ h8 g).mpr homega
 
-private lemma ggOmW5aC_pair_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ x ∈ Units.val '' S, ∀ y ∈ Units.val '' S, x * y = y * x := by
-  intro x hx y hy
-  rcases hx with ⟨s, hs, rfl⟩
-  rcases hy with ⟨s', hs', rfl⟩
-  simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F))
-    (hS s hs s' hs')
-
-private lemma ggOmW5aC_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      a * b = b * a := by
-  intro a ha b hb
-  exact Algebra.adjoin_induction₂ (R := F) (A := Matrix ι ι F) (s := Units.val '' S)
-    (p := fun a b _ _ => a * b = b * a)
-    (fun x y hx hy => ggOmW5aC_pair_comm S hS x hx y hy)
-    (fun r₁ r₂ => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun r x hx => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun r x hx => by
-      rw [Algebra.algebraMap_eq_smul_one]
-      simp only [smul_mul_assoc, mul_smul_comm, one_mul, mul_one])
-    (fun x y z hx hy hz hxz hyz => by rw [add_mul, mul_add, hxz, hyz])
-    (fun x y z hx hy hz hxy hxz => by rw [mul_add, add_mul, hxy, hxz])
-    (fun x y z hx hy hz hxz hyz => by
-      rw [mul_assoc, hyz, ← mul_assoc, hxz, mul_assoc])
-    (fun x y z hx hy hz hxy hxz => by
-      rw [← mul_assoc, hxy, mul_assoc, hxz, ← mul_assoc])
-    (x := a) (y := b) ha hb
-
-private lemma ggOmW5aC_adjoin_commute_S {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (S : Set (GL ι F)) (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (a : Matrix ι ι F) (ha : a ∈ Algebra.adjoin F (Units.val '' S))
-    (s : GL ι F) (hs : s ∈ S) :
-    a * (s : Matrix ι ι F) = (s : Matrix ι ι F) * a :=
-  ggOmW5aC_adjoin_comm S hS a ha (s : Matrix ι ι F)
-    (Algebra.subset_adjoin ⟨s, hs, rfl⟩)
-
-private lemma ggOmW5aC_mem_adjoin_commute {U ι F : Type} [Group U] [Fintype ι] [DecidableEq ι]
-    [Field F] (j : U →* GL ι F) (S : Set (GL ι F))
-    (x : U) (hx : x ∈ (Subgroup.centralizer S).comap j) :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S),
-      (j x : Matrix ι ι F) * a = a * (j x : Matrix ι ι F) := by
-  have hgen : Units.val '' S ⊆ Subalgebra.centralizer F {(j x : Matrix ι ι F)} := by
-    intro y hy
-    change y ∈ Subalgebra.centralizer F {(j x : Matrix ι ι F)}
-    rw [Subalgebra.mem_centralizer_iff]
-    intro g hg
-    rw [Set.mem_singleton_iff] at hg
-    subst hg
-    rcases hy with ⟨t, ht, rfl⟩
-    have hmem := (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hx)) t ht
-    have hm : (t : Matrix ι ι F) * (j x : Matrix ι ι F) =
-        (j x : Matrix ι ι F) * (t : Matrix ι ι F) := by
-      simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
-    exact hm.symm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F {(j x : Matrix ι ι F)} :=
-    Algebra.adjoin_le hgen
-  intro a ha
-  exact (Subalgebra.mem_centralizer_iff F).mp (hA ha) (j x) (Set.mem_singleton _)
-
-private lemma ggOmW5aC_inv_comm {R : Type} [Ring R] {x xi e : R} (hx : x * xi = 1)
-    (hxi : xi * x = 1) (hc : x * e = e * x) : xi * e = e * xi := by
-  calc xi * e = xi * e * (x * xi) := by rw [hx, mul_one]
-    _ = xi * (e * x) * xi := by noncomm_ring
-    _ = xi * (x * e) * xi := by rw [hc]
-    _ = xi * x * e * xi := by noncomm_ring
-    _ = e * xi := by rw [hxi]; noncomm_ring
-
-private lemma ggOmW5aC_blk_val_mul_inv {R : Type} [Ring R] (x xi e : R) (hx : x * xi = 1)
-    (hid : e * e = e) (hci : xi * e = e * xi) :
-    (x * e + (1 - e)) * (xi * e + (1 - e)) = 1 := by
-  have hxe : x * (xi * e) = e := by rw [← mul_assoc, hx, one_mul]
-  have hexi : e * (xi * e) = xi * e := by
-    calc e * (xi * e) = (e * xi) * e := by rw [mul_assoc]
-      _ = (xi * e) * e := by rw [← hci]
-      _ = xi * (e * e) := by rw [mul_assoc]
-      _ = xi * e := by rw [hid]
-  have hxe' : (x * e) * (xi * e) = e := by rw [mul_assoc, hexi, hxe]
-  noncomm_ring [hxe', hexi, hid]
-
-private lemma ggOmW5aC_blk_inv_mul {R : Type} [Ring R] (x xi e : R) (hxi : xi * x = 1)
-    (hid : e * e = e) (hc : x * e = e * x) :
-    (xi * e + (1 - e)) * (x * e + (1 - e)) = 1 := by
-  have hxe : xi * (x * e) = e := by rw [← mul_assoc, hxi, one_mul]
-  have hexi : e * (x * e) = x * e := by
-    calc e * (x * e) = (e * x) * e := by rw [mul_assoc]
-      _ = (x * e) * e := by rw [← hc]
-      _ = x * (e * e) := by rw [mul_assoc]
-      _ = x * e := by rw [hid]
-  have hxe' : (xi * e) * (x * e) = e := by rw [mul_assoc, hexi, hxe]
-  noncomm_ring [hxe', hexi, hid]
-
 private noncomputable def ggOmW5aC_blkAux {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (x : GL ι F) (e : Matrix ι ι F) (hid : IsIdempotentElem e)
     (hcomm : (x : Matrix ι ι F) * e = e * (x : Matrix ι ι F)) : GL ι F :=
   Units.mk ((x : Matrix ι ι F) * e + (1 - e))
     (((x⁻¹ : GL ι F) : Matrix ι ι F) * e + (1 - e))
-    (ggOmW5aC_blk_val_mul_inv (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
+    (cc_blk_mul_inv (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
       (Units.mul_inv x) hid.eq
-      (ggOmW5aC_inv_comm (Units.mul_inv x) (Units.inv_mul x) hcomm))
-    (ggOmW5aC_blk_inv_mul (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
+      (cc_inv_comm (Units.mul_inv x) (Units.inv_mul x) hcomm))
+    (cc_blk_inv_mul (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F) e
       (Units.inv_mul x) hid.eq hcomm)
 
 private noncomputable def ggOmW5aC_blk {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -1041,7 +726,7 @@ private lemma ggOmW5aC_blk_mem_centralizer {U ι F : Type} [Group U] [Fintype ι
     have hmem := (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_comap.mp hx)) s hs
     simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
   have hes : e * (s : Matrix ι ι F) = (s : Matrix ι ι F) * e :=
-    ggOmW5aC_adjoin_commute_S S hS e heA s hs
+    Block.cc_adjoin_commute_S S hS e heA s hs
   have h1 : (s : Matrix ι ι F) * ((j x : Matrix ι ι F) * e) =
       (j x : Matrix ι ι F) * ((s : Matrix ι ι F) * e) := by
     rw [← mul_assoc, hxs, mul_assoc]
@@ -1057,92 +742,6 @@ private lemma ggOmW5aC_blk_mem_glFixing {ι F : Type} [Fintype ι] [DecidableEq 
     rw [← mul_assoc, hid.eq]
   noncomm_ring [hid.eq, hxe, h1]
 
-private lemma ggOmW5aC_polar_eq_dot {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) (x y : ι → K) :
-    QuadraticMap.polar Φ x y =
-      dotProduct x ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma ggOmW5aC_formAdj_id {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (G a : Matrix ι ι K) : formAdj (RingHom.id K) G a = G⁻¹ * a.transpose * G := by
-  unfold formAdj
-  rw [show a.map (⇑(RingHom.id K)) = a from by ext i j; rfl]
-
-private lemma ggOmW5aC_formAdj_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {G a : Matrix ι ι K} (hG : IsUnit G.det) (y : ι → K) :
-    G.mulVec ((formAdj (RingHom.id K) G a).mulVec y) = a.transpose.mulVec (G.mulVec y) := by
-  have hmat : G * (G⁻¹ * a.transpose * G) = a.transpose * G := by
-    rw [← Matrix.mul_assoc G (G⁻¹ * a.transpose) G,
-      ← Matrix.mul_assoc G G⁻¹ a.transpose, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
-  rw [ggOmW5aC_formAdj_id, Matrix.mulVec_mulVec, hmat, Matrix.mulVec_mulVec]
-
-private lemma ggOmW5aC_dotProduct_mulVec_transpose {ι K : Type} [Fintype ι] [CommSemiring K]
-    (M : Matrix ι ι K) (x y : ι → K) :
-    dotProduct (M.mulVec x) y = dotProduct x (M.transpose.mulVec y) := by
-  exact ((Matrix.dotProduct_mulVec x M.transpose y).trans
-    (by rw [Matrix.vecMul_transpose])).symm
-
-private lemma ggOmW5aC_formAdj_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K))
-    (hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det)
-    (a : Matrix ι ι K) (x y : ι → K) :
-    QuadraticMap.polar Φ (a.mulVec x) y =
-      QuadraticMap.polar Φ x ((formAdj (RingHom.id K)
-        (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) a).mulVec y) := by
-  rw [ggOmW5aC_polar_eq_dot Φ, ggOmW5aC_polar_eq_dot Φ,
-    ggOmW5aC_dotProduct_mulVec_transpose a x
-      ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).mulVec y),
-    ggOmW5aC_formAdj_mulVec hG y]
-
-private lemma ggOmW5aC_polar_selfAdjoint {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K))
-    (hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det)
-    {E : Matrix ι ι K}
-    (hE : formAdj (RingHom.id K)
-      (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) E = E) (x y : ι → K) :
-    QuadraticMap.polar Φ (E.mulVec x) y = QuadraticMap.polar Φ x (E.mulVec y) := by
-  rw [ggOmW5aC_formAdj_apply Φ hG E x y, hE]
-
-private lemma ggOmW5aC_blk_isometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K))
-    (hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det)
-    {E A : Matrix ι ι K} (hEid : IsIdempotentElem E)
-    (hEadj : formAdj (RingHom.id K)
-      (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) E = E)
-    (hAE : A * E = E * A) (hAiso : ∀ v, Φ (A.mulVec v) = Φ v) :
-    ∀ v, Φ ((A * E + (1 - E)).mulVec v) = Φ v := by
-  intro v
-  have hE1 : E * (1 - E) = 0 := by
-    rw [Matrix.mul_sub, Matrix.mul_one, hEid, sub_self]
-  have hE1mul : E.mulVec ((1 - E).mulVec v) = 0 := by
-    rw [Matrix.mulVec_mulVec, hE1, Matrix.zero_mulVec]
-  have hsplit1 : (1 - E).mulVec v = v - E.mulVec v := by
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec]
-  have hX : (A * E + (1 - E)).mulVec v =
-      A.mulVec (E.mulVec v) + (1 - E).mulVec v := by
-    rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec]
-  rw [hX, QuadraticMap.map_add (⇑Φ)]
-  have hQA : Φ (A.mulVec (E.mulVec v)) = Φ (E.mulVec v) := hAiso _
-  have hpolar : QuadraticMap.polar Φ (A.mulVec (E.mulVec v)) ((1 - E).mulVec v) = 0 := by
-    have hAu : A.mulVec (E.mulVec v) = E.mulVec (A.mulVec v) := by
-      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hAE]
-    rw [hAu, ggOmW5aC_polar_selfAdjoint Φ hG hEadj (A.mulVec v) ((1 - E).mulVec v),
-      hE1mul]
-    exact QuadraticMap.polar_zero_right Φ (A.mulVec v)
-  have hQv : Φ v = Φ (E.mulVec v) + Φ ((1 - E).mulVec v) := by
-    have hvs : v = E.mulVec v + (1 - E).mulVec v := by
-      rw [hsplit1]
-      abel
-    conv_lhs => rw [hvs]
-    rw [QuadraticMap.map_add (⇑Φ),
-      ggOmW5aC_polar_selfAdjoint Φ hG hEadj v ((1 - E).mulVec v), hE1mul,
-      QuadraticMap.polar_zero_right, add_zero]
-  rw [hQA, hpolar, add_zero, hQv]
-
 private lemma ggOmW5aC_statedOmega_le_orth {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K)) :
     StatedOmega ⇑Φ ≤ CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ := by
@@ -1154,39 +753,6 @@ private lemma ggOmW5aC_statedOmega_le_orth {ι K : Type} [Fintype ι] [Decidable
         ((CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ).mul_mem h₁ h₂)
         ((CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ).inv_mem h₁))
       ((CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ).inv_mem h₂))
-
-private lemma ggOmW5aC_gram_isUnit {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det := by
-  have hEqB : Matrix.toLinearMap₂' K (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-      = QuadraticMap.polarBilin Φ := by
-    rw [show LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ) from rfl]
-    exact Matrix.toLinearMap₂'_toMatrix' _
-  have hJnd : (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).Nondegenerate := by
-    refine ⟨Matrix.separatingLeft_def.mpr fun v hv => ?_,
-      Matrix.separatingRight_def.mpr fun w hw => ?_⟩
-    · apply hΦ.1 v
-      intro w
-      have h := hv w
-      rwa [← Matrix.toLinearMap₂'_apply'
-        (M := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)), hEqB] at h
-    · apply hΦ.2 w
-      intro v
-      have h := hw v
-      rwa [← Matrix.toLinearMap₂'_apply'
-        (M := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)), hEqB] at h
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp hJnd)
-
-private lemma ggOmW5aC_gram_transpose {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) :
-    Matrix.transpose ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).map (RingHom.id K))
-      = LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) := by
-  rw [show (⇑(RingHom.id K) : K → K) = id from rfl, Matrix.map_id]
-  ext i j
-  rw [Matrix.transpose_apply, LinearMap.toMatrix₂'_apply, LinearMap.toMatrix₂'_apply]
-  exact QuadraticMap.polar_comm Φ (Pi.single j 1) (Pi.single i 1)
 
 private lemma ggOmW5aC_gram_transpose_mul_of_isometry {ι K : Type} [Fintype ι] [DecidableEq ι]
     [Field K] (Φ : QuadraticForm K (ι → K)) {s : Matrix ι ι K}
@@ -1214,7 +780,7 @@ private lemma ggOmW5aC_gram_transpose_mul_of_isometry {ι K : Type} [Fintype ι]
       dotProduct (Matrix.mulVec s x) (G.mulVec (Matrix.mulVec s y)) =
         dotProduct x ((Matrix.transpose s * G * s).mulVec y) := by
     intro x y
-    rw [ggOmW5aC_dotProduct_mulVec_transpose s x (G.mulVec (Matrix.mulVec s y))]
+    rw [nbrpom_dotProduct_mulVec_transpose s x (G.mulVec (Matrix.mulVec s y))]
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   have hbil : Matrix.toBilin' (Matrix.transpose s * G * s) = Matrix.toBilin' G := by
     apply LinearMap.ext
@@ -1222,8 +788,8 @@ private lemma ggOmW5aC_gram_transpose_mul_of_isometry {ι K : Type} [Fintype ι]
     apply LinearMap.ext
     intro y
     rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
-    rw [← hmul x y, ← ggOmW5aC_polar_eq_dot Φ (Matrix.mulVec s x) (Matrix.mulVec s y),
-      ← ggOmW5aC_polar_eq_dot Φ x y]
+    rw [← hmul x y, ← nbrpom_polar_eq_dot Φ (Matrix.mulVec s x) (Matrix.mulVec s y),
+      ← nbrpom_polar_eq_dot Φ x y]
     exact hpol x y
   have hmat := congrArg (LinearMap.BilinForm.toMatrix' (R₁ := K)) hbil
   rw [LinearMap.BilinForm.toMatrix'_toBilin',
@@ -1244,7 +810,7 @@ private lemma ggOmW5aC_exists_prim {ι K : Type} [Fintype ι] [DecidableEq ι] [
         ε = e + formAdj (RingHom.id K)
         (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e)) := by
   refine exists_isPrimIdemIn_of_isPrimAdjIdemIn (RingHom.id K) (fun x => rfl)
-    (ggOmW5aC_gram_isUnit Φ hΦ) (ggOmW5aC_gram_transpose Φ) ?_ ?_ hε
+    (polarGram_isUnit_det Φ hΦ) (ggOmegaBlk_G_transpose Φ) ?_ ?_ hε
   · intro s hs s' hs'
     rw [Set.mem_singleton_iff] at hs hs'
     rw [hs, hs']
@@ -1265,7 +831,7 @@ private lemma ggOmW5aC_formAdj_prim {ι K : Type} [Fintype ι] [DecidableEq ι] 
   let G := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
   let A : Subalgebra K (Matrix ι ι K) :=
     Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))
-  have hG : IsUnit G.det := ggOmW5aC_gram_isUnit Φ hΦ
+  have hG : IsUnit G.det := polarGram_isUnit_det Φ hΦ
   have hSU : ∀ s ∈ ({b} : Set (GL ι K)),
       Matrix.transpose ((s : Matrix ι ι K).map (RingHom.id K)) * G * (s : Matrix ι ι K) = G := by
     intro s hs
@@ -1284,7 +850,7 @@ private lemma ggOmW5aC_formAdj_prim {ι K : Type} [Fintype ι] [DecidableEq ι] 
   have hne : formAdj (RingHom.id K) G e ≠ 0 := by
     intro h0
     have h := congrArg (formAdj (RingHom.id K) G) h0
-    rw [Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmW5aC_gram_transpose Φ) e,
+    rw [Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmegaBlk_G_transpose Φ) e,
       show formAdj (RingHom.id K) G (0 : Matrix ι ι K) = 0 by simp [formAdj]] at h
     exact he.2.2.1 h
   refine ⟨hmem, hidem, hne, ?_⟩
@@ -1298,19 +864,19 @@ private lemma ggOmW5aC_formAdj_prim {ι K : Type} [Fintype ι] [DecidableEq ι] 
     have h : e * formAdj (RingHom.id K) G f = formAdj (RingHom.id K) G f := by
       have h := congrArg (formAdj (RingHom.id K) G) hfe
       rw [Geo.formAdj_mul (RingHom.id K) hG f (formAdj (RingHom.id K) G e),
-        Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmW5aC_gram_transpose Φ) e] at h
+        Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmegaBlk_G_transpose Φ) e] at h
       exact h
-    exact (ggOmW5aC_adjoin_comm ({b} : Set (GL ι K)) hScomm
+    exact (Block.cc_adjoin_comm ({b} : Set (GL ι K)) hScomm
       (formAdj (RingHom.id K) G f) hfmem e he.1).trans h
   rcases he.2.2.2 (formAdj (RingHom.id K) G f) hfmem hfidem hkey with h0 | hee
   · left
     have h := congrArg (formAdj (RingHom.id K) G) h0
-    rw [Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmW5aC_gram_transpose Φ) f,
+    rw [Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmegaBlk_G_transpose Φ) f,
       show formAdj (RingHom.id K) G (0 : Matrix ι ι K) = 0 by simp [formAdj]] at h
     exact h
   · right
     have h := congrArg (formAdj (RingHom.id K) G) hee
-    rw [Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmW5aC_gram_transpose Φ) f] at h
+    rw [Geo.formAdj_formAdj (RingHom.id K) (fun x => rfl) hG (ggOmegaBlk_G_transpose Φ) f] at h
     exact h
 
 private lemma ggOmW5aC_odd_card_pow_add_one {K : Type} [Field K] [Fintype K] [CharP K 2]
@@ -1538,7 +1104,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
     (hsC : ∀ g ∈ Subgroup.centralizer {b} ⊓ StatedOmega ⇑Φ, s * g = g * s) :
     ∀ w ∈ ggOmW5a_com b, (s : Matrix ι ι K) *ᵥ w = w := by
   obtain ⟨P, hPprim, hPorth, hPsum, hPcomm, hPsup, -⟩ :=
-    ggOmW5a_block_decomp Φ hΦ h8 b hb hodd
+    centralizer_block_decomp_Omega Φ hΦ h8 b hb hodd
   let G := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
   let A : Subalgebra K (Matrix ι ι K) :=
     Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))
@@ -1548,7 +1114,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
     rw [Set.mem_singleton_iff] at hs hs'
     rw [hs, hs']
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x :=
-    ggOmW5aC_adjoin_comm ({b} : Set (GL ι K)) hScomm
+    Block.cc_adjoin_comm ({b} : Set (GL ι K)) hScomm
   have hbO : b ∈ CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ :=
     ggOmW5aC_statedOmega_le_orth Φ hb
   have hs_mem : s ∈ (Subgroup.centralizer ({b} : Set (GL ι K))).comap
@@ -1556,7 +1122,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
     rw [Subgroup.mem_comap]
     exact Subgroup.mem_centralizer_singleton_iff.mpr hsb
   have hsA : ∀ ε ∈ P, (s : Matrix ι ι K) * ε = ε * (s : Matrix ι ι K) := fun ε hεP =>
-    ggOmW5aC_mem_adjoin_commute (MonoidHom.id (GL ι K)) ({b} : Set (GL ι K))
+    cc_mem_adjoin_commute (MonoidHom.id (GL ι K)) ({b} : Set (GL ι K))
       s hs_mem ε (hPprim ε hεP).1
   have hblockfix : ∀ ε ∈ P, (b : Matrix ι ι K) * ε ≠ ε →
       (s : Matrix ι ι K) * ε = ε := by
@@ -1575,7 +1141,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
         hScomm s hs_mem ε hεA hid hse
     have hgεiso : ∀ v : ι → K, Φ ((gε : Matrix ι ι K) *ᵥ v) = Φ v := by
       rw [hgεval]
-      exact ggOmW5aC_blk_isometry Φ (ggOmW5aC_gram_isUnit Φ hΦ) hid hadj hse hs
+      exact ggOmegaBlk_blk_isometry Φ (polarGram_isUnit_det Φ hΦ) hid hadj hse hs
     have hgεO : gε ∈ CFSG.Blueprint.EvenSource.matrixOrthogonal ⇑Φ := hgεiso
     have hgεb : gε * b = b * gε := by
       apply Units.ext
@@ -1628,7 +1194,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
       have hhcent : (h : GL ι K) ∈ Subgroup.centralizer ({b} : Set (GL ι K)) := hhin.1
       have hh_eps : ((h : GL ι K) : Matrix ι ι K) * ε =
           ε * ((h : GL ι K) : Matrix ι ι K) :=
-        ggOmW5aC_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
+        cc_mem_adjoin_commute (StatedOmega ⇑Φ).subtype ({b} : Set (GL ι K))
           h (Subgroup.mem_comap.mpr hhcent) ε hεA
       have hsh : (s : Matrix ι ι K) * ((h : GL ι K) : Matrix ι ι K) =
           ((h : GL ι K) : Matrix ι ι K) * (s : Matrix ι ι K) := by
@@ -1663,7 +1229,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
       have hxeq : x = 1 := by
         rcases hcase with heq | ⟨hene, hneadj, hεeq⟩
         · obtain ⟨d, m, E, hEfield, hFintype, hd1, hEcard, hdim, hdeg, hφ⟩ :=
-            ggOmW5a_block_iso_unitary Φ hΦ h8 b hb hodd (hPprim ε hεP)
+            blockGroup_iso_Omega_unitary Φ hΦ h8 b hb hodd (hPprim ε hεP)
               (heq ▸ heprim) hne
           obtain ⟨φ⟩ := hφ
           have hφx2 : φ x * φ x = 1 := by rw [← map_mul, hx2, map_one]
@@ -1713,7 +1279,7 @@ private theorem ggOmW5a_s_eq_one_on_com {ι K : Type} [Fintype ι] [DecidableEq 
       have hzero : ε *ᵥ w = 0 := by
         obtain ⟨u, hu⟩ := LinearMap.mem_range.mp hw
         rw [← hu]
-        rw [LinearMap.sub_apply, LinearMap.id_apply, Matrix.toLin'_apply, Matrix.mulVec_sub]
+        rw [LinearMap.sub_apply, LinearMap.id_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_sub]
         have heb : ε * (b : Matrix ι ι K) = (b : Matrix ι ι K) * ε :=
           hAcomm ε (hPprim ε hεP).1 b hbA
         rw [Matrix.mulVec_mulVec, heb, hbε, sub_self]
@@ -2511,12 +2077,6 @@ private lemma ggOmW5aF_toLinEquiv_apply {ι K : Type} [Fintype ι] [DecidableEq 
   rw [LinearMap.GeneralLinearGroup.coe_toLinearEquiv, Matrix.GeneralLinearGroup.toLin_apply,
     Matrix.mulVecLin_apply]
 
-private lemma ggOmW5aF_eq_one_of_ne_zero {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 2) {x : K} (hx : x ≠ 0) : x = 1 := by
-  have h2 : Nat.card K = 2 := by rw [Nat.card_eq_fintype_card]; exact hK
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : K)).mp h2
-  exact (huniq x hx).trans (huniq 1 one_ne_zero).symm
-
 private lemma ggOmW5aF_quad_expand {ι K : Type} [Field K]
     (Φ : QuadraticForm K (ι → K)) (u v : ι → K) (c : K) :
     Φ (u + c • v) = Φ u + (c * c) * Φ v + c * QuadraticMap.polar Φ u v := by
@@ -2647,7 +2207,7 @@ private theorem ggOmW5a_exists_transvection_polar {ι K : Type} [Fintype ι] [De
     have h := hQ0e
     rw [h0, mul_zero] at h
     exact hB0 h.symm
-  have hΦv1 : Φ (v : ι → K) = 1 := ggOmW5aF_eq_one_of_ne_zero hK hΦv_ne
+  have hΦv1 : Φ (v : ι → K) = 1 := nine3_card_two_eq_one hK hΦv_ne
   have hc_eq : ∀ w : ι → K, c w = QuadraticMap.polar Φ w (v : ι → K) := by
     intro w
     have h := hkey w

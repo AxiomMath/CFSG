@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8M11
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreSec
 public import CFSG.ClassicalInvolution.Asc77.AscT8S26UModL
 public import CFSG.ClassicalInvolution.Uniform.U5Three
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -15,14 +16,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T8
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Uniform CFSG.ClassicalInvolution.Asc77
 open scoped MatrixGroups
-
-private theorem factorization_two_24 : (24 : ℕ).factorization 2 = 3 := by
-  have hv : multiplicity 2 24 = 3 := by
-    have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
-    have : multiplicity 2 3 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-    omega
-  rwa [Nat.factorization_def _ Nat.prime_two]
 
 theorem s26_dich_of_sysDataU {Y : Type} [Group Y] {Φ : Set (Subgroup Y)}
     (D : LieSystemDataU 3 1 (Fin 1) Y Φ)
@@ -64,7 +57,7 @@ theorem s26_dich_of_sysDataU {Y : Type} [Group Y] {Φ : Set (Subgroup Y)}
       rw [← MonoidHom.range_eq_top, range_castHom, MonoidHom.range_eq_top]
       exact hsurj
     have hn1 : n = 1 := by
-      rw [natCard_sl2_galoisField_three, factorization_two_24] at hmax
+      rw [Q3Z.card_sl2_three, factorization_twentyFour] at hmax
       omega
     subst hn1
     have key := m11_dich (castHom hc (D.hom 0)) hsurj' (s := s)

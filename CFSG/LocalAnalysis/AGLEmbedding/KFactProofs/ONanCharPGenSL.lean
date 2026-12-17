@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGenAt
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCharPGenAbstract
 public import CFSG.LieType.Steinberg.Classical.SpecialLinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -19,7 +21,7 @@ theorem eq_one_of_mem_center_of_pow {F : Type} [Field F] {p : ℕ} [Fact p.Prime
     rfl
   have h2 := congrFun (congrFun h1 0) 0
   simp only [Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h2
-  have hc1 : c = 1 := eq_one_of_pow_char_pow_eq_one h2
+  have hc1 : c = 1 := LinearGroups.eq_one_of_pow_char_pow_eq_one h2
   apply Subtype.ext
   rw [← hc, hc1, map_one]
   rfl

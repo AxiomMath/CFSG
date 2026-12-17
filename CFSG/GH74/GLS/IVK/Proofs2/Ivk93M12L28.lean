@@ -18,7 +18,7 @@ theorem ivk93m12_card_aut_psl2 {K : Type} [Field K] [Finite K] :
 
 theorem ivk93m12_l28 : Ivk93M12Empty (fun X _ => LieModel X .PSL 2 2 3) := by
   intro J _ _ hJ y D
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   let e' : J ≃* PSL2 F := e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   have hAutF : Nat.card (F ≃+* F) = 3 := by
     obtain ⟨-, -, -, -, h, -⟩ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitCentralExtension
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -37,14 +38,6 @@ theorem pow_eq_one_of_conj {x y c : P} (hc : c ∈ Subgroup.center P)
       _ = c ^ (j + 2) * x ^ (j * (j + 2)) * x := by rw [pow_succ x, mul_assoc]
   rw [(hcx j).mul_pow, ← pow_mul]
   exact mul_eq_right.mp hkey.symm
-
-theorem mem_normalizer_zpowers_of_conj_mem [Finite P] {g w : P}
-    (h : g * w * g⁻¹ ∈ Subgroup.zpowers w) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers w : Set P) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr h)
-  rw [Nat.card_zpowers, Nat.card_zpowers]
-  exact (MulEquiv.orderOf_eq (MulAut.conj g) w).ge
 
 end Algebra
 
@@ -106,7 +99,7 @@ theorem semidihedral_central_extension {P : Type} [Group P] [Finite P] {n : ℕ}
       have hmem : y * v * y⁻¹ ∈ Subgroup.zpowers v := by
         rw [hyv]
         exact Subgroup.pow_mem _ (Subgroup.mem_zpowers v) _
-      exact mem_normalizer_zpowers_of_conj_mem hmem
+      exact normalizer_zpowers_of_conj_mem hmem
     · refine AschbacherToolkit.mem_normalizer_zpowers_of_conj (Or.inl ?_)
       rw [← Subgroup.mem_center_iff.mp (hK hg) v, mul_inv_cancel_right]
   have hcentral : ∀ s t : P, s ∈ f.ker → ⁅s, t⁆ = 1 ∧ ⁅t, s⁆ = 1 := by

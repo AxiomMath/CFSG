@@ -14,6 +14,11 @@ import CFSG.RankThree.PartTwo.KFacts.KS12SLCenter
 import CFSG.RankThree.PartTwo.Sec12.Item122
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -165,17 +170,12 @@ noncomputable def statedProjEquivSelfOfCenter {ι : Type} [Fintype ι] [Decidabl
     exact hmem
   exact (QuotientGroup.quotientMulEquivOfEq hS).trans QuotientGroup.quotientBot
 
-theorem two_pow_mod_three_of_odd_aux {a : ℕ} (ha : Odd a) : 2 ^ a % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := ha
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem isL3OddType_of_specialLinear {X : Type} [Group X] {a : ℕ} (ha : Odd a)
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 a)) : IsL3OddType X := by
   have ha0 : a ≠ 0 := ha.pos.ne'
   have hK : Nat.card (GaloisField 2 a) % 3 = 2 := by
     rw [GaloisField.card 2 a ha0]
-    exact two_pow_mod_three_of_odd_aux ha
+    exact two_pow_mod_three_odd ha
   have hZ := CFSG.RankThree.PartTwo.KFacts.center_statedSL_three_eq_bot hK
   exact ⟨a, ha, ⟨e.trans ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 _).trans
     ((statedProjEquivSelfOfCenter _ hZ).symm.trans
@@ -342,14 +342,6 @@ theorem center_eq_bot_of_iso_simple {X M : Type} [Group X] [Group M] [IsSimpleGr
   by_contra hz1
   exact CFSG.RankThree.PartTwo.KFacts.false_of_isSimpleGroup_of_mulEquiv e hperf hz hz1
 
-theorem center_eq_bot_of_iso_center {X M : Type} [Group X] [Group M] (e : X ≃* M)
-    (hM : Subgroup.center M = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  by_contra hz1
-  exact CFSG.RankThree.PartTwo.KFacts.false_of_center_eq_bot_of_mulEquiv e hM hz hz1
-
 theorem center_eq_bot_of_projSL {X : Type} [Group X] (hperf : Group.IsPerfect X) {n a : ℕ}
     (hn : 2 ≤ n) (ha : 1 ≤ a) (hna : n = 2 → 2 ≤ a)
     (e : X ≃* projSL n (GaloisField 2 a)) : Subgroup.center X = ⊥ := by
@@ -372,14 +364,14 @@ theorem kf2_of_isoGTwoEven
       have : Fintype (GaloisField 2 n) := Fintype.ofFinite _
       have hcardF : Fintype.card (GaloisField 2 n) = 2 ^ n := by
         rw [← Nat.card_eq_fintype_card, GaloisField.card 2 n (by omega)]
-      have hc := CFSG.RankThree.PartTwo.Sec12.card_center_eq_of_mulEquiv e
+      have hc := card_center_congr e
       rw [hc, CFSG.HardMathSupport.Foote.Proving.natCard_center_SL3_field, hcardF]
       refine ⟨Nat.gcd_dvd_left _ _, fun h3 => Or.inl ?_⟩
       have h3' : 3 ∣ 2 ^ n - 1 := dvd_trans h3 (Nat.gcd_dvd_right _ _)
       have hev : Even n := by
         rcases Nat.even_or_odd n with he | ho
         · exact he
-        · have := two_pow_mod_three_of_odd_aux ho
+        · have := two_pow_mod_three_odd ho
           omega
       exact ⟨n, hev, hn, ⟨e⟩⟩
     ·
@@ -390,7 +382,7 @@ theorem kf2_of_isoGTwoEven
       obtain ⟨e⟩ := h
       have hZ : Subgroup.center (CFSG.Open.StatedSp 2 (GaloisField 2 n)) = ⊥ :=
         CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)
-      exact kf2_of_center_eq_bot (center_eq_bot_of_iso_center
+      exact kf2_of_center_eq_bot (center_bot_of_mulEquiv
         ((e.trans (CFSG.PGLModel.projSpEquivStatedProj 2 _)).trans
           (statedProjEquivSelfOfCenter _ hZ)) hZ)
     ·
@@ -429,7 +421,7 @@ theorem kf2_of_isoGTwoEven
       obtain ⟨e⟩ := h
       have hZ : Subgroup.center (CFSG.Open.StatedSp 3 (GaloisField 2 1)) = ⊥ :=
         CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num)
-      exact kf2_of_center_eq_bot (center_eq_bot_of_iso_center
+      exact kf2_of_center_eq_bot (center_bot_of_mulEquiv
         ((e.trans (CFSG.PGLModel.projSpEquivStatedProj 3 _)).trans
           (statedProjEquivSelfOfCenter _ hZ)) hZ)
     ·
@@ -465,6 +457,6 @@ theorem kf2_holds :
     KF2 :=
   kf2_of_isoGTwoEven fun _ _ _ hX => by
     obtain ⟨K, _, _, -, ⟨e⟩⟩ := hX
-    exact center_eq_bot_of_iso_center e CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
+    exact center_bot_of_mulEquiv e CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
 
 end CFSG.RankThree.PartTwo.Late

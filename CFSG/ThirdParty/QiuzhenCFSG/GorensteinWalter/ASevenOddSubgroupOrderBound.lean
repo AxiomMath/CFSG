@@ -11,6 +11,10 @@ import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Data.Nat.GCD.Prime
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+import CFSG.Mathlib.Dynamics.PeriodicPts.Lemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 namespace CFSG
 end CFSG
@@ -194,30 +198,6 @@ private lemma card_nonone_le_sum_powers
     omega
   exact h1.trans (h2.trans hfin_eq.le)
 
-private lemma orderOf_perm_fin_seven_dvd_420 (σ : Equiv.Perm (Fin 7)) :
-    orderOf σ ∣ 420 := by
-  rw [← Equiv.Perm.lcm_cycleType, Multiset.lcm_dvd]
-  intro n hn
-  have hn2 : 2 ≤ n := Equiv.Perm.two_le_of_mem_cycleType hn
-  have hn7 : n ≤ 7 := by
-    exact (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
-      (by simpa using Finset.card_le_univ σ.support)
-  interval_cases n <;> norm_num
-
-private lemma exists_mem_dvd_of_prime_dvd_lcm {s : Multiset ℕ} {p : ℕ}
-    (hp : p.Prime) (h : p ∣ s.lcm) : ∃ n : ℕ, n ∈ s ∧ p ∣ n := by
-  induction s using Multiset.induction_on with
-  | empty =>
-      exact False.elim (hp.not_dvd_one (by simpa using h))
-  | cons a s ih =>
-      rw [Multiset.lcm_cons] at h
-      simp only [lcm_eq_nat_lcm] at h
-      rw [Nat.Prime.dvd_lcm hp] at h
-      rcases h with ha | hs
-      · exact ⟨a, by simp, ha⟩
-      · rcases ih hs with ⟨n, hn, hpdvd⟩
-        exact ⟨n, by simp [hn], hpdvd⟩
-
 private lemma exists_cycle_length_dvd_of_prime_dvd_order
     (σ : Equiv.Perm (Fin 7)) {p : ℕ} (hp : p.Prime)
     (h : p ∣ orderOf σ) :
@@ -226,17 +206,8 @@ private lemma exists_cycle_length_dvd_of_prime_dvd_order
 
 private lemma cycle_length_le_seven (σ : Equiv.Perm (Fin 7)) {n : ℕ}
     (hn : n ∈ σ.cycleType) : n ≤ 7 := by
-  exact (Equiv.Perm.le_card_support_of_mem_cycleType hn).trans
-    (by simpa using Finset.card_le_univ σ.support)
-
-private lemma two_mem_sum_ge {s : Multiset ℕ} {a b : ℕ}
-    (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) : a + b ≤ s.sum := by
-  rcases s.exists_cons_of_mem ha with ⟨t, rfl⟩
-  rw [Multiset.sum_cons]
-  have hbt : b ∈ t := by
-    exact (Multiset.mem_cons.mp hb).resolve_left (by exact fun hba => hab hba.symm)
-  have hle : b ≤ t.sum := Multiset.le_sum_of_mem hbt
-  omega
+  exact (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hn).trans
+    (by simpa using Finset.card_le_univ σ.supportFinset)
 
 private lemma three_mem_sum_ge {s : Multiset ℕ} {a b c : ℕ}
     (ha : a ∈ s) (hb : b ∈ s) (hc : c ∈ s)
@@ -245,34 +216,7 @@ private lemma three_mem_sum_ge {s : Multiset ℕ} {a b c : ℕ}
   rw [Multiset.sum_cons]
   have hbt : b ∈ t := (Multiset.mem_cons.mp hb).resolve_left (by exact fun hba => hab hba.symm)
   have hct : c ∈ t := (Multiset.mem_cons.mp hc).resolve_left (by exact fun hca => hac hca.symm)
-  have hsum : b + c ≤ t.sum := two_mem_sum_ge hbt hct hbc
-  omega
-
-private lemma no_order_15 (x : alternatingGroup (Fin 7)) : orderOf x ≠ 15 := by
-  intro h
-  let σ : Equiv.Perm (Fin 7) := (x : Equiv.Perm (Fin 7))
-  have hσ15 : orderOf σ = 15 := by simpa [σ, Subgroup.orderOf_coe] using h
-  have h3 : 3 ∣ orderOf σ := by rw [hσ15]; norm_num
-  have h5 : 5 ∣ orderOf σ := by rw [hσ15]; norm_num
-  obtain ⟨n3, hn3, h3n⟩ := exists_cycle_length_dvd_of_prime_dvd_order σ Nat.prime_three h3
-  obtain ⟨n5, hn5, h5n⟩ := exists_cycle_length_dvd_of_prime_dvd_order σ Nat.prime_five h5
-  have hn3ge : 3 ≤ n3 := Nat.le_of_dvd (by have h2 := Equiv.Perm.two_le_of_mem_cycleType hn3; omega) h3n
-  have hn5ge : 5 ≤ n5 := Nat.le_of_dvd (by have h2 := Equiv.Perm.two_le_of_mem_cycleType hn5; omega) h5n
-  have hle3 : n3 ≤ 7 := cycle_length_le_seven σ hn3
-  have hne : n3 ≠ n5 := by
-    intro hEq
-    have h5n3 : 5 ∣ n3 := by simpa [hEq] using h5n
-    have hcop : Nat.Coprime 3 5 := by norm_num
-    have h15 : 15 ∣ n3 := by
-      rw [show (15 : ℕ) = 3 * 5 by norm_num]
-      exact hcop.mul_dvd_of_dvd_of_dvd h3n h5n3
-    have hn3pos : 0 < n3 := by have h2 := Equiv.Perm.two_le_of_mem_cycleType hn3; omega
-    have h15le : 15 ≤ n3 := Nat.le_of_dvd hn3pos h15
-    omega
-  have hsum := two_mem_sum_ge hn3 hn5 hne
-  have hsumle : σ.cycleType.sum ≤ 7 := by
-    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.support
-  have : 8 ≤ 7 := by omega
+  have hsum : b + c ≤ t.sum := add_le_sum_of_ne hbt hct hbc
   omega
 
 private lemma no_order_21 (x : alternatingGroup (Fin 7)) : orderOf x ≠ 21 := by
@@ -296,9 +240,9 @@ private lemma no_order_21 (x : alternatingGroup (Fin 7)) : orderOf x ≠ 21 := b
     have hn3pos : 0 < n3 := by have h2 := Equiv.Perm.two_le_of_mem_cycleType hn3; omega
     have h21le : 21 ≤ n3 := Nat.le_of_dvd hn3pos h21
     omega
-  have hsum := two_mem_sum_ge hn3 hn7 hne
+  have hsum := add_le_sum_of_ne hn3 hn7 hne
   have hsumle : σ.cycleType.sum ≤ 7 := by
-    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.support
+    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.supportFinset
   have : 10 ≤ 7 := by omega
   omega
 
@@ -323,9 +267,9 @@ private lemma no_order_35 (x : alternatingGroup (Fin 7)) : orderOf x ≠ 35 := b
     have hn5pos : 0 < n5 := by have h2 := Equiv.Perm.two_le_of_mem_cycleType hn5; omega
     have h35le : 35 ≤ n5 := Nat.le_of_dvd hn5pos h35
     omega
-  have hsum := two_mem_sum_ge hn5 hn7 hne
+  have hsum := add_le_sum_of_ne hn5 hn7 hne
   have hsumle : σ.cycleType.sum ≤ 7 := by
-    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.support
+    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.supportFinset
   have : 12 ≤ 7 := by omega
   omega
 
@@ -373,13 +317,13 @@ private lemma no_order_105 (x : alternatingGroup (Fin 7)) : orderOf x ≠ 105 :=
     omega
   have hsum := three_mem_sum_ge hn3 hn5 hn7 h35 h37 h57
   have hsumle : σ.cycleType.sum ≤ 7 := by
-    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.support
+    simpa [Equiv.Perm.sum_cycleType] using Finset.card_le_univ σ.supportFinset
   have : 15 ≤ 7 := by omega
   omega
 
 private lemma no_order_45_63_315 (x : alternatingGroup (Fin 7)) :
     orderOf x ≠ 45 ∧ orderOf x ≠ 63 ∧ orderOf x ≠ 315 := by
-  have h420 := orderOf_perm_fin_seven_dvd_420 (x : Equiv.Perm (Fin 7))
+  have h420 := orderOf_dvd_four_hundred_twenty (x : Equiv.Perm (Fin 7))
   constructor
   · intro h
     have h9 : 9 ∣ orderOf (x : Equiv.Perm (Fin 7)) := by
@@ -814,7 +758,7 @@ private lemma card_not_45 (X : Subgroup (alternatingGroup (Fin 7)))
     change orderOf ((a * (b : X) : X) : alternatingGroup (Fin 7)) = 15
     rw [Subgroup.orderOf_coe]
     exact hprod
-  exact no_order_15 (c : alternatingGroup (Fin 7)) hprodG
+  exact RankThree.PartTwo.Sec15.Sylow155R1.orderOf_ne_fifteen_a7 (c : alternatingGroup (Fin 7)) hprodG
 
 private lemma card_not_63 (X : Subgroup (alternatingGroup (Fin 7)))
     (hX : Nat.card X = 63) : False := by
@@ -1284,7 +1228,7 @@ private lemma card_not_315 (X : Subgroup (alternatingGroup (Fin 7)))
       intro h
       have hG : orderOf (x : alternatingGroup (Fin 7)) = 15 := by
         simpa [Subgroup.orderOf_coe] using h
-      exact no_order_15 (x : alternatingGroup (Fin 7)) hG
+      exact RankThree.PartTwo.Sec15.Sylow155R1.orderOf_ne_fifteen_a7 (x : alternatingGroup (Fin 7)) hG
     have h21 : orderOf x ≠ 21 := by
       intro h
       have hG : orderOf (x : alternatingGroup (Fin 7)) = 21 := by

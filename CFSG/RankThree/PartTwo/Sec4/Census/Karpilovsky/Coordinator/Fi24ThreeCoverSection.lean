@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeSporAlt
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,24 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.Fi24Three
 
 open Subgroup CFSG.AGLEmbedding
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central_left {K : Type*} [Group K] {a b z : K}
-    (hz : z ∈ center K) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hz' := mem_center_iff.mp hz b
-  simp only [commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hz']; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {K : Type*} [Group K] {a b z : K}
-    (hz : z ∈ center K) : ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hz' := mem_center_iff.mp hz a⁻¹
-  simp only [commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hz']; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_both {K : Type*} [Group K] {a b z w : K}
-    (hz : z ∈ center K) (hw : w ∈ center K) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_central_left hz, commutatorElement_mul_central_right hw]
 
 theorem exists_section_of_kernelTrivial {E G Q : Type} [Group E] [Finite E] [Group G] [Group Q]
     [Finite Q] (π : E →* G) (hπ : Function.Surjective π) (hker : π.ker ≤ center E)
@@ -91,7 +74,7 @@ theorem exists_section_of_kernelTrivial {E G Q : Type} [Group E] [Finite E] [Gro
       have eb : b = b' * (b'⁻¹ * b) := by group
       have c1 : ∀ g : P, g * (a'⁻¹ * a) = (a'⁻¹ * a) * g := fun g => hcentral _ hka g
       have c2 : ∀ g : P, g * (b'⁻¹ * b) = (b'⁻¹ * b) * g := fun g => hcentral _ hkb g
-      rw [ea, eb, commutatorElement_mul_central_both (mem_center_iff.2 c1) (mem_center_iff.2 c2)]
+      rw [ea, eb, commutatorElement_mul_center (mem_center_iff.2 c1) (mem_center_iff.2 c2)]
       exact Subgroup.commutator_mem_commutator ha' hb'
   have hDperf' : Group.IsPerfect ↥D := by
     rw [Group.isPerfect_def]
@@ -140,7 +123,7 @@ theorem surjective_of_perfect_central {E G Q : Type*} [Group E] [Group G] [Group
     intro a _ b _
     obtain ⟨r₁, k₁, hk₁, rfl⟩ := hdecomp a
     obtain ⟨r₂, k₂, hk₂, rfl⟩ := hdecomp b
-    rw [commutatorElement_mul_central_both hk₁ hk₂, commutatorElement_def]
+    rw [commutatorElement_mul_center hk₁ hk₂, commutatorElement_def]
     exact θ.range.mul_mem (θ.range.mul_mem (θ.range.mul_mem ⟨r₁, rfl⟩ ⟨r₂, rfl⟩)
       (θ.range.inv_mem ⟨r₁, rfl⟩)) (θ.range.inv_mem ⟨r₂, rfl⟩)
   intro e

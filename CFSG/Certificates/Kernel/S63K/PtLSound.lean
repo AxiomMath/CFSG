@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -165,34 +166,6 @@ theorem incid_eq (pts : Array ℕ) (p n : ℕ)
   by_cases a : pts[3 * v]! = p <;> by_cases b : pts[3 * v + 1]! = p <;>
     by_cases c : pts[3 * v + 2]! = p <;> simp [a, b, c] <;> omega
 
-theorem eq_of_inc : ∀ {l₁ l₂ : List ℕ}, l₁.Pairwise (· < ·) → l₂.Pairwise (· < ·) →
-    (∀ x, x ∈ l₁ ↔ x ∈ l₂) → l₁ = l₂
-  | [], [], _, _, _ => rfl
-  | [], b :: _, _, _, hm => absurd ((hm b).2 List.mem_cons_self) List.not_mem_nil
-  | a :: _, [], _, _, hm => absurd ((hm a).1 List.mem_cons_self) List.not_mem_nil
-  | a :: l₁, b :: l₂, h₁, h₂, hm => by
-    have p₁ := List.pairwise_cons.1 h₁
-    have p₂ := List.pairwise_cons.1 h₂
-    have hab : a = b := by
-      rcases List.mem_cons.1 ((hm a).1 List.mem_cons_self) with h | h
-      · exact h
-      · rcases List.mem_cons.1 ((hm b).2 List.mem_cons_self) with h' | h'
-        · exact h'.symm
-        · have := p₂.1 a h
-          have := p₁.1 b h'
-          omega
-    subst hab
-    congr 1
-    refine eq_of_inc p₁.2 p₂.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-    · rcases List.mem_cons.1 ((hm x).1 (List.mem_cons_of_mem _ hx)) with e | e
-      · subst e
-        exact absurd (p₁.1 x hx) (lt_irrefl x)
-      · exact e
-    · rcases List.mem_cons.1 ((hm x).2 (List.mem_cons_of_mem _ hx)) with e | e
-      · subst e
-        exact absurd (p₂.1 x hx) (lt_irrefl x)
-      · exact e
-
 theorem hexPtL_of {pts : Array ℕ} {PL : ℕ → ℕ}
     (hinc : ∀ v < 2457, pts[3 * v]! < pts[3 * v + 1]! ∧ pts[3 * v + 1]! < pts[3 * v + 2]!)
     (hrow : ∀ p < 819, ∀ j < 8, PL (9 * p + j) < PL (9 * p + (j + 1)))
@@ -206,7 +179,7 @@ theorem hexPtL_of {pts : Array ℕ} {PL : ℕ → ℕ}
   have hrowp : ∀ p < 819, incid pts p 2457 = (List.range 9).map fun j => PL (9 * p + j) := by
     intro p hp
     rw [incid_eq pts p 2457 hinc]
-    apply eq_of_inc
+    apply eq_of_pairwise_lt
     · exact (List.pairwise_lt_range).filter _
     · rw [List.pairwise_map]
       have hc : ∀ i j, i < j → j < 9 → PL (9 * p + i) < PL (9 * p + j) := by

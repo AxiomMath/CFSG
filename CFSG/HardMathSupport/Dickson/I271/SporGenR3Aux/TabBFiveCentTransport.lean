@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFive
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentSeven
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentRes
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,10 +30,10 @@ theorem tabBFiveACard_of_B433
   obtain ⟨c, hc, g, h | h⟩ := tabBFive_hconj (θ y) hθ
   · exfalso
     apply TabMFive.not_seven_dvd_card_centralizer_zFive
-    rw [← hC, ← h, TabMSeven.card_centralizer_conj,
+    rw [← hC, ← h, natCard_centralizer_conj,
       TabMFive.centralizer_pow_eq_of_five orderOf_zFive hc] at h7
     exact h7
-  · have e := TabMSeven.card_centralizer_conj g (sFiveA ^ c)
+  · have e := natCard_centralizer_conj g (sFiveA ^ c)
     rw [h, TabMFive.centralizer_pow_eq_of_five orderOf_sFiveA hc, hC] at e
     show Nat.card ↥(Subgroup.centralizer ({sFiveA} : Set NativeSporadic.B)) < 665280000
     rw [← e]

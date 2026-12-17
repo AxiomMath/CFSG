@@ -1,22 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC
 
 open Subgroup
-
-theorem odd_natCard_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, Odd (orderOf g)) : Odd (Nat.card G) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card G := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have := h g
-  rw [hg] at this
-  exact (Nat.not_even_iff_odd.mpr this) even_two
 
 theorem isTorusDataIn_of_hom {G A : Type} [Group G] [Finite G] [CommGroup A] {c : ℕ}
     (τ : A →* G) (hτ : Function.Injective τ) {N : ℕ} (hN : Odd N) (hAN : ∀ a : A, a ^ N = 1)
@@ -30,7 +21,7 @@ theorem isTorusDataIn_of_hom {G A : Type} [Group G] [Finite G] [CommGroup A] {c 
     IsTorusDataIn c τ.range (fun i => (Ai i).map τ) P (τ a₀) π := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, hπ, ⟨a₀, rfl⟩⟩
   ·
-    apply odd_natCard_of_forall_odd_orderOf
+    apply odd_card_of_forall_odd_orderOf
     intro g
     obtain ⟨a, ha⟩ := g.2
     have hpow : g ^ N = 1 := by

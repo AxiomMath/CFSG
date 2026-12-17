@@ -66,7 +66,7 @@ theorem false_of_center_nine
     Subgroup.mem_centralizer_singleton_iff.mpr (s.commute_J (s.fr.E_le_H hxE)).symm
   have hJT : s.J ∈ Subgroup.normalizer
       ((Q ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    Sec54.mem_normalizer_inf hJQ (Subgroup.le_normalizer hJx)
+    mem_normalizer_inf_C hJQ (Subgroup.le_normalizer hJx)
   have hZ := hT.center_inf_J hJT
   obtain ⟨u, hu, hu1, hux⟩ := f5.exists_mem_P₁_comm hp hxE hox
   apply hu1

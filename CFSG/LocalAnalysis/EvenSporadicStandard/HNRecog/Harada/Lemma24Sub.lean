@@ -43,26 +43,9 @@ theorem commutator_subgroupOf_of_le {K L : Subgroup G} (hK : K ≤ Y) (hL : L �
     Subgroup.map_subgroupOf_eq_of_le hK, Subgroup.map_subgroupOf_eq_of_le hL,
     Subgroup.map_subgroupOf_eq_of_le hKL]
 
-theorem map_subtype_centralizer_singleton (y : ↥Y) :
-    (centralizer ({y} : Set ↥Y)).map Y.subtype = centralizer ({(y : G)} : Set G) ⊓ Y := by
-  ext x
-  rw [Subgroup.mem_map, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨?_, z.2⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-    exact congrArg Subtype.val hz
-  · rintro ⟨hx, hxY⟩
-    refine ⟨⟨x, hxY⟩, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    exact Subtype.ext hx
-
 theorem map_subtype_closure (S : Set ↥Y) :
     (Subgroup.closure S).map Y.subtype = Subgroup.closure (Subtype.val '' S) :=
   MonoidHom.map_closure Y.subtype S
-
-theorem map_subtype_zpowers (y : ↥Y) : (zpowers y).map Y.subtype = zpowers (y : G) :=
-  MonoidHom.map_zpowers Y.subtype y
 
 theorem isA8Type_subgroupOf {K : Subgroup G} (hK : K ≤ Y) (h : IsA8Type ↥K) :
     IsA8Type ↥(K.subgroupOf Y) := by

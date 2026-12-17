@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeCtx
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.Recognition.HSType154Pack
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,16 +17,9 @@ theorem normLamS_inv_mul_of_not : ∀ σ τ : Equiv.Perm (Fin 6), σ ∈ stabS �
     ¬ NormLamS σ → ¬ NormLamS τ → NormLamS (σ⁻¹ * τ) := fun σ τ h1 h2 h3 h4 =>
   Pack154.normLamS_inv_mul_of_not_code σ τ ⟨h1, h3⟩ ⟨h2, h4⟩
 
-theorem mem_lamS_of_normLamS : ∀ σ : Equiv.Perm (Fin 6), Equiv.Perm.sign σ = 1 →
-    NormLamS σ → σ ∈ lamS :=
-  Pack154.mem_lamS_of_normLamS_code
-
 theorem inv_mul_mem_lamS_of_normLamS : ∀ σ τ : Equiv.Perm (Fin 6), σ ∈ stabS → τ ∈ stabS →
     NormLamS σ → NormLamS τ → σ ∉ lamS → τ ∉ lamS → σ⁻¹ * τ ∈ lamS :=
   fun σ τ h1 h2 h3 h4 h5 h6 => Pack154.inv_mul_mem_lamS_code σ τ ⟨h1, h3, h5⟩ ⟨h2, h4, h6⟩
-
-theorem normLamS_inv : ∀ σ : Equiv.Perm (Fin 6), NormLamS σ → NormLamS σ⁻¹ :=
-  Pack154.normLamS_inv_code
 
 theorem inV2m_of_kleinS_fix : ∀ v : SpV,
     (∀ σ : Equiv.Perm (Fin 6), σ ∈ kleinS → actS6 σ v = v) → InV2m v := by
@@ -67,7 +61,7 @@ theorem conj_mem_L1_iff {n : ↥(hsNB C.z C.s)} (hn : NormLamS (C.M.π n)) (k : 
   refine ⟨fun hk => C.M.conj_mem_L1 hn hk, fun hk => ?_⟩
   have hn' : NormLamS (C.M.π n⁻¹) := by
     rw [map_inv]
-    exact normLamS_inv _ hn
+    exact Pack154.normLamS_inv_code _ hn
   have := C.M.conj_mem_L1 hn' hk
   rwa [Subgroup.coe_inv, inv_inv, show (n : G)⁻¹ * ((n : G) * k * (n : G)⁻¹) * (n : G) = k by
     group] at this
@@ -97,7 +91,7 @@ theorem exists_c : ∃ c ∈ Subgroup.normalizer (C.M.V2 : Set G), c ∉ C.M.NN 
   obtain ⟨hyN, hyst, hyalt, hyl⟩ := C.M.mem_alt_conj C.h C.hsmemH C.hsnotK C.hss C.hg₀ C.hg
     C.hi2 C.hist C.hil C.hifx C.hin C.hiNL
   have hyNorm : ¬ NormLamS (C.M.π ⟨C.g⁻¹ * C.i * C.g, hyN⟩) := fun hn =>
-    hyl (mem_lamS_of_normLamS _ (Equiv.Perm.mem_alternatingGroup.mp hyalt) hn)
+    hyl (Pack154.mem_lamS_of_normLamS_code _ (Equiv.Perm.mem_alternatingGroup.mp hyalt) hn)
   have hgg : C.g * C.g ∈ C.M.NN := C.mul_mem_NN C.hg C.hg C.hgNN C.hgNN
   have hyNN : C.g⁻¹ * C.i * C.g ∈ C.M.NN := C.M.mem_pre.mpr ⟨hyN, hyst⟩
   have hgig : C.g * C.i * C.g ∈ C.M.NN := by
@@ -121,8 +115,8 @@ theorem exists_c : ∃ c ∈ Subgroup.normalizer (C.M.V2 : Set G), c ∉ C.M.NN 
   ·
     have hgg' := C.conj_mem_L1_iff ha
     refine ⟨C.g, C.hg, C.hgNN, fun k => ?_, fun k => ?_⟩
-    · rw [mem_map_conj_iff, show C.g⁻¹ * (C.g * k * C.g⁻¹) * C.g = k by group]
-    · rw [mem_map_conj_iff, hgg' (C.g⁻¹ * k * C.g)]
+    · rw [mem_map_conj_iff', show C.g⁻¹ * (C.g * k * C.g⁻¹) * C.g = k by group]
+    · rw [mem_map_conj_iff', hgg' (C.g⁻¹ * k * C.g)]
       rw [show C.g * C.g * (C.g⁻¹ * k * C.g) * (C.g * C.g)⁻¹ = C.g * k * C.g⁻¹ by group]
   ·
     have hgig' := C.conj_mem_L1_iff hb
@@ -130,10 +124,10 @@ theorem exists_c : ∃ c ∈ Subgroup.normalizer (C.M.V2 : Set G), c ∉ C.M.NN 
       fun hm => C.hgNN ?_, fun k => ?_, fun k => ?_⟩
     · have := C.M.NN.mul_mem hm (C.M.NN.inv_mem C.i_mem_NN)
       rwa [mul_inv_cancel_right] at this
-    · rw [mem_map_conj_iff, show C.g⁻¹ * (C.g * C.i * k * (C.g * C.i)⁻¹) * C.g =
+    · rw [mem_map_conj_iff', show C.g⁻¹ * (C.g * C.i * k * (C.g * C.i)⁻¹) * C.g =
         (C.i : G) * k * (C.i : G)⁻¹ by group]
       exact hiNorm k
-    · rw [mem_map_conj_iff, hgig' (C.g⁻¹ * k * C.g)]
+    · rw [mem_map_conj_iff', hgig' (C.g⁻¹ * k * C.g)]
       rw [show C.g * C.i * C.g * (C.g⁻¹ * k * C.g) * (C.g * C.i * C.g)⁻¹ =
         C.g * C.i * k * (C.g * C.i)⁻¹ by group]
 
@@ -223,7 +217,7 @@ theorem normalizer_L_cases
     have h1 : n * r * n⁻¹ ∈ C.M.R.map (MulAut.conj l).toMonoidHom := by
       rw [← hll]
       exact ⟨r, hr, rfl⟩
-    rw [mem_map_conj_iff] at h1
+    rw [mem_map_conj_iff'] at h1
     rwa [hm, show l⁻¹ * n * r * (l⁻¹ * n)⁻¹ = l⁻¹ * (n * r * n⁻¹) * l by group]
   have hmRN : m ∈ Subgroup.normalizer (C.M.R : Set G) := Subgroup.mem_normalizer_fintype hmR
   have hmV : m ∈ Subgroup.normalizer (C.M.V2 : Set G) := by

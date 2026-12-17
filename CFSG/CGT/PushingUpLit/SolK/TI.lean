@@ -54,7 +54,7 @@ theorem centralizer_Q_eq (hT : TightData S) :
   classical
   set Q : Subgroup G := pCoreOf 2 M with hQ
   set K : Subgroup G := Subgroup.centralizer (Q : Set G) with hK
-  have hQ2 : IsPGroup 2 Q := isPGroup_pCoreOf' M
+  have hQ2 : IsPGroup 2 Q := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M
   have hQne : Q ≠ ⊥ := fun hbot => S.W_ne_bot (le_bot_iff.1 (hbot ▸ S.W_le_Q))
   have hKM : K ≤ M := by
     intro k hk
@@ -68,7 +68,7 @@ theorem centralizer_Q_eq (hT : TightData S) :
     intro p hp
     have hpK : p ∈ K := pCoreOf_le_self K hp
     have hpM : p ∈ M := hKM hpK
-    obtain ⟨j, hj⟩ := isPGroup_pCoreOf' K ⟨p, hp⟩
+    obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf K ⟨p, hp⟩
     have hθ : S.θ ⟨p, hpM⟩ = 1 := by
       refine (theta_eq_one_iff S.D S.xnorm S.hyp.two_le ⟨p, hpM⟩).2 fun w hw => ?_
       have h1 := Subgroup.mem_centralizer_iff.1 hpK w (S.W_le_Q hw)
@@ -106,7 +106,7 @@ theorem conj_le_TOf (hT : TightData S) (hH : CentInM S) {a g : G} (ha : a ∈ pC
     hH q hag hq1 (Subgroup.mem_centralizer_singleton_iff.2 (by
       calc k * q = (k * q * k⁻¹) * k := by group
         _ = q * k := by rw [hk]))
-  have hU2 : IsPGroup 2 (conjSubgroup g Q) := (isPGroup_pCoreOf' M).map _
+  have hU2 : IsPGroup 2 (conjSubgroup g Q) := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _
   have hUC : conjSubgroup g Q ≤
       M ⊓ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
     intro u hu
@@ -200,7 +200,7 @@ theorem conj_eq_of_inf_ne_bot (hT : TightData S) (hQe : QElem S) (hH : CentInM S
   have haQg : g⁻¹ * a * g ∈ Q := mem_conjSubgroup.1 (Subgroup.mem_inf.1 ha).2
   have hlen2 := hall a ha ha1'
   have hle : Qg ≤ TOf M a := S.conj_le_TOf hT hH haQ ha1' haQg
-  have hQg2 : IsPGroup 2 Qg := (isPGroup_pCoreOf' M).map _
+  have hQg2 : IsPGroup 2 Qg := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).map _
   have hcard1 := S.card_le_two_mul_of_len_two hT hlen2 hle hQg2
   have hcardg : Nat.card ↥Qg = Nat.card ↥Q :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
@@ -264,7 +264,7 @@ theorem weaklyClosed_of_H (hT : TightData S) (hQe : QElem S) (hH : CentInM S) :
   refine ⟨Subgroup.le_normalizer, fun g hg => ?_⟩
   set Q : Subgroup G := pCoreOf 2 M with hQ
   set U : Subgroup G := conjSubgroup g Q with hU
-  have hQ2 : IsPGroup 2 Q := isPGroup_pCoreOf' M
+  have hQ2 : IsPGroup 2 Q := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M
   have hU2 : IsPGroup 2 U := hQ2.map _
   have hUN : U ≤ Subgroup.normalizer (Q : Set G) := hg
   have hN2 : IsPGroup 2 (Q ⊔ U : Subgroup G) := hQ2.to_sup_of_normal_left' hU2 hUN

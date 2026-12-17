@@ -108,7 +108,7 @@ theorem chainPair_suModel (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hm : 2
       R₂ ∈ longRootSetU (K := K) (p := p) (f := f) (by omega : 2 ≤ m + 1) ∧
       ChainPairData (longRootSetU (K := K) (p := p) (f := f) (by omega : 2 ≤ m + 1)) R₁ R₂ τ₁ τ₂
         ν₁ ν₂ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have h2F : (2 : CFSG.LieType.Steinberg.fixedSubfield K p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ (odd_natCard_fixedSubfield hK hp)
   have hn : 2 ≤ m + 1 := by omega

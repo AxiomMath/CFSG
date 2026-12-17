@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.SimsF5Par
 public import CFSG.Quasithin.Background.SimsF5Lin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -47,29 +52,6 @@ theorem Q1Dot_le_GDot : Q1Dot ≤ GDot := by
 theorem o2_perm5_check : ∀ x : Equiv.Perm (Fin 5), x ≠ 1 → x ^ 8 = 1 →
     ∃ a b : Fin 5, (x * (Equiv.swap a b * x * (Equiv.swap a b)⁻¹)) ^ 8 ≠ 1 := by
   decide +kernel
-
-theorem o2_pow_eight {N : Subgroup (Equiv.Perm (Fin 5))} (hp : IsPGroup 2 N)
-    {x : Equiv.Perm (Fin 5)} (hx : x ∈ N) : x ^ 8 = 1 := by
-  obtain ⟨n, hn⟩ := hp.exists_card_eq
-  have hc : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-    norm_num [Nat.factorial]
-  have h120 : Nat.card N ∣ 120 := hc ▸ Subgroup.card_subgroup_dvd_card N
-  have hn4 : n < 4 := by
-    by_contra h
-    have h16 : 2 ^ 4 ∣ 2 ^ n := Nat.pow_dvd_pow 2 (not_lt.1 h)
-    rw [← hn] at h16
-    have := h16.trans h120
-    omega
-  have h8 : Nat.card N ∣ 8 := by
-    rw [hn]
-    interval_cases n <;> norm_num
-  have h1 : (⟨x, hx⟩ : ↥N) ^ Nat.card N = 1 := pow_card_eq_one'
-  have h2 : x ^ Nat.card N = 1 := by
-    have := congrArg Subtype.val h1
-    simpa only [Subgroup.coe_pow, Subgroup.coe_one] using this
-  obtain ⟨m, hm⟩ := h8
-  rw [hm, pow_mul, h2, one_pow]
 
 theorem o2_pCore_perm5 : CFSG.pCore 2 (Equiv.Perm (Fin 5)) = ⊥ := by
   have : (CFSG.pCore 2 (Equiv.Perm (Fin 5))).Normal := CFSG.pCore_normal
@@ -213,10 +195,6 @@ theorem o2_Q8sq_center : ∀ p : QuaternionGroup 2 × QuaternionGroup 2,
       p = (QuaternionGroup.a 2, QuaternionGroup.a 2) := by
   decide +kernel
 
-theorem o2_Q8_a2_central :
-    ∀ g : QuaternionGroup 2, g * QuaternionGroup.a 2 = QuaternionGroup.a 2 * g := by
-  decide
-
 theorem centerOf_Q1Dot : centerOf Q1Dot = Subgroup.zpowers zDot := by
   apply le_antisymm
   · rintro g ⟨hgQ, hgc⟩
@@ -253,12 +231,8 @@ theorem centerOf_Q1Dot : centerOf Q1Dot = Subgroup.zpowers zDot := by
     have hc : p * (QuaternionGroup.a 2, (1 : QuaternionGroup 2)) =
         (QuaternionGroup.a 2, 1) * p := by
       obtain ⟨u, w⟩ := p
-      exact Prod.ext (o2_Q8_a2_central u) (by simp)
+      exact Prod.ext (q8_a_two_comm u) (by simp)
     rw [← q8Hom_a2_one, ← map_mul, ← map_mul, hc]
-
-theorem o2_exists_sep : ∀ k l : Fin 6, k ≠ l →
-    ∃ J : Finset (Fin 6), J ⊆ Iset ∧ Even J.card ∧ (k ∈ J ↔ l ∉ J) := by
-  decide +kernel
 
 theorem o2_normalizer_line {g : GL6} (hg : g ∈ Subgroup.normalizer (Q2Dot : Set GL6))
     (i : Fin 6) :
@@ -288,9 +262,9 @@ theorem o2_normalizer_line {g : GL6} (hg : g ∈ Subgroup.normalizer (Q2Dot : Se
   have hsupp : ∀ k l : Fin 6, v k ≠ 0 → v l ≠ 0 → k = l := by
     intro k l hk hl
     by_contra hkl
-    obtain ⟨J, hJ, hev, hiff⟩ := o2_exists_sep k l hkl
+    obtain ⟨J, hJ, hev, hiff⟩ := exists_eJ_sep k l hkl
     obtain ⟨c, hc⟩ := heig J hJ hev
-    rw [mono_eJ_mulVec] at hc
+    rw [eJ_mulVec] at hc
     have hk' := congrFun hc k
     have hl' := congrFun hc l
     simp only [Pi.smul_apply, smul_eq_mul] at hk' hl'
@@ -299,13 +273,13 @@ theorem o2_normalizer_line {g : GL6} (hg : g ∈ Subgroup.normalizer (Q2Dot : Se
     by_cases hkJ : k ∈ J
     · have hlJ : l ∉ J := hiff.1 hkJ
       rw [eJd_eq_neg_one_of_mem hkJ] at ek
-      rw [eJd_eq_one_of_notMem hlJ] at el
+      rw [eJd_of_not_mem hlJ] at el
       have : (-1 : ZMod 3) = 1 := ek.trans el.symm
       exact absurd this (by decide)
     · have hlJ : l ∈ J := by
         by_contra hlJ
         exact hkJ (hiff.2 hlJ)
-      rw [eJd_eq_one_of_notMem hkJ] at ek
+      rw [eJd_of_not_mem hkJ] at ek
       rw [eJd_eq_neg_one_of_mem hlJ] at el
       have : (1 : ZMod 3) = -1 := ek.trans el.symm
       exact absurd this (by decide)
@@ -319,11 +293,11 @@ theorem o2_normalizer_line {g : GL6} (hg : g ∈ Subgroup.normalizer (Q2Dot : Se
   funext k
   by_cases hkj : k = j
   · subst hkj
-    simp [mono_xvec_apply]
+    simp [xvec_apply]
   · have : v k = 0 := by
       by_contra h
       exact hkj (hsupp k j h hj)
-    simp [mono_xvec_apply, hkj, this]
+    simp [xvec_apply, hkj, this]
 
 theorem o2_normalizer_le_stabilizer {g : GL6}
     (hg : g ∈ Subgroup.normalizer (Q2Dot : Set GL6)) : g ∈ MulAction.stabilizer GL6 Lambda := by
@@ -336,7 +310,7 @@ theorem o2_normalizer_le_stabilizer {g : GL6}
       rw [Matrix.mulVec_sub, Matrix.mulVec_smul, Matrix.mulVec_smul, hτ i, hτ i', ← hii,
         smul_smul, smul_smul, mul_comm (c i') (c i), sub_self, Matrix.mulVec_zero]
     have h3 := congrFun (mono_mulVec_inj g h1) i
-    simp [mono_xvec_apply, hne] at h3
+    simp [xvec_apply, hne] at h3
     exact hc i' h3
   exact mono_mem_stabilizer_Lambda (Equiv.ofBijective τ (Finite.injective_iff_bijective.1 hinj))
     fun i => ⟨c i, hc i, hτ i⟩
@@ -349,16 +323,9 @@ theorem MDot_inf_normalizer_Q2Dot :
   · intro g hg
     exact ⟨hg.1, mono_M2Dot_le_normalizer hg⟩
 
-theorem o2_orderOf_of_sq {G : Type*} [Group G] {x : G} (h : x * x = 1) :
-    ∃ k : ℕ, orderOf x = 2 ^ k := by
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact h
-  rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h2) with h1 | h1
-  · exact ⟨0, by simpa using h1⟩
-  · exact ⟨1, by simpa using h1⟩
-
 theorem o2_mem_oPPrime {P : Subgroup GL6} {x : GL6} (hx : x ∈ P) (h2 : x * x = 1) :
     x ∈ oPPrime 2 P :=
-  Subgroup.subset_closure ⟨hx, o2_orderOf_of_sq h2⟩
+  Subgroup.subset_closure ⟨hx, orderOf_two_pow_of_mul_self h2⟩
 
 theorem o2_oPPrime_le (P : Subgroup GL6) : oPPrime 2 P ≤ P :=
   (Subgroup.closure_le P).2 fun _ hx => hx.1
@@ -387,7 +354,7 @@ theorem o2_s5Hom_mem_GDot_iff (σ : Equiv.Perm (Fin 5)) :
   · have h2 := h.2
     rw [o2_s5Hom_mulVec_x6] at h2
     have h3 := congrFun h2 5
-    simpa [x6, mono_xvec_apply] using h3
+    simpa [x6, xvec_apply] using h3
   · rw [o2_s5Hom_mulVec_x6, h, one_smul]
 
 @[expose] def o2Dbl : Set (Equiv.Perm (Fin 5)) := {σ | Equiv.Perm.sign σ = 1 ∧ σ ^ 2 = 1}
@@ -463,7 +430,7 @@ theorem oPPrime_GDot_inf_M2Dot : oPPrime 2 (GDot ⊓ M2Dot) = GDot ⊓ M2Dot := 
   obtain ⟨σ, q, hq, rfl⟩ := mono_M2Dot_decomp hg.2
   obtain ⟨J, rfl⟩ := mono_Q2Dot_elim hq
   have hqP : eJ J ∈ GDot ⊓ M2Dot := ⟨Q2Dot_le_GDot hq, Q2Dot_le_M2Dot hq⟩
-  have hqH : eJ J ∈ oPPrime 2 (GDot ⊓ M2Dot) := o2_mem_oPPrime hqP (mono_eJ_mul_self J)
+  have hqH : eJ J ∈ oPPrime 2 (GDot ⊓ M2Dot) := o2_mem_oPPrime hqP (eJ_mul_self J)
   have hσG : s5Hom σ ∈ GDot := by
     have := GDot.mul_mem hg.1 (GDot.inv_mem hqP.1)
     simpa using this
@@ -474,20 +441,20 @@ theorem oPPrime_GDot_inf_M2Dot : oPPrime 2 (GDot ⊓ M2Dot) = GDot ⊓ M2Dot := 
 theorem o2_offdiag_zero {g : GL6}
     (hc : ∀ J : Finset (Fin 6), J ⊆ Iset → Even J.card → g * eJ J = eJ J * g) {k l : Fin 6}
     (hkl : k ≠ l) : (g : Matrix (Fin 6) (Fin 6) (ZMod 3)) k l = 0 := by
-  obtain ⟨J, hJ, hev, hiff⟩ := o2_exists_sep k l hkl
+  obtain ⟨J, hJ, hev, hiff⟩ := exists_eJ_sep k l hkl
   have h := congrArg (fun u : GL6 => (u : Matrix (Fin 6) (Fin 6) (ZMod 3)) k l) (hc J hJ hev)
   simp only [Units.val_mul] at h
   rw [show ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) = Matrix.diagonal (eJd J) from rfl,
     Matrix.mul_diagonal, Matrix.diagonal_mul] at h
   by_cases hk : k ∈ J
   · have hl : l ∉ J := hiff.1 hk
-    rw [eJd_eq_neg_one_of_mem hk, eJd_eq_one_of_notMem hl] at h
+    rw [eJd_eq_neg_one_of_mem hk, eJd_of_not_mem hl] at h
     have key : ∀ a : ZMod 3, a * 1 = -1 * a → a = 0 := by decide
     exact key _ h
   · have hl : l ∈ J := by
       by_contra hl
       exact hk (hiff.2 hl)
-    rw [eJd_eq_one_of_notMem hk, eJd_eq_neg_one_of_mem hl] at h
+    rw [eJd_of_not_mem hk, eJd_eq_neg_one_of_mem hl] at h
     have key : ∀ a : ZMod 3, a * -1 = 1 * a → a = 0 := by decide
     exact key _ h
 
@@ -497,8 +464,8 @@ theorem o2_diagonal_mulVec_xvec (d : Fin 6 → ZMod 3) (i : Fin 6) :
   rw [Matrix.mulVec_diagonal]
   by_cases hk : k = i
   · subst hk
-    simp [mono_xvec_apply]
-  · simp [mono_xvec_apply, hk]
+    simp [xvec_apply]
+  · simp [xvec_apply, hk]
 
 theorem o2_ext_eq {σ : Equiv.Perm (Fin 5)} {a b : Fin 5} (h : σ a = b) :
     monoExt σ (Fin.castSucc a) = Fin.castSucc b := by
@@ -512,7 +479,7 @@ theorem ctr_oPPrime_GDot_inf_M1Dot {w : GL6} (hw : w ∈ ctr (oPPrime 2 (GDot �
     Subgroup.mem_centralizer_iff.1 hwC
   have hJ : ∀ J : Finset (Fin 6), J ⊆ Iset → Even J.card → w * eJ J = eJ J * w := by
     intro J hJ hev
-    refine (hcomm (eJ J) (o2_mem_oPPrime ?_ (mono_eJ_mul_self J))).symm
+    refine (hcomm (eJ J) (o2_mem_oPPrime ?_ (eJ_mul_self J))).symm
     exact ⟨eJ_mem_GDot J hJ hev, quat_mem_M1Dot (eJ_mem_MDot J hJ hev) (mono_eJ_comm _ _)⟩
   have hκ : ∀ κ : Equiv.Perm (Fin 5), κ 4 = 4 → Equiv.Perm.sign κ = 1 → κ * κ = 1 →
       w * s5Hom κ = s5Hom κ * w := by
@@ -539,7 +506,7 @@ theorem ctr_oPPrime_GDot_inf_M1Dot {w : GL6} (hw : w ∈ ctr (oPPrime 2 (GDot �
       Matrix.mulVec_smul, s5Hom_mulVec_xvec κ i, o2_diagonal_mulVec_xvec d (monoExt κ i),
       smul_smul, smul_smul] at h
     have h2 := congrFun h (monoExt κ i)
-    simp only [Pi.smul_apply, smul_eq_mul, mono_xvec_apply, ite_true, mul_one] at h2
+    simp only [Pi.smul_apply, smul_eq_mul, xvec_apply, ite_true, mul_one] at h2
     exact mul_left_cancel₀ (mono_scal_ne_zero κ i) (by rw [h2, mul_comm])
   have k1 : Equiv.Perm.sign (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 2 3) = 1 := by
     rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide), Equiv.Perm.sign_swap (by decide)]
@@ -568,7 +535,7 @@ theorem ctr_oPPrime_GDot_inf_M1Dot {w : GL6} (hw : w ∈ ctr (oPPrime 2 (GDot �
     have h' : Matrix.diagonal d *ᵥ xvec 5 = xvec 5 := h
     rw [o2_diagonal_mulVec_xvec] at h'
     have := congrFun h' 5
-    simpa [mono_xvec_apply] using this
+    simpa [xvec_apply] using this
   have hdet : d 0 * d 1 * d 2 * d 3 * d 4 * d 5 = 1 := by
     have := det_of_mem_MDot (Subgroup.mem_inf.1 hwP.1).1
     rw [hdiag, Matrix.det_diagonal, Fin.prod_univ_six] at this
@@ -599,8 +566,8 @@ theorem ctr_oPPrime_GDot_inf_M1Dot {w : GL6} (hw : w ∈ ctr (oPPrime 2 (GDot �
     · exact (e01.trans ha).trans (eJd_eq_neg_one_of_mem (by decide)).symm
     · exact (e02.trans ha).trans (eJd_eq_neg_one_of_mem (by decide)).symm
     · exact (e23.trans (e02.trans ha)).trans (eJd_eq_neg_one_of_mem (by decide)).symm
-    · exact hb.trans (eJd_eq_one_of_notMem (by decide)).symm
-    · exact h5.trans (eJd_eq_one_of_notMem (by decide)).symm
+    · exact hb.trans (eJd_of_not_mem (by decide)).symm
+    · exact h5.trans (eJd_of_not_mem (by decide)).symm
 
 theorem o2_index_GDot_inf {Mi : Subgroup GL6} (hMi : Mi ≤ M0Dot) (hf : fDot ∈ Mi) :
     ((GDot ⊓ Mi).subgroupOf Mi).index = 2 := by
@@ -673,7 +640,7 @@ theorem o2_not_M0Dot_le_normalizer_M1 :
     have hz : g * zDot * g⁻¹ ∈ centerOf Q1Dot := o2_conj_mem_centerOf (h1 hg) hzc
     rw [centerOf_Q1Dot] at hz
     have hg1 : g * zDot * g⁻¹ = zDot := by
-      rcases mono_mem_zpowers_involution (G := GL6) zDot_mul_self hz with h0 | h0
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (G := GL6) zDot_mul_self hz with h0 | h0
       · exfalso
         apply o2_zDot_ne_one
         calc zDot = g⁻¹ * (g * zDot * g⁻¹) * g := by group

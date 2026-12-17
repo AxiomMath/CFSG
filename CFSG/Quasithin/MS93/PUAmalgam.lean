@@ -127,3 +127,18 @@ theorem hyp20_puAmalgam [Finite G] (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
   faithful := (isFaithful_puAmalgam_iff hTM).2 hP
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S5
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] {M : Subgroup G} {T : Subgroup G} (hTM : T ≤ M) {L : Subgroup G} (hL : (L.subgroupOf M).Normal)
+
+omit hL in
+public theorem card_map_conj (g : (puAmalgam hTM).Universal) (E : Subgroup (puAmalgam hTM).Universal) :
+    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.Quasithin.MS93.S5

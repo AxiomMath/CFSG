@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3B
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OIUi
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7L4EUType
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Tools
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -60,18 +61,18 @@ theorem anti_case (hp2 : p ≠ 2) {φ : MulAut (StatedProj (StatedSU 4 (p ^ f) K
   have : Finite K := h.finite
   obtain ⟨-, hJna⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hJm
   have : IsSimpleGroup ↥J' := (GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hJm).1
-  have hJZ : center ↥J' = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hJna
+  have hJZ : center ↥J' = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJna
   let eJ : ↥J' ⧸ center ↥J' ≃* ↥J' :=
     (QuotientGroup.quotientMulEquivOfEq hJZ).trans QuotientGroup.quotientBot
   have hJm' : Blueprint.LieModel (↥J' ⧸ center ↥J') .PSL 2 p m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eJ.symm hJm
+    Blueprint.LieModel.of_mulEquiv eJ.symm hJm
   obtain ⟨A, ψ, hAu, hψ, hψA, c, hAA⟩ := exists_anti_form h hp2 hφ2 hφ
   obtain ⟨Y, hY, σY, hσs, hσk, hσv⟩ := exists_lift_component h hAu hψ hψA hAA hJφ hJ
   let eJX : ↥J' ≃* ↥(J'.map (GSThmB.Catalog7L4EU.ιU h)) :=
     J'.equivMapOfInjective _ (GSThmB.Catalog7L4EU.ιU_injective h)
   have hXm : Blueprint.LieModel (↥(J'.map (GSThmB.Catalog7L4EU.ιU h)) ⧸
       center ↥(J'.map (GSThmB.Catalog7L4EU.ιU h))) .PSL 2 p m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (GSThmB.Catalog7L4EU.centerQuotientCongr eJX) hJm'
   obtain ⟨-, hcase⟩ := anti_dichotomy h hp2 hAu hAA hY σY hσs hσk hXm
   rcases hcase with ⟨T, hT, hTc⟩ | ⟨E', _, _, hE', ⟨eP⟩⟩

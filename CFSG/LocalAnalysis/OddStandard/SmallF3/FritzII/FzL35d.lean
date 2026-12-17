@@ -177,3 +177,124 @@ theorem fzl_exists_swap
                 _ = t * (rho⁻¹ * (x₁ * x₂) ^ 2 * rho) := by rw [hrhot_inv]
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Subgroup
+open CFSG.OddStandard.SmallF3.HarrisU33
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma fzl_rho_zpow_fix_eq_one (h : Ctx t L S x₁ x₂ lam rho tau) {i : ℤ} {z : G}
+    (hz : z ∈ fourGrp x₁ x₂) (hz1 : z ≠ 1)
+    (hfix : rho ^ i * z * (rho ^ i)⁻¹ = z) : rho ^ i = 1 := by
+  obtain ⟨-, -, -, hno⟩ := fzl_rho_Z h
+  have hmod : rho ^ i = rho ^ (i % 3) := by
+    have h1 : rho ^ (i % 3) = rho ^ i := by
+      simpa [h.ord_rho] using zpow_mod_orderOf rho i
+    exact h1.symm
+  rw [hmod] at hfix
+  have hcases : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by
+    have h0 : 0 ≤ i % 3 := Int.emod_nonneg i (by norm_num)
+    have h3 : i % 3 < 3 := Int.emod_lt_of_pos i (by norm_num)
+    omega
+  rcases hcases with hk | hk | hk
+  · rw [hmod, hk]; simp
+  · rw [hk] at hfix
+    exfalso
+    exact hno z hz hz1 (by simpa using hfix)
+  · rw [hk] at hfix
+    exfalso
+    have h3n : rho ^ (3 : ℕ) = 1 := by simpa [h.ord_rho] using pow_orderOf_eq_one rho
+    have h3z : rho ^ (3 : ℤ) = 1 := by simpa using h3n
+    have h2 : rho ^ (2 : ℤ) = rho⁻¹ := by
+      have hthis : rho ^ (2 : ℤ) * rho = 1 := by
+        calc rho ^ (2 : ℤ) * rho = rho ^ ((2 : ℤ) + 1) := mul_zpow_self rho 2
+          _ = rho ^ (3 : ℤ) := by norm_num
+          _ = 1 := h3z
+      exact eq_inv_of_mul_eq_one_left hthis
+    have hfix2 : rho⁻¹ * z * rho = z := by
+      rw [h2] at hfix
+      simpa using hfix
+    have h1 : z * rho = rho * z := by
+      calc z * rho = rho * (rho⁻¹ * z * rho) := by group
+        _ = rho * z := by rw [hfix2]
+    exact hno z hz hz1 (by
+      calc rho * z * rho⁻¹ = (z * rho) * rho⁻¹ := by rw [← h1]
+        _ = z := by group)
+
+end CFSG.OddStandard.SmallF3.FritzII
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Subgroup
+open CFSG.OddStandard.SmallF3.HarrisU33
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma fzl_d_fix_eq_one (h : Ctx t L S x₁ x₂ lam rho tau) {d : G}
+    (hd : d ∈ closure ({rho, lam} : Set G))
+    (hdz : ∀ z ∈ fourGrp x₁ x₂, d * z * d⁻¹ = z) : d = 1 := by
+  obtain ⟨-, -, hlam2, hlamx1, -, hlamz3⟩ := fzl_lam_Z h
+  obtain ⟨hlamrho, -, hlam1⟩ := fzl_lam_rho h
+  have hordlam : orderOf lam = 2 := orderOf_eq_prime hlam2 hlam1
+  have hlam_norm : lam ∈ Subgroup.normalizer ((Subgroup.zpowers rho : Subgroup G) : Set G) := by
+    rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
+    change Subgroup.zpowers (lam * rho * lam⁻¹) = Subgroup.zpowers rho
+    rw [hlamrho, Subgroup.zpowers_inv]
+  have hD : closure ({rho, lam} : Set G) = Subgroup.zpowers rho ⊔ Subgroup.zpowers lam := by
+    have hset : ({rho, lam} : Set G) = {rho} ∪ {lam} := by ext x; simp [or_comm]
+    rw [hset, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure rho,
+      ← Subgroup.zpowers_eq_closure lam]
+  rw [hD] at hd
+  have hdmem : d ∈ ((Subgroup.zpowers rho : Set G) *
+      (Subgroup.zpowers lam : Set G) : Set G) := by
+    rw [← Subgroup.coe_mul_of_right_le_normalizer_left (Subgroup.zpowers rho)
+      (Subgroup.zpowers lam) (Subgroup.zpowers_le.mpr hlam_norm)]
+    exact hd
+  obtain ⟨a, ha, b, hb, hab⟩ := hdmem
+  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
+  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hb
+  rw [← hi, ← hj] at hab
+  subst d
+  have hlam_j : lam ^ (j % 2) = lam ^ j := by
+    simpa [hordlam] using zpow_mod_orderOf lam j
+  have hx1z : x₁ ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
+  have hx1nz : x₁ ^ 2 ≠ 1 := (fzl_z1_ne_z2 h).2.1
+  have hz3 : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
+  have hz3nz : (x₁ * x₂) ^ 2 ≠ 1 := by
+    intro h1
+    obtain ⟨hxy, -, -, hprod⟩ := fzl_z1_ne_z2 h
+    have hx1sq : x₁ ^ 2 * x₁ ^ 2 = 1 := by
+      have h2 : (x₁ ^ 2) ^ 2 = 1 :=
+        fzl_Z_sq_eq_one h (z := x₁ ^ 2) (Subgroup.subset_closure (by simp))
+      calc x₁ ^ 2 * x₁ ^ 2 = (x₁ ^ 2) ^ 2 := (pow_two (x₁ ^ 2)).symm
+        _ = 1 := h2
+    have h2 : x₁ ^ 2 * x₂ ^ 2 = 1 := by rw [← hprod]; exact h1
+    have heq : x₁ ^ 2 * x₂ ^ 2 = x₁ ^ 2 * x₁ ^ 2 := by rw [h2, hx1sq]
+    exact hxy (mul_left_cancel heq).symm
+  rcases Int.emod_two_eq_zero_or_one j with hj0 | hj1
+  · have hlamj : lam ^ j = 1 := by rw [← hlam_j, hj0]; simp
+    have hfix1 : rho ^ i * x₁ ^ 2 * (rho ^ i)⁻¹ = x₁ ^ 2 := by
+      have h1 := hdz (x₁ ^ 2) hx1z
+      rw [hlamj] at h1
+      simpa using h1
+    have hri : rho ^ i = 1 := fzl_rho_zpow_fix_eq_one h hx1z hx1nz hfix1
+    simp [hri, hlamj]
+  · have hlamj : lam ^ j = lam := by rw [← hlam_j, hj1]; simp
+    exfalso
+    have hfix3 : rho ^ i * (x₁ * x₂) ^ 2 * (rho ^ i)⁻¹ = (x₁ * x₂) ^ 2 := by
+      have h1 := hdz ((x₁ * x₂) ^ 2) hz3
+      rw [hlamj] at h1
+      rw [show (rho ^ i * lam) * (x₁ * x₂) ^ 2 * (rho ^ i * lam)⁻¹
+            = rho ^ i * (lam * (x₁ * x₂) ^ 2 * lam⁻¹) * (rho ^ i)⁻¹ by group,
+          hlamz3] at h1
+      exact h1
+    have hri : rho ^ i = 1 := fzl_rho_zpow_fix_eq_one h hz3 hz3nz hfix3
+    have hcontra : lam * x₁ ^ 2 * lam⁻¹ = x₁ ^ 2 := by
+      have h1 := hdz (x₁ ^ 2) hx1z
+      rw [hri, hlamj] at h1
+      simpa using h1
+    exact (fzl_z1_ne_z2 h).1 (hcontra.symm.trans hlamx1)
+
+end CFSG.OddStandard.SmallF3.FritzII

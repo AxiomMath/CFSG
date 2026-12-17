@@ -27,23 +27,6 @@ section Core
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem canonicalRep_conj_pinnedX_two [CharP L 2] (w : WeylGroup τ) {γ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) (c : L) :
-    canonicalRep (coxeterSystem τ) L w * pinnedX τ L γ c * (canonicalRep (coxeterSystem τ) L w)⁻¹ =
-      pinnedX τ L (w • γ) c := by
-  obtain ⟨ε, hε, hεc⟩ := exists_canonicalRep_mul_pinnedX_mul_inv L w hγ
-  have hε1 : ε = 1 := by
-    have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-    have : (ε - 1) * (ε - 1) = 0 := by linear_combination hε + (1 - ε) * h2
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
-  rw [hεc, hε1, one_mul]
-
-theorem commute_conj_aux {G : Type*} [Group G] {z P : G} (n : G) (h : z * P = P * z) :
-    (n⁻¹ * z * n) * (n⁻¹ * P * n) = (n⁻¹ * P * n) * (n⁻¹ * z * n) := by
-  calc (n⁻¹ * z * n) * (n⁻¹ * P * n) = n⁻¹ * (z * P) * n := by group
-    _ = n⁻¹ * (P * z) * n := by rw [h]
-    _ = (n⁻¹ * P * n) * (n⁻¹ * z * n) := by group
-
 theorem core_two_of_tableCheck [CharP L 2] (hsl : ∀ i, τ.symmetrizer i i = 1) (hinj : PairInjective τ)
     (hcheck : tableCheck τ = true)
     {j k : Fin τ.rank} (hjk : iform (Pi.single j 1 : Fin τ.rank → ℤ) (Pi.single k 1) = -1)
@@ -60,23 +43,23 @@ theorem core_two_of_tableCheck [CharP L 2] (hsl : ∀ i, τ.symmetrizer i i = 1)
   have hj := isRoot_single τ j
   have hk := isRoot_single τ k
   have hne : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ Pi.single k 1 := fun e => by
-    rw [e, iform_self_eq_two hsl hk] at hjk
+    rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hk] at hjk
     exact absurd hjk (by decide)
   have hne' : (Pi.single j 1 : Fin τ.rank → ℤ) ≠ -Pi.single k 1 := fun e => by
-    rw [e, SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hk] at hjk
+    rw [e, CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hk] at hjk
     exact absurd hjk (by decide)
   have hne₂ : α ≠ β := fun e => by
-    rw [e, iform_self_eq_two hsl hβ] at hab
+    rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at hab
     exact absurd hab (by decide)
   have hne₂' : α ≠ -β := fun e => by
-    rw [e, SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hβ] at hab
+    rw [e, CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at hab
     exact absurd hab (by decide)
   obtain ⟨w, hwj, hwk⟩ := exists_weyl_pair_iform_of_tableCheck hcheck hinj hj hk hα hβ hne hne' hne₂ hne₂'
     (hjk.trans hab.symm)
   set n := canonicalRep (coxeterSystem τ) L w with hn
   have hconj : ∀ {γ : Fin τ.rank → ℤ}, IsRoot τ γ → ∀ c : L,
       n * pinnedX τ L γ c * n⁻¹ = pinnedX τ L (w • γ) c := fun hγ c =>
-    canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w hγ c
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero w hγ c
   have hback : ∀ {γ : Fin τ.rank → ℤ}, IsRoot τ γ → ∀ c : L,
       pinnedX τ L γ c = n⁻¹ * pinnedX τ L (w • γ) c * n := fun hγ c => by
     rw [← hconj hγ c]; group
@@ -112,9 +95,6 @@ theorem core_two_of_tableCheck [CharP L 2] (hsl : ∀ i, τ.symmetrizer i i = 1)
   calc z * pinnedX τ L α c = n * ((n⁻¹ * z * n) * (n⁻¹ * pinnedX τ L α c * n)) * n⁻¹ := by group
     _ = n * ((n⁻¹ * pinnedX τ L α c * n) * (n⁻¹ * z * n)) * n⁻¹ := by rw [hx']
     _ = pinnedX τ L α c * z := by group
-
-theorem symmetrizer_diag_one (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) : ∀ i, τ.symmetrizer i i = 1 := by
-  rcases hτ with rfl | rfl | rfl <;> intro i <;> simp [Tag.symmetrizer]
 
 theorem core_two_tag_of_tableCheck [CharP L 2] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (hcheck : tableCheck τ = true) (z : ModGL τ L) {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β)
@@ -155,37 +135,28 @@ section Perfect
 
 variable {τ : Tag} {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
 
-theorem neg_mem_comp {i : KernelComponent χ} {α : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) :
-    -α ∈ componentRoots χ i := by
-  obtain ⟨hα', rfl⟩ := hα
-  have hneg : -α ∈ kernelRoots χ := ⟨IsRoot.neg hα'.1, chi_neg hα'.2⟩
-  refine ⟨hneg, (mk_eq_of_iform_ne_zero (α := ⟨α, hα'⟩) (β := ⟨-α, hneg⟩) ?_).symm⟩
-  change iform α (-α) ≠ 0
-  rw [SimplyLacedCover.iform_neg_right]
-  exact neg_ne_zero.2 (iform_self_pos_of_isRoot hα'.1).ne'
-
 theorem exists_adjacent_root (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : KernelComponent χ)
     (hi : 2 < (componentRoots χ i).ncard) {α : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) :
     ∃ δ ∈ componentRoots χ i, iform α δ = 1 := by
-  have hsl := symmetrizer_diag_one hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   obtain ⟨β, hβ, n, hn, hnβ⟩ := exists_odd_witness_of_simplyLaced hsl i hi hα
   have hβr := isRoot_of_mem_componentRoots hβ
   have hαr := isRoot_of_mem_componentRoots hα
-  rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, iform_self_eq_two hsl hβr] at hnβ
+  rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβr] at hnβ
   have hn' : n = iform β α := by omega
   by_cases hba : β = α
   · subst hba
-    rw [iform_self_eq_two hsl hβr] at hn'
+    rw [StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβr] at hn'
     rw [hn'] at hn
     exact absurd hn (by decide)
   by_cases hbn : β = -α
   · subst hbn
-    rw [SimplyLacedCover.iform_neg_left, iform_self_eq_two hsl hαr] at hn'
+    rw [CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hαr] at hn'
     rw [hn'] at hn
     exact absurd hn (by decide)
   rcases iform_mem hsl hβr hαr hba hbn with h | h | h
-  · refine ⟨-β, neg_mem_comp hβ, ?_⟩
-    rw [SimplyLacedCover.iform_neg_right, iform_comm, h]
+  · refine ⟨-β, ComponentClassification.ExcSelector.neg_mem_componentRoots hβ, ?_⟩
+    rw [CrossChar.iform_neg_snd, iform_comm, h]
     rfl
   · rw [h] at hn'
     rw [hn'] at hn
@@ -195,7 +166,7 @@ theorem exists_adjacent_root (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Ker
 theorem isPerfect_componentRootSpan_two {K : Type} [Field K] [CharP K 2]
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hK : ∀ c : K, c = 0 ∨ c = 1) (i : KernelComponent χ)
     (hi : 2 < (componentRoots χ i).ncard) : Group.IsPerfect (componentRootSpan K χ i) := by
-  have hsl := symmetrizer_diag_one hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   refine Subgroup.isPerfect_iff.2 (le_antisymm (Subgroup.commutator_le_self _) ?_)
   refine iSup₂_le fun α hα => (Subgroup.closure_le _).2 ?_
   rintro _ ⟨c, rfl⟩
@@ -206,15 +177,15 @@ theorem isPerfect_componentRootSpan_two {K : Type} [Field K] [CharP K 2]
   have hδr := isRoot_of_mem_componentRoots hδ
   have hαr := isRoot_of_mem_componentRoots hα
   have hγ : α - δ ∈ componentRoots χ i := by
-    have := mem_componentRoots_of_nsmul_add hα (neg_mem_comp hδ) 1 1 (by
+    have := mem_componentRoots_of_nsmul_add hα (ComponentClassification.ExcSelector.neg_mem_componentRoots hδ) 1 1 (by
       rw [one_smul, one_smul, ← sub_eq_add_neg]
       have := SimplyLacedCover.isRoot_add hsl hαr (IsRoot.neg hδr) (by
-        rw [SimplyLacedCover.iform_neg_right, hαδ])
+        rw [CrossChar.iform_neg_snd, hαδ])
       simpa [sub_eq_add_neg] using this)
     simpa [sub_eq_add_neg] using this
   have hγr := isRoot_of_mem_componentRoots hγ
   have hγδ : iform (α - δ) δ = -1 := by
-    rw [iform_sub_left, hαδ, iform_self_eq_two hsl hδr]
+    rw [iform_sub_left, hαδ, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hδr]
     norm_num
   have hcomm := (SimplyLacedCover.adjointRoots (K := K) hτ).commutator (α - δ) δ hγr hδr hγδ
   have hS : ∀ γ ∈ componentRoots χ i, pinnedX τ K γ 1 ∈ componentRootSpan K χ i :=
@@ -416,12 +387,12 @@ theorem rootLineCommuteTwo [CharP L 2] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8
   · exact core_two_tag hτ g hα hγ hab hαg hnαg hγg hnγg t
   · refine core_two_tag hτ g (IsRoot.neg hα) (IsRoot.neg hγ) ?_ hnαg (by simpa using hαg) hnγg
       (by simpa using hγg) t
-    rw [SimplyLacedCover.iform_neg_left, SimplyLacedCover.iform_neg_right, neg_neg, hab]
+    rw [CrossChar.iform_neg_fst, CrossChar.iform_neg_snd, neg_neg, hab]
   · refine core_two_tag hτ g hγ hα ?_ hγg hnγg hαg hnαg t
     rw [iform_comm, hab]
   · refine core_two_tag hτ g (IsRoot.neg hγ) (IsRoot.neg hα) ?_ hnγg (by simpa using hγg) hnαg
       (by simpa using hαg) t
-    rw [SimplyLacedCover.iform_neg_left, SimplyLacedCover.iform_neg_right, neg_neg, iform_comm, hab]
+    rw [CrossChar.iform_neg_fst, CrossChar.iform_neg_snd, neg_neg, iform_comm, hab]
 
 @[expose] def E6RootLineCommuteTwo : Prop :=
   ∀ (L : Type) [Field L] [CharP L 2] (α γ : Fin Tag.E6.rank → ℤ),

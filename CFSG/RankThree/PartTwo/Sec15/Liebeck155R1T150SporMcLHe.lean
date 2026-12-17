@@ -22,7 +22,7 @@ theorem k150s_mcl {J : Type} [Group J] (hJ : K150sTgt J) :
   have := hs
   have : Finite (Blueprint.NativeSporadic.Carrier .McL) := Finite.of_equiv S e.toEquiv
   refine k150s_noCfg_of_model (G' := Blueprint.NativeSporadic.McL) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e
       (RonanK429H.not_three_dvd_outer_of_le_two Sec4.card_outer_McL))
     fun y hy => k150s_goodFor_of_prime_not_dvd hJ.seven_dvd ?_
@@ -43,7 +43,7 @@ theorem k150s_he {J : Type} [Group J] (hJ : K150sTgt J) :
   intro S _ _ hs hna ⟨e⟩
   have := hs
   refine k150s_noCfg_of_subgroupModel (e.trans heEquivP)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (CFSG.Quasithin.A318P.not_dvd_outer_He e Nat.prime_three (by norm_num)) fun x hx hx3 => ?_
   rcases three_conj_cases hx hx3 with ⟨c, hc, rfl⟩ | ⟨c, hc, rfl⟩
   ·

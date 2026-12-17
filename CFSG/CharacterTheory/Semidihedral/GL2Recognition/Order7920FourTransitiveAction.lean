@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.Order7920Profile
 public import CFSG.CharacterTheory.Semidihedral.Principal.GL2OddKernelElimination
 public import CFSG.CharacterTheory.PermutationCharacterOrbits
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -217,13 +218,6 @@ theorem exists_quaternion_of_orderOf_eq_four {f : G} (hf : orderOf f = 4)
     Subgroup.centralizer ({f ^ 2} : Set G)) : G) = f
   rw [MulAut.conj_apply, ← hwdef, hc, hydef, MulEquiv.symm_apply_apply]
 
-theorem quaternion_eq_or_sq_eq : ∀ q : QuaternionGroup 2, q ≠ 1 →
-    q = QuaternionGroup.a 2 ∨ q ^ 2 = QuaternionGroup.a 2 := by
-  decide
-
-theorem quaternion_pow_four : ∀ q : QuaternionGroup 2, q ^ 4 = 1 := by
-  decide
-
 end Quaternion
 
 section OneTwenty
@@ -312,7 +306,7 @@ theorem false_of_card_eq_120 {P M Q : Subgroup G} (hP : Nat.card P = 5)
   have hPM : P ≤ M := Subgroup.le_normalizer.trans hNM
   have hfac : Nat.factorization 120 5 = 1 := by
     have h : (120 : ℕ) = 5 ^ 1 * 24 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hP' : Nat.card (P.subgroupOf M) = 5 := by
@@ -590,7 +584,7 @@ theorem order7920_produces_sharply_four_transitive_action {G : Type} [Group G] [
   set P : Subgroup G := (P₅ : Subgroup G) with hPdef
   have hfac5 : Nat.factorization 7920 5 = 1 := by
     have h : (7920 : ℕ) = 5 ^ 1 * 1584 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hP : Nat.card P = 5 := by rw [hPdef, Sylow.card_eq_multiplicity, hG, hfac5, pow_one]
@@ -727,8 +721,8 @@ theorem order7920_produces_sharply_four_transitive_action {G : Type} [Group G] [
     norm_num at this
   have hfacM : (Nat.card M).factorization 5 = 1 := by
     have h20 : (20 : ℕ) = 5 ^ 1 * 4 := by norm_num
-    rw [hn, Nat.factorization_mul (by norm_num) hn0, Finsupp.add_apply, h20,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [hn, Nat.factorization_mul (by norm_num) hn0, add_apply, h20,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), Nat.factorization_eq_zero_of_not_dvd hn5]
   have hPM : P ≤ M := Subgroup.le_normalizer.trans hNM

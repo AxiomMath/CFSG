@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S412Line
 public import CFSG.RankThree.GF2n.Tim78S47
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,10 +18,6 @@ variable {G : Type} [Group G]
 structure MutualPFull (M B P : Subgroup G) (g : G) : Prop where
   outer : OuterPFull M B P g
   partner : ∀ b ∈ B, ∀ u ∈ conjSubgroup g P, ⁅b, u⁆ ∈ conjSubgroup g B
-
-theorem conjSubgroup_inv_conjSubgroup (g : G) (X : Subgroup G) :
-    conjSubgroup g⁻¹ (conjSubgroup g X) = X := by
-  rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
 
 theorem partner_of_pfull_inv {B P : Subgroup G} {g : G} (h : PFull B P g⁻¹) :
     ∀ b ∈ B, ∀ u ∈ conjSubgroup g P, ⁅b, u⁆ ∈ conjSubgroup g B := by
@@ -40,11 +39,11 @@ include H
 theorem conj_P_eq_of_conj_B_eq {x y : G} (h : conjSubgroup x B = conjSubgroup y B) :
     conjSubgroup x P = conjSubgroup y P := by
   have hm : y⁻¹ * x ∈ M := by
-    rw [← H.normalizer_B, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, h,
-      conjSubgroup_inv_conjSubgroup]
+    rw [← H.normalizer_B, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, h,
+      EndHelp.conj_inv_conj]
   have e : conjSubgroup x P = conjSubgroup y (conjSubgroup (y⁻¹ * x) P) := by
     rw [← conjSubgroup_mul, mul_inv_cancel_left]
-  rw [e, conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_P hm)]
+  rw [e, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_P hm)]
 
 section Root
 
@@ -71,12 +70,12 @@ theorem mutual_of_outer (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
       intro hbot
       have hb' : b ∈ conjSubgroup g⁻¹ (conjSubgroup g B) ⊓
           Subgroup.centralizer (conjSubgroup g T : Set G) := by
-        rw [conjSubgroup_inv_conjSubgroup]
+        rw [EndHelp.conj_inv_conj]
         exact ⟨hb, Subgroup.mem_centralizer_iff.mpr fun t ht => hbc t ht⟩
       rw [hbot, Subgroup.mem_bot] at hb'
       exact hb1 hb'
     have h1 := h47 hne
-    rw [conjSubgroup_inv_conjSubgroup] at h1
+    rw [EndHelp.conj_inv_conj] at h1
     refine hgP' fun x hx => ?_
     have hx1 : g * x * g⁻¹ ∈ B := by
       have := mem_conjSubgroup.mp hx
@@ -89,7 +88,7 @@ theorem mutual_of_outer (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
     obtain ⟨b, hb, hb1⟩ := H.exists_ne_one_mem_conj 1
     rw [conjSubgroup_one] at hb
     refine hb1 (hBC b hb fun t ht => ?_)
-    have htN : t ∈ Subgroup.normalizer (B : Set G) := conjSubgroup_eq_self_iff.mp (hcon t ht)
+    have htN : t ∈ Subgroup.normalizer (B : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hcon t ht)
     have h1 : ⁅b, t⁆ ∈ conjSubgroup g B := hBT b hb t ht
     have h2 : ⁅b, t⁆ ∈ B := by
       have e : ⁅b, t⁆ = b * (t * b⁻¹ * t⁻¹) := by simp only [commutatorElement_def]; group
@@ -100,10 +99,10 @@ theorem mutual_of_outer (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
     exact h3.symm
   have hAle : conjSubgroup g B ≤ conjSubgroup g P := Subgroup.map_mono H.B_le_P
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
   have htL : ∀ l ∈ B ⊔ conjSubgroup g B, t * l * t⁻¹ ∈ B ⊔ conjSubgroup g B := by
     intro l hl
-    obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
     have hta : t * a * t⁻¹ = a := by
       rw [H.conj_T_le_centralizer_conj_P g t htT a (hAle ha), mul_inv_cancel_right]
     have htbA : ⁅t, b⁆ ∈ conjSubgroup g B := by
@@ -128,7 +127,7 @@ theorem mutual_of_outer (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
   obtain ⟨p₁, hp₁, hS⟩ := (H.outer_classIn_cases hg hCen hU hS₁).resolve_left htB
   set h := p₁⁻¹ * t with hh
   have hBh : conjSubgroup h B = conjSubgroup g B := by
-    rw [hh, conjSubgroup_mul, hS, conjSubgroup_inv_conjSubgroup]
+    rw [hh, conjSubgroup_mul, hS, EndHelp.conj_inv_conj]
   have hhN : h ∈ Subgroup.normalizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (H.outer_P_le_normalizer_L hg hp₁)) htN
   have hPh : conjSubgroup h P = conjSubgroup g P := H.conj_P_eq_of_conj_B_eq hBh
@@ -147,7 +146,7 @@ theorem mutual_of_outer (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInp
 theorem outer_conj_of_mutual (hmut : MutualPFull M B P g) :
     OuterPFull (conjSubgroup g M) (conjSubgroup g B) (conjSubgroup g P) g⁻¹ where
   leM := by
-    rw [conjSubgroup_inv_conjSubgroup]
+    rw [EndHelp.conj_inv_conj]
     intro x hx
     rw [mem_conjSubgroup]
     have hx' : g⁻¹ * x * g ∈ conjSubgroup g⁻¹ B := by
@@ -155,7 +154,7 @@ theorem outer_conj_of_mutual (hmut : MutualPFull M B P g) :
       exact hx
     exact H.conj_le_M_symm hmut.outer.leM hx'
   notLeP := by
-    rw [conjSubgroup_inv_conjSubgroup]
+    rw [EndHelp.conj_inv_conj]
     intro h
     have h1 : conjSubgroup g⁻¹ B ≤ P := fun x hx => by
       have hx1 : g * x * g⁻¹ ∈ B := by
@@ -167,7 +166,7 @@ theorem outer_conj_of_mutual (hmut : MutualPFull M B P g) :
     rw [inv_inv] at this
     exact hmut.outer.notLeP this
   pfull := fun a ha p hp => by
-    rw [conjSubgroup_inv_conjSubgroup] at ha
+    rw [EndHelp.conj_inv_conj] at ha
     exact hmut.partner a ha p hp
 
 end Root

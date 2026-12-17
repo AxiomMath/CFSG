@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S14Seven
 public import CFSG.LargeExtraspecial.S6TwoD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.RankThree.OrthogonalInvolutions
 theorem eq_smul_id_of_commute_isometryGroup {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     {β : LinearMap.BilinForm (ZMod 2) V} (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     {φ : V →ₗ[ZMod 2] V}
-    (hcomm : ∀ e ∈ LinearMap.BilinForm.isometryGroup β, ∀ v, φ (e v) = e (φ v)) :
+    (hcomm : ∀ e ∈ LinearMap.isometryGroup β, ∀ v, φ (e v) = e (φ v)) :
     ∃ c : ZMod 2, φ = c • (1 : Module.End (ZMod 2) V) := by
   refine LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent fun a => ?_
   by_cases ha : a = 0
@@ -27,7 +29,7 @@ theorem eq_smul_id_of_commute_isometryGroup {V : Type*} [AddCommGroup V] [Module
     push Not at hcon
     exact ha (hnd.2 a fun x => hcon x)
   have hx1 : β x a = 1 := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (β x a) with h | h
+    rcases zmod2_cases (β x a) with h | h
     · exact absurd h hx
     · exact h
   have h1 := hcomm _ (spTransvection_mem_isometryGroup hβ a) x
@@ -58,7 +60,7 @@ theorem apply_sub_mem_of_finrank_eq_succ {V : Type*} [AddCommGroup V] [Module (Z
   have hey : e y ∈ X ⊔ (ZMod 2) ∙ y := hspan ▸ hY y hy
   obtain ⟨u, hu, w, hw, huw⟩ := Submodule.mem_sup.mp hey
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · exfalso
     rw [zero_smul, add_zero] at huw
     rw [← hmap] at hu
@@ -141,8 +143,8 @@ theorem eq_zero_of_fix_Rbar (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) {h : 
   have ha : u ∈ fixSub S (S.Lbar g) := (mem_fixSub S).mpr fun l hl => hu l (Lbar_le_Rbar ht hl)
   have hb' : u ∈ fixSub S (S.Lbar ((h : G) * g)) :=
     (mem_fixSub S).mpr fun l hl => hu l (Lbar_mul_le_Rbar hth hl)
-  rw [H.fixSub_eq, mem_span_cl_iff] at ha
-  rw [fixSub_Lbar_mul H h, mem_span_cl_iff] at hb'
+  rw [H.fixSub_eq, mem_span_singleton_iff] at ha
+  rw [fixSub_Lbar_mul H h, mem_span_singleton_iff] at hb'
   rcases ha with h0 | rfl
   · exact h0
   rcases hb' with h0 | e
@@ -308,7 +310,7 @@ theorem mem_zpowers_of_commute (hCE : CentralExtInput.{0}) (H : Hyp4 S g) (hNo :
   set φ : Vt S g t →ₗ[ZMod 2] Vt S g t :=
     ((Wt S g t).liftQ f hfW).comp (chi H C ht ht1 hVQ).symm.toLinearMap with hφdef
   have hφχ : ∀ q, φ (chi H C ht ht1 hVQ (Submodule.Quotient.mk q)) = f q := fun q => by
-    rw [hφdef, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    rw [hφdef, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       Submodule.liftQ_apply]
   have hcomm : ∀ e ∈ RmodN S g t, ∀ v, φ (e v) = e (φ v) := by
     intro e he v
@@ -328,7 +330,7 @@ theorem mem_zpowers_of_commute (hCE : CentralExtInput.{0}) (H : Hyp4 S g) (hNo :
     simp only [hφχ, hf, LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul,
       coe_chi_apply_mk] at h1
     exact h1
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · have hx1 : x = 1 := Subtype.ext (LinearEquiv.ext fun q => by
       have := key q
       rwa [zero_smul, sub_eq_zero] at this)

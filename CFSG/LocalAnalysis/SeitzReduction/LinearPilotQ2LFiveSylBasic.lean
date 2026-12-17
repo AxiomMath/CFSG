@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveTMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -25,15 +30,7 @@ theorem mem_of_mem_normalizer_of_not_two_dvd_index [Finite G] {S : Subgroup G}
   have heq : S ⊔ zpowers s = S := by
     simpa [IsPGroup.toSylow_coe] using ((hS.toSylow hodd).maximal_isPGroup.eq_of_le hP le_sup_left).symm
   rw [← heq]
-  exact mem_sup_right (mem_zpowers s)
-
-theorem isPGroup_zpowers_two_of_mul_self {t : G} (ht2 : t * t = 1) :
-    IsPGroup 2 (zpowers t) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hg
-  refine ⟨1, Subtype.ext ?_⟩
-  change (t ^ k) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, sq, ht2, one_zpow]
+  exact Subgroup.mem_sup_right (mem_zpowers s)
 
 theorem mem_normalizer_or_of_not_two_dvd_index [Finite G] {S₀ W : Subgroup G} {d t : G}
     (hS₀p : IsPGroup 2 S₀) (hS₀W : S₀ ≤ normalizer (W : Set G))
@@ -45,18 +42,18 @@ theorem mem_normalizer_or_of_not_two_dvd_index [Finite G] {S₀ W : Subgroup G} 
   intro s hsN hs
   set S₁ : Subgroup G := S₀ ⊔ zpowers t with hS₁def
   have hdS₁ : d ∈ normalizer (S₁ : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer hdS₀
+    mem_normalizer_sup_of_mem hdS₀
       (mem_normalizer_zpowers_of_mul_eq_mul hdt.symm)
-  have hddS₁ : d * d ∈ S₁ := mem_sup_left hdd
+  have hddS₁ : d * d ∈ S₁ := Subgroup.mem_sup_left hdd
   have hS₁W : S₁ ≤ normalizer (W : Set G) := sup_le hS₀W ((zpowers_le).2 htW)
   have hSeq : S₀ ⊔ zpowers d ⊔ zpowers t = S₁ ⊔ zpowers d := by
     rw [hS₁def, sup_right_comm]
   have hS₀d : IsPGroup 2 (S₀ ⊔ zpowers d : Subgroup G) :=
     isPGroup_sup_zpowers_of_mul_self_mem hS₀p hdS₀ hdd
   have htN : t ∈ normalizer ((S₀ ⊔ zpowers d : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer htS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt)
+    mem_normalizer_sup_of_mem htS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt)
   have hSp : IsPGroup 2 (S₀ ⊔ zpowers d ⊔ zpowers t : Subgroup G) :=
-    isPGroup_sup_zpowers_of_mem_normalizer hS₀d htN (isPGroup_zpowers_two_of_mul_self ht2)
+    isPGroup_sup_zpowers_of_mem_normalizer hS₀d htN (isPGroup_zpowers_of_mul_self ht2)
   have hsS := mem_of_mem_normalizer_of_not_two_dvd_index hSp hodd hsN hs
   rw [hSeq] at hsS
   rcases mem_or_mul_mem_of_mem_sup_zpowers_of_mul_self_mem hdS₁ hddS₁ hsS with h | h
@@ -64,7 +61,7 @@ theorem mem_normalizer_or_of_not_two_dvd_index [Finite G] {S₀ W : Subgroup G} 
   · refine Or.inr (hS₁W ?_)
     have h1 : d⁻¹ * s = d⁻¹ * (s * d) * d * (d * d)⁻¹ := by group
     rw [h1]
-    exact mul_mem (inv_mul_mul_mem_of_mem_normalizer hdS₁ h) (inv_mem hddS₁)
+    exact mul_mem (inv_conj_mem_of_mem_normalizer hdS₁ h) (inv_mem hddS₁)
 
 theorem not_two_dvd_index_of_forall_conj [Finite G] {S : Subgroup G} {t : G}
     (hS : IsPGroup 2 S)
@@ -78,7 +75,7 @@ theorem not_two_dvd_index_of_forall_conj [Finite G] {S : Subgroup G} {t : G}
   obtain ⟨T, hST⟩ := hS.exists_le_sylow
   have hne : S ≠ (T : Subgroup G) := fun h => T.not_dvd_index (h ▸ h2)
   obtain ⟨s, hsT, hsS, hsN⟩ :=
-    exists_mem_normalizer_notMem_of_lt_isPGroup T.isPGroup (lt_of_le_of_ne hST hne)
+    LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup T.isPGroup (lt_of_le_of_ne hST hne)
   have hsp : IsPGroup 2 (zpowers s) := T.isPGroup.to_le (zpowers_le.2 hsT)
   obtain ⟨x, hxS, hx⟩ := hfus s hsN hsp
   set n := x⁻¹ * s with hn
@@ -97,7 +94,7 @@ theorem not_two_dvd_index_of_forall_conj [Finite G] {S : Subgroup G} {t : G}
   have hPeq := hmax _ hP le_sup_left (sup_le inf_le_right (zpowers_le.2 hnC))
   have hn' : n ∈ S ⊓ centralizer ({t} : Set G) := by
     rw [← hPeq]
-    exact mem_sup_right (mem_zpowers n)
+    exact Subgroup.mem_sup_right (mem_zpowers n)
   exact hnS (mem_inf.1 hn').1
 
 theorem mem_or_of_mem_sup_zpowers_sup_zpowers {S₀ : Subgroup G} {d t : G}
@@ -106,7 +103,7 @@ theorem mem_or_of_mem_sup_zpowers_sup_zpowers {S₀ : Subgroup G} {d t : G}
     (hh : h ∈ S₀ ⊔ zpowers d ⊔ zpowers t) :
     h ∈ S₀ ∨ h * t ∈ S₀ ∨ h * d ∈ S₀ ∨ h * (d * t) ∈ S₀ := by
   have htN : t ∈ normalizer ((S₀ ⊔ zpowers d : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer htS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt)
+    mem_normalizer_sup_of_mem htS₀ (mem_normalizer_zpowers_of_mul_eq_mul hdt)
   have htt : t * t ∈ S₀ ⊔ zpowers d := by rw [ht2]; exact one_mem _
   rcases mem_or_mul_mem_of_mem_sup_zpowers_of_mul_self_mem htN htt hh with h1 | h1
   · rcases mem_or_mul_mem_of_mem_sup_zpowers_of_mul_self_mem hdS₀ hdd h1 with h2 | h2
@@ -123,7 +120,7 @@ theorem exists_mem_normalizer_notMem_mul_self_mem [Finite G] {S T : Subgroup G}
     (hT : IsPGroup 2 T) (hST : S < T) :
     ∃ d ∈ T, d ∉ S ∧ d ∈ normalizer (S : Set G) ∧ d * d ∈ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨s, hsT, hsS, hsN⟩ := exists_mem_normalizer_notMem_of_lt_isPGroup hT hST
+  obtain ⟨s, hsT, hsS, hsN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hT hST
   obtain ⟨m, hm⟩ := hT ⟨s, hsT⟩
   have hm' : s ^ 2 ^ m = 1 := by
     have h1 := congrArg Subtype.val hm

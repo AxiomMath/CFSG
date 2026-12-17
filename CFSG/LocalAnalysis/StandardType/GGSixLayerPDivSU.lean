@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivFactors
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,9 +17,6 @@ theorem card_sub_one_dvd_of_algebra {K D : Type*} [Field K] [Field D] [Algebra K
   have : Module.Finite K D := inferInstance
   rw [Module.natCard_eq_pow_finrank (K := K) (V := D)]
   simpa using Nat.sub_dvd_pow_sub_pow (Nat.card K) 1 (Module.finrank K D)
-
-theorem sub_one_dvd_sq_sub_one (x : ℕ) : x - 1 ∣ x ^ 2 - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow x 1 2
 
 variable {K : Type} [Field K] {f n : ℕ}
 
@@ -66,7 +64,7 @@ theorem exists_coreFamily_su_pDiv (h : UnitaryFieldData 2 f K) {A : Subgroup (GL
         p ∣ Nat.card X := by
     intro b _
     have hpD1 : p ∣ Nat.card (D b) - 1 := hpK.trans card_sub_one_dvd_of_algebra
-    have hpD2 : p ∣ Nat.card (D b) ^ 2 - 1 := hpD1.trans (sub_one_dvd_sq_sub_one _)
+    have hpD2 : p ∣ Nat.card (D b) ^ 2 - 1 := hpD1.trans (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
     by_cases hb : π b = b
     · have hfg : factorGroup π hτ hπ b = matUnitary (isInvol_tauFix hτ hπ hb) := by
         unfold factorGroup
@@ -106,7 +104,7 @@ theorem exists_coreFamily_su_pDiv (h : UnitaryFieldData 2 f K) {A : Subgroup (GL
     intro c
     refine le_inf (hSadj.1 c) ?_
     have hq : CFSG.IsQuasisimple ((S c).map (Units.map Φ.toMonoidHom)) := hSadj.2.2.1 c
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hSadj.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔

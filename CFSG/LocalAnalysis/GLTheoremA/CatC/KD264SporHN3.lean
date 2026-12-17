@@ -8,6 +8,9 @@ public import CFSG.Sporadic.Bridge.HNSurj
 public import CFSG.Sporadic.HN
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426Parts
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426SporCore
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -15,41 +18,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Gen.HN3
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.Blueprint
 open Equiv CFSG.Sporadic.HNSchreier CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Seven
-
-theorem centralizer_sup_zpowers {G : Type*} [Group G] (a b : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_union, SetLike.mem_coe,
-    Set.mem_singleton_iff]
-  constructor
-  · intro h
-    exact ⟨fun y hy => hy ▸ h a (Or.inl (Subgroup.mem_zpowers a)),
-      fun y hy => hy ▸ h b (Or.inr (Subgroup.mem_zpowers b))⟩
-  · rintro ⟨h1, h2⟩ y (hy | hy)
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-      exact ((Commute.zpow_left (h1 a rfl) k)).eq
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-      exact ((Commute.zpow_left (h2 b rfl) k)).eq
-
-theorem map_conj_centralizer_sub {G : Type*} [Group G] (g : G) (S : Subgroup G) :
-    (Subgroup.centralizer (S : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((S.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨y, hy, rfl⟩ _ ⟨s, hs, rfl⟩
-    calc g * s * g⁻¹ * (g * y * g⁻¹) = g * (s * y) * g⁻¹ := by group
-      _ = g * (y * s) * g⁻¹ := by rw [hy s hs]
-      _ = g * y * g⁻¹ * (g * s * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, fun s hs => ?_, by group⟩
-    have e := hx (g * s * g⁻¹) ⟨s, hs, rfl⟩
-    calc s * (g⁻¹ * x * g) = g⁻¹ * ((g * s * g⁻¹) * x) * g := by group
-      _ = g⁻¹ * (x * (g * s * g⁻¹)) * g := by rw [e]
-      _ = g⁻¹ * x * g * s := by group
 
 section Generic
 
@@ -65,7 +33,7 @@ theorem exists_conj_s1_gen (hcls : ∀ x : G, orderOf x = 3 → IsConj s1 x ∨ 
     ∃ x ∈ A, IsConj s1 x := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA).exists_card_eq
   by_contra h
   push Not at h
   have hf : ∀ a ∈ A, a ≠ 1 → Nat.card (MulAction.fixedBy X a) = 60 := by
@@ -113,7 +81,7 @@ theorem glaPComponent_alt3_gen (hC : Subgroup.centralizer ({s1} : Set G) =
     rw [hL, Subgroup.card_map_of_injective hι, card_alt3]
   have hpL : ¬ (Nat.card ↥L).Prime := by rw [hcardL]; norm_num
   have hnc : ∃ a b : ↥L, a * b ≠ b * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥L) hpL
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥L) hpL
   have hperf : commutator ↥L = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥L) with h | h
     · exfalso
@@ -201,7 +169,7 @@ theorem exists_F9_gen (hCs : Subgroup.centralizer ({s1} : Set G) =
   · rw [CFSG.LocalAnalysis.GLTheoremA.KD1426SporKlein.card_sup_zpowers hs3 hs1 (hA.2 y hyA)
       hy1 hyt hyt2 hcomm]
     norm_num
-  rw [centralizer_sup_zpowers]
+  rw [centralizer_zpowers_sup_zpowers]
   have heq : (Subgroup.centralizer {tri012A} ⊓ Subgroup.centralizer {σ}).map ι =
       Subgroup.centralizer ({s1} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) := by
     apply le_antisymm
@@ -250,7 +218,7 @@ theorem kd264RowData_gen (hcls : ∀ x : G, orderOf x = 3 → IsConj s1 x ∨ Is
       (alt3.map ι).map (MulAut.conj c).toMonoidHom, ?_⟩
     · rw [Nat.card_zpowers, ← hc, show c * s1 * c⁻¹ = MulAut.conj c s1 from rfl,
         MulEquiv.orderOf_eq, ho1, pow_one]
-    · rw [Seven.centralizer_zpowers_eq, ← hc, ← map_conj_centralizer]
+    · rw [centralizer_zpowers_om, ← hc, ← map_conj_cen]
       exact CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three
         (MulAut.conj c) (glaPComponent_alt3_gen ι hι hC hcomm)
   · set A' := A.map (MulAut.conj c⁻¹).toMonoidHom with hA'
@@ -306,7 +274,7 @@ theorem kd264SporAt_HN_three
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   have hp : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ x y : ↥JH, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥JH) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥JH) hp
   have hb : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := hnEquivJ.symm.trans e
   have hrd : KD264RowData 3 ↥JH := kd264RowData_HN_three
   refine kd264SporAt_of_model (p := 3) (s := .HN) (Q := ↥JH) hOut Nat.prime_three (by decide) ?_

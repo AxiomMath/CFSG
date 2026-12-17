@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGExcLeviRankBase
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_le_pow_subsystemGroup_e8A {m : ℕ} (hm : 3 ≤ m) (ι : Fin m → 
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨n, -, hK⟩ := FiniteField.card K 2
   have hKn : Nat.card K = 2 ^ (n : ℕ) := by rw [← Fintype.card_eq_nat_card]; exact hK
-  have hn : 1 ≤ (n : ℕ) := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hKn
+  have hn : 1 ≤ (n : ℕ) := one_le_of_card_field hKn
   obtain ⟨O, C, hE'⟩ := exists_e8_chevalleyExtras K
   obtain ⟨ρ, hρ, hcomm, hψ⟩ := exists_levi_frame hE' rfl ι hadj hnadj
   have hadm : StatedLieAdmissible .PSL (m + 1) 2 (n : ℕ) := by
@@ -38,7 +39,7 @@ theorem card_le_pow_subsystemGroup_e8A {m : ℕ} (hm : 3 ≤ m) (ι : Fin m → 
   obtain ⟨Ψ, hker, hrange, hqs, hmodel⟩ :=
     specialLinear_frame_subgroup (m := m) hadm hm hKn
       (U := fun k => CFSG.LieType.CurtisTits.rankOne (e8Datum K).rootGroup (ι k)) hcomm hρ hψ
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo hp hp2
   have hpker : ¬ p ∣ Nat.card Ψ.ker := by
     intro hd
     have hcenter : Nat.card (Subgroup.center (SL(m + 1, K))) ∣ Nat.card K - 1 :=
@@ -56,7 +57,7 @@ theorem card_le_pow_subsystemGroup_e8A {m : ℕ} (hm : 3 ≤ m) (ι : Fin m → 
   have hEmap : E ≤ Ψ.range.map (adjointGroup Tag.E8 K).subtype := by
     rw [hrange, map_subtype_iSup_rankOne ι]
     exact hE
-  exact card_le_pow_of_le_map_subtype hp hS hEmap hEel
+  exact LocalAnalysis.GLTheoremA.card_le_pow_of_le_map_subtype hp hS hEmap hEel
 
 theorem card_le_pow_two_subsystemGroup_e8A7 {K : Type} [Field K] [Finite K] [CharP K 2]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h3 : 3 ≤ CFSG.StandardType.OrdPNS.ordQ K p)
@@ -138,7 +139,7 @@ theorem card_le_pow_zero_subsystemGroup_e8node {K : Type} [Field K] [Finite K] [
     (i : Fin Tag.E8.rank) {E : Subgroup (ModGL Tag.E8 K)}
     (hE : E ≤ subsystemGroup Tag.E8 K {i}) (hEel : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 0 := by
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo (K := K) hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo (F := K) hp hp2
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hinj : Function.Injective (simpleRootSL2 Tag.E8 K i) :=
     CFSG.LieType.Chevalley.E6GraphRadical.simpleRootSL2_injective_of_two h2 i
@@ -213,7 +214,7 @@ theorem card_le_pow_one_subsystemGroup_e8A2 {K : Type} [Field K] [Finite K] [Cha
     {E : Subgroup (ModGL Tag.E8 K)}
     (hE : E ≤ subsystemGroup Tag.E8 K ({i, j} : Set (Fin Tag.E8.rank)))
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 1 := by
-  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := RankThree.PartOne.LIT.natCast_ne_zero_of_charTwo hp hp2
   obtain ⟨l, hl⟩ := hk
   obtain ⟨O, C, hE'⟩ := exists_e8_chevalleyExtras K
   obtain ⟨emb, hinj, hpair, -⟩ :=

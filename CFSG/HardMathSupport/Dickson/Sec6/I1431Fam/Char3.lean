@@ -17,13 +17,6 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.G
   CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs CFSG.RankThree.PartTwo.KFacts
 open CFSG.HardMathSupport.Dickson.Sec6.I923 (FamOK)
 
-theorem t6char3_fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (u : G) :
-    fixSubgroup (MulAut.conj u) = Subgroup.centralizer ({u} : Set G) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem s1431_false_of_char3_inner_of_index (hKD : KDCharP 3) {P : Type} [Group P] [Finite P]
     {A : Subgroup (MulAut P)} {ψ : MulAut P} {J : Subgroup P} {q : ℕ} (c : S1431Cfg P A ψ J q)
     (hZ : Subgroup.center P = ⊥) (hinn : IsInnerAut ψ) (d : TauCeti.ValidLieTypeIndex)
@@ -56,7 +49,7 @@ theorem s1431_false_of_char3_inner_of_index (hKD : KDCharP 3) {P : Type} [Group 
     simp [MulAut.conj_apply]
   have hcomp := glaPComponent_map_fixSubgroup (e : P →* (TauCeti.CFSGIndex.lie d).Group) hker
     (MulAut.conj x) (MulAut.conj (e x)) hcomm e.surjective Nat.prime_three c.comp
-  rw [t6char3_fixSubgroup_conj_eq_centralizer] at hcomp
+  rw [StandardType.ggTBJ_fixSubgroup_conj] at hcomp
   have hle : J.map (e : P →* (TauCeti.CFSGIndex.lie d).Group) ≤
       GLAPLayer 3 (Subgroup.centralizer ({e x} : Set (TauCeti.CFSGIndex.lie d).Group)) :=
     le_sSup hcomp
@@ -132,15 +125,6 @@ theorem s1431_false_of_char3_inner_of_bridges (hKD : KDCharP 3) {P : Type} [Grou
       · exact exists_tauCeti_index_of_blueprint_lieModel_odd hB hm (by norm_num) hnd
     exact s1431_false_of_char3_inner_of_index hKD c hZ hinn d hd e
 
-theorem t6char3_center_quotient_eq_bot {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-  obtain ⟨a, b, hab⟩ := CFSG.HardMathSupport.Dickson.Sec6.I923.exists_not_comm_of_quasisimple hY
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Y ⧸ Subgroup.center Y))
-    with h | h
-  · exact h
-  · exact absurd (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm hab
-
 theorem y1431_false_of_char3_of_bridges (hKD : KDCharP 3) {V : InndiagVocab} {Y : Type}
     [Group Y] [Finite Y] {Â : Subgroup (MulAut Y)} {ξ : MulAut Y} {J : Subgroup Y} {q q0 : ℕ}
     (c : Y1431Cfg V Y Â ξ J q) (hq0 : 4 ≤ q0) (hqq : q = q0 ^ 3) {P : Type} [Group P]
@@ -153,7 +137,7 @@ theorem y1431_false_of_char3_of_bridges (hKD : KDCharP 3) {V : InndiagVocab} {Y 
     calc 64 = 4 ^ 3 := by norm_num
       _ ≤ q0 ^ 3 := Nat.pow_le_pow_left hq0 3
   have hZ : Subgroup.center P = ⊥ := by
-    rw [← Subgroup.map_center_eq e, t6char3_center_quotient_eq_bot c.quasisimple,
+    rw [← Subgroup.map_center_eq e, Y10F.center_centerQuot_eq_bot c.quasisimple,
       Subgroup.map_bot]
   exact s1431_false_of_char3_inner_of_bridges hKD (c.descend e) hq hB hm hZ hξ
 

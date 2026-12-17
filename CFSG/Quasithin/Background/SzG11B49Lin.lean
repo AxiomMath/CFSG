@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,29 +25,6 @@ structure B49Hyp (B : LinearMap.BilinForm (ZMod 2) V) (H : Subgroup (GLV V))
   aut : AutAll H U
 
 namespace B49Aux
-
-theorem apply_inv_apply (g : GLV V) (x : V) : g (g⁻¹ x) = x := by
-  change (g * g⁻¹) x = x
-  rw [mul_inv_cancel]
-  rfl
-
-theorem inv_apply_apply (g : GLV V) (x : V) : g⁻¹ (g x) = x := by
-  change (g⁻¹ * g) x = x
-  rw [inv_mul_cancel]
-  rfl
-
-theorem span_pair_eq {z z' x : V} :
-    x ∈ Submodule.span (ZMod 2) {z, z'} ↔ x = 0 ∨ x = z ∨ x = z' ∨ x = z + z' := by
-  rw [Submodule.mem_span_pair]
-  constructor
-  · rintro ⟨a, b, rfl⟩
-    rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one b with rfl | rfl <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨0, 0, by simp⟩
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-    · exact ⟨1, 1, by simp⟩
 
 end B49Aux
 
@@ -76,7 +54,7 @@ theorem exists_pair {x : V} (hx : x ≠ 0) : ∃ y, B x y = 1 := by
   by_contra h
   push Not at h
   refine hx (hy.nondeg x fun w => ?_)
-  rcases zmod_two_eq_zero_or_one (B x w) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B x w) with h0 | h1
   · exact h0
   · exact absurd h1 (h w)
 
@@ -101,14 +79,14 @@ theorem apply_mem {g : GLV V} (hg : g ∈ H) {u : V} (hu : u ∈ U) : g u ∈ U 
 
 theorem B_apply_left {g : GLV V} (hg : g ∈ H) (x y : V) : B (g x) y = B x (g⁻¹ y) := by
   have h := hy.isom g hg x (g⁻¹ y)
-  rwa [apply_inv_apply] at h
+  rwa [CGT.Foote82.BAS.glv_apply_inv_apply] at h
 
 theorem eq_of_eqOn {g g' : GLV V} (hg : g ∈ H) (hg' : g' ∈ H) (h : ∀ u ∈ U, g u = g' u) :
     g = g' := by
   have hs : g'⁻¹ * g ∈ centralizerOn H U := by
     refine ⟨H.mul_mem (H.inv_mem hg') hg, fun u hu => ?_⟩
     show g'⁻¹ (g u) = u
-    rw [h u hu, inv_apply_apply]
+    rw [h u hu, CGT.Foote82.BAS.glv_inv_apply_apply]
   have hb : centralizerOn H U = ⊥ := hy.faith
   rw [hb] at hs
   have h1 : g'⁻¹ * g = 1 := Subgroup.mem_bot.1 hs

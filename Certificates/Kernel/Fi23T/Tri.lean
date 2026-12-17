@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Fi23T.Graph
+import CFSG.Mathlib.Algebra.Group.End
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 
@@ -219,11 +221,11 @@ theorem inj {e f : P} (he : e ∉ C.T) (hf : f ∉ C.T) (h : C.τ e • C.T = C.
   have hgi := inv_mem hg
   have he' : g⁻¹ e ∉ C.T := CertificateChecks.KernelFi23T.TSys.not_mem_smul (hC.H_fix hgi) he
   have h1 : C.τ (g⁻¹ e) • C.T = C.τ C.f0 • C.T := by
-    rw [← hC.H_smul_τ hgi, h, hC.H_smul_τ hgi, perm_inv_apply]
+    rw [← hC.H_smul_τ hgi, h, hC.H_smul_τ hgi, CFSG.pinv_apply_self]
   have h2 : C.lab (g⁻¹ e) = C.T := by
     unfold lab
     rw [h1, hC.sys.τ_τ]
-  rw [← hC.lab_eq_T he' h2, perm_apply_inv]
+  rw [← hC.lab_eq_T he' h2, CFSG.perm_apply_inv_self]
 
 theorem lab_inj {e f : P} (he : e ∉ C.T) (hf : f ∉ C.T) (h : C.lab e = C.lab f) : e = f := by
   unfold lab at h

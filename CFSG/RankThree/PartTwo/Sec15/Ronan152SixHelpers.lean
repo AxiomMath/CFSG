@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -245,7 +246,7 @@ theorem le_normalizer_of_isPerfect_of_le_big (h : Sec14Std G A c L)
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     show Y.map (MulAut.conj (((k i)⁻¹ * k j : ↥K) : G)).toMonoidHom = Y
     rw [Subgroup.coe_mul, Subgroup.coe_inv, ← Late.map_conj_map_conj, ← heq,
-      Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+      Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   rw [← hkf i, ← hkf j]
   exact QuotientGroup.eq.mpr hmem
 

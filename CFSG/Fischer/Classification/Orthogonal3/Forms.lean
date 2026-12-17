@@ -44,6 +44,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,11 +60,6 @@ structure IsF3Form (f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)) : Prop 
   nondeg : ∀ x, (∀ y, f x y = 0) → x = 0
 
 namespace F3
-
-theorem three_eq_zero : (3 : ZMod 3) = 0 := by decide
-
-theorem mul_self_of_ne_zero {a : ZMod 3} (h : a ≠ 0) : a * a = 1 := by
-  revert a; decide
 
 theorem mul_self_eq_zero_or_one (a : ZMod 3) : a * a = 0 ∨ a * a = 1 := by
   revert a; decide
@@ -574,3 +570,31 @@ theorem exists_common_neighbor (hf : IsF3Form f) {v z₀ z y₁ y₂ : Fin m →
 end F3
 
 end CFSG.Fischer.Classification
+
+end
+
+namespace CFSG.LargeExtraspecial.S12Tri
+open CFSG.Fischer
+open CFSG.Fischer.Classification
+open CFSG.Fischer.Classification.F3
+variable {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)}
+
+public theorem nondegOn_perp_three (hf : IsF3Form f) {u v w : Fin m → ZMod 3} (hu : f u u = 1)
+    (hv : f v v = 1) (hw : f w w = 1) (huv : f u v = 0) (huw : f u w = 0) (hvw : f v w = 0) :
+    ∀ y ∈ perpSub f ![u, v, w], y ≠ 0 → ∃ y' ∈ perpSub f ![u, v, w], f y y' ≠ 0 := by
+  have hvu : f v u = 0 := by rw [hf.symm]; exact huv
+  have hwu : f w u = 0 := by rw [hf.symm]; exact huw
+  have hwv : f w v = 0 := by rw [hf.symm]; exact hvw
+  refine nondegOn_of_proj hf (fun y => y - f y u • u - f y v • v - f y w • w)
+    (fun y => mem_perpSub_three.2 ⟨?_, ?_, ?_⟩) fun x hx y => ?_
+  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hu, hvu, hwu]
+    ring
+  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hv, huv, hwv]
+    ring
+  · simp only [LinearMap.BilinForm.sub_left, LinearMap.BilinForm.smul_left, hw, huw, hvw]
+    ring
+  · obtain ⟨h1, h2, h3⟩ := mem_perpSub_three.1 hx
+    simp only [LinearMap.BilinForm.sub_right, LinearMap.BilinForm.smul_right, h1, h2, h3]
+    ring
+
+end CFSG.LargeExtraspecial.S12Tri

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -47,7 +50,7 @@ theorem conj_le_S {X : Subgroup G} (hX : X ≤ baum T) {k : G}
 
 theorem S_le_normalizer_W (hs : Setting T M L W F n) :
     baum T ≤ Subgroup.normalizer (W : Set G) :=
-  (S_le_T T).trans (le_sup_right.trans hs.sup_le_normalizer)
+  (YG.AppD.baum_le_S' T).trans (le_sup_right.trans hs.sup_le_normalizer)
 
 theorem S_le_normalizer_QC (hs : Setting T M L W F n) :
     baum T ≤ Subgroup.normalizer
@@ -59,7 +62,7 @@ theorem S_le_normalizer_QC (hs : Setting T M L W F n) :
       ⟨(baum T).mul_mem ((baum T).mul_mem hsS hc.1) ((baum T).inv_mem hsS), ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
-    have hsL := hs.hyp.T_le_normalizer (S_le_T T hsS)
+    have hsL := hs.hyp.T_le_normalizer (YG.AppD.baum_le_S' T hsS)
     have hl' : s⁻¹ * l * s ∈ L := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hsL) l).mp hl
       simpa using this
@@ -68,7 +71,7 @@ theorem S_le_normalizer_QC (hs : Setting T M L W F n) :
       _ = s * (c * (s⁻¹ * l * s)) * s⁻¹ := by rw [h1]
       _ = s * c * s⁻¹ * l := by group
   intro s hsS
-  refine mem_normalizer_of_conj (key s hsS) fun c hc => ?_
+  refine mem_normalizer_of_conj' (key s hsS) fun c hc => ?_
   have := key s⁻¹ ((baum T).inv_mem hsS) c hc
   simpa using this
 
@@ -90,7 +93,7 @@ theorem S_le_normalizer_conj {X : Subgroup G}
     rw [e]
     exact h1
   intro s hsS
-  refine mem_normalizer_of_conj (key s hsS) fun x hx => ?_
+  refine mem_normalizer_of_conj' (key s hsS) fun x hx => ?_
   have := key s⁻¹ ((baum T).inv_mem hsS) x hx
   simpa using this
 
@@ -168,21 +171,6 @@ theorem isSwap_pair (hs : Setting T M L W F n) {k : G}
   have hpair' : E4Pair (F.ρ w) (F.ρ a) := ⟨hwE, haE, hw1, ha1, hne.symm⟩
   exact ⟨d5_E4_disjoint _ _ hpair hdisj, d5_E4_disjoint _ _ hpair' hsymm, hne⟩
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers {x g : G} (h : g * x = x * g) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-  have hc : Commute g x := h
-  have key : ∀ g' : G, Commute g' x → ∀ y ∈ Subgroup.zpowers x, g' * y * g'⁻¹ ∈
-      Subgroup.zpowers x := by
-    intro g' hg' y hy
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have h1 : g' * x ^ m * g'⁻¹ = x ^ m := by
-      rw [(hg'.zpow_right m).eq, mul_inv_cancel_right]
-    rw [h1]
-    exact Subgroup.zpow_mem_zpowers x m
-  refine mem_normalizer_of_conj (key g hc) fun y hy => ?_
-  simpa using key g⁻¹ hc.inv_left y hy
-
 theorem QC_conj_le_aux (hs : Setting T M L W F n) {k : G}
     (hk : k ∈ Subgroup.normalizer (baum T : Set G)) (τ τ' π : Perm (Fin 5))
     (u₀ x₀ : Fin 5 → ZMod 2) (hu₀ : ∑ i, u₀ i = 0) (hux : pmv τ u₀ + u₀ = x₀) (hx₀ : x₀ ≠ 0)
@@ -231,16 +219,16 @@ theorem QC_conj_le_aux (hs : Setting T M L W F n) {k : G}
     group
   have hC : Subgroup.zpowers x' ≠ ⊥ := Subgroup.zpowers_ne_bot.mpr hx'1
   have hC2 : IsPGroup 2 (Subgroup.zpowers x') :=
-    hs.hyp.sylow.1.to_le (Subgroup.zpowers_le.mpr (S_le_T T hxQC.1))
+    hs.hyp.sylow.1.to_le (Subgroup.zpowers_le.mpr (YG.AppD.baum_le_S' T hxQC.1))
   have hLC : L ≤ Subgroup.normalizer ((Subgroup.zpowers x' : Subgroup G) : Set G) :=
-    fun l hl => mem_normalizer_zpowers (Subgroup.mem_centralizer_iff.mp hxQC.2 l hl)
+    fun l hl => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hxQC.2 l hl)
   have hNM := hs.hyp.normalizer_le_of_le hs.h432 hC hC2 hLC
   have hy'x' : (k⁻¹ * y * k) * x' = x' * (k⁻¹ * y * k) := by
     have e1 : (k⁻¹ * y * k) * x' = k⁻¹ * ((y : G) * x * (y : G)⁻¹) * y * k := by
       rw [hx']; group
     rw [e1, hyx, hx']
     group
-  have hy'M : k⁻¹ * y * k ∈ M := hNM (mem_normalizer_zpowers hy'x')
+  have hy'M : k⁻¹ * y * k ∈ M := hNM (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hy'x')
   have hy'W := hs.M_le_normalizer hy'M
   have hyWk : ∀ v ∈ W.map (MulAut.conj k).toMonoidHom,
       (y : G) * v * (y : G)⁻¹ ∈ W.map (MulAut.conj k).toMonoidHom := by
@@ -271,8 +259,8 @@ theorem QC_conj_le (hs : Setting T M L W F n) {k : G}
   obtain ⟨w₀, hw₀, hw₀Q⟩ := Set.not_subset.mp hkW
   have ha₀S : a₀ ∈ baum T := conj_le_S inf_le_left hk ha₀
   have hw₀S : w₀ ∈ baum T := conj_le_S hs.hB.le_baum hk hw₀
-  set a : ↥(L ⊔ T) := ⟨a₀, Subgroup.mem_sup_right (S_le_T T ha₀S)⟩ with ha
-  set w : ↥(L ⊔ T) := ⟨w₀, Subgroup.mem_sup_right (S_le_T T hw₀S)⟩ with hw
+  set a : ↥(L ⊔ T) := ⟨a₀, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T ha₀S)⟩ with ha
+  set w : ↥(L ⊔ T) := ⟨w₀, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T hw₀S)⟩ with hw
   have ha1 : F.ρ a ≠ 1 := fun h1 => ha₀Q ((hs.rho_eq_one_iff a ha₀S).1 h1)
   have hw1 : F.ρ w ≠ 1 := fun h1 => hw₀Q ((hs.rho_eq_one_iff w hw₀S).1 h1)
   obtain ⟨hasw, -, -⟩ := hs.isSwap_pair hk a w ha₀ hw₀ ha1 hw1

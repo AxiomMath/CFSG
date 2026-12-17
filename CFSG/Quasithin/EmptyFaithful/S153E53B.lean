@@ -19,7 +19,7 @@ theorem not_le_S_of_nonabelian (cx : Ctx15350 T Mc M V₁ V₂ t) (h52 : Concl15
     ¬ UH153 T M V₁ Mc ≤ Sgp153 T V₁ := by
   intro hUS
   obtain ⟨a, ha, b, hb, hne⟩ := h52
-  exact hne (B2F.isElemAbelian_comm (isElemAbelian_U_of_le_S cx hUS) ha hb)
+  exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm (isElemAbelian_U_of_le_S cx hUS) ha hb)
 
 theorem lemma_15_3_53_two (cx : Ctx15350 T Mc M V₁ V₂ t) (h51 : Concl15351 cx)
     (h52 : Concl15352 cx) : Concl15353Two cx := by

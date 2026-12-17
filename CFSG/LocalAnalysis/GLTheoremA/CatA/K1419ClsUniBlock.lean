@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartOne.KC.OrthogonalSelfDualBlock
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -20,62 +21,11 @@ open CFSG.LieType.SemisimpleCentralizers.Held
 open CFSG.LieType.SemisimpleCentralizers.HeldUCD
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem isComponentOf_subgroupOf_top' {G : Type*} [Group G] {L K : Subgroup G}
-    (hL : IsComponentOf L K) : IsComponentOf (L.subgroupOf K) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact CFSG.Open.IsSubnormal.of_mathlib
-      ((CFSG.Open.IsSubnormal.iff_subgroupOf hL.1).mp hL.2.1)
-  · exact (CFSG.Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hL.1)).2 hL.2.2
-
 private theorem natDegree_eq_finrank_adjoinRoot {L : Type} [Field L] {f : L[X]} (hf : f ≠ 0) :
     f.natDegree = Module.finrank L (AdjoinRoot f) := by
   have h := PowerBasis.finrank (AdjoinRoot.powerBasis (K := L) hf)
   rw [AdjoinRoot.powerBasis_dim hf] at h
   exact h.symm
-
-private theorem component_heldGU_eq_heldSU (hSU : SUComponentsTrivial)
-    {a Q : ℕ} {E : Type} [Field E] [Finite E] {τ : E ≃+* E} {hτ : ∀ x, τ (τ x) = x}
-    (hcard : Nat.card E = Q ^ 2) (hτQ : ∀ x, τ x = x ^ Q)
-    {J : Subgroup (GL (Fin a) E)} (hJ : IsComponentOf J (heldGU a E τ hτ)) :
-    J = heldSU a E τ hτ := by
-  have hle : J ≤ heldSU a E τ hτ := by
-    have hperf : Group.IsPerfect ↥J := Group.isPerfect_def.mpr hJ.2.2.1
-    have hcomm : ⁅J, J⁆ ≤ ⁅heldGU a E τ hτ, heldGU a E τ hτ⁆ :=
-      Subgroup.commutator_mono hJ.1 hJ.1
-    have hGU : ⁅heldGU a E τ hτ, heldGU a E τ hτ⁆ ≤ heldSU a E τ hτ :=
-      Subgroup.commutator_le.mpr fun x hx y hy => commutatorElement_mem_heldSU hx hy
-    rw [Subgroup.isPerfect_iff.mp hperf] at hcomm
-    exact hcomm.trans hGU
-  have hsub : CFSG.Open.IsSubnormal J (heldSU a E τ hτ) := by
-    have h := CFSG.Open.IsSubnormal.inf_of_le hJ.2.1
-      (inf_le_left : heldSU a E τ hτ ≤ heldGU a E τ hτ)
-    change CFSG.Open.IsSubnormal (J ⊓ heldSU a E τ hτ) (heldSU a E τ hτ) at h
-    rwa [inf_eq_left.mpr hle] at h
-  have hcomp : IsComponentOf J (heldSU a E τ hτ) := ⟨hle, hsub, hJ.2.2⟩
-  have htop : (J.subgroupOf (heldSU a E τ hτ)) = ⊤ :=
-    hSU a Q E τ hτ hcard hτQ _ (isComponentOf_subgroupOf_top' hcomp)
-  exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
-
-private theorem component_GL_eq_statedSL (hSL : SLComponentsTrivial)
-    {b : ℕ} {E : Type} [Field E] [Finite E]
-    {J : Subgroup (GL (Fin b) E)} (hJ : IsComponentOf J ⊤) :
-    J = StatedSL b E := by
-  have hle : J ≤ StatedSL b E := by
-    have hperf : Group.IsPerfect ↥J := Group.isPerfect_def.mpr hJ.2.2.1
-    have hcomm : ⁅J, J⁆ ≤ ⁅(⊤ : Subgroup (GL (Fin b) E)), ⊤⁆ :=
-      Subgroup.commutator_mono hJ.1 hJ.1
-    have hGL : ⁅(⊤ : Subgroup (GL (Fin b) E)), ⊤⁆ ≤ StatedSL b E :=
-      Subgroup.commutator_le.mpr fun x _ y _ => commutatorElement_mem_statedSL x y
-    rw [Subgroup.isPerfect_iff.mp hperf] at hcomm
-    exact hcomm.trans hGL
-  have hsub : CFSG.Open.IsSubnormal J (StatedSL b E) := by
-    have h := CFSG.Open.IsSubnormal.inf_of_le hJ.2.1
-      (le_top : StatedSL b E ≤ ⊤)
-    rwa [inf_eq_left.mpr hle] at h
-  have hcomp : IsComponentOf J (StatedSL b E) := ⟨hle, hsub, hJ.2.2⟩
-  have htop : (J.subgroupOf (StatedSL b E)) = ⊤ :=
-    hSL b E _ (isComponentOf_subgroupOf_top' hcomp)
-  exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
 
 private theorem component_heldGU_subtype_mulEquiv_heldSU (hSU : SUComponentsTrivial)
     {a Q : ℕ} {E : Type} [Field E] [Finite E] {τ : E ≃+* E} {hτ : ∀ x, τ (τ x) = x}
@@ -85,7 +35,7 @@ private theorem component_heldGU_subtype_mulEquiv_heldSU (hSU : SUComponentsTriv
   let g : ↥(heldGU a E τ hτ) →* GL (Fin a) E := (heldGU a E τ hτ).subtype
   have hginj : Function.Injective g := (heldGU a E τ hτ).subtype_injective
   have hJ' : IsComponentOf (J.map g) (heldGU a E τ hτ) := by
-    have h := isComponentOf_map_of_injective g hginj hJ
+    have h := StandardType.TableCRes.isComponentOf_map_injective g hginj hJ
     rw [← MonoidHom.range_eq_map] at h
     simpa [g] using h
   have hEq : J.map g = heldSU a E τ hτ :=
@@ -105,7 +55,7 @@ private theorem Vf_ne_bot
   have hx := Pmat_mem_Vf H f x
   rw [hbot] at hx
   have h0 : Pmat (s : Matrix (Fin n) (Fin n) L) b F f.1 *ᵥ x = 0 := by simpa using hx
-  simpa [Matrix.toLin'_apply] using h0
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h0
 
 private theorem fullW_eq_one_of_ne
     {L : Type} [Field L] [Finite L] {n : ℕ} {τ : L ≃+* L} {m : ℕ}
@@ -379,7 +329,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
     simpa [Fsub, Psub] using hf0
   let M'' : Subgroup (Hact f0) := (Psub.subgroupOf Fsub).map ρF.toMonoidHom
   have hM''comp : IsComponentOf M'' ⊤ := by
-    have h := isComponentOf_map_of_injective ρF.toMonoidHom ρF.injective hPsubF
+    have h := StandardType.TableCRes.isComponentOf_map_injective ρF.toMonoidHom ρF.injective hPsubF
     have htop : (⊤ : Subgroup ↥Fsub).map ρF.toMonoidHom = ⊤ := by
       rw [Subgroup.map_top, MonoidHom.range_eq_top]
       exact ρF.surjective
@@ -412,7 +362,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
       (MulEquiv.subgroupCongr hBl).trans φ0
     let J : Subgroup ↥(heldGU a' (AdjoinRoot f) ρE hρE) := M''.map φGU.toMonoidHom
     have hJcomp : IsComponentOf J ⊤ := by
-      have h := isComponentOf_map_of_injective φGU.toMonoidHom φGU.injective hM''comp
+      have h := StandardType.TableCRes.isComponentOf_map_injective φGU.toMonoidHom φGU.injective hM''comp
       have htop : (⊤ : Subgroup (Hact f0)).map φGU.toMonoidHom = ⊤ := by
         rw [Subgroup.map_top, MonoidHom.range_eq_top]
         exact φGU.surjective
@@ -434,7 +384,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
     have hQidem : IsIdempotentElem Qlin := by
       show Qlin * Qlin = Qlin
       simp only [Qlin]
-      rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, H.Pmat_idem hfF]
+      rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, H.Pmat_idem hfF]
     let W : Submodule L (Fin n → L) := LinearMap.range Qlin
     let U : Submodule L (Fin n → L) := LinearMap.ker Qlin
     have hW : W = Vf (s : Matrix (Fin n) (Fin n) L) b F f := by
@@ -449,7 +399,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
       intro m hm v hv
       have hv0 : Pmat (s : Matrix (Fin n) (Fin n) L) b F f *ᵥ v = 0 := by
         have hq : Qlin v = 0 := hv
-        simpa [Qlin, Matrix.toLin'_apply] using hq
+        simpa [Qlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hq
       have hsum : v = ∑ h ∈ (Finset.univ.erase f0.1),
           Pmat (s : Matrix (Fin n) (Fin n) L) b F h.1 *ᵥ v := by
         conv_lhs => rw [sum_Pmat_index H v]
@@ -489,7 +439,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
             (Vf (s : Matrix (Fin n) (Fin n) L) b F f))).symm)
     let J : Subgroup (GL (Fin bdim) (AdjoinRoot f)) := M''.map φGL.toMonoidHom
     have hJcomp : IsComponentOf J ⊤ := by
-      have h := isComponentOf_map_of_injective φGL.toMonoidHom φGL.injective hM''comp
+      have h := StandardType.TableCRes.isComponentOf_map_injective φGL.toMonoidHom φGL.injective hM''comp
       have htop : (⊤ : Subgroup (Hact f0)).map φGL.toMonoidHom = ⊤ := by
         rw [Subgroup.map_top, MonoidHom.range_eq_top]
         exact φGL.surjective
@@ -504,8 +454,8 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
       have hle1 : bdim ≤ 1 := by omega
       exact absurd hM.2.2 (not_isQuasisimple_of_mulEquiv eSL fun x y =>
         Subtype.ext (by
-          have hx1 := eq_one_of_mem_statedSL_of_le_one hle1 x.2
-          have hy1 := eq_one_of_mem_statedSL_of_le_one hle1 y.2
+          have hx1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL hle1 x.2
+          have hy1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL hle1 y.2
           simp only [Subgroup.coe_mul, hx1, hy1, mul_one]))
     have hcardE : Nat.card (AdjoinRoot f) = Q ^ (2 * f.natDegree) := by
       let pb := AdjoinRoot.powerBasis (K := L) (H.hirr f hfF).ne_zero
@@ -533,7 +483,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
     have hQidem : IsIdempotentElem Qlin := by
       show Qlin * Qlin = Qlin
       simp only [Qlin]
-      rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hQmat]
+      rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hQmat]
     let W : Submodule L (Fin n → L) := LinearMap.range Qlin
     let U : Submodule L (Fin n → L) := LinearMap.ker Qlin
     have hW : W = Vf (s : Matrix (Fin n) (Fin n) L) b F f ⊔
@@ -547,7 +497,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
           calc x = Qlin x := hx.symm
             _ = Pmat (s : Matrix (Fin n) (Fin n) L) b F f *ᵥ x +
                 Pmat (s : Matrix (Fin n) (Fin n) L) b F (piI H f0.1).1 *ᵥ x := by
-                simp [Qlin, Matrix.toLin'_apply]
+                simp [Qlin, Matrix.toLin'_apply']
         rw [hx']
         exact Submodule.add_mem_sup (Pmat_mem_Vf H f0.1 x)
           (Pmat_mem_Vf H (piI H f0.1) x)
@@ -563,7 +513,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
             have hz : Pmat (s : Matrix (Fin n) (Fin n) L) b F (piI H f0.1).1 *ᵥ y = 0 :=
               Pmat_mulVec_of_mem_ne H (f := (piI H f0.1).1) (g := f0.1.1) hfF' hfF (Ne.symm hne) hy
             show (Qlin - (LinearMap.id : (Fin n → L) →ₗ[L] (Fin n → L))) y = 0
-            simp only [Qlin, Matrix.toLin'_apply, Matrix.add_mulVec, hy', hz, add_zero,
+            simp only [Qlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, hy', hz, add_zero,
               LinearMap.sub_apply, LinearMap.id_apply, sub_self]
           · intro y hy
             have hy' : Pmat (s : Matrix (Fin n) (Fin n) L) b F (piI H f0.1).1 *ᵥ y = y :=
@@ -571,7 +521,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
             have hz : Pmat (s : Matrix (Fin n) (Fin n) L) b F f *ᵥ y = 0 :=
               Pmat_mulVec_of_mem_ne H (f := f0.1.1) (g := (piI H f0.1).1) hfF hfF' hne hy
             show (Qlin - (LinearMap.id : (Fin n → L) →ₗ[L] (Fin n → L))) y = 0
-            simp only [Qlin, Matrix.toLin'_apply, Matrix.add_mulVec, hy', hz, zero_add,
+            simp only [Qlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, hy', hz, zero_add,
               LinearMap.sub_apply, LinearMap.id_apply, sub_self]
         have hxT := hT hx
         have hxeq : (Qlin - (LinearMap.id : (Fin n → L) →ₗ[L] (Fin n → L))) x = 0 := hxT
@@ -591,7 +541,7 @@ theorem k1419ClsUniBlockPair {L : Type} [Field L] [Finite L] {n Q : ℕ} {τ : L
       have hv0 : Pmat (s : Matrix (Fin n) (Fin n) L) b F f *ᵥ v +
           Pmat (s : Matrix (Fin n) (Fin n) L) b F (piI H f0.1).1 *ᵥ v = 0 := by
         have hq : Qlin v = 0 := hv
-        simpa [Qlin, Matrix.toLin'_apply, Matrix.add_mulVec] using hq
+        simpa [Qlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec] using hq
       have hmem_pi : piI H f0.1 ∈ Finset.univ.erase f0.1 :=
         Finset.mem_erase.mpr ⟨hself, Finset.mem_univ _⟩
       have hsum : v = ∑ h ∈ (Finset.univ.erase f0.1).erase (piI H f0.1),

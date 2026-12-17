@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.L193T
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -82,14 +84,14 @@ theorem exists_central_of_not_char {p : ℕ} (hp : p.Prime) (hΓ : IsPGroup p Γ
   have hrel : (Q ⊓ Q₂).relIndex E₃ ≤ p := by
     have h1 : (Q ⊓ Q₂).relIndex Q = Q₂.relIndex Q := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
-    have h2 : Q₂.relIndex Q ≤ Q₂.relIndex ⊤ := Subgroup.relIndex_le_of_le_right le_top (relIndex_ne_zero_of_finite _ _)
-    have h3 : (Q ⊓ Q₂).relIndex E₃ ≤ (Q ⊓ Q₂).relIndex Q := Subgroup.relIndex_le_of_le_right hE₃Q (relIndex_ne_zero_of_finite _ _)
+    have h2 : Q₂.relIndex Q ≤ Q₂.relIndex ⊤ := Subgroup.relIndex_le_of_le_right le_top (relIndex_ne_zero_of_finite' _ _)
+    have h3 : (Q ⊓ Q₂).relIndex E₃ ≤ (Q ⊓ Q₂).relIndex Q := Subgroup.relIndex_le_of_le_right hE₃Q (relIndex_ne_zero_of_finite' _ _)
     rw [Subgroup.relIndex_top_right, hQ₂i, hQp] at h2
     omega
   have hmul := Subgroup.relIndex_mul_card (H := Q ⊓ Q₂) (K := E₃)
   rw [hE₃c] at hmul
   have hcardF : p ^ 2 ≤ Nat.card ↥(Q ⊓ Q₂ ⊓ E₃) := by
-    have hpos : 0 < (Q ⊓ Q₂).relIndex E₃ := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _)
+    have hpos : 0 < (Q ⊓ Q₂).relIndex E₃ := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     by_contra hlt
     push Not at hlt
     have : (Q ⊓ Q₂).relIndex E₃ * Nat.card ↥(Q ⊓ Q₂ ⊓ E₃) < p * p ^ 2 := by
@@ -99,7 +101,7 @@ theorem exists_central_of_not_char {p : ℕ} (hp : p.Prime) (hΓ : IsPGroup p Γ
     rw [hmul] at this
     have e : p * p ^ 2 = p ^ 3 := by ring
     omega
-  have hFel : Open.IsElemAbelian p (Q ⊓ Q₂ ⊓ E₃) := IsElemAbelian.mono inf_le_right hE₃
+  have hFel : Open.IsElemAbelian p (Q ⊓ Q₂ ⊓ E₃) := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_right hE₃
   obtain ⟨E, hEF, hEel, hEc⟩ := exists_vertex_le hp hFel hcardF
   exact ⟨E, hEel, hEc, fun u hu g => hZc u (hEF hu).1 g⟩
 
@@ -109,27 +111,12 @@ section Four
 
 variable {G : Type} [Group G] [Finite G] {z t g : G} {p : ℕ}
 
-omit [Finite G] in
-theorem abelian_of_inverted {K : Subgroup G} {t : G} (hK : ∀ y ∈ K, t * y * t⁻¹ = y⁻¹) :
-    ∀ a ∈ K, ∀ b ∈ K, a * b = b * a := by
-  intro a ha b hb
-  have h1 := hK (a * b) (K.mul_mem ha hb)
-  have h2 : t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) := by group
-  rw [h2, hK a ha, hK b hb, mul_inv_rev] at h1
-  have h3 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := h1
-  have h4 := congrArg (fun w => w⁻¹) h3
-  simpa using h4.symm
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {E P : Subgroup G} (hE : Open.IsElemAbelian p E) :
-    Open.IsElemAbelian p (E.subgroupOf P) := CFSG.Open.IsElemAbelian.subgroupOf hE P
-
 
 theorem lemma19_4 (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U) :
     ((Qof p (Cen z) U).subgroupOf (Op p (Cen z))).Characteristic := by
   have hpr : Fact p.Prime := ⟨h.prime⟩
   have hPp : IsPGroup p ↥(Op p (Cen z)) := isPGroup_Op p _
-  have hTP : ∀ x ∈ Op p (Cen z), t * x * t⁻¹ ∈ Op p (Cen z) := fun x hx => Op_norm p _ h.t_mem_M hx
+  have hTP : ∀ x ∈ Op p (Cen z), t * x * t⁻¹ ∈ Op p (Cen z) := fun x hx => Op_normalized p _ h.t_mem_M hx
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t2
   have hfixiff : ∀ y : G, t * y * t⁻¹ = y → t * y = y * t := fun y hy => by
     calc t * y = (t * y * t⁻¹) * t := by group
@@ -140,7 +127,7 @@ theorem lemma19_4 (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U) :
   refine ⟨fun ϕ => ?_⟩
   by_contra hne
   have hinv := lemma19_3a h hU
-  have hQc : ∀ a ∈ Qof p (Cen z) U, ∀ b ∈ Qof p (Cen z) U, a * b = b * a := abelian_of_inverted hinv
+  have hQc : ∀ a ∈ Qof p (Cen z) U, ∀ b ∈ Qof p (Cen z) U, a * b = b * a := abelian_of_inverts hinv
   have hQP : Qof p (Cen z) U ≤ Op p (Cen z) := inf_le_left
   have hQ'c : ∀ a ∈ (Qof p (Cen z) U).subgroupOf (Op p (Cen z)), ∀ b ∈ (Qof p (Cen z) U).subgroupOf (Op p (Cen z)),
       a * b = b * a := fun a ha b hb => Subtype.ext (hQc a.1 ha b.1 hb)
@@ -171,7 +158,7 @@ theorem lemma19_4 (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U) :
   have hE₃'c : Nat.card ↥(E₃.subgroupOf (Op p (Cen z))) = p ^ 3 := by
     rw [← hE₃c]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE₃P).toEquiv
   obtain ⟨E', hE'el, hE'c, hE'cent⟩ := exists_central_of_not_char h.prime hPp hQ'c hQi ϕ hne
-    (Subgroup.subgroupOf_mono (Op p (Cen z)) hE₃Q) (isElemAbelian_subgroupOf' hE₃el) hE₃'c
+    (Subgroup.subgroupOf_mono (Op p (Cen z)) hE₃Q) (LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf hE₃el) hE₃'c
   set E : Subgroup G := E'.map (Op p (Cen z)).subtype with hE
   have hEP : E ≤ Op p (Cen z) := Subgroup.map_subtype_le _
   have hEcent : ∀ u ∈ E, ∀ x ∈ Op p (Cen z), x * u = u * x := by
@@ -182,7 +169,7 @@ theorem lemma19_4 (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U) :
     CFSG.SectionRank.isElemAbelian_map hE'el _, by rw [hE, Subgroup.card_map_of_injective (Op p (Cen z)).subtype_injective, hE'c]⟩
   have hPinv := inverted_of_no_fixed hPp h.t2 hTP (fun e he hte hep =>
     FA E hEnep e he (fun u hu => hEcent u hu e he) (hfixiff e hte) hep)
-  have hPc := abelian_of_inverted hPinv
+  have hPc := abelian_of_inverts hPinv
   apply hne
   have hQP' : Op p (Cen z) ≤ Qof p (Cen z) U := fun y hy =>
     ⟨hy, Subgroup.mem_centralizer_iff.mpr fun u hu => hPc u (hU.1 hu) y hy⟩

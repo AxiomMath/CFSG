@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5VLike
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -18,12 +19,12 @@ theorem sqMap_add (x y : K × K × K) :
     sqMap a c e (x + y) = sqMap a c e x + sqMap a c e y + commMap a c x y := by
   have h1 : (x.1 + y.1) ^ (2 ^ (a + 1) + 1) =
       (x.1 ^ 2 ^ (a + 1) + y.1 ^ 2 ^ (a + 1)) * (x.1 + y.1) := by
-    rw [pow_succ, add_pow_two_pow]
+    rw [pow_succ, frob_add]
   have h2 : ((x.1 + y.1) * (x.2.1 + y.2.1)) ^ 2 ^ a = (x.1 * x.2.1) ^ 2 ^ a +
       (x.1 * y.2.1) ^ 2 ^ a + (y.1 * x.2.1) ^ 2 ^ a + (y.1 * y.2.1) ^ 2 ^ a := by
     rw [show (x.1 + y.1) * (x.2.1 + y.2.1) =
         x.1 * x.2.1 + x.1 * y.2.1 + y.1 * x.2.1 + y.1 * y.2.1 by ring,
-      add_pow_two_pow, add_pow_two_pow, add_pow_two_pow]
+      frob_add, frob_add, frob_add]
   simp only [sqMap, commMap, Prod.fst_add, Prod.snd_add, h1, h2]
   ring
 

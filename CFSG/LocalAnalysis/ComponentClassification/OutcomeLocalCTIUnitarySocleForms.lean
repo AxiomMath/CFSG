@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalComponentFree
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSULinearRadical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 
 public noncomputable section
 
@@ -185,10 +186,6 @@ theorem coe_blockSwapIsometryEquivStatedSp [CharP k 2] (hr : r + r = n)
 end Reindex
 
 section Alternating
-
-theorem antidiagGram_mul_self :
-    PresentationLocal.antidiagGram * PresentationLocal.antidiagGram = 1 := by
-  decide
 
 theorem antidiagGram_transpose :
     PresentationLocal.antidiagGramᵀ = PresentationLocal.antidiagGram := by

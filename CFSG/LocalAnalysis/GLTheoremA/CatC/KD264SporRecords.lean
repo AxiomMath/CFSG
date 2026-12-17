@@ -45,7 +45,7 @@ theorem exists_comp_of_record {n p : ℕ} (hp : p.Prime) {P D : Subgroup (Equiv.
     exact pow_orderOf_eq_one x)
   have hcardC : Nat.card ↥(Subgroup.centralizer ({x'} : Set ↥P)) =
       Nat.card ↥(Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ P) := by
-    rw [← CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' P x',
+    rw [← map_centralizer_subtype' P x',
       Subgroup.card_map_of_injective P.subtype_injective]
   exact exists_glaPComponent_of_index2 hp hx1 hxp hLC hsL hnabL (by rw [hcardL]; exact hpD)
     (by rw [hcardC, hcardL]; exact hC.trans hN)
@@ -54,7 +54,7 @@ theorem exists_comp_conj {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime
     {J₀ : Subgroup T} (hJ₀ : GLAPComponent p (Subgroup.centralizer ({x} : Set T)) J₀) :
     ∃ J₁ : Subgroup T, GLAPComponent p (Subgroup.centralizer ({g * x * g⁻¹} : Set T)) J₁ := by
   have hmap := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj g) hJ₀
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton (MulAut.conj g) x] at hmap
+  rw [lmap_centralizer (MulAut.conj g) x] at hmap
   exact ⟨_, hmap⟩
 
 theorem kd264RowData_of_lines {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime)
@@ -68,7 +68,7 @@ theorem kd264RowData_of_lines {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.
   classical
   have : Fact p.Prime := ⟨hp⟩
   intro A hA hAmax k hk1 hk2 hAk
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   obtain ⟨S, hAS⟩ := hAp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq T S₀ S
   have hmemS : ∀ a ∈ (S : Subgroup T), g⁻¹ * a * g ∈ (S₀ : Subgroup T) := by
@@ -115,7 +115,7 @@ theorem kd264RowData_of_lines {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.
       simp only [Nat.card_zpowers, hao] at this
       rw [← this] at hAk'
       nlinarith
-    obtain ⟨b, hbA, hbz⟩ := _root_.IsConcreteLE.exists_of_lt hzA
+    obtain ⟨b, hbA, hbz⟩ := _root_.exists_mem_notMem_of_lt hzA
     have hb1 : b ≠ 1 := fun h => hbz (h ▸ Subgroup.one_mem _)
     have hbo : orderOf b = p := orderOf_eq_prime (hA.2 b hbA) hb1
     have hline : ∀ c ∈ A, orderOf c = p → ∃ j, Subgroup.zpowers (g⁻¹ * c * g) =

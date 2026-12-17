@@ -20,7 +20,7 @@ theorem hs08_hinv
     (hu1 : u ≠ 1) (hut : u ≠ t) :
     ∃ c ∈ L, c * u * c⁻¹ = (x : G) ∨ c * u * c⁻¹ = (x : G) * t := by
   have hcov := hc.isM22Cover hq
-  have hinj := hs08_conj_injective
+  have hinj := conj_injective_m22
   have hLH := hc.le_centralizer
   have hxL : (x : G) ∈ L := (hs08PiOf_inner_iff hc e x).1 hxin
   set l : L := ⟨(x : G), hxL⟩ with hl

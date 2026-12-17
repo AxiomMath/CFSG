@@ -4,6 +4,8 @@ public import CFSG.LieType.Universal.Unitary.Extras.Torus
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryField
 public import CFSG.HardMathSupport.U4FF.ClassChar
 public import CFSG.HardMathSupport.U4FF.ClassDigits
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,7 +23,7 @@ variable {F : Type} [Field F] [Finite F] {f : ℕ} [CharP F 2] {k : Type} [Field
 
 theorem sum_fin_two_pow_eq : ∑ r : Fin f, 2 ^ (r : ℕ) = 2 ^ f - 1 := by
   rw [Fin.sum_univ_eq_sum_range]
-  have := digits_sum_range_add_one f
+  have := sum_range_two_pow f
   omega
 
 theorem bDigit_lt {n : ℕ} (ε : Fin f → Finset (Fin n)) (j : Fin n) : bDigit ε j < 2 ^ f := by
@@ -438,13 +440,6 @@ theorem two_pow_sub_one_add_mul_eq_natCard_sub_one (hF : Nat.card F = (2 ^ f) ^ 
   zify [h1, h2]
   ring
 
-omit [CharP F 2] in
-theorem pow_natCard_sub_one_eq_one {c : F} (hc : c ≠ 0) :
-    c ^ (Nat.card F - 1) = 1 := by
-  let : Fintype F := Fintype.ofFinite F
-  have := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [Nat.card_eq_fintype_card]
-
 theorem pow_full_mul_unitaryInvolution_pow_full (hF : Nat.card F = (2 ^ f) ^ 2) (φ₀ : F →+* k)
     {c : F} (hc : c ≠ 0) :
     φ₀ c ^ (2 ^ f - 1) * φ₀ (unitaryInvolution F 2 f c) ^ (2 ^ f - 1) = 1 := by
@@ -774,3 +769,47 @@ theorem exists_eps_eq_chi (hF : Nat.card F = (2 ^ f) ^ 2) (φ₀ : F →+* k) {n
         · exact (bDigit_eq_iff ε _).mp (by rw [hdq s hP, hb]) r
 
 end CFSG.LieType.Universal.Unitary
+
+end
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
+open CFSG.LieType.Universal.Unitary
+
+public theorem sum_digit_eq {f n : ℕ} (ε : Fin f → Finset (Fin n)) (p : Fin n → Prop)
+    [DecidablePred p] :
+    (∑ j : Fin n, if p j then bDigit ε j else 0)
+      = ∑ r : Fin f, 2 ^ (r : ℕ) * ((ε r).filter p).card := by
+  have h1 : (∑ j : Fin n, if p j then bDigit ε j else 0)
+      = ∑ j : Fin n, ∑ r : Fin f, (if p j ∧ j ∈ ε r then 2 ^ (r : ℕ) else 0) := by
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases hp : p j
+    · simp only [hp, ite_true, bDigit]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      by_cases hj : j ∈ ε r <;> simp [hj]
+    · simp [hp]
+  rw [h1, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  have h2 : (∑ j : Fin n, if p j ∧ j ∈ ε r then 2 ^ (r : ℕ) else 0)
+      = ∑ j : Fin n, 2 ^ (r : ℕ) * (if p j ∧ j ∈ ε r then 1 else 0) := by
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases h : p j ∧ j ∈ ε r <;> simp [h]
+  rw [h2]
+  have h3 : (∑ j : Fin n, 2 ^ (r : ℕ) * (if p j ∧ j ∈ ε r then 1 else 0))
+      = 2 ^ (r : ℕ) * ∑ j : Fin n, (if j ∈ ε r then (if p j then 1 else 0) else 0) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases hj : j ∈ ε r <;> by_cases hp : p j <;> simp [hj, hp]
+  rw [h3, Finset.sum_ite_mem, Finset.sum_boole]
+  simp
+
+end CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
+
+namespace CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
+open CFSG.LieType.Universal.Unitary
+
+public theorem bExp_eq_sum_bDigit {f n : ℕ} (ε : Fin f → Finset (Fin n)) (a : Fin n) :
+    bExp ε a = ∑ j : Fin n, if a < j then bDigit ε j else 0 := by
+  rw [bExp]
+  exact (sum_digit_eq ε (fun j => a < j)).symm
+
+end CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar

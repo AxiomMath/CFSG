@@ -5,6 +5,10 @@ public import CFSG.Sporadic.Schreier.TitsInter
 public import CFSG.RankThree.GroupTheory.SteinbergBMSmallTwoSylowOddKernel
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
 public import CFSG.RankThree.PartOne.KC.CentralizerOfInnerTrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -12,8 +16,8 @@ namespace CFSG.RankThree.PartOne.KE
 
 open CFSG CFSG.RankThree.LocalRank CFSG.RankThree.PartOne CFSG.Sporadic.Schreier.Tits
   CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.RankThree.GroupTheory.SteinbergBY (mul_comm_of_isMulCommutative
-  normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore orderOf_eq_of_isElementaryAbelian)
+open CFSG.RankThree.GroupTheory.SteinbergBY
+  (normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore orderOf_eq_of_isElementaryAbelian)
 
 section Actor
 
@@ -179,7 +183,7 @@ theorem tits_not_sixteen_dvd_card_centralizer (hC : Subgroup.centralizer (T : Se
       Nat.card (Subgroup.centralizer ({(⟨a, haT⟩ : T)} : Set T)) := by
     have h := Subgroup.card_map_of_injective T.subtype_injective
       (K := Subgroup.centralizer ({(⟨a, haT⟩ : T)} : Set T))
-    rw [map_subtype_centralizer] at h
+    rw [map_subtype_centralizer_eq] at h
     exact h
   have hmul := Subgroup.relIndex_mul_card (H := T) (K := Subgroup.centralizer ({a} : Set J))
   have hr := titsActor_relIndex_dvd_two T e hC (Subgroup.centralizer ({a} : Set J))
@@ -224,7 +228,7 @@ theorem tits_no_involution_centralizing_pair (hC : Subgroup.centralizer (T : Set
       (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hvb)))
   set ET : Subgroup T := E.subgroupOf T with hETdef
   have hET25 : Nat.card ET = 25 := by
-    rw [hETdef, card_subgroupOf_eq hET, hE]
+    rw [hETdef, natCard_subgroupOf hET, hE]
   have hodd := tits_odd_card_centralizer_of_mulEquiv e hET25
   set vT : T := ⟨v, hvT⟩ with hvT_def
   have hvT2 : orderOf vT = 2 := by
@@ -283,7 +287,7 @@ theorem tits_almost_simple_faithful_plane_local_cores_odd {J : Type*} [Group J] 
     have hb5 : orderOf b = 5 :=
       orderOf_eq_of_isElementaryAbelian hp hbE hb1
     have hba : b * a = a * b :=
-      mul_comm_of_isMulCommutative hbE haE
+      suzPlane_mul_comm_of_mem hbE haE
     have hbC : b ∈ Subgroup.centralizer ({a} : Set J) :=
       Subgroup.mem_centralizer_singleton_iff.2 hba
     have hgen := tits_le_zpowers_sup_zpowers hE25 haE hbE ha5 hb
@@ -333,7 +337,7 @@ theorem planeLocalCoreOdd_tits (p : ℕ) (hp : p.Prime) (hp3 : 3 < p) :
   set E : Subgroup B := A.subgroupOf B with hEdef
   have : IsElementaryAbelian p E := IsElementaryAbelian.subgroupOf hAB
   have hEcard : Nat.card E = p ^ 2 := by
-    rw [hEdef, card_subgroupOf_eq hAB, hAcard]
+    rw [hEdef, natCard_subgroupOf hAB, hAcard]
   set a : B := ⟨t, hAB htA⟩ with ha_def
   have haE : a ∈ E := htA
   have ha1 : a ≠ 1 := fun h => ht1 (congrArg Subtype.val h)
@@ -353,7 +357,7 @@ theorem planeLocalCoreOdd_tits (p : ℕ) (hp : p.Prime) (hp3 : 3 < p) :
     exact fun h2 => (Nat.not_even_iff_odd.2 hθ) (even_iff_two_dvd.2 h2)
   have hAC : A ≤ B ⊓ Subgroup.centralizer ({t} : Set (MulAut titsD)) := fun x hx =>
     Subgroup.mem_inf.2 ⟨hAB hx,
-      Subgroup.mem_centralizer_singleton_iff.2 (mul_comm_of_isMulCommutative hx htA)⟩
+      Subgroup.mem_centralizer_singleton_iff.2 (suzPlane_mul_comm_of_mem hx htA)⟩
   have hAS : A ≤ Subgroup.normalizer (S : Set (MulAut titsD)) := fun x hx =>
     normalizer_le_normalizer_inSubgroup_aschbacherSolvableCore
       p _ (Subgroup.le_normalizer (hAC hx))

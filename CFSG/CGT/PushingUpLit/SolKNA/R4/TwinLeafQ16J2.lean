@@ -3,7 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafQ16Sound
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafQ16J2Data
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafModels
-public import Certificates.Certificate320303
+import Certificates.Kernel.Q16J2.Glue
 
 public section
 
@@ -29,7 +29,7 @@ theorem noQ16Q16_j2_R :
   noQ16Q16_of_sylow_card CFSG.ComponentClassification.J2Cover.sylowS_le_R (k := 8) (m := 4725)
     (CFSG.ComponentClassification.J2Cover.card_sylowS.trans (by norm_num)) (by decide)
     (by rw [CFSG.ComponentClassification.J2Cover.card_R]; norm_num)
-    Certificates.certificate320303
+    CertificateChecks.KernelQ16J2.q16J2_noQ16Q16
 
 theorem autJ2NoQ16Q16_holds :
     AutJ2NoQ16Q16 :=

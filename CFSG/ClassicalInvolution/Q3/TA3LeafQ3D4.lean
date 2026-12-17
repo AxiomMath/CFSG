@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3G2Good
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5G2D4
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Cent
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -48,17 +51,17 @@ theorem good_d43 [IsSimpleGroup ↥(genFittingFStar Y)]
     (hnab : ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a)
     (hm : LieModel ↥(genFittingFStar Y) .trialityD4 0 3 1) (hD : TightDatum R S t) :
     GoodThreeElement R t := by
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) (outTwoCyclic_trialityD4 (by decide)
-      (Q5G2D4.chevalleyExceptionalModel_of_lieModel hm (by decide) (by decide) (by decide)))
+    (centralizer_genFittingFStar_eq_bot hnab) (outTwoCyclic_trialityD4 (by decide)
+      (LocalAnalysis.GLTheoremA.I1431C2.u42Exc_chevalleyExceptionalModel hm (by decide) (by decide) (by decide)))
   have ht : orderOf (⟨t, htN⟩ : genFittingFStar Y) = 2 := by
     rw [Subgroup.orderOf_mk]; exact hD.order
   obtain ⟨F₁, F₂, _, _, _, _, Sh, hc₁, hc₂, hz⟩ :=
     GH74.GLS.IVK.GHInv.exists_shape_D4 Nat.prime_three (by decide) hm _ ht
   have hF₂ : Nat.card F₂ = 3 := by rw [hc₂, pow_one]
   have hF₁ : Nat.card F₁ = 27 := by rw [hc₁]; norm_num
-  have h3 : (3 : F₂) = 0 := LieType.HighestRoot.three_eq_zero hF₂
+  have h3 : (3 : F₂) = 0 := three_eq_zero_of_card hF₂
   have hzt : ((Sh.z : genFittingFStar Y) : Y) = t := by rw [hz]
   exact TightDatum.good_of_centShape hD hsR hsN hs4 hF₂
     (Q3Sh.toCentShape htN Sh hzt h3 (two_ne_zero_of_three h3))

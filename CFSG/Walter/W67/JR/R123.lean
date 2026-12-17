@@ -6,6 +6,9 @@ public import CFSG.Walter.ReeOrder.WardLocal.Two
 public import CFSG.Walter.ReeOrder.WardLocal.Four
 public import CFSG.Walter.W67.Prop24
 public import CFSG.Walter.W67.Lemma22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -96,7 +99,7 @@ theorem card_zpowers_J_sup_of {X : Subgroup L} (hX : X ≤ Subgroup.centralizer 
   have hd : Subgroup.zpowers h.J ⊓ X = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hx.1 with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hx.1 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.2) hJX
   obtain ⟨hcard, -⟩ := card_sup_mul_card_inf_of_commute _ _ hc

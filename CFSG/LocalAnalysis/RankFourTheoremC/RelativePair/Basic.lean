@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.Plane
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.Self
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -36,7 +39,7 @@ theorem ObstructionSetting.isSylowOf_centralizer (hS : ObstructionSetting G)
     CFSG.ABGLocalTools.IsSylowOf p D (centralizer (D : Set G)) :=
   (hS.isSylowOf_centralizer_iff hD1 hp hext hPD hDab
     ((centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)) hzD hz1 hzc hN₀M).mpr
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)) hzD hz1 hzc hN₀M).mpr
     (hS.inf_centralizer_le_self hD1 hp hext hPD hDab hzD hz1 hzc hN₀M)
 
 theorem KFactSetting.isPConstrained_normalizer_zpowers {n : ℕ} (hS : KFactSetting n G)
@@ -56,7 +59,7 @@ theorem KFactSetting.isPConstrained_normalizer_zpowers {n : ℕ} (hS : KFactSett
     le_normalizer_zpowers_of_le_centralizer hzc
   have hCN₀ : centralizer (D : Set G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
     (centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      (centralizer_singleton_le_normalizer_zpowers z)
+      (ggCentralizer_le_normalizer_zpowers z)
   have hCM : centralizer (D : Set G) ≤ M := hCN₀.trans hN₀M
   have hzN₀ : z ∈ normalizer ((zpowers z : Subgroup G) : Set G) := le_normalizer (mem_zpowers z)
   have hcat : CFSG.AGLEmbedding.CatalogSimpleSections

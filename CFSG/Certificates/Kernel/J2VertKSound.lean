@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.MonsterB.Co2PermSound
 import CFSG.Certificates.Kernel.Spor.PackFld
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -121,16 +122,6 @@ theorem buildTab_eq (hG : ∀ l < ng, gs.getD l (idA n) = unpack n w (G l))
 
 end Tree
 
-theorem lt_of_chain {N : Nat} {f : Nat → Nat} (h : ∀ i, i + 1 < N → f i < f (i + 1)) :
-    ∀ a b, a < b → b < N → f a < f b := by
-  intro a b hab hb
-  induction b with
-  | zero => omega
-  | succ b ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hab with hab | rfl
-    · exact Nat.lt_trans (ih hab (by omega)) (h b hb)
-    · exact h a hb
-
 theorem inj_of_sortK {N : Nat} {T : Nat → Nat} {S ws : Nat} (h : sortK N T S ws = true) :
     ∀ i j, i < N → j < N → T i = T j → i = j := by
   unfold sortK at h
@@ -139,7 +130,7 @@ theorem inj_of_sortK {N : Nat} {T : Nat → Nat} {S ws : Nat} (h : sortK N T S w
   obtain ⟨hb, hi⟩ := CFSG.KC.Co2Mem.permK_sound hp
   let σ : Nat → Nat := fun a => pg ws (mask ws) S a
   have hmono : ∀ a b, a < b → b < N → T (σ a) < T (σ b) := by
-    refine lt_of_chain (N := N) fun i hi' => ?_
+    refine strict_of_succ (N := N) fun i hi' => ?_
     have := allN_spec hs i (by change i < N - 1; omega)
     exact Nat.blt_eq.mp this
   have hsurj : ∀ q < N, ∃ a < N, σ a = q := by

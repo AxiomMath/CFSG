@@ -127,151 +127,6 @@ public theorem section13_uv_pos_of_sourceData
   rw [hV_card] at hVpos
   exact ⟨Nat.pos_of_mul_pos_right hUpos, Nat.pos_of_mul_pos_right hVpos⟩
 
-public theorem section13_section12InternalDirectProduct_swap
-    {G : Type u} [Group G]
-    {W1 W2 W : Subgroup G}
-    (hprod : section12InternalDirectProduct W1 W2 W) :
-    section12InternalDirectProduct W2 W1 W := by
-  rcases hprod with ⟨hW1le, hW2le, hW, hdisj, hcent⟩
-  refine ⟨hW2le, hW1le, ?_, hdisj.symm, ?_⟩
-  · simpa [sup_comm] using hW
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (Subgroup.mem_centralizer_iff.mp (hcent hy) x hx).symm
-
-/-- In a cyclic internal direct product, the two factors have coprime orders. -/
-public theorem section13_natCard_coprime_of_section12InternalDirectProduct_cyclic
-    {G : Type u} [Group G] [Finite G]
-    {W1 W2 W : Subgroup G}
-    (hprod : section12InternalDirectProduct W1 W2 W)
-    (hcyc : IsCyclic W) :
-    Nat.Coprime (Nat.card W1) (Nat.card W2) := by
-  classical
-  rcases hprod with ⟨hW1le, hW2le, hW, hdisj, hcent⟩
-  let J : Subgroup G := W1 ⊔ W2
-  have hW1_norm_W2 : W1 ≤ Subgroup.normalizer (W2 : Set G) :=
-    hcent.trans (centralizer_le_normalizer W2)
-  let W1J : Subgroup J := W1.subgroupOf J
-  let W2J : Subgroup J := W2.subgroupOf J
-  have : W2J.Normal := by
-    simpa [J, W2J] using
-      (Subgroup.normal_subgroupOf_sup_of_le_normalizer
-        (H := W1) (N := W2) hW1_norm_W2)
-  let f : W1 × W2 →* W :=
-    { toFun := fun p =>
-        ⟨(p.1 : G) * (p.2 : G), W.mul_mem (hW1le p.1.2) (hW2le p.2.2)⟩
-      map_one' := by
-        ext
-        simp
-      map_mul' := by
-        intro p q
-        ext
-        have hcomm : (q.1 : G) * (p.2 : G) = (p.2 : G) * (q.1 : G) :=
-          (Subgroup.mem_centralizer_iff.mp (hcent q.1.2) (p.2 : G) p.2.2).symm
-        change ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G)) =
-          ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G))
-        calc
-          ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G)) =
-              (p.1 : G) * ((q.1 : G) * (p.2 : G)) * (q.2 : G) := by
-                simp [mul_assoc]
-          _ = (p.1 : G) * ((p.2 : G) * (q.1 : G)) * (q.2 : G) := by
-                rw [hcomm]
-          _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by
-                simp [mul_assoc] }
-  have hf_inj : Function.Injective f := by
-    rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ heq
-    have hmul : (h₁ : G) * (k₁ : G) = (h₂ : G) * (k₂ : G) :=
-      Subtype.ext_iff.mp heq
-    have hleft_eq_right : (h₂ : G)⁻¹ * (h₁ : G) = (k₂ : G) * (k₁ : G)⁻¹ := by
-      calc
-        (h₂ : G)⁻¹ * (h₁ : G) =
-            (h₂ : G)⁻¹ * ((h₁ : G) * (k₁ : G)) * (k₁ : G)⁻¹ := by
-              simp [mul_assoc]
-        _ = (h₂ : G)⁻¹ * ((h₂ : G) * (k₂ : G)) * (k₁ : G)⁻¹ := by
-              rw [hmul]
-        _ = (k₂ : G) * (k₁ : G)⁻¹ := by
-              simp
-    have hmemW1 : (h₂ : G)⁻¹ * (h₁ : G) ∈ W1 :=
-      W1.mul_mem (W1.inv_mem h₂.2) h₁.2
-    have hmemW2 : (h₂ : G)⁻¹ * (h₁ : G) ∈ W2 := by
-      rw [hleft_eq_right]
-      exact W2.mul_mem k₂.2 (W2.inv_mem k₁.2)
-    have hh_eq_one : (h₂ : G)⁻¹ * (h₁ : G) = 1 :=
-      Subgroup.disjoint_def.mp hdisj hmemW1 hmemW2
-    have hh : h₁ = h₂ := by
-      apply Subtype.ext
-      calc
-        (h₁ : G) = (h₂ : G) * ((h₂ : G)⁻¹ * (h₁ : G)) := by simp
-        _ = (h₂ : G) := by simp [hh_eq_one]
-    have hk : k₁ = k₂ := by
-      apply Subtype.ext
-      have hmul' := congrArg (fun z : G => (h₂ : G)⁻¹ * z) hmul
-      simpa [hh, mul_assoc] using hmul'
-    exact Prod.ext hh hk
-  have hf_surj : Function.Surjective f := by
-    intro w
-    let j : J := ⟨(w : G), by simp [J, ← hW, w.2]⟩
-    have htop : W1J ⊔ W2J = ⊤ := by
-      simpa [J, W1J, W2J] using
-        (Subgroup.subgroupOf_sup (A := W1) (A' := W2) (B := J)
-          le_sup_left le_sup_right).symm
-    have hjmem : j ∈ W1J ⊔ W2J := by
-      rw [htop]
-      trivial
-    rcases (Subgroup.mem_sup_of_normal_right.mp hjmem) with ⟨x, hx, y, hy, hxy⟩
-    refine ⟨(⟨(x : G), by simpa [W1J, Subgroup.mem_subgroupOf] using hx⟩,
-      ⟨(y : G), by simpa [W2J, Subgroup.mem_subgroupOf] using hy⟩), ?_⟩
-    ext
-    change (x : G) * (y : G) = (w : G)
-    simpa [j] using congrArg Subtype.val hxy
-  let e : W1 × W2 ≃* W := MulEquiv.ofBijective f ⟨hf_inj, hf_surj⟩
-  have hprodcyc : IsCyclic (W1 × W2) := e.isCyclic.mpr hcyc
-  let : IsCyclic (W1 × W2) := hprodcyc
-  simpa [Nat.card_eq_fintype_card] using coprime_card_of_isCyclic_prod W1 W2
-
-public theorem section13_theorem_8_8_source_case_b_data_swap
-    {G : Type u} [Group G] [Finite G]
-    {W W1 W2 S T SF TF : Subgroup G}
-    (hcase : Section8.theorem_8_8_source_case_b_data W W1 W2 S T SF TF) :
-    Section8.theorem_8_8_source_case_b_data W W2 W1 T S TF SF := by
-  rcases hcase with
-    ⟨hprod, hcyc, hW1ne, hW2ne, hnorm, hSmax, hTmax, hSF, hTF,
-      hSeq, hTeq, hSdisj, hTdisj, hST, hTypeII, hSType, hTType, hCover⟩
-  refine ⟨section13_section12InternalDirectProduct_swap hprod, hcyc, hW2ne, hW1ne,
-    ?_, hTmax, hSmax, hTF, hSF, hTeq, hSeq, hTdisj, hSdisj, ?_, ?_, hTType,
-    hSType, ?_⟩
-  · intro W0 hW0ne hW0sub
-    exact hnorm W0 hW0ne (by
-      intro x hx
-      simpa [Set.union_comm] using hW0sub hx)
-  · simpa [inf_comm] using hST
-  · rcases hTypeII with hSII | hTII
-    · exact Or.inr hSII
-    · exact Or.inl hTII
-  · intro M hM
-    rcases hCover M hM with hS | hT | hI
-    · exact Or.inr (Or.inl hS)
-    · exact Or.inl hT
-    · exact Or.inr (Or.inr hI)
-
-public theorem section13_theorem_3_2_map_statement_swap
-    {G : Type u} [Group G] [Finite G]
-    {W W1 W2 : Subgroup G}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    (hσ : Section3.theorem_3_2_map_statement W1 W2 W σ) :
-    Section3.theorem_3_2_map_statement W2 W1 W σ := by
-  rcases hσ with ⟨hiso, hvirt, hind, hclass, hprin, hagree, hvanish⟩
-  refine ⟨hiso, hvirt, ?_, hclass, hprin, ?_, ?_⟩
-  · intro α hα
-    exact hind α (by simpa [Section3.cyclicTISet, Set.union_comm] using hα)
-  · intro α hα x hx
-    simpa [Section3.cyclicTISet, Set.union_comm] using hagree α hα x (by
-      simpa [Section3.cyclicTISet, Set.union_comm] using hx)
-  · intro χ hχ hχnot
-    simpa [Section3.VanishesOn, Section3.cyclicTISet, Set.union_comm] using
-      hvanish χ hχ hχnot
-
 public theorem section13_notation_8_10_source_data_A_eq_centralizerUnion_of_late
     {G : Type u} [Group G] [Finite G]
     {M MF Ms : Subgroup G}
@@ -467,7 +322,7 @@ public theorem section13_section8InducedNonkernelFamily_of_nonkernelInducedFamil
   have hDerEq : ambientDerivedSubgroup M = MF ⊔ U := hDerComp.2.2.1
   have hH : (MF ⊔ U).subgroupOf M = derivedSubgroup M := by
     rw [← hDerEq]
-    exact section12_ambientDerivedSubgroup_subgroupOf_eq
+    exact section15_ambientDerived_subgroupOf_eq
   refine ⟨hne, hclosed, ?_⟩
   intro χ hχ
   rcases (hS.2.2 χ).mp hχ with ⟨θ, hθirr, hθnotMF, hχeq⟩
@@ -743,7 +598,7 @@ public theorem section13_typeP_coherent_subseq_transport_eq_of_cyclicTI_agreemen
   have hXsigned :
       Section3.IsSignedIrreducibleCharacter
         (d52.sigma (Section6.theorem_6_8_transportClassFunction e ξ)) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hImageVirt hself
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hImageVirt hself
   have hXeq :
       d52.sigma (Section6.theorem_6_8_transportClassFunction e ξ) =
         Section3.sigmaOfPF35 ωFin χ ξ :=
@@ -1328,71 +1183,6 @@ public theorem section13_typeP_coherentExtension_orthogonal_cyclicTIiso_source
     Smax W W1 W2 P U Sfam τS τ1 ω σ p q hTypeP hFourSix hSfam
       hcohBase hcoh hω hσ φ hφS hφIrr i j hi hj
 
-public theorem section13_hypothesis_13_1_omegaNotationData_swap
-    {G : Type u} [Group G] [Finite G]
-    {W W1 W2 : Subgroup G} {p q : ℕ}
-    {ω : ℕ → ℕ → Section1.ClassFunction W}
-    (hω : hypothesis_13_1_omegaNotationData W W1 W2 p q ω) :
-    hypothesis_13_1_omegaNotationData W W2 W1 q p (fun i j => ω j i) := by
-  rcases hω with ⟨h31, hq, hp, ωFin, hωFin, hωspec⟩
-  refine ⟨Section3.hypothesis_3_1_statement_swap h31, hp, hq,
-    (fun i j => ωFin j i), ?_, ?_⟩
-  · exact Section3.notation_3_3_statement_swap hωFin
-  · intro i j hi hj
-    exact hωspec j i hj hi
-
-public theorem section13_hypothesis_13_1_characterNotationDataFor_swap
-    {G : Type u} [Group G] [Finite G]
-    {Smax Tmax W W1 W2 : Subgroup G} {p q : ℕ}
-    {ω : ℕ → ℕ → Section1.ClassFunction W}
-    {η : ℕ → ℕ → Section1.ClassFunction G}
-    {μ : ℕ → ℕ → Section1.ClassFunction Smax}
-    {ν : ℕ → ℕ → Section1.ClassFunction Tmax}
-    {μsum : ℕ → Section1.ClassFunction Smax}
-    {νsum : ℕ → Section1.ClassFunction Tmax}
-    {δ δ' : ℕ → ℤ}
-    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
-    (hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
-      ω η μ ν μsum νsum δ δ' σ) :
-    hypothesis_13_1_characterNotationDataFor Tmax Smax W W2 W1 q p
-      (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
-      (fun i j => μ j i) νsum μsum δ' δ σ := by
-  rcases hnotation with
-    ⟨hω, hσ, hη, hδ, hδ', hμirr, hνirr, hμzero_nonprincipal,
-      hνzero_nonprincipal, hμind, hνind, hμsum, hνsum, hbaseS, hbaseT,
-      hμzeroDegree, hνzeroDegree⟩
-  refine ⟨section13_hypothesis_13_1_omegaNotationData_swap hω,
-    section13_theorem_3_2_map_statement_swap hσ, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro i j hi hj
-    exact hη j i hj hi
-  · intro j hj
-    exact hδ' j hj
-  · intro i hi
-    exact hδ i hi
-  · intro i j hi hj
-    exact hνirr j i hj hi
-  · intro i j hi hj
-    exact hμirr j i hj hi
-  · intro j hj0 hjq
-    exact hνzero_nonprincipal j hj0 hjq
-  · intro i hi0 hip
-    exact hμzero_nonprincipal i hi0 hip
-  · intro i j hi hj
-    exact hνind j i hj hi
-  · intro i j hi hj
-    exact hμind j i hj hi
-  · intro j hj
-    exact hνsum j hj
-  · intro i hi
-    exact hμsum i hi
-  · exact hbaseT
-  · exact hbaseS
-  · intro j k hj0 hjq hk0 hkq
-    exact hνzeroDegree j k hj0 hjq hk0 hkq
-  · intro i k hi0 hip hk0 hkp
-    exact hμzeroDegree i k hi0 hip hk0 hkp
-
 public theorem section13_hypothesis_13_1_characterNotationData_swap
     {G : Type u} [Group G] [Finite G]
     {Smax Tmax W W1 W2 : Subgroup G} {p q : ℕ}
@@ -1401,7 +1191,7 @@ public theorem section13_hypothesis_13_1_characterNotationData_swap
   rcases hnotation with ⟨ω, η, μ, ν, μsum, νsum, δ, δ', σ, hfor⟩
   exact ⟨(fun i j => ω j i), (fun i j => η j i), (fun i j => ν j i),
     (fun i j => μ j i), νsum, μsum, δ', δ, σ,
-    section13_hypothesis_13_1_characterNotationDataFor_swap hfor⟩
+    hypothesis_13_1_characterNotationDataFor_swap_local hfor⟩
 
 public theorem section13_hypothesis_13_1_dadeDifferenceDataFor_swap
     {G : Type u} [Group G] [Finite G]
@@ -1416,7 +1206,7 @@ public theorem section13_hypothesis_13_1_dadeDifferenceDataFor_swap
       hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
         (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
         (fun i j => μ j i) νsum μsum δ' δ σ :=
-    section13_hypothesis_13_1_characterNotationDataFor_swap hnotation
+    hypothesis_13_1_characterNotationDataFor_swap_local hnotation
   rcases h (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
       (fun i j => μ j i) νsum μsum δ' δ σ hnotationOrig with
     ⟨hS, hT⟩
@@ -1436,7 +1226,7 @@ public theorem section13_hypothesis_13_1_zeroBaseDegreeDataFor_swap
       hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
         (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
         (fun i j => μ j i) νsum μsum δ' δ σ :=
-    section13_hypothesis_13_1_characterNotationDataFor_swap hnotation
+    hypothesis_13_1_characterNotationDataFor_swap_local hnotation
   rcases h (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
       (fun i j => μ j i) νsum μsum δ' δ σ hnotationOrig with
     ⟨hS, hT⟩
@@ -1456,7 +1246,7 @@ public theorem section13_hypothesis_13_1_conjugateIndexDataFor_swap
       hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
         (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
         (fun i j => μ j i) νsum μsum δ' δ σ :=
-    section13_hypothesis_13_1_characterNotationDataFor_swap hnotation
+    hypothesis_13_1_characterNotationDataFor_swap_local hnotation
   rcases h (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
       (fun i j => μ j i) νsum μsum δ' δ σ hnotationOrig with
     ⟨hS, hT⟩
@@ -1481,7 +1271,7 @@ public theorem section13_hypothesis_13_1_conjugateBetaTauDataFor_swap
       hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
         (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
         (fun i j => μ j i) νsum μsum δ' δ σ :=
-    section13_hypothesis_13_1_characterNotationDataFor_swap hnotation
+    hypothesis_13_1_characterNotationDataFor_swap_local hnotation
   rcases h (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
       (fun i j => μ j i) νsum μsum δ' δ σ hnotationOrig with
     ⟨hS, hT⟩
@@ -1509,7 +1299,7 @@ public theorem section13_hypothesis_13_1_sourceData_swap
       hU_card, hV_card, hSfam, hTfam, hDadeS, hDadeT, hnotation,
       hDadeDiff, hZeroDegree, hConjIndex, hConjBetaTau, hChoice, hMin,
       hFourSixS, hFourSixT⟩
-  exact ⟨section13_theorem_8_8_source_case_b_data_swap hcase, hptypeT, hptypeS,
+  exact ⟨Section8.theorem_8_8_source_case_b_data_swap hcase, hptypeT, hptypeS,
     hq_card, hp_card, hD, hC, hd_card, hc_card, hV_card, hU_card, hTfam, hSfam,
     hDadeT, hDadeS, section13_hypothesis_13_1_characterNotationData_swap hnotation,
     section13_hypothesis_13_1_dadeDifferenceDataFor_swap hDadeDiff,
@@ -1657,27 +1447,6 @@ public theorem section13_one_le_normSq_one_of_signedIrreducible
   · simpa using hμ_bound
   · simpa using hμ_bound
 
-public theorem section13_scalarProduct_self_of_irreducibleCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  simpa using Section1.scalarProduct_representation_char_self ρ hρ
-
-public theorem section13_isClassFunction_of_signedIrreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.IsClassFunction χ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hμ with ⟨n, ρ, _hρ, rfl⟩
-  rcases hε with rfl | rfl
-  · intro x g
-    simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-  · intro x g
-    simpa [Pi.smul_apply, mul_assoc] using Representation.char_conj (ρ := ρ) g x
-
 public theorem section13_complementIn_of_normal_isComplement'
     {G : Type u} [Group G] [Finite G]
     {H K L : Subgroup G}
@@ -1720,7 +1489,7 @@ public theorem section13_complementIn_left_hallSubgroupOf_of_right_hallSubgroupO
     (H := K.subgroupOf H) ?_ ?_
   · intro p hpK
     have hcardK : Nat.card (K.subgroupOf H) = Nat.card K :=
-      natCard_subgroupOf_eq K H hKH
+      rankThree_card_subgroupOf_eq K H hKH
     rw [hcardK] at hpK
     exact hpK
   · intro p hpK hpidxK
@@ -1730,7 +1499,7 @@ public theorem section13_complementIn_left_hallSubgroupOf_of_right_hallSubgroupO
       hLHallSub.p_in_pi_of_p_dvd_card p hpLcard
     have hpKcard : p.val ∣ Nat.card (K.subgroupOf H) := by
       have hcardK : Nat.card (K.subgroupOf H) = Nat.card K :=
-        natCard_subgroupOf_eq K H hKH
+        rankThree_card_subgroupOf_eq K H hKH
       rw [hcardK]
       exact hpK
     have hpLidx : p.val ∣ (L.subgroupOf H).index := by
@@ -1770,7 +1539,7 @@ public theorem section13_complementIn_right_hallSubgroupOf_of_left_hallSubgroupO
     (H := L.subgroupOf H) ?_ ?_
   · intro p hpL
     have hcardL : Nat.card (L.subgroupOf H) = Nat.card L :=
-      natCard_subgroupOf_eq L H hLH
+      rankThree_card_subgroupOf_eq L H hLH
     change p.val ∣ Nat.card L
     exact hcardL ▸ hpL
   · intro p hpL hpidxL
@@ -1780,89 +1549,12 @@ public theorem section13_complementIn_right_hallSubgroupOf_of_left_hallSubgroupO
       hKHallSub.p_in_pi_of_p_dvd_card p hpKcard
     have hpLcard : p.val ∣ Nat.card (L.subgroupOf H) := by
       have hcardL : Nat.card (L.subgroupOf H) = Nat.card L :=
-        natCard_subgroupOf_eq L H hLH
+        rankThree_card_subgroupOf_eq L H hLH
       change p.val ∣ Nat.card L at hpL
       exact hcardL.symm ▸ hpL
     have hpKidx : p.val ∣ (K.subgroupOf H).index := by
       simpa [hcomp'.index_eq_card] using hpLcard
     exact (hKHallSub.p_in_pi_of_p_dvd_index p hpKidx) hpKπ
-
-public theorem section13_hallSubgroup_in_intermediate_of_hall_overgroup
-    {G : Type u} [Group G] [Finite G]
-    {H D M : Subgroup G}
-    (hHD : H ≤ D) (hDM : D ≤ M)
-    (hHallHM : IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf M)) :
-    IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf D) := by
-  classical
-  let Dsub : Subgroup M := D.subgroupOf M
-  have hHcardM : Nat.card (H.subgroupOf M) = Nat.card H :=
-    natCard_subgroupOf_eq H M (hHD.trans hDM)
-  have hHcardD : Nat.card (H.subgroupOf D) = Nat.card H :=
-    natCard_subgroupOf_eq H D hHD
-  have hHsub_le_Dsub : H.subgroupOf M ≤ Dsub := by
-    intro x hx
-    exact hHD hx
-  refine isHallSubgroup_of (G := D) (π := subgroupPrimeSet H)
-    (H := H.subgroupOf D) ?_ ?_
-  · intro p hp
-    have hpH : p.val ∣ Nat.card H := hHcardD ▸ hp
-    have hpHM : p.val ∣ Nat.card (H.subgroupOf M) := hHcardM.symm ▸ hpH
-    exact hHallHM.p_in_pi_of_p_dvd_card p hpHM
-  · intro p hpπ hpidx
-    have hrel_eq :
-        (H.subgroupOf D).index = (H.subgroupOf M).relIndex Dsub := by
-      have hsub :=
-        Subgroup.relIndex_subgroupOf (H := H) (K := D) (L := M) hDM
-      simpa [Dsub, Subgroup.relIndex] using hsub.symm
-    have hidx_dvd :
-        (H.subgroupOf D).index ∣ (H.subgroupOf M).index := by
-      have hrel_dvd :
-          (H.subgroupOf M).relIndex Dsub ∣ (H.subgroupOf M).index :=
-        Subgroup.relIndex_dvd_index_of_le hHsub_le_Dsub
-      simpa [hrel_eq] using hrel_dvd
-    exact (hHallHM.p_in_pi_of_p_dvd_index p (hpidx.trans hidx_dvd)) hpπ
-
-public theorem section13_hallSubgroup_in_overgroup_of_hall_intermediate
-    {G : Type u} [Group G] [Finite G]
-    {H D M : Subgroup G}
-    (hHD : H ≤ D) (hDM : D ≤ M)
-    (hHallHD : IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf D))
-    (hHallDM : IsHallSubgroup (subgroupPrimeSet D) (D.subgroupOf M)) :
-    IsHallSubgroup (subgroupPrimeSet H) (H.subgroupOf M) := by
-  classical
-  refine isHallSubgroup_of (G := M) (π := subgroupPrimeSet H)
-    (H := H.subgroupOf M) ?_ ?_
-  · intro p hp
-    have hcardM : Nat.card (H.subgroupOf M) = Nat.card H :=
-      natCard_subgroupOf_eq H M (hHD.trans hDM)
-    change p.val ∣ Nat.card H
-    exact hcardM ▸ hp
-  · intro p hpH hpidxM
-    let Dsub : Subgroup M := D.subgroupOf M
-    have hHsubM_le_Dsub : H.subgroupOf M ≤ Dsub := by
-      intro x hx
-      exact hHD hx
-    have hrel_eq : (H.subgroupOf M).relIndex Dsub = (H.subgroupOf D).index := by
-      have hsub :=
-        Subgroup.relIndex_subgroupOf (H := H) (K := D) (L := M) hDM
-      simpa [Dsub, Subgroup.relIndex] using hsub
-    have hidx_eq : (H.subgroupOf M).index =
-        (H.subgroupOf D).index * (D.subgroupOf M).index := by
-      calc
-        (H.subgroupOf M).index =
-            (H.subgroupOf M).relIndex Dsub * Dsub.index := by
-          exact (Subgroup.relIndex_mul_index hHsubM_le_Dsub).symm
-        _ = (H.subgroupOf D).index * (D.subgroupOf M).index := by
-          rw [hrel_eq]
-    have hpProd : p.val ∣ (H.subgroupOf D).index * (D.subgroupOf M).index := by
-      simpa [hidx_eq] using hpidxM
-    rcases (p.property.dvd_mul).mp hpProd with hpHD | hpDMidx
-    · exact (hHallHD.p_in_pi_of_p_dvd_index p hpHD) hpH
-    · have hpHcard : p.val ∣ Nat.card H := by
-        simpa [subgroupPrimeSet] using hpH
-      have hpD : p ∈ subgroupPrimeSet D :=
-        hpHcard.trans (Subgroup.card_dvd_of_le hHD)
-      exact (hHallDM.p_in_pi_of_p_dvd_index p hpDMidx) hpD
 
 public theorem section13_card_eq_mul_of_complementIn_normal
     {G : Type u} [Group G] [Finite G]
@@ -1888,7 +1580,7 @@ public theorem section13_mf_normalIn_ambientDerived_of_typeP
   rcases hMF with ⟨⟨hMFM, hMFNormalM, _hMFnil, _hMFHall⟩, _hmax⟩
   have hMFDer : MF ≤ ambientDerivedSubgroup M := hDercomp.1
   refine ⟨hMFDer, ?_⟩
-  have hDerM : ambientDerivedSubgroup M ≤ M := section12_ambientDerivedSubgroup_le
+  have hDerM : ambientDerivedSubgroup M ≤ M := section15_ambientDerived_le
   have hM_le_norm : M ≤ Subgroup.normalizer (MF : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMFM).1 hMFNormalM
   have hDer_le_norm : ambientDerivedSubgroup M ≤ Subgroup.normalizer (MF : Set G) :=
@@ -1999,21 +1691,6 @@ public theorem section13_normSq_one_eq_of_degree_nat_mul
   rw [Complex.normSq_mul, Complex.normSq_natCast, Complex.normSq_natCast]
   norm_num [Nat.cast_mul]
   ring
-
-public theorem section13_natCard_puncturedSubgroupSet
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) :
-    Nat.card (Section7.puncturedSubgroupSet H) = Nat.card H - 1 := by
-  classical
-  let e : Section7.puncturedSubgroupSet H ≃ {h : H // h ≠ 1} :=
-    { toFun := fun x => ⟨⟨x.1, x.2.1⟩, by simpa using x.2.2⟩
-      invFun := fun h => ⟨h.1.1, h.1.2, by simpa using h.2⟩
-      left_inv := by intro x; rfl
-      right_inv := by intro h; rfl }
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  rw [Fintype.card_congr e]
-  rw [Fintype.card_subtype_compl (fun h : H => h = 1)]
-  simp
 
 public theorem section13_real_geom_quotient_cast
     {p q : ℕ} (hq1 : 1 < q) :

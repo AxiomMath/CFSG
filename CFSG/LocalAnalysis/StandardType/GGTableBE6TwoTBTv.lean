@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeALabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesSplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -34,7 +38,7 @@ theorem not_isTransvection_of_sylow
   classical
   intro htv
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut R) := TableBSymp.finite_mulAut (R := R)
+  have : Finite (MulAut R) := finite_mulAut_82 (G := R)
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) := by
     rw [injective_iff_map_eq_one]
     intro g hg
@@ -98,7 +102,7 @@ theorem not_isTransvection_of_sylow
     exact ExcFrames.isElemAbelian_comap_frame _ hinj hA
   have hcardE₀ : Nat.card E₀ = Nat.card Eh := by
     rw [hE₀]
-    exact ExcFrames.card_comap_of_le_range _ hinj hEhle
+    exact ktw_card_comap _ hinj hEhle
   have hE₀mem : ∀ r : R, r ∈ E₀ ↔ MulAut.conj r ∈ Eh := fun r => by
     rw [hE₀]
     rfl
@@ -115,7 +119,7 @@ theorem not_isTransvection_of_sylow
     refine ⟨e, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, OneMemClass.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hs3, one_zpow]
-  have hE₀P : IsPGroup 3 E₀ := TableB.isPGroup_of_isElemAbelian hE₀A
+  have hE₀P : IsPGroup 3 E₀ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE₀A
   have hsN : Subgroup.zpowers s ≤ Subgroup.normalizer (E₀ : Set R) := by
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_normalizer_iff.mpr hsE
@@ -342,7 +346,7 @@ theorem mem_inn_adjoint_E6_two (hK : Nat.card K = 2) {x : MulAut (adjointGroup .
     (x := (MulAut.congr (TableBExc.recipeEquiv .E6 K)).symm x) (k := k) (by
       rw [← map_pow, hx, map_one])
   refine ⟨TableBExc.recipeEquiv .E6 K w, ?_⟩
-  rw [← congr_conj, hw]
+  rw [← congr_conj', hw]
   exact (MulAut.congr (TableBExc.recipeEquiv .E6 K)).apply_symm_apply x
 
 theorem ggNoTransvectionTorus_adjoint_E6_two (hK : Nat.card K = 2)

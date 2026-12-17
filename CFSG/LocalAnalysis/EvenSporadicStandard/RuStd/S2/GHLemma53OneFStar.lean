@@ -77,7 +77,7 @@ theorem nonempty_fStar_equiv_U43_of_mulEquiv_U43Ext
     apply Subgroup.normal_of_index_eq_two
     exact Fin76b.U16.index_P_U43Ext
   have eP' : ↥P' ≃* U43 :=
-    (Subgroup.subgroupOfEquivOfLe Fin76b.U16.P_le_U43Ext).trans
+    (Subgroup.subgroupOfEquivOfLe Fin76b.TS8J.P_le_U43Ext).trans
       CFSG.EvenSporadicStandard.M24Std.CU43.psiEquiv.symm
   have hP'q : CFSG.IsQuasisimple ↥P' := by
     have hns := Close.u43_nonabSimple eP'
@@ -95,10 +95,10 @@ theorem nonempty_fStar_equiv_U43_of_mulEquiv_U43Ext
     have hcomm : ∀ p ∈ CFSG.EvenSporadicStandard.M24Std.CU43.P,
         (x : Equiv.Perm (Fin 820)) * p = p * (x : Equiv.Perm (Fin 820)) := by
       intro p hp
-      have hmem : (⟨p, Fin76b.U16.P_le_U43Ext hp⟩ : ↥Fin76b.U43Ext) ∈ P' := by
+      have hmem : (⟨p, Fin76b.TS8J.P_le_U43Ext hp⟩ : ↥Fin76b.U43Ext) ∈ P' := by
         rw [Subgroup.mem_subgroupOf]; exact hp
       exact congrArg Subtype.val
-        (Subgroup.mem_centralizer_iff.1 hx ⟨p, Fin76b.U16.P_le_U43Ext hp⟩ hmem).symm
+        (Subgroup.mem_centralizer_iff.1 hx ⟨p, Fin76b.TS8J.P_le_U43Ext hp⟩ hmem).symm
     have hx1 : x = 1 :=
       Subtype.ext (CFSG.EvenSporadicStandard.M24Std.CU43.inj_of_comm hxR hcomm)
     rw [hx1, mem_bot]

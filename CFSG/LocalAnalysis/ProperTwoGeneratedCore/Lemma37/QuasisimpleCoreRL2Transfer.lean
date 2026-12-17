@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A1cTransfer
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,22 +19,6 @@ theorem relIndex_eq_two_of_mul_mem {H K : Subgroup G} {g : G} (hgH : g ∈ H) (h
   · exact Or.inr ⟨hbK, fun h => hgK (by simpa using K.mul_mem (K.inv_mem hbK) h)⟩
   · exact Or.inl ⟨hcos b hb hbK, hbK⟩
 
-theorem mul_mem_iff_of_relIndex_eq_two {H K : Subgroup G} (hK : K.relIndex H = 2) {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : a * b ∈ K ↔ (a ∈ K ↔ b ∈ K) := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := K.subgroupOf H) hK (a := ⟨a, ha⟩)
-    (b := ⟨b, hb⟩)
-  simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] using h
-
-theorem commutator_le_of_relIndex_eq_two {H K : Subgroup G} (hK : K.relIndex H = 2) :
-    ⁅H, H⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def,
-    mul_mem_iff_of_relIndex_eq_two hK (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb),
-    mul_mem_iff_of_relIndex_eq_two hK (H.mul_mem ha hb) (H.inv_mem ha),
-    mul_mem_iff_of_relIndex_eq_two hK ha hb, K.inv_mem_iff, K.inv_mem_iff]
-  tauto
-
 theorem not_mem_commutator_of_relIndex_eq_two [Finite G] {H K : Subgroup G}
     (hindex : Nat.Coprime 2 H.index) (hKH : K ≤ H) (hK : K.relIndex H = 2) {g : G}
     (hgH : g ∈ H) (hgK : g ∉ K) (hgp : ∃ n : ℕ, g ^ 2 ^ n = 1)
@@ -40,9 +26,9 @@ theorem not_mem_commutator_of_relIndex_eq_two [Finite G] {H K : Subgroup G}
     g ∉ commutator G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.Quasithin.generalized_thompson_transfer_one hindex
-    ⟨hKH, Subgroup.normal_of_index_eq_two hK⟩ (commutator_le_of_relIndex_eq_two hK) hgH hgK hgp
+    ⟨hKH, Subgroup.normal_of_index_eq_two hK⟩ (commutator_le_of_relIndex_two hK) hgH hgK hgp
     fun m a ha => ?_
-  rw [mul_mem_iff_of_relIndex_eq_two hK (H.inv_mem (H.zpow_mem hgH m)) ha, K.inv_mem_iff]
+  rw [CGT.PushingUpLit.SolKNA.mul_mem_iff_of_relIndex_two hK (H.inv_mem (H.zpow_mem hgH m)) ha, K.inv_mem_iff]
   exact hcond m a ha
 
 theorem false_of_relIndex_eq_two [Finite G] (hperf : Group.IsPerfect G) (S : Sylow 2 G)

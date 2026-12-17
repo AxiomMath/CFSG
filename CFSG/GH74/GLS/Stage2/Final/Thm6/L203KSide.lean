@@ -9,6 +9,8 @@ public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 import CFSG.GH74.GLS.Stage2.Local.P34S5Clo
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.FeitThompson.OddOrderTheorem_5
 
 public section
 
@@ -77,27 +79,10 @@ theorem KXb_equiv [Finite G] (t : G) :
     QuotientGroup.quotientMulEquivOfEq (OX_subgroupOf_eq t)
   have hle : KX t ≤ KX t := le_rfl
   let ι : ↥(KX t) ≃* ↥(Jx t) :=
-    Subgroup.subgroupOfEquivOfLe (P34.Jx_le_centralizer t : Jx t ≤ centralizer ({t} : Set G))
+    Subgroup.subgroupOfEquivOfLe (Prop28.Jx_le_cen t : Jx t ≤ centralizer ({t} : Set G))
   let e₃ : (↥(KX t) ⧸ pPrimeCore 2 ↥(KX t)) ≃* (↥(Jx t) ⧸ pPrimeCore 2 ↥(Jx t)) :=
     QuotientGroup.congr (pPrimeCore 2 ↥(KX t)) (pPrimeCore 2 ↥(Jx t)) ι (pPrimeCore_map_iso 2 ι)
   exact ⟨e₁'.trans (e₂.trans e₃)⟩
-
-theorem isSolvable_of_hasNormal2Compl [Finite G] {Y : Subgroup G} (h : HasNormal2Compl Y) :
-    Group.IsSolvable ↥Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨N, hNY, hNn, hNodd, a, ha⟩ := h
-  have h1 : Group.IsSolvable ↥(N.subgroupOf Y) := by
-    apply CFSG.FeitThompson.isSolvable_of_odd_natCard _
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNY).toEquiv]
-    exact hNodd
-  have hp : IsPGroup 2 (↥Y ⧸ N.subgroupOf Y) := by
-    rw [IsPGroup.iff_card]
-    exact ⟨a, by rw [← Subgroup.index, ha]⟩
-  have h2 : Group.IsSolvable (↥Y ⧸ N.subgroupOf Y) := by
-    have := hp.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_ker_le_range (N.subgroupOf Y).subtype (QuotientGroup.mk' (N.subgroupOf Y))
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 abbrev Ctil (t : G) : Subgroup ↥(centralizer ({t} : Set G)) :=
   (Subgroup.centralizer (((KX t).map (QuotientGroup.mk' (OX t)) : Subgroup _) : Set _)).comap
@@ -113,7 +98,7 @@ theorem Ctil_le [Finite G] (t : G) :
   have hxJ : (x : G) ∈ normalizer ((Jx t : Subgroup G) : Set G) :=
     CFSG.GH74.GLS.Stage2.Local.P27.S45.mem_normalizer_Jx x.2
   refine ⟨x.2, hxJ, TwoThin.mem_normalizer_pPrimeCoreOf hxJ, fun k hk => ?_⟩
-  have hkc : k ∈ centralizer ({t} : Set G) := P34.Jx_le_centralizer t hk
+  have hkc : k ∈ centralizer ({t} : Set G) := Prop28.Jx_le_cen t hk
   set kX : ↥(centralizer ({t} : Set G)) := ⟨k, hkc⟩ with hkX
   have hkK : kX ∈ KX t := Subgroup.mem_subgroupOf.2 hk
   have hKn := KX_normal t
@@ -132,7 +117,7 @@ theorem Ctil_le [Finite G] (t : G) :
     rw [← OX_subgroupOf_eq t]
     exact Subgroup.mem_subgroupOf.2 hcO
   let ι : ↥(KX t) ≃* ↥(Jx t) :=
-    Subgroup.subgroupOfEquivOfLe (P34.Jx_le_centralizer t : Jx t ≤ centralizer ({t} : Set G))
+    Subgroup.subgroupOfEquivOfLe (Prop28.Jx_le_cen t : Jx t ≤ centralizer ({t} : Set G))
   have hc1 : ι ⟨⁅kX, x⁆, hcK⟩ ∈ pPrimeCore 2 ↥(Jx t) := by
     rw [← pPrimeCore_map_iso 2 ι]
     exact Subgroup.mem_map_of_mem _ hc0
@@ -227,7 +212,7 @@ theorem KXb_simple_outer [Finite G] {t : G} {q : ℕ} (hq : 3 < q)
   · have hs : IsSimpleGroup (↥(Jx t) ⧸ pPrimeCore 2 ↥(Jx t)) := Prop28.isSimpleGroup_of_isL2 hq2 hL2
     have ho := outer_solvable_of_isL2 hq2 hL2
     exact ⟨(e.isSimpleGroup_congr).2 hs, solvable_of_equiv e.symm⟩
-  · have hs : IsSimpleGroup (↥(Jx t) ⧸ pPrimeCore 2 ↥(Jx t)) := Prop28.isSimpleGroup_of_A7 (by
+  · have hs : IsSimpleGroup (↥(Jx t) ⧸ pPrimeCore 2 ↥(Jx t)) := isSimpleGroup_of_A7 (by
       obtain ⟨f⟩ := hA7
       subst hq5
       exact ⟨f⟩)

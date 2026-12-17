@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi24Rank
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -32,29 +33,15 @@ theorem card_center_centralizer_of_cover {G J : Type} [Group G] [Group J] {ζ : 
     exact (hker ⟨z, hzD⟩).1 hc
   rw [← Subgroup.card_subtype H (Subgroup.center H), hmap, Nat.card_zpowers]
 
-private theorem isElemAbelian_map_hom {X Y : Type} [Group X] [Group Y] {p : ℕ} (f : X →* Y)
-    {E : Subgroup X} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, hx, rfl⟩ := a
-    obtain ⟨_, y, hy, rfl⟩ := b
-    show f x * f y = f y * f x
-    have := hE.1
-    have := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
-    simp only [Subgroup.coe_mul] at this
-    rw [← map_mul, ← map_mul, this]
-  · rintro _ ⟨x, hx, rfl⟩
-    show f x ^ p = 1
-    rw [← map_pow, hE.2 x hx, map_one]
-
 
 theorem exists_elemAbelian_of_fi24Cover {G : Type} [Group G] [Finite G] (H : Subgroup G)
     (hZ : Nat.card (Subgroup.center H) = 3)
     (f : H ⧸ Subgroup.center H ≃* CFSG.Blueprint.NativeSporadic.Fi24prime) :
     ∃ E : Subgroup G, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 7 := by
-  obtain ⟨c⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Fi24Prime
+  obtain ⟨c⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Fi24Prime
   obtain ⟨F, hF, hFc⟩ := i1017FiTwoFourCoverRank_holds H
     ⟨TauCeti.CFSGIndex.sporadic .Fi24Prime, rfl, ⟨f.trans c⟩⟩ hZ
-  exact ⟨F.map H.subtype, isElemAbelian_map_hom H.subtype hF, by rw [Subgroup.card_subtype, hFc]⟩
+  exact ⟨F.map H.subtype, S9.l94t_isElemAbelian_map H.subtype hF, by rw [Subgroup.card_subtype, hFc]⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.H1017
 

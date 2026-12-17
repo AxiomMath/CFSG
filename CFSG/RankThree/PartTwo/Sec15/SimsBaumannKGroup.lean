@@ -4,14 +4,15 @@ public import CFSG.GH74.GLS.IVK.Lifted.SL2KGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.SimsBaumann
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.GH74.GLS
-open CFSG.GH74.GLS.IVK.Lifted (not_isSolvable_of_simple_nonabelian injective_of_surjective_simple
-  isSolvable_of_card_two_three psl2_subgroup_dichotomy)
+open CFSG.GH74.GLS.IVK.Lifted (psl2_subgroup_dichotomy)
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X]
@@ -25,7 +26,7 @@ private theorem sbkgrp_ker_le {K S : Type} [Group K] [Group S] [IsSimpleGroup S]
   · exfalso
     have hsurj : Function.Surjective (φ.comp N.subtype) := by
       rw [← MonoidHom.range_eq_top, MonoidHom.range_comp, Subgroup.range_subtype, h]
-    exact not_isSolvable_of_simple_nonabelian hab (Group.isSolvable_of_surjective hsurj)
+    exact mcl_not_solvable_of_simple hab (Group.isSolvable_of_surjective hsurj)
 
 private theorem sbkgrp_isSolvable_of_ker_le {G H S : Type} [Group G] [Group H] [Group S]
     (g : G →* H) (φ : G →* S) (hφ : Function.Surjective φ) (h : g.ker ≤ φ.ker)
@@ -69,7 +70,7 @@ private theorem sbkgrp_isKGroup_of_normal {G : Type} [Group G] (N : Subgroup G) 
     have hle : g.ker ≤ φ.ker := fun x hx => by
       have hxT : x ∈ T := (QuotientGroup.eq_one_iff (x : G)).mp (MonoidHom.mem_ker.mp hx)
       exact (Subgroup.map_eq_bot_iff _).mp h hxT
-    exact not_isSolvable_of_simple_nonabelian hnonab (sbkgrp_isSolvable_of_ker_le g φ hφ hle)
+    exact mcl_not_solvable_of_simple hnonab (sbkgrp_isSolvable_of_ker_le g φ hφ hle)
   · let j : ↥T →* ↥N := (K.subtype.comp T.subtype).codRestrict N fun x => x.2
     have hj : Function.Injective j := fun a b hab =>
       Subtype.ext (Subtype.ext (congrArg (fun z : N => (z : G)) hab))
@@ -92,11 +93,11 @@ private theorem sbkgrp_catalog_of_quotient_psl2 {m : ℕ} (hm : m ≠ 0) {S : Ty
   by_cases h1 : m = 1
   · exfalso
     subst h1
-    apply not_isSolvable_of_simple_nonabelian hab
+    apply mcl_not_solvable_of_simple hab
     have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 2 ^ 1 * 3 ^ 1 := by
       rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hcard]
       norm_num
-    have hsl := isSolvable_of_card_two_three hc
+    have hsl := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hc
     have hpsl : Group.IsSolvable (PSL(2, GaloisField 2 1)) :=
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective
         (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1))))
@@ -107,7 +108,7 @@ private theorem sbkgrp_catalog_of_quotient_psl2 {m : ℕ} (hm : m ≠ 0) {S : Ty
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) h2
     have hsimple : IsSimpleGroup (PSL(2, GaloisField 2 m)) :=
       Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [hcard]; exact h4)
-    have hinj := injective_of_surjective_simple σ hσ
+    have hinj := injective_of_simple σ hσ
     let e : PSL(2, GaloisField 2 m) ≃* S := MulEquiv.ofBijective σ ⟨hinj, hσ⟩
     have : Finite S := Finite.of_surjective σ hσ
     exact CFSG.QuasithinUnique.inCatalog_of_mulEquiv_psl_two_galoisField_two h2 e.symm
@@ -121,11 +122,11 @@ private theorem sbkgrp_catalog_of_subgroup_quotient {n : ℕ}
     rw [h0] at hm
     exact zero_dvd_iff.1 hm)
   rcases psl2_subgroup_dichotomy hF Hb with hsolv | hA5 | ⟨m, hm, hPSL⟩ | ⟨m, hm, hPGL⟩
-  · exact absurd (Group.isSolvable_of_surjective hρ) (not_isSolvable_of_simple_nonabelian hab)
+  · exact absurd (Group.isSolvable_of_surjective hρ) (mcl_not_solvable_of_simple hab)
   · obtain ⟨e⟩ := hA5
     have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     have hs : Function.Surjective (ρ.comp e.symm.toMonoidHom) := hρ.comp e.symm.surjective
-    have hinj := injective_of_surjective_simple (ρ.comp e.symm.toMonoidHom) hs
+    have hinj := injective_of_simple (ρ.comp e.symm.toMonoidHom) hs
     exact ⟨.alternating 5 le_rfl,
       ⟨(MulEquiv.ofBijective (ρ.comp e.symm.toMonoidHom) ⟨hinj, hs⟩).symm⟩⟩
   · obtain ⟨e⟩ := hPSL
@@ -159,15 +160,6 @@ private instance sbkgrp_normal_oResidual (Y : Type) [Group Y] : (oResidual 2 Y).
     show Nat.Coprime (orderOf (MulAut.conj g x)) 2
     rwa [MulEquiv.orderOf_eq]
   exact key ⟨n, hn, rfl⟩
-
-private theorem sbkgrp_exists_pow_mem_oResidual {Y : Type} [Group Y] [Finite Y] (x : Y) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ oResidual 2 Y := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  refine ⟨k, Subgroup.subset_closure ?_⟩
-  show Nat.Coprime (orderOf (x ^ 2 ^ k)) 2
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hn⟩, hn,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm.coprime_two_right
 
 private theorem sbkgrp_isSolvable_quotient {Y : Type} [Group Y] [Finite Y] :
     Group.IsSolvable (Y ⧸ oResidual 2 Y) := by

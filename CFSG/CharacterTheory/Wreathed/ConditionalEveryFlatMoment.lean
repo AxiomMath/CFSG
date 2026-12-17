@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalEveryFlatPrincipal
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatTwistedBases
 public import CFSG.CharacterTheory.Wreathed.ConditionalExactOrderPrincipal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem flat_cubic_moment
     η hη hord
   have hext₀ := hall₀ 1 ⟨fun v z _ => by rw [hθ₀1]; rfl, fun v _ => rfl, fun c c' _ _ => rfl⟩
   have hxorder := CompatibleFamilies.orderOf_x S e hn
-  have hxp := involution_zpowers_isPGroup _ hxorder
+  have hxp := zpowers_involution_pgroup _ hxorder
   have hxu : wreathModelHom S e (Original.x (2 ^ n)) ∈
       Subgroup.zpowers (wreathModelHom S e (Original.x (2 ^ n))) := Subgroup.mem_zpowers _
   obtain ⟨basisN⟩ := finiteIrreducibleCharacterBasis_exists (G := Subgroup.centralizer

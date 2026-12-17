@@ -6,6 +6,8 @@ public import CFSG.RankThree.S4Free.Stellmacher25
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NatRank
 public import CFSG.Quasithin.Background.D2Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -66,7 +68,7 @@ theorem s16h_e3_fix_le_four {W : Type} [CommGroup W] [Finite W]
         (Multiplicative.toAdd (β' (⟨(w : W), (Subgroup.mem_inf.1 w.2).1⟩ : ↥J))) =
       Multiplicative.toAdd (β' (⟨(w : W), (Subgroup.mem_inf.1 w.2).1⟩ : ↥J)) := by
     intro w
-    have hwfix : x (w : W) = w := (mem_fixV_zpowers x (w : W)).1 (Subgroup.mem_inf.1 w.2).2
+    have hwfix : x (w : W) = w := (ASVolI.ChH.mem_fixV_zpowers x (w : W)).1 (Subgroup.mem_inf.1 w.2).2
     have hmem : ((π γ' : ↥L) : MulAut W) (w : W) ∈ J := by
       rw [hγ']
       exact hwfix.symm ▸ (Subgroup.mem_inf.1 w.2).1
@@ -154,29 +156,12 @@ section Rank
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-theorem s16h_e3_card_isAlt_five {X : Type} [Group X] (h : IsAlt X 5) : Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-  norm_num
-
-theorem s16h_e3_isSimpleGroup_of_isAlt {X : Type} [Group X] (h : IsAlt X 5) :
-    IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact e.isSimpleGroup
-
 omit [Finite W] in
 theorem s16h_e3_card_commSub_mul {A : Subgroup W} {x : MulAut W} (hx : x ∈ stabSub A) :
     Nat.card ↥(commSub A (Subgroup.zpowers x)) *
       Nat.card ↥(A ⊓ fixV (Subgroup.zpowers x)) = Nat.card ↥A := by
   rw [CFSG.RankThree.S4Free.Stell.commSub_zpowers_eq_map_commMulHom hx]
   exact CFSG.RankThree.S4Free.Stell.card_map_commMulHom_mul x A
-
-theorem s16h_e3_card_sup_of_inf_eq_bot {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hc := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B
-    (fun a _ b _ => mul_comm a b)).1
-  simpa [h] using hc
 
 omit [Finite W] in
 theorem s16h_e3_commSub_sup {A B : Subgroup W} {X : Subgroup (MulAut W)} :
@@ -222,7 +207,7 @@ theorem s16h_e3_four_le_card_commSub_natural {L : Subgroup (MulAut W)} {J : Subg
   have hJ0 := hJ
   obtain ⟨π, hπ⟩ := hJ
   have hLstab : L ≤ stabSub J :=
-    CFSG.RankThree.S4Free.Stell.le_stabSub_of_forall_apply_mem
+    Quasithin.le_stabSub_of_forall
       (fun y hy u hu => hπ.2.2.2.1 ⟨y, hy⟩ u hu)
   have hcard := s16h_e3_card_commSub_mul (A := J) (hLstab hxL)
   have hJcard : Nat.card ↥J = 16 := by
@@ -262,17 +247,6 @@ theorem s16h_e3_indep_pair {I : Fin 3 → Subgroup W}
   calc I i ⊓ I j ≤ I i ⊓ (⊥ ⊔ ⨆ (k : Fin 3) (_ : k ≠ i), I k) :=
         inf_le_inf_left _ (le_sup_of_le_right (le_iSup₂_of_le j (Ne.symm hij) le_rfl))
     _ ≤ ⊥ := hind i
-
-omit [Finite W] in
-theorem s16h_e3_iSup_ne_zero (I : Fin 3 → Subgroup W) :
-    (⨆ (j : Fin 3) (_ : j ≠ 0), I j) = I 1 ⊔ I 2 := by
-  refine le_antisymm (iSup₂_le fun j hj => ?_)
-    (sup_le (le_iSup₂_of_le 1 (by decide) le_rfl)
-      (le_iSup₂_of_le 2 (by decide) le_rfl))
-  fin_cases j
-  · exact absurd rfl hj
-  · exact le_sup_left
-  · exact le_sup_right
 
 omit [Finite W] in
 theorem s16h_e3_iSup_ne_one (I : Fin 3 → Subgroup W) :
@@ -324,7 +298,7 @@ theorem s16h_e3_commSub_sum_three_ge {L : Subgroup (MulAut W)} {U : Subgroup W}
   have hle : ∀ i, commSub (I i) (Subgroup.zpowers x) ≤ I i := by
     intro i
     exact s16h_e3_commSub_zpowers_le_of_stab
-      ((CFSG.RankThree.S4Free.Stell.le_stabSub_of_forall_apply_mem
+      ((Quasithin.le_stabSub_of_forall
         (fun y hy u hu => hinv i y hy u hu)) hxL)
   have h2 : ∀ (i j : Fin 3), i ≠ j →
       commSub (I i) (Subgroup.zpowers x) ⊓ commSub (I j) (Subgroup.zpowers x) = ⊥ := by
@@ -391,11 +365,11 @@ theorem s16h_e3_invariant_ge_eight {L : Subgroup (MulAut W)} {U S : Subgroup W}
       one_smul := hact_one
       mul_smul := hact_mul }
   let ψ : ↥L →* Equiv.Perm ↥S := MulAction.toPermHom ↥L ↥S
-  have : IsSimpleGroup ↥L := s16h_e3_isSimpleGroup_of_isAlt hL
+  have : IsSimpleGroup ↥L := S19.nineteen_seven_case_one_isSimpleGroup_of_isAlt hL
   have hker : ψ.ker = ⊥ ∨ ψ.ker = ⊤ := IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker
   rcases hker with hk | hk
   · have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).mp hk
-    have hLcard : Nat.card ↥L = 60 := s16h_e3_card_isAlt_five hL
+    have hLcard : Nat.card ↥L = 60 := s15_Three_card_alt_five hL
     have hMA : Nat.card (Equiv.Perm ↥S) ≤ 24 := by
       rw [Nat.card_perm]
       calc Nat.factorial (Nat.card ↥S) ≤ Nat.factorial 4 := Nat.factorial_le hSle4

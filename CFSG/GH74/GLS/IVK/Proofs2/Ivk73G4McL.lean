@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.GHInvQuasi
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.GH74.Generic.S45.LSporWit
 public import CFSG.Sporadic.SmallOddCore.McLLocal
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
 
 public section
 
@@ -19,21 +20,10 @@ theorem mclCt_perfect :
     ⁅mclCt, mclCt⁆ = mclCt := by
   obtain ⟨r, hr, hr0, hgens⟩ : ∃ r ∈ mclRows, r.centOrder = 40320 ∧
       r.centGens = [mclCentTbl 5, mclCentTbl 6] := ⟨_, List.mem_cons_self, rfl, rfl⟩
-  have hw := perfWit_of_all perfWit_mcl_2A r hr hr0
+  have hw := perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.mclIn r hr hr0
   have hspec := (perfWitOK_spec (by norm_num) hw).1
   rw [hgens] at hspec
   rwa [(mclT0_facts).2.2.1] at hspec
-
-theorem mclRho_ker_le_center :
-    mclRho.ker ≤ center mclCt := by
-  obtain ⟨-, hker⟩ := mclRho_range
-  have hz : zpowers (⟨mclT0, mclT0_mem_Ct⟩ : mclCt) = mclRho.ker := by
-    apply Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr mclT0_mem_ker)
-    rw [hker, Nat.card_zpowers, Subgroup.orderOf_mk, mclT0_facts.2.1]
-  rw [← hz, zpowers_le, mem_center_iff]
-  intro g
-  apply Subtype.ext
-  exact mem_centralizer_singleton_iff.1 (mem_inf.1 g.2).2
 
 theorem mclCt_isComponent_top
     {K : Subgroup mclCt} (hK : CFSG.IsComponent K) : K = ⊤ := by

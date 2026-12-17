@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrbit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -9,24 +11,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise commutatorElement
-
-theorem even_card_of_isQuasisimple' {K : Type*} [Group K] [Finite K] (hK : IsQuasisimple K) :
-    Even (Nat.card K) := by
-  obtain ⟨-, hs, hnab⟩ := hK
-  have heven := (SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (center K)
-  rw [hk]
-  exact heven.mul_right k
-
-theorem eq_of_mem_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {a y : G}
-    (ha : orderOf a = 2) (hy : y ∈ zpowers a) (hy1 : y ≠ 1) : y = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, ← ha, pow_orderOf_eq_one]
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · exfalso
-    apply hy1
-    rw [show m + m = 2 * m by ring, zpow_mul, ha2, one_zpow]
-  · rw [zpow_add_one, zpow_mul, ha2, one_zpow, one_mul]
 
 theorem iSup_subgroupOf_eq {G : Type*} [Group G] {ι : Sort*} {X : Subgroup G} {Y : ι → Subgroup G}
     (hY : ∀ i, Y i ≤ X) : (⨆ i, Y i).subgroupOf X = ⨆ i, (Y i).subgroupOf X := by
@@ -69,7 +53,7 @@ theorem centralizer_P_eq (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
       rw [mul_left_cancel this, mul_inv_cancel_right]
     have hb1 : b = 1 := by
       have hbB' : b ∈ conjugate h.B h.x := by
-        rw [mem_conjugate_iff, hbx]
+        rw [SolAltLit.mem_conjugate_iff_conj, hbx]
         exact hb
       exact mem_bot.mp (h.inf_conjugate_x ▸ mem_inf.mpr ⟨hb, hbB'⟩)
     rw [hb1, mul_one]
@@ -139,7 +123,7 @@ theorem conj_mem_orbit {L : Subgroup H} {m y : H} (hm : m ∈ h.N0)
     rw [Subgroup.map_iSup]
     refine iSup_le fun hn => ?_
     have : (conjugate L n).map (MulAut.conj m⁻¹).toMonoidHom = conjugate L (n * m) := by
-      rw [← conjugate_conjugate]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       rfl
     rw [this]
     exact le_iSup₂_of_le (n * m) (mul_mem hn hm) le_rfl
@@ -157,13 +141,13 @@ theorem a_mem_orbit (hP : h.P ⊓ centralizer (h.S : Set H) = zpowers h.a) {L : 
     obtain ⟨h1, h2, h3⟩ := h.conjugate_facts hL hLp hLJ hn
     exact h.le_coreActionKernel_of_ne h1 h2 h3
   have hLM : L ≤ M := by
-    have : conjugate L 1 = L := conjugate_one L
+    have : conjugate L 1 = L := LiteratureLocal.conjugate_one' L
     rw [← this]
     exact le_iSup₂_of_le (1 : H) (one_mem _) le_rfl
   have hLq : IsQuasisimple (OddBar L) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L _ hL).1 hLp).2.2
   have hLeven : Even (Nat.card L) := by
-    have h1 := even_card_of_isQuasisimple' hLq
+    have h1 := GH74.GLS.Prop27.even_card_of_quasisimple hLq
     obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (pPrimeCore 2 ↥L)
     rw [hk]
     exact h1.mul_right k
@@ -176,7 +160,7 @@ theorem a_mem_orbit (hP : h.P ⊓ centralizer (h.S : Set H) = zpowers h.a) {L : 
   obtain ⟨m, hm, hmS⟩ := exists_conjugate_le_of_sylow h.S_sylow (zpowers_le.mpr htN0) h2t
   set t' := m⁻¹ * (t : H) * m with ht'
   have ht'S : t' ∈ h.S := hmS (by
-    rw [mem_conjugate_iff, show m * (m⁻¹ * (t : H) * m) * m⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show m * (m⁻¹ * (t : H) * m) * m⁻¹ = t by group]
     exact mem_zpowers _)
   have ht'M : t' ∈ M := h.conj_mem_orbit hm (hLM t.2)
   have ht'1 : t' ≠ 1 := by
@@ -211,7 +195,7 @@ theorem a_mem_orbit (hP : h.P ⊓ centralizer (h.S : Set H) = zpowers h.a) {L : 
     exact congrArg Subtype.val this
   rw [hP] at huP
   have hu1' : ((u : h.S) : H) ≠ 1 := fun he => hu1 (Subtype.ext (Subtype.ext he))
-  have := eq_of_mem_zpowers_of_orderOf_eq_two h.orderOf_a huP hu1'
+  have := eq_of_mem_zpowers_of_ne_one h.orderOf_a huP hu1'
   rw [← this]
   exact huM
 
@@ -260,7 +244,7 @@ theorem a_not_mem_orbit_of_center_eq_bot {L : Subgroup H}
       have h3 : y⁻¹ * ((z : X) : H)⁻¹ * y * (z : X) ∈ conjugate L n :=
         mul_mem (mul_mem (mul_mem (inv_mem hy) (inv_mem hzL)) hy) hzL
       exact inf_oddCore_le (hconj n hn).1 (mem_inf.mpr ⟨h3, hcomm y hy⟩)
-    have hzO := oddCore_le_of_isPComponent (hconj n hn).1 (hconj n hn).2
+    have hzO := SolMax.pPrimeCore_le_of_isPComponent (hconj n hn).1 (hconj n hn).2
       (inf_coreActionKernel_le_of_center_eq_bot (center_oddBar_conjugate hZ n) hzK)
     obtain ⟨o, ho, hoe⟩ := mem_map.mp hzO
     have hzo : z = o := Subtype.ext hoe.symm
@@ -333,8 +317,8 @@ theorem centralizer_le_normalizer_J (hB1 : ConjFixStatement) (hB6 : SylowKernelS
     apply hgN
     have := congrArg (fun Y => conjugate Y g) he
     simp only [show ∀ Y : Subgroup H, conjugate (conjugate Y g⁻¹) g = Y from fun Y => by
-      rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]] at this
-    exact mem_normalizer_of_conjugate_eq this.symm
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']] at this
+    exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq this.symm
   obtain ⟨h1, h2⟩ := isPComponent_conjugate_centralizer_singleton h.J_le h.isPComponent_J
     (inv_mem hg)
   exact h.center_ne_bot_of_ne hB1 hCF23 hCFc h1 h2 hne

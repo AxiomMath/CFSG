@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchDValueDataProjectiv
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialLocal
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -205,19 +206,6 @@ theorem exists_fixed_of_cyclic_dvd {X : Subgroup (Equiv.Perm (Omega K))}
   rw [← hk']
   exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self hgx₁ k
 
-theorem even_mul_sq_sub_one_div_two {q : ℕ} (hq : Odd q) : Even (q * (q ^ 2 - 1) / 2) := by
-  obtain ⟨k, rfl⟩ := hq
-  have h1 : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by
-    rw [Nat.sub_eq_iff_eq_add (Nat.one_le_pow _ _ (by omega))]
-    ring
-  rw [h1, show (2 * k + 1) * (4 * (k * (k + 1))) = 2 * (2 * ((2 * k + 1) * (k * (k + 1)))) by ring,
-    Nat.mul_div_cancel_left _ (by norm_num)]
-  exact even_two_mul _
-
-theorem even_mul_sq_sub_one {q : ℕ} (hq : Odd q) : Even (q * (q ^ 2 - 1)) := by
-  have h1 : Even (q ^ 2 - 1) := Nat.Odd.sub_odd (hq.pow) odd_one
-  exact h1.mul_left q
-
 theorem relIndex_coordinateG_coordinateD {p f : ℕ} (hp : p.Prime) (hpodd : Odd p)
     (hK : Nat.card K = p ^ f) : (coordinateG K).relIndex (coordinateD K) = 2 := by
   have hf : f ≠ 0 := by
@@ -258,7 +246,7 @@ theorem le_coordinateG_of_odd {p f : ℕ} (hp : p.Prime) (hpodd : Odd p) (hK : N
   have hodd : Odd (orderOf (⟨x, hXD hx⟩ : coordinateD K)) := by
     rw [Subgroup.orderOf_mk]
     exact hX.of_dvd_nat (Subgroup.orderOf_dvd_natCard X hx)
-  exact Subgroup.mem_subgroupOf.mp (mem_of_index_two_of_odd hidx hodd)
+  exact Subgroup.mem_subgroupOf.mp (ABGTheoremB.mem_of_index_eq_two_of_odd hidx hodd)
 
 theorem odd_subgroup_fixes_point_or_cyclic
     {K : Type} [Field K] [Finite K] {p f : ℕ}

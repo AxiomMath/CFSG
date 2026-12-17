@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.RowB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -11,29 +12,15 @@ namespace CFSG.EvenSporadicStandard.YS14
 
 open CFSG.EvenSporadicStandard.Induction.Fi
 
-theorem factorization_two_pow_mul_odd (k : ℕ) {m : ℕ} (hm : Odd m) :
-    (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    obtain ⟨j, hj⟩ := hm
-    omega
-  have h2 : ¬ 2 ∣ m := by
-    intro h
-    obtain ⟨j, hj⟩ := hm
-    omega
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd h2, add_zero]
-
 theorem factorization_two_card_J :
     (4089470473293004800 : ℕ).factorization 2 = 18 := by
   rw [show (4089470473293004800 : ℕ) = 2 ^ 18 * 15600091832325 by norm_num]
-  exact factorization_two_pow_mul_odd 18 ⟨7800045916162, by norm_num⟩
+  exact two_val_pow_mul_odd 18 ⟨7800045916162, by norm_num⟩
 
 theorem factorization_two_card_Fi23D :
     (129123503308800 : ℕ).factorization 2 = 18 := by
   rw [show (129123503308800 : ℕ) = 2 ^ 18 * 492567075 by norm_num]
-  exact factorization_two_pow_mul_odd 18 ⟨246283537, by norm_num⟩
+  exact two_val_pow_mul_odd 18 ⟨246283537, by norm_num⟩
 
 theorem card_sylow_J (Q : Sylow 2 CFSG.Sporadic.Fi23.J) :
     Nat.card (Q : Subgroup CFSG.Sporadic.Fi23.J) = 2 ^ 18 := by

@@ -78,7 +78,7 @@ theorem eq_omegaOneThree_of_inner {A L : Subgroup G} {c : G} (h : Sec15R G A c L
   have hAeq : A = Subgroup.zpowers c ⊔ (A ⊓ L) :=
     eq_sup_of_card_nine hD h9 fun hc => hcL hc.2
   have hPθ : P ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ :=
-    inf_eq_bot_of_coprime hP (not_three_dvd_card_theta L)
+    inf_eq_bot_of_pGroup_of_not_dvd hP (Sec11.not_three_dvd_card_inSubgroup_theta L)
   apply le_antisymm
   · intro a ha
     exact Subgroup.subset_closure ⟨hAP ha, hA.2 a ha⟩

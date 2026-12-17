@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QCoNative
 public import CFSG.Sporadic.Co2Smith.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,10 +75,6 @@ theorem sum_sumFin (g : ℕ → ZMod 2) :
   rw [← Fin.sum_univ_eq_sum_range]
   exact Fintype.sum_equiv finSumFinEquiv _ _ fun z => rfl
 
-theorem ite_mul_ite (a b : Bool) :
-    ((if a then (1 : ZMod 2) else 0) * if b then 1 else 0) = if (a && b) then 1 else 0 := by
-  cases a <;> cases b <;> decide
-
 theorem decode_mulc (c d : ℕ) : decode (mulc c d) = decode c * decode d := by
   ext x y
   rw [Matrix.mul_apply, decode_apply, mulc, testBit_ofBitsN]
@@ -91,7 +88,7 @@ theorem decode_mulc (c d : ℕ) : decode (mulc c d) = decode c * decode d := by
       (fun j => if (ent c (ix x) j && ent d j (ix y)) then (1 : ZMod 2) else 0) (ix z) := by
     intro z
     simp only [decode_apply, ent]
-    exact ite_mul_ite _ _
+    exact ite_and_zmod _ _
   rw [Finset.sum_congr rfl fun z _ => e z]
   exact (sum_sumFin (fun j => if (ent c (ix x) j && ent d j (ix y)) then (1 : ZMod 2) else 0)).symm
 

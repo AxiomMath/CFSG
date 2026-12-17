@@ -5,6 +5,7 @@ import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.RankThree.PartOne.S11c.Simple168
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge4
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2251g
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,13 +63,13 @@ theorem exists_pSubgroup (D : Data G) (Ch : Choice2011 G) (h33 : S22_3_3 D Ch) (
   have hXJ : X ≤ normalizer (jOf D.T : Set G) := inf_le_right
   have hXN : X ⊔ proofN D = D.M := by
     refine le_antisymm (sup_le hXM hNM) ?_
-    refine (uc22p22t_frattini_sup hNM hMN (D.sylowM.inf_of_le_normalizer hNM hMN)).trans
+    refine (AGL81C.frattini_le_sup_normalizer hNM hMN (D.sylowM.inf_of_le_normalizer hNM hMN)).trans
       (sup_le le_sup_right (le_sup_of_le_left (le_inf inf_le_left fun y hy => ?_)))
-    exact CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (uc22p22e_conj_jOf fun x hx =>
+    exact mem_normalizer_of_forall (uc22p22e_conj_jOf fun x hx =>
       (mem_inf.1 ((mem_normalizer_iff.1 (mem_inf.1 hy).2 x).1
         (mem_inf.2 ⟨uc22p22e_jOf_le_self D.T hx, uc22p22e_jOf_le D.sylowM hx⟩))).1)
   have hJE : normalizer (jOf D.T : Set G) ≤ normalizer (proofE D : Set G) := fun y hy =>
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (uc22p22e_conj_omegaZJ
+    mem_normalizer_of_forall (uc22p22e_conj_omegaZJ
       (fun x hx => (mem_normalizer_iff.1 hy x).1 hx)
       (fun x hx => by simpa using (mem_normalizer_iff.1 (inv_mem hy) x).1 hx))
   have hKX : X ⊓ centralizer (proofE D : Set G) ≤ X := inf_le_left
@@ -78,14 +79,14 @@ theorem exists_pSubgroup (D : Data G) (Ch : Choice2011 G) (h33 : S22_3_3 D Ch) (
       ((normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer _)).1
         (normal_subgroupOf_centralizer_normalizer _))))).trans inf_normalizer_le_normalizer_inf
   have hTX : D.T ≤ X := fun y hy => mem_inf.2 ⟨D.sylowM.le hy,
-    CFSG.RankThree.PartOne.mem_normalizer_of_forall_conj_mem (uc22p22e_normalizes_jOf_T D y hy)⟩
+    mem_normalizer_of_forall (uc22p22e_normalizes_jOf_T D y hy)⟩
   have hSK : CFSG.ABGLocalTools.IsSylowOf 2 (proofS D) (X ⊓ centralizer (proofE D : Set G)) := by
     have h := (D.sylowM.of_le hTX hXM).inf_of_le_normalizer hKX hXK
     rw [← inf_assoc, inf_of_le_left hTX] at h
     exact h
   have hXeq : (X ⊓ normalizer (proofS D : Set G)) ⊔ (X ⊓ centralizer (proofE D : Set G)) = X :=
     le_antisymm (sup_le hWX hKX)
-      ((uc22p22t_frattini_sup hKX hXK hSK).trans (sup_comm _ _).le)
+      ((AGL81C.frattini_le_sup_normalizer hKX hXK hSK).trans (sup_comm _ _).le)
   obtain ⟨P, hP⟩ := CFSG.ABGLocalTools.exists_isSylowOf p (X ⊓ centralizer (proofE D : Set G))
   have hPU : P ≤ centralizer (D.U : Set G) := fun x hx => by
     have hxK := hP.le hx

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73SL3
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73I
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RF
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -205,7 +207,7 @@ theorem not_isTwoComponentIn_three (J : Subgroup (spinGroup (quadOdd 3 K))) :
   intro hJ
   have hK' : Nat.card K = 3 ^ 1 := by rw [hK, pow_one]
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have := finite_spinSeven (two_ne_zero_spin Nat.prime_three hp2 hK')
+  have := finite_spinSeven (two_ne_zero_of_card_eq Nat.prime_three hp2 hK')
   have hO := pPrimeCore_centralizer_tSeven_odd Nat.prime_three hp2 hK'
   have hJq := isQuasisimple_of_isTwoComponentIn hJ hO
   have hJperf : Group.IsPerfect ↥J := hJ.2.2.1
@@ -250,7 +252,7 @@ theorem eq_spinJ_of_isSolvableTwoComponentIn_three {J : Subgroup (spinGroup (qua
   have hK' : Nat.card K = 3 ^ 1 := by rw [hK, pow_one]
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hodd := odd_card_spin Nat.prime_three hp2 hK'
-  have := finite_spinSeven (two_ne_zero_spin Nat.prime_three hp2 hK')
+  have := finite_spinSeven (two_ne_zero_of_card_eq Nat.prime_three hp2 hK')
   have hQ : quadOdd 3 K ≠ 0 := (nondegenerate_quadOdd 3 K).ne_zero
   obtain ⟨hzz, hz1, hzc, htt, ht1, htc, hzJ₁, htJ₂, hztJ₃, h3eq⟩ :=
     spinZ_facts Nat.prime_three hp2 hK'

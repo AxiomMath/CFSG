@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3S22SecELa
 public import CFSG.ClassicalInvolution.Q3.TL4LieZ2Ck
 public import CFSG.ClassicalInvolution.Q3.TL4LinkZ2Exit
 public import Certificates.Certificate55123
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -98,8 +99,8 @@ theorem concl163_m11
     (reps := pickReps (elemsT M11.Q))
     (fun g => by
       rw [hMP]
-      exact mem_elemsT _ M11.Q_ok g)
-    (fun g hg => (mem_elemsT _ M11.Q_ok g).2 (hMA ▸ hg)) (hMP.le.trans hMA.ge)
+      exact mem_elemsT _ CertificateChecks.KernelMisc.M11C.valid g)
+    (fun g hg => (mem_elemsT _ CertificateChecks.KernelMisc.M11C.valid g).2 (hMA ▸ hg)) (hMP.le.trans hMA.ge)
     Certificates.certificate55123.2 hq
 
 end LieModels

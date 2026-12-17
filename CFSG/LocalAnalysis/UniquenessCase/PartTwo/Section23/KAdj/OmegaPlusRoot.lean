@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusFamData
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,18 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
 open CFSG.AGLEmbedding.LeviBlock
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo (IsSLn)
 open scoped MatrixGroups
-
-private lemma commutator_range_eq_self_E07 {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hG : Group.IsPerfect G) : ⁅f.range, f.range⁆ = f.range := by
-  have : Group.IsPerfect G := hG
-  exact Subgroup.isPerfect_iff.mp (Group.IsPerfect.range f)
-
-private lemma isSLn_range_E07 {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) {H : Type} [Group H] (f : SL(2, K) →* H)
-    (hf : Function.Injective f) : IsSLn ↥f.range 2 n :=
-  ⟨K, inferInstance, inferInstance, hK,
-    ⟨(MonoidHom.ofInjective hf).symm.trans
-      (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)⟩⟩
 
 theorem plusRootEmbTwo_range_le (K : Type) [Field K] [Finite K] [CharP K 2] :
     (plusRootEmbTwo K).range ≤ plusFlagStab K 3 ({1} : Finset ℕ) := by
@@ -60,10 +49,10 @@ theorem plusRootEmbOne_range_le_hinf {K : Type} [Field K] [Finite K] [CharP K 2]
 
 theorem isSLn_plusRootEmbTwo_range {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) : IsSLn ↥(plusRootEmbTwo K).range 2 n :=
-  isSLn_range_E07 hK (plusRootEmbTwo K) (plusRootEmbTwo_injective K)
+  isSLn_range_E15 hK (plusRootEmbTwo K) (plusRootEmbTwo_injective K)
 
 theorem isSLn_plusRootEmbOne_range {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) : IsSLn ↥(plusRootEmbOne K).range 2 n :=
-  isSLn_range_E07 hK (plusRootEmbOne K) (plusRootEmbOne_injective K)
+  isSLn_range_E15 hK (plusRootEmbOne K) (plusRootEmbOne_injective K)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE

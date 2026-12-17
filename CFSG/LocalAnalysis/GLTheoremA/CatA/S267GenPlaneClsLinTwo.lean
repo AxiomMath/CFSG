@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenPlaneClsLin
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearTwo
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -67,9 +69,9 @@ theorem conjAut_eq_one_of_isGoodFactor_two {A : GL (Fin 2) K} {h : K[X]}
     simp at this
   have hAsc : A = Matrix.GeneralLinearGroup.scalar (Fin 2) (Units.mk0 _ hb) := by
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hAv v, glScalar_mulVec, Units.val_mk0]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hAv v, glScalar_mulVec, Units.val_mk0]
   rw [hAsc]
   exact CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar' _
 
@@ -96,7 +98,7 @@ theorem planeNoComp_projectiveSL_two {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠
       intro b hb
       by_contra hb1
       exact hcon b b.2 (fun h1 => hb1 (Subtype.ext h1)) hb
-    have := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.isCyclic_ringAut K
+    have := isCyclic_ringEquiv K
     exact IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hcard₀
       (isCyclic_of_injective _ hinj)
   set y := (semilinearEquivAut K).symm β₀ with hy

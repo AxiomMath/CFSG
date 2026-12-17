@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Involution
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Core
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -47,14 +49,6 @@ private theorem u3_false_of_O_sq (hodd : Odd (Nat.card (rankThreePrimeCore p J))
   obtain ⟨m, hm⟩ := hodd
   obtain ⟨k, hk⟩ := hdvd
   omega
-
-private theorem u3_mem_zpowers_of_orderOf_eq {Z : Subgroup G} [IsCyclic Z] {c z : G}
-    (hc : c ∈ Z) (hz : z ∈ Z) (hcz : orderOf c = orderOf z) : c ∈ Subgroup.zpowers z := by
-  have heq : Subgroup.zpowers (⟨c, hc⟩ : Z) = Subgroup.zpowers ⟨z, hz⟩ :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by
-      rw [Nat.card_zpowers, Nat.card_zpowers, Subgroup.orderOf_mk, Subgroup.orderOf_mk, hcz])
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (heq ▸ Subgroup.mem_zpowers (⟨c, hc⟩ : Z))
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 private theorem u3_central_of_involution (hc : U3Config G p P M x J)
     (hodd : Odd (Nat.card (rankThreePrimeCore p J)))

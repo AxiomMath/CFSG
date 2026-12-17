@@ -8,6 +8,8 @@ public import Certificates.Kernel.SporSch.HN.Pt2108G0
 public import Certificates.Kernel.SporSch.HN.Pt2108N
 public import CFSG.Sporadic.HNSchreier.SylowCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
@@ -23,12 +25,6 @@ open CertificateChecks.KernelSporSch.HNPt2103 CertificateChecks.KernelSporSch.HN
 open CFSG.KD.HNPt2108 Matrix
 
 local notation "OM'" => ordMat 5 133 13 1729
-
-theorem sb_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem ba_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bi_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
 
 noncomputable abbrev PG (j : ℕ) : JH :=
   if j < 5 then ((FAData.pLift[j]!).map fun l => C3J (l - 1)).prod else wJ sL FAData.pKernel
@@ -154,7 +150,7 @@ theorem liftM_mat : ∀ (w : List ℕ), (∀ l ∈ w, 1 ≤ l ∧ l ≤ 7) →
 theorem GM_mat {j : ℕ} (hj : j < 6) :
     Canon 5 133 13 (GMf j) ∧ OM' (GMf j) = matJ (PG j) := by
   have h := g_ok
-  simp only [ba_eq, Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h5, hk⟩ := h
   obtain ⟨-, hl, hkl⟩ := lift_data
   rcases Nat.lt_or_ge j 5 with h | h
@@ -197,7 +193,7 @@ noncomputable abbrev Om (t : ℕ) : ℕ := f21 OM t
 
 theorem om_bound {t : ℕ} (ht : t < 15312) : Om t < nPts := by
   have h := om_lt
-  simp only [ba_eq, Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact Nat.blt_eq.mp (allN_spec h.2 t ht)
 
 theorem sg_bound {j t : ℕ} (hj : j < 6) (ht : t < 15312) : f14 (SGf j) t < 15312 :=
@@ -209,7 +205,7 @@ theorem pt_img {j t : ℕ} (hj : j < 6) (ht : t < 15312) :
   have hs : 15 * j + t / 1024 < 90 := by omega
   have h := pK.all _ hs
   unfold pS at h
-  rw [sb_eq, sb_eq,
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq,
     show Nat.div (15 * j + t / 1024) 15 = j by change (15 * j + t / 1024) / 15 = j; omega,
     show Nat.mod (15 * j + t / 1024) 15 = t / 1024 by change (15 * j + t / 1024) % 15 = t / 1024; omega] at h
   have hn : nIf(Nat.blt (t / 1024) 14, 1024, 976) = if t / 1024 < 14 then 1024 else 976 := by
@@ -230,7 +226,7 @@ theorem pt_img {j t : ℕ} (hj : j < 6) (ht : t < 15312) :
 
 theorem base_get {k : ℕ} (hk : k < 22) : Om k = g0 Data.baseList k := by
   have h := allN_spec v0 k hk
-  simp only [ba_eq, Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact Nat.eq_of_beq_eq_true h.2
 
 noncomputable abbrev Vr (i k : ℕ) : ℕ := f14 (VRf i) k
@@ -240,19 +236,19 @@ noncomputable abbrev Wr (i k : ℕ) : ℕ := f14 (WRf i) k
 theorem rowK_spec {SG R PAR LAB : ℕ → ℕ} {len i : ℕ} (h : rowK SG R PAR LAB len i = true) :
     ∀ k < len, f14 (R i) k = f14 (SG (LAB i)) (f14 (R (PAR i)) k) := by
   unfold rowK at h
-  simp only [sb_eq] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact fun k hk => Nat.eq_of_beq_eq_true (allN_spec h k hk)
 
 theorem imgK_spec {SG R : ℕ → ℕ} {len j a b : ℕ} (h : HNXSyl.imgK SG R len j a b = true) :
     ∀ k < len, f14 (R a) k = f14 (SG j) (f14 (R b) k) := by
   unfold HNXSyl.imgK at h
-  simp only [sb_eq] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact fun k hk => Nat.eq_of_beq_eq_true (allN_spec h k hk)
 
 theorem blockK_spec {SG V W : ℕ → ℕ} {len j a b : ℕ} (h : blockK SG V W len j a b = true) :
     ∀ k < len, f14 (V a) k = f14 (SG j) (f14 (W b) (len * j + k)) := by
   unfold blockK at h
-  simp only [sb_eq] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact fun k hk => Nat.eq_of_beq_eq_true (allN_spec h k hk)
 
 theorem slice61 {f : ℕ → Bool} (h : ∀ s < 12, (allN 61 fun d => strictB (Nat.add (Nat.add
@@ -263,7 +259,7 @@ theorem slice61 {f : ℕ → Bool} (h : ∀ s < 12, (allN 61 fun d => strictB (N
   have e : Nat.add (Nat.add (Nat.mul 61 ((i - 1) / 61)) ((i - 1) % 61)) 1 = i := by
     change 61 * ((i - 1) / 61) + (i - 1) % 61 + 1 = i
     omega
-  rw [sb_eq, e, bi_eq, ite_eq_left (Nat.blt_eq.mpr hi)] at hs
+  rw [CFSG.KS.Raw.strictB_eq, e, Raw.Orb.bIf_eq, ite_eq_left (Nat.blt_eq.mpr hi)] at hs
   exact hs
 
 theorem v_lt {i k : ℕ} (hi : i < 729) (hk : k < 22) : Vr i k < 15312 := by
@@ -272,7 +268,7 @@ theorem v_lt {i k : ℕ} (hi : i < 729) (hk : k < 22) : Vr i k < 15312 := by
     by_cases h0 : i = 0
     · subst h0
       have h := allN_spec v0 k hk
-      simp only [ba_eq, Bool.and_eq_true] at h
+      simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
       rw [show Vr 0 k = k from Nat.eq_of_beq_eq_true h.1]
       omega
     · have hp : PARf i < i := (par_data.2.2 i hi h0).1
@@ -286,7 +282,7 @@ theorem row_V {i k : ℕ} (hi : i < 729) (hk : k < 22) :
     by_cases h0 : i = 0
     · subst h0
       have h := allN_spec v0 k hk
-      simp only [ba_eq, Bool.and_eq_true] at h
+      simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
       rw [E_zero, show Vr 0 k = k from Nat.eq_of_beq_eq_true h.1, ← base_get hk,
         gi_one (om_bound (by omega))]
     · have hp := (par_data.2.2 i hi h0).1
@@ -333,9 +329,9 @@ theorem slice243 {f : ℕ → ℕ → Bool} (h : ∀ q < 18, (strictB (Nat.div q
   have hq := h (3 * j + i / 243) (by omega)
   have e1 : Nat.div (3 * j + i / 243) 3 = j := by change (3 * j + i / 243) / 3 = j; omega
   have e2 : Nat.mod (3 * j + i / 243) 3 = i / 243 := by change (3 * j + i / 243) % 3 = i / 243; omega
-  rw [sb_eq, e1, sb_eq, e2] at hq
+  rw [CFSG.KS.Raw.strictB_eq, e1, CFSG.KS.Raw.strictB_eq, e2] at hq
   have := allN_spec hq (i % 243) (Nat.mod_lt _ (by norm_num))
-  rw [sb_eq, show Nat.add (Nat.mul 243 (i / 243)) (i % 243) = i from Nat.div_add_mod i 243] at this
+  rw [CFSG.KS.Raw.strictB_eq, show Nat.add (Nat.mul 243 (i / 243)) (i % 243) = i from Nat.div_add_mod i 243] at this
   exact this
 
 noncomputable abbrev bimgs : Array (List ℕ) := Array.ofFn (n := 729) fun i =>
@@ -410,7 +406,7 @@ theorem dist_ok {i k : ℕ} (hi : i < 729) (hk : k < 729) (hik : i < k) :
   have kk := Nat.eq_of_beq_eq_true (allN_spec key k hk)
   have hk61 : k / 61 < 12 := by omega
   have hd := allN_spec (dK.all (k / 61) hk61) (k % 61) (Nat.mod_lt _ (by norm_num))
-  rw [sb_eq, show Nat.add (Nat.mul 61 (k / 61)) (k % 61) = k from Nat.div_add_mod k 61, bi_eq,
+  rw [CFSG.KS.Raw.strictB_eq, show Nat.add (Nat.mul 61 (k / 61)) (k % 61) = k from Nat.div_add_mod k 61, Raw.Orb.bIf_eq,
     ite_eq_left (Nat.blt_eq.mpr hk)] at hd
   have := allN_spec hd i hik
   rw [Bool.not_eq_true', ki, kk] at this
@@ -423,7 +419,7 @@ theorem memL_eq : ∀ (l : List ℕ) (x : ℕ), memL l x = l.contains x
   | [], _ => rfl
   | a :: l, x => by
     change bIf(Nat.beq a x, true, memL l x) = (a :: l).contains x
-    rw [bi_eq, memL_eq l x, List.contains_cons]
+    rw [Raw.Orb.bIf_eq, memL_eq l x, List.contains_cons]
     by_cases h : a = x
     · subst h
       simp
@@ -468,13 +464,13 @@ theorem cub_spec {i : ℕ} (hi : i < 729) :
   generalize CFSG.KC.LL.HN.mm (EM i) (CFSG.KC.LL.HN.mm (EM i) (EM i)) = c at hc ⊢
   generalize g0 Data.baseList (fldW CK (Nat.mul 5 i) 5) = b at hc ⊢
   unfold cubF at hc
-  rw [bi_eq] at hc
+  rw [Raw.Orb.bIf_eq] at hc
   refine ⟨fun hm => by rwa [ite_eq_left hm] at hc, fun hm h0 => ?_⟩
   have hm' : ¬ (memL SylowData.order3 i = true) := fun e => by
     rw [hm] at e
     exact Bool.false_ne_true e
-  rw [ite_eq_right hm', bi_eq, ite_eq_right (fun e => h0 (Nat.eq_of_beq_eq_true e)),
-    ba_eq, Bool.and_eq_true] at hc
+  rw [ite_eq_right hm', Raw.Orb.bIf_eq, ite_eq_right (fun e => h0 (Nat.eq_of_beq_eq_true e)),
+    Raw.Orb.bAnd_eq, Bool.and_eq_true] at hc
   refine ⟨hc.1, fun h => ?_⟩
   have := hc.2
   rw [h, Nat.beq_refl] at this
@@ -548,33 +544,16 @@ theorem mark_ok {i : ℕ} (hi : i < 729) :
       rw [beq_iff_eq, hp b hbm] at this
       exact hne this
 
-theorem pair_get0 (a b : Array ℕ) : (#[a, b] : Array (Array ℕ))[0]! = a := by
-  rw [getElem!_pos _ 0 (by simp), List.getElem_toArray, List.getElem_cons_zero]
-
-theorem pair_get1 (a b : Array ℕ) : (#[a, b] : Array (Array ℕ))[1]! = b := by
-  rw [getElem!_pos _ 1 (by simp), List.getElem_toArray, List.getElem_cons_succ,
-    List.getElem_cons_zero]
-
 theorem ai0 : (pinvs nPts #[arrJ aJ, arrJ bJ])[0]! = arrJ aJ⁻¹ := by
-  rw [pinvs_get (S := #[arrJ aJ, arrJ bJ]) (j := 0) (by simp), pair_get0, pinvCand_arrJ]
+  rw [pinvs_get (S := #[arrJ aJ, arrJ bJ]) (j := 0) (by simp), CFSG.KC.Co2SmithS.get2_zero, pinvCand_arrJ]
 
 theorem ai1 : (pinvs nPts #[arrJ aJ, arrJ bJ])[1]! = arrJ bJ⁻¹ := by
-  rw [pinvs_get (S := #[arrJ aJ, arrJ bJ]) (j := 1) (by simp), pair_get1, pinvCand_arrJ]
+  rw [pinvs_get (S := #[arrJ aJ, arrJ bJ]) (j := 1) (by simp), CFSG.KC.Co2SmithS.get2_one, pinvCand_arrJ]
 
 theorem rep_get {c : ℕ} (hc : c < 48) : rep c = true := by
   have h8 : c / 8 < 6 := by omega
   have := allN_spec (rK.all (c / 8) h8) (c % 8) (Nat.mod_lt _ (by norm_num))
   rwa [show Nat.add (Nat.mul 8 (c / 8)) (c % 8) = c from Nat.div_add_mod c 8] at this
-
-theorem seedInv_gi : ∀ (w : List ℕ) {y : ℕ}, y < nPts →
-    seedWordInvIdx (arrJ aJ⁻¹) (arrJ bJ⁻¹) w y = gi (seedJ w)⁻¹ y
-  | [], _, hy => by rw [seedJ, inv_one, gi_one hy]; rfl
-  | l :: w, y, hy => by
-    have e1 : seedWordInvIdx (arrJ aJ⁻¹) (arrJ bJ⁻¹) (l :: w) y = seedWordInvIdx (arrJ aJ⁻¹)
-        (arrJ bJ⁻¹) w ((if l = 1 then arrJ aJ⁻¹ else arrJ bJ⁻¹)[y]!) := rfl
-    have e2 : (if l = 1 then arrJ aJ⁻¹ else arrJ bJ⁻¹)[y]! = gi (if l = 1 then aJ else bJ)⁻¹ y := by
-      split_ifs <;> exact arrJ_get _ hy
-    rw [e1, e2, seedInv_gi w (gi_lt _ hy), seedJ, _root_.mul_inv_rev, gi_mul _ _ hy]
 
 theorem rep_ok {c : ℕ} (hc : c < 48) :
     (Data.baseList.all fun b => seedWordInvIdx (pinvs nPts #[arrJ aJ, arrJ bJ])[0]!
@@ -585,7 +564,7 @@ theorem rep_ok {c : ℕ} (hc : c < 48) :
   obtain ⟨hr, hw, hh⟩ := rep_data c hc
   have h := rep_get hc
   unfold rep at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h
   obtain ⟨cS, mS⟩ := mat_word (cs := FAData.wRoot[c]!.map (33 + ·)) fun x hx => by
     obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hx
     rcases hw l hl with rfl | rfl <;> norm_num
@@ -602,7 +581,7 @@ theorem rep_ok {c : ℕ} (hc : c < 48) :
   intro b hb
   obtain ⟨k, hk, rfl⟩ := base_mem hb
   have hb' := base_lt hk
-  rw [beq_iff_eq, seedWordIdx_gi _ hb', pev_eq _ _ _ (gi_lt _ hb'), seedInv_gi _ (gi_lt _ (gi_lt _ hb')),
+  rw [beq_iff_eq, seedWordIdx_gi _ hb', pev_eq _ _ _ (gi_lt _ hb'), CertificateChecks.KernelSporSch.HNIntr.seedWordInvIdx_gi _ (gi_lt _ (gi_lt _ hb')),
     pword_arrJ SJ_arrs _ hh, arrJ_get _ hb', ← gi_mul _ _ (gi_lt _ hb'), ← gi_mul _ _ hb']
   have eh : (seedJ FAData.wRoot[c]!)⁻¹ * EA 729 FAData.wRep[c]! * seedJ FAData.wRoot[c]! =
       wJ sL FAData.wHWord[c]! := by

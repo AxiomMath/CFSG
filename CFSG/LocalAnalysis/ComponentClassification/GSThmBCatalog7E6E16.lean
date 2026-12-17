@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Base
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7E6Grp
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -94,7 +95,7 @@ theorem det_wm : (wm : Matrix (Fin 2) (Fin 2) K).det = -1 := by
 theorem kron_similitude (g h : Matrix (Fin 2) (Fin 2) K) (hh : hᵀ * h = 1) :
     (kron g h)ᵀ * formJ 2 K * kron g h = g.det • formJ 2 K := by
   rw [formJ_eq_kron, kron_transpose, kron_mul, kron_mul, Matrix.mul_one,
-    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_J₁_mul g, hh, kron_smul_left,
+    show gᵀ * J₁ * g = g.det • J₁ from transpose_mul_gram_two_mul g, hh, kron_smul_left,
     kron_smul_right']
 
 @[expose] def xD1 : gsp 2 K :=

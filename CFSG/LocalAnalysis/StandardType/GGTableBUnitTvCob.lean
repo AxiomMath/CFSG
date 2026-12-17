@@ -6,6 +6,8 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,12 +62,6 @@ theorem sum_shift_mul (u v : Fin d → ZMod p) (σ : Equiv.Perm (Fin d)) (uj vj 
     ← Finset.mul_sum, e1, e2, e3, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
     nsmul_eq_mul]
   ring
-
-theorem two_ne_zero_zmod [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out) Nat.prime_two).mp h')
 
 theorem sum_pairVec (i j : Fin d) : ∑ k, pairVec p i j k = 0 := by
   simp only [pairVec, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
@@ -341,7 +337,7 @@ theorem eq_of_ρ_eq (hd : 5 ≤ d) {σ π : Equiv.Perm (Fin d)}
     (h : ∀ a ∈ C.Msub k₀, C.ρ σ a = C.ρ π a) : σ = π := by
   refine Equiv.ext fun i => ?_
   by_contra hne
-  obtain ⟨j, hji, -⟩ := exists_ne_two (by omega : 3 ≤ d) i i
+  obtain ⟨j, hji, -⟩ := exists_ne_ne (by omega : 3 ≤ d) i i
   have h1 := h _ (C.m_mem k₀ i j)
   rw [C.ρ_m, C.ρ_m] at h1
   have h2 := congrArg C.lam h1
@@ -358,7 +354,7 @@ theorem eq_of_ρ_eq (hd : 5 ≤ d) {σ π : Equiv.Perm (Fin d)}
     simp [pairVec, hne]
   by_cases hh : σ i = π j
   · rw [h6, ite_eq_left hh] at h4
-    exact two_ne_zero_zmod hp2 (by linear_combination h4)
+    exact two_ne_zero_of_ne_two hp2 (by linear_combination h4)
   · rw [h6, ite_eq_right hh, neg_zero] at h4
     exact one_ne_zero h4
 
@@ -367,7 +363,7 @@ theorem false_of_transvection [Finite G] (hd : 5 ≤ d)
     False := by
   classical
   have hp : p.Prime := Fact.out
-  have h2 := two_ne_zero_zmod (p := p) hp2
+  have h2 := two_ne_zero_of_ne_two (p := p) hp2
   set k₀ : Fin d := ⟨2, by omega⟩ with hk₀
   set i₀ : Fin d := ⟨0, by omega⟩ with hi₀
   set i₁ : Fin d := ⟨1, by omega⟩ with hi₁

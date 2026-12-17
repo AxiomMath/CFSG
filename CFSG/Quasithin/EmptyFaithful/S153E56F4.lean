@@ -63,7 +63,7 @@ theorem geo56_X_perp (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
   intro x hx v hv
   have hV := cx.c.hyp.elemAbelian
   obtain ⟨hyN, hybN₁, hyb1, hyb3, hybfix⟩ := yb_facts h113 cx c hy
-  obtain ⟨z, hzZ, hz1, hzu⟩ := exists_z cx
+  obtain ⟨z, hzZ, hz1, hzu⟩ := S153E54.exists_Z_gen cx
   have hzV : z ∈ VZ T M := cx.c.hyp.Z_le_VZ hzZ
   have hexp : ∀ w : Wd cx, w * w = 1 := fun w => by rw [← pow_two]; exact IntMod.sq_eq_one w
   have hcard : Nat.card (Wd cx) = 16 := cx.c.hyp.card_VZ

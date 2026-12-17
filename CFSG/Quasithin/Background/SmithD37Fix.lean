@@ -161,20 +161,8 @@ theorem isInvBy_fixV (L : Subgroup (MulAut U)) : IsInvBy L (fixV L) := by
 
 variable [Finite U]
 
-theorem mem_stabSub_of_maps {J : Subgroup U} {g : MulAut U} (h : ∀ y ∈ J, g y ∈ J) :
-    g ∈ stabSub J := by
-  intro u
-  refine ⟨fun hu => ?_, h u⟩
-  let f : ↥J → ↥J := fun y => ⟨g y, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab =>
-    Subtype.ext (g.injective (congrArg Subtype.val hab))
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g u, hu⟩
-  have : g y = g u := congrArg Subtype.val hy
-  rw [← g.injective this]
-  exact y.2
-
 theorem le_stabSub_of_isInvBy {L : Subgroup (MulAut U)} {J : Subgroup U} (h : IsInvBy L J) :
-    L ≤ stabSub J := fun l hl => mem_stabSub_of_maps (h l hl)
+    L ≤ stabSub J := fun l hl => RonanH163.mem_stabSub_of_forward (h l hl)
 
 theorem isInvBy_sup {L₁ L₂ : Subgroup (MulAut U)} {J : Subgroup U} (h₁ : IsInvBy L₁ J)
     (h₂ : IsInvBy L₂ J) : IsInvBy (L₁ ⊔ L₂) J :=
@@ -200,16 +188,6 @@ theorem IsInvBy.map_of_comm {L : Subgroup (MulAut U)} {J : Subgroup U} (hJ : IsI
   exact this.symm
 
 omit [Finite U] in
-theorem map_eq_of_fix {C : Subgroup U} {z : MulAut U} (hz : ∀ c ∈ C, z c = c) :
-    C.map z.toMonoidHom = C := by
-  ext c
-  constructor
-  · rintro ⟨c', hc', rfl⟩
-    simpa [hz c' hc'] using hc'
-  · intro hc
-    exact ⟨c, hc, hz c hc⟩
-
-omit [Finite U] in
 theorem inv_fix_of_fix {C : Subgroup U} {z : MulAut U} (hz : ∀ c ∈ C, z c = c) :
     ∀ c ∈ C, z⁻¹ c = c := fun c hc => (MulEquiv.symm_apply_eq z).mpr (hz c hc).symm
 
@@ -222,7 +200,7 @@ omit [Finite U] in
 theorem MinOver.map {L : Subgroup (MulAut U)} {C I : Subgroup U} (h : MinOver L C I)
     {y : MulAut U} (hy : ∀ l ∈ L, l * y = y * l) (hyC : ∀ c ∈ C, y c = c) :
     MinOver L C (I.map y.toMonoidHom) := by
-  have hCmap : C.map y.toMonoidHom = C := map_eq_of_fix hyC
+  have hCmap : C.map y.toMonoidHom = C := B19.map_eq_of_fix hyC
   have hyi : ∀ l ∈ L, l * y⁻¹ = y⁻¹ * l := by
     intro l hl
     have := hy l hl
@@ -240,7 +218,7 @@ theorem MinOver.map {L : Subgroup (MulAut U)} {C I : Subgroup U} (h : MinOver L 
       simp
     have hCJ' : C < J.map y⁻¹.toMonoidHom := by
       have h1 := map_lt_map_of_injective (f := (y⁻¹).toMonoidHom) (y⁻¹).injective hCJ
-      have hC' : C.map y⁻¹.toMonoidHom = C := map_eq_of_fix (inv_fix_of_fix hyC)
+      have hC' : C.map y⁻¹.toMonoidHom = C := B19.map_eq_of_fix (inv_fix_of_fix hyC)
       rwa [hC'] at h1
     have hJI' : J.map y⁻¹.toMonoidHom ≤ I := by
       intro u hu

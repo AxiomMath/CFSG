@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.InnerOvergroup
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Reduction
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinResF
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4TwinResLift
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 public import CFSG.ClassicalInvolution.Q3.Q3AMDBStmt
 public import CFSG.ClassicalInvolution.Q3.Q3T6BSymEx
 public import CFSG.ClassicalInvolution.Q3.Q3T6DCfg
@@ -28,7 +27,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8B10
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
-public import CFSG.ClassicalInvolution.Q3.TA3SOLCore
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreRank
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModelM12
 public import CFSG.ClassicalInvolution.Q3.TL3S8Gold
@@ -41,7 +39,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4SepAlphaB
 public import CFSG.ClassicalInvolution.Q3.TL4TwistTw
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Setup
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Lift
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 public import CFSG.GH74.GLS.IVK.L2.Lemma19c
@@ -64,9 +61,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,23 +87,6 @@ theorem noQ16_suzukiMatrixGroup (m : ℕ) (hm : 0 < m) : NoQ16 (SuzukiMatrixGrou
   rw [show suzukiCoverRootElement m a b ^ 4 = (suzukiCoverRootElement m a b ^ 2) ^ 2 by
     rw [← pow_mul], h1, h2, zero_mul, suzukiCoverRootElement_zero_zero]
 
-theorem exists_noncomm_suzukiMatrixGroup (m : ℕ) (hm : 0 < m) :
-    ∃ x y : SuzukiMatrixGroup m, x * y ≠ y * x := by
-  obtain ⟨c, hc, -⟩ := exists_not_mem_commutator_values m hm (a := 1) one_ne_zero
-  refine ⟨(suzukiCoverRootElement m 1 0 : SuzukiMatrixGroup m),
-    (suzukiCoverRootElement m c 0 : SuzukiMatrixGroup m), fun h => ?_⟩
-  have h' : suzukiCoverRootElement m 1 0 * suzukiCoverRootElement m c 0 =
-      suzukiCoverRootElement m c 0 * suzukiCoverRootElement m 1 0 := Subtype.ext h
-  have h2 := suzukiCoverRootElement_commutator m hm 1 0 c 0
-  rw [h'] at h2
-  have h3 : suzukiCoverRootElement m c 0 * suzukiCoverRootElement m 1 0 *
-      suzukiCoverRootElement m 0 (1 * suzukiCoverTits m c + c * suzukiCoverTits m 1) =
-      suzukiCoverRootElement m c 0 * suzukiCoverRootElement m 1 0 * 1 := by
-    rw [mul_one]; exact h2.symm
-  have h4 := mul_left_cancel h3
-  rw [← suzukiCoverRootElement_zero_zero m] at h4
-  exact hc (suzukiCoverRootElement_injective m 0 _ 0 0 h4).2
-
 
 theorem noQ16_mulAut_of_suzukiModel {F : Type} [Group F] {p f : ℕ}
     (h : CFSG.Blueprint.SuzukiModel F p f) : NoQ16 (MulAut F) := by
@@ -119,9 +100,9 @@ theorem noQ16_mulAut_of_suzukiModel {F : Type} [Group F] {p f : ℕ}
     have := (CFSG.LieType.Ree.suzuki_simple (K := L) ha hK).2.2
     exact e.isSimpleGroup
   have hnc : ∃ x y : F, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_suzukiMatrixGroup a ha
+    obtain ⟨x, y, hxy⟩ := SectionRank.suzukiMatrixGroup_nonabelian a ha
     exact ⟨e'.symm x, e'.symm y, fun h' => hxy (e'.symm.injective (by simpa using h'))⟩
-  exact noQ16_mulAut_of_odd_outer (center_eq_bot_of_simple hnc) hodd
+  exact noQ16_mulAut_of_odd_outer (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc) hodd
     (NoQ16.of_injective e'.toMonoidHom e'.injective (noQ16_suzukiMatrixGroup a ha))
 
 open CFSG.Blueprint in

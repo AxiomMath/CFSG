@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.LeafOdd4
 public import CFSG.LieType.TwoRank.StatedModels
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

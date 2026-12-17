@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.KSimple
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Setup
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Data
-public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4K
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4V2
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmADefs
 

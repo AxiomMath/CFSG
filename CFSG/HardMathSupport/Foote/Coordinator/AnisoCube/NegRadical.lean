@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.OrdinaryRootHyperplaneGeneration
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.E6ThreeLines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -88,15 +91,6 @@ section Conjugate
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_map_conj_inv (H : Subgroup G) (n : G) :
-    (H.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : (MulAut.conj n⁻¹).toMonoidHom.comp (MulAut.conj n).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MonoidHom.id_apply]
-    group
-  rw [this, Subgroup.map_id]
-
 end Conjugate
 
 section Certified
@@ -123,7 +117,7 @@ theorem negRadical_eq_map {w₀ : WeylGroup τ} {δ : Fin τ.rank → Fin τ.ran
     (J : Set (Fin τ.rank)) :
     negRadical τ K J = (parabolicRadical τ K (δ '' J)).map
       (MulAut.conj (canonicalRep (coxeterSystem τ) K w₀)⁻¹).toMonoidHom := by
-  rw [← map_conj_negRadical K hδinj hδ J, map_conj_map_conj_inv]
+  rw [← map_conj_negRadical K hδinj hδ J, conj_conj_inv]
 
 theorem isPGroup_negRadical [Finite K] {r : ℕ} [Fact r.Prime] [CharP K r]
     (J : Set (Fin τ.rank)) : IsPGroup r (negRadical τ K J) := by
@@ -183,7 +177,7 @@ theorem adjointGroup_le_parabolicRadical_sup_negRadical [Finite K] {r : ℕ} [Fa
   have hXC : Q ⊔ Q' ≤ C := sup_le hQC hQ'C
   have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL τ K)) : Set (ModGL τ K)) :=
     hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-      mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+      mem_normalizer_sup' (hMQ hm) (hMQ' hm))
   have : ((Q ⊔ Q').subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h

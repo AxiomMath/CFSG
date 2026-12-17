@@ -84,41 +84,6 @@ theorem exists_gammaSet_not_le_pCoreOf {V H S : Subgroup G} {i : ℕ} (hS : IsSy
   exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H).trans
     (E3.normalizer_le_normalizer_wClos (V := V) (i := i) (pCoreOf 2 H))
 
-omit [Finite G] in
-private theorem twoResidual_le_of_le_sup_two {J S P : Subgroup G}
-    (hSJ : S ≤ normalizer (J : Set G)) (hS2 : IsPGroup 2 S) (hP : P ≤ J ⊔ S) :
-    twoResidual P ≤ J := by
-  have hpow : ∀ c ∈ J ⊔ S, ∃ n : ℕ, c ^ 2 ^ n ∈ J := by
-    intro c hc
-    have h : c ∈ (↑(J ⊔ S) : Set G) := hc
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left J S hSJ] at h
-    obtain ⟨k, hk, s, hs, rfl⟩ := h
-    obtain ⟨n, hn⟩ := hS2 ⟨s, hs⟩
-    have hsn : s ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    have key : ∀ m : ℕ, ∃ k' ∈ J, (k * s) ^ m = k' * s ^ m := by
-      intro m
-      induction m with
-      | zero => exact ⟨1, J.one_mem, by simp⟩
-      | succ m ih =>
-        obtain ⟨k', hk', h'⟩ := ih
-        refine ⟨k' * (s ^ m * k * (s ^ m)⁻¹), ?_, ?_⟩
-        · refine J.mul_mem hk' ?_
-          have : s ^ m ∈ normalizer (J : Set G) := Subgroup.pow_mem _ (hSJ hs) m
-          exact (mem_normalizer_iff.mp this k).mp hk
-        · rw [pow_succ, h', pow_succ]
-          group
-    obtain ⟨k', hk', h'⟩ := key (2 ^ n)
-    exact ⟨n, by rw [h', hsn, mul_one]; exact hk'⟩
-  have hJS : J ⊔ S ≤ normalizer (J : Set G) := sup_le Subgroup.le_normalizer hSJ
-  have h1 : twoResidual P ≤ P ⊓ J := by
-    refine twoResidual_le_of_isTwoQuotient inf_le_left ?_ ?_
-    · exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hx, hJS (hP hx)⟩
-    · intro y hy
-      obtain ⟨k, hk⟩ := hpow y (hP hy)
-      exact ⟨k, P.pow_mem hy _, hk⟩
-  exact h1.trans inf_le_right
-
 theorem twelve_eighteen_three_of_no_calO1 (hH : Hyp6H M V₀ V) (hV₀ : V₀ ≠ ⊥) {i n k : ℕ}
     (hink : i + n ≤ k) (hkr : (k : ℕ∞) < rMV M V) (hkm : k < mBar M V₀ V hH.elemAbelian)
     (hno : ∀ g : G, ¬ InCalO1 k M V₀ V g) {H S : Subgroup G} (hS : IsSylowIn 2 S H)
@@ -130,7 +95,7 @@ theorem twelve_eighteen_three_of_no_calO1 (hH : Hyp6H M V₀ V) (hV₀ : V₀ �
   set J := H ⊓ centralizer (E3.cClos V k S : Set G) with hJ
   have hSJ : S ≤ normalizer (J : Set G) :=
     A1a.le_normalizer_inf (hS.le.trans Subgroup.le_normalizer)
-      (A1a.le_normalizer_centralizer
+      (le_normalizer_centralizer_of
         (Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_cClos (V := V) (i := k) S)))
   suffices hres : twoResidual H ≤ J by
     rw [Subgroup.commutator_comm]
@@ -150,5 +115,100 @@ theorem twelve_eighteen_three_of_no_calO1 (hH : Hyp6H M V₀ V) (hV₀ : V₀ �
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
 
 end TwelveEighteen
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16h_barSub_comap_map {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {Y : Subgroup G}
+    (hY : Y ≤ stabTil V₀ V) (ψ : Bar2 Y →* MulAut (Vtil V₀ V hV))
+    (hψ : ∀ y : ↥Y, ψ (QuotientGroup.mk y) = actTil V₀ V hV ⟨y, hY y.2⟩)
+    (C : Subgroup (Bar2 Y)) :
+    barSub V₀ V hV ((C.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))).map Y.subtype) =
+      C.map ψ := by
+  ext φ
+  constructor
+  · intro hφ
+    obtain ⟨g, hg, rfl⟩ := (mem_barSub V₀ V hV _ φ).1 hφ
+    obtain ⟨y, hyC, hyg⟩ := Subgroup.mem_map.1 hg
+    refine Subgroup.mem_map.2 ⟨QuotientGroup.mk' (CFSG.pCore 2 ↥Y) y, hyC, ?_⟩
+    change ψ (QuotientGroup.mk y) = actTil V₀ V hV g
+    rw [hψ y]
+    exact congrArg (actTil V₀ V hV) (Subtype.ext (by
+      change y.1 = (g : G)
+      exact hyg))
+  · rintro ⟨c, hc, rfl⟩
+    obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y) c
+    refine (mem_barSub V₀ V hV _ (ψ c)).2 ⟨⟨(y : G), hY y.2⟩, ?_, ?_⟩
+    · refine Subgroup.mem_map.2 ⟨y, ?_, rfl⟩
+      rw [Subgroup.mem_comap, hy]
+      exact hc
+    · rw [← hy]
+      change actTil V₀ V hV ⟨(y : G), hY y.2⟩ = ψ (QuotientGroup.mk y)
+      rw [hψ y]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem k2_layer_top_of_O2E_eq {Y : Subgroup G} (hYE : F11.O2E Y = Y) :
+    CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)) = ⊤ := by
+  have hπ : Function.Surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) :=
+    QuotientGroup.mk'_surjective _
+  have hTop : (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
+    rw [Subgroup.map_top, Subgroup.range_subtype]
+  have hcomap : (CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y))).comap
+      (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) = ⊤ := by
+    apply Subgroup.map_injective Y.subtype_injective
+    change F11.O2E Y = (⊤ : Subgroup ↥Y).map Y.subtype
+    rw [hYE, hTop]
+  have h := Subgroup.map_comap_eq_self_of_surjective hπ
+    (CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)))
+  rw [hcomap, Subgroup.map_top_of_surjective _ hπ] at h
+  exact h.symm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16h_barLift_exists {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {Y : Subgroup G}
+    (hY : Y ≤ stabTil V₀ V) (h2 : barSub V₀ V hV (pCoreOf 2 Y) = ⊥) :
+    ∃ ψ : Bar2 Y →* MulAut (Vtil V₀ V hV),
+      ∀ y : ↥Y, ψ (QuotientGroup.mk y) = actTil V₀ V hV ⟨y, hY y.2⟩ := by
+  let f : ↥Y →* MulAut (Vtil V₀ V hV) := (actTil V₀ V hV).comp (Subgroup.inclusion hY)
+  have hker : CFSG.pCore 2 ↥Y ≤ f.ker := by
+    intro x hx
+    rw [MonoidHom.mem_ker]
+    have hxP : (x : G) ∈ pCoreOf 2 Y := ⟨x, hx, rfl⟩
+    have h1 : actTil V₀ V hV ⟨(x : G), hY x.2⟩ ∈ barSub V₀ V hV (pCoreOf 2 Y) :=
+      actTil_mem_barSub V₀ V hV hxP (hY x.2)
+    rw [h2, Subgroup.mem_bot] at h1
+    exact h1
+  refine ⟨QuotientGroup.lift (CFSG.pCore 2 ↥Y) f hker, ?_⟩
+  intro y
+  rfl
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

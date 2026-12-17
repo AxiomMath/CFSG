@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Eight
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem final_step (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3) {S H Z 
     exact IsPGroup.of_bot
   have hXcomp : solvableSignalizerCompatible p 1 A θ (primeCoreIn {q} H) :=
     compat_of_le hH.prop (primeCoreIn_le _ H) (le_normalizer_primeCoreIn _ hH.prop.1.1)
-  obtain ⟨hNcomp, -, -, hNmax⟩ := normalizerCompletion_spec h hX0 hXcomp
+  obtain ⟨hNcomp, -, -, hNmax⟩ := Setting.normalizerCompletion_spec h hX0 hXcomp
   have hHN' : H ≤ signalizerNormalizerCompletion p 1 A θ (primeCoreIn {q} H) :=
     hNmax H hH.prop.1 hHN
   have hNH : signalizerNormalizerCompletion p 1 A θ (primeCoreIn {q} H) ≤ H :=
@@ -95,7 +98,7 @@ theorem exists_plus (h : Setting p A θ) {q r : ℕ} (hqr : (q = 2 ∧ r = 3) �
     rw [hZSdef]
     exact characteristic_subgroup_map_normalized A S hScomp.1.1 (Subgroup.center S)
   have hZScop : Nat.Coprime p (Nat.card ZS) :=
-    (coprime_card h hScomp.1).of_dvd_right (Subgroup.card_dvd_of_le hZSle)
+    (Setting.coprime_card h hScomp.1).of_dvd_right (Subgroup.card_dvd_of_le hZSle)
   have hgen := generation_hyperplanes h.prime h.elementary (large_sq h) hAZS hZScop
   obtain ⟨B, hB, hZB⟩ : ∃ B ∈ Coprime.hyperplanes p A,
       ZS ⊓ Subgroup.centralizer (B : Set G) ≠ ⊥ := by
@@ -114,7 +117,7 @@ theorem exists_plus (h : Setting p A θ) {q r : ℕ} (hqr : (q = 2 ∧ r = 3) �
   have hZbC : ZS ⊓ Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer (S : Set G) :=
     inf_le_left.trans hZSc
   have hAZb : A ≤ Subgroup.normalizer ((ZS ⊓ Subgroup.centralizer (B : Set G) : Subgroup G) :
-      Set G) := normalizer_inf_of_le A _ _ hAZS (le_normalizer_centralizer hAB)
+      Set G) := normalizer_inf_of_le A _ _ hAZS (le_normalizer_centralizer_of hAB)
   have hZbθ : ∀ S₀ ∈ signalizerFunctorEk p 1 A, S₀ ≤ B →
       ZS ⊓ Subgroup.centralizer (B : Set G) ≤ θ S₀ := fun S₀ hS₀ hS₀B =>
     (le_inf hZbS (inf_le_right.trans (Subgroup.centralizer_le hS₀B))).trans
@@ -177,7 +180,7 @@ theorem exists_plus (h : Setting p A θ) {q r : ℕ} (hqr : (q = 2 ∧ r = 3) �
   have hAY : A ≤ Subgroup.normalizer (primeCoreIn {r} M : Set G) :=
     le_normalizer_primeCoreIn _ hM.prop.1.1
   have hYcop : Nat.Coprime p (Nat.card (primeCoreIn {r} M)) :=
-    (coprime_card h hM.prop.1).of_dvd_right (Subgroup.card_dvd_of_le (primeCoreIn_le _ M))
+    (Setting.coprime_card h hM.prop.1).of_dvd_right (Subgroup.card_dvd_of_le (primeCoreIn_le _ M))
   have hgenY := generation_hyperplanes h.prime h.elementary (large_sq h) hAY hYcop
   obtain ⟨B', hB', hB'not⟩ : ∃ B' ∈ Coprime.hyperplanes p A,
       ¬ primeCoreIn {r} M ⊓ Subgroup.centralizer (B' : Set G) ≤
@@ -193,7 +196,7 @@ theorem exists_plus (h : Setting p A θ) {q r : ℕ} (hqr : (q = 2 ∧ r = 3) �
         Subgroup.centralizer (ZS ⊓ Subgroup.centralizer (B : Set G) : Set G) :=
       le_trans (le_of_eq hgenY.symm) (iSup₂_le fun B' hB' => hall B' hB')
     exact hZbY (Subgroup.le_centralizer_iff.mp hYle)
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.not_le_iff_exists.mp hB'not
+  obtain ⟨x, hx, hxn⟩ := not_le_iff_exists_mem_notMem.mp hB'not
   obtain ⟨z, hz, hzx⟩ : ∃ z ∈ ZS ⊓ Subgroup.centralizer (B : Set G), z * x ≠ x * z := by
     by_contra hcon
     apply hxn

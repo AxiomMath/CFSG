@@ -42,7 +42,7 @@ theorem e4_move_nf [CharP K 2] {a : K} {δ : Fin (Tag.rank .E7) → ℤ} (hδ : 
     obtain ⟨w, hw⟩ := hqr
     refine LinearMap.mem_range.2 ⟨emb K w, ?_⟩
     rw [← hw]
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub,
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub,
       emb_xuWUnit]
   obtain ⟨n, hnL, hncomm, hnfix⟩ := move_normal_form4 (a := a) hδ hδne b hqE hqrE
   obtain ⟨N, hN⟩ := exists_lam_of_mem_LG hnL
@@ -106,7 +106,7 @@ theorem e4_move [Finite K] [CharP K 2] {r s : W K ≃ₗ[K] W K} (hr : IsRt4 r) 
     obtain ⟨w, hw⟩ := hpr
     refine LinearMap.mem_range.2 ⟨act4 E w, ?_⟩
     rw [← hw]
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hX]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hX]
   obtain ⟨c', hc'Γ, hc'comm, hc'fix⟩ := e4_move_nf hδ hδne b hq hqr
   have hcomm : c' * (act4 E * r * (act4 E)⁻¹) = (act4 E * r * (act4 E)⁻¹) * c' := by
     rw [hEr]

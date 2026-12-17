@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step7Y
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem C3Config.card_inf_Q_le_two (hI : C3Inputs) (h : C3Config G z L p f) {S :
       have h1 := hQn x⁻¹ (inv_mem hx) _ hq
       rwa [show x⁻¹ * (x * q * x⁻¹) * x⁻¹⁻¹ = q by group] at h1⟩)
   have hAY : A ≤ d.Y := d.inf_Q_le_Y hI h hS
-  obtain ⟨R, hR, hAR⟩ := exists_isSylowOf_le hAY hA2
+  obtain ⟨R, hR, hAR⟩ := EvenSporTransfer.exists_isSylowOf_ge hAY hA2
   have hz₁H : d.z₁ ∈ centralizer ({z} : Set G) := h.hL.1 d.hz₁L
   have hYQ : ∀ r ∈ d.Y, r ∈ Q ∨ r * d.z₁⁻¹ ∈ Q := by
     intro r hr
@@ -179,7 +180,7 @@ theorem C3Config.card_inf_Q_le_two (hI : C3Inputs) (h : C3Config G z L p f) {S :
   obtain ⟨hXc, ⟨eX⟩, hXmem⟩ := h.pumpdown_Q hτ hτK
   have hzz₁L : z * d.z₁ ∈ L := mul_mem h.hzL d.hz₁L
   have hzz₁o : orderOf (z * d.z₁) = 2 := h'.hz
-  have hzz₁τ : z * d.z₁ ∈ centralizer ({τ} : Set G) := mem_centralizer_comm hτzz₁
+  have hzz₁τ : z * d.z₁ ∈ centralizer ({τ} : Set G) := mem_centralizer_singleton_symm hτzz₁
   have hzz₁X : z * d.z₁ ∈ X :=
     hXmem _ hzz₁L hzz₁τ ⟨1, by rw [pow_one, ← hzz₁o, pow_orderOf_eq_one]⟩
   have hzz₁K : z * d.z₁ ∈ K := hXK hzz₁X

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCentralSy
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAContainedSource
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalancingTriple
 public import CFSG.Open.AschbacherProperTwoGeneratedCoreMilestoneDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,22 +15,6 @@ namespace CFSG.ComponentClassification.Foote5
 
 open CFSG Subgroup CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
-
-theorem commutatorElement_mul_center_left {L : Type*} [Group L] {c : L} (hc : c ∈ center L)
-    (a g : L) : ⁅a * c, g⁆ = ⁅a, g⁆ := by
-  have h := mem_center_iff.mp hc g
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * g * (a * c)⁻¹ * g⁻¹ = a * (c * g) * c⁻¹ * a⁻¹ * g⁻¹ := by group
-    _ = a * (g * c) * c⁻¹ * a⁻¹ * g⁻¹ := by rw [h]
-    _ = a * g * a⁻¹ * g⁻¹ := by group
-
-theorem commutatorElement_mul_center_right {L : Type*} [Group L] {d : L} (hd : d ∈ center L)
-    (g b : L) : ⁅g, b * d⁆ = ⁅g, b⁆ := by
-  have h := mem_center_iff.mp hd g⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc g * (b * d) * g⁻¹ * (b * d)⁻¹ = g * b * (d * g⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = g * b * (g⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [h]
-    _ = g * b * g⁻¹ * b⁻¹ := by group
 
 theorem eq_of_mk_eq_of_perfect {L : Type*} [Group L] (hL : commutator L = ⊤) (ρ : L →* L)
     (hρ : ∀ l : L, (QuotientGroup.mk (ρ l) : L ⧸ center L) = QuotientGroup.mk l) (l : L) :
@@ -40,7 +26,7 @@ theorem eq_of_mk_eq_of_perfect {L : Type*} [Group L] (hL : commutator L = ⊤) (
     obtain ⟨c, hc, hca⟩ := hmov a
     obtain ⟨d, hd, hdb⟩ := hmov b
     rw [map_commutatorElement, hca, hdb, commutatorElement_mul_center_left hc,
-      commutatorElement_mul_center_right hd]
+      commutator_mul_central_right hd]
   have hle : commutator L ≤ MonoidHom.eqLocus ρ (MonoidHom.id L) := by
     rw [_root_.commutator_def, Subgroup.commutator_le]
     intro a _ b _
@@ -92,7 +78,7 @@ theorem mem_sup_centralizer_of_odd_outer {L : Subgroup X} [hLn : L.Normal]
     simp only [MulEquiv.coe_toMonoidHom, hρdef, CGT.T75M.conjMulEquiv_apply] at h
     exact (mul_inv_eq_iff_eq_mul.mp h).symm
   rw [show x = (g : X) * y by rw [hydef, mul_inv_cancel_left]]
-  exact mul_mem (mem_sup_left g.2) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left g.2) (Subgroup.mem_sup_right hy)
 
 theorem isCoverOverTwo_of_card_center {L A : Type*} [Group L] [Group A] (hL : commutator L = ⊤)
     (hZ : Nat.card (center L) = 2) (e : L ⧸ center L ≃* A) : FooteLit.IsCoverOverTwo L A := by

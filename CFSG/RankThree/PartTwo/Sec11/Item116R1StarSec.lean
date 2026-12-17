@@ -39,11 +39,8 @@ public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.RankThree.PartTwo.Sec11.Item116E2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.SubnormalPSubgroupLeQCore
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -57,7 +54,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -71,6 +67,18 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -137,7 +145,7 @@ theorem exists_critical_commutator_pow {G : Type*} [Group G] [Finite G] {a : G}
     CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent 5 Nat.prime_five
       (zpowers a) T ha hAT hcopT,
     CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized (zpowers a) T hAT,
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing T (zpowers a) hAT⟩
+    commutator_le_of_normalized T (zpowers a) hAT⟩
 
 end CFSG.RankThree.PartTwo.Sec11
 
@@ -161,7 +169,7 @@ theorem exists_critical_subgroup_fix {G : Type*} [Group G] [Finite G] {p : ℕ} 
     CFSG.SectionRank.Ccomm.odd_critical_exponent_subgroup hp2 hP
   refine ⟨D'.map P.subtype, map_subtype_le D', ?_, ?_, ?_, ?_⟩
   · intro g hg
-    apply CFSG.RankThree.PartTwo.Sec3.mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨d, hd, rfl⟩
     have h := Subgroup.characteristic_iff_map_eq.mp hD'char (P.normalizerMonoidHom ⟨g, hg⟩)
     have hσd : P.normalizerMonoidHom ⟨g, hg⟩ d ∈ D' := by
@@ -255,7 +263,7 @@ theorem n_eq_two_of_extraspecial_action_pow {p k : ℕ} [hp : Fact p.Prime] (hp2
   have hψ : ∀ s : S, ψ γ (s : S ⧸ Subgroup.center S) = ((γ s : S) : S ⧸ Subgroup.center S) :=
     fun s => CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism_apply _ γ s
   let Γ := zpowers (ψ γ)
-  have hΓ : IsPGroup 5 Γ := isPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hγq, map_one])
+  have hΓ : IsPGroup 5 Γ := isPGroup_zpowers_of_pow_pow_eq_one (by rw [← map_pow, hγq, map_one])
   have h := hΓ.card_modEq_card_fixedPoints (S ⧸ Subgroup.center S)
   have hfp : Nat.card (MulAction.fixedPoints Γ (S ⧸ Subgroup.center S)) = 1 := by
     rw [Nat.card_eq_one_iff_exists]
@@ -462,7 +470,7 @@ theorem extraspecial_section_pow_struct {p k : ℕ} [hp : Fact p.Prime] (hp2 : p
     have h3 : CFSG.Open.pRank p D ≤ CFSG.Open.pRank p (P ⊓ centralizer ({k} : Set G)) :=
       CFSG.SectionRank.pRank_mono hp.out.one_lt hle
     rw [CFSG.SectionRank.pRank_coe_eq_openPRank] at hrank3
-    rw [r116_assembly_pRank_eq, CFSG.SectionRank.pRank_coe_eq_openPRank] at h2
+    rw [LocalAnalysis.RankThreeUC.AGL81C.open_pRank_eq, CFSG.SectionRank.pRank_coe_eq_openPRank] at h2
     omega
   have hKbot : K = ⊥ := by
     rw [eq_bot_iff]
@@ -477,7 +485,7 @@ theorem extraspecial_section_pow_struct {p k : ℕ} [hp : Fact p.Prime] (hp2 : p
   refine ⟨hK1, ?_, ?_⟩
   · rw [Nat.card_congr e.toEquiv]
     exact hcard32
-  · exact CFSG.RankThree.PartOne.Lifting36.isExtraspecialPGroup_of_mulEquiv e.symm hSx
+  · exact PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e.symm hSx
 
 omit [Finite G] in
 theorem inSubgroup_center_eq_of_central {U Z D : Subgroup G} (hZU : Z ≤ U)
@@ -618,10 +626,10 @@ theorem exists_extraspecial_below {G : Type*} [Group G] [Finite G] {p q : ℕ} (
     set D₀ := D ⊓ centralizer (Z₀ : Set G) with hD₀
     have hD₀P : D₀ ≤ P := inf_le_left.trans hDP
     have hU₀D₀ : U₀ ≤ normalizer (D₀ : Set G) := fun u hu =>
-      mem_normalizer_inf (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => (hZc z (hZ₀Z hz) u hu).symm))
     have hxD₀ : x ∈ normalizer (D₀ : Set G) :=
-      mem_normalizer_inf hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => by
           have := hxZ z (hZ₀Z hz)
           calc x * z = x * z * x⁻¹ * x := by group
@@ -634,7 +642,7 @@ theorem exists_extraspecial_below {G : Type*} [Group G] [Finite G] {p q : ℕ} (
         have := conj_eq_of_mem_squares hq hq2 hX hU₀2 hXU₀ hU₀1 hmin hy (hZ₀Z hz)
         calc y * z = y * z * y⁻¹ * y := by group
           _ = z * y := by rw [this]
-      exact mem_normalizer_inf (hXU₀ hy) (mem_normalizer_centralizer (mem_normalizer_inf
+      exact LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hXU₀ hy) (mem_normalizer_centralizer (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4
         (hND (hXP hy)) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute hyZ₀))))
     have hKX := commutator_eq_bot_of_ne hq hq2 hX hU₀2 hmin inf_le_left hXK hKne
     have hKZ : K ≤ Z := fun k hk => hfpf k hk.1 (by

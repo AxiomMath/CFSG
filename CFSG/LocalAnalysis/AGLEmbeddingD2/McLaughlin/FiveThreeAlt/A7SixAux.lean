@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7SixBlock
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_conj_of_surjective {L : Type*} [Group L] (eL : L ≃* alternating
     (g : L →* alternatingGroup (Fin 7)) (hg : Function.Surjective g) :
     ∃ c : Perm (Fin 7), ∀ l : L,
       ((g l : alternatingGroup (Fin 7)) : Perm (Fin 7)) = c * (eL l : Perm (Fin 7)) * c⁻¹ := by
-  have hs := isSimpleGroupAlt7
+  have hs := alt7_simple
   let g' : alternatingGroup (Fin 7) →* alternatingGroup (Fin 7) := g.comp eL.symm.toMonoidHom
   have hg's : Function.Surjective g' := hg.comp eL.symm.surjective
   have hg'i : Function.Injective g' := by
@@ -85,33 +86,6 @@ theorem exists_conj_of_surjective {L : Type*} [Group L] (eL : L ≃* alternating
     show g' (eL l) = g l
     simp [g']
   rw [h3]
-
-theorem mem_sup_of_commute {X : Type*} [Group X] {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a1, ha1, b1, hb1, rfl⟩ := hx
-    obtain ⟨a2, ha2, b2, hb2, rfl⟩ := hy
-    refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-    have := h a2 ha2 b1 hb1
-    calc a1 * b1 * (a2 * b2) = a1 * (b1 * a2) * b2 := by group
-      _ = a1 * (a2 * b1) * b2 := by rw [this]
-      _ = a1 * a2 * (b1 * b2) := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a ha b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-      _ = a⁻¹ * b⁻¹ := by
-        have h1 : a * b = b * a := this
-        rw [← mul_inv_rev, ← mul_inv_rev, h1]
 
 theorem span_subset_addClosure {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (S : Set M) :
     (Submodule.span (ZMod 2) S : Set M) ⊆ AddSubgroup.closure S := by

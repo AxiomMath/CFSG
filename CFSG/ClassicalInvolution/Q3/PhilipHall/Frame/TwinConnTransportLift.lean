@@ -42,7 +42,7 @@ theorem isSubnormal_of_on {X L : Subgroup G} {z : G} (hLX : L ≤ X)
     (h : TwinSecXg.IsClassicalMember3On X L z) :
     IsSubnormal L (X ⊓ Subgroup.centralizer ({z} : Set G)) := by
   obtain ⟨hz, hc⟩ := h
-  have h1 := TwinSecXg.isSubnormal_map_hom X.subtype hc.subnormal
+  have h1 := LocalAnalysis.RankThreeUC.S15.centralizes_fstar_aux_isSubnormal_map X.subtype hc.subnormal
   rwa [Subgroup.map_subgroupOf_eq_of_le hLX, TwinSecXg.map_centralizer_subtype_singleton hz] at h1
 
 theorem card_eq_24_of_exact {L : Subgroup G} (hOL : classicalInvolutionOddCore ↥L = ⊥)
@@ -103,7 +103,7 @@ theorem isClassicalMember3On_conj {X L : Subgroup G} {z c : G}
       (MulEquiv.subgroupCongr hX)
   have hφ : ∀ x : X, ((φ x : X) : G) = c * (x : G) * c⁻¹ := fun x => rfl
   refine ⟨hz, ?_⟩
-  have h1 := TwinSecXg.isClassicalMember3_map_equiv φ h'
+  have h1 := IsClassicalMember3.map_mulEquiv φ h'
   have e1 : φ ⟨z, hz⟩ = ⟨z, hz⟩ := Subtype.ext (by rw [hφ]; exact hcz)
   have e2 : (L.subgroupOf X).map φ.toMonoidHom = (conjSub c L).subgroupOf X := by
     ext x

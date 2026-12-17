@@ -85,13 +85,6 @@ theorem eq_of_le_of_card_eq_fiftySix {N J : Subgroup Λ} (hs : IsSimpleGroup Λ)
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
     rw [hm, hm1, hN]
 
-omit [Finite Λ] in
-theorem isPGroup_and_not_dvd_index {T : Subgroup Λ} (hT : IsSylowTwoOf T ⊤) :
-    IsPGroup 2 T ∧ ¬ 2 ∣ T.index := by
-  obtain ⟨-, hT2, hidx⟩ := hT
-  exact ⟨hT2, by
-    rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right T] at hidx⟩
-
 theorem pCoreOf_normalizer_eq {T : Subgroup Λ} (hT : IsSylowTwoOf T ⊤) :
     pCoreOf 2 (Subgroup.normalizer (T : Set Λ)) = T := by
   obtain ⟨hT2, hidx⟩ := isPGroup_and_not_dvd_index hT

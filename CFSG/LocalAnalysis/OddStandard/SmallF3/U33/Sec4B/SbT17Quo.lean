@@ -11,16 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma mk'_eq_mk'_of_inv_mul_mem {ℰ E₀ : Subgroup G} [(E₀.subgroupOf ℰ).Normal]
-    {x d : G} (hx : x ∈ ℰ) (hd : d ∈ ℰ) (h : x⁻¹ * d ∈ E₀) :
-    QuotientGroup.mk' (E₀.subgroupOf ℰ) ⟨x, hx⟩ =
-      QuotientGroup.mk' (E₀.subgroupOf ℰ) ⟨d, hd⟩ := by
-  change ((⟨x, hx⟩ : ↥ℰ) : ↥ℰ ⧸ (E₀.subgroupOf ℰ)) =
-    ((⟨d, hd⟩ : ↥ℰ) : ↥ℰ ⧸ (E₀.subgroupOf ℰ))
-  rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-  simpa using h
-
 theorem exists_index_two_of_fusion {ℰ E₀ : Subgroup G} (hℰ : IsPGroup 2 ℰ)
     (hN : NormalIn E₀ ℰ) {t l : G} (ht : t ∈ ℰ) (hl : l ∈ ℰ) (ht2 : t * t = 1)
     (hl2 : l * l = 1) (hexp : ∀ x ∈ ℰ, x ^ 4 ∈ E₀) (ht1 : t ∉ E₀) (hl1 : l ∉ E₀)

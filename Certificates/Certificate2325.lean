@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate2325Base
 
 public import CFSG.Sporadic.ThSchreier.UASpaceInputs
 public meta import CFSG.Sporadic.ThSchreier.CentralizerDataBase

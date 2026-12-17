@@ -159,7 +159,7 @@ theorem exists_inner_correction
   have h1 := hmain (L.vec r) hw
   rw [hfv r hr] at h1
   have h2 := CoTwoAutKer.smul01 (inv_mem hh) h1
-  rw [map_add, CoTwoModule.co1Act_inv_apply] at h2
+  rw [map_add, Tri.co1Act_inv_co1Act] at h2
   have e : L.vec (c⁻¹ * Ψ r * c) = co1Act (phiG L c)⁻¹ (L.vec (Ψ r)) := by
     have := vec_conj_phiG L (inv_mem hcC) (hR r hr).1
     rw [phiG_inv L hcC, inv_inv] at this

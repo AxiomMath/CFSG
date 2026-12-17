@@ -117,7 +117,7 @@ theorem rho_injective : Function.Injective rho := by
   apply LinearMap.ext
   intro v
   have := congrArg (fun f : Equiv.Perm (Fin 256) => vecEquiv.symm (f (vecEquiv v))) hgh
-  simpa [rho_apply, vecEquiv, toVec_codeV, Matrix.toLin'_apply] using this
+  simpa [rho_apply, vecEquiv, toVec_codeV, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 @[expose] noncomputable def xGL : Matrix.GeneralLinearGroup (Fin 8) (ZMod 2) :=
   ⟨toMat 8 8 (genBits 0), toMat 8 8 (genBits 0), by
@@ -186,7 +186,7 @@ theorem card_suClosure : Nat.card Certificates.suClosure = 25920 := by
   have hb : ([1, 4, 16, 64] : List (Fin 256)).Nodup := by decide
   have hbase : (([1, 4, 16, 64] : List (Fin 256)).map Fin.val).toArray = su42Base := rfl
   have hs : (SU42C.SA.extract 0 2).size = 2 := by simp [SU42C.SA]
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 256) (by norm_num)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 256) (by norm_num)
     (O := SU42C.SA.extract 0 2) (S := SU42C.SA)
     (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 9 su42Der) hb (chunks := 1) (by norm_num)
     (by simp [SU42C.SA]) (fun i hi => by

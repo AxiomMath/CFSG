@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksSU
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
 import CFSG.GroupTheory.WeirSylow.UnitaryBridge
 import CFSG.LocalAnalysis.StandardType.GGQ2SpTorusAutBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,10 +17,6 @@ open CFSG CFSG.Assembly CFSG.StandardType Matrix
 open CFSG.Open (StatedSp StatedSU)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-private theorem zmod3_mul_self' {a : ZMod 3} (ha : a ≠ 0) : a * a = 1 := by
-  revert a
-  decide
 
 private theorem tau_single_mem (hK : Nat.card K = 2)
     {ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K} (hζ : Function.Injective ζ)
@@ -39,7 +36,7 @@ private theorem detF4_tau_single (hK : Nat.card K = 2)
     (⟨i, (PlaneRaw.mem_extSupport e i).mpr hi⟩ : ↥(PlaneRaw.Code.extSupport e))]
   · rw [Pi.single_eq_same]
     calc e i * (c * e i) = c * (e i * e i) := by ring
-      _ = c := by rw [zmod3_mul_self' hi, mul_one]
+      _ = c := by rw [sign_sq hi, mul_one]
   · intro b _ hb
     rw [Pi.single_eq_of_ne fun h => hb (Subtype.ext h), mul_zero]
   · intro h
@@ -216,48 +213,27 @@ section TwistedSwaps
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem orientCoeff_of_ne_zero {x : ZMod 3} (h : x ≠ 0) :
-    (if x = -1 then (-1 : ZMod 3) else 1) = x := by
-  revert x
-  decide
-
-private theorem orientCoeff_mul_self (x : ZMod 3) :
-    (if x = -1 then (-1 : ZMod 3) else 1) * (if x = -1 then (-1 : ZMod 3) else 1) = 1 := by
-  revert x
-  decide
-
 private theorem orientEquiv_apply' {m : ℕ} (e v : PlaneRaw.V m) (k : Fin m) :
     PlaneRaw.orientEquiv m e v k = (if e k = -1 then (-1 : ZMod 3) else 1) * v k := by
   simp only [PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
-private theorem swapEquiv_apply' {m : ℕ} (i j : Fin m) (v : PlaneRaw.V m) (k : Fin m) :
-    PlaneRaw.swapEquiv m i j v k = v (Equiv.swap i j k) := by
-  simp [PlaneRaw.swapEquiv, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
-
-private theorem orientEquiv_mul_self' {m : ℕ} (e : PlaneRaw.V m) :
-    PlaneRaw.orientEquiv m e * PlaneRaw.orientEquiv m e = 1 := by
-  ext w k
-  rw [mul_apply_eq_comp, orientEquiv_apply', orientEquiv_apply', ← mul_assoc,
-    orientCoeff_mul_self, one_mul]
-  rfl
-
 private theorem swapVec_eq_swapTwist {m : ℕ} (e : PlaneRaw.V m) {i j : Fin m}
     (hij : i ≠ j) (hi : e i ≠ 0) (hj : e j ≠ 0) (u : PlaneRaw.V m) :
     swapVec e i j u = PlaneRaw.swapTwist m e i j u := by
   have h_inv : (PlaneRaw.orientEquiv m e)⁻¹ = PlaneRaw.orientEquiv m e :=
-    inv_eq_of_mul_eq_one_left (orientEquiv_mul_self' e)
+    inv_eq_of_mul_eq_one_left (cpl_orient_mul_self e)
   funext k
   rw [PlaneRaw.swapTwist, h_inv, mul_apply_eq_comp, mul_apply_eq_comp, orientEquiv_apply',
-    swapEquiv_apply', orientEquiv_apply']
+    OrthBlocks.otb_swapEquiv_apply, orientEquiv_apply']
   by_cases hki : k = i
   · subst hki
-    rw [swapVec_apply_fst e hij, Equiv.swap_apply_left, orientCoeff_of_ne_zero hi,
-      orientCoeff_of_ne_zero hj, mul_assoc]
+    rw [swapVec_apply_fst e hij, Equiv.swap_apply_left, pcg_orientCoeff hi,
+      pcg_orientCoeff hj, mul_assoc]
   · by_cases hkj : k = j
     · subst hkj
-      rw [swapVec_apply_snd, Equiv.swap_apply_right, orientCoeff_of_ne_zero hi,
-        orientCoeff_of_ne_zero hj]
+      rw [swapVec_apply_snd, Equiv.swap_apply_right, pcg_orientCoeff hi,
+        pcg_orientCoeff hj]
       ring
     · rw [swapVec_apply_of_ne e hki hkj, Equiv.swap_apply_of_ne_of_ne hki hkj, ← mul_assoc,
         orientCoeff_mul_self, one_mul]
@@ -266,7 +242,7 @@ private theorem swapTwist_self {m : ℕ} (e : PlaneRaw.V m) (i : Fin m) :
     PlaneRaw.swapTwist m e i i = 1 := by
   have h : PlaneRaw.swapEquiv m i i = 1 := by
     ext u k
-    rw [swapEquiv_apply', Equiv.swap_self, Equiv.refl_apply]
+    rw [OrthBlocks.otb_swapEquiv_apply, Equiv.swap_self, Equiv.refl_apply]
     rfl
   rw [PlaneRaw.swapTwist, h, mul_one, inv_mul_cancel]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +51,6 @@ theorem oTwoP_map_mulEquiv (p : ℕ) {A B : Type} [Group A] [Group B] (f : A ≃
     simp only [SetLike.mem_coe, Subgroup.mem_comap]
     rw [← hzA]
     exact hz
-
-theorem congr_conj_eq {X Y : Type} [Group X] [Group Y] (ϕ : X ≃* Y) (x : X) :
-    MulAut.congr ϕ (MulAut.conj x) = MulAut.conj (ϕ x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem isProperParabolic_map {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y]
     (ϕ : X ≃* Y) {P : Subgroup X} (hP : Sec19.IsProperParabolic P) :
@@ -133,7 +129,7 @@ theorem nsPremises_map {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (e
     congr 1
     refine MonoidHom.ext fun x => ?_
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom]
-    exact congr_conj_eq e x
+    exact congr_conj' e x
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rcases hsh with ⟨_, hP⟩ | ⟨⟨e10⟩, _⟩
     · exact Or.inl ⟨not_nonempty_iff.mp hY, isProperParabolic_map e hP⟩
@@ -142,7 +138,7 @@ theorem nsPremises_map {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (e
     obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.mp hd'
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp (hDP hd)
     show (MulAut.congr e) (MulAut.conj x) ∈ _
-    rw [congr_conj_eq]
+    rw [congr_conj']
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _ hx)
   · exact isElemAbelian_map_injective 3 hD _ (MulAut.congr e).injective
   · rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, hD9]

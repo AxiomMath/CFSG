@@ -513,7 +513,7 @@ theorem transvectionMatrix_isometry {J : Matrix ι ι K} (halt : ∀ x, x ⬝ᵥ
   apply Matrix.toBilin'.injective
   rw [← Matrix.toBilin'_comp]
   refine LinearMap.ext₂ fun x y => ?_
-  rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   have h := transvection_isometry (β := Matrix.toBilin' J)
     (fun x => by rw [Matrix.toBilin'_apply']; exact halt x) u x y
   rwa [← toLinAlgEquiv'_transvection, Matrix.toLinAlgEquiv'_apply,

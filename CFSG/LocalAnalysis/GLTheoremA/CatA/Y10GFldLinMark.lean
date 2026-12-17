@@ -9,7 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinMark
 
 open CFSG.Open CFSG.Assembly CFSG.LieType.SemisimpleCentralizers.HeldLang
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField
-open CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinTw (scalar_eq_smul_one)
 
 variable {K : Type} [Field K]
 

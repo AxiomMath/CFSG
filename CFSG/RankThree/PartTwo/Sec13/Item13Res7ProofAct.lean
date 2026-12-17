@@ -4,6 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndRep
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -26,11 +32,6 @@ variable (p) in
     Subgroup.normalizer (D : Set G) →* Module.End (ZMod p) (Additive (D ⧸ frattini D)) :=
   (Sec4.Census.autToEndP p (D ⧸ frattini D)).comp (frattiniActN D)
 
-omit [Finite G] [Fact p.Prime] in
-theorem normalizerMonoidHom_coe (n : Subgroup.normalizer (D : Set G)) (x : D) :
-    ((D.normalizerMonoidHom n x : D) : G) = (n : G) * x * (n : G)⁻¹ :=
-  rfl
-
 omit [Finite G] in
 theorem frattiniLinN_apply [IsElementaryAbelian p (D ⧸ frattini D)]
     (n : Subgroup.normalizer (D : Set G)) (x : D) :
@@ -52,20 +53,20 @@ theorem finrank_fixed_le_two' (hDp : IsPGroup p D) (hp2 : p ≠ 2) (hexp : ∀ x
     constructor
     · rintro ⟨c, hc, rfl⟩
       have h1 := congrArg Subtype.val ((mem_fixedSubgroupOf _ c).mp hc)
-      rw [normalizerMonoidHom_coe] at h1
+      rw [actN_mk_coe] at h1
       refine ⟨c.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
       change (c : G) * t = t * c
       calc (c : G) * t = (t : G) * c * (t : G)⁻¹ * t := by rw [h1]
         _ = t * c := by group
     · rintro ⟨hgD, hgt⟩
       refine ⟨⟨g, hgD⟩, (mem_fixedSubgroupOf _ _).mpr (Subtype.ext ?_), rfl⟩
-      rw [normalizerMonoidHom_coe]
+      rw [actN_mk_coe]
       have h1 : g * (t : G) = t * g := Subgroup.mem_centralizer_singleton_iff.mp hgt
       change (t : G) * g * (t : G)⁻¹ = g
       rw [← h1]
       group
   have hrankC : CFSG.pRank p C ≤ 2 := by
-    rw [pRank_congr_mulEquiv hp'.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective),
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp'.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective),
       hCmap]
     exact hrank
   let Z := Subgroup.zpowers t
@@ -102,7 +103,7 @@ theorem finrank_fixed_le_two' (hDp : IsPGroup p D) (hp2 : p ≠ 2) (hexp : ∀ x
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       have hb' : (⟨t ^ k, hb⟩ : Z) = ⟨t, Subgroup.mem_zpowers t⟩ ^ k := Subtype.ext (by simp)
       rw [hb', map_zpow]
-      exact zpow_apply_eq_self_of_apply_eq_self hfixa k
+      exact zpow_apply_eq_self hfixa k
     rw [hset] at hmem
     obtain ⟨c, hc, hcx⟩ := hmem
     refine ⟨c, hc ⟨t, Subgroup.mem_zpowers t⟩, ?_⟩
@@ -128,7 +129,7 @@ theorem finrank_fixed_le_two' (hDp : IsPGroup p D) (hp2 : p ≠ 2) (hexp : ∀ x
   have hCC : Nat.card (C ⧸ commutator C) ≤ p ^ 2 := by
     have hCp : IsPGroup p C := hDp.to_subgroup C
     have hrank := (class_two_small_rank_order_bounds hCp (subgroup_pow_eq_one hexp C)
-      (subgroup_commutator_le_center hclass C)).1 hrankC
+      (commutator_le_center_of_le hclass C)).1 hrankC
     obtain ⟨k, hk⟩ := (hCp.to_quotient (commutator C)).exists_card_eq
     have hk2 := (quotient_commutator_rank hp' (subgroup_pow_eq_one hexp C) hk).2
     rw [hk]
@@ -174,7 +175,7 @@ theorem false_of_frattiniLinN_eq_one (hDp : IsPGroup p D) (hp2 : p ≠ 2)
     rw [Subgroup.mem_centralizer_iff]
     intro d hd
     have h1 := congrArg (fun τ : MulAut D => ((τ ⟨d, hd⟩ : D) : G)) hσ1
-    simp only [hσ, normalizerMonoidHom_coe, MulAut.one_apply] at h1
+    simp only [hσ, CFSG.actN_mk_coe, MulAut.one_apply] at h1
     calc d * (y : G) = (y : G) * d * (y : G)⁻¹ * y := by rw [h1]
       _ = y * d := by group
   have hy2' : orderOf (y : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hy2

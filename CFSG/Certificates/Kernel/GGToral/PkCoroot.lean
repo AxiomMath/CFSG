@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.GGToral.PkRoots
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -35,25 +36,11 @@ theorem symmetrizedCartan_eq_lit {τ : Tag} (hτ : tgOK τ = true) (j k : Fin τ
 
 variable {τ : Tag} {p mode : ℕ} {H : Hd}
 
-theorem latGram_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (j : Fin N) (β : Fin N → ℤ) :
-    latGram S (Pi.single j 1) β = ∑ k, S j k * β k := by
-  unfold latGram
-  rw [Finset.sum_eq_single j (fun i _ hij => by simp [hij]) (by simp)]
-  simp
-
-theorem latGram_expand {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram S α β = ∑ j, α j * latGram S (Pi.single j 1) β := by
-  simp only [latGram_single]
-  unfold latGram
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun k _ => by ring
-
 theorem latGram_single_rowZ (h : tagHdOK τ p mode H = true) (r : ℕ) (j : Fin τ.rank) :
     latGram τ.symmetrizedCartan (Pi.single j 1) (rowZ τ H r) =
       ((lane (tgDiag τ) j : ℕ) : ℤ) * (((2 * rtC H r j : ℕ) : ℤ) - ((negC τ H r j : ℕ) : ℤ)) := by
   obtain ⟨hτ, -, hn, -⟩ := tagHdOK_basic h
-  rw [latGram_single]
+  rw [StandardType.latGram_single]
   simp only [symmetrizedCartan_eq_lit hτ, cartan_eq_lit hτ, rowZ]
   unfold negC
   rw [sumN_eq_sum, hn]
@@ -228,14 +215,6 @@ theorem adj_iff (h : tagHdOK τ p mode H = true) {r s : ℕ} (hr : r < H.np) (hs
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun j _ => by simp only [rowZ]; ring
   rw [ne_eq, key, sub_eq_zero, Nat.cast_inj]
-
-theorem lane_cast_inj {p a b : ℕ} (ha : a < p) (hb : b < p) : ((a : ℕ) : ZMod p) = b ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg ZMod.val h
-    rwa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at this
-  · rintro rfl
-    rfl
 
 theorem inV_iff_twist (h : tagHdOK .E6 p 1 H = true) {v : ℕ} (hv : red H v = true) :
     inV H v = true ↔ vecZ p Tag.E6.rank v ∈ fixedSub p e6Gamma := by

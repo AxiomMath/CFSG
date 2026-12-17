@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Kappa
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Child8Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_inf_cent (c : wE8) :
     rw [Subgroup.mem_inf, mem_subgroupOf, Subgroup.mem_inf, mem_range_ιE1,
       mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
     exact and_congr_right fun _ => ⟨fun h' => congrArg Subtype.val h', fun h' => Subtype.ext h'⟩
-  rw [heq, card_subgroupOf_of_le (inf_le_left.trans h.coords.e1Sub_le)]
+  rw [heq, natCard_subgroupOf (inf_le_left.trans h.coords.e1Sub_le)]
 
 theorem coe_s₁s₂ : (((⟨signPerm (vec2 0 2), signPerm_mem_wE8 h v02_mem⟩ : wE8) *
     ⟨signPerm (vec2 4 6), signPerm_mem_wE8 h v46_mem⟩ : wE8) : Equiv.Perm (Fin 240)) =

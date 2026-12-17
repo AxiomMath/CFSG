@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,13 +16,6 @@ open scoped commutatorElement
 
 namespace AltCentralExt
 
-theorem commutatorElement_mul_of_mem_center {J : Type*} [Group J] {x y z : J}
-    (hz : z ∈ Subgroup.center J) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have hc : z * y * z⁻¹ = y := by
-    rw [← Subgroup.mem_center_iff.1 hz y, mul_inv_cancel_right]
-  calc ⁅x * z, y⁆ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ := by simp [commutatorElement_def, mul_assoc]
-    _ = ⁅x, y⁆ := by rw [hc]; rfl
-
 theorem commutatorElement_eq_of_map_eq {J A : Type*} [Group J] [Group A] (ψ : J →* A)
     (hker : ψ.ker ≤ Subgroup.center J) {x x' y y' : J} (hx : ψ x = ψ x') (hy : ψ y = ψ y') :
     ⁅x, y⁆ = ⁅x', y'⁆ := by
@@ -28,9 +24,9 @@ theorem commutatorElement_eq_of_map_eq {J A : Type*} [Group J] [Group A] (ψ : J
   obtain ⟨z₂, hz₂, rfl⟩ : ∃ z ∈ Subgroup.center J, y' = y * z :=
     ⟨y⁻¹ * y', hker (by simp [MonoidHom.mem_ker, hy]), by simp⟩
   have h2 : ⁅x, y * z₂⁆ = ⁅x, y⁆ := by
-    rw [← commutatorElement_inv, commutatorElement_mul_of_mem_center hz₂,
+    rw [← commutatorElement_inv, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₂,
       commutatorElement_inv]
-  rw [commutatorElement_mul_of_mem_center hz₁, h2]
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, h2]
 
 theorem commute_of_inverted {J A : Type*} [Group J] [Group A] (ψ : J →* A)
     (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center J) (h3 : IsPGroup 3 ψ.ker)
@@ -97,7 +93,7 @@ theorem exists_injective_alt_eight {n : ℕ} (hn : 8 ≤ n) :
   refine ⟨φ.codRestrict (alternatingGroup (Fin n)) fun x => ?_,
     fun x y h => hφ (congrArg Subtype.val h)⟩
   change Equiv.Perm.sign (Equiv.Perm.viaEmbeddingHom ι x.1) = 1
-  rw [AltThreeRank.sign_viaEmbeddingHom, Equiv.Perm.mem_alternatingGroup.1 x.2]
+  rw [sign_viaEmbeddingHom, Equiv.Perm.mem_alternatingGroup.1 x.2]
 
 end AltCentralExt
 

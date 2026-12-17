@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.L5U5.IdentUnitary
+import CFSG.Shared.ClassicalInvolution.WeakCT.Standard
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_surjection_pos_uni {K : Type} [Field K] [Finite K] (p f : ℕ) [F
       exact Subtype.ext (hcomm i j hij x hx y hy)
     · intro i j hj
       obtain ⟨W, hW⟩ := hstd i j hj
-      rwa [unitaryBlockStandardPair_eq_sup hK hq2 hW] at hW
+      rwa [ClassicalInvolution.RouteD.typeU_standardPair_eq_sup hK hq2 hW] at hW
   obtain ⟨F, hFι, hFinj, -⟩ := coherent_family hK (by norm_num : 2 ≤ 3) hW
   obtain ⟨ψ', hψ2, -⟩ := phanUniversal K p f hK hq (n := 3) (by norm_num) F
   have hsurj : Function.Surjective ψ' := by

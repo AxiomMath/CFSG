@@ -7,24 +7,16 @@ public import Certificates.Certificate1022
 public import Certificates.Certificate2289
 public import Certificates.Certificate2292
 public import Certificates.Certificate2293
-public import Certificates.Certificate2294
-public import Certificates.Certificate2295
-public import Certificates.Certificate2304
-public import Certificates.Certificate2305
-public import Certificates.Certificate2306
-public import Certificates.Certificate2308
 public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2321
 public import Certificates.Certificate2322
 public import Certificates.Certificate2323
 public import Certificates.Certificate2324
 public import Certificates.Certificate2325
-public import Certificates.Certificate3173
 public import Certificates.Certificate9130
 public import Certificates.Certificate9131
 public import Certificates.Certificate9219
@@ -36,15 +28,10 @@ public import Certificates.Certificate10090
 public import Certificates.Certificate10091
 public import Certificates.Certificate10092
 public import Certificates.Certificate13637
-public import Certificates.Certificate13650
 public import Certificates.Certificate13651
 public import Certificates.Certificate17251
 public import Certificates.Certificate17252
-public import Certificates.Certificate17305
 public import Certificates.Certificate17306
-public import Certificates.Certificate17307
-public import Certificates.Certificate17320
-public import Certificates.Certificate17321
 public import Certificates.Certificate17322
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzA
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzB
@@ -62,7 +49,6 @@ import CFSG.Sporadic.Bridge.ThSurj
 import CFSG.Sporadic.SuzOddCore.Outer
 import CFSG.Sporadic.SuzOddCore.Perms
 import CFSG.Sporadic.SuzOddCore.SmallModel
-import CFSG.Sporadic.Th
 import CFSG.Sporadic.Th.Setup
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
@@ -88,15 +74,11 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.ThBase
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
-public import Certificates.Certificate3173Base
-public import Certificates.Certificate9131Base
 import CFSG.GH74.GLS.Balance.SolvAPIDefs
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCentU
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -105,8 +87,15 @@ import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
-import CFSG.Walter.J1Props
 import Certificates.Certificate8166
+public import CFSG.Sporadic.SuzOddCore.GammaStab
+public import CFSG.Sporadic.SuzOddCore.RelabelCheckInputs
+public import CFSG.Sporadic.Presentation.ThInputs
+public import CFSG.Sporadic.SuzOddCore.OuterCheckInputs
+public import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
+public import Certificates.Data.TabSuzA
+public meta import Certificates.Data.TabSuzA
 
 public section
 
@@ -172,7 +161,7 @@ private theorem noCfgJ2_suz :
     rw [CFSG.Sporadic.SuzOddCore.outer_carrier_suz.1]
     norm_num
   exact noCfgJ2_of_subgroupModel (e.trans suzEquivM)
-    (CFSG.RankThree.PartTwo.Sec4.RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (CFSG.RankThree.PartTwo.Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) goodJ2_suz
 
 
@@ -248,7 +237,7 @@ private theorem noCfgJ2_th :
     @forall_goodJ2_of_mulEquiv Blueprint.NativeSporadic.Th ↥J Units.instGroup _ thEquivJ
       goodJ2_thJ
   exact noCfgJ2_of_model (G' := Blueprint.NativeSporadic.Th) e
-    (CFSG.RankThree.PartTwo.Sec4.RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (CFSG.RankThree.PartTwo.Sec4.RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) hnat
 
 

@@ -10,7 +10,6 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Five
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeTables
 public import CFSG.Sporadic.Fi24.Simple
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
-public import Certificates.Certificate214036
 public import CFSG.Sporadic.Fi24.PtGraphBridge
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
@@ -22,7 +21,6 @@ public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAssembly
 public import CFSG.Dihedral.DihedralFusionPrefixes
@@ -83,14 +81,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
@@ -110,7 +100,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -123,14 +112,9 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Co1.Module.InvPermChar
-public import CFSG.Sporadic.Fi22
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -140,19 +124,19 @@ public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.Walter.JRFacts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import Certificates.Kernel.Sporadic.Fi24P7.Final
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -360,7 +344,7 @@ section Main
 theorem orderOf_of_isConj {x r : CFSG.Sporadic.Fi24.J} (hr : IsConj x r) : orderOf r = orderOf x := by
   obtain ⟨c, hc⟩ := isConj_iff.1 hr
   rw [← hc]
-  have := CommutingPair.orderOf_inv_mul_mul c⁻¹ x
+  have := Semidihedral.Principal.FivePowerColumn.orderOf_conj c⁻¹ x
   rwa [inv_inv] at this
 
 theorem card_fixS_of_isConj {x r : CFSG.Sporadic.Fi24.J} (hr : IsConj x r) :
@@ -444,7 +428,7 @@ section Final
 theorem noL3Comp_J (x : CFSG.Sporadic.Fi24.J) (hx : orderOf x = 3) :
     NoL3Comp (Subgroup.centralizer ({x} : Set CFSG.Sporadic.Fi24.J)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨s, hs, c0, c1, c2, c3, c4, hp⟩ := Certificates.certificate214036
+  obtain ⟨s, hs, c0, c1, c2, c3, c4, hp⟩ := CertificateChecks.KernelFi24P7.fi24_three_pairs
   let t : Fin 5 → J := fun k => ⟨s k, mem_J_of_seed (hs k).1⟩
   have hn : ∀ k, (fixS (t k) : Finset (Fin 306936)).card = cnt3 k := by
     intro k
@@ -458,7 +442,7 @@ theorem noL3Comp_J (x : CFSG.Sporadic.Fi24.J) (hx : orderOf x = 3) :
   have ho : ∀ k, orderOf (t k) = 3 := fun k =>
     orderOf_eq_prime (Subtype.ext (hs k).2.1) (fun h => (hs k).2.2 (congrArg Subtype.val h))
   have hσ : ∀ k, ∃ i : Fin 5, IsConj (t k) (fi24Rep3 i) := fun k =>
-    Fi24Sylow.fi24ThreeClasses_holds (t k) (ho k)
+    Certificates.certificate13693 (t k) (ho k)
   choose σ hσ using hσ
   have hinj : Function.Injective σ := by
     intro k k' h
@@ -467,7 +451,7 @@ theorem noL3Comp_J (x : CFSG.Sporadic.Fi24.J) (hx : orderOf x = 3) :
     rw [hn k, hn k'] at this
     revert this
     fin_cases k <;> fin_cases k' <;> simp [cnt3]
-  obtain ⟨i, hi⟩ := Fi24Sylow.fi24ThreeClasses_holds x hx
+  obtain ⟨i, hi⟩ := Certificates.certificate13693 x hx
   obtain ⟨k, hk⟩ := (Finite.injective_iff_surjective.1 hinj) i
   have hxk : IsConj x (t k) := hi.trans (hk ▸ (hσ k).symm)
   have hpair : ∀ k : Fin 5, k = 0 ∨ k = 2 ∨ k = 4 → ∃ a b : J, a * t k = t k * a ∧ b * t k = t k * b ∧

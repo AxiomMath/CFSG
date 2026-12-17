@@ -43,7 +43,7 @@ theorem mem_pPrimeCoreOf_of_cSec {K : Subgroup G} (hKz : Subgroup.center (kBar K
 
 theorem not_mem_pPrimeCoreOf {x : G} {K : Subgroup G} (hx2 : orderOf x = 2)
     (hx : x ∈ pPrimeCoreOf 2 K) : False := by
-  have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := TwoThin.card_pPrimeCoreOf_odd K
+  have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   have hord : orderOf x ∣ Nat.card ↥(pPrimeCoreOf 2 K) := Subgroup.orderOf_dvd_natCard _ hx
   have := Odd.of_dvd_nat hodd hord
   rw [hx2] at this
@@ -54,16 +54,16 @@ theorem pRank_add_three_le
     (hEel : CFSG.IsElementaryAbelian 2 ↥E) (hEC : E ≤ CxK x K) (hxE : x ∉ E) :
     pRank 2 ↥E + 3 ≤ pRank 2 G := by
   have hx2 : orderOf x = 2 := hxK.1
-  have hxC : x ∈ CxK x K := Iv251.self_mem_CxK hxK.2.1
+  have hxC : x ∈ CxK x K := Generic.BProg.mem_CxK_self hxK.2.1
   have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers x) :=
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two hx2
+    isElementaryAbelian_zpowers_of_orderOf_two hx2
   have hcd1 : CommDisj E (zpowers x) := by
     refine ⟨fun e he t ht => ?_, ?_⟩
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ht
       have : e ∈ centralizer ({x} : Set G) := (hEC he).1
       exact (Commute.zpow_right (mem_centralizer_singleton_iff.1 this) m).symm.eq.symm
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hx2 hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hx2 hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.1) hxE
   have hBel := hcd1.isElementaryAbelian_sup' hEel hxel le_rfl le_rfl
@@ -94,18 +94,18 @@ theorem exists_elem_two_of_two_involutions {D : Subgroup G} (hD : IsPGroup 2 ↥
       ∃ E : Subgroup G, E ≤ D ∧ CFSG.IsElementaryAbelian 2 ↥E ∧ pRank 2 ↥E = 2 := by
     intro w hwD hw2 hwz
     have hel0 : CFSG.IsElementaryAbelian 2 ↥(zpowers z₀) :=
-      Th2.isElementaryAbelian_zpowers_of_orderOf_two hz₀2
+      isElementaryAbelian_zpowers_of_orderOf_two hz₀2
     have hel1 : CFSG.IsElementaryAbelian 2 ↥(zpowers w) :=
-      Th2.isElementaryAbelian_zpowers_of_orderOf_two hw2
+      isElementaryAbelian_zpowers_of_orderOf_two hw2
     have hcd : CommDisj (zpowers z₀) (zpowers w) := by
       refine ⟨fun a ha b hb => ?_, ?_⟩
       · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ha
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
         exact (Commute.zpow_zpow (hz₀c w hwD) m n).eq
       · refine eq_bot_iff.2 fun z hz => ?_
-        rcases mem_zpowers_two hz₀2 hz.1 with h0 | h0
+        rcases eq_one_or_eq_of_mem_zpowers_two hz₀2 hz.1 with h0 | h0
         · simp [h0]
-        · rcases mem_zpowers_two hw2 hz.2 with h1 | h1
+        · rcases eq_one_or_eq_of_mem_zpowers_two hw2 hz.2 with h1 | h1
           · simp [h1]
           · exact absurd (h1.symm.trans h0) hwz
     refine ⟨zpowers z₀ ⊔ zpowers w, sup_le (zpowers_le.2 hz₀D) (zpowers_le.2 hwD),

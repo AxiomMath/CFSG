@@ -39,10 +39,6 @@ theorem twistHom_mem_subsystemGroup {S : Set (Fin TwistTag.E6.tag.rank)}
   · rw [SetLike.mem_coe, Subgroup.mem_comap, twistHom_yUnit]
     exact Subgroup.subset_closure ⟨_, hS i hi, σ c, Or.inr rfl⟩
 
-theorem twistTagE6_perm_perm (i : Fin TwistTag.E6.tag.rank) : TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  revert i
-  decide
-
 theorem twistHom_twistHom_of_mem_subsystemGroup {S : Set (Fin TwistTag.E6.tag.rank)}
     {σ : K →+* K} (hσσ : ∀ c, σ (σ c) = c) {g : ModGL TwistTag.E6.tag K}
     (hg : g ∈ subsystemGroup TwistTag.E6.tag K S) :
@@ -53,9 +49,9 @@ theorem twistHom_twistHom_of_mem_subsystemGroup {S : Set (Fin TwistTag.E6.tag.ra
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨i, -, c, rfl | rfl⟩
     · change twistHom TwistTag.E6 K σ (twistHom TwistTag.E6 K σ (xUnit _ K i c)) = xUnit _ K i c
-      rw [twistHom_xUnit, twistHom_xUnit, twistTagE6_perm_perm, hσσ]
+      rw [twistHom_xUnit, twistHom_xUnit, CFSG.SeitzReduction.twistedE6_perm_perm, hσσ]
     · change twistHom TwistTag.E6 K σ (twistHom TwistTag.E6 K σ (yUnit _ K i c)) = yUnit _ K i c
-      rw [twistHom_yUnit, twistHom_yUnit, twistTagE6_perm_perm, hσσ]
+      rw [twistHom_yUnit, twistHom_yUnit, CFSG.SeitzReduction.twistedE6_perm_perm, hσσ]
   exact hle hg
 
 @[expose] noncomputable def levelTwist {σ : K →+* K} (hσσ : ∀ c, σ (σ c) = c)

@@ -36,7 +36,7 @@ theorem FCtx.card_rhoImage (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u)
   obtain ⟨n, hn⟩ := hp.exists_card_eq
   have hel := c.hSec.isElemAbelian_tilde
   have hcard : Nat.card (MulAut ↥(tildeOf Zz U₁)) = 168 :=
-    card_mulAut_of_card_eight (fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2))
+    card_mulAut_of_card_eight (fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2))
       (fun a => Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2))
       c.hSec.card_tilde
   have hmul := Subgroup.card_mul_index (D.map c.hSec.rho)
@@ -92,7 +92,7 @@ theorem FCtx.inv_mul_mem_of_decomp (S : Setting146 G T M) (c : FCtx T M K U₁ U
   by_contra hne
   have hel := c.hSec.isElemAbelian_tilde
   have hcommW : ∀ a b : ↥(tildeOf Zz U₁), a * b = b * a :=
-    fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2)
+    fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2)
   have hsqW : ∀ a : ↥(tildeOf Zz U₁), a ^ 2 = 1 := fun a =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)
   have hw₁ : tildeElt hUZ y₁ hy₁ ≠ 1 := by

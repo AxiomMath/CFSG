@@ -178,7 +178,7 @@ theorem form_parts :
       ((List.range 6).flatMap T).Nodup ∧
       ∀ r < 5, ∀ x ∈ T (r + 1), ∃ u : GL6, (u : M6) = decN 6 (grs.getD r []) ∧
         ∃ s ∈ Sbar, x = ((u * s : GL6) : M6)ᵀ * W0.mat * ((u * s : GL6) : M6) :=
-  cert899108_parts.2.2.2.2
+  Certificates.certificate899108.2.2.2.2
 
 theorem sbar_le_stabilizer : Sbar ≤ MulAction.stabilizer GL6 W0 := by
   refine (Subgroup.closure_le _).mpr fun u hu => ?_

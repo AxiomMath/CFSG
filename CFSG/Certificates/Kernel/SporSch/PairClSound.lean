@@ -29,32 +29,6 @@ theorem nodup_of_strictInc_mergeSort {l : List Nat} (h : strictInc l.mergeSort =
     l.Nodup :=
   ((List.mergeSort_perm _ _).nodup_iff).1 ((pairwise_of_strictInc h).imp Nat.ne_of_lt)
 
-theorem closNF_sound {n w kS nb BP kg c cap nS R H nB B : Nat} {PS PSI LR TR TRI G GI X W C : Nat → Nat}
-    {S : Array (Array Nat)} {base : Array Nat} {bs RP : List Nat}
-    {gens gensInv : Array (Array Nat)} {rep : List (Array Nat)}
-    (hb : Binds n w PS kS nb BP S base)
-    (hp : allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true)
-    (hl : LevelsOK n w PS PSI LR TR TRI kS nb BP) (hbs : base.toList = bs)
-    (hg : gens.size = kg ∧ gensInv.size = kg ∧
-      ∀ l < kg, gens[l]! = unpack n w (G l) ∧ gensInv[l]! = unpack n w (GI l))
-    (hrep : rep = RP.map (unpack n w))
-    (h : ClosNFOK n w kS nb BP PS PSI LR TR TRI bs kg G GI RP c cap nS R H nB B X W C)
-    (hD : ((List.range c).map fun i => nfKey n w LR TR nb bs (nfX nb (X i))).Nodup) :
-    closureOK (rawLevels n S base) bs gens gensInv rep
-        (conjClosureNF n (rawLevels n S base) bs gens gensInv
-          (decodeNF (rawLevels n S base) (baseImgs bs rep).toArray) cap).1
-        (conjClosureNF n (rawLevels n S base) bs gens gensInv
-          (decodeNF (rawLevels n S base) (baseImgs bs rep).toArray) cap).2.1
-        (conjClosureNF n (rawLevels n S base) bs gens gensInv
-          (decodeNF (rawLevels n S base) (baseImgs bs rep).toArray) cap).2.2 = true ∧
-      (conjClosureNF n (rawLevels n S base) bs gens gensInv
-          (decodeNF (rawLevels n S base) (baseImgs bs rep).toArray) cap).1.size = c ∧
-      (conjClosureNF n (rawLevels n S base) bs gens gensInv
-          (decodeNF (rawLevels n S base) (baseImgs bs rep).toArray) cap).1.toList.map
-          (fun nf => imgKey n (baseImgs bs (nfWord (rawLevels n S base) nf))) =
-        (List.range c).map fun i => nfKey n w LR TR nb bs (nfX nb (X i)) :=
-  ClP.closNF_proved hb hp hl hbs hg hrep h hD
-
 @[expose] noncomputable def keyOf (cs : List (Nat × (Nat → Nat))) (i : Nat) : Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun _ => nat_lit 0)
     (fun p _ ih i => Prod.rec (motive := fun _ => Nat) (fun c K => nIf(Nat.blt i c, K i, ih (Nat.sub i c))) p)

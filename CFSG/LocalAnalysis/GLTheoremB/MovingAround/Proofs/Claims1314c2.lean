@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1314b
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,14 +31,14 @@ variable {X : Type} [Group X]
 
 theorem hyperW_le (p : ℕ) (K Z : Subgroup X) : hyperW p K Z ≤ K := by
   refine iSup₂_le fun z _ => iSup_le fun _ => sup_le ?_ ?_
-  · exact (Lemma114Layer.glaPPrimeCoreOf_le_self p _).trans inf_le_left
+  · exact (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _).trans inf_le_left
   · exact (sSup_le fun L hL => (show GLAPComponent p _ L from hL).1).trans inf_le_left
 
 theorem le_of_le_normalizer {K W : Subgroup X} (hK : CFSG.Open.IsQuasisimple ↥K) (hWK : W ≤ K)
     (hN : K ≤ Subgroup.normalizer (W : Set X)) (hW : ¬ W ≤ (Subgroup.center ↥K).map K.subtype) :
     K ≤ W := by
   have : (W.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hWK).2 hN
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK (W.subgroupOf K) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK (W.subgroupOf K) with
     h | h
   · exact absurd (fun w hw => ⟨⟨w, hWK hw⟩, h (Subgroup.mem_subgroupOf.2 hw), rfl⟩) hW
   · intro k hk
@@ -124,13 +125,13 @@ theorem chevGenGenBlock_of_input23_23N (hL1313 : Lemma1313Statement) (hL133 : Le
     CFSG.LocalAnalysis.GLTheoremB.barX_mono p (Claims1314.U_le_A h hU hUR)
   have hZel : IsElemAbelian p (barX p (Cg d) U) := isElemAbelian_barX hUel
   have hZcard : Nat.card (barX p (Cg d) U) = p ^ 2 :=
-    (Claims1314b.card_barX_of_isPGroup hp hUp hUC).trans hU.1.2.2
+    (Lemma1315b.card_barX_eq hp hUp hUC).trans hU.1.2.2
   have hZN : barX p (Cg d) U ≤
       Subgroup.normalizer (barX p (Cg d) L : Set (↥(Cg d) ⧸ GLAPPrimeCore p ↥(Cg d))) :=
     barX_le_normalizer hUN
   have hbC : b ∈ Cg d := hUC hbU
   have hbp : b ^ p = 1 := hUel.2 b hbU
-  have hbcent := barX_inf_centralizer hp hbC hLC (hUN hbU) (Claims1314b.isPGroup_zpowers hbp)
+  have hbcent := barX_inf_centralizer hp hbC hLC (hUN hbU) (ggIsPGroup_zpowers hbp)
   have hcompb : GLAPComponent p (barX p (Cg d) (L ⊓ Cg b)) (barX p (Cg d) L0b) :=
     Prop115b.barX_glaPComponent_of_le hp (inf_le_left.trans hLC) hL0bc'
   have hcompb' : GLAPComponent p (barX p (Cg d) L ⊓ Subgroup.centralizer
@@ -174,7 +175,7 @@ theorem chevGenGenBlock_of_input23_23N (hL1313 : Lemma1313Statement) (hL133 : Le
     have : w = 1 := Subtype.ext h1
     rw [this, map_one]
   have hwp : (w : G) ^ p = 1 := hUel.2 _ hwU
-  have hcent := barX_inf_centralizer hp w.2 hLC (hUN hwU) (Claims1314b.isPGroup_zpowers hwp)
+  have hcent := barX_inf_centralizer hp w.2 hLC (hUN hwU) (ggIsPGroup_zpowers hwp)
   have hDC : L ⊓ Cg (w : G) ≤ Cg d := inf_le_left.trans hLC
   have hY : barX p (Cg d) L ⊓ Subgroup.centralizer
       ({QuotientGroup.mk' (GLAPPrimeCore p ↥(Cg d)) w} : Set (↥(Cg d) ⧸ GLAPPrimeCore p ↥(Cg d))) =
@@ -188,7 +189,7 @@ theorem chevGenGenBlock_of_input23_23N (hL1313 : Lemma1313Statement) (hL133 : Le
     have hH' : GLAPComponent p (L ⊓ Cg (w : G)) H := hH
     have hsn : IsSubnormal (L ⊓ Cg (w : G)) (Cg2 d (w : G)) := by
       rw [Lemma1314c.cg2_eq_inf]
-      exact isSubnormal_inf hLsn _
+      exact IsSubnormal.inf hLsn _
     exact le_iSup₂_of_le (f := fun (H : Subgroup G)
         (_ : GLAPComponent p (Cg2 d (w : G)) H ∧ H ≤ L) => H) H
       ⟨CFSG.LocalAnalysis.GLTheoremA.glaPComponent_of_isSubnormal' hp hsn hH',

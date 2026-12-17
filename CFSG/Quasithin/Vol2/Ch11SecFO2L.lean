@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA11Comp
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecFQ1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,7 +34,7 @@ theorem mem_normalizer_commSub {A D : Subgroup G} {x : G}
       group
     rw [heq]
     exact (Subgroup.mem_normalizer_iff.mp hxD _).mp h1
-  refine SecD.mem_normalizer_of_conj (key x hxA hxD) fun z hz => ?_
+  refine mem_normalizer_of_conj' (key x hxA hxD) fun z hz => ?_
   have h := key x⁻¹ (Subgroup.inv_mem _ hxA) (Subgroup.inv_mem _ hxD) z hz
   simpa using h
 
@@ -133,7 +136,7 @@ theorem pCoreOf_L_le (hF : Sp4Facts) (hGen : FactSp4Gen) (h13 : ASInputs.AS_I_1_
     exact hQ₁ (Subgroup.mem_sup_right ⟨hz.2, hPC hz.1⟩)
   have hD₁ : LOf L V₁ ≤ Subgroup.normalizer
       ((pCoreOf 2 L ⊓ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) : Subgroup G) : Set G) :=
-    fun l hl => SecD.mem_normalizer_inf (hLP (((perfectCore_le _).trans inf_le_left) hl))
+    fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLP (((perfectCore_le _).trans inf_le_left) hl))
       (hG₁Q₁ (SecD.lOf_le_normalizer L V₁ hl))
   have hD₂ : conjSubgroup (wH T I V₁) y ≤ Subgroup.normalizer
       ((pCoreOf 2 L ⊓ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) : Subgroup G) : Set G) :=
@@ -141,7 +144,7 @@ theorem pCoreOf_L_le (hF : Sp4Facts) (hGen : FactSp4Gen) (h13 : ASInputs.AS_I_1_
       ((Subgroup.commutator_mono inf_le_left le_rfl).trans hPWyD)
   have hD₃ : T ≤ Subgroup.normalizer
       ((pCoreOf 2 L ⊓ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) : Subgroup G) : Set G) :=
-    fun t ht => SecD.mem_normalizer_inf (hTP ht) (hTQ₁ ht)
+    fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTP ht) (hTQ₁ ht)
   have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_le_of_sylow h.fsu.sylow le_sup_right
   obtain ⟨hGen₁, hGen₂⟩ := gen_wH hF hGen hN h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁ hV₂
     hV₃ hk hW hX hy hopp

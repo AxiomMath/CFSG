@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3ThreeFin
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3ThreeFix
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80Solv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -11,16 +14,9 @@ namespace CFSG.Quasithin.E2P.Asc80
 open Matrix CFSG.Quasithin.A38c15
 open scoped MatrixGroups
 
-theorem card_sl3_three : Nat.card SL(3, ZMod 3) = 5616 := by
-  have hSL := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := ZMod 3) (n := 3)
-    (by norm_num)
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num), Nat.card_zmod] at hSL
-  norm_num at hSL
-  rw [Nat.card_eq_fintype_card, hSL]
-
 theorem prime_dvd_card_sl3_three {r : ℕ} (hr : r.Prime) (h : r ∣ Nat.card SL(3, ZMod 3)) :
     r = 2 ∨ r = 3 ∨ r = 13 := by
-  rw [card_sl3_three, show (5616 : ℕ) = 2 ^ 4 * 3 ^ 3 * 13 by norm_num] at h
+  rw [card_specialLinearGroup_fin_three_zmod_three, show (5616 : ℕ) = 2 ^ 4 * 3 ^ 3 * 13 by norm_num] at h
   rcases (Nat.Prime.dvd_mul hr).mp h with h | h
   · rcases (Nat.Prime.dvd_mul hr).mp h with h | h
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h))
@@ -40,10 +36,10 @@ theorem mem_linePar_of_commute_zt (hp2 : p ≠ 2) {y : SL(3, ZMod p)}
   refine ⟨?_, ?_⟩
   · have : (2 : ZMod p) * (y : Matrix (Fin 3) (Fin 3) (ZMod p)) 0 2 = 0 := by
       linear_combination e02
-    exact (mul_eq_zero.mp this).resolve_left (two_ne_zero_zmod hp2)
+    exact (mul_eq_zero.mp this).resolve_left (two_ne_zero_of_ne_two hp2)
   · have : (2 : ZMod p) * (y : Matrix (Fin 3) (Fin 3) (ZMod p)) 1 2 = 0 := by
       linear_combination e12
-    exact (mul_eq_zero.mp this).resolve_left (two_ne_zero_zmod hp2)
+    exact (mul_eq_zero.mp this).resolve_left (two_ne_zero_of_ne_two hp2)
 
 theorem not_irreducible_of_le_linePar {Y : Subgroup SL(3, ZMod p)} (hY : Y ≤ linePar p) :
     ¬ IsIrreducibleSL3 Y := by

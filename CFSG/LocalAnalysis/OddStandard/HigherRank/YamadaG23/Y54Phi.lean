@@ -14,10 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem y54_conj_t (s : Setting3 G L) (y : G) : y * s.t * y⁻¹ = f3phi s y * s.t := by
-  unfold f3phi
-  group
-
 theorem y54_phi_mem {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ y ∈ f4Y s, f3phi s y ∈ s.fr.F := by
   intro y hy
@@ -39,9 +35,9 @@ theorem y54_phi_mul {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     (y54_F_comm hH (f3phi s y) hφy (f3phi s y') hφy').symm
   calc f3phi s (y * y')
       = y * (y' * s.t * y'⁻¹) * y⁻¹ * s.t⁻¹ := by unfold f3phi; group
-    _ = y * (f3phi s y' * s.t) * y⁻¹ * s.t⁻¹ := by rw [y54_conj_t s y']
+    _ = y * (f3phi s y' * s.t) * y⁻¹ * s.t⁻¹ := by rw [f3_conj_eq s y']
     _ = (y * f3phi s y' * y⁻¹) * (y * s.t * y⁻¹) * s.t⁻¹ := by group
-    _ = (y * f3phi s y' * y⁻¹) * (f3phi s y * s.t) * s.t⁻¹ := by rw [y54_conj_t s y]
+    _ = (y * f3phi s y' * y⁻¹) * (f3phi s y * s.t) * s.t⁻¹ := by rw [f3_conj_eq s y]
     _ = f3phi s y' * f3phi s y := by rw [hcomm]; group
     _ = f3phi s y * f3phi s y' := hab
 
@@ -84,5 +80,28 @@ theorem y54_phi_surj {c : Ctx5 G L} (hH : F33Hyp c.s c.e) :
     refine ⟨n * c.d * n⁻¹, y54_N_norm_Y hH n hnN c.d (y54_d_mem_Y hH), ?_⟩
     rw [y54_phi_conj hH n hnN, y54_phi_d hH]
     exact hnz
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public lemma _root_.CFSG.OddStandard.HigherRank.YamadaG23.y57E_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
+    (hy : y ∈ f4Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
+  have h1 : f3phi s (y * y⁻¹) = f3phi s y * f3phi s y⁻¹ :=
+    y54_phi_mul hH y hy y⁻¹ ((f4Y s).inv_mem hy)
+  rw [mul_inv_cancel] at h1
+  have h2 : f3phi s (1 : G) = 1 := by simp [f3phi]
+  rw [h2] at h1
+  calc f3phi s y⁻¹ = 1 * f3phi s y⁻¹ := by rw [one_mul]
+    _ = ((f3phi s y)⁻¹ * f3phi s y) * f3phi s y⁻¹ := by rw [inv_mul_cancel]
+    _ = (f3phi s y)⁻¹ * (f3phi s y * f3phi s y⁻¹) := by group
+    _ = (f3phi s y)⁻¹ * 1 := by rw [← h1]
+    _ = (f3phi s y)⁻¹ := by rw [mul_one]
 
 end CFSG.OddStandard.HigherRank.YamadaG23

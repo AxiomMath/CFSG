@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 public import CFSG.CGT.Timmesfeld75.L2Sylow
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_le_card_eqLocusField {ι : Type*} [Finite ι] {σ : K ≃+* K} {d :
       ring
     have hmem : ∀ i, f i * (f i₀)⁻¹ ∈ σ.toRingHom.eqLocusField (RingHom.id K) := by
       intro i
-      rw [RingHom.mem_eqLocusField, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+      rw [RingHom.mem_eqLocusField, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
         RingHom.id_apply, map_mul, map_inv₀]
       have h1 : σ (f i) = f i / d ^ 2 := by
         rw [eq_div_iff (pow_ne_zero 2 hd), mul_comm, hX i]
@@ -83,7 +84,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 omit [Finite K] [CharP K 2] in
 theorem slFieldAut_utriElt (σ : K ≃+* K) (x : K) :
     slFieldAut K σ (Timmesfeld75.utriElt x) = Timmesfeld75.utriElt (σ x) := by
-  refine Timmesfeld75.sl2_ext ?_ ?_ ?_ ?_ <;>
+  refine SL_ext_entries ?_ ?_ ?_ ?_ <;>
     simp [slFieldAut_apply, Timmesfeld75.utriElt_apply_00, Timmesfeld75.utriElt_apply_01,
       Timmesfeld75.utriElt_apply_10, Timmesfeld75.utriElt_apply_11]
 

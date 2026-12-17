@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.FOC.SpOuter
 public import CFSG.RankThree.PartOne.FOC.Cases
 public import CFSG.RankThree.PartOne.FOC.Equiv
 import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -34,7 +35,7 @@ theorem fieldInnerLie_PSp (hdef : DefInnerComponent) (ℓ : ℕ) : FieldInnerLie
     have hmodel' : LieModel (StatedProj (StatedSp n K)) .PSp n p f :=
       (lieModel_classical_iff (by decide)).mpr ⟨hadm, K, inferInstance, inferInstance, hK,
         ⟨MulEquiv.refl _⟩⟩
-    exact fieldInnerT_of_comp (center_eq_bot_of_nonab hs hnab')
+    exact fieldInnerT_of_comp (center_eq_bot_of_simple' hs hnab')
       (hdef _ .PSp n f p hp hp5 hadm hs hmodel') (outerComp_sp hℓ hf hK hn2 hp (by omega))
   · exact fieldInnerT_sp hℓ hf hK hn2 hne hp hp5 hpℓ hs hnab'
 

@@ -112,13 +112,6 @@ section Parabolic
 
 variable {G : Type} [Group G] [Finite G] {X A P : Subgroup G}
 
-omit [Finite G] in
-theorem sylow_subgroupOf_top {S : Subgroup G} (hS : IsSylowTwoOf S X) :
-    IsSylowTwoOf (S.subgroupOf X) (⊤ : Subgroup ↥X) := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-  exact hS.2.2
-
 @[expose] def rhoOf (ψ : OTwoQuot X ≃* SL3F2) : ↥X →* SL3F2 :=
   ψ.toMonoidHom.comp (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥X))
 
@@ -140,16 +133,16 @@ omit [Finite G] in
 theorem rhoOf_eq_one_iff (ψ : OTwoQuot X ≃* SL3F2) {x : G} (hx : x ∈ X) :
     rhoOf ψ ⟨x, hx⟩ = 1 ↔ x ∈ pCoreOf 2 X := by
   rw [← MonoidHom.mem_ker, rhoOf_ker]
-  exact SBc16.mem_pCore_iff_coe X ⟨x, hx⟩
+  exact ASVolI.burnsideJ7_mem_pCore_iff X ⟨x, hx⟩
 
 theorem card_isMaxParabolic2 (ψ : OTwoQuot X ≃* SL3F2) (hA : IsSylowTwoOf A X) (hAP : A ≤ P)
     (hP : IsMaxParabolic2 X P) : Nat.card P = 3 * Nat.card A := by
   have hρ := rhoOf_surjective ψ
   have hk := rhoOf_ker_isPGroup ψ
-  have hA' := sylow_subgroupOf_top hA
+  have hA' := isSylowTwoOf_top_subgroupOf' hA
   have hkA : (rhoOf ψ).ker ≤ A.subgroupOf X := SzN2.ker_le_of_isSylowTwoOf hk hA'
   have hAP' : A.subgroupOf X ≤ P.subgroupOf X := fun a ha => hAP ha
-  have hP' := QP.isMaxParabolic2_top_of_subgroupOf hP
+  have hP' := H13.L3312.isMaxParabolic2_subgroupOf hP
   have hPbar := isMaxParabolic2_map_of_ker_le (rhoOf ψ) hρ hk (hkA.trans hAP') hP'
   have h24 := card_maxParabolic hPbar
   have h8 := card_sylow_SL3F2 (isSylowTwoOf_top_map_of_surjective hA' (rhoOf ψ) hρ)
@@ -192,10 +185,10 @@ theorem exists_inv_mem (ψ : OTwoQuot X ≃* SL3F2) (hA : IsSylowTwoOf A X) (hAP
   have hyX : y ∈ X := hPX hy
   have hρ := rhoOf_surjective ψ
   have hk := rhoOf_ker_isPGroup ψ
-  have hA' := sylow_subgroupOf_top hA
+  have hA' := isSylowTwoOf_top_subgroupOf' hA
   have hkA : (rhoOf ψ).ker ≤ A.subgroupOf X := SzN2.ker_le_of_isSylowTwoOf hk hA'
   have hAP' : A.subgroupOf X ≤ P.subgroupOf X := fun a ha => hAP ha
-  have hP' := QP.isMaxParabolic2_top_of_subgroupOf hP
+  have hP' := H13.L3312.isMaxParabolic2_subgroupOf hP
   have hPbar := isMaxParabolic2_map_of_ker_le (rhoOf ψ) hρ hk (hkA.trans hAP') hP'
   have h24 : Nat.card ((P.subgroupOf X).map (rhoOf ψ)) = 24 := card_maxParabolic hPbar
   let yX : ↥X := ⟨y, hyX⟩

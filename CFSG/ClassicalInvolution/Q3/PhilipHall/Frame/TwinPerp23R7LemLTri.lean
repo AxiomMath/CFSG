@@ -47,7 +47,7 @@ theorem trichotomy_at {n : ℕ} (H : Thm1RTwinLiftSetEBelow n) (hlt : Nat.card G
     (ht : IsUniqueInvolution K t) : TightInO2 t ∨ TwinE4 G ∨ LongFundSetE3 K t := by
   obtain S : Sylow 2 ↥K := Classical.choice inferInstance
   obtain ⟨hd, hSq⟩ := q8TwinDatum_of_isPGroup (F.two K hK) S ht (F.q8 K hK)
-  have htc : tightCore K = K := tightCore_eq_self_of_isPGroup (F.two K hK)
+  have htc : tightCore K = K := TA3.tightCore_eq_of_pGroup (F.two K hK)
   have hΦ := conjClass_eq F hK
   have hgen : TightSelfGen K := by
     unfold TightSelfGen

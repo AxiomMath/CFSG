@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section126Thompson
 public import CFSG.GH74.Uniqueness.Section127Conj
 public import CFSG.GH74.Uniqueness.Section126Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -22,8 +24,8 @@ theorem shears_of_mem_centralizer
     (Subgroup.mem_inf.mpr ⟨huD, Subgroup.mem_centralizer_singleton_iff.mpr hzu⟩) hu2
   obtain ⟨-, -, hc, hd⟩ := hrest hns
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
-  have hu1 : u * u = 1 := sec126_involution_mul_self hu2
-  have hz1 : c.z * c.z = 1 := sec126_involution_mul_self hz2
+  have hu1 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+  have hz1 : c.z * c.z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
   have huZ := S.sec126_not_mem_of_mem_dGrp c.htM huD
   have hne : u ≠ c.z := fun he => huZ (he ▸ c.hz)
   have huz2 : orderOf (u * c.z) = 2 := sec126_orderOf_mul_eq_two_of_commute hu1 hz1 hzu hne
@@ -66,7 +68,7 @@ theorem shears_of_involution
   obtain ⟨d, hd, hdu⟩ := S.exists_conj_centralizer_of_involution c.ht c.htM c.hz c.hzM huD hu2
   have hdM : d ∈ M := (Subgroup.mem_inf.mp hd).1
   have hu₁D : d⁻¹ * u * d ∈ c.D := c.D.mul_mem (c.D.mul_mem (c.D.inv_mem hd) huD) hd
-  have hsh := shears_of_mem_centralizer S h126 h hu₁D (sec126_orderOf_conj_eq_two hu2 d)
+  have hsh := shears_of_mem_centralizer S h126 h hu₁D (sec7l77_orderOf_s hu2 d)
     (Subgroup.mem_centralizer_singleton_iff.mp hdu)
   exact Shears.sec126_of_conj h hdM hsh
 

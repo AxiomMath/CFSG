@@ -1,33 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Inn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem conjugate_eq_normalizer_iff {G : Type*} [Group G] {H : Subgroup G} {g : G} :
-    CFSG.conjugate H g = H ↔ g ∈ normalizer (H : Set G) := by
-  have hmem : ∀ x : G, x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-    intro x
-    unfold CFSG.conjugate
-    simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    constructor
-    · rintro ⟨h, hh, rfl⟩
-      have e : g * (g⁻¹ * h * g) * g⁻¹ = h := by group
-      rw [e]
-      exact hh
-    · intro hx
-      exact ⟨g * x * g⁻¹, hx, by group⟩
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    rw [← hmem, h]
-  · intro h
-    ext x
-    rw [hmem, ← h x]
 
 private theorem l34g_pk1_eq_bot_of_subgroupOf {A : Type} [Group A] {S N : Subgroup A}
     (hNleS : N ≤ S) (h : N.subgroupOf S = ⊥) : N = ⊥ := by
@@ -160,10 +142,10 @@ private theorem l34g_pk1_noncentral (hO3 : Asc82FactO3Cent) {A : Type} [Group A]
   have hNcB : Nc ≤ Inn ⊓ centralizer ({a} : Set (MulAut ↥S)) := le_inf hNcInn hNcCent
   have hNcNorm := l34g_pk1_map_normal hNn hc0 ha_apply
   have hNcbot : Nc = ⊥ :=
-    l34g_pk1_core hO3 (l34g_inn_normal ↥S) (l34g_inn_centralizer hc0)
+    l34g_pk1_core hO3 (ggInn_normal ↥S) (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hc0)
       (l34g_inn_simpleFStar hS) ha2 hNc hNcB hNcNorm
   have hN'bot : N' = ⊥ := by
-    have hf : Function.Injective (MulAut.conj : ↥S →* MulAut ↥S) := l34g_conj_injective hc0
+    have hf : Function.Injective (MulAut.conj : ↥S →* MulAut ↥S) := conj_inj_of_center_bot hc0
     exact (Subgroup.map_eq_bot_iff_of_injective N'
       (f := (MulAut.conj : ↥S →* MulAut ↥S)) hf).mp hNcbot
   exact l34g_pk1_eq_bot_of_subgroupOf hNleS hN'bot

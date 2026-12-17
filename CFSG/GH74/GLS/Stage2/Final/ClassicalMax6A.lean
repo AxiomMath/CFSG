@@ -12,14 +12,10 @@ namespace CFSG.GH74.GLS.Stage2.Final
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
 
-theorem map_generalizedFitting_equiv {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) : (generalizedFitting A).map e.toMonoidHom = generalizedFitting B :=
-  CFSG.WholeGroup.generalizedFitting_map_mulEquiv e
-
 theorem lieModel_generalizedFitting_of_equiv {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
     (e : A ≃* B) {p f : ℕ} (h : LieModel ↥(generalizedFitting A) .PSp 2 p f) :
     LieModel ↥(generalizedFitting B) .PSp 2 p f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     ((e.subgroupMap (generalizedFitting A)).trans
       (MulEquiv.subgroupCongr (map_generalizedFitting_equiv e))) h
 
@@ -27,27 +23,13 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem mem_Cen_conj_iff (z g x : G) : x ∈ Cen (g * z * g⁻¹) ↔ g⁻¹ * x * g ∈ Cen z := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 : g⁻¹ * (x * (g * z * g⁻¹)) * g = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [h]
-    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := h1
-      _ = z * (g⁻¹ * x * g) := by group
-  · intro h
-    have h1 : g * (g⁻¹ * x * g * z) * g⁻¹ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
-    calc x * (g * z * g⁻¹) = g * (g⁻¹ * x * g * z) * g⁻¹ := by group
-      _ = g * (z * (g⁻¹ * x * g)) * g⁻¹ := h1
-      _ = (g * z * g⁻¹) * x := by group
-
 end Conj
 
 theorem exists_conj_of_central {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {k : Kind}
     (hctx : Stage2Ctx G z k S) {z'' : G} (hz'' : IsCentralInvolution z'') :
     ∃ g : G, g * z * g⁻¹ = z'' := by
   obtain ⟨hord, S₂, hzS₂, hzc₂⟩ := hz''
-  obtain ⟨P, hP⟩ := sylow_of_sylowTop hctx.sylow_top
+  obtain ⟨P, hP⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hctx.sylow_top
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P S₂
   have hS₂ : (S₂ : Subgroup G) = S.map (MulAut.conj g).toMonoidHom := by
     rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def, hP]
@@ -98,13 +80,13 @@ theorem max6A_of_sixA {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      have := (mem_Cen_conj_iff z g y).1 hy
+      have := (Thm4.EvenOver.mem_Cen_conj_iff_aux z g y).1 hy
       show g⁻¹ * y * g⁻¹⁻¹ ∈ Cen z
       rw [inv_inv]
       exact this
     · intro hx
       have h : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-      refine ⟨g * x * g⁻¹, (mem_Cen_conj_iff z g _).2 (by rw [h]; exact hx), ?_⟩
+      refine ⟨g * x * g⁻¹, (Thm4.EvenOver.mem_Cen_conj_iff_aux z g _).2 (by rw [h]; exact hx), ?_⟩
       show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
       group
   have hlt₀ : Cen z < M₀ := by
@@ -123,7 +105,7 @@ theorem max6A_of_sixA {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {
       have h3 : g⁻¹ * ((φ.symm y : ↥M) : G) * g⁻¹⁻¹ = (y : G) := h2
       calc ((φ.symm y : ↥M) : G) = g * (g⁻¹ * ((φ.symm y : ↥M) : G) * g⁻¹⁻¹) * g⁻¹ := by group
         _ = g * (y : G) * g⁻¹ := by rw [h3]
-    rw [hy, mem_Cen_conj_iff z g]
+    rw [hy, Thm4.EvenOver.mem_Cen_conj_iff_aux z g]
     have h : g⁻¹ * (g * (y : G) * g⁻¹) * g = (y : G) := by group
     rw [h]
   exact (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup φ) _).1 (by rw [himg]; exact hcoat)

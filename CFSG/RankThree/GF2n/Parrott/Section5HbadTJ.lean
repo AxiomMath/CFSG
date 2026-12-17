@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Parrott.Section5ChoiceT1
 public import CFSG.RankThree.GF2n.Parrott.Section5ChoiceS0
 public import CFSG.RankThree.GF2n.Parrott.Section5FusionConj
 public import CFSG.RankThree.GF2n.Parrott.SpinHvChecks
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -128,27 +129,6 @@ private theorem hbCocycle_mem_centerIn (h : Tim79a.ParrottHyp z) (P : GL8) {τ :
   apply spinVecToV_injective h P
   rw [spinVecToV_hbadCoord h P (hbCocycle τ x).2, hpi, spinVecToV_zero]
 
-omit hN [Finite G] in
-private theorem hbConjJ'_eq_self_of_mem_centerIn {s : ↥(H z)} (hZs : conjZ z s = 1) {c : J z}
-    (hc : (c : G) ∈ centerIn (J z)) : conjJ' z s c = c := by
-  apply Subtype.ext
-  rw [conjJ'_apply_coe]
-  have hcent : (c : G) * (s : G) = (s : G) * (c : G) :=
-    Subgroup.mem_centralizer_singleton_iff.mp (centerIn_le_centralizer_of_conjZ_eq_one hZs hc)
-  rw [← hcent]
-  group
-
-private theorem hbConjZ_tau_eq_one (h : Tim79a.ParrottHyp z) {τ : ↥(H z)}
-    (hqτ : qH (z := z) D τ = tA) : conjZ z τ = 1 :=
-  conjZ_eq_one_of_qH_mem_QP45 (z := z) D h τ (by rw [hqτ]; exact t_mem_Q)
-
-private theorem hbConjZ_sigma_eq_one (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = s2A) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  have h2 : conjZ z σ₂ = 1 :=
-    conjZ_eq_one_of_qH_mem_QP45 (z := z) D h σ₂ (by rw [hq₂]; exact sigma2_mem_Q)
-  rw [map_mul, map_inv, conjZ_sigma1Nine (z := z) h D, h2, inv_one, mul_one]
-
 private theorem exists_involution_coord_range_t (h : Tim79a.ParrottHyp z) (P : GL8)
     (hP : ∀ a : A45, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹) {τ : ↥(H z)}
     (hqτ : qH (z := z) D τ = tA) (hτ2 : τ * τ = 1) (m : V) :
@@ -231,8 +211,8 @@ private theorem conjJ'_eq_self_of_fixedT (h : Tim79a.ParrottHyp z) (P : GL8)
   have hqσ : qH (z := z) D σ = (⟨sigma1, sigma1_mem_A⟩ : A45) * s2A⁻¹ := by
     rw [map_mul, map_inv, qH_sigma1Nine, hq₂]
   have hτσ : τ * σ = σ * τ := commute_tau_sigma (D := D) hτσ₁ hτσ₂
-  have hZτ : conjZ z τ = 1 := hbConjZ_tau_eq_one (z := z) D h hqτ
-  have hZσ : conjZ z σ = 1 := hbConjZ_sigma_eq_one (z := z) (D := D) h hq₂
+  have hZτ : conjZ z τ = 1 := conjZ_eq_one_of_qH_eq_tA (z := z) D h hqτ
+  have hZσ : conjZ z σ = 1 := conjZ_sigma1Nine_mul_inv (z := z) (D := D) h hq₂
   obtain ⟨u, hu, m, hm⟩ := spin_fixed_t_eq_sigma_add (hbadCoord h P (k : G)) hk
   obtain ⟨ũ, hũ⟩ := QuotientV.pi_surjective z (spinVecToV h P u)
   obtain ⟨n, hncoord, hn2, hnτ⟩ := exists_involution_coord_range_t (z := z) D h P hP hqτ hτ2 m
@@ -259,9 +239,9 @@ private theorem conjJ'_eq_self_of_fixedT (h : Tim79a.ParrottHyp z) (P : GL8)
       (x := ũ) (by rw [IsFixedT, hsp, hu]))
   have hc2 : hbCocycle τ ũ * hbCocycle τ ũ = 1 := Subtype.ext (centerIn_J_sq h hc)
   have hcσ : conjJ' z σ (hbCocycle τ ũ) = hbCocycle τ ũ :=
-    hbConjJ'_eq_self_of_mem_centerIn (z := z) hZσ hc
+    conjJ'_eq_self_of_mem_centerIn (z := z) hZσ hc
   have hcτ : conjJ' z τ (hbCocycle τ ũ) = hbCocycle τ ũ :=
-    hbConjJ'_eq_self_of_mem_centerIn (z := z) hZτ hc
+    conjJ'_eq_self_of_mem_centerIn (z := z) hZτ hc
   have hσŨ : conjJ' z τ (conjJ' z σ ũ) = conjJ' z σ (conjJ' z τ ũ) := by
     have hmul : conjJ' z τ * conjJ' z σ = conjJ' z σ * conjJ' z τ := by
       rw [← map_mul, ← map_mul, hτσ]
@@ -274,7 +254,7 @@ private theorem conjJ'_eq_self_of_fixedT (h : Tim79a.ParrottHyp z) (P : GL8)
   have hfix : conjJ' z τ p = p := by
     dsimp only [p]
     exact conjJ'_eq_self_of_product hσŨ hnτ hc2 hcσ hcentral
-  rw [hk_eq, map_mul, hfix, hbConjJ'_eq_self_of_mem_centerIn (z := z) hZτ hζ]
+  rw [hk_eq, map_mul, hfix, conjJ'_eq_self_of_mem_centerIn (z := z) hZτ hζ]
 
 private noncomputable def Vfix (h : Tim79a.ParrottHyp z) (τ : ↥(H z)) :
     Subgroup (QuotientV.V z) where
@@ -481,7 +461,7 @@ private theorem card_CJy (h : Tim79a.ParrottHyp z) (P : GL8)
     (hwj : ((rhoA tA : GL8) : Mat8) *ᵥ wj = wj)
     (hj' : ¬ ∃ m : V, wj = ((rhoA tA : GL8) : Mat8) *ᵥ m + m) :
     Nat.card ↥(CJy h P τ wj) = 128 := by
-  have hcard := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card (QuotientV.pi z)
+  have hcard := Semidihedral.FixedFieldCentralizer.preimage_card (QuotientV.pi z)
     (QuotientV.pi_surjective z) (Qbar h P τ wj)
   dsimp only [CJy] at hcard ⊢
   rw [card_pi_ker (z := z) h, card_Qbar (z := z) D h P hP hqτ wj hwj hj'] at hcard
@@ -577,8 +557,8 @@ private theorem exists_zeta_of_coord_range (h : Tim79a.ParrottHyp z) (P : GL8)
     (hbadCoord_eq_zero_iff h P ζJ.2).mp
       (hbadCoord_zetaJ_eq_zero (z := z) (D := D) h P hP hqτ hτ2 hyH hyj hm hmJ)
   have hζτ : conjJ' z τ ζJ = ζJ :=
-    hbConjJ'_eq_self_of_mem_centerIn (z := z)
-      (hbConjZ_tau_eq_one (z := z) D h hqτ) hζZ
+    conjJ'_eq_self_of_mem_centerIn (z := z)
+      (conjZ_eq_one_of_qH_eq_tA (z := z) D h hqτ) hζZ
   have hx : (hbToH (z := z) mJ * ⟨y, hyH⟩ * (hbToH (z := z) mJ)⁻¹ : ↥(H z)) =
       τ * hbToH (z := z) ζJ := by
     apply Subtype.ext
@@ -619,7 +599,7 @@ private theorem mul_mem_lemma54T₂ (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     have h1 : (τ : G) * (σ : G) = (σ : G) * (τ : G) := congrArg Subtype.val hcommτσ
     have h2 : (ζ : G) * (σ : G) = (σ : G) * (ζ : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp
-        (centerIn_le_centralizer_of_conjZ_eq_one (hbConjZ_sigma_eq_one (z := z) (D := D) h hq₂) hζZ)
+        (centerIn_le_centralizer_of_conjZ_eq_one (conjZ_sigma1Nine_mul_inv (z := z) (D := D) h hq₂) hζZ)
     calc ((τ : G) * (ζ : G)) * (σ : G) = (τ : G) * ((ζ : G) * (σ : G)) := by group
       _ = (τ : G) * ((σ : G) * (ζ : G)) := by rw [h2]
       _ = ((τ : G) * (σ : G)) * (ζ : G) := by group
@@ -732,8 +712,8 @@ private theorem comY_chat_eq_z (h : Tim79a.ParrottHyp z) (P : GL8)
     exact commutator_eq_z_of_hbadCoord D h P hP j.2 k₀.2 hb1
   have hdz : conjJ' z τ d = d := by
     rw [hd_eq]
-    exact hbConjJ'_eq_self_of_mem_centerIn (z := z)
-      (hbConjZ_tau_eq_one (z := z) D h hqτ) (z_mem_centerIn_J h)
+    exact conjJ'_eq_self_of_mem_centerIn (z := z)
+      (conjZ_eq_one_of_qH_eq_tA (z := z) D h hqτ) (z_mem_centerIn_J h)
   have hsplit : conjJ' z jH k₀ = d * k₀ := by
     dsimp only [d]
     group
@@ -879,7 +859,7 @@ private theorem zpowers_mul_mem_Xset (h : Tim79a.ParrottHyp z) (P : GL8)
     (horth : b (hbadCoord h P (j : G)) (hbadCoord h P (k₀ : G)) ≠ 0) {ζ x : J z}
     (hζ : (ζ : G) ∈ Subgroup.zpowers z) (hx : x ∈ Xset (z := z) ⟨y, hyH⟩) :
     ζ * x ∈ Xset (z := z) ⟨y, hyH⟩ := by
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hζ with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 hζ with h1 | h1
   · have hζ1 : ζ = 1 := Subtype.ext h1
     rw [hζ1, one_mul]
     exact hx
@@ -919,7 +899,7 @@ private theorem mul_mem_Xset (h : Tim79a.ParrottHyp z) (P : GL8)
     dsimp only [ζ2]
     group
   have hζ1sq : ζ1 * ζ1 = 1 := by
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hζ1 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.1 hζ1 with h1 | h1
     · have hζ1' : ζ1 = 1 := Subtype.ext h1
       rw [hζ1']
       exact one_mul _
@@ -1236,7 +1216,7 @@ private theorem NJ_commute_of_mem_CJy (h : Tim79a.ParrottHyp z) (B : Subgroup G)
     have heq : (((n * c * n⁻¹ * c⁻¹ : J z) : G)) = ⁅(n : G), (c : G)⁆ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]
     rwa [heq]
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two h.1 hζzp with h1' | h1'
+  rcases eq_one_or_eq_of_mem_zpowers_two h.1 hζzp with h1' | h1'
   · have hζ1 : (n : J z) * c * (n : J z)⁻¹ * c⁻¹ = 1 := Subtype.ext h1'
     have hcomm : (n : G) * (c : G) = (c : G) * (n : G) := by
       have hc := congrArg Subtype.val hζ1
@@ -1813,7 +1793,7 @@ private theorem exists_y_tau_j_data (h : Tim79a.ParrottHyp z) (P : GL8)
     exists_tau_over_tA (z := z) (D := D) h hσ₂ hq₂ hc₂
   have hτinv : (τ : G)⁻¹ = (τ : G) :=
     inv_eq_of_mul_eq_one_right (by simpa [pow_two] using congrArg Subtype.val hτ2)
-  have htA2 : tA * tA = 1 := Subtype.ext t_sq
+  have htA2 : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
   have htAinv : tA⁻¹ = tA := inv_eq_of_mul_eq_one_right htA2
   have hyjH : (τ : G)⁻¹ * y ∈ H z := (H z).mul_mem ((H z).inv_mem τ.2) hyH
   have hqjH : qH (z := z) D ⟨(τ : G)⁻¹ * y, hyjH⟩ = 1 := by

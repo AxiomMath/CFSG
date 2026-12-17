@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec20.OneContraMax
 public import CFSG.RankThree.PartTwo.Sec20.OneFrontierCleanStatements
 public import CFSG.RankThree.PartTwo.Sec20.OneStepsProofL
 public import CFSG.RankThree.PartTwo.Sec20.Step208MSPairProof
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -28,18 +29,6 @@ open CFSG.RankThree.PartTwo.Late
       (∀ x ∈ normalClosureIn (kTwenty M c ⊓ N) c, y * x * y⁻¹ * x⁻¹ ∈
         CFSG.Open.pCoreOf 2 (normalClosureIn (kTwenty M c ⊓ N) c)) →
         y ∈ Subgroup.normalizer (vTwenty M c T : Set G)
-
-theorem isSimpleGroup_projSL_three_galois_four :
-    IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := GaloisField 2 2) (n := 3)
-    (by norm_num) (Or.inl le_rfl)).2.1
-  set e : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 2) ≃*
-      CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 2) :=
-    (QuotientGroup.quotientMulEquivOfEq
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center 3
-        (GaloisField 2 2)).symm).trans
-      (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)).symm
-  exact e.symm.isSimpleGroup
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -61,7 +50,7 @@ theorem commutator_mem_pCoreOf_normalClosureIn_core {A M L N : Subgroup G} {c : 
   have hle : normalClosureIn (kTwenty M c ⊓ N) c ⊓ CFSG.Open.pCoreOf 2 L ≤
       CFSG.Open.pCoreOf 2 (normalClosureIn (kTwenty M c ⊓ N) c) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hNO (hXN hx)))
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hNO (hXN hx)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le inf_le_right)
   intro x hx
   refine hle ⟨?_, ?_⟩
@@ -208,7 +197,7 @@ theorem step209LCentral_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     rw [hVO]
     exact (le_normalizer_normalClosureIn M c).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
-  have hNV := normalizer_eq_of_le hT.mem_scriptM.1 hV1 hV2 hMV
+  have hNV := GF2n.normalizer_eq_of_maximal hT.mem_scriptM.1 hV1 hV2 hMV
   exact hLM (hNV ▸ hLV)
 
 theorem step209LCentral_of_xAut (h184 : Sec18.Item184_1) (hAut : Step209XAut) :

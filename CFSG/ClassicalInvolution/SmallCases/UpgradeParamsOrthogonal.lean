@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeParamsBasic
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeReduce
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public section
 
@@ -61,7 +63,7 @@ theorem exists_frame_map_eq_of_isClassicalMember_cross [Finite (spinGroup Q)]
     apply algebraMap_injective' Q
     rw [← hzz, hz2', map_one]
   have hchoose : Even (l.length.choose 2) :=
-    (neg_one_pow_eq_one_iff_even (neg_one_ne_one h2)).mp hsign
+    (neg_one_pow_eq_one_iff_even (k328dr_neg_one_ne_one' h2)).mp hsign
   have h4a : 4 ∣ Module.finrank F (minusSp i) := by
     rw [← hlen]
     exact four_dvd_of_even_of_even_choose (hlen ▸ heven) hchoose

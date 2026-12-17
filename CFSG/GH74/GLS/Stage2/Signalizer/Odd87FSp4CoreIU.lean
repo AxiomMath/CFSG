@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSp4IU
 public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Max
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,10 +19,6 @@ theorem coreIU_alphaI {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) 
   by_cases hpc : ringChar F = p
   · exact aI_defining hodd ha hpc h
   · exact aI_cross hodd ha hp2 hpc h
-
-theorem congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) : MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem coreI_all {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) (A : gsp 2 F) (d : Fˣ)
     (hAA : ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
@@ -51,7 +48,7 @@ theorem coreI_all {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2) (A :
     StatedProj (StatedSp 2 F)) h
   have key : MulAut.congr (MulAut.conj (proj 2 F g)⁻¹ : StatedProj (StatedSp 2 F) ≃*
       StatedProj (StatedSp 2 F)) (conjAut 2 F A) = alphaI hd0 := by
-    rw [congr_eq_mul, hconj, map_inv]
+    rw [congr_self_eq, hconj, map_inv]
     group
   rw [key] at h'
   exact coreIU_alphaI hodd hd0 hp2 h'
@@ -73,7 +70,7 @@ theorem coreInner_thm : CoreInner := by
     StatedProj (StatedSp 2 F)) h
   have hcongr : MulAut.congr (MulAut.conj g⁻¹ : StatedProj (StatedSp 2 F) ≃*
       StatedProj (StatedSp 2 F)) (MulAut.conj u) = MulAut.conj (g⁻¹ * u * g) := by
-    rw [congr_eq_mul, ← map_inv, ← map_mul, ← map_mul]
+    rw [congr_self_eq, ← map_inv, ← map_mul, ← map_mul]
     congr 1
     group
   rw [hcongr] at h'

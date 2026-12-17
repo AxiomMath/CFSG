@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A7Nat1233Mod
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7Nat1233FourInputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7Nat1238Ke
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -27,7 +29,7 @@ theorem facts1233Four_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} (hyp : Hyp
   intro v hv
   have hv' : (⟨v, le_sup_right (b := T) (a := L) (hVT hv)⟩ : ↥(L ⊔ T)) ∈
       V.subgroupOf (L ⊔ T) := hv
-  have h1 := (BlueprintB2.isElementaryAbelian_iff.1 hEA).2 _ hv'
+  have h1 := (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1 hEA).2 _ hv'
   exact congrArg Subtype.val h1
 
 theorem insp1233Mod_of_F4
@@ -60,14 +62,14 @@ theorem insp1233Mod_of_F4
   have hSperf := commutator_fourStab hW2 hcard hΓ hz'
   have hKz : autOn (Kv hyp z) V = fourStab (autOn L V) ⟨z, hzV⟩ := by
     change autOn (perfectCore (hyp.Lv z)) V = _
-    rw [autOn_perfectCore_eq hLzV, hLz, perfectCore_eq_self_of_perfect hSperf]
+    rw [Vol2.Ch11.SecA.autOn_perfectCore hLzV, hLz, perfectCore_eq_self_of_perfect hSperf]
 
   have hTzV : hyp.Tv z ≤ normalizer (V : Set G) := inf_le_left.trans hTV
   have hTz : autOn (hyp.Tv z) V ≤ fourStab (autOn L V) ⟨z, hzV⟩ := by
     intro a ha
     obtain ⟨t, rfl⟩ := (A4.mem_autOn_iff hTzV).1 ha
     refine ⟨mem_of_mem_normalizer_four hW2 hcard hΓ
-      (autOn_le_normalizer_autOn hLV hTV hyp.normalizes
+      (autOn_le_normalizer hLV hTV hyp.normalizes
         ((A4.mem_autOn_iff hTV).2 ⟨⟨t, t.2.1⟩, rfl⟩)), MulAction.mem_stabilizer_iff.2 ?_⟩
     apply Subtype.ext
     change (t : G) * z * (t : G)⁻¹ = z
@@ -86,7 +88,7 @@ theorem insp1233Mod_of_F4
   have hmemL : Kv hyp z ∈ lFamily T := by
     show Kv hyp z ∈ cComp (Kv hyp z ⊔ T)
     refine mem_cComp_of_quasisimple_quotient
-      (fun N _ hN => eq_top_of_perfect_of_isPGroup (Kv_perfect hyp z) N hN) hq
+      (fun N _ hN => noTwoQuotient_of_perfect (Kv_perfect hyp z) N hN) hq
       (A3.subnormal_of_normal le_sup_left ?_)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hTK)
   have hZC : quasithinOmegaOneCenter T ≤ centralizer (T : Set G) :=

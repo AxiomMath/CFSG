@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Aut
 public import CFSG.CharacterTheory.Burnside
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -77,23 +78,6 @@ theorem twoTorsionSub_normal {G : Type*} [Group G] {A : Subgroup G} [A.Normal]
     calc g * n * g⁻¹ * (g * n * g⁻¹) = g * (n * n) * g⁻¹ := by group
       _ = 1 := by rw [hn.2]; group⟩⟩
 
-theorem exists_abelian_normal_of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G] [Nontrivial G] :
-    ∃ A : Subgroup G, A.Normal ∧ A ≠ ⊥ ∧ ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  classical
-  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := Group.IsSolvable.solvable
-  have hm : Subgroup.derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
-  have hm0 : Nat.find hex ≠ 0 := by
-    intro h0
-    rw [h0, Subgroup.derivedSeries_zero] at hm
-    exact top_ne_bot hm
-  obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := Nat.exists_eq_succ_of_ne_zero hm0
-  refine ⟨Subgroup.derivedSeries G k, Subgroup.derivedSeries_normal G k, ?_, ?_⟩
-  · exact Nat.find_min hex (by omega : k < Nat.find hex)
-  · intro a ha b hb
-    have h1 : ⁅a, b⁆ ∈ ⁅Subgroup.derivedSeries G k, Subgroup.derivedSeries G k⁆ := commutator_mem_commutator ha hb
-    rw [← Subgroup.derivedSeries_succ, ← hk, hm, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.1 h1
-
 theorem card_eq_two_pow_mul_five {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω]
     [MulAction.IsPretransitive G Ω] (hΩ : Nat.card Ω = 16) (ω : Ω)
     (hS : Nat.card (MulAction.stabilizer G ω) = 20) : Nat.card G = 2 ^ 6 * 5 ^ 1 := by
@@ -118,7 +102,7 @@ theorem exists_normal_elementary_two {G : Type*} [Group G] [Finite G] {Ω : Type
   have := isSolvable_of_stabilizer_card hΩ ω hS
   have hG : Nat.card G = 2 ^ 6 * 5 ^ 1 := card_eq_two_pow_mul_five hΩ ω hS
   have : Nontrivial G := Finite.one_lt_card_iff_nontrivial.1 (by rw [hG]; norm_num)
-  obtain ⟨A, hAn, hAne, hAab⟩ := exists_abelian_normal_of_isSolvable (G := G)
+  obtain ⟨A, hAn, hAne, hAab⟩ := RankThreeUC.exists_abelian_normal (X := G)
   refine ⟨twoTorsionSub A hAab, twoTorsionSub_normal hAab, ?_,
     fun a ha b hb => hAab a ha.1 b hb.1, fun a ha => ha.2⟩
   intro hbot

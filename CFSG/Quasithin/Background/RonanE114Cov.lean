@@ -12,6 +12,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE7A
 public import CFSG.Quasithin.Vol2.Ch11SecOE7B
 public import CFSG.Quasithin.Vol2.Ch11SecU1Mem3
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,7 +32,7 @@ structure Rk1 (n : ℕ) (Y : Type) [Group Y] : Prop where
 theorem Rk1.sl2 {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 2 ^ n)
     (hF4 : 4 ≤ Nat.card F) : Rk1 n SL(2, F) where
   simple := E1.RootLift.isSimpleGroup_SL2 hF4
-  nonabelian := SecE3.sl2_nonabelian
+  nonabelian := exists_noncommuting_sl2
   rank := fun {_ _ _ _} hAS he {_} hA => by
     obtain ⟨e⟩ := he
     exact SecE3.card_le_of_isElemAbelian_sl2 hAS e hF hA
@@ -49,7 +51,7 @@ theorem Rk1.suzuki {a : ℕ} {K : Type} [Field K] [Finite K]
     have := hAS.normal
     have hAL : A ≤ L := fun x hx =>
       SecE3.mem_of_pow_two_pow_eq_one hAS.centralizer_eq hOut (k := 1) (by simpa using hA.2 x hx)
-    have hA' := SecE3.isElemAbelian_map e.toMonoidHom (SecE3.isElemAbelian_subgroupOf hA L)
+    have hA' := KC.FixBoundK.isElemAbelian_map e.toMonoidHom (CGT.T75I.isElemAbelian_comap_subtype hA L)
     have h1 : Nat.card ↥((A.subgroupOf L).map e.toMonoidHom) = Nat.card A := by
       rw [Subgroup.card_map_of_injective e.injective]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv
@@ -71,7 +73,7 @@ theorem isE_of_almostSimple_quot_gen {n : ℕ} {Y : Type} [Group Y] (hY : Rk1 n 
   have hAK : A ≤ K := hAτ.trans hτK
   refine ⟨le_top, le_inf hτT hτK, hSyl, Or.inr ?_⟩
   have hO2 : CFSG.Open.pCore 2 Q' = ⊥ :=
-    le_bot_iff.mp (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
+    le_bot_iff.mp (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
   have hZC : E1.IsTwoClosed ((CFSG.Open.pCore 2 Q').comap ψ) := by
     rw [hO2, MonoidHom.comap_bot]
     exact ⟨ψ.ker, ⟨le_rfl, hker, by rw [Subgroup.relIndex_self]; norm_num⟩,
@@ -83,8 +85,8 @@ theorem isE_of_almostSimple_quot_gen {n : ℕ} {Y : Type} [Group Y] (hY : Rk1 n 
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact ⟨hAT hx, hAK hx⟩
   have hCS : ψ.ker ≤ (T ⊓ K).subgroupOf K := by
-    have h2 := B6.pCoreOf_two_le_of_isSylowTwoOf hSylQ
-    rw [E1.pCoreOf_top_eq] at h2
+    have h2 := pCoreOf_le_of_isSylowTwoOf hSylQ
+    rw [B6.pCoreOf_top] at h2
     exact (CFSG.LieType.BorelTits.le_pCore 2 inferInstance hker).trans h2
   have hres : twoResidual (⊤ : Subgroup ↥K) = perfectCore (⊤ : Subgroup ↥K) :=
     E1.twoResidual_eq_perfectCore_of_surjective ψ hψ hSylQ
@@ -96,8 +98,8 @@ theorem isE_of_almostSimple_quot_gen {n : ℕ} {Y : Type} [Group Y] (hY : Rk1 n 
   rw [Subgroup.card_map_of_injective (by
       rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hAS.solvableRadical_eq_bot])]
   have hAψ : IsElemAbelian 2 ((A.subgroupOf K).map ψ) := by
-    refine E1.isElemAbelian_map' ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-    · have := E1.commute_of_isElemAbelian hA (Subgroup.mem_subgroupOf.mp x.2)
+    refine SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
+    · have := StandardType.a8nr_comm_of_mem hA (Subgroup.mem_subgroupOf.mp x.2)
         (Subgroup.mem_subgroupOf.mp y.2)
       simpa using this
     · have := hA.2 _ (Subgroup.mem_subgroupOf.mp hx)
@@ -140,7 +142,7 @@ theorem isE_sup_tauOf_of_quot_gen {n : ℕ} {Y : Type} [Group Y] (hY : Rk1 n Y)
   set K := X ⊔ τ with hKdef
   have hXK : X ≤ K := le_sup_left
   have hKN : K ≤ Subgroup.normalizer (X : Set G) := sup_le Subgroup.le_normalizer hτN
-  have hSyl : IsSylowIn 2 (T ⊓ K) K := SecU1.Comp.isSylowIn_sup hT2 hτT hτN hL
+  have hSyl : IsSylowIn 2 (T ⊓ K) K := E2.E22N.E111R.isSylowIn_inf_sup hT2 hτT hτN hL
   set R : Subgroup G := φ.ker.map X.subtype with hRdef
   have hRX : R ≤ X := Subgroup.map_subtype_le _
   have hRc : R = (CFSG.Open.pCore 2 ↥X).map X.subtype := by
@@ -148,7 +150,7 @@ theorem isE_sup_tauOf_of_quot_gen {n : ℕ} {Y : Type} [Group Y] (hY : Rk1 n Y)
   have hKR : K ≤ Subgroup.normalizer (R : Set G) := by
     have : (CFSG.Open.pCore 2 ↥X).Characteristic := CFSG.LieType.BorelTits.pCore_characteristic 2
     rw [hRc]
-    exact hKN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    exact hKN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hR2 : IsPGroup 2 R := hker.map X.subtype
   set XK := X.subgroupOf K with hXKdef
   set RK := R.subgroupOf K with hRKdef
@@ -204,7 +206,7 @@ theorem isE_sup_tauOf_of_quot_gen {n : ℕ} {Y : Type} [Group Y] (hY : Rk1 n Y)
     exact ⟨eXt.symm x, eXt.symm y, fun h => hxy (eXt.symm.injective (by
       rw [map_mul, map_mul, h]))⟩
   set Ct := Subgroup.centralizer (Xt : Set (↥K ⧸ RK)) with hCtdef
-  have hZ := SecE3.center_eq_bot_of_simple hnabXt
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnabXt
   have hLC : Xt ⊓ Ct = ⊥ := by
     refine le_bot_iff.mp fun x hx => ?_
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -298,7 +300,7 @@ theorem inEFor_top_of_quot_gen {n : ℕ} {ι : Type*} {T : Subgroup G} (X : ι �
     have : (CFSG.Open.pCore 2 ↥(X i)).Characteristic :=
       CFSG.LieType.BorelTits.pCore_characteristic 2
     rw [hRc]
-    exact hHN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    exact hHN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   by_cases hc : ∃ A ∈ Ω, A ≤ T ∧ ¬ ∀ a ∈ A, ∀ x ∈ (X i), ⁅a, x⁆ ∈ R
   · obtain ⟨A, hA, hAT, hAC⟩ := hc
     have hmem := isE_sup_tauOf_of_quot_gen hY hT hAT (hΩ.isElemAbelian A hA) φ hφs hker
@@ -306,7 +308,7 @@ theorem inEFor_top_of_quot_gen {n : ℕ} {ι : Type*} {T : Subgroup G} (X : ι �
     exact le_sup_left.trans ((E1.le_eGen hA hAT hmem).trans le_sup_left)
   · push Not at hc
     set C := Lie3.centQuot H (X i) R hHN hHR with hCdef
-    have hZ := SecE3.center_eq_bot_of_simple hY.nonabelian
+    have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hY.nonabelian
     have hCX : ∀ y ∈ C, y ∈ (X i) → y ∈ R := by
       intro y hy hyX
       have hc : φ ⟨y, hyX⟩ ∈ Subgroup.center Y := by
@@ -373,14 +375,5 @@ theorem inEFor_top_of_quot_gen {n : ℕ} {ι : Type*} {T : Subgroup G} (X : ι �
       ⟨x, (le_sup_left : X i ≤ H) hx⟩
     rwa [Subgroup.mem_subgroupOf] at h1
 
-
-omit [Finite G] in
-theorem isPGroup_ker_comp {A B C : Type*} [Group A] [Group B] [Group C] (f : B →* C)
-    (e : A ≃* B) (h : IsPGroup 2 f.ker) : IsPGroup 2 (f.comp e.toMonoidHom).ker := by
-  intro x
-  obtain ⟨k, hk⟩ := h ⟨e x.1, x.2⟩
-  have h1 : (e x.1) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  refine ⟨k, Subtype.ext (e.injective ?_)⟩
-  rw [Subgroup.coe_pow, map_pow, h1, OneMemClass.coe_one, map_one]
 
 end CFSG.Quasithin.RonanE114

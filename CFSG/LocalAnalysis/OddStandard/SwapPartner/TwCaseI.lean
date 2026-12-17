@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.InputLShape
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 open Subgroup
 
 open scoped commutatorElement
-
-private lemma tw_conj_mul_comm {G : Type*} [Group G] {y u v : G} (h : u * v = v * u) :
-    (y * u * y⁻¹) * (y * v * y⁻¹) = (y * v * y⁻¹) * (y * u * y⁻¹) := by
-  rw [conj_mul, h, ← conj_mul]
-
-private lemma tw_conj_inv_conj {G : Type*} [Group G] (y b : G) :
-    y * (y⁻¹ * b * y) * y⁻¹ = b := by
-  rw [← MulAut.conj_apply, ← MulAut.conj_symm_apply, MulEquiv.apply_symm_apply]
 
 theorem false_of_normal_abar_of_conj {X : Type*} [Group X] {t : X} {Sg V : Subgroup X}
     (h : SwapShape t Sg V) [(⁅Sg, Sg⁆ : Subgroup X).Normal] {y a : X}
@@ -32,8 +25,8 @@ theorem false_of_normal_abar_of_conj {X : Type*} [Group X] {t : X} {Sg V : Subgr
     have hb't : (y⁻¹ * b * y) * t = t * (y⁻¹ * b * y) :=
       Subgroup.mem_centralizer_singleton_iff.mp (h.commutator_sg_le_centralizer hb')
     have hconj : b * (t * a) = (t * a) * b := by
-      have h1 := tw_conj_mul_comm (y := y) hb't
-      rwa [tw_conj_inv_conj y b, hy] at h1
+      have h1 := rt_conj_comm (p := y) hb't
+      rwa [mul_conj_inv_cancel y b, hy] at h1
     have h2 : t * (b * a) = t * (a * b) := by
       rw [← mul_assoc, ← hbt, mul_assoc, hconj, mul_assoc]
     exact mul_left_cancel h2

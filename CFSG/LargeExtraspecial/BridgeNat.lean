@@ -2,6 +2,10 @@ module
 
 public import CFSG.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 public import CFSG.LargeExtraspecial.Transport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 
 public section
 
@@ -45,33 +49,13 @@ theorem normal_map_iff (e : H ≃* K) (N : Subgroup H) :
   have := h.comap e.toMonoidHom
   rwa [comap_map_eq_self_of_injective e.injective] at this
 
-theorem commutator_map_mulEquiv (e : H ≃* K) :
-    (commutator H).map e.toMonoidHom = commutator K := by
-  rw [_root_.commutator_def, _root_.commutator_def, map_commutator,
-    map_top_of_surjective _ e.surjective]
-
-theorem frattini_map_mulEquiv (e : H ≃* K) : (frattini H).map e.toMonoidHom = frattini K :=
-  OrderIso.map_radical (MulEquiv.mapSubgroup e)
-
-theorem isQuasisimple_of_mulEquiv (e : H ≃* K) (h : CFSG.Open.IsQuasisimple H) :
-    CFSG.Open.IsQuasisimple K := by
-  obtain ⟨hc, hs⟩ := h
-  refine ⟨?_, ?_⟩
-  · rw [← commutator_map_mulEquiv e, hc, map_top_of_surjective _ e.surjective]
-  · exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (center H) (center K) e (map_center_of_mulEquiv e))).mp hs
-
-theorem isQuasisimple_congr (e : H ≃* K) :
-    CFSG.Open.IsQuasisimple H ↔ CFSG.Open.IsQuasisimple K :=
-  ⟨fun h => h.of_mulEquiv e.symm, fun h => h.of_mulEquiv e⟩
-
 theorem timmesfeldIsExtraspecial_of_mulEquiv (e : H ≃* K)
     (h : CFSG.Open.timmesfeldIsExtraspecial H) : CFSG.Open.timmesfeldIsExtraspecial K := by
   obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
   refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← commutator_map_mulEquiv e, hcomm, frattini_map_mulEquiv]
-  · rw [← frattini_map_mulEquiv e, hfrat, map_center_of_mulEquiv]
-  · rw [← map_center_of_mulEquiv e, card_map_of_injective e.injective, hcard]
+  · rw [← sk_map_commutator e, hcomm, map_frattini_mulEquiv]
+  · rw [← map_frattini_mulEquiv e, hfrat, center_map_mulEquiv]
+  · rw [← center_map_mulEquiv e, card_map_of_injective e.injective, hcard]
 
 theorem timmesfeldIsExtraspecial_congr (e : H ≃* K) :
     CFSG.Open.timmesfeldIsExtraspecial H ↔ CFSG.Open.timmesfeldIsExtraspecial K :=
@@ -109,37 +93,16 @@ theorem pCore_eq_sSup (p : ℕ) (H : Type*) [Group H] :
     CFSG.Open.pCore p H = sSup {N : Subgroup H | N.Normal ∧ IsPGroup p N} :=
   rfl
 
-theorem pCore_map_mulEquiv (p : ℕ) (e : H ≃* K) :
-    (CFSG.Open.pCore p H).map e.toMonoidHom = CFSG.Open.pCore p K := by
-  rw [pCore_eq_sSup, pCore_eq_sSup]
-  refine map_sSup_setOf e fun N => ?_
-  rw [normal_map_iff]
-  exact and_congr_right fun _ =>
-    ⟨fun h => h.of_equiv (mapEquiv e N).symm, fun h => h.of_equiv (mapEquiv e N)⟩
-
 theorem map_map_subtype (e : H ≃* K) (R : Subgroup H) (X : Subgroup R) :
     (X.map (mapEquiv e R).toMonoidHom).map (R.map e.toMonoidHom).subtype =
       (X.map R.subtype).map e.toMonoidHom := by
   rw [map_map, map_map]
   rfl
 
-theorem pCoreOf_map (p : ℕ) (e : H ≃* K) (R : Subgroup H) :
-    CFSG.Open.pCoreOf p (R.map e.toMonoidHom) = (CFSG.Open.pCoreOf p R).map e.toMonoidHom := by
-  unfold CFSG.Open.pCoreOf
-  rw [← pCore_map_mulEquiv p (mapEquiv e R), map_map_subtype]
-
 theorem map_subtype_frattini_map (e : H ≃* K) (P : Subgroup H) :
     (frattini (P.map e.toMonoidHom)).map (P.map e.toMonoidHom).subtype =
       ((frattini P).map P.subtype).map e.toMonoidHom := by
-  rw [← frattini_map_mulEquiv (mapEquiv e P), map_map_subtype]
-
-theorem normal_subgroupOf_map (e : H ≃* K) {R C : Subgroup H} (hRC : R ≤ C)
-    (h : (R.subgroupOf C).Normal) :
-    ((R.map e.toMonoidHom).subgroupOf (C.map e.toMonoidHom)).Normal := by
-  rw [normal_subgroupOf_iff (map_mono hRC)]
-  rw [normal_subgroupOf_iff hRC] at h
-  rintro _ _ ⟨x, hx, rfl⟩ ⟨y, hy, rfl⟩
-  exact ⟨y * x * y⁻¹, h x y hx hy, by simp⟩
+  rw [← map_frattini_mulEquiv (mapEquiv e P), map_map_subtype]
 
 theorem quotientIso_congr_right {A X X' : Type*} [Group A] [Group X] [Group X']
     {N : Subgroup A} (h : CFSG.Open.timmesfeldQuotientIso N X) (f : X ≃* X') :

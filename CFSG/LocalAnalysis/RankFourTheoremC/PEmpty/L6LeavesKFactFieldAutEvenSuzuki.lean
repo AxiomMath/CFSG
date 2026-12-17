@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622KDEven
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,30 +15,7 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible)
 open CFSG.Blueprint (LieModel SuzukiModel suzukiGroup)
 open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.HardMathSupport.Lang.Coordinator
-  (card_fixedSubgroup_eq_of_intertwine card_fixedSubgroup_congr congr_mem_inner_iff)
-
-theorem suzukiModel_of_lieModel {J : Type} [Group J] {n ℓ f : ℕ}
-    (h : LieModel J .twistedB2 n ℓ f) : SuzukiModel J ℓ f := by
-  rcases h with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, h⟩
-  · simp [CFSG.Blueprint.classicalTags] at ht
-  · simp [CFSG.Blueprint.chevalleyExceptionalTags] at ht
-  · simp [CFSG.Blueprint.reeTitsTags] at ht
-  · exact h
-
-theorem five_dvd_sq_two_pow_add_one (c : ℕ) : 5 ∣ (2 ^ (2 * c + 1)) ^ 2 + 1 := by
-  have key : ∀ n : ℕ, (2 ^ (2 * n + 1)) ^ 2 % 5 = 4 := by
-    intro n
-    induction n with
-    | zero => norm_num
-    | succ n ih =>
-      have e16 : (2 ^ (2 * (n + 1) + 1)) ^ 2 = 16 * (2 ^ (2 * n + 1)) ^ 2 := by
-        rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by ring, pow_add (2 : ℕ) (2 * n + 1) 2]
-        ring
-      rw [e16, Nat.mul_mod, ih]
-  have h := key c
-  generalize (2 ^ (2 * c + 1)) ^ 2 = X at h ⊢
-  omega
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr)
 
 theorem card_fixed_suzuki {J : Type} [Group J] [Finite J]
     {ℓ f f₀ p : ℕ} (hSz : SuzukiModel J ℓ f) (hp : p.Prime) (hp2 : p ≠ 2) (hf : f = p * f₀)
@@ -52,7 +30,7 @@ theorem card_fixed_suzuki {J : Type} [Group J] [Finite J]
   set α' : MulAut (suzukiGroup a K) := MulAut.congr e α with hα'
   have hα'ord : orderOf α' = p := by rw [hα', MulEquiv.orderOf_eq]; exact hαord
   have hα'in : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K) :=
-    fun h => hαin ((congr_mem_inner_iff e α).mp h)
+    fun h => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp h)
   have hcard' : Nat.card K = 2 ^ (2 * a + 1) := by rw [hcard, hf']
   obtain ⟨σ, h, b, k, _, hkfin, -, hb, hk, hconj, ⟨φ⟩⟩ :=
     CFSG.RankThree.PartOne.KE.suzukiPrimeFieldCosetDescent a ha K hcard' p hp hp2 α' hα'ord hα'in
@@ -64,7 +42,7 @@ theorem card_fixed_suzuki {J : Type} [Group J] [Finite J]
     (card_fixedSubgroup_congr e α).symm
   have h2 : Nat.card (fixedSubgroup α') =
       Nat.card (fixedSubgroup (MulAut.conj h * α' * (MulAut.conj h)⁻¹)) := by
-    refine card_fixedSubgroup_eq_of_intertwine (MulAut.conj h) α' _ fun x => ?_
+    refine UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (MulAut.conj h) α' _ fun x => ?_
     have hx : (MulAut.conj h)⁻¹ (MulAut.conj h x) = x := by
       rw [MulAut.conj_inv_apply, MulAut.conj_apply]
       group
@@ -78,7 +56,7 @@ theorem card_fixed_suzuki {J : Type} [Group J] [Finite J]
 theorem fixedLowerBoundAt_twistedB2 :
     FixedLowerBoundAt .twistedB2 := by
   intro K _ _ n ℓ f f₀ p hadm hmodel ht hp hp5 hpK hdiv hf α hαp hαin
-  have hSz := suzukiModel_of_lieModel hmodel
+  have hSz := GH74.Generic.S3.L3Ord.suzuki_clause hmodel
   have hℓ : ℓ = 2 := hSz.1
   have hc := card_fixed_suzuki hSz hp (by omega) hf α hαp hαin
   subst hℓ
@@ -91,7 +69,7 @@ theorem overgroupLocalAt_twistedB2 :
   intro K _ _ hs hab n f f₀ p hadm hmodel ht hp hp5 hpK hdiv hf
   have : IsSimpleGroup K := hs
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hSz := suzukiModel_of_lieModel hmodel
+  have hSz := GH74.Generic.S3.L3Ord.suzuki_clause hmodel
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   refine ⟨5, Nat.prime_five, fun T Y hT hTY hY => ?_⟩
   have hTidx : ¬ 2 ∣ T.index := by
@@ -110,7 +88,7 @@ theorem overgroupLocalAt_twistedB2 :
   have h5num : 5 ∣ lieOrderNumerator .twistedB2 n (2 ^ f₀) := by
     simp only [lieOrderNumerator]
     rw [hc]
-    exact Dvd.dvd.mul_right (Dvd.dvd.mul_left (five_dvd_sq_two_pow_add_one c) _) _
+    exact Dvd.dvd.mul_right (Dvd.dvd.mul_left (five_dvd_phi4 c) _) _
   have hq2 : 2 ≤ 2 ^ f₀ := by
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ f₀ := Nat.pow_le_pow_right (by norm_num) (by rw [hc]; omega)

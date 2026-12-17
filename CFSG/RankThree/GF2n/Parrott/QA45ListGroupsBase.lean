@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Parrott.SylowHFacts
 public import CFSG.RankThree.GF2n.Parrott.LiftOrderThree
 public import CFSG.GroupTheory.ConjTransport
 public import Certificates.Certificate946017Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 @[expose] public section
 
@@ -28,7 +29,7 @@ theorem QA45SubgroupConj.trans {E F K : Subgroup ↥QA45.originalSubgroup}
     (h₁ : QA45SubgroupConj E F) (h₂ : QA45SubgroupConj F K) : QA45SubgroupConj E K := by
   obtain ⟨g, rfl⟩ := h₁
   obtain ⟨h, rfl⟩ := h₂
-  exact ⟨h * g, (CFSG.GroupTheory.map_conj_map_conj h g E).symm⟩
+  exact ⟨h * g, (ct2_map_map h g E).symm⟩
 
 section ListGroups
 

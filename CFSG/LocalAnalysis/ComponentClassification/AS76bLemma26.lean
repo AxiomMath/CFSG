@@ -5,6 +5,12 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -92,30 +98,13 @@ theorem mem_of_odd_of_relIndex {N X : Subgroup G} (hNn : (N.subgroupOf X).Normal
   exact h3
 
 omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {X M : Subgroup G} (hXM : X ≤ M) {c : M}
-    (hc : c ∈ normalizer ((X.subgroupOf M : Subgroup M) : Set M)) :
-    (c : G) ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h := (mem_normalizer_iff.mp hc ⟨x, hXM hx⟩).mp hx
-    exact h
-  · intro hx
-    have hxM : x ∈ M := by
-      have h := M.mul_mem (M.mul_mem (M.inv_mem c.2) (hXM hx)) c.2
-      simpa [mul_assoc] using h
-    have h := (mem_normalizer_iff.mp hc ⟨x, hxM⟩).mpr hx
-    exact h
-
-omit [Finite G] in
 theorem mem_normalizer_of_tightlyEmbedded_subgroupOf {X M : Subgroup G} (hXM : X ≤ M)
     (htight : TightlyEmbedded (X.subgroupOf M)) {c : G} (hc : c ∈ M) {s : G} (hs : s ∈ X)
     (hcs : c * s * c⁻¹ ∈ X) (hs2 : orderOf s = 2) : c ∈ normalizer (X : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hcN
   have hcN' : (⟨c, hc⟩ : M) ∉ normalizer ((X.subgroupOf M : Subgroup M) : Set M) :=
-    fun h => hcN (mem_normalizer_of_mem_normalizer_subgroupOf hXM h)
+    fun h => hcN (ggMem_normalizer_of_mem_normalizer_subgroupOf hXM h)
   have hodd := htight.2 ⟨c, hc⟩ hcN'
   have hsmem : (⟨s, hXM hs⟩ : M) ∈ X.subgroupOf M ⊓ rightConjugate (X.subgroupOf M) ⟨c, hc⟩ :=
     ⟨hs, (mem_rightConjugate_iff _ _ _).mpr hcs⟩
@@ -129,7 +118,7 @@ theorem mem_normalizer_of_odd_of_relIndex {N X : Subgroup G} (hNX : N ≤ X)
     (hNn : (N.subgroupOf X).Normal) (hodd : Odd (Nat.card N)) {k : ℕ}
     (hk : N.relIndex X = 2 ^ k) {c : G} (hc : c ∈ normalizer (X : Set G)) :
     c ∈ normalizer (N : Set G) := by
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨n, hn, rfl⟩
   refine mem_of_odd_of_relIndex hNn hk ((mem_normalizer_iff.mp hc n).mp (hNX hn)) ?_
   change Odd (orderOf (c * n * c⁻¹))
@@ -149,7 +138,7 @@ theorem lemma26 {A T : Subgroup G} (hT : IsElemAbelian 2 T) (h4 : 4 ≤ Nat.card
   have hAn : (A.subgroupOf (A ⊔ T)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le le_normalizer hTN)
   have hAidx : ∃ j : ℕ, A.relIndex (A ⊔ T) = 2 ^ j := by
-    rw [AschbacherTheorem3.relIndex_sup_of_le_normalizer hTN]
+    rw [zb_relIndex_sup hTN]
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hTX.isPGroup
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
       (show A.relIndex T ∣ 2 ^ m by rw [← hm]; exact relIndex_dvd_card _ _)
@@ -170,7 +159,7 @@ theorem lemma26 {A T : Subgroup G} (hT : IsElemAbelian 2 T) (h4 : 4 ≤ Nat.card
       have hct : c * t * c⁻¹ = t := by
         have := mem_centralizer_singleton_iff.mp hc.2
         rw [this, mul_inv_cancel_right]
-      have hcX := hCN t ht ht1 c (mem_sup_right hc.1) hct
+      have hcX := hCN t ht ht1 c (Subgroup.mem_sup_right hc.1) hct
       have hcN := mem_normalizer_of_odd_of_relIndex hNX hNn hNodd hk hcX
       rw [mem_normalizer_iff]
       intro y
@@ -225,7 +214,7 @@ theorem lemma26 {A T : Subgroup G} (hT : IsElemAbelian 2 T) (h4 : 4 ≤ Nat.card
   have hNTX : N ⊔ T = X := by
     have hcard : Nat.card (N ⊔ T : Subgroup G) = Nat.card N * Nat.card T :=
       AschbacherTheorem3.card_sup_of_le_normalizer hTNN
-        (eq_bot_of_isPGroup_of_odd (hTX.isPGroup.to_le inf_le_right)
+        (eq_bot_of_two_group_odd (hTX.isPGroup.to_le inf_le_right)
           (hNodd.of_dvd_nat (card_dvd_of_le inf_le_left)))
     have hXcard : Nat.card X = 2 ^ k * Nat.card N := by
       have h := Subgroup.relIndex_mul_card N X
@@ -241,7 +230,7 @@ theorem lemma26 {A T : Subgroup G} (hT : IsElemAbelian 2 T) (h4 : 4 ≤ Nat.card
     refine sup_le (fun n hn => ?_) le_normalizer
     have hy : ∀ y ∈ T, n * y * n⁻¹ = y := fun y hy => by
       rw [(mem_centralizer_iff.mp (hNC hn) y hy).symm, mul_inv_cancel_right]
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨y, hyT, rfl⟩
     change n * y * n⁻¹ ∈ T
     rw [hy y hyT]
@@ -288,7 +277,7 @@ theorem lemma27 {A T : Subgroup G} (hT : IsElemAbelian 2 T) (h4 : 4 ≤ Nat.card
   have hct : c * t * c⁻¹ = t := by
     rw [mem_centralizer_singleton_iff.mp hc.2, mul_inv_cancel_right]
   have hcT : rightConjugate T c = T := by
-    refine hTI c (mem_sup_right hc.1) ?_
+    refine hTI c (Subgroup.mem_sup_right hc.1) ?_
     refine ne_bot_iff_exists_ne_one.mpr ⟨⟨t, ht, (mem_rightConjugate_iff _ _ _).mpr ?_⟩, ?_⟩
     · rw [hct]
       exact ht

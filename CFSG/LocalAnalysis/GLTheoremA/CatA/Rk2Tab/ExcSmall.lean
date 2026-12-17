@@ -77,8 +77,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.RankThree.PartTwo.Sec8.Steps
 public import CFSG.Sporadic.HeldB.Common
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8160
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -193,31 +195,6 @@ theorem rk2Mult_triD4_eq_zero {n m : ℕ} (hm : m ∉ ({1, 2, 3, 6, 12} : Finset
 theorem rk2_pRank_le_two_of_rankLE2 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (h : RankLE2 p G) : CFSG.Open.pRank p (⊤ : Subgroup G) ≤ 2 :=
   CFSG.SectionRank.pRank_le hp.one_lt fun E _ hE => h E hE
-
-theorem rk2_pRank_le_one_of_rankLE1 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (h : RankLE1 p G) : CFSG.Open.pRank p (⊤ : Subgroup G) ≤ 1 :=
-  CFSG.SectionRank.pRank_le hp.one_lt fun E _ hE => by simpa using h E hE
-
-theorem rk2_pRank_eq_zero_of_not_dvd {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (h : ¬ p ∣ Nat.card G) : CFSG.Open.pRank p (⊤ : Subgroup G) = 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hle : CFSG.Open.pRank p (⊤ : Subgroup G) ≤ 0 := by
-    refine CFSG.SectionRank.pRank_le hp.one_lt ?_
-    intro E _ hE
-    have hEp : IsPGroup p E := fun x => ⟨1, by
-      apply Subtype.ext
-      simpa using hE.2 x x.2⟩
-    obtain ⟨k, hk⟩ := hEp.exists_card_eq
-    have hk0 : k = 0 := by
-      rcases Nat.eq_zero_or_pos k with h0 | hpos
-      · exact h0
-      · exfalso
-        apply h
-        have hdvd : p ∣ p ^ k := dvd_pow_self p hpos.ne'
-        rw [← hk] at hdvd
-        exact hdvd.trans (Subgroup.card_subgroup_dvd_card E)
-    rw [hk, hk0, pow_zero]
-  omega
 
 private theorem rk2Ord_eq_four_of_dvd_sq_add_one {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : p ∣ (2 ^ n) ^ 2 + 1) : rk2Ord p n = 4 := by
@@ -556,11 +533,6 @@ theorem rk2_not_dvd_card_center {K : Type} [Group K] [Finite K] {lab : GLALabel}
     exact fun h => hp.not_dvd_one (h.trans hdvd)
 
 
-private theorem rk2_valid_reeF4 {a : ℕ} (ha : 1 ≤ a) : (TauCeti.LieTypeIndex.reeF4 a).Valid := by
-  refine (TauCeti.LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
-  · simpa [TauCeti.LieTypeIndex.inStandardRange_iff] using ha
-  · simp [TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
-
 theorem rk2_nonempty_cat_equiv_twB2 {R : Type} [Group R] {n : ℕ}
     (hM : MarkedModel ⟨.twB2, 0, n⟩ R) :
     ∃ (a : ℕ) (_ : 1 ≤ a) (hv : (TauCeti.LieTypeIndex.suzuki a).Valid),
@@ -587,7 +559,7 @@ theorem rk2_nonempty_cat_equiv_twF4 {R : Type} [Group R] {n : ℕ} (hn : 3 ≤ n
   · obtain ⟨hadm, a, hf₀, hrel⟩ := hree
     have hf : n = 2 * a + 1 := by simpa [markDeg] using hf₀
     have ha : 1 ≤ a := by omega
-    have hv : (TauCeti.LieTypeIndex.reeF4 a).Valid := rk2_valid_reeF4 ha
+    have hv : (TauCeti.LieTypeIndex.reeF4 a).Valid := reeF4_valid ha
     have hree' : ReeTitsModel R .twistedF4 2 (2 * a + 1) := hf ▸ ⟨hadm, a, hf₀, hrel⟩
     obtain ⟨K, _, _, hcharK, hcard, ⟨eR⟩⟩ :=
       CFSG.LieType.ChevTwo.Semi.exists_mulEquiv_reeGamma ha hree' 
@@ -636,7 +608,7 @@ theorem rk2_carrier_triD4_two {R : Type} [Group R] [Finite R] {n p : ℕ} (hn : 
   · subst hp3
     exact rk2_pRank_le_two_of_rankLE2 Nat.prime_three
       (RankLE2.of_mulEquiv e.symm (rankLE2_three_cat_trialityD4 _ hv (by simp)))
-  · have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+  · have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
     exact rk2_pRank_le_two_of_rankLE2 hp
       (RankLE2.of_mulEquiv e.symm (rankLE2_cat_trialityD4 _ hv hp hp5 hp2))
 
@@ -658,7 +630,7 @@ theorem rk2_carrier_triD4_one {R : Type} [Group R] [Finite R] {n p : ℕ} (hn : 
   have hnd' : ¬ p ∣ (⟨2, n, Nat.prime_two, hn⟩ : TauCeti.PrimePower).card ^ 6 - 1 := by
     rw [TauCeti.PrimePower.card_def]
     exact hnd
-  exact rk2_pRank_le_one_of_rankLE1 hp
+  exact RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.tw_pRank_top_le_one_of_rankLE1 hp
     (RankLE1.of_mulEquiv e.symm
       (rankLE1_cat_trialityD4 ⟨2, n, Nat.prime_two, hn⟩ hv hp hp2 hp2 hnd'))
 
@@ -672,7 +644,7 @@ theorem rk2_carrier_twF4_two {R : Type} [Group R] [Finite R] {n p : ℕ} (hn : 3
   · subst hp3
     exact rk2_pRank_le_two_of_rankLE2 Nat.prime_three
       (RankLE2.of_mulEquiv e.symm (rankLE2_three_cat_reeF4 hv))
-  · have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+  · have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
     exact rk2_pRank_le_two_of_rankLE2 hp
       (RankLE2.of_mulEquiv e.symm (rankLE2_cat_reeF4_five hv hp hp5))
 
@@ -693,7 +665,7 @@ theorem rk2_carrier_twF4_one {R : Type} [Group R] [Finite R] {n p : ℕ} (hn : 3
     rcases hm with h6 | h12
     · rw [h6] at h4; norm_num at h4
     · rw [h12] at h4; norm_num at h4
-  exact rk2_pRank_le_one_of_rankLE1 hp
+  exact RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.tw_pRank_top_le_one_of_rankLE1 hp
     (RankLE1.of_mulEquiv e.symm (rankLE1_cat_reeF4 hv hp hp2 hnd))
 
 theorem rk2_carrier_twB2_one {R : Type} [Group R] [Finite R] {n p : ℕ}
@@ -702,7 +674,7 @@ theorem rk2_carrier_twB2_one {R : Type} [Group R] [Finite R] {n p : ℕ}
     CFSG.Open.pRank p (⊤ : Subgroup R) ≤ rk2Mult ⟨.twB2, 0, n⟩ (rk2Ord p n) := by
   rw [rk2Mult_twB2_eq_one hm]
   obtain ⟨a, ha, hv, rfl, ⟨e⟩⟩ := rk2_nonempty_cat_equiv_twB2 hM
-  exact rk2_pRank_le_one_of_rankLE1 hp
+  exact RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross.tw_pRank_top_le_one_of_rankLE1 hp
     (RankLE1.of_mulEquiv e.symm (rankLE1_cat_suzuki hv hp hp2))
 
 

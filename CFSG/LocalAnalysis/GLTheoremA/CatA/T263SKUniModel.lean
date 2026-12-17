@@ -170,8 +170,8 @@ theorem sdFamModel_uni : SDFamModel t263GUni := by
   apply MulEquiv.ext
   intro x
   obtain ⟨s, rfl⟩ := sdσ_surjective θ x
-  rw [sd_rho_apply (sd_hBN hSn B) θ b s]
-  exact hA s (CFSG.normalizerConjAutOfMem S B (sd_hBN hSn B) b s) (sd_conj_coe (sd_hBN hSn B) b s)
+  rw [sd_rho_apply (CFSG.LocalAnalysis.GLTheoremA.T263.SD.sd_hBN hSn B) θ b s]
+  exact hA s (CFSG.normalizerConjAutOfMem S B (CFSG.LocalAnalysis.GLTheoremA.T263.SD.sd_hBN hSn B) b s) (sd_conj_coe (CFSG.LocalAnalysis.GLTheoremA.T263.SD.sd_hBN hSn B) b s)
 
 end Certs
 

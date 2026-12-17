@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321Three
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigRank
 public import CFSG.Quasithin.Background.FLcModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -155,10 +159,6 @@ theorem homZ2_one' {X : Type*} [Group X] (x : X) (hx : x * x = 1) :
   show x ^ (1 : ZMod 2).val = x
   rw [ZMod.val_one, pow_one]
 
-theorem mult_z2_cases (k : Multiplicative (ZMod 2)) : k = 1 ∨ k = Multiplicative.ofAdd 1 := by
-  revert k
-  decide
-
 @[expose] noncomputable def thetaG : Multiplicative (ZMod 2) →* MulAut ↥P2 :=
   homZ2 gamP gamP_mul_gamP
 
@@ -167,13 +167,13 @@ abbrev Pgam : Type := ↥P2 ⋊[thetaG] Multiplicative (ZMod 2)
 @[expose] noncomputable def xiHom : Pgam →* MulAut SL4 :=
   SemidirectProduct.lift (MulAut.conj.comp P2.subtype) (homZ2 gam gam_mul_gam) (by
     intro k
-    rcases mult_z2_cases k with rfl | rfl
+    rcases zmodTwo_cases k with rfl | rfl
     · rw [map_one, map_one]
       ext g x
       simp
     · ext g x
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-      rw [thetaG, homZ2_one', homZ2_one', coe_gamP, ← SteinbergCD.mulAut_mul_conj_mul_inv]
+      rw [thetaG, homZ2_one', homZ2_one', coe_gamP, ← Fischer.mul_conj_mul_inv]
       rfl)
 
 theorem xiHom_mk (g : ↥P2) (k : Multiplicative (ZMod 2)) :
@@ -183,7 +183,7 @@ theorem xiHom_injective : Function.Injective xiHom := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   rintro ⟨g, k⟩ hgk
   rw [MonoidHom.mem_ker, xiHom_mk] at hgk
-  rcases mult_z2_cases k with rfl | rfl
+  rcases zmodTwo_cases k with rfl | rfl
   · rw [map_one, mul_one] at hgk
     have h1 : (g : SL4) = 1 := by
       apply SteinbergCD.injective_conj_binarySL 4
@@ -222,7 +222,7 @@ theorem betaB_gamP (g : ↥P2) (x : Multiplicative (ZMod 2)) :
   show (if x = 1 then sl2F2EquivPerm3 (blkA (gamP g)) else sl2F2EquivPerm3 (blkC (gamP g))) =
     (if (Multiplicative.ofAdd 1)⁻¹ * x = 1 then sl2F2EquivPerm3 (blkA g)
       else sl2F2EquivPerm3 (blkC g))
-  rcases mult_z2_cases x with rfl | rfl
+  rcases zmodTwo_cases x with rfl | rfl
   · have : (Multiplicative.ofAdd (1 : ZMod 2))⁻¹ * 1 ≠ 1 := by decide
     rw [ite_eq_left rfl, ite_eq_right this, hA]
   · have h1 : (Multiplicative.ofAdd (1 : ZMod 2))⁻¹ * Multiplicative.ofAdd 1 = 1 := by decide
@@ -248,7 +248,7 @@ theorem inl_conj_baseW (k : Multiplicative (ZMod 2))
     rw [inl_conj_baseW]
     congr 1
     funext x
-    rcases mult_z2_cases k with rfl | rfl
+    rcases zmodTwo_cases k with rfl | rfl
     · rw [map_one, inv_one, one_mul]
       rfl
     · rw [thetaG, homZ2_one']
@@ -299,7 +299,7 @@ theorem chiHom_surjective : Function.Surjective chiHom := by
     show (if x = 1 then sl2F2EquivPerm3 (blkA ⟨diagSL A C, diagSL_mem A C⟩)
       else sl2F2EquivPerm3 (blkC ⟨diagSL A C, diagSL_mem A C⟩)) = f x
     rw [blkA_diagSL, blkC_diagSL]
-    rcases mult_z2_cases x with rfl | rfl
+    rcases zmodTwo_cases x with rfl | rfl
     · rw [ite_eq_left rfl, MulEquiv.apply_symm_apply]
     · rw [ite_eq_right (by decide), MulEquiv.apply_symm_apply]
   · show 1 * k = k
@@ -352,7 +352,7 @@ theorem chiHom_eq_one {g : ↥P2} {k : Multiplicative (ZMod 2)} (h : chiHom ⟨g
     · exact hCe 0 0
     · exact hCe 1 1
 
-theorem Ut_le_P2 : FLc.Ut 4 ≤ P2 := BinaryParabolic.unitriangular_le_flagStabilizer {2}
+theorem Ut_le_P2 : FLc.Ut 4 ≤ P2 := KG1297.unitriangular_le_flag {2}
 
 theorem exists_xiHom_of_map_Ut (φ : MulAut SL4) (hφ : (FLc.Ut 4).map φ.toMonoidHom = FLc.Ut 4) :
     ∃ (u : SL4) (hu : u ∈ FLc.Ut 4) (k : Multiplicative (ZMod 2)),

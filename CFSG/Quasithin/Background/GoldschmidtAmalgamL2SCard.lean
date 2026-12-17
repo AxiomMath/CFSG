@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SGens
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -225,15 +227,10 @@ theorem Gen.V_comm_a₁ {v : D} (hv : v ∈ V) (hc : v * a₁ = a₁ * v) :
 
 end Centre
 
-theorem card_lt_of_lt' [Finite D] {H K : Subgroup D} (h : H < K) : Nat.card H < Nat.card K := by
-  by_contra hcon
-  push Not at hcon
-  exact h.ne (Subgroup.eq_of_le_of_card_ge h.le hcon)
-
 theorem two_pow_succ_le [Finite D] {H K : Subgroup D} (hK : IsPGroup 2 ↥K) (hlt : H < K) {j : ℕ}
     (hH : Nat.card H = 2 ^ j) : 2 ^ (j + 1) ≤ Nat.card K := by
   obtain ⟨k, hk⟩ := hK.exists_card_eq
-  have h1 := card_lt_of_lt' hlt
+  have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hH, hk] at h1
   have h2 : j < k := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp h1
   rw [hk]
@@ -413,9 +410,9 @@ theorem Hyp2.three_conjugates : ∃ x ∈ B, x ∉ A ⊓ B ∧ conjSub x V ≠ V
     ∀ b ∈ B, conjSub b V = V ∨ conjSub b V = conjSub x V ∨ conjSub b V = conjSub (x * x) V := by
   obtain ⟨x, a, a₁, a₂, g⟩ := h.exists_gen
   have h1 : conjSub x V ≠ V := fun e =>
-    h.not_mem_normalizer g.x_mem g.x_not (mem_normalizer_of_conjSub_eq e)
+    h.not_mem_normalizer g.x_mem g.x_not (SBc13.mem_normalizer_of_conjSub_eq_self e)
   have h2 : conjSub (x * x) V ≠ V := fun e =>
-    h.not_mem_normalizer g.x2_mem g.x2_not (mem_normalizer_of_conjSub_eq e)
+    h.not_mem_normalizer g.x2_mem g.x2_not (SBc13.mem_normalizer_of_conjSub_eq_self e)
   refine ⟨x, g.x_mem, g.x_not, h1, h2, fun e => h1 ?_, fun b hb => ?_⟩
   · have e' : conjSub x V = conjSub x (conjSub x V) := by rw [← conjSub_mul]; exact e
     have := congrArg (conjSub x⁻¹) e'
@@ -423,11 +420,11 @@ theorem Hyp2.three_conjugates : ∃ x ∈ B, x ∉ A ⊓ B ∧ conjSub x V ≠ V
     exact this.symm
   · rcases coset_decomp h.gold.relIndex_right g.x_mem g.x_not g.x2_not hb with hbT | ⟨t, htT, rfl⟩ |
         ⟨t, htT, rfl⟩
-    · exact Or.inl (conjSub_eq_of_mem_normalizer (h.natural.reduced.2.1 hbT.1))
+    · exact Or.inl (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.natural.reduced.2.1 hbT.1))
     · right; left
-      rw [conjSub_mul, conjSub_eq_of_mem_normalizer (h.natural.reduced.2.1 htT.1)]
+      rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.natural.reduced.2.1 htT.1)]
     · right; right
-      rw [conjSub_mul, conjSub_eq_of_mem_normalizer (h.natural.reduced.2.1 htT.1)]
+      rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.natural.reduced.2.1 htT.1)]
 
 end Hyp
 

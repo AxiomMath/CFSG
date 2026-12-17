@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.F7
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -41,7 +43,7 @@ theorem pCore_autI_eq_bot_of_reduced {H V : Subgroup G} (hred : IsTwoReducedIn H
     exact (Subgroup.mem_normalizer_iff.mp (hXn hmX) _).mp hdP
   have hDn : H ≤ Subgroup.normalizer
       ((preI hV H hMN (pCoreOf 2 (autI hV H)) : Subgroup G) : Set G) := fun m hm =>
-    B6.mem_normalizer_of_forall_mem (key m hm)
+    r5e_mem_normalizer_of_conj (key m hm)
       (fun x hx => by simpa using key m⁻¹ (H.inv_mem hm) x hx)
   have hD2 : ∀ d ∈ preI hV H hMN (pCoreOf 2 (autI hV H)),
       ∃ k : ℕ, d ^ (2 ^ k) ∈ Subgroup.centralizer (V : Set G) := by
@@ -71,12 +73,6 @@ theorem isSolvable_autI {H V : Subgroup G} (hV : IsElemAbelian 2 V)
   exact Group.isSolvable_of_surjective (f := (convHom hV H hH).rangeRestrict)
     (convHom hV H hH).rangeRestrict_surjective
 
-omit [Finite G] in
-theorem conjClosure_eq_of_le_normalizer {V T : Subgroup G}
-    (hTV : T ≤ Subgroup.normalizer (V : Set G)) : conjClosure V T = V :=
-  le_antisymm (conjClosure_le fun _ ht v hv => (Subgroup.mem_normalizer_iff.1 (hTV ht) v).1 hv)
-    (le_conjClosure V T)
-
 theorem amalgamHypV_of_hyp1223 (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
     {T L V H : Subgroup G} (hyp : Hyp1223 G T L V)
     (huniq : ∀ M' : Subgroup G, quasithinIsMaxTwoLocal M' → L ⊔ T ≤ M' →
@@ -89,7 +85,7 @@ theorem amalgamHypV_of_hyp1223 (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
   obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
   obtain ⟨⟨hVT, hTV, hred, hfsu⟩, -, -, -⟩ := hall V hyp.irrPlus
   obtain ⟨-, -, hO⟩ := h3228 G T L V hfsu
-  rw [hyp.conjClosure_eq, conjClosure_eq_of_le_normalizer hTV] at hO
+  rw [hyp.conjClosure_eq, conjClosure_eq_self_of_normalizes hTV] at hO
   have hVLT : V ≤ L ⊔ T := hVT.trans le_sup_right
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) :=
     sup_le hyp.irrPlus.2.2.1 hTV
@@ -98,8 +94,8 @@ theorem amalgamHypV_of_hyp1223 (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVLT hLTV hVp
   have hO1 : pCoreOf 2 (L ⊔ T) ≠ ⊥ := fun h => hyp.irrPlus.2.1 (le_bot_iff.1 (h ▸ hVO))
   refine ⟨⟨rfl, charTwo_of_inH hyp.qtke.2.1 (hyp.sylow.1.toSylow hyp.sylow.2)
-      ⟨le_sup_right, hO1⟩, isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right,
-      isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH, ?_⟩,
+      ⟨le_sup_right, hO1⟩, isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right,
+      isSylowTwoOf_of_isSylowTwo hyp.sylow hTH, ?_⟩,
     isTwoReducedIn_iff_isPrimeReduced_subgroupOf.2 ⟨hVLT, hred⟩, ?_⟩
   · by_contra hne
     obtain ⟨M', hM', hle⟩ := exists_inM_of_pCoreOf_ne_bot hne
@@ -108,20 +104,12 @@ theorem amalgamHypV_of_hyp1223 (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
   · rw [← hO]
     have hCN : L ⊔ T ≤ Subgroup.normalizer
         (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTV)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTV)
     refine le_antisymm ?_ (F7.pCoreOf_mono_of_le_normalizer inf_le_left hCN)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_inf
       (CFSG.LieType.BorelTits.pCoreOf_le 2 _) (hO ▸ inf_le_right)) ?_
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     exact inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {V K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (V : Set G)) : ⁅V, K⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv k hk
-  rw [commutatorElement_def, show v * k * v⁻¹ * k⁻¹ = v * (k * v⁻¹ * k⁻¹) by group]
-  exact V.mul_mem hv ((Subgroup.mem_normalizer_iff.1 (hK hk) _).1 (inv_mem hv))
 
 omit [Finite G] in
 theorem inf_centralizer_le_of_a5Module {K VH W : Subgroup G} (hW : IsA5ModuleUnder K W)
@@ -272,7 +260,7 @@ theorem lemma12_4_1_of
   have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
   have hHK : H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := le_normalizer_oTwoUpper H
   have hsylH : QuasithinUnique.IsSylowTwoOf T H :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTH
   rw [← VZ_eq_VZ_oTwoUpper hsylH] at hsum
   obtain ⟨W, hW, hWle⟩ : ∃ W : Subgroup G, IsA5ModuleUnder (oTwoUpper H) W ∧
       W ≤ ⁅VZ T H, oTwoUpper H⁆ := by
@@ -280,7 +268,7 @@ theorem lemma12_4_1_of
     · exact ⟨_, h, le_rfl⟩
     · exact ⟨W₁, hW₁, hsup ▸ le_sup_left⟩
   have hWV : W ≤ VZ T H :=
-    hWle.trans (commutator_le_of_le_normalizer (hKH.trans hredVH.2.1))
+    hWle.trans (commutator_le_left_of_le_normalizer (hKH.trans hredVH.2.1))
   have hO2K : pCoreOf 2 (oTwoUpper H) ≤ Subgroup.centralizer (VZ T H : Set G) := by
     have h1 : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := F7.pCoreOf_mono_of_le_normalizer hKH hHK
     rw [← hCT] at h1

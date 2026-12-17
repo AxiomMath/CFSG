@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem fixedRoot_simple {D : Type*} [Group D] {n : ℕ} (hn : 2 ≤ n) {K : Typ
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have := sl2_isSimpleGroup (two_eq_zero_of_card (by omega) hK) h4
-  obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   exact ⟨e.isSimpleGroup, ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by
     rw [map_mul, map_mul, h]))⟩, ⟨e⟩⟩
 

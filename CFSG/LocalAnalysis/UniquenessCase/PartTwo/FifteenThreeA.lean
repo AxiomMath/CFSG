@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -28,7 +27,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -41,8 +39,6 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -88,9 +84,9 @@ theorem s15_Three_stableUnder_wStar (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 
 theorem s15_Three_commSub_wStar (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) :
     commSub (wStar D.M V₀ V hV L) (lStar D.M V₀ V hV L) = wStar D.M V₀ V hV L := by
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   have hWcomm : commSub (wTil V₀ V hV L) (barSub V₀ V hV L) = wTil V₀ V hV L := by
-    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have h1 := s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_LP_vtil_sq_eq_one V₀ V hV)
       (s15_Kbar_no_two_quotient h)
     simpa only [wTil] using h1
   apply le_antisymm
@@ -152,5 +148,40 @@ theorem s15_Three_commSub_wStar (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
     rwa [IntMod.val_injective ha] at hamem
 
 end Concrete
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16c13bc_wTil_map_conj (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
+    (L : Subgroup G) (x : MulAut (Vtil V₀ V hV)) :
+    (wTil V₀ V hV L).map x.toMonoidHom =
+      commSub ⊤ ((lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom) :=
+  (s15_Infra_commSub_top_map_conj (lBar V₀ V hV L) x).symm
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem s16c13bc_wTil_map_eq (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
+    (L : Subgroup G) {x : MulAut (Vtil V₀ V hV)}
+    (h : (lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom = lBar V₀ V hV L) :
+    (wTil V₀ V hV L).map x.toMonoidHom = wTil V₀ V hV L := by
+  rw [s16c13bc_wTil_map_conj, h]
+  rfl
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

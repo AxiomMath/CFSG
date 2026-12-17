@@ -37,7 +37,7 @@ theorem e2_proved : SectionLeaf := by
     exact s26_dEdgeless_of_muIsoZ2 l7_5_2_proved hGen0.modU
       ⟨hGen0.hyp, hGen0.cls, hGen0.aEmpty⟩ hW' hZ2
   have htop : (⊤ : Subgroup (↥X ⧸ classicalInvolutionOddCore ↥X)) ∉
-      oddQuotientFamily (restrictFamily Ω X) := s26_top_notMem_of_c26_1H c26_1H_proved hs
+      oddQuotientFamily (restrictFamily Ω X) := s26_top_notMem_of_c26_1H CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.c26_1_of_outerH hs
   have hcardX : Nat.card ↥X < Nat.card G :=
     lt_of_le_of_ne (Subgroup.card_le_card_group X)
       (fun h => hXp (Subgroup.eq_top_of_card_eq X h))
@@ -90,7 +90,7 @@ theorem e2_proved : SectionLeaf := by
         apply htop
         have hall : omegaGen (oddQuotientFamily (restrictFamily Ω X)) = L₀ := by
           refine le_antisymm (iSup₂_le fun L hL' => ?_) (le_omegaGen hL₀)
-          rw [eq_of_dConnected_of_dEdgeless3 hc3 hDE hL' hL₀]
+          rw [Asc77.eq_of_dConnected_of_dEdgeless hc3 hDE hL' hL₀]
         rw [← hGen.gen, hall]
         exact hL₀
       · exact ht

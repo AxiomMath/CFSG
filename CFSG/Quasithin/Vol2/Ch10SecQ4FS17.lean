@@ -116,7 +116,7 @@ theorem K_le_centralizer_q2 (h113 : ASInputs.AS_C_1_13) (h37 : Vol2Native.A37For
 theorem K_le_centralizer_R (h113 : ASInputs.AS_C_1_13) (h37 : Vol2Native.A37ForSQTKCat) :
     K ≤ Subgroup.centralizer (CFSG.conjugate (fsuUL T L I ⊓ K) t : Set G) := by
   have hRK : CFSG.conjugate (fsuUL T L I ⊓ K) t ≤ CFSG.conjugate K t := fun x hx =>
-    SecA.mem_conjugate_iff.mpr (SecA.mem_conjugate_iff.mp hx).2
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx).2
   exact (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
     (D.commutator_conjugate_K h113 h37)).trans (Subgroup.centralizer_le hRK)
 

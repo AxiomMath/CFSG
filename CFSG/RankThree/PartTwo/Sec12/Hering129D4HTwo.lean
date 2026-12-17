@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HModel
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -100,7 +101,7 @@ theorem d4ThreeACent_two_solvable (K : Type) [Field K] [Finite K] (σ : K ≃+* 
   have hmap : (centralizer ({z} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))).map
       (MulAut.conj c).toMonoidHom = centralizer ({x} : Set _) := by
     rw [← hc]
-    exact (Hering129L.centralizer_conj_eq_map c z).symm
+    exact (centralizer_conj_eq c z).symm
   let e : centralizer ({z} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) ≃*
       centralizer ({x} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
     ((centralizer ({z} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))).equivMapOfInjective

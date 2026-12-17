@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagTwE6Torus
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -15,7 +16,7 @@ namespace TableB.TwE6
 theorem compat_le_torus₀ {K : Type} [Field K] [Finite K] {σ : K →+* K} {q : ℕ} (hq : 2 ≤ q)
     (hK : Nat.card K = q ^ 2) (hσ : ∀ c, σ c = c ^ q) (h3 : ¬ 3 ∣ q + 1) :
     compat σ ≤ torus₀ σ := by
-  have hσσ := sigma_sigma hK hσ
+  have hσσ := LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ
   have key : ∀ x : Kˣ, edge σ x ∈ torus₀ σ := by
     intro x
     have hcop1 : Nat.Coprime (q - 1) (4 * q - 5) := by

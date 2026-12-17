@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.HL3NineNorm
 public import CFSG.Quasithin.Background.HSL3PairTorus
 public import CFSG.Quasithin.Background.E1Sec7
 public import CFSG.Quasithin.Background.HTriSolv
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -237,7 +238,7 @@ theorem le_of_permutes (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hypow : (y : MulAut (HMod n K)) ^ (2 * n * (Nat.card K - 1)) = 1 := by
     rw [pow_mul, ← hA, ← map_pow, h2, map_one]
   have hdvd : 2 ^ c - 1 ∣ 2 * n * (2 ^ (2 * n) - 1) := by
-    rw [← hyo, ← SU3.card_eq_two_pow hK]
+    rw [← hyo, ← card_eq_two_pow_of_card hK]
     exact orderOf_dvd_of_pow_eq_one hypow
   exact SL3Pair.le_of_dvd_mul_pow_sub_one (by omega) (by omega) le_rfl hdvd
 
@@ -413,7 +414,7 @@ theorem le_nPrime (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     exact ⟨(t, 1), rfl⟩
   have hYc : Nat.card φ.range = 2 ^ (2 * n) - 1 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hφi).toEquiv, Nat.card_units,
-      SU3.card_eq_two_pow hK]
+      card_eq_two_pow_of_card hK]
   have hYcyc : IsCyclic φ.range :=
     isCyclic_of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   exact E3.le_nPrime hYB hBX hYcyc hYc hBab hBodd hS hBS

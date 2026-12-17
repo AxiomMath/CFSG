@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.GlueSylow
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,26 +13,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 section TransferHelpers
-
-private theorem isMulCommutative_map_of_hom {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {S : Subgroup A} (hS : IsMulCommutative S) : IsMulCommutative (S.map f) := by
-  rw [isMulCommutative_iff] at hS ⊢
-  intro a b
-  obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-  obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-  apply Subtype.ext
-  show (a : B) * b = b * a
-  rw [← hxa, ← hyb, ← map_mul, ← map_mul]
-  have := congrArg (fun z : S => f z) (hS ⟨x, hx⟩ ⟨y, hy⟩)
-  simpa using this
-
-private theorem isElemAbelian_map_of_hom {p : ℕ} {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {E : Subgroup A} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  exact CFSG.Open.IsElemAbelian.map hE f
-
-private theorem card_map_of_injOn {A B : Type*} [Group A] [Group B] (f : A →* B) (S : Subgroup A)
-    (hf : Set.InjOn f (S : Set A)) : Nat.card (S.map f) = Nat.card S :=
-  Nat.card_image_of_injOn hf
 
 private theorem isElemAbelian_of_map_of_injOn {p : ℕ} {A B : Type*} [Group A] [Group B]
     (f : A →* B) {S E : Subgroup A} (hES : E ≤ S) (hf : Set.InjOn f (S : Set A))
@@ -69,11 +50,11 @@ private theorem pRank_map_of_injOn {p : ℕ} {A B : Type*} [Group A] [Finite A] 
       hf.mono (by exact_mod_cast (inf_le_right : E.comap f ⊓ S ≤ S))
     refine ⟨E.comap f ⊓ S, inf_le_right, ?_, ?_⟩
     · exact isElemAbelian_of_map_of_injOn f (S := S) inf_le_right hf (by rw [hmap]; exact hE)
-    · rw [← card_map_of_injOn f _ hinj, hmap]
+    · rw [← card_subgroup_map_eq_of_injOn f _ hinj, hmap]
       exact hcard
   · rintro ⟨E, hES, hE, hcard⟩
-    refine ⟨E.map f, Subgroup.map_mono hES, isElemAbelian_map_of_hom f hE, ?_⟩
-    rw [card_map_of_injOn f E (hf.mono (by exact_mod_cast hES))]
+    refine ⟨E.map f, Subgroup.map_mono hES, StandardType.ggIE_isElemAbelian_map f hE, ?_⟩
+    rw [card_subgroup_map_eq_of_injOn f E (hf.mono (by exact_mod_cast hES))]
     exact hcard
 
 private theorem pRank_mono_of_le {p : ℕ} (hp : 1 < p) {K : Type*} [Group K] [Finite K]
@@ -118,7 +99,7 @@ private theorem violation_map_iff_of_injOn {p : ℕ} {A B : Type} [Group A] [Fin
       exact hf (U.pow_mem hu p) U.one_mem h1
     · rintro h _ ⟨u, hu, rfl⟩
       rw [← map_pow, h u hu, map_one]
-  rw [pRank_map_of_injOn f U hf, hC, card_map_of_injOn f U hf, hexp]
+  rw [pRank_map_of_injOn f U hf, hC, card_subgroup_map_eq_of_injOn f U hf, hexp]
   simp only [hcyc]
 
 private theorem injOn_of_isPGroup_of_not_dvd_ker {G K : Type} [Group G] [Finite G] [Group K]
@@ -198,13 +179,13 @@ theorem of_surjective_coprime_ker {G K : Type} [Group G] [Finite G] [Group K] [F
   have : Fact p.Prime := ⟨hp⟩
   have hcard : (Nat.card K).factorization p = (Nat.card G).factorization p := by
     rw [← Subgroup.card_ker_mul_card_of_surjective hπ,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   have hinj : ∀ U : Subgroup G, IsPGroup p U → Set.InjOn π (U : Set G) := fun U hU =>
     injOn_of_isPGroup_of_not_dvd_ker hp π hker hU
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow p G))
   have hQcard : Nat.card ((Q : Subgroup G).map π) = p ^ (Nat.card K).factorization p := by
-    rw [card_map_of_injOn π _ (hinj _ Q.isPGroup), Q.card_eq_multiplicity, hcard]
+    rw [card_subgroup_map_eq_of_injOn π _ (hinj _ Q.isPGroup), Q.card_eq_multiplicity, hcard]
   rcases h with h | h | h | ⟨U, hU, hv⟩
   · exact of_factorization_le (by rw [hcard]; exact h)
   · exact of_abelian_full hp (A := (Q : Subgroup G).map π) (isMulCommutative_map_of_hom π (h Q))

@@ -42,6 +42,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -105,10 +107,6 @@ theorem card_normalizer_sigma0_le :
     _ ≤ 10 := hT
 
 
-theorem card_alt_six' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 abbrev nz (σ : alternatingGroup (Fin 6)) : Subgroup (alternatingGroup (Fin 6)) :=
   Subgroup.normalizer ((Subgroup.zpowers σ : Subgroup (alternatingGroup (Fin 6))) :
     Set (alternatingGroup (Fin 6)))
@@ -121,7 +119,7 @@ theorem normalizer_index_zpowers (σ : alternatingGroup (Fin 6)) (hσ : orderOf 
   have hP : IsPGroup 5 (Subgroup.zpowers σ) := IsPGroup.of_card (n := 1) (by rw [hcard, pow_one])
   have hidx : (Subgroup.zpowers σ).index = 72 := by
     have := (Subgroup.zpowers σ).card_mul_index
-    rw [hcard, card_alt_six'] at this
+    rw [hcard, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     omega
   have hnd : ¬ 5 ∣ (Subgroup.zpowers σ).index := by rw [hidx]; norm_num
   let S : Sylow 5 (alternatingGroup (Fin 6)) := hP.toSylow hnd
@@ -135,7 +133,7 @@ theorem normalizer_index_zpowers (σ : alternatingGroup (Fin 6)) (hσ : orderOf 
     rw [hS'] at h
     exact h
   · have := (nz σ).card_mul_index
-    rwa [card_alt_six'] at this
+    rwa [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
 
 theorem card_normalizer_zpowers_le_ten (σ : alternatingGroup (Fin 6)) (hσ : orderOf σ = 5) :
     Nat.card (nz σ) ≤ 10 := by

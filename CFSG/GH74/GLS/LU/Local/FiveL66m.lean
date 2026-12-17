@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.LU.Local.FiveL66l
 public import CFSG.GH74.GLS.LU.Local.FiveNcount
 public import CFSG.GH74.GLS.LU.Local.FiveS3
 public import CFSG.GH74.GLS.LU.Local.FiveL66j
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -132,7 +133,7 @@ theorem not_centPH_x (c : FiveCtx G p f z S K₁ K₂ t u) (b66 : Five66W z t u 
   have htL : t ∈ normalizer ((cj K₁ x⁻¹ : Subgroup G) : Set G) :=
     t_norm_L c.toLUCtx (h₀ := x⁻¹) (by simpa using hxz)
   have hpN : x⁻¹ * t * x ∈ normalizer (K₁ : Set G) := by
-    apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro k hk
     have h1 : x * k * x⁻¹ ∈ cj K₁ x⁻¹ := by
       have e0 : x⁻¹ * (x * k * x⁻¹) * x⁻¹⁻¹ = k := by group

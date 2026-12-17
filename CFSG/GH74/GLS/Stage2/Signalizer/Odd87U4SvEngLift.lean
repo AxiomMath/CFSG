@@ -19,32 +19,6 @@ section Card
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem card_hypSU_four (h : UnitaryFieldData p f K) :
-    Nat.card ↥(hypSU h 2 0) =
-      (p ^ f) ^ 6 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) * ((p ^ f) ^ 4 - 1) := by
-  have := h.finite
-  have hn : Module.finrank K (HypIndex 2 0 → K) = 4 := by
-    rw [Module.finrank_fintype_fun_eq_card, card_hypIndex]
-  have hSU := (CFSG.LinearGroups.unitary_full_group_order h (hypForm_isSymm h)
-    (hypForm_separatingLeft h) hn (by norm_num)).2.1
-  have hprod : ∏ i ∈ Finset.Icc 2 4, (((p ^ f : ℕ) : ℤ) ^ i - (-1) ^ i) =
-      (((p ^ f : ℕ) : ℤ) ^ 2 - 1) * (((p ^ f : ℕ) : ℤ) ^ 3 + 1) *
-        (((p ^ f : ℕ) : ℤ) ^ 4 - 1) := by
-    rw [show Finset.Icc 2 4 = {2, 3, 4} by rfl, Finset.prod_insert (by decide),
-      Finset.prod_pair (by norm_num)]
-    ring
-  rw [hprod] at hSU
-  have hcard : Nat.card ↥(hypSU h 2 0) = Nat.card (sesqSpecialUnitaryGroup (hypForm h 2 0)) :=
-    card_gramSU h (hypGram 2 0 K)
-  rw [hcard]
-  have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ h.prime.pos
-  have hq2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ hq
-  have hq4 : 1 ≤ (p ^ f) ^ 4 := Nat.one_le_pow _ _ hq
-  zify [hq2, hq4]
-  rw [hSU]
-  norm_num
-  ring
-
 end Card
 
 section Lift
@@ -105,7 +79,7 @@ variable {p₀ f₀ : ℕ} {K : Type} [Field K]
 
 theorem card_hypSU_four_three (h : UnitaryFieldData p₀ f₀ K) (hq : p₀ ^ f₀ = 3) :
     Nat.card ↥(hypSU h 2 0) = 13063680 := by
-  rw [card_hypSU_four, hq]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_card_hypSU_four, hq]
   norm_num
 
 theorem prime_eq_five_or_seven {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3)

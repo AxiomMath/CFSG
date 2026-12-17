@@ -30,11 +30,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxDef
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSkel
 public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Simple
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.AllFixed
-public import Certificates.Certificate7233Base
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
@@ -56,9 +55,9 @@ theorem lieModel_quotient_center_of_isSU43 {K : Type} [Group K] [Finite K]
     CFSG.ComponentClassification.UnbalancingLocal.nonempty_center_quotient_core hq hQ
   have hLie : CFSG.Blueprint.LieModel
       ((K ⧸ CFSG.pPrimeCore 2 K) ⧸ center (K ⧸ CFSG.pPrimeCore 2 K)) .PSU 4 3 1 :=
-    CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+    Blueprint.LieModel.of_mulEquiv
       (CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr e) hB.2.2.2
-  exact CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e₁.symm hLie
+  exact Blueprint.LieModel.of_mulEquiv e₁.symm hLie
 
 theorem inductionTypeField_of_isSU43 {K : Type} [Group K] [Finite K]
     (hB : IsSU43 (K ⧸ CFSG.oddCore K)) : T1.InductionTypeField 3 K := by
@@ -71,7 +70,7 @@ theorem inductionTypeField_of_isSU43 {K : Type} [Group K] [Finite K]
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hB.1, ?_, ?_⟩
   · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv, hB.2.1]
     norm_num
-  · exact CFSG.ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+  · exact Blueprint.LieModel.of_mulEquiv
       (CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr e) hB.2.2.2
 
 end CFSG.OddStandard.HigherRank.G2Three

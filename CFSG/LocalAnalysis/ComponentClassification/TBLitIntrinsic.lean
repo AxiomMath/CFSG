@@ -9,6 +9,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public noncomputable section
 
@@ -44,13 +45,6 @@ theorem open_isSubnormal_map_subtype {G : Type*} [Group G] {C : Subgroup G} {H K
     (h : Open.IsSubnormal H K) : Open.IsSubnormal (H.map C.subtype) (K.map C.subtype) :=
   h.map C.subtype
 
-theorem open_isSubnormal_of_isPComponent {G : Type*} [Group G] {C J : Subgroup G} (hJC : J ≤ C)
-    (hJ : IsPComponent 2 (J.subgroupOf C)) : Open.IsSubnormal J C := by
-  obtain ⟨-, -, hsub, -, -⟩ := hJ
-  have h := open_isSubnormal_map_subtype (Components.chain_of_mathlib_subnormal hsub)
-  rwa [subgroupOf_map_subtype, inf_eq_left.mpr hJC, ← MonoidHom.range_eq_map,
-    range_subtype] at h
-
 theorem pRank_two_SL2_le_one {k : Type*} [Field k] (hk : ringChar k ≠ 2) :
     CFSG.pRank 2 (Matrix.SpecialLinearGroup (Fin 2) k) ≤ 1 := by
   classical
@@ -76,7 +70,7 @@ theorem pRank_two_SL2_le_one {k : Type*} [Field k] (hk : ringChar k ≠ 2) :
 
 theorem classicalInvolutionOddCore_eq (J : Type*) [Group J] :
     Open.classicalInvolutionOddCore J = pPrimeCore 2 J :=
-  oddCore_eq_pPrimeCore_two J
+  BMCase.gmat_oddCore_eq_pPrimeCore_two J
 
 theorem intrinsic_SL2_exclusion (hCI : ClassicalInvolutionTheoremModels)
     (hUc : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hX : TBSetting X) {δ : X}
@@ -97,7 +91,7 @@ theorem intrinsic_SL2_exclusion (hCI : ClassicalInvolutionTheoremModels)
     exact pRank_two_SL2_le_one hchar
   have hA : IsQuasisimple (J ⧸ CFSG.oddCore J) :=
     LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two J)).symm
+      (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two J)).symm
       (twoComponent_coreQuotient_quasisimple hJδ hJ)
   obtain ⟨-, -, -, -, -, -, r, hr, hSJ, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hA
@@ -115,7 +109,7 @@ theorem intrinsic_SL2_exclusion (hCI : ClassicalInvolutionTheoremModels)
   have hwit : Open.classicalInvolutionWitness J :=
     .inl ⟨p, n, inferInstance, hp2, hn,
       ⟨(QuotientGroup.quotientMulEquivOfEq (classicalInvolutionOddCore_eq J)).trans e⟩⟩
-  have hout := (hCI X hFnonab δ hδ J hδJ (open_isSubnormal_of_isPComponent hJδ hJ) S
+  have hout := (hCI X hFnonab δ hδ J hδJ (FooteLit.open_isSubnormal_of_isPComponent hJδ hJ) S
     ⟨r, hr, ⟨eS⟩⟩).1 hwit
   have hcatF : Catalog (Open.genFittingFStar X) := by
     rcases hout with ⟨t, m, q, f, -, -, -, hm⟩ | h

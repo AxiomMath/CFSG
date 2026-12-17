@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.DihedralNormalIndex
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.Semidihedral.CharacteristicSL2Layer
 universe u v w
 
 variable {H : Type u} {G : Type v} [Group H] [Group G]
-
-theorem characteristic_comap_equiv (e : H ≃* G) (L : Subgroup G)
-    (hL : L.Characteristic) : (L.comap e.toMonoidHom).Characteristic := by
-  apply Subgroup.characteristic_iff_le_comap.mpr
-  intro alpha x hx
-  let beta : G ≃* G := (e.symm.trans alpha).trans e
-  have hfixed := Subgroup.characteristic_iff_le_comap.mp hL beta hx
-  change beta (e x) ∈ L at hfixed
-  change e (alpha x) ∈ L
-  simpa only [beta, MulEquiv.trans_apply, e.symm_apply_apply] using hfixed
 
 theorem characteristic_preimage (pi : H →* G) (hpi : Function.Surjective pi)
     (hk : pi.ker.Characteristic) (L : Subgroup G) (hL : L.Characteristic) :

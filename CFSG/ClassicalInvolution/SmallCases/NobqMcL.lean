@@ -6,17 +6,16 @@ public import CFSG.ClassicalInvolution.SmallCases.Sporadic.Sylow
 public import CFSG.ClassicalInvolution.SmallCases.NobqMcLInputs
 public import Certificates.Certificate9307
 public import Certificates.Certificate9314
-public import Certificates.Certificate3170
 public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.McL
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.ClassicalInvolution.SmallCases.NobqLists
 public meta import CFSG.Foundations.QuasisimpleMulEquiv
 public import CFSG.Foundations.QuasisimpleMulEquiv
 public meta import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
-public import CFSG.Sporadic.McL
-public meta import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Th.F2Spec
 public meta import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.Sporadic.McLC.Bool
+import Certificates.Kernel.Sporadic.McLC.Syl
 
 public section
 
@@ -26,20 +25,17 @@ open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.
   CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native
   CFSG.ClassicalInvolution.McLData CFSG.ClassicalInvolution.McLProof
 
-theorem noncentralInvOK_true : noncentralInvOK = true := by
-  exact Certificates.certificate9307
-
 theorem exists_noncentral_involution :
     ∃ u ∈ K, u * u = 1 ∧ u ≠ 1 ∧ u ≠ pa := by
-  have h := noncentralInvOK_true
+  have h := Certificates.certificate9307
   simp only [noncentralInvOK, Array.any_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨k, hk, hT1, hT2⟩ := h
-  obtain ⟨-, hrep, -, -⟩ := enumOK_spec hn sgens_perm sylow_check.1
+  obtain ⟨-, hrep, -, -⟩ := enumOK_spec CertificateChecks.KernelSpor.McLC.lt32 sgens_perm CertificateChecks.KernelSpor.McLC.sylow_ok.1
   obtain ⟨hr, hmem⟩ := hrep k hk
   have hk' : (mulClosureH 275 sgens.toArray capK).1[k]! =
       (mulClosureH 275 sgens.toArray capK).1[k] := getElem!_pos _ k hk
   rw [hk'] at hr hmem
-  have ho := orderOf_eq_two_of_involOK hn hr hT1
+  have ho := orderOf_eq_two_of_involOK CertificateChecks.KernelSpor.McLC.lt32 hr hT1
   refine ⟨_, S_le_K hmem, ?_, ?_, ?_⟩
   · have := pow_orderOf_eq_one (tablePerm 275 (mulClosureH 275 sgens.toArray capK).1[k])
     rwa [ho, pow_two] at this
@@ -47,7 +43,7 @@ theorem exists_noncentral_involution :
     rw [h1, orderOf_one] at ho
     omega
   · intro h1
-    have := (tblEq_iff_eq hr rep_pa).2 h1
+    have := (KS.Tbl.tblEq_iff_eq hr rep_pa).2 h1
     rw [this] at hT2
     exact absurd hT2 (by simp)
 

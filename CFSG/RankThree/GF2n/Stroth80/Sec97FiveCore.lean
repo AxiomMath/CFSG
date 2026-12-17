@@ -6,6 +6,8 @@ import CFSG.RankThree.GF2n.Stroth80.Sec97FiveLineX
 import CFSG.GroupTheory.ClassTwoCommutator
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Schur
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -66,10 +68,10 @@ private theorem X_le_normalizer_sup (h34 : Stroth34Statement) (h311a : Stroth311
     rw [e]
     exact Subgroup.mul_mem_sup hcomm hu
   have hle : conjSubgroup x (Uline Z B X ⊔ T) ≤ Uline Z B X ⊔ T := by
-    rw [conjSubgroup_sup', hWx]
+    rw [Tim77.conjSubgroup_sup_t77, hWx]
     exact sup_le le_sup_left hTx
-  exact conjSubgroup_eq_self_iff.mp
-    (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup]))
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
+    (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup]))
 
 private theorem card_uline_sup (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {X Y : Subgroup G}
@@ -96,7 +98,7 @@ private theorem card_uline_sup (h34 : Stroth34Statement) (h311a : Stroth311aStat
       exact Subgroup.mem_centralizer_iff.mpr fun w hw =>
         Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hTW hτ)).2 w (hWV hw)
     exact hcent.trans (Subgroup.centralizer_le_normalizer (Uline Z B X : Set G))
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (L := Uline Z B X) (E := T) hTN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Uline Z B X) (B := T) hTN
   rw [hinf, hWcard, hTcard] at hprod
   have hq : 0 < Nat.card Z := Nat.card_pos
   have h' : Nat.card ↥(Uline Z B X ⊔ T) * Nat.card Z = Nat.card Z ^ 4 * Nat.card Z := by
@@ -246,7 +248,7 @@ private theorem conj_commutatorPreimage (h34 : Stroth34Statement)
       rwa [he] at h
     have hv' : v = x * (x⁻¹ * v * x) * x⁻¹ := by group
     rwa [hv']
-  exact Subgroup.eq_of_le_of_card_ge hsub (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hsub (by rw [natCard_conjSubgroup])
 
 omit [Finite G] in
 private theorem commutatorPreimage_ne_Z (hc : Ctx M Q Z B) {t : G} {T : Subgroup G}
@@ -337,8 +339,8 @@ private theorem exists_point_of_mem_sup (h34 : Stroth34Statement)
       have h1 : conjSubgroup x B ≤ conjSubgroup x (Uline Z B X ⊔ T) :=
         Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom)
           ((B_le_Uline Z B X).trans le_sup_left)
-      rwa [conjSubgroup_eq_self_iff.mpr hxN] at h1
-    exact ⟨x, hc.Rt_le_M t (hXR hxX), conjSubgroup_eq_self_iff.mpr (hXY' hxX), hBx, hux⟩
+      rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxN] at h1
+    exact ⟨x, hc.Rt_le_M t (hXR hxX), LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hXY' hxX), hBx, hux⟩
   · obtain ⟨g, hg, hzg⟩ := exists_mem_CN_comm_inv_mem_Z h34 h311a hc hs hsplit h4 hK5 hTC
       hτT hτZ hwW
     have hgM : g ∈ M := hc.Rt_le_M t (Ctx.mem_CN.mp hg).1
@@ -347,13 +349,13 @@ private theorem exists_point_of_mem_sup (h34 : Stroth34Statement)
     have hgN := X_le_normalizer_sup h34 h311a hc hs hsplit h4 hK5 hTC hgX
     refine ⟨g * m, M.mul_mem hgM hm, ?_, ?_, ?_⟩
     · rw [conjSubgroup_mul, hmY]
-      exact conjSubgroup_eq_self_iff.mpr (hRtY hgR)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRtY hgR)
     · have hBm : conjSubgroup m B ≤ T := hpt ▸ le_sup_left
       have h1 : conjSubgroup g (conjSubgroup m B) ≤ conjSubgroup g T :=
         Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hBm
       have h2 : conjSubgroup g T ≤ conjSubgroup g (Uline Z B X ⊔ T) :=
         Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) le_sup_right
-      rw [conjSubgroup_eq_self_iff.mpr hgN] at h2
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hgN] at h2
       rw [conjSubgroup_mul]
       exact h1.trans h2
     · have hτB : τ ∈ conjSubgroup m B ⊔ Z := hpt ▸ hτT
@@ -362,7 +364,7 @@ private theorem exists_point_of_mem_sup (h34 : Stroth34Statement)
           rw [mem_conjSubgroup]
           have e : g⁻¹ * (g * τ * g⁻¹) * g = τ := by group
           rwa [e]
-        rw [conjSubgroup_sup', ← conjSubgroup_mul] at hmem
+        rw [Tim77.conjSubgroup_sup_t77, ← conjSubgroup_mul] at hmem
         rwa [hc.conj_Z_eq hgM] at hmem
       have hu_eq : u = (w * ⁅g, τ⁆⁻¹) * (g * τ * g⁻¹) := by
         rw [← hwτ]

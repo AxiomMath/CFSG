@@ -193,7 +193,7 @@ theorem gms_native_partition [Finite D] (h : GMSNormalRootData J R X U P n)
     rw [subspace_inj (map_conj_le_of_le le_sup_right l) le_sup_right] at h1
     have hlMR : l ∈ (gmsRootStabilizer (U ⊔ R) R).comap (U ⊔ R).normalizerMonoidHom := by
       rw [hstab, mem_subgroupOf]
-      exact map_conj_eq_self_iff.1 h1
+      exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 h1
     have hconj := hHn.conj_mem ⟨β, hHle hβ⟩ (mem_subgroupOf.2 hβ) ⟨_, hlMR⟩
     rw [mem_subgroupOf] at hconj
     refine ⟨_, hconj, ?_⟩
@@ -228,7 +228,7 @@ theorem gms_native_partition [Finite D] (h : GMSNormalRootData J R X U P n)
       rw [← map_linAut_rho_subspace le_sup_left ⟨l, hl⟩]
       exact hMU _ ⟨⟨l, hl⟩, rfl⟩
     rw [subspace_inj (map_conj_le_of_le le_sup_left ⟨l, hl⟩) le_sup_left] at h1
-    exact map_conj_eq_self_iff.1 h1
+    exact ClassicalInvolution.map_conj_eq_iff_mem_normalizer.1 h1
   ·
     rw [hinj.ncard_image, finrank_subspace le_sup_left hUcard] at hΔcard
     exact hΔcard
@@ -329,7 +329,7 @@ theorem gms_normal_root_partition_and_two_transitivity [Finite D]
       ⟨⟨g, gms_NXU_le_L h hg⟩, mem_subgroupOf.2 hg, rfl⟩
     have hfix : (U ⊔ R).normalizerMonoidHom ⟨g, gms_NXU_le_L h hg⟩ • Q.subgroupOf (U ⊔ R) =
         Q.subgroupOf (U ⊔ R) := by
-      rw [gms_rho_smul_eq_iff (hQ Q hQΔ).1, ← map_conj_eq_self_iff]
+      rw [gms_rho_smul_eq_iff (hQ Q hQΔ).1, ← ClassicalInvolution.map_conj_eq_iff_mem_normalizer]
       exact congrArg Subtype.val (Equiv.ext_iff.1 hπ1 ⟨Q, hQΔ⟩)
     obtain ⟨α, -, huniq⟩ := hHreg Q hQ' Q hQ'
     exact congrArg Subtype.val ((huniq ⟨_, hgH⟩ hfix).trans (huniq 1 (one_smul _ _)).symm)

@@ -146,7 +146,7 @@ theorem sup_inf_centralizer_eq {x : G} {N P : Subgroup G} (hx : x ^ 3 = 1)
       _ = x * y := by group
   have : p = ((y : G) * p⁻¹)⁻¹ * y := by group
   rw [this]
-  exact mul_mem (mem_sup_left (inv_mem hyN)) (mem_sup_right ⟨hyP, hyx⟩)
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hyN)) (Subgroup.mem_sup_right ⟨hyP, hyx⟩)
 
 theorem relIndex_sup_modEq_one {x : G} {N P : Subgroup G} (hx : x ^ 3 = 1)
     (hP : IsPGroup 2 P) (hNP : N ≤ P) (hPN : P ≤ normalizer (N : Set G))

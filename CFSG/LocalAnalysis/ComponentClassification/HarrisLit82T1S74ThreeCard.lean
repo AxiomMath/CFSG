@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74A2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Coprime
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73C
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,23 +15,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.S74
 
 open CFSG Subgroup CFSG.LieType.Universal.Spin
 open scoped MatrixGroups
-
-theorem le_normalizer_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set G) := by
-  intro b hb
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h x hx b hb, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have e : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * ((b * x * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [h _ hx b hb]
-        _ = b * x * b⁻¹ := by group
-    rw [e]
-    exact hx
 
 theorem card_centralizer_upperSL2_le {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) :
     Nat.card ↥(centralizer ({upperSL2 (1 : K)} : Set SL(2, K))) ≤ 2 * Nat.card K := by
@@ -90,7 +78,7 @@ theorem card_centralizer_tSeven_qThree_le_odd :
     Nat.card ↥(centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))) ⊓
       centralizer ({qThree K} : Set (spinGroup (quadOdd 3 K)))) ≤
       Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) ^ 2 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have hodd := odd_card_spin hp hp2 hK
   have := finite_spinSeven h2
   obtain ⟨-, hz1, hzc, -, -, -, hz1J, ht2J, hzt3J, -⟩ := spinZ_facts hp hp2 hK
@@ -121,7 +109,7 @@ theorem card_centralizer_tSeven_qThree_le_odd :
       exact mul_right_cancel h1
     rw [mul_assoc]
     exact mul_mem_sup ⟨a.2, mem_centralizer_singleton_iff.mpr haq⟩
-      (mul_mem (mem_sup_left b.2) (mem_sup_right c.2))
+      (mul_mem (Subgroup.mem_sup_left b.2) (Subgroup.mem_sup_right c.2))
   have hA₁ : Nat.card A₁ ≤ 2 * Nat.card K := by
     have hsub : A₁ ≤ (centralizer ({upperSL2 (1 : K)} : Set SL(2, K))).map (shortSeven K) := by
       rintro x ⟨hx1, hx2⟩
@@ -140,8 +128,8 @@ theorem card_centralizer_tSeven_qThree_le_odd :
       _ ≤ 2 * Nat.card K := card_centralizer_upperSL2_le h2
   have hB : Nat.card B = (Nat.card K * (Nat.card K ^ 2 - 1)) ^ 2 := by
     have hN : spinJ₃ K ≤ normalizer (spinJ₂ K : Set (spinGroup (quadOdd 3 K))) :=
-      le_normalizer_of_commute fun a ha b hb => commute_spinJ₂_spinJ₃_odd hodd ha hb
-    have h := card_sup_mul_card_inf_of_le_normalizer' hN
+      le_normalizer_of_elementwise_commute fun a ha b hb => commute_spinJ₂_spinJ₃_odd hodd ha hb
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hN
     have hinf : spinJ₂ K ⊓ spinJ₃ K = ⊥ := eq_bot_iff.mpr fun y hy =>
       mem_bot.mpr ((spinJ_inf_eq_one_odd (K := K) hp hp2 hK (y := y)).2.2 hy.1 hy.2)
     rw [hinf, card_bot, mul_one,
@@ -152,21 +140,21 @@ theorem card_centralizer_tSeven_qThree_le_odd :
   have hzA : spinZ K ∈ A₁ :=
     ⟨hz1J, mem_centralizer_singleton_iff.mpr (mem_center_iff.mp hzc (qThree K)).symm⟩
   have hzB : spinZ K ∈ B := by
-    have h := mul_mem (mem_sup_right hzt3J : spinZ K * tSeven K ∈ B)
-      (inv_mem (mem_sup_left ht2J : tSeven K ∈ B))
+    have h := mul_mem (Subgroup.mem_sup_right hzt3J : spinZ K * tSeven K ∈ B)
+      (inv_mem (Subgroup.mem_sup_left ht2J : tSeven K ∈ B))
     rwa [mul_inv_cancel_right] at h
   have hAB2 : 2 ≤ Nat.card ↥(A₁ ⊓ B) := by
     have : Nontrivial ↥(A₁ ⊓ B) :=
       ⟨⟨⟨spinZ K, hzA, hzB⟩, 1, fun h => hz1 (congrArg Subtype.val h)⟩⟩
     exact Finite.one_lt_card
   have hBN : B ≤ normalizer (A₁ : Set (spinGroup (quadOdd 3 K))) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
+    refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
     have hb' : b ∈ centralizer (spinJ₁ K : Set (spinGroup (quadOdd 3 K))) := by
       refine (sup_le (fun y hy => ?_) (fun y hy => ?_) : B ≤ _) hb
       · exact mem_centralizer_iff.mpr fun x hx => commute_spinJ₁_spinJ₂ hx hy
       · exact mem_centralizer_iff.mpr fun x hx => commute_spinJ₁_spinJ₃ hx hy
     exact mem_centralizer_iff.mp hb' a ha.1
-  have hcard := card_sup_mul_card_inf_of_le_normalizer' hBN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hBN
   have hsup : Nat.card ↥(A₁ ⊔ B) ≤ Nat.card K * (Nat.card K * (Nat.card K ^ 2 - 1)) ^ 2 := by
     have h1 : Nat.card ↥(A₁ ⊔ B) * 2 ≤ 2 * (Nat.card K * (Nat.card K * (Nat.card K ^ 2 - 1)) ^ 2) :=
       calc Nat.card ↥(A₁ ⊔ B) * 2 ≤ Nat.card ↥(A₁ ⊔ B) * Nat.card ↥(A₁ ⊓ B) :=

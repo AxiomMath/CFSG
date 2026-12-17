@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ29f
 public import CFSG.Quasithin.Recognition.RuTypeSz8Sylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +38,7 @@ theorem eq_one_of_odd_comm_inv_Ls
     rw [← M.card_S1]
     exact Subgroup.orderOf_dvd_natCard _ hS1
   have hyo' : orderOf (l⁻¹ * y * l) = orderOf y := by
-    rw [show l⁻¹ * y * l = l⁻¹ * y * l⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq]
+    rw [show l⁻¹ * y * l = l⁻¹ * y * l⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]
   rw [hyo'] at hord
   obtain ⟨i, -, hie⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hord
   have hi0 : i = 0 := by

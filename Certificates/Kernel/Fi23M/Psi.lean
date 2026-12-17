@@ -9,7 +9,8 @@ public import Certificates.Certificate9206
 public import CFSG.Sporadic.Fi23.SetupBase
 import Certificates.Kernel.Sporadic.Fi23Br.Rels
 import Mathlib
-public import Certificates.Certificate9206Base
+import CFSG.Shared.Certificates.Data.CFSGNative.Bridge.Fi23GPL
+import CFSG.Shared.Mathlib.Data.Nat.Basic_4
 
 public section
 
@@ -39,7 +40,7 @@ theorem X9_surj1 : (((surjWords ())[1]!).map fun z =>
   (Classical.choose_spec (Certificates.certificate9206).2.2.2).2.2.2
 
 theorem X9_sq {k : ℕ} (hk : k < 10) : X9 k * X9 k = 1 := by
-  have h := X9_rel _ (sq_rel k hk)
+  have h := X9_rel _ (Batch16007.y433M_square_mem_rels_0 k hk)
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, ite_true, mul_one] at h
   exact h
 
@@ -68,7 +69,7 @@ theorem rels_u : ∀ w ∈ P23.relatorLetters, wordVal u w = 1 := by
   congr 1
   apply List.map_congr_left
   intro l hl
-  have hl10 := rels_lt w hw l hl
+  have hl10 := Batch16009.fiRels_lt_0 w hw l hl
   simp only [Function.comp_apply, Units.coeHom_apply]
   split_ifs
   · exact u_val hl10

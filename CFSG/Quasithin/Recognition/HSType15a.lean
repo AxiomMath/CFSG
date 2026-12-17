@@ -5,6 +5,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Std.Tactic.BVDecide.Normalize.Prop
 import CFSG.Quasithin.Recognition.HSType15aPack
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

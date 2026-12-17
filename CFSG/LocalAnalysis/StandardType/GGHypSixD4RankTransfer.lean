@@ -87,7 +87,7 @@ theorem ggSpinSemilinear_of_conjAct {ψ : Sp8 F →* G} (hinj : Function.Injecti
     subst hy'
     have hα : ((conjAct _ g (model8 y) : Om8 F) : GL (Fin (2 * 4)) F) =
         ((MulAut.congr modelEquiv8 β (model8 y) : Om8 F) : GL (Fin (2 * 4)) F) := by rw [hg]
-    rw [← modelEquiv8_apply, congr_apply_apply', modelEquiv8_apply, conjAct_apply,
+    rw [← modelEquiv8_apply, CFSG.mulAut_congr_apply_apply, modelEquiv8_apply, conjAct_apply,
       matrixDerivedConjugation_val] at hα
     have hval : ∀ z : Sp8 F, ((model8 z : Om8 F) : GL (Fin (2 * 4)) F) =
         reindexMatrixEquiv e (spinMatrix (quadPlus 4 F) z) := fun z => rfl
@@ -101,14 +101,6 @@ end Semilinear
 section Elem
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem isElemAbelian_comap {p : ℕ} {f : A →* B} (hf : Function.Injective f) {E : Subgroup B}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.comap f) :=
-  CFSG.Open.IsElemAbelian.comap hE hf
-
-theorem isElemAbelian_map {p : ℕ} (f : A →* B) {E : Subgroup A}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE _
 
 end Elem
 
@@ -131,7 +123,7 @@ theorem card_le_nine_of_spin (hcls : GGD4TrialityClassInput) {G : Type} [Group G
   obtain ⟨β, hβ⟩ := exists_mulAut_conj ψ hinj hc
   obtain ⟨α, hαdef⟩ : ∃ α : MulAut (Om8 F), α = MulAut.congr modelEquiv8 β := ⟨_, rfl⟩
   have hαm : ∀ y, α (model8 y) = model8 (β y) := fun y => by
-    rw [hαdef]; exact congr_apply_apply' modelEquiv8 β y
+    rw [hαdef]; exact CFSG.mulAut_congr_apply_apply modelEquiv8 β y
   have hcomm3 : ∀ y, ψ y * c ^ 3 = c ^ 3 * ψ y := fun y =>
     Subgroup.mem_centralizer_iff.mp hc3 (ψ y) ⟨y, rfl⟩
   have hβ3 : β ^ 3 = 1 := by
@@ -147,7 +139,7 @@ theorem card_le_nine_of_spin (hcls : GGD4TrialityClassInput) {G : Type} [Group G
   obtain ⟨E', hE'def⟩ : ∃ E' : Subgroup (Om8 F), E' = (E.comap ψ).map model8 := ⟨_, rfl⟩
   have hE' : CFSG.Assembly.IsElemAbelian 3 E' := by
     rw [hE'def]
-    exact isElemAbelian_map _ (isElemAbelian_comap hinj hE)
+    exact ExcFrames.isElemAbelian_map_frame _ (LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj hE)
   have hfix : ∀ e ∈ E', α e = e := by
     rw [hE'def]
     rintro _ ⟨y, hy, rfl⟩

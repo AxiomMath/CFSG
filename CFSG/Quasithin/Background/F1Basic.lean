@@ -52,27 +52,12 @@ theorem mem_sup_iff_exists_mul_of_normalizes {H K : Subgroup G}
   · rintro ⟨a, ha, b, hb, rfl⟩
     exact (H ⊔ K).mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
 
-theorem conjSub_eq_of_mem_normalizer {g : G} {H : Subgroup G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjSub g H = H := by
-  ext x
-  rw [mem_conjSub]
-  have := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x
-  simpa using this.symm
-
-theorem le_normalizer_sup {X H K : Subgroup G} (hH : X ≤ Subgroup.normalizer (H : Set G))
-    (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have e : ∀ g' ∈ X, conjSub g' (H ⊔ K) = H ⊔ K := fun g' hg' => by
-    rw [conjSub_sup, conjSub_eq_of_mem_normalizer (hH hg'), conjSub_eq_of_mem_normalizer (hK hg')]
-  intro g hg
-  exact mem_normalizer_of_conj_le (e g hg).le (e g⁻¹ (X.inv_mem hg)).le
-
 theorem mem_normalizer_normalizer {g : G} {H : Subgroup G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     g ∈ Subgroup.normalizer ((Subgroup.normalizer (H : Set G) : Subgroup G) : Set G) := by
   have e : ∀ g' ∈ Subgroup.normalizer (H : Set G),
       conjSub g' (Subgroup.normalizer (H : Set G)) = Subgroup.normalizer (H : Set G) :=
-    fun g' hg' => by rw [← conjSub_normalizer, conjSub_eq_of_mem_normalizer hg']
+    fun g' hg' => by rw [← conjSub_normalizer, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hg']
   exact mem_normalizer_of_conj_le (e g hg).le (e g⁻¹ ((Subgroup.normalizer _).inv_mem hg)).le
 
 theorem sylow_le_borelOf (Li S : Subgroup G) : S ⊓ Li ≤ borelOf Li S :=
@@ -85,11 +70,11 @@ theorem borelOf_le_normalizer (Li S : Subgroup G) :
 
 theorem le_normalizer_inf_of_le {Li S : Subgroup G} (hS : S ≤ Subgroup.normalizer (Li : Set G)) :
     S ≤ Subgroup.normalizer ((S ⊓ Li : Subgroup G) : Set G) :=
-  fun _ hs => mem_normalizer_inf (Subgroup.le_normalizer hs) (hS hs)
+  fun _ hs => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hs) (hS hs)
 
 theorem le_normalizer_borelOf {Li S : Subgroup G} (hS : S ≤ Subgroup.normalizer (Li : Set G)) :
     S ≤ Subgroup.normalizer ((borelOf Li S : Subgroup G) : Set G) :=
-  fun _ hs => mem_normalizer_inf (hS hs)
+  fun _ hs => ABGLocalTools.mem_normalizer_inf (hS hs)
     (mem_normalizer_normalizer (le_normalizer_inf_of_le hS hs))
 
 variable [Finite G]
@@ -101,19 +86,6 @@ theorem pCoreOf_borelOf {Li S : Subgroup G} (h : IsSylowTwoOf (S ⊓ Li) Li) :
       (isSylowTwoOf_mono_right h (sylow_le_borelOf Li S) (borelOf_le Li S))
   · exact le_pCoreOf_of_le_normalizer 2 (sylow_le_borelOf Li S) (borelOf_le_normalizer Li S) h.2.1
 
-theorem exists_isSylowTwoOf_ge {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ S : Subgroup G, IsSylowTwoOf S H ∧ P ≤ S := by
-  have hP' : IsPGroup 2 (P.subgroupOf H) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  have hQS : (Q : Subgroup H).map H.subtype ≤ H := Subgroup.map_subtype_le _
-  refine ⟨(Q : Subgroup H).map H.subtype, ⟨hQS, Q.isPGroup.map H.subtype, ?_⟩, ?_⟩
-  · change ¬ 2 ∣ (Subgroup.comap H.subtype ((Q : Subgroup H).map H.subtype)).index
-    rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    exact Sylow.not_dvd_index Q
-  · intro x hx
-    have := hQ (show (⟨x, hPH hx⟩ : H) ∈ P.subgroupOf H from hx)
-    exact ⟨_, this, rfl⟩
-
 theorem eq_of_isSylowTwoOf_le {T H R : Subgroup G} (h : IsSylowTwoOf T H) (hRH : R ≤ H)
     (hR : IsPGroup 2 R) (hTR : T ≤ R) : T = R := by
   obtain ⟨x, -, hx⟩ := isSylowTwoOf_exists_conj_le h hRH hR
@@ -122,17 +94,40 @@ theorem eq_of_isSylowTwoOf_le {T H R : Subgroup G} (h : IsSylowTwoOf T H) (hRH :
     Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj x))
   exact Subgroup.eq_of_le_of_card_ge hTR (h2 ▸ h1)
 
-omit [Finite G] in
-theorem relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
-omit [Finite G] in
-theorem mem_pCore_iff_coe {H : Subgroup G} (x : H) : x ∈ pCore 2 H ↔ (x : G) ∈ pCoreOf 2 H :=
-  (CFSG.mem_openPCoreOf_iff_open x).symm
-
 end F1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.RonanF13
+variable {K : Type*} [Group K]
+
+public theorem _root_.CFSG.exists_mul_of_sup_eq_normalizer {T D : Subgroup K} (hTD : T ⊔ D = Subgroup.normalizer (T : Set K))
+    {n : K} (hn : n ∈ Subgroup.normalizer (T : Set K)) : ∃ u ∈ T, ∃ δ ∈ D, n = u * δ := by
+  have hDN : D ≤ Subgroup.normalizer (T : Set K) := hTD ▸ le_sup_right
+  rw [← hTD] at hn
+  exact (CFSG.Quasithin.F1.mem_sup_iff_exists_mul_of_normalizes hDN).mp hn
+
+end CFSG.Quasithin.RonanF13
+
+namespace CFSG.GH74.QTGen4.DSGen4
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem sylowS_relIndex_inf {G : Type} [Group G] [Finite G] {S K : Subgroup G}
+    (hS : S ≤ Subgroup.normalizer (K : Set G)) :
+    (S ⊓ K).relIndex K = S.relIndex (S ⊔ K) := by
+  have h1 := Subgroup.relIndex_mul_relIndex (S ⊓ K) S (S ⊔ K) inf_le_left le_sup_left
+  have h2 := Subgroup.relIndex_mul_relIndex (S ⊓ K) K (S ⊔ K) inf_le_right le_sup_right
+  have h3 : K.relIndex (S ⊔ K) = (S ⊓ K).relIndex S := by
+    rw [QuasithinUnique.Lin2.relIndex_sup_of_le_normalizer hS, Subgroup.inf_relIndex_left]
+  rw [h3] at h2
+  have hpos : 0 < (S ⊓ K).relIndex S :=
+    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := (S ⊓ K).subgroupOf S))
+  have key : (S ⊓ K).relIndex S * (S ⊓ K).relIndex K =
+      (S ⊓ K).relIndex S * S.relIndex (S ⊔ K) := by
+    rw [mul_comm ((S ⊓ K).relIndex S) ((S ⊓ K).relIndex K), h2, h1]
+  exact Nat.eq_of_mul_eq_mul_left hpos key
+
+end CFSG.GH74.QTGen4.DSGen4

@@ -229,8 +229,8 @@ theorem clPre_commSpace_eq (hS : IsSThreeAt S.z c.N) {w : G} (hw : w ∈ S.QG �
     rw [← hWeq] at hxU
     obtain ⟨y, hy, hyQ, hyx⟩ := S.mem_clSub_iff.mp hxU
     rcases (S.cl_eq_cl_iff hyQ hxQ).mp hyx with rfl | rfl
-    · exact mem_sup_right hy
-    · exact mul_mem (mem_sup_right hy) (mem_sup_left (mem_zpowers _))
+    · exact Subgroup.mem_sup_right hy
+    · exact mul_mem (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left (mem_zpowers _))
   · rw [zpowers_le]
     exact S.z_mem_clPre _
 
@@ -268,13 +268,13 @@ theorem conj_mem_Ut_of_mem_QG (hS : IsSThreeAt S.z c.N) {q : G} (hq : q ∈ S.QG
       rw [e1, S.cl_mul hq h1, ← S.rhoL_cl htM (inv_mem hq), S.cl_inv hq]
       exact mem_commSpace.mpr ⟨S.cl q, by rw [sub_eq_add_vec (ZMod 2), add_comm]⟩
     rw [e2]
-    exact mul_mem (mem_sup_right hc) (mem_sup_left (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left (mem_zpowers _))
   · intro x hx
     rw [mem_comap]
     change q * x * q⁻¹ ∈ c.Ut hS
     have hxQ := (S.mem_clPre.mp hx).1
     rw [e2]
-    refine mem_sup_right (mul_mem ?_ hx)
+    refine Subgroup.mem_sup_right (mul_mem ?_ hx)
     rcases S.commutator_eq_one_or_z hq hxQ with h | h
     · rw [h]
       exact one_mem _
@@ -309,20 +309,20 @@ theorem conj_mem_Ut_of_swap (hS : IsSThreeAt S.z c.N)
   · rw [zpowers_le, mem_comap]
     change k * c.t * k⁻¹ ∈ c.Ut hS
     rw [hkt]
-    exact mem_sup_right (S.z_mem_clPre _)
+    exact Subgroup.mem_sup_right (S.z_mem_clPre _)
   · rw [hZ]
     refine sup_le ?_ ?_
     · rw [zpowers_le, mem_comap]
       change k * S.z * k⁻¹ ∈ c.Ut hS
       rw [hkz]
-      exact mem_sup_left (mem_zpowers _)
+      exact Subgroup.mem_sup_left (mem_zpowers _)
     · intro x hx
       rw [mem_comap]
       change k * x * k⁻¹ ∈ c.Ut hS
       have : k * x * k⁻¹ ∈ S.clPre (commSpace (S.rhoL (c.t_mem_M_of_sThree hS))) := by
         rw [hZ]
-        exact mem_sup_right (hQQ x hx)
-      exact mem_sup_right this
+        exact Subgroup.mem_sup_right (hQQ x hx)
+      exact Subgroup.mem_sup_right this
 
 theorem isHSet_of_not_inf_le (hS : IsSThreeAt S.z c.N) {w : G} (hw : w ∈ S.QG ⊓ S.Qa c.g)
     (hw1 : w ≠ 1) (hwu : w ≠ c.u) : S.IsHSet (S.QG ⊔ S.Qa c.g) := by
@@ -347,7 +347,7 @@ theorem isHSet_of_not_inf_le (hS : IsSThreeAt S.z c.N) {w : G} (hw : w ∈ S.QG 
     exact mul_mem (mul_mem hhn (hQn hq)) (inv_mem hhn)
   refine ⟨le_sup_left, pCore_ne_bot_of (X := c.Ut hS) ?_ ?_ ?_ ?_,
     fun hle => S.Qa_not_le_M c.hgM (le_sup_right.trans hle)⟩
-  · exact sup_le (zpowers_le.mpr (mem_sup_right T.z_mem_QG))
+  · exact sup_le (zpowers_le.mpr (Subgroup.mem_sup_right T.z_mem_QG))
       ((S.clPre_le_QG _).trans le_sup_left)
   · intro x hx y hy
     exact (mem_normalizer_iff.mp ((sup_le hQn hQgn) hx) y).mp hy
@@ -356,7 +356,7 @@ theorem isHSet_of_not_inf_le (hS : IsSThreeAt S.z c.N) {w : G} (hw : w ∈ S.QG 
     rw [zpowers_le]
     exact c.t_mem_normalizer_clPre hS
   · intro h0
-    have : S.z ∈ c.Ut hS := mem_sup_right (S.z_mem_clPre _)
+    have : S.z ∈ c.Ut hS := Subgroup.mem_sup_right (S.z_mem_clPre _)
     rw [h0, mem_bot] at this
     exact S.z_ne_one this
 

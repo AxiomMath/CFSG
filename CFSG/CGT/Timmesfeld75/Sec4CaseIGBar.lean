@@ -52,7 +52,7 @@ theorem Sec4Hyp.sec4A_stronglyClosed (h : Sec4Hyp T T₁ a T₂) (hP : Sec4PlusH
     {S : Subgroup (NQuot T)} (hS : IsPGroup 2 S) (hAS : sec4A T T₁ T₂ ≤ S)
     {x : NQuot T} (hx : x ∈ sec4A T T₁ T₂) (g : NQuot T) (hg : g⁻¹ * x * g ∈ S) :
     g⁻¹ * x * g ∈ sec4A T T₁ T₂ := by
-  have hTP : IsPGroup 2 T := isPGroup_two_of_isElemAbelian h.pair.wc.1
+  have hTP : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem h.pair.wc.1
   obtain ⟨a', b', ha', hb', rfl⟩ := exists_eq_barElt_mul_of_mem_sec4A h hx
   obtain ⟨gg, rfl⟩ := QuotientGroup.mk_surjective g
   have hgg : (gg : G) ∈ Subgroup.normalizer (T : Set G) := gg.2
@@ -80,7 +80,7 @@ theorem Sec4Hyp.conjSubgroup_normIn_eq (h : Sec4Hyp T T₁ a T₂) {g : G}
     (hgR : g ∈ Subgroup.normalizer (sec4R T T₁ T₂ : Set G)) :
     conjSubgroup g (normIn T T₁) = normIn T T₁ := by
   have hgN := h.mem_normalizer_sec4N hgR hgT
-  have h1 := conjSubgroup_inf g T (sec4N T T₁ T₂)
+  have h1 := RankThree.GF2n.conjSubgroup_inf g T (sec4N T T₁ T₂)
   rw [h.inf_sec4N_eq, mem_normalizer_iff_conjSubgroup_eq.1 hgT,
     mem_normalizer_iff_conjSubgroup_eq.1 hgN, h.inf_sec4N_eq] at h1
   exact h1

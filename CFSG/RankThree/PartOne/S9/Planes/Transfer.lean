@@ -4,6 +4,9 @@ import CFSG.GroupTheory.SteinbergBSNormalPlane
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,14 +15,6 @@ namespace CFSG.RankThree.PartOne.Planes
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem map_subgroupOf_subtype {P H : Subgroup G} (hHP : H ≤ P) :
-    (H.subgroupOf P).map P.subtype = H := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hHP]
-
-theorem card_subgroupOf {P H : Subgroup G} (hHP : H ≤ P) :
-    Nat.card (H.subgroupOf P) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHP).toEquiv
 
 theorem map_subtype_inf_centralizer {P V A : Subgroup G} (hAP : A ≤ P) (hVP : V ≤ P) :
     (A.subgroupOf P ⊓ centralizer ((V.subgroupOf P : Subgroup P) : Set P)).map P.subtype =
@@ -46,7 +41,7 @@ theorem normalPlane_concrete [Finite G] {p : ℕ} (hp : p.Prime) {P V A : Subgro
   have hA' : IsElementaryAbelian p (A.subgroupOf P) := IsElementaryAbelian.subgroupOf hAP
   obtain ⟨-, -, -, hB, -, -, -, hU, -⟩ :=
     CFSG.GroupTheory.SteinbergBS.normal_plane_centralizer_rank_three hP (V.subgroupOf P)
-      (A.subgroupOf P) (by rw [card_subgroupOf hVP, hVc]) (by rw [card_subgroupOf hAP, hAc])
+      (A.subgroupOf P) (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVP, hVc]) (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAP, hAc])
   have hmap := map_subtype_inf_centralizer hAP hVP
   have hinj : Function.Injective P.subtype := Subtype.val_injective
   refine ⟨?_, ?_⟩
@@ -54,7 +49,7 @@ theorem normalPlane_concrete [Finite G] {p : ℕ} (hp : p.Prime) {P V A : Subgro
     exact hB
   · have hsup : ((A.subgroupOf P ⊓ centralizer ((V.subgroupOf P : Subgroup P) : Set P)) ⊔
         V.subgroupOf P).map P.subtype = (A ⊓ centralizer (V : Set G)) ⊔ V := by
-      rw [Subgroup.map_sup, hmap, map_subgroupOf_subtype hVP]
+      rw [Subgroup.map_sup, hmap, map_subgroupOf_eq hVP]
     rw [← hsup, Subgroup.card_map_of_injective hinj]
     exact hU
 

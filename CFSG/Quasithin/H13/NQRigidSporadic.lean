@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQRigidInputs
 public import CFSG.Quasithin.H13.NQCatExcludesJ4
 public import CFSG.Quasithin.SteinbergBTTitsPermutableSylowCyclic
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,12 +16,6 @@ open CFSG.Quasithin.SteinbergCC (normalizerFrattiniConj exists_conj_eq_of_isSylo
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.Blueprint
 open scoped Pointwise
-
-theorem map_mul_comm_of_mul_comm {K S : Type*} [Group K] [Group S] (σ : K →* S)
-    {P B : Subgroup K} (hPB : (P : Set K) * (B : Set K) = (B : Set K) * (P : Set K)) :
-    ((P.map σ : Subgroup S) : Set S) * ((B.map σ : Subgroup S) : Set S) =
-      ((B.map σ : Subgroup S) : Set S) * ((P.map σ : Subgroup S) : Set S) := by
-  rw [coe_map, coe_map, ← Set.image_mul, hPB, Set.image_mul]
 
 theorem injective_of_not_dvd_card_ker {K S : Type*} [Group K] [Group S] [Finite K] {p : ℕ}
     (hp : p.Prime) (σ : K →* S) (hker : ¬ p ∣ Nat.card σ.ker) {P : Subgroup K}
@@ -55,7 +51,7 @@ theorem noncyclic_prime_Sylow_product_excludes_Tits_quotient
         ((P.map φ : Subgroup CFSG.Sporadic.Schreier.Tits.titsD) :
           Set CFSG.Sporadic.Schreier.Tits.titsD) := by
     rw [hUc]
-    exact map_mul_comm_of_mul_comm φ hPB
+    exact GroupTheory.map_permutes_map φ hPB
   have hcyc := (SteinbergBT.tits_common_sylow_and_prime_subgroup_normalizer_action_is_cyclic hp
     hp2 (B.mapSurjective hφs) (P.map φ) (hPp.map φ) hAU).2.2.1
   have hkerφ : φ.ker = σ.ker := by
@@ -136,7 +132,7 @@ theorem irreducible_original_prime_witness_excludes_J4_single_component_quotient
   have hAU : (A : Set S) * (((B₁.mapSurjective hσs : Sylow 2 S) : Subgroup S) : Set S) =
       (((B₁.mapSurjective hσs : Sylow 2 S) : Subgroup S) : Set S) * (A : Set S) := by
     rw [hUc]
-    exact map_mul_comm_of_mul_comm σ hPBK
+    exact GroupTheory.map_permutes_map σ hPBK
   set W := (X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X) with hWdef
   set ι : X →* W := (QuotientGroup.mk' (frattini (X ⧸ CFSG.pCore 2 X))).comp
     (QuotientGroup.mk' (CFSG.pCore 2 X)) with hι
@@ -250,7 +246,7 @@ theorem irreducible_original_prime_witness_excludes_J4_single_component_quotient
   have hYinv : ∀ h : normalizer (X : Set H), (h : H) ∈ D → ∀ y ∈ Y,
       normalizerFrattiniConj X h y ∈ Y := by
     intro h hhD y hy
-    obtain ⟨x, hxX, hxP⟩ := exists_conj_eq_of_isSylowOf hP (isSylowOf_map_conj hP h.2)
+    obtain ⟨x, hxX, hxP⟩ := exists_conj_eq_of_isSylowOf hP (ABGTheoremB.isSylowOf_map_conj' hP h.2)
     set n : H := x⁻¹ * h with hn
     have hnD : n ∈ D := D.mul_mem (D.inv_mem (hXD hxX)) hhD
     have hnPeq : P.map (MulAut.conj n).toMonoidHom = P := by

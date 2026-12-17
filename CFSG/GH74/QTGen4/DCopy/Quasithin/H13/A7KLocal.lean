@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A7KLocal
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -27,11 +30,11 @@ theorem mem_of_three_element_F4 (h1228 : Stmt12_2_8_F4) {T L V : Subgroup G} (hy
   · exfalso
     rcases h with he | h
     · obtain ⟨e⟩ := he
-      rw [Nat.card_congr e.toEquiv, SteinbergCB.nat_card_alternating_five] at hQ
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hQ
       omega
     · obtain ⟨e⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 h
       rw [Nat.card_congr e.toEquiv,
-        CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two] at hQ
+        card_gl32] at hQ
       omega
   · rw [h]
     exact subset_closure ⟨hxM, orderOf_eq_prime hx3 hx1⟩

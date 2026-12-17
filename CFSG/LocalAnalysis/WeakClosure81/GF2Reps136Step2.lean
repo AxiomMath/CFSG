@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136S
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs13Stmts4
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundA
 import CFSG.Open.StatedZModTwo
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -16,42 +17,13 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem w1369_statedProj_equiv_of_card_two {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] (hK : Nat.card K = 2) (H : Subgroup (GL ι K)) :
-    Nonempty (StatedProj H ≃* H) := by
-  have hbot : (StatedScalars ι K).subgroupOf H = ⊥ := by
-    rw [CFSG.Open.StatedAPI.statedScalars_eq_bot_of_card_two hK ι, Subgroup.bot_subgroupOf]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot⟩
-
 private theorem w1369_isSLn_three_of_isL3 {X : Type} [Group X] (h : IsL3 X 1) :
     IsSLn X 3 1 := by
   have hc : StatedClassicalModel X .PSL 3 2 1 :=
     LieModel.statedClassicalModel h (by decide)
   obtain ⟨-, K, hF, hfin, hK, ⟨e⟩⟩ := hc
-  obtain ⟨f⟩ := w1369_statedProj_equiv_of_card_two (K := K) (by simpa using hK) (StatedSL 3 K)
+  obtain ⟨f⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls (F := K) (by simpa using hK) (StatedSL 3 K)
   exact ⟨K, hF, hfin, hK, ⟨e.trans f⟩⟩
-
-omit [Finite W] in
-private theorem w1369_commSub_map_conj (U : Subgroup W) (X : Subgroup (MulAut W))
-    (g : MulAut W) :
-    commSub (U.map g.toMonoidHom) (X.map (MulAut.conj g).toMonoidHom) =
-      (commSub U X).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    obtain ⟨w₀, hw₀, rfl⟩ := hw
-    refine ⟨x₀ w₀ * w₀⁻¹, ⟨x₀, hx₀, w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, w₀, hw₀, rfl⟩ := hs
-    refine ⟨MulAut.conj g x₀, ⟨x₀, hx₀, rfl⟩, g w₀, ⟨w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
 
 omit [Finite W] in
 private theorem w1369_commSub_map_conj_inv (U : Subgroup W) (X : Subgroup (MulAut W))
@@ -62,15 +34,7 @@ private theorem w1369_commSub_map_conj_inv (U : Subgroup W) (X : Subgroup (MulAu
     rw [Subgroup.map_map,
       show g.toMonoidHom.comp (g⁻¹).toMonoidHom = MonoidHom.id W by ext x; simp,
       Subgroup.map_id]
-  rw [← w1369_commSub_map_conj (U.map (g⁻¹).toMonoidHom) X g, hcomp]
-
-omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA x hx a ha) (hB x hx b hb)
+  rw [← UniquenessCase.PartTwo.c23a_commSub_map (U.map (g⁻¹).toMonoidHom) X g, hcomp]
 
 omit [Finite W] in
 private theorem w1369_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
@@ -130,7 +94,7 @@ private theorem w1369_commutator_components {Y : Subgroup (MulAut W)} {t : MulAu
   · exfalso
     subst hAB
     exact w1369_false_of_component_le_both S hgY hWgL hA hAL hBLg
-  · exact CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hA hB hAB
+  · exact UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hA hB hAB
 
 omit [Finite W] in
 private theorem w1369_irrSet_eq_singleton {K : Subgroup (MulAut W)}
@@ -176,7 +140,7 @@ theorem step2 (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (Mul
   ·
     set L : Subgroup (MulAut W) := K ⊔ K.map (MulAut.conj t).toMonoidHom with hLdef
     have hKg : IsComponentOf (K.map (MulAut.conj t).toMonoidHom) Y :=
-      CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK S.tY
+      CGT.Foote82.BranchAAux.isComponentOf_conj hK S.tY
     have hspanK : (⨆ X ∈ conjSubs Y (commSub ⊤ K), X) = ⊤ :=
       lemmaS hK.1 (comm_top_of_component S hw2 hK)
     have hspan : (⨆ X ∈ conjSubs Y (commSub ⊤ L), X) = ⊤ := by
@@ -196,10 +160,10 @@ theorem step2 (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (Mul
         rw [← w1369_commSub_map_conj_inv (Wd L) L g, h, Subgroup.map_bot]
       have hclg : commSub ((Wd L).map g.toMonoidHom) L = ⊥ := h134b g hg hgN
       have hKg' : IsComponentOf (K.map (MulAut.conj g).toMonoidHom) Y :=
-        CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK hg
+        CGT.Foote82.BranchAAux.isComponentOf_conj hK hg
       have hKtg' : IsComponentOf ((K.map (MulAut.conj t).toMonoidHom).map
           (MulAut.conj g).toMonoidHom) Y :=
-        CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hKg hg
+        CGT.Foote82.BranchAAux.isComponentOf_conj hKg hg
       have hleKL : K ≤ L := by rw [hLdef]; exact le_sup_left
       have hleKtL : K.map (MulAut.conj t).toMonoidHom ≤ L := by
         rw [hLdef]; exact le_sup_right
@@ -282,7 +246,7 @@ theorem step2 (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (Mul
     · intro g hg hgN
       have hne : K.map (MulAut.conj g).toMonoidHom ≠ K := fun h =>
         hgN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h)
-      exact ⟨CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hK
-        (CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK hg) (Ne.symm hne), hclause g hg hgN⟩
+      exact ⟨UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hK
+        (CGT.Foote82.BranchAAux.isComponentOf_conj hK hg) (Ne.symm hne), hclause g hg hgN⟩
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

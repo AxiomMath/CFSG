@@ -8,6 +8,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -16,11 +17,6 @@ namespace CFSG.KS.Fi24FixP
 open CFSG.KC CFSG.KC.Fi24FixP CFSG.Sporadic.Th.Native CFSG.Sporadic.Fi24.Native Timmesfeld.Fi24Cl
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.Native
   CFSG.HardMathSupport.Solomon.Coordinator.Fi24PairSize Finset
-
-theorem ap_compT' {n : Nat} (P Q : Table) {i : Nat} (hi : i < n) :
-    ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold compT ap
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem ap_idT' {n : Nat} (hn : n < 2 ^ 32) {i : Nat} (hi : i < n) : ap (idT n) i = i := by
   unfold idT ap
@@ -39,14 +35,8 @@ theorem ap_foldr (hL : ∀ l < 26, ∀ x < 306936, ap L[l]! x = σ l x)
   | l :: w, hw, x, hx => by
     have hl := hw l List.mem_cons_self
     obtain ⟨e, h⟩ := ap_foldr hL hlt w (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) x hx
-    rw [List.foldr_cons, List.foldr_cons, ap_compT' (n := 306936) _ _ hx, e, hL l hl _ h]
+    rw [List.foldr_cons, List.foldr_cons, Fi23Tr.ap_compT_lt (n := 306936) _ _ hx, e, hL l hl _ h]
     exact ⟨rfl, hlt l hl _ h⟩
-
-theorem len_filter_range (n : Nat) (p : Nat → Bool) :
-    ((List.range n).filter p).length = #((range n).filter fun x => p x = true) := by
-  rw [Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-  simp only [Bool.decide_eq_true]
 
 theorem fixCount24_eq {T : Table} {g : Nat → Nat} (hT : ∀ x < 306936, ap T x = g x) :
     fixCount24 T = #((range 306936).filter fun x => g x = x) := by

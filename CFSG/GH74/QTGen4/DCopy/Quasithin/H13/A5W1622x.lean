@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A5W1622x
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Y1367c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,7 +60,7 @@ theorem exists_rho_theta_F4 (h1222 : Stmt12_2_2_F4)
   have hφk : ∀ k : ↥K, φ k = 1 ↔ (k : G) ∈ Subgroup.centralizer ((W : Subgroup G) : Set G) :=
     fun k => MonoidHom.mem_ker.symm.trans (InternalSec.mem_ker_autOnHom hKW k)
   have hO2P : pCoreOf 2 (S.plus K) = ⊥ := by
-    rw [pCoreOf, ← CFSG.pCore_eq_open, pCore_two_eq_bot_of_simple hna, Subgroup.map_bot]
+    rw [pCoreOf, ← CFSG.pCore_eq_open, CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hna, Subgroup.map_bot]
   have hle : ρ.ker ≤ φ.ker := by
     have h1 : ρ.ker ≤ CFSG.pCore 2 ↥K := by
       have hp : IsPGroup 2 ↥ρ.ker := fun x => by
@@ -141,7 +143,7 @@ theorem exists_reduced_of_case3_F4 (h1222 : Stmt12_2_2_F4)
   have hφk : ∀ k : ↥K, φ k = 1 ↔ (k : G) ∈ C := fun k =>
     MonoidHom.mem_ker.symm.trans (InternalSec.mem_ker_autOnHom hKW k)
   have hO2P : pCoreOf 2 (S.plus K) = ⊥ := by
-    rw [pCoreOf, ← CFSG.pCore_eq_open, pCore_two_eq_bot_of_simple hna, Subgroup.map_bot]
+    rw [pCoreOf, ← CFSG.pCore_eq_open, CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hna, Subgroup.map_bot]
   have hle : ρ.ker ≤ φ.ker := by
     have h1 : ρ.ker ≤ CFSG.pCore 2 ↥K := by
       have hp : IsPGroup 2 ↥ρ.ker := fun x => by
@@ -388,7 +390,7 @@ theorem exists_reduced_of_case3_F4 (h1222 : Stmt12_2_2_F4)
   have hPCnorm : ∀ g (hg : g ∈ Gv), g ∈ Subgroup.normalizer (K : Set G) →
       σ ⟨g, hg⟩ * σs = σs * σ ⟨g, hg⟩ → g ∈ Subgroup.normalizer (PC : Set G) := by
     intro g hg hgK hgs
-    refine mem_normalizer_of_conj_mem fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     have hkK : k ∈ K := hk.1
     have hk' : g * k * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hgK k).mp hkK
     rw [hmemPC _ hk']
@@ -467,9 +469,9 @@ theorem exists_reduced_of_case3_F4 (h1222 : Stmt12_2_2_F4)
   have hPCim : autOn PC W = S.plus K := by
     apply le_antisymm (A4.autOn_mono hPCK)
     intro a ha
-    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := Setup.mem_autOn_iff.1 ha
+    obtain ⟨⟨k, hkN⟩, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 ha
     obtain ⟨k₄, hk₄C, hk₄PC⟩ := hfr ⟨k, hk⟩
-    refine Setup.mem_autOn_iff.2 ⟨⟨(k₄ : G) * k, hPCW hk₄PC⟩, hk₄PC, ?_⟩
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨(k₄ : G) * k, hPCW hk₄PC⟩, hk₄PC, ?_⟩
     have h1 : conjAct W ⟨k₄, hKW k₄.2⟩ = 1 := conjAct_eq_one_of_mem_centralizer _ hk₄C
     calc conjAct W ⟨(k₄ : G) * k, hPCW hk₄PC⟩ =
         conjAct W (⟨k₄, hKW k₄.2⟩ * ⟨k, hkN⟩) := rfl
@@ -480,7 +482,7 @@ theorem exists_reduced_of_case3_F4 (h1222 : Stmt12_2_2_F4)
   have hK₀W : K₀ ≤ Subgroup.normalizer ((W : Subgroup G) : Set G) := hK₀PC.trans hPCW
   have hpP := qs_perfect_ne_bot (S.isQuasisimple_plus_F4 h1222 h517 hF hYz hT)
   have hK₀im : autOn K₀ W = S.plus K := by
-    rw [hK₀def, autOn_perfectCore hPCW, hPCim, perfectCore_eq_self_of_perfect hpP.1]
+    rw [hK₀def, Vol2.Ch11.SecA.autOn_perfectCore hPCW, hPCim, perfectCore_eq_self_of_perfect hpP.1]
   have hTK₀ : S.Tv ≤ Subgroup.normalizer (K₀ : Set G) :=
     hTPC.trans (normalizer_le_normalizer_perfectCore PC)
   have hLvK₀ : S.Lv ≤ Subgroup.normalizer (K₀ : Set G) :=

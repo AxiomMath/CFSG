@@ -5,6 +5,7 @@ public import Certificates.Certificate26771Base
 
 import Certificates.Kernel.HN1408.InvClassK
 import Certificates.Kernel.HN1408.ClsAZFacts
+import CFSG.Shared.Certificates.Kernel.HN1408.CoverFacts
 
 public section
 

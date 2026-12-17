@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma37Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -32,7 +34,7 @@ omit [Finite G] in
 theorem centralizer_subgroupOf_eq {L H : Subgroup G} (hLH : L ≤ H) :
     centralizer ((L.subgroupOf H : Subgroup H) : Set H) =
       (centralizer (L : Set G) ⊓ H).subgroupOf H := by
-  rw [AS76b.Lemma37.centralizer_subgroupOf hLH, inf_subgroupOf_right]
+  rw [StandardSubgroupAPI.centralizer_subgroupOf hLH, inf_subgroupOf_right]
 
 omit [Finite G] in
 theorem standard_subgroupOf {L H : Subgroup G} (hstd : standardComponentIsStandard L)
@@ -40,34 +42,13 @@ theorem standard_subgroupOf {L H : Subgroup G} (hstd : standardComponentIsStanda
     standardComponentIsStandard (L.subgroupOf H) :=
   CFSG.Open.standardComponentIsStandard.subgroupOf hstd hLH heven
 
-theorem IsSylowOf.exists_map_conj {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : IsSylowOf p P K) (h' : IsSylowOf p P' K) :
-    ∃ k ∈ K, P' = P.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨S, rfl⟩ := h
-  obtain ⟨S', rfl⟩ := h'
-  obtain ⟨k, hk⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨k, k.2, ?_⟩
-  rw [← hk]
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy
-    refine ⟨K.subtype ((MulAut.conj k)⁻¹ • y), ⟨_, hy, rfl⟩, ?_⟩
-    simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]
-  · rintro ⟨_, ⟨s, hs, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj k s, ?_, ?_⟩
-    · rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hs
-    · simp [MulAut.conj_apply]
-
 theorem exists_elemAbelian_four_le_of_isSylowOf {K T : Subgroup G}
     (hK : 2 ≤ Open.pRank 2 K) (hT : IsSylowOf 2 T K) :
     ∃ E : Subgroup G, E ≤ T ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨E, hEK, hE, hE4⟩ := AS76b.exists_elemAbelian_four (by omega : 1 < Open.pRank 2 K)
   have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  obtain ⟨S, hS, hES⟩ := AS76b.exists_isSylowOf_le hEK hE2
+  obtain ⟨S, hS, hES⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hEK hE2
   obtain ⟨k, -, hk⟩ := IsSylowOf.exists_map_conj hS hT
   refine ⟨E.map (MulAut.conj k).toMonoidHom, hk ▸ map_mono hES, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_⟩
   · rintro ⟨_, x, hx, rfl⟩ ⟨_, y, hy, rfl⟩
@@ -109,7 +90,7 @@ theorem isSimpleGroup_X
   exact h34.2
 
 theorem exists_not_commute (h : BenderHyp G L) : ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a :=
-  AS76b.Lemma34.exists_not_commute h.standard.1
+  LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm h.standard.1
 
 theorem center_X_eq_bot
     (h : BenderHyp G L) : center (rankTwoX L) = ⊥ := by
@@ -168,7 +149,7 @@ theorem fitting_eq_bot
 
 @[expose] noncomputable def quotEquivSubgroupOf {H : Subgroup G} (hLH : L ≤ H) :
     rankTwoQuot (L.subgroupOf H) ≃* rankTwoQuot L :=
-  QuotientGroup.congr _ _ (subgroupOfEquivOfLe hLH) (RankTwoBender.map_center_mulEquiv _)
+  QuotientGroup.congr _ _ (subgroupOfEquivOfLe hLH) (center_map_mulEquiv _)
 
 end BenderHyp
 

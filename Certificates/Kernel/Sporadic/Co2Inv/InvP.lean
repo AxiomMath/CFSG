@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.CFSGNative.MonsterB.Max2Tower
 public import CFSG.Certificates.Kernel.Co1F2Sound
+import CFSG.Init.Control.Id
 
 public section
 
@@ -23,14 +24,9 @@ open CFSG.KC.Co1F2
   ((List.range' 0 ((22 - 0 + 1 - 1) / 1)).foldl inv22Col
     ((Array.range 22).map fun i => (rows[i]!, 1 <<< i))).map (·.2)
 
-theorem ite_pure_yield22 {β : Type} (p : Prop) [Decidable p] (x y : β) :
-    (if p then (pure (ForInStep.yield x) : Id (ForInStep β)) else pure (ForInStep.yield y)) =
-      pure (ForInStep.yield (if p then x else y)) := by
-  split <;> rfl
-
 theorem inv22_eq_F (rows : Array Nat) : CFSG.Monster.B.Max2.Native.inv22 rows = inv22F rows := by
   simp only [CFSG.Monster.B.Max2.Native.inv22, Std.Legacy.Range.forIn_eq_forIn_range',
-    Std.Legacy.Range.size, ite_pure_yield22, List.forIn_pure_yield_eq_foldl, pure_bind,
+    Std.Legacy.Range.size, CFSG.ite_pure_yield, List.forIn_pure_yield_eq_foldl, pure_bind,
     Id.run_pure]
   rfl
 

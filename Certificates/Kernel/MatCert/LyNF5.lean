@@ -94,10 +94,6 @@ theorem pw3 : Nat.beq (OL.pow (AF 3) 20) (AI 3) = true := by quickRfl
 theorem pw4 : Nat.beq (OL.pow (AF 4) 7) (AI 4) = true := by quickRfl
 theorem pw5 : Nat.beq (OL.pow (AF 5) 2) (AI 5) = true := by quickRfl
 
-theorem and_of {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem chain_foldT {t : Nat} : ∀ (xs : List Op) (R : List Nat) (X : Nat),
     t < R.length → xs.all (isStepT t) = true →
     xs.foldl (stepL OL) (R.set t X) = R.set t ((xs.map (fun op => getN R (src op))).foldl mulL X)

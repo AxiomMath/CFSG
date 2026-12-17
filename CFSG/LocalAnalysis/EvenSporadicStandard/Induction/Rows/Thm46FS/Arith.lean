@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Cat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SOFamily
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatSporadicThree
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithAltSporSporadic
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -19,7 +20,7 @@ theorem ordA_two_pow_gt (n : ℕ) (hn : 3 ≤ n) : 95040 < ordA 2 (2 ^ n) := by
   have h8 : 8 ≤ 2 ^ n := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  rw [ordA_two]
+  rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
   have hd3 : Nat.gcd 3 (2 ^ n - 1) ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
   have hdpos : 0 < Nat.gcd 3 (2 ^ n - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hnum : 16482816 ≤ (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
@@ -129,7 +130,7 @@ theorem ordG2_two_pow_ne_sporadicCarrier_of_ne_M (s : TauCeti.SporadicName) (hs 
   case He => exact gen _ CFSG.Sporadic.He.fam_he_order.1 (by decide) (by decide)
   case Ru => exact gen _ CFSG.Sporadic.Ru.card_Ru (by decide) (by decide)
   case Suz => exact gen _ CFSG.Sporadic.Suz.card_Suz (by decide) (by decide)
-  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON (by decide) (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide)
   case Co1 => exact gen _ CFSG.Sporadic.Co1.card_Co1 (by decide) (by decide)
   case Co2 => exact gen _ CFSG.Sporadic.Co2.card_Co2 (by decide) (by decide)
   case Co3 => exact gen _ CFSG.Sporadic.Co3.card_Co3 (by decide) (by decide)
@@ -137,8 +138,8 @@ theorem ordG2_two_pow_ne_sporadicCarrier_of_ne_M (s : TauCeti.SporadicName) (hs 
   case Fi23 => exact gen _ CFSG.Sporadic.Fi23.card_Fi23 (by decide) (by decide)
   case Fi24Prime => exact gen _ CFSG.Sporadic.Fi24.card_Fi24prime (by decide) (by decide)
   case HN => exact gen _ CFSG.Sporadic.HN.card_HN (by decide) (by decide)
-  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly (by decide) (by decide)
-  case Th => exact gen _ CFSG.Monster.Existence.Compat.card_nativeTh (by decide) (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide) (by decide)
   case B => exact gen _ CFSG.Monster.Existence.card_nativeB (by decide) (by decide)
 
 theorem thm46_psl3_not_sporadic (X : Type) [Group X] [IsSimpleGroup X] (n : ℕ) (hn : 3 ≤ n)
@@ -169,7 +170,7 @@ theorem thm46_psl3_not_sporadic (X : Type) [Group X] [IsSimpleGroup X] (n : ℕ)
       · have hEq : ordA 2 (2 ^ 4) = Nat.card (Carrier .Fi23) := by
           rw [← hcard]
           exact Nat.card_congr e.toEquiv
-        have hval : ordA 2 (2 ^ 4) = 1425715200 := by rw [ordA_two]; norm_num
+        have hval : ordA 2 (2 ^ 4) = 1425715200 := by rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; norm_num
         have hcardF : Nat.card (Carrier .Fi23) = 4089470473293004800 :=
           CFSG.Sporadic.Fi23.card_Fi23
         rw [hval, hcardF] at hEq
@@ -177,7 +178,7 @@ theorem thm46_psl3_not_sporadic (X : Type) [Group X] [IsSimpleGroup X] (n : ℕ)
       · have hEq : ordA 2 (2 ^ 4) = Nat.card (Carrier .Fi24Prime) := by
           rw [← hcard]
           exact Nat.card_congr e.toEquiv
-        have hval : ordA 2 (2 ^ 4) = 1425715200 := by rw [ordA_two]; norm_num
+        have hval : ordA 2 (2 ^ 4) = 1425715200 := by rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; norm_num
         have hcardF : Nat.card (Carrier .Fi24Prime) = 1255205709190661721292800 :=
           CFSG.Sporadic.Fi24.card_Fi24prime
         rw [hval, hcardF] at hEq
@@ -185,7 +186,7 @@ theorem thm46_psl3_not_sporadic (X : Type) [Group X] [IsSimpleGroup X] (n : ℕ)
       · have hEq : ordA 2 (2 ^ 4) = Nat.card (Carrier .B) := by
           rw [← hcard]
           exact Nat.card_congr e.toEquiv
-        have hval : ordA 2 (2 ^ 4) = 1425715200 := by rw [ordA_two]; norm_num
+        have hval : ordA 2 (2 ^ 4) = 1425715200 := by rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; norm_num
         have hcardB : Nat.card (Carrier .B) = CFSG.Open.monsterBabyOrder :=
           CFSG.Monster.Existence.card_nativeB
         rw [hval, hcardB] at hEq

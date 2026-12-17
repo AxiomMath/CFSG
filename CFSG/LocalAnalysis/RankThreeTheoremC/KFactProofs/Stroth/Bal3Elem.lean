@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,24 +13,6 @@ open scoped Pointwise
 section Elementary
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ}
-
-omit [Finite X] in
-theorem zpowers_inf_eq_bot_of_notMem (hp : p.Prime) {E : Subgroup X} {t : X}
-    (ht : orderOf t = p) (htE : t ∉ E) : zpowers t ⊓ E = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hcard : Nat.card (zpowers t) = p := by rw [Nat.card_zpowers, ht]
-  have : Fact (Nat.card (zpowers t)).Prime := ⟨by rw [hcard]; exact hp⟩
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card (E.subgroupOf (zpowers t)) with h | h
-  · rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hx.1⟩ : zpowers t) ∈ E.subgroupOf (zpowers t) := hx.2
-    rw [h, mem_bot] at this
-    exact mem_bot.2 (congrArg Subtype.val this)
-  · exfalso
-    apply htE
-    have : (⟨t, mem_zpowers t⟩ : zpowers t) ∈ E.subgroupOf (zpowers t) := by
-      rw [h]; exact mem_top _
-    exact this
 
 omit [Finite X] in
 theorem card_sup_zpowers_of_mem_centralizer (hp : p.Prime) {E : Subgroup X} {t : X}
@@ -68,7 +51,7 @@ theorem isElemAbelian_sup_zpowers (hp : p.Prime) {E : Subgroup X} (hE : IsElemAb
   have hEt : E ≤ centralizer ((zpowers t : Subgroup X) : Set X) :=
     le_centralizer_iff.mp (zpowers_le.mpr hC)
   refine ⟨CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p hE
-    (isElemAbelian_zpowers htp) hEt, ?_⟩
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one htp) hEt, ?_⟩
   rw [card_sup_zpowers_of_mem_centralizer hp ht hC htE, hk, pow_succ]
 
 end Elementary

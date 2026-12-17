@@ -36,6 +36,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -47,11 +49,6 @@ theorem coprime_of_not_dvd {p n : ℕ} (hp : p.Prime) (h : ¬ p ∣ n) : Nat.Cop
 theorem dvd_diff {ℓ u v d : ℕ} (hu : ℓ ∣ u) (hv : ℓ ∣ v) (h : v = u + d) : ℓ ∣ d := by
   subst h
   exact (Nat.dvd_add_right hu).1 hv
-
-theorem not_dvd_sub_one {p X : ℕ} (hp : p.Prime) (hX : 1 ≤ X) (hd : p ∣ X) :
-    ¬ p ∣ X - 1 := fun hh => by
-  have h1 : p ∣ (X - 1) + 1 := by rwa [Nat.sub_add_cancel hX]
-  exact hp.ne_one (Nat.dvd_one.1 ((Nat.dvd_add_right hh).1 h1))
 
 theorem not_dvd_add_one {p X : ℕ} (hp : p.Prime) (hd : p ∣ X) : ¬ p ∣ X + 1 := fun hh =>
   hp.ne_one (Nat.dvd_one.1 ((Nat.dvd_add_right hd).1 hh))
@@ -90,18 +87,8 @@ theorem abs_bound {ℓ k a b c e : ℕ} (hℓ : ℓ.Prime) (ha : 0 < a) (hb : 0 
     · have h2 := (cop hlb).dvd_of_dvd_mul_left h1
       right; right; exact Nat.le_of_dvd hc h2
 
-theorem dvd_Z_t {ℓ t : ℕ} (h : ℓ ∣ t) (hc : ℓ ∣ t ^ 2 + 3 * t + 3) : ℓ ∣ 3 := by
-  have e : t ^ 2 + 3 * t + 3 = t * (t + 3) + 3 := by ring
-  rw [e] at hc
-  exact (Nat.dvd_add_right (Dvd.dvd.mul_right h _)).1 hc
-
 theorem dvd_Z_t3 {ℓ t : ℕ} (h : ℓ ∣ t + 3) (hc : ℓ ∣ t ^ 2 + 3 * t + 3) : ℓ ∣ 3 := by
   have e : t ^ 2 + 3 * t + 3 = (t + 3) * t + 3 := by ring
-  rw [e] at hc
-  exact (Nat.dvd_add_right (Dvd.dvd.mul_right h _)).1 hc
-
-theorem dvd_Z_t2 {ℓ t : ℕ} (h : ℓ ∣ t + 2) (hc : ℓ ∣ t ^ 2 + 3 * t + 3) : ℓ ∣ 1 := by
-  have e : t ^ 2 + 3 * t + 3 = (t + 2) * (t + 1) + 1 := by ring
   rw [e] at hc
   exact (Nat.dvd_add_right (Dvd.dvd.mul_right h _)).1 hc
 
@@ -208,7 +195,7 @@ theorem bndZ {ℓ k t a b : ℕ} (hℓ : ℓ.Prime) (ha : 0 < a)
     have hbc : ℓ ∣ b → ℓ ∣ t ^ 2 + 3 * t + 3 → False := by
       intro h1 h2'
       rcases hab with ⟨ha', hb'⟩ | ⟨ha', hb'⟩
-      · rw [hb'] at h1; exact hd1 (dvd_Z_t2 h1 h2')
+      · rw [hb'] at h1; exact hd1 (dvd_one_of_SL_vw h1 h2')
       · rw [hb'] at h1; exact hd1 (dvd_Z_t1 h1 h2')
     have hac : ℓ ∣ a → ℓ ∣ t ^ 2 + 3 * t + 3 →
         ∃ c', t ^ 2 + 3 * t + 3 = 1 * c' ∧ ¬ ℓ ∣ c' := by
@@ -236,7 +223,7 @@ theorem exp_eq_of_mul_eq {p s t m n : ℕ} (hp : p.Prime) (hm : Nat.Coprime p m)
 
 theorem cop_pow_sub {p a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (n : ℕ) (hn : n ≠ 0) :
     Nat.Coprime p ((p ^ a) ^ n - 1) :=
-  coprime_of_not_dvd hp (not_dvd_sub_one hp
+  coprime_of_not_dvd hp (burnsideI2BN_not_dvd_sub_one hp
     (Nat.pos_of_ne_zero (pow_ne_zero _ (pow_ne_zero _ hp.ne_zero)))
     (dvd_pow (dvd_pow_self p (by omega)) hn))
 
@@ -382,7 +369,7 @@ theorem order_psl3_ne_psu3 {p ℓ a b : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (
     omega
   have hg1c : Nat.Coprime p (Nat.gcd 3 (p ^ a - 1)) :=
     coprime_of_not_dvd hp fun hh =>
-      not_dvd_sub_one hp (by omega) (dvd_pow_self p (by omega))
+      burnsideI2BN_not_dvd_sub_one hp (by omega) (dvd_pow_self p (by omega))
         (hh.trans (Nat.gcd_dvd_right 3 _))
   have hg2c : Nat.Coprime ℓ (Nat.gcd 3 (ℓ ^ b + 1)) :=
     coprime_of_not_dvd hℓ fun hh =>

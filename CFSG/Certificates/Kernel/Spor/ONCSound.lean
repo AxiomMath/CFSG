@@ -9,6 +9,8 @@ import CFSG.Certificates.Kernel.Spor.Mat3Sound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.Ring
+import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -17,17 +19,8 @@ namespace CFSG.KS.ONC
 open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.KC.Ord CFSG.KS.Ord CFSG.Sporadic.Th.Native
 open scoped Matrix
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem strictS_eq {α : Type} (y : Nat) (k : Nat → α) : strictS y k = k y := by
   cases y <;> rfl
-
-theorem bAnd_iff' (a b : Bool) : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
 
 noncomputable abbrev omat (X : Nat) : Matrix (Fin 154) (Fin 154) (ZMod 3) := ordMat 3 154 11 1694 X
 
@@ -166,7 +159,7 @@ theorem batK_testBit {F : Nat → Nat} {lo cnt : Nat} (hcnt : cnt ≤ 154)
     simp
   | succ c ih =>
     change (strictN (colK CS DS (F (Nat.add lo c)) c) fun x => Nat.lor (batK CS DS F lo c) x).testBit _ = _
-    rw [strictN_eq']
+    rw [QMdlK.strictN_q]
     change ((batK CS DS F lo c) ||| colK CS DS (F (lo + c)) c).testBit _ = _
     rw [Nat.testBit_or, ih (by omega) (fun c' hc' => hF c' (by omega)),
       colK_testBit (hF c (by omega)).1 (hF c (by omega)).2 (by omega) r q hq]
@@ -274,12 +267,12 @@ theorem batK_omat {F : Nat → Nat} {lo cnt : Nat} (hcnt : cnt ≤ 154) (hF : �
 
 theorem redK_eq (w L H p T x : Nat) : redK w L H p T x = redP w L H p T x := by
   unfold redK redP
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
 
 theorem mulK_eq (p w S d T L H CM RM A B : Nat) :
     mulK p w S d T L H CM RM A B = mulR p w S d T L H CM RM A B := by
   unfold mulK mulR
-  rw [strictN_eq', redK_eq]
+  rw [QMdlK.strictN_q, redK_eq]
 
 set_option maxRecDepth 100000 in
 theorem consts_ok : constsOK (nat_lit 3) (nat_lit 11) (nat_lit 1694) (nat_lit 154) (nat_lit 8) LL HH CM RM ONE
@@ -325,22 +318,19 @@ theorem batCnt_spec {n s : Nat} (hs : s * 154 < n) {i : Nat} (hi : i < batCnt n 
     omega
   · omega
 
-theorem allN_spec' {n : Nat} {f : Nat → Bool} (h : allN n f = true) : ∀ i < n, f i = true :=
-  CFSG.KS.Raw.Orb.allN_iff.1 h
-
 theorem letS_sound {ML : Nat → Nat} {LT : Nat → Nat → Nat} {K : Nat → Nat} {n s : Nat}
     (h : letS ML LT K n s = true) (hML : ∀ j < 4, Canon 3 154 11 (ML j))
     (hK : ∀ x < n, PV (K x)) (hLT : ∀ j < 4, ∀ x < n, LT (2 * j) x < n) (hs : s * 154 < n)
     {j : Nat} (hj : j < 4) {i : Nat} (hi : i < batCnt n s) :
     omat (ML j) *ᵥ vecK (K (s * 154 + i)) = vecK (K (LT (2 * j) (s * 154 + i))) := by
   unfold letS at h
-  simp only [strictB_eq'] at h
+  simp only [PackFld.strictB_eqP] at h
   have e1 : Nat.mul s 154 = s * 154 := rfl
   have e2 : ∀ j, Nat.mul 2 j = 2 * j := fun _ => rfl
   simp only [e1, e2] at h
   have hc := batCnt_le n s
   have hX := batK_canon (F := K) (lo := s * 154) hc fun c hc' => hK _ (batCnt_spec hs hc')
-  have e := Nat.eq_of_beq_eq_true (allN_spec' h j hj)
+  have e := Nat.eq_of_beq_eq_true (allN_spec h j hj)
   have hm := (mul3_sound (hML j hj) hX).2
   rw [e] at hm
   have hi' : i < 154 := Nat.lt_of_lt_of_le hi hc
@@ -412,7 +402,7 @@ theorem step_inv_gen {mul : Nat → Nat → Nat} {vld : Nat → Bool} {one : Nat
     obtain ⟨hi, hk⟩ := hins
     refine ⟨?_, fun hok => ?_⟩
     · simp only [slpStep, strictS_eq, List.length_set, hl]
-    · simp only [slpStep, strictS_eq, bAnd_iff'] at hok ⊢
+    · simp only [slpStep, strictS_eq, bAnd_iff] at hok ⊢
       obtain ⟨hok0, hv, he⟩ := hok
       intro r hr
       obtain ⟨ci, ei⟩ := hR hok0 i hi
@@ -465,7 +455,7 @@ theorem selK_spec {ML : Nat → Nat} {R : List Nat} :
     have h' : bAnd(Nat.beq (List.getD R s 0) (ML j0), List.rec (motive := fun _ => Nat → Bool)
         (fun _ => true) (fun s _ ih j => bAnd(Nat.beq (List.getD R s (nat_lit 0)) (ML j),
           ih (Nat.succ j))) sel (Nat.succ j0)) = true := h
-    rw [bAnd_iff'] at h'
+    rw [bAnd_iff] at h'
     rcases j with _ | j
     · simpa using Nat.eq_of_beq_eq_true h'.1
     · have := selK_spec sel (j0 + 1) h'.2 j (by simpa using hj)
@@ -481,7 +471,7 @@ theorem slpK_sound {prog : List CFSG.Sporadic.Th.Native.Instr} {nr : Nat} {FA FB
     ∀ j < sel.length, Canon 3 154 11 (ML j) ∧ omat (ML j) = φ (CFSG.Sporadic.Th.runSLPG prog
       (fun r => if r = 0 then gA else if r = 1 then gB * gA * gB else 1) (sel.getD j 0)) := by
   unfold slpK at h
-  simp only [strictB_eq'] at h
+  simp only [PackFld.strictB_eqP] at h
   have hFA' : ∀ c < 154, PV (FA (0 + c)) := fun c hc => by rw [Nat.zero_add]; exact hFA c hc
   have hFB' : ∀ c < 154, PV (FB (0 + c)) := fun c hc => by rw [Nat.zero_add]; exact hFB c hc
   have ca := batK_canon (le_refl 154) hFA'
@@ -519,7 +509,7 @@ theorem slpK_sound {prog : List CFSG.Sporadic.Th.Native.Instr} {nr : Nat} {FA FB
           List.getElem?_replicate, ite_eq_left hr', Option.getD_some, e, map_one]
         exact one_canon
   obtain ⟨st', hfin, hinv⟩ := run_inv prog _ _ hprog H0 h
-  rw [bAnd_iff'] at hfin
+  rw [bAnd_iff] at hfin
   have hs := selK_spec sel 0 hfin.2
   intro j hj
   have hsj : sel.getD j 0 < nr := hsel _ (by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]; simp)

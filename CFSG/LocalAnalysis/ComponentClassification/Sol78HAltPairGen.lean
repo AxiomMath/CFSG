@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Thm13Aux
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78NoStrongEmb
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem le_normalizer_sup_of_commutator {L L' O : Subgroup X} (hc : ⁅L, L'⁆ 
     (hO : L' ≤ normalizer (O : Set X)) : L' ≤ normalizer ((L ⊔ O : Subgroup X) : Set X) := by
   intro x hx
   have hmap : (L ⊔ O).map (MulAut.conj x).toMonoidHom ≤ L ⊔ O := by
-    rw [Subgroup.map_sup, Sol76.map_conj_eq_of_mem_normalizer (hO hx)]
+    rw [Subgroup.map_sup, map_conj_eq_self (hO hx)]
     refine sup_le ?_ le_sup_right
     rintro _ ⟨l, hl, rfl⟩
     have h1 : l⁻¹ * x * l * x⁻¹ ∈ O := by
@@ -35,18 +36,11 @@ theorem le_normalizer_sup_of_commutator {L L' O : Subgroup X} (hc : ⁅L, L'⁆ 
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     rw [h2]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right h1)
   have heq : (L ⊔ O).map (MulAut.conj x).toMonoidHom = L ⊔ O :=
     Subgroup.eq_of_le_of_card_ge hmap
       (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj x).injective).symm)
   exact mem_normalizer_iff_map_conj_eq.mpr heq
-
-omit [Finite X] in
-theorem mem_normalizer_oddResidualIn {J : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (J : Set X)) :
-    g ∈ normalizer ((FooteLit.oddResidualIn J : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq, FooteLit.map_oddResidualIn _ (MulAut.conj g).injective,
-    mem_normalizer_iff_map_conj_eq.mp hg]
 
 omit [Finite X] in
 theorem comap_map_eq_self_of_injective' (M : Subgroup X) {K : Subgroup ↥M} :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NGBoot
 import CFSG.ClassicalInvolution.Q3.Q3TSetup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -58,7 +60,7 @@ theorem stage2_of_classTriple3_gen (hKG1 : LieLocallyTwoBalanced3) (hM11 : M11Lo
   exact stage2_of_exactTriple3_of_balance
     (componentClassificationOddCore_eq_bot_of_simple hS.nonabelian) hΩ.conjInvariant hIH hO
     T.exact T.ind T.mem₁ T.mem₂ T.mem₃ T.cls₁ T.cls₂ T.cls₃ (fun b _ hb1 => hnc b hb1)
-    (fun a _ ha1 => componentBalanceAt_of_localLieSystems3 ModelFacts.modelClauseZero m11Facts
+    (fun a _ ha1 => componentBalanceAt_of_localLieSystems3 ModelFacts.modelClauseZero MilestoneAssembly.m11Facts
       hKG1 hM11 hΩ hIH fun h => hnc a ha1 (h rfl))
     (hG G K z hS K₁ K₂ K₃ z₁ z₂ z₃ T)
 

@@ -10,6 +10,7 @@ import CFSG.ClassicalInvolution.Q3.TL4D1ML32B
 import CFSG.ClassicalInvolution.Q3.AE.Twins
 import CFSG.ClassicalInvolution.WeakCT.StandardPair
 import CFSG.ClassicalInvolution.WeakCT.TorusAgree
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -44,13 +45,6 @@ theorem A2System.map {G H : Type} [Group G] [Group H] {m : ℕ} {adj : Fin m →
       · exact Or.inr ⟨by dsimp only; rw [← h1]; simp only [Subgroup.map_map, MonoidHom.comp_assoc],
             by dsimp only; rw [← h2]; simp only [Subgroup.map_map, MonoidHom.comp_assoc]⟩
 
-private theorem linearBlockStandardPair_symm {X : Type} [Group X] {W U V : Subgroup X}
-    (h : LinearBlockStandardPair (ZMod 2) W U V) :
-    LinearBlockStandardPair (ZMod 2) W V U := by
-  obtain ⟨θ, c, hrange, hker, h | h⟩ := h
-  · exact ⟨θ, c, hrange, hker, Or.inr h⟩
-  · exact ⟨θ, c, hrange, hker, Or.inl h⟩
-
 theorem a2System_blockSL2 (n : ℕ) :
     A2System adjA (fun i : Fin n => (blockSL2 (ZMod 2) n i).range) ⊤ := by
   have w := weakCTSystem_standard (K := ZMod 2) n
@@ -72,7 +66,7 @@ theorem a2System_blockSL2 (n : ℕ) :
       have hp := w.pair j i h'
       rw [← w.join j i (by omega)] at hp
       refine ⟨(blockSL2 (ZMod 2) n i).range ⊔ (blockSL2 (ZMod 2) n j).range, ?_⟩
-      have hs := linearBlockStandardPair_symm hp
+      have hs := lbsp_symm hp
       rwa [sup_comm] at hs
 
 private theorem adjA_rev {n : ℕ} (i j : Fin n) : adjA i.rev j.rev ↔ adjA i j := by

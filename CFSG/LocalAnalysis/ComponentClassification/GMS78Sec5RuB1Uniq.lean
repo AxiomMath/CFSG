@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuB1Aut
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step17L2
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315SzR
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -16,21 +21,6 @@ variable {G : Type} [Group G] [Finite G] {L T : Subgroup G}
 
 namespace SzMinCounter
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_mem_centralizer (hZ : Odd (Nat.card (center L))) {a : G} (haL : a ∈ L)
-    (haK : a ∈ centralizer (L : Set G)) (ha2 : a * a = 1) : a = 1 := by
-  have hz : (⟨a, haL⟩ : L) ∈ center L := mem_center_iff.mpr fun l =>
-    Subtype.ext (mem_centralizer_iff.mp haK l l.2)
-  have hx2 : (⟨a, haL⟩ : L) ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using ha2)
-  have hodd : Odd (orderOf (⟨a, haL⟩ : L)) := hZ.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hz)
-  have h1 : orderOf (⟨a, haL⟩ : L) ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-  have h2 : orderOf (⟨a, haL⟩ : L) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h2)
-
 theorem le_oddCoreIn_of_le_normalizer_gmsV
     (hM : SzMinCounter G L 1) (h3 : Sec3 G L T) (hF : Foundation)
     (hZ : Odd (Nat.card (center L)))
@@ -42,7 +32,7 @@ theorem le_oddCoreIn_of_le_normalizer_gmsV
   set T₀ := T ⊓ K with hT₀def
   have hstd := hM.hyp.standard
   have hLp : commutator L = ⊤ := hstd.1.1
-  have hKt := AS76b.tightlyEmbedded_centralizer hstd
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK : normalizer (K : Set G) = normalizer (L : Set G) :=
     AS76b.normalizer_centralizer_eq hstd
   obtain ⟨eS⟩ := hM.nonempty_mulEquiv_sz
@@ -62,7 +52,7 @@ theorem le_oddCoreIn_of_le_normalizer_gmsV
     exact normalizer_eq_top_iff.mpr hn
   have hYN : Y ≤ normalizer (L : Set G) := by
     refine AS81.le_of_forall_inf_centralizer_le
-      (CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.isElementaryAbelian_of_sq_eq_one
+      (LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one
         hT₀el.2) (by rw [h4]; norm_num) hpY (hT₀V.trans hVY) ?_
     intro t ht ht1 y hy
     have hyt := (mem_inf.mp hy).2
@@ -71,9 +61,9 @@ theorem le_oddCoreIn_of_le_normalizer_gmsV
     have hev : Even (Nat.card (zpowers t)) := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hT₀el.2 t ht) ht1]
       exact even_two
-    refine AS76b.Lemma37.normalizer_le_of_le_of_even hKt hzK hev ?_
+    refine StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hKt hzK hev ?_
     have hc : Commute y t := mem_centralizer_singleton_iff.mp hyt
-    refine mem_normalizer_of_conj_mem_of_finite fun z hz => ?_
+    refine mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨k, rfl⟩ := hz
     refine ⟨k, ?_⟩
     simp only
@@ -87,7 +77,7 @@ theorem le_oddCoreIn_of_le_normalizer_gmsV
         omega
       exact Finite.one_lt_card_iff_nontrivial.mp h8
     refine AS81.le_of_forall_inf_centralizer_hyperplane_le
-      (CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.isElementaryAbelian_of_sq_eq_one
+      (LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one
         hVel.2) hVnt hpY hVY ?_
     intro B hBV hB2 y hy
     obtain ⟨hyY, hyB⟩ := mem_inf.mp hy
@@ -167,14 +157,14 @@ theorem exists_mem_normalizer_gmsV_not_mem
     have hAT : gmsA L T ≤ normalizer (T₀ : Set G) := fun a ha =>
       centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun t ht =>
         (mem_centralizer_iff.mp (mem_inf.mp ht).2 a (hAL ha)).symm)
-    obtain ⟨a, ha, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hAT hv
+    obtain ⟨a, ha, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hAT hv
     have haK : a ∈ K := by
       have := K.mul_mem hvK (K.inv_mem (mem_inf.mp ht).2)
       rwa [mul_inv_cancel_right] at this
     have ha2 : a * a = 1 := by
       have := hVel.2 a ((le_sup_left : gmsA L T ≤ gmsV L T) ha)
       rwa [pow_two] at this
-    rw [eq_one_of_mem_of_mem_centralizer hZ (hAL ha) haK ha2, one_mul]
+    rw [eq_one_of_mem_inf_centralizer hZ (hAL ha) haK ha2, one_mul]
     exact ht
   have hT₀Δ : T₀ ∈ gmsDelta L T := ⟨⟨1, rightConjugate_one _⟩, le_sup_right⟩
   obtain ⟨Q, hQΔ, hQne⟩ : ∃ Q ∈ gmsDelta L T, Q ≠ T₀ := by
@@ -212,7 +202,7 @@ theorem not_normal_normalizer_oddCoreIn
   have hgW := hM.normalizer_gmsV_le h3 hF hZ h4 hgV
   have hLN : L ≤ normalizer (AS76b.oddCoreIn (centralizer (L : Set G)) : Set G) := fun l hl =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun w hw =>
-      (mem_centralizer_iff.mp (AS76b.oddCoreIn_le _ hw) l hl).symm)
+      (mem_centralizer_iff.mp (Asc76X.oddCoreIn_le _ hw) l hl).symm)
   exact hgL ((normal_subgroupOf_iff_le_normalizer hLN).mp hn hgW)
 
 end SzMinCounter

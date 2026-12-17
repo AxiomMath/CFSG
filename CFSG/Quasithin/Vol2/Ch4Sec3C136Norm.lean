@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3NatMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_smul_of_commute (φ : (Fin 3 → F) →+ (Fin 3 → F))
       φ (Pi.single i b) = Pi.single i (b * φ (Pi.single j 1) j) := by
     intro i j hij b
     have h1 := h i j hij b (Pi.single j 1)
-    rw [transvection_mulVec, transvection_mulVec, map_add] at h1
+    rw [transvection_mulVec_hom, transvection_mulVec_hom, map_add] at h1
     have h2 := add_left_cancel h1
     simpa using h2
   set c := φ (Pi.single 0 1) 0 with hc

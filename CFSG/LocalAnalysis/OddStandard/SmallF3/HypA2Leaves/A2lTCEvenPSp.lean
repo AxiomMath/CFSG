@@ -120,7 +120,7 @@ theorem a2l_evenTCOuter_PSp (hO : LieOrderFormulasInput) :
   have hβ2 : MulAut.congr e α * MulAut.congr e α = 1 := by
     rw [← sq, ← hβ, pow_orderOf_eq_one]
   have hβo : MulAut.congr e α ∉ inner (StatedProj (StatedSp n K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   refine EvenTCConc.of_mulEquiv (fixedSubgroupCongrEquiv e α) ?_ hP
   have hE : MulAut.congr e α ∈ spSemilinearAutGroup n K →

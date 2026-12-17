@@ -146,18 +146,6 @@ theorem card_fix_eq_sixteen {V : Type} [CommGroup V] [Finite V] (hsq : ∀ v : V
       _ = 16 := by norm_num
   omega
 
-theorem card_fix_conj {V : Type} [Group V] (h α : MulAut V) :
-    Nat.card {v : V // (h * α * h⁻¹) v = v} = Nat.card {v : V // α v = v} := by
-  have key : ∀ v : V, (h * α * h⁻¹) v = v ↔ α (h⁻¹ v) = h⁻¹ v := by
-    intro v
-    rw [MulAut.mul_apply, MulAut.mul_apply]
-    constructor
-    · intro hv
-      exact h.injective (by rw [hv, MulAut.apply_inv_self])
-    · intro hv
-      rw [hv, MulAut.apply_inv_self]
-  exact Nat.card_congr (Equiv.subtypeEquiv (h⁻¹ : MulAut V).toEquiv key)
-
 theorem card_le_four_of_fix_four {X : Type} [Finite X] (hX : Nat.card X = 16) {R : Type}
     [Group R] [Finite R] (ρ : R →* Equiv.Perm X) (hsq : ∀ r : R, r * r = 1)
     (hfix : ∀ r : R, r ≠ 1 → Nat.card {x : X // ρ r x = x} = 4) : Nat.card R ≤ 4 := by

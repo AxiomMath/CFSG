@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3Good
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -167,7 +168,7 @@ theorem gammaAct_eq_top_five_nine_std (h : UnitaryFieldData p f F)
     (hp2 : p ≠ 2) (hq : p ^ f = 5 ∨ p ^ f = 9) {J : Type} [Group J]
     {θ : ↥(unitarySU p f F 3) →* J} (hθ : IsCover h θ) {A : Type} [Group A] [Finite A]
     (hA : IsRank23 A) (α : A →* MulAut J) (hα : ∀ a, DiagLift h θ (α a)) : gammaAct α = ⊤ := by
-  have h2 : (2 : F) ≠ 0 := GenLocU3Desc.two_ne_zero' h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hker : θ.ker ≤ Subgroup.center ↥(unitarySU p f F 3) := by
     rw [hθ.ker]; exact unitaryScalars_le_center h 3
   have hPerf : Group.IsPerfect ↥(unitarySU p f F 3) :=
@@ -275,7 +276,7 @@ theorem gammaAct_eq_top_of_std {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (
       (θ : ↥(unitarySU p f F 3) →* J), IsCover h θ → (∀ a, DiagLift h θ (α a)) → gammaAct α = ⊤) :
     gammaAct α = ⊤ := by
   classical
-  obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := GenLocU3.stated_PSU hJ
+  obtain ⟨hadm, F, _, _, hF, ⟨e₀⟩⟩ := T4.T4OutCore.stated_PSU hJ
   have hf : 1 ≤ f := hadm.2.1
   have hud : UnitaryFieldData p f F := ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩
@@ -300,7 +301,7 @@ theorem gammaAct_eq_top_of_std {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (
     have : w ∈ θ.ker := by rw [hθ.ker]; exact hw
     exact this
   have hinj : Function.Injective (MulAut.conj : J →* MulAut J) :=
-    GenLocBasic.conj_injective_of_center_trivial hZ
+    conj_injective_of_center_trivial hZ
   have hD : CFSG.IsElementaryAbelian 2 ↥α.range :=
     GenLocBasic.isEA_of_surjective hA.1 α.rangeRestrict α.rangeRestrict_surjective
   have hframe : ∃ C : GL (Fin 3) F,
@@ -329,7 +330,7 @@ theorem ne_two_of_pow {p f : ℕ} (hf : 1 ≤ f) (hq : p ^ f = 5 ∨ p ^ f = 7 �
 theorem genProp_psu3_five_nine {J : Type} [Group J] {p f : ℕ}
     (hq : p ^ f = 5 ∨ p ^ f = 9) (hJ : LieModel J .PSU 3 p f) : GenProp J := by
   intro A _ _ α hA
-  obtain ⟨hadm, -⟩ := GenLocU3.stated_PSU hJ
+  obtain ⟨hadm, -⟩ := T4.T4OutCore.stated_PSU hJ
   have hq' : p ^ f = 5 ∨ p ^ f = 7 ∨ p ^ f = 9 := by
     rcases hq with h | h
     · exact Or.inl h
@@ -354,7 +355,7 @@ theorem gammaAct_eq_top_seven_std (h : UnitaryFieldData p f F)
     (hθ : IsCover h θ) {A : Type} [Group A] [Finite A] (hA : IsRank23 A) (α : A →* MulAut J)
     (hα : ∀ a, DiagLift h θ (α a))
     (hexc : ∀ hsq : (∀ a : A, a * a = 1), Exc7 h θ α hsq → gammaAct α = ⊤) : gammaAct α = ⊤ := by
-  have h2 : (2 : F) ≠ 0 := GenLocU3Desc.two_ne_zero' h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hker : θ.ker ≤ Subgroup.center ↥(unitarySU p f F 3) := by
     rw [hθ.ker]; exact unitaryScalars_le_center h 3
   have hPerf : Group.IsPerfect ↥(unitarySU p f F 3) :=
@@ -406,7 +407,7 @@ theorem gammaAct_eq_top_seven_std (h : UnitaryFieldData p f F)
 theorem genProp_psu3_seven_of_exc {J : Type} [Group J] {p f : ℕ}
     (hq : p ^ f = 7) (hJ : LieModel J .PSU 3 p f) (hexc : Exc7Hyp J p f) : GenProp J := by
   intro A _ _ α hA
-  obtain ⟨hadm, -⟩ := GenLocU3.stated_PSU hJ
+  obtain ⟨hadm, -⟩ := T4.T4OutCore.stated_PSU hJ
   have hp2 : p ≠ 2 := ne_two_of_pow hadm.2.1 (Or.inr (Or.inl hq))
   have h3 : 3 ≤ p ^ f := by rw [hq]; norm_num
   exact gammaAct_eq_top_of_std hadm.1 hp2 h3 hJ α hA fun F _ _ _ _ h θ hθ hα =>

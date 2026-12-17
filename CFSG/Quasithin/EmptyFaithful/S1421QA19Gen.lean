@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3Structure316
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,19 +15,6 @@ namespace QA19
 
 variable {G : Type} [Group G]
 
-theorem exists_pow_eq_mul_pow {N : Subgroup G} {n t : G} (hn : n ∈ N)
-    (ht : t ∈ Subgroup.normalizer (N : Set G)) (j : ℕ) :
-    ∃ n' ∈ N, (n * t) ^ j = n' * t ^ j := by
-  induction j with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ j ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    have htj : t ^ j ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ ht j
-    refine ⟨n' * (t ^ j * n * (t ^ j)⁻¹),
-      N.mul_mem hn' ((Subgroup.mem_normalizer_iff.mp htj n).mp hn), ?_⟩
-    rw [pow_succ, h]
-    group
-
 theorem oTwoUpper_le_of_le_sup {H N T : Subgroup G} (hT : IsPGroup 2 T) (hTH : T ≤ H)
     (hNH : H ≤ Subgroup.normalizer (N : Set G)) (hH : H ≤ N ⊔ T) : oTwoUpper H ≤ N := by
   apply oTwoUpper_le_of_pow_mem
@@ -37,7 +25,7 @@ theorem oTwoUpper_le_of_le_sup {H N T : Subgroup G} (hT : IsPGroup 2 T) (hTH : T
   obtain ⟨n, hn, t, ht, rfl⟩ := hx'
   obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
   have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨n', hn', h⟩ := exists_pow_eq_mul_pow hn (hTN ht) (2 ^ k)
+  obtain ⟨n', hn', h⟩ := exists_pow_eq_mul hn (hTN ht) (2 ^ k)
   exact ⟨k, by rw [h, hk', mul_one]; exact hn'⟩
 
 theorem conj_mem_oPrimeResidualOf {p : ℕ} {K : Subgroup G} {g : G}

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPZWeylType
 public import CFSG.Monster.B.Geometry.InitialIsometryParabolic
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classification
 public import TauCeti.LinearAlgebra.RootSystem.Coxeter.DynkinType
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -189,9 +190,9 @@ theorem ggResLeviDatumCard_reverse_of_witness {G : Type} [Group G] {p : ℕ} [Fa
         rfl
   let CK' : Matrix (C' ⊕ A') (C' ⊕ A') ℤ := fun o o' => CL (e2 o) (e2 o')
   have hWMK' : GGIsWeylMatrix (ML.reindex e2.symm) :=
-    l05nBL_weyl_reindex hWML e2.symm
+    l05nTn_weyl_reindex hWML e2.symm
   have hCKK' : GGIntCartan (ML.reindex e2.symm) CK' :=
-    l05nBL_intCartan_reindex hCLL e2
+    l05nTA_intCartan_reindex hCLL e2
   have hlin' : ∀ o w, ggLin (p := p) ι ((fun o => φ (eT o)) o) w =
       w - ((fun o => α (eT o)) o) w • ((fun o => h (eT o)) o) := by
     intro o w
@@ -302,10 +303,10 @@ theorem ggResLeviDatumCard_reverse_of_witness {G : Type} [Group G] {p : ℕ} [Fa
     rw [← hrange, hsum]
   have hdel' : GGDeletedConnectedS MK S' := by
     intro x y
-    have h := l05nBL_rtg_map
+    have h := tenLinAux_reflTransGen_lift
       (r := fun u v : {i : Λ // i ∉ S} => u ≠ v ∧ ML.M u.1 v.1 ≠ 2)
       (p := fun u v : C' => u ≠ v ∧ MK.M u v ≠ 2)
-      (f := fun c : {i : Λ // i ∉ S} => eC.symm c)
+      (F := fun c : {i : Λ // i ∉ S} => eC.symm c)
       (fun u v huv => by
         refine ⟨?_, ?_⟩
         · intro hh; exact huv.1 (eC.symm.injective hh)
@@ -375,8 +376,8 @@ theorem ggResTwoNodeDatum_of_exact2_not_exact3_reverse {G : Type} [Group G]
   let e2C : ({i : Λ // i ∉ S} ⊕ Λa) ≃ (C2 ⊕ Λa) :=
     eC2.sumCongr (Equiv.refl Λa)
   let CK2 : Matrix (C2 ⊕ Λa) (C2 ⊕ Λa) ℤ := fun o o' => CK (e2C.symm o) (e2C.symm o')
-  have hWMK2 : GGIsWeylMatrix (MK.reindex e2C) := l05nBL_weyl_reindex hWMK e2C
-  have hCKK2 : GGIntCartan (MK.reindex e2C) CK2 := l05nBL_intCartan_reindex hCKK e2C.symm
+  have hWMK2 : GGIsWeylMatrix (MK.reindex e2C) := l05nTn_weyl_reindex hWMK e2C
+  have hCKK2 : GGIntCartan (MK.reindex e2C) CK2 := l05nTA_intCartan_reindex hCKK e2C.symm
   have hpairK2 : ∀ o o' : C2 ⊕ Λa,
       α (o.map Subtype.val id) (h (o'.map Subtype.val id)) = (CK2 o o' : ZMod p) := by
     intro o o'
@@ -392,10 +393,10 @@ theorem ggResTwoNodeDatum_of_exact2_not_exact3_reverse {G : Type} [Group G]
     exact hpairK (e2C.symm o) (e2C.symm o')
   have hdel2 : GGDeletedConnected2 ML b₁ b₂ := by
     intro i j
-    have h := l05nBL_rtg_map
+    have h := tenLinAux_reflTransGen_lift
       (r := fun u v : {i : Λ // i ∉ S} => u ≠ v ∧ ML.M u v ≠ 2)
       (p := fun u v : C2 => u ≠ v ∧ ML.M u.1 v.1 ≠ 2)
-      (f := fun c : {i : Λ // i ∉ S} => eC2 c)
+      (F := fun c : {i : Λ // i ∉ S} => eC2 c)
       (fun u v huv => by
         refine ⟨?_, ?_⟩
         · intro hh; exact huv.1 (eC2.injective hh)
@@ -496,49 +497,50 @@ theorem l05nBL_ggIsWeylMatrix_dynkinType_reindex {t : TauCeti.DynkinType} (ht : 
   | A n =>
       have hn : 1 ≤ n := by simpa [TauCeti.DynkinType.valid_A] using ht
       rw [TauCeti.DynkinType.coxeterMatrix_A]
-      exact l05nBL_weyl_reindex (Or.inl ⟨n, Equiv.refl (Fin n), hn, Or.inl rfl⟩) e
+      exact l05nTn_weyl_reindex (Or.inl ⟨n, Equiv.refl (Fin n), hn, Or.inl rfl⟩) e
   | B n =>
       have hn : 2 ≤ n := by simpa [TauCeti.DynkinType.valid_B] using ht
       rw [TauCeti.DynkinType.coxeterMatrix_B]
-      exact l05nBL_weyl_reindex (Or.inl ⟨n, Equiv.refl (Fin n), by omega, Or.inr (Or.inl ⟨hn, rfl⟩)⟩) e
+      exact l05nTn_weyl_reindex (Or.inl ⟨n, Equiv.refl (Fin n), by omega, Or.inr (Or.inl ⟨hn, rfl⟩)⟩) e
   | C n =>
       have hn : 3 ≤ n := by simpa [TauCeti.DynkinType.valid_C] using ht
       rw [TauCeti.DynkinType.coxeterMatrix_C]
-      exact l05nBL_weyl_reindex (Or.inl ⟨n, Equiv.refl (Fin n), by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩) e
+      exact l05nTn_weyl_reindex (Or.inl ⟨n, Equiv.refl (Fin n), by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩) e
   | D n =>
       have hn : 4 ≤ n := by simpa [TauCeti.DynkinType.valid_D] using ht
       have hD : (TauCeti.DynkinType.D n).coxeterMatrix =
-          ggCoxeterMatrixD (TauCeti.DynkinType.D n).rank := by
+          (ggCoxeterMatrixD (TauCeti.DynkinType.D n).rank).reindex Fin.revPerm := by
         ext i j
+        rw [CoxeterMatrix.reindex_apply, Fin.revPerm_symm, Fin.revPerm_apply, Fin.revPerm_apply]
         by_cases hij : i = j
         · subst hij
-          rw [ggCoxeterMatrixD_apply (TauCeti.DynkinType.D n).rank i i]
+          rw [ggCoxeterMatrixD_apply (TauCeti.DynkinType.D n).rank i.rev i.rev]
           rw [ite_eq_left rfl]
           exact CoxeterMatrix.diagonal (TauCeti.DynkinType.D n).coxeterMatrix i
         · rw [TauCeti.DynkinType.coxeterMatrix_D_apply n hij]
-          rw [ggCoxeterMatrixD_apply (TauCeti.DynkinType.D n).rank i j]
-          rw [ite_eq_right hij]
+          rw [ggCoxeterMatrixD_apply (TauCeti.DynkinType.D n).rank i.rev j.rev]
+          rw [ite_eq_right (Fin.rev_injective.ne hij), Fin.rev_rev, Fin.rev_rev]
           rfl
       have hnr : 4 ≤ (TauCeti.DynkinType.D n).rank := by simpa using hn
       rw [hD]
-      exact l05nBL_weyl_reindex
+      exact l05nTn_weyl_reindex (l05nTn_weyl_reindex
         (Or.inl ⟨(TauCeti.DynkinType.D n).rank, Equiv.refl _, by omega,
-          Or.inr (Or.inr ⟨hnr, rfl⟩)⟩) e
+          Or.inr (Or.inr ⟨hnr, rfl⟩)⟩) Fin.revPerm) e
   | E6 =>
       rw [TauCeti.DynkinType.coxeterMatrix_E6]
-      exact l05nBL_weyl_reindex (Or.inr (Or.inl ⟨Equiv.refl (Fin 6), rfl⟩)) e
+      exact l05nTn_weyl_reindex (Or.inr (Or.inl ⟨Equiv.refl (Fin 6), rfl⟩)) e
   | E7 =>
       rw [TauCeti.DynkinType.coxeterMatrix_E7]
-      exact l05nBL_weyl_reindex (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 7), rfl⟩))) e
+      exact l05nTn_weyl_reindex (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 7), rfl⟩))) e
   | E8 =>
       rw [TauCeti.DynkinType.coxeterMatrix_E8]
-      exact l05nBL_weyl_reindex (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), rfl⟩)))) e
+      exact l05nTn_weyl_reindex (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), rfl⟩)))) e
   | F4 =>
       rw [TauCeti.DynkinType.coxeterMatrix_F4]
-      exact l05nBL_weyl_reindex (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 4), rfl⟩))))) e
+      exact l05nTn_weyl_reindex (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 4), rfl⟩))))) e
   | G2 =>
       rw [TauCeti.DynkinType.coxeterMatrix_G2]
-      exact l05nBL_weyl_reindex (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Equiv.refl (Fin 2), rfl⟩))))) e
+      exact l05nTn_weyl_reindex (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Equiv.refl (Fin 2), rfl⟩))))) e
 
 noncomputable def l05nBL_parEquiv {ι : Type*} {M : CoxeterMatrix ι} {W : Type*} [Group W]
     (cs : CoxeterSystem M W) (J : Set ι) :
@@ -573,13 +575,13 @@ theorem l05nBL_ggIsWeylMatrix_parMatrix_of_deletedConnected {Λ : Type} [Fintype
   have hconn : (TauCeti.diagramGraph (CL.submatrix eT eT)).Connected := by
     have hpre : (TauCeti.diagramGraph (CL.submatrix eT eT)).Preconnected := by
       intro i j
-      have h := l05nBL_rtg_map (p := (TauCeti.diagramGraph (CL.submatrix eT eT)).Adj) id
+      have h := tenLinAux_reflTransGen_lift (p := (TauCeti.diagramGraph (CL.submatrix eT eT)).Adj) id
         (fun u v huv => by
           rw [TauCeti.IsFiniteType.diagramGraph_adj_iff hFTT]
           exact ⟨huv.1, by
             rw [Matrix.submatrix_apply]
             have huv' : (u : Λ) ≠ v := fun h => huv.1 (Subtype.ext h)
-            exact fun h0 => huv.2 ((l05nBL_cartan_eq_zero_iff hC huv').mp h0)⟩) (hdel i j)
+            exact fun h0 => huv.2 ((l05nTn_cartan_eq_zero_iff hC huv').mp h0)⟩) (hdel i j)
       simpa [SimpleGraph.reachable_iff_reflTransGen] using h
     exact (SimpleGraph.connected_iff _).2 ⟨hpre, hne⟩
   obtain ⟨t, ⟨ht, e, hA⟩, -⟩ := hFTT.existsUnique_dynkinType hconn
@@ -792,7 +794,7 @@ theorem not_ggResSideDatum_of_ggResLeviDatumCard_of_two_le
     have hAJbot : AJ = ⊥ := by
       rw [hclosJe'', hrange]
       exact Subgroup.closure_empty
-    obtain ⟨j⟩ := l05nBL_nonempty hWMJs
+    obtain ⟨j⟩ := ZS.weylMatrix_nonempty hWMJs
     have hsimple_ne : MJs.simple j ≠ 1 := by
       intro h
       have h2 : orderOf (MJs.simple j) = 2 := by
@@ -1025,7 +1027,7 @@ theorem GGDeletedConnectedS.of_reindex
       left_inv := fun i => by ext; simp
       right_inv := fun i => by ext; simp }
   intro i j
-  have hp := l05nBL_rtg_map
+  have hp := tenLinAux_reflTransGen_lift
     (r := fun u v : {i : Λ' // i ∉ S} =>
       u ≠ v ∧ (M.reindex e).M u v ≠ 2)
     (p := fun u v : {i : Λ // i ∉ T} => u ≠ v ∧ M.M u v ≠ 2)
@@ -1149,7 +1151,7 @@ theorem ggIntCartan_E6_coxeter_reindex {Λ : Type} {M : CoxeterMatrix Λ}
     simpa using he (e.symm i) (e.symm j)
   apply ggIntCartan_coxeter_eq hC
   rw [heq]
-  exact l05nBL_intCartan_reindex ggIntCartan_E₆ e.symm
+  exact l05nTA_intCartan_reindex ggIntCartan_E₆ e.symm
 
 theorem ggParabolic_E6_exact_two_actual_card
     {Λ H : Type} [DecidableEq Λ] [Group H] {M : CoxeterMatrix Λ}
@@ -1421,7 +1423,7 @@ theorem GGResLineJDatum_A3_of_GGResXDatumA
     rw [hpair (e i) (e j)]
     exact hCast i j
   have hLI : LinearIndependent (ZMod 3) h' := by
-    refine linearIndependent_of_det_ne_zero h' α' ?_
+    refine alg_linearIndependent_of_det_ne_zero h' α' ?_
     have hmat : (Matrix.of fun i j => α' i (h' j)) =
         (CartanMatrix.A 3).map (Int.castRingHom (ZMod 3)) := by
       ext i j

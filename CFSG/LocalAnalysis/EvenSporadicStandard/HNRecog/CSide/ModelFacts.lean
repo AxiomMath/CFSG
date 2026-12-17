@@ -17,7 +17,7 @@ namespace CFSG.EvenSporadicStandard.HNRecog.CSide
 open CFSG.EvenSporadicStandard.HNRecog.Fpf
 
 theorem cSideModel_sigma0 : CSideModel q0 sigma0 := by
-  have h : cSideModelProp := cSideModelProp_of_ok Certificates.certificate442021
+  have h : cSideModelProp := cSideModelProp_of_ok CertificateChecks.Batch442021.cSideModel_0
   exact ⟨cSideFixedZero_sigma0 h, cSideThreeBoth_sigma0 h, cSideInvol_sigma0 h,
     cSideOrbits_sigma0 h, cSideFiveBoth_sigma0 h, cSideOmega_sigma0 h⟩
 

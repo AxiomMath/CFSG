@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148VOmega6
 import CFSG.RankThree.PartTwo.Sec14.Ronan148VJ2Syl
 import CFSG.RankThree.PartTwo.Sec14.Ronan148VA5Inner
 import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -59,12 +62,12 @@ theorem exists_normalizer_conj_of_j2_factor {A L : Subgroup G} {c : G} (hS : Sec
   have hzα3 : zα ^ 3 = 1 := hAq3 _ hzαA
   have htα3 : tα ^ 3 = 1 := hAq3 _ htαA
   have hzα1 : zα ≠ 1 := fun h =>
-    hz1 (alpha148_injective hA3 hzA A.one_mem (h.trans alpha148_one'.symm))
+    hz1 (alpha148_injective hA3 hzA A.one_mem (h.trans Ronan148A.alpha148_one_eq.symm))
   have htzα : tα ∉ Subgroup.zpowers zα := by
     intro h
     apply htz
-    rcases inner_a5_mem_zpowers hzα3 h with h1 | h1 | h1
-    · rw [alpha148_injective hA3 htA A.one_mem (h1.trans alpha148_one'.symm)]
+    rcases eq_one_or_self_or_inv hzα3 h with h1 | h1 | h1
+    · rw [alpha148_injective hA3 htA A.one_mem (h1.trans Ronan148A.alpha148_one_eq.symm)]
       exact one_mem _
     · rw [alpha148_injective hA3 htA hzA h1]
       exact Subgroup.mem_zpowers z
@@ -91,7 +94,7 @@ theorem exists_normalizer_conj_of_j2_factor {A L : Subgroup G} {c : G} (hS : Sec
   have hAPeq : img148 A Y A ⊓ P = Subgroup.zpowers zα ⊔ Subgroup.zpowers tα :=
     (Subgroup.eq_of_le_of_card_ge hsub (by rw [h9]; exact hle9)).symm
   have h27' : 27 ∣ Nat.card (Subgroup.centralizer ({⟨zα, hzP⟩} : Set ↥P)) := by
-    rw [card_centralizer_subtype_eq]
+    rw [card_centralizer_singleton]
     exact h27
   have hcnd : (⟨tα, htP⟩ : ↥P) ∉ Subgroup.zpowers (⟨zα, hzP⟩ : ↥P) := by
     intro h
@@ -144,7 +147,7 @@ theorem exists_normalizer_conj_of_j2_factor {A L : Subgroup G} {c : G} (hS : Sec
     simpa [MulAut.conj_apply] using hle ha
   have hyN : (y : ↥(Y ⊔ A) ⧸ ker148 A Y) ∈
       Subgroup.normalizer (img148 A Y A : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    Item148HJ.mem_normalizer_of_conj_mem hyA
+    mem_normalizer_of_forall hyA
   obtain ⟨w, hwN, hwy⟩ := exists_normalizer_lift148 hAp hyN
   have hwA : ∀ a ∈ A, (w : G) * a * (w : G)⁻¹ ∈ A := fun a ha =>
     (Subgroup.mem_normalizer_iff.mp hwN a).mp ha
@@ -188,12 +191,12 @@ theorem dvd_card_centralizer_of_normalizer_le {A L : Subgroup G} {c : G}
   have hδα3 : δα ^ 3 = 1 := hAq3 _ hδαA
   have huα3 : uα ^ 3 = 1 := hAq3 _ huαA
   have hδα1 : δα ≠ 1 := fun h =>
-    hδ1 (alpha148_injective hA3 hδA A.one_mem (h.trans alpha148_one'.symm))
+    hδ1 (alpha148_injective hA3 hδA A.one_mem (h.trans Ronan148A.alpha148_one_eq.symm))
   have huδα : uα ∉ Subgroup.zpowers δα := by
     intro h
     apply huδ
-    rcases inner_a5_mem_zpowers hδα3 h with h1 | h1 | h1
-    · rw [alpha148_injective hA3 huA A.one_mem (h1.trans alpha148_one'.symm)]
+    rcases eq_one_or_self_or_inv hδα3 h with h1 | h1 | h1
+    · rw [alpha148_injective hA3 huA A.one_mem (h1.trans Ronan148A.alpha148_one_eq.symm)]
       exact one_mem _
     · rw [alpha148_injective hA3 huA hδA h1]
       exact Subgroup.mem_zpowers δ
@@ -286,7 +289,7 @@ theorem dvd_card_centralizer_of_normalizer_le {A L : Subgroup G} {c : G}
   have hz'α : alpha148 A Y z' hz'A = zq := (alpha148_eq_mk' hz'A).trans hz'eq
   have hzq1 : zq ≠ 1 := fun h => hz1 (Subtype.ext h)
   have h27q : 27 ∣ Nat.card ↥(P ⊓ Subgroup.centralizer {zq}) := by
-    rw [← card_centralizer_subtype_eq z]
+    rw [← card_centralizer_singleton z]
     exact h27z
   by_cases hzd : δα ∈ Subgroup.zpowers zq
   ·
@@ -298,7 +301,7 @@ theorem dvd_card_centralizer_of_normalizer_le {A L : Subgroup G} {c : G}
   · exfalso
     have hz'1 : z' ≠ 1 := by
       rintro rfl
-      exact hzq1 (hz'α.symm.trans alpha148_one')
+      exact hzq1 (hz'α.symm.trans Ronan148A.alpha148_one_eq)
     have hδz' : δ ∉ Subgroup.zpowers z' := fun h =>
       hzd (alpha148_mem_of_mem_zpowers (P := Subgroup.zpowers zq) hA3 hz'A hδA h
         (by rw [hz'α]; exact Subgroup.mem_zpowers zq))

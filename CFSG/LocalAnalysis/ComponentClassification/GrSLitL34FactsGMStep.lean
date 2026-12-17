@@ -28,14 +28,14 @@ theorem step_of_gsWeakCorr (hS : SchreierFor Blueprint.Catalog)
   rcases gsWeakCorr_type_dichotomy hS hK h hbZ with he | ⟨hMa, hTM, hTp, hlt, ⟨e⟩⟩
   · obtain ⟨e⟩ := he
     refine ⟨⟨e⟩, le_antisymm ?_ ?_⟩
-    · exact index_le (UnbalancedCorr.commutator_eq_of_isPComponent hMb hM)
-        (LieType.CurtisTits.lieModel_of_mulEquiv e htype)
+    · exact index_le (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMb hM)
+        (Blueprint.LieModel.of_mulEquiv e htype)
     · rw [← hidx, ← hTL]
       exact hidxle
   · exfalso
     have hbtop : centralizer ({b} : Set G) ≠ ⊤ := fun htop =>
       hbZ (mem_center_iff.mpr fun g => mem_centralizer_singleton_iff.mp (htop ▸ mem_top g))
     exact false_of_proper_fixed_index hCT hPFS hK ha hbtop hMb hM hMa hTM hTp hlt
-      (LieType.CurtisTits.lieModel_of_mulEquiv e htype) (hTL.trans hidx)
+      (Blueprint.LieModel.of_mulEquiv e htype) (hTL.trans hidx)
 
 end CFSG.ComponentClassification.GrSLit.L34GM

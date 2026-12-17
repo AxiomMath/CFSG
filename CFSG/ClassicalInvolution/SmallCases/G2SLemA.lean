@@ -16,19 +16,6 @@ open CFSG.Open (classicalInvolutionOddCore)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-theorem mem_oddCoreOf_of_mk_eq {Ω : Set (Subgroup G)} {x : G} {u v : G} (hu : u ∈ locLayer Ω x)
-    (hv : v ∈ locLayer Ω x)
-    (h : QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨u, hu⟩ =
-      QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨v, hv⟩) :
-    u * v⁻¹ ∈ Asc77.oddCoreOf (locLayer Ω x) := by
-  have h1 := QuotientGroup.eq_iff_div_mem.mp h
-  have hm : u * v⁻¹ ∈ locLayer Ω x := Subgroup.mul_mem _ hu (Subgroup.inv_mem _ hv)
-  refine Asc77.mem_oddCoreOf_iff.mpr ⟨hm, ?_⟩
-  have e : (⟨u * v⁻¹, hm⟩ : ↥(locLayer Ω x)) = ⟨u, hu⟩ / ⟨v, hv⟩ :=
-    Subtype.ext (by simp [div_eq_mul_inv])
-  rw [e]
-  exact h1
-
 namespace Ctx
 
 variable {Ω : Set (Subgroup G)} {L : Subgroup G} {w : G}

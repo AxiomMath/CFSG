@@ -1,18 +1,14 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Base
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
 namespace CFSG.KS.SporSch.HNXP
 
 open CFSG.KC.Enum CFSG.KC.LL CFSG.KC.LL.HNX
-
-theorem core_brecN_true (e t : Nat) : Bool.rec (motive := fun _ => Nat) e t true = t := rfl
-theorem core_brecN_false (e t : Nat) : Bool.rec (motive := fun _ => Nat) e t false = e := rfl
-
-theorem core_shr (x k : Nat) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-theorem core_shl (x k : Nat) : Nat.shiftLeft x k = x * 2 ^ k := Nat.shiftLeft_eq x k
 
 theorem core_edgeV_eq (T : Nat → Nat) (n MS y pos t : Nat) :
     edgeV T 464 n MS y pos t =
@@ -22,7 +18,7 @@ theorem core_edgeV_eq (T : Nat → Nat) (n MS y pos t : Nat) :
           (Nat.beq y (spread MS (xv T t)) && Nat.ble (pp T t) pos))
         (Nat.blt t n) := by
   unfold edgeV
-  simp only [loopStrictN_eq]
+  simp only [Ord.strictN_eqO]
   rfl
 
 theorem core_edgeV_lt {T : Nat → Nat} {n MS y pos t : Nat}
@@ -89,7 +85,7 @@ theorem core_step_eq (T : Nat → Nat) (n MS YA YB b r st : Nat) (hr : r < 64) :
                 (qv T 1 (64 * b + r))) 1048576)))
         (Nat.blt (Nat.shiftRight st 24) 1048576) := by
   unfold coreStep
-  simp only [loopStrictN_eq]
+  simp only [Ord.strictN_eqO]
   rw [core_rec T b r hr]
   rfl
 
@@ -102,7 +98,7 @@ theorem core_pp_lt (T : Nat → Nat) (i : Nat) : pp T i < 2 ^ 24 := by
 
 theorem core_shr_st (Q S : Nat) (hQ : Q < 2 ^ 24) :
     Nat.shiftRight (Q + 2 ^ 24 * S) 24 = S := by
-  rw [core_shr, Nat.add_mul_div_left _ _ (Nat.two_pow_pos 24), Nat.div_eq_of_lt hQ, Nat.zero_add]
+  rw [sh_div, Nat.add_mul_div_left _ _ (Nat.two_pow_pos 24), Nat.div_eq_of_lt hQ, Nat.zero_add]
 
 theorem core_low_st (Q S : Nat) (hQ : Q < 2 ^ 24) : fldW (Q + 2 ^ 24 * S) 0 24 = Q := by
   rw [fldW_eq, Nat.pow_zero, Nat.div_one, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hQ]
@@ -145,8 +141,8 @@ theorem core_unfold (T : Nat → Nat) (n MS CM3 M GA GB b c : Nat) :
       Nat.shiftRight (core_F T n MS (mulC CM3 (leafA (T b) 464 c M) GA)
         (mulC CM3 (leafA (T b) 464 c M) GB) b c) 24 := by
   unfold coreLeaf
-  simp only [loopStrictN_eq]
-  have h6 : Nat.shiftLeft b 6 = 64 * b := by rw [core_shl]; omega
+  simp only [Ord.strictN_eqO]
+  have h6 : Nat.shiftLeft b 6 = 64 * b := by rw [k7_shl]; omega
   rw [h6]
   rfl
 
@@ -165,7 +161,7 @@ theorem core_absorb (T : Nat → Nat) (n MS YA YB b m : Nat) (hm : m < 64)
   have hb : Nat.blt (Nat.shiftRight (core_F T n MS YA YB b m) 24) 1048576 = false := by
     cases h4 : Nat.blt (Nat.shiftRight (core_F T n MS YA YB b m) 24) 1048576
     · rfl
-    · rw [Nat.blt_eq, core_shr] at h4; omega
+    · rw [Nat.blt_eq, sh_div] at h4; omega
   rw [hb]
 
 theorem core_record {T : Nat → Nat} {n MS YA YB b m : Nat}
@@ -198,13 +194,13 @@ theorem core_good_step (T : Nat → Nat) (n MS YA YB b m : Nat) (hm : m < 64)
     have hb : Nat.blt S 1048576 = true := Nat.blt_eq.mpr hSl
     simp only [hb]
     cases hP : posOK (64 * b + m) (pp T (64 * b + m)) (core_Q T (64 * b + m))
-    · left; simp only [Bool.false_and, core_shl]; omega
+    · left; simp only [Bool.false_and, k7_shl]; omega
     cases he0 : Nat.blt (edgeV T 464 n MS (fldW YA (1729 * m) 1729) (2 * (64 * b + m) + 1)
         (qv T 0 (64 * b + m))) 1048576
-    · left; simp only [Bool.false_and, Bool.and_false, core_shl]; omega
+    · left; simp only [Bool.false_and, Bool.and_false, k7_shl]; omega
     cases he1 : Nat.blt (edgeV T 464 n MS (fldW YB (1729 * m) 1729) (2 * (64 * b + m) + 2)
         (qv T 1 (64 * b + m))) 1048576
-    · left; simp only [Bool.and_false, core_shl]; omega
+    · left; simp only [Bool.and_false, k7_shl]; omega
     right
     simp only [Bool.and_true]
     have r0 := Nat.blt_eq.mp he0
@@ -212,7 +208,7 @@ theorem core_good_step (T : Nat → Nat) (n MS YA YB b m : Nat) (hm : m < 64)
     have hR := core_record hP r0 r1
     refine ⟨?_, fun r hr => ?_⟩
     · rw [core_edgeV_val (core_edgeV_lt r0), core_edgeV_val (core_edgeV_lt r1),
-        Finset.sum_range_succ, hS, core_shl]
+        Finset.sum_range_succ, hS, k7_shl]
       have hq : core_Q T (64 * b + (m + 1)) = pp T (64 * b + m) := by
         unfold core_Q; rw [ite_eq_right (by omega)]; rfl
       rw [hq]
@@ -250,7 +246,7 @@ theorem coreLeaf_sound {T : Nat → Nat} {n MS CM3 M GA GB b c : Nat} (hc : c �
         ∑ r ∈ Finset.range c,
           ((if pp T (qv T 0 (64 * b + r)) = 2 * (64 * b + r) + 1 then 1 else 0) +
             (if pp T (qv T 1 (64 * b + r)) = 2 * (64 * b + r) + 2 then 1 else 0)) := by
-  rw [core_unfold, core_shr] at h ⊢
+  rw [core_unfold, sh_div] at h ⊢
   rcases core_inv T n MS (mulC CM3 (leafA (T b) 464 c M) GA)
       (mulC CM3 (leafA (T b) 464 c M) GB) b c hc with h' | ⟨hF, hR⟩
   · omega
@@ -258,16 +254,6 @@ theorem coreLeaf_sound {T : Nat → Nat} {n MS CM3 M GA GB b c : Nat} (hc : c �
     rw [hF, Nat.add_mul_div_left _ _ (Nat.two_pow_pos 24),
       Nat.div_eq_of_lt (core_Q_lt T _), Nat.zero_add]
     rfl
-
-theorem coreLeaf_sound' {T : Nat → Nat} {n MS CM3 M GA GB b c : Nat} (hc : c ≤ 64)
-    (h : coreLeaf T 464 n MS CM3 M GA GB b c < 1048576) :
-    (∀ r < c, CoreRec T n MS (mulC CM3 (leafA (T b) 464 c M) GA)
-        (mulC CM3 (leafA (T b) 464 c M) GB) (64 * b + r) r) ∧
-      coreLeaf T 464 n MS CM3 M GA GB b c =
-        ∑ r ∈ Finset.range c,
-          ((if pp T (qv T 0 (64 * b + r)) = 2 * (64 * b + r) + 1 then 1 else 0) +
-            (if pp T (qv T 1 (64 * b + r)) = 2 * (64 * b + r) + 2 then 1 else 0)) :=
-  coreLeaf_sound hc h
 
 end CFSG.KS.SporSch.HNXP
 

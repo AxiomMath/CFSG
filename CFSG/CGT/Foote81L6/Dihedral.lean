@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -10,22 +11,9 @@ open DihedralGroup
 
 def zc (a : ℕ) : DihedralGroup (2 ^ a) := r ((2 ^ (a - 1) : ℕ) : ZMod (2 ^ a))
 
-theorem two_pow_add_self (b : ℕ) :
-    ((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) + ((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) = 0 := by
-  rw [← Nat.cast_add, show 2 ^ b + 2 ^ b = 2 ^ (b + 1) by ring, ZMod.natCast_self]
-
 theorem two_pow_neg (b : ℕ) :
     -((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) = ((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) :=
   neg_eq_of_add_eq_zero_left (two_pow_add_self b)
-
-theorem two_ne_zero_zmod {a : ℕ} (ha : 2 ≤ a) : (2 : ZMod (2 ^ a)) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : ZMod (2 ^ a)) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have hle := Nat.le_of_dvd (by norm_num) h2
-  have h4 : 2 ^ 2 ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) ha
-  norm_num at h4
-  omega
 
 theorem eq_zero_or_half {b : ℕ} {k : ZMod (2 ^ (b + 1))} (h : k + k = 0) :
     k = 0 ∨ k = ((2 ^ b : ℕ) : ZMod (2 ^ (b + 1))) := by
@@ -132,7 +120,7 @@ theorem eq_one_or_zc_of_comm {a : ℕ} (ha : 2 ≤ a) {c : DihedralGroup (2 ^ a)
     have h1 := hc (r 1)
     rw [r_mul_sr, sr_mul_r] at h1
     simp only [DihedralGroup.sr.injEq] at h1
-    apply two_ne_zero_zmod ha
+    apply two_ne_zero_zmod_pow ha
     have e2 : (2 : ZMod (2 ^ (b + 1))) = (k + 1) - (k - 1) := by ring
     rw [e2, ← h1, sub_self]
   | r k =>
@@ -193,7 +181,7 @@ theorem comm_sr_r_ne_one {a : ℕ} (ha : 2 ≤ a) :
   rw [comm_sr_r_eq, one_def]
   intro h
   rw [DihedralGroup.r.injEq] at h
-  exact two_ne_zero_zmod ha h
+  exact two_ne_zero_zmod_pow ha h
 
 theorem comm_sr_r_pow {a : ℕ} (ha : 2 ≤ a) :
     ((sr 0 : DihedralGroup (2 ^ a))⁻¹ * (r 1)⁻¹ * sr 0 * r 1) ^ (2 ^ (a - 2)) = zc a := by
@@ -221,7 +209,7 @@ theorem zc_mem_of_normal {a : ℕ} (ha : 2 ≤ a) (K : Subgroup (DihedralGroup (
       congr 1
       ring
     rw [hcomm] at hprod
-    exact zc_mem_of_rot (by omega) K hprod (neg_ne_zero.mpr (two_ne_zero_zmod ha))
+    exact zc_mem_of_rot (by omega) K hprod (neg_ne_zero.mpr (two_ne_zero_zmod_pow ha))
 
 theorem not_comm_of_two_le {a : ℕ} (ha : 2 ≤ a) :
     ∃ g h : DihedralGroup (2 ^ a), g * h ≠ h * g := by
@@ -229,8 +217,18 @@ theorem not_comm_of_two_le {a : ℕ} (ha : 2 ≤ a) :
   intro h
   rw [sr_mul_r, r_mul_sr] at h
   simp only [DihedralGroup.sr.injEq] at h
-  apply two_ne_zero_zmod ha
+  apply two_ne_zero_zmod_pow ha
   have e : (2 : ZMod (2 ^ a)) = (0 + 1) - (0 - 1) := by ring
   rw [e, h, sub_self]
 
 end CFSG.CGT.Foote81L6
+
+end
+
+namespace CFSG.CGT.Foote81L6.Bridge
+open DihedralGroup
+
+public theorem zc_eq {a : ℕ} (ha : 1 ≤ a) : zc a = r ((2 ^ (a - 1) : ℕ) : ZMod (2 ^ a)) := by
+  rw [← rho_pow ha, r_one_pow]
+
+end CFSG.CGT.Foote81L6.Bridge

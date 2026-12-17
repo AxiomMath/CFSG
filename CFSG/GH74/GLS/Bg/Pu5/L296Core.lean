@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Bg.Pu5.L296Basic
 public import CFSG.GH74.GLS.Bg.Pu5.L295C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +25,7 @@ theorem claimM_core (h295 : L295) (h293 : L293) (h2A7 : II4_2A7) (h44 : II4_44)
       ∃ n : ℕ, t' = (v * u * v⁻¹ * u⁻¹) ^ n := by
   have hG : IsKProperSimple G := h.cfg.simple
   have hz2 : orderOf z = 2 := h.cfg.hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hzU : z ∈ U := h.hzU
   obtain ⟨ha, hb, hc⟩ := h295 G z t S h.cfg K h.hK U h.hU h.hUle h.hzU h.hzi
   have hLn : U ≤ normalizer (L : Set G) := ha L hL
@@ -52,7 +54,7 @@ theorem claimM_core (h295 : L295) (h293 : L293) (h2A7 : II4_2A7) (h44 : II4_44)
       phi L y (hLn hy) * phi L y (hLn hy) = 1 ∧ phi L y (hLn hy) ≠ 1 ∧
         ¬ IsFAutomorphism (Hat L) (phi L y (hLn hy)) := by
     intro y hy hy2
-    exact ⟨phi_mul_self L (hLn hy) (mul_self_eq_one_of_orderOf_eq_two hy2),
+    exact ⟨phi_mul_self L (hLn hy) (mul_self_of_orderOf_eq_two hy2),
       fun h1 => hbad y hy hy2 ((phi_eq_one_iff L (hLn hy)).1 h1),
       fun hf => hb L hL y hy hy2 ⟨hLn hy, hf⟩⟩
   obtain ⟨hφz2, hφz1, hφzf⟩ := hphi z hzU hz2
@@ -80,7 +82,7 @@ theorem claimM_core (h295 : L295) (h293 : L293) (h2A7 : II4_2A7) (h44 : II4_44)
     ii4_43f h2A7 hO (phi L u huN) (phi L z hzN) hφu2 hφz2 hcomm hφu1 hφz1 hne hφuf hφzf hzin
   obtain ⟨v₀, hv₀L, hv₀z, hv₀w⟩ :=
     Stage1.Thm2.Recip.BalanceSolv.exists_centralizer_lift_of_phi_fixed L hz2 hzN hwz
-  obtain ⟨m, hm, hmP⟩ := exists_odd_pow_isPGroup v₀
+  obtain ⟨m, hm, hmP⟩ := ksm_two_part v₀
   have hvL : v₀ ^ m ∈ L := pow_mem hv₀L m
   have hvz : z * v₀ ^ m = v₀ ^ m * z := ((show Commute z v₀ from hv₀z).pow_right m).eq
   have hvw : hatMk L ⟨v₀ ^ m, hvL⟩ = w ^ m := by

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128Br
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Shape
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,9 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint CFSG.EvenSporadicStandard.SolomonRed
 
 variable {Y : Type} [Group Y] {τ : Y}
-
-private theorem z2a5_oTwoRes_le (H : Subgroup Y) : oTwoRes H ≤ H :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
 
 private theorem z2a5_le_normalizer_oTwoRes (H : Subgroup Y) :
     H ≤ normalizer (oTwoRes H : Set Y) := by
@@ -55,7 +56,7 @@ theorem z2a5_mem_cent (_h : Z2A5Hyp Y τ) :
     τ ∈ centralizer (oTwoRes (centralizer ({τ} : Set Y)) : Set Y) := by
   rw [mem_centralizer_iff]
   intro x hx
-  exact mem_centralizer_singleton_iff.1 (z2a5_oTwoRes_le _ hx)
+  exact mem_centralizer_singleton_iff.1 (PspFrame.oTwoRes_le _ hx)
 
 theorem z2a5_cent_le_norm (_h : Z2A5Hyp Y τ) :
     centralizer ({τ} : Set Y) ≤ normalizer (oTwoRes (centralizer ({τ} : Set Y)) : Set Y) :=
@@ -66,7 +67,7 @@ private theorem z2a5_tau_not_mem_range (h : Z2A5Hyp Y τ)
     τ ∉ (embA e).range := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rintro ⟨a, ha⟩
-  apply zz_fst_ne sec128_A5_noncomm (z2a5_ne_one h) e
+  apply zz_fst_ne RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian (z2a5_ne_one h) e
   have h1 : e.symm (1, a) = zz τ := Subtype.ext ha
   rw [← h1, MulEquiv.apply_symm_apply]
 
@@ -75,7 +76,7 @@ private theorem z2a5_cases_range (h : Z2A5Hyp Y τ)
     {d : Y} (hd : d ∈ centralizer ({τ} : Set Y)) :
     d ∈ (embA e).range ∨ ∃ x ∈ (embA e).range, d = τ * x := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases mem_range_or_mul sec128_A5_noncomm (z2a5_ne_one h) e hd with h1 | h1
+  rcases mem_range_or_mul RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian (z2a5_ne_one h) e hd with h1 | h1
   · exact Or.inl h1
   · refine Or.inr ⟨d * τ, h1, ?_⟩
     have hc : d * τ = τ * d := mem_centralizer_singleton_iff.1 hd
@@ -106,11 +107,11 @@ theorem z2a5_cent_cent (h : Z2A5Hyp Y τ) {d : Y} (hd : d ∈ centralizer ({τ} 
   obtain ⟨e⟩ := h.2.1
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rw [z2a5_oTwoRes_eq h e] at hdX
-  have hz1 := zz_snd sec128_A5_noncomm e
-  have hz2 := zz_fst_ne sec128_A5_noncomm (z2a5_ne_one h) e
+  have hz1 := zz_snd RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian e
+  have hz2 := zz_fst_ne RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian (z2a5_ne_one h) e
   set dd : ↥(centralizer ({τ} : Set Y)) := ⟨d, hd⟩ with hdd
   have hd1 : (e dd).2 = 1 := by
-    refine eq_one_of_central_of_simple sec128_A5_noncomm fun a => ?_
+    refine GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian fun a => ?_
     have h1 : d * embA e a = embA e a * d := hdX _ ⟨a, rfl⟩
     have h2 : dd * e.symm (1, a) = e.symm (1, a) * dd := Subtype.ext h1
     have h3 := congrArg e h2
@@ -122,7 +123,7 @@ theorem z2a5_cent_cent (h : Z2A5Hyp Y τ) {d : Y} (hd : d ∈ centralizer ({τ} 
     have h4 : dd = 1 := e.injective (by rw [h3, map_one])
     exact congrArg Subtype.val h4
   · right
-    have h3 : e dd = e (zz τ) := Prod.ext (z2_eq_of_ne_one hg hz2) (by rw [hd1, hz1])
+    have h3 : e dd = e (zz τ) := Prod.ext (eq_of_ne_one_multiplicative hg hz2) (by rw [hd1, hz1])
     exact congrArg Subtype.val (e.injective h3)
 
 theorem z2a5_exists_inv (h : Z2A5Hyp Y τ) :

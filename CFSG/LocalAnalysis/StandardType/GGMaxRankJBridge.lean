@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 import CFSG.GroupTheory.IsComponentOfMap
 import CFSG.LocalAnalysis.GLTheoremA.CatB.CfgILift
 import CFSG.LocalAnalysis.StandardType.GGF4NbrAutReflKGReduce
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -19,12 +20,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma pjb_isComponentOf_subgroupOf {G : Type} [Group G] {L H K : Subgroup G}
-    (hHL : H ≤ L) (h : CFSG.Open.IsComponentOf H K) :
-    CFSG.Open.IsComponentOf (H.subgroupOf L) (K.subgroupOf L) :=
-  ⟨Subgroup.comap_mono h.1, h.2.1.comap L.subtype,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hHL) h.2.2⟩
 
 private lemma pjb_isElemAbelian_subgroupOf {G : Type} [Group G] {p : ℕ} {H K : Subgroup G}
     (_hHK : H ≤ K) (h : IsElemAbelian p H) : IsElemAbelian p (H.subgroupOf K) := by
@@ -35,7 +30,7 @@ private lemma pjb_isElemAbelian_subgroupOf {G : Type} [Group G] {p : ℕ} {H K :
   · intro x hx
     exact Subtype.ext (h.2 (x : G) hx)
 
-private theorem pjb_ggMaxRankJReflection_side
+public theorem pjb_ggMaxRankJReflection_side
     (hLab : GGLabelRigidInput) (hCore : GGMaxRankE8Core)
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs X J : Subgroup G}
     (hBstar : GGBstar p B Bs) (hinn : GGInnerDiagOn Bs X) (hJX : J ≤ X)
@@ -130,7 +125,7 @@ private theorem pjb_ggMaxRankJReflection_side
       ((X ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf X) := hKz ▸ hcomp_sub
   have hcomp_map : CFSG.Open.IsComponentOf ((J.subgroupOf X).map θ.toMonoidHom)
       (((X ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf X).map θ.toMonoidHom) :=
-    CFSG.isComponentOf_map_mulEquiv θ hcomp_sub_a
+    LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map θ hcomp_sub_a
   have hcentralizer_eq :
       (((X ⊓ Subgroup.centralizer ({a} : Set G)).subgroupOf X).map θ.toMonoidHom) =
         Subgroup.centralizer ({s} : Set (adjointGroup .E8 Kf)) := by
@@ -222,7 +217,7 @@ private theorem pjb_ggMaxRankJReflection_side
   have hrefl_A : GGIsReflection p
       ((e.symm (eJ_E ((CoxeterMatrix.A 8).simple i)) : ↥(ggAutomizer J (Bs ⊓ X))) :
         MulAut ↥(Bs ⊓ X)) :=
-    (F4AutRefl.ggIsReflection_congr_iff eA _).mp hcongr
+    (ggIsReflection_congr_iff eA _).mp hcongr
   have hrefl_B : GGIsReflection p
       ((e'.symm (e.symm (eJ_E ((CoxeterMatrix.A 8).simple i))) : ↥(ggAutomizer J Bs)) :
         MulAut ↥Bs) :=
@@ -241,18 +236,6 @@ theorem ggMaxRankJReflectionInputTyped_of_core
   have hJL : J ≤ L := (hH.1.2.2).1.2.2.2.2.2.1.1.trans inf_le_left
   exact pjb_ggMaxRankJReflection_side (X := L) (J := J) hLab hCore
     hH.1.2.1 hH.2.2.1.1 hJL hrL hDL (ggMaxRank_witness hH hLab hrL)
-
-theorem ggMaxRankJReflection_side_of_core
-    (hLab : GGLabelRigidInput) (hCore : GGMaxRankE8Core)
-    {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs X J : Subgroup G}
-    (hBstar : GGBstar p B Bs) (hinn : GGInnerDiagOn Bs X) (hJX : J ≤ X)
-    (hrow : GGResRowAt ggRowMaxRank p J X) (hD : GGResE8SeparatedDatum p Bs X)
-    (hw : ∃ z ∈ Bs, z ∉ Subgroup.centralizer (X : Set G) ∧
-      IsComponentOf J (X ⊓ Subgroup.centralizer ({z} : Set G))) :
-    ∃ eJ : (CoxeterMatrix.A 8).Group ≃* ↥(ggAutomizer J Bs),
-      ∀ i, GGIsReflection p
-        ((eJ ((CoxeterMatrix.A 8).simple i) : ↥(ggAutomizer J Bs)) : MulAut ↥Bs) :=
-  pjb_ggMaxRankJReflection_side (X := X) (J := J) hLab hCore hBstar hinn hJX hrow hD hw
 
 end CFSG.StandardType
 

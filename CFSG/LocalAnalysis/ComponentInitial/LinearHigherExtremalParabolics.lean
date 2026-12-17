@@ -113,3 +113,24 @@ theorem intrinsic_extremal_parabolics [Finite K] (p : ℕ) [Fact p.Prime] [CharP
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KDiagL3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+open Module
+open Subgroup
+variable {K : Type} [Field K]
+
+public theorem eq_of_projStabilizer_eq [Finite K] [CharP K 2] {W W' : Submodule K (Fin 3 → K)}
+    (hW : 1 ≤ finrank K W ∧ finrank K W < 3)
+    (hW' : 1 ≤ finrank K W' ∧ finrank K W' < 3)
+    (h : projStabilizer W = projStabilizer W') : W = W' := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact (maximal_parabolics (K := K) (n := 3) 2 (by norm_num)).2.1
+    (bot_lt_and_lt_top_of_finrank hW.1 hW.2)
+    (bot_lt_and_lt_top_of_finrank hW'.1 hW'.2) h
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.KDiagL3

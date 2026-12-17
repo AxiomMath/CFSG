@@ -14,7 +14,7 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem le_normalizer_inf_of_le {T H C : Subgroup G} (hTH : T ≤ H)
+public theorem le_normalizer_inf_of_le {T H C : Subgroup G} (hTH : T ≤ H)
     (hHC : H ≤ normalizer (C : Set G)) : T ≤ normalizer ((T ⊓ C : Subgroup G) : Set G) := by
   intro t ht
   rw [Subgroup.mem_normalizer_iff]
@@ -46,7 +46,7 @@ theorem Sit813.inf_cGrp_le_pCoreOf_AS (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS)
     have hXM : X ≤ normalizer (V : Set G) := hXY.trans (hY.le.trans inf_le_right)
     apply hyp.notLe
     intro x hx
-    obtain ⟨k, hk, n, hn, rfl⟩ := frattini_argument hCH hCnorm hP hx
+    obtain ⟨k, hk, n, hn, rfl⟩ := nineMinimal_frattini_argument hCH hCnorm hP hx
     exact (normalizer (V : Set G)).mul_mem (h.cGrp_le_normalizer hk) (hXM hn)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (inf_le_left.trans hTH.le) hX (hTH.isPGroup.to_le inf_le_left)

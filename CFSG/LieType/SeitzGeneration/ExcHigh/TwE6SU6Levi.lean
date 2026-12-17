@@ -17,7 +17,7 @@ open CFSG CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg
   CFSG.ComponentClassification.CatLeafProof
 open CFSG.Timmesfeld.LevisExtras (tv01_eq_sl2Upper tv10_eq_sl2Lower)
 open CFSG.ClassicalInvolution.WeakCT (spBlock hom_ext_sl2 blk blk_zero_tv01 blk_zero_tv10
-  blk_one_tv01 blk_one_tv10 tv_zero_one_one_ne_one)
+  blk_one_tv01 blk_one_tv10)
 open scoped MatrixGroups Matrix
 
 
@@ -121,7 +121,7 @@ theorem exists_e6_sl6 {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K
         simpleRootSL2 TwistTag.E6.tag K (a5Node 0) 1 := by
       rw [simpleRootSL2_tv01, map_one]
       exact congrArg Subtype.val h
-    exact tv_zero_one_one_ne_one (hinj h1)
+    exact ClassicalInvolution.WeakCT.tv01_ne_one (hinj h1)
   obtain ⟨Ψ, hΨu, hΨv, -, hker, -⟩ := exists_surjective_of_simplyLacedFrame
     (CurtisTits.curtisTitsConclusion_specialLinear hadm hK (by norm_num))
     (leviConePresented_specialLinear 5 K) (ARS.simplyLacedLevis_specialLinear 5 K) hfr hgen hnt

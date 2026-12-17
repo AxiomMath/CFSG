@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusResGroup
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -66,7 +67,7 @@ theorem orthResDer_one_equiv_psl2 {F : Type} [Field F] [Finite F] [CharP F 2] {b
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 (2 * f)) :=
     QuotientGroup.quotientBot.symm.trans
       (QuotientGroup.quotientMulEquivOfEq
-        (CFSG.RankThree.PartOne.KCOrthogonal.sl2_center_eq_bot (F := GaloisField 2 (2 * f))).symm)
+        (center_SL2_eq_bot' (F := GaloisField 2 (2 * f))).symm)
   have h1 : ↥(orthResDer F b c 1) ⧸ Subgroup.center ↥(orthResDer F b c 1) ≃*
       ↥(orthResDer F b c 1) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot

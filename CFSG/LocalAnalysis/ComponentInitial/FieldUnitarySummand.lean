@@ -183,7 +183,7 @@ theorem eq_zero_of_forall_pairDiagGL_apply_eq (hm : 2 ≤ m) {ζ : k} (hζ : ζ 
   have h := congrArg (fun x => e.repr x l) (ha l j hj.symm)
   simp only [repr_pairDiagGL_apply, pairDiag, Function.update_self] at h
   have h' : (ζ - 1) * e.repr a l = 0 := by linear_combination h
-  rw [map_zero, Finsupp.coe_zero, Pi.zero_apply]
+  rw [map_zero, FunLike.coe_zero, Pi.zero_apply]
   exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr hζ1)
 
 theorem exists_smul_prod_of_commute_summandGL
@@ -231,7 +231,7 @@ theorem exists_smul_prod_of_commute_summandGL
     have hx1 : ∀ l, l ≠ i → e.repr (L (e i, 0)).1 l = 0 := by
       intro l hl
       have h3 := congrArg (fun y => e.repr y l) h1
-      simp only [repr_pairDiagGL_apply, map_smul, Finsupp.smul_apply, smul_eq_mul] at h3
+      simp only [repr_pairDiagGL_apply, map_smul, smul_apply, smul_eq_mul] at h3
       have hne : pairDiag i j ζ l ≠ ζ := by
         simp only [pairDiag, Function.update_apply, hl, ↓reduceIte, Pi.one_apply]
         split_ifs
@@ -242,11 +242,11 @@ theorem exists_smul_prod_of_commute_summandGL
       exact (mul_eq_zero.mp h4).resolve_left (sub_ne_zero.mpr hne)
     refine ⟨e.repr (L (e i, 0)).1 i, Prod.ext ?_ hx2⟩
     refine e.repr.injective (Finsupp.ext fun l => ?_)
-    rw [map_smul, e.repr_self, Finsupp.smul_apply, Finsupp.single_apply]
+    rw [map_smul, e.repr_self, smul_apply, Finsupp.single_apply]
     split_ifs with hil
     · subst hil
       simp
-    · rw [hx1 l (Ne.symm hil), smul_zero]
+    · rw [hx1 l hil, smul_zero]
   choose c hc using hC
   have hceq : ∀ i j, i ≠ j → c i = c j := by
     intro i j hij

@@ -378,7 +378,7 @@ theorem comSub_eq (hM : Nat.card (nCore D a) < q ^ 6)
       hLS.sup_rootGroup_eq_of_mem_sup ha hl₀D hx hal₀ hl₀a hax haxD hxa hl₀Tx])
   have h4 := orderOf_mul_eq_four_of_not_mem_line hD hLS.lineCentralizerEq ha hd had hadD hdT
     (hLS.lineTI ha hd had hadD hdT) hl₀D hal₀ hl₀T
-  have hnc : ¬ Commute δ l₀ := fun h' => not_commute_of_orderOf_mul_eq_four
+  have hnc : ¬ Commute δ l₀ := fun h' => Moufang.not_commute_of_orderOf_eq_four
     (hD.mul_self_eq_one hl₀D) (hD.mul_self_eq_one hd) h4 ((hδT.2 l₀ hl₀D).1 h').symm
   have hδl₀ : δ * l₀ * δ⁻¹ * l₀⁻¹ ∈ rootGroup D a := hNC a ha δ (hBM hδB) l₀ (hBM hl₀B)
   have hδl₀1 : δ * l₀ * δ⁻¹ * l₀⁻¹ ≠ 1 := fun h' =>

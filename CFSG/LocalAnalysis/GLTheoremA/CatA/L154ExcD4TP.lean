@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.StandardType.GGLayerNotExcThreeAtTwoKac
 import CFSG.LocalAnalysis.StandardType.GGLayerNotExcThreeAtTwoE6D4
 import CFSG.LocalAnalysis.StandardType.GGLangSmallLat
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallPerfect
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -72,11 +74,6 @@ theorem l154d4tp_twistInner_of_two_three
   rw [Function.iterate_succ_apply', e2, smul_inv_smul] at e3
   rw [e3, mul_smul]
 
-theorem l154d4tp_commutator_le_self {G : Type*} [Group G] (X : Subgroup G) : ⁅X, X⁆ ≤ X := by
-  refine Subgroup.commutator_le.2 fun x hx y hy => ?_
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
 theorem l154d4tp_twoPart_card_sandwich {G : Type*} [Group G] {A B C : Subgroup G} [Finite C]
     (hAB : A ≤ B) (hBC : B ≤ C) (h : twoPart (Nat.card A) = twoPart (Nat.card C)) :
     twoPart (Nat.card B) = twoPart (Nat.card A) := by
@@ -125,8 +122,8 @@ theorem l154d4tp_rationalComponent_le (S : LangSetup τ L p) {a : Fin τ.rank �
     unfold rationalSpan
     rw [CFSG.StandardType.LangRat.rationalRoots_eq_componentRoots_of_mapsTo S.ρ (rootCharHom a)
       i hρ]
-    exact inf_le_inf_left _ (l154d4tp_commutator_le_self _)
-  exact (l154d4tp_commutator_le_self _).trans hspan
+    exact inf_le_inf_left _ (Subgroup.commutator_le_self _)
+  exact (Subgroup.commutator_le_self _).trans hspan
 
 theorem l154d4tp_rationalComponent_mono (S : LangSetup τ L p) (S₀ : LangSetup τ L p')
     (hM : S₀.D.model ≤ S.D.model) {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a))
@@ -167,44 +164,7 @@ theorem l154d4tp_twoPart_fixed (S : LangSetup τ L p) (S₀ : LangSetup τ L p')
     inf_le_inf_right _ ((l154d4tp_rationalComponent_le S i hρ).trans inf_le_left)
   rw [l154d4tp_twoPart_card_sandwich hlow hup (h₀.trans hH.symm), h₀]
 
-theorem l154d4tp_rationalComponent_eq_of_layer (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ}
-    (i : KernelComponent (rootCharHom a))
-    (hρ : ∀ γ ∈ componentRoots (rootCharHom a) i, S.ρ γ ∈ componentRoots (rootCharHom a) i)
-    (hqs : CFSG.IsQuasisimple ↥(rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model)) :
-    rationalComponent S.ρ S.Γ (rootCharHom a) i =
-      rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model := by
-  set P := rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model with hP
-  refine le_antisymm (l154d4tp_rationalComponent_le S i hρ) ?_
-  have hPP : ⁅P, P⁆ = P := by
-    have h1 := Group.isPerfect_def.1 hqs.1
-    rw [_root_.commutator_def] at h1
-    have h2 := congrArg (Subgroup.map P.subtype) h1
-    rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-  have hPΓ : P ≤ S.Γ := by
-    rw [← hPP]
-    exact Subgroup.commutator_mono inf_le_right inf_le_right
-  have hspan : P ≤ rationalSpan S.ρ S.Γ (rootCharHom a) i := by
-    unfold rationalSpan
-    rw [CFSG.StandardType.LangRat.rationalRoots_eq_componentRoots_of_mapsTo S.ρ (rootCharHom a)
-      i hρ]
-    exact le_inf inf_le_left hPΓ
-  calc P = ⁅P, P⁆ := hPP.symm
-    _ ≤ _ := Subgroup.commutator_mono hspan hspan
-
 end Rational
-
-theorem l154d4tp_exists_ne_neg {α : Type*} [Neg α] {Ψ : Set α} (h : 2 < Ψ.ncard) :
-    ∃ x ∈ Ψ, ∃ y ∈ Ψ, y ≠ x ∧ y ≠ -x := by
-  obtain ⟨x, hx⟩ := Set.nonempty_of_ncard_ne_zero (by omega : Ψ.ncard ≠ 0)
-  by_contra hcon
-  push Not at hcon
-  have hsub : Ψ ⊆ {x, -x} := fun y hy => by
-    by_cases h1 : y = x
-    · exact Or.inl h1
-    · exact Or.inr (hcon x hx y hy h1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({x, -x} : Set α).ncard ≤ 2 := (Set.ncard_insert_le x {-x}).trans (by simp)
-  omega
 
 section D0
 
@@ -239,7 +199,7 @@ theorem l154d4tp_outer_counts
     intro f hqf hqs hlay
     have hfe : f = e := Nat.pow_right_injective (le_refl 2) (hqf.symm.trans hq)
     subst hfe
-    exact ⟨l154d4tp_rationalComponent_eq_of_layer S i hρ hqs, by rw [hlay.2, ← pow_mul]⟩
+    exact ⟨HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs, by rw [hlay.2, ← pow_mul]⟩
   obtain ⟨w, hn⟩ := S.D.n_weyl
   obtain ⟨Fr, hFr, P, hP, hΦ⟩ := S.D.steinberg
   rcases hP with rfl | ⟨t, ht, rfl⟩
@@ -265,7 +225,7 @@ theorem l154d4tp_levelS_E6 (S : LangSetup Tag.E6 L p)
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))) = 2 ^ (s * 12) ∧
       twoPart (Nat.card ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) = 2 ^ (s * 12) :=
   l154d4tp_levelS S hT i hs hq (fun _ _ _ _ => isPerfect_componentRootSpan_simplyLaced
-    (Or.inr (Or.inl rfl)) i (l154d4tp_exists_ne_neg (by rw [hc24]; norm_num))) hc24 hρ hinner
+    (Or.inr (Or.inl rfl)) i (exists_ne_neg_of_two_lt_ncard (by rw [hc24]; norm_num))) hc24 hρ hinner
 
 theorem l154d4tp_layer_counts
     (S₀ : LangSetup Tag.E6 L p)
@@ -290,7 +250,7 @@ theorem l154d4tp_layer_counts
     have hfin : (componentRoots (rootCharHom a) i).Finite :=
       (finite_setOf_isRoot Tag.E6).subset fun β hβ => hΨ.isRoot β hβ
     have hN : (posRoots (componentRoots (rootCharHom a) i)).ncard = 12 := by
-      have := l154d4tp_ncard_eq_two_mul_ncard_posRoots hΨ hfin
+      have := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
       omega
     refine ⟨(l154d4tp_levelS_E6 S₀ hT₀ i he hq hc24 hρ₀ hin).2.2, ?_⟩
     rw [l154d4tp_layer_twoPart S₀ hT₀ i he hq hρ₀ hin, hN]
@@ -383,8 +343,8 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieComp CFSG.StandardType.ExcThree
 theorem l154D4TwoPart_holds : L154D4TwoPart := by
   intro τ L _ _ _ p₀ S R e a i hD0 he hq0 hT hap ha1 hfa _ _ hr4 hc24 hρ hinner σ hσ
   have hℓ3 : ringChar L ≠ 3 := by rw [ringChar.eq L 2]; norm_num
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓ3
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓ3
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases τ with
   | G2 =>
     exfalso

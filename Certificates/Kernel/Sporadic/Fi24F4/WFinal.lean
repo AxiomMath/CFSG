@@ -54,8 +54,6 @@ theorem phi_u3 : phi fi23U3 = prodC SR := by
   rw [← fi24R2_eq]
   rfl
 
-theorem d_mul_self : CFSG.Sporadic.Fi23.d * CFSG.Sporadic.Fi23.d = 1 := CFSG.Sporadic.Fi23.d_sq
-
 theorem u2_mul_self : fi23U2 * fi23U2 = 1 := by
   rw [← sq]
   exact (CFSG.Sporadic.FischerOddCore.fi23U2_facts).1
@@ -100,7 +98,7 @@ theorem witFacts_rep7 : WitFacts (rep7 0) ∧ WitFacts (rep7 1) ∧ WitFacts (re
   have hSU2 : ∀ l ∈ SU2, l < 26 := by decide
   have hSR : ∀ l ∈ SR, l < 26 := by decide
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · refine witFacts_i (i := 0) (by norm_num) (fun x => ?_) (m23_mul_self d_mul_self)
+  · refine witFacts_i (i := 0) (by norm_num) (fun x => ?_) (m23_mul_self CFSG.Sporadic.Fi23.d_sq)
       Ck.cov0 Ck.prd0 Ck.wit0 Ck.gph0 Ck.fixq0 Ck.nd0
     change (m23 CFSG.Sporadic.Fi23.d • x).val = _
     rw [c0, t0, rG_false, m23_val hSD phi_d]

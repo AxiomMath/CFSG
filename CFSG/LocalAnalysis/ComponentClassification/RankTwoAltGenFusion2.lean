@@ -25,8 +25,8 @@ theorem exists_cycleType_two_two_commute {σ : Perm α} (h1 : σ ≠ 1) (h2 : σ
   obtain ⟨c, hc, hca, hcb⟩ : ∃ c, σ c ≠ c ∧ c ≠ a ∧ c ≠ σ a := by
     by_contra h
     push Not at h
-    have hsub : σ.support ⊆ {a, σ a} := fun c hc' => by
-      rw [mem_support] at hc'
+    have hsub : σ.supportFinset ⊆ {a, σ a} := fun c hc' => by
+      rw [mem_supportFinset_iff] at hc'
       by_cases hca : c = a
       · simp [hca]
       · simp [h c hc' hca]
@@ -39,13 +39,13 @@ theorem exists_cycleType_two_two_commute {σ : Perm α} (h1 : σ ≠ 1) (h2 : σ
   have hda : σ c ≠ a := fun h => hcb (by rw [← h, hσσ])
   have hdb : σ c ≠ σ a := fun h => hca (σ.injective h)
   have hdisj : Perm.Disjoint (swap a (σ a)) (swap c (σ c)) := by
-    rw [disjoint_iff_disjoint_support, support_swap hab, support_swap hcd]
+    rw [disjoint_iff_disjoint_supportFinset, supportFinset_swap hab, supportFinset_swap hcd]
     simp only [Finset.disjoint_insert_left, Finset.disjoint_insert_right,
       Finset.disjoint_singleton_left, Finset.mem_insert, Finset.mem_singleton]
     tauto
   refine ⟨swap a (σ a) * swap c (σ c), ?_, ?_, ?_⟩
   · rw [hdisj.cycleType_mul, (isCycle_swap hab).cycleType, (isCycle_swap hcd).cycleType,
-      card_support_swap hab, card_support_swap hcd]
+      card_supportFinset_swap hab, card_supportFinset_swap hcd]
     rfl
   · rw [Perm.sign_mul, sign_swap hab, sign_swap hcd]
     rfl
@@ -99,7 +99,7 @@ theorem mem_sup_of_conj_root_mem (hF : AltRootFusion) (hn : 9 ≤ n)
     rw [← hβ, map_mul, map_mul, map_inv]
     group
   have h2 := (s.conj_rootLast_mem_iff hF hn IH (x * Φ β)).mp (by rw [h1]; exact hx)
-  have h3 := mul_mem h2 (inv_mem (mem_sup_left ⟨β, rfl⟩ :
+  have h3 := mul_mem h2 (inv_mem (Subgroup.mem_sup_left ⟨β, rfl⟩ :
     Φ β ∈ Φ.range ⊔ centralizer (Φ.range : Set G)))
   rwa [mul_inv_cancel_right] at h3
 
@@ -115,13 +115,13 @@ theorem exists_isSylowOf_centralizer_le (hF : AltRootFusion) (hn : 9 ≤ n)
   set H := centralizer ({Φ σ} : Set G) ⊓ Yp with hH
   have huH : Φ ρ ∈ H := ⟨mem_centralizer_singleton_iff.mpr
       (by rw [commute_iff_eq, ← map_mul, ← map_mul, hρσ]),
-    mem_sup_left ⟨ρ, rfl⟩⟩
+    Subgroup.mem_sup_left ⟨ρ, rfl⟩⟩
   have hu2 : IsPGroup 2 (zpowers (Φ ρ)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, pow_one]
     refine orderOf_eq_prime ?_ fun h => hρ1 (s.injective (by rw [h, map_one]))
     rw [sq, ← map_mul, hρ2, map_one]
-  obtain ⟨P, hPH, huP⟩ := AS76b.exists_isSylowOf_le (zpowers_le.mpr huH) hu2
+  obtain ⟨P, hPH, huP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (zpowers_le.mpr huH) hu2
   refine ⟨P, ?_, hPH.le.trans inf_le_right⟩
   obtain ⟨Q, rfl⟩ := hPH
   obtain ⟨S, hS⟩ := OrderReductions.FixedPairSylow.sylow_in_subgroup_of_normalizer_intersection_le

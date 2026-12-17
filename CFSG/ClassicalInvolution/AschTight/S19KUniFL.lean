@@ -11,11 +11,6 @@ open CFSG.ClassicalInvolution CFSG.LieType.Steinberg CFSG.LieType.Universal.Unit
   CFSG.LieType.BorelTits
 open scoped MatrixGroups
 
-theorem conjTr_smul {K : Type} [Field K] (σ : K ≃+* K) {n : ℕ} (c : K)
-    (M : Matrix (Fin n) (Fin n) K) : conjTr σ (c • M) = σ c • conjTr σ M := by
-  ext i j
-  simp [conjTr]
-
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 
 theorem conjTr_eq_inv {n : ℕ} (x : Phan.Su K p f n) :

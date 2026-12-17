@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxAll
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MILabel
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -19,13 +20,6 @@ private theorem s265e_k2Lie_five {d : TauCeti.LieTypeIndex} (h : k2Lie 5 d) :
   unfold k2Lie at h
   split at h <;> simp_all
 
-private theorem s265e_card_alt_le {S : Type} [Group S] {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8)
-    (e : S ≃* alternatingGroup (Fin n)) : Nat.card S ≤ 20160 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  rcases hn with rfl | rfl | rfl <;>
-    · rw [card_alternatingGroup, Fintype.card_fin]
-      norm_num [Nat.factorial]
-
 private theorem s265e_lie_of_card {Q : Type} [Group Q] {d : TauCeti.LieTypeIndex}
     {i : TauCeti.CFSGIndex} (φ : Q ≃* i.Group) (hrel : KD264Lie.compRelC d i)
     (hbig : 20160 < Nat.card Q) :
@@ -35,7 +29,7 @@ private theorem s265e_lie_of_card {Q : Type} [Group Q] {d : TauCeti.LieTypeIndex
   | sporadic _ => exact hrel.elim
   | alternating n hn =>
     exfalso
-    have := s265e_card_alt_le (KD264Lie.compRelC_alternating hrel).1 φ
+    have := fld_card_alt_le (KD264Lie.compRelC_alternating hrel).1 φ
     omega
   | lie e => exact ⟨e, ⟨φ⟩, hrel⟩
 

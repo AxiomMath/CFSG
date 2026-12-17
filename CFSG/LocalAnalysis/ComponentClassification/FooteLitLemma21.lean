@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma22
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.LBalance.Main_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -18,30 +24,6 @@ theorem conjClosure_eq_iSup {G : Type*} [Group G] (Y E : Subgroup G) :
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem le_pLayer_of_isPComponent_centralizer_singleton {a : H} (ha : orderOf a = 2)
-    {K : Subgroup H} (hKa : K ≤ centralizer ({a} : Set H))
-    (hK : IsPComponent 2 (K.subgroupOf (centralizer ({a} : Set H)))) : K ≤ pLayer H 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (zpowers a) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
-  have hbal := ClassicalInvolution.l2PrimeBalance H (zpowers a) hp
-  rw [FooteLit.centralizer_zpowers_eq] at hbal
-  have hKE : K.subgroupOf (centralizer ({a} : Set H)) ≤ pLayer ↥(centralizer ({a} : Set H)) 2 :=
-    le_sSup hK
-  intro k hk
-  exact hbal ⟨⟨k, hKa hk⟩, hKE (show (⟨k, hKa hk⟩ : centralizer ({a} : Set H)) ∈
-    K.subgroupOf (centralizer ({a} : Set H)) from hk), rfl⟩
-
-theorem pLayer_le_normalizer_of_isPComponent {X : Subgroup H} (hX : IsPComponent 2 X) :
-    pLayer H 2 ≤ normalizer (X : Set H) := by
-  apply sSup_le
-  intro M hM
-  by_cases hMX : X = M
-  · rw [← hMX]
-    exact le_normalizer
-  · exact ((CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two X M hX
-      hM).2 hMX).1
-
 theorem conjClosure_eq_sup_conjugate {a : H} (ha : orderOf a = 2) {K M : Subgroup H}
     (hKa : K ≤ centralizer ({a} : Set H))
     (hK : IsPComponent 2 (K.subgroupOf (centralizer ({a} : Set H)))) (hM : IsPComponent 2 M)
@@ -53,7 +35,7 @@ theorem conjClosure_eq_sup_conjugate {a : H} (ha : orderOf a = 2) {K M : Subgrou
   have haa : a * a = 1 := by rw [← sq, ← ha, pow_orderOf_eq_one]
   have hMa : IsPComponent 2 (conjugate M a) := isPComponent_conjugate hM a
   have hEJ : E ≤ normalizer (J : Set H) := fun e he =>
-    mem_normalizer_sup (pLayer_le_normalizer_of_isPComponent hM he)
+    mem_normalizer_sup' (pLayer_le_normalizer_of_isPComponent hM he)
       (pLayer_le_normalizer_of_isPComponent hMa he)
   have hME : M ≤ E := le_sSup hM
   have hMaE : conjugate M a ≤ E := le_sSup hMa
@@ -67,13 +49,13 @@ theorem conjClosure_eq_sup_conjugate {a : H} (ha : orderOf a = 2) {K M : Subgrou
       _ = J := conjugate_eq_of_mem_normalizer (hEJ he)
   have hKS : K ≤ S := by
     rw [hSi]
-    exact le_iSup₂_of_le 1 (one_mem E) (by rw [conjugate_one])
+    exact le_iSup₂_of_le 1 (one_mem E) (by rw [LiteratureLocal.conjugate_one'])
   have hES : E ≤ normalizer (S : Set H) := fun e he => by
     rw [hSi]; exact mem_normalizer_iSup_conjugate_of_mem he
   have haE : a ∈ normalizer (E : Set H) := by
     rw [normalizer_eq_top]; exact mem_top a
   have haK : a ∈ normalizer (K : Set H) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer hKa)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (StandardType.GGPumpup.conjugate_eq_of_le_centralizer hKa)
   have haS : a ∈ normalizer (S : Set H) := by
     rw [hSi]; exact mem_normalizer_iSup_conjugate_of_normalizer haE haK
   have hKperf : ⁅K, K⁆ = K := GSThmB.commutator_eq_self_of_isPComponent hKa hK
@@ -144,23 +126,7 @@ theorem mk_mem_center_iff {Y : Type*} [Group Y] (N : Subgroup Y) [N.Normal] (y :
 omit [Finite H] in
 theorem mem_fusionZStar_iff_forall {Y : Type*} [Group Y] (y : Y) :
     y ∈ Open.fusionZStar Y ↔ ∀ x : Y, (x * y)⁻¹ * (y * x) ∈ pPrimeCore 2 Y := by
-  rw [mem_fusionZStar_iff, mk_mem_center_iff, GSThmB.fusionOddCore_eq_pPrimeCore]
-
-omit [Finite H] in
-theorem commutatorElement_mul_mem_center_left {Q : Type*} [Group Q] {g h z : Q}
-    (hz : z ∈ center Q) : ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hz' : z * h = h * z := (mem_center_iff.mp hz h).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc g * z * h * (z⁻¹ * g⁻¹) * h⁻¹ = g * (z * h) * z⁻¹ * g⁻¹ * h⁻¹ := by group
-    _ = g * (h * z) * z⁻¹ * g⁻¹ * h⁻¹ := by rw [hz']
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-omit [Finite H] in
-theorem commutatorElement_mul_mem_center_right {Q : Type*} [Group Q] {g h z : Q}
-    (hz : z ∈ center Q) : ⁅g, h * z⁆ = ⁅g, h⁆ := by
-  calc ⁅g, h * z⁆ = ⁅h * z, g⁆⁻¹ := (commutatorElement_inv _ _).symm
-    _ = ⁅h, g⁆⁻¹ := by rw [commutatorElement_mul_mem_center_left hz]
-    _ = ⁅g, h⁆ := commutatorElement_inv _ _
+  rw [mem_fusionZStar_iff, mk_mem_center_iff, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
 
 theorem sup_oddCoreIn_eq_of_fusionZStar_equiv {K M : Subgroup H} (hKM : K ≤ M)
     (hMperf : ⁅M, M⁆ = M) (e : K ⧸ Open.fusionZStar K ≃* M ⧸ Open.fusionZStar M) :
@@ -170,7 +136,7 @@ theorem sup_oddCoreIn_eq_of_fusionZStar_equiv {K M : Subgroup H} (hKM : K ≤ M)
   set ι : K →* M := Subgroup.inclusion hKM with hι
   set ψ : K →* M ⧸ Open.fusionZStar M := (QuotientGroup.mk' _).comp ι with hψ
   have hKO : K ⊓ oddCoreIn M ≤ oddCoreIn K :=
-    le_oddCoreIn inf_le_left (fun k hk => mem_normalizer_inf' (le_normalizer hk)
+    le_oddCoreIn inf_le_left (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk)
       (mem_normalizer_oddCoreIn (le_normalizer (hKM hk))))
       (Odd.of_dvd_nat (odd_card_oddCoreIn M) (card_dvd_of_le inf_le_right))
   have hker : ψ.ker ≤ Open.fusionZStar K := by
@@ -217,8 +183,8 @@ theorem sup_oddCoreIn_eq_of_fusionZStar_equiv {K M : Subgroup H} (hKM : K ≤ M)
     obtain ⟨k₂, hk₂⟩ := hsurj m₂
     have e₁ : π₂ m₁ = π₂ (ι k₁) * π₂ ((ι k₁)⁻¹ * m₁) := by rw [← map_mul, mul_inv_cancel_left]
     have e₂ : π₂ m₂ = π₂ (ι k₂) * π₂ ((ι k₂)⁻¹ * m₂) := by rw [← map_mul, mul_inv_cancel_left]
-    rw [e₁, e₂, commutatorElement_mul_mem_center_right (hZc _ hk₂),
-      commutatorElement_mul_mem_center_left (hZc _ hk₁), commutatorElement_def]
+    rw [e₁, e₂, StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZc _ hk₂),
+      StandardType.TwoLocalAt.commutatorElement_mul_center_left (hZc _ hk₁), commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem (hmemK k₁) (hmemK k₂)) (inv_mem (hmemK k₁)))
       (inv_mem (hmemK k₂))
   have htop : K.subgroupOf M ⊔ pPrimeCore 2 M = ⊤ := by
@@ -304,3 +270,23 @@ theorem foote_lemma_2_1_iv {a : H} (ha : orderOf a = 2) {K : Subgroup H}
     exact ⟨Ne.symm hMa, (hswap hMa).symm, hle⟩
 
 end CFSG.ComponentClassification.FooteLit
+
+end
+
+namespace CFSG.ComponentClassification.Sol76T13
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FooteLit
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjClosure_le_self {T L : Subgroup G} (hTL : T ≤ L) : conjClosure T L ≤ L := by
+  rw [conjClosure_eq_iSup]
+  refine iSup₂_le fun l hl => ?_
+  have h1 : L.map (MulAut.conj l⁻¹).toMonoidHom = L :=
+    mem_normalizer_iff_map_conj_eq.mp (le_normalizer (inv_mem hl))
+  calc conjugate T l = T.map (MulAut.conj l⁻¹).toMonoidHom := rfl
+    _ ≤ L.map (MulAut.conj l⁻¹).toMonoidHom := map_mono hTL
+    _ = L := h1
+
+end CFSG.ComponentClassification.Sol76T13

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotFit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotLayer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,13 +15,6 @@ open scoped commutatorElement Pointwise
 section Abstract
 
 variable {A : Type*} [Group A]
-
-private theorem s15_semiBot_conj_comp (g h : A) :
-    (MulAut.conj g).toMonoidHom.comp (MulAut.conj h).toMonoidHom =
-      (MulAut.conj (g * h)).toMonoidHom := by
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 private theorem s15_semiBot_conj_one :
     (MulAut.conj (1 : A)).toMonoidHom = MonoidHom.id A := by
@@ -36,35 +30,11 @@ private theorem s15_semiBot_isComponentOf_map_conj_of_mem_normalizer {X : Type*}
   refine ⟨?_, ?_, ?_⟩
   · rw [← hK]
     exact Subgroup.map_mono hJ.1
-  · have h := CFSG.ComponentClassification.Components.chain_map
+  · have h := GLTheoremA.I142N.isSubnormal_map
       (MulAut.conj g).toMonoidHom hJ.2.1
     rwa [hK] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (J.equivMapOfInjective _ (MulAut.conj g).injective).symm hJ.2.2
-
-private theorem s15_semiBot_isComponentOf_subgroupOf_top {X : Type*} [Group X]
-    {J K : Subgroup X} (hJ : IsComponentOf J K) :
-    IsComponentOf (J.subgroupOf K) ⊤ :=
-  ⟨le_top, CFSG.Open.IsSubnormal.top_iff.mpr
-      ((CFSG.Open.IsSubnormal.iff_subgroupOf hJ.1).mp hJ.2.1),
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (Subgroup.subgroupOfEquivOfLe hJ.1) hJ.2.2⟩
-
-private theorem s15_semiBot_commute_of_isComponentOf_ne {X : Type*} [Group X] [Finite X]
-    {A B K : Subgroup X} (hA : IsComponentOf A K) (hB : IsComponentOf B K) (hne : A ≠ B) :
-    ⁅A, B⁆ = ⊥ := by
-  have hA' : IsComponentOf (A.subgroupOf K) ⊤ := s15_semiBot_isComponentOf_subgroupOf_top hA
-  have hB' : IsComponentOf (B.subgroupOf K) ⊤ := s15_semiBot_isComponentOf_subgroupOf_top hB
-  have hne' : A.subgroupOf K ≠ B.subgroupOf K := by
-    intro h
-    exact hne (by
-      have := Subgroup.subgroupOf_inj.mp h
-      rwa [inf_eq_left.mpr hA.1, inf_eq_left.mpr hB.1] at this)
-  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne
-    (A.subgroupOf K) (B.subgroupOf K) hA' hB' hne'
-  have hmap := congrArg (Subgroup.map K.subtype) h
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA.1,
-    Subgroup.map_subgroupOf_eq_of_le hB.1, Subgroup.map_bot] at hmap
 
 private theorem s15_semiBot_map_conj_ne {K₁ K₂ N : Subgroup A} (hne : K₂ ∉ conjSet K₁ N)
     {n n' : A} (hn : n ∈ N) (hn' : n' ∈ N) :
@@ -74,7 +44,7 @@ private theorem s15_semiBot_map_conj_ne {K₁ K₂ N : Subgroup A} (hne : K₂ �
   refine ⟨n'⁻¹ * n, N.mul_mem (N.inv_mem hn') hn, ?_⟩
   have h := congrArg (fun Z : Subgroup A => Z.map (MulAut.conj n'⁻¹).toMonoidHom) heq
   rw [Subgroup.map_map, Subgroup.map_map] at h
-  rw [s15_semiBot_conj_comp, s15_semiBot_conj_comp, inv_mul_cancel,
+  rw [rckConj_conj_mul, rckConj_conj_mul, inv_mul_cancel,
     s15_semiBot_conj_one, Subgroup.map_id] at h
   exact h.symm
 
@@ -129,7 +99,7 @@ private theorem s15_semiBot_map_conj_iSup_conj_le {K N : Subgroup A} {m : A} (hm
   rw [Subgroup.map_iSup (MulAut.conj m).toMonoidHom
     (fun _ : n ∈ N => K.map (MulAut.conj n).toMonoidHom)]
   refine iSup_le fun hn => ?_
-  rw [Subgroup.map_map, s15_semiBot_conj_comp]
+  rw [Subgroup.map_map, rckConj_conj_mul]
   exact le_iSup₂ (f := fun n (_ : n ∈ N) => K.map (MulAut.conj n).toMonoidHom)
     (m * n) (N.mul_mem hm hn)
 

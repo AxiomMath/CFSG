@@ -211,14 +211,6 @@ theorem fix_Qw_subset (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {w : OW F} (hw
   · exact hzn h5
   · exact hw0 h5
 
-theorem pgroup_le_sylow_of_normal {G : Type*} [Group G] [Finite G] {T M N : Subgroup G}
-    (hT : IsSylowOf 2 T M) (hNM : N ≤ M) (hMN : M ≤ Subgroup.normalizer (N : Set G))
-    (hN : IsPGroup 2 ↥N) : N ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsup := hT.isPGroup.to_sup_of_normal_right' hN (hT.le.trans hMN)
-  have h := hT.eq_of_le le_sup_left (sup_le hT.le hNM) hsup
-  exact (le_sup_right : N ≤ T ⊔ N).trans h.le
-
 theorem chief_model_O6 (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n p : ℕ}
     (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1)
     {E : Subgroup ↥(StatedOmega (StatedQuadMinus 3 F b c))} (hE : IsSylowOf 2 E ⊤) :

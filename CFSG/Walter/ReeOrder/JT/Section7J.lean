@@ -4,6 +4,7 @@ public import CFSG.Walter.ReeOrder.JT.Section7I
 public import CFSG.Walter.ReeOrder.JT.AuxPClosed
 public import CFSG.Walter.Transitivity.Step
 public import CFSG.Walter.ReeOrder.JT.Section7H
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -55,10 +56,10 @@ theorem T₀_le_centralizer_t : c.T₀ ≤ Subgroup.centralizer ({h.t} : Set G) 
   · simp
 
 theorem T₀_le_normalizer_C : c.T₀ ≤ Subgroup.normalizer (c.C : Set G) := by
-  have ht : h.t ∈ Subgroup.normalizer (c.C : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+  have ht : h.t ∈ Subgroup.normalizer (c.C : Set G) := CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
     rw [← h.commute_of_mem_F (c.torus.le hx), mul_inv_cancel_right]
     exact hx
-  have hw : c.w ∈ Subgroup.normalizer (c.C : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+  have hw : c.w ∈ Subgroup.normalizer (c.C : Set G) := CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
     rw [c.torus.inv x hx]
     exact c.C.inv_mem hx
   intro x hx
@@ -127,7 +128,7 @@ theorem factorization_card_centralizer_t
   rw [hcard, e, Nat.factorization_mul (by positivity) (Nat.card_pos.ne'),
     Nat.factorization_mul (by positivity) (by norm_num),
     Nat.factorization_mul (by positivity) (by omega)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   have h1 : ¬ p ∣ h.q := by
     intro hd
     obtain ⟨n, -, hn⟩ := lemma_4_1 h hp2 ⟨h.f, by rw [JTHyp.q_eq, hp3]⟩
@@ -260,7 +261,7 @@ theorem exists_sylow_invariant
   obtain ⟨H, hH, hT₀H⟩ := SolvableHall.solvable_hall_containment hNs π _ hT₀π
   set HG : Subgroup G := H.map N.subtype with hHGdef
   have hHGN : HG ≤ N := Subgroup.map_subtype_le H
-  have hHGs : Group.IsSolvable HG := isSolvable_of_le hHGN hNs
+  have hHGs : Group.IsSolvable HG := isSolvable_of_le_of_isSolvable hHGN hNs
   have hcardHG : Nat.card HG = Nat.card H := Subgroup.card_map_of_injective N.subtype_injective
   have hT₀HG : c.T₀ ≤ HG := by
     intro x hx
@@ -307,7 +308,7 @@ theorem exists_sylow_invariant
       (Or.inr rfl)
     have hfac : (Nat.card H).factorization p = (Nat.card N).factorization p := by
       rw [← H.card_mul_index, Nat.factorization_mul Nat.card_pos.ne'
-        Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+        Subgroup.index_ne_zero_of_finite, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
     let SN : Sylow p N := Sylow.ofCard ((SH : Subgroup H).map H.subtype) (by
       rw [Subgroup.card_map_of_injective H.subtype_injective, SH.card_eq_multiplicity, hfac])
@@ -336,7 +337,7 @@ theorem exists_sylow_invariant
       (Or.inr rfl)
     have hfac : (Nat.card H).factorization p = (Nat.card N).factorization p := by
       rw [← H.card_mul_index, Nat.factorization_mul Nat.card_pos.ne'
-        Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+        Subgroup.index_ne_zero_of_finite, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
     obtain ⟨SQ, hSQ⟩ := (hQp.comap_subtype (K := N)).exists_le_sylow
     have h1 : Nat.card Q ≤ Nat.card (SQ : Subgroup N) := by

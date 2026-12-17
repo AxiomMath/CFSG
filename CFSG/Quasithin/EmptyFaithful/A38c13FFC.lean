@@ -11,6 +11,8 @@ public import CFSG.Quasithin.Background.FFC13B
 public import CFSG.Quasithin.Background.FFC13D
 public import CFSG.Quasithin.Background.FFC13E
 public import CFSG.Quasithin.Background.FFC13S
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -212,14 +214,14 @@ theorem case5_altNoN (h22 : E2.E22StatementNoN) (hA21 : AsA21SQTKSection)
   obtain ⟨hB4, hLbn, hHb2⟩ := sectionData hA21 hV hH hW
   obtain ⟨⟨n, hn, π, hπ, T', hT'sw, hT'c, hBT⟩, -⟩ := hc
   have hn5 : 5 ≤ n := by rcases hn with rfl | rfl <;> norm_num
-  have hπi : Function.Injective π := FFC.injective_of_faithful_sec (FFC.symDn_faithful hn5) hπ
+  have hπi : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFC.symDn_faithful hn5) hπ
   have hπs : Function.Surjective π := hπ.1
   have hJG : ffJ (wtLA A L W) ≤ wtLA A L W := B6.ffJ_le _
   have hJn : ∀ g ∈ wtLA A L W, ∀ j ∈ ffJ (wtLA A L W), g * j * g⁻¹ ∈ ffJ (wtLA A L W) := by
     intro g hg j hj
     exact (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_ffJ _ hg) j).1 hj
   have hLG : wtL L W ≤ wtLA A L W := autSec_mono le_sup_left W _
-  have hLq : CFSG.Open.IsQuasisimple ↥(wtL L W) := B1Red.isQuasisimple_to_open hB4.2.2.1
+  have hLq : CFSG.Open.IsQuasisimple ↥(wtL L W) := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hB4.2.2.1
   have hLeq := wtL_eq_alt hn5 hπi hπs hJG hJn hLbn hHb2 hLG hLq
   rcases hn with rfl | rfl
   · exact ⟨π, hπi, hπs, hπ, hLeq, T', hT'sw, hT'c, hBT⟩
@@ -245,9 +247,9 @@ theorem asB69AltCase_ofNoN (h22 : E2.E22StatementNoN)
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl =>
     B19Aux.conj_mem_of_le_normalizer hAnL ha hl
   have hAW := a_stab_irr hV hA hLq hLA hW
-  have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hAZs : A ≤ stabSub (W ⊓ fixV L) :=
-    B1.le_stabSub_of_invariant (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
+    le_stabSub_of_forall (isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn))
   have hS2 : ∀ s : Sec W (W ⊓ fixV L), s ^ 2 = 1 := sq_eq_one_sec hV W (W ⊓ fixV L)
   have hq : qOf (wtLA A L W) = ((1 : ℚ) : WithTop ℚ) := hc.2
   have hnonstrong := section_nonstrong hV hH hW hq
@@ -265,7 +267,7 @@ theorem asB69AltCase_ofNoN (h22 : E2.E22StatementNoN)
   have hBeq : B = autSec A W (W ⊓ fixV L) :=
     lift_offender hA hU hAWs hAZs hsup hfaithA hBoff (hBprod.symm.trans hAprod.symm)
   obtain ⟨e, he⟩ := exists_core_equiv_top hπ
-  have hBJ : B ≤ ffJ (wtLA A L W) := B6.le_ffJ hBo
+  have hBJ : B ≤ ffJ (wtLA A L W) := B19.le_ffJ hBo
   have hBψ : B = (Subgroup.closure T').map ((ffJ (wtLA A L W)).subtype.comp π) := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hBJ, hBT, Subgroup.map_map]
   obtain ⟨t, ht, hAeq⟩ := single_swap hA hU hAWs hAZs hsup hfaithA e _
@@ -292,7 +294,7 @@ theorem asB69AltCase_ofNoN (h22 : E2.E22StatementNoN)
   · exact hπ's.comp (MulAut.conj ρ).surjective
   · show L = (alternatingGroup (Fin 5)).map
       ((L ⊔ A).subtype.comp (π'.comp (MulAut.conj ρ).toMonoidHom))
-    rw [← MonoidHom.comp_assoc, ← Subgroup.map_map, alt_map_conj]
+    rw [← MonoidHom.comp_assoc, ← Subgroup.map_map, map_conj_alternatingGroup]
     exact hLeq'
   · exact fun h => hij ((ρ⁻¹).injective h)
   · show A = (Subgroup.zpowers (Equiv.swap (ρ⁻¹ i) (ρ⁻¹ j))).map

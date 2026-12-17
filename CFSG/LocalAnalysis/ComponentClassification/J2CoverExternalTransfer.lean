@@ -44,7 +44,7 @@ theorem cCoef_fusion (i : Fin 4725) : cCoef i fusionModel = if fusionBit i then 
       bitAt fRows (invIdx aCoefT[(i : ℕ)]!) (betaIdx fusionP[(i : ℕ)]!) ^^
       bitAt fRows (mulIdx (invIdx aCoefT[(i : ℕ)]!) (betaIdx fusionP[(i : ℕ)]!))
         aCoefT[fusionI[(i : ℕ)]!]!) := by
-    rw [fusionBit, invTab_get hs, betaTab_get h1, mulTab_get hsi' hbp]
+    simp only [fusionBit, invTab_get hs, betaTab_get h1, mulTab_get hsi' hbp]
     rfl
   rw [hc]
   cases bitAt fRows (invIdx aCoefT[(i : ℕ)]!) aCoefT[(i : ℕ)]! <;>

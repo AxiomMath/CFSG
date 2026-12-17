@@ -53,7 +53,7 @@ private theorem sp_two_empty {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod
   have htriv := isCurtisType_sp_two_trivial (k := ZMod 2) (n := n) hχ
   rw [hμ] at ht
   obtain ⟨β, hβ⟩ := (spCurtisDatum n (ZMod 2)).iso_of_isCurtisType hρ
-    (isSimpleRep_representation_trivial (k := ZMod 2) (StatedSp n (ZMod 2))) ht htriv
+    (omMinus_isSimpleRep_trivial (k := ZMod 2) (StatedSp n (ZMod 2))) ht htriv
   obtain ⟨g, hg⟩ := hρ1
   exact hg (by
     ext v
@@ -96,7 +96,7 @@ private theorem sp_two_four_le {n : ℕ} (hn : 3 ≤ n) {V : Type} [AddCommGroup
     4 ≤ Module.finrank (ZMod 2) (LinearMap.range (ρ y - 1)) := by
   let D : CurtisDatum (StatedSp n (ZMod 2))
       (coxeterMatrix (isFiniteType_cartanC n)).toCoxeterSystem 2 := spCurtisDatum n (ZMod 2)
-  have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS0
+  have hSne : S.Nonempty := Finset.ne_empty_iff_nonempty.mp hS0
   have hS1' : S ≠ {⟨0, by omega⟩} := fun h => hS1 fun s => by rw [h]; simp [Fin.ext_iff]
   obtain ⟨g, π, σ, hσ, hx, hg⟩ :=
     exists_conj_mat_eq_spMonoPerm (n := n) (K := ZMod 2) (by omega) hy hy1
@@ -146,7 +146,7 @@ private theorem sp_spin_support_not_empty {V : Type} [AddCommGroup V] [Module (Z
   have htriv := isCurtisType_sp_two_trivial (k := ZMod 2) (n := 3) hχ
   rw [hμ] at ht
   obtain ⟨β, -⟩ := (spCurtisDatum 3 (ZMod 2)).iso_of_isCurtisType hρ
-    (isSimpleRep_representation_trivial (k := ZMod 2) (StatedSp 3 (ZMod 2))) ht htriv
+    (omMinus_isSimpleRep_trivial (k := ZMod 2) (StatedSp 3 (ZMod 2))) ht htriv
   have h1 : Module.finrank (ZMod 2) V = 1 := by rw [β.finrank_eq, Module.finrank_self]
   omega
 
@@ -181,7 +181,7 @@ private theorem sp_spin_support {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   have hne : S ≠ ∅ := sp_spin_support_not_empty hρ hdim ht hχ hμ01 hS
   have h0 : S ≠ {⟨0, by omega⟩} := sp_spin_support_ne_zero hρ hdim ht hχ hμ01 hS
   by_contra h2
-  have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hne
+  have hSne : S.Nonempty := Finset.ne_empty_iff_nonempty.mp hne
   obtain ⟨u, hu_mem, hu_inj⟩ := exists_nine_orbit_spWeight2 hSne h0 h2
   let D : CurtisDatum (StatedSp 3 (ZMod 2))
       (coxeterMatrix (isFiniteType_cartanC 3)).toCoxeterSystem 2 := spCurtisDatum 3 (ZMod 2)

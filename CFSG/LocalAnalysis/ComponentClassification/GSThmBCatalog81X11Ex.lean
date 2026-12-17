@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Orb
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem conj_asigma_of_extremal (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c �
   rw [← ht] at hext ⊢
   have hKN : conjugate h.F32 g ≤ centralizer ({t} : Set H) := by
     intro k hk
-    rw [mem_conjugate_iff] at hk
+    rw [SolAltLit.mem_conjugate_iff_conj] at hk
     have h1 := mem_centralizer_iff.mp huC _ hk
     rw [mem_centralizer_singleton_iff]
     calc k * t = g⁻¹ * (g * k * g⁻¹ * (h.a * d.sigma)) * g := by rw [ht]; group
@@ -65,20 +66,20 @@ theorem conj_asigma_of_extremal (h3 : ∀ c : H, c⁻¹ * (h.a * d.sigma) * c �
   obtain ⟨c, hcN, hc⟩ := exists_conj_into_sylow hKN hKp hS₀N hS₀p hS₀idx
   have hle : conjugate h.F32 (g * c) ≤ h.U81 v := by
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have hk : c * y * c⁻¹ ∈ conjugate h.F32 g := by
-      rw [mem_conjugate_iff, show g * (c * y * c⁻¹) * g⁻¹ = g * c * y * (g * c)⁻¹ by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (c * y * c⁻¹) * g⁻¹ = g * c * y * (g * c)⁻¹ by group]
       exact hy
     have h1 := (mem_inf.mp (hc _ hk)).1
     rwa [show c⁻¹ * (c * y * c⁻¹) * c = y by group] at h1
-  have hn := mem_normalizer_of_conjugate_eq (weaklyClosed_F hv I (g * c) hle)
+  have hn := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (weaklyClosed_F hv I (g * c) hle)
   have hct : c⁻¹ * t * c = t := by
     have h1 : c * t = t * c := mem_centralizer_singleton_iff.mp hcN
     calc c⁻¹ * t * c = c⁻¹ * (t * c) := by group
       _ = c⁻¹ * (c * t) := by rw [h1]
       _ = t := by group
   have key : (g * c)⁻¹ * (h.a * d.sigma) * (g * c) = t := by
-    rw [Eight.conj_mul_right, ← ht, hct]
+    rw [conj_mul_right, ← ht, hct]
   rw [← key]
   exact conj_asigma_cases hv I F h3 hn
 

@@ -23,7 +23,7 @@ theorem isIsom_scalar (c : F4) (hc : c ≠ 0) :
   rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0, scalar_apply, diagonal_const_mulVec,
     diagonal_const_mulVec, herm_eq_std, herm_eq_std]
   rw [hermStd_smul_left, hermStd_smul_right, ← mul_assoc]
-  have h := cube_eq_one c hc
+  have h := Quasithin.SimsF5.mk_cube c hc
   rw [show c * c ^ 2 = c * c * c by ring, h, one_mul]
 
 @[expose] noncomputable def scalGU (c : F4) (hc : c ≠ 0) : GU0 :=
@@ -41,8 +41,6 @@ theorem piGU_scalGU (c : F4) (hc : c ≠ 0) :
   rw [Equiv.Perm.one_apply]
   change ((scalGU c hc) • p).val = p.val
   rw [smul_val, scalGU_mulVec, ptIdx_smul hc, ptIdx_uVec ptsFacts p.2]
-
-theorem F4_cases : ∀ x : F4, x = 0 ∨ x = 1 ∨ x = F4.ω ∨ x = F4.ω + 1 := by decide
 
 theorem eq_self_of_omega (φ : F4 ≃+* F4) (h : φ F4.ω = F4.ω) (x : F4) : φ x = x := by
   rcases F4_cases x with rfl | rfl | rfl | rfl
@@ -125,18 +123,6 @@ theorem semi_fix_plane {i : ℕ} (hi : i < 891) (A : GU0)
     hA, smul_add, smul_add, smul_comm c0 (a 0), smul_comm c0 (a 1), smul_comm c0 (a 2)]
 
 section Cent
-
-theorem center_T46_eq_bot : Subgroup.center T46 = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have h1 : MulAut.conj z = 1 := by
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply, (Subgroup.mem_center_iff.1 hz g).symm,
-      mul_inv_cancel_right]
-  have h2 := autPerm_conj z
-  rw [h1, map_one] at h2
-  exact Subtype.ext h2.symm
 
 end Cent
 

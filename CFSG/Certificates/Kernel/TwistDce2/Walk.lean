@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.TwistDce2.Words
 public import CFSG.Certificates.Kernel.TwistDce.Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -60,7 +62,7 @@ theorem evalWord_invL (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (
     ∀ l : List ℕ, (∀ c ∈ l, c < 12) → evalWord x (l.reverse.map (ivL INVM)) = (evalWord x l)⁻¹
   | [], _ => by simp
   | c :: l, hl => by
-    rw [List.reverse_cons, List.map_append, evalWord_append,
+    rw [List.reverse_cons, List.map_append, CosetEnumeration.evalWord_append,
       evalWord_invL hinv l (fun d hd => hl d (List.mem_cons_of_mem _ hd)), List.map_singleton,
       evalWord_cons, evalWord_nil, mul_one, (hinv c (hl c List.mem_cons_self)).2, evalWord_cons,
       mul_inv_rev]
@@ -144,7 +146,7 @@ theorem path_spec2 {INVM : ℕ} (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL I
     exact ⟨hg.mono (by simp), hc⟩
   | succ m ih =>
     intro L acc B hacc hg hB hc hS
-    rw [pR2_succ, sN_eq, sN_eq, brec_eq, sN_eq, brec_eq] at hS ⊢
+    rw [pR2_succ, sN_eq, sN_eq, bool_rec_eq, sN_eq, bool_rec_eq] at hS ⊢
     have hB' : B + 2 ^ 16 + m * 2 ^ 16 ≤ 2 ^ 32 := by rw [Nat.add_one_mul] at hB; omega
     have key : ∀ v, GD (2 ^ 16) v → X k * val x v * (X k)⁻¹ ∈ H →
         0 < pR2 RD RW INVM k r m (Nat.shiftRight L 21) (Nat.succ (wCat (acc - 1) v)) →
@@ -161,11 +163,11 @@ theorem path_spec2 {INVM : ℕ} (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL I
     split_ifs at hS ⊢ with hcond hdir
     all_goals first
       | exact absurd hS (lt_irrefl 0)
-      | (simp only [kandB_iff] at hcond
+      | (simp only [KC.KDenseP.rpAnd] at hcond
          obtain ⟨-, hg1, hst, hk1, hk2⟩ := hcond
          have hR := hH _ (Nat.blt_eq.mp hg1)
          unfold isEq at hst
-         rw [kandB_iff] at hst
+         rw [KC.KDenseP.rpAnd] at hst
          have he := hR.eq (Nat.le_of_ble_eq_true hst.1) (Nat.blt_eq.mp hst.2)
          rw [Nat.eq_of_beq_eq_true hk1, Nat.eq_of_beq_eq_true hk2] at he
          have hci : X k * (val x (RW (Nat.land L (ones 20))))⁻¹ * (X k)⁻¹ ∈ H := by
@@ -199,11 +201,6 @@ theorem val_eq_of_isOne2 (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) 
   have := val_one2 hone g.lt h
   rw [val_cat e, (hv.inv hinv).2] at this
   exact inv_mul_eq_one.mp this
-
-theorem inv_comm_of {a s : G} (h : a * s = s * a) : a * s⁻¹ = s⁻¹ * a := by
-  calc a * s⁻¹ = s⁻¹ * (s * a) * s⁻¹ := by group
-    _ = s⁻¹ * (a * s) * s⁻¹ := by rw [h]
-    _ = s⁻¹ * a := by group
 
 variable (F INVM BS NB H x) in
 theorem step_core2 (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)⁻¹)
@@ -266,15 +263,15 @@ theorem tStep_spec (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c
       (by show X k * val x 0 * (X k)⁻¹ ∈ H; rw [val_zero, mul_one, mul_inv_cancel]; exact H.one_mem)
       hS
     exact ⟨h1.mono hb, h2⟩
-  have hTi : ∀ c < 4, x c * t⁻¹ = t⁻¹ * x c := fun c hc => inv_comm_of (hT c hc)
+  have hTi : ∀ c < 4, x c * t⁻¹ = t⁻¹ * x c := fun c hc => comm_inv_of_comm (hT c hc)
   cases fwd
   all_goals
     unfold tStep at hf ⊢
-    simp only [sW_eq, brec_eq, ↓reduceIte, Bool.false_eq_true] at hf ⊢
+    simp only [sW_eq, bool_rec_eq, ↓reduceIte, Bool.false_eq_true] at hf ⊢
     split_ifs at hf ⊢ with hc
     swap
     · exact absurd hf (by rw [wsBad_fail]; norm_num)
-    simp only [kandB_iff] at hc
+    simp only [KC.KDenseP.rpAnd] at hc
     obtain ⟨hfr, hfa, hk, hS, hT', h1⟩ := hc
     have hR := hH _ (Nat.blt_eq.mp hfr)
     have hfa' : dKind (RD (hNat J 20)) < 3 := Nat.blt_eq.mp hfa
@@ -302,15 +299,15 @@ theorem eStep_spec (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c
   obtain hd | hd : Nat.beq dir 0 = true ∨ Nat.beq dir 0 = false := by
     cases Nat.beq dir 0 <;> simp
   all_goals
-    simp only [brec_eq, hd] at hf ⊢
+    simp only [bool_rec_eq, hd] at hf ⊢
     split_ifs at hf ⊢ with hc
     swap
     · exact absurd hf (by rw [wsBad_fail]; norm_num)
-    simp only [kandB_iff] at hc
+    simp only [KC.KDenseP.rpAnd] at hc
     obtain ⟨he, hq, hk⟩ := hc
     have hR := hH _ (Nat.blt_eq.mp he)
     unfold isEq at hq
-    rw [kandB_iff] at hq
+    rw [KC.KDenseP.rpAnd] at hq
     have heq := hR.eq (Nat.le_of_ble_eq_true hq.1) (Nat.blt_eq.mp hq.2)
     rw [(wsMk_spec (by first | exact dN1_lt _) (by norm_num) _).1]
     have hk' := Nat.eq_of_beq_eq_true hk
@@ -347,7 +344,7 @@ theorem posStep_mk (r w pos : ℕ) (back : Bool) (s a : ℕ) :
       else if Nat.beq (wAt w pos) 14 = true then eStep INVM RD RW r (wsK s) a (wsJ s) back
       else tStep F INVM BS NB RD RW RA r (wsK s) a (wsJ s)
         (if back = true then Nat.beq (wAt w pos) 13 else Nat.beq (wAt w pos) 12) := by
-  simp only [posStep, sW_eq, brec_eq]
+  simp only [posStep, sW_eq, bool_rec_eq]
 
 theorem posStep_fail (r w pos : ℕ) (back : Bool) {st : WS} (h : wsFail st.1 = 1) :
     wsFail (posStep F INVM BS NB RD RW RA r w pos back st).1 = 1 := by
@@ -508,7 +505,7 @@ theorem walkRun_eq (r w a n : ℕ) (back : Bool) (st : WS) :
                 (RA := RA) r w a n back j (posStep F INVM BS NB RD RW RA r w
                   (Bool.rec (motive := fun _ => Nat) (Nat.add a (Nat.sub (Nat.sub n 1) j))
                     (Nat.sub a (Nat.sub (Nat.sub n 1) j)) back) back (s', x')))) := rfl
-        rw [e0, sW_eq, sW_eq, brec_eq]
+        rw [e0, sW_eq, sW_eq, bool_rec_eq]
         rfl
       rw [e, ih (by omega), show n - (j + 1) = n - 1 - j by omega,
         show n - j = n - 1 - j + 1 by omega, List.range'_succ]
@@ -599,15 +596,15 @@ theorem walk_core (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)
       (Nat.blt c 14) = true) :
     (dKind d = 2 ∧ CE H (X (dN1 d) * val x (RW r) * t) (X (dN2 d) * val x (RA r))) ∨
     (dKind d = 3 ∧ CE H (X (dN1 d)) (X (dN2 d) * val x (RW r))) := by
-  rw [brec_eq] at h
+  rw [bool_rec_eq] at h
   by_cases h14 : Nat.blt c 14 = true
-  · rw [ite_eq_left h14, kandB_iff, brec_eq] at h
+  · rw [ite_eq_left h14, KC.KDenseP.rpAnd, bool_rec_eq] at h
     obtain ⟨hk2, h⟩ := h
     left
     refine ⟨Nat.eq_of_beq_eq_true hk2, ?_⟩
     by_cases h12 : Nat.beq c 12 = true
     · rw [ite_eq_left h12] at h
-      simp only [kandB_iff] at h
+      simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨hkf, hkb, h1f, h1b⟩ := h
       rw [hv12 (Nat.eq_of_beq_eq_true h12)] at key
       rw [← Nat.eq_of_beq_eq_true hkf, ← Nat.eq_of_beq_eq_true hkb,
@@ -615,7 +612,7 @@ theorem walk_core (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)
         val_eq_of_isOne2 hinv hone hRA gb (by norm_num) h1b]
       exact key
     · rw [ite_eq_right h12] at h
-      simp only [kandB_iff] at h
+      simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨h13, hkb, hkf, h1b, h1f⟩ := h
       rw [hv13 (Nat.eq_of_beq_eq_true h13)] at key
       rw [← Nat.eq_of_beq_eq_true hkb, ← Nat.eq_of_beq_eq_true hkf,
@@ -623,7 +620,7 @@ theorem walk_core (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x c)
         val_eq_of_isOne2 hinv hone hRA gf (by norm_num) h1f]
       exact ce_flip_inv key
   · rw [ite_eq_right h14] at h
-    simp only [kandB_iff] at h
+    simp only [KC.KDenseP.rpAnd] at h
     obtain ⟨h14', hk3, hkf, hkb, h1⟩ := h
     right
     refine ⟨Nat.eq_of_beq_eq_true hk3, ?_⟩
@@ -652,7 +649,7 @@ theorem walkOK_spec (hinv : ∀ c < 12, ivL INVM c < 12 ∧ x (ivL INVM c) = (x 
     (dKind d = 2 ∧ CE H (X (dN1 d) * val x (RW r) * t) (X (dN2 d) * val x (RA r))) ∨
     (dKind d = 3 ∧ CE H (X (dN1 d)) (X (dN2 d) * val x (RW r))) := by
   unfold walkOK at h
-  simp only [sB_eq, walkRun_eq, kandB_iff] at h
+  simp only [sB_eq, walkRun_eq, KC.KDenseP.rpAnd] at h
   obtain ⟨hh0, hg, hff, hfb, -, h⟩ := h
   obtain ⟨hL, hlt, hwv⟩ := hWD _ (land4095_lt J)
   generalize WD (Nat.land J 4095) = w at hL hlt hwv hg hff hfb h
@@ -698,3 +695,21 @@ end Walk
 end CFSG.Certificates.TwDce2.Walk
 
 end
+
+namespace CFSG.Certificates.TwDce3.Fold
+open CFSG.KC.TwDce hiding evP isOne pathW wsK wsFail wsJ wsMk wsBad dKind dN1 dN2 isFact walkRun walkOK recOK nodesOK foldStep foldRange andB
+open CFSG.KC.TwDce2 hiding evP isOne tStep posStep walkRun walkOK recOK foldStep foldRange
+open CFSG.Certificates.TwDce.Words hiding evP_eq isOne_spec wsMk_spec wsFail_lt dN1_lt dN2_lt
+open CFSG.Certificates.TwDce.Core hiding wsBad_fail
+open CFSG.Certificates.TwDce2.Words hiding isOne_spec
+open CFSG.Certificates.TwDce2.Walk hiding val_one2 val_eq_of_isOne2 step_core2 tStep_spec posStep_mk posStep_fail foldl_fail posStep_spec walk_list wR2 walkRun_eq walk_core walkOK_spec
+variable {G : Type*} [Group G]
+
+public theorem rh_congr {RD RW RA : ℕ → ℕ} {H : Subgroup G} {x : ℕ → G} {t : G}
+    {X X' : ℕ → G} {f : ℕ} (h : RH RD RW RA H x t X f)
+    (h1 : X' (dN1 (RD f)) = X (dN1 (RD f))) (h2 : X' (dN2 (RD f)) = X (dN2 (RD f))) :
+    RH RD RW RA H x t X' f :=
+  ⟨h.rw, h.ra, fun hk => by rw [h1, h2]; exact h.fact hk,
+    fun hk3 hk5 => by rw [h1, h2]; exact h.eq hk3 hk5⟩
+
+end CFSG.Certificates.TwDce3.Fold

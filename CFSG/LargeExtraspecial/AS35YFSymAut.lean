@@ -37,6 +37,9 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,36 +61,6 @@ theorem swap_apply_ne_self_iff {a b x : Fin n} (hab : a ≠ b) :
       exact fun h => hab h.symm
     · rw [swap_apply_right]
       exact hab
-
-theorem swap_comm_of_disjoint {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  refine Equiv.ext fun x => ?_
-  simp only [Perm.mul_apply]
-  by_cases hxa : x = a
-  · subst hxa
-    rw [swap_apply_of_ne_of_ne hac had, swap_apply_left, swap_apply_of_ne_of_ne hbc hbd]
-  by_cases hxb : x = b
-  · subst hxb
-    rw [swap_apply_of_ne_of_ne hbc hbd, swap_apply_right, swap_apply_of_ne_of_ne hac had]
-  by_cases hxc : x = c
-  · subst hxc
-    rw [swap_apply_left, swap_apply_of_ne_of_ne hxa hxb,
-      swap_apply_of_ne_of_ne (Ne.symm had) (Ne.symm hbd), swap_apply_left]
-  by_cases hxd : x = d
-  · subst hxd
-    rw [swap_apply_right, swap_apply_of_ne_of_ne hxa hxb,
-      swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc), swap_apply_right]
-  rw [swap_apply_of_ne_of_ne hxc hxd, swap_apply_of_ne_of_ne hxa hxb,
-    swap_apply_of_ne_of_ne hxc hxd]
-
-theorem swap_not_comm {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    swap a b * swap a c ≠ swap a c * swap a b := by
-  intro h
-  have := congrArg (fun σ : Perm (Fin n) => σ a) h
-  simp only [Perm.mul_apply, swap_apply_left] at this
-  rw [swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc).symm.symm] at this
-  · rw [swap_apply_of_ne_of_ne (Ne.symm hab) hbc] at this
-    exact hbc this.symm
 
 theorem eq_or_eq_of_swap_eq {a b c d : Fin n} (hab : a ≠ b) (h : swap a b = swap c d) :
     (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
@@ -130,7 +103,7 @@ theorem exists_common_of_not_comm {σ τ : Perm (Fin n)} (hσ : σ.IsSwap) (hτ 
   push Not at hall
   have hu : swap u v u ≠ u := by rw [swap_apply_left]; exact fun e => huv e.symm
   have hv : swap u v v ≠ v := by rw [swap_apply_right]; exact huv
-  refine h (swap_comm_of_disjoint ?_ ?_ ?_ ?_)
+  refine h (LieType.Universal.Unitary.swap_mul_swap_comm ?_ ?_ ?_ ?_)
   · rintro rfl
     exact (by rw [swap_apply_left]; exact fun e => huv' e.symm : swap u v' u ≠ u) (hall u hu)
   · rintro rfl
@@ -216,22 +189,6 @@ theorem mem_T6_of_normal {N : Subgroup (Perm (Fin 6))} (hN2 : IsPGroup 2 N)
   obtain ⟨k, hk⟩ := hN2 ⟨_, hy⟩
   exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
-theorem exists_ne_three (hn : 5 ≤ n) (a b c d : Fin n) : ∃ x, x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ x ≠ d := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c, d} := fun x _ => by
-    by_cases ha : x = a
-    · simp [ha]
-    by_cases hb : x = b
-    · simp [hb]
-    by_cases hc : x = c
-    · simp [hc]
-    simp [h x ha hb hc]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({a, b, c, d} : Finset (Fin n)).card ≤ 4 := Finset.card_le_four
-  omega
-
 variable (β : MulAut (Perm (Fin n))) (hβ : ∀ σ : Perm (Fin n), σ.IsSwap → (β σ).IsSwap)
 include hβ
 
@@ -243,8 +200,8 @@ theorem aut_not_comm {i j k : Fin n} (hij : i ≠ j) (hik : i ≠ k) (hjk : j �
 
 theorem exists_star_point (hn : 5 ≤ n) (i : Fin n) :
     ∃ c, ∀ j, j ≠ i → β (swap i j) c ≠ c := by
-  obtain ⟨j₁, hj₁, -⟩ := exists_ne_three hn i i i i
-  obtain ⟨j₂, hj₂i, hj₂j₁, -⟩ := exists_ne_three hn i j₁ i i
+  obtain ⟨j₁, hj₁, -⟩ := exists_ne_four hn i i i i
+  obtain ⟨j₂, hj₂i, hj₂j₁, -⟩ := exists_ne_four hn i j₁ i i
   have hsw : ∀ j, j ≠ i → (β (swap i j)).IsSwap := fun j hj => hβ _ ⟨i, j, hj.symm, rfl⟩
   obtain ⟨c, hc1, hc2⟩ := exists_common_of_not_comm (hsw j₁ hj₁) (hsw j₂ hj₂i)
     (aut_not_comm β hj₁.symm hj₂i.symm hj₂j₁.symm)
@@ -255,7 +212,7 @@ theorem exists_star_point (hn : 5 ≤ n) (i : Fin n) :
   by_cases h2 : j = j₂
   · rw [h2]
     exact hc2
-  obtain ⟨j', hj'i, hj'1, hj'2, hj'j⟩ := exists_ne_three hn i j₁ j₂ j
+  obtain ⟨j', hj'i, hj'1, hj'2, hj'j⟩ := exists_ne_four hn i j₁ j₂ j
   exact common_point_of_four (hsw j₁ hj₁) (hsw j₂ hj₂i) (hsw j hj) (hsw j' hj'i)
     (aut_not_comm β hj₁.symm hj₂i.symm hj₂j₁.symm) (aut_not_comm β hj₁.symm hj.symm (Ne.symm h1))
     (aut_not_comm β hj₁.symm hj'i.symm hj'1.symm) (aut_not_comm β hj₂i.symm hj.symm (Ne.symm h2))
@@ -268,7 +225,7 @@ theorem perm_aut_eq_conj_of_isSwap (hn : 5 ≤ n) :
   have hinj : Function.Injective c := by
     intro i i' hii'
     by_contra hne
-    obtain ⟨j, hji, hji', -⟩ := exists_ne_three hn i i' i i
+    obtain ⟨j, hji, hji', -⟩ := exists_ne_four hn i i' i i
     have m1 : β (swap i i') (c i) ≠ c i := hc i i' (Ne.symm hne)
     have m2 : β (swap i' j) (c i) ≠ c i := by rw [hii']; exact hc i' j hji'
     have m3 : β (swap i j) (c i) ≠ c i := hc i j hji

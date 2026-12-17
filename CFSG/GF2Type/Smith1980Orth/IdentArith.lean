@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.Bang
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,52 +15,23 @@ open Finset CFSG.Timmesfeld
 @[expose] def omegaOdd (b : Bool) (m : ℕ) : ℕ :=
   (if b = true then 2 ^ m - 1 else 2 ^ m + 1) * sqProd (m - 1)
 
-theorem odd_two_pow_sub_one_of_pos {j : ℕ} (hj : 1 ≤ j) : Odd (2 ^ j - 1) := by
-  have h : 2 ∣ 2 ^ j := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  rw [Nat.odd_iff]
-  omega
-
-theorem odd_two_pow_add_one_of_pos {j : ℕ} (hj : 1 ≤ j) : Odd (2 ^ j + 1) := by
-  have h : 2 ∣ 2 ^ j := dvd_pow_self 2 (by omega)
-  rw [Nat.odd_iff]
-  omega
-
 theorem odd_sqProd (k : ℕ) : Odd (sqProd k) :=
   Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun i hi =>
-    odd_two_pow_sub_one_of_pos (by have := (mem_Icc.1 hi).1; omega)
+    odd_two_pow_sub_one' (by have := (mem_Icc.1 hi).1; omega)
 
 theorem odd_omegaOdd (b : Bool) {m : ℕ} (hm : 1 ≤ m) : Odd (omegaOdd b m) := by
   refine Odd.mul ?_ (odd_sqProd _)
   cases b
   · exact odd_two_pow_add_one_of_pos hm
-  · exact odd_two_pow_sub_one_of_pos hm
+  · exact odd_two_pow_sub_one' hm
 
 theorem odd_prod_two_pow_sub_one (n : ℕ) : Odd (∏ j ∈ Icc 2 n, (2 ^ j - 1)) :=
   Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun j hj =>
-    odd_two_pow_sub_one_of_pos (by have := (mem_Icc.1 hj).1; omega)
+    odd_two_pow_sub_one' (by have := (mem_Icc.1 hj).1; omega)
 
 theorem odd_three_mul_omegaOdd_mul (b : Bool) {m i : ℕ} (hm : 1 ≤ m) (hi : i % 4 = 3) :
     Odd (3 * omegaOdd b m * i) :=
   (((by decide : Odd 3)).mul (odd_omegaOdd b hm)).mul (by rw [Nat.odd_iff]; omega)
-
-theorem two_pow_mul_odd_inj {a b x y : ℕ} (hx : Odd x) (hy : Odd y)
-    (h : 2 ^ a * x = 2 ^ b * y) : a = b ∧ x = y := by
-  have key : ∀ {a b x y : ℕ}, Odd x → 2 ^ a * x = 2 ^ b * y → a < b → False := by
-    intro a b x y hx h hab
-    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    have h2 : 2 ^ a * x = 2 ^ a * (2 ^ (c + 1) * y) := by rw [h]; ring
-    have h3 : x = 2 ^ (c + 1) * y := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have h4 : 2 ∣ x := by
-      rw [h3]
-      exact Dvd.dvd.mul_right (dvd_pow_self 2 (Nat.succ_ne_zero c)) y
-    have := Nat.odd_iff.mp hx
-    omega
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact (key hx h hab).elim
-  · subst hab
-    exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-  · exact (key hy h.symm hab).elim
 
 theorem sqProd_mod_four (k : ℕ) :
     (k % 2 = 0 → sqProd k % 4 = 1) ∧ (k % 2 = 1 → sqProd k % 4 = 3) := by
@@ -170,7 +142,7 @@ theorem pomega_numeric {n m e i : ℕ} {b b' : Bool} (hn : 4 ≤ n) (hm : 3 ≤ 
     (h : 2 ^ (n * (n - 1)) * omegaOdd b' n =
       2 ^ ((m + 1) * (m + 2) + e) * (3 * omegaOdd b m * i)) :
     n = m + 2 ∧ e = 0 ∧ b' = b := by
-  obtain ⟨hexp, hU⟩ := two_pow_mul_odd_inj (odd_omegaOdd b' (by omega))
+  obtain ⟨hexp, hU⟩ := two_pow_mul_odd_eq (odd_omegaOdd b' (by omega))
     (odd_three_mul_omegaOdd_mul b (by omega) hi) h
   obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
   simp only [Nat.add_sub_cancel] at hexp
@@ -239,7 +211,7 @@ theorem psl_numeric {n m e i : ℕ} {b : Bool} (hn : 3 ≤ n) (hm : 3 ≤ m) (he
     (hi : i % 4 = 3)
     (h : 2 ^ (n * (n - 1) / 2) * ∏ j ∈ Icc 2 n, (2 ^ j - 1) =
       2 ^ ((m + 1) * (m + 2) + e) * (3 * omegaOdd b m * i)) : False := by
-  obtain ⟨hexp, hprod⟩ := two_pow_mul_odd_inj (odd_prod_two_pow_sub_one n)
+  obtain ⟨hexp, hprod⟩ := two_pow_mul_odd_eq (odd_prod_two_pow_sub_one n)
     (odd_three_mul_omegaOdd_mul b (by omega) hi) h
   have hnn : n * (n - 1) = 2 * ((m + 1) * (m + 2) + e) := by
     have : Even (n * (n - 1)) := Nat.even_mul_pred_self n
@@ -270,5 +242,19 @@ theorem psl_numeric {n m e i : ℕ} {b : Bool} (hn : 3 ≤ n) (hm : 3 ≤ m) (he
         omega
       · rw [h1, h2] at hprod
         omega
+
+end CFSG.GF2Type.Smith1980Orth
+
+end
+
+namespace CFSG.GF2Type.Smith1980Orth
+
+public theorem omegaOdd_two_false : omegaOdd false 2 = 15 := by decide
+
+end CFSG.GF2Type.Smith1980Orth
+
+namespace CFSG.GF2Type.Smith1980Orth
+
+public theorem omegaOdd_two_true : omegaOdd true 2 = 9 := by decide
 
 end CFSG.GF2Type.Smith1980Orth

@@ -114,7 +114,7 @@ theorem hyp51At_of_nbr_vertex [IsSimpleGroup G] (h : BadStd8 Ω K J S R T W z t)
   subst hY'conj
   have hq' : CFSG.IsQuasisimple (↥(conjSub g (nbrLayer Ω K z)) ⧸
       classicalInvolutionOddCore ↥(conjSub g (nbrLayer Ω K z))) :=
-    CFSG.ClassicalInvolution.Asc77.AscFusion.isQuasisimple_of_mulEquiv
+    IsQuasisimple.of_mulEquiv
       (Q3AM289.conjSect (nbrLayer Ω K z) g).symm hq
   have hN₀ : conjSub g⁻¹ K ∈ omegaNbr Ω K := by
     have := omegaNbr_conj hΩ.conjInvariant hKM g⁻¹

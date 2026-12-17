@@ -151,6 +151,10 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import Certificates.Certificate8007
 public import Certificates.Certificate8008
 public import Certificates.Data.U62Rank.Check
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -246,7 +250,7 @@ theorem symplectic_six {J : Type} [Group J] [Finite J] {m n : ℕ} (hm : 3 ≤ m
   have hmM : CFSG.Models.LieModel (J ⧸ Subgroup.center J) .PSp m 2 n :=
     CFSG.Models.LieModel.of_blueprint_of_ne_zero (by omega) hM'
   have hodd : Odd (2 ^ n - 1) := by
-    have := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := 1) (n := n)
+    have := odd_pow_sub_one_two_pow (n := 1) (j := n)
       (by norm_num) (by omega)
     simpa using this
   have hn1 : n ≠ 1 := by omega
@@ -305,7 +309,7 @@ theorem symplectic_dvd {J : Type} [Group J] [Finite J] {m n : ℕ} (hm : 1 ≤ m
     CFSG.Assembly.LargeEvenRecipeSymplectic] at hraw
   obtain ⟨K, hf, hfin, hK, hQ⟩ := hraw
   obtain ⟨hsR, hna, ⟨θ⟩⟩ := hQ
-  have : CharP K 2 := charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr θ.toEquiv]
   change r ∣ Nat.card (StatedProj (StatedSp m K))
   rw [card_statedProj_statedSp_of_charTwo (K := K) m, hK]
@@ -353,7 +357,7 @@ theorem omegaPlus_dvd {J : Type} [Group J] [Finite J] {m n : ℕ} (hm : 4 ≤ m)
   dsimp only [CFSG.Assembly.LargeEvenRecipeOmegaPlus] at hraw
   obtain ⟨K, hf, hfin, hK, hQ⟩ := hraw
   obtain ⟨hsR, hna, ⟨θ⟩⟩ := hQ
-  have : CharP K 2 := charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr θ.toEquiv]
   change r ∣ Nat.card (StatedProj (StatedOmega (StatedQuadPlus m K)))
   have hfac : (r : ℤ) ∣ ((2 : ℤ) ^ (2 * n) - 1) := by
@@ -395,31 +399,6 @@ private theorem toNat_sq_sub_one {q : ℕ} (hq : 0 < q) :
     ring
   rw [hcast, Int.toNat_natCast]
 
-private theorem toNat_cube_add_one (q : ℕ) :
-    (((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat = q ^ 3 + 1 := by
-  have hcast : (((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [hcast, Int.toNat_natCast]
-
-private theorem five_not_dvd_two_pow_add_one_of_odd {n : ℕ} (hn : Odd n) : ¬ 5 ∣ 2 ^ n + 1 := by
-  intro h
-  have hz : ((2 : ZMod 5) ^ n + 1) = 0 := by
-    have h' : ((2 ^ n + 1 : ℕ) : ZMod 5) = 0 := by
-      rw [ZMod.natCast_eq_zero_iff]
-      exact h
-    push_cast at h'
-    simpa using h'
-  have hx : (2 : ZMod 5) ^ n = -1 := by rwa [add_eq_zero_iff_eq_neg] at hz
-  have hsq1 : (2 : ZMod 5) ^ (2 * n) = 1 := by
-    rw [show 2 * n = n * 2 by ring, pow_mul, hx]
-    decide
-  have hsq2 : (2 : ZMod 5) ^ (2 * n) = -1 := by
-    rw [pow_mul, show (2 : ZMod 5) ^ 2 = -1 by decide]
-    exact Odd.neg_one_pow hn
-  have hbad : (1 : ZMod 5) = -1 := hsq1.symm.trans hsq2
-  exact (by decide : (-1 : ZMod 5) ≠ 1) hbad.symm
-
 theorem unitaryFive_six {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n) (hnodd : Odd n)
     (h : HasLabel J (· = ⟨.twA, 4, n⟩)) (hGA : CFSG.Open.GriessAllModelsStatement) :
     Subgroup.center J = ⊥ ∧ TrivialMultiplierT J := by
@@ -431,7 +410,7 @@ theorem unitaryFive_six {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
       CFSG.StandardType.markDeg] using hM
   have hmM : CFSG.Models.LieModel (J ⧸ Subgroup.center J) .PSU 5 2 n :=
     CFSG.Models.LieModel.of_blueprint_of_ne_zero (by omega) hM'
-  have h5 : ¬ 5 ∣ 2 ^ n + 1 := five_not_dvd_two_pow_add_one_of_odd hnodd
+  have h5 : ¬ 5 ∣ 2 ^ n + 1 := not_five_dvd_two_pow_add_one hnodd
   have hgcd : Nat.gcd 5 (2 ^ n + 1) = 1 :=
     Nat.coprime_iff_gcd_eq_one.mp (Nat.prime_five.coprime_iff_not_dvd.2 h5)
   have hn1 : n ≠ 1 := by omega
@@ -515,10 +494,10 @@ theorem unitaryFive_dvd {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
   have hA : r ∣ q ^ (5 * (5 - 1) / 2) * ∏ i ∈ Finset.Icc 2 5,
       ((((q : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) := Dvd.dvd.mul_left hprod2 _
   have hq13 : q + 1 ∣ q ^ 3 + 1 :=
-    CFSG.Timmesfeld.Orders.add_one_dvd_pow_add_one q (by decide : Odd 3)
+    add_one_dvd_pow_add_one q (by decide : Odd 3)
   have hgq : Nat.gcd 5 (q + 1) ∣ q + 1 := Nat.gcd_dvd_right 5 (q + 1)
   have hfac3 : Nat.gcd 5 (q + 1) ∣ ((((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat) := by
-    rw [toNat_cube_add_one]; exact hgq.trans hq13
+    rw [toNat_cube_sub]; exact hgq.trans hq13
   have hmem3 : (3 : ℕ) ∈ Finset.Icc 2 5 := Finset.mem_Icc.mpr ⟨by norm_num, by norm_num⟩
   have hprod3 : Nat.gcd 5 (q + 1) ∣ ∏ i ∈ Finset.Icc 2 5,
       ((((q : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) :=
@@ -534,7 +513,7 @@ theorem unitaryFive_dvd {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
       have hf2_5 : 5 ∣ (((q : ℕ) : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat := by
         rw [h2eq]; exact hdvd
       have hf3_5 : 5 ∣ (((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat := by
-        rw [toNat_cube_add_one]; exact h5.trans hq13
+        rw [toNat_cube_sub]; exact h5.trans hq13
       have h25 : 25 ∣ (((q : ℕ) : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat *
           ((((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat) := by
         simpa using mul_dvd_mul hf2_5 hf3_5
@@ -574,7 +553,7 @@ theorem unitarySix_odd_exponent_and_odd_center {J : Type} [Group J] [Finite J] {
     CFSG.Models.LieModel.of_blueprint_of_ne_zero (by omega) hM'
   have hn1 : n ≠ 1 := by omega
   have hqodd : Odd (2 ^ n + 1) := by
-    have h' := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one (f := 1) (n := n)
+    have h' := CatDistinct.odd_pow_two_pow_add_one (a := 1) (j := n)
       (by norm_num) (by omega)
     simpa using h'
   have hcard : Nat.card (CFSG.Open.griessHopfMultiplier (J ⧸ Subgroup.center J)) =
@@ -635,7 +614,7 @@ theorem unitarySix_odd_exponent_and_odd_center {J : Type} [Group J] [Finite J] {
     simpa [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
       CFSG.Blueprint.Multiplier.genericOrders, CFSG.Blueprint.Multiplier.exceptionalOrders,
       Nat.card_prod, ZMod.card, hn1, hg3eq] using (show Odd 3 by decide)
-  exact ⟨CFSG.Quasithin.H13.P31X.l3_odd_of_three_dvd_two_pow_add_one h3q,
+  exact ⟨odd_of_three_dvd_two_pow_add_one h3q,
     odd_card_center_of_lieModel_multiplier hGA hQ hm hoddProd⟩
 
 theorem unitarySix_twoRank {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
@@ -671,7 +650,7 @@ theorem unitarySix_dvd {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
   have hqpos : 0 < q := by rw [hq]; positivity
   have hqodd : Odd (q + 1) := by
     rw [hq]
-    have h' := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one (f := 1) (n := n)
+    have h' := CatDistinct.odd_pow_two_pow_add_one (a := 1) (j := n)
       (by norm_num) (by omega)
     simpa using h'
   have h2eq : (((q : ℕ) : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = 2 ^ (2 * n) - 1 := by
@@ -687,10 +666,10 @@ theorem unitarySix_dvd {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
   have hA : r ∣ q ^ (6 * (6 - 1) / 2) * ∏ i ∈ Finset.Icc 2 6,
       ((((q : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) := Dvd.dvd.mul_left hprod2 _
   have hq13 : q + 1 ∣ q ^ 3 + 1 :=
-    CFSG.Timmesfeld.Orders.add_one_dvd_pow_add_one q (by decide : Odd 3)
+    add_one_dvd_pow_add_one q (by decide : Odd 3)
   have hgq : g ∣ q + 1 := by rw [hgdef]; exact Nat.gcd_dvd_right 6 (q + 1)
   have hfac3 : g ∣ ((((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat) := by
-    rw [toNat_cube_add_one]; exact hgq.trans hq13
+    rw [toNat_cube_sub]; exact hgq.trans hq13
   have hmem3 : (3 : ℕ) ∈ Finset.Icc 2 6 := Finset.mem_Icc.mpr ⟨by norm_num, by norm_num⟩
   have hprod3 : g ∣ ∏ i ∈ Finset.Icc 2 6,
       ((((q : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i).toNat) :=
@@ -715,7 +694,7 @@ theorem unitarySix_dvd {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ n)
       have hf2_3 : 3 ∣ (((q : ℕ) : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat := by
         rw [h2eq]; exact hdvd
       have hf3_3 : 3 ∣ (((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat := by
-        rw [toNat_cube_add_one]; exact h3.trans hq13
+        rw [toNat_cube_sub]; exact h3.trans hq13
       have h9 : 9 ∣ (((q : ℕ) : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat *
           ((((q : ℕ) : ℤ) ^ 3 - (-1 : ℤ) ^ 3).toNat) := by
         simpa using mul_dvd_mul hf2_3 hf3_3
@@ -957,7 +936,7 @@ theorem linearDThree_mult {J : Type} [Group J] [Finite J] {n : ℕ} (hn : 2 ≤ 
   have hm : CFSG.Models.LieModel (J ⧸ Subgroup.center J) .PSL 4 2 n :=
     CFSG.Models.LieModel.of_blueprint_of_ne_zero (by omega) hM'
   have hodd2n : Odd (2 ^ n - 1) := by
-    have h' := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := 1) (n := n)
+    have h' := odd_pow_sub_one_two_pow (n := 1) (j := n)
       (by norm_num) (by omega)
     simpa using h'
   have hcop : Nat.Coprime 4 (2 ^ n - 1) := by

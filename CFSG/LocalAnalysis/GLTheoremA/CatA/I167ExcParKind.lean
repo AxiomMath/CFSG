@@ -14,10 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
 open scoped Pointwise
 
 
-theorem exc_component_finite {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) :
-    Ψ.Finite :=
-  (finite_setOf_isRoot τ).subset fun α hα => hΨ.isRoot α hα
-
 private theorem exc_reflection_perm_exists {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
     (hΨ : IsRootComponent Ψ) {γ : Fin τ.rank → ℤ} (hγ : γ ∈ Ψ) :
     ∃ π : Equiv.Perm ↥Ψ, ∀ x : ↥Ψ,

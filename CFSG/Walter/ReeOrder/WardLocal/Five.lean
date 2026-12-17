@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Perm
 public import CFSG.Walter.ReeOrder.WardLocal.NP
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.Walter.WardLocal
 open CFSG CFSG.Walter.Ward CFSG.Walter.JT CFSG.SmallDefect CFSG.DirectProduct
 
 variable {G : Type} [Group G] [Fintype G]
-
-omit [Fintype G] in
-theorem three_dvd_of_mem {P : Subgroup G} (hP : IsPGroup 3 P) {u : G} (hu : u ∈ P)
-    (hu1 : u ≠ 1) : 3 ∣ orderOf u := by
-  obtain ⟨N, hN⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨u, hu⟩
-  rw [Subgroup.orderOf_mk] at hN
-  rcases Nat.eq_zero_or_pos N with h0 | h0
-  · rw [h0, pow_zero, orderOf_eq_one_iff] at hN; exact absurd hN hu1
-  · rw [hN]; exact dvd_pow_self 3 h0.ne'
 
 omit [Fintype G] in
 theorem exists_conj_of_inf_eq_bot {P : Subgroup G} [Finite P] {w : G}
@@ -59,22 +51,6 @@ theorem mem_conj_smul_iff {H : Subgroup G} {g x : G} :
     x ∈ MulAut.conj g • H ↔ g⁻¹ * x * g ∈ H := by
   rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def,
     MulAut.conj_apply, inv_inv]
-
-omit [Fintype G] in
-theorem mem_normalizer_of_conj {P Q : Subgroup G} {g : G} (hQ : ∀ x, x ∈ Q ↔ g⁻¹ * x * g ∈ P)
-    {n : G} : n ∈ Subgroup.normalizer (Q : Set G) ↔
-      g⁻¹ * n * g ∈ Subgroup.normalizer (P : Set G) := by
-  simp only [Subgroup.mem_normalizer_iff, hQ]
-  constructor
-  · intro h y
-    have := h (g * y * g⁻¹)
-    rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group,
-      show g⁻¹ * (n * (g * y * g⁻¹) * n⁻¹) * g = g⁻¹ * n * g * y * (g⁻¹ * n * g)⁻¹ by group]
-      at this
-  · intro h y
-    have := h (g⁻¹ * y * g)
-    rwa [show g⁻¹ * n * g * (g⁻¹ * y * g) * (g⁻¹ * n * g)⁻¹ = g⁻¹ * (n * y * n⁻¹) * g by group]
-      at this
 
 theorem sum_conj {P Q : Subgroup G} {g : G} (hQ : ∀ x, x ∈ Q ↔ g⁻¹ * x * g ∈ P) (f : G → ℂ) :
     ∑ x ∈ Finset.univ.filter (· ∈ Q), f x =

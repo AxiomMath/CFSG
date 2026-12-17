@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Aut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KACover
 import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -160,7 +162,7 @@ theorem kaL3_field_pure (σ : F ≃+* F) (hσ : orderOf σ = 2) : KAAll (fieldAu
     intro z hz g
     rw [ker_proj] at hz
     exact Subgroup.mem_center_iff.mp (scalars_le_center 3 F hz) g
-  refine ka_all_of_cover (ka_conj_injective_of_center_bot center_projectiveSL_three_eq_bot)
+  refine ka_all_of_cover (conj_inj_of_center_bot center_projectiveSL_three_eq_bot)
     (proj 3 F) (proj_surjective 3 F) hker (kaSlMapN (n := 3) σ)
     (fun g => fieldAut_proj σ g) (kaFix (kaSlMapN (n := 3) σ)) le_rfl
     (Subgroup.isPerfect_iff.mp hLq.1) (fun g hg => hg) hLq ?_
@@ -192,7 +194,7 @@ theorem kaL3_field {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card F = 
     exact orderOf_eq_prime hσ2' hσ
   have hK0 := kaL3_field_pure σ hσ2
   have h := KAAll.of_mulEquiv (conjAut 3 F H : projectiveSL 3 F ≃* projectiveSL 3 F) hK0
-  rw [ka_congr_eq_mul_aut] at h
+  rw [congr_self_eq] at h
   rw [hH]
   exact h
 

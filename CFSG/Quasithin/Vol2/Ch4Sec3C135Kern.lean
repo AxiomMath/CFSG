@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135Cent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -50,7 +53,7 @@ theorem eq_zero_of_fixed {k : ℕ} {x : Fin k → Fin 3 → F}
     · exact ⟨1, by rw [h0]; decide⟩
     · exact ⟨0, fun h' => h0 h'.symm⟩
   have h1 := congrFun (congrFun (hx (Matrix.SpecialLinearGroup.transvection hl 1)) i) l
-  simp only [dact, transvection_mulVec, Pi.add_apply, Pi.single_eq_same, one_mul] at h1
+  simp only [dact, transvection_mulVec_hom, Pi.add_apply, Pi.single_eq_same, one_mul] at h1
   simpa using h1
 
 namespace Hyp135
@@ -239,7 +242,7 @@ theorem pCoreOf_L_le : pCoreOf 2 L ≤ pCoreOf 2 G₀ :=
 theorem mem_pCoreOf_of_ker {a : ↥L} (ha : α a = 1) : (a : G) ∈ pCoreOf 2 G₀ := by
   have h2 : a ∈ α.ker := ha
   rw [H.surj.2] at h2
-  exact H.pCoreOf_L_le ((mem_pCoreOf_iff' a).mpr h2)
+  exact H.pCoreOf_L_le ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h2)
 
 theorem crd_cm_ker {t : G} (ht : t ∈ pCoreOf 2 G₀) (htr : t ∈ H.triv) {a : ↥L} (ha : α a = 1) :
     crd H.dual (cm ht a) = 0 := by
@@ -303,7 +306,7 @@ theorem mem_c134Q_of_triv [CharP F 2] {t : G} (ht : t ∈ pCoreOf 2 G₀) (htr :
   have hδmem : ∀ q : ↥(c134Q G₀ L), t₁ * q * t₁⁻¹ * (q : G)⁻¹ ∈ centerOf (c134Q G₀ L) := by
     intro q
     have h1 := (crd_eq_iff H.dual (cnj ht₁N q) q).mp (H.crd_cnj_triv ht₁r ht₁N q)
-    have h2 := conj_mem_centerOf (H.le_normalizer_Q (H.c134Q_le_pCoreOf q.2 |> pCoreOf_le 2 G₀))
+    have h2 := F112R.St84.u4q_conj_mem_centerOf (H.le_normalizer_Q (H.c134Q_le_pCoreOf q.2 |> pCoreOf_le 2 G₀))
       ((centerOf (c134Q G₀ L)).inv_mem h1)
     convert h2 using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_cnj]

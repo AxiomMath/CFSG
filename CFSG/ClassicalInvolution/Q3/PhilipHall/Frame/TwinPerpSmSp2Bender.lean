@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmSp2Pair
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -39,7 +40,7 @@ theorem outTwoCyclic_of_benderType {K : Type} [Group K] [Finite K]
   intro P hP
   obtain ⟨S₀, hS₀⟩ := hP.exists_le_sylow
   have := hB.isCyclic_sylow_outer S₀
-  exact Nobq.isCyclic_of_injective_hom (Subgroup.inclusion hS₀) (Subgroup.inclusion_injective hS₀)
+  exact isCyclic_of_injective (Subgroup.inclusion hS₀) (Subgroup.inclusion_injective hS₀)
 
 set_option linter.unusedSectionVars false
 
@@ -48,9 +49,9 @@ theorem false_of_benderType {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgr
     {S : Sylow 2 R} {t : Y} (h : PerpHypS n Y R S t) {m i e : ℕ}
     (hB : BenderType ↥(genFittingFStar Y) m i e) : False := by
   have := h.core.simple
-  have hTn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hTn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot h.core.nonab
+    centralizer_genFittingFStar_eq_bot h.core.nonab
   exact false_of_perp_central h
     (Nobq.isCyclic_of_outTwoCyclic _ hC (outTwoCyclic_of_benderType hB))
     (commute_of_benderType hB)

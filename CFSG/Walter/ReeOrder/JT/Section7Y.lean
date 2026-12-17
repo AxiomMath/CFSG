@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.AuxTransitivity
 public import CFSG.Walter.ReeOrder.JT.Section7R
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,31 +16,6 @@ variable {G : Type} [Group G] [Finite G]
 section General
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem conjBy_mem_section7HFamily_top {A Q : Subgroup X} {π : Set Nat.Primes} {n : X}
-    (hn : n ∈ Subgroup.normalizer (A : Set X)) (hQ : Q ∈ section7HFamily ⊤ A π) :
-    Q.conjBy n ∈ section7HFamily ⊤ A π := by
-  refine ⟨le_top, hQ.2.1.map (MulAut.conj n).toMonoidHom, fun a ha => ?_⟩
-  have ha' : n⁻¹ * a * n ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) a).mp ha
-    simpa using this
-  refine mem_normalizer_of_conj_mem ?_
-  rintro _ ⟨y, hy, rfl⟩
-  have hy' := (Subgroup.mem_normalizer_iff.mp (hQ.2.2 ha') y).mp hy
-  refine ⟨(n⁻¹ * a * n) * y * (n⁻¹ * a * n)⁻¹, hy', ?_⟩
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
-
-theorem conjBy_mem_section7HStarFamily_top {A Q : Subgroup X} {π : Set Nat.Primes} {n : X}
-    (hn : n ∈ Subgroup.normalizer (A : Set X)) (hQ : Q ∈ section7HStarFamily ⊤ A π) :
-    Q.conjBy n ∈ section7HStarFamily ⊤ A π := by
-  refine ⟨conjBy_mem_section7HFamily_top hn hQ.1, fun R hQR hR => ?_⟩
-  have hR' : R.conjBy n⁻¹ ∈ section7HFamily ⊤ A π :=
-    conjBy_mem_section7HFamily_top (Subgroup.inv_mem _ hn) hR
-  have hle : Q ≤ R.conjBy n⁻¹ :=
-    (Subgroup.conjBy_inv Q n).symm.le.trans (conjBy_mono n⁻¹ hQR)
-  calc R = (R.conjBy n⁻¹).conjBy n := (Subgroup.conjBy_inv' R n).symm
-    _ = Q.conjBy n := by rw [hQ.2 _ hle hR']
 
 theorem normal_sylow_of_pPrimeCore_eq_bot {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hsolv : Group.IsSolvable X) (hcore : pPrimeCore p X = ⊥) (S : Sylow p X)
@@ -172,14 +148,14 @@ theorem lemma_7_13
   set N₁ := NP ⊓ Subgroup.normalizer (H₀ : Set G) with hN₁def
   have hfrat : ∀ n ∈ NP, ∃ k ∈ CP, k⁻¹ * n ∈ Subgroup.normalizer (H₀ : Set G) := by
     intro n hn
-    obtain ⟨k, hk⟩ := htrans H₀ hH₀ _ (conjBy_mem_section7HStarFamily_top hn hH₀)
+    obtain ⟨k, hk⟩ := htrans H₀ hH₀ _ (section8_mem_section7HStarFamily_top_conjBy_of_mem_normalizer hn hH₀)
     refine ⟨k, k.2.2, ?_⟩
     have h1 : H₀.conjBy ((k : G)⁻¹ * n) = H₀ := Subgroup.conjBy_inv_mul_cancel H₀ hk.symm
     exact (conj_smul_eq_iff (K := H₀)).mp h1
   have hCPN : CP ≤ NP := Subgroup.centralizer_le_normalizer _
   set K' := CP.subgroupOf NP with hK'def
   set H' := N₁.subgroupOf NP with hH'def
-  have hK'n : K'.Normal := centralizer_subgroupOf_normalizer_normal (P : Subgroup G)
+  have hK'n : K'.Normal := centralizer_normal_normalizer (P : Subgroup G)
   have hsup : K' ⊔ H' = ⊤ := by
     refine eq_top_iff.mpr fun n _ => ?_
     obtain ⟨k, hkC, hkn⟩ := hfrat n n.2

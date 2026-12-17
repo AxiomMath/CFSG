@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Der6DMain
 public import CFSG.Quasithin.EmptyFaithful.S152He4Groups
 public import CFSG.Quasithin.EmptyFaithful.S152He4Inv
 public import CFSG.Quasithin.EmptyFaithful.S152He4Quot
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -78,14 +79,14 @@ theorem insp15212_holds :
   · have hmod : StatedClassicalModel ↥(imageOTwoQuot X L) .PSL 4 2 1 :=
       CFSG.SectionRank.statedClassicalModel_of_mulEquiv hLt h
     have hm : Nat.card ↥(imageOTwoQuot X L) = 2 ^ (2 * 3) * 315 := by
-      rw [F420.card_of_l42 hmod]
+      rw [Open.StatedAPI.card_of_statedClassicalModel_psl_four_two hmod]
       norm_num
     exact ⟨4, Or.inl rfl, nonempty_mulEquiv_mulAut_psl hY (by norm_num) (by norm_num) hm
       (by decide) hO2 hmod (noInvCommNine_l42 hmod)⟩
   · have hmod : StatedClassicalModel ↥(imageOTwoQuot X L) .PSL 5 2 1 :=
       CFSG.SectionRank.statedClassicalModel_of_mulEquiv hLt h
     have hm : Nat.card ↥(imageOTwoQuot X L) = 2 ^ (2 * 5) * 9765 := by
-      rw [F420.card_of_l52 hmod]
+      rw [Open.StatedAPI.card_of_statedClassicalModel_psl_five_two hmod]
       norm_num
     exact ⟨5, Or.inr rfl, nonempty_mulEquiv_mulAut_psl hY (by norm_num) (by norm_num) hm
       (by decide) hO2 hmod (noInvCommNine_l52 hmod)⟩

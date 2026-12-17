@@ -75,7 +75,7 @@ theorem exists_critical {s : ℕ} (hs : s.Prime) (hs2 : s ≠ 2) {M : Subgroup G
   · intro g hg
     have hc : ((D'.map M.subtype).subgroupOf M).Characteristic := by
       rw [hX]; exact hDc
-    exact mem_normalizer_of_characteristic (Subgroup.map_subtype_le _) hc hg
+    exact ABGTheoremB.mem_normalizer_of_characteristic (Subgroup.map_subtype_le _) hc hg
   · have hM_top : (⊤ : Subgroup ↥M).map M.subtype = M := by
       rw [Subgroup.map_top, Subgroup.range_subtype]
     have h1 := Subgroup.map_mono (f := M.subtype) hDcomm

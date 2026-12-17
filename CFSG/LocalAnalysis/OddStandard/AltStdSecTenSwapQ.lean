@@ -150,7 +150,7 @@ theorem exists_sylow_eight :
     rw [Sylow.card_eq_multiplicity]
     congr 1
     rw [show Nat.card (↥C) = Nat.card C from rfl, hcardC]
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero]
   let P : Subgroup (Perm (Fin 8)) := (S : Subgroup ↥C).map C.subtype

@@ -16,6 +16,8 @@ import CFSG.Adapters.StatedClassicalOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 public import CFSG.Sporadic.Schreier.M23Base
 public import CFSG.Sporadic.Schreier.M24Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,26 +25,6 @@ namespace CFSG.Quasithin.H13.QTESylow
 
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open scoped Pointwise
-
-theorem sq_dvd_card_of_not_isCyclic {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {P : Subgroup G} (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) : p ^ 2 ∣ Nat.card P := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  rw [hk]
-  apply pow_dvd_pow
-  by_contra hlt
-  have hk1 : k = 0 ∨ k = 1 := by omega
-  rcases hk1 with rfl | rfl
-  · rw [pow_zero] at hk
-    have : Subsingleton P := (Nat.card_eq_one_iff_unique.mp hk).1
-    exact hnc isCyclic_of_subsingleton
-  · rw [pow_one] at hk
-    exact hnc (isCyclic_of_prime_card hk)
-
-theorem ne_bot_of_not_isCyclic {G : Type*} [Group G] {P : Subgroup G} (hnc : ¬ IsCyclic P) :
-    P ≠ ⊥ := by
-  rintro rfl
-  exact hnc Bot.isCyclic
 
 theorem isElemAbelian_of_card_sq {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {P : Subgroup G}
     (hc : Nat.card P = p ^ 2) (hnc : ¬ IsCyclic P) : CFSG.Open.IsElemAbelian p P := by
@@ -86,10 +68,6 @@ theorem card_of_statedPSL {X : Type} [Group X] {n p f : ℕ} (hn : 2 ≤ n)
     Nat.card X = ((p ^ f) ^ (n * (n - 1) / 2) * ∏ i ∈ Finset.Icc 2 n, ((p ^ f) ^ i - 1)) /
       Nat.gcd n (p ^ f - 1) :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (by omega) h
-
-theorem card_of_statedPSU_three_three {X : Type} [Group X]
-    (h : StatedClassicalModel X .PSU 3 3 1) : Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
 
 theorem isCyclic_of_statedPSL_two_even {S : Type} [Group S] {f : ℕ}
     (hS : StatedClassicalModel S .PSL 2 2 f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -192,7 +170,7 @@ theorem classical_odd_case (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
     by_cases h3 : ℓ = 3
     · subst h3
       exact (false_of_card_eq hp hp5 hP hnc (a := 5) (b := 3) (m := 7) (B := 2)
-        (by rw [card_of_statedPSU_three_three hm]; norm_num) (by norm_num) (by decide)
+        (by rw [Open.StatedAPI.card_of_statedClassicalModel_psu_three_three hm]; norm_num) (by norm_num) (by decide)
         (by norm_num)).elim
     · exact ⟨ℓ, hℓ, hℓ5 h3, Or.inr hm⟩
 
@@ -300,19 +278,19 @@ theorem sporadic_case
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact (false_of_card_eq hp hp5 hP hnc (a := 4) (b := 2) (m := 55) (B := 7)
       (by rw [hcard, show Nat.card (NativeSporadic.Carrier .M11) = 7920 from
-        CFSG.Sporadic.Schreier.m11_card]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
+        CFSG.Sporadic.Mathieu.card_M11]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
   · exact (false_of_card_eq hp hp5 hP hnc (a := 6) (b := 3) (m := 55) (B := 7)
       (by rw [hcard, show Nat.card (NativeSporadic.Carrier .M12) = 95040 from
-        CFSG.Sporadic.Schreier.m12_card]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
+        CFSG.Sporadic.Mathieu.card_M12]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
   · exact (false_of_card_eq hp hp5 hP hnc (a := 7) (b := 2) (m := 385) (B := 19)
       (by rw [hcard, show Nat.card (NativeSporadic.Carrier .M22) = 443520 from
-        CFSG.Sporadic.Schreier.m22_card]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
+        CFSG.Sporadic.Mathieu.card_M22]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
   · exact (false_of_card_eq hp hp5 hP hnc (a := 7) (b := 2) (m := 8855) (B := 94)
       (by rw [hcard, show Nat.card (NativeSporadic.Carrier .M23) = 10200960 from
         CFSG.Sporadic.Schreier.m23_card]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
   · exact (false_of_card_eq hp hp5 hP hnc (a := 10) (b := 3) (m := 8855) (B := 94)
       (by rw [hcard, show Nat.card (NativeSporadic.Carrier .M24) = 244823040 from
-        CFSG.Sporadic.Schreier.m24_card]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
+        CFSG.Sporadic.Mathieu.card_M24]; norm_num) (by norm_num) (by decide) (by norm_num)).elim
   · have hJ1 : Nat.card (NativeSporadic.Carrier .J1) = 175560 :=
       (Nat.card_congr CFSG.Sporadic.Schreier.j1PermEquiv.toEquiv).trans
         CFSG.Sporadic.Schreier.card_j1P

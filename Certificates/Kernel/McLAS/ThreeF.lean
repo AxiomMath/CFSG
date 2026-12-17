@@ -29,7 +29,7 @@ local notation "⟪" p "⟫" => tabT (unpack 275 9 p)
 
 theorem rep_eq {T : Table} {g h : Equiv.Perm (Fin 275)} (hg : Rep 275 T g) (hh : Rep 275 T h) :
     g = h :=
-  (tblEq_iff_eq hg hh).1 (CFSG.Sporadic.Schreier.tblEq_iff.2 fun _ _ => rfl)
+  (Tbl.tblEq_iff_eq hg hh).1 (CFSG.Sporadic.Schreier.tblEq_iff.2 fun _ _ => rfl)
 
 theorem rep_pk {X XI : Nat} (hX : Cn X) (hinv : invEqK 275 9 (mask 9) (275 * 9) X XI = true) :
     Rep 275 ⟪X⟫ (tp 275 ⟪X⟫) :=
@@ -98,8 +98,6 @@ theorem lt_of_chain {f : ℕ → ℕ} {N : ℕ} (h : ∀ j, j + 1 < N → f j < 
     · subst h1
       exact h a hb
 
-theorem hD : GroupData 275 mclP mclPGTbls mclGen mclSift := mcl_groupData
-
 theorem pgInv_ok {l : Nat} (hl : l < mclPGTbls.size) :
     invOK 275 mclPGTbls[l]! mclPGInvTbls[l]! = true := by
   have hl2 : l < 2 := by simpa [mclPGTbls] using hl
@@ -109,15 +107,15 @@ theorem pgInv_ok {l : Nat} (hl : l < mclPGTbls.size) :
   rwa [← (hg l hl2).1, ← (hgi l hl2).1] at h
 
 theorem hpgi : ∀ l < mclPGTbls.size, Rep 275 mclPGInvTbls[l]! (mclGen l)⁻¹ :=
-  fun l hl => Rep.inv_of_invOK (hD.rep l hl) (pgInv_ok hl)
+  fun l hl => Rep.inv_of_invOK (CFSG.Sporadic.SmallOddCore.mcl_groupData.rep l hl) (pgInv_ok hl)
 
 theorem hgP : ∀ l < mclPGTbls.size,
     Rep 275 mclPGTbls[l]! (mclGen l) ∧ Rep 275 mclPGInvTbls[l]! (mclGen l)⁻¹ ∧ mclGen l ∈ mclP :=
-  fun l hl => ⟨hD.rep l hl, hpgi l hl, hD.mem hl⟩
+  fun l hl => ⟨CFSG.Sporadic.SmallOddCore.mcl_groupData.rep l hl, hpgi l hl, CFSG.Sporadic.SmallOddCore.mcl_groupData.mem hl⟩
 
 theorem pk_mem {X XI : Nat} (hX : Cn X) (hinv : invEqK 275 9 (mask 9) (275 * 9) X XI = true)
     (hs : sK X = true) : tp 275 ⟪X⟫ ∈ mclP := by
-  have h := (hD.sift _ _ (rep_pk hX hinv)).1
+  have h := (CFSG.Sporadic.SmallOddCore.mcl_groupData.sift _ _ (rep_pk hX hinv)).1
   rw [sift_eq hX] at h
   exact h hs
 
@@ -293,7 +291,7 @@ theorem r3a_cover : ∀ y ∈ conjClass mclP (tp 275 (threeTbl 0)),
       (hRec 275 9 R3A.cnt R3A.T R3A.PL).1.size := by
     rw [hRec_size]
     exact le_of_eq row₁_facts.cls
-  have hc := conjClosure_cover hD hpgi (tt_rep (k := 0) (by norm_num)) recR3A.2.1 recR3A.2.2 hcls
+  have hc := conjClosure_cover CFSG.Sporadic.SmallOddCore.mcl_groupData hpgi (tt_rep (k := 0) (by norm_num)) recR3A.2.1 recR3A.2.2 hcls
   obtain ⟨k, hk, hrep⟩ := hc.2 y hy
   rw [hRec_size] at hk
   rw [hRec_get hk] at hrep
@@ -305,12 +303,6 @@ theorem r3a_elts : ∀ k < R3A.cnt,
   have h := conjTreeOK_spec mclP hgP (tt_rep (k := 0) (by norm_num)) recR3A.2.1 k
     (by rw [hRec_size]; exact hk)
   rwa [hRec_get hk] at h
-
-theorem fact3 : (Nat.card mclP).factorization 3 = 6 := by
-  rw [card_mclP, show (898128000 : ℕ) = 3 ^ 6 * 1232000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem tw_spec {i : Nat} (hi : i < CertificateChecks.KernelSpor.McLTT.cnt)
     (h : bAnd(canonK 275 9 (mask 9) (275 * 9) (TW i), bAnd(canonK 275 9 (mask 9) (275 * 9) (TWI i),
@@ -341,10 +333,10 @@ theorem cover_facts : ∀ y ∈ mclP, orderOf y = 3 →
       ∃ g ∈ mclP, y = g * tp 275 (threeTbl 3) * g⁻¹ := by
   intro y hy hy3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have F := subEnumOK_spec hD CertificateChecks.KernelSpor.McLTK.subT
+  have F := subEnumOK_spec CFSG.Sporadic.SmallOddCore.mcl_groupData CertificateChecks.KernelSpor.McLTK.subT
   have hTcard : Nat.card ↥(closure (tp 275 '' {x | x ∈ sylowThreeGens.toArray})) =
       3 ^ (Nat.card mclP).factorization 3 := by
-    rw [F.card, fact3]
+    rw [F.card, CFSG.RankThree.PartTwo.Sec15.Sylow155L143.factorization_three_card_mclP]
     norm_num
   obtain ⟨x, hxP, hu⟩ := exists_conj_mem_of_card_sylow F.le hTcard hy hy3
   have hu3 : orderOf (x⁻¹ * y * x) = 3 := by
@@ -364,7 +356,7 @@ theorem cover_facts : ∀ y ∈ mclP, orderOf y = 3 →
   have htc := slice_at (cnt := CertificateChecks.KernelSpor.McLTT.cnt) (NS := 4)
     (by rw [cnts.2.2.2]; norm_num) CertificateChecks.KernelMcLAS.ThreeChk.tc_all i hi
   unfold tcK at htc
-  rw [CFSG.KS.PEnum.strictB_app', (ord3K_iff hc hrep).2 hu3] at htc
+  rw [CFSG.KC.C690.gcSB, (ord3K_iff hc hrep).2 hu3] at htc
   have back : ∀ c : Equiv.Perm (Fin 275), x⁻¹ * y * x = c → y = x * c * x⁻¹ := fun c h => by
     rw [← h]
     group
@@ -422,9 +414,9 @@ theorem b600_spec : ∀ j < 600, r32 B600 j < RK.cnt ∧ ord3K (RK.T (r32 B600 j
   intro j hj
   have h := hb j hj
   unfold bK at h
-  rw [CFSG.KS.PEnum.strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  rw [CFSG.KS.PEnum.strictB_app'] at h2
+  rw [CFSG.KC.C690.gcSB] at h2
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h4
   refine ⟨Nat.le_of_ble_eq_true h1, h3, fun e => ?_, fun hj1 => ?_⟩
@@ -514,9 +506,6 @@ theorem enum₁_facts : ∀ y ∈ mclP ⊓ centralizer ({tp 275 threeRow₁.rep}
       rw [cg₁_get hl3]
       exact permOK_unpack (TTc (by omega)) (TTinv (by omega)))
     (by rw [recRK.1]; exact recRK.2.1) (by rw [recRK.1]; exact recRK.2.2) hsize y hy
-
-theorem threeFacts : ThreeFacts :=
-  ⟨row₁_facts, row₂_facts, cover_facts, enum₁_facts⟩
 
 end CertificateChecks.KernelMcLAS
 

@@ -25,19 +25,6 @@ private theorem spn_hasLabel_C_of_lift {G : Type} [Group G] {J : Subgroup G} {m 
   exact ⟨GaloisField 2 f, inferInstance, inferInstance, hcard,
     ⟨e₁.trans (e₂.trans (CFSG.SeitzReduction.F4Pilot.spProjEquiv m (GaloisField 2 f)))⟩⟩
 
-private theorem spn_statedClassicalModel_of_hasLabel_C {X : Type} [Group X] {n f : ℕ} (hn : 3 ≤ n)
-    (hf : 1 ≤ f) (hX : GGHasLabel ⟨.C, n, f⟩ X) : StatedClassicalModel X .PSp n 2 f := by
-  obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := hX
-  refine ⟨⟨Nat.prime_two, hf, by omega, ?_⟩, K, hF, hfin, hK, ⟨e⟩⟩
-  intro h
-  simp only [Prod.mk.injEq] at h
-  omega
-
-private theorem spn_hasLabel_C_of_statedModel {X : Type} [Group X] {n f : ℕ}
-    (h : StatedClassicalModel X .PSp n 2 f) : GGHasLabel ⟨.C, n, f⟩ X := by
-  obtain ⟨-, K, hF, hfin, hcard, ⟨e⟩⟩ := h
-  exact ⟨K, hF, hfin, hcard, ⟨e⟩⟩
-
 private theorem spn_bc_of_ggLabelIso_C {lab : LargeEvenLabel} {m f : ℕ}
     (h : GGLabelIso lab ⟨.C, m, f⟩) :
     (lab.tag = .B ∨ lab.tag = .C) ∧ lab.rank = m ∧ lab.n = f := by
@@ -53,20 +40,6 @@ private theorem spn_tag_F4_of_ggLabelIso {lab : LargeEvenLabel} {f : ℕ}
   · rw [h]
   · rcases h.2.1 with h' | h' <;> simp at h'
   all_goals simp at h
-
-private theorem spn_tableP_row_of_tag_BC {p : ℕ} {J X : LargeEvenLabel}
-    (hBC : J.tag = .B ∨ J.tag = .C) (h : GGTablePRow p J X) :
-    X = ⟨.C, J.rank + 1, J.n⟩ ∨ (J.rank = 3 ∧ X = ⟨.F4, 0, J.n⟩) := by
-  rcases h with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
-    ⟨-, -, -, hX⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
-    ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩
-  all_goals first
-    | exact hX
-    | (exfalso
-       rcases hBC with hB | hB <;> rw [hB] at h1 <;> simp at h1)
-    | (exfalso
-       have ht := congrArg LargeEvenLabel.tag h1
-       rcases hBC with hB | hB <;> rw [hB] at ht <;> simp at ht)
 
 theorem ggSpNbr_type_or_F4_of_tableP_narrow
     (hLB : GGLBalanceInput) (hJp : GGStdSubPrimeInput)
@@ -93,7 +66,7 @@ theorem ggSpNbr_type_or_F4_of_tableP_narrow
   have hΛL : LargeEvenInLambda2 (⟨.C, m + 1, f⟩ : LargeEvenLabel) :=
     ⟨hf, show 2 ≤ m + 1 by omega, fun h => absurd (show m + 1 = 2 from h) (by omega)⟩
   have hlabL : GGHasLabel (⟨.C, m + 1, f⟩ : LargeEvenLabel) (L ⧸ Subgroup.center L) :=
-    spn_hasLabel_C_of_statedModel hN.1
+    GGK0LQ.lqRecC_hasLabel_of_model hN.1
   obtain ⟨hperf, lab, hlab, hraw⟩ := hInn.2 y' K' hK'
   have hHas : GGHasLabel lab (K' ⧸ Subgroup.center K') :=
     largeEvenRawDatum_mono (fun R _ I F hq => ⟨hq.2.2.choose⟩) hraw
@@ -105,7 +78,7 @@ theorem ggSpNbr_type_or_F4_of_tableP_narrow
   obtain ⟨hBC, hrk, hn⟩ :=
     spn_bc_of_ggLabelIso_C (ggLabelRigidInput_holds labJ' ⟨.C, m, f⟩ (J ⧸ Subgroup.center J) hΛJ'
       hΛJ hJ' hlabJ)
-  rcases spn_tableP_row_of_tag_BC hBC hrow with hX | ⟨h3, hX⟩
+  rcases GGTablePRow.eq_of_tag_BC hBC hrow with hX | ⟨h3, hX⟩
   ·
     left
     rw [hX, hrk, hn] at hK'lab

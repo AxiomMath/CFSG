@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217B1A6Pair
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3Borel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,7 +22,7 @@ theorem r3Pkg2bOne_A6
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hsimp : IsSimpleGroup ↥(E2.star M H K) := hA6.some.isSimpleGroup
   have hnab := nonab_star' (M := M) hS.mem_cComp
-  have hX := asHyp_star' hmp hS.mem_cComp hS.eq_sup hC2 hsimp (OL.center_eq_bot_of_simple hnab)
+  have hX := asHyp_star' hmp hS.mem_cComp hS.eq_sup hC2 hsimp (center_eq_bot_of_nonabelian hnab)
     hnab
   obtain ⟨v, hv2, hv1, -, hvM, hodd⟩ := exists_vbar hS.toHyp2
   have hStarTM : E2.star M H T ≤ E2.star M H M :=

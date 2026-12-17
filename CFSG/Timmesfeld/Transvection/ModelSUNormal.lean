@@ -137,11 +137,11 @@ theorem suSL2Stmt_holds [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   have key : Td.map Φ = (conjSub T (s * y' * s)).map Φ := by
     calc Td.map Φ = (Td.map Φ).map β.toMonoidHom := hβTd.symm
       _ = ((conjSub T (s * y * s)).map Φ).map β.toMonoidHom := by rw [hTw]
-      _ = (conjSub (T.map Φ) (Φ (s * y * s))).map β.toMonoidHom := by rw [conjSub_map]
+      _ = (conjSub (T.map Φ) (Φ (s * y * s))).map β.toMonoidHom := by rw [CaseH.conjSub_map]
       _ = conjSub ((T.map Φ).map β.toMonoidHom) (β.toMonoidHom (Φ (s * y * s))) :=
-        (conjSub_map _ _ _).symm
+        (CaseH.conjSub_map _ _ _).symm
       _ = conjSub (T.map Φ) (Φ (s * y' * s)) := by rw [hTβ, hβw]
-      _ = (conjSub T (s * y' * s)).map Φ := conjSub_map _ _ _
+      _ = (conjSub T (s * y' * s)).map Φ := CaseH.conjSub_map _ _ _
   obtain ⟨l, hl⟩ := suMapEqStmt_holds hσ htr hker hTd (hT.conjSub (s * y' * s)) hd
     (suMat_mulVec_ne_zero σ _ ha) hdd ((uForm_mulVec σ _ a a).trans haa) key
   rw [map_mul, map_mul, hs, hy'c, uTrans_sandwich_mulVec hσ haa had] at hl

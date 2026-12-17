@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.A2ModPL
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -20,8 +22,8 @@ theorem A2Action.eq_add_or_eq_add_add {X : Type} [Group X] {D : Set X} {V : Type
     (hz0 : z ≠ 0) (hzp : z ≠ p) : z = x + y ∨ z = p + (x + y) := by
   rw [(hA.commSpace_mul_eq_span_add hd he hde hx hy).1] at hz
   obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hz
-  rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one b with rfl | rfl
+  rcases zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases zmodTwo_eq_zero_or_one b with rfl | rfl
   · simp at hz0
   · left
     simp

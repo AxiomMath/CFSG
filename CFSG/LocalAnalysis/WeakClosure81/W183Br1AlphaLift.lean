@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183Abs4
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
-
-private theorem w183_map_conj {X X' : Type*} [Group X] [Group X'] (π : X →* X')
-    (A : Subgroup X) (g : X) :
-    (A.map (MulAut.conj g).toMonoidHom).map π =
-      (A.map π).map (MulAut.conj (π g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 private theorem w183_map_le_map_iff {G G' : Type*} [Group G] [Group G'] {ψ : G →* G'}
     {L : Subgroup G} (hinj : ∀ a ∈ L, ∀ b ∈ L, ψ a = ψ b → a = b) {A B : Subgroup G}
@@ -135,24 +127,6 @@ private theorem w183_map_comap_inf {G G' : Type*} [Group G] [Group G'] (ψ : G �
     exact Subgroup.mem_map.mpr ⟨l, Subgroup.mem_inf.mpr
       ⟨Subgroup.mem_comap.mpr (by simpa using hy), hl⟩, rfl⟩
 
-private theorem w183_conjSubgroup_map {G G' : Type*} [Group G] [Group G'] (ψ : G →* G')
-    (A : Subgroup G) (g : G) :
-    conjSubgroup (A.map ψ) (ψ g) = (conjSubgroup A g).map ψ := by
-  unfold conjSubgroup
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [map_mul, map_inv]
-
-private theorem w183_conjSubgroup_le_of_mem_normalizer {G : Type*} [Group G]
-    {P L : Subgroup G} (hP : P ≤ L) {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) : conjSubgroup P g ≤ L := by
-  intro x hx
-  rw [conjSubgroup, Subgroup.mem_map] at hx
-  obtain ⟨p, hp, rfl⟩ := hx
-  have h := (Subgroup.mem_normalizer_iff''.mp hg p).mp (hP hp)
-  simpa [MulAut.conj_apply] using h
-
 theorem w183_corConfig_lift {X X' : Type*} [Group X] [Group X'] (π : X →* X')
     (hπ : Function.Surjective π) {G₂ : Subgroup X} (hG₂ : G₂.Normal)
     (hinj : ∀ a ∈ G₂, ∀ b ∈ G₂, π a = π b → a = b) {A₀ : Subgroup X} (hA₀ : A₀ ≤ G₂)
@@ -185,7 +159,7 @@ theorem w183_corConfig_lift {X X' : Type*} [Group X] [Group X'] (π : X →* X')
       have hab : a = b := hinj a (hA ha) b (hB hb) haπ
       simpa [hab] using ha
   have hA'map : (A₀.map (MulAut.conj g₀).toMonoidHom).map π = A' := by
-    rw [w183_map_conj π A₀ g₀, hg₀, ← hA'eq]
+    rw [Timmesfeld.RankOne.map_map_conj π A₀ g₀, hg₀, ← hA'eq]
   refine ⟨A₀.map (MulAut.conj g₀).toMonoidHom, Ŝ, ŷ, ⟨g₀, rfl⟩, ?_, ?_, ?_, ?_, ?_⟩
   · intro Z hZ
     obtain ⟨g, rfl, -⟩ := hZ
@@ -193,7 +167,7 @@ theorem w183_corConfig_lift {X X' : Type*} [Group X] [Group X'] (π : X →* X')
   · intro hconj
     apply hy
     have hcongr := congrArg (Subgroup.map π) hconj
-    rwa [w183_map_conj π A₀ ŷ, hŷ] at hcongr
+    rwa [Timmesfeld.RankOne.map_map_conj π A₀ ŷ, hŷ] at hcongr
   · intro s hs
     have hsπ : π s ∈ A₀.map π := Subgroup.mem_map.mpr ⟨s, hs, rfl⟩
     obtain ⟨zt, hzt, hztrel⟩ := hrel (π s) hsπ
@@ -206,7 +180,7 @@ theorem w183_corConfig_lift {X X' : Type*} [Group X] [Group X'] (π : X →* X')
         obtain ⟨gbar, hgbar⟩ := hS X hXS
         obtain ⟨g, hg⟩ := hπ gbar
         have hX : X = (A₀.map (MulAut.conj g).toMonoidHom).map π := by
-          rw [hgbar, ← hg, ← w183_map_conj π A₀ g]
+          rw [hgbar, ← hg, ← Timmesfeld.RankOne.map_map_conj π A₀ g]
         have hZS : (A₀.map (MulAut.conj g).toMonoidHom).map π ∈ S := by
           rw [← hX]
           exact hXS

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 public import CFSG.Quasithin.EmptyFaithful.SzN2Sp
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -94,16 +95,6 @@ theorem fixM_unitriangular :
     rfl
 
 
-theorem inv_mulVec_mulVec (A : SpecialLinearGroup (Fin 3) K) (v : Fin 3 → K) :
-    ((A⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      ((A : Matrix (Fin 3) (Fin 3) K) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, coe_inv_mul_coe, Matrix.one_mulVec]
-
-theorem mulVec_inv_mulVec (A : SpecialLinearGroup (Fin 3) K) (v : Fin 3 → K) :
-    (A : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      (((A⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, mul_eq_one_comm.mp (coe_inv_mul_coe A), Matrix.one_mulVec]
-
 theorem mem_stabilizer_iff_sl3 (W : Submodule K (Fin 3 → K)) (A : SpecialLinearGroup (Fin 3) K) :
     A ∈ stabilizer W ↔ ∀ v, v ∈ W ↔ (A : Matrix (Fin 3) (Fin 3) K) *ᵥ v ∈ W := by
   constructor
@@ -120,7 +111,7 @@ theorem mem_stabilizer_iff_sl3 (W : Submodule K (Fin 3 → K)) (A : SpecialLinea
         simpa [mulVecLin_apply] using hwv
       have h2 := congrArg (fun x => ((A⁻¹ : SpecialLinearGroup (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K) *ᵥ x) h1
-      simp only [inv_mulVec_mulVec] at h2
+      simp only [Vol2.KGNat.ginv_g_mulVec] at h2
       rwa [← h2]
   · intro h
     show W.map (mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) = W
@@ -130,9 +121,9 @@ theorem mem_stabilizer_iff_sl3 (W : Submodule K (Fin 3 → K)) (A : SpecialLinea
       simpa [mulVecLin_apply] using (h v).1 hv
     · intro hw
       have hmem : ((A⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W := by
-        rw [h, mulVec_inv_mulVec]
+        rw [h, Vol2.KGNat.g_ginv_mulVec]
         exact hw
-      exact Submodule.mem_map.2 ⟨_, hmem, by rw [mulVecLin_apply]; exact mulVec_inv_mulVec A w⟩
+      exact Submodule.mem_map.2 ⟨_, hmem, by rw [mulVecLin_apply]; exact Vol2.KGNat.g_ginv_mulVec A w⟩
 
 theorem Qt_unitriangular :
     Qt (StatedSL 3 K) ((unitriangular 3 K).map (eSL K).toMonoidHom) =
@@ -154,7 +145,7 @@ theorem Qt_unitriangular :
 
 theorem covBy_Q3_zero [Finite K] (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) :
     (Q3 K 0).map (eSL K).toMonoidHom ⋖ ⊤ := by
-  have h := CFSG.Quasithin.SzN2.sl3_residualOvergroupsAt hK
+  have h := QA12.residualOvergroupsAt_sl3 hK
   have h0 : Q3 K 0 ⋖ ⊤ := (h.2.2.1 (Q3 K 0) (h.2.1 0)).2 ⟨0, rfl⟩
   have key : ∀ x y : Subgroup (SpecialLinearGroup (Fin 3) K),
       x.map (eSL K).toMonoidHom ⋖ y.map (eSL K).toMonoidHom ↔ x ⋖ y :=
@@ -332,7 +323,7 @@ theorem covBy_Q2_zero [Finite K] (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) : Q2 K 0
 theorem sp4_Qt_covBy [Finite K] [CharP K 2] (hK : ∃ k : ℕ, Nat.card K = 2 ^ k)
     {T : Subgroup ↥(StatedSp 2 K)} (hT : IsSylowTwoOf T ⊤) : Qt (StatedSp 2 K) T ⋖ ⊤ := by
   obtain ⟨k, -, hk⟩ := (CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj
-    (isSylowTwoOf_iff_isSylowOf.1 (CFSG.Quasithin.SzN2.isSylowTwoOf_unipotent (K := K)))
+    (isSylowTwoOf_iff_isSylowOf.1 (LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top (K := K)))
     (isSylowTwoOf_iff_isSylowOf.1 hT))
   have hTeq : T = (unipotent 2 K).map (MulAut.conj k).toMonoidHom := by
     ext x

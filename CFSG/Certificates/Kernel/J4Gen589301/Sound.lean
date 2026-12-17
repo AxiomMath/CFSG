@@ -18,15 +18,10 @@ theorem parseSlp_ofList (L : List Char) : parseSlp (String.ofList L) = parseL L 
   unfold parseSlp parseL
   rw [String.toList_ofList]
 
-theorem getN_eq (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => getN_eq d l i
-
 theorem rdK_eq (one : Nat) (mem : List Nat) (n i : Nat) :
     rdK one mem n i = if i < n then mem.getD (n - 1 - i) one else one := by
   unfold rdK
-  rw [getN_eq]
+  rw [CertificateChecks.KernelJ4M4F.getN_eq']
   by_cases h : i < n
   · have hb : Nat.blt i n = true := Nat.blt_eq.mpr h
     rw [hb, ite_eq_left h]
@@ -145,17 +140,6 @@ theorem runK_out2 (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {inp : List Na
   rw [← Nat.eq_of_beq_eq_true h1, ← Nat.eq_of_beq_eq_true h2]
   exact ⟨hm.2 o₁, hm.2 o₂⟩
 
-theorem rowJ_lt112 (n k : Nat) : rowJ (2 ^ 112 - 1) n k < 2 ^ 112 :=
-  Nat.and_lt_two_pow _ (by omega : 2 ^ 112 - 1 < 2 ^ 112)
-
-theorem wfA_decN (n : Nat) : WfA (decN n) := by
-  refine ⟨by simp [decN], Array.all_eq_true.mpr fun i hi => ?_⟩
-  simp only [decN, Array.getElem_ofFn]
-  exact wf_of_bits fun k hk => by
-    rw [ofN_eq (rowJ_lt112 _ _)]
-    exact Nat.testBit_lt_two_pow
-      (Nat.lt_of_lt_of_le (rowJ_lt112 _ _) (Nat.pow_le_pow_right (by omega) hk))
-
 @[expose] noncomputable def matN (G : Nat) : Matrix (Fin 112) (Fin 112) (ZMod 2) := rowsMatrix (decN G)
 
 theorem enc_decN (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {G : Nat} (hG : canonJ pad G = true) :
@@ -176,8 +160,8 @@ theorem matN_mul_inv (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {G GI : Nat
     matN G * matN GI = 1 := by
   rw [matN, matN, ← rowsMatrix_mulRows, ← rowsMatrix_idRows]
   apply rowsMatrix_eq_of_eqRows
-  rw [eqRows_eq (wf_mulRows (wfA_decN G) (wfA_decN GI)) wf_idRows,
-    enc_mulRows hK (wfA_decN G) (wfA_decN GI), enc_decN hK hG, enc_decN hK hGI, h, enc_idRows hK]
+  rw [eqRows_eq (wf_mulRows (J4Q.wf_decN G) (J4Q.wf_decN GI)) wf_idRows,
+    enc_mulRows hK (J4Q.wf_decN G) (J4Q.wf_decN GI), enc_decN hK hG, enc_decN hK hGI, h, enc_idRows hK]
   exact Nat.beq_refl _
 
 theorem Mx_mul_matN (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {MX MY G : Nat} {x y : J}
@@ -186,7 +170,7 @@ theorem Mx_mul_matN (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {MX MY G : N
   obtain ⟨X, hX, eX, mX⟩ := hx
   obtain ⟨Y, hY, eY, mY⟩ := hy
   rw [← mX, ← mY]
-  exact rows_mul_eq hK hX (wfA_decN G) (wfA_decN G) hY (by rw [eX, eY, enc_decN hK hG]; exact h)
+  exact rows_mul_eq hK hX (J4Q.wf_decN G) (J4Q.wf_decN G) hY (by rw [eX, eY, enc_decN hK hG]; exact h)
 
 theorem gl_conj {x y : J} {M Mi : Matrix (Fin 112) (Fin 112) (ZMod 2)} (h₁ : M * Mi = 1)
     (h₂ : Mi * M = 1) (h : Mx x * M = M * Mx y) :

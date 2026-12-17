@@ -132,7 +132,7 @@ theorem factPointTrans_holds : FactPointTrans := by
       KGNat.exists_sp4_lin_eq hsq hfl.le_normalizer hCU hUV hst (hidx.trans hK.symm)
       hfl.cV_le hV₁ hfl.stable₁ (hidx₁.trans hK.symm)
   · have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-    obtain ⟨c₀, hc0, hc1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+    obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
     obtain ⟨f, hf⟩ := KGNat.exists_isCoord (G2Q8.lmG K) hπ
     exact BK2.exists_conj_eq hf
       (fun T hT => G2Q8.commutant_g2Derived hc0 hc1 G2Q8.g2Derived_le T hT)

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153LList3
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.EmptyFaithful.A38c4Main
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Cases
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,17 +14,10 @@ namespace CFSG.Quasithin.SzN18
 open CFSG.Open hiding StatedSL StatedClassicalModel StatedProj StatedLieTag StatedLieAdmissible
 open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin
 
-private theorem map_mem_center {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
-    (ha : a ∈ Subgroup.center A) : e a ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff] at ha ⊢
-  intro y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [← map_mul, ← map_mul, ha x]
-
 private theorem pow_three_of_center_eq_bot {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : Subgroup.center Y = ⊥) : ∀ z ∈ Subgroup.center X, z ^ 3 = 1 := by
   intro z hz
-  have h1 : e z ∈ Subgroup.center Y := map_mem_center e hz
+  have h1 : e z ∈ Subgroup.center Y := mem_center_map e hz
   rw [h, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at h1
   rw [h1, one_pow]
 
@@ -32,7 +27,7 @@ private theorem pow_three_of_sl {n : ℕ} {K : Type} [Field K] {X : Type} [Group
   intro z hz
   set φ := specialLinearGroupEquivStatedSL n K with hφ
   have hA : φ.symm (e z) ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K) :=
-    map_mem_center (φ.symm) (map_mem_center e hz)
+    mem_center_map (φ.symm) (mem_center_map e hz)
   obtain ⟨r, hrn, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
   rw [Fintype.card_fin] at hrn
   have hA3 : (φ.symm (e z)) ^ 3 = 1 := by
@@ -52,19 +47,13 @@ private theorem eq_one_of_sq_eq_one {K : Type} [Field K] [CharP K 2] {r : K} (h 
   have h0 : (r - 1) ^ 2 = 0 := by linear_combination h + (1 - r) * h2
   exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
 
-private theorem charP_two {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem center_pow_three_of_list
     {X : Type} [Group X] [Finite X] (hl : B56QuasisimpleList X) (hq : CFSG.IsQuasisimple X) :
     ∀ z ∈ Subgroup.center X, z ^ 3 = 1 := by
   rcases hl with ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨n, K, _, _, hK, ⟨e⟩⟩ | ⟨n, K, _, _, hK, ⟨e⟩⟩ |
     ⟨n, K, _, _, hK, ⟨e⟩⟩ | he6 | he7 | hhat | ⟨K, _, _, hK, ⟨e⟩⟩ | he4 | he5
   ·
-    have := charP_two hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact pow_three_of_sl e fun r hr => by
       have hr1 : r = 1 := eq_one_of_sq_eq_one (by simpa using hr)
       rw [hr1, one_pow]
@@ -73,14 +62,14 @@ theorem center_pow_three_of_list
   ·
     have hn : 2 ≤ n := by
       by_contra hn
-      have h1 := R3c2.one_le_of_natCard_eq_two_pow hK
+      have h1 := one_le_of_card_field hK
       obtain rfl : n = 1 := by omega
       exact R3c2.not_isQuasisimple_statedSp_two (by simpa using hK) e hq
     exact pow_three_of_center_eq_bot e (factA318Excl_holds.1 K n hn hK).1
   ·
     have hn : 2 ≤ n := by
       by_contra hn
-      have h1 := R3c2.one_le_of_natCard_eq_two_pow hK
+      have h1 := one_le_of_card_field hK
       obtain rfl : n = 1 := by omega
       exact R3c2.not_isQuasisimple_quasithinG2_two (by simpa using hK) e hq
     have hcard : 2 < Nat.card K := by
@@ -88,7 +77,7 @@ theorem center_pow_three_of_list
       calc 2 < 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
     obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.Vol2.KGNat.exists_ne_zero_ne_one (K := K) hcard
-    have := charP_two hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hZ : Subgroup.center ↥(CFSG.Open.quasithinG2 K) = ⊥ := by
       rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup]
       exact A318Excl.center_cayleyGroup_eq_bot hc0 hc1

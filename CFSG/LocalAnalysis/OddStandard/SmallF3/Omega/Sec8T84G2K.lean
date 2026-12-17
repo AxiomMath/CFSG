@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84Defs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L67a
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SD2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem sec8t84g_K0_comp (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {t : 
   have hnormL : ∀ c ∈ centralizer ({t} : Set G), CFSG.conjugate L c = L :=
     conjugate_eq_self_of_lemma36 F.h36 hS
   have hδt : δ ∈ centralizer ({t} : Set G) := hctx.sylow.1 hδS
-  have hδN : δ ∈ normalizer (L : Set G) := mem_normalizer_of_conjugate_eq (hnormL δ hδt)
+  have hδN : δ ∈ normalizer (L : Set G) := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (hnormL δ hδt)
   have hL29 : IsL29 (layerCent L δ) := F.hM.layer_gamma G L hLM δ hδ2 hδN hout
   have hcomp : IsComponentIn (layerCent L δ) (L ⊓ centralizer ({δ} : Set G)) :=
     isComponentIn_layerCent (Or.inr (Or.inl hL29))
@@ -36,7 +37,7 @@ theorem sec8t84g_K0_comp (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {t : 
   refine ⟨hL29, hcomp.isQuasisimple, hcomp.1, hcomp2, ?_⟩
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hcomp2.1]
   intro c hc
-  apply mem_normalizer_of_conjugate_eq
+  apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   have h1 := sec9d_layerCent_conj L δ c
   rw [hnormL c hc.2] at h1
   have h2 : c⁻¹ * δ * c = δ := by
@@ -55,7 +56,7 @@ theorem sec8t84g_K_exists (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {t :
   have hδt : δ ∈ centralizer ({t} : Set G) := hctx.sylow.1 hδS
   have htδ : t * δ = δ * t := (Subgroup.mem_centralizer_singleton_iff.mp hδt).symm
   have hK2 : IsComponentIn (layerCent L δ) (centralizer ({t, δ} : Set G)) := by
-    rw [centralizer_pair_eq_inf, inf_comm]
+    rw [l5_centralizer_pair, inf_comm]
     exact hcomp
   obtain ⟨K, hK, hle⟩ := hS.lBalance t δ hS.involution hδ2 htδ (layerCent L δ) hK2
   have hK0F : InFStar (layerCent L δ) := Or.inr ⟨hq, Or.inl hL29⟩

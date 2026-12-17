@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S5BXZ
 public import CFSG.Quasithin.MS93.MSPSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -73,21 +74,6 @@ section Xq
 
 variable {G : Type} [Group G] {M : Subgroup G}
 
-theorem mul_comm_of_mem_Xq {x y : G} (hx : x ∈ Xq M) (hy : y ∈ Xq M) : x * y = y * x :=
-  Subgroup.mem_centralizer_iff.1 ((PU.omegaOneCenterOf_le_centerOf _ hy).2) x
-    (Xq_le_pCoreOf M hx)
-
-theorem sq_eq_one_of_mem_Xq {x : G} (hx : x ∈ Xq M) : x ^ 2 = 1 := by
-  have hx' : x ∈ Subgroup.closure {y | y ∈ centerOf (pCoreOf 2 M) ∧ y ^ 2 = 1} := hx
-  clear hx
-  induction hx' using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => simp
-  | mul y z hy hz ihy ihz =>
-    have hyz : y * z = z * y := mul_comm_of_mem_Xq hy hz
-    rw [Commute.mul_pow hyz 2, ihy, ihz, one_mul]
-  | inv y _ ih => rw [inv_pow, ih, inv_one]
-
 end Xq
 
 section Even
@@ -95,36 +81,26 @@ section Even
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
 
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {S : Subgroup G} {x : G} {r s : ℕ} (hrs : Nat.Coprime r s)
-    (hr : x ^ r ∈ S) (hs : x ^ s ∈ S) : x ∈ S := by
-  have h := Nat.gcd_eq_gcd_ab r s
-  rw [hrs.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ r) ^ (Nat.gcdA r s) * (x ^ s) ^ (Nat.gcdB r s) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact S.mul_mem (S.zpow_mem hr _) (S.zpow_mem hs _)
-
 theorem commute_of_map_eq_one (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) {m : ↥M}
     (hm : a m = 1) {x : G} (hx : x ∈ Zq M L) : (m : G) * x = x * m := by
   set S := Subgroup.centralizer ({x} : Set G)
   suffices hmS : (m : G) ∈ S from Subgroup.mem_centralizer_singleton_iff.1 hmS
   obtain ⟨e, r, hr, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (m : G)).ne'
   have hcop : Nat.Coprime r (2 ^ e) := Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 hr)
-  refine mem_of_pow_mem_of_coprime hcop ?_ ?_
+  refine mem_of_pow_mem_of_coprime_GB1 hcop ?_ ?_
   ·
     have h2 : ((m ^ r : ↥M) : G) ∈ pCoreOf 2 M := by
       refine S5B.mem_pCoreOf_of_ker h hd (by rw [map_pow, hm, one_pow]) ⟨e, ?_⟩
       rw [Subgroup.coe_pow, ← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
     rw [Subgroup.coe_pow] at h2
     exact Subgroup.mem_centralizer_singleton_iff.2
-      ((Subgroup.mem_centralizer_iff.1 ((PU.omegaOneCenterOf_le_centerOf _ hx.1).2) _ h2))
+      ((Subgroup.mem_centralizer_iff.1 ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx.1).2) _ h2))
   ·
     have hodd : ((m : G) ^ 2 ^ e) ^ r = 1 := by rw [← pow_mul, ← hn, pow_orderOf_eq_one]
     obtain ⟨f, hf⟩ := h.exists_pow_mem_L (M.pow_mem m.2 (2 ^ e))
     have hcop' : Nat.Coprime (2 ^ f) r := Nat.Coprime.pow_left f (Nat.coprime_two_left.2 hr)
     have hL : (m : G) ^ 2 ^ e ∈ L :=
-      mem_of_pow_mem_of_coprime hcop' hf (by rw [hodd]; exact L.one_mem)
+      mem_of_pow_mem_of_coprime_GB1 hcop' hf (by rw [hodd]; exact L.one_mem)
     exact Subgroup.mem_centralizer_singleton_iff.2
       ((Subgroup.mem_centralizer_iff.1 hx.2 _ hL))
 

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen2
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -140,7 +141,7 @@ theorem exists_inverted_of_sylow (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProper
     {L S : Subgroup G} (hx : orderOf x = 2) (hL : IsIntrinsic x L) (hs : orderOf s = 2)
     (hsN : s ∈ normalizer (L : Set G)) (hnf : ¬ InducesFAut s L) (hS : IsSylow2In S L)
     (hSs : ∀ a ∈ S, s * a * s⁻¹ ∈ S) : ∃ w ∈ S, orderOf w = 4 ∧ s * w * s⁻¹ = w⁻¹ := by
-  have hs1 := mul_self_eq_one_of_orderOf_eq_two hs
+  have hs1 := mul_self_of_orderOf_eq_two hs
   have hscs : s ∉ cSec L := fun h => hnf (inducesFAut_of_mem_cSec hG hx hL.1 hL.2.1 h)
   have hφ1 : phi L s hsN ≠ 1 := fun h => hscs ((phi_eq_one_iff L hsN).mp h)
   have hQ := h44 G hG x hx L hL.1 hL.2.1

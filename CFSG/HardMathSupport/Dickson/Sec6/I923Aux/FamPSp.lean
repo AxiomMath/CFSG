@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlaneModel
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThreeAux.SympPrimeSubfieldOdd
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,7 +78,7 @@ theorem noL2Layer_fieldAut_psp (hO : LieOrderFormulasInput) {r : ℕ} (hr : 2 �
     nlinarith)
   refine noL2_of_simple_fixed _ hs hnab fun r' hr' hT => ?_
   exact not_typeL2_of_lieModel hO hadm hmodel (by decide) (by simp)
-    (center_eq_bot_of_simple hnab) hr' hT
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hr' hT
 
 theorem famOK_psp_of_field {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [Finite K] {p f : ℕ}
     (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f)
@@ -152,7 +154,7 @@ theorem noL2Layer_fieldAut_psp_two_eight {K : Type} [Field K] [Finite K] (hK : N
     exact absurd hprime (by norm_num)
   refine noL2_of_simple_commutator_fixed _ S (by rw [hD]) hs hnab fun r hr hT => ?_
   obtain ⟨-, hodd, heven⟩ := CFSG.HardMathSupport.Solomon.Proving.typeL2_card (↥S) hT
-  have hcen := center_eq_bot_of_simple hnab
+  have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hcard : Nat.card (↥S ⧸ Subgroup.center ↥S) = 360 := by
     rw [hcen]
     rw [Nat.card_congr (QuotientGroup.quotientBot (G := ↥S)).toEquiv, hcardS]

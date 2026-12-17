@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW4Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -216,8 +217,8 @@ theorem exists_mul_mem_normalizer {U₀ U₀' : Subgroup X} (hU₀ : IsZCompl U�
     ∃ ν ∈ T.QG, ν * m ∈ normalizer (U₀ : Set X) ∧ ν * m ∈ normalizer (U₀' : Set X) := by
   obtain ⟨ν₂, hν₂, h₂⟩ := H.exists_conj_mem (hU₀.map_conj H.inv₁ hm) hU₀
   obtain ⟨ν₁, hν₁, h₁⟩ := H.symm.exists_conj_mem (hU₀'.map_conj H.inv₂ hm) hU₀'
-  refine ⟨ν₁ * ν₂, T.QG.mul_mem hν₁.1 hν₂.1, mem_normalizer_of_conj_mem fun u hu => ?_,
-    mem_normalizer_of_conj_mem fun w hw => ?_⟩
+  refine ⟨ν₁ * ν₂, T.QG.mul_mem hν₁.1 hν₂.1, mem_normalizer_of_forall fun u hu => ?_,
+    mem_normalizer_of_forall fun w hw => ?_⟩
   · have h1 : ν₂ * (m * u * m⁻¹) * ν₂⁻¹ ∈ U₀ := h₂ _ ⟨u, hu, rfl⟩
     have e : ν₁ * ν₂ * m * u * (ν₁ * ν₂ * m)⁻¹ =
         ν₁ * (ν₂ * (m * u * m⁻¹) * ν₂⁻¹) * ν₁⁻¹ := by group

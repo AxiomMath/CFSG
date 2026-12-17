@@ -14,45 +14,35 @@ variable {G : Type} [Group G]
 
 namespace T4213N
 
-theorem autOn_le_of_acts {A B W : Subgroup G} (hB : B ≤ Subgroup.normalizer (W : Set G))
-    (h : ∀ a ∈ A, ∃ b ∈ B, ∀ w ∈ W, a * w * a⁻¹ = b * w * b⁻¹) : autOn A W ≤ autOn B W := by
-  intro φ hφ
-  obtain ⟨g, hgA, rfl⟩ := Setup.mem_autOn_iff.mp hφ
-  obtain ⟨b, hbB, hb⟩ := h g hgA
-  refine Setup.mem_autOn_iff.mpr ⟨⟨b, hB hbB⟩, hbB, ?_⟩
-  ext w
-  rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
-  exact (hb w w.2).symm
-
 theorem autOn_eq_of_acts {A B W : Subgroup G} (hA : A ≤ Subgroup.normalizer (W : Set G))
     (hB : B ≤ Subgroup.normalizer (W : Set G))
     (hAB : ∀ a ∈ A, ∃ b ∈ B, ∀ w ∈ W, a * w * a⁻¹ = b * w * b⁻¹)
     (hBA : ∀ b ∈ B, ∃ a ∈ A, ∀ w ∈ W, b * w * b⁻¹ = a * w * a⁻¹) : autOn A W = autOn B W :=
-  le_antisymm (autOn_le_of_acts hB hAB) (autOn_le_of_acts hA hBA)
+  le_antisymm (Vol2.Ch10.SecC.autOn_le_of_acts hB hAB) (Vol2.Ch10.SecC.autOn_le_of_acts hA hBA)
 
 @[expose] noncomputable def rhoAut {A W : Subgroup G} (hAW : A ≤ Subgroup.normalizer (W : Set G)) :
     ↥A →* ↥(autOn A W) where
-  toFun a := ⟨conjAct W ⟨a, hAW a.2⟩, Setup.mem_autOn_iff.mpr ⟨⟨a, hAW a.2⟩, a.2, rfl⟩⟩
+  toFun a := ⟨conjAct W ⟨a, hAW a.2⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨a, hAW a.2⟩, a.2, rfl⟩⟩
   map_one' := by
     apply Subtype.ext
     ext w
-    simp [Setup.coe_conjAct_apply]
+    simp [F95gens_conjAct_apply]
   map_mul' a b := by
     apply Subtype.ext
     ext w
     simp only [Subgroup.coe_mul, MulAut.mul_apply]
-    rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply, F95gens_conjAct_apply, F95gens_conjAct_apply]
     simp only [mul_inv_rev]
     group
 
 theorem rhoAut_apply {A W : Subgroup G} (hAW : A ≤ Subgroup.normalizer (W : Set G)) (a : ↥A)
     (w : ↥W) : (((rhoAut hAW a : ↥(autOn A W)) : MulAut ↥W) w : G) = a * w * (a : G)⁻¹ :=
-  Setup.coe_conjAct_apply _ _
+  F95gens_conjAct_apply _ _
 
 theorem rhoAut_surjective {A W : Subgroup G} (hAW : A ≤ Subgroup.normalizer (W : Set G)) :
     Function.Surjective (rhoAut hAW) := by
   rintro ⟨φ, hφ⟩
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
   exact ⟨⟨g, hg⟩, rfl⟩
 
 theorem realizes_of_equiv {A W : Subgroup G} [IsMulCommutative ↥W]

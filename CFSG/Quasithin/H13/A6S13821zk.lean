@@ -157,7 +157,7 @@ theorem exists_ff_of_cube (hF : HypF918 T V L V₁ Vp H K) (hSQ : SQTKGroup ↥H
     have hfixU : ∀ g : ↥(stabSub U), (∀ γ ∈ Lk, γ * (g : MulAut _) = (g : MulAut _) * γ) →
         resHom U g ∈ stabSub ((U ⊓ fixV (autIH V₁ I H (conjClosure K T))).subgroupOf U) := by
       intro g hg v
-      have hgs : (g : MulAut _) ∈ stabSub (fixV Lk) := L32A.C.mem_stabSub_fixV_of_conj
+      have hgs : (g : MulAut _) ∈ stabSub (fixV Lk) := mem_stabSub_fixV
         (fun m hm => by rw [← hg m hm, mul_inv_cancel_right]; exact hm)
         (fun m hm => by
           have hg' : m * (g : MulAut _)⁻¹ = (g : MulAut _)⁻¹ * m := by
@@ -188,7 +188,7 @@ theorem exists_ff_of_cube (hF : HypF918 T V L V₁ Vp H K) (hSQ : SQTKGroup ↥H
   ·
     refine ⟨I, hV₁I, hIU, hirrT, ?_, hFF⟩
     intro t' ht'
-    have hst := A6L32.mem_stabSub_of_eq_orbSup_T hVT
+    have hst := L32A.C.mem_stabSub_of_eq_orbSup hVT
       (actH_mem_autIH_of_mem (I := I) hF hTH ht')
     exact (actH_mem_stabSub_subM_iff hF.H_le_normalizer_V₁
       (hF.conjClosure_le_normalizer_V₁ hIU) (le_normalizer_conjClosure I H) hV₁I

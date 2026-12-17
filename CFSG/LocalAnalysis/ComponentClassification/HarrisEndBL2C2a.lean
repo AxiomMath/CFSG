@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Qc3
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2G5a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -32,7 +34,7 @@ theorem Setting46e.conj_z_of_normalizer_V (hKC : AutPSL2CentralizerInput)
       _ = n * (z * (n⁻¹ * v * n)) * n⁻¹ := by rw [h1]
       _ = n * z * n⁻¹ * v := by group
   have hz2 : z * z = 1 := by rw [← sq, ← hs.setup.z_order, pow_orderOf_eq_one]
-  rcases L415.mem_zpowers_two hz2 (hs.center_V_le_of_not_mem hKC hβ hmem) with h | h
+  rcases mem_zpowers_involution hz2 (hs.center_V_le_of_not_mem hKC hβ hmem) with h | h
   · exfalso
     apply hs.setup.z_ne_one
     have := congrArg (fun y => n⁻¹ * y * n) h
@@ -65,7 +67,7 @@ theorem qc_inf_X (hKG : AutPSL2SylowInput) (hKC : AutPSL2CentralizerInput)
   obtain ⟨v₁, hv₁, hv₁t⟩ := hc.qc_exists_v hKF hSV
   obtain ⟨s, hsS, hsβ⟩ := hc.qc_exists_s hKF hKC hSV
   have hTV : T₀ ≤ V := hs.setup.T_le.trans hs.le_V
-  have htV : t ∈ V := hTV (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htV : t ∈ V := hTV (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have ht2 : t * t = 1 := by rw [← sq, ← hs.standing.config.orderOf_eq, pow_orderOf_eq_one]
   have htY : t ∉ Y := fun htY => hYX (hs.setup.le_X_of_elem_centralizer
     (fun y hy => mem_centralizer_singleton_iff.mpr (hYc y hy t htY))

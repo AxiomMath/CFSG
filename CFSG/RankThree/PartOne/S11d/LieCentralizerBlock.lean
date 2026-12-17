@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerPSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,7 +16,7 @@ theorem isComponentOf_map_block {H : Type*} {T : Type} [Group H] [Group T] (π :
     (hBq : CFSG.IsQuasisimple ↥B) (hBC : B ≤ Subgroup.centralizer ({A} : Set H))
     (hBnorm : ∀ g ∈ Subgroup.centralizer ({A} : Set H), ∀ f ∈ B, g * f * g⁻¹ ∈ B) :
     IsComponentOf (Subgroup.centralizer ({π A} : Set T)) (B.map π) := by
-  have hBnc : ¬ B ≤ π.ker := fun hle => not_le_center_of_isQuasisimple hBq (hle.trans hker)
+  have hBnc : ¬ B ≤ π.ker := fun hle => not_le_center_of_isQuasisimple' hBq (hle.trans hker)
   set D₀ : Subgroup T := B.map π with hD₀
   have hD₀q : CFSG.IsQuasisimple ↥D₀ := CFSG.LocalCores.isQuasisimple_map hBq π hBnc
   set CA : Subgroup H := Subgroup.centralizer ({A} : Set H) with hCA
@@ -43,7 +44,7 @@ theorem isComponentOf_map_block {H : Type*} {T : Type} [Group H] [Group T] (π :
     obtain ⟨b₀, hb₀, rfl⟩ := hd
     exact ⟨H' * b₀ * H'⁻¹, hBnorm _ hH' _ hb₀, by simp [map_mul, map_inv]⟩
   have hCxN : Cx ≤ Subgroup.normalizer (C0 : Set T) := fun g hg =>
-    mem_normalizer_of_forall_conj (hconj1 g hg) (fun x hx => by
+    mem_normalizer_of_both (hconj1 g hg) (fun x hx => by
       simpa using hconj1 g⁻¹ (Cx.inv_mem hg) x hx)
   refine ⟨hD₀C0.trans hC0Cx, hD₀q, ?_⟩
   have hD1C1 : D₀.subgroupOf Cx ≤ C0.subgroupOf Cx := fun g hg => hD₀C0 hg

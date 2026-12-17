@@ -8,32 +8,13 @@ public import CFSG.Certificates.Kernel.Spor.PWord
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.CH
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.CB CFSG.ONSchreier.Native
-
-theorem strictB_v (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bIf_v (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem nIf_v (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem allBelowN_iff' {n : Nat} {p : Nat → Bool} : allBelowN n p = true ↔ ∀ i < n, p i = true := by
-  unfold allBelowN
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h i _
-    exact h i i.2
 
 theorem fixesK_iff {F : Nat → Nat → Nat} {B : Nat → Nat} {i j : Nat} :
     fixesK F B i j = true ↔ ∀ k < i, F j (B k) = B k := by
@@ -49,7 +30,7 @@ theorem cntB_eq (s : Nat) (q : Nat → Bool) : cntB s q = ((List.range s).filter
   | zero => rfl
   | succ s ih =>
     change Nat.add (nIf(q s, nat_lit 1, nat_lit 0)) (cntB s q) = _
-    rw [ih, List.range_succ, List.filter_append, List.length_append, nIf_v]
+    rw [ih, List.range_succ, List.filter_append, List.length_append, nIf_eq]
     cases h : q s <;> simp [h, Nat.add_comm]
 
 theorem filter_eq_of {s len : Nat} {q : Nat → Bool} {IDX : Nat → Nat}
@@ -124,7 +105,7 @@ theorem levIdx_eq (hS : S.size = s)
     exact this.2.1
   · have := ht t (by omega)
     simp only [bAnd_iff] at this
-    rw [bIf_v, ite_eq_left (Nat.blt_eq.mpr htl)] at this
+    rw [ON.bIfE, ite_eq_left (Nat.blt_eq.mpr htl)] at this
     exact Nat.blt_eq.mp this.2.2
   · rw [← cntB_eq]
     exact Nat.eq_of_beq_eq_true h2
@@ -134,7 +115,7 @@ end
 theorem cbPt_bounds {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
     (h : cbPt n m r STEP PTS POS PAR LAB k = true) (hk : k ≠ 0) : PAR k < k ∧ LAB k < r := by
   unfold cbPt at h
-  simp only [strictB_v, bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   obtain ⟨-, -, h3, -⟩ := h
   have hb : Nat.beq k 0 = false := Bool.eq_false_iff.2 fun e => hk (Nat.eq_of_beq_eq_true e)
   rw [hb] at h3
@@ -154,7 +135,7 @@ theorem trInvK_lt {n m r : Nat} {PAR LAB : Nat → Nat} {INV : Nat → Nat → N
   | 0, _, _, _, hp => hp
   | f + 1, k, p, hk, hp => by
     change nIf(Nat.beq k 0, p, trInvK PAR LAB INV f (PAR k) (INV (LAB k) p)) < n
-    rw [nIf_v]
+    rw [nIf_eq]
     split
     · exact hp
     · exact trInvK_lt hm hI f _ _ (hm k hk).1 (hI _ (hm k hk).2 _ hp)
@@ -172,10 +153,6 @@ theorem psift_end {levels : Array CLevel} {invs : Array (Array (Array Nat))} {pt
     psift levels invs pts bidx false l img = true := by
   rw [psift, dite_eq_right hl]
   rfl
-
-theorem getD_ofFn {m : Nat} {f : Nat → Nat} {x : Nat} (hx : x < m) :
-    (Array.ofFn (n := m) fun i => f i.val)[x]! = f x := by
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
 
 theorem memIn3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     {F FI : Nat → Nat → Nat} {B G LEN : Nat → Nat} {IDX : Nat → Nat → Nat} {Mr : Nat → Nat}
@@ -225,7 +202,7 @@ theorem memIn3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     refine ⟨by simp; omega, fun j hj x hx => ?_⟩
     simp only [Nat.mul_eq] at hj
     unfold stepX
-    rw [nIf_v]
+    rw [nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -245,7 +222,7 @@ theorem memIn3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
     unfold allInvSteps
     rw [getElem!_pos _ i (by simp [hb]; exact hi), Array.getElem_ofFn]
     unfold levInvSteps invX
-    rw [hl, nIf_v]
+    rw [hl, nIf_eq]
     by_cases hjl : j < LEN i
     · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
         Array.getElem_append_left (by simp; exact hjl)]
@@ -289,7 +266,7 @@ theorem memIn3_proved {n s : Nat} {S : Array (Array Nat)} {base g : Array Nat}
   have hIlt : ∀ i < 3, ∀ j < Nat.mul 2 (LEN i), ∀ x < n, invX F FI (IDX i) (LEN i) j x < n :=
     fun i hi j hj x hx => (hinv i hi j hj x hx).2
   unfold sift3 at hsift
-  simp only [strictB_v, bAnd_iff] at hsift
+  simp only [KC.C690.gcSB, bAnd_iff] at hsift
   obtain ⟨s0, s1, s2⟩ := hsift
   have k0lt : POS 0 (G 0) < Mr 0 := Nat.blt_eq.mp s0
   generalize hy1 : trInvK (PAR 0) (LAB 0) (invX F FI (IDX 0) (LEN 0)) (Mr 0) (POS 0 (G 0)) (G 1) = y1

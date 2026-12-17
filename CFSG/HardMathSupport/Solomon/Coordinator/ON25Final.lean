@@ -40,19 +40,6 @@ theorem on25_card_comap {G₁ G₂ : Type*} [Group G₁] [Finite G₁] [Group G�
 section
 
 
-theorem on25_E27_contains_z {A : Subgroup GM} (hA : CFSG.RankThree.PartTwo.Late.IsE27 A) :
-    zG ∈ A := by
-  obtain ⟨h, j, hj, hAh⟩ := exists_conj_AG hA
-  have hz : zG ∈ A.map (MulAut.conj h).toMonoidHom := hAh ▸ zG_mem_AG j
-  obtain ⟨a, ha, haz⟩ := hz
-  have : a = zG := by
-    have e1 : (MulAut.conj h⁻¹).toMonoidHom ((MulAut.conj h).toMonoidHom a) = a := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-    rw [← e1, haz]
-    exact conj_zG h⁻¹
-  rwa [this] at ha
-
 theorem on25_gen_cover_of_E27 {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple Y)
     (e : Y ≃* GM) (B : Subgroup Y)
     (hcomm : ∀ x ∈ B, ∀ b ∈ B, x * b * x⁻¹ * b⁻¹ ∈ Subgroup.center Y)
@@ -129,7 +116,7 @@ theorem on25_gen_cover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisi
         show (e x) ^ 3 = 1
         rw [← map_pow, h3, map_one]
       · rw [Subgroup.card_map_of_injective e.injective, hB27']
-    obtain ⟨b, hb, hbz⟩ := on25_E27_contains_z hE
+    obtain ⟨b, hb, hbz⟩ := CFSG.RankThree.Native.ONTriple.zG_mem_E27 hE
     have hbc : b ∈ Subgroup.center Y := by
       have : e b ∈ (Subgroup.center Y).map e.toMonoidHom := by
         rw [hcenE]

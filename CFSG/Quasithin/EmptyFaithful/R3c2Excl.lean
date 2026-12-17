@@ -36,11 +36,6 @@ theorem not_case2_case3_of_equiv_exclusion {G' : Type} [Group G'] (S₀ : Subgro
     rw [this, orderOf_one] at hz
     omega
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have : Nontrivial (Fin 6) := Fin.nontrivial_iff_two_le.mpr (by norm_num)
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem three_dvd_card_of_one_le_pRank {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y)
     (h : 1 ≤ CFSG.Open.pRank 3 K) : 3 ∣ Nat.card K := by
   obtain ⟨E, hEK, -, hE⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) K

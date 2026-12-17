@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Toolkit.BloomGamma
 public import CFSG.CharacterTheory.Burnside
 public import Certificates.Certificate8171
 public import Certificates.Certificate8172
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -114,7 +118,7 @@ theorem le_scalar_of_solvable {G : Subgroup GL33} (hsol : Group.IsSolvable G)
 theorem isSolvable_of_not_dvd {G : Subgroup GL33} (h13 : ¬ 13 ∣ Nat.card G) :
     Group.IsSolvable G := by
   have h1 : Nat.card G ∣ 13 * (2 ^ 5 * 3 ^ 3) := by
-    rw [show 13 * (2 ^ 5 * 3 ^ 3) = 11232 by norm_num, ← card_GL33]
+    rw [show 13 * (2 ^ 5 * 3 ^ 3) = 11232 by norm_num, ← card_gl3]
     exact Subgroup.card_subgroup_dvd_card G
   have hdvd : Nat.card G ∣ 2 ^ 5 * 3 ^ 3 :=
     (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 h13)).dvd_of_dvd_mul_left
@@ -209,7 +213,7 @@ theorem caseAB_of_dvd {G : Subgroup GL33} (h13 : 13 ∣ Nat.card G) :
     obtain ⟨g, hg, x, hx, hgx⟩ := hnorm
     obtain ⟨F', hF'⟩ : ∃ F', F' = F.map (MulAut.conj g).toMonoidHom := ⟨_, rfl⟩
     have hcard : Nat.card F' = 13 := by
-      rw [hF', CFSG.RankThree.Asc83Table.card_map_conj, hF]
+      rw [hF', LocalAnalysis.GLTheoremA.H1017.card_map_conj, hF]
     have hmem : g * x * g⁻¹ ∈ F' := by
       rw [hF']
       exact ⟨x, hx, by simp⟩

@@ -41,7 +41,7 @@ theorem phi_le_H : s2Phi S L ≤ H :=
 
 theorem SI_conf : IsConfining M (s2SI S L) := by
   have h := c.data
-  have hQJ : pCoreOf 2 H ≤ thompsonJ S := GammaExtra.le_thompsonJ c.maxQ
+  have hQJ : pCoreOf 2 H ≤ thompsonJ S := B6.le_thompsonJ c.maxQ
   have hJR : thompsonJ S ≤ s2SI S L := (C1GN.thompsonJ_le_baum S).trans c.R_le_SI
   have hQR : pCoreOf 2 H ≤ s2SI S L := hQJ.trans hJR
   exact IsGamma0.isConfining_of_relIndex_two h.cs.setting h.cs.gamma0 h.cs.sylow_inf hJR
@@ -54,7 +54,7 @@ theorem pCore_ne_bot_of_phi (hφ : s2Phi S L ≠ ⊥) :
   intro hbot
   apply hφ
   have : s2Phi S L ≤ pCoreOf 2 (Subgroup.normalizer (s2Phi S L : Set G)) :=
-    le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl c.phi_isPGroup
+    GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl c.phi_isPGroup
   rw [hbot] at this
   exact le_bot_iff.1 this
 
@@ -70,7 +70,7 @@ theorem SI_pair {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd)
   · intro hbot
     apply hφ
     have : s2Phi S L ≤ pCoreOf 2 (H ⊓ Subgroup.normalizer (s2Phi S L : Set G)) :=
-      le_pCoreOf_of_normalizes (le_inf c.phi_le_H Subgroup.le_normalizer) inf_le_right
+      GroupTheory.le_pCoreOf_of_le_normalizer' (le_inf c.phi_le_H Subgroup.le_normalizer) inf_le_right
         c.phi_isPGroup
     rw [hbot] at this
     exact le_bot_iff.1 this

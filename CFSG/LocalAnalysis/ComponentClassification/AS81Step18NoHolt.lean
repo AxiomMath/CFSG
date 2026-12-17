@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Embed
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Norm
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18He
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuz
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem step18_of'
       ↥A := subgroupOfEquivOfLe hAN
   have hL₁ : TypeL34 (rankTwoQuot
       (A.subgroupOf (normalizer (AS76b.oddCoreIn (centralizer ({z} : Set G)) : Set G)))) :=
-    statedClassicalModel_of_mulEquiv
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv
       (QuotientGroup.congr (center _) (center _) eA (Subgroup.map_center_eq eA)) hL
   have hconc := hbelow _ _ hcard hH hL₁
   have hAL := normalizer_le_normalizer_closureIn h4 h34 hE16 hF hL hbelow hzE hW hconc

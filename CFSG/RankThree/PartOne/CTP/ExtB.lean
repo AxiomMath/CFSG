@@ -16,8 +16,7 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedLieAdmissible StatedSU
 open CFSG.ClassicalInvolution.Models.TwistedPairs (TwistedB2BlockStandardPair minusLongBlock
   shortBlock finOne)
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
-open CFSG.LieType.Universal.Unitary (SUid SUid_eq_statedSU isQuasisimple_statedSU_of_card
-  map_center_mulEquiv conjEquiv)
+open CFSG.LieType.Universal.Unitary (SUid SUid_eq_statedSU isQuasisimple_statedSU_of_card conjEquiv)
 open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.RankThree.PartOne.CTP.SU4Even (exists_kleinDataEven map_minusLongBlock_eq_lbEmb
@@ -40,7 +39,7 @@ theorem nonempty_suid_four_equiv_of_psu_model {f : ℕ} {K : Type} [Field K] [Fi
   let Ξ : SUid (unitaryInvolution K 2 f) 4 ≃* ↥(StatedSU 4 (2 ^ f) K) :=
     MulEquiv.subgroupCongr (SUid_eq_statedSU hK 4)
   have hZbot : Subgroup.center ↥(StatedSU 4 (2 ^ f) K) = ⊥ := by
-    rw [← map_center_mulEquiv Ξ, center_suid_four_eq_bot h hq, Subgroup.map_bot]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv Ξ, center_suid_four_eq_bot h hq, Subgroup.map_bot]
   have hN : (StatedScalars (Fin 4) K).subgroupOf (StatedSU 4 (2 ^ f) K) = ⊥ := by
     rw [← hZ, hZbot]
   exact ⟨(Ξ.trans (QuotientGroup.quotientBot.symm.trans
@@ -56,7 +55,7 @@ end Models
 theorem extCurtisTitsBThree : ExtCurtisTitsBThree := by
   intro G _ _ f p K₁ K₂ K₃ E hf hp hpq hE hgen h₁ h₂ h₃ hcomm₁₃ hL3 hSU htor hz
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hSU
-  have : CharP K 2 := charP_two_of_card_eq_two_pow (f := 2 * f) (by rw [hK]; ring)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) (by rw [hK]; ring)
   have hq4 : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -141,7 +140,7 @@ theorem extCurtisTitsBThree : ExtCurtisTitsBThree := by
   have hcen : Subgroup.center G = ⊥ := by
     rw [hcenter, center_spinGroup_quadMinus_eq_bot (by norm_num : 4 ≤ 4) hirr,
       Subgroup.map_bot]
-  have hLie := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+  have hLie := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide : CFSG.Assembly.LowTwoRank.StatedLieTag.POmegaMinus ∈ CFSG.Blueprint.classicalTags)
     hmodel
   exact statedClassicalModel_pOmegaMinus_of_mulEquiv

@@ -26,13 +26,6 @@ theorem mem_core_of_mem_coreActionKernel {M : Subgroup X} {m : ℕ}
   rw [QuotientGroup.eq_one_iff] at h5
   exact ⟨_, h5, rfl⟩
 
-theorem isKleinFour_of_card_four [Finite X] {F : Subgroup X} (h4 : Nat.card F = 4)
-    (hsq : ∀ x ∈ F, x * x = 1) : IsKleinFour F := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥F := Finite.one_lt_card_iff_nontrivial.mp (by rw [h4]; norm_num)
-  refine ⟨h4, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_⟩
-  exact orderOf_eq_prime (by rw [sq]; exact Subtype.ext (hsq g g.2)) hg
-
 namespace Sig36
 
 variable [Finite X] [IsSimpleGroup X] {t : X} {J : Subgroup X} {n : ℕ}
@@ -51,7 +44,7 @@ theorem claimA_M_of_sup (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma35
     (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) :
-    ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
   intro x hxM hx2 hx4
   obtain ⟨a₁, -, -, h₁, -, -, h₁₁, -⟩ := exists_three_of_klein S.klein
@@ -60,7 +53,7 @@ theorem claimA_M_of_sup (h33 : Sol78.BalanceLemmaInput) (h35 : SignalizerLemma35
   have ha₁J : a₁ ∈ J := S.le h₁
   have ha₁M : a₁ ∈ M := hJM ha₁J
   have ha₁2 : a₁ * a₁ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 a₁ h₁
-  have ha₁4 : (ρ ⟨a₁, le_normalizer ha₁M⟩).support.card = 4 := by
+  have ha₁4 : (ρ ⟨a₁, le_normalizer ha₁M⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by omega) e hJM hsup hρ ha₁J
     rw [S.card_support_coreImage_E h₁ h₁₁] at h1
     exact h1

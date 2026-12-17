@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTransport
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneRank
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -48,7 +49,7 @@ theorem ggTriD4_core (hsub : GGNbrSubcomponentInput) (hL : GGTriD4StdSubInput)
   have hJc := isComponentOf_inf_centralizer_of_ggNbr hS hDJ hnbr hJK
   obtain ⟨Q, e, hQ⟩ := exists_component_fixed_of_centerless θ hZ (hN hxBs) hJc
   obtain ⟨hQZ, hQm⟩ := hComp _ hσ3 hσout Q hQ
-  have hJZ : Subgroup.center J = ⊥ := center_eq_bot_of_mulEquiv e hQZ
+  have hJZ : Subgroup.center J = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hQZ
   have hJm := hQm.imp (largeEvenMarking_of_mulEquiv e) (largeEvenMarking_of_mulEquiv e)
   have hrank : LargeEvenTwoLocalRank 3 G ≤ 4 :=
     twoLocalRank_le_of_sHat hp hnbr.1 hKperf θ (hBBs.trans hN) (c := 3) hRank

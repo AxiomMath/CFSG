@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.KF135Defs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,14 +34,6 @@ theorem NoTwoAut.of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G 
 
 variable {S : Type} [Group S] [Finite S] {p : ℕ} {P : Subgroup (MulAut S)} {x u : MulAut S}
   {V : Subgroup (MulAut S)}
-
-omit [Finite S] in
-theorem mul_conj_mul_inv (σ : MulAut S) (g : S) :
-    σ * MulAut.conj g * σ⁻¹ = MulAut.conj (σ g) := by
-  apply MulEquiv.ext
-  intro y
-  change σ (g * σ⁻¹ y * g⁻¹) = σ g * y * (σ g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem conj_injective (h : KF135Hyp S p P x u V) :
     Function.Injective (MulAut.conj : S →* MulAut S) := by

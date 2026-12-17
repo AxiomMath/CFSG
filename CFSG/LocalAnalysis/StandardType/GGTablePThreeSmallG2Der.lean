@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestG2
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,9 +32,9 @@ theorem svRankG2der_holds :
   obtain ⟨e⟩ := TableBExcSmallRest.nonempty_g2der_equiv_su3 K hK
   have : Finite R := Finite.of_equiv _ e.symm.toEquiv
   have hZ : Subgroup.center R = ⊥ :=
-    TableBExcSmallRest.center_eq_bot_of_mulEquiv e TableBExcSmallRest.center_su3_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv e TableBExcSmallRest.center_su3_eq_bot
   have : Subsingleton Kˣ := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-  have hI := chevIDImage_subset_inn_of_subsingleton
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two
     (A := LargeEvenCartanG2) H
   have hinn : (B : Set (MulAut R)) ⊆ Set.range (MulAut.conj : R →* MulAut R) :=
     fun φ hφ => (Subgroup.closure_le (K := (MulAut.conj : R →* MulAut R).range)).mpr

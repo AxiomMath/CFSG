@@ -78,7 +78,7 @@ theorem D1CompCore.unitary_sylow (hd : D1CompCore p P M H R Rbar K) {T₁ : Sylo
   have hUN : U ⊓ GLBPrimeCore p H = ⊥ := inf_eq_bot_of_isPGroup hp hUp (glbPrimeCore_coprime p H)
   have hinj : ∀ {A B : Subgroup G}, A ≤ U → B ≤ U →
       (A.subgroupOf H).map π ≤ (B.subgroupOf H).map π → A ≤ B :=
-    fun hAU hBU hAB => le_of_map_mk_le_of_isPGroup hUH hUp hAU hBU hAB
+    fun hAU hBU hAB => le_of_map_le_of_isPGroup hUH hUp hAU hBU hAB
   have hZX : Z ≤ U := Subgroup.map_mono (inf_le_inf_left _ (Subgroup.comap_mono
     ((inf_le_left : centerOf _ ≤ _).trans inf_le_right)))
   have hZmap : (Z.subgroupOf H).map π = centerOf T := hd.map_d1LiftX_centerOf

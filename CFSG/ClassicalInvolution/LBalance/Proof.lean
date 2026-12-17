@@ -41,7 +41,7 @@ theorem balanced_of_pPrimeCore_eq_bot_of_center_eq_bot (hG : GlaubermanSylowFixi
   have hYn : ((generalizedFitting X).subgroupOf (centralizer (A : Set X))).Normal :=
     Subgroup.normal_subgroupOf
   have hsub : Open.IsSubnormal ((generalizedFitting X).subgroupOf (centralizer (A : Set X))) ⊤ :=
-    ComponentClassification.Components.chain_of_mathlib_subnormal hYn.isSubnormal
+    Open.IsSubnormal.of_mathlib hYn.isSubnormal
   have hpl : pLayer X 2 = layer X := pLayer_eq_layer_of_pPrimeCore_eq_bot hO
   rw [hpl]
   rcases TwoComponentSubnormal.contains_or_normalizes_core K
@@ -212,3 +212,9 @@ theorem l2PrimeBalance_of_glauberman (hG : GlaubermanSylowFixingSolvable) : L2Pr
   LBalanceProof.l2PrimeBalance_of_balanced (LBalanceProof.balanced_all hG)
 
 end CFSG.ClassicalInvolution
+
+end
+
+namespace CFSG.GH74.E2
+
+end CFSG.GH74.E2

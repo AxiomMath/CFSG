@@ -7,6 +7,7 @@ public import CFSG.RankThree.Literature.FSmithOrthogonal
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -131,14 +132,14 @@ theorem s16c1_statedOmega_minus_zmod2 {K : Type} [Field K] [Finite K] {b c : K}
       rwa [e.apply_symm_apply, map_zero] at this
     exact h2
   have hc1 : e.symm c = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (e.symm c) with h | h
+    rcases zmod2_cases (e.symm c) with h | h
     · exfalso
       have hzero : (0 : ZMod 2) ^ 2 + e.symm b * 0 + e.symm c = 0 := by
         rw [h]; simp
       exact hpoly' 0 hzero
     · exact h
   have hb1 : e.symm b = 1 := by
-    rcases zmod2_eq_zero_or_eq_one (e.symm b) with h | h
+    rcases zmod2_cases (e.symm b) with h | h
     · exfalso
       have hzero : (1 : ZMod 2) ^ 2 + e.symm b * 1 + e.symm c = 0 := by
         rw [h, hc1]; decide

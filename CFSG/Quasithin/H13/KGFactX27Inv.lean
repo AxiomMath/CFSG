@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreP134X27Cfg
 public import CFSG.Quasithin.Vol2.F134LieOddBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,13 +36,13 @@ theorem X27Inv.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h :
   refine ⟨Q.map e.symm.toMonoidHom, ?_, ?_, fun α hαP hαU => ?_⟩
   · calc Q.map e.symm.toMonoidHom ≤ (P.map e.toMonoidHom).map e.symm.toMonoidHom :=
           Subgroup.map_mono hQP
-      _ = P := map_symm_map e P
+      _ = P := map_symm_map_mulEquiv e P
   · rw [Subgroup.card_map_of_injective e.symm.injective, hQ9]
   · have hβ := hQ (e.symm.trans (α.trans e))
       (by rw [map_conj_mulEquiv, hαP]) (by rw [map_conj_mulEquiv, hαU])
     have hβ' : ((Q.map e.symm.toMonoidHom).map α.toMonoidHom).map e.toMonoidHom =
         (Q.map e.symm.toMonoidHom).map e.toMonoidHom := by
-      rw [← map_conj_mulEquiv, map_map_symm]
+      rw [← map_conj_mulEquiv, CFSG.map_symm_map']
       exact hβ
     exact Subgroup.map_injective e.injective hβ'
 
@@ -54,13 +57,13 @@ theorem exists_invariant_of_map' {X : Type*} [Group X] (φ : X ≃* X) {P U : Su
   refine ⟨Q.map φ.symm.toMonoidHom, ?_, ?_, fun α hαP hαU => ?_⟩
   · calc Q.map φ.symm.toMonoidHom ≤ (P.map φ.toMonoidHom).map φ.symm.toMonoidHom :=
           Subgroup.map_mono hQP
-      _ = P := map_symm_map φ P
+      _ = P := map_symm_map_mulEquiv φ P
   · rw [Subgroup.card_map_of_injective φ.symm.injective, hQn]
   · have hβ := hQ (φ.symm.trans (α.trans φ))
       (by rw [map_conj_mulEquiv, hαP]) (by rw [map_conj_mulEquiv, hαU])
     have hβ' : ((Q.map φ.symm.toMonoidHom).map α.toMonoidHom).map φ.toMonoidHom =
         (Q.map φ.symm.toMonoidHom).map φ.toMonoidHom := by
-      rw [← map_conj_mulEquiv, map_map_symm]
+      rw [← map_conj_mulEquiv, CFSG.map_symm_map']
       exact hβ
     exact Subgroup.map_injective φ.injective hβ'
 
@@ -115,8 +118,8 @@ theorem le_normalizer_map {L P T : Subgroup A} (hLn : L.Normal) (Q' : Subgroup L
       Set A) := by
   have := hLn
   rintro t ⟨htT, htP⟩
-  have hα := hQ' (MulAut.conjNormal t) (map_conjNormal_subgroupOf htP)
-    (map_conjNormal_subgroupOf (mem_normalizer_inf hLn htT))
+  have hα := hQ' (MulAut.conjNormal t) (map_conjNormal_subgroupOf' htP)
+    (map_conjNormal_subgroupOf' (mem_normalizer_inf hLn htT))
   rw [Subgroup.mem_normalizer_iff]
   intro g
   constructor

@@ -193,26 +193,4 @@ theorem sec76_sylow_cent_tz [Finite G] {t : G} {L S : Subgroup G} {z : G}
   exact CFSG.ABGLocalTools.isSylowOf_iff.mp
     (CFSG.ABGLocalTools.isSylowOf_of_card hle hcardS)
 
-theorem sq_mem_of_relIndex_le_two [Finite G] {C R : Subgroup G} (h : C.relIndex R ≤ 2) {y : G}
-    (hy : y ∈ R) : y * y ∈ C := by
-  let K : Subgroup ↥R := C.subgroupOf R
-  have hrel : C.relIndex R = K.index := rfl
-  have hindex : K.index ≤ 2 := hrel ▸ h
-  have hcases : K.index = 1 ∨ K.index = 2 := by
-    have h0 : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    omega
-  rcases hcases with h1 | h2
-  · have htop : K = ⊤ := Subgroup.index_eq_one.mp h1
-    have hyK : (⟨y, hy⟩ : ↥R) ∈ K := by rw [htop]; exact Subgroup.mem_top _
-    have hyC : y ∈ C := Subgroup.mem_subgroupOf.mp hyK
-    exact C.mul_mem hyC hyC
-  · have : K.Normal := Subgroup.normal_of_index_eq_two h2
-    have hpow : (⟨y, hy⟩ : ↥R) ^ 2 ∈ K := by
-      have hpi := K.pow_index_mem (⟨y, hy⟩ : ↥R)
-      rwa [h2] at hpi
-    have hyC : y * y ∈ C := by
-      have hmem := Subgroup.mem_subgroupOf.mp hpow
-      simpa [pow_two] using hmem
-    exact hyC
-
 end CFSG.OddStandard.SmallF3.Omega

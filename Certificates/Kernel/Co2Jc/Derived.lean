@@ -2,7 +2,6 @@ module
 
 public import CFSG.Sporadic.Co2Jc.Native.Derived
 
-public import Certificates.Data.Kernel.RangeSplit
 import CFSG.Certificates.Kernel.Common.Harness
 
 public section
@@ -11,7 +10,7 @@ set_option maxHeartbeats 0
 
 namespace CertificateChecks.KernelCo2Jc
 
-open CFSG.KC.RangeSplit CFSG.Sporadic.Co2Jc CFSG.Sporadic.Co2Jc.Native CFSG.Sporadic.Co2Jc.Data
+open CFSG.Sporadic.Co2Jc CFSG.Sporadic.Co2Jc.Native CFSG.Sporadic.Co2Jc.Data
 
 theorem derived_check_orderOK : CFSG.Sporadic.Co2Jc.Native.orderOK = true := by quickRfl
 
@@ -44,6 +43,6 @@ theorem derived_check_maskOK : CFSG.Sporadic.Co2Jc.Native.maskOK = true := by qu
 
 theorem derived_check : CFSG.Sporadic.Co2Jc.Native.derivedOK = true := by
   unfold CFSG.Sporadic.Co2Jc.Native.derivedOK
-  exact andT (andT (andT (andT (andT derived_check_orderOK derived_check_conjOK) derived_check_elemOK) derived_check_pullOK) derived_check_signOK) derived_check_maskOK
+  exact Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro derived_check_orderOK derived_check_conjOK) derived_check_elemOK) derived_check_pullOK) derived_check_signOK) derived_check_maskOK
 
 end CertificateChecks.KernelCo2Jc

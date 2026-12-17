@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieFinal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypNF
 import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
 import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -32,7 +37,7 @@ theorem rankTwoOddLieStandardNF_of (hI : OddLieInputs) (hHRD : ModelHighestRootD
   obtain ⟨g, hg, R, T, hR, hTs, hTN, hRN, -, hTt, hRt⟩ := h3 G A h31
   have hRe : IsElemAbelian 2 R := h32 G A h31 R hR
   have hKg : Odd (Nat.card (K ⊓ rightConjugate K g : Subgroup G)) :=
-    (CFSG.ComponentClassification.AS76b.tightlyEmbedded_centralizer hstd).2 g fun h => hg (hstd.2.2.2.1 ▸ h)
+    (standardComponentIsStandard.tightlyEmbedded_centralizer hstd).2 g fun h => hg (hstd.2.2.2.1 ▸ h)
   have hR4 : 4 ≤ Nat.card R := by
     obtain ⟨E, hEK, -, hEc⟩ := CFSG.SectionRank.exists_pRank (p := 2) one_lt_two K
     have h1 : Nat.card E ∣ Nat.card K := card_dvd_of_le hEK
@@ -48,16 +53,16 @@ theorem rankTwoOddLieStandardNF_of (hI : OddLieInputs) (hHRD : ModelHighestRootD
     exact hR4
   have hTe : IsElemAbelian 2 T := by
     have h1 : IsSylowOf 2 (rightConjugate T g⁻¹) K := by
-      have := isSylowOf_rightConjugate hTs g⁻¹
+      have := RankTwoSporadic.J2End.isSylowOf_conj hTs g⁻¹
       rwa [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] at this
     have h2 := isElemAbelian_rightConjugate' (h32 G A h31 _ h1) g
     rwa [rightConjugate_mul, inv_mul_cancel, rightConjugate_one] at h2
   have hTC : T ⊓ centralizer (A : Set G) = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ _ hTs.isPGroup.to_inf_left hKg
+    two_in_odd_eq_bot _ _ hTs.isPGroup.to_inf_left hKg
       (fun x hx => mem_inf.mpr ⟨(mem_inf.mp hx).2, hTs.le (mem_inf.mp hx).1⟩)
   have hRC : R ⊓ centralizer (rightConjugate A g : Set G) = ⊥ := by
     rw [centralizer_rightConjugate]
-    exact two_subgroup_of_odd_eq_bot _ _ hR.isPGroup.to_inf_left hKg
+    exact two_in_odd_eq_bot _ _ hR.isPGroup.to_inf_left hKg
       (fun x hx => mem_inf.mpr ⟨hR.le (mem_inf.mp hx).1, (mem_inf.mp hx).2⟩)
   obtain ⟨X, hX⟩ := Hyp46.exists_of ⟨hTe, hT4, hTN, hTC⟩ hTt
   obtain ⟨hZodd, p, f, hpF, -, hf, hq, ⟨eA⟩, -, hTle⟩ := hX.as76b_4_9_general hI hHRD hAq hL
@@ -85,7 +90,7 @@ theorem rankTwoOddLieStandardNF_of (hI : OddLieInputs) (hHRD : ModelHighestRootD
     change eA7 (QuotientGroup.mk' (center A) x) = 1 ↔ _
     rw [map_eq_one_iff _ eA7.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hinj : ∀ m : A, (m : G) ∈ T → π m = 1 → m = 1 := fun m hmT hm1 =>
-    eq_one_of_sq_of_odd hZodd (hπk ▸ hm1 : m ∈ center A)
+    secTwo_eq_one_of_sq hZodd (hπk ▸ hm1 : m ∈ center A)
       (Subtype.ext (by simpa using hTe.2 _ hmT))
   obtain ⟨-, abar, habar2, habarN, habarC⟩ := psl27_elemAbelian (isElemAbelian_imgIn π hTe)
     (by rw [card_imgIn π hTA hinj]; exact hT4)
@@ -99,9 +104,9 @@ theorem rankTwoOddLieStandardNF_of (hI : OddLieInputs) (hHRD : ModelHighestRootD
   set Ag := rightConjugate A g with hAg
   let eAg : ↥A ≃* ↥Ag :=
     A.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
-  have hAgq : Open.IsQuasisimple Ag := isQuasisimple_of_mulEquiv eAg hAq
+  have hAgq : Open.IsQuasisimple Ag := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eAg hAq
   let eQ : ↥A ⧸ center ↥A ≃* ↥Ag ⧸ center ↥Ag :=
-    QuotientGroup.congr (center A) (center Ag) eAg (map_center_mulEquiv eAg)
+    QuotientGroup.congr (center A) (center Ag) eAg (center_map_mulEquiv eAg)
   have hLg : CFSG.Blueprint.OddLieType (↥Ag ⧸ center ↥Ag) := oddLieType_of_equiv eQ hL
   obtain ⟨X', hX'⟩ := Hyp46.exists_of ⟨hRe, hR4, hRN, hRC⟩ hRt
   obtain ⟨hZgodd, p', f', hp'F, -, hf', -, ⟨eAg'⟩, -, hRle⟩ :=
@@ -112,7 +117,7 @@ theorem rankTwoOddLieStandardNF_of (hI : OddLieInputs) (hHRD : ModelHighestRootD
       rw [← Nat.card_congr eQ.toEquiv, Nat.card_congr eA7.toEquiv, card_psl27]
     have hF : Nat.card (GaloisField p' f') = 5 := by rw [GaloisField.card p' f' (by omega), h5]
     have hc2 : Nat.card PSL(2, GaloisField p' f') = 60 := by
-      rw [CFSG.GorensteinWalter.psl2_card_formula _ (isOddPrimePower_of_odd (by rw [hF]; decide)),
+      rw [CFSG.GorensteinWalter.psl2_card_formula _ (ABGLocalTools.isOddPrimePower_card (by rw [hF]; decide)),
         hF]
       norm_num
     have := Nat.card_congr eAg'.toEquiv

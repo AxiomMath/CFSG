@@ -119,7 +119,7 @@ theorem input27Center_proved : Input27Center := by
         obtain ⟨l', rfl⟩ := S153D.autOnHom_surjective hLU a
         have : l' ∈ P := hP ▸ Subgroup.mem_top l'
         exact (Subgroup.mem_center_iff.mp this b).symm
-      exact S153D.not_isSolvable_of_isQuasisimple hLq (Group.isSolvable_of_comm hcomm)
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq (Group.isSolvable_of_comm hcomm)
     have hPR : P.map L.subtype ≤ solvRad L :=
       (normal_eq_top_or_map_le_solvRad hLI P).resolve_left hPtop
     have hlR : (l : G) ∈ solvRad L :=

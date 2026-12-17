@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4K6
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Cnt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,16 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P5.Kst
 open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits.N.P4
 
 variable {Γ : Type*} [Group Γ]
-
-theorem normalizer_of_conj_mem [Finite Γ] {Q : Subgroup Γ} {g : Γ} (h : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) :
-    g ∈ normalizer (Q : Set Γ) := by
-  have hle : Q.map (MulAut.conj g).toMonoidHom ≤ Q := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact h q hq
-  have heq : Q.map (MulAut.conj g).toMonoidHom = Q :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact heq
 
 theorem card_modEq_commuting [Finite Γ] (p : ℕ) [Fact p.Prime] {x : Γ} (hx : x ^ p = 1) (S : Set Γ)
     (hS : ∀ d ∈ S, x * d * x⁻¹ ∈ S) :
@@ -109,20 +103,20 @@ theorem U0_data (h : KSetup U K x v t) :
     ⟨⟨⟨fun a b => Subtype.ext (h.hF.comm a a.2 b b.2)⟩⟩, fun a ha => by
       rw [pow_two]
       exact h.hF.sq a ha⟩
-    (isElemAbelian_zpowers (by rw [pow_two]; exact h.htt)) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact h.htt)) ?_
   rintro a ha b ⟨n, rfl⟩
   exact (Commute.zpow_right (show Commute a t from (h.htU a ha).symm) n).eq
 
 theorem eq_bot_or_top [Finite Γ] (h : KSetup U K x v t) {T : Subgroup Γ} (hTU : T ≤ U)
     (hT : ∀ a ∈ T, x * a * x⁻¹ ∈ T) : T = ⊥ ∨ T = U := by
-  exact h.hF.subgroup_eq_bot_or_top hTU (normalizer_of_conj_mem hT)
+  exact h.hF.subgroup_eq_bot_or_top hTU (mem_normalizer_of_forall hT)
 
 theorem inf_zpowers_Pgrp_eq_bot (h : KSetup U K x v t) :
     zpowers t ⊓ IsF20.Pgrp U x v = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
   obtain ⟨hyt, hyP⟩ := Subgroup.mem_inf.1 hy
-  rcases eq_one_or_eq_of_mem_zpowers_invol h.htt hyt with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.htt hyt with h1 | h1
   · rw [Subgroup.mem_bot]
     exact h1
   · exfalso
@@ -143,7 +137,7 @@ theorem C_comm (h : KSetup U K x v t) {c : Γ} (hc : c ∈ zpowers t ⊔ IsF20.P
   exact mem_centralizer_singleton_iff.1 (hle hc)
 
 theorem x_mem_K (h : KSetup U K x v t) : x ∈ K :=
-  h.hCK (mem_sup_right (mem_sup_right (mem_sup_left (mem_zpowers x))))
+  h.hCK (Subgroup.mem_sup_right (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers x))))
 
 theorem card_cls_mul [Finite Γ] (h : KSetup U K x v t) :
     Nat.card ↥(cls K t) * 640 = Nat.card K := by
@@ -309,7 +303,7 @@ theorem card_cls_ne_eleven [Finite Γ] (h : KSetup U K x v t) : Nat.card ↥(cls
     interval_cases i <;> simp_all [Nat.ModEq]
   have hDeq : (U ⊔ zpowers t) ⊓ centralizer ({(g : Γ)} : Set Γ) = U ⊔ zpowers t :=
     Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hfull, hcard])
-  have htU0 : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htU0 : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hgt : (g : Γ) * t = t * (g : Γ) := by
     have : t ∈ (U ⊔ zpowers t) ⊓ centralizer ({(g : Γ)} : Set Γ) := by
       rw [hDeq]
@@ -338,20 +332,20 @@ theorem card_K [Finite Γ] (h : KSetup U K x v t) : Nat.card K = 3840 := by
 
 theorem centralizer_U0 [Finite Γ] (h : KSetup U K x v t) {k : Γ} (hk : k ∈ K)
     (hc : ∀ a ∈ U ⊔ zpowers t, k * a = a * k) : k ∈ U ⊔ zpowers t := by
-  have htU0 : t ∈ U ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htU0 : t ∈ U ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hkt : k * t = t * k := hc t htU0
-  obtain ⟨a, p, hp, hkp⟩ := exists_zpow_mul_of_mem_sup h.t_comm_P (h.hCt k hk hkt)
+  obtain ⟨a, p, hp, hkp⟩ := gfr1_mem_sup h.t_comm_P (h.hCt k hk hkt)
   have hpk : p = (t ^ a)⁻¹ * k := by
     rw [hkp]
     group
   have hpU : p ∈ U := by
     refine h.hF.centralizer_Pgrp hp (fun u hu => ?_)
     have h1 : Commute (t ^ a) u := Commute.zpow_left (show Commute t u from h.htU u hu) a
-    have h2 : Commute k u := hc u (mem_sup_left hu)
+    have h2 : Commute k u := hc u (Subgroup.mem_sup_left hu)
     rw [hpk]
     exact ((h1.inv_left).mul_left h2).eq
   rw [hkp]
-  exact mul_mem (mem_sup_right (zpow_mem (mem_zpowers t) a)) (mem_sup_left hpU)
+  exact mul_mem (Subgroup.mem_sup_right (zpow_mem (mem_zpowers t) a)) (Subgroup.mem_sup_left hpU)
 
 theorem centralizer_U [Finite Γ] (h : KSetup U K x v t) {k : Γ} (hk : k ∈ K)
     (hc : ∀ u ∈ U, k * u = u * k) : k ∈ U ⊔ zpowers t := by
@@ -461,7 +455,7 @@ theorem closure_cls [Finite Γ] (h : KSetup U K x v t) :
   · rw [Subgroup.closure_le]
     intro d hd
     obtain ⟨u, hu, rfl⟩ := h.cls_subset hd
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hu)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hu)
   · have hxCl : ∀ a ∈ Subgroup.closure (cls K t), x * a * x⁻¹ ∈ Subgroup.closure (cls K t) := by
       intro a ha
       induction ha using Subgroup.closure_induction with
@@ -516,14 +510,14 @@ theorem v_sq_not_mem [Finite Γ] (h : KSetup U K x v t) : v ^ 2 ∉ U ⊔ zpower
   intro hmem
   rcases (mem_sup_zpowers_iff_of_comm_invol h.htt h.htU).1 hmem with hU | hU
   · have h1 : v ^ 2 ∈ U ⊓ (zpowers x ⊔ zpowers v : Subgroup Γ) :=
-      Subgroup.mem_inf.2 ⟨hU, (Subgroup.pow_mem _ (mem_sup_right (mem_zpowers v)) 2)⟩
+      Subgroup.mem_inf.2 ⟨hU, (Subgroup.pow_mem _ (Subgroup.mem_sup_right (mem_zpowers v)) 2)⟩
     rw [h.hF.U_inf_F, Subgroup.mem_bot] at h1
     exact h.hF.sq_ne_one h1
   · have htP : t ∈ IsF20.Pgrp U x v := by
       have h1 : (t * v ^ 2) * (v ^ 2)⁻¹ = t := by group
       rw [← h1]
       refine mul_mem (IsF20.U_le_Pgrp U x v hU) (inv_mem ?_)
-      exact mem_sup_right (Subgroup.pow_mem _ (mem_sup_right (mem_zpowers v)) 2)
+      exact Subgroup.mem_sup_right (Subgroup.pow_mem _ (Subgroup.mem_sup_right (mem_zpowers v)) 2)
     exact h.htnU (h.hF.centralizer_Pgrp htP h.htU)
 
 end KSetup

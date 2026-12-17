@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem519
 public import CFSG.GroupTheory.SteinbergCBFTFactorization
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Lift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixShape
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -237,9 +240,9 @@ theorem factorization_card_A_eq_card_IOf_of_hBar {D : Data G} {V₀ V : Subgroup
       intro hd
       exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow hd))
     rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, hKzero, add_zero]
+      add_apply, hKzero, add_zero]
   rw [hAcard, show (2 ^ n - 1) * (2 ^ n - 1) = (2 ^ n - 1) ^ 2 by ring,
-    Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul, hIbar, hBar']
+    Nat.factorization_pow, smul_apply, nsmul_eq_mul, hIbar, hBar']
   norm_num
 
 theorem factorization_card_A_eq_card_IOf_of_shape
@@ -310,7 +313,7 @@ theorem factorization_card_A_eq_card_IOf_of_shape
       have hufac : (Nat.card B').factorization r =
           (((2 ^ n) ^ 3 * ((2 ^ n) ^ 3 + 1) * ((2 ^ n) ^ 2 - 1))).factorization r := by
         have hm := congrArg (fun f : ℕ →₀ ℕ => f r) (Nat.factorization_mul hu0 hg0)
-        simp only [Finsupp.add_apply] at hm
+        simp only [add_apply] at hm
         rw [hgz, add_zero, hc] at hm
         exact hm.symm
       have hq2pos : 0 < (2 ^ n) ^ 2 - 1 := by
@@ -321,7 +324,7 @@ theorem factorization_card_A_eq_card_IOf_of_shape
       rw [Nat.card_congr e.toEquiv, Nat.card_prod, hAfac,
         show (4 : ℕ) ^ n = (2 ^ n) ^ 2 by
           rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_mul, ← pow_mul, mul_comm],
-        Nat.factorization_mul (by positivity) hu0, Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) hu0, add_apply,
         hufac, CFSG.GroupTheory.factorization_card_U3 hr hr2 h2q hq,
         CFSG.GroupTheory.factorization_card_L2 hr hr2 h2q hq]
       ring
@@ -335,7 +338,7 @@ theorem factorization_card_A_eq_card_IOf_of_shape
         have hc := (CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_suzuki hs).2.2
         simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd, CFSG.Open.ordSuzuki] using hc
       rw [Nat.card_congr e.toEquiv, Nat.card_prod, hAfac, hBfac, ← pow_two,
-        Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul,
+        Nat.factorization_pow, smul_apply, nsmul_eq_mul,
         CFSG.GroupTheory.factorization_card_Sz hr hr2 h2q hq]
       ring
   exact factorization_card_A_eq_card_IOf_of_hBar h (by rw [← hI, ← hn]; exact hBar)
@@ -438,7 +441,7 @@ theorem A_le_normalizer_T_inf_IOf_of_shape {D : Data G} {V₀ V : Subgroup G} {p
     constructor
     · rintro ⟨hx1, hx2⟩
       have hx1' : x ∈ ((A ⊔ D.T : Subgroup G) : Set G) := hx1
-      rw [CFSG.ABGTheoremB.V56.coe_sup_of_permutable h.hAT] at hx1'
+      rw [coe_sup_eq_mul_of_mul_comm h.hAT] at hx1'
       obtain ⟨a, ha, t, ht, rfl⟩ := hx1'
       have htI : t ∈ I := by
         have : t = a⁻¹ * (a * t) := by group
@@ -448,7 +451,7 @@ theorem A_le_normalizer_T_inf_IOf_of_shape {D : Data G} {V₀ V : Subgroup G} {p
     · rintro ⟨a, ha, v, hv, rfl⟩
       exact ⟨Subgroup.mul_mem_sup ha hv.1, I.mul_mem (h.hA ha) hv.2⟩
   have hHcard : Nat.card H = Nat.card A * Nat.card V := by
-    have hc := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf (G := G) A V
+    have hc := card_setMul_mul_card_inf (G := G) A V
     have hbot : Nat.card ↥(A ⊓ V) = 1 := by rw [hAV, Subgroup.card_bot]
     rw [hbot, mul_one] at hc
     rw [← hc]
@@ -591,10 +594,10 @@ theorem isL2Square_bar2_conjClosure {D : Data G} {L : Subgroup G} {x : G} {n : �
   have hKne := (conjSubgroup_mem_calC_and_ne hL hxM hXsup hne).2
   have hLKne : L ≠ K := hKne.symm
   have hIeq : I = L ⊔ K := by rw [hI, hK]; exact hXsup
-  have hIL : L ≤ I := by rw [hI]; exact TwelveTwentyThree.le_conjClosure D.M L
+  have hIL : L ≤ I := by rw [hI]; exact InS3.Campbell340.le_conjClosure_self D.M L
   have hIK : K ≤ I := by rw [hIeq]; exact le_sup_right
   obtain ⟨-, -, hsubset⟩ := conjSetOf_subset_calC_conjClosure (M := D.M) hL
-  have hLcalI : L ∈ calC I := hsubset L (self_mem_conjSetOf D.M L)
+  have hLcalI : L ∈ calC I := hsubset L (PartOne.Section8.mem_conjSetOf_self D.M L)
   have hKmem : K ∈ conjSetOf D.M L := ⟨x⁻¹, D.M.inv_mem hxM, rfl⟩
   have hKcalI : K ∈ calC I := hsubset K hKmem
   let π : ↥I →* Bar2 I := QuotientGroup.mk' (CFSG.pCore 2 ↥I)
@@ -629,7 +632,7 @@ theorem isL2Square_bar2_conjClosure {D : Data G} {L : Subgroup G} {x : G} {n : �
     have hmap := congrArg (Subgroup.map Lbar.subtype) hp
     rw [Subgroup.map_commutator] at hmap
     simpa [Subgroup.map_top, Subgroup.range_subtype] using hmap
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.exists_mulEquiv_sup_prod
+  obtain ⟨e⟩ := exists_mulEquiv_sup_prod
     (V₁ := Lbar) (V₂ := Kbar) hLbarSimple hLbarPerf hcomm
   have hIso : Bar2 I ≃* ↥Lbar × ↥Kbar :=
     (Subgroup.topEquiv (G := Bar2 I)).symm.trans
@@ -648,10 +651,10 @@ theorem isSzSquare_bar2_conjClosure {D : Data G} {L : Subgroup G} {x : G} {n : �
   have hKne := (conjSubgroup_mem_calC_and_ne hL hxM hXsup hne).2
   have hLKne : L ≠ K := hKne.symm
   have hIeq : I = L ⊔ K := by rw [hI, hK]; exact hXsup
-  have hIL : L ≤ I := by rw [hI]; exact TwelveTwentyThree.le_conjClosure D.M L
+  have hIL : L ≤ I := by rw [hI]; exact InS3.Campbell340.le_conjClosure_self D.M L
   have hIK : K ≤ I := by rw [hIeq]; exact le_sup_right
   obtain ⟨-, -, hsubset⟩ := conjSetOf_subset_calC_conjClosure (M := D.M) hL
-  have hLcalI : L ∈ calC I := hsubset L (self_mem_conjSetOf D.M L)
+  have hLcalI : L ∈ calC I := hsubset L (PartOne.Section8.mem_conjSetOf_self D.M L)
   have hKmem : K ∈ conjSetOf D.M L := ⟨x⁻¹, D.M.inv_mem hxM, rfl⟩
   have hKcalI : K ∈ calC I := hsubset K hKmem
   let π : ↥I →* Bar2 I := QuotientGroup.mk' (CFSG.pCore 2 ↥I)
@@ -685,7 +688,7 @@ theorem isSzSquare_bar2_conjClosure {D : Data G} {L : Subgroup G} {x : G} {n : �
     have hmap := congrArg (Subgroup.map Lbar.subtype) hp
     rw [Subgroup.map_commutator] at hmap
     simpa [Subgroup.map_top, Subgroup.range_subtype] using hmap
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.exists_mulEquiv_sup_prod
+  obtain ⟨e⟩ := exists_mulEquiv_sup_prod
     (V₁ := Lbar) (V₂ := Kbar) hLbarSimple hLbarPerf hcomm
   have hIso : Bar2 I ≃* ↥Lbar × ↥Kbar :=
     (Subgroup.topEquiv (G := Bar2 I)).symm.trans

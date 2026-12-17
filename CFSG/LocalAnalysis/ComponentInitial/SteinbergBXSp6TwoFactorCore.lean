@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegreeEight
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullNormalizerSylowControl
 public import CFSG.LocalAnalysis.ComponentInitial.PairedBinaryLinearThreeTensorOrbitsAut
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -15,10 +18,7 @@ namespace CFSG.LocalAnalysis.ComponentInitial.SteinbergBX
 open Subgroup
 open CFSG.Semidihedral.Local
 open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.DegreeEight (subVal subVal_of_mem
-  subVal_of_notMem subVal_conj multiplicative_zmod_two_cases one_ne_ofAdd_one rightCosetMul_one
-  rightCosetMul_mul)
-open CFSG.LocalAnalysis.ComponentInitial.BinarySymThreeOrbit (isElemAbelian_map
-  isPGroup_of_isElemAbelian mem_map_conj card_map_conj)
+  subVal_of_notMem subVal_conj rightCosetMul_one rightCosetMul_mul)
 open CFSG.Assembly (IsElemAbelian)
 open scoped commutatorElement
 
@@ -97,7 +97,7 @@ theorem transfer_eq_ofAdd_one_of_odd_index [Finite G] {M : Subgroup G} {z : G} (
   have hprodS : ∏ D, c D = Multiplicative.ofAdd ((S.card : ℕ) : ZMod 2) := by
     rw [Finset.prod_congr rfl fun D _ => (show c D =
         if c D = Multiplicative.ofAdd 1 then Multiplicative.ofAdd 1 else 1 by
-      rcases multiplicative_zmod_two_cases (c D) with h | h
+      rcases zmodTwo_cases (c D) with h | h
       · rw [h, ite_eq_right one_ne_ofAdd_one]
       · rw [h, ite_eq_left rfl]), Finset.prod_ite, Finset.prod_const, Finset.prod_const_one,
       mul_one, ← ofAdd_nsmul, nsmul_one]
@@ -255,23 +255,6 @@ section CentralProduct
 
 variable {Q : Type*} [Group Q]
 
-theorem commutatorElement_mul_mul_of_mem_center {q q' z z' : Q} (hz : z ∈ Subgroup.center Q)
-    (hz' : z' ∈ Subgroup.center Q) : ⁅q * z, q' * z'⁆ = ⁅q, q'⁆ := by
-  have hzc : ∀ g : Q, g * z = z * g := fun g => (mem_center_iff.1 hz g)
-  have hzc' : ∀ g : Q, g * z' = z' * g := fun g => (mem_center_iff.1 hz' g)
-  rw [commutatorElement_def, commutatorElement_def]
-  calc q * z * (q' * z') * (q * z)⁻¹ * (q' * z')⁻¹
-      = q * (z * (q' * z')) * (z⁻¹ * q⁻¹) * (z'⁻¹ * q'⁻¹) := by group
-    _ = q * ((q' * z') * z) * (z⁻¹ * q⁻¹) * (z'⁻¹ * q'⁻¹) := by rw [← hzc (q' * z')]
-    _ = q * q' * (z' * q⁻¹) * (z'⁻¹ * q'⁻¹) := by group
-    _ = q * q' * (q⁻¹ * z') * (z'⁻¹ * q'⁻¹) := by rw [← hzc' q⁻¹]
-    _ = q * q' * q⁻¹ * q'⁻¹ := by group
-
-theorem commutator_self_le (H : Subgroup Q) : ⁅H, H⁆ ≤ H :=
-  commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem ker_eq_bot_of_perfect_central_prod [Finite Q] {S₁ S₂ : Type*} [Group S₁] [Group S₂]
     [Group.IsPerfect Q] [Group.IsPerfect S₁] [Group.IsPerfect S₂] (η : Q →* S₁ × S₂)
     (hη : Function.Surjective η) (hker : η.ker ≤ Subgroup.center Q) (hodd : Odd (Nat.card η.ker))
@@ -319,9 +302,9 @@ theorem ker_eq_bot_of_perfect_central_prod [Finite Q] {S₁ S₂ : Type*} [Group
     have hle : Q₁ ≤ c.ker.map H₁.subtype := by
       rw [hQ₁, commutator_le]
       intro g₁ hg₁ g₂ hg₂
-      refine ⟨⟨⁅g₁, g₂⁆, commutator_self_le _ (commutator_mem_commutator hg₁ hg₂)⟩, ?_, rfl⟩
+      refine ⟨⟨⁅g₁, g₂⁆, Subgroup.commutator_le_self _ (commutator_mem_commutator hg₁ hg₂)⟩, ?_, rfl⟩
       rw [SetLike.mem_coe, MonoidHom.mem_ker]
-      have h1 : c ⟨⁅g₁, g₂⁆, commutator_self_le _ (commutator_mem_commutator hg₁ hg₂)⟩ =
+      have h1 : c ⟨⁅g₁, g₂⁆, Subgroup.commutator_le_self _ (commutator_mem_commutator hg₁ hg₂)⟩ =
           ⁅c ⟨g₁, hg₁⟩, c ⟨g₂, hg₂⟩⁆ := by
         rw [← map_commutatorElement]
         rfl
@@ -341,9 +324,9 @@ theorem ker_eq_bot_of_perfect_central_prod [Finite Q] {S₁ S₂ : Type*} [Group
     have hle : Q₂ ≤ c.ker.map H₂.subtype := by
       rw [hQ₂, commutator_le]
       intro g₁ hg₁ g₂ hg₂
-      refine ⟨⟨⁅g₁, g₂⁆, commutator_self_le _ (commutator_mem_commutator hg₁ hg₂)⟩, ?_, rfl⟩
+      refine ⟨⟨⁅g₁, g₂⁆, Subgroup.commutator_le_self _ (commutator_mem_commutator hg₁ hg₂)⟩, ?_, rfl⟩
       rw [SetLike.mem_coe, MonoidHom.mem_ker]
-      have h1 : c ⟨⁅g₁, g₂⁆, commutator_self_le _ (commutator_mem_commutator hg₁ hg₂)⟩ =
+      have h1 : c ⟨⁅g₁, g₂⁆, Subgroup.commutator_le_self _ (commutator_mem_commutator hg₁ hg₂)⟩ =
           ⁅c ⟨g₁, hg₁⟩, c ⟨g₂, hg₂⟩⁆ := by
         rw [← map_commutatorElement]
         rfl
@@ -365,19 +348,19 @@ theorem ker_eq_bot_of_perfect_central_prod [Finite Q] {S₁ S₂ : Type*} [Group
     obtain ⟨q, hq, hqh⟩ : η h ∈ Q₂.map η := hmapQ₂ ▸ hh
     refine ⟨q, hq, q⁻¹ * h, ?_, by group⟩
     rw [hZ, MonoidHom.mem_ker, map_mul, map_inv, hqh, inv_mul_cancel]
-  have hQ₁H : Q₁ ≤ H₁ := commutator_self_le H₁
-  have hQ₂H : Q₂ ≤ H₂ := commutator_self_le H₂
+  have hQ₁H : Q₁ ≤ H₁ := Subgroup.commutator_le_self H₁
+  have hQ₂H : Q₂ ≤ H₂ := Subgroup.commutator_le_self H₂
   have hperf : ∀ (Hi Qi : Subgroup Q), Qi = ⁅Hi, Hi⁆ → (∀ h ∈ Hi, ∃ q ∈ Qi, ∃ z ∈ Z, h = q * z) →
       Group.IsPerfect Qi := by
     intro Hi Qi hQi hHQi
     rw [Subgroup.isPerfect_iff]
-    refine le_antisymm (commutator_self_le Qi) ?_
+    refine le_antisymm (Subgroup.commutator_le_self Qi) ?_
     conv_lhs => rw [hQi]
     rw [commutator_le]
     intro h hh h' hh'
     obtain ⟨q, hq, z, hz, rfl⟩ := hHQi h hh
     obtain ⟨q', hq', z', hz', rfl⟩ := hHQi h' hh'
-    rw [commutatorElement_mul_mul_of_mem_center (hZc z hz) (hZc z' hz')]
+    rw [commutatorElement_mul_center (hZc z hz) (hZc z' hz')]
     exact commutator_mem_commutator hq hq'
   have hperf₁ := hperf H₁ Q₁ rfl hHQ₁
   have hperf₂ := hperf H₂ Q₂ rfl hHQ₂
@@ -476,10 +459,10 @@ theorem ker_eq_bot_of_perfect_central_prod [Finite Q] {S₁ S₂ : Type*} [Group
       intro x _ x' _
       obtain ⟨q₁, hq₁, q₂, hq₂, w, hw, rfl⟩ := hdec x
       obtain ⟨q₁', hq₁', q₂', hq₂', w', hw', rfl⟩ := hdec x'
-      rw [commutatorElement_mul_mul_of_mem_center (hZc w hw) (hZc w' hw')]
-      exact commutator_self_le _ (commutator_mem_commutator
-        (mul_mem (mem_sup_left hq₁) (mem_sup_right hq₂))
-        (mul_mem (mem_sup_left hq₁') (mem_sup_right hq₂')))
+      rw [commutatorElement_mul_center (hZc w hw) (hZc w' hw')]
+      exact Subgroup.commutator_le_self _ (commutator_mem_commutator
+        (mul_mem (Subgroup.mem_sup_left hq₁) (Subgroup.mem_sup_right hq₂))
+        (mul_mem (Subgroup.mem_sup_left hq₁') (Subgroup.mem_sup_right hq₂')))
     intro x
     have hx : x ∈ ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ := by
       have h1 : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤ := Group.IsPerfect.commutator_eq_top

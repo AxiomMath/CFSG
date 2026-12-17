@@ -26,11 +26,6 @@ theorem prime_dvd_alt10 {p : ℕ} (hp : p.Prime) (h : p ∣ 1814400) :
         (hp.dvd_of_dvd_pow h5))))
   · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h7)))
 
-theorem lieModel_card_ne_alt9 (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissible t n p f)
-    (hX : Blueprint.LieModel X t n p f) : Nat.card X ≠ 181440 :=
-  CFSG.ComponentClassification.SolMax.lieModel_card_ne_alt_nine hO hadm hX
-
 theorem lieModel_card_ne_alt10 (hO : LieOrderFormulasInput) {X : Type} [Group X]
     {t : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissible t n p f)
     (hX : Blueprint.LieModel X t n p f) : Nat.card X ≠ 1814400 := by
@@ -57,12 +52,6 @@ theorem lieModel_card_ne_alt10 (hO : LieOrderFormulasInput) {X : Type} [Group X]
         simp only [lieSylowExponent] at hb <;> interval_cases f <;> norm_num at hb <;>
         revert hord <;> simp only [lieOrderNumerator, lieOrderDivisor] <;> decide
 
-theorem card_eq_of_equiv_alt {Y : Type} [Group Y] {m : ℕ} (hm : 2 ≤ m)
-    (e : Y ≃* alternatingGroup (Fin m)) : Nat.card Y = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-
 theorem dvd_factorial_div_two {m : ℕ} (hm : 9 ≤ m) : 181440 ∣ m.factorial / 2 := by
   have h : 2 * 181440 ∣ m.factorial := by
     have := Nat.factorial_dvd_factorial hm
@@ -73,17 +62,17 @@ theorem dvd_factorial_div_two {m : ℕ} (hm : 9 ≤ m) : 181440 ∣ m.factorial 
 theorem dvd_card_of_isLargeAlt {Y : Type} [Group Y] (h : IsLargeAlt Y) :
     181440 ∣ Nat.card Y := by
   obtain ⟨m, hm, ⟨e⟩⟩ := h
-  rw [card_eq_of_equiv_alt (by omega) e]
+  rw [card_of_alt (by omega) e]
   exact dvd_factorial_div_two hm
 
 theorem false_of_lieModel_alt (hO : LieOrderFormulasInput) {m : ℕ} (hm : 9 ≤ m) {Y : Type}
     [Group Y] (e : Y ≃* alternatingGroup (Fin m)) {t : StatedLieTag} {n p f : ℕ}
     (hadm : StatedLieAdmissible t n p f) (hY : Blueprint.LieModel Y t n p f) : False := by
-  have hcard := card_eq_of_equiv_alt (by omega) e
+  have hcard := card_of_alt (by omega) e
   rcases Nat.lt_or_ge m 11 with hlt | hge
   · have h9 : m = 9 ∨ m = 10 := by omega
     rcases h9 with rfl | rfl
-    · exact lieModel_card_ne_alt9 hO hadm hY (by rw [hcard]; norm_num [Nat.factorial])
+    · exact ComponentClassification.SolMax.lieModel_card_ne_alt_nine hO hadm hY (by rw [hcard]; norm_num [Nat.factorial])
     · exact lieModel_card_ne_alt10 hO hadm hY (by rw [hcard]; norm_num [Nat.factorial])
   · obtain ⟨-, hord, hfac⟩ := hO Y t n p f hadm hY
     have hd : 1 ≤ lieOrderDivisor t n (p ^ f) :=

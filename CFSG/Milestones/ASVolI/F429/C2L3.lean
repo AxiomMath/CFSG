@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.F429.Gen
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F429.aOddGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,8 +25,8 @@ theorem burnsideF429_model_aut [Gp.Normal] {C : Type} [Group C] (Ψ : C ≃* ↥
       ∀ x : C, ((Ψ (β x) : ↥Gp) : E) = r * ((Ψ x : ↥Gp) : E) * r⁻¹ := by
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
-  have hG₁ : Gp ⊓ M₁ = P₁.map φ := burnsideF429_inf_eq_map Ψ h₁
-  have hG₂ : Gp ⊓ M₂ = P₂.map φ := burnsideF429_inf_eq_map Ψ h₂
+  have hG₁ : Gp ⊓ M₁ = P₁.map φ := burnsideF4m_inf_eq_map Ψ h₁
+  have hG₂ : Gp ⊓ M₂ = P₂.map φ := burnsideF4m_inf_eq_map Ψ h₂
   let β : MulAut C := (Ψ.trans (burnsideF4d_rho Gp r)).trans Ψ.symm
   have hβφ : ∀ x : C, φ (β x) = r * φ x * r⁻¹ := by
     intro x
@@ -136,7 +138,7 @@ private theorem burnsideF429_L3_comap_nativeParabolic (q : ℕ) (K : Type) [Fiel
           coordinateSpace (if b then flagTwo .L3 else flagOne .L3 : Set (Fin 3))) :=
     Iff.rfl
   refine h1.trans ?_
-  rw [burnsideF4d_Y1_mem_rawStabilizer, burnsideF4d_Y1_image_one, Q3,
+  rw [ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q3,
     burnsideF4d_Y1_mem_stabilizer_iff]
   have key : ∀ (S : Set (Fin 3)) (i : ℕ), S = {p : Fin 3 | (p : ℕ) < i} →
       ((∀ v : Fin 3 → K, (A : Matrix (Fin 3) (Fin 3) K).mulVec v ∈ coordinateSpace S ↔
@@ -224,7 +226,7 @@ theorem burnsideF429_c2c_L3 {f : ℕ} (hyp : HypF_4_4 .L3 2 f Gp M₁ M₂) {T :
       cases c <;> first | rfl | exact absurd hk (by decide)
     obtain ⟨-, hpts, hlns, -, -⟩ := hfits
     have hK : Nat.card mk.field = 2 ^ f := by simpa using mk.field_card
-    have : CharP mk.field 2 := burnsideF4gSp_charP_of_card hK
+    have : CharP mk.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     set Ψ := burnsideF429_L3_Psi mk with hΨ
     have e0 := burnsideF429_L3_parabolic mk false
     have e1 := burnsideF429_L3_parabolic mk true

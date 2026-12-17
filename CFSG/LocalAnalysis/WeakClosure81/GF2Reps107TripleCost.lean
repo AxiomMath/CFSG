@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.D2Coprime
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,45 +20,6 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Blueprint (LieModel)
 open scoped commutatorElement
-
-private lemma w107t_commutator_mul_center {X : Type*} [Group X] {k₁ k₂ z₁ z₂ : X}
-    (hz₁ : z₁ ∈ Subgroup.center X) (hz₂ : z₂ ∈ Subgroup.center X) :
-    ⁅k₁ * z₁, k₂ * z₂⁆ = ⁅k₁, k₂⁆ := by
-  have hz₁c : ∀ x, Commute z₁ x := fun x => (Subgroup.mem_center_iff.1 hz₁ x).symm
-  have hz₂c : ∀ x, Commute x z₂ := fun x => (Subgroup.mem_center_iff.1 hz₂ x)
-  calc ⁅k₁ * z₁, k₂ * z₂⁆
-      = k₁ * ⁅z₁, k₂ * z₂⁆ * k₁⁻¹ * ⁅k₁, k₂ * z₂⁆ :=
-        commutatorElement_mul_left_eq_conj_mul k₁ z₁ (k₂ * z₂)
-    _ = k₁ * 1 * k₁⁻¹ * ⁅k₁, k₂ * z₂⁆ := by
-        rw [(hz₁c (k₂ * z₂)).commutator_eq]
-    _ = k₁ * 1 * k₁⁻¹ * (⁅k₁, k₂⁆ * k₂ * ⁅k₁, z₂⁆ * k₂⁻¹) := by
-        rw [commutatorElement_mul_right_eq_mul_conj]
-    _ = ⁅k₁, k₂⁆ := by
-        rw [(hz₂c k₁).commutator_eq]
-        group
-
-private lemma w107t_eq_top_of_mul_center {X : Type*} [Group X] (hperf : Group.IsPerfect X)
-    {H : Subgroup X} (h : ∀ x : X, ∃ k ∈ H, ∃ z ∈ Subgroup.center X, x = k * z) :
-    H = ⊤ := by
-  rw [eq_top_iff, ← hperf.commutator_eq_top, commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := h a
-  obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := h b
-  rw [w107t_commutator_mul_center hz₁ hz₂]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hk₁ hk₂) (H.inv_mem hk₁)) (H.inv_mem hk₂)
-
-private lemma w107t_commSub_top_sup_le {W : Type} [CommGroup W]
-    (X Y : Subgroup (MulAut W)) :
-    commSub (⊤ : Subgroup W) (X ⊔ Y) ≤
-      commSub (⊤ : Subgroup W) X ⊔ commSub (⊤ : Subgroup W) Y := by
-  have h := CFSG.Quasithin.Asc81c.Pf.commSub_iSup (fun b : Bool => cond b X Y)
-  rw [iSup_bool_eq, iSup_bool_eq] at h
-  exact h.le
-
-private lemma w107t_rk_sup_le {W : Type} [CommGroup W] [Finite W]
-    (U V : Subgroup W) : rk ↥(U ⊔ V) ≤ rk U + rk V := by
-  have h := rk_sup_add_rk_inf U V
-  omega
 
 private lemma w107t_rk_commSub_zpowers_le_two {W : Type} [CommGroup W] [Finite W]
     {d : MulAut W} (hcost : E3.mQuot ⊤ (fixV (Subgroup.zpowers d)) ≤ 2) :
@@ -116,7 +78,7 @@ theorem w107_false_of_involution_cost_two {W : Type} [CommGroup W] [Finite W]
   have hmap : H.map π = ⊤ := by
     rw [hHdef, MonoidHom.map_closure, himg, habc]
   have hH : H = ⊤ := by
-    refine w107t_eq_top_of_mul_center hq.1 (fun k => ?_)
+    refine eq_top_of_forall_eq_mul_center hq.1 (fun k => ?_)
     have hmemtop : π k ∈ H.map π := by rw [hmap]; exact Subgroup.mem_top _
     obtain ⟨h, hhH, hhk⟩ := Subgroup.mem_map.mp hmemtop
     have hzk : h⁻¹ * k ∈ Subgroup.center ↥K := by
@@ -153,11 +115,11 @@ theorem w107_false_of_involution_cost_two {W : Type} [CommGroup W] [Finite W]
             Subgroup.zpowers u₃) := commSub_mono le_rfl hKle
       _ ≤ commSub (⊤ : Subgroup W) (Subgroup.zpowers u₁ ⊔ Subgroup.zpowers u₂) ⊔
             commSub (⊤ : Subgroup W) (Subgroup.zpowers u₃) :=
-          w107t_commSub_top_sup_le _ _
+          w16g_commSub_top_sup_le _ _
       _ ≤ (commSub (⊤ : Subgroup W) (Subgroup.zpowers u₁) ⊔
             commSub (⊤ : Subgroup W) (Subgroup.zpowers u₂)) ⊔
             commSub (⊤ : Subgroup W) (Subgroup.zpowers u₃) :=
-          sup_le_sup_right (w107t_commSub_top_sup_le _ _) _
+          sup_le_sup_right (w16g_commSub_top_sup_le _ _) _
   have hrk₁ : rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers u₁)) ≤ 2 := by
     have h : rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers u₁)) =
         rk ↥(commSub (⊤ : Subgroup W) (Subgroup.zpowers d)) := by

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixGo
 public import CFSG.Walter.AStar.CenterOdd
 public import CFSG.Walter.AStar.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ControlCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,28 +28,6 @@ theorem isQuasisimple_gw {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
     CFSG.GorensteinWalter.IsQuasisimple Q := by
   have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
   exact ⟨(QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial, h.1, h.2⟩
-
-omit [Finite X] in
-theorem isQuasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
-
-omit [Finite X] in
-theorem commutator_eq_self_of_isQuasisimple {K : Subgroup X} (hq : CFSG.Open.IsQuasisimple K) :
-    ⁅K, K⁆ = K := by
-  have h1 := congrArg (Subgroup.map K.subtype) hq.1
-  rwa [commutator_def, Subgroup.map_commutator, map_subtype_top] at h1
-
-omit [Finite X] in
-theorem ne_bot_of_isQuasisimple {K : Subgroup X} (hq : CFSG.Open.IsQuasisimple K) : K ≠ ⊥ := by
-  have : Nontrivial K := (isQuasisimple_gw hq).1
-  intro h
-  obtain ⟨a, b, hab⟩ := exists_pair_ne K
-  apply hab
-  have ha : (a : X) ∈ (⊥ : Subgroup X) := h ▸ a.2
-  have hb : (b : X) ∈ (⊥ : Subgroup X) := h ▸ b.2
-  rw [Subgroup.mem_bot] at ha hb
-  exact Subtype.ext (ha.trans hb.symm)
 
 omit [Finite X] in
 theorem central_or_eq_of_normal {K N : Subgroup X} (hq : CFSG.Open.IsQuasisimple K)
@@ -72,8 +54,8 @@ theorem eq_of_le_of_isQuasisimple {A B : Subgroup X} (hA : CFSG.Open.IsQuasisimp
     A = B := by
   rcases central_or_eq_of_normal hB hAB hBA with h | h
   · exfalso
-    apply ne_bot_of_isQuasisimple hA
-    rw [← commutator_eq_self_of_isQuasisimple hA, Subgroup.commutator_eq_bot_iff_le_centralizer]
+    apply QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hA
+    rw [← QuasithinUnique.L246C127.MAbs.comm_eq_self hA, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
@@ -112,7 +94,7 @@ theorem commutator_eq_bot_of_ne {G K K' : Subgroup X} (hK : K ≤ G) (hK' : K' �
     exact (hcen x (hle hx) k hk).symm
   have h2 : ⁅⁅K', K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm K' K]; exact h1
   have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-  rwa [commutator_eq_self_of_isQuasisimple hq] at h3
+  rwa [QuasithinUnique.L246C127.MAbs.comm_eq_self hq] at h3
 
 namespace ElemCtx
 
@@ -124,7 +106,7 @@ theorem false_of_moved_component (c : ElemCtx G T S Q H g y) (hin : Theorem48Inp
   have e := c.elem
   have hF := c.frame
   have ht2 : t ^ 2 = 1 := e.sq_T t ht
-  have htinv : t⁻¹ = t := Elem47.inv_eq_of_sq ht2
+  have htinv : t⁻¹ = t := sq_eq_one_inv ht2
   have ht1 : t ≠ 1 := fun h => htK (h ▸ Subgroup.one_mem _)
   have htG := hF.le_normalizer ht
   have htS := c.sylowFrame.le ht
@@ -145,7 +127,7 @@ theorem false_of_moved_component (c : ElemCtx G T S Q H g y) (hin : Theorem48Inp
     rw [h1, ← rightConjugate_mul, (rightConjugate_eq_self_iff K _).mpr (hGK h2)]
   have hne : K ≠ K' := fun h => htK ((rightConjugate_eq_self_iff K t).mp h.symm)
   have hq' : CFSG.Open.IsQuasisimple K' :=
-    isQuasisimple_of_equiv (K.equivMapOfInjective _ (MulAut.conj t⁻¹).injective) hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (K.equivMapOfInjective _ (MulAut.conj t⁻¹).injective) hq
   have hcomm := commutator_eq_bot_of_ne hKG hK'G hGK hGK' hq hq' hne
   have hKK' : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a := by
     intro a ha b hb
@@ -164,10 +146,10 @@ theorem false_of_moved_component (c : ElemCtx G T S Q H g y) (hin : Theorem48Inp
     hmemZK x hx fun k hk => hKK' k hk x hx'
   have hZK2 : IsPGroup 2 ZK := by
     refine isPGroup_of_abelian (hZKK.trans hKG) ?_ ?_ c.oddCore_eq_bot
-    · exact fun x hx => mem_normalizer_map_of_characteristic (Subgroup.center K) (hGK hx)
+    · exact fun x hx => mem_normalizer_map_subtype_of_characteristic (Subgroup.center K) (hGK hx)
     · exact ⟨⟨fun a b => Subtype.ext (hZKc (b : X) b.2 (a : X) (hZKK a.2))⟩⟩
   have hZKG : G ≤ Subgroup.normalizer (ZK : Set X) := fun x hx =>
-    mem_normalizer_map_of_characteristic (Subgroup.center K) (hGK hx)
+    mem_normalizer_map_subtype_of_characteristic (Subgroup.center K) (hGK hx)
   have hPK : IsSylowOf 2 ((S ⊓ G) ⊓ K) K := c.isSylowOf_P.inf_of_le_normalizer hKG hGK
   have htt : t * t = 1 := by rw [← pow_two, ht2]
   have htP : ∀ x ∈ S ⊓ G, t⁻¹ * x * t ∈ S ⊓ G := by
@@ -346,7 +328,7 @@ theorem false_of_moved_component (c : ElemCtx G T S Q H g y) (hin : Theorem48Inp
   have hKodd : Odd (Nat.card K) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hdvd)
   have hKle := le_map_oddCore hKG hGK hKodd
   rw [c.oddCore_eq_bot, Subgroup.map_bot] at hKle
-  exact ne_bot_of_isQuasisimple hq (le_bot_iff.mp hKle)
+  exact QuasithinUnique.L246C127.AltBig.quasisimple_ne_bot hq (le_bot_iff.mp hKle)
 
 end ElemCtx
 

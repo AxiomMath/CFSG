@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.G2Torus
 public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,12 +40,12 @@ theorem tpHom_injective
 theorem tpHom_mem_adjointGroup
     (b : Fin Tag.G2.rank → rootsOfUnity p K) :
     tpHom p K b ∈ adjointGroup .G2 K :=
-  rootDiagUnit_mem_adjointGroup_g2 _
+  GH74.GLS.IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint _
 
 theorem tpHom_mem_torusGroup
     (b : Fin Tag.G2.rank → rootsOfUnity p K) :
     tpHom p K b ∈ torusGroup .G2 K :=
-  rootDiagUnit_mem_torusGroup_g2 _
+  Chevalley.rootDiagUnit_mem_torusGroup_G2 _
 
 variable (p K) in
 @[expose] noncomputable def tpM
@@ -84,7 +85,7 @@ theorem Tp_exp
 theorem mem_Tp_of_mem_torusGroup
     {t : ↥(adjointGroup .G2 K)}
     (ht : (t : ModGL .G2 K) ∈ torusGroup .G2 K) (htp : t ^ p = 1) : t ∈ Tp p K := by
-  obtain ⟨a, ha⟩ := exists_eq_rootDiagUnit_of_mem_torusGroup ht
+  obtain ⟨a, ha⟩ := LieType.Chevalley.exists_rootDiagUnit_eq_of_mem_torusGroup ht
   have hap : a ^ p = 1 := by
     apply rootDiagUnit_injective (τ := .G2) (K := K)
     have h1 : rootDiagUnit .G2 (a ^ p) = rootDiagUnit .G2 a ^ p :=
@@ -103,7 +104,7 @@ theorem exists_conj_into_Tp
   have : Fact p.Prime := ⟨hp⟩
   have hidx := CFSG.RankThree.Chevalley.not_dvd_index_torusGroup_G2 (K := K) hp (by omega) hpq
   have hP : IsPGroup p X := fun x => ⟨1, Subtype.ext (by simpa using hX x.1 x.2)⟩
-  obtain ⟨g, hg⟩ := CFSG.RankThree.Chevalley.exists_conj_map_le_of_not_dvd_index hidx hP
+  obtain ⟨g, hg⟩ := exists_conj_map_le hidx hP
   refine ⟨g, fun x hx => ?_⟩
   have h1 : g * x * g⁻¹ ∈ (torusGroup .G2 K).subgroupOf (adjointGroup .G2 K) :=
     hg ⟨x, hx, rfl⟩

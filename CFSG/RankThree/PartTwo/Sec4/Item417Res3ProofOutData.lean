@@ -23,7 +23,7 @@ namespace Res417Three
 theorem IsDatum417.map {X Y : Type} [Group X] [Group Y] (ψ : X ≃* Y) {D : Subgroup X}
     (h : IsDatum417 X D) : IsDatum417 Y (D.map ψ.toMonoidHom) := by
   obtain ⟨hD, hmax, F, hFD, hF9, T, hT2, hFT, hTF⟩ := h
-  refine ⟨isElemAbelian_map ψ.toMonoidHom hD, fun y hy3 hyD => ?_, F.map ψ.toMonoidHom,
+  refine ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hD, fun y hy3 hyD => ?_, F.map ψ.toMonoidHom,
     Subgroup.map_mono hFD, ?_, T.map ψ.toMonoidHom, hT2.map _, ?_, ?_⟩
   · have hx3 : (ψ.symm y) ^ 3 = 1 := by rw [← map_pow, hy3, map_one]
     have hxD : ∀ d ∈ D, ψ.symm y * d = d * ψ.symm y := by
@@ -68,7 +68,7 @@ theorem theta_eq_bot_of_two_three (h2 : CFSG.pCore 2 G = ⊥) {L : Subgroup G}
     aschbacherSolvableCore 3 L = ⊥ := by
   refine theta_eq_bot_of_isPGroup h2 hL.2 ?_
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hθZ := aschbacherSolvableCore_le_center hL.1
+  have hθZ := Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1
   have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
     (solvable_prime_complement_core_characterization (H := L) Nat.prime_three).2.2.1
   refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd
@@ -158,7 +158,7 @@ theorem IsInnerOutConf417.datum (h : IsInnerOutConf417 L A E c m) {X : Type} [Gr
       refine ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
       · exact hcomm _ (Subgroup.mem_subgroupOf.mp x.2).1 _ (Subgroup.mem_subgroupOf.mp y.2).1
       · simpa using hA.2 _ (Subgroup.mem_subgroupOf.mp hx).1
-    exact isElemAbelian_map ψ.toMonoidHom hD₀ab
+    exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hD₀ab
   ·
     intro x hx3 hxD
     set y : L := ψ.symm x with hy

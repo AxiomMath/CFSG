@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAEDict
 public import CFSG.ClassicalInvolution.Q3.Q3WANoA1
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,7 +34,7 @@ variable {G : Type} [Group G] {Ω : Set (Subgroup G)} {z : G} {tY : StatedLieTag
 
 include c
 
-theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
 
 theorem ker_cop : ∀ n ∈ c.d.ψ.ker, ¬ 3 ∣ orderOf n := fun n hn => c.hY.cop n (c.d.ker_le hn)
 
@@ -51,7 +52,7 @@ theorem locImg_self_le_Q₀ : locImg Ω z K ≤ c.d.Q₀ := by
     obtain ⟨r, hrR, hr⟩ := hzK
     have hrc : r ∈ Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K := by
       have := c.hY.perfK
-      refine mem_center_of_comm_mem_center fun s => c.d.ker_le ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => c.d.ker_le ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
       rw [commutatorElement_def, ← mk_involution_central3 Ω z hzY (c.d.ψ s), mul_inv_cancel_right,
         mul_inv_cancel]
@@ -65,7 +66,7 @@ theorem eq_of_locImg_le_Q₀ {L : Subgroup G} (hL : L ∈ centralizingMembers Ω
   have hcL := card_locImg3 c.hΩ c.hex hL
   have hcK := card_locImg3 c.hΩ c.hex c.hKz
   have hcard := c.d.card_le
-  rw [card_sl2_gf3] at hcard
+  rw [Q3Z.card_sl2_three] at hcard
   have e1 : locImg Ω z L = c.d.Q₀ := Subgroup.eq_of_le_of_card_ge hLQ (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z K = c.d.Q₀ := Subgroup.eq_of_le_of_card_ge hKQ (by rw [hcK]; exact hcard)
   exact locImg_injOn3 c.hΩ c.hex c.hP1 c.hO3 hL c.hKz (e1.trans e2.symm)
@@ -128,7 +129,7 @@ theorem commutes_iff_fund {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω
   · intro h
     refine commutes_of_commutes_locImg3 c.hΩ c.hex c.hP1 c.hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact RouteD.commutes_map_hom _ h
 
 theorem stdPair_of_fund {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hL' : L' ∈ centralizingMembers Ω {z})
@@ -183,7 +184,7 @@ theorem exists_partner_transport (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub
   obtain ⟨W', hW'⟩ := c.stdPair_of_fund hK'm hβ'm hW hKR₀ hβ'img
   refine ⟨conjSub g β', c.hΩ.conjInvariant g β' hβ'm.1, ⟨conjSub g W', ?_⟩, ?_⟩
   · have h : LinearBlockStandardPair (GaloisField 3 1) (conjSub g W') (conjSub g (conjSub g⁻¹ K))
-        (conjSub g β') := ModelFacts.linearBlockStandardPair_map_conj hW' g
+        (conjSub g β') := StandardType.ggLinearBlockPair_map_conj hW' g
     rwa [conjSub_conjSub_inv] at h
   · rw [hg]
     exact (commutes_conjSub_iff g).mpr (c.commutes_K_of_ne hβ'm hβ'K).symm

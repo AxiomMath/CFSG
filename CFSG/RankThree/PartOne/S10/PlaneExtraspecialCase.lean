@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S10.PlaneFactorCases
 import CFSG.RankThree.PartOne.S10.PlaneCoreBounds
 import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
 import CFSG.RankThree.GroupTheory.SteinbergBMClassTwoExtraspecialAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -87,7 +89,7 @@ theorem extraspecial_case_contradiction {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {
     refine le_antisymm (fun j hj => ?_) (le_inf (hZ₁ ▸ hsp₁.le) (hZ₂ ▸ hsp₂.le))
     have := hsp₁.center_le j hj.1 (fun y hy => (hcomm y hy j hj.2).symm)
     rwa [hZ₁] at this
-  have hcard := PlaneCommuting.card_sup_mul_card_inf (X := S₁) (Y := S₂) hcomm
+  have hcard := card_sup_mul_card_inf_of_forall_commute (H := S₁) (K := S₂) hcomm
   rw [hJ, hZ] at hcard
   have h1 := hsp₁.card_eq
   have h2 := hsp₂.card_eq

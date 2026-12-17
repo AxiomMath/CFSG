@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.A38c8Defs
 public import CFSG.Quasithin.EmptyFaithful.A38c8Out
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
 
 public section
 
@@ -11,15 +13,9 @@ namespace CFSG.Quasithin.A38c8
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.GH74.Exceptional
 
-theorem card_of_isSporadic_m24 {X : Type} [Group X]
-    (h : IsSporadic .M24 X) : Nat.card X = 244823040 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  exact CFSG.Sporadic.Mathieu.card_M24
-
 theorem center_eq_bot_of_isSporadic_m24 {X : Type} [Group X]
     (h : IsSporadic .M24 X) : Subgroup.center X = ⊥ := by
-  have hc := card_of_isSporadic_m24 h
+  have hc := Vol2.Ch10.A312C.card_m24 h
   obtain ⟨e⟩ := h
   have hs0 : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M24) :=
     CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
@@ -86,7 +82,7 @@ theorem inner_of_m24 (hOut : OutOddM24) {Y : Type} [Group Y]
     (hTB : T ≤ Subgroup.normalizer (B : Set Y)) : ∀ t ∈ T, InnerOnModO2 B t := by
   intro t ht
   have hcN : Nat.card N = 2 ^ 10 * 239085 := by
-    rw [card_of_isSporadic_m24 hM]
+    rw [Vol2.Ch10.A312C.card_m24 hM]
     norm_num
   have hcB : Nat.card B = 2 ^ 10 * 315 := by
     rw [card_of_isExt_e16_l42 hBe]
@@ -96,7 +92,7 @@ theorem inner_of_m24 (hOut : OutOddM24) {Y : Type} [Group Y]
     simp
   have hfac : (Nat.card N).factorization 2 ≤ (Nat.card B).factorization 2 := by
     rw [hcN, hcB, Nat.factorization_mul (by norm_num) (by norm_num),
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Finsupp.add_apply, h2,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply, add_apply, h2,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 239085),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
   obtain ⟨P, hPB, hP⟩ := exists_isSylowTwoOf_le_of_factorization_le hBN hfac

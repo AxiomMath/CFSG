@@ -31,7 +31,8 @@ public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
 public import CFSG.Sporadic.Co2Smith.Defs
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
-public import Certificates.Certificate13622Base
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -85,7 +86,7 @@ theorem factB_k : FactB := by
       (fun s hs => by
         have h := sb_all s hs
         unfold subBSl subSlOf at h
-        rwa [sB_eq] at h) k (by omega)
+        rwa [CFSG.KS.PackFld.strictB_eqP] at h) k (by omega)
   obtain ⟨A₀, hA, hAc, hAcomm, -⟩ := sub_group hT hh hs
   have hlt := (subHK_spec hh).2.1
   have hA₀Q : A₀ ≤ Q := fun x hx => by
@@ -124,7 +125,7 @@ theorem factB_k : FactB := by
     refine fix_spec (woks_of words.2.2.2.1) hsl (by change p / 1024 * 1024 ≤ p; omega)
       (by change p < p / 1024 * 1024 + slLen (p / 1024); omega) hp ?_
     intro w hw
-    obtain ⟨i, -, hi, ⟨k, hk, hik⟩, hw'⟩ := forall2_mem hlk w hw
+    obtain ⟨i, -, hi, ⟨k, hk, hik⟩, hw'⟩ := CFSG.fa_right hlk w hw
     simp only [hw']
     have e : wE (wdK eBW eBPar eBN i) = tabElt gB (parT eBN eBPar) i :=
       wd_prod hT regE (fun _ _ => rfl) eBN i hi.le hi
@@ -155,13 +156,13 @@ theorem factB_k : FactB := by
     have hb : Nat.ble k 1 = false := Bool.eq_false_iff.2 fun h => by
       have := Nat.le_of_ble_eq_true h
       omega
-    have hdd := all_of_slices (f := fun v => bIf(Nat.ble v 1, true, bIf(Nat.beq (tA G 0 v) v,
+    have hdd := CertificateChecks.KernelFi23Nt.all_of_slices (f := fun v => bIf(Nat.ble v 1, true, bIf(Nat.beq (tA G 0 v) v,
       bIf(Nat.beq (tA G 1 v) v, dd4K G ddW v, true), true))) (fun s hs => d_all s hs) hk
     beta_reduce at hdd
-    rw [hb, beq_true t0, beq_true t1] at hdd
+    rw [hb, CFSG.beq_t t0, CFSG.beq_t t1] at hdd
     have h4 : dd4K G ddW k = true := hdd
     unfold dd4K at h4
-    simp only [sB_eq] at h4
+    simp only [CFSG.KS.PackFld.strictB_eqP] at h4
     have hc4 := Nat.le_of_ble_eq_true h4
     rw [cnt5_card] at hc4
     have hv : ∀ j, wv G (ddW.getD j []) k = idx 31671 (wE (ddW.getD j [])) k := fun j =>

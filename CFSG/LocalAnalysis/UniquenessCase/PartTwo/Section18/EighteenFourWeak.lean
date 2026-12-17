@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGlue
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyEightCentralizer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsNoO2Sixteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Ctx19One
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -84,7 +85,7 @@ theorem normalizer_wi_one (c : A5Pair18 D V₀ V L K) (hV₀ : V₀ = ⊥) (hx :
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 (c.wOne_commute rfl h1669 h111 ha2)
   have hWne : E3.wClos V 1 D.T ≠ ⊥ := by
     have hd : Nat.card V = 2 ^ rk ↥V :=
-      card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian c.elemAbelian)
+      card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem c.elemAbelian)
     have h4 : 4 ≤ Nat.card V := four_le_card_V_of_hyp125 D c.data.hyp.hyp125
     have hrk : 1 < rk ↥V := by
       rw [hd] at h4
@@ -343,7 +344,7 @@ theorem inFSq_sup_T_of_normal {D : Data G} {L : Subgroup G}
   have hperf : ⁅L, L⁆ = L := hL.2.1
   have hL2 : IsL2 (Bar2 L) 2 := by
     obtain ⟨e⟩ := hAlt
-    exact CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+    exact OddStandard.Seitz77.lieModel_of_alt e
   exact inFSq_of_isL2_of_normal_sup hLH hKn hTsyl rfl hperf hL2 hKc
 
 theorem pRank_five_sup_eq_two_of_calC {D : Data G} {L K : Subgroup G}
@@ -457,7 +458,7 @@ theorem fixV_eq_bot (c : A5Pair18 D V₀ V L K) (hV₀ : V₀ = ⊥) (_h61 : UC6
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hCcT).mpr ?_
     rw [hCc]
     exact D.sylowM.le.trans (A1a.le_normalizer_inf hpF.le_normalizer
-      (A1a.le_normalizer_centralizer hNK))
+      (le_normalizer_centralizer_of hNK))
   have hCcne : Cc.subgroupOf D.T ≠ ⊥ := by
     intro h
     apply hCne
@@ -561,7 +562,7 @@ theorem fixV_barSub_eq_bot_of_normal (c : A5Pair18 D V₀ V L K) (hV₀ : V₀ =
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hCcT).mpr ?_
     rw [hCc]
     exact D.sylowM.le.trans (A1a.le_normalizer_inf hpF.le_normalizer
-      (A1a.le_normalizer_centralizer hNK))
+      (le_normalizer_centralizer_of hNK))
   have hCcne : Cc.subgroupOf D.T ≠ ⊥ := by
     intro h
     apply hCne
@@ -618,7 +619,7 @@ theorem aBar_le_two_gen (c : A5Pair18 D V₀ V L K) (hV₀ : V₀ = ⊥) (h127 :
   exact c.data.aBar_le_two_of_isAlt c.elemAbelian
     c.data.hyp.hyp125.pairFacts.le_normalizer (Hyp125.hyp11 h127 c.data.hyp.hyp125)
     h119 c.mem_calC c.ne_L c.data.alt c.alt_K
-    (s15_Infra_vtil_sq_eq_one ⊥ V c.elemAbelian)
+    (s15_LP_vtil_sq_eq_one ⊥ V c.elemAbelian)
     (fun P hP hN h2 => s15_Kbar_eq_bot_of_normal_isPGroup D c.data.hyp.hyp125 hP hN h2)
     h77
 
@@ -636,7 +637,7 @@ theorem aBar_eq_max_gen (c : A5Pair18 D V₀ V L K) (hV₀ : V₀ = ⊥) (h127 :
   exact c.data.aBar_eq_max_of_isAlt c.elemAbelian
     c.data.hyp.hyp125.pairFacts.le_normalizer (Hyp125.hyp11 h127 c.data.hyp.hyp125)
     h119 c.mem_calC c.ne_L c.data.alt c.alt_K
-    (s15_Infra_vtil_sq_eq_one ⊥ V c.elemAbelian)
+    (s15_LP_vtil_sq_eq_one ⊥ V c.elemAbelian)
     (fun P hP hN h2 => s15_Kbar_eq_bot_of_normal_isPGroup D c.data.hyp.hyp125 hP hN h2)
     h77 ha
 
@@ -913,7 +914,7 @@ theorem trichotomy (c : A5Config18 D V₀ V L K) (hW : W4Thm14_4)
       barSub ⊥ V c.elemAbelian K) = ⊥ := by
     rw [← hbsup]
     exact A5Config18.fixV c
-  exact hW (Vtil ⊥ V c.elemAbelian) (s15_Infra_vtil_sq_eq_one ⊥ V c.elemAbelian)
+  exact hW (Vtil ⊥ V c.elemAbelian) (s15_LP_vtil_sq_eq_one ⊥ V c.elemAbelian)
     (Mbar D.M ⊥ V c.elemAbelian) (barSub ⊥ V c.elemAbelian L)
     (barSub ⊥ V c.elemAbelian K) (barSub ⊥ V c.elemAbelian L ⊔ barSub ⊥ V c.elemAbelian K)
     hKG hO2 hBasic hcompL hcompK hLalt hKalt

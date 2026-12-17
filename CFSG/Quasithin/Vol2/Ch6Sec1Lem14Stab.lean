@@ -6,6 +6,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.Quasithin.Vol2.Ch6SL2Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -13,28 +15,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative
-
-theorem isSimpleGroup_sl2_of_charTwo {E : Type} [Field E] [Finite E] [CharP E 2]
-    (h4 : 4 ≤ Nat.card E) : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  classical
-  have hs := CFSG.BenderSuzuki.External.huppert_II_6_13 (K := E) 2 le_rfl
-    (Or.inr (by omega)) (Or.inr (by omega))
-  have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) E) = ⊥ := by
-    rw [eq_bot_iff]
-    intro A hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    rw [Fintype.card_fin] at hr
-    have h2 : (2 : E) = 0 := CharTwo.two_eq_zero
-    have hr1 : r = 1 := by
-      have : (r - 1) * (r - 1) = 0 := by
-        linear_combination hr - r * h2 + h2
-      exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-    rw [Subgroup.mem_bot]
-    apply Subtype.ext
-    rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
-  let e : Matrix.ProjectiveSpecialLinearGroup (Fin 2) E ≃* Matrix.SpecialLinearGroup (Fin 2) E :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact e.symm.isSimpleGroup
 
 section Basis
 
@@ -113,9 +93,9 @@ theorem mem_stabFixField {σ : F ≃+* F} {x : F} : x ∈ stabFixField σ ↔ σ
     intro B hB w
     simp only [Set.mem_ofPred_eq] at hB ⊢
     have hinj : Function.Injective (B : Matrix (Fin 2) (Fin 2) F).mulVec := fun x y hxy => by
-      rw [← inv_mulVec_mulVec B x, hxy, inv_mulVec_mulVec]
+      rw [← sl2_inv_mulVec_mulVec B x, hxy, sl2_inv_mulVec_mulVec]
     apply hinj
-    rw [mulVec_inv_mulVec, hB, mulVec_inv_mulVec]
+    rw [orthPlus_sl_mulVec_inv_mulVec, hB, orthPlus_sl_mulVec_inv_mulVec]
 
 theorem mem_stabSub {g : (Fin 2 → F) ≃+ (Fin 2 → F)} {B : Matrix.SpecialLinearGroup (Fin 2) F} :
     B ∈ stabSub g ↔ ∀ w, (B : Matrix (Fin 2) (Fin 2) F).mulVec (g w) =
@@ -148,7 +128,7 @@ theorem eq_one_of_basis (hdet : det2 u₁ u₂ ≠ 0) {B : Matrix.SpecialLinearG
     (h1 : (B : Matrix (Fin 2) (Fin 2) F).mulVec u₁ = u₁)
     (h2 : (B : Matrix (Fin 2) (Fin 2) F).mulVec u₂ = u₂) : B = 1 := by
   apply Subtype.ext
-  apply matrix_eq_of_mulVec_eq
+  apply mat_ext_of_mulVec
   intro w
   rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec, eq_add_of_det2_ne_zero hdet w]
   simp only [Matrix.mulVec_add, Matrix.mulVec_smul]
@@ -266,7 +246,7 @@ theorem range_slFormHom (hσ : ∀ (c : F) (w : Fin 2 → F), g (c • w) = σ c
 theorem isSimpleGroup_stabSub [CharP F 2] (hσ : ∀ (c : F) (w : Fin 2 → F), g (c • w) = σ c • g w)
     (hu₁ : g u₁ = u₁) (hu₂ : g u₂ = u₂) (hdet : det2 u₁ u₂ ≠ 0) [Finite F]
     (h4 : 4 ≤ Nat.card (stabFixField σ)) : IsSimpleGroup ↥(stabSub g) := by
-  have := isSimpleGroup_sl2_of_charTwo (E := stabFixField σ) h4
+  have := isSimpleGroup_SL_two_of_charTwo (K := stabFixField σ) h4
   exact (stabSubEquiv hσ hu₁ hu₂ hdet).symm.isSimpleGroup
 
 theorem exists_mem_stabSub_order_three [CharP F 2]

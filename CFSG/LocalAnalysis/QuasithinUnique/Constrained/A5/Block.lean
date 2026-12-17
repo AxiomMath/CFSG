@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Open CFSG.Quasithin
 section Block
 
 variable {G : Type*} [Group G]
-
-theorem blockU_map_equiv (f : G ≃* G) (L : Subgroup G) :
-    blockU (L.map f.toMonoidHom) = (blockU L).map f.toMonoidHom := by
-  unfold blockU blockQ
-  rw [pCoreOf_map_equiv 2 f L, Subgroup.map_commutator]
 
 theorem map_conj_eq_of_conjJoin_eq [Finite G] {S L : Subgroup G} (h : conjJoin S L = L) {s : G}
     (hs : s ∈ S) : L.map (MulAut.conj s).toMonoidHom = L := by

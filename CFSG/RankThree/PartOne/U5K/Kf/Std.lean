@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.U5K.Kf.StdLemmas
 public import CFSG.RankThree.PartOne.U5K.Hyp.Transport
 public import CFSG.RankThree.PartOne.S12.Sec1514Five
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalBridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,13 +21,6 @@ section Transport
 
 variable {G G' : Type} [Group G] [Group G'] [Finite G] [Finite G']
 
-omit [Finite G] [Finite G'] in
-theorem map_map_symm_equiv (θ : G ≃* G') (S : Subgroup G) :
-    (S.map θ.toMonoidHom).map θ.symm.toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  have : θ.symm.toMonoidHom.comp θ.toMonoidHom = MonoidHom.id G := by ext x; simp
-  rw [this, Subgroup.map_id]
-
 omit [Finite G] in
 theorem transport_back (θ : G ≃* G') {H Ab B : Subgroup G} {Th : Subgroup G'}
     (hT : IsSylowOf 2 Th (H.map θ.toMonoidHom))
@@ -36,7 +31,7 @@ theorem transport_back (θ : G ≃* G') {H Ab B : Subgroup G} {Th : Subgroup G'}
       B ≤ Subgroup.normalizer (pushingUpS T : Set G) := by
   refine ⟨Th.map θ.symm.toMonoidHom, ?_, ?_, ?_⟩
   · have := Sec9B.isSylowOf_map (f := θ.symm.toMonoidHom) θ.symm.injective hT
-    rwa [map_map_symm_equiv] at this
+    rwa [map_symm_map_equiv] at this
   · intro ρ hρ
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
@@ -148,7 +143,7 @@ theorem exists_T_std (hq : 3 ≤ 2 ^ f) (hZ : Subgroup.center (primeFormP h (idG
   have hPi : Pi h ≤ H.map θ.toMonoidHom := by
     rintro _ ⟨z, rfl⟩
     refine ⟨MulAut.conj (ιR z), hH ⟨ιR z, rfl⟩, ?_⟩
-    have := mulAut_congr_conj ιR.symm (ιR z)
+    have := congr_conj_eq ιR.symm (ιR z)
     exact this.trans (by rw [MulEquiv.symm_apply_apply])
   have hAb' : ∀ ρ ∈ Ab.map θ.toMonoidHom, ∃ x : Gam h, Phi h x = ρ ∧ x.1.right = 1 ∧ ∃ α : K,
       (∀ r : HypIndex 2 1, lmat x r (Sum.inl 0) = if r = Sum.inl 0 then α else 0) ∧

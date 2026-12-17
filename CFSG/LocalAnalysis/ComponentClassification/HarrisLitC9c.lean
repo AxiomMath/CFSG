@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.ClassicalInvolution.SubnormalClosure
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -30,20 +34,8 @@ theorem pPrimeCore_le_center_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : 
 theorem lieModel_quotient_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {p f : ℕ}
     (h : Blueprint.LieModel (A ⧸ pPrimeCore 2 A) .PSL 2 p f) :
     Blueprint.LieModel (B ⧸ pPrimeCore 2 B) .PSL 2 p f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)) h
-
-theorem eq_bot_of_isPGroup_two {A : Type*} [Group A] [Finite A] {H : Subgroup A}
-    (hH : IsPGroup 2 H) (hodd : Nat.Coprime 2 (Nat.card H)) : H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hH
-  rw [hn] at hodd
-  have hn0 : n = 0 := by
-    by_contra h0
-    have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 h0
-    exact absurd (Nat.Coprime.eq_one_of_dvd hodd h2) (by norm_num)
-  rw [hn0, pow_zero] at hn
-  exact Subgroup.eq_bot_of_card_eq H hn
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -66,7 +58,7 @@ theorem pPrimeCore_eq_bot_of_oddLie (hA6 : OddLieA6ComponentCentreInput) {S : Ty
     (hK : IsPComponent 2 K) {J : Type} [Group J] [Finite J] (eJK : J ≃* ↥K)
     (hJ : IsTwoQuasisimple J) {p f : ℕ} (hm : Blueprint.LieModel (J ⧸ pPrimeCore 2 J) .PSL 2 p f)
     (h9 : p ^ f = 9) (hle : pPrimeCore 2 J ≤ center J) : pPrimeCore 2 J = ⊥ := by
-  have : IsSimpleGroup (J ⧸ pPrimeCore 2 J) := isSimpleGroup_of_lieModel_psl2 hm
+  have : IsSimpleGroup (J ⧸ pPrimeCore 2 J) := Blueprint.LieModel.isSimpleGroup_psl_two hm
   have hna := nonabelian_of_lieModel_psl2 hm
   have hZO := center_eq_pPrimeCore hle hna
   let eQ : J ⧸ center J ≃* J ⧸ pPrimeCore 2 J := QuotientGroup.quotientMulEquivOfEq hZO
@@ -85,7 +77,7 @@ theorem pPrimeCore_eq_bot_of_oddLie (hA6 : OddLieA6ComponentCentreInput) {S : Ty
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hZK
     exact IsPGroup.iff_card.mpr ⟨n, by rw [Nat.card_congr (Subgroup.centerCongr eJK).toEquiv, hn]⟩
-  exact eq_bot_of_isPGroup_two (hZJ.to_le hle) pPrimeCore_coprime_card
+  exact eq_bot_of_isPGroup_of_coprime (hZJ.to_le hle) pPrimeCore_coprime_card
 
 section Main
 
@@ -102,7 +94,7 @@ theorem harris34Nine_of (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome)
   classical
   obtain ⟨a, ha, hJa⟩ := hJ
   set S := Open.genFittingFStar G with hSdef
-  have : S.Normal := ClassicalInvolution.genFittingFStar_normal G
+  have : S.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have : IsSimpleGroup ↥S := hS
   have hnab := nonabelian_of_harrisF hF
   have hcat := catalog_of_harrisF hF
@@ -111,10 +103,10 @@ theorem harris34Nine_of (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome)
       (Adapters.generalized_fitting_self_centralizing G)
   by_cases hO : CFSG.oddCore ↥(centralizer ({a} : Set G)) = ⊥
   · have hO' : pPrimeCore 2 ↥(centralizer ({a} : Set G)) = ⊥ := by
-      rw [← oddCore_eq_pPrimeCore_two]
+      rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
       exact hO
     have h1 := pPrimeCore_eq_bot_of_isSubnormal hO' hJa.2.1
-    exact pPrimeCore_eq_bot_of_mulEquiv (subgroupOfEquivOfLe hJa.1).symm h1
+    exact BMCase.gmat_pPrimeCore_eq_bot_of_mulEquiv (subgroupOfEquivOfLe hJa.1).symm h1
   have hUG := hU G hS hnab hcat ⟨a, ha, hO⟩
   have hout : Group.IsSolvable (OuterAutomorphisms.Outer ↥S) := hSch ↥S hnab hcat
   have : Group.IsPerfect ↥J := hJa.2.2.1
@@ -148,7 +140,7 @@ theorem harris34Nine_of (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome)
   ·
     have h := pPrimeCore_eq_bot_of_held hnab hHe.some _ hαo K hK
       (lieModel_quotient_of_mulEquiv eJK hm) h9 (pPrimeCore_le_center_of_mulEquiv eJK hle)
-    exact pPrimeCore_eq_bot_of_mulEquiv eJK h
+    exact BMCase.gmat_pPrimeCore_eq_bot_of_mulEquiv eJK h
 
 end Main
 

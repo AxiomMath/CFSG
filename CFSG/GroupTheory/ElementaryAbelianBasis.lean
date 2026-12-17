@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.ConjTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,55 +12,6 @@ open scoped Pointwise
 namespace CFSG.GroupTheory
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_zpowers_of_sq_mem [Finite G] {N : Subgroup G} {g : G}
-    (hn : g ∈ Subgroup.normalizer (N : Set G)) (hsq : g * g ∈ N) (hg : g ∉ N) :
-    Nat.card ↥(N ⊔ Subgroup.zpowers g) = 2 * Nat.card ↥N := by
-  set M := N ⊔ Subgroup.zpowers g with hM
-  have hgM : g ∈ M := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
-  have hmul : (↑M : Set G) = (N : Set G) * (Subgroup.zpowers g : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left N _ (Subgroup.zpowers_le.mpr hn)
-  have hsq' : g ^ 2 ∈ N := by simpa [sq] using hsq
-  have key : ∀ x ∈ M, x ∈ N ∨ x * g ∈ N := by
-    intro x hx
-    rw [← SetLike.mem_coe, hmul] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    beta_reduce
-    have hk : g ^ k = (g ^ 2) ^ (k / 2) * g ^ (k % 2) := by
-      rw [← zpow_natCast, ← zpow_mul, ← zpow_add]
-      congr 1
-      push_cast
-      omega
-    have hN2 : (g ^ 2) ^ (k / 2) ∈ N := Subgroup.zpow_mem _ hsq' _
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [hk, h0, zpow_zero, mul_one]
-      exact N.mul_mem ha hN2
-    · right
-      have : a * g ^ k * g = a * (g ^ 2) ^ (k / 2) * g ^ 2 := by
-        rw [hk, h1, zpow_one]
-        simp only [sq, mul_assoc]
-      rw [this]
-      exact N.mul_mem (N.mul_mem ha hN2) hsq'
-  have h2 : N.relIndex M = 2 := by
-    rw [Subgroup.relIndex_eq_two_iff]
-    refine ⟨g, hgM, fun b hb => ?_⟩
-    rcases key b hb with h | h
-    · right
-      exact ⟨h, fun hbg => hg (by simpa using N.mul_mem (N.inv_mem h) hbg)⟩
-    · left
-      exact ⟨h, fun hbN => hg (by simpa using N.mul_mem (N.inv_mem hbN) h)⟩
-  have h3 := Subgroup.relIndex_mul_card N M
-  rw [inf_eq_left.mpr le_sup_left, h2] at h3
-  exact h3.symm
-
-theorem closure_cons (g : G) (l : List G) :
-    Subgroup.closure {x | x ∈ g :: l} = Subgroup.zpowers g ⊔ Subgroup.closure {x | x ∈ l} := by
-  have : {x | x ∈ g :: l} = {g} ∪ {x | x ∈ l} := by
-    ext x
-    simp
-  rw [this, Subgroup.closure_union, Subgroup.zpowers_eq_closure]
 
 theorem exists_list_closure_card [Finite G] (E : Subgroup G) (hsq : ∀ x ∈ E, x * x = 1)
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) :
@@ -88,7 +42,7 @@ theorem exists_list_closure_card [Finite G] (E : Subgroup G) (hsq : ∀ x ∈ E,
       rw [pow_succ] at this
       have : 0 < 2 ^ k := by positivity
       omega
-    obtain ⟨y, hyE, hy⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+    obtain ⟨y, hyE, hy⟩ := not_le_iff_exists_mem_notMem.1 hne
     have hy1 : y ≠ 1 := fun h => hy (h ▸ Subgroup.one_mem _)
     have hyn : y ∈ Subgroup.normalizer (Subgroup.closure {x | x ∈ l} : Set G) :=
       mem_normalizer_of_conj_mem fun h hh => by
@@ -128,7 +82,7 @@ theorem card_closure_pair_of_involutions [Finite G] {a b : G} (ha : a * a = 1) (
   have hord : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha) ha1
   have hna : Nat.card (Subgroup.zpowers a) = 2 := by rw [Nat.card_zpowers, hord]
   have hbn : b ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-    rw [mem_normalizer_zpowers_iff]
+    rw [Quasithin.H13.KGG2.mem_normalizer_zpowers_iff]
     have : b * a * b⁻¹ = a := by rw [← hab, mul_inv_cancel_right]
     rw [this]
     exact Subgroup.mem_zpowers a

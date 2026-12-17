@@ -43,17 +43,4 @@ namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType] [Finite GroupType]
 
-theorem eq_top_of_sylow_containment (subgroup : Subgroup GroupType)
-    (contains_sylows : ∀ prime : ℕ, prime.Prime →
-      ∃ sylow : Sylow prime GroupType, (sylow : Subgroup GroupType) ≤ subgroup) :
-    subgroup = ⊤ := by
-  apply subgroup.card_eq_iff_eq_top.mp
-  apply Nat.dvd_antisymm (Subgroup.card_subgroup_dvd_card subgroup)
-  apply (Nat.dvd_iff_prime_pow_dvd_dvd (Nat.card subgroup) (Nat.card GroupType)).mpr
-  intro prime exponent prime_prime divides
-  let : Fact prime.Prime := ⟨prime_prime⟩
-  obtain ⟨sylow, contained⟩ := contains_sylows prime prime_prime
-  exact (sylow.pow_dvd_card_of_pow_dvd_card divides).trans
-    (Subgroup.card_dvd_of_le contained)
-
 end CFSG.SignalizerFunctor.Helpers

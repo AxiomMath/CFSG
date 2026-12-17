@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.RankThree.PartOne.KLC.PRankTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -62,7 +64,7 @@ theorem two_le_pRank_of_commute_mod_two_group [Finite G] {X R : Subgroup G} (hR 
       exact hij
     rw [QuotientGroup.eq_one_iff, hN, Subgroup.mem_subgroupOf] at h3
     simpa using h3
-  have h4 := two_le_pRank_of_two_commuting Nat.prime_three hc h1 h2 hi
+  have h4 := two_le_pRank_of_commute_independent Nat.prime_three hc h1 h2 hi
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_quotient_eq N hN3,
     ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at h4
   exact h4

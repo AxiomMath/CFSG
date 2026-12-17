@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11AltForced
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11AltEightK
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11AltEightW
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -85,10 +86,6 @@ theorem s16c11_altEight_words_card : (S16C11AltWords s16c11AltEightGens 5).card 
   rw [s16c11_altEight_words_eq]
   decide +kernel
 
-theorem s16c11_altEight_card : Nat.card ↥(alternatingGroup (Fin 8)) = 2 ^ 6 * 315 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem s16c11_altEight_uniq_aux :
     ∀ k : Fin (2 ^ 8), ∑ i, S16C11AltBits 8 k i = 0 → ¬ S16C11AltEqv 0 (S16C11AltBits 8 k) →
       S16C11AltEqv (S16C11AltBits 8 k)
@@ -137,9 +134,6 @@ theorem s16c11_altEight_filter_card :
         S16C11AltTriple s16c11AltEightX0 s16c11AltEightXa s16c11AltEightXb g).card = 128 :=
   S16C11AltEightK.card_T _ _ _ (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
-
-theorem s16c11_altEight_sign_swap : Equiv.Perm.sign (Equiv.swap (0 : Fin 8) 1) = -1 :=
-  Equiv.Perm.sign_swap (by decide)
 
 theorem s16c11_altEight_union_card :
     ((S16C11AltWords s16c11AltEightGens 5).image Subtype.val ∪
@@ -208,7 +202,7 @@ theorem s16c11_altEight_pass :
       S16C11AltEqv s16c11AltEightX0 (S16C11AltPact g s16c11AltEightX0) → Equiv.Perm.sign g = 1 →
       g ∈ (S16C11AltWords s16c11AltEightGens 5).image Subtype.val := fun g h1 h2 h3 =>
   s16c11_alt_pass_of_card s16c11AltEightGens 5 (Equiv.swap (0 : Fin 8) 1)
-    s16c11_altEight_sign_swap
+    sign_swap_zero_one
     (fun g => S16C11AltEqv s16c11AltEightX0 (S16C11AltPact g s16c11AltEightX0) ∧
       S16C11AltTriple s16c11AltEightX0 s16c11AltEightXa s16c11AltEightXb g)
     128 s16c11_altEight_filter_card s16c11_altEight_union_card s16c11_altEight_union_sub g

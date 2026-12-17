@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolK.CaseIIBasic
 public import CFSG.CGT.PushingUpLit.SolK.AltStab
 public import CFSG.CGT.PushingUpLit.SolK.RankOne
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -163,7 +164,7 @@ theorem TQ_unique (hP : TightDataPlus S) {g : G} (hgM : g ∉ M) :
       _ = g⁻¹ * s * g := by rw [hy]
   have hne' : ∀ s (hs : s ∈ pCoreOf 2 M), s ∈ T → s ≠ 1 → (vsupp (S.pv s hs)).Nonempty := by
     intro s hs hsT hs1
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     rw [vsupp_eq_empty_iff, S.pv_eq_one_iff] at h
     exact hs1 (hTR s hsT h)
@@ -241,7 +242,7 @@ theorem beta_comm {w τ : G} (hw : w ∈ S.D.W) (hτ : τ ∈ M)
   have h2 : (⟨w * (τ * w⁻¹ * τ⁻¹), hc⟩ : ↥S.D.W) = ⟨w, hw⟩ * ⟨τ * w⁻¹ * τ⁻¹, hw'⟩ := rfl
   rw [h2, map_mul, h1, hβinv, map_inv]
   congr 1
-  exact coreMod_inv_eq _
+  exact SmithC27.coreMod_inv_eq _
 
 theorem TQ_structure (hP : TightDataPlus S) (hU : TQUnique M X) {g : G} (hgM : g ∉ M)
     (hTM : conjSubgroup g (rOf M X) ≤ M) (hcard : 3 ≤ Nat.card ↥(rOf M X))
@@ -318,7 +319,7 @@ theorem TQ_structure (hP : TightDataPlus S) (hU : TQUnique M X) {g : G} (hgM : g
     have hβc : S.D.β ⟨c, hcW⟩ =
         S.D.β wv * coreAct (2 * n + 1) (S.θ ⟨τ, hτ⟩) (S.D.β wv) := S.beta_comm wv.2 hτ hcW
     have hv : v⁻¹ * coreAct (2 * n + 1) (S.θ ⟨τ, hτ⟩) v = S.D.β ⟨c, hcW⟩ := by
-      rw [hβc, hwv, coreMod_inv_eq]
+      rw [hβc, hwv, SmithC27.coreMod_inv_eq]
     rw [hv]
     rcases hTQ' c hcT (S.W_le_Q hcW) with h | h
     · left

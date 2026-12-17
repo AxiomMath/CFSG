@@ -105,7 +105,7 @@ theorem qtwoNode_le_iSup {Bs : Subgroup G} {m : ℕ} (r : Fin m → MulAut ↥Bs
     (i : Fin m) : qtwoNode Bs r i ≤ ⨆ (i : Fin m) (j : Fin m) (_ : i < j), qtwoW Bs r i j := by
   have hle : ∀ {i j : Fin m}, i ≠ j → qtwoNode Bs r i ≤ qtwoW Bs r i j := by
     intro i j hij
-    rcases ggCoxeterMatrixD_two_or_three i j hij with h2 | h3
+    rcases ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced i j hij with h2 | h3
     · rw [qtwoW_of_nonedge r h2]
       exact le_sup_left
     · rw [qtwoW_of_edge r h3]

@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 import CFSG.GH74.GLS.LU.Local.SL2Sylow
 import CFSG.HardMathSupport.Solomon.Proving.PSL2CommutantAffine
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -29,7 +34,7 @@ private theorem uc22s2112r34q35_factorization_two_mul_sq_sub_one {q : ℕ} (hodd
     simp
   have hfac2 : (q ^ 2 - 1).factorization 2 = 3 := by
     rw [hq2m1, Nat.factorization_mul (by norm_num) (by omega)]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have hoddk : Odd (2 * k + 1) := ⟨k, rfl⟩
     have hk2 : ¬ 2 ∣ 2 * k + 1 := fun hd =>
       (Nat.not_even_iff_odd.mpr hoddk) (even_iff_two_dvd.mpr hd)
@@ -44,7 +49,7 @@ private theorem uc22s2112r34q35_factorization_two_mul_sq_sub_one {q : ℕ} (hodd
     have : 1 < q ^ 2 := by nlinarith
     omega
   rw [Nat.factorization_mul hqne hqne']
-  simp only [Finsupp.add_apply, hqfac, hfac2, zero_add]
+  simp only [add_apply, hqfac, hfac2, zero_add]
 
 private theorem uc22s2112r34q35_dvd_six_of_dvd_twentyfour_of_dvd_two_mul_odd {d m : ℕ}
     (h24 : d ∣ 24) (h2m : d ∣ 2 * m) (hm : Odd m) : d ∣ 6 := by
@@ -54,11 +59,6 @@ private theorem uc22s2112r34q35_dvd_six_of_dvd_twentyfour_of_dvd_two_mul_odd {d 
   obtain ⟨k, hk⟩ := h24
   obtain ⟨l, hl⟩ := h2m
   interval_cases d <;> omega
-
-private theorem uc22s2112r34q35_dvd_three_of_dvd_six_of_odd {d : ℕ} (h6 : d ∣ 6)
-    (hodd : Odd d) : d ∣ 3 := by
-  have h : d ∣ 3 * 2 := by simpa [mul_comm] using h6
-  exact (Nat.coprime_two_right.mpr hodd).dvd_of_dvd_mul_left h
 
 private theorem uc22s2112r34q35_scalar_of_commute_sylow {F : Type} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (P : Sylow 2 SL(2, F)) (M : Matrix (Fin 2) (Fin 2) F)
@@ -155,32 +155,13 @@ theorem uc22s2112r34q35_card_normalizer_sylow_two_sl2 {F : Type} [Field F] [Fini
       omega
     exact hrelnd (by rw [hrel6]; norm_num)
 
-private theorem uc22s2112r34q35_mem_sup_or_mul_t_mem {Y : Type} [Group Y] {F₁ F₂ : Type}
-    [Field F₁] [Field F₂] (S : Shape Y F₁ F₂) (y : Y) :
-    y ∈ S.I₁ ⊔ S.I₂ ∨ y * S.t ∈ S.I₁ ⊔ S.I₂ := by
-  have : S.I₁.Normal := S.normal₁
-  have : S.I₂.Normal := S.normal₂
-  have : (S.I₁ ⊔ S.I₂).Normal := Subgroup.sup_normal S.I₁ S.I₂
-  have htop : y ∈ S.I₁ ⊔ S.I₂ ⊔ Subgroup.zpowers S.t := by
-    rw [S.gen]
-    exact Subgroup.mem_top y
-  rw [Subgroup.mem_sup_of_normal_left] at htop
-  obtain ⟨l, hl, k, hk, hlk⟩ := htop
-  rcases CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_zpowers_of_sq S.t_sq hk with hk1 | hkt
-  · left
-    rw [hk1, mul_one] at hlk
-    rwa [← hlk]
-  · right
-    rw [← hlk, hkt, mul_assoc, S.t_sq, mul_one]
-    exact hl
-
 private theorem uc22s2112r34q35_t_mem_normalizer_sup {Y : Type} [Group Y] {F₁ F₂ : Type}
     [Field F₁] [Field F₂] (S : Shape Y F₁ F₂) :
     S.t ∈ Subgroup.normalizer ((S.I₁ ⊔ S.I₂ : Subgroup Y) : Set Y) := by
   have hconj : ∀ x ∈ S.I₁ ⊔ S.I₂, S.t * x * S.t⁻¹ ∈ S.I₁ ⊔ S.I₂ := by
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_sup_of_commute S.comm hx
+      exists_mul_of_mem_sup' S.comm hx
     rw [show S.t * (a * b) * S.t⁻¹ = (S.t * a * S.t⁻¹) * (S.t * b * S.t⁻¹) by group]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (S.act₁.conj_mem ha))
       (Subgroup.mem_sup_right (S.act₂.conj_mem hb))
@@ -232,19 +213,6 @@ private theorem uc22s2112r34q35_exists_sylow_sl2 {Y : Type} [Group Y] [Finite Y]
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ₁.le).toEquiv, hcard]
   exact ⟨Sylow.ofCard H hHcard, Sylow.coe_ofCard H hHcard⟩
 
-private theorem uc22s2112r34q35_mem_center_of_scalar {F : Type} [Field F]
-    {E : SL(2, F)} {c : F} (hc : (E : Matrix (Fin 2) (Fin 2) F) =
-      c • (1 : Matrix (Fin 2) (Fin 2) F)) :
-    E ∈ Subgroup.center SL(2, F) := by
-  rw [Subgroup.mem_center_iff]
-  intro B
-  apply Subtype.ext
-  have hm : (B : Matrix (Fin 2) (Fin 2) F) * (E : Matrix (Fin 2) (Fin 2) F) =
-      (E : Matrix (Fin 2) (Fin 2) F) * (B : Matrix (Fin 2) (Fin 2) F) := by
-    rw [hc]
-    simp
-  simpa only [Matrix.SpecialLinearGroup.coe_mul] using hm
-
 private theorem uc22s2112r34q35_mem_I₁_eq_one_or_z {Y : Type} [Group Y] [Finite Y]
     {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁] [Finite F₂]
     (S : Shape Y F₁ F₂) (hodd : Odd (Nat.card F₁)) (Q : Sylow 2 Y) {a : Y}
@@ -280,7 +248,7 @@ private theorem uc22s2112r34q35_mem_I₁_eq_one_or_z {Y : Type} [Group Y] [Finit
   obtain ⟨c, hc⟩ := uc22s2112r34q35_scalar_of_commute_sylow hodd P
     ((S.e₁ ⟨a, ha⟩ : SL(2, F₁)) : Matrix (Fin 2) (Fin 2) F₁) hM
   have hcent : S.e₁ ⟨a, ha⟩ ∈ Subgroup.center SL(2, F₁) :=
-    uc22s2112r34q35_mem_center_of_scalar hc
+    ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul hc
   rcases CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcent with h | h
   · left
     have h1 : (⟨a, ha⟩ : ↥S.I₁) = 1 := S.e₁.injective (by rw [h, map_one])
@@ -442,7 +410,7 @@ private theorem uc22s2112r34q35_orderOf_dvd_six_of_mem_I₁ {Y : Type} [Group Y]
         congrArg (fun A : SL(2, F₁) => (A : Matrix (Fin 2) (Fin 2) F₁)) h1
     obtain ⟨c, hc⟩ := uc22s2112r34q35_scalar_of_commute_sylow hF P
       (((w : SL(2, F₁)) : Matrix (Fin 2) (Fin 2) F₁)) hcomm
-    have hcent := uc22s2112r34q35_mem_center_of_scalar hc
+    have hcent := ComponentClassification.HarrisLit.Hin.mem_center_of_eq_smul hc
     have hg1_or := CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcent
     have hw1 : w = 1 := by
       rcases hg1_or with h | h
@@ -479,7 +447,7 @@ theorem uc22s2112r34q35_shape_eq_of_central (S : Shape Y F₁ F₂) (h₁ : Odd 
   let L : Subgroup Y := S.I₁ ⊔ S.I₂
   by_cases hcL : c ∈ L
   · obtain ⟨a, ha, b, hb, hab⟩ :=
-      CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_sup_of_commute S.comm hcL
+      exists_mul_of_mem_sup' S.comm hcL
     have ha_eq : a = 1 ∨ a = S.z := by
       refine uc22s2112r34q35_mem_I₁_eq_one_or_z S h₁ Q ha ?_
       intro w hw
@@ -519,11 +487,11 @@ theorem uc22s2112r34q35_shape_eq_of_central (S : Shape Y F₁ F₂) (h₁ : Odd 
     · left; simpa [S.z_sq] using hceq
   · exfalso
     have hctL : c * S.t ∈ L := by
-      rcases uc22s2112r34q35_mem_sup_or_mul_t_mem S c with h | h
+      rcases GH74.Generic.BProg.B2.GenLocG2OuterShape.mem_E_or S c with h | h
       · exact absurd h hcL
       · exact h
     obtain ⟨a, ha, b, hb, hab⟩ :=
-      CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_sup_of_commute S.comm hctL
+      exists_mul_of_mem_sup' S.comm hctL
     have hceq : c = a * b * S.t := by
       calc c = c * (S.t * S.t) := by rw [S.t_sq, mul_one]
         _ = (c * S.t) * S.t := by group
@@ -620,7 +588,7 @@ theorem uc22s2112r34q35_shape_orderOf_dvd_three_of_odd (S : Shape Y F₁ F₂)
   have htN : S.t ∈ Subgroup.normalizer (L : Set Y) :=
     uc22s2112r34q35_t_mem_normalizer_sup S
   have hy2 : y * y ∈ L := by
-    rcases uc22s2112r34q35_mem_sup_or_mul_t_mem S y with hyL | hytL
+    rcases GH74.Generic.BProg.B2.GenLocG2OuterShape.mem_E_or S y with hyL | hytL
     · exact L.mul_mem hyL hyL
     · have hconj : S.t * (y * S.t) * S.t⁻¹ ∈ L :=
         (Subgroup.mem_normalizer_iff.mp htN (y * S.t)).mp hytL
@@ -645,7 +613,7 @@ theorem uc22s2112r34q35_shape_orderOf_dvd_three_of_odd (S : Shape Y F₁ F₂)
     rw [hy_eq_pow]
     exact L.pow_mem hy2 (k + 1)
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_sup_of_commute S.comm hyL
+    exists_mul_of_mem_sup' S.comm hyL
   have hcomm_ab : Commute a b := S.comm a ha b hb
   have hy_pow : y ^ orderOf y = 1 := pow_orderOf_eq_one y
   have hab_pow : (a * b) ^ orderOf y = 1 := by rw [hab]; exact hy_pow
@@ -668,12 +636,12 @@ theorem uc22s2112r34q35_shape_orderOf_dvd_three_of_odd (S : Shape Y F₁ F₂)
     have hmemZ : a ^ orderOf y ∈ Subgroup.zpowers S.z := by
       rw [← S.inter]
       exact ham
-    exact CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_zpowers_of_sq S.z_sq hmemZ
+    exact zpowers_cases S.z_sq hmemZ
   have hbm' : b ^ orderOf y = 1 ∨ b ^ orderOf y = S.z := by
     have hmemZ : b ^ orderOf y ∈ Subgroup.zpowers S.z := by
       rw [← S.inter]
       exact hbm
-    exact CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.mem_zpowers_of_sq S.z_sq hmemZ
+    exact zpowers_cases S.z_sq hmemZ
   have hdvd_a : orderOf a ∣ 2 * orderOf y := by
     refine orderOf_dvd_of_pow_eq_one ?_
     have h2m : a ^ (2 * orderOf y) = (a ^ orderOf y) ^ 2 := by
@@ -703,7 +671,7 @@ theorem uc22s2112r34q35_shape_orderOf_dvd_three_of_odd (S : Shape Y F₁ F₂)
     rw [hk, pow_mul, pow_orderOf_eq_one, one_pow]
   have hy6 : y ^ 6 = 1 := by
     rw [← hab, hcomm_ab.mul_pow, ha6', hb6', mul_one]
-  exact uc22s2112r34q35_dvd_three_of_dvd_six_of_odd
+  exact dvd_three_of_dvd_six
     (orderOf_dvd_of_pow_eq_one hy6) hodd
 
 end Shape
@@ -867,7 +835,7 @@ theorem uc22s2112r34q35_normSylow_G2_of_odd {X : Type} [Group X] [Finite X] {p f
       CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.exists_equiv_of_lieModel hX
     have hoddF : Odd (Nat.card F) :=
       CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.odd_card_of_model hp hp2 hcard
-    have hchar : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hoddF
+    have hchar : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hoddF
     have hz₀ : orderOf (CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.z₀ F) = 2 :=
       CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.orderOf_z₀ hchar
     have hpre : orderOf (φ.symm (CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.z₀ F)) = 2 := by

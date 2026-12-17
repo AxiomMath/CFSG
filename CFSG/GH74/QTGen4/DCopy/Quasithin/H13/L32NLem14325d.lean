@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14325d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14325c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,14 +101,14 @@ theorem not_case_ii_F4 (h12810 : Lemma12_8_10_F4) (hd : Module.finrank (ZMod 2) 
   rw [hii.card_zU] at hidx1
   have hidx2 : (vH T L V ⊓ Subgroup.centralizer ({x'} : Set G)).relIndex (vH T L V) ≤ 2 := by
     have hmapV : (vH T L V).map (MulAut.conj (hH : G)).toMonoidHom = vH T L V := by
-      have := conjugate_eq_of_mem_normalizer
+      have := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer
         (le_normalizer_conjClosure (zL T L V) (l32nH T V) ((l32nH T V).inv_mem hH.2))
       unfold CFSG.conjugate at this
       rwa [inv_inv] at this
     have hmap : (vH T L V ⊓ Subgroup.centralizer ({x} : Set G)).map
         (MulAut.conj (hH : G)).toMonoidHom = vH T L V ⊓ Subgroup.centralizer ({x'} : Set G) := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj (hH : G)).injective, hmapV,
-        map_conj_centralizer]
+        map_centralizer_conj]
     rw [← hmap, ← hmapV, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj _).injective,
       hmapV]
     exact hidx1

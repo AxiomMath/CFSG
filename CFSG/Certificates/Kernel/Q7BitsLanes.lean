@@ -11,13 +11,6 @@ namespace CFSG.Certificates.Kernel.Q7Bits.Lanes
 
 open CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
 
-private theorem force_eq {β : Sort _} (y : Nat) (k : Nat → β) : forceN y k = k y := by
-  unfold forceN
-  cases h : Nat.beq y 0
-  · rfl
-  · rw [Nat.eq_of_beq_eq_true h]
-    rfl
-
 private def bt (x L : Nat) : Bool := x.testBit (L + 64)
 
 private theorem bt_xor (a b L : Nat) : bt (Nat.xor a b) L = (bt a L ^^ bt b L) :=
@@ -458,16 +451,11 @@ private theorem adjMK_eq {β : Sort _} (m : Nat) (T : Tabs) (v : N7) (k : Nat �
     adjMK m T v k = k (adjM m T v) := by
   simp only [adjMK, linK_eq, force_eq, nsqK_eq, addO_eq, sumK_eq, adjM]
 
-private theorem laneVecK_eq {β : Sort _} (c : N7) (L : Nat) (k : N7 → β) :
-    laneVecK c L k = k (laneVec c L) := by
-  simp only [laneVecK, forceV7, force_eq]
-  rfl
-
 private theorem stepL_cons (m : Nat) (T : Tabs) (V S : Nat) (c : N7) (L : Nat) (Ls : List Nat)
     (a : Nat) : stepL m T V S c (L :: Ls) a = bif S.testBit (L + 64) && decide (L < NL) then
       stepL m T V S c Ls (Nat.xor (Nat.lor a (Nat.land V (adjM m T (laneVec c L)))) (mix L))
     else none := by
-  simp only [stepL, laneVecK_eq, adjMK_eq, force_eq]
+  simp only [stepL, Rec.laneVecK_eq, adjMK_eq, force_eq]
 
 private abbrev B6 := Bool × Bool × Bool × Bool × Bool × Bool
 
@@ -787,9 +775,6 @@ private theorem lv6_joinP {a b c d : P6} (ha : LZ6 a 117649) (hb : LZ6 b 2401) (
     bt_join1 _ a2 b2 c2, bt_join1 _ a3 b3 c3, bt_join1 _ a4 b4 c4, bt_join1 _ a5 b5 c5]
   split_ifs <;> rfl
 
-private theorem forceP6_eq {β : Sort _} (x : P6) (k : P6 → β) : forceP6 x k = k x := by
-  simp only [forceP6, force_eq]
-
 private def Tid : P6 := tab (fun k => k) 0 49 z6
 private def Tsq : P6 := tab (fun k => gfMul k k) 0 49 z6
 private def Tnp : P6 := tab (fun k => gfNeg (gfMul (k / 49) (k % 49))) 0 2401 z6
@@ -806,7 +791,7 @@ private def U6 : P6 :=
 
 private theorem withU_eq {β : Sort _} (k : P6 → P6 → P6 → P6 → P6 → β) :
     withU k = k U1 U2 U4 U5 U6 := by
-  simp only [withU, tabK_eq, coordsK, forceP6_eq, laddK_eq]
+  simp only [withU, tabK_eq, coordsK, Rec.forceP6_eq, laddK_eq]
   rfl
 
 private theorem lz6_Tid : LZ6 Tid 49 := lz6_tab _ _

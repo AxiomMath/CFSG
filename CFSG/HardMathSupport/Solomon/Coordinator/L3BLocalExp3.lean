@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BLocalData
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -22,7 +25,7 @@ theorem l3b_not_comm_of_exp3 (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   set Zc := Subgroup.center X with hZc
   set Fh := F.comap (QuotientGroup.mk' Zc) with hFh
   have hFhc : Nat.card Fh = Nat.card F * 3 := by
-    rw [hFh, l3b_card_comap, hφ.card_center hK hq]
+    rw [hFh, card_comap_mk, hφ.card_center hK hq]
   obtain ⟨x₁, hx₁F, hx₁Z⟩ : ∃ x ∈ Fh, x ∉ Zc := by
     by_contra hall
     push Not at hall

@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop51Proof
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,7 +58,7 @@ theorem gapKxType_of_lemma510 (h510 : Lemma510) : Gap_KxType := by
   have hYq : CFSG.Open.IsQuasisimple (barOf 3 (pumpUp L x)) :=
     isQuasisimple_quotient_of_glaPComponent hK
   obtain ⟨z, hzc, hz1⟩ := exists_center_ne_one_of_isSLThreeEps hYq hSL
-  have hfd := fixData_of_type hYq (Or.inr hSL) (barAut_pow_three hbK.1 hb3) hbK.2
+  have hfd := fixData_of_type hYq (Or.inr hSL) (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hbK.1 hb3) hbK.2
   obtain ⟨S0, comp, -, -, -, hO, hcen, hZS⟩ := layer_of_fixData hfd
   have hSS : S = S0 := (comp S).1 hS'
   subst hSS
@@ -66,7 +68,7 @@ theorem gapKxType_of_lemma510 (h510 : Lemma510) : Gap_KxType := by
     intro w
     exact Subtype.ext ((Subgroup.mem_center_iff.1 hzc) w)
   have hZS' : Subgroup.center ↥S = ⊥ :=
-    center_eq_bot_of_mulEquiv' (barEquivOfCore hO) hZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv (barEquivOfCore hO) hZ
   rw [hZS', Subgroup.mem_bot] at hzcen
   exact hz1 (congrArg Subtype.val hzcen)
 
@@ -92,8 +94,8 @@ theorem gap515CentreK_of_inputCoverFixedCentre (hR : InputCoverFixedCentre) : Ga
     by_contra hne
     obtain ⟨S, hS', hZ⟩ := exists_centreless_comp hS hb3 hx3 hb1 hLcomp hty hxN hfldx hK hbK
     exact hR _ hYq (glaPPrimeCore_quotient_eq_bot Nat.prime_three) hne _
-      (barAut_pow_three hbK.1 hb3) hbK.2 S hS' hZ
+      (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hbK.1 hb3) hbK.2 S hS' hZ
   have e := quotEquivBarX Nat.prime_three hK.1 hK.2.1
-  exact center_eq_bot_of_mulEquiv' e.symm hcentre
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hcentre
 
 end CFSG.HardMathSupport.Solomon.Coordinator

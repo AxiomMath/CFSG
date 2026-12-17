@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B1More13
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113K.Overgroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113K.SylowCent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Wire
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -29,7 +30,7 @@ private theorem bk6_lieType_two {S : Type} [Group S]
 
 private theorem bk6_lieType_of_char2 {K : Type} [Group K] (h : IsLieChar2Quasi K) :
     CFSG.ASVolI.ChB.IsLieTypeQuasisimple K :=
-  And.intro (B1Red.isQuasisimple_to_open h.1) (bk6_lieType_two h.2)
+  And.intro (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.1) (bk6_lieType_two h.2)
 
 theorem b_1_13_of (hDet : AsB113Det CFSG.SectionRank.IsKGroupCat)
     (hCent : AsLieAltSylowCentralizer) (hOver : AsLieAltOvergroups) : CFSG.ASVolI.B_1_13 := by

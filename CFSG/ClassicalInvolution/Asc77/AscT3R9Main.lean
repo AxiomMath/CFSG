@@ -4,6 +4,10 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3RStd
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate9Main
 public import CFSG.ClassicalInvolution.Asc77.AscT3RFAut
 public import CFSG.ClassicalInvolution.Asc77.AscT3RInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,9 +25,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjSub_top (g : G) : conjSub g (⊤ : Subgroup G) = ⊤ :=
-  Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
-
 theorem InducesFAut.conj [Finite G] {K R : Subgroup G} {a : G} (h : InducesFAut K R a) (g : G) :
     InducesFAut (conjSub g K) (conjSub g R) (g * a * g⁻¹) := by
   obtain ⟨haN, ha2, P, hP, hq, hc⟩ := h
@@ -38,12 +39,12 @@ theorem InducesFAut.conj [Finite G] {K R : Subgroup G} {a : G} (h : InducesFAut 
     rw [e] at h1
     exact h1
   · have h1 := IsSylow2In.conj hP g
-    rwa [late_conjSub_inf, Balance.conjSub_centralizer_singleton] at h1
+    rwa [late_conjSub_infE, Balance.conjSub_centralizer_singleton] at h1
   · obtain ⟨k, hk, ⟨e⟩⟩ := hq
     refine ⟨k, hk, ⟨?_⟩⟩
     exact (Subgroup.equivMapOfInjective P (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective).symm.trans e
-  · rw [late_natCard_conjSub, late_natCard_conjSub]
+  · rw [NDB.NDBG.card_conjSub, NDB.NDBG.card_conjSub]
     exact hc
 
 end Conj
@@ -83,7 +84,7 @@ theorem Std20.r9_aux (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl20_3 K K' 
     rintro rfl
     simp at hq
   have hFcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf
-  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have hKop : IsOddPrimePower (Nat.card (GaloisField p f)) :=
     ⟨p, f, Fact.out, (Fact.out : p.Prime).odd_of_ne_two hp, Nat.one_le_iff_ne_zero.mpr hf, hFcard⟩
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by
@@ -110,7 +111,7 @@ theorem Std20.r9_aux (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl20_3 K K' 
   have hTR : ∀ x ∈ T, x ∈ Subgroup.normalizer (R : Set G) := by
     intro x hx
     rw [d.late_R_eq]
-    exact late_mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
   have hRp : ∀ y ∈ T, phiG K eK y = 1 → y ∈ R' := fun y hyT hy1 =>
     d.r9_cStar_S c8 hu huK hyT.1 ((phiG_eq_one_iff hyT.2).mp hy1)
   have hRp' : ∀ y ∈ R', phiG K eK y = 1 := fun y hy =>
@@ -211,9 +212,9 @@ theorem Std20.r9_aux (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl20_3 K K' 
     have hwRR' := mem_of_inner_action hFodd h4 hT2 hTN hRT d.hR hRp hwT hε1 hρ1
     have hvRR' : v ∈ R' ⊔ R := by
       have h1 : u * w * u⁻¹ ∈ conjSub u (R ⊔ R') := ⟨w, hwRR', rfl⟩
-      rw [late_conjSub_sup, hK'u.2.1] at h1
+      rw [Sec7.conjSub_sup_eq, hK'u.2.1] at h1
       have h2 : conjSub u R' = R := by
-        rw [d.late_R'_eq, late_conjSub_inf, hK'u.1, hK'u.2.2.2, d.late_R_eq]
+        rw [d.late_R'_eq, late_conjSub_infE, hK'u.1, hK'u.2.2.2, d.late_R_eq]
       rw [h2] at h1
       have e : u * w * u⁻¹ = v := by rw [hw]; group
       rwa [e] at h1
@@ -256,7 +257,7 @@ theorem Std20.r9_aux (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl20_3 K K' 
   obtain ⟨r₂, hr₂, γ', hγ'⟩ := exists_field_involution_mul hFodd hKop h4 hT2 hTN hRT d.hR hTR
     hψa2 hψa hb₀T hεb₀ hρb₀
   have hR'conj : conjSub u R' = R := by
-    rw [d.late_R'_eq, late_conjSub_inf, hK'u.1, hK'u.2.2.2, d.late_R_eq]
+    rw [d.late_R'_eq, late_conjSub_infE, hK'u.1, hK'u.2.2.2, d.late_R_eq]
   have hr'R' : u * r₂ * u⁻¹ ∈ R' := by
     have h1 : u * r₂ * u⁻¹ ∈ conjSub u R := ⟨r₂, hr₂, rfl⟩
     rwa [hK'u.2.1] at h1
@@ -335,7 +336,7 @@ theorem Std20.r9_main (d : Std20 p f K K' J S R R' W V z t) (c3 : Concl20_3 K K'
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   obtain ⟨hA, eK, u, a₂, γ, γ', σ, hu, huK, ha₂S, -, hNa₂, hNb₂, hσ2, hσ1, hphi₁, hphi₂,
     ⟨n₁, hn₁⟩, ⟨n₂, hn₂⟩⟩ := d.r9_aux c3 c8 h3
   refine ⟨hA, a₂, ha₂S, ?_⟩

@@ -145,7 +145,7 @@ theorem twin_z_of_trans₈ {P : Set (Subgroup Y)} {n : ℕ} (I : AEIdent P n) (h
   have hne : c₂ ≠ c₁ := by
     intro e
     rw [e] at hc₂
-    have := conjSub_injective (mkQ n w) (hc₁.trans hc₂.symm)
+    have := BSC.BSD.conjSub_inj (mkQ n w) (hc₁.trans hc₂.symm)
     cases c
     · exact memBar_true_ne_false hn δ hδ this.symm
     · exact memBar_true_ne_false hn δ hδ this

@@ -158,7 +158,7 @@ theorem A6.exists_aData
         have hac : π ⟨a, haF⟩ ∈ centralizer
             (Bender.rootCenter (Tb : Subgroup (↥F ⧸ center ↥F)) : Set (↥F ⧸ center ↥F)) := by
           rw [hc.centralizer_rootCenter_eq]
-          exact mem_sup_right haD
+          exact Subgroup.mem_sup_right haD
         exact (mem_centralizer_iff.mp hac _ hzR)
       · rw [zpowers_le]
         refine hcommP c.t htF ?_
@@ -178,7 +178,7 @@ theorem A6.exists_aData
             rw [htbdef, ← map_inv, ← map_mul, ← map_mul]
             rfl
           rw [e1]
-          exact (A2.mk_mem_normalizer_iff S h.bsub h.borel _).mpr ((mem_conjugate_iff).mp hkt)
+          exact (A2.mk_mem_normalizer_iff S h.bsub h.borel _).mpr ((Bender.mem_conjugate_iff_mul_inv).mp hkt)
         exact hc.cartan_comm hkDb (hD2le haD)
     have hgen : c.L ≤ centralizer ({a} : Set X) := by
       calc c.L = zHull Z c.L := (IsProductDisconnected.zHull_lSubgroup S.invariant c.ht c.hz M).symm

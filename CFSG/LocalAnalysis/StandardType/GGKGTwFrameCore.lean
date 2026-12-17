@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGTwModelDiag
 public import CFSG.LocalAnalysis.StandardType.GGKGTwConj
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelHoldsT
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelKGFrameE
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -57,7 +58,7 @@ theorem kgTwFrame_core {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
       norm := tFrame_norm hn hK σ hσ Fr hFr h3 hL hζ hζo hD
       aut := tFrame_aut hn hK σ hσ Fr hFr h3 hL hζ hζo hD }
   have hZ : ψ₀.ker = Subgroup.center L' :=
-    BstarDesc.ker_eq_center hψ₀ hker hgood.center
+    ComponentClassification.RankTwoL3Four.ker_eq_center hψ₀ hker hgood.center
   let ρ : MulAut L' →* MulAut ↥(twistedE6RootGroup K σ) := BstarDesc.descAut hψ₀ hZ
   have hρ : ∀ a l, ρ a (ψ₀ l) = ψ₀ (a l) := fun a l => BstarDesc.descAut_apply hψ₀ hZ a l
   have hρinj : Function.Injective ρ := BstarDesc.descAut_injective hψ₀ hZ hperf
@@ -105,7 +106,7 @@ theorem kgTwFrame_core {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
     intro δ
     have h := CFSG.HardMathSupport.Lang.E6Descent.twE6W0_smul
       (permLattice CFSG.RankThree.E6.e6Rho δ)
-    exact h.trans (congrArg Neg.neg (TwistedDiag.permLattice_permLattice' δ))
+    exact h.trans (congrArg Neg.neg (CFSG.RankThree.E6.permLattice_e6Rho_e6Rho δ))
   ·
     exact inv_mul_eq_iff_eq_mul.mp hLg.2
   ·

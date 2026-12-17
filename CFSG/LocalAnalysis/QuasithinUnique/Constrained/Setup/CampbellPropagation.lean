@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellCommuting
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +69,7 @@ theorem full_Sylow_short_core_propagation {G₀ H S Y : Subgroup G} (hG₀ : Cha
     rw [Subgroup.commutator_comm] at hmem
     exact hYQ hmem
   have hQcU : ∀ y ∈ Q, ∀ u ∈ blockU Y, u * y = y * u := fun y hy =>
-    C1.commute_blockU_of_mem hYshort (hQY hy) (C1.exists_pow_eq_one_of_isPGroup hQ2 hy)
+    C1.commute_blockU_of_mem hYshort (hQY hy) (exists_pow_two_pow_eq_one hQ2 hy)
       (hcommQ y hy)
   have hUQ : blockU Y ≤ Q := by
     intro u hu

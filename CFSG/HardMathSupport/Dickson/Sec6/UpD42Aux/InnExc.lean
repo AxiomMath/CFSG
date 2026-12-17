@@ -25,6 +25,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputs
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsAniso
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightInputsAnisoCover
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFiveCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,38 +36,16 @@ namespace CFSG.StandardType.UpD42Inn
 open CFSG CFSG.Assembly
 open scoped commutatorElement
 
-theorem three_dvd_two_pow_sub_one_or_add_one (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | hn
-  · left
-    have h := Nat.sub_dvd_pow_sub_pow 4 1 k
-    have h4 : (4 : ℕ) ^ k = 2 ^ (k + k) := by rw [← two_mul, pow_mul]; norm_num
-    rw [one_pow, h4] at h
-    exact h
-  · right
-    simpa using Odd.nat_add_dvd_pow_add_pow 2 1 hn
-
 theorem ggKacRE_three {lab : LargeEvenLabel}
     (ht : lab.tag = .E6 ∨ lab.tag = .twE6 ∨ lab.tag = .E7 ∨ lab.tag = .E8 ∨ lab.tag = .F4) :
     GGKacRE lab 3 := by
-  refine ⟨Nat.prime_three, by decide, three_dvd_two_pow_sub_one_or_add_one lab.n, ?_⟩
+  refine ⟨Nat.prime_three, by decide, ltqS1_three_dvd lab.n, ?_⟩
   rcases ht with h | h | h | h | h
   · exact Or.inr (Or.inl ⟨Or.inl h, Or.inl rfl⟩)
   · exact Or.inr (Or.inl ⟨Or.inr h, Or.inl rfl⟩)
   · exact Or.inr (Or.inr ⟨Or.inl h, Or.inl rfl⟩)
   · exact Or.inr (Or.inr ⟨Or.inr h, Or.inl rfl⟩)
   · exact Or.inl ⟨h, rfl⟩
-
-theorem commutator_eq_top_of_simple {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hnab : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hmem : ⁅a, b⁆ ∈ commutator S := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact hab (commutatorElement_eq_one_iff_mul_comm.mp hmem)
-  · exact h
 
 theorem k0_component_label {Gen : LargeEvenLabel → ℕ → Prop}
     {Valid : LargeEvenLabel → ℕ → GGKacDatum → Prop} (h : GGK0Comp Gen Valid)
@@ -92,10 +73,6 @@ theorem k0_component_label {Gen : LargeEvenLabel → ℕ → Prop}
   obtain ⟨o, -, -, hn, hΛo, hlab⟩ := ha K hK
   exact ⟨o.lab, hn, hΛo, hlab⟩
 
-theorem eq_D41_of_ggLabelIso {lab : LargeEvenLabel} (h : GGLabelIso lab ⟨.D, 4, 1⟩) :
-    lab = ⟨.D, 4, 1⟩ := by
-  simpa [GGLabelIso] using h
-
 theorem ggHasLabel_D41_of_isD42 {X : Type} [Group X]
     (h : CFSG.HardMathSupport.Solomon.Coordinator.IsCatalogLieIso X
       CFSG.HardMathSupport.Dickson.Sec6.IsD42Index) :
@@ -103,7 +80,7 @@ theorem ggHasLabel_D41_of_isD42 {X : Type} [Group X]
   obtain ⟨hs, hnab⟩ := CFSG.HardMathSupport.Dickson.Sec6.isSimpleGroup_of_isD42Type h
   have := hs
   obtain ⟨lab, -, htag, hrank, -, hdeg, hraw⟩ := exists_label_rawDatum_of_lieModel
-    (CFSG.HardMathSupport.Dickson.Sec6.center_eq_bot_of_isSimpleGroup_noncomm hnab)
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
     (CFSG.HardMathSupport.Dickson.Sec6.lieModel_of_isD42 h)
   have hlab : lab = ⟨.D, 4, 1⟩ := by
     clear hraw
@@ -134,7 +111,7 @@ theorem rawMarking_conj {S : Type} [Group S] [Finite S]
         LargeEvenInduces θ (fun a b => b = MulAut.conj x a) β := by
   have := hs
   have hZ : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Dickson.Sec6.center_eq_bot_of_isSimpleGroup_noncomm hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   apply largeEvenRawDatum_mono _
     (ggRawInnFieldInput_holds 3 Nat.prime_three (by decide) lab hΛ _ hraw)
   rintro R _ I F ⟨⟨eR⟩, hI⟩
@@ -160,7 +137,7 @@ theorem field_eq_one_of_D41_component {S : Type} [Group S] [Finite S]
     (hD : GGHasLabel ⟨.D, 4, 1⟩ (↥K ⧸ Subgroup.center ↥K)) : lab.n = 1 := by
   obtain ⟨labK, hn, hΛK, hlabK⟩ := k0_component_label (Gen := GGKacRE) (Valid := GGKacValid)
     (ggK0CompRE_of_mult (ggK0CompREMult_of_excB GGK0ExcB3Prod.ggK0ExcB3_holds.toB2.toExcB))
-    hΛ hRE (commutator_eq_top_of_simple hs hnab) hα3 hmark hK
+    hΛ hRE (GH74.GLS.TwoThin.commutator_eq_top_of_simple hs hnab) hα3 hmark hK
   have hiso := ggLabelRigidInput_holds labK ⟨.D, 4, 1⟩ _ hΛK (by simp [LargeEvenInLambda2])
     hlabK hD
   rw [eq_D41_of_ggLabelIso hiso] at hn
@@ -176,7 +153,7 @@ theorem false_of_D41_component_list {S : Type} [Group S] [Finite S]
     (hα3 : α ^ 3 = 1) (hα1 : α ≠ 1) {K : Subgroup S} (hK : IsComponentOf K (ggFixSub α))
     (hD : GGHasLabel ⟨.D, 4, 1⟩ (↥K ⧸ Subgroup.center ↥K)) : False := by
   obtain ⟨labK, hmem, hlabel⟩ := GGCompList.of_rawMarking hlist
-    (commutator_eq_top_of_simple hs hnab) hα3 hα1 hmark hK
+    (GH74.GLS.TwoThin.commutator_eq_top_of_simple hs hnab) hα3 hα1 hmark hK
   obtain ⟨hΛK, hne⟩ := hL labK hmem
   exact hne (eq_D41_of_ggLabelIso (ggLabelRigidInput_holds labK ⟨.D, 4, 1⟩ _ hΛK
     (by simp [LargeEvenInLambda2]) hlabel hD))
@@ -193,7 +170,7 @@ theorem exc_field_two {S : Type} [Group S] [Finite S]
       LargeEvenRawDatum ⟨tag, 0, 1⟩ fun R _ _ _ => Nonempty (S ≃* R) := by
   have := hs
   obtain ⟨lab, hΛ, htag, -, -, hdeg, hraw⟩ := exists_label_rawDatum_of_lieModel
-    (CFSG.HardMathSupport.Dickson.Sec6.center_eq_bot_of_isSimpleGroup_noncomm hnab) hm
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hm
   have htag' : tag = .E6 ∨ tag = .twE6 ∨ tag = .E7 ∨ tag = .E8 ∨ tag = .F4 := by
     rcases ht with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h]
   have hlab : lab = ⟨tag, 0, f⟩ := eq_of_markTag_exc ht hΛ htag hdeg

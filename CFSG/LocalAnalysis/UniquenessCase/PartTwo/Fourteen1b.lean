@@ -87,7 +87,7 @@ theorem card_X (h : Hyp141 D L₁ L₂ X) : Nat.card X = 9 := by
         (Nat.card_pos (α := ↥(L₁ ⊓ L₂))).ne',
       Nat.factorization_mul (Nat.card_pos (α := ↥L₁)).ne'
         (Nat.card_pos (α := ↥L₂)).ne'] at hfac
-    simp only [Finsupp.add_apply] at hfac
+    simp only [add_apply] at hfac
     rw [hb3, hc3, hd3] at hfac
     simpa using hfac
   rw [h.sylow.card_eq, ha3]
@@ -170,7 +170,7 @@ theorem exists_mem_normalizer_of_mul_mem {L Q X : Subgroup G} {p : ℕ} (hp : p.
     rw [sup_comm]
     exact Subgroup.coe_mul_of_right_le_normalizer_left Q X hXnormQ
   have hcardK : Nat.card (X ⊔ Q : Subgroup G) = Nat.card Q * Nat.card X := by
-    have h := CFSG.GH74.Uniqueness.card_sup_mul_card_inf' (A := Q) (C := X) hXnormQ
+    have h := Walter.W67.Sec52.card_sup_mul_card_inf (A := Q) (C := X) hXnormQ
     rw [inf_comm, hXQ, Subgroup.card_bot, mul_one] at h
     exact h
   have hXsylow : CFSG.ABGLocalTools.IsSylowOf p X (X ⊔ Q) := by
@@ -285,7 +285,7 @@ theorem exists_inverting_mod_pCore (h : Hyp141 D L₁ L₂ X) :
     rw [hP']
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : P ≤ L₁)).toEquiv)
   have hPbar_card : Nat.card Pbar = 3 := by
-    rw [hPbar, CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π P' hdisj,
+    rw [hPbar, RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π P' hdisj,
       hP'card, hPcard]
   obtain ⟨t, ht_mem, ht_order, ht_inv⟩ := exists_inverting_of_isL3 h.shape₁ hPbar_card
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L₁) t
@@ -560,46 +560,6 @@ theorem inU_iff_mem_uniqueSet {M X : Subgroup G} : UC6.InU M X ↔ X ∈ uniqueS
       simpa [uniqueFourConj] using hg
     have hres := h g⁻¹ hg'
     simpa [uniqueFourConj] using hres
-
-omit [Finite G] in
-theorem conj_mem_uniqueSet {M X : Subgroup G} (hX : X ∈ uniqueSet M) {m : G} (hm : m ∈ M) :
-    X.map (MulAut.conj m).toMonoidHom ∈ uniqueSet M := by
-  have hmM : M.map (MulAut.conj m).toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hm)
-  refine ⟨?_, ?_⟩
-  · rw [← hmM]
-    exact Subgroup.map_mono hX.1
-  · intro g hg
-    have hXle : X ≤ M.map (MulAut.conj (m⁻¹ * g)).toMonoidHom := by
-      have h1 : (X.map (MulAut.conj m).toMonoidHom).map (MulAut.conj m⁻¹).toMonoidHom ≤
-          (M.map (MulAut.conj g).toMonoidHom).map (MulAut.conj m⁻¹).toMonoidHom :=
-        Subgroup.map_mono hg
-      simp only [Subgroup.map_map] at h1
-      have hcomp₁ : (MulAut.conj m⁻¹).toMonoidHom.comp (MulAut.conj m).toMonoidHom =
-          MonoidHom.id G := by
-        ext x
-        simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-          MonoidHom.id_apply]
-        group
-      have hcomp₂ : (MulAut.conj m⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-          (MulAut.conj (m⁻¹ * g)).toMonoidHom := by
-        ext x
-        simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        group
-      rw [hcomp₁, hcomp₂, Subgroup.map_id] at h1
-      exact h1
-    have hthis := hX.2 (m⁻¹ * g) hXle
-    calc M.map (MulAut.conj g).toMonoidHom
-        = (M.map (MulAut.conj (m⁻¹ * g)).toMonoidHom).map (MulAut.conj m).toMonoidHom := by
-          rw [Subgroup.map_map]
-          have hcomp : (MulAut.conj m).toMonoidHom.comp (MulAut.conj (m⁻¹ * g)).toMonoidHom =
-              (MulAut.conj g).toMonoidHom := by
-            ext x
-            simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-            group
-          rw [hcomp]
-      _ = M.map (MulAut.conj m).toMonoidHom := by rw [hthis]
-      _ = M := hmM
 
 end Units
 

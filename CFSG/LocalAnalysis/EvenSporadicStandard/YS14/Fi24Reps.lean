@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fi23Lift
 public import CFSG.Sporadic.FischerOddCore.Fi24Cent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.EvenSporadicStandard.YS14
 
 open CFSG.Sporadic.Fi24 (R J JR jR tR)
 open CFSG.Sporadic.FischerOddCore (fi24D fi24U2 fi24U3 fi23ToR fi23ToR_apply fi24_involution_class)
-
-theorem map_centralizer_singleton_eq_inf_range {T M : Type*} [Group T] [Group M] {f : T →* M}
-    (hf : Function.Injective f) (t : T) :
-    (Subgroup.centralizer ({t} : Set T)).map f =
-      Subgroup.centralizer ({f t} : Set M) ⊓ f.range := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MonoidHom.mem_range]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨hx.map f, x, rfl⟩
-  · rintro ⟨hy, x, rfl⟩
-    refine ⟨x, hf ?_, rfl⟩
-    rw [map_mul, map_mul, hy]
 
 theorem map_conj_centralizer_inf {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
     (c u : G) :
@@ -70,16 +58,6 @@ theorem fourClassesLarge_of_injective_map {G H : Type*} [Group G] [Group H] {f :
     (((Subgroup.centralizer ({t} : Set G)).equivMapOfInjective f hf).trans
       (MulEquiv.subgroupCongr (map_centralizer_singleton_eq_inf_range hf t))) h
 
-theorem mul_self_eq_one_and_ne_one_of_orderOf_two {G : Type*} [Group G] {t : G}
-    (ht : orderOf t = 2) : t * t = 1 ∧ t ≠ 1 := by
-  refine ⟨?_, ?_⟩
-  · have h1 : t ^ orderOf t = 1 := pow_orderOf_eq_one t
-    rw [ht, sq] at h1
-    exact h1
-  · intro h1
-    rw [h1, orderOf_one] at ht
-    exact absurd ht (by norm_num)
-
 theorem mem_of_mul_mem_of_mem {G : Type*} [Group G] {H : Subgroup G} {x y : G} (hx : x ∈ H)
     (h : x * y ∈ H) : y ∈ H := by
   simpa using H.mul_mem (H.inv_mem hx) h
@@ -94,16 +72,14 @@ theorem fi24U2_mem_JR : fi24U2 ∈ JR := fi23ToR_mem_JR _
 
 theorem fi24U3_mem_JR : fi24U3 ∈ JR := fi23ToR_mem_JR _
 
-theorem tR_notMem_JR : tR ∉ JR := CFSG.Sporadic.Fi24.tR_not_mem_JR
-
 theorem fi24D_mul_tR_notMem_JR : fi24D * tR ∉ JR := fun h =>
-  tR_notMem_JR (mem_of_mul_mem_of_mem fi24D_mem_JR h)
+  CFSG.Sporadic.Fi24.tR_not_mem_JR (mem_of_mul_mem_of_mem fi24D_mem_JR h)
 
 theorem fi24U2_mul_tR_notMem_JR : fi24U2 * tR ∉ JR := fun h =>
-  tR_notMem_JR (mem_of_mul_mem_of_mem fi24U2_mem_JR h)
+  CFSG.Sporadic.Fi24.tR_not_mem_JR (mem_of_mul_mem_of_mem fi24U2_mem_JR h)
 
 theorem fi24U3_mul_tR_notMem_JR : fi24U3 * tR ∉ JR := fun h =>
-  tR_notMem_JR (mem_of_mul_mem_of_mem fi24U3_mem_JR h)
+  CFSG.Sporadic.Fi24.tR_not_mem_JR (mem_of_mul_mem_of_mem fi24U3_mem_JR h)
 
 theorem fourClassesLarge_R_of_reps
     (h : ∀ r ∈ ({fi24D, fi24U2, fi24U3, tR, fi24D * tR, fi24U2 * tR, fi24U3 * tR} : Set R),
@@ -113,7 +89,7 @@ theorem fourClassesLarge_R_of_reps
       CFSG.ComponentClassification.M12Cover.FourClassesLarge
         ↥(Subgroup.centralizer ({t} : Set R)) := by
   intro t ht
-  obtain ⟨ht2, ht1⟩ := mul_self_eq_one_and_ne_one_of_orderOf_two ht
+  obtain ⟨ht2, ht1⟩ := sq_eq_one_of_orderOf_two ht
   obtain ⟨r, hr, hc⟩ := fi24_involution_class ht2 ht1
   exact CFSG.EvenSporadicStandard.HypOne.Fi23.fourClassesLarge_of_isConj hc (h r hr)
 
@@ -126,7 +102,7 @@ theorem fourClassesLarge_J_of_reps
         ↥(Subgroup.centralizer ({j} : Set J)) := by
   intro j hj
   have hr2 : orderOf (jR j) = 2 := (orderOf_injective jR CFSG.Sporadic.Fi24.jR_injective j).trans hj
-  obtain ⟨hr2', hr1'⟩ := mul_self_eq_one_and_ne_one_of_orderOf_two hr2
+  obtain ⟨hr2', hr1'⟩ := sq_eq_one_of_orderOf_two hr2
   obtain ⟨r0, hr0, hc⟩ := fi24_involution_class hr2' hr1'
   obtain ⟨c, hc'⟩ := isConj_iff.1 hc
   have hr0JR : r0 ∈ JR := by
@@ -141,7 +117,7 @@ theorem fourClassesLarge_J_of_reps
     · simp
     · simp
     · simp
-    · exact absurd hr0JR tR_notMem_JR
+    · exact absurd hr0JR CFSG.Sporadic.Fi24.tR_not_mem_JR
     · exact absurd hr0JR fi24D_mul_tR_notMem_JR
     · exact absurd hr0JR fi24U2_mul_tR_notMem_JR
     · exact absurd hr0JR fi24U3_mul_tR_notMem_JR

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpNsSylv
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordShapeAlign
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLCompParts
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -150,7 +152,7 @@ theorem single_snd_of_comm [FiniteDimensional F D] (hZ : ∀ i, ∃ t ∈ T', t 
     exact block_pow_fix hbt hζ hprim hti hy
   obtain ⟨y, rfl⟩ := LinearMap.injective_iff_surjective.mp hinj x
   change h (φ y) = 0
-  rw [hφ, LinearMap.sub_apply, LinearMap.id_apply, map_sub, LinearEquiv.coe_coe, hh, sub_self]
+  rw [hφ, LinearMap.sub_apply, LinearMap.id_apply, map_sub, LinearEquiv.coe_toLinearMap, hh, sub_self]
 
 theorem single_fst_of_comm {i k : Fin s} (hsep : ∃ t ∈ T',
     (∀ u ∈ galSigns p (Nat.card F), t k ≠ u * t i) ∧ (t k ≠ 0 ∨ t i ≠ 0)) (x : D) :
@@ -230,23 +232,6 @@ theorem normal_fixGrp {ψ : StatedSp n F →* G} {H : Subgroup G} (hH : H ≤ ψ
   · simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact H.mul_mem (H.mul_mem h.2 hmH) (H.inv_mem h.2)
 
-theorem exists_cover_two (P : Fin s → Prop)
-    (h : ∀ a b c, a ≠ b → a ≠ c → b ≠ c → P a → P b → P c → False) (i₀ : Fin s) :
-    ∃ j₁ j₂, ∀ i, P i → i = j₁ ∨ i = j₂ := by
-  by_cases h1 : ∃ a, P a
-  · obtain ⟨a, ha⟩ := h1
-    by_cases h2 : ∃ b, P b ∧ b ≠ a
-    · obtain ⟨b, hb, hba⟩ := h2
-      refine ⟨a, b, fun i hi => ?_⟩
-      by_contra hne
-      push Not at hne
-      exact h a b i (Ne.symm hba) (Ne.symm hne.1) (Ne.symm hne.2) ha hb hi
-    · refine ⟨a, a, fun i hi => ?_⟩
-      by_contra hne
-      push Not at hne
-      exact h2 ⟨i, hi, hne.1⟩
-  · exact ⟨i₀, i₀, fun i hi => absurd ⟨i, hi⟩ h1⟩
-
 end Fix
 
 theorem sep_of_jointAligned {s p : ℕ} [Fact p.Prime] {O : Subgroup (ZMod p)ˣ}
@@ -294,13 +279,6 @@ theorem ofAdd_sum_smul_mem {G : Type} [Group G] {p s m : ℕ} [NeZero p]
   · rw [ofAdd_zero, map_one]
     exact H.one_mem
 
-theorem mem_centralizer_of_commutator_eq_bot {G : Type} [Group G] {J N : Subgroup G}
-    (hN : ⁅J, N⁆ = ⊥) {b : G} (hb : b ∈ N) : b ∈ Subgroup.centralizer (J : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hN ha
-  exact ((Subgroup.mem_centralizer_iff.mp h1) b hb).symm
-
 end CoordSpNs
 
 open CoordSpNs
@@ -310,7 +288,7 @@ theorem ggSpNsFrameShapeInput_holds : GGSpNsFrameShapeInput := by
     hcard
   classical
   have hpp : p.Prime := Fact.out
-  have hpF : (p : F) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have hprim := NSFrame.root_isPrimitiveRoot (g := g) hpp hpF hgd
   have hζ : AdjoinRoot.root g ^ p = 1 := hprim.pow_eq_one
   have : Module.Finite F (AdjoinRoot g) := (CoordSL.rootPB g).finite
@@ -476,7 +454,7 @@ theorem ggSpNsFrameShapeInput_holds : GGSpNsFrameShapeInput := by
     exfalso
     rcases hdich _ inf_le_right hN₀ with hJ0 | hJ0
     ·
-      apply LinSemisimple.false_of_isQuasisimple_of_commute hJ.2.2
+      apply RootPlaneA.false_of_isQuasisimple_of_comm hJ.2.2
       have h1 : ∀ a ∈ J, a = 1 := by
         intro a ha
         obtain ⟨⟨Z, hZ, rfl⟩, -⟩ := Subgroup.mem_inf.mp (hJ0 ha)

@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest8b
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4CubeHyperGen
 import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.LangLeviAux
 import CFSG.RankThree.PartTwo.Sec21.ReeF4Conj2ProofCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -127,14 +128,6 @@ private theorem mem_of_range_eq {G H : Type*} [Group G] [Group H] {ψ : G →* H
   rw [← hr]
   exact ⟨A, rfl⟩
 
-private theorem exists_mem_not_mem_of_card_lt {G : Type*} [Group G] [Finite G]
-    {E H : Subgroup G} (h : Nat.card H < Nat.card E) : ∃ a ∈ E, a ∉ H := by
-  by_contra hcon
-  have hle : E ≤ H := fun a ha => by
-    by_contra haH
-    exact hcon ⟨a, ha, haH⟩
-  exact absurd (Subgroup.card_le_of_le hle) (not_le.2 h)
-
 end Cubes
 
 section LangLevi
@@ -186,7 +179,7 @@ theorem exists_kills_of_conj {τ : Tag} {K : Type} [Field K] [Finite K]
   classical
   choose! b hb hbα using hk
   have ha : ∀ x : A, ∃ a, rootDiagUnit τ a = diagMap D x :=
-    fun x => exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D x.2)
+    fun x => StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D x.2)
   choose a ha using ha
   set n := D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (D.c : ModGL τ K) * g
     with hn
@@ -431,9 +424,9 @@ private theorem negHyp_decomp {K : Type} [Field K] [Finite K]
   have hoe : orderOf e = 3 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime (hE₀.2 e he) he1
-  obtain ⟨x₁, hx₁, hx₁e⟩ := exists_mem_not_mem_of_card_lt (E := E₀) (H := Subgroup.zpowers e)
+  obtain ⟨x₁, hx₁, hx₁e⟩ := exists_not_mem_of_card_lt (E := E₀) (H := Subgroup.zpowers e)
     (by rw [Nat.card_zpowers, hoe, hc]; norm_num)
-  obtain ⟨x₂, hx₂, hx₂P⟩ := exists_mem_not_mem_of_card_lt (E := E₀)
+  obtain ⟨x₂, hx₂, hx₂P⟩ := exists_not_mem_of_card_lt (E := E₀)
     (H := Subgroup.closure ({e, x₁} : Set (adjointGroup Tag.F4 K)))
     (by rw [card_closure_pair_of_not_mem Nat.prime_three hE₀ he hx₁ he1 hx₁e, hc]; norm_num)
   have hx₁P : x₁ ∈ Subgroup.closure ({e, x₁} : Set (adjointGroup Tag.F4 K)) :=
@@ -586,8 +579,8 @@ private theorem negHyp_close {K : Type} [Field K] [Finite K] (hK : Nat.card K % 
       obtain ⟨b, hb, hbα⟩ := mem_killSub.1 (hle ha)
       exact ⟨b, hb.trans (conjBC_apply g a), hbα⟩
     exact hreg DF β hβ hk
-  obtain ⟨cA, hcA⟩ := ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup (hA.diag DA hDA)
-  obtain ⟨cB, hcB⟩ := ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup (hB.diag DB hDB)
+  obtain ⟨cA, hcA⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (hA.diag DA hDA)
+  obtain ⟨cB, hcB⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (hB.diag DB hDB)
   have hAc : ∀ B, rootDiagUnit Tag.F4 cA * ψB B = ψB B * rootDiagUnit Tag.F4 cA := fun B => by
     rw [hcA]
     exact frames_commute hrA hrB DA B
@@ -608,7 +601,7 @@ private theorem negHyp_close {K : Type} [Field K] [Finite K] (hK : Nat.card K % 
     refine hkills (σA i j) (hA.isRoot i j hij)
       (mem_killSub.2 ⟨_, hge.symm, rootChar_eq_one_of_frame_commute hA hdA hij⟩)
       (mem_killSub.2 ⟨cA * cB, hxc, ?_⟩)
-    rw [rootChar_mul', (rootChar_frame_eq_one_iff hA hDA hcA.symm hij).2 hdeq,
+    rw [ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple', (rootChar_frame_eq_one_iff hA hDA hcA.symm hij).2 hdeq,
       rootChar_eq_one_of_frame_commute hA hBc hij, one_mul]
   have hneB : ∀ i j : Fin 3, i ≠ j → (DB : Matrix (Fin 3) (Fin 3) (AlgebraicClosure K)) i i ≠
       (DB : Matrix (Fin 3) (Fin 3) (AlgebraicClosure K)) j j := by
@@ -616,7 +609,7 @@ private theorem negHyp_close {K : Type} [Field K] [Finite K] (hK : Nat.card K % 
     refine hkills (σB i j) (hB.isRoot i j hij)
       (mem_killSub.2 ⟨_, hge.symm, rootChar_eq_one_of_frame_commute hB hdB hij⟩)
       (mem_killSub.2 ⟨cA * cB, hxc, ?_⟩)
-    rw [rootChar_mul', rootChar_eq_one_of_frame_commute hB hAc hij,
+    rw [ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple', rootChar_eq_one_of_frame_commute hB hAc hij,
       (rootChar_frame_eq_one_iff hB hDB hcB.symm hij).2 hdeq, one_mul]
   have hy3 : y ^ 3 = 1 := by
     have hDA1 : DA ^ 3 = 1 := pow_three_eq_one_of_diag hDA hneA hDA3
@@ -640,7 +633,7 @@ private theorem negHyp_close {K : Type} [Field K] [Finite K] (hK : Nat.card K % 
     intro hx'
     obtain ⟨b, hb, hbα⟩ := mem_killSub.1 hx'
     have hbc : b = cA * cB := CFSG.LieType.Chevalley.rootDiagUnit_injective (hb.trans hxc.symm)
-    rw [hbc, rootChar_mul', rootChar_eq_one_of_frame_commute hB hAc (i := 0) (j := 1)
+    rw [hbc, ClassicalInvolution.Balance.Bootstrap.rootChar_mul_tuple', rootChar_eq_one_of_frame_commute hB hAc (i := 0) (j := 1)
       (by decide), one_mul] at hbα
     exact hneB 0 1 (by decide)
       ((rootChar_frame_eq_one_iff hB hDB hcB.symm (i := 0) (j := 1) (by decide)).1 hbα)
@@ -764,18 +757,18 @@ theorem f4NonToralNegHyperplane_holds : F4NonToralNegHyperplane := by
   have h3 := three_le_card_of_threeScope_F4 hs
   have hnd : ¬ 3 ∣ Nat.card K := by omega
   obtain ⟨Fr, hFr, g, hgθ, hlang⟩ := exists_lang_algebraicClosure Tag.F4 K QuasiF4.wF4
-    (TwClass.w_theta TwClass.f4Six)
+    (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   let D₁ : LangLevi TwClass.f4Six.tag K TwClass.f4Six.w :=
     ⟨AlgebraicClosure K, Fr, hFr, g, hgθ, hlang⟩
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi K hnd D₁
   obtain ⟨z, hz, -, -, -⟩ := f4TwistedFrame_of K hK h3 D₁ ω hω
-  obtain ⟨e, he, he1'⟩ := exists_mem_not_mem_of_card_lt (E := E₀) (H := ⊥)
+  obtain ⟨e, he, he1'⟩ := exists_not_mem_of_card_lt (E := E₀) (H := ⊥)
     (by rw [Subgroup.card_bot, hc]; norm_num)
   have he1 : e ≠ 1 := fun h => he1' (Subgroup.mem_bot.2 h)
   have hoe : orderOf e = 3 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact orderOf_eq_prime (hE₀.2 e he) he1
-  obtain ⟨e', he', he'e⟩ := exists_mem_not_mem_of_card_lt (E := E₀) (H := Subgroup.zpowers e)
+  obtain ⟨e', he', he'e⟩ := exists_not_mem_of_card_lt (E := E₀) (H := Subgroup.zpowers e)
     (by rw [Nat.card_zpowers, hoe, hc]; norm_num)
   have hPE : Subgroup.closure ({e, e'} : Set (adjointGroup Tag.F4 K)) ≤ E₀ :=
     (Subgroup.closure_le E₀).2 (Set.insert_subset_iff.2 ⟨he, Set.singleton_subset_iff.2 he'⟩)

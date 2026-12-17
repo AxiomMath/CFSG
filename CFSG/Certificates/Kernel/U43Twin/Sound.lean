@@ -15,7 +15,7 @@ open CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.Check
 theorem cjK_dec {G H P : ℕ} (hG : Dig G) (hH : Dig H) (hP : Dig P) :
     normalize (mulRaw (mulRaw (dec G) (dec P)) (dec H)) = dec (cjK G H P) := by
   rw [mulRaw_dec hG hP, act_dec (mulK_dig hG hP) hH]
-  simp only [cjK, actK, CFSG.KC.Pack.strictN_eq]
+  simp only [cjK, actK, QMdlK.strictN_q]
 
 theorem ptAK_spec {n N : ℕ} {A : ℕ → ℕ → ℕ} {R : ℕ} {T : ℕ → ℕ} {E : ℕ → ℕ → ℕ}
     {PA LA SO SOI : ℕ → ℕ} {i : ℕ} (h : ptAK n N A R T E PA LA SO SOI i = true) :
@@ -27,16 +27,16 @@ theorem ptAK_spec {n N : ℕ} {A : ℕ → ℕ → ℕ} {R : ℕ} {T : ℕ → �
         (i + 1 ≠ N → posK n PA LA i < posK n PA LA (i + 1))) := by
   unfold ptAK at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := bAnd_spec h
-  obtain ⟨h2, h⟩ := bAnd_spec h
-  obtain ⟨h3, h4⟩ := bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, fun k hk => ?_, fun hi => ?_, fun hi => ?_⟩
   · have e := CFSG.KC.Pack.allBlk_spec h3 k hk
     rw [Nat.add_eq, Nat.zero_add, CFSG.KC.Pack.strictB_eq] at e
-    obtain ⟨e1, e⟩ := bAnd_spec e
-    obtain ⟨e2, e3⟩ := bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Nat.eq_of_beq_eq_true e2, ?_⟩
-    rw [bIf_eq] at e3
+    rw [ON.bIfE] at e3
     by_cases h0 : E i k = 0
     · exact Or.inl h0
     · have hb : Nat.beq (E i k) 0 = false :=
@@ -45,19 +45,19 @@ theorem ptAK_spec {n N : ℕ} {A : ℕ → ℕ → ℕ} {R : ℕ} {T : ℕ → �
       simp only [Bool.false_eq_true, ↓reduceIte] at e3
       exact Or.inr (Nat.le_of_ble_eq_true e3)
   · subst hi
-    rw [bIf_eq] at h4
+    rw [ON.bIfE] at h4
     simp only [Nat.beq_refl, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := bAnd_spec h4
-    obtain ⟨e2, e3⟩ := bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3⟩
   · have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h => hi (Nat.eq_of_beq_eq_true h)
-    rw [bIf_eq, hb] at h4
+    rw [ON.bIfE, hb] at h4
     simp only [Bool.false_eq_true, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := bAnd_spec h4
-    obtain ⟨e2, e⟩ := bAnd_spec e
-    obtain ⟨e3, e4⟩ := bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e3, e4⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Eq.mp Nat.blt_eq e2, Nat.eq_of_beq_eq_true e3, fun hi' => ?_⟩
-    rw [bIf_eq] at e4
+    rw [ON.bIfE] at e4
     have hb' : Nat.beq (Nat.succ i) N = false :=
       Bool.eq_false_iff.2 fun h => hi' (Nat.eq_of_beq_eq_true h)
     rw [hb'] at e4

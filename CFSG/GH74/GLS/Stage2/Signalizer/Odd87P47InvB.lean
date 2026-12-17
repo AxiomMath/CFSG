@@ -30,6 +30,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareSplit
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -44,7 +46,7 @@ section Model
 theorem p47_center_odd {K : Type} [Group K] [Finite K] {p n : ℕ}
     (hLie : LieModel (K ⧸ pPrimeCore 2 K) .PSL 3 p n) : Odd (Nat.card (Subgroup.center K)) := by
   obtain ⟨F, _, _, -, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle : Subgroup.center K ≤ pPrimeCore 2 K := by
     intro x hx
@@ -73,7 +75,7 @@ theorem p47_exists_phi {Y : Type} [Group Y] {K : Subgroup Y} {b : Y} (hbK : b �
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (φ : ↥K →* projectiveSL 3 F), Nat.card F = p ^ n ∧
       Function.Surjective φ ∧ φ.ker = Subgroup.center ↥K ∧ φ ⟨b, hbK⟩ = tInv := by
   obtain ⟨F, iF, fF, hFcard, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hoddF : Odd (Nat.card F) := hFcard ▸ (hp.odd_of_ne_two hp2).pow
   have h2 : (2 : F) ≠ 0 := CFSG.ABGLocalTools.two_ne_zero_of_odd_card hoddF
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -121,7 +123,7 @@ theorem p47_map_ne_bot {X : Subgroup Y} (hq : IsQuasisimple ↥(ncl X)) {F : Typ
   have hZn : Zc.Normal := ⟨fun n hn' g => by
     obtain ⟨z₀, hz₀, rfl⟩ := hn'
     refine ⟨MulAut.conjNormal g z₀,
-      CFSG.GH74.GLS.Stage2.Signalizer.L46E.AutC.mulAut_mem_center (MulAut.conjNormal g) hz₀, ?_⟩
+      mulAut_mem_center (MulAut.conjNormal g) hz₀, ?_⟩
     exact MulAut.conjNormal_apply g z₀⟩
   have hXZ : (X : Set Y) ⊆ Zc := by
     intro x hx

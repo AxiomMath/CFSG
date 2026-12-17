@@ -4,6 +4,8 @@ public import CFSG.Open.StatedAPI
 import CFSG.RankThree.GF2n.Stroth80.Sec5SLDual
 import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.ClassicalGroups.Orthogonal.Models
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -162,12 +164,6 @@ private lemma vecMul_spJ (v : Fin m ⊕ Fin m → K) : v ᵥ* spJ m K = -(spJ m 
   have h := vecMul_transpose (spJ m K)ᵀ v
   rwa [transpose_transpose, spJ_transpose, neg_mulVec] at h
 
-private lemma vecMulVec_mulVec' {ι : Type} [Fintype ι] (a b x : ι → K) :
-    vecMulVec a b *ᵥ x = (b ⬝ᵥ x) • a := by
-  funext i
-  simp only [mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
 private lemma vecMulVec_neg_right {ι : Type} (a b : ι → K) :
     vecMulVec a (-b) = -vecMulVec a b := by
   ext i j
@@ -193,7 +189,7 @@ private def spTr (m : ℕ) (K : Type) [Field K] (c : K) (v : Fin m ⊕ Fin m →
 private lemma spTr_mulVec (c : K) (v x : Fin m ⊕ Fin m → K) :
     spTr m K c v *ᵥ x = x + (c * ((spJ m K *ᵥ v) ⬝ᵥ x)) • v := by
   unfold spTr
-  rw [add_mulVec, one_mulVec, smul_mulVec, vecMulVec_mulVec', smul_smul]
+  rw [add_mulVec, one_mulVec, smul_mulVec, vecMulVec_mulVec_basis, smul_smul]
 
 private lemma spTr_zero (v : Fin m ⊕ Fin m → K) : spTr m K 0 v = 1 := by
   simp [spTr]
@@ -321,17 +317,6 @@ section Eichler
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-private theorem eq_smul_of_commute_eichler (f : V →+ V) {u w x : V} (hu : Q u = 0)
-    (hw : polar Q u w = 0) (hxu : polar Q x u = 0) (hxw : polar Q x w = 1) (l : K)
-    (hE : f (eichler Q u (l • w) x) = eichler Q u (l • w) (f x)) :
-    f (l • u) = (-(l * polar Q (f x) u)) • w +
-      (l * polar Q (f x) w + l ^ 2 * Q w * polar Q (f x) u) • u := by
-  have hl : polar Q u (l • w) = 0 := by rw [polar_smul_right_eq, hw, mul_zero]
-  rw [eichler_apply hu hl x, eichler_apply hu hl (f x)] at hE
-  simp only [hxu, hxw, polar_smul_right_eq, map_smul_eq_sq, zero_smul, add_zero, mul_zero,
-    mul_one, map_sub] at hE
-  linear_combination (norm := module) (-1 : K) • hE
-
 private theorem mem_homSubmodule_of_commute_eichler (f : V →+ V) {u w₀ w₁ x₀ x₁ : V} (hu : Q u = 0)
     (hw₀ : polar Q u w₀ = 0) (hw₁ : polar Q u w₁ = 0)
     (hx₀u : polar Q x₀ u = 0) (hx₀ : polar Q x₀ w₀ = 1)
@@ -357,12 +342,6 @@ private theorem mem_homSubmodule_of_commute_eichler (f : V →+ V) {u w₀ w₁ 
   · rw [hb0] at h0'
     rw [h0']
     module
-
-private theorem exists_perp_polar_eq_one (hQ : (polarBilin Q).Nondegenerate) (P : HypPair Q)
-    {x : V} (hx : x ∈ P.perp) (hx0 : x ≠ 0) : ∃ y ∈ P.perp, polar Q x y = 1 := by
-  obtain ⟨y₀, hy₀, hne⟩ := (HypPair.polarNondegOn_perp hQ P).exists_polar_ne_zero hx hx0
-  exact ⟨(polar Q x y₀)⁻¹ • y₀, P.perp.smul_mem _ hy₀, by
-    rw [polar_smul_right_eq, inv_mul_cancel₀ hne]⟩
 
 private theorem eichler_mem_commutator_of_perp (hQ : (polarBilin Q).Nondegenerate)
     (P : HypPair Q) {u x : V} (hpu : ∀ y ∈ P.perp, polar Q u y = 0) (hx : x ∈ P.perp)
@@ -485,33 +464,11 @@ section Dictionary
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-private theorem commute_of_mem_derivedOrthogonal {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K}
-    (hQ : ⇑Q = Q₀) (f : (ι → K) →+ (ι → K))
-    (hf : ∀ A ∈ StatedOmega Q₀, ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = (A : Matrix ι ι K) *ᵥ f v)
-    {g : (ι → K) ≃ₗ[K] (ι → K)}
-    (hg : g ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
-      TauCeti.QuadraticMap.orthogonalGroup Q⁆) (v : ι → K) : f (g v) = g (f v) := by
-  obtain ⟨A, hAg⟩ : ∃ A : GL ι K, toLinEquiv ι K A = g :=
-    ⟨(toLinEquiv ι K).symm g, (toLinEquiv ι K).apply_symm_apply g⟩
-  have hA : A ∈ StatedOmega Q₀ := by
-    rw [statedOmega_eq_comap hQ, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, hAg]
-    exact hg
-  have hgA : ∀ w, g w = (A : Matrix ι ι K) *ᵥ w := fun w => by rw [← hAg, toLinEquiv_apply]
-  rw [hgA v, hf A hA v, hgA (f v)]
-
 end Dictionary
 
 section Plus
 
 variable {K : Type} [Field K] {m : ℕ}
-
-private lemma exists_two_ne (hm : 3 ≤ m) (i : Fin m) :
-    ∃ j k : Fin m, j ≠ i ∧ k ≠ i ∧ j ≠ k := by
-  have h : 1 < (Finset.univ.erase i).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨j, hj, k, hk, hjk⟩ := Finset.one_lt_card.mp h
-  exact ⟨j, k, (Finset.mem_erase.mp hj).1, (Finset.mem_erase.mp hk).1, hjk⟩
 
 private def plusAniso (K : Type) [Field K] (j : Fin m) : Fin m ⊕ Fin m → K :=
   Pi.single (Sum.inl j) 1 + Pi.single (Sum.inr j) 1
@@ -568,7 +525,7 @@ theorem addCommutantScalar_statedOmegaPlus (hm : 3 ≤ m) :
       ((Pi.single (Sum.inr i) 1 : Fin m ⊕ Fin m → K) ∈ homSubmodule (K := K) f ∧
         f (Pi.single (Sum.inr i) 1) = b • (Pi.single (Sum.inr i) 1 : Fin m ⊕ Fin m → K)) := by
     intro i
-    obtain ⟨j, k, hji, hki, hjk⟩ := exists_two_ne hm i
+    obtain ⟨j, k, hji, hki, hjk⟩ := exists_three_distinct hm i
     obtain ⟨⟨he, a, ha⟩, ⟨hfm, b, hb⟩⟩ := plus_hyp_mem_hom f hcomm hji hki hjk
     exact ⟨a, b, ⟨he, ha⟩, ⟨hfm, hb⟩⟩
   choose a b hpe hpf using hpair
@@ -576,11 +533,11 @@ theorem addCommutantScalar_statedOmegaPlus (hm : 3 ≤ m) :
     fun i k hki => eq_smul_of_perp hnd (plusPair K i) f hcomm (hpe i).1 (hpf i).1 (hpe i).2
       (hpf i).2 (plusAniso_mem_perp hki) (by rw [quadPlus_plusAniso]; exact one_ne_zero)
   have hab : ∀ i : Fin m, b i = a i := fun i => by
-    obtain ⟨j, -, hji, -, -⟩ := exists_two_ne hm i
+    obtain ⟨j, -, hji, -, -⟩ := exists_three_distinct hm i
     exact (hK i j hji).1
   have haeq : ∀ i j : Fin m, a i = a j := by
     intro i j
-    obtain ⟨j', k', hj'i, hk'i, hjk'⟩ := exists_two_ne hm i
+    obtain ⟨j', k', hj'i, hk'i, hjk'⟩ := exists_three_distinct hm i
     obtain ⟨k, hki, hkj⟩ : ∃ k : Fin m, k ≠ i ∧ k ≠ j := by
       by_cases h : j' = j
       · exact ⟨k', hk'i, fun h' => hjk' (h.trans h'.symm)⟩

@@ -62,9 +62,9 @@ theorem conj_mem_Qa (g : G) : g * S.z * g⁻¹ ∈ S.Qa g := (S.conjBy g).z_mem_
 theorem at_mem_Dt (H : Hyp4 S g) : aT S g ∈ Dt S g :=
   S.cl_mem_clSub ⟨H.conj_mem, conj_mem_Qa g⟩ H.conj_mem
 
-theorem aT_ne_zero (H : Hyp4 S g) : aT S g ≠ 0 := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+theorem aT_ne_zero (H : Hyp4 S g) : aT S g ≠ 0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
 
-theorem q_aT (H : Hyp4 S g) : S.q (aT S g) = 0 := q_cl_conj_z S H.conj_mem
+theorem q_aT (H : Hyp4 S g) : S.q (aT S g) = 0 := Setting.q_cl_conj_z S H.conj_mem
 
 theorem Lbar_fix (H : Hyp4 S g) {s : S.O} (hs : s ∈ S.Lbar g) :
     (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (aT S g) = aT S g := by
@@ -85,7 +85,7 @@ theorem Lbar_perp (H : Hyp4 S g) (C : Cons311 S g) {s : S.O} (hs : s ∈ S.Lbar 
 
 theorem Lbar_comm (H : Hyp4 S g) {s : S.O} (hs : s ∈ S.Lbar g) {d : S.Qt} (hd : d ∈ Dt S g) :
     (s : S.Qt ≃ₗ[ZMod 2] S.Qt) d - d = 0 ∨ (s : S.Qt ≃ₗ[ZMod 2] S.Qt) d - d = aT S g := by
-  obtain ⟨y, hy, rfl⟩ := (mem_Lbar S).1 hs
+  obtain ⟨y, hy, rfl⟩ := (Setting.mem_Lbar_iff S).1 hs
   obtain ⟨x, ⟨-, hxa⟩, hxQ, rfl⟩ := S.mem_clSub_iff.1 hd
   rw [S.ρ_cl y hxQ]
   have hyQ : (y : G) ∈ (S.conjBy g).QG := hy.1

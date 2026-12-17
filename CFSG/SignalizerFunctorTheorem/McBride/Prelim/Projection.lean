@@ -1,43 +1,14 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.DirectProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride
 
 variable {G : Type*} [Group G]
-
-private theorem map_conj_one (J : Subgroup G) : J.map (MulAut.conj (1 : G)).toMonoidHom = J := by
-  ext x
-  simp
-
-private theorem map_conj_map_conj (J : Subgroup G) (a b : G) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨j, hj, rfl⟩, rfl⟩
-    exact ⟨j, hj, by simp [mul_assoc]⟩
-  · rintro ⟨j, hj, rfl⟩
-    exact ⟨_, ⟨j, hj, rfl⟩, by simp [mul_assoc]⟩
-
-private theorem map_conj_inv_map_conj (J : Subgroup G) (a : G) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = J := by
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
-
-private theorem map_conj_map_conj_inv (J : Subgroup G) (a : G) :
-    (J.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom = J := by
-  simpa using map_conj_inv_map_conj J a⁻¹
-
-private theorem mem_normalizer_of_map_conj_eq {J : Subgroup G} {a b : G}
-    (h : J.map (MulAut.conj a).toMonoidHom = J.map (MulAut.conj b).toMonoidHom) :
-    b⁻¹ * a ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have h1 := map_conj_map_conj J a b⁻¹
-  rw [h, map_conj_inv_map_conj] at h1
-  exact h1.symm
 
 private theorem exists_equivariant_fn {A J : Subgroup G} {x : G} (hxJ : x ∈ J)
     (hx : x ∈ Subgroup.centralizer ((A ⊓ Subgroup.normalizer (J : Set G) : Subgroup G) : Set G)) :
@@ -50,7 +21,7 @@ private theorem exists_equivariant_fn {A J : Subgroup G} {x : G} (hxJ : x ∈ J)
         a * x * a⁻¹ = b * x * b⁻¹ := by
     intro a ha b hb hab
     have hmem : b⁻¹ * a ∈ A ⊓ Subgroup.normalizer (J : Set G) :=
-      Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hb) ha, mem_normalizer_of_map_conj_eq hab⟩
+      Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem hb) ha, inv_mul_mem_normalizer_of_map_eq hab⟩
     have hc := Subgroup.mem_centralizer_iff.mp hx (b⁻¹ * a) hmem
     calc a * x * a⁻¹ = b * (b⁻¹ * a * x) * a⁻¹ := by group
       _ = b * (x * (b⁻¹ * a)) * a⁻¹ := by rw [hc]
@@ -75,17 +46,17 @@ private theorem exists_equivariant_fn {A J : Subgroup G} {x : G} (hxJ : x ∈ J)
     · rw [f_not K h]
       exact one_mem K
   · have := f_orbit 1 (one_mem A)
-    rwa [map_conj_one, one_mul, inv_one, mul_one] at this
+    rwa [map_conj_one', one_mul, inv_one, mul_one] at this
   · intro c hc K
     by_cases h : ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom
     · obtain ⟨a, ha, rfl⟩ := h
-      rw [map_conj_map_conj, f_orbit a ha, f_orbit (c * a) (mul_mem hc ha)]
+      rw [Subgroup.map_conj_map_conj, f_orbit a ha, f_orbit (c * a) (mul_mem hc ha)]
       group
     · have h' : ¬ ∃ a ∈ A,
           K.map (MulAut.conj c).toMonoidHom = J.map (MulAut.conj a).toMonoidHom := by
         rintro ⟨b, hb, hKb⟩
         refine h ⟨c⁻¹ * b, mul_mem (inv_mem hc) hb, ?_⟩
-        rw [← map_conj_map_conj, ← hKb, map_conj_inv_map_conj]
+        rw [← Subgroup.map_conj_map_conj, ← hKb, conj_conj_inv]
       rw [f_not K h, f_not _ h']
       group
   · intro K
@@ -94,7 +65,7 @@ private theorem exists_equivariant_fn {A J : Subgroup G} {x : G} (hxJ : x ∈ J)
       exact Or.inr ⟨a, ha, f_orbit a ha⟩
     · exact Or.inl (f_not K h)
 
-private theorem exists_coord_eq [Finite G] {S : Set (Subgroup G)} {L A : Subgroup G}
+public theorem exists_coord_eq [Finite G] {S : Set (Subgroup G)} {L A : Subgroup G}
     (hL : IsDirectProduct S L)
     (hA : ∀ a ∈ A, ∀ J ∈ S, J.map (MulAut.conj a).toMonoidHom ∈ S) {J : Subgroup G} (hJ : J ∈ S)
     {x : G} (hxJ : x ∈ J)
@@ -113,7 +84,7 @@ private theorem exists_coord_eq [Finite G] {S : Set (Subgroup G)} {L A : Subgrou
     have hy : (⟨c * (y : G) * c⁻¹, hL.conj_mem hc' y.2⟩ : L) = y := by
       refine hL.ext_coord fun K hK => Subtype.ext ?_
       have hK₀ : K.map (MulAut.conj c⁻¹).toMonoidHom ∈ S := hA c⁻¹ (inv_mem hc) K hK
-      have hK₀c := map_conj_map_conj_inv K c
+      have hK₀c := conj_inv_conj K c
       have h1 := hL.coord_conj hc' hK₀ y.2
       have h2 := hL.coord_val_congr hK (hc' _ hK₀) hK₀c.symm
         ⟨c * (y : G) * c⁻¹, hL.conj_mem hc' y.2⟩

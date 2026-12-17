@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.K72SLPiInndiag
 import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
 import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 import CFSG.RankThree.PartTwo.KFacts.K71IdentPSU3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,17 +26,6 @@ theorem isPerfect_of_suzukiModel {H : Type} [Group H] {p f : ℕ}
   have := (CFSG.LieType.Ree.suzuki_perfect (K := K) ha hcard).2
   exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
 
-theorem five_dvd_card_of_suzukiModel {H : Type} [Group H]
-    {p f : ℕ} (h : CFSG.Blueprint.SuzukiModel H p f) : 5 ∣ Nat.card H := by
-  obtain ⟨-, a, -, K, _, _, rfl, hcard, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hcard]
-  refine Dvd.dvd.mul_left ?_ _
-  have h1 : ((2 : ℕ) ^ (2 * a + 1)) ^ 2 = 4 * 16 ^ a := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 2 + 4 * a by ring, pow_add, pow_mul]
-    norm_num
-  rw [h1, Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem false_of_surjective {H Q : Type} [Group H] [Group Q] (hH : NoSzSection H)
     (φ : H →* Q) (hφ : Function.Surjective φ) {p f : ℕ}
     (hQ : CFSG.Blueprint.SuzukiModel Q p f) : False := by
@@ -44,7 +34,7 @@ theorem false_of_surjective {H Q : Type} [Group H] [Group Q] (hH : NoSzSection H
     obtain ⟨x, rfl⟩ := hφ q
     exact ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩
   exact hH ⊤ ψ.ker p f
-    (suzukiModel_of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψs) hQ)
+    (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψs) hQ)
 
 theorem noSzSection_of_surjective {G H : Type} [Group G] [Group H] (φ : G →* H)
     (hφ : Function.Surjective φ) (hG : NoSzSection G) : NoSzSection H := by
@@ -332,7 +322,7 @@ theorem kSL3PiNoSz_of (h : KSGL3NoSz) : KSL3PiNoSz := by
       have h2 : p' ^ e = 2 := by
         have : 2 ≤ p' ^ e := le_trans (Fact.out : p'.Prime).two_le (Nat.le_self_pow (by omega) _)
         omega
-      obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two (Fact.out : Nat.Prime p') h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two (Fact.out : Nat.Prime p') h2
       have hU : UnitaryFieldData 2 1 (GaloisField 2 (2 * 1)) :=
         (Sec13.piField_galoisField_two 2 1 le_rfl).unitary
       obtain ⟨ψ⟩ := nonempty_unitaryPSU_mulEquiv_projSU hU

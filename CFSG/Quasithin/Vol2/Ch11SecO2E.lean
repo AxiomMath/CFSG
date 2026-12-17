@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO2D
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,8 +44,8 @@ theorem mulVec_of_conj_swap [Finite K] [CharP K 2] (hK4 : ∃ s : Finset K, s.ca
   have hE2 : (spLevi 1 swap2 : StatedSp 2 K)⁻¹ = spLevi 1 swap2 := by
     rw [inv_eq_iff_mul_eq_one]
     apply mat_injective
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, map_mul, map_one, ← Matrix.mulVec_mulVec,
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, map_mul, map_one, ← Matrix.mulVec_mulVec,
       mulVec_spLevi_swap2, mulVec_spLevi_swap2, Matrix.one_mulVec]
     refine vec4_eq ?_ ?_ ?_ ?_ <;> simp [vec4]
   rw [hE2] at h
@@ -115,8 +116,8 @@ theorem commute_of_mem_Q1 [Finite K] [CharP K 2] {M : StatedSp 2 K}
   have hd01 : d01 = a10 := by linear_combination a11 * k2 - a10 * k4 - d01 * hdet - a10 * h2
   have hd11 : d11 = a00 := by linear_combination a00 * k4 - a01 * k2 - d11 * hdet
   apply mat_injective
-  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, map_mul, map_mul, ← Matrix.mulVec_mulVec,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, map_mul, map_mul, ← Matrix.mulVec_mulVec,
     ← Matrix.mulVec_mulVec, hN, hN, hcol, hcol]
   refine vec4_eq ?_ ?_ ?_ ?_ <;>
     simp only [vec4, Sum.elim_inl, Sum.elim_inr, Matrix.cons_val_zero, Matrix.cons_val_one,

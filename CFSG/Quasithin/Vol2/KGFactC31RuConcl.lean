@@ -9,6 +9,9 @@ public import CFSG.Quasithin.Vol2.KGFactC31E8
 public import CFSG.Quasithin.Vol2.KGFactC31Gen
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31Rad
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -61,7 +64,7 @@ theorem concl_L3 [Finite A] {G₀ : Type} [Group G₀] [Finite G₀] {S M₀ R M
     rw [Subgroup.card_map_of_injective hι, hcM] at h1
     have hKpos : 0 < Nat.card K := Nat.card_pos
     have h2 : Nat.card α₀.range = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
-      rw [E8.card_statedSL3]
+      rw [StatedAPI.card_statedSL_three_zmod_two]
       exact Nat.eq_of_mul_eq_mul_right hKpos h1
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ h2
@@ -119,7 +122,7 @@ theorem isQuasisimple_of_isPSU33 {X : Type} [Group X] (h : IsPSU 3 3 1 X) :
     CFSG.IsQuasisimple X := by
   have hs : IsSimpleGroup X := SBc11.isSimpleGroup_of_list (Or.inr (Or.inr h))
   have := hs
-  have hc : Nat.card X = 6048 := SBc11.card_of_isPSU_three_three h
+  have hc : Nat.card X = 6048 := Vol2.Ch11.SecA.card_of_isPSU_three h
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have hnc : ∃ a b : X, a * b ≠ b * a := by
     by_contra hall
@@ -229,7 +232,7 @@ private theorem isG2BlockNumeric_aux [Finite Γ] {L Q : Subgroup Γ} [(Q.subgrou
       have hLQ : L ≤ Q := fun l hl => hC ⟨hl, Subgroup.mem_centralizer_iff.mpr fun q hq => by
         have hq' : q ∈ Q ⊓ Subgroup.centralizer (L : Set Γ) := by rw [h]; exact hq
         exact (Subgroup.mem_centralizer_iff.mp hq'.2 l hl).symm⟩
-      have hc6 := SBc11.card_of_isPSU_three_three hpsu
+      have hc6 := Vol2.Ch11.SecA.card_of_isPSU_three hpsu
       have h1 : Nat.card (↥L ⧸ Q.subgroupOf L) = 1 := by
         rw [Nat.card_eq_one_iff_unique]
         refine ⟨⟨fun x y => ?_⟩, inferInstance⟩
@@ -273,7 +276,7 @@ private theorem isG2BlockNumeric_aux [Finite Γ] {L Q : Subgroup Γ} [(Q.subgrou
     rw [h, Subgroup.card_bot] at hcard
     norm_num at hcard
   have hshort : CFSG.QuasithinUnique.IsShort2 L := by
-    refine ⟨fun N _ hN => Hex.eq_top_of_isPGroup_quot' N hN, ?_, ⟨?_, ?_⟩,
+    refine ⟨fun N _ hN => eq_top_of_isPGroup_quot N hN, ?_, ⟨?_, ?_⟩,
       Or.inl (isQuasisimple_of_isPSU33 hpsuP), ?_, ?_⟩
     · unfold CFSG.QuasithinUnique.CharTwo
       rw [hO]

@@ -12,13 +12,14 @@ public meta import CFSG.Sporadic.Schreier.TitsBasic
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public import CFSG.Sporadic.Schreier.TitsCertCheckInputs
 public import CFSG.Sporadic.Schreier.TitsLocalCheckInputs
 public import Certificates.Kernel.TitsOct.Checks
 public import Certificates.Kernel.Sporadic.Tits.Bind2264
 public import CFSG.Certificates.Kernel.TitsOctSound
 public import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Finite
+import CFSG.Shared.Sporadic.Schreier.TitsAction
 
 public section
 
@@ -37,13 +38,13 @@ local notation "TA" => CFSG.Sporadic.Schreier.Tits.titsA
 
 theorem lpD_eq {i : ℕ} (hi : i < 8775) : lpD i = lpK i := by
   have h := lpEq
-  rw [bAnd_eq', Bool.and_eq_true, allN_iff'] at h
+  rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Raw.Orb.allN_iff] at h
   exact Nat.eq_of_beq_eq_true (h.2 i hi)
 
 theorem k4' {v : ℕ} (hv : v < 2925) :
     lpK (3 * v) < lpK (3 * v + 1) ∧ lpK (3 * v + 1) < lpK (3 * v + 2) ∧ lpK (3 * v + 2) < 1755 := by
-  have h := allN_iff'.1 k4 v hv
-  simp only [bAnd_eq', Bool.and_eq_true, Nat.blt_eq] at h
+  have h := Raw.Orb.allN_iff.1 k4 v hv
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem hlp {i : ℕ} (hi : i < 8775) : lpD i < 1755 := by
@@ -66,16 +67,13 @@ theorem hlpd {v : ℕ} (hv : v < 2925) {k : ℕ} (hk : k < 3) {j : ℕ} (hj : j 
 theorem nbOK : NbOK lpD PL :=
   nbOK_of_incK (fun _ hi => hlp hi) (fun _ hv _ hk _ hj e => hlpd hv hk hj e) inc
 
-theorem lpK_pt (v : Fin 2925) {k : ℕ} (hk : k < 3) : lpK (3 * v + k) = titsLinePt v k := by
-  rw [titsLinePt_val v hk, CertificateChecks.KernelSporSch.TitsAction.lp_get (by omega)]
-
 theorem lineK (v : Fin 2925) (p : Fin 1755) : p ∈ titsLine v ↔ ∃ k < 3, lpK (3 * v + k) = p := by
   constructor
   · intro h
     obtain ⟨k, hk, e⟩ := RuType.J47.exists_linePt_of_mem h
-    exact ⟨k, hk, by rw [lpK_pt v hk, e]⟩
+    exact ⟨k, hk, by rw [KernelTwoF4Lie.lpK_eq v hk, e]⟩
   · rintro ⟨k, hk, e⟩
-    have e' : titsLinePt v k = p := Fin.ext (by rw [← lpK_pt v hk, e])
+    have e' : titsLinePt v k = p := Fin.ext (by rw [← KernelTwoF4Lie.lpK_eq v hk, e])
     rw [← e']
     exact RuType.J47.linePt_mem v hk
 
@@ -135,7 +133,7 @@ theorem lay_at {b cnt LAY PAR : ℕ} (h : layK lpD PL b cnt LAY PAR = true) :
 
 theorem lpD_pt (v : Fin 2925) {k : ℕ} (hk : k < 3) : lpD (3 * v + k) = titsLinePt v k := by
   have := v.2
-  rw [lpD_eq (by omega), lpK_pt v hk]
+  rw [lpD_eq (by omega), KernelTwoF4Lie.lpK_eq v hk]
 
 theorem line_iff {g : ↥TA} {f : ℕ → ℕ} (hf : ∀ y < 1755, f y = ev g.1 y) (v w : Fin 2925) :
     (∀ k < 3, onLine lpD (f (lpD (3 * v + k))) w = true) ↔ g.1 • titsLine v = titsLine w := by
@@ -193,8 +191,8 @@ theorem codesMem {wd : List ℕ} (hw : CodesOK wd) : wordP titsGen wd ∈ TA := 
   · exact Subgroup.inv_mem _ (titsGen_mem_titsA h4)
 
 theorem hGI : ∀ h < 4, PR (GI h) (titsGen h)⁻¹ := fun h hh => by
-  obtain ⟨g, hg, hgi⟩ := CFSG.KC.EnumSound.permOK_perm (allN_iff'.1 invG h hh)
-  rwa [CFSG.KC.EnumSound.prep_unique hg (hF' h hh)] at hgi
+  obtain ⟨g, hg, hgi⟩ := CFSG.KC.EnumSound.permOK_perm (Raw.Orb.allN_iff.1 invG h hh)
+  rwa [Suz27216.suzPrep_eq hg (hF' h hh)] at hgi
 
 open Classical in
 @[expose] noncomputable def wEl (w : List ℕ) : ↥TA :=
@@ -303,7 +301,7 @@ theorem localData_at {a b0 d k cnt nG LAY PAR ORD PA LB PS : ℕ} {A : ℕ → �
     hpow, hodd⟩
   ·
     rintro f ⟨j, hj, rfl⟩
-    obtain ⟨h1, h2⟩ := fixV_sound (allN_iff'.1 hfix j hj)
+    obtain ⟨h1, h2⟩ := fixV_sound (Raw.Orb.allN_iff.1 hfix j hj)
     refine ⟨(actV_iff (hAj j hj) ha ha).1 h1, fun w hw => ?_⟩
     obtain ⟨i, hi, rfl⟩ := hadjA w hw
     have hn := (hnbr i hi).1
@@ -526,9 +524,9 @@ theorem poly : IsGenPolygon octGraph 8 := by
   · intro x
     obtain ⟨g, hg | hg⟩ := vcover x
     · rw [← hg, encard_neighborSet_smul]
-      exact two_le_encard D₁.adj0 D₁.adj1 D₁.ne01
+      exact CFSG.two_le_encard D₁.adj0 D₁.adj1 D₁.ne01
     · rw [← hg, encard_neighborSet_smul]
-      exact two_le_encard D₂.adj0 D₂.adj1 D₂.ne01
+      exact CFSG.two_le_encard D₂.adj0 D₂.adj1 D₂.ne01
 
 theorem facts : IsGenPolygon octGraph 8 ∧ (∀ x : Vtx, ∃ lay, Layers octGraph 8 x lay) ∧
     (∃ (b₀ w₀ w₁ : Vtx) (Fg : Set ↥TA) (L : Finset ↥TA),
@@ -541,3 +539,14 @@ theorem facts : IsGenPolygon octGraph 8 ∧ (∀ x : Vtx, ∃ lay, Layers octGra
 end CertificateChecks.KernelTitsOct
 
 end
+
+namespace CertificateChecks.KernelTitsN12
+
+public theorem dist_inl (p : Fin 1755) :
+    CFSG.Quasithin.H13.F45Ru.octGraph.dist (Sum.inl 0) (Sum.inl p) =
+      CFSG.KC.TitsOctK.layAt CFSG.KD.TitsOct.LAY0 p := by
+  have hL := (KernelTitsOct.lay_at KernelTitsOct.lay0).1
+  rw [CFSG.Quasithin.H13.F45Ru.ofCode_zero] at hL
+  exact hL.dist_eq (Sum.inl p)
+
+end CertificateChecks.KernelTitsN12

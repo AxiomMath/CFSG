@@ -11,8 +11,7 @@ namespace CFSG.ComponentClassification.CatFC.DS81
 open CFSG Subgroup Matrix CFSG.Assembly.LowTwoRank CFSG.Open
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 
 theorem matrixDichotomy_statedSp {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [Finite K]
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) :
@@ -37,7 +36,7 @@ theorem matrixDichotomy_statedSp {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   have hcent : centralizer ({(⟨h, hh⟩ : StatedSp r K)} : Set (StatedSp r K)) = spCent r K A := by
     ext g
     rw [mem_centralizer_singleton_iff, Burgoyne.Sp.mem_spCent]

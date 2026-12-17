@@ -24,7 +24,7 @@ theorem card_mod_four
     rw [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
     rfl
   rw [hf, hc, p.sum_cycleType]
-  have hle := Finset.card_le_univ p.support
+  have hle := Finset.card_le_univ p.supportFinset
   omega
 
 private theorem card_eq_seven

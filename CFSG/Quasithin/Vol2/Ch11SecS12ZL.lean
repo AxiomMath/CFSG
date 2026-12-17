@@ -26,7 +26,7 @@ theorem map_le_center_of_ne_top (N : Subgroup A) [N.Normal] (hN : N ≠ ⊤) :
       (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 3 F
         (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num)))
   have : (N.map π).Normal := Subgroup.Normal.map inferInstance π hπ
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hquasi
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasi
     (N.map π) with h | htop
   · exact h
   exfalso

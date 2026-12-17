@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp2
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCrit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -104,7 +105,7 @@ theorem theta_eq_bot_of_center_three {X : Type} [Group X] [Finite X] (hX : IsQua
     (hZ : IsPGroup 3 (Subgroup.center X)) : aschbacherSolvableCore 3 X = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hd : Nat.card (aschbacherSolvableCore 3 X) ∣ Nat.card (Subgroup.center X) :=
-    Subgroup.card_dvd_of_le (aschbacherSolvableCore_le_center hX)
+    Subgroup.card_dvd_of_le (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hX)
   obtain ⟨k, hk⟩ := hZ.exists_card_eq
   rw [hk] at hd
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd
@@ -121,7 +122,7 @@ theorem good425_of_isQuasisimple {C : Subgroup S} (hC : IsQuasisimple C)
     (hCt : Nat.card C ∉ typeOrders425 (Nat.card C) B) : Good425 C := by
   intro K hKC hKq hKs hT
   have hnt : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hKq
-  have hKeq : K = C := Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKC hC hKq.1 hnt hKs
+  have hKeq : K = C := Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKC hC hKq.1 hnt hKs
   rw [hKeq] at hT
   have hθ := theta_eq_bot_of_center_three hC hZ
   have eQ : C ⧸ aschbacherSolvableCore 3 C ≃* C :=
@@ -136,7 +137,7 @@ theorem good425_of_selfCentralizing' {C R : Subgroup S} (hRC : R ≤ C)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect K := hKq.1
   set R' : Subgroup C := R.subgroupOf C
-  have hR'n : R'.Normal := RonanK429H.normal_subgroupOf_of_forall_conj' hRn
+  have hR'n : R'.Normal := normal_of_conj hRn
   have hR'3 : IsPGroup 3 R' := hR3.of_equiv (Subgroup.subgroupOfEquivOfLe hRC).symm
   have hR's : Group.IsSolvable R' := by
     have := hR'3.isNilpotent
@@ -197,7 +198,7 @@ theorem noCC425_of_subgroupModel {S G' : Type} [Group S] [Group G'] [Finite S] {
     · intro hy
       exact ⟨e.symm ⟨y, hy⟩, by simp [f]⟩
   have hgood : Good425 ((Subgroup.centralizer ({s} : Set S)).map f) := by
-    rw [RonanK429H.map_centralizer_singleton f hf s, hr]
+    rw [k329o3f_centralizer_map f hf s, hr]
     exact h (f s) (e s).2 (by rw [orderOf_injective f hf s]; exact hc.orderOf_eq)
   exact (Good425.of_map f hf hgood) K hc.le_centralizer hc.isQuasisimple hc.isSubnormal hc.isType
 
@@ -219,7 +220,7 @@ theorem good425_centralizer_of_mulEquiv {T : Type} [Group T] [Finite T] (e : S �
     (h : Good425 (Subgroup.centralizer ({e s} : Set T))) :
     Good425 (Subgroup.centralizer ({s} : Set S)) := by
   refine Good425.of_map (e : S →* T) e.injective ?_
-  rwa [map_centralizer_singleton_equiv e s]
+  rwa [t1428_map_centralizer e s]
 
 end More425
 
@@ -238,7 +239,7 @@ theorem good425_all_of_subgroupModel {S G' : Type} [Group S] [Group G'] [Finite 
     · intro hy
       exact ⟨e.symm ⟨y, hy⟩, by simp [f]⟩
   have hgood : Good425 ((Subgroup.centralizer ({s} : Set S)).map f) := by
-    rw [RonanK429H.map_centralizer_singleton f hf s, hr]
+    rw [k329o3f_centralizer_map f hf s, hr]
     exact h (f s) (e s).2 (by rw [orderOf_injective f hf s]; exact hs)
   exact Good425.of_map f hf hgood
 

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step212Prod
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Invol
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -43,11 +47,6 @@ theorem mem_of_mem_sup_of_inf_eq_bot {I O : Subgroup G} (hO : Odd (Nat.card O))
   rw [orderOf_eq_one_iff.mp h3, mul_one]
   exact hi
 
-omit [Finite G] in
-theorem odd_orderOf_of_mem {O : Subgroup G} (hO : Odd (Nat.card O)) {o : G} (ho : o ∈ O) :
-    Odd (orderOf o) :=
-  hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O ho)
-
 section Setting
 
 variable {A R : Subgroup G} {g : G} {E F : Subgroup G}
@@ -66,8 +65,8 @@ theorem oddCoreIn_centralizer_le_oddCoreIn_sec2K (h21 : Step21) (h211 : Step211)
     (hS : Sec2Setting G A R g E F) :
     AS76b.oddCoreIn (centralizer (sec2S A R E F : Set G)) ≤ AS76b.oddCoreIn (sec2K E) := by
   intro o ho
-  have hoS : o ∈ centralizer (sec2S A R E F : Set G) := AS76b.oddCoreIn_le _ ho
-  have hoodd : Odd (orderOf o) := odd_orderOf_of_mem (AS76b.odd_card_oddCoreIn _) ho
+  have hoS : o ∈ centralizer (sec2S A R E F : Set G) := Asc76X.oddCoreIn_le _ ho
+  have hoodd : Odd (orderOf o) := odd_orderOf_of_odd_card (AS76b.odd_card_oddCoreIn _) ho
   obtain ⟨-, -, hOP, -, -, -, -, -, -, hSE⟩ := h21 G A R g E F hS
   have hoE : o ∈ centralizer (E : Set G) := centralizer_le (SetLike.coe_subset_coe.mpr hSE.1) hoS
   have hoP : o ∈ centralizer (sec2P E : Set G) :=
@@ -162,10 +161,6 @@ theorem psi_inv_of_add {W : Subgroup G} {ψ : G → (Fin 5 → ZMod 2)}
     exact CharTwo.add_self_eq_zero _
   exact add_left_cancel (h.symm.trans h2.symm)
 
-theorem cycle_mem_alternatingGroup :
-    (Equiv.swap 0 1 * Equiv.swap 1 2 : Equiv.Perm (Fin 5)) ∈ alternatingGroup (Fin 5) := by
-  decide
-
 theorem act_cycle_pair_ne : act (Equiv.swap 0 1 * Equiv.swap 1 2) (pair 0 3) + pair 0 3 ≠ 0 := by
   decide
 
@@ -228,7 +223,7 @@ variable {A R : Subgroup G} {g : G} {E F : Subgroup G}
 omit [Finite G] in
 theorem le_centralizer_sec2Z (E F A : Subgroup G) :
     E ≤ centralizer (sec2Z A E F : Set G) := fun e he =>
-  mem_centralizer_iff.mpr fun _ hc => (mem_centralizer_iff.mp hc.2.2 e (mem_sup_left he)).symm
+  mem_centralizer_iff.mpr fun _ hc => (mem_centralizer_iff.mp hc.2.2 e (Subgroup.mem_sup_left he)).symm
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_sec2Z (hSp : Special (sec2S A R E F) (sec2Z A E F)) :
@@ -241,37 +236,6 @@ theorem normalizer_le_normalizer_sec2Z (hSp : Special (sec2S A R E F) (sec2Z A E
   · intro hc
     have h := conj_mem_Z_of_normS hSp (inv_mem hn) hc
     simpa [mul_assoc] using h
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer_of (Y : Subgroup G) :
-    normalizer (Y : Set G) ≤ normalizer (centralizer (Y : Set G) : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    refine mem_centralizer_iff.mpr fun w hw => ?_
-    have hw' : n⁻¹ * w * n ∈ Y := by
-      have := (mem_normalizer_iff.mp (inv_mem hn) w).mp hw
-      simpa using this
-    have h1 := mem_centralizer_iff.mp hc _ hw'
-    calc w * (n * c * n⁻¹) = n * ((n⁻¹ * w * n) * c) * n⁻¹ := by group
-      _ = n * (c * (n⁻¹ * w * n)) * n⁻¹ := by rw [h1]
-      _ = n * c * n⁻¹ * w := by group
-  · intro hc
-    refine mem_centralizer_iff.mpr fun w hw => ?_
-    have hw' : n * w * n⁻¹ ∈ Y := (mem_normalizer_iff.mp hn w).mp hw
-    have h1 := mem_centralizer_iff.mp hc _ hw'
-    have h2 : n * (w * c) * n⁻¹ = n * (c * w) * n⁻¹ := by
-      calc n * (w * c) * n⁻¹ = (n * w * n⁻¹) * (n * c * n⁻¹) := by group
-        _ = (n * c * n⁻¹) * (n * w * n⁻¹) := h1
-        _ = n * (c * w) * n⁻¹ := by group
-    simpa using h2
-
-omit [Finite G] in
-theorem conj_mem_centralizer {Y : Subgroup G} {n c : G} (hn : n ∈ normalizer (Y : Set G))
-    (hc : c ∈ centralizer (Y : Set G)) : n * c * n⁻¹ ∈ centralizer (Y : Set G) :=
-  (mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer_of Y hn) c).mp hc
 
 theorem oddCoreIn_centralizer_Z_le_centralizer_A
     (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) {d : L34E16Cert}
@@ -290,7 +254,7 @@ theorem oddCoreIn_centralizer_Z_le_centralizer_A
   obtain ⟨hconj, -, -, -⟩ := step17a_of_frame h4 h34 hE16 hS.frame hS.type X₀ hX₀ hX₀ne
   have h1 := hconj 1 (one_mem _)
   rw [rightConjugate_one] at h1
-  exact hK'X₀.trans (h1.le.trans (AS76b.oddCoreIn_le _))
+  exact hK'X₀.trans (h1.le.trans (Asc76X.oddCoreIn_le _))
 
 theorem oddCoreIn_centralizer_Z_le_centralizer
     (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) {d : L34E16Cert}
@@ -312,9 +276,9 @@ theorem oddCoreIn_centralizer_Z_le_centralizer
   have hZK' : Z ≤ centralizer (K' : Set G) := inf_le_left.trans hAK'
   have hNK' : normalizer (S : Set G) ≤ normalizer (K' : Set G) := fun n hn =>
     AS76b.normalizer_le_normalizer_oddCoreIn _
-      (normalizer_le_normalizer_centralizer_of Z (normalizer_le_normalizer_sec2Z hSp hn))
+      (normalizer_le_normalizer_CE Z (normalizer_le_normalizer_sec2Z hSp hn))
   have hconjC : ∀ n ∈ normalizer (S : Set G), ∀ c ∈ centralizer (K' : Set G),
-      n * c * n⁻¹ ∈ centralizer (K' : Set G) := fun n hn c hc => conj_mem_centralizer (hNK' hn) hc
+      n * c * n⁻¹ ∈ centralizer (K' : Set G) := fun n hn c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hNK' hn) hc
   obtain ⟨x, -, hux, -, -, -, hxH⟩ := (h27 G A R g E F hS).2 u y huy
   obtain ⟨⟨huA, huS⟩, -, -, ⟨⟨hyH, -⟩, -⟩, hy3⟩ := huy
   have huK' : u ∈ centralizer (K' : Set G) := hAK' huA
@@ -393,7 +357,7 @@ theorem oddCoreIn_centralizer_Z_le_centralizer
       exact mem_top σ
     obtain ⟨k, hk, hkσ⟩ := hσ
     exact ⟨k, mem_subgroupOf.mp hk, hkσ⟩
-  have σ₀mem := cycle_mem_alternatingGroup
+  have σ₀mem := mem_alt_c1
   have hpair := act_cycle_pair_ne
   have hS₂ : C.S₂ ≤ centralizer (K' : Set G) := by
     obtain ⟨a₁, ha₁, hψa₁⟩ := C.onto₂ (pair 0 3) (isEven_pair 0 3)

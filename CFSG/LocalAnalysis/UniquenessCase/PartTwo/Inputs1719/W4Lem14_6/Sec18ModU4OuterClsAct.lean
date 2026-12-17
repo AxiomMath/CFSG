@@ -90,7 +90,7 @@ private lemma adjPolar_eq_polar (b c : F) (v w : Om6Idx → F) :
   simp only [adjPolar, CharTwo.two_eq_zero, zero_mul, add_zero]
 
 omit [CharP F 2] in
-private lemma wedgeM_transpose (v w : Om6Idx → F) : (wedgeM v w)ᵀ = wedgeM v w := by
+public lemma wedgeM_transpose (v w : Om6Idx → F) : (wedgeM v w)ᵀ = wedgeM v w := by
   simp only [wedgeM, Matrix.transpose_add, Matrix.transpose_vecMulVec]
   rw [add_comm]
 
@@ -442,7 +442,7 @@ private lemma adjPolar_first_smul (b : F) (c : F) (v w : Om6Idx → F) :
   rw [← dotProduct_adjGram_mulVec, ← dotProduct_adjGram_mulVec, smul_dotProduct, smul_eq_mul]
 
 omit [CharP F 2] in
-private lemma adjPolar_second_smul (b : F) (c : F) (v w : Om6Idx → F) :
+public lemma adjPolar_second_smul (b : F) (c : F) (v w : Om6Idx → F) :
     adjPolar b v (c • w) = c * adjPolar b v w := by
   rw [← dotProduct_adjGram_mulVec, ← dotProduct_adjGram_mulVec, Matrix.mulVec_smul,
     dotProduct_smul, smul_eq_mul]
@@ -524,19 +524,12 @@ private lemma toAdd_ext {b : F} {x y : Multiplicative ↥(adjOmega6 F b)}
     rw [Matrix.transpose_mul]
     noncomm_ring
 
-private lemma adjAct_apply_aux {F : Type} [Field F] [CharP F 2] {b c : F}
+public lemma adjAct_apply_aux {F : Type} [Field F] [CharP F 2] {b c : F}
     (g : ↥(omIsoGroup (StatedQuadMinus 3 F b c))) (x : Multiplicative ↥(adjOmega6 F b)) :
     ((Multiplicative.toAdd (adjAct F b c g x) : ↥(adjOmega6 F b)) : Matrix Om6Idx Om6Idx F) =
       ((g : GL Om6Idx F) : Matrix Om6Idx Om6Idx F) *
         ((Multiplicative.toAdd x : ↥(adjOmega6 F b)) : Matrix Om6Idx Om6Idx F) *
         ((g : GL Om6Idx F) : Matrix Om6Idx Om6Idx F)ᵀ := rfl
-
-theorem adjAct_apply {F : Type} [Field F] [CharP F 2] {b c : F}
-    (g : ↥(omIsoGroup (StatedQuadMinus 3 F b c))) (x : Multiplicative ↥(adjOmega6 F b)) :
-    ((Multiplicative.toAdd (adjAct F b c g x) : ↥(adjOmega6 F b)) : Matrix Om6Idx Om6Idx F) =
-      ((g : GL Om6Idx F) : Matrix Om6Idx Om6Idx F) *
-        ((Multiplicative.toAdd x : ↥(adjOmega6 F b)) : Matrix Om6Idx Om6Idx F) *
-        ((g : GL Om6Idx F) : Matrix Om6Idx Om6Idx F)ᵀ := adjAct_apply_aux g x
 
 @[expose] noncomputable def adjWedge {F : Type} [Field F] [CharP F 2] (b : F) (v w : Om6Idx → F) :
     Multiplicative ↥(adjOmega6 F b) :=
@@ -616,7 +609,7 @@ theorem adjAct_adjWedge {F : Type} [Field F] [CharP F 2] {b c : F} (hb : b ≠ 0
       ((g : GL Om6Idx F) : Matrix Om6Idx Om6Idx F) = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   refine toAdd_ext ?_
-  rw [adjAct_apply, toAdd_adjWedge hb, toAdd_adjWedge hb, adjPolar_mulVec' (fun v => g.2 v),
+  rw [adjAct_apply_aux, toAdd_adjWedge hb, toAdd_adjWedge hb, adjPolar_mulVec' (fun v => g.2 v),
     Matrix.mul_sub, Matrix.mul_smul, Matrix.sub_mul, Matrix.smul_mul, conj_wedgeM,
     adjBinv_conj hb hAB hBA (fun v => g.2 v)]
 

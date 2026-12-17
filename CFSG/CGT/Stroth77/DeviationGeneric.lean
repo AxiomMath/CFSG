@@ -6,8 +6,9 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Stroth77.Extension22FourProof
 public import CFSG.CGT.Stroth77.QuotOmegaOne
 public import CFSG.CGT.Stroth77.Stroth31Proof
-public import CFSG.Foundations
 public import CFSG.GH74.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -438,10 +439,6 @@ theorem eq_of_add_eq_zero_two {f g : Matrix (Fin 3) (Fin 3) (ZMod 2)} (h : f + g
   simp only [Matrix.add_apply, Matrix.zero_apply] at h'
   exact (eq_neg_of_add_eq_zero_right h').trans (CharTwo.neg_eq _)
 
-theorem matrix_add_self (f : Matrix (Fin 3) (Fin 3) (ZMod 2)) : f + f = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero _
-
 omit [Finite G] in
 theorem devMat_inv (hk : ∀ i, 2 ≤ τ.k i) (hcent : S ⊓ Subgroup.centralizer (D : Set G) = D)
     {x : G} (hx : x ∈ 𝓡[S, D]) :
@@ -455,7 +452,7 @@ theorem inv_mul_mem_of_devMat_eq (hk : ∀ i, 2 ≤ τ.k i)
     (hcent : S ⊓ Subgroup.centralizer (D : Set G) = D) {x y : G} (hx : x ∈ 𝓡[S, D])
     (hy : y ∈ 𝓡[S, D]) (h : devMat dD hk x hx = devMat dD hk y hy) : x⁻¹ * y ∈ D := by
   rw [← devMat_eq_zero_iff (dD := dD) hk hcent (mul_mem (inv_mem hx) hy),
-    devMat_mul hk (inv_mem hx) hy, devMat_inv hk hcent hx, h, matrix_add_self]
+    devMat_mul hk (inv_mem hx) hy, devMat_inv hk hcent hx, h, m3_add_self]
 
 omit [Finite G] in
 theorem commutator_mem_D (dD : StrothWeakTypeData D τ) (hk : ∀ i, 2 ≤ τ.k i)

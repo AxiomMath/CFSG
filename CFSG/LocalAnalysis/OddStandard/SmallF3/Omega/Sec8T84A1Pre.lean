@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84A1Basic
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SD1
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68b
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

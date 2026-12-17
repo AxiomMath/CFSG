@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.Stage4.T2F1LocG
 public import CFSG.GH74.GLS.Stage4.T2F1LocSyl
 public import CFSG.GH74.GLS.Stage4.T2F1LocCoord
 public import CFSG.GH74.GLS.Stage4.T2Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -17,11 +20,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
   CFSG.Assembly.LowTwoRank
 
 section Aux
-
-theorem mem_oPrimeResidualOf_of_pow {G : Type} [Group G] {X : Subgroup G} {y : G} (hy : y ∈ X)
-    (h : ∃ k : ℕ, y ^ (2 ^ k) = 1) : y ∈ oPrimeResidualOf 2 X := by
-  obtain ⟨k, hk⟩ := h
-  exact ⟨⟨y, hy⟩, Subgroup.subset_closure ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
 
 theorem slFixIncl_negOne {F : Type} [Field F] (σ : F ≃+* F) :
     slFixIncl σ (negOne (fixF σ)) = negOne F := by
@@ -62,11 +60,11 @@ theorem f1_charts {n : ℕ} (hn : 3 ≤ n)
   have hgen : K₁ ⊔ K₂ ⊔ Subgroup.zpowers t = oPrimeResidualOf 2 (Subgroup.centralizer ({z} : Set G)) :=
     hRem.gen
   have hfK₁ : ∀ x ∈ K₁, f * x * f⁻¹ ∈ K₁ := by
-    have := conj_mem_sup (hF5.F_normX₁ f hf) (hF5.F_normX₁' f hf)
+    have := keyRR_fwd (hF5.F_normX₁ f hf) (hF5.F_normX₁' f hf)
     rw [← hLoc.K₁_eq, hK₁] at this
     exact this
   have hfK₂ : ∀ x ∈ K₂, f * x * f⁻¹ ∈ K₂ := by
-    have := conj_mem_sup (hF5.F_normX₂ f hf) (hF5.F_normX₂' f hf)
+    have := keyRR_fwd (hF5.F_normX₂ f hf) (hF5.F_normX₂' f hf)
     rw [← hLoc.K₂_eq, hK₂] at this
     exact this
   have htz : t * z = z * t := hRem.comm_z
@@ -147,7 +145,7 @@ theorem f1_charts {n : ℕ} (hn : 3 ≤ n)
       y ∈ ChartData.Y₀ (φ₁.comp (slFixIncl σ₁)) (φ₂.comp (slFixIncl σ₂)) t' := by
     intro y hyf hyz ⟨kk, hkk⟩
     have hyC : y ∈ oPrimeResidualOf 2 (Subgroup.centralizer ({z} : Set G)) :=
-      mem_oPrimeResidualOf_of_pow (Subgroup.mem_centralizer_singleton_iff.2 hyz) ⟨kk, hkk⟩
+      OddStandard.SmallF3.Omega.aor_mem_oPrimeResidualOf_of_two_element (Subgroup.mem_centralizer_singleton_iff.2 hyz) ⟨kk, hkk⟩
     rw [← hgen'] at hyC
     obtain ⟨k₀, hk₀, h | h⟩ := exists_mul_of_mem_sup_zpowers ht'2 hnK' hyC
     all_goals
@@ -196,7 +194,7 @@ theorem f1_charts {n : ℕ} (hn : 3 ≤ n)
       ⟨hmem₁ _, by have : φ₂ (slFixIncl σ₂ N) = φ₁ (slFixIncl σ₁ M) := h.symm
                    rw [← this]; exact hmem₂ _⟩
     rw [hSet.inter_eq] at h1
-    rcases mem_zpowers_sq_cases hzz h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz h1 with h2 | h2
     · left; exact h2
     · right; exact h2
   · intro M

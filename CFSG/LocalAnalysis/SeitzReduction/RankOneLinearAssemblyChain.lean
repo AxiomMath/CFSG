@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneProjectiveEightLayerChain
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneFinkelsteinBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem inv_of_one_le (h : LinearPushChain t d T A f m C) (hm : 1 ≤ m) (htt : 
 
 theorem comm_of_one_le (h : LinearPushChain t d T A f m C) (hm : 1 ≤ m) (htt : t * t = 1) :
     ∀ a ∈ C m, ∀ b ∈ C m, a * b = b * a :=
-  comm_of_forall_conj_eq_inv (h.inv_of_one_le hm htt)
+  abelian_of_inverts (h.inv_of_one_le hm htt)
 
 theorem mem_iff_pow_of_le (h : LinearPushChain t d T A f m C) (hm : 1 ≤ m) (htt : t * t = 1) :
     ∀ j ≤ m, ∀ x ∈ C m, x ∈ C j ↔ x ^ 2 ^ j = 1 := by
@@ -276,8 +277,8 @@ theorem le_commutator_sup (h : LinearPushChain t d T A f m C) :
     intro hj u hu
     obtain ⟨x, hx, hxu⟩ := h.comm_t_onto (j + 1) (by omega) hj u hu
     rw [Nat.add_sub_cancel] at hxu
-    have hxC : x ∈ C (m + 1) ⊔ zpowers t := mem_sup_left (h.le_of_le (by omega) le_rfl hx)
-    have htC : t ∈ C (m + 1) ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+    have hxC : x ∈ C (m + 1) ⊔ zpowers t := Subgroup.mem_sup_left (h.le_of_le (by omega) le_rfl hx)
+    have htC : t ∈ C (m + 1) ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     have hcomm : x * t * x⁻¹ * t⁻¹ ∈ ⁅C (m + 1) ⊔ zpowers t, C (m + 1) ⊔ zpowers t⁆ := by
       have := commutator_mem_commutator hxC htC
       rwa [commutatorElement_def] at this
@@ -294,7 +295,7 @@ omit [Finite G] in
 theorem mem_normalizer_of_mem_normalizer_sup (h : LinearPushChain t d T A f m C) (hm : 1 ≤ m)
     (htt : t * t = 1) {z : G} (hz : z ∈ normalizer ((C (m + 1) ⊔ zpowers t : Subgroup G) : Set G)) :
     z ∈ normalizer (C m : Set G) := by
-  rw [← SteinbergBV.map_conj_eq_self_iff] at hz ⊢
+  rw [← ClassicalInvolution.map_conj_eq_iff_mem_normalizer] at hz ⊢
   rw [← h.commutator_sup_eq hm htt, map_commutator, hz]
 
 end LinearPushChain

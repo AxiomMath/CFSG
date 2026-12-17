@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootDetectTwE6
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceDefs
 public import CFSG.LieType.Steinberg.TwistedE6.Clause0
 public import CFSG.LieType.Steinberg.TwistedE6.Generation
+import CFSG.Shared.Blueprint.Chevalley
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg.TwistedE6 CFSG.LieType.Steinberg.Exceptional CFSG.Blueprint.Chevalley
   CFSG.SeitzReduction
 open scoped commutatorElement
-
-open CFSG.ClassicalInvolution.ModelFacts in
-private theorem longTwE6_isIrreducible_cartan : IsIrreducible (Tag.cartan .F4) :=
-  @isIrreducible_of_parent (Fin 4) _ (Tag.cartan .F4) (0 : Fin 4) ![0, 0, 1, 2] ![0, 1, 2, 3]
-    (by decide)
 
 theorem coreOne_twistedE6_long
     {n f : ℕ} (hf : 1 ≤ f)
@@ -36,7 +32,7 @@ theorem coreOne_twistedE6_long
     (twistedDatum_isCTGroupDatum (frobQ 2 f) (frobQ_frobQ 2 f hf)
       (iSup_twistedDatum_rootGroup (frobQ 2 f) (frobQ_frobQ 2 f hf)))
     (twistedDatum_steinbergExtras (frobQ 2 f) (frobQ_frobQ 2 f hf))
-    rfl longTwE6_isIrreducible_cartan
+    rfl isIrreducible_cartan_F4
     (fun γ hγ => isPGroup_two_twistedRootGroup (frobQ 2 f) hγ)
     (isHighestRoot_twistedE6 (frobQ 2 f))
     (fun γ₀ hγ₀ hmax => eq_highRoot_of_maxHeight_twistedE6 (frobQ 2 f) hγ₀ hmax)

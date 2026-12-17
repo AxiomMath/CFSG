@@ -12,13 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7 CFSG.Quasit
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
 
 omit [Finite G] in
-theorem conjSub_zpowers_eq (g x : G) :
-    conjSub g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-omit [Finite G] in
 theorem exists_vertexData (hC : EvenCtx G₀ G₁ G₂ T V z) {x : CosetGeom G₀ G₁ G₂}
     (hx : vtype x = true) :
     ∃ (P S V' : Subgroup G) (z' : G), stab x = P ∧ Vv V x = conjClosure V' P ∧

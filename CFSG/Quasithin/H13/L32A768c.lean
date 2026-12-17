@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.L32A768a
 public import CFSG.Quasithin.H13.L32A768b
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedSylow
 public import CFSG.Quasithin.Background.C1GNBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,16 +23,11 @@ abbrev tU (T : Subgroup G) (u : G) : Subgroup G := T ⊓ Subgroup.centralizer ({
 abbrev yU (T V : Subgroup G) (u : G) : Subgroup G := kz T V ⊔ tU T u
 
 omit [Finite G] in
-theorem quasithinOmegaOneCenter_le_centralizer (T : Subgroup G) :
-    quasithinOmegaOneCenter T ≤ Subgroup.centralizer (T : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1.2
-
-omit [Finite G] in
 theorem T_le_normalizer_tU {u : G} (hT : ∀ t ∈ T, t * u * t⁻¹ * u⁻¹ ∈ fsuV1 T V) :
     T ≤ Subgroup.normalizer (tU T u : Set G) := by
   have hZ : ∀ c ∈ fsuV1 T V, ∀ s ∈ T, c * s = s * c := fun c hc s hs =>
     (Subgroup.mem_centralizer_iff.mp
-      (quasithinOmegaOneCenter_le_centralizer T (Subgroup.mem_inf.mp hc).2) s hs).symm
+      (N1246.Z_le_CT T (Subgroup.mem_inf.mp hc).2) s hs).symm
   have key : ∀ t ∈ T, ∀ s ∈ tU T u, t * s * t⁻¹ ∈ tU T u := by
     intro t ht s hs
     obtain ⟨hsT, hsu⟩ := Subgroup.mem_inf.mp hs
@@ -59,9 +58,9 @@ theorem T_le_normalizer_yU (h : Hyp147 G T L V) (h63 : Thm14_7_63) {u : G}
     (hT : ∀ t ∈ T, t * u * t⁻¹ * u⁻¹ ∈ fsuV1 T V) :
     T ≤ Subgroup.normalizer (yU T V u : Set G) := by
   intro t ht
-  rw [← conjSub_eq_self_iff, conjSub_sup,
-    conjSub_eq_self_iff.mpr ((T_le_hz h h63).trans (le_normalizer_oTwoUpper _) ht),
-    conjSub_eq_self_iff.mpr (T_le_normalizer_tU hT ht)]
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup,
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr ((T_le_hz h h63).trans (le_normalizer_oTwoUpper _) ht),
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (T_le_normalizer_tU hT ht)]
 
 theorem hz_le_normalizer_yU (h : Hyp147 G T L V) (h63 : Thm14_7_63) {u : G}
     (hT : ∀ t ∈ T, t * u * t⁻¹ * u⁻¹ ∈ fsuV1 T V) :
@@ -77,7 +76,7 @@ theorem inf_yU (h : Hyp147 G T L V) (hMod : StmtL32NModule) {u : G} (hu : u ∈ 
 theorem card_hz_mul (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63) {u : G}
     (hu : u ∈ u0 T V) (hT : ∀ t ∈ T, t * u * t⁻¹ * u⁻¹ ∈ fsuV1 T V) :
     Nat.card (hz T V) * Nat.card (tU T u) = Nat.card (yU T V u) * Nat.card T := by
-  have h1 := L32NSet14.card_sup_mul_card_inf (T_le_normalizer_yU h h63 hT)
+  have h1 := TJ1.card_sup_mul_card_inf (T_le_normalizer_yU h h63 hT)
   have hsup : T ⊔ yU T V u = hz T V := by
     rw [(h63 G T L V h).2.2.1]
     exact le_antisymm (sup_le le_sup_right (sup_le le_sup_left
@@ -126,14 +125,6 @@ theorem inf_centralizer_le_yU (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 
   exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨ht, htu⟩))
     (Subgroup.mem_sup_left hk)
 
-omit [Finite G] in
-theorem mem_normalizer_inf_of_mem {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  exact fun x => ⟨fun hx => ⟨(hA x).mp hx.1, (hB x).mp hx.2⟩,
-    fun hx => ⟨(hA x).mpr hx.1, (hB x).mpr hx.2⟩⟩
-
 theorem pCoreOf_kz_le_T (h : Hyp147 G T L V) (h63 : Thm14_7_63) : pCoreOf 2 (kz T V) ≤ T := by
   have hTH := T_le_hz h h63
   have h1 : pCoreOf 2 (kz T V) ≤ pCoreOf 2 (hz T V) :=
@@ -154,7 +145,7 @@ theorem isMinParabolicOf_yU (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
   have hO2D : pCoreOf 2 (kz T V) ≤ D := le_inf (pCoreOf_kz_le_T h h63) (pCoreOf_le 2 _)
   have hDtU : D ≤ tU T u := le_inf inf_le_left (inf_le_right.trans hKC)
   have hTD : T ≤ Subgroup.normalizer (D : Set G) := fun t ht =>
-    mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTK ht)
+    mem_normalizer_inf_of (Subgroup.le_normalizer ht) (hTK ht)
   set P : Subgroup SL(2, F4) := (D.subgroupOf (kz T V)).map π with hP
   have hker : π.ker ≤ D.subgroupOf (kz T V) := by
     rw [hπk]
@@ -165,7 +156,7 @@ theorem isMinParabolicOf_yU (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
     rw [hP, Subgroup.comap_map_eq, sup_eq_left.mpr hker]
   have hPodd : ¬ 2 ∣ P.index := by
     rw [hP, Subgroup.index_map_eq _ hπs hker]
-    have hc := L32NSet14.card_sup_mul_card_inf hTK
+    have hc := TJ1.card_sup_mul_card_inf hTK
     rw [show T ⊔ kz T V = hz T V by rw [(h63 G T L V h).2.2.1, sup_comm]] at hc
     have e := relIndex_eq_of_card_mul (inf_le_right : D ≤ kz T V) hTH
       (by rw [hc, mul_comm])
@@ -228,7 +219,7 @@ theorem isMinParabolicOf_yU (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : 
     apply hKD
     intro k hk
     have h1 : k ∈ Subgroup.normalizer ((tU T u ⊓ kz T V : Subgroup G) : Set G) :=
-      mem_normalizer_inf_of_mem (hle (Subgroup.mem_sup_left hk)) (Subgroup.le_normalizer hk)
+      mem_normalizer_inf_of (hle (Subgroup.mem_sup_left hk)) (Subgroup.le_normalizer hk)
     have e : tU T u ⊓ kz T V = D :=
       le_antisymm (le_inf (inf_le_left.trans inf_le_left) inf_le_right) (le_inf hDtU inf_le_right)
     rwa [e] at h1
@@ -293,7 +284,7 @@ theorem pCoreOf_yU_ne_bot (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
     (Subgroup.mem_inf.mpr ⟨hV1T hz, Subgroup.mem_centralizer_singleton_iff.mpr
       (fsuU_comm h (hV1U hz) huU)⟩)
   have hN : yU T V u ≤ Subgroup.normalizer (fsuV1 T V : Set G) := by
-    rw [normalizer_eq_centralizer_of_card_two hV1]
+    rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
     exact yU_le_hz h h63
   have hp : IsPGroup 2 (fsuV1 T V) := IsPGroup.of_card (n := 1) (by rw [hV1, pow_one])
   have hle := le_pCoreOf_of_le_normalizer 2 hV1Y hN hp
@@ -316,37 +307,6 @@ theorem isSQTKTC_yU (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_
       (pCoreOf_yU_ne_bot h hMod h63 hu),
     stronglyQuasithin_of_pCoreOf_ne_bot h.fsu.qtke (pCoreOf_yU_ne_bot h hMod h63 hu)⟩
 
-omit [Finite G] in
-theorem pow_mul_mem_of_le_normalizer {K : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) (m : ℕ) :
-    ∃ k' ∈ K, (t * k) ^ m = t ^ m * k' := by
-  induction m with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ m ih =>
-    obtain ⟨k', hk', e⟩ := ih
-    refine ⟨t⁻¹ * k' * t * k, mul_mem ?_ hk, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (inv_mem ht) k').mp hk'
-      simpa using this
-    · rw [pow_succ, e, pow_succ]
-      group
-
-omit [Finite G] in
-theorem mem_of_pow_two_pow_mem {N : Subgroup G} {g : G} (hg : Odd (orderOf g)) {k : ℕ}
-    (hk : g ^ 2 ^ k ∈ N) : g ∈ N := by
-  have hcop : Nat.Coprime (2 ^ k) (orderOf g) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hg)
-  by_cases h1 : orderOf g = 1
-  · rw [orderOf_eq_one_iff.mp h1]
-    exact one_mem _
-  have hpos : 1 < orderOf g := by
-    obtain ⟨m, hm⟩ := hg
-    omega
-  obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hpos
-  have e : (g ^ 2 ^ k) ^ m = g := by
-    rw [← pow_mul, ← pow_mod_orderOf g (2 ^ k * m), hm, pow_one]
-  rw [← e]
-  exact pow_mem hk m
-
 theorem twoResidual_yU (h : Hyp147 G T L V) (h63 : Thm14_7_63) {u : G} :
     twoResidual (yU T V u) = kz T V := by
   have hTK : T ≤ Subgroup.normalizer (kz T V : Set G) :=
@@ -360,11 +320,11 @@ theorem twoResidual_yU (h : Hyp147 G T L V) (h63 : Thm14_7_63) {u : G} :
     obtain ⟨t, ht, k, hk, rfl⟩ := hx
     obtain ⟨n, hn⟩ := h.fsu.sylow.1 ⟨t, (Subgroup.mem_inf.mp ht).1⟩
     have ht2 : t ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    obtain ⟨k', hk', e⟩ := pow_mul_mem_of_le_normalizer (htK ht) hk (2 ^ n)
+    obtain ⟨k', hk', e⟩ := CFSG.pow_mul_mem_of_normalizes (htK ht) hk (2 ^ n)
     exact ⟨n, by rw [e, ht2, one_mul]; exact hk'⟩
   · refine le_iInf fun N => le_iInf fun hN => ?_
     refine (Subgroup.closure_le _).mpr fun g hg => ?_
     obtain ⟨k, hk⟩ := hN.2.2 g (Subgroup.mem_sup_left (Subgroup.subset_closure hg))
-    exact mem_of_pow_two_pow_mem hg.2 hk
+    exact mem_of_odd_of_two_pow_mem hg.2 hk
 
 end CFSG.Quasithin.H13.L32A

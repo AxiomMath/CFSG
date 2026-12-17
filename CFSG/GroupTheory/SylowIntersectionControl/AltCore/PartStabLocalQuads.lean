@@ -18,14 +18,6 @@ private structure Good (s : Setoid (Fin n)) (F : Fin n → Prop) : Prop where
 
 variable {F : Fin n → Prop}
 
-private theorem exists_partner {x : Fin n} (h : Nat.card {y // s.r x y} = 2) :
-    ∃ x', x' ≠ x ∧ s.r x x' ∧ ∀ y, s.r x y → y = x ∨ y = x' := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (⟨x, s.iseqv.refl x⟩ : {y // s.r x y})).1 h
-  refine ⟨y.1, fun h => hy (Subtype.ext h), y.2, fun w hw => ?_⟩
-  by_cases hwx : w = x
-  · exact Or.inl hwx
-  · exact Or.inr (congrArg Subtype.val (huniq ⟨w, hw⟩ fun h => hwx (congrArg Subtype.val h)))
-
 private theorem exists_quad {x : Fin n} (h : Nat.card {y // s.r x y} = 4) :
     ∃ y c d, x ≠ y ∧ x ≠ c ∧ x ≠ d ∧ y ≠ c ∧ y ≠ d ∧ c ≠ d ∧ s.r x y ∧ s.r x c ∧ s.r x d := by
   classical
@@ -64,18 +56,6 @@ private theorem mem_four {a b c d w : Fin n} (h : Nat.card {y // s.r a y} = 4) (
     have : [a, b, c, d, w].Nodup := by simp [*, Ne.symm]
     simpa using List.toFinset_card_of_nodup this
   omega
-
-private theorem rel_swap {a a' : Fin n} (h : s.r a a') (w : Fin n) : s.r (swap a a' w) w := by
-  by_cases h1 : w = a
-  · rw [h1, swap_apply_left]; exact s.iseqv.symm h
-  · by_cases h2 : w = a'
-    · rw [h2, swap_apply_right]; exact h
-    · rw [swap_apply_of_ne_of_ne h1 h2]
-
-private theorem rel_congr {a a' b b' : Fin n} (ha : s.r a a') (hb : s.r b b') :
-    s.r a b ↔ s.r a' b' :=
-  ⟨fun h => s.iseqv.trans (s.iseqv.trans (s.iseqv.symm ha) h) hb,
-    fun h => s.iseqv.trans (s.iseqv.trans ha h) (s.iseqv.symm hb)⟩
 
 private theorem dt_apply {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
@@ -200,7 +180,7 @@ private theorem closure_Dt_sq (G : Good s F) {g : Perm (Fin n)} (hg : g ∈ clos
 
 private theorem Dt_le_pCoreOf (G : Good s F) : Dt s F ⊆ pCoreOf 2 (Yp s) := by
   have hle : closure (Dt s F) ≤ Yp s := (closure_le _).2 fun _ h => Dt_le h
-  refine fun σ hσ => CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hle
+  refine fun σ hσ => ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hle
     (fun h hh y hy => closure_Dt_conj G hh.1 hy) ?_ (subset_closure hσ)
   intro g
   refine ⟨1, ?_⟩
@@ -215,19 +195,6 @@ private theorem apply_swap_of_comm {x : Perm (Fin n)} {a b c d : Fin n} (hac : a
   rw [swap_apply_of_ne_of_ne hac had, swap_apply_left, hxa, swap_apply_of_ne_of_ne hbc hbd,
     swap_apply_right] at h
   exact h.symm
-
-private theorem mem_of_comm_swap {x : Perm (Fin n)} {z z' l l' : Fin n} (hzz : z ≠ z')
-    (hzl : z ≠ l) (hzl' : z ≠ l')
-    (hx : (swap z z' * swap l l') * x = x * (swap z z' * swap l l')) :
-    x z = z ∨ x z = z' ∨ x z = l ∨ x z = l' := by
-  have h2 := Perm.congr_fun hx z
-  simp only [Perm.mul_apply] at h2
-  rw [swap_apply_of_ne_of_ne hzl hzl', swap_apply_left] at h2
-  by_contra hcon
-  simp only [not_or] at hcon
-  obtain ⟨c1, c2, c3, c4⟩ := hcon
-  rw [swap_apply_of_ne_of_ne c3 c4, swap_apply_of_ne_of_ne c1 c2] at h2
-  exact hzz (x.injective h2)
 
 private theorem apply_apply_of_comm (G : Good s F) {x : Perm (Fin n)}
     (hx : ∀ σ ∈ Dt s F, σ * x = x * σ) {z : Fin n} (hz : ¬ F z) : x (x z) = z := by
@@ -255,7 +222,7 @@ private theorem Zq_normal (G : Good s F) {h x : Perm (Fin n)} (hh : h ∈ Yp s) 
 
 private theorem Zq_le_pCoreOf (G : Good s F) (hF : ∀ x ∈ partStab s, ∀ z, F z → x (x z) = z) :
     Zq s F ≤ pCoreOf 2 (Yp s) := by
-  refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf inf_le_left
+  refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_left
     (fun h hh y hy => Zq_normal G hh hy) ?_
   intro x
   refine ⟨1, ?_⟩
@@ -311,20 +278,6 @@ theorem charTwo_partStab_inf_quadsPair {b : Fin n}
   exact fun x hx => Zq_le_pCoreOf G (fun g hg z hz => apply_apply_of_two hb hz
     ((G.inv g hg z).2 hz) ((G.inv g hg (g z)).2 ((G.inv g hg z).2 hz))) (Cc_le_Zq G hx)
 
-private theorem eq_one_of_fix {g : Perm (Fin n)} {u v : Fin n} (hs : sign g = 1)
-    (hfix : ∀ w, w ≠ u → w ≠ v → g w = w) : g = 1 := by
-  have hsub : g.support ⊆ {u, v} := fun w hw => by
-    by_contra hcon
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hcon
-    exact Perm.mem_support.1 hw (hfix w hcon.1 hcon.2)
-  have hc := (Finset.card_le_card hsub).trans Finset.card_le_two
-  rcases (by omega : g.support.card = 0 ∨ g.support.card = 1 ∨ g.support.card = 2) with h | h | h
-  · exact Perm.card_support_eq_zero.1 h
-  · exact absurd h (Perm.card_support_ne_one g)
-  · have := (Perm.card_support_eq_two.1 h).sign_eq
-    rw [hs] at this
-    exact absurd this (by decide)
-
 private theorem eq_one_of_fix3 {u v t : Fin n} {g : Perm (Fin n)} (hs : sign g = 1)
     (hu : g u = u) (hfix : ∀ w, w ≠ u → w ≠ v → w ≠ t → g w = w) : g = 1 :=
   eq_one_of_fix (u := v) (v := t) hs fun w hv ht => by
@@ -332,11 +285,7 @@ private theorem eq_one_of_fix3 {u v t : Fin n} {g : Perm (Fin n)} (hs : sign g =
     · rw [hw]; exact hu
     · exact hfix w hw hv ht
 
-private theorem swap_mul_swap_apply {u v t w : Fin n} (h1 : w ≠ u) (h2 : w ≠ v) (h3 : w ≠ t) :
-    (swap u v * swap u t) w = w := by
-  rw [Perm.mul_apply, swap_apply_of_ne_of_ne h1 h3, swap_apply_of_ne_of_ne h1 h2]
-
-private theorem mem_zpowers_of_fix {u v t : Fin n} (huv : u ≠ v) (hut : u ≠ t) (hvt : v ≠ t)
+public theorem mem_zpowers_of_fix {u v t : Fin n} (huv : u ≠ v) (hut : u ≠ t) (hvt : v ≠ t)
     {g : Perm (Fin n)} (hs : sign g = 1) (hfix : ∀ w, w ≠ u → w ≠ v → w ≠ t → g w = w) :
     g ∈ zpowers (swap u v * swap u t) := by
   set z := swap u v * swap u t with hz
@@ -366,7 +315,7 @@ private theorem mem_zpowers_of_fix {u v t : Fin n} (huv : u ≠ v) (hut : u ≠ 
     rw [← inv_mul_eq_one.1 h1]
     exact mem_zpowers z
 
-private theorem le_normalizer_inf {G : Type*} [Group G] {C A : Subgroup G}
+public theorem le_normalizer_inf {G : Type*} [Group G] {C A : Subgroup G}
     (h : ∀ c ∈ C, ∀ y ∈ A, c * y * c⁻¹ ∈ A) : C ≤ normalizer ((C ⊓ A : Subgroup G) : Set G) := by
   have key : ∀ c ∈ C, ∀ y ∈ C ⊓ A, c * y * c⁻¹ ∈ C ⊓ A := fun c hc y hy =>
     ⟨C.mul_mem (C.mul_mem hc hy.1) (C.inv_mem hc), h c hc y hy.2⟩

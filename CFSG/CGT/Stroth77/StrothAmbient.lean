@@ -179,3 +179,60 @@ structure StrothSection2Input (X : StrothAmbient G) : Prop where
       (∃ n : ℕ, HasStrothWeakType Z.D (StrothTypeIndex.t300 n))
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {τ : StrothTypeIndex}
+
+omit [Finite G] in
+public theorem weak_e_commutator_rho (dD : StrothWeakTypeData D τ) (x : D) :
+    dD.e (Additive.ofMul
+        (conjBy (Subgroup.inv_mem (Subgroup.normalizer (D : Set G))
+      dD.ρ_mem) x * x⁻¹)) =
+      (τ.action.φρ - AddMonoidHom.id (Torus τ.k))
+        (-(τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))))) := by
+  let hρinv : dD.ρ⁻¹ ∈ Subgroup.normalizer (D : Set G) :=
+    Subgroup.inv_mem (Subgroup.normalizer (D : Set G)) dD.ρ_mem
+  have hconj : conjBy dD.ρ_mem (conjBy hρinv x) = x := by
+    apply Subtype.ext
+    simp only [conjBy, Subtype.coe_mk]
+    group
+  have h1 : τ.action.φρ (dD.e (Additive.ofMul
+        (conjBy hρinv x))) =
+      dD.e (Additive.ofMul x) := by
+    rw [← dD.ρ_conj]
+    rw [hconj]
+  have h2 : dD.e (Additive.ofMul
+        (conjBy hρinv x)) =
+      τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))) := by
+    have h3 : τ.action.φρ (τ.action.φρ (τ.action.φρ
+          (dD.e (Additive.ofMul
+            (conjBy hρinv x))))) =
+        dD.e (Additive.ofMul
+          (conjBy hρinv x)) := by
+      have := DFunLike.congr_fun τ.action.rels.rho_cube
+        (dD.e (Additive.ofMul
+          (conjBy hρinv x)))
+      simpa using this
+    calc dD.e (Additive.ofMul
+          (conjBy hρinv x))
+        = τ.action.φρ (τ.action.φρ (τ.action.φρ
+            (dD.e (Additive.ofMul
+              (conjBy hρinv x))))) := h3.symm
+      _ = τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))) := by rw [h1]
+  rw [ofMul_mul, map_add, h2, ofMul_inv, map_neg]
+  rw [sub_eq_add_neg]
+  rw [show τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))) +
+      -dD.e (Additive.ofMul x) =
+      (τ.action.φρ + -AddMonoidHom.id (Torus τ.k))
+        (-(τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))))) from by
+    rw [AddMonoidHom.add_apply, AddMonoidHom.neg_apply, AddMonoidHom.id_apply, map_neg]
+    have hcube := DFunLike.congr_fun τ.action.rels.rho_cube
+      (dD.e (Additive.ofMul x))
+    simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply] at hcube
+    rw [hcube]
+    abel]
+
+end CFSG.CGT.Stroth77

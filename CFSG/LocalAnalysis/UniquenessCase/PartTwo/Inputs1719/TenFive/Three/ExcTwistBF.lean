@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.ExcRootPair
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.ExcTwistRoot
 import CFSG.Mathlib.Algebra.MapAdd
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -44,38 +46,6 @@ private lemma sign_ne_zero {k : Type*} [Field k] {s : k} (h : s * s = 1) : s ≠
   rintro rfl
   rw [zero_mul] at h
   exact zero_ne_one h
-
-private lemma sign_mul_cancel {k : Type*} [Field k] {sa sa' lam i : k}
-    (hsa : sa * sa = 1) (hsa' : sa' * sa' = 1) :
-    sa' * (sa * (lam * (sa * sa')) * i) = lam * i := by
-  have hκ : sa * sa' * (sa * sa') = 1 := by
-    calc sa * sa' * (sa * sa') = sa * sa * (sa' * sa') := by ring
-      _ = 1 := by rw [hsa, hsa', mul_one]
-  calc sa' * (sa * (lam * (sa * sa')) * i)
-      = sa' * sa * (sa * sa') * lam * i := by ring
-    _ = sa * sa' * (sa * sa') * lam * i := by rw [mul_comm sa' sa]
-    _ = lam * i := by rw [hκ, one_mul]
-
-private theorem commutator_mul_mul_of_comm {G : Type*} [Group G] {a a' b b' : G}
-    (hab' : Commute a b') (ha'b : Commute a' b)
-    (hza : Commute ⁅a', b'⁆ a) (hzb : Commute ⁅a', b'⁆ b) :
-    ⁅a * a', b * b'⁆ = ⁅a', b'⁆ * ⁅a, b⁆ := by
-  have hz : a' * b' * a'⁻¹ = ⁅a', b'⁆ * b' := by
-    rw [commutatorElement_def]; group
-  have hzab : Commute ⁅a', b'⁆ (a * b) := hza.mul_right hzb
-  have hb'a : Commute b' a⁻¹ := hab'.symm.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * a' * (b * b') * (a * a')⁻¹ * (b * b')⁻¹
-      = a * (a' * b) * b' * a'⁻¹ * a⁻¹ * b'⁻¹ * b⁻¹ := by group
-    _ = a * (b * a') * b' * a'⁻¹ * a⁻¹ * b'⁻¹ * b⁻¹ := by rw [ha'b.eq]
-    _ = a * b * (a' * b' * a'⁻¹) * a⁻¹ * b'⁻¹ * b⁻¹ := by group
-    _ = a * b * (⁅a', b'⁆ * b') * a⁻¹ * b'⁻¹ * b⁻¹ := by rw [hz]
-    _ = (a * b) * ⁅a', b'⁆ * b' * a⁻¹ * b'⁻¹ * b⁻¹ := by group
-    _ = ⁅a', b'⁆ * ((a * b) * (b' * a⁻¹)) * b'⁻¹ * b⁻¹ := by
-        rw [← hzab.eq]; group
-    _ = ⁅a', b'⁆ * ((a * b) * (a⁻¹ * b')) * b'⁻¹ * b⁻¹ := by rw [hb'a.eq]
-    _ = ⁅a', b'⁆ * (a * b * a⁻¹ * b⁻¹) := by group
-    _ = ⁅a', b'⁆ * ⁅a, b⁆ := by simp only [commutatorElement_def]
 
 private theorem commutator_mul_mul_of_cross {G : Type*} [Group G] {a a' b b' : G}
     (haa' : Commute a a') (hab : Commute a b) (ha'b' : Commute a' b')
@@ -155,11 +125,6 @@ private lemma orbit_pair_commutator {G k K : Type*} [Group G] [Field k] [Field K
     (a' := A' (sa * lam ^ 3 * ι s)) (b := B (mu * ι t))
     (b' := B' (sb * mu ^ 3 * ι t)) (hAA' _ _) (hAB _ _) (hA'B' _ _) hza hzb
   rw [h, hAB', hA'B]
-
-private lemma two_ne_zero_of_charP_three {k : Type*} [Field k] [CharP k 3] : (2 : k) ≠ 0 := by
-  intro h
-  have hdvd : 3 ∣ 2 := (CharP.cast_eq_zero_iff k 3 2).mp h
-  norm_num at hdvd
 
 private lemma prod_ne_zero_six {k : Type*} [Field k] {a b c d e f : k}
     (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hd : d ≠ 0) (he : e ≠ 0) (hf : f ≠ 0) :

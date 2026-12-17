@@ -60,6 +60,7 @@ public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import Certificates.Certificate9530
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -96,38 +97,6 @@ theorem rckGL1_eq_one_of_pow_two_eq_one_of_centerPPrime {G : Type*} [Group G]
       exact hz2
     have hzc : z ^ 2 ∈ Subgroup.center G := pow_mem hz 2
     exact h z hz (ih hzc hz2')
-
-private theorem rckGL1_conj_pow_apply {G : Type*} [Group G] {k y z : G}
-    (hz : z ∈ Subgroup.center G) (h : k * y * k⁻¹ = z * y) (n : ℕ) :
-    ((MulAut.conj k) ^ n) y = z ^ n * y := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, map_mul]
-    have hzpow : (MulAut.conj k) (z ^ n) = z ^ n := by
-      rw [MulAut.conj_apply]
-      have hzc : z ^ n ∈ Subgroup.center G := pow_mem hz n
-      have hcomm := Subgroup.mem_center_iff.mp hzc k
-      rw [hcomm]; group
-    rw [hzpow, MulAut.conj_apply, h, pow_succ]
-    group
-
-private theorem rckGL1_exists_pow_two_eq_one_of_mem_pCoreOf {X : Type*} [Group X]
-    {H : Subgroup X} {k : X} (hk : k ∈ pCoreOf 2 H) :
-    ∃ b : ℕ, k ^ (2 ^ b) = 1 := by
-  have hP : IsPGroup 2 (pCoreOf 2 H) := by
-    change IsPGroup 2 ((pCore 2 ↥H).map H.subtype)
-    exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).map H.subtype
-  obtain ⟨b, hb⟩ := hP ⟨k, hk⟩
-  exact ⟨b, by simpa using congrArg (Subtype.val) hb⟩
-
-private theorem rckGL1_pCoreOf_le {X : Type*} [Group X] (H : Subgroup X) :
-    pCoreOf 2 H ≤ H := by
-  intro k hk
-  rw [pCoreOf] at hk
-  obtain ⟨a, _ha, hak⟩ := Subgroup.mem_map.mp hk
-  rw [← hak]
-  exact a.property
 
 private theorem rckGL2_scalar_of_commute_su {F : Type} [Field F] [Finite F] [CharP F 2]
     {g n : ℕ} (hF : Nat.card F = (2 ^ g) ^ 2) (hg : 1 ≤ g) {B : GL (Fin n) F}
@@ -234,7 +203,7 @@ theorem rckGL4_centerPPrime_spinMinus_two {K : Type} [Field K] [Finite K] [CharP
       let e := CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.shortEquiv
         (n := 2) (hirr := hirr) (i := (0 : Fin (2 - 1))) (by norm_num)
       rw [← Nat.card_congr e.toEquiv,
-        CFSG.RankThree.PartOne.KCOrthogonal.card_sl2 (F := ShortField b c),
+        card_specialLinearGroup_two (K := ShortField b c),
         CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField]
       ring_nf
     have homega : Nat.card ↥(omegaGroup (quadMinus 2 K b c) hQ) =
@@ -437,11 +406,11 @@ private theorem rckGL1_long_ggU
     rw [h1, mul_inv_cancel]
   have hzcenter : z ∈ Subgroup.center (ggU t' m g).K := hφker hzker
   have hzy : k' * y * k'⁻¹ = z * y := by rw [hzdef]; group
-  obtain ⟨b, hkb⟩ := rckGL1_exists_pow_two_eq_one_of_mem_pCoreOf hk
+  obtain ⟨b, hkb⟩ := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_two hk
   have hk'pow_ker : k' ^ (2 ^ b) ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_pow, hk'eq, hkb]
   have hk'pow_center : k' ^ (2 ^ b) ∈ Subgroup.center (ggU t' m g).K := hφker hk'pow_ker
-  have hconj := rckGL1_conj_pow_apply hzcenter hzy (2 ^ b)
+  have hconj := rckXF_conj_pow_apply hzcenter hzy (2 ^ b)
   have hconj_triv : ((MulAut.conj k') ^ (2 ^ b)) y = y := by
     rw [← map_pow, MulAut.conj_apply]
     have hcomm := Subgroup.mem_center_iff.mp hk'pow_center y
@@ -515,12 +484,12 @@ private theorem rckGL1_long_triD4
     rw [h1, mul_inv_cancel]
   have hzcenter : z ∈ Subgroup.center (triD4Universal F σ).K := hφker hzker
   have hzy : k' * y * k'⁻¹ = z * y := by rw [hzdef]; group
-  obtain ⟨b, hkb⟩ := rckGL1_exists_pow_two_eq_one_of_mem_pCoreOf hk
+  obtain ⟨b, hkb⟩ := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_two hk
   have hk'pow_ker : k' ^ (2 ^ b) ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_pow, hk'eq, hkb]
   have hk'pow_center : k' ^ (2 ^ b) ∈ Subgroup.center (triD4Universal F σ).K :=
     hφker hk'pow_ker
-  have hconj := rckGL1_conj_pow_apply hzcenter hzy (2 ^ b)
+  have hconj := rckXF_conj_pow_apply hzcenter hzy (2 ^ b)
   have hconj_triv : ((MulAut.conj k') ^ (2 ^ b)) y = y := by
     rw [← map_pow, MulAut.conj_apply]
     have hcomm := Subgroup.mem_center_iff.mp hk'pow_center y

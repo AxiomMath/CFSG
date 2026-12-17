@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SUThree
 public import CFSG.ClassicalGroups.Unitary.Form
 public import CFSG.ClassicalInvolution.Phan.Blocks
 public import CFSG.LieType.CurtisTits.SpecialLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

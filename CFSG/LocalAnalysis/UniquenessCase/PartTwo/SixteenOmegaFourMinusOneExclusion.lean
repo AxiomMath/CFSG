@@ -67,7 +67,7 @@ theorem s168e3_false_of_omegaMinus_four_of_s_eq_one
   let A : Subgroup (MulAut W) := Mbar D.M V₀ V hV
   obtain ⟨t, ht, ht2, ht1, htr, hW⟩ := c.conc
   have hc : s16h_H5Cfg A H t :=
-    { elem := s15_Infra_vtil_sq_eq_one V₀ V hV
+    { elem := s15_LP_vtil_sq_eq_one V₀ V hV
       mem := ht
       sq := ht2
       ne := ht1
@@ -123,7 +123,7 @@ theorem s168e3_false_of_omegaMinus_four_of_s_eq_one
     have hp37 : p = 3 ∨ p = 7 := by
       by_contra h
       rw [not_or] at h
-      exact hnotone (s16h_H5_row_O4_three_one hc hrow' hpprime hp2 h.1 h.2)
+      exact hnotone (s16h_H5_row_O4_three_block_one hc hrow' hpprime hp2 h.1 h.2)
     have hfix : s16h_H5Fix A H p := s16h_H5_row_O4_three_fix hc hrow' hZ hp37
     exact s168e3_false_of_kernel c hpprime hpσ
       (s168e3_kernel_of_h5Block_of_h5Fix hpprime hp2 hHA hAN hU hblock hfix)

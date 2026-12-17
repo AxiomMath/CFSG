@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolWitness
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +22,7 @@ theorem moved_conj_of_moved {t z : G} {K₁ U : Subgroup G} (hz : orderOf z = 2)
       ¬ K₁ ≤ coreActionKernel (conjugate U z) ∧ conjugate (conjugate U z) z = U := by
   have hzz : z * z = 1 := by rw [← pow_two, ← hz, pow_orderOf_eq_one]
   have hcc : ∀ X : Subgroup G, conjugate (conjugate X z) z = X := fun X => by
-    rw [UnbalancedLayer.conjugate_conjugate, hzz, UnbalancedLayer.conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hzz, LiteratureLocal.conjugate_one']
   have hzC : z ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr hzt
   refine ⟨?_, fun h => hmv ?_, hcc U⟩
   · have h1 := Sol76.isTwoComponentIn_map (MulAut.conj z⁻¹) hU
@@ -61,7 +64,7 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
   have hzQ : z ∈ coreActionKernel K := hPQ hzP
   have hPz : P ≤ centralizer ({z} : Set G) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (hzP' x hx)
-  have hz2 : IsPGroup 2 (zpowers z) := isPGroup_zpowers_of_orderOf hz
+  have hz2 : IsPGroup 2 (zpowers z) := isPGroup_zpowers_of_two hz
   have hstarz : twoLayerIn (K ⊓ centralizer ({z} : Set G)) ≤
       twoLayerIn (centralizer ({z} : Set G)) := by
     have h1 := star_of_isSolomonMember hK hz2 (zpowers_le.mpr hzQ)
@@ -81,7 +84,7 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
   have hKzperf : ⁅twoLayerIn (K ⊓ centralizer ({z} : Set G)),
       twoLayerIn (K ⊓ centralizer ({z} : Set G))⁆ = twoLayerIn (K ⊓ centralizer ({z} : Set G)) := by
     rw [hKzr]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hKzc.1 hKzc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKzc.1 hKzc.2
   have hKzK : twoLayerIn (K ⊓ centralizer ({z} : Set G)) ≤ K := (map_subtype_le _).trans inf_le_left
   have hKPsup' : twoLayerIn (K ⊓ centralizer (P : Set G)) ⊔ oddCoreIn K = K := by
     obtain ⟨-, hr, -, -⟩ := cover_facts hKq inf_le_left (inf_centralizer_sup_oddCoreIn_eq hP2 hPQ)
@@ -108,13 +111,13 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
     have hTzQ : Tz ≤ coreActionKernel K := hTzP.trans hPQ
     have hCTz : centralizer (Tz : Set G) =
         centralizer (T : Set G) ⊓ centralizer ({z} : Set G) := by
-      rw [hTz, centralizer_sup_eq, centralizer_zpowers']
+      rw [hTz, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, centralizer_zpowers']
     have hstarTz := star_of_isSolomonMember hK hTz2 hTzQ
     set J₂ := twoLayerIn (K ⊓ centralizer (Tz : Set G)) with hJ₂
     obtain ⟨hJ₂c, hJ₂r, hJ₂sup, ⟨eJ₂⟩⟩ := cover_facts hKq inf_le_left
       (inf_centralizer_sup_oddCoreIn_eq hTz2 hTzQ)
     have hJ₂perf : ⁅J₂, J₂⁆ = J₂ := by
-      rw [hJ₂, hJ₂r]; exact UnbalancedCorr.commutator_eq_of_isPComponent hJ₂c.1 hJ₂c.2
+      rw [hJ₂, hJ₂r]; exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ₂c.1 hJ₂c.2
     have hJ₂q : IsQuasisimple (↥J₂ ⧸ pPrimeCore 2 ↥J₂) := by
       rw [hJ₂, hJ₂r]; exact LocalCores.isQuasisimple_of_mulEquiv eJ₂.symm hKq
     have eJ₂K : ↥J₂ ⧸ Open.fusionZStar ↥J₂ ≃* ↥K ⧸ Open.fusionZStar ↥K := by
@@ -132,7 +135,7 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
       (inf_centralizer_sup_oddCoreIn_eq hT2 hTQ)
     have hKTperf : ⁅twoLayerIn (K ⊓ centralizer (T : Set G)),
         twoLayerIn (K ⊓ centralizer (T : Set G))⁆ = twoLayerIn (K ⊓ centralizer (T : Set G)) := by
-      rw [hKTr]; exact UnbalancedCorr.commutator_eq_of_isPComponent hKTc.1 hKTc.2
+      rw [hKTr]; exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKTc.1 hKTc.2
     have hKTK : twoLayerIn (K ⊓ centralizer (T : Set G)) ≤ K :=
       (map_subtype_le _).trans inf_le_left
     have hJ₂K₁ : ¬ J₂ ≤ coreActionKernel K₁ := fun h => hmvK₁ (le_coreActionKernel_of_cover hJ₂KT
@@ -170,8 +173,8 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
         intro h
         apply hDle
         have hVK : V = conjugate K₁ z := by
-          rw [h, UnbalancedLayer.conjugate_conjugate, hzz, UnbalancedLayer.conjugate_one]
-        rw [hVK, UnbalancedLayer.conjugate_conjugate, hzz, UnbalancedLayer.conjugate_one,
+          rw [h, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hzz, LiteratureLocal.conjugate_one']
+        rw [hVK, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hzz, LiteratureLocal.conjugate_one',
           sup_comm] at hDV
         exact hDV
       exact hDV.trans (sup_le (le_coreActionKernel_of_ne hK₁C hV hne1)
@@ -209,14 +212,14 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
       · exact hK₁t.2.2.2 U hU (by rw [hK₁tl]; exact h1)
     have hDq : IsQuasisimple (↥D ⧸ pPrimeCore 2 ↥D) :=
       ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 D _ hD.1).1 hD.2).2.2
-    have hDperf : ⁅D, D⁆ = D := UnbalancedCorr.commutator_eq_of_isPComponent hD.1 hD.2
+    have hDperf : ⁅D, D⁆ = D := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hD.1 hD.2
     have hDCt : D ≤ centralizer ({t} : Set G) := hD.1.trans (hCTzT.trans hCTt)
     have hDLt : D ≤ twoLayerIn (centralizer ({t} : Set G)) := by
       have h1 := GrSLit.pLayer_inf_centralizer_le (Y := centralizer ({t} : Set G)) (A := Tz)
         hTzt hTz2
       rw [inf_eq_right.mpr (hCTzT.trans hCTt)] at h1
       exact (le_twoLayerIn_of_isTwoComponentIn hD).trans h1
-    obtain ⟨U₁, hU₁, hmvU₁⟩ := exists_moved hDLt hDperf (ne_bot_of_isQuasisimple hDq)
+    obtain ⟨U₁, hU₁, hmvU₁⟩ := exists_moved hDLt hDperf (SolMax.ne_bot_of_isQuasisimple_coreQuot hDq)
     have hU₁card := card_eq_of_reach hML (hDcls U₁ hU₁ hmvU₁)
     have hlow := (moved_facts hstarTz hJ₂perf hJ₂q hD hmvD).1
     have hup := (moved_facts hDLt hDperf hDq hU₁ hmvU₁).1
@@ -238,7 +241,7 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
       rw [inf_eq_left.mpr (hD.1.trans hCTzz), twoLayerIn_eq_self hD]
     have hDLz : D ≤ twoLayerIn (centralizer ({z} : Set G)) := by
       rw [← hDzl]; exact hDz.2.2.1
-    obtain ⟨U, hU, hmvU⟩ := exists_moved hDLz hDperf (ne_bot_of_isQuasisimple hDq)
+    obtain ⟨U, hU, hmvU⟩ := exists_moved hDLz hDperf (SolMax.ne_bot_of_isQuasisimple_coreQuot hDq)
     have hUcls := hDz.2.2.2 U hU (by rw [hDzl]; exact hmvU)
     refine ⟨U, hU, fun hc => hmvU ?_, hUcls⟩
     have hLTz : twoLayerIn (centralizer (Tz : Set G)) ≤ normalizer (U : Set G) := by
@@ -252,7 +255,7 @@ theorem backward {J K K₁ T : Subgroup G} (hML : GSMirrorMaximal J) (hK : IsSol
   obtain ⟨g, -, rfl⟩ := horb M hM (hmovY M hM hmv)
   obtain ⟨g₁, -, hUg⟩ := horb U hU (hmovY U hU hmvU)
   have h1 : conjugate M₀ g = conjugate U (g₁⁻¹ * g) := by
-    rw [hUg, UnbalancedLayer.conjugate_conjugate, ← mul_assoc, mul_inv_cancel, one_mul]
+    rw [hUg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← mul_assoc, mul_inv_cancel, one_mul]
   rw [h1]
   exact hUcls.conj _
 

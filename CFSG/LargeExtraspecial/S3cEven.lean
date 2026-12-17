@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S3cD
 public import CFSG.LargeExtraspecial.S3cRad
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -78,7 +81,7 @@ theorem theta_psi {v : V} (hv : polar q a v = 1) {p : V} (hp : polar q a p = 0) 
     rw [C.sOf_zero]
     rfl
   smul_mem' c φ hφ := by
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · change C.sOf (0 • φ) p = p
       rw [zero_smul, C.sOf_zero]
       rfl
@@ -112,7 +115,7 @@ theorem finrank_contractRad_le [FiniteDimensional (ZMod 2) V] {v : V} (hv : pola
     · exact Submodule.mem_sup_left h0
     · have hsum : φ + φ₁ ∈ C.fixK p := by
         rw [C.mem_fixK, C.sOf_add, mul_apply_eq_comp, hφ₁a, map_add, h1, C.fix _ (C.sOf_mem φ),
-          add_assoc, vec_add_self, add_zero]
+          add_assoc, f2_add_self, add_zero]
       have : φ = (φ + φ₁) - φ₁ := by abel
       rw [this]
       exact Submodule.sub_mem _ (Submodule.mem_sup_left hsum)

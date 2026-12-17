@@ -52,20 +52,12 @@ theorem commute_of_conj_mem_of_odd {Q Z : Subgroup G} (hQ : IsPGroup 2 Q) (hZQ :
     _ = q * w * v := by rw [hσ]
     _ = q * v := by rw [hg, mul_one]
 
-theorem Q_le_H0 [Finite G] {M Q Z : Subgroup G} (Hs : StrothHyp M Q Z) : Q ≤ H0 M Z := by
-  intro x hx
-  refine ⟨Hs.Q_normal.1 hx, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-  have hzC : z ∈ Subgroup.centralizer (Q : Set G) := by
-    rw [Hs.centralizer_Q]
-    exact hz
-  exact ((Subgroup.mem_centralizer_iff.mp hzC) x hx).symm
-
 theorem mem_Cv_of_pi_fixed [Finite G] {M Q Z : Subgroup G} (Hs : StrothHyp M Q Z) {K : Type}
     [Field K] {γ : G → K} (M₀ : Tim79.QuadModel Q Z K γ) {v : G} (hvM : v ∈ M)
     (hv : Odd (orderOf v)) (hvZ : ∀ w ∈ Z, v * w = w * v) {x : G} (hx : x ∈ Q)
     (h : M₀.π (v * x * v⁻¹) = M₀.π x) : v * x = x * v := by
   have hvx : v * x * v⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (Hs.Q_normal.2 hvM) x).mp hx
   have hδ : x⁻¹ * (v * x * v⁻¹) ∈ Z := (Tim79.QuadModel.pi_eq_iff M₀ hx hvx).mp h.symm
-  exact commute_of_conj_mem_of_odd (isPGroup_Q' Hs) Hs.Z_normal.1 hv hvZ hδ
+  exact commute_of_conj_mem_of_odd (Stroth80.isPGroup_Q Hs) Hs.Z_normal.1 hv hvZ hδ
 
 end CFSG.RankThree.GF2n.Smith81.E5Tr

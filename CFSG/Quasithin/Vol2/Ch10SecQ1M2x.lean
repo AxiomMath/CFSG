@@ -47,7 +47,7 @@ theorem stab_props_m23
     (x : Fin 24) :
     IsSimpleGroup ↥(AutPerm ⊓ stab x) ∧ Nat.card ↥(AutPerm ⊓ stab x) = 10200960 := by
   obtain ⟨v, hv⟩ := exists_ne x
-  obtain ⟨τ, hτ, h0, -⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x v hv.symm
+  obtain ⟨τ, hτ, h0, -⟩ := Monster.Schur.autPerm_maps_two' x v hv.symm
   have hmap := map_conj_stab0 hτ
   rw [h0] at hmap
   let e : ↥mog23 ≃* ↥(AutPerm ⊓ stab x) :=
@@ -62,7 +62,7 @@ theorem stab_props_m22
     {x y : Fin 24} (hxy : x ≠ y) :
     IsSimpleGroup ↥(AutPerm ⊓ stab x ⊓ stab y) ∧
       Nat.card ↥(AutPerm ⊓ stab x ⊓ stab y) = 443520 := by
-  obtain ⟨τ, hτ, h0, h1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two x y hxy
+  obtain ⟨τ, hτ, h0, h1⟩ := Monster.Schur.autPerm_maps_two' x y hxy
   have hmap := map_conj_stab01 hτ
   rw [h0, h1] at hmap
   let e : ↥mog22 ≃* ↥(AutPerm ⊓ stab x ⊓ stab y) :=

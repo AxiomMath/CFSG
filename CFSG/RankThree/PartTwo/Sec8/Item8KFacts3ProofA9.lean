@@ -57,14 +57,14 @@ theorem mem_zpowers_of_perm9 {E S H₁ H₂ : Subgroup (Perm (Fin 9))} {u v : Pe
   have hu3 : u ^ 3 = 1 := hE.2 u huE
   have hv3 : v ^ 3 = 1 := hE.2 v hvE
   have hu1 : u ≠ 1 := fun h => huS (h ▸ S.one_mem)
-  have hSu : ∀ s ∈ S, ∀ x ∈ u.support, s x = x := fun s hs =>
+  have hSu : ∀ s ∈ S, ∀ x ∈ u.supportFinset, s x = x := fun s hs =>
     fixes_support_of_isPerfect (by simp) hu3 hP₁ hH₁ s (hSH₁ hs)
-  have hSv : ∀ s ∈ S, ∀ x ∈ v.support, s x = x := fun s hs =>
+  have hSv : ∀ s ∈ S, ∀ x ∈ v.supportFinset, s x = x := fun s hs =>
     fixes_support_of_isPerfect (by simp) hv3 hP₂ hH₂ s (hSH₂ hs)
   set F : Finset (Fin 9) := Finset.univ.filter (fun x => ∀ s ∈ S, s x = x) with hFdef
   have hmemF : ∀ x, x ∈ F ↔ ∀ s ∈ S, s x = x := fun x => by simp [hFdef]
-  have huF : u.support ⊆ F := fun x hx => (hmemF x).2 fun s hs => hSu s hs x hx
-  have hvF : v.support ⊆ F := fun x hx => (hmemF x).2 fun s hs => hSv s hs x hx
+  have huF : u.supportFinset ⊆ F := fun x hx => (hmemF x).2 fun s hs => hSu s hs x hx
+  have hvF : v.supportFinset ⊆ F := fun x hx => (hmemF x).2 fun s hs => hSv s hs x hx
   have hF3 : F.card ≤ 3 := by
     have h1 := card_dvd_factorial_of_fixes (T := S) Fᶜ fun s hs x hx => by
       rw [Finset.mem_compl, not_not] at hx
@@ -83,9 +83,9 @@ theorem mem_zpowers_of_perm9 {E S H₁ H₂ : Subgroup (Perm (Fin 9))} {u v : Pe
       intro x hx
       rcases ht with rfl | rfl
       · by_contra h
-        exact hx (huF (mem_support.mpr h))
+        exact hx (huF (mem_supportFinset_iff.mpr h))
       · by_contra h
-        exact hx (hvF (mem_support.mpr h))
+        exact hx (hvF (mem_supportFinset_iff.mpr h))
     | one => exact fun x _ => rfl
     | mul t t' _ _ ht ht' =>
       intro x hx

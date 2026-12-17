@@ -58,7 +58,7 @@ theorem ggWNormConcl_of_unitary_diagonal {K : Type} [Field K] [Finite K]
       rw [hρapp σ (hN σ), ggConjAut_apply] at he
       exact he
   have : (MulAut.conj : L' →* MulAut L').range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   apply ggWNormConcl_of_symmetric_fixedFree hp2 hd ι φ h α hM hC hpair hlin
     ρ hρ hsw hfixed (hρW.trans hgen)
   rw [hρW]

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Defs
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13B
 public import CFSG.Quasithin.Background.B1More13C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -11,40 +13,6 @@ namespace CFSG.QuasithinUnique.Bridge
 
 open CFSG.Quasithin CFSG.Open
 open scoped commutatorElement
-
-theorem odd_card_center_of_isComponentOf {V : Type} [CommGroup V] [Finite V]
-    {G L : Subgroup (MulAut V)} (hO2 : pCoreOf 2 G = ⊥) (hL : CFSG.Open.IsComponentOf L G) :
-    Odd (Nat.card ↥(Subgroup.center ↥L)) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card ↥(Subgroup.center ↥L) := by
-    rwa [Nat.not_odd_iff_even, even_iff_two_dvd] at hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  set zz : MulAut V := ((z : ↥L) : MulAut V) with hzz
-  have hzo : orderOf zz = 2 := by
-    rw [hzz, Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-    exact hz
-  have hzL : zz ∈ L := (z : ↥L).2
-  have hzc : ∀ l ∈ L, Commute zz l := fun l hl => by
-    have := Subgroup.mem_center_iff.1 z.2 ⟨l, hl⟩
-    exact congrArg Subtype.val this.symm
-  set N : Subgroup (MulAut V) := Subgroup.zpowers zz with hN
-  have hNL : N ≤ L := (Subgroup.zpowers_le).2 hzL
-  have hNp : IsPGroup 2 ↥N := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [hN, Nat.card_zpowers, hzo]
-    norm_num
-  have hLn : L ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun l hl => by
-    refine Subgroup.centralizer_le_normalizer (N : Set (MulAut V))
-      (Subgroup.mem_centralizer_iff.2 fun n hn => ?_)
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-    exact ((hzc l hl).zpow_left k).symm.eq.symm
-  have h1 : N ≤ pCoreOf 2 L := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNL hLn hNp
-  have h3 : pCoreOf 2 L ≤ pCoreOf 2 G := A4.pCoreOf_le_of_subnormal 2 hL.2.1
-  have h4 : zz ∈ pCoreOf 2 G := h3 (h1 (Subgroup.mem_zpowers zz))
-  rw [hO2, Subgroup.mem_bot] at h4
-  rw [h4, orderOf_one] at hzo
-  exact absurd hzo (by norm_num)
 
 theorem B1_13_list {𝒦 : ∀ (X : Type) [Group X], Prop} {V : Type} [CommGroup V] [Finite V]
     (hV : ∀ v : V, v ^ 2 = 1) (hI : AsB113InputsList 𝒦) {G T K : Subgroup (MulAut V)}
@@ -56,7 +24,7 @@ theorem B1_13_list {𝒦 : ∀ (X : Type) [Group X], Prop} {V : Type} [CommGroup
   rw [B113.ffJP_eq_ffJ hTG] at hKJ
   have hsub' : IsSubnormal K (T ⊔ K) := by rwa [sup_comm] at hsub
   have hK' : CFSG.Open.IsQuasisimple ↥K ∨ Nat.card ↥K = 3 :=
-    hK.imp B1Red.isQuasisimple_to_open id
+    hK.imp LocalAnalysis.GLTheoremA.T263.DX.open_of_native id
   have hK0 : K ≠ ⊥ := B113.ne_bot_of_quasisimple_or_card_three hK'
   obtain ⟨A₀, hA₀, -, hKA₀⟩ := B113.exists_offender_commutator_eq hTG hKJ hK0 hK'
   have hKF : K ≤ Subgroup.centralizer (fittingOf G : Set (MulAut V)) := fun k hk =>
@@ -93,21 +61,21 @@ theorem B1_13_list {𝒦 : ∀ (X : Type) [Group X], Prop} {V : Type} [CommGroup
             Subgroup.mem_centralizer_iff.2 fun l hl => (h j hj l hl).symm
           have hjc' : j⁻¹ ∈ Subgroup.centralizer (L : Set (MulAut V)) :=
             (Subgroup.centralizer (L : Set (MulAut V))).inv_mem hjc
-          have h1 := B113.conj_mem_centralizer_of_normalizes (hKcomp L hL hk) hjc
+          have h1 := conj_mem_centralizer_of_mem_normalizer (hKcomp L hL hk) hjc
           have h3 : ⁅k, j⁆ = (k * j * k⁻¹) * j⁻¹ := rfl
           rw [h3]
           exact Subgroup.mul_mem _ h1 hjc'
   obtain ⟨A, hA, -, hLA⟩ := B113.exists_offender_commutator_eq hTG hLJ
     (B113.ne_bot_of_quasisimple_or_card_three (Or.inl hLq)) (Or.inl hLq)
   obtain ⟨hdet, hlist⟩ := hI.determination V hV G A L hGK hO2 hA hL hLA
-  have hodd : Odd (Nat.card ↥(Subgroup.center ↥L)) := odd_card_center_of_isComponentOf hO2 hL
+  have hodd : Odd (Nat.card ↥(Subgroup.center ↥L)) := B69K.odd_card_center_comp hO2 hL
   have hTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B113.isSylowTwoOf_inf_of_isSubnormal hT hL.2.1
   have hdich : K ≤ L ∨
       K ≤ Subgroup.centralizer ((T ⊓ L : Subgroup (MulAut V)) : Set (MulAut V)) := by
     rcases hK with hq | h3
     · have hKH : CFSG.Open.IsComponentOf K (K ⊔ T) :=
-        ⟨le_sup_left, hsub, B1Red.isQuasisimple_to_open hq⟩
+        ⟨le_sup_left, hsub, LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
       have hX : IsSubnormal ((K ⊔ T) ⊓ L) (K ⊔ T) :=
         B113.isSubnormal_inf_of_le hL.2.1 (sup_le hKG hTG)
       rcases B113.component_le_or_commutator_eq_bot hKH hX with h | h

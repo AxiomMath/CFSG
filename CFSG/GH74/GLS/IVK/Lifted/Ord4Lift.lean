@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Basic
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Hat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_conj_of_pow_four_mod (f : X →* Y) (hf : Function.Surjective f)
   have hfac : (Nat.card ↥H₀).factorization 2 = 2 := by
     have hker0 : Nat.card f.ker ≠ 0 := Nat.card_pos.ne'
     rw [hcardH, Nat.factorization_mul (by norm_num) hker0]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have : (Nat.card f.ker).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro h
@@ -150,14 +151,14 @@ theorem ii4_ord4_lift_of_II4 (h44 : II4_44) (hAut : II4_Aut) : II4_ord4_lift := 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSL := h44 G hG z hz K hKc hrk
   have hconj := (hAut (Hat K) hSL).2.1
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   have hzK : z ∈ K := haz ▸ K.mul_mem ha ha
   have hz1 : hatMk K ⟨z, hzK⟩ ≠ 1 := by
     intro h1
     have hzO : z ∈ pPrimeCoreOf 2 K := (hatMk_eq_one_iff K ⟨z, hzK⟩).1 h1
     have h2 := Subgroup.orderOf_dvd_natCard (pPrimeCoreOf 2 K) hzO
     rw [hz] at h2
-    exact (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd K)) (even_iff_two_dvd.2 h2)
+    exact (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O K)) (even_iff_two_dvd.2 h2)
   let a' : ↥K := ⟨a, ha⟩
   let b' : ↥K := ⟨b, hb⟩
   have ha2 : a' ^ 2 = ⟨z, hzK⟩ := Subtype.ext (by simpa [sq] using haz)

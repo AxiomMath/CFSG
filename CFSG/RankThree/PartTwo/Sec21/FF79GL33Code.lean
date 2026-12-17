@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.GL33.Check
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Data.Nat.Totient
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -109,12 +110,6 @@ theorem decV_vmRaw (r c : ℕ) : decV (vmRaw r c) = Matrix.vecMul (decV r) (dec 
   fin_cases j <;>
   simp [vmDig, Matrix.vecMul, dotProduct, Fin.sum_univ_three, decV, dec, ZMod.natCast_mod,
     Nat.cast_add, Nat.cast_mul]
-
-theorem ofFn_get! {n : ℕ} (f : Fin n → ℕ) (i : ℕ) (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  have hs : i < (Array.ofFn f).size := by rw [Array.size_ofFn]; exact hi
-  rw [getElem!_pos (Array.ofFn f) i hs]
-  exact Array.getElem_ofFn ..
 
 theorem act_eq {r c : ℕ} (hr : r < 27) (hc : c < N) : act (vmTab ()) c r = vmRaw r c := by
   have hk : r * 19683 + c < 27 * 19683 := by unfold N at hc; omega

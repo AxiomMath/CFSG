@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCoverStep
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -48,7 +55,7 @@ theorem IsCoverPair.intrinsic (hSchur : SolAltLit.SchurAlternatingMultiplierInpu
   · have h1 : Nat.card ((center (↥T ⧸ pPrimeCore 2 ↥T)).map φ.toMonoidHom) =
         Nat.card (center (↥T ⧸ pPrimeCore 2 ↥T)) :=
       Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective
-    rw [Sol78.map_center_eq_of_mulEquiv φ, hZ2] at h1
+    rw [center_map_mulEquiv φ, hZ2] at h1
     omega
   · have hqN : q ∈ normalizer (R : Set X) := (mem_coreActionKernel.mp hq).1
     have hqT : q ∈ normalizer (T : Set X) :=
@@ -75,7 +82,7 @@ theorem exists_maximal_step {A S : Subgroup X} (hA2 : IsPGroup 2 A) (hSA : S ≤
   refine ⟨B, hSB, hBA, s, hsA, hsN, hs2, hsB, ?_⟩
   by_contra hne'
   have hlt : B < B ⊔ zpowers s :=
-    lt_of_le_of_ne le_sup_left fun h => hsB (h ▸ mem_sup_right (mem_zpowers s))
+    lt_of_le_of_ne le_sup_left fun h => hsB (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
   have h1 : Nat.card ↥(B ⊔ zpowers s) ≤ Nat.card ↥B :=
     hmax ⟨B ⊔ zpowers s, hSB.trans le_sup_left, sup_le hBA (zpowers_le.mpr hsA), hne'⟩
   have h2 := Subgroup.card_lt_of_lt hlt
@@ -114,7 +121,7 @@ theorem IsCoverPair.descend (hSig : GSThmB.SolomonSignalizerInput)
   ·
     exfalso
     subst hAy
-    have hC := centralizer_zpowers_eq' y
+    have hC := centralizer_zpowers' y
     rw [hC] at hR
     exact hne (hSig X hna hK hz hU y m R hy hm (by omega) hR.1 hR.2 ⟨eR⟩)
   obtain ⟨A₀, hyA₀, hA₀A, x, hxA, hxN, hx2, hxA₀, hsup⟩ := exists_maximal_step hA2 hyle hAy
@@ -171,14 +178,14 @@ theorem not_isCoverPair (hSig : GSThmB.SolomonSignalizerInput)
       exists_maximal_step hA2 bot_le (Ne.symm hA)
     set B₀ := A₀ ⊔ zpowers y with hB₀
     have hyN : zpowers y ≤ normalizer (A₀ : Set X) :=
-      zpowers_le.mpr (centralizer_le_normalizer' A₀ (mem_centralizer_iff.mpr fun a ha =>
+      zpowers_le.mpr (centralizer_le_normalizer_self A₀ (mem_centralizer_iff.mpr fun a ha =>
         (hyc a (hA₀A ha))))
     have hy2g : IsPGroup 2 (zpowers y) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
     have hB₀2 : IsPGroup 2 B₀ := by
       have := IsPGroup.to_sup_of_normal_right' hy2g (hA2.to_le hA₀A) hyN
       rwa [sup_comm] at this
-    have hyB₀ : y ∈ B₀ := mem_sup_right (mem_zpowers y)
+    have hyB₀ : y ∈ B₀ := Subgroup.mem_sup_right (mem_zpowers y)
     have hB₀ne : B₀ ≠ ⊥ := fun h => by
       rw [h, mem_bot] at hyB₀
       rw [hyB₀, orderOf_one] at hy
@@ -192,8 +199,8 @@ theorem not_isCoverPair (hSig : GSThmB.SolomonSignalizerInput)
       rw [hxy, mul_inv_cancel_right]
     have hxnB₀ : x ∉ B₀ := by
       intro h
-      obtain ⟨a, ha, w, hw, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hyN h
-      rcases OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers hy2 hw with rfl | rfl
+      obtain ⟨a, ha, w, hw, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hyN h
+      rcases mem_zpowers_involution hy2 hw with rfl | rfl
       · rw [mul_one] at hxA₀
         exact hxA₀ ha
       · apply hyA
@@ -207,7 +214,7 @@ theorem not_isCoverPair (hSig : GSThmB.SolomonSignalizerInput)
       exact hT
     have hB₀A : Nat.card B₀ ≤ Nat.card A := by
       have h1 : Nat.card ↥B₀ * Nat.card ↥(zpowers y ⊓ A₀) = 2 * Nat.card A₀ := by
-        have := Sol78.card_sup_mul_card_inf' hyN
+        have := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hyN
         rwa [Nat.card_zpowers, hy, sup_comm] at this
       have h2 : 0 < Nat.card ↥(zpowers y ⊓ A₀) := Nat.card_pos
       have hlt : A₀ < A := lt_of_le_of_ne hA₀A fun h => hxA₀ (h ▸ hxA)
@@ -229,7 +236,7 @@ theorem not_isCoverPair (hSig : GSThmB.SolomonSignalizerInput)
         Nat.le_mul_of_pos_right _ h2
       omega
     obtain ⟨M, hM, hMne, ⟨m', hm'o, hmm', eM⟩, hcase⟩ := pump_step hSchur hPump hB₀2
-      (hA2.to_le (zpowers_le.mpr hxA)) hxB₀ (mem_sup_left hx2) hxnB₀
+      (hA2.to_le (zpowers_le.mpr hxA)) hxB₀ (Subgroup.mem_sup_left hx2) hxnB₀
       (isKGroupCat_centralizer_sup hna hK hB₀ne hB₀2 hxB₀) hT' hm hm9 eT hZT hy hyB₀ hyT
     have hP' : IsCoverPair B₀ M m' := ⟨hB₀ne, hB₀2, hM, hm'o, by omega, hMne, eM⟩
     rcases hcase with hyM | hμ'

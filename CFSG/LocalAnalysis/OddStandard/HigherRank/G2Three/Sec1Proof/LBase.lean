@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabPre
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabRank
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.FrameKit
-public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabHom
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Data.ZMod.Basic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.SylowConj
@@ -38,10 +37,9 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ModelL
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.T5Facts
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.T1Facts
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.AutBound
-public import Certificates.Certificate442055
-public import Certificates.Certificate442056
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FactsL
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.CountE
+import Certificates.Kernel.G2Three.Sec1T1Glue3
 
 public section
 
@@ -58,7 +56,7 @@ structure G23LCtx (m : G23Model G) where
 
 theorem g23lctx_exists
     (m : G23Model G) : Nonempty (G23LCtx m) :=
-  ⟨⟨Certificates.certificate442055 m, Certificates.certificate442056 m⟩⟩
+  ⟨⟨KD.G2Three.Sec1.T1Glue.facts m, KD.G2Three.Sec1.T5Glue.facts m⟩⟩
 
 variable {m : G23Model G}
 
@@ -80,34 +78,11 @@ theorem g23H_sup_sigma (m : G23Model G) : g23H m ⊔ closure {(frameOf m).σ} = 
   simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
   tauto
 
-theorem g23H_le (m : G23Model G) : g23H m ≤ m.L := by
-  simp only [g23H, SFrame.K₁, SFrame.K₂]
-  refine sup_le (sup_le ?_ ?_) ?_
-  · exact (Subgroup.closure_le _).mpr (by
-      rintro x (rfl | rfl)
-      exacts [frame_u1_mem m, frame_b1_mem m])
-  · exact (Subgroup.closure_le _).mpr (by
-      rintro x (rfl | rfl)
-      exacts [frame_u2_mem m, frame_b2_mem m])
-  · exact (Subgroup.closure_le _).mpr (by
-      rintro x rfl
-      exact frame_h0_mem m)
-
 theorem g23T5_le (m : G23Model G) : g23T5 m ≤ m.L := by
   simp only [g23T5]
   refine (Subgroup.closure_le _).mpr ?_
   rintro x ⟨s, hs, rfl⟩
   exact gen5_mem_L m s hs
-
-theorem frame_S_le_T5 (m : G23Model G) : (frameOf m).S ≤ g23T5 m := by
-  simp only [SFrame.S, g23T5]
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x (rfl | rfl | rfl | rfl | rfl)
-  · exact Subgroup.subset_closure ⟨0, by norm_num, by simp [gen5, sGen_zero]⟩
-  · exact Subgroup.subset_closure ⟨1, by norm_num, by simp [gen5, sGen_one]⟩
-  · exact Subgroup.subset_closure ⟨2, by norm_num, by simp [gen5, sGen_two]⟩
-  · exact Subgroup.subset_closure ⟨3, by norm_num, by simp [gen5, sGen_three]⟩
-  · exact Subgroup.subset_closure ⟨4, by norm_num, by simp [gen5, sGen_four]⟩
 
 theorem G23LCtx.z_mem_invols (X : G23LCtx m) : (frameOf m).z ∈ invols m.L :=
   ⟨frame_z_mem m, X.f1.z_order⟩
@@ -127,7 +102,7 @@ theorem G23LCtx.card_H (X : G23LCtx m) : Nat.card (g23H m) = 576 := X.f1.card_H
 theorem G23LCtx.centEl_z (X : G23LCtx m) : centEl m.L (frameOf m).z = g23H m := by
   have hle : g23H m ≤ centEl m.L (frameOf m).z := by
     rw [centEl]
-    refine le_inf (g23H_le m) fun h hh => ?_
+    refine le_inf (KD.G2Three.Sec1.T1Glue.g23H_le_L m) fun h hh => ?_
     exact Subgroup.mem_centralizer_singleton_iff.mpr (X.f1.H_cent_z h hh)
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [m.card_cent (frameOf m).z X.z_mem_invols, X.card_H]
@@ -140,7 +115,7 @@ theorem G23LCtx.centIn_F (X : G23LCtx m) : centIn m.L (frameOf m).F = (frameOf m
 theorem G23LCtx.normIn_F (X : G23LCtx m) : normIn m.L (frameOf m).F = g23T5 m := by
   have hT5norm : g23T5 m ≤ Subgroup.normalizer ((frameOf m).F : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer
-      ((F_le_S (frameOf m).toSFrame).trans (frame_S_le_T5 m))).mp X.f5.F_normal
+      ((F_le_S (frameOf m).toSFrame).trans (KD.G2Three.Sec1.T5Glue.S_le_T5 m))).mp X.f5.F_normal
   have hle : g23T5 m ≤ normIn m.L (frameOf m).F := by
     rw [normIn]
     exact le_inf (g23T5_le m) hT5norm

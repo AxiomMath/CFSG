@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ47Cert
 public import CFSG.Quasithin.Recognition.RuTypeJ47a
-public import CFSG.Quasithin.Background.F3
 
 public section
 

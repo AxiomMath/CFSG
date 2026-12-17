@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152He12E
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Background.C1PackS15212A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152He12A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152He2Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -103,8 +105,8 @@ theorem bdata_15213W_F4 (h15210 : StageLemma15210_F4) (h15211 : StageLemma15211_
   have hTM : T ≤ M := hMT.2
   have hMV : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hVE : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ hqtfe hMT)
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ hqtfe hMT).2
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ hqtfe hMT)
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn hqtfe hMT).2
   have hTH : T ≤ H := by rw [c209.eq_inf]; exact inf_le_right
   have hBT : B ≤ T := le_T_of_mem_sigmaSet hqtfe.sylow hTH hB.1
   have c211 := h15211 G T Mc M hs H hH B hB
@@ -150,7 +152,7 @@ theorem stageLemma15213W_of_F4 (h15201 : StageLemma15201_F4) (h15209 : StageNota
   have hTM : T ≤ M := hMT.2
   have hMV : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hVE : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ hqtfe hMT)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ hqtfe hMT)
   have c201 := h15201 G T Mc M hs
   have hVcard : Nat.card (V154 T Mc M) = 16 := c201.card
   have c209 := h15209 G T Mc M hs H hH
@@ -158,7 +160,7 @@ theorem stageLemma15213W_of_F4 (h15201 : StageLemma15201_F4) (h15209 : StageNota
   have hV2 : ∀ v : ↥(V154 T Mc M), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa [sq] using hVE.2 v v.2)
   have hsyl : IsSylowTwoOf (autOn T (V154 T Mc M)) (autOn M (V154 T Mc M)) :=
-    B2F.isSylowTwoOf_autI hVE hMV (isSylowTwoOf_of_le151 hqtfe.sylow hTM)
+    B2F.isSylowTwoOf_autI hVE hMV (isSylowTwoOf_of_isSylowTwo hqtfe.sylow hTM)
   have hdata := fun (B : Subgroup G) (hB : B ∈ sigmaPrime T H (V154 T Mc M)) =>
     bdata_15213W_F4 h15210 h15211 h15212 hs hH c209 hVcard hB
   set Bs : Set (Subgroup (MulAut (V154 T Mc M))) :=
@@ -312,7 +314,7 @@ theorem stageLemma15214W_of_ce_F4 (h15201 : StageLemma15201_F4) (h1515 : StageLe
       T_le_Mc := hqtfe.t_le_mc
       sylow_bar := by
         let _ : CommGroup ↥(V154 T Mc M) := commGroupOfElemAbelian hVE
-        exact B2F.isSylowTwoOf_autI hVE hMV (isSylowTwoOf_of_le151 hqtfe.sylow hTM)
+        exact B2F.isSylowTwoOf_autI hVE hMV (isSylowTwoOf_of_isSylowTwo hqtfe.sylow hTM)
       centralizer_V_le := c1515.centralizer_le
       not_M_le := fun h =>
         hs.mf.2.1 ((hMT.1.2 Mc hqtfe.mc_max.1 h).symm)

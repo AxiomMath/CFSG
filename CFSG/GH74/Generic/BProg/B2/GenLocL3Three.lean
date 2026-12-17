@@ -12,14 +12,6 @@ open scoped MatrixGroups
 
 namespace GenLocL3Three
 
-theorem isRank23_map_conj {J : Type} [Group J] (D : Subgroup (MulAut J)) (hD : IsRank23 ↥D)
-    (β : MulAut J) : IsRank23 ↥(D.map (MulAut.conj β).toMonoidHom) := by
-  have hinj : Function.Injective (MulAut.conj β).toMonoidHom := (MulAut.conj β).injective
-  let e := D.equivMapOfInjective (MulAut.conj β).toMonoidHom hinj
-  refine ⟨GenLocBasic.isEA_of_surjective hD.1 e.toMonoidHom e.surjective, ?_⟩
-  rw [← GenLocBasic.pRank_congr e]
-  exact hD.2
-
 theorem genOrLoc_frame_three (D : Subgroup (MulAut P3)) (hfs : D ≤ frameStab 3 K3) (hD : IsRank23 ↥D) :
     gammaAct D.subtype = ⊤ ∨ (LocE1 D.subtype ∧ LocE2 D.subtype ∧ LocE3 D.subtype) := by
   have h := GenLocBasic.card_eq_two_pow_pRank_type hD.1
@@ -34,7 +26,7 @@ theorem genLocSub_three : GenLocSub P3 := by
   refine genLocSub_of_conj fun D hD => ?_
   obtain ⟨β, hβ⟩ := exists_conj_le_frameStab (p := 3) (f := 1) Nat.prime_three (by norm_num)
     (by simp) D hD.1
-  exact ⟨β, genOrLoc_frame_three _ hβ (isRank23_map_conj D hD β)⟩
+  exact ⟨β, genOrLoc_frame_three _ hβ (GenLocL3Five.isRank23_map_conj D hD β)⟩
 
 theorem genLoc_projectiveSL3_three : GenLoc P3 :=
   genLoc_of_genLocSub genLocSub_three
@@ -59,7 +51,7 @@ theorem genLoc_projectiveSL3_three : GenLoc P3 :=
 end GenLocL3Three
 
 theorem genLoc_psl3_three {J : Type} [Group J] (hJ : LieModel J .PSL 3 3 1) : GenLoc J := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hJ
   let ψ : J ≃* LinearFlag.projectiveSL 3 F :=
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 F))

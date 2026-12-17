@@ -4,6 +4,8 @@ public import CFSG.Walter.ReeOrder.JT.AuxWeights
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
 import CFSG.LinearAlgebra.SteinbergBQAutomizerPermutation
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,14 +13,7 @@ namespace CFSG.LinearAlgebra.TwoGroupNormalizer
 
 open Module Subgroup CFSG.Walter.JT
 open scoped commutatorElement TensorProduct
-open CFSG.SectionRank.Ccomm (char_apply_mem characteristic_inf characteristic_centralizer)
-
-theorem isPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {r k : ℕ} {y : G}
-    (hy : y ^ r ^ k = 1) : IsPGroup r (zpowers y) := by
-  rintro ⟨g, m, rfl⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  change (y ^ m) ^ r ^ k = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
+open CFSG.SectionRank.Ccomm (char_apply_mem characteristic_inf)
 
 theorem natCast_card_ne_zero {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {G : Type*} [Group G]
     [Finite G] (hG : IsPGroup 2 G) : ((Nat.card G : ℕ) : K) ≠ 0 := by
@@ -60,7 +55,7 @@ theorem commute_of_mem_normalizer (h2 : (2 : K) ≠ 0) (hV : finrank K V ≤ 4)
   have hα : ∀ x : P, ((α x : P) : Γ) = y * x * y⁻¹ := fun _ => rfl
   set Z₀ : Subgroup P := C₀ ⊓ centralizer (C₀ : Set P) with hZ₀
   have hZ₀char : Z₀.Characteristic := by
-    have := characteristic_centralizer C₀
+    have := centralizer_characteristic C₀
     exact characteristic_inf _ _
   set C : Subgroup Γ := C₀.map P.subtype with hCdef
   set Z : Subgroup Γ := Z₀.map P.subtype with hZdef
@@ -89,7 +84,7 @@ theorem commute_of_mem_normalizer (h2 : (2 : K) ≠ 0) (hV : finrank K V ≤ 4)
   have hyZ := mem_normalizer_map_of_characteristic hy hZ₀char
   have hyCm : ∀ c ∈ C, y * c * y⁻¹ ∈ C := fun c hc => (mem_normalizer_iff.mp hyC c).mp hc
   have hstep1 := map_conj_eq_of_isPGroup ρ Z hZcomm hZchar hr (by omega)
-    (isPGroup_zpowers_of_pow_eq_one hyk) (zpowers_le.mpr hyZ)
+    (isPGroup_zpowers_of_pow_pow_eq_one hyk) (zpowers_le.mpr hyZ)
   have hyZc : ∀ n ∈ Z, y * n = n * y := by
     intro n hn
     have h1 := hstep1 y (mem_zpowers y) n hn
@@ -159,7 +154,7 @@ theorem commute_of_mem_normalizer (h2 : (2 : K) ≠ 0) (hV : finrank K V ≤ 4)
       rw [mem_subgroupOf, mem_subgroupOf]
       exact mem_normalizer_iff.mp hyC g
     have hconj := map_conj_eq_of_isPGroup Ad (C.subgroupOf H) hAdcomm hCchar hr hfin
-      (isPGroup_zpowers_of_pow_eq_one hy'k) hRN y' (mem_zpowers y') ⟨z, hCH hz⟩
+      (isPGroup_zpowers_of_pow_pow_eq_one hy'k) hRN y' (mem_zpowers y') ⟨z, hCH hz⟩
       (mem_subgroupOf.mpr hz)
     have hT := LinearMap.congr_fun (LinearMap.congr_fun hconj (σ ⟨c, hCH hc⟩)) ⟨v, hv⟩
     have hT' := congrArg Subtype.val hT

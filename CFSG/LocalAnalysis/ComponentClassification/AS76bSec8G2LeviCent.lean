@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2TorusConj
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Levi
 public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,34 +89,11 @@ section Weyl
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem canonicalRep_simple_mul
-    (i : Fin Tag.G2.rank) (w : WeylGroup .G2) :
-    canonicalRep (coxeterSystem .G2) K (simple .G2 i * w) =
-      weylElt .G2 K i 1 * canonicalRep (coxeterSystem .G2) K w := by
-  rw [LieType.Chevalley.weylElt_mul_canonicalRep]
-  split_ifs
-  · rfl
-  · rw [show (-1 : Kˣ) = 1 from Units.ext (by simp [CharTwo.neg_eq]), torusElt_one, one_mul]
-
-theorem weyl_eq_of_smul
-    {w w' : WeylGroup .G2} (ha : w • g2a = w' • g2a)
-    (hr : w • g2r = w' • g2r) : w = w' := by
-  have h := eq_one_of_smul (w := w'⁻¹ * w) (by rw [mul_smul, ha, inv_smul_smul])
-    (by rw [mul_smul, hr, inv_smul_smul])
-  exact (inv_mul_eq_one.1 h).symm
-
 end Weyl
 
 section Torus
 
 variable {K : Type} [Field K]
-
-theorem torus_mul_comm
-    {h h' : ModGL .G2 K} (hh : h ∈ torusGroup .G2 K)
-    (hh' : h' ∈ torusGroup .G2 K) : h * h' = h' * h :=
-  LieType.Chevalley.mul_comm_of_mem_diagonalGroup
-    (LieType.Chevalley.torusGroup_le_diagonalGroup hh)
-    (LieType.Chevalley.torusGroup_le_diagonalGroup hh')
 
 theorem torus_r_g2N
     (t : Kˣ) (A B C D E F : K) :
@@ -143,13 +122,6 @@ theorem coords_of_commute_torus_r
   rw [torus_r_g2N] at h'
   obtain ⟨h1, h2, h3, h4, h5, -⟩ := g2N_injective h'
   exact ⟨h1, h2, h3, h4, h5⟩
-
-omit [Field K] in
-theorem eq_zero_of_units_mul_eq {L : Type} [Field L] {c : Lˣ} (hc : c ≠ 1) {x : L}
-    (h : (c : L) * x = x) : x = 0 := by
-  have hc' : (c : L) - 1 ≠ 0 := fun h0 => hc (Units.ext (by simpa [sub_eq_zero] using h0))
-  have : ((c : L) - 1) * x = 0 := by rw [sub_mul, h, one_mul, sub_self]
-  exact (mul_eq_zero.1 this).resolve_left hc'
 
 end Torus
 
@@ -194,7 +166,7 @@ theorem exists_bruhat_of_commute_torus
   obtain ⟨h1, h2⟩ := hinj
   obtain ⟨h₀, hh₀, u₀, hu₀, rfl⟩ := exists_torus_mul_of_mem_borel hb
   have hsu₀ : s * u₀ * s⁻¹ ∈ posUnipotent .G2 K := torus_conj_mem_posUnipotent hs hu₀
-  have hc : s * h₀ = h₀ * s := torus_mul_comm hs hh₀
+  have hc : s * h₀ = h₀ * s := ClassicalInvolution.G2D4Models.g2_torusGroup_commute hs hh₀
   have e2 : s * u₀ * s⁻¹ * (s * n * s⁻¹ * n⁻¹) = u₀ := by
     calc s * u₀ * s⁻¹ * (s * n * s⁻¹ * n⁻¹) =
         h₀⁻¹ * (s * (h₀ * u₀) * s⁻¹ * (s * n * s⁻¹ * n⁻¹)) := by
@@ -328,7 +300,7 @@ theorem weylElt_ar_conj_torusElt_a
     _ = torusElt .G2 K g2ia t⁻¹ * (torusElt .G2 K g2ir t * torusElt .G2 K g2ia (t ^ (3 : ℤ))) := by
           rw [e3, e2']
     _ = torusElt .G2 K g2ir t * (torusElt .G2 K g2ia t⁻¹ * torusElt .G2 K g2ia (t ^ (3 : ℤ))) := by
-          rw [← mul_assoc, torus_mul_comm (LieType.Chevalley.torusElt_mem_torusGroup _ _)
+          rw [← mul_assoc, ClassicalInvolution.G2D4Models.g2_torusGroup_commute (LieType.Chevalley.torusElt_mem_torusGroup _ _)
             (LieType.Chevalley.torusElt_mem_torusGroup _ _), mul_assoc]
     _ = _ := by
           rw [← torusElt_mul]
@@ -431,15 +403,15 @@ theorem eq_arara_of_smul
 theorem canonicalRep_rar :
     canonicalRep (coxeterSystem .G2) K (simple .G2 g2ir * (simple .G2 g2ia * simple .G2 g2ir)) =
       pinnedX .G2 K g2b 1 * pinnedX .G2 K (-g2b) 1 * pinnedX .G2 K g2b 1 := by
-  rw [canonicalRep_simple_mul, canonicalRep_simple_mul, LieType.Chevalley.canonicalRep_simple,
+  rw [LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LieType.Chevalley.canonicalRep_simple,
     ← weylElt_r_conj_weylElt_a, UnbalancedCatalog.weylElt_inv g2ir, mul_assoc]
 
 theorem canonicalRep_arara :
     canonicalRep (coxeterSystem .G2) K (simple .G2 g2ia *
       (simple .G2 g2ir * (simple .G2 g2ia * (simple .G2 g2ir * simple .G2 g2ia)))) =
       pinnedX .G2 K g2c 1 * pinnedX .G2 K (-g2c) 1 * pinnedX .G2 K g2c 1 := by
-  rw [canonicalRep_simple_mul, canonicalRep_simple_mul, canonicalRep_simple_mul,
-    canonicalRep_simple_mul, LieType.Chevalley.canonicalRep_simple,
+  rw [LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul',
+    LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LieType.Chevalley.canonicalRep_simple,
     ← weylElt_ar_conj_weylElt_a, mul_inv_rev, UnbalancedCatalog.weylElt_inv g2ir,
     UnbalancedCatalog.weylElt_inv g2ia]
   group
@@ -449,9 +421,9 @@ theorem canonicalRep_rara :
       (simple .G2 g2ia * (simple .G2 g2ir * simple .G2 g2ia))) =
       pinnedX .G2 K g2b 1 * pinnedX .G2 K (-g2b) 1 * pinnedX .G2 K g2b 1 *
         weylElt .G2 K g2ia 1 := by
-  rw [← canonicalRep_rar, canonicalRep_simple_mul, canonicalRep_simple_mul,
-    canonicalRep_simple_mul, LieType.Chevalley.canonicalRep_simple, canonicalRep_simple_mul,
-    canonicalRep_simple_mul, LieType.Chevalley.canonicalRep_simple]
+  rw [← canonicalRep_rar, LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul',
+    LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LieType.Chevalley.canonicalRep_simple, LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul',
+    LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul', LieType.Chevalley.canonicalRep_simple]
   group
 
 theorem canonicalRep_arar :
@@ -459,7 +431,7 @@ theorem canonicalRep_arar :
       (simple .G2 g2ir * (simple .G2 g2ia * simple .G2 g2ir))) =
       weylElt .G2 K g2ia 1 *
         (pinnedX .G2 K g2b 1 * pinnedX .G2 K (-g2b) 1 * pinnedX .G2 K g2b 1) := by
-  rw [← canonicalRep_rar, canonicalRep_simple_mul]
+  rw [← canonicalRep_rar, LocalAnalysis.EvenBN.G2.Model.canonicalRep_simple_mul']
 
 theorem canonicalRep_mem_g2LongA2_of_weyl
     {w : WeylGroup .G2}
@@ -503,16 +475,16 @@ theorem eq_of_commute_torus_r_posUnipotent
       (t ^ (3 : ℤ) ≠ 1 → B = 0 ∧ E = 0) := by
   obtain ⟨A, B, C, D, E, F, rfl⟩ := exists_g2N_of_mem_posUnipotent hv
   obtain ⟨h1, h2, h3, h4, h5⟩ := coords_of_commute_torus_r hsv
-  have hA : A = 0 := eq_zero_of_units_mul_eq ht2 h1
+  have hA : A = 0 := units_eq_zero ht2 h1
   have hC : C = 0 :=
-    eq_zero_of_units_mul_eq (by rw [zpow_neg_one]; exact inv_ne_one.2 ht1) h3
-  have hD : D = 0 := eq_zero_of_units_mul_eq ht1 h4
+    units_eq_zero (by rw [zpow_neg_one]; exact inv_ne_one.2 ht1) h3
+  have hD : D = 0 := units_eq_zero ht1 h4
   subst hA hC hD
   refine ⟨B, E, F, by simp only [g2N, pinnedX_zero, mul_one, one_mul], fun ht3 => ⟨?_, ?_⟩⟩
-  · refine eq_zero_of_units_mul_eq ?_ h2
+  · refine units_eq_zero ?_ h2
     rw [zpow_neg]
     exact inv_ne_one.2 ht3
-  · exact eq_zero_of_units_mul_eq ht3 h5
+  · exact units_eq_zero ht3 h5
 
 theorem torusGroup_le_g2LongA2
     [CharP K 2] : torusGroup .G2 K ≤ g2LongA2 K := by
@@ -531,7 +503,7 @@ theorem exists_torusR_mul_of_mem_torusGroup
   obtain ⟨t₁, t₂, rfl⟩ := exists_eq_torusElt_mul hh
   obtain ⟨σ, hσ⟩ : ∃ σ : Kˣ, σ ^ 2 = t₁ := by
     have hq1 : 1 < Nat.card K := Finite.one_lt_card
-    obtain ⟨k, hk⟩ := odd_card_sub_one (K := K)
+    obtain ⟨k, hk⟩ := odd_card_sub_one (F := K)
     have h2q : 2 ∣ Nat.card K := ⟨k + 1, by omega⟩
     refine ⟨t₁ ^ (Nat.card K / 2), ?_⟩
     rw [← pow_mul, Nat.div_mul_cancel h2q]
@@ -546,7 +518,7 @@ theorem exists_torusR_mul_of_mem_torusGroup
     exact eq_inv_of_mul_eq_one_right (by rw [← torusElt_mul, mul_inv_cancel, torusElt_one])
   have hc : torusElt .G2 K g2ia t₁ * torusElt .G2 K g2ir t₂ =
       torusElt .G2 K g2ir t₂ * torusElt .G2 K g2ia t₁ :=
-    torus_mul_comm (LieType.Chevalley.torusElt_mem_torusGroup _ _)
+    ClassicalInvolution.G2D4Models.g2_torusGroup_commute (LieType.Chevalley.torusElt_mem_torusGroup _ _)
       (LieType.Chevalley.torusElt_mem_torusGroup _ _)
   rw [torusElt_mul, mul_inv_rev, hinv, hc, ← hσ]
   rw [show torusElt .G2 K g2ir σ * (torusElt .G2 K g2ir t₂)⁻¹ *

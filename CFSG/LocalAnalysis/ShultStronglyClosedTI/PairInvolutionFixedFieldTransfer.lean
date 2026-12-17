@@ -35,7 +35,7 @@ theorem no_conjugate_centralizes {H : Subgroup G} {z : G}
   let gamma : rightCosetSpace H := rightCosetMk H g⁻¹
   have hsD : ∀ v ∈ (Q : Set G) \ {1}, g * v * g⁻¹ ∈ involutionPointClass z := by
     intro v hv
-    simpa only [inv_inv] using conj_mem_pointClass (point_subgroup_class h hQclass hv) g⁻¹
+    simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem (point_subgroup_class h hQclass hv) g⁻¹
   have hsY : ∀ v ∈ Q, g * v * g⁻¹ ∈ Y := by
     intro v hv
     apply Subgroup.mem_centralizer_singleton_iff.mpr
@@ -61,7 +61,7 @@ theorem no_conjugate_centralizes {H : Subgroup G} {z : G}
   have hw : ∀ v ∈ (Q : Set G) \ {1}, y * (g * v * g⁻¹) * y⁻¹ ∈ (E : Set G) \ {1} := by
     intro v hv
     have hwD : y * (g * v * g⁻¹) * y⁻¹ ∈ involutionPointClass z := by
-      simpa only [inv_inv] using conj_mem_pointClass (hsD v hv) y⁻¹
+      simpa only [inv_inv] using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem (hsD v hv) y⁻¹
     have hwH : y * (g * v * g⁻¹) * y⁻¹ ∈ H := by
       apply (translate_base_iff H _).mp
       rw [← rightCosetTranslate_mul, ← rightCosetTranslate_mul, hygamma, hsfix v hv.1,
@@ -83,19 +83,6 @@ theorem no_conjugate_centralizes {H : Subgroup G} {z : G}
   rw [card_diff_one, card_diff_one] at hinj
   have hEpos : 0 < Nat.card E := Nat.card_pos
   omega
-
-omit [Finite G] in
-theorem simple_no_normal_index_two (hsimple : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) (D : Subgroup G) (hD : D.Normal) : D.index ≠ 2 := by
-  intro hindex
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal G _ hsimple D hD with hbot | htop
-  · rw [hbot, Subgroup.index_bot] at hindex
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcyclic : IsCyclic G := isCyclic_of_prime_card hindex
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (mul_comm' a b)
-  · rw [htop, Subgroup.index_top] at hindex
-    exact absurd hindex (by norm_num)
 
 theorem transfer_index_two {H Q : Subgroup G} (hQ4 : Nat.card Q = 4)
     (hQnorm : ∀ k ∈ H, ∀ v ∈ Q, k⁻¹ * v * k ∈ Q) (S : Sylow 2 G) (hSH : (S : Subgroup G) ≤ H)

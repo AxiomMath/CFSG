@@ -41,7 +41,7 @@ theorem uc22ine229_pRank_le_one_of_isSU3 {X : Type} [Group X] [Finite X] {n : �
     rcases (Nat.dvd_prime hq).1 (orderOf_dvd_of_pow_eq_one (hE.2 x hxE)) with h | h
     · exact orderOf_eq_one_iff.1 h
     · exact absurd (by rw [← h]; exact Subgroup.orderOf_dvd_natCard _ hxZ) hZ
-  rw [pow_one, ← UC6S846.card_map_of_disjoint_ker _ _ hdisj]
+  rw [pow_one, ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj]
   exact UCK.u3RankOne X n hX q hq hq2 hqn _ (Subgroup.map_le_range _ _)
     (CFSG.SectionRank.isElemAbelian_map hE _)
 
@@ -66,7 +66,7 @@ theorem uc22ine229_exists_involution_of_cartan (hC : uc22pwCartanSU3) {M Y : Sub
       (fun Q => RankFourTheoremC.Nongeneration.isCyclic_sylow_of_pRank_le_one hq2 hrank Q) hZc
       (uc22ine229_card_map hXY hq hq2 hXc)
   have hwZ : w ∈ normalizer ((zpowers (x : Bar2 Y)) : Set (Bar2 Y)) := by
-    rw [UC6S846.mem_normalizer_iff_map_conj, MonoidHom.map_zpowers]
+    rw [sz32b_mem_normalizer_iff_map, MonoidHom.map_zpowers]
     show zpowers (w * (x : Bar2 Y) * w⁻¹) = _
     rw [hwE x x.2, Subgroup.zpowers_inv]
   have hw' : MulAut.conj g w ∈ normalizer

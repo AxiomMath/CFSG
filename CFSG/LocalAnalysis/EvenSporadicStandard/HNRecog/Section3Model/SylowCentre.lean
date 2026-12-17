@@ -1,8 +1,11 @@
 module
 
-public import Certificates.Certificate441691
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Elems
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.HN1408.SylCen441691Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.SylowData
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.WordSub
 
 public section
 
@@ -53,12 +56,12 @@ theorem card_centerOf_sylow_P1408 (hP : Nat.card ↥P1408 = 177408000) (T : Subg
     HaradaModel.wordSubgroup_le _
   have hS₀ : Nat.card ↥((HaradaModel.wordSubgroup HaradaModel.sWords).subgroupOf P1408) =
       2 ^ 11 := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, Certificates.certificate441691.card_S]
+    rw [Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv, KD.HN1408.SylSG.card_wordSubgroup_S]
   rw [← card_centerOf_eq_of_card_sylow (p := 2) (by rw [hS₀, hsyl]) (by rw [hT, hsyl])
     (S := (HaradaModel.wordSubgroup HaradaModel.sWords).subgroupOf P1408) (T := T)]
   rw [← Subgroup.card_map_of_injective (f := P1408.subtype) P1408.subtype_injective,
     ← centerOf_map_of_injective P1408.subtype_injective, map_subgroupOf_eq_of_le hle]
-  exact Certificates.certificate441691
+  exact KD.HN1408.SylSG.card_center_S
 
 end Cert
 

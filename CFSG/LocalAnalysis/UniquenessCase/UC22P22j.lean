@@ -12,6 +12,9 @@ import CFSG.Blueprint.LieModelAPI
 import CFSG.LieType.BorelTits.Suzuki
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -21,52 +24,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup CFSG.Goldschmidt
 open scoped commutatorElement MatrixGroups Pointwise
 
 section Abstract
-
-theorem uc22p22j_card_sup_dvd {Γ : Type*} [Group Γ] {P Q : Subgroup Γ}
-    (hQP : Q ≤ normalizer (P : Set Γ)) :
-    Nat.card ↥(P ⊔ Q) ∣ Nat.card ↥P * Nat.card ↥Q := by
-  have hn : (P.subgroupOf (P ⊔ Q)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hQP)
-  have hsurj : Function.Surjective ((QuotientGroup.mk' (P.subgroupOf (P ⊔ Q))).comp
-      (Subgroup.inclusion (le_sup_right : Q ≤ P ⊔ Q))) := by
-    intro z
-    obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk'_surjective (P.subgroupOf (P ⊔ Q)) z
-    have hy' : y ∈ (P : Set Γ) * (Q : Set Γ) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left P Q hQP]
-      exact hy
-    obtain ⟨u, hu, v, hv, rfl⟩ := hy'
-    refine ⟨⟨v, hv⟩, ?_⟩
-    rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    have h := (Subgroup.mem_normalizer_iff''.mp (hQP hv) u).mp hu
-    simpa [mul_assoc] using h
-  have h1 := Subgroup.card_ker_mul_card_of_surjective
-    (QuotientGroup.mk'_surjective (P.subgroupOf (P ⊔ Q)))
-  rw [QuotientGroup.ker_mk',
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_left : P ≤ P ⊔ Q)).toEquiv] at h1
-  have h3 : Nat.card (↥(P ⊔ Q) ⧸ P.subgroupOf (P ⊔ Q)) ∣ Nat.card ↥Q :=
-    Subgroup.card_dvd_of_surjective hsurj
-  rw [← h1]
-  exact Nat.mul_dvd_mul_left _ h3
-
-theorem uc22p22j_comm_mul_central {X : Type*} [Group X] {x z : X} (hz : z ∈ center X) (y : X) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have h : z * y * z⁻¹ = y := by
-    rw [← (Subgroup.mem_center_iff.1 hz y)]
-    group
-  simp only [commutatorElement_def]
-  calc x * z * y * (x * z)⁻¹ * y⁻¹ = x * (z * y * z⁻¹) * x⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h]
-
-theorem uc22p22j_comm_central_mul {X : Type*} [Group X] {x z : X} (hz : z ∈ center X) (y : X) :
-    ⁅y, x * z⁆ = ⁅y, x⁆ := by
-  have h : z * y⁻¹ * z⁻¹ = y⁻¹ := by
-    rw [← (Subgroup.mem_center_iff.1 hz y⁻¹)]
-    group
-  simp only [commutatorElement_def]
-  calc y * (x * z) * y⁻¹ * (x * z)⁻¹ = y * x * (z * y⁻¹ * z⁻¹) * x⁻¹ := by group
-    _ = y * x * y⁻¹ * x⁻¹ := by rw [h]
 
 @[expose] def OddAbelianProper (X : Type) [Group X] : Prop :=
   ∀ (S : Sylow 2 X) (Y : Subgroup X), (S : Subgroup X) ≤ Y → Y ≠ ⊤ → ∀ W : Subgroup X, W ≤ Y →
@@ -240,7 +197,7 @@ theorem uc22p22j_oddAbelianProper_sixty {X : Type} [Group X] [Finite X] [IsSimpl
     rw [Sylow.card_eq_multiplicity, hX]
     have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
     have hf : (Nat.factorization 60) 2 = 2 := by
-      rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h60, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [hf]
@@ -296,7 +253,7 @@ theorem uc22p22j_oddAbelianProper_L2_four {X : Type} [Group X] [Finite X] (h : I
   have hB : fusionIsBenderGroup X := Or.inl ⟨2, le_rfl, ⟨E⟩⟩
   have := CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   have hX : Nat.card X = 60 := by
-    rw [Nat.card_congr E.toEquiv, CFSG.Walter.psl2_even_card (by omega)]
+    rw [Nat.card_congr E.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     norm_num
   exact uc22p22j_oddAbelianProper_sixty hX
 

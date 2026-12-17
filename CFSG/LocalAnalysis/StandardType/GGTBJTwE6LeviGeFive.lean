@@ -16,14 +16,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem tw5g_two_le_of_dvd_sub {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (h : p ∣ 2 ^ n - 1) :
-    2 ≤ n := by
-  by_contra hlt
-  have : n = 1 := by omega
-  subst this
-  have h1 : p ∣ 1 := by simpa using h
-  exact hp.ne_one (Nat.dvd_one.mp h1)
-
 theorem ggTBJTwE6LeviL_geFive
      (hRig : GGLabelRigidInput) :
     GGTBJETypeLeviL .twE6 fun p n labJ => ggTBJTwE6RowCand p n labJ ∨ ¬ (5 ≤ p ∧ ¬ 3 ∣ 2 ^ n + 1) := by
@@ -55,7 +47,7 @@ theorem ggTBJTwE6LeviK_geFive
     exact hnc (Or.inr h)
   obtain ⟨hp5, h3⟩ := hP
   rcases hreg with hm | hpn
-  · have hn2 : 2 ≤ n := tw5g_two_le_of_dvd_sub Fact.out hΛ.1 hm
+  · have hn2 : 2 ≤ n := two_le_of_dvd_two_pow_sub_one Fact.out hΛ.1 hm
     have hinn : GGInnerDiagOn Bs K := hH.2.2.1.2 y K hH.2.2.2.2.1
     have hZ : Subgroup.center ↥K = ⊥ :=
       ggTwE6_center_eq_bot hn2 h3 (P := fun lab _ _ _ _ _ =>

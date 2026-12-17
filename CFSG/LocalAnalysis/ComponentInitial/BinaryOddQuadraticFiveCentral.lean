@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveInvariants
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -42,7 +45,7 @@ theorem lab_mul_central (hb : b.IsAlt) (d d' : D) : L.lab (d * d') = L.lab d + L
 theorem lab_inv_central (hb : b.IsAlt) (d : D) : L.lab d⁻¹ = L.lab d := by
   have h := L.lab_mul_central hb d⁻¹ d
   rw [inv_mul_cancel, L.lab_one] at h
-  exact eq_of_add_eq_zero_zmod2 h.symm
+  exact eq_of_add_eq_zero_V h.symm
 
 theorem center_eq (hfaith : ∀ d : D, (∀ v, d⁻¹ * bv θ (v, 1) * d = bv θ (v, 1)) → d ∈ B)
     (hsurj : ∀ a, ∃ d, L.lab d = a) : Subgroup.center D = subA θ := by
@@ -167,7 +170,7 @@ theorem inv_mul_mem_of_lab_eq (hb : b.IsAlt)
     c'⁻¹ * c ∈ subA θ := by
   rw [← hBC]
   refine Subgroup.mem_inf.2 ⟨L.mem_of_lab_eq_zero hfaith ?_, C.mul_mem (C.inv_mem hc') hc⟩
-  rw [L.lab_mul_central hb, L.lab_inv_central hb, h, add_self_eq_zero_zmod_two]
+  rw [L.lab_mul_central hb, L.lab_inv_central hb, h, f2_add_self]
 
 theorem exists_square_formula (hb : b.IsAlt) (hnd : b.Nondegenerate)
     (hQ : QuadraticMap.polarBilin Q = b)
@@ -216,21 +219,21 @@ theorem exists_square_formula (hb : b.IsAlt) (hnd : b.Nondegenerate)
     exact h.symm
   have hp0l : ∀ w, pD θ (lift 0) (lift w) = 0 := fun w => by
     have h := hpadd_left 0 0 w
-    rw [add_zero, add_self_eq_zero_zmod_two] at h
+    rw [add_zero, f2_add_self] at h
     exact h
   have hp0r : ∀ v, pD θ (lift v) (lift 0) = 0 := fun v => by
     have h := hpadd_right v 0 0
-    rw [add_zero, add_self_eq_zero_zmod_two] at h
+    rw [add_zero, f2_add_self] at h
     exact h
   set p : LinearMap.BilinForm (ZMod 2) (E × ZMod 2) :=
     LinearMap.mk₂ (ZMod 2) (fun v w => pD θ (lift v) (lift w)) hpadd_left
       (fun c v w => by
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul, hp0l, zero_smul]
         · rw [one_smul, one_smul])
       hpadd_right
       (fun c v w => by
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul, hp0r, zero_smul]
         · rw [one_smul, one_smul]) with hp
   have hf' : ∀ v w, f (v + w) = f v + f w + p v w := fun v w => hfadd v w
@@ -260,7 +263,7 @@ theorem exists_square_formula (hb : b.IsAlt) (hnd : b.Nondegenerate)
       rw [h', fD, ← hw, cB_bv] at h
       rw [← h]
       simp only
-      rw [add_assoc, zmod2_add_self, add_zero]
+      rw [add_assoc, two_add_self, add_zero]
     rw [← hw]
     congr 2
     ext

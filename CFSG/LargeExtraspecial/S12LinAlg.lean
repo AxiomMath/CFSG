@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S12Five
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -73,7 +76,7 @@ theorem s12_no_fix_of_pow_three {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2
     · rw [h, add_comm]
   have hc2w : (c ^ 2) w = w := by
     rw [pow_two, mul_apply_eq_comp, hcw', map_add, hcw', hcp, add_assoc,
-      OrthoF2.vec_add_self, add_zero]
+      f2_add_self, add_zero]
   apply hcw
   have : (c ^ 3) w = w := by rw [hc3]; rfl
   rw [pow_succ', mul_apply_eq_comp, hc2w] at this
@@ -139,21 +142,21 @@ theorem s12_eq_or_eq_sq_of_pow_three {W : Submodule (ZMod 2) V} (hW : finrank (Z
       exact e3
     refine hext (by rw [h, hc2p]) ?_
     rw [hc4]
-    have e1 : c p = p + c' p := by rw [h, ← add_assoc, OrthoF2.vec_add_self, zero_add]
+    have e1 : c p = p + c' p := by rw [h, ← add_assoc, f2_add_self, zero_add]
     calc c' (c p) = c' (p + c' p) := by rw [e1]
       _ = c' p + (c' ^ 2) p := by rw [map_add, pow_two, mul_apply_eq_comp]
       _ = c' p + (p + c' p) := by rw [hc'2p]
-      _ = p := by rw [add_comm p, ← add_assoc, OrthoF2.vec_add_self, zero_add]
+      _ = p := by rw [add_comm p, ← add_assoc, f2_add_self, zero_add]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem s12_fix_of_apply_sub_mem_span {q : QuadraticForm (ZMod 2) V} {ℓ : V ≃ₗ[ZMod 2] V}
     (hℓ : ℓ ∈ TauCeti.QuadraticMap.orthogonalGroup q) {Y : Submodule (ZMod 2) V} {w v₀ : V}
     (hqw : q w = 0) (hv₀ : v₀ ∈ Y) (hpol : polar q v₀ w ≠ 0)
     (h : ∀ v ∈ Y, ℓ v - v ∈ (ZMod 2) ∙ w) : ∀ v ∈ Y, ℓ v = v := by
-  have hpol1 : polar q v₀ w = 1 := OrthoF2.zmod2_eq_one_of_ne_zero hpol
+  have hpol1 : polar q v₀ w = 1 := zmod_two_eq_one hpol
   have hcases : ∀ v ∈ Y, ℓ v = v ∨ ℓ v = v + w := by
     intro v hv
-    rcases OrthoF2.mem_span_singleton_iff.mp (h v hv) with h1 | h1
+    rcases mem_span_singleton_iff.mp (h v hv) with h1 | h1
     · left; exact sub_eq_zero.mp h1
     · right; rw [← h1]; abel
   have hv₀fix : ℓ v₀ = v₀ := by

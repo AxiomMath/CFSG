@@ -26,7 +26,7 @@ theorem rowOf425_of_e27Move_model {X Y : Type} [Group X] [Group Y] (eXY : X ≃*
   obtain ⟨E, hE⟩ := exists_e27_of_rankThree hR
   exact Ronan148L.row425_of_e27Move (NoThreeCover.of_mulEquiv e h3)
     (cubeInner_of_mulEquiv φ hR.cubeInner)
-    ⟨E.map φ.symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+    ⟨E.map φ.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
       rw [Subgroup.card_map_of_injective φ.symm.injective, hE.2]⟩
     (Ronan148L.E27Move.of_mulEquiv φ hmove)
 
@@ -38,7 +38,7 @@ theorem statedClassicalModel_projSL_two {n : ℕ} (hn : 3 ≤ n) :
   have e₀ : projSL n (GaloisField 2 1) ≃* StatedProj (StatedSL n (GaloisField 2 1)) :=
     ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL n (GaloisField 2 1)))).symm
+        (PGLModel.projImage_statedSL n (GaloisField 2 1)))).symm
   have h22 : (n, 2 ^ 1) ≠ (2, 2) := fun hc => by
     rw [Prod.mk.injEq] at hc
     omega

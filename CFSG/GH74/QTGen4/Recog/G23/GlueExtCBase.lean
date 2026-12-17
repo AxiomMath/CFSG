@@ -2,11 +2,11 @@
 module
 
 public import Certificates.Data.G23RecogGlueInputs
-public import CFSG.GH74.QTGen4.Recog.G23.GlueExtB
 public meta import CFSG.Certificates.CosetTablePresented
 public meta import CFSG.GH74.QTGen4.Recog.G23.Words
-public meta import CFSG.GH74.QTGen4.Recog.G23.GlueExtB
 public import CFSG.GH74.QTGen4.Recog.G23.Words
+public import Certificates.Certificate320008
+public meta import Certificates.Certificate320008
 
 @[expose] public section
 

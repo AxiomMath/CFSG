@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -8,25 +10,12 @@ namespace CFSG.ComponentClassification.GrSLit.FinalG
 
 open CFSG Subgroup
 
-theorem card_eq_card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (K : Subgroup X) : Nat.card K = Nat.card (K.map f) * Nat.card (K ⊓ f.ker : Subgroup X) := by
-  let ψ : K →* Y := f.comp K.subtype
-  have hrange : ψ.range = K.map f := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (K ⊓ f.ker : Subgroup X) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : K) : X), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
-
 theorem card_sylow_GL (Q : Sylow 2 (GL (Fin 3) (ZMod 2))) : Nat.card Q = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Sylow.card_eq_multiplicity,
-    LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.card_GL_three_two,
+    card_gl32,
     show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two]
   simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 21 by norm_num)]
 
 namespace Data
@@ -127,7 +116,7 @@ theorem card_S : Nat.card D.S = 1024 := by
       exact mem_subgroupOf.mp h1
     exact ⟨inclusion (oddGen_le D.L) y, mem_subgroupOf.mpr hyP.1, rfl⟩
   have heq := Q'.maximal_isPGroup.eq_of_ge (hS2.map D.φ) hle
-  have h1 := card_eq_card_map_mul_card_inf_ker D.φ (D.S.subgroupOf D.L)
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker D.φ (D.S.subgroupOf D.L)
   rw [heq, card_sylow_GL] at h1
   have h2 : (D.S.subgroupOf D.L ⊓ D.φ.ker : Subgroup ↥D.L) = D.T.subgroupOf D.L := by
     ext x

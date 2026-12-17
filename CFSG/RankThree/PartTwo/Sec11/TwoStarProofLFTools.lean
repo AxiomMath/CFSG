@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec3.AlternatingSLTwoLocalRank
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,15 +42,6 @@ theorem exists_two_element_lift {X Y : Type*} [Group X] [Finite X] [Group Y] (π
 theorem eigenspace_one_eq_ker {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
     (f : Module.End K V) : Module.End.eigenspace f 1 = LinearMap.ker (f - 1) := by
   rw [Module.End.eigenspace_def, one_smul]
-
-theorem isPGroup_zpowers_of_pow {M : Type*} [Group M] {x : M} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro g
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, ← hj, Subgroup.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hx, one_zpow]
 
 section Critical
 
@@ -115,7 +108,7 @@ theorem three_le_pRank_fixed {D : Type*} [Group D] [Finite D]
   push Not at hlt
   have hρt : (ρ t) ^ 2 ^ k = 1 := by rw [← map_pow, ht, map_one]
   have h := CFSG.RankThree.PartOne.FixedRank36.finrank_fixed_le hD hp2 hexp hclass ρ t
-    (isPGroup_zpowers_of_pow hρt) (by omega)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hρt) (by omega)
   rw [eigenspace_one_eq_ker] at h
   omega
 

@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.PartIII.Arf.Convert
 public import CFSG.Fischer.Classification.PartIII.U.Five
 public import CFSG.Fischer.Classification.PartIII.U.SixMinus
 public import CFSG.Fischer.Classification.PartIII.U.SixPlus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

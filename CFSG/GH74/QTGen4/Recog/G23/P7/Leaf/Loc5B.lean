@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,27 +17,6 @@ variable {G : Type} [Group G]
 
 
 
-theorem loc5_mem_sup {S T : Subgroup G} (h : ∀ t ∈ T, ∀ s ∈ S, t * s * t⁻¹ ∈ S) {x : G} :
-    x ∈ S ⊔ T ↔ ∃ s ∈ S, ∃ t ∈ T, s * t = x := by
-  let Q : Subgroup G :=
-    { carrier := {x | ∃ s ∈ S, ∃ t ∈ T, s * t = x}
-      mul_mem' := by
-        rintro _ _ ⟨s₁, hs₁, t₁, ht₁, rfl⟩ ⟨s₂, hs₂, t₂, ht₂, rfl⟩
-        exact ⟨s₁ * (t₁ * s₂ * t₁⁻¹), S.mul_mem hs₁ (h t₁ ht₁ s₂ hs₂), t₁ * t₂,
-          T.mul_mem ht₁ ht₂, by group⟩
-      one_mem' := ⟨1, S.one_mem, 1, T.one_mem, one_mul 1⟩
-      inv_mem' := by
-        rintro _ ⟨s, hs, t, ht, rfl⟩
-        exact ⟨t⁻¹ * s⁻¹ * t⁻¹⁻¹, h t⁻¹ (T.inv_mem ht) s⁻¹ (S.inv_mem hs), t⁻¹,
-          T.inv_mem ht, by group⟩ }
-  have hle : S ⊔ T ≤ Q := sup_le (fun s hs => ⟨s, hs, 1, T.one_mem, mul_one s⟩)
-    (fun t ht => ⟨1, S.one_mem, t, ht, one_mul t⟩)
-  constructor
-  · intro hx
-    exact hle hx
-  · rintro ⟨s, hs, t, ht, rfl⟩
-    exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right ht)
-
 theorem loc5_card_sup_le {S T : Subgroup G} [Finite G]
     (h : ∀ t ∈ T, ∀ s ∈ S, t * s * t⁻¹ ∈ S) :
     Nat.card ↥(S ⊔ T) ≤ Nat.card ↥S * Nat.card ↥T := by
@@ -47,29 +28,6 @@ theorem loc5_card_sup_le {S T : Subgroup G} [Finite G]
     exact ⟨(⟨s, hs⟩, ⟨t, ht⟩), rfl⟩
   have := Nat.card_le_card_of_surjective f hf
   rwa [Nat.card_prod] at this
-
-theorem loc5_card_centralizer_conj (c x : G) :
-    Nat.card ↥(Subgroup.centralizer ({c * x * c⁻¹} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set G)) := by
-  have key : ∀ y : G, y ∈ Subgroup.centralizer ({x} : Set G) →
-      c * y * c⁻¹ ∈ Subgroup.centralizer ({c * x * c⁻¹} : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    calc c * y * c⁻¹ * (c * x * c⁻¹) = c * (y * x) * c⁻¹ := by group
-      _ = c * (x * y) * c⁻¹ := by rw [hy]
-      _ = c * x * c⁻¹ * (c * y * c⁻¹) := by group
-  have key' : ∀ y : G, y ∈ Subgroup.centralizer ({c * x * c⁻¹} : Set G) →
-      c⁻¹ * y * c⁻¹⁻¹ ∈ Subgroup.centralizer ({x} : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    calc c⁻¹ * y * c⁻¹⁻¹ * x = c⁻¹ * (y * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * y) * c := by rw [hy]
-      _ = x * (c⁻¹ * y * c⁻¹⁻¹) := by group
-  exact Nat.card_congr
-    { toFun := fun y => ⟨c⁻¹ * y.1 * c⁻¹⁻¹, key' _ y.2⟩
-      invFun := fun y => ⟨c * y.1 * c⁻¹, key _ y.2⟩
-      left_inv := fun y => Subtype.ext (by group)
-      right_inv := fun y => Subtype.ext (by group) }
 
 theorem loc5_card_fix_modEq (τ : G) (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (X : Subgroup G) [Finite G]
     (hX : τ ∈ Subgroup.normalizer (X : Set G)) :
@@ -129,23 +87,6 @@ theorem loc5_card_fix_modEq (τ : G) (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (X : 
         right_inv := fun x => rfl }
   rw [← hcard]
   exact hkey.symm
-
-theorem loc5_conj_center {M : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (M : Set G))
-    {a : G} (ha : a ∈ M ⊓ Subgroup.centralizer (M : Set G)) :
-    g * a * g⁻¹ ∈ M ⊓ Subgroup.centralizer (M : Set G) := by
-  rw [Subgroup.mem_inf] at ha ⊢
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg a).mp ha.1, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro m hm
-  have hm' : g⁻¹ * m * g ∈ M := by
-    apply (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * m * g)).mpr
-    have e : g * (g⁻¹ * m * g) * g⁻¹ = m := by group
-    rw [e]
-    exact hm
-  have hc := Subgroup.mem_centralizer_iff.mp ha.2 (g⁻¹ * m * g) hm'
-  calc m * (g * a * g⁻¹) = g * ((g⁻¹ * m * g) * a) * g⁻¹ := by group
-    _ = g * (a * (g⁻¹ * m * g)) * g⁻¹ := by rw [hc]
-    _ = (g * a * g⁻¹) * m := by group
 
 theorem loc5_rel_conj {x y : G} (hrel : x⁻¹ * y⁻¹ * x * y⁻¹ * x⁻¹ * y = 1) (A : Subgroup G)
     (hxA : ∀ a ∈ A, x * a * x⁻¹ ∈ A) (hyA : ∀ a ∈ A, y * a = a * y) :
@@ -223,7 +164,7 @@ theorem loc5_inv_part (z σ : G) (M : Subgroup G) [Finite G]
     intro x hx y hy
     exact (Subgroup.mem_centralizer_iff.mp hx.2 y hy.1).symm
   have hconjA : ∀ g ∈ Subgroup.normalizer (M : Set G), ∀ a ∈ A, g * a * g⁻¹ ∈ A :=
-    fun g hg a ha => loc5_conj_center hg ha
+    fun g hg a ha => conj_mem_inf_centralizer_self hg ha
   have hzz : ∀ x : G, z * (z * x * z⁻¹) * z⁻¹ = x := by
     intro x
     calc z * (z * x * z⁻¹) * z⁻¹ = (z * z) * x * (z * z)⁻¹ := by group
@@ -391,7 +332,7 @@ theorem loc5_tau_part (z σ τ : G) (M : Subgroup G) [Finite G] (Am : Subgroup G
       ∀ x ∈ Am, g * x * g⁻¹ ∈ Am := by
     intro g hg hgz x hx
     obtain ⟨hxA, hzx⟩ := (hAm x).mp hx
-    refine (hAm _).mpr ⟨loc5_conj_center hg hxA, ?_⟩
+    refine (hAm _).mpr ⟨conj_mem_inf_centralizer_self hg hxA, ?_⟩
     calc z * (g * x * g⁻¹) * z⁻¹ = (z * g) * x * (z * g)⁻¹ := by group
       _ = (g * z) * x * (g * z)⁻¹ := by rw [hgz]
       _ = g * (z * x * z⁻¹) * g⁻¹ := by group
@@ -506,13 +447,6 @@ theorem loc5_tau_part (z σ τ : G) (M : Subgroup G) [Finite G] (Am : Subgroup G
   generalize hn : Nat.card ↥(A ⊓ Subgroup.centralizer ({τ} : Set G)) = n at *
   interval_cases n <;> first | rfl | omega
 
-theorem loc5_comm_of_rel {a b : G} (h : a⁻¹ * b⁻¹ * a * b = 1) : a * b = b * a := by
-  have h' : b⁻¹ * a * b = a := by
-    calc b⁻¹ * a * b = a * (a⁻¹ * b⁻¹ * a * b) := by group
-      _ = a := by rw [h, mul_one]
-  calc a * b = b * (b⁻¹ * a * b) := by group
-    _ = b * a := by rw [h']
-
 theorem loc5_normalizer_of {M C : Subgroup G} {g : G} (hgC : g ∈ C)
     (hC : ∀ c ∈ C, ∀ n ∈ M, c * n * c⁻¹ ∈ M) : g ∈ Subgroup.normalizer (M : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -524,21 +458,6 @@ theorem loc5_normalizer_of {M C : Subgroup G} {g : G} (hgC : g ∈ C)
     have h := hC g⁻¹ (C.inv_mem hgC) _ hm
     have e : g⁻¹ * (g * m * g⁻¹) * g⁻¹⁻¹ = m := by group
     rwa [e] at h
-
-theorem loc5_conj_commute {g y s : G} (hg : g * s = s * g) (hy : y * s = s * y) :
-    (g * y * g⁻¹) * s = s * (g * y * g⁻¹) := by
-  have hg' : g⁻¹ * s = s * g⁻¹ := by
-    calc g⁻¹ * s = g⁻¹ * (s * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * s) * g⁻¹ := by rw [hg]
-      _ = s * g⁻¹ := by group
-  calc g * y * g⁻¹ * s = g * y * (g⁻¹ * s) := by group
-    _ = g * y * (s * g⁻¹) := by rw [hg']
-    _ = g * (y * s) * g⁻¹ := by group
-    _ = g * (s * y) * g⁻¹ := by rw [hy]
-    _ = s * (g * y * g⁻¹) := by
-      calc g * (s * y) * g⁻¹ = (g * s) * y * g⁻¹ := by group
-        _ = (s * g) * y * g⁻¹ := by rw [hg]
-        _ = s * (g * y * g⁻¹) := by group
 
 theorem loc5_inter_bot [Finite G] {s t : G} (hs3 : s ^ 3 = 1) (hs1 : s ≠ 1) (ht3 : t ^ 3 = 1)
     (ht1 : t ≠ 1) (hP : Nat.card ↥(Subgroup.closure ({s, t} : Set G)) = 9) :

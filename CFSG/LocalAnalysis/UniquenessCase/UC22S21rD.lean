@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rA
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rB
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,39 +15,9 @@ open CFSG.Open Subgroup
 open CFSG.Quasithin (IsSylowIn)
 open scoped Pointwise
 
-private theorem pCore_two_quotient_eq_bot {P : Type*} [Group P] :
-    CFSG.pCore 2 (P ⧸ CFSG.pCore 2 P) = ⊥ := by
-  set N : Subgroup P := CFSG.pCore 2 P with hN
-  set K : Subgroup P := (CFSG.pCore 2 (P ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := P ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := P) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
 section Core
 
 variable {P W : Type} [Group P] [Finite P] [Group W] [Finite W]
-
-omit [Finite P] in
-theorem uc22s21rd_pCore_le {T : Subgroup P} (hT : IsSylowIn 2 T ⊤) : CFSG.pCore 2 P ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact IsSylowIn.le_of_normal hT le_top inferInstance CFSG.pCore_isPGroup
 
 omit [Finite P] [Finite W] in
 theorem uc22s21rd_normal_comap (ρ : P →* W) {R : Subgroup W}
@@ -53,27 +26,6 @@ theorem uc22s21rd_normal_comap (ρ : P →* W) {R : Subgroup W}
   change ρ (x * y * x⁻¹) ∈ R
   rw [map_mul, map_mul, map_inv]
   exact (Subgroup.mem_normalizer_iff.mp (hRn ⟨x, rfl⟩) (ρ y)).mp hy
-
-omit [Finite P] [Finite W] in
-theorem uc22s21rd_map_normalizer (ρ : P →* W) {Z : Subgroup P} {g : P}
-    (hg : g ∈ normalizer (Z : Set P)) : ρ g ∈ normalizer ((Z.map ρ : Subgroup W) : Set W) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨g * z * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg z).mp hz, by simp⟩
-  · rintro ⟨z, hz, hzw⟩
-    refine ⟨g⁻¹ * z * g, (Subgroup.mem_normalizer_iff''.mp hg z).mp hz, ?_⟩
-    rw [map_mul, map_mul, map_inv, hzw]
-    group
-
-omit [Finite W] in
-theorem uc22s21rd_mem_normalizer_inf {A B : Subgroup W} {g : W}
-    (hA : g ∈ normalizer (A : Set W)) (hB : g ∈ normalizer (B : Set W)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup W) : Set W) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simpa only [Subgroup.mem_inf] using and_congr (hA h) (hB h)
 
 theorem uc22s21rd_inF {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T : Subgroup P}
     (hT : IsSylowIn 2 T ⊤) (ρ : P →* W) (hker : ρ.ker ≤ CFSG.pCore 2 P) {R : Subgroup W}
@@ -106,10 +58,10 @@ theorem uc22s21rd_inF {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T : Subgroup P}
     rw [← map_pow]
     exact hπker _ (by rw [MonoidHom.mem_ker, map_pow]; exact hk')
   have hQR : IsPGroup 2 ((P ⧸ CFSG.pCore 2 P) ⧸ RX) := by
-    refine uc22s21rb_isPGroup_quotient (isPGroup_map πX hT.isPGroup) ?_
+    refine CFSG.isPGroup_quotient_of_sup_eq_top (isPGroup_map_L3B2b πX hT.isPGroup) ?_
     rw [hRX, ← Subgroup.map_sup, hPT, Subgroup.map_top_of_surjective _
       (QuotientGroup.mk'_surjective _)]
-  refine uc22s21rb_inF_one_frattini hq hq2 hRXq hQR pCore_two_quotient_eq_bot ?_
+  refine uc22s21rb_inF_one_frattini hq hq2 hRXq hQR uc22p22f_pCore_quotient ?_
   intro N hN hNR
   have hNc : (N.comap πX).Normal := Subgroup.Normal.comap hN πX
   set Z : Subgroup P := N.comap πX ⊓ Y with hZ
@@ -120,7 +72,7 @@ theorem uc22s21rd_inF {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T : Subgroup P}
     exact hz.2
   have hTZ : T.map ρ ≤ normalizer (Zb : Set W) := by
     rintro _ ⟨t, -, rfl⟩
-    exact uc22s21rd_map_normalizer ρ (by rw [Subgroup.normalizer_eq_top_iff.mpr hZn]; trivial)
+    exact ka_map_mem_normalizer ρ (by rw [Subgroup.normalizer_eq_top_iff.mpr hZn]; trivial)
   rcases hirr Zb hZbR hTZ with hle | heq
   · left
     intro n hn
@@ -159,7 +111,7 @@ theorem uc22s21rd_unique_max {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T : Subgr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y : Subgroup P := R.comap ρ with hY
   have hYn : Y.Normal := uc22s21rd_normal_comap ρ hRn
-  have hkerT : ρ.ker ≤ T := hker.trans (uc22s21rd_pCore_le hT)
+  have hkerT : ρ.ker ≤ T := hker.trans (PartTwo.c8k_pCore_le_sylow hT)
   have hRY : Y.map ρ = R := by
     rw [hY, Subgroup.map_comap_eq]
     exact inf_eq_right.2 hRr
@@ -171,7 +123,7 @@ theorem uc22s21rd_unique_max {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T : Subgr
     rw [Subgroup.normal_mul] at hx
     obtain ⟨y, hy, t, ht, rfl⟩ := hx
     exact ⟨y, hy, t, ht, rfl⟩
-  have hT2 : IsPGroup 2 ↥(T.map ρ) := isPGroup_map ρ hT.isPGroup
+  have hT2 : IsPGroup 2 ↥(T.map ρ) := isPGroup_map_L3B2b ρ hT.isPGroup
   have hTn : T.map ρ ≤ normalizer (fratSub R : Set W) := by
     rintro _ ⟨t, -, rfl⟩
     exact mem_normalizer_fratSub hq hRq (hRn ⟨t, rfl⟩)
@@ -203,8 +155,8 @@ theorem uc22s21rd_unique_max {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T : Subgr
   · intro Z hTZ hZtop
     have hTnZ : T.map ρ ≤ normalizer (((Z.map ρ ⊓ R : Subgroup W)) : Set W) := by
       rintro _ ⟨t, ht, rfl⟩
-      exact uc22s21rd_mem_normalizer_inf
-        (uc22s21rd_map_normalizer ρ (Subgroup.le_normalizer (hTZ ht))) (hRn ⟨t, rfl⟩)
+      exact WeakClosure81.seven_twelve_root_mem_normalizer_inf
+        (ka_map_mem_normalizer ρ (Subgroup.le_normalizer (hTZ ht))) (hRn ⟨t, rfl⟩)
     rcases hirr _ inf_le_right hTnZ with hle | heq
     · intro z hz
       obtain ⟨y, hy, t, ht, rfl⟩ := hprod z
@@ -239,12 +191,6 @@ section GLevel
 
 variable {G : Type} [Group G] [Finite G] {W : Type} [Group W] [Finite W]
 
-omit [Finite G] in
-theorem uc22s21rd_isSylowIn_subgroupOf {X T : Subgroup G} (hT : IsSylowIn 2 T X) :
-    IsSylowIn 2 (T.subgroupOf X) ⊤ := by
-  have := (CFSG.Quasithin.E1.isSylowIn_subgroupOf_iff (p := 2) (H := X) hT.le le_rfl).mpr hT
-  rwa [Subgroup.subgroupOf_self] at this
-
 theorem uc22s21rd_le_or_le {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {X T H₁ H₂ : Subgroup G}
     (hTX : IsSylowIn 2 T X) (hT₁ : T ≤ H₁) (hT₂ : T ≤ H₂)
     (hH : F12.InF 1 (⊤ : Subgroup (Bar2 X)) →
@@ -255,7 +201,7 @@ theorem uc22s21rd_le_or_le {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {X T H₁ H�
     (hirr : ∀ Z : Subgroup W, Z ≤ R → (T.subgroupOf X).map ρ ≤ normalizer (Z : Set W) →
       Z ≤ fratSub R ∨ Z = R) :
     X ≤ H₁ ∨ X ≤ H₂ := by
-  have hS : IsSylowIn 2 (T.subgroupOf X) ⊤ := uc22s21rd_isSylowIn_subgroupOf hTX
+  have hS : IsSylowIn 2 (T.subgroupOf X) ⊤ := Quasithin.RonanE111.e2_sylow_subgroupOf_top hTX
   have hfac := hH (uc22s21rd_inF hq hq2 hS ρ hker hRq hRn hRr hPT hirr)
   obtain ⟨M₀, hM₀, hmax⟩ := uc22s21rd_unique_max hq hq2 hS ρ hker hR0 hRq hRn hRr hPT hirr
   have hfac' : ((H₁.subgroupOf X : Subgroup ↥X) : Set ↥X) *

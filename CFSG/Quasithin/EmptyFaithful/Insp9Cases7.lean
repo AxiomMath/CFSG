@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Insp9Cases2
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 import CFSG.Adapters.StatedQuasisimple
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -32,7 +33,7 @@ theorem Data.not_le_center (h : Data D₁ D₂ J N) : ¬ N ≤ Subgroup.center D
 
 theorem Data.N_eq_top_of_qs (h : Data D₁ D₂ J N) (hq : CFSG.IsQuasisimple D) : N = ⊤ := by
   have := h.normal
-  exact (qs_normal_le_center_or_top hq N).resolve_left h.not_le_center
+  exact (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq N).resolve_left h.not_le_center
 
 theorem case10_core (h : Data D₁ D₂ J N) (hs : B56Setting D N) (hq : CFSG.IsQuasisimple D)
     {p : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) (hp3 : p ^ 3 ∣ Nat.card D)
@@ -72,7 +73,7 @@ end Core
 
 theorem isQuasisimple_of_perfect_of_simple {S : Type} [Group S] [Group.IsPerfect S]
     [IsSimpleGroup S] : CFSG.IsQuasisimple S := by
-  refine CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup ?_
+  refine LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ?_
   by_contra hcon
   push Not at hcon
   exact Group.IsPerfect.not_isMulCommutative S ⟨⟨hcon⟩⟩
@@ -92,15 +93,11 @@ theorem isQuasisimple_statedProj_statedSL_three (K : Type) [Field K] [Finite K] 
     (projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.isSimpleGroup
   exact isQuasisimple_of_perfect_of_simple
 
-theorem isQuasisimple_statedSU_three {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (K : Type) [Field K]
-    [Finite K] (hK : Nat.card K = p ^ 2) : CFSG.IsQuasisimple ↥(CFSG.Assembly.LowTwoRank.StatedSU 3 p K) :=
-  CFSG.Open.StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K hK
-
 theorem isQuasisimple_statedProj_statedSU_three {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = p ^ 2) :
     CFSG.IsQuasisimple (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 p K)) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hperf : Group.IsPerfect ↥(CFSG.Assembly.LowTwoRank.StatedSU 3 p K) := (isQuasisimple_statedSU_three hp hp3 K hK).1
+  have hperf : Group.IsPerfect ↥(CFSG.Assembly.LowTwoRank.StatedSU 3 p K) := (StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K hK).1
   have : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 p K)) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   have : IsSimpleGroup (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 p K)) := by
@@ -171,7 +168,7 @@ theorem isSLEps3_qs_dvd {D : Type} [Group D] [Finite D] {p : ℕ} (h : F6.IsSLEp
     obtain ⟨hmod, hK, he | he⟩ := h3
     · obtain ⟨e⟩ := he
       refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-        (isQuasisimple_statedSU_three hp hp3 K hK), ?_⟩
+        (StatedAPI.isQuasisimple_statedSU_three_of_prime hp hp3 K hK), ?_⟩
       rw [Nat.card_congr e.toEquiv]
       exact pow_three_dvd_card_statedSU hp K hK
     · obtain ⟨e⟩ := he

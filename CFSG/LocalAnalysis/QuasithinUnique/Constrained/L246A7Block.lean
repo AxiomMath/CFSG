@@ -13,14 +13,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -33,7 +30,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -42,7 +38,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -51,7 +46,6 @@ public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -61,6 +55,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -72,27 +70,6 @@ local notation "S₇" => Equiv.Perm (Fin 7)
 local notation "A₇" => alternatingGroup (Fin 7)
 
 section General
-
-theorem le_pCore_of_normal {H : Type*} [Group H] {N : Subgroup H} [N.Normal] (hN : IsPGroup 2 N) :
-    N ≤ CFSG.pCore 2 H :=
-  le_sSup ⟨inferInstance, hN⟩
-
-theorem isSubnormal_subgroupOf_of_le {G : Type*} [Group G] {H K X : Subgroup G}
-    (hKX : K ≤ X) (h : (H.subgroupOf X).IsSubnormal) : (H.subgroupOf K).IsSubnormal := by
-  have h1 := h.subgroupOf (K := K.subgroupOf X)
-  let e : ↥(K.subgroupOf X) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKX
-  have h2 := Subgroup.IsSubnormal.map (f := e.toMonoidHom) e.surjective h1
-  have heq : H.subgroupOf K =
-      Subgroup.map e.toMonoidHom ((H.subgroupOf X).subgroupOf (K.subgroupOf X)) := by
-    ext x
-    rw [Subgroup.mem_map]
-    constructor
-    · intro hx
-      exact ⟨e.symm x, hx, by simp⟩
-    · rintro ⟨y, hy, rfl⟩
-      exact hy
-  rw [heq]
-  exact h2
 
 theorem order_mem_of_block_quotient {G : Type*} [Group G] {K : Subgroup G} {T : Type*} [Group T]
     (q : ↥K →* T) (hq : Function.Surjective q) (hT : IsSimpleGroup T) (hker : IsPGroup 2 q.ker)
@@ -119,7 +96,7 @@ theorem order_mem_of_block_quotient {G : Type*} [Group G] {K : Subgroup G} {T : 
       simpa using this
     have hcore : CFSG.pCore 2 ↥B = ⊤ := by
       rw [eq_top_iff]
-      refine le_pCore_of_normal (N := (⊤ : Subgroup ↥B)) fun x => ?_
+      refine J4Fam.le_pCore_two (K := (⊤ : Subgroup ↥B)) fun x => ?_
       obtain ⟨k, hk⟩ := hB2 (x : ↥B)
       exact ⟨k, Subtype.ext (by simpa using hk)⟩
     rw [hcore] at hαk
@@ -143,7 +120,7 @@ theorem order_mem_of_block_quotient {G : Type*} [Group G] {K : Subgroup G} {T : 
       simpa using this
     have hle : β.ker ≤ α.ker := by
       rw [hαk]
-      exact le_pCore_of_normal hβ2
+      exact J4Fam.le_pCore_two hβ2
     set α' : T →* A := β.liftOfSurjective hβs ⟨α, hle⟩ with hα'
     have hα'β : ∀ b : ↥B, α' (β b) = α b := fun b =>
       MonoidHom.liftOfRightInverse_comp_apply β _ _ ⟨α, hle⟩ b
@@ -207,16 +184,10 @@ variable {G : Type} [Group G] [Finite G] {L T : Subgroup G} (D : Alt7Data L)
 
 theorem G7_le (D : Alt7Data L) : G7 D T ≤ L ⊔ T := rhoPre_le D _ _
 
-theorem card_range_jA : Nat.card ↥jA.range = 360 := by
-  have : Nontrivial ↥pts6 := Fintype.one_lt_card_iff_nontrivial.1 (by rw [card_pts6]; norm_num)
-  rw [← Nat.card_congr (MonoidHom.ofInjective jA_injective).toEquiv, nat_card_alternatingGroup,
-    Nat.card_eq_fintype_card, card_pts6]
-  decide
-
 theorem no_chiBlock_G7 (hTN : T ≤ Subgroup.normalizer (L : Set G)) (hT2 : IsPGroup 2 T)
     (B : Subgroup G) : ¬ IsChiBlock (G7 D T) B := by
   rintro ⟨⟨hshort, hBG7, hsub⟩, htype⟩
-  have hHN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le_normalizer hTN
+  have hHN : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le_normalizer_L hTN
   set K : Subgroup G := rhoPre D (L ⊔ T) (S6 ⊓ alternatingGroup (Fin 7)) with hK
   have hKG7 : K ≤ G7 D T := fun g hg => ⟨hg.1, hg.2.1, (hg.2.2).1⟩
   have hKN : K ≤ Subgroup.normalizer (L : Set G) := fun g hg => hg.2.1
@@ -242,7 +213,7 @@ theorem no_chiBlock_G7 (hTN : T ≤ Subgroup.normalizer (L : Set G)) (hT2 : IsPG
       have := hBG7 hb
       exact this.2.2
     exact ⟨hBH hb, hBN hb, h3, h2⟩
-  have hsubK : (B.subgroupOf K).IsSubnormal := isSubnormal_subgroupOf_of_le hKG7 hsub
+  have hsubK : (B.subgroupOf K).IsSubnormal := subgroupOf_isSubnormal_of_le hKG7 hsub
   let ρK : ↥K →* S₇ := (rhoN D).comp (Subgroup.inclusion hKN)
   have hρK : ∀ k : ↥K, ρK k = rho D k := fun k => (rho_eq D (hKN k.2)).symm
   have hA : ∀ k : ↥K, ρK k ∈ alternatingGroup (Fin 7) := fun k => by
@@ -282,7 +253,7 @@ theorem no_chiBlock_G7 (hTN : T ≤ Subgroup.normalizer (L : Set G)) (hT2 : IsPG
     simpa using h'
   have hord := order_mem_of_block_quotient q hq isSimpleGroup_range_jA hqker
     ⟨hshort, hBK, hsubK⟩ ChiOrder (chiBlock_type_data htype)
-  rw [card_range_jA] at hord
+  rw [Vol2.Ch11.SecS.O11.card_range_jA] at hord
   exact not_chiOrder_360 hord
 
 end G7

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.CentralizerImages
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Class
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Sections
 public import CFSG.SignalizerFunctorTheorem.NearModels.Main
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -61,13 +62,6 @@ private theorem card_dvd_of_isSectionOf {S X : Type*} [Group S] [Group X] [Finit
   obtain ⟨K, f, hf⟩ := h
   exact (Subgroup.card_dvd_of_surjective hf).trans (Subgroup.card_subgroup_dvd_card K)
 
-private theorem card_eq_card_map_mul {H : Type*} [Group H] {X N : Subgroup H} [N.Normal]
-    (hNX : N ≤ X) :
-    Nat.card X = Nat.card (X.map (QuotientGroup.mk' N)) * Nat.card N := by
-  have h := Subgroup.relIndex_mul_card (H := (QuotientGroup.mk' N).ker) (K := X)
-  rw [Subgroup.relIndex_ker, QuotientGroup.ker_mk', inf_of_le_left hNX] at h
-  exact h.symm
-
 private theorem nearASolvable_mono {p : ℕ} {H : Type u} [Group H] {A X Y : Subgroup H}
     (hYX : Y ≤ X) (h : NearASolvable p A X) : NearASolvable p A Y := by
   refine ⟨?_, isSolvable_inf_centralizer_of_le hYX h.2⟩
@@ -88,7 +82,7 @@ private theorem nearASolvable_quotient {p : ℕ} (hp : p.Prime) {H : Type u} [Gr
     exact hsec S (isSectionOf_of_isSectionOf_map _ X hS) hnc
   · have himage := CFSG.SignalizerFunctor.Helpers.coprime_centralizer_image p hp
       (QuotientGroup.mk' N) A X
-      (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA) hAX hcop
+      (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA) hAX hcop
     have hsol := h.2
     rw [← himage]
     exact Group.isSolvable_of_surjective
@@ -103,7 +97,7 @@ private theorem nearASolvable_extension {p : ℕ} {H : Type u} [Group H] {A X N 
   · obtain ⟨hNcop, hNsec⟩ := signalizerNearPSolvable_iff.1 hN.1
     obtain ⟨hQcop, hQsec⟩ := signalizerNearPSolvable_iff.1 hQ.1
     refine signalizerNearPSolvable_iff.2 ⟨?_, fun S _ _ hS hnc => ?_⟩
-    · rw [card_eq_card_map_mul hNX]
+    · rw [card_eq_card_map_mk'_mul_card hNX]
       exact hQcop.mul_right hNcop
     · rcases isSectionOf_normal_or_quotient hNX hS with hS' | hS'
       · exact hNsec S hS' hnc

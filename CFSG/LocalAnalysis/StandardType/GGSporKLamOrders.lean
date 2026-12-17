@@ -23,6 +23,9 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Walter.Defs
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLieFast
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -35,31 +38,31 @@ private theorem gkL_markChar_prime (lab : LargeEvenLabel) : (markChar lab).Prime
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [markChar] <;> norm_num
 
-private theorem gkL_one_le_markDeg {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
+public theorem gkL_one_le_markDeg {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
     1 ≤ markDeg lab := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [LargeEvenInLambda2] at hl <;> simp only [markDeg]
   all_goals first | (split_ifs <;> omega) | omega
 
-private theorem gkL_lieMin_markTag_le_markRank {lab : LargeEvenLabel}
+public theorem gkL_lieMin_markTag_le_markRank {lab : LargeEvenLabel}
     (hl : LargeEvenInLambda2 lab) : lieMin (markTag lab) ≤ markRank lab := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [LargeEvenInLambda2] at hl <;> simp only [markTag, markRank]
   all_goals first | (split_ifs <;> simp only [lieMin] <;> omega) | (simp only [lieMin]; omega)
 
-private theorem gkL_markRank_zero_or_classical (lab : LargeEvenLabel) :
+public theorem gkL_markRank_zero_or_classical (lab : LargeEvenLabel) :
     markRank lab = 0 ∨ markTag lab = .PSL ∨ markTag lab = .PSU ∨ markTag lab = .PSp ∨
       markTag lab = .POmegaOdd ∨ markTag lab = .POmegaPlus ∨ markTag lab = .POmegaMinus := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [markTag, markRank]
   all_goals first | (split_ifs <;> simp) | simp
 
-private theorem gkL_markRank_le_lieExp_add_one {lab : LargeEvenLabel}
+public theorem gkL_markRank_le_lieExp_add_one {lab : LargeEvenLabel}
     (hl : LargeEvenInLambda2 lab) :
     markRank lab ≤ lieExp (markTag lab) (markRank lab) + 1 :=
   le_lieExp_add_one (gkL_lieMin_markTag_le_markRank hl) (gkL_markRank_zero_or_classical lab)
 
-private theorem gkL_lieAdm_markTag {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
+public theorem gkL_lieAdm_markTag {lab : LargeEvenLabel} (hl : LargeEvenInLambda2 lab) :
     lieAdm (markTag lab) (markChar lab) (markDeg lab) = true := by
   obtain ⟨t, l, n⟩ := lab
   cases t <;> simp only [LargeEvenInLambda2] at hl <;>
@@ -97,7 +100,7 @@ private theorem gkL_labelRealizable_markChar_pow_markDeg {lab : LargeEvenLabel}
   | _ => EvenSmallLie.CatalogOrders.lieOrd (markTag lab) (markRank lab)
       (markChar lab ^ markDeg lab)
 
-private theorem gkL_labOrd_eq_lieOrd_of_markTag_mem {lab : LargeEvenLabel}
+public theorem gkL_labOrd_eq_lieOrd_of_markTag_mem {lab : LargeEvenLabel}
     (ht : markTag lab ∈ searchTags) :
     labOrd lab = lieOrd (markTag lab) (markRank lab) (markChar lab ^ markDeg lab) := by
   obtain ⟨t, l, n⟩ := lab
@@ -147,16 +150,6 @@ private theorem gkL_labOrd_ne_of_search {M : ℕ} (hM : M ≠ 0) {ps : List ℕ}
   have hs := gkL_labOrd_C_true_of_search hM hps hS hl ht hcard
   rw [hCf] at hs
   exact Bool.false_ne_true hs
-
-private theorem gkL_mem_of_dvd_list_prod {p : ℕ} (hp : p.Prime) :
-    ∀ {l : List ℕ}, (∀ q ∈ l, q.Prime) → p ∣ l.prod → p ∈ l
-  | [], _, h => by simp at h; exact absurd h hp.ne_one
-  | q :: l, hl, h => by
-      rw [List.prod_cons] at h
-      rw [List.mem_cons]
-      rcases hp.dvd_mul.mp h with h | h
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (hl q (by simp))).mp h)
-      · exact Or.inr (gkL_mem_of_dvd_list_prod hp (fun r hr => hl r (by simp [hr])) h)
 
 private theorem gkL_mem_of_dvd_prod_list {N : ℕ} {l ps : List ℕ} (hN : N = l.prod)
     (hprime : l.all (fun q => q.Prime) = true) (hsub : l.all (fun q => q ∈ ps) = true)
@@ -299,7 +292,7 @@ private theorem gkL_tag_eq_twF4_or_twF4der_of_markTag_not_mem {lab : LargeEvenLa
         simp only [markTag]
         first | (split_ifs <;> simp [searchTags]) | simp [searchTags]))
 
-private theorem gkL_labOrd_twF4_eq {lab : LargeEvenLabel} (h : lab.tag = .twF4) :
+public theorem gkL_labOrd_twF4_eq {lab : LargeEvenLabel} (h : lab.tag = .twF4) :
     labOrd lab = CFSG.Open.ordTwistedF4 (2 ^ lab.n) := by
   obtain ⟨t, l, n⟩ := lab
   subst h
@@ -334,40 +327,6 @@ private theorem gkL_labOrd_ne_of_source {M : ℕ} (hM : M ≠ 0) {ps : List ℕ}
     · exact gkL_labOrd_twF4_ne hl h h36
     · rw [gkL_labOrd_twF4der_eq h]; exact htits
 
-private theorem gkL_center_eq_bot_of_simple_nonabelian_lem {H : Type*} [Group H] [IsSimpleGroup H]
-    (hna : ∃ a b : H, a * b ≠ b * a) : Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm)
-
-private theorem gkL_centerQuot_nonabelian' {H : Type*} [Group H] [IsSimpleGroup H]
-    (hna : ∃ a b : H, a * b ≠ b * a) :
-    ∃ a b : H ⧸ Subgroup.center H, a * b ≠ b * a :=
-  nonabelian_of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq (gkL_center_eq_bot_of_simple_nonabelian_lem hna)).trans
-      QuotientGroup.quotientBot).symm hna
-
-private theorem gkL_sz_nonabelian'
-    {a : ℕ} (ha : 1 ≤ a)
-    (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ∃ x y : LargeEvenCenterQuot (LargeEvenSzGroup a K), x * y ≠ y * x := by
-  have hsimple := CFSG.LieType.Ree.suzuki_simple (a := a) (K := K) ha hK
-  have hperfect := CFSG.LieType.Ree.suzuki_perfect (a := a) (K := K) ha hK
-  have hna : ∃ g h : suzukiGroup a K, g * h ≠ h * g := by
-    by_contra h
-    push Not at h
-    have : Nontrivial (suzukiGroup a K) := hsimple.2.1
-    have : Group.IsPerfect (suzukiGroup a K) := hperfect.2
-    have : IsMulCommutative (suzukiGroup a K) := ⟨Std.Commutative.mk h⟩
-    exact not_subsingleton (suzukiGroup a K) Group.IsPerfect.subsingleton_of_isMulCommutative
-  have : IsSimpleGroup (suzukiGroup a K) := hsimple.2.2
-  have hq : ∃ x y : LargeEvenCenterQuot (suzukiGroup a K), x * y ≠ y * x :=
-    gkL_centerQuot_nonabelian' hna
-  obtain ⟨e⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
-  exact nonabelian_of_mulEquiv e.symm hq
-
 private theorem gkL_g2der_nonabelian'
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2) :
     ∃ x y : LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true), x * y ≠ y * x := by
@@ -398,8 +357,8 @@ private theorem gkL_g2der_nonabelian'
         Group.is_simple_iff_prime_card.mp hsimple
       rw [hcard] at hp
       norm_num at hp
-    exact gkL_centerQuot_nonabelian' hneq
-  exact nonabelian_of_mulEquiv e₁.symm hna
+    exact labelRigid_centerQuot_nonabelian hneq
+  exact exists_noncomm_of_mulEquiv' e₁.symm hna
 
 private theorem gkL_rawDatum_imp'
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
@@ -503,7 +462,7 @@ private theorem gkL_rawDatum_imp'
     refine recipeSuzuki_imp (fun K _ _ hK I F hq => hQQ' _ I F hq ?_) h
     refine Or.inr (Or.inr (Or.inr ⟨rfl, rfl, ?_⟩))
     have hSz := suzukiModel_largeEvenSz (a := (n - 1) / 2) (by omega) K hK
-      (gkL_sz_nonabelian' (a := (n - 1) / 2) (by omega) K hK)
+      (labelRigid_sz_nonabelian (a := (n - 1) / 2) (by omega) K hK)
     rwa [← hn'] at hSz
   case twF4 =>
     obtain ⟨-, ⟨k, hk⟩, hn3⟩ := hl

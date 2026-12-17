@@ -11,9 +11,6 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_of_le {p : ℕ} {E Q : Subgroup G} (hE : IsElemAbelian p E)
-    (hQE : Q ≤ E) : IsElemAbelian p Q := CFSG.Open.IsElemAbelian.mono hE hQE
-
 theorem exists_elemAbelian_subgroup_card_pow {p k m : ℕ} (hp : p.Prime) [Finite G]
     {E : Subgroup G} (hE : IsElemAbelian p E) (hm : m ≤ k) (hcard : Nat.card E = p ^ k) :
     ∃ Q ≤ E, IsElemAbelian p Q ∧ Nat.card Q = p ^ m := by
@@ -23,7 +20,7 @@ theorem exists_elemAbelian_subgroup_card_pow {p k m : ℕ} (hp : p.Prime) [Finit
   have hle : K.map E.subtype ≤ E := fun x hx => by
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  refine ⟨K.map E.subtype, hle, isElemAbelian_of_le hE hle, ?_⟩
+  refine ⟨K.map E.subtype, hle, IsElemAbelian.mono hE hle, ?_⟩
   rw [Subgroup.card_map_of_injective Subtype.val_injective, hK]
 
 theorem le_pRank_of_elemAbelian_card_pow {p k m : ℕ} (hp : p.Prime) [Finite G] {H E : Subgroup G}

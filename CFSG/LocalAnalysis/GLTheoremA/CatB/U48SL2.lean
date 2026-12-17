@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Blocks
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census4ProofCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem isSimpleGroup_su2 : IsSimpleGroup (Su K 2 3 2) := by
   have hF : Nat.card (CFSG.LieType.Steinberg.fixedSubfield K 2 3) = 2 ^ 3 :=
     CFSG.LieType.Steinberg.card_fixedSubfield card_K
   have hs : IsSimpleGroup (SpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield K 2 3)) :=
-    CFSG.RankThree.PartTwo.Sec21.Item228Census4Proof.isSimpleGroup_SL_two_of_charTwo
+    isSimpleGroup_SL_two_of_charTwo
       (by rw [hF]; norm_num)
   have := hs
   have : IsSimpleGroup (StatedSU 2 (2 ^ 3) K) := e.symm.isSimpleGroup

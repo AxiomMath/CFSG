@@ -13,6 +13,10 @@ import CFSG.FeitThompson.OddOrder.PConfigChiefFactorLinearModel
 import CFSG.FeitThompson.Local.TypeIIHallCoreElementaryAbelian
 import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -30,9 +34,6 @@ open CFSG.FeitThompson.ChiefFactorLinearAction
 open scoped commutatorElement
 
 universe u
-
-theorem prep06_hallCoreIn_eq_hallCoreOf {G : Type*} [Group G] (M : Subgroup G) :
-    (Prep06.hallCoreIn M : Subgroup G) = hallCoreOf M := (rfl)
 
 theorem isMulCommutative_quotient_of_commutator_le' {X : Type*} [Group X] {C : Subgroup X}
     (hC : C.Normal) (hle : _root_.commutator X ≤ C) :
@@ -66,7 +67,7 @@ theorem factorLinearAut_eq_abelianizationLinearAut {L : Type*} [Group L] {Hm H�
     factorLinearAut p Hm H₀ (factorAbelianizationMulEquiv h) (u : L)
       = abelianizationLinearAut p (conjOnNormalized Hm hEN) u := by
   refine LinearEquiv.toLinearMap_injective (LinearMap.ext fun v => ?_)
-  obtain ⟨x, rfl⟩ := exists_ofMul_abelianizationOf v
+  obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
   have h1 := factorLinearAut_apply p (factorAbelianizationMulEquiv h) (u : L)
     (QuotientGroup.mk x)
   rw [factorAbelianizationMulEquiv_mk] at h1
@@ -171,7 +172,7 @@ theorem commutator_hallCoreOf_eq_bot {G : Type u} [Group G] [Finite G]
   have hcardHm : Nat.card ↥(hallCore ↥M) = Nat.card ↥W₂ ^ a := by
     rw [← hHsub, natCard_subgroupOf hHle, hacard]
   have hH₀m : H₀.subgroupOf M = ⁅hallCore ↥M, hallCore ↥M⁆ := by
-    rw [hH₀eq, ← hHsub, commutator_subgroupOf hHle hHle]
+    rw [hH₀eq, ← hHsub, rcs_commutator_subgroupOf hHle hHle]
   have hH₀mm : (H₀.subgroupOf M).subgroupOf (hallCore ↥M)
       = _root_.commutator ↥(hallCore ↥M) := by
     rw [hH₀m, ← Subgroup.map_subtype_commutator, Subgroup.subgroupOf,
@@ -186,7 +187,7 @@ theorem commutator_hallCoreOf_eq_bot {G : Type u} [Group G] [Finite G]
     simpa [SubmonoidClass.coe_pow] using h
   have hzero : ∀ y : Additive (Group.Abelianization ↥(hallCore ↥M)), Nat.card ↥W₂ • y = 0 := by
     intro y
-    obtain ⟨x, rfl⟩ := exists_ofMul_abelianizationOf y
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of y
     change Additive.ofMul ((Group.Abelianization.of x) ^ Nat.card ↥W₂) = 0
     rw [← map_pow,
       show Group.Abelianization.of (x ^ Nat.card ↥W₂) = 1 from by

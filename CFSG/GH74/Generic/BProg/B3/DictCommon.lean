@@ -85,7 +85,7 @@ theorem le_iSup_conj_of_quasisimple {L B : Subgroup G} (hL : IsQuasisimple ↥L)
     have h1 := hRinv (g : G) g.2 (Subgroup.mem_map_of_mem _ hn')
     show (g : G) * (n : G) * (g : G)⁻¹ ∈ R
     simpa [MulAut.conj_apply] using h1
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hL hN with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hL hN with htop | hcen
   · intro l hl
     have : (⟨l, hl⟩ : ↥L) ∈ R.subgroupOf L := by rw [htop]; trivial
     exact this

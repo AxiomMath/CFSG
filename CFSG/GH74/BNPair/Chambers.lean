@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.BNPair.Parabolic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

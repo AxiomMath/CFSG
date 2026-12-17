@@ -13,9 +13,6 @@ variable {G : Type*} [Group G]
 
 section SubgroupOf
 
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    (K : Subgroup G) : IsElemAbelian p (E.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hE K
-
 variable [Finite G]
 
 theorem two_le_pRank_subgroupOf {X K : Subgroup G} (hXK : X ≤ K) (h : 2 ≤ CFSG.Open.pRank 2 X) :
@@ -27,7 +24,7 @@ theorem two_le_pRank_subgroupOf {X K : Subgroup G} (hXK : X ≤ K) (h : 2 ≤ CF
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
   have hle : E.subgroupOf K ≤ X.subgroupOf K := fun x hx =>
     Subgroup.mem_subgroupOf.2 (hEX (Subgroup.mem_subgroupOf.1 hx))
-  have := CFSG.SectionRank.le_pRank one_lt_two hle (isElemAbelian_subgroupOf hE K) hcard'
+  have := CFSG.SectionRank.le_pRank one_lt_two hle (IsElemAbelian.subgroupOf hE K) hcard'
   omega
 
 omit [Finite G] in
@@ -41,11 +38,11 @@ theorem coe_conj_inf_ne_bot {K : Subgroup G} {X Y : Subgroup G} (k : ↥K)
   rw [Subgroup.mem_bot]
   apply Subtype.ext
   have h1 := Subgroup.mem_inf.1 hy
-  have hyX : k * y * k⁻¹ ∈ (X ⊓ K).subgroupOf K := mem_conjugate_iff.1 h1.1
+  have hyX : k * y * k⁻¹ ∈ (X ⊓ K).subgroupOf K := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 h1.1
   have hyX' : (k : G) * y * (k : G)⁻¹ ∈ X :=
     (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hyX)).1
   have hyY' : (y : G) ∈ Y := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 h1.2)).1
-  have hm : (y : G) ∈ conjugate X (k : G) ⊓ Y := ⟨mem_conjugate_iff.2 hyX', hyY'⟩
+  have hm : (y : G) ∈ conjugate X (k : G) ⊓ Y := ⟨GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 hyX', hyY'⟩
   rw [hbot, Subgroup.mem_bot] at hm
   exact hm
 
@@ -145,7 +142,7 @@ theorem Hyp.restrict (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂ = ⊥) (K : 
         have := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hinv)).1
         simpa using this
       have hA₂ : (s : G)⁻¹ * (x₀' : G) * (s : G) ∈ A₂ := by
-        have := conj_mem_conjugate (Subgroup.mem_inf.1 hx₀).1 (s : G)
+        have := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_inf.1 hx₀).1 (s : G)
         rwa [hs1] at this
       have hmem : (s : G)⁻¹ * (x₀' : G) * (s : G) ∈ A₁ ⊓ A₂ := ⟨hA₁, hA₂⟩
       rw [hdisj, Subgroup.mem_bot] at hmem
@@ -184,7 +181,7 @@ theorem Hyp.restrict (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A₂ = ⊥) (K : 
         have := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hinv)).1
         simpa using this
       have hA₁ : (s : G)⁻¹ * (x₀' : G) * (s : G) ∈ A₁ := by
-        have := conj_mem_conjugate (Subgroup.mem_inf.1 hx₀).1 (s : G)
+        have := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_inf.1 hx₀).1 (s : G)
         rwa [hs2] at this
       have hmem : (s : G)⁻¹ * (x₀' : G) * (s : G) ∈ A₁ ⊓ A₂ := ⟨hA₁, hA₂⟩
       rw [hdisj, Subgroup.mem_bot] at hmem

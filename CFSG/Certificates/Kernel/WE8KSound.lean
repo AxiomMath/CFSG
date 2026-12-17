@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.WE8K.Tab
 public import CFSG.RankThree.Chevalley.SteinbergBIWE8Orbit
 public import CFSG.RankThree.Chevalley.SteinbergBIWE8Enum
 public import CFSG.Certificates.Kernel.Fi22LH.Lanes
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -229,9 +234,6 @@ theorem code_lt (w : W8) : ∀ c ∈ code w, c < 256 := by
 theorem keyI_code_inj {a b : W8} (h : keyI (code a) = keyI (code b)) : a = b :=
   code_injective (keyI_inj _ _ (by rw [length_code, length_code]) (code_lt a) (code_lt b) h)
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem walkK_keyI {P N D M : ℕ} (h : ConjOK P N D M) : ∀ (w : List ℕ), lt8K w = true →
     ∀ v : W8, ∃ g : W8, walkK P N D M w (keyI (code v)) = keyI (code (g * v * g⁻¹))
   | [], _, v => ⟨1, by
@@ -247,34 +249,20 @@ theorem walkK_keyI {P N D M : ℕ} (h : ConjOK P N D M) : ∀ (w : List ℕ), lt
     obtain ⟨g, hg⟩ := walkK_keyI h w hw (simple .E8 ⟨j, hj8⟩ * v * simple .E8 ⟨j, hj8⟩)
     refine ⟨g * simple .E8 ⟨j, hj8⟩, ?_⟩
     change strictN (conjK P N D M j (keyI (code v))) (walkK P N D M w) = _
-    rw [strictN_eq, h j hj8, code_conj' hj8, hg, mul_inv_rev,
+    rw [KS.Ord.strictN_eqO, h j hj8, code_conj' hj8, hg, mul_inv_rev,
       (coxeterSystem .E8).inv_simple]
     congr 2
     group
 
-theorem recAnd_spec (g : ℕ → Bool) : ∀ n, Nat.rec (motive := fun _ => Bool) true
-    (fun k ih => bAnd(g k, ih)) n = true → ∀ k < n, g k = true
-  | 0, _, k, hk => absurd hk (Nat.not_lt_zero _)
-  | n + 1, h, k, hk => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true (fun k ih => bAnd(g k, ih)) n) (g n) = true at h
-    cases hg : g n
-    · rw [hg] at h
-      exact Bool.noConfusion h
-    · rw [hg] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-      · exact recAnd_spec g n h k hk
-      · exact hg
-
-theorem all8_spec {f : ℕ → Bool} (h : all8 f = true) : ∀ k < 8, f k = true := recAnd_spec f 8 h
+theorem all8_spec {f : ℕ → Bool} (h : all8 f = true) : ∀ k < 8, f k = true := recAnd f 8 h
 
 theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true) (hm : m ≤ 64 * hi) :
     ∀ i < m, f i = true := by
   intro i him
-  have h1 := recAnd_spec (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
     bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h 6) l), ih2)) 64) hi h
     (i / 64) (by omega)
-  have h2 := recAnd_spec (fun l => (fun i => bIf(Nat.blt i m, f i, true))
+  have h2 := recAnd (fun l => (fun i => bIf(Nat.blt i m, f i, true))
     (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64) (Nat.mod_lt _ (by omega))
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
     change (i / 64) <<< 6 + i % 64 = i
@@ -359,12 +347,6 @@ theorem startsOK_spec {S : List ℕ} (h : startsOK S = true) :
   simp only [e]
   rfl
 
-theorem bAnd_spec {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact Bool.noConfusion h
-  · exact ⟨rfl, h⟩
-
 theorem nthN_eq : ∀ (ls : List ℕ) (k : ℕ), nthN ls k = ls.getD k 0
   | [], _ => by simp [nthN]
   | _ :: _, 0 => rfl
@@ -395,7 +377,7 @@ theorem rt_spec {T M : ℕ} (h : rtOK T M = true) {a : ℕ} (ha : a < 240) {i : 
   have h1 := allBelow_spec h (by norm_num) a ha
   unfold rtF at h1
   beta_reduce at h1
-  have h2 := (bAnd_spec (all8_spec h1 i hi)).1
+  have h2 := (KS.SporSch.Pf.band_t (all8_spec h1 i hi)).1
   rw [← nthN_eq]
   exact Nat.eq_of_beq_eq_true h2
 
@@ -413,7 +395,7 @@ theorem negP_spec {T P N D M : ℕ} (h : tabOK T P N D M = true) {a : ℕ} (ha :
   obtain ⟨⟨⟨⟨hrt, -⟩, -⟩, hN⟩, -⟩ := h
   have h1 := allBelow_spec hN (by norm_num) a ha
   beta_reduce at h1
-  obtain ⟨hb, hk⟩ := bAnd_spec h1
+  obtain ⟨hb, hk⟩ := KS.SporSch.Pf.band_t h1
   have hb' : byteAt N a < 240 := Nat.blt_eq.mp hb
   rw [negT_getD ha]
   have e : vneg (rootsL.getD a []) = rootsL.getD (byteAt N a) [] := by
@@ -539,14 +521,14 @@ theorem permP_spec {T P N D M : ℕ} (h : tabOK T P N D M = true) {j a : ℕ} (h
   subst hM'
   have h1 := allBelow_spec (allBelow_spec hP (by norm_num) j hj) (by norm_num) a ha
   beta_reduce at h1
-  obtain ⟨hb, hk⟩ := bAnd_spec h1
+  obtain ⟨hb, hk⟩ := KS.SporSch.Pf.band_t h1
   set b := byteAt P (Nat.add (Nat.mul (nat_lit 240) j) a)
   have hb' : b < 240 := Nat.blt_eq.mp hb
   refine ⟨hb', ?_⟩
   have hr := allBelow_spec hrt (by norm_num) a ha
   unfold rtF at hr
   beta_reduce at hr
-  have hpj := (bAnd_spec (bAnd_spec (all8_spec hr j hj)).2).2
+  have hpj := (KS.SporSch.Pf.band_t (KS.SporSch.Pf.band_t (all8_spec hr j hj)).2).2
   have hpj' : pT T a j + 16 + ∑ k ∈ Finset.range 8, adjB adjC j k * dgT T a k =
       2 * dgT T a j + 8 * ∑ k ∈ Finset.range 8, adjB adjC j k + 2 := by
     have := Nat.eq_of_beq_eq_true hpj
@@ -705,17 +687,14 @@ theorem rtF_spec {T M : ℕ} (h : rtOK T M = true) {a : ℕ} (ha : a < 240) {i :
   have h1 := allBelow_spec h (by norm_num) a ha
   unfold rtF at h1
   beta_reduce at h1
-  obtain ⟨h2, h3⟩ := bAnd_spec (all8_spec h1 i hi)
-  obtain ⟨h4, h5⟩ := bAnd_spec h3
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t (all8_spec h1 i hi)
+  obtain ⟨h4, h5⟩ := KS.SporSch.Pf.band_t h3
   refine ⟨?_, Nat.le_of_ble_eq_true h4, ?_⟩
   · rw [← nthN_eq]
     exact Nat.eq_of_beq_eq_true h2
   · have e := Nat.eq_of_beq_eq_true h5
     rw [sum8_eq, sum8_eq] at e
     exact e
-
-theorem getD_ofFn8' (f : Fin 8 → ℤ) {i : ℕ} (hi : i < 8) : (List.ofFn f).getD i 0 = f ⟨i, hi⟩ :=
-  getD_ofFn8 f ⟨i, hi⟩
 
 theorem pair_root {T M : ℕ} (hrt : rtOK T M = true) (hM : M = adjC) {b : ℕ} (hb : b < 240) {i : ℕ}
     (hi : i < 8) : pair i (rootsL.getD b []) = (pT T b i : ℤ) - 2 := by
@@ -819,7 +798,7 @@ theorem tabD_cellG {T a : ℕ} {C : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
   have h1 := allBelow_spec hrow (by norm_num) b hb
   beta_reduce at h1
   rw [hip] at h1
-  exact ⟨Nat.blt_eq.mp (bAnd_spec h1).1, (bAnd_spec h1).2⟩
+  exact ⟨Nat.blt_eq.mp (KS.SporSch.Pf.band_t h1).1, (KS.SporSch.Pf.band_t h1).2⟩
 
 theorem tabD_cell {T D a : ℕ} (hrow : tabDRow T D a = true) {b : ℕ} (hb : b < 240)
     (hip : ipIs T a b (nat_lit 0) (nat_lit 1) = true) :
@@ -883,7 +862,7 @@ theorem conjK_keyI {T P N D M : ℕ} (h : tabOK T P N D M = true) {j : ℕ} (hj 
   change strictN (byteAt (keyI (code w)) j) (fun cj => Nat.rec (motive := fun _ => ℕ) 0
     (fun i acc => Nat.lor (Nat.shiftLeft (colK P N D M j cj (keyI (code w)) i)
       (Nat.shiftLeft i 3)) acc) 8) = _
-  rw [strictN_eq, (byteRec_eq _ (fun i => colK_lt P N D M j _ (keyI (code w)) i) 8).1, conjI,
+  rw [KS.Ord.strictN_eqO, (byteRec_eq _ (fun i => colK_lt P N D M j _ (keyI (code w)) i) 8).1, conjI,
     keyI_ofFn_sum 8 (fun i => if i = j then negT.getD ((permT.getD j #[]).getD ((code w).getD j 0) 0) 0
       else if cart j i = -1 then
         (permT.getD j #[]).getD ((addT.getD ((code w).getD i 0) #[]).getD ((code w).getD j 0) 0) 0
@@ -916,7 +895,7 @@ theorem conjK_keyI {T P N D M : ℕ} (h : tabOK T P N D M = true) {j : ℕ} (hj 
         have hc1 := col_code w ⟨j, hj⟩
         change rootsL.getD ((code w).getD i 0) [] = _ at hc0
         change rootsL.getD ((code w).getD j 0) [] = _ at hc1
-        rw [hc0, hc1, ip_toL, iform_smul, iform_eb, cartan_symm, ← e]
+        rw [hc0, hc1, ip_toL, iform_smul, iform_eb, StandardType.TableBExc.Three.cartan_symm_E8, ← e]
       obtain ⟨hd, hd'⟩ := addP_spec h hli hlj hip
       rw [hd']
       rw [hd'] at hd
@@ -984,7 +963,7 @@ theorem foldBits_add (g : ℕ → ℕ) : ∀ (d x base acc : ℕ), x < 2 ^ 2 ^ d
         rw [Nat.shiftRight_eq_div_pow, Nat.div_lt_iff_lt_mul (by positivity), ← pow_add,
           ← two_mul, ← pow_succ']
         exact hx
-      rw [strictN_eq, foldBits_add g d _ _ _ hhi, foldBits_add g d _ _ _ hlo, pow_succ, mul_two,
+      rw [KS.Ord.strictN_eqO, foldBits_add g d _ _ _ hhi, foldBits_add g d _ _ _ hlo, pow_succ, mul_two,
         Finset.sum_range_add, Nat.add_eq]
       have e1 : ∀ i ∈ Finset.range (2 ^ d), (if (x % 2 ^ 2 ^ d).testBit i then g (base + i) else 0) =
           if x.testBit i then g (base + i) else 0 := fun i hi => by
@@ -1002,11 +981,6 @@ theorem foldBits_add (g : ℕ → ℕ) : ∀ (d x base acc : ℕ), x < 2 ^ 2 ^ d
       subst hx0'
       simp
 
-theorem land_mask64_lt (y : ℕ) : Nat.land y (nat_lit 0xFFFFFFFFFFFFFFFF) < 2 ^ 64 := by
-  change y &&& (2 ^ 64 - 1) < _
-  rw [Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by positivity)
-
 theorem segK_xor_and (X R S n : ℕ) (hS : S < 2 ^ 64) :
     segK (Nat.xor (Nat.land X R) S) n = Nat.land (segK X n) (segK R n) := by
   apply Nat.eq_of_testBit_eq
@@ -1023,13 +997,6 @@ theorem segK_cutK (X R n : ℕ) : segK (cutK X R) n = Nat.land (segK X n) (segK 
 
 open CFSG.KS.Fi22LH (lanes lanes_succ lanes_lt lanes_split lanes_trunc pair_bits pair_mask
   pair_addShift lanes_mul_ones psum psum_le)
-
-theorem sum_pairs8 (f : ℕ → ℕ) : ∀ n,
-    ∑ j ∈ Finset.range n, (f (2 * j) + f (2 * j + 1)) = ∑ j ∈ Finset.range (2 * n), f j
-  | 0 => by simp
-  | n + 1 => by
-    rw [Finset.sum_range_succ, sum_pairs8 f n, show 2 * (n + 1) = 2 * n + 1 + 1 by ring,
-      Finset.sum_range_succ, Finset.sum_range_succ, Nat.add_assoc]
 
 theorem psum_eq8 (f : ℕ → ℕ) (j : ℕ) : ∀ m, m ≤ j + 1 →
     psum f m j = ∑ t ∈ Finset.range m, f (j - t)
@@ -1084,11 +1051,11 @@ theorem pop240_gen {x m1 m2 m4 o : ℕ} (hx : x < 2 ^ 240)
       Nat.lt_of_le_of_lt (psum_le hg3 30 i) (by norm_num), psum_eq8 g3 29 30 le_rfl]
   rw [Finset.sum_range_reflect g3 30]
   simp only [hg3d, hg2d, hg1d]
-  rw [sum_pairs8 (fun j => g2 j) 30]
+  rw [sum_pairs (fun j => g2 j) 30]
   simp only [hg2d]
-  rw [sum_pairs8 (fun j => g1 j) 60]
+  rw [sum_pairs (fun j => g1 j) 60]
   simp only [hg1d]
-  rw [sum_pairs8 (fun j => (x.testBit j).toNat) 120]
+  rw [sum_pairs (fun j => (x.testBit j).toNat) 120]
 
 theorem pop240_eq {x : ℕ} (hx : x < 2 ^ 240) :
     pop240 x = ∑ i ∈ Finset.range 240, (x.testBit i).toNat :=
@@ -1427,7 +1394,7 @@ theorem listRec_and_spec {α : Type} (G : α → ℕ → Bool) : ∀ (L : List �
     ∀ i (hi : i < L.length), G L[i] (k + i) = true
   | [], _, _, i, hi => absurd hi (by simp)
   | Q :: L, k, h, i, hi => by
-    have h' := bAnd_spec (b := List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
+    have h' := KS.SporSch.Pf.band_t (b := List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
       (fun Q _ ih n => bAnd(G Q n, ih (Nat.succ n))) L (Nat.succ k)) h
     rcases i with _ | i
     · exact h'.1
@@ -1443,9 +1410,6 @@ theorem lenK_eq : ∀ L : List ℕ, lenK L = L.length
 
 theorem cart_off : ∀ j < 8, ∀ k < 8, j ≠ k → cart j k = 0 ∨ cart j k = -1 := by
   decide +kernel
-
-theorem nland_testBit (x y q : ℕ) : (Nat.land x y).testBit q = (x.testBit q && y.testBit q) :=
-  Nat.testBit_and x y q
 
 theorem ones240_bits (a : ℕ) : ones240.testBit a = decide (a < 240) := by
   change ((1 <<< 240) - 1).testBit a = _
@@ -1534,7 +1498,7 @@ theorem qOK_facts {sgn : ℤ} {T P N D M : ℕ} {Qs : List ℕ} {X : ℕ} (ht : 
       · exact absurd (Nat.le_of_ble_eq_true h) (by omega)
     rw [hble]
     change (Nat.land _ _).testBit a = _
-    rw [nland_testBit]
+    rw [tb_land]
     have hpb := (rtF_spec hrt hb (i := n') h2).2.1
     by_cases ha : a < 240
     · unfold rowC

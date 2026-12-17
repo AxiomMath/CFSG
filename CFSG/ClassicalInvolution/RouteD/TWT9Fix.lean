@@ -50,6 +50,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -193,7 +194,7 @@ theorem pattern_td4 (c : TCtx p f .POmegaMinus 4 Ω K z) {β : Subgroup G} {t : 
       simp [map_mul, map_inv]
     rw [hu1, ← hαθ, hαs]
   have hn2z : J₁ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hJ₁Ω c.hz.mem (commutes_symm hKJ₁)
+    mem_centralizingMembers_of_commutes hJ₁Ω c.hz.mem (Commutes.symm hKJ₁)
   have hr0 : rankOne (minusDatum 4 hirr).rootGroup (⟨0, by norm_num⟩ : Fin (4 - 1)) =
       rootSL2 (minusFrame 4 (minusCoeffs p f).1 (minusCoeffs p f).2).toHypFrame 0 1 (by omega)
         (by omega) (by omega) true false :=
@@ -208,7 +209,7 @@ theorem pattern_td4 (c : TCtx p f .POmegaMinus 4 Ω K z) {β : Subgroup G} {t : 
       rw [hyz] at this
       rw [this]
       exact ⟨j ⟨0, by norm_num⟩, mem_centralizingMembers_of_commutes (hjΩ _ (by simp)) c.hz.mem
-        (commutes_symm (hjK _)), rfl⟩
+        (Commutes.symm (hjK _)), rfl⟩
     have heq : conjSub (y' : G) (j ⟨0, by norm_num⟩) = J₁ := by
       refine c.eq_of_locImg_eq hmemy hn2z ?_
       rw [locImg_conjSub_layer (j ⟨0, by norm_num⟩) y', hjimg ⟨0, by norm_num⟩, hn2, hlocmk, hr0]

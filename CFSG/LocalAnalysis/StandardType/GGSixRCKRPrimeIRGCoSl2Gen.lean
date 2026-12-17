@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionExceptional
 public import CFSG.ClassicalInvolution.ModelFacts.Families
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinModel
 public import CFSG.LieType.Steinberg.OfCartan
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -30,7 +31,7 @@ private theorem irgC1_good
   have hlong : GGLongRoot (SpecialLinear.rootDatum 1 (GaloisField 2 g)) β :=
     ggLongRoot_of_symmetric
       (CFSG.ClassicalInvolution.ModelFacts.isIrreducible_A (by norm_num : 0 < 1))
-      (fun i j => CFSG.ClassicalInvolution.ModelFacts.cartanA_symm 1 i j) rfl hroot
+      (fun i j => cartanA_symm 1 i j) rfl hroot
   exact ⟨hroot, Or.inl hlong⟩
 
 theorem irg_isoCompat_of_sl2

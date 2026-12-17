@@ -6,6 +6,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,21 +14,11 @@ namespace CFSG.KC.P0Orb
 
 open MonsterB.P0Rank CFSG.Monster.B.TwoA.Sp8.P0Rank
 
-theorem ite_xor_bool (a b : Bool) (c : ℕ) :
-    (if (a ^^ b) = true then c else 0) = (if a = true then c else 0) ^^^ (if b = true then c else 0) := by
-  cases a <;> cases b <;> simp
-
 def p0bXS (n : ℕ) (f : ℕ → ℕ) : ℕ := (List.range n).foldr (fun k a => f k ^^^ a) 0
-
-theorem p0bXS_foldr (f : ℕ → ℕ) : ∀ (l : List ℕ) (s : ℕ),
-    l.foldr (fun k a => f k ^^^ a) s = l.foldr (fun k a => f k ^^^ a) 0 ^^^ s
-  | [], s => by simp
-  | a :: l, s => by
-    rw [List.foldr_cons, List.foldr_cons, p0bXS_foldr f l s, Nat.xor_assoc]
 
 theorem p0bXS_succ (n : ℕ) (f : ℕ → ℕ) : p0bXS (n + 1) f = p0bXS n f ^^^ f n := by
   unfold p0bXS
-  rw [List.range_succ, List.foldr_append, p0bXS_foldr]
+  rw [List.range_succ, List.foldr_append, foldr_xor_init]
   simp
 
 theorem p0bXS_succ' (f : ℕ → ℕ) : ∀ n, p0bXS (n + 1) f = f 0 ^^^ p0bXS n (fun k => f (k + 1))

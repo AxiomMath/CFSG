@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAE6
 public import CFSG.ClassicalInvolution.Q3.Q3WAFive
 public import CFSG.ClassicalInvolution.Q3.Q3WARow
 public import CFSG.ClassicalInvolution.Q3.Q3WExc
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -20,11 +22,11 @@ theorem oddLieType_of_model3 {G : Type} [Group G] [IsSimpleGroup G]
     (hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible t n 3 1)
     (hmodel : CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) t n 3 1) :
     CFSG.Blueprint.OddLieType G := by
-  have hZ : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   let e : G ⧸ Subgroup.center G ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact ⟨t, n, 3, 1, Nat.prime_three, by norm_num, hadm,
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel⟩
+    Blueprint.LieModel.of_mulEquiv e hmodel⟩
 
 section Chain
 

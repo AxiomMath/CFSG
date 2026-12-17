@@ -11,6 +11,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -21,20 +26,8 @@ open CFSG.Sporadic.Fi23 CFSG.Sporadic.Th CFSG.Blueprint.Fischer
 
 local notation "J22" => CFSG.Sporadic.Fi22.J
 
-theorem cen_iff {G : Type*} [Group G] {t u : G} (h : u ∈ Subgroup.centralizer ({t} : Set G)) :
-    u * t = t * u := Subgroup.mem_centralizer_singleton_iff.1 h
-
-theorem cen_iff' {G : Type*} [Group G] {t u : G} (h : u * t = t * u) :
-    u ∈ Subgroup.centralizer ({t} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 h
-
-theorem cen_mem_iff {G : Type*} [Group G] {t u : G} :
-    u ∈ Subgroup.centralizer ({t} : Set G) ↔ u * t = t * u :=
-  Subgroup.mem_centralizer_singleton_iff
-
 section Lift
 
-
-theorem mul_dCd_comm (y : Cd) : y * dCd = dCd * y := Subtype.ext (mem_Cd.1 y.2)
 
 theorem dCd_mul_self : dCd * dCd = 1 := by
   have h := pow_orderOf_eq_one dCd
@@ -50,7 +43,7 @@ theorem rho_eq_one_iff (c : Cd) : rho c = 1 ↔ c = 1 ∨ c = dCd := by
   have h : c ∈ rho.ker ↔ c ∈ Subgroup.zpowers dCd := by rw [ker_rho]
   rw [MonoidHom.mem_ker] at h
   rw [h]
-  exact ⟨fun hc => eq_one_or_eq_of_mem_zpowers dCd_mul_self hc, by
+  exact ⟨fun hc => mem_zpowers_involution dCd_mul_self hc, by
     rintro (rfl | rfl)
     · exact one_mem _
     · exact Subgroup.mem_zpowers _⟩
@@ -66,7 +59,7 @@ theorem comm_of_rho_conj {y c : Cd} (hy : y * y * y = 1) (h : rho (c * y * c⁻�
     have h3 : c * y * c⁻¹ = dCd * y := by
       calc c * y * c⁻¹ = (c * y * c⁻¹ * y⁻¹) * y := by group
         _ = dCd * y := by rw [h2]
-    exact dCd_ne_one (eq_one_of_conj_eq_mul (mul_dCd_comm y).symm dCd_mul_self hy h3)
+    exact dCd_ne_one (eq_one_of_conj_eq_mul (EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.dCd_comm y).symm dCd_mul_self hy h3)
 
 theorem map_centralizer_cd (y : Cd) :
     (Subgroup.centralizer ({y} : Set Cd)).map Cd.subtype =
@@ -75,21 +68,21 @@ theorem map_centralizer_cd (y : Cd) :
   rw [Subgroup.mem_map, Subgroup.mem_inf]
   constructor
   · rintro ⟨w, hw, rfl⟩
-    have h1 := cen_iff hw
+    have h1 := comm_of_mem_centralizer hw
     have h2 : ((w * y : Cd) : J) = ((y * w : Cd) : J) := by rw [h1]
     rw [Subgroup.coe_mul, Subgroup.coe_mul] at h2
-    exact ⟨cen_iff' h2, w.2⟩
+    exact ⟨mem_centralizer_singleton_of_comm h2, w.2⟩
   · rintro ⟨hz, hzC⟩
-    have h1 := cen_iff hz
+    have h1 := comm_of_mem_centralizer hz
     have h2 : (⟨z, hzC⟩ : Cd) * y = y * ⟨z, hzC⟩ := Subtype.ext h1
-    exact ⟨⟨z, hzC⟩, cen_iff' h2, rfl⟩
+    exact ⟨⟨z, hzC⟩, mem_centralizer_singleton_of_comm h2, rfl⟩
 
 theorem card_centralizer_lift {y : Cd} (hy : y * y * y = 1) {t : J22} (ht : pi22 t = rho y) :
     Nat.card ↥(Subgroup.centralizer ({y} : Set Cd)) =
       2 * Nat.card ↥(Subgroup.centralizer ({t} : Set J22)) := by
   set S : Subgroup Cd := Subgroup.centralizer ({y} : Set Cd) with hS
   let ψ : ↥S →* Equiv.Perm (Fin 3510) := rho.comp S.subtype
-  have hdS : dCd ∈ S := cen_iff' (mul_dCd_comm y).symm
+  have hdS : dCd ∈ S := mem_centralizer_singleton_of_comm (EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.dCd_comm y).symm
   have hker : ψ.ker = Subgroup.zpowers (⟨dCd, hdS⟩ : ↥S) := by
     ext c
     rw [MonoidHom.mem_ker, Subgroup.mem_zpowers_iff]
@@ -114,23 +107,23 @@ theorem card_centralizer_lift {y : Cd} (hy : y * y * y = 1) {t : J22} (ht : pi22
     constructor
     · rintro ⟨c, rfl⟩
       have hcy : (c : Cd) * y = y * c := by
-        have h := cen_iff c.2
+        have h := comm_of_mem_centralizer c.2
         exact h
       have hr : rho (c : Cd) ∈ pi22.range := by rw [← range_rho]; exact ⟨c, rfl⟩
       obtain ⟨u, hu⟩ := hr
-      refine ⟨u, cen_iff' ?_, hu⟩
+      refine ⟨u, mem_centralizer_singleton_of_comm ?_, hu⟩
       apply pi22_injective
       rw [map_mul, map_mul, hu, ht, ← map_mul, ← map_mul, hcy]
     · rintro ⟨u, hu, rfl⟩
       have hr : pi22 u ∈ rho.range := by rw [range_rho]; exact ⟨u, rfl⟩
       obtain ⟨c, hc⟩ := hr
       have hut : u * t = t * u := by
-        have h := cen_iff hu
+        have h := comm_of_mem_centralizer hu
         exact h
       have hcy : c * y = y * c := by
         refine comm_of_rho_conj hy ?_
         rw [map_mul, map_mul, map_inv, hc, ← ht, ← map_mul, hut, map_mul, mul_inv_cancel_right]
-      exact ⟨⟨c, cen_iff' hcy⟩, hc⟩
+      exact ⟨⟨c, mem_centralizer_singleton_of_comm hcy⟩, hc⟩
   have h1 : Nat.card ↥S = Nat.card ψ.range * Nat.card ψ.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv]
@@ -141,35 +134,6 @@ theorem card_centralizer_lift {y : Cd} (hy : y * y * y = 1) {t : J22} (ht : pi22
   invFun g := h * g * h⁻¹
   left_inv g := by group
   right_inv g := by group
-
-theorem conj_comm_iff {G : Type*} [Group G] (h a b : G) :
-    (h⁻¹ * a * h) * (h⁻¹ * b * h) = (h⁻¹ * b * h) * (h⁻¹ * a * h) ↔ a * b = b * a := by
-  have e1 : (h⁻¹ * a * h) * (h⁻¹ * b * h) = h⁻¹ * (a * b) * h := by group
-  have e2 : (h⁻¹ * b * h) * (h⁻¹ * a * h) = h⁻¹ * (b * a) * h := by group
-  rw [e1, e2]
-  constructor
-  · intro H
-    exact mul_left_cancel (mul_right_cancel H)
-  · intro H
-    rw [H]
-
-theorem conj_comm_iff' {G : Type*} [Group G] (h a b : G) :
-    (h * a * h⁻¹) * (h * b * h⁻¹) = (h * b * h⁻¹) * (h * a * h⁻¹) ↔ a * b = b * a := by
-  have e1 : (h * a * h⁻¹) * (h * b * h⁻¹) = h * (a * b) * h⁻¹ := by group
-  have e2 : (h * b * h⁻¹) * (h * a * h⁻¹) = h * (b * a) * h⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro H
-    exact mul_left_cancel (mul_right_cancel H)
-  · intro H
-    rw [H]
-
-theorem conj_eq_iff {G : Type*} [Group G] (h a b : G) : h * a * h⁻¹ = h * b * h⁻¹ ↔ a = b := by
-  constructor
-  · intro H
-    exact mul_left_cancel (mul_right_cancel H)
-  · intro H
-    rw [H]
 
 theorem rho_fix_iff (y : Cd) (u : Fin 3510) :
     rho y u = u ↔ (y : J) * ((ptE u : star) : J) = ((ptE u : star) : J) * (y : J) := by
@@ -240,7 +204,7 @@ theorem exists_lift_conj {x e : J} (he : e ∈ D23) (hx : orderOf x = 3) (hxe : 
   have hxx : x = h * x' * h⁻¹ := by rw [hx']; group
   have hx'd : x' * d = d * x' := by
     rw [hx', hd]
-    exact (conj_comm_iff h x e).2 hxe
+    exact (inv_conj_comm_iff h x e).2 hxe
   let y : Cd := ⟨x', mem_Cd.2 hx'd⟩
   have hyo : orderOf y = 3 := by
     rw [← orderOf_injective Cd.subtype Subtype.val_injective y]
@@ -257,8 +221,8 @@ theorem exists_lift_conj {x e : J} (he : e ∈ D23) (hx : orderOf x = 3) (hxe : 
     have e2 := cen_mem_iff (G := J) (t := e) (u := g)
     have e3 := cen_mem_iff (G := J) (t := x') (u := h⁻¹ * g * h)
     have e5 : (h⁻¹ * g * h) ∈ Cd ↔ (h⁻¹ * g * h) * d = d * (h⁻¹ * g * h) := mem_Cd
-    have f1 := conj_comm_iff h g x
-    have f2 := conj_comm_iff h g e
+    have f1 := inv_conj_comm_iff h g x
+    have f2 := inv_conj_comm_iff h g e
     rw [← hx'] at f1
     rw [← hd] at f2
     show (g ∈ Subgroup.centralizer ({x} : Set J) ⊓ Subgroup.centralizer ({e} : Set J)) ↔
@@ -271,8 +235,8 @@ theorem exists_lift_conj {x e : J} (he : e ∈ D23) (hx : orderOf x = 3) (hxe : 
         (h * z * h⁻¹) * x = x * (h * z * h⁻¹))
     have hconj : IsConj z (h * z * h⁻¹) := isConj_iff.2 ⟨h, rfl⟩
     have hee : e = h * d * h⁻¹ := hh.symm
-    have g1 := conj_comm_iff' h z d
-    have g2 := conj_comm_iff' h z x'
+    have g1 := Solomon.Coordinator.Fi24PumpProof.conj_comm_iff h z d
+    have g2 := Solomon.Coordinator.Fi24PumpProof.conj_comm_iff h z x'
     have g3 := conj_eq_iff h z d
     rw [← hee] at g1 g3
     rw [← hxx] at g2

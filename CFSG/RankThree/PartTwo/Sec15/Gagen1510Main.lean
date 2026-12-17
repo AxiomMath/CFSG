@@ -13,6 +13,9 @@ import CFSG.RankThree.PartTwo.KFacts.K71Lift
 import CFSG.RankThree.PartTwo.Sec18.SylowFiveCent
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -25,11 +28,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL)
 open CFSG.Assembly.RankThreeEven (projSL)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 private theorem kfacts_data {X : Type*} [Group X]
     (χ : X ≃* projectiveSL 3 (GaloisField 2 2)) :
@@ -66,26 +64,6 @@ private theorem le_map_conj_inv_of_le_normalizer {A B : Subgroup G} {x : G}
   exact Subgroup.map_mono hBA
 
 omit [Finite G] in
-private theorem conj_toMonoidHom_apply (x y : G) :
-    (MulAut.conj x).toMonoidHom y = x * y * x⁻¹ := rfl
-
-omit [Finite G] in
-private theorem map_conj_inv_map_conj (A : Subgroup G) (x : G) :
-    (A.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = A := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hy
-    have h : (MulAut.conj x).toMonoidHom ((MulAut.conj x⁻¹).toMonoidHom a) = a := by
-      rw [conj_toMonoidHom_apply, conj_toMonoidHom_apply]
-      group
-    rwa [h]
-  · intro hz
-    refine ⟨(MulAut.conj x⁻¹).toMonoidHom z, Subgroup.mem_map_of_mem _ hz, ?_⟩
-    rw [conj_toMonoidHom_apply, conj_toMonoidHom_apply]
-    group
-
-omit [Finite G] in
 private theorem commute_of_mem_map_conj_inv {A : Subgroup G} (hA : IsMulCommutative A)
     {x u v : G} (hu : u ∈ A.map (MulAut.conj x⁻¹).toMonoidHom)
     (hv : v ∈ A.map (MulAut.conj x⁻¹).toMonoidHom) : u * v = v * u := by
@@ -93,7 +71,7 @@ private theorem commute_of_mem_map_conj_inv {A : Subgroup G} (hA : IsMulCommutat
   obtain ⟨v', hv', rfl⟩ := Subgroup.mem_map.mp hv
   have hcomm : u' * v' = v' * u' :=
     congrArg Subtype.val (hA.is_comm.comm ⟨u', hu'⟩ ⟨v', hv'⟩)
-  rw [conj_toMonoidHom_apply, conj_toMonoidHom_apply]
+  rw [conj_hom_apply, conj_hom_apply]
   simp only [inv_inv]
   calc x⁻¹ * u' * x * (x⁻¹ * v' * x) = x⁻¹ * (u' * v') * x := by group
     _ = x⁻¹ * (v' * u') * x := by rw [hcomm]
@@ -105,7 +83,7 @@ private theorem thetaQuotMulAut_normalizerMonoidHom_eq_one {L : Subgroup G} {c :
     Sec4.thetaQuotMulAut ↥L (L.normalizerMonoidHom ⟨c, hcN⟩) = 1 := by
   have h1 : L.normalizerMonoidHom ⟨c, hcN⟩ = 1 := by
     ext ℓ
-    rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
     have hcomm : (ℓ : G) * c = c * (ℓ : G) :=
       Subgroup.mem_centralizer_singleton_iff.mp (hLc ℓ.2)
     rw [← hcomm]
@@ -143,7 +121,7 @@ private theorem mem_theta_of_fixes {L : Subgroup G} {e y : G}
       aschbacherSolvableCore 3 ↥L := QuotientGroup.eq_iff_div_mem.mp hfixq
   have hmem : e ^ k * y * (e ^ k)⁻¹ * y⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
     refine Subgroup.mem_map.mpr ⟨_, hdiv, ?_⟩
-    simp [Sec4.normalizerMonoidHom_apply_coe hqN, div_eq_mul_inv]
+    simp [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom hqN, div_eq_mul_inv]
   rw [show y * e ^ k * y⁻¹ * (e ^ k)⁻¹ = (e ^ k * y * (e ^ k)⁻¹ * y⁻¹)⁻¹ by group]
   exact (inSubgroup (aschbacherSolvableCore 3) L).inv_mem hmem
 
@@ -195,7 +173,7 @@ private theorem eq_sup_zpowers_of_card_nine {A B L : Subgroup G} {c b : G}
       le_inf (le_trans inf_le_right (Subgroup.zpowers_le.mpr hbL)) inf_le_left
     exact le_antisymm (hbot ▸ hle) bot_le
   have hcard : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers b : Subgroup G) = 9 := by
-    have h := Sec6.card_sup_mul_card_inf hcomm
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcomm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hc3, hbord] at h
     omega
   have hle : Subgroup.zpowers c ⊔ Subgroup.zpowers b ≤ B :=
@@ -333,10 +311,10 @@ private theorem singer_finish {A A' L : Subgroup G} {c b x e : G}
     Subgroup.zpowers_le.mpr (Sec6.normalizer_le_normalizer_theta L heN)
   obtain ⟨n, hnK, hncomm⟩ := exists_mul_conj_eq_of_coprime (p := 3)
     (K := inSubgroup (aschbacherSolvableCore 3) L) (Q := Subgroup.zpowers e)
-    (Proof1510Steps.not_three_dvd_card_theta L) hQ hQK (h := (y₀ : G)) (f := id)
+    (Sec11.not_three_dvd_card_inSubgroup_theta L) hQ hQK (h := (y₀ : G)) (f := id)
     (fun _ hq => hq) hf
   have hyL : n * (y₀ : G) ∈ L :=
-    L.mul_mem (Proof1510Steps.inSubgroup_theta_le L hnK) y₀.2
+    L.mul_mem (RonanStep131b.s1gen_theta_le L hnK) y₀.2
   have hye : e * (n * (y₀ : G)) = (n * (y₀ : G)) * e := by
     have h := hncomm e (Subgroup.mem_zpowers e)
     simp only [id] at h
@@ -432,7 +410,7 @@ theorem step1510PGLFuse_holds : Step1510PGLFuse := by
     set A' : Subgroup G := A.map (MulAut.conj x⁻¹).toMonoidHom with hA'def
     have hAxx : A'.map (MulAut.conj x).toMonoidHom = A := by
       rw [hA'def]
-      exact map_conj_inv_map_conj A x
+      exact map_conj_cancel A x
     have hne : A' ≠ A := by
       intro hEq
       apply hxA

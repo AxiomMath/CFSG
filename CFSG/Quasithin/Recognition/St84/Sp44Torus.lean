@@ -18,24 +18,19 @@ variable {G : Type} [Group G]
 
 namespace Sp44
 
-theorem le_normalizer_pCoreOf_of_le_normalizer {L P : Subgroup G}
-    (h : P ≤ Subgroup.normalizer (L : Set G)) :
-    P ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
-  h.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
-
 theorem inf_dsCentMod [Finite G] {L P S Q' : Subgroup G} (h : Sp44Side L P S Q') :
     dsCentMod P L (pCoreOf 2 L) ⊓ L = pCoreOf 2 L := by
-  have hPQ := le_normalizer_pCoreOf_of_le_normalizer h.norm
+  have hPQ := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.norm
   refine le_antisymm ?_ ?_
   · rintro x hx
     obtain ⟨hxC, hxL⟩ := Subgroup.mem_inf.mp hx
-    exact dsa6_K_inf h.quot inf_le_left hxL (dsa6_mem_K.mp hxC).2.2
+    exact dsa6_K_inf h.quot inf_le_left hxL (DSBS3.mem_centMod.mp hxC).2.2
   · exact le_inf (dsa6_le_K h.le ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans h.le) hPQ)
       (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
 
 theorem le_normalizer_dsCentMod [Finite G] {L P S Q' : Subgroup G} (h : Sp44Side L P S Q') :
     L ≤ Subgroup.normalizer (dsCentMod P L (pCoreOf 2 L) : Set G) := by
-  have hPQ := le_normalizer_pCoreOf_of_le_normalizer h.norm
+  have hPQ := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.norm
   intro l hl
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -74,7 +69,7 @@ theorem ne_dsCentMod [Finite G] {L P S Q' : Subgroup G} (h : Sp44Side L P S Q') 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 L with hQdef
   set C := dsCentMod P L Q with hCdef
-  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf_of_le_normalizer h.norm
+  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.norm
   obtain ⟨e⟩ := CFSG.Quasithin.S1421QA17.nonempty_mulEquiv_alt5_of_isL2Quot_two h.quot
   let ρ : ↥P →* MulAut (oTwoQuot ↥L) :=
     (CFSG.Quasithin.Stroth.oTwoQuotConj L).comp (Subgroup.inclusion h.norm)
@@ -95,7 +90,7 @@ theorem ne_dsCentMod [Finite G] {L P S Q' : Subgroup G} (h : Sp44Side L P S Q') 
     ext p
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     show CFSG.Quasithin.Stroth.oTwoQuotConj L ⟨(p : G), h.norm p.2⟩ = 1 ↔ (p : G) ∈ C
-    rw [CFSG.Quasithin.Stroth.oTwoQuotConj_eq_one_iff, dsa6_mem_K]
+    rw [CFSG.Quasithin.Stroth.oTwoQuotConj_eq_one_iff, DSBS3.mem_centMod]
     constructor
     · intro hh
       exact ⟨p.2, hPQ p.2, fun l hl => (hcomm_iff p l hl).mp (hh l hl)⟩
@@ -136,7 +131,7 @@ theorem sup_dsCentMod_eq [Finite G] {L P S Q' : Subgroup G} (h : Sp44Side L P S 
   have hnotle : ¬ C ≤ L := by
     intro hle
     exact hCne ((inf_eq_left.mpr hle).symm.trans (inf_dsCentMod h))
-  have h1 : C ⊔ L ≤ P := sup_le (fun x hx => (dsa6_mem_K.mp hx).1) h.le
+  have h1 : C ⊔ L ≤ P := sup_le (fun x hx => (DSBS3.mem_centMod.mp hx).1) h.le
   have h2 : L ≤ C ⊔ L := le_sup_right
   have h3 : L.relIndex P = L.relIndex (C ⊔ L) * (C ⊔ L).relIndex P :=
     (Subgroup.relIndex_mul_relIndex L (C ⊔ L) P h2 h1).symm
@@ -189,8 +184,8 @@ theorem centralizer_pCoreOf_eq_bot [Finite G]
   have hQcomm : IsMulCommutative ↥(pCoreOf 2 L) := h.elem.1
   set Q := pCoreOf 2 L with hQdef
   have hQleL : Q ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf_of_le_normalizer h.norm
-  have hτP : τ ∈ P := (dsa6_mem_K.mp hτC).1
+  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.norm
+  have hτP : τ ∈ P := (DSBS3.mem_centMod.mp hτC).1
   have hτN : τ ∈ Subgroup.normalizer (Q : Set G) := hPQ hτP
   have hQn : L ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
@@ -286,7 +281,7 @@ theorem centralizer_pCoreOf_eq_bot [Finite G]
     have h := congrArg Inv.inv (hconjτ g hg)
     simpa only [mul_inv_rev, inv_inv, mul_assoc] using h
   have hq1Q : ∀ g ∈ L, ⁅τ⁻¹, g⁆ ∈ Q := fun g hg =>
-    (dsa6_mem_K.mp ((dsCentMod P L Q).inv_mem hτC)).2.2 g hg
+    (DSBS3.mem_centMod.mp ((dsCentMod P L Q).inv_mem hτC)).2.2 g hg
   have hconjτ' : ∀ g ∈ L, τ * g * τ⁻¹ = ⁅τ, g⁆ * g := by
     intro g hg
     simp only [commutatorElement_def]
@@ -295,7 +290,7 @@ theorem centralizer_pCoreOf_eq_bot [Finite G]
     intro g hg
     have h := congrArg Inv.inv (hconjτ' g hg)
     simpa only [mul_inv_rev, inv_inv, mul_assoc] using h
-  have hqQ : ∀ g ∈ L, ⁅τ, g⁆ ∈ Q := fun g hg => (dsa6_mem_K.mp hτC).2.2 g hg
+  have hqQ : ∀ g ∈ L, ⁅τ, g⁆ ∈ Q := fun g hg => (DSBS3.mem_centMod.mp hτC).2.2 g hg
   have hCf_step : ∀ g ∈ L, ∀ y ∈ Cf, g * y * g⁻¹ ∈ Cf := by
     intro g hg y hy
     obtain ⟨hyQ, hyfix⟩ := (hCf_mem y).mp hy
@@ -429,8 +424,8 @@ theorem exists_pCoreOf_mul_centralizer [Finite G] {L P S Q' : Subgroup G} (h : S
   have hQcomm : IsMulCommutative ↥(pCoreOf 2 L) := h.elem.1
   set Q := pCoreOf 2 L with hQdef
   have hQleL : Q ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
-  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf_of_le_normalizer h.norm
-  have hτP : τ ∈ P := (dsa6_mem_K.mp hτC).1
+  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.norm
+  have hτP : τ ∈ P := (DSBS3.mem_centMod.mp hτC).1
   have hτN : τ ∈ Subgroup.normalizer (Q : Set G) := hPQ hτP
   let φ : MulAut ↥Q := Subgroup.normalizerMonoidHom Q ⟨τ, hτN⟩
   have hφapp : ∀ a : ↥Q, ((φ a : ↥Q) : G) = τ * (a : G) * τ⁻¹ := fun a =>
@@ -461,7 +456,7 @@ theorem exists_pCoreOf_mul_centralizer [Finite G] {L P S Q' : Subgroup G} (h : S
   have hψsurj : Function.Surjective ψ := Finite.surjective_of_injective hψinj
   intro x hxL
   have hq1Q : ⁅τ⁻¹, x⁆ ∈ Q :=
-    (dsa6_mem_K.mp ((dsCentMod P L Q).inv_mem hτC)).2.2 x hxL
+    (DSBS3.mem_centMod.mp ((dsCentMod P L Q).inv_mem hτC)).2.2 x hxL
   have hq1' : τ⁻¹ * x * τ * x⁻¹ = ⁅τ⁻¹, x⁆ := by
     simp only [commutatorElement_def, inv_inv]
   have hlx : x * τ * x⁻¹ = τ * ⁅τ⁻¹, x⁆ := by
@@ -515,9 +510,9 @@ theorem Sp44Side.exists_torus [Finite G]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := pCoreOf 2 L with hQdef
   obtain ⟨τ, hτC, hτ3, hτL⟩ := exists_order_three h
-  have hτP : τ ∈ P := (dsa6_mem_K.mp hτC).1
+  have hτP : τ ∈ P := (DSBS3.mem_centMod.mp hτC).1
   have hτN : τ ∈ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_pCoreOf_of_le_normalizer h.norm hτP
+    LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.norm hτP
   have hτQ : ∀ q ∈ Q, τ * q * τ⁻¹ ∈ Q := by
     intro q hq
     exact (Subgroup.mem_normalizer_iff.mp hτN q).mp hq

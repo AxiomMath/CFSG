@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5FinC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem mem_normalizer_centralizerMod {N X U : Subgroup G} {g : G} (hgX : g ∈ X)
     (hgU : g ∈ Subgroup.normalizer (U : Set G)) (hgN : g ∈ Subgroup.normalizer (N : Set G)) :
     g ∈ Subgroup.normalizer (centralizerMod N X U : Set G) := by
-  apply S125St.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨hxX, hxN, hxc⟩ := hx
   refine ⟨X.mul_mem (X.mul_mem hgX hxX) (X.inv_mem hgX), Subgroup.mul_mem _
@@ -54,7 +55,7 @@ theorem mem_pCoreOf_of_comm {H₁ K L₁ T : Subgroup G} (hH₁ : H₁ ≤ K ⊔
   have hcomm_norm : ∀ g ∈ H₁, (∀ d ∈ D, g * d * g⁻¹ * d⁻¹ ∈ Q) →
       g ∈ Subgroup.normalizer (D : Set G) := by
     intro g hg hgd
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro d hd
     have e : g * d * g⁻¹ = (g * d * g⁻¹ * d⁻¹) * d := by group
     rw [e]
@@ -75,7 +76,7 @@ theorem mem_pCoreOf_of_comm {H₁ K L₁ T : Subgroup G} (hH₁ : H₁ ≤ K ⊔
     intro t ht
     have h1 := mem_normalizer_centralizerMod (hTH₁ ht) (hTK ht) (hQN (hTH₁ ht))
     have h2 := mem_normalizer_centralizerMod (hTH₁ ht) (hTL₁ ht) (hQN (hTH₁ ht))
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro d ⟨hdT, hdK, hdL⟩
     exact ⟨T.mul_mem (T.mul_mem ht hdT) (T.inv_mem ht),
       (Subgroup.mem_normalizer_iff.mp h1 d).mp hdK, (Subgroup.mem_normalizer_iff.mp h2 d).mp hdL⟩
@@ -168,7 +169,7 @@ theorem comm_mem_pCoreOf {L₁ V : Subgroup G} (hL₁V : L₁ ≤ Subgroup.norma
   have hN : L₁ ≤ Subgroup.normalizer ((L₁ ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :
       Set G) := by
     intro g hg
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro x ⟨hxL, hxC⟩
     have hxC' : x ∈ Subgroup.centralizer (V : Set G) := hxC
     refine ⟨L₁.mul_mem (L₁.mul_mem hg hxL) (L₁.inv_mem hg), Subgroup.mem_centralizer_iff.mpr ?_⟩

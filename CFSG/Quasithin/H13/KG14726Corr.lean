@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.H13.KG14726Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem relIndex_inn_dvd [Finite X] (hA : (MulAut.conj : X →* MulAut X).range 
     B.relIndex (MulAut.conj : X →* MulAut X).range ∣ (B.subgroupOf A).index := by
   set I := (MulAut.conj : X →* MulAut X).range with hI
   have : Finite (MulAut X) := Finite.of_injective _ MulEquiv.toEquiv_injective
-  have : I.Normal := inn_normal
+  have : I.Normal := CFSG.mulAut_conj_range_normal
   have hle : B ≤ B ⊔ I := le_sup_left
   have hsup : B ⊔ I ≤ A := sup_le hBA hA
   have h1 : I.relIndex (B ⊔ I) = I.relIndex B := Subgroup.relIndex_sup_right B I

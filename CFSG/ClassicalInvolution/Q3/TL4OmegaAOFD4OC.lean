@@ -30,7 +30,7 @@ theorem sperm_mem_orthogonalGroup [Fintype ι] [DecidableEq ι] {Q : QuadraticFo
   have key : (polarBilin Q).compl₁₂ (sperm b π ε : V →ₗ[F] V) (sperm b π ε : V →ₗ[F] V) =
       polarBilin Q := by
     refine LinearMap.ext_basis b b fun i j => ?_
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, sperm_apply, map_smul,
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, sperm_apply, map_smul,
       LinearMap.smul_apply, polarBilin_apply_apply, horth, smul_eq_mul]
     by_cases hij : i = j
     · subst hij
@@ -42,7 +42,7 @@ theorem sperm_mem_orthogonalGroup [Fintype ι] [DecidableEq ι] {Q : QuadraticFo
   rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro v
   have h := LinearMap.congr_fun₂ key v v
-  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, polarBilin_apply_apply,
+  simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, polarBilin_apply_apply,
     polar_self, two_smul] at h
   have h' : (2 : F) * Q (sperm b π ε v) = 2 * Q v := by
     rw [two_mul, two_mul]
@@ -162,7 +162,7 @@ local notation "Q₄" => quadPlus 4 (GaloisField 3 1)
 
 theorem simFam_one_neg_one : SimFam 1 (-1) := by
   intro a hsim ha2 β hodd hβ
-  have hK : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hK : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have haO : a ∈ TauCeti.QuadraticMap.orthogonalGroup Q₄ := by
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro v

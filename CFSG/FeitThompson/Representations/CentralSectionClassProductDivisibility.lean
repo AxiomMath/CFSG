@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.TINormalCentralSectionGeometry
 public import CFSG.FeitThompson.Representations.ClassSumsIntegerStructureConstants
 import CFSG.FeitThompson.Foundations.OrbitStabilizerIndex
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 public section
 
@@ -144,8 +145,8 @@ theorem natCard_orbit_classProdPairsClass [Finite G]
     Nat.card (orbit ((ConjAct.toConjAct : G ≃* ConjAct G).mapSubgroup (P : Subgroup G)) q) =
       Nat.card (P : Subgroup G) := by
   have hst := hs.stabilizer_classProdPairsClass_eq_bot hi hj hk q
-  have hkey := natCard_orbit_mul_natCard_stabilizer
-    (G := (ConjAct.toConjAct : G ≃* ConjAct G).mapSubgroup (P : Subgroup G)) q
+  have hkey := QuasithinUnique.Vol2Native.L239.card_orbit_mul_card_stabilizer
+    (Γ := (ConjAct.toConjAct : G ≃* ConjAct G).mapSubgroup (P : Subgroup G)) q
   rw [hst, Subgroup.card_bot, mul_one] at hkey
   rw [hkey, Subgroup.card_mapSubgroup]
 

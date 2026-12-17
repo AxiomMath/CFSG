@@ -39,7 +39,7 @@ theorem isComponentOf_transport_set (hφ : Function.Injective φ) (S : Set ↥Ω
       (L₁.comap φ).map φ = L₁ := by
   rw [← map_centralizer_set hφ S] at hL₁
   obtain ⟨h1, h2⟩ := isComponentOf_comap_of_injective φ hφ hL₁
-  have h3 := isComponentOf_map_of_injective Ω.subtype Ω.subtype_injective h1
+  have h3 := E6ThreeModel.isComponentOf_map_of_injective Ω.subtype Ω.subtype_injective h1
   rw [map_centralizer_set Ω.subtype_injective, Subgroup.range_subtype] at h3
   exact ⟨h3, h2⟩
 
@@ -289,3 +289,39 @@ theorem ggOmCoordInput_of_frame (hmove : GGOmFrameMoveInput) (hcomp : GGOmFrameC
     · exact Or.inr ⟨j, j', ε, hε, fun s hs => hal s (hmemE s hs)⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.A8Coord
+open Module
+open Multiplicative
+open SevOm
+
+public theorem om4_card_ge_of_two {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
+    {Q : QuadraticForm K V} {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
+    [Fact p.Prime] (F : SevOm.Frame Q p A r) {H : Subgroup (V ≃ₗ[K] V)}
+    [Finite H] {v₁ v₂ : Fin r → ZMod p} (h₁ : F.ι (ofAdd v₁) ∈ H) (h₂ : F.ι (ofAdd v₂) ∈ H)
+    {k₁ k₂ : Fin r} (hv₁ : v₁ k₁ ≠ 0) (hv₂ : v₂ k₂ ≠ 0) (h12 : v₁ k₂ = 0) :
+    p ^ 2 ≤ Nat.card H := by
+  have hmem : ∀ a : ZMod p × ZMod p, F.ι (ofAdd (a.1 • v₁ + a.2 • v₂)) ∈ H := by
+    intro a
+    rw [ofAdd_add, map_mul]
+    exact H.mul_mem (StepTwoToral.ofAdd_smul_mem h₁ _) (StepTwoToral.ofAdd_smul_mem h₂ _)
+  have hinj : Function.Injective fun a : ZMod p × ZMod p => (⟨_, hmem a⟩ : H) := by
+    intro a b hab
+    have h0 : a.1 • v₁ + a.2 • v₂ = b.1 • v₁ + b.2 • v₂ :=
+      ofAdd.injective (F.inj (congrArg Subtype.val hab))
+    have e2 := congrFun h0 k₂
+    have e1 := congrFun h0 k₁
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h12, mul_zero, zero_add] at e2
+    have hb : a.2 = b.2 := mul_right_cancel₀ hv₂ e2
+    rw [hb] at e1
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_left_inj] at e1
+    exact Prod.ext (mul_right_cancel₀ hv₁ e1) hb
+  have hcard : Nat.card (ZMod p × ZMod p) = p ^ 2 := by
+    rw [Nat.card_prod, Nat.card_zmod]
+    ring
+  have h := Nat.card_le_card_of_injective _ hinj
+  rwa [hcard] at h
+
+end CFSG.StandardType.A8Coord

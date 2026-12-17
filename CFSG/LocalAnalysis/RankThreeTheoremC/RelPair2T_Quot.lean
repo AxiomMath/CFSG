@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7_Lift
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,10 +67,6 @@ theorem thq_sylow {p : ℕ} (hp : p.Prime) {K D : Subgroup Y} [K.Normal]
   exact isSylowOf_map_hom _ hsyl
 
 omit [Finite Y] in
-theorem thq_isPGroup {p : ℕ} {E : Subgroup Y} (hE : IsElemAbelian p E) : IsPGroup p E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite Y] in
 theorem thq_mem_normalizer_map {K V : Subgroup Y} [K.Normal] {g : Y}
     (hg : g ∈ normalizer (V : Set Y)) :
     QuotientGroup.mk' K g ∈
@@ -87,20 +86,6 @@ theorem thq_mem_normalizer_map {K V : Subgroup Y} [K.Normal] {g : Y}
           (QuotientGroup.mk' K g)⁻¹ := hvh
       simp only [map_mul, map_inv, this]
       group
-
-omit [Finite Y] in
-theorem thq_conj_centralizer {g d y : Y} (hgd : g * d = d * g) (hy : y * d = d * y) :
-    g * y * g⁻¹ * d = d * (g * y * g⁻¹) := by
-  have h1 : g⁻¹ * d = d * g⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hgd]
-    group
-  calc g * y * g⁻¹ * d = g * y * (g⁻¹ * d) := by group
-    _ = g * y * (d * g⁻¹) := by rw [h1]
-    _ = g * (y * d) * g⁻¹ := by group
-    _ = g * (d * y) * g⁻¹ := by rw [hy]
-    _ = (g * d) * y * g⁻¹ := by group
-    _ = (d * g) * y * g⁻¹ := by rw [hgd]
-    _ = d * (g * y * g⁻¹) := by group
 
 theorem thq_signalizer {p : ℕ} (hp : p.Prime) {K D : Subgroup Y} [K.Normal]
     (hD : IsPGroup p D) (hDab : IsMulCommutative D) (hK : p.Coprime (Nat.card K)) {d : Y}
@@ -146,7 +131,7 @@ theorem thq_signalizer {p : ℕ} (hp : p.Prime) {K D : Subgroup Y} [K.Normal]
         simpa [map_mul, map_inv] using this
       · show g * y * g⁻¹ ∈ centralizer ({d} : Set Y)
         rw [mem_centralizer_singleton_iff]
-        exact thq_conj_centralizer (hcomm g hg d hdD) (mem_centralizer_singleton_iff.mp hy2)
+        exact thg_conj_centralizer (hcomm g hg d hdD) (mem_centralizer_singleton_iff.mp hy2)
     have hUN : D ≤ normalizer (U : Set Y) := by
       intro g hg
       rw [mem_normalizer_iff]
@@ -176,7 +161,7 @@ theorem thq_join {p : ℕ} (hp : p.Prime) {K D : Subgroup Y} [K.Normal]
     (hj : p ∣ Nat.card (invariantTwoJoinIn D (⊤ : Subgroup Y))) :
     p ∣ Nat.card (invariantTwoJoinIn (D.map (QuotientGroup.mk' K)) (⊤ : Subgroup (Y ⧸ K))) := by
   set J := invariantTwoJoinIn D (⊤ : Subgroup Y) with hJ
-  have h1 := card_eq_card_map_mul_card_inf_ker (QuotientGroup.mk' K) J
+  have h1 := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul (QuotientGroup.mk' K) J
   rw [QuotientGroup.ker_mk'] at h1
   have h2 : ¬ p ∣ Nat.card (J ⊓ K : Subgroup Y) := by
     rw [← hp.coprime_iff_not_dvd]
@@ -193,8 +178,8 @@ theorem ThompsonPreFrame.quotient {p : ℕ} {K D : Subgroup Y} [K.Normal]
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective K
   have hker : π.ker = K := QuotientGroup.ker_mk' K
   have hkerc : p.Coprime (Nat.card π.ker) := by rw [hker]; exact h.coprime
-  have hDp : IsPGroup p D := thq_isPGroup h.elem
-  have hinfD : D ⊓ π.ker = ⊥ := inf_eq_bot_of_isPGroup_of_coprime h.prime hDp hkerc
+  have hDp : IsPGroup p D := isPGroup_of_openIsElemAbelian h.elem
+  have hinfD : D ⊓ π.ker = ⊥ := l93_inter_eq_bot h.prime hDp hkerc
   refine
     { prime := h.prime
       odd := h.odd
@@ -215,7 +200,7 @@ theorem ThompsonPreFrame.quotient {p : ℕ} {K D : Subgroup Y} [K.Normal]
       exact congrArg π (congrArg Subtype.val (h.elem.1.is_comm.comm ⟨a', ha'⟩ ⟨b', hb'⟩))
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow, h.elem.2 x hx, map_one]
-  · have := card_eq_card_map_mul_card_inf_ker π D
+  · have := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π D
     rw [hinfD, Subgroup.card_bot, mul_one, h.card] at this
     exact this.symm
   · rw [CFSG.pPrimeCore_eq_bot_iff]

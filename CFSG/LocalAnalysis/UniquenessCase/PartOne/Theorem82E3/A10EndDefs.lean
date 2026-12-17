@@ -52,3 +52,19 @@ structure A10Facts {c : Ctx82E3 D} (F : A10Frame c) : Prop where
 end Ctx82E3
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
+variable {G : Type} [Group G] [Finite G] {D : Data G} {c : Ctx82E3 D}
+
+public theorem A_le_centralizer (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A) :
+    F.A ≤ Subgroup.centralizer (B : Set G) := by
+  intro x hx
+  rw [Subgroup.mem_centralizer_iff]
+  intro y hy
+  exact congrArg (fun z : ↥F.A => (z : G))
+    (F.elemAbelian.1.is_comm.comm ⟨y, hBA hy⟩ ⟨x, hx⟩)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame

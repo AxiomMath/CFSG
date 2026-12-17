@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII2010Late10
 public import CFSG.ClassicalInvolution.Asc77.AscT3VHexYEng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -333,7 +337,7 @@ theorem Std20Frame.v_decomp (d : Std20Frame K K' J S R R' W V z t) {c : G}
   have hAC : oddCoreOf X ⊓ C₀ ≤ oddCoreOf C₀ := by
     refine Sec6Gen.le_oddCoreOf_of_normal inf_le_right ?_ ?_
     · intro a ha
-      exact late_mem_normalizer_inf
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hf ha)))
         (Subgroup.le_normalizer ha)
     · exact (oddCoreOf_odd_natCard X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
@@ -366,7 +370,7 @@ theorem Std20Frame.v_exists_x (d : Std20Frame K K' J S R R' W V z t) {s : G} (hs
   have hWN : W ≤ N := Subgroup.le_normalizer
   have hNC : ∀ {a : G}, a ∈ Subgroup.normalizer ((pairNormalizers K J z t : Subgroup G) : Set G) →
       a ∈ N → a ∈ Subgroup.normalizer (C₀ : Set G) := fun ha haN =>
-    late_mem_normalizer_inf ha (T3V.mem_normalizer_centralizer haN)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ha (mem_normalizer_centralizer_of_mem haN)
   have hx₀C : x₀ ∈ Subgroup.normalizer (Q : Set G) :=
     mem_normalizer_oddCore_of_mem_normalizer (hNC (Subgroup.le_normalizer hx₀Y) hx₀W)
   have hsC : s ∈ Subgroup.normalizer (Q : Set G) :=
@@ -424,7 +428,7 @@ theorem Std20Frame.v_exists_x (d : Std20Frame K K' J S R R' W V z t) {s : G} (hs
       _ = z := by rw [← hq₃c _ d.late_z_mem_W]; group
   obtain ⟨k₂, e₂, hk₂, hge₂⟩ := T3V.exists_pow_three_part x₁ (isOfFinOrder_of_finite x₁)
   obtain ⟨hx₂z, hx₂t⟩ := T3V.pow_act_of_mod hz2 hzt hx₁z hx₁t hk₂
-  obtain ⟨w', hw', hpow⟩ := T3V.pow_mul_mem hx₁W hw₃W k₂
+  obtain ⟨w', hw', hpow⟩ := pow_mul_mem_of_mem_normalizer hx₁W hw₃W k₂
   have hsx₂ : s * x₁ ^ k₂ * s⁻¹ = x₁ ^ k₂ * w' := by
     rw [← hpow, ← conj_pow, hfix']
   have hinv : s * (x₁ ^ k₂)⁻¹ * s⁻¹ = w'⁻¹ * (x₁ ^ k₂)⁻¹ := by
@@ -466,7 +470,7 @@ theorem Std20Frame.v_swap_Y (d : Std20Frame K K' J S R R' W V z t) {s : G}
   have hconj_inf : ∀ {h : G} (A : Subgroup G), h ∈ NZ →
       conjSub h (A ⊓ NZ) = conjSub h A ⊓ NZ := by
     intro h A hh'
-    rw [late_conjSub_inf, conjSub_eq_self_of_mem hh']
+    rw [T3CII.late_conjSub_infE, conjSub_eq_self_of_mem hh']
   have hconj_Y : ∀ {h : G} {A : Subgroup G}, h ∈ Y → A ≤ Y → conjSub h A ≤ Y := by
     intro h A hhY hA
     calc conjSub h A ≤ conjSub h Y := conjSub_mono hA
@@ -494,9 +498,9 @@ theorem Std20Frame.v_swap_Y (d : Std20Frame K K' J S R R' W V z t) {s : G}
       exact hconj_Y hmY hKY
     · rw [h, ← hconj_inf K' (hYN hmY)]
       exact hconj_Y hmY hK'Y
-  refine Asc77.T3CII.mem_normalizer_of_conjSub_le ?_
+  refine Thompson.mem_normalizer_of_conjSub_le ?_
   calc conjSub s Y = conjSub s (K ⊓ NZ) ⊔ conjSub s (J ⊓ NZ) := by
-        rw [hY, pairNormalizers, late_conjSub_sup]
+        rw [hY, pairNormalizers, Sec7.conjSub_sup_eq]
     _ = (K' ⊓ NZ) ⊔ (conjSub s J ⊓ NZ) := by
         rw [hconj_inf K hsZ, hconj_inf J hsZ, hsK]
     _ ≤ Y := sup_le hK'Y hJsY

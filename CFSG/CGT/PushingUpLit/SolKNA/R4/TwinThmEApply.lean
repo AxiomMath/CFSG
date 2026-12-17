@@ -32,7 +32,7 @@ theorem centPairs_of_ext {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   obtain ⟨h, hhH, rfl⟩ := htrans M (TwinThmEW.mem_dstarComp_of_inf_W hΩ hW hK hM hKW hMW)
   have hU : K ⊓ conjSub h⁻¹ W ∈ USet Ω := by
     have := USet.conj hΩ.conjInvariant hMW h⁻¹
-    rwa [TwinThmEW.conjSub_inf', conjSub_inv_conjSub] at this
+    rwa [T3CII.late_conjSub_infE, conjSub_inv_conjSub] at this
   have hc := hext h⁻¹ (H.inv_mem hhH) hU
   obtain ⟨z, hz⟩ := Sec6Gen.exists_uniqueInvolution hΩ hK
   have hKtw : K ∈ twinSet Ω K := ⟨hK, z, hz, hz⟩
@@ -49,7 +49,7 @@ theorem centPairs_of_ext {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
     · exact Or.inr (by rw [h1])
   have haR' : h⁻¹ * a * h ∈ conjSub h⁻¹ R₁ ⊔ conjSub h⁻¹ R₂ := by
     have := conj_mem_conjSub (n := h⁻¹) haR
-    rwa [conjSub_sup, inv_inv] at this
+    rwa [Sec7.conjSub_sup_eq, inv_inv] at this
   have haW' : h⁻¹ * a * h ∈ conjSub h⁻¹ W := by
     have := conj_mem_conjSub (n := h⁻¹) haW
     rwa [inv_inv] at this

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIdxRee
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcCentral
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIsoNoLang
 public import CFSG.Blueprint.ChevalleyRoots
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -249,7 +250,7 @@ theorem ree_frame_mem_famM
   rw [mem_familyGroup_iff hp hp2 (fun _ => hp3) (fun h => by cases h) a ha (F' g).2]
   intro i
   have hd_mem : rootDiagUnit ReeTag.F4.tag (a i) ∈ adjointGroup ReeTag.F4.tag L :=
-    torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))
   have hcomm_g : rootDiagUnit ReeTag.F4.tag (a i) * (g : ModGL ReeTag.F4.tag L) *
       (rootDiagUnit ReeTag.F4.tag (a i))⁻¹ = (g : ModGL ReeTag.F4.tag L) :=
     (mem_familyGroup_iff hp hp2 (fun _ => hp3) (fun h => by cases h) a ha g.2).1 hg i
@@ -448,7 +449,7 @@ private theorem rR3_diagKer_le_adjointGroup
     diagKer ReeTag.F4.tag L (familyKernel a) ≤ adjointGroup ReeTag.F4.tag L := by
   intro g hg
   obtain ⟨t, rfl, -⟩ := hg
-  exact torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup t)
+  exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup t)
 
 private theorem rR3_famSub_le_torusGroup
     {L : Type} [Field L]
@@ -457,15 +458,6 @@ private theorem rR3_famSub_le_torusGroup
     famSub ReeTag.F4.tag L a ≤ torusGroup ReeTag.F4.tag L :=
   (Subgroup.closure_le (torusGroup ReeTag.F4.tag L)).2 fun _ ⟨i, hi⟩ =>
     hi ▸ rootDiagUnit_mem_torusGroup (a i)
-
-private theorem rR3_list_prod_pow
-                                      {Γ : Type*} [Monoid Γ] (z : Γ) (N n : ℕ) :
-    ((List.range n).map fun i => z ^ N ^ i).prod = z ^ (∑ i ∈ Finset.range n, N ^ i) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.prod_append, ih, Finset.sum_range_succ, pow_add]
-    simp
 
 private theorem rR3_coe_endPow
                                       {L : Type} [Field L] [IsAlgClosed L] [CharP L ReeTag.F4.prime]
@@ -541,7 +533,7 @@ theorem exc_ree_frame_absGeo
       rootDiagUnit ReeTag.F4.tag (a i) := by
     intro i
     have hd : rootDiagUnit ReeTag.F4.tag (a i) ∈ adjointGroup ReeTag.F4.tag L :=
-      torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))
     have h := hF'sq ⟨rootDiagUnit ReeTag.F4.tag (a i), hd⟩
     rw [hfix i hd, hfix i hd] at h
     simpa using h.symm
@@ -568,7 +560,7 @@ theorem exc_ree_frame_absGeo
       rw [mem_familyGroup_iff hp hp2 h3 h5 a ha w.2]
       intro i
       have hdi : (⟨rootDiagUnit ReeTag.F4.tag (a i),
-          torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))⟩ :
+          LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))⟩ :
           adjointGroup ReeTag.F4.tag L) ∈
           (famSub ReeTag.F4.tag L a).subgroupOf (adjointGroup ReeTag.F4.tag L) :=
         Subgroup.mem_subgroupOf.mpr (Subgroup.subset_closure (Set.mem_range_self i))
@@ -591,7 +583,7 @@ theorem exc_ree_frame_absGeo
       rw [mem_familyGroup_iff hp hp2 h3 h5 a ha u.2]
       intro i
       have hdi : (⟨rootDiagUnit ReeTag.F4.tag (a i),
-          torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))⟩ :
+          LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup (a i))⟩ :
           adjointGroup ReeTag.F4.tag L) ∈
           (famSub ReeTag.F4.tag L a).subgroupOf (adjointGroup ReeTag.F4.tag L) :=
         Subgroup.mem_subgroupOf.mpr (Subgroup.subset_closure (Set.mem_range_self i))
@@ -664,7 +656,7 @@ theorem exc_ree_frame_absGeo
         exact endPow_pow hNz i
       have hprod : ((List.range p).map fun i => (endPow (twFw ReeTag.F4.tag L e 1 w) i) z').prod =
           z' ^ (∑ i ∈ Finset.range p, N ^ i) := by
-        rw [hmap, rR3_list_prod_pow]
+        rw [hmap, eF1_list_prod_pow]
       rw [← hz'prod]
       exact hprod
 

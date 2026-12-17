@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Bridge.Asc72ElemCompQuot
 public import CFSG.RankThree.GF2n.Tim77.Sec41
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,25 +23,6 @@ structure Sec42Data (Y₀ : Type) [Group Y₀] (N₀ : Subgroup Y₀) (D₀ : Se
   cent : ∀ t ∈ D₀, ∀ x ∈ D₀, ∀ y ∈ D₀, Commute x t → Commute y t → Commute x y
   single : ∃ d₀ ∈ D₀, ∀ d ∈ D₀, ∃ g : Y₀, d = g * d₀ * g⁻¹
   O2 : ∀ z ∈ CFSG.pCore 2 Y₀, ∀ g : Y₀, ⁅z, g⁆ ∈ N₀
-
-theorem qp_commute_of_invol {H : Type} [Group H] {x y : H} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) ^ 2 = 1) : Commute x y := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h1 : x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_two]; exact hxy)
-  rw [mul_inv_rev, hx', hy'] at h1
-  exact h1
-
-theorem qp_mem_of_sq_mem_of_odd {H : Type} [Group H] {K : Subgroup H} {x : H}
-    (hx : x ^ 2 ∈ K) (hodd : Odd (orderOf x)) : x ∈ K := by
-  obtain ⟨k, hk⟩ := hodd
-  have hpow : x ^ (2 * k + 1) = 1 := by
-    rw [← hk]
-    exact pow_orderOf_eq_one x
-  have e : x = (x ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hpow, one_mul]
-  rw [e]
-  exact K.pow_mem hx _
 
 section QS
 
@@ -187,7 +170,7 @@ theorem qp_hE (h : Sec42Data W N₀ D₀) :
     ∀ d ∈ QuotientGroup.mk' N₀ '' D₀,
       IsElemAbelian 2 (Subgroup.closure {e | e ∈ QuotientGroup.mk' N₀ '' D₀ ∧ Commute e d}) := by
   intro d hd
-  refine sec41_isElemAbelian_closure ?_ ?_
+  refine PartTwo.Sec21.Hering214.isElemAbelian_closure_of_comm_sq ?_ ?_
   · intro e he f hf
     have he' : e ∈ QuotientGroup.mk' N₀ '' D₀ ∧ Commute e d := he
     have hf' : f ∈ QuotientGroup.mk' N₀ '' D₀ ∧ Commute f d := hf

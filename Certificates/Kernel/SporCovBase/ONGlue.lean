@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.SporCov.PCl
 public import CFSG.Certificates.Kernel.SporCov.CensusSound
 public import Certificates.Kernel.Sporadic.ON2.Final
 public import CFSG.Sporadic.ON.Chain
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.Sporadic.ONC.FinalBase
 
 public section
 
@@ -15,24 +18,14 @@ open CFSG.KC.SporCov CFSG.KD.SporCov CFSG.StandardType.SporadicShape CFSG.Sporad
   CFSG.KS.ON CertificateChecks.KernelSpor
 open CFSG.Sporadic.ON (J ga gb)
 
-theorem alpha_ap {x : ℕ} (hx : x < 245520) :
-    CFSG.Sporadic.Th.Native.ap (CFSG.Sporadic.ON.Native.orbitData ()).alpha x = tab ONW.A x :=
-  ((ON2.natTab_TR (ON2.orb_tabs ON2.mvAll ON2.ordAll ON2.sortAll).1
-    fun _ hi => (ON2.inv_facts ON2.invAll hi).1).2 x hx).1
-
-theorem beta_ap {x : ℕ} (hx : x < 245520) :
-    CFSG.Sporadic.Th.Native.ap (CFSG.Sporadic.ON.Native.orbitData ()).beta x = tab ONW.B x :=
-  ((ON2.natTab_TR (ON2.orb_tabs ON2.mvAll ON2.ordAll ON2.sortAll).2
-    fun _ hi => (ON2.inv_facts ON2.invAll hi).2.1).2 x hx).1
-
 
 theorem hA : ∀ x < 245520, tab ONW.A x = idx 245520 ga x := fun x hx => by
   have h := CFSG.Sporadic.ON.rep_ga x hx
-  rwa [alpha_ap hx] at h
+  rwa [ONC.alpha_ap hx] at h
 
 theorem hB : ∀ x < 245520, tab ONW.B x = idx 245520 gb x := fun x hx => by
   have h := CFSG.Sporadic.ON.rep_gb x hx
-  rwa [beta_ap hx] at h
+  rwa [ONC.beta_ap hx] at h
 
 theorem hAi : ∀ x < 245520, tab ONW.U0 x = idx 245520 ga⁻¹ x :=
   inv_of_left hA fun _ hx => (ON2.inv_facts ON2.invAll hx).2.2.2.2.1
@@ -67,15 +60,6 @@ theorem key_eq (u v : List ℕ) (h : wE (fP ga gb) u = wE (fP ga gb) v) : Kf u =
   have hx : F3.X0 < 245520 := by decide
   unfold Kf
   rw [imB_eq hA hAi hB hBi u hx, imB_eq hA hAi hB hBi v hx, h]
-
-theorem factorization_three : (460815505920 : ℕ).factorization 3 = 4 := by
-  rw [Nat.factorization_def _ Nat.prime_three]
-  have h : multiplicity 3 5689080320 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-  rw [show (460815505920 : ℕ) = 3 * (3 * (3 * (3 * 5689080320))) by norm_num,
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num), h]
 
 theorem factorization_seven : (460815505920 : ℕ).factorization 7 = 3 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

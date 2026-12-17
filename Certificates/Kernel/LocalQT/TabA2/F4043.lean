@@ -58,7 +58,7 @@ theorem invP {a : Array Nat} {A : Nat} (ha : P a A) (h : invOK A (pinv A) = true
     exact CFSG.KC.BfsPin.invCand_unpack h1
   have hP : P (invTab 42 a) (pinv A) := ⟨e, h2⟩
   refine ⟨hP, ?_, ?_⟩
-  · rw [e, unpack_size]
+  · rw [e, SporSch.RuOrbKS.unpack_sizeR]
     rfl
   · rw [beqP (compP hP ha) idP]
     exact h3
@@ -89,33 +89,11 @@ theorem anyK_spec {n : Nat} {f : Nat → Bool} (h : anyK n f = true) : ∃ i < n
       exact ⟨l, by omega, e⟩
     · exact ⟨n, by omega, hb⟩
 
-theorem allBelow_of {m : Nat} {f : Nat → Bool} (h : ∀ i < m, f i = true) : allBelow m f = true := by
-  unfold allBelow
-  rw [List.all_eq_true]
-  intro i hi
-  exact h i (List.mem_range.1 hi)
-
-theorem anyBelow_of {m : Nat} {f : Nat → Bool} {i : Nat} (hi : i < m) (h : f i = true) :
-    anyBelow m f = true := by
-  unfold anyBelow
-  rw [List.any_eq_true]
-  exact ⟨i, List.mem_range.2 hi, h⟩
-
 theorem allBelow_mem {A : Array Tab} {f : Tab → Bool} (h : ∀ x ∈ A.toList, f x = true) :
     allBelow A.size (fun i => f A[i]!) = true := by
   refine allBelow_of fun i hi => ?_
   rw [getElem!_pos A i hi]
   exact h _ (Array.getElem_mem_toList hi)
-
-theorem anyBelow_mem {A : Array Tab} {f : Tab → Bool} {x : Tab} (hx : x ∈ A.toList)
-    (h : f x = true) : anyBelow A.size (fun j => f A[j]!) = true := by
-  obtain ⟨j, hj, e⟩ := List.getElem_of_mem hx
-  have hj' : j < A.size := by simpa using hj
-  refine anyBelow_of hj' ?_
-  rw [getElem!_pos A j hj']
-  simp only [Array.getElem_toList] at e
-  rw [e]
-  exact h
 
 theorem uSize : uTabs.size = 16 := rfl
 
@@ -199,7 +177,7 @@ theorem sK_spec {G T PL POS SRT SRI U V : Nat → Nat} {R cnt lo len : Nat}
         puK T U i = true ∧ redK T U V R cnt i = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_app'] at h'
+  rw [KC.C690.gcSB] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
@@ -344,11 +322,11 @@ theorem trans_facts {j : Nat} (hj : j < 16) (hne : U j ≠ idn) : WT j < S.cnt �
     · exact absurd (Nat.eq_of_beq_eq_true hb) hne
   rw [hb] at h
   change strictB (WT j) _ = true at h
-  rw [strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_app'] at h2
+  rw [KC.C690.gcSB] at h2
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h2
-  rw [strictB_app'] at h3
+  rw [KC.C690.gcSB] at h3
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h3
   exact ⟨Eq.mp Nat.blt_eq h1, Nat.eq_of_beq_eq_true h2, h3, Nat.eq_of_beq_eq_true h4⟩
 
@@ -421,9 +399,9 @@ theorem pu_facts {k : Nat} (hk : k < S.cnt) (h0 : at0 (S.T k) = 0) :
       ∀ j < 16, memU U (pc (pc (S.T k) (U j)) (pinv (S.T k))) = true := by
   have h := (pts k hk).2.1
   unfold puK at h
-  rw [strictB_app', h0, Nat.beq_refl] at h
+  rw [KC.C690.gcSB, h0, Nat.beq_refl] at h
   change strictB (pinv (S.T k)) _ = true at h
-  rw [strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   exact ⟨h1, allN_spec h2⟩
 
@@ -453,13 +431,13 @@ theorem red_facts {k : Nat} (hk : k < S.cnt) (hc : pc (S.T k) (X 2) = pc (X 2) (
       memU U (pc (pc (S.T (V k)) (S.T k)) (pinv (S.T (V k)))) = true := by
   have h := (pts k hk).2.2
   unfold redK at h
-  rw [strictB_app', hc, hs, Nat.beq_refl, Nat.beq_refl] at h
+  rw [KC.C690.gcSB, hc, hs, Nat.beq_refl, Nat.beq_refl] at h
   change strictB (V k) _ = true at h
-  rw [strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  rw [strictB_app'] at h2
+  rw [KC.C690.gcSB] at h2
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h2
-  rw [strictB_app'] at h3
+  rw [KC.C690.gcSB] at h3
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h3
   exact ⟨Eq.mp Nat.blt_eq h1, Nat.eq_of_beq_eq_true h2, h3, h4⟩
 

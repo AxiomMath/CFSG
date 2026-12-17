@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.FaithfulSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -220,7 +221,7 @@ theorem slAut_one : slAut (1 : SL(2, K)) = 1 := by
 
 theorem card_sl2_gf8 : Nat.card SL(2, GaloisField 2 3) = 504 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.CGT.PushingUpLit.BHS6.card_SL2_eq, GaloisField.card 2 3 (by norm_num)]
+  rw [card_specialLinearGroup_two, GaloisField.card 2 3 (by norm_num)]
   norm_num
 
 theorem exists_orderOf_nine : ∃ c : SL(2, GaloisField 2 3), orderOf c = 9 := by

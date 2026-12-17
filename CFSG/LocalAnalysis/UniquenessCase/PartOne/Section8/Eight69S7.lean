@@ -9,6 +9,10 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.OutRows
 import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 import CFSG.GroupTheory.OppositeRadicals
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.R72.Fstar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -36,18 +40,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 @[expose] def S7J4Rank : Prop :=
   ∀ (Q : Type) [Group Q] [Finite Q] (Y : Subgroup Q), genFittingFStar Q ≤ Y →
     IsSpor ↥Y .J4 → CFSG.Open.pRank 11 (⊤ : Subgroup Q) ≤ 2
-
-private theorem s7crk_prime_dvd {p : ℕ} (hp : p.Prime) (h : p ∣ 241920) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 := by
-  have h' : p ∣ 2 ^ 8 * 3 ^ 3 * 5 * 7 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h3))
-      · exact Or.inr (Or.inl
-          ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow h3)))
-    · exact Or.inr (Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h2)))
-  · exact Or.inr (Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)))
 
 private theorem s7crk_pow_dvd {p k : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ^ k ∣ 241920) :
     k ≤ 1 ∧ (11 ≤ p → k = 0) := by
@@ -117,16 +109,6 @@ private theorem s7crk_centralize {G : Type} [Group G] {S : Subgroup G} (hS : Nat
     _ = b * s := by group
 
 
-private theorem s7crk_le_normalizer {G : Type} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ k ∈ K, x * k * x⁻¹ ∈ K) : H ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h x hx k hk, fun hk => ?_⟩
-  have h1 := h x⁻¹ (inv_mem hx) _ hk
-  have e : x⁻¹ * (x * k * x⁻¹) * x⁻¹⁻¹ = k := by group
-  rwa [e] at h1
-
 private theorem s7crk_index {G : Type} [Group G] [Finite G] {A O : Subgroup G}
     (hA7 : Nat.card A = 7) (hO : IsPGroup 2 O) (hAO : A ≤ Subgroup.normalizer (O : Set G)) :
     ∃ j, (A.subgroupOf (A ⊔ O)).index = 2 ^ j := by
@@ -183,7 +165,7 @@ private theorem s7crk_exists_conj {G : Type} [Group G] [Finite G] {A O B₀ : Su
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   set Γ : Subgroup G := A ⊔ O with hΓ
   have hAΓ : A ≤ Γ := le_sup_left
-  have hB₀N : B₀ ≤ Subgroup.normalizer (Γ : Set G) := s7crk_le_normalizer hinv
+  have hB₀N : B₀ ≤ Subgroup.normalizer (Γ : Set G) := le_normalizer_of_conj hinv
   let ρ : ↥B₀ →* MulAut ↥Γ := (Subgroup.normalizerMonoidHom Γ).comp (Subgroup.inclusion hB₀N)
   obtain ⟨j, hj⟩ := s7crk_index hA7 hO hAO
   have hA₀card : Nat.card (A.subgroupOf Γ) = 7 := by
@@ -217,12 +199,6 @@ private theorem s7crk_exists_conj {G : Type} [Group G] [Finite G] {A O B₀ : Su
   refine Subgroup.mem_map.mpr ⟨(a' : G), ha', ?_⟩
   exact congrArg Subtype.val hea
 
-
-private theorem s7crk_pCore_normalized {G : Type} [Group G] {L A : Subgroup G} (hAL : A ≤ L) :
-    A ≤ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) := by
-  refine s7crk_le_normalizer (fun x hx k hk => ?_)
-  obtain ⟨n, hn, rfl⟩ := hk
-  exact ⟨⟨x, hAL hx⟩ * n * ⟨x, hAL hx⟩⁻¹, (CFSG.pCore_normal (p := 2)).conj_mem n hn _, rfl⟩
 
 private theorem s7crk_trivial_bar {G : Type} [Group G] {L : Subgroup G} {b : G}
     (hb : b ∈ Subgroup.normalizer (L : Set G)) (h1 : barAction L ⟨b, hb⟩ = 1) {y : G}
@@ -261,7 +237,7 @@ theorem s7_conj_rank {G : Type} [Group G] [Finite G] {M L A : Subgroup G} (hLM :
         ((A.map (MulAut.conj x⁻¹).toMonoidHom : Subgroup G) : Set G))) := by
   have _ := hLM
   obtain ⟨B, hBM, hBe, hBcard⟩ := Nat.sSup_mem
-    (CFSG.PreuniquenessRankFour.Helpers.pRank_nonempty p M)
+    (GH74.Uniqueness.SU.SU1.rank_set_nonempty p M)
     (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove p hp M)
   have hBm : Nat.card B = p ^ CFSG.Open.pRank p M := hBcard
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := hBM.trans hML
@@ -282,39 +258,18 @@ theorem s7_conj_rank {G : Type} [Group G] [Finite G] {M L A : Subgroup G} (hLM :
     exact s7crk_trivial_bar (hBN b'.2) hb' hy
   have hO : IsPGroup 2 (pCoreOf 2 L) := CFSG.pCore_isPGroup.map L.subtype
   have hB₀p : IsPGroup p B₀ := fun g => ⟨1, Subtype.ext (by simpa using hB₀e.2 g.1 g.2)⟩
-  obtain ⟨x, hxΓ, hxn⟩ := s7crk_exists_conj hp hA7 hO (s7crk_pCore_normalized hAL) hB₀p
+  obtain ⟨x, hxΓ, hxn⟩ := s7crk_exists_conj hp hA7 hO (GLTheoremB.MovingAround.Lemma129.A_le_normalizer_pCoreOf_two hAL) hB₀p
     (fun b hb => s7crk_inv_sup hAL (htriv b hb)) (by omega)
   refine ⟨x, sup_le hAL (Subgroup.map_subtype_le _) hxΓ, ?_⟩
   set S : Subgroup G := A.map (MulAut.conj x⁻¹).toMonoidHom with hS
   have hScard : Nat.card S = 7 := by
     rw [hS, Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective, hA7]
   have hB₀le : B₀ ≤ M ⊓ Subgroup.centralizer (S : Set G) := fun b hb =>
-    ⟨hBM (hB₀B hb), s7crk_centralize hScard hp hp5 (s7crk_le_normalizer hxn hb) (hB₀e.2 b hb)⟩
+    ⟨hBM (hB₀B hb), s7crk_centralize hScard hp hp5 (le_normalizer_of_conj hxn hb) (hB₀e.2 b hb)⟩
   have hkle : k ≤ CFSG.Open.pRank p (M ⊓ Subgroup.centralizer (S : Set G)) :=
     le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove p hp _)
       ⟨B₀, hB₀le, hB₀e, hB₀card⟩
   exact ⟨by omega, fun h11 => by have := hmk11 h11; omega⟩
-
-private theorem s7ccf_map_eq_self {G : Type} [Group G] {K : Subgroup G} {x : G} (hx : x ∈ K) :
-    K.map (MulAut.conj x⁻¹).toMonoidHom = K := by
-  ext y
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    have h := K.mul_mem (K.mul_mem (K.inv_mem hx) hk) hx
-    simpa [MulAut.conj_apply] using h
-  · intro hy
-    refine ⟨x * y * x⁻¹, K.mul_mem (K.mul_mem hx hy) (K.inv_mem hx), ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    group
-
-private theorem s7ccf_map_conj_comp {G : Type} [Group G] (a b : G) (K : Subgroup G) :
-    (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      K.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 private theorem s7ccf_normalizer_map {G : Type} [Group G] (x : G) (H : Subgroup G) :
     (Subgroup.normalizer (H : Set G)).map (MulAut.conj x⁻¹).toMonoidHom =
@@ -330,14 +285,14 @@ private theorem s7ccf_loc {G : Type} [Group G] [Finite G] {M L Z : Subgroup G}
   shape := c.shape
   hZL := by
     have h := Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) c.hZL
-    rwa [s7ccf_map_eq_self hx] at h
+    rwa [burnsideF447_map_conj_self hx] at h
   hZ3 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective]
     exact c.hZ3
   hZN := by
     rw [← s7ccf_normalizer_map]
     have h := Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) c.hZN
-    rwa [s7ccf_map_eq_self (c.le hx)] at h
+    rwa [burnsideF447_map_conj_self (c.le hx)] at h
   sylowU := c.sylowU
 
 private theorem s7ccf_cfg0 {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
@@ -351,11 +306,11 @@ private theorem s7ccf_cfg0 {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G
     have e : x * (x⁻¹ * g * x) * x⁻¹ = g := by group
     rwa [e] at h1)
   hY := by
-    rw [c.hY, s7ccf_map_conj_comp, s7ccf_map_conj_comp,
+    rw [c.hY, a6vi_map_conj_mul, a6vi_map_conj_mul,
       show (x⁻¹ * g * x)⁻¹ * x⁻¹ = x⁻¹ * g⁻¹ by group]
   hYM := by
     have h := Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) c.hYM
-    rwa [s7ccf_map_eq_self (c.loc.le hx)] at h
+    rwa [burnsideF447_map_conj_self (c.loc.le hx)] at h
 
 private theorem s7ccf_cfg {G : Type} [Group G] [Finite G] {M L Z Y : Subgroup G} {g : G}
     (c : Cfg876 M L Z Y g) {x : G} (hx : x ∈ L) :
@@ -393,13 +348,13 @@ private theorem s7ccf_aconf {G : Type} [Group G] [Finite G] {L Z Y A : Subgroup 
     rw [← Subgroup.map_commutator, hA.comm]
   trivBar := by
     have h1 : L.map (MulAut.conj x).toMonoidHom = L := by
-      simpa using s7ccf_map_eq_self (inv_mem hx)
+      simpa using burnsideF447_map_conj_self (inv_mem hx)
     have hL : L.map (MulAut.conj (x⁻¹ * g * x)⁻¹).toMonoidHom =
         (L.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom := by
-      rw [s7ccf_map_conj_comp, show (x⁻¹ * g * x)⁻¹ = x⁻¹ * g⁻¹ * x by group,
-        ← s7ccf_map_conj_comp (x⁻¹ * g⁻¹) x L, h1]
+      rw [a6vi_map_conj_mul, show (x⁻¹ * g * x)⁻¹ = x⁻¹ * g⁻¹ * x by group,
+        ← a6vi_map_conj_mul (x⁻¹ * g⁻¹) x L, h1]
     rw [hL, ← Subgroup.map_commutator,
-      CFSG.GroupTheory.pCoreOf_map_of_injective 2 _ (MulAut.conj x⁻¹).injective]
+      RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ (MulAut.conj x⁻¹).injective]
     exact Subgroup.map_mono (f := (MulAut.conj x⁻¹).toMonoidHom) hA.trivBar
 
 private theorem s7ccf_norm_back {G : Type} [Group G] {M A : Subgroup G} {x : G} (hxM : x ∈ M) :
@@ -423,45 +378,6 @@ theorem s7_conj_cfg {G : Type} [Group G] [Finite G] {M L Z Y A : Subgroup G} {g 
       (Subgroup.normalizer ((A.map (MulAut.conj x⁻¹).toMonoidHom : Subgroup G) : Set G) ≤ M →
         Subgroup.normalizer (A : Set G) ≤ M) :=
   ⟨s7ccf_cfg c hx, s7ccf_aconf hA hx, s7ccf_norm_back (c.base.loc.le hx)⟩
-
-private theorem s7_normalizer_le_normalizer_centralizer {G : Type} [Group G]
-    (A : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hh a ha
-    have ha' : g⁻¹ * a * g ∈ A := by
-      have h1 : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-      exact (hg _).mpr (by rw [h1]; exact ha)
-    have hc := hh _ ha'
-    calc a * (g * h * g⁻¹) = g * ((g⁻¹ * a * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * a * g)) * g⁻¹ := by rw [hc]
-      _ = g * h * g⁻¹ * a := by group
-  · intro hh a ha
-    have ha' : g * a * g⁻¹ ∈ A := (hg a).mp ha
-    have hc := hh _ ha'
-    calc a * h = g⁻¹ * ((g * a * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * a * g⁻¹)) * g := by rw [hc]
-      _ = h * a := by group
-
-private theorem s7noc_normalizer_map_subtype {G : Type} [Group G] {N : Subgroup G}
-    {Q : Subgroup ↥N} {n : ↥N} (hn : n ∈ Subgroup.normalizer (Q : Set ↥N)) :
-    (n : G) ∈ Subgroup.normalizer ((Q.map N.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro h
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨n * q * n⁻¹, (hn q).mp hq, rfl⟩
-  · rintro ⟨q, hq, hqh⟩
-    refine ⟨n⁻¹ * q * n, (hn (n⁻¹ * q * n)).mpr (by simpa [mul_assoc] using hq), ?_⟩
-    have e : (n : G)⁻¹ * (q : G) * n = h := by
-      rw [show (q : G) = n * h * (n : G)⁻¹ from hqh]
-      group
-    exact e
 
 private theorem s7noc_frattini {G : Type} [Group G] [Finite G] {N C M : Subgroup G} {p : ℕ}
     (hp : p.Prime) (hCN : C ≤ N) (hNC : N ≤ Subgroup.normalizer (C : Set G)) (hCM : C ≤ M)
@@ -493,7 +409,7 @@ private theorem s7noc_frattini {G : Type} [Group G] [Finite G] {N C M : Subgroup
   obtain ⟨n, hn, c, hc, hnc⟩ := hmem
   have hg' : g = (n : G) * (c : G) := (congrArg Subtype.val hnc).symm
   rw [hg']
-  exact M.mul_mem (hN (s7noc_normalizer_map_subtype hn))
+  exact M.mul_mem (hN (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn))
     (hCM (Subgroup.mem_subgroupOf.mp hc))
 
 theorem s7_norm_of_cent {G : Type} [Group G] [Finite G] {M A : Subgroup G} {p : ℕ}
@@ -508,7 +424,7 @@ theorem s7_norm_of_cent {G : Type} [Group G] [Finite G] {M A : Subgroup G} {p : 
       ↥(Subgroup.centralizer (A : Set G)))
     rwa [← Subgroup.orderOf_coe, hzp] at h
   exact s7noc_frattini hp (Subgroup.centralizer_le_normalizer _)
-    (s7_normalizer_le_normalizer_centralizer A) hC hdvd hM
+    (normalizer_le_normalizer_CE A) hC hdvd hM
 
 open scoped commutatorElement in
 private theorem s7sec_le_normalizer {G : Type} [Group G] {A X : Subgroup G}
@@ -651,18 +567,6 @@ theorem s7_j4_false (hJ4 : S7J4Rank) {G : Type} [Group G] [Finite G] {H M : Subg
     CFSG.SectionRank.pRank_eq_pRank_top_subgroup H
   omega
 
-private theorem s7iop_normal {X : Type} [Group X] (p : ℕ) :
-    (CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hle : (CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)).map
-        (MulAut.conj g).toMonoidHom ≤ CFSG.RankThree.PartOne.pElementSubgroup p ⊤ := by
-    unfold CFSG.RankThree.PartOne.pElementSubgroup
-    rw [MonoidHom.map_closure]
-    refine Subgroup.closure_mono ?_
-    rintro _ ⟨y, ⟨-, j, hj⟩, rfl⟩
-    exact ⟨Subgroup.mem_top _, j, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hj]⟩
-  exact hle ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
 private theorem s7iop_mem {X : Type} [Group X] {p : ℕ} (hp : p.Prime) {x : X}
     (hx : IsPGroup p (Subgroup.zpowers x)) :
     x ∈ CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X) := by
@@ -674,8 +578,8 @@ private theorem s7iop_mem {X : Type} [Group X] {p : ℕ} (hp : p.Prime) {x : X}
 theorem s7_image_opp {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (H : Subgroup G) :
     (ImageModK p H (Opp p H)).Normal ∧
       ∀ x : QuotK7 p H, IsPGroup p (Subgroup.zpowers x) → x ∈ ImageModK p H (Opp p H) := by
-  rw [CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.R72.imageModK_opp_eq_pElementSubgroup hp H]
-  exact ⟨s7iop_normal p, fun x hx => s7iop_mem hp hx⟩
+  rw [PartTwo.imageModK_opp_eq_pElementSubgroup hp H]
+  exact ⟨Section7.R72.pElementSubgroup_top_normal p, fun x hx => s7iop_mem hp hx⟩
 
 private theorem s7_not_solvable {G : Type} [Group G] [Finite G] {M L : Subgroup G}
     (hLM : L ≤ M) (hL : IsL3 (Bar2 L) 2) : ¬ Group.IsSolvable ↥M := by
@@ -698,14 +602,6 @@ private theorem s7_centralizer_ne_top {G : Type} [Group G] {A Z : Subgroup G} (h
   rw [← hc, Subgroup.commutator_eq_bot_iff_le_centralizer]
   exact Subgroup.le_centralizer_iff.mpr (by rw [htop]; exact le_top)
 
-private theorem s7_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  have h2 := hp.two_le
-  by_contra hlt
-  interval_cases p
-  · exact hp2 rfl
-  · exact hp3 rfl
-  · exact absurd hp (by norm_num)
-
 theorem s7_876_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h71 : UC22.F07.R71 D)
     (h72 : UC22.F07.R72 D) (hSimp : IsSimpleGroup CFSG.Blueprint.NativeSporadic.McL)
     (hCard : Nat.card CFSG.Blueprint.NativeSporadic.McL = 898128000)
@@ -725,7 +621,7 @@ theorem s7_876_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h71 : UC2
       Subgroup.normalizer (X : Set G) ≤ D.M :=
     fun X hXM hX1 hXp => hsp.normalizer_le hX1 hXp hXM
   have hp3 : p ≠ 3 := fun h => h3 (h ▸ hpσ)
-  have hp5 : 5 ≤ p := s7_five_le hp hp2 hp3
+  have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   have hthree : 3 ≤ CFSG.Open.pRank p D.M := hSg.three_le p hpσ
   have hAL : A ≤ L := hA.le.trans inf_le_right
   by_cases hp7 : p = 7
@@ -770,7 +666,7 @@ theorem s7_876_of_inputs {G : Type} [Group G] [Finite G] (D : Data G) (h71 : UC2
       by_contra hlt
       exact h3 (hSg.four_mem 3 Nat.prime_three (by norm_num) (by omega))
     have hZH : Z' ≤ Subgroup.normalizer (H : Set G) :=
-      hA'.normZ.trans (s7_normalizer_le_normalizer_centralizer A')
+      hA'.normZ.trans (normalizer_le_normalizer_CE A')
     have hCZ : Subgroup.centralizer (Z' : Set G) ≤ D.M :=
       (Subgroup.centralizer_le_normalizer (Z' : Set G)).trans c'.base.loc.hZN
     exact s7_theoremM hSimp hCard hOut hMult hCent hMax D.M H Z' hM hHM

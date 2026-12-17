@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E3ClosedTwo
 public import CFSG.Quasithin.Vol2.Ch11SecE3LieL2Up
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem isE_of_almostSimple_quot {n : ℕ} {F : Type} [Field F] [Finite F] [Char
   have hAK : A ≤ K := hAτ.trans hτK
   refine ⟨le_top, le_inf hτT hτK, hSyl, Or.inr ?_⟩
   have hO2 : CFSG.Open.pCore 2 Q' = ⊥ :=
-    le_bot_iff.mp (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
+    le_bot_iff.mp (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
   have hZC : E1.IsTwoClosed ((CFSG.Open.pCore 2 Q').comap ψ) := by
     rw [hO2, MonoidHom.comap_bot]
     exact ⟨ψ.ker, ⟨le_rfl, hker, by rw [Subgroup.relIndex_self]; norm_num⟩,
@@ -37,8 +38,8 @@ theorem isE_of_almostSimple_quot {n : ℕ} {F : Type} [Field F] [Finite F] [Char
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact ⟨hAT hx, hAK hx⟩
   have hCS : ψ.ker ≤ (T ⊓ K).subgroupOf K := by
-    have h2 := B6.pCoreOf_two_le_of_isSylowTwoOf hSylQ
-    rw [E1.pCoreOf_top_eq] at h2
+    have h2 := pCoreOf_le_of_isSylowTwoOf hSylQ
+    rw [B6.pCoreOf_top] at h2
     exact (CFSG.LieType.BorelTits.le_pCore 2 inferInstance hker).trans h2
   have hres : twoResidual (⊤ : Subgroup ↥K) = perfectCore (⊤ : Subgroup ↥K) :=
     E1.twoResidual_eq_perfectCore_of_surjective ψ hψ hSylQ
@@ -50,8 +51,8 @@ theorem isE_of_almostSimple_quot {n : ℕ} {F : Type} [Field F] [Finite F] [Char
   rw [Subgroup.card_map_of_injective (by
       rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hAS.solvableRadical_eq_bot])]
   have hAψ : IsElemAbelian 2 ((A.subgroupOf K).map ψ) := by
-    refine E1.isElemAbelian_map' ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
-    · have := E1.commute_of_isElemAbelian hA (Subgroup.mem_subgroupOf.mp x.2)
+    refine SignalizerFunctorTheorem.Quadratic.lift_elem_map ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => ?_⟩
+    · have := StandardType.a8nr_comm_of_mem hA (Subgroup.mem_subgroupOf.mp x.2)
         (Subgroup.mem_subgroupOf.mp y.2)
       simpa using this
     · have := hA.2 _ (Subgroup.mem_subgroupOf.mp hx)

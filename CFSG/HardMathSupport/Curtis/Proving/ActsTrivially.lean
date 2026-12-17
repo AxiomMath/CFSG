@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,20 +13,10 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_of_mem_normalizer {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) {x : G} (hx : x ∈ L) : g * x * g⁻¹ ∈ L :=
-  (hg x).1 hx
-
-theorem conj_inv_mem_of_mem_normalizer {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) {x : G} (hx : x ∈ L) : g⁻¹ * x * g ∈ L := by
-  have h := (Subgroup.inv_mem _ hg) x
-  rw [inv_inv] at h
-  exact h.1 hx
-
 def conjNormEquiv {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) :
     L ≃* L where
-  toFun x := ⟨g * x * g⁻¹, conj_mem_of_mem_normalizer hg x.2⟩
-  invFun x := ⟨g⁻¹ * x * g, conj_inv_mem_of_mem_normalizer hg x.2⟩
+  toFun x := ⟨g * x * g⁻¹, conj_mem_of_norm hg x.2⟩
+  invFun x := ⟨g⁻¹ * x * g, Quasithin.Asc94.conj_mem_of_normalizer hg x.2⟩
   left_inv x := by ext; simp [mul_assoc]
   right_inv x := by ext; simp [mul_assoc]
   map_mul' x y := by ext; simp [mul_assoc]
@@ -51,7 +43,7 @@ theorem blockU_conj_mem_normalizer {L : Subgroup G} {g : G}
       group
     rw [e]
     exact Subgroup.commutator_mem_commutator (blockQ_conj_mem_normalizer hg hq)
-      (conj_mem_of_mem_normalizer hg hx)
+      (conj_mem_of_norm hg hx)
   have h := key hu
   rw [Subgroup.mem_comap] at h
   change g * u * g⁻¹ ∈ ⁅blockQ L, L⁆
@@ -64,7 +56,7 @@ theorem blockZ_conj_mem_normalizer {L : Subgroup G} {g : G}
   refine Subgroup.mem_inf.2 ⟨blockU_conj_mem_normalizer hg hzU, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
-  have hc := Subgroup.mem_centralizer_iff.1 hzC _ (conj_inv_mem_of_mem_normalizer hg hh)
+  have hc := Subgroup.mem_centralizer_iff.1 hzC _ (Quasithin.Asc94.conj_mem_of_normalizer hg hh)
   calc h * (g * z * g⁻¹) = g * ((g⁻¹ * h * g) * z) * g⁻¹ := by group
     _ = g * (z * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc]
     _ = g * z * g⁻¹ * h := by group

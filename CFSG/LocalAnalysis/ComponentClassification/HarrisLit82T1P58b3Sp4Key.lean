@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Diag
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QRed
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L57
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Walter.W67.W1Prop24B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -22,10 +25,10 @@ theorem three_dvd_card_of_isSolvableTwoComponentIn {X : Type} [Group X] [Finite 
     rcases hJ.2.2.2 with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · rw [Nat.card_congr e.toEquiv]
       have h := card_eq_card_quotient_mul_card_subgroup (center SL(2, ZMod 3))
-      rw [P51Q.card_sl23, CFSG.ClassicalInvolution.sl2_natCard_center hodd] at h
+      rw [sl23_card, CFSG.ClassicalInvolution.sl2_natCard_center hodd] at h
       change 3 ∣ Nat.card (SL(2, ZMod 3) ⧸ center SL(2, ZMod 3))
       omega
-    · rw [Nat.card_congr e.toEquiv, P51Q.card_sl23]
+    · rw [Nat.card_congr e.toEquiv, sl23_card]
       norm_num
   rw [card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥J)]
   exact Dvd.dvd.mul_right hq _
@@ -138,9 +141,9 @@ theorem false_of_two_sl {X : Type} [Group X] [Finite X] {K : Type} [Field K] [Fi
         _ = ρ₂ (-1) := inv_eq_of_mul_eq_one_right hn2
     exact hneg (hinf _ _ h')
   set O := pPrimeCore 2 ↥J with hO
-  have hOodd : Odd (Nat.card O) := F3L57.odd_card_pPrimeCore ↥J
+  have hOodd : Odd (Nat.card O) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥J
   have hinv : ∀ w : ↥J, w * w = 1 → w ∈ O → w = 1 := fun w hw hwO =>
-    F3L57.eq_one_of_pow_two_pow_of_mem (k := 1) hOodd hwO (by rw [pow_one, pow_two, hw])
+    eq_one_of_two_elem (a := 1) hOodd hwO (by rw [pow_one, pow_two, hw])
   set cJ : ↥J := ⟨c, hcJ⟩ with hcJdef
   set uJ : ↥J := ⟨u, huJ⟩ with huJdef
   have hcJ2 : cJ * cJ = 1 := Subtype.ext hc2

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeCore
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
+import CFSG.Mathlib.Algebra.Group.Hom.End
 
 public section
 
@@ -95,7 +97,7 @@ theorem exists_omega_of_fixed (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 2 ^
     rwa [← veeH1_mul_veeH2, map_mul] at h
   obtain ⟨hω2, hωsym, hωfrob, hP1, hP2⟩ := omega_ring_identities h12
     (addMonoidEnd_pow_three_of_pow_three ρ veeH1_pow_three)
-    (addMonoidEnd_pow_three_of_pow_three ρ veeH2_pow_three) hz2 (addMonoidEnd_two_eq_zero h2)
+    (addMonoidEnd_pow_three_of_pow_three ρ veeH2_pow_three) hz2 (two_eq_zero_end h2)
   set ω : AddMonoid.End E := 1 + H1 * H1 + H2 * (1 + H1 + H1 * H1) with hωdef
   have key : ∀ (A B : AddMonoid.End E) (q : SpecialLinearGroup (Fin 4) F4),
       A * B = B * A → A * (1 + A + A * A) = 1 + A + A * A →
@@ -108,13 +110,13 @@ theorem exists_omega_of_fixed (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 2 ^
     have hPc : (1 + A + A * A) * ρ q = ρ q * (1 + A + A * A) :=
       (((Commute.one_left _).add_left hc).add_left (hc.mul_left hc)).eq
     have hPfix : ∀ e, A ((1 + A + A * A) e) = (1 + A + A * A) e := fun e => by
-      rw [← addMonoidEnd_mul_apply, hPA]
+      rw [← heis_end_mul_apply, hPA]
     have hBPfix : ∀ e, A (B ((1 + A + A * A) e)) = B ((1 + A + A * A) e) := fun e => by
-      rw [← addMonoidEnd_mul_apply A B, hAB, addMonoidEnd_mul_apply, hPfix]
+      rw [← heis_end_mul_apply A B, hAB, heis_end_mul_apply, hPfix]
     have hB1 : B * (1 + A + A * A) * ρ q = B * (1 + A + A * A) := by
       ext e
       change B ((1 + A + A * A) (ρ q e)) = B ((1 + A + A * A) e)
-      rw [← addMonoidEnd_mul_apply (1 + A + A * A), hPc, addMonoidEnd_mul_apply,
+      rw [← heis_end_mul_apply (1 + A + A * A), hPc, heis_end_mul_apply,
         htriv _ (hPfix e)]
     have hB2 : ρ q * (B * (1 + A + A * A)) = B * (1 + A + A * A) := by
       ext e
@@ -135,7 +137,7 @@ theorem exists_omega_of_fixed (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 2 ^
     refine apply_eq_of_isPerfect_of_card_le_four ρ (veeBlock_perfect c) (fixAddSubgroup A) hcard
       (fun q hq a ha => ?_) q hq e he
     change A (ρ q a) = ρ q a
-    rw [← addMonoidEnd_mul_apply, ← hqA q hq, addMonoidEnd_mul_apply]
+    rw [← heis_end_mul_apply, ← hqA q hq, heis_end_mul_apply]
     exact congrArg (ρ q) ha
   have hq1 : ∀ q ∈ veeBlock 3, ρ q * H1 = H1 * ρ q := fun q hq => by
     rw [hH1, ← map_mul, ← map_mul, veeBlock_three_le q hq]

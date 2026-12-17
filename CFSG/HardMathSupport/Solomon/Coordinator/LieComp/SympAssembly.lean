@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympAut
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OrderSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnipotentThree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,43 +21,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
-
-private theorem exists_statedClassicalModel_psp {S : Type} [Group S]
-    (idx : TauCeti.ValidLieTypeIndex)
-    (hsp : (∃ r q, idx.1 = .B r q ∧ (q.p = 2 ∨ r = 2)) ∨ ∃ r q, idx.1 = .C r q)
-    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
-    ∃ r f : ℕ, StatedClassicalModel S .PSp r (lieIndexChar idx.1) f := by
-  obtain ⟨d, hv⟩ := idx
-  rcases hsp with ⟨r, q, hd, hq⟩ | ⟨r, q, hd⟩
-  · dsimp only at hd
-    subst hd
-    have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
-      ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
-    rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · exact ⟨2, q.exponent, CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e⟩
-    · have hq2 : q.p = 2 := hq.resolve_right (by omega)
-      exact ⟨r, q.exponent,
-        CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hq2 hr3 e⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨r, q.exponent, CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv e⟩
-
-private theorem ringChar_eq_of_card {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime)
-    (hK : Nat.card K = ℓ ^ f) : ringChar K = ℓ := by
-  have := Fintype.ofFinite K
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : CharP K ℓ := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact ringChar.eq K ℓ
-
-private theorem congr_conj_apply {S G : Type} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem congr_self_eq {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
 
 theorem lieCompCase_symplectic
     (hb : LieOrderBridge) (hQ : YS08.LieQ.LieQConstrainedInner 3)
@@ -88,7 +53,7 @@ theorem lieCompCase_symplectic
       Nat.prime_three (by norm_num) hD hβ'
     have hβs : β = MulAut.conj (e'.symm t) := by
       apply (MulAut.congr e').injective
-      rw [← ht, congr_conj_apply, MulEquiv.apply_symm_apply]
+      rw [← ht, congr_conj', MulEquiv.apply_symm_apply]
     have hs3 : (e'.symm t) ^ 3 = 1 := by
       have hc : (e'.symm t) ^ 3 ∈ Subgroup.center S := by
         rw [Subgroup.mem_center_iff]
@@ -105,7 +70,7 @@ theorem lieCompCase_symplectic
     ·
       right
       have hS : IsChevOfChar 3 S :=
-        ⟨idx, YS08.isChevIndexOfChar_of_lieIndexChar_eq hℓ3, ⟨e⟩⟩
+        ⟨idx, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' hℓ3, ⟨e⟩⟩
       have hs1 : e'.symm t ≠ 1 := by
         intro h1
         apply hβ1
@@ -130,7 +95,7 @@ theorem lieCompCase_symplectic
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 3 Nat.prime_three _ hE hD hord
     have h1 := lieCompExport_fieldAut_sp spFactorFacts_holds spAltSixFacts_holds
       spFourTwoFacts_holds hr σ hσ
-    rw [ringChar_eq_of_card hℓ hK] at h1
+    rw [CFSG.ringChar_eq_of_card hℓ hK] at h1
     refine LieCompExport.of_congr e' ?_
     refine LieCompExport.of_congr (h⁻¹ : MulAut _) ?_
     rw [congr_self_eq, hβeq]

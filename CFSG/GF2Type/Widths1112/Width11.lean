@@ -19,14 +19,6 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.Blueprint CFSG.Ope
 
 namespace CFSG.GF2Type.Widths1112
 
-theorem factorization_two_card_co2 :
-    (Nat.card NativeSporadic.Co2).factorization 2 = 18 := by
-  rw [CFSG.Sporadic.Co2.card_Co2,
-    show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem widthEleven_false (hU : Co2ModuleUniqueness)
     (hAS : S14.AschbacherSmith35Input)
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {z : G} (hchar : IsCharTwoType G)
@@ -59,7 +51,7 @@ theorem widthEleven_false (hU : Co2ModuleUniqueness)
       co2_hgood co2_hF3 hcardΓ
   have hf : (Nat.card S.Mbar).factorization 2 = 18 := by
     rw [hMc, ← CFSG.Sporadic.Co2.card_Co2]
-    exact factorization_two_card_co2
+    exact S14.factorization_card_Co2
   have h2 : (Nat.card S.Mbar).factorization 2 + 3 ≤ 2 * S.width := by omega
   have hnwc := exists_conj_mem_QG_of_card S hAS (by omega) (by omega)
     (by rw [hf, hw]; decide)

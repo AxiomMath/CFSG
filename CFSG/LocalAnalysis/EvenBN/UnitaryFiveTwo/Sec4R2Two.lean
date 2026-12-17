@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4R2
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4D1Three
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -43,19 +47,6 @@ theorem commutator_sup_le_of {G : Type*} [Group G] {N A B : Subgroup G}
   intro x hx y hy
   have := (mem_centModSub.1 (step2 y hy hx)).2
   rwa [← commutatorElement_def] at this
-
-theorem conj_mem_commutator_self_of_mem_normalizer {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (K : Set G)) {x : G} (hx : x ∈ ⁅K, K⁆) : g * x * g⁻¹ ∈ ⁅K, K⁆ := by
-  have hle : ⁅K, K⁆ ≤ ⁅K, K⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [commutator_le]
-    intro a ha b hb
-    change g * ⁅a, b⁆ * g⁻¹ ∈ ⁅K, K⁆
-    rw [show g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ by
-      simp only [commutatorElement_def]
-      group]
-    exact commutator_mem_commutator ((mem_normalizer_iff.1 hg a).1 ha)
-      ((mem_normalizer_iff.1 hg b).1 hb)
-  exact hle hx
 
 theorem conj_mem_inf_centralizer {G : Type*} [Group G] {K M : Subgroup G} {g : G}
     (hK : g ∈ normalizer (K : Set G)) (hM : g ∈ normalizer (M : Set G)) {x : G}
@@ -130,7 +121,7 @@ theorem commutator_R_le (h : d.Hyp) :
 theorem R_le_normalizer_XFW
     (h : d.Hyp) :
     d.R ≤ normalizer (((d.X₄ ⊔ d.F) ⊔ d.W : Subgroup G) : Set G) := fun r hr => by
-  refine mem_normalizer_sup ?_ ?_
+  refine conj_sup_mem ?_ ?_
   · have hle : d.R ≤ normalizer ((d.X₄ ⊔ d.F : Subgroup G) : Set G) := by
       refine sup_le (fun s hs => mem_normalizer_fintype fun x hx => ?_)
         (zpowers_le.2 (mem_normalizer_fintype fun x hx => ?_))
@@ -183,7 +174,7 @@ theorem normalizer_R_le_normalizer_ZR
   have hc := conj_central_of_mem_normalizer (inv_mem hg) fun r hr => hcen z hz r hr
   rw [inv_inv] at hc
   exact h.mem_ZR_of_comm_A₁ (mem_centralizer_singleton_iff.2
-    (hc d.t (mem_sup_right (mem_zpowers _)))) fun a ha => hc a (mem_sup_left (d.A₁_le_S ha))
+    (hc d.t (Subgroup.mem_sup_right (mem_zpowers _)))) fun a ha => hc a (Subgroup.mem_sup_left (d.A₁_le_S ha))
 
 theorem inv_mul_mem_ZX₄_of_mem_W
     (h : d.Hyp) {w w' : G} (hw : w ∈ d.W) (hw' : w' ∈ d.W)
@@ -264,16 +255,16 @@ theorem commutator_R₂_le
       rw [h.V₂_comm_XFW hv hx, mul_inv_cancel_right]
       exact hx
   refine commutator_sup_le_of (h.R_le_normalizer_XFW) hVN
-    (fun a ha a' ha' => mem_sup_left (commutator_R_le h (commutator_mem_commutator ha ha')))
+    (fun a ha a' ha' => Subgroup.mem_sup_left (commutator_R_le h (commutator_mem_commutator ha ha')))
     (fun b hb b' hb' => ?_) fun r hr v hv => ?_
   · rw [commutatorElement_def, h.Y_comm (h.V₂_le_Y hb) (h.V₂_le_Y hb'),
       show b' * b * b⁻¹ * b'⁻¹ = 1 by group]
     exact one_mem _
   · obtain ⟨hvY, hvW⟩ := (h.mem_V₂_iff).1 hv
     have hle : d.R ≤ centModSub ((d.X₄ ⊔ d.F) ⊔ d.W) v := by
-      refine sup_le (fun s hs => mem_centModSub.2 ⟨h.R_le_normalizer_XFW (mem_sup_left hs),
-        mem_sup_right (hvW s hs)⟩) (zpowers_le.2 (mem_centModSub.2
-          ⟨h.R_le_normalizer_XFW (mem_sup_right (mem_zpowers _)), ?_⟩))
+      refine sup_le (fun s hs => mem_centModSub.2 ⟨h.R_le_normalizer_XFW (Subgroup.mem_sup_left hs),
+        Subgroup.mem_sup_right (hvW s hs)⟩) (zpowers_le.2 (mem_centModSub.2
+          ⟨h.R_le_normalizer_XFW (Subgroup.mem_sup_right (mem_zpowers _)), ?_⟩))
       have hz := Z₂_le_F (h.crossed_mem_Z₂_of_mem_V₂ hv)
       have e : d.t * v * d.t⁻¹ * v⁻¹ = v⁻¹ * d.t * v * d.t := by
         have hvφ : v * (v⁻¹ * d.t * v * d.t) = (v⁻¹ * d.t * v * d.t) * v :=
@@ -282,7 +273,7 @@ theorem commutator_R₂_le
         calc d.t * v * d.t * v⁻¹ = v * (v⁻¹ * d.t * v * d.t) * v⁻¹ := by group
           _ = v⁻¹ * d.t * v * d.t := by rw [hvφ]; group
       rw [e]
-      exact mem_sup_left (mem_sup_right hz)
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hz)
     rw [commutatorElement_def]
     exact (mem_centModSub.1 (hle hr)).2
 
@@ -291,27 +282,27 @@ theorem W_le_commutator_R₂
   by_contra hW
   have hle : ⁅d.R₂, d.R₂⁆ ≤ d.X₄ ⊔ d.F := fun x hx => by
     obtain ⟨a, ha, w, hw, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-      (fun a ha w hw => (h.V₂_comm_XFW (h.W_le_V₂ hw) (mem_sup_left ha)).symm)
+      (fun a ha w hw => (h.V₂_comm_XFW (h.W_le_V₂ hw) (Subgroup.mem_sup_left ha)).symm)
       (commutator_R₂_le h hx)
     have hwc : w ∈ ⁅d.R₂, d.R₂⁆ := by
       have := mul_mem (inv_mem (XF_le_commutator_R₂ ha)) hx
       rwa [inv_mul_cancel_left] at this
     by_cases hwz : w ∈ d.ZX₄
-    · exact mul_mem ha (mem_sup_right (d.ZX₄_le_F hwz))
+    · exact mul_mem ha (Subgroup.mem_sup_right (d.ZX₄_le_F hwz))
     · exfalso
       apply hW
       intro w' hw'
       by_cases hw'z : w' ∈ d.ZX₄
-      · exact XF_le_commutator_R₂ (mem_sup_right (d.ZX₄_le_F hw'z))
+      · exact XF_le_commutator_R₂ (Subgroup.mem_sup_right (d.ZX₄_le_F hw'z))
       · have hk := h.inv_mul_mem_ZX₄_of_mem_W hw hw' hwz hw'z
         rw [show w' = w * (w⁻¹ * w') by group]
-        exact mul_mem hwc (XF_le_commutator_R₂ (mem_sup_right (d.ZX₄_le_F hk)))
+        exact mul_mem hwc (XF_le_commutator_R₂ (Subgroup.mem_sup_right (d.ZX₄_le_F hk)))
   have hRn : d.V₂ ≤ normalizer (d.R : Set G) := fun v hv => mem_normalizer_fintype fun r hr => by
-    have hc : ⁅v, r⁆ ∈ ⁅d.R₂, d.R₂⁆ := commutator_mem_commutator (mem_sup_right hv)
-      (mem_sup_left hr)
+    have hc : ⁅v, r⁆ ∈ ⁅d.R₂, d.R₂⁆ := commutator_mem_commutator (Subgroup.mem_sup_right hv)
+      (Subgroup.mem_sup_left hr)
     rw [commutatorElement_def] at hc
     rw [show v * r * v⁻¹ = (v * r * v⁻¹ * r⁻¹) * r by group]
-    exact mul_mem (mem_sup_left (XF_le_S (hle hc))) hr
+    exact mul_mem (Subgroup.mem_sup_left (XF_le_S (hle hc))) hr
   have hV : d.V₂ ≤ d.Z₂ ⊔ d.W := fun v hv =>
     (h.crossed_mem_ZX₄_iff hv).1 (h.conj_of_mem_normalizer_ZR
       (h.normalizer_R_le_normalizer_ZR (hRn hv))).1
@@ -347,8 +338,8 @@ theorem R₂_inf_centralizer_eq
   rw [commutator_R₂_eq h]
   have hY : d.Y ≤ centralizer (((d.X₄ ⊔ d.F) ⊔ d.W : Subgroup G) : Set G) := fun y hy =>
     mem_centralizer_iff.2 fun x hx => (h.Y_comm_XFW hy hx).symm
-  refine le_antisymm (fun x hx => ?_) (le_inf (sup_le (fun f hf => mem_sup_left
-    (mem_sup_left (d.A₂_le_S (d.F_le_A₂ hf)))) le_sup_right)
+  refine le_antisymm (fun x hx => ?_) (le_inf (sup_le (fun f hf => Subgroup.mem_sup_left
+    (Subgroup.mem_sup_left (d.A₂_le_S (d.F_le_A₂ hf)))) le_sup_right)
     (sup_le (h.F_le_Y.trans hY) (h.V₂_le_Y.trans hY)))
   obtain ⟨hxR, hxC⟩ := Subgroup.mem_inf.1 hx
   obtain ⟨r, hr, v, hv, rfl⟩ := h.exists_mul_of_mem_R₂ hxR
@@ -366,18 +357,18 @@ theorem R₂_inf_centralizer_eq
     exact hk
   rcases (mem_sup_zpowers_iff h.t_mul_t htS).1 hr with hrS | hrS
   · obtain ⟨σ, hσ, rfl⟩ := hrS
-    refine mul_mem (mem_sup_left ⟨σ, mem_Fsub_of_comm_commutator_Ssub hσ fun y hy =>
-      d.ι_injective ?_, rfl⟩) (mem_sup_right hv)
+    refine mul_mem (Subgroup.mem_sup_left ⟨σ, mem_Fsub_of_comm_commutator_Ssub hσ fun y hy =>
+      d.ι_injective ?_, rfl⟩) (Subgroup.mem_sup_right hv)
     rw [map_mul, map_mul]
     have hyX : d.ι y ∈ (d.X₄ ⊔ d.F) ⊔ d.W := by
       have : d.ι y ∈ d.pull (X₄sub ⊔ Fsub) := ⟨y, commutator_Ssub_eq_X₄sub_sup_Fsub ▸ hy, rfl⟩
       rw [d.pull_sup] at this
-      exact mem_sup_left this
+      exact Subgroup.mem_sup_left this
     exact (hrC _ hyX).symm
   · exfalso
     apply h.not_comm_t_W
     intro w hw
-    have e1 := hrC w (mem_sup_right hw)
+    have e1 := hrC w (Subgroup.mem_sup_right hw)
     have e2 : (r * d.t) * w = w * (r * d.t) :=
       mem_centralizer_iff.1 (d.W_le_centralizer hw) _ hrS
     refine mul_left_cancel (a := r) ?_
@@ -403,8 +394,8 @@ theorem mem_of_central_mod_FV₂
       group
     have hmem : ⁅r, s⁆ ∈ d.F ⊔ d.V₂ := by
       rw [e]
-      exact mul_mem (inv_mem (mem_sup_right (h.W_le_V₂ hrW))) (hc s (mem_sup_left
-        (mem_sup_left hs)))
+      exact mul_mem (inv_mem (Subgroup.mem_sup_right (h.W_le_V₂ hrW))) (hc s (Subgroup.mem_sup_left
+        (Subgroup.mem_sup_left hs)))
     have hS : ⁅r, s⁆ ∈ d.S := by
       rw [commutatorElement_def]
       exact mul_mem ((mem_normalizer_iff.1 (h.R_le_normalizer_S hr) s).1 hs) (inv_mem hs)
@@ -423,7 +414,7 @@ theorem mem_of_central_mod_FV₂
     rw [d.pull_sup] at this
     exact this
   rcases (mem_sup_zpowers_iff h.t_mul_t htS).1 hr with hrS | hrS
-  · exact mem_sup_left (mul_mem (mem_sup_left (key r hrS hrs)) (mem_sup_right hk))
+  · exact Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left (key r hrS hrs)) (Subgroup.mem_sup_right hk))
   · have hs₀ : ∀ s ∈ d.S, ⁅r * d.t, s⁆ ∈ d.F := fun s hs => by
       rw [show ⁅r * d.t, s⁆ = ⁅r, s⁆ by
         simp only [commutatorElement_def]
@@ -433,10 +424,10 @@ theorem mem_of_central_mod_FV₂
       exact hrs s hs
     have hm := key _ hrS hs₀
     rw [show r * k = (r * d.t) * k * (k⁻¹ * d.t⁻¹ * k) by group]
-    refine mul_mem (mem_sup_left (mul_mem (mem_sup_left hm) (mem_sup_right hk))) ?_
+    refine mul_mem (Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right hk))) ?_
     rw [show k⁻¹ * d.t⁻¹ * k = (k⁻¹ * d.t⁻¹ * k * d.t) * d.t⁻¹ by group, h.t_inv]
-    exact mul_mem (mem_sup_left (mem_sup_right (h.Z₂_le_V₂ (h.crossed_mem_Z₂_of_mem_V₂ hk))))
-      (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.Z₂_le_V₂ (h.crossed_mem_Z₂_of_mem_V₂ hk))))
+      (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem commutator_t_mem_FV₂
     (h : d.Hyp) {y : G}
@@ -448,7 +439,7 @@ theorem commutator_t_mem_FV₂
     simp only [commutatorElement_def]
     rw [show d.t * (r * k) * d.t⁻¹ * (r * k)⁻¹ = (d.t * r) * k * d.t⁻¹ * k⁻¹ * r⁻¹ by group, htr]
     group]
-  exact mem_sup_left ((mem_normalizer_iff.1 (h.R_le_normalizer_F hr) _).1 hz)
+  exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 (h.R_le_normalizer_F hr) _).1 hz)
 
 theorem crossed_mem_of_mem_normalizer_R₂
     (h : d.Hyp) {x : G}
@@ -456,9 +447,9 @@ theorem crossed_mem_of_mem_normalizer_R₂
   have hxC : x ∈ normalizer ((d.F ⊔ d.V₂ : Subgroup G) : Set G) := by
     rw [← R₂_inf_centralizer_eq h]
     exact mem_normalizer_fintype fun y hy => conj_mem_inf_centralizer hx
-      (mem_normalizer_fintype fun z hz => conj_mem_commutator_self_of_mem_normalizer hx hz) hy
+      (mem_normalizer_fintype fun z hz => CFSG.conj_mem_commutator_of_mem_normalizer hx hz) hy
   have hxD : x ∈ normalizer ((⁅d.R₂, d.R₂⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_fintype fun z hz => conj_mem_commutator_self_of_mem_normalizer hx hz
+    mem_normalizer_fintype fun z hz => CFSG.conj_mem_commutator_of_mem_normalizer hx hz
   have hXV : (d.X₄ ⊔ d.F) ⊔ d.V₂ = ⁅d.R₂, d.R₂⁆ ⊔ (d.F ⊔ d.V₂) := by
     rw [commutator_R₂_eq h]
     refine le_antisymm (sup_le (le_sup_left.trans le_sup_left) (le_sup_right.trans le_sup_right))
@@ -466,8 +457,8 @@ theorem crossed_mem_of_mem_normalizer_R₂
         ((le_sup_right : d.F ≤ d.X₄ ⊔ d.F).trans le_sup_left) le_sup_right))
   have hxX : x ∈ normalizer (((d.X₄ ⊔ d.F) ⊔ d.V₂ : Subgroup G) : Set G) := by
     rw [hXV]
-    exact mem_normalizer_sup hxD hxC
-  have htR₂ : d.t ∈ d.R₂ := mem_sup_left (mem_sup_right (mem_zpowers _))
+    exact conj_sup_mem hxD hxC
+  have htR₂ : d.t ∈ d.R₂ := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have hm : x * d.t * x⁻¹ ∈ d.R₂ := (mem_normalizer_iff.1 hx _).1 htR₂
   have hcen : ∀ y ∈ d.R₂, ⁅x * d.t * x⁻¹, y⁆ ∈ d.F ⊔ d.V₂ := fun y hy => by
     have hy' : x⁻¹ * y * x ∈ d.R₂ := by
@@ -481,7 +472,7 @@ theorem crossed_mem_of_mem_normalizer_R₂
   have hmem := h.mem_of_central_mod_FV₂ hm hcen
   have htn : ∀ k ∈ (d.X₄ ⊔ d.F) ⊔ d.V₂, d.t * k * d.t ∈ (d.X₄ ⊔ d.F) ⊔ d.V₂ := fun k hk => by
     have htN : d.t ∈ normalizer (((d.X₄ ⊔ d.F) ⊔ d.V₂ : Subgroup G) : Set G) := by
-      refine mem_normalizer_sup (mem_normalizer_fintype fun a ha => ?_)
+      refine conj_sup_mem (mem_normalizer_fintype fun a ha => ?_)
         (mem_normalizer_fintype fun v hv => ?_)
       · rw [← h.t_comm_of_mem_L (d.pull_le_L _ (XF_le_S ha)), mul_inv_cancel_right]
         exact ha
@@ -495,7 +486,7 @@ theorem crossed_mem_of_mem_normalizer_R₂
       have := (mem_normalizer_iff.1 (inv_mem hxX) _).1 hk
       rwa [show x⁻¹ * (x * d.t * x⁻¹) * x⁻¹⁻¹ = d.t by group] at this
     obtain ⟨a, ha, v, hv, e⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
-      (fun a ha v hv => (h.Y_comm_XFW (h.V₂_le_Y hv) (mem_sup_left ha)).symm) htX
+      (fun a ha v hv => (h.Y_comm_XFW (h.V₂_le_Y hv) (Subgroup.mem_sup_left ha)).symm) htX
     have hvH : v ∈ d.H := by
       rw [show v = a⁻¹ * d.t by rw [← e]; group]
       exact mul_mem (inv_mem (h.L_le_H (d.pull_le_L _ (XF_le_S ha)))) h.t_mem_H

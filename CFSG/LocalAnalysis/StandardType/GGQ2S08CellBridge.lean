@@ -245,3 +245,46 @@ theorem ggQ2s08_cell_of_coords (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open TestLin
+variable {G : Type} [Group G] {Bs : Subgroup G} {L : Subgroup G} {x : G}
+
+public theorem ggQ2s08ab_card_bs (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
+    (κ : M.V ≃ₗ[ZMod 3] Vn n) : Nat.card ↥Bs = 3 ^ n := by
+  have hV : Nat.card M.V = 3 ^ n := by
+    rw [Nat.card_congr κ.toEquiv]
+    simp [Vn]
+  calc Nat.card ↥Bs = Nat.card (Additive ↥Bs) := rfl
+    _ = Nat.card M.V := Nat.card_congr M.model.toEquiv
+    _ = 3 ^ n := hV
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open TestLin
+variable {G : Type} [Group G] {Bs : Subgroup G} {L : Subgroup G} {x : G}
+
+public theorem ggQ2s08ab_card_comap (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
+    (κ : M.V ≃ₗ[ZMod 3] Vn n) (R : Subgroup (Vn n ≃ₗ[ZMod 3] Vn n))
+    (hR : R ≤ (ggAutomizer ⊤ Bs).map (ggQ2CellLin M κ)) :
+    Nat.card ↥(R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs) = Nat.card ↥R := by
+  have hinj : Function.Injective (ggQ2CellLin M κ) := ggQ2CellLin_injective M κ
+  have hmap : (R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs).map (ggQ2CellLin M κ) = R := by
+    apply le_antisymm
+    · intro r hr
+      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hr
+      exact hφ.1
+    · intro r hr
+      obtain ⟨φ, hφA, hφr⟩ := Subgroup.mem_map.mp (hR hr)
+      refine Subgroup.mem_map.mpr ⟨φ, ⟨?_, hφA⟩, hφr⟩
+      exact Subgroup.mem_comap.mpr (hφr ▸ hr)
+  have hcard : Nat.card ↥((R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs).map
+      (ggQ2CellLin M κ)) = Nat.card ↥(R.comap (ggQ2CellLin M κ) ⊓ ggAutomizer ⊤ Bs) :=
+    Subgroup.card_map_of_injective (f := ggQ2CellLin M κ) hinj
+  rw [hmap] at hcard
+  exact hcard.symm
+
+end CFSG.StandardType

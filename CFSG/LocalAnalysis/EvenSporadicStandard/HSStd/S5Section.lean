@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5A8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Steps
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,22 +111,6 @@ theorem alternatingGroup_eight_isPerfect : Group.IsPerfect (alternatingGroup (Fi
     exact (bot_ne_top htop).elim
   · exact h
 
-theorem commutator_eq_self_of_equiv_alternating_eight {Y : Type*} [Group Y] {B : Subgroup Y}
-    (e : ↥B ≃* alternatingGroup (Fin 8)) : ⁅B, B⁆ = B := by
-  have hperf : commutator ↥B = ⊤ := by
-    have h1 : commutator (alternatingGroup (Fin 8)) = ⊤ := alternatingGroup_eight_isPerfect.1
-    rw [eq_top_iff]
-    intro x _
-    have hx : e x ∈ (commutator ↥B).map e.toMonoidHom := by
-      rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective,
-        ← commutator_def, h1]
-      exact mem_top _
-    obtain ⟨y, hy, hyx⟩ := hx
-    exact (e.injective hyx) ▸ hy
-  have h2 : (commutator ↥B).map B.subtype = ⁅B, B⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← h2, hperf, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem derivedCentralizerIn_le_centralizer (L : Subgroup G) (v : G) :
     derivedCentralizerIn L v ≤ centralizer ({v} : Set G) := by
   rintro _ ⟨x, -, rfl⟩
@@ -153,26 +138,13 @@ theorem derivedCentralizerIn_equiv {L : Subgroup G} {v : G}
     map_commutator_range ψ hψ T hrange
   exact ⟨(MulEquiv.subgroupCongr hΛ).trans (Subgroup.equivMapOfInjective _ ψ hψ).symm⟩
 
-theorem commutator_mul_central {Y : Type*} [Group Y] {a c y : Y} (hc : c ∈ center Y) :
-    ⁅a * c, y⁆ = ⁅a, y⁆ := by
-  have hcy : c * y * c⁻¹ = y := by
-    rw [← mem_center_iff.1 hc y, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * y * (a * c)⁻¹ * y⁻¹ = a * (c * y * c⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = a * y * a⁻¹ * y⁻¹ := by rw [hcy]
-
-theorem commutator_mul_central_mul {Y : Type*} [Group Y] {a b c d : Y} (hc : c ∈ center Y)
-    (hd : d ∈ center Y) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutator_mul_central hc, ← commutatorElement_inv, commutator_mul_central hd,
-    commutatorElement_inv]
-
 theorem subgroupOf_normal_of_sectionImage_normal {v : G} {A : Subgroup G}
     (hA : A ≤ centralizer ({v} : Set G)) (e : ↥A ≃* alternatingGroup (Fin 8))
     (hN : (sectionImage v A).Normal) : (A.subgroupOf (centralizer ({v} : Set G))).Normal := by
   set H := centralizer ({v} : Set G) with hH
   set AH := A.subgroupOf H with hAH
   have hperf : ⁅AH, AH⁆ = AH :=
-    commutator_eq_self_of_equiv_alternating_eight ((Subgroup.subgroupOfEquivOfLe hA).trans e)
+    Zassenhaus.Outer.commutator_eq_self_of_equiv_alt8 ((Subgroup.subgroupOfEquivOfLe hA).trans e)
   have hPn : ((sectionImage v A).comap (QuotientGroup.mk' (vSub v))).Normal :=
     hN.comap (QuotientGroup.mk' (vSub v))
   set P := (sectionImage v A).comap (QuotientGroup.mk' (vSub v)) with hP
@@ -187,7 +159,7 @@ theorem subgroupOf_normal_of_sectionImage_normal {v : G} {A : Subgroup G}
       have hc2 : b⁻¹ * y ∈ vSub v := QuotientGroup.eq.1 hby
       have hx' : x = a * (a⁻¹ * x) := by group
       have hy' : y = b * (b⁻¹ * y) := by group
-      rw [hx', hy', commutator_mul_central_mul (vSub_le_center v hc1) (vSub_le_center v hc2)]
+      rw [hx', hy', commutatorElement_mul_center (vSub_le_center v hc1) (vSub_le_center v hc2)]
       rw [← hperf]
       exact Subgroup.commutator_mem_commutator ha hb
     · conv_lhs => rw [← hperf]

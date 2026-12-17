@@ -9,6 +9,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LieType.SteinbergBRAutGL32
 public import Certificates.Certificate4122
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Adapters.StatedPSLTwoNine
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -56,13 +59,13 @@ open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
 
 theorem sylowAutTrivial_sl_three_two :
     SylowAutTrivial (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-  have := slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   let e₃ : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃*
       Matrix.GeneralLinearGroup (Fin 3) (ZMod 2) :=
     MulEquiv.ofBijective _ CFSG.LocalAnalysis.ComponentInitial.bijective_toGL_three_zmod_two
   have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
     rw [Nat.card_congr e₃.toEquiv]
-    exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+    exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
   have ha : Nat.card (MulAut (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))) = 336 := by
     rw [Nat.card_congr (MulAut.congr e₃).toEquiv]
     exact CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32
@@ -93,10 +96,6 @@ section Seven
 
 open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
 
-theorem sq_eq_one_of_commute_dGens :
-    ∀ σ : P7, (∀ g ∈ dGens, σ * g = g * σ) → σ ^ 2 = 1 :=
-  Certificates.certificate4122
-
 theorem sylowAutTrivial_alt_seven : SylowAutTrivial (alternatingGroup (Fin 7)) := by
   have hp : IsPGroup 2 T7 := isSylowTwoOf_T7.2.1
   have hi : ¬ 2 ∣ T7.index := by
@@ -116,7 +115,7 @@ theorem sylowAutTrivial_alt_seven : SylowAutTrivial (alternatingGroup (Fin 7)) :
     rw [MulAut.conjNormal_apply] at h1
     exact mul_inv_eq_iff_eq_mul.1 h1
   have h2 : (MulAut.conjNormal σ : MulAut (alternatingGroup (Fin 7))) ^ 2 = 1 := by
-    rw [← map_pow, sq_eq_one_of_commute_dGens σ hc, map_one]
+    rw [← map_pow, Certificates.certificate4122 σ hc, map_one]
   have hdvd : orderOf (MulAut.conjNormal σ : MulAut (alternatingGroup (Fin 7))) ∣ 2 :=
     orderOf_dvd_of_pow_eq_one h2
   have hcop : Nat.Coprime (orderOf (MulAut.conjNormal σ : MulAut (alternatingGroup (Fin 7)))) 2 :=
@@ -134,12 +133,12 @@ theorem sylowAutTrivial_model_five {S : Type} [Group S] [Finite S]
 
 theorem sylowAutTrivial_model_nine {S : Type} [Group S] [Finite S]
     (h : StatedClassicalModel S .PSL 2 3 2) : SylowAutTrivial S := by
-  obtain ⟨e⟩ := Setup.Family.alternating_six_of_model_nine h
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h
   exact sylowAutTrivial_alt (Or.inr (Or.inl rfl)) e
 
 theorem sylowAutTrivial_model_seven {S : Type} [Group S] [Finite S]
     (h : StatedClassicalModel S .PSL 2 7 1) : SylowAutTrivial S := by
-  obtain ⟨e⟩ := Over.nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   exact SylowAutTrivial.of_mulEquiv e sylowAutTrivial_sl_three_two
 
 theorem sylowAutTrivial_psl_three_two {S : Type} [Group S] [Finite S]

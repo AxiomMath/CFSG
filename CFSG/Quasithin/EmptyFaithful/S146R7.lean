@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146R6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,7 +18,7 @@ theorem exists_odd_of_secIso_dihedral {A Q : Subgroup G} {p : ℕ} (hp : p.Prime
   have hord : orderOf (e.symm (DihedralGroup.r 1)) = p := by
     rw [MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
   obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective (e.symm (DihedralGroup.r 1))
-  obtain ⟨k, hk⟩ := exists_odd_orderOf_pow (y : G)
+  obtain ⟨k, hk⟩ := exists_odd_pow (y : G)
   have hzA : (y : G) ^ 2 ^ k ∈ A := A.pow_mem y.2 _
   refine ⟨(y : G) ^ 2 ^ k, hzA, fun hzQ => ?_, hk⟩
   have hone : (QuotientGroup.mk (⟨(y : G) ^ 2 ^ k, hzA⟩ : ↥A) : ↥A ⧸ Q.subgroupOf A) = 1 :=
@@ -51,7 +52,7 @@ theorem stage14612_of_part (h5 : Stage1461Five) (h : Stage14612Part) : Stage1461
     have hXF : oTwoUpper Hi ≤ oTwoFstarIn H :=
       (((oTwoUpper_mono hHiH).trans (hred.oTwoUpper_le_pq hT2)).trans hred.le_oTwoPIn).trans
         (oTwoPIn_le_oTwoFstarIn hred.prime H)
-    exact S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S146A.oTwoUpper_idem Hi) hXF
+    exact S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S15221.oTwoUpper_idem_eq Hi) hXF
       (hQHi.trans (le_normalizer_oTwoUpper Hi))
   exact ⟨key H₁ (hdec.le₁.trans hdec.le) hdec.Q₁
       (exists_odd_of_secIso_dihedral hred.prime hred.odd hdec.dihedral₁),

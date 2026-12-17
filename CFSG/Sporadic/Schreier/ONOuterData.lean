@@ -891,3 +891,23 @@ structure SmallChain where
     #[1, 2, 4, 6, 11, 14, 19]]
 
 end CFSG.ONSchreier.Data
+
+end
+
+namespace CFSG.ONSchreier
+
+public theorem tpoints_size : Data.TPoints.size = 32 := by decide
+
+end CFSG.ONSchreier
+
+namespace CFSG.ONSchreier
+
+public theorem qblocks_size : Data.quotientBlocks.size = 120 := by decide
+
+end CFSG.ONSchreier
+
+namespace CFSG.ONSchreier
+
+public theorem t32_gens_size : Data.T32Chain.generators.size = 6 := by decide
+
+end CFSG.ONSchreier

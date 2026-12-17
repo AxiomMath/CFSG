@@ -8,12 +8,6 @@ namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open CFSG.Open CFSG.GorensteinWalter
 
-theorem hasDihedralSylowTwo_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (e : X ≃* Y) (h : HasDihedralSylowTwo X) : HasDihedralSylowTwo Y := by
-  obtain ⟨S, n, hn, ⟨eS⟩⟩ := h
-  refine ⟨S.mapSurjective (f := e.toMonoidHom) e.surjective, n, hn, ⟨?_⟩⟩
-  exact ((S : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eS
-
 theorem involution_dichotomy {R : Type} [Group R] [Finite R] (N : Subgroup R) [N.Normal]
     [IsSimpleGroup N] (hN : HasDihedralSylowTwo N) (r : R) (hr : r ^ 2 = 1) :
     (∃ u w : N, u ^ 2 = 1 ∧ w ^ 2 = 1 ∧ u ≠ 1 ∧ w ≠ 1 ∧ u ≠ w ∧ u * w = w * u ∧
@@ -77,7 +71,7 @@ theorem mulAut_involution_dichotomy {Q : Type} [Group Q] [Finite Q] [IsSimpleGro
       α u = u ∧ α w = w) ∨
       ∀ y : Q, orderOf y = 4 → α y ≠ y := by
   have hQ' : HasDihedralSylowTwo (⊤ : Subgroup Q) :=
-    hasDihedralSylowTwo_of_mulEquiv Subgroup.topEquiv.symm hQ
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer Subgroup.topEquiv.symm hQ
   have : IsSimpleGroup (⊤ : Subgroup Q) := Subgroup.topEquiv.isSimpleGroup
   have hcen : ∀ x : Q, (∀ y : Q, x * y = y * x) → x = 1 := by
     intro x hx
@@ -106,7 +100,7 @@ theorem mulAut_involution_dichotomy {Q : Type} [Group Q] [Finite Q] [IsSimpleGro
   let e : Q ≃* N := MonoidHom.ofInjective hcinj
   have he : ∀ x, (e x : MulAut Q) = c x := fun x => MonoidHom.ofInjective_apply hcinj
   have : IsSimpleGroup N := e.symm.isSimpleGroup
-  have hNd : HasDihedralSylowTwo N := hasDihedralSylowTwo_of_mulEquiv e hQ
+  have hNd : HasDihedralSylowTwo N := CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer e hQ
   have hα2 : α ^ 2 = 1 := by
     ext x
     simp [pow_two, MulAut.mul_apply, hα]

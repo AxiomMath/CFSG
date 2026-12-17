@@ -44,12 +44,6 @@ private lemma spForm_frame_f_e {e f : Fin 4 → Fin r ⊕ Fin r → K} (hef : Is
   · rw [ite_eq_left h, ite_eq_left h.symm]
   · rw [ite_eq_right h, ite_eq_right fun h' => h h'.symm]
 
-private lemma spN_mul_spN (a c a' c' : Fin r ⊕ Fin r → K) :
-    spN a c * spN a' c' = spForm a' c • spT c' a + spForm c' c • spT a' a +
-      spForm a' a • spT c' c + spForm c' a • spT a' c := by
-  simp only [spN, Matrix.add_mul, Matrix.mul_add, spT_mul_spT]
-  abel
-
 private lemma frame_spN_mul {e f : Fin 4 → Fin r ⊕ Fin r → K} (hef : IsSpFrame e f)
     (i j k l : Fin 4) : spN (e i) (f j) * spN (e k) (f l) =
       (if j = k then 1 else 0) • spT (f l) (e i) - (if i = l then 1 else 0) • spT (e k) (f j) := by

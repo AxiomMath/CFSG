@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshL7Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshNormalizerE
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshCentralizerEq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshIndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -88,7 +91,7 @@ theorem yosh7_model [Finite G] (hG : IsSimpleGroup G) (D : FusionData 1 k) (E : 
   have Ay := l7A_spec D E he2 hue hbad hA
   have := hG
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hee : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two he2
+  have hee : e * e = 1 := mul_self_of_orderOf_eq_two he2
   have hna : ∃ a b : G, a * b ≠ b * a := ⟨d, e, not_commute_d_e hd⟩
   have hfac : (Nat.card G).factorization 2 = 10 :=
     factorization_eq_ten hna hee (Nn e₀) (card_Nn e₀ he2 hd)
@@ -108,7 +111,7 @@ theorem yosh7_model [Finite G] (hG : IsSimpleGroup G) (D : FusionData 1 k) (E : 
     have := gen5_d_mem (β := 1) e₀ he2 hd
     rwa [gen5_d] at this
   have hdL : d ∈ normalizer (EG E : Set G) :=
-    mem_normalizer_of_conj_mem _ d (F.EN d hdN)
+    normalizer_of_conj_le _ d (F.EN d hdN)
   have hTSyl : Nat.card (SG E ⊓ centralizer ({e} : Set G) : Subgroup G) =
       2 ^ (Nat.card (centralizer ({e} : Set G))).factorization 2 := by
     rw [Sy.cardT, card_cent_e e₀, factorization_two_pow_seven_mul]
@@ -146,7 +149,7 @@ theorem yosh7_model [Finite G] (hG : IsSimpleGroup G) (D : FusionData 1 k) (E : 
       (fun y hy hyx => Subgroup.mem_inf.2 ⟨F.ES hy, mem_centralizer_singleton_iff.2 hyx⟩)
       (by rw [hEx, Sy.cardR])
   have hu2 : uG E * uG E = 1 :=
-    mul_self_eq_one_of_orderOf_eq_two (by rw [orderOf_isConj Fu.uConj, he2])
+    mul_self_of_orderOf_eq_two (by rw [orderOf_isConj Fu.uConj, he2])
   obtain ⟨ℓu, hℓu, hu⟩ := fuse (uG E) Fu.uE Fu.uConj Sy.cardSu Sy.cardEu
   obtain ⟨ℓue, hℓue, hue'⟩ := fuse (uG E * e) Fu.ueE Fu.ueConj Sy.cardSue Sy.cardEue
   have hfu : ∃ ℓ ∈ normalizer (EG E : Set G), ℓ * e * ℓ⁻¹ = uG E :=
@@ -159,10 +162,10 @@ theorem yosh7_model [Finite G] (hG : IsSimpleGroup G) (D : FusionData 1 k) (E : 
     conj_mem_of_mem_normalizer ((hLmem ℓ).1 hℓ)
   have hLc : ∀ ℓ ∈ L, ℓ * cG e₀ * ℓ⁻¹ = cG e₀ := fun ℓ hℓ => F.conj_c ((hLmem ℓ).1 hℓ)
   have hSL : SG E ≤ L := fun s hs =>
-    (hLmem s).2 (mem_normalizer_of_conj_mem _ s (F.SN s hs))
+    (hLmem s).2 (normalizer_of_conj_le _ s (F.SN s hs))
   have hEL : EG E ≤ L := F.ES.trans hSL
   have hNL : Nn e₀ ≤ L := fun n hn =>
-    (hLmem n).2 (mem_normalizer_of_conj_mem _ n (F.EN n hn))
+    (hLmem n).2 (normalizer_of_conj_le _ n (F.EN n hn))
   have hfu' : ∃ ℓ ∈ L, ℓ * e * ℓ⁻¹ = uG E := by
     obtain ⟨ℓ, hℓ, h⟩ := hfu
     exact ⟨ℓ, (hLmem ℓ).2 hℓ, h⟩

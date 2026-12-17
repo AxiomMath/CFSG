@@ -16,10 +16,6 @@ section SL
 
 variable {F : Type} [Field F]
 
-theorem statedScalars_subgroupOf_eq_bot [CharP F 2] :
-    (StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
-
 end SL
 
 section Six
@@ -71,7 +67,7 @@ section Model
 variable {F : Type} [Field F] [Fintype F] [CharP F 2]
 
 noncomputable def statedProjEquiv : StatedProj (StatedSL 2 F) ≃* ↥(StatedSL 2 F) :=
-  (QuotientGroup.quotientMulEquivOfEq statedScalars_subgroupOf_eq_bot).trans
+  (QuotientGroup.quotientMulEquivOfEq Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot).trans
     QuotientGroup.quotientBot
 
 theorem isPSL_of_mulEquiv {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)

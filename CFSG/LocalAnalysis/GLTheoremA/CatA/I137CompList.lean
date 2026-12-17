@@ -8,6 +8,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Models
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagChev
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -16,46 +18,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420
-
-private theorem prime_eq_two_of_card_eq_two_pow {q : TauCeti.PrimePower} {n : ℕ}
-    (h : q.card = 2 ^ n) : q.p = 2 := by
-  have hdvd : q.p ∣ 2 ^ n := by
-    rw [← h, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p (Nat.ne_of_gt q.exponent_pos)
-  exact Nat.prime_eq_prime_of_dvd_pow q.prime_p Nat.prime_two hdvd
-
-private theorem prime_eq_two_of_card_eq_two {q : TauCeti.PrimePower} (h : q.card = 2) :
-    q.p = 2 :=
-  prime_eq_two_of_card_eq_two_pow (n := 1) (by rw [h]; norm_num)
-
-private theorem prime_eq_two_of_card_eq_eight {q : TauCeti.PrimePower} (h : q.card = 8) :
-    q.p = 2 :=
-  prime_eq_two_of_card_eq_two_pow (n := 3) (by rw [h]; norm_num)
-
-private theorem orderA_two_ge_20160 {R : ℕ} (hR : 4 ≤ R) : 20160 ≤ orderA 2 R := by
-  rw [I137C3.Core3Arith.orderA_two]
-  set X := R ^ 3 * ((R ^ 2 - 1) * (R ^ 3 - 1)) with hX
-  have hgpos : 0 < Nat.gcd 3 (R - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
-  have hgle : Nat.gcd 3 (R - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
-  have hdiv : X / 3 ≤ X / Nat.gcd 3 (R - 1) := Nat.div_le_div_left hgle hgpos
-  have h1 : 64 ≤ R ^ 3 := by
-    calc 64 = 4 ^ 3 := by norm_num
-      _ ≤ R ^ 3 := Nat.pow_le_pow_left hR 3
-  have h2 : 15 ≤ R ^ 2 - 1 := by
-    have : 16 ≤ R ^ 2 := by
-      calc 16 = 4 ^ 2 := by norm_num
-        _ ≤ R ^ 2 := Nat.pow_le_pow_left hR 2
-    omega
-  have h3 : 63 ≤ R ^ 3 - 1 := by omega
-  have hXlow : 60480 ≤ X := by
-    calc 60480 = 64 * (15 * 63) := by norm_num
-      _ ≤ R ^ 3 * ((R ^ 2 - 1) * (R ^ 3 - 1)) :=
-          Nat.mul_le_mul h1 (Nat.mul_le_mul h2 h3)
-  have hmain : 20160 ≤ X / 3 := by
-    rw [Nat.le_div_iff_mul_le (by norm_num : 0 < 3)]
-    norm_num
-    exact hXlow
-  exact hmain.trans hdiv
 
 private theorem orderA_two_gt_25920 {R : ℕ} (hR : 16 ≤ R) : 25920 < orderA 2 R := by
   rw [I137C3.Core3Arith.orderA_two]
@@ -156,17 +118,17 @@ private theorem characteristic_two_of_list93three_shape {d : TauCeti.ValidLieTyp
   rcases h with ⟨q, hd, hq⟩ | ⟨q, hd, hq⟩ | ⟨q, hd, hq⟩ | ⟨q, hd, hq⟩ | ⟨q, hd, hq⟩ |
     ⟨q, hd, hq⟩ | hd | ⟨q, hd, hq1, hq2⟩ | ⟨q, hd, hq1, hq2⟩
   · rw [hd, TauCeti.LieTypeIndex.characteristic_D]
-    exact prime_eq_two_of_card_eq_two hq
+    exact p_eq_two_of_card_eq_two hq
   · rw [hd, TauCeti.LieTypeIndex.characteristic_B]
-    exact prime_eq_two_of_card_eq_eight hq
+    exact t2021Layer_p_eq_two_of_card_eq_eight hq
   · rw [hd, TauCeti.LieTypeIndex.characteristic_G2]
-    exact prime_eq_two_of_card_eq_eight hq
+    exact t2021Layer_p_eq_two_of_card_eq_eight hq
   · rw [hd, TauCeti.LieTypeIndex.characteristic_twistedA]
-    exact prime_eq_two_of_card_eq_eight hq
+    exact t2021Layer_p_eq_two_of_card_eq_eight hq
   · rw [hd, TauCeti.LieTypeIndex.characteristic_twistedA]
-    exact prime_eq_two_of_card_eq_two hq
+    exact p_eq_two_of_card_eq_two hq
   · rw [hd, TauCeti.LieTypeIndex.characteristic_trialityD4]
-    exact prime_eq_two_of_card_eq_two hq
+    exact p_eq_two_of_card_eq_two hq
   · rw [hd, TauCeti.LieTypeIndex.characteristic_reeF4]
   · rw [hd, TauCeti.LieTypeIndex.characteristic_A, hq1]
   · rw [hd, TauCeti.LieTypeIndex.characteristic_twistedA, hq1]
@@ -361,7 +323,7 @@ theorem not_isChevSimple_of_isList93 (hb : LieOrderBridge) (hA : Chev2OddAmb) {p
           have hc : q.card = 2 ^ q.exponent := by
             rw [TauCeti.PrimePower.card_def, hq1]
           have hev : Even q.exponent :=
-            I137C3.Core3Arith.even_of_two_pow_mod_three (hc ▸ hq2)
+            even_of_two_pow_mod_three_eq_one (hc ▸ hq2)
           obtain ⟨k, hk⟩ := hev
           have hk2 : 2 ≤ k := by
             by_contra hk2'

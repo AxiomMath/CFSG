@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeCompDescIndDefs
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -33,7 +34,7 @@ theorem componentDescentIndAut_inv_holds :
       rw [MonoidHom.ker_comp_of_injective (QuotientGroup.mk' (Subgroup.center ↥L))
         θ.toMonoidHom θ.injective, QuotientGroup.ker_mk']]
   have hbL : b ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.b_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.b_mem
   have hXle : L ⊓ Subgroup.centralizer ({d} : Set G) ≤ L := inf_le_left
   have hJ' : GLAPComponent p ((L ⊓ Subgroup.centralizer ({d} : Set G)).subgroupOf L)
       (J.subgroupOf L) :=

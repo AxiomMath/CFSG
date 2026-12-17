@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,20 +15,15 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem orderOf_conj' (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) x
-  simpa [MulAut.conj_apply] using this
-
 theorem normalizer_le_normalizer_oTwoUpper (K : Subgroup G) :
     Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (oTwoUpper K : Set G) := by
   intro g hg
-  apply normalizer_of_maps
+  apply mem_normalizer_of_forall_conj_mem
   intro w hw
   induction hw using Subgroup.closure_induction with
   | mem x hx =>
     exact Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.1 hg x).1 hx.1,
-      by rw [orderOf_conj']; exact hx.2⟩
+      by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hx.2⟩
   | one => simp
   | mul x y _ _ hx hy =>
     have := (oTwoUpper K).mul_mem hx hy
@@ -44,44 +44,18 @@ theorem oTwoUpper_le_of_pow {H N : Subgroup G} (hpow : ∀ h ∈ H, ∃ k : ℕ,
   exact N.pow_mem hk e
 
 omit [Finite G] in
-theorem pow_mul_mem {N : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalizer (N : Set G))
-    {n : G} (hn : n ∈ N) : ∀ m : ℕ, (n * c) ^ m * (c ^ m)⁻¹ ∈ N
-  | 0 => by simp
-  | m + 1 => by
-    have ih := pow_mul_mem hc hn m
-    have e : (n * c) ^ (m + 1) * (c ^ (m + 1))⁻¹ =
-        ((n * c) ^ m * (c ^ m)⁻¹) * (c ^ m * n * (c ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    refine N.mul_mem ih ?_
-    have hcm : c ^ m ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hc m
-    exact (Subgroup.mem_normalizer_iff.1 hcm n).1 hn
-
-omit [Finite G] in
 theorem pow_mem_of_mul {N K : Subgroup G} (hK : IsPGroup 2 K)
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) {n c : G} (hn : n ∈ N) (hc : c ∈ K) :
     ∃ k : ℕ, (n * c) ^ (2 ^ k) ∈ N := by
   obtain ⟨k, hk⟩ := hK ⟨c, hc⟩
   have hk' : c ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   refine ⟨k, ?_⟩
-  have := pow_mul_mem (hKN hc) hn (2 ^ k)
+  have := burnsideAut_pow_mul_mem (hKN hc) hn (2 ^ k)
   rwa [hk', inv_one, mul_one] at this
 
 section Idx3
 
 variable {I N : Subgroup G}
-
-omit [Finite G] in
-theorem not_mem_of_orderOf_three (hN2 : IsPGroup 2 N) {y : G} (hy : orderOf y = 3) : y ∉ N := by
-  intro hyN
-  obtain ⟨k, hk⟩ := hN2 ⟨y, hyN⟩
-  have hk' : y ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h3 := orderOf_dvd_of_pow_eq_one hk'
-  rw [hy] at h3
-  have := (Nat.prime_dvd_prime_iff_eq (Nat.prime_three) Nat.prime_two).1
-    (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
-  omega
 
 omit [Finite G] in
 theorem card_quot_three (h3 : N.relIndex I = 3) :
@@ -95,7 +69,7 @@ omit [Finite G] in
 theorem quot_ne_one (hN2 : IsPGroup 2 N) {y : G} (hyI : y ∈ I) (hy : orderOf y = 3) :
     (QuotientGroup.mk ⟨y, hyI⟩ : ↥I ⧸ N.subgroupOf I) ≠ 1 := by
   rw [Ne, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-  exact not_mem_of_orderOf_three hN2 hy
+  exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hN2 hy
 
 theorem quot_pow (h3 : N.relIndex I = 3) {a b : ↥I ⧸ N.subgroupOf I} (ha : a ≠ 1) :
     ∃ k < 3, a ^ k = b := by

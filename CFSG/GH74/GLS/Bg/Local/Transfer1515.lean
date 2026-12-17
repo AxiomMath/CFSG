@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -302,30 +304,6 @@ section Sylow4
 
 variable {X : Type*} [Group X]
 
-theorem mem_smul_sylow {p : ℕ} (P : Sylow p X) (g y : X) :
-    y ∈ ((g • P : Sylow p X) : Subgroup X) ↔ g⁻¹ * y * g ∈ (P : Subgroup X) := by
-  rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
-theorem centralizer_conj_eq (u t : X) :
-    Subgroup.centralizer ({t⁻¹ * u * t} : Set X) =
-      (Subgroup.centralizer ({u} : Set X)).map (MulAut.conj t⁻¹).toMonoidHom := by
-  ext z
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_map,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro h
-    refine ⟨t * z * t⁻¹, ?_, by group⟩
-    have : t⁻¹ * u * t * z = z * (t⁻¹ * u * t) := h
-    calc u * (t * z * t⁻¹) = t * ((t⁻¹ * u * t) * z) * t⁻¹ := by group
-      _ = t * (z * (t⁻¹ * u * t)) * t⁻¹ := by rw [this]
-      _ = t * z * t⁻¹ * u := by group
-  · rintro ⟨c, hc, rfl⟩
-    have : u * c = c * u := hc
-    calc t⁻¹ * u * t * (t⁻¹ * c * t⁻¹⁻¹) = t⁻¹ * (u * c) * t := by group
-      _ = t⁻¹ * (c * u) * t := by rw [this]
-      _ = t⁻¹ * c * t⁻¹⁻¹ * (t⁻¹ * u * t) := by group
-
 variable {p : ℕ} [Fact p.Prime]
 
 theorem exists_sylow_centralizer [Finite X] {u : X} (hu : ∃ n, orderOf u = p ^ n) :
@@ -388,7 +366,7 @@ theorem extremal_of_fixed [Finite X] {P : Subgroup X} (hP : IsPGroup p ↥P) {u 
     have hfinj : Function.Injective f := (MulAut.conj t⁻¹).injective
     set y := t⁻¹ * u * t with hy
     have hCy : Subgroup.centralizer ({y} : Set X) =
-        (Subgroup.centralizer ({u} : Set X)).map f := centralizer_conj_eq u t
+        (Subgroup.centralizer ({u} : Set X)).map f := centralizer_conj_singleton u t
     have hD'le : D.map f ≤ P ⊓ Subgroup.centralizer ({y} : Set X) := by
       rintro z ⟨d, hd, rfl⟩
       refine ⟨?_, ?_⟩
@@ -429,7 +407,7 @@ theorem exists_conj_into_sylow [Finite X] {N K S₀ : Subgroup X} (hKN : K ≤ N
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (↥N) SP S1
   refine ⟨(c : X), c.2, fun k hk => ?_⟩
   have hk' : (⟨k, hKN hk⟩ : ↥N) ∈ (S1 : Subgroup ↥N) := hS1 (by simpa [Subgroup.mem_subgroupOf] using hk)
-  rw [← hc, mem_smul_sylow, hSP, Subgroup.mem_subgroupOf] at hk'
+  rw [← hc, mem_sylow_smul_iff, hSP, Subgroup.mem_subgroupOf] at hk'
   simpa using hk'
 
 theorem exists_iii [Finite X] {P : Subgroup X} (hP : IsPGroup p ↥P) {u g : X}
@@ -438,7 +416,7 @@ theorem exists_iii [Finite X] {P : Subgroup X} (hP : IsPGroup p ↥P) {u g : X}
       ∀ w ∈ P ⊓ Subgroup.centralizer ({u} : Set X),
         (g * c)⁻¹ * w * (g * c) ∈ P ⊓ Subgroup.centralizer ({g⁻¹ * u * g} : Set X) := by
   set f : X →* X := (MulAut.conj g⁻¹).toMonoidHom with hf
-  have hCy := centralizer_conj_eq u g
+  have hCy := centralizer_conj_singleton u g
   have hKN : (P ⊓ Subgroup.centralizer ({u} : Set X)).map f ≤
       Subgroup.centralizer ({g⁻¹ * u * g} : Set X) := by
     rintro z ⟨w, hw, rfl⟩

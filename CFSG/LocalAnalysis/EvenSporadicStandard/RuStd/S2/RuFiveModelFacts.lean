@@ -22,7 +22,7 @@ include d
 
 theorem exp5 (g : G) (hg : IsPGroup 5 (zpowers g)) : g ^ 5 = 1 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow d.Q hg
+  obtain ⟨c, hc⟩ := EvenSmallLie.OmegaEight.Child8.exists_conj_le_sylow d.Q hg
   have h := d.Q_exp _ (hc g (mem_zpowers g))
   rw [conj_pow] at h
   calc g ^ 5 = c⁻¹ * (c * g ^ 5 * c⁻¹) * c := by group

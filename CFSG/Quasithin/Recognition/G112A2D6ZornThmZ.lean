@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.G112A2D6ZornAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -169,10 +171,6 @@ theorem z6_four_sum : ∀ ne nz nz' bez bez' bzz' : ZMod 2,
     ne + (ne + nz + bez) + (ne + nz' + bez') + (ne + (nz + nz' + bzz') + (bez + bez')) = bzz' := by
   decide +kernel
 
-theorem z6_zmod2_ne_one (c : ZMod 2) (h : c ≠ 1) : c = 0 := by
-  revert c
-  decide +kernel
-
 theorem z6s_rank_V {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (f : z6O →ₗ[ZMod 2] V) :
     Module.finrank (ZMod 2) (LinearMap.range f) + Module.finrank (ZMod 2) (LinearMap.ker f) = 8 :=
   (@z6t_rank_nullity z6O V _ (inferInstance : Module (ZMod 2) z6O)
@@ -201,7 +199,7 @@ theorem z6_thmZ_tail {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     push Not at hcon
     have htr0 : ∀ a, n a = 0 → z6Tr a = 0 := by
       intro a ha
-      rcases z6_zmod2 (z6Tr a) with h | h
+      rcases zmod2_cases (z6Tr a) with h | h
       · exact h
       · exact absurd h (hcon a ha)
     have h1mem : z6One ∈ z6B.orthogonal (LinearMap.ker n) := by
@@ -229,7 +227,7 @@ theorem z6_thmZ_tail {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
       rw [LinearMap.mem_ker, LinearMap.comp_apply] at hy
       obtain ⟨c, hc⟩ := z6_pi_n_ker n π hRO hπk y hy
       rw [LinearMap.mem_ker]
-      rcases z6_zmod2 c with h0 | h1
+      rcases zmod2_cases c with h0 | h1
       · rw [hc, h0, zero_smul]
       · exact absurd (by rw [hc, h1, one_smul]) (H1 y)
     · intro hy
@@ -287,17 +285,17 @@ theorem z6_thmZ_tail {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     omega
   obtain ⟨z, hz, z', hz', hzz⟩ := hex
   have hpol : z6Pol z z' = 1 := by
-    rcases z6_zmod2 (z6Pol z z') with h | h
+    rcases zmod2_cases (z6Pol z z') with h | h
     · exact absurd h hzz
     · exact h
   have hw : ∃ w ∈ LinearMap.ker n ⊓ z6O0, z6Nrm (e + w) = 1 := by
     by_contra hcon
     push Not at hcon
-    have h0 : z6Nrm (e + 0) = 0 := z6_zmod2_ne_one _ (hcon 0 (Submodule.zero_mem _))
-    have h1 : z6Nrm (e + z) = 0 := z6_zmod2_ne_one _ (hcon z hz)
-    have h2 : z6Nrm (e + z') = 0 := z6_zmod2_ne_one _ (hcon z' hz')
+    have h0 : z6Nrm (e + 0) = 0 := ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ (hcon 0 (Submodule.zero_mem _))
+    have h1 : z6Nrm (e + z) = 0 := ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ (hcon z hz)
+    have h2 : z6Nrm (e + z') = 0 := ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ (hcon z' hz')
     have h3 : z6Nrm (e + (z + z')) = 0 :=
-      z6_zmod2_ne_one _ (hcon (z + z') (Submodule.add_mem _ hz hz'))
+      ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ (hcon (z + z') (Submodule.add_mem _ hz hz'))
     have hid : z6Nrm (e + 0) + z6Nrm (e + z) + z6Nrm (e + z') + z6Nrm (e + (z + z')) =
         z6Pol z z' := by
       rw [add_zero, z6_nrm_add e z, z6_nrm_add e z', z6_nrm_add e (z + z'), z6_nrm_add z z',

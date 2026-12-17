@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Faithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -116,7 +117,7 @@ theorem inf_le_oddCoreIn_or_le_sup {C W : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     isSimpleGroup_sl2 hn
   have hP : ((W ⊓ oUpperTwoPrime C).subgroupOf (oUpperTwoPrime C)).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-      ((le_inf hW le_normalizer).trans (inf_normalizer_le_normalizer_inf W (oUpperTwoPrime C)))
+      ((le_inf hW le_normalizer).trans (normalizer_inf_le_normalizer_inf W (oUpperTwoPrime C)))
   have hPn : (((W ⊓ oUpperTwoPrime C).subgroupOf (oUpperTwoPrime C)).map ψ).Normal :=
     hP.map ψ hψ
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
@@ -139,7 +140,7 @@ theorem inf_le_oddCoreIn_or_le_sup {C W : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     rw [hker, mem_subgroupOf] at hk
     have : l = (p : G) * ((p⁻¹ * ⟨l, hl⟩ : oUpperTwoPrime C) : G) := by simp
     rw [this]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.mp hp)) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hp)) (Subgroup.mem_sup_right hk)
 
 theorem hasFourGroup_inf_of_le_sup {C W : Subgroup G} (h4 : HasFourGroup C)
     (h : oUpperTwoPrime C ≤ (W ⊓ oUpperTwoPrime C) ⊔ oddCoreIn C) :

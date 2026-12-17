@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Filter.Orthogonal.OddReflections
 import all CFSG.GH74.Filter.Orthogonal.OddReflections
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem _root_.CFSG.GH74.Filter.Frame7.polar_v (F : Frame7 Q) (i j : FrameIdx) :
     polar Q (F.v i) (F.v j) = if i = j then 2 * frameNorm K i else 0 := by
   by_cases h : i = j
   · subst h
-    rw [ite_eq_left rfl, polar_self_eq_two_mul, F.Q_v]
+    rw [ite_eq_left rfl, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, F.Q_v]
   · rw [ite_eq_right h, F.orth i j h]
 
 theorem _root_.CFSG.GH74.Filter.Frame7.Q_inl (F : Frame7 Q) (i : Fin 3) :

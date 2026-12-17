@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.D42T2Sound
 public import CFSG.ClassicalInvolution.Q3.Q3TLTO8
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.Certificates.Kernel.Spor.CommBaseSound
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Certificates.Kernel.Spor.MulHSound
 
 public section
 
@@ -245,7 +247,7 @@ theorem class72 :
     · rw [e1]
       exact rep_tabT_unpack (prep_tcG hl2)
     · rw [e2]
-      exact rep_tabT_unpack (prep_inv_of_permOK (prep_tcG hl2) (tcBind_parts.1 l hl2).2)
+      exact rep_tabT_unpack (SporSch.MOC.prep_inv_of_permOK (prep_tcG hl2) (tcBind_parts.1 l hl2).2)
     · interval_cases l
       · exact mem_om3 (by simp)
       · exact mem_om3 (by simp)

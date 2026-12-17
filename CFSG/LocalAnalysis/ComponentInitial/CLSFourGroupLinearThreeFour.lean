@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGenera
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourRoots
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public noncomputable section
 
@@ -18,17 +22,6 @@ open Matrix
 
 variable {k : Type*} [Field k]
 
-theorem card_units_eq_three (hk : Nat.card k = 4) : Nat.card kˣ = 3 := by
-  have := LinearFieldFour.finite_of_card_eq_four hk
-  have := Fintype.ofFinite k
-  classical
-  rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hk]
-
-theorem units_pow_three (hk : Nat.card k = 4) (x : kˣ) : x ^ 3 = 1 :=
-  Units.ext (by
-    rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact LinearFieldFour.pow_three_eq_one hk x.ne_zero)
-
 section Sigma
 
 variable {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2)
@@ -38,7 +31,7 @@ theorem sigma_mul_self (hk : Nat.card k = 4) : σ * σ = 1 := by
   refine RingEquiv.ext fun a => ?_
   change σ (σ a) = a
   rw [hσ, hσ, ← pow_mul]
-  exact LinearFieldFour.pow_four_eq_self hk a
+  exact four_pow_four hk a
 
 theorem units_map_sigma (hk : Nat.card k = 4) (x : kˣ) :
     Units.map (σ : k →+* k).toMonoidHom x = x⁻¹ := by
@@ -46,7 +39,7 @@ theorem units_map_sigma (hk : Nat.card k = 4) (x : kˣ) :
   refine Units.ext ?_
   rw [Units.val_mul, Units.coe_map, Units.val_one]
   change σ (x : k) * x = 1
-  rw [hσ, ← pow_succ, ← Units.val_pow_eq_pow_val, units_pow_three hk, Units.val_one]
+  rw [hσ, ← pow_succ, ← Units.val_pow_eq_pow_val, units_pow_three_of_card_four hk, Units.val_one]
 
 theorem sigma_ne_one (hk : Nat.card k = 4) : σ ≠ 1 := by
   obtain ⟨ω, hω0, hω1⟩ := LinearFieldFour.exists_ne_zero_ne_one hk
@@ -83,17 +76,8 @@ theorem ringEquiv_eq_one_or (hk : Nat.card k = 4) (τ : k ≃+* k) : τ = 1 ∨ 
 
 end Sigma
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem val_one_two : (1 : ZMod 2).val = 1 :=
   rfl
-
-theorem pow_val_add {G : Type*} [Monoid G] {g : G} (hg : g * g = 1) (a b : ZMod 2) :
-    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
-    simp [val_one_two, hg, show (1 + 1 : ZMod 2) = 0 from rfl]
 
 theorem not_conj_single_transpose (C : GL (Fin 3) k)
     (h : ∀ i j : Fin 3, i ≠ j → (C : Matrix (Fin 3) (Fin 3) k) * Matrix.single i j (1 : k) =
@@ -210,14 +194,14 @@ theorem dualAut_mul_self : dualAut 3 k * dualAut 3 k = 1 :=
 
 theorem dualAut_pow_mul_conjAut (b : ZMod 2) (B : GL (Fin 3) k) :
     dualAut 3 k ^ b.val * conjAut 3 k B = conjAut 3 k (twistD b B) * dualAut 3 k ^ b.val := by
-  rcases zmod_two_cases b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · simp [twistD]
   · simp [twistD, val_one_two, dualAut_mul_conjAut]
 
 theorem fieldAut_pow_mul_conjAut (a : ZMod 2) (B : GL (Fin 3) k) :
     fieldAut 3 k σ ^ a.val * conjAut 3 k B =
       conjAut 3 k (twistF σ a B) * fieldAut 3 k σ ^ a.val := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · simp [twistF]
   · simp [twistF, val_one_two, fieldAut_mul_conjAut]
 
@@ -235,7 +219,7 @@ theorem nf_mul (hff : fieldAut 3 k σ * fieldAut 3 k σ = 1) (A B : GL (Fin 3) k
   have hdf : Commute (dualAut 3 k ^ b.val) (fieldAut 3 k σ ^ a'.val) :=
     (show Commute (dualAut 3 k) (fieldAut 3 k σ) from dualAut_mul_fieldAut σ).pow_pow _ _
   unfold nf
-  rw [pow_val_add hff, pow_val_add dualAut_mul_self, map_mul]
+  rw [RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self hff, RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self dualAut_mul_self, map_mul]
   calc conjAut 3 k A * fieldAut 3 k σ ^ a.val * dualAut 3 k ^ b.val *
         (conjAut 3 k B * fieldAut 3 k σ ^ a'.val * dualAut 3 k ^ b'.val)
       = conjAut 3 k A * fieldAut 3 k σ ^ a.val * (dualAut 3 k ^ b.val * conjAut 3 k B) *
@@ -285,7 +269,7 @@ theorem det_inverseTranspose (B : GL (Fin 3) k) :
 theorem det_twist (hk : Nat.card k = 4) (a b : ZMod 2) (B : GL (Fin 3) k) :
     GeneralLinearGroup.det (twistF σ a (twistD b B)) =
       if a + b = 0 then GeneralLinearGroup.det B else (GeneralLinearGroup.det B)⁻¹ := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
     simp [twistF, twistD, det_map_sigma hσ hk, det_inverseTranspose,
       show (1 + 1 : ZMod 2) = 0 from rfl]
 
@@ -293,8 +277,8 @@ theorem nf_eq_one (hk : Nat.card k = 4) {C : GL (Fin 3) k} {x y : ZMod 2}
     (h : nf σ C x y = 1) : GeneralLinearGroup.det C = 1 ∧ x = 0 ∧ y = 0 := by
   have := LinearFieldFour.finite_of_card_eq_four hk
   have := LinearFieldFour.charP_two_of_card_eq_four hk
-  rcases zmod_two_cases y with rfl | rfl
-  · rcases zmod_two_cases x with rfl | rfl
+  rcases zmod2_cases y with rfl | rfl
+  · rcases zmod2_cases x with rfl | rfl
     · rw [nf_zero_zero] at h
       obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one le_rfl C 1
         (by rw [map_one, mul_one, h])
@@ -303,7 +287,7 @@ theorem nf_eq_one (hk : Nat.card k = 4) {C : GL (Fin 3) k} {x y : ZMod 2}
       refine Units.ext ?_
       rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, scalar_apply,
         det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Units.val_one,
-        ← Units.val_pow_eq_pow_val, units_pow_three hk, Units.val_one]
+        ← Units.val_pow_eq_pow_val, units_pow_three_of_card_four hk, Units.val_one]
     · simp only [nf, val_one_two, pow_one, ZMod.val_zero, pow_zero, mul_one] at h
       exact absurd (eq_one_of_conjAut_mul_fieldAut_eq_one le_rfl C σ h).1 (sigma_ne_one hσ hk)
   · exfalso
@@ -311,7 +295,7 @@ theorem nf_eq_one (hk : Nat.card k = 4) {C : GL (Fin 3) k} {x y : ZMod 2}
     have hd : dualAut 3 k = (conjAut 3 k C * fieldAut 3 k σ ^ x.val)⁻¹ :=
       eq_inv_of_mul_eq_one_right h
     have hfx : (fieldAut 3 k σ ^ x.val)⁻¹ = fieldAut 3 k σ ^ x.val := by
-      rcases zmod_two_cases x with rfl | rfl
+      rcases zmod2_cases x with rfl | rfl
       · simp
       · rw [val_one_two, pow_one]
         exact inv_eq_of_mul_eq_one_right (fieldAut_sigma_mul_self hσ hk)
@@ -368,7 +352,7 @@ end NormalForm
     simp only [e]
     generalize Multiplicative.toAdd v.1 + Multiplicative.toAdd v.2 = s
     generalize Multiplicative.toAdd w.1 + Multiplicative.toAdd w.2 = t
-    rcases zmod_two_cases s with rfl | rfl <;> rcases zmod_two_cases t with rfl | rfl <;>
+    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl <;>
       simp [hinv, show (1 + 1 : ZMod 2) = 0 from rfl]
 
 theorem inversionAction_apply {G : Type*} [CommGroup G] (a b : ZMod 2) (x : G) :
@@ -426,7 +410,7 @@ theorem conjAut_mem_range_conj_iff (hk : Nat.card k = 4) (A : GL (Fin 3) k) :
       refine Units.ext ?_
       rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, scalar_apply,
         det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Units.val_one,
-        ← Units.val_pow_eq_pow_val, units_pow_three hk, Units.val_one]
+        ← Units.val_pow_eq_pow_val, units_pow_three_of_card_four hk, Units.val_one]
     rw [hsc, map_mul, map_inv, hg, inv_one, one_mul] at hdet
     exact hdet.symm
   · intro h
@@ -604,13 +588,9 @@ theorem s23GL_ne_scalar (c : kˣ) :
 
 end Matrices
 
-theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
 theorem ofAdd_one_pow_val (a : ZMod 2) :
     Multiplicative.ofAdd (1 : ZMod 2) ^ a.val = Multiplicative.ofAdd a := by
-  rcases zmod_two_cases a with rfl | rfl <;> rfl
+  rcases zmod2_cases a with rfl | rfl <;> rfl
 
 theorem exists_elementaryAbelian_eight {G : Type*} [Group G] {x y z : G}
     (hxy : Commute x y) (hxz : Commute x z) (hyz : Commute y z) (hx : x * x = 1)
@@ -622,7 +602,7 @@ theorem exists_elementaryAbelian_eight {G : Type*} [Group G] {x y z : G}
     with hFdef
   have hF : ∀ v w, F v * F w = F (v + w) := by
     rintro ⟨a, b, c⟩ ⟨a', b', c'⟩
-    simp only [hFdef, Prod.mk_add_mk, pow_val_add hx, pow_val_add hy, pow_val_add hz]
+    simp only [hFdef, Prod.mk_add_mk, RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self hx, RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self hy, RankThree.PartTwo.Sec4.Census.pow_val_add_of_mul_self hz]
     have h1 : Commute (z ^ c.val) (x ^ a'.val) := (hxz.pow_pow _ _).symm
     have h2 : Commute (y ^ b.val) (x ^ a'.val) := (hxy.pow_pow _ _).symm
     have h3 : Commute (z ^ c.val) (y ^ b'.val) := (hyz.pow_pow _ _).symm
@@ -640,8 +620,8 @@ theorem exists_elementaryAbelian_eight {G : Type*} [Group G] {x y z : G}
           simp only [mul_assoc]
   have hF0 : F 0 = 1 := by simp [hFdef]
   have hFF : ∀ v, F v * F v = 1 := fun v => by
-    rw [hF, show v + v = 0 from Prod.ext (zmod_two_add_self _)
-      (Prod.ext (zmod_two_add_self _) (zmod_two_add_self _)), hF0]
+    rw [hF, show v + v = 0 from Prod.ext (two_add_self _)
+      (Prod.ext (two_add_self _) (two_add_self _)), hF0]
   let E : Subgroup G :=
     { carrier := Set.range F
       mul_mem' := by
@@ -704,7 +684,7 @@ theorem center_projectiveSL_three_eq_bot (hk : Nat.card k = 4) :
     rw [← Subgroup.mem_center_iff.1 hz x, mul_inv_cancel_right]
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (K := k) (n := 3) le_rfl
     (Matrix.SpecialLinearGroup.toGL g) 1 (by rw [map_one, mul_one]; exact hconj)
-  refine Subgroup.mem_bot.2 (proj_eq_one_iff.2 ⟨c, units_pow_three hk c, ?_⟩)
+  refine Subgroup.mem_bot.2 (proj_eq_one_iff.2 ⟨c, units_pow_three_of_card_four hk c, ?_⟩)
   have := congrArg (fun A : GL (Fin 3) k => (A : Matrix (Fin 3) (Fin 3) k)) hc
   simp only [GeneralLinearGroup.coe_scalar] at this
   exact this.symm
@@ -764,7 +744,7 @@ theorem two_dvd_and_not_four_dvd_index (hk : Nat.card k = 4)
       ⟨1, (Multiplicative.ofAdd 1, Multiplicative.ofAdd 1)⟩ := by
     rw [hβnf, hΨ, map_one]
   have hββ : (fieldAut 3 k σ * dualAut 3 k) * (fieldAut 3 k σ * dualAut 3 k) = 1 := by
-    rw [hβnf, nf_mul σ hff, twistD_one, twistF_one, mul_one, zmod_two_add_self, nf_zero_zero,
+    rw [hβnf, nf_mul σ hff, twistD_one, twistF_one, mul_one, two_add_self, nf_zero_zero,
       map_one]
   refine ⟨?_, fun h4 => ?_⟩
   ·
@@ -794,7 +774,7 @@ theorem two_dvd_and_not_four_dvd_index (hk : Nat.card k = 4)
         (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) →* _).ker = 3 := by
       rw [← SemidirectProduct.range_inl_eq_ker_rightHom, MonoidHom.range_eq_map,
         Subgroup.card_map_of_injective SemidirectProduct.inl_injective, Subgroup.card_top,
-        card_units_eq_three hk]
+        nat_card_units_of_card_four hk]
     rw [← h3, ← Subgroup.card_map_of_injective Hb.subtype_injective]
     exact Subgroup.card_dvd_of_le hle
   have hrange4 : 4 ∣ Nat.card r.range := by
@@ -872,7 +852,7 @@ theorem two_dvd_and_not_four_dvd_index (hk : Nat.card k = 4)
     rw [hh₁, nf_mul σ hff]
     simp only [twistF, twistD, one_ne_zero, ↓reduceIte]
     rw [hD, map_sigma_diagGL hσ hk, diagGL_mul, mul_inv_cancel, diagGL_one,
-      zmod_two_add_self, add_zero, nf_zero_zero, map_one]
+      two_add_self, add_zero, nf_zero_zero, map_one]
   have htt : t * t = 1 := by
     rw [ht, nf_zero_zero, ← map_mul, s23GL_mul_self, map_one]
   set ρ := (SemidirectProduct.rightHom : kˣ ⋊[inversionAction kˣ]
@@ -903,7 +883,7 @@ theorem two_dvd_and_not_four_dvd_index (hk : Nat.card k = 4)
     rw [zero_add] at hab
     subst hab
     refine ⟨rfl, rfl, ?_⟩
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rfl
     · exfalso
       apply ht1
@@ -978,7 +958,7 @@ theorem linear_three_four_outer_quotient_rank_two_restriction (k : Type*) [Field
         SemidirectProduct.inl (inversionAction kˣ v (GeneralLinearGroup.det A)) := by
     intro v A
     rw [SemidirectProduct.inl_aut, map_inv]
-  refine ⟨center_projectiveSL_three_eq_bot hk, card_units_eq_three hk,
+  refine ⟨center_projectiveSL_three_eq_bot hk, nat_card_units_of_card_four hk,
     ⟨e, fun A => (he _).trans (hc A), (he _).trans hf, (he _).trans hd⟩,
     fun A => ⟨e.injective ?_, e.injective ?_⟩, rfl, ?_,
     fun H hIH hβ hrank => two_dvd_and_not_four_dvd_index hσ hk H hIH hβ hrank⟩
@@ -1008,3 +988,20 @@ theorem linear_three_four_outer_quotient_rank_two_restriction (k : Type*) [Field
 end LinearThreeFourOuter
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.SBd19F
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+open scoped commutatorElement
+variable {k : Type} [Field k]
+
+public theorem wMat_mem_unitriangular (c : k) : wMat c ∈ unitriangular 3 k := by
+  refine ⟨fun i j hij => ?_, fun i => ?_⟩
+  · fin_cases i <;> fin_cases j <;> simp_all [wMat, wM]
+  · fin_cases i <;> simp [wMat, wM]
+
+end CFSG.Quasithin.SBd19F

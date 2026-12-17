@@ -1,11 +1,9 @@
 module
 
 public import Certificates.Kernel.J2Cover.Orb
-public import CFSG.Certificates.Kernel.LBindSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J2Data
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ2Inputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -19,6 +17,8 @@ public import CFSG.Sporadic.Bridge.J2
 public import CFSG.Sporadic.J2.Simple
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+public import CFSG.Certificates.Kernel.LBindProved
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -46,8 +46,8 @@ theorem facts : j2Data.ta.toList = CFSG.QuasithinUnique.K1.SporadicPerm.j2ta ∧
     simp [j2Data, CFSG.QuasithinUnique.Setup.X1.j2ta]
   have eb : j2Data.tb.toList = j2tb_0.toList ++ j2tb_1.toList := by
     simp [j2Data, CFSG.QuasithinUnique.Setup.X1.j2tb]
-  have ha := congrArg Array.toList (lbindK_sound tA)
-  have hb := congrArg Array.toList (lbindK_sound tB)
+  have ha := congrArg Array.toList (CFSG.KS.Raw.lbindK_sound_proved tA)
+  have hb := congrArg Array.toList (CFSG.KS.Raw.lbindK_sound_proved tB)
   rw [List.toList_toArray] at ha hb
   rw [ea, eb, ha, hb, ← alphaArr_eq, ← betaArr_eq]
   unfold alphaArr betaArr CFSG.QuasithinUnique.K1.SporadicPerm.j2ta

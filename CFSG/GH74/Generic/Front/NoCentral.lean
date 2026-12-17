@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.Front.Defs
 public import CFSG.GH74.L5U5.Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -31,12 +33,6 @@ theorem trace_eq_zero_of_anticomm {n : Type*} [Fintype n] [DecidableEq n] (h2 : 
     · exact h
   rw [h4, Matrix.trace_neg] at h6
   simpa using h6
-
-theorem cayley_hamilton_two (N : Matrix (Fin 2) (Fin 2) F) :
-    N * N = Matrix.trace N • N - Matrix.det N • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 theorem det_eq_one_of_sq_neg_one {N : Matrix (Fin 2) (Fin 2) F} (h : N * N = -1)
     (ht : Matrix.trace N = 0) : Matrix.det N = 1 := by
@@ -322,7 +318,7 @@ theorem q8q8_neg_one_of_neg_one {ι : Type} [Fintype ι] [DecidableEq ι] (hι :
       ∀ g : GL ι F, Φ g = Matrix.toLin' (g : Matrix ι ι F) :=
     ⟨{ toFun := fun g => Matrix.toLin' (g : Matrix ι ι F)
        map_one' := by simp; rfl
-       map_mul' := fun g h => by simp [Matrix.toLin'_mul]; rfl }, fun _ => rfl⟩
+       map_mul' := fun g h => by simp [Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl }, fun _ => rfl⟩
   have hΦinj : Function.Injective Φ := by
     intro g h hgh
     rw [hΦ, hΦ] at hgh
@@ -428,7 +424,7 @@ theorem q8q8_neg_one_of_neg_one {ι : Type} [Fintype ι] [DecidableEq ι] (hι :
 theorem NoCentral.of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     (h : NoCentral K') : NoCentral K := by
   intro ψ hψ hcent
-  exact h (e.toMonoidHom.comp ψ) (e.injective.comp hψ) ((mem_center_iff_of_mulEquiv e _).2 hcent)
+  exact h (e.toMonoidHom.comp ψ) (e.injective.comp hψ) ((mem_center_iff_equiv e _).2 hcent)
 
 theorem noCentral_of_center {ι : Type} [Fintype ι] [DecidableEq ι] (hι : Fintype.card ι = 4)
     {F : Type} [Field F] (h2 : (2 : F) ≠ 0) (K : Subgroup (GL ι F))
@@ -453,7 +449,7 @@ theorem noCentral_statedSL4 {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4
     NoCentral ↥(StatedSL 4 F) := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
   refine noCentral_of_center (ι := Fin 4) (Fintype.card_fin 4)
-    (CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd) (StatedSL 4 F) ?_
+    (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd) (StatedSL 4 F) ?_
   intro g hg _
   rcases (mem_center_statedSL_four_iff hF g).1 hg with h | h
   · exact Or.inl h
@@ -466,7 +462,7 @@ theorem noCentral_statedSU4 {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
   refine noCentral_of_center (ι := Fin 4) (Fintype.card_fin 4)
-    (CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd) (StatedSU 4 (p ^ f) F) ?_
+    (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd) (StatedSU 4 (p ^ f) F) ?_
   intro g hg _
   rcases (mem_center_statedSU_four_iff hF hq g).1 hg with h | h
   · exact Or.inl h
@@ -475,7 +471,7 @@ theorem noCentral_statedSU4 {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.
 theorem noCentral_statedSp2 {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F)) :
     NoCentral ↥(StatedSp 2 F) := by
   refine noCentral_of_center (ι := Fin 2 ⊕ Fin 2) (by simp)
-    (CFSG.GH74.L5U5.two_ne_zero_of_odd_card hF) (StatedSp 2 F) ?_
+    (ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF) (StatedSp 2 F) ?_
   intro g hg hgg
   rw [CFSG.LieType.Universal.Symplectic.center_eq, Subgroup.mem_subgroupOf, StatedScalars,
     MonoidHom.mem_range] at hg

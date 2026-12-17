@@ -153,7 +153,7 @@ theorem commutator_conj_secA_conj_secA_le (h1 : Sec4NoA) (h3 : Sec4Nine) (hy : S
     unfold secR₁
     exact (le_iSup₂ (f := fun (k : G) (_ : IsUIdx T T₁ k) => conjSubgroup k (secA T T₁)) g hg) hx
   have hxT : x ∈ conjSubgroup g T := conjSubgroup_mono secA_le_left hx
-  have hxx : x * x = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hP.wc.1 g) hxT
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hP.wc.1 g) hxT
   have hxD : x ∈ classD T := mem_classD_of_mem_conjSubgroup hxT hx1
   have := commutator_conj_secA_le_secA_of_mem_secR₁ h1 h3 hy' hS hI hA4' (x₀ := h) rfl hxR hxx
     hxD a (by rw [secA_eq_of_isUIdx hP hS hh]; exact ha)

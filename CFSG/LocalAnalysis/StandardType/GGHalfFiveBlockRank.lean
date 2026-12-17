@@ -12,10 +12,6 @@ open CFSG.LieType.Universal.SpecialLinear Matrix
 
 namespace TorusSupp
 
-theorem f2_one_add_one : (1 : F2) + 1 = 0 := by
-  have h : (2 : F2) = 1 + 1 := by norm_num
-  rw [← h, gf2_two]
-
 @[expose] noncomputable def omega2 : Matrix (Fin 2) (Fin 2) F2 :=
   fun i j => if i = 0 ∧ j = 0 then 0 else 1
 
@@ -32,7 +28,7 @@ theorem f2_one_add_one : (1 : F2) + 1 = 0 := by
 private theorem omega2_sq : omega2 ^ 2 = omega2 + 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [omega2, pow_two, Matrix.mul_apply, Fin.sum_univ_two, f2_one_add_one, gf2_two,
+    simp [omega2, pow_two, Matrix.mul_apply, Fin.sum_univ_two, one_add_one_f2, gf2_two,
       Matrix.add_apply]
 
 private theorem omega2_pow_three : omega2 ^ 3 = 1 := by
@@ -40,7 +36,7 @@ private theorem omega2_pow_three : omega2 ^ 3 = 1 := by
   rw [omega2_sq]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [omega2, Matrix.mul_apply, Fin.sum_univ_two, f2_one_add_one, Matrix.add_apply,
+    simp [omega2, Matrix.mul_apply, Fin.sum_univ_two, one_add_one_f2, Matrix.add_apply,
       Matrix.one_apply]
 
 private theorem omega2_ne_one : omega2 ≠ 1 := by
@@ -52,7 +48,7 @@ private theorem omega2_sq_ne_one : omega2 ^ 2 ≠ 1 := by
   intro h
   rw [omega2_sq] at h
   have := congrFun (congrFun h 1) 1
-  simp [omega2, Matrix.add_apply, f2_one_add_one] at this
+  simp [omega2, Matrix.add_apply, one_add_one_f2] at this
 
 theorem omega2_pow_mod (e : ℕ) : omega2 ^ e = omega2 ^ (e % 3) := by
   conv_lhs => rw [← Nat.mod_add_div e 3, pow_add, pow_mul, omega2_pow_three, one_pow, mul_one]
@@ -67,36 +63,33 @@ private theorem omega2_pow_eq_one_iff (e : ℕ) : omega2 ^ e = 1 ↔ e % 3 = 0 :
 private theorem omega2_pow_sub_one_eq_zero_iff (e : ℕ) : omega2 ^ e - 1 = 0 ↔ e % 3 = 0 := by
   rw [sub_eq_zero, omega2_pow_eq_one_iff]
 
-private theorem isUnit_omega2 : IsUnit omega2 := by
+public theorem isUnit_omega2 : IsUnit omega2 := by
   refine ⟨⟨omega2, omega2 ^ 2, ?_, ?_⟩, rfl⟩
   · rw [(pow_succ' omega2 2).symm, omega2_pow_three]
   · rw [(pow_succ omega2 2).symm, omega2_pow_three]
 
-private theorem neg_one_f2 : (-1 : F2) = 1 := by
-  rw [neg_eq_iff_add_eq_zero, f2_one_add_one]
-
 private theorem neg_one_mat : (-1 : Matrix (Fin 2) (Fin 2) F2) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [neg_one_f2]
+    simp [GGFF.negOneF2]
 
 private theorem one_add_one_mat : (1 : Matrix (Fin 2) (Fin 2) F2) + 1 = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.add_apply, f2_one_add_one]
+    simp [Matrix.add_apply, one_add_one_f2]
 
 private theorem omega2_sub_one_eq : omega2 - 1 = omega2 ^ 2 := by
   rw [sub_eq_add_neg, neg_one_mat]
   exact omega2_sq.symm
 
-private theorem isUnit_omega2_sub_one : IsUnit (omega2 - 1) := by
+public theorem isUnit_omega2_sub_one : IsUnit (omega2 - 1) := by
   rw [omega2_sub_one_eq]
   exact isUnit_omega2.pow 2
 
-private theorem omega2_sq_sub_one_eq : omega2 ^ 2 - 1 = omega2 := by
+public theorem omega2_sq_sub_one_eq : omega2 ^ 2 - 1 = omega2 := by
   rw [sub_eq_add_neg, neg_one_mat, omega2_sq, add_assoc, one_add_one_mat, add_zero]
 
-private theorem isUnit_omega2_sq_sub_one : IsUnit (omega2 ^ 2 - 1) := by
+public theorem isUnit_omega2_sq_sub_one : IsUnit (omega2 ^ 2 - 1) := by
   rw [omega2_sq_sub_one_eq]
   exact isUnit_omega2
 

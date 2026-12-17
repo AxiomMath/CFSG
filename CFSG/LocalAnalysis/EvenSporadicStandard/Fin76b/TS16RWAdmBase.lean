@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWCls
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWAdmCheck
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 
@@ -42,7 +43,7 @@ theorem card_filter_fin_range {n m : ℕ} (hm : m ≤ n) (P : Fin n → Prop) [D
       refine ⟨⟨b, lt_of_lt_of_le hb.1 hm⟩, ?_, rfl⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       exact (h ⟨b, lt_of_lt_of_le hb.1 hm⟩).2 hb
-  rw [key, lenFilter_range, Finset.card_filter]
+  rw [key, length_filter_range, Finset.card_filter]
 
 theorem sqW_iff_one {w : List (Array ℕ)} {g : Equiv.Perm (Fin 128)} (hw : RepW 128 w g)
     (hg : g ∈ Pg) : sqW w = true ↔ g * g = 1 := by

@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.RonanE611NH
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.NoLocalQuasisimpleComponent
 public import CFSG.Quasithin.Background.RonanE611Clause
 public import CFSG.Quasithin.Background.RonanE611X
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -43,7 +48,7 @@ theorem setting_of (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
   have hHMN : H ⊓ M ≤ Subgroup.normalizer (V : Set G) := (e6_5_three h hU).2
   have hCVM : Subgroup.centralizer (V : Set G) ≤ M := h.centralizer_le
   have hNH : ∀ g ∈ Subgroup.normalizer (U : Set G), g ∈ Subgroup.normalizer (H : Set G) :=
-    fun g hg => B2F.le_normalizer_centralizer le_rfl hg
+    fun g hg => B6.le_normalizer_centralizer le_rfl hg
   have hLH : L ≤ H := hL.1
   have hCL : V ⊓ Subgroup.centralizer (L : Set G) = U := by
     have hUC : U ≤ V ⊓ Subgroup.centralizer (L : Set G) := le_inf hUV fun u hu =>
@@ -81,7 +86,7 @@ theorem setting_of (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     intro y hy
     have hyN : y ∈ Subgroup.normalizer (H : Set G) := Subgroup.le_normalizer hy
     rcases hdich y hyN with he | hc
-    · exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 he
+    · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he
     · exact (hcommfalse _ (isComponentIn_conjugate_of_mem_normalizer' hL hyN) hc).elim
   · intro K hK
     exact (BenderBranch.eq_or_commute_of_isComponentIn hL hK).elim (fun he => he.symm)
@@ -146,23 +151,13 @@ theorem pCoreOf_eq_centerOf (hq : CFSG.IsQuasisimple ↥L)
     obtain ⟨z, hz, rfl⟩ := mem_centerOf_iff_center.1 hx
     exact ⟨z, CFSG.LieType.BorelTits.le_pCore 2 inferInstance hZ hz, rfl⟩
 
-omit [Finite G] in
-theorem commutator_le_left (hXN : X ≤ Subgroup.normalizer (V : Set G)) : ⁅V, X⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv x hx
-  rw [commutatorElement_def]
-  have := (Subgroup.mem_normalizer_iff.1 (hXN hx) v⁻¹).1 (V.inv_mem hv)
-  have e : v * x * v⁻¹ * x⁻¹ = v * (x * v⁻¹ * x⁻¹) := by group
-  rw [e]
-  exact V.mul_mem hv this
-
 theorem card_commutator_eq (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     (hXN : X ≤ Subgroup.normalizer (V : Set G)) (hinf : U ⊓ ⁅V, X⁆ = ⊥)
     (hsup : U ⊔ ⁅V, X⁆ = V) : Nat.card ↥⁅V, X⁆ = 2 ^ E3.mQuot V U := by
   have hV := h.isElemAbelian
-  have hWV := commutator_le_left (V := V) hXN
+  have hWV := commutator_le_left_of_le_normalizer (A := V) hXN
   have h1 := card_mul_eq_of_inf_sup hinf hsup
-    (fun u hu w hw => B2F.isElemAbelian_comm hV (hU.1 hu) (hWV hw))
+    (fun u hu w hw => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hU.1 hu) (hWV hw))
   have h2 := E3.card_eq_two_pow_mul h.isPGroup_V hU.1
   rw [h1] at h2
   have hpos : 0 < Nat.card ↥U := Nat.card_pos
@@ -206,12 +201,12 @@ theorem three_borel (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQ
   have hBN : L ⊓ M ≤ Subgroup.normalizer (V : Set G) := fun y hy => hHMN ⟨hLH hy.1, hy.2⟩
   obtain ⟨hinf2, hsup2, -⟩ := clause_two h hU hn hXLM hLH hXc hXcard hautX hcyc hcard hs.nl
   have hVXL : ⁅V, X⁆ ≤ L := commutator_le_of_normalizes hs.vn (fun x hx => (hXLM hx).1)
-  have hWV : ⁅V, X⁆ ≤ V := commutator_le_left hXN
+  have hWV : ⁅V, X⁆ ≤ V := commutator_le_left_of_le_normalizer hXN
   have hWS : ⁅V, X⁆ ≤ S := le_inf (hWV.trans h.le_inf_centralizer) hVXL
   have hWc : ∀ w ∈ ⁅V, X⁆, ∀ s ∈ S, w * s = s * w := fun w hw s hs' =>
     Subgroup.mem_centralizer_iff.1 (hs'.1.2 : s ∈ Subgroup.centralizer (V : Set G)) w (hWV hw)
   have hcommUW : ∀ u ∈ U, ∀ w ∈ ⁅V, X⁆, u * w = w * u := fun u hu w hw =>
-    B2F.isElemAbelian_comm hV (hUV hu) (hWV hw)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV hu) (hWV hw)
   have hWcard := card_commutator_eq h hU hXN hinf2 hsup2
   have hWZ : ∀ w ∈ ⁅V, X⁆, w ∈ centerOf L → w = 1 := by
     intro w hw hwZ
@@ -226,7 +221,7 @@ theorem three_borel (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQ
     intro b hb
     have hWeq : ⁅V, X⁆ = ⁅V, L ⊓ M⁆ := commutator_eq_of_autI_eq hV hXLM hBN hautX
     rw [hWeq]
-    exact mem_normalizer_commutator (hBN hb) (Subgroup.le_normalizer hb)
+    exact mem_normalizer_commutator_of_mem (hBN hb) (Subgroup.le_normalizer hb)
   have hXU : ∀ x ∈ X, ∀ u ∈ U, x * u = u * x := fun x hx u hu =>
     (Subgroup.mem_centralizer_iff.1 (hXH hx) u hu).symm
   have hD : ⁅centerOf S, L ⊓ Subgroup.normalizer (S : Set G)⁆ = ⁅V, X⁆ := by
@@ -236,7 +231,7 @@ theorem three_borel (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQ
       intro z hz b hb
       rw [hZS] at hz
       have hcen : centerOf L ≤ Subgroup.normalizer ((⁅V, X⁆ : Subgroup G) : Set G) :=
-        le_normalizer_of_commute fun a ha w hw =>
+        CFSG.q_normalizes_of_comm fun a ha w hw =>
           (Subgroup.mem_centralizer_iff.1 ha.2 w (hVXL hw)).symm
       have hzmem : z ∈ ((centerOf L : Subgroup G) : Set G) * ((⁅V, X⁆ : Subgroup G) : Set G) := by
         rw [← Subgroup.coe_mul_of_left_le_normalizer_right (centerOf L) ⁅V, X⁆ hcen]
@@ -289,7 +284,7 @@ theorem perfect_le_centralizer (hV : IsElemAbelian 2 V) {P C : Subgroup G}
       have hn₂ : c₂ ∈ Subgroup.normalizer (V : Set G) := hPN (hCP h₂)
       have hcomm : convI hV ⟨c₁, hn₁⟩ * convI hV ⟨c₂, hn₂⟩ =
           convI hV ⟨c₂, hn₂⟩ * convI hV ⟨c₁, hn₁⟩ :=
-        E6.E68Proof.RankOne.commute_of_cyclic hcyc (convI_mem_autI hV (hCP h₁) hn₁)
+        mul_comm_of_isCyclic hcyc (convI_mem_autI hV (hCP h₁) hn₁)
           (convI_mem_autI hV (hCP h₂) hn₂)
       have hmem : ⁅c₁, c₂⁆ ∈ Subgroup.normalizer (V : Set G) :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hn₁ hn₂)
@@ -329,7 +324,7 @@ theorem three_sp4 (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQuo
   have hPH : P ≤ H := inf_le_left.trans hLH
   obtain ⟨hinf, hsup, -⟩ := singer_autI hV hUV hn (fun x hx => hPH hx) hPN hcyc hcard
   have hVPL : ⁅V, P⁆ ≤ L := commutator_le_of_normalizes hs.vn inf_le_left
-  have hWV : ⁅V, P⁆ ≤ V := commutator_le_left hPN
+  have hWV : ⁅V, P⁆ ≤ V := commutator_le_left_of_le_normalizer hPN
   have hWS : ⁅V, P⁆ ≤ S := le_inf (hWV.trans h.le_inf_centralizer) hVPL
   have hWc : ∀ w ∈ ⁅V, P⁆, ∀ s ∈ S, w * s = s * w := fun w hw s hs' =>
     Subgroup.mem_centralizer_iff.1 (hs'.1.2 : s ∈ Subgroup.centralizer (V : Set G)) w (hWV hw)
@@ -339,7 +334,7 @@ theorem three_sp4 (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQuo
   have hWcard : Nat.card ↥⁅V, P⁆ = 2 ^ E3.mQuot V U := card_commutator_eq h hU hPN hinf hsup
   have hWn : ∀ p ∈ P, ∀ w ∈ ⁅V, P⁆, p * w * p⁻¹ ∈ ⁅V, P⁆ := fun p hp w hw =>
     (Subgroup.mem_normalizer_iff.1
-      (mem_normalizer_commutator (hPN hp) (Subgroup.le_normalizer hp)) w).1 hw
+      (mem_normalizer_commutator_of_mem (hPN hp) (Subgroup.le_normalizer hp)) w).1 hw
   obtain ⟨K, _, _, _, φ, hK, hφ⟩ := Sp4G.exists_adapted hn hmodel hSL
   have hn2 : 2 ≤ E3.mQuot V U := hn
   obtain ⟨i, hWi, hPi, hroot, hCP, hperf, X₀, hX₀P, hX₀c, hX₀card, hX₀dec⟩ :=
@@ -364,11 +359,11 @@ theorem three_sp4 (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) (hn : 1 < E3.mQuo
   have hHU : ∀ g ∈ H, ∀ u ∈ U, g * u = u * g := fun g hg u hu =>
     (Subgroup.mem_centralizer_iff.1 hg u hu).symm
   have hQN : Q ≤ Subgroup.normalizer (S : Set G) := fun q hq =>
-    mem_normalizer_inf (Subgroup.le_normalizer hq) (hHL (hQH.1 hq))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hq) (hHL (hQH.1 hq))
   have hQSyl : IsSylowTwoOf Q (H ⊓ Subgroup.normalizer (S : Set G)) :=
-    isSylowTwoOf_of_le hQH (le_inf hQH.1 hQN) inf_le_left
+    ya7_isSylowTwoOf_restrict hQH (le_inf hQH.1 hQN) inf_le_left
   have hQW : Q ≤ Subgroup.normalizer ((⁅V, P⁆ : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun a ha w hw =>
+    CFSG.q_normalizes_of_comm fun a ha w hw =>
       (Subgroup.mem_centralizer_iff.1 ha.2 w (hWV hw)).symm
   have hBW : ∀ b ∈ L ⊓ Subgroup.normalizer (S : Set G), ∀ w ∈ ⁅V, P⁆, b * w * b⁻¹ ∈ ⁅V, P⁆ :=
     fun b hb w hw => hWn b (hPS hb) w hw

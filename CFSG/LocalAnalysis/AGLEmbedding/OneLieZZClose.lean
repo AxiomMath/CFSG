@@ -24,14 +24,6 @@ theorem D1OneLieData.not_mem_pCorePreimage (hd : D1OneLieData p P M H R Rbar K)
     (hzp : orderOf z = p) : z ∉ pCorePreimage p M :=
   hd.toCore.not_mem_pCorePreimage hWK hzR hzN hzp
 
-private theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    exact absurd hp (by decide)
-  omega
-
 theorem D1OneLieData.mem_nclIn_twoCore (hK : KFactOneLie) (h84 : Asc81bEightFour)
     (hD2 : D1NoXBlock) (hd : D1OneLieData p P M H R Rbar K)
     (hY : pCorePreimage p M ⊓ d1LiftX p H R K ≠ ⊥) {z : G}
@@ -53,7 +45,7 @@ theorem d1OneLieZZaCore_of (hK : KFactOneLie) (h84 : Asc81bEightFour) (h85 : Asc
   have hp := hd.cfg.red.prime
   by_cases hp3 : p = 3
   · exact h3 G p P M H R Rbar K hd huniq hY hI hWK hU hno hp3 z hzR hzN hzp hzJ
-  have hp5 := five_le_of_prime hp hd.cfg.red.ne_two hp3
+  have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hd.cfg.red.ne_two hp3
   have h3' := hd.toPhaseThree hK
   have hzS : z ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     localGroup_le_normalizer_pCoreOf 2 H (hd.cfg.ext.le_H hzR)
@@ -77,7 +69,7 @@ theorem d1OneLieZZbCore_of (hK : KFactOneLie) (h84 : Asc81bEightFour) (h85 : Asc
   have hp := hd.cfg.red.prime
   by_cases hp3 : p = 3
   · exact h3 G p P M H R Rbar K hd huniq hY hI hWK hU hno hp3 z hzR hzN hzp hzJ
-  have hp5 := five_le_of_prime hp hd.cfg.red.ne_two hp3
+  have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hd.cfg.red.ne_two hp3
   have h3' := hd.toPhaseThree hK
   have hzS : z ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     localGroup_le_normalizer_pCoreOf 2 H (hd.cfg.ext.le_H hzR)

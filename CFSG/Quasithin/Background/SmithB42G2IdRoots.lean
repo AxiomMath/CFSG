@@ -306,29 +306,9 @@ theorem zW_conj_zNeg : ∀ (i : Fin 2) (j : Fin 6) (c : F),
       funext k; fin_cases k <;> decide, zPsi_neg, zW_inv]
     simp only [zW, zNeg]; zorn_q
 
-theorem g2_root_cases {γ : Fin 2 → ℤ} (hγ : CFSG.Blueprint.Chevalley.IsRoot .G2 γ) :
-    ∃ j, γ = hexRoot j ∨ γ = -hexRoot j := by
-  obtain ⟨k, hk, rfl⟩ := CFSG.Blueprint.Chevalley.RootCertificate.exists_root_eq
-    (CFSG.Blueprint.Chevalley.Tag.rootCertificate_check .G2) hγ
-  have hk' : k < 12 := hk
-  interval_cases k <;>
-    first
-    | (refine ⟨0, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨1, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨2, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨3, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨4, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨5, Or.inl ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨0, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨1, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨2, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨3, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨4, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-    | (refine ⟨5, Or.inr ?_⟩; funext k; fin_cases k <;> decide)
-
 theorem zW_conj_zPsi (i : Fin 2) {γ : Fin 2 → ℤ} (hγ : CFSG.Blueprint.Chevalley.IsRoot .G2 γ)
     (c : F) : zW F i * zPsi γ c * (zW F i)⁻¹ = zPsi (g2Refl i γ) c := by
-  obtain ⟨j, rfl | rfl⟩ := g2_root_cases hγ
+  obtain ⟨j, rfl | rfl⟩ := Timmesfeld.ARS.CaseH.g2_root_cases hγ
   · rw [zPsi_pos]
     exact zW_conj_zPos i j c
   · rw [zPsi_neg, show g2Refl i (-hexRoot j) =

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcAnisotropicReeF4
 public import CFSG.LieType.SeitzGeneration.ExcParabolicReeF4
 public import CFSG.RankThree.PartOne.SEITZQ3.Main
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -21,7 +22,7 @@ theorem seitzExcAnisotropicReeF4Three_holds : SeitzExcAnisotropicReeF4Three := b
   have : Finite (ModGL F4.tag X) := finite_modGL
   have : Finite (F4.reeGamma X m) := Subtype.finite
   have : Finite (Cat ⟨.reeF4 m, hv⟩) := Finite.of_equiv _ e.symm.toEquiv
-  have hel : IsElementaryAbelian 3 ↥E := isElementaryAbelian_of_isElemAbelian hE
+  have hel : IsElementaryAbelian 3 ↥E := Open.IsElemAbelian.isElementaryAbelian hE
   rw [planeGen_iff_closure_fixUnion]
   refine closure_fixUnion_eq_top_of_inner_equiv
     (exists_noncommuting_of_isElementaryAbelian_aut hel hc) e ?_ E hc

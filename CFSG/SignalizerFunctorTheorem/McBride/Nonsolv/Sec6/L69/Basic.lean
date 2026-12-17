@@ -9,6 +9,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L68
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T66
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Conj
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Khat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,33 +20,6 @@ universe u
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L69
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_centralizer_of_mem_centralizer_of_inf_centralizer_eq_bot {H K : Subgroup Γ} {a : Γ}
-    (ha : a ∈ Subgroup.normalizer (H : Set Γ)) (hKn : H ≤ Subgroup.normalizer (K : Set Γ))
-    (hC : H ⊓ Subgroup.centralizer (K : Set Γ) = ⊥)
-    (haK : a ∈ Subgroup.centralizer (K : Set Γ)) : a ∈ Subgroup.centralizer (H : Set Γ) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hax : a * x * a⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp ha x).mp hx
-  have hw : a * x * a⁻¹ * x⁻¹ ∈ H ⊓ Subgroup.centralizer (K : Set Γ) := by
-    refine Subgroup.mem_inf.mpr ⟨mul_mem hax (inv_mem hx), ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have hk2 : x⁻¹ * k * x ∈ K := by
-      have := (Subgroup.mem_normalizer_iff.mp (hKn (inv_mem hx)) k).mp hk
-      simpa using this
-    have e1 : Commute a⁻¹ (x⁻¹ * k * x) :=
-      (Commute.inv_left ((Subgroup.mem_centralizer_iff.mp haK _ hk2).symm))
-    have e2 : a * k = k * a := (Subgroup.mem_centralizer_iff.mp haK k hk).symm
-    calc k * (a * x * a⁻¹ * x⁻¹)
-        = (k * a) * x * a⁻¹ * x⁻¹ := by group
-      _ = (a * k) * x * a⁻¹ * x⁻¹ := by rw [e2]
-      _ = a * x * (x⁻¹ * k * x) * a⁻¹ * x⁻¹ := by group
-      _ = a * x * (a⁻¹ * (x⁻¹ * k * x)) * x⁻¹ := by rw [e1.eq]; group
-      _ = (a * x * a⁻¹ * x⁻¹) * k := by group
-  rw [hC, Subgroup.mem_bot] at hw
-  calc x * a = (a * x * a⁻¹ * x⁻¹)⁻¹ * (a * x) := by group
-    _ = a * x := by rw [hw]; simp
 
 variable [Finite Γ]
 
@@ -76,19 +50,9 @@ theorem kSetting_thetaOf (h : Counterexample p A θ) {B : Subgroup G} (hBA : B �
     (hB : B ≠ ⊥) : KSetting p A (thetaOf θ B) :=
   ⟨h.prime, h.elemAbelian, h.isFunctor.normalizes_thetaOf hBA, h.hypB_thetaOf hBA hB⟩
 
-theorem kDown_thetaOf
-    (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A)
-    (hB : B ≠ ⊥) : kDown (thetaOf θ B) A = ⊥ :=
-  h.theorem_6_6_b (h.thetaOf_mem_msig hBA hB) (thetaOf_anti hBA)
-
-theorem sol_thetaOf
-    (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A)
-    (hB : B ≠ ⊥) : sol (thetaOf θ B) = ⊥ :=
-  sol_eq_bot_of_kDown_eq_bot (h.kDown_thetaOf hBA hB)
-
 theorem comm_of_mem_A (h : Counterexample p A θ) {a c : G} (ha : a ∈ A) (hc : c ∈ A) :
     a * c = c * a :=
-  comm_of_mem_of_isMulCommutative h.elemAbelian.1 ha hc
+  szb_comm_of_isMulComm h.elemAbelian.1 ha hc
 
 theorem thetaOf_inf_centralizer (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A)
     (hB : B ≠ ⊥) : thetaOf θ B ⊓ Subgroup.centralizer (A : Set G) = thetaOf θ A := by
@@ -174,8 +138,8 @@ theorem bC_eq_inf_centralizer
   · intro a ha
     obtain ⟨haA, haK⟩ := Subgroup.mem_inf.mp ha
     exact Subgroup.mem_inf.mpr ⟨haA,
-      mem_centralizer_of_mem_centralizer_of_inf_centralizer_eq_bot
-        (h.isFunctor.normalizes_thetaOf hBA haA) (le_normalizer_kOf _)
+      Near.Sec6S33.mem_centralizer_of_mem_centralizer_kOf
+        (h.isFunctor.normalizes_thetaOf hBA haA) (Near.Thm41Aux.le_normalizer_kOf _)
         (centralizer_kOf_eq_bot hsol) haK⟩
   · exact inf_le_inf_left A
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (kOf_le _)))
@@ -186,7 +150,7 @@ theorem bC_eq_inf_centralizer_of_mem_lcal
     bC A θ B = A ⊓ Subgroup.centralizer (L : Set G) := by
   apply le_antisymm
   · exact inf_le_inf_left A
-      (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (L511.le_kOf_of_mem_lcal hL)))
+      (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (Near.Thm52Aux.le_kOf_of_mem_lcal hL)))
   · intro a ha
     obtain ⟨haA, -⟩ := Subgroup.mem_inf.mp ha
     refine Subgroup.mem_inf.mpr ⟨haA, mem_centralizer_kOf_of_forall (h.sol_thetaOf hBA hB)

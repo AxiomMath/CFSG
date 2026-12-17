@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Sporadic.J3C.GlueKC
+import CFSG.Init.GetElem
 
 set_option maxRecDepth 400000
 
@@ -23,7 +24,7 @@ theorem uwOK : ∀ i < 4, lettersOK 2 uWordsK[i]! = true := by
 theorem υEq : ∀ i < 4, υ i = wordP σK uWordsK[i]! := by
   intro i hi
   have e : uStrong[i]! = wordA 20520 kStrong kInv uWordsK[i]! :=
-    J3CqBind.toArray_map_get _ _ (by have : uWordsK.length = 4 := rfl; omega)
+    CFSG.toArray_map_get _ _ (by have : uWordsK.length = 4 := rfl; omega)
   unfold υ
   rw [e]
   exact poaOfRep (repWP _ (uwOK i hi))

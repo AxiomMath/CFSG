@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage1Desc
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,32 +14,13 @@ open scoped commutatorElement
 
 theorem V_fix4 : ∀ σ ∈ Vset, σ 4 = 4 := by decide +kernel
 
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by revert c; decide
-
-theorem mem_zpowers_two {G : Type*} [Group G] {g : G} (hg : g * g = 1) (x : G) :
-    x ∈ Subgroup.zpowers g ↔ x = 1 ∨ x = g := by
-  have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  rw [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-    · left
-      rw [zpow_mul, h2, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, zpow_one, h2, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact ⟨0, zpow_zero _⟩
-    · exact ⟨1, zpow_one _⟩
-
 theorem exists_split_w (w : evenWeight 5) :
     ∃ w₁ w₂ : evenWeight 5, w = w₁ + w₂ ∧ w₁.1 4 = 0 ∧
       (w₂ = 0 ∨ w₂ = ⟨w04, w04_even⟩) := by
   rcases zmod2_cases (w.1 4) with h | h
   · exact ⟨w, 0, by simp, h, Or.inl rfl⟩
   · refine ⟨w + ⟨w04, w04_even⟩, ⟨w04, w04_even⟩, ?_, ?_, Or.inr rfl⟩
-    · rw [add_assoc, Delta_add_self, add_zero]
+    · rw [add_assoc, Kc3L3.add_self_evenWeight, add_zero]
     · show w.1 4 + w04 4 = 0
       rw [h]
       decide
@@ -127,8 +110,8 @@ theorem emb_pow4 {w : evenWeight 5} {σ : Equiv.Perm (Fin 5)} (hσ : σ ∈ Vset
   have h2 : X.emb w σ * X.emb w σ = X.emb (w + vact σ w) 1 := by
     rw [X.emb_mul, Vset_sq σ hσ]
   have h4 : X.emb (w + vact σ w) 1 * X.emb (w + vact σ w) 1 = 1 := by
-    rw [X.emb_mul, vact_one, mul_one, Delta_add_self, X.emb_zero_one]
-  rw [pow_four', h2, h4]
+    rw [X.emb_mul, vact_one, mul_one, Kc3L3.add_self_evenWeight, X.emb_zero_one]
+  rw [pow_four_eq, h2, h4]
 
 theorem Psub_isPGroup : IsPGroup 2 ↥X.Psub := by
   rintro ⟨x, hx⟩
@@ -209,7 +192,7 @@ theorem S_eq : S = borelP M L ⊔ baum S := by
         Multiplicative.ofAdd ((X.cw (C.Sinc y')).1 4)
     have hh : C.D.π (C.Sinc y) 4 = 4 := by
       have := (X.mem_S_iff (C.Sinc y)).mp y.2
-      exact D_fix4 _ ((mem_Dstd _).mp this)
+      exact Delta5.Dset_le_S4 _ ((mem_Dstd _).mp this)
     rw [map_mul, X.cw4_mul _ _ hh, ofAdd_add]
 
 theorem pi_Sinc_mem (y : ↥S) : C.D.π (C.Sinc y) ∈ Dstd :=
@@ -245,7 +228,7 @@ theorem frattini_le : (frattini ↥S).map S.subtype ≤ borelP M L := by
       exact D_sq_V _ (X.pi_Sinc_mem z)
     · rw [map_pow, pow_two]
       show Multiplicative.ofAdd _ * Multiplicative.ofAdd _ = 1
-      rw [← ofAdd_add, zmod2_add_self]
+      rw [← ofAdd_add, two_add_self]
       rfl
 
 theorem s_mem_S {τ : Equiv.Perm (Fin 5)} (hτ : τ ∈ Dset) : ((X.s τ : ↥H) : G) ∈ S := by
@@ -304,7 +287,7 @@ theorem centerOf_S_iff (x : G) : x ∈ centerOf S ↔ x = 1 ∨ x = C.zU := by
       · rw [Subgroup.mem_centralizer_iff]
         intro y hy
         have hyH : y ∈ H := C.hcs.sylow.le hy
-        have := (C.conj_zU_iff ⟨y, hyH⟩).mpr (z0_fixed _ (D_fix4 _ ((mem_Dstd _).mp
+        have := (C.conj_zU_iff ⟨y, hyH⟩).mpr (z0_fixed _ (Delta5.Dset_le_S4 _ ((mem_Dstd _).mp
           ((X.mem_S_iff ⟨y, hyH⟩).mp hy))))
         calc y * C.zU = (y * C.zU * y⁻¹) * y := by group
           _ = C.zU * y := by rw [show y * C.zU * y⁻¹ = C.zU from this]

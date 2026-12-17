@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterLang
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 

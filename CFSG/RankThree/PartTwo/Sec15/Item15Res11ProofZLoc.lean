@@ -15,6 +15,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 public import CFSG.RankThree.PartTwo.Sec14.Item145BotNo135
 public import CFSG.RankThree.PartTwo.Sec16.Item163ProofR
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -33,13 +35,13 @@ theorem mem_scriptY4_of_j2
     L ∈ scriptY4 A (lB A) := by
   have hD := h.toSec13Data
   have hS := h.toSec14Std
-  have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp
+  have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp
     hD.ne_one (top_le_iff.mp (htop ▸ hD.le_centralizer))
   have hperf := Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
   obtain ⟨eθ⟩ := hJ
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
   have hsimp : IsSimpleGroup (↥L ⧸ aschbacherSolvableCore 3 ↥L) := eθ.isSimpleGroup
-  have h3L : 3 ∣ Nat.card L := three_dvd_card_of_thetaQuot_j2 ⟨eθ⟩
+  have h3L : 3 ∣ Nat.card L := Sec16.three_dvd_card_of_j2 ⟨eθ⟩
   obtain ⟨eJ⟩ := Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop) hperf ⟨eθ⟩
   have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) :=
     isQuasisimple_of_mulEquiv_nativeJ2 CFSG.Sporadic.J2.isSimpleGroup_J2
@@ -100,7 +102,7 @@ theorem step1523ZLoc_of
     have hxO : (x : G) ∈ CFSG.Open.pCoreOf 2 L := (mem_pCoreOf_iff1523 x).mpr hx
     rw [hO, Subgroup.mem_bot] at hxO
     exact (Subgroup.mem_bot).mpr (Subtype.ext hxO)
-  have hLtop : L ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp
+  have hLtop : L ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp
     hD.ne_one (top_le_iff.mp (htop ▸ hD.le_centralizer))
   obtain ⟨eJ⟩ := Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
     (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hJ
@@ -112,8 +114,8 @@ theorem step1523ZLoc_of
   have hCL : S ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
     by_contra hne
     refine hfalse ((hS2.to_le inf_le_left)) hne ?_ ?_
-    · exact Late.le_normalizer_inf hAS (hD.le_normalizer.trans
-        (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L))
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS (hD.le_normalizer.trans
+        (normalizer_le_centralizer_normalizer L))
     · exact (Subgroup.le_centralizer_iff.mp inf_le_right).trans
         (Subgroup.centralizer_le_normalizer _)
   obtain ⟨-, hAL9, -⟩ := j2_point_facts hD hJ

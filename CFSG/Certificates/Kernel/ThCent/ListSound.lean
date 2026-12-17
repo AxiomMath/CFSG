@@ -10,12 +10,6 @@ namespace CFSG.KC.ThCent
 
 open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Spec
 
-theorem andB_tt {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
-theorem notB_tt {b : Bool} (h : notB b = true) : b = false := by
-  cases b <;> simp_all [notB]
-
 theorem all_of_chunkOK {α : Type} (f : α → Bool) (E : List α) (n K : Nat)
     (hK : E.length ≤ K * n) (h : ∀ k < K, chunkOK f E (k * n) n = true) :
     ∀ i (hi : i < E.length), f (E[i]'hi) = true := by
@@ -53,7 +47,7 @@ theorem distinctL_sound : ∀ l : List Nat, distinctL l = true → l.Nodup
   | x :: t, h => by
     have h' : andB (List.rec (motive := fun _ => Bool) true
         (fun y _ ih' => andB (notB (Nat.beq x y)) ih') t) (distinctL t) = true := h
-    obtain ⟨h1, h2⟩ := andB_tt h'
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h'
     refine List.nodup_cons.2 ⟨fun hx => ?_, distinctL_sound t h2⟩
     have key : ∀ t' : List Nat, List.rec (motive := fun _ => Bool) true
         (fun y _ ih' => andB (notB (Nat.beq x y)) ih') t' = true → x ∉ t' := by
@@ -62,7 +56,7 @@ theorem distinctL_sound : ∀ l : List Nat, distinctL l = true → l.Nodup
       | nil => intro _; simp
       | cons y t' ih =>
         intro hy hmem
-        obtain ⟨hy1, hy2⟩ := andB_tt hy
+        obtain ⟨hy1, hy2⟩ := KS.Fi24FreeK.and_t hy
         rcases List.mem_cons.1 hmem with rfl | hmem
         · have := notB_tt hy1
           rw [Nat.beq_refl] at this
@@ -79,7 +73,7 @@ theorem pkMat_wordRFrom (V : ℕ → ℕ) : ∀ (w : List ℕ) (acc : ℕ),
   | [], acc => by simp [wordRFrom]
   | r :: w, acc => by
     change pkMat (strictF (mulB c rm acc (V r)) (wordRFrom c rm V w)) = _
-    rw [strictF_eq, pkMat_wordRFrom V w, pkMat_mulB hk, List.map_cons, List.prod_cons,
+    rw [KD.ThCent.L.strictF_eq7, pkMat_wordRFrom V w, pkMat_mulB hk, List.map_cons, List.prod_cons,
       Matrix.mul_assoc]
 
 theorem pkMat_wordR (V : ℕ → ℕ) (w : List ℕ) :
@@ -91,7 +85,7 @@ theorem inLayout_wordRFrom (V : ℕ → ℕ) : ∀ (w : List ℕ) (acc : ℕ), I
   | [], _, h => h
   | r :: w, acc, _ => by
     change InLayout (strictF (mulB c rm acc (V r)) (wordRFrom c rm V w))
-    rw [strictF_eq]
+    rw [KD.ThCent.L.strictF_eq7]
     exact inLayout_wordRFrom V w _ (inLayout_mulB hk _ _)
 
 theorem inLayout_wordR (V : ℕ → ℕ) (w : List ℕ) : InLayout (wordR c rm ONE V w) :=
@@ -144,14 +138,14 @@ theorem witR_sound (V : ℕ → ℕ) (E : ℕ) : ∀ (ws : List (List ℕ × Lis
       fun Wi => Bool.rec (motive := fun _ => Option ℕ) none
         (strictF (mulB c rm (mulB c rm (mulB c rm acc W) E) Wi) (witR c rm ONE V E ws))
         (Nat.beq (mulB c rm W Wi) ONE)) = some P at h
-    rw [strictF_eq, strictF_eq] at h
+    rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7] at h
     cases hb : Nat.beq (mulB c rm (wordR c rm ONE V p.1) (wordR c rm ONE V p.2)) ONE
     · rw [hb] at h
       change (none : Option ℕ) = some P at h
       cases h
     · rw [hb] at h
       change strictF _ _ = _ at h
-      rw [strictF_eq] at h
+      rw [KD.ThCent.L.strictF_eq7] at h
       obtain ⟨h1, h2⟩ := witR_sound V E ws _ P h
       have hW : pkMat (wordR c rm ONE V p.1) * pkMat (wordR c rm ONE V p.2) = 1 := by
         rw [← pkMat_mulB hk, Nat.eq_of_beq_eq_true hb, pkMat_one hk]
@@ -172,9 +166,9 @@ theorem eltOK_sound {V : ℕ → ℕ} {Z m : ℕ} {w : List ℕ} {ws : List (Lis
           pkMat (wordR c rm ONE V w) * pkMat (wordR c rm ONE V p.2)).prod) ^ m ≠ 1 ∧
           ∀ p ∈ ws, pkMat (wordR c rm ONE V p.1) * pkMat (wordR c rm ONE V p.2) = 1)) := by
   unfold eltOK at h
-  rw [strictF_eq] at h
-  obtain ⟨h1, h⟩ := andB_tt h
-  obtain ⟨h2, h3⟩ := andB_tt h
+  rw [KD.ThCent.L.strictF_eq7] at h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h
   refine ⟨by rw [← pkMat_mulB hk, ← pkMat_mulB hk, Nat.eq_of_beq_eq_true h1],
     Nat.eq_of_beq_eq_true h2, ?_⟩
   rcases Bool.or_eq_true_iff.1 h3 with h3 | h3
@@ -194,10 +188,10 @@ theorem pairOK7_sound {X Y : ℕ} (h : pairOK7 c rm ONE X Y = true) :
     pkMat X ^ 7 = 1 ∧ pkMat Y ^ 7 = 1 ∧ pkMat X * pkMat Y = pkMat Y * pkMat X ∧ pkMat X ≠ 1 ∧
       ∀ k < 7, pkMat Y ≠ pkMat X ^ k := by
   unfold pairOK7 at h
-  obtain ⟨h1, h⟩ := andB_tt h
-  obtain ⟨h2, h⟩ := andB_tt h
-  obtain ⟨h3, h⟩ := andB_tt h
-  obtain ⟨h4, h5⟩ := andB_tt h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h3, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h4, h5⟩ := KS.Fi24FreeK.and_t h
   refine ⟨?_, ?_, ?_, ?_, fun k hk7 => ?_⟩
   · rw [← pkMat_powB hk _ _ 3 (by norm_num), Nat.eq_of_beq_eq_true h1, pkMat_one hk]
   · rw [← pkMat_powB hk _ _ 3 (by norm_num), Nat.eq_of_beq_eq_true h2, pkMat_one hk]
@@ -213,7 +207,7 @@ theorem conjOK7_sound {V : ℕ → ℕ} {X Y Z a b : ℕ} {u : List ℕ} (ha : a
     pkMat (wordR c rm ONE V u) * (pkMat X ^ a * pkMat Y ^ b) =
       pkMat Z * pkMat (wordR c rm ONE V u) := by
   unfold conjOK7 at h
-  rw [strictF_eq] at h
+  rw [KD.ThCent.L.strictF_eq7] at h
   rw [← pkMat_powB hk _ _ 3 (by omega), ← pkMat_powB hk _ _ 3 (by omega), ← pkMat_mulB hk,
     ← pkMat_mulB hk, ← pkMat_mulB hk, Nat.eq_of_beq_eq_true h]
 
@@ -227,9 +221,9 @@ theorem cubeOK5_sound {X Y C : ℕ} (h : cubeOK5 c rm ONE X Y C = true) :
     pkMat X ^ 5 = 1 ∧ pkMat Y ^ 5 = 1 ∧ pkMat C * pkMat X = pkMat X * pkMat C ∧
       pkMat C * pkMat Y = pkMat Y * pkMat C := by
   unfold cubeOK5 at h
-  obtain ⟨h1, h⟩ := andB_tt h
-  obtain ⟨h2, h⟩ := andB_tt h
-  obtain ⟨h3, h4⟩ := andB_tt h
+  obtain ⟨h1, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h2, h⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← pkMat_powB hk _ _ 3 (by norm_num), Nat.eq_of_beq_eq_true h1, pkMat_one hk]
   · rw [← pkMat_powB hk _ _ 3 (by norm_num), Nat.eq_of_beq_eq_true h2, pkMat_one hk]
@@ -241,7 +235,7 @@ theorem conjOK5_sound {V : ℕ → ℕ} {X Y C i j k : ℕ} {u : List ℕ} (hi :
     pkMat (wordR c rm ONE V u) * (pkMat X ^ i * pkMat Y ^ j * pkMat C ^ k) =
       pkMat C * pkMat (wordR c rm ONE V u) := by
   unfold conjOK5 at h
-  rw [strictF_eq] at h
+  rw [KD.ThCent.L.strictF_eq7] at h
   rw [← pkMat_cubeP hk hi hj hk', ← pkMat_mulB hk, ← pkMat_mulB hk, Nat.eq_of_beq_eq_true h]
 
 end CFSG.KC.ThCent

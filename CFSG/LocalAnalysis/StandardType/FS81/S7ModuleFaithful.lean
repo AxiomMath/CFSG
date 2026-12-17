@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7HighRadicalComm
 import CFSG.LocalAnalysis.StandardType.FS81.S7NormalizerW
 import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourLevi
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,41 +27,9 @@ local notation "Dθ" => EPilot.perpLevi Tag.E8 (GaloisField 2 1)
 local notation "s₇" => EPilot.pinnedElt Tag.E7 (highRoot Tag.E7) (1 : ZMod 2)
 local notation "Q₇" => EPilot.highRadical Tag.E7 (ZMod 2)
 
-private theorem commutator_mul_eq {G : Type*} [Group G] (a b w : G) :
-    (a * b) * w * (a * b)⁻¹ * w⁻¹ =
-      (a * (b * w * b⁻¹ * w⁻¹) * a⁻¹) * (a * w * a⁻¹ * w⁻¹) := by
-  group
-
 private theorem commutator_inv_eq {G : Type*} [Group G] (a w : G) :
     a⁻¹ * w * a * w⁻¹ = a⁻¹ * (a * w * a⁻¹ * w⁻¹)⁻¹ * a := by
   group
-
-private theorem commutator_conj_eq {G : Type*} [Group G] (a n w : G) :
-    (a * n * a⁻¹) * w * (a * n * a⁻¹)⁻¹ * w⁻¹ =
-      a * (n * (a⁻¹ * w * a) * n⁻¹ * (a⁻¹ * w * a)⁻¹) * a⁻¹ := by
-  group
-
-private theorem conj_eq_of_mem_zpowers_of_comm {G : Type*} [Group G] {t a d : G}
-    (h : a * t = t * a) (hd : d ∈ Subgroup.zpowers t) : a * d * a⁻¹ = d := by
-  have ha : t ∈ Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    exact h
-  have hd' : d ∈ Subgroup.centralizer ({a} : Set G) := (Subgroup.zpowers_le.2 ha) hd
-  have hc : a * d = d * a := (Subgroup.mem_centralizer_iff.1 hd') a (Set.mem_singleton a)
-  rw [hc, mul_assoc, mul_inv_cancel, mul_one]
-
-open scoped Pointwise in
-private theorem mem_mul_of_mem_sup {G : Type*} [Group G] {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer N) {y : G} (hy : y ∈ H ⊔ N) :
-    ∃ h ∈ H, ∃ n ∈ N, h * n = y := by
-  have hcoe : (↑(H ⊔ N) : Set G) = (H : Set G) * (N : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right H N hHN
-  have hy' : y ∈ (↑(H ⊔ N) : Set G) := hy
-  rw [hcoe] at hy'
-  exact Set.mem_mul.1 hy'
 
 section E7Model
 
@@ -93,7 +64,7 @@ theorem mem_map_highRadical_E7_of_trivial_on_modW (x : ↥(adjointGroup .E8 GF�
     exact ((Subgroup.mem_centralizer_iff.1 hh) tθ (Set.mem_singleton tθ)).symm
   have hUU : ∀ u ∈ Qθ, ∀ v ∈ Qθ, u * v * u⁻¹ * v⁻¹ ∈ Subgroup.zpowers tθ :=
     commutator_highRadical_le_zpowers (τ := .E8) (Or.inr rfl) (K := GF₂)
-      natCard_galoisField_two_one
+      card_galoisField_two_one
   have hxrange : x ∈ e7Incl.range := by rw [range_e7Incl]; exact hx
   obtain ⟨y, hy⟩ : ∃ y, e7Incl y = x := by simpa using hxrange
   rw [← hy] at hxσ hxW ⊢
@@ -128,7 +99,7 @@ theorem mem_map_highRadical_E7_of_trivial_on_modW (x : ↥(adjointGroup .E8 GF�
   have hy_sup : y ∈ Q₇ ⊔ EPilot.perpLevi .E7 (ZMod 2) := by
     rw [hsup]; exact hycent
   rw [sup_comm] at hy_sup
-  obtain ⟨j, hj, q, hq, hjq⟩ := mem_mul_of_mem_sup hJnorm hy_sup
+  obtain ⟨j, hj, q, hq, hjq⟩ := gmh_exists_mul_of_mem_sup hJnorm hy_sup
   have hx_eq : e7Incl y = e7Incl j * e7Incl q := by rw [← hjq, map_mul]
   have hσH : e7Incl s₇ ∈ Subgroup.centralizer ({tθ} : Set (adjointGroup .E8 GF₂)) := by
     rw [hHD]; exact (le_sup_right : Dθ ≤ Qθ ⊔ Dθ) hs_D
@@ -157,7 +128,7 @@ theorem mem_map_highRadical_E7_of_trivial_on_modW (x : ↥(adjointGroup .E8 GF�
             (e7Incl (a : _) * (e7Incl (b : _) * w * (e7Incl (b : _))⁻¹ * w⁻¹) *
               (e7Incl (a : _))⁻¹) * (e7Incl (a : _) * w * (e7Incl (a : _))⁻¹ * w⁻¹) := by
           simp only [Subgroup.coe_mul, map_mul]
-          exact commutator_mul_eq _ _ _
+          exact comm_t_mul _ _ _
         rw [hid]
         exact mul_mem hconj haZ
       inv_mem' := by
@@ -199,7 +170,7 @@ theorem mem_map_highRadical_E7_of_trivial_on_modW (x : ↥(adjointGroup .E8 GF�
     have hid : e7Incl j * w * (e7Incl j)⁻¹ * w⁻¹ =
         (e7Incl y * ((e7Incl q)⁻¹ * w * ((e7Incl q)⁻¹)⁻¹ * w⁻¹) * (e7Incl y)⁻¹) *
           (e7Incl y * w * (e7Incl y)⁻¹ * w⁻¹) := by
-      rw [hg_eq, commutator_mul_eq]
+      rw [hg_eq, comm_t_mul]
     rw [hid]
     exact mul_mem hterm1 hxZ
   have hNnormal : N.Normal :=
@@ -245,7 +216,7 @@ theorem mem_map_highRadical_E7_of_trivial_on_modW (x : ↥(adjointGroup .E8 GF�
             ((e7Incl (g : _))⁻¹ * w * e7Incl (g : _)) * (e7Incl (n : _))⁻¹ *
             ((e7Incl (g : _))⁻¹ * w * e7Incl (g : _))⁻¹) * (e7Incl (g : _))⁻¹ := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
-        exact commutator_conj_eq _ _ _
+        exact conj_comm_identity _ _ _
       rw [hid]
       exact hconjZ⟩
   have : N.Normal := hNnormal

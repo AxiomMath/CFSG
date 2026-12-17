@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Misc.ArrEnumSound
 public import Certificates.Data.Kernel.Wit3K
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432WitArr
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -38,24 +40,10 @@ theorem pi_one (hw : szOK n w = true) : pi n w (pidn n w) = 1 := by
   rw [← CFSG.KC.BfsPin.idA_eq hw]
   exact permOfArr_eq_of_rep rep_idA
 
-theorem permB_mul (hw : szOK n w = true) {p q : ℕ} (hp : permB n w p = true)
-    (hq : permB n w q = true) : permB n w (pcomp n w (mask w) p q) = true :=
-  permB_of_pp ((pp_of_permB hw hp).mul (pp_of_permB hw hq))
-
-theorem permB_inv (hw : szOK n w = true) {p : ℕ} (hp : permB n w p = true) :
-    permB n w (pinvS n w (mask w) p) = true :=
-  permB_of_pp (pp_of_permB hw hp).inv
-
-theorem permB_one (hw : szOK n w = true) : permB n w (pidn n w) = true :=
-  permB_of_pp (CFSG.KC.BfsPin.PP.id hw)
-
 theorem beq_iff_pi (hw : szOK n w = true) {p q : ℕ} (hp : permB n w p = true)
     (hq : permB n w q = true) : Nat.beq p q = true ↔ pi n w p = pi n w q := by
-  rw [← eqA_unpack hw hp hq]
+  rw [← CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp hq]
   exact eqA_iff (rep_pi hp) (rep_pi hq)
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem word_mem {S : Array (Array ℕ)} {kS j : ℕ} {GS : ℕ → ℕ} {wd : List ℤ} {r : ℕ}
     (hS : S.size = kS ∧ ∀ k < kS, S[k]! = unpack n w (GS k))
@@ -128,10 +116,6 @@ structure Cert.Good (n w kS j : ℕ) (GS : ℕ → ℕ) (c : Cert) : Prop where
   key : ∀ i < c.N, keyOK n w c.ps c.PT c.K i = true
   ord : ∀ i < c.N, ordOK c.N c.K c.SO c.SI i = true
 
-theorem ofFn_get! {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem Cert.facts (hw : szOK n w = true) {S : Array (Array ℕ)} {kS j : ℕ} {GS : ℕ → ℕ}
     {c : Cert} (hS : S.size = kS ∧ ∀ k < kS, S[k]! = unpack n w (GS k))
     (hpS : allN kS (fun k => permB n w (GS k)) = true) (hj : j ≤ kS)
@@ -145,18 +129,18 @@ theorem Cert.facts (hw : szOK n w = true) {S : Array (Array ℕ)} {kS j : ℕ} {
     exact keys_distinct h.ord i hi j hj (by rw [e1, e2, he])
   have hpts : ∀ i < c.N, (c.arr n w).pts[i]! = unpack n w (c.PT i) := fun i hi => by
     simp only [Cert.arr]
-    rw [ofFn_get! _ hi]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   have hsz : (c.arr n w).pts.size = c.N := by simp [Cert.arr]
   have he : enumOK n (c.gs n w) c.ps (c.arr n w) = true :=
     enumK_sound (G := c.G) (E := EF c.EP) (PAR := c.PAR) (LAB := c.LAB) hw h.ps
-      (by simp [Cert.gs]) (fun k hk => by simp only [Cert.gs]; rw [ofFn_get! _ hk]) hsz hpts
+      (by simp [Cert.gs]) (fun k hk => by simp only [Cert.gs]; rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]) hsz hpts
       (fun i hi => by
         simp only [Cert.arr]
-        rw [ofFn_get! _ hi]
-        exact ⟨by simp, fun k hk => by rw [ofFn_get! _ hk]⟩)
+        rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
+        exact ⟨by simp, fun k hk => by rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]⟩)
       (fun i hi => by
         simp only [Cert.arr]
-        rw [ofFn_get! _ hi, ofFn_get! _ hi]
+        rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
         exact ⟨rfl, rfl⟩)
       h.head h.pt hkey
   obtain ⟨hmem, hcard, -⟩ := enumOK_spec h.ps he
@@ -169,7 +153,7 @@ theorem Cert.facts (hw : szOK n w = true) {S : Array (Array ℕ)} {kS j : ℕ} {
     rintro _ ⟨k, hk, rfl⟩
     have hk' : k < c.ng := by simpa [Cert.gs] using hk
     simp only [Cert.gs]
-    rw [ofFn_get! _ hk']
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk']
     exact word_mem hS hpS hj (h.word k hk').1 (h.word k hk').2
   · rw [Cert.sub, hmem x, hsz]
     constructor
@@ -218,7 +202,7 @@ theorem witK_sound (hw : szOK n w = true) {S : Array (Array ℕ)} {kS m : ℕ} {
         have hl : W i - Q.N < ny := by omega
         exact word_mem hS hpS hm (hY _ hl).1 (hY _ hl).2
       · exact hQle ((hQmem _).2 ⟨W i, by simpa [Nat.blt_eq] using hq, rfl⟩)
-    simp only [witOneK, Bool.and_eq_true, strictB_eq, Bool.not_eq_true'] at hy
+    simp only [witOneK, Bool.and_eq_true, CFSG.KS.PF.strictB_eqP, Bool.not_eq_true'] at hy
     obtain ⟨hyB, ⟨⟨hcomm, hne1⟩, hne2⟩, hne3⟩ := hy
     have hsi := permB_inv hw hyB
     have hst := permB_mul hw hs hsi

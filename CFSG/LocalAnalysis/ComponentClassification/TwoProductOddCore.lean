@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionOddIntersection
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProduct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,7 +15,7 @@ theorem core_le_normal {G : Type*} [Group G] [Finite G] (normal : Subgroup G) [n
   let quotient := QuotientGroup.mk' normal
   have hodd : Odd (Nat.card ((componentClassificationOddCore G).map quotient)) :=
     (OddCore.odd_card G).of_dvd_nat (Subgroup.card_map_dvd (componentClassificationOddCore G) quotient)
-  have hbot := TwoActionOddIntersection.two_in_odd_eq_bot ((componentClassificationOddCore G).map quotient)
+  have hbot := two_in_odd_eq_bot ((componentClassificationOddCore G).map quotient)
     ((componentClassificationOddCore G).map quotient) (hquotient.to_subgroup _) hodd le_rfl
   have hle := (Subgroup.map_eq_bot_iff (componentClassificationOddCore G)).mp hbot
   change componentClassificationOddCore G ≤ (QuotientGroup.mk' normal).ker at hle

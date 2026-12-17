@@ -97,7 +97,7 @@ theorem rhoSigmaE8_injective (v : WeylGroup Tag.E8) : Function.Injective (rhoSig
 
 theorem sigmaRootE8_eq_smul (v : WeylGroup Tag.E8) (i j : Fin 3) :
     sigmaRootE8 v i j = v • chainRoot e8chain13 i j := by
-  rw [e8chainRoot13_eq_sub, smul_sub]
+  rw [CertificateChecks.Batch1952.e8chainRoot13_eq_sub_12, smul_sub]
   rfl
 
 theorem isRoot_sigmaRootE8 (v : WeylGroup Tag.E8) {i j : Fin 3} (hij : i ≠ j) :

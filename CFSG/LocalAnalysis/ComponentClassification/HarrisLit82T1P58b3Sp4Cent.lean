@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3Sp4Key
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelfNormal
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSp4
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -14,7 +17,7 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (statedSp_ext mem_statedSp_iff
   lam coe_lam pairMat sl2Diag coe_sl2Diag)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (eigenPlus eigenMinus invSMulOp
-  exists_bilin_split_equiv eigen_ne_bot isCompl_ker_sub_one_ker_add_one invSMulOp_mul_self)
+  exists_bilin_split_equiv eigen_ne_bot invSMulOp_mul_self)
 open CFSG.ComponentClassification.Burgoyne.Proj CFSG.ComponentClassification.Burgoyne.Sp
 open scoped MatrixGroups
 
@@ -39,7 +42,7 @@ theorem finrank_VMl_eq_two (hF : ringChar F ≠ 2) {A : gsp 2 F}
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : F, ((linA A : LinearMap.GeneralLinearGroup F (Fin 2 ⊕ Fin 2 → F)) :
       Module.End F (Fin 2 ⊕ Fin 2 → F)) ≠ c • 1 :=
@@ -47,11 +50,11 @@ theorem finrank_VMl_eq_two (hF : ringChar F ≠ 2) {A : gsp 2 F}
   obtain ⟨hPne, hMne⟩ := eigen_ne_bot h2 one_ne_zero hAA' hAns'
   obtain ⟨-, haltP, haltM, hndP, hndM, -⟩ := exists_bilin_split_equiv h2 pairedSympForm_isAlt
     SymplecticFlag.pairedSympForm_nondegenerate one_ne_zero hAA' hTB
-  have hc := isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self one_ne_zero hAA')
+  have hc := isCompl_ker_sq_one h2 (invSMulOp_mul_self one_ne_zero hAA')
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   have hV : Module.finrank F (Fin 2 ⊕ Fin 2 → F) = 4 := by simp
-  have heP := CatalogueBAlternatingIsometry.even_finrank _ haltP hndP
-  have heM := CatalogueBAlternatingIsometry.even_finrank _ haltM hndM
+  have heP := even_finrank_of_alt_nondegenerate _ haltP hndP
+  have heM := even_finrank_of_alt_nondegenerate _ haltM hndM
   have hP0 : Module.finrank F (VPl A 1) ≠ 0 := fun h => hPne (Submodule.finrank_eq_zero.mp h)
   have hM0 : Module.finrank F (VMl A 1) ≠ 0 := fun h => hMne (Submodule.finrank_eq_zero.mp h)
   change Module.finrank F (VPl A 1) + Module.finrank F (VMl A 1) = _ at hsum
@@ -149,16 +152,6 @@ theorem exists_lam_mul_lam (h2 : (2 : F) ≠ 0) {h : StatedSp 2 F}
     simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, pairMat, pairBlock,
       z1, z2, z3, z4, z5, z6, z7, z8]
 
-theorem lam_zero_eq_lam_one {A B : SL(2, F)} (h : lam (k := F) (0 : Fin 2) A = lam 1 B) :
-    A = 1 := by
-  have e := congrArg (fun x : StatedSp 2 F => pairBlock (Sum.inl 0) (Sum.inr 0)
-    ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) h
-  simp only [coe_lam, pairBlock_pairMat Sum.inl_ne_inr] at e
-  apply Subtype.ext
-  rw [e, Matrix.SpecialLinearGroup.coe_one]
-  ext s t
-  fin_cases s <;> fin_cases t <;> simp [pairBlock, pairMat]
-
 theorem lam_commute_lrInv_zero (i : Fin 2) (A : SL(2, F)) :
     lam i A * lrInv F 0 = lrInv F 0 * lam i A := by
   rcases (show i = 0 ∨ i = 1 by fin_cases i <;> simp) with rfl | rfl
@@ -185,7 +178,7 @@ theorem false_of_sp4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
     (hns : ∀ c : Fˣ, (g : GL (Fin 2 ⊕ Fin 2) F) ≠ GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c)
     {Q : Subgroup X} (hQ : IsSolvableTwoComponentIn Q (centralizer {α g}))
     (hcQ : α (lrInv F 0 * lrInv F 1) ∈ Q) : False := by
-  have h2 : (2 : F) ≠ 0 := Burgoyne.PSL.two_ne_zero_of_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hK : ringChar F ≠ 2 := by
     intro h
     apply h2
@@ -203,7 +196,7 @@ theorem false_of_sp4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
     rw [hρapp, hρapp, ← map_mul, ← map_mul]
     congr 1
     calc H * lam 0 A * H⁻¹ * (H * lam 1 B * H⁻¹) = H * (lam 0 A * lam 1 B) * H⁻¹ := by group
-      _ = H * (lam 1 B * lam 0 A) * H⁻¹ := by rw [Burgoyne.B.lam_zero_commute_lam_one]
+      _ = H * (lam 1 B * lam 0 A) * H⁻¹ := by rw [GH74.GLS.Stage2.Signalizer.Odd87.spLam_zero_commute_one]
       _ = H * lam 1 B * H⁻¹ * (H * lam 0 A * H⁻¹) := by group
   have hdec : ∀ x ∈ centralizer ({α g} : Set X), ∃ A B, x = ρ 0 A * ρ 1 B := by
     intro x hx
@@ -262,7 +255,7 @@ theorem false_of_sp4 [Finite F] (hF : Nat.card F = 3) {X : Type} [Group X] [Fini
       calc lam (k := F) (0 : Fin 2) A = H⁻¹ * (H * lam 0 A * H⁻¹) * H := by group
         _ = H⁻¹ * (H * lam 1 B * H⁻¹) * H := by rw [h']
         _ = lam 1 B := by group
-    exact lam_zero_eq_lam_one h''
+    exact ClassicalGroups.Symplectic.Sp4.eq_one_of_lam_zero_eq_lam_one h''
   have hneg : ∀ i, ρ i (-1) = α (H * lrInv F i * H⁻¹) := fun i => by
     rw [hρapp, lrInv, sl2Diag_neg_one]
   have hZ : ∀ i, ∀ x ∈ centralizer ({α g} : Set X), ρ i (-1) * x = x * ρ i (-1) := by

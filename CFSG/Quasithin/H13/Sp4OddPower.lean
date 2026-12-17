@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.Sp4SemilinearPower
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldOuter
 public import CFSG.Quasithin.H13.NQCatSymplecticFour
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -421,13 +423,13 @@ theorem oddOrder_acts_by_pow {f : ℕ} (hf : 2 ≤ f) (hk : Nat.card k = 2 ^ f) 
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq (StatedProj (StatedSp 2 k)) P₀ U
   have hUc : (U : Subgroup (StatedProj (StatedSp 2 k))) =
       U₀.map (MulAut.conj c).toMonoidHom := by
-    rw [← hc, coe_smul_sylow_eq_map, hP₀, hU₀, hπ]
+    rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hP₀, hU₀, hπ]
     rfl
   have hdat := hdat₀.map (MulAut.conj c)
   rw [← hUc] at hdat
   obtain ⟨hAB, hAU', -, -⟩ := hdat.commute_of_permutable A hAodd hA3 hAU
   obtain ⟨⟨g, φ⟩, hαgφ, -⟩ := hnf α hαE
-  obtain ⟨i, hi⟩ := exists_ringEquiv_eq_pow φ
+  obtain ⟨i, hi⟩ := exists_frob_pow φ
   set γ := fieldAut 2 k φ with hγ
   have hα' : ∀ x, α x = proj 2 k g * γ x * (proj 2 k g)⁻¹ := fun x => by
     rw [hαgφ, MulAut.mul_apply, conjAut_apply_eq]

@@ -36,6 +36,10 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotUnitaryEven
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogLift
 import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCatU6Assembly
 import CFSG.RankThree.PartOne.S12.Sec1511Y3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.CGT.PushingUpLit.BHS7.NatTail
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -123,44 +127,6 @@ theorem ggN2_nonempty_blockSL_map_equiv
   rw [← MonoidHom.range_comp]
   exact ⟨(MonoidHom.ofInjective (comp_blockSL_injective hψ h (by norm_num))).symm⟩
 
-omit [Finite G] in
-private theorem ggN2_mem_normalizer_of_map_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨x', hx', hxx⟩ := hx
-    have : x' = x := by simpa [MulAut.conj_apply] using hxx
-    rwa [← this]
-
-private theorem ggN2_mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  apply ggN2_mem_normalizer_of_map_eq
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  exact Subgroup.eq_of_le_of_card_ge hle hcard.ge
-
-omit [Finite G] in
-private theorem ggN2_mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  apply ggN2_mem_normalizer_of_map_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hH, map_conj_eq_of_mem_normalizer hK]
-
-omit [Finite G] in
-private theorem ggN2_commutator_le_self (C : Subgroup G) : ⁅C, C⁆ ≤ C :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact C.mul_mem (C.mul_mem (C.mul_mem ha hb) (C.inv_mem ha)) (C.inv_mem hb)
-
 theorem ggN2_pLayer_le_of_sStar {B K E : Subgroup G} {u : G} (hS : LargeEvenSStar 5 B u K)
     (hu : orderOf u = 5)
     (hOut : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer ↥K))
@@ -214,7 +180,7 @@ theorem ggN2_pLayer_le_of_sStar {B K E : Subgroup G} {u : G} (hS : LargeEvenSSta
   have hPN' : P ≤ Subgroup.normalizer ((K ⊔ N₀ : Subgroup G) : Set G) := by
     intro g hg
     obtain ⟨k, hk, c, hc, rfl⟩ := hdec g hg
-    refine ggN2_mem_normalizer_sup (hPN hg) (ggN2_mem_normalizer_of_conj_mem fun n hn => ?_)
+    refine mem_normalizer_sup_of_mem (hPN hg) (CFSG.mem_normalizer_of_forall_conj_mem fun n hn => ?_)
     have hcn := CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreOf_conj_mem c hc n hn
     have hkn := hN₀K _ hcn k hk
     have heq : k * c * n * (k * c)⁻¹ = c * n * c⁻¹ := by
@@ -239,7 +205,7 @@ theorem ggN2_pLayer_le_of_sStar {B K E : Subgroup G} {u : G} (hS : LargeEvenSSta
       ← largeEvenPLayer_eq_lBalancePLayer] at h
   refine CFSG.LocalAnalysis.GLTheoremA.H301.le_of_pPrimePerfect_of_le_sup hpp hPN ?_ ?_ h2
   · intro k hk
-    exact ggN2_mem_normalizer_of_conj_mem fun n hn => by
+    exact CFSG.mem_normalizer_of_forall_conj_mem fun n hn => by
       rw [hN₀K n hn k hk, mul_inv_cancel_right]
       exact hn
   · exact (CFSG.HardMathSupport.Timmesfeld.Proving.coprime_card_GLAPPrimeCoreOf
@@ -258,7 +224,7 @@ theorem ggN2_pLayer_le_of_normal {p : ℕ} [Fact p.Prime] {A B : Subgroup G} (hA
     (hA : (A.subgroupOf B).Normal) : LargeEvenPLayer p A ≤ LargeEvenPLayer p B := by
   rw [largeEvenPLayer_eq_lBalancePLayer, largeEvenPLayer_eq_lBalancePLayer]
   exact sSup_le fun L hL => le_sSup (lBalanceIsPComponent_of_normal hAB
-    (ggN2_le_of_isSubnormal hL.1) hL)
+    (LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hL.1) hL)
 
 theorem ggN2_pLayer_inf_centralizer_le {p : ℕ} [Fact p.Prime] {H : Subgroup G}
     (hH : CFSG.ComponentClassification.LBalance.SchreierSections ↥H) {x : G} (hxH : x ∈ H)
@@ -374,16 +340,6 @@ theorem ggN2_pLayer_le_complement
   rw [ggSL6Chart_complement_eq_commutator_centralizer ψ hψ, ← hperf]
   exact Subgroup.commutator_mono hle hle
 
-theorem ggN2_card_SL3 :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) = 60480 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Fintype (GaloisField 2 2) := Fintype.ofFinite _
-  have h4 : Fintype.card (GaloisField 2 2) = 4 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  rw [Matrix.card_SL_field, h4]
-  simp [Fin.prod_univ_three]
-
 omit [Finite G] in
 theorem ggN2_blockSL_map_quasisimple
     (ψ : Matrix.SpecialLinearGroup (Fin 6) (GaloisField 2 2) →* G)
@@ -392,7 +348,7 @@ theorem ggN2_blockSL_map_quasisimple
       5 ∣ Nat.card ↥((blockSL (GaloisField 2 2) 6 3 i h).range.map ψ) := by
   obtain ⟨e⟩ := ggN2_nonempty_blockSL_map_equiv ψ hψ h
   refine ⟨ggN2_isQuasisimple_of_equiv_SL3 e, ?_⟩
-  rw [Nat.card_congr e.toEquiv, ggN2_card_SL3]
+  rw [Nat.card_congr e.toEquiv, RankThree.PartTwo.Sec4.RonanK429F.card_SL3_gf4]
   norm_num
 
 theorem ggN2_slice_centralizer_eq
@@ -411,7 +367,7 @@ theorem ggN2_slice_centralizer_eq
       ψ.range ⊓ Subgroup.centralizer
         (((blockSL (GaloisField 2 2) 6 3 0 (by norm_num)).range.map ψ : Subgroup G) : Set G) := by
     rw [ggSL6Chart_complement_eq_commutator_centralizer ψ hψ]
-    exact ggN2_commutator_le_self _
+    exact sd_commutator_self_le _
   have hM'Y : (blockSL (GaloisField 2 2) 6 3 3 (by norm_num)).range.map ψ ≤
       Subgroup.centralizer
         (((blockSL (GaloisField 2 2) 6 3 0 (by norm_num)).range.map ψ : Subgroup G) : Set G) ⊓
@@ -494,22 +450,6 @@ theorem ggN2_H0_le_of_sStar {M B K E : Subgroup G} {u : G} (hS : LargeEvenSStar 
     (hEK : E ≤ K) (hE : IsElemAbelian 5 E) (hEcard : 5 < Nat.card E) : ggN2H0 M ≤ K :=
   ggN2_pLayer_le_of_sStar hS hu hOut hEK hE hEcard fun _ hz =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hz u huM).symm
-
-omit [Finite G] in
-theorem ggN2_centralizer_eq_of_zpowers_eq {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have key : ∀ {a b : G}, b ∈ Subgroup.zpowers a →
-      Subgroup.centralizer ({a} : Set G) ≤ Subgroup.centralizer ({b} : Set G) := by
-    intro a b hb c hc
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hc) k).eq
-  refine le_antisymm (key ?_) (key ?_)
-  · rw [h]
-    exact Subgroup.mem_zpowers b
-  · rw [← h]
-    exact Subgroup.mem_zpowers a
 
 theorem ggN2_blockSL30_le_blockSL40 :
     (blockSL (GaloisField 2 2) 6 3 0 (by norm_num)).range ≤
@@ -679,7 +619,7 @@ theorem ggF4N2_mixed_ingress {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
   obtain ⟨-, -, hyo, -, -, -⟩ := ggF4N2_x_data hR hNbr
   have hKg : GGCentralImage .PSL 6 2 (K.map (MulAut.conj g).toMonoidHom) :=
     GGCentralImage.of_eq_map_conj (h := g⁻¹)
-      (by rw [map_conj_map_conj, inv_mul_cancel, map_conj_eq_of_mem K.one_mem]) hK
+      (by rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, ggRCS_map_conj_eq_of_mem K.one_mem]) hK
   have hgyo : orderOf (g * y * g⁻¹) = 5 := by
     rw [← SemiconjBy.orderOf_eq g (show SemiconjBy g y (g * y * g⁻¹) by
       rw [SemiconjBy]
@@ -696,7 +636,7 @@ theorem ggF4N2_mixed_ingress {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
   have hK₃ : GGCentralImage .PSL 6 2 ((K.map (MulAut.conj g).toMonoidHom).map
       (MulAut.conj h).toMonoidHom) :=
     GGCentralImage.of_eq_map_conj (h := h⁻¹)
-      (by rw [map_conj_map_conj, inv_mul_cancel, map_conj_eq_of_mem (Subgroup.one_mem _)]) hKg
+      (by rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, ggRCS_map_conj_eq_of_mem (Subgroup.one_mem _)]) hKg
   obtain ⟨T₃, -, hTK₃, -, -, -, hTel₃, hTcard₃, -, -, -⟩ := ggF4N2_psl6_block_torus_data hK₃
   have hT5₃ : 5 < Nat.card T₃ := by
     rw [hTcard₃]
@@ -806,7 +746,7 @@ theorem ggF4N2_mixed_slices_of_charts {B Bs : Subgroup G} {x : G} {L D J : Subgr
     (isSolvable_outer_of_centralImage_PSL_six_two hK) hTK hTel hT5 hsch
   have hKg : GGCentralImage .PSL 6 2 (K.map (MulAut.conj g).toMonoidHom) :=
     GGCentralImage.of_eq_map_conj (h := g⁻¹)
-      (by rw [map_conj_map_conj, inv_mul_cancel, map_conj_eq_of_mem K.one_mem]) hK
+      (by rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, ggRCS_map_conj_eq_of_mem K.one_mem]) hK
   obtain ⟨T', -, hTK', -, -, -, hTel', hTcard', -, -, -⟩ := ggF4N2_psl6_block_torus_data hKg
   have hT5' : 5 < Nat.card T' := by
     rw [hTcard']
@@ -825,7 +765,7 @@ theorem ggF4N2_mixed_slices_of_charts {B Bs : Subgroup G} {x : G} {L D J : Subgr
   have hs₂ := ggN2_slice_eq_of_sStar ψ₂ h₂ hK₂ (ggF4N2_sStar_map_conj hR hNbr hL hK hgN) hgyo
     (by rw [hM₂]; exact hDC _ hgyD) (isSolvable_outer_of_centralImage_PSL_six_two hKg)
     hTK' hTel' hT5' (by rw [hM₂]; exact hsch)
-  rw [hM₂, ggN2_centralizer_eq_of_zpowers_eq hzp] at hs₂
+  rw [hM₂, CFSG.centralizer_singleton_eq_of_zpowers_eq hzp] at hs₂
   have hgyM₁ : g * y * g⁻¹ ∈ (blockSL (GaloisField 2 2) 6 3 3 (by norm_num)).range.map ψ₁ :=
     (Subgroup.zpowers_le.mpr hvM₁) hgy
   obtain ⟨hker₃, hrange₃⟩ := ggF4N2_mixed_ingress hR hNbr hL hK hgN h₂ hK₂ hgyM₁
@@ -876,7 +816,7 @@ theorem ggF4N2_mixed_hM_of_goodLine {B Bs : Subgroup G} {x : G} {L D J : Subgrou
   have hs₂u : LargeEvenPLayer 5 (ggN2H0 ((blockSL (GaloisField 2 2) 6 3 0 (by norm_num)).range.map ψ₁) ⊓
       Subgroup.centralizer {g * y * g⁻¹}) =
         (blockSL (GaloisField 2 2) 6 3 3 (by norm_num)).range.map ψ₂ := by
-    rw [ggN2_centralizer_eq_of_zpowers_eq hzp]
+    rw [CFSG.centralizer_singleton_eq_of_zpowers_eq hzp]
     exact hs₂
   obtain ⟨e₁⟩ := ggN2_nonempty_blockSL_map_equiv ψ₁ h₁ (i := 3) (by norm_num)
   obtain ⟨e₂⟩ := ggN2_nonempty_blockSL_map_equiv ψ₂ h₂ (i := 3) (by norm_num)

@@ -2,7 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Slp
 public import CFSG.Sporadic.Schreier.J4SSylow
-public import Certificates.Certificate12610
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.J4Hub.Card
+import Certificates.Kernel.J4M2.C12610
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4C0pKData
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClassData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClassData
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public noncomputable section
 
@@ -17,31 +24,7 @@ open scoped Matrix
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem exists_conj_mem_of_orderOf_prime {G : Type*} [Group G] [Finite G] (p n : ℕ)
-    [hp : Fact p.Prime] (Q : Subgroup G) (hQ : Nat.card Q = p ^ n)
-    (hG : ¬ p ^ (n + 1) ∣ Nat.card G) {g : G} (hg : orderOf g = p) :
-    ∃ h : G, h⁻¹ * g * h ∈ Q := by
-  have hGne : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  have hfac : (Nat.card G).factorization p = n := by
-    have h3 : p ^ n ∣ Nat.card G := hQ ▸ Subgroup.card_subgroup_dvd_card Q
-    have a := (Nat.Prime.pow_dvd_iff_le_factorization hp.out hGne).mp h3
-    have b : ¬ n + 1 ≤ (Nat.card G).factorization p := fun h =>
-      hG ((Nat.Prime.pow_dvd_iff_le_factorization hp.out hGne).mpr h)
-    omega
-  let P₀ : Sylow p G := Sylow.ofCard Q (by rw [hQ, hfac])
-  have hpg : IsPGroup p (Subgroup.zpowers g) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hg]; simp)
-  obtain ⟨P', hP'⟩ := hpg.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq G P₀ P'
-  refine ⟨h, ?_⟩
-  have hgP' : g ∈ (P' : Subgroup G) := hP' (Subgroup.mem_zpowers g)
-  have : (P' : Subgroup G) = (h • P₀ : Sylow p G) := by rw [hh]
-  rw [this, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hgP'
-  exact hgP'
-
 section Main
-
-theorem threeOK_true : threeOK = true := Certificates.certificate12610
 
 theorem threeOK_parts :
     threeProg.all (Instr.lt threeN) = true ∧ cEOK = true ∧ O.eq (eP 0).1 O.one = true ∧
@@ -53,7 +36,7 @@ theorem threeOK_parts :
       k == l || neOK (eP k).1 (eP l).1) = true ∧
     (List.range 27).all (fun k => k == 0 ||
       O.eq (mulP (mulP (gP k) (eP k)) (invP (gP k))).1 cEr) = true := by
-  have h := threeOK_true
+  have h := CertificateChecks.KernelJ4Gam.threeOK_ok
   unfold threeOK at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -131,7 +114,7 @@ theorem card_Q3J : Nat.card Q3J = 3 ^ 3 := by
   norm_num
 
 theorem not_three_pow_four_dvd : ¬ 3 ^ (3 + 1) ∣ Nat.card J := by
-  rw [card_J4J]
+  rw [CertificateChecks.KernelJ4Hub.card_J']
   norm_num
 
 theorem exists_conj_cE_of_orderThree (b : J) (hb : b ^ 3 = 1) (hb1 : b ≠ 1) :

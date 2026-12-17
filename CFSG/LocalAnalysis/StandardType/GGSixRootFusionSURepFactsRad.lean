@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSURepFactsAlpha
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSURepFactsIso
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartGroup
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -91,11 +92,6 @@ theorem isPairRadical_of_entries {M : Matrix (Fin 6) (Fin 6) F}
       simp only [mulVec, dotProduct]
       exact Finset.sum_congr rfl fun j _ => by rw [h0 j]
     rw [this, one_mulVec]
-
-theorem mat_eq_of_mulVec {A B : Matrix (Fin 6) (Fin 6) F} (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rwa [mulVec_single_one, mulVec_single_one, col_apply, col_apply] at this
 
 theorem ggInvUNil_six_one_mulVec (v : Fin 6 → F) :
     ggInvUNil 6 1 F *ᵥ v = v 0 • Pi.single 5 1 := by

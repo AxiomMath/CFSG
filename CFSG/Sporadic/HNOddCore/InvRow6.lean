@@ -10,23 +10,20 @@ public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.SCheckInputs
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
 public import CFSG.Sporadic.HNSchreier.PrimCheckInputs
 public meta import Certificates.Data.CFSGNative.Perm.Chain
 public import CFSG.Sporadic.HNSchreier.VectorData
+import Certificates.Kernel.Sporadic.OddCore.HN2091
 
 public noncomputable section
 
@@ -75,8 +72,8 @@ theorem e6J_comm
     rcases hi with rfl | rfl
     · exact row6_parts.2.2.2.2.2.2.2.2.2.1
     · exact row6_parts.2.2.2.2.2.2.2.2.2.2
-  have h := eq_of_peq (prep_pcomp (prep_e6 (by omega)) prep_a0J)
-    (prep_pcomp prep_a0J (prep_e6 (by omega))) hpe
+  have h := eq_of_peq (prep_pcomp (prep_e6 (by omega)) CFSG.Sporadic.HNOddCore.prep_aTab)
+    (prep_pcomp CFSG.Sporadic.HNOddCore.prep_aTab (prep_e6 (by omega))) hpe
   rw [← map_mul, ← map_mul] at h
   exact permJ_injective h
 
@@ -86,11 +83,11 @@ theorem hF6 :
 theorem fix_t6 :
 
     ∀ x : X, jR aJ • x = x ↔ ∃ k : Fin InvData.f6Arr.size, hF6.pt k = x :=
-  fix_iff_listed (by rw [permR_jR]; exact prep_a0J) row6_parts.2.2.1 hF6
+  fix_iff_listed (by rw [permR_jR]; exact CFSG.Sporadic.HNOddCore.prep_aTab) row6_parts.2.2.1 hF6
 
 theorem card_fix_t6 :
     Nat.card {x : X // jR aJ • x = x} = 8800 := by
-  rw [card_fix_listed (by rw [permR_jR]; exact prep_a0J) row6_parts.2.2.1, data_parts.2.2.1]
+  rw [card_fix_listed (by rw [permR_jR]; exact CFSG.Sporadic.HNOddCore.prep_aTab) row6_parts.2.2.1, data_parts.2.2.1]
 
 theorem fix_t6_set :
     {x : X | jR aJ • x = x} = Set.range hF6.pt := by
@@ -105,7 +102,7 @@ theorem nat_c6G
     {j : ℕ} (hj : j < 10) :
     PRep 12 (natArr InvData.c6Nat[j]!) (thetaJ ⟨c6G j, c6G_mem_HJ j⟩ : Perm (Fin 12)) := by
   have := (c6_spec.2 j (by rw [row6_parts.2.2.2.2.2.1]; exact hj)).2
-  rw [← thetaJ_hWordH] at this
+  rw [← CFSG.Sporadic.HNSchreier.thetaJ_hWord] at this
   exact this
 
 theorem c6G_comm
@@ -237,7 +234,7 @@ theorem card_K6 :
     congr 2
     simp [natArrs]
   rw [h2, ← h1]
-  have hc := natChain_cert
+  have hc := CertificateChecks.KernelSpor.HN2091.natChains
   unfold natChainChecks at hc
   simp only [Bool.and_eq_true] at hc
   rw [card_arrGen_of_chainCheck (by norm_num) (List.nodup_finRange 12) hc.1.2]

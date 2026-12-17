@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO11C
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,19 +34,6 @@ theorem isL24Sub_subgroupOf {S B C : Subgroup G} (hB : IsL24Sub S B) (hBC : B �
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mem_normalizer_iff.mp (hSB (Subgroup.mem_subgroupOf.mp hs)) b
 
-theorem comap_pCore_quotient (p : ℕ) {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
-    (hNp : IsPGroup p N) :
-    (CFSG.pCore p (H ⧸ N)).comap (QuotientGroup.mk' N) = CFSG.pCore p H := by
-  apply le_antisymm
-  · rw [show CFSG.pCore p H = sSup {K : Subgroup H | K.Normal ∧ IsPGroup p K} from rfl]
-    refine le_sSup ⟨(CFSG.pCore_normal (G := H ⧸ N) (p := p)).comap (QuotientGroup.mk' N), ?_⟩
-    refine (CFSG.pCore_isPGroup (G := H ⧸ N) (p := p)).comap_of_ker_isPGroup _ ?_
-    rwa [QuotientGroup.ker_mk']
-  · rw [← Subgroup.map_le_iff_le_comap,
-      show CFSG.pCore p (H ⧸ N) = sSup {K : Subgroup (H ⧸ N) | K.Normal ∧ IsPGroup p K} from rfl]
-    exact le_sSup ⟨(CFSG.pCore_normal (G := H) (p := p)).map _ (QuotientGroup.mk'_surjective N),
-      (CFSG.pCore_isPGroup (G := H) (p := p)).map _⟩
-
 theorem isL24Sub_map_of_isPGroup [Finite G] {G' : Type} [Group G'] {S B : Subgroup G}
     (hB : IsL24Sub S B) (π : G →* G') (hk : IsPGroup 2 ↥(π.ker.subgroupOf B)) :
     IsL24Sub (S.map π) (B.map π) := by
@@ -72,7 +60,7 @@ theorem isL24Sub_map_of_isPGroup [Finite G] {G' : Type} [Group G'] {S B : Subgro
     (QuotientGroup.quotientMulEquivOfEq hcore).trans
       (QuotientGroup.quotientQuotientEquivQuotient N (CFSG.pCore 2 ↥B) hNO)
   have hc60 : Nat.card ((↥B ⧸ N) ⧸ CFSG.pCore 2 (↥B ⧸ N)) = 60 := by
-    rw [Nat.card_congr (f2.trans e).toEquiv, O11.card_sl2_four hF]
+    rw [Nat.card_congr (f2.trans e).toEquiv, card_sl2_four hF]
   refine ⟨fun h => ?_, by rw [← Subgroup.map_commutator, hBp],
     (Subgroup.map_mono hSB).trans (Subgroup.le_normalizer_map π), F, inferInstance,
     inferInstance, hF,

@@ -99,7 +99,7 @@ section TheoremMi
 
 variable {H : Type*} [Group H] [MulAction H V] {Γ : SimpleGraph V} [GraphAction H Γ]
 
-private theorem snoc_noBack {n : ℕ} {p : GPath Γ n} {u : V} (hu : Γ.Adj (p n) u)
+public theorem snoc_noBack {n : ℕ} {p : GPath Γ n} {u : V} (hu : Γ.Adj (p n) u)
     (hp : p.NoBack) (hne : u ≠ p (n - 1)) : (p.snoc u hu).NoBack := by
   intro i hi
   by_cases h : i + 2 ≤ n
@@ -110,7 +110,7 @@ private theorem snoc_noBack {n : ℕ} {p : GPath Γ n} {u : V} (hu : Γ.Adj (p n
     rw [hi2, GPath.snoc_last, hin, GPath.snoc_of_le _ _ _ (by omega)]
     exact fun h => hne h.symm
 
-private lemma exists_extend_forward (hne : ∀ v w : V, Γ.Adj v w → ∃ u, Γ.Adj v u ∧ u ≠ w)
+public lemma exists_extend_forward (hne : ∀ v w : V, Γ.Adj v w → ∃ u, Γ.Adj v u ∧ u ≠ w)
     {L : ℕ} {s : GPath Γ L} (hs : s.NoBack) (hL : 1 ≤ L) :
     ∀ n, L ≤ n → ∃ p : GPath Γ n, p.NoBack ∧ ∀ i, i ≤ L → p i = s i := by
   intro n hn

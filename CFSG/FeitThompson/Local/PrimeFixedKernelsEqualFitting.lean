@@ -1,6 +1,9 @@
 module
 
 public import CFSG.FeitThompson.Local.FittingEqualsChiefActionKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -49,14 +52,6 @@ theorem le_ker_conjQuotientAut_of_commutator_le {Q Q0 A : Subgroup X} [Q.Normal]
     hle (Subgroup.commutator_mem_commutator (Q.inv_mem hx) (A.inv_mem ha))
   rw [commutatorElement_def] at h1
   simpa [mul_assoc] using h1
-
-theorem le_normalizer_of_commutator_le {A T : Subgroup X} (hTA : T ≤ A) (hc : ⁅A, A⁆ ≤ T) :
-    A ≤ normalizer (T : Set X) := by
-  refine Subgroup.le_normalizer_iff.2 fun a ha t ht => ?_
-  have h1 : ⁅a, t⁆ ∈ T := hc (Subgroup.commutator_mem_commutator ha (hTA ht))
-  rw [commutatorElement_def] at h1
-  rw [show a * t * a⁻¹ = a * t * a⁻¹ * t⁻¹ * t by group]
-  exact mul_mem h1 ht
 
 def sectionFixKer (Q0 Y : Subgroup X) [Q0.Normal] (W : Set (X ⧸ Q0)) : Subgroup X :=
   Y ⊓ (centralizer W).comap (mk' Q0)
@@ -111,7 +106,7 @@ theorem le_normalizer_sectionFixKer {Q0 Y A : Subgroup X} [Q0.Normal] {W : Set (
     (hAW : (A.map (mk' Q0) : Subgroup (X ⧸ Q0)) ≤ centralizer W) :
     A ≤ normalizer ((sectionFixKer Q0 Y W : Subgroup X) : Set X) := by
   rw [sectionFixKer]
-  refine le_normalizer_inf hAY (Subgroup.le_normalizer_iff.2 fun a ha t ht => ?_)
+  refine le_normalizer_inf_of_le hAY (Subgroup.le_normalizer_iff.2 fun a ha t ht => ?_)
   have haC : a ∈ (centralizer W).comap (mk' Q0) := Subgroup.mem_comap.2 (hAW ⟨a, ha, rfl⟩)
   exact mul_mem (mul_mem haC ht) (inv_mem haC)
 
@@ -143,7 +138,7 @@ theorem commutator_sup_Q_D_le_fittingRaw (hD : Group.IsNilpotent ↥D) :
   have := h.normal_Q
   have := normal_inf_centralizer h hQ0
   rw [fittingRaw_eq_chiefActionKer h hQ0 hD, chiefActionKer_eq_inf, le_inf_iff]
-  refine ⟨commutator_self_le _, ?_⟩
+  refine ⟨Subgroup.commutator_le_self _, ?_⟩
   rw [← Subgroup.map_eq_bot_iff, Subgroup.map_commutator, Subgroup.map_sup,
     (Subgroup.map_eq_bot_iff Q).2 (Q_le_ker_conjQuotientAut h hQ0), bot_sup_eq,
     ← Subgroup.map_commutator, (Subgroup.map_eq_bot_iff _).2
@@ -233,7 +228,7 @@ theorem fittingRaw_eq_sectionFixKer_inf_centralizer_K (hD : Group.IsNilpotent �
     rw [fittingRaw_eq_sectionFixKer_top h hQ0 hD]
     exact map_mk'_sectionFixKer_le_centralizer _ _ _
   have hSnorm : (Q ⊔ D : Subgroup X) ≤ normalizer (T : Set X) :=
-    le_normalizer_of_commutator_le (sectionFixKer_le _ _ _)
+    le_normalizer_of_commutator_self (sectionFixKer_le _ _ _)
       (le_trans (commutator_sup_Q_D_le_fittingRaw h hQ0 hD) hFT)
   have hKnorm : K ≤ normalizer (T : Set X) := by
     have := h.normal_sup_Q_D

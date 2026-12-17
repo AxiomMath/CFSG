@@ -44,6 +44,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Nat_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -88,21 +92,6 @@ theorem SGU6.card_mul_three_of_tyF {X : Type} [Group X] (h : catalogIs X (tyF 3)
     exact ⟨q.exponent, q.exponent_pos, Or.inr ⟨h3, by rw [← hc, Nat.gcd_eq_left h3]⟩⟩
   all_goals exact (hi : False).elim
 
-private theorem two_pow_mul_odd_inj {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b ∧ u = v := by
-  have hu' : ¬ 2 ∣ u := by have := Nat.odd_iff.mp hu; omega
-  have hv' : ¬ 2 ∣ v := by have := Nat.odd_iff.mp hv; omega
-  have hab : a = b := by
-    have h1 := congrArg (multiplicity 2) h
-    rw [Nat.multiplicity_mul (pow_ne_zero a (by norm_num)) hu.pos.ne',
-      Nat.multiplicity_mul (pow_ne_zero b (by norm_num)) hv.pos.ne',
-      Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow,
-      multiplicity_eq_zero_of_not_dvd hu', multiplicity_eq_zero_of_not_dvd hv',
-      add_zero, add_zero] at h1
-    exact h1
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-
 private theorem two_pow_odd_mod {k : ℕ} (hk : 1 ≤ k) :
     Odd (2 ^ k - 1) ∧ Odd (2 ^ k + 1) ∧ (3 ≤ k → (2 ^ k - 1) % 8 = 7 ∧ (2 ^ k + 1) % 8 = 1) := by
   have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (by omega)
@@ -116,24 +105,6 @@ private theorem pm_one_mul {x y : ℕ} (hx : x % 8 = 1 ∨ x % 8 = 7) (hy : y % 
   rw [Nat.mul_mod]
   rcases hx with hx | hx <;> rcases hy with hy | hy <;> rw [hx, hy] <;> norm_num
 
-private theorem two_pow_mod_fifteen (n : ℕ) :
-    2 ^ n % 15 = 1 ∨ 2 ^ n % 15 = 2 ∨ 2 ^ n % 15 = 4 ∨ 2 ^ n % 15 = 8 := by
-  induction n with
-  | zero => simp
-  | succ k ih => rw [pow_succ]; omega
-
-private theorem toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat = q ^ i - 1 := by
-  have h : (q : ℤ) ^ i - (-1) ^ i = ((q ^ i - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub (Nat.one_le_pow i q hq), hi.neg_one_pow]; ring
-  rw [h, Int.toNat_natCast]
-
-private theorem toNat_odd {q i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat = q ^ i + 1 := by
-  have h : (q : ℤ) ^ i - (-1) ^ i = ((q ^ i + 1 : ℕ) : ℤ) := by
-    push_cast [hi.neg_one_pow]; ring
-  rw [h, Int.toNat_natCast]
-
 private theorem card_psu_four_five {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) (h3 : 3 ∣ 2 ^ n + 1) :
     Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSU 4 (2 ^ n) K)) =
@@ -146,7 +117,7 @@ private theorem card_psu_four_five {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
     Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (two_pow_odd_mod hn).2.1)
   have hg5 : Nat.gcd 5 (2 ^ n + 1) = 1 :=
     (Nat.Prime.coprime_iff_not_dvd (by norm_num : Nat.Prime 5)).mpr fun h5 => by
-      have := two_pow_mod_fifteen n
+      have := EvenSporadicStandard.ThStd.two_pow_mod_fifteen n
       omega
   constructor
   · rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two hn hK
@@ -183,7 +154,7 @@ private theorem false_of_card_psu {n m N : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
   have n4 := two_pow_odd_mod (k := n * 4) (by omega)
   have n5 := two_pow_odd_mod (k := n * 5) (by omega)
   rcases hN with rfl | rfl
-  · obtain ⟨he, hu⟩ := two_pow_mul_odd_inj ((n2.1.mul (n3.2.1.mul n4.1)).mul (by decide))
+  · obtain ⟨he, hu⟩ := two_pow_mul_odd_eq ((n2.1.mul (n3.2.1.mul n4.1)).mul (by decide))
       hwo ((mul_assoc _ _ _).symm.trans hQ)
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · obtain rfl : n = 1 := by omega
@@ -195,7 +166,7 @@ private theorem false_of_card_psu {n m N : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
       have := hw8 (by omega)
       generalize (2 ^ (n * 2) - 1) * ((2 ^ (n * 3) + 1) * (2 ^ (n * 4) - 1)) = A at hu hA
       omega
-  · obtain ⟨he, hu⟩ := two_pow_mul_odd_inj
+  · obtain ⟨he, hu⟩ := two_pow_mul_odd_eq
       ((n2.1.mul (n3.2.1.mul (n4.1.mul n5.2.1))).mul (by decide)) hwo
       ((mul_assoc _ _ _).symm.trans hQ)
     have hA := pm_one_mul (Or.inr (n2.2.2 (by omega)).1) (pm_one_mul
@@ -343,7 +314,7 @@ private theorem layer_conj {R : Type*} [Group R] (σ a : MulAut R)
         Nat.card (↥(LargeEvenLayer (ggFix a)) ⧸ Subgroup.center ↥(LargeEvenLayer (ggFix a))) := by
   have hf : Function.Injective (σ⁻¹ : MulAut R).toMonoidHom := (σ⁻¹ : MulAut R).injective
   rw [← map_ggFix_conj σ a, CFSG.StandardType.largeEvenLayer_map_of_injective _ hf]
-  refine ⟨CFSG.StandardType.isComponentOf_map_of_injective _ hf h, Nat.card_congr ?_⟩
+  refine ⟨E6ThreeModel.isComponentOf_map_of_injective _ hf h, Nat.card_congr ?_⟩
   let ε := ((LargeEvenLayer (ggFix a)).equivMapOfInjective _ hf).symm
   exact (QuotientGroup.congr _ _ ε (Subgroup.map_center_eq ε)).toEquiv
 
@@ -370,7 +341,7 @@ theorem SGU6.false_of_cube_tyF (hKd : UnitaryFieldData 2 n K) (hpq : 3 ∣ 2 ^ n
     have hall : ∀ i, τ i = v := fun i =>
       (hS i).mp (by rw [Finset.eq_univ_of_card S (by simpa using h6)]; exact Finset.mem_univ i)
     have h2 : U = P * (P⁻¹ * U * P) * P⁻¹ := by group
-    rw [hUP, diagHom_eq_scalar_iff.mpr hall] at h2
+    rw [hUP, HardMathSupport.Timmesfeld.LinearRank.diagHom_eq_scalar_iff.mpr hall] at h2
     refine ⟨v, ?_⟩
     rw [h2, (commute_scalar v P).eq]
     group

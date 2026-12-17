@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallM11Orbits
 import CFSG.ClassicalInvolution.Q3.M11Kernel
 import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionDatum
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroSubnormalCommute
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -16,24 +18,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 open CFSG.Open CFSG.AGLEmbedding CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111 Subgroup
 open CFSG.RankThreeCoreUniqueness.Helpers
 
-
-private theorem map_conj_eq_of_mem_normalizer {Y : Type*} [Group Y] {J : Subgroup Y} {n : Y}
-    (hn : n ∈ normalizer (J : Set Y)) : J.map (MulAut.conj n).toMonoidHom = J := by
-  ext x
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact (mem_normalizer_iff.mp hn j).mp hj
-  · intro hx
-    refine ⟨n⁻¹ * x * n, (mem_normalizer_iff.mp hn _).mpr (by simpa [mul_assoc] using hx), ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_conj_mul {Y : Type*} [Group Y] (J : Subgroup Y) (a b : Y) :
-    J.map (MulAut.conj (a * b)).toMonoidHom =
-      (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem threeFourSolvThreeNoneAt_m11 :
     ThreeFourSolvThreeNoneAt (TauCeti.CFSGIndex.sporadic .M11).Group := by
@@ -67,7 +51,7 @@ theorem threeFourSolvThreeNoneAt_m11 :
     h | ⟨hJK, y₀, hy₀K, hy₀3, hJy₀⟩
   · exact h
   by_contra hJC
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hdecY : ∀ y : Y, ∃ k : ↥K, (k : Y)⁻¹ * y ∈ C := by
     intro y
     obtain ⟨k, hk⟩ := hinnerAll (MulAut.conjNormal y)
@@ -78,7 +62,7 @@ theorem threeFourSolvThreeNoneAt_m11 :
     calc m * ((k : Y)⁻¹ * y) = (k : Y)⁻¹ * ((k : Y) * m * (k : Y)⁻¹) * y := by group
       _ = (k : Y)⁻¹ * (y * m * y⁻¹) * y := by rw [h1]
       _ = (k : Y)⁻¹ * y * m := by group
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hTcard, -, hTmax⟩ := hsyl T
   set TY : Subgroup Y := (T : Subgroup ↥K).map K.subtype with hTY
   have hTYR : TY ≤ R := by rw [hT]; exact inf_le_left
@@ -113,7 +97,7 @@ theorem threeFourSolvThreeNoneAt_m11 :
       exact h3
     have hle : (T : Subgroup ↥K) ≤ (((R : Subgroup Y) ⊔ C) ⊓ K).comap K.subtype := by
       intro t ht
-      refine Subgroup.mem_comap.mpr ⟨mem_sup_left (hTYR ⟨t, ht, rfl⟩), t.2⟩
+      refine Subgroup.mem_comap.mpr ⟨Subgroup.mem_sup_left (hTYR ⟨t, ht, rfl⟩), t.2⟩
     exact le_antisymm (T.maximal_isPGroup.le_of_ge hp hle) hle
   have hRTC : ∀ r ∈ (R : Subgroup Y), ∃ t ∈ (T : Subgroup ↥K), ((t : Y))⁻¹ * r ∈ C := by
     intro r hr
@@ -123,7 +107,7 @@ theorem threeFourSolvThreeNoneAt_m11 :
     refine ⟨?_, k.2⟩
     have : (k : Y) = r * ((k : Y)⁻¹ * r)⁻¹ := by group
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_left hr) (mem_sup_right (C.inv_mem hk))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right (C.inv_mem hk))
   have hNK : ∀ k : ↥K, k ∈ normalizer ((T : Subgroup ↥K) : Set ↥K) → (k : Y) ∈ Y₀ := by
     intro k hk
     refine hNR (Subgroup.mem_normalizer_fintype fun r hr => ?_)
@@ -242,7 +226,7 @@ theorem threeFourSolvThreeNoneAt_m11 :
     rcases (show M.index = 1 ∨ M.index = 2 by omega) with h1 | h2
     · refine ⟨1, fun y hy => Or.inl ?_⟩
       have hyM : (⟨y, hy⟩ : ↥Y₀) ∈ M := (Subgroup.index_eq_one.mp h1) ▸ Subgroup.mem_top _
-      exact map_conj_eq_of_mem_normalizer (Subgroup.mem_subgroupOf.mp hyM).1
+      exact map_conj_eq_of_mem_normalizer' (Subgroup.mem_subgroupOf.mp hyM).1
     · obtain ⟨g, hgM⟩ : ∃ g : ↥Y₀, g ∉ M := by
         by_contra h
         push Not at h
@@ -251,7 +235,7 @@ theorem threeFourSolvThreeNoneAt_m11 :
         omega
       refine ⟨g, fun y hy => ?_⟩
       by_cases hyM : (⟨y, hy⟩ : ↥Y₀) ∈ M
-      · exact Or.inl (map_conj_eq_of_mem_normalizer (Subgroup.mem_subgroupOf.mp hyM).1)
+      · exact Or.inl (map_conj_eq_of_mem_normalizer' (Subgroup.mem_subgroupOf.mp hyM).1)
       · right
         have hgyM : g⁻¹ * ⟨y, hy⟩ ∈ M := by
           rw [Subgroup.mul_mem_iff_of_index_two h2, Subgroup.inv_mem_iff]
@@ -262,9 +246,9 @@ theorem threeFourSolvThreeNoneAt_m11 :
             = J.map (MulAut.conj ((g : Y) * ((g : Y)⁻¹ * y))).toMonoidHom := by
               rw [mul_inv_cancel_left]
           _ = (J.map (MulAut.conj ((g : Y)⁻¹ * y)).toMonoidHom).map
-                (MulAut.conj (g : Y)).toMonoidHom := map_conj_mul J _ _
+                (MulAut.conj (g : Y)).toMonoidHom := map_conj_mul_eq J _ _
           _ = J.map (MulAut.conj (g : Y)).toMonoidHom := by
-              rw [map_conj_eq_of_mem_normalizer hN']
+              rw [map_conj_eq_of_mem_normalizer' hN']
   obtain ⟨j, hjJ, hj1⟩ : ∃ j ∈ J, j ≠ 1 := by
     by_contra h
     push Not at h

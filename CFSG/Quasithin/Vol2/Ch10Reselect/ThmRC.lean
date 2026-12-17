@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10Reselect.ThmRA
 public import CFSG.Quasithin.Vol2.Ch10Reselect.GLemma
 public import CFSG.Quasithin.Vol2.Ch10Reselect.ModelOfIv
 public import CFSG.Quasithin.Vol2.Ch10Reselect.CardGL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -78,7 +79,7 @@ theorem false_of_caseIV_lineJ (h37 : Vol2Native.A37ForSQTKCat)
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) K') :=
     card_eq_of_ker_eq M.γ M'.γ M.γ_surj M'.γ_surj hker
-  rw [card_SL_two K, card_SL_two K'] at hSL
+  rw [card_SL_two_D4 K, card_SL_two_D4 K'] at hSL
   have hq : Nat.card K = Nat.card K' ^ 2 := by
     have h2 : Nat.card K ^ 2 = (Nat.card K' ^ 2) ^ 2 := by
       rw [hpow]

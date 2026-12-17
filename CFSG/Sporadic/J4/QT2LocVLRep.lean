@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.J4.QT2LocGenLem
 public import CFSG.Sporadic.J4.QT2LocVLClassNative
 public import CFSG.Sporadic.J4.QT2LocVLBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -119,7 +121,7 @@ theorem eq_conj_of_matrices {W U : Subgroup J} (hW16 : Nat.card W = 16)
     obtain ⟨M', hM', hk⟩ := hconj M hM
     refine ⟨M', hM', ?_⟩
     rw [e, hC, hCi, ← rowsMatrix_mulRows, ← rowsMatrix_mulRows, eqRows_iff.1 hk]
-  · rw [card_map_conj]
+  · rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj]
     exact hU16
 
 end CFSG.Sporadic.J4.QT2

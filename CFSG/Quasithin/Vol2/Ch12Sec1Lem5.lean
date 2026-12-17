@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Swap
 public import CFSG.Quasithin.Vol2.Ch12Sec1H91
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,60 +20,6 @@ namespace Sec1215
 section Sylow
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_le_of_le {P C A : Subgroup G} (hP : IsSylowTwoOf P A) (hPC : P ≤ C)
-    (hCA : C ≤ A) : IsSylowTwoOf P C := by
-  refine ⟨hPC, hP.2.1, fun hdvd => hP.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex P C A hPC hCA
-  have h2 : 2 ∣ P.relIndex A := by rw [← h1]; exact Dvd.dvd.mul_right hdvd _
-  exact h2
-
-theorem isSylowTwoOf_of_normalizer_le {K S M : Subgroup G} (hSK : S ≤ K)
-    (hNM : Subgroup.normalizer (S : Set G) ≤ M) (hSyl : IsSylowTwoOf S (K ⊓ M)) :
-    IsSylowTwoOf S K := by
-  rw [A4.isSylowTwoOf_iff_maximal] at hSyl ⊢
-  refine ⟨hSK, hSyl.2.1, fun P hPK hP hSP => ?_⟩
-  have h1 : P ⊓ Subgroup.normalizer (S : Set G) ≤ S :=
-    hSyl.2.2 _ (le_inf (inf_le_left.trans hPK) (inf_le_right.trans hNM)) (hP.to_le inf_le_left)
-      (le_inf hSP Subgroup.le_normalizer)
-  by_contra hne
-  have hlt : S.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => hne ?_
-    intro x hx
-    have : (⟨x, hx⟩ : P) ∈ S.subgroupOf P := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
-  have hxNorm : (x : G) ∈ Subgroup.normalizer (S : Set G) := by
-    have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf P := by
-      rw [Subgroup.subgroupOf_normalizer_eq hSP]
-      exact hxN
-    exact Subgroup.mem_subgroupOf.mp hxsub
-  exact hxnot (Subgroup.mem_subgroupOf.mpr (h1 ⟨x.2, hxNorm⟩))
-
-theorem exists_ne_one_mem_centralizer {P X : Subgroup G} (hP : IsPGroup 2 P) (hXP : X ≤ P)
-    (hnorm : P ≤ Subgroup.normalizer (X : Set G)) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ x ∈ Subgroup.centralizer (P : Set G) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have : (X.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : X.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro v hv
-    have : (⟨v, hXP hv⟩ : P) ∈ X.subgroupOf P := hv
-    rw [h, Subgroup.mem_bot] at this
-    have := congrArg Subtype.val this
-    simpa using this
-  obtain ⟨w, hw⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨(w.1 : P), w.2.1, fun h => hw (Subtype.ext (Subtype.ext h)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have := Subgroup.mem_center_iff.1 w.2.2 ⟨t, ht⟩
-  exact congrArg Subtype.val this
 
 theorem padicValNat_card_of_isSylowTwoOf {S H : Subgroup G} (hS : IsSylowTwoOf S H) :
     padicValNat 2 (Nat.card H) = padicValNat 2 (Nat.card S) := by
@@ -112,26 +63,6 @@ theorem card_eq_card_inf_centralizer_mul (M : Subgroup G) (x : G) :
   congr 1
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
 
-omit [Finite G] in
-theorem card_centralizer_conj (g x : G) :
-    Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨g⁻¹ * y * g, ?_⟩
-      invFun := fun y => ⟨g * y * g⁻¹, ?_⟩
-      left_inv := fun y => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
-  · have h := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-      _ = x * (g⁻¹ * y * g) := by group
-  · have h := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-      _ = g * (x * y) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-
 end Sylow
 
 section One
@@ -154,7 +85,7 @@ theorem two_mul_card_inf_normalizer (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCom
       exact hx₀1 (by simpa using h3)
     · intro hb1
       have hb1' : (b : G) ∉ Subgroup.normalizer (V₁ : Set G) := fun h => hb1 ⟨hb, h⟩
-      refine ⟨X.mul_mem hb hx₀, Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_⟩
+      refine ⟨X.mul_mem hb hx₀, mem_normalizer_of_forall_conj_mem fun a ha => ?_⟩
       have h1 := (Sec121Swap.swap_of_hyp121 hyp (hXM hx₀) hx₀1).1 a ha
       have h2 := (Sec121Swap.swap_of_hyp121 hyp (hXM hb) hb1').2 _ h1
       have e : (b : G) * x₀ * a * ((b : G) * x₀)⁻¹ = b * (x₀ * a * x₀⁻¹) * (b : G)⁻¹ := by
@@ -218,11 +149,11 @@ theorem mem_normalizer_of_mem_centralizer (hyp : Hyp121 G T L V V₁ V₂ n) [Is
 theorem le_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) : V ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hyp.le
     (Sec121Q.normalizer_le_of_hyp121 hyp) hV2).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTL))
+    (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hTL))
 
 theorem isUniqueM_of_hyp121 (h331 : Stmt3_3_1) (hyp : Hyp121 G T L V V₁ V₂ n)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
@@ -237,7 +168,7 @@ theorem isUniqueM_of_hyp121 (h331 : Stmt3_3_1) (hyp : Hyp121 G T L V V₁ V₂ n
   rw [hLT] at hMmax huniqLT
   have hQ := setup121Q_holds G T L V V₁ V₂ n hyp hTL
   have hVT := le_of_hyp121 hyp hTL
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hV1 := Sec121Thm.ne_bot_of_hyp121 hyp
   have hQne : T ⊓ Subgroup.centralizer (V : Set G) ≠ ⊥ := by
     intro hbot
@@ -253,7 +184,7 @@ theorem isUniqueM_of_hyp121 (h331 : Stmt3_3_1) (hyp : Hyp121 G T L V V₁ V₂ n
   have hloc : IsTwoLocal (Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G)) :=
     ⟨_, hQne, hyp.sylow.1.to_le inf_le_left, rfl⟩
-  obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M'', hM'', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM''eq : M'' = Subgroup.normalizer (L : Set G) := huniqLT M'' hM'' (hNQ.trans hle)
   exact ⟨⟨hMmax, hM''eq ▸ hle⟩, fun M' hM' => huniqLT M' hM'.1 (hNQ.trans hM'.2)⟩
 
@@ -280,7 +211,7 @@ theorem isSylowTwoOf_of_five (h331 : Stmt3_3_1) (h1213 : Lem1213)
       ((T ⊓ Subgroup.normalizer (V₁ : Set G) : Subgroup G) : Set G) = Subgroup.zpowers v) :
     IsSylowTwoOf (T ⊓ Subgroup.normalizer (V₁ : Set G)) (Subgroup.centralizer ({v} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have := hVe.1
   obtain ⟨-, -, hcV⟩ := Sec1212.card_eq_of_hyp121 hyp
   have hMV := Sec121Q.normalizer_le_of_hyp121 hyp
@@ -316,7 +247,7 @@ theorem isSylowTwoOf_of_five (h331 : Stmt3_3_1) (h1213 : Lem1213)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp hvmem.2 t ht
   refine isSylowTwoOf_of_normalizer_le hT₁v hNM ?_
-  exact isSylowTwoOf_of_le_of_le (isSylowTwoOf_inf_normalizer hyp hTL).2
+  exact ya7_isSylowTwoOf_restrict (isSylowTwoOf_inf_normalizer hyp hTL).2
     (le_inf hT₁v (inf_le_left.trans hTL))
     (fun m hm => ⟨hm.2, mem_normalizer_of_mem_centralizer hyp hvmem.1 hv1 hm.2 hm.1⟩)
 
@@ -343,12 +274,12 @@ theorem not_mem_of_nonsingular (hyp : Hyp121 G T L V V₁ V₂ n) {β : G → G 
   obtain ⟨a, ha, c, hc, rfl, hac⟩ := hy
   constructor
   · intro h
-    obtain ⟨-, rfl⟩ := Sec1212.decomp_unique hyp.inf ha hc h V₂.one_mem (mul_one _).symm
+    obtain ⟨-, rfl⟩ := tcpr_unique hyp.inf ha hc h V₂.one_mem (mul_one _).symm
     have := hβ₂ a ha 1 V₂.one_mem 1 V₂.one_mem
     rw [mul_one, hac] at this
     exact absurd this (by decide)
   · intro h
-    obtain ⟨rfl, -⟩ := Sec1212.decomp_unique hyp.inf ha hc V₁.one_mem h (one_mul _).symm
+    obtain ⟨rfl, -⟩ := tcpr_unique hyp.inf ha hc V₁.one_mem h (one_mul _).symm
     have := hβ₁ 1 V₁.one_mem 1 V₁.one_mem c hc
     rw [mul_one, hac] at this
     exact absurd this (by decide)
@@ -370,7 +301,7 @@ theorem two_mul_card_nonsingular (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommut
       V.mul_mem (hV₁V p.1.1.2) (hV₂V p.1.2.2), p.1.1, p.1.1.2, p.1.2, p.1.2.2, rfl, p.2⟩) ⟨?_, ?_⟩)
     · rintro ⟨⟨a, c⟩, hac⟩ ⟨⟨a', c'⟩, hac'⟩ h
       have h1 := congrArg Subtype.val h
-      obtain ⟨e1, e2⟩ := Sec1212.decomp_unique hyp.inf a.2 c.2 a'.2 c'.2 h1
+      obtain ⟨e1, e2⟩ := tcpr_unique hyp.inf a.2 c.2 a'.2 c'.2 h1
       have ea : a = a' := Subtype.ext e1
       have ec : c = c' := Subtype.ext e2
       subst ea ec
@@ -425,7 +356,7 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn4 : 4 ≤ n := by rcases hyp.rank with h | h <;> omega
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have := hVe.1
   obtain ⟨hTL, -⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
   have hMV := Sec121Q.normalizer_le_of_hyp121 hyp
@@ -452,7 +383,7 @@ theorem lem1215_two (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (h
   set f : G → ℕ := fun x => padicValNat 2 (Nat.card (Subgroup.centralizer ({x} : Set G)))
     with hf
   have hfconj : ∀ m x : G, f (m * x * m⁻¹) = f x := fun m x => by
-    simp only [hf, card_centralizer_conj]
+    simp only [hf, nat_card_centralizer_conj]
   have hfle : ∀ x, f x ≤ k := fun x => by
     rw [← hG, Nat.padicValNat_def]
     simp only [hf, Nat.padicValNat_def]

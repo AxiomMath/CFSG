@@ -5,6 +5,7 @@ import CFSG.FeitThompson.OddOrder.CliffordConjugateDirectSumBasis
 import CFSG.FeitThompson.Representations.DegreeQuotientCentralCharacterSum
 import CFSG.FeitThompson.Representations.RationalAlgebraicIntegerIsInteger
 import CFSG.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -23,8 +24,8 @@ theorem carrier_mk_inv (u : G) :
     (ConjClasses.mk u⁻¹).carrier = (ConjClasses.mk u).carrier⁻¹ := by
   ext x
   simp only [Set.mem_inv, ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj]
-  exact ⟨fun h => by simpa using Representation.isConj_inv_inv h,
-    fun h => by simpa using Representation.isConj_inv_inv h⟩
+  exact ⟨fun h => by simpa using isConj_inv h,
+    fun h => by simpa using isConj_inv h⟩
 
 theorem mk_inv_eq_of_carrier_eq_inv {K L : ConjClasses G} (hinv : L.carrier = K.carrier⁻¹)
     {u : G} (hu : ConjClasses.mk u = K) : ConjClasses.mk u⁻¹ = L := by

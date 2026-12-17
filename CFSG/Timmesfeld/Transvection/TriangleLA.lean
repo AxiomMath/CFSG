@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.TriangleCoords
 public import CFSG.Timmesfeld.Transvection.LineSpan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -194,7 +195,7 @@ theorem exists_conjSub_ne [Finite G] (hq : 4 ≤ Nat.card A) :
   refine ⟨h * partnerElt A E B e₀ * h⁻¹, conj_mem_corrN hX hsN, ?_, ?_⟩ <;>
     rw [conjSub_conj_eq hhA hsB]
   · intro hBA
-    have : B = A := by rw [← Aux.conjSub_conjSub_inv B h, hBA, conjSub_inv_eq hhA]
+    have : B = A := by rw [← RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' B h, hBA, conjSub_inv_eq hhA]
     exact S.tri.ne this.symm
   · exact hhB
 

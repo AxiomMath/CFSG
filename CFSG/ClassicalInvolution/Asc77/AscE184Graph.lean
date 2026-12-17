@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,13 +15,13 @@ theorem omegaStarNbr_map {Y : Subgroup G} {K' J' : Subgroup Y}
     (h : J' ∈ omegaStarNbr (restrictFamily Ω Y) K') :
     J'.map Y.subtype ∈ omegaStarNbr Ω (K'.map Y.subtype) :=
   omegaStarNbr_of_restrict (Subgroup.map_subtype_le K') (Subgroup.map_subtype_le J')
-    (by rwa [subgroupOf_map_subtype', subgroupOf_map_subtype'])
+    (by rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq])
 
 theorem omegaNbr_map {Y : Subgroup G} {K' J' : Subgroup Y}
     (h : J' ∈ omegaNbr (restrictFamily Ω Y) K') :
     J'.map Y.subtype ∈ omegaNbr Ω (K'.map Y.subtype) :=
   omegaNbr_of_restrict (Subgroup.map_subtype_le K') (Subgroup.map_subtype_le J')
-    (by rwa [subgroupOf_map_subtype', subgroupOf_map_subtype'])
+    (by rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq])
 
 theorem dstarAdj_map {Y : Subgroup G} {K' J' : Subgroup Y}
     (h : dstarAdj (restrictFamily Ω Y) K' J') :
@@ -48,14 +49,6 @@ theorem kPerp_map {Y : Subgroup G} {K' J' : Subgroup Y}
   rcases h with rfl | h
   · exact Set.mem_insert _ _
   · exact Set.mem_insert_of_mem _ (omegaNbr_map h)
-
-theorem twinSet_map {Y K : Subgroup G} (hKY : K ≤ Y) {L' : Subgroup Y}
-    (h : L' ∈ twinSet (restrictFamily Ω Y) (K.subgroupOf Y)) :
-    L'.map Y.subtype ∈ twinSet Ω K := by
-  obtain ⟨hL', z, hzK, hzL⟩ := h
-  refine ⟨mem_restrictFamily_iff.mp hL', (z : G), isUniqueInvolution_of_subgroupOf hzK hKY, ?_⟩
-  exact isUniqueInvolution_of_subgroupOf (by rwa [subgroupOf_map_subtype'])
-    (Subgroup.map_subtype_le L')
 
 theorem dstarComp_subset_insert (K : Subgroup G) : dstarComp Ω K ⊆ insert K Ω := by
   intro J hJ

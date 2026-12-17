@@ -87,7 +87,7 @@ theorem Z2_comm : ∀ a ∈ Z2 L1 L2 S Z, ∀ y ∈ Q2 L1 L2 S, a * y = y * a :=
 
 theorem Z2_sq : ∀ a ∈ Z2 L1 L2 S Z, a * a = 1 := by
   have hel : IsElemAbelian 2 (Z2 L1 L2 S Z) := by
-    refine isElemAbelian_closure _ ?_ ?_
+    refine ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ ?_ ?_
     · rintro _ ⟨h, hh, z, hz, rfl⟩ _ ⟨h', hh', z', hz', rfl⟩
       have hmem : h * z * h⁻¹ ∈ Z2 L1 L2 S Z := mem_conjClosure hh hz
       have hmem' : h' * z' * h'⁻¹ ∈ Z2 L1 L2 S Z := mem_conjClosure hh' hz'

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporRows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -31,7 +32,7 @@ section Main
 theorem qrow_Ly_three (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) (hb : LieOrderBridge) :
     I1416QRow .Ly 3 := by
   have hc : Nat.card (NativeSporadic.Carrier .Ly) = 51765179004000000 :=
-    CFSG.Sporadic.Ly.card_Ly
+    CFSG.Sporadic.Ly.card_Ly'
   have : Finite (NativeSporadic.Carrier .Ly) := CFSG.Sporadic.Ly.fam_ly_simplicity.1
   have : IsSimpleGroup (NativeSporadic.Carrier .Ly) := CFSG.Sporadic.Ly.fam_ly_simplicity.2.2
   have hS : Nonempty (NativeSporadic.Carrier .Ly ≃* NativeSporadic.Carrier .Ly) :=
@@ -45,7 +46,7 @@ theorem qrow_Ly_three (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) (hb : 
       (Good := fun T _ => Nonempty (T ≃* NativeSporadic.McL)) (Rk := fun _ _ => True)
       (shapeRkAt_of_normal_quasisimple Nat.prime_three le_rfl
         (fun g hg l hl => Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hl) (Subgroup.inv_mem _ hg))
-        (tabLy_quasisimple D St) (tabLy_three_dvd St) (tabLy_isPGroup_cent D St) ⟨eP⟩ trivial)
+        (Sporadic.LyI301.isQuasisimple_centralizer D St) (tabLy_three_dvd St) (tabLy_isPGroup_cent D St) ⟨eP⟩ trivial)
       ?_
     rintro T _ ⟨f⟩
     exact @QTypeOK.of_mulEquiv 3 NativeSporadic.McL T _ _ f.symm (qtypeOK_McL hb)
@@ -59,7 +60,7 @@ theorem qrow_Ly_three (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) (hb : 
     have := QCompOK.of_mulEquiv Nat.prime_three (MulAut.conj c) ha
     rwa [MulAut.conj_apply, hc] at this
   refine qrow_of_model hOut (hbr .Ly).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     fun k hk => ?_
   rcases (lemma45_classes_of_certificate D St).1 k hk with h | h
   · exact htr h.symm hA

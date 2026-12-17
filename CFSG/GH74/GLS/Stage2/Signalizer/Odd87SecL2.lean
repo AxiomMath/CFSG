@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sec
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma18iii
 public import CFSG.GH74.GLS.Stage2.Local.P34S5Jbar
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -81,7 +82,7 @@ theorem simple_sec_L2 {F : Type} [Field F] [Finite F] (hF : L2Field F)
       exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
     obtain ⟨e'⟩ := GorensteinWalter.commutator_mulEquiv_psl2_of_mulEquiv_pgl2_card_gt_three F₀
       (ABGLocalTools.isOddPrimePower_card_of_odd hodd) h3 e
-    have hYcomm := commutator_eq_top_of_simple hns
+    have hYcomm := s12_commutator_eq_top_of_simple hns
     let C : Subgroup ↥L := commutator ↥L
     have hmap : C.map φ = commutator Y := by
       have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥L) ⊤ φ

@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.NCPair
 public import CFSG.RankThree.GF2n.Tim77Prop24Conj
 public import CFSG.RankThree.GF2n.Tim78P210Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -127,7 +130,7 @@ theorem eq_of_commutator_mem {N U₁ U₂ : Subgroup X} (hN : N.Normal) (hsq : �
     rw [Subgroup.normalizer_eq_top_iff.mpr hN]
     exact Subgroup.mem_top t
   have htM : t ∈ Subgroup.normalizer ((U₂ ⊓ N : Subgroup X) : Set X) :=
-    mem_normalizer_inf htN₂ htNN
+    ABGLocalTools.mem_normalizer_inf htN₂ htNN
   have hw : ∃ k : ℕ, t ^ 2 ^ k = 1 := by
     obtain ⟨k, hk⟩ := h₁.two ⟨t, ht⟩
     exact ⟨k, by simpa using congrArg Subtype.val hk⟩
@@ -258,7 +261,7 @@ theorem comm_L_Lb {l lb : X} (hl : l ∈ L) (hlb : lb ∈ Lb) : l * lb = lb * l 
 
 theorem exists_mul_of_mem_N {x : X} (hx : x ∈ N) : ∃ l ∈ L, ∃ lb ∈ Lb, x = l * lb := by
   rw [S.hN] at hx
-  exact exists_mul_of_mem_sup (le_normalizer_of_comm fun a ha b hb =>
+  exact exists_mul_of_sup (shift_le_normalizer_of_comm fun a ha b hb =>
     (S.comm_L_Lb hb ha).symm) hx
 
 theorem inf_N : R ⊓ N = L := by
@@ -357,7 +360,7 @@ theorem notMem_N_of_notMem_L {t : X} (ht : t ∈ R) (htL : t ∉ L) : t ∉ N :=
   htL (S.inf_N ▸ Subgroup.mem_inf.mpr ⟨ht, h⟩)
 
 theorem exists_mem_R_notMem_N : ∃ t ∈ R, t ∉ N := by
-  obtain ⟨t, ht, htL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨t, ht, htL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
   exact ⟨t, ht, S.notMem_N_of_notMem_L ht htL⟩
 
 theorem isElemAbelian_image : CFSG.Open.IsElemAbelian 2 (R.map (QuotientGroup.mk' N)) := by

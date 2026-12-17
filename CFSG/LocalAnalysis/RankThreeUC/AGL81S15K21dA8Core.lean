@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dA8Trans
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dA8Mat
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,14 +35,6 @@ theorem concl_E0 : K21dConcl upperSub E0 := by
   omega
 
 
-theorem factorization_576_three : Nat.factorization 576 3 = 2 := by
-  have h1 : (576 : ℕ) = 3 ^ 2 * 64 := by norm_num
-  rw [h1, Nat.factorization_mul (show (3 : ℕ) ^ 2 ≠ 0 by norm_num)
-    (show (64 : ℕ) ≠ 0 by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (show ¬ (3 ∣ 64) by norm_num)]
-  simp
-
 theorem exists_conj_of_card_nine {G : Type} [Group G] [Finite G] {D E E' : Subgroup G}
     (hD : Nat.card D = 576) (hE : E ≤ D) (hE' : E' ≤ D) (h9 : Nat.card E = 9)
     (h9' : Nat.card E' = 9) : ∃ d ∈ D, E = E'.map (MulAut.conj d).toMonoidHom := by
@@ -47,7 +42,7 @@ theorem exists_conj_of_card_nine {G : Type} [Group G] [Finite G] {D E E' : Subgr
   have hc : ∀ {F : Subgroup G}, F ≤ D → Nat.card F = 9 →
       Nat.card (F.subgroupOf D) = 3 ^ (Nat.card D).factorization 3 := by
     intro F hF h
-    rw [hD, factorization_576_three, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv, h]
+    rw [hD, factorization_three_576, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv, h]
     norm_num
   let P : Sylow 3 D := Sylow.ofCard (E.subgroupOf D) (hc hE h9)
   let P' : Sylow 3 D := Sylow.ofCard (E'.subgroupOf D) (hc hE' h9')
@@ -76,24 +71,6 @@ theorem exists_conj_of_card_nine {G : Type} [Group G] [Finite G] {D E E' : Subgr
     _ = Subgroup.map (MulAut.conj (d : G)).toMonoidHom E' := by rw [h4]
 
 
-theorem map_conj_mul {G : Type} [Group G] (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_inv_conj {G : Type} [Group G] (H : Subgroup G) (q : G) :
-    (H.map (MulAut.conj q).toMonoidHom).map (MulAut.conj q⁻¹).toMonoidHom = H := by
-  rw [← map_conj_mul, inv_mul_cancel]
-  ext x
-  simp
-
-theorem map_conj_of_mem_normalizer {G : Type} [Group G] {H : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj n).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 hn
-
 theorem concl_of_D {D E : Subgroup SL4}
     (hD : ∀ g : SL4, g ∈ D ↔ (g 2 0 = 0 ∧ g 2 1 = 0 ∧ g 3 0 = 0 ∧ g 3 1 = 0))
     (hD576 : Nat.card D = 576) (hE : E ≤ D) (h9 : Nat.card E = 9) : K21dConcl upperSub E := by
@@ -108,11 +85,11 @@ theorem concl_of_D {D E : Subgroup SL4}
   obtain ⟨d, hdD, hdE⟩ := exists_conj_of_card_nine hD576 hE hE0 h9 card_E0
   obtain ⟨h20, h21, h30, h31⟩ := (hD d).1 hdD
   obtain ⟨q, hq, n, hn, hdqn⟩ := decomp h20 h21 h30 h31
-  rw [hdqn, map_conj_mul, map_conj_of_mem_normalizer hn] at hdE
+  rw [hdqn, conj_map_mul, map_conj_eq_self hn] at hdE
   have hU : upperSub.map (MulAut.conj q⁻¹).toMonoidHom = upperSub :=
     Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer (upperSub.inv_mem hq))
   have hE' : E.map (MulAut.conj q⁻¹).toMonoidHom = E0 := by
-    rw [hdE, map_conj_inv_conj]
+    rw [hdE, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have := concl_E0
   rw [← hU, ← hE'] at this
   exact K21dConcl.of_map (MulAut.conj q⁻¹) this

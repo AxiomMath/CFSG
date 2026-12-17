@@ -31,7 +31,7 @@ theorem le_calCGS_of_kProper
     · obtain ⟨Q, hQ⟩ := hRV.exists_sylow_eq_subgroupOf
       exact ⟨Q, by rw [hQ, inclusion_range]⟩
     · rw [CFSG.RankThree.S4Free.oTwo, ← CFSG.LinearGroups.pCore_eq_piCore Nat.prime_two]
-      exact CFSG.QuasithinUnique.charTwo_iff_internal.1 hVc
+      exact Quasithin.F6.charTwo_iff_centralizer_le.1 hVc
   have hN := hWn ↥V (inclusion hRV.le) hadm
     (CFSG.RankThree.S4Free.szSections_of_kProper hKPSz hK h3G h3)
   have hCR : W.map R.subtype ≤ R := map_subtype_le W

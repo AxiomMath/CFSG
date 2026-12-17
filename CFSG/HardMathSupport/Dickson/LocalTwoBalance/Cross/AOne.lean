@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Split
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.LinearFamily
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinTwoField
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,7 +71,7 @@ theorem fieldCoreAt_of_outer_odd {p : ℕ} (hp : p.Prime) (hp35 : p = 3 ∨ p = 
   let α : D →* (F ≃+* F) :=
     ((SemidirectProduct.rightHom : PGammaL2 F →* (F ≃+* F)).comp Ψ.symm.toMonoidHom).comp
       D.subtype
-  have hle := card_le_mul_card_ker' hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
+  have hle := card_le_mul_card_ker hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
   obtain ⟨y, hyker, hy1⟩ : ∃ y ∈ α.ker, y ≠ 1 := by
     by_contra hno
     push Not at hno
@@ -82,7 +84,7 @@ theorem fieldCoreAt_of_outer_odd {p : ℕ} (hp : p.Prime) (hp35 : p = 3 ∨ p = 
   have hy1' : (y : MulAut (PSL2 F)) ≠ 1 := fun h => hy1 (Subtype.ext h)
   have hyin : (y : MulAut (PSL2 F)) ∈ innerAut (PSL2 F) :=
     mem_innerAut_of_right_eq_one hp hp2 hyp (MonoidHom.mem_ker.1 hyker)
-  obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
   obtain ⟨σ, h, hσ, hxh⟩ := exists_outer_data hp hp2 (hD.2 x hxD) hxin
   have hcomm : (y : MulAut (PSL2 F)) * x = x * y :=
     congrArg Subtype.val (hD.1.is_comm.comm y ⟨x, hxD⟩)
@@ -127,7 +129,7 @@ theorem innerPlaneBalance_psl_two_odd {p : ℕ} (hp : p.Prime) (hp35 : p = 3 ∨
   have hE₁ : (E.comap (MulAut.conj : PSL2 F →* MulAut (PSL2 F))).map
       (MulAut.conj : PSL2 F →* MulAut (PSL2 F)) = E :=
     Subgroup.map_comap_eq_self hEin
-  have hE₁el := isElemAbelian_comap _ hinj hE
+  have hE₁el := Timmesfeld.CrossChar.isElemAbelian_comap' _ hinj hE
   have hE₁c : Nat.card (E.comap (MulAut.conj : PSL2 F →* MulAut (PSL2 F))) = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hE₁, hEc]
   rw [← hE₁]

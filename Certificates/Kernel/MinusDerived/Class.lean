@@ -10,6 +10,8 @@ import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Shared.Certificates.Kernel.MinusDerived.Facts
+import CFSG.Shared.Certificates.Kernel.MinusDerived.Facts2
 
 public section
 
@@ -26,8 +28,6 @@ local notation "AI" => CFSG.KS.Raw.Orb.allN_iff
     Array.ofFn (n := 7800) fun k => witK k.val⟩
 
 @[expose] noncomputable def ginvL : Array Tab := Array.ofFn (n := 5) fun j => unpack 65 7 (PL.T (CI j.val))
-
-theorem ptsSize : (minusLEnum ()).pts.size = 7800 := by rw [pinL, Array.size_ofFn, nums.2]
 
 theorem pt {k : ℕ} (hk : k < 7800) : (minusLEnum ()).pts[k]! = unpack 65 7 (PL.T k) :=
   ptL (by rw [nums.2]; exact hk)
@@ -94,8 +94,6 @@ theorem inv_spec {j : ℕ} (hj : j < 5) :
   simp only [Bool.and_eq_true] at h
   exact ⟨Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2⟩
 
-theorem szOK65 : szOK 65 7 = true := by decide
-
 theorem cntR_eq_count (f : ℕ → Bool) (N : ℕ) :
     CFSG.KC.HeAutK.cntR f 0 N = ((List.range N).filter f).length := by
   induction N with
@@ -110,7 +108,7 @@ theorem pmC {p q : ℕ} (hp : canonK 65 7 (mask 7) (65 * 7) p = true)
     comp 65 (unpack 65 7 p) (unpack 65 7 q) = unpack 65 7 (pm p q) :=
   CFSG.KC.BfsPin.compA_unpack hp hq
 
-theorem idTabP : idTab 65 = unpack 65 7 (pidn 65 7) := CFSG.KC.BfsPin.idA_eq szOK65
+theorem idTabP : idTab 65 = unpack 65 7 (pidn 65 7) := CFSG.KC.BfsPin.idA_eq CertificateChecks.KernelMinusEnum.kSz
 
 theorem canPm {p q : ℕ} (hp : canonK 65 7 (mask 7) (65 * 7) p = true)
     (hq : canonK 65 7 (mask 7) (65 * 7) q = true) :
@@ -120,7 +118,7 @@ theorem canPm {p q : ℕ} (hp : canonK 65 7 (mask 7) (65 * 7) p = true)
 theorem enumL : Enumerates (Subgroup.closure (permsA 65 minusLGens)) (minusLEnum ()).pts.toList := by
   have h := enum_ok
   simp only [minusLEnumCheck, Bool.and_eq_true] at h
-  refine enumOK_enumerates keysOKm (fun i hi => ?_) h.1
+  refine enumOK_enumerates KernelMinusEnum.keysM (fun i hi => ?_) h.1
   rw [ptsSize] at hi
   rw [pt hi]
   simp [unpack]
@@ -129,10 +127,10 @@ theorem classOK_rec :
     classOKGen 65 (minusLEnum ()).pts minusLGens ginvL clsC minusLSizes = true := by
   have hnd : (minusLEnum ()).pts.toList.Nodup := enumL.nodup
   have hgs : minusLGens.size = 5 := bind.1
-  simp only [classOKGen, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allBelow_eq_true,
+  simp only [classOKGen, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, BfsReplay.allBelow_iff,
     and_assoc, ptsSize, hgs, sizes_size]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, hgs]
+  · simp only [invsOK, Bool.and_eq_true, beq_iff_eq, BfsReplay.allBelow_iff, hgs]
     refine ⟨by simp [ginvL], fun j hj => ⟨?_, ?_⟩⟩
     · rw [ginvC hj]
       simp [unpack]

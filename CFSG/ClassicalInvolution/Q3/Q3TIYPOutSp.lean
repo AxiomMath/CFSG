@@ -136,8 +136,8 @@ end Aut
 
 
 theorem sqDichotomyC_psp2 : SqDichotomyC (CompData.model .PSp 2) := by
-  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.statedLieAdmissible_psp2
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have hadm : StatedLieAdmissible .PSp 2 3 1 := Q3Z.admissible_psp_two_three
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Group.IsPerfect (CFSG.ClassicalInvolution.Generic.modelUniv .PSp 2 3 1
       Nat.prime_three).K :=
     Group.isPerfect_def.2 (modelClauseZero .PSp 2 3 1 Nat.prime_three trivial hadm).1.1

@@ -149,7 +149,7 @@ theorem exists_injective_fi23_carrier_B :
   have : IsSimpleGroup (NativeSporadic.Carrier .Fi23) := CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
   have hx : toB (presGen TauCeti.SporadicName.Fi23.presentation 0) ≠ 1 := by
     rw [toB, presHom_presGen _ _ _ (by rw [show TauCeti.SporadicName.Fi23.presentation =
-      TauCeti.Sporadic.fi23Presentation from rfl, Fi23.generatorCount_eq]; omega)]
+      TauCeti.Sporadic.fi23Presentation from rfl, TauCeti.Sporadic.fi23Presentation_generatorCount]; omega)]
     exact img_zero_ne_one
   exact exists_injective_of_simple (G := NativeSporadic.Carrier .Fi23) (K := NativeSporadic.Carrier .B) e toB _ hx
 

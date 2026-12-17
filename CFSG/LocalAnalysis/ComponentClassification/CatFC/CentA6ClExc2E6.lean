@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClExc2Classes
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6GraphMain
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem a6_E6_graph_coset_false {K : Type} [Field K] [Finite K] {p f : ℕ} (hp 
     LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hf hK
   have : CharP (AlgebraicClosure K) p :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K (AlgebraicClosure K)
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K (AlgebraicClosure K)
   have hKodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.eq_two_or_odd'.resolve_left hp2).pow

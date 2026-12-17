@@ -132,7 +132,7 @@ theorem Mat_eq_one
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := KE.canonicalRep_rootVec_of_isRoot (K := K) w' (D.isRoot j)
     have h0 := B.borel_apply_vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← D.rootVec_w K j, hne, ← hj', D.rootVec_w K j', Finsupp.smul_apply, D.vec_apply,
+    rw [← hn j, ← D.rootVec_w K j, hne, ← hj', D.rootVec_w K j', smul_apply, D.vec_apply,
       ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w' = 1 := B.eq_one_of_smul_weight hw (B.smul_weight_eq_of_not_lt hw hprec)

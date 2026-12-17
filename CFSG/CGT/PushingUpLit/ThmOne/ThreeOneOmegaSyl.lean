@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.ThmOne.ThreeOneSym
 public import CFSG.CGT.PushingUpLit.ThmOne.SubnormalConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,29 +21,11 @@ theorem ThreeOneOmega.inf_centralizer_oTwoIn_le {M : Subgroup G} (hM : IsCharact
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
     have h1 : (h : G) ∈ oTwoIn M := by
-      rw [oTwoIn_eq_map]
+      rw [ThreeFromEight.oTwoIn_eq_map]
       exact ⟨h, hh, rfl⟩
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hgC _ h1)
-  rw [oTwoIn_eq_map]
+  rw [ThreeFromEight.oTwoIn_eq_map]
   exact ⟨_, hM hg, rfl⟩
-
-omit [Finite G] in
-theorem ThreeOneOmega.mem_normalizer_inf_centralizer_self {R : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) :
-    g ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ a ∈ Subgroup.normalizer (R : Set G), ∀ z ∈ R ⊓ Subgroup.centralizer (R : Set G),
-      a * z * a⁻¹ ∈ R ⊓ Subgroup.centralizer (R : Set G) := by
-    rintro a ha z ⟨hzR, hzC⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.mp ha z).mp hzR,
-      Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
-    have hq' : a⁻¹ * q * a ∈ R := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem ha) q).mp hq
-    have h1 := Subgroup.mem_centralizer_iff.mp hzC _ hq'
-    calc q * (a * z * a⁻¹) = a * ((a⁻¹ * q * a) * z) * a⁻¹ := by group
-      _ = a * (z * (a⁻¹ * q * a)) * a⁻¹ := by rw [h1]
-      _ = a * z * a⁻¹ * q := by group
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ⟨key g hg z, fun hz => ?_⟩
-  simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hz
 
 theorem isSubnormal_normalizer_of_oTwoIn_le {Y M R : Subgroup G} (hM : IsMaximalTwoLocal M)
     (hMc : IsCharacteristicP 2 ↥M) (hY : IsShortGroup ↥Y) (hYM : Y ≤ M)
@@ -67,7 +50,7 @@ theorem isSubnormal_normalizer_of_oTwoIn_le {Y M R : Subgroup G} (hM : IsMaximal
     exact ThreeOneOmega.inf_centralizer_oTwoIn_le hMc ⟨hzM, hzQ⟩
   · intro g hg z hz
     exact (Subgroup.mem_normalizer_iff.mp
-      (ThreeOneOmega.mem_normalizer_inf_centralizer_self hg) z).mp hz
+      (mem_normalizer_center hg) z).mp hz
   · intro r hr x hx
     exact commutator_mem_blockU_of_mem_centralizerModCore hY.residual_eq (hRC hr) hx
 
@@ -77,7 +60,7 @@ theorem exists_isSylowOf_isSubnormal_normalizer_inf {Y M H : Subgroup G}
     ∃ R : Subgroup G, IsSylowOf 2 R (centralizerModCore Y ⊓ H) ∧ oTwoIn M ≤ R ∧
       Y ≤ Subgroup.normalizer (R : Set G) ∧
       (Y.subgroupOf (Subgroup.normalizer (R : Set G) ⊓ H)).IsSubnormal := by
-  obtain ⟨R, hR, hQR⟩ := Nine.exists_isSylowOf_ge (isPGroup_oTwoIn M)
+  obtain ⟨R, hR, hQR⟩ := Nine.exists_isSylowOf_ge (SixThree.isPGroup_oTwoIn M)
     (le_inf (oTwoIn_le_centralizerModCore_of_isSubnormal hY.residual_eq hYM hsub) hQH)
   obtain ⟨hYR, hs⟩ := isSubnormal_normalizer_of_oTwoIn_le hM hMc hY hYM hsub hR.2.1 hQR
     (hR.1.trans inf_le_left)
@@ -87,7 +70,7 @@ theorem conjugate_le_sup_inf_centralizer_blockU {M X : Subgroup G} (hMc : IsChar
     (hX : IsBlockOfInX M X) {m : G} (hm : m ∈ M) :
     conjugate X m ≤ X ⊔ (M ⊓ Subgroup.centralizer (blockU X : Set G)) := by
   have hY : IsBlockOfInX M (conjugate X m) :=
-    ⟨CFSG.GroupTheory.conjugate_le_of_mem hX.1 hm, isSubnormal_conjugate hX.2.1 hm,
+    ⟨ASVolI.burnsideJ4_conjugate_le hX.1 hm, isSubnormal_conjugate hX.2.1 hm,
       inClassX_conjugate hX.2.2 m⟩
   by_cases hYX : conjugate X m = X
   · rw [hYX]

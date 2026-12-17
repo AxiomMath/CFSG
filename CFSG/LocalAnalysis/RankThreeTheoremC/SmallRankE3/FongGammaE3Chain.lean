@@ -61,7 +61,7 @@ theorem n5_pRank_img_le_three {G : Type} [Group G] [Finite G]
     CFSG.SectionRank.pRank_mono hℓ.one_lt le_top
   have hD2' : IsPGroup 2 (D.subgroupOf H) := hD2.comap_subtype
   have hDℓ : ¬ ℓ ∣ Nat.card (D.subgroupOf H) :=
-    CFSG.QuasithinUnique.K1.not_dvd_card_of_isPGroup_two hD2' hℓ hℓ2
+    LieType.CentralExt.not_dvd_card_of_isPGroup_two hD2' hℓ hℓ2
   have h2 := CFSG.QuasithinUnique.K1.pRank_top_quotient_le H (D.subgroupOf H) hℓ hDℓ
   have h3 := local_pRank_le_evenRank ℓ hℓ hℓ2 H hH
   rw [hS.rank] at h3

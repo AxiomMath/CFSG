@@ -72,6 +72,6 @@ theorem l34InvolutionCentralizerFact :
       exact hq1 h1
     · apply htW
       rw [show t = w * (w⁻¹ * t) by group]
-      exact mul_mem (mem_sup_left hwK) (mem_sup_right hk)
+      exact mul_mem (Subgroup.mem_sup_left hwK) (Subgroup.mem_sup_right hk)
 
 end CFSG.ComponentClassification.GrSLit.L34Facts

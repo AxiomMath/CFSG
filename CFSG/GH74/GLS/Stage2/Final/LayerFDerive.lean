@@ -5,41 +5,13 @@ public import CFSG.GH74.GLS.Stage2.Final.ModelLayerTransport
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.FeitThompson.OddOrderTheorem_2
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Final.LayerFD
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Local
-
-theorem odd_index_oPrimeResidual (Q : Type*) [Group Q] [Finite Q] :
-    Odd (oPrimeResidual 2 Q).index := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P⟩ : Nonempty (Sylow 2 Q) := inferInstance
-  have hP : (P : Subgroup Q) ≤ oPrimeResidual 2 Q := by
-    intro x hx
-    obtain ⟨k, hk⟩ := P.isPGroup ⟨x, hx⟩
-    refine Subgroup.subset_closure ⟨k, ?_⟩
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hdvd : (oPrimeResidual 2 Q).index ∣ (P : Subgroup Q).index := Subgroup.index_dvd_of_le hP
-  have hnd : ¬ 2 ∣ (P : Subgroup Q).index := P.not_dvd_index
-  exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp (fun h2 => hnd (h2.trans hdvd)))
-
-theorem perfect_le_oPrimeResidual {Q : Type*} [Group Q] [Finite Q] {K : Subgroup Q}
-    (hK : Group.IsPerfect K) : K ≤ oPrimeResidual 2 Q := by
-  have : (oPrimeResidual 2 Q).Normal := CFSG.GH74.GLS.Stage1.Thm6.Prod.oPrimeResidual_normal 2 Q
-  have hodd : Odd (Nat.card (Q ⧸ oPrimeResidual 2 Q)) := odd_index_oPrimeResidual Q
-  have hsolv : Group.IsSolvable (Q ⧸ oPrimeResidual 2 Q) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have himg : K.map (QuotientGroup.mk' (oPrimeResidual 2 Q)) = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥(K.map (QuotientGroup.mk' (oPrimeResidual 2 Q))) :=
-      (Subgroup.nontrivial_iff_ne_bot _).2 hne
-    have := hK
-    have : Group.IsPerfect ↥(K.map (QuotientGroup.mk' (oPrimeResidual 2 Q))) :=
-      Group.IsPerfect.map (QuotientGroup.mk' (oPrimeResidual 2 Q))
-    exact Group.IsPerfect.not_isSolvable ↥(K.map (QuotientGroup.mk' (oPrimeResidual 2 Q))) inferInstance
-  rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at himg
 
 theorem layer_le_oPrimeResidual (Q : Type*) [Group Q] [Finite Q] : layer Q ≤ oPrimeResidual 2 Q :=
   sSup_le fun _ hK => perfect_le_oPrimeResidual hK.1.1
@@ -84,15 +56,10 @@ section Bar
 
 variable {G : Type} [Group G]
 
-theorem barOf_sup {z : G} {A B : Subgroup G} (hA : A ≤ Cen z) (hB : B ≤ Cen z) :
-    barOf z (A ⊔ B) = barOf z A ⊔ barOf z B := by
-  unfold barOf
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
 theorem barOf_layerTimesSylow {z : G} {S : Subgroup G} (hSC : S ≤ Cen z) :
     barOf z (layerTimesSylow z S) =
       barOf z ((layer ↥(Cen z)).map (Cen z).subtype) ⊔ barOf z S :=
-  barOf_sup (Subgroup.map_subtype_le _) hSC
+  IVK.Lifted32.Pull.barOf_sup (Subgroup.map_subtype_le _) hSC
 
 theorem barOf_layer_le [Finite G] (z : G) :
     barOf z ((layer ↥(Cen z)).map (Cen z).subtype) ≤ layer (CentralizerBar z) := by
@@ -161,7 +128,7 @@ theorem barOf_layerTimesSylow_eq {G Gs : Type} [Group G] [Finite G] [Group Gs] [
     have hA : (φ.symm a₀ : CentralizerBar z) ∈ layer (CentralizerBar z) := by
       have h1 : φ.symm a₀ ∈ (layer ↥(oPrimeResidual 2 (CentralizerBar z'))).map φ.symm.toMonoidHom :=
         Subgroup.mem_map_of_mem φ.symm.toMonoidHom ha₀
-      rw [ModelLT.layer_map_equiv φ.symm] at h1
+      rw [Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer φ.symm] at h1
       have h2 : ((φ.symm a₀ : ↥(oPrimeResidual 2 (CentralizerBar z))) : CentralizerBar z) ∈
           (layer ↥(oPrimeResidual 2 (CentralizerBar z))).map
             (oPrimeResidual 2 (CentralizerBar z)).subtype :=

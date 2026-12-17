@@ -27,26 +27,21 @@ theorem heis : a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ a * b ≠ b * a ∧
   simp only [ev_inv', ev_mul', ev_pow', ← ev_one, ev_eq_iff, ne_eq]
   exact ⟨h1, h2, h3, h4, h5, h6⟩
 
-theorem gen_mem : ∀ g ∈ [PA, PB, sg0, sg1, sg2], g ∈ QA.originalSubgroup := by
-  intro g hg
-  rw [QA, certificate_originalSubgroup]
-  exact Subgroup.subset_closure hg
-
 theorem a_mem : a ∈ QA.originalSubgroup := by
   simp only [a]
   refine QA.originalSubgroup.mul_mem (QA.originalSubgroup.mul_mem (QA.originalSubgroup.mul_mem
-    (QA.originalSubgroup.mul_mem ?_ ?_) ?_) ?_) ?_ <;> exact gen_mem _ (by simp)
+    (QA.originalSubgroup.mul_mem ?_ ?_) ?_) ?_) ?_ <;> exact GH74.Uniqueness.SU.K.R4.L34M.gens_mem_QA _ (by simp)
 
 theorem b_mem : b ∈ QA.originalSubgroup := by
   simp only [b]
   refine QA.originalSubgroup.mul_mem (QA.originalSubgroup.mul_mem (QA.originalSubgroup.mul_mem
-    (QA.originalSubgroup.mul_mem ?_ ?_) ?_) ?_) ?_ <;> exact gen_mem _ (by simp)
+    (QA.originalSubgroup.mul_mem ?_ ?_) ?_) ?_) ?_ <;> exact GH74.Uniqueness.SU.K.R4.L34M.gens_mem_QA _ (by simp)
 
 theorem P_le_A : QP.originalSubgroup ≤ QA.originalSubgroup := by
   rw [QP_closure, Subgroup.closure_le]
   intro g hg
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-  rcases hg with rfl | rfl <;> exact gen_mem _ (by simp)
+  rcases hg with rfl | rfl <;> exact GH74.Uniqueness.SU.K.R4.L34M.gens_mem_QA _ (by simp)
 
 theorem H_le_A : Subgroup.closure ({a, b} : Set (Equiv.Perm (Fin 42))) ≤ QA.originalSubgroup := by
   rw [Subgroup.closure_le]

@@ -16,27 +16,6 @@ section L825G
 
 variable {G : Type} [Group G]
 
-theorem fixV_sup_82 {W : Type*} [CommGroup W] (X Y : Subgroup (MulAut W)) :
-    fixV (X ⊔ Y) = fixV X ⊓ fixV Y :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq X Y
-
-theorem autI_zpowers_82 {V : Subgroup G} (hV : IsElemAbelian 2 V) {x : G}
-    (hxN : x ∈ Subgroup.normalizer (V : Set G)) :
-    autI hV (Subgroup.zpowers x) = Subgroup.zpowers (convI hV ⟨x, hxN⟩) := by
-  ext φ
-  rw [mem_autI]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hg
-    have hgx : g = ⟨x, hxN⟩ ^ n := Subtype.ext (by rw [Subgroup.coe_zpow]; exact hn.symm)
-    rw [hgx, map_zpow]
-    exact Subgroup.zpow_mem_zpowers _ n
-  · intro hφ
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hφ
-    refine ⟨⟨x, hxN⟩ ^ n, ?_, map_zpow _ _ _⟩
-    rw [Subgroup.coe_zpow]
-    exact Subgroup.zpow_mem_zpowers x n
-
 variable [Finite G]
 
 theorem mem_centralizer_of_conj_82 {T N V : Subgroup G} {h : G}
@@ -62,7 +41,7 @@ theorem mem_centralizer_of_conj_82 {T N V : Subgroup G} {h : G}
     rw [h1, mul_inv_cancel_right, mul_inv_cancel]
     exact Subgroup.one_mem _
   have hBp : IsPGroup 2 ↥B :=
-    (B2F.isPGroup_of_isElemAbelian hP.elem).to_le inf_le_right
+    (G92.isPGroup_two_of_elem hP.elem).to_le inf_le_right
   have hxB : x ∈ Subgroup.normalizer (B : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer_kerIn N (ch82I V h) hxI, hNV hxN⟩
   have hx3' : x ^ 3 = 1 := by rw [← hx3]; exact pow_orderOf_eq_one x

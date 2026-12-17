@@ -51,7 +51,7 @@ theorem stmtFiveA7Elim_of_inputs_F4
 theorem stmtA7NaturalModuleConfig_of_hyp_F4 (h1222 : Stmt12_2_2_F4)
     (hG10 : StmtA7NaturalModuleConfigHyp_F4) : StmtA7NaturalModuleConfig_F4 := by
   intro G _ _ T L hs hnab hQTKE hT hnex hLmax hLf hLq hA7
-  have hnalt : ¬ Alt12_2_2 G := fun h' => hnex (qt13Excluded_of_alt12_2_2 h')
+  have hnalt : ¬ Alt12_2_2 G := fun h' => hnex (Hyp14310One.qt13Excluded_of_alt h')
   rcases h1222 G T hs hnab hQTKE hT with hAlt | h3
   · exact absurd hAlt hnalt
   obtain ⟨hTL, ⟨V, hV⟩, -⟩ := h3 L hLmax hLf hLq

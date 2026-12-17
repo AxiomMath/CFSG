@@ -31,7 +31,7 @@ theorem d1CaseThreeRee3_of_kFacts (hschur : KFactReeSchur) (hsyl : KFactReeSylow
   have eK : K ≃* K ⧸ Subgroup.center K :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨E, hET, hE, hEcard⟩ := hsyl K d hd ⟨eK.trans e₁⟩ T₀
   have hER : E.map K.subtype ≤ (Rbar : Subgroup (H ⧸ primeComplementCore (G := H) 3)) := by

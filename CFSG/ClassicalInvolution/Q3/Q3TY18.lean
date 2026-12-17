@@ -82,10 +82,10 @@ theorem exists_chain_members_td4_3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
   obtain ⟨J₁, hJ₁, hJ₁T⟩ := e.comp T₁ hT₁
   obtain ⟨N, hN, hNT⟩ := e.comp T₂ hT₂
   refine ⟨J₁, hJ₁, N, hN, ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hJ₁ hK hT₁ hJ₁T hKR).mpr c10)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hJ₁ hK hT₁ hJ₁T hKR).mpr c10)
   · exact e.pair_of_model hΩ hex hP1 hO3 hβ hJ₁ hβR hJ₁T hW₁
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hK hT₂ hNT hKR).mpr c20)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hβ hT₂ hNT hβR).mpr c21)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hK hT₂ hNT hKR).mpr c20)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN hβ hT₂ hNT hβR).mpr c21)
   · exact e.pair_of_model hΩ hex hP1 hO3 hJ₁ hN hJ₁T hNT hW₂
 
 end Layer

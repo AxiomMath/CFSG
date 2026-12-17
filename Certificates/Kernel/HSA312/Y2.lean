@@ -24,7 +24,7 @@ theorem rL2 : ∀ l < hsL2K.length, Rep 1100 11 (CFSG.KD.LQT.H4089.L2c l) hsL2K[
 
 theorem rW : RepL 1100 11 Ws hsWK := by
   unfold hsWK
-  rw [n_eq]
+  rw [LQT.C4140.n_eq]
   exact repL_words hn' hw' hid rL2 (by rw [hL2K_eq, len2]; decide) rfl wW
 
 theorem rW3 : RepL 1100 11 W3s (hsWK.map fun e => powTab 1100 e 3) :=
@@ -32,7 +32,7 @@ theorem rW3 : RepL 1100 11 W3s (hsWK.map fun e => powTab 1100 e 3) :=
 
 theorem rV : RepL 1100 11 Vs hsVTabsK.toList := by
   unfold hsVTabsK
-  rw [n_eq, List.toList_toArray]
+  rw [LQT.C4140.n_eq, List.toList_toArray]
   exact repL_words hn' hw' hid rL2 (by rw [hL2K_eq, len2]; decide) rfl vW
 
 theorem rL2s : RepL 1100 11 L2s hsL2K.toArray.toList := by
@@ -117,10 +117,10 @@ theorem y2 : A312HS2K := by
   simp only [Bool.and_eq_true, beq_iff_eq] at hs
   unfold A312HS2K
   refine ⟨by rw [hL2K_eq, len2], ?_, ?_, ?_, ?_⟩
-  · rw [n_eq]
+  · rw [LQT.C4140.n_eq]
     exact e8_sound hn' hw' hid rV rfl rL2s e8
   · unfold KerOK
-    rw [n_eq, hB]
+    rw [LQT.C4140.n_eq, hB]
     obtain ⟨hKn, -⟩ := baseEnum_sound rK rKi enumK
     have hB3 : ∀ x ∈ ([0, 1, 2] : List Nat), x < 1100 := by decide
     refine ⟨by rw [hL2K_eq, len2]; decide, fun i hi b hb => ?_, by decide, fun c hc b hb => ?_,
@@ -157,7 +157,7 @@ theorem y2 : A312HS2K := by
     obtain ⟨c, hc, hr⟩ := rW.mem' ht
     exact fix_of hr (all_mem fixW c hc)
   · unfold Z4CubedOK
-    rw [n_eq, hB]
+    rw [LQT.C4140.n_eq, hB]
     obtain ⟨hWn, -⟩ := baseEnum_sound rW rW3 enumW
     refine ⟨rfl, fun t ht => ?_, fun t ht u hu => ?_, hWn, hs.2⟩
     · obtain ⟨c, hc, hr⟩ := rW.mem' ht

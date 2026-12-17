@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLie
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4TLevel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4TCount
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.D4TOuter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -15,58 +20,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 namespace D4T
-
-theorem exists_noncomm_of_simple_not_prime {S : Type} [Group S] [IsSimpleGroup S]
-    (hc : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra h
-  simp only [not_exists, ne_eq, not_not] at h
-  let : CommGroup S := { ‹Group S› with mul_comm := fun a b => h a b }
-  exact hc ((CommGroup.is_simple_iff_prime_card (α := S)).1 ‹IsSimpleGroup S›)
-
-theorem fixSubgroup_one {G : Type} [Group G] : fixSubgroup (1 : MulAut G) = ⊤ := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.one_apply]
-  simp
-
-theorem card_pSimple_dvd {S : Type} [Group S] [Finite S] (p : ℕ) (J : Subgroup S) :
-    Nat.card (PSimple p J) ∣ Nat.card J :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
-
-theorem center_eq_bot_of_simple {T : Type} [Group T] [IsSimpleGroup T]
-    (hnc : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have ha : a ∈ Subgroup.center T := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem mem_center_of_conj_eq_one {G : Type} [Group G] {z : G} (h : MulAut.conj z = 1) :
-    z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun φ : MulAut G => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
-
-theorem fixSubgroup_conj_eq {G : Type} [Group G] (s : G) :
-    fixSubgroup (MulAut.conj s) = Subgroup.centralizer {s} := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    have : s * x = x * s := by
-      calc s * x = s * x * s⁻¹ * s := by group
-        _ = x * s := by rw [h]
-    exact this.symm
-  · intro h
-    rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 section Row
 
@@ -105,8 +58,8 @@ theorem noA8_inner (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).V
   obtain ⟨hfin, -⟩ := CFSG.Assembly.lie_finite_simple ⟨.D 4 q, hv⟩
   have h7 : 7 ∣ Nat.card J := by
     have h1 : Nat.card (PSimple 3 J) = 20160 := by
-      rw [Nat.card_congr f.toEquiv, card_alt_eight]
-    have h2 := card_pSimple_dvd 3 J
+      rw [Nat.card_congr f.toEquiv, CFSG.card_alt8]
+    have h2 := H1420.card_pSimple_dvd_card 3 J
     rw [h1] at h2
     exact (by norm_num : 7 ∣ 20160).trans h2
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
@@ -123,10 +76,10 @@ theorem noA8_inner (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).V
   have hcomm : a * (u : (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) =
       (u : (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) * a := by
     have : (u : (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) ∈ fixSubgroup (MulAut.conj a) := hJ.1 u.2
-    rw [fixSubgroup_conj_eq, Subgroup.mem_centralizer_singleton_iff] at this
+    rw [u42_fix_conj, Subgroup.mem_centralizer_singleton_iff] at this
     exact this.symm
   have : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by rw [hF]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hF]; norm_num)
   let ψ := e.trans (CFSG.HardMathSupport.Curtis.Coordinator.projEquivElementary F hF (by norm_num : 3 ≤ 4))
   have hmem : ∀ g, ((ψ g : ↥(CFSG.ClassicalGroups.Orthogonal.elementaryGroup
       (CFSG.LieType.Universal.Spin.quadPlus 4 F))) : (Fin 4 ⊕ Fin 4 → F) ≃ₗ[F] (Fin 4 ⊕ Fin 4 → F)) ∈
@@ -165,10 +118,10 @@ theorem noA8_outer (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).V
   have hcardβ : Nat.card ↥(fixSubgroup β) = Nat.card ↥(fixSubgroup (MulAut.congr e₂ β)) :=
     Nat.card_congr (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroupCongrEquiv e₂ β).toEquiv
   have h5 : 5 ∣ Nat.card (PSimple 3 J) := by
-    rw [Nat.card_congr f.toEquiv, card_alt_eight]
+    rw [Nat.card_congr f.toEquiv, CFSG.card_alt8]
     norm_num
   have hdiv : Nat.card (PSimple 3 J) ∣ Nat.card ↥(fixSubgroup β) :=
-    (card_pSimple_dvd 3 J).trans (Subgroup.card_dvd_of_le hJ.1)
+    (H1420.card_pSimple_dvd_card 3 J).trans (Subgroup.card_dvd_of_le hJ.1)
   have h5' : 5 ∣ CFSG.Open.ordTrialityD4 2 := h5.trans (hdiv.trans (hcardβ ▸ hdvd))
   revert h5'
   unfold CFSG.Open.ordTrialityD4
@@ -210,8 +163,8 @@ theorem noA8_holds :
     set_option synthInstance.maxHeartbeats 800000 in
     have ha3 : a ^ 3 = 1 := by
       have h1 : MulAut.conj (a ^ 3) = 1 := by rw [map_pow]; exact hβ3
-      have h2 := mem_center_of_conj_eq_one h1
-      rw [center_eq_bot_of_simple hnc, Subgroup.mem_bot] at h2
+      have h2 := ii4_mem_center_of_conj_eq_one h1
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.mem_bot] at h2
       exact h2
     set_option synthInstance.maxHeartbeats 800000 in
     have ha1 : a ≠ 1 := fun h => hβ1 (by rw [h, map_one])
@@ -249,8 +202,8 @@ theorem kdLieRowOmega8PlusTwo_of_noA8 :
   intro α hα J hJ
   by_cases hα1 : α = 1
   · subst hα1
-    rw [fixSubgroup_one] at hJ
-    obtain ⟨f⟩ := chevQ_pSimple_top_equiv Nat.prime_three hnc hJ
+    rw [kdc_fixSubgroup_one] at hJ
+    obtain ⟨f⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hJ
     rw [kLevel_congr 3 f]
     exact kLevel_le_two_of_k2 ⟨TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩, ⟨rfl, hq2⟩, ⟨MulEquiv.refl _⟩⟩
   · have hLC := lieComp_holds (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group hsimp hnc ⟨.D 4 q, hv⟩
@@ -262,15 +215,10 @@ theorem kdLieRowOmega8PlusTwo_of_noA8 :
       exact h1
     refine kLevel_le_two_of_chev2 hchev ?_ (hno q hv hq2 α hα hα1 J hJ)
     rw [← hcardS]
-    exact (card_pSimple_dvd 3 J).trans (Subgroup.card_subgroup_dvd_card J)
+    exact (H1420.card_pSimple_dvd_card 3 J).trans (Subgroup.card_subgroup_dvd_card J)
 
 end Row
 
 end D4T
-
-set_option linter.unusedSectionVars false in
-theorem kdLieRowOmega8PlusTwo_holds :
-    KDLieRowOmega8PlusTwo :=
-  D4T.kdLieRowOmega8PlusTwo_of_noA8
 
 end CFSG.LocalAnalysis.GLTheoremA

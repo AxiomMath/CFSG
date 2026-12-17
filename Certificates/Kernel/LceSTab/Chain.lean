@@ -44,9 +44,6 @@ theorem forall_append {P : Nat → Prop} (a n : Nat) (h1 : ∀ i < a, P i)
   · have := h2 (i - a) (by omega)
     rwa [Nat.add_sub_cancel' (by omega)] at this
 
-theorem andB_eq_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem slOK_chain (F : List Nat → Nat → Nat) (hF0 : ∀ x, F [] x = x)
     (hF : ∀ (l1 l2 : List Nat) (x : Nat), F (List.append l1 l2) x = F l2 (F l1 x))
     (f lo acc : Nat → Nat) :
@@ -58,7 +55,7 @@ theorem slOK_chain (F : List Nat → Nat → Nat) (hF0 : ∀ x, F [] x = x)
   | succ n ih =>
     intro h
     obtain ⟨h0, h1⟩ := ih (fun i hi => h i (Nat.lt_succ_of_lt hi))
-    obtain ⟨hle, hrun⟩ := andB_eq_true (h n (Nat.lt_succ_self n))
+    obtain ⟨hle, hrun⟩ := KS.Fi24FreeK.and_t (h n (Nat.lt_succ_self n))
     have hle : lo n ≤ lo (n + 1) := Nat.le_of_ble_eq_true hle
     have hrun : F (seg f (lo (n + 1) - lo n) (lo n)) (acc n) = acc (n + 1) :=
       Nat.eq_of_beq_eq_true hrun

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census3ProofTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,21 +26,6 @@ theorem inSubgroup_perfectResidual_eq_bot_of_solvable {G : Type*} [Group G] (C :
   obtain ⟨n, hn⟩ := hC.solvable
   have : perfectResidual C = ⊥ := le_bot_iff.mp (hn ▸ iInf_le _ n)
   rw [inSubgroup, this, Subgroup.map_bot]
-
-theorem eq_bot_of_isPerfect_of_isSolvable' {H : Type*} [Group H] {P : Subgroup H}
-    (hp : Group.IsPerfect P) (hs : Group.IsSolvable P) : P = ⊥ := by
-  by_contra hne
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  exact Group.IsPerfect.not_isSolvable P hs
-
-theorem map_commutator_centralizer_conj {G : Type*} [Group G] (g x : G) :
-    (⁅Subgroup.centralizer ({x} : Set G), Subgroup.centralizer ({x} : Set G)⁆).map
-        (MulAut.conj g).toMonoidHom =
-      ⁅Subgroup.centralizer ({g * x * g⁻¹} : Set G),
-        Subgroup.centralizer ({g * x * g⁻¹} : Set G)⁆ := by
-  rw [Subgroup.map_commutator,
-    Sec21.Item228Census3Proof.map_centralizer_singleton (MulAut.conj g) x]
-  rfl
 
 theorem fixed_on_commutator_of_conj {G : Type*} [Group G] (φ : MulAut G) (g x : G)
     (hg : φ g = g)
@@ -75,7 +63,7 @@ theorem false_of_conj_B_A {G : Type*} [Group G] {A : Subgroup G} (hA : Group.IsP
         _ ≤ _ := Subgroup.commutator_mono hAC hAC
   have hmapC : (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj h).toMonoidHom =
       Subgroup.centralizer ({h * y * h⁻¹} : Set G) :=
-    Sec21.Item228Census3Proof.map_centralizer_singleton (MulAut.conj h) y
+    map_centralizer_singleton_eq (MulAut.conj h) y
   rcases hshape with hsol | ⟨N, hNC, hNcomm, hNq, x, hxN, hxc, hx1, hx3⟩
   ·
     let e : Subgroup.centralizer ({y} : Set G) ≃* Subgroup.centralizer ({h * y * h⁻¹} : Set G) :=
@@ -86,7 +74,7 @@ theorem false_of_conj_B_A {G : Type*} [Group G] {A : Subgroup G} (hA : Group.IsP
     have hsolA : Group.IsSolvable A :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAC)
         (Subgroup.inclusion_injective hAC)
-    exact hA1 (eq_bot_of_isPerfect_of_isSolvable' hA hsolA)
+    exact hA1 (GroupTheory.eq_bot_of_isPerfect_of_isSolvable hA hsolA)
   ·
     have hcomm' : ⁅Subgroup.centralizer ({h * y * h⁻¹} : Set G),
         Subgroup.centralizer ({h * y * h⁻¹} : Set G)⁆ = A.map (MulAut.conj h).toMonoidHom := by
@@ -131,7 +119,7 @@ theorem isSolvable_centralizer_of_conj {G : Type*} [Group G] (c w : G)
     Group.IsSolvable (Subgroup.centralizer ({w} : Set G)) := by
   have hmapC : (Subgroup.centralizer ({w} : Set G)).map (MulAut.conj c).toMonoidHom =
       Subgroup.centralizer ({c * w * c⁻¹} : Set G) :=
-    Sec21.Item228Census3Proof.map_centralizer_singleton (MulAut.conj c) w
+    map_centralizer_singleton_eq (MulAut.conj c) w
   let e : Subgroup.centralizer ({w} : Set G) ≃* Subgroup.centralizer ({c * w * c⁻¹} : Set G) :=
     ((Subgroup.centralizer ({w} : Set G)).equivMapOfInjective _
       (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr hmapC)

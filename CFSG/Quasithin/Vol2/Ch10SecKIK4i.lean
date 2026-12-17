@@ -133,7 +133,7 @@ theorem fix_pair_of_perfect (hLA : Lp ≤ alternatingGroup (Fin 7)) (hperf : ⁅
     ((show (5 : ℕ) ∣ 60 by norm_num).trans h60)
   have hg' : orderOf (g : Perm (Fin 7)) = 5 := by rw [Subgroup.orderOf_coe]; exact hg
   obtain ⟨hcyc, hsupp⟩ := isCycle_of_order_five hg'
-  set O := (g : Perm (Fin 7)).support with hO
+  set O := (g : Perm (Fin 7)).supportFinset with hO
   have hc2 : (univ \ O).card = 2 := by
     rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin, hsupp]
   obtain ⟨a, b, hab, hab'⟩ := card_eq_two.1 hc2
@@ -150,7 +150,7 @@ theorem fix_pair_of_perfect (hLA : Lp ≤ alternatingGroup (Fin 7)) (hperf : ⁅
       rcases h1.1 hy with h | h
       exacts [ha h, hb h]
   have hmoved : ∀ y, y ≠ a → y ≠ b → (g : Perm (Fin 7)) y ≠ y := fun y ha hb =>
-    Perm.mem_support.1 ((hmemO y).2 ⟨ha, hb⟩)
+    Perm.mem_supportFinset_iff.1 ((hmemO y).2 ⟨ha, hb⟩)
   by_cases hfa : ∀ σ ∈ Lp, σ a = a
   · by_cases hfb : ∀ σ ∈ Lp, σ b = b
     · exact ⟨a, b, hab, fun σ hσ => ⟨hfa σ hσ, hfb σ hσ⟩⟩

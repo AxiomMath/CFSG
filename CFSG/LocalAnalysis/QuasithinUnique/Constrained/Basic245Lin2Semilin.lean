@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245NaturalLin2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -138,7 +139,7 @@ theorem centralizes_of_trivial_quot {L : Subgroup G} (hL : IsShort2 L) {F : Type
   classical
   have hUab : ∀ a ∈ blockU L, ∀ c ∈ blockU L, a * c = c * a := (C1.elemAb2_blockU hL).1
   have hT1 : ∀ l : L, l ∈ α.ker ↔ (l : G) ∈ blockQ L := fun l => by
-    rw [hαk]; exact (mem_blockQ_iff l).symm
+    rw [hαk]; exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).symm
   have hkerZ : ∀ u : blockU L, β u = 1 → (u : G) ∈ blockZ L := fun u hu => by
     have : u ∈ (blockZ L).subgroupOf (blockU L) := hβk ▸ hu
     exact this
@@ -187,7 +188,7 @@ theorem centralizes_of_trivial_quot {L : Subgroup G} (hL : IsShort2 L) {F : Type
         rw [e2, hβtriv, hequiv, hβtriv']
       rw [← e1, ← hequiv l' u, h3]
     have h4 : (α l)⁻¹ * α l' = 1 :=
-      sl2_eq_one_of_forall_smul_eq (fun w => by rw [mul_smul, key w, inv_smul_smul])
+      eq_one_of_forall_smul_vec (fun w => by rw [mul_smul, key w, inv_smul_smul])
     exact (inv_mul_eq_one.mp h4).symm
   have hcjl : ∀ (l : L) (hl' : r' * (l : G) * r'⁻¹ ∈ L) (u : blockU L),
       cj ⟨r' * (l : G) * r'⁻¹, hl'⟩ u = cj l u := by

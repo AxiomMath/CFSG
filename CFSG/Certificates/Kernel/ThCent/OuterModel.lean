@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.ThCent.OuterSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -27,17 +28,6 @@ theorem noFix_spec {CB : ℕ → ℕ} {X : ℕ} (h : noFix CB X = true) :
   · rfl
   · rw [e] at this
     exact absurd this (by decide)
-
-theorem allBelow_of {m hi : ℕ} {f : ℕ → Bool} (h : ∀ i < m, f i = true) :
-    allBelow m hi f = true := by
-  unfold allBelow
-  refine (allRec_iff _ hi).2 fun h' _ => (allRec_iff (fun l => (fun i =>
-    bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h' 6) l)) 64).2 fun l _ => ?_
-  dsimp only
-  by_cases hb : Nat.blt (Nat.add (Nat.shiftLeft h' 6) l) m = true
-  · rw [hb]
-    exact h _ (Nat.blt_eq.mp hb)
-  · rw [Bool.eq_false_iff.2 hb]
 
 section Model
 
@@ -170,7 +160,7 @@ theorem outer_class (D : DceStructData) (h : dceStructChk D = true)
       jv2_conj (Lu := Lgen D.ThB_LT D.ThB_LI D.ThB_TL D.ThB_VL D.ThB_NL) hmu rfl hLgen hLi m hA hj,
       ?_⟩
     unfold noFix
-    refine allBelow_of fun k hk => ?_
+    refine BfsKW.allBelow_ofW fun k hk => ?_
     cases e : commB (DceS.mat D.ThA_CB k) A
     · rfl
     · exfalso

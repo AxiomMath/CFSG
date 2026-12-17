@@ -20,9 +20,9 @@ theorem orth_component_false {k : Type} [Field k] [Finite k] {W : Type} [AddComm
     (hs : SmallSource X) : False := by
   classical
   have hodd : Odd (Nat.card k) := by rw [hk]; exact (hℓ.odd_of_ne_two hℓ2).pow
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent F hY
+  have hL' := LocalCores.isComponent_map_mulEquiv F hY
   have hq := OddSelector.commutator_orthogonalGroup_quasisimple hodd Q hQ h5
-  have hrange := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hL' hq
+  have hrange := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hL' hq
   obtain ⟨τ, hτ⟩ := OddSelector.exists_sp_four_hom hodd Q hQ h5
   have : Group.IsPerfect (StatedSp 2 k) := OddSelector.isPerfect_statedSp le_rfl hodd
   have hτr : ∀ x, τ x ∈ Y.map F.toMonoidHom := fun x => by
@@ -81,6 +81,6 @@ theorem false_of_sl_two {k : Type} [Field k] [Finite k] {ℓ j : ℕ} (hℓ : �
   rcases hs with ⟨-, -, -, -, -, -, -, hodd⟩ | ⟨-, hodd⟩ | h
   · exact (Nat.not_even_iff_odd.mpr hodd) hZeven
   · exact (Nat.not_even_iff_odd.mpr hodd) hZeven
-  · exact h34 (statedClassicalModel_of_lieModel_psl h)
+  · exact h34 (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL h)
 
 end CFSG.ComponentClassification.OddClassSelector

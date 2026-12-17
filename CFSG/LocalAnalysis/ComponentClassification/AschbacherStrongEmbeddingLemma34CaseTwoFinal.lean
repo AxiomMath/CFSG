@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34CaseTwoInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -123,7 +125,7 @@ theorem eq_one_or_eq_z_of_card (hI2 : Nat.card (A₁ ⊓ A₂ : Subgroup G) = 2)
     (hb : b ∈ A₁ ⊓ A₂) : b = 1 ∨ b = z := by
   by_contra hcon
   rw [not_or] at hcon
-  have := three_le_card_of_mem c.inf_mem hb c.ne_one hcon.1 (Ne.symm hcon.2)
+  have := card_ge_three c.inf_mem hb c.ne_one hcon.1 (Ne.symm hcon.2)
   omega
 
 theorem twist_z : twist t z = 1 := by

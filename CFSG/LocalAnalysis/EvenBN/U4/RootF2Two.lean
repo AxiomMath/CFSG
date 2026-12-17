@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootF2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -8,8 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup mem_normalizer_inf
-  card_sup_mul_card_inf_eq)
 
 section Model
 
@@ -70,7 +70,7 @@ theorem R1G_conj_mem_I2r1 (_hS : Setting h L η t Q T) {i : G} (hi : i ∈ miyam
   have key := miyamotoPull_map_conj h L η (miyamotoI2 h) ⟨miyamotoR1 K, miyamotoR1_mem_gramSU h⟩
   have e : miyamotoI2r1G h L η = (miyamotoI2G h L η).map
       (MulAut.conj (miyamotoR1G h L η)⁻¹).toMonoidHom := key
-  rw [e, mem_map_conj_inv_iff]
+  rw [e, mem_conjMap]
   rwa [show miyamotoR1G h L η * ((miyamotoR1G h L η)⁻¹ * i * miyamotoR1G h L η) *
     (miyamotoR1G h L η)⁻¹ = i by group]
 
@@ -172,7 +172,7 @@ theorem F2_inf_F1 (hS : Setting h L η t Q T) :
   refine le_antisymm (fun x hx => ?_) (le_inf (hS.F2_eq ▸ le_sup_left) hS.F_le_F1)
   obtain ⟨hxF2, hxF1⟩ := mem_inf.1 hx
   rw [hS.F2_eq] at hxF2
-  obtain ⟨φ, hφ, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer'
+  obtain ⟨φ, hφ, w, hw, rfl⟩ := exists_mul_of_sup
     (inf_le_left.trans hS.RG_le_normalizer_F) hxF2
   have hwF1 : w ∈ miyamotoF1G h L η t := by
     have := mul_mem (inv_mem (hS.F_le_F1 hφ)) hxF1

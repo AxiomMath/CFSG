@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpField
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -69,7 +70,7 @@ theorem involutionCriterion_spFieldAut {f : ℕ} (hr : 3 ≤ r) (hf : 2 ≤ f) (
   change spInner r K (subfieldSpHom r (descentField σ) g) * β =
     β * spInner r K (subfieldSpHom r (descentField σ) g)
   rw [spInner_eq_conj]
-  exact conj_mul_eq_mul_conj_of_apply_eq (hβ _ ⟨g, rfl⟩)
+  exact mulAut_conj_commute_of_fixed (hβ _ ⟨g, rfl⟩)
 
 theorem involutionCriterion_sp_of_not_mem_inner {f : ℕ} (hr : 3 ≤ r) (hK : Nat.card K = 2 ^ f)
     {a : MulAut (StatedProj (StatedSp r K))} (ha : a * a = 1)

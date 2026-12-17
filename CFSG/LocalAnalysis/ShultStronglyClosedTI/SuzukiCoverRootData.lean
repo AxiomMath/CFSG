@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public noncomputable section
 
@@ -206,13 +207,6 @@ theorem suzukiCoverRoot_layers_elementary (hm : 0 < m) :
     exact congrArg Multiplicative.ofAdd (CharTwo.add_self_eq_zero (e x).toAdd)
   exact ⟨elementary (suzukiCoverDerivedEquiv m hm), elementary (suzukiCoverAbelianEquiv m hm)⟩
 
-theorem suzukiCover_native_card (hm : 0 < m) :
-    Nat.card G = ((2 ^ (2 * m + 1)) ^ 2 + 1) *
-      (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
-  rcases huppert_blackburn_XI_3_3 m hm (suzukiCoverTits m) (suzukiCoverTits_apply m) with
-    ⟨_, _, _, _, _, _, hcard, _⟩
-  exact hcard
-
 theorem suzukiCoverRoot_index_odd (hm : 0 < m) :
     Odd (suzukiCoverRoot m).index := by
   let q := 2 ^ (2 * m + 1)
@@ -221,7 +215,7 @@ theorem suzukiCoverRoot_index_odd (hm : 0 < m) :
     exact even_two.pow_of_ne_zero (by omega)
   have hindex : (suzukiCoverRoot m).index = (q ^ 2 + 1) * (q - 1) := by
     have h := (suzukiCoverRoot m).card_mul_index
-    rw [(suzukiCoverRoot_structure m hm).2.1, suzukiCover_native_card m hm] at h
+    rw [(suzukiCoverRoot_structure m hm).2.1, BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula m hm] at h
     apply Nat.eq_of_mul_eq_mul_left (pow_pos hqpos 2)
     simpa only [q, mul_assoc, mul_left_comm, mul_comm] using h
   rw [hindex]

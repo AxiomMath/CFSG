@@ -7,29 +7,13 @@ import CFSG.Certificates.Kernel.Fi22LH.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Array.Set
+import CFSG.Init.GetElem
 
 namespace CFSG.KC.Fi23P
 
 open CFSG.KS.Raw.Orb CFSG.KS.Fi22LH CFSG.Sporadic.Th.Native CFSG.Monster.Existence.Fi23Sp8.Native
-
-theorem osGetSet {xs : Array Nat} {i j : Nat} (_hi : i < xs.size) (hj : j < xs.size) (v : Nat) :
-    (xs.set! i v)[j]! = if i = j then v else xs[j]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by rw [Array.size_setIfInBounds]; exact hj)]
-  by_cases e : i = j
-  · subst e
-    rw [ite_eq_left rfl, Array.getElem_setIfInBounds_self]
-  · rw [ite_eq_right e, Array.getElem_setIfInBounds_ne hj e, getElem!_pos xs j hj]
-
-theorem osSizeSet (xs : Array Nat) (i v : Nat) : (xs.set! i v).size = xs.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
-theorem osGetPushLt (xs : Array Nat) (x : Nat) {i : Nat} (h : i < xs.size) :
-    (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem osGetPushEq (xs : Array Nat) (x : Nat) : (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
 
 theorem osGetReplicate {z v : Nat} (hz : z < 31671) : (Array.replicate 31671 v)[z]! = v := by
   rw [getElem!_pos _ z (by rw [Array.size_replicate]; exact hz), Array.getElem_replicate]
@@ -65,12 +49,6 @@ theorem osListLoop {β : Type} (J : Nat → β → Prop) (f : Nat → β → Id 
 theorem osBindEx {β : Type} (P : β → Prop) (x : Id β)
     (g : β → Id (Array Nat × Array Nat × Array Nat)) (hx : P x) :
     ∃ s, (x >>= g).run = (g s).run ∧ P s := ⟨x, rfl, hx⟩
-
-theorem osLStepYield {β : Type} {I Q : β → Prop} {x : β} (h : I x) :
-    LStep I Q (pure (ForInStep.yield x) : Id (ForInStep β)) := h
-
-theorem osLStepDone {β : Type} {I Q : β → Prop} {x : β} (h : Q x) :
-    LStep I Q (pure (ForInStep.done x) : Id (ForInStep β)) := h
 
 def ArrOK (lab par gen : Nat → Nat) (D : Nat → Prop) (la pa ga : Array Nat) : Prop :=
   la.size = 31671 ∧ pa.size = 31671 ∧ ga.size = 31671 ∧ ∀ z < 31671,
@@ -252,11 +230,11 @@ theorem orbSearch_eq {I : Array Table} {T : Nat → Nat → Nat}
       refine ⟨m + 1, by omega, ⟨?_, ?_, ?_, fun z hz => ?_⟩, ⟨?_, fun j hj => ?_⟩, by omega,
         by omega, fun P h1 h2 => ?_⟩
       · dsimp only
-        rw [osSizeSet, hs1]
+        rw [size_set!', hs1]
       · dsimp only
-        rw [osSizeSet, hs2]
+        rw [size_set!', hs2]
       · dsimp only
-        rw [osSizeSet, hs3]
+        rw [size_set!', hs3]
       · dsimp only
         rw [osGetSet (by rw [hs1]; exact hyn) (by rw [hs1]; exact hz),
           osGetSet (by rw [hs2]; exact hyn) (by rw [hs2]; exact hz),
@@ -287,9 +265,9 @@ theorem orbSearch_eq {I : Array Table} {T : Nat → Nat → Nat}
         rw [Array.size_push, hq1]
       · dsimp only
         rcases Nat.lt_or_ge j m with hj' | hj'
-        · rw [osGetPushLt _ _ (by rw [hq1]; exact hj'), hq2 j hj']
+        · rw [get_push _ _ (by rw [hq1]; exact hj'), hq2 j hj']
         · have ej : j = q.size := by omega
-          rw [ej, osGetPushEq, hq1, ← hpy, fy2]
+          rw [ej, Co2R3.Snd.getPushEq, hq1, ← hpy, fy2]
       · have hPn : P < 31671 :=
           lt_of_lt_of_le h2 (by have := offLe (c + 1) 3 (by omega) le_rfl; omega)
         constructor
@@ -386,7 +364,7 @@ theorem orbSearch_eq {I : Array Table} {T : Nat → Nat → Nat}
           rw [hp, forIn_yield _ (fun k s => kStep I c' (pts (off c' + hq)) s k) (fun a b => by
             dsimp only [kStep]
             split <;> rfl)]
-          refine osLStepYield ?_
+          refine Co2R3.Snd.lstep_yield ?_
           dsimp only
           refine ⟨rfl, ?_⟩
           have i0 :
@@ -414,7 +392,7 @@ theorem orbSearch_eq {I : Array Table} {T : Nat → Nat → Nat}
           simp only [Prod.mk.eta, gIdx, List.foldl_cons, List.foldl_nil]
           exact j10
         · rw [ite_eq_right hlt]
-          refine osLStepDone ?_
+          refine Co2R3.Snd.lstep_done ?_
           dsimp only
           have e : hq = m := by omega
           subst e
@@ -433,7 +411,7 @@ theorem orbSearch_eq {I : Array Table} {T : Nat → Nat → Nat}
         refine ⟨rfl, 1, by omega, ⟨?_, ?_, ?_, fun z hz => ?_⟩, ⟨rfl, fun j hj => ?_⟩, le_rfl,
           by omega, fun P h1 h2 => ?_⟩
         · dsimp only
-          rw [osSizeSet, hA.1]
+          rw [size_set!', hA.1]
         · exact hA.2.1
         · exact hA.2.2.1
         · dsimp only

@@ -101,3 +101,34 @@ structure EndgameHyp (X : Type) [Group X] [Finite X] (A R N H : Subgroup X) (t :
 end Endgame
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {A : Subgroup X}
+
+omit [Finite X] in
+public theorem endgC_sq_conj (hO : EndOmegaHyp A) {g y : X} (hy : y ∈ conjSubgroup g A) :
+    y * y = 1 := by
+  have h1 : g⁻¹ * y * g ∈ A := mem_conjSubgroup.1 hy
+  have h2 : (g⁻¹ * y * g) * (g⁻¹ * y * g) = 1 := hO.sq _ h1
+  calc y * y = g * ((g⁻¹ * y * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
+    _ = 1 := by rw [h2]; group
+
+end CFSG.RankThree.GF2n.Stroth80
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {A : Subgroup X}
+
+omit [Finite X] in
+public theorem endgD_gen_le {g : X} (hg : InOmegaA A g) : conjSubgroup g A ≤ EgenX A := by
+  unfold EgenX
+  exact le_iSup₂_of_le g hg le_rfl
+
+end CFSG.RankThree.GF2n.Stroth80

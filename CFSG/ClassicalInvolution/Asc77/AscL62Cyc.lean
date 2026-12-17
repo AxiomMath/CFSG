@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Pair
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,16 +60,6 @@ theorem exists_orderOf_four_of_cyclic {A : Subgroup G} (hA : IsCyclic ↥A) (hA2
     rw [this]
   exact ⟨((g ^ 2 ^ (m - 2) : ↥A) : G), (g ^ 2 ^ (m - 2)).2, by rw [Subgroup.orderOf_coe, hord]⟩
 
-theorem zpowers_eq_of_cyclic_of_orderOf_eq {C : Subgroup G} (hC : IsCyclic ↥C) {x y : G}
-    (hx : x ∈ C) (hy : y ∈ C) (h : orderOf x = orderOf y) :
-    Subgroup.zpowers x = Subgroup.zpowers y := by
-  have key : Subgroup.zpowers (⟨x, hx⟩ : ↥C) = Subgroup.zpowers (⟨y, hy⟩ : ↥C) := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers,
-      Subgroup.orderOf_mk, Subgroup.orderOf_mk]
-    exact h
-  have hmap := congrArg (Subgroup.map C.subtype) key
-  rwa [MonoidHom.map_zpowers, MonoidHom.map_zpowers] at hmap
-
 theorem zpowers_eq_of_commute_of_orderOf_eq {R : Subgroup G} (hR : IsQuatSub R) {z : G}
     (hz : IsUniqueInvolution R z) {g g' : G} (hg : g ∈ R) (hg' : g' ∈ R) (hc : g * g' = g' * g)
     {k : ℕ} (hk : 2 ≤ k) (hgo : orderOf g = 2 ^ k) (hgo' : orderOf g' = 2 ^ k) :
@@ -79,7 +70,7 @@ theorem zpowers_eq_of_commute_of_orderOf_eq {R : Subgroup G} (hR : IsQuatSub R) 
       calc 4 < 8 := by norm_num
         _ = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk3
-    exact zpowers_eq_of_cyclic_of_orderOf_eq hCc (hCmem g hg (by rw [hgo]; exact h4))
+    exact zpowers_eq_of_cyclic hCc (hCmem g hg (by rw [hgo]; exact h4))
       (hCmem g' hg' (by rw [hgo']; exact h4)) (by rw [hgo, hgo'])
   · have hk2 : k = 2 := by omega
     subst hk2
@@ -99,7 +90,7 @@ theorem zpowers_eq_of_commute_of_orderOf_eq {R : Subgroup G} (hR : IsQuatSub R) 
       rw [hgo4'] at this
       omega
     by_cases hgC : g ∈ C <;> by_cases hg'C : g' ∈ C
-    · exact zpowers_eq_of_cyclic_of_orderOf_eq hCc hgC hg'C (by rw [hgo4, hgo4'])
+    · exact zpowers_eq_of_cyclic hCc hgC hg'C (by rw [hgo4, hgo4'])
     · exfalso
       have h1 := conj_eq_inv_of_not_mem hR hz hCR hCc hCcard hg' hg'C hgC
       have h2 : g' * g * g'⁻¹ = g := by rw [← hc]; group

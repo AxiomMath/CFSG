@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofXAutQuot
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofXAutCore
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -206,22 +209,6 @@ theorem XData.vcolHom_injective (hF : Fintype.card F = 2 ^ n) (hX : XData d X) :
   rw [XData.vec_vcol] at this
   simpa using this.1
 
-theorem two_pow_mod_five_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 5 = 2 ∨ 2 ^ n % 5 = 3 := by
-  obtain ⟨m, rfl⟩ := hn
-  induction m with
-  | zero => left; norm_num
-  | succ m ih =>
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
-theorem two_pow_sq_mod_five_of_odd {n : ℕ} (hn : Odd n) : (2 ^ n) ^ 2 % 5 = 4 := by
-  obtain ⟨m, rfl⟩ := hn
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add, mul_pow, Nat.mul_mod, ih]
-    norm_num
-
 @[expose] noncomputable def XData.cw (hX : XData d X) :
     Subgroup (quotZ (CFSG.Open.pCoreOf 2 X)) where
   carrier := {w | ∀ (p : G) (hp : p ∈ X), d.α ⟨p, hX.le_K hp⟩ ∈ LinearFlag.unitriangular 3 F →
@@ -234,7 +221,7 @@ omit [Fintype F] [CharP F 2] in
 theorem normalizer_le_normalizer_zQ :
     Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) ≤ Subgroup.normalizer (zQ X : Set G) := by
   intro g hg
-  apply Sec20.mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rintro _ ⟨z, ⟨hzQ, hz⟩, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   refine ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hzQ, Subgroup.mem_centralizer_iff.mpr ?_⟩
@@ -413,7 +400,7 @@ theorem XData.mem_normalizer_of_five (hF : Fintype.card F = 2 ^ n) (hn : Odd n)
       (∀ (s : Fˣ), ∀ w ∈ R, conjW Q (hXN (htorX s)) w ∈ R) →
       Nat.card R = 1 ∨ Nat.card R = 2 ^ n ∨ Nat.card R = (2 ^ n) ^ 2 := by
     intro R hRcw hRtor
-    have hsplit := Sec20.card_eq_card_map_mul_inf_ker θ R
+    have hsplit := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker θ R
     have himg : Nat.card (R.map θ) = 1 ∨ Nat.card (R.map θ) = 2 ^ n := by
       by_cases hbot : R.map θ = ⊥
       · left
@@ -515,8 +502,8 @@ theorem XData.mem_normalizer_of_five (hF : Fintype.card F = 2 ^ n) (hn : Odd n)
         right_inv := fun _ => rfl }
     rw [he] at h
     exact h
-  have h5 := two_pow_mod_five_of_odd hn
-  have h25 := two_pow_sq_mod_five_of_odd hn
+  have h5 := two_pow_odd_mod_five hn
+  have h25 := sq_two_pow_mod_five hn
   have hFixeq : Fix = hX.cw := by
     refine Subgroup.eq_of_le_of_card_ge hFixcw (le_of_eq ?_)
     unfold Nat.ModEq at hmod
@@ -565,7 +552,7 @@ theorem XData.mem_normalizer_of_five (hF : Fintype.card F = 2 ^ n) (hn : Odd n)
     exact hX.zQ_le hF this
   have hXR' : X ≤ Subgroup.normalizer (R' : Set G) := by
     intro x hx
-    apply Sec20.mem_normalizer_of_map_conj_le
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rintro _ ⟨r, ⟨⟨v, hv, rfl⟩, hrV⟩, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have hx' : y⁻¹ * x * y ∈ X := by
@@ -583,7 +570,7 @@ theorem XData.mem_normalizer_of_five (hF : Fintype.card F = 2 ^ n) (hn : Odd n)
         _ ≤ _ := inf_le_left
     have hcard' : Nat.card (V.map (MulAut.conj y).toMonoidHom) ≤ Nat.card V := by
       rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-    exact Sec20.mem_normalizer_of_map_conj_le (Subgroup.eq_of_le_of_card_ge hle hcard').ge
+    exact Sec21.Item2113Proof.mem_normalizer_of_map_le (Subgroup.eq_of_le_of_card_ge hle hcard').ge
 
 theorem XData.card_zQ (hF : Fintype.card F = 2 ^ n) (hX : XData d X) :
     Nat.card (zQ X) = Fintype.card F := by
@@ -615,7 +602,7 @@ theorem XData.card_pCoreOf (hF : Fintype.card F = 2 ^ n) (hX : XData d X) :
   set Q := CFSG.Open.pCoreOf 2 X with hQ
   set φ : ↥Q →* SpecialLinearGroup (Fin 3) F := d.α.comp (Subgroup.inclusion hX.pCoreOf_le_K)
     with hφ
-  have h := Sec20.card_eq_card_map_mul_inf_ker φ ⊤
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker φ ⊤
   have himg : (⊤ : Subgroup ↥Q).map φ = urad F := by
     apply le_antisymm
     · rintro _ ⟨q, -, rfl⟩
@@ -829,7 +816,7 @@ theorem XData.mem_normalizer_of_seven (hF : Fintype.card F = 2 ^ 1) (hX : XData 
   have hFixeq : Fix = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
     rw [hFixtop, hcardW]
-  apply Sec20.mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rintro _ ⟨v, hv, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   have hfix : conjW Q hyQ ((⟨v, hVQ hv⟩ : ↥Q) : quotZ Q) = ((⟨v, hVQ hv⟩ : ↥Q) : quotZ Q) := by

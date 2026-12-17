@@ -41,7 +41,7 @@ theorem fixSub_component {α : G} {J : Subgroup G} (hJN : J ≤ N)
   · have iso : ↥(J.subgroupOf (centralizer ({α} : Set G))) ≃* ↥(J'.subgroupOf (fixSub (Φ α))) :=
       (Subgroup.subgroupOfEquivOfLe hJα).trans (((Subgroup.subgroupOfEquivOfLe hJN).symm.trans
         (e.subgroupMap (J.subgroupOf N))).trans (Subgroup.subgroupOfEquivOfLe hle).symm)
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv iso hJ.1
+    exact LocalCores.isQuasisimple_of_mulEquiv iso hJ.1
   · have hmemC : ∀ y : ↥(fixSub (Φ α)),
         ((e.symm (y : X) : ↥N) : G) ∈ centralizer ({α} : Set G) := by
       intro y
@@ -82,7 +82,7 @@ theorem lieModel_map {J : Subgroup G} (hJN : J ≤ N) {t : StatedLieTag} {n p f 
       center ↥((J.subgroupOf N).map e.toMonoidHom)) t n p f := by
   let iso : ↥J ≃* ↥((J.subgroupOf N).map e.toMonoidHom) :=
     (Subgroup.subgroupOfEquivOfLe hJN).symm.trans (e.subgroupMap (J.subgroupOf N))
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr (center ↥J) (center _) iso (Subgroup.map_center_eq iso)) hJ
 
 end Transport
@@ -97,7 +97,7 @@ theorem outer_L4 (hI : OuterInvCentL4) (hcfg : OuterL2Config G N p f α J) (hp :
   have hcfg' := hcfg
   obtain ⟨hNn, hC, -, hα2, -, hJα, hJc, hJ, hstd⟩ := hcfg
   have : N.Normal := hNn
-  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+  obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   let : Fintype F := Fintype.ofFinite F
   have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
   set e : ↥N ≃* projectiveSL 4 F :=
@@ -134,7 +134,7 @@ theorem outer_U4 (hI : OuterInvCentU4) (hcfg : OuterL2Config G N p f α J) (hp :
   have hcfg' := hcfg
   obtain ⟨hNn, hC, -, hα2, -, hJα, hJc, hJ, hstd⟩ := hcfg
   have : N.Normal := hNn
-  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+  obtain ⟨-, K, _, _, hK, ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   by_cases hd : AZ.actE eU α ∈ InnU p f K h
   · obtain ⟨A, hA⟩ := hd
@@ -170,7 +170,7 @@ theorem outer_O8 (hI : OuterInvCentO8) (hcfg : OuterL2Config G N p f α J) (hp :
   obtain ⟨hNn, hC, -, hα2, hαN, hJα, hJc, hJ, -⟩ := hcfg
   have : N.Normal := hNn
   obtain ⟨-, K, _, _, hK, b, c, hbc, ⟨eO⟩⟩ :=
-    statedClassicalModel_of_lieModel_ne_zero (by norm_num) hO
+    Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hO
   let : Fintype K := Fintype.ofFinite K
   have hKq : Fintype.card K = p ^ e := by rw [Fintype.card_eq_nat_card, hK]
   have he1 : 1 ≤ e := by omega

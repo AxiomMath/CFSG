@@ -60,7 +60,7 @@ theorem IsClassicalMemberU.ofQ3 (h : Q3.IsClassicalMember3 L z) :
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨e⟩ := h.nonempty_equiv
     obtain ⟨e'⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three
-      (F := GaloisField 3 1) (by rw [natCard_galoisField_eq (by norm_num)]; norm_num)
+      (F := GaloisField 3 1) (by rw [ComponentClassification.TBLit.L34P.card_galoisField (by norm_num)]; norm_num)
     exact ⟨this, ⟨e.trans e'.symm⟩⟩
   perfect hns := absurd (show (3 : ℕ) ^ 1 = 3 by norm_num) hns
 
@@ -134,7 +134,7 @@ theorem exists_memberU_of_witness {J : Subgroup Y} (hz : orderOf z = 2) (hzJ : z
           (QuotientGroup.mk'_surjective _)
       exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
     have h3 := natCard_eq_three_of_isSolvable_sl2 hodd hs
-    rw [natCard_galoisField_eq hn] at h3
+    rw [ComponentClassification.TBLit.L34P.card_galoisField hn] at h3
     exact hns h3
   · refine ⟨.twoA7, ⟨trivial, hz, hzJ, hJ, ⟨hqs, hcard, ⟨ψ⟩⟩, fun _ => hperf ?_⟩⟩
     intro hsolv

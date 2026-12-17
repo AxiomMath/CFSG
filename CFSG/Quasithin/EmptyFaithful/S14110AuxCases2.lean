@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxSwap
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxDiag
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxWreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,27 +17,10 @@ open CFSG.Open CFSG.LieType.BorelTits Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem le_normalizer_of_comm {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ normalizer (B : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    have : a * b * a⁻¹ = b := by rw [h a ha b hb]; group
-    rwa [this]
-  · intro hu
-    have h2 : a * (a * b * a⁻¹) = a * b := by
-      calc a * (a * b * a⁻¹) = (a * b * a⁻¹) * a := h a ha _ hu
-        _ = a * b := by group
-    have h3 : a * b * a⁻¹ = b := mul_left_cancel h2
-    rwa [h3] at hu
-
-omit [Finite G] in
 theorem sq_eq_one_sup {A B : Subgroup G} (hA : ∀ a ∈ A, a ^ 2 = 1) (hB : ∀ b ∈ B, b ^ 2 = 1)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : ∀ u ∈ A ⊔ B, u ^ 2 = 1 := by
   intro u hu
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A B (le_normalizer_of_comm hAB)] at hu
+  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A B (CFSG.q_normalizes_of_comm hAB)] at hu
   obtain ⟨a, ha, b, hb, rfl⟩ := hu
   have h1 := hA a ha
   have h2 := hB b hb
@@ -102,7 +89,7 @@ theorem odd_mem_sup_centralizer (h : TwoConj M X Y) (hX : A4Data X W c) (hY : A4
   obtain ⟨x, hx, hxc⟩ := hX.exists_mem_mul_centralizer_of_odd hgX hord
     (by rw [hgn]; exact one_mem _)
   set k₁ : G := x⁻¹ * g with hk₁
-  have hxY : x ∈ normalizer (Y : Set G) := le_normalizer_of_comm hXY hx
+  have hxY : x ∈ normalizer (Y : Set G) := CFSG.q_normalizes_of_comm hXY hx
   have hk₁Y : k₁ ∈ normalizer (Y : Set G) := Subgroup.mul_mem _ (inv_mem hxY) hgY
   have hconj1 : ∀ v ∈ Y, k₁ * v * k₁⁻¹ = g * v * g⁻¹ := by
     intro v hv
@@ -209,13 +196,13 @@ theorem nonempty_mulEquiv_wreath_of_two_conj {T M X W R Y W' : Subgroup G} {c c'
     intro a ha b hb
     have h1 : a * b * a⁻¹ * b⁻¹ ∈ centralizer (X : Set G) :=
       Subgroup.mul_mem _
-        (conj_mem_centralizer (M := normalizer (X : Set G)) le_rfl (hM₁N a ha) hb.2)
+        (conj_mem_centralizer_of_le (M := normalizer (X : Set G)) le_rfl (hM₁N a ha) hb.2)
         (inv_mem hb.2)
     have h2 : a * b * a⁻¹ * b⁻¹ ∈ centralizer (Y : Set G) := by
       have : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
       rw [this]
       exact Subgroup.mul_mem _ ha.2
-        (conj_mem_centralizer (M := normalizer (Y : Set G)) le_rfl (hM₂nY b hb) (inv_mem ha.2))
+        (conj_mem_centralizer_of_le (M := normalizer (Y : Set G)) le_rfl (hM₂nY b hb) (inv_mem ha.2))
     have h3 : a * b * a⁻¹ * b⁻¹ = 1 :=
       hK0 _ (M.mul_mem (M.mul_mem (M.mul_mem ha.1 hb.1) (M.inv_mem ha.1)) (M.inv_mem hb.1)) h1 h2
     calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
@@ -234,8 +221,8 @@ theorem nonempty_mulEquiv_wreath_of_two_conj {T M X W R Y W' : Subgroup G} {c c'
       have h2 : t * (t⁻¹ * b * t) * t⁻¹ ∈ cj t X := conj_mem_cj h1
       rw [hts1, show t * (t⁻¹ * b * t) * t⁻¹ = b by group] at h2
       exact h2
-    have hJM : ∀ a ∈ thompsonJ R, a ∈ M := fun a ha => hTM (hRT (thompsonJ_le_self R ha))
-    have hJX := le_normalizer_of_commutator_eq hJ
+    have hJM : ∀ a ∈ thompsonJ R, a ∈ M := fun a ha => hTM (hRT (S152Fin.thompsonJ_le_left R ha))
+    have hJX := le_normalizer_of_commutator_eq1521 hJ
     have hJY : thompsonJ R ≤ normalizer (Y : Set G) := fun a ha =>
       (hTC.mem_normalizer_Y_iff (hJM a ha)).2 (hJX ha)
     refine false_of_diagonal hX hY hXY (hWQ.trans hQR) (hW'Q.trans hQR) hJX hJY ?_ ?_ hJ
@@ -404,7 +391,7 @@ theorem case_nonnormal {T Mc M X W R : Subgroup G} {c : G} (h : quasithinQTFE14C
   have hUel := sq_eq_one_sup hX.sq_eq_one hY.sq_eq_one hWW'
   have hUn := hTC.le_normalizer_W_sup hX hY
   set K : Subgroup G := M ⊓ centralizer ((X ⊔ Y : Subgroup G) : Set G) with hK
-  have hKn : M ≤ normalizer (K : Set G) := le_normalizer_inf_centralizer hX₀n
+  have hKn : M ≤ normalizer (K : Set G) := normalizer_inf_centralizer hX₀n
   have hX₀nK : X ⊔ Y ≤ normalizer (K : Set G) := hX₀M.trans hKn
   have hNM : K ⊔ (X ⊔ Y) ≤ M := sup_le inf_le_left hX₀M
   have hMN : M ≤ normalizer ((K ⊔ (X ⊔ Y) : Subgroup G) : Set G) := fun m hm =>

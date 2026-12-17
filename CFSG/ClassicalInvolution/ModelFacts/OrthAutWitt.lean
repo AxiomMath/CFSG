@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -145,19 +146,13 @@ section Correction
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
   [Invertible (2 : F)] [FiniteDimensional F V]
 
-omit [Invertible (2 : F)] [FiniteDimensional F V] in
-theorem isRefl_polarBilin (Q : QuadraticForm F V) : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rw [polar_comm]
-  exact h
-
 omit [Invertible (2 : F)] in
 theorem mem_of_fixes_orthogonal (hQ : (polarBilin Q).Nondegenerate)
     {g : V ≃ₗ[F] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (P : Submodule F V)
     (hfix : ∀ x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) P, g x = x) :
     ∀ y ∈ P, g y ∈ P := by
   intro y hy
-  rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q) P,
+  rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ (polarBilin_isRefl Q) P,
     LinearMap.BilinForm.mem_orthogonal_iff]
   intro x hx
   have hx' : ∀ n ∈ P, polar Q n x = 0 := fun n hn => by

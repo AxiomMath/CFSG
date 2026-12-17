@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalInvolutionOddCore
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Stmt
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.P911
 
 open Subgroup CFSG CFSG.GH74 CFSG.Blueprint CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open Equiv
-
-theorem congr_conj {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z) (g : Y) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem no911_alt {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
     (e : Y ≃* alternatingGroup (Fin n)) : No911 Y := by
@@ -25,7 +21,7 @@ theorem no911_alt {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 5 ≤ n) (hn6 
   have hφconj : ∀ g : Y, φ (MulAut.conj g) = ((e g : alternatingGroup (Fin n)) : Perm (Fin n)) := by
     intro g
     show c.symm (MulAut.congr e (MulAut.conj g)) = _
-    rw [congr_conj, MulEquiv.symm_apply_eq]
+    rw [congr_conj', MulEquiv.symm_apply_eq]
     ext x
     simp [c, MulAut.conjNormal_apply, MulAut.conj_apply]
   let H' : Subgroup (Perm (Fin n)) := (hbar Y V z).map φ.toMonoidHom
@@ -71,7 +67,7 @@ theorem no911_alt {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 5 ≤ n) (hn6 
     refine (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hO'C).toEquiv).trans ?_
     exact Nat.card_congr (Subgroup.equivMapOfInjective O φ.toMonoidHom φ.injective).toEquiv.symm
   have hle : O'.subgroupOf C' ≤ CFSG.oddCore ↥C' :=
-    CFSG.ABGLocalTools.le_oddCore_of_normal hnorm (hcardO' ▸ hOodd)
+    ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnorm (hcardO' ▸ hOodd)
   have hcore := ComponentClassification.SymmetricLocal.involution_permutation_centralizer_odd_core
     hAH hz'2
   have hle3 : Nat.card ↥(O'.subgroupOf C') ≤ 3 := by

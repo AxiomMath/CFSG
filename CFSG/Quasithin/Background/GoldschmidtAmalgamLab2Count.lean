@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,14 +51,6 @@ theorem twist_prod {G : Type*} [CommGroup G] {ι : Type*} [Fintype ι] (τ : G �
   rw [h2, hprod, map_one, one_mul] at h1
   exact h1.symm
 
-theorem eq_of_mul_eq_one' {G : Type*} [CommGroup G] (hsq : ∀ x : G, x * x = 1) {a b : G}
-    (h : a * b = 1) : a = b := by
-  have h1 : b = a⁻¹ := (eq_inv_of_mul_eq_one_right h)
-  have h2 : a⁻¹ = a := by
-    have := hsq a
-    exact (inv_eq_of_mul_eq_one_right this)
-  rw [h1, h2]
-
 theorem aux_ne {G : Type*} [CommGroup G] (hsq : ∀ x : G, x * x = 1) {c u w : G}
     (hc : c ≠ 1) (hcu : c ≠ u) (hw : w = 1 ∨ w = u) (b : Bool) (h : c * cond b w 1 = 1) :
     False := by
@@ -65,7 +58,7 @@ theorem aux_ne {G : Type*} [CommGroup G] (hsq : ∀ x : G, x * x = 1) {c u w : G
   · exact hc h
   · exact hc h
   · exact hc h
-  · exact hcu (eq_of_mul_eq_one' hsq h)
+  · exact hcu (eq_of_mul_eq_one_of_sq hsq h)
 
 theorem card_ge_32 {G : Type*} [CommGroup G] [Finite G] (hsq : ∀ x : G, x * x = 1)
     (c₀ c₁ c₂ d₀ d₁ d₂ : G) (h0 : c₀ ≠ 1) (h1 : c₁ ≠ 1) (h2 : c₂ ≠ 1)
@@ -130,10 +123,10 @@ theorem indep_three {G : Type*} [CommGroup G] (hsq : ∀ x : G, x * x = 1) {c₀
   cases b₀ <;> cases b₁ <;> cases b₂ <;> simp at h ⊢
   · exact h2 h
   · exact h1 h
-  · exact h12 (eq_of_mul_eq_one' hsq h)
+  · exact h12 (eq_of_mul_eq_one_of_sq hsq h)
   · exact h0 h
-  · exact h02 (eq_of_mul_eq_one' hsq h)
-  · exact h01 (eq_of_mul_eq_one' hsq h)
+  · exact h02 (eq_of_mul_eq_one_of_sq hsq h)
+  · exact h01 (eq_of_mul_eq_one_of_sq hsq h)
   · exact hε h
 
 theorem card_ge_64 {G : Type*} [CommGroup G] [Finite G] (hsq : ∀ x : G, x * x = 1)

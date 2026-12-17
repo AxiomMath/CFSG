@@ -171,10 +171,10 @@ private theorem exists_fiveForm_eq_of_orth_sup {k : ℕ} {ε : Bool} (hk : 4 ≤
       have h2 : fiveForm k ε (a • r + b • r₂) r₂ = 0 := by
         rw [hx12]
         exact hxorth r₂ (Submodule.mem_sup_right (Submodule.mem_span_singleton_self r₂))
-      rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, hQr, hr₂r, mul_zero,
+      rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, hQr, hr₂r, mul_zero,
         zero_add] at h1
       have hb0 : b = 0 := (mul_eq_zero.mp h1).resolve_right hw'r
-      rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left, fiveForm_comm k ε r r₂,
+      rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left, fiveForm_comm k ε r r₂,
         hr₂r, hr₂Q, mul_zero, add_zero] at h2
       have ha0 : a = 0 := (mul_eq_zero.mp h2).resolve_right hw'r
       rw [← hx12, ha0, hb0, zero_smul, zero_smul, add_zero]

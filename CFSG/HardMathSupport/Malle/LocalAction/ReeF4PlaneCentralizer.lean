@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K128.ReeShape
 public import CFSG.RankThree.PartOne.KE8F.FamBruhat
 public import CFSG.RankThree.PartOne.KE.F4Regular
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -504,7 +506,7 @@ theorem factorization_five_phi4 :
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
   have h41 : (41 : ℕ).factorization 5 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  rw [Finsupp.add_apply, h41, Nat.Prime.factorization_pow Nat.prime_five]
+  rw [add_apply, h41, Nat.Prime.factorization_pow Nat.prime_five]
   simp
 
 theorem centralizer_plane_eq_sylow (hK : Nat.card K = 2 ^ (2 * 2 + 1))
@@ -528,5 +530,26 @@ theorem centralizer_plane_eq_sylow (hK : Nat.card K = 2 ^ (2 * 2 + 1))
 end Main
 
 end Lie
+
+end CFSG.HardMathSupport.Malle.LocalAction
+
+end
+
+namespace CFSG.HardMathSupport.Malle.LocalAction
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.RankThree.PartOne.K1214
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.K128
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+public theorem sylowShape_five (hK : Nat.card K = 2 ^ (2 * 2 + 1)) :
+    SylowShape 5 2 2 (ReeTag.F4.reeGamma K 2) := by
+  have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
+  have : Finite (ReeTag.F4.reeGamma K 2) := Subtype.finite
+  have := sylowShape_ree_phi4 (K := K) (a := 2) hK Nat.prime_five (by norm_num) (by norm_num)
+  rwa [factorization_five_phi4] at this
 
 end CFSG.HardMathSupport.Malle.LocalAction

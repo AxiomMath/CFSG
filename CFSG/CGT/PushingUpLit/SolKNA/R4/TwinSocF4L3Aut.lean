@@ -18,15 +18,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-theorem pow_conj_field (A : GL (Fin 3) K) (τ : K ≃+* K) (n : ℕ) :
-    ∃ B : GL (Fin 3) K, (conjAut 3 K A * fieldAut 3 K τ) ^ n = conjAut 3 K B * fieldAut 3 K (τ ^ n) := by
-  induction n with
-  | zero => exact ⟨1, by simp⟩
-  | succ n ih =>
-    obtain ⟨B, hB⟩ := ih
-    refine ⟨B * GeneralLinearGroup.map ((τ ^ n : K ≃+* K) : K →+* K) A, ?_⟩
-    rw [pow_succ, hB, conjAut_mul_fieldAut_mul, pow_succ]
-
 theorem pow_graph (A : GL (Fin 3) K) (τ : K ≃+* K) (n : ℕ) :
     ∃ B : GL (Fin 3) K, (conjAut 3 K A * fieldAut 3 K τ * dualAut 3 K) ^ (2 * n) =
       conjAut 3 K B * fieldAut 3 K (τ ^ (2 * n)) := by

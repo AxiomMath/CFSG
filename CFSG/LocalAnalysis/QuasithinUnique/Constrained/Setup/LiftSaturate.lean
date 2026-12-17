@@ -85,18 +85,18 @@ theorem irreducible_section_weight_equality_saturates [Finite V] {L A : Subgroup
     fun B => weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) A B
   have hmaxρ : ∀ B : Subgroup ↥A, weight ρ B ≤ weight ρ ⊤ := by
     intro B
-    rw [hwt, hwt, map_subtype_top]
+    rw [hwt, hwt, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact hmax _ (by rintro _ ⟨b, -, rfl⟩; exact b.2)
   have hstrictρ : ∀ B : Subgroup ↥A, ⊥ < B → B < ⊤ → weight ρ B < weight ρ ⊤ := by
     intro B hB1 hB2
-    rw [hwt, hwt, map_subtype_top]
+    rw [hwt, hwt, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     apply hstrict
     · refine bot_lt_iff_ne_bot.2 fun h => ?_
       rw [Subgroup.map_eq_bot_iff_of_injective B A.subtype_injective] at h
       exact (bot_lt_iff_ne_bot.1 hB1) h
     · refine lt_of_le_of_ne (by rintro _ ⟨b, -, rfl⟩; exact b.2) fun h => ?_
       have h' : B.map A.subtype = (⊤ : Subgroup ↥A).map A.subtype := by
-        rw [map_subtype_top]; exact h
+        rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]; exact h
       exact (lt_top_iff_ne_top.1 hB2) (Subgroup.map_injective A.subtype_injective h')
   have hWA : commSub ρ ⊤ I ≠ ⊥ := by
     intro h

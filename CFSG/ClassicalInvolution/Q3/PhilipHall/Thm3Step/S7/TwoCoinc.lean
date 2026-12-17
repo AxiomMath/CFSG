@@ -181,10 +181,10 @@ theorem coincTwin : CoincTwin := by
         (by rw [← hc, ← hcard]; exact hN)
     · exact absurd rfl hne
     · have h7920 : Nat.card (CompData.m11.G ⧸ Subgroup.center CompData.m11.G) = 7920 := by
-        have hZ : Subgroup.center CompData.m11.G = ⊥ := Q3W.center_m11_eq_bot
+        have hZ : Subgroup.center CompData.m11.G = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
         rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
           QuotientGroup.quotientBot).toEquiv]
-        exact card_m11_kernel
+        exact CFSG.Sporadic.Mathieu.card_M11
       rw [hcard, h7920] at hN
       norm_num at hN
   · rintro ⟨p, f, hp, hp2, ⟨-, hl2⟩ | ⟨hl3 | hu3, -⟩⟩

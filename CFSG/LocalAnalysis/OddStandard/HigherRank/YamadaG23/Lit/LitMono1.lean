@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitE16
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitPGrp
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitSylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,12 +18,6 @@ variable {G : Type*} [Group G] [Finite G]
 
 @[expose] def LitMinNormal (M : Subgroup G) : Prop :=
   M.Normal ∧ M ≠ ⊥ ∧ ∀ K : Subgroup G, K.Normal → K ≤ M → K = ⊥ ∨ K = M
-
-omit [Finite G] in
-private lemma lit_pow_two_of_mem {T : Subgroup G} (hT : IsPGroup 2 T) {x : G} (hx : x ∈ T) :
-    ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨x, hx⟩
-  exact ⟨k, by simpa using hk⟩
 
 theorem lit_exists_minNormal_le {K : Subgroup G} [K.Normal] (hK : K ≠ ⊥) :
     ∃ M : Subgroup G, LitMinNormal M ∧ M ≤ K := by
@@ -36,29 +32,6 @@ theorem lit_exists_minNormal_le {K : Subgroup G} [K.Normal] (hK : K ≠ ⊥) :
     have hPL : P (Nat.card L) := ⟨L, hL, le_trans hLN hNK, hLbot, rfl⟩
     have := Nat.find_min' hP hPL
     rwa [hNcard]
-
-theorem lit_exists_normalizer_gt {T A : Subgroup G} (hT : IsPGroup 2 T) (hAT : A ≤ T)
-    (hne : A ≠ T) : ∃ x ∈ T, x ∉ A ∧ x ∈ normalizer (A : Set G) := by
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hcond : NormalizerCondition ↥T := Group.normalizerCondition_of_isNilpotent
-  have hne' : A.subgroupOf T ≠ ⊤ := fun h' =>
-    hne (le_antisymm hAT (Subgroup.subgroupOf_eq_top.mp h'))
-  have hlt : A.subgroupOf T < normalizer (A.subgroupOf T : Set ↥T) :=
-    hcond (A.subgroupOf T) (lt_top_iff_ne_top.mpr hne')
-  obtain ⟨y, hy, hyA⟩ := _root_.IsConcreteLE.exists_of_lt hlt
-  have hfwd : ∀ (z : ↥T), z ∈ normalizer (A.subgroupOf T : Set ↥T) → ∀ u ∈ A,
-      (z : G) * u * (z : G)⁻¹ ∈ A := by
-    intro z hz u hu
-    exact (hz ⟨u, hAT hu⟩).mp hu
-  have hmem : (y : G) ∈ normalizer (A : Set G) := by
-    intro u
-    refine ⟨hfwd y hy u, fun hu => ?_⟩
-    have := hfwd y⁻¹ ((normalizer (A.subgroupOf T : Set ↥T)).inv_mem hy) _ hu
-    have e : (((y⁻¹ : ↥T)) : G) * ((y : G) * u * (y : G)⁻¹) * (((y⁻¹ : ↥T)) : G)⁻¹ = u := by
-      simp only [Subgroup.coe_inv, inv_inv]
-      group
-    rwa [e] at this
-  exact ⟨(y : G), y.2, fun hyA' => hyA hyA', hmem⟩
 
 variable {A : Subgroup G} {φ : ↥(normalizer (A : Set G)) →* Equiv.Perm (Fin 6)}
 
@@ -90,7 +63,7 @@ theorem lit_mono_le (h : LitBar A φ) {M : Subgroup G} (hM : LitMinNormal M) : A
   have hzA : z ∈ A := by
     have hzC : z ∈ centralizer (A : Set G) :=
       mem_centralizer_iff.mpr fun a ha => (hzcent a (hAT ha)).symm
-    exact h.two_mem z hzC (lit_pow_two_of_mem T.isPGroup (hUleT hzU))
+    exact h.two_mem z hzC (exists_pow_two_pow_eq_one T.isPGroup (hUleT hzU))
   have hWne : A ⊓ M ≠ ⊥ := by
     intro hWbot
     exact hz1 (Subgroup.mem_bot.mp (hWbot ▸ Subgroup.mem_inf.mpr ⟨hzA, hUleM hzU⟩))
@@ -122,14 +95,14 @@ theorem lit_mono_five (h : LitBar A φ) {M : Subgroup G} (hM : LitMinNormal M) :
     intro hAUeq
     have hidx' : ¬ 2 ∣ A.relIndex M := by rw [hAUeq]; exact hUidx
     exact (lit_index_normalizer_odd (M := M) (A := A) hAM hA2 hidx') h.even.two_dvd
-  obtain ⟨x, hxU, hxA, hxN⟩ := lit_exists_normalizer_gt (T := U) (A := A) hU2 hAU hne
+  obtain ⟨x, hxU, hxA, hxN⟩ := lit_exists_normalizer_gt (S := U) (N := A) hU2 hAU hne
   have hxM : x ∈ M := (inf_le_left : U ≤ M) hxU
   have hφ_ne : φ ⟨x, hxN⟩ ≠ 1 := by
     intro h1
     have hxcent : x ∈ centralizer (A : Set G) :=
       mem_centralizer_iff.mpr fun a ha => ((h.ker ⟨x, hxN⟩).mp h1 a ha).symm
     have hxT : x ∈ (T : Subgroup G) := (inf_le_right : U ≤ (T : Subgroup G)) hxU
-    exact hxA (h.two_mem x hxcent (lit_pow_two_of_mem T.isPGroup hxT))
+    exact hxA (h.two_mem x hxcent (exists_pow_two_pow_eq_one T.isPGroup hxT))
   let Q : Subgroup ↥(normalizer (A : Set G)) := M.subgroupOf (normalizer (A : Set G))
   have hQnorm : Q.Normal := hM.1.subgroupOf (normalizer (A : Set G))
   let E : Subgroup (Equiv.Perm (Fin 6)) := Q.map φ

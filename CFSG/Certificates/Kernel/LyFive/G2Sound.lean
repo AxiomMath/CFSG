@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.SporSch.LySevCbfs
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.SporSch.LyMatSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -116,7 +119,7 @@ theorem redL_iff (l : List ℕ) : redL l = true ↔ ∀ x ∈ l, Can x := by
       bAnd(Nat.blt (ln v 3) 5, bAnd(Nat.blt (ln v 4) 5, bAnd(Nat.blt (ln v 5) 5,
       bAnd(Nat.blt (ln v 6) 5, redL l)))))))) = true ↔ _
     have e140 : (2 : ℕ) ^ 140 = 1393796574908163946345982392040522594123776 := by norm_num
-    simp only [bAnd_eqP, Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
     constructor
     · rintro ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8⟩
       refine ⟨⟨by rw [e140]; exact h0, fun i hi => ?_⟩, h8⟩
@@ -326,13 +329,6 @@ theorem lin_spec {cs us : List ℕ} (hcs : cs.length ≤ 63) (hc : ∀ c ∈ cs,
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [dv_getL, getL_eq]
 
-theorem beq_t {a b : ℕ} (h : a = b) : Nat.beq a b = true := by rw [h]; exact Nat.beq_refl b
-
-theorem beq_f {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 structure DataOK (CC : List (List ℕ)) (TT : List ℕ) (ops : List (List ℕ)) : Prop where
   tab : TabOK CC
   tt : ∀ x ∈ TT, Can x
@@ -364,12 +360,12 @@ theorem insOK_iff (ins : List (ℕ × ℕ × ℕ × List ℕ)) :
     | nil => simp [lt5L]
     | cons c l ih =>
       change bAnd(Nat.blt c 5, lt5L l) = true ↔ _
-      rw [bAnd_eqP, Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
+      rw [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq, ih, List.forall_mem_cons]
   induction ins with
   | nil => simp [insOK]
   | cons i ins ih =>
     change bAnd(Nat.ble (lenL i.2.2.2) 63, bAnd(lt5L i.2.2.2, insOK ins)) = true ↔ _
-    rw [bAnd_eqP, bAnd_eqP, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, lenL_eq, hlt]
+    rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Nat.ble_eq, lenL_eq, hlt]
     simp only [List.forall_mem_cons, ih]
     tauto
 
@@ -383,11 +379,6 @@ theorem bt_β {u v : ℕ} (hu : Can u) (hv : Can v) :
   obtain ⟨h1, h2⟩ := bt_spec hD.tt hD.ttLen hu hv
   rw [β_eq_dot, ← hD.tβ]
   exact ⟨h1, h2⟩
-
-omit hD in
-theorem bRec_eq {α : Sort _} (e t : α) (b : Bool) :
-    Bool.rec (motive := fun _ => α) e t b = if b = true then t else e := by
-  cases b <;> rfl
 
 omit hD in
 theorem stepI_eq (gv : List ℕ) (i : ℕ × ℕ × ℕ × List ℕ) (ih : List ℕ → Bool) (us : List ℕ) :
@@ -404,15 +395,7 @@ theorem stepI_eq (gv : List ℕ) (i : ℕ × ℕ × ℕ × List ℕ) (ih : List 
       else if i.1 = 6 then (if (!Nat.beq (getL us i.2.1) 0) = true then ih us else false)
       else false := by
   unfold stepI
-  simp only [bIf_eqP, strictB_eqB, Nat.beq_eq]
-
-omit hD in
-theorem iteF {c : Prop} [Decidable c] {x : Bool} : ((if c then x else false) = true) ↔ c ∧ x = true := by
-  by_cases h : c
-  · rw [ite_eq_left h]
-    exact ⟨fun e => ⟨h, e⟩, fun e => e.2⟩
-  · rw [ite_eq_right h]
-    exact ⟨fun e => absurd e (by decide), fun e => absurd e.1 h⟩
+  simp only [ON.bIfE, KC.C690.gcSB, Nat.beq_eq]
 
 omit hD in
 theorem eq_iff_dv {x y : ℕ} (hx : Can x) (hy : Can y) : x = y ↔ dv x = dv y :=
@@ -431,7 +414,7 @@ theorem stkI_cons (gv : List ℕ) (i : ℕ × ℕ × ℕ × List ℕ) (ins : Lis
           (stkI CC ops gv ins (snoc us (crs CC (getL us i.2.1) (getL us i.2.2.1)))) (Nat.beq i.1 2))
         (stkI CC ops gv ins (snoc us (mvL (getLL ops i.2.1) (getL us i.2.2.1)))) (Nat.beq i.1 1))
       (stkI CC ops gv ins (snoc us (getL gv i.2.1))) (Nat.beq i.1 0) = _
-  simp only [bRec_eq, Nat.beq_eq]
+  simp only [bool_rec_eq, Nat.beq_eq]
 
 theorem runI_iff {gv : List ℕ} (hgv : ∀ x ∈ gv, Can x) :
     ∀ (ins : List (ℕ × ℕ × ℕ × List ℕ)), (∀ i ∈ ins, i.2.2.2.length ≤ 63 ∧ ∀ c ∈ i.2.2.2, c < 5) →
@@ -475,20 +458,20 @@ theorem runI_iff {gv : List ℕ} (hgv : ∀ x ∈ gv, Can x) :
       rw [ih _ (hpush _ hv), hsnoc, ev, dv_getL, dv_getL]
     rw [ite_eq_right h2, ite_eq_right h2, ite_eq_right h2]
     by_cases h3 : i.1 = 3
-    · rw [ite_eq_left h3, ite_eq_left h3, iteF, ih _ hus]
+    · rw [ite_eq_left h3, ite_eq_left h3, Bool.ite_false_right_eq_true, ih _ hus]
       obtain ⟨ho1, ho2⟩ := getLL_ops hD.ops i.2.1
       obtain ⟨hv, ev⟩ := mvL_spec ho1 ho2 (can_getL hus i.2.2.1)
       obtain ⟨hl, el⟩ := lin_spec hi.1 hi.2 hus
       rw [eq_iff_dv hv hl, ev, el, dv_getL, opsM_getD]
     rw [ite_eq_right h3, ite_eq_right h3]
     by_cases h4 : i.1 = 4
-    · rw [ite_eq_left h4, ite_eq_left h4, iteF, ih _ hus]
+    · rw [ite_eq_left h4, ite_eq_left h4, Bool.ite_false_right_eq_true, ih _ hus]
       obtain ⟨hv, ev⟩ := crs_spec hD.tab (can_getL hus i.2.1) (can_getL hus i.2.2.1)
       obtain ⟨hl, el⟩ := lin_spec hi.1 hi.2 hus
       rw [eq_iff_dv hv hl, ev, el, dv_getL, dv_getL]
     rw [ite_eq_right h4, ite_eq_right h4]
     by_cases h5 : i.1 = 5
-    · rw [ite_eq_left h5, ite_eq_left h5, iteF, ih _ hus]
+    · rw [ite_eq_left h5, ite_eq_left h5, Bool.ite_false_right_eq_true, ih _ hus]
       obtain ⟨hb1, hb2⟩ := bt_β hD (can_getL hus i.2.1) (can_getL hus i.2.2.1)
       have hc0 : getL i.2.2.2 0 < 5 := by
         rw [getL_eq]
@@ -508,7 +491,7 @@ theorem runI_iff {gv : List ℕ} (hgv : ∀ x ∈ gv, Can x) :
         rwa [Nat.mod_eq_of_lt hb1, Nat.mod_eq_of_lt hc0] at this
     rw [ite_eq_right h5, ite_eq_right h5]
     by_cases h6 : i.1 = 6
-    · rw [ite_eq_left h6, ite_eq_left h6, iteF, ih _ hus, Bool.not_eq_true', ← dv_getL]
+    · rw [ite_eq_left h6, ite_eq_left h6, Bool.ite_false_right_eq_true, ih _ hus, Bool.not_eq_true', ← dv_getL]
       have hv := can_getL hus i.2.1
       constructor
       · rintro ⟨e, h⟩
@@ -517,7 +500,7 @@ theorem runI_iff {gv : List ℕ} (hgv : ∀ x ∈ gv, Can x) :
         rw [beq_t (can_eq hv can_zero e')] at e
         exact absurd e (by decide)
       · rintro ⟨e, h⟩
-        refine ⟨beq_f fun e' => e (by rw [e', dv_zero]), h⟩
+        refine ⟨nbeqF fun e' => e (by rw [e', dv_zero]), h⟩
     rw [ite_eq_right h6, ite_eq_right h6]
     simp
 

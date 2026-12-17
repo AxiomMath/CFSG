@@ -7,6 +7,8 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.SignalizerFunctorTheorem.Solvable.Bender.Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,21 +24,6 @@ namespace A10Gen
 
 variable {X : Type*} [Group X] [Finite X]
 
-private theorem exists_hyperplane_centralizer_not_le {p : ℕ} (hp : p.Prime)
-    {A U D : Subgroup X} (hA : CFSG.Open.IsElemAbelian p A) (hpA : p ≤ Nat.card A)
-    (hAU : A ≤ Subgroup.normalizer (U : Set X)) (hU : Nat.Coprime p (Nat.card U))
-    (hUD : ¬ U ≤ D) :
-    ∃ B ∈ CFSG.SignalizerFunctorTheorem.Coprime.hyperplanes p A,
-      ¬ U ⊓ Subgroup.centralizer (B : Set X) ≤ D := by
-  have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_hyperplanes
-    hp hA hpA hAU hU
-  by_contra h
-  push Not at h
-  apply hUD
-  calc U = ⨆ B ∈ CFSG.SignalizerFunctorTheorem.Coprime.hyperplanes p A,
-      U ⊓ Subgroup.centralizer (B : Set X) := hgen.symm
-    _ ≤ D := iSup_le fun B => iSup_le fun hB => h B hB
-
 theorem exists_centralizer_not_le {p : ℕ} (hp : p.Prime) {A U V D : Subgroup X}
     (hA : CFSG.Open.IsElemAbelian p A) (hcard : p ^ 3 ≤ Nat.card A)
     (hUA : A ≤ Subgroup.normalizer (U : Set X)) (hVA : A ≤ Subgroup.normalizer (V : Set X))
@@ -46,7 +33,7 @@ theorem exists_centralizer_not_le {p : ℕ} (hp : p.Prime) {A U V D : Subgroup X
       ¬ V ⊓ Subgroup.centralizer ({x} : Set X) ≤ D := by
   classical
   have hpA : p ≤ Nat.card A := (Nat.le_self_pow (by norm_num) p).trans hcard
-  obtain ⟨B, hB, hUB⟩ := exists_hyperplane_centralizer_not_le hp hA hpA hUA hU hUD
+  obtain ⟨B, hB, hUB⟩ := SignalizerFunctorTheorem.McBride.Near.Thm210g.exists_hyperplane_not_le hp hA hpA hUA hU hUD
   have hBA : B ≤ A := hB.1
   have hBelem : CFSG.Open.IsElemAbelian p B :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le p hA hBA
@@ -55,7 +42,7 @@ theorem exists_centralizer_not_le {p : ℕ} (hp : p.Prime) {A U V D : Subgroup X
       (k := 2) hp hB (by simpa using hcard)
   have hpB : p ≤ Nat.card B := (Nat.le_self_pow (by norm_num) p).trans hcardB
   obtain ⟨C, hC, hVC⟩ :=
-    exists_hyperplane_centralizer_not_le hp hBelem hpB (hBA.trans hVA) hV hVD
+    SignalizerFunctorTheorem.McBride.Near.Thm210g.exists_hyperplane_not_le hp hBelem hpB (hBA.trans hVA) hV hVD
   have hCB : C ≤ B := hC.1
   have hcardC : p ≤ Nat.card C := by
     simpa using CFSG.SignalizerFunctorTheorem.Solvable.Bender.le_card_of_mem_hyperplanes
@@ -90,12 +77,6 @@ end A10Gen
 namespace Ctx82E3.A10Frame
 
 variable {c : Ctx82E3 D}
-
-private theorem coprime_card_three_of_isPGroup_two {U : Subgroup G} (hU : IsPGroup 2 U) :
-    Nat.Coprime (Nat.card U) 3 := by
-  refine Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_)
-  exact CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := 3) hU
-    Nat.prime_three (by norm_num)
 
 private theorem le_normalizer_relPPrimeCore_three {A X : Subgroup G} (hAX : A ≤ X) :
     A ≤ Subgroup.normalizer (CFSG.Open.relPPrimeCore 3 X : Set G) :=
@@ -153,7 +134,7 @@ private theorem exists_case_b (F : A10Frame c) (hF : A10Facts F)
   let V : Subgroup G := S ⊓ H
   have hV2 : IsPGroup 2 V := hS2.to_le inf_le_left
   have hAV : F.A ≤ Subgroup.normalizer (V : Set G) := by
-    have h := CFSG.Goldschmidt75.le_normalizer_inf_of_le hAS
+    have h := Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hAS
       (hAD₀.trans Subgroup.le_normalizer)
     simpa [V] using h
   have hVlt : D₀ < V := by
@@ -206,7 +187,7 @@ private theorem false_of_invariant_sylow (F : A10Frame c) (_hF : A10Facts F)
   let T' : Subgroup G := D₀ ⊔ W
   have hT'2 : IsPGroup 2 T' := hD₀2.to_sup_of_normal_left' hW2 hWH
   have hAT' : F.A ≤ Subgroup.normalizer (T' : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_sup hAD₀ hAW
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAD₀ hAW
   have hVxT' : V ⊓ Subgroup.centralizer ({x} : Set G) ≤ T' :=
     hVxW.trans le_sup_right
   have hVxM : V ⊓ Subgroup.centralizer ({x} : Set G) ≤ D.M := hVxS.trans hSM
@@ -321,15 +302,15 @@ private theorem exists_coreData (F : A10Frame c) (_hF : A10Facts F)
     le_inf (inf_le_left.trans hVH) inf_le_right
   have hAV : F.A ≤ Subgroup.normalizer (V : Set G) := by
     rw [hVdef, hHdef]
-    exact CFSG.Goldschmidt75.le_normalizer_inf_of_le hAS
+    exact Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hAS
       (hAD₀.trans Subgroup.le_normalizer)
   have hAUx : F.A ≤ Subgroup.normalizer
       ((U ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_inf_of_le hAU
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hAU
       (hAxC.trans Subgroup.le_normalizer)
   have hAVx : F.A ≤ Subgroup.normalizer
       ((V ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_inf_of_le hAV
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hAV
       (hAxC.trans Subgroup.le_normalizer)
   have hUxY : U ⊓ Subgroup.centralizer ({x} : Set G) ≤
       CFSG.Open.relPPrimeCore 3 (H ⊓ Subgroup.centralizer ({x} : Set G)) :=
@@ -440,7 +421,7 @@ theorem le_M_of_isPGroup_two_of_normalizer_le (F : A10Frame c) (hF : A10Facts F)
   have hD₀M : D₀ ≤ D.M := inf_le_right
   have hD₀2 : IsPGroup 2 D₀ := hT₀2.to_le inf_le_left
   have hAD₀ : F.A ≤ Subgroup.normalizer (D₀ : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_inf_of_le hAT₀
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hAT₀
       (F.A_le_M.trans Subgroup.le_normalizer)
   have hAH : F.A ≤ H := hAD₀
   have hD₀lt : D₀ < T₀ := by
@@ -449,7 +430,7 @@ theorem le_M_of_isPGroup_two_of_normalizer_le (F : A10Frame c) (hF : A10Facts F)
     exact hT₀M (h ▸ hD₀M)
   have hU2 : IsPGroup 2 U := hT₀2.to_le inf_le_left
   have hAU : F.A ≤ Subgroup.normalizer (U : Set G) :=
-    CFSG.Goldschmidt75.le_normalizer_inf_of_le hAT₀
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hAT₀
       (hAH.trans Subgroup.le_normalizer)
   have hUlt : D₀ < U :=
     CFSG.GroupTheory.lt_inf_normalizer_of_isPGroup (p := 2) hT₀2 hD₀lt

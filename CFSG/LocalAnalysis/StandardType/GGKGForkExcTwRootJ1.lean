@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcTwRootDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.PartOne.KE
   CFSG.LieType.AlgebraicGroups
-
-theorem ggKGTj_WSL_sq_one {K : Type} [Field K] [CharP K 2] :
-    (WSL : SL2 K) * WSL = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [WSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 
 theorem ggKGTj_WSL_inv_eq {K : Type} [Field K] [CharP K 2] :
     (WSL : SL2 K)⁻¹ = WSL :=
@@ -69,12 +62,6 @@ noncomputable def ggKGTj_F {K : Type} [Field K] {n : ℕ}
     Subfield (AlgebraicClosure K) :=
   fixSubfield (ggKGTj_FrEquiv Fr hFr)
 
-theorem ggKGTj_pow_card' {K : Type} [Field K] [Finite K] (ω : K) :
-    ω ^ Nat.card K = ω := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card ω
-
 theorem ggKGTj_omega_add_mem_fix {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = (2 ^ n) ^ 2) (Fr : AlgebraicClosure K →+* AlgebraicClosure K)
     (hFr : ∀ c, Fr c = c ^ (2 ^ n)) (ω : K) :
@@ -84,7 +71,7 @@ theorem ggKGTj_omega_add_mem_fix {K : Type} [Field K] [Finite K] {n : ℕ}
       algebraMap K (AlgebraicClosure K) ω := by
     rw [← map_pow, show ω ^ (2 ^ n * 2 ^ n) = ω from by
       rw [show 2 ^ n * 2 ^ n = Nat.card K by rw [hK]; ring]
-      exact ggKGTj_pow_card' ω]
+      exact pow_natCard ω]
   rw [ggKGTj_F, mem_fixSubfield]
   change Fr (algebraMap K (AlgebraicClosure K) ω + algebraMap K (AlgebraicClosure K) ω ^ (2 ^ n)) =
     algebraMap K (AlgebraicClosure K) ω + algebraMap K (AlgebraicClosure K) ω ^ (2 ^ n)
@@ -184,7 +171,7 @@ theorem ggKGTj_card_F {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ}
     ext c
     show σ (σ c) = c
     rw [hσ, hσ, ← pow_mul, show 2 ^ n * 2 ^ n = Nat.card K by rw [hK]; ring,
-      ggKGTj_pow_card' c]
+      pow_natCard c]
   have hσne : σ ≠ 1 := by
     intro h
     obtain ⟨ω, hω⟩ := ggKGTj_exists_omega hK hσ
@@ -319,22 +306,6 @@ theorem ggKGTj_P_pow {K : Type} [Field K] [Finite K] {n : ℕ}
   apply Subtype.ext
   exact ggKGTj_Pmat_pow hK Fr hs hω hω2
 
-theorem ggKGTj_uSL_mul_self {K : Type} [Field K] [CharP K 2] (c : K) :
-    (uSL c : SL2 K) * uSL c = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [uSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
-
-theorem ggKGTj_vSL_mul_self {K : Type} [Field K] [CharP K 2] (c : K) :
-    (vSL c : SL2 K) * vSL c = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [vSL, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
-
 theorem ggKGTj_subtype_fix {K : Type} [Field K] {n : ℕ}
     (Fr : AlgebraicClosure K →+* AlgebraicClosure K) (hFr : ∀ c, Fr c = c ^ (2 ^ n))
     (c : ↥(ggKGTj_F Fr hFr)) :
@@ -393,7 +364,7 @@ theorem ggKGTj_D_gen {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ}
   have hω2 : Fr ((algebraMap K (AlgebraicClosure K) ω₀) ^ (2 ^ n)) =
       algebraMap K (AlgebraicClosure K) ω₀ := by
     rw [hFr, ← pow_mul, show 2 ^ n * 2 ^ n = Nat.card K by rw [hK]; ring, ← map_pow,
-      ggKGTj_pow_card' ω₀]
+      pow_natCard ω₀]
   let P : SL2 (AlgebraicClosure K) := ggKGTj_P hK s (algebraMap K (AlgebraicClosure K) ω₀) ht hss
   have hPq : Matrix.SpecialLinearGroup.map Fr P = WSL * P :=
     ggKGTj_P_pow hK Fr hs (hFr _) hω2 ht hss
@@ -436,7 +407,7 @@ theorem ggKGTj_D_gen {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ}
   rcases hg with ⟨c, rfl⟩ | ⟨c, rfl⟩
   · have hg2 : (Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (uSL c)) *
         (Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (uSL c)) = 1 := by
-      rw [CFSG.LieType.Chevalley.map_uSL, ggKGTj_uSL_mul_self]
+      rw [CFSG.LieType.Chevalley.map_uSL, ggKGEj_uSL_sq]
     have hgf : Matrix.SpecialLinearGroup.map Fr
         (Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (uSL c)) =
         Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (uSL c) := by
@@ -445,7 +416,7 @@ theorem ggKGTj_D_gen {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n : ℕ}
     exact ggKGTj_conj_mem Fr P hPq hg2 hgf
   · have hg2 : (Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (vSL c)) *
         (Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (vSL c)) = 1 := by
-      rw [CFSG.LieType.Chevalley.map_vSL, ggKGTj_vSL_mul_self]
+      rw [CFSG.LieType.Chevalley.map_vSL, ggKGEj_vSL_sq]
     have hgf : Matrix.SpecialLinearGroup.map Fr
         (Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (vSL c)) =
         Matrix.SpecialLinearGroup.map (Subfield.subtype (ggKGTj_F Fr hFr)) (vSL c) := by

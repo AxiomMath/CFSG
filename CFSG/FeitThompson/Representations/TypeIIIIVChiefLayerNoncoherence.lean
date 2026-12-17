@@ -13,6 +13,8 @@ public import CFSG.FeitThompson.Representations.WeightedFeitInequalityConjugateP
 import all CFSG.FeitThompson.Representations.WeightedFeitInequalityConjugatePairExtension
 public import CFSG.FeitThompson.Representations.OrientedSeparationFullCoreDadeSupports
 import all CFSG.FeitThompson.Representations.OrientedSeparationFullCoreDadeSupports
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
+import CFSG.Shared.FeitThompson.Statements.TypeIIIIVExclusionStatements
 
 public section
 
@@ -93,18 +95,9 @@ theorem kerLayerIndFam_inst {L : Type*} [Group L] (A B : Subgroup L) (i j : Fint
   have h : i = j := Subsingleton.elim i j
   subst h; rfl
 
-theorem charSpanZero_le_span' {L : Type*} [Group L] (S : Set (L → ℂ)) :
-    charSpanZero S ≤ Submodule.span ℤ S := fun _ hf => (mem_charSpanZero.1 hf).1
-
 theorem mem_virtualCharSpan_of_mem_virtualChars {X : Type*} [Group X] {f : X → ℂ}
     (h : f ∈ virtualChars X) : f ∈ virtualCharSpan X :=
   mem_virtualCharSpan_of_mem_span_Irr (by rwa [← virtualChars_eq_span_Irr])
-
-theorem subTauHom_coe {L : Type*} {X : Type*} [Group L] [Fintype L] [Group X] [Fintype X]
-    {S : Finset (L → ℂ)} {tau : (L → ℂ) → X → ℂ} {R : (L → ℂ) → Finset (X → ℂ)}
-    (hc : IsSubcoherent S tau R) {V : Set (L → ℂ)} (hV : V ⊆ ↑S) (f : charSpanZero V) :
-    ((WeightedFeitExtension.subTauHom hc hV f : virtualChars X) : X → ℂ) = tau (f : L → ℂ) := by
-  with_unfolding_all rfl
 
 theorem kerLayerIndFam_subset_bot {L : Type*} [Group L] [Fintype L] (A K : Subgroup L) :
     kerLayerIndFam A K ⊆ kerLayerIndFam ⊥ K := by
@@ -196,18 +189,12 @@ theorem extendZero_eq_extendByZero (M : Subgroup G) (f : ↥M → ℂ) :
       extendByZero_of_notMem _ _ hx]
     rfl
 
-theorem derSignalizer_eq_dadeT (M : Subgroup G) :
-    derSignalizer M = CFSG.FeitThompson.Prep06.dadeT M := by
-  funext a
-  rw [derSignalizer, signalizerOn, CFSG.FeitThompson.Prep06.dadeT]
-  congr 1
-
 theorem tauDerived_eq_dadeTau (M W₁ W₂ : Subgroup G) (f : ↥M → ℂ) :
     tauDerived M W₁ W₂ f = CFSG.FeitThompson.Prep06.dadeTau M W₁ W₂ f := by
   have key : ∀ (L : Subgroup G) (A : Set G) (J : G → Subgroup G) (g : ↥L → ℂ),
       dadeMapFun L A J g = dadeSupportExtension A J (extendByZero L g) := by
     intro L A J g; with_unfolding_all rfl
-  rw [tauDerived, CFSG.FeitThompson.Prep06.dadeTau_eq, key, derSignalizer_eq_dadeT,
+  rw [tauDerived, CFSG.FeitThompson.Prep06.dadeTau_eq, key, Proofs.derSignalizer_eq_dadeT,
     extendZero_eq_extendByZero]
   congr 1
 
@@ -247,7 +234,7 @@ theorem isSubcoherent_of_weighted {G : Type u} [Group G] [Fintype G]
   · intro χ hχ; exact (hmem _).2 (hstar χ ((hmem χ).1 hχ))
   · intro χ hχ; exact hstarne χ ((hmem χ).1 hχ)
   · intro χ hχ ψ hψ hne
-    rw [charInner_eq_cfInner]
+    rw [CoherentAntirealBlock.charInner_eq_cfInner]
     exact horth χ ((hmem χ).1 hχ) ψ ((hmem ψ).1 hψ) hne
   · intro f hf h hh
     obtain ⟨hf1, hf2⟩ := hspan f hf
@@ -259,7 +246,7 @@ theorem isSubcoherent_of_weighted {G : Type u} [Group G] [Fintype G]
   · intro f hf h hh
     obtain ⟨hf1, hf2⟩ := hspan f hf
     obtain ⟨hh1, hh2⟩ := hspan h hh
-    rw [charInner_eq_cfInner, charInner_eq_cfInner]
+    rw [CoherentAntirealBlock.charInner_eq_cfInner, CoherentAntirealBlock.charInner_eq_cfInner]
     exact (htau f hf1 h hh1 hf2 hh2).2.1
   · intro f hf
     obtain ⟨hf1, hf2⟩ := hspan f hf
@@ -271,11 +258,11 @@ theorem isSubcoherent_of_weighted {G : Type u} [Group G] [Fintype G]
   · intro χ hχ r hr
     have hχ' := (hmem χ).1 hχ
     rw [dite_eq_left (hR χ hχ').1, Set.Finite.mem_toFinset] at hr
-    rw [charInner_eq_cfInner, (hR χ hχ').2.2.1 r hr r hr, ite_eq_left rfl]
+    rw [CoherentAntirealBlock.charInner_eq_cfInner, (hR χ hχ').2.2.1 r hr r hr, ite_eq_left rfl]
   · intro χ hχ r hr s hs hne
     have hχ' := (hmem χ).1 hχ
     rw [dite_eq_left (hR χ hχ').1, Set.Finite.mem_toFinset] at hr hs
-    rw [charInner_eq_cfInner, (hR χ hχ').2.2.1 r hr s hs, ite_eq_right hne]
+    rw [CoherentAntirealBlock.charInner_eq_cfInner, (hR χ hχ').2.2.1 r hr s hs, ite_eq_right hne]
   · intro χ hχ
     have hχ' := (hmem χ).1 hχ
     have hfinR := (hR χ hχ').1
@@ -285,7 +272,7 @@ theorem isSubcoherent_of_weighted {G : Type u} [Group G] [Fintype G]
     have hψ' := (hmem ψ).1 hψ
     rw [dite_eq_left (hR χ hχ').1, Set.Finite.mem_toFinset] at hr
     rw [dite_eq_left (hR ψ hψ').1, Set.Finite.mem_toFinset] at hs
-    rw [charInner_eq_cfInner]
+    rw [CoherentAntirealBlock.charInner_eq_cfInner]
     exact hRR χ hχ' ψ hψ' hne1 hne2 r hr s hs
 
 theorem isCoherent_of_isCoherentAt {X : Type u} [Group X] [Finite X] [Fintype X]
@@ -307,11 +294,11 @@ theorem isCoherent_of_isCoherentAt {X : Type u} [Group X] [Finite X] [Fintype X]
     exact h.trans (cfInner_inst _ _ _ _)
   · intro f
     refine Subtype.ext ?_
-    have hz : ((Submodule.inclusion (charSpanZero_le_span' S) f : Submodule.span ℤ S) : ↥N → ℂ) 1
+    have hz : ((Submodule.inclusion (charSpanZero_le S) f : Submodule.span ℤ S) : ↥N → ℂ) 1
         = 0 := (mem_charSpanZero.1 f.2).2
-    have h := hν.eq_tau (Submodule.inclusion (charSpanZero_le_span' S) f) hz
+    have h := hν.eq_tau (Submodule.inclusion (charSpanZero_le S) f) hz
     change (ν _ : X → ℂ) = _
-    rw [subTauHom_coe, htau, h, tauDerived_eq_dadeTau]
+    rw [WeightedFeitExtension.subTauHom_apply, htau, h, tauDerived_eq_dadeTau]
     rfl
 
 theorem hasCoherentMap_of_isCoherent_subTauHom_of_tau_eq {X : Type u} [Group X] [Fintype X]
@@ -328,10 +315,10 @@ theorem hasCoherentMap_of_isCoherent_subTauHom_of_tau_eq {X : Type u} [Group X] 
   intro f hf1
   have hfz : (f : ↥N → ℂ) ∈ charSpanZero S := mem_charSpanZero.2 ⟨f.2, hf1⟩
   have h2 := heq ⟨(f : ↥N → ℂ), hfz⟩
-  have h3 : Submodule.inclusion (charSpanZero_le_span' S) ⟨(f : ↥N → ℂ), hfz⟩ = f :=
+  have h3 : Submodule.inclusion (charSpanZero_le S) ⟨(f : ↥N → ℂ), hfz⟩ = f :=
     Subtype.ext rfl
   rw [h3] at h2
-  rw [h2, subTauHom_coe, htau]
+  rw [h2, WeightedFeitExtension.subTauHom_apply, htau]
 
 theorem hasCoherentMap_of_isCoherentAt_chiefLayer
     (_h₁ : CFSG.FeitThompson.Statements.FPF_type_iii_v_extended_dade_support.{u})

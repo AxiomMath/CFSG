@@ -98,7 +98,7 @@ theorem ggKGTn_adjoint_inf_centralizer_eq
         _ = g := by group
     exact ggKGEx_familyCentralizer_le_torus a hker hstab hfam
   · intro g hg
-    refine Subgroup.mem_inf.2 ⟨torusGroup_le_adjointGroup' hg, ?_⟩
+    refine Subgroup.mem_inf.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hg, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     obtain ⟨e, he, rfl⟩ := hz

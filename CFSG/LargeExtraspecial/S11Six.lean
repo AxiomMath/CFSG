@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S11SixB
 public import CFSG.LargeExtraspecial.S11Seven
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -72,7 +73,7 @@ theorem Conf.card_Lbar_inf_le (hCE : CentralExtInput.{u_G}) {k' : G}
     refine ⟨hvP, fun x hx => ?_⟩
     have ha := Lbar_apply_sub_mem_span' hy.hyp4.conj_mem hvP hx.1
     have hb := Lbar_apply_sub_mem_span' hk.1 hvPb hx.2
-    rcases mem_span_cl_iff.mp hb with h0 | h0
+    rcases mem_span_singleton_iff.mp hb with h0 | h0
     · exact sub_eq_zero.mp h0
     · exact absurd (h0 ▸ ha) hkb
   have h6 := Submodule.finrank_mono hfix

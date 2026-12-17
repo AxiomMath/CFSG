@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.HeldB.OuterArithCheck
+import Certificates.Kernel.SporSch.HeT.Out2116
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ theorem rep_hePowA {t : Array ℕ} {g : Equiv.Perm (Fin 8330)} (ht : Rep 8330 t 
     exact rep_compA ht (rep_hePowA ht e)
 
 theorem rep_heAutR :
-    Rep 8330 heAutRArr heAutR := (rep_permOfArr heOuterArith_check.1).1
+    Rep 8330 heAutRArr heAutR := (rep_permOfArr CertificateChecks.KernelSporSch.HeO16.facts.1).1
 
 theorem rep_heU : Rep 8330 heUArr heAutU := rep_hePowA rep_heAutR 5
 
@@ -28,7 +29,7 @@ theorem rep_heW2 : Rep 8330 heW2Arr (heW ^ 2) :=
   rep_hePowA (rep_compA (rep_heGen (by norm_num)) (rep_hePowA (rep_heGen (by norm_num)) 2)) 2
 
 theorem heAutR_pow_ten : heAutR ^ 10 = 1 :=
-  eq_of_eqA (rep_hePowA rep_heAutR 10) rep_idA heOuterArith_check.2.1
+  eq_of_eqA (rep_hePowA rep_heAutR 10) rep_idA CertificateChecks.KernelSporSch.HeO16.facts.2.1
 
 theorem heAutR_pow_ne
     {e : ℕ} (he : eqA 8330 (hePowA heAutRArr e) (idA 8330) = false) :
@@ -39,10 +40,10 @@ theorem heAutR_pow_ne
   exact absurd he (by decide)
 
 theorem heAutR_sq_ne_one :
-    heAutR ^ 2 ≠ 1 := heAutR_pow_ne heOuterArith_check.2.2.1
+    heAutR ^ 2 ≠ 1 := heAutR_pow_ne CertificateChecks.KernelSporSch.HeO16.facts.2.2.1
 
 theorem heAutR_pow_five_ne_one :
-    heAutR ^ 5 ≠ 1 := heAutR_pow_ne heOuterArith_check.2.2.2.1
+    heAutR ^ 5 ≠ 1 := heAutR_pow_ne CertificateChecks.KernelSporSch.HeO16.facts.2.2.2.1
 
 theorem orderOf_heAutR : orderOf heAutR = 10 := by
   refine orderOf_eq_of_pow_and_pow_div_prime heAutR_pow_ten fun p hp hpd => ?_
@@ -58,14 +59,14 @@ theorem orderOf_heAutR : orderOf heAutR = 10 := by
 theorem heAutR_conj_a0 :
     heAutR * heGenPerm 0 * heAutR⁻¹ = heGenPerm 0 := by
   have h := eq_of_eqA (rep_compA rep_heAutR (rep_heGen (by norm_num)))
-    (rep_compA (rep_heGen (by norm_num)) rep_heAutR) heOuterArith_check.2.2.2.2.1
+    (rep_compA (rep_heGen (by norm_num)) rep_heAutR) CertificateChecks.KernelSporSch.HeO16.facts.2.2.2.2.1
   rw [h, mul_inv_cancel_right]
 
 theorem heAutR_conj_a1 :
     heAutR * heGenPerm 1 * heAutR⁻¹ = (heW ^ 2)⁻¹ * heGenPerm 1 * heW ^ 2 := by
   have h := eq_of_eqA (rep_compA rep_heW2 (rep_compA rep_heAutR (rep_heGen (by norm_num))))
     (rep_compA (rep_heGen (by norm_num)) (rep_compA rep_heW2 rep_heAutR))
-    heOuterArith_check.2.2.2.2.2.1
+    CertificateChecks.KernelSporSch.HeO16.facts.2.2.2.2.2.1
   calc heAutR * heGenPerm 1 * heAutR⁻¹
       = (heW ^ 2)⁻¹ * (heW ^ 2 * (heAutR * heGenPerm 1)) * heAutR⁻¹ := by group
     _ = (heW ^ 2)⁻¹ * (heGenPerm 1 * (heW ^ 2 * heAutR)) * heAutR⁻¹ := by rw [h]
@@ -73,11 +74,11 @@ theorem heAutR_conj_a1 :
 
 theorem heAutR_not_mem :
     heAutR ∉ heP := fun h =>
-  absurd ((mem_heP_iff_siftA rep_heAutR).2 h) (by rw [heOuterArith_check.2.2.2.2.2.2.1]; decide)
+  absurd ((mem_heP_iff_siftA rep_heAutR).2 h) (by rw [CertificateChecks.KernelSporSch.HeO16.facts.2.2.2.2.2.2.1]; decide)
 
 theorem heAutR_sq_mem :
     heAutR ^ 2 ∈ heP :=
-  (mem_heP_iff_siftA (rep_hePowA rep_heAutR 2)).1 heOuterArith_check.2.2.2.2.2.2.2
+  (mem_heP_iff_siftA (rep_hePowA rep_heAutR 2)).1 CertificateChecks.KernelSporSch.HeO16.facts.2.2.2.2.2.2.2
 
 theorem heW_mem : heW ∈ heP :=
   heP.mul_mem (heGenPerm_mem (by norm_num)) (heP.pow_mem (heGenPerm_mem (by norm_num)) 2)
@@ -212,7 +213,7 @@ theorem ctbh_exact_outer_involution_arithmetic :
       (heP : Set (Equiv.Perm (Fin 8330))) *
         (↑(Subgroup.zpowers heAutU) : Set (Equiv.Perm (Fin 8330))) ∧
     heP.relIndex heAutGroup = 2 := by
-  have hinv := heOuterArith_check.1
+  have hinv := CertificateChecks.KernelSporSch.HeO16.facts.1
   refine ⟨⟨by simp [heAutRArr, hexTable], fun i hi => (isInvA_spec hinv hi).1,
     fun i hi j hj hij => ?_, rep_heAutR⟩, orderOf_heAutR, heAutR_conj_a0, heAutR_conj_a1,
     heAutR_not_mem, heAutR_sq_mem, heAutR_mem_normalizer, orderOf_heAutU, heAutU_not_mem,
@@ -220,3 +221,18 @@ theorem ctbh_exact_outer_involution_arithmetic :
   rw [← (isInvA_spec hinv hi).2, ← (isInvA_spec hinv hj).2, hij]
 
 end CFSG.Sporadic.HeldB
+
+end
+
+namespace CFSG.KC.HeLoc
+open CFSG.Sporadic.HeldB
+
+public theorem he_mul_mem_iff
+    {a b : Equiv.Perm (Fin 8330)} (ha : a ∈ heAutGroup) (hb : b ∈ heAutGroup) :
+    a * b ∈ heP ↔ (a ∈ heP ↔ b ∈ heP) := by
+  have h := Subgroup.mul_mem_iff_of_index_two (H := heP.subgroupOf heAutGroup)
+    heP_relIndex_heAutGroup (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf] at h
+  exact h
+
+end CFSG.KC.HeLoc

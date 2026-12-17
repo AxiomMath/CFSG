@@ -106,12 +106,12 @@ theorem AF_mem {l r : ℕ} (hl : l < 7) (hr : r < NR l) {a : ℕ} (ha : a ∈ AF
     η a ∈ Lj l ⊓ Subgroup.centralizer {RE l r} ∧ a < 2048 := by
   have hBS : nth [] BS l = getL BS l := by rw [nth_eq, ← getL_eq, List.getD_eq_getElem?_getD]
   have hPS : nth [] PS l = getL PS l := by rw [nth_eq, ← getL_eq, List.getD_eq_getElem?_getD]
-  rw [AF, Finset.mem_filter, Finset.mem_range, bAnd_eq, Bool.and_eq_true] at ha
+  rw [AF, Finset.mem_filter, Finset.mem_range, CFSG.KC.C690.gcBA, Bool.and_eq_true] at ha
   obtain ⟨ha, h1, h2⟩ := ha
   rw [hBS, hPS] at h1
   have hfix := (fix_iff_combo hl ha).2 (Nat.eq_of_beq_eq_true h1)
   have e := actsBy_of_pairRep (RE_rep hl hr) a
-  rw [app_eq, Nat.eq_of_beq_eq_true h2] at e
+  rw [CFSG.KS.SporSch.C11.app_eq', Nat.eq_of_beq_eq_true h2] at e
   refine ⟨Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨N_le_H (η_mem_N a), hfix⟩,
     Subgroup.mem_centralizer_singleton_iff.2 ?_⟩, ha⟩
   calc η a * RE l r = RE l r * η a * (RE l r)⁻¹ * RE l r := by rw [e]
@@ -135,8 +135,8 @@ theorem card_cent_ge {l r : ℕ} (hl : l < 7) (hr : r < NR l) :
     have p2 := pairRep_mul_η (a := a') (TE_rep hl hj')
     rw [e1] at p1
     obtain ⟨-, hc⟩ := peqK_spec (FixCPair.peqK_of_eq p1 p2)
-    rw [pcK_mkP (Nat.xor_lt_two_pow (paK_lt _) (appK_lt' _ _)),
-      pcK_mkP (Nat.xor_lt_two_pow (paK_lt _) (appK_lt' _ _))] at hc
+    rw [pcK_mkP (Nat.xor_lt_two_pow (paK_lt _) (CFSG.KS.SporSch.C11.appK_lt _ _)),
+      pcK_mkP (Nat.xor_lt_two_pow (paK_lt _) (CFSG.KS.SporSch.C11.appK_lt _ _))] at hc
     have hjj : j = j' := by
       by_contra hne
       exact TL_ne hl hr hj hj' hne hc
@@ -170,7 +170,7 @@ theorem fusion {l : ℕ} (hl : l < 7) {c : J} (hcN : Nat.card ↥(Subgroup.centr
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hx
   obtain ⟨i, hi, hwi⟩ := List.mem_iff_getElem.1 hw
   have hlen := CFSG.KS.allN_spec plen_ok l hl
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at hlen
+  rw [CFSG.KC.C690.gcBA, CFSG.KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at hlen
   obtain ⟨h1, h2, -⟩ := hlen
   have e1 := Nat.eq_of_beq_eq_true h1
   have e2 := Nat.eq_of_beq_eq_true h2

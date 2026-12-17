@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoLevi
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCover
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -23,7 +24,7 @@ theorem kernel_sq_eq_one [Finite E] [Group.IsPerfect E] (hθ : Function.Surjecti
   set ρ : SpecialLinearGroup (Fin 3) F →* hypPSU h 3 0 := (hypProj h 3 0).comp (lHom h) with hρ
   set R := ρ.range with hR
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have : Group.IsPerfect R := Group.IsPerfect.range _
   set H := R.comap θ with hH
   set F₀ := ⁅H, H⁆ with hF₀
@@ -40,7 +41,7 @@ theorem kernel_sq_eq_one [Finite E] [Group.IsPerfect E] (hθ : Function.Surjecti
     have := Subgroup.mul_mem_sup hf hk
     rwa [mul_inv_cancel_left] at this
   have hFF : ⁅F₀, F₀⁆ = F₀ := le_antisymm (Subgroup.commutator_le_self F₀)
-    ((Subgroup.commutator_mono hHF hHF).trans (BinarySymplecticSix.commutator_sup_le hC))
+    ((Subgroup.commutator_mono hHF hHF).trans (commutator_sup_le_of_le_center hC))
   have : Group.IsPerfect F₀ := Subgroup.isPerfect_iff.mpr hFF
   set θF : F₀ →* R := (θ.comp F₀.subtype).codRestrict R fun f => hFH f.2 with hθF
   have hθFsurj : Function.Surjective θF := by
@@ -166,7 +167,7 @@ theorem kernel_sq_eq_one [Finite E] [Group.IsPerfect E] (hθ : Function.Surjecti
     have := Subgroup.mul_mem_sup hp hk
     rwa [mul_inv_cancel_left] at this
   have hcP₀ : c ∈ P₀ :=
-    Subgroup.commutator_le_self P₀ ((BinarySymplecticSix.commutator_sup_le hC)
+    Subgroup.commutator_le_self P₀ ((commutator_sup_le_of_le_center hC)
       (Subgroup.commutator_mono hP₂P₀ hP₂P₀ (htransE hc)))
   exact hP₀ker c hcP₀ hc
 

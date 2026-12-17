@@ -9,7 +9,6 @@ public import CFSG.Certificates.Kernel.Common.JsonGz
 public import CFSG.Certificates.Kernel.Common.Repo
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM11
 public import CFSG.Quasithin.Vol2.Ch10SecQ1M12Data
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Bridge.M23Surj
 
 set_option maxRecDepth 400000

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFSevenMain
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFJRed
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldFourCover
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

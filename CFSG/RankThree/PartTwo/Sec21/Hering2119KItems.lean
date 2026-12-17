@@ -28,7 +28,7 @@ theorem finrank_ker_comp_le {V : Type} [AddCommGroup V] [Module F3 V] [FiniteDim
 
 theorem mem_ker_sub_one {X : M4} {v : V4} :
     v ∈ LinearMap.ker (Matrix.toLin' (X - 1)) ↔ X *ᵥ v = v := by
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
 
 theorem sub_one_cube {X : M4} (h : X * X * X = 1) : (X - 1) * (X - 1) * (X - 1) = 0 := by
   have h3 : (3 : M4) = 0 := by exact_mod_cast CharP.cast_eq_zero M4 3
@@ -39,7 +39,7 @@ theorem two_le_finrank_fix {X : M4} (h : X * X * X = 1) :
     2 ≤ finrank F3 (LinearMap.ker (Matrix.toLin' (X - 1))) := by
   have h0 : (Matrix.toLin' ((X - 1) * ((X - 1) * (X - 1))) : V4 →ₗ[F3] V4) = 0 := by
     rw [← mul_assoc, sub_one_cube h, map_zero]
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul] at h0
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, ← Matrix.toLin'_apply'] at h0
   have h1 := finrank_ker_comp_le (Matrix.toLin' (X - 1) : V4 →ₗ[F3] V4)
     ((Matrix.toLin' (X - 1) : V4 →ₗ[F3] V4) ∘ₗ Matrix.toLin' (X - 1))
   have h2 := finrank_ker_comp_le (Matrix.toLin' (X - 1) : V4 →ₗ[F3] V4) (Matrix.toLin' (X - 1))

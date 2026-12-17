@@ -33,7 +33,7 @@ theorem map_eq_one_of_perfect_threePrime_projectiveSL_three_two
   have hYp : Group.IsPerfect Y := Group.IsPerfect.range ρ
   have hY3 : ¬ 3 ∣ Nat.card Y := fun hd => hG3 (hd.trans (Subgroup.card_range_dvd ρ))
   have hpk : IsPGroup 3 (proj 3 F).ker := fun z => ⟨1, Subtype.ext (by
-    simpa only [pow_one, Subgroup.coe_pow, Subgroup.coe_one] using pow_three_eq_one_of_mem_scalars
+    simpa only [pow_one, Subgroup.coe_pow, Subgroup.coe_one] using GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three
       (show (z : SpecialLinearGroup (Fin 3) F) ∈ scalars 3 F from
         (ker_proj 3 F).le z.2))⟩
   obtain ⟨m, hm⟩ := hpk.exists_card_eq
@@ -100,7 +100,7 @@ theorem isSolvable_of_projectiveSL_three_two_and_complement_derived
       have hx : ρ (x : G) = 1 :=
         map_eq_one_of_perfect_threePrime_projectiveSL_three_two (ρ.comp Y.subtype) hY3 x
       exact Subtype.ext ((Subgroup.mem_center_iff.mp (hker hx)) (y : G)).symm
-    exact hY (eq_bot_of_isPerfect_of_isSolvable inferInstance hYs)
+    exact hY (Sec11.KS11Lie4Proof.eq_bot_of_isPerfect_of_isSolvable inferInstance hYs)
 
 theorem isSolvable_of_projectiveSL_three_two_algebraic_and_complement_derived
     {G K Ω : Type} [Group G] [Finite G] [Field K] [Finite K]

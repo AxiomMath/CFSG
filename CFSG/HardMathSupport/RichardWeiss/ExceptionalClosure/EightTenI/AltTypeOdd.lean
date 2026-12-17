@@ -11,25 +11,10 @@ open CFSG.RankThree.PartTwo CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem evenWeightOnes_eq_bot_of_odd {N : ℕ} (hN : Odd N) : evenWeightOnes N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨c, hc⟩ := CFSG.HardMathSupport.Cooperstein.Coordinator.exists_forall_eq_of_mem_evenWeightOnes hx
-  have hsum : ∑ i : Fin N, ((x : Fin N → ZMod 2)) i = 0 := by
-    have := x.2
-    simpa [evenWeight] using this
-  have hcN : (N : ZMod 2) * c = 0 := by
-    simpa [hc] using hsum
-  have hN1 : (N : ZMod 2) = 1 := (ZMod.natCast_eq_one_iff_odd).mpr hN
-  rw [hN1, one_mul] at hcN
-  subst hcN
-  apply (AddSubgroup.mem_bot).mpr
-  exact Subtype.ext (funext fun i => by simp [hc i])
-
 theorem isAltType_of_isAltNaturalType_odd {L : Subgroup G} {N : ℕ} (hN : Odd N)
     (h : IsAltNaturalType L N) : IsAltType L N := by
   obtain ⟨α, hα, hαk, β, hβ, hβk, hβe⟩ := h
-  have hbot := evenWeightOnes_eq_bot_of_odd hN
+  have hbot := Sec19.Item194Proof.evenWeightOnes_eq_bot hN
   have hbij : Function.Bijective (QuotientAddGroup.mk' (evenWeightOnes N)) := by
     refine ⟨?_, QuotientAddGroup.mk'_surjective _⟩
     rw [injective_iff_map_eq_zero]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4Card
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4JF
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Nrm
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y31SylConj
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -15,12 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
-
-private theorem natCard_orbit_mul_card_stabilizer' {Γ α : Type} [Group Γ] [MulAction Γ α]
-    (b : α) :
-    Nat.card (MulAction.orbit Γ b) * Nat.card (MulAction.stabilizer Γ b) = Nat.card Γ := by
-  rw [← Nat.card_prod (MulAction.orbit Γ b) (MulAction.stabilizer Γ b)]
-  exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup Γ b)
 
 private theorem comm_t_of_mem_H {s : Setting3 G L} {x : G} (hx : x ∈ s.H) :
     x * s.t = s.t * x :=
@@ -45,7 +40,7 @@ theorem y4_f4X_le_H (c : Ctx4 s e) (h42 : IsSylowIn 2 (⊤ : Subgroup G) s.T₂)
     MulAction.compHom G ((MulAut.conj).comp (f4X s).subtype)
   have hsmul : ∀ (l : ↥(f4X s)) (x : G), l • x = (l : G) * x * (l : G)⁻¹ := fun _ _ => rfl
   by_contra hle
-  obtain ⟨x₀, hx₀X, hx₀H⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨x₀, hx₀X, hx₀H⟩ := not_le_iff_exists_mem_notMem.mp hle
   have htt : s.t * s.t = 1 := by
     rw [← pow_two, ← s.t_order]
     exact pow_orderOf_eq_one s.t
@@ -122,7 +117,7 @@ theorem y4_f4X_le_H (c : Ctx4 s e) (h42 : IsSylowIn 2 (⊤ : Subgroup G) s.T₂)
     rw [hstab]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hXcard : Nat.card ↥(f4X s) = 8 * Nat.card ↥(f4X s ⊓ s.H) := by
-    have hOS := natCard_orbit_mul_card_stabilizer' (Γ := ↥(f4X s)) s.t
+    have hOS := sec1011_card_orbit_mul_card_stabilizer (G := ↥(f4X s)) s.t
     rw [horb_card, hstab_card] at hOS
     exact hOS.symm
   have hXHpos : 0 < Nat.card ↥(f4X s ⊓ s.H) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.FFC4S3
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,10 +13,6 @@ namespace FFC
 
 open CFSG.Open CFSG.Quasithin.EmptyFaithfulMultiple CFSG.QuasithinUnique
 open scoped commutatorElement
-
-theorem card_sl2_two : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem sl2_noncomm : ∀ x y : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2),
     (x ^ 2 = 1 ∧ x ≠ 1 ∧ y ^ 3 = 1 ∧ y ≠ 1) → x * y ≠ y * x := by
@@ -210,7 +207,7 @@ theorem b58_split (hV : ∀ v : V, v ^ 2 = 1) {G A : Subgroup (MulAut V)} (hO2 :
     · exact (hKG₂ o ho).trans le_sup_right
   have hoff : Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
     have := hA.1.2.2.2 ⊥ bot_le
-    rwa [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at this
+    rwa [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at this
   have hfle : fixV F ≤ fixV A := hs3.fixV_le_fixV hV hoff
   have hfix : fixV (H i₀) = fixV F := by
     refine le_antisymm (B1.fixV_le_fixV hFle) fun v hv => ?_

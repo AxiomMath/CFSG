@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightF6Levi
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthBasic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

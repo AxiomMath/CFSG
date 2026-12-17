@@ -10,6 +10,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc11Case45
 public import CFSG.Quasithin.EmptyFaithful.SBc11Hat
 public import CFSG.Quasithin.EmptyFaithful.SzN3Lin2
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,11 +37,11 @@ private theorem Y153_eq_sup_centralizers_of_swap (h113 : StageLemma14113)
   have hK₁N : Y ≤ Subgroup.normalizer (K₁ : Set G) := fun y hy =>
     A4.mem_normalizer_of_conj_mem fun x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hYN hy) x).mp hx.1,
-        S153D.conj_mem_centralizer (hYV.1 hy) hx.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYV.1 hy) hx.2⟩
   have hK₂N : Y ≤ Subgroup.normalizer (K₂ : Set G) := fun y hy =>
     A4.mem_normalizer_of_conj_mem fun x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hYN hy) x).mp hx.1,
-        S153D.conj_mem_centralizer (hYV.2 hy) hx.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYV.2 hy) hx.2⟩
   have hK₂N₁ : K₂ ≤ Subgroup.normalizer (K₁ : Set G) :=
     fun x hx => hK₁N ((inf_le_left : K₂ ≤ Y) hx)
   have hV₁eq : B6.conjSub t₁ V₁ = V₂ :=
@@ -78,8 +79,8 @@ private theorem Y153_eq_sup_centralizers_of_swap (h113 : StageLemma14113)
     exact Nat.card_congr (Subgroup.equivMapOfInjective K₁ (MulAut.conj t₁).toMonoidHom
       (MulAut.conj t₁).injective).toEquiv.symm
   have hcard_sup : Nat.card ↥(K₁ ⊔ K₂) * Nat.card K₀ = Nat.card K₁ * Nat.card K₂ := by
-    have h := CFSG.Quasithin.H13.Ch4.card_sup_mul_card_inf_of_le_normalizer
-      (L := K₁) (X := K₂) hK₂N₁
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes
+      (A := K₁) (B := K₂) hK₂N₁
     rwa [hinf] at h
   have hcardP : Nat.card ↥(K₁ ⊔ K₂) = 9 * Nat.card K₀ := by
     have h := hcard_sup
@@ -131,11 +132,11 @@ private theorem Y153_le_sup_oTwoUpper_centralizers (h113 : StageLemma14113)
   have hK₁N : Y ≤ Subgroup.normalizer (K₁ : Set G) := fun y hy =>
     A4.mem_normalizer_of_conj_mem fun x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hYN hy) x).mp hx.1,
-        S153D.conj_mem_centralizer (hYV.1 hy) hx.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYV.1 hy) hx.2⟩
   have hK₂N : Y ≤ Subgroup.normalizer (K₂ : Set G) := fun y hy =>
     A4.mem_normalizer_of_conj_mem fun x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hYN hy) x).mp hx.1,
-        S153D.conj_mem_centralizer (hYV.2 hy) hx.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYV.2 hy) hx.2⟩
   have hYp1N : Y ≤ Subgroup.normalizer (Yp1 : Set G) := by
     rw [hYp1]
     exact hK₁N.trans (normalizer_le_normalizer_oTwoUpper K₁)
@@ -176,7 +177,7 @@ private theorem Y153_le_sup_oTwoUpper_centralizers (h113 : StageLemma14113)
     obtain ⟨k, hk⟩ := hO2 ⟨o, ho⟩
     have hk' : o ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hoY : o ∈ Y := (pCoreOf_le 2 Y) ho
-    obtain ⟨p', hp', hpow⟩ := A4.exists_pow_mul_eq (H := P) hp (hPn hoY) (2 ^ k)
+    obtain ⟨p', hp', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow (C := P) hp (hPn hoY) (2 ^ k)
     refine ⟨k, ?_⟩
     rw [hpo, hpow, hk', mul_one]
     exact hp'
@@ -184,7 +185,7 @@ private theorem Y153_le_sup_oTwoUpper_centralizers (h113 : StageLemma14113)
     have h := oTwoUpper_le_of_pow_mem (X := Y) (N := P) hpowmem
     have hYid : oTwoUpper Y = Y := by
       rw [hY]
-      exact oTwoUpper_oTwoUpper _
+      exact S15221.oTwoUpper_idem_eq _
     rwa [hYid] at h
   exact hYleP
 
@@ -246,7 +247,7 @@ theorem c134SqCond_of_ctx15331 (h113 : StageLemma14113)
       (Subgroup.mul_mem_iff_of_index_two hidx).2 (iff_of_false htS htS)
     exact Subgroup.mem_subgroupOf.mp hmem
   have hA : IsPGroup 2 ↥(omegaOneCenterOf T₁) :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_omegaOneCenterOf T₁)
+    G92.isPGroup_two_of_elem (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian T₁)
   have hTA : T ≤ Subgroup.normalizer (omegaOneCenterOf T₁ : Set G) :=
     (hTS.trans (normalizer_le_normalizer_of_characteristic_subgroupOf hT₁S hchar)).trans
       (normalizer_le_normalizer_omegaOneCenterOf T₁)

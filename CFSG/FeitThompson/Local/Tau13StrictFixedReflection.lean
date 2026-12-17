@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Local.TauOneHallFixedCentralizer
 import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -28,9 +29,9 @@ theorem le_normalizer_of_le_isCyclic_of_le_normalizer {G : Type*} [Group G] [Fin
     {E A R : Subgroup G} (hA : IsCyclic ↥A) (hRA : R ≤ A) (hE : E ≤ normalizer (A : Set G)) :
     E ≤ normalizer (R : Set G) := by
   intro g hg
-  rw [FreeCore.mem_normalizer_iff_map]
+  rw [mem_normalizer_iff_map_eq]
   have hAg : A.map (MulAut.conj g).toMonoidHom = A :=
-    (FreeCore.mem_normalizer_iff_map A g).1 (hE hg)
+    (mem_normalizer_iff_map_eq A g).1 (hE hg)
   refine eq_of_le_of_natCard_eq_of_isCyclic (A := A) ?_ hRA ?_
   · rw [← hAg]; exact Subgroup.map_mono hRA
   · exact (Nat.card_congr (R.equivMapOfInjective (MulAut.conj g).toMonoidHom

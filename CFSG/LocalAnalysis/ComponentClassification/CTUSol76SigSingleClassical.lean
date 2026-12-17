@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleChar2
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddOrthogonal
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddSymplectic
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotOddUnitary
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

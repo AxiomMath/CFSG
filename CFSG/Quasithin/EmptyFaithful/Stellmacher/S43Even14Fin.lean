@@ -9,11 +9,6 @@ namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.C14
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F53Mod Equiv
 open scoped commutatorElement
 
-set_option maxRecDepth 100000 in
-theorem fixS4F : ∀ σ : Perm (Fin 5), σ 4 = 4 → ∀ w : orth.W,
-    (∀ b ∈ S5SylF, orth.act b w = w) → orth.act σ w = w := by
-  decide +kernel
-
 @[expose] def outF (r : orth.W) : Finset (Perm (Fin 5)) :=
   Finset.univ.filter fun σ => σ ^ 4 = 1 ∧ σ ∉ S5SylF ∧ orth.act σ r = r
 
@@ -77,7 +72,7 @@ theorem mem_centralizer_fix (D : Dict5 X S Z) (x : ↥X) (h4 : D.ψ x 4 = 4) :
       ((Z ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
   rw [D.fix_eq]
   exact (D.mem_centralizer_map_iff _ x).mpr fun w hw =>
-    fixS4F _ h4 w fun b hb => hw b ((mem_S5Syl_iff b).mpr hb)
+    E20A.fix_of_fourF _ h4 w fun b hb => hw b ((mem_S5Syl_iff b).mpr hb)
 
 theorem inv_mul_mem_of_commute (D : Dict5 X S Z) {y : G} (hyY : y ∈ ⁅⁅Z, S⁆, S⁆)
     (hyC : y ∉ Z ⊓ Subgroup.centralizer (S : Set G)) {a b : G} (ha : a ∈ X) (hb : b ∈ X)

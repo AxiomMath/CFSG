@@ -38,7 +38,7 @@ theorem le_of_isPGroup_of_Pc_le (h : Hyp M V) {S : Subgroup G} (hS : IsPGroup 2 
     intro hbot
     exact hwne (Subgroup.mem_bot.mp (hbot ▸ hwZ))
   have hSZ : S ≤ Subgroup.normalizer (Z : Set G) := fun s hs =>
-    mem_normalizer_inf (Subgroup.le_normalizer (H := S) hs)
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer (H := S) hs)
       (mem_normalizer_centralizer (Subgroup.le_normalizer (H := S) hs))
   exact hSZ.trans (h.normalizer_le_M hZV hZne)
 
@@ -60,7 +60,7 @@ theorem centralizer_conj_Pc (h : Hyp M V) (g : G) :
 theorem pCore_le_conj_of_Pc_le (h : Hyp M V) {H : Subgroup G} (hPH : Pc M V ≤ H) {g : G}
     (hg : g ∈ H) : inSubgroup (pCore 2) H ≤ conjSubgroup g M := by
   have hO : conjSubgroup g (inSubgroup (pCore 2) H) = inSubgroup (pCore 2) H :=
-    conjSubgroup_eq_self_iff.mpr ((inSubgroup_pCore_two H).2.2 hg)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((inSubgroup_pCore_two H).2.2 hg)
   calc inSubgroup (pCore 2) H = conjSubgroup g (inSubgroup (pCore 2) H) := hO.symm
     _ ≤ conjSubgroup g M := Subgroup.map_mono (pCore_le_of_Pc_le h hPH)
 

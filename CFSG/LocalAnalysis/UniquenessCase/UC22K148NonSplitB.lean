@@ -121,7 +121,7 @@ theorem false_of_card_fixSub_subRep_le [Finite G] [Finite V] (hH : hP ρ = ⊤) 
     (invariant_commOn_top hNN).2 g (Subgroup.mem_top g) u hu
   have hV : Nat.card V = Nat.card (commOn ρ N ⊤) * Nat.card (fixSub ρ N) := by
     have h := card_inf_mul_card_sup (commOn ρ N ⊤) (fixSub ρ N)
-    rw [hcompl.inf_eq_bot, hcompl.sup_eq_top, card_eq_two_pow_finrank ⊥, finrank_bot, pow_zero,
+    rw [hcompl.inf_eq_bot, hcompl.sup_eq_top, Quasithin.H13.L14323.card_submodule ⊥, finrank_bot, pow_zero,
       one_mul, card_top_submodule] at h
     exact h
   have hactE : ∀ g : G, ∀ w ∈ fixSub ρ N, ρ g w = ρ (π g : G) w := fun g w hw => by
@@ -186,7 +186,7 @@ theorem false_of_card_fixSub_subRep_le [Finite G] [Finite V] (hH : hP ρ = ⊤) 
   have hinf : A ⊓ K ⊓ (A ⊓ N) = ⊥ := eq_bot_iff.2 fun g hg => by
     have h : g ∈ N ⊓ K := ⟨hg.2.2, hg.1.2⟩
     rwa [hNK] at h
-  have hc := CFSG.ComponentClassification.UnbalancedGS.AHelpers.card_sup_mul_card_inf
+  have hc := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer
     (A ⊓ K) (A ⊓ N) hnorm
   rw [hinf, Subgroup.card_bot, mul_one] at hc
   have heq : A ⊓ K ⊔ A ⊓ N = A :=

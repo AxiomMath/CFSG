@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372Twelve
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S13721b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372Eleven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -105,7 +107,7 @@ theorem card_mul_card_centralizer_F4 {X : Subgroup G}
       Nat.card (conjClosure S.V3 H) *
         Nat.card ↥(X ⊓ Subgroup.centralizer (conjClosure S.V3 H : Set G)) := by
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
-  have hV₁ : IsElemAbelian 2 (fsuV1 T V) := F7.isElemAbelian_mono hF.elemAbelian hF.V₁_le_V
+  have hV₁ : IsElemAbelian 2 (fsuV1 T V) := RankThree.PartTwo.Sec5.isElemAbelian_of_le hF.elemAbelian hF.V₁_le_V
   let _ : CommGroup ↥(conjClosure S.V3 H) := commGroupOfElemAbelian hab
   let _ : CommGroup ↥(fsuV1 T V) := commGroupOfElemAbelian hV₁
   have hB : ∀ u : ↥(conjClosure S.V3 H), u ^ 2 = 1 := fun u => Subtype.ext (by
@@ -212,11 +214,11 @@ theorem relIndex_U0_sup_F4 (h13314 : Stmt13_3_14_F4) :
       (S.V3 ⊔ (conjClosure S.V3 H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G))) = 4 := by
   set U₀ := conjClosure S.V3 H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G) with hU₀
   have hN : S.V3 ≤ Subgroup.normalizer (U₀ : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun v hv u hu => ?_
-    have hc := F7.isElemAbelian_comm hab (le_conjClosure _ _ hv) hu.1
+    refine CFSG.le_normalizer_of_conj fun v hv u hu => ?_
+    have hc := StandardType.a8nr_comm_of_mem hab (le_conjClosure _ _ hv) hu.1
     rw [hc, mul_inv_cancel_right]
     exact hu
-  have hprod := card_sup_mul_card_inf' hN
+  have hprod := card_sup_mul_card_inf_of_normalizes hN
   rw [S.V3_inf_U0_F4 hNS h13315 h1356two hH h13314, S.card_V1, S.card_V3] at hprod
   have r := Subgroup.relIndex_mul_card U₀ (S.V3 ⊔ U₀)
   rw [inf_eq_left.mpr le_sup_right] at r
@@ -425,11 +427,11 @@ theorem relIndex_DH_eq_F4 :
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
   have hgg : (C.g : G) * C.g ∈ H := hF.L₁T_le_H (C.g_sq_mem hhat)
   have hQ : conjSub ((C.g : G)⁻¹ * (C.g : G)⁻¹) (pCoreOf 2 H) = pCoreOf 2 H := by
-    apply F7.conjSub_eq_of_mem_normalizer
+    apply SzVB.OddAux.conjSub_eq_of_mem_normalizer'
     have : ((C.g : G) * C.g)⁻¹ ∈ H := H.inv_mem hgg
     rw [mul_inv_rev] at this
     exact le_normalizer_pCoreOf 2 H this
-  rw [← A6Twelve.relIndex_conjSub_conjSub (C.g : G)⁻¹, conjSub_inf, ← conjSub_mul, hQ]
+  rw [← F6.GoldAmLab6.relIndex_conjSub_eq (C.g : G)⁻¹, conjSub_inf, ← conjSub_mul, hQ]
 
 theorem relIndex_centralizer_A_le_F4
     (hna : ¬ IsElemAbelian 2 (conjClosure V H)) :

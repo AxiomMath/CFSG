@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtE217R3TwoC
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R3Rigid
 public import CFSG.Quasithin.EmptyFaithful.S146yBorel
 public import CFSG.Quasithin.Vol2.Ch3E213MOL2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -94,7 +95,7 @@ theorem false_of_single_borel (hS : Setting2 H T M V K) (hC2 : Case2 H T M K)
   have hmp := hS.toHyp2.hyp.minParabolic
   have hnab := nonab_star' (M := M) hS.mem_cComp
   have hX := asHyp_star' hmp hS.mem_cComp hS.eq_sup hC2 hsimp
-    (OL.center_eq_bot_of_simple hnab) hnab
+    (center_eq_bot_of_nonabelian hnab) hnab
   obtain ⟨v, hv2, hv1, -, hvM, -⟩ := exists_vbar hS.toHyp2
   have hBM : E2.star M H (M ⊓ K) ≤ E2.star M H M :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono H inf_le_left)

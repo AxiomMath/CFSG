@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankProjec
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuot
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,14 +64,6 @@ theorem sylow_subgroupOf_iff {G : Type*} [Group G] [Finite G] {M Y R : Subgroup 
       exact (key w).mp hw
     · intro hy
       exact ⟨e.symm y, (key _).mpr (by simpa using hy), by simp⟩
-
-theorem isPGroup_zpowers_of_mul_self {G : Type*} [Group G] {g : G} (hg : g * g = 1) :
-    IsPGroup 2 (zpowers g) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  refine ⟨1, Subtype.ext ?_⟩
-  change (g ^ k) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_two, hg, one_zpow]
 
 theorem isPGroup_sup_zpowers {G : Type*} [Group G] {Q : Subgroup G} {g : G} (hQ : IsPGroup 2 Q)
     (hg : g ∈ normalizer (Q : Set G)) (hg2 : g * g ∈ Q) : IsPGroup 2 ↥(Q ⊔ zpowers g) := by
@@ -141,7 +134,7 @@ variable {X : Type} [Group X] [Finite X] (h : Hyp52 X)
 
 abbrev M3 : Subgroup X := h.K ⊔ zpowers h.a
 
-theorem a_mem_M3 : h.a ∈ h.M3 := mem_sup_right (mem_zpowers h.a)
+theorem a_mem_M3 : h.a ∈ h.M3 := Subgroup.mem_sup_right (mem_zpowers h.a)
 
 abbrev aM : ↥h.M3 := ⟨h.a, h.a_mem_M3⟩
 
@@ -159,7 +152,7 @@ theorem subgroupOf_centralizer_eq :
   · intro hm
     exact ⟨m.2, congrArg Subtype.val hm⟩
 
-theorem sec8_isPGroup_Q : IsPGroup 2 h.Q := (Six.isPGroup_S h).to_le inf_le_left
+theorem sec8_isPGroup_Q : IsPGroup 2 h.Q := (isPGroup_S_aux h).to_le inf_le_left
 
 theorem aM_mul_self : h.aM * h.aM = 1 := Subtype.ext (Six.a_mul_a_self h)
 
@@ -186,14 +179,14 @@ theorem rhoA_adm (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentrali
     rwa [card_of_isSec8JType_three hq.2] at h1
 
 theorem rho_of_mem_K {k : X} (hk : k ∈ h.K) :
-    H.rho ⟨k, mem_sup_left hk⟩ = MulAut.conj (((⟨k, hk⟩ : h.K)) : h.K ⧸ pPrimeCore 2 h.K) :=
+    H.rho ⟨k, Subgroup.mem_sup_left hk⟩ = MulAut.conj (((⟨k, hk⟩ : h.K)) : h.K ⧸ pPrimeCore 2 h.K) :=
   Eight.modelHom_of_mem_K h.K H.a_mem_normalizer_K ⟨k, hk⟩
 
 theorem mem_K_iff (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (m : ↥h.M3) :
     (m : X) ∈ h.K ↔ H.rho m ∈ Cat8.Inn (h.K ⧸ pPrimeCore 2 h.K) := by
   constructor
   · intro hm
-    have : m = ⟨(m : X), mem_sup_left hm⟩ := rfl
+    have : m = ⟨(m : X), Subgroup.mem_sup_left hm⟩ := rfl
     rw [this, H.rho_of_mem_K hm]
     exact ⟨_, rfl⟩
   · intro hm
@@ -204,7 +197,7 @@ theorem mem_K_iff (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) (m : ↥
       exact hk
     · exfalso
       apply H.rhoA_not_mem_inner hCF1 hCF2
-      have hm' : m = ⟨k, mem_sup_left hk⟩ * h.aM := Subtype.ext hmk
+      have hm' : m = ⟨k, Subgroup.mem_sup_left hk⟩ * h.aM := Subtype.ext hmk
       rw [hm', map_mul, H.rho_of_mem_K hk, rho_aM] at hm
       obtain ⟨y, hy⟩ := hm
       refine ⟨(((⟨k, hk⟩ : h.K)) : h.K ⧸ pPrimeCore 2 h.K)⁻¹ * y, ?_⟩
@@ -232,7 +225,7 @@ theorem Q1_sylow :
   set C := h.M3 ⊓ centralizer ({h.a} : Set X) with hCdef
   have hCN : C ≤ N := le_inf inf_le_right (inf_le_left.trans h.M3_le_normalizer)
   have hNC : N ≤ normalizer (C : Set X) := by
-    refine le_normalizer_of_conj fun y hy w hw => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun y hy w hw => ?_
     have hyK : y ∈ normalizer (h.K : Set X) := H.normalizer_le_normalizer_K hy.2
     have hya : y * h.a = h.a * y := mem_centralizer_singleton_iff.mp hy.1
     have hwa : w * h.a = h.a * w := mem_centralizer_singleton_iff.mp hw.2
@@ -241,10 +234,10 @@ theorem Q1_sylow :
         (Six.a_mul_a_self h) hw.1
       have hyk : y * k * y⁻¹ ∈ h.K := (mem_normalizer_iff.mp hyK k).mp hk
       rcases hwk with rfl | rfl
-      · exact mem_sup_left hyk
+      · exact Subgroup.mem_sup_left hyk
       · rw [show y * (k * h.a) * y⁻¹ = (y * k * y⁻¹) * (y * h.a * y⁻¹) by group,
           show y * h.a * y⁻¹ = h.a by rw [hya, mul_inv_cancel_right]]
-        exact mul_mem (mem_sup_left hyk) h.a_mem_M3
+        exact mul_mem (Subgroup.mem_sup_left hyk) h.a_mem_M3
     · calc y * w * y⁻¹ * h.a = y * w * (y⁻¹ * h.a * y) * y⁻¹ := by group
         _ = y * w * h.a * y⁻¹ := by
             rw [show y⁻¹ * h.a * y = h.a by rw [mul_assoc, ← hya, inv_mul_cancel_left]]
@@ -268,7 +261,7 @@ theorem map_centralizer_aM (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8Inn
     (hOut : CFQ3Out) :
     (centralizer ({h.aM} : Set ↥h.M3)).map H.rho =
       centralizer ({H.rhoA} : Set (MulAut (h.K ⧸ pPrimeCore 2 h.K))) := by
-  have hA : IsPGroup 2 (zpowers h.aM) := isPGroup_zpowers_of_mul_self h.aM_mul_self
+  have hA : IsPGroup 2 (zpowers h.aM) := isPGroup_two_zpowers_of_mul_self h.aM_mul_self
   have h1 := Eight.map_centralizer_eq (H.not_two_dvd_card_ker_modelHom hCF1 hCF2) hA
   rw [centralizer_zpowers_eq, MonoidHom.map_zpowers, centralizer_zpowers_eq,
     H.rho_range hq hCF1 hCF2 hOut, top_inf_eq] at h1
@@ -329,7 +322,7 @@ theorem exists_g (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentrali
     exact (eq_of_sylow_of_le ⟨T, hT⟩ (map_mono hT₂T₁) le_rfl hT₁map₂).symm
   have hgT₁ : gh ∈ T₁.map H.rho := by
     rw [hT₁map]
-    exact mem_sup_right (mem_zpowers gh)
+    exact Subgroup.mem_sup_right (mem_zpowers gh)
   rw [← hT₂map] at hgT₁
   obtain ⟨g, hgT₂, hgg⟩ := mem_map.mp hgT₁
   have hgN' : g ∈ normalizer (Q1 : Set ↥h.M3) := hT₁N (hT₂T₁ hgT₂)

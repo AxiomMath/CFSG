@@ -223,21 +223,21 @@ theorem chain163_map (Q : Finset (Finset (Fin 24))) (V₈ V₉ : Subgroup V) :
     rw [Subgroup.map_bot, hM, ← hF] at h
     exact h
   have R1 : rk ↥(fixV (rImg ρ' (KY Γ Q))) = rk ↥(fixV (rImg ρ (KY Γ Q))) := by
-    rw [hF, rk_map]
+    rw [hF, ASVolI.H16.rk_map_mulEquiv]
   have L3 : IsChiefFactorUnder (actsOnModule (rImg ρ' (MY Γ Q))) (fixV (rImg ρ' (KY Γ Q)))
       (V₈.map e.toMonoidHom) ↔
       IsChiefFactorUnder (actsOnModule (rImg ρ (MY Γ Q))) (fixV (rImg ρ (KY Γ Q))) V₈ := by
     have h := chief_map e (rImg ρ (MY Γ Q)) (fixV (rImg ρ (KY Γ Q))) V₈
     rw [hM, ← hF] at h
     exact h
-  have R3 : rk ↥(V₈.map e.toMonoidHom) = rk ↥V₈ := rk_map e V₈
+  have R3 : rk ↥(V₈.map e.toMonoidHom) = rk ↥V₈ := ASVolI.H16.rk_map_mulEquiv e V₈
   have L5 : IsChiefFactorUnder (actsOnModule (rImg ρ' (MY Γ Q))) (V₈.map e.toMonoidHom)
       (V₉.map e.toMonoidHom) ↔
       IsChiefFactorUnder (actsOnModule (rImg ρ (MY Γ Q))) V₈ V₉ := by
     have h := chief_map e (rImg ρ (MY Γ Q)) V₈ V₉
     rw [hM] at h
     exact h
-  have R5 : rk ↥(V₉.map e.toMonoidHom) = rk ↥V₉ := rk_map e V₉
+  have R5 : rk ↥(V₉.map e.toMonoidHom) = rk ↥V₉ := ASVolI.H16.rk_map_mulEquiv e V₉
   have L7 : IsChiefFactorUnder (actsOnModule (rImg ρ' (MY Γ Q))) (V₉.map e.toMonoidHom) ⊤ ↔
       IsChiefFactorUnder (actsOnModule (rImg ρ (MY Γ Q))) V₉ ⊤ := by
     have h := chief_map e (rImg ρ (MY Γ Q)) V₉ ⊤
@@ -260,14 +260,14 @@ theorem chain164_map (Hx : Finset (Fin 24)) (V₅ V₆ : Subgroup V) :
     rw [Subgroup.map_bot, hM, ← hF] at h
     exact h
   have R1 : rk ↥(fixV (rImg ρ' (KY Γ Hx))) = rk ↥(fixV (rImg ρ (KY Γ Hx))) := by
-    rw [hF, rk_map]
+    rw [hF, ASVolI.H16.rk_map_mulEquiv]
   have L3 : IsChiefFactorUnder (actsOnModule (rImg ρ' (MY Γ Hx))) (fixV (rImg ρ' (KY Γ Hx)))
       (V₅.map e.toMonoidHom) ↔
       IsChiefFactorUnder (actsOnModule (rImg ρ (MY Γ Hx))) (fixV (rImg ρ (KY Γ Hx))) V₅ := by
     have h := chief_map e (rImg ρ (MY Γ Hx)) (fixV (rImg ρ (KY Γ Hx))) V₅
     rw [hM, ← hF] at h
     exact h
-  have R3 : rk ↥(V₅.map e.toMonoidHom) = rk ↥V₅ := rk_map e V₅
+  have R3 : rk ↥(V₅.map e.toMonoidHom) = rk ↥V₅ := ASVolI.H16.rk_map_mulEquiv e V₅
   have L5 : V₅.map e.toMonoidHom = commV (rImg ρ' (KY Γ Hx)) ↔
       V₅ = commV (rImg ρ (KY Γ Hx)) := by
     rw [← hK, commV_map]
@@ -278,7 +278,7 @@ theorem chain164_map (Hx : Finset (Fin 24)) (V₅ V₆ : Subgroup V) :
     have h := chief_map e (rImg ρ (MY Γ Hx)) V₅ V₆
     rw [hM] at h
     exact h
-  have R6 : rk ↥(V₆.map e.toMonoidHom) = rk ↥V₆ := rk_map e V₆
+  have R6 : rk ↥(V₆.map e.toMonoidHom) = rk ↥V₆ := ASVolI.H16.rk_map_mulEquiv e V₆
   have L8 : IsChiefFactorUnder (actsOnModule (rImg ρ' (MY Γ Hx))) (V₆.map e.toMonoidHom) ⊤ ↔
       IsChiefFactorUnder (actsOnModule (rImg ρ (MY Γ Hx))) V₆ ⊤ := by
     have h := chief_map e (rImg ρ (MY Γ Hx)) V₆ ⊤

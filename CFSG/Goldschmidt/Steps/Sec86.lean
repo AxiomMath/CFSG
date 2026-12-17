@@ -10,6 +10,9 @@ import CFSG.Goldschmidt.Steps.Sec86a
 import CFSG.Goldschmidt.Steps.Sec86b
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -24,7 +27,7 @@ theorem G86_of (h81 : S_G81) (h83 : S_G83) (h84 : S_G84) : S_G86 := by
   have hHa := (h81 G S A hset h4 a ha ha1 H hH).1
   set P := qCoreOf H p with hPdef
   have hHP : H ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have ha2 : a ^ 2 = 1 := hset.elem.2 a ha
   have hAH : A ≤ H := hset.le.trans (le_of_mem_benderM hset h4 ha hH)
   have hz2 : Nat.card (Subgroup.zpowers a) = 2 := by
@@ -34,7 +37,7 @@ theorem G86_of (h81 : S_G81) (h83 : S_G83) (h84 : S_G84) : S_G86 := by
     by_contra hne
     simp only [not_or] at hne
     have hta : t ∉ Subgroup.zpowers a := fun hmem =>
-      (mem_two hz2 (Subgroup.mem_zpowers a) ha1 hmem).elim hne.1 hne.2
+      (CFSG.eq_one_or_eq_of_card_eq_two hz2 (Subgroup.mem_zpowers a) ha1 hmem).elim hne.1 hne.2
     have := isCyclic_inf_centralizer h81 h84 hset h4 ha ha1 hH hp hp2 ht.1 ht2 hta
     have hle : P ≤ P ⊓ Subgroup.centralizer ({t} : Set G) := fun x hx =>
       ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp ht.2 x hx)⟩
@@ -56,10 +59,10 @@ theorem G86_of (h81 : S_G81) (h83 : S_G83) (h84 : S_G84) : S_G86 := by
   obtain ⟨n, hn, hnc'⟩ := exists_not_mem_centralizer hset h4
   obtain ⟨hca, -⟩ := conj_conj_eq_mul hset h4 hn hnc' ha ha1
   set b := n * a * n⁻¹ with hbdef
-  have hbA : b ∈ A := conj_mem hn ha
-  have hb2 : b * b = 1 := mul_self_eq_one hset.elem hbA
+  have hbA : b ∈ A := conj_mem_of_norm hn ha
+  have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hbA
   have hba : b ∉ Subgroup.zpowers a := fun hmem =>
-    (mem_two hz2 (Subgroup.mem_zpowers a) ha1 hmem).elim (conj_ne_one ha1) hca
+    (CFSG.eq_one_or_eq_of_card_eq_two hz2 (Subgroup.mem_zpowers a) ha1 hmem).elim (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one ha1) hca
   have hPab : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := fun x hx y hy =>
     comm_of_inv (hinvP b hbA hba) hx hy
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
@@ -81,7 +84,7 @@ theorem G86_of (h81 : S_G81) (h83 : S_G83) (h84 : S_G84) : S_G86 := by
       exact (pow_eq_one_iff_of_coprime (Nat.Coprime.pow_left k
         ((Nat.coprime_primes hp Nat.prime_two).mpr hp2))).mp
         ⟨by simpa using congrArg Subtype.val hk, by rw [sq]; exact hx2⟩
-    refine card_le_sq hp hPab hodd (hHP (hBH htB)) (mul_self_eq_one hBel htB)
+    refine card_le_sq hp hPab hodd (hHP (hBH htB)) (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hBel htB)
       (fun x hx => by
         have h := hinvP b hbA hba x hx
         rw [hbi] at h ⊢

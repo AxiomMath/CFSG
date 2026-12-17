@@ -144,3 +144,23 @@ theorem swaps_conj (τ₁ τ₂ : Perm (Fin 5)) (h₁ : τ₁.IsSwap) (h₂ : τ
   exact swaps_conj_fin a b c d hab hcd hac had hbc hbd
 
 end CFSG.QuasithinUnique.A5.Delta5
+
+end
+
+namespace CFSG.QuasithinUnique.A5.StdCfg
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5.Delta5
+
+public theorem cert14951_swap_zero_one_mem_Eset : Equiv.swap (0 : Fin 5) 1 ∈ Eset := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.A5.StdCfg
+
+namespace CFSG.QuasithinUnique.A5.StdCfg
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5.Delta5
+
+public theorem cert14951_swap_two_three_mem_Eset : Equiv.swap (2 : Fin 5) 3 ∈ Eset := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.A5.StdCfg

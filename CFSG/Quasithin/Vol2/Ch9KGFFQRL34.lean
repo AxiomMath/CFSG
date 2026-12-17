@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Make
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,17 +15,6 @@ open scoped IsMulCommutative
 section L34
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_eq_self_of_perfect {L : Subgroup G} (hL : Group.IsPerfect ↥L) :
-    ⁅L, L⁆ = L := by
-  have hm : (⊤ : Subgroup ↥L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hc : commutator ↥L = ⊤ := Group.isPerfect_def.mp hL
-  calc ⁅L, L⁆ = ⁅(⊤ : Subgroup ↥L).map L.subtype, (⊤ : Subgroup ↥L).map L.subtype⁆ := by rw [hm]
-    _ = Subgroup.map L.subtype ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ :=
-      (Subgroup.map_commutator _ _ _).symm
-    _ = L := by rw [← commutator_def, hc, hm]
 
 theorem le_center_of_coprime {Q : Type*} [Group Q] [Finite Q] (hq : CFSG.IsQuasisimple Q)
     (hev : 2 ∣ Nat.card Q) {N : Subgroup Q} (hN : N.Normal) (hc : Nat.Coprime 2 (Nat.card N)) :

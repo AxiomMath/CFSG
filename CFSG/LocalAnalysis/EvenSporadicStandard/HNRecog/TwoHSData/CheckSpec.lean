@@ -42,12 +42,12 @@ theorem IsEnumSet.memT_iff {n : ℕ} {E : Array Table} {S : Set (Equiv.Perm (Fin
     have hkT' : E[k]! = T := by rw [getElem!_pos E k hk, hkT]
     have hTx' : tblEq n x E[k]! = true := by rw [hkT']; exact hTx
     obtain ⟨g', hg'S, hrep⟩ := h.rep k hk
-    rw [rep_unique hx (rep_of_tblEq hrep hTx')]
+    rw [TwoFi22.DS81.RouteP.Model.rep_unique hx (rep_of_tblEq hrep hTx')]
     exact hg'S
   · intro hg
     obtain ⟨k, hk, hrep⟩ := h.cov g hg
     rw [memT, Array.any_eq_true']
-    exact ⟨E[k]!, getElem!_mem_array hk, (tblEq_iff_eq hx hrep).2 rfl⟩
+    exact ⟨E[k]!, getElem!_mem_array hk, (KS.Tbl.tblEq_iff_eq hx hrep).2 rfl⟩
 
 theorem IsEnumSet.forall_iff {n : ℕ} {E : Array Table} {S : Set (Equiv.Perm (Fin n))}
     (h : IsEnumSet n E S) (b : Table → Bool) (Q : Equiv.Perm (Fin n) → Prop)
@@ -143,7 +143,7 @@ theorem enumW_spec {cap m : ℕ} {ws : List (List ℕ)} (h : enumW cap m ws = tr
     have hrepw := rep_elemW_of_gensOK hgens hwok
     have hpermtab : permOK 1408 (tabW w) = true :=
       hperm (tabW w) (by simp only [tabsW, List.mem_map]; exact ⟨w, hw, rfl⟩)
-    exact rep_unique (rep_tp hpermtab) hrepw
+    exact TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hpermtab) hrepw
   have hgen : genOf 1408 (tabsW ws) = closure (elemW '' {w | w ∈ ws}) := by
     apply le_antisymm
     · rw [genOf, closure_le]

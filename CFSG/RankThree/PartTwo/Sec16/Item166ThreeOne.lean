@@ -119,7 +119,7 @@ theorem le_M_of_le_normalizer (h : Sec17Std G A c L Y₀) {Z E : Subgroup G} (hE
   have hNUM : Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) :=
     Proof165.normalizer_le_M h hPne hUsyl.isPGroup hYAU
   have hfr : Z ≤ E ⊔ (Z ⊓ Subgroup.normalizer (U : Set G)) :=
-    Proof17Res12.le_sup_inf_normalizer (H := Z) hEZ hZE hUsyl
+    LocalAnalysis.RankThreeUC.AGL81C.frattini_le_sup_normalizer (H := Z) hEZ hZE hUsyl
   exact hfr.trans (sup_le hEM fun z hz => hNUM hz.2)
 
 end CFSG.RankThree.PartTwo.Sec16.Proof166Three

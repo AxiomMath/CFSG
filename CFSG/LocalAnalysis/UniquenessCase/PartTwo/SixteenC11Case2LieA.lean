@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.StatedAPI
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubflag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,18 +24,6 @@ theorem s16c11_case2lie_coe_slEquiv_symm (m : ℕ) (K : Type) [Field K]
     (((s16c11_case2lie_slEquiv m K).symm g : StatedSL m K) : GL (Fin m) K) =
       Matrix.SpecialLinearGroup.toGL g :=
   rfl
-
-private theorem s16c11_case2lie_eq_one_of_ne_zero {K : Type} [Field K] (hK : Nat.card K = 2)
-    {x : K} (hx : x ≠ 0) : x = 1 := by
-  have : Subsingleton Kˣ :=
-    (Nat.card_eq_one_iff_unique.mp (by rw [Nat.card_units, hK])).1
-  exact congrArg Units.val (Subsingleton.elim (Units.mk0 x hx) 1)
-
-private theorem s16c11_case2lie_eq_zero_or_eq_one {K : Type} [Field K] (hK : Nat.card K = 2)
-    (x : K) : x = 0 ∨ x = 1 := by
-  by_cases hx : x = 0
-  · exact Or.inl hx
-  · exact Or.inr (s16c11_case2lie_eq_one_of_ne_zero hK hx)
 
 private theorem s16c11_case2lie_mulVec_single_apply (m : ℕ) {K : Type} [Field K]
     (M : Matrix (Fin m) (Fin m) K) (j k : Fin m) :
@@ -105,7 +94,7 @@ private theorem s16c11_case2lie_mem_unitriangular_of_isUpperTriangular {m : ℕ}
         (f := fun k => (g : Matrix (Fin m) (Fin m) K) k k) (Finset.mem_univ i) h0
     rw [hzero] at hprod
     exact one_ne_zero hprod.symm
-  exact s16c11_case2lie_eq_one_of_ne_zero hK hne
+  exact eq_one_of_card_two hK hne
 
 private theorem s16c11_case2lie_isUpperTriangular_of_mem_flagStabilizer_of_fix {m : ℕ}
     (hm : 2 ≤ m) {K : Type} [Field K] {g : SpecialLinearGroup (Fin m) K}
@@ -205,8 +194,8 @@ private theorem s16c11_case2lie_mem_flagSpace_two_cases {m : ℕ} (hm : 2 ≤ m)
     have h0 : (j : ℕ) ≠ 0 := fun h => hj0 (Fin.ext h)
     have h1 : (j : ℕ) ≠ 1 := fun h => hj1 (Fin.ext h)
     omega
-  rcases s16c11_case2lie_eq_zero_or_eq_one hK (w ⟨0, by omega⟩) with h0 | h0 <;>
-    rcases s16c11_case2lie_eq_zero_or_eq_one hK (w ⟨1, by omega⟩) with h1 | h1
+  rcases eq_zero_or_eq_one_of_card hK (w ⟨0, by omega⟩) with h0 | h0 <;>
+    rcases eq_zero_or_eq_one_of_card hK (w ⟨1, by omega⟩) with h1 | h1
   · exfalso
     apply hw0
     funext j
@@ -294,7 +283,7 @@ theorem s16c11_case2lie_unitriangular_relIndex_flagStabilizer {m : ℕ} (hm : 2 
     exact LinearFlag.mem_flagStabilizer.mp
       (LinearFlag.upperTriangular_le_flagStabilizer {i}
         (LinearFlag.unitriangular_le_upperTriangular m K
-          (LinearFlag.transvection_mem_unitriangular h01 (1 : K)))) i (Set.mem_singleton i)
+          (QuasithinUnique.K1.transvection_mem_unitriangular h01 (1 : K)))) i (Set.mem_singleton i)
   have htV : t ∈ V := by
     rw [ht]
     exact V.mul_mem huV hsV

@@ -56,12 +56,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaGrpSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaModSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoreD2J2
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -108,12 +104,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLargeHolds
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamPairCentral
@@ -123,7 +116,6 @@ public import CFSG.RankThree.Native.FiveLocalForms
 public import CFSG.RankThree.Native.FiveLocalInterface
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.RankThree.PartOne.K1214.OmegaAlg
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
@@ -155,6 +147,10 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi24FiveOfFi23
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -164,7 +160,6 @@ open CFSG.Open
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3 (autIm)
 open CFSG.LocalAnalysis.RankThreeUC.S15.K37
   (isPGroup_autIm le_centralizer_of_autIm_eq_bot mem_normalizer_autIm)
-open CFSG.RankThree.PartTwo.KFacts (congr_mulAutConj)
 open CFSG.RankThree.PartTwo.Sec4.Census (SporadicMultipliers sporadicMultiplierOrder)
 open CFSG.RankThree.PartOne.Census3 (sporadicsThm3)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (SporPlaneConf K315Spor)
@@ -178,9 +173,8 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   (sporadicOPrimeHolds_Co1_five sporadicOuterHolds_Co1 sporadicOnePairHolds_B_of_oPrime
    oPrimeCoreTrivialAt_B_five sporadicOnePairHolds_M_of_gmat oPrimeCoreTrivialAt_gmat_of_uninverted
    uninvertedOPrimeTrivial_gmat_of_twoATwoCommuting oPrimeCoreTrivialAt_seven_Gmat_of_classes)
-open CFSG.HardMathSupport.Dickson.I271
-  (fi23EquivCarrier fi24EquivCarrier centGen_fi23J_five centGen_fi24J_five sporPlaneKill_Co1_seven
-   sporPlaneKill_Fi24Prime_seven centGen_Gmat_eleven factorization_sq_of_eq)
+open CFSG.HardMathSupport.Dickson.I271 (fi23EquivCarrier fi24EquivCarrier centGen_fi23J_five
+  sporPlaneKill_Co1_seven sporPlaneKill_Fi24Prime_seven centGen_Gmat_eleven factorization_sq_of_eq)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat (twoATwoCommuting_five_Gmat)
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenCensus (monsterSevenClasses)
 
@@ -251,7 +245,7 @@ theorem noPlaneAt_ge_five (hOut : SporadicOuterLeTwo) (hTab : SporadicP2Table)
     have h : monsterOrder = 13 ^ 3 * 367782168773105542051187940355808264454144000000000 := by
       norm_num [monsterOrder]
     rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, h,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rcases hTab s p hp hp2 h2 with (⟨rfl, -⟩ | ⟨rfl, hs5⟩ | ⟨rfl, rfl⟩) |
@@ -289,7 +283,7 @@ theorem noPlaneAt_ge_five (hOut : SporadicOuterLeTwo) (hTab : SporadicP2Table)
     · have h1 := noPlaneAt_of_model (M := CFSG.Sporadic.Fi23.J) F hp hp2
       exact h1 fi23EquivCarrier centGen_fi23J_five
     · have h1 := noPlaneAt_of_model (M := CFSG.Sporadic.Fi24.J) F hp hp2
-      exact h1 fi24EquivCarrier centGen_fi24J_five
+      exact h1 fi24EquivCarrier HardMathSupport.Dickson.I271.centGen_fi24J_five_of_fi23
     · exact absurd (by decide) hs
   ·
     simp only [Finset.mem_insert, Finset.mem_singleton] at hs7

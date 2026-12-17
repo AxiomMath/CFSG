@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1Defs
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIISUS5
 
 public section
@@ -19,21 +18,21 @@ abbrev SUG (k : ℕ) : Type := ↥(Unitary.SU SUσ k)
 
 variable {k : ℕ}
 
-private theorem su_card : Nat.card SUF = 4 := by
+public theorem su_card : Nat.card SUF = 4 := by
   rw [GaloisField.card 2 (2 * 1) (by norm_num)]
   norm_num
 
-private theorem su_card_sq : Nat.card SUF = (2 ^ 1) ^ 2 := by
+public theorem su_card_sq : Nat.card SUF = (2 ^ 1) ^ 2 := by
   rw [su_card]; norm_num
 
-private theorem su_sigma_involutive : ∀ c : SUF, SUσ (SUσ c) = c :=
+public theorem su_sigma_involutive : ∀ c : SUF, SUσ (SUσ c) = c :=
   unitaryInvolution_involutive su_card_sq
 
-private theorem su_sigma_apply (c : SUF) : SUσ c = c ^ 2 := by
+public theorem su_sigma_apply (c : SUF) : SUσ c = c ^ 2 := by
   rw [SUσ, unitaryInvolution_apply]
   norm_num
 
-private theorem su_algebraMap_sq (z : ZMod 2) :
+public theorem su_algebraMap_sq (z : ZMod 2) :
     (algebraMap (ZMod 2) SUF z) ^ 2 = algebraMap (ZMod 2) SUF z := by
   rw [← map_pow]
   congr 1
@@ -82,12 +81,6 @@ noncomputable def suOmega : SUF := exists_suOmega.choose
 
 theorem suOmega_spec : suOmega ^ 2 + suOmega + 1 = 0 := exists_suOmega.choose_spec
 
-private theorem suOmega_ne_zero : suOmega ≠ 0 := by
-  intro h
-  have hspec := suOmega_spec
-  rw [h] at hspec
-  norm_num at hspec
-
 private theorem suOmega_ne_one : suOmega ≠ 1 := by
   intro h
   have hspec := suOmega_spec
@@ -98,11 +91,6 @@ private theorem suOmega_ne_one : suOmega ≠ 1 := by
     rw [show (3 : SUF) = 2 + 1 by norm_num, h2, zero_add]
   rw [h3] at hspec
   exact one_ne_zero hspec
-
-private theorem suOmega_sq : suOmega ^ 2 = suOmega + 1 := by
-  have h := suOmega_spec
-  have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
-  linear_combination h - (suOmega + 1) * h2
 
 private noncomputable def suB (v : Fin 4 → ZMod 2) : SUF :=
   algebraMap (ZMod 2) SUF (v 1) + algebraMap (ZMod 2) SUF (v 2) * suOmega
@@ -115,54 +103,54 @@ private theorem suB_add (v w : Fin 4 → ZMod 2) : suB (v + w) = suB v + suB w :
 
 @[expose] def sI1 (hk : 4 ≤ k) : Fin k := ⟨1, by omega⟩
 
-private theorem su_sI0_ne_sI1 (hk : 4 ≤ k) : sI0 hk ≠ sI1 hk := by
+public theorem su_sI0_ne_sI1 (hk : 4 ≤ k) : sI0 hk ≠ sI1 hk := by
   intro h
   have hv := congrArg Fin.val h
   simp [sI0, sI1] at hv
 
-private theorem su_rev_sI0_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI0 hk) ≠ sI0 hk := by
+public theorem su_rev_sI0_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI0 hk) ≠ sI0 hk := by
   intro h
   have hv := congrArg Fin.val h
   simp [sI0, Fin.val_rev] at hv
   omega
 
-private theorem su_rev_sI0_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI0 hk) ≠ sI1 hk := by
+public theorem su_rev_sI0_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI0 hk) ≠ sI1 hk := by
   intro h
   have hv := congrArg Fin.val h
   simp [sI0, sI1, Fin.val_rev] at hv
   omega
 
-private theorem su_rev_sI1_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI0 hk := by
+public theorem su_rev_sI1_ne_sI0 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI0 hk := by
   intro h
   have hv := congrArg Fin.val h
   simp [sI0, sI1, Fin.val_rev] at hv
   omega
 
-private theorem su_rev_sI1_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI1 hk := by
+public theorem su_rev_sI1_ne_sI1 (hk : 4 ≤ k) : Fin.rev (sI1 hk) ≠ sI1 hk := by
   intro h
   have hv := congrArg Fin.val h
   simp [sI1, Fin.val_rev] at hv
   omega
 
-private theorem su_rev_sI0_ne_rev_sI1 (hk : 4 ≤ k) :
+public theorem su_rev_sI0_ne_rev_sI1 (hk : 4 ≤ k) :
     Fin.rev (sI0 hk) ≠ Fin.rev (sI1 hk) := fun h => su_sI0_ne_sI1 hk (Fin.rev_injective h)
 
-private theorem su_sI0_ne_rev_sI0 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI0 hk) :=
+public theorem su_sI0_ne_rev_sI0 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI0 hk) :=
   (su_rev_sI0_ne_sI0 hk).symm
 
-private theorem su_sI0_ne_rev_sI1 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI1 hk) :=
+public theorem su_sI0_ne_rev_sI1 (hk : 4 ≤ k) : sI0 hk ≠ Fin.rev (sI1 hk) :=
   (su_rev_sI1_ne_sI0 hk).symm
 
 private theorem su_sI1_ne_sI0 (hk : 4 ≤ k) : sI1 hk ≠ sI0 hk :=
   (su_sI0_ne_sI1 hk).symm
 
-private theorem su_sI1_ne_rev_sI0 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI0 hk) :=
+public theorem su_sI1_ne_rev_sI0 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI0 hk) :=
   (su_rev_sI0_ne_sI1 hk).symm
 
-private theorem su_sI1_ne_rev_sI1 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI1 hk) :=
+public theorem su_sI1_ne_rev_sI1 (hk : 4 ≤ k) : sI1 hk ≠ Fin.rev (sI1 hk) :=
   (su_rev_sI1_ne_sI1 hk).symm
 
-private theorem su_rev_sI1_ne_rev_sI0 (hk : 4 ≤ k) :
+public theorem su_rev_sI1_ne_rev_sI0 (hk : 4 ≤ k) :
     Fin.rev (sI1 hk) ≠ Fin.rev (sI0 hk) := (su_rev_sI0_ne_rev_sI1 hk).symm
 
 @[expose] noncomputable def suCorner (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) :
@@ -235,7 +223,7 @@ private theorem suCorner_apply_11 (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) :
   simp [su_sI0_ne_sI1 hk, su_sI1_ne_rev_sI1 hk,
     su_rev_sI0_ne_rev_sI1 hk]
 
-private theorem su_neg_eq (x : SUF) : -x = x := by
+public theorem su_neg_eq (x : SUF) : -x = x := by
   have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
   have hxx : x + x = 0 := by rw [← two_mul, h2, zero_mul]
   exact neg_eq_of_add_eq_zero_left hxx
@@ -438,5 +426,32 @@ theorem isElemAbelian_suZ0 (hk : 4 ≤ k) : IsElemAbelian 2 (suZ0 hk) := by
       funext i
       exact (by decide : ∀ a : ZMod 2, a + a = 0) (v.toAdd i)
     rw [hv2, suZ_zero]
+
+end CFSG.StandardType.RCKK1IIISU
+
+end
+
+namespace CFSG.StandardType.RCKC1
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open CFSG.StandardType.RCKK1IIISU
+variable {k : ℕ}
+
+public theorem rckSU_suZ_inv (hk : 4 ≤ k) (v : Fin 4 → ZMod 2) : (suZ hk v)⁻¹ = suZ hk v := by
+  refine inv_eq_of_mul_eq_one_right ?_
+  rw [suZ_add]
+  have hv : v + v = 0 := by
+    funext i
+    exact CharTwo.add_self_eq_zero (v i)
+  rw [hv, suZ_zero]
+
+end CFSG.StandardType.RCKC1
+
+namespace CFSG.StandardType.RCKK1IIISU
+
+public theorem rckSUc_two (x : SUF) : x + x = 0 := by
+  have h2 : (2 : SUF) = 0 := CharP.cast_eq_zero SUF 2
+  have h : (2 : SUF) * x = 0 := by rw [h2, zero_mul]
+  simpa [two_mul] using h
 
 end CFSG.StandardType.RCKK1IIISU

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SteinbergBQA7RepeatedTransvectionCenter
 public import CFSG.Quasithin.SteinbergCGA7TreeReduction
 public import CFSG.Quasithin.SteinbergBNA7PathModule
 public import CFSG.Quasithin.SteinbergBNA7E6Word
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -169,15 +173,15 @@ theorem eq_transv_of_mem_isometryGroup (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     intro x hx
     have h := mem_isometryGroup.1 hn x y
     rw [hnx, hnx, hx, hy, zero_smul, add_zero, one_smul, map_add, add_eq_left] at h
-    rw [isAlt_apply_comm hβ]
+    rw [alt_comm hβ]
     exact h
   obtain ⟨z, hz⟩ : ∃ z, β u z = 1 := by
     by_contra h
     push Not at h
-    exact hu (hnd.1 u fun z => zmod_two_eq_zero_of_ne_one (h z))
+    exact hu (hnd.1 u fun z => eq_zero_of_ne_one (h z))
   have hfz : f z = 1 := by
     by_contra h
-    have h' := hker z (zmod_two_eq_zero_of_ne_one h)
+    have h' := hker z (eq_zero_of_ne_one h)
     rw [hz] at h'
     exact one_ne_zero h'
   have hfeq : ∀ x, f x = β u x := by
@@ -309,10 +313,10 @@ theorem no_three_S3_binary_transvection_group_linear_or_deleted_symmetric {V : T
         rintro _ ⟨l, hl, rfl⟩
         have hl' : (pairGraph hβ a).Reachable i l := hl
         rw [SetLike.mem_coe, LinearMap.mem_ker]
-        apply zmod_two_eq_zero_of_ne_one
+        apply eq_zero_of_ne_one
         intro h1
         apply hk
-        exact hl'.trans ((pairGraph_adj hβ a).2 (by rw [isAlt_apply_comm hβ]; exact h1)).reachable
+        exact hl'.trans ((pairGraph_adj hβ a).2 (by rw [alt_comm hβ]; exact h1)).reachable
       exact hle hx
     have hinvU : ∀ k, ∀ x ∈ U, (transv hβ (a k) : V →ₗ[ZMod 2] V) x ∈ U := by
       intro k x hx

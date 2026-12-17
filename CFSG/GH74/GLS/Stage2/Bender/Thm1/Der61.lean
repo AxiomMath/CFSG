@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der61a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,16 +18,6 @@ section P61
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem inverts_comm {z : G} {A : Subgroup G} (h : Inverts z A) :
-    ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
-  intro x hx y hy
-  have h1 := h (x * y) (A.mul_mem hx hy)
-  have h2 : z * (x * y) * z⁻¹ = (z * x * z⁻¹) * (z * y * z⁻¹) := by group
-  rw [h2, h x hx, h y hy, mul_inv_rev] at h1
-  have h3 := congrArg (fun t => t⁻¹) h1
-  simpa using h3.symm
-
 theorem prime_dvd_card_of_Op_ne_bot {r : ℕ} (hr : r.Prime) {X : Subgroup G} (h : Op r X ≠ ⊥) :
     r ∣ Nat.card ↥X := by
   have : Fact r.Prime := ⟨hr⟩
@@ -31,7 +25,7 @@ theorem prime_dvd_card_of_Op_ne_bot {r : ℕ} (hr : r.Prime) {X : Subgroup G} (h
   have hn0 : n ≠ 0 := by
     rintro rfl
     exact h (Subgroup.eq_bot_of_card_eq _ (by rw [hn, pow_zero]))
-  have h1 : Nat.card ↥(Op r X) ∣ Nat.card ↥X := Subgroup.card_dvd_of_le (Op_le r X)
+  have h1 : Nat.card ↥(Op r X) ∣ Nat.card ↥X := Subgroup.card_dvd_of_le (Thm2.Op_le' r X)
   rw [hn] at h1
   exact (dvd_pow_self r hn0).trans h1
 
@@ -39,11 +33,11 @@ theorem prop6_1_of (hB12 : Bender12) (hB13 : Bender13) (h118 : IG_11_8) : Prop6_
   intro G _ _ z k S M p hC X hXP hX0 hXC
   have hp := hC.prime
   have hp2 := hC.p_ne_two
-  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_two hC.orderOf_z
+  have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hC.orderOf_z
   have hPp : IsPGroup p ↥(Op p M) := isPGroup_Op p hp M
   have hXF : X ≤ Fm M := hXP.trans (Op_le_Fm p hp M)
   have hXM : X ≤ M := hXF.trans (Fm_le M)
-  have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := le_normalizer_Op p M hC.z_mem
+  have hzP : z ∈ normalizer ((Op p M : Subgroup G) : Set G) := Thm2.le_normalizer_Op' p M hC.z_mem
   refine ⟨hXF, hX0, hXC (mem_Cen_self z), ?_⟩
   by_contra hNX
   have hXn : normalizer (X : Set G) ≠ ⊤ := normalizer_ne_top hC hX0 hXM
@@ -106,7 +100,7 @@ theorem prop6_1_of (hB12 : Bender12) (hB13 : Bender13) (h118 : IG_11_8) : Prop6_
       have hwP : u * z * u⁻¹ * z⁻¹ ∈ Op p M := by
         have h1 := (Op p M).mul_mem hu.1 ((mem_normalizer_iff.mp hzP u⁻¹).mp ((Op p M).inv_mem hu.1))
         simpa [mul_assoc] using h1
-      have hwDM : u * z * u⁻¹ * z⁻¹ ∈ D ⊓ M := ⟨hFND ▸ hwF, Op_le p M hwP⟩
+      have hwDM : u * z * u⁻¹ * z⁻¹ ∈ D ⊓ M := ⟨hFND ▸ hwF, Thm2.Op_le' p M hwP⟩
       rw [hD1, Subgroup.mem_bot] at hwDM
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc u * z = (u * z * u⁻¹ * z⁻¹) * z * u := by group
@@ -162,11 +156,11 @@ theorem prop6_1_of (hB12 : Bender12) (hB13 : Bender13) (h118 : IG_11_8) : Prop6_
     have hadm : Adm z N q := ⟨hNmem, hTwo, hq.1, hOqM⟩
     have hinvq : Inverts z (Op q N) := fun x hx => hinvD x (hOqD hx)
     have hinvP : Inverts z (Op p M) := hC.choice.inv ⟨N, q, hadm, hinvq⟩
-    have hPab := inverts_comm hinvP
+    have hPab := Final.Thm4.EvenOver.core_inverts_comm hinvP
     have hPN : Op p M ≤ N := by
       intro x hx
       refine hXN ?_
-      refine mem_normalizer_of_forall fun y hy => ?_
+      refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       have h1 := hPab x hx y (hXP hy)
       have e : x * y * x⁻¹ = y := by rw [h1]; group
       rw [e]
@@ -195,7 +189,7 @@ theorem prop6_1_of (hB12 : Bender12) (hB13 : Bender13) (h118 : IG_11_8) : Prop6_
       exact mem_of_sq_mem (hpodd.pow) hu1 hu2
     have hP0 : Op p M ≠ ⊥ := fun h => hC.not_cen (h ▸ bot_le)
     have hnormP : normalizer ((Op p M : Subgroup G) : Set G) = M :=
-      normalizer_eq_of_normalized hC hP0 (Op_le p M) (le_normalizer_Op p M)
+      normalizer_eq_of_normalized hC hP0 (Thm2.Op_le' p M) (Thm2.le_normalizer_Op' p M)
     have hDM' : D ≤ M := by
       intro d hd
       have hdc : d ∈ centralizer ((Op p M : Subgroup G) : Set G) := by

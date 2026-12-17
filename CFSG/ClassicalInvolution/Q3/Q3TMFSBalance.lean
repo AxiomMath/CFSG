@@ -22,7 +22,7 @@ theorem mem_oddCore_iff_mem_oddCoreIn (hL : IsClassicalMember3 L z) (x : L) :
     have h1 : (x : Y) ∈ oddCoreIn L := ⟨x, hx, rfl⟩
     exact oddCoreIn_le_of_isSubnormal hL.subnormal h1
   · intro hx
-    have hLC : L ≤ Subgroup.centralizer ({z} : Set Y) := isSubnormal_le hL.subnormal
+    have hLC : L ≤ Subgroup.centralizer ({z} : Set Y) := IsSubnormal.le hL.subnormal
     set S : Subgroup Y := oddCoreIn (Subgroup.centralizer ({z} : Set Y)) ⊓ L with hS
     have hSL : S ≤ L := inf_le_right
     have hodd : Odd (Nat.card S) :=
@@ -33,18 +33,11 @@ theorem mem_oddCore_iff_mem_oddCoreIn (hL : IsClassicalMember3 L z) (x : L) :
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact ⟨conj_mem_oddCoreIn (hLC g.2) hn.1, L.mul_mem (L.mul_mem g.2 hn.2) (L.inv_mem g.2)⟩
-    have hsub : IsSubnormal S L := isSubnormal_of_normal_subgroupOf hSL hnormal
+    have hsub : IsSubnormal S L := Quasithin.A3.subnormal_of_normal hSL hnormal
     have h2 : S ≤ oddCoreIn L := le_oddCoreIn_of_isSubnormal hsub hodd
     obtain ⟨y, hy, hyx⟩ := h2 ⟨hx, x.2⟩
     have : y = x := Subtype.ext hyx
     rwa [this] at hy
-
-theorem pPrimeCore_two_eq_componentOddCore (G : Type*) [Group G] :
-    pPrimeCore 2 G = componentClassificationOddCore G := by
-  unfold CFSG.pPrimeCore componentClassificationOddCore
-  congr 1
-  ext N
-  exact and_congr_right fun _ => Nat.coprime_two_left
 
 omit [Finite Y] in
 theorem subgroupOf_oddCoreIn_eq (C : Subgroup Y) :
@@ -52,13 +45,13 @@ theorem subgroupOf_oddCoreIn_eq (C : Subgroup Y) :
   have h1 : (oddCoreIn C).subgroupOf C = componentClassificationOddCore ↥C :=
     Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
   rw [h1]
-  exact (pPrimeCore_two_eq_componentOddCore (↥C)).symm
+  exact (CatalogueBAlternating.primeCore_two_eq_oddCore (↥C)).symm
 
 theorem isSolvTwoCompSL23In_sup_oddCoreIn (hL : IsClassicalMember3 L z) :
     IsSolvTwoCompSL23In (Subgroup.centralizer ({z} : Set Y))
       (L ⊔ oddCoreIn (Subgroup.centralizer ({z} : Set Y))) := by
   set C : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hC
-  have hLC : L ≤ C := isSubnormal_le hL.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hL.subnormal
   refine ⟨sup_le hLC (oddCoreIn_le C), ?_⟩
   let π : ↥C →* ↥C ⧸ pPrimeCore 2 ↥C := QuotientGroup.mk' (pPrimeCore 2 ↥C)
   let φ0 : ↥L →* ↥C ⧸ pPrimeCore 2 ↥C := π.comp (Subgroup.inclusion hLC)
@@ -67,9 +60,9 @@ theorem isSolvTwoCompSL23In_sup_oddCoreIn (hL : IsClassicalMember3 L z) :
   refine ⟨φ0.range, ?_, ?_, ?_⟩
   · rw [hrange]
     have h1 : IsSubnormal (L.subgroupOf C) (C.subgroupOf C) :=
-      isSubnormal_subgroupOf hL.subnormal C
+      LBalance.subnormal_subgroupOf hL.subnormal C
     rw [Subgroup.subgroupOf_self] at h1
-    exact (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h1
+    exact (IsSubnormal.mathlib h1
       Subgroup.IsSubnormal.top).map (QuotientGroup.mk'_surjective _)
   · obtain ⟨e⟩ := hL.nonempty_equiv
     have hker : φ0.ker = classicalInvolutionOddCore L := by
@@ -98,7 +91,7 @@ theorem typeABExcluded_of_solvBalance (h : SolvableL2PrimeBalance) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hS.normal
   set C : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hC
-  have hLC : L ≤ C := isSubnormal_le hL.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hL.subnormal
   have hbal := h Y z hL.orderOf_eq_two (L ⊔ oddCoreIn C) (isSolvTwoCompSL23In_sup_oddCoreIn hL)
   have hz2 : IsPGroup 2 (Subgroup.zpowers (⟨z, hL.mem⟩ : L)) :=
     IsPGroup.of_card (n := 1) (by
@@ -115,7 +108,7 @@ theorem typeABExcluded_of_solvBalance (h : SolvableL2PrimeBalance) :
       simpa using this
     refine ⟨⟨(x : Y), hxV⟩, Subgroup.subset_closure ⟨k, Subtype.ext hk'⟩, rfl⟩
   have hO : CFSG.pPrimeCore 2 Y = ⊥ := by
-    rw [pPrimeCore_two_eq_componentOddCore]
+    rw [CatalogueBAlternating.primeCore_two_eq_oddCore]
     exact hS.oddCore
   have hCT : Subgroup.centralizer (T : Set Y) = ⊥ := hS.cent
   rcases hbal with hcase | ⟨L', hL', hzL', hres⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Family
 public import CFSG.LocalAnalysis.GL83PartI.I_22_6.Fixed
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -89,7 +90,7 @@ theorem IsFam.dvd_card_cen [Finite G] {p : ℕ} [Fact p.Prime] {B : Subgroup G}
   have hVdvd : p ∣ Nat.card (torsionCentre p (layer 𝒦)) := by
     have h := orderOf_dvd_natCard (⟨_, hzV⟩ : torsionCentre p (layer 𝒦))
     rwa [Subgroup.orderOf_mk, hz₀ord] at h
-  obtain ⟨v, hvV, hv1, hvB⟩ := exists_ne_one_commute_of_isPGroup (isPGroup_of_elem hF.elem)
+  obtain ⟨v, hvV, hv1, hvB⟩ := exists_ne_one_commute_of_isPGroup (IsElemAbelian.isPGroup hF.elem)
     (le_normalizer_torsionCentre hF) hVdvd
   obtain ⟨hvL, hvc, hvp⟩ := hvV
   have hvB' : v ∈ B := hSC v (Subgroup.mem_centralizer_iff.2 fun c hc => hvB c hc) hvp

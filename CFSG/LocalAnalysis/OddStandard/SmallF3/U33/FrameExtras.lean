@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Frame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.K28Norm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,22 +36,6 @@ private theorem closure_four_map_aut {K : Type} [Group K] (γ : MulAut K) (a b c
   congr 1
   rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton]
   simp only [MulEquiv.coe_toMonoidHom]
-
-private theorem conj_mulAut_conj {G : Type*} [Group G] (γ : MulAut G) (w : G) :
-    MulAut.conj γ (MulAut.conj w) = MulAut.conj (γ w) := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] (W : Subgroup G)
-    [Finite W] {g : G} (h : ∀ w ∈ W, g * w * g⁻¹ ∈ W) :
-    g ∈ Subgroup.normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ (le_of_eq ?_)
-  · rw [Subgroup.map_le_iff_le_comap]
-    intro w hw
-    simpa using h w hw
-  · exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
 
 theorem U33FrameExtras.map {x₁ x₂ lam rho : K} {α : MulAut K}
     (h : U33FrameExtras x₁ x₂ lam rho α) (γ : MulAut K) :
@@ -114,7 +99,7 @@ theorem U33FrameExtras.map {x₁ x₂ lam rho : K} {α : MulAut K}
     · rw [← baseGrp_map_aut]
       exact Subgroup.mem_map_of_mem γ.toMonoidHom hw₀
     · have hγ'eq : γ * (γ⁻¹ * γ' * γ) * γ⁻¹ = γ' := by group
-      rw [← hγ'eq, hconj, ← MulAut.conj_apply, conj_mulAut_conj]
+      rw [← hγ'eq, hconj, ← MulAut.conj_apply, mulAutConj_conjAut]
   · intro γ' hγ'
     have hstab : ∀ w ∈ baseGrp x₁ x₂, (γ⁻¹ * γ' * γ) w ∈ baseGrp x₁ x₂ := by
       intro w hw
@@ -140,7 +125,7 @@ theorem U33FrameExtras.map {x₁ x₂ lam rho : K} {α : MulAut K}
       rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_insert_eq, Set.image_insert_eq,
         Set.image_singleton]
       simp only [MulEquiv.coe_toMonoidHom]
-      rw [conj_mulAut_conj, conj_mulAut_conj, conj_mulAut_conj, conj_mulAut_conj,
+      rw [mulAutConj_conjAut, mulAutConj_conjAut, mulAutConj_conjAut, mulAutConj_conjAut,
         MulAut.conj_apply]
     have hγ'eq : (MulAut.conj γ) (γ⁻¹ * γ' * γ) = γ' := by
       rw [MulAut.conj_apply]; group
@@ -217,7 +202,7 @@ theorem frameExtras_of_model (m : K28.Model28 K) :
         rw [map_mul, map_mul, map_inv, hwε]]
       exact hmem
     have hnorm : m.ε k ∈ Subgroup.normalizer (baseGrp K28.fx₁ K28.fx₂ : Set K28.Pm) :=
-      mem_normalizer_of_forall_conj_mem (baseGrp K28.fx₁ K28.fx₂) hconj
+      mem_normalizer_of_forall_mem (baseGrp K28.fx₁ K28.fx₂) hconj
     have hmem : m.ε k ∈ QP.originalSubgroup ⊓
         Subgroup.normalizer (baseGrp K28.fx₁ K28.fx₂ : Set K28.Pm) :=
       Subgroup.mem_inf.mpr ⟨m.ε_mem k, hnorm⟩
@@ -257,7 +242,7 @@ theorem frameExtras_of_model (m : K28.Model28 K) :
         rw [K28.Model28.ε_apply, hwε]]
       exact hmem
     have hnorm : m.ι γ' ∈ Subgroup.normalizer (baseGrp K28.fx₁ K28.fx₂ : Set K28.Pm) :=
-      mem_normalizer_of_forall_conj_mem (baseGrp K28.fx₁ K28.fx₂) hconj
+      mem_normalizer_of_forall_mem (baseGrp K28.fx₁ K28.fx₂) hconj
     have hmem : m.ι γ' ∈ QA.originalSubgroup ⊓
         Subgroup.normalizer (baseGrp K28.fx₁ K28.fx₂ : Set K28.Pm) :=
       Subgroup.mem_inf.mpr ⟨m.ι_mem γ', hnorm⟩
@@ -293,7 +278,7 @@ theorem exists_frame_extras_of_sylow (h : LieModel K .PSU 3 3 1) (S : Sylow 2 (M
   have hcardS₀ : Nat.card S₀ = 64 := (U33Frame.m12 h hf).card_m12Grp
   have hfac : (12096 : ℕ).factorization 2 = 6 := by
     have h12096 : (12096 : ℕ) = 2 ^ 6 * 189 := by norm_num
-    rw [h12096, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [h12096, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hfacM : (Nat.card (MulAut K)).factorization 2 = 6 := by
@@ -335,7 +320,7 @@ theorem exists_frame_extras_of_sylow (h : LieModel K .PSU 3 3 1) (S : Sylow 2 (M
     congr 1
     rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton]
     simp only [MulEquiv.coe_toMonoidHom]
-    rw [conj_mulAut_conj, conj_mulAut_conj, conj_mulAut_conj, MulAut.conj_apply]
+    rw [mulAutConj_conjAut, mulAutConj_conjAut, mulAutConj_conjAut, MulAut.conj_apply]
   rw [hm12eq, hmapS]
 
 end KLevel

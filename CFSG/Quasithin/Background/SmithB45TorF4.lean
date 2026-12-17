@@ -143,8 +143,8 @@ theorem two_pow_le_index_classZ {x : L}
         ((l₂ : MulAut V) * x * (l₂ : MulAut V)⁻¹) := rfl
     rw [hxtV, sq]
     refine (CFSG.QuasithinUnique.Setup.X5.index_fixV_mul_le _ _).trans ?_
-    rw [CFSG.QuasithinUnique.Setup.X5.index_fixV_conj,
-      CFSG.QuasithinUnique.Setup.X5.index_fixV_conj]
+    rw [FixVLat.index_fixV_zpowers_conj,
+      FixVLat.index_fixV_zpowers_conj]
   by_contra hlt
   push Not at hlt
   have h3 : (fixV (Subgroup.zpowers (x : MulAut V))).index ^ 2 < (2 ^ (6 * (2 * a + 1))) ^ 2 :=

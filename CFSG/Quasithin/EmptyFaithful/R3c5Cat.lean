@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c3Cat
 public import CFSG.Quasithin.EmptyFaithful.R3c3Inner
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -18,9 +20,9 @@ open scoped MatrixGroups
 theorem RankOneOut.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : RankOneOut X) :
     RankOneOut Y := by
   rcases h with ⟨n, h⟩ | ⟨p, hp, h⟩ | ⟨m, hm, h⟩ | ⟨m, hm, h⟩
-  · exact Or.inl ⟨n, isPSL_of_mulEquiv e.symm h⟩
-  · exact Or.inr (Or.inl ⟨p, hp, isPSL_of_mulEquiv e.symm h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨m, hm, isPSL_of_mulEquiv e.symm h⟩))
+  · exact Or.inl ⟨n, SmithD37.isPSL_transfer e.symm h⟩
+  · exact Or.inr (Or.inl ⟨p, hp, SmithD37.isPSL_transfer e.symm h⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨m, hm, SmithD37.isPSL_transfer e.symm h⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨m, hm, isPSU_of_mulEquiv e.symm h⟩))
 
 theorem outer_comm_of_rankOneOut {J : Type} [Group J] [Group.IsPerfect J]
@@ -35,7 +37,7 @@ theorem outer_comm_of_rankOneOut {J : Type} [Group J] [Group.IsPerfect J]
         J 3 2 m h
     have h1 : Nat.gcd 3 (2 ^ m - 1) = 1 := by
       have h3 : ¬ 3 ∣ 2 ^ m - 1 := by
-        have h := R3c.two_pow_mod_three_of_odd hm
+        have h := two_pow_mod_three_odd hm
         generalize 2 ^ m = N at h ⊢
         omega
       exact (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3)).symm
@@ -45,7 +47,7 @@ theorem outer_comm_of_rankOneOut {J : Type} [Group J] [Group.IsPerfect J]
       CFSG.LocalAnalysis.ComponentInitial.OuterDerived.unitary_perfect_cover_outer_derived_diagonal_bound
         J 3 2 m h
     have h1 : Nat.gcd 3 (2 ^ m + 1) = 1 := by
-      have := R3c.two_pow_mod_three_of_even hm
+      have := two_pow_mod_three_even hm
       have h3 : ¬ 3 ∣ 2 ^ m + 1 := by omega
       exact (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3)).symm
     rw [h1] at hd
@@ -95,7 +97,7 @@ theorem rankOneOut_of_lemma115 {L : Subgroup G} {z : G} (hcases : Lemma115Cases 
   ·
     have hp : Group.IsPerfect ↥L := hq.1
     let eC := quotCenterEquivOfSimple hs hp
-    have hnoSz' : ¬ ∃ e : ℕ, IsSz e ↥L := fun ⟨e, he⟩ => hnoSz ⟨e, isSz_of_mulEquiv eC he⟩
+    have hnoSz' : ¬ ∃ e : ℕ, IsSz e ↥L := fun ⟨e, he⟩ => hnoSz ⟨e, E2.isSz_of_mulEquiv' eC he⟩
     exact RankOneOut.of_mulEquiv eC.symm (rankOneOut_of_lemma115LieCharTwo hnoSz' hrk hlie)
   ·
     exfalso
@@ -125,7 +127,7 @@ theorem rankOneOut_of_lemma115 {L : Subgroup G} {z : G} (hcases : Lemma115Cases 
         exact h22 (by simp)
       have hs : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hm).2
       have hp : Group.IsPerfect ↥L := hq.1
-      exact Or.inr (Or.inl ⟨p, hFM.1, isPSL_of_mulEquiv (quotCenterEquivOfSimple hs hp) hm⟩)
+      exact Or.inr (Or.inl ⟨p, hFM.1, SmithD37.isPSL_transfer (quotCenterEquivOfSimple hs hp) hm⟩)
   ·
     exfalso
     rw [R3c.pRank_three_eq_pCore_quotient L] at hrk

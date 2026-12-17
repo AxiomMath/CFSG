@@ -2,23 +2,13 @@ module
 
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableMinimalNormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Quasithin.F134.J4E9
 
 open Subgroup
-
-theorem exists_pow_lt_three_of_mem_zpowers {G : Type*} [Group G] {x v : G} (hx : orderOf x = 3)
-    (hv : v ∈ zpowers x) : ∃ a < 3, x ^ a = v := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hv
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  refine ⟨(k % 3).toNat, by omega, ?_⟩
-  have h := zpow_mod_orderOf x k
-  rw [hx] at h
-  rw [← zpow_natCast, Int.toNat_of_nonneg h0, ← h]
-  norm_num
 
 theorem exists_common_eigenvector {G : Type*} [Group G] (N : Subgroup G) (Ē : Set G)
     (hN : Nat.card N = 9) (hN3 : ∀ x ∈ N, x ^ 3 = 1)
@@ -102,7 +92,7 @@ theorem exists_common_eigenvector {G : Type*} [Group G] (N : Subgroup G) (Ē : S
       ⟨hnorm ε hε v hvN, Subgroup.mem_centralizer_singleton_iff.mpr
         (((hσε.mul_right (show Commute σ v from hvσ.symm)).mul_right hσε.inv_right).eq).symm⟩
     rw [← hFeq] at hw
-    obtain ⟨a, ha, hav⟩ := exists_pow_lt_three_of_mem_zpowers ho3 hw
+    obtain ⟨a, ha, hav⟩ := exists_pow_lt_three ho3 hw
     interval_cases a
     · exfalso
       rw [pow_zero] at hav

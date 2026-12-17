@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathLinBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,18 +18,6 @@ open scoped commutatorElement
 section Transport
 
 variable {G : Type*} [Group G] {S P V : Subgroup G}
-
-theorem charTwo_top_of_charTwo (hP : CharTwo P) : CharTwo (⊤ : Subgroup ↥P) := by
-  intro x hx
-  rw [CFSG.Quasithin.B6.pCoreOf_top] at hx ⊢
-  have hxc : (x : G) ∈ Subgroup.centralizer ((CFSG.Open.pCoreOf 2 P : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨q, hq, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hx.2 q hq
-    exact congrArg Subtype.val this
-  obtain ⟨y, hy, hyx⟩ := hP ⟨x.2, hxc⟩
-  have : y = x := Subtype.ext hyx
-  rwa [this] at hy
 
 theorem noCharNormal_top_of (hSP : S ≤ P) (hno : NoCharNormal S P) :
     NoCharNormal (S.subgroupOf P) (⊤ : Subgroup ↥P) := by
@@ -41,7 +33,7 @@ theorem noCharNormal_top_of (hSP : S ≤ P) (hno : NoCharNormal S P) :
   have hCsub : C.subgroupOf P = C' := Subgroup.comap_map_eq_self_of_injective P.subtype_injective C'
   have hchar : (C.subgroupOf S).Characteristic := by
     let e : ↥(S.subgroupOf P) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hSP
-    have h1 := characteristic_map_mulEquiv e hC'char
+    have h1 := characteristic_map_equiv e hC'char
     have h2 : (C'.subgroupOf (S.subgroupOf P)).map e.toMonoidHom = C.subgroupOf S := by
       ext x
       constructor
@@ -77,30 +69,25 @@ theorem isTwoReducedIn_top_of (hV : IsTwoReducedIn P V) :
       simpa using this
   · intro D' _ hDn hDpow
     have hDnormal : D'.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hDn)
-    have hD₀P : D'.map P.subtype ≤ P := BlueprintB2.map_subtype_le_self D'
+    have hD₀P : D'.map P.subtype ≤ P := Subgroup.map_subtype_le D'
     have hD₀N : P ≤ Subgroup.normalizer ((D'.map P.subtype : Subgroup G) : Set G) := by
       rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀P,
-        BlueprintB2.subgroupOf_map_subtype_self]
+        map_subtype_subgroupOf_eq]
       exact hDnormal
     have hres := hV.2.2.2 (D'.map P.subtype) hD₀P hD₀N (by
       rintro _ ⟨d, hd, rfl⟩
       obtain ⟨k, hk⟩ := hDpow d hd
       refine ⟨k, ?_⟩
-      have := (BlueprintB2.mem_centralizer_subgroupOf_iff hVP (d ^ 2 ^ k)).mp hk
+      have := (mem_centralizer_subgroupOf_iff_coe_mem hVP (d ^ 2 ^ k)).mp hk
       simpa using this)
     intro d hd
-    exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVP d).mpr (hres ⟨d, hd, rfl⟩)
+    exact (mem_centralizer_subgroupOf_iff_coe_mem hVP d).mpr (hres ⟨d, hd, rfl⟩)
 
 end Transport
 
 section Setting
 
 variable {G : Type*} [Group G] {k : Type*} [Field k]
-
-theorem slPerm_apply_mulVec' (A : Matrix.SpecialLinearGroup (Fin 2) k) (w : Fin 2 → k) :
-    slPerm k A w = (A : Matrix (Fin 2) (Fin 2) k).mulVec w := by
-  rw [slPerm_apply, Matrix.SpecialLinearGroup.smul_def]
-  rfl
 
 theorem natQuotSetting_of_module {S P M W : Subgroup G} (hSyl : IsSylowTwoOf S P)
     (hnn : ¬ (S.subgroupOf P).Normal) (hSM : S ≤ M) (hMP : ¬ P ≤ M)
@@ -125,7 +112,7 @@ theorem natQuotSetting_of_module {S P M W : Subgroup G} (hSyl : IsSylowTwoOf S P
   let φ : ↥(W.subgroupOf P) →* Multiplicative (Fin 2 → k) := ψ.comp e.toMonoidHom
   refine ⟨ρ', φ, ?_⟩
   refine
-    { sylow := Layer.isSylowTwoOf_subgroupOf_top' hSyl
+    { sylow := isSylowTwoOf_subgroupOf_top'' hSyl
       nonnormal := fun hn => hnn hn
       le_M := fun x hx => Subgroup.mem_subgroupOf.mpr (hSM (Subgroup.mem_subgroupOf.mp hx))
       M_lt := ?_
@@ -145,7 +132,7 @@ theorem natQuotSetting_of_module {S P M W : Subgroup G} (hSyl : IsSylowTwoOf S P
       have := Subgroup.map_mono (f := P.subtype) hRY
       rwa [Subgroup.map_subgroupOf_eq_of_le hSP] at this
     have hYP : Y.map P.subtype < P := by
-      refine lt_of_le_of_ne (map_subtype_le_self Y) fun heq => ?_
+      refine lt_of_le_of_ne (Subgroup.map_subtype_le Y) fun heq => ?_
       apply (lt_top_iff_ne_top.mp hY)
       refine top_unique fun x _ => ?_
       have hx : (x : G) ∈ Y.map P.subtype := by rw [heq]; exact x.2
@@ -172,11 +159,11 @@ theorem natQuotSetting_of_module {S P M W : Subgroup G} (hSyl : IsSylowTwoOf S P
     · intro hv
       have h1 : e v ∈ ψ.ker := hv
       rw [hψker, Subgroup.mem_subgroupOf] at h1
-      exact (mem_centralizer_subgroupOf_iff (oddOrderSubgroup_le P) (v : ↥P)).mpr h1
+      exact (mem_centralizer_subgroupOf_iff_coe_mem (oddOrderSubgroup_le P) (v : ↥P)).mpr h1
     · intro hv
       show e v ∈ ψ.ker
       rw [hψker, Subgroup.mem_subgroupOf]
-      exact (mem_centralizer_subgroupOf_iff (oddOrderSubgroup_le P) (v : ↥P)).mp hv
+      exact (mem_centralizer_subgroupOf_iff_coe_mem (oddOrderSubgroup_le P) (v : ↥P)).mp hv
 
 end Setting
 

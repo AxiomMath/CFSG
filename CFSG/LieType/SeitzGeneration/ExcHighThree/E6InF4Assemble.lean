@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4Torus
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4Close
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Pilot
 public import CFSG.HardMathSupport.Timmesfeld.Torality.LangThreeProved
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,22 +13,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcHighThree
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6
   CFSG.HardMathSupport.Lang.AnisoE6
 
-
-theorem range_embE6F4 (K : Type) [Field K] : (embE6F4 K).range = fixE6 K := by
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact (isoE6F4 K y).2
-  · intro hx
-    exact ⟨(isoE6F4 K).symm ⟨x, hx⟩, by simp [embE6F4]⟩
-
-theorem embE6F4_injective (K : Type) [Field K] : Function.Injective (embE6F4 K) :=
-  Subtype.val_injective.comp (isoE6F4 K).injective
-
-theorem card_fixE6 (K : Type) [Field K] [Finite K] :
-    Nat.card (fixE6 K) = CFSG.Open.ordF4 (Nat.card K) := by
-  rw [Nat.card_congr (isoE6F4 K).symm.toEquiv,
-    CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4]
 
 theorem index_fixE6 (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 2) :
     (fixE6 K).index = Nat.card K ^ 12 * (Nat.card K ^ 9 - 1) * (Nat.card K ^ 5 - 1) := by
@@ -101,7 +86,7 @@ theorem e6HighInF4_of_closing_emb {ε : ℕ}
   have hE₁le : E₁ ≤ (embE6F4 K).range := by
     rintro _ ⟨x, hx, rfl⟩
     exact hg x hx
-  have hι := embE6F4_injective K
+  have hι := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.embE6F4_inj K
   set E₃ : Subgroup (adjointGroup .F4 K) := E₁.comap (embE6F4 K) with hE₃def
   have hE₃map : E₃.map (embE6F4 K) = E₁ := Subgroup.map_comap_eq_self hE₁le
   have hcardE₁ : Nat.card E₁ = 3 ^ 2 := by
@@ -183,7 +168,7 @@ theorem hClose_one_of_purity_emb
           (Subgroup.centralizer ({embE6F4 K e} : Set (adjointGroup .E6 K)) :
             Set (adjointGroup .E6 K))) = ⊤ := by
   intro K _ _ hK E₃ hexp hcard hnF
-  obtain ⟨ω, hω⟩ := exists_units_orderOf_three K hK
+  obtain ⟨ω, hω⟩ := exists_ord_three_units K hK
   obtain ⟨D, hD⟩ := hReg K hK E₃ hexp hcard hnF
   have hnt : Nontrivial E₃ := by
     have : Fintype E₃ := Fintype.ofFinite E₃

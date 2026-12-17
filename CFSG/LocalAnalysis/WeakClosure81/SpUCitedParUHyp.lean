@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SpUCitedParUHypA
 public import CFSG.LocalAnalysis.WeakClosure81.SpUCitedParUProj
 public import CFSG.LocalAnalysis.WeakClosure81.SpUCitedParMulEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open scoped Pointwise
 
 variable {K : Type} [Field K] {r ε : ℕ}
-
-private theorem spUCited_pointwise_conj {G : Type} [Group G] (S : Subgroup G) (g : G) :
-    MulAut.conj g • S = S.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 theorem uCited_exists_rootParabolic_hypPSU {f : ℕ} (h : UnitaryFieldData 2 f K) (hr : 2 ≤ r)
     (hε : ε ≤ 1) {x : HypIndex r ε → K} (hx0 : x ≠ 0) (hx : hypForm h r ε x x = 0)

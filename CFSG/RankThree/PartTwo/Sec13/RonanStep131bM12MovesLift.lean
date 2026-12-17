@@ -4,20 +4,15 @@ import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesElem
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open scoped Pointwise
-
-theorem eq_one_of_mem_of_pow_three_pow {G : Type} [Group G] {N : Subgroup G}
-    (hN : ¬ 3 ∣ Nat.card N) {g : G} (hg : g ∈ N) {k : ℕ} (hk : g ^ 3 ^ k = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf g ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hg
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hN)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem s2lift_holds :
     ∀ (G : Type) [Group G] [Finite G] (Θ E : Subgroup G) (ρ' : G),
@@ -39,10 +34,10 @@ theorem s2lift_holds :
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨k, hk⟩ := hE3 ⟨x, hx.1⟩
-    exact (Subgroup.mem_bot.mpr (eq_one_of_mem_of_pow_three_pow hΘ3 hx.2
+    exact (Subgroup.mem_bot.mpr (eq_one_of_mem_of_pow hΘ3 hx.2
       (by simpa using congrArg Subtype.val hk)))
   have hMcard : Nat.card M = Nat.card E * Nat.card Θ := by
-    have h := Sec6.card_sup_mul_card_inf hEΘ
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hEΘ
     rw [hEΘbot, Subgroup.card_bot, mul_one] at h
     exact h
   have hEpos : 0 < Nat.card E := Nat.card_pos
@@ -94,7 +89,7 @@ theorem s2lift_holds :
   have hmM : (m : G) ∈ Θ ⊔ E := by
     rw [sup_comm]
     exact m.2
-  obtain ⟨w, hw, e', he', hme⟩ := exists_mul_of_mem_sup hEΘ hmM
+  obtain ⟨w, hw, e', he', hme⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hEΘ hmM
   set ρ₂ : G := w⁻¹ * ρ' with hρ₂
   have hρ₂E : ρ₂ ∈ Subgroup.normalizer (E : Set G) := by
     have h1 : ρ₂ = e' * (ρ'⁻¹ * (m : G))⁻¹ := by

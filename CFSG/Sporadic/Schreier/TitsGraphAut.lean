@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.TitsGraphCheck
 public import CFSG.Sporadic.Schreier.TitsPrim
 public import CFSG.Sporadic.Schreier.TitsCentral
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.SporSch.Tits.Graph2265N
 
 public noncomputable section
 
@@ -17,7 +20,7 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
   one_mem' := fun _ _ => Iff.rfl
   mul_mem' := fun ha hb x y => (ha _ _).trans (hb x y)
   inv_mem' := fun {σ} h x y => by
-    rw [← h (σ⁻¹ x) (σ⁻¹ y), perm_apply_inv, perm_apply_inv]
+    rw [← h (σ⁻¹ x) (σ⁻¹ y), perm_apply_inv_self, perm_apply_inv_self]
 
 theorem mem_titsGraphAut {σ : Equiv.Perm (Fin 1755)} :
     σ ∈ titsGraphAut ↔ ∀ x y, titsPointGraph.Adj (σ x) (σ y) ↔ titsPointGraph.Adj x y :=
@@ -75,7 +78,7 @@ theorem ptsHas_iff
 
 theorem mem_nbr_lt
     {x : Fin 1755} {n : ℕ} (h : n ∈ (titsNbr[(x : ℕ)]!).toList) : n < 1755 := by
-  obtain ⟨hsz, -, -, hentry⟩ := titsGraph_check.1 x x.2
+  obtain ⟨hsz, -, -, hentry⟩ := CertificateChecks.KernelSporSch.TitsGraph.graphFacts.1 x x.2
   rw [Array.mem_toList_iff, Array.mem_iff_getElem] at h
   obtain ⟨i, hi, rfl⟩ := h
   have := (hentry i (hsz ▸ hi)).1
@@ -84,7 +87,7 @@ theorem mem_nbr_lt
 theorem adj_iff_mem_nbr
     {x y : Fin 1755} :
     titsPointGraph.Adj x y ↔ (y : ℕ) ∈ (titsNbr[(x : ℕ)]!).toList := by
-  obtain ⟨hsz, -, -, hentry⟩ := titsGraph_check.1 x x.2
+  obtain ⟨hsz, -, -, hentry⟩ := CertificateChecks.KernelSporSch.TitsGraph.graphFacts.1 x x.2
   constructor
   · intro h
     obtain ⟨hne, v, hx, hy⟩ := adj_iff_line.1 h
@@ -94,7 +97,7 @@ theorem adj_iff_mem_nbr
       have hkk : k ≠ k' := by
         rintro rfl
         exact hne (ex.trans ey.symm)
-      have := titsGraph_check.2.1 v v.2 k hk k' hk' hkk
+      have := CertificateChecks.KernelSporSch.TitsGraph.graphFacts.2.1 v v.2 k hk k' hk' hkk
       rw [Array.contains_iff_mem] at this
       rw [Array.mem_toList_iff, ex, ey, titsLinePt_val v hk, titsLinePt_val v hk']
       exact this
@@ -112,7 +115,7 @@ theorem adj_iff_mem_nbr
 
 theorem nbr_nodup
     (x : Fin 1755) : (titsNbr[(x : ℕ)]!).toList.Nodup :=
-  (titsGraph_check.1 x x.2).2.2.1.imp ne_of_lt
+  (CertificateChecks.KernelSporSch.TitsGraph.graphFacts.1 x x.2).2.2.1.imp ne_of_lt
 
 theorem ncard_neighborSet
     (x : Fin 1755) : (titsPointGraph.neighborSet x).ncard = 10 := by
@@ -125,7 +128,7 @@ theorem ncard_neighborSet
     · intro hn
       exact ⟨⟨n, mem_nbr_lt hn⟩, hn, rfl⟩
   rw [← Set.ncard_image_of_injective _ Fin.val_injective, himg, ncard_list_set (nbr_nodup x),
-    Array.length_toList, (titsGraph_check.1 x x.2).1]
+    Array.length_toList, (CertificateChecks.KernelSporSch.TitsGraph.graphFacts.1 x x.2).1]
 
 @[expose] def Preserves (σ : Equiv.Perm (Fin 1755)) (col : Array ℕ) : Prop :=
   ∀ x : Fin 1755, col[((σ x : Fin 1755) : ℕ)]! = col[(x : ℕ)]!
@@ -151,29 +154,16 @@ theorem nbr_perm
     have hlt := mem_nbr_lt hn
     refine List.mem_map.2 ⟨((σ⁻¹ ⟨n, hlt⟩ : Fin 1755) : ℕ), ?_, ?_⟩
     · have hadj : titsPointGraph.Adj (σ x) (σ (σ⁻¹ ⟨n, hlt⟩)) := by
-        rw [perm_apply_inv]
+        rw [perm_apply_inv_self]
         exact adj_iff_mem_nbr.2 hn
       exact adj_iff_mem_nbr.1 ((hσ x _).1 hadj)
     · rw [permN_of_lt σ (σ⁻¹ ⟨n, hlt⟩).2]
-      simp only [Fin.eta, perm_apply_inv]
+      simp only [Fin.eta, perm_apply_inv_self]
   · intro hn
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hn
     have hlt := mem_nbr_lt hw
     rw [permN_of_lt σ hlt]
     exact adj_iff_mem_nbr.1 ((hσ x ⟨w, hlt⟩).2 (adj_iff_mem_nbr.2 hw))
-
-theorem pairwise_mergeSort_le (l : List ℕ) :
-    (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· ≤ ·) := by
-  have := List.pairwise_mergeSort (le := fun a b : ℕ => decide (a ≤ b))
-    (fun a b col hab hbc => by simp only [decide_eq_true_eq] at *; omega)
-    (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l
-  simpa using this
-
-theorem mergeSort_eq_of_perm {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) :
-    l₁.mergeSort (fun a b => decide (a ≤ b)) = l₂.mergeSort fun a b => decide (a ≤ b) :=
-  List.Perm.eq_of_pairwise' (r := fun a b : ℕ => a ≤ b) (pairwise_mergeSort_le l₁)
-    (pairwise_mergeSort_le l₂)
-    (((List.mergeSort_perm l₁ _).trans h).trans (List.mergeSort_perm l₂ _).symm)
 
 theorem nbrColors_eq
     {σ : Equiv.Perm (Fin 1755)} (hσ : σ ∈ titsGraphAut) {col : Array ℕ}
@@ -404,7 +394,7 @@ theorem neighborSet_zero :
     rintro _ ⟨g, rfl⟩
     have h01 : titsPointGraph.Adj 0 1 := by
       rw [adj_iff_mem_nbr, Array.mem_toList_iff, ← Array.contains_iff_mem]
-      exact titsGraph_check.2.2
+      exact CertificateChecks.KernelSporSch.TitsGraph.graphFacts.2.2
     have := (titsH0_le_titsGraphAut g.2 0 1).2 h01
     rw [titsH0_fix g g.2] at this
     exact this

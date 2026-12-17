@@ -14,7 +14,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Pl
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Input252
@@ -31,7 +30,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -66,19 +64,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.StandardType CFS
 open CFSG.Blueprint.Chevalley (Tag TwistTag ModGL adjointGroup twistHom)
 
 section LangFrame
-
-private theorem w7L_exists_langDatum_of_toral_twisted_subgroup
-    (t : TwistTag) {L : Type} [Field L] [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime]
-    [CharP L ℓ] (f : ℕ) (hf : 1 ≤ f) {A : Subgroup (ModGL t.tag L)}
-    (hfix : ∀ x ∈ A, twistHom t L (iterateFrobenius L ℓ f) x = x)
-    (hconj : ∃ g ∈ adjointGroup t.tag L, ∀ x ∈ A, g⁻¹ * x * g ∈ torusGroup t.tag L) :
-    ∃ D : LangDatum t.tag L, D.Φ = twistHom t L (iterateFrobenius L ℓ f) ∧
-      D.q = ℓ ^ f ∧ ∀ x ∈ A, x ∈ D.torus.map (MulAut.conj D.g0).toMonoidHom := by
-  obtain ⟨g, hg, hgu⟩ := hconj
-  obtain ⟨w, g0, hg0, hF, hmem⟩ :=
-    exists_lang_torus_of_conj_torus_twisted ℓ t f hf hfix hg hgu
-  exact ⟨LangDatum.ofTwist t (iterateFrobenius L ℓ f) (ℓ ^ f)
-    (iterateFrobenius_def ℓ f) w hg0 hF, rfl, rfl, hmem⟩
 
 theorem exists_langFrame_twE6
     {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2)
@@ -128,7 +113,7 @@ theorem exists_langFrame_twE6
     rw [← hyx]
     exact hgA n
   obtain ⟨D, hDΦ, hDq, hDmem⟩ :=
-    w7L_exists_langDatum_of_toral_twisted_subgroup (ℓ := 2) TwistTag.E6 f hf hAfix hAconj
+    w5F_exists_langDatum_of_toral_twisted_subgroup (ℓ := 2) TwistTag.E6 f hf hAfix hAconj
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved TwistTag.E6.tag L D
   have hFr : ∀ c : L, iterateFrobenius L 2 f c = c ^ 2 ^ f := fun c =>
     iterateFrobenius_def 2 f c

@@ -6,6 +6,7 @@ import CFSG.ClassicalGroups.Orthogonal.NormClass.Plane
 import CFSG.ClassicalGroups.Orthogonal.TwoHyperplanes.Generation
 import CFSG.LieType.Universal.SpinOmega.Reflections
 import CFSG.ClassicalGroups.Orthogonal.Represents
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -26,7 +27,7 @@ private theorem exists_polar_eq_zero_map_eq_neg [FiniteDimensional K V] (h2 : (2
     rw [hi_def, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
       ← hab, hB]; ring
   have hai : polar Q a i = 0 := by
-    rw [hi_def, polar_sub_right, polar_self_eq_two_mul, hB]; ring
+    rw [hi_def, polar_sub_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hB]; ring
   have hT : PolarNondegOn Q (S ⊓ LinearMap.ker (polarBilin Q a)) :=
     PolarNondegOn.inf_ker h2 hS ha hQa
   have hiT : i ∈ S ⊓ LinearMap.ker (polarBilin Q a) := by
@@ -172,7 +173,7 @@ private theorem exists_mem_apply_eq_of_map_sub_eq_zero
     rw [QuadraticMap.map_add Q, hB, hu]
     ring
   have hBsum : polar Q (e + u) e = Q (e + u) := by
-    rw [polar_add_left, polar_self_eq_two_mul, polar_comm Q u e, hB, hu, hsum]
+    rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm Q u e, hB, hu, hsum]
     ring
   have hsum_ne : Q (e + u) ≠ 0 := by
     rw [hsum]
@@ -182,7 +183,7 @@ private theorem exists_mem_apply_eq_of_map_sub_eq_zero
     abel
   have hQu : Q u ≠ 0 := by rw [hu]; exact he
   have hru_neg : reflect Q u (-u) = u := by
-    rw [reflect_apply hQu, polar_neg_right, polar_self_eq_two_mul, neg_div,
+    rw [reflect_apply hQu, polar_neg_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, neg_div,
       mul_div_cancel_right₀ _ hQu, neg_smul, sub_neg_eq_add, two_smul]
     abel
   have h2inv : (2 : K)⁻¹ ≠ 0 := inv_ne_zero h2
@@ -210,7 +211,7 @@ private theorem exists_mem_apply_eq_of_map_sub_ne_zero [Finite K] [FiniteDimensi
     rw [sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right]
     ring
   have hB : polar Q (e - u) e = Q (e - u) := by
-    rw [hQsub, polar_sub_left, polar_self_eq_two_mul, hu, polar_comm Q u e]
+    rw [hQsub, polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hu, polar_comm Q u e]
     ring
   have hru : reflect Q (e - u) e = u := by
     rw [reflect_apply hQeu, hB, div_self hQeu, one_smul]

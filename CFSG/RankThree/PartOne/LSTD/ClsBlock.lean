@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,15 +13,6 @@ open Matrix CFSG.RankThree.PartOne.KFU CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K]
-
-theorem perfect_hom_eq_one {G A : Type*} [Group G] [CommGroup A] (hG : Group.IsPerfect G)
-    (φ : G →* A) (g : G) : φ g = 1 := by
-  have hφ : (⊤ : Subgroup G) ≤ φ.ker := by
-    rw [← hG.commutator_eq_top]
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
-  exact MonoidHom.mem_ker.mp (hφ (Subgroup.mem_top g))
 
 theorem submatrix_mul_of_vanish {k n : ℕ} {e : Fin k → Fin n} (he : Function.Injective e)
     {m m' : Matrix (Fin n) (Fin n) K} (hm : ∀ a j, j ∉ Set.range e → m (e a) j = 0) :

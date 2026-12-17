@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.KFacts.K74Plane
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -54,10 +58,6 @@ theorem card_autIn_inf_dvd [Finite G] (A L : Subgroup G) :
     exact h
   rw [← h1, ← h2, ← Subgroup.index_ker, ← Subgroup.index_ker]
   exact Subgroup.index_dvd_of_le hker
-
-theorem isElemAbelian_inf {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L) :
-    CFSG.Assembly.IsElemAbelian 3 (A ⊓ L) :=
-  ⟨⟨⟨fun x y => Subtype.ext (hD.commute x.2.1 y.2.1)⟩⟩, fun x hx => hD.isElemAbelian.2 x hx.1⟩
 
 theorem false_of_isIrreducibleOn_of_card {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L)
     (h9 : Nat.card (A ⊓ L : Subgroup G) = 9)
@@ -107,7 +107,7 @@ theorem false_of_mem_normalizer_Y {A L : Subgroup G} {c : G} (h : Sec15R G A c L
   have hAH : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := hD.A_le_normalizer_zpowers
   have hQK : Q₀ ≤ K := sup_le (Subgroup.zpowers_le.mpr ⟨hWH hwA, hwY⟩) (le_inf hAH hAY)
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer (A : Set G) := Subgroup.zpowers_le.mpr hwA
-  have hcard := Sec6.card_sup_mul_card_inf hwN
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hwN
   have hw3' : Nat.card (Subgroup.zpowers w) ∣ 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_dvd_of_pow_eq_one hw3
@@ -171,7 +171,7 @@ theorem normalizer_le_normalizer_centralizer (A : Subgroup G) :
   intro w hw
   have h : (Subgroup.centralizer (A : Set G)).map (MulAut.conj w).toMonoidHom =
       Subgroup.centralizer (A : Set G) := by
-    rw [map_conj_centralizer, map_conj_eq_self hw]
+    rw [burnsideMag568_map_conj_centralizer, map_conj_eq_self hw]
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
 
 omit [Finite G]
@@ -200,7 +200,7 @@ theorem normalizer_le_sup_of_transOn {A : Subgroup G}
   have hn : x⁻¹ * g ∈ Subgroup.normalizer (S : Set G) := by
     have h : S.map (MulAut.conj (x⁻¹ * g)).toMonoidHom = S := by
       rw [← Late.map_conj_map_conj, hxS, Late.map_conj_map_conj, inv_mul_cancel,
-        Late.map_conj_one]
+        LieType.Steinberg.map_conj_one]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
   have hgx : g = x * (x⁻¹ * g) := by group
   rw [hgx]
@@ -243,7 +243,7 @@ theorem exists_mem_of_le_sup {A S : Subgroup G}
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hx)
       (Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨hnU, hn⟩))
   have hUc : Nat.card U = 3 * Nat.card X := by
-    have h1 := Sec6.card_sup_mul_card_inf hwN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hwN
     have hdisj : Subgroup.zpowers w ⊓ X = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
@@ -255,7 +255,7 @@ theorem exists_mem_of_le_sup {A S : Subgroup G}
     rw [hdisj, Subgroup.card_bot, mul_one, Nat.card_zpowers, hwo, sup_comm] at h1
     exact h1
   have h3M : 3 ∣ Nat.card M := by
-    have h2 := Sec6.card_sup_mul_card_inf hMX
+    have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hMX
     rw [← hU, hUc] at h2
     have hXpos : 0 < Nat.card X := Nat.card_pos
     have h4 : Nat.card X * (3 * Nat.card (M ⊓ X : Subgroup G)) = Nat.card X * Nat.card M := by
@@ -273,7 +273,7 @@ theorem exists_mem_of_le_sup {A S : Subgroup G}
       have : z = x⁻¹ * (y : G) := by rw [← hxz]; group
       rw [this]
       exact mul_mem (inv_mem (xA_le_centralizer A hx)) hyC
-    rcases eq_of_mem_zpowers_of_pow_three hw3 hz with rfl | rfl | rfl
+    rcases mem_zpowers_cube hw3 hz with rfl | rfl | rfl
     ·
       rw [mul_one] at hxz
       have h3X : 3 ∣ Nat.card X := hyo ▸ hxz ▸ Subgroup.orderOf_dvd_natCard X hx

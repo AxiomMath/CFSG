@@ -3,6 +3,7 @@ module
 import all CFSG.Quasithin.Background.G6Transvection
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19M
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_threePart {X : Subgroup G} {x : G} (hx : x ∈ X) {k : ℕ} (hk : x 
 theorem normalizer_le_normalizer_threePart (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (threePart X : Set G) := by
   intro g hg
-  refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+  refine od_mem_normalizer_of_conj_subset fun x hx => ?_
   have key : threePart X ≤ (threePart X).comap (MulAut.conj g).toMonoidHom := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro y ⟨hy, k, hk⟩

@@ -23,9 +23,6 @@ theorem fjQ_zero : fjQ 0 = dCd := Subtype.ext fjPt_zero
 theorem fjQ_injective : Function.Injective fjQ := fun _ _ h =>
   fjPt_injective (congrArg Subtype.val h)
 
-theorem fjQ_mem : ∀ i : Fin 23, fjQ i ∈ E0 := fun i =>
-  Subgroup.mem_subgroupOf.2 ⟨eVec i, fjHom_eVec i⟩
-
 theorem evC_singleton (a : Fin 23) : evC {a} = fjQ a := Subtype.ext (ev_singleton a)
 
 theorem evC_insert {a : Fin 23} {s : Finset (Fin 23)} (h : a ∉ s) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerCliff
 public import CFSG.RankThree.FFModules.Offenders
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -91,8 +93,8 @@ theorem card_absorb [Finite Z] (h : InnerCtx L B) (κ : Representation (ZMod 2) 
     Nat.card ↥(fixSub κ B) * Nat.card ↥Y ^ 2 ≤
       Nat.card Z * Nat.card ↥(fixSub κ (stabIn h κ Y) ⊓ Y) := by
   have hfr := finrank_absorb h κ hY ha hna
-  rw [card_eq_two_pow_finrank (fixSub κ B), card_eq_two_pow_finrank Y, card_eq_two_pow_finrank',
-    card_eq_two_pow_finrank (fixSub κ (stabIn h κ Y) ⊓ Y), ← pow_mul, ← pow_add, ← pow_add]
+  rw [Quasithin.H13.L14323.card_submodule (fixSub κ B), Quasithin.H13.L14323.card_submodule Y, QuasithinUnique.ONan.natCard_space,
+    Quasithin.H13.L14323.card_submodule (fixSub κ (stabIn h κ Y) ⊓ Y), ← pow_mul, ← pow_add, ← pow_add]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
 theorem card_inner_sq_le [Finite Z] (h : InnerCtx L B) {κ : Representation (ZMod 2) K Z}

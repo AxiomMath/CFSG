@@ -45,7 +45,7 @@ theorem false_of_typeD_three_four {X : Type} [Group X] [Finite X] (hO : pPrimeCo
     rwa [ht2, pow_two] at h
   have hxx : π₀ t * π₀ t = 1 := by rw [← map_mul, htt, map_one]
   have hx1 : π₀ t ≠ 1 := fun h => htZ (hπ₀k ▸ MonoidHom.mem_ker.mpr h)
-  obtain ⟨T, hT, hxT, hT2 | hT2⟩ := P51e.Orth.exists_lift_sq h2 (by omega) hR hxx
+  obtain ⟨T, hT, hxT, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hxx
   ·
     obtain ⟨w, hw, J, hJ, θ', hker', hJne, hJc, hNF, hθ'T, -⟩ :=
       P58b3L.exists_sign_frame_plus hK hR hker hT hT2 (by rw [← hxT]; exact hx1)
@@ -91,7 +91,7 @@ theorem false_of_typeD_three_four {X : Type} [Group X] [Finite X] (hO : pPrimeCo
     exact P58b3L.false_of_sign_of_quasisimple hw hK3 hker' hJ hJne hJc hNF hI h3I hqI hIcev hR₁x
       hR₁s hR₁solv hR₁odd hr hr3 hr1 hnc
   ·
-    obtain ⟨R₁, A, θ₂, hR₁m, hAm, hθ₂T⟩ := P58b3L.exists_pc_model hK hR hT hT2
+    obtain ⟨R₁, A, θ₂, hR₁m, hAm, hθ₂T⟩ := P51Q.exists_pc_model hK hR hT hT2
     set π : X →* StatedProj (matrixDerived (oQ R₁)) := θ₂.toMonoidHom.comp π₀ with hπ
     have hπs : Function.Surjective π := θ₂.surjective.comp hπ₀s
     have hπk : π.ker = center X := by
@@ -116,9 +116,9 @@ theorem harris82Lemma58bThreeRowAt_POmegaPlus_four :
   exfalso
   have hz₁K : z₁ ∈ K := hO₁ (F3.mem_oPrimeResidualOf hz₁L hz₁)
   obtain ⟨hX, hO, hmX, -⟩ := P58b3.setting_facts hz₁ hz₂ hz₁L hKc hO₁ hz₂K hz₂Z hm
-  have hc2 := P58b.orderOf_mk_eq_two (K := ↥K) (z := ⟨z₁, hz₁K⟩)
+  have hc2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (K := ↥K) (z := ⟨z₁, hz₁K⟩)
     (by rw [Subgroup.orderOf_mk]; exact hz₁)
-  have ht2 := P58b.orderOf_mk_eq_two (K := ↥K) (z := ⟨z₂, hz₂K⟩)
+  have ht2 := OddStandard.HigherRank.F3.Ident.orderOf_mk_pPrimeCore_two (K := ↥K) (z := ⟨z₂, hz₂K⟩)
     (by rw [Subgroup.orderOf_mk]; exact hz₂)
   have hcZ := mk_mem_center hKc.1 hz₁K
   have hcQ₁ : QuotientGroup.mk' (pPrimeCore 2 ↥K) ⟨z₁, hz₁K⟩ ∈

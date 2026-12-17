@@ -15,32 +15,6 @@ open scoped Pointwise commutatorElement BigOperators
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem barImage_injOn_calC {M K K' : Subgroup G} (hK : K ∈ calC M) (hK' : K' ∈ calC M)
-    (h : barImage M K = barImage M K') : K = K' := by
-  by_contra hne
-  have hcomm : ⁅barImage M K, barImage M K'⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a ha
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact (uc22p22l_barImage_commute hK hK' hne a ha b hb).symm
-  have hperf : ⁅barImage M K, barImage M K⁆ = barImage M K := by
-    change ⁅(K.subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)),
-        (K.subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))⁆ =
-      (K.subgroupOf M).map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
-    rw [← Subgroup.map_commutator,
-      CFSG.GroupTheory.commutator_subgroupOf_eq hK.1.le hK.1.le, hK.2.1]
-  rw [h] at hcomm hperf
-  have hbot : barImage M K = ⊥ := by
-    rw [h, ← hperf, hcomm]
-  obtain ⟨e, -⟩ := uc22p22l_barImage_equiv hK
-  have hcard : 1 < Nat.card ↥(barImage M K) := by
-    rw [← Nat.card_congr e.toEquiv]
-    exact Finite.one_lt_card_iff_nontrivial.mpr
-      (CFSG.LocalCores.isQuasisimple_nontrivial
-        (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hK.2.2))
-  exact (Subgroup.one_lt_card_iff_ne_bot (barImage M K)).mp hcard hbot
-
 theorem normal_of_barImage_normal {M K : Subgroup G} (hK : K ∈ calC M)
     (h : (barImage M K).Normal) : (K.subgroupOf M).Normal := by
   have := h
@@ -63,7 +37,7 @@ theorem normal_of_barImage_normal {M K : Subgroup G} (hK : K ∈ calC M)
     exact Subgroup.mem_top _
   have hbar : barImage M (CFSG.Open.uniqueFourConj m K) = barImage M K := by
     rw [hconj, hmap]
-  have heq : CFSG.Open.uniqueFourConj m K = K := barImage_injOn_calC hKm hK hbar
+  have heq : CFSG.Open.uniqueFourConj m K = K := uc22p22u_calC_ext hKm hK hbar
   have hmnorm : m⁻¹ ∈ Subgroup.normalizer (K : Set G) := by
     simpa [CFSG.Open.uniqueFourConj] using
       (Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq)

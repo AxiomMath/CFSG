@@ -331,7 +331,7 @@ theorem E6QTwo.isCyclic_of_le_centralizer_of_nbr {Bs K' : Subgroup G} {y : G}
     have : Group.IsNilpotent ↥(P : Subgroup H) := P.isPGroup.isNilpotent
     have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup H))
       (Q.subgroupOf (P : Subgroup H)) hlt
-    obtain ⟨n', hn'N, hn'Q⟩ := IsConcreteLE.exists_of_lt hnc
+    obtain ⟨n', hn'N, hn'Q⟩ := exists_mem_notMem_of_lt hnc
     let nH : H := (n' : H)
     have hnH_P : nH ∈ (P : Subgroup H) := n'.2
     have hnNQ : nH ∈ Subgroup.normalizer (Q : Set H) := by

@@ -33,7 +33,7 @@ theorem conjRep : ∀ s : SE, s * s = 1 → s ≠ 1 → ∃ i : Fin 9, ∃ g : S
   intro s hs hne
   have hc := List.all_eq_true.1 chk_ok s.enc (List.mem_range.2 (SE.enc_lt s))
   have h1 : mulS s.enc s.enc = 0 := by rw [← enc_mulS, hs, enc_one]
-  have h2 : s.enc ≠ 0 := fun h => hne (enc_inj (h.trans enc_one.symm))
+  have h2 : s.enc ≠ 0 := fun h => hne (Good.enc_inj (h.trans enc_one.symm))
   have hab : (mulS s.enc s.enc == 0 && s.enc != 0) = true := by simp [h1, h2]
   rw [hab, Bool.not_true, Bool.false_or] at hc
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc

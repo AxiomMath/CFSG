@@ -18,13 +18,6 @@ local notation "𝕄₄" => Matrix (Fin 4) (Fin 4) F
 
 @[expose] def rot4 (F : Type) [Field F] : SL(4, F) := blockSL F 4 2 0 (by norm_num) rotJ
 
-theorem blockMat_four_zero (A : Matrix (Fin 2) (Fin 2) F) :
-    CFSG.ClassicalInvolution.Phan.blockMat 4 0 A =
-      !![A 0 0, A 0 1, 0, 0; A 1 0, A 1 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 theorem coe_rot4 : (rot4 F : 𝕄₄) = !![0, 1, 0, 0; -1, 0, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
   rw [rot4, WeakCT.coe_blockSL, blockMat_four_zero]
   ext i j

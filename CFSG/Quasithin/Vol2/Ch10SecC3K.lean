@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Quasithin.Vol2.Ch10SecC3H
 public import CFSG.Quasithin.Vol2.Ch10SecC3I
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -30,7 +32,7 @@ theorem isSimpleGroup_SL [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) : IsSimp
       obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
       have hr1 : r = 1 := by
         rw [Fintype.card_fin] at hr
-        exact eq_one_of_sq_eq_one (by rw [← sq]; exact hr)
+        exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← sq]; exact hr)
       apply Subtype.ext
       rw [← hrA, hr1]
       simp

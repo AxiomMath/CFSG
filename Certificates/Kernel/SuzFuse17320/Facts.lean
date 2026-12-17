@@ -7,6 +7,9 @@ import CFSG.Certificates.Kernel.RankThree.F2Perm
 import CFSG.Certificates.Kernel.Spor.BfsReplay
 import CFSG.Certificates.NativeSchreierEnum
 import CFSG.Sporadic.SuzOddCore.SmallChain
+import Certificates.Kernel.Sporadic.Suz.Order2306
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Certificates.Kernel.SuzPump.Pair
 
 public section
 
@@ -25,7 +28,7 @@ open CFSG.Monster.B.Co2 (allLt_iff)
 
 theorem hXB : xBArr (levels ()) = unpack 1782 11 XB := by
   unfold xBArr
-  exact rebuild_eq rbB
+  exact rebuild_eq KernelSuzB17322.rbX
 
 theorem pDK {i : Nat} (hi : i < 5) : permB 1782 11 (DK i) = true := Orb.allN_iff.1 pD i hi
 
@@ -189,7 +192,7 @@ theorem tgt_eq (k : Nat) : (if (fuseCls[k]! == 0) = true then xAArr (levels ()) 
 theorem reb_prep {beta : Array Nat} (h : (reb beta).2.2 = true) :
     ∃ γ : Equiv.Perm (Fin 1782), Orb.PRep 1782 11 (reb beta).1 γ := by
   have hok := reb_ok _ h
-  have key := CFSG.KS.BfsReplay.forIn_range'_yield 6 0 (idA 1782, idA 1782)
+  have key := CFSG.forIn_range'_yield 6 0 (idA 1782, idA 1782)
     (fun i (s : Array Nat × Array Nat) =>
       (pure (ForInStep.yield (compA 1782 s.1 (levels ())[i]!.tr[(levels ())[i]!.pos[s.2[beta[i]!]!]!]!,
         compA 1782 (levels ())[i]!.trInv[(levels ())[i]!.pos[s.2[beta[i]!]!]!]! s.2)) :
@@ -211,9 +214,9 @@ theorem inP_rebuild {beta : Array Nat} (h : (reb beta).2.2 = true) :
     inP (levels ()) (rebuild (levels ()) beta) = true := by
   have hok := reb_ok _ h
   have hA := smallChain_arrays
-  have hF := CFSG.Certificates.chainCheckFacts smallChain_check.1
+  have hF := CFSG.Certificates.chainCheckFacts Suz2306.facts.1
   have hb6 : smallChain.baseCount = 6 := hA.base_size.symm
-  have key := CFSG.KS.BfsReplay.forIn_range'_yield 6 0 (idA 1782, idA 1782)
+  have key := CFSG.forIn_range'_yield 6 0 (idA 1782, idA 1782)
     (fun i (s : Array Nat × Array Nat) =>
       (pure (ForInStep.yield (compA 1782 s.1 (levels ())[i]!.tr[(levels ())[i]!.pos[s.2[beta[i]!]!]!]!,
         compA 1782 (levels ())[i]!.trInv[(levels ())[i]!.pos[s.2[beta[i]!]!]!]! s.2)) :
@@ -293,7 +296,7 @@ theorem fuse_ok : fuseCheck () = true := by
     exact inP_rebuild KernelSuzA17321.rbAll.1
   have iB : inP (levels ()) (unpack 1782 11 XB) = true := by
     rw [← hXB]
-    exact inP_rebuild rbB
+    exact inP_rebuild KernelSuzB17322.rbX
   have z1 : (fuseTuples.size == 243) = true := by decide +kernel
   have z2 : (fuseCls.size == 243) = true := by decide +kernel
   have hall : allLt 243 (fun k => k == 0 || (validA 1782 (fuseArr (levels ()) k) &&

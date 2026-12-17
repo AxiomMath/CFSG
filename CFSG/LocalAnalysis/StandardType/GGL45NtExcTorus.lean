@@ -11,47 +11,9 @@ open scoped Matrix
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem rootChar_single {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar t (Pi.single i 1) = t i := by
-  rw [rootChar, Finset.prod_eq_single i (fun j _ hj => by simp [hj])
-    (fun h => absurd (Finset.mem_univ i) h)]
-  simp
-
-theorem rootChar_mul_left {τ : Tag} {K : Type} [Field K] (s t : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (s * t) v = rootChar s v * rootChar t v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-theorem rootChar_one_left {τ : Tag} {K : Type} [Field K] (v : Fin τ.rank → ℤ) : rootChar (1 : Fin τ.rank → Kˣ) v = 1 := by
-  simp [rootChar]
-
-theorem rootChar_inv_left {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar t⁻¹ v = (rootChar t v)⁻¹ := by
-  simp only [rootChar, Pi.inv_apply, inv_zpow, Finset.prod_inv_distrib]
-
-theorem rootChar_zpow_left {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (n : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar (t ^ n) v = rootChar t v ^ n := by
-  simp only [rootChar, Pi.pow_apply, ← zpow_mul]
-  rw [← Finset.prod_zpow]
-  exact Finset.prod_congr rfl fun i _ => by rw [← zpow_mul, mul_comm]
-
-theorem rootChar_pow_left {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (n : ℕ) (v : Fin τ.rank → ℤ) :
-    rootChar (t ^ n) v = rootChar t v ^ n := by
-  have := rootChar_zpow_left t n v
-  simpa using this
-
-theorem rootChar_zsmul {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (n : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar t (n • v) = rootChar t v ^ n := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul, ← Finset.prod_zpow, ← zpow_mul]
-  exact Finset.prod_congr rfl fun i _ => by rw [mul_comm]
-
-theorem rootChar_neg {τ : Tag} {K : Type} [Field K] (t : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar t (-v) = (rootChar t v)⁻¹ := by
-  have := rootChar_zsmul t (-1) v
-  simpa using this
-
 theorem ext_rootChar {τ : Tag} {K : Type} [Field K] {s t : Fin τ.rank → Kˣ} (h : ∀ i, rootChar s (Pi.single i 1) =
     rootChar t (Pi.single i 1)) : s = t :=
-  funext fun i => by rw [← rootChar_single s i, ← rootChar_single t i, h i]
+  funext fun i => by rw [← RankThree.PartOne.KE.CTTorus.rootChar_single s i, ← RankThree.PartOne.KE.CTTorus.rootChar_single t i, h i]
 
 @[expose] def tmap {τ : Tag} {K : Type} [Field K] (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) (t : Fin τ.rank → Kˣ) :
     Fin τ.rank → Kˣ :=
@@ -72,11 +34,11 @@ theorem tmap_tmap {τ : Tag} {K : Type} [Field K] (M M' : Matrix (Fin τ.rank) (
 
 theorem tmap_mul {τ : Tag} {K : Type} [Field K] (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) (s t : Fin τ.rank → Kˣ) :
     tmap M (s * t) = tmap M s * tmap M t := by
-  funext i; simp only [tmap, Pi.mul_apply, rootChar_mul_left]
+  funext i; simp only [tmap, Pi.mul_apply, ClassicalInvolution.ModelFacts.Levi.rootChar_mul]
 
 theorem tmap_one {τ : Tag} {K : Type} [Field K] (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) :
     tmap M (1 : Fin τ.rank → Kˣ) = 1 := by
-  funext i; simp only [tmap, rootChar_one_left, Pi.one_apply]
+  funext i; simp only [tmap, RankThree.PartOne.KE.CTTorus.rootChar_one, Pi.one_apply]
 
 theorem tmap_inv {τ : Tag} {K : Type} [Field K] (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) (t : Fin τ.rank → Kˣ) :
     tmap M t⁻¹ = (tmap M t)⁻¹ := by
@@ -84,26 +46,26 @@ theorem tmap_inv {τ : Tag} {K : Type} [Field K] (M : Matrix (Fin τ.rank) (Fin 
 
 theorem tmap_pow {τ : Tag} {K : Type} [Field K] (M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) (t : Fin τ.rank → Kˣ) (n : ℕ) :
     tmap M (t ^ n) = tmap M t ^ n := by
-  funext i; simp only [tmap, Pi.pow_apply, rootChar_pow_left]
+  funext i; simp only [tmap, Pi.pow_apply, LieType.Chevalley.rootChar_pow]
 
 theorem tmap_smul_one {τ : Tag} {K : Type} [Field K] (c : ℤ) (t : Fin τ.rank → Kˣ) :
     tmap (c • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ)) t = t ^ c := by
   refine ext_rootChar fun i => ?_
-  rw [rootChar_tmap, rootChar_zpow_left, ← rootChar_zsmul, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [rootChar_tmap, StandardType.RCKRP.rck_rootChar_zpow, ← Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Matrix.smul_mulVec, Matrix.one_mulVec]
 
 theorem tmap_sub {τ : Tag} {K : Type} [Field K] (M M' : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) (t : Fin τ.rank → Kˣ) :
     tmap (M - M') t = tmap M t * (tmap M' t)⁻¹ := by
   refine ext_rootChar fun i => ?_
-  rw [rootChar_tmap, rootChar_mul_left, rootChar_inv_left, rootChar_tmap, rootChar_tmap,
+  rw [rootChar_tmap, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_inv_left, rootChar_tmap, rootChar_tmap,
     Matrix.sub_mulVec, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_sub]
 
 @[expose] def zp {τ : Tag} {K : Type} [Field K] (p : ℕ) (N : AddSubgroup (Fin τ.rank → ℤ)) : Subgroup (Fin τ.rank → Kˣ) where
   carrier := {t | (∀ α ∈ N, rootChar t α = 1) ∧ ∃ n : ℕ, t ^ p ^ n = 1}
   mul_mem' := by
     rintro s t ⟨hs, m, hm⟩ ⟨ht, n, hn⟩
-    refine ⟨fun α hα => by rw [rootChar_mul_left, hs α hα, ht α hα, one_mul], m + n, ?_⟩
+    refine ⟨fun α hα => by rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hs α hα, ht α hα, one_mul], m + n, ?_⟩
     rw [mul_pow, pow_add, pow_mul, hm, one_pow, one_mul, mul_comm (p ^ m), pow_mul, hn, one_pow]
-  one_mem' := ⟨fun α _ => rootChar_one_left α, 0, by simp⟩
+  one_mem' := ⟨fun α _ => RankThree.PartOne.KE.CTTorus.rootChar_one α, 0, by simp⟩
   inv_mem' := by
     rintro t ⟨ht, n, hn⟩
     exact ⟨fun α hα => by rw [rootChar_inv_left, ht α hα, inv_one], n, by rw [inv_pow, hn, inv_one]⟩
@@ -187,7 +149,7 @@ theorem zp_exists_pow_p_eq {τ : Tag} {K : Type} [Field K] [IsAlgClosed K] {p : 
   choose u₀ hu₀ using hroot
   have hu₀p : u₀ ^ p = s := funext hu₀
   have hmem : ∀ α ∈ N, rootChar u₀ α ∈ Subgroup.zpowers ζ := fun α hα => by
-    rw [hζ.zpowers_eq, mem_rootsOfUnity, ← rootChar_pow_left, hu₀p, hsN α hα]
+    rw [hζ.zpowers_eq, mem_rootsOfUnity, ← LieType.Chevalley.rootChar_pow, hu₀p, hsN α hα]
   let h₀ : N →+ Additive (Subgroup.zpowers ζ) :=
     { toFun := fun α => Additive.ofMul ⟨rootChar u₀ α, hmem α α.2⟩
       map_zero' := by
@@ -237,7 +199,7 @@ theorem zp_exists_pow_p_eq {τ : Tag} {K : Type} [Field K] [IsAlgClosed K] {p : 
     rw [← pow_mul, mul_comm, pow_mul, hζ.pow_eq_one, one_pow]
   have hup : (u₀ * v⁻¹) ^ p = s := by rw [mul_pow, inv_pow, hu₀p, hvp, inv_one, mul_one]
   refine ⟨u₀ * v⁻¹, ⟨fun α hα => ?_, n + 1, ?_⟩, hup⟩
-  · rw [rootChar_mul_left, rootChar_inv_left, hvα ⟨α, hα⟩, mul_inv_cancel]
+  · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_inv_left, hvα ⟨α, hα⟩, mul_inv_cancel]
   · rw [pow_succ', pow_mul, hup, hn]
 
 theorem zp_exists_pow_ppow_eq {τ : Tag} {K : Type} [Field K] [IsAlgClosed K] {p : ℕ} [Fact p.Prime] {ζ : Kˣ}

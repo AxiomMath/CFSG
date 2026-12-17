@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec11.Item1119StepsProofKernel
 import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 import CFSG.RankThree.PartTwo.KFacts.K71bCentList
 import CFSG.RankThree.GroupTheory.SteinbergBYAutCentralizerTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -42,7 +44,7 @@ theorem not_mem_closure_pair_swap {c d e : G} (hed : e * d = d * e) (he3 : e ^ 3
     (he : e ∉ Subgroup.closure ({c, d} : Set G)) :
     c ∉ Subgroup.closure ({e, d} : Set G) := by
   intro hc
-  obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hed hc
+  obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hed hc
   set T := Subgroup.closure ({c, d} : Set G)
   have hcT : c ∈ T := Subgroup.subset_closure (by simp)
   have hdT : d ∈ T := Subgroup.subset_closure (by simp)
@@ -98,7 +100,7 @@ theorem mem_R_of_commute_c (hbig : Sec11Big G A c L a R Y d x s r g) {y : G}
     rw [zpow_ofNat, ← hbig.orderOf_g, pow_orderOf_eq_one]
   have hRH : R ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := h.isSylowOf.le
   have hyH : u * g ^ m ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     rw [hyc, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers c
   have hgmH : g ^ m ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
@@ -220,7 +222,7 @@ theorem step1119SymS_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h113 : Item11
   have hs'e' : (k * s * k⁻¹) * (k * c * k⁻¹) = (k * c * k⁻¹) * (k * s * k⁻¹) := hs'A _ he'A
   have hs'K : k * s * k⁻¹ ∈ Subgroup.normalizer (sec11K L (k * c * k⁻¹) : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (GroupTheory.SteinbergBY.mem_normalizer_inf hs'N
+      (mem_normalizer_inf_of_mem hs'N
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hs'e')))
   have htK := Item1119ResProof.commutator_mem_theta_of_le hKk hs'K hs'C
   have he'N : k * c * k⁻¹ ∈ Subgroup.normalizer (L : Set G) :=

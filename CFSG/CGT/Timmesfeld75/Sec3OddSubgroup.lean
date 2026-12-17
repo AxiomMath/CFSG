@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec3Lift
 public import CFSG.CGT.Timmesfeld75.Sec3TwelveIrr
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -92,11 +93,6 @@ theorem osg_exists_eq_mul_cfgM_of_map_mem_left {T T₁ : Subgroup G}
   have h1 : (z : G)⁻¹ * y ∈ cfgM T T₁ := Subgroup.mem_subgroupOf.1 (QuotientGroup.eq.1 hzy)
   exact ⟨z, Subgroup.mem_subgroupOf.1 hz, _, h1, by group⟩
 
-theorem osg_odd_two_pow_sub_one {f : ℕ} (hf : f ≠ 0) : Odd (2 ^ f - 1) := by
-  obtain ⟨c, hc⟩ := (dvd_pow_self 2 hf : 2 ∣ 2 ^ f)
-  have hpos : 0 < 2 ^ f := by positivity
-  exact ⟨c - 1, by omega⟩
-
 variable [Finite G]
 
 theorem Sec3.exists_odd_normalizing_subgroup {T T₁ : Subgroup G}
@@ -111,7 +107,7 @@ theorem Sec3.exists_odd_normalizing_subgroup {T T₁ : Subgroup G}
     rw [hHcard]
     exact osg_odd_two_pow_sub_one hf
   have hM2 : IsPGroup 2 ((cfgM T T₁).subgroupOf (T ⊔ T₁)) :=
-    (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM).comap_subtype
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM).comap_subtype
   obtain ⟨K₀, hK₀card, hK₀H, hK₀1⟩ :=
     osg_exists_lift ((cfgM T T₁).subgroupOf (T ⊔ T₁)) hM2 H hodd
   refine ⟨K₀.map (T ⊔ T₁).subtype, ?_, ?_, ?_, ?_⟩

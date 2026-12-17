@@ -181,7 +181,7 @@ theorem d4t2in_dModel_center {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p�
     exact congrArg Subtype.val hc
   have hZ : Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom ta) i) =
       (Subgroup.center ↥(rootSpan τ (fixSubfield σ) (rootsOfFam β (Set.range l)))).map g := by
-    rw [← comap_center_of_surjective hCperf.commutator_eq_top g hgsurj hgker,
+    rw [← StandardType.u3main_comap_center_of_surjective hCperf.commutator_eq_top g hgsurj hgker,
       Subgroup.map_comap_eq_self_of_surjective hgsurj]
   refine ⟨↥(fixSubfield σ), inferInstance, ?_⟩
   rw [hZ, hcent]

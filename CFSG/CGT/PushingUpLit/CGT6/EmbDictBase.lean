@@ -63,7 +63,7 @@ theorem yu_eq_inc_mul_sec (x : ↥(yuHol Y)) :
 
 theorem apply_mem_commV_self {α : MulAut V} (hα : α ∈ Y) {u : V} (hu : u ∈ commV Y) :
     α u ∈ commV Y :=
-  G6.apply_mem_commV (fun _ hx => Y.mul_mem (Y.mul_mem hα hx) (Y.inv_mem hα)) hu
+  Quasithin.commV_apply_mem_of_normalizes (fun _ hx => Y.mul_mem (Y.mul_mem hα hx) (Y.inv_mem hα)) hu
 
 theorem conj_yuInc (x : ↥(yuHol Y)) (u : ↥(commV Y)) :
     x * yuInc Y u * x⁻¹ = yuInc Y ⟨x.1.right u, apply_mem_commV_self Y x.2.2 u.2⟩ := by

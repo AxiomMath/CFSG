@@ -14,17 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem core_inf_le {p : ℕ} (hp : p.Prime) {X Ks : Subgroup G} (hKX : Ks ≤ X) :
-    GLAPPrimeCoreOf p X ⊓ Ks ≤ GLAPPrimeCoreOf p Ks := by
-  have hO : ∀ a ∈ Ks, ∀ n ∈ GLAPPrimeCoreOf p X ⊓ Ks, a * n * a⁻¹ ∈ GLAPPrimeCoreOf p X ⊓ Ks := by
-    intro a ha n hn
-    refine ⟨?_, Ks.mul_mem (Ks.mul_mem ha hn.2) (Ks.inv_mem ha)⟩
-    exact (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf p X (hKX ha)) n).1 hn.1
-  have hcop : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p X ⊓ Ks)) :=
-    Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
-      ((Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_card_glaPPrimeCoreOf hp X))
-  exact le_glaPPrimeCoreOf_of_normal' inf_le_right hO hcop
-
 omit [Finite G] in
 theorem commutator_list_mem {Ks N : Subgroup G} (hN : ∀ g ∈ Ks, ∀ n ∈ N, g * n * g⁻¹ ∈ N)
     (hNKs : N ≤ Ks) (a : G) : ∀ (L : List G), (∀ l ∈ L, ⁅a, l⁆ ∈ N ∧ l ∈ Ks) →
@@ -131,7 +120,7 @@ theorem commutator_core_mem {x : G} {p : ℕ} (hp : p.Prime) (_hx : x ^ p = 1)
     have hmemKs : ⁅j, g⁆ ∈ Ks := by
       rw [commutatorElement_def]
       exact Ks.mul_mem (Ks.mul_mem (Ks.mul_mem hjKs hgKs) (Ks.inv_mem hjKs)) (Ks.inv_mem hgKs)
-    exact core_inf_le hp hKX ⟨hmemX, hmemKs⟩
+    exact idiag_core_inf_le hp hKX ⟨hmemX, hmemKs⟩
   intro g hg
   exact (hS hg).2
 
@@ -156,11 +145,11 @@ theorem not_centMod_all {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p = 1)
     ⟨J.mul_mem (J.mul_mem ha hn.1) (J.inv_mem ha),
       (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf p Ks (hJKs ha)) n).1 hn.2⟩
   have hJO : J ⊓ N ≤ GLAPPrimeCoreOf p J :=
-    le_glaPPrimeCoreOf_of_normal' inf_le_left hnorm
+    HardMathSupport.Solomon.UniquenessMaximal.le_glaPPrimeCoreOf inf_le_left hnorm
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) hcop)
   have hJO' : ⁅J, J⁆ ≤ GLAPPrimeCoreOf p J := hJN.trans hJO
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hJ
-  have := isQuasisimple_nontrivial hq
+  have := ComponentClassification.Quasisimple.nontrivial hq
   have hbot : commutator (PQuot p J) = ⊥ := by
     rw [commutator_def, eq_bot_iff]
     refine Subgroup.commutator_le.2 fun a _ b _ => ?_
@@ -201,9 +190,9 @@ theorem cover_c {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p = 1) {X K J : Subgr
   have hKsN : Ks ≤ Subgroup.normalizer (K : Set G) := closureIn_le_normalizer hp hx hxX hK hxK
   have hKX : Ks ≤ X := closureIn_le_of_glbConj fun k =>
     (glbConj_le_of_le hK.1 _).trans (glbConj_eq_self_of_mem (X.zpow_mem hxX k)).le
-  have hKK : K ≤ Ks := le_closureIn_self K _
+  have hKK : K ≤ Ks := T173S.le_closureIn_self K _
   have hxKs : x ∈ Subgroup.normalizer (Ks : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.L62.le_normalizer_closureIn K (Subgroup.zpowers x)
+    le_normalizer_closureIn_S4S K (Subgroup.zpowers x)
       (Subgroup.mem_zpowers x)
   have hxN : x ∈ Subgroup.normalizer (N : Set G) :=
     normalizer_le_normalizer_glaPPrimeCoreOf p Ks hxKs
@@ -371,6 +360,6 @@ theorem closureIn_eq_self_of_mem_normalizer {x : G} {K : Subgroup G}
     have h : x ^ k ∈ Subgroup.normalizer (K : Set G) := Subgroup.zpow_mem _ hxK k
     rw [mem_normalizer_iff_gLBConj_eq] at h
     exact h.le
-  · exact le_closureIn_self K _
+  · exact T173S.le_closureIn_self K _
 
 end CFSG.LocalAnalysis.GLTheoremA.I155X

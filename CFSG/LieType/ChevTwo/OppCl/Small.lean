@@ -3,7 +3,10 @@ module
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LieType.ChevTwo.OppCl.SmallU33
-public import Certificates.Certificate214002
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.Direct.C214002
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -15,10 +18,6 @@ open CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix
   (outer_card_le_four card_alternating_six inner_conjugation_injective)
 
 section Small
-
-theorem alt6_centralizer_pow_eight :
-    ∀ s g : alternatingGroup (Fin 6), s ≠ 1 → s ^ 8 = 1 → g * s = s * g → g ^ 8 = 1 :=
-  Certificates.certificate214002
 
 theorem not_three_dvd_card_outer_alt6 : ¬ 3 ∣ Nat.card (Outer (alternatingGroup (Fin 6))) := by
   have hf1 : QuotientGroup.mk' (inner (alternatingGroup (Fin 6)))
@@ -136,7 +135,7 @@ theorem oppositeFixed_alternating_six :
     rw [← hg, MulAut.conj_apply] at h
     calc g * s = g * s * g⁻¹ * g := by group
       _ = s * g := by rw [h]
-  have hg8 : g ^ 8 = 1 := alt6_centralizer_pow_eight s g hs1 hs8 hcomm
+  have hg8 : g ^ 8 = 1 := CertificateChecks.KernelDirect.C214002.alt6_centralizer_pow_eight s g hs1 hs8 hcomm
   have hcop : Nat.Coprime 8 p := by
     have h2p : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2)
     simpa using Nat.Coprime.pow_left 3 h2p

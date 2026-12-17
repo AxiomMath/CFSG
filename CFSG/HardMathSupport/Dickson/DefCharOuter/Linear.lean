@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearTwo
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSLDescent
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,50 +15,11 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LocalAnalysis.ComponentInitial CFSG.GorensteinWalter
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 
-private theorem mulAut_congr_conj' {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 private theorem exists_card_pow_of_charP {K : Type} [Field K] [Finite K] (p : ℕ) [Fact p.Prime]
     [CharP K p] : ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = p ^ f := by
   have := Fintype.ofFinite K
   obtain ⟨f, -, hK⟩ := FiniteField.card K p
   exact ⟨(f : ℕ), f.pos, by rw [Nat.card_eq_fintype_card, hK]⟩
-
-private theorem conjAut_eq_conj_proj_of_pow_eq_scalar {n : ℕ} {K : Type} [Field K] [Finite K]
-    {p : ℕ} [Fact p.Prime] [CharP K p] {A : Matrix.GeneralLinearGroup (Fin n) K} {c : Kˣ}
-    (hA : A ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin n) K,
-      LinearFlag.conjAut n K A = MulAut.conj (LinearFlag.proj n K g) := by
-  obtain ⟨μ, hμ⟩ : ∃ μ : Kˣ, μ ^ p = c := by
-    have hcop := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.coprime_card_units (K := K) p
-    refine ⟨(powCoprime hcop).symm c, ?_⟩
-    have h := (powCoprime hcop).apply_symm_apply c
-    rwa [powCoprime_apply] at h
-  obtain ⟨A', hA'⟩ : ∃ A' : Matrix.GeneralLinearGroup (Fin n) K,
-      A' = Matrix.GeneralLinearGroup.scalar (Fin n) μ⁻¹ * A := ⟨_, rfl⟩
-  have hA'p : A' ^ p = 1 := by
-    rw [hA', (CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.scalar_commute' μ⁻¹ A).mul_pow, ← map_pow, hA,
-      ← map_mul, inv_pow, hμ, inv_mul_cancel, map_one]
-  have hMp : (A' : Matrix (Fin n) (Fin n) K) ^ p = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hA'p]
-    rfl
-  have hdet : (A' : Matrix (Fin n) (Fin n) K).det = 1 := by
-    have h2 : (A' : Matrix (Fin n) (Fin n) K).det ^ p = 1 := by
-      rw [← Matrix.det_pow, hMp, Matrix.det_one]
-    have h3 : ((A' : Matrix (Fin n) (Fin n) K).det - 1) ^ p = 0 := by
-      rw [sub_pow_char, h2, one_pow, sub_self]
-    exact sub_eq_zero.mp (pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.mp h3)
-  obtain ⟨g, hg⟩ : ∃ g : Matrix.SpecialLinearGroup (Fin n) K,
-      (g : Matrix (Fin n) (Fin n) K) = (A' : Matrix (Fin n) (Fin n) K) :=
-    ⟨⟨(A' : Matrix (Fin n) (Fin n) K), hdet⟩, rfl⟩
-  refine ⟨g, ?_⟩
-  have htoGL : Matrix.SpecialLinearGroup.toGL g = A' := Units.ext hg
-  have hAeq : A = Matrix.GeneralLinearGroup.scalar (Fin n) μ * A' := by
-    rw [hA', ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
-  rw [← LinearFlag.conjAut_toGL, htoGL, hAeq, map_mul,
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar', one_mul]
 
 private theorem perfectInLayer_projectiveSL_outer {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K]
     [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [CharP K p]
@@ -157,7 +119,7 @@ theorem perfectInLayer_A_outer (r : ℕ) (q : TauCeti.PrimePower)
     intro a ha
     apply hout (e'.symm a)
     apply (MulAut.congr e').injective
-    rw [mulAut_congr_conj', e'.apply_symm_apply]
+    rw [congr_conj_eq, e'.apply_symm_apply]
     exact ha
   rcases Nat.lt_or_ge r 2 with hr2 | hr2
   · obtain rfl : r = 1 := by omega

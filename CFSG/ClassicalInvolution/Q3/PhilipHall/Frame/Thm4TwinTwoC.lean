@@ -130,7 +130,7 @@ theorem TwinT4Min.false_of_mem_normalizer (hm : TwinT4Min r G Δ J L) {u v : G}
   by_cases huv : u = v
   ·
     subst huv
-    have hLu : L ≤ Subgroup.centralizer ({u} : Set G) := isUniqueInvolution_le_centralizer hv
+    have hLu : L ≤ Subgroup.centralizer ({u} : Set G) := le_centralizer_of_unique hv
     have hLN : L ≤ Subgroup.normalizer (J : Set G) :=
       h.le_normalizer_of_le_centralizer hm.memJ hm.memL hJL hu hLu
     exact hm.notComm (TL4.commutes_of_le_normalizer h.hyp hJR hLR hJ2 hL2 hJL hLN)
@@ -148,7 +148,7 @@ theorem TwinT4Min.false_of_mem_normalizer (hm : TwinT4Min r G Δ J L) {u v : G}
     exact huv ((hzJ.eq hu).symm.trans (hzL.eq hv))
   have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu.sq) hu.ne_one
   have hRJ : ∀ R ∈ RSet Δ, R ≤ J → R = J := fun R hR hRJ =>
-    ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hm.memJ hR hRJ).eq_of_le hJ2 le_rfl hRJ).symm
+    ((Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hm.memJ hR hRJ).eq_of_le hJ2 le_rfl hRJ).symm
   rcases Sec6Gen.l6_2Gen G Δ h.hyp L hm.memL v hv J hm.memJ hJtw u hu V hV huV with
     ⟨hVu, -⟩ | ⟨hVu, -⟩ | ⟨hVU, hVN, -⟩ | ⟨hVR, hVL⟩
   · rw [hVu, Nat.card_zpowers, hu2] at hV4
@@ -164,7 +164,7 @@ theorem TwinT4Min.false_of_mem_normalizer (hm : TwinT4Min r G Δ J L) {u v : G}
         (TL4.commutes_of_le_normalizer h.hyp hLR hJR hL2 hJ2 hJL.symm hRN).symm
     · obtain ⟨g, -, hg⟩ := h.aEmpty L hm.memL J hJstar hJn v u hv hu
       exact hm.notConj ⟨g⁻¹, by rw [← hg, conjSub_inv_conjSub]⟩
-  · rw [hRJ V hVR (hV.1.trans inf_le_left), TL4.oddCoreOf_eq_bot_of_isPGroup hL2] at hVL
+  · rw [hRJ V hVR (hV.1.trans inf_le_left), TL4.E3S3O.oddCoreOf_eq_bot_of_two hL2] at hVL
     refine hm.notComm fun x hx y hy => ?_
     have hc := hVL (Subgroup.commutator_mem_commutator hx hy)
     rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc

@@ -32,7 +32,7 @@ theorem le_sup_inf_centralizer (q : CfgLemmaQ M V₀ V h C) :
     ⟨V.mul_mem hτ (V.inv_mem (q.hyp.h6.le hy)), hyC⟩
   have e : c = a⁻¹ * (a * c * y⁻¹) * y := by group
   rw [e]
-  exact mul_mem (mul_mem (mem_sup_left (inv_mem ha)) (mem_sup_right hmem)) (mem_sup_left hy)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem ha)) (Subgroup.mem_sup_right hmem)) (Subgroup.mem_sup_left hy)
 
 theorem false (h152 : Thm152 G) (q : CfgLemmaQ M V₀ V h C)
     (hm : 1 < mBar M V₀ V q.hyp.h6.elemAbelian) : False :=

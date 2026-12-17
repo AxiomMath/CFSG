@@ -10,11 +10,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
 open CFSG.Open (StatedLieTag)
 
-theorem ggLongRoot_mem_roots {U : Type*} [Group U] {D : UniversalRootDatum U}
-    {γ : Fin D.rank → ℤ} (h : GGLongRoot D γ) : γ ∈ D.roots := by
-  obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := h
-  exact CFSG.LieType.CurtisTits.weylAction_mem_roots hγ₀ w
-
 abbrev IRGQuot
     (t : StatedLieTag) (n g : ℕ) : Type :=
   (ggU t n g).K ⧸ Subgroup.center (ggU t n g).K

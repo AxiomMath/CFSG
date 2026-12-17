@@ -44,18 +44,18 @@ private theorem smul_basePt_surj (w : G ⧸ G₁) : ∃ g : G, g • basePt G₁
 
 private theorem mem_of_smul_basePt {g : G} (hg : g • basePt G₁ = basePt G₁) : g ∈ G₁ := by
   have h' : g ∈ MulAction.stabilizer G (basePt G₁) := mem_stabilizer_iff.mpr hg
-  rwa [stabilizer_mk_one] at h'
+  rwa [MulAction.stabilizer_quotient] at h'
 
 private theorem sup_top_stab (h : CosetGeomLocal G₁ G₂ G₃) :
     MulAction.stabilizer G (basePt G₁) ⊔ G₃ = ⊤ := by
-  rw [stabilizer_mk_one]
+  rw [MulAction.stabilizer_quotient]
   exact h.sup_top
 
 private theorem stab_eq_of (h : CosetGeomLocal G₁ G₂ G₃) {y : G ⧸ G₁}
     (hyl : CInc G₁ G₂ y (basePt G₂)) (hyx : y ≠ basePt G₁) :
     MulAction.stabilizer G (basePt G₁) = MulAction.stabilizer G (basePt G₁) ⊓
       MulAction.stabilizer G y ⊔ G₃ ⊓ MulAction.stabilizer G (basePt G₁) := by
-  rw [stabilizer_mk_one]
+  rw [MulAction.stabilizer_quotient]
   refine le_antisymm ?_ (sup_le inf_le_left inf_le_right)
   have h1 : G₁ ⊓ G₂ ≤ G₁ ⊓ MulAction.stabilizer G y ⊔ G₃ ⊓ G₁ := by
     refine (h.gamma5 y hyl hyx).trans (sup_le ?_ ?_)
@@ -67,7 +67,7 @@ private theorem I_eq_of (h : CosetGeomLocal G₁ G₂ G₃) {y : G ⧸ G₁}
     (hyl : CInc G₁ G₂ y (basePt G₂)) (hyx : y ≠ basePt G₁) :
     G₃ = G₃ ⊓ MulAction.stabilizer G (basePt G₁) ⊔
       G₃ ⊓ MulAction.stabilizer G ({basePt G₁, y} : Set (G ⧸ G₁)) := by
-  rw [stabilizer_mk_one]
+  rw [MulAction.stabilizer_quotient]
   refine le_antisymm (h.gen₃.trans (sup_le le_sup_left ?_)) (sup_le inf_le_left inf_le_left)
   intro c hc
   obtain ⟨hc3, hc2⟩ := Subgroup.mem_inf.mp hc

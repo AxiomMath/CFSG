@@ -8,15 +8,18 @@ public import CFSG.GH74.KGroups.L3EpsFour
 public import CFSG.GH74.Generic.S3.V1InnerEps
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.Sporadic.Th.Max3.Packet
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
 namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Blueprint CFSG.ABGLocalTools CFSG.Assembly.LowTwoRank Subgroup
-open CFSG.GH74.KGroups.L3Eps (InvData sl2c_center_eq)
+open CFSG.GH74.KGroups.L3Eps (InvData)
 open CFSG.QuasithinUnique.Setup.X5 (eq_one_of_involution_mem_odd)
-open CFSG.GH74.KGroups.Bal (commutator_induction commutator_self_of_quasisimple)
+open CFSG.GH74.KGroups.Bal (commutator_induction)
 open scoped MatrixGroups commutatorElement
 
 section Involutions
@@ -29,7 +32,7 @@ theorem exists_involution_comm_ne {L : Type} [Group L] [Finite L] {t : StatedLie
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hno
   push Not at hno
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_involution ha2).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_mul_self ha2).exists_le_sylow
   have haQ : a ∈ (Q : Subgroup L) := hQ (Subgroup.mem_zpowers a)
   have hQne : (Q : Subgroup L) ≠ ⊥ := by
     intro hb
@@ -76,7 +79,7 @@ theorem NbrData.center_Iv (hnd : NbrData G t p f x y Iw Iv) :
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hnd.Iv_iso
   have hcent : ∀ z : ↥Iv, (∀ i : ↥Iv, z * i = i * z) → (e.symm z = 1 ∨ e.symm z = -1) := by
     intro z hz
-    apply sl2c_center_eq
+    apply GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center
     rw [Subgroup.mem_center_iff]
     intro B
     apply e.injective
@@ -122,7 +125,7 @@ theorem NbrData.injOn_Iv (hnd : NbrData G t p f x y Iw Iv) :
       have : (⟨y, hvL⟩ : ↥Iw) = (⟨a, haL⟩ : ↥Iw)⁻¹ * ⟨b, hbL⟩ := Subtype.ext h1.symm
       rw [this]
       exact hz
-    have := eq_one_of_involution_mem_odd (C := center ↥Iw) hnd.odd_w hvZ (Subtype.ext hnd.y_sq)
+    have := eq_one_of_involution_mem_odd (Z := center ↥Iw) hnd.odd_w hvZ (Subtype.ext hnd.y_sq)
     exact hnd.y_ne_one (congrArg Subtype.val this)
 
 theorem NbrData.image_Iv (hnd : NbrData G t p f x y Iw Iv) {S : Subgroup (↥Iw ⧸ center ↥Iw)}
@@ -136,7 +139,7 @@ theorem NbrData.image_Iv (hnd : NbrData G t p f x y Iw Iv) {S : Subgroup (↥Iw 
   have hIL : Iv ≤ Iw := hnd.Iv_le
   have hle : ∀ i : ↥Iw, (i : G) ∈ Iv → π i ∈ S := by
     intro i hi
-    have hperf : ⁅Iv, Iv⁆ = Iv := commutator_self_of_quasisimple hnd.Iv_quasisimple
+    have hperf : ⁅Iv, Iv⁆ = Iv := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hnd.Iv_quasisimple
     have hi' : (i : G) ∈ ⁅Iv, Iv⁆ := by rw [hperf]; exact hi
     have key : ∀ w ∈ ⁅Iv, Iv⁆, ∃ hwL : w ∈ Iw, π ⟨w, hwL⟩ ∈ S := by
       intro w hw
@@ -204,8 +207,8 @@ theorem NbrData.exists_S (hnd : NbrData G t p f x y Iw Iv) (hlib : LibData t p f
       InvData (p ^ f) (↥Iw ⧸ center ↥Iw) (QuotientGroup.mk ⟨y, hnd.y_Iw⟩) S := by
   have hX : StatedClassicalModel (↥Iw ⧸ center ↥Iw) t 3 p f := by
     rcases hnd.tag with rfl | rfl
-    · exact stated_of_lieModel_PSL hnd.model_w
-    · exact stated_of_lieModel_PSU hnd.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSL hnd.model_w
+    · exact BProg.B2.T4.T4OutCore.stated_PSU hnd.model_w
   obtain ⟨hinv, -⟩ := hlib _ hX
   have hvL : y ∈ Iw := hnd.y_Iw
   refine hinv _ ?_ ?_
@@ -214,7 +217,7 @@ theorem NbrData.exists_S (hnd : NbrData G t p f x y Iw Iv) (hlib : LibData t p f
     rfl
   · intro h
     have hz : (⟨y, hvL⟩ : ↥Iw) ∈ center ↥Iw := (QuotientGroup.eq_one_iff _).1 h
-    exact hnd.y_ne_one (congrArg Subtype.val (eq_one_of_involution_mem_odd (C := center ↥Iw) hnd.odd_w hz
+    exact hnd.y_ne_one (congrArg Subtype.val (eq_one_of_involution_mem_odd (Z := center ↥Iw) hnd.odd_w hz
       (Subtype.ext hnd.y_sq)))
 
 end Image

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveYDBar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -63,8 +65,8 @@ theorem DConfig.VJ_le_cent {a : DBar D} (ha : a ∈ zpowers c.tb ⊔ zpowers c.v
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hh
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hk
       exact (Commute.zpow_zpow (show Commute c.tb c.vb from c.tvb_comm) m n).eq
-    obtain ⟨h, hh, k, hk, rfl⟩ := mem_sup_of_commute hc hx
-    obtain ⟨h', hh', k', hk', rfl⟩ := mem_sup_of_commute hc ha
+    obtain ⟨h, hh, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
+    obtain ⟨h', hh', k', hk', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc ha
     have e1 : h * h' = h' * h := by
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hh
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hh'

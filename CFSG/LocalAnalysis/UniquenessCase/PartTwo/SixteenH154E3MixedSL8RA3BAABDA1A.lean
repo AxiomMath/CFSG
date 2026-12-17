@@ -24,20 +24,6 @@ theorem s16h_top_eq_sup_ker_of_map_eq {𝔾' : Type*} [Group 𝔾']
   rw [hx']
   exact Subgroup.mul_mem_sup hs hker
 
-theorem s16h_inf_centralizer_eq_bot_of_center_eq_bot {A : Subgroup 𝔾}
-    (hZ : Subgroup.center ↥A = ⊥) :
-    A ⊓ Subgroup.centralizer (A : Set 𝔾) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_inf] at hg
-  rw [Subgroup.mem_bot]
-  have hmem : (⟨g, hg.1⟩ : ↥A) ∈ Subgroup.center ↥A := by
-    rw [Subgroup.mem_center_iff]
-    intro b
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hg.2 b b.2)
-  rw [hZ] at hmem
-  exact congrArg Subtype.val (Subgroup.mem_bot.mp hmem)
-
 theorem s16h_exists_mul_of_mem_of_aut_card [Finite 𝔾]
     {G A : Subgroup 𝔾}
     (hG : IsPGroup 2 G)

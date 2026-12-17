@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4MinParabolic
 public import CFSG.Quasithin.Background.C1PackS15212A
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftLie
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,20 +20,10 @@ namespace S125Fin
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime {X : Subgroup G} {x : G} {m n : ℕ} (hcop : Nat.Coprime m n)
-    (hx : x ^ n = 1) (hxm : x ^ m ∈ X) : x ∈ X := by
-  have h := Nat.gcd_eq_gcd_ab m n
-  rw [hcop.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ m) ^ Nat.gcdA m n * (x ^ n) ^ Nat.gcdB m n := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e, hx, one_zpow, mul_one]
-  exact X.zpow_mem hxm _
-
-omit [Finite G] in
 theorem mem_of_mem_sup_of_pow {X T : Subgroup G} (hT2 : IsPGroup 2 ↥T)
     (hTX : T ≤ Subgroup.normalizer (X : Set G)) {x : G} (hx : x ∈ X ⊔ T) {k : ℕ}
     (hk : x ^ 3 ^ k = 1) : x ∈ X := by
-  obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup hT2 hTX hx
+  obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 hTX hx
   exact mem_of_pow_mem_of_coprime (Nat.Coprime.pow _ _ (by norm_num)) hk hj
 
 theorem pRank_three_sup_le {X T : Subgroup G} (hT2 : IsPGroup 2 ↥T)
@@ -49,7 +40,7 @@ theorem le_normalizer_centralizerMod {G₁ L₁ : Subgroup G}
   have hchar : (CFSG.Open.pCore 2 ↥L₁).Characteristic := by
     infer_instance
   have hON : G₁ ≤ Subgroup.normalizer (pCoreOf 2 L₁ : Set G) :=
-    hN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    hN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore 2 ↥L₁))
   have key : ∀ g ∈ G₁, ∀ x ∈ centralizerMod (pCoreOf 2 L₁) G₁ L₁,
       g * x * g⁻¹ ∈ centralizerMod (pCoreOf 2 L₁) G₁ L₁ := by
@@ -72,10 +63,6 @@ theorem le_normalizer_centralizerMod {G₁ L₁ : Subgroup G}
   have := key g⁻¹ (G₁.inv_mem hg) _ hx
   simpa [mul_assoc] using this
 
-theorem card_lieModel_psl321 {Y : Type} [Group Y] (h : LieModel Y .PSL 3 2 1) :
-    Nat.card Y = 168 :=
-  CFSG.Blueprint.LieModel.card_psl_three_two h
-
 theorem mem_of_three_pow (h1228 : Stmt12_2_8) {T L V : Subgroup G} (hH : Hyp125 G T L V)
     {x : G} (hxM : x ∈ Subgroup.normalizer (L : Set G)) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x ∈ L := by
   obtain ⟨e⟩ := hH.quot
@@ -89,7 +76,7 @@ theorem mem_of_three_pow (h1228 : Stmt12_2_8) {T L V : Subgroup G} (hH : Hyp125 
     rw [Nat.card_congr e'.toEquiv, nat_card_alternatingGroup] at hc
     norm_num [Nat.factorial] at hc
   · exfalso
-    rw [card_lieModel_psl321 h] at hc
+    rw [LieModel.card_psl_three_two h] at hc
     omega
   · exfalso
     rw [center_eq_bot_of_mulEquiv_sl (by norm_num) e, Subgroup.card_bot] at hZ
@@ -114,7 +101,7 @@ theorem exists_hStar'
   obtain ⟨hL₁c, hG₁N⟩ := hL₁
   have hTG₁ : T ≤ Subgroup.normalizer (F.V1 : Set G) := (S125L2G.T_le_V F hf.T_le).1
   have hTsyl : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V1 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTG₁
   have hL₁G₁ : li L F.V1 ≤ Subgroup.normalizer (F.V1 : Set G) :=
     (Subgroup.map_subtype_le _).trans inf_le_right
   have hL₁L : li L F.V1 ≤ L := (Subgroup.map_subtype_le _).trans inf_le_left
@@ -137,7 +124,7 @@ theorem exists_hStar'
     rw [← h]
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hV₁T.trans le_sup_right) hXTN
       hV₁2
-  obtain ⟨H, hHs, hHX⟩ := L1295.exists_isHStar_le hInH hXTM
+  obtain ⟨H, hHs, hHX⟩ := A5.exists_isHStar_le' hInH hXTM
   have hHG₁ : H ≤ Subgroup.normalizer (F.V1 : Set G) := hHX.trans hXTN
   obtain ⟨hn2, hhall⟩ := h12 H hHs hHG₁
   have hT2 : IsPGroup 2 ↥T := hyp.sylow.1
@@ -157,14 +144,14 @@ theorem exists_hStar'
   have hA5 := minPar125L24_of hE22 hTor G H T _ hmin hSQ hn2 hm3 hhall
   have hKX : oTwoUpper H ≤ X := by
     refine (oTwoUpper_mono hHX).trans
-      (L1295.oTwoUpper_le_of_normal_sup le_sup_left ?_ hT2 le_sup_right le_rfl)
+      (oTwoUpper_le_of_normal_sup_ch6 le_sup_left ?_ hT2 le_sup_right le_rfl)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hTX)
   have hKM : ¬ oTwoUpper H ≤ Subgroup.normalizer (L : Set G) := by
     intro h
     apply hHs.2.1
     have hTH : QuasithinUnique.IsSylowTwoOf T H :=
-      isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hHs.1.1
+      isSylowTwoOf_of_isSylowTwo hyp.sylow hHs.1.1
     rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hTH]
     exact sup_le h hTM
   have hn1 : 1 < E1.nParam H := by rw [hn2]; norm_num

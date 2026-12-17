@@ -26,3 +26,24 @@ theorem addMap_one {N : Type} [AddCommGroup N] (x : N) :
     addMap (1 : MulAut (Multiplicative N)) x = x := rfl
 
 end CFSG.Quasithin.C116Two
+
+end
+
+namespace CFSG.Quasithin.C116Two
+
+public theorem addMap_zero_aut {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N)) :
+    addMap g 0 = 0 := by
+  simp [addMap]
+
+end CFSG.Quasithin.C116Two
+
+namespace CFSG.Quasithin.C116Two
+
+public theorem lines_addMap_inj {N : Type} [AddCommGroup N] (g : MulAut (Multiplicative N)) :
+    Function.Injective (addMap g) := by
+  intro x y h
+  have h1 : g (Multiplicative.ofAdd x) = g (Multiplicative.ofAdd y) :=
+    Multiplicative.toAdd.injective h
+  exact Multiplicative.ofAdd.injective (g.injective h1)
+
+end CFSG.Quasithin.C116Two

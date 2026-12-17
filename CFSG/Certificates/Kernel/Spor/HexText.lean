@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Spor.Text
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.ByteArray.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -18,38 +20,35 @@ theorem nrec_dec {p : Prop} [Decidable p] (t e : Nat) :
     Bool.rec (motive := fun _ => Nat) e t (decide p) = if p then t else e := by
   by_cases hp : p
   · rw [decide_eq_true hp]
-    exact (iteT hp).symm
+    exact (PF.iteT hp).symm
   · rw [decide_eq_false hp]
-    exact (iteF hp).symm
-
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.blt_eq, decide_eq_true_iff])
+    exact (PF.iteF hp).symm
 
 theorem hexV_ite (c : Nat) : hexV c = if c < 48 then 16 else if c < 58 then c - 48 else
     if c < 65 then 16 else if c < 71 then c - 55 else 16 := by
   unfold hexV
-  rw [blt_dec, blt_dec, blt_dec, blt_dec, nrec_dec, nrec_dec, nrec_dec, nrec_dec]
+  rw [blt_eq_decide, blt_eq_decide, blt_eq_decide, blt_eq_decide, nrec_dec, nrec_dec, nrec_dec, nrec_dec]
   rfl
 
 theorem hexV_dig {c : Nat} (h : hexV c < 16) :
     (48 ≤ c ∧ c < 58 ∧ hexV c = c - 48) ∨ (65 ≤ c ∧ c < 71 ∧ hexV c = c - 55) := by
   rw [hexV_ite] at h ⊢
   by_cases h1 : c < 48
-  · rw [iteT h1] at h
+  · rw [PF.iteT h1] at h
     omega
-  · rw [iteF h1] at h ⊢
+  · rw [PF.iteF h1] at h ⊢
     by_cases h2 : c < 58
-    · rw [iteT h2] at h ⊢
+    · rw [PF.iteT h2] at h ⊢
       omega
-    · rw [iteF h2] at h ⊢
+    · rw [PF.iteF h2] at h ⊢
       by_cases h3 : c < 65
-      · rw [iteT h3] at h
+      · rw [PF.iteT h3] at h
         omega
-      · rw [iteF h3] at h ⊢
+      · rw [PF.iteF h3] at h ⊢
         by_cases h4 : c < 71
-        · rw [iteT h4] at h ⊢
+        · rw [PF.iteT h4] at h ⊢
           omega
-        · rw [iteF h4] at h
+        · rw [PF.iteF h4] at h
           omega
 
 theorem byte_val {x : Nat} (hx : x < 128) (h : hexV x < 16) :
@@ -60,12 +59,8 @@ theorem byte_val {x : Nat} (hx : x < 128) (h : hexV x < 16) :
     exact Nat.mod_eq_of_lt (by omega)
   rw [e]
   rcases hexV_dig h with ⟨a, b, c⟩ | ⟨a, b, c⟩
-  · rw [c, iteT b]
-  · rw [c, iteF (by omega : ¬ x < 58)]
-
-theorem get!_data (x : ByteArray) (i : Nat) : x.get! i = x.data[i]! := by
-  cases x
-  rfl
+  · rw [c, PF.iteT b]
+  · rw [c, PF.iteF (by omega : ¬ x < 58)]
 
 theorem get!_append_left (x y : ByteArray) (i : Nat) (h : i < x.size) :
     (x ++ y).get! i = x.get! i := by

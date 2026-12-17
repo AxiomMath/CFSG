@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGJ4dSimpleRank
 public import CFSG.LocalAnalysis.StandardType.GGJ4dComponentWeyl
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -34,8 +35,8 @@ theorem j4d_rank_two_ncard
     exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
   have hαr : IsRoot τ α := simpleRoots_isRoot hα
   have hβr : IsRoot τ β := simpleRoots_isRoot hβ
-  have hαα : iform α α = 2 := iform_self_eq_two_of_simplyLaced' hτ hαr
-  have hββ : iform β β = 2 := iform_self_eq_two_of_simplyLaced' hτ hβr
+  have hαα : iform α α = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hαr
+  have hββ : iform β β = 2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hβr
   have hposα : 0 < height α := simpleRoots_height_pos hα
   have hposβ : 0 < height β := simpleRoots_height_pos hβ
   have hSimple : SimpleAdj Ψ α β := by

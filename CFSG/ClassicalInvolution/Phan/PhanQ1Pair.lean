@@ -169,3 +169,13 @@ theorem colP_rot_left (hε : ε ≠ 0) (s t : F) (hst : s ^ 2 + t ^ 2 / ε = 1) 
 end Col
 
 end CFSG.ClassicalInvolution.PhanQ
+
+end
+
+namespace CFSG.ClassicalInvolution.PhanQ
+variable {F : Type} [Field F]
+
+public theorem Q8_add_B8 (x y : V8 F) : Q8 (x + y) = Q8 x + Q8 y + B8 x y := by
+  simpa using Q8_lin (1 : F) 1 x y
+
+end CFSG.ClassicalInvolution.PhanQ

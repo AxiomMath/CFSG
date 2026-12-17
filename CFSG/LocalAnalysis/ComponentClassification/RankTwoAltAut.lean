@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.RankThree.PartOne.S12.Sec154Fin
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,7 +65,7 @@ theorem mulAut_perm_fin_inner {m : ℕ} (hm6 : m ≠ 6) (φ : MulAut (Perm (Fin 
       · rw [hx, map_one]
       · have hφx : φ x ≠ 1 := fun h => hx (φ.injective (by rw [h, map_one]))
         rw [h2 _ hφx, h2 _ hx]
-  · exact CFSG.Quasithin.SBd.perm_three_aut_inner φ
+  · exact perm_three_aut_inner φ
   · obtain ⟨β, hβ⟩ := CFSG.RankThree.PartOne.Sec154Fin.sym4_conj_surjective φ
     refine ⟨β, fun x => ?_⟩
     rw [← hβ]

@@ -106,7 +106,7 @@ theorem largeEvenLabelAll_stdSubNormSmall_linTwo {p : ℕ} {lab : LargeEvenLabel
   have hK2 : Nat.card K = 2 := by simpa using hK
   have : CharP K 2 := charP_two_of_card hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ', ggOutdiagOdd_linTwo hK2, (l + 1) / 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TwoThree.ggTorusLift_two hK2 (by omega)),
     ggStdSubTwoTorusNormSmall_linTwo hK2 (by omega),
     ggStdSubTwoTorusDeltaSmall_linTwo hK2 (by omega)⟩

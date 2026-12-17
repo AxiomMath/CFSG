@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartOne.KFOUT3.KtyD4Ctx
 public import CFSG.RankThree.PartOne.KFOUT3.KtyG2Act
 public import CFSG.RankThree.PartOne.KFOUT3.KtyDihCtx
 public import CFSG.RankThree.PartOne.KFOUT3.KtyWCtx
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

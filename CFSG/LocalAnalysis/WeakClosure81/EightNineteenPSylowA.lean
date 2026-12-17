@@ -63,7 +63,7 @@ private theorem wc819sa_isSylowIn_conj_iff {p : ℕ} (g : G) {P H : Subgroup G} 
       (MulAut.conj g).injective]
     exact h.not_dvd_relIndex
 
-private theorem wc819sa_isSylowIn_two_of_sup_inf {N S : Subgroup G}
+public theorem wc819sa_isSylowIn_two_of_sup_inf {N S : Subgroup G}
     (hSN : S ≤ Subgroup.normalizer (N : Set G)) (hS2 : IsPGroup 2 S)
     (h : IsSylowIn 2 (S ⊓ N) N) : IsSylowIn 2 S (N ⊔ S) := by
   refine ⟨le_sup_right, hS2, ?_⟩
@@ -72,11 +72,6 @@ private theorem wc819sa_isSylowIn_two_of_sup_inf {N S : Subgroup G}
   rw [e] at hri
   rw [← hri]
   exact h.not_dvd_relIndex
-
-omit [Finite G] in
-private theorem wc819sa_isSylowIn_two_of_le {P₁ P₂ K : Subgroup G} (h : IsSylowIn 2 P₁ K)
-    (h12 : P₁ ≤ P₂) (h2K : P₂ ≤ K) (hP₂ : IsPGroup 2 P₂) : IsSylowIn 2 P₂ K :=
-  ⟨h2K, hP₂, fun hd => h.not_dvd_relIndex (hd.trans (Subgroup.relIndex_dvd_of_le_left K h12))⟩
 
 theorem exists_isSylowIn_three_good {J T : Subgroup G} (hTJ : T ≤ normalizer (J : Set G))
     (hT : IsPGroup 2 ↥T) (hS : IsSylowIn 2 (T ⊓ J) J) :

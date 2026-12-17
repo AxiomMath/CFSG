@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.SporSch.MathieuCls
 public import CFSG.Certificates.Kernel.SporSch.ChainKEnum
 public import CFSG.Certificates.Kernel.SporSch.ConjClosureSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -66,7 +69,7 @@ theorem cycF_succ (w Z i t p c : Nat) :
       if pg w (mask w) Z p = i then c else cycF w Z i t (pg w (mask w) Z p) (c + 1) := by
   change strictN (pg w (mask w) Z p) (fun q => nIf(Nat.beq q i, c, cycF w Z i t q (Nat.succ c)))
     = _
-  rw [Orb.strictN_eq, Orb.nIf_eq, beq_dec]
+  rw [QMdlK.strictN_q, KC.SlpM.chk_nIf, beq_dec]
   simp
 
 theorem pow_apply_succ (z : Equiv.Perm (Fin n)) (b : Nat) (x : Fin n) :
@@ -129,21 +132,13 @@ theorem cycLen_spec {Z : Nat} {z : Equiv.Perm (Fin n)} (hZ : PRep n w Z z) (x : 
     simpa using this)
   simpa using this
 
-theorem foldr_lcm_dvd (f : Nat → Nat) (m : Nat) :
-    ∀ l : List Nat, l.foldr (fun i s => Nat.lcm s (f i)) 1 ∣ m ↔ ∀ i ∈ l, f i ∣ m
-  | [] => by simp
-  | i :: l => by
-    rw [List.foldr_cons, Nat.lcm_dvd_iff, foldr_lcm_dvd f m l]
-    simp only [List.mem_cons, forall_eq_or_imp]
-    tauto
-
 theorem orderOf_of_ordC {Z : Nat} {z : Equiv.Perm (Fin n)} (hZ : PRep n w Z z) :
     orderOf z = ordC n w (mask w) Z := by
   have e : ordC n w (mask w) Z =
       (List.range n).foldr (fun i s => Nat.lcm s (cycLen n w (mask w) Z i)) 1 := foldN_eq _ _ _
   have hpow : ∀ m, z ^ m = 1 ↔ ordC n w (mask w) Z ∣ m := by
     intro m
-    rw [e, foldr_lcm_dvd]
+    rw [e, foldr_lcm_dvd_iff]
     constructor
     · intro h i hi
       have hi' := List.mem_range.1 hi
@@ -177,7 +172,7 @@ theorem clsElemK_facts {A Ai B Bi : Nat} {d : ClsD} {k : Nat} (hk : k < d.c)
         (if d.LB k = 0 then d.IA (d.PA k) else d.IB (d.PA k)) = k) := by
   unfold clsElemK at h
   simp only [bAnd_eq, Orb.strictB_eq] at h
-  simp only [Orb.bIf_eq, Orb.nIf_eq, Nat.blt_eq, hk, ↓reduceIte, Bool.and_eq_true, beq_dec,
+  simp only [Orb.bIf_eq, KC.SlpM.chk_nIf, Nat.blt_eq, hk, ↓reduceIte, Bool.and_eq_true, beq_dec,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   refine ⟨fun hk1 => by simpa [hk1] using h1, by simpa using h2, h3, h4, h5, h6, fun hr => ?_⟩
@@ -201,18 +196,6 @@ theorem notInK_spec {d : ClsD} {x : Nat} (h : notInK d x = true) : ∀ k < d.c, 
       subst this
       intro e
       simp [e] at h
-
-theorem lt_of_consec {c : Nat} {ST : Nat → Nat} (h : ∀ k, k + 1 < c → ST k < ST (k + 1)) :
-    ∀ i j, i < j → j < c → ST i < ST j := by
-  intro i j hij hj
-  induction j with
-  | zero => exact absurd hij (Nat.not_lt_zero _)
-  | succ j ih =>
-    rcases Nat.lt_or_ge i j with h' | h'
-    · exact Nat.lt_trans (ih h' (by omega)) (h j hj)
-    · have : i = j := by omega
-      subst this
-      exact h i hj
 
 section Datum
 
@@ -271,7 +254,7 @@ theorem mem_class_iff (z : Equiv.Perm (Fin n)) :
       exact ⟨_, h5, by rw [← h6]; exact prep_conjK hn pB pBi pz⟩
   · rintro ⟨k, hk, pz⟩
     obtain ⟨z', hz', pz'⟩ := entry_mem_class hn pA pAi pB pBi hd he pR k hk
-    rw [prep_unique pz pz']
+    rw [Suz27216.suzPrep_eq pz pz']
     exact hz'
 
 theorem ncard_class (hw : 0 < w) :
@@ -281,7 +264,7 @@ theorem ncard_class (hw : 0 < w) :
   refine Set.ncard_eq_of_bijective (fun k hk => Classical.choose (hE k hk))
     (fun z hz => ?_) (fun k hk => (Classical.choose_spec (hE k hk)).1) (fun i j hi hj e => ?_)
   · obtain ⟨k, hk, pz⟩ := (mem_class_iff hn pA pAi pB pBi hd he pR z).1 hz
-    exact ⟨k, hk, prep_unique (Classical.choose_spec (hE k hk)).2 pz⟩
+    exact ⟨k, hk, Suz27216.suzPrep_eq (Classical.choose_spec (hE k hk)).2 pz⟩
   · have p1 := (Classical.choose_spec (hE i hi)).2
     have p2 := (Classical.choose_spec (hE j hj)).2
     rw [e] at p1
@@ -289,7 +272,7 @@ theorem ncard_class (hw : 0 < w) :
     have s2 := (clsElemK_facts hj (he j hj)).2.1
     have eq : d.ST i = d.ST j := PF.eq_of_fields hw s1 s2 fun t ht => by
       rw [p1 ⟨t, ht⟩, p2 ⟨t, ht⟩]
-    have hinc := lt_of_consec (c := d.c) (ST := d.ST) fun k hk =>
+    have hinc := strict_of_succ (N := d.c) (L := d.ST) fun k hk =>
       (clsElemK_facts (by omega) (he k (by omega))).1 hk
     rcases Nat.lt_trichotomy i j with h | h | h
     · exact absurd eq (Nat.ne_of_lt (hinc i j h hj))
@@ -523,7 +506,7 @@ theorem countWord' {R : Nat} {r : Equiv.Perm (Fin n)} (pR : PRep n w R r) {mx my
           (Nat.sub my (nat_lit 1)), wordOrdK n w (mask w) (pidn n w) mx my ws R y))
         (k - 1) 1 (TR (roff n (n * w) (LR 0) + k₀)) 0 := by
     unfold cntWordK
-    rw [Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
     rfl
   rw [e1, enumFrom_spec hQ (wordP_eq hQ pR hmy ws) (k - 1) 1 (by omega) _
     (1 * trP n w LR TR 0 k₀) 0 (by rw [one_mul]; exact t0) s0, Nat.zero_add]
@@ -550,7 +533,7 @@ theorem countWord2' {R : Nat} {r : Equiv.Perm (Fin n)} (pR : PRep n w R r) {mx m
         (k - 2) 2 (pcomp n w (mask w) (pcomp n w (mask w) (pidn n w)
           (TR (roff n (n * w) (LR 0) + k₀))) (TR (roff n (n * w) (LR 1) + k₁))) 0 := by
     unfold cntWord2K start2
-    rw [Orb.strictN_eq, Orb.strictN_eq]
+    rw [QMdlK.strictN_q, QMdlK.strictN_q]
     rfl
   rw [e1, enumFrom_spec hQ (wordP_eq hQ pR hmy ws) (k - 2) 2 (by omega) _ _ 0
     (prep_pcomp h32 (prep_pcomp h32 (prep_pidn (chainK_n24 hQ) hQ.2.1) t0) t1)

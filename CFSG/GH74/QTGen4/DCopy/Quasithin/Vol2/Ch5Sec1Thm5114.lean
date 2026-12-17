@@ -69,7 +69,7 @@ theorem stmt5_1_14_first_of_F4 (h331 : Stmt3_3_1_F4) (h36 : A36ForSQTK) (h37 : A
       intro t ht
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      have hwc := quasithinOmegaOneCenter_le_inf T hw
+      have hwc := SzF53B2.B2Base.zb_le_S T hw
       exact (Subgroup.mem_centralizer_iff.mp hwc.2 t ht).symm
     have hx' : x ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
       sup_le hKC hTC hx
@@ -94,7 +94,7 @@ theorem stmt5_1_14_first_of_F4 (h331 : Stmt3_3_1_F4) (h36 : A36ForSQTK) (h37 : A
     · intro l hl
       exact mem_centralizer_singleton_of (Subgroup.mem_centralizer_iff.mp hzL l hl).symm
     · intro t ht
-      have hzc := quasithinOmegaOneCenter_le_inf T hzZ
+      have hzc := SzF53B2.B2Base.zb_le_S T hzZ
       exact mem_centralizer_singleton_of (Subgroup.mem_centralizer_iff.mp hzc.2 t ht).symm
   have hLTK : L ⊔ T ≤ Subgroup.normalizer (oTwoUpper H : Set G) :=
     hLTz.trans (hcent z hzZ hz1)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OrthMix
 public import CFSG.LieType.SeitzGeneration.OrthTrans
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -223,9 +227,9 @@ theorem paired_pivot (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime) (hp3 : 3
     rw [hx.reciprocal_reciprocal_eq hh]
     exact fun e => hne e.symm
   have hSM : ∀ s ∈ lineSpace M, (((a : E) : orthDerived Q) : V ≃ₗ[K] V) s ∈ lineSpace M :=
-    fun s hs => lineSpace_stable hK.comm M a hs
+    fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm M a hs
   have hSN : ∀ s ∈ lineSpace N, (((a : E) : orthDerived Q) : V ≃ₗ[K] V) s ∈ lineSpace N :=
-    fun s hs => lineSpace_stable hK.comm N a hs
+    fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N a hs
   have hwS : w ∉ lineSpace M := fun hwM =>
     hw0 (Submodule.disjoint_def.mp (disjoint_lineSpace_sup hK hM hN hMN) w hwM
       (Submodule.mem_sup_right hwN))
@@ -262,7 +266,7 @@ theorem hasOrthPairs_of_paired (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime
     (hz0 : z ≠ 0) : HasOrthPairs Q (planeFixSpace E ⊔ lineSpace M) := by
   have hx := oddOrderIsometry_of_mem hQ hp hpl hK ha
   have hz2 : (((a : E) : orthDerived Q) : V ≃ₗ[K] V) z ∈ lineSpace M :=
-    lineSpace_stable hK.comm M a hzM
+    RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm M a hzM
   have hz2h : (((a : E) : orthDerived Q) : V ≃ₗ[K] V) z ∈
       primaryComponent (((a : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap h :=
     apply_mem_primaryComponent (Commute.refl _) hzh

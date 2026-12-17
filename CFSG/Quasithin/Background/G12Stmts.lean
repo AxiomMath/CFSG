@@ -131,3 +131,21 @@ structure G1212Hyp (H K Q : Subgroup (GLV V)) (W : Submodule (ZMod 2) V) (v : V)
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S143W
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem _root_.CFSG.Quasithin.G11.IsSymplectic.symm' {B : LinearMap.BilinForm (ZMod 2) V} (hB : IsSymplectic B) (x y : V) :
+    B x y = B y x := by
+  have h := hB.1 (x + y)
+  simp only [map_add, LinearMap.add_apply, hB.1 x, hB.1 y, zero_add, add_zero] at h
+  revert h
+  generalize B x y = a
+  generalize B y x = b
+  revert a b
+  decide
+
+end CFSG.Quasithin.S143W

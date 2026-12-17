@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_6
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Blueprint.LieModelAPI
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -16,13 +19,9 @@ open CFSG.Blueprint
 
 variable {X : Type} [Group X] {n : ℕ}
 
-theorem suzukiModel_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) :
-    SuzukiModel X 2 n :=
-  (CFSG.Blueprint.LieModel.suzukiModel h).2
-
 theorem exists_eq_two_mul_add_one_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) :
     ∃ a : ℕ, 1 ≤ a ∧ n = 2 * a + 1 := by
-  obtain ⟨-, a, ha, -, -, -, hn, -⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, -, -, -, hn, -⟩ := RankThree.PartOne.K133.suzukiModel_of_lieModel h
   exact ⟨a, ha, hn⟩
 
 theorem odd_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) : Odd n := by
@@ -34,12 +33,12 @@ theorem three_le_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) : 3 ≤
   omega
 
 theorem finite_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) : Finite X := by
-  obtain ⟨-, a, -, K, _, _, -, -, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, -, K, _, _, -, -, ⟨e⟩⟩ := RankThree.PartOne.K133.suzukiModel_of_lieModel h
   exact Finite.of_equiv _ e.symm.toEquiv
 
 theorem exists_mulEquiv_sz_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) :
     ∃ a : ℕ, 1 ≤ a ∧ n = 2 * a + 1 ∧ Nonempty (X ≃* CFSG.Open.Sz a) := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hcard, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, K, _, _, rfl, hcard, ⟨e⟩⟩ := RankThree.PartOne.K133.suzukiModel_of_lieModel h
   exact ⟨a, ha, rfl, ⟨e.trans ((MulEquiv.subgroupCongr
     (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
       (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hcard))⟩⟩
@@ -81,7 +80,7 @@ theorem exists_mul_ne_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) :
     ∃ a b : X, a * b ≠ b * a := by
   have := isSimpleGroup_of_lieModel_twistedB2 h
   obtain ⟨E, -, hE4⟩ := exists_four_of_lieModel_twistedB2 h
-  exact exists_mul_ne_of_four_dvd_card (hE4 ▸ Subgroup.card_subgroup_dvd_card E)
+  exact exists_noncomm_of_simple (hE4 ▸ Subgroup.card_subgroup_dvd_card E)
 
 theorem factorization_two_card_of_lieModel_twistedB2 (h : LieModel X .twistedB2 0 2 n) :
     (Nat.card X).factorization 2 = 2 * n := by
@@ -92,7 +91,7 @@ theorem factorization_two_card_of_lieModel_twistedB2 (h : LieModel X .twistedB2 
 theorem card_of_lieModel_twistedB2
     (h : LieModel X .twistedB2 0 2 n) :
     Nat.card X = (2 ^ n) ^ 2 * ((2 ^ n) ^ 2 + 1) * (2 ^ n - 1) := by
-  obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨e⟩⟩ := RankThree.PartOne.K133.suzukiModel_of_lieModel h
   rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
   exact Nat.mul_right_comm _ _ _
 
@@ -103,7 +102,7 @@ theorem card_eq_ordSuzuki_of_lieModel_twistedB2
 theorem odd_card_outer_of_lieModel_twistedB2
     (h : LieModel X .twistedB2 0 2 n) :
     Odd (Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer X)) := by
-  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := suzukiModel_of_lieModel_twistedB2 h
+  obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := RankThree.PartOne.K133.suzukiModel_of_lieModel h
   rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
   exact CFSG.ProperTwoGeneratedCore.HighRankPair.odd_card_outer_suzukiGroup ha hK
 

@@ -2,8 +2,8 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Sporadic.Co2Cert.Text5
-public import Certificates.Certificate3138
 public import Certificates.Data.CFSGNative.Co2Smith.Data
+public import Certificates.Data.CFSGNative.Co2.Data
 
 public section
 

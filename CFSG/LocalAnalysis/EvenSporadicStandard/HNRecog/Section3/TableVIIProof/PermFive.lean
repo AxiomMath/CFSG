@@ -30,10 +30,6 @@ theorem tableVII_perm_klein (v : Perm (Fin 5)) (h2 : v * v = 1) (h1 : v ≠ 1)
 theorem tableVII_perm_commutator : commutator (Perm (Fin 5)) = alternatingGroup (Fin 5) :=
   alternatingGroup.commutator_perm_eq (by simp)
 
-theorem tableVII_perm_card_alternating : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem tableVII_perm_alternating_le {N : Subgroup (Perm (Fin 5))} (hN : N.Normal)
     (hne : N ≠ ⊥) : alternatingGroup (Fin 5) ≤ N := by
   have := hN

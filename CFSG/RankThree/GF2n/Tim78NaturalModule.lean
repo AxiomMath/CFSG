@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Basic
 import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,12 +47,12 @@ theorem exists_compl_of_isElemAbelian [Finite G] {E U : Subgroup G}
   have he2 : e ^ 2 = 1 := hE.2 e heE
   have hZE : Subgroup.zpowers e ≤ E := Subgroup.zpowers_le.mpr heE
   have hN : Subgroup.zpowers e ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => hcomm a (hZE ha) b (hCE hb)
+    shift_le_normalizer_of_comm fun a ha b hb => hcomm a (hZE ha) b (hCE hb)
   have hC'E : C ⊔ Subgroup.zpowers e ≤ E := sup_le hCE hZE
   have hC'U : (C ⊔ Subgroup.zpowers e) ⊓ U = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    obtain ⟨c, hc, b, hb, rfl⟩ := exists_mul_of_mem_sup hN hx1
+    obtain ⟨c, hc, b, hb, rfl⟩ := exists_mul_of_sup hN hx1
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hsq : e ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, he2]
     rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩

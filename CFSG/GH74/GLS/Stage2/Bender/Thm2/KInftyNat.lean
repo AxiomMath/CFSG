@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Naturality
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,10 +66,10 @@ theorem mapS_le_normalizer_iff (φ : G ≃* G) (B A : Subgroup G) :
     mapS φ B ≤ normalizer ((mapS φ A : Subgroup G) : Set G) ↔ B ≤ normalizer (A : Set G) := by
   constructor
   · intro h x hx
-    exact (mem_normalizer_map_iff φ A x).mp (h ((apply_mem_mapS_iff φ).mpr hx))
+    exact (OddStandard.Solomon75.mem_normalizer_map_iff_aux φ A x).mp (h ((apply_mem_mapS_iff φ).mpr hx))
   · intro h x hx
     obtain ⟨y, hy, rfl⟩ := hx
-    exact (mem_normalizer_map_iff φ A y).mpr (h hy)
+    exact (OddStandard.Solomon75.mem_normalizer_map_iff_aux φ A y).mpr (h hy)
 
 theorem mapS_mem_classTwo (φ : G ≃* G) (P B : Subgroup G) :
     mapS φ B ∈ classTwo (mapS φ P) ↔ B ∈ classTwo P := by
@@ -151,7 +152,7 @@ theorem kInfty_map (φ : G ≃* G) (P : Subgroup G) : kInfty (mapS φ P) = mapS 
 theorem normalizer_le_kInfty (P : Subgroup G) :
     normalizer (P : Set G) ≤ normalizer ((kInfty P : Subgroup G) : Set G) := by
   intro x hx
-  have hmap : mapS (MulAut.conj x) P = P := map_conj_eq_of_mem_normalizer hx
+  have hmap : mapS (MulAut.conj x) P = P := map_conj_eq_self hx
   have h1 := kInfty_map (MulAut.conj x) P
   rw [hmap] at h1
   rw [Subgroup.mem_normalizer_iff]

@@ -83,9 +83,9 @@ theorem R₃D₂_inf_H_le_NHS (h : d.Hyp) :
       have haL : a ∈ d.L := d.pull_le_L X₄sub ha
       have hc : n * a * n⁻¹ * a⁻¹ ∈ d.F := hFc _ (mul_mem (hL a haL) (inv_mem haL)) (hnX a ha)
       rw [show n * a * n⁻¹ = (n * a * n⁻¹ * a⁻¹) * a by group]
-      exact mul_mem (mem_sup_right hc) (mem_sup_left ha)
+      exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left ha)
     · change n * f * n⁻¹ ∈ d.X₄ ⊔ d.F
-      exact mem_sup_right (hFc _ (hL f (h.F_le_L hf)) ((mem_normalizer_iff.1 hnY f).1
+      exact Subgroup.mem_sup_right (hFc _ (hL f (h.F_le_L hf)) ((mem_normalizer_iff.1 hnY f).1
         (h.F_le_Y hf)))
   exact Subgroup.mem_inf.2 ⟨h.mem_normalizer_S_of_mem_normalizer_XF hnH
     (mem_normalizer_fintype fun x hx => hle hx), hnH⟩
@@ -97,8 +97,8 @@ theorem R₃D₂_inf_H_le_R (h : d.Hyp) : (d.R₃ ⊔ d.D₂) ⊓ d.H ≤ d.R :=
   have hgR₃ := h.NHS_le_normalizer_R₃ hg
   have hgD₂ : g ∈ normalizer (d.D₂ : Set G) := h.XC₀_le_normalizer_D₂ (h.NHS_le_XC₀ hg)
   have hle : d.R₃ ⊔ d.D₂ ≤ (d.R₃ ⊔ d.D₂).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun x hx => mem_sup_left ((mem_normalizer_iff.1 hgR₃ x).1 hx))
-      (fun x hx => mem_sup_right ((mem_normalizer_iff.1 hgD₂ x).1 hx))
+    sup_le (fun x hx => Subgroup.mem_sup_left ((mem_normalizer_iff.1 hgR₃ x).1 hx))
+      (fun x hx => Subgroup.mem_sup_right ((mem_normalizer_iff.1 hgD₂ x).1 hx))
   exact Subgroup.mem_inf.2 ⟨hle hqP, mul_mem (mul_mem hg.2 hqH) (inv_mem hg.2)⟩
 
 theorem exists_eq_mul_of_mem_R₃ (h : d.Hyp) {x : G} (hx : x ∈ d.R₃) :
@@ -111,13 +111,13 @@ theorem exists_eq_mul_of_mem_R₃ (h : d.Hyp) {x : G} (hx : x ∈ d.R₃) :
     exact h.R₃_le_XC₀ hx
   have hnP : n ∈ (d.R₃ ⊔ d.D₂) ⊓ d.H := by
     refine Subgroup.mem_inf.2 ⟨?_, hn.2⟩
-    have := mul_mem (mem_sup_left hx : n * e ∈ d.R₃ ⊔ d.D₂) (inv_mem (mem_sup_right he))
+    have := mul_mem (Subgroup.mem_sup_left hx : n * e ∈ d.R₃ ⊔ d.D₂) (inv_mem (Subgroup.mem_sup_right he))
     rwa [mul_inv_cancel_right] at this
   exact ⟨n, h.R₃D₂_inf_H_le_R hnP, e, he, rfl⟩
 
 theorem R₃_le_R_sup_D₂ (h : d.Hyp) : d.R₃ ≤ d.R ⊔ d.D₂ := fun x hx => by
   obtain ⟨r, hr, e, he, rfl⟩ := h.exists_eq_mul_of_mem_R₃ hx
-  exact mul_mem (mem_sup_left hr) (mem_sup_right he)
+  exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right he)
 
 end Data.Hyp
 

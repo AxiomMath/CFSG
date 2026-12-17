@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5XSwDefs
 public import CFSG.Quasithin.H13.GoldschmidtU43ModOne
+import CFSG.Shared.ClassicalGroups.Unitary.Simple_2
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.LieType.Multipliers.U43 CFSG.Quasithin.H13.U43
 
 theorem sw_x0_closure_odd : Subgroup.closure {x : X₀ | Odd (orderOf x)} = ⊤ := by
   classical
-  have := isSimpleGroup_X₀
+  have := EvenSporadicStandard.TwoFi22.DS81.isSimpleGroup_X₀
   set S : Set X₀ := {x : X₀ | Odd (orderOf x)} with hS
   have hconj : ∀ g : X₀, (MulAut.conj g) '' S = S := by
     intro g
@@ -57,7 +58,7 @@ theorem sw_x0_closure_odd : Subgroup.closure {x : X₀ | Odd (orderOf x)} = ⊤ 
 
 theorem sw_x0_comm_sup_top {N₁ N₂ : Subgroup X₀} (hc : ∀ u ∈ N₁, ∀ v ∈ N₂, u * v = v * u)
     (h : N₁ ⊔ N₂ = ⊤) : N₁ = ⊥ ∨ N₂ = ⊥ := by
-  have := isSimpleGroup_X₀
+  have := EvenSporadicStandard.TwoFi22.DS81.isSimpleGroup_X₀
   have hN2 : N₂ ≤ Subgroup.normalizer (N₁ : Set X₀) := by
     rw [Subgroup.le_normalizer_iff]
     intro v hv u hu

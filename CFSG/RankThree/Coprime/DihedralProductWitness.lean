@@ -118,9 +118,6 @@ theorem exists_basis_weight_vectors {A : Type*} [CommGroup A] [Finite A]
     rw [h1]
     simp only [aB, Module.Basis.map_apply, LinearEquiv.apply_symm_apply,
       Module.Basis.dualBasis_apply_self]
-    rcases eq_or_ne i j with rfl | h
-    · simp
-    · simp [h, h.symm]
   have hmem : ∀ j, signWeightSpace ρ (χB j) ≠ ⊥ := by
     intro j
     have : χB j ∈ s := by
@@ -317,6 +314,7 @@ theorem dihedral_product_of_weight_vectors {p : ℕ} [Fact p.Prime] {n : ℕ}
     nonempty_semidirect_mulEquiv_pi Λ hΛinj aB hsmul⟩
   rw [huB, ← coe_toMul_invariantSubgroupRep p D hDinv, hw, ofMul_toMul, Module.Basis.repr_self,
     Finsupp.single_apply]
+  simp only [@eq_comm _ j i]
   split_ifs with h
   · have h1 : (1 : ZMod 2).val = 1 := rfl
     rw [h1, pow_one, show ((-1 : ZMod p) • u j) = -u j from neg_one_smul _ _, toMul_neg,

@@ -6,8 +6,6 @@ public import CFSG.Sporadic.Co2Smith.GlC0JankoA
 public import Certificates.Certificate946005
 public import Certificates.Certificate946017
 public import CFSG.ClassicalInvolution.Q3.Basic
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard

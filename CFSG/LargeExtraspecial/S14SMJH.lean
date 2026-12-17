@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S14SMJLoc
 public import CFSG.LargeExtraspecial.S14SMHLevi
 public import CFSG.LargeExtraspecial.S14SMJSub
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,10 +53,6 @@ theorem conj_mem_cent2_iff {t u x : G} (k : G) :
     k⁻¹ * x * k ∈ cent2 (k⁻¹ * t * k) (k⁻¹ * u * k) ↔ x ∈ cent2 t u := by
   rw [mem_cent2, mem_cent2, commute_conj_iff, commute_conj_iff]
 
-theorem orderOf_kconj (k x : G) : orderOf (k⁻¹ * x * k) = orderOf x := by
-  rw [show k⁻¹ * x * k = MulAut.conj k⁻¹ x by rw [MulAut.conj_apply, inv_inv],
-    MulEquiv.orderOf_eq]
-
 theorem Cfg.conj [Finite G] {S : Setting G} {t u : G} (C : Cfg S t u) (k : G)
     (hyH : k * S.z * k⁻¹ ∈ cent2 t u) : Cfg S (k⁻¹ * t * k) (k⁻¹ * u * k) := by
   have hzk : k⁻¹ * (k * S.z * k⁻¹) * k = S.z := by group
@@ -62,8 +60,8 @@ theorem Cfg.conj [Finite G] {S : Setting G} {t u : G} (C : Cfg S t u) (k : G)
     have h := commute_conj k hx
     rw [hzk] at h
     exact S.mem_M_iff.mpr h.eq.symm
-  have htt : t * t = 1 := SmithQ.mul_self_eq_one_of_isConj S C.ht
-  have huu : u * u = 1 := SmithQ.mul_self_eq_one_of_isConj S C.hu
+  have htt : t * t = 1 := Setting.mul_self_of_isConj S C.ht
+  have huu : u * u = 1 := Setting.mul_self_of_isConj S C.hu
   have hsq : ∀ x : G, x * x = 1 → k⁻¹ * x * k * (k⁻¹ * x * k) = 1 := fun x hx => by
     calc k⁻¹ * x * k * (k⁻¹ * x * k) = k⁻¹ * (x * x) * k := by group
       _ = 1 := by rw [hx]; group

@@ -7,16 +7,15 @@ public import Certificates.Data.CFSGNative.Co1.CoTwoAutData
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutOrbit
 public import CFSG.Sporadic.Co1.Module.CoTwoAutLit
 public import Certificates.Certificate10066
-public meta import CFSG.Sporadic.Co1.Module.CoTwoData
 public meta import CFSG.Sporadic.Co1.Module.Orbits
 public meta import CFSG.Sporadic.Co1.Module.Forms
 public meta import Certificates.Data.CFSGNative.Co1.CoTwoAutData
 public meta import Certificates.Data.CFSGNative.Co1.CoTwoAutOrbit
-public import CFSG.Sporadic.Co1.Module.CoTwoData
 public import CFSG.Sporadic.Co1.Module.OddFacts
 public meta import Certificates.Certificate10067
 public meta import Certificates.Kernel.Co1B.Tri2045
 public import Certificates.Kernel.Co1B.Tri2045
+import CFSG.Certificates.Kernel.Co1M.OrbitSizesBase
 
 public section
 
@@ -33,9 +32,6 @@ theorem ncard_orbitSet_gt
   ncard_orbitSet_gt_lit Certificates.certificate10066 hP h0 h2 hw hw'
 
 open CFSG.Monster.GMS (co1Orbit)
-
-theorem co1Act_add (g : NativeSporadic.Co1) (a b : Vec24) :
-    co1Act g (a + b) = co1Act g a + co1Act g b := Matrix.mulVec_add _ _ _
 
 theorem orbitSet_cls
     {j : ℕ} (hj : j < 4) {y : Vec24} (hy : y ∈ Pairs.cls j) :
@@ -69,7 +65,7 @@ theorem ncard_orbitSet_Tadj
         have hgv : co1Act g v₂ = v₂ := mem_kc_iff.1 hg
         refine ⟨co1Act g (v₂ + u), Pairs.cls_smul_mem (g := g) (show g • v₂ = v₂ from hgv) hu, ?_⟩
         show v₂ + co1Act g (v₂ + u) = co1Act g u
-        rw [co1Act_add, hgv, ← add_assoc, vec_add_self, zero_add]
+        rw [KC.Co1Orb.co1Act_add', hgv, ← add_assoc, vec_add_self, zero_add]
       · rintro ⟨z', hz', rfl⟩
         obtain ⟨g, hg1, hg2⟩ := Pairs.cls_trans (j := 1) (by norm_num) hu hz'
         refine ⟨g, mem_kc_iff.2 hg1, ?_⟩
@@ -78,7 +74,7 @@ theorem ncard_orbitSet_Tadj
         have h2 : co1Act g v₂ = v₂ := hg1
         show co1Act g u = v₂ + z'
         conv_lhs => rw [hu']
-        rw [co1Act_add, h1, h2]
+        rw [KC.Co1Orb.co1Act_add', h1, h2]
     rw [himg, Set.ncard_image_of_injective _ (add_right_injective v₂),
       Pairs.cls_ncard (by norm_num)]
     decide

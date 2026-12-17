@@ -17,7 +17,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.KEngine2
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelInvolutionFusion
-public import CFSG.Walter.J1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
@@ -29,7 +30,7 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
 theorem isoInv3_e32 :
     IsoInv3 (fun Y _ S F => ∃ J : Subgroup (MulAut Y), E32Facts Y S F J) := by
   intro X Y _ _ e S F ⟨J, hJ⟩
-  exact ⟨J.map (MulAut.congr e).toMonoidHom, hJ.map' e (MulAut.congr e) (congr_conj e)⟩
+  exact ⟨J.map (MulAut.congr e).toMonoidHom, hJ.map' e (MulAut.congr e) (congr_conj' e)⟩
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G}
   {T₁ : Subgroup (centralizer ({z} : Set G))} {F : Subgroup (L ⧸ center L)}
@@ -112,7 +113,7 @@ theorem OuterSituation.exists_fusion_data
   have D := hS.data
   obtain ⟨A, hLA, hAH, hzA, hAz, hidx⟩ := hS.complement
   have hq : IsSporadic (L ⧸ center L) .M22 :=
-    isSporadic_quotient_of_center_eq_bot D.Zbot hS.sporadic
+    Co2Std.isSporadic_quotient_of_center_eq_bot D.Zbot hS.sporadic
   have hcZ : center (L ⧸ center L) = ⊥ := center_eq_bot_of_isSporadic hq
   have hout := innAut_index_dvd_two hq
   obtain ⟨e⟩ := hq

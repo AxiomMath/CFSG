@@ -25,9 +25,6 @@ open CFSG.RankThree.Native CFSG.Monster.B.Co2.Native CFSG.Monster.B.Mathieu CFSG
 open CFSG.AGLEmbeddingD2.Wilson.ThetaSpor
 open CFSG.Monster.B.Co2 (allLt_iff)
 
-theorem allLt_eq (n : ℕ) (p : ℕ → Bool) : allLt n p = allN n p :=
-  Bool.eq_iff_iff.2 ⟨fun h => allN_intro (allLt_iff.1 h), fun h => allLt_iff.2 (allN_spec h)⟩
-
 theorem hX : hsX = unpack 100 7 (H3 0) := arrBind_sound HS3.bX
 
 theorem hC3 : hsC3 = unpack 100 7 (H3 1) := arrBind_sound HS3.bC3
@@ -167,7 +164,7 @@ theorem x3 : (eqA 100 (powArr 100 hsX 3) (idA 100) && !eqA 100 hsX (idA 100)) = 
 
 theorem rels3 : relsOK 100 hs100BaseArr hsX hsRels = true := by
   unfold relsOK
-  simp only [x_pow, unpack_getElem!]
+  simp only [x_pow, WordF.getElem!_unpack]
   quickRfl
 
 theorem comm3 : allLt hsGs.size (fun k => commA 100 hsGs[k]! hsX) = true := by
@@ -276,7 +273,7 @@ theorem blk_pt {k : ℕ} (hk : k < 360) : (allLt 100 (fun p => !(hsF.contains p)
     rw [hsEl, cc_pts, getElem!_pos _ k (by simpa using hkN), Array.getElem_ofFn]
   rw [he, pow_unpack' hw (permB_of_pp hT), idA_eq hw, eqA_PP (pp_ppow hw hT 3) (PP.id hw), hBlk,
     hRep]
-  simp only [allLt_eq, unpack_getElem!]
+  simp only [KernelTitsW.allLt_allN, WordF.getElem!_unpack]
   exact allN_spec HS3.blk k hk
 
 theorem blk3 : hsBlockOK () = true := by
@@ -288,24 +285,24 @@ theorem blk3 : hsBlockOK () = true := by
   have hg1 : hsGs[1]! = unpack 100 7 (H3 3) := hGs (k := 1) (by norm_num)
   have e1 : allLt 100 (fun i => (hsX[i]! == i) == hsF.contains i) = true := by
     rw [hX]
-    simp only [allLt_eq, unpack_getElem!]
+    simp only [KernelTitsW.allLt_allN, WordF.getElem!_unpack]
     exact h2.1.1
   have e2 : allLt 100 (fun i => if hsF.contains i then decide (hsBlk[i]! < 5) else
       hsBlk[i]! == 5) = true := by
     rw [hBlk]
-    simp only [allLt_eq, unpack_getElem!]
+    simp only [KernelTitsW.allLt_allN, WordF.getElem!_unpack]
     exact h2.1.2
   have e3 : allLt 5 (fun b => hsF.contains hsRep[b]! && hsBlk[hsRep[b]!]! == b) = true := by
     rw [hBlk, hRep]
-    simp only [allLt_eq, unpack_getElem!]
+    simp only [KernelTitsW.allLt_allN, WordF.getElem!_unpack]
     exact h2.2
   have e4 : allLt 5 (fun b => hsBlk[(hsGs[0]!)[hsRep[b]!]!]! == hsR0[b]!) = true := by
     rw [hBlk, hRep, hg0, hR0]
-    simp only [allLt_eq, unpack_getElem!]
+    simp only [KernelTitsW.allLt_allN, WordF.getElem!_unpack]
     exact h3.1
   have e5 : allLt 5 (fun b => hsBlk[(hsGs[1]!)[hsRep[b]!]!]! == hsR1[b]!) = true := by
     rw [hBlk, hRep, hg1, hR1]
-    simp only [allLt_eq, unpack_getElem!]
+    simp only [KernelTitsW.allLt_allN, WordF.getElem!_unpack]
     exact h3.2
   have e6 : allLt (hsCCert ()).pts.size (fun k => allLt 100 (fun p => !(hsF.contains p) ||
       (hsF.contains (hsEl k)[p]! && hsBlk[(hsEl k)[p]!]! ==

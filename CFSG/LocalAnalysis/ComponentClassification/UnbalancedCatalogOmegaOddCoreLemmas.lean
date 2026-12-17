@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaHigherRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.ComponentClassification.UnbalancedCatalog
 namespace OmegaRadical
 
 variable {M : Type*} [Group M]
-
-theorem commute_of_inf_eq_bot {K₁ K₂ : Subgroup M}
-    (h₁ : ∀ x ∈ K₂, ∀ y ∈ K₁, x * y * x⁻¹ ∈ K₁) (h₂ : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y * x⁻¹ ∈ K₂)
-    (hbot : K₁ ⊓ K₂ = ⊥) {a b : M} (ha : a ∈ K₁) (hb : b ∈ K₂) : a * b = b * a := by
-  have hc₂ : a * b * a⁻¹ * b⁻¹ ∈ K₂ := mul_mem (h₂ a ha b hb) (inv_mem hb)
-  have hc₁ : a * b * a⁻¹ * b⁻¹ ∈ K₁ := by
-    have h := mul_mem ha (h₁ b hb a⁻¹ (inv_mem ha))
-    rwa [show a * (b * a⁻¹ * b⁻¹) = a * b * a⁻¹ * b⁻¹ by group] at h
-  have hc : a * b * a⁻¹ * b⁻¹ ∈ K₁ ⊓ K₂ := ⟨hc₁, hc₂⟩
-  rw [hbot, Subgroup.mem_bot] at hc
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [hc, one_mul]
 
 abbrev oddCoreImage (X : Subgroup M) : Subgroup M := (CFSG.oddCore ↥X).map X.subtype
 
@@ -41,14 +30,6 @@ theorem odd_card_oddCoreImage [Finite M] (X : Subgroup M) : Odd (Nat.card (oddCo
 theorem oddCore_eq_bot_of_oddCoreImage (X : Subgroup M) (h : oddCoreImage X = ⊥) :
     CFSG.oddCore ↥X = ⊥ :=
   (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp h
-
-theorem le_oddCore_of_normalized [Finite M] {Y S : Subgroup M} (hSY : S ≤ Y)
-    (hnorm : ∀ y ∈ Y, ∀ s ∈ S, y * s * y⁻¹ ∈ S) (hodd : Odd (Nat.card S)) :
-    S.subgroupOf Y ≤ CFSG.oddCore ↥Y := by
-  refine EvenCatalog.le_oddCore_of_normal ⟨fun s hs y => ?_⟩ ?_
-  · rw [Subgroup.mem_subgroupOf] at hs ⊢
-    exact hnorm y y.2 s hs
-  · rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSY).toEquiv]
 
 theorem oddCore_eq_bot_of_normal [Finite M] {X N : Subgroup M} (hNX : N ≤ X)
     (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hN : CFSG.oddCore ↥N = ⊥)
@@ -71,10 +52,10 @@ theorem oddCore_eq_bot_of_normal [Finite M] {X N : Subgroup M} (hNX : N ≤ X)
   rw [Subgroup.mem_bot]
   have hrX := oddCoreImage_le X hr
   obtain ⟨k, hk⟩ := hcent r hrX fun n hn =>
-    commute_of_inf_eq_bot (fun x hx y hy => oddCoreImage_conj X (hNX hx) hy)
+    commute_of_inf_eq_bot' (fun x hx y hy => oddCoreImage_conj X (hNX hx) hy)
       (fun x hx y hy => hnorm x (oddCoreImage_le X hx) y hy) hRN hr hn
   obtain ⟨q, hq, rfl⟩ := hr
-  have := eq_one_of_mem_oddCore_of_two_pow hq (k := k) (Subtype.ext (by simpa using hk))
+  have := EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hq (t := k) (Subtype.ext (by simpa using hk))
   rw [this]
   rfl
 
@@ -129,7 +110,7 @@ theorem oddCore_eq_bot_of_orbit_le_three [Finite M] {Y : Type*} [MulAction M Y] 
       rw [← hRE]
       exact ⟨hx.1, hNE hx.2⟩
     have hcomm : ∀ n ∈ N, (η : M) * n * (η : M)⁻¹ = n := fun n hn => by
-      rw [commute_of_inf_eq_bot (fun x hx y hy => oddCoreImage_conj C (hNC hx) hy)
+      rw [commute_of_inf_eq_bot' (fun x hx y hy => oddCoreImage_conj C (hNC hx) hy)
         (fun x hx y hy => hnorm x (oddCoreImage_le C hx) y hy) hRN η.2 hn, mul_inv_cancel_right]
     have hηE := hη (η : M) (oddCoreImage_le C η.2) hη3' hcomm
     have h1 : (η : M) ∈ R ⊓ E := ⟨η.2, hηE⟩

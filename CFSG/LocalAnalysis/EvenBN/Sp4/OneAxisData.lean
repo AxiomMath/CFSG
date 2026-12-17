@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFOneAxisInvolutionExclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -96,7 +98,7 @@ theorem T₁_eq [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
 
 theorem t_mem_normalizer_V₁ [Finite G] [Finite K] (h : OneAxisData L K n φ TG t M) :
     t ∈ normalizer (h.V₁ : Set G) :=
-  mem_normalizer_of_conj_le fun _ hx => h.conj_mem_V (t_mem_S h.heis) hx
+  mem_normalizer_of_forall fun _ hx => h.conj_mem_V (t_mem_S h.heis) hx
 
 theorem t_mem_normalizer_M₁ [Finite G] (h : OneAxisData L K n φ TG t M) :
     t ∈ normalizer (h.M₁ : Set G) :=
@@ -163,7 +165,7 @@ theorem exists_mem_M₂_hAct [Finite G] [Finite K] (h : OneAxisData L K n φ TG 
   rw [← hsup, sup_comm, ← SetLike.mem_coe,
     coe_mul_of_left_le_normalizer_right _ _ h.t_le_normalizer_M₂] at hd
   obtain ⟨c, hc, m, hm, rfl⟩ := hd
-  have hcB : c⁻¹ ∈ 𝐁₂ := inv_mem (mem_sup_left hc)
+  have hcB : c⁻¹ ∈ 𝐁₂ := inv_mem (Subgroup.mem_sup_left hc)
   refine ⟨m, hm, ?_⟩
   have e := (hAct_of_mem_B h.heis.sec hcB).mul hdx
   rw [inv_mul_cancel_left] at e
@@ -268,8 +270,8 @@ theorem of_standard {G : Type} [Group G] [Finite G]
     { heis := hh
       le_D₁ := hMD.trans inf_le_left
       le_D₂ := hMD.trans inf_le_right
-      comm := fun _ hx _ hy => elemAb_comm hMab hx hy
-      mul_self := fun _ hx => elemAb_mul_self hMab hx
+      comm := fun _ hx _ hy => Sporadic.LySchreier.ea_comm hMab hx hy
+      mul_self := fun _ hx => Sporadic.LySchreier.ea_sq hMab hx
       card := hMcard
       ZP_le := hZM
       card₁ := hM₁card

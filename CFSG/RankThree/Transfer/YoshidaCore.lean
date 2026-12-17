@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Transfer.FixedPoints
 public import CFSG.RankThree.Transfer.Wreath
 public import CFSG.RankThree.Transfer.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -160,14 +163,14 @@ theorem exists_surjective_regularWreathProduct_of_transfer_eq_one
     simp [hu₁]
   have hordux : ∀ x, orderOf (MulAut.conjNormal (t x)⁻¹ u₁) = orderOf (u : G) := by
     intro x
-    rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe, hux, orderOf_conj]
+    rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe, hux, orderOf_conj_inv]
   have hyp : ∀ x, ∀ h : R', orderOf (h : φ.ker) < orderOf (MulAut.conjNormal (t x)⁻¹ u₁) →
       θ' h = 1 := by
     intro x h hlt
     rw [hθ']
     apply hMinOrd
     simp only
-    rw [orderOf_conj, Subgroup.orderOf_coe, Subgroup.orderOf_coe, ← hordux x]
+    rw [orderOf_conj_inv, Subgroup.orderOf_coe, Subgroup.orderOf_coe, ← hordux x]
     exact hlt
   have : Fintype (φ.ker ⧸ R') := Fintype.ofFinite _
   set F' : Multiplicative (ZMod p) → φ.ker ⧸ R' → Multiplicative (ZMod p) :=

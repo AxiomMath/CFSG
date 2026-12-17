@@ -21,17 +21,13 @@ theorem isElemAbelian_omegaOneCenterOf (Y : Subgroup G) : IsElemAbelian 2 (omega
 theorem omegaOneCenterOf_pCoreOf_le (X : Subgroup G) : omegaOneCenterOf (pCoreOf 2 X) ≤ X :=
   (A4.omegaOneCenterOf_le _).trans (pCoreOf_le 2 X)
 
-theorem le_normalizer_omegaOneCenterOf_pCoreOf (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 X) : Set G) :=
-  (le_normalizer_pCoreOf 2 X).trans (A4.normalizer_le_normalizer_omegaOneCenterOf _)
-
 theorem pCoreOf_le_centralizer_omegaOneCenterOf (X : Subgroup G) :
     pCoreOf 2 X ≤ Subgroup.centralizer (omegaOneCenterOf (pCoreOf 2 X) : Set G) := by
   intro q hq
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
   exact (Subgroup.mem_centralizer_iff.mp
-    (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hv)) q hq).symm
+    (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hv)) q hq).symm
 
 theorem le_normalizer_centralizer_omegaOneCenterOf_pCoreOf (X : Subgroup G) :
     X ≤ Subgroup.normalizer
@@ -94,7 +90,7 @@ theorem exists_pow_mem (h : Hyp27 H R M K) {x : G} (hx : x ∈ K ⊔ R) :
   obtain ⟨y, hy, r, hr, rfl⟩ := hx'
   obtain ⟨j, hj⟩ := h.isPGroup ⟨r, hr⟩
   have hj' : r ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (h.norm hr) (2 ^ j)
+  obtain ⟨y', hy', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (h.norm hr) (2 ^ j)
   exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
 
 theorem isTwoRadicalIn_sup (h : Hyp27 H R M K) : IsTwoRadicalIn (K ⊔ R) R :=
@@ -138,7 +134,7 @@ theorem not_le_centralizer (h : Hyp27 H R M K) :
     hKV.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr h.omegaOneCenterOf_le))
   intro x hx
   refine h.hyp.cgs ?_
-  exact inf_normalizer_le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZRne
+  exact L246.C123.le_cgsIn_of_char (A4.omegaOneCenterOf_le R) hZRne
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf R)
     ⟨h.K_le hx, Subgroup.centralizer_le_normalizer _ (hKZ hx)⟩
 

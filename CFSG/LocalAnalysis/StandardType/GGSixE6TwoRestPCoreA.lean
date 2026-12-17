@@ -215,38 +215,6 @@ private lemma e6pa_conj_mem_z0E_iff
     have h := e6pa_conj_mem_z0E_forward hninv hz
     simpa [mul_assoc] using h
 
-private lemma e6pa_mu1_mem :
-    ∀ β ∈ mu1List.toFinset, β ∈ rootFinset Tag.E6 ∧ iform β lamE = 1 := by
-  decide +kernel
-
-private lemma e6pa_mu2_mem :
-    ∀ β ∈ mu2List.toFinset, β ∈ rootFinset Tag.E6 ∧ iform β lamE = 1 := by
-  decide +kernel
-
-private lemma e6pa_mu1_subset_qRoots :
-    {β : Fin Tag.E6.rank → ℤ | β ∈ mu1List} ⊆ qRoots := by
-  intro β hβ
-  have h := e6pa_mu1_mem β (List.mem_toFinset.2 hβ)
-  exact ⟨mem_rootFinset.1 h.1, by rw [h.2]; norm_num⟩
-
-private lemma e6pa_mu2_subset_qRoots :
-    {β : Fin Tag.E6.rank → ℤ | β ∈ mu2List} ⊆ qRoots := by
-  intro β hβ
-  have h := e6pa_mu2_mem β (List.mem_toFinset.2 hβ)
-  exact ⟨mem_rootFinset.1 h.1, by rw [h.2]; norm_num⟩
-
-private lemma e6pa_uMu1_le_qE :
-    uMu1 ≤ qE := by
-  intro x hx
-  simp only [uMu1, qE, Subgroup.mem_subgroupOf] at hx ⊢
-  exact rootSpan_mono e6pa_mu1_subset_qRoots hx
-
-private lemma e6pa_uMu2_le_qE :
-    uMu2 ≤ qE := by
-  intro x hx
-  simp only [uMu2, qE, Subgroup.mem_subgroupOf] at hx ⊢
-  exact rootSpan_mono e6pa_mu2_subset_qRoots hx
-
 private lemma e6pa_l1Root_not_mem_z0E
     {c : ↥qE →* Multiplicative e6TwoRestQV} (hc : IsQCoord c) (i : Fin 16) :
     xr (l1Root i) ∉ z0E := by
@@ -310,8 +278,8 @@ theorem commutator_le_z0E_of_pCore
   have hNZ : ∀ n ∈ N, ∀ z : EC, z ∈ z0E → n * z * n⁻¹ ∈ z0E := by
     intro n hn z hz
     exact (e6pa_conj_mem_z0E_iff (normalizer_rE_le_normalizer_qE hn) z).1 hz
-  have hZU1qE : (z0E ⊔ uMu1 : Subgroup EC) ≤ qE := sup_le z0E_le_qE e6pa_uMu1_le_qE
-  have hZU2qE : (z0E ⊔ uMu2 : Subgroup EC) ≤ qE := sup_le z0E_le_qE e6pa_uMu2_le_qE
+  have hZU1qE : (z0E ⊔ uMu1 : Subgroup EC) ≤ qE := sup_le z0E_le_qE e6iq_uMu1_le_qE
+  have hZU2qE : (z0E ⊔ uMu2 : Subgroup EC) ≤ qE := sup_le z0E_le_qE e6iq_uMu2_le_qE
   have hZcentQ : z0E ≤ Subgroup.centralizer (qE : Set EC) := z0E_central
   have hZcent1 : z0E ≤ Subgroup.centralizer ((z0E ⊔ uMu1 : Subgroup EC) : Set EC) :=
     z0E_central.trans (Subgroup.centralizer_le hZU1qE)

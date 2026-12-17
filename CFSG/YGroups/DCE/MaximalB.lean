@@ -2,6 +2,7 @@ module
 
 public import CFSG.YGroups.DCE.Maximal
 public import CFSG.YGroups.DCE.OutSpecB
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -9,15 +10,6 @@ public section
 namespace CFSG.YGroups.DCE
 
 open CFSG.Monster.B.Co2
-
-private theorem foldl_add_range' (f : ℕ → ℕ) (m init : ℕ) :
-    (List.range m).foldl (fun a j => a + f j) init = init + ∑ j ∈ Finset.range m, f j := by
-  induction m generalizing init with
-  | zero => simp
-  | succ m ih =>
-    rw [List.range_succ, List.foldl_append, ih, List.foldl_cons, List.foldl_nil,
-      Finset.sum_range_succ]
-    ring
 
 theorem points_of_finalOK {G Eg Ω : Type*} [Group G] [Group Eg] [MulAction Eg Ω]
     [Finite Eg]
@@ -127,7 +119,7 @@ theorem eq_or_eq_top_of_finalOK {G Eg Ω : Type*} [Group G] [Group Eg] [MulActio
     points_of_finalOK E S hn ρ pt x hW hV hactAll hpt hx0 hker ord bound hord prog fins h
   have hsum : ∑ l ∈ Finset.range fins.size,
       ord / E.chainBound (B.replay E prog) fins[l]!.2 ≤ S.H.index := by
-    have e := foldl_add_range' (fun l => ord / E.chainBound (B.replay E prog) fins[l]!.2)
+    have e := foldl_add_range (fun l => ord / E.chainBound (B.replay E prog) fins[l]!.2)
       fins.size 0
     rw [zero_add] at e
     rw [← e]
@@ -162,7 +154,7 @@ theorem exact_of_finalOK {G Eg Ω : Type*} [Group G] [Group Eg] [MulAction Eg Ω
     points_of_finalOK E S hn ρ pt x hW hV hactAll hpt hx0 hker ord bound hord prog fins h
   have hsum : ∑ l ∈ Finset.range fins.size,
       ord / E.chainBound (B.replay E prog) fins[l]!.2 ≤ S.H.index := by
-    have e := foldl_add_range' (fun l => ord / E.chainBound (B.replay E prog) fins[l]!.2)
+    have e := foldl_add_range (fun l => ord / E.chainBound (B.replay E prog) fins[l]!.2)
       fins.size 0
     rw [zero_add] at e
     rw [← e]

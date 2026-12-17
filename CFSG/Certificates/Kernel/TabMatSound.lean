@@ -11,12 +11,6 @@ namespace CFSG.KC.TabMat
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.VecK CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Bridge.TwoGen.Native CFSG.Sporadic.Recognition.CoverRecipe CFSG.CosetTable
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem real_letter {d n : Nat} {p : Nat → Nat} {α αi β βi : Table} {NA NAi NB NBi : Nat}
     (ha : Realizes d n p α NA) (hai : Realizes d n p αi NAi) (hb : Realizes d n p β NB)
     (hbi : Realizes d n p βi NBi) (l : Nat × Bool) :
@@ -61,10 +55,6 @@ theorem invNAcc_eq : ∀ (w acc : List (Nat × Bool)),
     rw [invNAcc_eq w]
     cases b <;> simp
 
-theorem natWord_append {m : Nat} (a b : List (Fin m × Bool)) :
-    natWord (a ++ b) = natWord a ++ natWord b :=
-  List.map_append
-
 theorem natWord_invRev {m : Nat} (s : List (Fin m × Bool)) :
     natWord (FreeGroup.invRev s) = invN (natWord s) := by
   unfold invN natWord FreeGroup.invRev
@@ -78,7 +68,7 @@ theorem gensK_eq (d NA NAi NB NBi : Nat) : ∀ (segs : List (List (Nat × Bool))
   | s :: segs, k => by
     change strictB (matW d NA NAi NB NBi s) (fun g => strictB (matW d NA NAi NB NBi (invN s))
       fun gi => gensK d NA NAi NB NBi segs fun L => k (g :: gi :: L)) = _
-    rw [strictB_eq, strictB_eq, gensK_eq d NA NAi NB NBi segs]
+    rw [SurjK.Pf.strictB_m, SurjK.Pf.strictB_m, gensK_eq d NA NAi NB NBi segs]
     rfl
 
 theorem getL_pairs (f g : List (Nat × Bool) → Nat) :
@@ -129,7 +119,7 @@ theorem pairsK_spec {d NA NAi NB NBi : Nat} {G : List Nat} :
   | (w, t) :: ps, h, q, hq => by
     change andB (Nat.beq (mulF d (matW d NA NAi NB NBi t) (matG d G w)) (idF d))
       (pairsK d NA NAi NB NBi G ps) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hq with e | e
     · subst e
       exact Nat.eq_of_beq_eq_true h.1

@@ -1,7 +1,10 @@
 module
 
-public import CFSG.Sporadic.Fi22.LH.Cert
 public import CFSG.Sporadic.Fi22.Setup
+import CFSG.Certificates.Kernel.Fi22LH.RootSets
+import Certificates.Kernel.Fi22LH.Final
+public import Certificates.Data.CFSGNative.Fi22.LH
+public meta import Certificates.Data.CFSGNative.Fi22.LH
 
 public section
 
@@ -18,7 +21,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem lh_checks : lhChecks orb tT lhc = true := by
   unfold lhc tT
-  exact lh_certificate
+  exact CertificateChecks.KernelFi22LH.lh_certificate
 
 theorem lh_parts :
     tT.size = 3510 ∧ dataOK lhData = true ∧ lhc.B.size = 2 ∧ lhc.orb.size = 2 ∧
@@ -46,13 +49,9 @@ theorem lh_parts :
     h19⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, fun i hi => ?_, h11, h12, h13, h14, h15, h16, h17,
     h18, h19⟩
-  have := allIn_eq_true.1 h10 i (Nat.zero_le _) hi
+  have := KS.PK.mth_allIn_iff.1 h10 i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, and_assoc] at this
   exact this
-
-theorem anyBelow_eq_true {n : ℕ} {p : ℕ → Bool} : anyBelow n p = true ↔ ∃ x < n, p x = true := by
-  unfold anyBelow
-  simp [List.any_eq_true]
 
 theorem dataOK_spec {L : Array (Array ℕ)} (h : dataOK L = true) :
     L.size = 2 ∧ ∀ i < 2, (L[i]!).size = 351 ∧ (L[i]!)[0]! = 0 ∧
@@ -65,25 +64,25 @@ theorem dataOK_spec {L : Array (Array ℕ)} (h : dataOK L = true) :
   rw [getElem!_pos L i (by omega)]
   obtain ⟨h1, h2, h3, h4⟩ := this
   refine ⟨h1, h2, fun k hk => ?_, h4⟩
-  have := allIn_eq_true.1 h3 k (Nat.zero_le _) hk
+  have := KS.PK.mth_allIn_iff.1 h3 k (Nat.zero_le _) hk
   simpa using this
 
 theorem memOK_spec {B : Bits} {S : Array ℕ} (h : memOK B S = true) {x : ℕ} (hx : x < 3510) :
     bitAt B x = S.contains x := by
-  have := allIn_eq_true.1 h x (Nat.zero_le _) hx
+  have := KS.PK.mth_allIn_iff.1 h x (Nat.zero_le _) hx
   simpa using this
 
 theorem closedOK_spec {T : Array Table} {B : Bits} (h : closedOK T B = true) {s t : ℕ}
     (hs : s < 3510) (ht : t < 3510) (hBs : bitAt B s = true) (hBt : bitAt B t = true) :
     bitAt B (ap T[s]! t) = true := by
-  have h1 := allIn_eq_true.1 h s (Nat.zero_le _) hs
+  have h1 := KS.PK.mth_allIn_iff.1 h s (Nat.zero_le _) hs
   simp only [hBs, Bool.not_true, Bool.false_or] at h1
-  have h2 := allIn_eq_true.1 h1 t (Nat.zero_le _) ht
+  have h2 := KS.PK.mth_allIn_iff.1 h1 t (Nat.zero_le _) ht
   simpa [hBt] using h2
 
 theorem starOK_spec {ea : Array ℕ} {B : Bits} {j : ℕ} (h : starOK ea B j = true) {u : ℕ}
     (hu : u < 693) : bitAt B ea[phiPos[u]!]! = hypC j uPts[u]! := by
-  have := allIn_eq_true.1 h u (Nat.zero_le _) hu
+  have := KS.PK.mth_allIn_iff.1 h u (Nat.zero_le _) hu
   simpa using this
 
 theorem rootTreeOK_spec {T : Array Table} {S : Array ℕ} {letters : Array Table} {tr : Tree}
@@ -95,7 +94,7 @@ theorem rootTreeOK_spec {T : Array Table} {S : Array ℕ} {letters : Array Table
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq, and_assoc] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, fun l hl => ?_, h3, fun x hx => ?_⟩
-  · have := allIn_eq_true.1 h2 l (Nat.zero_le _) hl
+  · have := KS.PK.mth_allIn_iff.1 h2 l (Nat.zero_le _) hl
     simpa using this
   · obtain ⟨k, hk, rfl⟩ := Array.mem_iff_getElem.1 hx
     exact h4 k hk
@@ -110,7 +109,7 @@ theorem commTreeOK_spec {T : Array Table} {S : Array ℕ} {B : Bits} {ord par : 
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨h1, h2, h3, fun k hk1 hk => ?_, fun x hx => ?_⟩
-  · have := allIn_eq_true.1 h4 k hk1 hk
+  · have := KS.PK.mth_allIn_iff.1 h4 k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne, and_assoc] at this
     exact this
   · obtain ⟨k, hk, rfl⟩ := Array.mem_iff_getElem.1 hx
@@ -121,15 +120,15 @@ theorem domOK_spec {T : Array Table} {B : Bits} (h : domOK T B = true) {f : ℕ}
     (hfB : bitAt B f = false) :
     (∃ x < 3510, bitAt B x = true ∧ ap T[f]! x = x) ∧
       ∃ x < 3510, bitAt B x = true ∧ ap T[f]! x ≠ x := by
-  have := allIn_eq_true.1 h f (Nat.zero_le _) hf
-  simp only [hfB, Bool.false_or, Bool.and_eq_true, anyBelow_eq_true, beq_iff_eq,
+  have := KS.PK.mth_allIn_iff.1 h f (Nat.zero_le _) hf
+  simp only [hfB, Bool.false_or, Bool.and_eq_true, KS.Fi22LH.anyBelow_iff, beq_iff_eq,
     bne_iff_ne] at this
   exact this
 
 theorem count63OK_spec {T : Array Table} {B : Bits} (h : count63OK T B = true) {f : ℕ}
     (hf : f < 3510) (hfB : bitAt B f = false) :
     (List.range 3510).countP (fun x => bitAt B x && ap T[f]! x == x) = 63 := by
-  have := allIn_eq_true.1 h f (Nat.zero_le _) hf
+  have := KS.PK.mth_allIn_iff.1 h f (Nat.zero_le _) hf
   simpa [hfB] using this
 
 theorem failOK_spec {T : Array Table} {ep : Array ℕ} (h : failOK T ep = true) :
@@ -142,7 +141,7 @@ theorem failOK_spec {T : Array Table} {ep : Array ℕ} (h : failOK T ep = true) 
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne, and_assoc] at h
   obtain ⟨h1, h2, h3, -, h5, h6⟩ := h
   refine ⟨h1, h2, h3, h5, fun x hx => ?_⟩
-  have := allIn_eq_true.1 h6 x (Nat.zero_le _) hx
+  have := KS.PK.mth_allIn_iff.1 h6 x (Nat.zero_le _) hx
   rw [beq_iff_eq, Bool.eq_iff_iff] at this
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, bne_iff_ne, and_assoc] at this
   exact this
@@ -162,12 +161,12 @@ theorem orbitOK_spec {alpha beta : Table} {B : Bits} {o : LHOrb} {K : Std.HashMa
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
   refine ⟨h1, h2, h3, h4, h5, fun x hx => ?_, fun k hk => ?_, fun k hk1 hk => ?_,
     fun k hk => ?_⟩
-  · have := allIn_eq_true.1 h6 x (Nat.zero_le _) hx
+  · have := KS.PK.mth_allIn_iff.1 h6 x (Nat.zero_le _) hx
     simpa using this
   · have := parAll_eq_true h7 k hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at this
     exact this
-  · have := allIn_eq_true.1 h8 k hk1 hk
+  · have := KS.PK.mth_allIn_iff.1 h8 k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at this
     exact this
   · have := parAll_eq_true h9 k hk
@@ -193,11 +192,11 @@ theorem rowOK_spec {T : Array Table} {B0 : Bits} {o0 : LHOrb} {rowR rowInv : Arr
   simp only [Bool.and_eq_true, beq_iff_eq, and_assoc] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, fun f hf hfB => ?_, fun m hm => ?_⟩
-  · have := allIn_eq_true.1 h3 f (Nat.zero_le _) hf
+  · have := KS.PK.mth_allIn_iff.1 h3 f (Nat.zero_le _) hf
     simp only [hfB, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne,
       beq_iff_eq, and_assoc] at this
     exact this
-  · have := allIn_eq_true.1 h4 m (Nat.zero_le _) hm
+  · have := KS.PK.mth_allIn_iff.1 h4 m (Nat.zero_le _) hm
     simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq,
       Bool.not_eq_true', and_assoc] at this
     exact this
@@ -211,7 +210,7 @@ theorem phiOK_spec {T : Array Table} {B0 : Bits} {o0 : LHOrb} {phi : Array Table
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨h1, fun l hl => ?_⟩
-  have := allIn_eq_true.1 h2 l (Nat.zero_le _) hl
+  have := KS.PK.mth_allIn_iff.1 h2 l (Nat.zero_le _) hl
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, and_assoc] at this
   obtain ⟨a1, a2, a3, a4⟩ := this
   refine ⟨a1, a2, a3, fun m hm => ?_⟩
@@ -228,7 +227,7 @@ theorem farOK_spec {rowInv : Array ℕ} {phi : Array Table} {v0 : ℕ} {tr : Tre
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, h3, fun m hm hfar => ?_⟩
-  have := allIn_eq_true.1 h4 m (Nat.zero_le _) hm
+  have := KS.PK.mth_allIn_iff.1 h4 m (Nat.zero_le _) hm
   simpa [hfar] using this
 
 theorem muOK_spec {T : Array Table} {B0 : Bits} {o0 : LHOrb} {rowR muW mOrd mPar mWit : Array ℕ}
@@ -251,19 +250,19 @@ theorem muOK_spec {T : Array Table} {B0 : Bits} {o0 : LHOrb} {rowR muW mOrd mPar
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   refine ⟨h1, fun f hf hfB hw => ?_, fun f hf hfB hw => ?_, h3, h4, h5, fun k hk => ?_,
     fun k hk1 hk => ?_, fun f hf hfB hw => ?_⟩
-  · have := allIn_eq_true.1 h2 f (Nat.zero_le _) hf
+  · have := KS.PK.mth_allIn_iff.1 h2 f (Nat.zero_le _) hf
     simp only [hfB, Bool.false_or, hw, ite_true, Bool.and_eq_true, Bool.not_eq_true'] at this
     exact this
-  · have := allIn_eq_true.1 h2 f (Nat.zero_le _) hf
+  · have := KS.PK.mth_allIn_iff.1 h2 f (Nat.zero_le _) hf
     simp only [hfB, Bool.false_or, hw, ite_false, bne_iff_ne] at this
     exact this
-  · have := allIn_eq_true.1 h6 k (Nat.zero_le _) hk
+  · have := KS.PK.mth_allIn_iff.1 h6 k (Nat.zero_le _) hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', and_assoc] at this
     exact this
-  · have := allIn_eq_true.1 h7 k hk1 hk
+  · have := KS.PK.mth_allIn_iff.1 h7 k hk1 hk
     simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', and_assoc] at this
     exact this
-  · have := allIn_eq_true.1 h8 f (Nat.zero_le _) hf
+  · have := KS.PK.mth_allIn_iff.1 h8 f (Nat.zero_le _) hf
     simp only [hfB, Bool.false_or, Bool.or_eq_true, beq_iff_eq, hw, false_or,
       Array.contains_iff_mem] at this
     exact this
@@ -278,7 +277,7 @@ theorem edOK_spec {T : Array Table} {B0 : Bits} {o0 : LHOrb}
         bitAt o0.sets[rowR[edF[f]!]!]! edK[f]! = false ∧
         mapsOnto T[edK[f]!]! o0.sets[rowR[edF[f]!]!]! o0.sets[edW[f]!]! = true) := by
   unfold edOK at h
-  have := allIn_eq_true.1 h f (Nat.zero_le _) hf
+  have := KS.PK.mth_allIn_iff.1 h f (Nat.zero_le _) hf
   simp only [hfV, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true,
     Bool.not_eq_true', and_assoc] at this
   obtain ⟨a1, a2, a3⟩ := this

@@ -3,6 +3,7 @@ module
 public import CFSG.Open.FusionDefs
 public import CFSG.Monster.B.Short.Extraspecial
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Open
 open Subgroup
 open scoped commutatorElement Pointwise
-
-private theorem w16q_odd_natCard_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 @[expose] def oddCoreCenter (X : Type) [Group X] : Subgroup X :=
   (Subgroup.center ↥(fusionOddCore X)).map (fusionOddCore X).subtype
@@ -176,7 +166,7 @@ private theorem w16q_conj_v_Nminus [Finite X] (h : Heis2p X Y p) {v : X} (hv2 : 
 
 theorem ne_two [Finite X] (h : Heis2p X Y p) : p ≠ 2 := by
   intro hp2
-  have hodd := w16q_odd_natCard_fusionOddCore X
+  have hodd := OddCoreLiftSC.odd_card_fusionOddCore X
   rw [h.card_O, hp2] at hodd
   norm_num at hodd
 
@@ -205,7 +195,7 @@ theorem inv_center [Finite X] (h : Heis2p X Y p) {v : X} (hv : v ∈ Y) (hv1 : v
       · exact absurd h1 hne1
       · exact h2
     rw [h2] at hdvd
-    obtain ⟨k, hk⟩ := w16q_odd_natCard_fusionOddCore X
+    obtain ⟨k, hk⟩ := OddCoreLiftSC.odd_card_fusionOddCore X
     obtain ⟨j, hj⟩ := hdvd
     omega
   have hYmem : ∀ a ∈ Y, a = 1 ∨ a = v := by
@@ -405,7 +395,7 @@ theorem exponent_eq [Finite X] (h : Heis2p X Y p) : Monoid.exponent ↥(fusionOd
     Monoid.exponent_dvd_of_forall_pow_eq_one hpow
   have hnt : Nontrivial ↥(fusionOddCore X) :=
     Finite.one_lt_card_iff_nontrivial.mp
-      (by rw [h.card_O]; exact one_lt_pow' h.prime.one_lt (by norm_num))
+      (by rw [h.card_O]; exact one_lt_pow h.prime.one_lt (by norm_num))
   rcases h.prime.eq_one_or_self_of_dvd (Monoid.exponent ↥(fusionOddCore X)) hExp with h1 | hp
   · exfalso
     have := Monoid.one_lt_exponent (G := ↥(fusionOddCore X))
@@ -417,11 +407,11 @@ private theorem w16q_map_fusionOddCore [Finite X] (_h : Heis2p X Y p) (α : MulA
   have hle : (fusionOddCore X).map α.toMonoidHom ≤ fusionOddCore X :=
     le_sSup ⟨(fusionOddCore_normal X).map α.toMonoidHom α.surjective, by
       rw [Subgroup.card_map_of_injective α.injective]
-      exact w16q_odd_natCard_fusionOddCore X⟩
+      exact OddCoreLiftSC.odd_card_fusionOddCore X⟩
   have hle' : (fusionOddCore X).map α.symm.toMonoidHom ≤ fusionOddCore X :=
     le_sSup ⟨(fusionOddCore_normal X).map α.symm.toMonoidHom α.symm.surjective, by
       rw [Subgroup.card_map_of_injective α.symm.injective]
-      exact w16q_odd_natCard_fusionOddCore X⟩
+      exact OddCoreLiftSC.odd_card_fusionOddCore X⟩
   refine le_antisymm hle ?_
   intro n hn
   have h1 : α.symm n ∈ fusionOddCore X :=

@@ -8,6 +8,11 @@ public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.Quasithin.Background.A318PF4Frame
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -27,44 +32,9 @@ section Gen
 
 variable {S : Type} [Group S]
 
-theorem isPerfect_of_simple (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) :
-    Group.IsPerfect S := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator S := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) :
-    Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-
 @[expose] noncomputable def quotCenterEquiv (h : Subgroup.center S = ⊥) :
     S ⧸ Subgroup.center S ≃* S :=
   (QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot
-
-theorem odd_card_commutator_of_comm {A : Type*} [Group A] (h : ∀ a b : A, a * b = b * a) :
-    Odd (Nat.card (commutator A)) := by
-  have : commutator A = ⊥ := by
-    rw [eq_bot_iff, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact h a b
-  rw [this, Subgroup.card_bot]
-  exact odd_one
-
-theorem comm_of_isCyclic {A : Type*} [Group A] (h : IsCyclic A) : ∀ a b : A, a * b = b * a := by
-  intro a b
-  exact h.commGroup.mul_comm a b
 
 theorem outer_comm_of_hom {C : Type*} [Group C] (hC : ∀ a b : C, a * b = b * a)
     (Θ : MulAut S →* C) (hker : Θ.ker = inner S) : ∀ a b : Outer S, a * b = b * a := by
@@ -92,9 +62,9 @@ variable {S : Type} [Group S]
 
 theorem odd_outer_psl3 (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) {p f : ℕ}
     (hm : StatedClassicalModel S .PSL 3 p f) : Odd (Nat.card (commutator (Outer S))) := by
-  have := isPerfect_of_simple hs hnc
-  have hm' := CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
-    (quotCenterEquiv (center_eq_bot_of_simple hs hnc)).symm hm
+  have := isPerfect_of_simple_nonab hs hnc
+  have hm' := Open.StatedAPI.statedClassicalModel_of_mulEquiv
+    (quotCenterEquiv (center_eq_bot_of_simple' hs hnc)).symm hm
   obtain ⟨-, hdvd, -⟩ :=
     linear_perfect_cover_outer_derived_diagonal_bound
       S 3 p f hm'
@@ -105,9 +75,9 @@ theorem odd_outer_psl3 (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * 
 
 theorem odd_outer_psu3 (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) {p f : ℕ}
     (hm : StatedClassicalModel S .PSU 3 p f) : Odd (Nat.card (commutator (Outer S))) := by
-  have := isPerfect_of_simple hs hnc
-  have hm' := CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
-    (quotCenterEquiv (center_eq_bot_of_simple hs hnc)).symm hm
+  have := isPerfect_of_simple_nonab hs hnc
+  have hm' := Open.StatedAPI.statedClassicalModel_of_mulEquiv
+    (quotCenterEquiv (center_eq_bot_of_simple' hs hnc)).symm hm
   obtain ⟨-, hdvd, -⟩ :=
     unitary_perfect_cover_outer_derived_diagonal_bound
       S 3 p f hm'
@@ -118,9 +88,9 @@ theorem odd_outer_psu3 (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * 
 
 theorem outer_comm_psl2 (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) {p f : ℕ}
     (hm : StatedClassicalModel S .PSL 2 p f) : ∀ a b : Outer S, a * b = b * a := by
-  have := isPerfect_of_simple hs hnc
-  have hm' := CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
-    (quotCenterEquiv (center_eq_bot_of_simple hs hnc)).symm hm
+  have := isPerfect_of_simple_nonab hs hnc
+  have hm' := Open.StatedAPI.statedClassicalModel_of_mulEquiv
+    (quotCenterEquiv (center_eq_bot_of_simple' hs hnc)).symm hm
   obtain ⟨-, -, -, h2⟩ :=
     linear_perfect_cover_outer_derived_diagonal_bound
       S 2 p f hm'
@@ -133,10 +103,6 @@ theorem outer_cyclic_psp4 {f : ℕ} (hm : StatedClassicalModel S .PSp 2 2 f) :
   have hcard : Fintype.card K = 2 ^ f := by rw [← Nat.card_eq_fintype_card]; exact hK
   have h := (CFSG.QuasithinUnique.Lin2.sp4OutCyclic K f hcard (by omega)).1
   exact isCyclic_of_surjective (equivalence e).symm.toMonoidHom (equivalence e).symm.surjective
-
-theorem outer_cyclic_sz {f : ℕ} (hm : SuzukiModel S 2 f) :
-    IsCyclic (Outer S) :=
-  (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} S 2 f hm).1.1
 
 theorem outer_cyclic_2f4
     {f : ℕ} (hm : ReeTitsModel S .twistedF4 2 f) : IsCyclic (Outer S) := by
@@ -159,7 +125,7 @@ theorem outer_comm_g2
   obtain ⟨-, Θ, -, -, hker, -⟩ :=
     even_G2_exact_automorphism_normal_form hf K hK
   exact outer_comm_of_mulEquiv ψ (outer_comm_of_hom
-    (CFSG.RankThree.PartOne.OutStructure.ringAut_comm K) Θ hker)
+    (ringAut_comm K) Θ hker)
 
 theorem outer_comm_d4
     {f : ℕ} (hf : 1 ≤ f) (hm : ChevalleyExceptionalModel S .trialityD4 2 f) :
@@ -173,7 +139,7 @@ theorem outer_comm_d4
   obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, -, -, -, -, ⟨iso⟩⟩ :=
     CFSG.LieType.Chevalley.even_triality_exact_automorphism_normal_form hf K hK σ hσ
   exact outer_comm_of_mulEquiv (e.trans iso) (outer_comm_of_hom
-    (CFSG.RankThree.PartOne.OutStructure.ringAut_comm K) Θ hker)
+    (ringAut_comm K) Θ hker)
 
 end Families
 
@@ -187,11 +153,11 @@ theorem insp4316OutDer_holds :
   · exact odd_card_commutator_of_comm (outer_comm_psl2 hs hnc hm)
   · exact odd_outer_psl3 hs hnc hm
   · exact odd_outer_psu3 hs hnc hm
-  · exact odd_card_commutator_of_comm (comm_of_isCyclic (outer_cyclic_psp4 hm))
+  · exact odd_card_commutator_of_comm (mulComm_of_isCyclic (outer_cyclic_psp4 hm))
   · exact odd_card_commutator_of_comm (outer_comm_g2 hf hm)
   · exact odd_card_commutator_of_comm (outer_comm_d4 hf hm)
-  · exact odd_card_commutator_of_comm (comm_of_isCyclic (outer_cyclic_2f4 hm))
-  · exact odd_card_commutator_of_comm (comm_of_isCyclic (outer_cyclic_sz hm))
+  · exact odd_card_commutator_of_comm (mulComm_of_isCyclic (outer_cyclic_2f4 hm))
+  · exact odd_card_commutator_of_comm (mulComm_of_isCyclic (outer_cyclic_sz hm))
   · cases s
     · exact odd_outer_psu3 hs hnc hm
     · exact odd_outer_psl3 hs hnc hm

@@ -121,7 +121,7 @@ theorem ident_simple_of_row {P : ∀ {G : Type} [Group G], Subgroup G → Prop} 
     have h0 : IsComponentIn K (SBd18.fixedSub w) :=
       ⟨A3.subnormal_le hK, CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe (A3.subnormal_le hK)).symm hKq,
-        subgroupOf_isSubnormal_of_open hK⟩
+        ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary hK⟩
     exact isComponentIn_map_of_injective ι hι h0 hY.symm
   have hL32' : IsL32 (K.map ι) :=
     IsPSL.of_mulEquiv (K.equivMapOfInjective ι hι) hL32

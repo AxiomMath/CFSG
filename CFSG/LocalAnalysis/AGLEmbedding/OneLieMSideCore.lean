@@ -20,7 +20,7 @@ theorem pCore_le_centralizer_component {Y : Type} [Group Y] [Finite Y] (p : ℕ)
   have : Group.IsNilpotent (CFSG.pCore p Y) :=
     (CFSG.pCore_isPGroup (p := p) (G := Y)).isNilpotent
   have h := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal L
-    (CFSG.pCore p Y) hL (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    (CFSG.pCore p Y) hL (IsSubnormal.of_mathlib
       (CFSG.pCore_normal (p := p) (G := Y)).isSubnormal)
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h
   exact h
@@ -97,12 +97,5 @@ theorem stmtOneLieCore_of (hC3 : StmtOneLieCompThree)
         rw [← barM_preimage (CFSG.pCore p (↥M ⧸ CFSG.pCore 2 ↥M))]
         exact Subgroup.map_mono (Subgroup.subgroupOf_mono _ inf_le_left)
       exact Or.inl (hle.trans (pCore_le_centralizer_pCore hsp))
-
-theorem d1OneLieMSideCore_of_stmts (hC3 : StmtOneLieCompThree) (hB3 : StmtOneLieBlocksThree)
-    (hMD : StmtOneLieMData) (hK : KFactOneLie) (hT : KFactOneLieTorus) (h84 : Asc81bEightFour)
-    (h85 : Asc81bEightFive) (h86 : Asc81bEightSix) (hD2 : D1NoXBlock) (hBT : StmtBlockThree)
-    (hLB : StmtLemmaBRelCyc) (hα : KFactThreeOrFiveDvd) (hβ : KFactOutElemRankOdd) :
-    D1OneLieMSideCore :=
-  stmtOneLieCore_of hC3 hB3 hMD hK hT h84 h85 h86 hD2 hBT hLB hα hβ
 
 end CFSG.AGLEmbedding

@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.IVK.Lifted.DSDGroup
 public import CFSG.GH74.GLS.IVK.Lifted.Quat44
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue1
 public import CFSG.GH74.Uniqueness.SU.SU1BgNormalEp2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -40,7 +45,7 @@ theorem dsd_cent_eq {A : Subgroup M} (hM2 : IsPGroup 2 M) (hA : IsCyclic ↥A) {
         have := pow_orderOf_eq_one a
         rw [hk] at this
         simpa [pow_two] using this
-      exact hcon.2 (B.cyclic_invol_unique hA ha (A.mul_mem hu hu) ha2 huu2 hcon.1 huu1)
+      exact hcon.2 (cyc_inv_unique hA ha (A.mul_mem hu hu) ha2 huu2 hcon.1 huu1)
   · have ha₄o : orderOf (a ^ (2 ^ (k - 2))) = 4 := by
       rw [orderOf_pow_of_dvd (by positivity) (by rw [hk]; exact pow_dvd_pow 2 (by omega)), hk]
       have : (2 : ℕ) ^ k = 4 * 2 ^ (k - 2) := by
@@ -148,32 +153,6 @@ end Abstract
 
 section Four
 
-theorem isFourSubgroup_map {X Y : Type} [Group X] [Group Y] (f : X →* Y) (hf : Function.Injective f)
-    {E : Subgroup X} (hE : IsElementaryAbelian 2 ↥E) (hc : Nat.card ↥E = 2 ^ 2) :
-    IVK.IsFourSubgroup (E.map f) := by
-  refine ⟨?_, ?_⟩
-  · have hcomm : ∀ a b : ↥E, a * b = b * a := fun a b =>
-      hE.toIsMulCommutative.is_comm.comm a b
-    have hexp : ∀ a : ↥E, a ^ 2 = 1 :=
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.1 (IsElementaryAbelian.exponent_dvd_p 2 ↥E)
-    refine
-      { toIsMulCommutative := ⟨⟨fun a b => ?_⟩⟩
-        exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 (fun a => ?_) }
-    · obtain ⟨a', ha', ha''⟩ := Subgroup.mem_map.1 a.2
-      obtain ⟨b', hb', hb''⟩ := Subgroup.mem_map.1 b.2
-      apply Subtype.ext
-      show (a : Y) * b = b * a
-      rw [← ha'', ← hb'', ← map_mul, ← map_mul]
-      exact congrArg f (congrArg Subtype.val (hcomm ⟨a', ha'⟩ ⟨b', hb'⟩))
-    · obtain ⟨a', ha', ha''⟩ := Subgroup.mem_map.1 a.2
-      apply Subtype.ext
-      show (a : Y) ^ 2 = 1
-      rw [← ha'', ← map_pow]
-      have h2 : a' ^ 2 = 1 := by simpa using congrArg Subtype.val (hexp ⟨a', ha'⟩)
-      rw [h2, map_one]
-  · rw [Nat.card_congr (E.equivMapOfInjective f hf).toEquiv.symm, hc]
-    norm_num
-
 end Four
 
 section Main
@@ -198,12 +177,12 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
   have hRS : (S ⊓ K) ⊔ (S ⊓ cSec K) ≤ S := sup_le inf_le_left inf_le_left
   have hRn : ∀ s ∈ S, ∀ r ∈ (S ⊓ K) ⊔ (S ⊓ cSec K), s * r * s⁻¹ ∈ (S ⊓ K) ⊔ (S ⊓ cSec K) := by
     intro s hs r hr
-    obtain ⟨p, hp, q, hq, rfl⟩ := M.mem_sup_of_commute hcomm hr
+    obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hr
     have e : s * (p * q) * s⁻¹ = (s * p * s⁻¹) * (s * q * s⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (h.P_norm hs hp)) (mem_sup_right (h.Q_norm hs hq))
+    exact mul_mem (Subgroup.mem_sup_left (h.P_norm hs hp)) (Subgroup.mem_sup_right (h.Q_norm hs hq))
   obtain ⟨q, hqQ, hqz'⟩ :=
-    IsConcreteLE.exists_of_lt (lt_of_le_of_ne (zpowers_le.2 hzQ) (Ne.symm hQne))
+    exists_mem_notMem_of_lt (lt_of_le_of_ne (zpowers_le.2 hzQ) (Ne.symm hQne))
   have hq1 : q ≠ 1 := fun h1 => hqz' (h1 ▸ one_mem _)
   have hqz : q ≠ z := fun h1 => hqz' (h1 ▸ mem_zpowers z)
   have hqS : q ∈ S := hqQ.1
@@ -222,8 +201,8 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
       omega
     rw [this]
     exact Nat.mul_div_cancel _ (by positivity)
-  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hto
-  have ht1 : t ≠ 1 := ne_one_of_orderOf_eq_two hto
+  have ht2 : t * t = 1 := mul_self_of_orderOf_eq_two hto
+  have ht1 : t ≠ 1 := fendel_ne_one hto
   have htQ : t ∈ S ⊓ cSec K := (S ⊓ cSec K).pow_mem hqQ _
   have hex : ∃ v ∈ (S ⊓ K) ⊔ (S ⊓ cSec K), v * v = 1 ∧ v ≠ 1 ∧ v ≠ z := by
     by_cases htz : t = z
@@ -251,8 +230,8 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
         rw [← pow_two, orderOf_pow_of_dvd (by norm_num) (by rw [hu₁o]; norm_num), hu₁o]
       have hu₁sq : u₁ * u₁ = z := by
         have hmem : u₁ * u₁ ∈ S ⊓ K := (S ⊓ K).mul_mem hu₁P hu₁P
-        rcases h.P_inv hII hmem (mul_self_eq_one_of_orderOf_eq_two hu₁sqo) with h1 | h1
-        · exact absurd h1 (ne_one_of_orderOf_eq_two hu₁sqo)
+        rcases h.P_inv hII hmem (mul_self_of_orderOf_eq_two hu₁sqo) with h1 | h1
+        · exact absurd h1 (fendel_ne_one hu₁sqo)
         · exact h1
       have hq₄notP : q₄ ∉ S ⊓ K := by
         intro hq₄P
@@ -262,7 +241,7 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
         · rw [h1, hz2] at hq₄sq
           exact hz1 hq₄sq.symm
       have hcom := hcomm u₁ hu₁P q₄ hq₄Q
-      refine ⟨u₁ * q₄, mul_mem (mem_sup_left hu₁P) (mem_sup_right hq₄Q), ?_, ?_, ?_⟩
+      refine ⟨u₁ * q₄, mul_mem (Subgroup.mem_sup_left hu₁P) (Subgroup.mem_sup_right hq₄Q), ?_, ?_, ?_⟩
       · calc (u₁ * q₄) * (u₁ * q₄) = u₁ * (q₄ * u₁) * q₄ := by group
           _ = u₁ * (u₁ * q₄) * q₄ := by rw [← hcom]
           _ = (u₁ * u₁) * (q₄ * q₄) := by group
@@ -281,9 +260,9 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
           simpa using this
         rw [this]
         exact (S ⊓ K).mul_mem ((S ⊓ K).inv_mem hu₁P) hzP
-    · exact ⟨t, mem_sup_right htQ, ht2, ht1, htz⟩
+    · exact ⟨t, Subgroup.mem_sup_right htQ, ht2, ht1, htz⟩
   obtain ⟨v, hvR, hv2, hv1, hvz⟩ := hex
-  have hzR : z ∈ (S ⊓ K) ⊔ (S ⊓ cSec K) := mem_sup_left hzP
+  have hzR : z ∈ (S ⊓ K) ⊔ (S ⊓ cSec K) := Subgroup.mem_sup_left hzP
   have hrankR : 2 ≤ CFSG.Open.pRank 2 ((S ⊓ K) ⊔ (S ⊓ cSec K)) :=
     two_le_pRank_of_pair hz2 hv2 (h.z_cent (hRS hvR)) hz1 hv1 (Ne.symm hvz) hzR hvR
   have hrank : 2 ≤ pRank 2 ↥(((S ⊓ K) ⊔ (S ⊓ cSec K)).subgroupOf S) := by
@@ -296,7 +275,7 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
     exact hRn (g : G) g.2 (n : G) hn
   rcases CFSG.GH74.Uniqueness.SU.SU1.b_normal_Ep2 2 Nat.prime_two ↥S hS2 _ hnormal hrank with
     ⟨E, hEn, hER, hEel, hE4⟩ | ⟨-, hD | hSD⟩
-  · refine ⟨E.map S.subtype, ?_, isFourSubgroup_map S.subtype S.subtype_injective hEel hE4, ?_⟩
+  · refine ⟨E.map S.subtype, ?_, Stage2.Bender.Thm2.isFour_map_of_inj S.subtype S.subtype_injective hEel hE4, ?_⟩
     · intro x hx
       obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hx
       exact Subgroup.mem_subgroupOf.1 (hER he)
@@ -305,7 +284,7 @@ theorem rnormal4 (hII : II4_4_4_center) : Rnormal4 := by
       exact Subgroup.mem_map.2 ⟨⟨s, hs⟩ * e * ⟨s, hs⟩⁻¹, hEn.conj_mem e he ⟨s, hs⟩, rfl⟩
   all_goals
     exfalso
-    have hqR : q ∈ (S ⊓ K) ⊔ (S ⊓ cSec K) := mem_sup_right hqQ
+    have hqR : q ∈ (S ⊓ K) ⊔ (S ⊓ cSec K) := Subgroup.mem_sup_right hqQ
     have hfinal : DSDData ↥((S ⊓ K) ⊔ (S ⊓ cSec K)) → False := by
       intro hD
       refine no_dsd_central_prod (M := ↥((S ⊓ K) ⊔ (S ⊓ cSec K))) (hS2.to_le hRS) hD

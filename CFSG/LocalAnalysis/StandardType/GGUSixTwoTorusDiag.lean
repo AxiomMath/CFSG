@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeF4TorusDiag
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoF4Transport
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem isDiag_of_conj_torusSU_eq_smul {K : Type} [Field K] [Finite K] (hK : Nat
     intro d' hd'
     let d : GL (Fin 6) K := Matrix.GeneralLinearGroup.map (e.symm : F4 →+* K) d'
     obtain ⟨c, hc⟩ := hw d ((mem_torusSU_map_iff e.symm d').mp hd')
-    have hmapd : Matrix.GeneralLinearGroup.map (e : K →+* F4) d = d' := glMap_glMap_symm e d'
+    have hmapd : Matrix.GeneralLinearGroup.map (e : K →+* F4) d = d' := gl_map_symm_map e d'
     refine ⟨e c, ?_⟩
     have hGL : (w' * d' * w'⁻¹ : GL (Fin 6) F4) =
         Matrix.GeneralLinearGroup.map (e : K →+* F4) (w * d * w⁻¹) := by

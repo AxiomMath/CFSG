@@ -26,7 +26,7 @@ theorem rankLE1_projectiveSL_three_gf8 : RankLE1 3 (projectiveSL 3 (GaloisField 
       (MulAut.conj : projectiveSL 3 (GaloisField 2 3) →*
         MulAut (projectiveSL 3 (GaloisField 2 3))) :=
     CFSG.RankThree.RegularUnipotent.conj_injective_projectiveSL (by norm_num)
-  have hBc := CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map
+  have hBc := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map
     (MulAut.conj : projectiveSL 3 (GaloisField 2 3) →*
       MulAut (projectiveSL 3 (GaloisField 2 3))) hB
   have hle : B.map (MulAut.conj : projectiveSL 3 (GaloisField 2 3) →*

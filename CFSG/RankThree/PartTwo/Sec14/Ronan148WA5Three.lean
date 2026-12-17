@@ -12,6 +12,9 @@ import CFSG.RankThree.PartTwo.Sec4.Ronan148VL37
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
 public import CFSG.Sporadic.ON
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,13 +25,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_singleton_eq_of_zpowers_eq' {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure, h,
-    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 section Certificates
 
@@ -152,7 +148,7 @@ theorem not_case148Three_of_a5
   obtain ⟨c₁, d₁, L₁, hc₁Ω, hL₁, hL₁J, hd₁A, hd₁1, hd₁c, hform, htype⟩ := h3
   have hdd : Subgroup.zpowers d = Subgroup.zpowers d₁ :=
     zpowers_eq_of_isLBConfig_of_theta h134 h48 hS hB hc hc₁Ω hL₁ hL₁J hd₁A hd₁1 hd₁c
-  rw [← centralizer_singleton_eq_of_zpowers_eq' hdd] at hform
+  rw [← centralizer_singleton_eq_of_zpowers_eq hdd] at hform
   have hkey : NoNormal3 ↥Zα → ∀ v ∈ Zα, dα * v = v * dα := by
     intro hNN
     set X₁ := deltaZero A (lB A) (centPre148 A Y J) with hX₁
@@ -214,12 +210,12 @@ theorem not_case148Three_of_a5
       exact congrArg Subtype.val hxc
     have hJNZ : img148 A Y J ≤ Subgroup.normalizer (Zα : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
       intro u hu
-      refine Item148HJ.mem_normalizer_of_conj_mem fun v hv => ?_
+      refine mem_normalizer_of_forall fun v hv => ?_
       have h1 := Subgroup.mem_centralizer_iff.mp (hZC hv) u hu
       rw [h1]
       simpa using hv
     have hcardX : Nat.card Xα = 60 * Nat.card Zα := by
-      have key := Ronan148V.card_sup_mul_card_inf hJNZ
+      have key := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hJNZ
       rw [← hXeq, hJZ1, Subgroup.card_bot, mul_one, h60] at key
       exact key
     have h6X : 3 ^ 6 ∣ Nat.card Xα := by
@@ -271,7 +267,7 @@ theorem not_case148Three_of_a5
     rw [← Nat.card_congr e.toEquiv]
     obtain ⟨hc3, ⟨χ⟩⟩ := hON
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center _), hc3,
-      Nat.card_congr χ.toEquiv, CFSG.Sporadic.ON.card_ON]
+      Nat.card_congr χ.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
     norm_num
   ·
     have hNN := noNormal3_congr e (noNormal3_of_isCentralProductA6Covers hcp)
@@ -305,7 +301,7 @@ theorem not_case148Three_of_a5
     have hNN := noNormal3_congr f noNormal3_alternatingGroup_seven
     have hZc : Subgroup.center ↥Zα = ⊥ := by
       have hmap := Subgroup.map_center_eq f
-      rw [center_alternatingGroup_seven_eq_bot, Subgroup.map_bot] at hmap
+      rw [center_alt7, Subgroup.map_bot] at hmap
       exact hmap.symm
     exact hnine (noNine_congr f noNine_alternatingGroup_seven) hZc (hkey hNN)
   ·

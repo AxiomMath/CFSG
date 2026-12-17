@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.OddTranspBasic
 public import CFSG.Timmesfeld.Bridge.Asc72Central
 public import CFSG.Timmesfeld.Bridge.Asc72NoPolar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -129,7 +130,7 @@ theorem pCore_le_commutator_of_isBenderGroup [Finite G] (hS : Setup G D)
     have e₁ : ((G ⧸ N) ⧸ O) ⧸ E ≃* (G ⧸ N) ⧸ Rb :=
       QuotientGroup.quotientQuotientEquivQuotient O Rb hOR
     have e₂ : (G ⧸ N) ⧸ Rb ≃* G ⧸ R := QuotientGroup.quotientQuotientEquivQuotient N R hNR
-    exact isBenderGroup_of_mulEquiv (e₁.trans e₂) hB
+    exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (e₁.trans e₂) hB
   have hφ1 : ∀ d ∈ D, (ψ.comp π) d ≠ 1 := by
     intro d hd h1
     apply hDR d hd
@@ -153,7 +154,7 @@ theorem pCore_le_commutator_of_isBenderGroup [Finite G] (hS : Setup G D)
   have hqE : ψ (π q) ∈ E := ⟨π q, hqRb, rfl⟩
   rw [hinf, Subgroup.mem_bot, hψdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hqE
   have hQb : IsPGroup 2 (Q.map π) := CFSG.pCore_isPGroup.map π
-  have h1 : π q = 1 := eq_one_of_isPGroup_of_odd hQb ⟨q, hq, rfl⟩ (hOodd _ hqE)
+  have h1 : π q = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hQb ⟨q, hq, rfl⟩ (hOodd _ hqE)
   exact (QuotientGroup.eq_one_iff q).mp h1
 
 theorem noPerfectCentralExt_of_isBenderGroup [Finite G] (hS : Setup G D)
@@ -202,7 +203,7 @@ theorem noPerfectCentralExt_of_isBenderGroup_quotient [Finite G] (hS : Setup G D
   have hE2 : IsPGroup 2 E := CFSG.pCore_isPGroup.map π
   have hEn : E.Normal := Subgroup.normal_of_le_center hEc
   have hB' : CFSG.BenderSuzuki.IsBenderGroup ((G ⧸ N) ⧸ E) :=
-    isBenderGroup_of_mulEquiv (QuotientGroup.quotientQuotientEquivQuotient N Q hNQ) hB
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientQuotientEquivQuotient N Q hNQ) hB
   have hφ1 : ∀ d ∈ D, π d ≠ 1 := fun d hd h1 =>
     hDQ d hd (hNQ ((QuotientGroup.eq_one_iff d).mp h1))
   have hS' := hS.map π hπs hφ1

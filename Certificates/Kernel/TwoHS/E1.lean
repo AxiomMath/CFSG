@@ -46,11 +46,6 @@ theorem e1pTI : Nat.beq (wfC L tWord.reverse idK) E1TI = true := by quickRfl
 theorem e1pG : Nat.beq (wfC L gamma1Word idK) E1G = true := by quickRfl
 theorem e1pGI : Nat.beq (wfC L gamma1Word.reverse idK) E1GI = true := by quickRfl
 
-theorem e1WK {wd : List Nat} {v : Nat} (h : Nat.beq (wfC L wd idK) v = true) : WK wd = v := by
-  have e := Nat.eq_of_beq_eq_true h
-  rw [← wfoldK_eq_C] at e
-  exact e
-
 @[expose] noncomputable def BKV (j : Nat) : Nat := [E1B0, E1B1, E1B2].getD j idK
 
 @[expose] noncomputable def BKIV (j : Nat) : Nat := [E1BI0, E1BI1, E1BI2].getD j idK
@@ -58,9 +53,9 @@ theorem e1WK {wd : List Nat} {v : Nat} (h : Nat.beq (wfC L wd idK) v = true) : W
 theorem BK_V : BK = BKV := by
   funext j
   match j with
-  | 0 => exact e1WK (wd := betaWords.getD 0 []) (v := E1B0) e1pB0
-  | 1 => exact e1WK (wd := betaWords.getD 1 []) (v := E1B1) e1pB1
-  | 2 => exact e1WK (wd := betaWords.getD 2 []) (v := E1B2) e1pB2
+  | 0 => exact sigWK (wd := betaWords.getD 0 []) (v := E1B0) e1pB0
+  | 1 => exact sigWK (wd := betaWords.getD 1 []) (v := E1B1) e1pB1
+  | 2 => exact sigWK (wd := betaWords.getD 2 []) (v := E1B2) e1pB2
   | j + 3 =>
     unfold BK BKV
     rw [List.getD_eq_default _ _ (by simp [betaWords]), List.getD_eq_default _ _ (by simp)]
@@ -69,17 +64,17 @@ theorem BK_V : BK = BKV := by
 theorem BKI_V : BKI = BKIV := by
   funext j
   match j with
-  | 0 => exact e1WK (wd := (betaWords.getD 0 []).reverse) (v := E1BI0) e1pBI0
-  | 1 => exact e1WK (wd := (betaWords.getD 1 []).reverse) (v := E1BI1) e1pBI1
-  | 2 => exact e1WK (wd := (betaWords.getD 2 []).reverse) (v := E1BI2) e1pBI2
+  | 0 => exact sigWK (wd := (betaWords.getD 0 []).reverse) (v := E1BI0) e1pBI0
+  | 1 => exact sigWK (wd := (betaWords.getD 1 []).reverse) (v := E1BI1) e1pBI1
+  | 2 => exact sigWK (wd := (betaWords.getD 2 []).reverse) (v := E1BI2) e1pBI2
   | j + 3 =>
     unfold BKI BKIV WKI
     rw [List.getD_eq_default _ _ (by simp [betaWords]), List.getD_eq_default _ _ (by simp)]
     rfl
 
-theorem TK_V : TK = E1T := e1WK (wd := tWord) (v := E1T) e1pT
+theorem TK_V : TK = E1T := sigWK (wd := tWord) (v := E1T) e1pT
 
-theorem TKI_V : TKI = E1TI := e1WK (wd := tWord.reverse) (v := E1TI) e1pTI
+theorem TKI_V : TKI = E1TI := sigWK (wd := tWord.reverse) (v := E1TI) e1pTI
 
 @[expose] noncomputable def KPV (c : List Nat) : Nat :=
   pc (pc (pc (pw (BKV 0) (c.getD 0 0)) (pw (BKV 1) (c.getD 1 0))) (pw E1T (c.getD 2 0 / 2)))
@@ -150,9 +145,9 @@ theorem e1_pt : ((List.range 4).all fun a => (List.range 4).all fun b => (List.r
 
 theorem realK_g1 (j : Nat) : realK gamma1Word 0 gamma1Data j = realKV E1G E1GI 0 gamma1Data j := by
   unfold realK realKV
-  rw [SBK_V, KP_V, e1WK e1pG]
+  rw [SBK_V, KP_V, sigWK e1pG]
   unfold WKI
-  rw [e1WK e1pGI]
+  rw [sigWK e1pGI]
 
 theorem real_g1_0 : realK gamma1Word 0 gamma1Data 0 = true := by
   rewrite [realK_g1]

@@ -13,10 +13,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank Subgroup
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.RankThree.PartOne (Sec6EightMultipliers TauCetiCatalogBridge)
 
-theorem isKGroup_of_section {L M : Type} [Group L] [Group M] (hL : CFSG.IsKGroup L)
-    (H : Subgroup L) (π : H →* M) (hπ : Function.Surjective π) : CFSG.IsKGroup M :=
-  (hL.subgroup H).of_surjective π hπ
-
 theorem sec68_full {Y : Type} [Group Y] [Finite Y] (h68 : Sec6EightMultipliers)
     (hbridge : TauCetiCatalogBridge) (hYK : CFSG.IsKGroup Y) (hq : CFSG.IsQuasisimple Y)
     (he : CFSG.Assembly.evenRank Y ≤ 3) {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ3 : 3 < ℓ)
@@ -36,7 +32,7 @@ theorem sec68_full {Y : Type} [Group Y] [Finite Y] (h68 : Sec6EightMultipliers)
     exact he
   obtain ⟨h5, hc5, n, hn, hmodel⟩ := h68 Y he' ⊤ ℓ hℓ hℓ3 hqt hcat hpZ
   refine ⟨h5, hcard ▸ hc5, n, hn, ?_⟩
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
     (QuotientGroup.congr _ _ (Subgroup.topEquiv : (⊤ : Subgroup Y) ≃* Y)
       (Subgroup.map_center_eq (Subgroup.topEquiv : (⊤ : Subgroup Y) ≃* Y))) hmodel
 

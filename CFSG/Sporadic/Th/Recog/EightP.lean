@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Th.Recog.Swap
 public import CFSG.Sporadic.Th.Recog.EightDim
 public import CFSG.GroupTheory.TwoElementSquare
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -224,7 +227,7 @@ theorem formB_pairVec_shared_eq_one (S : ThSetting G) (e : S.toSetting.Qt ≃ₗ
   rw [hα]
   by_contra hne
   have hzeroα : formB S e (pairVec 0 1) (pairVec 1 2) = 0 := by
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one
       (formB S e (pairVec 0 1) (pairVec 1 2)) with h | h
     · exact h
     · exact absurd h hne
@@ -350,7 +353,7 @@ theorem thetaK_generator_mem_fixingSubgroup (S : ThSetting G)
     rw [mem_fixingSubgroup]
     intro j hj
     by_contra hne
-    exact hj (hsuppΩ (Equiv.Perm.mem_support.mpr hne))
+    exact hj (hsuppΩ (Equiv.Perm.mem_supportFinset_iff.mpr hne))
 
 theorem thetaK_range_le_fixingSubgroup (S : ThSetting G)
     (e : S.toSetting.Qt ≃ₗ[ZMod 2] V8)
@@ -490,7 +493,7 @@ theorem exists_lift_orderOf_eq_five (S : ThSetting G)
   have hcop : Nat.Coprime 2 (Nat.card P) := by
     rw [show Nat.card P = orderOf σ from Nat.card_zpowers σ, hσ]
     norm_num
-  obtain ⟨sec, hsec⟩ := CFSG.Wielandt.exists_monoidHom_rightInverse_of_surjective_isPGroup_ker
+  obtain ⟨sec, hsec⟩ := exists_monoidHom_rightInverse_of_surjective_isPGroup_ker
     φ hφsurj hker hcop
   let p : P := ⟨σ, Subgroup.mem_zpowers σ⟩
   let xE : E := sec p
@@ -910,50 +913,50 @@ theorem five_cycle_data (σ : alternatingGroup (Fin 9)) (hσ : orderOf σ = 5) :
     rw [Subgroup.orderOf_coe]
     exact hσ
   have hcyc : (σ : Equiv.Perm (Fin 9)).IsCycle := isCycle_of_orderOf_eq_five hσperm
-  have hcard : (σ : Equiv.Perm (Fin 9)).support.card = 5 := by
+  have hcard : (σ : Equiv.Perm (Fin 9)).supportFinset.card = 5 := by
     rw [← Equiv.Perm.IsCycle.orderOf hcyc, hσperm]
   obtain ⟨a, ha⟩ := Finset.card_pos.mp (by rw [hcard]; norm_num)
   let b : Fin 9 := (σ : Equiv.Perm (Fin 9)) a
   let c : Fin 9 := (σ : Equiv.Perm (Fin 9)) b
   have hab : a ≠ b := by
     intro h
-    exact (Equiv.Perm.mem_support.mp ha) (by simpa [b] using h.symm)
-  have hb_supp : b ∈ (σ : Equiv.Perm (Fin 9)).support := by
-    have h := (Equiv.Perm.zpow_apply_mem_support (f := (σ : Equiv.Perm (Fin 9)))
+    exact (Equiv.Perm.mem_supportFinset_iff.mp ha) (by simpa [b] using h.symm)
+  have hb_supp : b ∈ (σ : Equiv.Perm (Fin 9)).supportFinset := by
+    have h := (Equiv.Perm.zpow_apply_mem_supportFinset (f := (σ : Equiv.Perm (Fin 9)))
       (n := 1) (x := a)).mpr ha
     simpa [b] using h
   have hbc : b ≠ c := by
     intro h
     have hb : (σ : Equiv.Perm (Fin 9)) b = b := by
       simpa [c] using h.symm
-    exact (Equiv.Perm.mem_support.mp hb_supp) hb
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hb_supp) hb
   have hcycOn : (σ : Equiv.Perm (Fin 9)).IsCycleOn
-      ((σ : Equiv.Perm (Fin 9)).support : Finset (Fin 9)) := by
-    simpa [Equiv.Perm.support] using hcyc.isCycleOn
+      ((σ : Equiv.Perm (Fin 9)).supportFinset : Finset (Fin 9)) := by
+    simpa [Equiv.Perm.coe_supportFinset_eq_support] using hcyc.isCycleOn
   have hac : a ≠ c := by
     intro h
     have h2 : ((σ : Equiv.Perm (Fin 9)) ^ 2) a = a := by
       rw [pow_two]
       exact h.symm
-    have hdvd : ((σ : Equiv.Perm (Fin 9)).support.card : ℤ) ∣ 2 :=
+    have hdvd : ((σ : Equiv.Perm (Fin 9)).supportFinset.card : ℤ) ∣ 2 :=
       (hcycOn.zpow_apply_eq ha (n := 2)).mp h2
     rw [hcard] at hdvd
     norm_num at hdvd
-  have hlt : (σ : Equiv.Perm (Fin 9)).support.card < (Finset.univ : Finset (Fin 9)).card := by
+  have hlt : (σ : Equiv.Perm (Fin 9)).supportFinset.card < (Finset.univ : Finset (Fin 9)).card := by
     rw [hcard, Finset.card_univ, Fintype.card_fin]
     norm_num
   obtain ⟨p, -, hp_not⟩ :=
-    Finset.exists_mem_notMem_of_card_lt_card (s := (σ : Equiv.Perm (Fin 9)).support)
+    Finset.exists_mem_notMem_of_card_lt_card (s := (σ : Equiv.Perm (Fin 9)).supportFinset)
       (t := (Finset.univ : Finset (Fin 9))) hlt
   have hp : (σ : Equiv.Perm (Fin 9)) p = p := by
     by_contra h
-    exact hp_not (Equiv.Perm.mem_support.mpr h)
+    exact hp_not (Equiv.Perm.mem_supportFinset_iff.mpr h)
   refine ⟨a, b, c, p, hab, hbc, hac, rfl, rfl, hp, ?_, ?_, ?_⟩
   · intro h; exact hp_not (h ▸ ha)
   · intro h; exact hp_not (h ▸ hb_supp)
   · intro h
-    have hc_supp : c ∈ (σ : Equiv.Perm (Fin 9)).support := by
-      have h := (Equiv.Perm.zpow_apply_mem_support (f := (σ : Equiv.Perm (Fin 9)))
+    have hc_supp : c ∈ (σ : Equiv.Perm (Fin 9)).supportFinset := by
+      have h := (Equiv.Perm.zpow_apply_mem_supportFinset (f := (σ : Equiv.Perm (Fin 9)))
         (n := 1) (x := b)).mpr hb_supp
       simpa [c] using h
     exact hp_not (h ▸ hc_supp)
@@ -1183,7 +1186,7 @@ theorem not_rho8p (S : ThSetting G) (e : S.toSetting.Qt ≃ₗ[ZMod 2] V8)
     norm_num at hzord
   have hk_not : k ∉ Subgroup.zpowers S.z := by
     intro h
-    rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self hzsq).mp h with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hzsq).mp h with h1 | h1
     · exact hk1 h1
     · exact hkz h1
   have hh0_1 : S.h₀ ≠ 1 := by
@@ -1193,7 +1196,7 @@ theorem not_rho8p (S : ThSetting G) (e : S.toSetting.Qt ≃ₗ[ZMod 2] V8)
     norm_num at hord
   have hh0_not : S.h₀ ∉ Subgroup.zpowers S.z := by
     intro h
-    rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self hzsq).mp h with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hzsq).mp h with h1 | h1
     · exact hh0_1 h1
     · exact S.h₀_ne_z h1
   have hO2h0 : twoCore (K S S.h₀) = K S S.h₀ ⊓ S.Q :=

@@ -51,3 +51,54 @@ end S35
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Ch
+open scoped commutatorElement
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem comm_mem_Zv_nbr (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false)
+    (hl : l ∈ nbrs δ) {a z : G} (ha : a ∈ stab δ ⊓ stab l) (hz : z ∈ Zv l) :
+    a * z * a⁻¹ * z⁻¹ ∈ Zv δ := by
+  have h1 := Subgroup.commutator_mem_commutator (Subgroup.mem_zpowers a) hz
+  rw [Subgroup.commutator_comm] at h1
+  have h2 := S34.aon_edge hS.glob hδ hl (g := a) ⟨ha.2, ha.1⟩
+  have h3 : ⁅Zv l, Subgroup.zpowers a⁆ ≤ Zv δ := by
+    by_cases hq : a ∈ Qv l
+    · rw [h2.1 hq]; exact bot_le
+    · rw [h2.2 hq]
+  have h4 := h3 h1
+  rwa [commutatorElement_def] at h4
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Ch
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Lp
+open scoped commutatorElement
+open CosetGeom
+open F53
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem central_comm (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) {z y : G}
+    (hz : z ∈ Zv δ) (hy : y ∈ stab δ) : y * z = z * y := by
+  have := (Subgroup.mem_inf.mp (S34.Glob.central hS.glob δ hδ hz)).2
+  exact Subgroup.mem_centralizer_iff.mp this y hy
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Lp
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.C1
+open CosetGeom
+open F53
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem centerOf_stab_eq_bot (hS : Sit H M S) {l : Geo H M} (hl : vtype l = true) :
+    centerOf (stab l) = ⊥ := by
+  obtain ⟨e, he⟩ := exists_adj l
+  have hv := Kleidman.F204.vtype_nbr_false hl (show e ∈ nbrs l from he)
+  exact centerOf_eq_bot_of_Zv_central hS.glob.amalg (show l ∈ nbrs e from he.symm)
+    (hS.glob.central e hv)
+
+end CFSG.Quasithin.F53.Stellmacher.S35.C1

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue79
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,14 +19,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec7.Leaf
 section OutArg
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem innOf_normal' (Q : Type) [Group Q] : (innOf Q).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨g, rfl⟩ α
-  refine ⟨α g, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
 
 noncomputable def phiHom' (K : Subgroup G) : ↥(normalizer (K : Set G)) →* MulAut (Hat K) where
   toFun c := phi K c c.2
@@ -38,7 +34,7 @@ theorem inducesInner_of_mul_odd {K : Subgroup G} {y j o : G} (hy : y ∈ normali
     (hj : j ∈ normalizer (K : Set G)) (ho : o ∈ normalizer (K : Set G)) (hyjo : y = j * o)
     (hy2 : ∃ m : ℕ, orderOf y = 2 ^ m) (hodd : Odd (orderOf o)) (hjin : InducesInner j K) :
     InducesInner y K := by
-  have : (innOf (Hat K)).Normal := innOf_normal' _
+  have : (innOf (Hat K)).Normal := IVK.Lifted.innOf_normal _
   let π : MulAut (Hat K) →* MulAut (Hat K) ⧸ innOf (Hat K) := QuotientGroup.mk' (innOf (Hat K))
   let ρ : ↥(normalizer (K : Set G)) →* MulAut (Hat K) ⧸ innOf (Hat K) := π.comp (phiHom' K)
   let Y : ↥(normalizer (K : Set G)) := ⟨y, hy⟩
@@ -77,23 +73,12 @@ section Cfg
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {t u : G} {q : ℕ}
 
-omit [Finite G] in
-theorem mem_of_sq_mem_of_odd {H : Subgroup G} {o : G} (hsq : o * o ∈ H) (hodd : Odd (orderOf o)) :
-    o ∈ H := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : o ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one o
-  have h2 : (o * o) ^ (k + 1) = o := by
-    calc (o * o) ^ (k + 1) = o ^ (2 * k + 2) := by rw [← pow_two, ← pow_mul]; ring_nf
-      _ = o ^ (2 * k + 1) * o := by rw [pow_succ]
-      _ = o := by rw [h1, one_mul]
-  rw [← h2]; exact H.pow_mem hsq _
-
 theorem norm_of_odd (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) {o : G}
     (hoC : o ∈ centralizer ({z} : Set G)) (hodd : Odd (orderOf o)) :
     o ∈ normalizer (K₁ : Set G) := by
   rcases (h.m4 hII).perm o hoC with ⟨h1, -⟩ | ⟨h1, h2⟩
   · exact M.cj_eq_iff_normalizer.1 h1
-  · refine mem_of_sq_mem_of_odd ?_ hodd
+  · refine mem_of_mul_self_mem_of_odd ?_ hodd
     apply M.cj_eq_iff_normalizer.1
     rw [← M.cj_cj, h1, h2]
 
@@ -106,18 +91,9 @@ theorem mem_Pz_of_inducesInner (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ 
   have hX : x ∈ XK z K₁ := by
     have e : x = (x * k⁻¹) * k := by group
     rw [e]
-    exact mul_mem (mem_sup_right ⟨hc, hcC⟩) (mem_sup_left hk)
+    exact mul_mem (Subgroup.mem_sup_right ⟨hc, hcC⟩) (Subgroup.mem_sup_left hk)
   have := h.inf_XK_le hII (Or.inl rfl) x hxS hX
   rwa [h.PQ_eq hII hc73 (Or.inl rfl)] at this
-
-omit [Finite G] in
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  show x ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ _
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
 
 end Cfg
 
@@ -175,7 +151,7 @@ theorem l77_no_conj (hII : II4_4_4_center) (h73 : Lemma7_3) (hA : IG_diag_balanc
       Subgroup.card_map_of_injective D.subtype_injective
     have h4 : Nat.card ↥(zpowers d₀) = 2 := by rw [← hd₀, h3, ← h2, h1]
     rw [Nat.card_zpowers] at h4
-    exact mul_self_eq_one_of_orderOf_eq_two h4
+    exact mul_self_of_orderOf_eq_two h4
   have hzP₁ : z ∈ Pof S K₁ := h.z_mem_P hII (Or.inl rfl)
   have hzP : z ∈ Pz S z := h.z_mem_Pz hII
   have hzS1 : z ∈ S1 S K₁ := h.P₁_le_S1 hzP₁
@@ -234,7 +210,7 @@ theorem l77_no_conj (hII : II4_4_4_center) (h73 : Lemma7_3) (hA : IG_diag_balanc
       have := (Pz S z).mul_mem hmem ((Pz S z).inv_mem hzP)
       simpa using this
   have hconj : IsConj z t₁ := isConj_iff.2 ⟨hh, by rw [← hht]; group⟩
-  have ht₁o : orderOf t₁ = 2 := orderOf_eq_two_of_isConj h.std.std.orderOf_z hconj
+  have ht₁o : orderOf t₁ = 2 := y4aTypes_orderOf h.std.std.orderOf_z hconj
   have ht₁C : t₁ ∈ centralizer ({z} : Set G) := h.S_le_C hII ht₁S
   have ht₁swap : Interchanges t₁ K₁ K₂ := by
     rcases ht₁cases with rfl | rfl
@@ -242,7 +218,7 @@ theorem l77_no_conj (hII : II4_4_4_center) (h73 : Lemma7_3) (hA : IG_diag_balanc
     · rw [hzd₀t]; exact h.t_mul_swap hII hzd₀S1
   have hg : (hh⁻¹)⁻¹ * z * hh⁻¹ = t₁ := by rw [inv_inv]; rw [← hht]; group
   have hy₁K : y₁ ∈ conjugate (K₁ ⊔ K₂) hh⁻¹ := by
-    rw [mem_conjugate_iff', inv_inv]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
     have h1 : hh⁻¹ * y₁ * hh ∈ rigidProduct z := hP.2
     rwa [h.std.std.rigidProduct_eq] at h1
   have hy₁C : y₁ ∈ centralizer ({z} : Set G) := h.S_le_C hII hy₁S
@@ -257,7 +233,7 @@ theorem l77_no_conj (hII : II4_4_4_center) (h73 : Lemma7_3) (hA : IG_diag_balanc
     sup_le (fun x hx => Subgroup.le_normalizer hx) (fun x hx => (h.m4 hII).n₂₁ hx)
   have hjN : j ∈ normalizer (K₁ : Set G) := hKN hjK
   have hoodd : Odd (orderOf o) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (conjugate (K₁ ⊔ K₂) hh⁻¹))
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (conjugate (K₁ ⊔ K₂) hh⁻¹))
       (Subgroup.orderOf_dvd_natCard _ ho)
   have hεC : ε ∈ centralizer ({z} : Set G) := by
     have : zpowers t₁ ≤ centralizer ({z} : Set G) := zpowers_le.2 ht₁C
@@ -269,11 +245,11 @@ theorem l77_no_conj (hII : II4_4_4_center) (h73 : Lemma7_3) (hA : IG_diag_balanc
   have hoN : o ∈ normalizer (K₁ : Set G) := norm_of_odd hII h hoC hoodd
   have hy₁N : y₁ ∈ normalizer (K₁ : Set G) := hy₁S1.2
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hε
-  rcases B.zpow_of_sq_eq_one ht₁sq k with hε1 | hε1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht₁sq k with hε1 | hε1
   ·
     have hε' : ε = 1 := by rw [← hk, hε1]
     rw [hε', one_mul] at hyeq
-    obtain ⟨b, hb, a, ha, hjba⟩ := A.mem_sup_of_le_normalizer
+    obtain ⟨b, hb, a, ha, hjba⟩ := mem_sup_of_normalizer
       (A := K₂) (B := K₁) (fun x hx => (h.m4 hII).n₂₁ hx) (by rw [sup_comm]; exact hjK)
     have hjin : InducesInner j K₁ := by
       refine ⟨a, ha, ?_⟩

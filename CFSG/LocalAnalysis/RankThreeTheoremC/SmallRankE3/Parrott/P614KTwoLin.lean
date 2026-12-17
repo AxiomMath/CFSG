@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 import CFSG.RankThree.PartTwo.KFacts.AutPSL2
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Aut
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -16,7 +18,7 @@ open scoped MatrixGroups
 
 theorem isCyclic_outer_psl2 (F : Type) [Field F] [Finite F] [CharP F 2] :
     IsCyclic (Outer PSL(2, F)) := by
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+  have := fieldAut_isCyclic F
   refine isCyclic_of_surjective ((QuotientGroup.mk' (inner PSL(2, F))).comp
     (CFSG.GorensteinWalter.psl2FieldAut F)) fun a => ?_
   obtain ⟨α, rfl⟩ := QuotientGroup.mk'_surjective (inner PSL(2, F)) a
@@ -46,15 +48,6 @@ theorem mem_zpowers_mul_of_commute {G : Type*} [Group G] {x y : G} (hxy : Commut
   rw [hgx] at hxz
   rw [hgy] at hyz
   exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ hxz k) (Subgroup.pow_mem _ hyz ε)
-
-theorem gcd_three_two_pow_sub_one {m : ℕ} (hm : Odd m) : Nat.gcd 3 (2 ^ m - 1) = 1 := by
-  obtain ⟨j, rfl⟩ := hm
-  have h2 : 2 ^ (2 * j + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hpos : 1 ≤ 2 ^ (2 * j + 1) := Nat.one_le_two_pow
-  generalize 2 ^ (2 * j + 1) = q at h2 hpos ⊢
-  exact Nat.Coprime.gcd_eq_one ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 (by omega))
 
 theorem conjAut_mem_inner {F : Type} [Field F] [Finite F] (h3 : Nat.gcd 3 (Nat.card F - 1) = 1)
     (A : GL (Fin 3) F) : LinearFlag.conjAut 3 F A ∈ inner (LinearFlag.projectiveSL 3 F) := by

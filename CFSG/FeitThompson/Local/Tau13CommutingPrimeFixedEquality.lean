@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Local.TauOneHallFixedCentralizer
 import CFSG.FeitThompson.Local.SigmaPrimeNormalizerOutsideComplement
 import CFSG.FeitThompson.Local.KappaNonemptyNoPrimeInOtherSigma
 import CFSG.FeitThompson.Local.SigmaTauThreePrimesDerivedContainment
+import CFSG.Shared.FeitThompson.Statements.KappaResidualCoreStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 

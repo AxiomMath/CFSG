@@ -77,7 +77,7 @@ theorem bEqualMaxJoinInput_of_inputs (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeyl
   exact hR.ggG0_eq_of_forall_le fun y K hn' =>
     le_join_of_signedCoordPosition (Nb := fun y K => GGNbr p B x D J y K) hp hp2 h4 eta hnoinv
       hL hLpos hjoin h𝒦 hfix hnorm htype (fun y K y₀ K₀ hn' hn₀ => hn'.mem_closure_pair hn₀)
-      (fun y K hn' => GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 hn') hn'
+      (fun y K hn' => ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 hn') hn'
 
 end CFSG.StandardType
 

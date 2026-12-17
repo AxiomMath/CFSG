@@ -3,7 +3,6 @@ module
 public import Certificates.Data.Co3PairSize
 public meta import Certificates.Data.Co3PairSize
 import Certificates.Kernel.Co3Pair.Facts
-import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 

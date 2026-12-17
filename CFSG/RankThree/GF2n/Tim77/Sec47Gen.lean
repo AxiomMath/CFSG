@@ -11,22 +11,12 @@ public section
 
 namespace CFSG.RankThree.GF2n.Tim77
 
-private theorem sec47g_comm {X : Type} [Group X] {Z : Subgroup X}
-    (hZ : CFSG.Open.IsElemAbelian 2 Z) {x y : X} (hx : x ∈ Z) (hy : y ∈ Z) :
-    x * y = y * x :=
-  congrArg Subtype.val (hZ.1.is_comm.comm (⟨x, hx⟩ : ↥Z) ⟨y, hy⟩)
-
-private theorem sec47g_le {X : Type} [Group X] {Z E : Subgroup X}
-    (hZ : CFSG.Open.IsElemAbelian 2 Z) (hEZ : E ≤ Z) : CFSG.Open.IsElemAbelian 2 E :=
-  ⟨⟨⟨fun x y => Subtype.ext (sec47g_comm hZ (hEZ x.2) (hEZ y.2))⟩⟩,
-    fun x hx => hZ.2 x (hEZ hx)⟩
-
-private theorem sec47g_comap {X Y : Type} [Group X] [Group Y] {Z : Subgroup Y} {f : X →* Y}
+public theorem sec47g_comap {X Y : Type} [Group X] [Group Y] {Z : Subgroup Y} {f : X →* Y}
     (hf : Function.Injective f) (hZ : CFSG.Open.IsElemAbelian 2 Z) :
     CFSG.Open.IsElemAbelian 2 (Z.comap f) := by
   refine ⟨⟨⟨fun x y => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
   · simp only [Subgroup.coe_mul, map_mul]
-    exact sec47g_comm hZ (Subgroup.mem_comap.mp x.2) (Subgroup.mem_comap.mp y.2)
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZ (Subgroup.mem_comap.mp x.2) (Subgroup.mem_comap.mp y.2)
   · rw [map_pow, map_one]
     exact hZ.2 _ (Subgroup.mem_comap.mp hx)
 
@@ -160,7 +150,7 @@ theorem sec47_gen_sz {L : Type}
   have hE4 : Nat.card (F.map Zs.subtype) = 4 := by
     rw [Subgroup.card_map_of_injective Subtype.val_injective, hF]
     norm_num
-  have hEel : CFSG.Open.IsElemAbelian 2 (F.map Zs.subtype) := sec47g_le hZsab hEZs
+  have hEel : CFSG.Open.IsElemAbelian 2 (F.map Zs.subtype) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hZsab hEZs
   have hEU : F.map Zs.subtype ≤ U := hEZs.trans hZU
   rcases CFSG.LieType.SuzukiSubgroups.le_normalizer_or_isSz hH hU hEU hEel hE4 with
     ⟨Q, hQN⟩ | ⟨j, hjdvd, hjlt, hjU⟩
@@ -202,7 +192,7 @@ theorem sec47_gen_sz {L : Type}
     have hsub : CFSG.Open.IsElemAbelian 2 (Zs.subgroupOf U) :=
       sec47g_comap (f := U.subtype) Subtype.val_injective hZsab
     have hA : CFSG.Open.IsElemAbelian 2 ((Zs.subgroupOf U).map e'.toMonoidHom) :=
-      CFSG.RankThree.S4Free.Stell.isElemAbelian_map hsub e'.toMonoidHom
+      S4Free.isElemAbelian_map hsub e'.toMonoidHom
     have hbound := CFSG.Quasithin.Vol2.Ch11.SecE3.card_le_of_isElemAbelian_suzuki hcard' hA
     have hcardA : Nat.card ((Zs.subgroupOf U).map e'.toMonoidHom) = 2 ^ (2 * k + 1) := by
       rw [Subgroup.card_map_of_injective e'.injective,

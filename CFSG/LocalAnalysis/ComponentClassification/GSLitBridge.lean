@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.Assembly.CatalogTransport
 import CFSG.Adapters.WholeGroupLayer
 import CFSG.Models.Transport
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.ComponentClassification.GSLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
-
-theorem generalizedFitting_eq_top_of_simple {X : Type*} [Group X] [Finite X] [IsSimpleGroup X] :
-    GeneralizedFitting.subgroup X = ⊤ :=
-  (CFSG.generalizedFitting_eq_componentClassification X).symm.trans
-    (CFSG.Adapters.generalizedFitting_eq_top_of_isSimpleGroup X)
 
 noncomputable def generalizedFittingEquivOfSimple {X : Type*} [Group X] [Finite X]
     [IsSimpleGroup X] : GeneralizedFitting.subgroup X ≃* X :=
@@ -44,7 +40,7 @@ theorem not_uOutcome_of_not_models
   · exact hlt.ne htop
 
 theorem fusionOddCore_eq_oddCore (H : Type*) [Group H] : Open.fusionOddCore H = oddCore H := by
-  rw [oddCore_eq_pPrimeCore_two, UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
 
 theorem exists_fusion_maximal_component_of_inputs (hTB : ThompsonBurgoyneInput)
     (hSA : SolAltLit.SolomonAlternatingOddInput)
@@ -73,7 +69,7 @@ theorem exists_fusion_maximal_component_of_inputs (hTB : ThompsonBurgoyneInput)
     exists_maximal_component_of_inputs hTB hSA hGS hB hH hGF X hnonab hK' hz hU htriple'
   refine ⟨x, y, L, fusionMaximalUnbalancingTriple_iff.2 h1, fusionMaximalComponent_iff.2 h2, ?_⟩
   let q : L ⧸ Open.fusionOddCore L ≃* L ⧸ pPrimeCore 2 L :=
-    QuotientGroup.quotientMulEquivOfEq (UnbalancingLocal.fusionOddCore_eq_pPrimeCore L)
+    QuotientGroup.quotientMulEquivOfEq (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore L)
   rcases h3 with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, ⟨ht, hm⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩⟩
   · exact Or.inl ⟨q.trans e7⟩
   · exact Or.inr ⟨p, f, hp, hp2, hf, h5,
@@ -104,7 +100,7 @@ theorem cl_lit_gilman_solomon_models_of_inputs (hTB : ThompsonBurgoyneInput)
     hGF hCat X hnonab hK hunbal (not_uOutcome_of_not_models hLie hnot) htriple
   refine ⟨x, y, L, h1, h2, Or.inl (h3.imp_right ?_)⟩
   rintro ⟨p, f, hp, hp2, hf, h5, hLieL⟩
-  have hm := statedClassicalModel_of_lieModel_psl_two hLieL
+  have hm := FooteLit.statedClassicalModel_of_lieModel_psl_two hLieL
   exact ⟨p, f, hp, hp2, hf, h5, hm.1, Or.inl hm⟩
 
 end CFSG.ComponentClassification.GSLit

@@ -39,36 +39,6 @@ section Perfect
 
 variable {E H : Type*} [Group E] [Group H]
 
-private theorem commutatorElement_mul_mem_center {z w : H} (hz : z ∈ center H) (hw : w ∈ center H)
-    (a b : H) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : z * (b * w) * z⁻¹ = b * w := by
-    rw [← mem_center_iff.1 hz (b * w), mul_inv_cancel_right]
-  have h2 : w * a⁻¹ * w⁻¹ = a⁻¹ := by
-    rw [← mem_center_iff.1 hw a⁻¹, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [h1]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h2]
-
-private theorem eq_of_inv_mul_mem_center_of_isPerfect [Group.IsPerfect E] (f₁ f₂ : E →* H)
-    (hf : ∀ x, (f₂ x)⁻¹ * f₁ x ∈ center H) : f₁ = f₂ := by
-  have key : ∀ x y : E, f₁ ⁅x, y⁆ = f₂ ⁅x, y⁆ := by
-    intro x y
-    have hx : f₁ x = f₂ x * ((f₂ x)⁻¹ * f₁ x) := by group
-    have hy : f₁ y = f₂ y * ((f₂ y)⁻¹ * f₁ y) := by group
-    rw [map_commutatorElement, map_commutatorElement, hx, hy]
-    exact commutatorElement_mul_mem_center (hf x) (hf y) _ _
-  have hle : commutator E ≤ MonoidHom.eqLocus f₁ f₂ := by
-    rw [commutator_eq_closure, Subgroup.closure_le]
-    rintro _ ⟨x, y, rfl⟩
-    exact key x y
-  ext x
-  have hx : x ∈ commutator E := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact mem_top x
-  exact hle hx
-
 end Perfect
 
 section Aut
@@ -84,7 +54,7 @@ theorem exists_eq_conj_glAut_of_mulAut (hm : 3 ≤ m) (hmq : ¬(m = 3 ∧ 2 ^ f 
   have hC1 : IsPrimeFormGram (1 : GL (Fin m) K) := isPrimeFormGram_one
   have hZ : (unitaryScalars h m).map α.toMonoidHom = unitaryScalars h m := by
     rw [← center_unitarySU_eq_unitaryScalars h m]
-    exact CFSG.LieType.Universal.Unitary.map_center_mulEquiv α
+    exact ComponentClassification.OuterAutomorphisms.center_map_equiv α
   obtain ⟨⟨A, φ⟩, hAφ⟩ := primeFormPsi_surjective h hC1 hm hmq
     (MulAut.congr (CFSG.ComponentClassification.OutcomeLocal.primeFormOneEquiv h m).symm
       (QuotientGroup.congr _ _ α hZ))
@@ -120,7 +90,7 @@ theorem exists_eq_conj_glAut_of_mulAut (hm : 3 ≤ m) (hmq : ¬(m = 3 ∧ 2 ^ f 
     exact mem_center_iff.2 fun x => (commute_scalar c x).eq
   have : Group.IsPerfect (unitarySU 2 f K m) := (isQuasisimple_unitarySU h hm
     (fun h3 => hmq ⟨congrArg Prod.fst h3, congrArg Prod.snd h3⟩)).1
-  have heq := eq_of_inv_mul_mem_center_of_isPerfect _ ψ hmod
+  have heq := StandardType.KGUniv.eq_of_central_displacement_hom_aux _ ψ hmod
   intro g
   exact (DFunLike.congr_fun heq g).trans (hψapp g)
 

@@ -111,7 +111,7 @@ private theorem pg_big {n w p k : Nat} (hp : canon1 n w p = true) (hk : n ≤ k)
     · exact h0
   apply Nat.eq_of_testBit_eq
   intro j
-  rw [CFSG.KS.PackFld.testBit_pgM, Nat.zero_testBit]
+  rw [KS.PF.testBit_pgM, Nat.zero_testBit]
   have hle : n * w ≤ w * k + j := by
     have := Nat.mul_le_mul_right w hk
     rw [Nat.mul_comm k w] at this
@@ -145,7 +145,7 @@ theorem unpackP_pc {n w p q : Nat} (hn : n < 2 ^ 32) (_hw : n ≤ 2 ^ w)
         pg_big hp (by omega)]
       rfl
 
-private theorem lt_of_canon {n w p : Nat} (hp : canon1 n w p = true) : p < 2 ^ (n * w) := by
+public theorem lt_of_canon {n w p : Nat} (hp : canon1 n w p = true) : p < 2 ^ (n * w) := by
   have h0 : p >>> (n * w) = 0 := Nat.eq_of_beq_eq_true hp
   rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at h0
   rcases h0 with h0 | h0
@@ -168,7 +168,7 @@ private theorem eq_of_pg {n w p q : Nat} (hp : canon1 n w p = true) (hq : canon1
     have hd := Nat.div_add_mod b w
     have hm : b % w < w := Nat.mod_lt _ hw
     have e := congrArg (fun x => x.testBit (b % w)) (h _ hi)
-    rw [CFSG.KS.PackFld.testBit_pgM, CFSG.KS.PackFld.testBit_pgM, hd] at e
+    rw [KS.PF.testBit_pgM, KS.PF.testBit_pgM, hd] at e
     simpa [hm] using e
   · have hle : n * w ≤ b := by omega
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (lt_of_canon hp) (Nat.pow_le_pow_right

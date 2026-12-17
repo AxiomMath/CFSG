@@ -367,7 +367,7 @@ theorem natCard_orbitFieldBaseFix [Finite K] {q : ℕ} (hq : 1 < q)
   have hfixk : ∀ x : orbitField t K σ (baseOrbit t), σ (x : K) = x := fun x =>
     (mem_orbitField_iff_of_card_eq_one (card_orbit_baseOrbit t)).1 x.2
   let e : orbitFieldBaseFix t K σ a ≃ Gal(orbitField t K σ a / orbitField t K σ (baseOrbit t)) :=
-    { toFun := fun β => AlgEquiv.ofRingEquiv (f := β.1) fun x => β.2 _ (hfixk x)
+    { toFun := fun β => AlgEquiv.ofCommutes (e := β.1) fun x => β.2 _ (hfixk x)
       invFun := fun g => ⟨g.toRingEquiv, fun c hc => g.commutes
         (⟨c, (mem_orbitField_iff_of_card_eq_one (card_orbit_baseOrbit t)).2 hc⟩ :
           orbitField t K σ (baseOrbit t))⟩

@@ -31,16 +31,16 @@ theorem part_b_two (hctx : Ctx51 k z S T Tstar p H P) : Op p H ≤ P := by
   obtain ⟨hPH, hPp, hTP, hcov⟩ := hmax.1
   have hQp : IsPGroup p ↥(Op p H ⊔ P) :=
     IsPGroup.to_sup_of_normal_left' (isPGroup_Op p hctx.prime H) hPp
-      (hPH.trans (le_normalizer_Op p H))
+      (hPH.trans (Bender.Thm2.le_normalizer_Op' p H))
   have hTQ : T ≤ normalizer ((Op p H ⊔ P : Subgroup G) : Set G) :=
     fun t ht => Subgroup.inf_normalizer_le_normalizer_sup (Op p H) P
-      ⟨le_normalizer_Op p H (hTH ht), hTP ht⟩
+      ⟨Bender.Thm2.le_normalizer_Op' p H (hTH ht), hTP ht⟩
   have hNN : H ⊓ normalizer (P : Set G) ≤ H ⊓ normalizer ((Op p H ⊔ P : Subgroup G) : Set G) := by
     rintro h ⟨hhH, hhP⟩
     exact ⟨hhH, Subgroup.inf_normalizer_le_normalizer_sup (Op p H) P
-      ⟨le_normalizer_Op p H hhH, hhP⟩⟩
+      ⟨Bender.Thm2.le_normalizer_Op' p H hhH, hhP⟩⟩
   have hinv : InvCover p H T Tstar (Op p H ⊔ P) := by
-    exact ⟨sup_le (Op_le p H) hPH, hQp, hTQ,
+    exact ⟨sup_le (Bender.Thm2.Op_le' p H) hPH, hQp, hTQ,
       hcov.trans (sup_le_sup_right (inf_le_inf_right Tstar hNN) _)⟩
   have := hmax.2 _ hinv le_sup_right
   exact le_sup_left.trans this.le

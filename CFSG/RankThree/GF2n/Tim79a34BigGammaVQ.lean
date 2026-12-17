@@ -49,7 +49,7 @@ theorem BigEndHyp.exists_torus [Finite G] (h : BigEndHyp M V Q P H)
       exact key
     have hne : ψG (l • a) ≠ 1 := by
       intro h1
-      have h2 : l • a = 0 := bigRW_psi_injective (by rw [h1, bigRW_psi_zero])
+      have h2 : l • a = 0 := bigRI_psi_injective (by rw [h1, bigRW_psi_zero])
       exact (smul_ne_zero hl ha) h2
     have hnebot : V ⊓ conjSubgroup (x : G) V ≠ ⊥ := by
       intro hbot
@@ -63,7 +63,7 @@ theorem BigEndHyp.exists_torus [Finite G] (h : BigEndHyp M V Q P H)
       exact hne (Subgroup.mem_bot.mp hmem)
     have hconjV : conjSubgroup (x : G) V = V := conjSubgroup_eq_of_isTI hc.ti hnebot
     rw [← hc.normalizer_eq]
-    exact conjSubgroup_eq_self_iff.mp hconjV
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconjV
   · rw [hxΦ, hg]
 
 theorem BigEndHyp.exists_param [Finite G] (h : BigEndHyp M V Q P H)
@@ -131,9 +131,9 @@ private theorem gammaQ_addSubgroup [Finite G] (h : BigEndHyp M V Q P H)
   · intro l hl m hm
     obtain ⟨y, hyM, hya⟩ := h.exists_torus hNat ha hT hTV hl
     have hyA : conjSubgroup (y : G) (V ⊓ wOf V H) = V ⊓ wOf V H :=
-      conjSubgroup_eq_self_iff.mpr (BigEndHyp.M_le_normalizer_inf_wOf h hZ hyM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (BigEndHyp.M_le_normalizer_inf_wOf h hZ hyM)
     have hyQ : conjSubgroup (y : G) Q = Q :=
-      conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_Q hyM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_Q hyM)
     have hyD : conjSubgroup (y : G) D = D := by
       change (⁅V ⊓ wOf V H, Q⁆).map (MulAut.conj (y : G)).toMonoidHom =
         ⁅V ⊓ wOf V H, Q⁆
@@ -237,11 +237,11 @@ private theorem gammaV_conj_D [Finite G] (h : BigEndHyp M V Q P H)
     conjSubgroup y (⁅V, Q⁆ ⊔ (V ⊓ wOf V H)) = ⁅V, Q⁆ ⊔ (V ⊓ wOf V H) := by
   have hc : MinCex M V Q P H := h.setup.mc.toMinCex
   have hyV : conjSubgroup y V = V :=
-    conjSubgroup_eq_self_iff.mpr (hc.normalizer_eq ▸ hyM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.normalizer_eq ▸ hyM)
   have hyQ : conjSubgroup y Q = Q :=
-    conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_Q hyM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_Q hyM)
   have hyA : conjSubgroup y (V ⊓ wOf V H) = V ⊓ wOf V H :=
-    conjSubgroup_eq_self_iff.mpr (BigEndHyp.M_le_normalizer_inf_wOf h hZ hyM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (BigEndHyp.M_le_normalizer_inf_wOf h hZ hyM)
   change (⁅V, Q⁆ ⊔ (V ⊓ wOf V H)).map (MulAut.conj y).toMonoidHom =
     ⁅V, Q⁆ ⊔ (V ⊓ wOf V H)
   rw [Subgroup.map_sup, Subgroup.map_commutator,

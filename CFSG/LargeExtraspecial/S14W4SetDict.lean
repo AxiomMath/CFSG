@@ -22,7 +22,7 @@ theorem Setting.clSub_zpowers_z {X : Type*} [Group X] (S : Setting X) :
       cases hx with
       | intro hxQ hxv =>
         subst hxv
-        rcases (Setting.mem_zpowers_iff_of_mul_self S.z_mul_z).mp hxz with h1 | h1
+        rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp hxz with h1 | h1
         · subst h1
           exact S.cl_one
         · subst h1

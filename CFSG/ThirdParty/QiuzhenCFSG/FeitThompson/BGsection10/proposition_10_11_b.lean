@@ -31,7 +31,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_subgroup_of_rank_ge_tw
       A ≤ R ∧ Nat.card A = p.val ^ 2 ∧ IsElementaryAbelian p.val A := by
   classical
   obtain ⟨p, B, hBp, _hBcomm, hBgen⟩ :=
-    section10_exists_pSubgroup_two_le_generatorRank_of_two_le_groupRank_pre
+    CFSG.section9_c92_exists_pSubgroup_two_le_generatorRank_of_two_le_groupRank
       (R := R) hRrank
   have : Fact p.val.Prime := ⟨p.property⟩
   have hBnoncyc : ¬ IsCyclic B := by
@@ -77,7 +77,7 @@ private theorem CFSG.section10_exists_rank_two_elementary_subgroup_of_rank_ge_tw
   exact ⟨p, A, hAleR, hAcard, hAelem⟩
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_ambientDerivedSubgroup_le_of_le
+public theorem CFSG.section10_ambientDerivedSubgroup_le_of_le
     {H K : Subgroup G} (hHK : H ≤ K) :
     ambientDerivedSubgroup H ≤ ambientDerivedSubgroup K := by
   change (Subgroup.derivedSeries ↥H 1).map H.subtype ≤
@@ -124,14 +124,6 @@ private theorem CFSG.section10_ambientDerived_nilpotent_of_malpha_bot
   let : Group.IsNilpotent D := hDnil
   exact Group.nilpotent_of_mulEquiv (G := D) (G' := ambientDerivedSubgroup M) eD
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section10_ambientDerivedSubgroup_le_base
-    {H : Subgroup G} :
-    ambientDerivedSubgroup H ≤ H := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
 omit [IsMinCE G] in
 private theorem CFSG.section10_mem_section7HStarFamily_top_of_sylow_le_normalizer
     {A : Subgroup G} {q : Nat.Primes} (Q : Sylow q.val G)
@@ -140,10 +132,10 @@ private theorem CFSG.section10_mem_section7HStarFamily_top_of_sylow_le_normalize
   classical
   have : Fact q.val.Prime := ⟨q.property⟩
   refine ⟨⟨le_top, ?_, hAQ⟩, ?_⟩
-  · exact section8_isPiSubgroup_singleton_of_isPGroup Q.isPGroup
+  · exact CFSG.isPiSubgroup_singleton_of_isPGroup Q.isPGroup
   · intro R hQR hRfam
     have hRq : IsPGroup q.val R :=
-      section8_isPGroup_of_isPiSubgroup_singleton hRfam.2.1
+      CFSG.isPGroup_of_isPiSubgroup_singleton hRfam.2.1
     exact Q.maximal_isPGroup.eq_of_ge hRq hQR
 
 private theorem CFSG.section10_sigma_of_global_sylow_le_nilpotent_ambientDerived
@@ -156,7 +148,7 @@ private theorem CFSG.section10_sigma_of_global_sylow_le_nilpotent_ambientDerived
   classical
   have : Fact p.val.Prime := ⟨p.property⟩
   have hP_le_M : (P : Subgroup G) ≤ M :=
-    hPD.trans section10_ambientDerivedSubgroup_le_base
+    hPD.trans CFSG.section15_ambientDerived_le
   let PM : Sylow p.val M := P.subtype hP_le_M
   have hPMmap :
       (PM : Subgroup M).map M.subtype = (P : Subgroup G) := by
@@ -206,8 +198,8 @@ private theorem CFSG.section10_sigma_of_global_sylow_le_nilpotent_ambientDerived
   have hPM_le_core : (PM : Subgroup M) ≤ pCore p.val M := by
     have hPD_le_core :
         (PD : Subgroup D).map D.subtype ≤ pCore p.val M :=
-      section10_sylow_map_le_pCore_of_nilpotent_normal
-        (H := M) (N := D) hDnormal hDnil_local p.val PD
+      Sylow.map_le_pCore
+        (G := M) (N := D) hDnormal hDnil_local p.val PD
     simpa [hPDmap] using hPD_le_core
   have hcore_eq : pCore p.val M = (PM : Subgroup M) :=
     PM.maximal_isPGroup.eq_of_ge (pCore_isPGroup (G := M) (p := p.val)) hPM_le_core
@@ -222,7 +214,7 @@ private theorem CFSG.section10_sigma_of_global_sylow_le_nilpotent_ambientDerived
     simp
   have hnorm_eq :
       Subgroup.normalizer (((PM : Subgroup M).map M.subtype : Subgroup G) : Set G) = M :=
-    section10_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
+    CFSG.section9_normalizer_map_subtype_eq_of_maximal_of_normal_ne_bot
       hM (PM : Subgroup M) hPMne
   refine ⟨hp_dvd_M, PM, ?_⟩
   intro x hx
@@ -327,7 +319,7 @@ public theorem CFSG.proposition_10_11_b
           (Pα : Subgroup (section10Malpha M)) (section10Malpha M).subtype
           (section10Malpha M).subtype_injective
       exact hPαrank.trans
-        (section10_groupRank_le_of_equiv_pre
+        (CFSG.groupRank_le_of_equiv
           (R := PGα) (S := (Pα : Subgroup (section10Malpha M))) ePG.symm)
     have hPGα_le_centA : PGα ≤ Subgroup.centralizer (A : Set G) := by
       intro x hx

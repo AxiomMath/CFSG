@@ -1,10 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowHS119Rule
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowHS119Syl
 import CFSG.Quasithin.Background.HTransport
 import CFSG.Quasithin.Background.B3Four2
 public import CFSG.Quasithin.Background.E3Weak
+import Certificates.Kernel.W4Row.HS119Core
 
 public section
 
@@ -30,7 +30,7 @@ private theorem map_congrHom_eq_map_conj (y : MulAut W) (A : Subgroup (MulAut W)
 
 private theorem card_ge_eight_of_mem_aSet_three {Y A : Subgroup (MulAut W)}
     (hA : A ∈ E3.aSet 3 Y) : 8 ≤ Nat.card A := by
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   have hm : 3 ≤ E3.mQuot A ⊥ := E3.le_mQuot_bot_of_mem_aSet hA
   have hrel := E3.relIndex_eq_two_pow (G := MulAut W) hA2 (⊥ : Subgroup (MulAut W))
   have hcard : Nat.card A = 2 ^ E3.mQuot A ⊥ := by
@@ -64,7 +64,7 @@ private theorem le_stabilizer_of_card_le {Y A : Subgroup (MulAut W)} (hA : A ∈
     (hcard : Nat.card A ≤
       4 * Nat.card ↥(A ⊓ (Y ⊓ MulAction.stabilizer (MulAut W) z))) :
     A ≤ Y ⊓ MulAction.stabilizer (MulAut W) z := by
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   let B : Subgroup (MulAut W) := A ⊓ (Y ⊓ MulAction.stabilizer (MulAut W) z)
   have hBA : B ≤ A := inf_le_left
   have hBpos : 0 < Nat.card ↥B := Nat.card_pos
@@ -247,7 +247,7 @@ private theorem exists_conj_transport {Y : Subgroup (MulAut W)}
     ∃ (A₁ : Subgroup (MulAut W)) (A₁' : Subgroup (Equiv.Perm (Fin 3850))),
       A₁ ∈ E3.aSet 3 Y ∧ A₁ ≤ T₂ ∧ A₁' = (A₁.subgroupOf Y).map φ ∧
       A₁' ≤ hsS ⊓ R' ∧ (∀ a ∈ A₁', a * a = 1) ∧ 8 ≤ Nat.card ↥A₁' := by
-  have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   obtain ⟨y, hyY, hAy⟩ := E3.exists_le_conj_of_isSylowIn hT₂syl hA.1 hA2
   let A₁ : Subgroup (MulAut W) := A.map (MulAut.conj y).toMonoidHom
   have hA₁T₂ : A₁ ≤ T₂ := by
@@ -348,7 +348,7 @@ theorem not_mem_aSet_three_of_lift {W : Type} [CommGroup W] [Finite W]
     rw [hA₁'eq] at hcard ⊢
     exact quarterRule_transport hφinj hR' hA₁aSet (hA₁T₂.trans hT₂syl.le) z g hg hcard
   have hR'C' : R' ≤ C' :=
-    hs119_le_of_ruleClosed hPR hRR hA₁'K hA₁'2 hA₁'8 hKC' hcl
+    KD.HS119.hs119_core hPR hRR hA₁'K hA₁'2 hA₁'8 hKC' hcl
   have hYC : Y ≤ C := by
     intro y hy
     have hyR' : φ ⟨y, hy⟩ ∈ R' := by rw [hR']; exact ⟨⟨y, hy⟩, rfl⟩

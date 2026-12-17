@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarCoords
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -161,7 +162,7 @@ theorem mem_normalizer_c_of_central
   have hR₀le : R₀ ≤ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
     sup_le hTD.isSylowOf.le (le_inf hCAW
-      (fun g hg => mem_normalizer_zpowers_of_mem_centralizer (hCAd hg)))
+      (fun g hg => mem_normalizer_zpowers_uc6b (hCAd hg)))
   have hR₀c : R₀ ≤ Subgroup.centralizer ({c} : Set G) := sup_le hTD.le_c hCAc
   have hTR₀ : IsSylowOf 3 T R₀ := hTD.isSylowOf.of_le le_sup_left hR₀le
   set T' := T.map (MulAut.conj x₀).toMonoidHom with hT'
@@ -210,7 +211,7 @@ theorem mem_normalizer_c_of_central
     mul_mem (inv_mem hmd) hx₀d
   have hx₁c := H.mem_normalizer_zpowers_c hSD hTD hx₁T hx₁d
   have hmc : m ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    mem_normalizer_zpowers_of_mem_centralizer (hR₀c hmR₀)
+    mem_normalizer_zpowers_uc6b (hR₀c hmR₀)
   have : x₀ = m * (m⁻¹ * x₀) := by group
   rw [this]
   exact mul_mem hmc hx₁c

@@ -89,12 +89,12 @@ theorem s1347_card_V0 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h : 
   have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb => hVc a (hUV ha) b (hUV hb)
   have hU2 : ∀ a ∈ U, a * a = 1 := fun a ha => hV2 a (hUV ha)
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
-  have hO₀T := pCoreOf_two_le_of_isSylowTwoOf hsyl₀
+  have hO₀T := F53Push.pCoreOf_le_of_sylow hsyl₀
   obtain ⟨T₁, hQT₁, hT₁T, h21, h22⟩ := exists_chain_two hO₀T (pCoreOf_isPGroup 2 _) hT4
   have hc1 := card_inf_centralizer_le_sq hUc hU2 hQT₁ h21
     ((hT₁T.trans hH₀.1).trans hNU)
   have hc2 := card_inf_centralizer_le_sq hUc hU2 hT₁T h22 (hH₀.1.trans hNU)
-  rw [inf_eq_left.2 (hUV.trans (le_centralizer_iff.1 (pCoreOf_le_centralizer_of_reduced' hred)))]
+  rw [inf_eq_left.2 (hUV.trans (le_centralizer_iff.1 (pCoreOf_le_centralizer_of_reduced hred)))]
     at hc1
   have hU4 : Nat.card ↥U ≤ Nat.card ↥(U ⊓ centralizer (T : Set G)) ^ 4 := by
     calc Nat.card ↥U ≤ _ := hc1

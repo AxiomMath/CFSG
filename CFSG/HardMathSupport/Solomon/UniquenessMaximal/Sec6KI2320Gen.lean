@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearThreeFourFixedNine
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,11 +36,6 @@ theorem coe_x20 (c : k) : ((x20 c : SpecialLinearGroup (Fin 3) k) : Matrix (Fin 
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-theorem comm_mem {G : Type*} [Group G] (H : Subgroup G) {a b : G} (ha : a ∈ H) (hb : b ∈ H) :
-    ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
 theorem eq_top_of_transvections (H : Subgroup (SpecialLinearGroup (Fin 3) k))
     (h01 : ∀ c, x01 c ∈ H) (h12 : ∀ c, x12 c ∈ H) (h20 : ∀ c, x20 c ∈ H) : H = ⊤ := by
   have hall : ∀ (i j : Fin 3) (hij : i ≠ j) (c : k), transvection hij c ∈ H := by
@@ -51,12 +47,12 @@ theorem eq_top_of_transvections (H : Subgroup (SpecialLinearGroup (Fin 3) k))
         (show (1 : Fin 3) ≠ 2 by decide) (show (0 : Fin 3) ≠ 2 by decide) c 1
       rw [mul_one] at this
       rw [← this]
-      exact comm_mem H (h01 c) (h12 1)
+      exact commutator_mem_of_mem H (h01 c) (h12 1)
     · have := commutatorElement_transvection (show (1 : Fin 3) ≠ 2 by decide)
         (show (2 : Fin 3) ≠ 0 by decide) (show (1 : Fin 3) ≠ 0 by decide) c 1
       rw [mul_one] at this
       rw [← this]
-      exact comm_mem H (h12 c) (h20 1)
+      exact commutator_mem_of_mem H (h12 c) (h20 1)
     · exact absurd rfl hij
     · exact h12 c
     · exact h20 c
@@ -64,7 +60,7 @@ theorem eq_top_of_transvections (H : Subgroup (SpecialLinearGroup (Fin 3) k))
         (show (0 : Fin 3) ≠ 1 by decide) (show (2 : Fin 3) ≠ 1 by decide) c 1
       rw [mul_one] at this
       rw [← this]
-      exact comm_mem H (h20 c) (h01 1)
+      exact commutator_mem_of_mem H (h20 c) (h01 1)
     · exact absurd rfl hij
   rw [eq_top_iff, ← closure_range_toSpecialLinearGroup_eq_top_of_field (K := k) (ι := Fin 3),
     Subgroup.closure_le]

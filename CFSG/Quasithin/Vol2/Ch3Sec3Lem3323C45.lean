@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323MS
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -15,41 +22,6 @@ open scoped commutatorElement Pointwise
 namespace C45
 
 variable {G : Type} [Group G]
-
-theorem isTwoLocal_map_conj {H : Subgroup G} (hH : IsTwoLocal H) (g : G) :
-    IsTwoLocal (H.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨P, hP, hP2, rfl⟩ := hH
-  refine ⟨P.map (MulAut.conj g).toMonoidHom, ?_, hP2.map _, ?_⟩
-  · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]
-    exact hP
-  · exact Subgroup.map_equiv_normalizer_eq P (MulAut.conj g)
-
-theorem map_conj_inv (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have e : ((MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom) =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      MonoidHom.id_apply]
-    group
-  rw [e, Subgroup.map_id]
-
-theorem isMaxTwoLocal_map_conj {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) (g : G) :
-    quasithinIsMaxTwoLocal (M.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨isTwoLocal_map_conj hM.1 g, fun H hH hMH => ?_⟩
-  have h1 : M ≤ H.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [← map_conj_inv M g]
-    exact Subgroup.map_mono hMH
-  have h2 := hM.2 _ (isTwoLocal_map_conj hH g⁻¹) h1
-  rw [← h2, Subgroup.map_map]
-  have e : ((MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom) =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      MonoidHom.id_apply]
-    group
-  rw [e, Subgroup.map_id]
 
 theorem normalizer_le [Finite G] {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M) :
     Subgroup.normalizer (M : Set G) ≤ M := by
@@ -66,40 +38,6 @@ theorem normalizer_le [Finite G] {M : Subgroup G} (hM : quasithinIsMaxTwoLocal M
   intro x hx
   rw [← heq]
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 M hx
-
-theorem mem_normalizer_zpowers {x y : G} (h : x * y = y * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  have hc : ∀ n : ℤ, x * y ^ n * x⁻¹ = y ^ n := fun n => by
-    rw [(Commute.zpow_right h n).eq]
-    group
-  constructor
-  · rintro ⟨n, rfl⟩
-    exact ⟨n, (hc n).symm⟩
-  · rintro ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    have hn' : y ^ n = x * w * x⁻¹ := hn
-    calc y ^ n = x⁻¹ * (x * y ^ n * x⁻¹) * x := by group
-      _ = x⁻¹ * (x * w * x⁻¹) * x := by rw [hc n, hn']
-      _ = w := by group
-
-theorem card_sup_mul_card_inf [Finite G] {X N : Subgroup G}
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) =
-      Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 variable [Finite G] {T M L D : Subgroup G}
 
@@ -119,7 +57,7 @@ theorem false_of_card
   have hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp (hZC hb) a (hZT ha)
   have hdZ : d ∈ Subgroup.normalizer (Z : Set G) :=
-    Hyp331.normalizer_le_normalizer_of_characteristic hZT
+    normalizer_le_normalizer_of_characteristic hZT
       (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T) (h.DN hdD)
   set ZLd := ZL.map (MulAut.conj d).toMonoidHom with hZLd
   have hZLdZ : ZLd ≤ Z := by
@@ -130,7 +68,7 @@ theorem false_of_card
   have hN : ZL ≤ Subgroup.normalizer (ZLd : Set G) := fun a ha =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
       hZab b (hZLdZ hb) a (hZLZ ha))
-  have hprod := card_sup_mul_card_inf hN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hN
   have hsup : Nat.card (ZL ⊔ ZLd : Subgroup G) ≤ Nat.card Z :=
     Subgroup.card_le_of_le (sup_le hZLZ hZLdZ)
   obtain ⟨z, hz, hz1⟩ : ∃ z ∈ ZL ⊓ ZLd, z ≠ 1 := by
@@ -153,7 +91,7 @@ theorem false_of_card
   have hNz : Subgroup.normalizer (Subgroup.zpowers z : Set G) ≤ M := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine h.toSetup331.normalizer_le h38 h39 (Subgroup.zpowers_ne_bot.mpr hz1) ?_
-      fun x hx => mem_normalizer_zpowers (hcomm hz.1 x hx)
+      fun x hx => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hcomm hz.1 x hx)
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz1, pow_one]
   have hLTM : L ⊔ T ≤ M.map (MulAut.conj d⁻¹).toMonoidHom := by
@@ -165,34 +103,18 @@ theorem false_of_card
       calc d * x * d⁻¹ * (d * w * d⁻¹) = d * (x * w) * d⁻¹ := by group
         _ = d * (w * x) * d⁻¹ := by rw [hxw]
         _ = d * w * d⁻¹ * (d * x * d⁻¹) := by group
-    refine ⟨d * x * d⁻¹, hNz (mem_normalizer_zpowers h1), ?_⟩
+    refine ⟨d * x * d⁻¹, hNz (CGT.Hall82.Setting.normalizer_zpowers_of_commute h1), ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   have hMd : M.map (MulAut.conj d⁻¹).toMonoidHom = M :=
-    (h.toSetup331.isUniqueM h38 h39).2 _ ⟨isMaxTwoLocal_map_conj h.maxM d⁻¹, hLTM⟩
+    (h.toSetup331.isUniqueM h38 h39).2 _ ⟨quasithinIsMaxTwoLocal_map_conj h.maxM d⁻¹, hLTM⟩
   have hdN : d⁻¹ ∈ Subgroup.normalizer (M : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hMd
   exact hdM (by simpa using M.inv_mem (normalizer_le h.maxM hdN))
 
-omit [Finite G] in
-theorem isE2_card_sq {m : ℕ} {X : Type} [Group X] (h : IsE2 m X) :
-    Nat.card X = 2 ^ m ∧ ∀ x : X, x * x = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨?_, fun x => ?_⟩
-  · rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-    simp [Fintype.card_pi]
-  · apply e.injective
-    rw [map_mul, map_one]
-    apply Multiplicative.toAdd.injective
-    funext i
-    simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-    generalize Multiplicative.toAdd (e x) i = a
-    revert a
-    decide
-
 theorem relIndex_eq (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T.relIndex L = T.relIndex (L ⊔ T) := by
-  have h1 := card_sup_mul_card_inf (X := T) (N := L) hTL
+  have h1 := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := T) (K := L) hTL
   have h2 := Subgroup.relIndex_mul_card T L
   have h3 := Subgroup.relIndex_mul_card T (L ⊔ T)
   rw [inf_of_le_left (le_sup_right : T ≤ L ⊔ T)] at h3
@@ -366,9 +288,9 @@ theorem not_isC134Case4
     exact (commutator_le_left_of_le_normalizer hLV).trans
       (hVC.trans (Subgroup.centralizer_le hQO))
   have hUQ : ⁅centerOf Q, L⁆ ≤ T :=
-    (commutator_le_left_of_le_normalizer (fun x hx => ChiefCount.mem_normalizer_inf
-      (mem_normalizer_commutator (hOL hx) (Subgroup.le_normalizer hx))
-      (B2F.normalizer_le_normalizer_centralizer _ (mem_normalizer_commutator (hOL hx)
+    (commutator_le_left_of_le_normalizer (fun x hx => mem_normalizer_inf_of_mem
+      (mem_normalizer_commutator_of_mem (hOL hx) (Subgroup.le_normalizer hx))
+      (B2F.normalizer_le_normalizer_centralizer _ (mem_normalizer_commutator_of_mem (hOL hx)
         (Subgroup.le_normalizer hx))))).trans (inf_le_left.trans hQT)
   have hZLU : ZL ≤ Subgroup.normalizer ((⁅centerOf Q, L⁆ : Subgroup G) : Set G) := fun z hz =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun u hu =>
@@ -386,8 +308,8 @@ theorem not_isC134Case4
     exact hle hzV
   have hZle : Z ≤ ZL ⊔ (Z ⊓ ⁅centerOf Q, L⁆) :=
     (le_inf le_rfl hZV).trans (ChiefCount.inf_sup_le inf_le_left hZLU)
-  have hprod := card_sup_mul_card_inf (X := ZL) (N := Z ⊓ ⁅centerOf Q, L⁆) fun z hz =>
-    ChiefCount.mem_normalizer_inf
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := ZL) (K := Z ⊓ ⁅centerOf Q, L⁆) fun z hz =>
+    mem_normalizer_inf_of_mem
       (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
         Subgroup.mem_centralizer_iff.mp (hZC hz.1) y (hZT hy))) (hZLU hz)
   have hpos : 0 < Nat.card (ZL ⊓ (Z ⊓ ⁅centerOf Q, L⁆) : Subgroup G) := Nat.card_pos

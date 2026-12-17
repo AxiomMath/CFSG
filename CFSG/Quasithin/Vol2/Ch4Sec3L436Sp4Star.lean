@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Setup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,27 +12,6 @@ open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint L436
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_centralizer_ne_bot_of_le {P W : Subgroup G} (hP : IsPGroup 2 P) (hWP : W ≤ P)
-    (hnorm : P ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    W ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWP, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ W ⊓ Subgroup.centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
 
 namespace Setting436Sp4
 
@@ -95,7 +75,7 @@ theorem T_le_normalizer_C :
   have hxL : x ∈ Subgroup.normalizer ((perfectCore (H ⊓ M ⊓ K) : Subgroup G) : Set G) := by
     rw [← s.L_eq]
     exact s.T_le_normalizer_L hx
-  exact mem_normalizer_inf (s.T_le_normalizer_V hx) (A4.mem_normalizer_centralizer hxL)
+  exact mem_normalizer_inf (s.T_le_normalizer_V hx) (RankThree.GF2n.mem_normalizer_centralizer hxL)
 
 theorem C_inf_centralizer_T_ne_bot :
     sp4C (H ⊓ M ⊓ K) (v432 T M L) ⊓ Subgroup.centralizer (T : Set G) ≠ ⊥ :=

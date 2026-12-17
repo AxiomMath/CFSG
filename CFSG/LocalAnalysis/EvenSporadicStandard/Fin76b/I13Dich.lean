@@ -1,31 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Equiv Subgroup
-
-set_option maxRecDepth 100000 in
-theorem perm_five_central (s : Perm (Fin 5))
-    (hs : ∀ a ∈ alternatingGroup (Fin 5), s * a = a * s) : s = 1 := by
-  have h3 : ∀ s : Perm (Fin 5),
-      s * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * s →
-      s * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * s →
-      s * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * s →
-      s * (swap 0 1 * swap 1 3) = (swap 0 1 * swap 1 3) * s → s = 1 := by
-    decide
-  have hmem : ∀ a b : Fin 5, ∀ c : Fin 5, a ≠ b → b ≠ c → a ≠ c →
-      swap a b * swap b c ∈ alternatingGroup (Fin 5) := by
-    intro a b c hab hbc hac
-    rw [Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hab, Perm.sign_swap hbc]
-    decide
-  exact h3 s (hs _ (hmem 0 1 2 (by decide) (by decide) (by decide)))
-    (hs _ (hmem 1 2 3 (by decide) (by decide) (by decide)))
-    (hs _ (hmem 2 3 4 (by decide) (by decide) (by decide)))
-    (hs _ (hmem 0 1 3 (by decide) (by decide) (by decide)))
 
 theorem dichotomy_S5 (H : Subgroup (Perm (Fin 5) × Perm (Fin 5)))
     (hsw : ∀ a b, (a, b) ∈ H → (b, a) ∈ H)

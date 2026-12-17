@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathieu
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.Sporadic.Schreier.RuOddCoreBase
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -55,22 +56,10 @@ theorem no_prime_dvd_116480 : ∀ p : ℕ, p.Prime → 17 ≤ p → ¬ p ∣ 2 *
       · have := Nat.le_of_dvd (by norm_num) h
         omega
 
-theorem ru_centralizer_card
-    {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruP) (h2 : orderOf t = 2) :
-    Nat.card ↥(ruP ⊓ Subgroup.centralizer {t}) = 245760 ∨
-      Nat.card ↥(ruP ⊓ Subgroup.centralizer {t}) = 116480 := by
-  have hinv : t ∈ {t | t ∈ ruP ∧ orderOf t = 2} := ⟨ht, h2⟩
-  rw [ruInvolutions_eq] at hinv
-  rcases hinv with ⟨g, hg, rfl⟩ | ⟨g, hg, rfl⟩
-  · left
-    rw [← Nat.card_congr (conjCentralizerEquiv hg ruZ).toEquiv, ← ruC_eq_centralizer, card_ruC]
-  · right
-    rw [← Nat.card_congr (conjCentralizerEquiv hg ruA0).toEquiv, ruCentralizer_a, card_ruL]
-
 theorem ru_centralizer_noK
     {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruP) (h2 : orderOf t = 2) :
     NoK (centralizerIn ruP t) := by
-  rcases ru_centralizer_card ht h2 with h | h
+  rcases GH74.Generic.S45.ru_card_centralizer_involution ht h2 with h | h
   · exact not_hasKComponent_of_dvd_primes (N := 245760) (by rw [centralizerIn]; rw [h])
       (by decide) (by decide) no_prime_dvd_245760
   · exact not_hasKComponent_of_dvd_primes (N := 116480) (by rw [centralizerIn]; rw [h])

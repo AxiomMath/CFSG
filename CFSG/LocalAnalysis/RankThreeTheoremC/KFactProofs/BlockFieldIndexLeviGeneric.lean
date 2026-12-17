@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexTypes
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -8,21 +9,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.ParabPrime
 open scoped commutatorElement
-
-theorem exists_perfect_map_eq' {A B : Type*} [Group A] [Finite A] [Group B] (f : A →* B)
-    {R : Subgroup B} (hR : R ≤ f.range) (hP : ⁅R, R⁆ = R) :
-    ∃ N : Subgroup A, ⁅N, N⁆ = N ∧ N.map f = R := by
-  classical
-  have hne : ∃ n, ∃ N : Subgroup A, N.map f = R ∧ Nat.card N = n :=
-    ⟨_, R.comap f, by rw [Subgroup.map_comap_eq, inf_eq_right.2 hR], rfl⟩
-  obtain ⟨N, hNmap, hNcard⟩ := Nat.find_spec hne
-  refine ⟨N, ?_, hNmap⟩
-  have h1 : ⁅N, N⁆ ≤ N := by
-    simpa only [sup_idem] using Subgroup.commutator_le_sup N N
-  have hmin : Nat.find hne ≤ Nat.card ↥⁅N, N⁆ :=
-    Nat.find_min' hne ⟨⁅N, N⁆, by rw [Subgroup.map_commutator, hNmap, hP], rfl⟩
-  rw [← hNcard] at hmin
-  exact Subgroup.eq_of_le_of_card_ge h1 hmin
 
 @[expose] def BlockOK {G : Type*} [Group G] (H S : Subgroup G) : Prop :=
   ∀ g ∈ H, (∀ s ∈ S, g * s * g⁻¹ ∈ S) → ∀ k : ℕ,
@@ -196,7 +182,7 @@ theorem exists_lift_elemAbelian {A B : Type*} [Group A] [Finite A] [Group B] (β
     ∃ E' : Subgroup A, E' ≤ V ∧ IsElemAbelian 3 E' ∧ Nat.card E' = Nat.card E ∧
       (∀ x ∈ E', β x ∈ E) ∧ ∀ x ∈ E', β x = 1 → x = 1 := by
   classical
-  have hE3 : IsPGroup 3 E := CFSG.AGLEmbedding.isPGroup_three_of_isElemAbelian_three hE
+  have hE3 : IsPGroup 3 E := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hE
   set f : ↥V →* ↥(V.map β) := (β.comp V.subtype).codRestrict (V.map β) fun x => ⟨x, x.2, rfl⟩
     with hf
   have hfs : Function.Surjective f := by

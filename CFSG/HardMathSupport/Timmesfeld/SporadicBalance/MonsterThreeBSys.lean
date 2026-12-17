@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBBridge
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.ThreeBDatum
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBChecks
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -20,10 +22,6 @@ open _root_.Timmesfeld.M3B (F3 Vec Mat E AD vget vofFn zeroV mget aget mOfRows m
 section Generic
 
 variable {G : Type*} [Group G] {n : ℕ}
-
-theorem betaC_zero_left (B : Fin n → Fin n → ZMod 3) (w : Fin n → ZMod 3) :
-    betaC n B 0 w = 0 := by
-  simp [betaC]
 
 theorem betaC_add_left (B : Fin n → Fin n → ZMod 3) (u v w : Fin n → ZMod 3) :
     betaC n B (u + v) w = betaC n B u w + betaC n B v w := by
@@ -100,14 +98,10 @@ theorem adEq_sound {D D' : AD} (h : _root_.Timmesfeld.M3B.adEq D D' = true) : to
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   refine Prod.ext (funext fun i => eeq_sound (h.1 i (List.mem_finRange i))) (congrArg toZ h.2)
 
-theorem mget_mofFn (f : Fin 12 → Fin 12 → F3) (i j : Fin 12) : mget (mofFn f) i j = f i j := by
-  unfold mget mofFn
-  rw [ofFn_get!, vget_vofFn]
-
 theorem mget_mOfRows (R : List (List ℕ)) (i j : Fin 12) :
     mget (mOfRows R) i j = Fin.ofNat 3 ((R.getD i.val []).getD j.val 0) := by
   unfold mOfRows
-  rw [mget_mofFn]
+  rw [KC.M3BIrr.mget_mofFn]
 
 theorem aget_adOfRows (R : List (List ℕ)) (c : List ℕ) (lam : ℕ) (i : Fin 12) :
     aget (adOfRows R c lam) i = ((mOfRows R)[i.val]!, Fin.ofNat 3 (c.getD i.val 0)) := by
@@ -141,7 +135,7 @@ theorem IsAct.inv_of_comp {S : Sys G n} (hS : S.Good) {g : G} {D E : ActD n} (h 
     rw [inv_inv, ← e]
     group
   · have e : g⁻¹ * S.z ^ E.2.val * g = S.z := by
-      rw [← conj_pow_inv, h.2, ← pow_mul, ← pow_val_mul hS.z3, mul_comm D.2 E.2, hlam,
+      rw [← Wreathed.BrauerWong.inv_conj_pow, h.2, ← pow_mul, ← pow_val_mul hS.z3, mul_comm D.2 E.2, hlam,
         ZMod.val_one, pow_one]
     rw [inv_inv]
     calc g * S.z * g⁻¹ = g * (g⁻¹ * S.z ^ E.2.val * g) * g⁻¹ := by rw [e]
@@ -219,7 +213,7 @@ theorem rows_of_adOfRows {g : Gmat} {R : List (List ℕ)} {c : List ℕ} {lam : 
   rw [aget_adOfRows, vfun_row, secN3_eq_prod]
   congr 1
   show tbw ^ c.getD i.val 0 = tbw ^ (c.getD i.val 0 % 3)
-  rw [pow_mod_three tbw_pow_three]
+  rw [pow_mod3 tbw_pow_three]
 
 theorem isAct_b₁ : IsAct tbSys tbb₁ (toD (Da ())) :=
   isAct_of_rows (rows_of_adOfRows (R := xRows) (c := c1) (lam := 2) fun i => tbb₁_conj i)

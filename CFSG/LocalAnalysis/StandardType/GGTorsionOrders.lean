@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorsionDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 section TorsionOrders
-
-private theorem to_pow_sub_pos {q k : ℕ} (hq : 2 ≤ q) (hk : k ≠ 0) : 0 < q ^ k - 1 :=
-  Nat.sub_pos_of_lt (Nat.one_lt_pow hk (by omega))
 
 private theorem to_E8 (n : ℕ) (hn : 1 ≤ n) :
     17971200 ≤ CFSG.Open.ordE8 (2 ^ n) ∧ 3 ∣ CFSG.Open.ordE8 (2 ^ n) := by

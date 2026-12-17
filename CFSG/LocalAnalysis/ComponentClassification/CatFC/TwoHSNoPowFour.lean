@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HNFactsProof
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HSData
-public import Certificates.Certificate27600
+import Certificates.Kernel.HN25550.Sign
+import Certificates.Kernel.HN27600.Pow4
 
 public noncomputable section
 
@@ -22,7 +23,7 @@ theorem pow_four_ne_aux (t : C6) (htJ : (t : JH) = aJ) (ht1 : phi6 t = 1)
     (htc : ∀ y : C6, y * t = t * y) :
     ∀ y : C6, y ∈ Dsub.comap phi6 → y ^ 4 = t → False := by
   obtain rfl : t = t6C := Subtype.ext (htJ.trans coe_t6C.symm)
-  exact Certificates.certificate27600
+  exact CertificateChecks.KernelHN27600.pow4_facts
 
 theorem pow_four_ne_of_doubleCover_hs {E : Type} [Group E] [Finite E] (hE : Group.IsPerfect E)
     (hc : Nat.card (Subgroup.center E) = 2)
@@ -30,7 +31,7 @@ theorem pow_four_ne_of_doubleCover_hs {E : Type} [Group E] [Finite E] (hE : Grou
     {z : E} (hz : z ∈ Subgroup.center E) (hz1 : z ≠ 1) (w : E) : w ^ 4 ≠ z := by
   intro hw
   have hd := coverData_aux t6C t6C_mem_ker t6C_ne_one t6C_central
-  have hE₀ := hd.isHSCover sign_core.2
+  have hE₀ := hd.isHSCover CertificateChecks.KernelHN25550.sign_facts.2
   have hfin : Finite C6 := Nat.finite_of_card_ne_zero (by rw [card_CJ_t6]; norm_num)
   obtain ⟨f⟩ := nonempty_mulEquiv_of_doubleCover_hs hE hE₀.perfect hc hE₀.card_center hq
     hE₀.quotient

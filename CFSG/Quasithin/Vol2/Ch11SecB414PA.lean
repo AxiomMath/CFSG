@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414MH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,11 +26,6 @@ theorem isSylowTwoOf_map (φ : H ≃* H) {S : Subgroup H}
   rw [h2, Subgroup.index_map_of_bijective (f := φ.toMonoidHom) φ.bijective]
   rwa [h1] at hi
 
-theorem map_symm_map (φ : H ≃* H) (K : Subgroup H) :
-    (K.map φ.toMonoidHom).map φ.symm.toMonoidHom = K := by
-  ext x
-  simp
-
 theorem isParabolic2_map (φ : H ≃* H) {Q : Subgroup H} (hQ : IsParabolic2 ⊤ Q) :
     IsParabolic2 ⊤ (Q.map φ.toMonoidHom) := by
   obtain ⟨-, S, hS, hSQ⟩ := hQ
@@ -43,15 +39,15 @@ theorem isMaxParabolic2_map (φ : H ≃* H) {P : Subgroup H} (hP : IsMaxParaboli
     IsMaxParabolic2 ⊤ (P.map φ.toMonoidHom) := by
   obtain ⟨hpar, hne, hmax⟩ := hP
   refine ⟨isParabolic2_map φ hpar, fun h => hne ?_, fun Q hQ hQne hPQ => ?_⟩
-  · rw [← map_symm_map φ P, h, Subgroup.map_top_of_surjective _ φ.symm.surjective]
+  · rw [← OddStandard.Solomon75.map_symm_map_mulEquiv φ P, h, Subgroup.map_top_of_surjective _ φ.symm.surjective]
   · have h1 : Q.map φ.symm.toMonoidHom = P := by
       refine hmax _ (isParabolic2_map φ.symm hQ) (fun h => hQne ?_) ?_
-      · rw [← map_symm_map φ.symm Q, MulEquiv.symm_symm, h,
+      · rw [← OddStandard.Solomon75.map_symm_map_mulEquiv φ.symm Q, MulEquiv.symm_symm, h,
           Subgroup.map_top_of_surjective _ φ.surjective]
-      · rw [← map_symm_map φ P]
+      · rw [← OddStandard.Solomon75.map_symm_map_mulEquiv φ P]
         exact Subgroup.map_mono hPQ
     rw [← h1]
-    have h2 := map_symm_map φ.symm Q
+    have h2 := OddStandard.Solomon75.map_symm_map_mulEquiv φ.symm Q
     rw [MulEquiv.symm_symm] at h2
     exact h2.symm
 

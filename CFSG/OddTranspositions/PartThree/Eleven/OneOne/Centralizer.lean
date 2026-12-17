@@ -30,27 +30,6 @@ private theorem s11z_exists_conj_mem_sylow (S : Sylow 2 G) {M : Subgroup G}
   rw [h2, Sylow.coe_subtype, Subgroup.mem_subgroupOf] at hxQ
   exact hxQ
 
-private theorem s11z_mem_Halpha_of_mem_D_commute {hC : HypothesisC D} (h : ElevenOneHyp hC)
-    {g : G} (hgD : g ∈ D) (hcomm : Commute g hC.d) : g ∈ Halpha D hC.alpha := by
-  by_cases hgd : g = hC.d
-  · rw [hgd]
-    exact h.d_mem_Halpha
-  · rw [h.alpha_eq, Halpha]
-    refine Subgroup.subset_closure ⟨{g}, ?_, Set.mem_singleton g⟩
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · obtain ⟨c, hc⟩ : ∃ c, c * hC.d * c⁻¹ = g := by
-        rw [hC.setup.eq_setOf_isConj hC.hd] at hgD
-        exact isConj_iff.mp hgD
-      exact mem_blockClass_iff.mpr ⟨c, by rw [Set.image_singleton, hc]⟩
-    · rw [Set.singleton_subset_iff]
-      exact hgD
-    · intro hEq
-      exact hgd (by simpa using hEq)
-    · intro a ha b hb
-      rw [Set.mem_singleton_iff] at ha hb
-      rw [ha, hb]
-      exact hcomm.symm
-
 private theorem s11z_notMem_of_mem_Halpha {hC : HypothesisC D} {h : ElevenOneHyp hC} {y a : G}
     (hyC : y ∈ Subgroup.centralizer {hC.d}) (hyH : y ∉ Halpha D hC.alpha)
     (hy2 : orderOf y = 2) (haH : a⁻¹ * y * a ∈ Halpha D hC.alpha) : False := by
@@ -138,7 +117,7 @@ theorem ElevenOneHyp.centralizer_eq {hC : HypothesisC D} (h : ElevenOneHyp hC) :
     have hindex : Q.relIndex (S : Subgroup G) = 2 := by omega
     have hSD : ∀ g ∈ (S : Subgroup G), IsConj hC.d g → g ∈ Q := by
       intro g hgS hconj
-      refine ⟨hgS, s11z_mem_Halpha_of_mem_D_commute h ?_ ?_⟩
+      refine ⟨hgS, ElevenOneHyp.s11v_mem_Halpha_of_mem_D_commute h ?_ ?_⟩
       · rw [hC.setup.eq_setOf_isConj hC.hd]
         exact hconj
       · exact Subgroup.mem_centralizer_singleton_iff.mp (hSC hgS)

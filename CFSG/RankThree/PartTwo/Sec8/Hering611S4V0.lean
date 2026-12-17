@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S4Reg
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S4Gen
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
 
 public section
 
@@ -69,7 +70,7 @@ theorem V0_elem (hR : Reg Rg) : CFSG.Open.IsElemAbelian 2 (V0 Rg) := by
       | exact (commute_of_prod hR.comm_v2_v4).symm
       | exact commute_of_prod hR.comm_v3_v4
       | exact (commute_of_prod hR.comm_v3_v4).symm
-  refine isElemAbelian_closure (S := Rg '' {r | r ∈ gens_V}) ?_ ?_
+  refine LocalAnalysis.GLTheoremA.H1431c.altS_isElemAbelian_closure (S := Rg '' {r | r ∈ gens_V}) ?_ ?_
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ _
     exact hcomm i hi j hj
   · rintro _ ⟨i, hi, rfl⟩
@@ -89,7 +90,7 @@ theorem t1_ne (hR : Reg Rg) : Rg r_t1 ≠ 1 := by
 theorem C_eq
     (hR : Reg Rg) :
     Ksub Rg gens_C = j3P ⊓ centralizer {Rg r_t1} := by
-  obtain ⟨-, -, -, -, -, -, -, -, hrows, -⟩ := j3_centData
+  obtain ⟨-, -, -, -, -, -, -, -, hrows, -⟩ := CertificateChecks.KernelSporSch.PJ3C81.concl
   have hlen : j3Rows.length = 2 := rfl
   have h0 : 0 < j3Rows.length := by rw [hlen]; norm_num
   obtain ⟨-, -, -, hcl, -⟩ := hrows (j3Rows[0]'h0) (List.getElem_mem h0)

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSe
 public import CFSG.Walter.Bender1970.S38.Omega
 public import CFSG.Fischer.Classification.Basic.Heisenberg
 public import CFSG.HardMathSupport.Lang.E6Descent.FixedElementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -67,11 +68,6 @@ theorem XY_facts :
   obtain ⟨-, -, h3, h4, h5, h6, h7, h8, h9, -⟩ := facts
   exact ⟨h3, h4, h5, h6, h7, h8, by rw [pow_two]; exact h9⟩
 
-theorem T_le_M :
-    co3T ≤ co3M := by
-  rw [co3M_eq_centralizer]
-  exact le_inf co3T_le_P co3T_le_centralizer_Z
-
 theorem T_le_stab : co3T ≤ MulAction.stabilizer (Equiv.Perm (Fin 276)) X0 := by
   rw [co3T_eq, Subgroup.closure_le]
   rintro _ ⟨k, rfl⟩
@@ -125,7 +121,7 @@ theorem stab_S_card :
     omega
   have hUM : co3T ≤ co3M := T_le_M
   have hUcard : Nat.card (co3T.subgroupOf co3M) = 1024 := by
-    rw [card_subgroupOf_of_le hUM, card_co3T]
+    rw [CFSG.natCard_subgroupOf hUM, card_co3T]
   obtain ⟨hx3, hy3, hcomm, hx1, hy1, hyx_ne, hyx2⟩ := XY_facts
   have hyx : Y9 ∉ Subgroup.zpowers X9 :=
     CFSG.RankThree.Asc83Table.not_mem_zpowers_of_ne hx3 hy1 hyx_ne hyx2
@@ -175,7 +171,7 @@ theorem stab_S_card :
       IsPGroup.of_card (n := 2) (by rw [hQcard]; norm_num)
     exact (IsPGroup.disjoint_of_coprime hU2 hQ3 (by decide)).eq_bot
   have hlower : 9216 ≤ Nat.card S := by
-    have h := card_mul_card_le_of_inf_eq_bot hUle hQle hdis
+    have h := CFSG.card_mul_le_of_inf_eq_bot hUle hQle hdis
     rw [hUcard, hQcard] at h
     norm_num at h ⊢
     exact h
@@ -197,7 +193,7 @@ theorem stab_card :
     fun g hg => co3M_le_P (Subgroup.mem_inf.mp hg).1
   have hleft : Nat.card ((co3M ⊓ MulAction.stabilizer (Equiv.Perm (Fin 276))
       X0).subgroupOf co3P) = Nat.card S := by
-    rw [card_subgroupOf_of_le hleP, hmap,
+    rw [CFSG.natCard_subgroupOf hleP, hmap,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective co3M)]
   rw [hleft, stab_S_card, card_co3T_subgroupOf]
 
@@ -301,7 +297,7 @@ theorem Q_card :
     rintro _ (rfl | rfl)
     · exact co3M_le_P X9_mem_M
     · exact co3M_le_P Y9_mem_M
-  rw [Q9, card_subgroupOf_of_le hleP]
+  rw [Q9, CFSG.natCard_subgroupOf hleP]
   exact CFSG.RankThree.Asc83Table.card_closure_pair_eq_nine hx3 hy3 hcomm hx1 hyx
 
 theorem Q_pow_three : ∀ q ∈ Q9, q ^ 3 = 1 := by

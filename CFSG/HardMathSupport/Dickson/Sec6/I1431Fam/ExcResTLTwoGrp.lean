@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResTLPsl
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -52,15 +53,6 @@ theorem excTL_false_of_card {G : Type*} [Group G] [Finite G] {F : Type} [Field F
     Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective (Subgroup.center G))
   rw [Nat.card_congr φ.toEquiv] at h2
   omega
-
-theorem excTL_comm_mul_commute {G : Type*} [Group G] {x y w : G} (h : Commute y w) :
-    ⁅x * y, w⁆ = ⁅x, w⁆ := by
-  have h' : y * w * y⁻¹ = w := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact h.eq
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * y * w * (y⁻¹ * x⁻¹) * w⁻¹ = x * (y * w * y⁻¹) * x⁻¹ * w⁻¹ := by group
-    _ = x * w * x⁻¹ * w⁻¹ := by rw [h']
 
 theorem excTL_false_of_A3 {G : Type*} [Group G] {F : Type} [Field F]
     (φ : (G ⧸ Subgroup.center G) ≃* StatedProj (StatedSL 2 F)) {u₁ u₂ u₃ z : G}

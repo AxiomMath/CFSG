@@ -17,15 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Blueprint (LieModel)
 
-private theorem eq_three_of_dvd_six {c : ℕ} (hodd : Odd c) (h1 : c ≠ 1) (h6 : c ∣ 6) : c = 3 := by
-  obtain ⟨k, rfl⟩ := hodd
-  have hle : 2 * k + 1 ≤ 6 := Nat.le_of_dvd (by norm_num) h6
-  have hk : k ≤ 2 := by omega
-  interval_cases k
-  · exact absurd rfl h1
-  · rfl
-  · exact absurd h6 (by decide)
-
 private theorem false_of_lieModel_three_one {S : Type} [Group S] {t : StatedLieTag} {n : ℕ}
     (ht : t = .twistedB2 ∨ t = .twistedF4 ∨ t = .twistedG2 ∨ t = .Tits)
     (hm : LieModel S t n 3 1) : False := by

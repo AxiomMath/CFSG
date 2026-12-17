@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallVerdictSound
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import Certificates.Certificate9745
 public import Certificates.Certificate9746
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -11,22 +12,13 @@ namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG.GH74.KGroups CFSG.ComponentClassification.CatFactsSmall.PSp43 Check
 
-theorem psp43_check_9745 :
-    verdictCheck 100 [(1 : Equiv.Perm (Fin 45))] (elemsT QP45) false (pickReps (elemsT QP45)) =
-      true :=
-  Certificates.certificate9745
-
-theorem psp43_check_9746 :
-    verdictCheck 100 (elemsT QP45) (elemsT QA45) false (pickReps (elemsT QA45)) = true :=
-  Certificates.certificate9746
-
 theorem concreteLeaf_psp43 :
     ConcreteLeaf (Equiv.Perm (Fin 45)) QP45.originalSubgroup QA45.originalSubgroup := by
   intro X hPX hXA R S t hd hc hE2
   have hP : Nat.card QP45.originalSubgroup = 25920 := by
     rw [card_group QP45 QP45_ok, QP45_valid.2]
   have hA : Nat.card QA45.originalSubgroup = 51840 := by
-    rw [card_group QA45 QA45_ok, QA45_valid.2]
+    rw [card_group QA45 QA45_ok, CertificateChecks.KernelSpor.PSp45.validA.2]
   obtain ⟨k, hk⟩ : 25920 ∣ Nat.card X := hP ▸ Subgroup.card_dvd_of_le hPX
   have h2 : Nat.card X ∣ 51840 := hA ▸ Subgroup.card_dvd_of_le hXA
   have hk2 : k ∣ 2 := by
@@ -51,7 +43,7 @@ theorem concreteLeaf_psp43 :
       (fun y => by
         rw [List.mem_singleton, Subgroup.mem_bot]
         exact ⟨fun h => Subtype.val_injective (by simpa using h), fun h => by simp [h]⟩)
-      Subgroup.normal_bot hNtop (fun h => absurd h (by decide)) psp43_check_9745 hd.order R S hd
+      Subgroup.normal_bot hNtop (fun h => absurd h (by decide)) Certificates.certificate9745 hd.order R S hd
       hc hE2
   ·
     have hXA' : X = QA45.originalSubgroup :=
@@ -75,7 +67,7 @@ theorem concreteLeaf_psp43 :
         exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩)
       (by norm_num) (N := N) (LN := elemsT QP45)
       (fun y => by rw [mem_elemsT QP45 QP45_ok, hNdef, Subgroup.mem_subgroupOf]; rfl) hN hNtop
-      (fun h => absurd h (by decide)) psp43_check_9746 hd.order R S hd hc hE2
+      (fun h => absurd h (by decide)) Certificates.certificate9746 hd.order R S hd hc hE2
 
 section Leaf
 

@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeOut
 import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeCore
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -14,11 +18,6 @@ open CFSG.Assembly.LowTwoRank CFSG.AGLEmbedding.ParabHub
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem units_eq_one_of_card_eq_two (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.mp h1).1
-  exact Subsingleton.elim _ _
 
 theorem statedScalars_eq_bot_of_card_eq_two (hK : Nat.card K = 2) :
     StatedScalars (Fin n) K = ⊥ := by
@@ -56,7 +55,7 @@ theorem threeAutFixedTwoThree_gl_of_card_eq_two [Finite K] (hK : Nat.card K = 2)
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3
   obtain ⟨a, rfl⟩ := exists_conj_eq_of_pow_eq_one_of_coprime hα3 hcop
   have ha3 : a ^ 3 = 1 := by
-    have h1 := mem_center_of_mulAut_conj_eq_one (z := a ^ 3) (by rw [map_pow, hα3])
+    have h1 := mem_center_of_conj_eq_one (k := a ^ 3) (by rw [map_pow, hα3])
     rwa [hZ, Subgroup.mem_bot] at h1
   have hfree' : ∀ Q : Subgroup (GL (Fin n) K),
       Q ≤ Subgroup.centralizer ({a} : Set (GL (Fin n) K)) → ⁅Q, Q⁆ = Q → Q = ⊥ := by
@@ -72,10 +71,6 @@ theorem threeAutFixedTwoThree_gl_of_card_eq_two [Finite K] (hK : Nat.card K = 2)
       _ = a * x := by group
   exact eq_one_of_mem_centralizer_of_card_eq_two hK ha3 hfree' hxC
     (Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hxm) hm)
-
-theorem not_three_dvd_of_dvd_two {m : ℕ} (h : m ∣ 2) : ¬ 3 ∣ m := fun h3 => by
-  have := h3.trans h
-  norm_num at this
 
 theorem threeAutFixedTwoThree_of_model_psl_two {X : Type} [Group X]
     (h : StatedClassicalModel X .PSL n 2 1) : ThreeAutFixedTwoThree X := by
@@ -111,8 +106,8 @@ theorem threeAutFixedTwoThree_lie_A_two (d : TauCeti.ValidLieTypeIndex)
   obtain ⟨r, q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp2, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hq
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv (MulEquiv.refl _)
+  obtain ⟨hp2, hf⟩ := primePower_eq_of_card Nat.prime_two hq
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv (MulEquiv.refl _)
   rw [hp2, hf] at h
   exact threeAutFixedTwoThree_of_model_psl_two h
 
@@ -123,8 +118,8 @@ theorem threeAutFixedTwoThree_lie_A_seven (d : TauCeti.ValidLieTypeIndex)
   obtain ⟨q, hq, hd⟩ := hd
   simp only at hd
   subst hd
-  obtain ⟨hp7, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv (MulEquiv.refl _)
+  obtain ⟨hp7, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv (MulEquiv.refl _)
   rw [hp7, hf] at h
   exact threeAutFixedTwoThree_of_model_psl_seven h
 

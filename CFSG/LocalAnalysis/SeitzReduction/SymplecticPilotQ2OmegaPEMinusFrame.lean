@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPESpin
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPDMinus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPCAlign
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPEAbstract
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

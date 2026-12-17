@@ -43,7 +43,7 @@ theorem barSub_jOf_commute_of_isSU3
   obtain ⟨A, hAoff, hAL⟩ := hmove
   have hA_le : A ≤ Mbar D.M ⊥ V hV := hAoff.1
   let : Module (ZMod 2) (Additive (Vtil ⊥ V hV)) :=
-    CFSG.GroupTheory.elemModule 2 (s15_Infra_vtil_sq_eq_one ⊥ V hV)
+    CFSG.GroupTheory.elemModule 2 (s15_LP_vtil_sq_eq_one ⊥ V hV)
   let ρ : Representation (ZMod 2) ↥(Mbar D.M ⊥ V hV) (Additive (Vtil ⊥ V hV)) :=
     (CFSG.RankThree.FFModules.autRep (Vtil ⊥ V hV)).comp
       (Mbar D.M ⊥ V hV).subtype
@@ -82,7 +82,7 @@ theorem barSub_jOf_commute_of_isSU3
     exact hiff.1 hAoff
   have hcomp : CFSG.Open.IsComponentOf L' ⊤ := by
     have hc := barSub_mem_compBar_of_ne_bot h hL hLb
-    exact CFSG.Quasithin.RonanF615.isComponentOf_subgroupOf hc
+    exact ASVolI.burnside_isComponentOf_subgroupOf hc
   have hSU : IsSU3 ↥Lbar n := isSU3_barSub h hL hLb hshape
   have hSU' : IsSU3 ↥L' n :=
     uc22p20p_isSU3_of_mulEquiv

@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328Pre
 public import CFSG.Quasithin.Vol2.Ch3Sec3L32Center
 public import CFSG.Quasithin.Vol2.Ch3Sec3L32Cocycle
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -38,29 +43,17 @@ theorem mem_preCenterAut {T V : Subgroup G} {x : G} :
   · rintro ⟨hxT, hx, hc⟩
     exact ⟨hxT, ⟨x, hx⟩, hc, rfl⟩
 
-theorem eq_of_card_two {H : Type*} [Group H] (h : Nat.card H = 2) {x y : H} (hx : x ≠ 1)
-    (hy : y ≠ 1) : x = y := by
-  obtain ⟨a, b, -, huniv⟩ := Nat.card_eq_two_iff.mp h
-  have hall : ∀ t : H, t = a ∨ t = b := fun t => by
-    have : t ∈ ({a, b} : Set H) := huniv ▸ Set.mem_univ t
-    simpa using this
-  rcases hall 1 with h1 | h1 <;> rcases hall x with h2 | h2 <;> rcases hall y with h3 | h3
-  all_goals first
-    | exact h2.trans h3.symm
-    | exact absurd (h2.trans h1.symm) hx
-    | exact absurd (h3.trans h1.symm) hy
-
 theorem mem_centralizer_of_conjAct_eq_one {V : Subgroup G} (g : Subgroup.normalizer (V : Set G))
     (h : conjAct V g = 1) : (g : G) ∈ Subgroup.centralizer (V : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
   have := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h
-  simp only [InternalSec.coe_conjAct_apply, MulAut.one_apply] at this
+  simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at this
   calc v * g = ((g : G) * v * (g : G)⁻¹) * g := by rw [this]
     _ = g * v := by group
 
 theorem mem_pCore_iff {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff x).symm
+    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).symm
 
 theorem exists_mem_blockU_of_cocycle {L Q : Subgroup G} (hLn : IsLnBlock L 3)
     (hQU : ∀ q ∈ Q, ∀ ℓ ∈ L, ⁅q, ℓ⁆ ∈ blockU L)
@@ -72,7 +65,7 @@ theorem exists_mem_blockU_of_cocycle {L Q : Subgroup G} (hLn : IsLnBlock L 3)
   have hLQ : L ≤ Subgroup.normalizer (blockQ L : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) := fun x hx =>
-    mem_normalizer_commutator (hLQ hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator_of_mem (hLQ hx) (Subgroup.le_normalizer hx)
   have hUab : ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a := by
     intro a ha b hb
     have h1 := hL.2.2.1.1 ha
@@ -232,7 +225,7 @@ theorem preCenterAut_of_isPSL
     intro a ha b hb haQ hbQ
     obtain ⟨haN, za, hza1, hza⟩ := hcen a ha haQ
     obtain ⟨hbN, zb, hzb1, hzb⟩ := hcen b hb hbQ
-    have hzz := eq_of_card_two hZ2 hza1 hzb1
+    have hzz := eq_of_ne_one_of_card_two hZ2 hza1 hzb1
     have hab : conjAct (vPlus L T) ⟨a, haN⟩ = conjAct (vPlus L T) ⟨b, hbN⟩ := by
       rw [← hza, ← hzb, hzz]
     have h1 : conjAct (vPlus L T) (⟨a, haN⟩⁻¹ * ⟨b, hbN⟩) = 1 := by
@@ -302,7 +295,7 @@ theorem qL_le_sup_tC
     simpa using this
   have hmemW : ∀ x, x ∈ CFSG.conjugate (vPlus L T) d ↔ d * x * d⁻¹ ∈ vPlus L T := by
     intro x
-    rw [CFSG.conjugate, A38.mem_map_conj, inv_inv]
+    rw [CFSG.conjugate, burnsideJ27_mem_map_conj, inv_inv]
   obtain ⟨v₀, hv₀, hv₀Q⟩ : ∃ v₀ ∈ vPlus L T, d * v₀ * d⁻¹ ∉ qL L T := by
     by_contra hall
     push Not at hall
@@ -331,13 +324,13 @@ theorem qL_le_sup_tC
       have := hidx _ (hd₀' _ (hQT₀ (hVQ hv₀))) _ (hd₀' _ (hQT₀ hq)) hv₀Q hdq
       have e : (d * v₀ * d⁻¹)⁻¹ * (d * q * d⁻¹) = d * (v₀⁻¹ * q) * d⁻¹ := by group
       rwa [e] at this
-  obtain ⟨t, htW, htQ⟩ := IsConcreteLE.not_le_iff_exists.mp hdV
+  obtain ⟨t, htW, htQ⟩ := not_le_iff_exists_mem_notMem.mp hdV
   have htV : d * t * d⁻¹ ∈ vPlus L T := (hmemW t).mp htW
   have htT₀ : t ∈ preCenterAut T (vPlus L T) := by
     have := hd₀'' _ (hQT₀ (hVQ htV))
     simpa [mul_assoc] using this
   obtain ⟨htN, hztL⟩ := hinL t htT₀
-  obtain ⟨⟨s, hsN⟩, hsL, hst⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hztL
+  obtain ⟨⟨s, hsN⟩, hsL, hst⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hztL
   have hk : s⁻¹ * t ∈ qL L T := by
     refine hCLT (Subgroup.mem_inf.mpr ⟨(L ⊔ T).mul_mem (Subgroup.mem_sup_left (L.inv_mem hsL))
       (Subgroup.mem_sup_right (mem_preCenterAut.mp htT₀).1), ?_⟩)
@@ -443,7 +436,7 @@ theorem stmt3_3_28L32_of
       rw [Subgroup.mem_bot] at hx
       rw [hx, one_pow]
     · obtain ⟨-, hF, -⟩ := h27 G T M L D h d hdD hdM hdV hTC
-      exact isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hF
+      exact ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (h.sylow.1.to_le inf_le_left) hF
   have hQe : IsElemAbelian 2 (qL L T) := by
     rw [hQeq]
     exact B2F.isElemAbelian_sup_of_commute hred.2.1 hTCe fun a ha b hb =>

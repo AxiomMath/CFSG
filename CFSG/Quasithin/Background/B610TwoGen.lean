@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B610TwoOff
 public import CFSG.CGT.PushingUpLit.A78.OppSL2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,21 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Timmesfeld CFSG.Timmesfeld.ARS
 section SL2
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-theorem sl2_card_le_of_isPGroup {P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)}
-    (hP : IsPGroup 2 P) : Nat.card P ≤ Nat.card F := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := CGT.PushingUpLit.A78.isElemAbRankOne_upper_lower F
-  have hodd := ElemAbRankOne.not_two_dvd_index h
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have h1 : Nat.card P ∣ Nat.card (upperUnipotent F) * (upperUnipotent F).index := by
-    rw [Subgroup.card_mul_index]
-    exact Subgroup.card_subgroup_dvd_card P
-  have hcop : Nat.Coprime (Nat.card P) (upperUnipotent F).index := by
-    rw [hk]
-    exact Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd)
-  rw [← RankOne.card_upperUnipotent F]
-  exact Nat.le_of_dvd Nat.card_pos (hcop.dvd_of_dvd_mul_right h1)
 
 theorem sl2_not_two_dvd_index {S : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)}
     (hcard : Nat.card S = Nat.card F) : ¬ 2 ∣ S.index := by

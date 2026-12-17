@@ -12,11 +12,6 @@ open CFSG.Open Subgroup CFSG.CGT.Timmesfeld75
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p22u_exists_isMaxTwoLocal {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, IsMaxTwoLocalSubgroup N ∧ H ≤ N := by
-  obtain ⟨N, hHN, hN⟩ := Finite.exists_le_maximal (p := IsTwoLocal) hH
-  exact ⟨N, ⟨hN.1, fun K hK hNK => le_antisymm (hN.2 hK hNK) hNK⟩, hHN⟩
-
 omit [Finite G] in
 theorem uc22p22u_isTwoLocal_centralizer {v : G} (hv1 : v ≠ 1) (hv : v ^ 2 = 1) :
     IsTwoLocal (centralizer ({v} : Set G)) := by
@@ -96,7 +91,7 @@ theorem uc22p22u_isTI_of_uniqueMax (D : Data G) {V K : Subgroup G} (hV : IsElemA
     have hv2 : v ^ 2 = 1 := hV.2 v hvV
     have hvg : g⁻¹ * v * g ∈ V := mem_conjSubgroup.1 hv.2
     obtain ⟨N, hNmax, hCN⟩ :=
-      uc22p22u_exists_isMaxTwoLocal (uc22p22u_isTwoLocal_centralizer hv1' hv2)
+      WeakClosure81.exists_isMaxTwoLocalSubgroup_le (uc22p22u_isTwoLocal_centralizer hv1' hv2)
     have hKN : K ≤ N := fun k hk => hCN (by
       rw [mem_centralizer_iff]
       intro h hh

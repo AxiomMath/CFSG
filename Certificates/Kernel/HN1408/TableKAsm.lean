@@ -4,6 +4,7 @@ public import Certificates.Kernel.HN1408.TableKShape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKFacts
 public import Certificates.Kernel.HN1408.CzTScan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,7 +32,7 @@ theorem N_eq : Nk = closure (elemW '' {w | w ∈ zcWordsK} ∪ elemW '' {w | w �
 
 theorem Z_comm_N : ∀ z ∈ Zk, ∀ n ∈ Nk, z * n = n * z := by
   rw [N_eq]
-  refine commute_of_closure ?_
+  refine LieType.Chevalley.closure_commute ?_
   obtain ⟨-, -, -, hxy, hq⟩ := zc_facts
   intro s hs t ht
   rcases ht with ht | ht

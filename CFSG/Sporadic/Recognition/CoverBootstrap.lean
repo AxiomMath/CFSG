@@ -9,13 +9,6 @@ namespace CFSG.Sporadic.Recognition.CoverBootstrap
 open Subgroup
 open scoped commutatorElement
 
-theorem injective_of_card_le {A X : Type*} [Group A] [Group X] [Finite A] (ψ : A →* X)
-    (h : Nat.card A ≤ Nat.card ψ.range) : Function.Injective ψ := by
-  have hb : Function.Bijective ψ.rangeRestrict :=
-    ψ.rangeRestrict_surjective.bijective_of_nat_card_le h
-  intro a b hab
-  exact hb.1 (Subtype.ext hab)
-
 theorem hom_trivial_of_perfect {H : Type*} [Group H] (hH : commutator H = ⊤) {B : Type*}
     [Group B] (f : H →* B) (hc : ∀ a b : H, f a * f b = f b * f a) : f = 1 := by
   have hle : commutator H ≤ f.ker := by
@@ -189,14 +182,6 @@ theorem sq_eq_one_of_conj {G : Type*} [Group G] {d g u : G}
   calc d * d = g⁻¹ * (g * (d * d) * g⁻¹) * g := by group
     _ = 1 := by rw [h2]; group
 
-
-theorem map_mem_commutator {F G : Type*} [Group F] [Group G] (φ : F →* G) {z : F}
-    (hz : z ∈ commutator F) : φ z ∈ commutator G := by
-  have h1 : φ z ∈ (commutator F).map φ := Subgroup.mem_map_of_mem φ hz
-  have h2 : (commutator F).map φ ≤ commutator G := by
-    rw [_root_.commutator_def, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  exact h2 h1
 
 theorem commutator_eq_top_of_commutator_words {P : Type*} [Group P] {k : ℕ} (x : Fin k → P)
     (w : Fin k → FreeGroup (Fin k)) (hw : ∀ j, w j ∈ commutator (FreeGroup (Fin k)))

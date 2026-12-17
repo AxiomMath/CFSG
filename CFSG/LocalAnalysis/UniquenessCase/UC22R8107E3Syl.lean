@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22R8107Shape
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -69,7 +72,7 @@ theorem exists_inv_mul_mem_centralizerMod {M L R : Subgroup G} (hLM : L ≤ M)
     refine ⟨Subgroup.normalizerMonoidHom L ⟨r, hRN hr⟩ t, ?_, (UC6S846.rhoL_mk L _ t).symm⟩
     have htRL := (hSmem t).1 ht
     refine (hSmem _).2 ?_
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
     exact mem_inf.2 ⟨mul_mem (mul_mem hr (mem_inf.1 htRL).1) (inv_mem hr),
       (mem_normalizer_iff.1 (hRN hr) _).1 (mem_inf.1 htRL).2⟩
   have hxN : x ∈ normalizer ((Sb : Subgroup (Bar2 L)) : Set (Bar2 L)) := by
@@ -89,13 +92,8 @@ theorem exists_inv_mul_mem_centralizerMod {M L R : Subgroup G} (hLM : L ≤ M)
         (⟨(s : G), le_normalizer s.2⟩ : ↥(normalizer (L : Set G)))⁻¹ * ⟨r, hRN hr⟩ := rfl
     rw [he, map_mul, map_inv, UC6S846.rhoL_inner L (s : G) s.2, ← hx, ← hsx]
     exact inv_mul_cancel _
-  refine ⟨s, (hSmem s).1 hsS, hmN, UC6S846.normalizer_le_normalizer_pCoreOf L hmN, fun u hu => ?_⟩
+  refine ⟨s, (hSmem s).1 hsS, hmN, RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L hmN, fun u hu => ?_⟩
   exact (UC6S846.rhoL_fix_iff L ⟨_, hmN⟩ ⟨u, hu⟩).1 (by rw [hρ]; rfl)
-
-private theorem eq_one_of_mem_of_mem_pCoreOf {R L : Subgroup G} (hR : IsPGroup 3 R) {x : G}
-    (hxR : x ∈ R) (hxO : x ∈ pCoreOf 2 L) : x = 1 :=
-  Subgroup.disjoint_def.1 (IsPGroup.disjoint_of_ne 3 2 (by norm_num) R (pCoreOf 2 L) hR
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)) hxR hxO
 
 private theorem commute_of_mem_centralizerMod {R L : Subgroup G} (hR : IsPGroup 3 R) {c x : G}
     (hcR : c ∈ R) (hxR : x ∈ R)
@@ -166,16 +164,16 @@ theorem omega_of_cubesInner {M L₁ L₂ R : Subgroup G} (hL₁ : L₁ ∈ calC 
     have hBC₂ : B ≤ C₂ := hBC.trans inf_le_right
     obtain ⟨hB₂, hB₂c⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers hB ho₂
       (fun e he => commute_of_mem_centralizerMod hR3 (hBR he) ha₂.2 (hBC₂ he) ha₂.1)
-      fun h => P2251c.not_mem_of_orderOf_eq_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₂)
+      fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₂)
         ho₂ (P2251c.mem_pCoreOf_of_mem_centralizerMod hZ₂ ha₂.1 (hBC₂ h))
     have hB₂C₁ : B ⊔ zpowers a₂ ≤ C₁ :=
       sup_le (hBC.trans (inf_le_left.trans inf_le_right)) (zpowers_le.2 (hL₂C₁ ha₂.1))
     have hB₂R : B ⊔ zpowers a₂ ≤ R := sup_le hBR (zpowers_le.2 ha₂.2)
     obtain ⟨hB₁, hB₁c⟩ := CFSG.Quasithin.exists_elemAbelian_sup_zpowers hB₂ ho₁
       (fun e he => commute_of_mem_centralizerMod hR3 (hB₂R he) ha₁.2 (hB₂C₁ he) ha₁.1)
-      fun h => P2251c.not_mem_of_orderOf_eq_three (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁)
+      fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁)
         ho₁ (P2251c.mem_pCoreOf_of_mem_centralizerMod hZ₁ ha₁.1 (hB₂C₁ h))
-    have h4 := UC6S846.le_pRank' Nat.prime_three
+    have h4 := GLTheoremA.S11.y10xE_le_pRank Nat.prime_three
       (sup_le (hB₂R.trans hR.le) (zpowers_le.2 (hR.le ha₁.2))) hB₁ (k := 4)
       (by rw [hB₁c, hB₂c, hBc]; norm_num)
     omega

@@ -59,7 +59,7 @@ theorem genByB_of_CQt (hc : Ctx M Q Z B) (hgen : GenByB M Q B) (h5 :
         exact (le_sup_right : Z ≤ N) (hZn m₀ hm₀ y hy)
     exact hle hx
   set L : Subgroup G := LB M Q B with hL
-  have hL2 : IsPGroup 2 L := Smith81.Sec117.isPGroup_LB hc
+  have hL2 : IsPGroup 2 L := isPGroup_LB_two hc
   have hLM : L ≤ M := fun l hl => hc.LB_le_M hl
   let f : ↥L → ↥N → ↥N := fun l x => ⟨l * x * (l : G)⁻¹, hNn l (hLM l.2) x x.2⟩
   have hf : ∀ (l : ↥L) (a b : ↥N), a⁻¹ * b ∈ Z.subgroupOf N →
@@ -83,7 +83,7 @@ theorem genByB_of_CQt (hc : Ctx M Q Z B) (hgen : GenByB M Q B) (h5 :
       (l • (x : ↥N ⧸ Z.subgroupOf N)) = ((f l x : ↥N) : ↥N ⧸ Z.subgroupOf N) :=
     fun l x => rfl
   have hmod := hL2.card_modEq_card_fixedPoints (↥N ⧸ Z.subgroupOf N)
-  have hN2 : IsPGroup 2 N := (Smith81.Sec117.isPGroup_Q' H).to_le hNQ
+  have hN2 : IsPGroup 2 N := (isPGroup_Q H).to_le hNQ
   have hidx : 2 ∣ Nat.card (↥N ⧸ Z.subgroupOf N) := by
     rw [← Subgroup.index]
     obtain ⟨k, hk⟩ := hN2.exists_card_eq

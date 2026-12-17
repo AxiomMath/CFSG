@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.PSLBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -75,20 +76,12 @@ theorem mul_comm_of_commutator_scalar {n p : ℕ} [NeZero n] {K : Type} [Field K
   calc a * s = (a * s * a⁻¹ * s⁻¹) * (s * a) := by group
     _ = s * a := by rw [h9, one_mul]
 
-theorem eq_one_of_pow_two_pow_eq_one {F : Type*} [Field F] [CharP F 2] {u : Fˣ} {k : ℕ}
-    (h : u ^ 2 ^ k = 1) : u = 1 := by
-  have h1 : ((u : F) - 1) ^ 2 ^ k = 0 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [sub_pow_char_pow, ← Units.val_pow_eq_pow_val, h, Units.val_one, one_pow, sub_self]
-  have := pow_eq_zero_iff (pow_ne_zero k two_ne_zero) |>.mp h1
-  exact Units.ext (sub_eq_zero.mp this)
-
 theorem eq_one_of_two_pow_of_lt_two {F : Type*} [Field F] [CharP F 2] {m : ℕ} (hm : m < 2)
     {u : GL (Fin m) F} {k : ℕ} (h : u ^ 2 ^ k = 1) : u = 1 := by
   interval_cases m
   · exact Units.ext (Subsingleton.elim _ _)
   · have h1 : GeneralLinearGroup.det u ^ 2 ^ k = 1 := by rw [← map_pow, h, map_one]
-    have h2 := eq_one_of_pow_two_pow_eq_one h1
+    have h2 := unit_eq_one_of_pow_two h1
     have h3 : (u : Matrix (Fin 1) (Fin 1) F) = 1 := by
       have := congrArg (fun v : Fˣ => (v : F)) h2
       simp [GeneralLinearGroup.det, Matrix.det_unique] at this
@@ -119,7 +112,7 @@ theorem mem_blockImage_of_two_power {n p : ℕ} {K : Type} [Field K] [Finite K] 
   have hwb : ∀ b : primaryFactors (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)),
       (w b) ^ 2 ^ k = 1 := fun b => by
     have := congrFun hw b
-    simpa [Pi.pow_apply] using this
+    simpa only [Pi.pow_apply, Pi.one_apply] using this
   have hother : ∀ b : primaryFactors (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)), b ≠ b₀ →
       w b = 1 := by
     intro b hb
@@ -138,7 +131,7 @@ theorem mem_blockImage_of_two_power {n p : ℕ} {K : Type} [Field K] [Finite K] 
       rw [← map_pow, hwb b₀, map_one]
     have : CharP (Efac (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)) b₀) 2 :=
       charP_of_injective_algebraMap (algebraMap K _).injective 2
-    exact eq_one_of_pow_two_pow_eq_one h1
+    exact unit_eq_one_of_pow_two h1
   obtain ⟨s, hs⟩ : w b₀ ∈ (SpecialLinearGroup.toGL :
       SpecialLinearGroup (Fin (mult (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)) b₀))
         (Efac (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)) b₀) →* _).range := by

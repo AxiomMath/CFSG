@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Compat
 public import CFSG.Certificates.Kernel.QdOmegaSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.PairData
 import CFSG.Certificates.Kernel.LocalQTSmallSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -30,7 +32,7 @@ theorem lst4_codes (B : List S24) {BC : List ℕ} (hB : B.map cd = BC) :
 theorem memI_iff (L : List S24) {n : ℕ} (hn : L.length = n) (z : S24) :
     memI (L.map cd) n (cd z) = true ↔ z ∈ L := by
   unfold memI
-  rw [blt_iff]
+  rw [blt_eq_true]
   have e : idxK (L.map cd) (cd z) = L.idxOf z := idxK_map L z
   rw [e, ← hn, List.idxOf_lt_length_iff]
 
@@ -94,7 +96,7 @@ theorem nrm_of {S X T : List S24} {n : ℕ} (hT : T.length = n)
   intro a ha
   rw [allL_iff] at h
   have := h _ (List.mem_map_of_mem ha)
-  rw [strictA_eq, cd_inv] at this
+  rw [SmithL6D.strictA_eq, cd_inv] at this
   exact conj_of a hT this
 
 theorem map_cmK (L : List S24) (x : S24) :
@@ -115,7 +117,7 @@ theorem idxK_lt_iff : ∀ (C : List ℕ) (b : ℕ), idxK C b < C.length ↔ b �
       change Nat.succ (idxK C b) < C.length + 1 ↔ _
       rw [Nat.succ_lt_succ_iff, idxK_lt_iff C b]
       exact ⟨Or.inr, fun h => h.resolve_left fun e => hne e.symm⟩
-    · have he : c = b := beq_iff.1 hcb
+    · have he : c = b := beq_eq_true.1 hcb
       change 0 < C.length + 1 ↔ _
       exact ⟨fun _ => Or.inl he.symm, fun _ => Nat.succ_pos _⟩
 
@@ -132,7 +134,7 @@ theorem memC_of (x : S24) {L : List S24} {n : ℕ} (hL : L.length = n) {b : S24}
     ∃ a ∈ L, b = a * (x * a⁻¹ * x⁻¹) := by
   rw [map_cmK] at h
   unfold memI at h
-  rw [blt_iff] at h
+  rw [blt_eq_true] at h
   have hl : (L.map fun a => cd (a * (x * a⁻¹ * x⁻¹))).length = n := by rw [List.length_map, hL]
   rw [← hl, idxK_lt_iff, List.mem_map] at h
   obtain ⟨a, ha, e⟩ := h
@@ -174,7 +176,7 @@ theorem cpRun_sound
   rw [andB_iff, andB_iff, andB_iff] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨nrm_of len_B h1, nrm_of len_E h2, ?_, ?_⟩
-  · rw [beq_iff, cntK_map] at h3
+  · rw [beq_eq_true, cntK_map] at h3
     rw [← h3]
     refine congrArg List.length (List.filter_congr fun a _ => ?_)
     rw [Bool.eq_iff_iff, memI_iff _ len_B, decide_eq_true_iff]
@@ -183,7 +185,7 @@ theorem cpRun_sound
     have := h4 _ (List.mem_map_of_mem hx)
     rw [impB_iff, notB_iff, memI_iff _ len_E] at this
     have := this hxE
-    rw [strictA_eq, cd_inv, forceA_eq, andB_iff] at this
+    rw [SmithL6D.strictA_eq, cd_inv, SmithL6D.forceA_eq, andB_iff] at this
     obtain ⟨c1, c2⟩ := this
     exact ⟨comm_of x _ (· ∈ m24B0l) (fun z hz => (memI_iff _ len_B z).1 hz) c1,
       cover_of x len_E _ (· ∈ m24E1l) (memI_iff _ len_E) c2⟩
@@ -209,12 +211,12 @@ theorem czRun_sound
   · intro x hx hxB
     rw [allL_iff] at z5
     have := z5 _ (List.mem_map_of_mem hx)
-    rw [impB_iff, memI_iff _ len_B, beq_iff, cd_one] at this
+    rw [impB_iff, memI_iff _ len_B, beq_eq_true, cd_one] at this
     exact cd_inj (this hxB)
   · intro z hz
     rw [allL_iff] at z7
     have := z7 _ (List.mem_map_of_mem hz)
-    rw [strictA_eq, cd_inv, forceA_eq, andB_iff] at this
+    rw [SmithL6D.strictA_eq, cd_inv, SmithL6D.forceA_eq, andB_iff] at this
     obtain ⟨c1, c2⟩ := this
     refine ⟨comm_of z _ (fun c => c ∈ m24E1l ∧ c ∈ m24B0l) (fun c hc => ?_) c1,
       cover_of z len_B _ (· ∈ m24E1l) (memI_iff _ len_E) c2⟩
@@ -228,17 +230,17 @@ theorem cyRun_sound
   rw [andB_iff, andB_iff, andB_iff, andB_iff] at h
   obtain ⟨y1, y2, y3, y4, y5⟩ := h
   refine ⟨conj_of pairY len_B y1, conj_of pairY len_Z y2, ?_, ?_, ?_, ?_⟩
-  · rw [beq_iff, cd_mul, cd_mul, cd_one] at y3
+  · rw [beq_eq_true, cd_mul, cd_mul, cd_one] at y3
     exact cd_inj y3
   · intro b hb
     rw [allL_iff] at y4
     have := y4 _ (List.mem_map_of_mem hb)
-    rw [iffB_iff, beq_iff, cjK_cd, memI_iff _ len_E] at this
+    rw [iffB_iff, beq_eq_true, cjK_cd, memI_iff _ len_E] at this
     rw [← this]
     exact ⟨fun e => congrArg cd e, cd_inj⟩
-  · rw [forceA_eq, andB_iff] at y5
+  · rw [SmithL6D.forceA_eq, andB_iff] at y5
     exact comm_of pairY _ (· ∈ pairZl) (fun z hz => (memI_iff _ len_Z z).1 hz) y5.1
-  · rw [forceA_eq, andB_iff] at y5
+  · rw [SmithL6D.forceA_eq, andB_iff] at y5
     intro z hz
     have hc := y5.2
     rw [allL_iff] at hc
@@ -252,7 +254,7 @@ theorem compatK_unfold {G : List ℕ} {rgw bw b0w : List (List ℤ)} {yw : List 
     compatK G rgw bw b0w yw =
       CFSG.KC.Ord.andB (cpRun E B) (CFSG.KC.Ord.andB (czRun E B ZB Z) (cyRun E B ZB Z y (inv 24 y))) := by
   unfold compatK
-  rw [forceA_eq, hE, forceA_eq, hB, forceA_eq, hZB, forceA_eq, hZ, strictA_eq, strictA_eq, hy]
+  rw [SmithL6D.forceA_eq, hE, SmithL6D.forceA_eq, hB, SmithL6D.forceA_eq, hZB, SmithL6D.forceA_eq, hZ, SmithL6D.strictA_eq, SmithL6D.strictA_eq, hy]
 
 theorem compat_of {G : List ℕ}
     (hG : [m24a, m24b].map (fun x : S24 => codeP (x : Perm (Fin 24))) = G)

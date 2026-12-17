@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.U3S1347O
 public import CFSG.Quasithin.H13.U3S1347Y
 public import CFSG.Quasithin.H13.U3S1347F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +76,7 @@ theorem card_inf_centralizer_le_sq {U A B : Subgroup G}
     rintro rfl
     rw [relIndex_self] at h2
     omega)
-  obtain ⟨t, htB, htA⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨t, htB, htA⟩ := exists_mem_notMem_of_lt hlt
   have hcos : ∀ b ∈ B, b ∉ A → t⁻¹ * b ∈ A := by
     intro b hb hbA
     have h1 := (mul_mem_iff_of_index_two hidx (a := ⟨t⁻¹, inv_mem htB⟩) (b := ⟨b, hb⟩)).2
@@ -90,7 +92,7 @@ theorem card_inf_centralizer_le_sq {U A B : Subgroup G}
     have := hnA t⁻¹ (inv_mem htB) _ ha
     simpa [mul_assoc] using this
   have htU : t ∈ normalizer ((U ⊓ centralizer (A : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf_of (hBU htB) (mem_normalizer_centralizer_of_mem htN)
+    mem_normalizer_inf_of (hBU htB) (mem_normalizer_centralizer_of_mem_normalizer htN)
   have ht2' : t * t ∈ centralizer ((U ⊓ centralizer (A : Set G) : Subgroup G) : Set G) :=
     mem_centralizer_iff.2 fun u hu => ((mem_centralizer_iff.1 (mem_inf.1 hu).2) _ ht2).symm
   have h1 := card_le_card_inf_centralizer_sq (U := U ⊓ centralizer (A : Set G))
@@ -112,14 +114,6 @@ theorem card_inf_centralizer_le_sq {U A B : Subgroup G}
         _ = x * b := by group
   exact h1.trans (Nat.pow_le_pow_left (card_le_of_le hle) 2)
 
-omit [Finite G] in
-theorem map_pCoreOf_subgroupOf {I X : Subgroup G} (hXI : X ≤ I) :
-    (pCoreOf 2 (X.subgroupOf I)).map I.subtype = pCoreOf 2 X := by
-  have h := map_pCore_mulEquiv 2 (Subgroup.subgroupOfEquivOfLe hXI)
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← h, Subgroup.map_map]
-  rfl
-
 theorem s1347_pCoreOf_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     (h : Hyp1347 T H₁ H₂) (hH₀ : InH T (H₁ ⊔ H₂)) (hc₁ : Nat.card ↥(cZ T H₁) = 2)
     (hsolv : Group.IsSolvable ↥(H₁ ⊔ H₂))
@@ -138,14 +132,14 @@ theorem s1347_pCoreOf_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hsyl₀ := A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1
   have hsyl₁ := A5.isSylowTwoOf_of_le S.h13.sylow h.inH₁.1
   have h3₁ := s1347_relIndex_three S h.inH₁.1 h.s3₁
-  have hO₁T := pCoreOf_two_le_of_isSylowTwoOf hsyl₁
+  have hO₁T := F53Push.pCoreOf_le_of_sylow hsyl₁
   have h2₁ := relIndex_pCoreOf_T h.s3₁ h.inH₁.1 h3₁ hO₁T
   have hQ₀ : pCoreOf 2 H₁ ≤ pCoreOf 2 (H₁ ⊔ H₂) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 H₁).trans le_sup_left)
       (sup_le (le_normalizer_pCoreOf 2 H₁) (by rw [heq]; exact le_normalizer_pCoreOf 2 H₂))
       (pCoreOf_isPGroup 2 H₁)
   have hQ₀' : pCoreOf 2 (H₁ ⊔ H₂) ≤ pCoreOf 2 H₁ :=
-    le_pCoreOf_of_le_normalizer 2 ((pCoreOf_two_le_of_isSylowTwoOf hsyl₀).trans h.inH₁.1)
+    le_pCoreOf_of_le_normalizer 2 ((F53Push.pCoreOf_le_of_sylow hsyl₀).trans h.inH₁.1)
       (le_sup_left.trans (le_normalizer_pCoreOf 2 (H₁ ⊔ H₂))) (pCoreOf_isPGroup 2 (H₁ ⊔ H₂))
   have hTC : T ⊓ centralizer (v0Of T H₁ H₂ : Set G) = pCoreOf 2 H₁ :=
     (s1347_T_inf_centralizer S h hH₀).trans (le_antisymm hQ₀' hQ₀)
@@ -154,7 +148,7 @@ theorem s1347_pCoreOf_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     intro he
     rw [he, relIndex_self] at h2₁
     omega)
-  obtain ⟨t, htT, htQ⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨t, htT, htQ⟩ := exists_mem_notMem_of_lt hlt
   have hZ4 : Nat.card ↥(quasithinOmegaOneCenter T) = 4 := by rw [h.index₁, hc₁]
   have hVT : v0Of T H₁ H₂ ≤ T := s1347_V0_le_T S hH₀
   have hCZ : v0Of T H₁ H₂ ⊓ centralizer (T : Set G) ≤ quasithinOmegaOneCenter T :=
@@ -177,9 +171,9 @@ theorem s1347_pCoreOf_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hX2 : ∀ P : Subgroup ↥(autOn (H₁ ⊔ H₂) (v0Of T H₁ H₂)), IsPGroup 2 ↥P →
       Nat.card ↥P ≤ 2 := by
     intro P hP2
-    have hS := Setup.isSylowTwoOf_autOn hsyl₀ hP
+    have hS := AutOn.isSylowTwoOf_autOn hsyl₀ hP
     have hS2 : Nat.card ↥(autOn T (v0Of T H₁ H₂)) = 2 := by
-      rw [card_autOn_eq_relIndex (hH₀.1.trans hP), hTC]
+      rw [AutOn.card_autOn_eq_relIndex (hH₀.1.trans hP), hTC]
       exact h2₁
     have hXc : Nat.card ↥(autOn (H₁ ⊔ H₂) (v0Of T H₁ H₂)) =
         (autOn T (v0Of T H₁ H₂)).relIndex (autOn (H₁ ⊔ H₂) (v0Of T H₁ H₂)) * 2 := by
@@ -236,13 +230,13 @@ theorem s1347_pCoreOf_ne (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     have hsQ : (⟨t, htH₀⟩ : ↥(H₁ ⊔ H₂)) ∉ pCoreOf 2 (H₁.subgroupOf (H₁ ⊔ H₂)) := by
       intro hm
       apply htQ
-      rw [← map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂)]
+      rw [← F6.map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂)]
       exact ⟨_, hm, rfl⟩
     have hm := inv_mod_pCoreOf hT3 (x := ⟨x, hxH₀⟩) (mem_subgroupOf.2 hxH₁)
       (Subtype.ext (by simpa using hx3)) hsI hsQ
     have hm' : t * x * t⁻¹ * x ∈ centralizer (v0Of T H₁ H₂ : Set G) := by
       apply hQC
-      rw [← map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂)]
+      rw [← F6.map_pCoreOf_subgroupOf (le_sup_left : H₁ ≤ H₁ ⊔ H₂)]
       exact ⟨_, hm, rfl⟩
     have h1 : Setup.rho (v0Of T H₁ H₂) (H₁ ⊔ H₂) hP
         (⟨t, htH₀⟩ * ⟨x, hxH₀⟩ * ⟨t, htH₀⟩⁻¹ * ⟨x, hxH₀⟩) = 1 :=

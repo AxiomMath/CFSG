@@ -32,7 +32,7 @@ public theorem firstCase_klein_involution_mem_twoCore_of_mem_VU
     z ∈ twoCoreOf c.Hhat := by
   let V : Subgroup G := twoCoreOf c.Hhat
   have hVK : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVcent : V ≤ Subgroup.centralizer (c.U : Set G) := by
     have h26 := theorem_2_6 hmin c
     simpa [V, h26.1] using twoCoreOf_centralizes_oddCoreOf c.Hhat

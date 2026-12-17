@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.GroupTheory.HallHigmanPiCore
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -20,6 +19,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -170,7 +170,7 @@ theorem ggLieParabolicCharInputOn_B :
     have := Fintype.ofFinite K'
     have : CharP K' q.p := charP_of_card_eq_prime_pow (f := q.exponent)
       (by rw [← Nat.card_eq_fintype_card, hcard])
-    have h2 : (2 : K') ≠ 0 := two_ne_zero_of_charP q.p hp2
+    have h2 : (2 : K') ≠ 0 := sl2c_two_ne_zero_of_ne_two q.p hp2
     exact (GGNormalizerOvergroupsChar.of_mulEquiv φ
       (ggNormalizerOvergroupsChar_statedProj_of_borelInterface q.p hp2 (quadOdd r K')
         (coe_quadOdd r K') (commutator_orthogonalGroup_quadOdd h2 hr3)

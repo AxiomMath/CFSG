@@ -30,7 +30,7 @@ theorem fourB_case_i (H : FourBHyps a z) (P : FourBPair a p q) {t : G}
   refine ⟨fourB_mul_b_one H P t ht, fourB_Gxyz_mul_b p t q, ?_⟩
   have htb : t ≠ (p * q) ^ 2 := fourB_ne_b_of_mem (by decide) ht H P
   show Nonempty (↥(Gxyz p t q) ≃* Elem2 2 × DihedralGroup 4)
-  rw [fourB_Gxyz_eq_inf]
+  rw [s7_shape_Gxyz_inf]
   exact fourB_shape_D8 (fourB_shape_K H P) (fourB_b_mem H P)
     (fun k hk => mul_inv_eq_iff_eq_mul.mp (fourB_conj_b hk)) (fourB_orderOf_b H P)
     htK ht2 htb (Or.inl (fourB_one_mem_derived H P t ht))
@@ -45,7 +45,7 @@ theorem fourB_case_ii (H : FourBHyps a z) (P : FourBPair a p q) {t : G}
   refine ⟨fourB_mul_b_four H P t ht, fourB_Gxyz_mul_b p t q, ?_⟩
   have htb : t ≠ (p * q) ^ 2 := fourB_ne_b_of_mem (by decide) ht H P
   show Nonempty (↥(Gxyz p t q) ≃* Elem2 2 × Sym 4)
-  rw [fourB_Gxyz_eq_inf]
+  rw [s7_shape_Gxyz_inf]
   exact fourB_shape_S4 (fourB_shape_K H P) (fourB_b_mem H P)
     (fun k hk => mul_inv_eq_iff_eq_mul.mp (fourB_conj_b hk)) (fourB_orderOf_b H P)
     htK ht2 htb
@@ -62,7 +62,7 @@ theorem fourB_case_iii (H : FourBHyps a z) (P : FourBPair a p q) {t : G}
   refine ⟨fourB_mul_b_six H P t ht, fourB_Gxyz_mul_b p t q, ?_⟩
   have htb : t ≠ (p * q) ^ 2 := fourB_ne_b_of_mem (by decide) ht H P
   show Nonempty (↥(Gxyz p t q) ≃* Elem2 2 × Sym 4)
-  rw [fourB_Gxyz_eq_inf]
+  rw [s7_shape_Gxyz_inf]
   exact fourB_shape_S4 (fourB_shape_K H P) (fourB_b_mem H P)
     (fun k hk => mul_inv_eq_iff_eq_mul.mp (fourB_conj_b hk)) (fourB_orderOf_b H P)
     htK ht2 htb

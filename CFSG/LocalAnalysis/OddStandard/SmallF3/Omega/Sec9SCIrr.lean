@@ -109,7 +109,7 @@ theorem sec9c_card_dvd {B : Subgroup G} {T : Set G} (hB : IsElemAb2 B 4)
         MonoidHom.mem_range.mpr ⟨w, rfl⟩
       rw [hfr, Subgroup.mem_bot] at hmem
       simpa using hmem
-    obtain ⟨w₀, hw₀V, hw₀ne⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hV)
+    obtain ⟨w₀, hw₀V, hw₀ne⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hV)
     rw [Subgroup.mem_bot] at hw₀ne
     have hw₀2 : (w₀ : ↥B × ↥B).2 ≠ 1 := by
       intro h2

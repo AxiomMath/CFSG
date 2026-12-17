@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34OrbitReal
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Make
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqElem
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqU1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_orbit_four
   have hmem : ∀ g ∈ S, g⁻¹ * e₁ * g ∈ S ⊓ conjugate K₁ g := by
     intro g hg
     refine mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hg) (mem_inf.mp he₁).1) hg, ?_⟩
-    rw [mem_conjugate_iff, show g * (g⁻¹ * e₁ * g) * g⁻¹ = e₁ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * e₁ * g) * g⁻¹ = e₁ by group]
     exact (mem_inf.mp he₁).2
   have hinv : ∀ g : G, g⁻¹ * e₁ * g * (g⁻¹ * e₁ * g) = 1 := by
     intro g
@@ -77,10 +78,10 @@ theorem exists_orbit_four
   have hsame : ∀ g ∈ S, ∀ h ∈ S, conjugate K₁ g = conjugate K₁ h →
       g⁻¹ * e₁ * g = h⁻¹ * e₁ * h := by
     intro g hg h hh hgh
-    exact eq_of_card_two (hcard h hh) (hgh ▸ hmem g hg) (hmem h hh) (hne1 g) (hne1 h)
+    exact eq_of_card_two_subgroup (hcard h hh) (hgh ▸ hmem g hg) (hmem h hh) (hne1 g) (hne1 h)
   have hoth : ∀ g ∈ S, ∀ h ∈ S, conjugate K₁ g ≠ conjugate K₁ h →
       h⁻¹ * e₁ * h ∈ coreActionKernel (conjugate K₁ g) := fun g hg h hh hgh =>
-    le_coreActionKernel_of_ne (hcomp g hg).1 (hcomp h hh).1 (hcomp g hg).2.1 (hcomp h hh).2.1
+    HeSN.le_coreActionKernel_of_ne (hcomp g hg).1 (hcomp h hh).1 (hcomp g hg).2.1 (hcomp h hh).2.1
       hgh (mem_inf.mp (hmem h hh)).2
   have hN : ∀ g ∈ S, ∀ h ∈ S, h⁻¹ * e₁ * h ∈ S ⊓ normalizer (conjugate K₁ g : Set G) := by
     intro g hg h hh
@@ -122,7 +123,7 @@ theorem exists_orbit_four
       (Or.inl (hoth k hk g hg hkg))
     exact hown g hg h3
   have hs1 : (1 : G) ∈ S := one_mem _
-  have hc1 : conjugate K₁ 1 = K₁ := conjugate_one K₁
+  have hc1 : conjugate K₁ 1 = K₁ := LiteratureLocal.conjugate_one' K₁
   have he1' : (1 : G)⁻¹ * e₁ * 1 = e₁ := by group
   have hd : ∀ g ∈ S, ∀ h ∈ S, ∀ k ∈ S, conjugate K₁ g ≠ conjugate K₁ h →
       conjugate K₁ k ≠ conjugate K₁ g → conjugate K₁ k ≠ conjugate K₁ h →

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8C
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Link
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8B
+import Certificates.Kernel.OmegaEight.Quat125Cert
 
 public section
 
@@ -58,11 +59,11 @@ end Model
 theorem eq_x0_of_isUniqueInvolution {sc : Equiv.Perm (Fin 360)} (h : IsUniqueInvolution K0 sc) :
     sc = mainPerm 0 := by
   have hu0K : u0 ∈ K0 := Subgroup.subset_closure (Set.mem_insert _ _)
-  have hsq : u0 * u0 * (u0 * u0) = 1 := by rw [u0_sq, x0_sq]
+  have hsq : u0 * u0 * (u0 * u0) = 1 := by rw [CertificateChecks.KernelO8.Q125.q125c_u0_sq, x0_sq]
   have hne : u0 * u0 ≠ 1 := by
-    rw [u0_sq]
+    rw [CertificateChecks.KernelO8.Q125.q125c_u0_sq]
     exact x0_ne_one
-  rw [← (h.unique _ (K0.mul_mem hu0K hu0K) hsq).resolve_left hne, u0_sq]
+  rw [← (h.unique _ (K0.mul_mem hu0K hu0K) hsq).resolve_left hne, CertificateChecks.KernelO8.Q125.q125c_u0_sq]
 
 
 
@@ -93,7 +94,7 @@ theorem e4QuatNbrInv_POmegaPlus {M : Type} [Group M] [Finite M]
 theorem e4QuatActs3_POmegaPlus {M : Type} [Group M] [Finite M]
     (hM : CFSG.Blueprint.LieModel M .POmegaPlus 4 2 1) : E4QuatActs3 M := by
   obtain ⟨e⟩ := nonempty_mulEquiv_omegaT hM
-  obtain ⟨h3, hn, hc⟩ := three_facts
+  obtain ⟨h3, hn, hc⟩ := CertificateChecks.KernelO8.Q125.q125c_three
   exact Vtx.e4QuatActs3_of_model omegaT K0 (fun K s hd => exists_emb e hd)
     ⟨three, three_spec.2, h3, hn, u0, Subgroup.subset_closure (Set.mem_insert _ _), hc⟩
 

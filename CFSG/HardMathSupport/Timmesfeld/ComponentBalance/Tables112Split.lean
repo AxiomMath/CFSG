@@ -2,29 +2,13 @@ module
 
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Input113
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
-
-theorem table112_T0 : ∀ (L : Type) [Group L] [Finite L], CFSG.Open.IsQuasisimple L →
-    CFSG.Open.IsKGroup L → ∃ t : L, orderOf t = 2 := by
-  intro L _ _ hq _
-  have h2 : 2 ∣ Nat.card L := by
-    by_contra h2
-    have hodd : Odd (Nat.card L) := by
-      rw [← Nat.not_even_iff_odd, even_iff_two_dvd]
-      exact h2
-    have := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-    have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-    have : Nontrivial L := (QuotientGroup.mk'_surjective (Subgroup.center L)).nontrivial
-    have := Group.IsSolvable.commutator_lt_top_of_nontrivial L
-    exact this.ne hq.1
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  exact ⟨t, ht⟩
 
 structure Tables112Rest : Prop where
   T1a : ∀ (L : Type) [Group L] [Finite L], CFSG.Open.IsQuasisimple L → CFSG.Open.IsKGroup L →

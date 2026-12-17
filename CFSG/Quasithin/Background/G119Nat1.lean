@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G11BridgeG6
 public import CFSG.Quasithin.Background.G6Swap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,7 +39,7 @@ private def coreLin (n : ℕ) (β : G6.coreMod n →* Multiplicative M) :
   toFun u := coreAddHom n β u
   map_add' := map_add (coreAddHom n β)
   map_smul' c u := by
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · simp
     · simp
 
@@ -46,32 +48,11 @@ private theorem coreLin_apply (n : ℕ) (β : G6.coreMod n →* Multiplicative M
     coreLin n β u = Multiplicative.toAdd
       (β ⟨Multiplicative.ofAdd (u : Fin n → ZMod 2), ofAdd_mem_coreMod u.2⟩) := rfl
 
-private theorem zpow_eq_one_or_self_of_mul_self {G : Type*} [Group G] {g : G} (hg : g * g = 1)
-    (k : ℤ) : g ^ k = 1 ∨ g ^ k = g := by
-  have hg2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hg
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h0, add_zero, zpow_mul, hg2, one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h1, zpow_add, zpow_mul, hg2, one_zpow, one_mul, zpow_one]
-
-private theorem mem_zpowers_allOnes_iff {n : ℕ} (x : G6.PermMod n) :
-    x ∈ Subgroup.zpowers (G6.allOnes n) ↔ x = 1 ∨ x = G6.allOnes n := by
-  constructor
-  · intro hx
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rcases zpow_eq_one_or_self_of_mul_self (G6.permMod_mul_self (G6.allOnes n)) k with h | h
-    · exact Or.inl (hk.symm.trans h)
-    · exact Or.inr (hk.symm.trans h)
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 private theorem ofAdd_mem_natKer_iff {n : ℕ} (u : ↥(permCore n)) :
     (⟨Multiplicative.ofAdd (u : Fin n → ZMod 2), ofAdd_mem_coreMod u.2⟩ : G6.coreMod n) ∈
         G6.natKer n ↔ u = 0 ∨ (Even n ∧ ∀ i, (u : Fin n → ZMod 2) i = 1) := by
   show Multiplicative.ofAdd (u : Fin n → ZMod 2) ∈ Subgroup.zpowers (G6.allOnes n) ↔ _
-  rw [mem_zpowers_allOnes_iff]
+  rw [H13.A6.A6L76C.mem_zpowers_allOnes_iff]
   constructor
   · rintro (h | h)
     · left

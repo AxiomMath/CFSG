@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearAut
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -126,7 +127,7 @@ theorem mem_center_of_mk_mem_center {G : Type*} [Group G] [Group.IsPerfect G]
         _ = 1 := by group
     exact (QuotientGroup.eq_one_iff _).mp h1
   have hconj : MulAut.conj y = 1 :=
-    CFSG.GorensteinWalter.perfect_central_automorphism_eq inferInstance (MulAut.conj y) 1 hdelta
+    perfect_central_automorphism_eq inferInstance (MulAut.conj y) 1 hdelta
   rw [Subgroup.mem_center_iff]
   intro x
   have h := congrArg (fun f : MulAut G => f x) hconj
@@ -341,7 +342,7 @@ theorem exists_stdAut (hker : π.ker ≤ scalars n F) (hn : 3 ≤ n)
   have hdelta : ∀ y : SpecialLinearGroup (Fin n) F ⧸ π.ker,
       Φbar y * (β y)⁻¹ ∈ Subgroup.center (SpecialLinearGroup (Fin n) F ⧸ π.ker) := by
     intro y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro g
     change Φbar (QuotientGroup.mk' π.ker g) * (β (QuotientGroup.mk' π.ker g))⁻¹ ∈
       Subgroup.center (SpecialLinearGroup (Fin n) F ⧸ π.ker)
@@ -382,7 +383,7 @@ theorem exists_stdAut (hker : π.ker ≤ scalars n F) (hn : 3 ≤ n)
     @Group.IsPerfect.instQuotientSubgroup (SpecialLinearGroup (Fin n) F) _
       (π.ker) _ hperfSL
   have hΦbar_eq : Φbar = β :=
-    CFSG.GorensteinWalter.perfect_central_automorphism_eq hperfQ Φbar β hdelta
+    perfect_central_automorphism_eq hperfQ Φbar β hdelta
   have hfinal : (h : H) * π g * (h : H)⁻¹ =
       π (CFSG.QuasithinUnique.K1.stdAut A σ ε g) := by
     have h1 : β (QuotientGroup.mk' π.ker g) = Φbar (QuotientGroup.mk' π.ker g) := by

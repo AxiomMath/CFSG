@@ -10,11 +10,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 namespace B5
 
-theorem card_statedSL_three_eq (K : Type) [Field K] [Fintype K] :
-    Nat.card ↥(StatedSL 3 K) =
-      Fintype.card K ^ 3 * (Fintype.card K ^ 2 - 1) * (Fintype.card K ^ 3 - 1) := by
-  rw [CFSG.Open.StatedAPI.card_statedSL_three, Nat.card_eq_fintype_card, mul_assoc]
-
 theorem card_statedSL_four_five {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
     Nat.card ↥(StatedSL 4 K) = 20160 ∧ Nat.card ↥(StatedSL 5 K) = 9999360 := by
   have := Fintype.ofFinite K

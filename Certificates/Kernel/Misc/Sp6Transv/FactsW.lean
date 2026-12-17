@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.Misc.Sp6Transv.FactsN
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -79,7 +80,7 @@ theorem Hyp.enc_welt (H : Hyp z t s f0 f2 q) (w : ℕ) :
 theorem w_parts : ∀ w < 81, wordAt (KS 1) (KS 2) (KS 3) (KS 4) L LI REP WR w = true := by
   have h : wB 0 = true := WK.all 0 (by norm_num)
   unfold wB at h
-  obtain ⟨h1, -⟩ := andB_eq_true h
+  obtain ⟨h1, -⟩ := CFSG.KS.Mat3.andB_true3 h
   exact fun w hw => (allR_iff _ _ _).1 h1 w (Nat.zero_le _) (by omega)
 
 theorem z_recs : WR 27 % 4 = 1 ∧ WR 54 % 4 = 1 ∧ WR 9 % 4 = 1 ∧ WR 18 % 4 = 1 ∧ WR 3 % 4 = 1 ∧
@@ -91,12 +92,12 @@ theorem Hyp.word_conj (H : Hyp z t s f0 f2 q) {w : ℕ} (hw : w < 81)
     ∃ r < 3, (r = 0 ∨ WR w % 4 ≠ 1) ∧ ∃ g : H6, welt z t w = g * rep z r * g⁻¹ := by
   have h := w_parts w hw
   unfold wordAt at h
-  rw [letB_eq, letB_eq, ← H.enc_welt] at h
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', ← H.enc_welt] at h
   cases hr : WR w with
   | zero =>
     rw [hr] at h
     change CFSG.KC.Ord.orB _ _ = true at h
-    rcases orB_true h with e | e
+    rcases CFSG.KC.Hall82K.orB_eq_true82 h with e | e
     · have e3 : MULF (MULF (enc6 (welt z t w)) (enc6 (welt z t w))) (enc6 (welt z t w)) = ONE := by
         rw [← emul, ← emul, ← pow_three', h3, enc_one]
       rw [e3] at e
@@ -105,8 +106,8 @@ theorem Hyp.word_conj (H : Hyp z t s f0 f2 q) {w : ℕ} (hw : w < 81)
   | succ r' =>
     rw [hr] at h
     change CFSG.KC.LQT.P.letB (r' % 4) _ = true at h
-    rw [letB_eq, letB_eq, letB_eq, letB_eq] at h
-    obtain ⟨hri, he⟩ := andB_eq_true h
+    rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
+    obtain ⟨hri, he⟩ := CFSG.KS.Mat3.andB_true3 h
     have hri' : r' % 4 < 3 := Nat.blt_eq.mp hri
     rw [wordI_enc H.enc_LI, wordF_enc H.enc_L, ← emul, ← emul, H.enc_rep _ hri'] at he
     obtain ⟨g, hg⟩ : ∃ g : H6, g⁻¹ * welt z t w * g = rep z (r' % 4) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerS3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -152,7 +153,7 @@ theorem N_decomp {n : V ≃ₗ[k] V} (hn : n ∈ N) :
     have hcent : c ∈ Subgroup.centralizer (natL N A g j : Set (V ≃ₗ[k] V)) :=
       Subgroup.mem_centralizer_iff.2 fun x hx => fd.N_comm x (fd.L_le j hx) c hc.1
     exact Subgroup.centralizer_le_normalizer _ hcent
-  obtain ⟨l, hl, c, hc, rfl⟩ := mem_sup_mul hnorm hmem
+  obtain ⟨l, hl, c, hc, rfl⟩ := exists_mul_of_sup hnorm hmem
   have hcI : ∀ w ∈ natI N A g j, c w = w := by
     have : c ∈ N ⊓ centSub (MonoidHom.id (V ≃ₗ[k] V)) (natI N A g j) := by
       rw [← pd.cent_eq]
@@ -199,7 +200,7 @@ theorem C_eq : N ⊓ centSub (MonoidHom.id (V ≃ₗ[k] V)) (natW N A g) =
     refine Subgroup.iSup_induction (natS N A g) hb (C := fun b => b * n = n * b) ?_ ?_ ?_
     · intro i b' hb'
       have pd := h.planeData_family F i
-      obtain ⟨l, hl, a, ha, rfl⟩ := mem_sup_mul pd.A_norm hb'
+      obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup pd.A_norm hb'
       have hnl : l * n = n * l := fd.N_comm l (fd.L_le i hl) n hnN
       have hna : a * n = n * a := by
         have hnI : n ∈ N ⊓ centSub (MonoidHom.id (V ≃ₗ[k] V)) (natI N A g i) :=

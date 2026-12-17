@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res6ProofJ2
 public import CFSG.RankThree.PartTwo.Sec16.Item162Res7ProofTwoInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,7 +26,7 @@ theorem index_inner_of_j2
   have hInn : Nat.card (MulAut.conj : X →* MulAut X).range = 604800 := by
     rw [← hcardX]
     exact (Nat.card_congr
-      (MonoidHom.ofInjective (Sec16.Res162Seven.conj_injective_of_center hZ)).toEquiv).symm
+      (MonoidHom.ofInjective (conj_inj_of_center_bot hZ)).toEquiv).symm
   have h := (MulAut.conj : X →* MulAut X).range.card_mul_index
   rw [hInn, hAut] at h
   omega

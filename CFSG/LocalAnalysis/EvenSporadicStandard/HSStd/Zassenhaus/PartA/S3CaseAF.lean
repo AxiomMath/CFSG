@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3CaseAE
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3CaseAN
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,7 +21,7 @@ theorem s3a_swap_contra (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5))
     (hcomm : ∀ a b, j a * j' b = j' b * j a)
     (hn : ∀ a, ∃ c, t * j a * t⁻¹ = j c)
     (hex : ∀ a, ∃ b, s3a_iota ψ a = j' b) : False :=
-  s3a_contra_range h ψ j hj s3a_A5_noncomm (fun b hb => s3a_A5_comm_exists b hb) hn
+  s3a_contra_range h ψ j hj RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian (fun b hb => s3a_A5_comm_exists b hb) hn
     (fun b a => by
       obtain ⟨b', hb'⟩ := hex a
       rw [hb']
@@ -28,7 +31,7 @@ theorem s3a_not_preserved (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (E : 
     (e : ↥E ≃* ↥(alternatingGroup (Fin 5)) × ↥(alternatingGroup (Fin 5)))
     (hp : (∀ a, ∃ c, t * s3a_j₁ E e a * t⁻¹ = s3a_j₁ E e c) ∧
       ∀ b, ∃ c, t * s3a_j₂ E e b * t⁻¹ = s3a_j₂ E e c) : False := by
-  have hsimple := s3a_A5_simple
+  have hsimple := isSimpleGroup_alt5
   have hmemC : ∀ x : D, t * x = x * t → x ∈ centralizer ({t} : Set D) := by
     intro x hx
     rw [mem_centralizer_iff]
@@ -45,9 +48,9 @@ theorem s3a_not_preserved (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (E : 
       ((centralizer ({t} : Set D)).mul_mem hc hm.2) ((centralizer ({t} : Set D)).inv_mem hc)
   rcases s3a_normal_dichotomy h ψ M hMC hM with hall | hι
   · obtain ⟨b₁, hb₁, hc₁⟩ := s3a_fixed_exists h.t_sq (s3a_j₁ E e) (s3a_j₁_injective E e)
-      s3a_A5_noncomm hp.1
+      RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian hp.1
     obtain ⟨b₂, hb₂, hc₂⟩ := s3a_fixed_exists h.t_sq (s3a_j₂ E e) (s3a_j₂_injective E e)
-      s3a_A5_noncomm hp.2
+      RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian hp.2
     have e1 : s3a_j₁ E e b₁ = t := by
       rcases hall _ ⟨s3a_j₁_mem E e b₁, hmemC _ hc₁⟩ with e' | e'
       · exact absurd (s3a_j₁_injective E e (by rw [e', map_one])) hb₁
@@ -106,7 +109,7 @@ theorem s3a_faithful (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (hz : fusi
     (E : Subgroup D) [E.Normal]
     (e : ↥E ≃* ↥(alternatingGroup (Fin 5)) × ↥(alternatingGroup (Fin 5))) {d : D}
     (hd : ∀ x ∈ E, d * x = x * d) : d = 1 := by
-  have hsimple := s3a_A5_simple
+  have hsimple := isSimpleGroup_alt5
   have hmemC : ∀ x : D, t * x = x * t → x ∈ centralizer ({t} : Set D) := by
     intro x hx
     rw [mem_centralizer_iff]
@@ -163,7 +166,7 @@ theorem s3a_faithful (h : DShape D t K) (ψ : ↥K ≃* Perm (Fin 5)) (hz : fusi
             _ = u * t := by rw [h3]))
       exact s3a_normal_odd hz R hodd
     · exfalso
-      obtain ⟨a₀, b₀, hab₀⟩ := s3a_A5_noncomm
+      obtain ⟨a₀, b₀, hab₀⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       refine s3a_contra_range h ψ (s3a_fE E e) (s3a_fE_injective E e)
         ⟨(a₀, 1), (b₀, 1), fun hh => hab₀ (congrArg Prod.fst hh)⟩ s3a_prod_comm_exists ?_ ?_
       · intro b

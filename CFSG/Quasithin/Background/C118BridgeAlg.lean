@@ -77,13 +77,13 @@ theorem exists_sl2_action {Γ W : Type*} [Group Γ] [Group W] (act : Γ →* Mul
   have hMv : ∀ g x, (M g).mulVec x = P g x := fun g x => LinearMap.toMatrix'_mulVec (Pl g) x
   have hMmul : ∀ g h, M (g * h) = M g * M h := by
     intro g h
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix',
-      Matrix.toLin'_toMatrix']
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix',
+      LinearMap.mulVecLin_toMatrix']
     exact LinearMap.ext fun x => hPmul g h x
   have hM1 : M 1 = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_one]
     exact LinearMap.ext fun x => hP1 x
   have hdet : ∀ g, (M g).det = 1 := by
     intro g

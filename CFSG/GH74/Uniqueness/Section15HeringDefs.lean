@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -123,17 +124,11 @@ variable {F : Type*} [Field F] [Finite F]
 instance finite_ringAut : Finite (F ≃+* F) :=
   Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) DFunLike.coe_injective
 
-theorem charP_two_of_card {m : ℕ} (hm : m ≠ 0) (hF : Nat.card F = 2 ^ m) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  have h : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
-  rw [← Nat.card_eq_fintype_card, hF, Nat.cast_pow, Nat.cast_ofNat] at h
-  exact CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (pow_eq_zero_iff hm |>.mp h)
-
 noncomputable def ringAutEquivGal [CharP F 2] :
     letI := ZMod.algebra F 2
     (F ≃+* F) ≃* (F ≃ₐ[ZMod 2] F) :=
   letI := ZMod.algebra F 2
-  { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+  { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (fun x => by
       have := RingHom.ext_zmod ((σ : F →+* F).comp (algebraMap (ZMod 2) F))
         (algebraMap (ZMod 2) F)
       exact RingHom.congr_fun this x)
@@ -144,14 +139,14 @@ noncomputable def ringAutEquivGal [CharP F 2] :
 
 theorem isCyclic_ringAut {m : ℕ} (hm : m ≠ 0) (hF : Nat.card F = 2 ^ m) :
     IsCyclic (F ≃+* F) := by
-  have := charP_two_of_card hm hF
+  have := BenderSuzuki.Converse.charP_two_of_card hm hF
   let := ZMod.algebra F 2
   exact isCyclic_of_surjective (ringAutEquivGal (F := F)).symm.toMonoidHom
     (ringAutEquivGal (F := F)).symm.surjective
 
 theorem card_ringAut {m : ℕ} (hm : m ≠ 0) (hF : Nat.card F = 2 ^ m) :
     Nat.card (F ≃+* F) = m := by
-  have := charP_two_of_card hm hF
+  have := BenderSuzuki.Converse.charP_two_of_card hm hF
   let := ZMod.algebra F 2
   have : Fintype F := Fintype.ofFinite F
   rw [Nat.card_congr (ringAutEquivGal (F := F)).toEquiv, IsGalois.card_aut_eq_finrank]

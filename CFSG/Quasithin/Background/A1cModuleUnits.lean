@@ -216,7 +216,7 @@ theorem isIrrSec_quotient (hirr : IsIrrSec A (fixed A (⊤ : Subgroup P)) ⊤) :
   refine ⟨?_, fun J hJ _ _ => ?_⟩
   ·
     obtain ⟨x, -, hx⟩ : ∃ x ∈ (⊤ : Subgroup P), x ∉ fixed A (⊤ : Subgroup P) :=
-      IsConcreteLE.not_le_iff_exists.1 (not_le_of_gt hirr.1)
+      not_le_iff_exists_mem_notMem.1 (not_le_of_gt hirr.1)
     refine lt_of_le_of_ne bot_le fun h => hx ?_
     have h1 : (QuotientGroup.mk x : P ⧸ fixed A (⊤ : Subgroup P)) ∈ (⊤ : Subgroup _) := trivial
     rw [← h] at h1

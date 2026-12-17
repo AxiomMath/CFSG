@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.BlockBasics.Bridge
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.LocalBlockExistence
 public import CFSG.CharacterTheory.TwoRankLowerBound.CentralNormalizerProjection
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -44,9 +45,9 @@ theorem brauerCorr_of_residue_eq (basis : FiniteIrreducibleCharacterBasis G)
       (BlocksBlockOf ideal G (basis.representation χ).character) := by
   have hm : ideal.IsMaximal := inferInstance
   apply brauerCorr_of_scalar_congr ideal hm G P H hHN
-    ⟨_, basis_character_mem_irr basis χ, rfl⟩ ⟨_, basis_character_mem_irr lb θ, rfl⟩
-    (mem_blockOf_self ideal (basis_character_mem_irr basis χ))
-    (mem_blockOf_self ideal (basis_character_mem_irr lb θ))
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ, rfl⟩ ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr lb θ, rfl⟩
+    (mem_blockOf_self ideal (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ))
+    (mem_blockOf_self ideal (Semidihedral.Principal.GL2Columns.label_mem_blocksIrr lb θ))
   intro z hz
   let w : centralCoefficientSubring (G := G) (localizedComplexIntegerRing ideal) :=
     ⟨ofCoeffFun z, ofCoeffFun_mem ideal hz⟩

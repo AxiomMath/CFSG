@@ -64,7 +64,7 @@ theorem coord_kap_E [Finite G] {e : G} (he : e ∈ (Q ⊔ zpowers t : Subgroup G
       rw [h, mul_inv_cancel_right] at this
       exact hS.rad.Q_le_L this
     simp only [heQ, ite_false, one_smul]
-    rw [h, hS.kap_mul_left hZ hS.t_mem_D (hS.E_le_D (mem_sup_left
+    rw [h, hS.kap_mul_left hZ hS.t_mem_D (hS.E_le_D (Subgroup.mem_sup_left
       (hS.rad.ψ_mem w))) hy, Setup.kap_Q_left (hS.rad.ψ_mem w) hy, mul_one, hS.kap_t_left hZ hy,
       hS.rad.coord_ψ]
 
@@ -114,11 +114,6 @@ theorem gam_symm [Finite G] (x y : ℕ) : hS.gam hZ y x = hS.gam hZ x y := by
 theorem gam_self [Finite G] (x : ℕ) : hS.gam hZ x x = 0 := by
   rw [gam, kap_self, hS.rad.coord_one]
 
-omit hS hZ in
-theorem mulVec_basisVec (M : Mat6) (b : Fin 6) : M *ᵥ basisVec b = fun c => M c b := by
-  rw [basisVec, toVec_two_pow', mulVec_single_one]
-  rfl
-
 theorem exists_mu [Finite G] :
     ∃ μ : V6, ∀ x y : Fin 6, hS.gam hZ x y = μ y • basisVec x + μ x • basisVec y := by
   obtain ⟨μ, hμ⟩ := exists_mu_of_gamma ε (fun c => Matrix.of fun a b => hS.gam hZ a b c)
@@ -131,7 +126,7 @@ theorem exists_mu [Finite G] :
     (fun g c => by
       ext a b
       have h := congrFun (hS.gam_eq hZ g a b) c
-      simp only [mulVec_basisVec, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
+      simp only [CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.mulVec_basisVec, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
         at h
       have hS2 : ((genMat ε g)ᵀ * (Matrix.of fun (a b : Fin 6) => hS.gam hZ a b c : Mat6) *
           genMat ε g) a b =

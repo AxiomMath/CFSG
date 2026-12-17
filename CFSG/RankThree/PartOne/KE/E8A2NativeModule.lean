@@ -10,17 +10,14 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley Matrix
 open CFSG.RankThree.E6 (chainRoot)
 open scoped commutatorElement Pointwise
 
-theorem length_e8Certificate_roots : e8Certificate.roots.length = 240 :=
-  Certificates.certificate1952.1
-
 theorem isRoot_e8RootVec (m : Fin 240) : IsRoot Tag.E8 (e8RootVec m) :=
-  RootCertificate.isRoot_root e8Certificate_check m (by rw [length_e8Certificate_roots]; exact m.2)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.e8Certificate_check m (by rw [CertificateChecks.Batch1952.length_e8Certificate_roots_0]; exact m.2)
 
 theorem isRoot_iff_exists_e8RootVec {v : Fin Tag.E8.rank → ℤ} :
     IsRoot Tag.E8 v ↔ ∃ m : Fin 240, e8RootVec m = v := by
   refine ⟨fun h => ?_, fun ⟨m, hm⟩ => hm ▸ isRoot_e8RootVec m⟩
-  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq e8Certificate_check h
-  exact ⟨⟨k, length_e8Certificate_roots ▸ hk⟩, rfl⟩
+  obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e8Certificate_check h
+  exact ⟨⟨k, CertificateChecks.Batch1952.length_e8Certificate_roots_0 ▸ hk⟩, rfl⟩
 
 @[expose] def e8support13 : Set (Fin Tag.E8.rank) := {e8Index 0, e8Index 2}
 
@@ -32,12 +29,8 @@ theorem mem_e8support13_0 : e8Index 0 ∈ e8support13 := (mem_e8support13 _).2 (
 
 theorem mem_e8support13_2 : e8Index 2 ∈ e8support13 := (mem_e8support13 _).2 (Or.inr rfl)
 
-theorem exists_e8RootVec_e8a2Weight :
-    ∀ k : Fin 3, ∃ m : Fin 240, e8RootVec m = e8a2Weight k :=
-  Certificates.certificate1952.2.1
-
 theorem isRoot_e8a2Weight (k : Fin 3) : IsRoot Tag.E8 (e8a2Weight k) := by
-  obtain ⟨m, hm⟩ := exists_e8RootVec_e8a2Weight k
+  obtain ⟨m, hm⟩ := CertificateChecks.Batch1952.exists_e8RootVec_e8a2Weight_1 k
   rw [← hm]
   exact isRoot_e8RootVec m
 
@@ -57,7 +50,7 @@ variable (K : Type) [Field K]
 @[expose] def e8a2Vec (k : Fin 3) : RootModule Tag.E8 K := Finsupp.single (e8a2Label k) 1
 
 theorem rootVec_e8a2Weight (k : Fin 3) : rootVec Tag.E8 K (e8a2Weight k) = e8a2Vec K k :=
-  CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K (isRoot_e8a2Weight k)
+  LieType.Ree.rootVec_eq_single K (isRoot_e8a2Weight k)
 
 variable {K}
 
@@ -68,18 +61,18 @@ theorem e8_rootVec_eq_zero_of_not_isRoot {β : Fin Tag.E8.rank → ℤ} (hβ : �
 theorem e8a2Vec_apply (k i : Fin 3) : e8a2Vec K k (e8a2Label i) = if i = k then 1 else 0 := by
   rw [e8a2Vec, Finsupp.single_apply]
   by_cases h : i = k
-  · rw [ite_eq_left (congrArg e8a2Label h).symm, ite_eq_left h]
-  · rw [ite_eq_right fun e => h (e8a2Label_injective e).symm, ite_eq_right h]
+  · rw [ite_eq_left (congrArg e8a2Label h), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (e8a2Label_injective e), ite_eq_right h]
 
 theorem rootVec_apply_e8a2Label (γ : Fin Tag.E8.rank → ℤ) (i : Fin 3) :
     rootVec Tag.E8 K γ (e8a2Label i) = if γ = e8a2Weight i then 1 else 0 := by
   by_cases hγ : IsRoot Tag.E8 γ
-  · rw [CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K hγ, Finsupp.single_apply]
+  · rw [LieType.Ree.rootVec_eq_single K hγ, Finsupp.single_apply]
     by_cases h : γ = e8a2Weight i
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [e8_rootVec_eq_zero_of_not_isRoot hγ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm, ite_eq_right h]
+  · rw [e8_rootVec_eq_zero_of_not_isRoot hγ, zero_apply, ite_eq_right]
     rintro rfl
     exact hγ (isRoot_e8a2Weight i)
 
@@ -102,12 +95,12 @@ theorem eq_sum_of_mem_e8a2Module {m : RootModule Tag.E8 K} (hm : m ∈ e8a2Modul
     conv_lhs => rw [hx, hy]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.add_apply, add_smul]
+    rw [add_apply, add_smul]
   | smul c x _ hx =>
     conv_lhs => rw [hx]
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, mul_smul]
+    rw [smul_apply, smul_eq_mul, mul_smul]
 
 theorem rootVec_mem_e8a2Module {γ : Fin Tag.E8.rank → ℤ}
     (h : (∀ m : Fin 240, e8RootVec m ≠ γ) ∨ ∃ k, e8a2Weight k = γ) :
@@ -121,20 +114,12 @@ theorem rootVec_mem_e8a2Module {γ : Fin Tag.E8.rank → ℤ}
   · rw [rootVec_e8a2Weight]
     exact e8a2Vec_mem k
 
-theorem e8_cartan_eq : Tag.cartan .E8 = CartanMatrix.E 8 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-theorem e8_posDef_cartan : ((Tag.cartan .E8).map (Int.cast : ℤ → ℚ)).PosDef := by
-  rw [e8_cartan_eq]
-  exact TauCeti.posDef_map_intCast_cartanMatrix_E8
-
 theorem xOp_rootVec_E8 (i : Fin Tag.E8.rank) (c : K) {α : Fin Tag.E8.rank → ℤ}
     (hα : IsRoot Tag.E8 α) (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
     xOp Tag.E8 K i c (rootVec Tag.E8 K α) =
       rootVec Tag.E8 K α + c • rootVec Tag.E8 K (α + Pi.single i 1) := by
   by_cases hr : IsRoot Tag.E8 (α + Pi.single i 1)
-  · exact CFSG.TauCetiBridge.Minuscule.xOp_rootVec_of_add K e8_posDef_cartan i c hα h₁ h₂ hr
+  · exact CFSG.TauCetiBridge.Minuscule.xOp_rootVec_of_add K Timmesfeld.ARS.CaseE.posDef_E8 i c hα h₁ h₂ hr
   · rw [CFSG.TauCetiBridge.Minuscule.xOp_rootVec_of_not_add K i c hα h₁ h₂ hr,
       e8_rootVec_eq_zero_of_not_isRoot hr, smul_zero, add_zero]
 
@@ -143,39 +128,25 @@ theorem yOp_rootVec_E8 (i : Fin Tag.E8.rank) (c : K) {α : Fin Tag.E8.rank → �
     yOp Tag.E8 K i c (rootVec Tag.E8 K α) =
       rootVec Tag.E8 K α + c • rootVec Tag.E8 K (α - Pi.single i 1) := by
   by_cases hr : IsRoot Tag.E8 (α - Pi.single i 1)
-  · exact CFSG.TauCetiBridge.Minuscule.yOp_rootVec_of_sub K e8_posDef_cartan i c hα h₁ h₂ hr
+  · exact CFSG.TauCetiBridge.Minuscule.yOp_rootVec_of_sub K Timmesfeld.ARS.CaseE.posDef_E8 i c hα h₁ h₂ hr
   · rw [CFSG.TauCetiBridge.Minuscule.yOp_rootVec_of_not_sub K i c hα h₁ h₂ hr,
       e8_rootVec_eq_zero_of_not_isRoot hr, smul_zero, add_zero]
-
-theorem e8a2Weight_ne_single : ∀ k : Fin 3, ∀ i : Fin 8, (i = 0 ∨ i = 2) →
-    e8a2Weight k ≠ Pi.single (e8Index i) 1 ∧ e8a2Weight k ≠ -Pi.single (e8Index i) 1 :=
-  Certificates.certificate1952.2.2.1
-
-theorem e8a2Weight_add_single : ∀ k : Fin 3, ∀ i : Fin 8, (i = 0 ∨ i = 2) →
-    (∀ m : Fin 240, e8RootVec m ≠ e8a2Weight k + Pi.single (e8Index i) 1) ∨
-      ∃ k', e8a2Weight k' = e8a2Weight k + Pi.single (e8Index i) 1 :=
-  Certificates.certificate1952.2.2.2.1
-
-theorem e8a2Weight_sub_single : ∀ k : Fin 3, ∀ i : Fin 8, (i = 0 ∨ i = 2) →
-    (∀ m : Fin 240, e8RootVec m ≠ e8a2Weight k - Pi.single (e8Index i) 1) ∨
-      ∃ k', e8a2Weight k' = e8a2Weight k - Pi.single (e8Index i) 1 :=
-  Certificates.certificate1952.2.2.2.2.1
 
 theorem xOp_e8a2Vec {i : Fin Tag.E8.rank} (hi : i ∈ e8support13) (c : K) (k : Fin 3) :
     xOp Tag.E8 K i c (e8a2Vec K k) =
       e8a2Vec K k + c • rootVec Tag.E8 K (e8a2Weight k + Pi.single i 1) := by
   rw [← rootVec_e8a2Weight]
   exact xOp_rootVec_E8 i c (isRoot_e8a2Weight k)
-    (e8a2Weight_ne_single k i ((mem_e8support13 i).1 hi)).1
-    (e8a2Weight_ne_single k i ((mem_e8support13 i).1 hi)).2
+    (CertificateChecks.Batch1952.e8a2Weight_ne_single_2 k i ((mem_e8support13 i).1 hi)).1
+    (CertificateChecks.Batch1952.e8a2Weight_ne_single_2 k i ((mem_e8support13 i).1 hi)).2
 
 theorem yOp_e8a2Vec {i : Fin Tag.E8.rank} (hi : i ∈ e8support13) (c : K) (k : Fin 3) :
     yOp Tag.E8 K i c (e8a2Vec K k) =
       e8a2Vec K k + c • rootVec Tag.E8 K (e8a2Weight k - Pi.single i 1) := by
   rw [← rootVec_e8a2Weight]
   exact yOp_rootVec_E8 i c (isRoot_e8a2Weight k)
-    (e8a2Weight_ne_single k i ((mem_e8support13 i).1 hi)).1
-    (e8a2Weight_ne_single k i ((mem_e8support13 i).1 hi)).2
+    (CertificateChecks.Batch1952.e8a2Weight_ne_single_2 k i ((mem_e8support13 i).1 hi)).1
+    (CertificateChecks.Batch1952.e8a2Weight_ne_single_2 k i ((mem_e8support13 i).1 hi)).2
 
 theorem mem_e8a2Module_of_mem {g : ModGL Tag.E8 K}
     (hg : g ∈ subsystemGroup Tag.E8 K e8support13)
@@ -188,7 +159,7 @@ theorem mem_e8a2Module_of_mem {g : ModGL Tag.E8 K}
       obtain ⟨k, rfl⟩ := hx
       rw [xOp_e8a2Vec hi]
       exact add_mem (e8a2Vec_mem k) (Submodule.smul_mem _ _
-        (rootVec_mem_e8a2Module (e8a2Weight_add_single k i ((mem_e8support13 i).1 hi))))
+        (rootVec_mem_e8a2Module (CertificateChecks.Batch1952.e8a2Weight_add_single_3 k i ((mem_e8support13 i).1 hi))))
     | zero => rw [map_zero]; exact zero_mem _
     | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
     | smul a x _ hx => rw [map_smul]; exact Submodule.smul_mem _ _ hx
@@ -197,7 +168,7 @@ theorem mem_e8a2Module_of_mem {g : ModGL Tag.E8 K}
       obtain ⟨k, rfl⟩ := hx
       rw [yOp_e8a2Vec hi]
       exact add_mem (e8a2Vec_mem k) (Submodule.smul_mem _ _
-        (rootVec_mem_e8a2Module (e8a2Weight_sub_single k i ((mem_e8support13 i).1 hi))))
+        (rootVec_mem_e8a2Module (CertificateChecks.Batch1952.e8a2Weight_sub_single_4 k i ((mem_e8support13 i).1 hi))))
     | zero => rw [map_zero]; exact zero_mem _
     | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
     | smul a x _ hx => rw [map_smul]; exact Submodule.smul_mem _ _ hx
@@ -220,9 +191,9 @@ theorem e8a2Mat_mul {g h : ModGL Tag.E8 K} (_hg : g ∈ subsystemGroup Tag.E8 K 
     e8a2Mat (g * h) = e8a2Mat g * e8a2Mat h := by
   ext i j
   rw [e8a2Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_e8a2Vec hh, map_sum,
-    Finsupp.finsetSum_apply, Matrix.mul_apply]
+    sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 theorem e8a2Mat_xUnit {i₀ : Fin 8} (hi : e8Index i₀ ∈ e8support13) {p q : Fin 3}
@@ -230,7 +201,7 @@ theorem e8a2Mat_xUnit {i₀ : Fin 8} (hi : e8Index i₀ ∈ e8support13) {p q : 
       (i = p ∧ j = q))
     (t : K) : e8a2Mat (xUnit Tag.E8 K (e8Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [e8a2Mat, Matrix.of_apply, coe_xUnit, xOp_e8a2Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [e8a2Mat, Matrix.of_apply, coe_xUnit, xOp_e8a2Vec hi, add_apply, smul_apply,
     rootVec_apply_e8a2Label, e8a2Vec_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   have key := hpq i j
@@ -245,7 +216,7 @@ theorem e8a2Mat_yUnit {i₀ : Fin 8} (hi : e8Index i₀ ∈ e8support13) {p q : 
       (i = p ∧ j = q))
     (t : K) : e8a2Mat (yUnit Tag.E8 K (e8Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [e8a2Mat, Matrix.of_apply, coe_yUnit, yOp_e8a2Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [e8a2Mat, Matrix.of_apply, coe_yUnit, yOp_e8a2Vec hi, add_apply, smul_apply,
     rootVec_apply_e8a2Label, e8a2Vec_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   have key := hpq i j
@@ -267,17 +238,12 @@ theorem e8a2Mat_x3 (t : K) : e8a2Mat (xUnit Tag.E8 K (e8Index 2) t) = 1 + single
 theorem e8a2Mat_y3 (t : K) : e8a2Mat (yUnit Tag.E8 K (e8Index 2) t) = 1 + single 2 1 t :=
   e8a2Mat_yUnit mem_e8support13_2 (Certificates.certificate1952.2.2.2.2.2.2.2.2.1) t
 
-theorem e8a2Weight_pairing : ∀ k : Fin 3,
-    (∑ j, Tag.E8.cartan (e8Index 0) j * e8a2Weight k j) = (![1, -1, 0] : Fin 3 → ℤ) k ∧
-    (∑ j, Tag.E8.cartan (e8Index 2) j * e8a2Weight k j) = (![0, 1, -1] : Fin 3 → ℤ) k :=
-  Certificates.certificate1952.2.2.2.2.2.2.2.2.2.1
-
 theorem e8a2Mat_torusElt (i : Fin Tag.E8.rank) (a : Kˣ) :
     e8a2Mat (torusElt Tag.E8 K i a) = Matrix.diagonal fun k =>
       ((a ^ (∑ j, Tag.E8.cartan i j * e8a2Weight k j) : Kˣ) : K) := by
   ext p q
   rw [e8a2Mat, Matrix.of_apply, ← rootVec_e8a2Weight, torusElt_rootVec i a (isRoot_e8a2Weight q),
-    rootVec_e8a2Weight, Finsupp.smul_apply, e8a2Vec_apply, Matrix.diagonal_apply]
+    rootVec_e8a2Weight, smul_apply, e8a2Vec_apply, Matrix.diagonal_apply]
   by_cases h : p = q
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul, mul_one]
@@ -302,7 +268,7 @@ theorem e8a2Mat_e8a2TorusElt (a b : Kˣ) :
     Matrix.diagonal_mul_diagonal]
   congr 1
   funext k
-  obtain ⟨h0, h2⟩ := e8a2Weight_pairing k
+  obtain ⟨h0, h2⟩ := CertificateChecks.Batch1952.e8a2Weight_pairing_9 k
   rw [h0, h2]
   fin_cases k <;> simp [Units.val_mul, _root_.zpow_neg]
 
@@ -343,31 +309,17 @@ theorem e8a2Mat_inv {g : ModGL Tag.E8 K} (hg : g ∈ subsystemGroup Tag.E8 K e8s
   refine (Matrix.inv_eq_right_inv ?_).symm
   rw [← e8a2Mat_mul hg (inv_mem hg), mul_inv_cancel, e8a2Mat_one]
 
-theorem e8chainRoot13_mem : ∀ k l : Fin 3, k ≠ l → ∃ m : Fin 240,
-    e8RootVec m = chainRoot e8chain13 k l ∧
-      ∀ i, ¬(i = e8Index 0 ∨ i = e8Index 2) → e8RootVec m i = 0 :=
-  Certificates.certificate1952.2.2.2.2.2.2.2.2.2.2.1
-
 theorem e8chainRoot13_mem_parabolicRoots {k l : Fin 3} (hkl : k ≠ l) :
     chainRoot e8chain13 k l ∈ parabolicRoots Tag.E8 e8support13 := by
-  obtain ⟨m, hm, hs⟩ := e8chainRoot13_mem k l hkl
+  obtain ⟨m, hm, hs⟩ := CertificateChecks.Batch1952.e8chainRoot13_mem_10 k l hkl
   rw [← hm]
   exact ⟨isRoot_e8RootVec m, fun i hi => hs i ((mem_e8support13 i).not.1 hi)⟩
-
-theorem exists_e8chainRoot13_of_support13 : ∀ m : Fin 240,
-    (∀ i, ¬(i = e8Index 0 ∨ i = e8Index 2) → e8RootVec m i = 0) →
-      ∃ k l : Fin 3, k ≠ l ∧ chainRoot e8chain13 k l = e8RootVec m :=
-  Certificates.certificate1952.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem exists_e8chainRoot13_of_mem {α : Fin Tag.E8.rank → ℤ}
     (hα : α ∈ parabolicRoots Tag.E8 e8support13) :
     ∃ k l : Fin 3, k ≠ l ∧ chainRoot e8chain13 k l = α := by
   obtain ⟨m, rfl⟩ := isRoot_iff_exists_e8RootVec.1 hα.1
-  exact exists_e8chainRoot13_of_support13 m fun i hi => hα.2 i ((mem_e8support13 i).not.2 hi)
-
-theorem e8chainRoot13_eq_sub :
-    ∀ i j : Fin 3, chainRoot e8chain13 i j = e8a2Weight i - e8a2Weight j :=
-  Certificates.certificate1952.2.2.2.2.2.2.2.2.2.2.2.2.1
+  exact CertificateChecks.Batch1952.exists_e8chainRoot13_of_support13_11 m fun i hi => hα.2 i ((mem_e8support13 i).not.2 hi)
 
 theorem pinnedX_mem_e8a2Group {α : Fin Tag.E8.rank → ℤ}
     (hα : α ∈ parabolicRoots Tag.E8 e8support13) (t : K) :
@@ -416,25 +368,9 @@ theorem e8a2RootFamily_comp {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk
   push_cast
   ring
 
-theorem e8chainRoot13_values :
-    chainRoot e8chain13 0 1 = Pi.single (e8Index 0) 1 ∧
-    chainRoot e8chain13 1 2 = Pi.single (e8Index 2) 1 ∧
-    chainRoot e8chain13 1 0 = -Pi.single (e8Index 0) 1 ∧
-    chainRoot e8chain13 2 1 = -Pi.single (e8Index 2) 1 :=
-  Certificates.certificate1952.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem e8chainRoot13_sums :
-    (chainRoot e8chain13 0 1 + chainRoot e8chain13 1 2 = chainRoot e8chain13 0 2 ∧
-      chainRoot e8chain13 0 1 ≠ chainRoot e8chain13 1 2 ∧
-      chainRoot e8chain13 0 1 ≠ -chainRoot e8chain13 1 2) ∧
-    (chainRoot e8chain13 2 1 + chainRoot e8chain13 1 0 = chainRoot e8chain13 2 0 ∧
-      chainRoot e8chain13 2 1 ≠ chainRoot e8chain13 1 0 ∧
-      chainRoot e8chain13 2 1 ≠ -chainRoot e8chain13 1 0) :=
-  Certificates.certificate1952.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 theorem e8a2RootFamily_all : ∀ i j : Fin 3, i ≠ j → E8A2RootFamily K i j := by
-  obtain ⟨c01, c12, c10, c21⟩ := e8chainRoot13_values
-  obtain ⟨s02, s20⟩ := e8chainRoot13_sums
+  obtain ⟨c01, c12, c10, c21⟩ := CertificateChecks.Batch1952.e8chainRoot13_values_13
+  obtain ⟨s02, s20⟩ := CertificateChecks.Batch1952.e8chainRoot13_sums_14
   have f01 : E8A2RootFamily K 0 1 := e8a2RootFamily_of_eq
     (fun t => by rw [c01, pinnedX_single]) e8a2Mat_x1
   have f12 : E8A2RootFamily K 1 2 := e8a2RootFamily_of_eq

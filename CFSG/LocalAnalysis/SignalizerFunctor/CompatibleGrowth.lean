@@ -81,7 +81,7 @@ theorem signalizer_prime_pair_growth [Finite GroupType]
   obtain ⟨element, element_member, combined, combined_pgroup, combined_normalized,
     combined_local, first_contains, second_contains⟩ := normalized_prime_subgroups_fuse prime
       groupPrime prime_prime groupPrime_prime actor localTarget firstLocal secondLocal
-      (elementary_abelian_isPGroup prime actor elementary) local_normalized local_coprime
+      (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) local_normalized local_coprime
       inf_le_right inf_le_right (first_compatible.2.to_le inf_le_left)
       (second_compatible.2.to_le inf_le_left)
       (normalizer_inf_of_le actor first localTarget first_compatible.1.1 local_normalized)

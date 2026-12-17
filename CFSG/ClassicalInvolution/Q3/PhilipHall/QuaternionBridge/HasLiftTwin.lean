@@ -23,7 +23,7 @@ theorem le_map_centralizer_of_isClassicalMember3 (hNc : N ≤ Subgroup.center Y)
     (hL : IsClassicalMember3 L (QuotientGroup.mk' N t)) :
     L ≤ (Subgroup.centralizer ({t} : Set Y)).map (QuotientGroup.mk' N) := by
   have hLC : L ≤ Subgroup.centralizer ({QuotientGroup.mk' N t} : Set (Y ⧸ N)) :=
-    isSubnormal_le hL.subnormal
+    IsSubnormal.le hL.subnormal
   obtain ⟨e⟩ := hL.nonempty_equiv
   obtain ⟨ψ, hψs, hψk⟩ := Q3T7T2.exists_proj e
   have hcl := Q3T7T2.odd_closure_of_proj ψ hψs hψk

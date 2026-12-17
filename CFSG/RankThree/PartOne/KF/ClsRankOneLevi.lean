@@ -68,12 +68,6 @@ theorem isCyclic_of_le_sup_of_coprime {G : Type*} [Group G] {X Q R T P : Subgrou
     (MonoidHom.ofInjective hκ).trans (κ.range.equivMapOfInjective R.subtype R.subtype_injective)
   exact isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective
 
-theorem charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
 theorem not_isCyclic_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     (hc : Nat.card G = p ^ 2) (h : ∀ g : G, g ^ p = 1) : ¬ IsCyclic G := by
   intro hcyc

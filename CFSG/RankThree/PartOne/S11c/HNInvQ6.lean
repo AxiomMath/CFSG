@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11c.HNInvPair
 public import CFSG.Sporadic.HNOddCore.SixD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -25,15 +26,6 @@ theorem exists_hom_of_normalizer {C : Type*} [Group C] {Ω : Type*} (φ : C →*
   have h2 : φ' x ∈ D.normalizerMonoidHom.ker := h1
   rw [Subgroup.normalizerMonoidHom_ker, mem_subgroupOf, mem_centralizer_iff] at h2
   exact hcent (φ x) (fun d hd => (h2 d hd).symm)
-
-theorem eq_one_or_eq_of_card_two {G : Type*} [Group G] (K : Subgroup G) (hK : Nat.card K = 2)
-    {t : G} (ht : t ∈ K) (ht1 : t ≠ 1) {x : G} (hx : x ∈ K) : x = 1 ∨ x = t := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : K)).1 hK
-  by_cases hx1 : (⟨x, hx⟩ : K) = 1
-  · exact Or.inl (congrArg Subtype.val hx1)
-  · right
-    have hT : (⟨t, ht⟩ : K) ≠ 1 := fun h => ht1 (congrArg Subtype.val h)
-    exact congrArg Subtype.val ((huniq _ hx1).trans (huniq _ hT).symm)
 
 end Abstract
 
@@ -76,10 +68,6 @@ end Centralizer
 
 section Main
 
-theorem val_t6C : ((t6C : C6) : JH) = aJ := by
-  unfold t6C
-  exact Subtype.coe_mk _ _
-
 theorem exists_q6 :
     ∃ q : C6 →* MulAut (Carrier .HS), ∀ x : C6, q x = 1 → (x : JH) = 1 ∨ (x : JH) = aJ := by
   obtain ⟨χ⟩ := nonempty_Dsub_mulEquiv_HS
@@ -87,13 +75,13 @@ theorem exists_q6 :
     (fun _ hz => centralizer_Dsub_trivial hz) χ
   refine ⟨q, fun x hx => ?_⟩
   have hker : x ∈ phi6.ker := hq x hx
-  rcases eq_one_or_eq_of_card_two phi6.ker card_ker_phi6 t6C_mem_ker t6C_ne_one hker with h | h
+  rcases eq_one_or_eq_of_card_subgroup_two phi6.ker card_ker_phi6 t6C_mem_ker t6C_ne_one hker with h | h
   · left
     rw [h]
     rfl
   · right
     rw [h]
-    exact val_t6C
+    exact EvenSporadicStandard.TwoHS.coe_t6C
 
 end Main
 

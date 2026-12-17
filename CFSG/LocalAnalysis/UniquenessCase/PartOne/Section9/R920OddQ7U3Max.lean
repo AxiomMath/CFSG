@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Block
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Count
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Fix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,14 +36,14 @@ theorem card_centralizer_zSU (hp2 : p ≠ 2) :
   have h := card_inf_centralizer_zSU hF hp2 ⊤ le_top
   rw [top_inf_eq, top_inf_eq, card_inf_range_embSU_range_tSU hF, card_range_embSU hF,
     card_range_tSU hF] at h
-  exact card_centralizer_aux (two_le_prime_pow_of_card hF) h
+  exact card_centralizer_aux (RankThreeTheoremC.WeakClosureHeis.psu_two_le hF) h
 
 theorem eq_top_of_centralizer_le [IsSimpleGroup (SU (unitaryInvolution F p f) 3)] (hp2 : p ≠ 2)
     (hq3 : p ^ f % 3 = 1) (h7 : (7 : F) ≠ 0) {W : Subgroup (SU (unitaryInvolution F p f) 3)}
     (hCW : Subgroup.centralizer ({zSU hF} : Set (SU (unitaryInvolution F p f) 3)) ≤ W)
     (hU : rootU hF ≤ W → W = ⊤) {a d : SU (unitaryInvolution F p f) 3} (haW : a ∈ W)
     (hdW : d ∈ W) (ha7 : a ^ 7 = 1) (ha1 : a ≠ 1) (hda : d * a * d⁻¹ = a ^ 2) : W = ⊤ := by
-  have hq2 := two_le_prime_pow_of_card hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hC := centralizer_zSU hF hp2
   have hCW' : (embSU (unitaryInvolution F p f)).range ⊔ (tSU hF).range ≤ W := hC ▸ hCW
   have hLW : (embSU (unitaryInvolution F p f)).range ≤ W := le_sup_left.trans hCW'

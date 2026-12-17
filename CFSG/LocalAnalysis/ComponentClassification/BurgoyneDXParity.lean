@@ -81,7 +81,7 @@ theorem spin_mul_self_eq (hQ : Q.Nondegenerate) (hrad : ∀ v, (∀ w, polar Q v
     exact eq_neg_of_add_eq_zero_left h
   have hiso : ∀ v w, polar Q (u v) (u w) = polar Q v w := by
     intro v w
-    simp only [polar, hu, LinearEquiv.coe_coe, ← map_add, map_spinAction]
+    simp only [polar, hu, LinearEquiv.coe_toLinearMap, ← map_add, map_spinAction]
   set B : LinearMap.BilinForm F U := ((associatedHom F) Q).domRestrict₁₂ U U with hB
   have hBs : LinearMap.IsSymm B := (QuadraticForm.associated_isSymm F Q).domRestrict U
   obtain ⟨b, hb⟩ := LinearMap.BilinForm.exists_orthogonal_basis hBs
@@ -220,8 +220,8 @@ theorem mem_ker_reindex_add_id_iff {σ ι : Type} [Fintype σ] [Fintype ι] [Dec
     v ∈ LinearMap.ker (Matrix.toLin' (Matrix.reindex e e M) + LinearMap.id) ↔
       v ∘ e ∈ LinearMap.ker (Matrix.toLin' M + LinearMap.id) := by
   rw [LinearMap.mem_ker, LinearMap.mem_ker, LinearMap.add_apply, LinearMap.add_apply,
-    LinearMap.id_apply, LinearMap.id_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-    Matrix.reindex_apply, Matrix.submatrix_mulVec_equiv]
+    LinearMap.id_apply, LinearMap.id_apply, Matrix.toLin'_apply', Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.reindex_apply, Matrix.submatrix_mulVec_equiv]
   simp only [Equiv.symm_symm]
   constructor
   · intro h
@@ -293,7 +293,7 @@ theorem mul_self_eq_negOne8_iff (hp2 : p ≠ 2) (x : Sp8 F) (hx : spinM F (x * x
         (spinMatrix (quadPlus 4 F) x : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) F) := by
     rw [hvalGL]
     rfl
-  rw [hval, finrank_ker_reindex_add_id, coe_spinMatrix, Matrix.toLin'_toMatrix'] at hm
+  rw [hval, finrank_ker_reindex_add_id, coe_spinMatrix, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix'] at hm
   have hxx : ∀ v, spinAction (quadPlus 4 F) x (spinAction (quadPlus 4 F) x v) = v := by
     intro v
     have hk : x * x ∈ (spinM F).ker := hx

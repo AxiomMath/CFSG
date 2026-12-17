@@ -38,14 +38,6 @@ theorem subgroup_center_map_injective {ImageType : Type imageUniverse} [Group Im
   rw [hom_eq] at mapped_eq
   exact mapped_eq
 
-theorem normalizer_subtype_map (parent : Subgroup GroupType) (subgroup : Subgroup parent) :
-    (Subgroup.normalizer (subgroup : Set parent)).map parent.subtype =
-      parent ⊓ Subgroup.normalizer (subgroup.map parent.subtype : Set GroupType) := by
-  have equal := normalizer_subgroupOf_map parent (subgroup.map parent.subtype)
-    (Subgroup.map_subtype_le _)
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective parent.subtype_injective] at equal
-  exact equal
-
 variable [Finite GroupType]
 
 theorem two_stage_ambient_sylow_lift (prime : ℕ) (prime_prime : prime.Prime)
@@ -83,7 +75,7 @@ theorem two_stage_ambient_sylow_normalizer_factorization
   obtain ⟨internalSylow, mapped_eq⟩ := two_stage_ambient_sylow_lift prime prime_prime parent sylow
   have internal_factorization := two_stage_sylow_normalizer_factorization prime prime_prime internalSylow
   have mapped_factorization := congrArg (Subgroup.map parent.subtype) internal_factorization
-  rw [Subgroup.map_sup, normalizer_subtype_map, ← MonoidHom.range_eq_map,
+  rw [Subgroup.map_sup, subgroup_normalizer_map, ← MonoidHom.range_eq_map,
     parent.subtype_range, mapped_eq] at mapped_factorization
   exact mapped_factorization.symm
 
@@ -99,7 +91,7 @@ theorem two_stage_ambient_sylow_center_normalizer_factorization
   have internal_factorization :=
     two_stage_sylow_center_normalizer_factorization prime prime_prime internalSylow
   have mapped_factorization := congrArg (Subgroup.map parent.subtype) internal_factorization
-  rw [Subgroup.map_sup, normalizer_subtype_map, ← MonoidHom.range_eq_map,
+  rw [Subgroup.map_sup, subgroup_normalizer_map, ← MonoidHom.range_eq_map,
     parent.subtype_range, subgroup_center_map_injective parent.subtype parent.subtype_injective,
     mapped_eq] at mapped_factorization
   exact mapped_factorization.symm

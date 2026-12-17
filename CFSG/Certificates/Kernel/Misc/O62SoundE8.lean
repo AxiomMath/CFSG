@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.O62SoundBits
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -14,13 +17,13 @@ open CFSG.LargeExtraspecial.O62
 
 theorem mem8_iff (E y : ℕ) : mem8 E y = true ↔ y ∈ e8List E := by
   unfold mem8 e8List
-  rw [letB_eq, anyN_iff]
-  simp [beq_eq_decide]
+  rw [E6Std.letB_eq', anyN_iff]
+  simp [cen_beq]
 
 theorem nodup8_iff (E : ℕ) : nodup8 E = true ↔ (e8List E).Nodup := by
   unfold nodup8 e8List
   rw [allN_iff, List.nodup_map_iff_inj_on List.nodup_range]
-  simp only [allN_iff, notB_eq, beq_eq_decide, Bool.not_eq_true', decide_eq_false_iff_not,
+  simp only [allN_iff, LQT.Cov.Parse.notB_eq', cen_beq, Bool.not_eq_true', decide_eq_false_iff_not,
     List.mem_range]
   constructor
   · intro h x hx y hy hxy
@@ -68,7 +71,7 @@ theorem pack8_eq {a₀ a₁ a₂ a₃ a₄ a₅ a₆ a₇ : ℕ} (h₀ : a₀ < 
       (Nat.lor (Nat.shiftLeft a₁ 36) a₀))) =
     a₇ * 2 ^ 252 + a₆ * 2 ^ 216 + a₅ * 2 ^ 180 + a₄ * 2 ^ 144 + a₃ * 2 ^ 108 + a₂ * 2 ^ 72 +
       a₁ * 2 ^ 36 + a₀ := by
-  simp only [raw_lor, raw_shl, Nat.shiftLeft_eq]
+  simp only [CFSG.raw_lor, CFSG.r_shl, Nat.shiftLeft_eq]
   have e1 : (a₇ * 2 ^ 252) ||| (a₆ * 2 ^ 216) = a₇ * 2 ^ 252 + a₆ * 2 ^ 216 :=
     lor_add_of (s := 252) ⟨a₇, by ring⟩ (by omega)
   have e2 : (a₅ * 2 ^ 180) ||| (a₄ * 2 ^ 144) = a₅ * 2 ^ 180 + a₄ * 2 ^ 144 :=
@@ -106,7 +109,7 @@ theorem e8List_spanE (x y z : ℕ) :
   have hl : ∀ a b : ℕ, Code.mul a b < 2 ^ 36 := fun a b => Code.mul_lt a b
   have h1 : Code.one < 2 ^ 36 := Code.one_lt
   unfold spanE
-  simp only [letN_eq, mulK_eq, oneK_eq]
+  simp only [KS.PK.letN_val, mulK_eq, oneK_eq]
   rw [pack8_eq (hl _ _) (hl _ _) (hl _ _) (hl _ _) (hl _ _) (hl _ _) (hl _ _),
     e8List_sum (hl _ _) (hl _ _) (hl _ _) (hl _ _) (hl _ _) (hl _ _) (hl _ _) h1]
   rfl
@@ -136,8 +139,8 @@ theorem certOK8_iff (E : ℕ) (k : List ℕ) :
     certOK8 E k = true ↔ Check.certOK (e8List E) k = true := by
   rw [certOK_iff]
   unfold certOK8
-  simp only [letB_eq, wordCK_eq, revN_eq, andB_eq, Bool.and_eq_true, allN_iff, anyN_iff, mem8_iff,
-    notB_eq, mulK_eq, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, e8List, List.mem_map,
+  simp only [E6Std.letB_eq', wordCK_eq, revN_eq, E6Std.andB_eq', Bool.and_eq_true, allN_iff, anyN_iff, mem8_iff,
+    LQT.Cov.Parse.notB_eq', mulK_eq, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, e8List, List.mem_map,
     List.mem_range]
   constructor
   · rintro ⟨h1, i, hi, hn⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.H92.RadDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -28,11 +29,6 @@ theorem GL_inv_mulVec_mulVec {n : ℕ} (B : GL (Fin n) (ZMod 2)) (x : Fin n → 
     ((B⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
       ((B : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = x := by
   rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
-private theorem GL_mulVec_inv_mulVec {n : ℕ} (B : GL (Fin n) (ZMod 2)) (x : Fin n → ZMod 2) :
-    (B : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
-      (((B⁻¹ : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
 
 theorem mem_radMat_iff_sub_mem_and_fix {n : ℕ} {D : Submodule (ZMod 2) (Fin n → ZMod 2)}
     {B : GL (Fin n) (ZMod 2)} :

@@ -68,7 +68,7 @@ theorem singer_sections [Finite K] (A B D : Subgroup K) (hBA : B ≤ A) (hBne : 
             rw [h2]
             exact h1 }
   have : Nontrivial (↥A ⧸ B.subgroupOf A) := by
-    obtain ⟨a, haA, haB⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hBA hBne)
+    obtain ⟨a, haA, haB⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hBA hBne)
     refine ⟨⟨QuotientGroup.mk ⟨a, haA⟩, 1, fun h => haB ?_⟩⟩
     have := (QuotientGroup.eq_one_iff (N := B.subgroupOf A) (⟨a, haA⟩ : ↥A)).mp h
     exact this

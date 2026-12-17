@@ -196,7 +196,7 @@ theorem exists_diagonal_component {L : Subgroup X} (hL : IsComponent L) {f : X} 
           (IsSubnormal.step inf_le_right hN3 (IsSubnormal.refl C)))
     have h1 : IsSubnormal (Δ.subgroupOf C) ⊤ :=
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hΔC).mpr hchain
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h1
+    exact IsSubnormal.mathlib h1
       Subgroup.IsSubnormal.top
 
 end Diagonal

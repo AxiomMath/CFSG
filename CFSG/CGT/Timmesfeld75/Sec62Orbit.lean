@@ -35,13 +35,6 @@ theorem ncard_conjSet_mul_card [Finite G] (H Q : Subgroup G) :
     ← Subgroup.index_eq_card, hcard]
   exact Subgroup.index_mul_card _
 
-theorem ncard_biUnion_const {ι α : Type*} [Finite α] {t : Set ι} (ht : t.Finite)
-    {s : ι → Set α} (hd : t.PairwiseDisjoint s) {m : ℕ} (hm : ∀ i ∈ t, (s i).ncard = m) :
-    (⋃ i ∈ t, s i).ncard = t.ncard * m := by
-  rw [ht.ncard_biUnion (fun _ _ => Set.toFinite _) hd, finsum_mem_congr rfl hm,
-    finsum_mem_eq_finite_toFinset_sum _ ht, Finset.sum_const, smul_eq_mul,
-    ← Set.ncard_eq_toFinset_card t ht]
-
 theorem ncard_mul_pred_add_one_le {G : Type*} [Group G] [Finite G] (J : Subgroup G) {s : Set (Subgroup G)}
     (hs : ∀ A ∈ s, ∀ B ∈ s, A ≠ B → A ⊓ B = ⊥) {c : ℕ}
     (hc : ∀ A ∈ s, Nat.card ↥(A ⊓ J) = c) : s.ncard * (c - 1) + 1 ≤ Nat.card J := by

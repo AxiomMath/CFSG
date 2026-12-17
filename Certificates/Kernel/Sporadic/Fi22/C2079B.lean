@@ -62,15 +62,6 @@ theorem mem_H
     (fun G hG hfix => Fi22C2066.fi22P_sep hG hfix) hq hG hs)
   exact ((fi22H_le hc) (strong_le_H hc (Subgroup.subset_closure ⟨j, hsz ▸ hj, rfl⟩))).1
 
-theorem ct_of_sl {N NS CH : Nat} {f : Nat → Bool} (hN : N ≤ NS * CH)
-    (hs : ∀ s < NS, allN CH (fun d => strictB (Nat.add (s * CH) d) (fun i =>
-      bIf(Nat.blt i N, f i, true))) = true) : ∀ i < N, f i = true := by
-  intro i hi
-  obtain ⟨hCH, hsk, e⟩ := slice_cover hN hi
-  have h1 := allN_spec (hs (i / CH) hsk) (i % CH) (Nat.mod_lt _ hCH)
-  rw [strictB_eq, e] at h1
-  exact bIf_of_true (Nat.blt_eq ▸ hi) h1
-
 theorem getElem_extract9 {a : Array (Array Nat)} {j : Nat} (hj : j < 9) (ha : 9 ≤ a.size) :
     (a.extract 0 9)[j]! = a[j]! := by
   rw [getElem!_pos _ j (by simp; omega), getElem!_pos a j (by omega), Array.getElem_extract]
@@ -137,14 +128,14 @@ theorem inNormal3 :
       isInvA 3510 SN3[i]! (invCand 3510 SN3[i]!) = true ∧ permOfArr 3510 SN3[i]! ∈ fi22P := by
     intro i hi
     obtain ⟨h1, -, h3⟩ := by simpa only [bAnd_iff] using allN_spec Fo22M.cnN3 i hi
-    rw [ofFn_get hi]
-    exact ⟨(rep_of_perm h3).1, (rep_of_perm h3).2, mem_P h1 (allN_spec Fo22M.pN3 i hi) h3⟩
+    rw [Fi24C.ofFn1_get hi]
+    exact ⟨(Fi24C.rep_of_perm h3).1, (Fi24C.rep_of_perm h3).2, mem_P h1 (allN_spec Fo22M.pN3 i hi) h3⟩
   have hH : ∀ i < 2, siftA 3510 (rawLevels 3510 (fi22CentStrong 3) fo22HBase) fo22HBase 0 SN3[i]! =
       true := by
     intro i hi
     obtain ⟨hr, -, hp⟩ := hN i (by omega)
     refine (siftA_iff_mem_fi22H (c := 3) (by norm_num) hr).2 ?_
-    have e : SN3[i]! = unpack 3510 12 (Fo22N3.S i) := ofFn_get (by omega)
+    have e : SN3[i]! = unpack 3510 12 (Fo22N3.S i) := Fi24C.ofFn1_get (by omega)
     have hr' : Rep 3510 (unpack 3510 12 (Fo22N3.S i)) (permOfArr 3510 SN3[i]!) := fun x => by
       rw [← e]
       exact hr x
@@ -162,7 +153,7 @@ theorem inNormal3 :
     obtain ⟨hci, -, -⟩ := by simpa only [bAnd_iff] using allN_spec Fo22M.cnN3 i (by omega)
     have hgj : ((fi22CentStrong 3).extract 0 9)[j]! = unpack 3510 12 (Fi22H3.S j) := by
       rw [getElem_extract9 hj (by rw [hbH.2.2.2.1]; norm_num), hbH.2.2.2.2.1 j (by omega)]
-    have hrg := rep_of_perm hperm
+    have hrg := Fi24C.rep_of_perm hperm
     have hconj : Rep 3510 (conjA 3510 ((fi22CentStrong 3).extract 0 9)[j]! SN3[i]!)
         (permOfArr 3510 (unpack 3510 12 (Fi22H3.S j)) * (permOfArr 3510 SN3[i]! *
           (permOfArr 3510 (unpack 3510 12 (Fi22H3.S j)))⁻¹)) := by
@@ -170,7 +161,7 @@ theorem inNormal3 :
       exact rep_conj hrg.1 hrg.2 hr
     have he : conjA 3510 ((fi22CentStrong 3).extract 0 9)[j]! SN3[i]! =
         unpack 3510 12 (pconj 3510 12 (Fi22H3.S j) (Fo22N3.S i) (Fi22H3.SI j)) := by
-      rw [hgj, ofFn_get (by omega), conj_unpack hcs hci hcsi hperm]
+      rw [hgj, Fi24C.ofFn1_get (by omega), conj_unpack hcs hci hcsi hperm]
     have hconj' : Rep 3510 (unpack 3510 12 (pconj 3510 12 (Fi22H3.S j) (Fo22N3.S i) (Fi22H3.SI j)))
         (permOfArr 3510 (unpack 3510 12 (Fi22H3.S j)) * (permOfArr 3510 SN3[i]! *
           (permOfArr 3510 (unpack 3510 12 (Fi22H3.S j)))⁻¹)) := by
@@ -203,14 +194,14 @@ theorem inNormal4 :
       isInvA 3510 SN4[i]! (invCand 3510 SN4[i]!) = true ∧ permOfArr 3510 SN4[i]! ∈ fi22P := by
     intro i hi
     obtain ⟨h1, -, h3⟩ := by simpa only [bAnd_iff] using allN_spec Fo22M.cnN4 i hi
-    rw [ofFn_get hi]
-    exact ⟨(rep_of_perm h3).1, (rep_of_perm h3).2, mem_P h1 (allN_spec Fo22M.pN4 i hi) h3⟩
+    rw [Fi24C.ofFn1_get hi]
+    exact ⟨(Fi24C.rep_of_perm h3).1, (Fi24C.rep_of_perm h3).2, mem_P h1 (allN_spec Fo22M.pN4 i hi) h3⟩
   have hH : ∀ i < 2, siftA 3510 (rawLevels 3510 (fi22CentStrong 4) fo22HBase) fo22HBase 0 SN4[i]! =
       true := by
     intro i hi
     obtain ⟨hr, -, hp⟩ := hN i (by omega)
     refine (siftA_iff_mem_fi22H (c := 4) (by norm_num) hr).2 ?_
-    have e : SN4[i]! = unpack 3510 12 (Fo22N4.S i) := ofFn_get (by omega)
+    have e : SN4[i]! = unpack 3510 12 (Fo22N4.S i) := Fi24C.ofFn1_get (by omega)
     have hr' : Rep 3510 (unpack 3510 12 (Fo22N4.S i)) (permOfArr 3510 SN4[i]!) := fun x => by
       rw [← e]
       exact hr x
@@ -228,7 +219,7 @@ theorem inNormal4 :
     obtain ⟨hci, -, -⟩ := by simpa only [bAnd_iff] using allN_spec Fo22M.cnN4 i (by omega)
     have hgj : ((fi22CentStrong 4).extract 0 9)[j]! = unpack 3510 12 (Fi22H4.S j) := by
       rw [getElem_extract9 hj (by rw [hbH.2.2.2.1]; norm_num), hbH.2.2.2.2.1 j (by omega)]
-    have hrg := rep_of_perm hperm
+    have hrg := Fi24C.rep_of_perm hperm
     have hconj : Rep 3510 (conjA 3510 ((fi22CentStrong 4).extract 0 9)[j]! SN4[i]!)
         (permOfArr 3510 (unpack 3510 12 (Fi22H4.S j)) * (permOfArr 3510 SN4[i]! *
           (permOfArr 3510 (unpack 3510 12 (Fi22H4.S j)))⁻¹)) := by
@@ -236,7 +227,7 @@ theorem inNormal4 :
       exact rep_conj hrg.1 hrg.2 hr
     have he : conjA 3510 ((fi22CentStrong 4).extract 0 9)[j]! SN4[i]! =
         unpack 3510 12 (pconj 3510 12 (Fi22H4.S j) (Fo22N4.S i) (Fi22H4.SI j)) := by
-      rw [hgj, ofFn_get (by omega), conj_unpack hcs hci hcsi hperm]
+      rw [hgj, Fi24C.ofFn1_get (by omega), conj_unpack hcs hci hcsi hperm]
     have hconj' : Rep 3510 (unpack 3510 12 (pconj 3510 12 (Fi22H4.S j) (Fo22N4.S i) (Fi22H4.SI j)))
         (permOfArr 3510 (unpack 3510 12 (Fi22H4.S j)) * (permOfArr 3510 SN4[i]! *
           (permOfArr 3510 (unpack 3510 12 (Fi22H4.S j)))⁻¹)) := by

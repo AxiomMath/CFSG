@@ -21,7 +21,7 @@ theorem s16c1_core_bot_V (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig 
     ∀ h ∈ centralizer ({z} : Set G),
       ¬ V ⊓ conjSubgroup V h ≤ Subgroup.zpowers z → h ∈ D.M := by
   intro h hh hnot
-  rw [IsConcreteLE.not_le_iff_exists] at hnot
+  rw [not_le_iff_exists_mem_notMem] at hnot
   obtain ⟨w, hw, hwz⟩ := hnot
   have hwV : w ∈ V := hw.1
   have hz2 : z ^ 2 = 1 := hV.2 z hz

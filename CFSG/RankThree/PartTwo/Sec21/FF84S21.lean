@@ -12,6 +12,8 @@ import CFSG.Walter.W67.W1Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -32,52 +34,6 @@ open CFSG.Open (IsElemAbelian IsTwoLocal)
 open CFSG.RankThree.PartTwo.Sec21.FF79 (FF79Hyp FF79_1_3 FF79TheoremA_simpleK FF79TheoremA_simpleK4)
 
 variable {G : Type} [Group G]
-
-private theorem comm_of_isPGroup_of_cyclic_sylow {H : Type} [Group H] [Finite H]
-    (hS : ∀ P : Sylow 3 H, IsCyclic ↥(P : Subgroup H)) {R : Subgroup H} (hR : IsPGroup 3 R)
-    {r s : H} (hr : r ∈ R) (hs : s ∈ R) : r * s = s * r := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hRP⟩ := hR.exists_le_sylow
-  have := hS P
-  exact congrArg Subtype.val
-    ((inferInstance : IsMulCommutative ↥(P : Subgroup H)).is_comm.comm ⟨r, hRP hr⟩ ⟨s, hRP hs⟩)
-
-private theorem mem_zpowers_of_cyclic_sylow {H : Type} [Group H] [Finite H]
-    (hS : ∀ P : Sylow 3 H, IsCyclic ↥(P : Subgroup H)) {u v : H} (hu3 : u ^ 3 = 1)
-    (hu1 : u ≠ 1) (hv3 : v ^ 3 = 1) (hv1 : v ≠ 1) (huv : Commute u v) :
-    u ∈ Subgroup.zpowers v := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hou : orderOf u = 3 := orderOf_eq_prime hu3 hu1
-  have hov : orderOf v = 3 := orderOf_eq_prime hv3 hv1
-  have hzu : IsPGroup 3 (Subgroup.zpowers u) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hou, pow_one])
-  have hzv : IsPGroup 3 (Subgroup.zpowers v) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hov, pow_one])
-  have hle : Subgroup.zpowers u ≤
-      Subgroup.normalizer ((Subgroup.zpowers v : Subgroup H) : Set H) := by
-    rw [Subgroup.zpowers_le]
-    refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [Subgroup.mem_centralizer_iff]
-    rintro h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact huv.symm.zpow_left k
-  obtain ⟨P, hP⟩ := (IsPGroup.to_sup_of_normal_right' hzu hzv hle).exists_le_sylow
-  have := hS P
-  have hmu : u ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_left (Subgroup.mem_zpowers u))
-  have hmv : v ∈ (P : Subgroup H) := hP (Subgroup.mem_sup_right (Subgroup.mem_zpowers v))
-  have hu' : orderOf (⟨u, hmu⟩ : (P : Subgroup H)) = 3 := by
-    rw [Subgroup.orderOf_mk, hou]
-  have hv' : orderOf (⟨v, hmv⟩ : (P : Subgroup H)) = 3 := by
-    rw [Subgroup.orderOf_mk, hov]
-  have heq : Subgroup.zpowers (⟨u, hmu⟩ : (P : Subgroup H)) =
-      Subgroup.zpowers (⟨v, hmv⟩ : (P : Subgroup H)) :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hu', hv'])
-  have hmem : (⟨u, hmu⟩ : (P : Subgroup H)) ∈
-      Subgroup.zpowers (⟨v, hmv⟩ : (P : Subgroup H)) := by
-    rw [← heq]
-    exact Subgroup.mem_zpowers _
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact Subgroup.mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 private theorem ffStandardJ_of_cyc [Finite G] {b : G} {L : Subgroup G} (hord : orderOf b = 3)
     (hLC : L ≤ Cen b) (hLN : Cen b ≤ Nor L) (hLq : CFSG.IsQuasisimple L)
@@ -164,20 +120,6 @@ private theorem ffStandardJ_of_cyc [Finite G] {b : G} {L : Subgroup G} (hord : o
   have hz1 := eq_one_of_mem_center_of_abelian_sylow hK.1.1 P hPab haKc haK3
   exact haK1 hz1
 
-private theorem ker_conj_eq_center' {X : Type*} [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx := congrArg (fun φ : MulAut X => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * g = g * x * g⁻¹ * g := by rw [hx]
-      _ = g * x := by group
-  · intro h
-    refine MulEquiv.ext fun x => ?_
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h x, mul_inv_cancel_right]
-
 private theorem card_le_three_of_cyclic_sylow {Y : Type} [Group Y] [Finite Y]
     (hcyc : ∀ S : Sylow 3 Y, IsCyclic ↥(S : Subgroup Y)) {A : Subgroup Y}
     (hA : IsElemAbelian 3 A) : Nat.card A ≤ 3 := by
@@ -196,11 +138,11 @@ private theorem card_le_27 [Finite G] {L : Subgroup G} (hq : CFSG.IsQuasisimple 
     (hmod : IsTypeLnq 4 2 1 L) (hcyc : FFCentCyclicSylow L) {E : Subgroup G}
     (hE : IsElemAbelian 3 E) (hEN : E ≤ Nor L) : Nat.card E ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨e⟩ := CFSG.RankThree.GF2n.Tim81.nonempty_mulEquiv_alternating_eight_of_psl4_model hmod
+  obtain ⟨e⟩ := Quasithin.He4.nonempty_mulEquiv_alt8 hmod
   have hInn : Nat.card (MulAut.conj : ↥L →* MulAut ↥L).range = 20160 := by
     have h1 := Nat.card_congr
       (QuotientGroup.quotientKerEquivRange (MulAut.conj : ↥L →* MulAut ↥L)).toEquiv
-    rw [ker_conj_eq_center'] at h1
+    rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj] at h1
     rw [← h1, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
     decide
   set ρ : ↥E →* MulAut ↥L := L.normalizerMonoidHom.comp (Subgroup.inclusion hEN) with hρ
@@ -295,7 +237,7 @@ private theorem exists_e27 [Finite G] {b : G} {L : Subgroup G} (hord : orderOf b
   have ha'1 : a' ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
   have hZcard : Nat.card (Subgroup.zpowers a') = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha'3 ha'1]
-  have hZab : IsElemAbelian 3 (Subgroup.zpowers a') := CFSG.Open.isElemAbelian_zpowers ha'3
+  have hZab : IsElemAbelian 3 (Subgroup.zpowers a') := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha'3
   set ι : ↥L →* ↥(Cen b) := Subgroup.inclusion hLC with hι
   have hιinj : Function.Injective ι := Subgroup.inclusion_injective hLC
   set E : Subgroup ↥(Cen b) := E₀.map ι with hE
@@ -352,7 +294,7 @@ private theorem localRank_eq_pRank [Finite G] {b : G} {L : Subgroup G} (hord : o
     by_contra hlt
     have h4 : 3 ^ 4 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  have hbddG := CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three
+  have hbddG := PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three
     (Cen b)
   have hK' : IsElemAbelian 3 (K.map (Cen b).subtype) := CFSG.Open.IsElemAbelian.map hKab _
   have hK'card : Nat.card (K.map (Cen b).subtype) = 3 ^ 3 := by
@@ -373,7 +315,7 @@ private theorem localRank_eq_pRank [Finite G] {b : G} {L : Subgroup G} (hord : o
   have hl2 : 3 ≤ localRank 3 ↥(Cen b) := by
     have hH2 : IsTwoLocal (Subgroup.normalizer (V : Set ↥(Cen b))) := ⟨V, hVne, hV2, rfl⟩
     have hp3 : 3 ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (V : Set ↥(Cen b))) :=
-      le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three
+      le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three
         (Subgroup.normalizer (V : Set ↥(Cen b)))) ⟨K, hKN, hKab, by rw [hK27]; norm_num⟩
     have hbdd : BddAbove {k | ∃ H : Subgroup ↥(Cen b), IsTwoLocal H ∧
         CFSG.Open.pRank 3 H = k} := by
@@ -387,7 +329,7 @@ private theorem localRank_eq_pRank [Finite G] {b : G} {L : Subgroup G} (hord : o
 
 theorem ff79Hyp_four_of_ff84Hyp [Finite G] {b : G} {L : Subgroup G}
     (h : FF84Hyp b L) : FF79Hyp 4 b L := by
-  obtain ⟨e⟩ := CFSG.RankThree.GF2n.Tim81.nonempty_mulEquiv_alternating_eight_of_psl4_model h.model
+  obtain ⟨e⟩ := Quasithin.He4.nonempty_mulEquiv_alt8 h.model
   have hZ3 : ¬ 3 ∣ Nat.card (Subgroup.center ↥L) := fun h3 => by
     have := h3.trans (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.card_center_dvd_two_of_eight
       h.quasi e)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ClassicalPartsSO
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019ClassicalReduce
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -61,10 +62,10 @@ theorem s2019FactClassicalOn_symplectic (hI5 : S2019SympInner (5 ≤ ·))
   have hG := CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC m Q hv
     ((pSimpleEquivQuotCenter hSp).symm.trans e₀)
   refine s2019Omega_of_conj_of_not_conj hp hSq hSp hBel (fun a ha => ?_) (fun β hβ hn => ?_)
-  · rcases eq_three_or_five_le hq hq2 with h3 | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
     · exact hI3 p Q.p hp hp2 hq hq2 hqp h3 _ m Q.exponent hG a ha
     · exact hI5 p Q.p hp hp2 hq hq2 hqp h5 _ m Q.exponent hG a ha
-  · rcases eq_three_or_five_le hq hq2 with h3 | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
     · exact hO3 p Q.p hp hp2 hq hq2 hqp h3 _ m Q.exponent hG β hβ hn
     · exact hO5 p Q.p hp hp2 hq hq2 hqp h5 _ m Q.exponent hG β hβ hn
 
@@ -86,7 +87,7 @@ theorem s2019FactClassicalOn_orthogonal (hI5 : S2019OrthInner (5 ≤ ·))
       ∀ n f, StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) t n q f →
       ∀ a : ↥S ⧸ Subgroup.center ↥S, a ^ p = 1 → S2019FixCentralizes p (MulAut.conj a) := by
     intro t ht n f hG a ha
-    rcases eq_three_or_five_le hq hq2 with h3 | h5
+    rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
     · exact hI3 p q hp hp2 hq hq2 hqp h3 t ht _ n f hG a ha
     · exact hI5 p q hp hp2 hq hq2 hqp h5 t ht _ n f hG a ha
   have horth : ∀ (t : StatedLieTag), (t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) →
@@ -95,7 +96,7 @@ theorem s2019FactClassicalOn_orthogonal (hI5 : S2019OrthInner (5 ≤ ·))
     intro t ht n f hG hn
     refine s2019Omega_of_conj_of_not_conj hp hSq hSp hBel (hinner t ht n f hG)
       (fun β hβ hnot => ?_)
-    rcases eq_three_or_five_le hq hq2 with h3 | h5
+    rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
     · exact hO3 p q hp hp2 hq hq2 hqp h3 t ht _ n f hG hn β hβ hnot
     · exact hO5 p q hp hp2 hq hq2 hqp h5 t ht _ n f hG hn β hβ hnot
   have hd4 : ∀ f, StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) .POmegaPlus 4 q f → p = 3 →
@@ -110,10 +111,10 @@ theorem s2019FactClassicalOn_orthogonal (hI5 : S2019OrthInner (5 ≤ ·))
     intro n f hG
     refine s2019Omega_of_conj_of_not_conj hp hSq hSp hBel (fun a ha => ?_)
       (fun β hβ hnot => ?_)
-    · rcases eq_three_or_five_le hq hq2 with h3 | h5
+    · rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
       · exact hSI3 p q hp hp2 hq hq2 hqp h3 _ n f hG a ha
       · exact hSI5 p q hp hp2 hq hq2 hqp h5 _ n f hG a ha
-    · rcases eq_three_or_five_le hq hq2 with h3 | h5
+    · rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
       · exact hSO3 p q hp hp2 hq hq2 hqp h3 _ n f hG β hβ hnot
       · exact hSO5 p q hp hp2 hq hq2 hqp h5 _ n f hG β hβ hnot
   obtain ⟨m, Q, rfl⟩ | ⟨m, Q, rfl⟩ | ⟨m, Q, rfl⟩ :

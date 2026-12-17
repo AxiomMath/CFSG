@@ -10,6 +10,7 @@ public import Certificates.Kernel.MatCert.LyNF
 public import Certificates.Kernel.MatCert.LyNF5
 public import Certificates.Kernel.MatCert.LySnaps
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -31,20 +32,6 @@ noncomputable abbrev OL : Ops Nat Nat := opsFpK 5 12 1332 111 8 L H CM RM ONE
     (mulR 5 12 1332 111 8 L H CM RM LySv.UP
       (Nat.land (mulR 5 12 1332 111 8 L H CM RM X LySv.UP) (2 ^ (7 * 1332) - 1)))
 
-theorem all_of_groups {α : Type} {p : α → Bool} {fs : List α} {k m : Nat}
-    (hm : fs.length ≤ m * k) (h : ∀ i < m, ((fs.drop (i * k)).take k).all p = true) :
-    fs.all p = true := by
-  have key : ∀ j ≤ m, (fs.take (j * k)).all p = true := by
-    intro j
-    induction j with
-    | zero => intro _; simp
-    | succ j ih =>
-      intro hj
-      rw [Nat.succ_mul, List.take_add, List.all_append, ih (by omega), h j (by omega)]
-      rfl
-  rw [← List.take_of_length_le hm]
-  exact key m le_rfl
-
 @[expose] def ly3F : List MFact := lyTzSpec.facts ++ lyCzSpec.facts
 
 @[expose] noncomputable def ly3G (i : Nat) : Bool :=
@@ -62,7 +49,7 @@ theorem ly3G8 : ly3G 8 = true := by quickRfl
 theorem ly3G9 : ly3G 9 = true := by quickRfl
 
 theorem ly3_facts : ly3F.all (factN OL (LySn.S3 9) lyThreeN) = true := by
-  refine all_of_groups (m := 10) (k := 30) (by decide) fun i hi => ?_
+  refine CFSG.all_of_groups (m := 10) (k := 30) (by decide) fun i hi => ?_
   interval_cases i
   exacts [ly3G0, ly3G1, ly3G2, ly3G3, ly3G4, ly3G5, ly3G6, ly3G7, ly3G8, ly3G9]
 
@@ -111,7 +98,7 @@ theorem ly5G9 : ly5G 9 = true := by quickRfl
 theorem ly5G10 : ly5G 10 = true := by quickRfl
 
 theorem ly5_facts : ly5F.all (factN OL (LySn.S5 3) lyFiveN) = true := by
-  refine all_of_groups (m := 11) (k := 50) (by decide) fun i hi => ?_
+  refine CFSG.all_of_groups (m := 11) (k := 50) (by decide) fun i hi => ?_
   interval_cases i
   exacts [ly5G0, ly5G1, ly5G2, ly5G3, ly5G4, ly5G5, ly5G6, ly5G7, ly5G8, ly5G9, ly5G10]
 

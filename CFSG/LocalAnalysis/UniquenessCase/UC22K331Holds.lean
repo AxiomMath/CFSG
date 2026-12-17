@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K331Chev2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K331SporSmall
 import CFSG.RankThree.PartOne.TCB.Sporadic
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

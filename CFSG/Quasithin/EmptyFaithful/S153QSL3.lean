@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153QPC7
 public import CFSG.Quasithin.EmptyFaithful.S153QSL2
 public import CFSG.Quasithin.EmptyFaithful.SBc17L45
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7 CFS
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_map_of_mem_normalizer_nc {A B : Type*} [Group A] [Group B] (ψ : A →* B)
-    {K : Subgroup A} {x : A} (hx : x ∈ Subgroup.normalizer (K : Set A)) :
-    ψ x ∈ Subgroup.normalizer ((K.map ψ : Subgroup B) : Set B) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨x * k * x⁻¹, (hx k).mp hk, by simp⟩
-  · rintro ⟨k, hk, hkeq⟩
-    refine ⟨x⁻¹ * k * x, (hx _).mpr ?_, ?_⟩
-    · have e : x * (x⁻¹ * k * x) * x⁻¹ = k := by group
-      rw [e]
-      exact hk
-    · rw [map_mul, map_mul, map_inv, hkeq]
-      group
 
 theorem false_of_l45_core_nc {d : ℕ} (hd : d = 4 ∨ d = 5)
     {J M V K₁ : Subgroup G} (hJV : J ≤ Subgroup.normalizer (V : Set G))
@@ -76,11 +61,11 @@ theorem false_of_l45_core_nc {d : ℕ} (hd : d = 4 ∨ d = 5)
       rintro _ ⟨σ, hσ, rfl⟩
       have hσP : (σ : MulAut ↥V) ∈ autOn (M ⊓ J) V :=
         hS₀P ⟨σ.2, Subgroup.le_normalizer (Subgroup.mem_subgroupOf.mp hσ)⟩
-      obtain ⟨x, hxV, hxM, hxσ⟩ := mem_autOn_iff.mp hσP
+      obtain ⟨x, hxV, hxM, hxσ⟩ := FLc.mem_autOn_iff.mp hσP
       have hxJ : x ∈ J := hxM.2
       have hσx : σ = actOn hJV ⟨x, hxJ⟩ := Subtype.ext hxσ.symm
       subst hσx
-      refine mem_normalizer_map_of_mem_normalizer_nc ψ ?_
+      refine map_mem_normalizer ψ ?_
       rw [Subgroup.mem_normalizer_iff]
       intro k
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]

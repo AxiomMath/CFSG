@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Signalizer
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneLinTwo
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneUnitary
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -28,11 +31,6 @@ private def fixedPoints (W : Subgroup (MulAut K)) : Subgroup K where
   mul_mem' := fun {a b} ha hb α hα => by rw [map_mul, ha α hα, hb α hα]
   one_mem' := fun α _ => map_one α
   inv_mem' := fun {a} ha α hα => by rw [map_inv, ha α hα]
-
-private theorem aut_mul_conj_mul_inv (α : MulAut K) (g : K) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 private theorem eq_one_of_mem_of_mem_map_conj {p : ℕ} {U : Subgroup K} (hU : IsPGroup p U)
     {W : Subgroup (MulAut K)} (hW : Nat.Coprime p (Nat.card W)) {β : MulAut K} (hβW : β ∈ W)
@@ -111,7 +109,7 @@ private theorem le_fixSub_of_plane {p : ℕ} [Fact p.Prime] [Finite K] (U : Sylo
     Subgroup.mem_centralizer_singleton_iff.1 hαC
   have hαe : α e = e := by
     apply hZ
-    rw [← aut_mul_conj_mul_inv, hcomm]
+    rw [← mul_conj_mul_inv, hcomm]
     group
   have hUα := map_eq_of_ti U hti α (hEU heE) he1 hαe
   have hαU : ∀ x ∈ (U : Subgroup K), α x ∈ (U : Subgroup K) := by
@@ -126,11 +124,11 @@ private theorem le_fixSub_of_plane {p : ℕ} [Fact p.Prime] [Finite K] (U : Sylo
     simpa [hβ, mul_assoc] using h2
   have hβU : β ∈ (U : Subgroup K).map (MulAut.conj : K →* MulAut K) := by
     refine ⟨α x * x⁻¹, (U : Subgroup K).mul_mem (hαU x (hEU hx)) (inv_mem (hEU hx)), ?_⟩
-    rw [hβ, aut_mul_conj_mul_inv, map_mul, map_inv]
+    rw [hβ, mul_conj_mul_inv, map_mul, map_inv]
   have hβ1 : β = 1 := eq_one_of_mem_of_mem_map_conj U.isPGroup hW hβW hβU
   apply hZ
   have : α * MulAut.conj x * α⁻¹ = MulAut.conj x := mul_inv_eq_one.1 hβ1
-  rw [← aut_mul_conj_mul_inv, this]
+  rw [← mul_conj_mul_inv, this]
 
 theorem signalizer_eq_bot_of_ti_planes {p : ℕ} (hp : p.Prime) [Finite K] (U : Sylow p K)
     (hZ : Subgroup.center K = ⊥)
@@ -145,7 +143,7 @@ theorem signalizer_eq_bot_of_ti_planes {p : ℕ} (hp : p.Prime) [Finite K] (U : 
     W = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_trivial hZ
+    conj_inj_of_center_bot hZ
   have hfix : (U : Subgroup K) ≤ fixedPoints W := by
     refine hgen.trans (iSup_le fun E => iSup_le fun hE => fun x hx α hα => ?_)
     exact le_fixSub_of_plane U hinj hti W hW hnorm E hE.1 hE.2.1 hE.2.2 hα x hx
@@ -154,32 +152,6 @@ theorem signalizer_eq_bot_of_ti_planes {p : ℕ} (hp : p.Prime) [Finite K] (U : 
   obtain ⟨u, hu, rfl⟩ := hinner α fun t ht => hfix ht α hα
   rw [Subgroup.mem_bot]
   exact eq_one_of_mem_of_mem_map_conj U.isPGroup hW hα ⟨u, hu, rfl⟩
-
-private theorem le_iSup_planes_of_card {p : ℕ} [Fact p.Prime] [Finite K] (U : Subgroup K)
-    {n : ℕ} (hn : 2 ≤ n) (hcard : Nat.card U = p ^ n) (hexp : ∀ x ∈ U, x ^ p = 1) :
-    U ≤ ⨆ (E : Subgroup K) (_ : E ≤ U ∧ Nat.card E = p ^ 2 ∧ ∀ y ∈ E, y ^ p = 1), E := by
-  intro x hx
-  by_cases hx1 : x = 1
-  · rw [hx1]
-    exact one_mem _
-  have hord : orderOf (⟨x, hx⟩ : U) = p := by
-    apply orderOf_eq_prime
-    · exact Subtype.ext (hexp x hx)
-    · intro h
-      exact hx1 (congrArg Subtype.val h)
-  have hH : Nat.card (Subgroup.zpowers (⟨x, hx⟩ : U)) = p ^ 1 := by
-    rw [Nat.card_zpowers, hord, pow_one]
-  have hdvd : p ^ (1 + 1) ∣ Nat.card U := by
-    rw [hcard]
-    exact pow_dvd_pow p (by omega)
-  obtain ⟨E', hE'card, hE'le⟩ := Sylow.exists_subgroup_card_pow_succ hdvd hH
-  have hxE : x ∈ E'.map U.subtype := ⟨⟨x, hx⟩, hE'le (Subgroup.mem_zpowers _), rfl⟩
-  refine Subgroup.mem_iSup_of_mem (E'.map U.subtype) (Subgroup.mem_iSup_of_mem ?_ hxE)
-  exact ⟨Subgroup.map_subtype_le _,
-    by rw [Subgroup.card_map_of_injective U.subtype_injective, hE'card],
-    fun y hy => by
-      obtain ⟨y', -, rfl⟩ := hy
-      exact hexp y' y'.2⟩
 
 end Criterion
 

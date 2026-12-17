@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.GuralnickMalle.SL6Exterior3F.Transvection
 public import CFSG.HardMathSupport.GuralnickMalle.SL6Exterior3F.Quotient
 public import CFSG.HardMathSupport.GuralnickMalle.SL6Exterior3F.EndNode
 public import CFSG.HardMathSupport.GuralnickMalle.SL6Exterior3F.Singular
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -188,7 +190,7 @@ theorem glExterior3_weight1Gen_le_of_inv
         omega
       have hA_lt : Nat.card A < 2 * Nat.card K ^ 8 :=
         lt_of_le_of_lt hcard_sing (card_singular_matrices_lt K hq2)
-      obtain ⟨f, hf⟩ := exists_natCard_eq_two_pow (K := K)
+      obtain ⟨f, hf⟩ := orthMinus_card_eq_two_pow (F := K)
       obtain ⟨r, hr⟩ := exists_natCard_eq_two_pow_of_isPGroup (G := A) hAel.isPGroup
       have hq8 : Nat.card K ^ 8 = 2 ^ (8 * f) := by
         rw [hf, ← pow_mul]

@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Quasithin.Recognition.HSType15a
 import CFSG.Quasithin.Recognition.HSType16aPack
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -59,9 +60,9 @@ theorem sign_of_stabS : ∀ ρ : Equiv.Perm (Fin 6), ρ ∈ stabS → ρ ∉ lam
   rcases h with ((h | h) | h) | h
   · exact absurd ((mem_lam0_K ρ).2 h) h2
   · exact absurd ((normK_iff ρ).2 h) h3
-  · rw [← enc_one6, ← enc_pow h6, ← mem_fixS_K] at h
+  · rw [← enc_one6, ← enc_pow six_le, ← mem_fixS_K] at h
     exact absurd h h4
-  · exact (sign_eq_one_iff_evenK h6 ρ).2 h
+  · exact (sign_eq_one_iff_evenK six_le ρ).2 h
 
 theorem mem_alt_of_stabS {ρ : Equiv.Perm (Fin 6)} (h1 : ρ ∈ stabS) (h2 : ρ ∉ lam0)
     (h3 : ¬ NormLamS ρ) (h4 : ρ ^ 3 ∉ fixS) : ρ ∈ alternatingGroup (Fin 6) :=
@@ -74,8 +75,8 @@ theorem mul_ρS0_inv_mem_lam0' : ∀ ρ : Equiv.Perm (Fin 6), ρ ∈ stabS →
   intro ρ h1 h2 h3
   have hr : enc ρS0⁻¹ = 3298320 := by decide +kernel
   have h := allK_iff.1 q2_ok _ (memK_iff.1 ((mem_stabS_K ρ).1 h1))
-  rw [q2, Bool.or_eq_true, Bool.or_eq_true, (sign_eq_one_iff_evenK h6 ρ).1 h2, Bool.not_true,
-    ← mem_lamS_K, ← hr, ← enc_mul h6, ← mem_lam0_K] at h
+  rw [q2, Bool.or_eq_true, Bool.or_eq_true, (sign_eq_one_iff_evenK six_le ρ).1 h2, Bool.not_true,
+    ← mem_lamS_K, ← hr, ← enc_mul six_le, ← mem_lam0_K] at h
   rcases h with (h | h) | h
   · exact absurd h Bool.false_ne_true
   · exact absurd h h3
@@ -103,13 +104,13 @@ theorem alt_eq_union' : ∀ σ : Equiv.Perm (Fin 6), Equiv.Perm.sign σ = 1 →
   have hB : ((cosetB.map fun b => enc (ρS0 * b)⁻¹) == cosetBC) = true := by decide +kernel
   rw [beq_iff_eq] at hB
   have h := walkK_sound q3_ok σ
-  rw [q3, Bool.or_eq_true, Bool.or_eq_true, (sign_eq_one_iff_evenK h6 σ).1 hσ, Bool.not_true,
+  rw [q3, Bool.or_eq_true, Bool.or_eq_true, (sign_eq_one_iff_evenK six_le σ).1 hσ, Bool.not_true,
     ← mem_lamS_K, anyK_iff, ← hB] at h
   rcases h with (h | h) | ⟨d, hd, h⟩
   · exact absurd h Bool.false_ne_true
   · exact Or.inl h
   · obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hd
-    rw [← enc_mul h6, ← mem_lamS_K] at h
+    rw [← enc_mul six_le, ← mem_lamS_K] at h
     exact Or.inr ⟨b, hb, h⟩
 
 theorem alt_eq_union {σ : Equiv.Perm (Fin 6)} (hσ : σ ∈ alternatingGroup (Fin 6)) :
@@ -134,9 +135,9 @@ theorem mem_evenInv' : ∀ ρ : Equiv.Perm (Fin 6), ρ ∈ stabS → Equiv.Perm.
   have hE : (evenInv.map enc == evenInvC) = true := by decide +kernel
   rw [beq_iff_eq] at hE
   have h := allK_iff.1 q4_ok _ (memK_iff.1 ((mem_stabS_K ρ).1 h1))
-  rw [q4, (sign_eq_one_iff_evenK h6 ρ).1 h2, involK_of ρ h3, invertsK_of ρ h4] at h
+  rw [q4, (sign_eq_one_iff_evenK six_le ρ).1 h2, involK_of ρ h3, invertsK_of ρ h4] at h
   simp only [Bool.not_true, Bool.false_or] at h
-  rw [mem_iff_enc h6, hE]
+  rw [mem_iff_enc six_le, hE]
   exact memK_iff.1 h
 
 theorem mem_evenInv {ρ : Equiv.Perm (Fin 6)} (h1 : ρ ∈ stabS) (h2 : ρ ∈ alternatingGroup (Fin 6))
@@ -153,7 +154,7 @@ theorem mem_jInv : ∀ ψ : Equiv.Perm (Fin 6), ψ ∈ lamS → ψ ∉ lam0 → 
   simp only [Bool.not_true, Bool.or_false, Bool.or_eq_true] at h
   rcases h with h | h
   · exact absurd (Subgroup.mem_inf.2 ⟨h1, (mem_stabS_K ψ).2 h⟩) h2
-  · rw [mem_iff_enc h6, hE]
+  · rw [mem_iff_enc six_le, hE]
     exact memK_iff.1 h
 
 theorem evenInv_mul_jInv_pow_three : ∀ ρ ∈ evenInv, ∀ ψ ∈ jInv, (ρ * ψ) ^ 3 = 1 := by
@@ -163,7 +164,7 @@ theorem evenInv_mul_jInv_pow_three : ∀ ρ ∈ evenInv, ∀ ψ ∈ jInv, (ρ * 
   rw [beq_iff_eq] at hE hJ
   have h := allK_iff.1 (allK_iff.1 evenInvC_jInvC_ok _ (hE ▸ List.mem_map_of_mem (f := enc) hρ)) _
     (hJ ▸ List.mem_map_of_mem (f := enc) hψ)
-  rw [← enc_mul h6, ← enc_one6, ← enc_pow h6, beq_enc_iff h6] at h
+  rw [← enc_mul six_le, ← enc_one6, ← enc_pow six_le, beq_enc_iff six_le] at h
   exact h
 
 @[expose] def ellList : List (Equiv.Perm (Fin 6)) :=
@@ -179,7 +180,7 @@ theorem ellList_facts : ∀ ℓ ∈ ellList, ℓ ∈ stabS ∧ NormLamS ℓ ∧ 
   have hE : (ellList.map enc == ellC) = true := by decide +kernel
   rw [beq_iff_eq] at hE
   have h := allK_iff.1 ellC_ok _ (hE ▸ List.mem_map_of_mem (f := enc) hℓ)
-  rw [Bool.and_eq_true, Bool.and_eq_true, ← enc_inv_invCK h6] at h
+  rw [Bool.and_eq_true, Bool.and_eq_true, ← enc_inv_invCK six_le] at h
   exact ⟨(mem_stabS_K ℓ).2 h.1.1, (normK_iff ℓ).2 h.1.2, (normK_iff ℓ⁻¹).2 h.2⟩
 
 theorem exists_ell : ∀ τ : Equiv.Perm (Fin 6), τ ∈ stabS → τ ^ 3 = 1 → τ ≠ 1 →
@@ -190,13 +191,13 @@ theorem exists_ell : ∀ τ : Equiv.Perm (Fin 6), τ ∈ stabS → τ ^ 3 = 1 �
   have h := allK_iff.1 q6_ok _ (memK_iff.1 ((mem_stabS_K τ).1 h1))
   have h1' : Nat.beq (enc τ) one6 = false := by
     rw [← enc_one6]
-    exact beq_enc_false h6 h3
+    exact beq_enc_false six_le h3
   rw [q6, pow3K_of τ h2, h1'] at h
   simp only [Bool.not_true, Bool.false_or] at h
   obtain ⟨d, hd, h⟩ := anyK_iff.1 h
   rw [← hE] at hd
   obtain ⟨ℓ, hℓ, rfl⟩ := List.mem_map.1 hd
-  rw [← enc_inv_invCK h6, ← enc_mul h6, ← enc_mul h6, ← enc_σS0, beq_enc_iff h6] at h
+  rw [← enc_inv_invCK six_le, ← enc_mul six_le, ← enc_mul six_le, ← enc_σS0, beq_enc_iff six_le] at h
   exact ⟨ℓ, hℓ, h⟩
 
 end CFSG.Quasithin.HSType

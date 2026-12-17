@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.RootSetsConn2
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Bridge.OddTranspDefs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -19,33 +20,6 @@ theorem solvableRadical_normal' : (CFSG.solvableRadical H).Normal :=
 
 instance solvableRadical_normal_inst' : (CFSG.solvableRadical H).Normal := solvableRadical_normal'
 
-theorem le_solvableRadical' {N : Subgroup H} (hN : N.Normal) (hs : Group.IsSolvable N) :
-    N ≤ CFSG.solvableRadical H :=
-  le_sSup ⟨hN, hs⟩
-
-theorem isSolvable_sup_of_normal' (N₁ N₂ : Subgroup H) [hN₁ : N₁.Normal] [N₂.Normal]
-    [Group.IsSolvable N₁] [Group.IsSolvable N₂] :
-    Group.IsSolvable (N₁ ⊔ N₂ : Subgroup H) := by
-  let L : Subgroup H := N₁ ⊔ N₂
-  let M : Subgroup L := N₁.subgroupOf L
-  have hM : M.Normal := Subgroup.normal_subgroupOf
-  have hMsolv : Group.IsSolvable M :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe
-      (le_sup_left : N₁ ≤ L)).toMonoidHom) (Subgroup.subgroupOfEquivOfLe le_sup_left).injective
-  let f : N₂ →* L ⧸ M :=
-    (QuotientGroup.mk' M).comp (Subgroup.inclusion (le_sup_right : N₂ ≤ L))
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective M y
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Subgroup.mem_sup_of_normal_left (s := N₁) (t := N₂)).mp hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [f, MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using hN₁.conj_mem' a ha b
-  have : Group.IsSolvable (L ⧸ M) := Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient M
-
 theorem isSolvable_solvableRadical' [Finite H] : Group.IsSolvable (CFSG.solvableRadical H) := by
   classical
   obtain ⟨M, -, hM⟩ := Finite.exists_le_maximal
@@ -55,7 +29,7 @@ theorem isSolvable_solvableRadical' [Finite H] : Group.IsSolvable (CFSG.solvable
     rintro N ⟨hN, hNs⟩
     have : M.Normal := hM.1.1
     have : Group.IsSolvable M := hM.1.2
-    have h := hM.eq_of_le ⟨inferInstance, isSolvable_sup_of_normal' M N⟩ le_sup_left
+    have h := hM.eq_of_le ⟨inferInstance, isSolvable_sup_of_normal M N⟩ le_sup_left
     rw [h]
     exact le_sup_right
   have heq : CFSG.solvableRadical H = M := le_antisymm (sSup_le hge) (le_sSup hM.1)

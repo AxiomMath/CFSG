@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291N1Rank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Agl418Block
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Agl418Lower
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -145,10 +148,6 @@ theorem blk_apply_other (he : ∀ b k c l, e b k = e c l → b = c ∧ k = l) {b
   have h1 : e c k ≠ e b 1 := fun h' => h (he _ _ _ _ h').1
   simp [blk, Matrix.mul_apply, Fin.sum_univ_two, pairIncl, h0, h1]
 
-theorem mul_apply_of_row {A B : Matrix ι ι K} {i : ι} (h : ∀ j, A i j = (1 : Matrix ι ι K) i j)
-    (j : ι) : (A * B) i j = B i j := by
-  simp [Matrix.mul_apply, h, Matrix.one_apply]
-
 
 @[expose] def blkGL (he : ∀ b k c l, e b k = e c l → b = c ∧ k = l) (b : Fin 2)
     (M : Matrix (Fin 2) (Fin 2) K) (h3 : M ^ 3 = 1) : GL ι K :=
@@ -169,10 +168,6 @@ theorem blkGL_commute (he : ∀ b k c l, e b k = e c l → b = c ∧ k = l) {b c
     Commute (blkGL he b M h3 : GL ι K) (blkGL he c M h3) :=
   Units.ext (by
     simp only [Units.val_mul, coe_blkGL]; exact blk_comm he h M M)
-
-theorem scalar_apply_ne {u : Kˣ} {i j : ι} (h : i ≠ j) :
-    ((Matrix.GeneralLinearGroup.scalar ι u : GL ι K) : Matrix ι ι K) i j = 0 := by
-  simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, h]
 
 
 end Block
@@ -354,12 +349,6 @@ section Final
 
 open CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank (psu_three_le_pRank_of_dvd su2_cube_exists)
 
-theorem two_pow_mod_three_cases (f : ℕ) : 2 ^ f % 3 = 1 ∨ 2 ^ f % 3 = 2 := by
-  have h : ¬ 3 ∣ 2 ^ f := fun h => by
-    have := Nat.prime_three.dvd_of_dvd_pow h
-    omega
-  omega
-
 theorem uniE9_holds : UniE9 := by
   intro n q K _ _ hK hn
   classical
@@ -385,7 +374,7 @@ theorem uniE9_holds : UniE9 := by
       exact (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 this
     subst hp2
     have h31 : 3 ∣ q - 1 := by
-      rcases two_pow_mod_three_cases e with h | h
+      rcases two_pow_mod_three e with h | h
       · rw [hqe]; omega
       · exact absurd (by rw [hqe]; omega) h3
     have hφφ : ∀ x, φ (φ x) = x := fun x => by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SemidirectHall
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantHallConjugacy
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -91,9 +92,9 @@ theorem fixed_normalized_prime_hull_properties
       rintro value ⟨representative, representative_member, rfl⟩
       exact property.2.1 actorElement representative representative_member
     exact mapped_le (Subgroup.mem_map_of_mem _ member)
-  · apply normalizer_iSup_of_le
+  · apply normalizes_iSup
     intro subgroup
-    apply normalizer_iSup_of_le
+    apply normalizes_iSup
     intro property
     exact property.2.2
 

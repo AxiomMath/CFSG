@@ -202,7 +202,7 @@ theorem c9_of_check {rc wz wk wzk utab : ℕ} {c9 : List (ℕ × ℕ)} (hu64 : 6
 
 theorem false_of_cert60 [IsSimpleGroup X] (hnonab : ∃ a b : X, a * b ≠ b * a) (W : T.Lift)
     (hj : W.j = 6) (hi : W.i = 0) : False := by
-  have hc := Certificates.certificate22801
+  have hc := CertificateChecks.Batch22801.chk60_0
   obtain ⟨j, i, hj3, hj4, Q, hQ, hs, hQm, hQn, hcs⟩ := W
   simp only at hj hi
   subst hj hi

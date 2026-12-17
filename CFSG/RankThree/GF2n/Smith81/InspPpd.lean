@@ -25,10 +25,7 @@ theorem ppd_exists_of_dvd_prod (hp : IsPrimitivePrimeDivisor p E)
     (hE : 0 < E) {s : Finset ℕ} {c : ℕ → ℕ} (h : p ∣ ∏ i ∈ s, ((2 ^ f) ^ c i - 1)) :
     ∃ i ∈ s, E ∣ f * c i := by
   obtain ⟨i, hi, hd⟩ := (Prime.dvd_finsetProd_iff hp.prime.prime _).mp h
-  exact ⟨i, hi, (PrimDiv.dvd_pow_sub_one_iff hp hE f (c i)).mp hd⟩
-
-theorem sub_one_dvd_pow_sub_one' (q a : ℕ) : q - 1 ∣ q ^ a - 1 :=
-  Nat.sub_one_dvd_pow_sub_one q a
+  exact ⟨i, hi, (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hE f (c i)).mp hd⟩
 
 theorem ppd_of_dvd_ordBC (hp : IsPrimitivePrimeDivisor p E) (hE : 0 < E) (hf : 1 ≤ f) {m : ℕ}
     (h : p ∣ ordBC m (2 ^ f)) : ∃ i, 1 ≤ i ∧ i ≤ m ∧ E ∣ f * (2 * i) := by
@@ -55,7 +52,7 @@ theorem ppd_of_dvd_ordD (hp : IsPrimitivePrimeDivisor p E) (hE : 0 < E) (hf : 1 
     simpa using this
   rw [hg, Nat.div_one, mul_assoc] at h
   rcases hp.prime.dvd_mul.mp (ppd_dvd_of_dvd_two_pow_mul hp hE h) with h1 | h1
-  · exact Or.inl ((PrimDiv.dvd_pow_sub_one_iff hp hE f m).mp h1)
+  · exact Or.inl ((SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hE f m).mp h1)
   · obtain ⟨i, hi, hd⟩ := ppd_exists_of_dvd_prod hp hE (c := fun i => 2 * i) h1
     simp only [Finset.mem_Icc] at hi
     exact Or.inr ⟨i, hi.1, hi.2, hd⟩
@@ -83,13 +80,13 @@ theorem ppd_of_dvd_ordE6 (hp : IsPrimitivePrimeDivisor p E) (hE : 0 < E)
   unfold ordE6 at h
   have hg : Nat.gcd 3 (2 ^ f - 1) ∣ (2 ^ f) ^ 36 * ((2 ^ f) ^ 12 - 1) * ((2 ^ f) ^ 9 - 1) *
       ((2 ^ f) ^ 8 - 1) * ((2 ^ f) ^ 6 - 1) * ((2 ^ f) ^ 5 - 1) * ((2 ^ f) ^ 2 - 1) :=
-    (Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_pow_sub_one' (2 ^ f) 2).trans
+    (Nat.gcd_dvd_right _ _).trans ((Nat.sub_one_dvd_pow_sub_one (2 ^ f) 2).trans
       (Dvd.intro_left _ rfl))
   have h1 := dvd_of_dvd_div' hg h
   simp only [mul_assoc] at h1
   replace h1 := ppd_dvd_of_dvd_two_pow_mul hp hE h1
   have key : ∀ a, p ∣ (2 ^ f) ^ a - 1 → E ∣ f * a := fun a ha =>
-    (PrimDiv.dvd_pow_sub_one_iff hp hE f a).mp ha
+    (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hE f a).mp ha
   rcases hp.prime.dvd_mul.mp h1 with h2 | h2
   · exact ⟨12, by simp, key _ h2⟩
   rcases hp.prime.dvd_mul.mp h2 with h3 | h3
@@ -115,7 +112,7 @@ theorem ppd_of_dvd_ordTwistedE6 (hp : IsPrimitivePrimeDivisor p E) (hE : 0 < E)
   simp only [mul_assoc] at h1
   replace h1 := ppd_dvd_of_dvd_two_pow_mul hp hE h1
   have key : ∀ a, p ∣ (2 ^ f) ^ a - 1 → E ∣ f * a := fun a ha =>
-    (PrimDiv.dvd_pow_sub_one_iff hp hE f a).mp ha
+    (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hE f a).mp ha
   have key' : ∀ a, p ∣ (2 ^ f) ^ a + 1 → E ∣ 2 * (f * a) ∧ ¬ E ∣ f * a := fun a ha =>
     (PrimDiv.dvd_pow_add_one_iff hp hE f a).mp ha
   rcases hp.prime.dvd_mul.mp h1 with h2 | h2
@@ -136,7 +133,7 @@ theorem ppd_of_dvd_ordE8 (hp : IsPrimitivePrimeDivisor p E) (hE : 0 < E)
   simp only [mul_assoc] at h
   replace h := ppd_dvd_of_dvd_two_pow_mul hp hE h
   have key : ∀ a, p ∣ (2 ^ f) ^ a - 1 → E ∣ f * a := fun a ha =>
-    (PrimDiv.dvd_pow_sub_one_iff hp hE f a).mp ha
+    (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hE f a).mp ha
   rcases hp.prime.dvd_mul.mp h with h1 | h1
   · exact ⟨30, by simp, key _ h1⟩
   rcases hp.prime.dvd_mul.mp h1 with h2 | h2

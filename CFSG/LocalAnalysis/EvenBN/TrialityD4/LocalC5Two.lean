@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -40,7 +43,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G}
 section Basic
 
 theorem t_mem_yamadaC₁ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) : t ∈ yamadaC₁ d t :=
-  h.tD_le_yamadaC₁ d (mem_sup_right (mem_zpowers t))
+  h.tD_le_yamadaC₁ d (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem t_mem_normalizer_map (h : Setup G L f t) (E : Subgroup L) :
     t ∈ normalizer ((E.map L.subtype : Subgroup G) : Set G) :=
@@ -52,7 +55,7 @@ theorem t_mem_normalizer_map (h : Setup G L f t) (E : Subgroup L) :
 theorem t_mem_normalizer_yamadaY₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     t ∈ normalizer (yamadaY₂ d t : Set G) := by
   have htV₁ := normalizer_yamadaD₁_le_normalizer_yamadaV₁ d t (h.t_mem_normalizer_yamadaD₁ d)
-  refine Common.mem_normalizer_sup htV₁ (mem_normalizer_fintype fun z hz => ?_)
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes htV₁ (mem_normalizer_fintype fun z hz => ?_)
   obtain ⟨w, hw, rfl⟩ := hz
   have hvt : ((d.v : L) : G) * t = t * (d.v : L) := mem_centralizer_iff.1 h.htL _ (d.v : L).2
   refine ⟨t * w * t⁻¹, (mem_normalizer_iff.1 htV₁ w).1 hw, ?_⟩
@@ -149,7 +152,7 @@ theorem exists_conj_t_eq {g : G} (hg : g ∈ normalizer (yamadaC₁ d t : Set G)
   have hgt : g * t * g⁻¹ ∈ yamadaD₁ d t ⊔ zpowers t := by
     rw [← h561.1]
     exact (mem_normalizer_iff.1 hg t).1 (h.t_mem_yamadaC₁ d)
-  rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t (h.t_mem_normalizer_yamadaD₁ d)).1 hgt with
+  rcases (mem_sup_zpowers_iff_of h.t_mul_t (h.t_mem_normalizer_yamadaD₁ d)).1 hgt with
     h1 | ⟨a, ha, h1⟩
   · exfalso
     apply h561.2.1
@@ -199,11 +202,11 @@ theorem mem_normalizer_tV₁_of_crossed_mem {x : G} (hxN : x ∈ normalizer (yam
   have hxt : x * t * x⁻¹ = t * (t * x * t * x⁻¹) := by
     rw [show t * (t * x * t * x⁻¹) = (t * t) * x * t * x⁻¹ by group, h.t_mul_t, one_mul]
   refine mem_normalizer_fintype fun z hz => ?_
-  rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t htV₁).1 hz with hz | ⟨w, hw, rfl⟩
-  · exact mem_sup_left ((mem_normalizer_iff.1 hxV₁ z).1 hz)
+  rcases (mem_sup_zpowers_iff_of h.t_mul_t htV₁).1 hz with hz | ⟨w, hw, rfl⟩
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxV₁ z).1 hz)
   · rw [show x * (w * t) * x⁻¹ = x * w * x⁻¹ * (x * t * x⁻¹) by group, hxt]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 hxV₁ w).1 hw))
-      (mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hx))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxV₁ w).1 hw))
+      (mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hx))
 
 include h h561 h562 in
 theorem mem_yamadaC₁_of_mem_yamadaQ₅_of_mem_normalizer {x : G} (hxQ : x ∈ yamadaQ₅ d t)
@@ -230,7 +233,7 @@ theorem mem_yamadaC₁_of_mem_yamadaQ₅_of_mem_normalizer {x : G} (hxQ : x ∈ 
       mul_mem ((mem_normalizer_iff.1 hcD _).1 hzD) (inv_mem hzD)⟩
   obtain ⟨n, hn, hα⟩ := d.eq_conj_of_trivial_D_mod_V hV hD
   obtain ⟨τ, hτ, rfl⟩ := h.exists_mul_zpowers_of_act_eq_conj d hcC hα
-  exact mul_mem (h.tD_le_yamadaC₁ d (mul_mem (mem_sup_left ⟨n, hn, rfl⟩) (mem_sup_right hτ))) hy
+  exact mul_mem (h.tD_le_yamadaC₁ d (mul_mem (Subgroup.mem_sup_left ⟨n, hn, rfl⟩) (Subgroup.mem_sup_right hτ))) hy
 
 include h hNH h561 h562 in
 theorem mem_yamadaC₁_of_crossed_mem {x : G} (hxQ : x ∈ yamadaQ₅ d t)
@@ -315,7 +318,7 @@ theorem yamadaY₂_le_yamadaL₂ : yamadaY₂ d t ≤ yamadaL₂ d t := by
 include h592 in
 theorem M_le_normalizer_yamadaY₂ : d.M.map L.subtype ≤ normalizer (yamadaY₂ d t : Set G) := by
   intro m hm
-  have hm₂ : m ∈ yamadaM₂ d t := mem_sup_left hm
+  have hm₂ : m ∈ yamadaM₂ d t := Subgroup.mem_sup_left hm
   refine mem_normalizer_fintype fun a ha => ?_
   rw [← h592.2.2.2.1] at ha ⊢
   obtain ⟨-, hac⟩ := mem_inf.1 ha
@@ -331,7 +334,7 @@ theorem exists_mem_yamadaY₂_conj_eq {y : G} (hy : y ∈ d.Y.map L.subtype) :
   obtain ⟨c, hc, hct⟩ := hmem
   rw [h591.1] at hc
   have htM₂ : t ∈ normalizer (yamadaM₂ d t : Set G) :=
-    Common.mem_normalizer_sup (h.t_mem_normalizer_map d.M) (h.t_mem_normalizer_yamadaY₂ d)
+    BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (h.t_mem_normalizer_map d.M) (h.t_mem_normalizer_yamadaY₂ d)
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left _ _ ((zpowers_le).2 htM₂),
     Set.mem_mul] at hc
   obtain ⟨m₂, hm₂, τ, hτ, rfl⟩ := hc
@@ -364,16 +367,16 @@ theorem yamadaY₂_le_yamadaQ₅ : yamadaY₂ d t ≤ yamadaQ₅ d t := by
     rw [(h.yamada_5_3_2 d).2.2.2.2.2.1] at hmem
     obtain ⟨y, hy, e⟩ := hmem
     rw [← e]
-    exact h.tD_le_yamadaC₁ d (mul_mem (mem_sup_right (mem_zpowers t))
-      (mem_sup_left (map_mono (d.Y_le_W.trans (d.W_le_F.trans d.F_le_D)) hy)))
+    exact h.tD_le_yamadaC₁ d (mul_mem (Subgroup.mem_sup_right (mem_zpowers t))
+      (Subgroup.mem_sup_left (map_mono (d.Y_le_W.trans (d.W_le_F.trans d.F_le_D)) hy)))
   have haC₁ : a ∈ normalizer (yamadaC₁ d t : Set G) := by
     refine mem_normalizer_fintype fun z hz => ?_
     rw [h561.1] at hz ⊢
-    rcases (mem_sup_zpowers_iff_of_D4 h.t_mul_t (h.t_mem_normalizer_yamadaD₁ d)).1 hz with
+    rcases (mem_sup_zpowers_iff_of h.t_mul_t (h.t_mem_normalizer_yamadaD₁ d)).1 hz with
       hz | ⟨w, hw, rfl⟩
-    · exact mem_sup_left ((mem_normalizer_iff.1 haD₁ z).1 hz)
+    · exact Subgroup.mem_sup_left ((mem_normalizer_iff.1 haD₁ z).1 hz)
     · rw [show a * (w * t) * a⁻¹ = a * w * a⁻¹ * (a * t * a⁻¹) by group]
-      refine mul_mem (mem_sup_left ((mem_normalizer_iff.1 haD₁ w).1 hw)) ?_
+      refine mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 haD₁ w).1 hw)) ?_
       rw [← h561.1]
       exact hat
   exact mem_yamadaQ₅.2 ⟨⟨haC₁, haD₁⟩, hc⟩
@@ -448,7 +451,7 @@ theorem exists_mem_yamadaQ₅_conj_eq_of_mem_D {n : G} (hn : n ∈ d.D.map L.sub
     intro s hs
     have hsC : (s : G) ∈ centralizer ({t} : Set G) := h.L_le_centralizer s.2
     have hsV : (s : G) ∈ normalizer ((d.V.map L.subtype : Subgroup G) : Set G) :=
-      map_le_normalizer_map d.leviShort_le_normalizer_V ⟨s, hs, rfl⟩
+      map_subtype_le_normalizer d.leviShort_le_normalizer_V ⟨s, hs, rfl⟩
     have hsC₁ : (s : G) ∈ normalizer (yamadaC₁ d t : Set G) :=
       le_normalizer_yamadaC₁ d t (h.centralizer_inf_normalizer_V_le d ⟨hsC, hsV⟩)
     have hsD₁ : (s : G) ∈ normalizer (yamadaD₁ d t : Set G) :=
@@ -533,7 +536,7 @@ theorem yamadaC₅_eq_yamadaQ₅ : yamadaC₅ d t = yamadaQ₅ d t := by
     refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
     intro n hn
-    exact Common.mem_normalizer_inf (le_normalizer_yamadaC₅ d t (le_normalizer_yamadaC₁ d t hn))
+    exact mem_normalizer_inf_of_mem (le_normalizer_yamadaC₅ d t (le_normalizer_yamadaC₁ d t hn))
       (le_normalizer hn)
   exact mul_mem hx (h.yamadaC₁_le_yamadaQ₅ d h561 h562 (hle ⟨hcC₅, hcN⟩))
 
@@ -568,7 +571,7 @@ theorem yamada_5_12_module :
   have hVD : d.V.map L.subtype ≤ d.D.map L.subtype :=
     map_mono (d.V_le_Y.trans (d.Y_le_W.trans (d.W_le_F.trans d.F_le_D)))
   have hDV : d.D.map L.subtype ≤ normalizer ((d.V.map L.subtype : Subgroup G) : Set G) :=
-    map_le_normalizer_map (d.D_le_S.trans d.S_le_normalizer_V)
+    map_subtype_le_normalizer (d.D_le_S.trans d.S_le_normalizer_V)
   have hVDn : ((d.V.map L.subtype).subgroupOf (d.D.map L.subtype)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hVD).2 hDV
   have hrel : ∀ x : yamadaC₅ d t, ∃ δ ∈ d.D.map L.subtype, ∃ u ∈ yamadaV₁ d t,
@@ -684,7 +687,7 @@ theorem yamada_5_12 :
     refine le_antisymm (fun g hg => ?_) (sup_le (yamadaC₅_le d t) hNCV)
     obtain ⟨x, hx, c, hc, rfl⟩ :=
       h.exists_mul_of_mem_normalizer_yamadaC₁ d hNH h561 h562 h591 h592 h593 hg
-    exact mul_mem (mem_sup_left (hCQ ▸ hx)) (mem_sup_right hc)
+    exact mul_mem (Subgroup.mem_sup_left (hCQ ▸ hx)) (Subgroup.mem_sup_right hc)
   refine ⟨⟨hN, ?_, hNH.1, ?_⟩,
     ⟨fun x hx => h.exists_conj_t_eq d hNH h561 (yamadaC₅_le d t hx), fun δ hδ => ?_,
       fun x hx => (mem_yamadaQ₅.1 (hCQ ▸ hx)).2⟩,

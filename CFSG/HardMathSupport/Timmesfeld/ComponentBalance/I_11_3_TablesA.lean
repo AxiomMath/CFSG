@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -19,17 +24,6 @@ variable {K : Type*} [Field K]
 
 @[expose] def sl2Mk (a b c d : K) (h : a * d - b * c = 1) : SL(2,K) :=
   ⟨!![a, b; c, d], by simpa [Matrix.det_fin_two_of] using h⟩
-
-theorem sl2_det (g : SL(2,K)) : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
-  have := g.det_coe
-  rw [Matrix.det_fin_two] at this
-  exact this
-
-theorem sl2_ext {g h : SL(2,K)} (h00 : g 0 0 = h 0 0) (h01 : g 0 1 = h 0 1)
-    (h10 : g 1 0 = h 1 0) (h11 : g 1 1 = h 1 1) : g = h := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> assumption
 
 @[simp] theorem sl2Mk_00 (a b c d : K) (h) : sl2Mk a b c d h 0 0 = a := by simp [sl2Mk]
 @[simp] theorem sl2Mk_01 (a b c d : K) (h) : sl2Mk a b c d h 0 1 = b := by simp [sl2Mk]
@@ -60,52 +54,46 @@ theorem sl2_ext {g h : SL(2,K)} (h00 : g 0 0 = h 0 0) (h01 : g 0 1 = h 0 1)
   simp [coe_inv, Matrix.adjugate_fin_two]
 
 @[simp] theorem tU_00 (a : K) : tU a 0 0 = 1 := by simp [tU, transvection_coe]
-@[simp] theorem tU_01 (a : K) : tU a 0 1 = a := by simp [tU, transvection_coe]
+@[simp] theorem tU_01 (a : K) : tU a 0 1 = a := by simp [tU]
 @[simp] theorem tU_10 (a : K) : tU a 1 0 = 0 := by simp [tU, transvection_coe]
 @[simp] theorem tU_11 (a : K) : tU a 1 1 = 1 := by simp [tU, transvection_coe]
 @[simp] theorem tL_00 (a : K) : tL a 0 0 = 1 := by simp [tL, transvection_coe]
 @[simp] theorem tL_01 (a : K) : tL a 0 1 = 0 := by simp [tL, transvection_coe]
-@[simp] theorem tL_10 (a : K) : tL a 1 0 = a := by simp [tL, transvection_coe]
+@[simp] theorem tL_10 (a : K) : tL a 1 0 = a := by simp [tL]
 @[simp] theorem tL_11 (a : K) : tL a 1 1 = 1 := by simp [tL, transvection_coe]
 
 theorem tU_add (a b : K) : tU a * tU b = tU (a + b) := by
-  apply sl2_ext <;> simp [add_comm]
+  apply ext_entries <;> simp [add_comm]
 
-theorem tU_zero : tU (0:K) = 1 := by apply sl2_ext <;> simp
+theorem tU_zero : tU (0:K) = 1 := by apply ext_entries <;> simp
 theorem tU_injective : Function.Injective (tU : K → SL(2,K)) := fun a b h => by
   simpa using congrArg (fun g : SL(2,K) => g 0 1) h
 
 theorem tU_inv (a : K) : (tU a)⁻¹ = tU (-a) := by
-  apply sl2_ext <;> simp
+  apply ext_entries <;> simp
 
 
 
 section char2
 variable [CharP K 2]
 
-theorem two_eq_zero : (2 : K) = 0 := by
-  have := CharP.cast_eq_zero K 2
-  simpa using this
-
-theorem neg_eq_self' (x : K) : -x = x := CharTwo.neg_eq x
-
 theorem sq_eq_one_iff' {x : K} : x ^ 2 = 1 ↔ x = 1 := by
   constructor
   · intro h
-    have : (x - 1) ^ 2 = 0 := by linear_combination h - (x - 1) * (two_eq_zero (K := K))
+    have : (x - 1) ^ 2 = 0 := by linear_combination h - (x - 1) * (RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K))
     have := pow_eq_zero_iff (two_ne_zero) |>.mp this
     linear_combination this
   · rintro rfl; simp
 
 theorem exists_conj_tU_one [Finite K] (x : SL(2,K)) (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     ∃ h : SL(2,K), h * x * h⁻¹ = tU 1 := by
-  have h2 : (2:K) = 0 := two_eq_zero
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hF : ringChar K = 2 := ringChar.eq K 2
   have e1 : x 0 0 * x 0 0 + x 0 1 * x 1 0 = 1 := by
     simpa using congrArg (fun g : SL(2,K) => g 0 0) hx2
   have e4 : x 1 0 * x 0 1 + x 1 1 * x 1 1 = 1 := by
     simpa using congrArg (fun g : SL(2,K) => g 1 1) hx2
-  have hdet := sl2_det x
+  have hdet := entries_det x
   have hda : x 1 1 = x 0 0 := by
     have : (x 0 0 - x 1 1) ^ 2 = 0 := by
       linear_combination (e1 - hdet) + (e4 - hdet) + (-2 * x 0 1 * x 1 0) * h2
@@ -118,7 +106,7 @@ theorem exists_conj_tU_one [Finite K] (x : SL(2,K)) (hx2 : x * x = 1) (hx1 : x �
       have : x 0 0 ^ 2 = 1 := by simpa [hc, pow_two] using e1
       exact sq_eq_one_iff'.mp this
     have hb : x 0 1 ≠ 0 := by
-      intro hb; apply hx1; apply sl2_ext <;> simp [hb, hc, ha1, hda]
+      intro hb; apply hx1; apply ext_entries <;> simp [hb, hc, ha1, hda]
     obtain ⟨μ, hμ⟩ := FiniteField.isSquare_of_char_two hF ((x 0 1)⁻¹)
     have hμ0 : μ ≠ 0 := by
       rintro rfl
@@ -126,32 +114,32 @@ theorem exists_conj_tU_one [Finite K] (x : SL(2,K)) (hx2 : x * x = 1) (hx1 : x �
       exact hb hμ
     refine ⟨sl2Mk μ 0 0 μ⁻¹ (by field_simp; ring), ?_⟩
     have hμ2 : μ * μ * x 0 1 = 1 := by rw [← hμ]; field_simp
-    apply sl2_ext <;> simp [hc, ha1, hda]
+    apply ext_entries <;> simp [hc, ha1, hda]
     · field_simp
     · linear_combination hμ2
     · field_simp
   · obtain ⟨μ, hμ⟩ := FiniteField.isSquare_of_char_two hF ((x 1 0)⁻¹)
     have hμ2 : μ * μ * x 1 0 = 1 := by rw [← hμ]; field_simp
     refine hmul (sl2Mk 0 μ (μ * x 1 0) (μ * (x 0 0 + 1)) (by linear_combination (-1:K) * hμ2 + (-1 : K) * h2)) ?_
-    apply sl2_ext <;> simp [hda]
+    apply ext_entries <;> simp [hda]
     · linear_combination (-μ) * h2
     · linear_combination (μ * x 1 0 * x 0 0) * h2
     · linear_combination μ * e1
 
 theorem sl2_invol_diag (x : SL(2,K)) (hx2 : x * x = 1) : x 1 1 = x 0 0 := by
-  have h2 : (2:K) = 0 := two_eq_zero
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have e1 : x 0 0 * x 0 0 + x 0 1 * x 1 0 = 1 := by
     simpa using congrArg (fun g : SL(2,K) => g 0 0) hx2
   have e4 : x 1 0 * x 0 1 + x 1 1 * x 1 1 = 1 := by
     simpa using congrArg (fun g : SL(2,K) => g 1 1) hx2
-  have hdet := sl2_det x
+  have hdet := entries_det x
   have : (x 0 0 - x 1 1) ^ 2 = 0 := by
     linear_combination (e1 - hdet) + (e4 - hdet) + (-2 * x 0 1 * x 1 0) * h2
   have := pow_eq_zero_iff (two_ne_zero) |>.mp this
   linear_combination -this
 
 @[expose] def wSL : SL(2,K) :=
-  sl2Mk 0 1 1 0 (by linear_combination (-1 : K) * (two_eq_zero (K := K)))
+  sl2Mk 0 1 1 0 (by linear_combination (-1 : K) * (RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)))
 
 @[simp] theorem wSL_00 : (wSL : SL(2,K)) 0 0 = 0 := by simp [wSL]
 @[simp] theorem wSL_01 : (wSL : SL(2,K)) 0 1 = 1 := by simp [wSL]
@@ -159,22 +147,22 @@ theorem sl2_invol_diag (x : SL(2,K)) (hx2 : x * x = 1) : x 1 1 = x 0 0 := by
 @[simp] theorem wSL_11 : (wSL : SL(2,K)) 1 1 = 0 := by simp [wSL]
 
 theorem wSL_mul_self : (wSL : SL(2,K)) * wSL = 1 := by
-  apply sl2_ext <;> simp
+  apply ext_entries <;> simp
 
 theorem wSL_inv : (wSL : SL(2,K))⁻¹ = wSL := by
-  apply sl2_ext <;> simp [neg_eq_self']
+  apply ext_entries <;> simp [four_neg]
 
 theorem tL_eq (c : K) : tL c = wSL * tU c * wSL⁻¹ := by
-  apply sl2_ext <;> simp [neg_eq_self']
+  apply ext_entries <;> simp [four_neg]
 
 theorem wSL_tU_cube : (wSL * tU (1:K)) * (wSL * tU 1) * (wSL * tU 1) = 1 := by
-  have h2 : (2:K) = 0 := two_eq_zero
-  apply sl2_ext <;> simp <;> linear_combination h2
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
+  apply ext_entries <;> simp <;> linear_combination h2
 
 theorem sl2_order_three_trace (M : SL(2,K)) (hM : M * M * M = 1) (hM1 : M ≠ 1) :
     M 0 0 + M 1 1 = 1 := by
-  have h2 : (2:K) = 0 := two_eq_zero
-  have hdet := sl2_det M
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
+  have hdet := entries_det M
   have e00 := congrArg (fun g : SL(2,K) => g 0 0) hM
   have e01 := congrArg (fun g : SL(2,K) => g 0 1) hM
   have e10 := congrArg (fun g : SL(2,K) => g 1 0) hM
@@ -199,7 +187,7 @@ theorem sl2_order_three_trace (M : SL(2,K)) (hM : M * M * M = 1) (hM1 : M ≠ 1)
       rw [this]; linear_combination (M 0 0 ^ 2) * hdet
     by_cases ha : M 0 0 = 1
     · apply hM1
-      apply sl2_ext <;> simp [hb, hc, ha, hd]
+      apply ext_entries <;> simp [hb, hc, ha, hd]
     · apply hT
       have h3 : (M 0 0 - 1) * (M 0 0 ^ 2 + M 0 0 + 1) = 0 := by linear_combination e00
       have h4 : M 0 0 ^ 2 + M 0 0 + 1 = 0 :=
@@ -209,20 +197,20 @@ theorem sl2_order_three_trace (M : SL(2,K)) (hM : M * M * M = 1) (hM1 : M ≠ 1)
 
 
 theorem sl2_comm_tU_one {x : SL(2,K)} (hx : x * tU 1 = tU 1 * x) : ∃ a, x = tU a := by
-  have h2 : (2:K) = 0 := two_eq_zero
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have e00 := congrArg (fun g : SL(2,K) => g 0 0) hx
   have e01 := congrArg (fun g : SL(2,K) => g 0 1) hx
   have e11 := congrArg (fun g : SL(2,K) => g 1 1) hx
   simp at e00 e01 e11
   have hr : x 1 0 = 0 := e00
   have hp : x 1 1 = x 0 0 := by linear_combination -e01
-  have hdet := sl2_det x
+  have hdet := entries_det x
   have hp1 : x 0 0 = 1 := by
     apply sq_eq_one_iff'.mp
     rw [hr, hp] at hdet
     linear_combination hdet
   refine ⟨x 0 1, ?_⟩
-  apply sl2_ext <;> simp [hr, hp, hp1]
+  apply ext_entries <;> simp [hr, hp, hp1]
 
 theorem sl2_normalizes_tU_one {g : SL(2,K)} {b : K} (hg : g * tU 1 = tU b * g) : g 1 0 = 0 := by
   have e11 := congrArg (fun g : SL(2,K) => g 1 1) hg
@@ -230,9 +218,9 @@ theorem sl2_normalizes_tU_one {g : SL(2,K)} {b : K} (hg : g * tU 1 = tU b * g) :
 
 theorem sl2_conj_tU {g : SL(2,K)} (hg : g 1 0 = 0) (a : K) :
     g * tU a = tU (g 0 0 ^ 2 * a) * g := by
-  have hdet := sl2_det g
+  have hdet := entries_det g
   rw [hg] at hdet
-  apply sl2_ext <;> simp [hg]
+  apply ext_entries <;> simp [hg]
   linear_combination (-(g 0 0 * a)) * hdet
 
 @[expose] def dSL (t : K) (ht : t ≠ 0) : SL(2,K) := sl2Mk t 0 0 t⁻¹ (by field_simp; ring)
@@ -246,9 +234,9 @@ theorem sl2_conj_tU {g : SL(2,K)} (hg : g 1 0 = 0) (a : K) :
   toFun := Matrix.SpecialLinearGroup.map (σ : K →+* K)
   invFun := Matrix.SpecialLinearGroup.map (σ.symm : K →+* K)
   left_inv g := by
-    apply sl2_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
+    apply ext_entries <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
   right_inv g := by
-    apply sl2_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
+    apply ext_entries <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
   map_mul' g h := map_mul _ g h
 
 theorem slFieldAut_apply (σ : K ≃+* K) (g : SL(2,K)) (i j : Fin 2) :
@@ -261,7 +249,7 @@ theorem tU_conj_tU (p a : K) : (tU p)⁻¹ * tU a * tU p = tU a := by
 
 theorem exists_fieldAut_of_fixes [Finite K] (α : MulAut SL(2,K)) (hα : α (tU 1) = tU 1) :
     ∃ (σ : K ≃+* K) (p : K), α = slFieldAut σ * MulAut.conj (tU p) := by
-  have h2 : (2:K) = 0 := two_eq_zero
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hF : ringChar K = 2 := ringChar.eq K 2
   have hU : ∀ a, ∃ b, α (tU a) = tU b := by
     intro a
@@ -314,7 +302,7 @@ theorem exists_fieldAut_of_fixes [Finite K] (α : MulAut SL(2,K)) (hα : α (tU 
   have hφU : ∀ a, φ (tU a) = α (tU a) := by
     intro a
     rw [hσf]
-    apply sl2_ext <;> simp [φ, slFieldAut_apply, hσ, hσ0, hσ1]
+    apply ext_entries <;> simp [φ, slFieldAut_apply, hσ, hσ0, hσ1]
   let β : MulAut SL(2,K) := φ⁻¹ * α
   have hβ : ∀ A, β A = φ⁻¹ (α A) := fun A => rfl
   have hβU : ∀ a, β (tU a) = tU a := by
@@ -330,7 +318,7 @@ theorem exists_fieldAut_of_fixes [Finite K] (α : MulAut SL(2,K)) (hα : α (tU 
   have hWne : W * tU 1 ≠ 1 := by
     intro h
     have hW : W = tU 1 := by
-      rw [mul_eq_one_iff_eq_inv, tU_inv, neg_eq_self'] at h
+      rw [mul_eq_one_iff_eq_inv, tU_inv, four_neg] at h
       exact h
     have : β wSL = β (tU 1) := by rw [← hWdef, hW, hβU]
     have := congrArg (fun g : SL(2,K) => g 0 0) (β.injective this)
@@ -346,7 +334,7 @@ theorem exists_fieldAut_of_fixes [Finite K] (α : MulAut SL(2,K)) (hα : α (tU 
     rw [hr] at e1
     linear_combination e1 - W 0 0 * W 0 0 * h2
   have hWform : W = tU (W 0 0) * wSL * (tU (W 0 0))⁻¹ := by
-    apply sl2_ext <;> simp [hr, hq, hdiag, neg_eq_self']
+    apply ext_entries <;> simp [hr, hq, hdiag, four_neg]
     ring
   obtain ⟨p, hWform⟩ : ∃ p, W = tU p * wSL * (tU p)⁻¹ := ⟨_, hWform⟩
   let γ : MulAut SL(2,K) := MulAut.conj (tU p)⁻¹ * β
@@ -387,11 +375,11 @@ theorem exists_fieldAut_of_fixes [Finite K] (α : MulAut SL(2,K)) (hα : α (tU 
 
 theorem slFieldAut_mul (σ τ : K ≃+* K) : slFieldAut (σ * τ) = slFieldAut σ * slFieldAut τ := by
   ext A : 1
-  apply sl2_ext <;> simp [slFieldAut_apply]
+  apply ext_entries <;> simp [slFieldAut_apply]
 
 theorem slFieldAut_one : slFieldAut (1 : K ≃+* K) = 1 := by
   ext A : 1
-  apply sl2_ext <;> simp [slFieldAut_apply]
+  apply ext_entries <;> simp [slFieldAut_apply]
 
 @[expose] def slFieldAutHom : (K ≃+* K) →* MulAut SL(2,K) where
   toFun := slFieldAut
@@ -405,7 +393,7 @@ theorem slFieldAut_mul_conj (σ : K ≃+* K) (u : SL(2,K)) :
 
 theorem exists_conj_fieldAut [Finite K] (α : MulAut SL(2,K)) :
     ∃ (g : SL(2,K)) (σ : K ≃+* K), α = MulAut.conj g * slFieldAut σ := by
-  have h2 : (2:K) = 0 := two_eq_zero
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hx2 : α (tU 1) * α (tU 1) = 1 := by
     rw [← map_mul, tU_add, show (1:K) + 1 = 0 by linear_combination h2, tU_zero, map_one]
   have hx1 : α (tU 1) ≠ 1 := by
@@ -425,9 +413,9 @@ theorem exists_conj_fieldAut [Finite K] (α : MulAut SL(2,K)) :
 
 theorem sl2_order_three_sq (x : SL(2,K)) (hx : x * x * x = 1) (hx1 : x ≠ 1) :
     ((x * x : SL(2,K)) : Matrix (Fin 2) (Fin 2) K) = (x : Matrix (Fin 2) (Fin 2) K) + 1 := by
-  have h2 : (2:K) = 0 := two_eq_zero
+  have h2 : (2:K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have htr := sl2_order_three_trace x hx hx1
-  have hdet := sl2_det x
+  have hdet := entries_det x
   ext i j
   fin_cases i <;> fin_cases j <;> simp
   · linear_combination (x 0 0) * htr + hdet - h2 + (1 - x 0 0 * x 1 1 + x 0 1 * x 1 0) * h2
@@ -458,7 +446,7 @@ theorem sl2_eq_of_sq {a b : SL(2,K)} (hab : a * b = b * a)
   ext i j
   have := congrFun (congrFun e i) j
   simp at this
-  linear_combination this - (b i j) * two_eq_zero (K := K)
+  linear_combination this - (b i j) * RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
 
 
 theorem sl2_card_le_three [Finite K] (A : Subgroup SL(2,K)) (hcomm : IsMulCommutative A)
@@ -499,23 +487,12 @@ theorem sl2_card_le_three [Finite K] (A : Subgroup SL(2,K)) (hcomm : IsMulCommut
 
 end char2
 
-theorem center_eq_bot (K : Type*) [Field K] [CharP K 2] :
-    Subgroup.center SL(2, K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  rw [Subgroup.mem_center_iff] at hx
-  obtain ⟨a, rfl⟩ := sl2_comm_tU_one (hx (tU 1)).symm
-  have := congrArg (fun g : SL(2, K) => g 0 0) (hx (tL 1))
-  simp at this
-  have ha : a = 0 := by linear_combination this
-  rw [ha, tU_zero]
-
 noncomputable def mulEquivPSL (K : Type*) [Field K] [CharP K 2] :
     SL(2, K) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
   MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center SL(2, K)))
     ⟨(injective_iff_map_eq_one _).2 (fun x hx => by
         have : x ∈ Subgroup.center SL(2, K) := (QuotientGroup.eq_one_iff x).1 hx
-        rwa [center_eq_bot, Subgroup.mem_bot] at this),
+        rwa [center_sl_eq_bot, Subgroup.mem_bot] at this),
      QuotientGroup.mk'_surjective _⟩
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance.SL2Char2
@@ -541,7 +518,7 @@ theorem IsL2TwoPowOdd.center_eq_bot {L : Type*} [Group L] (h : IsL2TwoPowOdd L) 
     intro g
     obtain ⟨y, rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx y)]
-  rw [SL2Char2.center_eq_bot, Subgroup.mem_bot] at this
+  rw [center_sl_eq_bot, Subgroup.mem_bot] at this
   exact e.injective (this.trans (map_one e).symm)
 
 theorem IsL2TwoPowOdd.card_le_three {L : Type*} [Group L] (h : IsL2TwoPowOdd L) (A : Subgroup L)
@@ -590,11 +567,6 @@ instance innerAut113_normal (L : Type*) [Group L] : (innerAut113 L).Normal where
     rintro _ ⟨x, rfl⟩ φ
     exact ⟨φ x, by ext y; simp [MulAut.conj_apply]⟩
 
-theorem congr_symm_conj {L S : Type*} [Group L] [Group S] (e : L ≃* S) (g : S) :
-    (MulAut.congr e).symm (MulAut.conj g) = MulAut.conj (e.symm g) := by
-  ext y
-  simp [MulAut.congr_symm_apply, MulAut.conj_apply]
-
 theorem exists_conj_mul_fieldAut {L K : Type*} [Group L] [Field K] [CharP K 2] [Finite K]
     (e : L ≃* SL(2, K)) (α : MulAut L) :
     ∃ (g : L) (σ : K ≃+* K), α = MulAut.conj g * (MulAut.congr e).symm (slFieldAut σ) := by
@@ -621,7 +593,7 @@ theorem outer_surjective {L K : Type*} [Group L] [Field K] [CharP K 2] [Finite K
 
 noncomputable def ringEquivMulEquivAlgEquiv (K : Type*) [Field K] [Algebra (ZMod 2) K] :
     (K ≃+* K) ≃* (K ≃ₐ[ZMod 2] K) where
-  toFun σ := AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+  toFun σ := AlgEquiv.ofCommutes (e := σ) (fun x => by
     have h : (σ.toRingHom.comp (algebraMap (ZMod 2) K) : ZMod 2 →+* K) =
         algebraMap (ZMod 2) K := RingHom.ext_zmod _ _
     exact DFunLike.congr_fun h x)
@@ -660,26 +632,15 @@ theorem IsL2TwoPowOdd.outer_card_odd {L : Type*} [Group L] (h : IsL2TwoPowOdd L)
   exact Odd.of_dvd_nat hn hd
 
 
-theorem conj_injective_of_center_eq_bot {L : Type*} [Group L] (h : Subgroup.center L = ⊥) :
-    Function.Injective (MulAut.conj : L →* MulAut L) := by
-  refine (injective_iff_map_eq_one _).2 fun g hg => ?_
-  have hmem : g ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := DFunLike.congr_fun hg z
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.mp this).symm
-  rwa [h, Subgroup.mem_bot] at hmem
-
 theorem IsL2TwoPowOdd.card_innerAut {L : Type*} [Group L] (h : IsL2TwoPowOdd L) :
     Nat.card (innerAut113 L) = Nat.card L :=
   (Nat.card_congr (MonoidHom.ofInjective
-    (conj_injective_of_center_eq_bot h.center_eq_bot)).toEquiv).symm
+    (conj_injective_of_center_bot h.center_eq_bot)).toEquiv).symm
 
 theorem IsL2TwoPowOdd.card_inf_innerAut_le {L : Type*} [Group L] (h : IsL2TwoPowOdd L)
     (H : Subgroup (MulAut L)) (hH : CFSG.Open.IsElemAbelian 3 H) :
     Nat.card ↥(H ⊓ innerAut113 L) ≤ 3 := by
-  have hinj := conj_injective_of_center_eq_bot h.center_eq_bot
+  have hinj := conj_injective_of_center_bot h.center_eq_bot
   let c : L →* MulAut L := MulAut.conj
   let A : Subgroup L := (H ⊓ innerAut113 L).comap c
   have hmem : ∀ x, x ∈ A ↔ c x ∈ H := fun x => by
@@ -768,3 +729,67 @@ theorem IsL2TwoPowOdd.card_mulAut {L : Type*} [Group L] (h : IsL2TwoPowOdd L) :
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (innerAut113 L), h.card_innerAut, mul_comm]
 
 end CFSG.HardMathSupport.Timmesfeld.ComponentBalance
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma bmsdm_r2_sl_eq_one_of_central (f : ℕ)
+    (a : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f))
+    (h : ∀ M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f),
+      (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * M =
+        M * (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))) :
+    a = 1 := by
+  have h10 : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 1 0 = 0 := by
+    have hh := congrFun (congrFun (h !![0, 1; 0, 0]) 1) 1
+    simpa [Matrix.mul_apply, Fin.sum_univ_two] using hh
+  have h01 : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 1 = 0 := by
+    have hh := congrFun (congrFun (h !![0, 0; 1, 0]) 0) 0
+    simpa [Matrix.mul_apply, Fin.sum_univ_two] using hh
+  have hdiag : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 0 =
+      (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 1 1 := by
+    have hh := congrFun (congrFun (h !![0, 1; 0, 0]) 0) 1
+    simpa [Matrix.mul_apply, Fin.sum_univ_two] using hh
+  have hdet : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)).det = 1 :=
+    Matrix.SpecialLinearGroup.det_coe a
+  rw [Matrix.det_fin_two, h10, h01, mul_zero, sub_zero, ← hdiag] at hdet
+  have ha00 : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 0 = 1 := by
+    rcases mul_self_eq_one_iff.mp hdet with hh | hh
+    · exact hh
+    · rw [hh, CharTwo.neg_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [h10, h01, hdiag.symm, ha00]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S8.HNRows
+open CFSG.Open
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.td4g2_core_bot {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
+    (h3 : 3 ∣ Nat.card S) : GLAPPrimeCore 3 S = ⊥ := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hcop : Nat.Coprime 3 (Nat.card (GLAPPrimeCore 3 S)) :=
+    CFSG.pPrimeCore_coprime_card (p := 3) (G := S)
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 S) with h | h
+  · exact h
+  · rw [h, Subgroup.card_top] at hcop
+    exact absurd (hcop.eq_one_of_dvd h3) (by norm_num)
+
+end CFSG.LocalAnalysis.GLTheoremA.S8.HNRows
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts
+open CFSG.Open
+open scoped commutatorElement
+
+public theorem pPrimeCore_eq_bot_of_simple {p : ℕ} (hp : p.Prime) {C : Type} [Group C] [Finite C]
+    [IsSimpleGroup C] (hpC : p ∣ Nat.card C) : GLAPPrimeCore p C = ⊥ := by
+  show CFSG.pPrimeCore p C = ⊥
+  rw [CFSG.pPrimeCore_eq_bot_iff]
+  intro R hR hcop
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal R with h | h
+  · exact h
+  · exfalso
+    rw [h, Subgroup.card_top] at hcop
+    exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpC
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts

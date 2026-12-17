@@ -11,6 +11,10 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -50,7 +54,7 @@ theorem pCoreAct_eq_one_iff {K : Subgroup G} {x : G} (hx : x ∈ Subgroup.normal
     simp only [MulAut.one_apply] at h1
     rw [Step199Proof.pCoreAct_mk _ ⟨k, hk⟩ ⟨_, hmem⟩ rfl] at h1
     have h2 : (⟨k, hk⟩ : K)⁻¹ * ⟨_, hmem⟩ ∈ CFSG.pCore 2 K := QuotientGroup.eq.mp h1.symm
-    rw [Step1911EndProof.mem_pCore_iff] at h2
+    rw [Quasithin.szN4_mem_pCore_iff] at h2
     have h3 : k * (k⁻¹ * (x * k * x⁻¹)) * k⁻¹ ∈ CFSG.Open.pCoreOf 2 K :=
       (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hk) _).mp
         (by simpa using h2)
@@ -61,7 +65,7 @@ theorem pCoreAct_eq_one_iff {K : Subgroup G} {x : G} (hx : x ∈ Subgroup.normal
     have hmem : x * (k : G) * x⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hx k).mp k.2
     rw [Step199Proof.pCoreAct_mk _ k ⟨_, hmem⟩ rfl, MulAut.one_apply]
     apply QuotientGroup.eq.mpr
-    rw [Step1911EndProof.mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     have h1 := h k k.2
     have h2 : (k : G)⁻¹ * (x * k * x⁻¹ * (k : G)⁻¹) * k ∈ CFSG.Open.pCoreOf 2 K := by
       have h3 := (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
@@ -78,11 +82,11 @@ theorem card_le_nine_of_L34 {X : Type} [Group X] [Finite X]
     (ψ : X ≃* projSL 3 (GaloisField 2 2)) {W : Subgroup (MulAut X)}
     (hW : CFSG.Assembly.IsElemAbelian 3 W) : Nat.card W ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hk := KFacts.L34.card_galoisField_two_two
+  have hk := card_galoisField_two_two
   have hW3 : IsPGroup 3 W := fun w => ⟨1, Subtype.ext (by simpa using hW.2 w w.2)⟩
   obtain ⟨n, hn⟩ := hW3.exists_card_eq
-  have hle := CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num)
-    (Sec4.isElementaryAbelian_of_isElemAbelian hW) hn
+  have hle := GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num)
+    (HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hW) hn
   rw [KFacts.L34.pRank_three_mulAut_of_mulEquiv hk
     (ψ.trans (Sec4.projSLEquivProjectiveSL 3 (GaloisField 2 2)))] at hle
   rw [hn]
@@ -96,7 +100,7 @@ theorem exists_conj_mem_of_sylow {X : Type} [Group X] [Finite X] {U V : Subgroup
     ∃ k : X, ∃ u ∈ U, u ≠ 1 ∧ k * u * k⁻¹ ∈ V := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Q, hVQ⟩ := hV3.exists_le_sylow
-  obtain ⟨k, hk⟩ := Late.exists_map_conj_le_sylow hU3 Q
+  obtain ⟨k, hk⟩ := exists_conj_le_sylow hU3 Q
   set U' := U.map (MulAut.conj k).toMonoidHom with hU'
   have hU'9 : Nat.card U' = 9 := by
     rw [hU', Subgroup.card_map_of_injective (MulAut.conj k).injective, hU9]
@@ -148,7 +152,7 @@ theorem exists_conj_mem_of_sylow {X : Type} [Group X] [Finite X] {U V : Subgroup
         have hQN : (Q : Subgroup X) ≤ Subgroup.normalizer (V : Set X) := by
           rw [← heqQ]
           exact sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hxN)
-        have h1 := Sec6.card_sup_mul_card_inf (hk.trans hQN)
+        have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hk.trans hQN)
         have h2 : Nat.card (U' ⊔ V : Subgroup X) ≤ 27 :=
           (Subgroup.card_le_of_le (sup_le hk hVQ)).trans hcardQ
         intro hbot
@@ -169,7 +173,7 @@ theorem exists_conj_mem_zpowers {C : Subgroup G}
   have hz3 : ∀ {a : G}, orderOf a = 3 → IsPGroup 3 (Subgroup.zpowers a) := fun {a} ha =>
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
   obtain ⟨Q, hcQ⟩ := ((hz3 hc3).comap_subtype (K := C)).exists_le_sylow
-  obtain ⟨y, hy⟩ := Late.exists_map_conj_le_sylow ((hz3 hw3).comap_subtype (K := C)) Q
+  obtain ⟨y, hy⟩ := exists_conj_le_sylow ((hz3 hw3).comap_subtype (K := C)) Q
   set Q' : Subgroup G := (Q : Subgroup C).map C.subtype with hQ'
   have hQ'3 : IsPGroup 3 Q' := Q.isPGroup.map C.subtype
   have hQ'C : Q' ≤ C := Subgroup.map_subtype_le _
@@ -210,7 +214,7 @@ theorem exists_conj_mem_of_mem_sup {E O : Subgroup G} (hE : IsE27 E) (hO2 : IsPG
     norm_num at this
   have hE3 := hE.isPGroup
   have hEP : E ≤ P := le_sup_left
-  have hcardP := Sec6.card_sup_mul_card_inf hEO
+  have hcardP := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hEO
   rw [CFSG.GroupTheory.SteinbergBS.inf_eq_bot_of_isPGroup_of_not_dvd hO3 hE3, Subgroup.card_bot,
     mul_one] at hcardP
   have hrel := Subgroup.relIndex_mul_card E P
@@ -275,7 +279,7 @@ theorem card_le_three_of_le {A L E M K F : Subgroup G} {c : G} (hctx : Ctx1912 G
     rw [hX₀, Subgroup.card_map_of_injective X.subtype_injective, hX₀']
     norm_num
   have h4 := four_le_localRank_of_pair hQ hQ2 hMQ (CFSG.LieType.BorelTits.pCoreOf_le 2 M) hQ2
-    hMQ hF hF9 (hFL.trans hLM) (isElemAbelian_of_le hX hX₀X) hX₀9 (hX₀X.trans hXM)
+    hMQ hF hF9 (hFL.trans hLM) (Sec5.isElemAbelian_of_le hX hX₀X) hX₀9 (hX₀X.trans hXM)
     (fun a ha b hb => by
       have h1 := hXC b (hX₀X hb) a (hLK (hFL ha))
       have h2 := Q.inv_mem (hOQ h1)
@@ -319,7 +323,7 @@ theorem exists_conj_mem_E
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
   have hMO : M ≤ Subgroup.normalizer (O : Set G) :=
     hKn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
-  have hconj := Step1914TriProof.conj_injective_of_center_eq_bot' hZK
+  have hconj := conj_injective_of_center_bot hZK
   set C : Subgroup G := M ⊓ ((Step199Proof.pCoreAct K).ker.map
     (Subgroup.normalizer (K : Set G)).subtype) with hCdef
   have hmemC : ∀ x : G, x ∈ C ↔ x ∈ M ∧ ∀ k ∈ K, x * k * x⁻¹ * k⁻¹ ∈ O := by
@@ -403,7 +407,7 @@ theorem exists_conj_mem_E
       obtain ⟨ψ⟩ := hL34
       have hXcard : Nat.card X = 20160 := by
         rw [Nat.card_congr (ψ.trans (Sec4.projSLEquivProjectiveSL 3 (GaloisField 2 2))).toEquiv,
-          KFacts.L34.card_projectiveSL KFacts.L34.card_galoisField_two_two]
+          KFacts.L34.card_projectiveSL card_galoisField_two_two]
       set zb : X := ((⟨z, hLK hzL⟩ : K) : X) with hzb
       have hzb1 : zb ≠ 1 := Step1910Proof.mk_ne_one_of_orderOf (J := K) (c := ⟨z, hLK hzL⟩) hz3
       have hzb3 : zb ^ 3 = 1 := by
@@ -444,7 +448,7 @@ theorem exists_conj_mem_E
           rintro _ ⟨a, ha, rfl⟩
           refine (hmemC _).mpr ⟨hEM a.2, ?_⟩
           exact (pCoreAct_eq_one_iff (hEK a.2)).mp ha
-        have h := hCno9 _ hle (isElemAbelian_of_le hE.1 (Subgroup.map_subtype_le _))
+        have h := hCno9 _ hle (Sec5.isElemAbelian_of_le hE.1 (Subgroup.map_subtype_le _))
         rwa [Subgroup.card_map_of_injective E.subtype_injective] at h
       have hcardE : Nat.card ρE.range * Nat.card ρE.ker = 27 := by
         rw [← Subgroup.index_ker, mul_comm, Subgroup.card_mul_index, hE.2]
@@ -502,7 +506,7 @@ theorem exists_conj_mem_E
     have h1 : ((k * u * k⁻¹ : K) : X) = (e : X) := by
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, ← hke, ← hux]
     have h2 : e⁻¹ * (k * u * k⁻¹) ∈ CFSG.pCore 2 K := QuotientGroup.eq.mp h1.symm
-    rw [Step1911EndProof.mem_pCore_iff] at h2
+    rw [Quasithin.szN4_mem_pCore_iff] at h2
     simpa using h2
   have hEO : E ≤ Subgroup.normalizer (O : Set G) := hEM.trans hMO
   have hyO : ∀ o ∈ O, y * o * y⁻¹ ∈ O := fun o ho =>

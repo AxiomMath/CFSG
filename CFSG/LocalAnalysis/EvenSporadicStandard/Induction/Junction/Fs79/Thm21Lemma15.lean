@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.LitCompAt
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem layerIn_inf_le_of_lemma15At (h15 : FS79Lemma15At G)
   have hY : centralizer ((S ⊔ T : Subgroup G) : Set G) =
       centralizer (S : Set G) ⊓ centralizer (T : Set G) := by
     ext x
-    exact mem_centralizer_sup
+    exact n1_mem_centralizer_sup
   have hYS : centralizer (S : Set G) ⊓ centralizer (T : Set G) ≤ centralizer (S : Set G) :=
     inf_le_left
   have hUY : K ⊓ centralizer (T : Set G) ≤ centralizer (S : Set G) ⊓ centralizer (T : Set G) :=
@@ -70,7 +71,7 @@ theorem exists_isCompIn_of_lemma15At (h15 : FS79Lemma15At G)
   have hKK : IsCompIn K K :=
     isCompIn_of_normal le_rfl hK.isQuasisimple (by rw [Subgroup.subgroupOf_self]; infer_instance)
   have hKL : K ≤ layerIn (centralizer (T : Set G)) :=
-    (le_layerIn_of_isCompIn (isCompIn_of_le hKK (le_inf le_rfl hKT) inf_le_left)).trans
+    (ThmU.IsCompIn.le_layerIn (isCompIn_of_le hKK (le_inf le_rfl hKT) inf_le_left)).trans
       (layerIn_inf_le_of_lemma15At h15 hkp hO hS hT hST hK)
   have hKST : IsCompIn K (centralizer ((S ⊔ T : Subgroup G) : Set G)) :=
     isCompIn_of_le hK (le_centralizer_sup hK.1 hKT)

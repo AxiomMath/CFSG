@@ -36,11 +36,6 @@ theorem card_semidirectSub (S : Subgroup N) (hS : ∀ g, ∀ x ∈ S, φ g x ∈
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
-theorem card_semidirectProduct :
-    Nat.card (SemidirectProduct N G φ) = Nat.card N * Nat.card G := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr SemidirectProduct.equivProd
-
 end Semidirect
 
 section Sylow
@@ -99,7 +94,7 @@ theorem exists_conj_le_of_semidirect (β : MulAut X) (hββ : β * β = 1) {U E 
   have hUUi : ¬ 2 ∣ UU.index := by
     have h1 := UU.index_mul_card
     have h2 := U.index_mul_card
-    rw [hUUc, card_semidirectProduct] at h1
+    rw [hUUc, SemidirectProduct.card] at h1
     have hpos : 0 < Nat.card U * Nat.card ↥(Subgroup.zpowers β) :=
       Nat.mul_pos Nat.card_pos Nat.card_pos
     have he : UU.index = U.index := by

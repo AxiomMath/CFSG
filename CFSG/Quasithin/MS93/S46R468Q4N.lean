@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S46R468N1
 public import CFSG.Quasithin.MS93.S46R468C4T
 public import CFSG.Quasithin.MS93.S46R468E
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -170,8 +172,8 @@ theorem usup_smul_eq_of_ptTheta (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have h1 := usup_smul (puAmalgam c.pu.le) (g : (puAmalgam c.pu.le).Universal) x β
   rw [hkx] at h1
   rw [h1]
-  exact map_conj_eq_of_coord hψU (usup_le_uloc' c.pu hfull hx hxβ)
-    (usup_le_uloc' c.pu hfull hx hxβ) (mem_usup_iff_ln01 h464 h465 c hx hxβ hψU hT)
+  exact map_conj_eq_of_coord hψU (S46.usup_le_uloc c.pu hfull hx hxβ)
+    (S46.usup_le_uloc c.pu hfull hx hxβ) (mem_usup_iff_ln01 h464 h465 c hx hxβ hψU hT)
     (mem_usup_iff_ln01 h464 h465 c hx hxβ hψU hT) ⟨g, hgs⟩ hW
 
 theorem key_at_line (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M T L φ}
@@ -216,7 +218,7 @@ theorem key_at_line (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M T L
     le_normalizer_pencil hKs hKP
   have hKU : K ≤ Subgroup.normalizer (U : Set (puAmalgam c.pu.le).Universal) :=
     le_normalizer_ptSub hKs hKP
-  have : Finite ↥(stab (puAmalgam c.pu.le) x) := finite_stab c.pu hx
+  have : Finite ↥(stab (puAmalgam c.pu.le) x) := S310.finite_stab_of_isMVtx c.pu hx
   have : Finite ↥K := Finite.of_injective _ (Subgroup.inclusion_injective hKs)
   have hZU : ZM (puAmalgam c.pu.le) x ≤ U := zm_le_ptSub c hx hP
   have hUY : U ≤ Y := ptSub_le_pencil x P
@@ -248,7 +250,7 @@ theorem key_at_line (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M T L
         Vv (puAmalgam c.pu.le) β := fun g hg v hv => by
     rw [← map_conj_vv_eq_of_usup h464 h465 h466a c hx hxβ hxβ (hKs g.2)
       (usup_smul_eq_of_ptTheta h464 h465 c hx hxβ hψU hT g hg)]
-    exact conj_mem_map_conj hv
+    exact conj_mem_map hv
   have hline : ∀ m', (puAmalgam c.pu.le).treeGraph.Adj x m' → P ≤ Usup _ x m' →
       ∃ k ∈ K₀, (Vv (puAmalgam c.pu.le) β).map (MulAut.conj k).toMonoidHom = Vv _ m' ∧
         Usup (puAmalgam c.pu.le) x (k • β) = Usup _ x m' := fun m' hxm' hPm' => by
@@ -342,7 +344,7 @@ theorem key_at_line (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M T L
       have hn₂'N := hK₀N k₀ hk₀ n₂ hn₂N
       have hn₂'V : k₀ * n₂ * k₀⁻¹ ∈ Vv (puAmalgam c.pu.le) m := by
         rw [← hk₀V]
-        exact conj_mem_map_conj hn₂V
+        exact conj_mem_map hn₂V
       have hw₂ : Multiplicative.toAdd (βv ⟨_, hn₂'N⟩) = (w 1 / f 1) • f := by
         rw [hβeq ⟨k₀, hK₀K hk₀⟩ ⟨n₂, hn₂N⟩ ⟨_, hn₂'N⟩ rfl, hn₂w, Matrix.mulVec_smul, hfdef]
       have hmem : (n₁ * (k₀ * n₂ * k₀⁻¹))⁻¹ * n ∈ N :=
@@ -426,7 +428,7 @@ theorem key_at_line (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M T L
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           group
         rw [e]
-        exact conj_mem_map_conj h1
+        exact conj_mem_map h1
       intro v' hv'
       have hv'Y : v' ∈ Y := vv_le_pencil hxm' hPm' hv'
       have h1 : v' ∈ ((Vv (puAmalgam c.pu.le) β ⊔ N : Subgroup _) : Set _) := hYle hv'Y
@@ -501,7 +503,7 @@ theorem key_of_natural (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M 
     have := (adj_smul _ k x ℓ').mpr hxℓ'
     rwa [hkx] at this
   have hPkℓ' : P ≤ Usup (puAmalgam c.pu.le) x (k • ℓ') := by
-    rw [hU, ← map_conj_eq_of_mem_normalizer (hKP hkK)]
+    rw [hU, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKP hkK)]
     exact Subgroup.map_mono hPℓ'
   have hne' : Usup (puAmalgam c.pu.le) x (k • ℓ') ≠ Usup _ x β := by
     rw [← hkℓ, hU, hU]
@@ -513,10 +515,10 @@ theorem key_of_natural (h464 : I464) (h465 : I465) (h466a : I466a) {c : Hyp46 M 
       (Vv (puAmalgam c.pu.le) ℓ').map (MulAut.conj k).toMonoidHom := vi_smul _ k ℓ' 2
   have hY : (pencil (puAmalgam c.pu.le) x P).map (MulAut.conj k).toMonoidHom =
       pencil (puAmalgam c.pu.le) x P :=
-    map_conj_eq_of_mem_normalizer (le_normalizer_pencil hKs hKP hkK)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer_pencil hKs hKP hkK)
   have hUU : (ptSub (puAmalgam c.pu.le) x P).map (MulAut.conj k).toMonoidHom =
       ptSub (puAmalgam c.pu.le) x P :=
-    map_conj_eq_of_mem_normalizer (le_normalizer_ptSub hKs hKP hkK)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer_ptSub hKs hKP hkK)
   rw [← hVℓ, hVℓ', ← hY, ← hUU, ← Subgroup.map_sup, ← Subgroup.map_sup] at h1
   exact (Subgroup.map_le_map_iff_of_injective (MulAut.conj k).injective).mp h1
 

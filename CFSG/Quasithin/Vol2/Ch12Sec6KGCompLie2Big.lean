@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompA
 public import CFSG.Quasithin.H13.L32ACSkPfB
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,20 +21,11 @@ variable {M : Type} [Group M]
   ∀ z ∈ U, z ≠ 1 → (∀ u ∈ U, z * u = u * z) →
     ∃ y : M, Odd (orderOf y) ∧ z * y * z⁻¹ = y⁻¹ ∧ ¬ (y ^ 3 = 1 ∨ y ^ 5 = 1)
 
-theorem map_eq_of_fix {U : Subgroup M} {ν : MulAut M} (hfix : ∀ u ∈ U, ν u = u) :
-    U.map ν.toMonoidHom = U := by
-  ext x
-  refine ⟨?_, fun hx => ⟨x, hx, hfix x hx⟩⟩
-  rintro ⟨u, hu, rfl⟩
-  change ν u ∈ U
-  rw [hfix u hu]
-  exact hu
-
 theorem normalizer_le_centMod_of_fix {U : Subgroup M} {ν : MulAut M} (hfix : ∀ u ∈ U, ν u = u)
     (hCB : CBAt M U) : Subgroup.normalizer (U : Set M) ≤ centMod U ν := by
   intro b hb
   refine ⟨hb, ?_⟩
-  have hνb : ν b ∈ Subgroup.normalizer (U : Set M) := map_mem_normalizer (map_eq_of_fix hfix) hb
+  have hνb : ν b ∈ Subgroup.normalizer (U : Set M) := map_mem_normalizer_of_map_eq (map_eq_of_fix hfix) hb
   have hc : ∀ u ∈ U, (b⁻¹ * ν b) * u = u * (b⁻¹ * ν b) := by
     intro u hu
     have hbu : b * u * b⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hb u).mp hu
@@ -46,11 +39,6 @@ theorem normalizer_le_centMod_of_fix {U : Subgroup M} {ν : MulAut M} (hfix : �
   have e : b * (b⁻¹ * ν b) * b⁻¹ = ν b * b⁻¹ := by group
   rwa [e] at h2
 
-theorem mem_normalizer_of_centralizes {U : Subgroup M} {z : M} (hz : ∀ u ∈ U, z * u = u * z) :
-    z ∈ Subgroup.normalizer (U : Set M) :=
-  Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun u hu => (hz u hu).symm)
-
 theorem exists_eq_conj_of_fix {U : Subgroup M} (hN4 : N4At M U) (h34 : ¬ IsPSL 3 2 2 M)
     (hCB : CBAt M U) {ν : MulAut M} (hν : ∃ k : ℕ, ν ^ 2 ^ k = 1) (hfix : ∀ u ∈ U, ν u = u) :
     ∃ z ∈ U, (∀ u ∈ U, z * u = u * z) ∧ ν = MulAut.conj z := by
@@ -61,7 +49,7 @@ theorem exists_eq_conj_of_fix {U : Subgroup M} (hN4 : N4At M U) (h34 : ¬ IsPSL 
       rw [MulAut.conj_apply] at h1
       calc z * u = z * u * z⁻¹ * z := by group
         _ = u * z := by rw [h1]
-    exact ⟨z, hCB z (mem_normalizer_of_centralizes hzc) hzc, hzc, rfl⟩
+    exact ⟨z, hCB z (normalizer_of_commute hzc) hzc, hzc, rfl⟩
   · exact absurd h34' h34
 
 theorem AutConf.exists_fix [Finite M] {U : Subgroup M} (hU : IsSylowTwoOf U ⊤) {ν : MulAut M}
@@ -96,7 +84,7 @@ theorem CBAt.map (e : M ≃* M') {U : Subgroup M} (h : CBAt M U) :
     CBAt M' (U.map e.toMonoidHom) := by
   intro b hb hc
   obtain ⟨b, rfl⟩ := e.surjective b
-  rw [normalizer_map, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at hb
+  rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_normalizer_map, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at hb
   refine ⟨b, h b hb fun u hu => e.injective ?_, rfl⟩
   rw [map_mul, map_mul]
   exact hc (e u) ⟨u, hu, rfl⟩
@@ -118,8 +106,5 @@ theorem InvAt.map (e : M ≃* M') {U : Subgroup M} (h : InvAt M U) :
     · exact hy (Or.inr (e.injective (by rw [map_pow, h5, map_one])))
 
 end Map
-
-theorem card_of_isPSL34 {X : Type} [Group X] (h : IsPSL 3 2 2 X) : Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
 
 end CFSG.Quasithin.H13.S126C

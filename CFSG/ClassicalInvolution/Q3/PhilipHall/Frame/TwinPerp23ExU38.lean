@@ -70,11 +70,11 @@ theorem isSubnormal_of_cent_class {Y : Type} [Group Y] [Finite Y] {M : Subgroup 
   have huX : u ∈ X := Subgroup.subset_closure ⟨1, C.one_mem, by group⟩
   have hMC : M ≤ C := by
     have := hM.subnormal
-    exact (isSubnormal_le this).trans inf_le_left
+    exact (IsSubnormal.le this).trans inf_le_left
   have hNle : C ⊓ Subgroup.centralizer (X : Set Y) ≤ C ⊓ Subgroup.centralizer ({u} : Set Y) :=
     inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr huX))
   have h1 : IsSubnormal M (C ⊓ Subgroup.centralizer (X : Set Y)) := by
-    have := CFSG.ClassicalInvolution.isSubnormal_inf hM.subnormal (C ⊓ Subgroup.centralizer (X : Set Y))
+    have := IsSubnormal.inf hM.subnormal (C ⊓ Subgroup.centralizer (X : Set Y))
     have e1 : M ⊓ (C ⊓ Subgroup.centralizer (X : Set Y)) = M := inf_eq_left.mpr (le_inf hMC hMX)
     have e2 : (C ⊓ Subgroup.centralizer ({u} : Set Y)) ⊓ (C ⊓ Subgroup.centralizer (X : Set Y)) =
         C ⊓ Subgroup.centralizer (X : Set Y) := inf_eq_right.mpr hNle

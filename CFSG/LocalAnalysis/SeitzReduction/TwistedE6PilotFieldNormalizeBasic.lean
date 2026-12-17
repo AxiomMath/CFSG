@@ -16,22 +16,6 @@ section Normalize
 
 variable {A M E : Type*} [Group A] [Group M] [Group E]
 
-theorem fixedSubgroup_mulAutCongr (ψ : M ≃* E) (β : MulAut M) :
-    fixedSubgroup (MulAut.congr ψ β) = (fixedSubgroup β).map ψ.toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    refine ⟨ψ.symm x, ?_, by simp⟩
-    have hx' : ψ (β (ψ.symm x)) = x := hx
-    change β (ψ.symm x) = ψ.symm x
-    apply ψ.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hx'
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : β y = y := hy
-    change ψ (β (ψ.symm (ψ y))) = ψ y
-    rw [MulEquiv.symm_apply_apply, hy']
-
 theorem exists_normalized_mulEquiv [Finite M] [Finite E] {j : A →* M} (hj : Function.Injective j)
     {β₀ : MulAut M}
     (hj₀ : j.range = perfectCore (fixedSubgroup β₀))
@@ -174,5 +158,25 @@ theorem exists_normalized_mulEquiv_of_fix_eq [Finite A] {j : A →* M} (hj : Fun
     rw [h1, hΦ₁β]
 
 end Normalize
+
+end CFSG.SeitzReduction.TwistedE6Pilot
+
+end
+
+namespace CFSG.SeitzReduction.TwistedE6Pilot
+
+public theorem autExtensionComm_transport {A₁ A₂ M₁ M₂ : Type*} [Group A₁] [Group A₂] [Group M₁]
+    [Group M₂] (Ξ : M₁ ≃* M₂) {θ₁ : MulAut M₁} {θ₂ : MulAut M₂} (hΞ : MulAut.congr Ξ θ₁ = θ₂)
+    {j₁ : A₁ →* M₁} {j₂ : A₂ →* M₂} (e : A₁ ≃* A₂) (hj : ∀ a, Ξ (j₁ a) = j₂ (e a))
+    (h : AutExtensionComm j₁ θ₁) : AutExtensionComm j₂ θ₂ := by
+  intro δ
+  obtain ⟨δ₁', hδ₁', hcomm⟩ := h (MulAut.congr e.symm δ)
+  refine ⟨MulAut.congr Ξ δ₁', fun b => ?_, ?_⟩
+  · obtain ⟨a, rfl⟩ := e.surjective b
+    change Ξ (δ₁' (Ξ.symm (j₂ (e a)))) = j₂ (δ (e a))
+    rw [← hj, MulEquiv.symm_apply_apply, hδ₁', hj]
+    change j₂ (e (e.symm (δ (e.symm.symm a)))) = j₂ (δ (e a))
+    rw [MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
+  · rw [← hΞ, ← map_mul, ← map_mul, hcomm]
 
 end CFSG.SeitzReduction.TwistedE6Pilot

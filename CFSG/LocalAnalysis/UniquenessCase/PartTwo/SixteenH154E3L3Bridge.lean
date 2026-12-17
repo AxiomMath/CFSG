@@ -93,7 +93,7 @@ theorem s16h_e3_l3_rk_commSub_autSec_add {τ : MulAut W} {U Z : Subgroup W} (hZU
     have hπker : π.ker = Z.subgroupOf U := QuotientGroup.ker_mk' (Z.subgroupOf U)
     rw [hπker]
     exact inf_eq_right.mpr (Subgroup.subgroupOf_mono U le_sup_right)
-  have hcard := B1More.card_map_mul_card_inf_ker
+  have hcard := S143.card_map_mul_card_inf_ker_of_hom
     ((commSub U (Subgroup.zpowers τ) ⊔ Z).subgroupOf U) π
   rw [hker] at hcard
   have hcardZ : Nat.card ↥(Z.subgroupOf U) = Nat.card ↥Z :=

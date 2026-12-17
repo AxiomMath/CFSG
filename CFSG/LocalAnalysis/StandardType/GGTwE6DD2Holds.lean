@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Cover
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Recipe
 public import CFSG.LocalAnalysis.StandardType.GGTwE6LangThree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_cubeTorus (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     (hW : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w) (hW9 : ∀ w ∈ W, w ^ 9 = 1)
     (hYW : ∀ y ∈ Y, ∃ w ∈ W, w ^ 3 = y) : False := by
   have hZR := TwE6Delta.center_recipeR_eq_bot hn hK
-  have hZ := BstarDesc.ker_eq_center hψ hker hZR
+  have hZ := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hZR
   have hδi := BstarDesc.descAut_injective hψ hZ hperf
   have hcenter : ∀ {G : Type} [Group G] (g : G), MulAut.conj g = 1 → g ∈ Subgroup.center G := by
     intro G _ g hg
@@ -158,7 +159,7 @@ theorem ggTwE6ThreeDeltaTwoInput_holds : GGTwE6ThreeDeltaTwoInput := by
     calc 3 * 3 ^ 5 = 3 ^ 6 := by norm_num
       _ ≤ Nat.card E6 := hE6c
       _ ≤ 3 * Nat.card A := hb E6 hE6
-  have hZ := BstarDesc.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
+  have hZ := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
   have hδi := BstarDesc.descAut_injective hψ hZ hperf
   have hX : IsElemAbelian 3 (A.map (BstarDesc.descAut hψ hZ)) := TableB.isElemAbelian_map hA _
   have hXI : ((A.map (BstarDesc.descAut hψ hZ) : Subgroup (MulAut (TwE6Delta.RecipeR K n))) :
@@ -174,7 +175,7 @@ theorem ggTwE6ThreeDeltaTwoInput_holds : GGTwE6ThreeDeltaTwoInput := by
     rw [Subgroup.card_map_of_injective hδi]
     exact h5
   obtain ⟨Y, hXY, hY, -, hYc, h9⟩ := TwE6DD2.exists_cubeTorus_recipe hn hK h3 hX hXI hX5
-  obtain ⟨hYinn, W, hW, hW9, hYW⟩ := h9 (SmallKG.nine_dvd_two_pow_add_one h3 h3n)
+  obtain ⟨hYinn, W, hW, hW9, hYW⟩ := h9 (nine_dvd_of_three_dvd h3 h3n)
   exact TwE6DD2.false_of_cubeTorus hn hK hψ hker hperf hA hlt hfix hlast
     (fun a ha => ⟨_, hXY ⟨a, ha, rfl⟩, BstarDesc.descAut_apply hψ hZ a⟩) hY.2 hYc.ge hYinn hW
     hW9 hYW

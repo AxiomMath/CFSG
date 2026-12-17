@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Lem926
 public import CFSG.Quasithin.Vol2.Ch9FactsFrob
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +32,7 @@ theorem exists_smul_of_lr_eq_one {R S : GL (Fin 2) K} (h : lr R S = 1) :
   have b01 := congrFun (congrFun e2 0) 1
   have b10 := congrFun (congrFun e2 1) 0
   have c01 := congrFun (congrFun e3 0) 1
-  rw [mul_mul_transpose_entry] at a00 a10 a01 b11 b01 b10 c01
+  rw [mul_mul_transpose_apply] at a00 a10 a01 b11 b01 b10 c01
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.empty_val', Matrix.cons_val_fin_one, mul_zero, zero_mul, add_zero, zero_add,
     one_mul] at a00 a10 a01 b11 b01 b10 c01
@@ -108,24 +112,6 @@ theorem conj_isNS (X Y A B : GL (Fin 2) K) (τ : K ≃+* K) :
     _ = lr (X * GeneralLinearGroup.map τ.toRingHom A)
           (Y * GeneralLinearGroup.map τ.toRingHom B) * frM τ := by rw [← mul_assoc, lr_mul]
     _ = _ := by rw [← e1, mul_assoc]
-
-theorem conj_swap (X Y A B : GL (Fin 2) K) (τ : K ≃+* K) :
-    (lr X Y * frM τ * trM) * lr A B * (lr X Y * frM τ * trM)⁻¹ =
-      lr (X * GeneralLinearGroup.map τ.toRingHom B * X⁻¹)
-        (Y * GeneralLinearGroup.map τ.toRingHom A * Y⁻¹) := by
-  have e1 : lr (X * GeneralLinearGroup.map τ.toRingHom B * X⁻¹)
-      (Y * GeneralLinearGroup.map τ.toRingHom A * Y⁻¹) * lr X Y =
-      lr (X * GeneralLinearGroup.map τ.toRingHom B) (Y * GeneralLinearGroup.map τ.toRingHom A) := by
-    rw [lr_mul, inv_mul_cancel_right, inv_mul_cancel_right]
-  rw [mul_inv_eq_iff_eq_mul]
-  calc lr X Y * frM τ * trM * lr A B = lr X Y * (frM τ * lr B A) * trM := by
-        rw [mul_assoc _ trM, trM_lr]; simp only [mul_assoc]
-    _ = lr X Y * (lr (GeneralLinearGroup.map τ.toRingHom B)
-          (GeneralLinearGroup.map τ.toRingHom A) * frM τ) * trM := by rw [frM_lr]
-    _ = lr (X * GeneralLinearGroup.map τ.toRingHom B)
-          (Y * GeneralLinearGroup.map τ.toRingHom A) * frM τ * trM := by
-        rw [← mul_assoc (lr X Y), lr_mul]
-    _ = _ := by rw [← e1]; simp only [mul_assoc]
 
 theorem IsUT.mul_apply_zero_zero {A B : GL (Fin 2) K} (hB : IsUT B) :
     ((A * B : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 0 0 =
@@ -240,24 +226,11 @@ theorem le_two_of_dvd_add {n a b : ℕ} (ha : a < n) (hb : b < n)
         (Nat.even_pow.mpr ⟨even_two, by omega⟩).add (Nat.even_pow.mpr ⟨even_two, by omega⟩)
       exact (Nat.not_even_iff_odd.mpr hodd) he
 
-theorem pow_two_pow_mod {K : Type} [Field K] [Fintype K] {n : ℕ} (hK : Fintype.card K = 2 ^ n)
-    (x : K) (i : ℕ) : x ^ 2 ^ i = x ^ 2 ^ (i % n) := by
-  have hfix : ∀ y : K, y ^ 2 ^ n = y := fun y => by rw [← hK]; exact FiniteField.pow_card y
-  have key : ∀ q : ℕ, ∀ y : K, y ^ 2 ^ (n * q) = y := by
-    intro q
-    induction q with
-    | zero => intro y; simp
-    | succ q ih => intro y; rw [Nat.mul_succ, pow_add, pow_mul y (2 ^ (n * q)) (2 ^ n), ih, hfix]
-  calc x ^ 2 ^ i = x ^ 2 ^ (n * (i / n) + i % n) := by rw [Nat.div_add_mod]
-    _ = (x ^ 2 ^ (n * (i / n))) ^ 2 ^ (i % n) := by
-      rw [pow_add, pow_mul x (2 ^ (n * (i / n))) (2 ^ (i % n))]
-    _ = x ^ 2 ^ (i % n) := by rw [key]
-
 theorem exists_frob_pow_lt {K : Type} [Field K] [Fintype K] [CharP K 2] {n : ℕ}
     (hn : 1 ≤ n) (hK : Fintype.card K = 2 ^ n) (τ : K ≃+* K) :
     ∃ j < n, ∀ x : K, τ x = x ^ 2 ^ j := by
-  obtain ⟨i, hi⟩ := FactsFrob.exists_frob_pow τ
-  exact ⟨i % n, Nat.mod_lt _ (by omega), fun x => by rw [hi, pow_two_pow_mod hK]⟩
+  obtain ⟨i, hi⟩ := exists_frob_pow τ
+  exact ⟨i % n, Nat.mod_lt _ (by omega), fun x => by rw [hi, B45SL3.pow_two_pow_mod hK]⟩
 
 theorem map_u1 {K : Type} [Field K] (τ : K ≃+* K) :
     ((GeneralLinearGroup.map τ.toRingHom (Matrix.SpecialLinearGroup.toGL (u1 K)) :
@@ -322,7 +295,7 @@ theorem mem_normalizer_L_of_isNS (h37 : A37ForSQTK)
       have hsub : L ⊔ CFSG.conjugate L x⁻¹ ≤ (PL.comap ψ).map (fsuL0 T L).subtype := by
         refine sup_le (fun y hy => ⟨⟨y, S.L_le_L0 hy⟩,
           ⟨⟨y, S.L_le_L0 hy⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩, rfl⟩) fun y hy => ?_
-        have hy' : x⁻¹ * y * x⁻¹⁻¹ ∈ L := Vol2.Ch10.SecA.mem_conjugate_iff.mp hy
+        have hy' : x⁻¹ * y * x⁻¹⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
         rw [inv_inv] at hy'
         refine ⟨⟨y, hcl hy⟩, ?_, rfl⟩
         have hk2 : (⟨y, hcl hy⟩ : ↥(fsuL0 T L)) = ⟨x * (x⁻¹ * y * x) * x⁻¹,
@@ -430,7 +403,7 @@ theorem le_two_of_conj (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       Matrix (Fin 2) (Fin 2) K) 0 0 = α⁻¹ := eq_inv_of_mul_eq_one_right hPQ
   rw [hQ0, map_inv₀] at h00
   obtain ⟨i, hi, hτ⟩ := exists_frob_pow_lt hn1 hc.card τ
-  rw [hτ, pow_two_pow_mod hc.card α j] at h00
+  rw [hτ, B45SL3.pow_two_pow_mod hc.card α j] at h00
   have hα1 : α ^ (2 ^ (j % n) + 2 ^ i) = 1 := by
     rw [pow_add, ← h00, inv_mul_cancel₀]
     exact pow_ne_zero _ (left_ne_zero_of_mul_eq_one hPQ)
@@ -472,8 +445,8 @@ theorem exists_mem_normalizer_cartan {B D : Subgroup G}
       (le_antisymm (Vol2.Ch10.SecB.C11AmS.le_sup_of_hall hP₀S hD') (sup_le hP₀N₀ hD'.1))
   obtain ⟨m, hm, hmD⟩ := Vol2.Ch10.SecB.C11AmS.exists_conj_of_complement hP₀2 hD.2.1
     (hD.1.trans inf_le_right) (hD'.1.trans inf_le_right)
-    (Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP₀2 hD.2.1)
-    (Vol2.Ch10.SecB.C11AmS.inf_eq_bot_of_odd hP₀2 hD'.2.1) hsup
+    (inf_eq_bot_of_two hP₀2 hD.2.1)
+    (inf_eq_bot_of_two hP₀2 hD'.2.1) hsup
   have hmT : m ∈ T := hm.1
   refine ⟨m * t₀, T.mul_mem hmT ht₀, fun hmt => ht₀n ?_, ?_⟩
   · have hmN : m ∈ Subgroup.normalizer (L : Set G) :=
@@ -505,9 +478,9 @@ theorem exists_mem_normalizer_cartan {B D : Subgroup G}
   have hNC : ∀ {Y : Subgroup G} {s : G}, s ∈ Subgroup.normalizer (Y : Set G) →
       s ∈ Subgroup.normalizer (Subgroup.centralizer (Y : Set G) : Set G) := by
     intro Y s hs
-    refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => H13.conj_mem_centralizer hs hx,
+    refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hs hx,
       fun hx => ?_⟩
-    have := H13.conj_mem_centralizer ((Subgroup.normalizer (Y : Set G)).inv_mem hs) hx
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ((Subgroup.normalizer (Y : Set G)).inv_mem hs) hx
     simpa [mul_assoc] using this
   have hV1 : m * t₀ ∈ Subgroup.normalizer ((fsuV T I ⊓ Subgroup.centralizer
       ((T ⊓ fsuL0 T L : Subgroup G) : Set G) : Subgroup G) : Set G) :=

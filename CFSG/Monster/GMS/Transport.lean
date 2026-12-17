@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.GMS.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,53 +11,13 @@ open CFSG.Blueprint.NativeSporadic
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem map_centralizer_singleton (e : X ≃* Y) (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Y) := by
-  apply le_antisymm
-  · have := Subgroup.map_centralizer_le_centralizer_image ({x} : Set X) e.toMonoidHom
-    simpa using this
-  · intro y hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    apply e.injective
-    simpa using hy.eq
-
 @[expose] noncomputable def centralizerMulEquiv (e : X ≃* Y) (x : X) :
     Subgroup.centralizer ({x} : Set X) ≃* Subgroup.centralizer ({e x} : Set Y) :=
-  (e.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton e x))
+  (e.subgroupMap _).trans (MulEquiv.subgroupCongr (Walter.map_centralizer_singleton_mulEquiv e x))
 
 @[simp]
 theorem coe_centralizerMulEquiv (e : X ≃* Y) (x : X) (c : Subgroup.centralizer ({x} : Set X)) :
     (centralizerMulEquiv e x c : Y) = e c := rfl
-
-private theorem map_center_mulEquiv {P R : Type*} [Group P] [Group R] (e : P ≃* R) :
-    (Subgroup.center P).map e.toMonoidHom = Subgroup.center R := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-private theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {P R : Type*} [Group P] [Group R]
-    (e : P ≃* R) (h : IsExtraspecialPGroup p P) : IsExtraspecialPGroup p R := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator P).map e.toMonoidHom = commutator R := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini P).map e.toMonoidHom = frattini R :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, map_center_mulEquiv]
-  · rw [← hf, hfrat, map_center_mulEquiv]
-  · rw [← map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem GMSLeechCentralizer.of_mulEquiv (e : X ≃* Y) {z : X} (h : GMSLeechCentralizer z) :
     GMSLeechCentralizer (e z) := by
@@ -66,7 +27,7 @@ theorem GMSLeechCentralizer.of_mulEquiv (e : X ≃* Y) {z : X} (h : GMSLeechCent
       pCore 2 (Subgroup.centralizer ({e z} : Set Y)) := pCore_map_iso 2 eC
   refine ⟨by rw [MulEquiv.orderOf_eq]; exact hz, ?_, ?_, ⟨φ.comp eC.symm.toMonoidHom, ?_, ?_⟩, ?_⟩
   · rw [← hcore]
-    exact isExtraspecialPGroup_of_mulEquiv (eC.subgroupMap _) hQ
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (eC.subgroupMap _) hQ
   · rw [← hcore, Subgroup.card_map_of_injective eC.injective]
     exact hcard
   · exact hφ.comp eC.symm.surjective

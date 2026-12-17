@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePrimeCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicSemiregularBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFreeKernel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -120,7 +121,7 @@ theorem centralizer_unordered_pair_transitive
   let : Fact p.Prime := ⟨hp⟩
   let C := Subgroup.centralizer ({x} : Set G)
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq C S₁ S₂
-  have hmap := sylow_ambient_image_smul p C S₁ k
+  have hmap := sylow_subtype_smul_image p C S₁ k
   rw [hk] at hmap
   have hmemS₂ : ∀ ω, ω ∈ pointFixedSet H ((S₂ : Subgroup C).map C.subtype) ↔
       rightCosetTranslate H ω (k : G) = a ∨ rightCosetTranslate H ω (k : G) = b := by

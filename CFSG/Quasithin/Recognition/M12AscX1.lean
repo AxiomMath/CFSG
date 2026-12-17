@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.M12AscClasses
 public import CFSG.Quasithin.Recognition.M12AscP2G
 public import CFSG.Quasithin.Recognition.M12AscX1Abs
 public import CFSG.GH74.M12.HypGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,14 +79,14 @@ theorem two_sub_cent [Finite G] (hyp : Asc03Hyp G z) {R : Subgroup G}
     exact Subgroup.mem_subgroupOf.1 this
   have hRnil : Group.IsNilpotent ↥R := hRp.isNilpotent
   obtain ⟨⟨n, hnR⟩, hnN, hnT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
   have hnZ : n ∉ zpowers z := fun h => hnT (Subgroup.mem_subgroupOf.2 h)
   have hzn : n * z * n⁻¹ ∈ zpowers z := by
     have h1 : (⟨z, hzR⟩ : ↥R) ∈ (zpowers z).subgroupOf R :=
       Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers z)
     exact Subgroup.mem_subgroupOf.1 ((Subgroup.mem_normalizer_iff.1 hnN _).1 h1)
   have hnzc : n * z * n⁻¹ = z := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two hyp.orderTwo hzn with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hyp.orderTwo hzn with h | h
     · exfalso
       apply asc_z_ne_one hyp
       calc z = n⁻¹ * (n * z * n⁻¹) * n := by group

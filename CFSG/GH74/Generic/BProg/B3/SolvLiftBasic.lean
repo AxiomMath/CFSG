@@ -6,6 +6,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.Generic.BProg.B1.Lift0
 public import CFSG.GH74.Generic.BProg.Stage2QSProofAbs
 public import CFSG.GH74.Generic.BProg.Vocab
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_sl23_of_isSolv2CompIn {X : Type} [Group X] [Finite X] {H Ib : Sub
     show e (ρ ⟨(z : X), hzIb⟩) = u
     rw [hρ]
     exact e.apply_symm_apply u
-  · refine Balance.odd_card_of_forall_odd_orderOf _ fun g hg => ?_
+  · refine odd_natCard_of_forall_odd_orderOf _ fun g hg => ?_
     have hg1 : e (ρ g) = 1 := MonoidHom.mem_ker.1 hg
     have hg2 : ρ g = 1 := e.map_eq_one_iff.1 hg1
     have hg3 : mkH (Subgroup.inclusion hle g) = 1 := congrArg Subtype.val hg2
@@ -83,7 +85,7 @@ theorem exists_preimageHom {Y : Subgroup G} (φ : ↥Y →* Q) (hφ : ¬ 2 ∣ N
   · rintro ⟨b, hb⟩
     obtain ⟨y, rfl⟩ := MonoidHom.mem_range.1 (hIb hb)
     exact ⟨⟨(y : G), ⟨y, hb, rfl⟩⟩, Subtype.ext rfl⟩
-  · refine Balance.odd_card_of_forall_odd_orderOf _ fun z hz => ?_
+  · refine odd_natCard_of_forall_odd_orderOf _ fun z hz => ?_
     have hz1 : φ (Subgroup.inclusion hI1Y z) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hz)
     have hz2 : Subgroup.inclusion hI1Y z ∈ φ.ker := hz1
     have hdvd := Subgroup.orderOf_dvd_natCard φ.ker hz2

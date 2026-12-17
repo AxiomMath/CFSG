@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.ChevalleyRootArtifact
 public import CFSG.RankThree.Chevalley.G2SplitPrimeToralCentralizers
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -175,12 +176,6 @@ theorem mem_diagramOrbit_iff_fold_eq {α β : Fin TwistTag.D4.tag.rank → ℤ}
     β ∈ TwistTag.D4.diagramOrbit α ↔ fold β = fold α :=
   ⟨fold_eq_of_mem_diagramOrbit, mem_diagramOrbit_of_fold_eq hα hβ⟩
 
-theorem smul_permLattice_of_mem {w : WeylGroup TwistTag.D4.tag}
-    (hw : w ∈ relWeylTwist TwistTag.D4) (v : Fin TwistTag.D4.tag.rank → ℤ) :
-    w • permLattice TwistTag.D4.perm v = permLattice TwistTag.D4.perm (w • v) := by
-  have h := weylTwist_smul_permLattice TwistTag.D4 w v
-  rwa [(mem_relWeylTwist TwistTag.D4).1 hw] at h
-
 @[expose] def foldPair (w : WeylGroup TwistTag.D4.tag) : (ℤ × ℤ) × (ℤ × ℤ) :=
   (fold (w • (Pi.single i0 1 : Fin TwistTag.D4.tag.rank → ℤ)),
     fold (w • (Pi.single i2 1 : Fin TwistTag.D4.tag.rank → ℤ)))
@@ -211,7 +206,7 @@ theorem fold_smul {w : WeylGroup TwistTag.D4.tag} (hw : w ∈ relWeylTwist Twist
   rw [smul_add, smul_add, smul_add, smul_comm w (v i0), smul_comm w (v i1), smul_comm w (v i2),
     smul_comm w (v i3), fold_add, fold_add, fold_add, fold_zsmul, fold_zsmul, fold_zsmul,
     fold_zsmul, single_i3_eq, single_i1_eq]
-  simp only [smul_permLattice_of_mem hw, fold_permLattice]
+  simp only [ComponentClassification.RankTwoExceptional.D4.smul_permLattice_of_mem hw, fold_permLattice]
   change _ = (v i0 + v i1 + v i3) • fold (w • (Pi.single i0 1 : Fin TwistTag.D4.tag.rank → ℤ)) +
     v i2 • fold (w • (Pi.single i2 1 : Fin TwistTag.D4.tag.rank → ℤ))
   rw [add_smul, add_smul]
@@ -258,11 +253,11 @@ theorem eq_one_of_foldPair {u : WeylGroup TwistTag.D4.tag} (hu : u ∈ relWeylTw
     (isRoot_single _ i2) (IsRoot.smul (isRoot_single _ i2) u) h2)
   have ht1 : height (u • (Pi.single i1 1 : Fin TwistTag.D4.tag.rank → ℤ)) =
       height (Pi.single i0 1 : Fin TwistTag.D4.tag.rank → ℤ) := by
-    rw [single_i1_eq, smul_permLattice_of_mem hu, height_permLattice, ht0]
+    rw [single_i1_eq, ComponentClassification.RankTwoExceptional.D4.smul_permLattice_of_mem hu, ToralSign.height_permLattice, ht0]
   have ht3 : height (u • (Pi.single i3 1 : Fin TwistTag.D4.tag.rank → ℤ)) =
       height (Pi.single i0 1 : Fin TwistTag.D4.tag.rank → ℤ) := by
-    rw [single_i3_eq, smul_permLattice_of_mem hu, smul_permLattice_of_mem hu, height_permLattice,
-      height_permLattice, ht0]
+    rw [single_i3_eq, ComponentClassification.RankTwoExceptional.D4.smul_permLattice_of_mem hu, ComponentClassification.RankTwoExceptional.D4.smul_permLattice_of_mem hu, ToralSign.height_permLattice,
+      ToralSign.height_permLattice, ht0]
   refine eq_one_of_forall_height_pos fun i => ?_
   rcases fin_cases i with rfl | rfl | rfl | rfl
   · rw [ht0]; decide
@@ -318,7 +313,7 @@ include hp hp3 hA hB hAB in
 theorem false_of_det {x y : ℤ × ℤ} (hx : foldChar A B x = 1) (hy : foldChar A B y = 1)
     (hd0 : x.1 * y.2 - x.2 * y.1 ≠ 0) (hd4 : (x.1 * y.2 - x.2 * y.1).natAbs ≤ 4) : False := by
   obtain ⟨hAd, hBd⟩ := foldChar_det hx hy
-  have hp5 := five_le_of_prime_of_three_lt hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hnd : ¬ (p : ℤ) ∣ (x.1 * y.2 - x.2 * y.1) := not_dvd_of_natAbs_lt hd0 (by omega)
   exact hAB ⟨eq_one_of_pow_prime_of_zpow hp hA hAd hnd, eq_one_of_pow_prime_of_zpow hp hB hBd hnd⟩
 
@@ -341,7 +336,7 @@ theorem foldChar_eq_one_of_neg {μ : ℤ × ℤ} (h : foldChar A B (-μ) = foldC
     rw [zpow_two]
     nth_rewrite 1 [← h]
     exact inv_mul_cancel _
-  have hp5 := five_le_of_prime_of_three_lt hp hp3
+  have hp5 := five_le_of_prime hp hp3
   exact eq_one_of_pow_prime_of_zpow hp (foldChar_pow_eq_one hA hB μ) h2
     (not_dvd_of_natAbs_lt (by norm_num) (by norm_num; omega))
 

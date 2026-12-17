@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.Setting
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
 
 public section
 
@@ -18,12 +23,7 @@ theorem mem_signalizersPerm (hσ : σ.IsValid) (Δ : Data σ r) {H R : Subgroup 
     (hperm : (R : Set G) * σ.C = σ.C * R) : R ∈ signalizersPerm H σ.T σ.C r := by
   refine ⟨⟨hRH, hR, hTR, ?_⟩, hperm⟩
   rw [inf_comm]
-  exact inf_eq_bot_of_two_odd (T_isPGroup hσ) (odd_card_of_isPGroup Δ.prime Δ.ne_two hR)
-
-theorem exists_le_mem_maximals {𝓢 : Set (Subgroup G)} {R : Subgroup G} (hR : R ∈ 𝓢) :
-    ∃ R' ∈ maximals 𝓢, R ≤ R' := by
-  obtain ⟨R', hRR', hmax⟩ := 𝓢.toFinite.exists_le_maximal hR
-  exact ⟨R', ⟨hmax.prop, fun R'' hR'' hle => le_antisymm (hmax.2 hR'' hle) hle⟩, hRR'⟩
+  exact inf_eq_bot_of_two_odd (T_isPGroup hσ) (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hR)
 
 omit [Finite G] in
 theorem mem_maximals_of_le {H H' U : Subgroup G}
@@ -128,7 +128,7 @@ theorem mem_centralizer_F₀_of_mem_C (Δ : Data σ r) {g : G}
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← pow_mul, mul_comm,
       ← hab, pow_orderOf_eq_one, one_zpow]
   have hle : σ.F₀ ⊔ Subgroup.zpowers (g ^ b) ≤ σ.C :=
-    sup_le F₀_le_C ((Subgroup.zpowers_le).mpr (Subgroup.pow_mem _ hgC _))
+    sup_le DataConstruction.F₀_le_C ((Subgroup.zpowers_le).mpr (Subgroup.pow_mem _ hgC _))
   have hp : IsPGroup 2 (σ.F₀ ⊔ Subgroup.zpowers (g ^ b) : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' Δ.F₀_sylow.isPGroup hgb2
       ((Subgroup.zpowers_le).mpr (Subgroup.pow_mem _ hgF _))
@@ -154,7 +154,7 @@ theorem mem_C_of_mem_sup (hσ : σ.IsValid) (Δ : Data σ r) {Y : Subgroup G} (h
     (hTY : σ.T ≤ Subgroup.normalizer (Y : Set G)) (hperm : (Y : Set G) * σ.C = σ.C * Y)
     {n : G} (hn : n ∈ Y ⊔ σ.C) (hnF : n ∈ Subgroup.normalizer (σ.F₀ : Set G)) : n ∈ σ.C := by
   have hnT : n ∈ Subgroup.normalizer (σ.T : Set G) := by
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro t ht
     have h1 : n * t * n⁻¹ ∈ σ.F₀ := (Subgroup.mem_normalizer_iff.mp hnF t).mp (T_le_F₀ hσ ht)
     apply Δ.F₀_omega _ h1
@@ -166,7 +166,7 @@ theorem mem_C_of_mem_sup (hσ : σ.IsValid) (Δ : Data σ r) {Y : Subgroup G} (h
   have hyT : y ∈ Subgroup.normalizer (σ.T : Set G) := by
     have : y = y * c * c⁻¹ := by group
     rw [this]
-    exact Subgroup.mul_mem _ hnT (Subgroup.inv_mem _ (C_le_normalizer_T hc))
+    exact Subgroup.mul_mem _ hnT (Subgroup.inv_mem _ (DataConstruction.C_le_normalizer_T hc))
   have hyC : y ∈ σ.C := mem_centralizer_of_mem_normalizer (T_isPGroup hσ) hY hTY hy hyT
   exact σ.C.mul_mem hyC hc
 
@@ -174,8 +174,8 @@ theorem isSylowOf_F₀_sup (Δ : Data σ r) {Y : Subgroup G} (hY : Odd (Nat.card
     (hperm : (Y : Set G) * σ.C = σ.C * Y) : IsSylowOf 2 σ.F₀ (Y ⊔ σ.C) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hFp, hFidx⟩ := isSylowOf_iff.mp Δ.F₀_sylow
-  refine isSylowOf_iff.mpr ⟨F₀_le_C.trans le_sup_right, hFp, ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex _ _ _ F₀_le_C le_sup_right,
+  refine isSylowOf_iff.mpr ⟨DataConstruction.F₀_le_C.trans le_sup_right, hFp, ?_⟩
+  rw [← Subgroup.relIndex_mul_relIndex _ _ _ DataConstruction.F₀_le_C le_sup_right,
     relIndex_sup_of_mul_comm hperm]
   intro h2
   rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2 with h | h
@@ -196,7 +196,7 @@ theorem hasNormalPComplement_sup (hσ : σ.IsValid) (Δ : Data σ r) {Y : Subgro
   rw [Subgroup.mem_centralizer_iff]
   intro n hn
   have hnF : (n : G) ∈ Subgroup.normalizer (σ.F₀ : Set G) := by
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro f hf
     rw [← hQ] at hf ⊢
     obtain ⟨q', hq', rfl⟩ := hf
@@ -223,7 +223,7 @@ theorem isSylowOf_sup_of_perm (hσ : σ.IsValid) (Δ : Data σ r) {H U Y : Subgr
   have hTK : σ.T ≤ Subgroup.normalizer (K : Set G) := hTX.trans (le_normalizer_oddCoreIn X)
   obtain ⟨⟨⟨-, hUp, hTU, -⟩, -⟩, hmax⟩ := hU
   have hUK : U ≤ K := le_oddCoreIn_of_hasNormalPComplement hX (hUY.trans le_sup_left)
-    (odd_card_of_isPGroup Δ.prime Δ.ne_two hUp)
+    (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hUp)
   obtain ⟨V, hVK, hUV, hTV⟩ :=
     exists_isSylowOf_le_normalizer_of_le (T_isPGroup hσ) hKodd hTK hUK hUp hTU
   have hVX : IsSylowOf r V X := by
@@ -247,7 +247,7 @@ theorem isSylowOf_sup_of_perm (hσ : σ.IsValid) (Δ : Data σ r) {H U Y : Subgr
 theorem isSylowOf_sup (hσ : σ.IsValid) (Δ : Data σ r) {H U : Subgroup G} (hCH : σ.C ≤ H)
     (hU : U ∈ maximals (signalizersPerm H σ.T σ.C r)) : IsSylowOf r U (U ⊔ σ.C) := by
   obtain ⟨⟨⟨hUH, hUp, hTU, -⟩, hperm⟩, -⟩ := id hU
-  exact isSylowOf_sup_of_perm hσ Δ hCH hUH (odd_card_of_isPGroup Δ.prime Δ.ne_two hUp) hTU
+  exact isSylowOf_sup_of_perm hσ Δ hCH hUH (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hUp) hTU
     hperm hU le_rfl fun V hV hUV _ => mul_comm_of_le_of_le_sup hperm hUV hV.le
 
 theorem isSylowOf_inf_C (hσ : σ.IsValid) (Δ : Data σ r) {H U : Subgroup G} (hCH : σ.C ≤ H)
@@ -268,7 +268,7 @@ theorem comp_eq_inf_block (Δ : Data σ r) {U R₀ Y : Subgroup G} {i : Fin 3}
   have hRYp : IsPGroup r (R₀ ⊔ Y : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hR₀p hY.isPGroup hR₀N
   have hRYodd : Odd (Nat.card (R₀ ⊔ Y : Subgroup G)) :=
-    odd_card_of_isPGroup Δ.prime Δ.ne_two hRYp
+    odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hRYp
   have hcoe : ((R₀ ⊔ Y : Subgroup G) : Set G) = R₀ * Y :=
     Subgroup.coe_mul_of_left_le_normalizer_right _ _ hR₀N
   refine ⟨?_, ?_⟩
@@ -285,7 +285,7 @@ theorem comp_eq_inf_block (Δ : Data σ r) {U R₀ Y : Subgroup G} {i : Fin 3}
       subst hρy'
       have hρC : ρ ∈ σ.C := hR₀C hρ
       have hxρ : σ.xs (i + 1) * ρ * (σ.xs (i + 1))⁻¹ = ρ := by
-        rw [comm_of_mem_C hρC (xs_mem_T (i + 1))]
+        rw [comm_of_mem_C hρC (Conjugacy.xs_mem_T (i + 1))]
         group
       have hkey : y * ρ * y⁻¹ = ρ⁻¹ := by
         have h1 : σ.xs (i + 1) * (ρ * y) * (σ.xs (i + 1))⁻¹ = ρ * y⁻¹ := by
@@ -333,7 +333,7 @@ theorem exists_comp (hσ : σ.IsValid) (Δ : Data σ r) {H U : Subgroup G} (hCH 
   have hUi : U ⊓ σ.Ns i ∈ signalizersPerm (σ.Ns i) σ.T σ.C r :=
     inf_Ns_mem_signalizersPerm hσ hU.1 i inf_le_right
   have hR₀U : R₀ ≤ U ⊓ σ.Ns i := le_inf inf_le_left (inf_le_right.trans (C_le_Ns i))
-  obtain ⟨U', hU'max, hUiU'⟩ := exists_le_mem_maximals hUi
+  obtain ⟨U', hU'max, hUiU'⟩ := Conjugacy.exists_le_mem_maximals hUi
   have hmem : U' ∈ {U | U ∈ maximals (signalizersPerm (σ.Ns i) σ.T σ.C r) ∧ R₀ ≤ U} :=
     ⟨hU'max, hR₀U.trans hUiU'⟩
   rw [Δ.lemma72 i R₀ hR₀] at hmem
@@ -390,8 +390,8 @@ theorem eq_pCoreIn_sup_inf (hσ : σ.IsValid) (Δ : Data σ r) {H U : Subgroup G
     rw [← hV]
     exact le_pCoreIn_sup_of_le hperm hUp hVU hCV
   have := T_isKleinFour hσ
-  obtain ⟨-, hdec⟩ := four_group_T_decomposition (odd_card_of_isPGroup Δ.prime Δ.ne_two hUp)
-    hTU σ.x_mem_T σ.x₂_mem_T (x_ne_one hσ) (x₂_ne_one hσ) hσ.x_ne_x₂
+  obtain ⟨-, hdec⟩ := four_group_T_decomposition (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hUp)
+    hTU σ.x_mem_T σ.x₂_mem_T (DataConstruction.x_ne_one hσ) (DataConstruction.x₂_ne_one hσ) hσ.x_ne_x₂
   obtain ⟨h0, h1, h2⟩ := fourInverted_subset_comp (σ := σ) U
   intro u hu
   have hu' : u ∈ (U : Set G) := hu
@@ -408,11 +408,11 @@ theorem pCoreIn_sup_mem_signalizers (Δ : Data σ r) {H U : Subgroup G} (hCH : �
     (hUH : U ≤ H) : pCoreIn r (U ⊔ σ.C) ∈ signalizers H σ.C r := by
   set V : Subgroup G := pCoreIn r (U ⊔ σ.C) with hVdef
   have hCV : σ.C ≤ Subgroup.normalizer (V : Set G) :=
-    le_sup_right.trans (le_normalizer_pCoreIn r _)
-  refine ⟨(pCoreIn_le r _).trans (sup_le hUH hCH), isPGroup_pCoreIn r _, hCV, ?_⟩
+    le_sup_right.trans (Conjugacy.le_normalizer_pCoreIn r _)
+  refine ⟨(pCoreIn_le r _).trans (sup_le hUH hCH), Conjugacy.isPGroup_pCoreIn r _, hCV, ?_⟩
   rw [eq_bot_iff, ← Δ.Op_C]
-  exact le_pCoreIn inf_le_right (fun c hc => mem_normalizer_inf (hCV hc)
-    (Subgroup.le_normalizer hc)) ((isPGroup_pCoreIn r _).to_le inf_le_left)
+  exact Sec10.le_pCoreIn inf_le_right (fun c hc => mem_normalizer_inf (hCV hc)
+    (Subgroup.le_normalizer hc)) ((Conjugacy.isPGroup_pCoreIn r _).to_le inf_le_left)
 
 end Parts
 

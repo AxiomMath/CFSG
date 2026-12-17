@@ -8,6 +8,8 @@ import CFSG.Quasithin.Background.C1PackSolvBasic
 import CFSG.Quasithin.Background.SmithC27Setup
 import CFSG.GroupTheory.NormalizerInfCentralizer
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,7 +47,7 @@ private theorem centralizer_sup_sylow_ne_top_g45c (h : GomiThm45Counterexample c
   intro hCS
   have hVle : omegaOneCenterOf S ≤ gomiV G :=
     omegaOneCenterOf_le_gomiV_of_pCoreOf_le h.hyp43.charTwo h.isSylowTwoOf.1
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
   have hCnorm : G ⊓ Subgroup.centralizer (gomiV G : Set Ω) ≤
       Subgroup.normalizer (omegaOneCenterOf S : Set Ω) :=
     (inf_le_right : G ⊓ Subgroup.centralizer (gomiV G : Set Ω) ≤
@@ -54,7 +56,7 @@ private theorem centralizer_sup_sylow_ne_top_g45c (h : GomiThm45Counterexample c
         (Subgroup.centralizer_le_normalizer (omegaOneCenterOf S : Set Ω)))
   have hSnorm : S ≤ Subgroup.normalizer (omegaOneCenterOf S : Set Ω) :=
     (Subgroup.le_centralizer_iff.mpr
-      ((CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf S).trans
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans
         (show CFSG.Quasithin.centerOf S ≤ Subgroup.centralizer (S : Set Ω) from
           inf_le_right))).trans
       (Subgroup.centralizer_le_normalizer (omegaOneCenterOf S : Set Ω))
@@ -197,7 +199,7 @@ theorem eq_centralizer_of_isPGroup_quotient (h : GomiThm45Counterexample c G S)
     · refine hN.trans ?_
       exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 N
     · exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N
-  obtain ⟨n, hn⟩ := CFSG.Quasithin.B6.exists_relIndex_eq_two_pow hNC' h2'
+  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' hNC' h2'
   have hdvd : (G ⊓ Subgroup.centralizer (gomiV G : Set Ω)).relIndex N ∣
       (pCoreOf 2 N).relIndex N :=
     ⟨(pCoreOf 2 N).relIndex (G ⊓ Subgroup.centralizer (gomiV G : Set Ω)), by
@@ -263,12 +265,12 @@ theorem not_thompsonJ_le_centralizer (h : GomiThm45Counterexample c G S) :
       le_inf ((CFSG.Quasithin.B6.thompsonJ_le S).trans h.isSylowTwoOf.1) hJ
     exact (le_inf h1 (CFSG.Quasithin.B6.thompsonJ_le S)).trans hC'SQ
   have hQS : pCoreOf 2 G ≤ S :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf
+    Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf
   have hJeq : thompsonJ (pCoreOf 2 G) = thompsonJ S :=
-    CFSG.Quasithin.B6.thompsonJ_eq_of_le hJQ hQS
+    GammaExtra.thompsonJ_eq_of_le hJQ hQS
   have hVle : gomiV G ≤ omegaOneCenterOf (thompsonJ (pCoreOf 2 G)) := by
     simpa [gomiV] using
-      CFSG.Quasithin.C1Pack.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ
+      AGLEmbeddingD2.GN.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ
         (pCoreOf 2 G)
   have hbaum_le : baum S ≤ pCoreOf 2 G := by
     have h1 : baum S ≤ S ⊓ Subgroup.centralizer (gomiV G : Set Ω) := by
@@ -296,13 +298,9 @@ theorem not_thompsonJ_le_centralizer (h : GomiThm45Counterexample c G S) :
   change c.C₁ S ∈ ({c.C₁ S, c.C₂ S, omegaOneCenterOf S} : Set (Subgroup Ω))
   simp
 
-omit [Finite Ω] in
-theorem gomiV_le_pCoreOf (G : Subgroup Ω) : gomiV G ≤ pCoreOf 2 G :=
-  CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self (pCoreOf 2 G)
-
 theorem gomiV_le_sylow (h : GomiThm45Counterexample c G S) : gomiV G ≤ S :=
-  (gomiV_le_pCoreOf G).trans
-    (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+  (gomiV_le_pCoreOf_eoff G).trans
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
 
 theorem exists_isMaxElemAbelian_not_le_centralizer (h : GomiThm45Counterexample c G S) :
     ∃ A : Subgroup Ω, IsMaxElemAbelian S A ∧

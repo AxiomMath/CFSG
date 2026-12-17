@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructureAux
 public import CFSG.LocalAnalysis.AGLEmbedding.PushingUpLemmas
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.NoXBlock
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -45,18 +47,6 @@ theorem isPGroup_iSup_sup_of_pairwise_commutator_le {p : ℕ} {ι : Type*} [Fini
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hAQ a hx) q).mp hq)
   have hall := key Finset.univ
   rwa [show (⨆ i ∈ (Finset.univ : Finset ι), A i : Subgroup G) = ⨆ i, A i by simp] at hall
-
-theorem charTwo_of_twoCore_le {M X : Subgroup G} (hM : CharTwo M) (hQX : pCoreOf 2 M ≤ X)
-    (hXM : X ≤ M) : CharTwo X := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hM hXM hQX
-
-theorem map_inclusion_subgroupOf {X L M : Subgroup G} (hXL : X ≤ L) (hLM : L ≤ M) :
-    (X.subgroupOf L).map (Subgroup.inclusion hLM) = X.subgroupOf M := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨⟨x, hXL hx⟩, hx, rfl⟩
 
 end General
 
@@ -119,7 +109,7 @@ theorem Asc81bHyp.le_of_le_twoPrimeComponent (hA : Asc81bHyp M S)
     refine Subgroup.map_le_iff_le_comap.mpr (sSup_le ?_)
     rintro _ ⟨k, hk, rfl⟩
     refine Subgroup.map_le_iff_le_comap.mp (le_sSup ⟨g * k, K.mul_mem hg hk, ?_⟩)
-    rw [map_conj_mul_eq]
+    rw [RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
   have hUC : U ≤ (sSup C : Subgroup G) := le_sSup ⟨1, K.one_mem, by ext x; simp⟩
   exact (hUC.trans le_sup_left).trans (le_of_two_radical hA.twoRadical.1
     hA.twoRadical.2.2 (sup_le (sSup_le hCM) (pCoreOf_le 2 M)) hCp hCN)
@@ -168,7 +158,7 @@ theorem Asc81bHyp.weakSBlock_asc81bHyp (hA : Asc81bHyp M S) (hK : Open.IsKGroup 
     hL.toIsTwoPrimeComponent.le_normalizer (h86 G M S hK hA _ hL.component) hA.twoRadical.1
   refine ⟨hSL, ⟨le_sup_right, hA.twoRadical.2.1,
     hA.twoCore_eq_pCoreOf_normalizer_sup hL.toIsTwoPrimeComponent hSL⟩,
-    charTwo_of_twoCore_le hA.charTwo (hQS.trans le_sup_right) (sup_le hL.le hA.twoRadical.1),
+    CGT.PushingUpLit.BHS.two_two_core hA.charTwo (hQS.trans le_sup_right) (sup_le hL.le hA.twoRadical.1),
     hA.cgsIn_eq_of_le (sup_le hL.le hA.twoRadical.1)⟩
 
 open CFSG.AGLEmbeddingD2 (NoXBlockFor) in
@@ -253,7 +243,7 @@ theorem TwoLocalPhaseThree.blockV_facts (h : TwoLocalPhaseThree M H)
   refine ⟨hQT, hTS, le_antisymm (le_inf hΩ ((hZ S).trans inf_le_right)) ?_, ?_⟩
   · rintro x ⟨hxV, hxC⟩
     exact Subgroup.subset_closure
-      ⟨⟨hTS ((hZ T) hxV).1, hxC⟩, (isElemAbelian_omegaOneCenterOf T).2 x hxV⟩
+      ⟨⟨hTS ((hZ T) hxV).1, hxC⟩, (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian T).2 x hxV⟩
   · rintro x ⟨hxLS, hxC⟩
     refine ⟨?_, hLSM hxLS⟩
     rw [← h.normalizer_thompsonJ_eq.2]
@@ -303,8 +293,8 @@ theorem TwoLocalPhaseThree.hasIrreducibleCommutatorQuotient (h : TwoLocalPhaseTh
     refine IsShort2.hasIrreducibleCommutatorQuotient hs hLV (normal_pGroup_le_pCoreOf 2 _ L hVL
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hVL).mpr
         (le_normalizer_commutator_of_le_normalizer hLV))
-      ((pCoreOf_isPGroup 2 (L ⊔ S)).to_le ((commutator_le_left_of_le_normalizer hLV).trans hVT)))
-      (isElemAbelian_omegaOneCenterOf _).1 hnc
+      ((pCoreOf_isPGroup 2 (L ⊔ S)).to_le ((comm_le_of_le_normalizer hLV).trans hVT)))
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _).1 hnc
   · exact h3.2.2.1
   · exact h6.1
   · exact h7.1

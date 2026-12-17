@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Code.LatticeBasic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Monster.Code.Bits
 
 public section
 
@@ -11,13 +13,7 @@ namespace CFSG.Monster.Code
 open CFSG.Monster
 open scoped Finset
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem val_zero' : (0 : ZMod 2).val = 0 := rfl
-
-private theorem val_one' : (1 : ZMod 2).val = 1 := rfl
-
-private theorem bitLift_zero' : bitLift 0 = 0 := rfl
+public theorem bitLift_zero' : bitLift 0 = 0 := rfl
 
 private theorem bitLift_one' : bitLift 1 = 1 := rfl
 
@@ -54,17 +50,17 @@ private theorem sign_one (x : ℤ) (t : ZMod 2) (hx : x * x = 1)
     (hc : x ≡ 1 + 2 * bitLift t [ZMOD 4]) : x = (-1) ^ t.val := by
   have h : x = 1 ∨ x = -1 := mul_self_eq_one_iff.1 hx
   unfold Int.ModEq at hc
-  rcases zmod2_cases t with rfl | rfl
-  · rw [val_zero', pow_zero]; rw [bitLift_zero'] at hc; omega
-  · rw [val_one', pow_one]; rw [bitLift_one'] at hc; omega
+  rcases CFSG.zmod2_cases t with rfl | rfl
+  · rw [val_zero2, pow_zero]; rw [bitLift_zero'] at hc; omega
+  · rw [val_one2, pow_one]; rw [bitLift_one'] at hc; omega
 
 private theorem sign_three (x : ℤ) (t : ZMod 2) (hx : x * x = 9)
     (hc : x ≡ 1 + 2 * bitLift t [ZMOD 4]) : x = (-1) ^ t.val * (1 - 4) := by
   have h : x = 3 ∨ x = -3 := mul_self_eq_mul_self_iff.1 (by rw [hx]; norm_num)
   unfold Int.ModEq at hc
-  rcases zmod2_cases t with rfl | rfl
-  · rw [val_zero', pow_zero]; rw [bitLift_zero'] at hc; omega
-  · rw [val_one', pow_one]; rw [bitLift_one'] at hc; omega
+  rcases CFSG.zmod2_cases t with rfl | rfl
+  · rw [val_zero2, pow_zero]; rw [bitLift_zero'] at hc; omega
+  · rw [val_one2, pow_one]; rw [bitLift_one'] at hc; omega
 
 private theorem sq_par (x : ℤ) : (x * x - x) % 2 = 0 := by
   have h := Int.even_mul_pred_self x
@@ -169,7 +165,7 @@ theorem mem_minFamily₂_of_even {u : Fin 24 → ℤ} {d : Fin 24 → ZMod 2} (h
     · rw [hb] at h ⊢
       have : u i ≥ 2 ∨ u i ≤ -2 := by omega
       rcases this with h' | h' <;> nlinarith
-  have hsumb : ∑ i, bitLift (d i) = hammingNorm d := sum_bitLift d
+  have hsumb : ∑ i, bitLift (d i) = hammingNorm d := sum_bitLift_eq d
   have hzero : ∑ i, (u i * u i - 4 * bitLift (d i)) = 32 - 4 * hammingNorm d := by
     rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hsumb]
     exact congrArg (· - _) hn
@@ -184,7 +180,7 @@ theorem mem_minFamily₂_of_even {u : Fin 24 → ℤ} {d : Fin 24 → ZMod 2} (h
     linarith
   have hon : ∀ i, d i ≠ 0 → u i = 2 ∨ u i = -2 := fun i hi => by
     have hb : bitLift (d i) = 1 := by
-      rcases zmod2_cases (d i) with h | h
+      rcases CFSG.zmod2_cases (d i) with h | h
       · exact absurd h hi
       · rw [h]; rfl
     have h := heach i
@@ -196,7 +192,7 @@ theorem mem_minFamily₂_of_even {u : Fin 24 → ℤ} {d : Fin 24 → ZMod 2} (h
     exact mul_self_eq_zero.1 h
   refine ⟨d, hd, hwt, hon, hoff, ?_⟩
   have hcoord : ∀ i, u i = 2 * bitLift (d i) - 4 * (if u i = -2 then 1 else 0) := fun i => by
-    rcases zmod2_cases (d i) with h | h
+    rcases CFSG.zmod2_cases (d i) with h | h
     · rw [hoff i h, h, bitLift_zero']; norm_num
     · rw [h, bitLift_one']
       rcases hon i (by rw [h]; exact one_ne_zero) with h' | h' <;> rw [h'] <;> norm_num
@@ -251,7 +247,7 @@ theorem normSq_ge {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (h0 : u ≠ 0)
           have : u i ≥ 2 ∨ u i ≤ -2 := by omega
           rcases this with h' | h' <;> nlinarith
       have h := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hlow i
-      rw [← Finset.mul_sum, sum_bitLift] at h
+      rw [← Finset.mul_sum, sum_bitLift_eq] at h
       have : (8 : ℤ) ≤ hammingNorm d := by exact_mod_cast hw8
       change 4 * (hammingNorm d : ℤ) ≤ normSq u at h
       linarith
@@ -323,15 +319,15 @@ theorem minFamily₁_subset : minFamily₁ ⊆ minVecs := by
 theorem minFamily₂_subset : minFamily₂ ⊆ minVecs := by
   rintro u ⟨d, hd, hwt, hon, hoff, heven⟩
   have hsq : ∀ i, u i * u i = 4 * bitLift (d i) := fun i => by
-    rcases zmod2_cases (d i) with h | h
+    rcases CFSG.zmod2_cases (d i) with h | h
     · rw [hoff i h, h, bitLift_zero']; norm_num
     · rw [h, bitLift_one']
       rcases hon i (by rw [h]; exact one_ne_zero) with h' | h' <;> rw [h'] <;> norm_num
   have hn : normSq u = 32 := by
-    rw [normSq, Finset.sum_congr rfl fun i _ => hsq i, ← Finset.mul_sum, sum_bitLift, hwt]
+    rw [normSq, Finset.sum_congr rfl fun i _ => hsq i, ← Finset.mul_sum, sum_bitLift_eq, hwt]
     norm_num
   have hcoord : ∀ i, u i = 2 * bitLift (d i) - 4 * (if u i = -2 then 1 else 0) := fun i => by
-    rcases zmod2_cases (d i) with h | h
+    rcases CFSG.zmod2_cases (d i) with h | h
     · rw [hoff i h, h, bitLift_zero']; norm_num
     · rw [h, bitLift_one']
       rcases hon i (by rw [h]; exact one_ne_zero) with h' | h' <;> rw [h'] <;> norm_num
@@ -342,7 +338,7 @@ theorem minFamily₂_subset : minFamily₂ ⊆ minVecs := by
     split_ifs <;> omega
   · have hs : ∑ i, u i = 16 - 4 * (#{i | u i = -2} : ℕ) := by
       rw [Finset.sum_congr rfl fun i _ => hcoord i, Finset.sum_sub_distrib, ← Finset.mul_sum,
-        ← Finset.mul_sum, sum_bitLift, hwt, Finset.natCast_card_filter]
+        ← Finset.mul_sum, sum_bitLift_eq, hwt, Finset.natCast_card_filter]
       norm_num
     rw [hs, mul_zero]
     unfold Int.ModEq
@@ -351,10 +347,10 @@ theorem minFamily₂_subset : minFamily₂ ⊆ minVecs := by
     push_cast
     omega
 
-private theorem neg_one_pow_val (t : ZMod 2) : ((-1 : ℤ) ^ t.val) = 1 - 2 * bitLift t := by
-  rcases zmod2_cases t with rfl | rfl
-  · rw [val_zero', bitLift_zero']; norm_num
-  · rw [val_one', bitLift_one']; norm_num
+public theorem neg_one_pow_val (t : ZMod 2) : ((-1 : ℤ) ^ t.val) = 1 - 2 * bitLift t := by
+  rcases CFSG.zmod2_cases t with rfl | rfl
+  · rw [val_zero2, bitLift_zero']; norm_num
+  · rw [val_one2, bitLift_one']; norm_num
 
 theorem minFamily₃_subset : minFamily₃ ⊆ minVecs := by
   rintro u ⟨i, d, hd, rfl⟩
@@ -379,7 +375,7 @@ theorem minFamily₃_subset : minFamily₃ ⊆ minVecs := by
         · rw [h]; ring
         · ring
       rw [Finset.sum_congr rfl fun j _ => e j, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
-        ← Finset.mul_sum, sum_bitLift, ← Finset.mul_sum, Finset.sum_ite_eq']
+        ← Finset.mul_sum, sum_bitLift_eq, ← Finset.mul_sum, Finset.sum_ite_eq']
       simp
     rw [hs]
     obtain ⟨k, hk⟩ := four_dvd_wt hd

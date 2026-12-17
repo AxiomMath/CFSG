@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporSch.Cnt3Proof
 public import CFSG.Certificates.Kernel.SporSch.PairClProof
 public import Certificates.Kernel.SporSch.Pair.J2FibGrp
 import CFSG.Certificates.Kernel.SporSch.TabSum
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -20,7 +21,7 @@ theorem stepM_eq (a0 b0 a1 b1 : Nat) (o2 o3 c0 c1 : Bool) (s : Nat) :
     stepM a0 b0 a1 b1 o2 o3 c0 c1 s =
       s + (nIf(o2, nIf(true, 1048577, 1), 0) + nIf(o3, nIf(c0, b0, a0), 0) +
         nIf(o3, nIf(c1, b1, a1), 0)) := by
-  cases o2 <;> cases o3 <;> cases c0 <;> cases c1 <;> simp only [stepM, strictN_val, Nat.add_eq] <;>
+  cases o2 <;> cases o3 <;> cases c0 <;> cases c1 <;> simp only [stepM, QMdlK.strictN_q, Nat.add_eq] <;>
     omega
 
 theorem stepM_sum (o2 o3 c0 c1 : Bool) :
@@ -43,7 +44,7 @@ theorem ord23_eq (w : Nat) (bs W : List Nat) (hbs : bs ≠ []) :
         ordB0 w bs W 3 := by
   refine ⟨ordPre_eq w bs W 2 hbs, ?_⟩
   have e : evRK w W (evPowK w W 2 (bs.headD 0)) = evPowK w W 3 (bs.headD 0) :=
-    (strictN_val _ _).symm
+    (QMdlK.strictN_q _ _).symm
   rw [e]
   exact ordPre_eq w bs W 3 hbs
 
@@ -116,22 +117,22 @@ theorem pow2_base (w b t0 t1 t2 : Nat) (h1 : pg w (mask w) t1 b = b)
       pg w (mask w) t0 (pg w (mask w) t1 (pg w (mask w) t2 p)) := fun p => by
     change strictN (pg w (mask w) t2 p) (fun p => strictN (pg w (mask w) t1 p)
       (fun p => strictN (pg w (mask w) t0 p) (fun p => p))) = _
-    simp only [strictN_val]
+    simp only [QMdlK.strictN_q]
   have e2 : evRK w [t1, t0] (pg w (mask w) t2 (pg w (mask w) t0 b)) =
       pg w (mask w) t0 (pg w (mask w) t1 (pg w (mask w) t2 (pg w (mask w) t0 b))) := by
     change strictN (pg w (mask w) t1 _) (fun p => strictN (pg w (mask w) t0 p) (fun p => p)) = _
-    simp only [strictN_val]
+    simp only [QMdlK.strictN_q]
   have ep : evPowK w [t2, t1, t0] 2 b =
       evRK w [t2, t1, t0] (evRK w [t2, t1, t0] b) := by
     change strictN (strictN b (evRK w [t2, t1, t0])) (evRK w [t2, t1, t0]) = _
-    simp only [strictN_val]
+    simp only [QMdlK.strictN_q]
   rw [ep, e3 b, h2, h1, e3, e2]
 
 theorem foldT_eq (L : List Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldT L f s = L.foldl (fun s t => f t s) s := by
   induction L generalizing s with
   | nil => rfl
-  | cons t L ih => exact (strictN_val _ _).trans (ih _)
+  | cons t L ih => exact (QMdlK.strictN_q _ _).trans (ih _)
 
 theorem foldT_map (m : Nat) (g : Nat → Nat) (f : Nat → Nat → Nat) (s : Nat) :
     foldT ((List.range m).map g) f s = foldUp m (fun k s => f (g k) s) s := by
@@ -152,7 +153,7 @@ theorem cntM_eq (n w : Nat) (LR TR : Nat → Nat) (bs T1 : List Nat) (x0 x1 : Na
   simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
   rw [Finset.sum_comm]
   unfold cntM
-  simp only [strictN_val, hT1, foldT_map]
+  simp only [QMdlK.strictN_q, hT1, foldT_map]
   refine (Tab.foldUp_add _ (fun k2 hk2 s => ?_) 0).trans (Nat.zero_add _)
   exact Tab.foldUp_add (fun k1 => Cnt3P.vv n w LR TR bs 2 [] [] k0 k1 k2 +
       1099511627776 * Cnt3P.vv n w LR TR bs 3 [x0] conds k0 k1 k2 +
@@ -161,13 +162,6 @@ theorem cntM_eq (n w : Nat) (LR TR : Nat → Nat) (bs T1 : List Nat) (x0 x1 : Na
       rw [pow2_base w _ _ _ _ (hf1 k1 hk1) (hf2 k2 hk2), (ord23_eq w bs _ hbs).1,
         (ord23_eq w bs _ hbs).2, stepM_eq, stepM_sum]
       rfl) s
-
-theorem sumN_eq_sum (m : Nat) (f : Nat → Nat) : sumN m f = ∑ k ∈ Finset.range m, f k := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    change strictN (sumN m f) (fun a => Nat.add (f m) a) = _
-    rw [strictN_val, ih, Finset.sum_range_succ, Nat.add_eq, Nat.add_comm]
 
 theorem dsum_le (r1 r2 : Nat) (g : Nat → Nat → Nat) (hg : ∀ a b, g a b ≤ 1) :
     ∑ k1 ∈ Finset.range r1, ∑ k2 ∈ Finset.range r2, g k1 k2 ≤ r1 * r2 :=
@@ -312,12 +306,6 @@ theorem totJ2 :
 
 end Orb
 
-private theorem sum_two {w₀ w₁ : List (Array Nat)}
-    {C₀ C₁ : Array (Array Nat) × Array Nat × Array Nat} {s : Nat}
-    (h : C₀.1.size + C₁.1.size = s) : ([(w₀, C₀), (w₁, C₁)].map fun c => c.2.1.size).sum = s := by
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-  exact h
-
 private theorem wsum_two {w₀ w₁ : List (Array Nat)}
     {C₀ C₁ : Array (Array Nat) × Array Nat × Array Nat} {f : List (Array Nat) → Nat}
     {n₀ n₁ t : Nat} (e₀ : f w₀ = n₀) (e₁ : f w₁ = n₁) (h : C₀.1.size * n₀ + C₁.1.size * n₁ = t) :
@@ -393,7 +381,7 @@ theorem facts : (rawChainOK 315 ((j2StrongArrs ()).extract 0 2) (j2StrongArrs ()
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil] at srt
     exact srt
   · rw [cl_eq]
-    refine sum_two ?_
+    refine CFSG.sum_two ?_
     rw [closureOf, closureOf, PairJ2.levels, cl0.2.1, cl1.2.1]
     exact Nat.eq_of_beq_eq_true sSz
   · rw [cl_eq]

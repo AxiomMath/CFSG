@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeCompatibility
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
@@ -86,7 +85,13 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Timmesfeld.Orders.Exceptional
-public import CFSG.Walter.PSL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Walter.PSL2Facts.FieldAut
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -131,7 +136,7 @@ theorem V_le_normalizer_l1 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp12
   have hV₁V : F.V1 ≤ V := Subgroup.map_subtype_le _
   have hVX : V ≤ L ⊓ Subgroup.normalizer (F.V1 : Set G) := by
     refine le_inf (V_le_L h1222 hH) fun v hv => ?_
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have h1 : v * w = w * v := setLike_mul_comm hv (hV₁V hw)
     rw [h1, mul_inv_cancel_right]
@@ -150,7 +155,7 @@ theorem V_le_l1 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V) 
     have hψ : psi F t ∈ autOn (li L F.V1) V := by
       rw [autOn_l1 h1222 F hH]
       exact ⟨t, ht, rfl⟩
-    obtain ⟨l, hlN, hlL, hl⟩ := mem_autOn_iff_exists.mp hψ
+    obtain ⟨l, hlN, hlL, hl⟩ := FLc.mem_autOn_iff.mp hψ
     set v : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single m 1)) with hv
     set b : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single k 1)) with hb
     have hact : conjAct V ⟨l, hlN⟩ v = v * b := by
@@ -161,7 +166,7 @@ theorem V_le_l1 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V) 
         MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply, toAdd_ofAdd, hw, ofAdd_add]
     have hcoe : l * (v : G) * l⁻¹ = (v : G) * (b : G) := by
       have := congrArg Subtype.val hact
-      rwa [S125ZV.coe_conjAct_apply] at this
+      rwa [Ch4.G2Ru.conjAct_apply_coe] at this
     have hbG : (b : G) = ((v : G)⁻¹ * l * v) * l⁻¹ := by
       have h1 : (b : G) = (v : G)⁻¹ * (l * v * l⁻¹) := by
         rw [hcoe]
@@ -192,7 +197,7 @@ theorem V_le_pCoreOf (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T 
   have hL₁G₁ : li L F.V1 ≤ Subgroup.normalizer (F.V1 : Set G) := S125K6.li_le_normalizer L _
   refine h1.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hL₁G₁)
-    (hN.trans (S125Fin.normalizer_le_normalizer_pCoreOf _))
+    (hN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf _))
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _))
 
 theorem isElemAbelian_u128 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
@@ -201,9 +206,9 @@ theorem isElemAbelian_u128 (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp12
   have hf := S125Ex.Facts125.of h1222 hH
   have hTV₁ : T ≤ Subgroup.normalizer (F.V1 : Set G) := (S125L2G.T_le_V F hf.T_le).1
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V1 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow hTV₁
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow hTV₁
   have hOT : pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf hS
+    F53Push.pCoreOf_le_of_sylow hS
   have hkey : ∀ k ∈ Subgroup.normalizer (F.V1 : Set G), ∀ v ∈ V, ∀ w ∈ V,
       Commute (k * v * k⁻¹) w := by
     intro k hk v hv w hw

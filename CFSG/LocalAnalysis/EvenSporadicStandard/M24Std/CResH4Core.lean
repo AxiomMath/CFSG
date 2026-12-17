@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Norm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResH4Table
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -69,7 +72,7 @@ theorem le_centralizer_of_layer {P X : Type} [Group P] [Group X] [Finite X] (hA6
   have h3 := card_normal_z2s6 _ hMn
   have h360 : Nat.card N = 360 := arith_inf _ _ h1 h2 h3
   have hE : Nat.card E = 360 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hEN : N = E := eq_of_le_of_card_ge (hNdef ▸ inf_le_left) (by rw [h360, hE])
   exact fun x hx => (mem_inf.1 (hNdef ▸ (hEN ▸ hx : x ∈ N))).2
 
@@ -161,7 +164,7 @@ theorem conj_eq_of_layer {Y X : Type} [Group Y] [Finite Y] [Group X] (hA6 : AutA
     simp
   have hEc : E ≤ centralizer ({π z} : Set X) :=
     le_centralizer_of_layer hA6 ρ φ hφ hρker hk E e hζ hrange
-  have hE360 : Nat.card E = 360 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  have hE360 : Nat.card E = 360 := by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hζK : π z ∈ centralizer (E : Set X) := mem_centralizer_iff.2 fun h hh =>
     mem_centralizer_singleton_iff.1 (hEc hh)
   have hU : ∀ U : Subgroup X, IsPGroup 2 U → U ≤ centralizer (E : Set X) →

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,14 +16,14 @@ variable {H : Type*} [Group H] [Finite H] {Ω : Type*} [Finite Ω] [MulAction H 
 theorem factorization_seven : (99283968 : ℕ).factorization 7 = 1 := by
   have h7 : Nat.Prime 7 := by norm_num
   have h : (99283968 : ℕ) = 7 ^ 1 * 14183424 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     h7.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_nineteen : (99283968 : ℕ).factorization 19 = 1 := by
   have h19 : Nat.Prime 19 := by norm_num
   have h : (99283968 : ℕ) = 19 ^ 1 * 5225472 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     h19.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -66,11 +68,6 @@ theorem mem_zpowers_iff_of_map {x g : H} {V : Subgroup H}
     have hyz' : y = z := mul_left_cancel (mul_right_cancel h2)
     rw [← hyz']
     exact hy
-
-omit [Finite H] in
-theorem isPGroup_of_pow_eq_one {p : ℕ} {K : Subgroup H} (h : ∀ y ∈ K, y ^ p = 1) :
-    IsPGroup p K :=
-  fun y => ⟨1, Subtype.ext (by simpa using h y y.2)⟩
 
 omit [Finite Ω] [Finite H] in
 theorem card_fix_eq_two {x g : H} {V : Subgroup H}
@@ -136,11 +133,11 @@ theorem no_E27_normalizes_seven
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hfac7 : (Nat.card H).factorization 7 = 1 := by rw [hH]; exact factorization_seven
   have hV7 : Nat.card V = 7 :=
-    card_eq_prime_of_isPGroup (isPGroup_of_pow_eq_one hV.2) hV1 hfac7
+    card_eq_prime_of_isPGroup (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hV.2) hV1 hfac7
   obtain ⟨g, hg⟩ := exists_conj_zpowers hx hV7 hfac7
   have hcount := card_fix_eq_two hg hxf
   let := fixAct (Ω := Ω) V E hEV
-  have hmod := (isPGroup_of_pow_eq_one hE.2).card_modEq_card_fixedPoints
+  have hmod := (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hE.2).card_modEq_card_fixedPoints
     {p : Ω // ∀ v ∈ V, v • p = p}
   rw [hcount] at hmod
   have hpos : 0 < Nat.card (MulAction.fixedPoints E {p : Ω // ∀ v ∈ V, v • p = p}) := by
@@ -255,7 +252,7 @@ theorem no_E27_normalizes_nineteen
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
   have hfac19 : (Nat.card H).factorization 19 = 1 := by rw [hH]; exact factorization_nineteen
   have hV19 : Nat.card V = 19 :=
-    card_eq_prime_of_isPGroup (isPGroup_of_pow_eq_one hV.2) hV1 hfac19
+    card_eq_prime_of_isPGroup (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hV.2) hV1 hfac19
   obtain ⟨g, hg⟩ := exists_conj_zpowers hx hV19 hfac19
   have hinj : Function.Injective ⇑(MulAut.conj g⁻¹).toMonoidHom :=
     (MulAut.conj g⁻¹).injective

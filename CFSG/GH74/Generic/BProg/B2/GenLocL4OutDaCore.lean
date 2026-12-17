@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutExt
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -68,7 +68,7 @@ theorem IsSetting25.ofPlaneData
   obtain ⟨hWV, hWab, hW16⟩ := hR.property hW
   obtain ⟨-, hEab, hE32⟩ := h.adj_properties d hR hW
   have hmem : ∀ w ∈ W, d.t * w ∈ W ⊔ zpowers d.t := fun w hw =>
-    mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hw)
+    mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hw)
   exact
     { W_le_A := fun w hw => (hWV hw).2
       W_elem := hWab
@@ -85,7 +85,7 @@ theorem IsSetting25.ofPlaneData
       index_cent := pl.reg.relIndex_eq
       conj_t := fun x hx => by
         have hx' : x * d.t * x⁻¹ ∈ W ⊔ zpowers d.t :=
-          (mem_normalizer_iff.mp hx d.t).mp (mem_sup_right (mem_zpowers _))
+          (mem_normalizer_iff.mp hx d.t).mp (Subgroup.mem_sup_right (mem_zpowers _))
         exact (h.isConj_iff_mem_coset d hR hW hx').mp (isConj_iff.mpr ⟨x, rfl⟩)
       trans := fun w hw => pl.reg.exists_conj (d.t * w) (hmem w hw)
         ((h.isConj_iff_mem_coset d hR hW (hmem w hw)).mpr ⟨w, hw, rfl⟩)

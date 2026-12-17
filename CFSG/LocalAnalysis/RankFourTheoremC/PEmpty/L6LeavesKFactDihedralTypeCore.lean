@@ -4,6 +4,8 @@ public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactDihedralTypeFrattini
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactDihedralTypeOrbit
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactDihedralTypeCenter
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -91,7 +93,7 @@ theorem centralizes_of_frattini_bounds {A : Type} [Group A] [Finite A] (R : Subg
     have hodd : Odd (orderOf τ) :=
       Odd.of_dvd_nat hodd_r (orderOf_dvd_of_pow_eq_one hτr)
     exact hτne
-      (CFSG.Assembly.Dichotomy.CentralizerContainment.eq_one_of_mem_of_odd_orderOf hPker hker hodd)
+      (eq_one_of_odd_of_mem hPker hker hodd)
   have hσord : orderOf σ = r := by
     have := Fact.mk hr
     exact orderOf_eq_prime hσr hσne

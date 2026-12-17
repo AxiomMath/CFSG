@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Sub
 public import CFSG.GH74.L5U5.ModelsBasic
 public import CFSG.Adapters.StatedQuasisimple
 public import CFSG.Foundations.SteinbergCADefinitionNodes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -51,14 +53,6 @@ private theorem diagGL_comm_d₁ (ζ : CubeRoot K) (a b : GL (Fin 2) K) :
       ∑ j, ![1, 1, -1, -1] j)) := rfl
   rw [hd]
   exact diagGL_comm_diagUnit a b _ rfl rfl
-
-omit [Finite K] in
-private theorem scalar_neg_one (n : ℕ) :
-    (Matrix.GeneralLinearGroup.scalar (Fin n) (-1 : Kˣ) : GL (Fin n) K) = -1 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_neg, Units.val_one, Matrix.scalar_apply]
-  ext i j
-  by_cases h : i = j <;> simp [Matrix.neg_apply, h]
 
 omit [Finite K] in
 private theorem scalar4_eq (c : Kˣ) :
@@ -124,7 +118,7 @@ private theorem neg_one_ne_one {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (hK : Nat
     (-1 : K) ≠ 1 := by
   intro h
   have h2 : (2 : K) ≠ 0 :=
-    two_ne_zero_of_odd_card (F := K) (by rw [hK]; exact hr.odd_of_ne_two (by omega))
+    ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := K) (by rw [hK]; exact hr.odd_of_ne_two (by omega))
   apply h2
   have h11 : (1 : K) + 1 = 0 := by
     have hc := congrArg (fun x : K => x + 1) h
@@ -159,7 +153,7 @@ omit [Finite K] in
 private theorem zSL_eq_scalar : (zSL K : GL (Fin 4) K) =
     Matrix.GeneralLinearGroup.scalar (Fin 4) (-1 : Kˣ) := by
   show (-1 : GL (Fin 4) K) = _
-  exact (scalar_neg_one 4).symm
+  exact (GH74.L5U5.scalar_neg_one_eq 4).symm
 
 private theorem zSL_mem_range {r : ℕ} (_hr : r.Prime) (_h5 : 5 ≤ r) (_hK : Nat.card K = r) :
     zSL K ∈ (blk2HomSL K).range := by
@@ -167,7 +161,7 @@ private theorem zSL_mem_range {r : ℕ} (_hr : r.Prime) (_h5 : 5 ≤ r) (_hK : N
   apply Subtype.ext
   show diagGL (Matrix.SpecialLinearGroup.toGL (pSL K))
       (Matrix.SpecialLinearGroup.toGL (pSL K)) = (-1 : GL (Fin 4) K)
-  rw [toGL_pSL, ← scalar4_eq (-1), scalar_neg_one 4]
+  rw [toGL_pSL, ← scalar4_eq (-1), GH74.L5U5.scalar_neg_one_eq 4]
 
 omit [Finite K] in
 private theorem zSL_mem_scalars : zSL K ∈
@@ -220,7 +214,7 @@ private theorem zSL_classification {r : ℕ} (_hr : r.Prime) (_h5 : 5 ≤ r)
     rw [zSL_eq_scalar, show (blk2HomSL K p : GL (Fin 4) K) = diagGL
       (Matrix.SpecialLinearGroup.toGL p.1)
       (Matrix.SpecialLinearGroup.toGL p.2) from rfl, ha, hb, hc,
-      ← scalar4_eq (-1), scalar_neg_one 4]
+      ← scalar4_eq (-1), GH74.L5U5.scalar_neg_one_eq 4]
 
 private theorem card_inf_scalars_blk2 {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r)
     (hK : Nat.card K = r) :

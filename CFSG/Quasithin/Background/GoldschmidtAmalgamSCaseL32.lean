@@ -1,15 +1,14 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamSL32
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.F6.GoldAmS
 
 open Equiv CFSG.Open CFSG.QuasithinUnique
-
-theorem center_perm_four : ∀ g : Perm (Fin 4), (∀ h : Perm (Fin 4), h * g = g * h) → g = 1 := by
-  decide
 
 section F112
 
@@ -44,7 +43,7 @@ theorem goldCaseL32_of_amalgam {D : Type*} [Group D] [Finite D] {G₁ G₂ : Sub
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hc g.1 g.2)
-  have := center_perm_four _ hy
+  have := CFSG.center_perm_four _ hy
   have h1 : (⟨x, hx⟩ : ↥G₂) = 1 := ψ₂.injective (by rw [this, map_one])
   exact congrArg Subtype.val h1
 
@@ -73,7 +72,7 @@ theorem eight_le_card_of_charTwo {E : Type*} [Group E] [Finite E] {A₁ A₂ : S
     · rw [hq1]; simp
     · have hconj : g * q * g⁻¹ ∈ CFSG.Open.pCore 2 ↥A₁ := hn.conj_mem q hq g
       have hc1 : g * q * g⁻¹ ≠ 1 := fun h1 => hq1 (by simpa using h1)
-      have := @eq_of_card_le_two (↥(CFSG.Open.pCore 2 ↥A₁)) _ inferInstance hle
+      have := @eq_of_ne_one_of_card_le_two (↥(CFSG.Open.pCore 2 ↥A₁)) _ inferInstance hle
         ⟨_, hconj⟩ ⟨q, hq⟩ (fun h1 => hc1 (congrArg Subtype.val h1))
         (fun h1 => hq1 (congrArg Subtype.val h1))
       have h2 : g * q * g⁻¹ = q := congrArg Subtype.val this

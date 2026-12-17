@@ -225,7 +225,7 @@ theorem mem_rCore_sup_Z_of_sig_eq_one (hSch : UCK.KSch) {y : ↥m.LA} (hy : m.si
     have hP := hup.to_sup_of_normal_left' hS.isPGroup hn
     have heq := hS.eq_of_le le_sup_right le_top hP
     rw [← heq]
-    exact mem_sup_left (mem_zpowers u)
+    exact Subgroup.mem_sup_left (mem_zpowers u)
   obtain ⟨x, hx, hxu⟩ := huR
   have hxR : (x : G) ∈ m.R := hx.1
   have hxr : (x : G) ^ m.r = 1 := by

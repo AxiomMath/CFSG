@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.H78.Sec4Prop49S5b
 import CFSG.Holt.H78.Sec4KnownKV
 import CFSG.Holt.TwoGroupsFocal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -588,7 +589,7 @@ theorem _root_.CFSG.Holt.H78.Sec4Setting.false_of_index_two (hS : Sec4Setting G 
   have : Nonempty Ω := ⟨α⟩
   have hfac : (Nat.card G).factorization 2 = (Nat.card (stabilizer G α)).factorization 2 := by
     rw [hcardG, Nat.factorization_mul (Nat.card_pos (α := Ω)).ne' Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hS.star.odd_card.not_two_dvd_nat,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hS.star.odd_card.not_two_dvd_nat,
       zero_add]
   set P : Sylow 2 G := Sylow.ofCard S (by rw [card_eq_of_fusionIsSylowIn hSyl, hfac])
   have hPS : (P : Subgroup G) = S := Sylow.coe_ofCard _ _
@@ -621,7 +622,7 @@ theorem _root_.CFSG.Holt.H78.Sec4Setting.false_of_index_two (hS : Sec4Setting G 
         rw [← hcπ ⟨α, hαF⟩]
         exact congrArg Subtype.val hπ
       refine ⟨g * c, by rw [mem_stabilizer_iff, mul_smul, hcα, smul_inv_smul], ?_⟩
-      have hcx : c * x = x * c := (mem_centralizer_zpowers_iff.mp hc)
+      have hcx : c * x = x * c := (Walter.J1Props.mem_centralizer_zpowers_iff.mp hc)
       calc g * c * x * (g * c)⁻¹ = g * (c * x) * c⁻¹ * g⁻¹ := by group
         _ = g * x * g⁻¹ := by rw [hcx]; group
     rw [← hg'x]
@@ -636,7 +637,7 @@ theorem _root_.CFSG.Holt.H78.Sec4Setting.false_of_index_two (hS : Sec4Setting G 
     have hs' := conj_mem_longInvAt hω g
     rw [hg] at hs'
     have hs'p : IsPGroup 2 (Subgroup.zpowers (g * s * g⁻¹)) :=
-      isPGroup_zpowers_of_orderOf_eq_two hs'.1.1
+      isPGroup_zpowers_of_orderOf_two hs'.1.1
     obtain ⟨S', hS'1, hS'⟩ := exists_fusionIsSylowIn_ge hs'p
       (Subgroup.zpowers_le.mpr (mem_stabilizer_iff.mpr hs'.2))
     obtain ⟨c, hc, hcS⟩ := exists_mem_conj_of_fusionIsSylowIn hSyl hS'

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniqueFourCatalog.OddClassicalGeneric
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthBig
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1ThreeQS
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 open CFSG.Open
 
@@ -162,8 +163,8 @@ theorem exists_involution_orth [Finite K] [FiniteDimensional K V] (h2 : (2 : K) 
     rw [ha, hb, polar_add_left, polar_add_right, polar_add_right, hPP'.ee, hPP'.ef, hPP'.fe,
       hPP'.ff]; ring
   have hba : polar Q b a = 0 := by rw [polar_comm, hab]
-  have haa : polar Q a a = 2 := by rw [polar_self_eq_two_mul Q, hQa]; ring
-  have hbb : polar Q b b = 2 := by rw [polar_self_eq_two_mul Q, hQb]; ring
+  have haa : polar Q a a = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q, hQa]; ring
+  have hbb : polar Q b b = 2 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q, hQb]; ring
   have hQc : Q c = 2 := by rw [hc, QuadraticMap.map_add Q, hQa, hQb, hab]; ring
   have hQw : Q w = 2 := by
     rw [hw, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg Q, polar_neg_right, hQa,
@@ -203,7 +204,7 @@ theorem exists_involution_orth [Finite K] [FiniteDimensional K V] (h2 : (2 : K) 
       polar_smul_right_eq, hwc, hQc, hQw]
     simp
   have hct : t c = -c := by
-    rw [htx, polar_self_eq_two_mul Q, hQc, hwc]
+    rw [htx, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q, hQc, hwc]
     have : (2 * 2 : K) / 2 = 2 := by field_simp
     rw [this]
     simp

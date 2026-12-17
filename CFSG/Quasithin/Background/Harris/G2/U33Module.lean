@@ -54,7 +54,7 @@ theorem finrank_eq_six_of_u33 [Finite V] {L : Subgroup (GLV V)} (hs : IsSimpleGr
     rw [hcardV] at h6
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h6
   have hW : ∀ w : Multiplicative V, w ^ 2 = 1 := fun w => by
-    rw [pow_two]; exact mul_self_eq_one_multiplicative w
+    rw [pow_two]; exact NQBlock.multiplicative_mul_self w
   have hlow := B42U33.six_le_of_card_dvd hW (natCard_multiplicative (V := V)) (toMulSub L)
     ((natCard_toMulSub L).trans (B42U33.card_of_b42TypeU33 hP))
   omega
@@ -68,13 +68,13 @@ theorem u33_natural_coords [Finite V] {L : Subgroup (GLV V)} (hs : IsSimpleGroup
             (φ v) := by
   classical
   have hW : ∀ w : Multiplicative V, w ^ 2 = 1 := fun w => by
-    rw [pow_two]; exact mul_self_eq_one_multiplicative w
+    rw [pow_two]; exact NQBlock.multiplicative_mul_self w
   have hcard : Nat.card (Multiplicative V) = 2 ^ 6 := by
     rw [natCard_multiplicative, hdim]
   obtain ⟨K, instK, instF, hK, π, hRV⟩ :=
     B42U33.u33SixNatural (Multiplicative V) hW hcard (toMulSub L) (b42TypeU33_toMulSub hs hm)
   have hK2 : Nat.card K = 2 := by rwa [pow_one] at hK
-  have hchar : CharP K 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine ⟨K, instK, instF, hchar, hK2, ?_⟩
   let Γ₀ : Subgroup (quasithinZorn K ≃ₗ[K] quasithinZorn K) := ⁅quasithinG2 K, quasithinG2 K⁆
   have hΓ₀ : Γ₀ ≤ cayleyGroup K := derived_le_cayley K

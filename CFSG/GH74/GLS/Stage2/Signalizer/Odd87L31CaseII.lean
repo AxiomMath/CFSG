@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31CaseIIAbs
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NonSolv
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87NCDm12Aux
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Kinds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_5
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -57,14 +61,14 @@ theorem l31c_core {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKind k)
   have hsw0 : ∃ u ∈ NCDm12.fourSg z v, SwapsComps z u := by
     by_contra h
     push Not at h
-    exact hnsC (isSolvable_of_hasNormal2Compl (hasNormal2Compl_of_nonswap hctx hk hU₀
+    exact hnsC (Final.Thm6.L203.isSolvable_of_hasNormal2Compl (hasNormal2Compl_of_nonswap hctx hk hU₀
       (NCDm12.x_mem_fourSg z v) (hU₀R.trans hRS) h))
   obtain ⟨t, htU, hswc⟩ := hsw0
   obtain ⟨q, L₁, L₂, hp, hreach⟩ := l31c_classical_data hctx hk
   have hsw : Swaps z t L₁ L₂ := l31c_swaps_of_swapsComps hp hswc
   obtain ⟨htC, h12, h21⟩ := l31c_swap_conj hsw
   have htR : t ∈ R := hU₀R htU
-  have ht2 : t * t = 1 := four_sq_eq_one hU₀ htU
+  have ht2 : t * t = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU₀ htU
   have htn : toBar z ⟨t, htC⟩ ∉ normalizer (L₁ : Set (CentralizerBar z)) :=
     not_mem_normalizer_of_swaps hp.ne htC hsw
   obtain ⟨P, hPJ, hPperf, hPns⟩ := l31c_exists_perfect hJ₀
@@ -122,7 +126,7 @@ theorem l31c_core {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKind k)
     intro r hr
     rw [NCDm12.mem_fourSg hzz ht2 hzt]
     by_cases hrn : toBar z ⟨r, hRC hr⟩ ∈ normalizer (L₁ : Set (CentralizerBar z))
-    · rcases l31c_zpowers_two hzz (hnon r hr (hRC hr) hrn) with h | h
+    · rcases zpowers_cases hzz (hnon r hr (hRC hr) hrn) with h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
     · have hmul : toBar z ⟨t, htC⟩ * toBar z ⟨r, hRC hr⟩ ∈
@@ -139,7 +143,7 @@ theorem l31c_core {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKind k)
       have hrt : r = t * (t * r) := by
         calc r = (t * t) * r := by rw [ht2, one_mul]
           _ = t * (t * r) := by rw [mul_assoc]
-      rcases l31c_zpowers_two hzz (hnon (t * r) (R.mul_mem htR hr) htrC hmul') with h | h
+      rcases zpowers_cases hzz (hnon (t * r) (R.mul_mem htR hr) htrC hmul') with h | h
       · right; right; left
         rw [hrt, h, mul_one]
       · right; right; right
@@ -162,7 +166,7 @@ theorem l31_a_central {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKin
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hRC : R ≤ Cen z := fun r hr =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hzZ r hr)
-  obtain ⟨T, hT, hRT⟩ := NCDm12.exists_isSylowOf_ge hRC hR
+  obtain ⟨T, hT, hRT⟩ := P27.exists_isSylowOf_ge_of_le' hRC hR
   obtain ⟨c, hcC, hc⟩ := IsSylowOf.exists_mem_conj hctx.sylow hT
   have hzc : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcC
   have hcz : c⁻¹ * z * c = z := by
@@ -177,12 +181,12 @@ theorem l31_a_central {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKin
     (MulAut.conj c⁻¹).injective
   have hR'S : R' ≤ S := by
     intro y hy
-    obtain ⟨x, hx, rfl⟩ := (l31c_mem_conjMap_iff c R y).mp hy
+    obtain ⟨x, hx, rfl⟩ := (l31_mem_conjMap_iff c R y).mp hy
     exact (hc x).mp (hRT hx)
-  have hzR' : z ∈ R' := (l31c_mem_conjMap_iff c R z).mpr ⟨z, hzR, hcz.symm⟩
+  have hzR' : z ∈ R' := (l31_mem_conjMap_iff c R z).mpr ⟨z, hzR, hcz.symm⟩
   have hzZ' : ∀ r ∈ R', r * z = z * r := by
     intro r hr
-    obtain ⟨x, hx, rfl⟩ := (l31c_mem_conjMap_iff c R r).mp hr
+    obtain ⟨x, hx, rfl⟩ := (l31_mem_conjMap_iff c R r).mp hr
     calc c⁻¹ * x * c * z = c⁻¹ * x * c * (c⁻¹ * z * c) := by rw [hcz]
       _ = c⁻¹ * (x * z) * c := by group
       _ = c⁻¹ * (z * x) * c := by rw [hzZ x hx]
@@ -190,7 +194,7 @@ theorem l31_a_central {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKin
       _ = z * (c⁻¹ * x * c) := by rw [hcz]
   have hrk' : ∃ v ∈ R', v * v = 1 ∧ v ∉ zpowers z := by
     obtain ⟨v, hvR, hv2, hvz⟩ := hrk
-    refine ⟨c⁻¹ * v * c, (l31c_mem_conjMap_iff c R _).mpr ⟨v, hvR, rfl⟩, ?_, ?_⟩
+    refine ⟨c⁻¹ * v * c, (l31_mem_conjMap_iff c R _).mpr ⟨v, hvR, rfl⟩, ?_, ?_⟩
     · calc c⁻¹ * v * c * (c⁻¹ * v * c) = c⁻¹ * (v * v) * c := by group
         _ = 1 := by rw [hv2]; group
     · intro hmem
@@ -205,8 +209,8 @@ theorem l31_a_central {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKin
         _ = v := by group
   have hcomm' : ∀ x ∈ J', ∀ r ∈ R', x * r = r * x := by
     intro x hx r hr
-    obtain ⟨x₀, hx₀, rfl⟩ := (l31c_mem_conjMap_iff c J₀ x).mp hx
-    obtain ⟨r₀, hr₀, rfl⟩ := (l31c_mem_conjMap_iff c R r).mp hr
+    obtain ⟨x₀, hx₀, rfl⟩ := (l31_mem_conjMap_iff c J₀ x).mp hx
+    obtain ⟨r₀, hr₀, rfl⟩ := (l31_mem_conjMap_iff c R r).mp hr
     calc c⁻¹ * x₀ * c * (c⁻¹ * r₀ * c) = c⁻¹ * (x₀ * r₀) * c := by group
       _ = c⁻¹ * (r₀ * x₀) * c := by rw [hcomm x₀ hx₀ r₀ hr₀]
       _ = c⁻¹ * r₀ * c * (c⁻¹ * x₀ * c) := by group
@@ -214,7 +218,7 @@ theorem l31_a_central {k : Kind} (hctx : Stage2Ctx G z k S) (hk : IsClassicalKin
     intro hsol
     exact hJ₀ (Group.isSolvable_of_isSolvable_injective (f := eJ.toMonoidHom) eJ.injective)
   have hD := l31c_core hctx hk hR'S (hR.of_equiv eR) hzR' hzZ' hrk' hcomm' hns'
-  exact Or.inr (l31c_isDihedral_of_equiv eR hD)
+  exact Or.inr (isDihedral_congr eR hD)
 
 end Core
 

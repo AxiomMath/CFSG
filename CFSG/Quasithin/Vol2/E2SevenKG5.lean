@@ -82,7 +82,7 @@ theorem eq_of_mem_of_orderOf_l33 (θ : Y ≃* projectiveSL 3 F) (hF : Nat.card F
   let ρ : ↥CY ≃* GL2Three.G23 :=
     (φ.trans Ψ).trans (Units.mapEquiv eF.mapMatrix.toMulEquiv)
   have hρO2 : (CFSG.pCore 2 ↥CY).map ρ.toMonoidHom = GL2Three.quatQ := by
-    rw [pCore_map_equiv 2 ρ, GL2Three.pCore_two_eq]
+    rw [pCore_map_iso 2 ρ, GL2Three.pCore_two_eq]
   set tC : ↥CY := ⟨t, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩ with htC
   have htC2 : orderOf tC = 2 := by rw [htC, Subgroup.orderOf_mk, ht]
   have htCO : tC ∈ CFSG.pCore 2 ↥CY := by
@@ -155,7 +155,7 @@ theorem eq_of_mem_of_orderOf_l33 (θ : Y ≃* projectiveSL 3 F) (hF : Nat.card F
     simpa using this
   have hxC : x ∈ CY := hQC hx
   have hxO : (⟨x, hxC⟩ : ↥CY) ∈ CFSG.pCore 2 ↥CY := hQO (Subgroup.mem_subgroupOf.2 hx)
-  have hφO : (CFSG.pCore 2 ↥CY).map φ.toMonoidHom = CFSG.pCore 2 ↥CP := pCore_map_equiv 2 φ
+  have hφO : (CFSG.pCore 2 ↥CY).map φ.toMonoidHom = CFSG.pCore 2 ↥CP := pCore_map_iso 2 φ
   have hφx : φ ⟨x, hxC⟩ ∈ CFSG.pCore 2 ↥CP := hφO ▸ ⟨_, hxO, rfl⟩
   have hφx2 : orderOf (φ ⟨x, hxC⟩) = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hx2]

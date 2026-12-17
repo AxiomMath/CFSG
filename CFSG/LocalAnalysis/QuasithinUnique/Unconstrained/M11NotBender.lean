@@ -20,6 +20,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -34,7 +36,7 @@ theorem m11_not_fusionIsBenderGroup :
   rintro (⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩)
   ·
     have h := Nat.card_congr e.toEquiv
-    rw [hcard, CFSG.Walter.psl2_even_card (by omega)] at h
+    rw [hcard, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at h
     have hf4 : f ≤ 4 := by
       by_contra hcon
       have h32 : 32 ≤ 2 ^ f :=

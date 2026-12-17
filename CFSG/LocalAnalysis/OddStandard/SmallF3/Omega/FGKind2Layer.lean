@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGKind2Cover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGKind2E0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.A6CLayer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +29,7 @@ theorem fg_kind2_layer_map (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ} (hφ 
       FGKind2E0 hQ hgg := by
   have hlie := fg_kind2_E0_lieModel hQ hφ.finrank_eq hgg hty
   obtain ⟨hsE, hnc⟩ := ff_simple_of_lieModel_psp hlie
-  have hev : 2 ∣ Nat.card ↥(FGKind2E0 hQ hgg) := by rw [ff_card_model_psp hlie]; norm_num
+  have hev : 2 ∣ Nat.card ↥(FGKind2E0 hQ hgg) := by rw [card_lieModel_PSp_2_3 hlie]; norm_num
   exact a6c_cover_layer_map (fg_kind2_rho_oddCentralCover hL hφ hs2 hact) (FGKind2E0 hQ hgg) hsE
     hnc hev (fg_kind2_E0_isPGroup_quotient hQ hgg hty)
 
@@ -67,17 +71,6 @@ theorem fg_kind2_mem_layer_of_chi (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ
   rw [← hpow]
   exact Subgroup.pow_mem _ he _
 
-private theorem fg_kind2_zpow_of_sq {H : Type*} [Group H] {u : H} (hu : u * u = 1) (k : ℤ) :
-    u ^ k = 1 ∨ u ^ k = u := by
-  have hu2 : u ^ 2 = 1 := by rw [pow_two]; exact hu
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [hm, zpow_mul]
-    simp [hu2]
-  · right
-    rw [hm, zpow_add, zpow_mul]
-    simp [hu2]
-
 theorem fg_kind2_split_of_cover (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ}
     (hφ : IsCoverMap L φ) {s : G} (hs2 : s * s = 1) {g : OGroup Q} (hgg : g * g = 1) {α : ℤˣ}
     (hty : invType g = (1, α)) (hact : CoverAct L φ s (orthToSim Q g)) {t : G}
@@ -107,7 +100,7 @@ theorem fg_kind2_split_of_cover (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ}
     intro x hx
     obtain ⟨hxt, hxl⟩ := hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxt
-    rcases fg_kind2_zpow_of_sq htt k with hk | hk
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq htt k with hk | hk
     · rw [hk]
       exact Subgroup.one_mem _
     · exfalso
@@ -126,7 +119,7 @@ theorem fg_kind2_split_of_cover (hL : IsOm6Z2 L) {φ : ↥L →* omegaGroup hQ}
           have hmul : (⟨b * t, huC⟩ : ↥(L ⊓ centralizer ({s} : Set G))) =
               ⟨b, hbC⟩ * ⟨t, htC⟩ := rfl
           rw [hmul, map_mul, map_mul]
-          exact fg_kind2_mul_eq_one_of_ne_one hord2 hχ hχt
+          exact mul_eq_one_of_card_two hord2 hχ hχt
         have hl := fg_kind2_mem_layer_of_chi hL hφ hs2 hgg hty hact
           (x := ⟨b * t, huC⟩) (Subtype.ext (hB2 (b * t) hu)) hχu
         have hmem : b * t ∈ B ⊓ layerCent L s := ⟨hu, (hlc _ huC).mpr hl⟩

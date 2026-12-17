@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Background.RonanF13SetupOf
 public import CFSG.Quasithin.Recognition.Stroth.BenderFrame
 public import CFSG.Quasithin.Recognition.Stroth.F112Tree
 public import CFSG.Quasithin.Recognition.Stroth.WeissStrothLeaves
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -225,26 +227,7 @@ theorem exists_involution_cartan_eq {K : Type} [Group K] [Finite K]
       _ = (cartan (Q : Subgroup K) t₀).map (MulAut.conj g).toMonoidHom := cartan_map _ _ _
       _ = D := hDg.symm
 
-private theorem odd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, f = m + 1 := ⟨f - 1, by omega⟩
-  refine ⟨2 ^ m - 1, ?_⟩
-  have hpos : 0 < 2 ^ m := by positivity
-  rw [pow_succ]
-  omega
-
-private theorem card_eq_one_of_isPGroup_two_of_odd {H : Type} [Group H] [Finite H]
-    (hH : IsPGroup 2 H) (hodd : Odd (Nat.card H)) : Nat.card H = 1 := by
-  obtain ⟨k, hk⟩ := hH.exists_card_eq
-  have hk0 : k = 0 := by
-    rcases k with _ | m
-    · rfl
-    · exfalso
-      have heven : Even (2 ^ (m + 1)) := ⟨2 ^ m, by rw [pow_succ]; omega⟩
-      exact (Nat.not_even_iff_odd.mpr (hk ▸ hodd)) heven
-  rw [hk, hk0]
-  simp
-
-private theorem exists_sylow_image
+public theorem exists_sylow_image
     {G : Type} [Group G] [Finite G] {L S : Subgroup G}
     (hsyl : IsSylowTwoOf (S ⊓ L) L) :
     ∃ (Q : Sylow 2 (oTwoQuot ↥L)) (_hQ : (Q : Subgroup (oTwoQuot ↥L)) =
@@ -254,7 +237,7 @@ private theorem exists_sylow_image
   obtain ⟨hpg, hodd, hmap⟩ := CFSG.Quasithin.F1.map_borelOf_eq_normalizer hsyl
   exact ⟨hpg.toSylow hodd, IsPGroup.toSylow_coe hpg hodd, hmap⟩
 
-private theorem not_isPGroup_borelOf_of_l2
+public theorem not_isPGroup_borelOf_of_l2
     {G : Type} [Group G] [Finite G] {L S : Subgroup G} {f : ℕ}
     (hsyl : IsSylowTwoOf (S ⊓ L) L) (hf : 2 ≤ f) (hL2 : IsL2Quot f (oTwoQuot ↥L)) :
     ¬ IsPGroup 2 ↥(borelOf L S) := by
@@ -271,7 +254,7 @@ private theorem not_isPGroup_borelOf_of_l2
     exact cartan_le_borel Q t
   have hodd : Odd (Nat.card ↥(cartan (Q : Subgroup (oTwoQuot ↥L)) t)) := by
     rw [hc.card_cartan, mul_one]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have h1 := card_eq_one_of_isPGroup_two_of_odd hcart2 hodd
   rw [hc.card_cartan, mul_one] at h1
   have h4 : 4 ≤ 2 ^ f := by
@@ -298,7 +281,7 @@ private theorem not_isPGroup_borelOf_of_sz
     exact cartan_le_borel Q t
   have hodd : Odd (Nat.card ↥(cartan (Q : Subgroup (oTwoQuot ↥L)) t)) := by
     rw [hc.card_cartan, mul_one]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   have h1 := card_eq_one_of_isPGroup_two_of_odd hcart2 hodd
   rw [hc.card_cartan, mul_one] at h1
   have h8 : 8 ≤ 2 ^ (2 * a + 1) := by

@@ -10,11 +10,6 @@ namespace CFSG.ComponentClassification.ExcSelector
 open CFSG Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.RestrictedStd
 
-theorem chevalleyExceptionalModel_of_lieModel_tag {Y : Type} [Group Y] {t : StatedLieTag}
-    {p f : ℕ} (ht : t ∈ chevalleyExceptionalTags) (h : LieModel Y t 0 p f) :
-    ChevalleyExceptionalModel Y t p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h ht
-
 theorem almostSimpleRestricted_exceptionalChevalley :
     RestrictedStd.AlmostSimpleRestricted RestrictedStd.ExceptionalChevalley := by
   intro A _ _ W _ _ _ hCW _ hP a ha L hLW _ hL hstd hsmall

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TE
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerCase
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,56 +12,6 @@ namespace OutInv
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
-
-theorem false_of_isSolvable {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
-    (hs : Group.IsSolvable Q) : False := by
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  have : Nontrivial Q := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    apply hab
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    rw [Subsingleton.elim x y]
-  exact Group.IsPerfect.not_isSolvable Q hs
-
-theorem eq_top_of_sup_center {X : Type*} [Group X] [Group.IsPerfect X] {M : Subgroup X}
-    (h : M ⊔ center X = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X), commutator_def,
-    Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨b, hb, d, hd, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  have e : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' b]
-      _ = a * b * (c * (d * c⁻¹)) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (c * (c⁻¹ * d)) * a⁻¹ * d⁻¹ * b⁻¹ := by
-          rw [(Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hc) d).symm]
-      _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [e, commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem ha hb) (M.inv_mem ha)) (M.inv_mem hb)
-
-theorem oddBarConj_eq_one_of_mem_kernel {G : Type*} [Group G] {L : Subgroup G}
-    {g : ↥(normalizer (L : Set G))} (hg : (g : G) ∈ coreActionKernel L) : oddBarConj L g = 1 := by
-  obtain ⟨-, hc⟩ := mem_coreActionKernel.mp hg
-  ext y
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [oddBarConj_apply_mk, MulAut.one_apply, QuotientGroup.eq]
-  have hj : (g : G) * y * (g : G)⁻¹ ∈ L := (mem_normalizer_iff.mp g.2 y).mp y.2
-  obtain ⟨o, ho, hoe⟩ := mem_map.mp (hc _ hj)
-  convert ho using 1
-  apply Subtype.ext
-  rw [subtype_apply] at hoe
-  rw [hoe]
-  simp only [coe_mul, coe_inv]
-  group
 
 variable {H : Type} [Group H] [Finite H] {h : Hyp52 H} (hKa : conjugate h.K h.a = h.K)
 
@@ -82,7 +33,7 @@ theorem rhoL_eq_one_iff (w : h.W) : rhoL hKa w = 1 ↔ (w : H) ∈ coreActionKer
   rw [e1]
   show oddBarConj h.K (inclusion (W_le_normalizer_K h hKa) w) = 1 ↔ _
   exact ⟨fun h1 => mem_coreActionKernel_of_oddBarConj_eq_one h1,
-    fun h1 => oddBarConj_eq_one_of_mem_kernel h1⟩
+    fun h1 => oddBarConj_eq_one_of_mem_coreActionKernel' h1⟩
 
 theorem rhoL_of_mem_K (k : h.K) :
     rhoL hKa ⟨k, K_le_W h k.2⟩ = MulAut.conj ((k : OddBar h.K) : LK h) := by
@@ -92,7 +43,7 @@ include hKa in
 theorem mem_center_of_mem_kernel {k : h.K} (hk : (k : H) ∈ coreActionKernel h.K) :
     (k : OddBar h.K) ∈ center (OddBar h.K) := by
   have h1 : actW h hKa ⟨k, K_le_W h k.2⟩ = 1 :=
-    oddBarConj_eq_one_of_mem_kernel (L := h.K)
+    oddBarConj_eq_one_of_mem_coreActionKernel' (L := h.K)
       (g := inclusion (W_le_normalizer_K h hKa) ⟨k, K_le_W h k.2⟩) hk
   rw [actW_of_mem_K] at h1
   set y : OddBar h.K := (k : OddBar h.K) with hy
@@ -112,7 +63,7 @@ theorem mem_center_of_mem_oddTwoCore {k : h.K}
   set Nb : Subgroup (OddBar h.K) := N.map (QuotientGroup.mk' (pPrimeCore 2 h.K)) with hNb
   have hNbn : Nb.Normal := hNn.map _ (QuotientGroup.mk'_surjective _)
   have hkN : (k : OddBar h.K) ∈ Nb := ⟨k, hk, rfl⟩
-  rcases LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple h.isQuasisimple_K Nb with
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy h.isQuasisimple_K Nb with
     hc | ht
   · exact hc hkN
   exfalso
@@ -122,7 +73,7 @@ theorem mem_center_of_mem_oddTwoCore {k : h.K}
       rw [ht]
       exact mem_top y
     obtain ⟨n, hn, rfl⟩ := hy
-    obtain ⟨e, he⟩ := B5a.exists_pow_mem_of_mem_oddTwoCore hn
+    obtain ⟨e, he⟩ := CatFactsSmall.A10.exists_pow_mem_of_mem_oddTwoCore hn
     refine ⟨e, ?_⟩
     rw [← map_pow]
     apply (QuotientGroup.eq_one_iff _).2
@@ -131,7 +82,7 @@ theorem mem_center_of_mem_oddTwoCore {k : h.K}
       exact he
     exact mem_pPrimeCore_of_mem_pPrimeCore_W this
   have := h2.isNilpotent
-  exact false_of_isSolvable h.isQuasisimple_K inferInstance
+  exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable h.isQuasisimple_K inferInstance
 
 theorem oddTwoCore_le_ker : oddTwoCore h.W ≤ (rhoL hKa).ker := by
   intro o ho
@@ -171,7 +122,7 @@ theorem mem_pPrimeCore_W_of_mem_pPrimeCore {k : h.K} (hk : k ∈ pPrimeCore 2 h.
   set M : Subgroup h.W := (pPrimeCore 2 h.K).map (inclusion (K_le_W h)) with hM
   have hMn : M.Normal := ⟨fun m hm w => by
     obtain ⟨o, ho, rfl⟩ := hm
-    have hw := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have hw := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 h.K) (hKN w.2)
     obtain ⟨o', ho', hoe⟩ := mem_map.1 ((mem_normalizer_iff.1 hw (o : H)).1 ⟨o, ho, rfl⟩)
     refine ⟨o', ho', Subtype.ext ?_⟩
@@ -198,7 +149,7 @@ theorem mem_oddTwoCore_of_mem_kernel {k : h.K} (hk : (k : H) ∈ coreActionKerne
       have e : (⟨(w : H) * k' * (w : H)⁻¹, mul_mem (mul_mem hwN hk'N) (inv_mem hwN)⟩ :
           ↥(normalizer (h.K : Set H))) = ⟨w, hwN⟩ * ⟨k', hk'N⟩ * (⟨w, hwN⟩)⁻¹ := rfl
       rw [e, map_mul, map_mul, map_inv,
-        oddBarConj_eq_one_of_mem_kernel (g := ⟨(k' : H), hk'N⟩) hk', mul_one,
+        oddBarConj_eq_one_of_mem_coreActionKernel' (g := ⟨(k' : H), hk'N⟩) hk', mul_one,
         mul_inv_cancel]
     have hgK : (w : H) * k' * (w : H)⁻¹ ∈ h.K := (mem_normalizer_iff.mp hwN k').mp k'.2
     refine ⟨⟨_, hgK⟩, ?_, ?_⟩
@@ -210,7 +161,7 @@ theorem mem_oddTwoCore_of_mem_kernel {k : h.K} (hk : (k : H) ∈ coreActionKerne
   rintro _ ⟨m, hm, rfl⟩
   rw [SetLike.mem_coe, mem_subgroupOf] at hm
   have hZ := mem_center_of_mem_kernel hKa hm
-  obtain ⟨e, he⟩ := (isPGroup_two_center_of_pPrimeCore_eq_bot
+  obtain ⟨e, he⟩ := (Sol78.center_isPGroup_two
     (pPrimeCore_quotient_pPrimeCore_eq_bot 2) : IsPGroup 2 (center (OddBar h.K))) ⟨_, hZ⟩
   have h1 : ((m ^ 2 ^ e : h.K) : OddBar h.K) = 1 := by
     have := congrArg Subtype.val he
@@ -288,7 +239,7 @@ theorem eq_one_of_rhoBar_eq_one {y : Wbar h.B} (hy : rhoBar hKa y = 1) (hy2 : y 
   have hxR : x ∈ (R : Subgroup X) := by
     have hsup : IsPGroup 2 ↥((R : Subgroup X) ⊔ zpowers x) :=
       IsPGroup.to_sup_of_normal_left' R.isPGroup hx2 (zpowers_le.2 hRn)
-    exact R.maximal_isPGroup.right hsup le_sup_left (mem_sup_right (mem_zpowers x))
+    exact R.maximal_isPGroup.right hsup le_sup_left (Subgroup.mem_sup_right (mem_zpowers x))
   rw [hR, mem_subgroupOf] at hxR
   have hB2 : IsPGroup 2 h.B := h.isPGroup_S.to_le (h.B_le.trans inf_le_left)
   have hBO : h.B.subgroupOf h.W ≤ oddTwoCore h.W := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KE6.E6LLayer
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcWeylWords
 public import CFSG.LieType.SeitzGeneration.ExcParabolicTw
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -107,24 +108,6 @@ section Layer
 variable {τ : Tag} [M27Ok τ] [E6Sub τ] {L : Type} [Field L] [IsAlgClosed L] {ℓ f : ℕ}
   [Fact ℓ.Prime] [CharP L ℓ]
 
-theorem ker_eq_center_of_surjective {P C : Type*} [Group P] [Group C] (ρ : P →* C)
-    (hρ : Function.Surjective ρ) (hkc : ∀ z ∈ ρ.ker, ∀ u : P, z * u = u * z)
-    (hC : Subgroup.center C = ⊥) : ρ.ker = Subgroup.center P := by
-  ext z
-  constructor
-  · intro hz
-    rw [Subgroup.mem_center_iff]
-    intro u
-    exact (hkc z hz u).symm
-  · intro hz
-    have h : ρ z ∈ Subgroup.center C := by
-      rw [Subgroup.mem_center_iff]
-      intro c
-      obtain ⟨u, rfl⟩ := hρ c
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz u]
-    rw [hC, Subgroup.mem_bot] at h
-    exact h
-
 theorem nonempty_layer_quotient_equiv_cat (hf : 1 ≤ f) {n : ModGL τ L}
     (hn : n ∈ monomialSubgroup τ L) {u : WeylGroup τ} (hu : u ∈ parabolicWeylGroup τ (e6Set τ))
     (hact : ∀ j ∈ e6Set τ, weylQuotientHom τ L ⟨n, hn⟩ • (Pi.single j 1 : Fin τ.rank → ℤ) =
@@ -177,7 +160,7 @@ theorem nonempty_layer_quotient_equiv_cat (hf : 1 ≤ f) {n : ModGL τ L}
     exact hρ₁c _ hz _
   have hZ : Subgroup.center (graphFixedRootGroup TwistTag.E6 (K2 L ℓ f) (theta2 L ℓ f)) = ⊥ :=
     center_graphFixedRootGroup_eq_bot (Finite.surjective_of_injective (theta2 L ℓ f).injective)
-  have hker := ker_eq_center_of_surjective ρ hρs hkc hZ
+  have hker := r9_ker_eq_center_of_surjective ρ hρs hkc hZ
   have e₂ : P ⧸ Subgroup.center P ≃* graphFixedRootGroup TwistTag.E6 (K2 L ℓ f) (theta2 L ℓ f) :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ρ hρs)
@@ -190,7 +173,7 @@ theorem nonempty_layer_quotient_equiv_cat (hf : 1 ≤ f) {n : ModGL τ L}
   obtain ⟨φ⟩ := Even.chevalleyBridgesAll.twistedE6 q hv (K2 L ℓ f) hK (theta2 L ℓ f) hσ
   have hperf := finite_fixed_root_group_perfect TwistTag.E6 (Fact.out : ℓ.Prime) hf (K2 L ℓ f)
     (card_K2_eq_pow_order hf) (theta2 L ℓ f) theta2_eq_pow
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   exact ⟨e₂.trans (ψ.symm.trans φ)⟩
 
 end Layer
@@ -205,15 +188,6 @@ theorem w0E6_check : ∀ k : Fin Tag.E6.rank,
     w0E6Word.foldr (reflect Tag.E8) (Pi.single (e6Idx (τ := Tag.E8) (rho6 k)) 1) =
       -Pi.single (e6Idx (τ := Tag.E8) k) 1 := by
   decide +kernel
-
-theorem wordW_smul_foldr_E8' (l : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    wordW Tag.E8 l • v = l.foldr (reflect Tag.E8) v := by
-  induction l with
-  | nil => simp [wordW]
-  | cons i l ih =>
-    have e : wordW Tag.E8 (i :: l) = simple Tag.E8 i * wordW Tag.E8 l := by
-      simp [wordW, List.prod_cons]
-    rw [e, mul_smul, ih, simple_smul, List.foldr_cons]
 
 theorem wordW_mem_parabolicWeylGroup {τ : Tag} {J : Set (Fin τ.rank)} :
     ∀ l : List (Fin τ.rank), (∀ i ∈ l, i ∈ J) → wordW τ l ∈ parabolicWeylGroup τ J
@@ -242,7 +216,7 @@ theorem act_rho_of_act_neg {L : Type} [Field L] {n : ModGL Tag.E8 L}
     rw [e6Nodes_eq_e6Set] at hi
     have hne : i ≠ e6Idx (τ := Tag.E8) k := fun h => hi (h ▸ e6Idx_mem_e6Set k)
     exact Pi.single_eq_of_ne hne 1
-  rw [hact _ hmem, mul_smul, wordW_smul_foldr_E8', rhoτ_e6Idx, w0E6_check k, neg_one_smul]
+  rw [hact _ hmem, mul_smul, SeitzExcOpenRest6.Aux.wordW_smul_foldr_E8, rhoτ_e6Idx, w0E6_check k, neg_one_smul]
 
 end W0
 

@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22NoV
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2205
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -73,8 +76,8 @@ theorem closure_23_le
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_thd
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_thd
+  · exact mem_closure_snd
 
 theorem closure_12_le
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) :
@@ -82,8 +85,8 @@ theorem closure_12_le
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_fst
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_fst
+  · exact mem_closure_snd
 
 theorem closure_13_le
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) :
@@ -92,7 +95,7 @@ theorem closure_13_le
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
   · exact h.mem_B_13
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_snd
 
 theorem isElemAbelian2_closure_13
     (h : Q3T8.Asc77.Hyp22Setting Ω K K' K₃ z u₁ u₂ u₃) :
@@ -152,9 +155,9 @@ theorem conj
       hK₃ := twinSet_conj hΩ.conjInvariant h.hK₃ g
       hK₃K := fun e => h.hK₃K (conjSub_injective g e)
       hK₃K' := fun e => h.hK₃K' (conjSub_injective g e)
-      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [T7B.orderOf_conj']; exact h.hu₁.2⟩
-      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [T7B.orderOf_conj']; exact h.hu₂.2⟩
-      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [T7B.orderOf_conj']; exact h.hu₃.2⟩
+      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₁.2⟩
+      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₂.2⟩
+      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h.hu₃.2⟩
       hB := ?_ }
   rw [hB]
   refine ⟨by rw [natCard_conjSub]; exact h.hB.1, fun x hx => ?_⟩
@@ -215,7 +218,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx.clique_relation
     have := pow_orderOf_eq_one u
     rwa [hu4] at this
   have huW : u ∈ W := huKW.2
-  have hzu : u * u = zP := sq_eq_involution_of_orderOf_four hzP huKW.1 hu4
+  have hzu : u * u = zP := Uniform.U4.mul_self_eq_of_orderOf_four hzP huKW.1 hu4
   have hu2 : u * u ≠ 1 := hzu ▸ hzP.ne_one
   have huW₀ : u ∈ c.UU rep (insert a (↑B : Set ↥(muGroup Ω W))) :=
     c.U4_le_UU_of_generates rep hrep hBΔ haΔ hdB hgen hconj hPΔ ⟨huKW.1, huW, hu_pow⟩
@@ -587,7 +590,7 @@ theorem eq_of_toBar_eq
       _ = x * (x * y) * y := by rw [hxy]
       _ = (x * x) * (y * y) := by group
       _ = 1 := by rw [hx2, hy2, mul_one]
-  have := eq_one_of_mem_odd_of_sq (CFSG.ComponentClassification.OddCore.odd_card _) hw hw2
+  have := eq_one_of_mul_self_of_odd (CFSG.ComponentClassification.OddCore.odd_card _) hw hw2
   have h1 : x⁻¹ * y = 1 := congrArg Subtype.val this
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   rw [hxi] at h1

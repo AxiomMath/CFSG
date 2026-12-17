@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79KFacts
 
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec4Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -117,19 +121,6 @@ private theorem B_orders {b : G} {J B : Subgroup G} {b₁ b₂ : G}
     exact Subgroup.inv_mem _ (Subgroup.npow_mem_zpowers _ 2)
 
 omit [Finite G] in
-private theorem exists_zpow_of_comm_A5 (hA5 : FF79KCentA5) {K : Subgroup G}
-    (e : K ≃* alternatingGroup (Fin 5)) {w k : G} (hw : w ∈ K) (hk : k ∈ K)
-    (ho : orderOf w = 3) (hc : k * w = w * k) : ∃ n : ℤ, k = w ^ n := by
-  have ho' : orderOf (e ⟨w, hw⟩) = 3 := by
-    rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact ho
-  have hc' : e ⟨k, hk⟩ * e ⟨w, hw⟩ = e ⟨w, hw⟩ * e ⟨k, hk⟩ := by
-    rw [← map_mul, ← map_mul]; congr 1; exact Subtype.ext hc
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hA5 _ _ ho' hc')
-  refine ⟨n, ?_⟩
-  have : (⟨k, hk⟩ : K) = (⟨w, hw⟩ : K) ^ n := e.injective (by rw [map_zpow]; exact hn.symm)
-  simpa using congrArg Subtype.val this
-
-omit [Finite G] in
 private theorem sq_of_comm_L3 (hL3 : FF79KCentL3) {L : Subgroup G}
     (e : L ≃* GL (Fin 3) (ZMod 2)) {s y : G} (hs : s ∈ L) (hy : y ∈ L)
     (hso : orderOf s = 2) (hc : y * s = s * y) : y ^ 2 = 1 ∨ y ^ 2 = s := by
@@ -144,10 +135,6 @@ private theorem sq_of_comm_L3 (hL3 : FF79KCentL3) {L : Subgroup G}
   · right
     have : (⟨y, hy⟩ : L) ^ 2 = ⟨s, hs⟩ := e.injective (by rw [map_pow, h])
     simpa using congrArg Subtype.val this
-
-private theorem a5_center :
-    ∀ g : alternatingGroup (Fin 5), (∀ h : alternatingGroup (Fin 5), h * g = g * h) → g = 1 := by
-  decide +kernel
 
 private structure A5L3Dec (x b w : G) (X K L : Subgroup G) : Prop where
   hXx : X ≤ Cen x
@@ -170,48 +157,6 @@ private theorem exists_dec {x b w : G} (hs : FF79CentA5L3 x b w) :
   exact ⟨X, K, L, ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩⟩
 
 omit [Finite G] in
-private theorem cen_comm {x g : G} (hg : g ∈ Cen x) : x * g = g * x :=
-  Subgroup.mem_centralizer_iff.mp hg x rfl
-
-omit [Finite G] in
-private theorem mem_cen_of {x g : G} (h : x * g = g * x) : g ∈ Cen x := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h' hh
-  rw [Set.mem_singleton_iff] at hh
-  subst hh
-  exact h
-
-omit [Finite G] in
-private theorem mem_of_pow_mem {a : G} {H : Subgroup G} {N m : ℕ} (hN : a ^ N = 1)
-    (hcop : Nat.Coprime m N) (h : a ^ m ∈ H) : a ∈ H := by
-  have hd : orderOf a ∣ N := orderOf_dvd_of_pow_eq_one hN
-  obtain ⟨s, hs⟩ := exists_pow_eq_self_of_coprime (hcop.coprime_dvd_right hd)
-  rw [← hs]
-  exact H.pow_mem h s
-
-omit [Finite G] in
-private theorem pow_eq_one_of_dvd {a : G} {n N : ℕ} (ha : a ^ n = 1) (h : n ∣ N) : a ^ N = 1 := by
-  obtain ⟨c, rfl⟩ := h
-  rw [pow_mul, ha, one_pow]
-
-omit [Finite G] in
-private theorem zpow_pow_eq_one {a : G} {n N : ℕ} (i : ℤ) (ha : a ^ n = 1) (h : n ∣ N) :
-    (a ^ i) ^ N = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_eq_one_of_dvd ha h,
-    one_zpow]
-
-omit [Finite G] in
-private theorem prod_pow_eq_one {x u k : G} {m : ℕ} (i : ℤ) (hx : x ^ 3 = 1) (hu : u ^ m = 1)
-    (hk : k ^ 3 = 1) (hxu : x * u = u * x) (hxk : x * k = k * x) (huk : u * k = k * u) :
-    (x ^ i * u * k) ^ (3 * m) = 1 := by
-  have h1 : Commute (x ^ i) u := (show Commute x u from hxu).zpow_left i
-  have h2 : Commute (x ^ i) k := (show Commute x k from hxk).zpow_left i
-  have h3 : Commute u k := huk
-  rw [(h2.mul_left h3 : Commute (x ^ i * u) k).mul_pow, h1.mul_pow,
-    zpow_pow_eq_one i hx (dvd_mul_right 3 m), one_mul,
-    pow_eq_one_of_dvd hu (dvd_mul_left m 3), pow_eq_one_of_dvd hk (dvd_mul_right 3 m), mul_one]
-
-omit [Finite G] in
 private theorem t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
     (d : A5L3Dec x b w X K L) (hx3 : orderOf x = 3) (hw3 : orderOf w = 3)
     (ht2 : orderOf t = 2) (htx : t * x = x * t) (htw : t * w = w * t) : t ∈ L := by
@@ -219,7 +164,7 @@ private theorem t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
   have hx3' : x ^ 3 = 1 := by simpa [hx3] using pow_orderOf_eq_one x
   have hw3' : w ^ 3 = 1 := by simpa [hw3] using pow_orderOf_eq_one w
   have ht2' : t ^ 2 = 1 := by simpa [ht2] using pow_orderOf_eq_one t
-  obtain ⟨i, u, hu, k, hk, l, hl, ht⟩ := d.hdec t (mem_cen_of htx.symm)
+  obtain ⟨i, u, hu, k, hk, l, hl, ht⟩ := d.hdec t (m42_mem_cen htx.symm)
   have hxu : x * u = u * x := cen_comm (d.hXx hu)
   have hxk : x * k = k * x := cen_comm (d.hKx hk)
   have hxl : x * l = l * x := cen_comm (d.hLx hl)
@@ -257,24 +202,13 @@ private theorem t_mem_L (hA5 : FF79KCentA5) {x b w t : G} {X K L : Subgroup G}
     rw [eq_inv_of_mul_eq_one_left hsq]; exact L.inv_mem (L.pow_mem hl 2)
   have hodd : Odd (3 * Nat.card X) := Odd.mul (by decide) d.hXodd
   have ha : x ^ i * u * k ∈ L :=
-    mem_of_pow_mem hN (Nat.coprime_two_left.2 hodd) hmem
+    z_mem_of_pow_mem hN (Nat.coprime_two_left.2 hodd) hmem
   exact L.mul_mem ha hl
-
-omit [Finite G] in
-private theorem Op_isPGroup (H : Subgroup G) : IsPGroup 2 (Op 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := H)).map H.subtype
 
 omit [Finite G] in
 private theorem Op_le_cen {t : G} {y : G} (hy : y ∈ Op 2 (Cen t)) : t * y = y * t := by
   obtain ⟨y', -, rfl⟩ := Subgroup.mem_map.mp hy
   exact cen_comm y'.2
-
-omit [Finite G] in
-private theorem Op_conj_mem {p : ℕ} {H : Subgroup G} {g z : G} (hg : g ∈ H)
-    (hz : z ∈ Op p H) : g * z * g⁻¹ ∈ Op p H := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (CFSG.pCore_normal (p := p) (G := H)).conj_mem z' hz' ⟨g, hg⟩
 
 omit [Finite G] in
 private theorem T_inf_K_trivial {T K : Subgroup G} (hT : IsPGroup 2 T)
@@ -312,7 +246,7 @@ private theorem beta_aux (hA5 : FF79KCentA5) (hL3 : FF79KCentL3) {x b w t b₁ b
   obtain ⟨eL⟩ := d.eL
   have hx3' : x ^ 3 = 1 := by simpa [hx3] using pow_orderOf_eq_one x
   have htL : t ∈ L := t_mem_L hA5 d hx3 hw3 ht2 htx htw
-  have hKcen : ∀ k' ∈ K, k' ∈ Cen t := fun k' hk' => mem_cen_of (d.hKL k' hk' t htL).symm
+  have hKcen : ∀ k' ∈ K, k' ∈ Cen t := fun k' hk' => m42_mem_cen (d.hKL k' hk' t htL).symm
   obtain ⟨hyT, hyx⟩ := hy
   obtain ⟨i, u, hu, k, hk, l, hl, hyeq⟩ := d.hdec y hyx
   obtain ⟨a, ha_def⟩ : ∃ a : G, a = x ^ i * u := ⟨_, rfl⟩
@@ -356,11 +290,11 @@ private theorem beta_aux (hA5 : FF79KCentA5) (hL3 : FF79KCentL3) {x b w t b₁ b
     rw [hcomp k' hk'] at hcT
     have hcK : k' * k * k'⁻¹ * k⁻¹ ∈ K :=
       K.mul_mem (K.mul_mem (K.mul_mem hk' hk) (K.inv_mem hk')) (K.inv_mem hk)
-    have := T_inf_K_trivial (Op_isPGroup (Cen t))
+    have := T_inf_K_trivial (FF84.S3.S36_op2_isPGroup (Cen t))
       (fun k'' hk'' z hz => Op_conj_mem (hKcen k'' hk'') hz) eK d.hwK hw3 _ ⟨hcT, hcK⟩
     rwa [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at this
   have hk1 : k = 1 := by
-    have := a5_center (eK ⟨k, hk⟩) (fun h => by
+    have := alternatingGroup_five_central_eq_one (eK ⟨k, hk⟩) (fun h => by
       obtain ⟨h', rfl⟩ := eK.surjective h
       rw [← map_mul, ← map_mul]
       congr 1
@@ -369,7 +303,7 @@ private theorem beta_aux (hA5 : FF79KCentA5) (hL3 : FF79KCentL3) {x b w t b₁ b
     simpa using congrArg Subtype.val h2
   subst hk1
   rw [mul_one] at hyeq'
-  obtain ⟨n, hn⟩ := Op_isPGroup (Cen t) ⟨y, hyT⟩
+  obtain ⟨n, hn⟩ := FF84.S3.S36_op2_isPGroup (Cen t) ⟨y, hyT⟩
   have hyn : y ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
   have hcomm : Commute a l := hal
   have hsq : a ^ (2 ^ n) * l ^ (2 ^ n) = 1 := by
@@ -377,7 +311,7 @@ private theorem beta_aux (hA5 : FF79KCentA5) (hL3 : FF79KCentL3) {x b w t b₁ b
   have hmem : a ^ (2 ^ n) ∈ L := by
     rw [eq_inv_of_mul_eq_one_left hsq]; exact L.inv_mem (L.pow_mem hl _)
   have haL : a ∈ L :=
-    mem_of_pow_mem ha1 (Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hodd)) hmem
+    z_mem_of_pow_mem ha1 (Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hodd)) hmem
   have hyL : y ∈ L := by rw [hyeq']; exact L.mul_mem haL hl
   have hyw : y * w = w * y := (d.hKL w d.hwK y hyL).symm
   have hyx' : y * x = x * y := (cen_comm hyx).symm
@@ -388,26 +322,9 @@ private theorem beta_aux (hA5 : FF79KCentA5) (hL3 : FF79KCentL3) {x b w t b₁ b
   · rw [h]; exact Subgroup.mem_zpowers t
 
 omit [Finite G] in
-private theorem gen_βγ {z b₁ b₂ : G} (h1 : Commute z (b₁ * b₂))
-    (h2 : Commute z (b₁ ^ 2 * b₂)) : z * b₁ = b₁ * z ∧ z * b₂ = b₂ * z := by
-  have e1 : b₁ = (b₁ ^ 2 * b₂) * (b₁ * b₂)⁻¹ := by group
-  have c1 : Commute z b₁ := by rw [e1]; exact h2.mul_right h1.inv_right
-  refine ⟨c1.eq, ?_⟩
-  have e2 : b₂ = b₁⁻¹ * (b₁ * b₂) := by group
-  have c2 : Commute z b₂ := by rw [e2]; exact c1.inv_right.mul_right h1
-  exact c2.eq
-
-omit [Finite G] in
 private theorem gen_γβ {z b₁ b₂ : G} (h1 : Commute z (b₁ ^ 2 * b₂))
     (h2 : Commute z (b₁ * b₂)) : z * b₁ = b₁ * z ∧ z * b₂ = b₂ * z :=
   gen_βγ h2 h1
-
-omit [Finite G] in
-private theorem t_comm_words {b₁ b₂ t : G} (h1 : t * b₁ = b₁ * t) (h2 : t * b₂ = b₂ * t) :
-    t * (b₁ * b₂) = (b₁ * b₂) * t ∧ t * (b₁ ^ 2 * b₂) = (b₁ ^ 2 * b₂) * t := by
-  have c1 : Commute t b₁ := h1
-  have c2 : Commute t b₂ := h2
-  exact ⟨(c1.mul_right c2).eq, (((c1.pow_right 2)).mul_right c2).eq⟩
 
 theorem ff79_4_4Beta_of (hstr : FF79_4_3Str) (hA5 : FF79KCentA5) (hL3 : FF79KCentL3) :
     FF79_4_4Beta := by
@@ -426,16 +343,6 @@ theorem ff79_4_4Beta_of (hstr : FF79_4_3Str) (hA5 : FF79KCentA5) (hL3 : FF79KCen
     FF79Sec4 b J B b₁ b₂ → ∀ K : Subgroup G, K ≤ Cen b →
       Nonempty (K ≃* alternatingGroup (Fin 5)) → K ≤ J
 
-private theorem a5_order5 : ∃ g : alternatingGroup (Fin 5), orderOf g = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hs : Equiv.Perm.sign (finRotate 5) = 1 := by decide +kernel
-  have h5 : (finRotate 5) ^ 5 = 1 := by decide +kernel
-  have h1 : (finRotate 5 : Equiv.Perm (Fin 5)) ≠ 1 := by decide +kernel
-  refine ⟨⟨finRotate 5, Equiv.Perm.mem_alternatingGroup.2 hs⟩, orderOf_eq_prime ?_ ?_⟩
-  · exact Subtype.ext (by simpa using h5)
-  · intro h
-    exact h1 (by simpa using congrArg Subtype.val h)
-
 omit [Finite G] in
 private theorem conj_mem_J {b t : G} {J : Subgroup G} (hstd : FFStandardJ b J) {b₁ : G}
     (hb₁J : b₁ ∈ J) (hb₁o : orderOf b₁ = 3) (htt : t * t = 1) (htb : t * b * t⁻¹ = b⁻¹) :
@@ -451,7 +358,7 @@ private theorem conj_mem_J {b t : G} {J : Subgroup G} (hstd : FFStandardJ b J) {
     have h : Commute c b⁻¹ := (show Commute b c from cen_comm hc).symm.inv_right
     have h2 := h.map (MulAut.conj t)
     simp only [MulAut.conj_apply, hti, hb2] at h2
-    exact mem_cen_of h2.symm.eq
+    exact m42_mem_cen h2.symm.eq
   have hconj : ∀ c d : G, t * (c * d) * t = (t * c * t) * (t * d * t) := by
     intro c d
     calc t * (c * d) * t = t * c * (t * t) * d * t := by rw [htt]; simp only [mul_one, mul_assoc]
@@ -497,9 +404,9 @@ theorem ff79_4_4J_of (hstr : FF79_4_3Str) (hA5 : FF79KCentA5) (hAut : FF79KAutL5
   obtain ⟨eK⟩ := d.eK
   have htL := t_mem_L hA5 d hβo hγo ht2 htβ htγ
   have hKt : ∀ k ∈ K, t * k = k * t := fun k hk => (d.hKL k hk t htL).symm
-  have hKb : K ≤ Cen b := fun k hk => mem_cen_of (d.hKL k hk b d.hbL).symm
+  have hKb : K ≤ Cen b := fun k hk => m42_mem_cen (d.hKL k hk b d.hbL).symm
   have hKJ' : K ≤ J := hKJ G b J B b₁ b₂ h4 K hKb ⟨eK⟩
-  obtain ⟨g5, hg5⟩ := a5_order5
+  obtain ⟨g5, hg5⟩ := exists_orderOf_five_alternatingGroup_five
   have hρK : ((eK.symm g5 : K) : G) ∈ K := (eK.symm g5).2
   set ρ : G := ((eK.symm g5 : K) : G) with hρdef
   have hρo : orderOf ρ = 5 := by
@@ -563,7 +470,7 @@ theorem ff79_4_4J_of (hstr : FF79_4_3Str) (hA5 : FF79KCentA5) (hAut : FF79KAutL5
   have h1 : φ (e ⟨j, hj⟩) = e ⟨j, hj⟩ := by rw [hφ1, MulAut.one_apply]
   rw [hφ] at h1
   have h2 : t * j * t = j := congrArg Subtype.val (e.injective h1)
-  apply mem_cen_of
+  apply m42_mem_cen
   calc t * j = t * j * t * t := by rw [mul_assoc _ t t, htt, mul_one]
     _ = j * t := by rw [h2]
 

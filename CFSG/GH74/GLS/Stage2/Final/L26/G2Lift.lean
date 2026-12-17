@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.GLevel
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,13 +32,6 @@ theorem O2Of_normal [Finite A] (A' : Subgroup A) [hA' : A'.Normal] : (O2Of A').N
       (p := 2) Nat.prime_two
   exact ConjAct.normal_of_characteristic_of_normal (K := oResidual 2 ↥A')
 
-omit [Group B] in
-theorem mem_O2Of_of_odd {A' : Subgroup A} {n : A} (hn : n ∈ A') (ho : Nat.Coprime (orderOf n) 2) :
-    n ∈ O2Of A' :=
-  ⟨⟨n, hn⟩, Subgroup.subset_closure (by
-    change Nat.Coprime (orderOf (⟨n, hn⟩ : ↥A')) 2
-    rwa [Subgroup.orderOf_mk]), rfl⟩
-
 end O2
 
 section WBar
@@ -55,7 +49,7 @@ omit [Finite G] in
 theorem WBar_normal (z : G) : (WBar z).Normal := by
   rw [WBar_eq_map_O22Res]
   have := O22Res_normal (X := ↥(Cen z))
-  exact Subgroup.Normal.map this (toBar z) (toBar_surjective z)
+  exact Subgroup.Normal.map this (toBar z) (Stage1.Thm6.Prod.toBar_surj z)
 
 theorem WBar_two_pow (z : G) : ∀ w ∈ WBar z, ∃ a : ℕ, w ^ (2 ^ a) = 1 := by
   rw [WBar_eq_map_O22Res]
@@ -96,10 +90,10 @@ theorem lemma26_of_bar (hctx : Stage2Ctx G z k S) {t : G} (htS : t ∈ S) (htc :
     rfl
   have hLz := pLayer_le_commutator_of_bar (⟨t, htC⟩ : ↥(Cen z)) hE
   have hLG : pLayerOf 2 (Cen z) ≤ ⁅Cen z, Subgroup.zpowers t⁆ := by
-    rw [pLayerOf_eq_map, ← hmapG]
+    rw [P34.pLayerOf_eq_map_P34, ← hmapG]
     exact Subgroup.map_mono hLz
   have hperf : Group.IsPerfect ↥(pLayerOf 2 (Cen z)) := by
-    rw [pLayerOf_eq_map]
+    rw [P34.pLayerOf_eq_map_P34]
     have : Group.IsPerfect ↥(pLayer ↥(Cen z) 2) :=
       Subgroup.isPerfect_iff.mpr (CFSG.ComponentClassification.UnbalancedCorr.pLayer_two_isPerfect _)
     exact Group.IsPerfect.map _
@@ -111,11 +105,11 @@ theorem lemma26_of_bar (hctx : Stage2Ctx G z k S) {t : G} (htS : t ∈ S) (htc :
         K' = ⁅(⊤ : Subgroup ↥(Cen z)), Subgroup.zpowers (⟨t, htC⟩ : ↥(Cen z))⁆ := ⟨_, rfl⟩
     have hK'n : K'.Normal := by
       rw [hK']
-      exact commutator_top_normal _
+      exact normal_commutator_top _
     have hmapB : K'.map (toBar z) =
         ⁅(⊤ : Subgroup (CentralizerBar z)), Subgroup.zpowers (toBar z ⟨t, htC⟩)⁆ := by
       rw [hK', Subgroup.map_commutator, Subgroup.map_top,
-        MonoidHom.range_eq_top_of_surjective _ (toBar_surjective z), MonoidHom.map_zpowers]
+        MonoidHom.range_eq_top_of_surjective _ (Stage1.Thm6.Prod.toBar_surj z), MonoidHom.map_zpowers]
     have hmapG' : K'.map (Cen z).subtype = ⁅Cen z, Subgroup.zpowers t⁆ := by rw [hK']; exact hmapG
     have h1 : toBar z ⟨x, hxC⟩ ∈ (O2Of K').map (toBar z) := by
       rw [← O2Of_map, hmapB]

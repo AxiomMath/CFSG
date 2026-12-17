@@ -91,7 +91,7 @@ theorem hexDumpBytes_ofList (cs : List Char) :
     hexDumpBytes (String.ofList cs) = hexDumpChars cs := by
   rw [hexDumpBytes_eq_fast]
   simp only [hexDumpBytesFast, hexDumpChars, String.toUTF8_eq_toByteArray,
-    String.toByteArray_ofList, List.utf8Encode, List.data_toByteArray,
+    String.toByteArray_ofList, List.utf8Encode, 
     List.toList_toArray, List.foldl_flatMap]
 
 @[expose] def hexDigit (n : Nat) : Char :=

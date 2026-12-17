@@ -1,11 +1,13 @@
 module
 
-public import Certificates.Certificate441692
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.OrbitRowSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TwoFourAbstract
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TwoFourCheck
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableIZ1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.InvClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.HN1408.TableIGlue
+import Certificates.Kernel.HN1408.TfGlue
 
 public section
 
@@ -51,7 +53,7 @@ theorem orbGenOK_spec {cap m : ℕ} {kg : List (List ℕ)} {x : Table} {xg : Equ
     exact hc'
   have hSnodup : (S.1.toList.map (tablePerm 1408)).Nodup :=
     nodup_of_hkeysDistinct (forall₂_tablePerm hSrep) hdist
-  have hle := length_le_card_of_nodup hSnodup fun x hx => by
+  have hle := card_ge_of_nodup hSnodup fun x hx => by
     obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hSrep hx
     exact hSmem k hk
   rwa [List.length_map, Array.length_toList, hsize] at hle
@@ -74,7 +76,7 @@ theorem tfComm_le_derivedOf (h : twoFourOK = true) :
     (rep_elemW_of_gensOK hgens hv) (rep_elemW_of_gensOK hgens hs'') hc
   show elemW (specWord classz₁.centGens s') ∈ _
   rw [← hcomm']
-  exact commutator_mem_derivedOf (elemW_specWord_mem classz₁.centGens u)
+  exact Section4.XModel.mem_derivedOf_comm (elemW_specWord_mem classz₁.centGens u)
     (elemW_specWord_mem classz₁.centGens v)
 
 theorem tf_irreducible (h : twoFourOK = true)
@@ -98,7 +100,7 @@ theorem tf_irreducible (h : twoFourOK = true)
   have hb := Array.all_eq_true'.1 hall _ (getElem!_mem_array hk)
   rw [Bool.or_eq_true] at hb
   rcases hb with hid | horb
-  · exact absurd ((tblEq_iff_eq hrep (Rep.idT (by norm_num))).1 hid) hs1
+  · exact absurd ((KS.Tbl.tblEq_iff_eq hrep (Rep.idT (by norm_num))).1 hid) hs1
   · have hle := orbGenOK_spec hgens hcg hcginv hrep horb S hs hSinv
     exact Subgroup.eq_of_le_of_card_ge hSN (by rw [hNcard]; exact hle)
 
@@ -109,8 +111,8 @@ set_option linter.unusedSectionVars false
 
 theorem twoFourData_model (hP : Nat.card ↥P1408 = 177408000) :
     TwoFourData (P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408)))) := by
-  have h4 : twoFourOK = true := Certificates.certificate441692
-  have h3 := tableI3OK_true
+  have h4 : twoFourOK = true := KD.HN1408.twoFourOK_true
+  have h3 := KD.HN1408.tI3
   simp only [tableI3OK, Bool.and_eq_true, Bool.not_eq_true'] at h3
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hblk, himg⟩, hS⟩, hcomm⟩, hN⟩, htriv⟩, hmem⟩, hsq⟩, hnA⟩, hnZ⟩, hnAZ⟩ := h3
   obtain ⟨-, -, -, ⟨-, hcard, hcl⟩⟩ := invClasses_classSpec hP

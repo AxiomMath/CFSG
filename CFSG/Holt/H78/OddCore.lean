@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.H78.Count
 import CFSG.Holt.H78.Prelim
 import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem eq_of_commute_mul
     (h : Commute t (a * b)) : a = b := by
   have ha2 := mul_self_eq_one_of_mem_longInv ha
   have hb2 := mul_self_eq_one_of_mem_longInv hb
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by simpa using conj_pow_mul_eq_inv ha2 hb2 1
+  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by simpa using conj_pow_mul_left ha2 hb2 1
   have hinv : (t * a) * (a * b) * (t * a)⁻¹ = (a * b)⁻¹ := by
     calc (t * a) * (a * b) * (t * a)⁻¹ = t * (a * (a * b) * a⁻¹) * t⁻¹ := by group
       _ = (a * b)⁻¹ := by rw [h1, h.inv_right.eq, mul_inv_cancel_right]
@@ -89,7 +90,7 @@ theorem odd_orderOf_mul_of_eq_of_commute
   have hzinv : ((t * u) ^ k)⁻¹ = (t * u) ^ k :=
     inv_eq_of_mul_eq_one_right (by rw [← pow_add, ← hk, pow_orderOf_eq_one])
   have hcomm : Commute t (t * (t * u) ^ k) := by
-    have h := conj_pow_mul_eq_inv ht2 hu2 k
+    have h := conj_pow_mul_left ht2 hu2 k
     rw [hzinv, inv_eq_self_of_mem_longInv ht] at h
     show t * (t * (t * u) ^ k) = t * (t * u) ^ k * t
     rw [h, ← mul_assoc, ht2, one_mul]

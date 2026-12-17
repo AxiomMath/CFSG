@@ -12,21 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 namespace Setup
 
-private lemma ker_conj_eq_center (Q : Type*) [Group Q] :
-    (MulAut.conj : Q →* MulAut Q).ker = Subgroup.center Q := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have hg : MulAut.conj x g = (1 : MulAut Q) g := by rw [h]
-    rw [MulAut.conj_apply, MulAut.one_apply] at hg
-    exact (mul_inv_eq_iff_eq_mul.mp hg).symm
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
-
 private lemma eq_of_isSylowIn_of_le {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {P Q V : Subgroup G} (hP : IsSylowIn p V P) (hPQ : P ≤ Q) (hQV : Q ≤ V)
     (hQ : IsPGroup p Q) : Q = P := by
@@ -116,7 +101,7 @@ theorem exists_frame_lift (hF : G23Facts) {G : Type} [Group G] [Finite G] {L : S
   let Inn : Subgroup (MulAut Q) := innerAut Q
   have hperf : Group.IsPerfect ↥L := hqs.1
   have hcenterQ : center Q = ⊥ := Group.IsPerfect.center_quotient_center_eq_bot ↥L
-  have hkerConj : (MulAut.conj : Q →* MulAut Q).ker = center Q := ker_conj_eq_center Q
+  have hkerConj : (MulAut.conj : Q →* MulAut Q).ker = center Q := conj_ker_eq_center Q
   have hconj_inj : Function.Injective (MulAut.conj : Q →* MulAut Q) :=
     (MonoidHom.ker_eq_bot_iff _).mp (by rw [hkerConj, hcenterQ])
   have hInndef : Inn = innerAut Q := rfl

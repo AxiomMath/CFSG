@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.M12AscTrans
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,38 +15,6 @@ open CFSG Subgroup
 open scoped commutatorElement
 
 namespace SD46
-
-theorem index_ne_two_of_perfect {J : Type*} [Group J] [Group.IsPerfect J] (N : Subgroup J) :
-    N.index ≠ 2 := by
-  intro hN
-  have h : commutator J ≤ N := by
-    rw [_root_.commutator_def, commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def, mul_mem_iff_of_index_two hN, mul_mem_iff_of_index_two hN,
-      mul_mem_iff_of_index_two hN, inv_mem_iff, inv_mem_iff]
-    tauto
-  rw [Group.IsPerfect.commutator_eq_top, top_le_iff] at h
-  rw [h, index_top] at hN
-  exact absurd hN (by norm_num)
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {g x : G}
-    (hg : orderOf g = 2) (hx : x ∈ zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hg]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem eq_one_of_mem_of_odd {G : Type*} [Group G] {N : Subgroup G} (hN : Odd (Nat.card ↥N))
-    {g : G} (hg : g ∈ N) (hg2 : g ^ 2 = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg2
-  have h2 : orderOf g ∣ Nat.card ↥N := by
-    rw [← Subgroup.orderOf_mk g hg]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime 2 (Nat.card ↥N) := Nat.coprime_two_left.mpr hN
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
 
 variable {C : Type*} [Group C] [Finite C]
 
@@ -76,7 +47,7 @@ theorem eq_of_orderOf_eq_two_of_perfect {β : C} (hβ : β ∈ center C) (hβ2 :
       rw [← map_mul, ← map_mul]
       exact congrArg e (Subtype.ext (mem_center_iff.mp hβ y'))
     rw [CFSG.Semidihedral.center_eq_zpowers n hn] at hc
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements
       (CFSG.Semidihedral.orderOf_z n (by omega)) hc with h | h
     · exfalso
       have h1 : (⟨β, hβR⟩ : ↥(R : Subgroup C)) = 1 := e.injective (h.trans (map_one e).symm)
@@ -124,7 +95,7 @@ theorem eq_of_orderOf_eq_two_of_perfect {β : C} (hβ : β ∈ center C) (hβ2 :
       apply hne
       have h3 : x = (a : C) * ((a : C)⁻¹ * x * a) * (a : C)⁻¹ := by group
       rw [h3, h2, mem_center_iff.mp hβ (a : C), mul_inv_cancel_right])
-  exact index_ne_two_of_perfect X₀ hX₀i
+  exact no_index_two_of_perfect X₀ hX₀i
 
 theorem mem_of_perfect {β : C} (hβ : β ∈ center C) (hβ2 : orderOf β = 2)
     (hSD : ∀ R : Sylow 2 C, ∃ n, 4 ≤ n ∧

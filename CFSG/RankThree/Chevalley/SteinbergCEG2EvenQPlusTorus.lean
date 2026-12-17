@@ -2,6 +2,12 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusCentralizers
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenSplitCentralizers
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -127,14 +133,14 @@ theorem isSimpleGroup_of_rootSL2_comap_eq [CharP K 2] (hK4 : 4 ≤ Nat.card K)
     ((((MonoidHom.ofInjective hSLinj).trans (Subgroup.equivMapOfInjective _ _ hPinj)).trans
       (MulEquiv.subgroupCongr hRP.symm)).trans
         (Subgroup.equivMapOfInjective _ _ hinj)).trans (MulEquiv.subgroupCongr hmap)
-  have h4 := exists_finset_card_four hK4
+  have h4 := exists_finset_card_four_of_le hK4
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl (Or.inr h4)
   have : IsSimpleGroup (SL2 K) :=
     (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm.isSimpleGroup
   have : Group.IsPerfect (SL2 K) := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
   refine ⟨e.symm.isSimpleGroup, Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective,
-    e (uSL 1), e (vSL 1), fun h => uSL_mul_vSL_ne (K := K) ?_⟩
+    e (uSL 1), e (vSL 1), fun h => HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) ?_⟩
   rw [← map_mul, ← map_mul] at h
   exact e.injective h
 
@@ -176,7 +182,7 @@ theorem qplus_prime_element_centralizer_of_charTwo [CharP K 2] {p : ℕ} (hp : p
     ring
   have hq4 : 4 ≤ Nat.card K := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   have hΓ := conjEntrywiseImage_eq_fixed σ hσ hg hzdef
   have hΓC : conjEntrywiseImage K g ≤ adjointGroup .G2 K₂ := by
@@ -247,7 +253,7 @@ theorem qplus_prime_element_centralizer_of_charTwo [CharP K 2] {p : ℕ} (hp : p
       (hRperf.symm.le.trans (Subgroup.commutator_mono hRD hRD)), hcentD, hZH⟩
     · rw [← hMcomm]
       exact Subgroup.commutator_mono hDle hDle
-    · exact (commutator_self_le D).trans inf_le_left
+    · exact (Subgroup.commutator_le_self D).trans inf_le_left
 
 end EvenG2
 
@@ -321,7 +327,7 @@ theorem even_G2_qplus_torus_and_fixed_root_centralizers (K : Type) [Field K] [Fi
     ring
   have hq4 : 4 ≤ Nat.card K := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   obtain ⟨hinv, ω, hσω⟩ := exists_frobenius_eq_add_one hdeg σ hσ
   have hPn := evenQuadraticP_mul_nSL σ hσω
@@ -362,7 +368,7 @@ theorem even_G2_qplus_torus_and_fixed_root_centralizers (K : Type) [Field K] [Fi
   have hTodd : Odd (Nat.card (torusGroup .G2 K₂ ⊓ conjEntrywiseImage K g :
       Subgroup (ModGL .G2 K₂))) := by
     rw [hcardT]
-    exact (even_card_of_charTwo (K := K)).add_one.pow
+    exact (involCard_even (K := K)).add_one.pow
   refine ⟨g, z, hg, hzC, hzdef, ⟨hzN, hw⟩, hΓ,
     twistedEntrywise_twistedEntrywise (σ := (σ : K₂ →+* K₂)) hinv hzdef, ?_, hTodd,
     exists_sylow_le_of_not_dvd_index hidx, ?_, fun α hα => ?_, fun x hx => ?_,

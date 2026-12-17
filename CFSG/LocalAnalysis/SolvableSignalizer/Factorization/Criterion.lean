@@ -111,7 +111,7 @@ private theorem map_iSup_conjugate (f : MulAut G) (H Z : Subgroup G)
     (⨆ g : H, conjugate Z (g : G)).map f.toMonoidHom =
       ⨆ g : H, conjugate Z (g : G) := by
   rw [Subgroup.map_iSup]
-  simp only [map_conjugate, hZ]
+  simp only [Quasithin.H13.NQRigid.map_conjugate_hom, hZ]
   have hHsymm : H.map f.symm.toMonoidHom = H := by
     rw [← congrArg (Subgroup.map f.symm.toMonoidHom) hH, Subgroup.map_map]
     convert Subgroup.map_id H

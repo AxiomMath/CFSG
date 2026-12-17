@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Concat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.GroupLemmas
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -29,7 +31,7 @@ theorem isCompIn_top_top (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b 
 
 theorem layerIn_top_eq_top (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b * a) :
     layerIn (⊤ : Subgroup G) = ⊤ :=
-  le_antisymm le_top (Junction.le_layerIn_of_isCompIn (isCompIn_top_top hG hna))
+  le_antisymm le_top (ThmU.IsCompIn.le_layerIn (isCompIn_top_top hG hna))
 
 theorem conjClosure_top_eq_top (hG : IsSimpleGroup G) {X : Subgroup G} (hX : X ≠ ⊥) :
     conjClosure X ⊤ = ⊤ := by
@@ -51,14 +53,14 @@ theorem tLinks_top (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b * a) {
     rw [Subgroup.coe_bot, Subgroup.centralizer_eq_top_iff_subset]
     simp
   have hKc : IsCompIn X (centralizer (((⊥ : Subgroup G) ⊔ zpowers z : Subgroup G) : Set G)) := by
-    rw [bot_sup_eq, centralizer_zpowers_eq]
+    rw [bot_sup_eq, centralizer_zpowers']
     exact hX
   have hu : z ∈ normalizer ((⊥ : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
     simp [Subgroup.mem_bot]
   have hu2 : z ^ 2 ∈ (⊥ : Subgroup G) := by
-    rw [pow_two, Zassenhaus.mul_self_eq_one_of_orderOf_eq_two hz]
+    rw [pow_two, mul_self_eq_one_of_orderOf_eq_two hz]
     exact one_mem _
   have hM : IsCompIn (⊤ : Subgroup G) (centralizer ((⊥ : Subgroup G) : Set G)) := by
     rw [hcen]

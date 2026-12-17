@@ -74,7 +74,7 @@ private theorem pRank_three_overgroup_of_mulEquiv {X Z : Type} [Group X] [Finite
   have hS' : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
     have := (Setup.Layer.isSylowTwoOf_map_mulEquiv e (X := S) (Y := ⊤)).2 hS
     simpa [Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] using this
-  obtain ⟨g, hg⟩ := L246C127.exists_conj_of_isSylowTwoOf' hS' hT₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS' hT₀
   have hinj : Function.Injective ((MulAut.conj g).toMonoidHom.comp e.toMonoidHom) :=
     (MulAut.conj g).injective.comp e.injective
   have hT : T₀ ≤ (Y.map e.toMonoidHom).map (MulAut.conj g).toMonoidHom := by

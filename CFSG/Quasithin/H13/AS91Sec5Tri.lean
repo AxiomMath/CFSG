@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec5TwoC
 public import CFSG.Quasithin.H13.AS91Sec8Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -75,7 +77,7 @@ theorem conjE_smul_line {g₀ : G} {n : G ⧸ c.G2} (hn : CInc c.G1 c.G2 (g₀ �
   have hn' : CInc c.G1 c.G2 c.x0 (g₀⁻¹ • n) := by
     have := (cInc_smul c.G1 c.G2 g₀⁻¹ _ _).mpr hn
     rwa [inv_smul_smul] at this
-  have hf' : g₀⁻¹ * f * g₀ ∈ c.E := (mem_conjSub_iff c.E g₀ f).mp hf
+  have hf' : g₀⁻¹ * f * g₀ ∈ c.E := (gamma_le_of_le_lift_aux_mem_map_conj c.E g₀ f).mp hf
   have h1 := c.E_smul_line hn' hf'
   rw [mul_smul, mul_smul, smul_inv_smul] at h1
   exact smul_left_cancel g₀⁻¹ h1
@@ -118,7 +120,7 @@ theorem smul_line_eq_of_fix (hLU : ∀ y ∈ c.ptsL, y ≠ c.x0 → c.G1 ⊓ sta
   have h2 := hLU _ hd₀ hd₀x hn
   have h3 : (w⁻¹ * u * w) • c.l0 = c.l0 := by
     have : (w⁻¹ * u * w) ∈ stabilizer G c.l0 := by
-      rw [show stabilizer G c.l0 = c.G2 from stabilizer_mk_one c.G2]
+      rw [show stabilizer G c.l0 = c.G2 from MulAction.stabilizer_quotient c.G2]
       exact h2
     exact mem_stabilizer_iff.mp this
   calc u • k = (w * (w⁻¹ * u * w)) • c.l0 := by
@@ -190,7 +192,7 @@ theorem R_eq_mul (h2c : ∀ y ∈ c.ptsL, y ≠ c.x0 → ∀ g ∈ c.G2, g • c
 
 theorem conjE_smul_pt {g₀ : G} {f : G} (hf : f ∈ c.E.map (MulAut.conj g₀).toMonoidHom) :
     f • (g₀ • c.x0) = g₀ • c.x0 := by
-  have hf' : g₀⁻¹ * f * g₀ ∈ c.E := (mem_conjSub_iff c.E g₀ f).mp hf
+  have hf' : g₀⁻¹ * f * g₀ ∈ c.E := (gamma_le_of_le_lift_aux_mem_map_conj c.E g₀ f).mp hf
   have hx : (g₀⁻¹ * f * g₀) • c.x0 = c.x0 := by
     have : (g₀⁻¹ * f * g₀) ∈ stabilizer G c.x0 := by rw [c.stab_x0]; exact c.E_le_G1 hf'
     exact mem_stabilizer_iff.mp this

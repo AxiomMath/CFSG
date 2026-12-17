@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertG23
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.Main
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S3.RowFacts
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.AEmpty
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders_2
 
 public section
 
@@ -72,7 +74,7 @@ theorem omegaGen_q8Fam_eq_top {N : Subgroup Y} [N.Normal] (hs : IsSimpleGroup �
   · exfalso
     have h1 := le_centralizer_of_inf_eq_bot h
     rw [hC] at h1
-    have hT8 := card_eq_eight hT
+    have hT8 := lc_card_eq_eight hT
     have hTb : T = ⊥ := le_bot_iff.mp (hTH.trans h1)
     rw [hTb, Subgroup.card_bot] at hT8
     norm_num at hT8

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapB
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem mem_centralizerSection_of_swap (h : Sec5Data X n z Z S) {s : X} (hs2 : s
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
   have hcenmap : (centralizer ({trc} : Set ↥Cs)).map Cs.subtype =
       Cs ⊓ centralizer ({u} : Set X) := by
-    rw [centralizer_singleton_subgroup huC, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huC, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hΔXpc : IsPCompIn 2 (Cs ⊓ centralizer ({u} : Set X)) ΔX := by
     refine ⟨le_inf hΔXs hΔXu, ?_⟩
     have h1 := (isPComponent_subgroupOf_map_iff 2 Cs.subtype Cs.subtype_injective hΔC).2 hΔpc
@@ -83,7 +84,7 @@ theorem mem_centralizerSection_of_swap (h : Sec5Data X n z Z S) {s : X} (hs2 : s
   set OO : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({u} : Set X))) with hOO
   set W₂ : Subgroup X := Z ⊓ centralizer ({u} : Set X) with hW₂
   have hCn : centralizer ({u} : Set X) ≤ normalizer (OO : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hOOodd : Odd (Nat.card OO) := odd_card_oddCoreOf _
   have hW₂p : IsPGroup 2 ↥W₂ := h.isPGroup_Z.to_le inf_le_left
   set OOc : Subgroup ↥Cs := OO.comap Cs.subtype with hOOc

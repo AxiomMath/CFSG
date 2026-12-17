@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Psu
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.LocalAnalysis.SectionRank.QTK.EvenLinear
 public import CFSG.Blueprint.MultiplierDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -105,13 +106,13 @@ theorem census1916SurvPSU_holds :
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card (f := f * 2) (by
     rw [hK, pow_mul])
   have : Group.IsPerfect Y := hR.quasisimple.1
-  have hodd := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   rcases Nat.even_or_odd n with hev | hod
   · have hn6 : 6 ≤ n := by
       obtain ⟨m, hm2⟩ := hev
       omega
     obtain ⟨r, hr, hr2, hrd⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf1
+      StandardType.ggK1Dl_odd_prime_dvd hf1
     exfalso
     exact false_of_even_unitary hK hn6 hev hR.quasisimple.1 hodd e hr hr2 hrd
       (hR.pRank_odd r hr hr2)
@@ -127,7 +128,7 @@ theorem census1916SurvPSU_holds :
       have ha6 : 6 ≤ a := by omega
       have hae : Even a := ⟨k, by omega⟩
       obtain ⟨r, hr, hr2, hrd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf1
+        StandardType.ggK1Dl_odd_prime_dvd hf1
       exfalso
       exact false_of_odd_unitary hK ha6 hae hodd e hr hr2 hrd (hR.pRank_odd r hr hr2)
 

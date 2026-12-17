@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.BNMatrices
 public import CFSG.CharacterTheory.PSL2Table.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,13 +43,13 @@ theorem unip_mul_mul_unip (A : SL(2, F)) (hc : (A : Matrix (Fin 2) (Fin 2) F) 1 
     unip (-((A : Matrix (Fin 2) (Fin 2) F) 0 0 / (A : Matrix (Fin 2) (Fin 2) F) 1 0)) * A *
       unip (-((A : Matrix (Fin 2) (Fin 2) F) 1 1 / (A : Matrix (Fin 2) (Fin 2) F) 1 0)) =
         wc ((A : Matrix (Fin 2) (Fin 2) F) 1 0) hc := by
-  have hdet := det_entries A
-  apply SL_ext <;> simp [mul_apply_SL] <;> field_simp <;>
+  have hdet := det_two A
+  apply SL_ext_entries <;> simp [sl_mul_apply] <;> field_simp <;>
     first | ring1 | linear_combination (-1 : F) * hdet
 
 theorem wc_conj_unip (c : F) (hc : c ≠ 0) (t : F) :
     wc c hc * unip t * (wc c hc)⁻¹ = lowT (-(c ^ 2 * t)) := by
-  apply SL_ext <;> simp [mul_apply_SL, Matrix.adjugate_fin_two] <;> field_simp
+  apply SL_ext_entries <;> simp [sl_mul_apply, Matrix.adjugate_fin_two] <;> field_simp
 
 theorem eq_top_of_unip_mem {C : Subgroup SL(2, F)} (hup : ∀ t : F, unip t ∈ C) {A : SL(2, F)}
     (hA : A ∈ C) (hc : (A : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0) : C = ⊤ := by
@@ -145,5 +146,16 @@ theorem exists_eq_toPGL_of_commute {t : F} (ht : t ≠ 0) {g : PGL(2, F)}
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hc, had] <;>
     field_simp
+
+end CFSG.GH74.GLS.IVK.L2Borel
+
+end
+
+namespace CFSG.GH74.GLS.IVK.L2Borel
+open Subgroup
+open CFSG.PSL2Table
+open CFSG.GorensteinWalter
+open scoped MatrixGroups Pointwise
+variable {F : Type} [Field F] [Finite F]
 
 end CFSG.GH74.GLS.IVK.L2Borel

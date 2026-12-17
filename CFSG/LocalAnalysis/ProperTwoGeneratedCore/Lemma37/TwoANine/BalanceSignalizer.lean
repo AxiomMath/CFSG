@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Balance
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.PrimeTwo
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,26 +37,9 @@ theorem oddCoreOf_congr {C D : Subgroup X} (h : C = D) : oddCoreOf C = oddCoreOf
   rfl
 
 omit [Finite X] in
-theorem centralizer_zpowers (a : X) :
-    centralizer ((zpowers a : Subgroup X) : Set X) = centralizer {a} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite X] in
 theorem oddCoreOf_centralizer_zpowers (a : X) :
     oddCoreOf (centralizer ((zpowers a : Subgroup X) : Set X)) = oddCentralizer a :=
-  oddCoreOf_congr (centralizer_zpowers a)
-
-theorem exists_eq_zpowers_of_card_eq_two {S : Subgroup X} (hS : Nat.card S = 2) :
-    ∃ a ∈ S, a ≠ 1 ∧ S = zpowers a := by
-  rcases S.bot_or_exists_ne_one with h | ⟨a, haS, ha1⟩
-  · rw [h, Subgroup.card_bot] at hS
-    exact absurd hS (by norm_num)
-  refine ⟨a, haS, ha1, (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr haS) ?_).symm⟩
-  rw [hS, Nat.card_zpowers]
-  have hdvd : orderOf a ∣ 2 := hS ▸ Subgroup.orderOf_dvd_natCard S haS
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) ha1
-  · exact h.ge
+  oddCoreOf_congr (centralizer_zpowers' a)
 
 omit [Finite X] in
 theorem zpowers_mem_signalizerFunctorEk {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 = 1) {a : X}
@@ -64,7 +50,7 @@ theorem iSup_signalizerFunctorEk_eq {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 =
     (⨆ (S : Subgroup X) (_ : S ∈ signalizerFunctorEk 2 1 A),
       oddCoreOf (centralizer (S : Set X))) = signalizerJoin A := by
   refine le_antisymm (iSup₂_le fun S hS => ?_) (iSup₂_le fun a ha => ?_)
-  · obtain ⟨a, haS, ha1, rfl⟩ := exists_eq_zpowers_of_card_eq_two (by rw [hS.2, pow_one])
+  · obtain ⟨a, haS, ha1, rfl⟩ := exists_zpowers_of_card_two (by rw [hS.2, pow_one])
     rw [oddCoreOf_centralizer_zpowers]
     exact oddCentralizer_le_signalizerJoin (hS.1 haS) ha1
   · have ha1 : (a : X) ≠ 1 := fun h => ha (Subtype.ext h)
@@ -95,7 +81,7 @@ theorem signalizerJoin_spec {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 = 1) (hA 
   have hEA : IsElemAbelian 2 A :=
     ⟨⟨⟨fun x y => Subtype.ext (hcomm x.2 y.2).eq⟩⟩, hA2⟩
   have hgen : ∀ S ∈ signalizerFunctorEk 2 1 A, ∃ a ∈ A, a ≠ 1 ∧ S = zpowers a := fun S hS => by
-    obtain ⟨a, haS, ha1, rfl⟩ := exists_eq_zpowers_of_card_eq_two (by rw [hS.2, pow_one])
+    obtain ⟨a, haS, ha1, rfl⟩ := exists_zpowers_of_card_two (by rw [hS.2, pow_one])
     exact ⟨a, hS.1 haS, ha1, rfl⟩
   have key := CFSG.SignalizerFunctorTheorem.signalizer_functor_theorem_two X 1 le_rfl A hEA
     (by rw [show (2 : ℕ) ^ (1 + 2) = 8 by norm_num]; exact hA)
@@ -112,7 +98,7 @@ theorem signalizerJoin_spec {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 = 1) (hA 
     (fun S hS S' hS' => by
       obtain ⟨a, haA, ha1, rfl⟩ := hgen S hS
       obtain ⟨b, hbA, hb1, rfl⟩ := hgen S' hS'
-      rw [oddCoreOf_centralizer_zpowers, oddCoreOf_centralizer_zpowers, centralizer_zpowers]
+      rw [oddCoreOf_centralizer_zpowers, oddCoreOf_centralizer_zpowers, centralizer_zpowers']
       exact oddCentralizer_inf_centralizer_le (orderOf_eq_prime (hA2 a haA) ha1) (hcomm haA hbA)
         (hall b hbA hb1))
     (fun S _ => signalizerMcBrideHypothesisB_oddCoreOf _)
@@ -120,10 +106,10 @@ theorem signalizerJoin_spec {A : Subgroup X} (hA2 : ∀ x ∈ A, x ^ 2 = 1) (hA 
   rw [iSup_signalizerFunctorEk_eq hA2] at hcop hnorm hinf hmax
   refine ⟨⟨Nat.coprime_two_left.mp hcop, hnorm⟩, fun a haA ha1 => ?_, fun Y hAY hY => ?_⟩
   · have h := hinf _ (zpowers_mem_signalizerFunctorEk hA2 haA ha1)
-    rwa [oddCoreOf_centralizer_zpowers, centralizer_zpowers] at h
+    rwa [oddCoreOf_centralizer_zpowers, centralizer_zpowers'] at h
   · refine hmax Y hAY fun S hS => ?_
     obtain ⟨a, haA, ha1, rfl⟩ := hgen S hS
-    rw [oddCoreOf_centralizer_zpowers, centralizer_zpowers]
+    rw [oddCoreOf_centralizer_zpowers, centralizer_zpowers']
     exact hY a haA ha1
 
 section Spec

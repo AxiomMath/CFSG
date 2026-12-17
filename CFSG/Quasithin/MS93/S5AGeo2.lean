@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5AGeo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -183,7 +184,7 @@ theorem exists_fixed_mod {R : Subgroup (Sp4 F)} (hR : IsPGroup 2 R) {W D : Submo
           right_inv := fun _ => rfl }
       exact e.finrank_eq
     rw [hD'r] at hcard
-    have hq : 2 ∣ Nat.card F := MSP.two_dvd_card
+    have hq : 2 ∣ Nat.card F := two_dvd_card
     have hpos : 0 < Nat.card F := Nat.card_pos
     have hpow : Nat.card F ^ Module.finrank F W =
         Nat.card F ^ Module.finrank F D * Nat.card F ^ (Module.finrank F W - Module.finrank F D) :=

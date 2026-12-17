@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPSp
 import CFSG.LieType.SeitzGeneration.OuterLinearWide
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -61,9 +62,9 @@ theorem mem_spScalars_of_spEnd_eq {g : StatedSp r K} (c : Kˣ) (h : spEnd g = (c
   rw [Subgroup.mem_subgroupOf]
   refine ⟨c, Units.ext ?_⟩
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   change _ = spEnd g v
   rw [h]
   simp [Matrix.smul_mulVec]
@@ -127,7 +128,7 @@ theorem restrict_nondegenerate_of_orth {ι : Type*} {Vs : ι → Submodule K (Fi
   refine Subtype.ext (key w w.2 fun y hy => ?_)
   have := hw ⟨y, hy⟩
   simp only [LinearMap.BilinForm.restrict_apply, LinearMap.domRestrict_apply] at this
-  rw [spForm_swap, this, neg_zero]
+  rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, this, neg_zero]
 
 theorem eq_eig_sup_eig {W : Type*} [AddCommGroup W] [Module K W] (h2K : (2 : K) ≠ 0)
     {T : Module.End K W} (hT : T * T = 1) (X : Submodule K W) (hX : ∀ x ∈ X, T x ∈ X) :
@@ -143,24 +144,6 @@ theorem eq_eig_sup_eig {W : Type*} [AddCommGroup W] [Module K W] (h2K : (2 : K) 
   · rw [SetLike.mem_coe, Module.End.mem_eigenspace_iff, map_smul, map_add, hTT, add_comm, one_smul]
   · rw [SetLike.mem_coe, Module.End.mem_eigenspace_iff, map_smul, map_sub, hTT, neg_smul,
       one_smul, smul_sub, smul_sub, neg_sub]
-
-theorem neg_one_ne_one_of_two (h2K : (2 : K) ≠ 0) : (-1 : K) ≠ 1 := fun h =>
-  h2K (by linear_combination -h)
-
-theorem exists_sq_add_sq [Finite K] (h2K : (2 : K) ≠ 0) {α β : K} (hα : α ≠ 0) (hβ : β ≠ 0)
-    (γ : K) : ∃ s t : K, α * s ^ 2 + β * t ^ 2 + γ = 0 := by
-  classical
-  have := Fintype.ofFinite K
-  have hch : ringChar K ≠ 2 := fun h => h2K (by
-    have := ringChar.spec K 2
-    exact_mod_cast this.2 (by rw [h]))
-  obtain ⟨s, t, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := Polynomial.C α * Polynomial.X ^ 2 + Polynomial.C γ)
-    (g := Polynomial.C β * Polynomial.X ^ 2) (by compute_degree!) (by compute_degree!)
-    (FiniteField.odd_card_of_char_ne_two hch)
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-    Polynomial.eval_X] at h
-  exact ⟨s, t, by linear_combination h⟩
 
 abbrev eigB (A : Module.End K (Fin r ⊕ Fin r → K)) (i : Bool) :
     Submodule K (Fin r ⊕ Fin r → K) :=
@@ -341,7 +324,7 @@ theorem spForm_comb {T : Module.End K (Fin r ⊕ Fin r → K)} (hT : T * T = -1)
     rw [← mul_apply_eq_comp, hT, LinearMap.neg_apply, one_apply_eq_self]
   have h1 := spForm_isAlt.self_eq_zero x
   have h2 := spForm_isAlt.self_eq_zero (T x)
-  have h3 := spForm_swap x (T x)
+  have h3 := LieType.SeitzGeneration.RootPair.spForm_antisymm x (T x)
   have hTv : T (s • x + t • T x) = s • T x + t • (-x) := by rw [map_add, map_smul, map_smul, hTT]
   rw [hTv]
   simp only [map_add, map_smul, map_neg, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
@@ -363,7 +346,7 @@ theorem exists_form_ne_zero_of_sq_neg_one (h2K : (2 : K) ≠ 0) {g : StatedSp r 
     have h2 := hcon p hp
     have h3 := hcon q hq
     have h4 : spForm r K q (spEnd g p) = spForm r K p (spEnd g q) := by
-      rw [← spEnd_isometry g q (spEnd g p), hTT, map_neg, spForm_swap (spEnd g q) p]
+      rw [← spEnd_isometry g q (spEnd g p), hTT, map_neg, LieType.SeitzGeneration.RootPair.spForm_antisymm (spEnd g q) p]
     simp only [map_add, LinearMap.add_apply] at h1
     have h5 : (2 : K) * spForm r K p (spEnd g q) = 0 := by linear_combination h1 - h2 - h3 - h4
     exact (mul_eq_zero.mp h5).resolve_left h2K
@@ -446,7 +429,7 @@ theorem transCenter_of_comm_neg [Finite K] (h2K : (2 : K) ≠ 0)
     rw [hw, map_add, map_add, o1, add_zero]
   have hpw : spForm r K p w = 0 := by
     rw [hw, map_add, o3, spForm_isAlt.self_eq_zero, add_zero]
-  have hwB : spForm r K (spEnd b w) w = 0 := by rw [spForm_swap, hwBw, neg_zero]
+  have hwB : spForm r K (spEnd b w) w = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, hwBw, neg_zero]
   have s1 : spEnd (spTransvection (spEnd b w) 1) p = p + β • spEnd b w := by
     rw [spEnd_spTransvection, hBw, one_mul]
   have s2 : spEnd (spTransvection w 1) (p + β • spEnd b w) = p + β • spEnd b w := by
@@ -500,44 +483,6 @@ theorem transCenter_of_inv_lift [Finite K] (hr : 1 ≤ r) (h2K : (2 : K) ≠ 0)
     · rw [spEnd_mul]
       exact LinearMap.ext fun v => by
         simp only [mul_apply_eq_comp, LinearMap.neg_apply, hBA', map_neg, neg_neg, hAA']
-
-theorem mem_four {G : Type*} [Group G] {E : Subgroup G} (hE : IsElemAbelian 2 E)
-    (h4 : Nat.card E = 4) {x y z : G} (hx : x ∈ E) (hy : y ∈ E) (hz : z ∈ E) (hx1 : x ≠ 1)
-    (hy1 : y ≠ 1) (hxy : x ≠ y) : z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hz1, hzx, hzy, hzxy⟩ := hcon
-  have hfin : Finite E := Nat.finite_of_card_ne_zero (by rw [h4]; norm_num)
-  have hxx : x * x = 1 := by rw [← sq]; exact hE.2 x hx
-  have hxy1 : x * y ≠ 1 := fun h => hxy (mul_left_cancel (hxx.trans h.symm))
-  have hxyx : x * y ≠ x := fun h => hy1 (mul_eq_left.mp h)
-  have hxyy : x * y ≠ y := fun h => hx1 (mul_eq_right.mp h)
-  set S : Finset G := {1, x, y, x * y, z} with hS
-  have hcard : S.card = 5 := by
-    rw [hS, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp only [Finset.mem_singleton]; exact Ne.symm hzxy
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hxyy, Ne.symm hzy⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hxy, Ne.symm hxyx, Ne.symm hzx⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hx1, Ne.symm hy1, Ne.symm hxy1, Ne.symm hz1⟩
-  have hsub : (S : Set G) ⊆ E := by
-    intro w hw
-    simp only [hS, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hw
-    rcases hw with rfl | rfl | rfl | rfl | rfl
-    · exact E.one_mem
-    · exact hx
-    · exact hy
-    · exact E.mul_mem hx hy
-    · exact hz
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, hcard, ← Nat.card_coe_set_eq] at hle
-  change 5 ≤ Nat.card E at hle
-  omega
 
 theorem spEnd_eq_or_neg_of_proj_eq (hr : 1 ≤ r) {g c : StatedSp r K}
     (h : proj r K g = proj r K c) : spEnd g = spEnd c ∨ spEnd g = -spEnd c := by
@@ -648,7 +593,7 @@ theorem exists_isotropic_of_quat [Finite K] (hr : 3 ≤ r) (h2K : (2 : K) ≠ 0)
       (by rw [hBCu u hu, hAu u hu]; exact W.add_mem (W.smul_mem _ hu') (W.smul_mem _ hCu'))
     have hCW := hT C hCu' (by rw [hCC]; exact W.neg_mem hu')
     have h1W := hT 1 hu' hCu'
-    rcases mem_four hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
+    rcases PSpOuter.mem_four' hE h4 ha hb hg ha1 hb1 hab with h | h | h | h
     · have h1 := spEnd_eq_or_neg_of_proj_eq hr1 (c := 1) (by rw [h, map_one])
       rw [spEnd_one] at h1
       exact hTn 1 h1W h1
@@ -657,7 +602,7 @@ theorem exists_isotropic_of_quat [Finite K] (hr : 3 ≤ r) (h2K : (2 : K) ≠ 0)
     · exact hTn C hCW (spEnd_eq_or_neg_of_proj_eq hr1 (c := a * b) (by rw [h, map_mul]))
   have hCiso : ∀ v w, spForm r K (C v) (C w) = spForm r K v w := spEnd_isometry (a * b)
   have hsymm : ∀ v w, spForm r K v (C w) = spForm r K w (C v) := fun v w => by
-    rw [← hCiso w (C v), hCC, map_neg, spForm_swap (C w) v]
+    rw [← hCiso w (C v), hCC, map_neg, LieType.SeitzGeneration.RootPair.spForm_antisymm (C w) v]
   by_contra hcon
   have haniso : ∀ u ∈ U, u ≠ 0 → spForm r K u (C u) ≠ 0 := by
     intro u hu hu0 h0
@@ -672,7 +617,7 @@ theorem exists_isotropic_of_quat [Finite K] (hr : 3 ≤ r) (h2K : (2 : K) ≠ 0)
       obtain ⟨c₂, d₂, rfl⟩ := Submodule.mem_span_pair.mp hy
       have e1 := spForm_isAlt.self_eq_zero u
       have e2 := spForm_isAlt.self_eq_zero (C u)
-      have e3 : spForm r K (C u) u = 0 := by rw [spForm_swap, h0, neg_zero]
+      have e3 : spForm r K (C u) u = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, h0, neg_zero]
       simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, e1,
         e2, e3, h0]
       ring

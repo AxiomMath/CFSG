@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.S4CEToolTwo
 public import CFSG.LieType.Steinberg.Classical.SpecialLinearSteinberg
 public import CFSG.LargeExtraspecial.S4Lin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -38,21 +42,13 @@ theorem glAut_transvection (b : Basis ι (ZMod 2) W) {i j : ι} (hij : i ≠ j) 
     Matrix.single_mulVec_eq, map_add, map_smul, Basis.equivFun_symm_single,
     LinearEquiv.symm_apply_apply, Basis.equivFun_apply]
 
-theorem zmod2_units_eq_one (u : (ZMod 2)ˣ) : u = 1 := by
-  refine Units.ext ?_
-  have h0 : (u : ZMod 2) ≠ 0 := u.ne_zero
-  revert h0
-  generalize (u : ZMod 2) = x
-  revert x
-  decide
-
 theorem exists_glAut_toGL_eq (b : Basis ι (ZMod 2) W) (f : W ≃ₗ[ZMod 2] W) :
     ∃ g : Matrix.SpecialLinearGroup ι (ZMod 2),
       glAut b (Matrix.SpecialLinearGroup.toGL g) = f := by
   set M := (glAut b).symm f
   have hdet : (M : Matrix ι ι (ZMod 2)).det = 1 := by
     rw [← Matrix.GeneralLinearGroup.val_det_apply,
-      zmod2_units_eq_one (Matrix.GeneralLinearGroup.det M), Units.val_one]
+      units_zmod_two_eq_one (Matrix.GeneralLinearGroup.det M), Units.val_one]
   refine ⟨⟨M, hdet⟩, ?_⟩
   have : Matrix.SpecialLinearGroup.toGL ⟨(M : Matrix ι ι (ZMod 2)), hdet⟩ = M := Units.ext rfl
   rw [this, MulEquiv.apply_symm_apply]
@@ -70,7 +66,7 @@ theorem centreGroup_map_conj (g : W ≃ₗ[ZMod 2] W) (c : W) :
     intro f c x hx u
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp (hx (f⁻¹ u))
     have e1 : (f * x * f⁻¹) u - u = f (x (f⁻¹ u) - f⁻¹ u) := by
-      rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, apply_inv_self']
+      rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, mul_inv_apply]
     rw [e1, ← hr, map_smul]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
   apply le_antisymm
@@ -79,7 +75,7 @@ theorem centreGroup_map_conj (g : W ≃ₗ[ZMod 2] W) (c : W) :
   · intro x hx
     refine ⟨g⁻¹ * x * g⁻¹⁻¹, ?_, by simp [mul_assoc]⟩
     have := key g⁻¹ (g c) x hx
-    rwa [inv_apply_self'] at this
+    rwa [inv_mul_apply] at this
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -113,13 +109,13 @@ theorem centreGroup_le_closure (b : Basis ι (ZMod 2) W) (i : ι) :
     have hji : j ≠ i := fun hji =>
       hje (hji ▸ apply_centre_of_mem_centreGroup (b.ne_zero i) he)
     have hφ : b.coord j (b i) = 0 := by
-      rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, ite_eq_right hji.symm]
+      rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, ite_eq_right hji]
     set T := LinearEquiv.transvection hφ
     have hT : ∀ v, T v = v + b.repr v j • b i := fun v => by
       rw [LinearEquiv.transvection.apply, Basis.coord_apply]
     have hTS : T ∈ S := ⟨j, hji, hT⟩
     have hej : e (b j) = b j + b i := by
-      rcases OrthoF2.mem_span_singleton_iff.mp (he (b j)) with h0 | h1
+      rcases mem_span_singleton_iff.mp (he (b j)) with h0 | h1
       · exact absurd (sub_eq_zero.mp h0) hje
       · rw [← h1]
         abel
@@ -129,9 +125,9 @@ theorem centreGroup_le_closure (b : Basis ι (ZMod 2) W) (i : ι) :
       by_cases hkj : k = j
       · subst hkj
         rw [ite_eq_left rfl, ite_eq_left rfl, one_smul, map_add, hej,
-          apply_centre_of_mem_centreGroup (b.ne_zero i) he, add_assoc, OrthoF2.vec_add_self,
+          apply_centre_of_mem_centreGroup (b.ne_zero i) he, add_assoc, f2_add_self,
           add_zero]
-      · rw [ite_eq_right hkj, ite_eq_right hkj, zero_smul, add_zero]
+      · rw [ite_eq_right (Ne.symm hkj), ite_eq_right hkj, zero_smul, add_zero]
     have hfilter : (Finset.univ.filter fun k => (e * T) (b k) ≠ b k) =
         (Finset.univ.filter fun k => e (b k) ≠ b k).erase j := by
       ext k
@@ -185,7 +181,7 @@ theorem linX_apply_basis (b : Basis (Fin (m + 1)) (ZMod 2) V) {i j k : Fin (m + 
   · subst hij
     rw [linX_self]
     rfl
-  · rw [linX_apply b hij, Basis.repr_self, Finsupp.single_apply, ite_eq_right hkj, mul_zero,
+  · rw [linX_apply b hij, Basis.repr_self, Finsupp.single_apply, ite_eq_right hkj.symm, mul_zero,
       zero_smul, add_zero]
 
 theorem linX_mem_centreGroup (b : Basis (Fin (m + 1)) (ZMod 2) V) {i j : Fin (m + 1)}

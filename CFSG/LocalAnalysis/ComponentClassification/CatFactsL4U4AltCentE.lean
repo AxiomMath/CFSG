@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentD
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentC
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Finset.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,16 +18,6 @@ namespace AltCent
 open CFSG Subgroup Equiv Equiv.Perm
 
 variable {m : ℕ}
-
-theorem swap_mem_iff {s : Finset (Fin m)} {a b : Fin m} (hab : a ∈ s ↔ b ∈ s) (x : Fin m) :
-    swap a b x ∈ s ↔ x ∈ s := by
-  by_cases hxa : x = a
-  · rw [hxa, swap_apply_left]
-    exact hab.symm
-  by_cases hxb : x = b
-  · rw [hxb, swap_apply_right]
-    exact hab
-  rw [swap_apply_of_ne_of_ne hxa hxb]
 
 theorem dt_comm_cross {i j k l : Fin m} (hn : [i, j, k, l].Nodup) :
     (swap i j * swap k l) * (swap i k * swap j l) =
@@ -53,11 +48,6 @@ theorem sq_swap_mul_swap {a b c d : Fin m} (hn : [a, b, c, d].Nodup) :
     _ = swap a b * (swap a b * swap c d) * swap c d := by rw [hc.eq]
     _ = (swap a b * swap a b) * (swap c d * swap c d) := by group
     _ = 1 := by rw [swap_mul_self, swap_mul_self, one_mul]
-
-theorem swap_mul_swap_mem_alt {a b c d : Fin m} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin m) := by
-  rw [mem_alternatingGroup, Perm.sign_mul, sign_swap hab, sign_swap hcd]
-  rfl
 
 theorem centerSylowAlt : OutInv.CenterSylowAlt := by
   intro G _ _ N α J R τ hcfg n hn hN hJ
@@ -95,10 +85,10 @@ theorem centerSylowAlt : OutInv.CenterSylowAlt := by
     exact hXπ x hx
   rcases card_cycleType_le_two hn hπ2 hπ1 hdvd with hk | hk
   · exfalso
-    have hsupp : π.support.card = 2 := by
-      rw [← sum_cycleType, Idx.cycleType_eq_replicate hπ2, hk]
+    have hsupp : π.supportFinset.card = 2 := by
+      rw [← sum_cycleType, cycleType_involution hπ2, hk]
       simp
-    obtain ⟨i, j, hij, hπij⟩ := card_support_eq_two.mp hsupp
+    obtain ⟨i, j, hij, hπij⟩ := card_supportFinset_eq_two.mp hsupp
     exact false_of_swap hn eN hm5 hm6 hC hJα hJc eJ hij hπij
   obtain ⟨i, j, k, l, hn4, hπd, hsupp⟩ := exists_dt hπ2 hk
   obtain ⟨hij, hik, hil, hjk, hjl, hkl⟩ := ne_of_nodup4 hn4
@@ -134,7 +124,7 @@ theorem centerSylowAlt : OutInv.CenterSylowAlt := by
       rw [map_mul, map_mul, hgx]
       exact hxπ
     have hgJ : g ∈ normalizer (J : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro y hy
       have h1 : ψ (g * y * g⁻¹) ∈ X := by
         rw [map_mul, map_mul, map_inv, hgx, hXeq]
@@ -195,9 +185,9 @@ theorem centerSylowAlt : OutInv.CenterSylowAlt := by
     have c3 : Commute (swap f₁ f₂) (swap i j) := (disjoint_swap_swap hd1).commute.symm
     have c4 : Commute (swap f₁ f₂) (swap k l) := (disjoint_swap_swap hd2).commute.symm
     exact ((c1.mul_right c2).mul_left (c3.mul_right c4)).eq
-  obtain ⟨c₁, hc₁, h₁⟩ := hpre _ (swap_mul_swap_mem_alt hij hf12.symm) hg₁π
+  obtain ⟨c₁, hc₁, h₁⟩ := hpre _ (swap_mul_swap_mem hij hf12.symm) hg₁π
     (fun a => by rw [Perm.mul_apply, hsIJ, hsF]) (sq_swap_mul_swap hd1)
-  obtain ⟨c₂, hc₂, h₂⟩ := hpre _ (swap_mul_swap_mem_alt hik hjl)
+  obtain ⟨c₂, hc₂, h₂⟩ := hpre _ (swap_mul_swap_mem hik hjl)
     (by rw [hπd]; exact (dt_comm_cross hn4).symm)
     (fun a => by rw [Perm.mul_apply, hsIK, hsJL]) (sq_swap_mul_swap hd4)
   have hc₁π : ψ c₁ * π = π * ψ c₁ := hcomm (mem_centralizer_singleton_iff.mp hc₁.2)
@@ -242,7 +232,7 @@ theorem centerSylowAlt : OutInv.CenterSylowAlt := by
       _ = (swap i k * swap j l) * σ₂ := by rw [hσ₂]; group
   have hσ₂F : ∀ a, a ≠ i → a ≠ j → a ≠ k → a ≠ l → σ₂ a = a := by
     intro a hai haj hak hal
-    have has : a ∉ π.support := by
+    have has : a ∉ π.supportFinset := by
       rw [hsupp, hs]
       simp [hai, haj, hak, hal]
     have hca : ψ c₂ a ∉ s := by

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SteinbergBQRankOneConjugateSpanHead
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,7 +32,7 @@ theorem inv_apply_mem_of_range_le {g : LinearMap.GeneralLinearGroup F W} {U : Su
     ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u ∈ U := by
   set y := ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u
   have h1 : y = u - ((g : W →ₗ[F] W) - 1) y := by
-    rw [LinearMap.sub_apply, one_apply_eq_self, apply_inv_apply]
+    rw [LinearMap.sub_apply, one_apply_eq_self, gl_apply_inv_apply']
     abel
   rw [h1]
   exact U.sub_mem hu (h (LinearMap.mem_range_self _ y))
@@ -42,7 +46,7 @@ theorem inv_apply_eq_of_mem_ker {g : LinearMap.GeneralLinearGroup F W} {u : W}
     (hu : u ∈ LinearMap.ker ((g : W →ₗ[F] W) - 1)) :
     ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u = u := by
   conv_lhs => rw [← apply_eq_of_mem_ker hu]
-  exact inv_apply_apply g u
+  exact gl_inv_apply_apply g u
 
 theorem closure_preserves' {S : Set (LinearMap.GeneralLinearGroup F W)} {U : Submodule F W}
     (hS : ∀ g ∈ S, LinearMap.range ((g : W →ₗ[F] W) - 1) ≤ U ∨
@@ -67,7 +71,7 @@ theorem closure_preserves' {S : Set (LinearMap.GeneralLinearGroup F W)} {U : Sub
     exact hu
   | mul x y _ _ hx hy =>
     intro u hu
-    rw [mul_apply']
+    rw [gl_mul_apply]
     exact hx _ (hy u hu)
 
 theorem closure_fixes {S : Set (LinearMap.GeneralLinearGroup F W)} {U : Submodule F W}
@@ -86,7 +90,7 @@ theorem closure_fixes {S : Set (LinearMap.GeneralLinearGroup F W)} {U : Submodul
     rfl
   | mul x y _ _ hx hy =>
     intro u hu
-    rw [mul_apply', hy u hu, hx u hu]
+    rw [gl_mul_apply, hy u hu, hx u hu]
 
 theorem eq_one_of_fixes {ι : Type*} {U : ι → Submodule F W} (hU : ⨆ i, U i = ⊤)
     {n : LinearMap.GeneralLinearGroup F W} (hn : ∀ i, ∀ u ∈ U i, (n : W →ₗ[F] W) u = u) :
@@ -106,21 +110,12 @@ theorem eq_of_agree {ι : Type*} {U : ι → Submodule F W} (hU : ⨆ i, U i = �
   rw [hU, top_le_iff, LinearMap.ker_eq_top, sub_eq_zero] at h1
   exact Units.ext h1
 
-theorem conj_sub_one (h g : LinearMap.GeneralLinearGroup F W) :
-    ((h * g * h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) - 1 =
-      (h : W →ₗ[F] W) * ((g : W →ₗ[F] W) - 1) *
-        ((h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) := by
-  have hh : (h : W →ₗ[F] W) * ((h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) = 1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  simp only [Units.val_mul]
-  rw [mul_sub, sub_mul, mul_one, hh]
-
 theorem range_conj (h g : LinearMap.GeneralLinearGroup F W) :
     LinearMap.range (((h * g * h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) - 1) =
       (LinearMap.range ((g : W →ₗ[F] W) - 1)).map (h : W →ₗ[F] W) := by
   rw [conj_sub_one, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
     LinearMap.range_comp_of_range_eq_top, LinearMap.range_comp]
-  exact LinearMap.range_eq_top.2 fun v => ⟨(h : W →ₗ[F] W) v, inv_apply_apply h v⟩
+  exact LinearMap.range_eq_top.2 fun v => ⟨(h : W →ₗ[F] W) v, gl_inv_apply_apply h v⟩
 
 theorem mem_ker_conj (h g : LinearMap.GeneralLinearGroup F W) (u : W) :
     u ∈ LinearMap.ker (((h * g * h⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) - 1) ↔
@@ -131,7 +126,7 @@ theorem mem_ker_conj (h g : LinearMap.GeneralLinearGroup F W) (u : W) :
   constructor
   · intro h1
     rw [← map_zero (h : W →ₗ[F] W)] at h1
-    exact injective_apply h h1
+    exact RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective h h1
   · intro h1
     rw [h1, map_zero]
 
@@ -141,7 +136,7 @@ theorem finrank_range_conj (h g : LinearMap.GeneralLinearGroup F W) :
   rw [range_conj, finrank_map_of_disjoint]
   rw [Submodule.disjoint_def]
   intro e _ he
-  exact injective_apply h (by rw [LinearMap.mem_ker.1 he, map_zero])
+  exact RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective h (by rw [LinearMap.mem_ker.1 he, map_zero])
 
 @[expose] def conjSet (H : Subgroup (LinearMap.GeneralLinearGroup F W))
     (t : LinearMap.GeneralLinearGroup F W) : Set (LinearMap.GeneralLinearGroup F W) :=
@@ -292,7 +287,7 @@ theorem iInf_ker_eq_bot
     simp only [Submodule.mem_iInf] at hu ⊢
     intro x hx
     have hx' : x = h * (h⁻¹ * x * h) * h⁻¹ := by group
-    rw [hx', mem_ker_conj, inv_apply_apply]
+    rw [hx', mem_ker_conj, gl_inv_apply_apply]
     have h1 := conj_mem_conjSet (H.inv_mem hh) hx
     rw [inv_inv] at h1
     exact hu _ h1
@@ -508,52 +503,15 @@ end Summands
   one_mem' _ _ := rfl
   mul_mem' {a b} ha hb u hu := by
     change ((a * b : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u = u
-    rw [mul_apply', hb u hu, ha u hu]
+    rw [gl_mul_apply, hb u hu, ha u hu]
   inv_mem' {a} ha u hu := by
     change ((a⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) u = u
     conv_lhs => rw [← ha u hu]
-    exact inv_apply_apply a u
+    exact gl_inv_apply_apply a u
 
 theorem mem_fixer {U : Submodule F W} {g : LinearMap.GeneralLinearGroup F W} :
     g ∈ fixer U ↔ ∀ u ∈ U, (g : W →ₗ[F] W) u = u :=
   Iff.rfl
-
-theorem commute_closure {G : Type*} [Group G] {S T : Set G}
-    (h : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a) {a b : G} (ha : a ∈ Subgroup.closure S)
-    (hb : b ∈ Subgroup.closure T) : a * b = b * a := by
-  have h1 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    have h2 : Subgroup.closure T ≤ Subgroup.centralizer ({a} : Set G) := by
-      rw [Subgroup.closure_le]
-      intro b hb
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      exact (h a ha b hb).symm
-    exact Subgroup.mem_centralizer_singleton_iff.1 (h2 hb)
-  exact (Subgroup.mem_centralizer_iff.1 (h1 ha) b hb).symm
-
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let P : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by group⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (h _ (A.inv_mem ha) _ (B.inv_mem hb)).symm }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by group⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by group⟩)
-  exact hle hg
 
 theorem exists_enumeration {H : Subgroup (LinearMap.GeneralLinearGroup F W)} [Finite H]
     (t : LinearMap.GeneralLinearGroup F W) :
@@ -810,7 +768,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
           y * z = z * y := by
         rintro y ⟨hy, hyi⟩ z ⟨hz, hzi⟩
         refine eq_of_agree htop fun k w hw => ?_
-        rw [mul_apply', mul_apply']
+        rw [gl_mul_apply, gl_mul_apply]
         by_cases hki : k = i
         · subst hki
           have hzw := apply_eq_of_mem_ker (hΓkill k z hz hzi hw)
@@ -818,7 +776,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
             (hpres k y (Subgroup.subset_closure hy) w hw))]
         · have hyw := hΓfix i y hy hyi k hki w hw
           rw [hyw, hΓfix i y hy hyi k hki _ (hpres k z (Subgroup.subset_closure hz) w hw)]
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
         (fun a ha b hb => commute_closure hgen ha hb) hnN
       have hb1 : b = 1 := by
         refine eq_one_of_fixes htop fun k w hw => ?_
@@ -831,8 +789,8 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
           have h2 : (a : W →ₗ[F] W) w = w := closure_fixes (fun y hy u hu => by
             rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self,
               hΓfix i y hy.1 hy.2 k hki u hu, sub_self]) ha w hw
-          rw [mul_apply'] at h1
-          exact injective_apply a (h1.trans h2.symm)
+          rw [gl_mul_apply] at h1
+          exact RankThree.PartTwo.Sec17.Ronan1724BFT.gl_injective a (h1.trans h2.symm)
       rw [hb1, mul_one]
       exact ha
     · rw [Subgroup.closure_le]
@@ -842,7 +800,7 @@ theorem rank_one_normal_closure_splits_irreducible_summands {F W : Type*} [Field
   ·
     intro i j hij x hx y hy
     refine eq_of_agree htop fun k w hw => ?_
-    rw [mul_apply', mul_apply']
+    rw [gl_mul_apply, gl_mul_apply]
     obtain ⟨hxN, hxfix⟩ := (hNi i x).1 hx
     obtain ⟨hyN, hyfix⟩ := (hNi j y).1 hy
     by_cases hki : k = i

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2VLayer
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 public import CFSG.LocalAnalysis.GLTheoremB.CentralizerLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,7 +30,7 @@ theorem i112c_bar (hsimple : IsSimpleGroup G) (hKP : CFSG.Open.IsKProper G) {p :
   have hXne : X ≠ ⊤ := by
     rintro rfl
     apply hnL
-    rcases i112f_eq_bot_or_top_of_isSubnormal hL.2.1 with h | h
+    rcases IsSubnormal.eq_bot_or_top hL.2.1 with h | h
     · have hN : Subgroup.normalizer ((⊥ : Subgroup G) : Set G) = ⊤ :=
         Subgroup.normalizer_eq_top_iff.2 inferInstance
       rw [h, hN]
@@ -43,7 +44,7 @@ theorem i112c_bar (hsimple : IsSimpleGroup G) (hKP : CFSG.Open.IsKProper G) {p :
   have hNc : ¬ p ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
   have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
-  refine ⟨hXne, isKGroup_quotient' hXK N, glaPPrimeCore_quotient_eq_bot hp,
+  refine ⟨hXne, Open.IsKGroup.quotient hXK N, glaPPrimeCore_quotient_eq_bot hp,
     isElemAbelian_barX hB, ?_, i112b_glaPComponent_of_isComponentOf
       (glaPPrimeCore_quotient_eq_bot hp) hL.2.2.1, ?_⟩
   · rw [rank_barX_of_isPGroup hp hBp hBX]
@@ -80,15 +81,15 @@ theorem i112c_full (T : Tables112) (TL : TableL2) (TT : Tables112Types) (hsimple
   · rw [i112f_pRank_mulAut_of_mulEquiv e]
     exact haut
   · rw [i112f_barX_bClosure hBX hL.1]
-    exact ⟨i112f_isElemAbelian_center hZE, (i112f_card_center _).trans_le hZc⟩
+    exact ⟨i112f_isElemAbelian_center hZE, (card_center_eq_card_inf_centralizer _).trans_le hZc⟩
   · rcases htype with h | h | h | h | h | h
     · exact Or.inl (i112f_isLTwoOddPow_of_mulEquiv e.symm h)
     · exact Or.inr (Or.inl (i112f_isHatSix_of_mulEquiv e.symm h))
-    · exact Or.inr (Or.inr (Or.inl (i112f_isHatSeven_of_mulEquiv e.symm h)))
+    · exact Or.inr (Or.inr (Or.inl (IsHatSeven.of_mulEquiv e.symm h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl (i112f_isHatMTwentyTwo_of_mulEquiv e.symm h))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (i112f_isSLThreeExc_of_mulEquiv e.symm h)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (HardMathSupport.Solomon.Coordinator.isSLThreeExc_of_mulEquiv e.symm h)))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-        (i112f_isSUThreeExc_of_mulEquiv e.symm h))))))
+        (HardMathSupport.Solomon.Coordinator.isSUThreeExc_of_mulEquiv e.symm h))))))
 
 theorem i112c_types (T : Tables112) (TL : TableL2) (TT : Tables112Types) (hsimple : IsSimpleGroup G)
     (hKP : CFSG.Open.IsKProper G) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X B L : Subgroup G}
@@ -140,7 +141,7 @@ theorem i112c_barLayer (T : Tables112) (TL : TableL2) (TT : Tables112Types)
       Nat.card ↥(barX 3 X L ⊓ Subgroup.centralizer
         ((barX 3 X L : Subgroup (↥X ⧸ GLAPPrimeCore 3 ↥X)) :
           Set (↥X ⧸ GLAPPrimeCore 3 ↥X))) = 3 := by
-    rw [card_center_eq]
+    rw [card_inf_centralizer_eq_card_center]
     rcases hcase with ⟨h1, -⟩ | ⟨h3, -⟩
     · exact Or.inl h1
     · exact Or.inr h3
@@ -184,7 +185,7 @@ theorem i112c_layer_G (T : Tables112) (TL : TableL2) (TT : Tables112Types)
   obtain ⟨hc, ⟨e₂⟩⟩ := i112v_layer_lift hp hHX hs
   have : IsSimpleGroup ↥(GLAPLayer 3 (barX 3 X (bClosure B L ⊓
       Subgroup.centralizer ({y} : Set G)))) := hs
-  have hO := i112v_glaPPrimeCore_eq_bot hp hdvd
+  have hO := HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup hp hdvd
   exact ⟨hc, ⟨e₂.trans ((QuotientGroup.quotientMulEquivOfEq hO).trans
     (QuotientGroup.quotientBot.trans e₁))⟩⟩
 

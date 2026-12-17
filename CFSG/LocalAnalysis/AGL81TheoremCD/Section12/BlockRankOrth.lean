@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankAlt
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Aut
 import CFSG.LocalAnalysis.AGLEmbedding.BlockTransvectionCyclicCenter
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.Open
 open CFSG.HardMathSupport.Curtis.Coordinator.PLType
 open CFSG.LocalAnalysis.RankThreeUC.S15
 
-
-private theorem four_le_rkOmPlus_three {m : ℕ} (hm : 4 ≤ m) : 4 ≤ rkOmPlus m 2 3 := by
-  have heP : eP 2 3 = 2 := by simpa using eP_two_pow_three 1
-  have heS : eS 2 3 = 1 := by simpa using eS_two_pow_three 1
-  unfold rkOmPlus
-  rw [heP, heS, Nat.div_one]
-  split_ifs with h
-  · have hodd : Odd m := Nat.not_even_iff_odd.mp fun he => h.2 he.two_dvd
-    obtain ⟨k, hk⟩ := hodd
-    have hdiv : 2 * m / 2 = m := Nat.mul_div_cancel_left m (by norm_num)
-    omega
-  · omega
 
 private theorem eq_four_of_rkOmMinus_three {m : ℕ} (hm : 4 ≤ m)
     (h : rkOmMinus m 2 3 ≤ 3) : m = 4 := by
@@ -211,7 +200,7 @@ theorem pRank_le_one_of_isOrthogonalTwo {Y : Type} [Group Y] [Finite Y]
   rcases hY with ⟨dL, ⟨m, q, hq, hdL⟩, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
   · have hT : LieOddRankChev :=
       CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20x_lieOddRankChev
-        CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+        CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     have hcl : CFSG.AGLEmbedding.IsClassicalOrG2Index dL.1 := by
       rcases hdL with hdL | hdL | ⟨-, hdL⟩
       · simpa [CFSG.AGLEmbedding.IsClassicalOrG2Index, hdL] using

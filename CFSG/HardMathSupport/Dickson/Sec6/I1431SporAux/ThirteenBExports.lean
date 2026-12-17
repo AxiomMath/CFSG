@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteen
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -83,7 +84,7 @@ theorem b13_exports {y : NativeSporadic.B} (hy : orderOf y = 13) :
       Nat.card (centralizer ({y} : Set NativeSporadic.B)) ≤ 468 := by
   have hfin : Finite NativeSporadic.B := CFSG.Monster.B.Pinned.finite_B
   have hp2 : ¬ 13 ^ 2 ∣ Nat.card NativeSporadic.B := by
-    rw [CFSG.RankThree.OddKernel.card_B_eq]
+    rw [ComponentClassification.CatLeaf.card_nativeB']
     norm_num
   have P := b13_parts
   have inv : ∀ {t : NativeSporadic.B}, t * t = 1 → t ≠ 1 →
@@ -92,7 +93,7 @@ theorem b13_exports {y : NativeSporadic.B} (hy : orderOf y = 13) :
     have h2' : orderOf t = 2 := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       exact orderOf_eq_prime (by rw [pow_two]; exact h1) h2
-    exact babyInv_zero_of_rank_1860 h2' h3
+    exact BSeven.babyInv_zero_of_rank_1860 h2' h3
   have i1 := inv P.mul_self_t1 P.ne_one_t1 P.rank_t1
   have i2 := inv P.mul_self_t2 P.ne_one_t2 P.rank_t2
   have i5 := inv P.mul_self_t5 P.ne_one_t5 P.rank_t5

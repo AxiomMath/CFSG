@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocWire
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5System
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +47,7 @@ theorem f431Local_psu5_of_std (hStd : Un5StdDatum) : F431Local .PSU 5 2 := by
   have hcen : Subgroup.center D = ⊥ := BN.center_eq_bot_of_rankTwo (un5System hF ζ) e
   have hgen := BN.range_conj_le_of_rankTwo (un5System hF ζ) hU0 e E.toLieAmalgamExt
   have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := fun a b h =>
-    F45.conj_injective_of_center hcen h
+    conj_inj_of_center_bot hcen h
   have hodd' := unOdd_index_iK E.toLieAmalgamExt hgen hcen hodd
   have hU : E.TD.map e'.symm.toMonoidHom = (un5System hF ζ).U := map_equiv_symm_of_eq e' hTD
   have hBT : Holds D 2 := by

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.K1214.ZRows
 public import CFSG.RankThree.PartOne.K1214.CycCtx
 public import CFSG.RankThree.PartOne.SP4GA.Pointwise
 import CFSG.RankThree.PartOne.S12.Sec12Three
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,22 +40,6 @@ theorem dvd_of_pow_pow_eq_one {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) {x : G}
   rw [h3] at h2
   have h4 : ((p ^ (e - 1) : ℕ) : ℤ) ≠ 0 := by exact_mod_cast (pow_pos hp.pos _).ne'
   exact (mul_dvd_mul_iff_left h4).1 h2
-
-theorem mem_zpowers_pow_of_pow_eq_one {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) {x g : G}
-    (hx : orderOf x = p ^ e) (hg : g ∈ Subgroup.zpowers x) (hgp : g ^ p = 1) :
-    g ∈ Subgroup.zpowers (x ^ (p ^ (e - 1))) := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have h1 : x ^ (i * (p : ℤ)) = 1 := by rw [zpow_mul, zpow_natCast, hgp]
-  have h2 := orderOf_dvd_iff_zpow_eq_one.2 h1
-  rw [hx] at h2
-  have h3 : ((p ^ e : ℕ) : ℤ) = ((p ^ (e - 1) : ℕ) : ℤ) * (p : ℤ) := by
-    rw [← Nat.cast_mul, ← pow_succ, Nat.sub_add_cancel he]
-  rw [h3] at h2
-  have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  obtain ⟨j, hj⟩ := (mul_dvd_mul_iff_right hp0).1 h2
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨j, ?_⟩
-  rw [hj, zpow_mul, zpow_natCast]
 
 structure Frame7 (p e : ℕ) (c : G) (E L P Q : Subgroup G) (x y : G) : Prop where
   two_le : 2 ≤ e
@@ -231,7 +217,7 @@ theorem exists_frame (h112 : InSec11Two) (hRig : LieRigidity3) (hKR : KFixedRes)
       exact Subgroup.mul_mem _ (Subgroup.mem_zpowers x) h2
     have h2 : (kap c x) ^ p = 1 := hEpow _ (hkapB x hxP).1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1
-      (mem_zpowers_pow_of_pow_eq_one hp he1 hxo h1 h2)
+      (mem_zpowers_z_of_pow_eq_one hp he1 hxo h1 h2)
     exact ⟨k, hk.symm⟩
   have hr₁p : ¬ (p : ℤ) ∣ r₁ := by
     intro hdvd
@@ -254,7 +240,7 @@ theorem exists_frame (h112 : InSec11Two) (hRig : LieRigidity3) (hKR : KFixedRes)
       exact Subgroup.mul_mem _ (Subgroup.mem_zpowers y) h2
     have h2 : (kap c y) ^ p = 1 := hEpow _ (hkapB y hyP).1
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1
-      (mem_zpowers_pow_of_pow_eq_one hp he1 hyo h1 h2)
+      (mem_zpowers_z_of_pow_eq_one hp he1 hyo h1 h2)
     exact ⟨k, hk.symm⟩
   exact ⟨e, x, y,
     { two_le := he2

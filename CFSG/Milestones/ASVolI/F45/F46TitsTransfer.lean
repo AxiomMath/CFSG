@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.F45.TitsLoc
 public import CFSG.Milestones.ASVolI.F4
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsGeoBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Milestones.ASVolI.F4_2
 
 public section
 
@@ -15,60 +19,11 @@ section Range
 
 variable {G H : Type*} [Group G] [Group H] {f : G →* H}
 
-theorem burnsideF46_inf_map_eq_bot_iff (hf : Function.Injective f) {A : Subgroup H}
-    (hA : A ≤ f.range) (Q : Subgroup G) : A ⊓ Q.map f = ⊥ ↔ A.comap f ⊓ Q = ⊥ := by
-  conv_lhs => rw [← Subgroup.map_comap_eq_self hA]
-  rw [← Subgroup.map_inf_eq _ _ _ hf, Subgroup.map_eq_bot_iff_of_injective _ hf]
-
-theorem burnsideF46_relIndex_map_sup (hf : Function.Injective f) {A B : Subgroup H}
-    (hA : A ≤ f.range) (hB : B ≤ f.range) (Q : Subgroup G) :
-    (Q.map f ⊔ A).relIndex B = (Q ⊔ A.comap f).relIndex (B.comap f) := by
-  conv_lhs => rw [← Subgroup.map_comap_eq_self hA, ← Subgroup.map_comap_eq_self hB]
-  rw [← Subgroup.map_sup, Subgroup.relIndex_map_map_of_injective _ _ hf]
-
-theorem burnsideF46_card_comap (hf : Function.Injective f) {A : Subgroup H} (hA : A ≤ f.range) :
-    Nat.card (A.comap f) = Nat.card A := by
-  conv_rhs => rw [← Subgroup.map_comap_eq_self hA]
-  exact (Subgroup.card_map_of_injective hf).symm
-
 end Range
 
 variable {α : RankTwoAmalgam.{0}} {Y Yb : Type} [Group Y] [Group Yb]
 
 section Lift
-
-theorem burnsideF46_pathMap_zero_x (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
-    {ph : GPath α.graphHat n} (h0 : ph 0 = xhat) : (c.graphCovering hc).pathMap ph 0 = c.xv := by
-  rw [GraphCovering.pathMap_apply, h0]
-  exact Θ_xhat c hc
-
-theorem burnsideF46_pathMap_zero_l (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
-    {ph : GPath α.graphHat n} (h0 : ph 0 = lhat) : (c.graphCovering hc).pathMap ph 0 = c.lv := by
-  rw [GraphCovering.pathMap_apply, h0]
-  exact Θ_lhat c hc
-
-theorem burnsideF46_lift_x {β : α.Completion Y} {ι : α.Completion Yb} (hβ : β.IsFaithful)
-    (hι : ι.IsFaithful) {n : ℕ} {p : GPath β.graph n} (hp : p ∈ GPath.nbPaths β.graph β.xv n) :
-    ∃ ph : GPath α.graphHat n, ph 0 = xhat ∧ (β.graphCovering hβ).pathMap ph = p ∧
-      (ι.graphCovering hι).pathMap ph ∈ GPath.nbPaths ι.graph ι.xv n := by
-  obtain ⟨ph, ⟨hph0, hphp⟩, -⟩ := (β.graphCovering hβ).lift_path xhat n p
-    (by rw [hp.1]; exact (Θ_xhat β hβ).symm)
-  refine ⟨ph, hph0, hphp, burnsideF46_pathMap_zero_x ι hι hph0, ?_⟩
-  rw [(ι.graphCovering hι).noBack_pathMap_iff, ← (β.graphCovering hβ).noBack_pathMap_iff, hphp]
-  exact hp.2
-
-theorem burnsideF46_corr_x {β : α.Completion Y} {ι : α.Completion Yb} (hβ : β.IsFaithful)
-    (hι : ι.IsFaithful) {n : ℕ} (hn : 1 ≤ n) {p : GPath β.graph n}
-    (hp : p ∈ GPath.nbPaths β.graph β.xv n) :
-    ∃ q ∈ GPath.nbPaths ι.graph ι.xv n,
-      (p.stabPath : Subgroup β.G0).comap (f1 (c := β)) =
-          (q.stabPath : Subgroup ι.G0).comap (f1 (c := ι)) ∧
-        (stv β β.xv ⊓ stv β (p 1)).comap (f1 (c := β)) =
-          (stv ι ι.xv ⊓ stv ι (q 1)).comap (f1 (c := ι)) := by
-  obtain ⟨ph, hph0, hphp, hq⟩ := burnsideF46_lift_x hβ hι hp
-  refine ⟨_, hq, ?_, ?_⟩
-  · rw [← hphp, comap_f1_stabPath β hβ ph hph0, comap_f1_stabPath ι hι ph hph0]
-  · rw [← hphp, comap_f1_stv_inf β hβ ph hph0 hn, comap_f1_stv_inf ι hι ph hph0 hn]
 
 end Lift
 
@@ -109,8 +64,8 @@ theorem burnsideF46_transfer_x_card {n : ℕ} (k : ℕ) (hn : 1 ≤ n)
     (GPath.stabPath_le_stabilizer p hp.1).trans (stv_xv_le_range_f1 β)
   have rι : (q.stabPath : Subgroup ι.G0) ≤ (f1 (c := ι)).range :=
     (GPath.stabPath_le_stabilizer q hq.1).trans (stv_xv_le_range_f1 ι)
-  rw [← burnsideF46_card_comap (f1_injective β hβ) rβ, e1,
-    burnsideF46_card_comap (f1_injective ι hι) rι]
+  rw [← card_comap_eq_of_le_range (f1_injective β hβ) rβ, e1,
+    card_comap_eq_of_le_range (f1_injective ι hι) rι]
   exact hi q hq
 
 end Transfer
@@ -120,10 +75,6 @@ section Nbrs
 theorem burnsideF46_Θ_smul_xi1 (c : α.Completion Y) (hc : c.IsFaithful) (a : α.G1)
     (v : α.Γhat) : c.Θ hc (α.xi1 a • v) = f1 (c := c) a • c.Θ hc v := by
   rw [Θ_smul c hc, theta0_xi1 c hc]
-
-theorem burnsideF46_Θ_smul_xi2 (c : α.Completion Y) (hc : c.IsFaithful) (a : α.G2)
-    (v : α.Γhat) : c.Θ hc (α.xi2 a • v) = f2 (c := c) a • c.Θ hc v := by
-  rw [Θ_smul c hc, theta0_xi2 c hc]
 
 theorem burnsideF46_nbr_iff_x (c : α.Completion Y) (hc : c.IsFaithful) (a : α.G1)
     {z z' : α.Γhat} (hz : α.graphHat.Adj xhat z) (hz' : α.graphHat.Adj xhat z') :
@@ -197,52 +148,6 @@ section Orbits
     GPath.nbPaths c.graph u n = pathOrbit (stv c u) q₁ ∪ pathOrbit (stv c u) q₂ ∧
     Disjoint (pathOrbit (stv c u) q₁) (pathOrbit (stv c u) q₂) ∧
     Nat.card ↥(pathOrbit (stv c u) q₁) = Nat.card ↥(pathOrbit (stv c u) q₂)
-
-theorem burnsideF46_pathMap_smul_xi2 (c : α.Completion Y) (hc : c.IsFaithful) (a : α.G2) {n : ℕ}
-    (ph : GPath α.graphHat n) :
-    (c.graphCovering hc).pathMap (α.xi2 a • ph) = f2 (c := c) a • (c.graphCovering hc).pathMap ph :=
-  GPath.ext' fun i _ => by
-    simp only [GraphCovering.pathMap_apply, GPath.smul_apply]
-    exact burnsideF46_Θ_smul_xi2 c hc a (ph i)
-
-theorem burnsideF46_pathMap_inj_l (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
-    {ph ph' : GPath α.graphHat n} (h0 : ph 0 = lhat) (h0' : ph' 0 = lhat)
-    (h : (c.graphCovering hc).pathMap ph = (c.graphCovering hc).pathMap ph') : ph = ph' := by
-  obtain ⟨r, -, hr⟩ := (c.graphCovering hc).lift_path lhat n ((c.graphCovering hc).pathMap ph)
-    (by rw [GraphCovering.pathMap_apply, h0])
-  exact (hr ph ⟨h0, rfl⟩).trans (hr ph' ⟨h0', h.symm⟩).symm
-
-theorem burnsideF46_mem_orbit_iff_l (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
-    {ph ph' : GPath α.graphHat n} (h0 : ph 0 = lhat) (h0' : ph' 0 = lhat) :
-    (c.graphCovering hc).pathMap ph' ∈ pathOrbit (stv c c.lv) ((c.graphCovering hc).pathMap ph) ↔
-      ∃ a : α.G2, α.xi2 a • ph = ph' := by
-  constructor
-  · rintro ⟨g, hg, hgp⟩
-    obtain ⟨a, rfl⟩ := stv_lv_le_range_f2 c hg
-    refine ⟨a, burnsideF46_pathMap_inj_l c hc ?_ h0' ?_⟩
-    · rw [GPath.smul_apply, h0]
-      exact α.xi2_smul_lhat a
-    · rw [burnsideF46_pathMap_smul_xi2]
-      exact hgp
-  · rintro ⟨a, rfl⟩
-    exact ⟨f2 (c := c) a, MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a),
-      (burnsideF46_pathMap_smul_xi2 c hc a ph).symm⟩
-
-theorem burnsideF46_stv_lv_eq_map (c : α.Completion Y) :
-    stv c c.lv = (⊤ : Subgroup α.G2).map (f2 (c := c)) := by
-  refine le_antisymm (fun g hg => ?_) ?_
-  · obtain ⟨a, rfl⟩ := stv_lv_le_range_f2 c hg
-    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_top a)
-  · rintro _ ⟨a, -, rfl⟩
-    exact MulAction.mem_stabilizer_iff.mpr (f2_smul_lv a)
-
-theorem burnsideF46_card_orbit_l (c : α.Completion Y) (hc : c.IsFaithful) {n : ℕ}
-    {ph : GPath α.graphHat n} (h0 : ph 0 = lhat) :
-    Nat.card ↥(pathOrbit (stv c c.lv) ((c.graphCovering hc).pathMap ph)) = (α.gam2 ph).index := by
-  have e := burnsideF45_card_pathOrbit c (burnsideF46_pathMap_zero_l c hc h0)
-  show Nat.card ↥{r | ∃ g ∈ stv c c.lv, g • (c.graphCovering hc).pathMap ph = r} = _
-  rw [e, stabPath_eq_map_gam2 c hc ph h0, burnsideF46_stv_lv_eq_map,
-    Subgroup.relIndex_map_map_of_injective _ _ (f2_injective c hc), Subgroup.relIndex_top_right]
 
 theorem burnsideF46_twoOrb_transfer_l {β : α.Completion Y} {ι : α.Completion Yb}
     (hβ : β.IsFaithful) (hι : ι.IsFaithful) {n : ℕ} (h : burnsideF46_TwoOrb ι ι.lv n) :
@@ -330,19 +235,6 @@ theorem burnsideF46_pathOrbit_smul {u : c.Γ} {n : ℕ} (q : GPath c.graph n) (g
     congr 1
     group
 
-theorem burnsideF46_nbPaths_smul {u : c.Γ} {n : ℕ} (g : c.G0) :
-    GPath.nbPaths c.graph (g • u) n = (fun r => g • r) '' GPath.nbPaths c.graph u n := by
-  ext r
-  constructor
-  · intro hr
-    refine ⟨g⁻¹ • r, ?_, ?_⟩
-    · have := nbPaths_smul hr g⁻¹
-      rwa [inv_smul_smul] at this
-    · show g • g⁻¹ • r = r
-      rw [← GPath.mul_smul', mul_inv_cancel, GPath.one_smul']
-  · rintro ⟨q, hq, rfl⟩
-    exact nbPaths_smul hq g
-
 theorem burnsideF46_twoOrb_smul {u : c.Γ} {n : ℕ} (h : burnsideF46_TwoOrb c u n) (g : c.G0) :
     burnsideF46_TwoOrb c (g • u) n := by
   obtain ⟨q₁, hq₁, q₂, hq₂, hcov, hdisj, hcard⟩ := h
@@ -389,19 +281,6 @@ theorem burnsideF46_nontriv_smul {u : c.Γ} {n : ℕ}
     exact mul_mem_conjSub ht
   · rw [mul_smul, mul_smul, inv_smul_smul]
     exact fun hc => htw (smul_left_cancel g hc)
-
-theorem burnsideF46_card_stabPath_smul {u : c.Γ} {n : ℕ} (k : ℕ)
-    (h : ∀ q ∈ GPath.nbPaths c.graph u n, Nat.card (q.stabPath : Subgroup c.G0) = k)
-    (g : c.G0) {q : GPath c.graph n} (hq : q ∈ GPath.nbPaths c.graph (g • u) n) :
-    Nat.card (q.stabPath : Subgroup c.G0) = k := by
-  have hq' : g⁻¹ • q ∈ GPath.nbPaths c.graph u n := by
-    have := nbPaths_smul hq g⁻¹
-    rwa [inv_smul_smul] at this
-  have e : q = g • (g⁻¹ • q) := by rw [← GPath.mul_smul', mul_inv_cancel, GPath.one_smul']
-  rw [e, GPath.stabPath_smul]
-  show Nat.card ((g⁻¹ • q).stabPath.map (MulAut.conj g).toMonoidHom) = k
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact h _ hq'
 
 end Smul
 

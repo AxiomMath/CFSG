@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.HardMathSupport.Timmesfeld.RootAut.Orbit
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -75,11 +77,6 @@ private theorem isPathMatrix_A (n : ℕ) : IsPathMatrix (CoxeterMatrix.A n) := b
   split_ifs with h
   · exact iff_of_true (by norm_num) (by omega)
   · exact iff_of_false (by norm_num) (by omega)
-
-private theorem B_eq_two_iff_A_eq_two (n : ℕ) (i j : Fin n) :
-    CoxeterMatrix.B n i j = 2 ↔ CoxeterMatrix.A n i j = 2 := by
-  simp only [CoxeterMatrix.A, CoxeterMatrix.B, Matrix.of_apply]
-  split_ifs <;> omega
 
 private theorem isPathMatrix_B (n : ℕ) : IsPathMatrix (CoxeterMatrix.B n) := by
   intro i j hij
@@ -367,10 +364,8 @@ private def DAdj (n : ℕ) (i j : Fin n) : Prop :=
         (j.val + 3 = n ∧ (i.val + 2 = n ∨ i.val + 1 = n))
 
 private theorem D_eq_zero_iff {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (hij : i ≠ j) :
-    CartanMatrix.D n i j = 0 ↔ ¬ DAdj n i j := by
-  unfold CartanMatrix.D
-  simp only [Matrix.of_apply]
-  rw [ite_eq_right hij, ite_eq_right (by omega : ¬ n ≤ 2)]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = 0 ↔ ¬ DAdj n i j := by
+  rw [D_apply', ite_eq_right (fun h => hij (Fin.ext h)), ite_eq_right (by omega : ¬ n ≤ 2)]
   unfold DAdj
   split_ifs with h1 h2 h3 h4
   · simp [h1]
@@ -384,11 +379,11 @@ private theorem D_adj_iff {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (hij : i ≠ j)
   rw [ggCoxeterMatrixD_apply, ite_eq_right hij]
   have hD := D_eq_zero_iff hn hij
   by_cases h : DAdj n i j
-  · have hne : CartanMatrix.D n i j ≠ 0 := by
+  · have hne : CartanMatrix.D n i.rev j.rev ≠ 0 := by
       intro h0
       exact (hD).mp h0 h
     simp [hne, h]
-  · have hzero : CartanMatrix.D n i j = 0 := (hD).mpr h
+  · have hzero : CartanMatrix.D n i.rev j.rev = 0 := (hD).mpr h
     simp [hzero, h]
 
 private theorem mem_nbr_D {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} :

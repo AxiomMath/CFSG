@@ -56,6 +56,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscE189Model
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Std
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpPhi
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -82,16 +83,6 @@ structure AxisSeed (Ω : Set (Subgroup G)) (K : Subgroup G) (z : G) (M₂ M₃ :
     oddQuotMk z ⟨z, h₁⟩ * oddQuotMk z ⟨u₂, h₂⟩ = oddQuotMk z ⟨u₃, h₃⟩
 
 namespace Seed
-
-theorem eq_or_eq_of_card_two {n : ℕ} (hn : n = 2) {a b : Fin n} (hab : a ≠ b) (j : Fin n) :
-    j = a ∨ j = b := by
-  have hj := j.2
-  have n01 : a.val ≠ b.val := fun e => hab (Fin.ext e)
-  by_contra hcon
-  push Not at hcon
-  have a1 : j.val ≠ a.val := fun e => hcon.1 (Fin.ext e)
-  have a2 : j.val ≠ b.val := fun e => hcon.2 (Fin.ext e)
-  omega
 
 theorem exists_central_lift {U X : Type} [Group U] [Group X] [Group.IsPerfect U] (ψ : U →* X)
     (hker : ψ.ker ≤ Subgroup.center U) {x : X} (hx : x ∈ ψ.range)
@@ -127,7 +118,7 @@ theorem exists_axisSeed {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (hp :
     rintro rfl
     rw [ht₁] at hj₀
     exact absurd hj₀.1 (by decide)
-  have hj₀i₀ : j₀ = i₀ := (Seed.eq_or_eq_of_card_two hcard hne j₀).resolve_right hj₀ne
+  have hj₀i₀ : j₀ = i₀ := (eq_cases_of_card_two hcard hne j₀).resolve_right hj₀ne
   have hexK : exactCore z K = K := C.exactCore_K
   have hKbar : modOdd z K = (C.psi i₀).range := by
     rw [← hj₀i₀, ← hKimg, hexK]

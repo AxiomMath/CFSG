@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.U3Even
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,21 +38,6 @@ theorem threeTwoWitness_statedProj_commuting_mod {ι K : Type} [Fintype ι] [Dec
       obtain ⟨u, hu⟩ := hmem c' h
       exact hxns u hu
   · exact Commute.map (show Commute a c' from Subtype.ext hc) π
-
-theorem exists_units_orderOf_eq {K : Type} [Field K] [Finite K] {d : ℕ} (hd : d ∣ Nat.card Kˣ) :
-    ∃ g : Kˣ, orderOf g = d := by
-  have : IsCyclic Kˣ := inferInstance
-  obtain ⟨γ, hγ⟩ := IsCyclic.exists_generator (α := Kˣ)
-  have hN : orderOf γ = Nat.card Kˣ := orderOf_eq_card_of_forall_mem_zpowers hγ
-  obtain ⟨m, hm⟩ := hd
-  have hpos : 0 < Nat.card Kˣ := Nat.card_pos
-  have hm0 : m ≠ 0 := by
-    intro h
-    rw [hm, h] at hpos
-    simp at hpos
-  refine ⟨γ ^ m, ?_⟩
-  rw [orderOf_pow_of_dvd hm0 (by rw [hN, hm]; exact dvd_mul_left _ _), hN, hm]
-  exact Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hm0)
 
 section Torus
 
@@ -245,7 +231,7 @@ theorem threeTwoWitness_psu_three_cube {K : Type} [Field K] [Finite K] {f : ℕ}
   have h9 : 9 ∣ Nat.card Kˣ := by
     rw [hN]
     exact Dvd.dvd.mul_right (by omega) _
-  obtain ⟨g, hg⟩ := exists_units_orderOf_eq h9
+  obtain ⟨g, hg⟩ := u5t_exists_orderOf h9
   have hg9 : g ^ 9 = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
   have hg3 : g ^ 3 ≠ 1 := by
     intro h

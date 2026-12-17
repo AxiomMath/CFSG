@@ -125,7 +125,7 @@ private theorem stageT_false (hS : StandardSetting G L) (θ : L ≃* alternating
       exact this
     have hgrow := Group.normalizerCondition_of_isNilpotent (G := (S' : Subgroup G))
       (S.subgroupOf (S' : Subgroup G)) hlt
-    obtain ⟨⟨x, hxS'⟩, hxN, hxH⟩ := IsConcreteLE.exists_of_lt hgrow
+    obtain ⟨⟨x, hxS'⟩, hxN, hxH⟩ := exists_mem_notMem_of_lt hgrow
     have hxS : x ∉ S := fun hx => hxH hx
     have hconjS : ∀ s ∈ S, x * s * x⁻¹ ∈ S := fun s hs =>
       (mem_normalizer_iff.1 hxN ⟨s, hSS' hs⟩).1 hs

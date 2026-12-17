@@ -7,6 +7,11 @@ import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.NormNum.Inv
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -42,62 +47,6 @@ theorem cntK_zero (x : Nat) : cntK 0 x = 0 := rfl
 theorem cntK_succ (f x : Nat) :
     cntK (f + 1) x = bif x == 0 then 0 else cntK f (x &&& (x - 1)) + 1 := rfl
 
-private theorem land_pred_two_mul (y : Nat) (hy : y ≠ 0) :
-    (2 * y) &&& (2 * y - 1) = 2 * (y &&& (y - 1)) := by
-  have e : 2 * y - 1 = 2 * (y - 1) + 1 := by omega
-  rw [e]
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_and]
-  cases i with
-  | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-  | succ i =>
-    have h1 : 2 * y / 2 = y := by omega
-    have h2 : (2 * (y - 1) + 1) / 2 = y - 1 := by omega
-    have h3 : 2 * (y &&& (y - 1)) / 2 = (y &&& (y - 1)) := by omega
-    simp only [Nat.testBit_succ, h1, h2, h3, Nat.testBit_and]
-
-theorem testBit_land_pred : ∀ x : Nat, x ≠ 0 →
-    ∃ i₀, x.testBit i₀ = true ∧ ∀ i, (x &&& (x - 1)).testBit i = (x.testBit i && i != i₀) := by
-  intro x
-  induction x using Nat.strong_induction_on with
-  | _ x ih =>
-    intro hx
-    rcases Nat.even_or_odd x with ⟨y, rfl⟩ | ⟨y, rfl⟩
-    · have hy : y ≠ 0 := by omega
-      obtain ⟨j, hj, hjb⟩ := ih y (by omega) hy
-      refine ⟨j + 1, ?_, fun i => ?_⟩
-      · rw [show y + y = 2 * y by omega, Nat.testBit_succ]
-        simpa using hj
-      · rw [show y + y = 2 * y by omega, land_pred_two_mul y hy]
-        cases i with
-        | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-        | succ i =>
-          have h1 : 2 * y / 2 = y := by omega
-          have h3 : 2 * (y &&& (y - 1)) / 2 = (y &&& (y - 1)) := by omega
-          simp only [Nat.testBit_succ, h1, h3, hjb i]
-          simp
-    · refine ⟨0, by simp [Nat.testBit_zero], fun i => ?_⟩
-      have e : (2 * y + 1) &&& (2 * y + 1 - 1) = 2 * y := by
-        rw [show 2 * y + 1 - 1 = 2 * y by omega]
-        apply Nat.eq_of_testBit_eq
-        intro i
-        rw [Nat.testBit_and]
-        cases i with
-        | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-        | succ i =>
-          have h1 : (2 * y + 1) / 2 = y := by omega
-          have h2 : 2 * y / 2 = y := by omega
-          simp only [Nat.testBit_succ, h1, h2, Bool.and_self]
-      rw [e]
-      cases i with
-      | zero => simp [Nat.testBit_zero, Nat.mul_mod_right]
-      | succ i =>
-        have h1 : (2 * y + 1) / 2 = y := by omega
-        have h2 : 2 * y / 2 = y := by omega
-        simp only [Nat.testBit_succ, h1, h2]
-        simp
-
 theorem countP_range_split (p q : Nat → Bool) (i₀ : Nat) (hp : ∀ a, p a = (q a || a == i₀))
     (hq : q i₀ = false) : ∀ m, (List.range m).countP p =
       (List.range m).countP q + (if i₀ < m then 1 else 0)
@@ -121,7 +70,7 @@ theorem countP_range_split (p q : Nat → Bool) (i₀ : Nat) (hp : ∀ a, p a = 
 
 theorem cntB_land_pred {n x : Nat} (hx : x ≠ 0) (hn : x < 2 ^ n) :
     cntB n x = cntB n (x &&& (x - 1)) + 1 := by
-  obtain ⟨i₀, h0, hb⟩ := testBit_land_pred x hx
+  obtain ⟨i₀, h0, hb⟩ := SmithL6.CollK.testBit_land_sub_one x hx
   have hi : i₀ < n := by
     by_contra hc
     have : x < 2 ^ i₀ := lt_of_lt_of_le hn (Nat.pow_le_pow_right (by omega) (by omega))
@@ -156,11 +105,6 @@ theorem cntK_eq {n : Nat} : ∀ (f x : Nat), x < 2 ^ n → cntB n x ≤ f → cn
       rw [cntK_eq f _ hlt (by omega), ← hb]
       simp [hx]
 
-theorem map_getD_range (P : List Nat) : (List.range P.length).map (fun j => P.getD j 0) = P := by
-  apply List.ext_getElem (by simp)
-  intro n h1 h2
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2]
-
 theorem countP_eq_range (P : List Nat) (f : Nat → Bool) :
     P.countP f = (List.range P.length).countP (fun j => f (P.getD j 0)) := by
   conv_lhs => rw [← map_getD_range P]
@@ -175,14 +119,14 @@ theorem meetCard_eq {pts P : List Nat} (hpts : uPts () = pts.toArray) (hlen : pt
     exact lt_of_le_of_lt Nat.and_le_left (ptBits_lt _ _)
   rw [cntK_eq 693 _ hx (cntB_le _ _)]
   unfold meetCard planePtsArr
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   unfold planePts cntB
   rw [List.filter_toArray, List.size_toArray, List.filter_filter, ← List.countP_eq_length_filter]
   refine List.countP_congr fun a ha => ?_
   have ha' : a < 693 := List.mem_range.mp ha
   have e : ∀ k < 891, inPlane k a = (P.getD k 0).testBit a := fun k hk => by
     rw [hP k hk, testBit_ptBits, hlen]
-    simp only [inPlane, maskArr_get hk, hpts, CFSG.SmithL6.Kernel.get0]
+    simp only [inPlane, maskArr_get hk, hpts, get!_nat]
     simp [ha']
   rw [Nat.testBit_and, e i hi, e j hj, Bool.and_comm]
 

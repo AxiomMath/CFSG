@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankLists
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -48,10 +49,6 @@ theorem rank_ge_three_of_in1512_auxNotDvdOne {p : ℕ} (hp5 : 5 ≤ p) : ¬ p �
 theorem rank_ge_three_of_in1512_auxNotDvdThree {p : ℕ} (hp5 : 5 ≤ p) : ¬ p ∣ 3 := fun hd =>
   absurd (Nat.le_of_dvd (by norm_num) hd) (by omega)
 
-theorem rank_ge_three_of_in1512_auxCard (Q : TauCeti.PrimePower) : 1 ≤ Q.card := by
-  have := Q.isPrimePow_card.two_le
-  omega
-
 theorem rank_ge_three_of_in1512 {d : TauCeti.LieTypeIndex} (hd : In1512 d) {p z : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (h : 3 ≤ mRankChev d p z) :
     (∃ Q, d = .A 3 Q ∧ p ∣ Q.card - 1) ∨ (∃ Q, d = .twistedA 3 Q ∧ p ∣ Q.card + 1) ∨
@@ -61,7 +58,7 @@ theorem rank_ge_three_of_in1512 {d : TauCeti.LieTypeIndex} (hd : In1512 d) {p z 
   | A rank Q =>
     have hr : rank = 2 ∨ rank = 3 ∨ rank = 4 ∨ rank = 5 ∨ rank = 6 := by
       rcases rank with _ | _ | _ | _ | _ | _ | _ | n <;> simp only [In1512] at hd <;> omega
-    have hQ := rank_ge_three_of_in1512_auxCard Q
+    have hQ := one_le_primePower_card_excFive Q
     rcases hr with rfl | rfl | rfl | rfl | rfl
     · change 3 ≤ rkLin 3 true Q.card p z at h
       rcases rank_ge_three_of_in1512_auxLin (by norm_num) h with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
@@ -113,7 +110,7 @@ theorem rank_ge_three_of_in1512 {d : TauCeti.LieTypeIndex} (hd : In1512 d) {p z 
   | B rank Q =>
     have hr : rank = 2 ∨ rank = 3 := by
       rcases rank with _ | _ | _ | _ | n <;> simp only [In1512] at hd <;> omega
-    have hQ := rank_ge_three_of_in1512_auxCard Q
+    have hQ := one_le_primePower_card_excFive Q
     rcases hr with rfl | rfl
     · change 3 ≤ 2 / eS Q.card p at h
       have := Nat.div_le_self 2 (eS Q.card p)
@@ -124,7 +121,7 @@ theorem rank_ge_three_of_in1512 {d : TauCeti.LieTypeIndex} (hd : In1512 d) {p z 
   | twistedD rank Q =>
     have hr : rank = 4 := by
       rcases rank with _ | _ | _ | _ | _ | n <;> simp only [In1512] at hd; omega
-    have hQ := rank_ge_three_of_in1512_auxCard Q
+    have hQ := one_le_primePower_card_excFive Q
     subst hr
     change 3 ≤ 4 / eS Q.card p - (if eP Q.card p ∣ 4 then 1 else 0) at h
     have h1 := rank_ge_three_of_in1512_auxDiv (m := 4) (e := eS Q.card p) (by norm_num) (by omega)

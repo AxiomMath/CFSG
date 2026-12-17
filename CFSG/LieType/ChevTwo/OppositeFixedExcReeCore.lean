@@ -88,16 +88,6 @@ theorem ree_scale_pos (t : ReeTag) (i : Fin t.tag.rank) : 0 < t.scale i := by
   · cases t <;> decide
   · exact one_pos
 
-theorem reeDualRoot_neg {t : ReeTag} {γ : Fin t.tag.rank → ℤ} (hγ : IsRoot t.tag γ) :
-    t.dualRoot (-γ) = -t.dualRoot γ := by
-  funext j
-  have hdvd : t.quadForm γ ∣ 2 * t.dualMapInt γ j :=
-    Int.dvd_of_emod_eq_zero ((ReeTag.rootDualityCheck_spec hγ).2.1 j)
-  have h1 : t.dualMapInt (-γ) j = -t.dualMapInt γ j := by
-    simp [ReeTag.dualMapInt]
-  simp only [ReeTag.dualRoot, Pi.neg_apply, h1, ReeTag.quadForm_neg]
-  rw [mul_neg, Int.neg_ediv_of_dvd hdvd]
-
 theorem reeDualRoot_apply_eq_zero_iff (t : ReeTag) {γ : Fin t.tag.rank → ℤ}
     (hγ : IsRoot t.tag γ) (j : Fin t.tag.rank) :
     t.dualRoot γ j = 0 ↔ γ (t.perm.symm j) = 0 := by

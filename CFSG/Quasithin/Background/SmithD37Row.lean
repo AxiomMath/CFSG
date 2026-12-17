@@ -112,3 +112,22 @@ theorem natAut_apply (Mm : MatModel L₁ L₂ F d) (l : ↥L₁) (x : natMod F d
 end Nat
 
 end CFSG.Quasithin.SmithD37
+
+end
+
+namespace CFSG.Quasithin.SmithD37
+open scoped commutatorElement
+open scoped Matrix
+variable {F : Type} [Field F] {d : ℕ}
+
+public theorem glAut_injective :
+    Function.Injective (glAut : Matrix.GeneralLinearGroup (Fin d) F →* MulAut (natMod F d)) := by
+  intro g h hgh
+  apply Units.ext
+  apply Matrix.toLin'.injective
+  refine LinearMap.ext fun v => ?_
+  have hv := congrArg (fun φ : MulAut (natMod F d) =>
+    Multiplicative.toAdd (φ (Multiplicative.ofAdd v))) hgh
+  simpa [glAut_apply] using hv
+
+end CFSG.Quasithin.SmithD37

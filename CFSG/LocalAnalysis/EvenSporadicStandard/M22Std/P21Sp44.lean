@@ -73,7 +73,7 @@ theorem prop21_sp44_partial
     LieModel (egaLayer G) .PSp 2 2 2 ∧
       z ∉ egaLayer G ⊔ centralizer (egaLayer G : Set G) := by
   have hE := eData_Sp44 hS
-  have hc := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hS
+  have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hS
   have hbig : 1440 < Nat.card (egaLayer (G ⧸ fusionOddCore G)) := by
     rw [card_of_statedClassicalModel_psp_two_two hc]
     norm_num
@@ -82,6 +82,6 @@ theorem prop21_sp44_partial
     fun u hu hu1 => noBadCent_of_noNine (by omega) u hu hu1
       fun P hP => P21H.no_involution_centralizes_nine_sp44 hS u hu hu1 P hP
   subst hU
-  exact ⟨CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eU.symm hS, hzU⟩
+  exact ⟨LieModel.of_mulEquiv eU.symm hS, hzU⟩
 
 end CFSG.EvenSporadicStandard.M22Std

@@ -6,7 +6,6 @@ public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
 public import CFSG.Certificates.Kernel.KDenseP.ReplaySound
 public import CFSG.Certificates.Kernel.KDenseP.ReplayDup
-public import CFSG.Certificates.Kernel.KDenseP.Norton.MonoAll
 public import CFSG.Certificates.Kernel.KDenseP.Norton.C125200
 public import CFSG.Certificates.Kernel.KDenseP.Norton.C125201
 public import CFSG.Certificates.Kernel.KDenseP.Norton.C125202
@@ -146,9 +145,9 @@ theorem c125205 : agreeAll (nodeQPairs 2) = true :=
 theorem c125206 : EdgeNoncomm.moveCheck (qW 0) (aV ()) = true ∧
     EdgeNoncomm.moveCheck (qW 1) (aV ()) = true ∧ EdgeNoncomm.moveCheck (qW 2) (aV ()) = true := by
   have h := (kd_nrt% CFSG.KD.NRT.c125206 [] n125206).2
-  exact ⟨moveCheck_of_sepL (h (qW 0, []) (by simp [n125206])),
-    moveCheck_of_sepL (h (qW 1, []) (by simp [n125206])),
-    moveCheck_of_sepL (h (qW 2, []) (by simp [n125206]))⟩
+  exact ⟨MonThreeB.moveCheck_of_sep (h (qW 0, []) (by simp [n125206])),
+    MonThreeB.moveCheck_of_sep (h (qW 1, []) (by simp [n125206])),
+    MonThreeB.moveCheck_of_sep (h (qW 2, []) (by simp [n125206]))⟩
 
 theorem c125210 : agreeAll sevenOrderPairs = true :=
   (kd_nrtK% CFSG.KD.NRT.c125210 sevenOrderPairs []).1
@@ -161,8 +160,8 @@ theorem c125212 : EdgeNoncomm.moveCheck dW (aV ()) = true ∧ EdgeNoncomm.moveCh
     (List.range 7).all (fun k => EdgeNoncomm.moveCheck (sevenNeWord k) (aV ())) = true := by
   have h := (kd_nrtK% CFSG.KD.NRT.c125212 [] n125212).2
   have hd := h (tauS dW) (by simp [n125212])
-  refine ⟨moveCheck_of_suffix (w := dW) (s := [.xi, .tau]) hd.1 hd.2.1 hd.2.2, moveCheck_of_sepL (h (zW, []) (by simp [n125212])),
-    List.all_eq_true.2 fun k hk => moveCheck_of_sepL (h (sevenNeWord k, []) ?_)⟩
+  refine ⟨moveCheck_of_suffix (w := dW) (s := [.xi, .tau]) hd.1 hd.2.1 hd.2.2, MonThreeB.moveCheck_of_sep (h (zW, []) (by simp [n125212])),
+    List.all_eq_true.2 fun k hk => MonThreeB.moveCheck_of_sep (h (sevenNeWord k, []) ?_)⟩
   exact List.mem_append_right _ (List.mem_map.2 ⟨k, hk, rfl⟩)
 
 theorem c125220 : agreeAll sevenXPairs = true := (kd_nrtK% CFSG.KD.NRT.c125220 sevenXPairs []).1
@@ -178,7 +177,7 @@ theorem c125223 :
       (List.range 7).all (fun k => EdgeNoncomm.moveCheck (sevenNeYWord k) (aV ())) = true := by
   have h := (kd_nrtK% CFSG.KD.NRT.c125223 [] n125223).2
   refine ⟨List.all_eq_true.2 fun k hk => ?_,
-    List.all_eq_true.2 fun k hk => moveCheck_of_sepL (h (sevenNeYWord k, []) ?_)⟩
+    List.all_eq_true.2 fun k hk => MonThreeB.moveCheck_of_sep (h (sevenNeYWord k, []) ?_)⟩
   · have hx := h (tauS (sevenNeXWord k)) (List.mem_append_left _ (List.mem_map.2 ⟨k, hk, rfl⟩))
     exact moveCheck_of_suffix (w := sevenNeXWord k) (s := [.xi, .tau]) hx.1 hx.2.1 hx.2.2
   · exact List.mem_append_right _ (List.mem_map.2 ⟨k, hk, rfl⟩)

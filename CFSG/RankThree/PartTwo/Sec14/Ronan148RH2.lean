@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148RH2Inner
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148RH2EF
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148SH2Rows
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowM24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -17,16 +23,6 @@ open CFSG.RankThree.PartTwo.Sec4.Ronan148S CFSG.RankThree.PartTwo.Sec14.Ronan148
 section Exclusion
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_mem_centralizer {L : Subgroup G} (hZ : Subgroup.center L = ⊥) {x : G}
-    (hxL : x ∈ L) (hxC : x ∈ Subgroup.centralizer (L : Set G)) : x = 1 := by
-  have hmem : (⟨x, hxL⟩ : L) ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxC) g.1 g.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
 
 theorem false_of_e9Move_EF (hEF : partTwoE G = partTwoF G) {L A : Subgroup G} {d t : G}
     (hZ : Subgroup.center L = ⊥) (hcube : CubeInner L) (hLn : L.Normal)
@@ -77,7 +73,7 @@ theorem false_of_e9Move_EF (hEF : partTwoE G = partTwoF G) {L A : Subgroup G} {d
   have hG3 : ∀ E : Subgroup G, CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 27 := by
     intro E hE
     have h1 := card_le_nine_mul_of_inner hZ hcube (fun g _ => hNL g) hE h9
-    have h2 := hX3 _ inf_le_right (isElemAbelian_mono inf_le_left hE)
+    have h2 := hX3 _ inf_le_right (Sec19.SimsC198.isElemAbelian_of_le inf_le_left hE)
     omega
   have hL9 : ∀ E : Subgroup G, E ≤ L → CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 9 := by
     intro E hEL hE
@@ -109,7 +105,7 @@ theorem false_of_e9Move_EF (hEF : partTwoE G = partTwoF G) {L A : Subgroup G} {d
     exact ha₂C
   set E : Subgroup L := (A ⊓ L).subgroupOf L with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_comap L.subtype L.subtype_injective (isElemAbelian_mono inf_le_left hA.1)
+    isElemAbelian_comap L.subtype L.subtype_injective (Sec19.SimsC198.isElemAbelian_of_le inf_le_left hA.1)
   have hEcard : Nat.card E = 9 := by
     rw [hE, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv,
       hAL9]
@@ -117,12 +113,12 @@ theorem false_of_e9Move_EF (hEF : partTwoE G = partTwoF G) {L A : Subgroup G} {d
   have hs1 : (⟨a₁, ha₁L⟩ : L) ≠ 1 := fun h => ha₁1 (congrArg Subtype.val h)
   obtain ⟨n, hn, hns⟩ := hmove E hEab hEcard _ hsE hs1
   have hnA : (n : G) ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_of_subgroupOf inf_le_right hn
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right hn
   have hnAA := mem_normalizer_of_split hsplit n.2 hnA
   have hnd := hN hnAA
   apply hns
-  rw [← zpowers_subgroupOf ha₁L]
-  refine mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr ha₁L) ?_
+  rw [← main_subgroupOf_zpowers ha₁L]
+  refine Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr ha₁L) ?_
   have hmem : (n : G) * d * (n : G)⁻¹ ∈ Subgroup.zpowers d :=
     (Subgroup.mem_normalizer_iff.mp hnd d).mp (Subgroup.mem_zpowers d)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -148,7 +144,7 @@ theorem false_of_e9Move_EF (hEF : partTwoE G = partTwoF G) {L A : Subgroup G} {d
   have hvC : (a₁ ^ k)⁻¹ * ((n : G) * a₁ * (n : G)⁻¹) ∈ Subgroup.centralizer (L : Set G) := by
     rw [hv]
     exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ ha₂C k) (Subgroup.inv_mem _ ha₂C)
-  have hv1 := eq_one_of_mem_centralizer hZ hvL hvC
+  have hv1 := thc_eq_one hZ hvL hvC
   have hconj : (n : G) * a₁ * (n : G)⁻¹ = a₁ ^ k := by
     rw [inv_mul_eq_one] at hv1
     exact hv1.symm
@@ -178,7 +174,7 @@ theorem rowH2_of_e9Move {S : Type} [Group S] [Finite S]
   have hKC : K ≤ C := hKL.trans hLC
   have hSL : SectionFourHyp ↥L :=
     Census.sectionFourHyp_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLC)
-      (sectionFourHyp_subgroup hC4 (L.subgroupOf C))
+      (Census.sectionFourHyp_subgroup hC4 (L.subgroupOf C))
   have hZ : Subgroup.center ↥L = ⊥ :=
     hZS ↥L hSL hLq (isPGroup_center_of_normal hCθ hLC hCL hLq) ⟨e⟩
   set eL : ↥L ≃* S := (quotCenterEquivOfEqBot hZ).trans e with heL
@@ -222,12 +218,12 @@ theorem rowH2_of_e9Move {S : Type} [Group S] [Finite S]
   have hN' : Subgroup.normalizer (A' : Set C) ≤
       Subgroup.normalizer (Subgroup.zpowers d' : Set C) := by
     intro g hg
-    have h1 : (g : Γ) ∈ Subgroup.normalizer (A : Set Γ) := mem_normalizer_of_subgroupOf hAC hg
+    have h1 : (g : Γ) ∈ Subgroup.normalizer (A : Set Γ) := OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hAC hg
     have h2 := hNd g g.2 h1
-    rw [← zpowers_subgroupOf (hAC hdA)]
-    exact mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr (hAC hdA)) h2
+    rw [← main_subgroupOf_zpowers (hAC hdA)]
+    exact Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr (hAC hdA)) h2
   have h1080 : 1080 ∣ Nat.card ↥K := by
-    rw [← Sec13.card_eq_of_isTripleCover_six hA6]
+    rw [← Res7DescFix.card_eq_of_isTripleCover_a6 hA6]
     exact Subgroup.card_quotient_dvd_card _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -331,7 +327,7 @@ theorem rowOfH2_ru
       ru_orderChecks.1 ru_orderChecks.2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   · intro g hg
-    obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hc, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+    obtain ⟨x, y, -, hx, hy, -, hzx, hzy, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
     exact pow_three_of_pow_nine_of_mulEquiv (b'.symm : Spor .Ru ≃* Blueprint.NativeSporadic.Ru)
       hx hy hzx hzy hc CFSG.RankThree.Asc83Table.Ru.factorization_card hg
 

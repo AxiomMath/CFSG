@@ -56,12 +56,6 @@ theorem sum_sgn_of_not_perp (b : LinearMap.BilinForm (ZMod 2) E) (K : Submodule 
   simp only [mul_neg, mul_one, Finset.sum_neg_distrib] at hshift
   linarith
 
-omit [Fintype E] in
-theorem sub_eq_add_zmod_two (v a : E) : v - a = v + a := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right]
-  rw [← two_smul (ZMod 2) a]
-  simp [show (2 : ZMod 2) = 0 from rfl]
-
 theorem fourier_lagrangianFun (b : LinearMap.BilinForm (ZMod 2) E) (hb : b.Nondegenerate)
     (halt : ∀ v, b v v = 0) {m : ℕ} (hE : finrank (ZMod 2) E = 2 * m)
     (K : Submodule (ZMod 2) E) [DecidablePred (· ∈ K)] (hK : finrank (ZMod 2) K = m)
@@ -107,7 +101,7 @@ theorem fourier_lagrangianFun (b : LinearMap.BilinForm (ZMod 2) E) (hb : b.Nonde
     intro k
     simp only [map_add, LinearMap.add_apply, halt a, zero_add, sgn_add]
     ring
-  rw [Finset.sum_congr rfl (fun k _ => hterm k), ← Finset.mul_sum, sub_eq_add_zmod_two]
+  rw [Finset.sum_congr rfl (fun k _ => hterm k), ← Finset.mul_sum, ZModModule.sub_eq_add]
   by_cases h : u + a ∈ K
   · rw [ite_eq_left h, sum_sgn_of_perp b K ((hmemperp _).2 h), hcardK, hsymm u a]
     field_simp
@@ -145,3 +139,15 @@ theorem signOp_fourier_lagrangianFun (b : LinearMap.BilinForm (ZMod 2) E) (hb : 
   rw [fourier_lagrangianFun b hb halt hE K hK hKK a, signOp_lagrangianFun b K a q hq]
 
 end CFSG.Monster
+
+end
+
+namespace CFSG.Monster.Griess
+
+public theorem sgn_eq_one_or (t : ZMod 2) : sgn t = 1 ∨ sgn t = -1 := by
+  unfold sgn
+  split_ifs
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+end CFSG.Monster.Griess

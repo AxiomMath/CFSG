@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,14 +30,6 @@ theorem braid_of_rels {R : Type*} [Ring R] {a b : R} (ha2 : a + a = 0) (hb2 : b 
   · rw [e3, ha2, ha, haba]
     abel
 
-theorem cube_eq_one_of_braid {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxyx : x * y * x = y * x * y) : (x * y) ^ 3 = 1 := by
-  calc (x * y) ^ 3 = (x * y * x) * (y * x * y) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (x * y * x) * (x * y * x) := by rw [hxyx]
-    _ = x * y * (x * x) * y * x := by simp only [mul_assoc]
-    _ = 1 := by rw [hx, mul_one, mul_assoc x y y, hy, mul_one, hx]
-
 theorem braid_of_rankOneRels {G : Type*} [Group G] {k : Type*} [Field k] (h2 : (1 : k) + 1 = 0)
     (R : RankOneRels G k) :
     R.x 1 * R.x 1 = 1 ∧ R.y 1 * R.y 1 = 1 ∧ R.x 1 * R.y 1 * R.x 1 = R.y 1 * R.x 1 * R.y 1 := by
@@ -63,7 +56,7 @@ theorem HasOrderThree.of_involutions {D : UniversalRootDatum K} {n : Fin D.rank 
     (hx : x ∈ D.rootGroup (Pi.single i 1)) (hy : y ∈ D.rootGroup (-Pi.single i 1)) (hx1 : x ≠ 1)
     (hx2 : x * x = 1) (hy2 : y * y = 1) (hbraid : x * y * x = y * x * y) :
     HasOrderThree D i := by
-  refine ⟨x, hx, y, hy, cube_eq_one_of_braid hx2 hy2 hbraid, x, fun h => ?_⟩
+  refine ⟨x, hx, y, hy, pow_three_of_braid hx2 hy2 hbraid, x, fun h => ?_⟩
   have h1 : x * y * x = y := by rw [h, ← mul_assoc, hx2, one_mul]
   have h2 : y * x * y = y := hbraid ▸ h1
   have h3 : y * x = 1 := mul_eq_right.1 h2

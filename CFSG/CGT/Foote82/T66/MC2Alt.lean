@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 import CFSG.RankThree.PartTwo.Sec19.SimsItem316SmallModels
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -29,21 +32,6 @@ theorem injective_of_isSimpleGroup {A T : Type*} [Group A] [IsSimpleGroup A] [Gr
     obtain ⟨t, ht⟩ := exists_ne (1 : T)
     obtain ⟨a, rfl⟩ := hα t
     exact ht ((MonoidHom.mem_ker).1 (h ▸ Subgroup.mem_top a))
-
-theorem nontrivial_alt {n : ℕ} (hn : 3 ≤ n) : Nontrivial (alternatingGroup (Fin n)) :=
-  alternatingGroup.nontrivial_of_three_le_card (by simpa using hn)
-
-theorem factorial_div_two_inj {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (h : a.factorial / 2 = b.factorial / 2) : a = b := by
-  have h2a : 2 ∣ a.factorial := Nat.dvd_factorial (by norm_num) ha
-  have h2b : 2 ∣ b.factorial := Nat.dvd_factorial (by norm_num) hb
-  have : a.factorial = b.factorial := by
-    obtain ⟨x, hx⟩ := h2a
-    obtain ⟨y, hy⟩ := h2b
-    rw [hx, hy] at h ⊢
-    simp at h
-    rw [h]
-  exact (Nat.factorial_inj (by omega)).1 this
 
 section Transport
 
@@ -160,7 +148,7 @@ theorem altSetup {G L : Subgroup (GLV V)} {s : GLV V} (h : StdForm G L s)
   have hLG : L ≤ G := stdForm_L_le h
   have hev : Even (Nat.card ↥(G ⊓ Subgroup.centralizer (L : Set (GLV V)))) :=
     even_iff_two_dvd.2 ((by norm_num : 2 ∣ 4).trans h4)
-  obtain ⟨t, htK, ht2⟩ := CFSG.StandardSubgroupAPI.exists_mem_orderOf_eq_two_of_even hev
+  obtain ⟨t, htK, ht2⟩ := exists_involution_mem_of_even hev
   have hcompt := h.component_of_inv t htK.1 ht2 htK.2
   set t' : ↥G := ⟨t, htK.1⟩ with ht'
   set σt := iota ψ t' with hσt
@@ -178,9 +166,9 @@ theorem altSetup {G L : Subgroup (GLV V)} {s : GLV V} (h : StdForm G L s)
   obtain ⟨h5, hLeq⟩ := eq_altOn_of_isComponentOf hR (by rw [hCR]) (by rw [hCR]; exact inf_le_right)
     hcomp
   set F : Set (Fin m) := {i | ∀ r ∈ Subgroup.zpowers σt, r i = i} with hF
-  have hFc : Fᶜ = (σt.support : Set (Fin m)) := by
+  have hFc : Fᶜ = (σt.supportFinset : Set (Fin m)) := by
     ext i
-    simp only [hF, Set.mem_compl_iff, Set.mem_ofPred_eq, Finset.mem_coe, Equiv.Perm.mem_support]
+    simp only [hF, Set.mem_compl_iff, Set.mem_ofPred_eq, Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
     constructor
     · intro hi hσi
       apply hi
@@ -259,23 +247,6 @@ theorem card_eq_of_surjective (hd : AltData G L ψ F) {T : Type*} [Group T] [Non
   exact Nat.card_congr (Equiv.ofBijective α ⟨injective_of_isSimpleGroup α hα, hα⟩)
 
 end AltData
-
-omit [Finite V] in
-theorem isAltNaturalModule_of_omegaPlus_three {L : Subgroup (GLV V)}
-    (h : IsOmegaPlusModule L 3) : IsAltNaturalModule L 8 := by
-  obtain ⟨φ, ψ, hψ⟩ := CFSG.RankThree.PartTwo.Sec19.SimsItem316Small.omegaPlusTwo_three_model
-  obtain ⟨α, hα, β, hβ, hker, hR⟩ := h
-  refine ⟨φ.toMonoidHom.comp α, φ.surjective.comp hα, ψ.toAddMonoidHom.comp β,
-    ψ.surjective.comp hβ, ?_, ?_⟩
-  · rw [← hker]
-    ext w
-    simp
-  · intro ℓ w w' hw x hx
-    have := hR ℓ w w' hw
-    simp only [AddMonoidHom.coe_comp, Function.comp_apply, AddEquiv.coe_toAddMonoidHom,
-      MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom] at hx ⊢
-    rw [this]
-    exact hψ (α ℓ) (β w) x hx
 
 omit [Finite V] in
 theorem case_omegaMinus {G L : Subgroup (GLV V)} {m : ℕ} {ψ : ↥G ≃* alternatingGroup (Fin m)}

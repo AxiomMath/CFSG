@@ -12,13 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
-private theorem innerAut_normal' (Q : Type) [Group Q] : (innerAut Q).Normal where
-  conj_mem n hn β := by
-    obtain ⟨g, rfl⟩ := hn
-    refine ⟨β g, ?_⟩
-    ext x
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 private theorem isSolvable_of_isCyclic_sylow_two {K : Type} [Group K] [Finite K]
     (S : Sylow 2 K) (hS : IsCyclic ↥(S : Subgroup K)) : Group.IsSolvable K := by
   obtain ⟨N, hNnormal, hNS⟩ := CFSG.exists_normal_isComplement'_of_isCyclic_sylow_two S hS
@@ -50,7 +43,7 @@ theorem s3_centEl_solvable_of_odd (hS : HRSetting G L)
     (hodd : Odd (Nat.card ↥(centEl L (y * s.t * y⁻¹) ⊓ conjSub y L))) :
     Group.IsSolvable ↥(centEl L (y * s.t * y⁻¹)) := by
   let Inn : Subgroup (MulAut (L ⧸ center L)) := innerAut (L ⧸ center L)
-  have hInnN : Inn.Normal := innerAut_normal' (L ⧸ center L)
+  have hInnN : Inn.Normal := innerAut_normal (L ⧸ center L)
   let N0 : Subgroup ↥s.H := L.subgroupOf s.H
   have hN0N : N0.Normal := s3_L_normal_H s hS
   have hPerf : Group.IsPerfect ↥L := isPerfect_of_hrSetting hS

@@ -85,7 +85,7 @@ theorem ggTorusReflGenW_unitary_dvd
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   intro L' _ _ ψ A hA
   obtain ⟨hψ, hker, hperf, hAab, hAI, hr, h3, hsc⟩ := hA
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hrank : ggUnitaryTorusRank p d = d - 3 := by simp [ggUnitaryTorusRank, hpd]
   rw [hrank] at hr
   have hcard : p ^ (d / p + 2) ≤ Nat.card A := card_ge_of_dvd hp hp2 hd hpd hnd hr h3

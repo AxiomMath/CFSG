@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Quat
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Abs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -87,14 +88,6 @@ variable {K : Type} [Field K]
 
 abbrev pslMk (K : Type) [Field K] : SL(2, K) →* PSL(2, K) :=
   QuotientGroup.mk' (Subgroup.center SL(2, K))
-
-theorem sq_eq_one_of_mem_center {x : SL(2, K)} (hx : x ∈ Subgroup.center SL(2, K)) :
-    x ^ 2 = 1 := by
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrx, ← map_pow, hr, map_one]
-  rfl
 
 theorem exists_lift {d : PSL(2, K)} (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1) :
     ∃ g : SL(2, K), pslMk K g = d ∧

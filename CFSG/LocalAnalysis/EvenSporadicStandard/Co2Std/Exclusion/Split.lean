@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.WElem
 public import CFSG.GroupTheory.GL52.InvolutionsTransvection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -36,7 +40,7 @@ private theorem W_inf_B (h : Hyp G L A T z t) (h3 : E3Facts A z W) :
   have hbW : b ∈ W := by
     have h := W.mul_mem (W.inv_mem (h3.A_le ha)) hxW
     simpa using h
-  rcases eq_one_or_eq_of_mem_zpowers h.set.z_sq hb with rfl | rfl
+  rcases zpowers_cases h.set.z_sq hb with rfl | rfl
   · simpa using ha
   · exact absurd hbW h3.z_not_mem
 
@@ -304,24 +308,6 @@ private theorem A_le_centralizer_W (_h : Hyp G L A T z t) (h3 : E3Facts A z W) :
     A ≤ Subgroup.centralizer (W : Set G) :=
   Subgroup.le_centralizer_iff.mpr (h3.le_R₀.trans inf_le_right)
 
-omit [Finite G] in
-private theorem mul_comm_of_mem_W (hW : IsElementaryAbelian 2 W) {u v : G}
-    (hu : u ∈ W) (hv : v ∈ W) : u * v = v * u := by
-  have : IsElementaryAbelian 2 W := hW
-  exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := W)).comm ⟨u, hu⟩ ⟨v, hv⟩)
-
-private theorem mul_comm_of_mem_A (h : Hyp G L A T z t) {u v : G}
-    (hu : u ∈ A) (hv : v ∈ A) : u * v = v * u := by
-  have : IsElementaryAbelian 2 A := h.jc.module.elemAb
-  exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := A)).comm ⟨u, hu⟩ ⟨v, hv⟩)
-
-omit [Finite G] in
-private theorem sq_eq_one_of_mem_W (hW : IsElementaryAbelian 2 W) {w : G} (hw : w ∈ W) :
-    w * w = 1 := by
-  have : IsElementaryAbelian 2 W := hW
-  have h := elemPow_eq_one_of_isElementaryAbelian (p := 2) w hw
-  simpa [pow_two] using h
-
 private theorem sq_eq_one_of_mem_A (h : Hyp G L A T z t) {a : G} (ha : a ∈ A) :
     a * a = 1 := by
   have : IsElementaryAbelian 2 A := h.jc.module.elemAb
@@ -431,7 +417,7 @@ private theorem gammaRaw_mul_of_mem_A (h : Hyp G L A T z t) (h2 : E2Facts L A z)
     simp only [conjAInv, Subgroup.coe_mk]
     have hcomm : (a : G) * ((x : G)⁻¹ * (b : G) * (x : G)) =
         ((x : G)⁻¹ * (b : G) * (x : G)) * (a : G) :=
-      mul_comm_of_mem_A h ha (conjAInv x b).2
+      Hyp.A_mul_comm h ha (conjAInv x b).2
     have hcomm_inv : (a : G)⁻¹ * ((x : G)⁻¹ * (b : G) * (x : G)) =
         ((x : G)⁻¹ * (b : G) * (x : G)) * (a : G)⁻¹ := by
       calc (a : G)⁻¹ * ((x : G)⁻¹ * (b : G) * (x : G)) =
@@ -533,10 +519,10 @@ private theorem gammaRaw_mul (h : Hyp G L A T z t) (h2 : E2Facts L A z)
         (x.1 * (S.s (conjAInv x b) : G) * x.1⁻¹) := by
     have h1 : (x.1 * (S.s (conjAInv x a) : G) * x.1⁻¹) * (S.s b : G)⁻¹ =
         (S.s b : G)⁻¹ * (x.1 * (S.s (conjAInv x a) : G) * x.1⁻¹) :=
-      mul_comm_of_mem_W hW hqaw (W.inv_mem hsbW)
+      LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hW hqaw (W.inv_mem hsbW)
     have h2 : (S.s b : G)⁻¹ * (S.s a : G)⁻¹ =
         (S.s a : G)⁻¹ * (S.s b : G)⁻¹ :=
-      mul_comm_of_mem_W hW (W.inv_mem hsbW) (W.inv_mem hsaW)
+      LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hW (W.inv_mem hsbW) (W.inv_mem hsaW)
     calc ((S.s a : G)⁻¹ * (x.1 * (S.s (conjAInv x a) : G) * x.1⁻¹)) *
           ((S.s b : G)⁻¹ * (x.1 * (S.s (conjAInv x b) : G) * x.1⁻¹))
         = (S.s a : G)⁻¹ *
@@ -657,15 +643,15 @@ private theorem exists_fixed_lift (h : Hyp G L A T z t) (h2 : E2Facts L A z)
     simp only [conjAInv, Subgroup.coe_mk]
     simpa [tA] using hxt'
   have hstW : (S.s tA : G) ∈ W := (S.s tA).2
-  have hsq_st : (S.s tA : G) * (S.s tA : G) = 1 := sq_eq_one_of_mem_W hW hstW
+  have hsq_st : (S.s tA : G) * (S.s tA : G) = 1 := LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_sq_eq_one hW hstW
   have hst_inv : (S.s tA : G)⁻¹ = (S.s tA : G) := inv_eq_of_mul_eq_one_left hsq_st
   have hDW : (x : G) * (S.s tA : G)⁻¹ * (x : G)⁻¹ ∈ W :=
     (Subgroup.mem_normalizer_iff.mp (h3.M_le (h.le_M x.2)) (S.s tA : G)⁻¹).mp
       (W.inv_mem hstW)
   have hyD : y * ((x : G) * (S.s tA : G)⁻¹ * (x : G)⁻¹) =
       ((x : G) * (S.s tA : G)⁻¹ * (x : G)⁻¹) * y :=
-    mul_comm_of_mem_W hW hyW hDW
-  have hsq_y : y * y = 1 := sq_eq_one_of_mem_W hW hyW
+    LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hW hyW hDW
+  have hsq_y : y * y = 1 := LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_sq_eq_one hW hyW
   rw [gamma_toAutImage]
   simp only [coe_toAutImage]
   rw [conjN_eq_conjA]
@@ -1108,9 +1094,9 @@ theorem Hyp.exists_wFacts {G : Type} [Group G] [Finite G] {L A T : Subgroup G} {
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact mul_comm_of_mem_W hW (hW1le hv) (hW2le hw)
+    exact LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hW (hW1le hv) (hW2le hw)
   have hcardsup : Nat.card ↥(W₁ ⊔ W₂) = 2 ^ 20 := by
-    rw [CFSG.GroupTheory.GL52.inv_card_sup
+    rw [inv_card_sup
       (hcomm.trans (Subgroup.centralizer_le_normalizer _)) hinf, hcard1, hcard2]
     norm_num
   have hsup : W₁ ⊔ W₂ = W := by

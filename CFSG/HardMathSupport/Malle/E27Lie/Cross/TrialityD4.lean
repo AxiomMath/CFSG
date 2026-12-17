@@ -21,7 +21,7 @@ theorem innerLeaf_trialityD4 : InnerLeaf IdxTrialityD4 := by
   obtain ⟨q, hq, rfl⟩ := hd
   obtain ⟨e⟩ := e
   exact false_of_E27_rankLE2 h hz
-    (RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_three_cat_trialityD4 q hv hq))
+    (Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_three_cat_trialityD4 q hv hq))
 
 end Certs
 

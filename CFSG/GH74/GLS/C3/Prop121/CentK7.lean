@@ -9,7 +9,11 @@ public meta import Mathlib.Algebra.Group.End
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.GroupTheory.Perm.Fin
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 public meta import Mathlib.GroupTheory.Perm.Cycle.Type
 public meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -33,20 +37,17 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.C3.Layer2.Final
 public import CFSG.GH74.GLS.C3.Layer3.Main
 public import CFSG.GH74.GLS.C3.Prop121.Recog
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LieType.CurtisTits.Conclusion
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -61,9 +62,6 @@ theorem mem_centE7 {τ b : Perm (Fin 7)} :
     b ∈ centE7 τ ↔ sign b = 1 ∧ b * τ = τ * b ∧ b ≠ 1 ∧ b ≠ τ ∧ b ≠ τ⁻¹ := by
   simp [centE7, mem_even7]
 
-theorem okSearch7_true : okSearch7 = true :=
-  Certificates.certificate5084
-
 theorem finite_cent_seven_rep
     {a1 a2 τ b : Perm (Fin 7)} (hrep : τ = tauA7 ∨ τ = tauB7)
     (ha1 : a1 * a1 = 1 ∧ a1 ≠ 1 ∧ sign a1 = 1) (ha2 : a2 * a2 = 1 ∧ a2 ≠ 1 ∧ sign a2 = 1)
@@ -75,7 +73,7 @@ theorem finite_cent_seven_rep
       goodW7 a1 a2 (b * τ * a2 * (b * τ)⁻¹ * a1 * a2 * (b * τ)) = true ∨
       goodW7 a1 a2 (b * τ⁻¹ * a2 * (b * τ⁻¹)⁻¹ * a1 * a2 * (b * τ⁻¹)) = true := by
   have h1 : okTau7 τ = true := by
-    have h := okSearch7_true
+    have h := CertificateChecks.Batch5084.okSearch7_true_0
     simp only [okSearch7, Bool.and_eq_true] at h
     rcases hrep with rfl | rfl
     · exact h.1
@@ -121,10 +119,6 @@ theorem exists_conj_rep {τ : Perm (Fin 7)} (hτ : τ * τ * τ = 1 ∧ τ ≠ 1
   · obtain ⟨σ, hσ⟩ := isConj_iff.1 (isConj_iff_cycleType_eq.2 (hn.trans h2.symm))
     exact ⟨σ, Or.inr hσ⟩
 
-theorem sign_conj7 (σ x : Perm (Fin 7)) : sign (σ * x * σ⁻¹) = sign x := by
-  rw [map_mul, map_mul, sign_inv, mul_comm (sign σ) (sign x), mul_assoc, Int.units_mul_self,
-    mul_one]
-
 theorem goodW7_conj (c : Perm (Fin 7) ≃* Perm (Fin 7)) (a1 a2 w : Perm (Fin 7)) :
     goodW7 (c a1) (c a2) (c w) = goodW7 a1 a2 w := by
   have e : (c w * c a1 = c a1 * c w ∧ c w ≠ 1 ∧ c w ≠ c a1 ∧ c w ≠ c a2 ∧ c w ≠ c a1 * c a2) ↔
@@ -145,7 +139,7 @@ theorem finite_cent_seven {a1 a2 τ b : Perm (Fin 7)}
   obtain ⟨σ, hσ⟩ := exists_conj_rep hτ
   let c : Perm (Fin 7) ≃* Perm (Fin 7) := MulAut.conj σ
   have hcone : ∀ x : Perm (Fin 7), c x = 1 ↔ x = 1 := fun x => map_eq_one_iff c c.injective
-  have hsign : ∀ x : Perm (Fin 7), sign (c x) = sign x := fun x => sign_conj7 σ x
+  have hsign : ∀ x : Perm (Fin 7), sign (c x) = sign x := fun x => sign_conj σ x
   have key := finite_cent_seven_rep (a1 := c a1) (a2 := c a2) (τ := c τ) (b := c b) hσ
     ⟨by rw [← map_mul, ha1.1, map_one], fun h => ha1.2.1 ((hcone _).1 h),
       by rw [hsign]; exact ha1.2.2⟩

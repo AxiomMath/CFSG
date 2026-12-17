@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D3Lie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D3QChar
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,8 +48,6 @@ end V
 section VNorm
 
 
-theorem pt0_mem_line0 : pt0 ∈ line0 := Finset.mem_insert_self _ _
-
 theorem pt1_mem_line0 : pt1 ∈ line0 :=
   Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
 
@@ -60,7 +61,7 @@ theorem aut_mem_d4V {α : MulAut D} (h : α d4t = d4t) {v : D} (hv : v ∈ d4V) 
   · have h1 := autPt_apply α pt0
     rw [zElt_zero] at h1
     rw [← h1]
-    exact zElt_mem_d4V (autPt_mem_line0 h pt0_mem_line0)
+    exact zElt_mem_d4V (autPt_mem_line0 h pt0_mem_base_line)
   · have h1 := autPt_apply α pt1
     show α (zElt pt1) ∈ d4V
     rw [← h1]
@@ -75,7 +76,7 @@ theorem d3V_norm (hs : IsSimpleGroup D) :
   intro x hx v hv
   obtain ⟨v0, hv0, rfl⟩ := hv
   have hfix : x d4t = d4t := (mem_centralizer_conj_iff (conj_injective hs) x d4t).1 hx
-  rw [aut_mul_conj_inv]
+  rw [Fischer.mul_conj_mul_inv]
   exact ⟨x v0, aut_mem_d4V hfix hv0, rfl⟩
 
 end VNorm
@@ -150,7 +151,7 @@ theorem centralizer_d3t_inf_range (hs : IsSimpleGroup D) :
 theorem d3_Ct_dvd (hs : IsSimpleGroup D) (hcard : Nat.card (MulAut D) ∣ 3 * Nat.card D) :
     Nat.card (Subgroup.centralizer ({d3t} : Set (MulAut D))) ∣ 9216 := by
   have hinj := conj_injective hs
-  have hN := normal_conj_range D
+  have hN := normal_range_conj D
   set C := Subgroup.centralizer ({d3t} : Set (MulAut D)) with hC
   set Inn := (MulAut.conj : D →* MulAut D).range with hInn
   have h1 := Subgroup.card_mul_index (Inn.subgroupOf C)
@@ -248,7 +249,7 @@ theorem d3_fusion (hs : IsSimpleGroup D) :
   intro u hu hconj
   have hinj := conj_injective hs
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
-  rw [d3z, aut_mul_conj_inv] at hc
+  rw [d3z, Fischer.mul_conj_mul_inv] at hc
   obtain ⟨c', hc'⟩ := exists_aut_d4z c
   have hu0conj : IsConj d4z (c d4z) := isConj_iff.2 ⟨c', hc'.symm⟩
   have hu0 : c d4z ∈ Subgroup.centralizer ({d4t} : Set D) := by
@@ -271,7 +272,7 @@ theorem d3_fusion (hs : IsSimpleGroup D) :
         (fun p : D × D => ((MulAut.conj p.1 : MulAut D), (MulAut.conj p.2 : MulAut D)))
         (fun _ _ h => pairLink_conj h) (a, b) (d4z, b') hchain
     · intro h hh heq
-      rw [d3t, aut_mul_conj_inv] at heq
+      rw [d3t, Fischer.mul_conj_mul_inv] at heq
       exact hb'Q (hinj heq ▸ d4Q_char hh d4t d4t_mem_d4Q)
 
 theorem d3_Loc442DatumX (hs : IsSimpleGroup D)

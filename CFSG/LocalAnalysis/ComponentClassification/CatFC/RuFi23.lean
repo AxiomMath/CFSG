@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Defs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 public import CFSG.Milestones.CT_catalog_nonabelian_type_partition
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.Transport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 
 public section
 
@@ -27,10 +29,6 @@ open CFSG.ComponentClassification.GSThmB.QPUSpor (sporOrder sporFactors)
           SporadicInnerRow s (Nat.card (↥D ⧸ center ↥D))) ∧
         (σ ∉ (MulAut.conj : S →* MulAut S).range →
           SporadicOuterRow s (Nat.card (↥D ⧸ center ↥D)))
-
-theorem sporOrder_eq_sporOrd (s : TauCeti.SporadicName) :
-    sporOrder s = AGLEmbedding.sporOrd s := by
-  cases s <;> norm_num [sporOrder, sporFactors, AGLEmbedding.sporOrd]
 
 theorem ru_cases (s : TauCeti.SporadicName) (h : sporOrder .Ru ∣ sporOrder s) :
     s = .Ru ∨ s = .M := by
@@ -66,12 +64,6 @@ theorem fi23_rows (s : TauCeti.SporadicName)
 
 variable {S : Type} [Group S] [Finite S]
 
-omit [Finite S] in
-theorem card_quotient_center_dvd {σ : MulAut S} (D : Subgroup ↥(fixedSubgroup σ)) :
-    Nat.card (↥D ⧸ center ↥D) ∣ Nat.card S :=
-  (Subgroup.card_quotient_dvd_card _).trans
-    ((Subgroup.card_subgroup_dvd_card D).trans (Subgroup.card_subgroup_dvd_card _))
-
 theorem sporadicRep_of_component
     (hGLS : GLS3OddLieAutComponentsInput)
     (hEI : ∀ (T : Type) [Group T], EvenLieType T → ∀ u : T, orderOf u = 2 →
@@ -98,7 +90,7 @@ theorem fixedComponent_of_oddCover {H : Type} [Group H] [Finite H] {N : Subgroup
       (v ∈ N → σ ∈ (MulAut.conj : ↥N →* MulAut ↥N).range) ∧ M ≤ N ∧
       Nat.card (↥D ⧸ center ↥D) = sporOrder s := by
   have := hF.normal
-  have hMN : M ≤ N := Hyp.le_of_perfect_of_index_le_two hidx hodd.1.1
+  have hMN : M ≤ N := le_of_perfect_of_index_le_two hidx hodd.1.1
   obtain ⟨σ, D, hσ, hD, hin, ⟨e⟩⟩ := exists_fixedComponent hF hv hMc hMN
   obtain ⟨g⟩ := hodd.2.2
   refine ⟨σ, D, hσ, hD, hin, hMN, ?_⟩
@@ -132,7 +124,7 @@ theorem catalogNoRu_of_inputs
   · have hcs : Nat.card ↥N = sporOrder s := (Nat.card_congr es.toEquiv).trans (hcard s hsM)
     have hdvd : sporOrder .Ru ∣ sporOrder s := by
       rw [← hc, ← hcs]
-      exact card_quotient_center_dvd D
+      exact card_quotient_center_dvd_card_group D
     rcases ru_cases s hdvd with rfl | rfl
     · obtain ⟨hin, hout⟩ := hRu hSimple hna es hσ hD
       rw [hc] at hin hout
@@ -174,7 +166,7 @@ theorem catalogFi23Host_of_inputs
     · have hcs : Nat.card ↥N = sporOrder s := (Nat.card_congr es.toEquiv).trans (hcard s hsM)
       have hdvd : sporOrder .Fi23 ∣ sporOrder s := by
         rw [← hc, ← hcs]
-        exact card_quotient_center_dvd D
+        exact card_quotient_center_dvd_card_group D
       rcases fi23_cases s hdvd with rfl | rfl | rfl | rfl
       · obtain ⟨hin, hout⟩ := hFi23 hSimple hna es hσ hD
         rw [hc] at hin hout

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S1FinalJ2
 public import CFSG.GH74.Generic.BProg.B3.LocBalL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,11 +29,6 @@ theorem conj_injective (H : JSetup x K A a D J J₁ J₂) :
   have h := congrArg (fun σ : MulAut (J0 a J) => σ g) hz
   have h' : z * g * z⁻¹ = g := h
   exact (mul_inv_eq_iff_eq_mul.1 h').symm
-
-theorem aut_mul_conj_mul_inv {L : Type} [Group L] (γ : MulAut L) (g : L) :
-    γ * MulAut.conj g * γ⁻¹ = MulAut.conj (γ g) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem A_le_NJ (H : JSetup x K A a D J J₁ J₂) : A ≤ NJ a J := fun e he =>
   ⟨H.hAJ he, Subgroup.mem_centralizer_singleton_iff.2 (H.hAcomm e he a H.haA)⟩
@@ -142,12 +140,12 @@ theorem four_le_card_A2 : 4 ≤ Nat.card ↥(closure ({a, x} : Set G)) := by
     refine lt_of_le_of_ne ((Subgroup.zpowers_le).2 (Subgroup.subset_closure (Set.mem_insert _ _))) ?_
     intro heq
     have hxz : x ∈ zpowers a := heq ▸ Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-    rcases B1.PilotS5.mem_zpowers_of_two H.ha2 hxz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements H.ha2 hxz with h1 | h1
     · have := H.hx2
       rw [h1, orderOf_one] at this
       omega
     · exact H.hax h1.symm
-  have h2 := Obs.two_mul_card_le_of_lt hlt
+  have h2 := card_ge_of_lt hlt
   rw [Nat.card_zpowers, H.ha2] at h2
   omega
 
@@ -176,7 +174,7 @@ theorem rho_values_A2 : ∀ (e : G) (he : e ∈ A), e ∈ closure ({a, x} : Set 
   obtain ⟨g, hg, hge⟩ := hle hcl
   have hg' : g = ⟨e, he⟩ := Subtype.ext hge
   rw [hg'] at hg
-  exact B1.PilotS5.mem_zpowers_of_two (orderOf_conj_beta0 H) hg
+  exact ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_conj_beta0 H) hg
 
 theorem Tin_eq_A2 {c : G} (hcA : c ∈ A) (hcout : rhoA H ⟨c, hcA⟩ ∉
     (MulAut.conj : J0 a J →* MulAut (J0 a J)).range) : Tin H = closure ({a, x} : Set G) := by
@@ -184,7 +182,7 @@ theorem Tin_eq_A2 {c : G} (hcA : c ∈ A) (hcout : rhoA H ⟨c, hcA⟩ ∉
     refine lt_of_le_of_ne (Tin_le H) (fun h => hcout ?_)
     have hc : c ∈ Tin H := by rw [h]; exact hcA
     exact ((mem_Tin H).1 hc).choose_spec
-  have h2 := Obs.two_mul_card_le_of_lt hlt
+  have h2 := card_ge_of_lt hlt
   rw [hAcard H] at h2
   have h4 := four_le_card_A2 H
   exact (Subgroup.eq_of_le_of_card_ge (A2_le_Tin H) (by omega)).symm
@@ -212,7 +210,7 @@ theorem A_eq_closure {c : G} (hcA : c ∈ A) (hcout : rhoA H ⟨c, hcA⟩ ∉
         exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
     · exact c_not_mem_A2 H hcA hcout (h ▸ Subgroup.subset_closure
         (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl)))
-  have h2 := Obs.two_mul_card_le_of_lt hlt
+  have h2 := card_ge_of_lt hlt
   have h4 := four_le_card_A2 H
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hAcard H]; omega)).symm
 

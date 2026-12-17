@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityA2TwoFaithful
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -54,7 +55,7 @@ theorem outer_involution_false_of_dvd_two {f : ℕ} (hf : 1 ≤ f) (hfe : Even f
     rw [hφFdef, iterateFrobeniusEquiv_apply, iterateFrobenius_def, pow_one]
   have hε : σ ^ (3 - 2) * φF ^ (f / 2) = Θ ζ := RingEquiv.ext fun c => by
     change (σ ^ 1) ((φF ^ (f / 2)) c) = Θ ζ c
-    rw [pow_one, ringAut_pow_apply_of_frobenius hφF, hσ, hδ, ← pow_mul, ← pow_add]
+    rw [pow_one, pow_apply_eq_pow_of_frobenius hφF, hσ, hδ, ← pow_mul, ← pow_add]
     congr 2
     omega
   have hgp : (MulAut.conj g * fieldActor (t := TwistTag.D4) σ (σ ^ (3 - 2) * φF ^ (f / 2))) ^ 2 =

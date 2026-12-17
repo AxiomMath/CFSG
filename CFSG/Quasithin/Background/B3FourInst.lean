@@ -6,8 +6,6 @@ public meta import CFSG.Quasithin.Background.B3FourData
 public import Certificates.Certificate8061
 public import CFSG.Assembly.QuasithinDefs
 public meta import CFSG.Assembly.QuasithinDefs
-public import CFSG.Quasithin.Background.B1
-public meta import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B1Solvable
 public meta import CFSG.Quasithin.Background.B1Solvable
 public import CFSG.Quasithin.Background.B3Facts

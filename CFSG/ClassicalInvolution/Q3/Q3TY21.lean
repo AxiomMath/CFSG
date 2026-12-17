@@ -154,7 +154,7 @@ theorem pattern_td4_3 (c : TCtx3 .POmegaMinus 4 Ω K z) {β : Subgroup G} {t : G
       simp [map_mul, map_inv]
     rw [hu1, ← hαθ, hαs]
   have hn2z : J₁ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hJ₁Ω c.hz.mem (commutes_symm hKJ₁)
+    mem_centralizingMembers_of_commutes hJ₁Ω c.hz.mem (Commutes.symm hKJ₁)
   have hr0 : rankOne (minusDatum 4 hirr).rootGroup (⟨0, by norm_num⟩ : Fin (4 - 1)) =
       rootSL2 (minusFrame 4 (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).toHypFrame 0 1 (by omega)
         (by omega) (by omega) true false :=

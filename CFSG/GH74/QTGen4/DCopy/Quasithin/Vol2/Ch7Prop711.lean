@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch7Prop711Irr
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch7Stmt326Lt
 public import CFSG.Quasithin.Vol2.Ch7Prop711
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 namespace CFSG.Quasithin.H13.Prop711
@@ -40,7 +41,7 @@ theorem rows_of_eq_F4
   have hperf := isPerfect_autOn hLV hperfL
   have hnt : autOn L (fsuV T I) ≠ ⊥ := by
     have hlt := hyp.fsu.irrPlus.2.2.2.2.1
-    obtain ⟨i, hi, hiC⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨i, hi, hiC⟩ := exists_mem_notMem_of_lt hlt
     rw [← hL0c] at hiC
     have hiC' : i ∉ Subgroup.centralizer (L : Set G) := fun h => hiC ⟨hi, h⟩
     rw [Subgroup.mem_centralizer_iff] at hiC'
@@ -96,7 +97,7 @@ theorem rows_of_eq_F4
     have hJN : fsuL0 T L ≤ Subgroup.normalizer (J : Set G) := by
       rw [hL0']
       intro l hl
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
       obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hv
       have h1 := hU (A4.actionOn (fsuV T I) L hLV ⟨l, hl⟩)
         ((A4.mem_autOn_iff hLV).mpr ⟨⟨l, hl⟩, rfl⟩) u hu

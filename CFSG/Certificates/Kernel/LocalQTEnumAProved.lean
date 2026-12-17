@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTEnumWProved
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Omega.Constraint
 
 public section
 
@@ -9,7 +12,7 @@ namespace CFSG.KC.LQT.BW.App
 open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.QuasithinUnique.K1.SporadicPerm CFSG.KC.LQT.BW.Pf
 open CFSG.KC.LQT.BW.Cl
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 @[expose] def AR (n : Nat) (app : Nat → List Nat → List Nat) (c : Nat) (s : Array Nat) : Prop :=
   (∀ q < n, img s q < n) ∧ ∀ l : List Nat, (∀ x ∈ l, x < n) → app c l = applyTab s l
@@ -362,7 +365,7 @@ theorem step_clA {es : ES} (hc : ClIA w nb gg app Gc es) {i j0 : Nat} {T : List 
   have hpos : ∀ t j, j < Gc.length → t * gg + j = es.cl.length → t = i ∧ j = j0 := by
     intro t j hj e
     rw [hl] at e
-    exact pos_uniq (Nat.lt_of_lt_of_le hj hg) (Nat.lt_of_lt_of_le hj0 hg) e
+    exact Co2R3.Snd.slot_eq (Nat.lt_of_lt_of_le hj hg) (Nat.lt_of_lt_of_le hj0 hg) e
   by_cases hf : memTT es.kt (keyW w nb c) = true
   · rw [ite_eq_left hf]
     refine ⟨⟨ho, fun t j hj ht => ?_⟩, by simp [foundE], [], by simp [foundE]⟩

@@ -5,7 +5,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3WASAut
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
@@ -13,13 +12,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
@@ -27,8 +23,13 @@ public import CFSG.Quasithin.Background.E2SolvTwo
 public import CFSG.Quasithin.Background.E2TwoNoNStmt
 public import CFSG.Quasithin.Vol2.Ch3E213MOLFacts
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -162,9 +163,6 @@ theorem false_of_twist₂ {F : Type} [Field F] {E : Type} [Group E] (θ : SL(3, 
 
 variable {X : Type} [Group X] {K : Subgroup X} [K.Normal]
 
-theorem coe_conjNormal (t : X) (k : K) : ((MulAut.conjNormal t k : K) : X) = t * k * t⁻¹ :=
-  MulAut.conjNormal_apply t k
-
 theorem mem_of_inner_lift (ι : SL(3, GaloisField 3 1) ≃* K)
     (hC : Subgroup.centralizer (K : Set X) = ⊥) {t : X}
     {α : SL(3, GaloisField 3 1) →* SL(3, GaloisField 3 1)}
@@ -176,7 +174,7 @@ theorem mem_of_inner_lift (ι : SL(3, GaloisField 3 1) ≃* K)
     have := congrArg Matrix.det hAB
     rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
     exact zero_ne_one this
-  have hd2 := sq_eq_one_of_ne_zero hdA
+  have hd2 := Q3.Q3T8.Asc77.E4G3.fin3_sq_eq_one hdA
   have hydet : (A.det • A).det = 1 := by
     rw [Matrix.det_smul, Fintype.card_fin]
     calc A.det ^ 3 * A.det = (A.det * A.det) * (A.det * A.det) := by ring

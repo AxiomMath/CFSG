@@ -56,7 +56,7 @@ end SameSign
 
 theorem act_eq_smul (l : List (Fin 6)) (v : Fin Tag.E6.rank → ℤ) :
     act l v = (coxeterSystem Tag.E6).wordProd (e6Word l) • v :=
-  (excWordProd_smul (τ := Tag.E6) (e6Word l) v).symm
+  (HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' (τ := Tag.E6) (e6Word l) v).symm
 
 theorem act_neg (l : List (Fin 6)) (v : Fin Tag.E6.rank → ℤ) :
     act l (-v) = -act l v := by
@@ -483,7 +483,7 @@ theorem exists_conj_eq_simple_d4Map
       intro hz
       have hcomm : Commute (t k) (t l) := by
         rw [htβ k, htβ l]
-        exact rootReflection_commute_of_iform_eq_zero (hβroot k) (hβroot l) hz
+        exact LieType.Chevalley.rootReflection_commute (hβroot k) (hβroot l) hz
       have h2 : (t k * t l) * (t k * t l) = 1 := by
         calc (t k * t l) * (t k * t l) = t k * (t l * t k) * t l := by group
           _ = t k * (t k * t l) * t l := by rw [hcomm.eq]
@@ -502,7 +502,7 @@ theorem exists_conj_eq_simple_d4Map
     · exact absurd h h0
     · exact Or.inl h
   have hlen : e6Certificate.roots.length = 72 := by decide
-  obtain ⟨k1, hk1lt, hk1⟩ := RootCertificate.exists_root_eq e6Certificate_check (hβroot 1)
+  obtain ⟨k1, hk1lt, hk1⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check (hβroot 1)
   let K1 : Fin 72 := ⟨k1, hlen ▸ hk1lt⟩
   have hK1 : e6Root K1 = β 1 := hk1
   let lA : List (Fin Tag.E6.rank) := wordA K1
@@ -530,7 +530,7 @@ theorem exists_conj_eq_simple_d4Map
     (hAform 2).trans (key3 2 1 (by decide) (by decide))
   have hA31 : SameSign (iform (τ := Tag.E6) (vA 3) (e6vec 3)) 1 :=
     (hAform 3).trans (key3 3 1 (by decide) (by decide))
-  obtain ⟨k0, hk0lt, hk0⟩ := RootCertificate.exists_root_eq e6Certificate_check (hrootA 0)
+  obtain ⟨k0, hk0lt, hk0⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check (hrootA 0)
   let K0 : Fin 72 := ⟨k0, hlen ▸ hk0lt⟩
   have hK0 : e6Root K0 = vA 0 := hk0
   let lB : List (Fin Tag.E6.rank) := wordB K0
@@ -580,7 +580,7 @@ theorem exists_conj_eq_simple_d4Map
       rw [h']
       exact key2 3 0 (by decide) (by decide)
     exact h1.trans (Or.inl h2)
-  obtain ⟨k2, hk2lt, hk2⟩ := RootCertificate.exists_root_eq e6Certificate_check (hrootB 2)
+  obtain ⟨k2, hk2lt, hk2⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check (hrootB 2)
   let K2 : Fin 72 := ⟨k2, hlen ▸ hk2lt⟩
   have hK2 : e6Root K2 = vB 2 := hk2
   let lC : List (Fin Tag.E6.rank) := wordC K2
@@ -616,7 +616,7 @@ theorem exists_conj_eq_simple_d4Map
       rw [h'']
       exact key2 3 2 (by decide) (by decide)
     exact sameSign_eq_zero (h1.trans (Or.inl h2))
-  obtain ⟨k3, hk3lt, hk3⟩ := RootCertificate.exists_root_eq e6Certificate_check (hrootC 3)
+  obtain ⟨k3, hk3lt, hk3⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e6Certificate_check (hrootC 3)
   let K3 : Fin 72 := ⟨k3, hlen ▸ hk3lt⟩
   have hK3 : e6Root K3 = vC 3 := hk3
   let lD : List (Fin Tag.E6.rank) := wordD K3

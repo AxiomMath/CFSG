@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Multiplicity
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -84,16 +85,6 @@ theorem pow_q (hp3 : 3 ≤ p) {q N : ℕ} (hq : 1 ≤ q) (hN : 1 ≤ N) :
         rw [mul_assoc]
         exact Nat.le_mul_of_pos_left _ (by omega)
 
-theorem dvd_pow_sub_one_iff {x : ℕ} (hx : 1 ≤ x) : p ∣ x ^ p - 1 ↔ p ∣ x - 1 := by
-  have h1 : ((x ^ p - 1 : ℕ) : ZMod p) = ((x - 1 : ℕ) : ZMod p) := by
-    rw [Nat.cast_sub (Nat.one_le_pow _ _ hx), Nat.cast_sub hx, Nat.cast_pow, ZMod.pow_card]
-  rw [← ZMod.natCast_eq_zero_iff, h1, ZMod.natCast_eq_zero_iff]
-
-theorem dvd_pow_add_one_iff {x : ℕ} : p ∣ x ^ p + 1 ↔ p ∣ x + 1 := by
-  have h1 : ((x ^ p + 1 : ℕ) : ZMod p) = ((x + 1 : ℕ) : ZMod p) := by
-    rw [Nat.cast_add, Nat.cast_add, Nat.cast_pow, ZMod.pow_card]
-  rw [← ZMod.natCast_eq_zero_iff, h1, ZMod.natCast_eq_zero_iff]
-
 theorem sub_prime_pow (hodd : Odd p) {x : ℕ} (hx : 2 ≤ x) :
     Stp p (x - 1) (x ^ p - 1) (if p ∣ x - 1 then 1 else 0) := by
   have hpx : 1 < x ^ p := Nat.one_lt_pow hp.out.ne_zero (by omega)
@@ -138,10 +129,6 @@ theorem sub_pow' (hodd : Odd p) {q : ℕ} (hq : 2 ≤ q) (e : ℕ) (he : 1 ≤ e
 theorem add_pow' (hodd : Odd p) {q : ℕ} (hq : 1 ≤ q) (e : ℕ) :
     Stp p (q ^ e + 1) ((q ^ p) ^ e + 1) (if p ∣ q ^ e + 1 then 1 else 0) :=
   add_pow hodd hq
-
-theorem sub_one (hodd : Odd p) {q : ℕ} (hq : 2 ≤ q) :
-    Stp p (q - 1) (q ^ p - 1) (if p ∣ q - 1 then 1 else 0) :=
-  sub_prime_pow hodd hq
 
 end Stp
 

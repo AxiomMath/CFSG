@@ -71,12 +71,10 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFiveQ2Fin
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthFamilyD
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoE
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyQuad
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.PlanesSetup
 public import CFSG.HardMathSupport.Timmesfeld.LinearRank.LinCover
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterTwoA
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MonsterTargets
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.MonsterRows
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.M24Tc
@@ -102,7 +100,6 @@ public import CFSG.RankThree.PartOne.K1214.OmegaAlg
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartOne.KLCE.Sector
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S11d.OutEsix
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.KernelTrivialBridge
@@ -112,6 +109,9 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import Certificates.Certificate8160
 public import Certificates.Data.HSFiveCheck
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.BadThreeLang
 
 public section
 
@@ -123,16 +123,6 @@ open CFSG.Blueprint CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
 set_option linter.unusedSectionVars false
-
-theorem center_eq_bot_of_conj_injective' {G : Type*} [Group G]
-    (h : Function.Injective (MulAut.conj : G →* MulAut G)) : Subgroup.center G = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).2 fun z hz => h ?_
-  rw [map_one]
-  ext g
-  have := Subgroup.mem_center_iff.1 hz g
-  simp only [MulAut.conj_apply, MulAut.one_apply]
-  rw [← this]
-  group
 
 section CrossChar
 
@@ -172,7 +162,7 @@ theorem steinbergLang_hE7c2
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 q hv
   have h1 : 7 ∣ Nat.card K + 1 := by
     rw [hK]
-    exact LocalTwo.dvd_add_one_of_orderOf_eq_two Nat.prime_seven he
+    exact dvd_add_one_of_orderOf_eq_two Nat.prime_seven he
   have hpK : ¬ 7 ∣ Nat.card K := by omega
   exact InnerPlaneBalance.of_mulEquiv e (steinbergLang_innerPlaneBalance_of_toralPlane
     Nat.prime_seven (Torality.langToralPlane_of_bar Nat.prime_seven planesToralBar_E7_seven)
@@ -189,7 +179,7 @@ theorem steinbergLang_hE8c2
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e8 q hv
   have h1 : 7 ∣ Nat.card K + 1 := by
     rw [hK]
-    exact LocalTwo.dvd_add_one_of_orderOf_eq_two Nat.prime_seven he
+    exact dvd_add_one_of_orderOf_eq_two Nat.prime_seven he
   have hpK : ¬ 7 ∣ Nat.card K := by omega
   exact InnerPlaneBalance.of_mulEquiv e (steinbergLang_innerPlaneBalance_of_toralPlane
     Nat.prime_seven (Torality.langToralPlane_of_bar Nat.prime_seven planesToralBar_E8_seven)
@@ -222,7 +212,7 @@ theorem innerPlaneBalance_adjointF4_of_dvd_add_one_of_negBalance {p : ℕ} (hp :
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero (((Nat.card K + 1 : ℕ)) : L) := ⟨by
     rw [Nat.cast_add, hK0, zero_add, Nat.cast_one]
@@ -252,7 +242,7 @@ theorem innerPlaneBalance_adjointF4_of_dvd_add_one_of_negBalance {p : ℕ} (hp :
   have hfac : (Nat.card (adjointGroup Tag.F4 K)).factorization p =
       (Nat.card S).factorization p := by
     rw [card_adjointGroup_F4, factorization_ordF4_of_dvd_add_one hp hp5 hq2 hpq,
-      hScard, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      hScard, Nat.factorization_pow, smul_apply, smul_eq_mul,
       show Tag.F4.rank = 4 from rfl]
   have hconjS : ∀ A : Subgroup (adjointGroup Tag.F4 K), IsPGroup p A →
       ∃ c : adjointGroup Tag.F4 K, ∀ x ∈ A, c * x * c⁻¹ ∈ S := by
@@ -309,7 +299,7 @@ theorem innerPlaneBalanceAt_F4_two_of_components
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
   have h1 : p ∣ Nat.card K + 1 := by
     rw [hK]
-    exact LocalTwo.dvd_add_one_of_orderOf_eq_two hp he
+    exact dvd_add_one_of_orderOf_eq_two hp he
   exact InnerPlaneBalance.of_mulEquiv e (innerPlaneBalance_adjointF4_of_dvd_add_one_of_negBalance
     hp (by omega) (langTorusPlaneBalance_neg_dvd_add_one (Or.inl rfl) f4Neg_smul hp (by omega)
       hsub hin hsu htw hex) K h1)
@@ -347,7 +337,7 @@ theorem localTwoBalanceCrossCharGtFive_of_rows
         CFSG.Goldschmidt.topStatement)
   have hZD4 : ∀ (q : TauCeti.PrimePower) (hv : (excIndex .trialityD4 q).Valid),
       Subgroup.center (CatT ⟨excIndex .trialityD4 q, hv⟩) = ⊥ := fun q hv =>
-    center_eq_bot_of_conj_injective' (conj_injective_cat_trialityD4 q hv)
+    center_eq_bot_of_conj_injective (conj_injective_cat_trialityD4 q hv)
   have hD4e1 : InnerPlaneBalanceAt .trialityD4 1 := fun q hv p hp hp7 _ hpq he =>
     LangTorus.innerPlaneBalanceAtP_trialityD4_1 hF hcp hZD4 q hv p hp hp7 hp7 hpq he
   have hD4e2 : InnerPlaneBalanceAt .trialityD4 2 := fun q hv p hp hp7 _ hpq he =>
@@ -560,7 +550,7 @@ theorem isLocallyBalancedAbs_two_of_autModel {p : ℕ} (hp : p.Prime) (hp2 : p �
         GLAPPrimeCoreOf p (Subgroup.centralizer ({(d : M)} : Set M) ⊓ R) = ⊥) :
     IsLocallyBalancedAbs p 2 S := by
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    SporadicBalance.conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   set κ : MulAut S →* M := h.hom.comp (MulAut.congr θ).toMonoidHom with hκ
   have hκinj : Function.Injective κ := h.hom_injective.comp (MulAut.congr θ).injective
   have hκR : ∀ α, κ α ∈ R := fun α => h.elt_mem _
@@ -676,7 +666,7 @@ theorem sporadicTwoPairHolds_J4_eleven : SporadicTwoPairHolds .J4 11 := by
   intro S _ _ _ hnab ⟨e0⟩
   have hmem : ∀ x : J, x ∈ Q11Sylow ↔ x ∈ Q11 := fun x => by rw [← Q11Sylow_coe]; rfl
   exact isLocallyBalancedAbs_two_of_sylow_card_cube (G := ↥J) (p := 11) (by norm_num)
-    (e0.trans (seedEquiv j4Facts.mat)) (center_eq_bot_of_isSimpleGroup hnab)
+    (e0.trans (seedEquiv j4Facts.mat)) (Solomon.Coordinator.b3Lie_center_eq_bot hnab)
     (innerAut_eq_top_of_mulEquiv e0 (Subgroup.index_eq_one.mp CFSG.AGLEmbedding.card_outer_J4))
     Q11Sylow (by rw [Q11Sylow_coe]; exact card_Q11)
     (z := qz) ((hmem _).2 qz_mem) orderOf_qz
@@ -696,7 +686,7 @@ theorem sporadicTwoPairHolds_He_seven (hB : SporadicBridges) (hOut : SporadicOut
     SporadicTwoPairHolds .He 7 := by
   intro S _ _ hS hnab he
   obtain ⟨e0⟩ := he
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hO : Nat.card (Outer S) ≤ 2 := hOut S hS hnab .He ⟨e0.trans (hB .He).some⟩
   obtain ⟨⟨hQP, hQsyl, hQcard, -⟩, ⟨hlines, -⟩, -, -, -, ⟨hC0, -⟩, -, -,
     ⟨hA0C, -, hA0P, hA0card, -, hA0centcard, hA0cent⟩, -⟩ :=

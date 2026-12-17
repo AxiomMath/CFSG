@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.Transfer
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridgeBase
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,32 +17,6 @@ section Field
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem eq_zero_or_eq_one_of_card_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hc
-  push Not at hc
-  have h3 : ({0, 1, c} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [hc.1.symm]), Finset.card_pair hc.2.symm]
-  have hle := Finset.card_le_univ ({0, 1, c} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at hle
-  omega
-
-theorem one_add_one_eq_zero_of_card_two (hK : Nat.card K = 2) : (1 : K) + 1 = 0 := by
-  rcases eq_zero_or_eq_one_of_card_two hK ((1 : K) + 1) with h | h
-  · exact h
-  · exfalso
-    have : (1 : K) = 0 := by
-      calc (1 : K) = (1 + 1) - 1 := by ring
-        _ = 0 := by rw [h, sub_self]
-    exact one_ne_zero this
-
-omit [Finite K] in
-theorem coe_uSL (c : K) : ((uSL c : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, c; 0, 1] := rfl
-
-omit [Finite K] in
-theorem coe_vSL (c : K) : ((vSL c : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![1, 0; c, 1] := rfl
-
 omit [Finite K] in
 theorem coe_uv : ((uSL (1 : K) * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
     !![1, 1; 0, 1] * !![1, 0; 1, 1] := rfl
@@ -50,7 +27,7 @@ theorem coe_vu : ((vSL (1 : K) * uSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) =
 
 theorem sl2_eq_uv_or_vu (hK : Nat.card K = 2) (B : SL2 K) (h3 : B ^ 3 = 1) (h1 : B ≠ 1) :
     B = uSL 1 * vSL 1 ∨ B = vSL 1 * uSL 1 := by
-  have h2 := one_add_one_eq_zero_of_card_two hK
+  have h2 := EvenSmallLie.OmegaEight.one_add_one_eq_zero hK
   have h10 : (1 : K) ≠ 0 := one_ne_zero
   have hdet : (B : Matrix (Fin 2) (Fin 2) K).det = 1 := B.2
   rw [Matrix.det_fin_two] at hdet
@@ -80,10 +57,10 @@ theorem sl2_eq_uv_or_vu (hK : Nat.card K = 2) (B : SL2 K) (h3 : B ^ 3 = 1) (h1 :
     intro i j
     rw [coe_vu]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 0) with ha | ha <;>
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 1) with hb | hb <;>
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 0) with hc | hc <;>
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 1) with hd | hd <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 0) with ha | ha <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 1) with hb | hb <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 0) with hc | hc <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 1) with hd | hd <;>
   simp only [ha, hb, hc, hd, mul_zero, mul_one, add_zero, zero_add, sub_zero,
     zero_sub, sub_self, h2] at hdet e00 e01 e10
   all_goals try first
@@ -104,7 +81,7 @@ theorem sl2_sq_eq_one_or (hK : Nat.card K = 2) (B : SL2 K) :
   · exact Or.inl (by rw [h1, one_mul])
   by_cases hsq : B * B = 1
   · exact Or.inl hsq
-  have h2 := one_add_one_eq_zero_of_card_two hK
+  have h2 := EvenSmallLie.OmegaEight.one_add_one_eq_zero hK
   have h10 : (1 : K) ≠ 0 := one_ne_zero
   have hdet : (B : Matrix (Fin 2) (Fin 2) K).det = 1 := B.2
   rw [Matrix.det_fin_two] at hdet
@@ -150,10 +127,10 @@ theorem sl2_sq_eq_one_or (hK : Nat.card K = 2) (B : SL2 K) :
     intro i j
     rw [coe_vu]
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 0) with ha | ha <;>
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 1) with hb | hb <;>
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 0) with hc | hc <;>
-  rcases eq_zero_or_eq_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 1) with hd | hd <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 0) with ha | ha <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 1) with hb | hb <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 0) with hc | hc <;>
+  rcases eq_zero_or_one_of_card_two hK ((B : Matrix (Fin 2) (Fin 2) K) 1 1) with hd | hd <;>
   simp only [ha, hb, hc, hd, mul_zero, mul_one, add_zero, zero_add, sub_zero,
     zero_sub, sub_self, h2] at hdet hsq1
   all_goals first
@@ -165,7 +142,7 @@ theorem sl2_sq_eq_one_or (hK : Nat.card K = 2) (B : SL2 K) :
         (by rw [hvu, hc]; rfl) (by rw [hvu, hd]; rfl)))
 
 theorem vu_inv (hK : Nat.card K = 2) : (vSL (1 : K) * uSL 1)⁻¹ = uSL 1 * vSL 1 := by
-  have h2 := one_add_one_eq_zero_of_card_two hK
+  have h2 := EvenSmallLie.OmegaEight.one_add_one_eq_zero hK
   rw [inv_eq_iff_mul_eq_one]
   ext i j
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, Matrix.SpecialLinearGroup.coe_one]
@@ -174,7 +151,7 @@ theorem vu_inv (hK : Nat.card K = 2) : (vSL (1 : K) * uSL 1)⁻¹ = uSL 1 * vSL 
 theorem conj_w_uv (hK : Nat.card K = 2) :
     (uSL (1 : K) * vSL 1 * uSL 1) * (uSL 1 * vSL 1) * (uSL 1 * vSL 1 * uSL 1)⁻¹ =
       vSL 1 * uSL 1 := by
-  have h2 := one_add_one_eq_zero_of_card_two hK
+  have h2 := EvenSmallLie.OmegaEight.one_add_one_eq_zero hK
   rw [mul_inv_eq_iff_eq_mul]
   ext i j
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL]

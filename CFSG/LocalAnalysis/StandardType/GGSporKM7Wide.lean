@@ -20,14 +20,10 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveShape
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
-public import CFSG.RankThree.PartOne.KS.HeSevenCheck
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import Certificates.Certificate16005
 public import Certificates.Certificate3130
@@ -50,6 +46,9 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 import CFSG.Assembly.OpenBridges
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -76,7 +75,7 @@ private theorem m7w_component_of_simple {G : Type} [Group G] [Finite G] {p : ℕ
   have := hs
   set X : Subgroup G := Subgroup.centralizer ({k} : Set G) with hX
   have hkX : k ∈ X := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hZ : Subgroup.center ↥H = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥H = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKH : ∀ g ∈ Subgroup.zpowers k, g ∈ H → g = 1 := fun _ hg hgH =>
     eq_one_of_mem_zpowers_of_center hHk hZ hg hgH
   have hdec : ∀ x ∈ X, ∃ (i : ℕ) (h : G), h ∈ H ∧ x = k ^ i * h :=
@@ -120,13 +119,13 @@ private theorem m7w_component_of_simple {G : Type} [Group G] [Finite G] {p : ℕ
   have hKp : IsPGroup p ↥(Subgroup.zpowers k) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hk, pow_one])
   have hcent : IsPGroup p ↥(X ⊓ Subgroup.centralizer (H : Set G)) := hKp.to_le hcentle
-  have hLq : CFSG.Open.IsQuasisimple ↥H := tabMFive_quasisimple_of_simple_nonab hnab
+  have hLq : CFSG.Open.IsQuasisimple ↥H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
   exact ⟨H, glaPComponent_of_normal_quasisimple hHk hLn hLq
     (glaPPrimeCore_eq_bot_of_normal_quasisimple hp hHk hLn hLq hpH hcent)⟩
 
 private theorem m7w_component_dG :
     ∃ J : Subgroup Gmat, LargeEvenPComponent 7 (Subgroup.centralizer ({dG} : Set Gmat)) J := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   obtain ⟨hcls, h2A, h2B, hG5⟩ := gmat_seven_bounds
   obtain ⟨hHk, ⟨e⟩⟩ := tabMSeven_he_le_cent_dG
   set H : Subgroup Gmat := Subgroup.closure ({heAG, heBG} : Set Gmat) with hH
@@ -151,20 +150,9 @@ private theorem m7w_component_dG :
     (by rw [hcard]; norm_num) (by rw [hcard]; exact hbound)
   exact ⟨J, (CFSG.Assembly.LargeEven.largeEvenPComponent_iff_glaPComponent 7 _ J).2 hJ⟩
 
-private theorem m7w_q5_isConj :
-    IsConj (gq 5) zG := by
-  have h0 := orb_conj (k := 0) (by norm_num)
-  have e : gw (Wrho orbWord[0]!) = gq 5 := by
-    have : orbWord[0]! = [5] := by decide +kernel
-    rw [this, gw_Wrho]
-    simp [gq]
-  have hk : orbKind[0]! = true := by decide +kernel
-  rw [e, hk] at h0
-  simpa using h0
-
 theorem ggSporK_bmPCentralF1F4_gmat_seven :
     BMPCentralF1 7 Gmat ∧ BMPCentralF4 7 Gmat := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hzo : orderOf (gq 5) = 7 := gq_commData.orderOf_z
   have key : ∀ s : Gmat, orderOf s = 7 →
       (∀ C : Subgroup Gmat,
@@ -177,7 +165,7 @@ theorem ggSporK_bmPCentralF1F4_gmat_seven :
       obtain ⟨J, hJ⟩ := bmPComponent_of_conj_pow Nat.prime_seven orderOf_dG
         (by norm_num) hc' m7w_component_dG
       exact (hno J hJ).elim
-    · obtain ⟨c, hc⟩ := isConj_iff.1 (h.trans m7w_q5_isConj.symm)
+    · obtain ⟨c, hc⟩ := isConj_iff.1 (h.trans MonsterSevenCensus.isConj_gq_five.symm)
       have hc' : c * s * c⁻¹ = gq 5 ^ 1 := by simpa using hc
       have hno' : ∀ C : Subgroup Gmat,
           ¬ LargeEvenPComponent 7 (Subgroup.centralizer ({gq 5} : Set Gmat)) C := by
@@ -200,7 +188,7 @@ theorem ggSporK_bmPCentralF1F4_M_seven_of_simple
     e.symm.trans (MulEquiv.refl _)
   obtain ⟨f⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple
     (T := (TauCeti.CFSGIndex.sporadic .M).Group) e'
-  have : Finite CFSG.Monster.Generated.Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite CFSG.Monster.Generated.Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   exact ⟨bmPCentralF1_of_mulEquiv 7 f.symm ggSporK_bmPCentralF1F4_gmat_seven.1,
     bmPCentralF4_of_mulEquiv 7 f.symm ggSporK_bmPCentralF1F4_gmat_seven.2⟩
 

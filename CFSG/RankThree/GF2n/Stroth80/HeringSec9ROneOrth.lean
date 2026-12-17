@@ -27,7 +27,6 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec78SylowConj
 public import CFSG.RankThree.GF2n.Stroth80.Sec9Chain
 public import CFSG.RankThree.GF2n.Tim81.Components
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Timmesfeld.RankOne
 import CFSG.CGT.A8S.N0EnumInputs
 import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.Main
@@ -52,7 +51,6 @@ import CFSG.RankThree.GF2n.Stroth80.Sec78QB
 import CFSG.RankThree.GF2n.Stroth80.Sec78ZtOmega
 import CFSG.RankThree.GF2n.Stroth80.Sec79Split
 import CFSG.RankThree.GF2n.Stroth80.SpHomTrivial
-import Certificates.Certificate10021
 import Certificates.Certificate14982
 import Certificates.Certificate14983
 import Certificates.Certificate14984
@@ -61,12 +59,8 @@ import Certificates.Certificate14989
 import Certificates.Certificate21102
 import Certificates.Certificate21190
 import Certificates.Certificate21191
-import Certificates.Certificate21192
-import Certificates.Certificate21193
 import Certificates.Certificate21194
 import Certificates.Certificate21195
-import Certificates.Certificate21196
-import Certificates.Certificate21197
 import Certificates.Certificate21198
 import Certificates.Certificate21199
 import Certificates.Certificate271010
@@ -79,6 +73,10 @@ import Certificates.Certificate271033
 import Certificates.Certificate5124
 import Certificates.Certificate5150
 import Certificates.Certificate5153
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.CGT.L5R.L2InputsLD
+import CFSG.CGT.L5R.R3Inputs
+import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelNative
 
 public section
 
@@ -194,10 +192,6 @@ theorem eichler_commute_form (E : ElemMatrixIso Q' X) (hQ : (polarBilin Q').Nond
       _ = eichler Q' u ((-β⁻¹) • ((y : Matrix ι ι K) *ᵥ u)) v := by
           rw [eichler_smul_self hu, mul_one]
 
-theorem eq_of_mulVec_eq_gen {A B : Matrix ι ι K} (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B := by
-  apply Matrix.toLin'.injective
-  exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply] using h v
-
 theorem card_le_of_eichler_commute [Finite K] (E : ElemMatrixIso Q' X)
     (hQ : (polarBilin Q').Nondegenerate) {u : ι → K} (hu : Q' u = 0) (hu0 : u ≠ 0)
     {A₁ : Subgroup (GL ι K)} (hA₁ : A₁ ≤ E.LomGL u) {y : GL ι K}
@@ -213,7 +207,7 @@ theorem card_le_of_eichler_commute [Finite K] (E : ElemMatrixIso Q' X)
     rw [hγ a a.2 v, hγ b b.2 v]
     have hab' : γ (a : GL ι K) = γ (b : GL ι K) := hab
     rw [hab']
-  exact Subtype.ext (Units.ext (eq_of_mulVec_eq_gen hv))
+  exact Subtype.ext (Units.ext (gl_ext hv))
 
 theorem eq_one_of_witt (E : ElemMatrixIso Q' X) (hQ : (polarBilin Q').Nondegenerate)
     {u : ι → K} (hu : Q' u = 0) (hu0 : u ≠ 0) {A₁ : Subgroup (GL ι K)} (hA₁ : A₁ ≤ E.LomGL u)
@@ -251,7 +245,7 @@ theorem eq_one_of_witt (E : ElemMatrixIso Q' X) (hQ : (polarBilin Q').Nondegener
     · intro v
       rw [hγ v, eichler_of_polar_ne_zero hp]
       rfl
-  exact Units.ext (eq_of_mulVec_eq_gen fun v => by rw [hid v]; simp)
+  exact Units.ext (gl_ext fun v => by rw [hid v]; simp)
 
 end OrthMatrix
 
@@ -431,7 +425,7 @@ theorem card_le_of_siegel_commute [CharP K 2] [Finite K] {u : Fin m ⊕ Fin m �
     rw [hγ a a.2 v, hγ b b.2 v]
     have hab' : γ (a : GL (Fin m ⊕ Fin m) K) = γ (b : GL (Fin m ⊕ Fin m) K) := hab
     rw [hab']
-  exact Subtype.ext (Units.ext (eq_of_mulVec_eq_gen hv))
+  exact Subtype.ext (Units.ext (gl_ext hv))
 
 end SpMatrix
 

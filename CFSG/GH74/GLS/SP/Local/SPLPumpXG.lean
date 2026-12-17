@@ -81,7 +81,7 @@ theorem component_le
         intro k hk a ha
         exact (mem_centralizer_iff.mp (h1 hk) a (hAL ha)).symm
       have hDq := isQuasisimple_range_swapDiag hAB' (assembly_isQuasisimple_of_isComponent hK)
-      have hDperf := commutator_self_of_isQuasisimple hDq
+      have hDperf := StandardType.commutator_self_eq_of_isQuasisimple hDq
       have hDc : ∀ c ∈ (swapDiag hAB').range, z * c = c * z := by
         rintro _ ⟨x, rfl⟩
         have := mem_centralizer_singleton_iff.mp (swapDiag_mem_centralizer hAB' hz2 x)

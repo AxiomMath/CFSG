@@ -24,6 +24,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res11ProofQ
 public import CFSG.RankThree.PartTwo.Sec15.Sylow1523KStruct
 public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -105,8 +106,8 @@ theorem k1523_casesQ
       have hLBK := lB_le_oPrimeResidualOf h hB (hLBX.trans hXD)
       have hXp : Group.IsPerfect ↥X := Sec6.isPerfect_of_mem_thetaComponentsAt hXθ
       refine ⟨hXp, ?_, Or.inl hXθ⟩
-      refine le_of_isPerfect_of_le_sup hXp hLBX (le_normalizer_theta X) (isSolvable_theta X)
-        (theta_le X) hXeq.le hLBK ?_
+      refine le_of_isPerfect_of_le_sup hXp hLBX (le_normalizer_theta X) (Sec11.isSolvable_inSubgroup_theta X)
+        (RonanStep131b.s1gen_theta_le X) hXeq.le hLBK ?_
       exact hXD.trans (Proof1515Res.le_normalizer_oRes3 Subgroup.le_normalizer)
     ·
       have hXp : Group.IsPerfect ↥X := by
@@ -189,7 +190,7 @@ theorem isSolvable_k1523_infQ
   have hNC : N ≤ C := inf_le_left.trans hKC
   have hNM : N ≤ pPrimeCoreOf 3 C := inf_le_right
   have hMN : pPrimeCoreOf 3 C ≤ Subgroup.normalizer (N : Set G) :=
-    Late.le_normalizer_inf hMK Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hMK Subgroup.le_normalizer
   have hNnorm : (N.subgroupOf (pPrimeCoreOf 3 C)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMN
   have hMC : pPrimeCoreOf 3 C ≤ C := pPrimeCoreOf_le 3 C
@@ -197,9 +198,9 @@ theorem isSolvable_k1523_infQ
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMC).mpr (le_normalizer_pPrimeCoreOf 3 C)
   have hJC : J ∈ thetaComponentsIn C :=
     Proof1423.mem_thetaComponentsIn_of_isSubnormal hJN hNC
-      (Proof1423.isSubnormal_subgroupOf_trans1423 hNM hMC hNnorm.isSubnormal hMnorm.isSubnormal)
+      (isSubnormal_subgroupOf_trans' hNM hMC hNnorm.isSubnormal hMnorm.isSubnormal)
   have hT := h.toTheoremFourHyp
-  have hCtop : C ≠ ⊤ := Sec14.centralizer_singleton_ne_top hT.isSimpleGroup hT.nonabelian hd1
+  have hCtop : C ≠ ⊤ := AGLEmbedding.centralizer_singleton_ne_top hT.isSimpleGroup hT.nonabelian hd1
   have hC4 : SectionFourHyp C := hT.sectionFourHyp hCtop
   have hd3 : d ^ 3 = 1 := h.toSec13Data.isElemAbelian.2 d hdA
   have hdC : d ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -314,7 +315,7 @@ theorem step1523KTypeY4_of_solvQ
       · rw [Proof15Res11.card_of_isTripleCover_a6 hA6] at h7
         norm_num at h7
       · exact hON
-    · exact Sec13.isTripleCover_of_mulEquiv eXK hXON
+    · exact KFacts.KS14.isTripleCover_congr eXK hXON
     · rw [Proof15Res11.card_of_isTripleCover_a6 hXA6] at h7X
       norm_num at h7X
     · obtain ⟨U, V, -, hV, hUV, -, -, hUc, hVc⟩ := hXA6A6
@@ -338,7 +339,7 @@ theorem step1523KTypeY4_of_solvQ
   have hAC : A ≤ C := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute ha hdA)
   have hKY : K ∈ scriptY A :=
-    ⟨fun htop => centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1
+    ⟨fun htop => AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1
       (top_le_iff.mp (htop ▸ hKC)), hAC.trans hKn⟩
   have hKθC : K ∈ thetaComponentsIn C := Sec6.mem_thetaComponentsIn_of hKC hKp hsub hQq
   have hnsol : ¬ Group.IsSolvable ↥(oPrimeResidualOf 3 (delta A (lB A) K)) := by
@@ -346,7 +347,7 @@ theorem step1523KTypeY4_of_solvQ
     have hAX₀ : A ≤ Subgroup.normalizer (X₀ : Set G) := by
       have hAC' : A ≤ Subgroup.normalizer ((C : Subgroup G) : Set G) :=
         hAC.trans Subgroup.le_normalizer
-      exact (Late.le_normalizer_inf hD.le_normalizer hAC').trans
+      exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hD.le_normalizer hAC').trans
         (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
           _)
     have hΔ := Proof15Res7.le_delta_of_map_eq_centralizer hS hJ hdA hd1 hdL ⟨S3, hdS, hSd⟩
@@ -370,7 +371,7 @@ theorem step1523KTypeY4_of_solvQ
   have eO2 : ↥K ⧸ CFSG.pCore 2 ↥K ≃* ↥K ⧸ aschbacherSolvableCore 3 ↥K :=
     QuotientGroup.quotientMulEquivOfEq hO2
   refine ⟨⟨hKY, k1523_eq_oPrimeResidualOf A d, hKΔ, CFSG.IsQuasisimple.of_mulEquiv eO2 hQq⟩, ?_⟩
-  exact Sec13.isTripleCover_of_mulEquiv eO2.symm hON
+  exact KFacts.KS14.isTripleCover_congr eO2.symm hON
 
 end Steps
 

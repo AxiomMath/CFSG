@@ -45,7 +45,7 @@ theorem ggKSmall7_d6_weyl (hUse : ZS.UseInput) (hOrb : GGResCentBoundInput) (hFi
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) heq
   have hx1 : (⟨x, hx⟩ : ↥Bs) ≠ 1 := by
     intro h1
-    exact l05nDD1_x_ne_one hH (by simpa using congrArg Subtype.val h1)
+    exact l6aF_x_ne_one hH (by simpa using congrArg Subtype.val h1)
   have hxVne : xV ≠ 0 := by
     intro h0
     apply hx1
@@ -62,7 +62,8 @@ theorem ggKSmall7_d6_weyl (hUse : ZS.UseInput) (hOrb : GGResCentBoundInput) (hFi
     cases o with
     | none => simp [φo, αo, ho]
     | some i => exact hformD i w
-  have hLo : ∀ i j : Fin 6, αo (some i) (ho (some j)) = (CartanMatrix.D 6 i j : ZMod 3) := by
+  have hLo : ∀ i j : Fin 6,
+      αo (some i) (ho (some j)) = ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) := by
     intro i j
     simpa [αo, ho] using hpairD i j
   have hALo : ggAutomizer L Bs = Subgroup.closure (Set.range fun i : Fin 6 => φo (some i)) := by

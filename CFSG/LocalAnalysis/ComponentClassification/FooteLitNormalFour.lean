@@ -186,7 +186,7 @@ theorem centralizer_le_of_maximal (hP : IsPGroup 2 P) {A : Subgroup P} [A.Normal
       rw [hA', sup_le_iff]
       refine ⟨fun a ha => ?_, ?_⟩
       · show g * a * g⁻¹ ∈ A'
-        exact mem_sup_left ((inferInstance : A.Normal).conj_mem a ha g)
+        exact Subgroup.mem_sup_left ((inferInstance : A.Normal).conj_mem a ha g)
       · rw [zpowers_le]
         show g * c * g⁻¹ ∈ A'
         have h1 : π (g * c * g⁻¹) = π c := by
@@ -197,10 +197,10 @@ theorem centralizer_le_of_maximal (hP : IsPGroup 2 P) {A : Subgroup P} [A.Normal
         rw [mul_inv_rev, inv_inv] at h2
         have e1 : g * c * g⁻¹ = c * (c⁻¹ * (g * c * g⁻¹)) := by group
         rw [e1]
-        exact mul_mem (mem_sup_right (mem_zpowers c)) (mem_sup_left h2)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers c)) (Subgroup.mem_sup_left h2)
     exact hle hx
   have hlt : A < A' := lt_of_le_of_ne le_sup_left fun h =>
-    hcA (h ▸ mem_sup_right (mem_zpowers c))
+    hcA (h ▸ Subgroup.mem_sup_right (mem_zpowers c))
   have h1 := hmax A' hnorm hcomm
   exact absurd (Subgroup.card_lt_of_lt hlt) (not_lt.mpr h1)
 

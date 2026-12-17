@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcG2Rank
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem false_of_badExcLie_trialityD4_three (hS : S.Normal) (hperf : ⁅S, S⁆ 
     (CFSG.HardMathSupport.Timmesfeld.CrossChar.card_le_nine_of_graphFixedRootGroup_odd Q.prime_p
       hQ2 hQ3 Q.exponent_pos hK hσ F ⟨hF.1, hF.2⟩).trans (by norm_num)
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hrk := pRank_mulAut_le_of_cyclic hZ Nat.prime_three hX Θ hΘ
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) (MulAut.congr (e.trans ec).symm)]
     at hrk

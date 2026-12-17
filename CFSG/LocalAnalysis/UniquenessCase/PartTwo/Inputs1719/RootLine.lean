@@ -10,6 +10,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneSix
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Odd
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -78,7 +80,7 @@ theorem exists_rootLine_lift {G : Type} [Group G] [Finite G] {X : Subgroup G} {n
   have hĒel : IsElemAbelian r (E'.map π) := CFSG.SectionRank.isElemAbelian_map hE'el π
   have hĒcard : Nat.card (E'.map π) = r ^ 2 := by
     have h1 : Nat.card (E'.map π) = Nat.card E' :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π E' (by
+      RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E' (by
         rw [hπker]; exact hdisj)
     rw [h1, hE'card]
   have hroot : ∃ Bb : Subgroup (Bar2 X), Bb ≤ E'.map π ∧ Nat.card Bb = r ∧
@@ -118,7 +120,7 @@ theorem exists_rootLine_lift {G : Type} [Group G] [Finite G] {X : Subgroup G} {n
       rw [hπker]
       exact Disjoint.mono hB₀le le_rfl hdisj
     have h1 : Nat.card (B₀.map π) = Nat.card B₀ :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π B₀ hd
+      RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π B₀ hd
     rw [hB₀map, hBbcard] at h1
     exact h1.symm
   let B : Subgroup G := B₀.map X.subtype
@@ -266,7 +268,7 @@ theorem center_eq_bot_of_rootLineShape
       CFSG.Blueprint.LieModel.chevalleyExceptionalModel hG2 (by decide)
     let : Field K := hKf
     let : Finite K := hKfin
-    exact CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_eq_bot_of_mulEquiv e
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_adjointQuotient_eq_bot .G2 K)
 
 theorem isCyclic_outer_of_rootLineShape

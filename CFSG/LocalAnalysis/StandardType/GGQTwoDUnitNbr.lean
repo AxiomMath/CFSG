@@ -111,7 +111,7 @@ theorem ggQTwoDUnit_exists_N (hBal : GGLBalanceInput)
     apply βL.injective
     change βL (Additive.ofMul (α b')) = βL (Additive.ofMul b')
     rw [hdel.sign b', hdel.coord]
-    exact qtwoDB16_dSign_single hdel.hca hdel.hcb
+    exact qtwoDB15_dSign_single hdel.hca hdel.hcb
   have hgb' : g * (b' : G) * g⁻¹ = (b' : G) := by
     rw [← hdel.conj b', hαb']
   have hginv : g⁻¹ * (b' : G) = (b' : G) * g⁻¹ := by
@@ -240,7 +240,7 @@ theorem ggQTwoDUnit_cent_E (hm : 5 ≤ m) (hbase : QTwoUnitBase p B Bs x L ψ ε
       (dSign m a b).map_smul u' (1 : DVec m)
     have h2 : dSign m a b (v' • Pi.single c 1) = v' • dSign m a b (Pi.single c 1) :=
       (dSign m a b).map_smul v' (Pi.single c 1)
-    rw [h3, h1, h2, qtwoDB16_dSign_single hdel.hca hdel.hcb]
+    rw [h3, h1, h2, qtwoDB15_dSign_single hdel.hca hdel.hcb]
   have hva : βL (Additive.ofMul s) a = u := by
     rw [← huv]
     simp only [Pi.add_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one]

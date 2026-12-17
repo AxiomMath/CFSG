@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.S146F3
 public import CFSG.Quasithin.EmptyFaithful.S153E58C
+import CFSG.Shared.Quasithin.Background.F6CatRecogOut
 
 public section
 
@@ -17,7 +18,7 @@ theorem lkf_out_three {X : Type} [Group X] (hΛ : IsPSL 3 2 1 X) :
   have e' : X ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) :=
     e.trans (specialLinearGroupEquivStatedSL 3 (ZMod 2))
   rw [Nat.card_congr (MulAut.congr e').toEquiv, SBc11.card_of_isPSL_three_two hΛ,
-    S153E58.card_mulAut_statedSL_three_two]
+    S153E59.card_mulAut_statedSL_three_two]
 
 theorem lkf_cent_normalizes {G : Type*} [Group G] {Γ Λ : Subgroup G}
     (hgn : ∀ a ∈ Γ, ∀ y ∈ Λ, a * y * a⁻¹ ∈ Λ) :

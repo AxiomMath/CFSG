@@ -16,10 +16,6 @@ section Wprod
 
 variable {G : Type*} [Group G]
 
-theorem wprod_invRev {n : ℕ} (y : Fin n → G) (w : List (Fin n × Bool)) :
-    wprod y (FreeGroup.invRev w) = (wprod y w)⁻¹ := by
-  rw [← lift_mk y (FreeGroup.invRev w), ← lift_mk y w, ← FreeGroup.inv_mk, map_inv]
-
 theorem wprod_substWord {m n : ℕ} (y : Fin m → G)
     (hs : List (List (Fin m × Bool))) (r : List (Fin n × Bool)) :
     wprod y (substWord hs r) =
@@ -31,7 +27,7 @@ theorem wprod_substWord {m n : ℕ} (y : Fin m → G)
     have hsub : substWord hs ((i, b) :: r) =
         (if b then hs.getD i [] else FreeGroup.invRev (hs.getD i [])) ++ substWord hs r := rfl
     rw [hsub, wprod_append, ih, wprod_cons]
-    cases b <;> simp [wprod_invRev]
+    cases b <;> simp [OddStandard.ChengHeld.Model.wprod_invRev]
 
 @[expose] def commWord {m : ℕ} (x w : List (Fin m × Bool)) : List (Fin m × Bool) :=
   FreeGroup.invRev x ++ FreeGroup.invRev w ++ x ++ w
@@ -39,7 +35,7 @@ theorem wprod_substWord {m n : ℕ} (y : Fin m → G)
 theorem wprod_commWord {m : ℕ} (y : Fin m → G) (x w : List (Fin m × Bool)) :
     wprod y (commWord x w) =
       (wprod y x)⁻¹ * (wprod y w)⁻¹ * wprod y x * wprod y w := by
-  simp [commWord, wprod_append, wprod_invRev, mul_assoc]
+  simp [commWord, wprod_append, OddStandard.ChengHeld.Model.wprod_invRev, mul_assoc]
 
 end Wprod
 

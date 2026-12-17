@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76EK
 public import CFSG.Quasithin.H13.A6S13834FK
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -83,12 +84,12 @@ theorem mem_DTC {k : ℕ} (hk : k < 16) : DTC.getD k 0 ∈ DTC := by
   exact List.getElem_mem hk'
 
 theorem sq_beq {σ : Perm (Fin 6)} (h : σ * σ = 1) : Nat.beq (mulK 6 (enc σ) (enc σ)) EC = true := by
-  rw [← enc_mul h16, h, enc_one6, Nat.beq_refl]
+  rw [← enc_mul six_le, h, enc_one6, Nat.beq_refl]
 
 theorem sq_of_beq {σ : Perm (Fin 6)} (h : Nat.beq (mulK 6 (enc σ) (enc σ)) EC = true) :
     σ * σ = 1 := by
-  rw [← enc_mul h16, ← enc_one6] at h
-  exact (beq_enc_iff h16).1 h
+  rw [← enc_mul six_le, ← enc_one6] at h
+  exact (beq_enc_iff six_le).1 h
 
 @[expose] noncomputable def f1 (a c : ℕ) : Bool :=
   !(Nat.beq (mulK 6 a a) EC && !Nat.beq a EC) ||
@@ -105,7 +106,7 @@ theorem fix1_of {d t : Fin 16 → Perm (Fin 6)} {W : List P6} (hW : (W.map vc6 =
       (W.filter fun x => decide (∀ s ∈ [t i], act4f s x = x)).length ≤ 32 := by
   have hm := allK_iff.1 fix1B_check _ (mem_DTC i.isLt)
   rw [hp i, lo_pk _ (enc_lt _), hi_pk _ (enc_lt _), f1, sq_beq h1,
-    beq_one_false h16 enc_one6 h2] at hm
+    beq_one_false six_le enc_one6 h2] at hm
   simp only [Bool.not_false, Bool.and_true, Bool.not_true, Bool.false_or, Bool.and_eq_true] at hm
   have ht := sq_of_beq hm.1
   rw [fix_bridge (by simpa using h1) hW, fix_bridge (by simpa using ht) hW]
@@ -130,8 +131,8 @@ theorem fix2_of {d t : Fin 16 → Perm (Fin 6)} {W : List P6} (hW : (W.map vc6 =
       (W.filter fun x => decide (∀ s ∈ [t i, t j], act4f s x = x)).length ≤ 16 := by
   have hm := allK_iff.1 (allK_iff.1 fix2B_check _ (mem_DTC i.isLt)) _ (mem_DTC j.isLt)
   rw [hp i, hp j, lo_pk _ (enc_lt _), hi_pk _ (enc_lt _), lo_pk _ (enc_lt _), hi_pk _ (enc_lt _),
-    f2, sq_beq h1, sq_beq h3, beq_one_false h16 enc_one6 h2, beq_one_false h16 enc_one6 h4,
-    beq_enc_false h16 h5, (comm_enc_iff h16).2 h6] at hm
+    f2, sq_beq h1, sq_beq h3, beq_one_false six_le enc_one6 h2, beq_one_false six_le enc_one6 h4,
+    beq_enc_false six_le h5, (comm_enc_iff six_le).2 h6] at hm
   simp only [Bool.not_false, Bool.and_true, Bool.not_true, Bool.false_or, Bool.and_eq_true] at hm
   have hti := sq_of_beq hm.1.1
   have htj := sq_of_beq hm.1.2

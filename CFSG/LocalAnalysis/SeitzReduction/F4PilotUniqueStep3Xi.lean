@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Transfer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Graph
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsGeneration
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -112,7 +113,7 @@ theorem unique_of_eta_of_conjugates {G : Type} [Group G] [Finite G] {L : Subgrou
   have hgL : L.map (MulAut.conj g⁻¹).toMonoidHom ≤ pieceSpan e := by
     rintro _ ⟨l, hl, rfl⟩
     have h1 := hLM hl
-    rw [mem_conjugate_iff_of_mul] at h1
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using h1
   refine mem_normalizer_of_quotAut_map_eq hf hK e hgL ψ ?_
   rw [← map_coverConjugateQuotientCenterEquiv_symm g]
@@ -201,7 +202,7 @@ theorem not_mem_centralizer_of_two_pow_dvd_quot {L : Subgroup G} (hset : Standar
     {G₀ : Subgroup G} (hG₀ : ⁅G₀, G₀⁆ = G₀) {X : Type*} [Group X] (e₀ : G₀ ⧸ center G₀ ≃* X)
     (h2 : 2 ^ (36 * f) ∣ Nat.card X) : t ∉ centralizer (G₀ : Set G) := by
   intro htG
-  have : Finite K := finite_of_natCard_eq_two_pow hK
+  have : Finite K := finite_of_card_eq_two_pow hK
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   have hle : G₀ ≤ L := std_perfect_le hset hOut htC ht hG₀ fun x hx =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htG x hx)
@@ -278,7 +279,7 @@ section Derive
 
 theorem eq_conjugate_one {G : Type} [Group G] (H : Subgroup G) : H = CFSG.conjugate H 1 := by
   ext x
-  rw [mem_conjugate_iff_of_mul, one_mul, inv_one, mul_one]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, one_mul, inv_one, mul_one]
 
 
 theorem e6RowUniqueQuotInput_of_xi (hξ : E6RowXiExclusionInput) : E6RowUniqueQuotInput := by

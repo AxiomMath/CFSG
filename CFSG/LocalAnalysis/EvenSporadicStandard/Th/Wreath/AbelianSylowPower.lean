@@ -364,13 +364,13 @@ theorem QHyp.eq_of_le_of_comm (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
             centralizer (omega1 D hD.comm : Set G)) :=
           (T ⊓ (normalizer (D : Set G) ⊓ centralizer (omega1 D hD.comm : Set G))).inv_mem hy
         exact mem_normalizer_iff.2 fun c => ⟨fun hc =>
-          normalizer_conj_mem_centralizer (m := y) (c := c) (hTN hy.1) hc,
+          normalizer_conj_mem_centralizer (x := y) (c := c) (hTN hy.1) hc,
           fun hc => by
-            have h := normalizer_conj_mem_centralizer (m := y⁻¹) (c := y * c * y⁻¹)
+            have h := normalizer_conj_mem_centralizer (x := y⁻¹) (c := y * c * y⁻¹)
               (hTN hinv.1) hc
             have e : y⁻¹ * (y * c * y⁻¹) * y⁻¹⁻¹ = c := by group
             rwa [e] at h⟩
-      have hprod := SylowEnd.card_sup_mul_card_inf (H := T ⊓ (normalizer (D : Set G) ⊓
+      have hprod := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := T ⊓ (normalizer (D : Set G) ⊓
         centralizer (omega1 D hD.comm : Set G))) (K := centralizer (D : Set G)) hN
       have hinf : (T ⊓ (normalizer (D : Set G) ⊓ centralizer (omega1 D hD.comm : Set G))) ⊓
           centralizer (D : Set G) = Q := by
@@ -524,7 +524,7 @@ theorem QHyp.eq_of_le_of_comm (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
         · intro v hv
           exact ⟨⟨hQ.D_le hv.1, mem_centralizer_singleton_iff.2
             (mem_centralizer_iff.1 hxK.2 v hv)⟩, hv.1⟩
-      have hprod := SylowEnd.card_sup_mul_card_inf (H := Q ⊓ centralizer ({x} : Set G)) (K := D)
+      have hprod := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := Q ⊓ centralizer ({x} : Set G)) (K := D)
         (fun y hy => Subgroup.centralizer_le_normalizer (D : Set G) (hQ.le_centralizer hy.1))
       rw [hWD] at hprod
       have hsup : Nat.card ↥((Q ⊓ centralizer ({x} : Set G)) ⊔ D) ≤ Nat.card ↥Q :=
@@ -567,7 +567,7 @@ theorem QHyp.eq_of_le_of_comm (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
           refine ⟨⟨hQ.D_le (hD.Aa_le (W2.A_le ha)), mem_centralizer_singleton_iff.2 ?_⟩, haV⟩
           calc a * x = (x * a * x⁻¹) * x := by rw [hxA a ha]
             _ = x * a := by group
-      have hprod := SylowEnd.card_sup_mul_card_inf (H := Q ⊓ centralizer ({x} : Set G))
+      have hprod := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := Q ⊓ centralizer ({x} : Set G))
         (K := omega1 D hD.comm)
         (fun y hy => ThCyc.normalizer_D_le_normalizer_omega1 hD
           (Subgroup.centralizer_le_normalizer (D : Set G) (hQ.le_centralizer hy.1)))

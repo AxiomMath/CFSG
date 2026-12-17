@@ -93,14 +93,14 @@ theorem siegDiag_mem_longRootSp2 (i : Fin m) (c : K) : siegDiag K i c ∈ longRo
   rw [h0, smul_zero, add_zero]
 
 theorem rootTorusHom_eq_leviEmbedGL (k : Fin m) (κ : Kˣ) :
-    rootTorusHom K m k κ = leviEmbedGL K m (TauCeti.diagGL (Pi.mulSingle k κ)) := rfl
+    rootTorusHom K m k κ = leviEmbedGL K m (Matrix.GeneralLinearGroup.diagonal (Pi.mulSingle k κ)) := rfl
 
 theorem commutatorElement_rootTorusHom_siegPair {k i : Fin m} (hik : i ≠ k) (κ : Kˣ) (c : K) :
     ⁅rootTorusHom K m k κ, siegPair K k i c⁆ = siegPair K k i (((κ : K) - 1) * c) := by
   rw [rootTorusHom_eq_leviEmbedGL, siegPair, commutatorElement_leviEmbedGL_upperUnipotentSp,
     siegPair]
   refine upperUnipotentSp_congr _ _ ?_
-  rw [TauCeti.diagGL_coe, diagonal_transpose]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose]
   ext x y
   simp only [Matrix.sub_apply, Matrix.add_apply, diagonal_mul, mul_diagonal, Matrix.single_apply]
   by_cases hx : k = x <;> by_cases hy : i = y <;> by_cases hx' : i = x <;> by_cases hy' : k = y <;>
@@ -109,7 +109,7 @@ theorem commutatorElement_rootTorusHom_siegPair {k i : Fin m} (hik : i ≠ k) (�
 theorem commutatorElement_rootTorusHom_leviTv {k i : Fin m} (hik : i ≠ k) (κ : Kˣ) (c : K) :
     ⁅rootTorusHom K m k κ, leviTv K hik c⁆ = leviTv K hik ((((κ⁻¹ : Kˣ) : K) - 1) * c) := by
   rw [rootTorusHom_eq_leviEmbedGL, leviTv, leviTv, commutatorElement_def,
-    ← map_inv (leviEmbedGL K m) (TauCeti.diagGL _),
+    ← map_inv (leviEmbedGL K m) (Matrix.GeneralLinearGroup.diagonal _),
     ← map_inv (leviEmbedGL K m) (TauCeti.transvectionUnit hik c),
     ← map_mul, ← map_mul, ← map_mul, TauCeti.diagGL_mul_transvectionUnit_mul_inv,
     TauCeti.transvectionUnit_inv, ← TauCeti.transvectionUnit_add]
@@ -245,13 +245,6 @@ theorem commutator_longRootSp2 [Finite K] (hK : 4 ≤ Nat.card K) (k : Fin m) :
   rw [longRootSp2, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
     Group.IsPerfect.commutator_eq_top]
 
-theorem exists_units_ne_one [Finite K] (hK : 4 ≤ Nat.card K) : ∃ κ : Kˣ, κ ≠ 1 := by
-  have h : 1 < Nat.card Kˣ := by
-    rw [Nat.card_units]
-    omega
-  have := (Finite.one_lt_card_iff_nontrivial).1 h
-  exact exists_ne 1
-
 variable (K) in
 @[expose] noncomputable def centPerfGen {p q k : Fin m} (hpk : p ≠ k) (hqk : q ≠ k) : Set (StatedSp m K) :=
   (longRootSp2 K m k : Set (StatedSp m K)) ∪ Set.range (siegPair K k p) ∪
@@ -322,7 +315,7 @@ theorem centPerf_le_centralizer (a b : K) :
 theorem commutator_centPerf [Finite K] (hK : 4 ≤ Nat.card K) :
     ⁅centPerf K hpk hqk, centPerf K hpk hqk⁆ = centPerf K hpk hqk := by
   set P := centPerf K hpk hqk with hP
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK
   have hκ1 : (κ : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => hκ (Units.ext h)
   have hκ2 : ((κ⁻¹ : Kˣ) : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => hκ (inv_eq_one.1 (Units.ext h))
   have hh : rootTorusHom K m k κ ∈ P :=

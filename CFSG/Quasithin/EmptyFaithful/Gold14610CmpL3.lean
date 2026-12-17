@@ -33,7 +33,7 @@ theorem g_ge_two {Q Y A F : Type} [Group Q] [Finite Q] [Group Y]
     (hF : Fintype.card F = 2 ^ n) (e : A ≃* ↥(StatedSL 3 F)) : False := by
   have hFc : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
   have hA : Nat.card A = (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
-    rw [Nat.card_congr e.toEquiv, A38c7.card_statedSL_three, hFc]
+    rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hFc]
   have : Finite A := Finite.of_surjective π hπ
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -64,8 +64,8 @@ theorem h_four {Q Y A : Type} [Group Q] [Finite Q] [Group Y]
     [Group A] (hq : CFSG.IsQuasisimple Q) (hY : F618Core Y) (hext : CentralExt3 Q Y)
     (π : Q →* A) (hπ : Function.Surjective π) (e : A ≃* ↥(StatedSL 4 (ZMod 2))) : False := by
   have hA : Nat.card A = 20160 := by
-    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-      Vol2.Ch10.SecA.card_SL_four_of_two (K := ZMod 2) (by simp)]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL,
+      card_sl_four (F := ZMod 2) (by simp)]
   have : Finite A := Finite.of_surjective π hπ
   refine false_of_surj hq hY hext π hπ (exists_ne_one_of_card (by omega)) ?_
   right
@@ -76,8 +76,8 @@ theorem h_five {Q Y A : Type} [Group Q] [Finite Q] [Group Y]
     [Group A] (hq : CFSG.IsQuasisimple Q) (hY : F618Core Y) (hext : CentralExt3 Q Y)
     (π : Q →* A) (hπ : Function.Surjective π) (e : A ≃* ↥(StatedSL 5 (ZMod 2))) : False := by
   have hA : Nat.card A = 9999360 := by
-    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_statedSL,
-      Vol2.Ch10.SecA.card_SL_five_of_two (K := ZMod 2) (by simp)]
+    rw [Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL,
+      card_sl_five (F := ZMod 2) (by simp)]
   have : Finite A := Finite.of_surjective π hπ
   refine false_of_surj hq hY hext π hπ (exists_ne_one_of_card (by omega)) ?_
   left
@@ -90,7 +90,7 @@ theorem g_one {Q Y A F : Type} [Group Q] [Finite Q] [Group Y]
     Nat.card Q = 168 ∧ Nonempty (Q ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
   have hFc : Nat.card F = 2 := by rw [Nat.card_eq_fintype_card, hF]
   have hA : Nat.card A = 168 := by
-    rw [Nat.card_congr e.toEquiv, A38c7.card_statedSL_three, hFc]
+    rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hFc]
     norm_num
   have : Finite A := Finite.of_surjective π hπ
   let ε : F ≃+* ZMod 2 := FiniteField.ringEquivOfCardEq (by rw [hF, ZMod.card])

@@ -21,14 +21,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem conj_eq_conj_iff (g a b : G) : g * a * g⁻¹ = g * b * g⁻¹ ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg (fun u => g⁻¹ * u * g) h
-    simpa [mul_assoc] using this
-  · rintro rfl
-    rfl
-
 theorem isConj_conj_iff (c g u : G) : IsConj c (g * u * g⁻¹) ↔ IsConj c u :=
   ⟨fun h => h.trans (isConj_iff.mpr ⟨g⁻¹, by group⟩),
     fun h => h.trans (isConj_iff.mpr ⟨g, rfl⟩)⟩
@@ -57,13 +49,13 @@ theorem isEightExt_conj {x y t : G} (h : IsEightExt x y t) (g : G) :
       _ = g * y * g⁻¹ * (g * t * g⁻¹) := by group
   · intro h
     apply ht1
-    have := (conj_eq_conj_iff g t 1).1 (by rw [h]; group)
+    have := (HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g t 1).1 (by rw [h]; group)
     exact this
-  · exact fun h => htx' ((conj_eq_conj_iff g t x).1 h)
-  · exact fun h => hty' ((conj_eq_conj_iff g t y).1 h)
+  · exact fun h => htx' ((HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g t x).1 h)
+  · exact fun h => hty' ((HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g t y).1 h)
   · intro h
     apply htxy'
-    refine (conj_eq_conj_iff g t (x * y)).1 ?_
+    refine (HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g t (x * y)).1 ?_
     rw [h]
     group
 

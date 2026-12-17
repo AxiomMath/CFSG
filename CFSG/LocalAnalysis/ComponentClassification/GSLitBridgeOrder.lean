@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 public import CFSG.ClassicalInvolution.Orders.OddLieType
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -31,7 +32,7 @@ theorem not_uOutcome_of_order_form {X : Type} [Group X] [Finite X] [IsSimpleGrou
 theorem nonempty_mulEquiv_psl_of_lieModel {G : Type} [Group G] {p f : ℕ} [Fact p.Prime]
     (h : Blueprint.LieModel G .PSL 2 p f) :
     Nonempty (G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p f)) := by
-  obtain ⟨⟨-, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_psl_two h
+  obtain ⟨⟨-, hf, -⟩, K, _, _, hK, ⟨e⟩⟩ := FooteLit.statedClassicalModel_of_lieModel_psl_two h
   have : Fintype K := Fintype.ofFinite K
   have : Fintype (GaloisField p f) := Fintype.ofFinite _
   have hcard : Fintype.card K = Fintype.card (GaloisField p f) := by

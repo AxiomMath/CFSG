@@ -60,7 +60,7 @@ public theorem fittingPunctured_subset_typePFAZeroSet_of_typePDefinitionData
   let D : Subgroup G := ambientDerivedSubgroup M
   let C : Subgroup G := subgroupCentralizerIn M MF
   have hDleM : D ≤ M := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
+    simpa [D] using (section15_ambientDerived_le (G := G) (M := M))
   have hFleM : section8FittingSubgroup M ≤ M := hFitLeD.trans hDleM
   have hCleM : C ≤ M := by
     intro y hy
@@ -917,5 +917,82 @@ definitions of `β_L` and `β_S`. -/
     ((∀ j : ℕ, 0 < j → j < p →
         oddScalarProduct (Section1.scalarProduct G βL (η 0 j))) ∧
       p ≤ e)
+
+end CFSG.Section13
+
+end
+
+namespace CFSG.Section13
+universe u
+
+public theorem hypothesis_13_1_omegaNotationData_swap_local
+    {G : Type u} [Group G] [Finite G]
+    {W W1 W2 : Subgroup G} {p q : ℕ}
+    {ω : ℕ → ℕ → Section1.ClassFunction W}
+    (hω : hypothesis_13_1_omegaNotationData W W1 W2 p q ω) :
+    hypothesis_13_1_omegaNotationData W W2 W1 q p (fun i j => ω j i) := by
+  rcases hω with ⟨h31, hq, hp, ωFin, hωFin, hωspec⟩
+  refine ⟨Section3.hypothesis_3_1_statement_swap h31, hp, hq,
+    (fun i j => ωFin j i), ?_, ?_⟩
+  · exact Section3.notation_3_3_statement_swap hωFin
+  · intro i j hi hj
+    exact hωspec j i hj hi
+
+end CFSG.Section13
+
+namespace CFSG.Section13
+universe u
+
+public theorem hypothesis_13_1_characterNotationDataFor_swap_local
+    {G : Type u} [Group G] [Finite G]
+    {Smax Tmax W W1 W2 : Subgroup G} {p q : ℕ}
+    {ω : ℕ → ℕ → Section1.ClassFunction W}
+    {η : ℕ → ℕ → Section1.ClassFunction G}
+    {μ : ℕ → ℕ → Section1.ClassFunction Smax}
+    {ν : ℕ → ℕ → Section1.ClassFunction Tmax}
+    {μsum : ℕ → Section1.ClassFunction Smax}
+    {νsum : ℕ → Section1.ClassFunction Tmax}
+    {δ δ' : ℕ → ℤ}
+    {σ : Section1.ClassFunction W →ₗ[ℂ] Section1.ClassFunction G}
+    (hnotation : hypothesis_13_1_characterNotationDataFor Smax Tmax W W1 W2 p q
+      ω η μ ν μsum νsum δ δ' σ) :
+    hypothesis_13_1_characterNotationDataFor Tmax Smax W W2 W1 q p
+      (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
+      (fun i j => μ j i) νsum μsum δ' δ σ := by
+  rcases hnotation with
+    ⟨hω, hσ, hη, hδ, hδ', hμirr, hνirr, hμzero_nonprincipal,
+      hνzero_nonprincipal, hμind, hνind, hμsum, hνsum, hbaseS, hbaseT,
+      hμzeroDegree, hνzeroDegree⟩
+  refine ⟨hypothesis_13_1_omegaNotationData_swap_local hω,
+    section13_theorem_3_2_map_statement_swap hσ, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i j hi hj
+    exact hη j i hj hi
+  · intro j hj
+    exact hδ' j hj
+  · intro i hi
+    exact hδ i hi
+  · intro i j hi hj
+    exact hνirr j i hj hi
+  · intro i j hi hj
+    exact hμirr j i hj hi
+  · intro j hj0 hjq
+    exact hνzero_nonprincipal j hj0 hjq
+  · intro i hi0 hip
+    exact hμzero_nonprincipal i hi0 hip
+  · intro i j hi hj
+    exact hνind j i hj hi
+  · intro i j hi hj
+    exact hμind j i hj hi
+  · intro j hj
+    exact hνsum j hj
+  · intro i hi
+    exact hμsum i hi
+  · exact hbaseT
+  · exact hbaseS
+  · intro j k hj0 hjq hk0 hkq
+    exact hνzeroDegree j k hj0 hjq hk0 hkq
+  · intro i k hi0 hip hk0 hkp
+    exact hμzeroDegree i k hi0 hip hk0 hkp
 
 end CFSG.Section13

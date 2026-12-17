@@ -23,17 +23,6 @@ theorem Mx_zEl {r : RepEntry} (hl : r.l < 7) : Mx (zEl r) = rowsMatrix (repZ r) 
 
 end Mat
 
-theorem Mx_inv_of_rows {g : J} {R Ri : Array V2} (hg : Mx g = rowsMatrix R)
-    (h : eqRows (mulRows R Ri) idRows = true) : Mx (g⁻¹) = rowsMatrix Ri := by
-  have h1 : Mx g * rowsMatrix Ri = 1 := by
-    rw [hg]
-    have := rowsMatrix_eq_of_eqRows h
-    rwa [rowsMatrix_mulRows, rowsMatrix_idRows] at this
-  have h2 : Mx (g⁻¹) * Mx g = 1 := by rw [← map_mul, inv_mul_cancel, map_one]
-  calc Mx (g⁻¹) = Mx (g⁻¹) * (Mx g * rowsMatrix Ri) := by rw [h1, Matrix.mul_one]
-    _ = (Mx (g⁻¹) * Mx g) * rowsMatrix Ri := by rw [Matrix.mul_assoc]
-    _ = rowsMatrix Ri := by rw [h2, Matrix.one_mul]
-
 theorem pConj_get (Zi Z : Array V2) {j : ℕ} (hj : j < 11) :
     (pConj Zi Z)[j]? = some (conjBy Zi ((uTab (locMats ()) (locInvs ()))[j]?.getD idRows) Z) := by
   have hlt : j < (uTab (locMats ()) (locInvs ())).size := by rw [uTab_size]; exact hj
@@ -77,7 +66,7 @@ theorem pFam {r : RepEntry} (hl : r.l < 7)
     RowFam (pGs r) (uBasis ++ kT ++ pConj (invRows (repZ r)) (repZ r))
       (uBasis ++ kTi ++ pConj (invRows (repZ r)) (repZ r)) := by
   have hZ := Mx_zEl hM hl
-  have hZi : Mx ((zEl r)⁻¹) = rowsMatrix (invRows (repZ r)) := Mx_inv_of_rows hZ hz
+  have hZi : Mx ((zEl r)⁻¹) = rowsMatrix (invRows (repZ r)) := QuasithinUnique.A5.B7.Mx_inv_rows hZ hz
   have hA : uBasis.size = 11 := by simp [uBasis, uTab_size]
   have hmat : ∀ m, Mx (pGs r m) = rowsMatrix
       ((uBasis ++ kT ++ pConj (invRows (repZ r)) (repZ r))[m]?.getD idRows) := by
@@ -127,7 +116,7 @@ theorem pFam {r : RepEntry} (hl : r.l < 7)
       unfold pGs
       rw [ite_eq_right h1, ite_eq_left h2]
     rw [e]
-    exact Mx_inv_of_rows (Mx_kJ hM hlt) (hk (m - 11) hlt)
+    exact QuasithinUnique.A5.B7.Mx_inv_rows (Mx_kJ hM hlt) (hk (m - 11) hlt)
 
 end Fam
 

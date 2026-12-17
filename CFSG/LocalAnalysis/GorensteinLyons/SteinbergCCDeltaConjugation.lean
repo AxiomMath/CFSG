@@ -87,10 +87,10 @@ theorem delta_conjugation_and_coprime_action [Finite G] {p : ℕ} (hp : p.Prime)
   have hconj : ∀ g : G, CFSG.conjugate (GLADelta p D) g = GLADelta p (CFSG.conjugate D g) := by
     intro g
     ext x
-    rw [mem_conjugate_iff_conj_mem, mem_glaDelta_iff, mem_glaDelta_iff]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_glaDelta_iff, mem_glaDelta_iff]
     constructor
     · intro h d' hd' hd'1
-      rw [mem_conjugate_iff_conj_mem] at hd'
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hd'
       have hd1 : g * d' * g⁻¹ ≠ 1 := by
         intro h1
         apply hd'1
@@ -99,11 +99,11 @@ theorem delta_conjugation_and_coprime_action [Finite G] {p : ℕ} (hp : p.Prime)
       have h2 := h _ hd' hd1
       have htrans := conjugate_glaPPrimeCoreOf_centralizer p (g * d' * g⁻¹) g
       rw [show g⁻¹ * (g * d' * g⁻¹) * g = d' by group] at htrans
-      rw [← htrans, mem_conjugate_iff_conj_mem]
+      rw [← htrans, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       exact h2
     · intro h d hd hd1
       have hd' : g⁻¹ * d * g ∈ CFSG.conjugate D g := by
-        rw [mem_conjugate_iff_conj_mem, show g * (g⁻¹ * d * g) * g⁻¹ = d by group]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show g * (g⁻¹ * d * g) * g⁻¹ = d by group]
         exact hd
       have hd'1 : g⁻¹ * d * g ≠ 1 := by
         intro h1
@@ -111,7 +111,7 @@ theorem delta_conjugation_and_coprime_action [Finite G] {p : ℕ} (hp : p.Prime)
         calc d = g * (g⁻¹ * d * g) * g⁻¹ := by group
           _ = 1 := by rw [h1]; group
       have h2 := h _ hd' hd'1
-      rw [← conjugate_glaPPrimeCoreOf_centralizer, mem_conjugate_iff_conj_mem] at h2
+      rw [← conjugate_glaPPrimeCoreOf_centralizer, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h2
       exact h2
   have hND : normalizer (D : Set G) ≤ normalizer (GLADelta p D : Set G) := by
     intro g hg

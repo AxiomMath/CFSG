@@ -49,13 +49,8 @@ omit [Finite G] in
 theorem normalizer_le_normalizer_layerOddPreimage (H : Subgroup G) :
     Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (layerOddPreimage H : Set G) := by
   have := characteristic_comap_layer H
-  exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  exact Holt.General.NoRelevant.normalizer_le_normalizer_map
     ((layer (↥H ⧸ pPrimeCore 2 ↥H)).comap (QuotientGroup.mk' (pPrimeCore 2 ↥H)))
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_pPrimeCoreOf_two (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (pPrimeCoreOf 2 H : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥H)
 
 theorem layerOddPreimage_le_centralizer {H Z : Subgroup G} (hZ2 : IsPGroup 2 Z) (hZH : Z ≤ H)
     (hHZ : H ≤ Subgroup.normalizer (Z : Set G)) :

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.J2.CentEAModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +36,7 @@ private theorem two_pow_seven_dvd_card_inf_centralizer_sq
       rw [Subgroup.mem_centralizer_singleton_iff, ← hz2]
       exact (Commute.self_pow _ 2).eq
     refine orderOf_ne_four_of_mem_cent_tB hz ?_
-    have := orderOf_conj' g⁻¹ y
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ y
     rw [inv_inv] at this
     rw [this, hy4]
 
@@ -51,7 +54,7 @@ theorem two_pow_seven_dvd_card_centralizer_of_sq_isConj
   let φ : X ≃* ↥j2P := e.trans j2PermEquiv
   have hcard := card_cent_symm φ (φ (x ^ 2))
   rw [MulEquiv.symm_apply_apply] at hcard
-  rw [htc, hconj, hcard, card_cent_subtype j2P (φ (x ^ 2)), map_pow, Subgroup.coe_pow]
+  rw [htc, hconj, hcard, card_centralizer_subgroup j2P (φ (x ^ 2)), map_pow, Subgroup.coe_pow]
   refine two_pow_seven_dvd_card_inf_centralizer_sq (φ x).2 ?_
   rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
   exact hx
@@ -76,7 +79,7 @@ private theorem exists_mulEquiv_apply_eq_tAj
   · exfalso
     have hcardC := card_cent_symm φ₀ (φ₀ t)
     rw [MulEquiv.symm_apply_apply] at hcardC
-    rw [hcardC, card_cent_subtype j2P (φ₀ t), hgt, inf_comm, card_cent_conj hg, inf_comm,
+    rw [hcardC, card_centralizer_subgroup j2P (φ₀ t), hgt, inf_comm, card_cent_conj hg, inf_comm,
       (j2_rows_spec.1 j2Row2B j2Row2B_mem).2.2.2.2, j2Row2B_centOrder] at h128
     omega
 

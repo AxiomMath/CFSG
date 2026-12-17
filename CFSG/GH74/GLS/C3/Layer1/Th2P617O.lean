@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617D
 public import CFSG.GH74.GLS.C3.Layer1.Th2PumpTerm
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,26 +14,6 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74 CFSG.GH74.GLS C
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {x y : G} {K T S : Subgroup G}
-
-theorem exists_mem_normalizer_of_lt {S T : Subgroup G} (hS : IsPGroup 2 ↥S) (hTS : T < S) :
-    ∃ a ∈ S, a ∈ normalizer (T : Set G) ∧ a ∉ T := by
-  classical
-  have hTle : T ≤ S := hTS.le
-  let I : Subgroup ↥S := T.subgroupOf S
-  have hIne : I ≠ ⊤ := by
-    intro htop
-    obtain ⟨s, hsS, hsT⟩ := IsConcreteLE.exists_of_lt hTS
-    have : (⟨s, hsS⟩ : ↥S) ∈ I := by rw [htop]; trivial
-    exact hsT (Subgroup.mem_subgroupOf.1 this)
-  have : Group.IsNilpotent ↥S := hS.isNilpotent
-  have hnc : NormalizerCondition ↥S := Group.normalizerCondition_of_isNilpotent
-  have hlt : I < Subgroup.normalizer (I : Set ↥S) := hnc I (lt_of_le_of_ne le_top hIne)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, ?_, fun hxT => hxnot (Subgroup.mem_subgroupOf.2 hxT)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (T : Set G)).subgroupOf S := by
-    rw [Subgroup.subgroupOf_normalizer_eq hTle]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.1 hxsub
 
 theorem twoPartCard_le_top (H : Subgroup G) : twoPartCard H ≤ twoPartCard (⊤ : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -58,7 +39,7 @@ theorem conj_x_ne_x (hs : Th2Std x y K T S) {a : G} (haS : a ∈ S) (haT : a ∉
   have hTcard : Nat.card ↥T = twoPartCard (centralizer ({x} : Set G)) :=
     hs.setup.sylowT.card_eq
   have hTeq : T = T ⊔ zpowers a := Subgroup.eq_of_le_of_card_ge le_sup_left (by omega)
-  exact haT (hTeq ▸ mem_sup_right (mem_zpowers a))
+  exact haT (hTeq ▸ Subgroup.mem_sup_right (mem_zpowers a))
 
 omit [Finite G] in
 theorem _root_.CFSG.GH74.GLS.Th2.CommDisj.unique {P Q : Subgroup G} (hcd : CommDisj P Q) {p₁ p₂ q₁ q₂ : G} (hp₁ : p₁ ∈ P)
@@ -80,26 +61,6 @@ theorem _root_.CFSG.GH74.GLS.Th2.CommDisj.unique {P Q : Subgroup G} (hcd : CommD
   subst hp
   exact mul_left_cancel h
 
-
-theorem card_le_four_of_proper {P C : Subgroup G} (hP8 : Nat.card ↥P = 8) (hCP : C ≤ P)
-    (hne : C ≠ P) : Nat.card ↥C ≤ 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hdvd : Nat.card ↥C ∣ 2 ^ 3 := by
-    have h8 : (2 : ℕ) ^ 3 = Nat.card ↥P := by rw [hP8]; norm_num
-    rw [h8]
-    exact Subgroup.card_dvd_of_le hCP
-  obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  by_contra hcon
-  push Not at hcon
-  have hi3 : i = 3 := by
-    by_contra hne3
-    have : i ≤ 2 := by omega
-    have : 2 ^ i ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
-    omega
-  apply hne
-  refine Subgroup.eq_of_le_of_card_ge hCP ?_
-  rw [hP8, hi', hi3]
-  norm_num
 
 theorem conj_ne_zx {P Q T : Subgroup G} {z x c : G} (hcd : CommDisj P Q)
     (hdec : ∀ s ∈ T, ∃ p ∈ P, ∃ q ∈ Q, s = p * q) (hPT : P ≤ T) (hQT : Q ≤ T)
@@ -132,7 +93,7 @@ theorem conj_ne_zx {P Q T : Subgroup G} {z x c : G} (hcd : CommDisj P Q)
   have hpq2 : p * p * (q * q) = z * x := by rw [← hexp, ← hpq]; exact hsq
   obtain ⟨hpp, hqq⟩ := hcd.unique (P.mul_mem hp hp) hzP (Q.mul_mem hq hq) hxQ hpq2
   have hCp : Nat.card ↥(P ⊓ centralizer ({p} : Set G)) ≤ 4 := by
-    refine card_le_four_of_proper hP8 inf_le_left ?_
+    refine card_le_four_of_lt hP8 inf_le_left ?_
     intro h
     have hcomm : ∀ p' ∈ P, p' * p = p * p' := fun p' hp' => by
       have : p' ∈ P ⊓ centralizer ({p} : Set G) := by rw [h]; exact hp'
@@ -143,7 +104,7 @@ theorem conj_ne_zx {P Q T : Subgroup G} {z x c : G} (hcd : CommDisj P Q)
     · rw [h1, hzz] at hpp
       exact hz1 hpp.symm
   have hCq : Nat.card ↥(Q ⊓ centralizer ({q} : Set G)) ≤ 4 := by
-    refine card_le_four_of_proper hQ8 inf_le_left ?_
+    refine card_le_four_of_lt hQ8 inf_le_left ?_
     intro h
     have hcomm : ∀ q' ∈ Q, q' * q = q * q' := fun q' hq' => by
       have : q' ∈ Q ⊓ centralizer ({q} : Set G) := by rw [h]; exact hq'
@@ -273,7 +234,7 @@ theorem false_of_conj_x_eq_z (hG : C3Hyp G) (hs : Th2Std x y K T S) {B : Subgrou
       rw [cj_centralizer_singleton, hzx]
     exact h2 ▸ h1
   have hCxJ' : CxK x (cj a⁻¹ J) = cj a⁻¹ (CxK z J) := by
-    have := PumpTerm.CxK_cmap' a⁻¹ z J
+    have := CxK_cmap a⁻¹ z J
     rw [hzx] at this
     exact this
   have hN4' : twoPartCard (CxK x (cj a⁻¹ J)) = 4 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HSL3NPrime
 public import CFSG.Quasithin.Background.HTriangular
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -15,16 +17,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank Matrix CFSG.LocalAnalysis.ComponentIniti
 open scoped Matrix Pointwise
 
 variable {K : Type} [Field K]
-
-theorem two_mul_le_two_pow {k : ℕ} (hk : 1 ≤ k) : 2 * k ≤ 2 ^ k := by
-  induction k, hk using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    have : 2 ≤ 2 ^ k :=
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-    rw [pow_succ]
-    omega
 
 theorem le_of_dvd_mul_pow_sub_one {c n m : ℕ} (hn : 1 ≤ n) (hm : 0 < m) (hmn : m ≤ n)
     (h : 2 ^ c - 1 ∣ m * (2 ^ n - 1)) : c ≤ n := by
@@ -141,11 +133,6 @@ theorem linFst_rho {x : ↥(linPair K)} {u : Matrix.SpecialLinearGroup (Fin 3) K
     linFst K x = Matrix.SpecialLinearGroup.toGL u :=
   matHom_injective (matAut_linFst (h.trans rfl))
 
-theorem eq_one_of_pow_two_pow [CharP K 2] {μ : K} {j : ℕ} (hμ : μ ^ 2 ^ j = 1) : μ = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : (μ - 1) ^ 2 ^ j = 0 := by rw [sub_pow_char_pow, one_pow, hμ, sub_self]
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (pow_ne_zero j two_ne_zero)).mp h)
-
 theorem toAddMap_pow_of_rel {D : GL (Fin 3) K} {x : MulAut (StdMod (Fin 3) K)} {μ : K}
     (h : ∀ w, toAddMap x w = μ • ((D : Matrix (Fin 3) (Fin 3) K) *ᵥ w)) (k : ℕ)
     (w : Fin 3 → K) :
@@ -169,7 +156,7 @@ theorem mem_pairSL_of_two_pow [CharP K 2] {s : MulAut (PairMod K)} (hsN : s ∈ 
     rw [map_pow, map_one]
     exact hA)
   have hdet : (A : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    refine eq_one_of_pow_two_pow (j := j) ?_
+    refine eq_one_of_pow_two_pow (k := j) ?_
     rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, hA', Units.val_one, Matrix.det_one]
   have hD : (dualGL A) ^ 2 ^ j = 1 := by rw [← dualHom_apply, ← map_pow, hA', map_one]
   have hμ1 : μ = 1 := by
@@ -398,7 +385,7 @@ theorem le_of_permutes [CharP K 2] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2
   have hB₂U : (B₂ : Set (GL (Fin 3) K)) * (Tri.uni3 K : Set (GL (Fin 3) K)) =
       (Tri.uni3 K : Set (GL (Fin 3) K)) * B₂ := by
     rw [← hU₂, hB₂, Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, ← Set.image_mul,
-      Tri.subgroupOf_mul_comm hB₁L hU₁L hperm₁]
+      subgroupOf_mul_comm hB₁L hU₁L hperm₁]
   have htri : B₂ ≤ Tri.borGL 3 K := Tri.triangular_three hK4 hB₂ab hB₂odd hB₂U
   have hz : ∀ z ∈ B₁, z ^ (Nat.card K - 1) = 1 := by
     intro z hz

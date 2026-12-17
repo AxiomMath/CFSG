@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434DefClassical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ theorem psl2_five_false {K : Type} [Group K] [Finite K] {f : ℕ}
   obtain ⟨hadm, F, hFfield, hFfin, hF, ⟨e⟩⟩ := hM
   obtain ⟨-, hf1, -⟩ := hadm
   have := hFfin
-  have : CharP F 5 := charP_five_of_card_eq_five_pow hF
+  have : CharP F 5 := charP_five_of_card hF
   have hK1 : FiveExpLe K 1 :=
     FiveExpLe.of_mulEquiv e.symm
       (fiveExpLe_statedProj (StatedSL 2 F) (k := 1) (by simp))

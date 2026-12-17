@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.InvolutionExt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -30,7 +32,7 @@ theorem s16c11_case5_sigma_conj_rhoU (a b : K) :
     trM_mul_self, mul_one]
 
 omit [Finite K] in
-private theorem s16c11_case5_sa_eq [CharP K 2] (a : K) :
+public theorem s16c11_case5_sa_eq [CharP K 2] (a : K) :
     s16c11_case5_sa a = s16c11_case5_rhoU a a * s16c11_case5_sigma := by
   refine MulEquiv.ext fun X => Multiplicative.toAdd.injective ?_
   show Multiplicative.toAdd (s16c11_case5_sa a
@@ -56,7 +58,7 @@ theorem s16c11_case5_sa_sq [CharP K 2] (a : K) :
 
 theorem s16c11_case5_card_V (hK : Nat.card K = 4) :
     Nat.card ↥(s16c11_case5_V (K := K)) = 16 := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   have hinj : Function.Injective (fun p : K × K => s16c11_case5_rhoU p.1 p.2) := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ h
     obtain ⟨h1, h2⟩ := s16c11_case5_rhoU_injective h
@@ -195,7 +197,7 @@ private theorem s16c11_case5_scalar_apply_11 (c : Kˣ) :
 
 theorem s16c11_case5_D0Hom_injective (hK : Nat.card K = 4) :
     Function.Injective (s16c11_case5_D0Hom (K := K)) := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   intro μ ν h
   have ht : s16c11_case5_t μ = s16c11_case5_t ν := by
     have hp : (s16c11_case5_t μ, s16c11_case5_t μ) =
@@ -232,7 +234,7 @@ private theorem s16c11_case5_scalMul_eq_range_coord (K : Type) [Field K] :
 
 theorem s16c11_case5_D0_inf_Scal (hK : Nat.card K = 4) :
     s16c11_case5_D0 (K := K) ⊓ s16c11C5Scal K = ⊥ := by
-  have := s16c11_case5_charP hK
+  have := ComponentInitial.FieldFourCover.charP_two_of_card hK
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   rw [Subgroup.mem_inf] at hx

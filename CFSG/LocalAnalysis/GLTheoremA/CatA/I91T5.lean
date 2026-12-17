@@ -6,6 +6,7 @@ public import CFSG.Adapters.LinearCatalog
 public import CFSG.Adapters.ClassicalCatalogReverse
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -102,7 +103,7 @@ theorem catalogIs_isSp4eight_of_statedPSp {R : Type} [Group R] (h : StatedClassi
     simp only [PrimePower.card_def, true_and, le_refl]
     exact ⟨hq2, by norm_num⟩
   let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩)
-  have _ : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have _ : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   let _ : Fintype Fd := Fintype.ofFinite Fd
   have hcard : Fintype.card K = Fintype.card Fd := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
@@ -119,16 +120,6 @@ theorem catalogIs_isSp4eight_of_statedPSp {R : Type} [Group R] (h : StatedClassi
   rw [PrimePower.card_def]
   norm_num
 
-
-theorem two_pow_mod_three_even {k : ℕ} (hk : Even k) : (2 : ℕ) ^ k % 3 = 1 := by
-  obtain ⟨j, hj⟩ := hk
-  rw [hj, ← two_mul, pow_mul]
-  norm_num [Nat.pow_mod]
-
-theorem two_pow_mod_three_odd {k : ℕ} (hk : Odd k) : (2 : ℕ) ^ k % 3 = 2 := by
-  obtain ⟨j, hj⟩ := hk
-  rw [hj, pow_succ, pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
 
 theorem lieModel_of_catalogIs_isL3char2 {R : Type} [Group R] (hc : catalogIs R S9.isL3char2) :
     ∃ k : ℕ, 2 ≤ k ∧ Even k ∧ CFSG.Blueprint.LieModel R .PSL 3 2 k := by
@@ -209,10 +200,10 @@ theorem label_of_markedModel_L3 {lab : LargeEvenLabel} {R : Type} [Group R] {k :
       cases tag <;> simp [markChar] at h2
       · have h : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
         exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
       · have h : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
         exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
     exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hX (by decide)
       (by simp) (by rintro ⟨-, -, h⟩; omega) (by simp) hodd
 
@@ -233,10 +224,10 @@ theorem label_of_markedModel_U3 {lab : LargeEvenLabel} {R : Type} [Group R] {k :
       cases tag <;> simp [markChar] at h2
       · have h : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
         exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
       · have h : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
         exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
     exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hX (by decide)
       (by simp) (by simp) (by simp) hodd
 

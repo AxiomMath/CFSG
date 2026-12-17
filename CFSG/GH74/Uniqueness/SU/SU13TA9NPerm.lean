@@ -29,22 +29,22 @@ open Equiv Equiv.Perm Subgroup
 
 instance : DecidablePred InE := fun x => by unfold InE; infer_instance
 
-theorem three_cycle_mem : ∀ i j k : Fin 3, (toP i j k).support.card = 3 → toP i j k ∈ SS := by
+theorem three_cycle_mem : ∀ i j k : Fin 3, (toP i j k).supportFinset.card = 3 → toP i j k ∈ SS := by
   decide
 
-theorem mem_SS_of_conj {σ τ : Perm (Fin 9)} (hτ : τ.support.card = 3) (h : InE (σ * τ * σ⁻¹)) :
+theorem mem_SS_of_conj {σ τ : Perm (Fin 9)} (hτ : τ.supportFinset.card = 3) (h : InE (σ * τ * σ⁻¹)) :
     σ * τ * σ⁻¹ ∈ SS := by
   obtain ⟨i, j, k, hijk⟩ := h
-  have hc : (toP i j k).support.card = 3 := by
-    rw [← hijk, Equiv.Perm.card_support_conj, hτ]
+  have hc : (toP i j k).supportFinset.card = 3 := by
+    rw [← hijk, Equiv.Perm.card_supportFinset_conj, hτ]
   rw [hijk]
   exact three_cycle_mem i j k hc
 
-theorem card_support_pa : pa.support.card = 3 := by decide
+theorem card_support_pa : pa.supportFinset.card = 3 := by decide
 
-theorem card_support_pb : pb.support.card = 3 := by decide
+theorem card_support_pb : pb.supportFinset.card = 3 := by decide
 
-theorem card_support_pc : pc.support.card = 3 := by decide
+theorem card_support_pc : pc.supportFinset.card = 3 := by decide
 
 theorem disjoint_pa_pc : Equiv.Perm.Disjoint pa pc := fun x => by fin_cases x <;> decide
 

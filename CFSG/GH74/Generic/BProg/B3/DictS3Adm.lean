@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS3Facts
 public import CFSG.GH74.Generic.BProg.B1.PilotS5
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +39,7 @@ theorem isSource2_of_four {x : G} {Iw E : Subgroup G} (hx : orderOf x = 2)
     have hdisj : Disjoint E (zpowers x) := by
       rw [Subgroup.disjoint_def]
       intro a haE hax
-      rcases mem_zpowers_of_two hx hax with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hax with h | h
       · exact h
       · exact absurd (h ▸ haE) hxE
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E (zpowers x) hnorm hdisj,

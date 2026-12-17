@@ -6,6 +6,9 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LieType.Simplicity.Classical_2
 
 public section
 
@@ -18,37 +21,9 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem odd_card_oddCore_aux (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem two_dvd_card_of_isQuasisimple {X : Type*} [Group X] [Finite X]
-    (hX : CFSG.IsQuasisimple X) : 2 ∣ Nat.card X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hX.2.1
-  have heven : Even (Nat.card (X ⧸ Subgroup.center X)) :=
-    CFSG.Walter.even_card_of_isSimpleGroup hX.2.2
-  exact (even_iff_two_dvd.mp heven).trans (Subgroup.card_quotient_dvd_card (Subgroup.center X))
-
 private theorem two_dvd_card_of_isComponent {X : Type*} [Group X] [Finite X]
     {K : Subgroup X} (hK : CFSG.IsComponent K) : 2 ∣ Nat.card K :=
-  two_dvd_card_of_isQuasisimple hK.1
-
-private theorem exists_mul_ne_mul_of_simple_perfect {Q : Type*} [Group Q]
-    [IsSimpleGroup Q] [Group.IsPerfect Q] : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  have hcomm : IsMulCommutative Q := isMulCommutative_iff.mpr fun a b => by
-    by_contra hab
-    exact h ⟨a, b, hab⟩
-  exact Group.IsPerfect.not_isMulCommutative Q hcomm
-
-private theorem simple_oddCore_of_lieModel [Finite G] {X : Subgroup G}
-    {tag : CFSG.Open.StatedLieTag} {n f : ℕ} (hn : n ≠ 0)
-    (hm : LieModel (X ⧸ CFSG.oddCore X) tag n 3 f) :
-    IsSimpleGroup (X ⧸ CFSG.oddCore X) :=
-  (CFSG.LieType.Simplicity.fam_classical_converse (X ⧸ CFSG.oddCore X)
-    ⟨tag, n, 3, f, hm.statedClassicalModel_of_ne_zero hn⟩).2.2
+  SectionRank.QTK.CentreFact.two_dvd_card_of_quasisimple_layer hK.1
 
 private theorem simple_oddCore_of_shape [Finite G] {X : Subgroup G}
     (h : IsOmega5 X ∨ IsL29 X ∨ IsU33 X ∨ IsL3Eps3 X) :
@@ -95,7 +70,7 @@ private theorem isQuasisimple_of_layer_eq_top_of_simple_oddCore {X : Type*} [Gro
       rw [show q.ker = CFSG.oddCore X from QuotientGroup.ker_mk' _] at hle
       have h2 : 2 ∣ Nat.card L := two_dvd_card_of_isComponent hL
       have h3 : Nat.card L ∣ Nat.card (CFSG.oddCore X) := Subgroup.card_dvd_of_le hle
-      exact (Nat.not_even_iff_odd.mpr (odd_card_oddCore_aux X))
+      exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X))
         (even_iff_two_dvd.mpr (h2.trans h3))
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (L.map q) with h | h
     · exact absurd h hLmapNe

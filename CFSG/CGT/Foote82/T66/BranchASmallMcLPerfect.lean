@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.TypeScriptLSym
 public import CFSG.CGT.Foote82.T66.BranchASmallGL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -77,7 +79,7 @@ theorem pow_four_eq_one_of_mem_flagQ {a : V} {φ : Module.Dual (ZMod 2) V} (_hφ
   have hsq : ∀ v, (g * g) v = v + u (u v) := by
     intro v
     rw [glv_mul_apply, hgu (g v), hgu v, hu_add]
-    have : u v + u v = 0 := zmod2_add_self _
+    have : u v + u v = 0 := f2_add_self _
     calc v + u v + (u v + u (u v)) = v + (u v + u v) + u (u v) := by abel
       _ = v + u (u v) := by rw [this, add_zero]
   apply LinearEquiv.ext
@@ -86,7 +88,7 @@ theorem pow_four_eq_one_of_mem_flagQ {a : V} {φ : Module.Dual (ZMod 2) V} (_hφ
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   rw [h4, glv_mul_apply, hsq ((g * g) v), hsq v, hu_add, hu_add, hu3 (u v)]
   show v + u (u v) + (u (u v) + 0) = v
-  rw [add_zero, add_assoc, zmod2_add_self, add_zero]
+  rw [add_zero, add_assoc, f2_add_self, add_zero]
 
 omit [Finite V] in
 theorem isPGroup_flagQ_inf {a : V} {φ : Module.Dual (ZMod 2) V} (hφa : φ a = 0)
@@ -157,7 +159,7 @@ theorem exists_apply_zero_one {f : LinearMap.BilinForm (ZMod 2) V} (hnd : f.Nond
     rw [Submodule.mem_iInf] at hv
     have hv' : f a v = 0 := hv ()
     rw [LinearMap.mem_ker]
-    rcases zmod2_eq_zero_or_one (f b v) with h | h
+    rcases zmod2_cases (f b v) with h | h
     · exact h
     · exact absurd h (hall v hv')
   have hmem := mem_span_of_iInf_ker_le_ker (L := fun _ : Unit => f a) hker
@@ -184,7 +186,7 @@ theorem eq_of_tv_mem_bilinIsometryGroup {f : LinearMap.BilinForm (ZMod 2) V}
     simp only [tv_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
       smul_eq_mul, halt.self_eq_zero, mul_zero, add_zero] at h1
     have hxa : f x a = f a x := by
-      rw [← halt.neg_eq a x, zmod2_neg]
+      rw [← halt.neg_eq a x, CFSG.neg_eq_self']
     rw [hxa, add_assoc] at h1
     have h2 := add_left_cancel (h1.trans (add_zero _).symm)
     rw [add_comm] at h2
@@ -195,9 +197,9 @@ theorem eq_of_tv_mem_bilinIsometryGroup {f : LinearMap.BilinForm (ZMod 2) V}
     have := key v₀ y
     rw [hv₀, one_mul] at this
     have h2 : f a y = -(φ y * f a v₀) := eq_neg_of_add_eq_zero_right this
-    rw [h2, zmod2_neg]
+    rw [h2, CFSG.neg_eq_self']
   have hv₀1 : f a v₀ = 1 := by
-    rcases zmod2_eq_zero_or_one (f a v₀) with h0 | h1
+    rcases zmod2_cases (f a v₀) with h0 | h1
     · exfalso
       apply ha
       apply hnd.1
@@ -266,7 +268,7 @@ theorem fix_of_mem_centralizer {a : V} {φ : Module.Dual (ZMod 2) V} (ha : a ≠
     have := key v₀
     rwa [hv₀, one_smul] at this
   have hca' : c a = a := by
-    rcases zmod2_eq_zero_or_one (φ (c v₀)) with h | h
+    rcases zmod2_cases (φ (c v₀)) with h | h
     · exfalso
       rw [h, zero_smul] at hca
       apply ha
@@ -381,7 +383,7 @@ theorem false_of_perfect
     have hφf := eq_of_tv_mem_bilinIsometryGroup hnd halt hφa hφ ha hzSp
     obtain ⟨b, hb, hbs⟩ := exists_mem_ker_notMem_span hφ a (by omega)
     have hsymm : ∀ x y, f x y = f y x := fun x y => by
-      rw [← halt.neg_eq, zmod2_neg]
+      rw [← halt.neg_eq, CFSG.neg_eq_self']
     have hbb : f b b = 0 := halt.self_eq_zero b
     have hab : f (a + b) (a + b) = 0 := halt.self_eq_zero _
     have hfab : f a b = 0 := by rw [← hφf]; exact hb
@@ -413,7 +415,7 @@ theorem false_of_perfect
         have e : u v - v = f b v • a := by
           have h1 : f (a + b) v = f b v := by rw [hfapb, hv, zero_add]
           rw [hu_apply, h1, smul_add]
-          have h2 : f b v • b + f b v • b = 0 := zmod2_add_self _
+          have h2 : f b v • b + f b v • b = 0 := f2_add_self _
           calc v + (f b v • a + f b v • b) + f b v • b - v = f b v • a + (f b v • b + f b v • b) := by
                 abel
             _ = f b v • a := by rw [h2, add_zero]
@@ -425,7 +427,7 @@ theorem false_of_perfect
     have huv : u v = v + a := by
       have h1 : f (a + b) v = 1 := by rw [hfapb, hv0, hv1, zero_add]
       rw [hu_apply, h1, hv1, one_smul, one_smul]
-      have h2 : b + b = 0 := zmod2_add_self b
+      have h2 : b + b = 0 := f2_add_self b
       calc v + (a + b) + b = v + a + (b + b) := by abel
         _ = v + a := by rw [h2, add_zero]
     have hzv : z v = v := by rw [hz, hφf, hv0, zero_smul, add_zero]
@@ -446,8 +448,8 @@ theorem false_of_perfect
       apply LinearEquiv.ext
       intro w
       rw [sq, glv_mul_apply, hu_apply (u w), hf1, hf2, hu_apply w]
-      have e1 : f (a + b) w • (a + b) + f (a + b) w • (a + b) = 0 := zmod2_add_self _
-      have e2 : f b w • b + f b w • b = 0 := zmod2_add_self _
+      have e1 : f (a + b) w • (a + b) + f (a + b) w • (a + b) = 0 := f2_add_self _
+      have e2 : f b w • b + f b w • b = 0 := f2_add_self _
       calc w + f (a + b) w • (a + b) + f b w • b + f (a + b) w • (a + b) + f b w • b
           = w + (f (a + b) w • (a + b) + f (a + b) w • (a + b)) + (f b w • b + f b w • b) := by
             abel

@@ -64,7 +64,7 @@ theorem mk_eq_one_A (w : List (Fin 4 × Bool))
     (fy := DataA.fy) (kind := DataA.kind) (wi := DataA.wi) (fs := DataA.fs) (ft := DataA.ft)
     (fo := DataA.fo) (refs := DataA.refs) (pl := DataA.pl) (ffi := DataA.ffi)
     (live := DataA.live) (rels := wordRels relsA) relsA DataA.words (fun w hw => ⟨w, hw, rfl⟩)
-    (by decide +kernel) DataA.live_zero (by norm_num) DataA.facts_all DataA.cover_all w hwalk
+    (by decide +kernel) DataA.live_zero (by norm_num) CFSG.Timmesfeld.Bridge.WStarD4.DataA.facts_0 CFSG.Timmesfeld.Bridge.WStarD4.DataA.cover_0 w hwalk
 
 theorem mk_eq_one_B (w : List (Fin 4 × Bool))
     (hwalk : Moufang.Exc.coverWalk (2 * 4) DataB.fx DataB.fy DataB.ffi 0 (w.map letterCode) =
@@ -74,7 +74,7 @@ theorem mk_eq_one_B (w : List (Fin 4 × Bool))
     (fy := DataB.fy) (kind := DataB.kind) (wi := DataB.wi) (fs := DataB.fs) (ft := DataB.ft)
     (fo := DataB.fo) (refs := DataB.refs) (pl := DataB.pl) (ffi := DataB.ffi)
     (live := DataB.live) (rels := wordRels relsB) relsB DataB.words (fun w hw => ⟨w, hw, rfl⟩)
-    (by decide +kernel) DataB.live_zero (by norm_num) DataB.facts_all DataB.cover_all w hwalk
+    (by decide +kernel) DataB.live_zero (by norm_num) CFSG.Timmesfeld.Bridge.WStarD4.DataB.facts_0 CFSG.Timmesfeld.Bridge.WStarD4.DataB.cover_0 w hwalk
 
 theorem mk_wA₁ : PresentedGroup.mk (wordRels relsA) (FreeGroup.mk wA₁) = 1 :=
   mk_eq_one_A _ (by decide +kernel)

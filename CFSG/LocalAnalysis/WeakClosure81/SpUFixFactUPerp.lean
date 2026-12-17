@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SpUFixFactURoot
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ}
-
-private lemma spUFix_add_add_self {F : Type} [Field F] [CharP F 2] (a b : F) :
-    a + (b + a) = b := by
-  rw [← add_assoc, add_comm a b, add_assoc, CharTwo.add_self_eq_zero, add_zero]
 
 lemma spUFix_suTv_mul_apply {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F} {m : ℕ}
     {e w v : Fin m → F} (hσ : IsUnitaryInvolution σ)

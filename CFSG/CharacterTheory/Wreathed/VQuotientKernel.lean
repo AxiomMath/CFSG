@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
 public import CFSG.CharacterTheory.Wreathed.OriginalCoordinates
 public import CFSG.CharacterTheory.Wreathed.VQuotientCycle
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -113,7 +114,7 @@ theorem vCoordinateMap_eq_generators (l : ℕ) (c : ZMod (4 * l)) (b : Bool)
     vCoordinateMap l (c, b, e) =
       vDiagonalElement l c * (if b then vHalfElement l else 1) * vSwapElement l ^ e.val := by
   apply Subtype.ext
-  cases b <;> rcases swap_exponent_cases e with rfl | rfl <;>
+  cases b <;> rcases zmod2_cases e with rfl | rfl <;>
     simp [vCoordinateMap, vDiagonalElement, vHalfElement, vSwapElement,
       show (1 : ZMod 2).val = 1 by decide, element_base_mul]
 

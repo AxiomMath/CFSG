@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34BigAlpha
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -133,7 +134,7 @@ theorem bigGe_key [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V Q P H)
   have hBM : B ≤ M := hBW.trans (wOf_le_M_of_minCex hc)
   have hBN : B ≤ Subgroup.normalizer (P : Set G) := fun b hb => hc.M_le_normalizer_P (hBM hb)
   have hPM : P ≤ M := bigAlpha_P_le_M hc
-  obtain ⟨p, hp, b, hb, hxpb⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hBN hxS
+  obtain ⟨p, hp, b, hb, hxpb⟩ := exists_mul_of_sup hBN hxS
   have hbP : b ∉ P := fun h => hxP (hxpb ▸ P.mul_mem hp h)
   have hx2 : x * x = 1 := by
     have h1 := hc.wOf_isElemAbelian.mul_self_eq_one (hBW (mem_conjSubgroup.mp hxg))
@@ -174,7 +175,7 @@ theorem bigGe_exists_conj_eq [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex 
     exact h2 (hgW b₁ (hBW hb₁))
   have hyP : g * b₁ * g⁻¹ ∉ P := by
     intro h
-    have hgP : conjSubgroup g P = P := conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_P hg)
+    have hgP : conjSubgroup g P = P := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_P hg)
     have h3 : g * b₁ * g⁻¹ ∈ conjSubgroup g P := by
       rw [hgP]
       exact h
@@ -247,7 +248,7 @@ theorem bigGe_conj_R [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q P H)
     exact hg
   have hC : conjSubgroup g (Subgroup.centralizer (V : Set G)) =
       Subgroup.centralizer (V : Set G) :=
-    conjSubgroup_eq_self_iff.mpr (mem_normalizer_centralizer hgV)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_centralizer hgV)
   rw [conjSubgroup_inf, hX, hC]
 
 theorem bigGe_mem_normalizer_Rbar {M V H : Subgroup G} {g : ↥M}

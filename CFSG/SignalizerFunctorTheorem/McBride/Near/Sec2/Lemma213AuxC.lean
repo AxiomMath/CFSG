@@ -22,7 +22,7 @@ theorem projIn_eq_of_k1_eq_bot
     (hK1 : k1 G W = ⊥) {J : Subgroup Γ} (hJ : J ∈ lcal (kOf G)) :
     projIn (lcal (kOf G)) J W = J ∧ smear J A ≤ W := by
   rcases H.dichotomy hJ with h | h
-  · exact absurd (le_bot_iff.1 (hK1 ▸ H.le_k1_of_mem_tOne ⟨hJ, h⟩)) (ne_bot_of_mem_lcal hJ)
+  · exact absurd (le_bot_iff.1 (hK1 ▸ H.le_k1_of_mem_tOne ⟨hJ, h⟩)) (Lemma212.ne_bot_of_mem_lcal hJ)
   · exact h
 
 theorem exists_conj_eq_of_cen
@@ -77,7 +77,7 @@ theorem cen_le_normalizer
     cenIn G W ≤ Subgroup.normalizer (J : Set Γ) := by
   have hSA := H.semisimpleAction
   have hAp : IsPGroup p A :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A H.near.elemAbelian
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A H.near.elemAbelian
   have hcop : Nat.Coprime p (Nat.card (cenIn G (W : Set Γ))) :=
     (signalizerNearPSolvable_iff.1 H.near.nearPSolvable).1.coprime_dvd_right
       (Subgroup.card_dvd_of_le inf_le_left)
@@ -86,17 +86,17 @@ theorem cen_le_normalizer
   have hA : ∀ g ∈ A, ∀ J' ∈ Thm210g.orbSet A J,
       J'.map (MulAut.conj g).toMonoidHom ∈ Thm210g.orbSet A J := by
     rintro g hg _ ⟨b, hb, rfl⟩
-    exact ⟨g * b, mul_mem hg hb, Thm210.map_conj_map_conj J b g⟩
+    exact ⟨g * b, mul_mem hg hb, Subgroup.map_conj_map_conj J b g⟩
   have hC : ∀ g ∈ cenIn G (W : Set Γ), ∀ J' ∈ Thm210g.orbSet A J,
       J'.map (MulAut.conj g).toMonoidHom ∈ Thm210g.orbSet A J := by
     rintro g hg _ ⟨b, hb, rfl⟩
     obtain ⟨c, hc, hgc⟩ := H.exists_conj_eq_of_cen hK1 hg (hSA.permutes_lcal b hb J hJ)
-    exact ⟨c * b, mul_mem hc hb, hgc.trans (Thm210.map_conj_map_conj J b c)⟩
+    exact ⟨c * b, mul_mem hc hb, hgc.trans (Subgroup.map_conj_map_conj J b c)⟩
   have htrans : ∀ J₁ ∈ Thm210g.orbSet A J, ∀ J₂ ∈ Thm210g.orbSet A J,
       ∃ a ∈ A, J₂ = J₁.map (MulAut.conj a).toMonoidHom := by
     rintro _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩
     exact ⟨c * b⁻¹, mul_mem hc (inv_mem hb), by
-      rw [Thm210.map_conj_map_conj, inv_mul_cancel_right]⟩
+      rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]⟩
   exact fun s hs => normalizes_of_isPGroup_transitive_conj H.near.prime hAp hcop hAC
     (fun _ hg => Lemma212.map_conj_mem_of_mem_sup hC hA hg) htrans s hs J
     (Thm210g.self_mem_orbSet A J)

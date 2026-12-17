@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofDefs
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +41,7 @@ theorem item1418R_of_uniq (h1417 : Item1417_2R) (hU : Step1418UniqR) : Item1418R
   intro T' hT' hST'
   refine Proof1413Res2.le_of_forall_centralizer hA hB hT'.prop.1.1.1.2.2 (hT3 T' hT')
     fun b' hb' hb'1 hTb' => ?_
-  rw [centralizer_singleton_eq_of_zpowers_eq (huniq _ (hpt T' hT' hST' b' hb' hb'1 hTb')
+  rw [centralizer_eq_of_zpowers_eq (huniq _ (hpt T' hT' hST' b' hb' hb'1 hTb')
     (Subgroup.zpowers_le.mpr hb'))]
   exact inf_le_right
 

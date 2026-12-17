@@ -106,7 +106,7 @@ theorem W_one_le_two : W 1 ≤ W 2 := by
 
 theorem pCoreOf_le_S_node [Finite G] (i : ℕ) : pCoreOf 2 (parab (L ⊔ S) n W i) ≤ S := by
   have hsyl : IsSylowTwoOf S (parab (L ⊔ S) n W i) :=
-    isSylowTwoOf_restrict D.syl (D.S_le_parab i) (parab_le _ _ _ _)
+    ya7_isSylowTwoOf_restrict D.syl (D.S_le_parab i) (parab_le _ _ _ _)
   refine A4.le_of_normal_of_isSylowTwoOf hsyl (pCoreOf_le 2 _) ?_ (pCoreOf_isPGroup 2 _)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 _)).2
     (le_normalizer_pCoreOf 2 _)

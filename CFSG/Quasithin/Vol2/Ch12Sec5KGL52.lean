@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec5KGM24
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherBorelOvergroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsL52Q1
 public import CFSG.Sporadic.Schreier.J4SSylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -147,10 +150,6 @@ theorem reflection_mem_perfectResidual {j : ℕ} (hj : 1 ≤ j) (hj5 : j < 5) {I
     refine Subgroup.mul_mem _ (Subgroup.mul_mem _ ?_ ?_) ?_ <;>
       exact tv_mem_H3 _ (by simp; omega) (by simp; omega)
 
-theorem card_U : Nat.card (unitriangular 5 (ZMod 2)) = 1024 := by
-  rw [card_unitriangular, Nat.card_zmod]
-  norm_num
-
 theorem refl_mem_iff {I : Set ℕ} {j : ℕ} (hj : 1 ≤ j) (hjn : j < 5) :
     reflection 5 (ZMod 2) j hj hjn ∈ flagStabilizer 5 (ZMod 2) I ↔ j ∉ I :=
   (subflag_stabilizer_generation I).2.2 j hj hjn
@@ -177,7 +176,7 @@ theorem map_graph_Q3 :
   set A := (flagStabilizer 5 (ZMod 2) {3}).map (BinaryParabolic.graphAut 5).toMonoidHom with hA
   have hUA : unitriangular 5 (ZMod 2) ≤ A := by
     rw [← BinaryParabolic.map_graphAut_unitriangular, hA]
-    exact Subgroup.map_mono (BinaryParabolic.unitriangular_le_flagStabilizer _)
+    exact Subgroup.map_mono (KG1297.unitriangular_le_flag _)
   have hmem : ∀ (i : ℕ) (hi : 1 ≤ i) (hin : i < 5),
       reflection 5 (ZMod 2) i hi hin ∈ A ↔ 5 - i ∉ ({3} : Set ℕ) := by
     intro i hi hin
@@ -209,7 +208,7 @@ theorem relIndex_Q3 : (unitriangular 5 (ZMod 2)).relIndex (flagStabilizer 5 (ZMo
 theorem card_of_relIndex {A : Subgroup SL5} (hUA : unitriangular 5 (ZMod 2) ≤ A)
     (h63 : (unitriangular 5 (ZMod 2)).relIndex A = 63) : Nat.card A = 63 * 1024 := by
   have h := Subgroup.relIndex_mul_card (H := unitriangular 5 (ZMod 2)) (K := A)
-  rw [inf_eq_left.2 hUA, h63, card_U] at h
+  rw [inf_eq_left.2 hUA, h63, L52Par.card_U] at h
   exact h.symm
 
 @[expose] def g5a : SL5 :=
@@ -252,14 +251,14 @@ theorem not_mem_of_orderOf_five {A : Subgroup SL5} (hUA : unitriangular 5 (ZMod 
 theorem relIndex_Q14_ne :
     (unitriangular 5 (ZMod 2)).relIndex (flagStabilizer 5 (ZMod 2) {1, 4}) ≠ 63 := by
   intro h63
-  have hc := card_of_relIndex (BinaryParabolic.unitriangular_le_flagStabilizer _) h63
+  have hc := card_of_relIndex (KG1297.unitriangular_le_flag _) h63
   have hK : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
   have hker := CFSG.QuasithinUnique.Vol2Native.L239.L52.q1_ker_isPGroup (K := ZMod 2) hK
   have h1 := Subgroup.card_ker_mul_card_range (CFSG.QuasithinUnique.Vol2Native.L239.L52.q1
     (ZMod 2) hK)
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hker
   have h2 : Nat.card (CFSG.QuasithinUnique.Vol2Native.L239.L52.q1 (ZMod 2) hK).range ∣ 168 :=
-    card_sl_three_zmod_two ▸ Subgroup.card_subgroup_dvd_card _
+    E9P2.FinL3.card_sl3 ▸ Subgroup.card_subgroup_dvd_card _
   rw [hk, hc] at h1
   have h9 : 9 ∣ Nat.card (CFSG.QuasithinUnique.Vol2Native.L239.L52.q1 (ZMod 2) hK).range := by
     have : 9 ∣ 2 ^ k *
@@ -363,7 +362,7 @@ theorem normalizer_M1_le :
     rw [← S125Pm.stabK_eq]
     exact S125Pm.stabK2_le_normalizer
   have hUA : unitriangular 5 (ZMod 2) ≤ A :=
-    (BinaryParabolic.unitriangular_le_flagStabilizer _).trans hQA
+    (KG1297.unitriangular_le_flag _).trans hQA
   have hAe := eq_flag hUA
   set K := borelOvergroupCuts A with hK
   have hKsub : ∀ i ∈ K, i = 2 := by
@@ -395,8 +394,8 @@ theorem normalizer_M1_le :
       have hc : Nat.card S125Pm.q234 = 3 * 1024 := by
         have h := Subgroup.relIndex_mul_card (H := unitriangular 5 (ZMod 2)) (K := S125Pm.q234)
         have hU : unitriangular 5 (ZMod 2) ≤ S125Pm.q234 :=
-          BinaryParabolic.unitriangular_le_flagStabilizer _
-        rw [inf_eq_left.2 hU, S125Pm.relIndex_q234, card_U] at h
+          KG1297.unitriangular_le_flag _
+        rw [inf_eq_left.2 hU, S125Pm.relIndex_q234, L52Par.card_U] at h
         exact h.symm
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥S125Pm.q234) 3
@@ -419,11 +418,11 @@ theorem config63_U {N D : Subgroup SL5} (hc : Config63 (unitriangular 5 (ZMod 2)
   have hUN := hUD.trans hDN
   have h63 : (unitriangular 5 (ZMod 2)).relIndex N = 63 := by
     have h := Subgroup.relIndex_mul_card (H := unitriangular 5 (ZMod 2)) (K := N)
-    rw [inf_eq_left.2 hUN, hNc, card_U] at h
+    rw [inf_eq_left.2 hUN, hNc, L52Par.card_U] at h
     omega
   have h3 : (unitriangular 5 (ZMod 2)).relIndex D = 3 := by
     have h := Subgroup.relIndex_mul_card (H := unitriangular 5 (ZMod 2)) (K := D)
-    rw [inf_eq_left.2 hUD, hDc, card_U] at h
+    rw [inf_eq_left.2 hUD, hDc, L52Par.card_U] at h
     omega
   obtain ⟨j, ⟨hj1, hj5, hDj⟩, -⟩ := (BinaryParabolic.eq_or_eq_parabolic hUD h3.le).resolve_left
     (fun h => by rw [h, Subgroup.relIndex_self] at h3; omega)
@@ -576,7 +575,7 @@ theorem normal_two_Q2 {E : Subgroup SL5} (hE2 : IsPGroup 2 E)
     E = ⊥ ∨ Nat.card E = 64 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q := flagStabilizer 5 (ZMod 2) {2} with hQ
-  have hUQ : unitriangular 5 (ZMod 2) ≤ Q := BinaryParabolic.unitriangular_le_flagStabilizer _
+  have hUQ : unitriangular 5 (ZMod 2) ≤ Q := KG1297.unitriangular_le_flag _
   have hEU : E ≤ unitriangular 5 (ZMod 2) := by
     have hS : QuasithinUnique.IsSylowTwoOf (unitriangular 5 (ZMod 2)) Q := by
       refine ⟨hUQ, S125Pm.isPGroup_unitriangular5, ?_⟩
@@ -584,7 +583,7 @@ theorem normal_two_Q2 {E : Subgroup SL5} (hE2 : IsPGroup 2 E)
       rw [hQ, relIndex_Q2]
       decide
     have hEO : E ≤ pCoreOf 2 Q := LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hEQ hQE hE2
-    exact hEO.trans (pCoreOf_two_le_of_isSylowTwoOf hS)
+    exact hEO.trans (F53Push.pCoreOf_le_of_sylow hS)
   have hzero : ∀ e ∈ E, ∀ a b : Fin 5, a < b → ¬ (a.val < 2 ∧ 2 ≤ b.val) →
       (e : Matrix (Fin 5) (Fin 5) (ZMod 2)) a b = 0 := by
     intro e he a b hab hcut
@@ -621,7 +620,7 @@ theorem normal_two_Q2 {E : Subgroup SL5} (hE2 : IsPGroup 2 E)
       Matrix.transvection a b (1 : ZMod 2) =
         Matrix.transvection a b (1 : ZMod 2) * ((z : SL5) : Matrix (Fin 5) (Fin 5) (ZMod 2)) := by
     intro a b hab
-    have h := Subgroup.mem_center_iff.1 hzc ⟨tv a b hab.ne, transvection_mem_unitriangular hab 1⟩
+    have h := Subgroup.mem_center_iff.1 hzc ⟨tv a b hab.ne, QuasithinUnique.K1.transvection_mem_unitriangular hab 1⟩
     have h' := congrArg (fun x : ↥(unitriangular 5 (ZMod 2)) =>
       ((x : SL5) : Matrix (Fin 5) (Fin 5) (ZMod 2))) h
     exact h'.symm
@@ -721,7 +720,7 @@ theorem isSylowTwoOf_U : QuasithinUnique.IsSylowTwoOf (unitriangular 5 (ZMod 2))
   show ¬ 2 ∣ (unitriangular 5 (ZMod 2)).relIndex ⊤
   rw [Subgroup.relIndex_top_right]
   have h := Subgroup.card_mul_index (unitriangular 5 (ZMod 2))
-  rw [card_U, card_sl_five_zmod_two] at h
+  rw [L52Par.card_U, card_sl_five_zmod_two] at h
   have h9765 : (unitriangular 5 (ZMod 2)).index = 9765 := by omega
   rw [h9765]
   decide
@@ -742,7 +741,7 @@ theorem exists_equiv_U {X : Type} [Group X] [Finite X] (e : X ≃* SL5) {S : Sub
     ∃ f : X ≃* SL5, S.map f.toMonoidHom = unitriangular 5 (ZMod 2) := by
   have hS' := isSylowTwoOf_top_map_of_surjective hS e.toMonoidHom e.surjective
   obtain ⟨g, hg⟩ :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS' isSylowTwoOf_U
+    L32A.C.SkPf.exists_map_conj_eq hS' isSylowTwoOf_U
   refine ⟨e.trans (MulAut.conj g), ?_⟩
   rw [← hg, Subgroup.map_map]
   rfl

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NSplitSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSetting
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
+import Certificates.Kernel.OmegaEight.SM3870
 
 public section
 
@@ -41,7 +46,7 @@ theorem t_mem_TH [Finite G] : t ∈ TH := by
     sup_le hB.TH_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
   have := hB.TH_max _ hle hp le_sup_left
   rw [← this]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem conj_t_form (n : normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G)) :
     ∃ w, qfV ε w = 0 ∧ ((n : G)⁻¹ * t * n) = t * ψ w := by
@@ -146,7 +151,7 @@ theorem sylowModel [Finite G] : ∃ S : Subgroup G, SylowModel ε t TH (Q ⊔ zp
   set c₀ := e₀ t' with hc₀def
   have hc₀E : c₀ ∈ SModel.EM := by
     rw [← hB.jHom_mem_E_iff, key']
-    have hn' := (mem_normalizer_iff.1 (inv_mem n.2) t).1 t_mem_E
+    have hn' := (mem_normalizer_iff.1 (inv_mem n.2) t).1 t_mem_sup
     simpa using hn'
   have hc₀lt : c₀.code < 128 := hc₀E
   obtain ⟨w, hw, hwt⟩ := hB.conj_t_form n
@@ -190,9 +195,9 @@ theorem sylowModel [Finite G] : ∃ S : Subgroup G, SylowModel ε t TH (Q ⊔ zp
     rw [hsub]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv
   have hcent' : Nat.card (centralizer ({c₀} : Set SModel)) = 2 ^ 14 := by
-    rw [hc₀def, card_centralizer_map e₀ t', hcent]
+    rw [hc₀def, card_centralizer_equiv e₀ t', hcent]
   have : Finite SModel := SModel.codeIso.finite
-  have horb := card_conj_orbit c₀
+  have horb := card_cent_mul c₀
   rw [hcent', SModel.codeIso.card_univ] at horb
   have h4 : Nat.card (MulAction.orbit (ConjAct SModel) c₀) = 4 := by omega
   rw [card_orbit_eq c₀ hc₀lt, hcode] at h4
@@ -224,12 +229,12 @@ theorem sylowModel [Finite G] : ∃ S : Subgroup G, SylowModel ε t TH (Q ⊔ zp
       · intro hc
         change (x * c * x⁻¹).code < 128
         rw [conj_code _ _ hc]
-        exact sA_lt (gP_lt _) hc
+        exact CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt _) hc
       · intro hc
         have h1 : c = x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ := by group
         change c.code < 128
         rw [h1, conj_code _ _ hc]
-        exact sA_lt (gP_lt _) hc
+        exact CertificateChecks.KernelO8.SM3870.sA_lt' (gP_lt _) hc
     rw [← hconjE, ← hB.jHom_mem_E_iff, key']
     constructor
     · intro hs

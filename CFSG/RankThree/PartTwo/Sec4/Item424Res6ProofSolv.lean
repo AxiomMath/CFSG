@@ -18,10 +18,6 @@ namespace Res424Six
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-theorem centMod_mul_scalar {n : ℕ} (L : Subgroup (GL (Fin n) K)) (y : GL (Fin n) K)
-    {z : GL (Fin n) K} (hz : z ∈ StatedScalars (Fin n) K) : centMod L (y * z) = centMod L y :=
-  CFSG.RankThree.PartTwo.Sec21.Item228Census4Proof.centMod_mul_scalar L y hz
-
 @[expose] noncomputable def commScalarHom {n : ℕ} (L : Subgroup (GL (Fin n) K))
     (y : GL (Fin n) K) : centMod L y →* StatedScalars (Fin n) K where
   toFun l := ⟨(l : GL (Fin n) K) * y * (l : GL (Fin n) K)⁻¹ * y⁻¹, by
@@ -87,7 +83,7 @@ theorem isSolvable_centMod_of_type13 (hK : PiField π p f K) (hq : ModThree π (
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
   obtain ⟨y', ⟨z, hz, rfl⟩, h⟩ := rank3II_4_10_one hK hq hτ hτ1 hyH hyZ hy3
   have hzS : z ∈ StatedScalars (Fin 3) K := mem_statedScalars_of_mem_zPi hK hq hτ hτ1 hz
-  rw [← centMod_mul_scalar _ y hzS]
+  rw [← Sec21.Item228Census4Proof.centMod_mul_scalar _ y hzS]
   refine isSolvable_centMod_of_comm ?_
   rcases h with ⟨-, ⟨φ⟩, -⟩ | ⟨⟨g, hg, e, he, hD⟩, -, -⟩ | ⟨-, -, -, hcyc, -⟩
   · intro a ha b hb

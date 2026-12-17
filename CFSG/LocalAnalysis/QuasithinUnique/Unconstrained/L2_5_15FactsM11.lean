@@ -10,7 +10,6 @@ public meta import CFSG.Sporadic.Mathieu.M11
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15FactsM11Inputs
 public import Certificates.Certificate4144
 public import Certificates.Certificate110
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
 public meta import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.L2Pair
@@ -22,8 +21,6 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public meta import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 public meta import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
-public meta import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public meta import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -46,6 +43,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import Certificates.Kernel.LocalQT.M11.C4144
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public meta import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public meta import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -72,19 +76,6 @@ theorem raw_conj_M : m11Elements.all
       m11Elements.any (fun g => decide (g * m11gA = u * g)) = true)) = true :=
   Certificates.certificate4144.2.2.2.1
 
-theorem hgenM : ∀ t ∈ TlM, ∃ w ∈ WsM, t = evB aM bM w :=
-  Certificates.certificate4144.2.2.2.2.1
-
-theorem abM :
-    aM ≠ 1 ∧ bM ≠ 1 ∧ (aM * bM) ^ 2 ≠ 1 ∧ (aM * bM) ^ 4 = 1 :=
-  Certificates.certificate4144.2.2.2.2.2.1
-
-theorem hPlcM : PlM.length ≤ 24 :=
-  Certificates.certificate4144.2.2.2.2.2.2.1
-
-theorem u0M_word : m11a = evB aM bM [true, false, true, false] :=
-  Certificates.certificate4144.2.2.2.2.2.2.2
-
 theorem hPlM : ∀ x ∈ TlM, ∀ y ∈ TlM, x ≠ 1 → y ≠ 1 → (x * y) ^ 2 ≠ 1 → (x * y) ^ 4 = 1 →
     (x, y) ∈ PlM := by
   intro x hx y hy h1 h2 h3 h4
@@ -98,7 +89,7 @@ theorem aM_mem : aM ∈ TlM := List.mem_map.2 ⟨_, by simp [tWords], rfl⟩
 theorem bM_mem : bM ∈ TlM := List.mem_map.2 ⟨_, by simp [tWords], rfl⟩
 
 theorem u0M_mem_closure : m11a ∈ Subgroup.closure {x : M11G | x ∈ TlM} := by
-  rw [u0M_word]
+  rw [KD.LQT.C4144.hu0]
   refine Subgroup.closure_mono ?_ (evB_mem_closure aM bM _)
   intro x hx
   rcases hx with rfl | rfl
@@ -168,12 +159,12 @@ theorem k33Facts_M11 : K33Facts (⊤ : Subgroup M11G) := by
   refine ⟨?_, ?_, ?_⟩
   · right
     rw [Subgroup.card_top]
-    exact m11_card
+    exact CFSG.Sporadic.Mathieu.card_M11
   · obtain ⟨E, hE, hcard⟩ := Unc25G2.m11_exists_elemAbelian_nine
     exact ⟨E, le_top, hE, hcard⟩
   · intro u _ hu1 hu2
     exact k33InvFacts_top_of_data m11a hconjM TlM hTlM u0M_mem_closure hcenterM hcentM aM bM
-      aM_mem bM_mem WsM hgenM abM.1 abM.2.1 abM.2.2.1 abM.2.2.2 PlM hPlM hPlcM u hu1 hu2
+      aM_mem bM_mem WsM KD.LQT.C4144.hgen KD.LQT.C4144.hab.1 KD.LQT.C4144.hab.2.1 KD.LQT.C4144.hab.2.2.1 KD.LQT.C4144.hab.2.2.2 PlM hPlM KD.LQT.C4144.hpl u hu1 hu2
 
 theorem k33Facts_of_M11 {G : Type} [Group G] {K : Subgroup G}
     (e : ↥K ≃* CFSG.Blueprint.NativeSporadic.Carrier .M11) : K33Facts K :=

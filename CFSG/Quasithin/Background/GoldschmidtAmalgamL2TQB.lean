@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -67,7 +69,7 @@ theorem U_eq_centralizer (hT : Nat.card ↥(A ⊓ B) = 64) :
   have hCp : IsPGroup 2 ↥(pCoreOf 2 B ⊓ Subgroup.centralizer ({a * a₁ * a₂} : Set D)) :=
     g.hyp.isPGroup_T.to_le (inf_le_left.trans g.hyp.QB_le_T)
   obtain ⟨n, hn⟩ := hCp.exists_card_eq
-  have hlt' := card_lt_of_lt' hlt
+  have hlt' := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hQ, hn] at hlt'
   have hn4 : n ≤ 4 := by
     by_contra hc

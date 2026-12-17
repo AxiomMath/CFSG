@@ -42,7 +42,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -51,10 +50,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -149,7 +146,7 @@ private lemma exists_inner_lift {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup
   have hz : y ^ 3 ∈ (MulAut.conj : ↥L →* MulAut ↥L).ker := by
     rw [MonoidHom.mem_ker]
     exact hconj
-  rw [CFSG.GroupTheory.ker_conj_eq_center, hcenter] at hz
+  rw [UniquenessCase.PartOne.Section8.ker_conj, hcenter] at hz
   simpa using hz
 
 private lemma mem_centralizer_A_of_inner_lift {Γ : Type} [Group Γ] [Finite Γ]
@@ -181,7 +178,7 @@ private lemma mem_centralizer_A_of_inner_lift {Γ : Type} [Group Γ] [Finite Γ]
     have hmem : y' * y * y'⁻¹ * y⁻¹ ∈ (MulAut.conj : ↥L →* MulAut ↥L).ker := by
       rw [MonoidHom.mem_ker]
       exact hz
-    rw [CFSG.GroupTheory.ker_conj_eq_center, hcenter] at hmem
+    rw [UniquenessCase.PartOne.Section8.ker_conj, hcenter] at hmem
     simpa using hmem
   have hy'y : y' * y * y'⁻¹ = y := by
     have h := congrArg (fun z : ↥L => z * y) hz1
@@ -232,7 +229,7 @@ private lemma conj_mem_normalizer_stdLayerD {F : Type} [Field F] {σ : F ≃+* F
     group
   have hCd : (Subgroup.centralizer ({d} : Set (Γ₂ F))).map (MulAut.conj a).toMonoidHom =
       Subgroup.centralizer ({d} : Set (Γ₂ F)) := by
-    rw [CFSG.centralizer_singleton_map (MulAut.conj a) d, hdc]
+    rw [map_centralizer_singleton_eq (MulAut.conj a) d, hdc]
   have hX : (twistedE6RootGroup F σ ⊓ Subgroup.centralizer ({d} : Set (Γ₂ F))).map
       (MulAut.conj a).toMonoidHom =
       twistedE6RootGroup F σ ⊓ Subgroup.centralizer ({d} : Set (Γ₂ F)) := by

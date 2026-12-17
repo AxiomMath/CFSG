@@ -120,7 +120,7 @@ theorem Data312.card_le_four (D : Data312 T T₁ X M F a) {T₂ : Subgroup G} (h
     ⟨mem_normalizer_iff_conjSubgroup_eq.1 (mem_normIn.1 hf.1).2,
       mem_normalizer_iff_conjSubgroup_eq.1
         (hS.cfg.wc₁.centralizer_le_normalizer hbT₁ hb1 hf.2),
-      elemAbelian_mul_self hT₂ab (normIn_le _ _ hf.1)⟩
+      Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT₂ab (normIn_le _ _ hf.1)⟩
   obtain ⟨hf₁T, hf₁T₁, hf₁f₁⟩ := hprop f₁ hf₁
   obtain ⟨hf₂T, hf₂T₁, hf₂f₂⟩ := hprop f₂ hf₂
   have hcomm : f₁ * f₂ = f₂ * f₁ :=
@@ -260,7 +260,7 @@ theorem Data312.core (D : Data312 T T₁ X M F a) (haD : a ∈ classD T) (hglob 
   have hbL₁ : b ∈ normIn T₁ T := hb.1
   have hbC : b ∈ Subgroup.centralizer ({a} : Set G) := hb.2
   have hbT₁ : b ∈ T₁ := normIn_le _ _ hbL₁
-  have hbb : b * b = 1 := elemAbelian_mul_self hS.cfg.wc₁.1 hbT₁
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc₁.1 hbT₁
   have hbT : conjSubgroup b T = T := mem_normalizer_iff_conjSubgroup_eq.1 (mem_normIn.1 hbL₁).2
   have hbT₂ : conjSubgroup b T₂ = T₂ :=
     mem_normalizer_iff_conjSubgroup_eq.1 (hT₂wc.centralizer_le_normalizer haT₂ ha1 hbC)

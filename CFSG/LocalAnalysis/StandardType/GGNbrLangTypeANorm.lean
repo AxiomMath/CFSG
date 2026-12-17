@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangNorm
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -37,15 +38,6 @@ theorem prod_range_pow_eq_of_mem_zpowers {Γ M : Type*} [Group Γ] [CommMonoid M
   rw [Finset.prod_image hinj]
   refine Finset.prod_congr rfl fun a _ => ?_
   rw [← pow_mul, show c * a % p = c * a % orderOf τ by rw [hτ], pow_mod_orderOf]
-
-theorem frob_pow_apply {F : Type*} [Field F] {ℓ : ℕ} {φ : F ≃+* F} (hφ : ∀ a, φ a = a ^ ℓ)
-    (g : ℕ) (a : F) : (φ ^ g) a = a ^ ℓ ^ g := by
-  induction g generalizing a with
-  | zero => simp
-  | succ g ih =>
-    rw [pow_succ]
-    change (φ ^ g) (φ a) = _
-    rw [hφ, ih, ← pow_mul, ← pow_succ']
 
 @[expose] def fixingSubgroup {F : Type*} [Field F] (t : F) : Subgroup (F ≃+* F) where
   carrier := {g | g t = t}

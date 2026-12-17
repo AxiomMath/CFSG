@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.U44DataCent
 public import CFSG.Models.PGLOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -65,21 +67,6 @@ theorem exists_torusModel {K : Type} [Group K] [Finite K] (e : K ≃* CFSG.PGLMo
   show ψ₀.toMonoidHom g ∈ T44.map ψ₀.toMonoidHom ↔ _
   rw [Subgroup.mem_map_iff_mem ψ₀.injective]
   exact mem_T44
-
-theorem card_centralizer_singleton_mulEquiv {G K : Type*} [Group G] [Group K] (ψ : G ≃* K) (g : G) :
-    Nat.card ↥(Subgroup.centralizer ({ψ g} : Set K)) =
-      Nat.card ↥(Subgroup.centralizer ({g} : Set G)) := by
-  refine Nat.card_congr ⟨fun z => ⟨ψ.symm z.1, ?_⟩, fun w => ⟨ψ w.1, ?_⟩, fun z => ?_, fun w => ?_⟩
-  · have := Subgroup.mem_centralizer_singleton_iff.mp z.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact this
-  · have := Subgroup.mem_centralizer_singleton_iff.mp w.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact this.map ψ
-  · exact Subtype.ext (by simp)
-  · exact Subtype.ext (by simp)
 
 namespace TorusModel
 
@@ -199,7 +186,7 @@ theorem exists_cls_of_nine_dvd [Finite K] {x : K} (hx : x ∈ Q) (hx1 : x ≠ 1)
   by_contra hns
   obtain ⟨i₀, hs⟩ := (noSingle_or n).mp hns
   refine not_nine_dvd_card_centralizer hn hs ?_
-  rw [← card_centralizer_singleton_mulEquiv M.ψ ⟨ldg n, ldg_mem_unitarySU hn⟩]
+  rw [← card_centralizer_equiv M.ψ ⟨ldg n, ldg_mem_unitarySU hn⟩]
   exact h9
 
 include M in

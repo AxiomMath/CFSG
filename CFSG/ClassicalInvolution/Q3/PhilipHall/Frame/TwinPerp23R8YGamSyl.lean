@@ -42,7 +42,7 @@ theorem exists_sylow_normW {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgro
     Subgroup.mem_centralizer_singleton_iff.mpr (hWab w hw c hcW)
   obtain ⟨S₂, hS₂, hWS₂⟩ := IsSylow2In.exists_ge hW2 hWc
   obtain ⟨S₁, hSS₁⟩ := hS₂.2.1.exists_le_sylow
-  obtain ⟨a, ha⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+  obtain ⟨a, ha⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
   have e2 : conjSub a⁻¹ W = W := hwc a⁻¹ (by
     rw [conjSub_le_iff, inv_inv, ha]
     exact hWS₂.trans hSS₁)
@@ -70,7 +70,7 @@ theorem exists_mem_inf_of_evenVec {Y : Type} [Group Y] [Finite Y] {C L T : Subgr
     (hT : IsSylow2In T C) (hLC : L ≤ C) (hn : C ≤ Subgroup.normalizer (L : Set Y))
     (ψ : ↥L →* AEQ 5) {v : Wr 5} (hv : v ∈ evenVec 5) (hvr : mkQ 5 v ∈ ψ.range) :
     ∃ s : ↥L, (s : Y) ∈ T ∧ ψ s = mkQ 5 v := by
-  have hS : IsSylow2In (T ⊓ L) L := isSylow2In_inf_of_le_normalizer hT hLC hn
+  have hS : IsSylow2In (T ⊓ L) L := Sec7.isSylow2In_inf_of_normal hT hLC hn
   obtain ⟨s, hs, hsψ⟩ := exists_mem_sylow_evenVec ψ (C25V.sylowOfIsSylow2In hS) hv hvr
   refine ⟨s, ?_, hsψ⟩
   have hs1 : s ∈ (T ⊓ L).subgroupOf L := by

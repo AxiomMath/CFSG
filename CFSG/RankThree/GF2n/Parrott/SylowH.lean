@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Parrott.LocalData
 public import CFSG.RankThree.GF2n.Parrott.LiftOrderThree
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,67 +18,6 @@ open CFSG.ComponentClassification.CatFactsSmall.PSp43
 local notation "P45" => Equiv.Perm (Fin 45)
 
 namespace SylowHAux
-
-private theorem card_sup_zpowers_of_sq_mem {G : Type*} [Group G] [Finite G] {N : Subgroup G}
-    {g : G} (hn : g ∈ Subgroup.normalizer (N : Set G)) (hsq : g * g ∈ N) (hg : g ∉ N) :
-    Nat.card ↥(N ⊔ Subgroup.zpowers g) = 2 * Nat.card ↥N := by
-  set M := N ⊔ Subgroup.zpowers g with hM
-  have hgM : g ∈ M := Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
-  have hmul : (↑M : Set G) = (N : Set G) * (Subgroup.zpowers g : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left N _ (Subgroup.zpowers_le.mpr hn)
-  have hsq' : g ^ 2 ∈ N := by simpa [sq] using hsq
-  have key : ∀ x ∈ M, x ∈ N ∨ x * g ∈ N := by
-    intro x hx
-    rw [← SetLike.mem_coe, hmul] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    beta_reduce
-    have hk : g ^ k = (g ^ 2) ^ (k / 2) * g ^ (k % 2) := by
-      rw [← zpow_natCast, ← zpow_mul, ← zpow_add]
-      congr 1
-      push_cast
-      omega
-    have hN2 : (g ^ 2) ^ (k / 2) ∈ N := Subgroup.zpow_mem _ hsq' _
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [hk, h0, zpow_zero, mul_one]
-      exact N.mul_mem ha hN2
-    · right
-      have : a * g ^ k * g = a * (g ^ 2) ^ (k / 2) * g ^ 2 := by
-        rw [hk, h1, zpow_one]
-        simp only [sq, mul_assoc]
-      rw [this]
-      exact N.mul_mem (N.mul_mem ha hN2) hsq'
-  have h2 : N.relIndex M = 2 := by
-    rw [Subgroup.relIndex_eq_two_iff]
-    refine ⟨g, hgM, fun b hb => ?_⟩
-    rcases key b hb with h | h
-    · right
-      exact ⟨h, fun hbg => hg (by simpa using N.mul_mem (N.inv_mem h) hbg)⟩
-    · left
-      exact ⟨h, fun hbN => hg (by simpa using N.mul_mem (N.inv_mem hbN) h)⟩
-  have h3 := Subgroup.relIndex_mul_card N M
-  rw [inf_eq_left.mpr le_sup_left, h2] at h3
-  exact h3.symm
-
-private theorem mem_normalizer_closure {G : Type*} [Group G] [Finite G] {s : Set G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  have hle : (Subgroup.closure s).map (MulAut.conj g).toMonoidHom ≤ Subgroup.closure s := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
-    intro x hx
-    exact h x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-
-private theorem closure_cons {G : Type*} [Group G] (g : G) (l : List G) :
-    Subgroup.closure {x | x ∈ g :: l} =
-      Subgroup.zpowers g ⊔ Subgroup.closure {x | x ∈ l} := by
-  have : {x | x ∈ g :: l} = {g} ∪ {x | x ∈ l} := by
-    ext x
-    simp
-  rw [this, Subgroup.closure_union, Subgroup.zpowers_eq_closure]
 
 private theorem card_closure_cons {G : Type*} [Group G] [Finite G] {g : G} {l : List G}
     (hn : ∀ x ∈ l, g * x * g⁻¹ ∈ Subgroup.closure {x | x ∈ l})
@@ -107,29 +50,20 @@ private theorem not_mem_closure_of_invariant {α : Type*} [DecidableEq α]
 private theorem gen_mem {l : List P45} {x : P45} (h : x ∈ l) :
     x ∈ Subgroup.closure {y | y ∈ l} := Subgroup.subset_closure h
 
-private theorem c_beta1_alpha1 : beta1 * alpha1 * beta1⁻¹ = alpha1⁻¹ := by decide +kernel
+public theorem c_beta1_alpha1 : beta1 * alpha1 * beta1⁻¹ = alpha1⁻¹ := by decide +kernel
 private theorem c_alpha2_alpha1 : alpha2 * alpha1 * alpha2⁻¹ = alpha1 := by decide +kernel
 private theorem c_alpha2_beta1 : alpha2 * beta1 * alpha2⁻¹ = beta1 := by decide +kernel
 private theorem c_beta2_alpha1 : beta2 * alpha1 * beta2⁻¹ = alpha1 := by decide +kernel
 private theorem c_beta2_beta1 : beta2 * beta1 * beta2⁻¹ = beta1 := by decide +kernel
 private theorem c_beta2_alpha2 : beta2 * alpha2 * beta2⁻¹ = alpha2⁻¹ := by decide +kernel
-private theorem c_u_alpha1 : u * alpha1 * u⁻¹ = alpha2 := by decide +kernel
-private theorem c_u_beta1 : u * beta1 * u⁻¹ = beta2 := by decide +kernel
 private theorem c_u_alpha2 : u * alpha2 * u⁻¹ = alpha1 := by decide +kernel
 private theorem c_u_beta2 : u * beta2 * u⁻¹ = beta1 := by decide +kernel
-private theorem c_v_alpha1 : v * alpha1 * v⁻¹ = alpha1⁻¹ := by decide +kernel
-private theorem c_v_beta1 : v * beta1 * v⁻¹ = alpha1 * beta1 := by decide +kernel
-private theorem c_v_alpha2 : v * alpha2 * v⁻¹ = alpha2⁻¹ := by decide +kernel
-private theorem c_v_beta2 : v * beta2 * v⁻¹ = alpha2 * beta2 := by decide +kernel
 private theorem c_v_u : v * u * v⁻¹ = u := by decide +kernel
 
 private theorem sq_beta1 : beta1 * beta1 = alpha1 * alpha1 := by decide +kernel
 private theorem sq_alpha2 : alpha2 * alpha2 = alpha1 * alpha1 := by decide +kernel
 private theorem sq_beta2 : beta2 * beta2 = alpha1 * alpha1 := by decide +kernel
-private theorem sq_u : u * u = 1 := by decide +kernel
-private theorem sq_v : v * v = 1 := by decide +kernel
 private theorem sq_alpha1_ne_one : ¬ alpha1 ^ 2 = 1 := by decide +kernel
-private theorem pow4_alpha1 : alpha1 ^ 4 = 1 := by decide +kernel
 
 private theorem card_cl_alpha1 :
     Nat.card ↥(Subgroup.closure {x | x ∈ [alpha1]}) = 4 := by
@@ -139,7 +73,7 @@ private theorem card_cl_alpha1 :
   rw [h, ← Subgroup.zpowers_eq_closure, Nat.card_zpowers]
   have h4 : orderOf alpha1 = 2 ^ (1 + 1) :=
     orderOf_eq_prime_pow (p := 2) (n := 1) (x := alpha1)
-      sq_alpha1_ne_one (by simpa using pow4_alpha1)
+      sq_alpha1_ne_one (by simpa using CertificateChecks.Parrott946.Alg.alpha1_pow_four)
   simpa using h4
 
 private def O1 : List (Fin 45) := [1, 2, 9, 12]
@@ -248,11 +182,11 @@ private theorem card_cl_u :
       exact gen_mem (by simp)
     · rw [c_u_alpha2]
       exact gen_mem (by simp)
-    · rw [c_u_beta1]
+    · rw [CertificateChecks.Parrott946.Alg.beta1_conj_u]
       exact gen_mem (by simp)
-    · rw [c_u_alpha1]
+    · rw [CertificateChecks.Parrott946.Alg.alpha1_conj_u]
       exact gen_mem (by simp)
-  · rw [sq_u]
+  · rw [CertificateChecks.Parrott946.Alg.u_sq]
     exact Subgroup.one_mem _
   · exact not_mem_closure_of_invariant [beta2, alpha2, beta1, alpha1] O4 orb4_fwd orb4_bwd
       (p := 25) (by decide) orb4_sep
@@ -268,15 +202,15 @@ private theorem card_cl_v :
     rcases hx with rfl | rfl | rfl | rfl | rfl
     · rw [c_v_u]
       exact gen_mem (by simp)
-    · rw [c_v_beta2]
+    · rw [CertificateChecks.Parrott946.Alg.beta2_conj_v]
       exact Subgroup.mul_mem _ (gen_mem (by simp)) (gen_mem (by simp))
-    · rw [c_v_alpha2]
+    · rw [CertificateChecks.Parrott946.Alg.alpha2_conj_v]
       exact Subgroup.inv_mem _ (gen_mem (by simp))
-    · rw [c_v_beta1]
+    · rw [CertificateChecks.Parrott946.Alg.beta1_conj_v]
       exact Subgroup.mul_mem _ (gen_mem (by simp)) (gen_mem (by simp))
-    · rw [c_v_alpha1]
+    · rw [CertificateChecks.Parrott946.Alg.alpha1_conj_v]
       exact Subgroup.inv_mem _ (gen_mem (by simp))
-  · rw [sq_v]
+  · rw [CertificateChecks.Parrott946.Alg.v_sq]
     exact Subgroup.one_mem _
   · intro hv
     refine v_not_mem_Q ((Subgroup.closure_le (K := QP45.originalSubgroup)).mpr ?_ hv)
@@ -290,21 +224,6 @@ private theorem card_cl_v :
     · exact alpha1_mem_Q
 
 end Certified
-
-private theorem card_comap_eq {G A : Type*} [Group G] [Group A] (f : G →* A)
-    (hf : Function.Surjective f) (S : Subgroup A) :
-    Nat.card ↥(S.comap f) = Nat.card ↥f.ker * Nat.card ↥S := by
-  have hsurj := MonoidHom.subgroupComap_surjective f S hf
-  have h1 := Subgroup.card_ker_mul_card_of_surjective hsurj
-  have hle : f.ker ≤ S.comap f := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact S.one_mem
-  have hker : (f.subgroupComap S).ker = f.ker.subgroupOf (S.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    exact ⟨fun hx => congrArg Subtype.val hx, fun hx => Subtype.ext hx⟩
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv] at h1
-  exact h1.symm
 
 end SylowHAux
 
@@ -392,7 +311,7 @@ theorem card_sylowTwoH (h : Tim79a.ParrottHyp z) : Nat.card ↥(sylowTwoH D) = 2
   have hJ : Nat.card ↥(qH D).ker = 2 ^ 10 := by
     rw [ker_qH, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (J_le_H (z := z))).toEquiv,
       card_J h]
-  rw [sylowTwoH_eq_comap, card_comap_eq _ (qH_surjective D), hJ, card_sylowTwoQA45]
+  rw [sylowTwoH_eq_comap, Semidihedral.FixedFieldCentralizer.preimage_card _ (qH_surjective D), hJ, card_sylowTwoQA45]
   norm_num
 
 omit [Finite G] in

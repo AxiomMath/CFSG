@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Orth28EpsFour
 public import CFSG.RankThree.GF2n.Smith81.Orth28DT
 public import CFSG.RankThree.GF2n.Smith81.Orth28Dim
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -322,7 +325,7 @@ theorem comm_sup_eq_preimSub (hc : SmithOrthCfg M Q Z B) (C : OrthCtx M Q Z B)
   have hxQ : ∀ y ∈ Q, x * y * x⁻¹ ∈ Q := (hc.ctx.conj_mem_Q_of_mem_M hs.memM).1
   apply le_antisymm
   · refine sup_le (Subgroup.commutator_le.mpr fun q hq t ht => ?_) fun z hz => ?_
-    · rcases mem_zpowers_of_mul_self_eq_one hs.x_sq ht with rfl | rfl
+    · rcases zpowers_cases hs.x_sq ht with rfl | rfl
       · rw [commutatorElement_one_right]
         exact (OrthDT.preimSub C.M₀ C.φ (Rsp C g o)).one_mem
       · refine ⟨comm_mem_Q H hs.memM hq, (mem_Rsp_iff C g o).mpr ⟨C.φ (C.M₀.π q), ?_⟩⟩

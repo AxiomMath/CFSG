@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Mod2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -214,7 +215,7 @@ variable {G : Type} [Group G] [Finite G] (m : Mz614 G)
 theorem U_le_M : m.U ≤ m.M := m.U_le_K.trans m.K_le_M
 
 theorem M_le_normalizer_U : m.M ≤ normalizer (m.U : Set G) := fun _ hg =>
-  mem_normalizer_of_forward_uc6 (m.conj_U_le hg)
+  mem_normalizer_of_forall (m.conj_U_le hg)
 
 theorem six28b (hK : UCK.K47) (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h626 : m.C626)
     (h627 : m.C627) : m.C628b := by

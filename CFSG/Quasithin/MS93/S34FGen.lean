@@ -20,8 +20,8 @@ theorem stab_eq_ltil_sup_qv_gen {δ ρ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ �
     (hδρ : (puAmalgam h.le).treeGraph.Adj δ ρ) : stab _ δ = Ltil h.le L δ ⊔ Qv _ ρ := by
   obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx _ (PU.isMVtx_baseA _) (adj_baseA_baseB _)
     hδ hδρ
-  rw [PU.stab_smul, Ltil, puTrans_smul h.le (S4A.L_normal h), PU.qv_smul, ← Subgroup.map_sup,
-    puAmalgam.stab_baseA, puTrans_baseA h.le (S4A.L_normal h), puAmalgam.qv_baseB,
+  rw [PU.stab_smul, Ltil, puTrans_smul h.le (S36.L_normal h), PU.qv_smul, ← Subgroup.map_sup,
+    puAmalgam.stab_baseA, puTrans_baseA h.le (S36.L_normal h), puAmalgam.qv_baseB,
     ← S33.imM_sup h.le h.L_le h.le, ← h.eq_sup]
 
 theorem le_qv_of_commutator_le_gen {δ ρ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
@@ -73,7 +73,7 @@ theorem ltil_le_of_normal_gen {δ ρ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
     have h2 : ⁅⁅C, Ltil h.le L δ⁆, Ltil h.le L δ⁆ ≤ Qv _ δ :=
       ((Subgroup.commutator_mono hCL le_rfl).trans hO).trans (pCoreLtil_le_qv h hδ)
     have h3 : ⁅C, Ltil h.le L δ⁆ ≤ Qv _ δ := by
-      have h4 := three_subgroups_le (N := Qv (puAmalgam h.le) δ) (H₁ := Ltil h.le L δ)
+      have h4 := covtwoc_three_subgroups_le (N := Qv (puAmalgam h.le) δ) (H₁ := Ltil h.le L δ)
         (H₂ := Ltil h.le L δ) (H₃ := C) (hLs.trans hQn) (hLs.trans hQn) (hCs.trans hQn)
         (by rw [Subgroup.commutator_comm (Ltil h.le L δ) C]; exact h2) h2
       rw [ltil_perfect h hδ, Subgroup.commutator_comm] at h4

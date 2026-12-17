@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightM
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,16 +69,16 @@ theorem IsPermAction.exists_commuting_lifts (hρ : IsPermAction θ ρ) [Finite X
   set B₁ : Subgroup X := zpowers s ⊔ zpowers t ⊔ zpowers f with hB₁def
   have hB₁2 : IsPGroup 2 B₁ :=
     isPGroup_sup_zpowers_of_le_centralizer
-      (isPGroup_sup_zpowers_of_le_centralizer (isPGroup_zpowers_of_mul_self hs2)
-        (isPGroup_zpowers_of_mul_self ht2)
+      (isPGroup_sup_zpowers_of_le_centralizer (isPGroup_two_zpowers_of_mul_self hs2)
+        (isPGroup_two_zpowers_of_mul_self ht2)
         (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hst)))
       hf2g (sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hfs.symm))
         (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hft.symm)))
   have hB₁N : B₁ ≤ normalizer (M : Set X) :=
     sup_le (sup_le (zpowers_le.mpr hsN) (zpowers_le.mpr htN)) (zpowers_le.mpr hfN)
-  have hsB : s ∈ B₁ := mem_sup_left (mem_sup_left (mem_zpowers s))
-  have htB : t ∈ B₁ := mem_sup_left (mem_sup_right (mem_zpowers t))
-  have hfB : f ∈ B₁ := mem_sup_right (mem_zpowers f)
+  have hsB : s ∈ B₁ := Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers s))
+  have htB : t ∈ B₁ := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t))
+  have hfB : f ∈ B₁ := Subgroup.mem_sup_right (mem_zpowers f)
   have hB₁C : ∀ i, B₁ ≤ Cb (v i * v 0) := fun i =>
     sup_le (sup_le (hgen _ s hsN (hcs i)) (hgen _ t htN (hct i))) (hgen _ f hfN (hcf i))
   obtain ⟨m₁, hm₁M, hm₁C, hm₁2, hm₁ρ⟩ := hρ.exists_involution_lift_of_two_group hB₁N hB₁2
@@ -87,22 +88,22 @@ theorem IsPermAction.exists_commuting_lifts (hρ : IsPermAction θ ρ) [Finite X
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hm y hy)
   set B₂ : Subgroup X := B₁ ⊔ zpowers m₁ with hB₂def
   have hB₂2 : IsPGroup 2 B₂ := isPGroup_sup_zpowers_of_le_centralizer hB₁2
-    (isPGroup_zpowers_of_mul_self hm₁2) (hcen B₁ m₁ hm₁C)
+    (isPGroup_two_zpowers_of_mul_self hm₁2) (hcen B₁ m₁ hm₁C)
   have hB₂N : B₂ ≤ normalizer (M : Set X) :=
     sup_le hB₁N (zpowers_le.mpr (le_normalizer hm₁M))
   have hB₁₂ : B₁ ≤ B₂ := le_sup_left
-  have hm₁B : m₁ ∈ B₂ := mem_sup_right (mem_zpowers m₁)
+  have hm₁B : m₁ ∈ B₂ := Subgroup.mem_sup_right (mem_zpowers m₁)
   have hB₂C : ∀ i, B₂ ≤ Cb (v i * v 0) := fun i =>
     sup_le (hB₁C i) (hgen _ m₁ (le_normalizer hm₁M) (by rw [hm₁ρ]; exact hvc i 1))
   obtain ⟨m₂, hm₂M, hm₂C, hm₂2, hm₂ρ⟩ := hρ.exists_involution_lift_of_two_group hB₂N hB₂2
     (hvA 2) (hb2 2) (hv1 2 (by decide)) (hext _ B₂ hB₂N (hB₂C 2))
   set B₃ : Subgroup X := B₂ ⊔ zpowers m₂ with hB₃def
   have hB₃2 : IsPGroup 2 B₃ := isPGroup_sup_zpowers_of_le_centralizer hB₂2
-    (isPGroup_zpowers_of_mul_self hm₂2) (hcen B₂ m₂ hm₂C)
+    (isPGroup_two_zpowers_of_mul_self hm₂2) (hcen B₂ m₂ hm₂C)
   have hB₃N : B₃ ≤ normalizer (M : Set X) :=
     sup_le hB₂N (zpowers_le.mpr (le_normalizer hm₂M))
   have hB₂₃ : B₂ ≤ B₃ := le_sup_left
-  have hm₂B : m₂ ∈ B₃ := mem_sup_right (mem_zpowers m₂)
+  have hm₂B : m₂ ∈ B₃ := Subgroup.mem_sup_right (mem_zpowers m₂)
   have hB₃C : ∀ i, B₃ ≤ Cb (v i * v 0) := fun i =>
     sup_le (hB₂C i) (hgen _ m₂ (le_normalizer hm₂M) (by rw [hm₂ρ]; exact hvc i 2))
   obtain ⟨m₃, hm₃M, hm₃C, hm₃2, hm₃ρ⟩ := hρ.exists_involution_lift_of_two_group hB₃N hB₃2
@@ -167,7 +168,7 @@ theorem rho_conj_ne_one_of_support_le_four (S : Sig36 X t J 9 e E D)
     {s g : X} (hgs : g⁻¹ * t * g = s) {y : X}
     (hyH : y ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hy2 : y * y = 1)
     (hys : y * s = s * y) (hyt : y * t = t * y) (hy1 : ρ ⟨y, hHN hyH⟩ ≠ 1)
-    (hy4 : (ρ ⟨y, hHN hyH⟩).support.card ≤ 4) (hyN : g * y * g⁻¹ ∈ normalizer (M : Set X)) :
+    (hy4 : (ρ ⟨y, hHN hyH⟩).supportFinset.card ≤ 4) (hyN : g * y * g⁻¹ ∈ normalizer (M : Set X)) :
     ρ ⟨g * y * g⁻¹, hyN⟩ ≠ 1 := by
   classical
   intro h1

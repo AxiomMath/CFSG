@@ -119,12 +119,6 @@ private theorem inter_D_centralizer_eq (h : ElevenTwoHyp hC) {a : G} (ha1 : a �
         Subgroup.mem_centralizer_singleton_iff.mpr (ha x (Or.inr hxE)).symm⟩
 
 omit [Finite G] in
-private theorem commute_of_mem_alpha_of_mem_DalphaStar (hC : HypothesisC D) {a e : G}
-    (ha : a ∈ hC.alpha) (he : e ∈ DalphaStar D hC.alpha) : Commute a e := by
-  obtain ⟨γ, hγ, heγ⟩ := he
-  exact (mem_Dalpha_iff.mp hγ).2.2.2 a ha e heγ
-
-omit [Finite G] in
 private theorem Halpha_le_centralizer_of_forall_commute (hC : HypothesisC D) {y : G}
     (hy : ∀ e ∈ DalphaStar D hC.alpha, Commute e y) :
     Halpha D hC.alpha ≤ Subgroup.centralizer ({y} : Set G) := by
@@ -163,7 +157,7 @@ private theorem mem_block_of_commute_imp_two (h : ElevenTwoHyp hC) {β : Set G}
     intro e he
     have heD : e ∈ D := DalphaStar_subset hC.isBlock_alpha he
     have hex : Commute (g * e * g⁻¹) (g * x₀ * g⁻¹) :=
-      (commute_of_mem_alpha_of_mem_DalphaStar hC hx₀ he).symm.conj g
+      (Nine.commute_of_mem_alpha_of_mem_DalphaStar hC hx₀ he).symm.conj g
     have hey := (hcomm (g * e * g⁻¹) (hC.setup.conj_mem g heD) hex).conj g⁻¹
     rwa [inv_inv, show g⁻¹ * (g * e * g⁻¹) * g = e by group] at hey
   rw [hC.alpha_eq_normSet_diff, ← hC.DalphaStar_alpha]

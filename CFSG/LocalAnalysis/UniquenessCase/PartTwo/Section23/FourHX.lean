@@ -50,16 +50,6 @@ theorem le_cCompSpan_of_mem_calLOf (D : Data G) {H L : Subgroup G} (hTH : D.T �
   rw [hLK]
   exact iSup_le fun t => CFSG.Quasithin.le_cCompSpan (uc22p20b_cj_mem_cComp hKH (hTH t.2))
 
-theorem cCompSpan_le_normalizer_of_mem_calLOf (D : Data G) {H L : Subgroup G} (hTH : D.T ≤ H)
-    (hL : L ∈ calLOf D.T D.M H) : CFSG.Quasithin.cCompSpan H ≤ normalizer (L : Set G) := by
-  obtain ⟨⟨-, -, -, K, hK, hLK⟩, hsub⟩ := hL
-  have hKL : K ∈ CFSG.Quasithin.cComp L := uc22p20e_cComp_of_calC hK
-  have hKH : K ∈ CFSG.Quasithin.cComp H := CFSG.Quasithin.cComp_mem_of_subnormal hsub hKL
-  rw [hLK]
-  exact uc22p20b_le_normalizer_iSup (fun t : D.T => uc22p20bCj (t : G) K)
-    (CFSG.Quasithin.cCompSpan H) fun t =>
-      uc22p20e_cCompSpan_le_normalizer (uc22p20b_cj_mem_cComp hKH (hTH t.2))
-
 theorem inf_le_centralizer_U_of_calL (D : Data G) (Ch : Choice2011 G) (hin : S23_4_inputN D Ch)
     (h1930 : H1930 D) (h208 : S20_8 D) (h2010 : S20_10 D)
     (hCh : ∀ L0 ∈ calLLow D.T D.M, ∀ n : ℕ, NParam L0 n →

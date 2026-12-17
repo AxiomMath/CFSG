@@ -136,7 +136,7 @@ theorem Hyp.s56_conj_mem_B (h49 : d.Thm49Statement) (hd : d.Hyp) {q : G} (hq : q
   have hqM := hd.s56_Q0_le_M h49 hq
   have hFB : d.F ≤ d.B := le_sup_left
   have hz := hd.s56_z_mem_F
-  have htB : d.t ∈ d.B := mem_sup_right (mem_zpowers _)
+  have htB : d.t ∈ d.B := Subgroup.mem_sup_right (mem_zpowers _)
   have hEF : ∀ e ∈ d.E, e ∈ d.F → q * e * q⁻¹ ∈ d.F := by
     intro e he heF
     have h := ((hd.s56_mem_Q0_iff h49).1 hq).2 e he

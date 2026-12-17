@@ -60,21 +60,6 @@ section Union
 
 variable {G : Type*} [Group G]
 
-theorem le_or_le_of_forall_mem {K H₁ H₂ : Subgroup G} (h : ∀ a ∈ K, a ∈ H₁ ∨ a ∈ H₂) :
-    K ≤ H₁ ∨ K ≤ H₂ := by
-  by_cases h1 : K ≤ H₁
-  · exact Or.inl h1
-  · refine Or.inr fun b hbK => ?_
-    by_contra hb2
-    apply h1
-    intro a haK
-    by_contra ha1
-    have ha2 : a ∈ H₂ := (h a haK).resolve_left ha1
-    have hb1 : b ∈ H₁ := (h b hbK).resolve_right hb2
-    rcases h (a * b) (K.mul_mem haK hbK) with hab | hab
-    · exact ha1 (by simpa using H₁.mul_mem hab (H₁.inv_mem hb1))
-    · exact hb2 (by simpa using H₂.mul_mem (H₂.inv_mem ha2) hab)
-
 end Union
 
 end CFSG.Quasithin.H13.F431.U42Aut

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModFA5Cfg
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCOffender
 public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Lin2 CFS
   Equiv
 
 variable {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_sup {g : G} {X Y : Subgroup G} (hX : g ∈ Subgroup.normalizer (X : Set G))
-    (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  refine B6.mem_normalizer_of_conjSub_le ?_ ?_
-  · rw [OrderIso.map_sup, B6.conjSub_eq_self hX, B6.conjSub_eq_self hY]
-  · rw [OrderIso.map_sup, B6.conjSub_eq_self (Subgroup.inv_mem _ hX),
-      B6.conjSub_eq_self (Subgroup.inv_mem _ hY)]
 
 namespace A5Cfg
 
@@ -88,18 +81,18 @@ theorem I_le_normalizer_Q₀ :
         · exact le_sup_left
         · exact le_sup_right
   · intro k hk
-    refine mem_normalizer_sup (le_normalizer_pCoreOf 2 K₁ hk) ?_
-    exact Lin2.le_normalizer_of_commute (A := pCoreOf 2 K₂) (B := K₁)
+    refine b5_mem_normalizer_sup (le_normalizer_pCoreOf 2 K₁ hk) ?_
+    exact le_normalizer_of_elementwise_commute (A := pCoreOf 2 K₂) (A' := K₁)
       (fun p hp a ha => (c.comm a ha p (pCoreOf_le 2 K₂ hp)).symm) hk
   · intro k hk
-    refine mem_normalizer_sup ?_ (le_normalizer_pCoreOf 2 K₂ hk)
-    exact Lin2.le_normalizer_of_commute (A := pCoreOf 2 K₁) (B := K₂)
+    refine b5_mem_normalizer_sup ?_ (le_normalizer_pCoreOf 2 K₂ hk)
+    exact le_normalizer_of_elementwise_commute (A := pCoreOf 2 K₁) (A' := K₂)
       (fun p hp a ha => (c.comm p (pCoreOf_le 2 K₁ hp) a ha)) hk
 
 theorem Q₀_le_R : pCoreOf 2 K₁ ⊔ pCoreOf 2 K₂ ≤ pCoreOf 2 Iz := by
   have hQ₂ : IsPGroup 2 (pCoreOf 2 K₁ ⊔ pCoreOf 2 K₂ : Subgroup G) :=
     (pCoreOf_isPGroup 2 K₁).to_sup_of_normal_right' (pCoreOf_isPGroup 2 K₂)
-      (Lin2.le_normalizer_of_commute (A := pCoreOf 2 K₂) (B := pCoreOf 2 K₁)
+      (le_normalizer_of_elementwise_commute (A := pCoreOf 2 K₂) (A' := pCoreOf 2 K₁)
         (fun p hp a ha => (c.comm a (pCoreOf_le 2 K₁ ha) p (pCoreOf_le 2 K₂ hp)).symm))
   refine le_pCoreOf_of_le_normalizer 2 ?_ (c.Iz_le_I.trans c.I_le_normalizer_Q₀) hQ₂
   exact (sup_le (c.pCore_le₁.trans inf_le_left) (c.symm.pCore_le₁.trans inf_le_left)).trans c.S_le_Iz
@@ -109,7 +102,7 @@ theorem Q_le_R : pCoreOf 2 I ≤ pCoreOf 2 Iz :=
     (c.Iz_le_I.trans (le_normalizer_pCoreOf 2 I)) (pCoreOf_isPGroup 2 I)
 
 theorem blockU₁_le_R : blockU K₁ ≤ pCoreOf 2 Iz :=
-  (C1.blockU_le_blockQ c.blk₁.1).trans (le_sup_left.trans c.Q₀_le_R)
+  (H13.Ch4.G2Ru.blockU_le_blockQ c.blk₁.1).trans (le_sup_left.trans c.Q₀_le_R)
 
 theorem comm_mem_pCore₁ {a : G} (haN : a ∈ Subgroup.normalizer (K₁ : Set G))
     (hU : ∀ u ∈ blockU K₁, a * u * a⁻¹ = u) {k : G} (hk : k ∈ K₁) :
@@ -137,7 +130,7 @@ theorem comm_mem_pCore₁ {a : G} (haN : a ∈ Subgroup.normalizer (K₁ : Set G
   rw [P.hπα _ hw] at hπ1
   have hα1 : P.α ⟨_, hw⟩ = 1 := Subtype.ext hπ1
   have hmem : (⟨_, hw⟩ : ↥K₁) ∈ CFSG.pCore 2 ↥K₁ := by rw [← P.hαk]; exact hα1
-  have hQ : a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 K₁ := (AppC.mem_pCore_iff_mem_blockQ _).mp hmem
+  have hQ : a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 K₁ := (ModA5.mem_pCore_iff_mem_blockQ' _).mp hmem
   have := (pCoreOf 2 K₁).inv_mem hQ
   simpa [mul_assoc] using this
 

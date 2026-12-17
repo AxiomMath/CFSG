@@ -16,16 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.MinDegLow
 open CFSG.Timmesfeld Matrix
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo (dMinDeg)
 
-theorem nontrivial_of_isQuasisimple {X : Type*} [Group X] (hX : CFSG.Open.IsQuasisimple X) :
-    Nontrivial X :=
-  haveI := hX.2.toNontrivial
-  (QuotientGroup.mk_surjective (s := Subgroup.center X)).nontrivial
-
-theorem center_quotient_center_eq_bot {X : Type*} [Group X] (hX : CFSG.Open.IsQuasisimple X) :
-    Subgroup.center (X ⧸ Subgroup.center X) = ⊥ :=
-  CFSG.LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple
-    (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hX)
-
 theorem ker_le_center_of_isQuasisimple {X H : Type*} [Group X] [Group H]
     (hX : CFSG.Open.IsQuasisimple X) (f : X →* H) (hf : f ≠ 1) : f.ker ≤ Subgroup.center X :=
   CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple

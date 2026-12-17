@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedCtx
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedAbs
 public import CFSG.GH74.GLS.Stage1.Main.BrModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -197,14 +199,14 @@ theorem FusedCtx.pull_isComponent (hSp : IsPGroup 2 ↥(barOf z S)) {K : Subgrou
   have hKL : C.pull K ≤ layer (CentralizerBar z) := by
     rw [C.layer_eq_pull hSp]; exact C.pull_mono hKE
   rw [C.pull_eq_map] at hKL ⊢
-  exact isComponent_map_subtype_of_le_normal hLn hLY (isComponent_map_of_isComponent C.Ψ.symm hK) hKL
+  exact isComponent_map_subtype_of_le_normal hLn hLY (LocalCores.isComponent_map_mulEquiv C.Ψ.symm hK) hKL
 
 include C in
 theorem FusedCtx.centralizer_layer_le (hcen : Cen2 G z S) :
     ∀ γ : CentralizerBar z, (∀ l ∈ layer (CentralizerBar z), l * γ = γ * l) →
       γ ∈ layer (CentralizerBar z) := by
   have hSp : IsPGroup 2 ↥(barOf z S) := (isSylowOf_barOf hcen.sylow).isPGroup
-  have hO : pPrimeCore 2 (CentralizerBar z) = ⊥ := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _
+  have hO : pPrimeCore 2 (CentralizerBar z) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore _
   have hLn : (layer (CentralizerBar z)).Normal := by
     have := CFSG.LocalCores.layer_characteristic (G := CentralizerBar z)
     infer_instance
@@ -242,7 +244,7 @@ theorem FusedCtx.centralizer_layer_le (hcen : Cen2 G z S) :
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
       exact congrArg Subtype.val h3.symm
     have hmem := C.pkg.data.syl.cs _ hwS hwc
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz₁sq hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz₁sq hmem with h | h
     · left
       have : w = 1 := Subtype.ext h
       have h1 : (⟨x, hxΓ⟩ : ↥(Stage1.Thm3.Sec8.layerSBar z S)) = 1 :=

@@ -29,14 +29,12 @@ import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -62,7 +60,6 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.Quasithin.Background.D14Normal
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.F1Amalgam
 import CFSG.Quasithin.Background.F2Equiv
@@ -72,6 +69,14 @@ import CFSG.Quasithin.EmptyFaithful.Skeleton
 import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -81,18 +86,8 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem sq_eq_inv {a : G} (h : a ^ 3 = 1) : a ^ 2 = a⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact h)
-
 noncomputable def cX (X : Subgroup G) (g : G) : ℕ :=
   Nat.card (X ⊓ centralizer ({g} : Set G) : Subgroup G)
-
-omit [Finite G] in
-theorem centralizer_inv_eq (a : G) : centralizer ({a⁻¹} : Set G) = centralizer ({a} : Set G) := by
-  ext z
-  simp only [mem_centralizer_singleton_iff]
-  exact (Commute.inv_right_iff (a := z) (b := a))
 
 omit [Finite G] in
 theorem cX_sq (X : Subgroup G) {a : G} (h : a ^ 3 = 1) : cX X (a ^ 2) = cX X a := by
@@ -140,8 +135,8 @@ omit [Finite G] in
 theorem pair_bijective {a b : G} (hab : a * b = b * a) (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
     (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hind : zpowers a ⊓ zpowers b = ⊥) :
     Function.Bijective (fun p : Fin 3 × Fin 3 =>
-      (⟨a ^ (p.1 : ℕ) * b ^ (p.2 : ℕ), mul_mem (pow_mem (mem_sup_left (mem_zpowers a)) _)
-        (pow_mem (mem_sup_right (mem_zpowers b)) _)⟩ : ↥(zpowers a ⊔ zpowers b))) := by
+      (⟨a ^ (p.1 : ℕ) * b ^ (p.2 : ℕ), mul_mem (pow_mem (Subgroup.mem_sup_left (mem_zpowers a)) _)
+        (pow_mem (Subgroup.mem_sup_right (mem_zpowers b)) _)⟩ : ↥(zpowers a ⊔ zpowers b))) := by
   have hao : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   have hbo : orderOf b = 3 := orderOf_eq_prime hb3 hb1
   have hc : Commute a b := hab
@@ -392,12 +387,12 @@ theorem monomial_conj {e₁ e₂ e₃ y : H} (c23 : Commute e₂ e₃)
     exact mem_bot.mp hmem
   have h2' : y * e₂ * y⁻¹ ∈ zpowers e₂ ∨ y * e₂ * y⁻¹ ∈ zpowers e₃ := by
     rcases h2 with h | h | h
-    · exact absurd (hnot e₂ (mem_sup_left (mem_zpowers e₂)) h) he₂1
+    · exact absurd (hnot e₂ (Subgroup.mem_sup_left (mem_zpowers e₂)) h) he₂1
     · exact Or.inl h
     · exact Or.inr h
   have h3' : y * e₃ * y⁻¹ ∈ zpowers e₂ ∨ y * e₃ * y⁻¹ ∈ zpowers e₃ := by
     rcases h3 with h | h | h
-    · exact absurd (hnot e₃ (mem_sup_right (mem_zpowers e₃)) h) he₃1
+    · exact absurd (hnot e₃ (Subgroup.mem_sup_right (mem_zpowers e₃)) h) he₃1
     · exact Or.inl h
     · exact Or.inr h
   have huv : (y * e₂ * y⁻¹) * (y * e₃ * y⁻¹) = e₂ * e₃ := by
@@ -509,14 +504,14 @@ theorem bn_card_four {M O U₂ Y : Subgroup G} (hOM : O ≤ M) (hMO : M ≤ norm
   have hT₂M : T₂ ≤ M := hT₂B.trans hB₂M
   have hT₂N : T₂ ≤ normalizer (O : Set G) := hT₂B.trans hB₂O
   have hT₂S : T₂ ≤ normalizer ((Y ⊓ O : Subgroup G) : Set G) := by
-    have := e9_le_normalizer_inf (A := T₂) (C := O) Subgroup.le_normalizer hT₂N
+    have := le_normalizer_inf' (A := T₂) (B := O) Subgroup.le_normalizer hT₂N
     rwa [hT₂O] at this
   have hYS : Y ≤ normalizer ((Y ⊓ O : Subgroup G) : Set G) :=
-    e9_le_normalizer_inf Subgroup.le_normalizer hYO'
-  have hU₂O' : U₂ ⊓ O = ⊥ := e9_inf_eq_bot hU₂3 hO3
-  have hcard1 := e9_card_sup_mul_card_inf hU₂O
+    le_normalizer_inf' Subgroup.le_normalizer hYO'
+  have hU₂O' : U₂ ⊓ O = ⊥ := inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hU₂3 hO3
+  have hcard1 := nfCard_sup_mul_card_inf hU₂O
   rw [hU₂O', Subgroup.card_bot, hU₂card, mul_one] at hcard1
-  have hcard2 := e9_card_sup_mul_card_inf hT₂N
+  have hcard2 := nfCard_sup_mul_card_inf hT₂N
   rw [hT₂sup, hT₂O, hcard1] at hcard2
   have hOpos : 0 < Nat.card O := Nat.card_pos
   have hT₃ : Nat.card T₂ = 3 * Nat.card (Y ⊓ O : Subgroup G) := by
@@ -544,7 +539,7 @@ theorem bn_card_four {M O U₂ Y : Subgroup G} (hOM : O ≤ M) (hMO : M ≤ norm
   obtain ⟨hWsyl, hWcard, hWq⟩ := l43_wStructure hY2 inf_le_left hST₂ hT₂S hYS hYT₂ hT₃ hnt₂
   have hWM : T₂ ⊔ Y ≤ M := sup_le hT₂M hYM
   have hO₂W : pCoreOf 2 M ≤ T₂ ⊔ Y := hO₂Y.trans (inf_le_left.trans le_sup_right)
-  have hFW : CharTwo (T₂ ⊔ Y) := charTwo_of_core_le hF hO₂W hWM
+  have hFW : CharTwo (T₂ ⊔ Y) := CGT.PushingUpLit.BHS.two_two_core hF hO₂W hWM
   have hO₂' : pCoreOf 2 M ≤ pCoreOf 2 (T₂ ⊔ Y) :=
     CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (pCoreOf 2 M) (T₂ ⊔ Y) hO₂W
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hO₂W).mpr
@@ -564,7 +559,7 @@ theorem bn_card_four {M O U₂ Y : Subgroup G} (hOM : O ≤ M) (hMO : M ≤ norm
     intro h1
     rw [h1, orderOf_one] at huG
     omega
-  have huW : (u : G) ∈ T₂ ⊔ Y := mem_sup_left u.2
+  have huW : (u : G) ∈ T₂ ⊔ Y := Subgroup.mem_sup_left u.2
   have h4 := GL83.baumann_niles_s3 hWsyl hFW hWq hnc huW hu3 hu1
   have hX := l43_card_commutator_omegaOneCenter hWM huW hu3 hu1 hF hO₂' h4
   have hXN : M ≤ normalizer ((omegaOneCenterOf (pCoreOf 2 M) : Subgroup G) : Set G) :=
@@ -581,33 +576,6 @@ end BN
 section Basics
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_zpowers {e : G} (he : e ^ 3 = 1) : IsElemAbelian 3 (zpowers e) := by
-  refine ⟨IsMulCommutative.of_setLike_mul_comm fun a ha b hb => ?_, fun a ha => ?_⟩
-  · obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
-    exact ((Commute.refl e).zpow_zpow i j).eq
-  · obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, he, one_zpow]
-
-theorem isElemAbelian_sup {A B : Subgroup G} (hA : IsElemAbelian 3 A) (hB : IsElemAbelian 3 B)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsElemAbelian 3 (A ⊔ B) := by
-  have hdec : ∀ g ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, g = a * b := fun g hg => u3l42_decomp hAB hg
-  refine ⟨IsMulCommutative.of_setLike_mul_comm fun u hu v hv => ?_, fun g hg => ?_⟩
-  · obtain ⟨a, ha, b, hb, rfl⟩ := hdec u hu
-    obtain ⟨a', ha', b', hb', rfl⟩ := hdec v hv
-    have hAc := hA.1
-    have hBc := hB.1
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-      _ = (a * a') * (b * b') := by group
-      _ = (a' * a) * (b' * b) := by
-        rw [setLike_mul_comm ha ha', setLike_mul_comm hb hb']
-      _ = a' * (a * b') * b := by group
-      _ = a' * (b' * a) * b := by rw [hAB a ha b' hb']
-      _ = a' * b' * (a * b) := by group
-  · obtain ⟨a, ha, b, hb, rfl⟩ := hdec g hg
-    rw [(show Commute a b from hAB a ha b hb).mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
 
 end Basics
 
@@ -681,11 +649,11 @@ theorem T_comm_gen : ∀ a ∈ zpowers e₂, ∀ b ∈ zpowers e₃, a * b = b *
 
 omit [Finite G] in
 theorem T_el : IsElemAbelian 3 (zpowers e₂ ⊔ zpowers e₃) :=
-  isElemAbelian_sup (isElemAbelian_zpowers h.e₂_pow) (isElemAbelian_zpowers h.e₃_pow) h.T_comm_gen
+  DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers h.e₂_pow) (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers h.e₃_pow) h.T_comm_gen
 
 omit [Finite G] in
 theorem Q_el : IsElemAbelian 3 (Qf x e₂ e₃) :=
-  isElemAbelian_sup (isElemAbelian_zpowers h.x_pow) h.T_el h.x_T
+  DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers h.x_pow) h.T_el h.x_T
 
 omit [Finite G] in
 theorem Q_comm : ∀ a ∈ Qf x e₂ e₃, ∀ b ∈ Qf x e₂ e₃, a * b = b * a := fun a ha b hb => by
@@ -735,7 +703,7 @@ theorem Q_le_M : Qf x e₂ e₃ ≤ M :=
 
 theorem Q_le_N : Qf x e₂ e₃ ≤ normalizer (O : Set G) := h.Q_le_M.trans h.O_norm
 
-theorem Q_inf_O : Qf x e₂ e₃ ⊓ O = ⊥ := e9_inf_eq_bot h.Q_exp h.O_cop
+theorem Q_inf_O : Qf x e₂ e₃ ⊓ O = ⊥ := inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card h.Q_exp h.O_cop
 
 end A6VIFrame
 
@@ -745,33 +713,11 @@ section Lines
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem zpowers_eq_of_mem {e z : G} (he3 : e ^ 3 = 1) (he1 : e ≠ 1) (hz : z ∈ zpowers e)
-    (hz1 : z ≠ 1) : zpowers z = zpowers e := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hz
-  have hz3 : (e ^ m) ^ 3 = 1 := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, he3, one_zpow]
-  have hzo : orderOf (e ^ m) = 3 := orderOf_eq_prime hz3 hz1
-  have heo : orderOf e = 3 := orderOf_eq_prime he3 he1
-  refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hz) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hzo, heo]
-
 end Lines
 
 section CentAux
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_centralizer_aux {X : Subgroup G} {m z : G} (hm : m ∈ normalizer (X : Set G))
-    (hz : z ∈ centralizer (X : Set G)) : m * z * m⁻¹ ∈ centralizer (X : Set G) := by
-  rw [mem_centralizer_iff]
-  intro g hg
-  have hg' : m⁻¹ * g * m ∈ X := by
-    have := (mem_normalizer_iff.mp (inv_mem hm) g).mp hg
-    simpa using this
-  have := mem_centralizer_iff.mp hz _ hg'
-  calc g * (m * z * m⁻¹) = m * ((m⁻¹ * g * m) * z) * m⁻¹ := by group
-    _ = m * (z * (m⁻¹ * g * m)) * m⁻¹ := by rw [this]
-    _ = m * z * m⁻¹ * g := by group
 
 end CentAux
 
@@ -794,7 +740,7 @@ theorem conj_mem_lines {y q g : G} (_hy : y ∈ M)
       (q' ∈ zpowers x ∨ q' ∈ zpowers e₂ ∨ q' ∈ zpowers e₃) := by
   have hQM := h.Q_le_M
   have hw : y * q * y⁻¹ ∈ Qf x e₂ e₃ ⊔ O :=
-    (mem_normalizer_iff.mp hyN q).mp (mem_sup_left hqQ)
+    (mem_normalizer_iff.mp hyN q).mp (Subgroup.mem_sup_left hqQ)
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Qf x e₂ e₃) O h.Q_le_N
   have hw' : y * q * y⁻¹ ∈ ((Qf x e₂ e₃ : Subgroup G) : Set G) * (O : Set G) := by
     rw [← hset]; exact hw
@@ -845,7 +791,7 @@ theorem conj_mem_lines {y q g : G} (_hy : y ∈ M)
     rw [this, h1]; group
   have key : ∀ e : G, e ^ 3 = 1 → e ≠ 1 → k⁻¹ * (y * q * y⁻¹) * k ∈ zpowers e →
       q' ∈ zpowers e := fun e he3 he1 hze => by
-    have h' := zpowers_eq_of_mem he3 he1 hze hz1
+    have h' := uc611_zpowers_eq_of_mem he3 he1 hze hz1
     have : zpowers q' = zpowers e := hkw.symm.trans h'
     rw [← this]; exact mem_zpowers q'
   rcases hlin with hl | hl | hl
@@ -896,9 +842,9 @@ theorem dichotomy_bar {y : G} (hy : y ∈ M)
   have hxM := h.x_mem
   have h2M := h.e₂_mem
   have h3M := h.e₃_mem
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have h23M : e₂ * e₃ ∈ M := M.mul_mem h2M h3M
   have hyM' : ∀ g ∈ M, y * g * y⁻¹ ∈ M := fun g hg => M.mul_mem (M.mul_mem hy hg) (M.inv_mem hy)
   have c23 : Commute (bar M O e₂) (bar M O e₃) := by
@@ -936,7 +882,7 @@ theorem dichotomy_bar {y : G} (hy : y ∈ M)
     have heq : e₂ ^ i * e₃ ^ j = x ^ m := h.bar_inj
       (mul_mem (zpow_mem h2Q i) (zpow_mem h3Q j)) (zpow_mem hxQ m) (hz'.symm.trans hm.symm)
     have hmem : x ^ m ∈ (zpowers e₂ ⊔ zpowers e₃) ⊓ zpowers x :=
-      ⟨heq ▸ mul_mem (mem_sup_left (zpow_mem_zpowers e₂ i)) (mem_sup_right (zpow_mem_zpowers e₃ j)),
+      ⟨heq ▸ mul_mem (Subgroup.mem_sup_left (zpow_mem_zpowers e₂ i)) (Subgroup.mem_sup_right (zpow_mem_zpowers e₃ j)),
         zpow_mem_zpowers x m⟩
     rw [h.ind_x] at hmem
     rw [← hm, mem_bot.mp hmem, bar_one]
@@ -1016,9 +962,9 @@ theorem false_of_central {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
 theorem false_of_four {X : Subgroup G} (hXel : IsElemAbelian 2 X)
     (hXN : M ≤ normalizer (X : Set G))
     (h4 : Nat.card (⁅X, zpowers (e₂ * e₃⁻¹)⁆ : Subgroup G) = 4) : False := by
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have hQM := h.Q_le_M
   set a : G := e₂ * e₃⁻¹ with ha
   set b : G := e₃ * x⁻¹ with hb
@@ -1056,7 +1002,7 @@ theorem false_of_four {X : Subgroup G} (hXel : IsElemAbelian 2 X)
     have h2 : e₃ = x := by
       have : e₃ * x⁻¹ = 1 := h1
       exact mul_inv_eq_one.mp this
-    exact h.x_nmem_T (h2 ▸ mem_sup_right (mem_zpowers e₃))
+    exact h.x_nmem_T (h2 ▸ Subgroup.mem_sup_right (mem_zpowers e₃))
   have hcab : a * b = b * a := h.Q_comm a haQ b hbQ
   have hind : zpowers a ⊓ zpowers b = ⊥ := by
     rw [eq_bot_iff]
@@ -1076,7 +1022,7 @@ theorem false_of_four {X : Subgroup G} (hXel : IsElemAbelian 2 X)
     obtain ⟨-, hnf2, -⟩ := a6vi_normal_form_eq h.ind_x h.ind_23 hnf
     have hd2 := a6vi_zpow_eq_of_three (orderOf_eq_prime h.e₂_pow h.e₂_ne) hnf2
     have hd3 : e₃ ^ (-i) = e₃ ^ (0 : ℤ) :=
-      a6vi_zpow_eq_of_dvd h.e₃_pow (by simpa using (show (3 : ℤ) ∣ -i by simpa using hd2.neg_right))
+      zpow_eq_of_dvd h.e₃_pow (by simpa using (show (3 : ℤ) ∣ -i by simpa using hd2.neg_right))
     rw [e1, hnf2, hd3]
     simp
   have hXaN : a ∈ normalizer (X : Set G) := hXN (hQM haQ)
@@ -1104,10 +1050,10 @@ theorem false_of_four {X : Subgroup G} (hXel : IsElemAbelian 2 X)
     rw [this, h.ρ_e₂, h.ρ_e₃, h.ρ_x]
   have hd1Z : e₃ ^ s * e₂ ^ (-s) * x ∈ Z := by
     rw [← hρd]
-    exact conj_mem_centralizer_aux hρN hd0Z
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hρN hd0Z
   have hquot : (e₂ * e₃ * x) * (e₃ ^ s * e₂ ^ (-s) * x)⁻¹ ∈ Z := Z.mul_mem hd0Z (Z.inv_mem hd1Z)
   have hconjZ : ∀ z ∈ Z, t * z * t⁻¹ ∈ Z := fun z hz =>
-    conj_mem_centralizer_aux (hXN h.t_mem) hz
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXN h.t_mem) hz
   have hcube : ∀ e : G, e ^ 3 = 1 → e * e ∈ Z → e ∈ Z := by
     intro e he hee
     have : e = (e * e) * (e * e) := by
@@ -1151,8 +1097,8 @@ theorem false_of_four {X : Subgroup G} (hXel : IsElemAbelian 2 X)
 theorem e₂_e₃_mem_sup :
     e₂ ∈ zpowers (e₂ * e₃) ⊔ zpowers (e₂ * e₃⁻¹) ∧
       e₃ ∈ zpowers (e₂ * e₃) ⊔ zpowers (e₂ * e₃⁻¹) := by
-  have hA : e₂ * e₃ ∈ zpowers (e₂ * e₃) ⊔ zpowers (e₂ * e₃⁻¹) := mem_sup_left (mem_zpowers _)
-  have hB : e₂ * e₃⁻¹ ∈ zpowers (e₂ * e₃) ⊔ zpowers (e₂ * e₃⁻¹) := mem_sup_right (mem_zpowers _)
+  have hA : e₂ * e₃ ∈ zpowers (e₂ * e₃) ⊔ zpowers (e₂ * e₃⁻¹) := Subgroup.mem_sup_left (mem_zpowers _)
+  have hB : e₂ * e₃⁻¹ ∈ zpowers (e₂ * e₃) ⊔ zpowers (e₂ * e₃⁻¹) := Subgroup.mem_sup_right (mem_zpowers _)
   have hc : e₃ * e₂ = e₂ * e₃ := h.comm_23.symm
   have h22 : e₂ * e₂ = (e₂ * e₃) * (e₂ * e₃⁻¹) := by
     calc e₂ * e₂ = e₂ * (e₃ * e₂) * e₃⁻¹ := by rw [hc]; group
@@ -1185,9 +1131,9 @@ theorem false_of_small {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
   have : (O.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.O_le).mpr h.O_norm
   have hp2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have hwQ : e₂ * e₃ ∈ Qf x e₂ e₃ := mul_mem h2Q h3Q
   have hxM := h.x_mem
   have h2M := h.e₂_mem
@@ -1227,8 +1173,8 @@ theorem false_of_small {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
         simpa using this
       exact Y.mul_mem h1 (Y.inv_mem hy)
     · have hyu : y * u * y⁻¹ ∈ Qf x e₂ e₃ ⊔ O :=
-        (mem_normalizer_iff.mp (hYB hy) u).mp (mem_sup_left hu)
-      exact Subgroup.mul_mem _ (mem_sup_left ((Qf x e₂ e₃).inv_mem hu)) hyu
+        (mem_normalizer_iff.mp (hYB hy) u).mp (Subgroup.mem_sup_left hu)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ((Qf x e₂ e₃).inv_mem hu)) hyu
   have hdich := fun y (hy : y ∈ Y) => h.dichotomy_bar (hYM hy) (hYB hy) (hyU x hxQ hxY y hy)
     (hyU _ hwQ hwY y hy)
   by_cases hsw : ∃ y₁ ∈ Y, bar M O y₁ * bar M O e₂ * (bar M O y₁)⁻¹ = bar M O e₃ ∧
@@ -1287,7 +1233,7 @@ theorem false_of_small {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
     set U₂ : Subgroup G := zpowers u₂ with hU₂
     have hU₂card : Nat.card U₂ = 3 := by
       rw [hU₂, Nat.card_zpowers, orderOf_eq_prime hu₂3 hu₂1]
-    have hU₂3' : ∀ k ∈ U₂, k ^ 3 = 1 := (isElemAbelian_zpowers hu₂3).2
+    have hU₂3' : ∀ k ∈ U₂, k ^ 3 = 1 := (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hu₂3).2
     have hU₂M' : U₂ ≤ M := zpowers_le.mpr hu₂M
     have hbu₂ : bar M O u₂ = bar M O e₂ * (bar M O e₃)⁻¹ := by
       rw [hu₂, bar_mul h2M (M.inv_mem h3M), bar_inv h3M]
@@ -1326,7 +1272,7 @@ theorem false_of_small {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
       show y * (u₂ ^ k * o) * y⁻¹ ∈ U₂ ⊔ O
       rw [e]
       exact Subgroup.mul_mem _ (zpow_mem (hkey y hy) k)
-        (mem_sup_right ((mem_normalizer_iff.mp (hYO' hy) o).mp ho))
+        (Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hYO' hy) o).mp ho))
     have hYU₂ : Y ≤ normalizer ((U₂ ⊔ O : Subgroup G) : Set G) := by
       intro y hy
       rw [mem_normalizer_iff]
@@ -1336,7 +1282,7 @@ theorem false_of_small {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
       have e : y⁻¹ * (y * b * y⁻¹) * y⁻¹⁻¹ = b := by group
       rwa [e] at this
     have hnt : ∃ y ∈ Y, ∃ b ∈ U₂ ⊔ O, y * b * y⁻¹ * b⁻¹ ∉ O := by
-      refine ⟨y₁, hy₁, u₂, mem_sup_left (mem_zpowers u₂), fun hmem => ?_⟩
+      refine ⟨y₁, hy₁, u₂, Subgroup.mem_sup_left (mem_zpowers u₂), fun hmem => ?_⟩
       have hy₁M := hYM hy₁
       have hb₁ : bar M O (y₁ * u₂ * y₁⁻¹) = (bar M O u₂)⁻¹ := by
         rw [bar_conj hy₁M hu₂M, hbu₂]
@@ -1358,9 +1304,9 @@ theorem false_of_small {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
     have hrankU : ∀ C : Subgroup G, C ≤ Y → C ≠ ⊥ → (C.subgroupOf Y).Characteristic →
         ¬ U₂ ≤ (normalizer (C : Set G) ⊓ M) ⊔ O := by
       intro C hCY hC1 hCch hU
-      have hxC : x ∈ normalizer (C : Set G) := l43_normalizer_le_of_characteristic hCY hCch hxY
+      have hxC : x ∈ normalizer (C : Set G) := normalizer_le_normalizer_of_characteristic hCY hCch hxY
       have hwC : e₂ * e₃ ∈ normalizer (C : Set G) :=
-        l43_normalizer_le_of_characteristic hCY hCch hwY
+        normalizer_le_normalizer_of_characteristic hCY hCch hwY
       have hNM : zpowers (e₂ * e₃) ≤ (normalizer (C : Set G) ⊓ M) ⊔ O :=
         le_sup_of_le_left (zpowers_le.mpr (mem_inf.mpr ⟨hwC, M.mul_mem h2M h3M⟩))
       have hxNM : zpowers x ≤ (normalizer (C : Set G) ⊓ M) ⊔ O :=
@@ -1382,7 +1328,7 @@ theorem normalizer_le_of_big {Y : Subgroup G} (hY2 : IsPGroup 2 Y)
     (hbig : ∃ Y₀ : Subgroup G, Y₀ ≤ Y ∧ Y₀ ≠ ⊥ ∧ (Y₀.subgroupOf Y).Characteristic ∧
       3 ≤ CFSG.Open.pRank 3 (normalizer (Y₀ : Set G) ⊓ M)) : normalizer (Y : Set G) ≤ M := by
   obtain ⟨Y₀, hle, hne, hch, hr⟩ := hbig
-  exact (l43_normalizer_le_of_characteristic hle hch).trans (h.D1 Y₀ hne (hY2.to_le hle) hr)
+  exact (normalizer_le_normalizer_of_characteristic hle hch).trans (h.D1 Y₀ hne (hY2.to_le hle) hr)
 
 theorem normalizer_le {Y : Subgroup G} (hY2 : IsPGroup 2 Y) (hYM : Y ≤ M)
     (hYO : IsSylowOf 2 (Y ⊓ O) O)
@@ -1554,7 +1500,7 @@ theorem vi_lines {P : Subgroup G} {x : G} {J : Subgroup G}
     intro b hb
     by_contra hb1
     apply hxJ
-    have h1 := zpowers_eq_of_mem hx3 hx1 (zpow_mem_zpowers x b) hb1
+    have h1 := uc611_zpowers_eq_of_mem hx3 hx1 (zpow_mem_zpowers x b) hb1
     have hx' : x ∈ zpowers (x ^ b) := h1.symm ▸ mem_zpowers x
     exact (zpowers_le.mpr hb) hx'
   have hc2x : e₂ * x = x * e₂ := hQcomm e₂ he₂Q x hxQ
@@ -1587,8 +1533,8 @@ theorem vi_lines {P : Subgroup G} {x : G} {J : Subgroup G}
     obtain ⟨hz2, hz3⟩ := Subgroup.mem_inf.mp hz
     by_contra hz1
     have hz1' : z ≠ 1 := fun h1 => hz1 (by rw [h1]; exact one_mem _)
-    have h2 := zpowers_eq_of_mem hx3' he₂1 hz2 hz1'
-    have h3 := zpowers_eq_of_mem hx3'' he₃1 hz3 hz1'
+    have h2 := uc611_zpowers_eq_of_mem hx3' he₂1 hz2 hz1'
+    have h3 := uc611_zpowers_eq_of_mem hx3'' he₃1 hz3 hz1'
     apply he₃nmem
     rw [← h2, h3]
     exact mem_zpowers e₃
@@ -1661,7 +1607,7 @@ theorem vi_lines {P : Subgroup G} {x : G} {J : Subgroup G}
       have h5 : e₃ ^ a = 1 := by rw [← hc, h4]
       have h6 := a6vi_zpow_eq_of_three (orderOf_eq_prime hx3'' he₃1) (h5.trans (zpow_zero e₃).symm)
       have h7 : e₂ ^ a = 1 := by
-        have := a6vi_zpow_eq_of_dvd hx3' (a := a) (b := 0) (by simpa using h6)
+        have := zpow_eq_of_dvd hx3' (i := a) (j := 0) (by simpa using h6)
         rw [this, zpow_zero]
       rw [huv, h7, one_mul]
       exact Or.inr (zpow_mem_zpowers e₃ b)
@@ -1676,7 +1622,7 @@ theorem vi_lines {P : Subgroup G} {x : G} {J : Subgroup G}
       have h4 := hxJ' b h3
       have h5 := a6vi_zpow_eq_of_three (orderOf_eq_prime hx3 hx1) (h4.trans (zpow_zero x).symm)
       have h7 : e₃ ^ b = 1 := by
-        have := a6vi_zpow_eq_of_dvd hx3'' (a := b) (b := 0) (by simpa using h5)
+        have := zpow_eq_of_dvd hx3'' (i := b) (j := 0) (by simpa using h5)
         rw [this, zpow_zero]
       rw [huv, h7, mul_one]
       exact Or.inl (zpow_mem_zpowers e₂ a)
@@ -1771,16 +1717,16 @@ theorem vi_rotation {D J : Subgroup G} {x e₂ e₃ t ρ : G} (he₂D : e₂ ∈
   have hna : ¬ (3 : ℤ) ∣ a := by
     intro hdvd
     have h4 : ρ * e₂ * ρ⁻¹ = 1 := by
-      rw [ha, a6vi_zpow_eq_of_dvd he₃3 (a := a) (b := 0) (by simpa using hdvd), zpow_zero]
+      rw [ha, zpow_eq_of_dvd he₃3 (i := a) (j := 0) (by simpa using hdvd), zpow_zero]
     exact he₂1 (hnot1 e₂ h4)
   have harith := rot_arith hna (by simpa [sub_neg_eq_add] using h3)
   rcases harith with ⟨h5, h6⟩ | ⟨h5, h6⟩
   · refine ⟨1, Or.inl rfl, ?_, ?_⟩
-    · rw [ha]; exact a6vi_zpow_eq_of_dvd he₃3 (by omega)
-    · rw [hb]; exact a6vi_zpow_eq_of_dvd he₂3 (by omega)
+    · rw [ha]; exact zpow_eq_of_dvd he₃3 (by omega)
+    · rw [hb]; exact zpow_eq_of_dvd he₂3 (by omega)
   · refine ⟨-1, Or.inr rfl, ?_, ?_⟩
-    · rw [ha]; exact a6vi_zpow_eq_of_dvd he₃3 (by omega)
-    · rw [hb]; exact a6vi_zpow_eq_of_dvd he₂3 (by omega)
+    · rw [ha]; exact zpow_eq_of_dvd he₃3 (by omega)
+    · rw [hb]; exact zpow_eq_of_dvd he₂3 (by omega)
 
 theorem exists_conj_into_P {P : Sylow 3 G} {O K₁ : Subgroup G}
     (hPO : (P : Subgroup G) ≤ normalizer (O : Set G)) (hK₁W : K₁ ≤ (P : Subgroup G) ⊔ O)
@@ -1819,9 +1765,9 @@ theorem vi_QO_norm {P : Sylow 3 G} {M O D : Subgroup G} {x e₂ e₃ t : G}
   have hf3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hPO : (P : Subgroup G) ≤ normalizer (O : Set G) := hPM.trans hMO
   have htM : t ∈ M := hPM htP
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have hQM : Qf x e₂ e₃ ≤ M := hQP.trans hPM
   have hQcomm : IsMulCommutative (Qf x e₂ e₃) := hQel.1
   have hconj : ∀ m ∈ M, ∀ q ∈ Qf x e₂ e₃, m * q * m⁻¹ ∈ (P : Subgroup G) ⊔ O := by
@@ -1868,8 +1814,8 @@ theorem vi_QO_norm {P : Sylow 3 G} {M O D : Subgroup G} {x e₂ e₃ t : G}
       simpa using this
     have h5 : o⁻¹ * a' * o = a' * (a'⁻¹ * o⁻¹ * a') * o := by group
     rw [hmam, h5]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (mem_sup_left ha'K) (mem_sup_right h4))
-      (mem_sup_right hoO)
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left ha'K) (Subgroup.mem_sup_right h4))
+      (Subgroup.mem_sup_right hoO)
   have hmap : ∀ m ∈ M, ∀ y ∈ Qf x e₂ e₃ ⊔ O, m * y * m⁻¹ ∈ Qf x e₂ e₃ ⊔ O := by
     intro m hm y hy
     have hle : (Qf x e₂ e₃ ⊔ O).map (MulAut.conj m).toMonoidHom ≤ Qf x e₂ e₃ ⊔ O := by
@@ -1878,7 +1824,7 @@ theorem vi_QO_norm {P : Sylow 3 G} {M O D : Subgroup G} {x e₂ e₃ t : G}
       · rintro _ ⟨k, hk, rfl⟩
         exact hstar m hm k hk
       · rintro _ ⟨o', ho', rfl⟩
-        exact mem_sup_right ((mem_normalizer_iff.mp (hMO hm) o').mp ho')
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hMO hm) o').mp ho')
     exact hle ⟨y, hy, rfl⟩
   intro m hm
   rw [mem_normalizer_iff]
@@ -1899,9 +1845,9 @@ theorem vi_plane_inV {P : Sylow 3 G} {x e₂ e₃ : G} {J : Subgroup G} (hT : VI
       g * x * g⁻¹ ∈ zpowers x ∨ g * x * g⁻¹ ∈ zpowers e₂ ∨ g * x * g⁻¹ ∈ zpowers e₃) :
     A6InV 3 P J x (zpowers x ⊔ zpowers (e₂ * e₃)) := by
   have hf3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have hQfQ : Qf x e₂ e₃ ≤ (P : Subgroup G) ⊓ centralizer ({x} : Set G) := by
     have hDQ : (P : Subgroup G) ⊓ J ≤ (P : Subgroup G) ⊓ centralizer ({x} : Set G) :=
       le_inf inf_le_left (inf_le_right.trans hJC)
@@ -1929,8 +1875,8 @@ theorem vi_plane_inV {P : Sylow 3 G} {x e₂ e₃ : G} {J : Subgroup G} (hT : VI
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
     exact ((show Commute x w from hT.Q_comm x hxQ w hwQ).zpow_zpow i j).eq
   have hUQ : zpowers x ⊔ zpowers w ≤ Qf x e₂ e₃ := sup_le (zpowers_le.mpr hxQ) (zpowers_le.mpr hwQ)
-  refine ⟨hUQ.trans hQfQ, isElemAbelian_sup (isElemAbelian_zpowers hT.x_pow)
-    (isElemAbelian_zpowers hw3) hxw, ?_, mem_sup_left (mem_zpowers x), ?_⟩
+  refine ⟨hUQ.trans hQfQ, QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hT.x_pow)
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hw3) hxw, ?_, Subgroup.mem_sup_left (mem_zpowers x), ?_⟩
   · have hcx : Nat.card (zpowers x) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hT.x_pow hT.x_ne]
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers x) hw3 hwnx
@@ -1938,7 +1884,7 @@ theorem vi_plane_inV {P : Sylow 3 G} {x e₂ e₃ : G} {J : Subgroup G} (hT : VI
     norm_num
   · intro g hg
     have hwJ : w ∈ J := J.mul_mem (he₂D.2) (he₃D.2)
-    have hwU : w ∈ zpowers x ⊔ zpowers w := mem_sup_right (mem_zpowers w)
+    have hwU : w ∈ zpowers x ⊔ zpowers w := Subgroup.mem_sup_right (mem_zpowers w)
     have hwmem : w ∈ (zpowers x).map (MulAut.conj g).toMonoidHom := by
       rw [hg]; exact ⟨hwU, hwJ⟩
     rw [MonoidHom.map_zpowers] at hwmem
@@ -1956,7 +1902,7 @@ theorem vi_plane_inV {P : Sylow 3 G} {x e₂ e₃ : G} {J : Subgroup G} (hT : VI
     have hwcyc : w ∈ zpowers (g * x * g⁻¹) := by simpa using hwmem
     have key : ∀ e : G, e ^ 3 = 1 → e ≠ 1 → g * x * g⁻¹ ∈ zpowers e → w ∈ zpowers e := by
       intro e he3 he1 hze
-      have h1 := zpowers_eq_of_mem he3 he1 hze hgx1
+      have h1 := uc611_zpowers_eq_of_mem he3 he1 hze hgx1
       rw [← h1]; exact hwcyc
     rcases hlin with hl | hl | hl
     · exact hwnx (key x hT.x_pow hT.x_ne hl)
@@ -2020,7 +1966,7 @@ theorem a6vi_frame (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
     intro b hb
     by_contra hb1
     apply hxJ
-    have h1 := zpowers_eq_of_mem hx3 hx1 (zpow_mem_zpowers x b) hb1
+    have h1 := uc611_zpowers_eq_of_mem hx3 hx1 (zpow_mem_zpowers x b) hb1
     have hx' : x ∈ zpowers (x ^ b) := h1.symm ▸ mem_zpowers x
     exact (zpowers_le.mpr hb) hx'
   have hT : VITriple x e₂ e₃ :=
@@ -2114,8 +2060,8 @@ theorem gl83P3A6_of_case2 {G : Type} [Group G] [Finite G] (hS : Setting G) (hD1 
   · exact hframe.normalizer_le_of_big hY2 hbig
   · push Not at hbig
     by_cases hYN : Y ≤ normalizer ((Qf x e₂ e₃ ⊔ GLBPrimeCore 3 M : Subgroup G) : Set G)
-    · exact (hframe.false_of_small hY2 hYM hYO hYN (hUY (mem_sup_left (mem_zpowers x)))
-        (hUY (mem_sup_right (mem_zpowers _))) hbig).elim
+    · exact (hframe.false_of_small hY2 hYM hYO hYN (hUY (Subgroup.mem_sup_left (mem_zpowers x)))
+        (hUY (Subgroup.mem_sup_right (mem_zpowers _))) hbig).elim
     · have hC1 : ¬ ∀ m ∈ M, ∀ q ∈ (P : Subgroup G) ⊓ J,
           m * q * m⁻¹ ∈ (P : Subgroup G) ⊔ GLBPrimeCore 3 M :=
         fun hC1 => hYN (hYM.trans (hQO hC1))

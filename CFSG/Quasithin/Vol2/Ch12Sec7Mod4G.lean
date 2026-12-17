@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod4F
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
+import CFSG.Shared.Mathlib.Data.LawfulXor.Basic_2
 
 public section
 
@@ -118,7 +119,7 @@ theorem map_subG_ptOf {C : Coding ↥V} (hC : IdentL C (autOn L V))
     intro a ha
     simp only [ptOf, List.mem_cons, List.not_mem_nil, or_false] at ha ⊢
     rcases ha with rfl | rfl | rfl | rfl
-    · exact Or.inl (B6.app_zero B)
+    · exact Or.inl (KS.C7214.app_zero B)
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr (Or.inl (hlin c hc)))
     · exact Or.inr (Or.inr (Or.inr (by rw [hlin _ (wV_lt c hc), hlin c hc])))
@@ -151,14 +152,14 @@ theorem map_subG_ptOf {C : Coding ↥V} (hC : IdentL C (autOn L V))
     have : ∃ a ∈ ptOf c, C.cd ⟨g, hgV⟩ = B.app a := by
       simp only [ptOf, List.mem_cons, List.not_mem_nil, or_false] at hgc ⊢
       rcases hgc with e | e | e | e
-      · exact ⟨0, Or.inl rfl, by rw [e, B6.app_zero]⟩
+      · exact ⟨0, Or.inl rfl, by rw [e, KS.C7214.app_zero]⟩
       · exact ⟨c, Or.inr (Or.inl rfl), e⟩
       · exact ⟨wV c, Or.inr (Or.inr (Or.inl rfl)), by rw [e, hlin c hc]⟩
       · exact ⟨wV (wV c), Or.inr (Or.inr (Or.inr rfl)), by
           rw [e, hlin _ (wV_lt c hc), hlin c hc]⟩
     obtain ⟨a, ha, hga⟩ := this
     show C.cd ⟨x⁻¹ * g * x, hm'⟩ ∈ ptOf c
-    rw [ew, hga, ← B6.app_comp, hBinv, B6.id_app a (ptOf_lt_all c hc a ha)]
+    rw [ew, hga, ← B6.app_comp, hBinv, KS.S1277Q.id_app a (ptOf_lt_all c hc a ha)]
     exact ha
 
 omit [Finite G] in
@@ -172,14 +173,14 @@ theorem exists_L_map_to {C : Coding ↥V}
   have e : conjAct V ⟨x⁻¹, Subgroup.inv_mem _ hx⟩ = (conjAct V ⟨x, hx⟩)⁻¹ := by
     rw [← map_inv]
     rfl
-  rw [e, ← hgd, ← B6.app_comp, ← C.cB_mul, inv_mul_cancel, C.cB_one, B6.id_app d hd]
+  rw [e, ← hgd, ← B6.app_comp, ← C.cB_mul, inv_mul_cancel, C.cB_one, KS.S1277Q.id_app d hd]
 
 omit [Finite G] in
 theorem conjAct_mul_code {C : Coding ↥V} {x y : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
     (hy : y ∈ Subgroup.normalizer (V : Set G)) (c : ℕ) :
     (C.cB (conjAct V ⟨x * y, Subgroup.mul_mem _ hx hy⟩)).app c =
       (C.cB (conjAct V ⟨x, hx⟩)).app ((C.cB (conjAct V ⟨y, hy⟩)).app c) := by
-  rw [conjAct_mul', C.cB_mul, B6.app_comp]
+  rw [N1246.conjAct_mul_mem, C.cB_mul, B6.app_comp]
 
 theorem isFPoint_ptOf
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : IdentL C (autOn L V))
@@ -235,7 +236,7 @@ theorem ncard_Vt_conj
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
     · rintro ⟨-, hW2, l, hl, rfl⟩
-      have hlN := L_le_normalizer h hl
+      have hlN := L5.le_normalizer_V h hl
       rw [hVt, map_subG_ptOf hC.1 hlN hl hctl] at hW2 ⊢
       have hLM : autOn L V ≤ h.hyp.MVbar := A4.autOn_mono (L_le_MV h)
       have hd : (C.cB (conjAct V ⟨l, hlN⟩)).app (C.cd ⟨t, ht⟩) ∈ oVecL :=
@@ -299,14 +300,14 @@ theorem ncard_V1_conj
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
     · rintro ⟨-, hW2, l, hl, rfl⟩
-      have hlN := L_le_normalizer h hl
+      have hlN := L5.le_normalizer_V h hl
       rw [hV1, map_subG_ptOf hC.1 hlN hl (by norm_num)] at hW2 ⊢
       set B := C.cB (conjAct V ⟨l, hlN⟩) with hBd
       have hdl := mem_l2c_of_le_V2 h hC (B6.app_lt (C.cB_valid _) _) hW2
       have hd0 : B.app 5 ≠ 0 := by
         intro h0
         have := C.cB_app_injective (conjAct V ⟨l, hlN⟩) (by norm_num : 5 < 64)
-          (by norm_num : 0 < 64) (by rw [h0, B6.app_zero])
+          (by norm_num : 0 < 64) (by rw [h0, KS.C7214.app_zero])
         exact absurd this (by norm_num)
       have hdo : B.app 5 ∉ oVecL := by
         intro hd
@@ -315,7 +316,7 @@ theorem ncard_V1_conj
           h.hyp.MVbar.inv_mem (hLM (conjAct_mem_autOn hl hlN))
         have h5 := (MVbar_code h hC.1 hi).2.1 _ hd
         rw [← B6.app_comp, ← C.cB_mul, inv_mul_cancel, C.cB_one,
-          B6.id_app 5 (by norm_num)] at h5
+          KS.S1277Q.id_app 5 (by norm_num)] at h5
         exact five_not_oVecL h5
       rcases non_pts_l2c _ (List.mem_range.2 (B6.app_lt (C.cB_valid _) _)) hd0 hdo hdl with
         e | e | e
@@ -328,7 +329,7 @@ theorem ncard_V1_conj
         rw [hV1, map_subG_ptOf hC.1 (Subgroup.one_mem _) L.one_mem (by norm_num)]
         refine subG_congr fun a => ?_
         rw [show conjAct V ⟨1, Subgroup.one_mem _⟩ = 1 from map_one (conjAct V), C.cB_one,
-          B6.id_app 5 (by norm_num)]
+          KS.S1277Q.id_app 5 (by norm_num)]
       · obtain ⟨l, hl, e⟩ := hconj (by norm_num) h90 h9o
         exact ⟨isFPoint_ptOf h1222 h hC.1 (by norm_num) (by norm_num),
           subG_ptOf_le_V2 h hC (by norm_num) hp9, l, hl, e.symm⟩
@@ -353,7 +354,7 @@ theorem lemma12_7_4_of
   refine ⟨lemma12_7_4_part1_of h1222 h, fun t ht h18 => ?_⟩
   obtain ⟨C, hC, h1⟩ := exists_coding_t h1222 h ht h18
   have hVt := Vt_eq h1222 h hC ht h1
-  refine ⟨⟨F4, inferInstance, inferInstance, Nat.card_eq_fintype_card.trans card_F4, ?_, ?_⟩,
+  refine ⟨⟨F4, inferInstance, inferInstance, Nat.card_eq_fintype_card.trans CFSG.Fischer.F4.card, ?_, ?_⟩,
     ?_, ⟨V_eq_commutator h hC ht h1, V_le_Lt h1222 h hC ht h1, Lt_eq_theta h1222 h128 h hC ht h1,
       Lt_quot_equiv h1222 h hC ht h1, Lt_perfect h1222 h hC ht h1⟩,
     ncard_Vt_conj h1222 h ht h18, ncard_V1_conj h1222 h⟩

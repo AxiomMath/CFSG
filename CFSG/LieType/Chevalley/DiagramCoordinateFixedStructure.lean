@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.CoordinateFieldFixedSubgroup
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupRestriction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -253,3 +254,63 @@ theorem diagram_coordinate_common_fixed_structure
     fun g => Subgroup.coe_equivMapOfInjective_apply _ _ _ g⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem entrywise_baseChangeGL_fixSubfieldRestrict
+    {τ : Tag} {K : Type} [Field K] [Finite K]
+    (φ δ : K ≃+* K) (j : ModGL τ (fixSubfield δ)) :
+    Units.map (entrywiseHom φ.toRingHom) (baseChangeGL (fixSubfield δ).subtype j) =
+      baseChangeGL (fixSubfield δ).subtype
+        (Units.map (entrywiseHom (fixSubfieldRestrict φ δ).toRingHom) j) := by
+  change baseChangeGL φ.toRingHom (baseChangeGL (fixSubfield δ).subtype j) =
+    baseChangeGL (fixSubfield δ).subtype (baseChangeGL (fixSubfieldRestrict φ δ).toRingHom j)
+  rw [baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL]
+  rfl
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.HardMathSupport.Seitz.TrialityOdd.Inner
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+public theorem fixSubfieldRestrict_toRingHom_eq_id (σ : K ≃+* K) :
+    (fixSubfieldRestrict σ σ).toRingHom = RingHom.id (fixSubfield σ) :=
+  RingHom.ext fun c => Subtype.ext (by
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, coe_fixSubfieldRestrict]
+    exact c.2)
+
+end CFSG.HardMathSupport.Seitz.TrialityOdd.Inner
+
+namespace CFSG.StandardType.TwE6Tori
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem l10mincl_baseChangeGL_twistHom
+    (t : TwistTag) {k L : Type} [Field k] [Field L]
+    (ι : k →+* L) (θ : k →+* k) (θ' : L →+* L) (h : θ'.comp ι = ι.comp θ)
+    (g : ModGL t.tag k) :
+    baseChangeGL ι (twistHom t k θ g) = twistHom t L θ' (baseChangeGL ι g) :=
+  (twistHom_baseChangeGL (t := t) (ι := ι) (σk := θ) (σ := θ') h.symm g).symm
+
+end CFSG.StandardType.TwE6Tori
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem twistHom_lang_descent (t : TwistTag) {k L : Type} [Field k] [Field L] (ι : k →+* L)
+    (θ : k →+* k) (θ' : L →+* L) (h : θ'.comp ι = ι.comp θ) {g₃ n₃ : ModGL t.tag k}
+    {g0 n0 : ModGL t.tag L} (hg : baseChangeGL ι g₃ = g0) (hn : baseChangeGL ι n₃ = n0)
+    (hLang : twistHom t L θ' g0 = g0 * n0) : twistHom t k θ g₃ = g₃ * n₃ := by
+  apply baseChangeGL_injective ι
+  rw [StandardType.TwE6Tori.l10mincl_baseChangeGL_twistHom t ι θ θ' h, hg, map_mul, hg, hn]
+  exact hLang
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ3

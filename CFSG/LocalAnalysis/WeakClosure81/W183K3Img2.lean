@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.WeakClosure81.W183K3Img2A
 import CFSG.LocalAnalysis.WeakClosure81.Twelve
 import CFSG.LocalAnalysis.WeakClosure81.W183K3Dyn
 import CFSG.CGT.PushingUpLit.BHS7.QuotInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -86,7 +88,7 @@ theorem br3_twoComp (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
   have hHmap : H.map (MulAut.conj t⁻¹).toMonoidHom = H :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer htHinv)
   have hL₂c : IsComponentModN (kerMV V H) H L₂ :=
-    w183K3Img2_isComponentModN_map (MulAut.conj t⁻¹) hKmap hHmap hLc
+    w183_isComponentModN_map_mulEquiv (MulAut.conj t⁻¹) hKmap hHmap hLc
   have hL₂H : L₂ ≤ H := hL₂c.2.2.1
   have hcommG : ∀ a ∈ L, ∀ b ∈ L₂, a * b * a⁻¹ * b⁻¹ ∈ kerMV V H :=
     w183_components_commute hLc hL₂c hne.symm
@@ -510,7 +512,7 @@ theorem br3_twoComp (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
   have hcentreL₁ : quasiCentre L₁ = L₁ ⊓ Z := hquasi₁.2.2
   have hQ₂ : HasQuotShape L₂ (kerMV V H : Set G)
       (fun X _ => IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a) := by
-    refine w183K3Img2_hasQuotShape_of_mulEquiv (K := kerMV V H)
+    refine w183_hasQuotShape_of_mulEquiv (K := kerMV V H)
       (Subgroup.equivMapOfInjective L (MulAut.conj t⁻¹).toMonoidHom
         (MulAut.conj t⁻¹).injective) ?_ hQ
     intro l
@@ -637,7 +639,7 @@ theorem br3_twoComp (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
       · rw [hcentreL₂']; exact inf_le_right
     · intro z hz
       have hzΛ : z ∈ L₁ ⊔ L₂' := hΛle (hZleΛ hz)
-      obtain ⟨a, ha, b, hb, hab⟩ := (w183K3Img2_mem_sup_of_comm hcommL₁L₂').mp hzΛ
+      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_forall_commute hcommL₁L₂').mp hzΛ
       have haQ : a ∈ quasiCentre L₁ := by
         rw [mem_quasiCentre]
         refine ⟨ha, fun x hx => ?_⟩
@@ -731,7 +733,7 @@ theorem br3_twoComp (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T))
     · intro y hy hy₁ hy₂
       have hycentΛ : ∀ l ∈ L₁ ⊔ L₂', y * l = l * y := by
         intro l hl
-        obtain ⟨a, ha, b, hb, rfl⟩ := (w183K3Img2_mem_sup_of_comm hcommL₁L₂').mp hl
+        obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hcommL₁L₂').mp hl
         calc y * (a * b) = (y * a) * b := by group
           _ = (a * y) * b := by rw [hy₁ a ha]
           _ = a * (y * b) := by group

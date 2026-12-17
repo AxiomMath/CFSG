@@ -21,7 +21,7 @@ theorem uc22s21r8100_card_le_of_isSz {X : Type} [Group X] [Finite X] {n p : ℕ}
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨k, hk⟩ := hE.isPGroup.exists_card_eq
   have hk1 : k ≤ 1 :=
-    (UC6S846.le_pRank' hp le_top hE hk).trans (pRank_le_one_of_isL2_or_isSz (Or.inr hX) hp hp2)
+    (GLTheoremA.S11.y10xE_le_pRank hp le_top hE hk).trans (pRank_le_one_of_isL2_or_isSz (Or.inr hX) hp hp2)
   rw [hk]
   calc p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos hk1
     _ = p := pow_one p
@@ -33,7 +33,7 @@ theorem uc22s21r8100_exists_centralizesBar_Sz {K : Subgroup G}
     ∃ C : Subgroup G, C ≤ B ∧ (∀ c ∈ C, CentralizesBar c K) ∧ Nat.card B ≤ p * Nat.card C := by
   let φ : ↥B →* MulAut (Bar2 K) := (UC6S846.rhoL K).comp (Subgroup.inclusion hBN)
   have hinj : Function.Injective (MulAut.conj : Bar2 K →* MulAut (Bar2 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hpow : ∀ b : ↥B, φ b ^ p = 1 := by
     intro b
     rw [← map_pow]

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.GLTheoremB.I2810.AltCent
 import CFSG.LocalAnalysis.GLTheoremB.I2810.AltCentre
 import CFSG.LocalAnalysis.GLTheoremB.I2810.Blocks
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -58,20 +59,8 @@ theorem omega_alt_iso {ι : Type} [Fintype ι] [DecidableEq ι] (Q : (ι → ZMo
     exact ⟨toBar W K k, by rw [hcomp]; exact hk⟩
   have hker : θ'.ker ≤ Subgroup.center ↥(bar W K) :=
     AltBasic.ker_le_center_of_quasisimple hR.quasi θ' hnt'
-  obtain ⟨eΩ⟩ := AltBasic.nonempty_quotCenter_equiv θ' hsurj' hker
+  obtain ⟨eΩ⟩ := cqEquiv_of_cover θ' hsurj' hker
   exact ⟨eA.symm.trans eΩ⟩
-
-theorem alt_omega_plus_degree {n₀ n : ℕ} (hn₀ : 5 ≤ n₀) (hn : 1 ≤ n)
-    (e : ↥(alternatingGroup (Fin n₀)) ≃*
-      (↥(StatedOmega (StatedQuadPlus (n + 1) (ZMod 2))) ⧸
-        Subgroup.center ↥(StatedOmega (StatedQuadPlus (n + 1) (ZMod 2))))) : n = 2 :=
-  AltDegree.plus_degree hn₀ hn e
-
-theorem alt_omega_minus_degree {n₀ n : ℕ} (hn₀ : 5 ≤ n₀) (hn : 1 ≤ n)
-    (e : ↥(alternatingGroup (Fin n₀)) ≃*
-      (↥(StatedOmega (StatedQuadMinus (n + 1) (ZMod 2) 1 1)) ⧸
-        Subgroup.center ↥(StatedOmega (StatedQuadMinus (n + 1) (ZMod 2) 1 1)))) : n = 1 :=
-  AltDegree.minus_degree hn₀ hn e
 
 theorem omegaMinusFour_equiv (n : ℕ) (hn : n = 1) :
     ∃ (θ' : ↥(StatedOmega (StatedQuadMinus (n + 1) (ZMod 2) 1 1)) ≃* ↥(alternatingGroup (Fin 5)))
@@ -166,10 +155,6 @@ theorem threeElt_of_alt_center (h : Setup28 W K S) (hR : Red28 W K S) {a : X}
     (_hna : a ∉ kerAct W K S) (_hS2 : Nat.card ↥(indAut W K S) = 2) (hm : AltModel W K a U₁ U₂)
     (hZ : Subgroup.center ↥(bar W K) = ⊥) : ThreeElt W K S a :=
   AltCent.threeElt_core h hR haS hZ hm
-
-theorem hyp28Two_center (h : Setup28 W K S) (h2 : Hyp28Two W K S) :
-    Subgroup.center ↥(bar W K) = ⊥ :=
-  AltCentre.center_bot_of_hyp28Two h h2
 
 omit [Finite X] in
 theorem alt_final (h : Setup28 W K S) (hR : Red28 W K S) {U₁ U₂ : Subgroup X}

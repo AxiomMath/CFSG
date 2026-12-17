@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGExcFieldRankTwE6
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
 public import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Recipe
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -36,17 +37,6 @@ theorem not_orderOf_dvd_six_of_not_dvd_cube_add_one {p q : ℕ} (hp : p.Prime)
   have hm : ((q : ZMod p) ^ 3 - 1) * ((q : ZMod p) ^ 3 + 1) = 0 := by linear_combination h6'
   have hz : (q : ZMod p) ^ 3 + 1 = 0 := (mul_eq_zero.1 hm).resolve_left (sub_ne_zero.2 h3')
   exact (ZMod.natCast_eq_zero_iff (q ^ 3 + 1) p).1 (by push_cast; exact hz)
-
-theorem three_dvd_two_pow_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have e : (2 ^ n) ^ 2 = 4 ^ n := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  have h : 1 ≡ 4 ^ n [MOD 3] := by
-    have h4 := (show 4 ≡ 1 [MOD 3] by decide).pow n
-    rw [one_pow] at h4
-    exact h4.symm
-  rw [e]
-  exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h
 
 theorem degCount_E8_le_two {e : ℕ} (h4 : ¬ e ∣ 4) (h6 : ¬ e ∣ 6) : degCount .E8 e ≤ 2 := by
   by_cases h30 : e ≤ 30
@@ -198,7 +188,7 @@ theorem largeEvenLabelAll_wnorm_E6_rankTwo {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     LargeEvenLabelAll lab fun R _ I _ => GGTorusWNormSC p R I := by
   have hp3 : p ≠ 3 := by
     rintro rfl
-    exact h2 (three_dvd_two_pow_sq_sub_one lab.n)
+    exact h2 (three_dvd_sq_sub_one lab.n)
   obtain ⟨t, r, f⟩ := lab
   dsimp only at htag h2 h3 ⊢
   subst htag
@@ -217,7 +207,7 @@ theorem largeEvenLabelAll_wnorm_twE6_rankTwo {p : ℕ} (hp : p.Prime) (hp2 : p �
     LargeEvenLabelAll lab fun R _ I _ => GGTorusWNormSC p R I := by
   have hp3 : p ≠ 3 := by
     rintro rfl
-    exact h2 (three_dvd_two_pow_sq_sub_one lab.n)
+    exact h2 (three_dvd_sq_sub_one lab.n)
   obtain ⟨t, r, f⟩ := lab
   dsimp only at htag hn h2 h3 ⊢
   subst htag

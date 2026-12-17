@@ -37,7 +37,7 @@ theorem qTwoParab_isUniversalCompletion (m : ℕ) (hm : 3 ≤ m)
     (flagTyp_smul E) (flagTyp_ne_of_adj E.isUnitary.invol (by omega)) (flagGraph_adj_smul E)
     (fun _ _ hij => flagChamber_adj E hij) (flagTransitive_flagGraph E hm) hconn htri
     {J | Jᶜ ∈ qTwoShape (CFSG.StandardType.ggCoxeterMatrixD (m + 1))}
-    (fun J hJ => Set.nonempty_iff_ne_empty.mpr fun h => hJ.1 (by rw [h, Set.compl_empty]))
+    (fun J hJ => Set.ne_empty_iff_nonempty.mp fun h => hJ.1 (by rw [h, Set.compl_empty]))
     (fun _ _ hJ h => qTwoShape_mono hJ (Set.compl_subset_compl.mpr h)) hres
 
 end CFSG.ClassicalInvolution.PhanDn.QTwo

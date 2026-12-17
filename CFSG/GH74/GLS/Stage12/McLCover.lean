@@ -2,16 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Classes
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.GH74.GLS.Stage12.McLRec
 
 open Subgroup Equiv Equiv.Perm
-
-theorem card_alternatingGroup_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
 
 @[expose] def permA : Perm (Fin 8) := swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7
 @[expose] def permB : Perm (Fin 8) := swap 0 2 * swap 1 3 * swap 4 6 * swap 5 7
@@ -129,7 +127,7 @@ variable {K : Type} [Group K]
 theorem card_eq_of_doubleCover (h : IsDoubleCoverOfAlt K 8) : Nat.card K = 40320 := by
   obtain ⟨-, hc, ⟨e⟩⟩ := h
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center K)
-  rw [Nat.card_congr e.toEquiv, hc, card_alternatingGroup_eight] at h1
+  rw [Nat.card_congr e.toEquiv, hc, card_alt8] at h1
   omega
 
 theorem finite_of_doubleCover (h : IsDoubleCoverOfAlt K 8) : Finite K :=
@@ -141,7 +139,7 @@ theorem card_le_two_of_normal_of_doubleCover (h : IsDoubleCoverOfAlt K 8) (T : S
   obtain ⟨hq, hc, ⟨e⟩⟩ := h
   have hs : IsSimpleGroup (K ⧸ Subgroup.center K) := hq.2.1
   set Q := K ⧸ Subgroup.center K
-  have hQ : Nat.card Q = 20160 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_eight]
+  have hQ : Nat.card Q = 20160 := by rw [Nat.card_congr e.toEquiv, card_alt8]
   have hQfin : Finite Q := inferInstance
   set T' : Subgroup Q := T.map (QuotientGroup.mk' (Subgroup.center K)) with hT'
   have : T'.Normal := Subgroup.Normal.map (inferInstance) (QuotientGroup.mk' _)
@@ -196,69 +194,20 @@ theorem exists_noncentral_involution_of_doubleCover (h : IsDoubleCoverOfAlt K 8)
 
 end Cover
 
-theorem isDoubleCoverOfAlt_congr {K L : Type} [Group K] [Group L] (e : K ≃* L) {n : ℕ}
-    (h : IsDoubleCoverOfAlt K n) : IsDoubleCoverOfAlt L n := by
-  obtain ⟨hq, hc, ⟨φ⟩⟩ := h
-  refine ⟨(CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq, ?_, ?_⟩
-  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]; exact hc
-  · have hmap : (center K).map e.toMonoidHom = center L := by
-      ext y
-      simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-      constructor
-      · rintro ⟨x, hx, rfl⟩
-        rw [Subgroup.mem_center_iff] at hx ⊢
-        intro g
-        have := hx (e.symm g)
-        have h2 := congrArg e this
-        simpa using h2
-      · intro hy
-        refine ⟨e.symm y, ?_, by simp⟩
-        rw [Subgroup.mem_center_iff] at hy ⊢
-        intro g
-        have := hy (e g)
-        have h2 := congrArg e.symm this
-        simpa using h2
-    exact ⟨(QuotientGroup.congr (center K) (center L) e hmap).symm.trans φ⟩
-
 section Conj
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_centralizer (c z : G) :
-    (centralizer ({z} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * z * c⁻¹} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    have := hy
-    calc c * z * c⁻¹ * (c * y * c⁻¹) = c * (z * y) * c⁻¹ := by group
-      _ = c * (y * z) * c⁻¹ := by rw [this]
-      _ = _ := by group
-  · intro hx
-    refine ⟨c⁻¹ * x * c, ?_, ?_⟩
-    · calc z * (c⁻¹ * x * c) = c⁻¹ * (c * z * c⁻¹ * x) * c := by group
-        _ = c⁻¹ * (x * (c * z * c⁻¹)) * c := by rw [hx]
-        _ = _ := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group
-
 noncomputable def centralizerConjEquiv (c z : G) :
     ↥(centralizer ({z} : Set G)) ≃* ↥(centralizer ({c * z * c⁻¹} : Set G)) :=
   ((centralizer ({z} : Set G)).equivMapOfInjective (MulAut.conj c).toMonoidHom
-    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr (map_conj_centralizer c z))
+    (MulAut.conj c).injective).trans (MulEquiv.subgroupCongr (map_conj_cen c z))
 
 end Conj
 
 section ConjCard
 
 variable {G : Type*} [Group G]
-
-theorem card_centralizer_conj (c z : G) :
-    Nat.card (centralizer ({c * z * c⁻¹} : Set G)) = Nat.card (centralizer ({z} : Set G)) := by
-  rw [← map_conj_centralizer c z]
-  exact Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom)
-    (MulAut.conj c).injective
 
 end ConjCard
 

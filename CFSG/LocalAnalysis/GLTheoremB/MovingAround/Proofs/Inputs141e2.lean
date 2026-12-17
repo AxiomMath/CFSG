@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.AssemblyExc
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuN
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedHigh
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedE6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -53,22 +56,6 @@ end Transport
 
 section Untw
 
-theorem not_dvd_card_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : ¬ p ∣ Nat.card K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-
-theorem two_dvd_card_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] : 2 ∣ Nat.card K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 n.pos.ne'
-
 
 theorem structAt_untw (hres : LangInnerTwo) {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -102,7 +89,7 @@ theorem structAt_untw (hres : LangInnerTwo) {τ : Tag}
   rcases hdisp with ⟨σ, ψ, -, hψ⟩ | ⟨h, hh, hβh, hp1, hh1⟩
   ·
     exact structAt_of_goodFixed
-      (goodFixed_of_congr e (goodFixed_of_conj_eq hψ (goodFixed_entrywiseAdjointAut_two τ σ))) hJ hJ20
+      (goodFixed_of_congr e (Inputs141d.goodFixed_of_conj_eq hψ (goodFixed_entrywiseAdjointAut_two τ σ))) hJ hJ20
   ·
     have hperf : commutator ↥(adjointGroup τ K) = ⊤ := by
       rcases hτ with h | h | h | h | h
@@ -118,7 +105,7 @@ theorem structAt_untw (hres : LangInnerTwo) {τ : Tag}
     · obtain ⟨S', a, ι, -, -, hT, hap, h1, hinj, hrange, hconj⟩ :=
         exists_langSetup_of_inner_untw hτ Nat.prime_three hpK (Or.inr hq) hmon hperf _ h hhL hβh hp1 hh1
       exact structAt_of_langSetup_congr hres hK2 S' e ι hinj hrange β hconj hT hap h1
-        (langSetup_hTame S' hT hap h1) hJc hJt
+        (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S' hT hap h1) hJc hJt
     · have hK1 : 0 < Nat.card K := Nat.card_pos
       have h5K : ¬ 5 ∣ Nat.card K := fun h5 => by
         have := Nat.le_of_dvd hK1 h5
@@ -129,12 +116,12 @@ theorem structAt_untw (hres : LangInnerTwo) {τ : Tag}
       have hsmall : τ = .G2 → 5 ≤ 3 ∨ 4 ≤ S'.D.q := fun hg => by
         exfalso
         have h3 := hG2 hg
-        have h2 := two_dvd_card_of_charTwo (K := K)
+        have h2 := two_dvd_card (K := K)
         have : Nat.card K = 3 := by omega
         rw [this] at h2
         omega
       exact structAt_of_langSetup_congr hres hK2 S' e ι hinj hrange β hconj hT hap h1
-        (langSetup_hTame_of_prime S' Nat.prime_three (natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
+        (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' Nat.prime_three (natCast_ne_zero_algebraicClosure Nat.prime_three hpK)
           hsmall hT hap h1) hJc hJt
 
 theorem structAt_twE6 (hres : LangInnerTwo) {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
@@ -177,7 +164,7 @@ theorem structAt_twE6 (hres : LangInnerTwo) {f : ℕ} (hf : 1 ≤ f) {K : Type} 
         (fun h' => hh1 (Subtype.ext h'))
     rw [hh] at hconj
     exact structAt_of_langSetup_congr hres hK2 S' e ι hinj hrange β hconj hT hap h1
-      (langSetup_hTame_of_prime S' Nat.prime_three
+      (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' Nat.prime_three
         (natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK (by norm_num))
         (fun h => absurd h (by decide)) hT hap h1) hJc hJt
   ·
@@ -224,7 +211,7 @@ theorem structAt_triD4 (hres : LangInnerTwo) {f : ℕ} (hf : 1 ≤ f) {K : Type}
         hp₀ℓ hq₀ hmon x hxp hx1
     rw [hx] at hconj
     exact structAt_of_langSetup_congr hres hK2 S' e ι hinj hrange β hconj hT hap h1
-      (langSetup_hTame_of_prime S' Nat.prime_three
+      (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' Nat.prime_three
         (natCast_ne_zero_algebraicClosure_of_ne Nat.prime_two Nat.prime_three hK (by norm_num))
         (fun h => absurd h (by decide)) hT hap h1) hJc hJt
   ·
@@ -260,7 +247,7 @@ theorem isLThreeFour_center_of_barOf {G : Type} [Group G] {R : Subgroup G} (hq :
   obtain ⟨e⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hperf
     (QuotientGroup.mk' (GLAPPrimeCore 3 ↥R)) (QuotientGroup.mk'_surjective _)
     (by rw [QuotientGroup.ker_mk']; exact hN)
-  exact IsLThreeFour.of_mulEquiv e.symm h
+  exact HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv e.symm h
 
 
 theorem not_isLThreeFour_suN {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ}
@@ -269,7 +256,7 @@ theorem not_isLThreeFour_suN {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [Ch
     (hL34 : IsLThreeFour (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))) : False := by
   classical
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨hs0, -, -⟩ := outer_componentOrbitLength_spec S hT i
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
   obtain ⟨h2', hn⟩ := suN_rank_ncard hk
@@ -323,7 +310,7 @@ theorem not_isLThreeFour_suN {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [Ch
       apply hfker
       rw [MonoidHom.mem_ker] at hc ⊢
       exact congrArg Subtype.val hc
-    have hCL := two_isLThreeFour_of_surjective_central hCperf g hgsurj hgker hL34
+    have hCL := HardMathSupport.Dickson.Sec6.isLThreeFour_of_surjective_central hCperf g hgsurj hgker hL34
     have hcardCL : Nat.card (↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := ν) σQ)) ⧸
         Subgroup.center ↥(CFSG.RankThree.Classical2.fixSubgroup (stdUnitaryEquiv (ν := ν) σQ))) = 20160 :=
       card_eq_of_isLThreeFour hCL
@@ -359,7 +346,7 @@ theorem not_isLThreeFour_outer {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [
     (hL34 : IsLThreeFour (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))) : False := by
   have := ssTw_finite_rationalComponent S i
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases hkind : twistKind S.ρ (rootCharHom a) i with
   | inner => exact hk hkind
   | suN => exact not_isLThreeFour_suN S hT hap i hkind hL34

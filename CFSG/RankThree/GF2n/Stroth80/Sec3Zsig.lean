@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Action
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -71,49 +72,6 @@ theorem orderOf_card_le_finrank {K V : Type*} [Field K] [Finite K] [CharP K 2]
     exact hp.one_lt.ne hg
   exact (Nat.le_of_dvd (finrank_range_sub_one_pos hne)
     (orderOf_card_dvd_finrank_range hp hp2 hg)).trans (Submodule.finrank_le _)
-
-theorem even_finrank_of_alt_nondegenerate {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] (B : LinearMap.BilinForm K V) (hB : B.IsAlt) (hnd : B.Nondegenerate) :
-    Even (Module.finrank K V) := by
-  classical
-  let P : ℕ → Prop := fun n => ∃ U : Submodule K V, U ≤ B.orthogonal U ∧ Module.finrank K U = n
-  have hP0 : P 0 := ⟨⊥, bot_le, finrank_bot K V⟩
-  obtain ⟨U, hUiso, hUm⟩ : P (Nat.findGreatest P (Module.finrank K V)) :=
-    Nat.findGreatest_spec (P := P) (Nat.zero_le _) hP0
-  have hmax : B.orthogonal U ≤ U := by
-    intro x hx
-    by_contra hxU
-    have hx0 : x ≠ 0 := fun h => hxU (h ▸ U.zero_mem)
-    have hiso : U ⊔ Submodule.span K {x} ≤ B.orthogonal (U ⊔ Submodule.span K {x}) := by
-      intro a ha
-      rw [LinearMap.BilinForm.mem_orthogonal_iff]
-      intro b hb
-      obtain ⟨u, hu, s, hs, rfl⟩ := Submodule.mem_sup.mp ha
-      obtain ⟨u', hu', s', hs', rfl⟩ := Submodule.mem_sup.mp hb
-      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hs
-      obtain ⟨c', rfl⟩ := Submodule.mem_span_singleton.mp hs'
-      have h1 : B u' u = 0 := (LinearMap.BilinForm.mem_orthogonal_iff.mp (hUiso hu)) u' hu'
-      have h2 : B u' x = 0 := (LinearMap.BilinForm.mem_orthogonal_iff.mp hx) u' hu'
-      have h3 : B x u = 0 := (hB.eq_iff).mp
-        ((LinearMap.BilinForm.mem_orthogonal_iff.mp hx) u hu)
-      have h4 : B x x = 0 := hB x
-      simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, h1, h2, h3, h4,
-        smul_zero, add_zero]
-    have hdim : Module.finrank K ↥(U ⊔ Submodule.span K {x}) =
-        Nat.findGreatest P (Module.finrank K V) + 1 := by
-      have hinf : U ⊓ Submodule.span K {x} = ⊥ :=
-        disjoint_iff.mp ((Submodule.disjoint_span_singleton' hx0).mpr hxU)
-      have := Submodule.finrank_sup_add_finrank_inf_eq U (Submodule.span K {x})
-      rw [hinf, finrank_bot, add_zero, finrank_span_singleton hx0, hUm] at this
-      exact this
-    have hle := Nat.le_findGreatest (P := P)
-      (hdim ▸ Submodule.finrank_le (U ⊔ Submodule.span K {x})) ⟨_, hiso, hdim⟩
-    omega
-  have heq : B.orthogonal U = U := le_antisymm hmax hUiso
-  have hdim := LinearMap.BilinForm.finrank_orthogonal hnd U
-  rw [heq] at hdim
-  have hle := Submodule.finrank_le U
-  exact ⟨Module.finrank K U, by omega⟩
 
 theorem two_mul_orderOf_le_finrank_of_isometry {K V : Type*} [Field K] [Finite K] [CharP K 2]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] (B : LinearMap.BilinForm K V)

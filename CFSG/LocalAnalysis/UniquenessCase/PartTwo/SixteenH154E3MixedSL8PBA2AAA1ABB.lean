@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8PBA2AAA1ABA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenSeven
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

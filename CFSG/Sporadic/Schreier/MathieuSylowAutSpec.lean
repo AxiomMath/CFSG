@@ -12,31 +12,6 @@ namespace CFSG.Sporadic.Schreier
 open CFSG.Certificates CFSG.Monster.B.Mathieu CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.Sporadic.Schreier.Native
 
-theorem letterValue_eq {M : Type*} [Group M] (gs : List M) (l : ℤ) :
-    letterValue gs l = if 0 < l then gs.getD (l.natAbs - 1) 1 else (gs.getD (l.natAbs - 1) 1)⁻¹ :=
-  rfl
-
-theorem wordValue_cons' {M : Type*} [Group M] (gs : List M) (l : ℤ) (w : List ℤ) :
-    wordValue gs (l :: w) = letterValue gs l * wordValue gs w := by
-  simp [wordValue]
-
-theorem wordValue_mem' {M : Type*} [Group M] (gs : List M) (H : Subgroup M)
-    (hgs : ∀ g ∈ gs, g ∈ H) (w : List ℤ) : wordValue gs w ∈ H := by
-  induction w with
-  | nil => exact H.one_mem
-  | cons l w ih =>
-    rw [wordValue_cons']
-    refine H.mul_mem ?_ ih
-    have hg : gs.getD (l.natAbs - 1) 1 ∈ H := by
-      rw [List.getD_eq_getElem?_getD]
-      cases h : gs[l.natAbs - 1]? with
-      | none => exact H.one_mem
-      | some g => exact hgs g (List.mem_of_getElem? h)
-    rw [letterValue_eq]
-    split
-    · exact hg
-    · exact H.inv_mem hg
-
 @[expose] def slpVals {M : Type*} [Group M] (x y : M) (ds : List (List ℤ)) : List M :=
   ds.foldl (fun vs w => vs ++ [wordValue vs w]) [x, y]
 
@@ -61,7 +36,7 @@ theorem wordValue_map {M N : Type*} [Group M] [Group N] (φ : M →* N) (gs : Li
     (w : List ℤ) : wordValue (gs.map φ) w = φ (wordValue gs w) := by
   induction w with
   | nil => simp [wordValue]
-  | cons l w ih => rw [wordValue_cons', wordValue_cons', map_mul, letterValue_map, ih]
+  | cons l w ih => rw [Monster.B.Mathieu.wordValue_cons, Monster.B.Mathieu.wordValue_cons, map_mul, letterValue_map, ih]
 
 theorem slpVals_map {M N : Type*} [Group M] [Group N] (φ : M →* N) (x y : M)
     (ds : List (List ℤ)) : slpVals (φ x) (φ y) ds = (slpVals x y ds).map φ := by
@@ -101,11 +76,11 @@ theorem slpVals_mem {M : Type*} [Group M] (H : Subgroup M) {x y : M} (hx : x ∈
     · exact hvs g hg
     · rw [List.mem_singleton] at hg
       rw [hg]
-      exact wordValue_mem' vs H hvs w
+      exact Monster.B.Mathieu.wordValue_mem vs H hvs w
 
 theorem slpExpr_mem {M : Type*} [Group M] (H : Subgroup M) {x y : M} (hx : x ∈ H) (hy : y ∈ H)
     (ds : List (List ℤ)) (e : List ℤ) : slpExpr x y ds e ∈ H :=
-  wordValue_mem' _ H (slpVals_mem H hx hy ds) e
+  Monster.B.Mathieu.wordValue_mem _ H (slpVals_mem H hx hy ds) e
 
 variable {n : ℕ}
 
@@ -134,11 +109,11 @@ theorem rep_tblWord (hn : n < 2 ^ 32) {Ts : List Table} {gs : List (Equiv.Perm (
     have hT := rep_getD_tables hn h (l.natAbs - 1)
     by_cases hl : 0 < l
     · simp only [tblWord, hl, ↓reduceIte] at hok ⊢
-      rw [wordValue_cons', letterValue_eq]
+      rw [Monster.B.Mathieu.wordValue_cons, letterValue_eq]
       simp only [hl, ↓reduceIte]
       exact Rep.compT hT (rep_tblWord hn h w hok)
     · simp only [tblWord, hl, ↓reduceIte, Bool.and_eq_true] at hok ⊢
-      rw [wordValue_cons', letterValue_eq]
+      rw [Monster.B.Mathieu.wordValue_cons, letterValue_eq]
       simp only [hl, ↓reduceIte]
       exact Rep.compT (hT.inv_of_invOK hok.2) (rep_tblWord hn h w hok.1)
 

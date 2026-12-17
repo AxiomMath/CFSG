@@ -60,7 +60,7 @@ variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetu
   mul_mem' := by
     rintro a b ⟨haT, ha3⟩ ⟨hbT, hb3⟩
     have hcomm : Commute a b :=
-      torusGroup_mul_comm ((inf_le_left : S.D.torus ≤ torusGroup τ L) haT)
+      RankThree.Chevalley.commute_of_mem_torusGroup ((inf_le_left : S.D.torus ≤ torusGroup τ L) haT)
         ((inf_le_left : S.D.torus ≤ torusGroup τ L) hbT)
     refine ⟨S.D.torus.mul_mem haT hbT, ?_⟩
     rw [hcomm.mul_pow, ha3, hb3, one_mul]
@@ -83,7 +83,7 @@ theorem fullThreeTorus_one (S : LangSetup τ L p) : (1 : ModGL τ L) ∈ fullThr
 
 theorem fullThreeTorus_comm (S : LangSetup τ L p) {a b : ModGL τ L}
     (ha : a ∈ fullThreeTorus S) (hb : b ∈ fullThreeTorus S) : a * b = b * a :=
-  torusGroup_mul_comm ((inf_le_left : S.D.torus ≤ torusGroup τ L) ha.1)
+  RankThree.Chevalley.commute_of_mem_torusGroup ((inf_le_left : S.D.torus ≤ torusGroup τ L) ha.1)
     ((inf_le_left : S.D.torus ≤ torusGroup τ L) hb.1)
 
 theorem torus_pow_three_eq_one_of_rho_neg (hq : S.D.q = 2)
@@ -94,7 +94,7 @@ theorem torus_pow_three_eq_one_of_rho_neg (hq : S.D.q = 2)
     have h := S.frob.rootChar_eq b hb (Pi.single j 1) (isRoot_single τ j)
     rw [hρ _ (isRoot_single τ j), hq] at h
     rw [show -(Pi.single j 1 : Fin τ.rank → ℤ) = 0 - Pi.single j 1 by simp, rootChar_sub,
-      rootChar_zero, one_mul, rootChar_single] at h
+      rootChar_zero, one_mul, CTTorus.rootChar_single] at h
     calc b j ^ 3 = b j * b j ^ 2 := by
           rw [show (3:ℕ) = 1 + 2 by norm_num, pow_add, pow_one]
       _ = b j * (b j)⁻¹ := by rw [← h]
@@ -111,11 +111,6 @@ theorem fullThreeTorus_eq_torus (hq : S.D.q = 2) (hρ : ∀ γ, IsRoot τ γ →
 theorem rootWeylSL2_mem_model_of_rho_neg [CharP L 2] {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) (hργ : S.ρ γ = -γ) : rootSL2 τ L γ WSL ∈ S.D.model :=
   rootSL2_WSL_mem_model_of_rho S hγ (Or.inr hργ)
-
-omit [IsAlgClosed L] in
-theorem rootWeylSL2_mul_self_of_charTwo [CharP L 2] (γ : Fin τ.rank → ℤ) :
-    rootSL2 τ L γ WSL * rootSL2 τ L γ WSL = 1 :=
-  rootSL2_WSL_mul_self γ
 
 theorem rootWeylSL2_mem_Γ_of_rho_neg (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {f : ℕ} (hq : S.D.q = 2 ^ f) (hAlg : S.IsAlgebraic) {γ : Fin τ.rank → ℤ}
@@ -205,10 +200,10 @@ theorem rootWeylSL2_conj_rootDiagUnit (S : LangSetup τ L p)
     rw [← h1, hπ]
   rw [hnk, hw]
   have hkcomm : k * rootDiagUnit τ b = rootDiagUnit τ b * k :=
-    torusGroup_mul_comm hk (rootDiagUnit_mem_torusGroup b)
+    RankThree.Chevalley.commute_of_mem_torusGroup hk (rootDiagUnit_mem_torusGroup b)
   have hkcomm' : k * rootDiagUnit τ (weylTuple (rootReflection γ) b) =
       rootDiagUnit τ (weylTuple (rootReflection γ) b) * k :=
-    torusGroup_mul_comm hk (rootDiagUnit_mem_torusGroup _)
+    RankThree.Chevalley.commute_of_mem_torusGroup hk (rootDiagUnit_mem_torusGroup _)
   calc k * canonicalRep (coxeterSystem τ) L (rootReflection γ) * rootDiagUnit τ b *
         (k * canonicalRep (coxeterSystem τ) L (rootReflection γ))⁻¹
       = k * (canonicalRep (coxeterSystem τ) L (rootReflection γ) * rootDiagUnit τ b *
@@ -431,20 +426,6 @@ theorem exists_primitive_cube_root [CharP L 2] :
   · intro h
     exact hω1 (congrArg Units.val h)
 
-omit [IsAlgClosed L] in
-theorem rootChar_corootTuple {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) {ζ : Lˣ}
-    (v : Fin τ.rank → ℤ) :
-    rootChar (fun j => ζ ^ corootPair α (Pi.single j 1)) v = ζ ^ corootPair α v := by
-  rw [rootChar_zpow]
-  congr 1
-  rw [dotProduct]
-  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    funext k
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_rhs => rw [hv, CFSG.HardMathSupport.Timmesfeld.RootAut.corootPair_sum hα Finset.univ v
-    (fun i => (Pi.single i 1 : Fin τ.rank → ℤ))]
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
-
 theorem corootTuple_mem_torus (S : LangSetup τ L p)
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hq : S.D.q = 2)
     (hρ : ∀ γ, IsRoot τ γ → S.ρ γ = -γ) {α : Fin τ.rank → ℤ}
@@ -455,7 +436,7 @@ theorem corootTuple_mem_torus (S : LangSetup τ L p)
     norm_num
   have hρα : S.ρ α = (-1 : ℤ) • α := by
     rw [hρ α hα, neg_one_smul]
-  exact LangRat.langCorootFactor_mem_torus S hτ (Or.inr rfl) hpq hζ hα hρα
+  exact LangRat.torOrb_mem_torus_single S hτ (Or.inr rfl) hpq hζ hα hρα
 
 theorem corootTuple_mem_fullThreeTorus (S : LangSetup τ L p)
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hq : S.D.q = 2)
@@ -482,11 +463,6 @@ theorem corootTuple_mem_fullThreeTorus (S : LangSetup τ L p)
             rw [zpow_natCast]; exact hζ, one_zpow]
   rw [hb, rootDiagUnit_one]
 
-theorem corootPair_self_eq_two {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : corootPair α α = 2 := by
-  apply mul_right_cancel₀ (iform_self_pos_of_isRoot hα).ne'
-  exact corootPair_mul hα α
-
 theorem corootPair_eq_zero_of_orthogonal {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (horth : iform α β = 0) : corootPair α β = 0 := by
   have h := corootPair_mul hα β
@@ -509,7 +485,7 @@ theorem rootWeylSL2_moves_corootTuple (S : LangSetup τ L p)
   rw [rootChar_weylTuple, rootReflection_inv hα, rootReflection_smul_self hα,
     show rootChar b (-α) = (rootChar b α)⁻¹ by
       rw [show -α = 0 - α by simp, rootChar_sub, rootChar_zero, one_mul],
-    rootChar_corootTuple hα] at hchar
+    LangRat.torOrb_rootChar_corootPair hα] at hchar
   have h2 : corootPair α α = 2 := corootPair_self_eq_two hα
   rw [h2] at hchar
   have h4 : ζ ^ 4 = 1 := by
@@ -535,7 +511,7 @@ theorem weylTuple_corootTuple_ne_self
   rw [rootChar_weylTuple, hw,
     show rootChar b (-α) = (rootChar b α)⁻¹ by
       rw [show -α = 0 - α by simp, rootChar_sub, rootChar_zero, one_mul]] at hchar
-  rw [rootChar_corootTuple hα] at hchar
+  rw [LangRat.torOrb_rootChar_corootPair hα] at hchar
   rw [corootPair_self_eq_two hα] at hchar
   have h4 : ζ ^ 4 = 1 := by
     have h1 := congrArg (fun x => x * ζ ^ 2) hchar
@@ -555,12 +531,12 @@ theorem weylTuple_corootTuple_eq_self_of_orthogonal {α β : Fin τ.rank → ℤ
   set b : Fin τ.rank → Lˣ := fun j => ζ ^ corootPair α (Pi.single j 1) with hb
   funext j
   have hβkill : rootChar b β = 1 := by
-    rw [rootChar_corootTuple hα, corootPair_eq_zero_of_orthogonal hα horth, zpow_zero]
+    rw [LangRat.torOrb_rootChar_corootPair hα, corootPair_eq_zero_of_orthogonal hα horth, zpow_zero]
   have hchar : rootChar (weylTuple (rootReflection β) b) (Pi.single j 1) =
       rootChar b (Pi.single j 1) := by
     rw [rootChar_weylTuple, rootReflection_inv hβ, rootReflection_smul hβ,
-      rootChar_sub, rootChar_zsmul, hβkill, one_zpow, inv_one, mul_one]
-  rwa [rootChar_single, rootChar_single] at hchar
+      rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hβkill, one_zpow, inv_one, mul_one]
+  rwa [CTTorus.rootChar_single, CTTorus.rootChar_single] at hchar
 
 theorem rootWeylSL2_pair_action_data (S : LangSetup τ L p) [CharP L 2]
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hq : S.D.q = 2)
@@ -668,7 +644,7 @@ theorem four_dvd_aut_fullThreeTorus_of_weyl_mem
     (hαJ : rootSL2 τ L α WSL ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i)
     (hβJ : rootSL2 τ L β WSL ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i) :
     4 ∣ Nat.card (ggAutomizer (rationalComponent S.ρ S.Γ (rootCharHom a) i) (fullThreeTorus S)) := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   obtain ⟨ζ, hζ, hζ1⟩ := exists_primitive_cube_root (L := L)
   obtain ⟨hα2, hβ2, hcomm, hα1, hβ1, hne, -, -, -, -, -, -, -, hker⟩ :=
     rootWeylSL2_pair_action_data S hτ hq hρ hα hβ horth hζ hζ1
@@ -844,7 +820,7 @@ theorem exists_A_frame_and_weyl_mem
         ∀ γ ∈ frameRoots σ,
           rootSL2 τ L γ WSL ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
   classical
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hpL : (3 : L) ≠ 0 := by
     have h2L : (2 : L) = 0 := CharP.cast_eq_zero L 2
@@ -957,7 +933,7 @@ theorem exists_orthogonal_weyl_pair_of_subframe
       iform α β = 0 ∧
       rootSL2 τ L α WSL ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i ∧
       rootSL2 τ L β WSL ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have hν : 3 ≤ ν := by omega
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hker : ψ.ker ≠ ⊤ := frame_ker_ne_top_of_isSLFrame (by omega) hψ
@@ -1306,7 +1282,7 @@ theorem exists_A3_subframe_of_kac
       frameRoots σ ⊆ componentRoots (rootCharHom a) i := by
 
   classical
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq]; norm_num)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq]; norm_num)
   have ha : ∀ j, a j ^ 3 = 1 := by
     have h1 : rootDiagUnit τ (a ^ 3) = 1 := by
       rw [← rootDiagUnit_pow]
@@ -1524,24 +1500,6 @@ theorem four_dvd_aut_of_DE_component
     exact four_dvd_aut_of_subframe S (Or.inr (Or.inr rfl)) hq hAlg hρ i (by norm_num) hψ hnorm hsub
 
 end DE
-
-theorem four_dvd_aut_of_component_of_rank_three_le
-    (S : LangSetup τ L p) (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hq : S.D.q = 2)
-    (hAlg : S.IsAlgebraic) (hρ : ∀ γ, IsRoot τ γ → S.ρ γ = -γ)
-    {a : Fin τ.rank → Lˣ} (hd3 : rootDiagUnit τ a ^ 3 = 1)
-    (i : KernelComponent (rootCharHom a))
-    (h3 : 3 ≤ compRank (componentRoots (rootCharHom a) i)) :
-    4 ∣ Nat.card (ggAutomizer (rationalComponent S.ρ S.Γ (rootCharHom a) i)
-      (fullThreeTorus S)) := by
-  rcases hτ with rfl | rfl | rfl
-  · obtain ⟨ψ, σ, hψ, hnorm, hsub⟩ := exists_A3_subframe_E6 S hq hd3 i h3
-    exact four_dvd_aut_of_subframe S (Or.inl rfl) hq hAlg hρ i (by norm_num) hψ hnorm hsub
-  · obtain ⟨ψ, σ, hψ, hnorm, hsub⟩ := exists_A3_subframe_E7 S hq hd3 i h3
-    exact four_dvd_aut_of_subframe S (Or.inr (Or.inl rfl)) hq hAlg hρ i (by norm_num)
-      hψ hnorm hsub
-  · obtain ⟨ψ, σ, hψ, hnorm, hsub⟩ := exists_A3_subframe_E8 S hq hd3 i h3
-    exact four_dvd_aut_of_subframe S (Or.inr (Or.inr rfl)) hq hAlg hρ i (by norm_num)
-      hψ hnorm hsub
 
 end CFSG.StandardType.QTwoCav
 

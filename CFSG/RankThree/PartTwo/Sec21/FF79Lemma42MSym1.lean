@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MStruct2
 import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -89,16 +90,6 @@ theorem m42_card_pair2 {e f : G} (he : orderOf e = 2) (hf : orderOf f = 2) (hc :
 omit [Finite G] in
 theorem m42_Op_isPGroup (p : ℕ) [Fact p.Prime] (M : Subgroup G) : IsPGroup p (Op p M) :=
   (CFSG.pCore_isPGroup (p := p) (G := ↥M)).map M.subtype
-
-omit [Finite G] in
-theorem m42_Op_le (p : ℕ) (M : Subgroup G) : Op p M ≤ M := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem m42_Op_conj_mem {p : ℕ} {M : Subgroup G} {g z : G} (hg : g ∈ M) (hz : z ∈ Op p M) :
-    g * z * g⁻¹ ∈ Op p M := by
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * z' * ⟨g, hg⟩⁻¹, ?_, by simp⟩
-  exact (CFSG.pCore_normal (p := p) (G := ↥M)).conj_mem z' hz' ⟨g, hg⟩
 
 omit [Finite G] in
 theorem m42_le_Op {p : ℕ} {M P : Subgroup G} (hPM : P ≤ M) (hP : IsPGroup p P)
@@ -195,24 +186,5 @@ theorem m42_Lay_le_Lay {Z Y : Subgroup G} (hYZ : Y ≤ Z) (h : Lay Z ≤ Y) : La
   have : CFSG.layer ↥Z ≤ (Lay Y).comap Z.subtype :=
     sSup_le fun C hC => fun x hx => hcomp C hC ⟨x, hx, rfl⟩
   exact (Subgroup.map_mono this).trans (Subgroup.map_comap_le _ _)
-
-omit [Finite G] in
-theorem m42_zpowers_two {x : G} (hx : x * x = 1) : ∀ z ∈ Subgroup.zpowers x, z = 1 ∨ z = x := by
-  intro z hz
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  have hmod : x ^ (i % (2 : ℤ)) = x ^ i := by
-    have := zpow_mod_orderOf x i
-    have hd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx2
-    rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2
-    · have : x = 1 := orderOf_eq_one_iff.mp h1
-      subst this
-      simp
-    · rwa [h2] at this
-  rw [← hmod]
-  have : i % 2 = 0 ∨ i % 2 = 1 := by omega
-  rcases this with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
 
 end CFSG.RankThree.PartTwo.Sec21.FF79

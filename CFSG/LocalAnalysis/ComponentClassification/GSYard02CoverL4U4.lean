@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSYard02CoverGH
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAUGen
 public import CFSG.Models.PGLSimple
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02NotGen4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,11 +51,6 @@ variable {G : Type} [Group G]
 theorem wp1_mem_klein {x z : G} (hx : x * x = 1) (hz : z * z = 1) (hxz : x * z = z * x)
     {g : G} : g ∈ l4uKlein hx hz hxz ↔ g = 1 ∨ g = x ∨ g = z ∨ g = x * z := Iff.rfl
 
-theorem wp1_xz_sq {x z : G} (hx : x * x = 1) (hz : z * z = 1) (hxz : x * z = z * x) :
-    (x * z) ^ 2 = 1 := by
-  have hc : Commute x z := hxz
-  rw [hc.mul_pow, sq x, sq z, hx, hz, one_mul]
-
 theorem l4uKlein_isKleinFour {x z : G} (hx : x * x = 1) (hz : z * z = 1)
     (hxz : x * z = z * x) (hx1 : x ≠ 1) (hz1 : z ≠ 1) (hxz' : x ≠ z) :
     IsKleinFour (l4uKlein hx hz hxz) := by
@@ -86,33 +89,6 @@ theorem l4uKlein_isKleinFour {x z : G} (hx : x * x = 1) (hz : z * z = 1)
     · rw [h, sq]; exact hx
     · rw [h, sq]; exact hz
     · rw [h]; exact wp1_xz_sq hx hz hxz
-
-theorem l4u_exists_nontriv {E : Subgroup G} (hE : IsKleinFour E) (z : G) :
-    ∃ e ∈ E, e ≠ 1 ∧ e ≠ z := by
-  by_contra hcon
-  have hcon' : ∀ e ∈ E, e = 1 ∨ e = z := by
-    intro e he
-    by_contra h
-    push Not at h
-    exact hcon ⟨e, he, h.1, h.2⟩
-  have hsub : (E : Set G) ⊆ {1, z} := by
-    intro e he
-    rcases hcon' e he with h | h
-    · exact Or.inl h
-    · exact Or.inr h
-  have h4 : Nat.card E = 4 := hE.card_four
-  have hle : (E : Set G).ncard ≤ ({1, z} : Set G).ncard :=
-    Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, z} : Set G).ncard ≤ 2 := by
-    have := Set.ncard_insert_le (1 : G) ({z} : Set G)
-    rw [Set.ncard_singleton] at this
-    exact this
-  have h5 : Nat.card E = (E : Set G).ncard := Nat.card_coe_set_eq (E : Set G)
-  omega
-
-theorem wp1_comm_of_kf {E : Subgroup G} (hE : IsKleinFour E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) :
-    x * y = y * x :=
-  FooteLit.commute_of_sq_eq_one (fun _ h => FooteLit.sq_eq_one_of_isKleinFour hE h) hx hy
 
 theorem wp1_comm_klein {x z c : G} (hx : x * x = 1) (hz : z * z = 1) (hxz : x * z = z * x)
     (hcx : c * x = x * c) (hcz : c * z = z * c) {g : G} (hg : g ∈ l4uKlein hx hz hxz) :
@@ -157,12 +133,12 @@ theorem l4u_join {S : Subgroup G} {z d : G}
   have key : ∀ E' : Subgroup G, IsKleinFour E' → E' ≤ S →
       Relation.ReflTransGen (CommFourAdj G) E' (l4uKlein hd2 hz2 hdz') := by
     intro E' hE' hES'
-    obtain ⟨e, heE, he1, hez⟩ := l4u_exists_nontriv hE' z
-    have he2 : e * e = 1 := (sq e).symm.trans (FooteLit.sq_eq_one_of_isKleinFour hE' heE)
+    obtain ⟨e, heE, he1, hez⟩ := exists_ne_of_isKleinFour hE' z
+    have he2 : e * e = 1 := (sq e).symm.trans (kleinFour_sq hE' heE)
     have hez' : e * z = z * e := (hzc e).symm
     have hWe : CommFourAdj G E' (l4uKlein he2 hz2 hez') :=
       ⟨hE', l4uKlein_isKleinFour he2 hz2 hez' he1 hz1 hez,
-        wp1_le_cent he2 hz2 hez' (fun g hg => wp1_comm_of_kf hE' hg heE)
+        wp1_le_cent he2 hz2 hez' (fun g hg => klein_comm hE' hg heE)
           (fun g _ => (hzc g).symm)⟩
     have step1 : Relation.ReflTransGen (CommFourAdj G) E' (l4uKlein he2 hz2 hez') :=
       Relation.ReflTransGen.single hWe
@@ -187,18 +163,6 @@ theorem wp2a_diag_sq :
   funext i
   fin_cases i <;> simp
 
-theorem wp2a_det_mul (a b : GL (Fin 2) F) :
-    ((a * b : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
-      (a : Matrix (Fin 2) (Fin 2) F).det * (b : Matrix (Fin 2) (Fin 2) F).det := by
-  rw [Units.val_mul, Matrix.det_mul]
-
-theorem wp2a_det_inv (a : GL (Fin 2) F) :
-    ((a⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
-      ((a : Matrix (Fin 2) (Fin 2) F).det)⁻¹ := by
-  have h := wp2a_det_mul a a⁻¹
-  rw [mul_inv_cancel, Units.val_one, Matrix.det_one] at h
-  exact (inv_eq_of_mul_eq_one_right h.symm).symm
-
 theorem wp2a_swap_mul_diag (a b : GL (Fin 2) F) :
     swapGL F * diagGL a b = diagGL b a * swapGL F := by
   have h := swapGL_mul_diagGL_mul_inv (F := F) a b
@@ -219,27 +183,27 @@ theorem wp2a_diag_swap_mul_diag (a b a' b' : GL (Fin 2) F) :
   mul_mem' := by
     rintro _ _ ⟨a, ha, b, hb, hab, rfl | rfl⟩ ⟨a', ha', b', hb', hab', rfl | rfl⟩
     · refine ⟨a * a', D.mul_mem ha ha', b * b', D.mul_mem hb hb', ?_, Or.inl ?_⟩
-      · rw [wp2a_det_mul, wp2a_det_mul, hab, hab']
+      · rw [det_gl_mul, det_gl_mul, hab, hab']
       · rw [diagGL_mul]
     · refine ⟨a * a', D.mul_mem ha ha', b * b', D.mul_mem hb hb', ?_, Or.inr ?_⟩
-      · rw [wp2a_det_mul, wp2a_det_mul, hab, hab']
+      · rw [det_gl_mul, det_gl_mul, hab, hab']
       · rw [← mul_assoc, diagGL_mul]
     · refine ⟨a * b', D.mul_mem ha hb', b * a', D.mul_mem hb ha', ?_, Or.inr ?_⟩
-      · rw [wp2a_det_mul, wp2a_det_mul, hab, hab']
+      · rw [det_gl_mul, det_gl_mul, hab, hab']
       · rw [wp2a_diag_swap_mul_diag]
     · refine ⟨a * b', D.mul_mem ha hb', b * a', D.mul_mem hb ha', ?_, Or.inl ?_⟩
-      · rw [wp2a_det_mul, wp2a_det_mul, hab, hab']
+      · rw [det_gl_mul, det_gl_mul, hab, hab']
       · rw [← mul_assoc, wp2a_diag_swap_mul_diag, mul_assoc, swapGL_mul_self, mul_one]
   inv_mem' := by
     rintro _ ⟨a, ha, b, hb, hab, rfl | rfl⟩
     · refine ⟨a⁻¹, D.inv_mem ha, b⁻¹, D.inv_mem hb, ?_, Or.inl ?_⟩
-      · rw [wp2a_det_inv, wp2a_det_inv, hab]
+      · rw [det_inv_gl, det_inv_gl, hab]
       · rw [diagGL_inv]
     · refine ⟨b⁻¹, D.inv_mem hb, a⁻¹, D.inv_mem ha, ?_, Or.inr ?_⟩
-      · rw [wp2a_det_inv, wp2a_det_inv, hab]
+      · rw [det_inv_gl, det_inv_gl, hab]
       · rw [_root_.mul_inv_rev, swapGL_inv, diagGL_inv, wp2a_swap_mul_diag]
 
-private theorem wp2b_coe_refl :
+public theorem wp2b_coe_refl :
     ((reflGL2 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = Matrix.diagonal ![1, -1] := rfl
 
 theorem wp2b_refl_sq : (reflGL2 : GL (Fin 2) F) * reflGL2 = 1 := by
@@ -255,19 +219,10 @@ theorem wp2b_det_refl :
   rw [wp2b_coe_refl, Matrix.det_diagonal, Fin.prod_univ_two]
   simp
 
-theorem wp2b_det_neg_one :
-    ((-1 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  rw [Units.val_neg, Units.val_one]
-  simp [Matrix.det_neg]
-
 theorem wp2b_mem_l4uS {D : Subgroup (GL (Fin 2) F)} {g : GL (Fin 4) F} :
     g ∈ l4uS D ↔ ∃ a ∈ D, ∃ b ∈ D, (a : Matrix (Fin 2) (Fin 2) F).det =
       (b : Matrix (Fin 2) (Fin 2) F).det ∧ (g = diagGL a b ∨ g = diagGL a b * swapGL F) :=
   Iff.rfl
-
-theorem wp2b_swap_mul_diag (a b : GL (Fin 2) F) :
-    swapGL F * diagGL a b = diagGL b a * swapGL F := by
-  rw [← swapGL_mul_diagGL_mul_inv a b, inv_mul_cancel_right]
 
 theorem wp2b_diag_comm_xy (a b : GL (Fin 2) F) :
     diagGL a b * xyGL F = xyGL F * diagGL a b := by
@@ -297,7 +252,7 @@ theorem l4uS_good (M : ModelData F) (h2 : (2 : F) ≠ 0) {D : Subgroup (GL (Fin 
   · exact Or.inl (wp2b_diag_comm_xy a b)
   right
   have hee : diagGL a b * swapGL F * (diagGL a b * swapGL F) = diagGL (a * b) (b * a) := by
-    rw [mul_assoc, ← mul_assoc (swapGL F), wp2b_swap_mul_diag, mul_assoc, swapGL_mul_self,
+    rw [mul_assoc, ← mul_assoc (swapGL F), wp2a_swap_mul_diag, mul_assoc, swapGL_mul_self,
       mul_one, diagGL_mul]
   rw [hee, ← diagGL_one] at he2
   obtain rfl : b = a⁻¹ := eq_inv_of_mul_eq_one_right (diagGL_inj he2).1
@@ -323,23 +278,12 @@ theorem l4uS_good (M : ModelData F) (h2 : (2 : F) ≠ 0) {D : Subgroup (GL (Fin 
     rw [xGL] at h
     have h' := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F).det)
       (diagGL_inj h).1
-    simp only [wp2b_det_refl, wp2b_det_neg_one] at h'
+    simp only [wp2b_det_refl, det_neg_one_gl2] at h'
     exact hF h'
   · have e1 : reflGL2 * a = a * (a⁻¹ * reflGL2 * a) := by group
     have e2 : a⁻¹ * reflGL2 * a * a⁻¹ = a⁻¹ * reflGL2 := by group
-    rw [mul_assoc (diagGL a a⁻¹), wp2b_swap_mul_diag, ← mul_assoc, ← mul_assoc, diagGL_mul,
+    rw [mul_assoc (diagGL a a⁻¹), wp2a_swap_mul_diag, ← mul_assoc, ← mul_assoc, diagGL_mul,
       diagGL_mul, e1, e2]
-
-theorem wp3_det_reflGL2 : ((reflGL2 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = -1 := by
-  show (Matrix.diagonal ![(1 : F), -1]).det = -1
-  rw [Matrix.det_diagonal, Fin.prod_univ_two]
-  simp
-
-theorem wp3_neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 := by
-  intro h
-  have h' := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Units.val_neg, Units.val_one, Matrix.neg_apply, Matrix.one_apply_eq] at h'
-  exact h2 (by linear_combination -h')
 
 theorem wp3_swapGL_ne_diagGL (h2 : (2 : F) ≠ 0) (a b : GL (Fin 2) F) :
     swapGL F ≠ diagGL a b := by
@@ -351,7 +295,7 @@ theorem wp3_swapGL_ne_diagGL (h2 : (2 : F) ≠ 0) (a b : GL (Fin 2) F) :
   have e2 : b * 1 * b⁻¹ = (1 : GL (Fin 2) F) := by
     rw [mul_one, mul_inv_cancel]
   rw [e1, e2] at key
-  exact wp3_neg_one_ne_one h2 (diagGL_inj key).1
+  exact neg_one_ne_one_gl2 h2 (diagGL_inj key).1
 
 theorem wp3_diagGL_ne_diagGL_mul_swapGL (h2 : (2 : F) ≠ 0) (a b a' b' : GL (Fin 2) F) :
     diagGL a b ≠ diagGL a' b' * swapGL F := by
@@ -379,7 +323,7 @@ theorem wp3_card_pairs [Finite F] {D : Subgroup (GL (Fin 2) F)} (h2 : (2 : F) �
   show (a : Matrix (Fin 2) (Fin 2) F).det = (b : Matrix (Fin 2) (Fin 2) F).det ↔
     ¬ ((a * reflGL2 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
       (b : Matrix (Fin 2) (Fin 2) F).det
-  rw [Units.val_mul, Matrix.det_mul, wp3_det_reflGL2]
+  rw [Units.val_mul, Matrix.det_mul, wp2b_det_refl]
   rcases hdet a ha with h | h <;> rcases hdet b hb with h' | h' <;> simp [h, h', h1, h1.symm]
 
 theorem wp3_card_l4uS_eq [Finite F] {D : Subgroup (GL (Fin 2) F)} (h2 : (2 : F) ≠ 0) :
@@ -426,43 +370,19 @@ section Sylow
 
 variable {F : Type} [Field F]
 
-theorem wp4_reflGL2_coe :
-    ((reflGL2 : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = Matrix.diagonal ![1, -1] := by
-  first
-    | simp [reflGL2]
-
-theorem wp4_reflGL2_mul_self : (reflGL2 : GL (Fin 2) F) * reflGL2 = 1 := by
-  apply Units.ext
-  rw [Units.val_mul, wp4_reflGL2_coe, Matrix.diagonal_mul_diagonal, Units.val_one]
-  first
-    | (ext i j; fin_cases i <;> fin_cases j <;> simp)
-
 theorem wp4_reflGL2_ne_one (h2 : (2 : F) ≠ 0) : (reflGL2 : GL (Fin 2) F) ≠ 1 := by
   intro h
   have h' : (-1 : F) = 1 := by
     have := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 1 1) h
-    simpa [wp4_reflGL2_coe] using this
-  exact h2 (by linear_combination -h')
-
-theorem wp4_neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 := by
-  intro h
-  have h' : (-1 : F) = 1 := by
-    have := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simpa using this
+    simpa [wp2b_coe_refl] using this
   exact h2 (by linear_combination -h')
 
 theorem wp4_reflGL2_ne_neg_one (h2 : (2 : F) ≠ 0) : (reflGL2 : GL (Fin 2) F) ≠ -1 := by
   intro h
   have h' : (1 : F) = -1 := by
     have := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simpa [wp4_reflGL2_coe] using this
+    simpa [wp2b_coe_refl] using this
   exact h2 (by linear_combination h')
-
-theorem wp4_mem_klein {G : Type} [Group G] {x z : G} (hx : x * x = 1) (hz : z * z = 1)
-    (hxz : x * z = z * x) {g : G} :
-    g ∈ l4uKlein hx hz hxz ↔ g = 1 ∨ g = x ∨ g = z ∨ g = x * z := by
-  first
-    | exact Iff.rfl
 
 theorem wp4_klein_sylow [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
     (hrefl : reflGL2 ∈ M.U2) :
@@ -472,7 +392,7 @@ theorem wp4_klein_sylow [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
     Finite.of_injective (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F))
       Units.val_injective
   have hx : (⟨reflGL2, hrefl⟩ : ↥M.U2) * ⟨reflGL2, hrefl⟩ = 1 :=
-    Subtype.ext (show (reflGL2 : GL (Fin 2) F) * reflGL2 = 1 from wp4_reflGL2_mul_self)
+    Subtype.ext (show (reflGL2 : GL (Fin 2) F) * reflGL2 = 1 from wp2b_refl_sq)
   have hz : (⟨-1, M.neg_mem⟩ : ↥M.U2) * ⟨-1, M.neg_mem⟩ = 1 :=
     Subtype.ext (show (-1 : GL (Fin 2) F) * -1 = 1 by simp)
   have hxz : (⟨reflGL2, hrefl⟩ : ↥M.U2) * ⟨-1, M.neg_mem⟩ =
@@ -481,7 +401,7 @@ theorem wp4_klein_sylow [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
   have hx1 : (⟨reflGL2, hrefl⟩ : ↥M.U2) ≠ 1 := fun h =>
     wp4_reflGL2_ne_one h2 (congrArg Subtype.val h)
   have hz1 : (⟨-1, M.neg_mem⟩ : ↥M.U2) ≠ 1 := fun h =>
-    wp4_neg_one_ne_one h2 (congrArg Subtype.val h)
+    neg_one_ne_one_gl2 h2 (congrArg Subtype.val h)
   have hxz' : (⟨reflGL2, hrefl⟩ : ↥M.U2) ≠ ⟨-1, M.neg_mem⟩ := fun h =>
     wp4_reflGL2_ne_neg_one h2 (congrArg Subtype.val h)
   have hK : IsKleinFour ↥(l4uKlein hx hz hxz) :=
@@ -490,8 +410,8 @@ theorem wp4_klein_sylow [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
   have hcard : Nat.card ↥(l4uKlein hx hz hxz) = 2 ^ 2 := h4.trans (by norm_num)
   have hP : IsPGroup 2 ↥(l4uKlein hx hz hxz) := IsPGroup.iff_card.2 ⟨2, hcard⟩
   obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  exact ⟨Q, hQ ((wp4_mem_klein hx hz hxz).2 (Or.inr (Or.inl rfl))),
-    hQ ((wp4_mem_klein hx hz hxz).2 (Or.inr (Or.inr (Or.inl rfl))))⟩
+  exact ⟨Q, hQ ((wp1_mem_klein hx hz hxz).2 (Or.inr (Or.inl rfl))),
+    hQ ((wp1_mem_klein hx hz hxz).2 (Or.inr (Or.inr (Or.inl rfl))))⟩
 
 theorem exists_D_of_model [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
     (hrefl : reflGL2 ∈ M.U2)
@@ -559,29 +479,11 @@ theorem card_K4_eq_sq [Finite F] (M : ModelData F) (_h2 : (2 : F) ≠ 0)
     exact (Nat.odd_mul.mp h4).1
   exact arith hc hm ht hUc hKm hUt
 
-theorem wp6_neg_one_ne_one_gl2 (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 := by
-  intro h
-  have h0 := congrArg (fun u : GL (Fin 2) F => (u : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Units.val_neg, Units.val_one, Matrix.neg_apply, Matrix.one_apply_eq] at h0
-  exact h2 (by linear_combination (-1 : F) * h0)
-
-theorem wp6_xyK_ne_one (M : ModelData F) (h2 : (2 : F) ≠ 0) : M.xyK ≠ 1 := by
-  intro h
-  have h1 : xyGL F = 1 := congrArg Subtype.val h
-  rw [xyGL, ← diagGL_one] at h1
-  exact wp6_neg_one_ne_one_gl2 h2 (diagGL_inj h1).2
-
 theorem wp6_xyK_ne_xK (M : ModelData F) (h2 : (2 : F) ≠ 0) : M.xyK ≠ M.xK := by
   intro h
   have h1 : xyGL F = xGL F := congrArg Subtype.val h
   rw [xyGL, xGL] at h1
-  exact wp6_neg_one_ne_one_gl2 h2 (diagGL_inj h1).1.symm
-
-theorem wp6_factorization_two {m t : ℕ} (ht : Odd t) : (2 ^ m * t).factorization 2 = m := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) ht.pos.ne', Finsupp.add_apply,
-    Nat.factorization_pow_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.2 ht) (even_iff_two_dvd.2 h)), add_zero]
+  exact neg_one_ne_one_gl2 h2 (diagGL_inj h1).1.symm
 
 theorem wp6_hgood (M : ModelData F) (h2 : (2 : F) ≠ 0) {D : Subgroup (GL (Fin 2) F)}
     (hD : ∀ a ∈ D, a ∈ M.U2)
@@ -617,14 +519,14 @@ theorem sylowFourJoined_block [Finite F] (M : ModelData F) (h2 : (2 : F) ≠ 0)
   have hcard : Nat.card ((l4uS D).subgroupOf M.K4) =
       2 ^ (Nat.card ↥M.K4).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSK).toEquiv, card_l4uS h2 hdet hreflD,
-      hDcard, hK, wp6_factorization_two ht', ← pow_mul']
+      hDcard, hK, factorization_two_pow_mul_odd ht', ← pow_mul']
   have hP : ((Sylow.ofCard _ hcard : Sylow 2 ↥M.K4) : Subgroup ↥M.K4) =
       (l4uS D).subgroupOf M.K4 := Sylow.coe_ofCard _ _
   refine sylowFourJoined_of_sylow (Sylow.ofCard _ hcard) fun E₁ E₂ hE₁ hE₁P hE₂ hE₂P => ?_
   exact l4u_join (S := (l4uS D).subgroupOf M.K4) (z := M.xK) (d := M.xyK)
     (Subtype.ext xGL_mul_self) (fun h => xGL_ne_one h2 (congrArg Subtype.val h))
     (fun g => Subtype.ext (xGL_comm (g : GL (Fin 4) F)))
-    (Subtype.ext xyGL_mul_self) (wp6_xyK_ne_one M h2) (wp6_xyK_ne_xK M h2)
+    (Subtype.ext xyGL_mul_self) (ModelData.xyK_ne_one M h2) (wp6_xyK_ne_xK M h2)
     (wp6_hgood M h2 hD hdet hreflD hSK) E₁ E₂ hE₁ (hE₁P.trans hP.le) hE₂ (hE₂P.trans hP.le)
 
 end Sylow
@@ -636,7 +538,7 @@ variable {F : Type} [Field F]
 theorem sylowFourJoined_SL4 [Finite F] (hF : Nat.card F % 4 = 3) :
     SylowFourJoined ↥(ModelData.lin F).K4 := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.mpr (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨c, hc, hqc⟩ : ∃ c : ℕ, Odd c ∧ Nat.card F - 1 = 2 * c :=
     ⟨2 * (Nat.card F / 4) + 1, ⟨Nat.card F / 4, rfl⟩, by omega⟩
   refine sylowFourJoined_block (ModelData.lin F) h2 (Subgroup.mem_top _) ?_ ?_ ?_
@@ -645,7 +547,7 @@ theorem sylowFourJoined_SL4 [Finite F] (hF : Nat.card F % 4 = 3) :
       Nat.card_congr Subgroup.topEquiv.toEquiv
     have hH : Nat.card ↥(ModelData.lin F).H2 = Nat.card ↥(StatedSL 2 F) := rfl
     rw [hU, hH, CFSG.GH74.GLS.Stage2.Final.ModelOrd.card_gl_two,
-      CFSG.GH74.GLS.Stage2.Final.ModelOrd.card_statedSL_two, hqc]
+      StatedAPI.card_statedSL_two, hqc]
     generalize Nat.card F ^ 2 - 1 = r
     ring
   · obtain ⟨m, hm, hK⟩ := CFSG.GH74.GLS.Stage2.Final.ModelOrd.odd_index_lin F h2
@@ -712,7 +614,7 @@ theorem sylowFourJoined_SU4 [Finite F] [Fact p.Prime] [CharP F p] (hF : Nat.card
   have h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f F :=
     ⟨Fact.out, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have hodd : Odd (p ^ f) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hF]; exact hodd.pow)
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF]; exact hodd.pow)
   refine sylowFourJoined_block (ModelData.uni hF) h2 ?_ ?_ ?_ ?_
   · show reflGL2 ∈ uniGL (CFSG.LieType.BorelTits.unitaryInvolution F p f) 2
     rw [mem_uniGL]
@@ -751,7 +653,7 @@ theorem l4u_centre_statedProj_SL4 [Finite F] :
   have : IsSimpleGroup (StatedProj (StatedSL 4 F)) :=
     CFSG.Open.StatedAPI.isSimpleGroup_statedProj_statedSL F (by norm_num)
       (Or.inl (by norm_num)) (Or.inl (by norm_num))
-  refine CFSG.Semidihedral.CoreFreeDihedral.center_eq_bot_of_simple_nonabelian ?_
+  refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ?_
   obtain ⟨E, hEm⟩ : ∃ E : GL (Fin 4) F,
       (E : Matrix (Fin 4) (Fin 4) F) = _root_.Matrix.transvection 0 1 1 :=
     ⟨_root_.Matrix.GeneralLinearGroup.transvection 0 1 (by decide) 1, by first | rfl⟩
@@ -936,7 +838,7 @@ theorem coverLeafL4_holds
   obtain ⟨F, hFf, hFfin, hF, ⟨e⟩⟩ := l4u_iso_psl4 (Q ⧸ Subgroup.center Q) h
   have hodd : Odd (Nat.card F) := by
     rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2F : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2F : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨π, hπs, hπe⟩ := hG.psl4_cover Q hquasi h2z F hodd e
   have hker := l4u_ker_scalar e π hπe
   have hZ : Subgroup.center (StatedProj (StatedSL 4 F)) = ⊥ := l4u_centre_statedProj_SL4
@@ -947,14 +849,14 @@ theorem coverLeafL4_holds
       intro g hg
       obtain ⟨c, hc⟩ := hker g hg
       have hcen : g ∈ Subgroup.center (StatedSL 4 F) := by
-        rw [CFSG.GH74.L5U5.center_statedSL_eq, Subgroup.mem_subgroupOf]
+        rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL, Subgroup.mem_subgroupOf]
         rw [StatedScalars, MonoidHom.mem_range]
         exact ⟨c, hc.symm⟩
       rcases (CFSG.GH74.L5U5.mem_center_statedSL_four_iff h4 g).1 hcen with h1 | h1
       · exact Subtype.ext h1
       · obtain ⟨g₀, hg₀, hπg₀⟩ := hnonker
         have hcen₀ : g₀ ∈ Subgroup.center (StatedSL 4 F) := by
-          rw [CFSG.GH74.L5U5.center_statedSL_eq, Subgroup.mem_subgroupOf]
+          rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL, Subgroup.mem_subgroupOf]
           rw [StatedScalars, MonoidHom.mem_range]
           obtain ⟨c₀, hc₀⟩ := hg₀
           exact ⟨c₀, hc₀.symm⟩
@@ -987,7 +889,7 @@ theorem coverLeafU4_holds
   have hq_odd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hKodd : Odd (Nat.card K) := by
     rw [hK]; exact hq_odd.pow
-  have h2K : (2 : K) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hKodd
+  have h2K : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hKodd
   obtain ⟨π, hπs, hπe⟩ := hG.psu4_cover Q hquasi h2z K (p ^ f) hK hq_odd e
   have hker := l4u_ker_scalar e π hπe
   have : Fact p.Prime := ⟨hp⟩

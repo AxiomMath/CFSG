@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,28 +14,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630
 open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_of_le_normalizer' {H K : Subgroup G} (hK : K ≤ normalizer (H : Set G)) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  constructor
-  · intro hx
-    rw [sup_eq_closure] at hx
-    refine closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro y (hy | hy)
-      · exact ⟨y, hy, 1, K.one_mem, by simp⟩
-      · exact ⟨1, H.one_mem, y, hy, by simp⟩
-    · exact ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-      have hc : k₁ * h₂ * k₁⁻¹ ∈ H := (mem_normalizer_iff.mp (hK hk₁) h₂).mp hh₂
-      exact ⟨h₁ * (k₁ * h₂ * k₁⁻¹), H.mul_mem hh₁ hc, k₁ * k₂, K.mul_mem hk₁ hk₂, by group⟩
-    · rintro _ _ ⟨h, hh, k, hk, rfl⟩
-      have hc : k⁻¹ * h⁻¹ * k⁻¹⁻¹ ∈ H :=
-        (mem_normalizer_iff.mp (hK (K.inv_mem hk)) h⁻¹).mp (H.inv_mem hh)
-      refine ⟨k⁻¹ * h⁻¹ * k⁻¹⁻¹, hc, k⁻¹, K.inv_mem hk, ?_⟩
-      group
-  · rintro ⟨h, hh, k, hk, rfl⟩
-    exact mul_mem_sup hh hk
 
 omit [Finite G] in
 theorem zpow_eq_one_of_mem_of_not_mem {z : G} {C : Subgroup G} (hz5 : z ^ 5 = 1) (hz1 : z ≠ 1)
@@ -74,8 +54,8 @@ theorem card_le_five_of_centralizer {P : Subgroup G} {x z : G}
   set B : Subgroup G := zpowers x ⊔ zpowers z with hBdef
   have hBcard : Nat.card B = 5 ^ 2 := hB.card_eq
   have hBab := hB.isElemAbelian
-  have hxB : x ∈ B := mem_sup_left (mem_zpowers x)
-  have hzB : z ∈ B := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ B := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB : z ∈ B := Subgroup.mem_sup_right (mem_zpowers z)
   have hxp : x ^ 5 = 1 := hBab.2 x hxB
   have hxz : x * z = z * x := by
     have := hBab.1.is_comm.comm (⟨x, hxB⟩ : B) ⟨z, hzB⟩
@@ -90,8 +70,8 @@ theorem card_le_five_of_centralizer {P : Subgroup G} {x z : G}
   have hSC : ∀ y : G, (∀ b ∈ B, b * y = y * b) → y ^ 5 = 1 → y ∈ B := fun y hy hy5 =>
     hB.mem_of_mem_centralizer y (mem_centralizer_iff.mpr hy) hy5
   set L : Subgroup G := C ⊔ zpowers z with hLdef
-  have hzL : z ∈ L := mem_sup_right (mem_zpowers z)
-  have hxL : x ∈ L := mem_sup_left hxC
+  have hzL : z ∈ L := Subgroup.mem_sup_right (mem_zpowers z)
+  have hxL : x ∈ L := Subgroup.mem_sup_left hxC
   have hL_le : zpowers z ≤ normalizer (C : Set G) := zpowers_le.mpr hzN
   have hCL : (C.subgroupOf L).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_left).mpr (sup_le le_normalizer hL_le)
@@ -119,16 +99,16 @@ theorem card_le_five_of_centralizer {P : Subgroup G} {x z : G}
         exact hz
       · intro q
         obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
-        obtain ⟨h, hh, k, hk, hhk⟩ := (mem_sup_of_le_normalizer' hL_le).mp l.2
+        obtain ⟨h, hh, k, hk, hhk⟩ := (mem_sup_of_le_normalizer_he_kz hL_le).mp l.2
         obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hk
-        have hhL : (⟨h, mem_sup_left hh⟩ : L) ∈ C.subgroupOf L := Subgroup.mem_subgroupOf.mpr hh
+        have hhL : (⟨h, Subgroup.mem_sup_left hh⟩ : L) ∈ C.subgroupOf L := Subgroup.mem_subgroupOf.mpr hh
         refine ⟨⟨ζ ^ m, (zpowers ζ).zpow_mem (Subgroup.mem_zpowers ζ) m⟩, ?_⟩
-        have hl : l = (⟨h, mem_sup_left hh⟩ : L) * ζ ^ m := by
+        have hl : l = (⟨h, Subgroup.mem_sup_left hh⟩ : L) * ζ ^ m := by
           apply Subtype.ext
           rw [Subgroup.coe_mul, Subgroup.coe_zpow]
           exact hhk.symm
         show QuotientGroup.mk' (C.subgroupOf L) (ζ ^ m) = QuotientGroup.mk' (C.subgroupOf L) l
-        have hone : QuotientGroup.mk' (C.subgroupOf L) (⟨h, mem_sup_left hh⟩ : L) = 1 :=
+        have hone : QuotientGroup.mk' (C.subgroupOf L) (⟨h, Subgroup.mem_sup_left hh⟩ : L) = 1 :=
           (QuotientGroup.eq_one_iff _).mpr hhL
         rw [hl, map_mul, hone, one_mul]
     have hcard := Nat.card_congr (Equiv.ofBijective ρ hbij)

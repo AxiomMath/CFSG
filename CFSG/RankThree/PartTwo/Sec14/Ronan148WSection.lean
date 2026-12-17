@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148WKey
 import CFSG.RankThree.PartTwo.Sec14.Ronan148WOrder
 import CFSG.RankThree.PartTwo.Sec14.Ronan148WComm
 import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_lift_pow_three {A Y : Subgroup G} [(ker148 A Y).Normal] {U : Subg
         rw [show (⟨(j ^ m) ^ 3, hv3M⟩ : ↥(Y ⊔ A)) = ⟨j ^ m, hvM⟩ ^ 3 from rfl, map_pow, hαv,
           hx3]
       exact mk'_ker148_eq_one_iff.mp this
-    refine eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) h1 (k := k) ?_
+    refine eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) h1 (k := k) ?_
     rw [← pow_mul, show 3 * 3 ^ k = 3 ^ k * 3 by ring, pow_mul, hv, one_pow]
   exact ⟨j ^ m, hvM, hvU, hv3, hαv⟩
 

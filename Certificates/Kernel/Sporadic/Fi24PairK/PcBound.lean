@@ -14,6 +14,8 @@ public import Certificates.Kernel.Sporadic.Fi24PairK.PTabVSound
 public import Certificates.Kernel.Sporadic.Fi24PairK.Checks.W0
 public import CFSG.Certificates.Kernel.Spor.Fi24PairPcSound
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -57,16 +59,6 @@ theorem gen_of {xs : List (List Nat)} {n : Nat} {ls : List Nat} {gw : List (List
   refine ⟨nthLL gw g, ?_⟩
   rw [← nthN_eq ls g hg]
   exact h g hg
-
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem blt_f {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · rw [Nat.blt_eq] at e
-    omega
 
 theorem sub_add' (a g : Nat) : Nat.sub (a + g) a = g := Nat.add_sub_cancel_left a g
 

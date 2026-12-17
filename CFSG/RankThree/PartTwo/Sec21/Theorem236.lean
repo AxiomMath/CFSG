@@ -46,7 +46,7 @@ theorem partTwoE_eq_partTwoF_of_subset [Finite G] (h : partTwoF G ⊆ partTwoE G
 theorem exists_sec21Std [Finite G] (hG : PartTwoStanding G) (hS : partTwoS G ≠ ∅) :
     ∃ A : Subgroup G, Sec21Std G A := by
   by_cases hFE : partTwoF G ⊆ partTwoE G
-  · obtain ⟨A, hA⟩ := Set.nonempty_iff_ne_empty.mpr hS
+  · obtain ⟨A, hA⟩ := Set.ne_empty_iff_nonempty.mp hS
     exact ⟨A, hG, hA, fun _ => partTwoE_eq_partTwoF_of_subset hFE⟩
   · obtain ⟨A, hAF, hAE⟩ := Set.not_subset.mp hFE
     exact ⟨A, hG, hG.toTheoremFourHyp.partTwoF_diff_partTwoE_subset ⟨hAF, hAE⟩,

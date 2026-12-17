@@ -13,6 +13,7 @@ import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,15 +27,6 @@ namespace UnitaryOut
 section Abstract
 
 variable {Y : Type*} [Group Y]
-
-theorem perfect_le_inner_of_outer_solvable [Group.IsSolvable (Outer Y)]
-    (P : Subgroup (MulAut Y)) (hP : Group.IsPerfect P) :
-    P ≤ (MulAut.conj : Y →* MulAut Y).range := by
-  intro g hg
-  have : Group.IsPerfect P := hP
-  obtain ⟨x, hx⟩ := CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner
-    (A := P) (G := Y) P.subtype ⟨g, hg⟩
-  exact ⟨x, hx.symm⟩
 
 theorem pow_six_mem_inner_of_card_outer_dvd {p : ℕ} (hout : Nat.card (Outer Y) ∣ 6 * p)
     (g : MulAut Y) (hg : Nat.Coprime p (orderOf g)) :
@@ -89,7 +81,7 @@ theorem card_outer_psu3_dvd (hp : 2 ≤ p) : Nat.card (Outer (PSU3 2 p)) ∣ 6 *
 theorem card_outer_psu3_of_ne_two (hp : p.Prime) (h2 : p ≠ 2) :
     Nat.card (Outer (PSU3 2 p)) = 6 * p := by
   have h3 : 3 ∣ 2 ^ p + 1 := by
-    have := NearSolvable.two_pow_mod_three (hp.odd_of_ne_two h2)
+    have := two_pow_mod_three_odd (hp.odd_of_ne_two h2)
     omega
   rw [card_outer_psu3 hp.two_le, Nat.gcd_eq_left h3]
   ring

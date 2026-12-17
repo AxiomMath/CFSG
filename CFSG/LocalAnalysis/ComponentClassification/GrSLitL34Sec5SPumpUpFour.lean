@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote1978.SolomonThm13
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5WMNMaxTwo
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5WMNSFL
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldProved
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -41,7 +42,7 @@ theorem l34Cor217ComponentStep_holds :
   l34Cor217ComponentStep_of_suzONanField RankThree.PartOne.SPOR.schreierFor_catalog
     (l34ProperFixedCenterTrivial_of_inputs
         CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
-        CFSG.EvenSporadicStandard.centralTwoBound gls3OddLieAutComponentsInput_holds
+        CFSG.EvenSporadicStandard.centralTwoBound SeitzReduction.gls3OddLieAutComponentsInput
         evenLieExcOuterL34Input_holds suzDoubleCoverL34Input_holds) l34ProperFixedSimpleRank_holds
     l34SuzONanFieldPumpUpExclusion_holds
 
@@ -57,7 +58,7 @@ theorem maximalTwoComponentInput_holds :
       TBLit.griessMultipliersAllModels_holds FooteLit.solomonThm13Simple_holds
       RankThree.PartOne.SPOR.schreierFor_catalog (l34ProperFixedCenterTrivial_of_inputs
           CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
-          CFSG.EvenSporadicStandard.centralTwoBound gls3OddLieAutComponentsInput_holds
+          CFSG.EvenSporadicStandard.centralTwoBound SeitzReduction.gls3OddLieAutComponentsInput
           evenLieExcOuterL34Input_holds suzDoubleCoverL34Input_holds)
       l34ProperFixedSimpleRank_holds
       (L34Sec5S.l34CyclicPumpUpExclusion_of_catalog L34Sec5S.l34CyclicProperFixedCatalog_holds
@@ -78,7 +79,7 @@ theorem solomonFixedLayerStep_holds :
       (L34Sec5S.gsMirrorMaximal_of_cyclicExclusion RankThree.PartOne.SPOR.schreierFor_catalog
         (l34ProperFixedCenterTrivial_of_inputs
             CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
-            CFSG.EvenSporadicStandard.centralTwoBound gls3OddLieAutComponentsInput_holds
+            CFSG.EvenSporadicStandard.centralTwoBound SeitzReduction.gls3OddLieAutComponentsInput
             evenLieExcOuterL34Input_holds suzDoubleCoverL34Input_holds) l34ProperFixedSimpleRank_holds
         (L34Sec5S.l34CyclicPumpUpExclusion_of_catalog L34Sec5S.l34CyclicProperFixedCatalog_holds
           L34Sec5S.l34SuzONanFieldPumpUpExclusion_holds) hbase hL34))

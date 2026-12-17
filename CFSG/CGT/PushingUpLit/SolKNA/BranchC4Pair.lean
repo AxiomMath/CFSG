@@ -10,7 +10,6 @@ set_option linter.unusedSectionVars false
 
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
 open C4Aux
-open CFSG.RankThree.GF2n (card_conjSubgroup conjSubgroup_eq_self_iff)
 
 variable {G : Type} [Group G]
 
@@ -87,15 +86,15 @@ theorem tiRel : ∀ y ∈ Subgroup.normalizer (P : Set G),
     have h1 : y⁻¹ * u * y ∈ W ⊓ R := mem_conjSubgroup.mp hu.2
     have := normalizer_of_tight (x := y⁻¹) D.tight D.A.two_R hu.1.2 hu1 (by simpa using h1.2)
     exact ((Subgroup.normalizer (R : Set G)).inv_mem_iff).mp this
-  have hconj : conjSubgroup y R = R := conjSubgroup_eq_self_iff.mpr hyN
+  have hconj : conjSubgroup y R = R := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hyN
   have hle : conjSubgroup y (W ⊓ R) ≤ R := by
-    have := conjSubgroup_mono (g := y) (inf_le_right : W ⊓ R ≤ R)
+    have := RankThree.GF2n.Stroth80.aux_conj_mono (g := y) (inf_le_right : W ⊓ R ≤ R)
     rwa [hconj] at this
   by_cases heq : conjSubgroup y (W ⊓ R) = W ⊓ R
   · rw [heq, inf_idem]
   · exfalso
     have hsup := sup_eq_of_index_two inf_le_right hle D.A.card_R
-      (by rw [card_conjSubgroup]) heq
+      (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]) heq
     apply D.not_R_le_normalizer_P
     rw [← hsup]
     refine sup_le D.H_le_normalizer_P ?_
@@ -114,7 +113,7 @@ theorem conj_R_inf_normalizer
     conjSubgroup x R ⊓ Subgroup.normalizer (R : Set G) = conjSubgroup x Z := by
   set T' := conjSubgroup x R ⊓ Subgroup.normalizer (R : Set G) with hT'
   have hZxT : conjSubgroup x Z ≤ T' :=
-    le_inf (conjSubgroup_mono D.Z_le_R) (D.Zx_le_P.trans D.P_le_normalizer_R)
+    le_inf (RankThree.GF2n.Stroth80.aux_conj_mono D.Z_le_R) (D.Zx_le_P.trans D.P_le_normalizer_R)
   have hT'0 : T' ≠ ⊥ := by
     intro hbot
     have hle : conjSubgroup x Z ≤ ⊥ := hbot ▸ hZxT
@@ -137,8 +136,8 @@ theorem conj_H_inf_normalizer
       conjSubgroup x Z := by
   refine le_antisymm (fun v hv => ?_) (le_inf ?_ ?_)
   · rw [← hRx]
-    exact ⟨conjSubgroup_mono inf_le_right hv.1, D.N_H_le_N_R hv.2⟩
-  · exact conjSubgroup_mono D.Z_le_H
+    exact ⟨RankThree.GF2n.Stroth80.aux_conj_mono inf_le_right hv.1, D.N_H_le_N_R hv.2⟩
+  · exact RankThree.GF2n.Stroth80.aux_conj_mono D.Z_le_H
   · exact D.Zx_le_P.trans D.P_le_normalizer_H
 
 theorem cent_eq :

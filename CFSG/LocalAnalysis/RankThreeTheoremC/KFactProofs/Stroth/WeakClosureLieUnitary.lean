@@ -12,8 +12,6 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -37,12 +35,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
@@ -51,6 +44,10 @@ public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -163,15 +160,10 @@ theorem wcU_nonscalarPPair_statedSU (hF : Nat.card F = (p ^ f) ^ 2) (n : ℕ)
 
 end Transport
 
-private theorem wcU_charP {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
-    (h : Nat.card F = p ^ f) : CharP F p := by
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, h])
-
 theorem wcOn_psu {K : Type} [Group K] [Finite K] {n p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hn : 3 ≤ n) (h : CFSG.Open.StatedClassicalModel K .PSU n p f) : WCOn p K := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
-  have : CharP F p := wcU_charP (f := f * 2) (by rw [hF, pow_mul])
+  have : CharP F p := SectionRank.charP_of_natCard_eq_pow (f := f * 2) (by rw [hF, pow_mul])
   exact NonscalarPPair.wcOn e
     (wcU_nonscalarPPair_statedSU hF n (wcU_nonscalarPPair_su hp2 hF hn))
 

@@ -102,7 +102,7 @@ theorem card_le_index_pow_of_inn_le (hW : ∀ w : W, w * w = 1) {L E : Subgroup 
     exact Subgroup.mem_map.2 ⟨incl ⟨g, hg⟩, this, rfl⟩
   have hfix : fixV (conjSup E (liftW cs')) = ⊥ :=
     eq_bot_iff.2 (fun v hv => by
-      have : v ∈ fixV L := fixV_anti hLle hv
+      have : v ∈ fixV L := LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hLle hv
       rw [fixV_eq_bot_of_irr hirr hL] at this
       exact this)
   have h3 := index_fixV_conjSup_le E (liftW cs')

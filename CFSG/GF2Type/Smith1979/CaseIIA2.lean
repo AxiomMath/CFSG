@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -39,7 +41,7 @@ theorem coe_aW : ((D.aW : commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) : S.Qt) =
     S.cl (g * S.z * g⁻¹) := rfl
 
 theorem aW_ne_zero : D.aW ≠ 0 := fun h =>
-  cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne (congrArg Subtype.val h)
+  Setting.cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne (congrArg Subtype.val h)
 
 theorem aW_mem_Vsub : D.aW ∈ Vsub g t := cl_a_mem_Vt D.ht
 
@@ -75,7 +77,7 @@ theorem finrank_Ea_inf :
   have h1 := S2.finrank_map_sub_one_add (t : S.Qt ≃ₗ[ZMod 2] S.Qt) (Ea S g)
   rw [← D.commSpace_eq_fixSpace] at h1
   have h2 := Submodule.finrank_mono D.map_Ea_le
-  rw [finrank_span_singleton (cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne)] at h2
+  rw [finrank_span_singleton (Setting.cl_conj_z_ne_zero S D.H.conj_mem D.H.conj_ne)] at h2
   have h3 : finrank (ZMod 2) ((Ea S g).map
       (((t : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) - 1)) ≠ 0 := by
     intro h0
@@ -95,7 +97,7 @@ theorem eq_one_or_eq_t {s : S.O} (hs : s ∈ S.Lbar g)
   obtain ⟨x₀, hx₀E, hx₀t⟩ := D.exists_Ea_not_fix
   have hspan : ∀ v ∈ Ea S g, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v = 0 ∨
       (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v = S.cl (g * S.z * g⁻¹) := fun v hv =>
-    mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' D.H.conj_mem hv D.ht)
+    mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' D.H.conj_mem hv D.ht)
   have hx₀a : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ - x₀ = S.cl (g * S.z * g⁻¹) := by
     rcases hspan x₀ hx₀E with h | h
     · exact absurd (sub_eq_zero.mp h) hx₀t
@@ -110,7 +112,7 @@ theorem eq_one_or_eq_t {s : S.O} (hs : s ∈ S.Lbar g)
       rw [map_add]
       have : (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v + (t : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ - (v + x₀) =
           ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v) + ((t : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ - x₀) := by abel
-      rw [h, hx₀a, Sp.vec_add_self] at this
+      rw [h, hx₀a, f2_add_self] at this
       exact sub_eq_zero.mp this
   have caseA : ∀ s' ∈ S.Lbar g, (∀ v ∈ Ea S g ⊓ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt),
       (s' : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) → (s' : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ = x₀ → s' = 1 := by
@@ -123,7 +125,7 @@ theorem eq_one_or_eq_t {s : S.O} (hs : s ∈ S.Lbar g)
       exact add_right_cancel h1
   have hsa : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ - x₀ = 0 ∨
       (s : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ - x₀ = S.cl (g * S.z * g⁻¹) :=
-    mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' D.H.conj_mem hx₀E hs)
+    mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' D.H.conj_mem hx₀E hs)
   rcases hsa with h | h
   · exact Or.inl (caseA s hs hfix (sub_eq_zero.mp h))
   · right
@@ -139,7 +141,7 @@ theorem eq_one_or_eq_t {s : S.O} (hs : s ∈ S.Lbar g)
         rw [e, map_add, D.Lbar_apply_cl hs]
         have e2 : (s : S.Qt ≃ₗ[ZMod 2] S.Qt) x₀ = x₀ + S.cl (g * S.z * g⁻¹) := by
           rw [← h]; abel
-        rw [e2, add_assoc, Sp.vec_add_self, add_zero]
+        rw [e2, add_assoc, f2_add_self, add_zero]
     have htt := mul_self_of_mem_Lbar S D.H.conj_mem D.ht
     calc s = s * (t * t) := by rw [htt, mul_one]
       _ = (s * t) * t := by rw [mul_assoc]

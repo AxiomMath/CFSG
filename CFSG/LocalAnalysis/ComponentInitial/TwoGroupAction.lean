@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -47,10 +50,6 @@ theorem sylow_map_eq_of_le {p : ℕ} {N X : Subgroup F} (P : Sylow p N) (hX : Is
   have hXPeq : X.subgroupOf N = (P : Subgroup N) := P.maximal_isPGroup.eq_of_ge hX' hle
   rw [← hXPeq, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hXN]
 
-theorem card_sylow_map [Finite F] {p : ℕ} [Fact p.Prime] {N : Subgroup F} (P : Sylow p N) :
-    Nat.card ((P : Subgroup N).map N.subtype) = p ^ (Nat.card N).factorization p := by
-  rw [Subgroup.card_map_of_injective N.subtype_injective, P.card_eq_multiplicity]
-
 theorem sup_inf_eq_left_of_le_normalizer {X T A : Subgroup F} (hXA : X ≤ A)
     (hTX : T ≤ normalizer (X : Set F)) (hAT : A ⊓ T = ⊥) : (X ⊔ T) ⊓ A = X := by
   refine le_antisymm (fun y ⟨hy, hyA⟩ => ?_) (le_inf le_sup_left hXA)
@@ -61,41 +60,6 @@ theorem sup_inf_eq_left_of_le_normalizer {X T A : Subgroup F} (hXA : X ≤ A)
   have hb1 : b ∈ A ⊓ T := ⟨hbA, hb⟩
   rw [hAT, Subgroup.mem_bot] at hb1
   rwa [hb1, mul_one]
-
-theorem exists_mem_normalizer_of_lt [Finite F] {p : ℕ} [Fact p.Prime] {X Y : Subgroup F}
-    (hY : IsPGroup p Y) (hXY : X < Y) : ∃ w ∈ Y, w ∉ X ∧ w ∈ normalizer (X : Set F) := by
-  have hlt : X.subgroupOf Y < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun h => hXY.not_ge ?_
-    rwa [Subgroup.subgroupOf_eq_top] at h
-  obtain ⟨V, hle, hnormal, hidx⟩ := p_group_normalizer_step hY hlt
-  have hnot : ¬ V ≤ X.subgroupOf Y := fun h => by
-    have h1 := Subgroup.relIndex_eq_one.2 h
-    rw [hidx] at h1
-    exact (Fact.out : p.Prime).one_lt.ne' h1
-  obtain ⟨w, hwV, hwX⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
-  refine ⟨w, w.2, hwX, ?_⟩
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have hmem : (⟨⟨h, hXY.le hh⟩, hle hh⟩ : V) ∈ (X.subgroupOf Y).subgroupOf V := hh
-    exact hnormal.conj_mem _ hmem ⟨w, hwV⟩
-  · intro hh
-    have hY' : (w : F) * h * (w : F)⁻¹ ∈ Y := hXY.le hh
-    have hhY : h ∈ Y := by
-      simpa [mul_assoc] using Y.mul_mem (Y.mul_mem (Y.inv_mem w.2) hY') w.2
-    have hwh : (⟨h, hhY⟩ : Y) = w⁻¹ * ⟨(w : F) * h * (w : F)⁻¹, hY'⟩ * w :=
-      Subtype.ext (by simp [mul_assoc])
-    have hmem : (⟨⟨(w : F) * h * (w : F)⁻¹, hY'⟩, hle hh⟩ : V) ∈
-        (X.subgroupOf Y).subgroupOf V := hh
-    have hconj := hnormal.conj_mem _ hmem ⟨w, hwV⟩⁻¹
-    have h2 : ((⟨w, hwV⟩⁻¹ * ⟨⟨(w : F) * h * (w : F)⁻¹, hY'⟩, hle hh⟩ * (⟨w, hwV⟩⁻¹)⁻¹ : V) :
-        Y) = ⟨h, hhY⟩ := by
-      rw [hwh]
-      simp
-    change (((⟨w, hwV⟩⁻¹ * ⟨⟨(w : F) * h * (w : F)⁻¹, hY'⟩, hle hh⟩ * (⟨w, hwV⟩⁻¹)⁻¹ : V) :
-      Y) : F) ∈ X at hconj
-    rwa [h2] at hconj
 
 theorem coprime_two_card_pPrimeCore (U : Type*) [Group U] [Finite U] :
     Nat.Coprime 2 (Nat.card (CFSG.pPrimeCore 2 U)) := by
@@ -257,7 +221,7 @@ theorem two_group_action_sylow_center_embedding_or_centralizing_residual [Finite
       rw [← hRcard, ← hScard, hRT] at hlt
       exact lt_irrefl _ hlt
     obtain ⟨w, hwST, hwRT, hwN⟩ :=
-      exists_mem_normalizer_of_lt (hS2.to_sup_of_normal_left' hT hTS) hRTlt
+      RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt (hS2.to_sup_of_normal_left' hT hTS) hRTlt
     have hw : w ∈ ((S ⊔ T : Subgroup F) : Set F) := hwST
     rw [Subgroup.coe_mul_of_right_le_normalizer_left S T hTS] at hw
     obtain ⟨s, hs, t, ht, rfl⟩ := Set.mem_mul.1 hw
@@ -274,7 +238,7 @@ theorem two_group_action_sylow_center_embedding_or_centralizing_residual [Finite
   have hequalEmbed : 2 ^ (Nat.card U).factorization 2 = 2 ^ (Nat.card A).factorization 2 →
       ¬ A ⊓ normalizer ((S ⊔ T : Subgroup F) : Set F) ≤ U →
         ∃ x ∈ A ⊓ normalizer ((R ⊔ T : Subgroup F) : Set F), x ∉ U := fun heq hN => by
-    obtain ⟨x, hx, hxU⟩ := IsConcreteLE.not_le_iff_exists.1 hN
+    obtain ⟨x, hx, hxU⟩ := not_le_iff_exists_mem_notMem.1 hN
     exact ⟨x, by rwa [hequal heq], hxU⟩
   have hle : 2 ^ (Nat.card U).factorization 2 ≤ 2 ^ (Nat.card A).factorization 2 := by
     rw [← hRcard, ← hScard]

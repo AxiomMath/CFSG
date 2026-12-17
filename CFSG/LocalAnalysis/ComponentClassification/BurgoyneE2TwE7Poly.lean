@@ -42,12 +42,12 @@ theorem eq_zero_of_forall_sum_smul_eq_zero {L : Type} [Field L] {τ : Tag} {ι' 
   classical
   refine Finsupp.lhom_ext' fun j => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.zero_apply,
-    Finsupp.coe_zero, Pi.zero_apply]
+    FunLike.coe_zero, Pi.zero_apply]
   refine eq_zero_of_forall_sum_eq_zero hf s e he hD hcard
     (fun y => N y (Finsupp.single j 1) a) (fun i => ?_) hx
   have h1 := congrArg (fun A : Module.End L (RootModule τ L) => A (Finsupp.single j 1) a) (h i)
-  simp only [LinearMap.sum_apply, LinearMap.smul_apply, Finsupp.coe_finsetSum,
-    Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul, LinearMap.zero_apply, Finsupp.coe_zero,
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, FunLike.coe_sum,
+    Finset.sum_apply, smul_apply, smul_eq_mul, LinearMap.zero_apply, FunLike.coe_zero,
     Pi.zero_apply] at h1
   exact h1
 

@@ -172,7 +172,7 @@ theorem exoticFixedGroup_lin [Finite F] (hF : Nat.card F % 4 = 3)
     ExoticFixedGroup β z (Nat.card F) := by
   obtain ⟨g, hgs, hdet, hact⟩ := hβ
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hβ' : ∀ k : ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 F),
       ((β k : ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 F)) : GL (Fin 4) F) = linAut g k := hact
   have hzfix : β z = z := by
@@ -216,7 +216,7 @@ theorem exoticFixedGroup_uni [Finite F] {q : ℕ} (hF : Nat.card F = q ^ 2) (hq 
   have hodd : Odd (Nat.card K₀) := by
     rw [hK₀]
     exact Nat.odd_iff.2 (by omega)
-  have h2 : (2 : K₀) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K₀) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   refine ExoticFixedGroup.of_omegaSplit hzfix ?_
   let e1 : ↥(fixedSub β) ≃* ↥(uniFixed q bar g) := fixedSubEquiv _ β (uniAut bar g) hβ'
   have hs := omegaSplit_soMat h2 G₀ hG₀s hG₀d
@@ -230,13 +230,6 @@ end UniMain
 section Conj
 
 variable {F : Type} [Field F]
-
-theorem det_eq_one_of_mem_statedSL (w : ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 F)) :
-    ((w : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det = 1 := by
-  have : (w : GL (Fin 4) F) ∈ detOne F 4 := by
-    rw [← statedSL_eq_detOne]
-    exact w.2
-  exact this
 
 theorem det_mul_gl (a b : GL (Fin 4) F) :
     ((a * b : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det =
@@ -266,7 +259,7 @@ theorem IsExoticLin.conj_mul {β : MulAut ↥(CFSG.Assembly.LowTwoRank.StatedSL 
     exact h3
   refine ⟨(w : GL (Fin 4) F) * g, ?_, ?_, ?_⟩
   · rw [Units.val_mul, Matrix.transpose_mul, hgs, h1]
-  · rw [det_mul_gl, det_eq_one_of_mem_statedSL w, one_mul]
+  · rw [det_mul_gl, det_stated_eq_one w, one_mul]
     exact hdet
   · intro k
     have hk := hact k
@@ -401,17 +394,6 @@ end Abstract
 section Consequences
 
 variable {Γ : Type} [Group Γ]
-
-theorem sixteen_dvd_pow_four_sub_one {q : ℕ} (hq : Odd q) : 16 ∣ q ^ 4 - 1 := by
-  have hq' : q % 2 = 1 := Nat.odd_iff.1 hq
-  have hpos : 0 < q := hq.pos
-  have h16 : q ^ 4 % 16 = 1 := by
-    have key : ∀ r : Fin 16, r.val % 2 = 1 → r.val ^ 4 % 16 = 1 := by decide
-    have := key ⟨q % 16, Nat.mod_lt _ (by norm_num)⟩ (by simp only; omega)
-    rw [Nat.pow_mod]
-    exact this
-  have h1 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hpos
-  omega
 
 theorem natCard_pos_aux {q c : ℕ} (hq1 : 1 < q) (hc : c * 2 = q ^ 2 * (q ^ 4 - 1)) : c ≠ 0 := by
   rintro rfl

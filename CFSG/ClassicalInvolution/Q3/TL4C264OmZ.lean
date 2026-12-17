@@ -24,15 +24,15 @@ theorem centOmega3_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
   unfold CentOmega3 at h ⊢
   rcases h with h | h | h | ⟨k, hk, h⟩ | ⟨k, hk, h⟩ | ⟨k, hk, h⟩
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' h)
-  · exact Or.inr (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' h))
-  · exact Or.inr (Or.inr (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' h)))
+  · exact Or.inl (Blueprint.LieModel.of_mulEquiv e' h)
+  · exact Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e' h))
+  · exact Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e' h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' h⟩)))
+      ⟨k, hk, Blueprint.LieModel.of_mulEquiv e' h⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' h⟩))))
+      ⟨k, hk, Blueprint.LieModel.of_mulEquiv e' h⟩))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨k, hk, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' h⟩))))
+      ⟨k, hk, Blueprint.LieModel.of_mulEquiv e' h⟩))))
 
 section Section
 
@@ -116,7 +116,7 @@ theorem TightStd8R.secOrb_eq_top_of_E4 (h4 : Thm4RBelow 3 n)
   have hcJ := Vtx.commutes_of_not_conj h4 hΦ hO hn hM hJΦ hncJ
   obtain ⟨-, hne, T', hT', hT'J, hT'N⟩ := hs.secImg_J_mem_omegaNbr
   have hT'syl : IsSylow2In T' (secImg Ω (z * t) J) :=
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
   have hHN : secImg Ω (z * t) K ⊔ T' ≤
       Subgroup.normalizer ((secImg Ω (z * t) K : Subgroup _) : Set _) :=
     sup_le Subgroup.le_normalizer hT'N

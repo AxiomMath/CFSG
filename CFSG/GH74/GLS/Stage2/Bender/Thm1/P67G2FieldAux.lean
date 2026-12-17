@@ -9,13 +9,6 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
 open CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
-theorem five_le_of_ne_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  have h2 := hp.two_le
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    exact absurd hp (by decide)
-  omega
-
 
 theorem dvd_of_forall_pow_prime_pow_eq {p d j : ℕ} (hp : p.Prime) (L : Type) [Field L] [Finite L]
     (hL : Nat.card L = p ^ d) (h : ∀ x : L, x ^ p ^ j = x) : d ∣ j := by
@@ -62,14 +55,14 @@ theorem dvd_of_forall_pow_prime_pow_eq {p d j : ℕ} (hp : p.Prime) (L : Type) [
       exact Nat.pow_lt_pow_right hp.one_lt hrn
   have hc : P.coeff (p ^ r) = 1 := by
     simp only [hP, Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_X,
-      show (1 : ℕ) ≠ p ^ r by omega, ↓reduceIte, sub_zero]
+      show p ^ r ≠ 1 by omega, ↓reduceIte, sub_zero]
   rw [hP0, Polynomial.coeff_zero] at hc
   exact zero_ne_one hc
 
 theorem eq_bot_of_normal_abelian_of_isQuasisimple {Q : Type*} [Group Q]
     (hQ : CFSG.IsQuasisimple Q) (hZ : Subgroup.center Q = ⊥) (N : Subgroup Q) [N.Normal]
     (hN : ∀ x y : N, x * y = y * x) : N = ⊥ := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ N with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ N with h | h
   · rwa [hZ, le_bot_iff] at h
   · exfalso
     obtain ⟨-, -, a, b, hab⟩ := hQ

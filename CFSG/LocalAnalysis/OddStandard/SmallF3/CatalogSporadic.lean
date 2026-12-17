@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.CatalogOrders
 public import CFSG.LocalAnalysis.OddStandard.SporadicRow.AnyMain
 public import CFSG.LocalAnalysis.OddStandard.L2Ree.Common
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem not_sporadicRep_of_standard {G : Type} [Group G] [Finite G] {L : Subgrou
   have hQle : Nat.card (L ⧸ center L) ≤ Nat.card L := Nat.le_of_dvd Nat.card_pos hQL
   obtain ⟨τ, n, p, f, hp, hp2, _hadm, hm⟩ := oddLieType hQ
   have hodd := CFSG.ComponentClassification.HarrisLit.T1.SporRow.oddLieOrder_of_lieModel hp hp2 hm
-  obtain ⟨eB⟩ := CFSG.OddStandard.L2Ree.nonempty_quotient_center_subgroupOf hLt
+  obtain ⟨eB⟩ := centralQuot_equiv hLt
   cases s with
   | M11 => exact not_card_dvd_card_of_isSporadic hQ (.inl ⟨e⟩) hQG
   | M12 => exact not_card_dvd_card_of_isSporadic hQ (.inr (.inl ⟨e⟩)) hQG

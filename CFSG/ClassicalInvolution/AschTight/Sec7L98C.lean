@@ -20,7 +20,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -32,12 +31,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -47,6 +43,19 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -124,14 +133,14 @@ theorem R'_le_N_UV [Finite G] {u v : G} (hu : Subgroup.zpowers u = K ⊓ W)
   have huKW : u ∈ K ⊓ W := hu ▸ Subgroup.mem_zpowers u
   have hvJW : v ∈ J ⊓ W := hv ▸ Subgroup.mem_zpowers v
   have hvR : v ∈ Subgroup.normalizer ((K' ⊓ (S : Subgroup G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf (c.V_le_N_K' hvJW) (Subgroup.le_normalizer (c.hWS hvJW.2))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (c.V_le_N_K' hvJW) (Subgroup.le_normalizer (c.hWS hvJW.2))
   have hcomm : Commutes (Subgroup.zpowers u) (K' ⊓ (S : Subgroup G)) := by
     refine Sec6Gen.commutes_of_twin_of_isPGroup c.hΩ c.hK c.hK' c.hne.symm c.hz c.hzK'
       (hu ▸ inf_le_left) inf_le_left (S.isPGroup.to_le (sup_le ?_ inf_le_right))
     rw [hu]
     exact inf_le_right.trans c.hWS
   refine le_normalizer_of_conjSub_le fun r hr => ?_
-  rw [conjSub_sup_eq, AscL62.conjSub_zpowers_eq, AscL62.conjSub_zpowers_eq]
+  rw [conjSub_sup_eq, ExactLayer.conjSub_zpowers, ExactLayer.conjSub_zpowers]
   refine sup_le ?_ ?_
   · rw [Subgroup.zpowers_le]
     apply Subgroup.mem_sup_left

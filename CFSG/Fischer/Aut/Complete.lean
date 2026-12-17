@@ -1,17 +1,15 @@
 module
 
 public import CFSG.Fischer.Aut.TwoPower
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
 namespace CFSG.Fischer
 
 variable {G : Type*} [Group G]
-
-theorem mul_conj_mul_inv (γ : MulAut G) (g : G) : γ * MulAut.conj g * γ⁻¹ = MulAut.conj (γ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem eq_one_of_commute_innerAut (hZ : Subgroup.center G = ⊥) {γ : MulAut G}
     (h : ∀ g : G, γ * MulAut.conj g = MulAut.conj g * γ) : γ = 1 := by
@@ -72,15 +70,6 @@ theorem eq_top_of_complete [Finite G] (hZ : Subgroup.center G = ⊥) {R : Subgro
     (hout : ∀ α : MulAut G, ∃ k : ℕ, α ^ (2 ^ k) ∈ innerAut G) : R = ⊤ :=
   eq_top_of_outTwo hout hR (normalizer_eq_of_complete hZ hR hcomp)
 
-theorem commutator_le_of_index_two {A : Type*} [Group A] {H : Subgroup A} (h : H.index = 2) :
-    commutator A ≤ H := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two h,
-    Subgroup.mul_mem_iff_of_index_two h, Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff,
-    inv_mem_iff]
-  tauto
-
 theorem mulAutConj_injective (hZ : Subgroup.center G = ⊥) :
     Function.Injective (MulAut.conj : G →* MulAut G) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -95,7 +84,7 @@ theorem mulAutConj_injective (hZ : Subgroup.center G = ⊥) :
 
 theorem commutator_mulAut_eq (hperf : commutator G = ⊤) (hidx : (innerAut G).index = 2) :
     commutator (MulAut G) = innerAut G := by
-  apply le_antisymm (commutator_le_of_index_two hidx)
+  apply le_antisymm (Wreathed.BrauerWong.commutator_le_of_index_two hidx)
   rw [innerAut, MonoidHom.range_eq_map, ← hperf, commutator_def, Subgroup.map_commutator,
     commutator_def]
   exact Subgroup.commutator_mono le_top le_top

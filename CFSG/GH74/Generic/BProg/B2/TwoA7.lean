@@ -23,31 +23,6 @@ section Stage2
 
 variable {x : G} {K A M P Q : Subgroup G}
 
-theorem A_le_centralizer_u (hs : Stage2Setup G x K A M P Q) {u : G} (hu : u ∈ Q) :
-    A ≤ centralizer ({u} : Set G) := by
-  have hux : u ∈ centralizer ({x} : Set G) := (hs.Q_eq ▸ hu : u ∈ P ⊓ CxK x K).2.1
-  obtain ⟨-, -, -, hcase⟩ := hs.src
-  rcases hcase with ⟨hAK, -⟩ | ⟨E, hEK, hAE, -, -, -, -⟩
-  · intro a ha
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_Q_inf hs u hu a ⟨ha, hAK ha⟩).symm
-  · have hEA : E ≤ A := hAE ▸ le_sup_left
-    rw [hAE]
-    refine sup_le (fun e he => ?_) (Subgroup.zpowers_le.mpr ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (commute_Q_inf hs u hu e ⟨hEA he, hEK he⟩).symm
-    · exact mem_centralizer_symm hux
-
-theorem normalizer_inf_K_le_M (hs : Stage2Setup G x K A M P Q) :
-    normalizer ((A ⊓ K : Subgroup G) : Set G) ≤ M := by
-  obtain ⟨-, hAel, hAcard, -⟩ := hs.src
-  have hr3 : pRank 2 ↥A = 3 := pRank_eq_of_card_eq_pow one_lt_two (by simpa using hAcard)
-  have hAe3 : IsE 3 ⊤ A := ⟨le_top, hAel, hr3.ge⟩
-  have hbal := hs.reg.1
-  have hE : IsE 2 A (A ⊓ K) := isE_inf_K hs
-  have h2 : normalizer ((A ⊓ K : Subgroup G) : Set G) ≤ gammaK 2 A 2 :=
-    le_iSup₂_of_le (A ⊓ K) inf_le_left (le_iSup_of_le hE.2.2 le_rfl)
-  exact fun g hg => hs.le_M ((gammaK_le_normalizer_thetaHalf_one hAe3 hbal.1 hbal.2) (h2 hg))
-
 theorem exists_twoA7_pair {H : Subgroup G} (hs : Stage2Setup G x K A M P Q)
     (h1 : Stage2Concl1Core x K M Q H) {J : Subgroup (Mbar M)} (hJ : IsComponent J)
     (hdc : IsDoubleCoverOfAlt ↥J 7)
@@ -82,7 +57,7 @@ theorem exists_twoA7_pair {H : Subgroup G} (hs : Stage2Setup G x K A M P Q)
   have hKM : K ≤ M := h1.K_le
   have hYM : Hu ⊓ centralizer (E : Set G) ≤ M :=
     inf_le_right.trans ((Subgroup.centralizer_le_normalizer (E : Set G)).trans
-      (normalizer_inf_K_le_M hs))
+      (Prop111.normalizer_inf_le_M hs))
   set T : Subgroup G := E ⊔ zpowers u with hT
   have hTP : T ≤ P := sup_le hEP (Subgroup.zpowers_le.mpr huP)
   have hT2 : IsPGroup 2 ↥T := hP2.to_le hTP
@@ -146,7 +121,7 @@ theorem exists_twoA7_pair {H : Subgroup G} (hs : Stage2Setup G x K A M P Q)
   obtain ⟨I, hIc, huI, ⟨eI⟩⟩ := exists_lift_component hDcomp huHu hu2el huD
   obtain ⟨eD⟩ := equiv_image_of_equiv hJ₂Hu hDcomp eJ₂
   exact ⟨I, ⟨hu2, hrank, hIc⟩, huI,
-    CFSG.GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr (eI.trans eD).symm hdc⟩
+    IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (eI.trans eD).symm hdc⟩
 
 end Stage2
 

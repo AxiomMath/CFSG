@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SLB4A.ClassExc
 public import CFSG.Timmesfeld.Orders.ExceptionalTorus
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_elemAbelian_of_hom {A G : Type*} [CommGroup A] [Group G] [Finite 
   · let f : T →* G := Θ.comp T.subtype
     have hr : f.range = T.map Θ := by
       ext g
-      simp [f, MonoidHom.mem_range, Subgroup.mem_map]
+      simp [f, Subgroup.mem_map]
     have h1 : Nat.card T = Nat.card f.range * Nat.card f.ker := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
         Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]

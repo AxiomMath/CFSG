@@ -5,6 +5,7 @@ public import CFSG.Holt.H78.Lemma27Real
 public import CFSG.Holt.H78.Lemma27SE
 import CFSG.Holt.H78.SEModelFive
 import CFSG.Holt.H78.Sec4KnownKV
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,16 +17,6 @@ open scoped Pointwise
 theorem mem_fixSet_zpowers_iff {G Ω : Type*} [Group G] [MulAction G Ω] {v : G} {ω : Ω} :
     ω ∈ fixSet Ω (Subgroup.zpowers v) ↔ v • ω = ω := by
   rw [fixSet_zpowers, mem_fixedBy]
-
-theorem mem_centralizer_zpowers_iff {G : Type*} [Group G] {v c : G} :
-    c ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) ↔ c * v = v * c := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact (h v (Subgroup.mem_zpowers v)).symm
-  · intro h g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    exact (Commute.zpow_left (Commute.symm h) k).eq
 
 section Config
 
@@ -68,7 +59,7 @@ theorem v_mul_v : v * v = 1 := by
   rw [← sq, ← C.isTypeL.orderOf_eq_two, pow_orderOf_eq_one]
 
 theorem isPGroup_zpowers : IsPGroup 2 (Subgroup.zpowers v) :=
-  isPGroup_zpowers_of_orderOf_eq_two C.isTypeL.orderOf_eq_two
+  isPGroup_zpowers_of_orderOf_two C.isTypeL.orderOf_eq_two
 
 theorem v_mem_stabilizer_pair : v ∈ stabilizer G ({α, C.β} : Set Ω) :=
   stabilizer_inf_le_stabilizer_pair α C.β
@@ -224,7 +215,7 @@ theorem exists_mem_longInvSwap_mul (hS : Sec4Setting G Ω) :
   have htt : t * v = u := by
     rw [← htuv, ← mul_assoc, mul_self_eq_one_of_mem_longInv ht.1, one_mul]
   have htC : t ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) :=
-    mem_centralizer_zpowers_iff.mpr htv
+    Walter.J1Props.mem_centralizer_zpowers_iff.mpr htv
   have hV := C.isPGroup_zpowers
   have h3 := three_le_card_fixSet_of_isTypeL hS.star C.isTypeL
   have hK := hS.star_typeLSection C.isTypeL
@@ -235,7 +226,7 @@ theorem exists_mem_longInvSwap_mul (hS : Sec4Setting G Ω) :
   obtain ⟨h, -, hconj⟩ := exists_mem_jHull_conj_eq hK
     (hS.holtTheorem1Below_typeLSection C.isTypeL) htK hπ.1
   obtain ⟨c, hc, hch⟩ := mem_centralizerImage.mp h.2
-  have hcv : c * v = v * c := mem_centralizer_zpowers_iff.mp hc
+  have hcv : c * v = v * c := Walter.J1Props.mem_centralizer_zpowers_iff.mp hc
   have hcv' : c⁻¹ * v = v * c⁻¹ := by
     rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, hcv, mul_inv_cancel_right]
   have hch' : ∀ ω : fixSet Ω (Subgroup.zpowers v),

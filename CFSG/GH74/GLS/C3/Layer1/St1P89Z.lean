@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Tools
 public import CFSG.GH74.GLS.C3.Layer1.St1Conj
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -251,10 +257,10 @@ theorem isStar2_of_mem_M0 (c : Cfg89T G T P Q u z x f r s) {t : G} (ht : t ∈ M
       · intro g hg
         have hcomm : ∀ a ∈ zpowers u, ∀ b ∈ zpowers f, a * b = b * a := by
           intro a ha b hb
-          rcases mem_zpowers_of_sq hu2 ha with rfl | rfl <;> rcases mem_zpowers_of_sq c.f2 hb with rfl | rfl <;>
+          rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu2 ha with rfl | rfl <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.f2 hb with rfl | rfl <;>
             simp [huf]
-        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hg
-        rcases mem_zpowers_of_sq hu2 ha with rfl | rfl <;> rcases mem_zpowers_of_sq c.f2 hb with rfl | rfl
+        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hg
+        rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu2 ha with rfl | rfl <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one c.f2 hb with rfl | rfl
         · exact ⟨1, Q.one_mem, 0, by simp⟩
         · exact ⟨1, Q.one_mem, 1, by simp⟩
         · exact ⟨a, c.u_mem, 0, by simp⟩
@@ -268,10 +274,10 @@ theorem isStar2_of_mem_M0 (c : Cfg89T G T P Q u z x f r s) {t : G} (ht : t ∈ M
       · intro g hg
         have hcomm : ∀ a ∈ zpowers u, ∀ b ∈ zpowers y, a * b = b * a := by
           intro a ha b hb
-          rcases mem_zpowers_of_sq hu2 ha with rfl | rfl <;> rcases mem_zpowers_of_sq hy2 hb with rfl | rfl <;>
+          rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu2 ha with rfl | rfl <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy2 hb with rfl | rfl <;>
             simp [huy']
-        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcomm hg
-        rcases mem_zpowers_of_sq hu2 ha with rfl | rfl <;> rcases mem_zpowers_of_sq hy2 hb with rfl | rfl
+        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hg
+        rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu2 ha with rfl | rfl <;> rcases EvenSporadicStandard.HNRecog.Section3.eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hy2 hb with rfl | rfl
         · exact ⟨1, Q.one_mem, 0, by simp⟩
         · exact ⟨q, hq, i, by simp [hy]⟩
         · exact ⟨a, c.u_mem, 0, by simp⟩
@@ -285,35 +291,16 @@ theorem isStar2_of_mem_M0 (c : Cfg89T G T P Q u z x f r s) {t : G} (ht : t ∈ M
     intro a ha b hb
     have := Subgroup.mem_centralizer_iff.mp (hE4c hb) a (hVP ha)
     exact this
-  have hEel : Open.IsElemAbelian 2 (V ⊔ E4) := IsElemAbelian.sup hVel hE4el hcomm
+  have hEel : Open.IsElemAbelian 2 (V ⊔ E4) := Open.IsElemAbelian.sup_of_commute hVel hE4el hcomm
   have hEcard : Nat.card ↥(V ⊔ E4) = 16 := by
-    rw [card_sup_of_commute hcomm hinf, hVcard, hE4card]
+    rw [card_sup_eq_mul hcomm hinf, hVcard, hE4card]
   have htE : p * y ∈ V ⊔ E4 := Subgroup.mul_mem_sup hpV hyE4
   exact isStar2_of_elem16 c.rank4 hEel hEcard htE ht1
 
-omit [Finite G] in
-theorem centralizer_conj_eq' (g x : G) :
-    centralizer ({g * x * g⁻¹} : Set G) = (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext w
-  rw [Subgroup.mem_map, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ * w * g, ?_, by show g * (g⁻¹ * w * g) * g⁻¹ = w; group⟩
-    rw [mem_centralizer_singleton_iff]
-    calc g⁻¹ * w * g * x = g⁻¹ * (w * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹ * w) * g := by rw [h]
-      _ = x * (g⁻¹ * w * g) := by group
-  · rintro ⟨v, hv, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hv
-    show g * v * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * v * g⁻¹)
-    calc g * v * g⁻¹ * (g * x * g⁻¹) = g * (v * x) * g⁻¹ := by group
-      _ = g * (x * v) * g⁻¹ := by rw [hv]
-      _ = g * x * g⁻¹ * (g * v * g⁻¹) := by group
-
 theorem isStar2_conj {x : G} (h : IsStar2 x) (g : G) : IsStar2 (g * x * g⁻¹) := by
   refine ⟨?_, ?_⟩
-  · rw [orderOf_conj']; exact h.1
-  · rw [centralizer_conj_eq']
+  · rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact h.1
+  · rw [CFSG.centralizer_conj_eq]
     have e := Bg.pRank_mulEquiv (G := ↥(centralizer ({x} : Set G))) one_lt_two
       (Subgroup.equivMapOfInjective (centralizer ({x} : Set G)) (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective)

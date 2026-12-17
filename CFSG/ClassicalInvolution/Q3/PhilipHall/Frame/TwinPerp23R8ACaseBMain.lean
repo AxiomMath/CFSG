@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.RLayerCentralizer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8AXVPf
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ACaseBModel
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -540,7 +541,7 @@ private theorem caseB_cY_eq {hc : P23Cfg n Y R S t K' W u e g} {y : Y} {hyY : y 
         _ = u * (t * e) := by group
     rw [haY1, hux]
     simpa only [commutatorElement_def] using
-      CFSG.ClassicalInvolution.ModelFacts.TG3.commutatorElement_mul_of_commute (y := t * e) F.hyu
+      commutatorElement_mul_of_commute (b := t * e) F.hyu
   · have haY2 : (F.aY : Y) = t * e := by
       calc (F.aY : Y) = F.v' * (u * e) := F.haY
         _ = (F.v' * u) * e := by group

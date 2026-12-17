@@ -148,7 +148,7 @@ theorem stmtOddCoreRank' :
   have hψ : ∃ x : X, ψ x ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨x, hxX, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnt
+    obtain ⟨x, hxX, hx⟩ := not_le_iff_exists_mem_notMem.mp hnt
     apply hx
     let θ : MulAut Sg := Sg.normalizerMonoidHom ⟨x, hXN hxX⟩
     have hθfix : θ ∈ fixingSubgroup (MulAut Sg) (D : Set Sg) := by

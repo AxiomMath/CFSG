@@ -103,7 +103,7 @@ private theorem ltqS3_A22_contra {X : Type} [Group X] [Finite X]
   have hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J := fun a ha j hj => hnormA a (hAbA ha) j hj
   have hAut : ∀ E : Subgroup (MulAut ↥J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 :=
     ltqS3_card_le_nine_of_pRank
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.pRank_mulAut_le_two_of_l34
+      (LocalAnalysis.GLTheoremB.MovingAround.Claims1245.pRank_mulAut_le_two_of_modCenter
         hperfJ (ltqS3_isLThreeFour_of_hasLabel hhJ))
   have hbound : Nat.card Ab ≤ 3 ^ 3 := by
     have h := B36.card_le_of_kernel_le_zpowers (p := 3) (by norm_num) hAbab hσAb hnorm hker
@@ -158,28 +158,11 @@ private theorem ltqS3_numbers {X : Type} [Group X] [Finite X]
     have hl4 : l = 4 := by omega
     exact ⟨by rw [hk, hkl', hl4], by rw [hl, hl4]⟩
 
-private theorem ltqS3_map_eq {X : Type} [Group X] [Finite X] {A : Subgroup (MulAut X)}
-    {J : Subgroup X} (hnorm : ∀ a ∈ A, ∀ j ∈ J, a j ∈ J) {a : MulAut X} (ha : a ∈ A) :
-    J.map a.toMonoidHom = J := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · intro x hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact hnorm a ha y hy
-  · rw [Subgroup.card_map_of_injective a.injective]
-
-private theorem ltqS3_ab_le_stab {X : Type} [Group X] [Finite X] {Ab : Subgroup (MulAut X)}
-    {J : Subgroup X} (hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J) :
-    Ab ≤ CFSG.GroupActions.subgroupStabAut J := by
-  intro a ha
-  show J.map a.toMonoidHom = J
-  exact ltqS3_map_eq hnorm ha
-
 private noncomputable def ltqS3_restrict {X : Type} [Group X] [Finite X]
     (Ab : Subgroup (MulAut X)) (J : Subgroup X) (hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J) :
     Ab →* MulAut ↥J where
   toFun a := CFSG.GroupActions.subgroupStabRestrict J
-    ⟨(a : MulAut X), ltqS3_ab_le_stab hnorm a.2⟩
+    ⟨(a : MulAut X), B36.ltqRt_ab_le_stab hnorm a.2⟩
   map_one' := by ext j; rfl
   map_mul' a b := by ext j; rfl
 
@@ -187,19 +170,6 @@ private theorem ltqS3_restrict_apply {X : Type} [Group X] [Finite X]
     {Ab : Subgroup (MulAut X)} {J : Subgroup X}
     {hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J} (a : Ab) (j : ↥J) :
     ((ltqS3_restrict Ab J hnorm a j : ↥J) : X) = (a : MulAut X) j.1 := rfl
-
-private theorem ltqS3_hasLabel_subgroupOf {G : Type} [Group G] {lab : LargeEvenLabel}
-    {J X : Subgroup G} (hJX : J ≤ X)
-    (h : GGHasLabel lab (↥J ⧸ Subgroup.center ↥J)) :
-    GGHasLabel lab (↥(J.subgroupOf X) ⧸ Subgroup.center ↥(J.subgroupOf X)) := by
-  let e : ↥(J.subgroupOf X) ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJX
-  have hmap : Subgroup.map e (Subgroup.center ↥(J.subgroupOf X)) = Subgroup.center ↥J :=
-    Subgroup.map_center_eq e
-  let iso : (↥(J.subgroupOf X) ⧸ Subgroup.center ↥(J.subgroupOf X)) ≃*
-      (↥J ⧸ Subgroup.center ↥J) := QuotientGroup.congr _ _ e hmap
-  refine largeEvenRawDatum_mono (fun R _ _ _ hq => ?_) h
-  obtain ⟨g⟩ := hq
-  exact ⟨iso.trans g⟩
 
 private theorem ltqS3_statedClassicalModel_twA41 {R : Type} [Group R]
     (h : GGHasLabel ⟨.twA, 4, 1⟩ R) : CFSG.Open.StatedClassicalModel R .PSU 5 2 1 := by
@@ -212,14 +182,6 @@ private theorem ltqS3_statedClassicalModel_twA41 {R : Type} [Group R]
     statedClassicalModel_unitary (K := K) 5 1 hKcard
       ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩
   exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hmod
-
-private theorem ltqS3_statedClassicalModel_D4 {R : Type} [Group R] {n : ℕ} (hn : 1 ≤ n)
-    (h : GGHasLabel ⟨.D, 4, n⟩ R) : CFSG.Open.StatedClassicalModel R .POmegaPlus 4 2 n := by
-  unfold GGHasLabel at h
-  dsimp only [CFSG.StandardType.LargeEvenRawDatum] at h
-  unfold LargeEvenRecipeOmegaPlus at h
-  obtain ⟨K, hK, hKfin, hKcard, ⟨e⟩⟩ := h
-  exact ⟨⟨Nat.prime_two, hn, le_rfl⟩, K, hK, hKfin, hKcard, ⟨e⟩⟩
 
 private theorem ltqS3_center_twA41 {Y : Type} [Group Y] [Finite Y]
     (hY : CFSG.Assembly.IsQuasisimple Y)
@@ -241,10 +203,10 @@ private theorem ltqS3_center_D4 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 
     ¬ 3 ∣ Nat.card (Subgroup.center Y) := by
   have : Group.IsPerfect Y := ⟨hY.1⟩
   have hSC : CFSG.Open.StatedClassicalModel (Y ⧸ Subgroup.center Y) .POmegaPlus 4 2 n :=
-    ltqS3_statedClassicalModel_D4 hn h
+    pzmd_model hn h
   have hdvd : Nat.card (Subgroup.center Y) ∣
       Nat.card (Open.griessHopfMultiplier (Y ⧸ Subgroup.center Y)) :=
-    CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier
+    Quasithin.H13.SLMult.card_center_dvd_multiplier
       (Q := Y) (S := Y ⧸ Subgroup.center Y) (MulEquiv.refl _)
   rcases eq_or_lt_of_le hn with rfl | hn2
   · intro h3
@@ -273,32 +235,6 @@ private theorem ltqS3_center_D4 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 
     rw [hbot, Subgroup.card_bot]
     norm_num
 
-private theorem ltqS3_eq_of_mul_inv_mem_center {X : Type} [Group X]
-    (hperf : commutator X = ⊤) {α β : MulAut X}
-    (h : ∀ l : X, α l * (β l)⁻¹ ∈ Subgroup.center X) : α = β := by
-  let δ : X →* X :=
-    { toFun := fun l => α l * (β l)⁻¹
-      map_one' := by simp
-      map_mul' := fun l m => by
-        have hzm : (α m * (β m)⁻¹) * (β l)⁻¹ = (β l)⁻¹ * (α m * (β m)⁻¹) :=
-          (Subgroup.mem_center_iff.mp (h m) ((β l)⁻¹)).symm
-        show α (l * m) * (β (l * m))⁻¹ = (α l * (β l)⁻¹) * (α m * (β m)⁻¹)
-        rw [map_mul, map_mul, mul_inv_rev]
-        calc α l * α m * ((β m)⁻¹ * (β l)⁻¹)
-            = α l * ((α m * (β m)⁻¹) * (β l)⁻¹) := by group
-          _ = α l * ((β l)⁻¹ * (α m * (β m)⁻¹)) := by rw [hzm]
-          _ = (α l * (β l)⁻¹) * (α m * (β m)⁻¹) := by group }
-  have hδcenter : ∀ l, δ l ∈ Subgroup.center X := h
-  have hker : commutator X ≤ δ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp (hδcenter b)) (δ a)
-  have htop : δ.ker = ⊤ := by rw [eq_top_iff, ← hperf]; exact hker
-  ext l
-  have hl : l ∈ δ.ker := by rw [htop]; exact Subgroup.mem_top l
-  exact mul_inv_eq_one.mp (by simpa [δ] using hl)
-
 private theorem ltqS3_inner_twA41 {X : Type} [Group X] [Finite X]
     {A Ab : Subgroup (MulAut X)} {σ : MulAut X} {J : Subgroup X}
     (hd : GGTPNBasicB 3 (3 ^ 6) (fun _ _ => True) A Ab σ J)
@@ -320,7 +256,7 @@ private theorem ltqS3_inner_twA41 {X : Type} [Group X] [Finite X]
     rw [Subgroup.eq_bot_iff_forall]
     intro α hα
     rw [CFSG.OrderReductions.FrattiniAutomorphisms.mem_quotientAutomorphism_kernel] at hα
-    refine ltqS3_eq_of_mul_inv_mem_center hperf (β := 1) fun l => ?_
+    refine r4m_eq_of_mul_inv_mem_center hperf (β := 1) fun l => ?_
     rw [MulAut.one_apply, ← QuotientGroup.eq_one_iff]
     have h1 : QuotientGroup.mk' (Subgroup.center ↥J) (α l) *
         (QuotientGroup.mk' (Subgroup.center ↥J) l)⁻¹ = 1 := by
@@ -646,12 +582,12 @@ theorem ggB36KernelFail_of_transfer
     exact hflat.2.2.2
   · rcases hlabJ with hA22 | htwA41 | hD4
     · rw [hA22] at hhasJ
-      exact (ltqS3_A22_contra hdB (ltqS3_hasLabel_subgroupOf hJK hhasJ)).elim
+      exact (ltqS3_A22_contra hdB (r4m_hasLabel_subgroupOf hJK hhasJ)).elim
     · left
       rw [htwA41] at hhasJ
       have hhasJ' : GGHasLabel ⟨.twA, 4, 1⟩
           (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-        ltqS3_hasLabel_subgroupOf hJK hhasJ
+        r4m_hasLabel_subgroupOf hJK hhasJ
       have hZ : ¬ 3 ∣ Nat.card (Subgroup.center ↥(J.subgroupOf K)) :=
         ltqS3_center_twA41 hquasi hhasJ'
       have hinner := ltqS3_inner_twA41 hdB hhasJ' hZ
@@ -662,7 +598,7 @@ theorem ggB36KernelFail_of_transfer
       subst hlab
       have hhasJ' : GGHasLabel ⟨.D, 4, labL.n⟩
           (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-        ltqS3_hasLabel_subgroupOf hJK hhasJ
+        r4m_hasLabel_subgroupOf hJK hhasJ
       have hΛJ' : LargeEvenInLambda2 ⟨.D, 4, labL.n⟩ := hΛJ
       have hnD : 1 ≤ labL.n := hΛJ'.1
       rcases ltqS3_inner_D4 hdB hInn hΛJ' hhasJ' rfl with hesc | hinner

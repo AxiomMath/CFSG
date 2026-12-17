@@ -138,11 +138,11 @@ theorem f_not_mem_zpowers (hB : BorelData3 P M x f W) {t : GaloisField 3 n} (ht 
 
 omit [Finite G] in
 theorem x_mem_plane (x : G) (f : GaloisField 3 n → G) (t₀ : GaloisField 3 n) :
-    x ∈ plane x f t₀ := mem_sup_left (mem_zpowers x)
+    x ∈ plane x f t₀ := Subgroup.mem_sup_left (mem_zpowers x)
 
 omit [Finite G] in
 theorem f_mem_plane (x : G) (f : GaloisField 3 n → G) (t₀ : GaloisField 3 n) :
-    f t₀ ∈ plane x f t₀ := mem_sup_right (mem_zpowers _)
+    f t₀ ∈ plane x f t₀ := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem plane_le (hB : BorelData3 P M x f W) (t₀ : GaloisField 3 n) : plane x f t₀ ≤ W :=
   sup_le (zpowers_le.mpr hB.x_mem_W) (zpowers_le.mpr (hB.f_mem_W t₀))
@@ -154,7 +154,7 @@ theorem plane_le_inf (hB : BorelData3 P M x f W) (t₀ : GaloisField 3 n) :
 theorem plane_isElemAbelian (hB : BorelData3 P M x f W) (t₀ : GaloisField 3 n) :
     IsElemAbelian 3 (plane x f t₀) := by
   refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3
-    (isElemAbelian_zpowers hB.x_pow) (isElemAbelian_zpowers (hB.f_pow_three t₀)) ?_
+    (GLTheoremA.idiag_elemAbelian_zpowers hB.x_pow) (GLTheoremA.idiag_elemAbelian_zpowers (hB.f_pow_three t₀)) ?_
   rw [zpowers_le]
   refine mem_centralizer_iff.mpr fun b hb => ?_
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb

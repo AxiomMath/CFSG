@@ -2,17 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.Ctx
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.ABGLocalTools
-
-theorem exists_yComponent_dvd_aux_isComponentOf_conj {Y : Type} [Group Y] {L : Subgroup Y}
-    (hL : CFSG.Open.IsComponentOf L ⊤) (g : Y) :
-    CFSG.Open.IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ :=
-  (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g) L).mpr hL
 
 theorem exists_yComponent_dvd_aux_not_dvd_card_iSup {Y : Type} [Group Y] [Finite Y] {p : ℕ}
     (hp : p.Prime) (S : Set (Subgroup Y)) (hS : ∀ K ∈ S, ¬ p ∣ Nat.card K)
@@ -54,7 +52,7 @@ theorem exists_yComponent_dvd_aux_normal_sup {Y : Type} [Group Y] [Finite Y] {p 
     refine iSup_le fun K => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hK => ?_
-    refine hle _ ⟨exists_yComponent_dvd_aux_isComponentOf_conj hK.1 g, ?_⟩
+    refine hle _ ⟨isComponentOf_conj_aux hK.1 g, ?_⟩
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hK.2
   refine ⟨J, ⟨fun n hn g => ?_⟩, hcard, fun K hK hpK => hle K ⟨hK, hpK⟩⟩
@@ -77,24 +75,6 @@ theorem exists_yComponent_dvd_aux_isSylowOf_sup {X : Type} [Group X] [Finite X] 
   · exact hdvd h
   · rw [h1] at h
     exact hidx (h.trans h2)
-
-theorem exists_yComponent_dvd_aux_map_subtype_smul {X : Type} [Group X] {q : ℕ} [Fact q.Prime]
-    (M : Subgroup X) (g : M) (T : Sylow q M) :
-    ((g • T : Sylow q M) : Subgroup M).map M.subtype =
-      ((T : Subgroup M).map M.subtype).map (MulAut.conj (g : X)).toMonoidHom := by
-  ext x
-  simp only [Sylow.coe_subgroup_smul, Subgroup.mem_map,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · refine ⟨g⁻¹ * y * g, ?_, rfl⟩
-      simpa [MulAut.smul_def, MulAut.conj_apply] using hy
-    · simp [MulAut.conj_apply, mul_assoc]
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    refine ⟨g * z * g⁻¹, ?_, ?_⟩
-    · simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hz
-    · simp [MulAut.conj_apply]
 
 theorem exists_yComponent_dvd_aux_sylow_conj {X : Type} [Group X] [Finite X] {p : ℕ}
     [Fact p.Prime] {K P P' : Subgroup X} (h : IsSylowOf p P K) (h' : IsSylowOf p P' K) :

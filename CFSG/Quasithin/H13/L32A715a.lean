@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A520d
 public import CFSG.Quasithin.EmptyFaithful.R3c5Gen
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -12,26 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 section Quot
 
 variable {G : Type} [Group G]
-
-theorem pCoreOf_eq_inf_pCoreOf [Finite G] {Y H : Subgroup G} (hYH : Y ≤ H)
-    (hHY : H ≤ Subgroup.normalizer (Y : Set G)) : pCoreOf 2 Y = Y ⊓ pCoreOf 2 H := by
-  apply le_antisymm
-  · refine le_inf (pCoreOf_le 2 Y) ?_
-    refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans hYH) ?_ (pCoreOf_isPGroup 2 Y)
-    exact hHY.trans (normalizer_le_normalizer_pCoreOf 2 Y)
-  · refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-      ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
-    intro g hg
-    have hgH : g ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H (hYH hg)
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨hxY, hxH⟩
-      exact ⟨(Subgroup.mem_normalizer_iff.mp (hHY (hYH hg)) x).mp hxY,
-        (Subgroup.mem_normalizer_iff.mp hgH x).mp hxH⟩
-    · rintro ⟨hxY, hxH⟩
-      exact ⟨(Subgroup.mem_normalizer_iff.mp (hHY (hYH hg)) x).mpr hxY,
-        (Subgroup.mem_normalizer_iff.mp hgH x).mpr hxH⟩
 
 @[expose] noncomputable def toStar (H K : Subgroup G) (hKH : K ≤ H) :
     ↥K →* ↥H ⧸ CFSG.pCore 2 ↥H :=
@@ -59,7 +40,7 @@ theorem mem_ker_toStar {H K : Subgroup G} (hKH : K ≤ H) {k : ↥K} :
     (↥K ⧸ (pCoreOf 2 K).subgroupOf K) ≃* ↥(modO2Image H K) :=
   have hker : (pCoreOf 2 K).subgroupOf K = (toStar H K hKH).ker := by
     ext k
-    rw [Subgroup.mem_subgroupOf, mem_ker_toStar, pCoreOf_eq_inf_pCoreOf hKH hHK]
+    rw [Subgroup.mem_subgroupOf, mem_ker_toStar, S152Y.pCoreOf_eq_inf_of_normalizer hKH hHK]
     exact ⟨fun h => h.2, fun h => ⟨k.2, h⟩⟩
   (QuotientGroup.quotientMulEquivOfEq hker).trans
     ((QuotientGroup.quotientKerEquivRange (toStar H K hKH)).trans
@@ -117,19 +98,19 @@ theorem lemma14_7_15_one (h331 : Stmt3_3_1) (hThm : Thm14_5_3) (h1222 : Stmt12_2
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 K hy) _).mp (inv_mem hq)
     rw [show q * y * q⁻¹ * y⁻¹ = q * (y * q⁻¹ * y⁻¹) by group]
     exact mul_mem hq h1⟩
-  have hZ3 : ∀ z ∈ o2z K, z ^ 3 ∈ pCoreOf 2 K := fun z hz => hK3 z (o2z_le K hz)
+  have hZ3 : ∀ z ∈ o2z K, z ^ 3 ∈ pCoreOf 2 K := fun z hz => hK3 z (R727.o2z_le K hz)
   have hK03 : (pCoreOf 2 (oTwoUpper (o2z K))).relIndex (oTwoUpper (o2z K)) = 3 := by
-    rw [relIndex_oTwoUpper_eq hQZ (o2z_le K) hZ3, relIndex_o2z hP]
+    rw [relIndex_oTwoUpper_eq hQZ (R727.o2z_le K) hZ3, relIndex_o2z hP]
   have hHK0 : H ≤ Subgroup.normalizer (oTwoUpper (o2z K) : Set G) :=
     (hHK.trans (normalizer_le_normalizer_o2z K)).trans (normalizer_le_normalizer_oTwoUpper _)
-  have hK0H : oTwoUpper (o2z K) ≤ H := (oTwoUpper_le _).trans ((o2z_le K).trans hKH)
+  have hK0H : oTwoUpper (o2z K) ≤ H := (oTwoUpper_le _).trans ((R727.o2z_le K).trans hKH)
   have hK0M : oTwoUpper (o2z K) ≤ Subgroup.normalizer (L : Set G) :=
-    le_M_of_index_three h331 hThm h1222 h1332 h1334 S hK0H (oTwoUpper_oTwoUpper _)
+    le_M_of_index_three h331 hThm h1222 h1332 h1334 S hK0H (S15221.oTwoUpper_idem_eq _)
       (hTH.trans hHK0) hK03 (Subgroup.set_mul_normalizer_comm _ _ (hL1H.trans hHK0)).symm
   have hL1K : l1 T L V ≤ K := by
     rcases lemma14_5_20A h1222 h1332 h1334 S Nat.prime_three hKH hHK hK3 with h | ⟨-, h⟩
     · exfalso
-      have hK0K : oTwoUpper (o2z K) ≤ K := (oTwoUpper_le _).trans (o2z_le K)
+      have hK0K : oTwoUpper (o2z K) ≤ K := (oTwoUpper_le _).trans (R727.o2z_le K)
       have hle : oTwoUpper (o2z K) ≤ pCoreOf 2 K := h ▸ le_inf hK0K hK0M
       have h2 : IsPGroup 2 ↥(oTwoUpper (o2z K)) := (pCoreOf_isPGroup 2 K).to_le hle
       have hO : pCoreOf 2 (oTwoUpper (o2z K)) = oTwoUpper (o2z K) :=

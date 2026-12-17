@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.Reduction
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.FaithfulSimple.FixedSection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,7 +48,7 @@ theorem faithfulSectionExclusionAt_of (p : ℕ) (hp : p.Prime) (h : NoFaithfulKS
     have ha1 : (a : G) ≠ 1 := fun h1 => hf1 (by rw [show a = 1 from Subtype.ext h1, map_one])
     have hz := zpowers_mem_E1 hp hA a.2 ha1
     refine mcBrideHypothesisB_fixed hp hLK hAK hAL (hA.2 a a.2) hcopL hcopV (hB _ hz) ?_
-    rw [← centralizer_zpowers, ← hcomp.2 _ hz]
+    rw [← centralizer_zpowers', ← hcomp.2 _ hz]
     exact inf_le_inf_right _ hKW
 
 end CFSG.SignalizerFunctorTheorem

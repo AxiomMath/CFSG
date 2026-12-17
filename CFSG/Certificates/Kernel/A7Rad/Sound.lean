@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Positivity
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -34,7 +36,7 @@ variable {L n : ℕ}
 
 theorem memP_iff {c : ℕ} : memP L n c = true ↔ ∃ k < n, fld L k = c := by
   rw [memP, anyN_iff]
-  simp only [beq_iff]
+  simp only [beq_eq_true]
 
 theorem closedB_iff : closedB L n = true ↔ memP L n (one 7) = true ∧
     (∀ i < n, ∀ j < n, memP L n (mul 7 (fld L i) (fld L j)) = true) ∧
@@ -43,7 +45,7 @@ theorem closedB_iff : closedB L n = true ↔ memP L n (one 7) = true ∧
 
 theorem validB_iff : validB L n = true ↔ (∀ i < n, ∀ j < i, fld L i ≠ fld L j) ∧
     ∀ k < n, permK 7 (fld L k) = true ∧ even 7 (fld L k) = true := by
-  simp only [validB, nodupB, andB_iff, allN_iff, notB_iff, beq_iff]
+  simp only [validB, nodupB, andB_iff, allN_iff, notB_iff, beq_eq_true]
 
 theorem exists_of_valid (hv : validB L n = true) {k : ℕ} (hk : k < n) : ∃ x : A7', cd x = fld L k := by
   obtain ⟨hp, he⟩ := (validB_iff.1 hv).2 k hk
@@ -105,7 +107,7 @@ theorem pow4_sound (h4 : pow4B L n = true) {x : A7'} (hx : memP L n (cd x) = tru
   obtain ⟨k, hk, e⟩ := memP_iff.1 hx
   apply cd_inj
   rw [cd_pow, cd_one, ← e]
-  exact beq_iff.1 ((allN_iff _ _).1 h4 k hk)
+  exact beq_eq_true.1 ((allN_iff _ _).1 h4 k hk)
 
 theorem sub_sound {M m c : ℕ} (hs : subB L n M m = true) (hc : memP L n c = true) :
     memP M m c = true := by
@@ -139,7 +141,7 @@ theorem ex_sound {T m : ℕ} (hv : validB T m = true) (h : exB T m L n = true) :
 theorem norm_sound {T m z : ℕ} (hv : validB L n = true) (h : normB L n T m z = true) (g : A7')
     (hg : ∀ x : A7', memP L n (cd x) = true → memP L n (cd (g * x * g⁻¹)) = true) {t : A7'}
     (ht : memP T m (cd t) = true) : memP T m (cd (g * t * g⁻¹)) = true := by
-  rw [normB, invU, andB_iff, andB_iff, andB_iff, beq_iff, allN_iff] at h
+  rw [normB, invU, andB_iff, andB_iff, andB_iff, beq_eq_true, allN_iff] at h
   obtain ⟨⟨hz, hzz, hu⟩, hC⟩ := h
   obtain ⟨k0, hk0, e0⟩ := memP_iff.1 hz
   obtain ⟨ζ, hζ⟩ := exists_of_valid hv hk0
@@ -154,7 +156,7 @@ theorem norm_sound {T m z : ℕ} (hv : validB L n = true) (h : normB L n T m z =
       rw [h1, this]
     · obtain ⟨k, hk, ek⟩ := memP_iff.1 (hg ζ hz)
       have := hu k hk
-      rw [letB_eq, impB_iff, andB_iff, notB_iff, beq_iff, beq_iff, beq_iff, ek] at this
+      rw [Misc.E6Std.letB_eq', impB_iff, andB_iff, notB_iff, beq_eq_true, beq_eq_true, beq_eq_true, ek] at this
       refine cd_inj (this ⟨fun e => h1 (cd_inj (e.trans cd_one.symm)), ?_⟩)
       have hw : g * ζ * g⁻¹ * (g * ζ * g⁻¹) = 1 := by
         calc g * ζ * g⁻¹ * (g * ζ * g⁻¹) = g * (ζ * ζ) * g⁻¹ := by group
@@ -187,7 +189,7 @@ theorem three_sound {W : ℕ} (hv : validB L n = true) (h : threeB L n W = true)
   obtain ⟨i, hi, ei⟩ := memP_iff.1 hx
   obtain ⟨j, hj, ej⟩ := memP_iff.1 hy
   have hrow := (allN_iff _ _).1 h i hi
-  simp only [letB_eq, impB_iff, notB_iff, beq_iff, allN_iff, andB_iff, blt_iff] at hrow
+  simp only [Misc.E6Std.letB_eq', impB_iff, notB_iff, beq_eq_true, allN_iff, andB_iff, blt_eq_true] at hrow
   rw [ei] at hrow
   obtain ⟨ha, hb, hc, e⟩ := hrow (fun e => hx1 (cd_inj (e.trans cd_one.symm))) j hj
   obtain ⟨a, ea⟩ := exists_of_valid hv ha
@@ -220,7 +222,7 @@ theorem simple_sound {W : ℕ} (h : closedB L n = true) (hv : validB L n = true)
       exact H'.mul_mem (H'.mul_mem (hconj a ha) (hconj b hb)) (hconj c hc)
 
 theorem bitB_iff (m k : ℕ) : bitB m k = true ↔ m / 2 ^ k % 2 = 1 := by
-  rw [bitB, beq_iff]
+  rw [bitB, beq_eq_true]
   change (m >>> k) &&& 1 = 1 ↔ _
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
 
@@ -273,7 +275,7 @@ theorem lat_sound {ms : List ℕ} (hl : latB D d ms = true) (hD : closedB D d = 
     obtain ⟨k, hk, e⟩ := memP_iff.1 (hQ hx)
     exact ⟨k, hk, (hb k hk).2 ⟨x, hx, e.symm⟩, e⟩
   have hc : closedM D d (mkM b d) = true := by
-    simp only [closedM, andB_iff, anyN_iff, allN_iff, impB_iff, beq_iff]
+    simp only [closedM, andB_iff, anyN_iff, allN_iff, impB_iff, beq_eq_true]
     refine ⟨?_, ?_, ?_⟩
     · obtain ⟨k, hk, hbk, e⟩ := hmem 1 Q.one_mem
       exact ⟨k, hk, hbk, e.trans cd_one⟩
@@ -293,7 +295,7 @@ theorem lat_sound {ms : List ℕ} (hl : latB D d ms = true) (hD : closedB D d = 
   have := (allN_iff _ _).1 hl _ hlt
   rw [impB_iff] at this
   obtain ⟨m, hm, e⟩ := (anyL_iff _ _).1 (this hc)
-  rw [beq_iff] at e
+  rw [beq_eq_true] at e
   exact ⟨m, hm, e ▸ hb⟩
 
 theorem mem_of_mask {G nG : ℕ} (hD : closedB D d = true) {Q : Subgroup A7'} (hQ : Q ≤ subP D d hD)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Model
+import Certificates.Kernel.UnitarySix.N2W
 
 public section
 
@@ -69,7 +70,7 @@ theorem prod_relWord {a b d e : Fin 3} (hab : a ≠ b) (hde : d ≠ e) (hex : ¬
 
 theorem prod_commWord {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ}
     (ht : t ∈ commRels) : ((commWord t).map gen3).prod = 1 := by
-  have h := commValid_eq_true
+  have h := CertificateChecks.Batch3700.commValid_eq_true_1
   simp only [commValid, List.all_eq_true, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne,
     ne_eq, Bool.not_eq_eq_eq_not, Bool.not_true, Bool.and_eq_false_iff, beq_eq_false_iff_ne] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h t ht
@@ -157,7 +158,7 @@ theorem urMat9_smul (c : ZMod 2) (C : Fin 12 → Mat9) (w : List (Fin 12)) :
 
 theorem toVec_h1Fb9 (v : ℕ) : toVec (44 * (9 * 9)) (h1Fb9 v) = h1F9 (toVec (12 * (9 * 9)) v) := by
   rw [h1Fb9, toVec_packN]
-  simp only [h1F9, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [h1F9, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply]
   congr 1
   ext k : 1
@@ -169,7 +170,7 @@ theorem toVec_h1Fb9 (v : ℕ) : toVec (44 * (9 * 9)) (h1Fb9 v) = h1F9 (toVec (12
 
 theorem toVec_cobFb9 (v : ℕ) : toVec (12 * (9 * 9)) (cobFb9 v) = cobF9 (toVec (1 * (9 * 9)) v) := by
   rw [cobFb9, toVec_packN]
-  simp only [cobF9, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [cobF9, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply, LinearMap.proj_apply]
   congr 1
   ext s : 1
@@ -182,7 +183,7 @@ theorem exists_coboundary9 (C : Fin 12 → Mat9)
     (hC : ∀ w ∈ h1Rels3, (urMat9 C w).2 = 0) :
     ∃ X : Mat9, ∀ s, C s = genA s * X + X * genA s := by
   have hF : h1F9 (vecOfN 9 12 C) = 0 := by
-    simp only [h1F9, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+    simp only [h1F9, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
       blocksOfN_vecOfN, blocksEquivN_symm_apply]
     have : urLin9 C = 0 := by
       ext k : 1
@@ -198,7 +199,7 @@ theorem exists_coboundary9 (C : Fin 12 → Mat9)
   have hR : toMat (44 * (9 * 9)) (12 * (9 * 9)) (linBits (12 * (9 * 9)) (44 * (9 * 9)) h1Fb9) *ᵥ
       vecOfN 9 12 C = 0 := by
     rw [toMat_linBits_mulVec h1Fb9 h1F9 (fun j => by rw [toVec_h1Fb9, toVec_two_pow]), hF]
-  obtain ⟨e, he⟩ := exists_eq_mulVec_of_certCheckWith h1Check9W_eq_true hR
+  obtain ⟨e, he⟩ := exists_eq_mulVec_of_certCheckWith CertificateChecks.KernelU6.h1Check9W_true hR
   have hB : (toMat 81 (12 * (9 * 9)) (Array.ofFn (n := 81) fun j => cobFb9 (2 ^ (j : ℕ))))ᵀ *ᵥ e =
       cobF9 e := by
     rw [← toMat_btr]
@@ -206,7 +207,7 @@ theorem exists_coboundary9 (C : Fin 12 → Mat9)
   rw [hB] at he
   refine ⟨blocksOfN 9 1 e 0, fun s => ?_⟩
   have := congrArg (fun y => blocksOfN 9 12 y s) he
-  simp only [cobF9, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+  simp only [cobF9, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
     blocksEquivN_symm_apply, LinearMap.proj_apply, blocksOfN_vecOfN] at this
   exact this
 

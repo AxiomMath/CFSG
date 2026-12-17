@@ -1,24 +1,21 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.SylowData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.TwoSuz
 
 open Subgroup
-open CFSG.Sporadic.SuzOddCore (suzM suzEquivM suzM_card_chain)
+open CFSG.Sporadic.SuzOddCore (suzM suzEquivM)
 open CFSG.Sporadic.Recognition.SuzMultiplier (SuzCover)
 open scoped commutatorElement
 
 section Transfer
 
 variable {Λ Γ : Type*} [Group Λ] [Group Γ]
-
-theorem map_comap_of_le (ψ : Λ →* Γ) {S : Subgroup Γ} (hS : S ≤ ψ.range) :
-    (S.comap ψ).map ψ = S := by
-  rw [Subgroup.map_comap_eq]
-  exact inf_eq_right.2 hS
 
 theorem InnerData.of_model (ψ : Λ →* Γ) (hψ : Function.Injective ψ) {z : Λ} {S J : Subgroup Γ}
     {x₁ x₂ : Γ} (hz : ψ z ∈ S) (hSr : S ≤ ψ.range) (hJr : J ≤ ψ.range)
@@ -79,15 +76,6 @@ end Transfer
 
 section Setup
 
-theorem exists_surjection_ker_eq' {L Y : Type*} [Group L] [Group Y] {N : Subgroup L} [N.Normal]
-    (f : L ⧸ N ≃* Y) : ∃ q : L →* Y, Function.Surjective q ∧ q.ker = N := by
-  refine ⟨f.toMonoidHom.comp (QuotientGroup.mk' N),
-    f.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
-  ext x
-  simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    QuotientGroup.mk'_apply]
-  rw [map_eq_one_iff _ f.injective, QuotientGroup.eq_one_iff]
-
 variable
   {G : Type} [Group G] [Finite G] {L : Subgroup G} {z : G}
 
@@ -95,14 +83,14 @@ theorem card_of_setup (h : Setup G L z) : Nat.card L = 896690995200 := by
   obtain ⟨e₀⟩ := h.quot
   have e : (↥L ⧸ center ↥L) ≃* suzM := e₀.trans suzEquivM
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥L), Nat.card_congr e.toEquiv,
-    suzM_card_chain, h.card_center]
+    CFSG.Sporadic.SuzOddCore.suzM_card, h.card_center]
 
 theorem exists_embedding_of_setup (h : Setup G L z) :
     ∃ ψ : ↥L →* GL12, Function.Injective ψ ∧ ψ ⟨z, h.zmem⟩ = -1 ∧
       ψ.range = (rho : SuzCover →* GL12).range := by
   obtain ⟨e₀⟩ := h.quot
   have e : (↥L ⧸ center ↥L) ≃* suzM := e₀.trans suzEquivM
-  obtain ⟨q, hq, hqker⟩ := exists_surjection_ker_eq' e
+  obtain ⟨q, hq, hqker⟩ := exists_surjection_ker_eq e
   have hcenter : center ↥L = zpowers (⟨z, h.zmem⟩ : ↥L) := by
     apply Subgroup.map_injective L.subtype_injective
     rw [h.center_map, MonoidHom.map_zpowers]

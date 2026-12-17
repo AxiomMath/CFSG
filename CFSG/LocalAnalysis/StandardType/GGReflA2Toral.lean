@@ -17,6 +17,7 @@ public import CFSG.RankThree.PartOne.N143.SectionReduce
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
 public import CFSG.RankThree.PartOne.S9.Sylow.ResidualLocal
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_conj_torus_of_a2_frames_of_reflection
     ∃ g ∈ (ψ.noncommCoprod ψ' hc).range, ∀ y ∈ E, g⁻¹ * y * g ∈ torusGroup τ L := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hperfect : Group.IsPerfect (SL(3, L) × SL(3, L)) :=
-    CFSG.RankThree.PartOne.SRC.isPerfect_prod
+    s16c167_frame_isPerfect_prod
       (CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (K := L) (by norm_num))
       (CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (K := L) (by norm_num))
   have hcomm := ggKGIsReflAt_comap_commute_of_central_fixed (ψ.noncommCoprod ψ' hc)

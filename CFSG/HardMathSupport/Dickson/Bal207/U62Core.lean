@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -8,30 +10,10 @@ namespace CFSG.HardMathSupport.Dickson.Bal207
 
 open scoped Pointwise
 
-theorem u62Aux_card_le_ker_cube {E : Type*} [Group E] [Finite E] (δ : E →* E)
-    (h : ∀ x, δ (δ (δ x)) = 1) : Nat.card E ≤ Nat.card δ.ker ^ 3 := by
-  set δ' : δ.range →* E := δ.comp δ.range.subtype with hδ'
-  have h1 := Subgroup.card_ker_mul_card_range δ
-  have h2 := Subgroup.card_ker_mul_card_range δ'
-  have h3 : Nat.card δ'.ker ≤ Nat.card δ.ker := by
-    refine Nat.card_le_card_of_injective
-      (fun x => (⟨x.1.1, MonoidHom.mem_ker.2 (MonoidHom.mem_ker.1 x.2)⟩ : δ.ker)) ?_
-    intro x y hxy
-    have h := congrArg Subtype.val hxy
-    exact Subtype.ext (Subtype.ext h)
-  have h4 : Nat.card δ'.range ≤ Nat.card δ.ker := by
-    apply Subgroup.card_le_of_le
-    rintro _ ⟨⟨_, z, rfl⟩, rfl⟩
-    exact MonoidHom.mem_ker.2 (h z)
-  calc Nat.card E = Nat.card δ.ker * (Nat.card δ'.ker * Nat.card δ'.range) := by
-        rw [h2, h1]
-    _ ≤ Nat.card δ.ker * (Nat.card δ.ker * Nat.card δ.ker) := by gcongr
-    _ = Nat.card δ.ker ^ 3 := by ring
-
 theorem u62Aux_card_le_fix_cube {E : Type*} [CommGroup E] [Finite E] (a : E →* E)
     (ha : ∀ x, a (a (a x)) = x) (h3 : ∀ x : E, x ^ 3 = 1) :
     Nat.card E ≤ Nat.card (a / MonoidHom.id E).ker ^ 3 := by
-  refine u62Aux_card_le_ker_cube _ fun x => ?_
+  refine card_le_card_ker_cube _ fun x => ?_
   apply Additive.ofMul.injective
   have hb : 3 • Additive.ofMul (a x) = 0 := by rw [← ofMul_pow, h3, ofMul_one]
   have hc : 3 • Additive.ofMul (a (a x)) = 0 := by rw [← ofMul_pow, h3, ofMul_one]
@@ -44,15 +26,6 @@ theorem u62Aux_card_le_fix_cube {E : Type*} [CommGroup E] [Finite E] (a : E →*
 section Core
 
 variable {K S : Type*} [Group K] [Group S]
-
-theorem u62Aux_mem_center_of_conj_eq_one {y : K} (h : MulAut.conj y = 1) :
-    y ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hg : y * g * y⁻¹ = g := by
-    simpa only [MulAut.conj_apply, MulAut.one_apply] using congrArg (fun f : MulAut K => f g) h
-  calc g * y = y * g * y⁻¹ * y := by rw [hg]
-    _ = y * g := by group
 
 theorem u62Aux_core [Finite K] {π : K →* S} (hker : π.ker = Subgroup.center K)
     (hZ : Nat.card {z : Subgroup.center K // z ^ 3 = 1} ≤ 3) {T P : Subgroup S} (hTP : T ≤ P)
@@ -153,7 +126,7 @@ theorem u62Aux_core [Finite K] {π : K →* S} (hker : π.ker = Subgroup.center 
   let c : E →* MulAut K := MulAut.conj.comp E.subtype
   have hck : Nat.card c.ker ≤ 3 := by
     refine le_trans (Nat.card_le_card_of_injective
-      (fun y : c.ker => (⟨⟨((y : E) : K), u62Aux_mem_center_of_conj_eq_one y.2⟩,
+      (fun y : c.ker => (⟨⟨((y : E) : K), mem_center_of_conj_eq_one y.2⟩,
         Subtype.ext (by simpa using hE3 _ (y : E).2)⟩ :
           {z : Subgroup.center K // z ^ 3 = 1})) ?_) hZ
     intro x y hxy

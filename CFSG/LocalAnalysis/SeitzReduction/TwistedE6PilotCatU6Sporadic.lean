@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatSporadic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -11,8 +15,7 @@ namespace CFSG.SeitzReduction.TwistedE6Pilot
 
 open CFSG Subgroup CFSG.Blueprint CFSG.Open
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput
-  isComponent_map_mulEquiv mulAut_conj_injective_of_simple)
+open CFSG.ComponentClassification.CatLeaf (MonsterInnerInput MonsterLocalComponentsInput)
 
 theorem exists_odd_ordTwistedA_five_eq {f : ℕ} (hf : 1 ≤ f) :
     ∃ r, Odd r ∧ ordTwistedA 5 (2 ^ f) = 2 ^ (15 * f) * r := by
@@ -30,10 +33,6 @@ theorem two_pow_dvd_ordTwistedA_five {f k : ℕ} (hf : 1 ≤ f) (hk : k ≤ 15 *
 
 theorem forty_one_dvd_ordTwistedA_five_four : 41 ∣ ordTwistedA 5 (2 ^ 2) := by decide
 
-theorem card_quotient_center_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ center A) = Nat.card (B ⧸ center B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (map_center_eq e)).toEquiv
-
 theorem false_of_monster_PSU_six (hMinn : MonsterInnerInput)
     (hMcomp : MonsterLocalComponentsInput) {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (e : S ≃* NativeSporadic.M) {σ : MulAut S}
@@ -43,16 +42,16 @@ theorem false_of_monster_PSU_six (hMinn : MonsterInnerInput)
   have := hS
   obtain ⟨t, rfl⟩ := hMinn S hS ⟨e⟩ σ
   have ht : orderOf t = 2 := by
-    rw [← orderOf_injective _ (mulAut_conj_injective_of_simple hna) t]
+    rw [← orderOf_injective _ (conj_injective_of_simple hna) t]
     exact hσ
-  let φ := MulEquiv.subgroupCongr (F4Pilot.fixedSubgroup_conj t)
-  have hB := isComponent_map_mulEquiv φ hD
+  let φ := MulEquiv.subgroupCongr (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t)
+  have hB := Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hD
   obtain ⟨h41, h42⟩ := hMcomp S hS ⟨e⟩ t ht _ hB
   let eB : D ≃* D.map φ.toMonoidHom := D.equivMapOfInjective φ.toMonoidHom φ.injective
-  rw [← card_quotient_center_eq_of_mulEquiv eB, card_of_lieModel_PSU_six_two hDm] at h41 h42
+  rw [← card_quotient_center_congr eB, card_of_lieModel_PSU_six_two hDm] at h41 h42
   obtain ⟨r, hr, hU⟩ := exists_odd_ordTwistedA_five_eq hf
   rw [hU] at h41 h42
-  have h1 := F4Pilot.le_of_two_pow_dvd_two_pow_mul_odd hr h41
+  have h1 := StandardType.ggAKFG_le_of_two_pow_dvd hr h41
   have h2 : 15 * f < 42 := by
     by_contra h
     exact h42 ((pow_dvd_pow 2 (by omega)).trans (dvd_mul_right _ _))
@@ -92,9 +91,9 @@ theorem false_of_sporadic_PSU_six_of_two_le (hMinn : MonsterInnerInput)
   case McL => exact gen _ Sporadic.McL.card_McL (by decide)
   case He => exact gen _ Sporadic.He.fam_he_order.1 (by decide)
   case Ru => exact gen _ Sporadic.Ru.card_Ru (by decide)
-  case Ly => exact gen _ Sporadic.Ly.card_Ly (by decide)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide)
   case Suz => exact gen _ Sporadic.Suz.card_Suz (by decide)
-  case ONan => exact gen _ Sporadic.ON.card_ON (by decide)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide)
   case Co1 => exact gen _ Sporadic.Co1.card_Co1 (by decide)
   case Co2 => exact gen _ Sporadic.Co2.card_Co2 (by decide)
   case Co3 => exact gen _ Sporadic.Co3.card_Co3 (by decide)
@@ -102,7 +101,7 @@ theorem false_of_sporadic_PSU_six_of_two_le (hMinn : MonsterInnerInput)
   case Fi23 => exact gen _ Sporadic.Fi23.card_Fi23 (by decide)
   case Fi24Prime => exact gen _ Sporadic.Fi24.card_Fi24prime (by decide)
   case HN => exact gen _ Sporadic.HN.card_HN (by decide)
-  case Th => exact gen _ Monster.Existence.Compat.card_nativeTh (by decide)
+  case Th => exact gen _ Monster.Existence.natCard_Th_eq_monsterThOrder (by decide)
   case B =>
     have hB : Nat.card (NativeSporadic.Carrier .B) = Open.monsterBabyOrder :=
       Monster.Existence.card_nativeB

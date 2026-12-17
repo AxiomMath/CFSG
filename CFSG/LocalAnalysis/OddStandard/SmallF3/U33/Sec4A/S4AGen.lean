@@ -102,46 +102,4 @@ theorem exists_sylow_gt {S : Subgroup G} (hS : IsPGroup 2 S) (hi : 2 ∣ S.index
   intro heq
   exact Sy.not_dvd_index (heq ▸ hi)
 
-theorem exists_mem_normalizer_not_mem {S Q : Subgroup G} (hQ : IsPGroup 2 Q) (hSQ : S < Q) :
-    ∃ n ∈ Q, n ∈ normalizer (S : Set G) ∧ n ∉ S := by
-  have := hQ.isNilpotent
-  have hnc : NormalizerCondition ↥Q := Group.normalizerCondition_of_isNilpotent
-  have hlt : S.subgroupOf Q < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    exact not_le_of_gt hSQ (Subgroup.subgroupOf_eq_top.mp htop)
-  obtain ⟨n, hn_mem, hn_not⟩ := _root_.IsConcreteLE.exists_of_lt (hnc (S.subgroupOf Q) hlt)
-  refine ⟨(n : G), n.2, ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      have hQ' : h ∈ Q := hSQ.le hh
-      have key : (⟨h, hQ'⟩ : ↥Q) ∈ S.subgroupOf Q := Subgroup.mem_subgroupOf.mpr hh
-      have := (Subgroup.mem_normalizer_iff.mp hn_mem (⟨h, hQ'⟩ : ↥Q)).mp key
-      exact Subgroup.mem_subgroupOf.mp this
-    · intro hh
-      have hQ' : h ∈ Q := by
-        have hmem : (n : G) * h * (n : G)⁻¹ ∈ Q := hSQ.le hh
-        have h2 : (n : G)⁻¹ * ((n : G) * h * (n : G)⁻¹) * (n : G) ∈ Q :=
-          Q.mul_mem (Q.mul_mem (Q.inv_mem n.2) hmem) n.2
-        convert h2 using 1
-        group
-      have key : n * (⟨h, hQ'⟩ : ↥Q) * n⁻¹ ∈ S.subgroupOf Q := by
-        rw [Subgroup.mem_subgroupOf]
-        simpa using hh
-      have := (Subgroup.mem_normalizer_iff.mp hn_mem (⟨h, hQ'⟩ : ↥Q)).mpr key
-      exact Subgroup.mem_subgroupOf.mp this
-  · intro hnS
-    exact hn_not (Subgroup.mem_subgroupOf.mpr hnS)
-
-theorem mem_normalizer_of_conj_mem {W : Subgroup G} {g : G}
-    (h : ∀ w ∈ W, g * w * g⁻¹ ∈ W) : g ∈ normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ (le_of_eq ?_)
-  · rw [Subgroup.map_le_iff_le_comap]
-    intro w hw
-    simpa using h w hw
-  · exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
-
 end CFSG.OddStandard.SmallF3.HarrisU33.S4A

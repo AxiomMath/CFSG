@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.D5TwistF
 public import CFSG.Certificates.Kernel.D5TwistKSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -74,28 +76,24 @@ theorem tb_1023 (q : Nat) : (1023 : Nat).testBit q = decide (q < 10) := by
   · rw [tb_big (n := 10) (by decide) (by omega)]
     simp [hq]
 
-theorem land_e (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem lor_e (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem xor_e (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
 theorem shr_e (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem shl_e (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
 
 theorem tb_colF (x j q : Nat) (_hj : j < 5) (hq : q < 50) :
     (colF x j).testBit q = x.testBit (10 * (q / 10) + 2 * j + q % 2) := by
-  simp only [colF, land_e, lor_e, shl_e, shr_e, Nat.testBit_or, Nat.testBit_and,
+  simp only [colF, CFSG.raw_land, CFSG.raw_lor, CFSG.r_shl, shr_e, Nat.testBit_or, Nat.testBit_and,
     Nat.testBit_shiftLeft, Nat.testBit_shiftRight, tb_CMF]
   interval_cases q <;> simp <;> (congr 1; omega)
 
 theorem tb_rowF (y j q : Nat) (_hj : j < 5) (hq : q < 50) :
     (rowF y j).testBit q = y.testBit (10 * j + q % 10) := by
-  simp only [rowF, land_e, lor_e, shl_e, shr_e, Nat.testBit_or, Nat.testBit_and,
+  simp only [rowF, CFSG.raw_land, CFSG.raw_lor, CFSG.r_shl, shr_e, Nat.testBit_or, Nat.testBit_and,
     Nat.testBit_shiftLeft, Nat.testBit_shiftRight, tb_1023]
   interval_cases q <;> simp
 
 theorem tb_nrmF (x p : Nat) (hp : p < 25) :
     (nrmF x).testBit (2 * p) = (x.testBit (2 * p) && !x.testBit (2 * p + 1)) ∧
       (nrmF x).testBit (2 * p + 1) = (x.testBit (2 * p + 1) && !x.testBit (2 * p)) := by
-  simp only [nrmF, land_e, lor_e, xor_e, shl_e, shr_e, Nat.testBit_or, Nat.testBit_and,
+  simp only [nrmF, CFSG.raw_land, CFSG.raw_lor, CFSG.raw_xor, CFSG.r_shl, shr_e, Nat.testBit_or, Nat.testBit_and,
     Nat.testBit_xor, Nat.testBit_shiftLeft, Nat.testBit_shiftRight, tb_LF]
   have xa1 : ∀ a b : Bool, (a ^^ (a && b)) = (a && !b) := by decide
   have xa2 : ∀ a b : Bool, (b ^^ (a && b)) = (b && !a) := by decide
@@ -104,12 +102,12 @@ theorem tb_nrmF (x p : Nat) (hp : p < 25) :
 @[expose] def pl (z : Nat × Nat) (q : Nat) : Bool × Bool := (z.1.testBit q, z.2.testBit q)
 
 theorem pl_addF (a b : Nat × Nat) (q : Nat) : pl (addF a b) q = addB (pl a q) (pl b q) := by
-  simp only [pl, addF, addB, lor_e, xor_e, Nat.testBit_or, Nat.testBit_xor]
+  simp only [pl, addF, addB, CFSG.raw_lor, CFSG.raw_xor, Nat.testBit_or, Nat.testBit_xor]
 
 theorem pl_termF (X Y q : Nat) : pl (termF X Y) q =
     if LF.testBit q then mulB (X.testBit q) (X.testBit (q + 1)) (Y.testBit q) (Y.testBit (q + 1))
     else (false, false) := by
-  simp only [pl, termF, mulB, land_e, lor_e, shr_e, Nat.testBit_or, Nat.testBit_and,
+  simp only [pl, termF, mulB, CFSG.raw_land, CFSG.raw_lor, shr_e, Nat.testBit_or, Nat.testBit_and,
     Nat.testBit_shiftRight]
   cases LF.testBit q <;> simp [Nat.add_comm 1 q]
 

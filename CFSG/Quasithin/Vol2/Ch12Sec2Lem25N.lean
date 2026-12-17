@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25M
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Q
 public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114Excl
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -15,22 +17,8 @@ namespace Lem25
 
 variable {G : Type} [Group G]
 
-theorem card_GL_six :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) = 20158709760 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (Matrix.card_GL_field (𝔽 := ZMod 2) _).trans ?_
-  rw [ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 theorem card_GL_seven :
     Nat.card (Matrix.GeneralLinearGroup (Fin 7) (ZMod 2)) = 163849992929280 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (Matrix.card_GL_field (𝔽 := ZMod 2) _).trans ?_
-  rw [ZMod.card]
-  simp [Fin.prod_univ_succ]
-
-theorem card_GL_eight :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 8) (ZMod 2)) = 5348063769211699200 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine (Matrix.card_GL_field (𝔽 := ZMod 2) _).trans ?_
   rw [ZMod.card]
@@ -54,13 +42,13 @@ theorem card_U [Finite G] {T L V H P U I : Subgroup G} {h : G} {n p : ℕ}
   have hB : Nat.card ↥(U ⊓ CFSG.conjugate V h) = Nat.card ↥(U ⊓ V) := by
     refine Nat.card_congr
       { toFun := fun x => ⟨h * x * h⁻¹, (Subgroup.mem_normalizer_iff.mp hhU x).mp x.2.1,
-          BlueprintB2.mem_conjugate_iff.mp x.2.2⟩
+          GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp x.2.2⟩
         invFun := fun y => ⟨h⁻¹ * y * h, ?_, ?_⟩
         left_inv := fun x => by apply Subtype.ext; simp only; group
         right_inv := fun y => by apply Subtype.ext; simp only; group }
     · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hhU) y).mp y.2.1
       simpa using this
-    · refine BlueprintB2.mem_conjugate_iff.mpr ?_
+    · refine GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_
       have : h * (h⁻¹ * (y : G) * h) * h⁻¹ = y := by group
       rw [this]
       exact y.2.2
@@ -195,7 +183,7 @@ theorem seven_cube_dvd_card {X : Type} [Group X] [Finite X] {s : Bool}
   cases s with
   | true =>
     rcases h with h | h
-    · have hc := Vol2.Ch11.SecA.card_of_isPSL (by norm_num) (h : IsPSL 3 7 1 X)
+    · have hc := Ch4.L4314Row.card_of_isPSL (by norm_num) (h : IsPSL 3 7 1 X)
       rw [hc]
       decide
     · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := (h : IsSL3 7 X)
@@ -263,10 +251,10 @@ theorem case_cut
       obtain ⟨rfl, hc⟩ := eq_seven_of_card hD.c_eq hq hq3 (b := a + 1)
         (by rw [← h2, ha, pow_succ]; ring)
       have hn4 := h168 hc
-      have hcard := Vol2.Ch11.SecA.card_of_isPSL (by norm_num) hK
+      have hcard := Ch4.L4314Row.card_of_isPSL (by norm_num) hK
       norm_num at hcard
       exact hno 25 (Or.inl ⟨hn4, by norm_num⟩) (by rw [hcard]; norm_num)
-    · exact hD.false_of_card (card_alt_five hB) (by norm_num)
+    · exact hD.false_of_card (L32A.C.card_of_isAlt_five hB) (by norm_num)
   ·
     exfalso
     rcases h with ⟨s, q, hq, hq3, hB, hK⟩ | ⟨hB, -⟩ | ⟨hB, -⟩
@@ -275,7 +263,7 @@ theorem case_cut
         ((Vol2.Ch11.SecA.card_of_isSL2 hq hB).symm.trans ha)
       have hn4 := h168 hc
       exact hno 343 (Or.inl ⟨hn4, by norm_num⟩) (seven_cube_dvd_card hK)
-    · exact hD.false_of_card (card_alt_six hB) (by norm_num)
+    · exact hD.false_of_card (SBc11.card_of_isAlt_six hB) (by norm_num)
     · exact hD.false_of_card (card_hat_six hB) (by norm_num)
   · exact (hD.not_c10 h).elim
   · exact (hD.not_c11 h).elim

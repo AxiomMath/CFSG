@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabStated
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -57,7 +58,7 @@ omit [CharP F 2] in
 theorem torusD_pow_eq_one (hn : 3 ≤ n) (k : Fin n) {g : spinGroup (quadPlus n F)}
     (hg : g ∈ (torusD F hn k).range) : g ^ (Nat.card F - 1) = 1 := by
   obtain ⟨c, rfl⟩ := hg
-  rw [← map_pow, unit_pow_card_sub_one, map_one]
+  rw [← map_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, map_one]
 
 theorem borelQuotient_spinPlus (hn : 3 ≤ n) {Y : Type} [Group Y]
     (e : Y ≃* StatedProj (StatedOmega (StatedQuadPlus n F))) :

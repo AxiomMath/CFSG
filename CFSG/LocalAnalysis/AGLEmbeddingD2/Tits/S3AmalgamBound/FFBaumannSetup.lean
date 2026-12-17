@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.EmptyFaithful.S14118
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -69,16 +70,16 @@ include ctx
 omit [Finite G] in
 theorem V_le_pCoreOf : V ≤ pCoreOf 2 M :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ctx.hVM hMN
-    (isPGroup_of_isElemAbelian hU)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hU)
 
 theorem pCoreOf_le_centralizer : pCoreOf 2 M ≤ Subgroup.centralizer (V : Set G) ⊓ M := by
-  have hQT : pCoreOf 2 M ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf ctx.hT
+  have hQT : pCoreOf 2 M ≤ T := Quasithin.pCoreOf_le_of_isSylowTwoOf ctx.hT
   have hQM : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have hVQ : V ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) := by
     rw [ctx.hVdef]
     refine conjClosure_le fun h hh z hz => ?_
     have hzT : z ∈ Subgroup.centralizer (T : Set G) :=
-      (quasithinOmegaOneCenter_le_center T hz).2
+      (SzF53B2.B2Base.zb_le_S T hz).2
     rw [Subgroup.mem_centralizer_iff]
     intro q hq
     have hq' : h⁻¹ * q * h ∈ pCoreOf 2 M := by

@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLi
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupOddCoreNormal
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupFittingNormal
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -48,42 +49,6 @@ private theorem card_sup_dvd_card_mul_of_normal
     _ = Nat.card (↥A) * Nat.card ((B : Set G).image q) := hcardmul
     _ ∣ Nat.card (↥A) * Nat.card (↥B) := Nat.mul_dvd_mul_left _ hmapdvd
 
-private theorem centralizer_of_sup
-    {G : Type u} [Group G]
-    {C A B : Subgroup G}
-    (hA : C ≤ Subgroup.centralizer (A : Set G))
-    (hB : C ≤ Subgroup.centralizer (B : Set G)) :
-    C ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction'' ?_ ?_ ?_ ?_ hx
-  · intro x hx
-    rcases hx with hx | hx
-    · exact (Subgroup.mem_centralizer_iff.mp (hA hc)) x hx
-    · exact (Subgroup.mem_centralizer_iff.mp (hB hc)) x hx
-  · intro y hy
-    rcases hy with hy | hy
-    · have h := (Subgroup.mem_centralizer_iff.mp (hA hc)) y hy
-      calc
-        y⁻¹ * c = y⁻¹ * (c * y) * y⁻¹ := by group
-        _ = y⁻¹ * (y * c) * y⁻¹ := by rw [← h]
-        _ = c * y⁻¹ := by group
-    · have h := (Subgroup.mem_centralizer_iff.mp (hB hc)) y hy
-      calc
-        y⁻¹ * c = y⁻¹ * (c * y) * y⁻¹ := by group
-        _ = y⁻¹ * (y * c) * y⁻¹ := by rw [← h]
-        _ = c * y⁻¹ := by group
-  · simp
-  · intro x y _ _ hx hy
-    calc
-      (x * y) * c = x * (y * c) := by group
-      _ = x * (c * y) := by rw [hy]
-      _ = (x * c) * y := by group
-      _ = (c * x) * y := by rw [hx]
-      _ = c * (x * y) := by group
-
 private theorem commutator_le_centralizer_of_isNormalIn_isCyclic
     {G : Type u} [Group G] [Finite G]
     {B N : Subgroup G}
@@ -91,7 +56,7 @@ private theorem commutator_le_centralizer_of_isNormalIn_isCyclic
     ⁅B, B⁆ ≤ Subgroup.centralizer (N : Set G) := by
   let ι : B →* Subgroup.normalizer (N : Set G) :=
     { toFun := fun b => ⟨(b : G),
-        le_normalizer_of_isNormalIn hNnormal b.2⟩
+        le_normalizer_of_isNormalIn_local hNnormal b.2⟩
       map_one' := by ext; simp
       map_mul' := by intro x y; ext; simp }
   let φ : B →* MulAut N := N.normalizerMonoidHom.comp ι
@@ -145,7 +110,7 @@ public theorem secondCase_equationSevenPrime_primeFactors_outerSupport_subset_K0
   let R : Subgroup G := Subgroup.zpowers r
   let D : Subgroup G := ⁅R, B⁆ ⊔ Kinv
   let J : Subgroup G := D ⊔ c.FU
-  have hUleH : c.U ≤ c.H := (centralizerSetup_U_isNormalIn_H c).1
+  have hUleH : c.U ≤ c.H := (U_isNormalIn_H c).1
   have hRleS : R ≤ c.S := Subgroup.zpowers_le.mpr hr_S
   have hRleH : R ≤ c.H := hRleS.trans (centralizerSetup_S_le_H c)
   have hRleM : R ≤ w.M := Subgroup.zpowers_le.mpr hr_M
@@ -183,7 +148,7 @@ public theorem secondCase_equationSevenPrime_primeFactors_outerSupport_subset_K0
       (hKinv_le_E hx)).symm
   have hKinv_centY : Kinv ≤ Subgroup.centralizer (Y : Set G) := by
     rw [hYeq]
-    exact centralizer_of_sup hKinv_centK0 hKinv_centF
+    exact Subgroup.le_centralizer_sup_of_le_centralizers hKinv_centK0 hKinv_centF
   have hK0cyc : IsCyclic K0 := by
     let : IsCyclic Kinv := hKinv_cyclic
     exact Subgroup.isCyclic_of_le hK0leK
@@ -218,12 +183,12 @@ public theorem secondCase_equationSevenPrime_primeFactors_outerSupport_subset_K0
     exact (Subgroup.commutator_mono hRleM0 hBleM0).trans hFnormal_central
   have hRB_centY : ⁅R, B⁆ ≤ Subgroup.centralizer (Y : Set G) := by
     rw [hYeq]
-    exact centralizer_of_sup hRB_centK0 hRB_centF
+    exact Subgroup.le_centralizer_sup_of_le_centralizers hRB_centK0 hRB_centF
   have hRB_leU : ⁅R, B⁆ ≤ c.U := by
     rw [Subgroup.commutator_le]
     intro x hx y hy
     have hconj : x * y * x⁻¹ ∈ c.U :=
-      (centralizerSetup_U_isNormalIn_H c).2 x (hRleH hx) y (hB_leU hy)
+      (U_isNormalIn_H c).2 x (hRleH hx) y (hB_leU hy)
     exact c.U.mul_mem hconj (hB_leU hy |> c.U.inv_mem)
   have hRB_leC : ⁅R, B⁆ ≤ C := le_inf hRB_leU hRB_centY
   have hKinv_leC : Kinv ≤ C := le_inf hKinv_leU hKinv_centY

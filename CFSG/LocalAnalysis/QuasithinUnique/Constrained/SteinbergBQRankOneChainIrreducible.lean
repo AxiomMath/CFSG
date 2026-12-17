@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open Module
 namespace SteinbergBQ.RankOne
 
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-
-theorem inv_apply_apply (t : LinearMap.GeneralLinearGroup F V) (x : V) :
-    ((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) ((t : V →ₗ[F] V) x) = x := by
-  rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
-
-theorem apply_inv_apply (t : LinearMap.GeneralLinearGroup F V) (x : V) :
-    (t : V →ₗ[F] V) (((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) x) = x := by
-  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
 
 variable {t : LinearMap.GeneralLinearGroup F V} {v : V} {φ : Dual F V}
 
@@ -38,7 +31,7 @@ theorem inv_mem_of_rankOne (h : ∀ x, (t : V →ₗ[F] V) x - x = φ x • v) {
     (hv : v ∈ U) {u : V} (hu : u ∈ U) :
     ((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) u ∈ U := by
   set y := ((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) u
-  have h1 : (t : V →ₗ[F] V) y = u := apply_inv_apply t u
+  have h1 : (t : V →ₗ[F] V) y = u := gl_apply_inv_apply' t u
   have h2 : y = u - φ y • v := by
     rw [← h1, ← h y]
     abel
@@ -48,7 +41,7 @@ theorem inv_mem_of_rankOne (h : ∀ x, (t : V →ₗ[F] V) x - x = φ x • v) {
 theorem inv_apply_eq_of_rankOne (h : ∀ x, (t : V →ₗ[F] V) x - x = φ x • v) {u : V}
     (hu : φ u = 0) : ((t⁻¹ : LinearMap.GeneralLinearGroup F V) : V →ₗ[F] V) u = u := by
   conv_lhs => rw [← apply_eq_of_rankOne h hu]
-  exact inv_apply_apply t u
+  exact gl_inv_apply_apply t u
 
 theorem closure_preserves {D : Set (LinearMap.GeneralLinearGroup F V)}
     {v : LinearMap.GeneralLinearGroup F V → V} {φ : LinearMap.GeneralLinearGroup F V → Dual F V}

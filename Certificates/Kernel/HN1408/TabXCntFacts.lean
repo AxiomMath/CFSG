@@ -12,14 +12,12 @@ namespace CFSG.KD.HN1408.TabX
 open Subgroup CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.BaseEq CFSG.KD.HN1408.CzT
 open CFSG.EvenSporadicStandard.HNRecog
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem cntN_eq' (f : Nat → Bool) :
     ∀ m, cntN m f = ((Finset.range m).filter fun i => f i = true).card
   | 0 => rfl
   | m + 1 => by
     change strictN (cntN m f) (fun a => Nat.add a (Bool.rec (motive := fun _ => Nat) 0 1 (f m))) = _
-    rw [strictN_eq', cntN_eq' f m, Finset.range_add_one, Finset.filter_insert]
+    rw [CFSG.KS.PF.strictN_eqP, cntN_eq' f m, Finset.range_add_one, Finset.filter_insert]
     cases hf : f m
     · simp
     · rw [ite_eq_left rfl, Finset.card_insert_of_notMem (by simp)]
@@ -65,7 +63,7 @@ theorem czCnt_rec (T0 T1 : Nat → Nat) (F : Nat → Nat → Bool) :
   | 0 => rfl
   | n + 1 => by
     change strictN _ (fun a => Nat.add a (strictN (T0 n) fun A => cntN 24 fun j => F A (T1 j))) = _
-    rw [strictN_eq', strictN_eq', czCnt_rec T0 T1 F n, czSet_succ, cntN_eq']
+    rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, czCnt_rec T0 T1 F n, czSet_succ, cntN_eq']
     rfl
 
 theorem czCnt_eq (T0 T1 : Nat → Nat) (F : Nat → Nat → Bool) :
@@ -108,7 +106,7 @@ theorem commB_iff (hP : Nat.card ↥P1408 = 177408000) {H : Nat} {h : Equiv.Perm
   refine ⟨fun hc => ?_, commB_of hev hH⟩
   have hg := CzInv.mem_cz hP hi hj
   unfold commB at hc
-  obtain ⟨a, b⟩ := mkA hc
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t hc
   have e : ∀ x (hx : x < 1408), x < 2 →
       Nat.beq (pt (T0 i) (pt (T1 j) (pt H x))) (pt H (pt (T0 i) (pt (T1 j) x))) = true →
         ((t0P i * t1P j) * h) ⟨x, hx⟩ = (h * (t0P i * t1P j)) ⟨x, hx⟩ := by
@@ -135,7 +133,7 @@ theorem card_cent_of_stabK (hP : Nat.card ↥P1408 = 177408000) {H n : Nat}
       centralizer ({h} : Set (Equiv.Perm (Fin 1408)))) = n := by
   have hc : stabCnt H = n := Nat.eq_of_beq_eq_true hk
   unfold stabCnt at hc
-  rw [strictN_eq'] at hc
+  rw [CFSG.KS.PF.strictN_eqP] at hc
   have hs : ((P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) ⊓
       centralizer ({h} : Set (Equiv.Perm (Fin 1408))) : Subgroup (Equiv.Perm (Fin 1408))) :
         Set (Equiv.Perm (Fin 1408))) =

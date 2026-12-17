@@ -39,10 +39,10 @@ theorem eq_gX_rC_of_mem_center_one
   have ht₁ : t₁ = 0 := by
     have st := hzg (gX rB 1) (hmem (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) 1)
     have v1 : ⁅gX rA t₁, gX rB (1 : K)⁆ = gX rC (t₁ * 1) := rel_ab _ _
-    have v2 : ⁅gX rU t₂, gX rB (1 : K)⁆ = 1 := commutator_of_commute (comm_ub _ _)
-    have v3 : ⁅gX rV t₃, gX rB (1 : K)⁆ = 1 := commutator_of_commute (comm_vb _ _)
-    have v4 : ⁅gX rB t₄, gX rB (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-    have v5 : ⁅gX rC t₅, gX rB (1 : K)⁆ = 1 := commutator_of_commute (comm_bc 1 t₅).symm
+    have v2 : ⁅gX rU t₂, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ub _ _)
+    have v3 : ⁅gX rV t₃, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb _ _)
+    have v4 : ⁅gX rB t₄, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v5 : ⁅gX rC t₅, gX rB (1 : K)⁆ = 1 := Commute.commutator_eq (comm_bc 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
       (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -50,11 +50,11 @@ theorem eq_gX_rC_of_mem_center_one
     exact gX_eq_one st
   have ht₂ : t₂ = 0 := by
     have st := hzg (gX rV 1) (hmem (Or.inr (Or.inr (Or.inl rfl))) 1)
-    have v1 : ⁅gX rA t₁, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_av _ _)
+    have v1 : ⁅gX rA t₁, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_av _ _)
     have v2 : ⁅gX rU t₂, gX rV (1 : K)⁆ = gX rC (t₂ * 1) := rel_uv _ _
-    have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-    have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_vb 1 t₄).symm
-    have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := commutator_of_commute (comm_vc 1 t₅).symm
+    have v3 : ⁅gX rV t₃, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v4 : ⁅gX rB t₄, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vb 1 t₄).symm
+    have v5 : ⁅gX rC t₅, gX rV (1 : K)⁆ = 1 := Commute.commutator_eq (comm_vc 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact gX_c_mem_N1 _)
       (by rw [v3]; exact h1N) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -62,12 +62,12 @@ theorem eq_gX_rC_of_mem_center_one
     exact gX_eq_one st
   have ht₃ : t₃ = 0 := by
     have st := hzg (gX rU 1) (hmem (Or.inr (Or.inl rfl)) 1)
-    have v1 : ⁅gX rA t₁, gX rU (1 : K)⁆ = 1 := commutator_of_commute (comm_au _ _)
-    have v2 : ⁅gX rU t₂, gX rU (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
+    have v1 : ⁅gX rA t₁, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_au _ _)
+    have v2 : ⁅gX rU t₂, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
     have v3 : ⁅gX rV t₃, gX rU (1 : K)⁆ = gX rC (1 * t₃) := by
       rw [← commutatorElement_inv, rel_uv, gX_inv]
-    have v4 : ⁅gX rB t₄, gX rU (1 : K)⁆ = 1 := commutator_of_commute (comm_ub 1 t₄).symm
-    have v5 : ⁅gX rC t₅, gX rU (1 : K)⁆ = 1 := commutator_of_commute (comm_uc 1 t₅).symm
+    have v4 : ⁅gX rB t₄, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ub 1 t₄).symm
+    have v5 : ⁅gX rC t₅, gX rU (1 : K)⁆ = 1 := Commute.commutator_eq (comm_uc 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
       (by rw [v3]; exact gX_c_mem_N1 _) (by rw [v4]; exact h1N) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st
@@ -75,12 +75,12 @@ theorem eq_gX_rC_of_mem_center_one
     exact gX_eq_one st
   have ht₄ : t₄ = 0 := by
     have st := hzg (gX rA 1) (hmem (Or.inl rfl) 1)
-    have v1 : ⁅gX rA t₁, gX rA (1 : K)⁆ = 1 := commutator_of_commute (gX_comm_self _ _ _)
-    have v2 : ⁅gX rU t₂, gX rA (1 : K)⁆ = 1 := commutator_of_commute (comm_au 1 t₂).symm
-    have v3 : ⁅gX rV t₃, gX rA (1 : K)⁆ = 1 := commutator_of_commute (comm_av 1 t₃).symm
+    have v1 : ⁅gX rA t₁, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (gX_comm_self _ _ _)
+    have v2 : ⁅gX rU t₂, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_au 1 t₂).symm
+    have v3 : ⁅gX rV t₃, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_av 1 t₃).symm
     have v4 : ⁅gX rB t₄, gX rA (1 : K)⁆ = gX rC (1 * t₄) := by
       rw [← commutatorElement_inv, rel_ab, gX_inv]
-    have v5 : ⁅gX rC t₅, gX rA (1 : K)⁆ = 1 := commutator_of_commute (comm_ac 1 t₅).symm
+    have v5 : ⁅gX rC t₅, gX rA (1 : K)⁆ = 1 := Commute.commutator_eq (comm_ac 1 t₅).symm
     rw [comm_five hN ha hu hv hb (by rw [v2]; exact h1N)
       (by rw [v3]; exact h1N) (by rw [v4]; exact gX_c_mem_N1 _) (by rw [v5]; exact h1N),
       v1, v2, v3, v4, v5] at st

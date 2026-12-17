@@ -4,23 +4,14 @@ public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
 public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem entrywise_baseChangeGL_fixSubfieldRestrict
-    {τ : Tag} {K : Type} [Field K] [Finite K]
-    (φ δ : K ≃+* K) (j : ModGL τ (fixSubfield δ)) :
-    Units.map (entrywiseHom φ.toRingHom) (baseChangeGL (fixSubfield δ).subtype j) =
-      baseChangeGL (fixSubfield δ).subtype
-        (Units.map (entrywiseHom (fixSubfieldRestrict φ δ).toRingHom) j) := by
-  change baseChangeGL φ.toRingHom (baseChangeGL (fixSubfield δ).subtype j) =
-    baseChangeGL (fixSubfield δ).subtype (baseChangeGL (fixSubfieldRestrict φ δ).toRingHom j)
-  rw [baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL]
-  rfl
 
 theorem conj_mul_fieldActor_injective_D4
     {L : Type} [Field L] [Finite L] (τ : L ≃+* L)
@@ -69,9 +60,9 @@ theorem triality_field_facts
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 6 * e) hK
   have hσφ : σ = φ ^ (2 * e) := RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hφ]
+    rw [hσ, pow_apply_eq_pow_of_frobenius hφ]
   have hδφ : δ = φ ^ (3 * e) := RingEquiv.ext fun c => by
-    rw [hδ, ringAut_pow_apply_of_frobenius hφ]
+    rw [hδ, pow_apply_eq_pow_of_frobenius hφ]
   have hφ6 : φ ^ (6 * e) = 1 := by
     rw [← hord]
     exact pow_orderOf_eq_one φ
@@ -226,14 +217,14 @@ theorem even_triality_canonical_field_full_centralizer
         MulAut.conj g * (fieldActor σ δ * fieldActor σ φ) := by
       calc MulAut.conj (fieldActor σ δ g) * (fieldActor σ δ * fieldActor σ φ) =
           fieldActor σ δ * (MulAut.conj g * fieldActor σ φ) := by
-            rw [← mul_assoc, ← mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * fieldActor σ φ * fieldActor σ δ := hβδ
         _ = MulAut.conj g * (fieldActor σ δ * fieldActor σ φ) := by rw [mul_assoc, hcommδ]
     exact (hmemJ g).2 (hinj (mul_right_cancel e1))
   have hNδ : trialityFieldInner σ δ ≤ Subgroup.centralizer {fieldActor σ δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   refine ⟨fun c => by rw [mem_fixSubfield, hδ], hk, coe_fixSubfieldRestrict σ δ, hord, hJC, ?_,
     ⟨((trialityFieldImage σ δ).subgroupOf C).equivMapOfInjective _ hinj, fun j => rfl⟩,
@@ -261,7 +252,7 @@ theorem even_triality_canonical_field_full_centralizer
         _ = (g : MulAut C) (fieldActor σ δ j) := rfl
         _ = (g : MulAut C) j := by rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     obtain ⟨hβδ, hβN⟩ := Subgroup.mem_inf.1 hβ
     obtain ⟨⟨g, φ⟩, hgφ, -⟩ := hNF β
@@ -273,7 +264,7 @@ theorem even_triality_canonical_field_full_centralizer
       have h1 : MulAut.conj j * β = β * MulAut.conj j :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β j) = MulAut.conj j := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       exact hinj h2
     obtain ⟨g', hg', hgg'⟩ := hgJ
     have hιinj : Function.Injective (baseChangeGL (τ := TwistTag.D4.tag) (fixSubfield δ).subtype) :=

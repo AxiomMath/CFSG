@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage4.Q3n.Leaves
 public import CFSG.GH74.GLS.Stage4.Q3n.Derived
 public import CFSG.CharacterTheory.KleinFourBlocks.ThreeBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -26,21 +32,6 @@ open CFSG CFSG.BrauerThirdMainTheorem.Helpers Subgroup CFSG.TwoRankLowerBound.He
         (∀ c c' : ↥(Subgroup.centralizer (U : Set G)), (c' : G) = g * c * g⁻¹ → ω c' = ω c) →
         g ∈ Subgroup.centralizer (U : Set G)) →
       ∀ z ∈ U, z ≠ 1 → KleinFourConclusion m G U ω z
-
-theorem isKleinFour_of_card_exp {G : Type} [Group G] {U : Subgroup G} (hcard : Nat.card U = 4)
-    (hexp : ∀ x ∈ U, x * x = 1) : IsKleinFour ↥U := by
-  refine ⟨hcard, ?_⟩
-  have hdvd : Monoid.exponent ↥U ∣ 2 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-      rw [pow_two]
-      exact Subtype.ext (hexp x x.2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h1
-  · exfalso
-    have hsub : Subsingleton ↥U := Monoid.exp_eq_one_iff.mp h1
-    have h := Nat.card_unique (α := ↥U)
-    rw [hcard] at h
-    omega
-  · exact h1
 
 @[expose] def KleinFourConclusionAt (m : Ideal BlocksAlgInt) (G : Type) [Group G] [Finite G]
     (U : Subgroup G) (ω : ↥(Subgroup.centralizer (U : Set G)) → ℂ) (H : Subgroup G) : Prop :=
@@ -72,12 +63,6 @@ theorem mem_blockOf_iff_label {K : Type} [Group K] [Fintype K]
   · rintro ⟨l', hl', hχ⟩
     exact h.mp ⟨l', hl', hχ⟩
 
-theorem character_one_eq_finrank' {K : Type} [Group K] [Fintype K]
-    (b : FiniteIrreducibleCharacterBasis K) (l : b.index) :
-    (b.representation l).character 1 =
-      ((Module.finrank ℂ (b.representation l).vector : ℕ) : ℂ) := by
-  rw [FiniteComplexRepresentation.character, Representation.char_one]
-
 theorem klein_conclusion_of_blocks {G : Type} [Group G] [Fintype G] (m : Ideal BlocksAlgInt)
     [m.IsMaximal] (U : Subgroup G) (ω : ↥(Subgroup.centralizer (U : Set G)) → ℂ)
     (H : Subgroup G) [Fintype ↥H] (basis : FiniteIrreducibleCharacterBasis G)
@@ -94,8 +79,8 @@ theorem klein_conclusion_of_blocks {G : Type} [Group G] [Fintype G] (m : Ideal B
     KleinFourConclusionAt m G U ω H := by
   refine ⟨BlocksBlockOf m G (basis.representation Bl).character,
     fun i => BlocksBlockOf m ↥H (basisH.representation (bl i)).character, h, fd,
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis Bl, rfl⟩, ?_, ?_,
-    fun i => ⟨⟨_, CFSG.BlockBasics.basis_character_mem_irr basisH (bl i), rfl⟩, ?_, ?_⟩, ?_⟩
+    ⟨_, GL2Columns.label_mem_blocksIrr basis Bl, rfl⟩, ?_, ?_,
+    fun i => ⟨⟨_, GL2Columns.label_mem_blocksIrr basisH (bl i), rfl⟩, ?_, ?_⟩, ?_⟩
   · intro χ hχ
     obtain ⟨l', hl', rfl⟩ := (mem_blockOf_iff_label basis m Bl χ).mp hχ
     exact (CFSG.BlockBasics.coefficientBlockDefect_iff basis m 2 l' U).mp
@@ -151,7 +136,7 @@ theorem iv2_11_1_split_proved : IV2_11_1_split := by
     have h3 : Nat.card U = (U : Set G).ncard := Nat.card_coe_set_eq (U : Set G)
     omega
   have hsC : s ∈ cT z :=
-    DihedralAssociates.mem_centralizer_zpowers_of_commute (comm hV s hsU z hzU)
+    mem_centralizer_zpowers151b (comm hV s hsU z hzU)
   have hcommUR : ∀ x ∈ U, ∀ y ∈ R, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (hRC hy) x hx
   have hUR_sup : U ⊔ R = Subgroup.centralizer (U : Set G) := by
@@ -161,7 +146,7 @@ theorem iv2_11_1_split_proved : IV2_11_1_split := by
       obtain ⟨u, hu, r, hr, rfl⟩ := hdec c hc
       exact Subgroup.mul_mem_sup hu hr
   have hcardD : Nat.card ↥(Subgroup.centralizer (U : Set G)) = 4 * Nat.card R := by
-    rw [← hUR_sup, card_sup_of_comm_inf_bot hcommUR hUR, hcard]
+    rw [← hUR_sup, card_sup_eq_mul hcommUR hUR, hcard]
   obtain ⟨basisD⟩ := finiteIrreducibleCharacterBasis_exists
     (G := ↥(Subgroup.centralizer (U : Set G)))
   let f₀ : G → ℂ := fun g =>
@@ -212,7 +197,7 @@ theorem iv2_11_1_split_proved : IV2_11_1_split := by
         rw [← hc'', hf₀D c', hf₀D c] at h1
         exact h1
       simpa using Subgroup.inv_mem _ hginv
-  obtain ⟨n₀, hn₀c⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basisD hω
+  obtain ⟨n₀, hn₀c⟩ := Walter.WardLocal.mem_range_basis basisD hω
   have hn₀ : CFSG.KleinFourBlocks.AffordsFun basisD (fun x => (x : G)) f₀ n₀ := fun x => by
     rw [congrFun hn₀c x]
     exact (hf₀D x).symm
@@ -230,7 +215,7 @@ theorem iv2_11_1_split_proved : IV2_11_1_split := by
       simp
     have hfac : (Nat.card ↥(Subgroup.centralizer (U : Set G))).factorization 2 =
         2 + (Nat.card R).factorization 2 := by
-      rw [hcardD, Nat.factorization_mul (by norm_num) hR0, Finsupp.add_apply, h4]
+      rw [hcardD, Nat.factorization_mul (by norm_num) hR0, add_apply, h4]
     rw [hfac, Nat.add_sub_cancel_left] at hdvd
     exact hdvd
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)

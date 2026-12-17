@@ -11,6 +11,7 @@ import CFSG.ClassicalInvolution.PerfectCase.Basic
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271TwistGlue
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_cat_of_isSLThreeExc {X : Type} [Group X] (h : IsSLThreeExc X)
       Nonempty (X ⧸ Subgroup.center X ≃* Cat (⟨.A 2 q, hv⟩ : TauCeti.ValidLieTypeIndex)) := by
   obtain ⟨F, hF, hfin, h9, ⟨e⟩⟩ := h
   have h3 : 3 ∣ Nat.card F - 1 := by omega
-  obtain ⟨q, _, hqc, ⟨φ⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_primePower_card_eq F
+  obtain ⟨q, _, hqc, ⟨φ⟩⟩ := exists_primePower_card_eq F
   have hv : (TauCeti.LieTypeIndex.A 2 q).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
       TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
@@ -87,7 +88,7 @@ theorem exists_cat_of_isSUThreeExc {X : Type} [Group X] (hX : CFSG.Open.IsQuasis
       e.trans (CFSG.Open.StatedSUFieldChange.statedSUEquiv φ 3 _)
     exact ((QuotientGroup.congr _ _ e₃ (Subgroup.map_center_eq e₃)).trans
       (QuotientGroup.quotientMulEquivOfEq
-        (CFSG.LocalAnalysis.GLTheoremA.center_statedSU_three_eq hFq' h3))).trans
+        (LocalAnalysis.GLTheoremA.k3_center_statedSU_three_eq hFq' h3))).trans
       (CFSG.QuasithinUnique.SQTK.typeTwistedAGroupEquivStatedProj 2 Q hv).symm
 
 end Cat

@@ -12,10 +12,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.Proving
 open Subgroup
 open scoped Pointwise
 
-theorem not_isSolvable_of_isPerfect {K : Type*} [Group K] [Nontrivial K] [Group.IsPerfect K] :
-    ¬ Group.IsSolvable K :=
-  Group.IsPerfect.not_isSolvable K
-
 theorem exists_third_prime_dvd_card_of_not_isSolvable {K : Type*} [Group K] [Finite K]
     (hK : ¬ Group.IsSolvable K) {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
     ∃ r, r.Prime ∧ r ∣ Nat.card K ∧ r ≠ p ∧ r ≠ q := by
@@ -100,24 +96,6 @@ theorem nonempty_mulEquiv_prod_of_le_center {C : Type*} [Group C] [Finite C] {A 
     refine ⟨hinj, ?_⟩
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, Nat.card_prod, hcard]
   exact ⟨(MulEquiv.ofBijective φ hbij).symm⟩
-
-theorem nonempty_mulEquiv_klein {E : Type*} [Group E] (h4 : Nat.card E = 4)
-    (h2 : ∀ e : E, e ^ 2 = 1) :
-    Nonempty (E ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) := by
-  have hexp : Monoid.exponent E = 2 := by
-    have hdvd : Monoid.exponent E ∣ 2 := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr h2
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exfalso
-      have hone : ∀ x : E, x = 1 := fun x => by
-        have hx := Monoid.pow_exponent_eq_one x
-        rwa [h, pow_one] at hx
-      have hsub : Subsingleton E := ⟨fun a b => by rw [hone a, hone b]⟩
-      have := Nat.card_of_subsingleton (1 : E)
-      omega
-    · exact h
-  have : IsKleinFour E := ⟨h4, hexp⟩
-  obtain ⟨e⟩ : Nonempty (E ≃* Multiplicative (ZMod 2 × ZMod 2)) := IsKleinFour.nonempty_mulEquiv
-  exact ⟨e.trans (MulEquiv.prodMultiplicative (ZMod 2) (ZMod 2))⟩
 
 end CFSG.AGLEmbeddingD2.Wilson.Proving
 

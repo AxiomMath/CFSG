@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Symplectic.TransvectionCentralizer
 public import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -32,7 +34,9 @@ theorem exists_transvection_form_of_rank_eq_one {J t : Matrix ι ι K} (hJa : �
     unfold Matrix.rank at hrk
     obtain ⟨v, hv0, hv⟩ := finrank_eq_one_iff'.mp hrk
     refine ⟨(v : ι → K), fun h => hv0 (Subtype.ext h), fun y => ?_⟩
-    obtain ⟨c, hc⟩ := hv ⟨N *ᵥ y, ⟨y, rfl⟩⟩
+    have hmem : N *ᵥ y ∈ LinearMap.range N.mulVecLin := LinearMap.mem_range.mpr ⟨y, rfl⟩
+    rw [Matrix.range_mulVecLin] at hmem
+    obtain ⟨c, hc⟩ := hv ⟨N *ᵥ y, hmem⟩
     exact ⟨c, (congrArg Subtype.val hc).symm⟩
   choose a ha using hu
   have hβneg : ∀ x y : ι → K, x ⬝ᵥ J *ᵥ y = -(y ⬝ᵥ J *ᵥ x) := fun x y => by
@@ -140,7 +144,9 @@ private theorem two_le_rank {J M : Matrix ι ι K}
     · exact hu'
   have h2 := Submodule.finrank_mono hspan
   rw [finrank_span_eq_card hli] at h2
-  simpa [Matrix.rank] using h2
+  rw [Fintype.card_fin] at h2
+  rw [← Matrix.finrank_range_mulVecLin]
+  exact h2
 
 theorem exists_eq_smul_of_commute_of_rank_eq_one [CharP K 2] {J t t' : Matrix ι ι K}
     (hJa : ∀ v, v ⬝ᵥ J *ᵥ v = 0) (hJn : ∀ x, (∀ y, x ⬝ᵥ J *ᵥ y = 0) → x = 0)
@@ -216,22 +222,6 @@ section Char2
 
 variable [CharP K 2] {m : ℕ}
 
-private theorem neg_one_matrix_eq : (-1 : Matrix (Fin m) (Fin m) K) = 1 := by
-  ext i j
-  simp [Matrix.one_apply, CharTwo.neg_eq]
-
-private theorem fromBlocks_mul_self :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  simp [neg_one_matrix_eq]
-
-omit [CharP K 2] in
-private theorem fromBlocks_alternating (v : Fin m ⊕ Fin m → K) :
-    v ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ v = 0 := by
-  simp [dotProduct, Matrix.mulVec, Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₂,
-    Matrix.fromBlocks_apply₂₁, Matrix.one_apply, mul_comm]
-
 private theorem fromBlocks_nondegenerate (x : Fin m ⊕ Fin m → K)
     (hx : ∀ y, x ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ y = 0) : x = 0 := by
@@ -241,7 +231,7 @@ private theorem fromBlocks_nondegenerate (x : Fin m ⊕ Fin m → K)
     have := hx (Pi.single i 1)
     rw [Matrix.dotProduct_mulVec, dotProduct_single_one] at this
     simpa using this
-  calc x = x ᵥ* (J * J) := by rw [fromBlocks_mul_self, Matrix.vecMul_one]
+  calc x = x ᵥ* (J * J) := by rw [InvolutionInverts.fromBlocks_mul_self, Matrix.vecMul_one]
     _ = (x ᵥ* J) ᵥ* J := by rw [Matrix.vecMul_vecMul]
     _ = 0 := by rw [h1, Matrix.zero_vecMul]
 

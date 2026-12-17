@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,33 +38,11 @@ theorem card_fixedBy_eq {P E : Subgroup Γ} (hPE : P ≤ Subgroup.normalizer (E 
 
 variable [Finite Γ]
 
-theorem card_inf_centralizer_set_modEq {p : ℕ} [Fact p.Prime] {P E : Subgroup Γ}
-    (hP : IsPGroup p ↥P) (hPE : P ≤ Subgroup.normalizer (E : Set Γ)) :
-    Nat.card E ≡ Nat.card ↥(E ⊓ Subgroup.centralizer (P : Set Γ)) [MOD p] := by
-  let _ : MulAction ↥P ↥E := conjActOn hPE
-  have h := hP.card_modEq_card_fixedPoints (α := ↥E)
-  have heq : Nat.card ↥(MulAction.fixedPoints ↥P ↥E) =
-      Nat.card ↥(E ⊓ Subgroup.centralizer (P : Set Γ)) := by
-    refine Nat.card_congr ⟨fun e => ⟨e.1, e.1.2, ?_⟩,
-      fun e => ⟨⟨e.1, e.2.1⟩, fun g => ?_⟩, fun _ => rfl, fun _ => rfl⟩
-    · show (e.1 : Γ) ∈ Subgroup.centralizer (P : Set Γ)
-      rw [Subgroup.mem_centralizer_iff]
-      intro g hg
-      have h1 := congrArg Subtype.val (e.2 ⟨g, hg⟩)
-      change g * e.1 * g⁻¹ = e.1 at h1
-      calc g * (e.1 : Γ) = g * e.1 * g⁻¹ * g := by group
-        _ = e.1 * g := by rw [h1]
-    · apply Subtype.ext
-      change (g : Γ) * e.1 * (g : Γ)⁻¹ = e.1
-      rw [Subgroup.mem_centralizer_iff.mp e.2.2 g g.2, mul_inv_cancel_right]
-  rw [← heq]
-  exact h
-
 theorem inf_centralizer_ne_bot {p : ℕ} [Fact p.Prime] {P E : Subgroup Γ} (hP : IsPGroup p ↥P)
     (hPE : P ≤ Subgroup.normalizer (E : Set Γ)) (hpE : p ∣ Nat.card E) :
     E ⊓ Subgroup.centralizer (P : Set Γ) ≠ ⊥ := by
   intro h
-  have hmod := card_inf_centralizer_set_modEq hP hPE
+  have hmod := card_modEq_inf_centralizer hP hPE
   rw [h, Subgroup.card_bot] at hmod
   unfold Nat.ModEq at hmod
   rw [Nat.mod_eq_zero_of_dvd hpE, Nat.mod_eq_of_lt (Fact.out : p.Prime).one_lt] at hmod

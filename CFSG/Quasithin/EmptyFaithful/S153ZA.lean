@@ -16,7 +16,7 @@ variable {W : Type} [CommGroup W]
 
 theorem le_stabSub_iff {G : Subgroup (MulAut W)} {Y : Subgroup W} :
     G ≤ stabSub Y ↔ ∀ g ∈ G, ∀ y ∈ Y, g y ∈ Y :=
-  ⟨fun h _ hg y hy => (h hg y).2 hy, B1.le_stabSub_of_invariant⟩
+  ⟨fun h _ hg y hy => (h hg y).2 hy, le_stabSub_of_forall⟩
 
 theorem inf_centSec_eq_bot {G L A : Subgroup (MulAut W)} {Y Z : Subgroup W}
     (hq : CFSG.IsQuasisimple ↥L) (hLG : L ≤ G) (hAG : A ≤ G)
@@ -30,7 +30,7 @@ theorem inf_centSec_eq_bot {G L A : Subgroup (MulAut W)} {Y Z : Subgroup W}
   have hKn : ((centSec Y Z).subgroupOf L).Normal := by
     refine ⟨fun k hk g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hk ⊢
-    simpa using conj_mem_centSec (hGY (hLG g.2)) (hGZ (hLG g.2)) hk
+    simpa using StabLat.conj_mem_centSec (hGY (hLG g.2)) (hGZ (hLG g.2)) hk
   have hKc : (centSec Y Z).subgroupOf L ≤ Subgroup.center ↥L := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hKn with h | h
     · exfalso
@@ -56,7 +56,7 @@ theorem inf_centSec_eq_bot {G L A : Subgroup (MulAut W)} {Y Z : Subgroup W}
     show a * l * a⁻¹ * l⁻¹ ∈ L
     exact L.mul_mem h1 (L.inv_mem hl)
   · have h1 : l * a⁻¹ * l⁻¹ ∈ centSec Y Z :=
-      conj_mem_centSec (hGY (hLG hl)) (hGZ (hLG hl)) ((centSec Y Z).inv_mem ha.2)
+      StabLat.conj_mem_centSec (hGY (hLG hl)) (hGZ (hLG hl)) ((centSec Y Z).inv_mem ha.2)
     have h2 : ⁅a, l⁆ = a * (l * a⁻¹ * l⁻¹) := by
       simp [commutatorElement_def, mul_assoc]
     rw [h2]

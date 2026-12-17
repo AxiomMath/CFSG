@@ -18,7 +18,7 @@ variable {G : Type} [Group G]
 
 theorem calC_of_calC_of_isSubnormal {K H L : Subgroup G} (hL : L ∈ calC K)
     (hKH : CFSG.Open.IsSubnormal K H) : L ∈ calC H :=
-  ⟨CFSG.Quasithin.A3.subnormal_trans hL.1 hKH, hL.2.1, hL.2.2⟩
+  ⟨GLTheoremA.I142N.isSubnormal_trans' hL.1 hKH, hL.2.1, hL.2.2⟩
 
 theorem barImage_iSup {H : Subgroup G} {ι : Type} (L : ι → Subgroup G) (hLH : ∀ i, L i ≤ H) :
     barImage H (⨆ i, L i) = ⨆ i, barImage H (L i) := by
@@ -28,14 +28,6 @@ theorem barImage_iSup {H : Subgroup G} {ι : Type} (L : ι → Subgroup G) (hLH 
     exact iSup_congr fun i => (Subgroup.map_subgroupOf_eq_of_le (hLH i)).symm
   unfold barImage
   rw [hsub, Subgroup.map_iSup]
-
-private theorem conjClosure_le_of_le {M L : Subgroup G} (hLM : L ≤ M) : conjClosure M L ≤ M := by
-  unfold conjClosure
-  refine iSup_le fun K => iSup_le fun hK => ?_
-  obtain ⟨m, hm, rfl⟩ := hK
-  calc L.map (MulAut.conj m).toMonoidHom ≤ M.map (MulAut.conj m).toMonoidHom :=
-        Subgroup.map_mono hLM
-    _ = M := Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hm)
 
 end NoFinite
 
@@ -191,7 +183,7 @@ theorem inf_conjClosure_le_normalizer_of_calLOf {T M H K : Subgroup G}
     M ⊓ conjClosure H K ≤ H ⊓ Subgroup.normalizer (K : Set G) := by
   refine le_inf ?_ ?_
   · exact inf_le_right.trans
-      (conjClosure_le_of_le (CFSG.Quasithin.A3.subnormal_le hK.2))
+      (PartTwo.TwelveTwentyThree.conjClosure_le (CFSG.Quasithin.A3.subnormal_le hK.2))
   · exact inf_le_right.trans (conjClosure_le_normalizer_of_calLOf hK)
 
 end Finite

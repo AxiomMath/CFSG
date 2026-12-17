@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Cent
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Inner
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Five
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Z7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,16 +18,6 @@ open Matrix Subgroup CFSG CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Co
 open scoped MatrixGroups commutatorElement
 
 section Helpers
-
-theorem normalizer_inf_of_normal_fu3 {G : Type*} [Group G] {X C : Subgroup G} [hC : C.Normal] {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : g ∈ normalizer ((X ⊓ C : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ normalizer (X : Set G) → ∀ t ∈ X ⊓ C, g * t * g⁻¹ ∈ X ⊓ C := fun g hg t ht =>
-    ⟨(Subgroup.mem_normalizer_iff.mp hg t).mp ht.1, hC.conj_mem t ht.2 g⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro t
-  refine ⟨key g hg t, fun ht => ?_⟩
-  have := key g⁻¹ ((normalizer (X : Set G)).inv_mem hg) _ ht
-  simpa [mul_assoc] using this
 
 end Helpers
 
@@ -305,7 +298,7 @@ theorem outer_X0_bot_three {A : Type} [Group A] [Finite A] {K : Subgroup A} [K.N
         intro h2''
         have : Fintype ↥h.fixedField := Fintype.ofFinite _
         have hodd : Odd (Nat.card ↥h.fixedField) := by rw [D.card, hq3]; decide
-        exact two_ne_zero_of_odd_card hodd h2''
+        exact two_ne_zero_of_odd_card' hodd h2''
       have := congrArg (fun x : SL(2, ↥h.fixedField) => (x : Matrix (Fin 2) (Fin 2) ↥h.fixedField) 0 0) hcsq
       simp at this
       exact h2' (by linear_combination this)
@@ -314,7 +307,7 @@ theorem outer_X0_bot_three {A : Type} [Group A] [Finite A] {K : Subgroup A} [K.N
         intro h2''
         have : Fintype ↥h.fixedField := Fintype.ofFinite _
         have hodd : Odd (Nat.card ↥h.fixedField) := by rw [D.card, hq3]; decide
-        exact two_ne_zero_of_odd_card hodd h2''
+        exact two_ne_zero_of_odd_card' hodd h2''
       have := congrArg (fun x : SL(2, ↥h.fixedField) => (x : Matrix (Fin 2) (Fin 2) ↥h.fixedField) 0 0) hcsq
       simp at this
       exact h2' (by linear_combination this)
@@ -351,7 +344,7 @@ theorem fu3_outer_of_data {A : Type} [Group A] [Finite A] {K : Subgroup A} [K.No
   classical
   have hq : Odd (ℓ ^ f) := (h.prime.odd_of_ne_two hℓ2).pow
   have hnorm : ∀ S, ((θ (D.Ψ S) : ↥K) : A) ∈ normalizer ((X ⊓ K : Subgroup A) : Set A) := fun S =>
-    normalizer_inf_of_normal_fu3 (hJ _ (D.fixed S))
+    mem_normalizer_inf_of_normal (hJ _ (D.fixed S))
   have hX0 : X ⊓ K = ⊥ := by
     by_cases hpℓ : p = ℓ
     · have : Fact ℓ.Prime := ⟨h.prime⟩

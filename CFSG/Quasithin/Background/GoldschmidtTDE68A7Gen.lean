@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtTDE68A7Five
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

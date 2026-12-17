@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAPairOmMainA
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaTransport
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -43,16 +44,6 @@ private theorem s16k_Q_e {K : Type} [Field K] {m : ℕ} (b c : K) (i : Fin (m - 
 private theorem s16k_Q_uu {K : Type} [Field K] [CharP K 2] {m : ℕ} (b c : K) :
     StatedQuadMinus m K b c (s16k_uu K m) = 1 := by
   simp [CFSG.Open.StatedQuadMinus, s16k_uu]
-
-private theorem s16k_eq_zero_or_one {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 2)
-    (s : K) : s = 0 ∨ s = 1 := by
-  classical
-  have hcard : ({0, 1} : Finset K).card = 2 := by
-    rw [Finset.card_insert_of_notMem (by simp), Finset.card_singleton]
-  have huniv : ({0, 1} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [hcard, hK])
-  have : s ∈ ({0, 1} : Finset K) := by rw [huniv]; exact Finset.mem_univ s
-  simpa using this
 
 private theorem s16k_dot_minusA_eq {K : Type} [Field K] {m : ℕ} (b : K)
     (x : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K) (i : Fin (m - 1)) :

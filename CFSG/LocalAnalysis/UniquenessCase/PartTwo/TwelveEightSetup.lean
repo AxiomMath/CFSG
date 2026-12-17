@@ -29,16 +29,6 @@ theorem ne_bot_of_not_isTI {V : Subgroup G} (h : ¬ IsTI V) : V ≠ ⊥ := by
   rintro rfl
   exact h fun g => Or.inl (bot_inf_eq _)
 
-theorem exists_not_isTI_ofSetup (hS : Standing G) (S : Setup G) :
-    ∃ V : Subgroup G, InCalV (Three.dataOfSetup hS S).M V ∧ ¬ IsTI V := by
-  exact ⟨S.V, ⟨ne_bot_of_not_isTI S.not_isTI, S.le, S.le_normalizer, S.elemAbelian⟩,
-    S.not_isTI⟩
-
-theorem exists_not_isTI_ofSetup4 (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G) :
-    ∃ V : Subgroup G, InCalV (UC6.dataOfSetup4 hS hU S).M V ∧ ¬ IsTI V := by
-  exact ⟨S.V, ⟨ne_bot_of_not_isTI S.not_isTI, S.le, S.le_normalizer, S.elemAbelian⟩,
-    S.not_isTI⟩
-
 end TwelveEightSetup
 
 theorem twelve_eight_emptyW_ofSetup (hS : Standing G) (_hUC : rankThreeUC G) (S : Setup G)
@@ -57,7 +47,7 @@ theorem twelve_eight_emptyW_ofSetup (hS : Standing G) (_hUC : rankThreeUC G) (S 
     hW W ⟨⟨hWin.1.1, TwelveEightSetup.uniqueMaxLocal_of_uniqueMax hWin.1.2⟩, hWin.2.1,
       hWin.2.2⟩
   obtain ⟨V₀, V, h0⟩ := TwelveEight.exists_inCalV0 _ hx h61 h1214 h124
-    (TwelveEightSetup.exists_not_isTI_ofSetup hS S) hW'
+    (TwelveFourteenSetup.exists_not_isTI hS S) hW'
   exact ⟨V₀, V, h0, TwelveEight.centralizersUnique _ (TwelveEight.isTI_U _ hx h61 hW')⟩
 
 theorem twelve_eight_ofSetup4 (hS : Standing4 G) (hU : uniqueFourUnique G) (S : Setup4 G)
@@ -66,6 +56,6 @@ theorem twelve_eight_ofSetup4 (hS : Standing4 G) (hU : uniqueFourUnique G) (S : 
     ∃ V₀ V : Subgroup G, Hyp125 (UC6.dataOfSetup4 hS hU S) V₀ V := by
   exact twelve_eight_of_exists_not_isTI _ (dataExt_ofSetup4 hS hU S)
     (UC6.r6_1_dataOfSetup4 hS hU S) h1214
-    (TwelveEightSetup.exists_not_isTI_ofSetup4 hS hU S) h124
+    (TwelveFourteenSetup.exists_not_isTI_four hS hU S) h124
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

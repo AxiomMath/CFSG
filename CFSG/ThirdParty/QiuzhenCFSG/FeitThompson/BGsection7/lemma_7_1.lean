@@ -102,11 +102,11 @@ private lemma CFSG.lemma_7_1_local [IsMinCE G]
   have hcopM : Nat.Coprime (Nat.card A) (Nat.card M) := by
     simpa [M] using coprime_card_of_piCoreIn_compl (G := G) A H
   obtain ⟨R₁sub, hR₁Hall, hR₁inv, hK₁_le_R₁⟩ :=
-    proposition_1_5_b (G := ↥M) (A := ↥A) hsolvM hcopM ({q} : Set Nat.Primes) K₁ hK₁_pi hK₁_inv
+    CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := ↥M) (A := ↥A) hsolvM hcopM ({q} : Set Nat.Primes) K₁ hK₁_pi hK₁_inv
   obtain ⟨R₂sub, hR₂Hall, hR₂inv, hK₂_le_R₂⟩ :=
-    proposition_1_5_b (G := ↥M) (A := ↥A) hsolvM hcopM ({q} : Set Nat.Primes) K₂ hK₂_pi hK₂_inv
+    CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := ↥M) (A := ↥A) hsolvM hcopM ({q} : Set Nat.Primes) K₂ hK₂_pi hK₂_inv
   obtain ⟨m, hmfix, hR₂_eq⟩ :=
-    proposition_1_5_c (G := ↥M) (A := ↥A) hsolvM hcopM ({q} : Set Nat.Primes)
+    CFSG.exists_mem_fixedPointSubgroup_eq_map_conj_of_isHallSubgroup_of_isInvariant (G := ↥M) (A := ↥A) hsolvM hcopM ({q} : Set Nat.Primes)
       R₁sub R₂sub hR₁Hall hR₂Hall hR₁inv hR₂inv
   have hfix_eq :
       fixedPointSubgroup (↥A) (↥M) = (subgroupCentralizerIn M A).subgroupOf M := by
@@ -499,3 +499,20 @@ public theorem CFSG.lemma_7_1
             simpa [Q, hQ_eq_Q₁k] using (inf_le_right : Q₁ ⊓ Q₂ ≤ Q₂)
           exact ⟨k, hQ₁k_mem.2 _ hQ₁k_le_Q₂ hQ₂.1⟩
   exact hP (Nat.card G - Nat.card ↥(Q₁ ⊓ Q₂)) hQ₁ hQ₂ hAH hHproper hHQ₁ hHQ₂ rfl
+
+section
+open CFSG
+open scoped Pointwise
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section15_ambientDerived_le
+    {M : Subgroup G} :
+    ambientDerivedSubgroup M ≤ M := by
+  intro x hx
+  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
+  exact (y : M).property
+
+end

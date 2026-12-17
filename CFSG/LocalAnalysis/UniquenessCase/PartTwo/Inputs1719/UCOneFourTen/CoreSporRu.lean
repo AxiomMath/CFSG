@@ -13,6 +13,7 @@ import CFSG.GH74.KGroups.Sz8
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -248,7 +249,7 @@ theorem false_of_mulEquiv_ru
       have h132 : 13 ∣ 2 := (by norm_num : Nat.Prime 13).dvd_of_dvd_pow hdvd
       norm_num at h132
   have hcNO : c ∈ normalizer (O : Set X) :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf L
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
       (hD_le_NL hcD)
   have hcyO : c * y * c⁻¹ * y⁻¹ ∈ O := hfix ⟨y, hyL⟩
   have hcy : c * y * c⁻¹ ∈ P := by

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.RuSz.Checks
 public import Certificates.Kernel.SporSch.Ru.Pair
+import CFSG.Certificates.Kernel.Spor.TabWords
 
 public section
 
@@ -13,13 +14,10 @@ open CFSG.KC.Enum CFSG.KS CFSG.KC.Misc.RuInv CFSG.KC.Misc.RuBase CFSG.KC.Misc.Ru
   CertificateChecks.KernelSporSch CFSG.EvenSporadicStandard.Induction.RuSz
   CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 
-theorem band_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem tblEq_of {S T : Table} {f g : Nat → Nat} (hS : TR 4060 S f) (hT : TR 4060 T g)
     (h : ∀ i < 4060, f i = g i) : tblEq 4060 S T = true := by
   unfold tblEq
-  rw [allIn_iff]
+  rw [TW.allIn_iff]
   intro i hi
   rw [hS.2 i hi, hT.2 i hi, h i hi, beq_self_eq_true]
 
@@ -29,7 +27,7 @@ theorem tblEq_false {S T : Table} {f g : Nat → Nat} (hS : TR 4060 S f) (hT : T
   rw [Bool.eq_false_iff]
   intro e
   unfold tblEq at e
-  have := (allIn_iff.1 e) w hw
+  have := (TW.allIn_iff.1 e) w hw
   rw [hS.2 w hw, hT.2 w hw, beq_iff_eq] at this
   exact hne this
 
@@ -46,12 +44,12 @@ theorem trB : TR 4060 bTab (apP BP) ∧ ∀ x < 4060, apP BP x < 4060 :=
 
 theorem pkS : RuG.pk SP (invP SP) = true := by
   have h := inv_ok
-  rw [invOK'.eq_1, band_eq, Bool.and_eq_true] at h
+  rw [invOK'.eq_1, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h.1
 
 theorem pkT : RuG.pk TP (invP TP) = true := by
   have h := inv_ok
-  rw [invOK'.eq_1, band_eq, Bool.and_eq_true] at h
+  rw [invOK'.eq_1, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact h.2
 
 theorem bS : Bij 4060 (apP SP) (apP (invP SP)) := RuPair.bij_of_pk pkS
@@ -104,7 +102,7 @@ theorem tr_wordST : ∀ v : List (Nat × Bool),
     have e : wordST SP (invP SP) TP (invP TP) (l :: v) =
         mulP (letST SP (invP SP) TP (invP TP) l) (wordST SP (invP SP) TP (invP TP) v) := by
       change strictN _ _ = _
-      rw [Raw.Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       rfl
     have ew : CFSG.Sporadic.Bridge.TwoGen.Native.wordTab 4060 sTab sInv tTab tInv (l :: v) =
         compT 4060 (CFSG.Sporadic.Bridge.TwoGen.Native.letterTab sTab sInv tTab tInv l)
@@ -166,8 +164,8 @@ theorem norm_part : ruSzNormOK = true := by
 
 theorem cent_part : ruSzCentOK = true := by
   have h := cent_ok
-  rw [centOK.eq_1, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, band_eq, band_eq,
-    band_eq, band_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [centOK.eq_1, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq,
+    Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨hBB, hB1, hBA, hBS, hBT⟩ := h
   have tA : TR 4060 (CFSG.EvenSporadicStandard.TwoRu.HypOne.tblOfArr CFSG.Sporadic.RuSchreier.ruA0A)
       (apP RuG.A0) := by
@@ -189,8 +187,8 @@ theorem cent_part : ruSzCentOK = true := by
 theorem fix_part : ruSzFixOK = true := by
   have h := fix_ok
   rw [fixOK.eq_1, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq,
-    Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, band_eq,
-    band_eq, band_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+    Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.bAnd_eq,
+    Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2, hf⟩ := h
   have t0 := tr_kTab (hWords.getD 0 "")
   have t1 := tr_kTab (hWords.getD 1 "")
@@ -211,7 +209,7 @@ theorem fix_part : ruSzFixOK = true := by
     apply List.filter_congr
     intro x hx
     have hx' : x < 4060 := List.mem_range.1 hx
-    rw [t0.2 x hx', t1.2 x hx', t2.2 x hx', band_eq, band_eq]
+    rw [t0.2 x hx', t1.2 x hx', t2.2 x hx', Raw.Orb.bAnd_eq, Raw.Orb.bAnd_eq]
     rfl
 
 theorem pt_part : ruSzPtsOK = true := by

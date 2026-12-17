@@ -35,7 +35,7 @@ theorem exists_isConj_orderOf_mul_eq_four_of_two_part [IsSimpleGroup G]
       intro x y hx hxQ hy hyQ
       by_contra hxy
       exact hno ⟨x, y, hx, hy, SmithQ.orderOf_mul_eq_four S hxQ hyQ
-        (SmithQ.mul_self_eq_one_of_isConj S hx) (SmithQ.mul_self_eq_one_of_isConj S hy) hxy⟩
+        (Setting.mul_self_of_isConj S hx) (Setting.mul_self_of_isConj S hy) hxy⟩
     obtain ⟨e⟩ := hDW G S g hw hgQ hne
       (SmithQ.isReducible_of_commute S (by omega) (isConj_iff.mpr ⟨g, rfl⟩) hgQ hne hcomm)
     have h := SmithQ.factorization_card_psl (S.width + 2)
@@ -102,8 +102,8 @@ theorem reach_conjugatesOf_of [IsSimpleGroup G]
     {d e : G} (hd : IsConj S.z d) (he : IsConj S.z e) (h4 : orderOf (d * e) = 4)
     {t : G} (ht : IsConj S.z t) : Reach (conjugatesOf S.z) S.z t := by
   by_contra hnt
-  have hd2 := SmithQ.mul_self_eq_one_of_isConj S hd
-  have he2 := SmithQ.mul_self_eq_one_of_isConj S he
+  have hd2 := Setting.mul_self_of_isConj S hd
+  have he2 := Setting.mul_self_of_isConj S he
   have hnonab : ∃ a b : G, a * b ≠ b * a := by
     refine ⟨d, e, fun hc => ?_⟩
     have h1 : (d * e) ^ 2 = 1 := by

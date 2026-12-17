@@ -49,7 +49,7 @@ theorem s16h_sl4_bad_three_mem
     by_contra hq3
     have hq' := D.sig_prime q hq
     have hc : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-      ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+      ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
     have hBB : s16h_BlockBound (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) q 1 :=
       s16h_H5_row_SL2_four_one hc hrow hq'.1 hq'.2 hq3
     obtain ⟨E, hEM, hEab, hEX⟩ :=

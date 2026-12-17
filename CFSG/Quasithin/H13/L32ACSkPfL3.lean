@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -193,7 +198,7 @@ theorem exists_conjAut_mul_std [Finite K] (α : MulAut (projectiveSL 3 K)) :
   · refine ⟨A * (SpecialLinearGroup.toGL KG22.w3)⁻¹, σ, 1, le_rfl, ?_⟩
     have hc : lField 3 K σ * MulAut.conj (proj 3 K KG22.w3) =
         MulAut.conj (proj 3 K KG22.w3) * lField 3 K σ := by
-      have h := SkPf.mul_conj_mul_inv (lField 3 K σ) (proj 3 K KG22.w3)
+      have h := mul_conj_mul_inv (lField 3 K σ) (proj 3 K KG22.w3)
       rw [fieldAut_proj_w3] at h
       calc lField 3 K σ * MulAut.conj (proj 3 K KG22.w3) =
           lField 3 K σ * MulAut.conj (proj 3 K KG22.w3) * (lField 3 K σ)⁻¹ *
@@ -296,17 +301,10 @@ theorem lConj_cent [Finite K] [CharP K 2] (A : GL (Fin 3) K)
     have : MulAut.conj (proj 3 K g) = lConj 3 K A * (lConj 3 K (dGL3 d))⁻¹ := by
       rw [hgA, mul_inv_cancel_right]
     rw [this]
-    exact map_mul_eq hA (map_inv_eq (map_lConj_dGL3 d))
+    exact map_mul_eq hA (r872_map_inv_of_map_eq_self (map_lConj_dGL3 d))
   rw [hgA]
   exact mul_inv_mem_of_mul (map_lConj_dGL3 d)
-    (conj_mul_inv_mem psl3_comm_mem (mem_normalizer_of_map_conj_eq hgU)) (lConj_dGL3_cent d)
-
-theorem det_scalar3 (x : Kˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin 3) x) = x ^ 3 := by
-  refine Units.ext ?_
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_scalar,
-    Units.val_pow_eq_pow_val]
-  simp
+    (conj_mul_inv_mem psl3_comm_mem (mem_normalizer_of_map_conj_eq_self hgU)) (lConj_dGL3_cent d)
 
 theorem mem_range_conj_of_lConj [Finite K] (A : GL (Fin 3) K)
     (h : ∃ k : ℕ, lConj 3 K A ^ 2 ^ k = 1) :
@@ -318,7 +316,7 @@ theorem mem_range_conj_of_lConj [Finite K] (A : GL (Fin 3) K)
   set d := Matrix.GeneralLinearGroup.det A
   have hdet : d ^ 2 ^ k = c ^ 3 := by
     have h2 := congrArg Matrix.GeneralLinearGroup.det hc
-    rw [map_pow, det_scalar3] at h2
+    rw [map_pow, det_scalar_three] at h2
     exact h2.symm
   have hb := Nat.gcd_eq_gcd_ab (2 ^ k) 3
   rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left k (by norm_num : Nat.Coprime 2 3)),
@@ -338,7 +336,7 @@ theorem mem_range_conj_of_lConj [Finite K] (A : GL (Fin 3) K)
     linarith
   have hdet1 : ((Matrix.GeneralLinearGroup.scalar (Fin 3) μ⁻¹ * A : GL (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply, map_mul, det_scalar3, inv_pow, hμ,
+    rw [← Matrix.GeneralLinearGroup.val_det_apply, map_mul, det_scalar_three, inv_pow, hμ,
       inv_mul_cancel, Units.val_one]
   let g : SL₃ := ⟨_, hdet1⟩
   refine ⟨proj 3 K g, ?_⟩
@@ -353,17 +351,6 @@ section Std
 
 variable [CharP K 2]
 
-theorem eq_one_of_sq_eq_one {x : Kˣ} (h : x ^ 2 = 1) : x = 1 := by
-  have ht2 : (x : K) ^ 2 = 1 := by
-    have := congrArg Units.val h
-    rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
-  have h3 : ((x : K) + 1) ^ 2 = 0 := by
-    rw [CharTwo.add_sq, ht2, one_pow, CharTwo.add_self_eq_zero]
-  have h4 : (x : K) + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp h3
-  have h5 : (x : K) = -1 := eq_neg_of_add_eq_zero_left h4
-  rw [CharTwo.neg_eq] at h5
-  exact Units.ext h5
-
 theorem stdL3_l3T (σ : K ≃+* K) (ε : ℕ) (a : Kˣ) :
     (lField 3 K σ * gammaL3 K ^ ε) (l3T K a) = l3T K (Units.map σ.toRingHom.toMonoidHom a) := by
   have hγ : (gammaL3 K ^ ε) (l3T K a) = l3T K a := by
@@ -375,7 +362,7 @@ theorem stdL3_l3T (σ : K ≃+* K) (ε : ℕ) (a : Kˣ) :
 theorem map_stdL3 [Finite K] (σ : K ≃+* K) (ε : ℕ) :
     (projUnitriangular 3 K).map (lField 3 K σ * gammaL3 K ^ ε).toMonoidHom =
       projUnitriangular 3 K :=
-  map_mul_eq (map_fieldAut_projUnitriangular σ) (map_pow_eq map_gammaL3_projUnitriangular ε)
+  map_mul_eq (map_fieldAut_projUnitriangular σ) (r871swp_map_pow_eq_self map_gammaL3_projUnitriangular ε)
 
 theorem comap_centMod_l3T [Finite K] (σ : K ≃+* K) (ε : ℕ) :
     (centMod (projUnitriangular 3 K) (lField 3 K σ * gammaL3 K ^ ε)).comap (l3T K) =
@@ -399,7 +386,7 @@ theorem comap_centMod_l3T' [Finite K] :
     constructor
     · intro h
       have h1 : ((b ^ 3)⁻¹) ^ 2 = 1 := by rw [← h]; group
-      have h2 := eq_one_of_sq_eq_one h1
+      have h2 := units_eq_one_of_sq_eq_one h1
       rwa [inv_eq_one] at h2
     · intro h
       calc (b⁻¹ * b⁻¹) ^ 3 = ((b ^ 3)⁻¹) ^ 2 := by group
@@ -413,11 +400,6 @@ section Main
 
 variable [Finite K] [CharP K 2]
 
-omit [CharP K 2] in
-theorem isPSL34_of_card (h4 : Nat.card K = 4) : IsPSL 3 2 2 (projectiveSL 3 K) :=
-  ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩, K, inferInstance,
-    inferInstance, by rw [h4]; norm_num, ⟨(K1.statedProjEquivProjectiveSL 3 K).symm⟩⟩
-
 theorem centMod_psl3 (A : GL (Fin 3) K) (σ : K ≃+* K) (ε : ℕ)
     (h : (projUnitriangular 3 K).map (lConj 3 K A * (lField 3 K σ * gammaL3 K ^ ε)).toMonoidHom =
       projUnitriangular 3 K) :
@@ -428,7 +410,7 @@ theorem centMod_psl3 (A : GL (Fin 3) K) (σ : K ≃+* K) (ε : ℕ)
     have : lConj 3 K A = lConj 3 K A * (lField 3 K σ * gammaL3 K ^ ε) *
         (lField 3 K σ * gammaL3 K ^ ε)⁻¹ := by group
     rw [this]
-    exact map_mul_eq h (map_inv_eq hφ)
+    exact map_mul_eq h (r872_map_inv_of_map_eq_self hφ)
   exact centMod_mul_eq hφ (lConj_cent A hA)
 
 omit [CharP K 2] in
@@ -456,7 +438,7 @@ theorem n4At_psl3 (hK4 : 4 ≤ Nat.card K) : N4At (projectiveSL 3 K) (projUnitri
     exact mem_range_conj_of_lConj A hα
   · right
     rw [pow_one, map_one, one_mul] at hcent
-    refine isPSL34_of_card (card_le_four_of_forall_cube (hK4 := hK4) fun b => ?_)
+    refine Vol2.Ch11.SecS.C11P9A.isPSL_projectiveSL (card_le_four_of_forall_cube (hK4 := hK4) fun b => ?_)
     have h1 : b ∈ (centMod (projUnitriangular 3 K) (gammaL3 K)).comap (l3T' K) :=
       hcent (l3T'_range_le ⟨b, rfl⟩)
     rw [comap_centMod_l3T'] at h1
@@ -469,7 +451,7 @@ theorem n2At_psl3 (hK4 : 4 ≤ Nat.card K) : N2At (projectiveSL 3 K) (projUnitri
   have h1 := index_comap_le (projUnitriangular 3 K) (lField 3 K σ * gammaL3 K ^ ε) (l3T K)
     l3T_range_le
   rw [comap_centMod_l3T, hidx] at h1
-  refine Or.inr (Or.inr (isPSL34_of_card ?_))
+  refine Or.inr (Or.inr (Vol2.Ch11.SecS.C11P9A.isPSL_projectiveSL ?_))
   rcases eq_one_or_card_eq_four_of_index_unitsFix_le_three h1 with hσ | h4
   · subst hσ
     interval_cases ε
@@ -502,11 +484,6 @@ theorem n2At_psl3 (hK4 : 4 ≤ Nat.card K) : N2At (projectiveSL 3 K) (projUnitri
         rcases (Nat.dvd_prime (by norm_num)).mp h8 with h9 | h9 <;> nlinarith
   · exact h4
 
-theorem isSylowTwoOf_projUnitriangular_three : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  rw [← hP]
-  exact isSylowTwoOf_sylow P
-
 end Main
 
 end L3
@@ -522,7 +499,7 @@ theorem n2Model_n4Model_of_isPSL3 {M : Type} [Group M] {n : ℕ} (hn : 1 < n)
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   let e' : M ≃* projectiveSL 3 K := e.trans (K1.statedProjEquivProjectiveSL 3 K)
-  exact ⟨(N2Model.of_at isSylowTwoOf_projUnitriangular_three (n2At_psl3 hK4)).of_mulEquiv e'.symm,
-    (N4Model.of_at isSylowTwoOf_projUnitriangular_three (n4At_psl3 hK4)).of_mulEquiv e'.symm⟩
+  exact ⟨(N2Model.of_at Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU (n2At_psl3 hK4)).of_mulEquiv e'.symm,
+    (N4Model.of_at Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU (n4At_psl3 hK4)).of_mulEquiv e'.symm⟩
 
 end CFSG.Quasithin.H13.L32A.C.SkPf

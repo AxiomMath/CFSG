@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res11ProofOmegaG2
 import CFSG.RankThree.PartTwo.KFacts.K71Item119
 import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofArith
 import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofGammaInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -284,7 +286,7 @@ theorem exists_fixed_involution_of_model {M : Type} [Group M] [Finite M] {m : �
   have hno : ∀ k ∈ S, k ^ 3 = 1 → α k = k → ¬ ∀ s ∈ S, α s = k * s * k⁻¹ := by
     intro k _ hk3 hαk hact
     have hαc : α * MulAut.conj k = MulAut.conj k * α := by
-      have h1 := mul_mulAutConj_mul_inv α k
+      have h1 := Fischer.mul_conj_mul_inv α k
       rw [hαk] at h1
       calc α * MulAut.conj k = α * MulAut.conj k * α⁻¹ * α := by group
         _ = MulAut.conj k * α := by rw [h1]

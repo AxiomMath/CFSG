@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.AS62O4
 public import CFSG.LargeExtraspecial.AS35DFourFiveA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,20 +45,20 @@ theorem eq_or_eq_of_tsPlane (hV : finrank (ZMod 2) V = 4) (hq : q.polarBilin.Non
   have hbu : u ≠ b := by rintro rfl; exact hb₁ huℓ₁
   have hc0 : c ≠ 0 := by rintro rfl; exact hc₁ ℓ₁.zero_mem
   have hcu : u ≠ c := by rintro rfl; exact hc₁ huℓ₁
-  have hua : polar q u a = 0 := polar_eq_zero_of_singular hqℓ₁ huℓ₁ ha₁
-  have hub : polar q u b = 0 := polar_eq_zero_of_singular hqℓ₂ huℓ₂ hb₂
-  have huc : polar q u c = 0 := polar_eq_zero_of_singular hqℓ huℓ hcℓ
+  have hua : polar q u a = 0 := polar_eq_zero_of_mem hqℓ₁ huℓ₁ ha₁
+  have hub : polar q u b = 0 := polar_eq_zero_of_mem hqℓ₂ huℓ₂ hb₂
+  have huc : polar q u c = 0 := polar_eq_zero_of_mem hqℓ huℓ hcℓ
   have hab : polar q a b = 1 := by
-    refine eq_one_of_ne_zero_zmod2 fun h0 => ha₂ ?_
+    refine zmod_two_eq_one fun h0 => ha₂ ?_
     exact mem_of_polar_eq_zero hV hq hℓ₂ hqℓ₂ huℓ₂ hb₂ hu0 hb0 hbu hua
       (by rw [QuadraticMap.polar_comm]; exact h0)
   have hac : polar q a c = 1 := by
-    refine eq_one_of_ne_zero_zmod2 fun h0 => h1 ?_
+    refine zmod_two_eq_one fun h0 => h1 ?_
     have haℓ : a ∈ ℓ := mem_of_polar_eq_zero hV hq hℓ hqℓ huℓ hcℓ hu0 hc0 hcu hua
       (by rw [QuadraticMap.polar_comm]; exact h0)
     exact eq_of_mem_of_mem hℓ hℓ₁ huℓ haℓ huℓ₁ ha₁ hu0 ha0 hau
   have hbc : polar q b c = 1 := by
-    refine eq_one_of_ne_zero_zmod2 fun h0 => h2 ?_
+    refine zmod_two_eq_one fun h0 => h2 ?_
     have hbℓ : b ∈ ℓ := mem_of_polar_eq_zero hV hq hℓ hqℓ huℓ hcℓ hu0 hc0 hcu hub
       (by rw [QuadraticMap.polar_comm]; exact h0)
     exact eq_of_mem_of_mem hℓ hℓ₂ huℓ hbℓ huℓ₂ hb₂ hu0 hb0 hbu
@@ -100,7 +104,7 @@ theorem exists_finrank_inf_map_eq_one (hq : q.polarBilin.Nondegenerate) {u : V} 
       have hux : polar q u x = 0 := by
         have := hx u (Submodule.mem_span_singleton_self u)
         rwa [polarBilin_apply_apply] at this
-      rw [polarBilin_apply_apply, polar_smul_left, eq_zero_of_ne_one_zmod2 (h x hux), smul_zero]
+      rw [polarBilin_apply_apply, polar_smul_left, eq_zero_of_ne_one (h x hux), smul_zero]
     have h2 := LinearMap.BilinForm.orthogonal_le (B := q.polarBilin) hle
     rw [LinearMap.BilinForm.orthogonal_orthogonal hq hrefl,
       LinearMap.BilinForm.orthogonal_orthogonal hq hrefl] at h2
@@ -111,13 +115,13 @@ theorem exists_finrank_inf_map_eq_one (hq : q.polarBilin.Nondegenerate) {u : V} 
     · refine ⟨b₀ + a, ?_, ?_, ?_⟩
       · rw [map_add_eq, h1, hqℓ a haℓ, QuadraticMap.polar_comm, hb₀a]
         decide
-      · rw [polar_add_right, hb₀u, polar_eq_zero_of_singular hqℓ huℓ haℓ, add_zero]
+      · rw [polar_add_right, hb₀u, polar_eq_zero_of_mem hqℓ huℓ haℓ, add_zero]
       · rw [polar_add_right, hb₀a, polar_self_eq_zero, add_zero]
   have hv : q (a + b) = 1 := by
     rw [map_add_eq, hqℓ a haℓ, hbq, hba]
     decide
   have hbℓ : b ∉ ℓ := fun h => by
-    have := polar_eq_zero_of_singular hqℓ haℓ h
+    have := polar_eq_zero_of_mem hqℓ haℓ h
     rw [hba] at this
     exact one_ne_zero this
   let _ : Invertible (q (a + b)) := invertibleOfNonzero (by rw [hv]; exact one_ne_zero)
@@ -127,7 +131,7 @@ theorem exists_finrank_inf_map_eq_one (hq : q.polarBilin.Nondegenerate) {u : V} 
     have hinv : ⅟(q (a + b)) = 1 := by rw [invOf_eq_inv, hv, inv_one]
     rw [hσ, TauCeti.QuadraticMap.reflection_apply, hinv, one_mul, sub_eq_add_vec (ZMod 2)]
   have hσu : σ u = u := by
-    rw [hσapp, polar_add_left, QuadraticMap.polar_comm _ a u, polar_eq_zero_of_singular hqℓ huℓ haℓ,
+    rw [hσapp, polar_add_left, QuadraticMap.polar_comm _ a u, polar_eq_zero_of_mem hqℓ huℓ haℓ,
       QuadraticMap.polar_comm _ b u, hbu, add_zero, zero_smul, add_zero]
   have hσa : σ a = b := by
     rw [hσapp, polar_add_left, polar_self_eq_zero, QuadraticMap.polar_comm _ b a, hba, zero_add,
@@ -148,7 +152,7 @@ theorem exists_tsPlane_ne (hq : q.polarBilin.Nondegenerate) {u : V} (hu0 : u ≠
   refine ⟨ℓ₁.map (σ : V →ₗ[ZMod 2] V), by rw [LinearEquiv.finrank_map_eq, hℓ₁], ?_,
     ⟨u, huℓ₁, hσu⟩, fun h => ?_, hσ1⟩
   · rintro _ ⟨v, hv, rfl⟩
-    rw [LinearEquiv.coe_coe, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hσO]
+    rw [LinearEquiv.coe_toLinearMap, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hσO]
     exact hqℓ₁ v hv
   · rw [h, inf_idem, hℓ₁] at hσ1
     omega

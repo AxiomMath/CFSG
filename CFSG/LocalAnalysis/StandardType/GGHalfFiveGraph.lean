@@ -9,21 +9,10 @@ namespace CFSG.StandardType.GGHalf
 
 open CFSG.LieType.Universal.SpecialLinear Matrix
 
-private theorem one_add_one_f2 : (1 : F2) + 1 = 0 := CharTwo.add_self_eq_zero 1
-
 private theorem Q_mul_self : (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F2) * !![1, 1; 0, 1] = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, one_add_one_f2]
-
-private theorem f2_eq_zero_or_one (z : F2) : z = 0 ∨ z = 1 := by
-  have hcard : Nat.card F2 = 2 := by
-    have := GaloisField.card 2 1 (by omega)
-    simpa using this
-  by_cases hz : z = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq z hz).trans (huniq 1 one_ne_zero).symm)
 
 private theorem omegaScalar_coe :
     (↑omegaScalar : Matrix (Fin 3) (Fin 3) F4) = Matrix.diagonal (fun _ => f4Omega) := by

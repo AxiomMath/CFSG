@@ -14,6 +14,10 @@ public import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeis
 public import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagRankI22
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -135,7 +139,7 @@ theorem ys03_I04a2_T_le_centralizer {G : Type} [Group G] [Finite G] {A L J T : S
   have hLJ : ∀ x ∈ L.map (starQuot G), ∀ y ∈ J.map (starQuot G), Commute x y := by
     rcases CFSG.LocalCores.distinct_components_commute hLc hJc with hEq | hc
     · exact absurd (le_of_eq hEq.symm) hJL
-    · exact ys03_I22_commute_of_bot hc
+    · exact i2_commute_of_bot hc
   have hz' : starQuot G z ≠ 1 := ys03_N13_map_ne_one hA3 hzA hz1
   have hzC : starQuot G z ∈ A.map (starQuot G) ⊓ Subgroup.centralizer
       (L.map (starQuot G) : Set (G ⧸ CFSG.pPrimeCore 3 G)) :=
@@ -209,7 +213,7 @@ theorem ys03_I04a3_card_inf_le {G : Type} [Group G] [Finite G] {A L J : Subgroup
   have hLJ : ∀ x ∈ L.map (starQuot G), ∀ y ∈ J.map (starQuot G), Commute x y := by
     rcases CFSG.LocalCores.distinct_components_commute hLc hJc with hEq | hc
     · exact absurd (le_of_eq hEq.symm) hJL
-    · exact ys03_I22_commute_of_bot hc
+    · exact i2_commute_of_bot hc
   have hle : (A ⊓ J).map (starQuot G) ≤ A.map (starQuot G) ⊓
       Subgroup.centralizer (L.map (starQuot G) : Set (G ⧸ CFSG.pPrimeCore 3 G)) := by
     rintro _ ⟨a, ⟨haA, haJ⟩, rfl⟩
@@ -227,7 +231,7 @@ theorem ys03_I04a4_rank {G : Type} [Group G] [Finite G] {A E M : Subgroup G}
     (hM : A ⊔ E ≤ M) (hrk : CFSG.Open.pRank 3 M = 3) : False := by
   have hcomm : ∀ x ∈ A, ∀ y ∈ E, Commute x y := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp (hEA hy) x hx
-  have hAE := ys03_I18_isElemAbelian_sup hA hE hcomm
+  have hAE := i19_isElemAbelian_sup hA hE hcomm
   obtain ⟨k, hk⟩ := card_eq_pow_of_isElemAbelian_three hAE
   have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A E
     (fun x hx y hy => (hcomm x hx y hy).eq)).1
@@ -238,7 +242,7 @@ theorem ys03_I04a4_rank {G : Type} [Group G] [Finite G] {A E M : Subgroup G}
     have h1 : 3 ^ k * Nat.card (A ⊓ E : Subgroup G) ≤ 3 ^ 3 * 3 := Nat.mul_le_mul h3k hcap
     omega
   have hle : k ≤ CFSG.Open.pRank 3 M :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three M)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three M)
       ⟨A ⊔ E, hM, hAE, hk⟩
   omega
 
@@ -314,18 +318,6 @@ theorem ys03_I08a_sectionFourHyp_map {G : Type} [Group G] [Finite G] (h1 : Item4
   obtain ⟨η, -⟩ := exists_thetaQuot_equiv_map_starQuot hJ h3J
   exact Census.sectionFourHyp_of_mulEquiv η (Item41Narrow.sectionFourHyp_thetaQuotient h1 hG hJ)
 
-theorem ys03_two_pow_mod_three (e : ℕ) :
-    (Even e ∧ 2 ^ e % 3 = 1) ∨ (Odd e ∧ 2 ^ e % 3 = 2) := by
-  induction e with
-  | zero => left; exact ⟨⟨0, rfl⟩, by norm_num⟩
-  | succ n ih =>
-    rw [pow_succ]
-    rcases ih with ⟨hn, h⟩ | ⟨hn, h⟩
-    · right
-      exact ⟨hn.add_one, by omega⟩
-    · left
-      exact ⟨hn.add_one, by omega⟩
-
 theorem ys03_I09_branch {Y : Type} [Group Y] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (hY : IsoLThreePi Y p e) (hsec : HasSection Y (projSL 3 (GaloisField 2 2)))
     (hSL : L34SectionPSL3Odd) (hSU : L34SectionPSU3Odd) (hSUe : L34SectionPSU3Even) :
@@ -364,7 +356,7 @@ theorem ys03_I09_cover {X : Type} [Group X] [Finite X] (hq : IsQuasisimple X)
   have hK : Nat.card (GaloisField 2 e) = 2 ^ e := GaloisField.card 2 e (by omega)
   have e' : X ⧸ Subgroup.center X ≃* StatedProj (StatedSL 3 (GaloisField 2 e)) :=
     f.trans ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL 3 _))).symm
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 _))).symm
   have hsplit : ∀ (E : Type) [Group E] [Finite E] (π : E →* StatedSL 3 (GaloisField 2 e)),
       Function.Surjective π → π.ker ≤ Subgroup.center E → Odd (Nat.card π.ker) →
       ∃ s : StatedSL 3 (GaloisField 2 e) →* E, ∀ g, π (s g) = g := by
@@ -374,18 +366,8 @@ theorem ys03_I09_cover {X : Type} [Group X] [Finite X] (hq : IsQuasisimple X)
         (by norm_num) hπ hC hoddπ
     exact ⟨s, hs⟩
   obtain ⟨φ⟩ := Census.nonempty_mulEquiv_of_odd_splitting hodd hZ e'
-    (Census.card_scalars_dvd_three (Or.inl ⟨hK, rfl⟩)) hsplit
+    (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.card_scalars_dvd_three' (Or.inl ⟨hK, rfl⟩)) hsplit
   exact ⟨φ.trans (specialLinearGroupEquivStatedSL 3 _).symm⟩
-
-theorem ys03_N08_isElemAbelian_of_card_three {X : Type} [Group X] {Z : Subgroup X}
-    (h : Nat.card Z = 3) : CFSG.Assembly.IsElemAbelian 3 Z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcyc : IsCyclic Z := isCyclic_of_prime_card h
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun g hg => ?_⟩
-  · exact (IsCyclic.commGroup (α := Z)).mul_comm a b
-  · have := pow_card_eq_one' (x := (⟨g, hg⟩ : Z))
-    rw [h] at this
-    exact congrArg Subtype.val this
 
 theorem ys03_isExtOf_of_center_card_three {X A : Type} [Group X] [Finite X] [Group A]
     (hZ : Nat.card (Subgroup.center X) = 3) (e : X ⧸ Subgroup.center X ≃* A) :
@@ -483,7 +465,7 @@ theorem ys03_C_core (hI : DiagInputs) {X : Type} [Group X] [Finite X]
   have hZab : Nat.card (Subgroup.center X) = 3 →
       CFSG.Assembly.IsElemAbelian 3 (Subgroup.center X) ∧ Subgroup.center X ≠ ⊥ ∧
         Nat.card (Subgroup.center X) ≤ 9 := fun hc =>
-    ⟨ys03_N08_isElemAbelian_of_card_three hc, hZne, by omega⟩
+    ⟨LocalAnalysis.UniquenessCase.PartOne.Section8.K328.isElemAbelian_of_card_three hc, hZne, by omega⟩
   rcases hI.item43 X hSFH hq h3Z with ⟨p, e, hp, he, hY⟩ | hA6 | hA7 | hG2 | hU43 | hM22 | hJ3 |
       hMcL | hON
   · have := hp
@@ -716,7 +698,7 @@ theorem ys03_D0_generic {G : Type} [Group G] [Finite G] (hG : SectionFourHyp G) 
   have : Group.IsPerfect ↥X := hX.1
   obtain ⟨hTs, hTc⟩ := ys03_D0e_center_bot (isComponent_map_starQuot hX h3X).1 e
   have := hTs
-  have hq := ys03_D0b_quasisimple_of_residualAt hres (sectionFourHyp_subgroup hG X) hKs h9 ψ
+  have hq := ys03_D0b_quasisimple_of_residualAt hres (Census.sectionFourHyp_subgroup hG X) hKs h9 ψ
   exact ⟨⟨hX.1, hX.2.1, hq⟩, ys03_D0d_iso hX h3X (ys03_D0c_isPGroup_two hmult hTc hq ψ)⟩
 
 theorem ys03_I14a1_L_witness {Y : Type} [Group Y] [Finite Y] {Lq : Subgroup Y}
@@ -730,7 +712,7 @@ theorem ys03_I14a1_L_witness {Y : Type} [Group Y] [Finite Y] {Lq : Subgroup Y}
   have hψX : ∀ k, (Lq.subtype.comp e.symm.toMonoidHom) k ∈ Lq := fun k => (e.symm k).2
   have hk2 : 2 ≤ CFSG.Assembly.RankThreeEven.localRank 3
       (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-    (KFacts.L34.localRank_three_specialLinearGroup KFacts.L34.card_galoisField_two_two).ge
+    (KFacts.L34.localRank_three_specialLinearGroup card_galoisField_two_two).ge
   exact ys03_I22_witness_map _ hψi hψX hk2
 
 theorem ys03_N14_two_le_pRank_of_SL34 {Y : Type} [Group Y] [Finite Y] {Lq : Subgroup Y}
@@ -738,7 +720,7 @@ theorem ys03_N14_two_le_pRank_of_SL34 {Y : Type} [Group Y] [Finite Y] {Lq : Subg
     1 < CFSG.Open.pRank 3 Lq := by
   obtain ⟨R, -, -, -, E, hE, hEab, hEc⟩ := ys03_I14a1_L_witness e
   exact lt_of_lt_of_le (by norm_num : 1 < 2)
-    (le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three Lq)
+    (le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three Lq)
       ⟨E, fun x hx => (hE hx).1, hEab, hEc⟩)
 
 theorem ys03_I14a_rank_two_components {G : Type} [Group G] [Finite G] {A M H : Subgroup G}
@@ -759,7 +741,7 @@ theorem ys03_I14a_rank_two_components {G : Type} [Group G] [Finite G] {A M H : S
     intro P Q hP hQ hPQ
     rcases CFSG.LocalCores.distinct_components_commute hP hQ with hEq | hc
     · exact absurd hEq hPQ
-    · exact ys03_I22_commute_of_bot hc
+    · exact i2_commute_of_bot hc
   have hLJ : L.map (starQuot G) ≠ J.map (starQuot G) := fun heq => hJL (le_of_eq heq.symm)
   have h12 := hcomm hLc hJc hLJ
   have h13 := hcomm hLc hK (Ne.symm hKL)

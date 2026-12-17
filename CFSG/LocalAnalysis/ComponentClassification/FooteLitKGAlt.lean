@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGBase
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,13 +12,13 @@ namespace CFSG.ComponentClassification.FooteLit.KG
 open CFSG Subgroup CFSG.ComponentClassification.Foote5 CFSG.ComponentClassification.FooteLit
 
 theorem card_support_of_even_involution {n : ℕ} {σ : Equiv.Perm (Fin n)} (h2 : orderOf σ = 2)
-    (hs : Equiv.Perm.sign σ = 1) : ∃ k, 1 ≤ k ∧ σ.support.card = 4 * k := by
+    (hs : Equiv.Perm.sign σ = 1) : ∃ k, 1 ≤ k ∧ σ.supportFinset.card = 4 * k := by
   have hct : ∀ i ∈ σ.cycleType, i = 2 := fun i hi =>
     le_antisymm (Nat.le_of_dvd (by norm_num) (h2 ▸ Equiv.Perm.dvd_of_mem_cycleType hi))
       (Equiv.Perm.two_le_of_mem_cycleType hi)
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
     Multiset.eq_replicate.mpr ⟨rfl, hct⟩
-  have hsum : σ.support.card = 2 * Multiset.card σ.cycleType := by
+  have hsum : σ.supportFinset.card = 2 * Multiset.card σ.cycleType := by
     rw [← Equiv.Perm.sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul,
       Multiset.card_replicate, mul_comm]
   have hc : Even (Multiset.card σ.cycleType) := by
@@ -47,7 +49,7 @@ theorem footeComponent_alt {G : Type} [Group G] [Finite G] {n : ℕ} (hn : n ≤
   set t' : K := e t with ht'
   have ht'2 : orderOf t' = 2 := by rw [ht', MulEquiv.orderOf_eq]; exact ht2
   set P : Subgroup K := zpowers t' with hPdef
-  have hP : IsPGroup 2 P := LocalAnalysis.ComponentInitial.isPGroup_zpowers_of_orderOf_eq_two ht'2
+  have hP : IsPGroup 2 P := isPGroup_zpowers_of_orderOf_two ht'2
   have hC : (centralizer ({t} : Set G)).map e.toMonoidHom = centralizer ({t'} : Set K) := by
     ext x
     rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
@@ -59,7 +61,7 @@ theorem footeComponent_alt {G : Type} [Group G] [Finite G] {n : ℕ} (hn : n ≤
       apply e.injective
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
       exact h
-  have hN := LocalAnalysis.ComponentInitial.centralizer_singleton_eq_normalizer_zpowers ht'2
+  have hN := centralizer_singleton_eq_normalizer_zpowers ht'2
   let φ : centralizer ({t} : Set G) ≃* normalizer (P : Set K) :=
     (e.subgroupMap _).trans ((MulEquiv.subgroupCongr hC).trans (MulEquiv.subgroupCongr hN))
   set L' := (L.subgroupOf (centralizer ({t} : Set G))).map φ.toMonoidHom with hL'def
@@ -78,18 +80,18 @@ theorem footeComponent_alt {G : Type} [Group G] [Finite G] {n : ℕ} (hn : n ≤
       change ((t' ^ k : K) : Equiv.Perm (Fin n)) x = x
       rw [SubgroupClass.coe_zpow]
       exact Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self h k
-  have hcard : Nat.card (MulAction.fixedPoints P (Fin n)) = n - σ.support.card := by
-    have h1 : MulAction.fixedPoints P (Fin n) = ((σ.supportᶜ : Finset (Fin n)) : Set (Fin n)) := by
+  have hcard : Nat.card (MulAction.fixedPoints P (Fin n)) = n - σ.supportFinset.card := by
+    have h1 : MulAction.fixedPoints P (Fin n) = ((σ.supportFinsetᶜ : Finset (Fin n)) : Set (Fin n)) := by
       ext x
       rw [hfix x]
-      simp [Equiv.Perm.mem_support]
+      simp [Equiv.Perm.mem_supportFinset_iff]
     rw [h1, Nat.card_coe_set_eq, Set.ncard_coe_finset, Finset.card_compl, Fintype.card_fin]
   have hσ2 : orderOf σ = 2 := by
     rw [hσ, Subgroup.orderOf_coe, ht'2]
   obtain ⟨k, hk1, hk⟩ := card_support_of_even_involution hσ2
     (Equiv.Perm.mem_alternatingGroup.mp t'.2)
-  have hsupp : σ.support.card ≤ n := by
-    have := Finset.card_le_univ σ.support
+  have hsupp : σ.supportFinset.card ≤ n := by
+    have := Finset.card_le_univ σ.supportFinset
     rwa [Fintype.card_fin] at this
   rw [hcard, hk] at h5
   have hk' : k = 1 := by omega

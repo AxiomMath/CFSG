@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.LiftSylow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.LiftFaith
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.LiftEbar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 
 public section
@@ -16,17 +19,11 @@ open scoped commutatorElement
     (J : Subgroup X) : Prop :=
   J.map π = E ∧ s ∈ Subgroup.normalizer (J : Set X)
 
-theorem lf_commutator_le_self {X : Type} [Group X] (J : Subgroup X) : ⁅J, J⁆ ≤ J := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact J.mul_mem (J.mul_mem (J.mul_mem hx hy) (J.inv_mem hx)) (J.inv_mem hy)
-
 theorem exists_minimal_lift {X Y : Type} [Group X] [Finite X] [Group Y] (π : X →* Y)
     (hπ : Function.Surjective π) (E : Subgroup Y) (s : X)
     (hE : ∀ y : Y, y ∈ E ↔ π s * y * (π s)⁻¹ ∈ E) :
     ∃ J : Subgroup X, IsLift π E s J ∧ ∀ J' : Subgroup X, IsLift π E s J' → J' ≤ J → J' = J := by
-  refine exists_minimal_subgroup (IsLift π E s) ⟨E.comap π, ?_, ?_⟩
+  refine RankThree.S4Free.Stell.exists_minimal_subgroup (IsLift π E s) ⟨E.comap π, ?_, ?_⟩
   · exact Subgroup.map_comap_eq_self_of_surjective hπ E
   · rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -50,7 +47,7 @@ theorem minimal_lift_perfect {X Y : Type} [Group X] [Finite X] [Group Y] (π : X
       simpa [mul_assoc] using hy
   have hmapC : (⁅J, J⁆).map (MulAut.conj s).toMonoidHom = ⁅J, J⁆ := by
     rw [Subgroup.map_commutator, hmapJ]
-  refine hmin ⁅J, J⁆ ⟨?_, ?_⟩ (lf_commutator_le_self J)
+  refine hmin ⁅J, J⁆ ⟨?_, ?_⟩ (sd_commutator_self_le J)
   · rw [Subgroup.map_commutator, hJ.1, hE]
   · rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -63,15 +60,6 @@ theorem minimal_lift_perfect {X Y : Type} [Group X] [Finite X] [Group Y] (π : X
       obtain ⟨y, hy, hyx⟩ := hx
       have : y = x := (MulAut.conj s).injective (by simpa using hyx)
       rw [← this]; exact hy
-
-theorem lf_conj_mem_iff {X : Type} [Group X] {K : Subgroup X} {s : X} (hs : s ∈ K) (x : X) :
-    x ∈ K ↔ s * x * s⁻¹ ∈ K := by
-  constructor
-  · intro h
-    exact K.mul_mem (K.mul_mem hs h) (K.inv_mem hs)
-  · intro h
-    have := K.mul_mem (K.mul_mem (K.inv_mem hs) h) hs
-    simpa [mul_assoc] using this
 
 theorem lf_conj_centralizer {X : Type} [Group X] (J R : Subgroup X) (g : X)
     (hgJ : ∀ x : X, x ∈ J → g * x * g⁻¹ ∈ J) (hgR : ∀ r ∈ R, g⁻¹ * r * g ∈ R) :

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecGTL1
 public import CFSG.Quasithin.Vol2.Ch11SecGFacts2
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,7 +123,7 @@ theorem mem_pCoreOf_of_case2 [Finite G] {H K T L₁ Y : Subgroup G} {a y₀ : G}
       have e1 : a ^ 2 * z * (a ^ 2)⁻¹ * z⁻¹ = a ^ 2 * (z * (a ^ 2)⁻¹ * z⁻¹) := by group
       change a ^ 2 * z * (a ^ 2)⁻¹ * z⁻¹ ∈ Subgroup.centralizer (Y : Set G)
       rw [e1]
-      exact mul_mem ha2 (conj_mem_centralizer (hKY hz) (inv_mem ha2))
+      exact mul_mem ha2 (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKY hz) (inv_mem ha2))
     rw [hC, Subgroup.mem_bot, Bar.mk_commK ha2K hz] at hmem
     exact mul_inv_eq_one.mp hmem
   by_cases hα1 : Bar.aut K ⟨a, haK⟩ = 1

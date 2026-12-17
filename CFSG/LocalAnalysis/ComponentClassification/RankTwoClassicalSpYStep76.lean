@@ -1,9 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalJ2Cert
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalStep79
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSpYDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import Certificates.Kernel.LocalComp.J2Std.Std
 
 public section
 
@@ -264,7 +265,7 @@ theorem step76Y_of_certs
     (h2 : RankTwoBenderStandard) (h4 : RankTwoL3EvenStandard)
     (hSuz : SuzL34DiagInput) (h75 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     (h5 : Asc08Lemma310) (hSp44 : Sp44Endgame) : Step76Y :=
-  step76Y_of_inputs h2 h4 hSuz h75 h32 h34 h5 (J2Std.j2StdFacts_of_check J2Std.j2_stdCheck) hSp44
+  step76Y_of_inputs h2 h4 hSuz h75 h32 h34 h5 (J2Std.j2StdFacts_of_check CertificateChecks.KernelLC.J2Std.j2StdCheck_eq_true) hSp44
 
 theorem rankTwoClassicalEvenStandard_of_stepsY (hII : ClassicalHypII) (h74 : Step74)
     (h75 : Step75Y) (h76 : Step76Y) : RankTwoClassicalEvenStandard := by

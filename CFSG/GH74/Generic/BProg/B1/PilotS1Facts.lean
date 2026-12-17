@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS3Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -174,7 +176,7 @@ theorem card_le_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F)
     simpa using h2
   have hYO : ∀ m ∈ A₁ ⊔ A₂, m ∈ O → m = 1 := by
     intro m hm hmO
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hA₁₂ hm
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA₁₂ hm
     have hc12 : Commute a₁ a₂ := hA₁₂ a₁ ha₁ a₂ ha₂
     have hconj : ∀ a : ↥H, ⁅a, a₁ * a₂⁆ ∈ O := by
       intro a
@@ -200,7 +202,7 @@ theorem card_le_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F)
     have h1 : a₁ ^ 2 = 1 := hsq A₁ hZ₁ a₁ ha₁ hc₁
     have h2 : a₂ ^ 2 = 1 := hsq A₂ hZ₂ a₂ ha₂ hc₂
     have hm2 : (a₁ * a₂) ^ 2 = 1 := by rw [hc12.mul_pow, h1, h2, one_mul]
-    have hodd' := odd_orderOf_of_mem_pPrimeCore hmO
+    have hodd' := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hmO
     have hdvd : orderOf (a₁ * a₂) ∣ 2 := orderOf_dvd_of_pow_eq_one hm2
     have : orderOf (a₁ * a₂) = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h' | h'
@@ -218,7 +220,7 @@ theorem card_le_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F)
     have h2 : ⁅Lg, Lg⁆ ≤ A₁ ⊔ A₂ := by
       rw [Subgroup.commutator_le]
       intro g₁ _ g₂ _
-      obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := mem_sup_of_commute h.commute
+      obtain ⟨j₁, hj₁, j₂, hj₂, hjj⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.commute
         (h.comm (g₁ : X) g₁.2.2 (g₂ : X) g₂.2.2 (Subgroup.mem_centralizer_singleton_iff.1 g₁.2.1)
           (Subgroup.mem_centralizer_singleton_iff.1 g₂.2.1))
       have : ⁅g₁, g₂⁆ = (⟨j₁, hJ₁H hj₁⟩ : ↥H) * ⟨j₂, hJ₂H hj₂⟩ := Subtype.ext hjj
@@ -228,7 +230,7 @@ theorem card_le_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F)
   have key : ∀ (A B : Subgroup ↥H), (∀ a ∈ A, ∀ b ∈ B, a * b = b * a) → Disjoint A B →
       (∀ m ∈ A ⊔ B, m ∈ O → m = 1) → Lg ≤ A ⊔ B → Lg.map π ≤ A.map π → Lg ≤ A := by
     intro A B hAB hdj hAB1 hLAB hKA ℓ hℓ
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hAB (hLAB hℓ)
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB (hLAB hℓ)
     obtain ⟨a, ha, haπ⟩ := hKA ⟨_, hℓ, rfl⟩
     have h2 : (a⁻¹ * a₁) * a₂ ∈ O := by
       have h2' : π (a⁻¹ * (a₁ * a₂)) = 1 := by
@@ -267,7 +269,7 @@ theorem card_le_of_isPCompIn (hodd : Odd (Nat.card F)) (hbig : 4 ≤ Nat.card F)
     intro k hk k' hk'
     rw [← hmap] at hk'
     obtain ⟨ℓ, hℓ, rfl⟩ := hk'
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hA₁₂ (hLY hℓ)
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hA₁₂ (hLY hℓ)
     have e1 := hc₁ k hk (π a₁) ⟨a₁, ha₁, rfl⟩
     have e2 := hc₂ k hk (π a₂) ⟨a₂, ha₂, rfl⟩
     rw [map_mul, ← mul_assoc, e1, mul_assoc, e2, mul_assoc]
@@ -334,7 +336,7 @@ theorem Split1Like.cases_of_mem (hY : Split1Like F Y z)
   rw [hYu] at hz'
   have hcomm : ∀ a ∈ centralizer (J₁ : Set X) ⊓ Y, ∀ b ∈ centralizer (Y : Set X), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb a ha.2
-  obtain ⟨d, hd, w, hw, rfl⟩ := mem_sup_of_commute hcomm hz'
+  obtain ⟨d, hd, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hz'
   have hz1 : ∀ g ∈ Y, g * z = z * g := hY.z_central
   have hzJ : ∀ j ∈ J₁, j * z = z * j := fun j hj => hz1 j (hS.le₁ hj).2
   have hdY : d ∈ Y := hd.2

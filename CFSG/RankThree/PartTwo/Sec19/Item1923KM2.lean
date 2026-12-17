@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Item1923Rank
 import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,29 +20,6 @@ open CFSG.RankThree.PartTwo.Sec19 (starIm IsList194 IsSmall194 IsTripleA6 IsProp
 
 variable {G : Type} [Group G] [Finite G] {A M N L K : Subgroup G} {c : G}
 
-private theorem kmTwo_isElemAbelian_map {H H' : Type} [Group H] [Group H'] {p : ℕ}
-    (f : H →* H') {E : Subgroup H} (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
-    have hxy : x * y = y * x := congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul, hxy]
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, hE.2 y hy, map_one]
-
-omit [Finite G] in
-private theorem kmTwo_commute {H : Subgroup G} {p : ℕ} (hH : CFSG.Open.IsElemAbelian p H)
-    {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a :=
-  congrArg Subtype.val (hH.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-omit [Finite G] in
-private theorem kmTwo_comm_of_mem {H : Subgroup G} [IsMulCommutative H] {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) : a * b = b * a :=
-  congrArg Subtype.val ((inferInstance : IsMulCommutative H).is_comm.comm (⟨a, ha⟩ : H) ⟨b, hb⟩)
-
 private noncomputable def kmTwoBar {M K : Subgroup G} (hK : K ∈ oTwoComponentsIn M) :
     K ⧸ CFSG.pCore 2 K →* M ⧸ CFSG.pCore 2 M :=
   QuotientGroup.lift (CFSG.pCore 2 K)
@@ -49,9 +27,9 @@ private noncomputable def kmTwoBar {M K : Subgroup G} (hK : K ∈ oTwoComponents
       (Subgroup.inclusion (CFSG.RankThree.PartTwo.le_of_mem_oTwoComponentsIn hK)))
     (fun x hx => by
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-        QuotientGroup.eq_one_iff, CFSG.RankThree.PartTwo.Sec19.Step1911EndProof.mem_pCore_iff]
+        QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff]
       exact CFSG.RankThree.PartTwo.Sec18.pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hK
-        ((CFSG.RankThree.PartTwo.Sec19.Step1911EndProof.mem_pCore_iff x).mp hx))
+        ((Quasithin.szN4_mem_pCore_iff x).mp hx))
 
 private theorem kmTwoBar_mk {M K : Subgroup G} (hK : K ∈ oTwoComponentsIn M) (k : K) :
     kmTwoBar hK (QuotientGroup.mk k) =
@@ -67,9 +45,9 @@ private theorem kmTwoBar_injective {M K : Subgroup G} (hK : K ∈ oTwoComponents
   have hq' : ((Subgroup.inclusion (CFSG.RankThree.PartTwo.le_of_mem_oTwoComponentsIn hK) x :
       M) : G) ∈ CFSG.Open.pCoreOf 2 M := by
     rw [kmTwoBar_mk, QuotientGroup.eq_one_iff,
-      CFSG.RankThree.PartTwo.Sec19.Step1911EndProof.mem_pCore_iff] at hq
+      Quasithin.szN4_mem_pCore_iff] at hq
     exact hq
-  rw [QuotientGroup.eq_one_iff, CFSG.RankThree.PartTwo.Sec19.Step1911EndProof.mem_pCore_iff]
+  rw [QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff]
   exact CFSG.RankThree.PartTwo.Sec19.Step1910Proof.inf_pCoreOf_le hK
     (Subgroup.mem_inf.mpr ⟨x.2, hq'⟩)
 
@@ -90,9 +68,9 @@ private theorem kmTwo_exists_pair {M K : Subgroup G} (hK : K ∈ oTwoComponentsI
   set μ : M ⧸ CFSG.pCore 2 M := QuotientGroup.mk' (CFSG.pCore 2 M) ⟨m, hm⟩ with hμ
   set E' : Subgroup (M ⧸ CFSG.pCore 2 M) := E.map (kmTwoBar hK) with hE'def
   set W : Subgroup (M ⧸ CFSG.pCore 2 M) := E'.map (MulAut.conj μ).toMonoidHom with hWdef
-  have hE' : CFSG.Open.IsElemAbelian p E' := kmTwo_isElemAbelian_map (kmTwoBar hK) hE
+  have hE' : CFSG.Open.IsElemAbelian p E' := LocalAnalysis.GLTheoremA.S9.l94t_isElemAbelian_map (kmTwoBar hK) hE
   have hW : CFSG.Open.IsElemAbelian p W :=
-    kmTwo_isElemAbelian_map (MulAut.conj μ).toMonoidHom hE'
+    LocalAnalysis.GLTheoremA.S9.l94t_isElemAbelian_map (MulAut.conj μ).toMonoidHom hE'
   have hEel : ∀ x ∈ E', ∃ k : M, (k : G) ∈ K ∧ x = QuotientGroup.mk' (CFSG.pCore 2 M) k := by
     intro x hx
     obtain ⟨e, -, rfl⟩ := Subgroup.mem_map.mp hx
@@ -175,9 +153,9 @@ private theorem kmTwo_exists_pair {M K : Subgroup G} (hK : K ∈ oTwoComponentsI
       · exact hW.2 a ha
     | one => exact one_pow p
     | mul a b ha hb iha ihb =>
-      rw [(show Commute a b from kmTwo_comm_of_mem ha hb).mul_pow p, iha, ihb, one_mul]
+      rw [(show Commute a b from comm_of_mem_M₁ ha hb).mul_pow p, iha, ihb, one_mul]
     | inv a ha iha => rw [inv_pow, iha, inv_one]
-  · have hc := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf hXN
+  · have hc := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hXN
     rw [hint, Subgroup.card_bot, mul_one, hcardW, hcardE'] at hc
     exact hc
 

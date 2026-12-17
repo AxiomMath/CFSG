@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Native.ONTripleSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -106,10 +107,8 @@ theorem conj_mem_P0 (k : ℕ) (hk : k < 2) {g : GM} (hg : g ∈ P0G) :
     simp only [vmul, Pi.add_apply]
     ring
 
-theorem val_one_three : (1 : ZMod 3).val = 1 := rfl
-
 theorem xG_eq_nf (i : Fin 4) : xG i = threeNF zG xG 0 (Pi.single i 1) := by
-  fin_cases i <;> simp [threeNF, val_one_three]
+  fin_cases i <;> simp [threeNF, CFSG.val_one3]
 
 theorem threeQ_closure_top :
     Subgroup.closure ((P0G).subtype ⁻¹' (insert zG (Set.range xG))) = ⊤ :=
@@ -251,6 +250,6 @@ theorem exists_conj_x0 {g : GM} (hg : g ∈ P0G) (hgz : g ∉ zpowers zG) :
   have hnf := relG.eq_nf ⟨_, conjW_mem _ (vw_lt v) hg⟩
   rw [hc] at hnf
   refine hnf.trans ?_
-  simp [threeNF, val_one_three]
+  simp [threeNF, CFSG.val_one3]
 
 end CFSG.RankThree.Native.ONTriple

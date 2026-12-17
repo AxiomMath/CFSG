@@ -39,7 +39,7 @@ theorem Sec8.false_of_decomp (h : Sec8 K Z U₁) (hsimple : IsSimpleGroup (KBar 
     rw [← hsup]
     exact isElemAbelian_secImg_normalizer hab hsq
   have hcomm : ∀ x ∈ tildeOf Z U₁ ⊔ tildeOf Z D, ∀ y ∈ tildeOf Z U₁ ⊔ tildeOf Z D, x * y = y * x :=
-    fun x hx y hy => isElemAbelian_comm hel hx hy
+    fun x hx y hy => StandardType.a8nr_comm_of_mem hel hx hy
   obtain ⟨ψ, hψ⟩ := exists_twisted_mulAut hWE hW2E hle' hcomm
   have hψ' : ∀ k : ↥K, ψ * h.rho k * ψ⁻¹ = h.rho (conjAct K ⟨s, hsK⟩ k) := by
     intro k
@@ -49,7 +49,7 @@ theorem Sec8.false_of_decomp (h : Sec8 K Z U₁) (hsimple : IsSimpleGroup (KBar 
     have hσ : (Subgroup.inclusion h.KZ (conjAct K ⟨s, hsK⟩ k) : ↥A) =
         ⟨s, hsZ⟩ * Subgroup.inclusion h.KZ k * ⟨s, hsZ⟩⁻¹ := by
       apply Subtype.ext
-      exact conjAct_apply_coe' K ⟨s, hsK⟩ k
+      exact AutOn.coe_conjAct_apply K ⟨s, hsK⟩ k
     have hg' : secMk A Z (Subgroup.inclusion h.KZ (conjAct K ⟨s, hsK⟩ k)) = c * g * c⁻¹ := by
       rw [hσ, map_mul, map_mul, map_inv]
     have hg'W : c * g * c⁻¹ ∈ Subgroup.normalizer (tildeOf Z U₁ : Set (SecQuot A Z)) := by

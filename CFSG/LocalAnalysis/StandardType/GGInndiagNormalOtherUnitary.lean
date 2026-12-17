@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOther
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -29,12 +31,6 @@ theorem largeEvenSUGroup_eq_gramSU :
     rw [SetLike.mem_coe, mem_gramSU, Units.val_one, Matrix.mul_one, and_comm]
     rfl
   rw [LargeEvenSUGroup, hset, Subgroup.closure_eq]
-
-theorem det_coe_scalar (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) c : GL (Fin d) K) :
-      Matrix (Fin d) (Fin d) K).det = (c : K) ^ d := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin]
 
 theorem map_scalars_subgroupOf (hd : 1 ≤ d) :
     ((LargeEvenScalars (Fin d) K).subgroupOf (LargeEvenSUGroup (Fin d) K (2 ^ n))).map
@@ -143,7 +139,7 @@ theorem congr_mem_primeFormD [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
       (A : Matrix (Fin d) (Fin d) K) = μ • (1 : Matrix (Fin d) (Fin d) K) := hA
   have hA'U : A' ∈ primeFormUnitary h ((1 : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) := by
     rw [mem_primeFormUnitary, Units.val_one, Matrix.mul_one, hA', TableB.coe_scalar_mul,
-      TableB.transpose_map_smul, Matrix.smul_mul, Matrix.mul_smul, hA2, smul_smul, smul_smul,
+      adj_smul, Matrix.smul_mul, Matrix.mul_smul, hA2, smul_smul, smul_smul,
       UnitaryFieldData.bar_apply, ← hl]
     have h0 : ((l⁻¹ : Kˣ) : K) ^ 2 ^ n * ((l⁻¹ : Kˣ) : K) * (l : K) ^ (2 ^ n + 1) = 1 := by
       have hinv : ((l⁻¹ : Kˣ) : K) * (l : K) = 1 := Units.inv_mul l
@@ -241,3 +237,33 @@ theorem largeEvenLabelAll_inndiag_unitary {lab : LargeEvenLabel} (hlab : LargeEv
 end Labels
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.RecipeFieldSpU
+open CFSG.Assembly
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open InndiagSU
+variable {K : Type} [Field K] {d : ℕ} {n : ℕ} (h : UnitaryFieldData 2 n K)
+
+public theorem congr_symm_field_mem (hd : 1 ≤ d) (σ : K ≃+* K) :
+    (MulAut.congr (projEquiv h hd)).symm
+        (primeFormFieldHom h (isPrimeFormGram_one (K := K) (n := d)) σ) ∈
+      LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n))) := by
+  refine ⟨σ, fun g g' hgg' => ?_⟩
+  rw [MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
+  change (projEquiv h hd).symm (primeFormFieldAut h (isPrimeFormGram_one (K := K) (n := d)) σ
+    (projEquiv h hd (g : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))) =
+      (g' : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))
+  rw [projEquiv_mk, primeFormFieldAut_mk, projEquiv_symm_mk]
+  congr 1
+  apply Subtype.ext
+  apply Units.ext
+  change ((glAut σ (g : GL (Fin d) K) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = _
+  rw [coe_glAut]
+  exact hgg'.symm
+
+end CFSG.StandardType.RecipeFieldSpU

@@ -41,7 +41,7 @@ theorem not_le_P (h4 : W15Eleven4Bar G)
   have hXC : X ⊓ F11.CTilde M V₀ V = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxX, hxC⟩
-    have : x ∈ Y ⊓ F11.CTilde M V₀ V := ⟨hXM ⟨hxX, cTilde_le_M M V₀ V hxC⟩, hxC⟩
+    have : x ∈ Y ⊓ F11.CTilde M V₀ V := ⟨hXM ⟨hxX, UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hxC⟩, hxC⟩
     rw [hYC] at this
     exact this
   have hTY := c.commutator_tSub15_le hX hXC hYX hYM

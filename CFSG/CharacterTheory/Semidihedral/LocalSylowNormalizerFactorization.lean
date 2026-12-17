@@ -153,7 +153,7 @@ theorem original_local_sylow_normalizer_nontrivial_odd_core
               (Subgroup.normalizer (localSylowAmbient t P : Set G))).Normal
             infer_instance) hPodd
     simpa only [ambientOddCore,
-      CFSG.Semidihedral.QuaternionFocalFactorization.oddCore_eq_twoPrimeCore] using h
+      ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] using h
   refine ⟨hPne, hPcore, ?_⟩
   intro hbot
   rw [hbot, Subgroup.map_bot] at hPcore
@@ -179,7 +179,7 @@ theorem original_local_sylow_normalizer_contains_original_involution_pair
     rw [← hKmap, Subgroup.index_map_subtype]
     exact hBodd.mul hCodd
   let SK : Sylow 2 K := default
-  obtain ⟨SG, hSG⟩ := SameParameterSections.subgroup_sylow_of_odd_index K hKodd SK
+  obtain ⟨SG, hSG⟩ := GH74.GLS.Stage2.Final.ModelBlock.sylow_of_odd_index K hKodd SK
   let fG := f0.trans (Sylow.equiv S0 SG)
   let eK := ((SK : Subgroup K).equivMapOfInjective K.subtype K.subtype_injective).trans
     (MulEquiv.subgroupCongr hSG.symm)

@@ -81,7 +81,7 @@ variable {G : Type} [Group G]
 theorem commutes_map_conj_iff (x : G) {A B : Subgroup G} :
     Commutes (A.map (MulAut.conj x).toMonoidHom) (B.map (MulAut.conj x).toMonoidHom) ↔
       Commutes A B := by
-  refine ⟨fun h a ha b hb => ?_, commutes_map_of_commutes _⟩
+  refine ⟨fun h a ha b hb => ?_, commutes_map_hom _⟩
   have := h (x * a * x⁻¹) ⟨a, ha, rfl⟩ (x * b * x⁻¹) ⟨b, hb, rfl⟩
   calc a * b = x⁻¹ * (x * a * x⁻¹ * (x * b * x⁻¹)) * x := by group
     _ = x⁻¹ * (x * b * x⁻¹ * (x * a * x⁻¹)) * x := by rw [this]
@@ -122,14 +122,14 @@ theorem map_conj_mem_fund (cq : CentralQuot (spinAction Q) 𝓕 (fundSet Q) Z')
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => map_spinAction _ x v
   have himg : (R.map (MulAut.conj x).toMonoidHom).map (spinAction Q) =
       (R.map (spinAction Q)).map (MulAut.conj (spinAction Q x)).toMonoidHom :=
-    CFSG.ClassicalInvolution.ModelFacts.map_conj_map (spinAction Q) x R
+    k330c_map_conj_map (spinAction Q) x R
   have hL : (R.map (MulAut.conj x).toMonoidHom).map (spinAction Q) ∈ fundSet Q :=
     ⟨_, himg ▸ IsFundamental.conj hg hi⟩
   obtain ⟨R', hR', hR'e⟩ := cq.surj _ hL
   have hperf : ⁅R.map (MulAut.conj x).toMonoidHom, R.map (MulAut.conj x).toMonoidHom⁆ =
       R.map (MulAut.conj x).toMonoidHom := by
     rw [← Subgroup.map_commutator, cq.perf R hR]
-  have := CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect (spinAction Q) cq.ker_le
+  have := StandardType.TableCRes.tcPerfect_eq_of_map_eq (spinAction Q) cq.ker_le
     (cq.perf R' hR') hperf hR'e
   rwa [← this]
 
@@ -167,10 +167,10 @@ theorem leaf_fixed_cluster (c : TCtx p f .POmegaMinus 7 Ω K z)
   have hKJ : ∀ a (h : a < 7 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   obtain ⟨R, hR, hRF, hcommR, hncommR, hneR, hinvR⟩ := exists_leaf_subgroup (p := p) (f := f) hp2
     c.hq (m := 7) (by norm_num) (i := ⟨2, by omega⟩) (j := ⟨3, by omega⟩)
     (by simp [Fin.ext_iff]) true false
@@ -182,7 +182,7 @@ theorem leaf_fixed_cluster (c : TCtx p f .POmegaMinus 7 Ω K z)
       fundamentalSubgroups .POmegaMinus (minusDatum 7 (minusCoeffs_irr p f)) :=
     rootSL2_conj_mem_gen (by have := c.hq; omega) cq _ _ _ _ _ _ x
   obtain ⟨N, hNz, hNK, hNQ, hNimg⟩ := c.exists_member_of_fund hRx
-  have hNK' : Commutes N K := commutes_symm (c.commutes_K_of_ne hNz hNK)
+  have hNK' : Commutes N K := Commutes.symm (c.commutes_K_of_ne hNz hNK)
   have hJ2z := hmemz 2 (by omega) le_rfl
   have hJ4z := hmemz 4 (by omega) (by omega)
   have hMK : Commutes M K := by
@@ -192,18 +192,18 @@ theorem leaf_fixed_cluster (c : TCtx p f .POmegaMinus 7 Ω K z)
     mem_centralizingMembers_of_commutes hMΩ c.hz.mem hMK
   have hN2 : Commutes N (nd.J ⟨2, by omega⟩) :=
     (c.commutes_iff_fund hNz hJ2z hRx hNimg (hnode 0 (by omega))).mpr
-      (commutes_map_of_commutes _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (commutes_map_hom _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true false))
   have hNM : Commutes N M :=
     (c.commutes_iff_fund hNz hMz hRx hNimg hMimg).mpr
-      (commutes_map_of_commutes _ (hcommR 4 5 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (commutes_map_hom _ (hcommR 4 5 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true tM))
   obtain ⟨wN, hwN⟩ := hΩ.classical N hNz.1
   have hDne : nd.J ⟨4, by omega⟩ ≠ N := by
     intro e
     rw [← e] at hNimg
     have h1' := (hnode 2 (by omega)).symm.trans hNimg
-    have h2' := CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect c.d.ψ c.d.ker_le
+    have h2' := StandardType.TableCRes.tcPerfect_eq_of_map_eq c.d.ψ c.d.ker_le
       (cq.perf _ hRd) (cq.perf _ hRx) h1'
     exact hneR (Subgroup.map_injective (MulAut.conj x).injective h2').symm
   have hDNn : ¬ Commutes (nd.J ⟨4, by omega⟩) N := by
@@ -221,12 +221,12 @@ theorem leaf_fixed_cluster (c : TCtx p f .POmegaMinus 7 Ω K z)
   have a32 : DNodes.Adj (⟨3, by omega⟩ : Fin (7 - 1)) ⟨2, by omega⟩ := by fr_idx
   have hβN : Commutes N β :=
     leaf_commutes_beta_gen (by norm_num : 7 ≤ 7) c hsingle hshape hF nd h0 h1 hMΩ hxM
-      (fun a h _ => commutes_symm (nd.commK ⟨a, h⟩)) (nd.mem ⟨3, by omega⟩) (nd.cl _)
-      (commutes_symm (nd.commK _)) (commutes_symm (hKJ 3 (by omega) (by omega)))
+      (fun a h _ => Commutes.symm (nd.commK ⟨a, h⟩)) (nd.mem ⟨3, by omega⟩) (nd.cl _)
+      (Commutes.symm (nd.commK _)) (Commutes.symm (hKJ 3 (by omega) (by omega)))
       (nd.not_commutes_of_adj a32) (nd.ne_J hΩ a32.ne) (nd.commute_w h2 _ _)
-      (nd.mem ⟨4, by omega⟩) hNz.1 (nd.cl _) hwN (commutes_symm (nd.commK _)) hNM
-      (commutes_symm (hKJ 4 (by omega) (by omega)))
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx)) hNK' hN2 hDne hDNn hDNw
+      (nd.mem ⟨4, by omega⟩) hNz.1 (nd.cl _) hwN (Commutes.symm (nd.commK _)) hNM
+      (Commutes.symm (hKJ 4 (by omega) (by omega)))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx)) hNK' hN2 hDne hDNn hDNw
   refine ⟨R, hR, hRF, fun y hy => ?_⟩
   have hNt : N ≤ Subgroup.centralizer ({t} : Set G) := fun n hn =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hβN n hn t ht.mem)
@@ -255,7 +255,7 @@ theorem stdPair_E (hp2 : p ≠ 2) (x : SpinM p f 7) :
   set Fr := minusHyp 7 (minusCoeffs p f).1 (minusCoeffs p f).2 with hFr
   have hij : (⟨2, by omega⟩ : Fin (7 - 1)) ≠ ⟨4, by omega⟩ := by simp [Fin.ext_iff]
   set w := Fr.longWeyl hij false true with hw
-  have hW₂ := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ w
+  have hW₂ := StandardType.ggLinearBlockPair_map_conj hW₁ w
   have h1 : (rootSL2 Fr 0 1 (by omega) (by omega) (by omega) true false).map
       (MulAut.conj w).toMonoidHom = rootSL2 Fr 0 1 (by omega) (by omega) (by omega) true false := by
     rw [hw, map_conj_longWeyl_rootSL2 Fr hij false true]
@@ -279,7 +279,7 @@ theorem stdPair_E (hp2 : p ≠ 2) (x : SpinM p f 7) :
         ⟨2, by omega⟩ false = false := by simp
     rw [e3]
   rw [h1, h2'] at hW₂
-  exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₂ x⟩
+  exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₂ x⟩
 
 end StdPairE
 
@@ -316,10 +316,10 @@ theorem leaf_fixed_M (c : TCtx p f .POmegaMinus 7 Ω K z)
   have hKJ : ∀ a (h : a < 7 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hMK : Commutes M K := by
     rw [← h0]
     exact nd.commK _
@@ -338,31 +338,31 @@ theorem leaf_fixed_M (c : TCtx p f .POmegaMinus 7 Ω K z)
       fundamentalSubgroups .POmegaMinus (minusDatum 7 (minusCoeffs_irr p f)) :=
     rootSL2_conj_mem_gen hq4 cq _ _ _ _ _ _ x
   obtain ⟨N, hNz, hNK, hNQ, hNimg⟩ := c.exists_member_of_fund hRx
-  have hNK' : Commutes N K := commutes_symm (c.commutes_K_of_ne hNz hNK)
+  have hNK' : Commutes N K := Commutes.symm (c.commutes_K_of_ne hNz hNK)
   have hN2 : Commutes N (nd.J ⟨2, by omega⟩) :=
     (c.commutes_iff_fund hNz hJ2z hRx hNimg (hnode 0 (by omega))).mpr
-      (commutes_map_of_commutes _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (commutes_map_hom _ (hcommR 0 1 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true false))
   have hN4 : Commutes N (nd.J ⟨4, by omega⟩) :=
     (c.commutes_iff_fund hNz hJ4z hRx hNimg (hnode 2 (by omega))).mpr
-      (commutes_map_of_commutes _ (hcommR 2 3 (by omega) (by omega) (by omega) (by simp) (by simp)
+      (commutes_map_hom _ (hcommR 2 3 (by omega) (by omega) (by omega) (by simp) (by simp)
         (by simp) (by simp) true false))
   have hRE : (rootSL2 (minusHyp 7 (minusCoeffs p f).1 (minusCoeffs p f).2) 1 4 (by omega)
       (by omega) (by omega) true false).map (MulAut.conj x).toMonoidHom ∈
       fundamentalSubgroups .POmegaMinus (minusDatum 7 (minusCoeffs_irr p f)) :=
     rootSL2_conj_mem_gen hq4 cq _ _ _ _ _ _ x
   obtain ⟨E, hEz, hEK, hEQ, hEimg⟩ := c.exists_member_of_fund hRE
-  have hEK' : Commutes E K := commutes_symm (c.commutes_K_of_ne hEz hEK)
+  have hEK' : Commutes E K := Commutes.symm (c.commutes_K_of_ne hEz hEK)
   obtain ⟨wE, hwE⟩ := hΩ.classical E hEz.1
   have hE4 : Commutes E (nd.J ⟨4, by omega⟩) :=
     (c.commutes_iff_fund hEz hJ4z hRE hEimg (hnode 2 (by omega))).mpr
-      (commutes_map_of_commutes _ (commutes_rootSL2_disjoint _ (a := 1) (b := 4) (c := 2) (d := 3)
+      (commutes_map_hom _ (commutes_rootSL2_disjoint _ (a := 1) (b := 4) (c := 2) (d := 3)
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
         (by omega) (by omega) true false true false))
   obtain ⟨W, hW⟩ := stdPair_E hp2 x
   obtain ⟨W', hW'⟩ := c.stdPair_of_fund hJ2z hEz hW (hnode 0 (by omega)) hEimg
   have hEJ : ¬ Commutes E (nd.J ⟨2, by omega⟩) := fun h =>
-    not_commutes_of_linearBlockStandardPair hW' (commutes_symm h)
+    not_commutes_of_linearBlockStandardPair hW' (Commutes.symm h)
   have hEne : E ≠ nd.J ⟨2, by omega⟩ := fun e =>
     ne_of_linearBlockStandardPair hW' e.symm
   have hEw : Commute wE (nd.w ⟨2, by omega⟩) :=
@@ -374,7 +374,7 @@ theorem leaf_fixed_M (c : TCtx p f .POmegaMinus 7 Ω K z)
     intro e
     rw [← e] at hNimg
     have h1' := hMimg.symm.trans hNimg
-    have h2' := CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect c.d.ψ c.d.ker_le
+    have h2' := StandardType.TableCRes.tcPerfect_eq_of_map_eq c.d.ψ c.d.ker_le
       (cq.perf _ hRM) (cq.perf _ hRx) h1'
     exact hneR (Subgroup.map_injective (MulAut.conj x).injective h2').symm
   have hDNn : ¬ Commutes M N := by
@@ -390,7 +390,7 @@ theorem leaf_fixed_M (c : TCtx p f .POmegaMinus 7 Ω K z)
   have hβN : Commutes N β :=
     leaf_commutes_beta_gen (by norm_num : 7 ≤ 7) c hsingle hshape hF nd h0 h1 (nd.mem ⟨4, by omega⟩)
       (nd.cl ⟨4, by omega⟩)
-      (fun a h ha => nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx))
+      (fun a h ha => nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx))
       hEz.1 hwE hE4 hEK' hEJ hEne hEw hMΩ hNz.1 hxM hwN (nd.commK _) hN4 hMK (nd.commK _) hNK'
       hN2 hDne hDNn hDNw
   refine ⟨R, hR, hRF, fun y hy => ?_⟩

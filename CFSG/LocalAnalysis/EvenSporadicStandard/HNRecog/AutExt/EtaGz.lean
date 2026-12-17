@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.EtaStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.OutY
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -119,7 +120,7 @@ theorem decomp_Y_of_base (h : F5Base a z) {w x : G} (hw : IsConj z w) (hx : IsCo
   have hw_ne_x : w ≠ x := by
     intro hwx_eq
     have hax : IsConj a w := hwx_eq.symm ▸ hx
-    exact not_isConj_of_isF5Type h.iface h.typ (hax.trans hw.symm)
+    exact Section3.not_isConj_of_isF5Type' h.iface h.typ (hax.trans hw.symm)
   have hwx_ne_one : w * x ≠ 1 := by
     intro hwx1
     have h2 : orderOf (w * x) = 2 := h.orderOf_eq_two (Or.inr hwx)
@@ -226,12 +227,6 @@ theorem decomp_Y (h : F5Std a z) {w x : G} (hw : IsConj z w) (hx : IsConj a x)
     (hwx : IsConj z (w * x)) :
     ∀ y ∈ Gxy w x, ∃ u ∈ derivedOf (Gxy w x), y = u ∨ y = w * u ∨ y = x * u ∨ y = w * x * u :=
   decomp_Y_of_base h.toF5Base hw hx hwx
-
-theorem exists_eta_Gz (h : F5Std a z) {w x : G} (hw : IsConj z w) (hx : IsConj a x)
-    (hwx : IsConj z (w * x)) :
-    ∃ η : G → G, IsIsoOn (Gx w) (Gx w) η ∧ η w = w ∧ η x = x ∧
-      ¬ ∃ g ∈ derivedOf (Gxy w x), ∀ y ∈ derivedOf (Gxy w x), η y = g * y * g⁻¹ :=
-  exists_eta_Gz_of_std h hw hx hwx
 
 theorem out_Y (h : F5Std a z) {w x : G} (hw : IsConj z w) (hx : IsConj a x)
     (hwx : IsConj z (w * x)) {ψ₁ ψ₂ : G → G}

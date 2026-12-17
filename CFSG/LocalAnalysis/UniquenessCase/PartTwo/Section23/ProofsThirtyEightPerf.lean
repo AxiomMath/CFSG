@@ -41,7 +41,7 @@ theorem s23_38_perf_of (D : Data G) (Ch : Choice2011 G) (h37 : S23_37 D Ch)
     intro p
     have hp : (p : ℕ).Prime := Nat.prime_of_mem_primeFactors p.2
     by_cases hp2 : (p : ℕ) = 2
-    · rw [hp2, uc22p20c_pCore_quotient_pCore (H := ↥D.M) (p := 2)]
+    · rw [hp2, ASVolI.a1b4_pCore_quotient_pCore_eq_bot (H := ↥D.M) (p := 2)]
       intro x _
       rw [Subgroup.mem_centralizer_iff]
       intro y hy

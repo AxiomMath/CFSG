@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32A708a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -92,7 +94,7 @@ theorem R1_le_O2H_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 :
     le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_right ht)
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 (l1 T L V ⊔ T) : Set G) := by
     rw [← F112W.sup_oTwoUpper_eq_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH)]
+      (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH)]
     exact sup_le hTN hON
   exact le_pCoreOf_of_le_normalizer 2 (hRT.trans hTH) hHN (pCoreOf_isPGroup 2 _)
 

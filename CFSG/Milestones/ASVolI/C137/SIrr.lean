@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C137.SCrd
 public import CFSG.Quasithin.H13.GoldschmidtC137L32ZGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -196,7 +197,7 @@ theorem burnsideC137_crd_nat {I : Subgroup G} (hI : I ∈ internalIrrPlus L U) :
     exact (Subgroup.mem_bot).2 (Subtype.ext this)
   · have hIU₂ : I ≤ U₂ := by
       have hN : L ≤ normalizer ((I ⊓ U₂ : Subgroup G) : Set G) := fun l hl =>
-        H13.U3.GC137.mem_normalizer_inf_gc (hLI hl) (hs.norm₂ hl)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLI hl) (hs.norm₂ hl)
       rcases hirr (I ⊓ U₂) bot_le inf_le_left hN with h0 | h1
       · exact absurd h0 hI2
       · rw [← h1]; exact inf_le_right

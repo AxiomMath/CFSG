@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.FFC4Rank
 public import CFSG.RankThree.SubgroupLists.FieldThreeFamilies
 public import CFSG.LieType.Classical.SteinbergBLSymplectic
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,45 +18,18 @@ section Scalars
 
 variable {K : Type} [Field K]
 
-theorem pow_eq_one_of_scalar_mem_statedSL {n : ℕ} {c : Kˣ}
-    (h : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ StatedSL n K) : c ^ n = 1 := by
-  have h1 := det_of_mem_statedSL h
-  have h2 : ((Matrix.GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K).det = (c : K) ^ n := by
-    simp [Matrix.GeneralLinearGroup.scalar]
-  exact Units.ext (by rw [Units.val_pow_eq_pow_val, ← h2, h1, Units.val_one])
-
 noncomputable def statedProjStatedSLEquiv {n : ℕ} (h : ∀ c : Kˣ, c ^ n = 1 → c = 1) :
     StatedProj (StatedSL n K) ≃* ↥(StatedSL n K) :=
   have hbot : (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.1 hx
-    have hc1 : c = 1 := h c (pow_eq_one_of_scalar_mem_statedSL (hc ▸ x.2))
+    have hc1 : c = 1 := h c (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_pow_card_scalar (hc ▸ x.2))
     rw [Subgroup.mem_bot]
     apply Subtype.ext
     rw [← hc, hc1, map_one]
     rfl
   (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-
-theorem eq_one_of_sq_eq_one_charTwo [CharP K 2] {c : Kˣ} (hc : c ^ 2 = 1) : c = 1 := by
-  have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-  have hc' : ((c : Kˣ) : K) ^ 2 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-  have h0 : (((c : Kˣ) : K) - 1) ^ 2 = 0 := by
-    linear_combination hc' + (1 - ((c : Kˣ) : K)) * h2
-  have : ((c : Kˣ) : K) - 1 = 0 := pow_eq_zero_iff (by norm_num) |>.1 h0
-  exact Units.ext (by simpa [sub_eq_zero] using this)
-
-theorem eq_one_of_cube_eq_one_of_not_dvd [Finite K] (h3 : ¬ 3 ∣ Nat.card K - 1) {c : Kˣ}
-    (hc : c ^ 3 = 1) : c = 1 := by
-  have hord : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one hc
-  have hdvd : orderOf c ∣ Nat.card K - 1 := by
-    rw [← Nat.card_units]
-    exact orderOf_dvd_natCard c
-  rcases (Nat.dvd_prime Nat.prime_three).1 hord with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exact absurd (h ▸ hdvd) h3
 
 end Scalars
 
@@ -121,11 +95,6 @@ private theorem cyc_conj_diagOmega {ω : Kˣ} (h3 : ω ^ 3 = 1) :
   · simp
   · simp [h2]
 
-private theorem scalar_mem_center (c : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ Subgroup.center (GL (Fin 3) K) := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-  exact ⟨c, rfl⟩
-
 theorem two_le_pRank_three_statedProj_of_monomialData [Finite K] {H : Subgroup (GL (Fin 3) K)}
     {M : Subgroup Kˣ} (hH : MonomialData H M) {ω : Kˣ} (hωM : ω ∈ M) (h3 : ω ^ 3 = 1)
     (h1 : ω ≠ 1) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (StatedProj H)) := by
@@ -158,7 +127,7 @@ theorem two_le_pRank_three_statedProj_of_monomialData [Finite K] {H : Subgroup (
         Matrix.GeneralLinearGroup.scalar (Fin 3) ω⁻¹ * diagOmega ω * cycGL := by
       rw [← hconj]
       group
-    have hs := Subgroup.mem_center_iff.1 (scalar_mem_center (K := K) ω⁻¹)
+    have hs := Subgroup.mem_center_iff.1 (R3c.scalar_mem_center (K := K) ω⁻¹)
       (diagOmega ω * cycGL)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, dH, cH]
     rw [hcd, mul_assoc, ← hs, inv_mul_cancel_left]
@@ -193,11 +162,11 @@ theorem two_le_pRank_three_isPSU_two_odd {n : ℕ} (hn : Odd n) {X : Type} [Grou
     (h : IsPSU 3 2 n X) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   obtain ⟨-, K, _, hKfin, hK, ⟨e⟩⟩ := h
   have hK2 : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  have hch : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK2
+  have hch : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨ω, h3, h1⟩ := R3c.exists_cube_root_of_card_two_pow (n := 2 * n) ⟨n, by ring⟩ hK2
   have hdvd : 3 ∣ 2 ^ n + 1 := by
-    have := R3c.two_pow_mod_three_of_odd hn
+    have := two_pow_mod_three_odd hn
     omega
   have hωM : ω ∈ normOne K (2 ^ n) := by
     rw [mem_normOne]

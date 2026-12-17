@@ -2,7 +2,6 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltPlusD.FlagSpin
 public import CFSG.LieType.Steinberg.BruhatWeyl
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 

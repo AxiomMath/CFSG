@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoTv
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -9,7 +13,7 @@ namespace CFSG.HardMathSupport.Dickson.Bal207.OrthRow.Two
 
 open Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions CFSG.GroupTheory.WeirSylow
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux
-  (exists_map_ne_zero_polar_ne_zero card_two_charP)
+  (exists_map_ne_zero_polar_ne_zero)
 
 section Small
 
@@ -25,7 +29,7 @@ namespace IsSmall
 
 omit [FiniteDimensional K U] in
 theorem charP (h : IsSmall Q) : CharP K 2 :=
-  card_two_charP h.card
+  EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two h.card
 
 omit [FiniteDimensional K U] in
 theorem two_eq_zero (h : IsSmall Q) : (2 : K) = 0 := by
@@ -33,7 +37,7 @@ theorem two_eq_zero (h : IsSmall Q) : (2 : K) = 0 := by
   exact CharP.cast_eq_zero K 2
 
 omit [FiniteDimensional K U] in
-theorem cases (h : IsSmall Q) (c : K) : c = 0 ∨ c = 1 := card_two_cases' h.card c
+theorem cases (h : IsSmall Q) (c : K) : c = 0 ∨ c = 1 := eq_zero_or_eq_one_of_card_eq_two h.card c
 
 omit [FiniteDimensional K U] in
 theorem ne_zero_iff (h : IsSmall Q) (c : K) : c ≠ 0 ↔ c = 1 := by
@@ -122,7 +126,7 @@ theorem perp_add_proj (h : IsSmall Q) (a b w : U) :
     perp Q a b w + (polar Q b w • a + polar Q a w • b) = w := by
   have := h.charP
   unfold perp
-  rw [add_assoc, add_self_vec K, add_zero]
+  rw [add_assoc, add_self_eq_zero_mod K, add_zero]
 
 omit [FiniteDimensional K U] in
 theorem polar_perp (_h : IsSmall Q) {a b w : U} (hwa : polar Q a w = 0) (hwb : polar Q b w = 0)
@@ -287,12 +291,6 @@ section Braid
 
 variable {K : Type} [Field K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
-
-omit [CharP K 2] [FiniteDimensional K V] in
-theorem polar_comp_subtype' (W : Submodule K V) (u w : W) :
-    polar (Q.comp W.subtype) u w = polar Q (u : V) (w : V) := by
-  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, map_add]
-  rfl
 
 def braidSet (Q : QuadraticForm K V) (W : Submodule K V) : Set (V ≃ₗ[K] V) :=
   {ρ | ∃ a ∈ W, ∃ b ∈ W, Q a = 1 ∧ Q b = 1 ∧ polar Q a b = 1 ∧ ρ = rot Q a b}

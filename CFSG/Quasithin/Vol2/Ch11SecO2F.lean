@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecO2A
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,14 +55,6 @@ theorem mem_conj_v1_iff {hf : IsCoord (linModelNat (StatedSp 2 K)) (autOn L V) �
     simpa only [mat_inv_mulVec, Matrix.mulVec_smul] using h1
   · rintro ⟨c, hc⟩
     exact ⟨c, by rw [hc, Matrix.mulVec_smul, mat_mulVec_inv]⟩
-
-omit [IsMulCommutative ↥V] in
-theorem conj_le {V₁ : Subgroup G} (hV₁ : V₁ ≤ V) {z : G}
-    (hz : z ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup V₁ z ≤ V := by
-  intro x hx
-  have h1 := CFSG.Quasithin.mem_conjSubgroup_iff.mp hx
-  have h3 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hz) _).mp (hV₁ h1)
-  simpa [mul_assoc] using h3
 
 end O2
 
@@ -177,13 +170,13 @@ theorem factSp4Trans_holds : FactSp4Trans := by
   ext x
   constructor
   · intro hx
-    have hxV := conj_le hV₁V (hS.le_normalizer hy') hx
+    have hxV := SecO1b.conjSubgroup_le hV₁V (hS.le_normalizer hy') hx
     obtain ⟨c, hc⟩ := (mem_conj_v1_iff (hV₁g V₁ hV₁) _ hγ' ⟨x, hxV⟩).mp hx
     refine (mem_conj_v1_iff (hV₁g V₁ hV₁) _ hyl ⟨x, hxV⟩).mpr
       ⟨c * (u (.inr 0) / u' (.inr 0))⁻¹, ?_⟩
     rw [hc, hkey, smul_smul, mul_assoc, inv_mul_cancel₀ hr, mul_one]
   · intro hx
-    have hxV := conj_le hV₁V (hS.le_normalizer (L.mul_mem hy hlL)) hx
+    have hxV := SecO1b.conjSubgroup_le hV₁V (hS.le_normalizer (L.mul_mem hy hlL)) hx
     obtain ⟨c, hc⟩ := (mem_conj_v1_iff (hV₁g V₁ hV₁) _ hyl ⟨x, hxV⟩).mp hx
     exact (mem_conj_v1_iff (hV₁g V₁ hV₁) _ hγ' ⟨x, hxV⟩).mpr
       ⟨c * (u (.inr 0) / u' (.inr 0)), by rw [hc, hkey, smul_smul]⟩

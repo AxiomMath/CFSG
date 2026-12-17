@@ -32,7 +32,7 @@ theorem false_of_index_three_of_isSimpleGroup {W : Type*} [Group W] [Finite W] [
     rw [hK1, Subgroup.index_top] at hK
     omega
 
-theorem card_support_eq_five {c : Perm (Fin 6)} (hc : orderOf c = 5) : c.support.card = 5 := by
+theorem card_support_eq_five {c : Perm (Fin 6)} (hc : orderOf c = 5) : c.supportFinset.card = 5 := by
   have hne : c ≠ 1 := by rintro rfl; simp at hc
   have hmem : ∀ n ∈ c.cycleType, n = 5 := fun n hn => by
     have h1 := Equiv.Perm.dvd_of_mem_cycleType hn
@@ -105,7 +105,7 @@ theorem exists_le_stabilizer_of_card (K : Subgroup (Perm (Fin 6))) (h20 : 20 ∣
   set σ : Perm (Fin 6) := (c : Perm (Fin 6)) with hσ
   have hσ5 : orderOf σ = 5 := by rw [hσ, Subgroup.orderOf_coe, hc]
   have hsupp := card_support_eq_five hσ5
-  have hcompl : σ.supportᶜ.card = 1 := by
+  have hcompl : σ.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_compl, hsupp]; simp
   obtain ⟨f, hf⟩ := Finset.card_eq_one.1 hcompl
   refine ⟨f, fun g hg => ?_⟩
@@ -127,16 +127,16 @@ theorem exists_le_stabilizer_of_card (K : Subgroup (Perm (Fin 6))) (h20 : 20 ∣
     rw [hσ5]
     exact (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_five).2
       (by intro h; exact absurd (Nat.le_of_dvd (by omega) h) (by omega))))
-  have hsm : (g * σ * g⁻¹).support = σ.support := by
-    rw [hgm']; exact Equiv.Perm.support_pow_coprime hcop
-  rw [Equiv.Perm.support_conj] at hsm
-  have hiff : ∀ x, g x ∈ σ.support ↔ x ∈ σ.support := fun x => by
-    have := Finset.mem_map' (s := σ.support) g.toEmbedding (a := x)
+  have hsm : (g * σ * g⁻¹).supportFinset = σ.supportFinset := by
+    rw [hgm']; exact Equiv.Perm.supportFinset_pow_coprime hcop
+  rw [Equiv.Perm.supportFinset_conj] at hsm
+  have hiff : ∀ x, g x ∈ σ.supportFinset ↔ x ∈ σ.supportFinset := fun x => by
+    have := Finset.mem_map' (s := σ.supportFinset) g.toEmbedding (a := x)
     rwa [hsm] at this
-  have hfn : f ∉ σ.support := by
-    have : f ∈ σ.supportᶜ := by rw [hf]; simp
+  have hfn : f ∉ σ.supportFinset := by
+    have : f ∈ σ.supportFinsetᶜ := by rw [hf]; simp
     simpa using this
-  have : g f ∈ σ.supportᶜ := by
+  have : g f ∈ σ.supportFinsetᶜ := by
     simpa [hiff] using hfn
   rw [hf, Finset.mem_singleton] at this
   simpa [MulAction.mem_stabilizer_iff] using this

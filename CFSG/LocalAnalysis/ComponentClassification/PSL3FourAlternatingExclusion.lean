@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourIndexTwoLocalB
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public noncomputable section
 
@@ -9,24 +11,6 @@ namespace CFSG.ComponentClassification.PSL3Four
 open CFSG.Assembly.LowTwoRank
 
 universe u
-
-theorem card_centralizer_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    Nat.card (Subgroup.centralizer ({g} : Set G)) =
-      Nat.card (Subgroup.centralizer ({e g} : Set H)) := by
-  have hmap : (Subgroup.centralizer ({g} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e g} : Set H) := by
-    ext h
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hc
-      rw [← e.apply_symm_apply h]
-      exact hc.map e
-    · intro hc
-      rw [← e.apply_symm_apply h] at hc
-      exact hc.of_map e.injective
-  rw [← hmap]
-  exact Nat.card_congr (e.subgroupMap _).toEquiv
 
 theorem card_centralizer_S (s : S) :
     Nat.card (Subgroup.centralizer ({s} : Set S)) =
@@ -106,16 +90,6 @@ theorem three_dvd_card_centralizer :
   rw [← h]
   exact orderOf_dvd_natCard _
 
-theorem eq_eight_of_factorial {m : ℕ} (hm : 5 ≤ m) (h : m.factorial = 40320) : m = 8 := by
-  by_contra hne
-  rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-  · have : m.factorial ≤ (7 : ℕ).factorial := Nat.factorial_le (by omega)
-    rw [h] at this
-    exact absurd this (by decide)
-  · have : (9 : ℕ).factorial ≤ m.factorial := Nat.factorial_le hgt
-    rw [h] at this
-    exact absurd this (by decide)
-
 theorem facts_of_equiv_S {X : Type*} [Group X] (θ : X ≃* S) :
     Nat.card X = 20160 ∧
       (∀ t : X, orderOf t = 2 → Nat.card (Subgroup.centralizer ({t} : Set X)) = 64) ∧
@@ -124,7 +98,7 @@ theorem facts_of_equiv_S {X : Type*} [Group X] (θ : X ≃* S) :
   have hcard : Nat.card X = 20160 := by rw [Nat.card_congr θ.toEquiv, card_S]
   have hcent : ∀ t : X, orderOf t = 2 → Nat.card (Subgroup.centralizer ({t} : Set X)) = 64 := by
     intro t ht
-    rw [card_centralizer_of_equiv θ t]
+    rw [card_centralizer_congr θ t]
     exact card_centralizer_involution_S (θ t) (by rw [MulEquiv.orderOf_eq]; exact ht)
   refine ⟨hcard, hcent, fun Ω _ _ hΩ => ⟨fun φ => ?_⟩⟩
   have : Nontrivial Ω := Fintype.one_lt_card_iff_nontrivial.1 (by omega)
@@ -137,7 +111,7 @@ theorem facts_of_equiv_S {X : Type*} [Group X] (θ : X ≃* S) :
     rw [MulEquiv.orderOf_eq]
     exact orderOf_altInvolution
   have h64 := hcent _ ht
-  rw [card_centralizer_of_equiv ξ, MulEquiv.apply_symm_apply] at h64
+  rw [card_centralizer_congr ξ, MulEquiv.apply_symm_apply] at h64
   have h3 := three_dvd_card_centralizer
   rw [h64] at h3
   exact absurd h3 (by decide)

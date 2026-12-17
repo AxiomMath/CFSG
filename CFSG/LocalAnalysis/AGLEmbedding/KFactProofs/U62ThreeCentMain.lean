@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.U62ThreeCentP6
 public import CFSG.LocalAnalysis.AGLEmbedding.ChevTwoSurvivorBlocks
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -28,7 +30,7 @@ theorem nonempty_equiv_P6 {L : Type} [Group L] {d : TauCeti.ValidLieTypeIndex}
   have hcard : Fintype.card K = Fintype.card F4 := by
     rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK, card_F4]
     norm_num
-  have hreal := (unitary_prime_form_full_semilinear_realization uData hC6 hn6 hq6).1
+  have hreal := (unitary_prime_form_full_semilinear_realization uData hC6 three_le_six not_six_eq_three).1
   exact ⟨e''.trans ((CFSG.Fischer.Classification.Recognition.statedProjSUEquiv
     (FiniteField.ringEquivOfCardEq hcard) 6 (2 ^ 1)).trans
       ((unitaryPSUEquiv uData (by norm_num)).symm.trans (Classical.choice hreal).symm))⟩

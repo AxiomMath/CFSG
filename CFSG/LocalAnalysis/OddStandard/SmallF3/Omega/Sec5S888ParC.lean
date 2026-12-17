@@ -10,19 +10,10 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {K : Fin 4 → Subgroup G} {z : G}
 
-private lemma s888parC_mem_conjugate_iff {A : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma s888parC_conj_mem {l : Fin 4} {g x : G} (hgK : CFSG.conjugate (K l) g = K l)
+public lemma s888parC_conj_mem {l : Fin 4} {g x : G} (hgK : CFSG.conjugate (K l) g = K l)
     (hx : x ∈ K l) : g⁻¹ * x * g ∈ K l := by
   have h : g⁻¹ * x * g ∈ CFSG.conjugate (K l) g := by
-    rw [s888parC_mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [e]
     exact hx
@@ -33,9 +24,9 @@ private lemma s888parC_conj_mem' {l : Fin 4} {g x : G} (hgK : CFSG.conjugate (K 
   have h : x ∈ CFSG.conjugate (K l) g := by
     rw [hgK]
     exact hx
-  exact s888parC_mem_conjugate_iff.mp h
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp h
 
-private lemma s888parC_mem_core [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4) {q : G} :
+public lemma s888parC_mem_core [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4) {q : G} :
     q ∈ twoCoreIn (K i) ↔ q ∈ K i ∧ q ^ 4 = 1 := by
   rw [twoCoreIn_eq_inf hq i, Subgroup.mem_inf]
   constructor
@@ -211,7 +202,7 @@ theorem par_conj_mul (hq : Sec5B517Quad K z) {j : Fin 4} {r g : G} (hr : r ∈ K
         rw [hcomm hlj x hx]
         exact hx
   ext x
-  rw [s888parC_mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : (g * r) * x * (g * r)⁻¹ = g * (r * x * r⁻¹) * g⁻¹ := by group
   rw [e]
   constructor

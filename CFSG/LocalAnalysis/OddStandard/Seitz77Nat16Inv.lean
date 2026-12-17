@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Nat16SL
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Nat16Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,7 +22,7 @@ variable [CharP F 2]
 theorem involution_entries (x : SL(2, F)) (hx : x * x = 1) : x 1 1 = x 0 0 ∧
     x 0 0 * x 0 0 + x 0 1 * x 1 0 = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hd := det_entries x
+  have hd := entries_det x
   have h00 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) hx
   have h01 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) hx
   have h10 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 1 0) hx
@@ -76,43 +78,13 @@ theorem exists_conj_uE_of_involution (x : SL(2, F)) (hx1 : x ≠ 1) (hx2 : x * x
     refine ⟨P, (x 1 0)⁻¹, inv_ne_zero hc, ?_⟩
     have hxP : x * P = P * uE (x 1 0)⁻¹ := by
       apply sl_eq
-      rw [sl_coe_mul, sl_coe_mul]
+      rw [coe_sl_mul, coe_sl_mul]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [P, uE, Matrix.mul_apply, hd]
       · linear_combination hdet
       · linear_combination (-(x 1 0)⁻¹) * h2
       · linear_combination (x 0 0 * x 1 0) * h2
     exact (mul_inv_cancel_right x P).symm.trans (by rw [hxP])
-
-theorem card_centralizer_conj {G : Type*} [Group G] (g u : G) :
-    Nat.card (Subgroup.centralizer ({g * u * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({u} : Set G)) := by
-  refine Nat.card_congr
-    ⟨fun h => ⟨g⁻¹ * h.1 * g, ?_⟩, fun h => ⟨g * h.1 * g⁻¹, ?_⟩, fun h => ?_, fun h => ?_⟩
-  · have := h.2
-    rw [Subgroup.mem_centralizer_iff] at this ⊢
-    intro k hk
-    rw [Set.mem_singleton_iff] at hk
-    rw [hk]
-    have h1 := this (g * u * g⁻¹) rfl
-    calc u * (g⁻¹ * h.1 * g) = g⁻¹ * ((g * u * g⁻¹) * h.1) * g := by group
-      _ = g⁻¹ * (h.1 * (g * u * g⁻¹)) * g := by rw [h1]
-      _ = g⁻¹ * h.1 * g * u := by group
-  · have := h.2
-    rw [Subgroup.mem_centralizer_iff] at this ⊢
-    intro k hk
-    rw [Set.mem_singleton_iff] at hk
-    rw [hk]
-    have h1 := this u rfl
-    calc g * u * g⁻¹ * (g * h.1 * g⁻¹) = g * (u * h.1) * g⁻¹ := by group
-      _ = g * (h.1 * u) * g⁻¹ := by rw [h1]
-      _ = g * h.1 * g⁻¹ * (g * u * g⁻¹) := by group
-  · apply Subtype.ext
-    show g * (g⁻¹ * h.1 * g) * g⁻¹ = h.1
-    group
-  · apply Subtype.ext
-    show g⁻¹ * (g * h.1 * g⁻¹) * g = h.1
-    group
 
 section Centralizer
 
@@ -124,7 +96,7 @@ theorem centralizer_uE (c : F) (hc : c ≠ 0) :
     Set.mem_range]
   constructor
   · intro h
-    have hdet := det_entries g
+    have hdet := entries_det g
     have hm : (uE c : Matrix (Fin 2) (Fin 2) F) * (g : Matrix (Fin 2) (Fin 2) F) =
         (g : Matrix (Fin 2) (Fin 2) F) * (uE c : Matrix (Fin 2) (Fin 2) F) := congrArg Subtype.val h
     have e00 := congrFun (congrFun hm 0) 0
@@ -152,7 +124,7 @@ theorem centralizer_uE (c : F) (hc : c ≠ 0) :
 theorem card_centralizer_involution_of_charP (hF : Nat.card F = 16) (x : SL(2, F)) (hx1 : x ≠ 1)
     (hx2 : x * x = 1) : Nat.card (Subgroup.centralizer ({x} : Set SL(2, F))) = 16 := by
   obtain ⟨g, c, hc, rfl⟩ := exists_conj_uE_of_involution x hx1 hx2
-  rw [card_centralizer_conj]
+  rw [natCard_centralizer_conj]
   calc Nat.card (Subgroup.centralizer ({uE c} : Set SL(2, F)))
       = Nat.card (Set.range (uE : F → SL(2, F))) :=
         Nat.card_congr (Equiv.subtypeEquivRight fun y => by

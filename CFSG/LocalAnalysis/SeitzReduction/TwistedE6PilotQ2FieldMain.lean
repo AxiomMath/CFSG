@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FieldUnique
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2BLift
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Main
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -78,9 +80,9 @@ theorem nonempty_a5Levi_mulEquiv_of_sumOvergroup_two (hk : Nat.card k = 2 ^ 1)
     (F4Pilot.pPrimeCore_two_quotient_oddCore_eq_bot _) hKc hov.2.1
   have hlist : LieModel (Kc ⧸ center Kc) .PSL 6 2 (2 * 1) :=
     hov.2.2.resolve_right (UnitaryPilot.not_sumSmall_of_ne (six_ne_four_one 1))
-  have hlist' : LieModel Kc .PSL 6 2 (2 * 1) := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  have hlist' : LieModel Kc .PSL 6 2 (2 * 1) := LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hlist
-  obtain ⟨F, _, _, hF, ⟨eK⟩⟩ := LinearPilot.exists_projectiveSL_equiv_of_lieModel_PSL hlist'
+  obtain ⟨F, _, _, hF, ⟨eK⟩⟩ := LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hlist'
   exact ⟨hZ, nonempty_a5Levi_mulEquiv_of_projectiveSL le_rfl hk hK hσ hF eK⟩
 
 theorem nonempty_fieldCoverParamX_2E6_nonsplit_two (hR : TwistedE6TwoDiagonalRigidity)

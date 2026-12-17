@@ -47,25 +47,6 @@ section Equiv
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem sp62_map_normalizer (f : X ≃* Y) (J : Subgroup X) :
-    (Subgroup.normalizer (J : Set X)).map f.toMonoidHom =
-      Subgroup.normalizer ((J.map f.toMonoidHom : Subgroup Y) : Set Y) :=
-  Subgroup.map_normalizer_eq_of_bijective J f.bijective
-
-theorem sp62_map_centralizer (f : X ≃* Y) (J : Subgroup X) :
-    (Subgroup.centralizer (J : Set X)).map f.toMonoidHom =
-      Subgroup.centralizer ((J.map f.toMonoidHom : Subgroup Y) : Set Y) := by
-  apply le_antisymm
-  · exact Subgroup.map_centralizer_le_centralizer_image (J : Set X) f.toMonoidHom
-  · intro y hy
-    obtain ⟨x, rfl⟩ := f.surjective y
-    refine ⟨x, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    apply f.injective
-    have := Subgroup.mem_centralizer_iff.1 hy (f h) ⟨h, hh, rfl⟩
-    simpa using this
-
 end Equiv
 
 theorem sp62_a3pInSitu_of_map {Y Y' : Type} [Group Y] [Group Y'] {p : ℕ}

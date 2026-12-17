@@ -58,13 +58,13 @@ theorem false_of_Abar_comm (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F : Fr
   rw [SetLike.mem_coe, hR] at hr
   have hle : S.Lbar g ⊔ S.Lbar ((k' : G) * g) ≤ centralizer ({a} : Set S.O) := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
-    · exact mem_centralizer_singleton_iff.mpr (S4.Lbar_comm S X.haQ hz ha.1)
+    · exact mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S X.haQ hz ha.1)
     · rw [Lbar_mul S k'] at hz
       obtain ⟨l, hl, rfl⟩ := hz
       refine mem_centralizer_singleton_iff.mpr ?_
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have hak : a * S.ρ k' = S.ρ k' * a := by rw [hk']; exact hcomm a ha
-      have hal : a * l = l * a := S4.Lbar_comm S X.haQ ha.1 hl
+      have hal : a * l = l * a := Setting.Lbar_comm S X.haQ ha.1 hl
       exact comm_conj_of_comm hak hal
   exact mem_centralizer_singleton_iff.mp (hle hr)
 

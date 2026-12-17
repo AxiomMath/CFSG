@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKE5
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListG2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListF4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6
 open CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.LieType.Ree.LargeReeInvolution CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-theorem not_three_dvd_suzuki (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq2 : (2 ^ (2 * a + 1)) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  intro h
-  generalize 2 ^ (2 * a + 1) = q at hq hq2 h
-  generalize hQ : q ^ 2 = Q at hq2 h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h1 with h2 | h2 <;> omega
-  · omega
 
 
 theorem not_isPSL_tits
@@ -105,6 +93,6 @@ theorem param_F4 {X : Type} [Group X] [Finite X] {f : ℕ} (hX : Is2F4 f X) {P :
       (M := rankOneGroupTwo K a) (by rw [hj]; exact h1eq) hs.2
     refine LeviParam.of_three hs.2 ?_ g hg hk
     rw [Nat.card_congr (rankOneEquivSuzuki K a ha hK).toEquiv, suzuki_order hK]
-    exact not_three_dvd_suzuki a
+    exact not_three_dvd_suzuki_order a
 
 end CFSG.Quasithin.Vol2.Ch11.SecA.C10KH

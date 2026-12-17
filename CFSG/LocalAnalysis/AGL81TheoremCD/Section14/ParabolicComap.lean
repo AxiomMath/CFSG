@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.RelIndexPrime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +44,7 @@ theorem minParabolic_comap_of_relIndex_eq_three {S : Type*} [Group S] (φ : X �
     norm_num
   have key : ∀ K : Subgroup X, E.comap φ ≤ K → K ≤ P.comap φ →
       K = E.comap φ ∨ K = P.comap φ := fun _ hEK hKP =>
-    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.eq_or_eq_of_relIndex_prime hEK hKP hp3
+    eq_or_eq_of_relIndex_prime hEK hKP hp3
   have hlt : E.comap φ < P.comap φ := by
     refine lt_of_le_of_ne hEP' ?_
     intro heq

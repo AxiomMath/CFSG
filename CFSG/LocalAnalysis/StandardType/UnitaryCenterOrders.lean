@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterScalar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,47 +12,6 @@ namespace CFSG.StandardType
 namespace UnitaryCenter
 
 open Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
-
-theorem not_seven_dvd_two_pow_add_one (f : ℕ) : ¬ 7 ∣ 2 ^ f + 1 := by
-  have key : 2 ^ f % 7 = 1 ∨ 2 ^ f % 7 = 2 ∨ 2 ^ f % 7 = 4 := by
-    induction f with
-    | zero => norm_num
-    | succ f ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h | h | h <;> rw [h] <;> norm_num
-  intro h7
-  have hmod : (2 ^ f + 1) % 7 = 0 := Nat.mod_eq_zero_of_dvd h7
-  rw [Nat.add_mod] at hmod
-  rcases key with h | h | h <;> rw [h] at hmod <;> norm_num at hmod
-
-theorem three_dvd_two_pow_add_one_of_odd {f : ℕ} (hf : Odd f) : 3 ∣ 2 ^ f + 1 := by
-  rcases hf with ⟨k, rfl⟩
-  have h4 : 4 ^ k % 3 = 1 := by
-    induction k with
-    | zero => norm_num
-    | succ k ih => rw [pow_succ, Nat.mul_mod, ih]
-  apply Nat.dvd_iff_mod_eq_zero.mpr
-  have hpow : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ', pow_mul]
-    norm_num
-  rw [hpow, Nat.add_mod, Nat.mul_mod, h4]
-
-theorem not_three_dvd_two_pow_add_one_of_even {f : ℕ} (hf : Even f) : ¬ 3 ∣ 2 ^ f + 1 := by
-  rcases hf with ⟨k, rfl⟩
-  have h4 : 4 ^ k % 3 = 1 := by
-    induction k with
-    | zero => norm_num
-    | succ k ih => rw [pow_succ, Nat.mul_mod, ih]
-  intro h
-  have hmod : (2 ^ (k + k) + 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-  have hpow : 2 ^ (k + k) = 4 ^ k := by
-    rw [pow_add, ← mul_pow]
-    norm_num
-  rw [hpow, Nat.add_mod, h4] at hmod
-  norm_num at hmod
-
-theorem odd_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) : Odd (2 ^ f + 1) := by
-  exact Even.add_one (Nat.even_pow.mpr ⟨even_two, by omega⟩)
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f n : ℕ}
 
@@ -118,7 +80,7 @@ theorem eq_one_of_mem_center_of_mem_isPGroup_two (hF : Nat.card F = (2 ^ f) ^ 2)
     simpa using this
   obtain ⟨c, hc, -, hcm⟩ := exists_scalar_of_mem_center hF hf hn hz
   have hcop : Nat.Coprime (2 ^ k) (2 ^ f + 1) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_two_pow_add_one hf))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_two_pow_add_one_of_pos hf))
   exact eq_one_of_scalar_pow_of_coprime hc (by omega) hcop hcm hzk
 
 end UnitaryCenter

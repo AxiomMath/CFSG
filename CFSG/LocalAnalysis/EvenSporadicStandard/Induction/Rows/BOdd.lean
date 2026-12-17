@@ -19,13 +19,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -41,7 +38,7 @@ theorem babyOddCore
   have hC : InvolutionOddCoreTrivial Cbar :=
     involutionOddCoreTrivial_of_oddCore fun t ht =>
       CTIB.native_B_all_involution_centralizers_odd_core_free.2.1 t ht
-  obtain ⟨ι⟩ := ComponentClassification.BMCase.nonempty_pinnedB_equiv_Cbar
+  obtain ⟨ι⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nonempty_B_equiv_Cbar
   exact @InvolutionOddCoreTrivial.of_mulEquiv NativeSporadic.B Cbar inferInstance _ ι hC
 
 end CFSG.EvenSporadicStandard.Induction

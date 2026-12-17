@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.K340.Vocab
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.Campbell340
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_conjSetOf_self (X F : Subgroup G) : F ∈ conjSetOf X F := by
-  refine ⟨1, X.one_mem, ?_⟩
-  simp [MulAut.one_def]
-
-omit [Finite G] in
-private theorem le_conjClosure_self (X F : Subgroup G) : F ≤ conjClosure X F := by
-  rw [conjClosure]
-  exact le_iSup₂_of_le F (mem_conjSetOf_self X F) le_rfl
-
-omit [Finite G] in
-private theorem conj_mul_eq_commutator_mul (u f : G) : u * f * u⁻¹ = ⁅u, f⁆ * f := by
-  rw [commutatorElement_def]
-  group
 
 omit [Finite G] in
 private theorem map_conj_le_of_commutator_le {K X F : Subgroup G}
@@ -44,7 +30,7 @@ private theorem map_conj_le_of_commutator_le {K X F : Subgroup G}
       obtain ⟨f, hf, rfl⟩ := Subgroup.mem_map.mp hy
       obtain ⟨f₀, hf₀, rfl⟩ := Subgroup.mem_map.mp hf
       change MulAut.conj u (MulAut.conj x f₀) ∈ F ⊔ F.map (MulAut.conj x).toMonoidHom
-      rw [MulAut.conj_apply, MulAut.conj_apply, conj_mul_eq_commutator_mul]
+      rw [MulAut.conj_apply, MulAut.conj_apply, OddStandard.HigherRank.YamadaG23.conj_eq_commutator_mul]
       refine Subgroup.mul_mem_sup (h x hx ?_) ?_
       · exact Subgroup.commutator_mem_commutator hu
           (Subgroup.mem_map_of_mem (MulAut.conj x).toMonoidHom hf₀)

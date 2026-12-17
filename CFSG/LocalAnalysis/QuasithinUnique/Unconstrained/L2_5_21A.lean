@@ -6,6 +6,11 @@ import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Shape
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_23
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -239,11 +244,11 @@ theorem CaseAData.conjugate_x_ne {E : Subgroup G} (hd : CaseAData N zK E) {s : G
     CFSG.conjugate (E ⊔ N.SC) N.x ≠ CFSG.conjugate (E ⊔ N.SC) s := by
   intro hconj
   have hyN : N.x * s⁻¹ ∈ Subgroup.normalizer ((E ⊔ N.SC : Subgroup G) : Set G) := by
-    apply BenderBranch.conjugate_eq_iff_mem_normalizer.mp
+    apply OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp
     have h1 : CFSG.conjugate (E ⊔ N.SC) (N.x * s⁻¹) =
         CFSG.conjugate (CFSG.conjugate (E ⊔ N.SC) N.x) s⁻¹ :=
-      (BenderBranch.conjugate_conjugate _ _ _).symm
-    rw [h1, hconj, BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one]
+      (H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
+    rw [h1, hconj, H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   have hy : N.x * s⁻¹ ∈ T ⊓ Subgroup.normalizer ((E ⊔ N.SC : Subgroup G) : Set G) :=
     ⟨T.mul_mem N.x_mem.1 (T.inv_mem (N.S_le_T hs')), hyN⟩
   have hyS := hd.normalizer_T_le hy
@@ -273,28 +278,17 @@ theorem card_le_two_mul_of_cosets [Finite G] {X Y : Subgroup G} (hYX : Y ≤ X) 
   rw [Nat.card_sum] at this
   omega
 
-theorem isElemAbelian_of_forall {E : Subgroup G} (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
-    (hsq : ∀ x ∈ E, x * x = 1) : IsElemAbelian 2 E :=
-  ⟨IsMulCommutative.mk (Std.Commutative.mk fun a b => Subtype.ext (hcomm a a.2 b b.2)),
-    fun x hx => by rw [pow_two]; exact hsq x hx⟩
-
-theorem elemAbelian_comm {E : Subgroup G} (hE : IsElemAbelian 2 E) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-theorem elemAbelian_sq {E : Subgroup G} (hE : IsElemAbelian 2 E) {a : G} (ha : a ∈ E) :
-    a * a = 1 := CFSG.Open.IsElemAbelian.mul_self_eq_one hE ha
-
 theorem isElemAbelian_conjugate {E : Subgroup G} (hE : IsElemAbelian 2 E) (g : G) :
     IsElemAbelian 2 (CFSG.conjugate E g) := by
-  refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
-  · rw [BenderBranch.mem_conjugate_iff] at ha hb
-    have := elemAbelian_comm hE ha hb
+  refine SimsF5.atIsElem (fun a ha b hb => ?_) (fun a ha => ?_)
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at ha hb
+    have := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE ha hb
     have h2 : (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) := this
     calc a * b = g⁻¹ * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * b * g⁻¹) * (g * a * g⁻¹)) * g := by rw [h2]
       _ = b * a := by group
-  · rw [BenderBranch.mem_conjugate_iff] at ha
-    have := elemAbelian_sq hE ha
+  · rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at ha
+    have := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hE ha
     calc a * a = g⁻¹ * ((g * a * g⁻¹) * (g * a * g⁻¹)) * g := by group
       _ = 1 := by rw [this]; group
 
@@ -345,10 +339,10 @@ theorem CaseAParams.F_elemAbelian {R : Subgroup ↥(autOn N.S N.K)} (hp : CaseAP
     rcases hSCinv a ha with rfl | rfl
     · simp
     · exact ht2
-  refine isElemAbelian_of_forall ?_ ?_
+  refine SimsF5.atIsElem ?_ ?_
   · intro f hf f' hf'
-    obtain ⟨e, he, a, ha, rfl⟩ := mem_sup_of_commute hcomm hf
-    obtain ⟨e', he', a', ha', rfl⟩ := mem_sup_of_commute hcomm hf'
+    obtain ⟨e, he, a, ha, rfl⟩ := mem_sup_of_comm hcomm hf
+    obtain ⟨e', he', a', ha', rfl⟩ := mem_sup_of_comm hcomm hf'
     have hee' : e * e' = e' * e := hd.four.comm he he'
     have haa' : a * a' = a' * a := hSCcomm a ha a' ha'
     have hae' : a * e' = e' * a := (hcomm e' he' a ha).symm
@@ -361,7 +355,7 @@ theorem CaseAParams.F_elemAbelian {R : Subgroup ↥(autOn N.S N.K)} (hp : CaseAP
       _ = e' * (a' * e) * a := by rw [hea']
       _ = e' * a' * (e * a) := by group
   · intro f hf
-    obtain ⟨e, he, a, ha, rfl⟩ := mem_sup_of_commute hcomm hf
+    obtain ⟨e, he, a, ha, rfl⟩ := mem_sup_of_comm hcomm hf
     have hae : a * e = e * a := (hcomm e he a ha).symm
     calc e * a * (e * a) = e * (a * e) * a := by group
       _ = e * (e * a) * a := by rw [hae]
@@ -383,7 +377,7 @@ theorem Lv2520.caseA_conj_le_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520
     (h.SC_commutes ha e (hEK he)).symm
   have hFelem : IsElemAbelian 2 F := hp.F_elemAbelian h hd
   have hFxelem : IsElemAbelian 2 Fx := isElemAbelian_conjugate hFelem N.x
-  have hmemFx : ∀ y : G, y ∈ Fx ↔ N.x * y * N.x⁻¹ ∈ F := fun y => BenderBranch.mem_conjugate_iff
+  have hmemFx : ∀ y : G, y ∈ Fx ↔ N.x * y * N.x⁻¹ ∈ F := fun y => ComponentClassification.SolAltLit.mem_conjugate_iff_conj
   have hFS : F ≤ N.S := sup_le hES N.SC_le_S
   have htSC : t ∈ N.SC := hf.t_mem
   have ht2 : t * t = 1 := hf.t_mul_t
@@ -397,7 +391,7 @@ theorem Lv2520.caseA_conj_le_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520
   have hFxW : Fx ≤ W := by
     intro y hy
     rw [hmemFx] at hy
-    obtain ⟨e, he, a, ha, hea⟩ := mem_sup_of_commute hcommES hy
+    obtain ⟨e, he, a, ha, hea⟩ := mem_sup_of_comm hcommES hy
     have hy' : y = (N.x⁻¹ * e * N.x) * (N.x⁻¹ * a * N.x) := by
       calc y = N.x⁻¹ * (N.x * y * N.x⁻¹) * N.x := by group
         _ = N.x⁻¹ * (e * a) * N.x := by rw [hea]
@@ -448,13 +442,13 @@ theorem Lv2520.caseA_conj_le_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520
     calc E2 ⊓ N.SC ≤ N.K ⊓ N.SC := inf_le_inf_right _ inf_le_right
       _ = ⊥ := h.K_inf_SC
   have hE2elem : IsElemAbelian 2 E2 :=
-    isElemAbelian_of_forall (fun a ha b hb => elemAbelian_comm hFxelem ha.1 hb.1)
-      (fun a ha => elemAbelian_sq hFxelem ha.1)
+    SimsF5.atIsElem (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hFxelem ha.1 hb.1)
+      (fun a ha => ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hFxelem ha.1)
   have hE2le4 : Nat.card E2 ≤ 4 := hSB.card_le_four (hE2SK.trans N.SK_le_S) hE2A hE2elem
   have hcoset : ∀ w ∈ Fx, w ∈ E2 ∨ w * f₀⁻¹ ∈ E2 := by
     intro w hw
     have hwW := hFxW hw
-    obtain ⟨k, hk, a, ha, hwka⟩ := mem_sup_of_commute (A := N.K) (B := N.SC)
+    obtain ⟨k, hk, a, ha, hwka⟩ := mem_sup_of_comm (H := N.K) (K := N.SC)
       (fun k hk a ha => (h.SC_commutes ha k hk).symm) hwW
     rcases mem_zpowers_involution ht2 (hp.SC_eq ▸ ha) with h1 | h1
     · left
@@ -488,7 +482,7 @@ theorem Lv2520.caseA_conj_le_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520
       exact Subgroup.card_le_of_le (le_sup_left : E ≤ F)
     omega
   have hFx8 : 8 ≤ Nat.card Fx := by
-    rw [hFx, BenderBranch.card_conjugate]
+    rw [hFx, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
     exact hF8
   have hE2card4 : Nat.card E2 = 4 := by
     have h2 : Nat.card Fx ≤ 2 * Nat.card E2 := card_le_two_mul_of_cosets inf_le_left hf₀Fx hcoset
@@ -522,14 +516,14 @@ theorem Lv2520.caseA_conj_le_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520
     hd.le_SK hE2SK
   have hcE : CFSG.conjugate E s⁻¹ ≤ E2 := by
     intro y hy
-    rw [BenderBranch.mem_conjugate_iff] at hy
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
     have := hs _ hy
     have e : s * (s⁻¹ * y * s⁻¹⁻¹) * s⁻¹ = y := by group
     rwa [e] at this
   have hE2eq : CFSG.conjugate E s⁻¹ = E2 :=
-    Subgroup.eq_of_le_of_card_ge hcE (by rw [hE2card4, BenderBranch.card_conjugate, hd.four.2])
+    Subgroup.eq_of_le_of_card_ge hcE (by rw [hE2card4, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hd.four.2])
   have hSCn : CFSG.conjugate N.SC s⁻¹ = N.SC :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr
       ((Subgroup.normalizer (N.SC : Set G)).inv_mem (h.H_le_normalizer_SC (N.S_le_H hsS)))
   have hmapsup : ∀ (A B : Subgroup G) (g : G),
       CFSG.conjugate (A ⊔ B) g = CFSG.conjugate A g ⊔ CFSG.conjugate B g :=
@@ -577,7 +571,7 @@ theorem Lv2520.index_img_SK {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t zK
 
 theorem oddCoreIn_eq_bot_of_charTwo {X : Subgroup G} (hX : CharTwo X) : oddCoreIn X = ⊥ := by
   have h1 := oddCoreIn_inf_eq_bot hX (le_refl X)
-  rwa [inf_eq_left.mpr (oddCoreIn_le X)] at h1
+  rwa [inf_eq_left.mpr (E3.oddCoreIn_le X)] at h1
 
 theorem Lv2520.caseA1_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t zK)
     (hp : CaseAParams N t zK R) (hone : OutOneClass) (houter : OutOuter)
@@ -642,7 +636,7 @@ theorem Lv2520.centralizer_t_le_normalizer_C (h : Lv2520 N t zK) :
         Subgroup.centralizer (N.K0 : Set G) : Subgroup G) : Set G) := by
   have hK0 := h.hK0
   have hGt := h.centralizer_t_le_normalizer
-  refine CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+  refine SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
     Subgroup.le_normalizer ?_
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
@@ -758,11 +752,11 @@ theorem Lv2520.caseA2_E_le_conj {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N 
   have ht'F : t' ∈ E ⊔ N.SC := by
     rw [ht']
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right htSC) (Subgroup.mem_sup_left heE)
-  have ht'2 : t' * t' = 1 := elemAbelian_sq hFel ht'F
+  have ht'2 : t' * t' = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hFel ht'F
   have hFcent : E ⊔ N.SC ≤ Subgroup.centralizer ({t'} : Set G) := by
     intro f hf'
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact elemAbelian_comm hFel hf' ht'F
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hFel hf' ht'F
   have hge' : g⁻¹ * t * g = t' := by rw [ht']; exact hge
   have hcent : Subgroup.centralizer ({t'} : Set G) = CFSG.conjugate N.H g := by
     rw [← hge', centralizer_conj_singleton, hGt]
@@ -771,7 +765,7 @@ theorem Lv2520.caseA2_E_le_conj {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N 
     intro y hy a ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     refine (Commute.zpow_right ?_ n).eq
-    rw [BenderBranch.mem_conjugate_iff] at hy
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
     have hkt : (g * y * g⁻¹) * t = t * (g * y * g⁻¹) := (h.SC_commutes htSC _ hy).symm
     show y * t' = t' * y
     rw [← hge']
@@ -792,7 +786,7 @@ theorem Lv2520.caseA2_E_le_conj {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N 
     rw [hcent, hH, hmapsup, hconjSC] at this
     exact this
   intro e' he'
-  obtain ⟨k', hk', a, ha, hka⟩ := mem_sup_of_commute hK'comm (hFle (Subgroup.mem_sup_left he'))
+  obtain ⟨k', hk', a, ha, hka⟩ := mem_sup_of_comm hK'comm (hFle (Subgroup.mem_sup_left he'))
   rcases mem_zpowers_involution ht'2 ha with h1 | h1
   · rw [← hka, h1, mul_one]
     exact hk'
@@ -803,7 +797,7 @@ theorem Lv2520.caseA2_E_le_conj {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N 
         _ = e' * t' := by rw [hka]
     have hk'F : k' ∈ E ⊔ N.SC := by
       rw [hk'e]; exact (E ⊔ N.SC).mul_mem (Subgroup.mem_sup_left he') ht'F
-    have hk'2 : k' * k' = 1 := elemAbelian_sq hFel hk'F
+    have hk'2 : k' * k' = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hFel hk'F
     have hk'w : k' = t * (e' * e) := by
       rw [hk'e, ht']
       calc e' * (t * e) = (e' * t) * e := by group
@@ -818,7 +812,7 @@ theorem Lv2520.caseA2_E_le_conj {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N 
         _ = 1 := by rw [this]; group
     have hk''K : g * k' * g⁻¹ ∈ N.K := by
       have := hk'
-      rw [BenderBranch.mem_conjugate_iff] at this
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at this
       exact this
     have hk''2 : (g * k' * g⁻¹) * (g * k' * g⁻¹) = 1 := by
       calc (g * k' * g⁻¹) * (g * k' * g⁻¹) = g * (k' * k') * g⁻¹ := by group

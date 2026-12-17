@@ -40,7 +40,7 @@ theorem inPStar_of_cyclic_sylow_frattini (D : Data G) {V₀ V : Subgroup G}
       ∀ v ∈ V, c * v * c⁻¹ * v⁻¹ ∈ O := by
     intro c
     rw [hK]
-    exact uc22p22q_mem_ctilde
+    exact c23ne_mem_cTilde_iff
   have hKM : K ≤ D.M := fun c hc => ((hKmem c).1 hc).1
   have hMK : D.M ≤ Subgroup.normalizer (K : Set G) := by
     intro m hm
@@ -94,7 +94,7 @@ theorem inPStar_of_cyclic_sylow_frattini (D : Data G) {V₀ V : Subgroup G}
   have : Fact q.Prime := ⟨hq⟩
   have hXK_sylow : CFSG.ABGLocalTools.IsSylowOf q X K := hX.of_le hXK hKM
   have hFr : D.M ≤ K ⊔ (D.M ⊓ Subgroup.normalizer (X : Set G)) :=
-    uc22p22t_frattini_sup hKM hMK hXK_sylow
+    RankThreeUC.AGL81C.frattini_le_sup_normalizer hKM hMK hXK_sylow
   have hNXY : Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (Y : Set G) :=
     CFSG.LocalAnalysis.SteinbergBQ.normalizer_le_normalizer_of_le_isCyclic hYX hXcyc
   set L : Subgroup G := Subgroup.normalizer (Y : Set G) ⊓ D.M with hL
@@ -131,7 +131,7 @@ theorem inPStar_of_cyclic_sylow_frattini (D : Data G) {V₀ V : Subgroup G}
     simpa [Subgroup.map_subgroupOf_eq_of_le hSL, Subgroup.map_top,
       Subgroup.range_subtype] using hSsyl
   have hSmap : CFSG.ABGLocalTools.IsSylowOf 2 ((S.subgroupOf L).map f) ⊤ := by
-    have h := CFSG.QuasithinUnique.Setup.Lift.isSylowOf_map hSsub f
+    have h := Quasithin.H13.NQBlock.isSylowOf_map' hSsub f
     rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr hfsurj] at h
   have hSsubcyc : IsCyclic ↥(S.subgroupOf L) :=
     (Subgroup.subgroupOfEquivOfLe hSL).isCyclic.mpr hScyc
@@ -181,7 +181,7 @@ theorem inPStar_of_cyclic_sylow_frattini (D : Data G) {V₀ V : Subgroup G}
     exact Subgroup.mem_inf.mpr ⟨u.2, Subgroup.mem_subgroupOf.mp h2⟩
   have hT0T : D.T ⊓ K ≤ D.T := inf_le_left
   have hTT0 : D.T ≤ Subgroup.normalizer ((D.T ⊓ K : Subgroup G) : Set G) :=
-    Subgroup.le_normalizer_inf Subgroup.le_normalizer (D.sylowM.le.trans hMK)
+    section13_le_normalizer_inf Subgroup.le_normalizer (D.sylowM.le.trans hMK)
   have hD'T0 : D' ≤ Subgroup.normalizer ((D.T ⊓ K : Subgroup G) : Set G) := by
     have hforward : ∀ e ∈ D', ∀ t ∈ D.T ⊓ K, e * t * e⁻¹ ∈ D.T ⊓ K := by
       intro e he t ht

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4Lemma5
 public import CFSG.Quasithin.Background.E6Thirteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +39,7 @@ theorem mParam1244_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hpre : Pre1242)
   have hsup : autOn (L ⊔ T) V = autOn L V ⊔ autOn T V := by
     unfold autOn
     rw [Subgroup.subgroupOf_sup hf.normalizes hf.T_le, Subgroup.map_sup]
-  have hcommGr := commV_autOn_eq_top hf.normalizes hf.commutator
+  have hcommGr := Vol2.Ch11.SecB.BK4.commV_autOn_top hf.normalizes hf.commutator
   change E3.mParam (autOn (⊤ : Subgroup G) V) = 2
   rcases hq with h3 | hU
   ·
@@ -84,13 +86,13 @@ theorem mParam1244_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (hpre : Pre1242)
   ·
     obtain ⟨_, hcases⟩ := modules_cases_of_hyp1223 h1222 hyp
     have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-      rw [fixV_autOn_eq hf.normalizes]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes]
       exact hcases.2.1 hU
     have hfix : Nat.card (fixV (autOn L V)) = 2 := by
-      rw [fixV_autOn_eq hf.normalizes, card_subgroupOf_eq_card_inf, hf.card_zV]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hf.normalizes, uc22p22w_card_subgroupOf, hf.card_zV]
     have hX2 : ∀ x ∈ autOn (L ⊔ T) V, ∃ e : ℕ, x ^ 2 ^ e ∈ autOn L V :=
       InternalSec.autOn_two_of hf.normalizes fun y hy => by
-        obtain ⟨k, hk⟩ := E6.exists_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes hy
+        obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes hy
         exact ⟨k, le_sup_left (b := Subgroup.centralizer (V : Set G)) hk⟩
     rw [hM]
     refine hG2 ↥V hW2 (autOn L V ⊔ autOn T V) (autOn L V) le_sup_left

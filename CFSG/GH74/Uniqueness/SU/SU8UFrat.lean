@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8UConf
 public import CFSG.GH74.Uniqueness.SU.SU8Setup
 public import CFSG.GH74.Uniqueness.Bender.Unitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -26,7 +33,7 @@ theorem exists_mul_mem_normalizer_pgroup {X : Type*} [Group X] [Finite X] {N R :
       orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard _ hx.2)
     exact eq_one_of_pow_odd h1 h2 hN
   have hcard : Nat.card ↥(N ⊔ R) = Nat.card N * Nat.card R :=
-    CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer (A := N) (B := R)
+    LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (H := N) (K := R)
       (by rw [Subgroup.normalizer_eq_top]; exact le_top) (by rw [inf_comm]; exact hRN)
   set NR : Subgroup X := N ⊔ R with hNRdef
   have hR_le : R ≤ NR := le_sup_right
@@ -66,7 +73,7 @@ theorem exists_mul_mem_normalizer_pgroup {X : Type*} [Group X] [Finite X] {N R :
     rw [← h1, ← hg, Setup.mem_sylow_smul_iff]
     rfl
   obtain ⟨r, hr, a, ha, hra⟩ := Subgroup.mem_sup_of_normal_left.mp g.2
-  refine ⟨r, hr, mem_normalizer_of_conj_le fun a₀ ha₀ => ?_⟩
+  refine ⟨r, hr, mem_normalizer_of_forall fun a₀ ha₀ => ?_⟩
   have hrNR : r ∈ NR := Subgroup.mem_sup_left hr
   have hmem : r * a₀ * r⁻¹ ∈ NR :=
     NR.mul_mem (NR.mul_mem hrNR (hR_le ha₀)) (NR.inv_mem hrNR)
@@ -94,7 +101,7 @@ theorem exists_conf {N K : Type*} [Group N] [Finite N] [Group K] [Finite K] (φ 
     ∃ (R : Subgroup N) (y : N), ConfData R A₀ y := by
   classical
   obtain ⟨Q, hAQ⟩ :=
-    (CFSG.GH74.Uniqueness.Bender.isPGroup_two_of_mul_self_eq_one hA₀).exists_le_sylow
+    (isPGroup_of_mul_self hA₀).exists_le_sylow
   set R : Subgroup N := (Q : Subgroup N) with hRdef
   let P : Sylow 2 K := Q.mapSurjective hφ
   have hP : (P : Subgroup K) = R.map φ := Sylow.coe_mapSurjective hφ Q
@@ -127,7 +134,7 @@ theorem exists_conf {N K : Type*} [Group N] [Finite N] [Group K] [Finite K] (φ 
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [kc.card_Z, hcardmap A₀ hAQ, hA₀card]
   have hcN' : ∀ p ∈ R.map φ, c⁻¹ * p * c ∈ R.map φ :=
-    UAbs.inv_conj_mem (A := R.map φ) kc.c_norm
+    conj_mem_inv (H := R.map φ) kc.c_norm
   obtain ⟨y₁, hy₁⟩ := hφ c
   have hm : ∀ a ∈ R, y₁⁻¹ * a * y₁ ∈ φ.ker ⊔ R := by
     intro a ha

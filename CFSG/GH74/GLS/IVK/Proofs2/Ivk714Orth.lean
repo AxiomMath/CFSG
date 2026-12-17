@@ -48,9 +48,9 @@ theorem orth_dim34_component_exists_sl2 (hodd : Odd (Nat.card k)) (Q : Quadratic
         (Or.inl ⟨hodd, Or.inl hd3⟩)
       obtain ⟨hexc, -⟩ := hcov
       obtain ⟨hprime, -⟩ := hexc (Or.inl ⟨hd3, hq3⟩)
-      exact hsolv (isSolvable_of_prime_dvd_card_eq_or_eq hprime)
+      exact hsolv (Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime)
     · obtain ⟨d, ψ, e, hψ, he, hcomm, hq, -⟩ := orthogonal_three_derived hodd hq3 Q hQ hd3
-      have hBeq : B = commutator (orthogonalGroup Q) := eq_commutator_of_isComponent hB hq
+      have hBeq : B = commutator (orthogonalGroup Q) := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB hq
       obtain ⟨σ, hσ⟩ := exists_surjective_of_range_eq
         (e.symm.toMonoidHom.comp
           (CatalogueBOrthogonal.traceZeroOrthogonalAction.comp
@@ -68,7 +68,7 @@ theorem orth_dim34_component_exists_sl2 (hodd : Odd (Nat.card k)) (Q : Quadratic
           (Or.inr (Or.inr ⟨hd4, hS⟩))
         obtain ⟨hexc, -⟩ := hcov
         obtain ⟨hprime, -⟩ := hexc (Or.inr ⟨⟨hd4, hS⟩, Or.inr hq3⟩)
-        exact hsolv (isSolvable_of_prime_dvd_card_eq_or_eq hprime)
+        exact hsolv (Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime)
       · have hq2 : Nat.card k ≠ 2 := by
           intro h2
           rw [h2] at hodd
@@ -89,7 +89,7 @@ theorem orth_dim34_component_exists_sl2 (hodd : Odd (Nat.card k)) (Q : Quadratic
         orthogonal_nonsplit_four_derived hodd Q hQ hd4 hS
       have : Fact (¬ IsSquare (δ : k)) := ⟨hδ⟩
       have h2 := CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
-      have hBeq : B = commutator (orthogonalGroup Q) := eq_commutator_of_isComponent hB hq
+      have hBeq : B = commutator (orthogonalGroup Q) := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hB hq
       obtain ⟨σ, hσ⟩ := exists_surjective_of_range_eq
         (e.symm.toMonoidHom.comp
           (CatalogueBOrthogonalFourNonsplit.specialRho (δ : k) h2)) (Y := B) (by
@@ -114,7 +114,7 @@ theorem false_of_orth_dim34_component (hodd : Odd (Nat.card k)) (Q : QuadraticFo
     {X' : Type} [Group X'] {X : Subgroup X'} (σ : Y →* X) (hσs : Function.Surjective σ)
     (hX : Nonempty (X ⧸ center X ≃* alternatingGroup (Fin 7))) : False := by
   obtain ⟨F', _, _, hodd', h5, σ₀, hσ₀⟩ :=
-    orth_dim34_component_exists_sl2 hodd Q hQ hd (isComponent_map_of_isComponent F hY)
+    orth_dim34_component_exists_sl2 hodd Q hQ hd (LocalCores.isComponent_map_mulEquiv F hY)
   obtain ⟨e₀⟩ := hX
   let ψ : ↥Y ≃* ↥(Y.map F.toMonoidHom) := Y.equivMapOfInjective F.toMonoidHom F.injective
   exact not_surjective_sl2_alt7 hodd' h5

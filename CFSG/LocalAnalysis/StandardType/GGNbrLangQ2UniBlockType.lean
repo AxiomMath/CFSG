@@ -24,6 +24,7 @@ import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
 import CFSG.Quasithin.H13.StatementsL3
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -57,7 +58,7 @@ theorem q2Uni_linearBlock_false {H : Type} [Group H] {F C : Subgroup H}
       rw [largeEvenSLGroup_eq_statedSL, largeEvenProj_eq_statedProj]
       rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (n := b) hb1, hDcard,
         Open.ordA, Nat.sub_add_cancel hb1, Nat.mul_comm (b - 1) b]
-    have hEcard : Nat.card E = (2 ^ m) ^ 2 := unitaryFieldData_card_sq hE
+    have hEcard : Nat.card E = (2 ^ m) ^ 2 := HardMathSupport.Curtis.UnitaryLevi.card_unitary hE
     have : Finite E := hE.finite
     have hneR : (d, 2 ^ m) ≠ (3, 2) := by
       intro h
@@ -82,7 +83,7 @@ theorem q2Uni_linearBlock_false {H : Type} [Group H] {F C : Subgroup H}
     have hsubSL : Subsingleton (LargeEvenProj (LargeEvenSLGroup (Fin b) D)) := by
       rw [largeEvenSLGroup_eq_statedSL, largeEvenProj_eq_statedProj]
       have : Subsingleton ↥(Open.StatedSL b D) :=
-        CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one hble1
+        LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one hble1
       exact Quot.Subsingleton
     have : Subsingleton (LargeEvenProj (LargeEvenSLGroup (Fin b) D)) := hsubSL
     have hsubq : Subsingleton (↥C ⧸ Subgroup.center ↥C) :=
@@ -90,7 +91,7 @@ theorem q2Uni_linearBlock_false {H : Type} [Group H] {F C : Subgroup H}
     have : Nontrivial (↥C ⧸ Subgroup.center ↥C) := hC.2.2.2.toNontrivial
     exact (not_subsingleton _ hsubq).elim
 
-private theorem cuq2ub_ordA_one_two_pow (k : ℕ) (hk : 1 ≤ k) :
+public theorem cuq2ub_ordA_one_two_pow (k : ℕ) (hk : 1 ≤ k) :
     CFSG.Open.ordA 1 (2 ^ k) = 2 ^ k * ((2 ^ k) ^ 2 - 1) := by
   rw [CFSG.Open.ordA]
   have hg : Nat.gcd 2 ((2 ^ k) - 1) = 1 :=
@@ -110,18 +111,18 @@ theorem q2Uni_unitaryBlock_params {H : Type} [Group H] {F C : Subgroup H}
   have : CharP D 2 := hD.charP
   let e' : ↥F ≃* ↥(GUFull a (2 ^ k) D) := e.trans (guFullEquivUnitGroup hD).symm
   let φ : ↥C ≃* ↥(LargeEvenSUGroup (Fin a) D (2 ^ k)) :=
-    componentEquivLargeEvenSUOfUnitaryFull (unitaryFieldData_card_sq hD) e' hC
+    componentEquivLargeEvenSUOfUnitaryFull (HardMathSupport.Curtis.UnitaryLevi.card_unitary hD) e' hC
   have ha2 : 2 ≤ a := by
     have hqs : CFSG.Assembly.IsQuasisimple (StatedSU a (2 ^ k) D) :=
       CFSG.Assembly.IsQuasisimple.of_mulEquiv φ.symm hC.2.2
-    exact CFSG.LieType.SemisimpleCentralizers.OrderThree.two_le_of_isQuasisimple_statedSU hqs
+    exact l02qu4_two_le_of_isQuasisimple_statedSU hqs
   refine ⟨?_, ?_⟩
   · by_contra h3
     have ha : a = 2 := by omega
     subst ha
     have hcenter : Subgroup.center ↥(LargeEvenSUGroup (Fin 2) D (2 ^ k)) = ⊥ :=
       CFSG.ComponentClassification.RankTwoClassical.center_statedSU_two_eq_bot
-        (K := D) (f := k) (unitaryFieldData_card_sq hD)
+        (K := D) (f := k) (HardMathSupport.Curtis.UnitaryLevi.card_unitary hD)
     have hcardCZ : Nat.card (↥C ⧸ Subgroup.center ↥C) = 2 ^ k * ((2 ^ k) ^ 2 - 1) := by
       have h1 : Nat.card (↥C ⧸ Subgroup.center ↥C) =
           Nat.card (↥(LargeEvenSUGroup (Fin 2) D (2 ^ k)) ⧸
@@ -134,13 +135,13 @@ theorem q2Uni_unitaryBlock_params {H : Type} [Group H] {F C : Subgroup H}
         (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
       rw [Nat.card_congr e2.toEquiv]
       exact CFSG.RankThree.SubgroupLists.card_statedSU_two (K := D) (r := 2) (f := k)
-        (unitaryFieldData_card_sq hD)
+        (HardMathSupport.Curtis.UnitaryLevi.card_unitary hD)
     have hcardR : Nat.card (LargeEvenProj (LargeEvenSUGroup (Fin d) E (2 ^ m))) =
         CFSG.Open.ordTwistedA (d - 1) (2 ^ m) := by
       change Nat.card (StatedProj (StatedSU d (2 ^ m) E)) =
         CFSG.Open.ordTwistedA (d - 1) (2 ^ m)
       rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU Nat.prime_two hE.one_le
-        (unitaryFieldData_card_sq hE) (by omega : 2 ≤ d), CFSG.Open.ordTwistedA,
+        (HardMathSupport.Curtis.UnitaryLevi.card_unitary hE) (by omega : 2 ≤ d), CFSG.Open.ordTwistedA,
         Nat.sub_add_cancel (by omega : 1 ≤ d), Nat.mul_comm d (d - 1)]
     have h2 : Nat.card (↥C ⧸ Subgroup.center ↥C) =
         CFSG.Open.ordTwistedA (d - 1) (2 ^ m) :=
@@ -151,7 +152,7 @@ theorem q2Uni_unitaryBlock_params {H : Type} [Group H] {F C : Subgroup H}
       le_rfl hD.one_le (by omega) hE.one_le) hEq
   · rintro ⟨rfl, rfl⟩
     have : Group.IsSolvable (LargeEvenSUGroup (Fin 3) D (2 ^ 1)) :=
-      CFSG.Quasithin.isSolvable_statedSU_one (F := D) (unitaryFieldData_card_sq hD)
+      CFSG.Quasithin.isSolvable_statedSU_one (F := D) (HardMathSupport.Curtis.UnitaryLevi.card_unitary hD)
     have hsolvC : Group.IsSolvable ↥C :=
       Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
     have : Group.IsPerfect ↥C := ⟨hC.2.2.1⟩

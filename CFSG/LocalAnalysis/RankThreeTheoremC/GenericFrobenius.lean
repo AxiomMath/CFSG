@@ -38,13 +38,6 @@ theorem rankThreeFrobeniusProduct_of_fixedPointFree {W K V : Subgroup G} (hKW : 
   · rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
     exact sup_le Subgroup.le_normalizer hVK
 
-omit [Finite G] in
-theorem normal_subgroupOf_pCoreOf_two (M : Subgroup G) : ((pCoreOf 2 M).subgroupOf M).Normal := by
-  have : (CFSG.Open.pCore 2 M).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  unfold pCoreOf
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
-  exact this
-
 theorem pCoreOf_two_le_rankThreePrimeCore {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (M : Subgroup G) : pCoreOf 2 M ≤ rankThreePrimeCore p M := by
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)

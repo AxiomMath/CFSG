@@ -5,6 +5,7 @@ public import Mathlib.Algebra.EuclideanDomain.Field
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FieldSimp
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -15,18 +16,6 @@ open Matrix Polynomial
 section Algebra
 
 variable {F : Type*} [Field F]
-
-theorem mat2_mul_self (Y : Matrix (Fin 2) (Fin 2) F) :
-    Y * Y = Y.trace • Y - Y.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
-theorem det_smul_one_add_smul (a b : F) (Y : Matrix (Fin 2) (Fin 2) F) :
-    (a • (1 : Matrix (Fin 2) (Fin 2) F) + b • Y).det =
-      a ^ 2 + a * b * Y.trace + b ^ 2 * Y.det := by
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two]
-  ring
 
 theorem comm_eq_smul_add {X Y : Matrix (Fin 2) (Fin 2) F}
     (hY : ¬ ∃ c : F, Y = c • (1 : Matrix (Fin 2) (Fin 2) F)) (h : X * Y = Y * X) :
@@ -86,7 +75,7 @@ theorem trace_det_of_sq_scalar {D : Matrix (Fin 2) (Fin 2) F} {c : F}
     (hD : D * D = c • (1 : Matrix (Fin 2) (Fin 2) F))
     (hDs : ¬ ∃ e : F, D = e • (1 : Matrix (Fin 2) (Fin 2) F)) :
     D.trace = 0 ∧ D.det = -c := by
-  have h := mat2_mul_self D
+  have h := cayley_hamilton_two D
   rw [hD] at h
   have h' : D.trace • D = (c + D.det) • (1 : Matrix (Fin 2) (Fin 2) F) := by
     rw [add_smul, h]; abel

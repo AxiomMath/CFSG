@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BasicUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BenderAction
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Aut
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,7 +47,7 @@ theorem sylowProj_injective {L P : Subgroup G} (hZ : Odd (Nat.card (center L)))
   intro x hx
   have hxZ : (⟨x, hPL x.2⟩ : L) ∈ center L := (QuotientGroup.eq_one_iff _).mp hx
   have hbot : P.subgroupOf L ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L)
+    two_in_odd_eq_bot _ (center L)
       (hP.comap_subtype.to_inf_left) hZ inf_le_right
   have h1 : (⟨x, hPL x.2⟩ : L) ∈ P.subgroupOf L ⊓ center L := mem_inf.mpr ⟨x.2, hxZ⟩
   rw [hbot, mem_bot] at h1

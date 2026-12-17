@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SReduce
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamDefs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9Types
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9Cut
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -41,9 +42,9 @@ theorem struct15121E9_conclusion {T Mc M Z₁ V₂ L : Subgroup G}
         ((s1516 T Z₁ : Set G) * (Y : Set G) = (Y : Set G) * (s1516 T Z₁ : Set G)) →
         ⁅V₂, Y⁆ = V₂ → ⁅L, Y⁆ = ⊥) ∨
     NoE16 (s1516 T Z₁) L := by
-  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516' h18
+  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516 h18
   rcases hd with ⟨H, hHB, hHP⟩ | hE | hN
-  · exact Or.inl ⟨H, le_inf (hHP.1.trans hNJ) (hHB.trans (conjJoin_le_of_le hBL hSM)), hHP⟩
+  · exact Or.inl ⟨H, le_inf (hHP.1.trans hNJ) (hHB.trans (L246Double.conjJoin_le_of_le hBL hSM)), hHP⟩
   · refine Or.inr (Or.inl ?_)
     intro Y hYMG hYJ hYp hSY _
     have hYX : Y ≤ g1_1516 Z₁ := hYMG.trans inf_le_right
@@ -68,7 +69,7 @@ theorem struct15121E9_of (h37 : A37ForSQTK) (h38 : A38ForSQTK) (hcutB : TypeCutB
   have hSQ : IsSQTKIn (g1_1516 Z₁) := h18.five.2.2.sqtk
   have hStd : Std1521 (g1_1516 Z₁) (s1516 T Z₁) L := ⟨hSQ, h18.four, hL.comp, h20.1, hLN⟩
   have horb := (a3Orbits_of_a37_a38 h37 h38 (g1_1516 Z₁) (s1516 T Z₁) L hSQ h18.four hL.comp).1
-  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516' h18
+  have hSM : s1516 T Z₁ ≤ mZ1516 Mc Z₁ := s1516_le_mZ1516 h18
   have hMLS : s1516 T Z₁ ⊓ L ≤ mZ1516 Mc Z₁ ⊓ L := inf_le_inf_right L hSM
   have key : L ⊓ Subgroup.normalizer ((s1516 T Z₁ ⊓ L : Subgroup G) : Set G) ≤ mZ1516 Mc Z₁ ∧
       (NrmE9 (s1516 T Z₁) L ∨ Exc5 (g1_1516 Z₁) (s1516 T Z₁) L ∨ NoE16 (s1516 T Z₁) L) := by

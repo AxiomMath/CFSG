@@ -40,13 +40,11 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -86,7 +84,7 @@ theorem closure_centralizers_G2_of_normalizes (X : Type) [Field X] [Finite X] (r
       C :=
     le_antisymm (iSup₂_le fun a _ => iSup_le fun _ => inf_le_left)
       (le_iSup_inf_centralizer_of_map_conj y.2 hmain.ge)
-  exact closure_centralizers_of_iSup_eq C E₁ hmain'
+  exact closure_commute_eq_top_of_iSup C E₁ hmain'
 
 theorem g2_closure_centralizers_three_split (K : Type) [Field K] [Finite K]
     (h3 : 3 ∣ Nat.card K - 1) [IsSimpleGroup (adjointGroup .G2 K)]

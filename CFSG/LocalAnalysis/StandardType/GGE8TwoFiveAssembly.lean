@@ -40,7 +40,7 @@ private theorem e8f5e_exists_setup
     (hx1 : x ≠ 1) (hxT : ι x ∈ S.D.torus) :
     ∃ a : Fin Tag.E8.rank → Lˣ, rootDiagUnit Tag.E8 a = ι x ∧ E8TwoFiveSetup S a := by
   obtain ⟨a', ha'⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup
+    ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
       (mem_twistedTorusOf.1 hxT).1
   have ha'5 : ∀ i, a' i ^ 5 = 1 := by
     have h1 : rootDiagUnit Tag.E8 (a' ^ 5) = rootDiagUnit Tag.E8 (1 : Fin Tag.E8.rank → Lˣ) := by

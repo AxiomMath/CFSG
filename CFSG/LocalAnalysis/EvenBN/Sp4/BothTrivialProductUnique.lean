@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductDiag
 import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFive
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -28,18 +37,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem uq_mem_map_conj_iff {M : Subgroup G} {y g : G} :
-    g ∈ M.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * g * y ∈ M := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem uq_conj_mem {H : Subgroup G} {y g : G} (hy : y ∈ normalizer (H : Set G)) (hg : g ∈ H) :
-    y * g * y⁻¹ ∈ H :=
-  (mem_normalizer_iff.1 hy g).1 hg
-
-theorem uq_conj_inv_mem {H : Subgroup G} {y g : G} (hy : y ∈ normalizer (H : Set G))
-    (hg : g ∈ H) : y⁻¹ * g * y ∈ H := by
-  simpa using (mem_normalizer_iff.1 (inv_mem hy) g).1 hg
-
 structure IsMid (N X M : Subgroup G) : Prop where
   X_le : X ≤ M
   le_N : M ≤ N
@@ -51,14 +48,14 @@ theorem IsMid.map_conj {N X M : Subgroup G} (hM : IsMid N X M) {y : G}
     (hyN : y ∈ normalizer (N : Set G)) (hyX : y ∈ normalizer (X : Set G)) :
     IsMid N X (M.map (MulAut.conj y).toMonoidHom) where
   X_le x hx := by
-    rw [uq_mem_map_conj_iff]
-    exact hM.X_le (uq_conj_inv_mem hyX hx)
+    rw [mem_map_conj_iff']
+    exact hM.X_le (inv_conj_mem_L hyX hx)
   le_N g hg := by
     obtain ⟨m, hm, rfl⟩ := hg
     exact uq_conj_mem hyN (hM.le_N hm)
   conj_mem n hn g hg := by
-    rw [uq_mem_map_conj_iff] at hg ⊢
-    have h1 := hM.conj_mem (y⁻¹ * n * y) (uq_conj_inv_mem hyN hn) _ hg
+    rw [mem_map_conj_iff'] at hg ⊢
+    have h1 := hM.conj_mem (y⁻¹ * n * y) (inv_conj_mem_L hyN hn) _ hg
     have e : y⁻¹ * (n * g * n⁻¹) * y = (y⁻¹ * n * y) * (y⁻¹ * g * y) * (y⁻¹ * n * y)⁻¹ := by
       group
     rw [e]
@@ -68,11 +65,11 @@ theorem IsMid.map_conj {N X M : Subgroup G} (hM : IsMid N X M) {y : G}
     refine ⟨y * g * y⁻¹, ⟨g, hg, rfl⟩, fun h => hgX ?_⟩
     have e : y⁻¹ * (y * g * y⁻¹) * y = g := by group
     rw [← e]
-    exact uq_conj_inv_mem hyX h
+    exact inv_conj_mem_L hyX h
   exists_not_M := by
     obtain ⟨g, hgN, hgM⟩ := hM.exists_not_M
     refine ⟨y * g * y⁻¹, uq_conj_mem hyN hgN, fun h => hgM ?_⟩
-    rw [uq_mem_map_conj_iff] at h
+    rw [mem_map_conj_iff'] at h
     have e : y⁻¹ * (y * g * y⁻¹) * y = g := by group
     rw [e] at h
     exact h
@@ -169,13 +166,13 @@ theorem mem_normalizer_prodFst_of_odd_aux {K : Type*} [Field K] [CharP K 2] (h4 
     exact ha ((congrArg Prod.fst hn).symm.trans h2)
   have hmid1 := hmid.map_conj hyN hyX
   rcases hmid1.eq_prodFst_or h4 hρ hker htN ht2 hswap with h1 | h1
-  · exact Common.mem_normalizer_of_map_conj_eq h1
+  · exact mem_normalizer_of_map_conj_eq' h1
   · have hmid2 := hmid1.map_conj hyN hyX
     rcases hmid2.eq_prodFst_or h4 hρ hker htN ht2 hswap with h2 | h2
     · have hall : ∀ w, w ∈ prodFst ρ ↔ y⁻¹ * (y⁻¹ * w * y) * y ∈ prodFst ρ := fun w => by
         have e : w ∈ ((prodFst ρ).map (MulAut.conj y).toMonoidHom).map
             (MulAut.conj y).toMonoidHom ↔ w ∈ prodFst ρ := by rw [h2]
-        rw [← e, uq_mem_map_conj_iff, uq_mem_map_conj_iff]
+        rw [← e, mem_map_conj_iff', mem_map_conj_iff']
       have hyy : y * y ∈ normalizer ((prodFst ρ : Subgroup G) : Set G) := by
         refine mem_normalizer_iff.2 fun z => ?_
         have h3 := hall ((y * y) * z * (y * y)⁻¹)
@@ -222,25 +219,6 @@ theorem uq_conj_mem_centralizer_map {t : G} {H : Subgroup G} {z : G}
     _ = t * (z * h) * t⁻¹ := by rw [h1]
     _ = t * z * t⁻¹ * (t * h * t⁻¹) := by group
 
-theorem uq_map_conj_map_conj {t : G} (ht2 : t * t = 1) (H : Subgroup G) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  ext g
-  rw [uq_mem_map_conj_iff, uq_mem_map_conj_iff]
-  have e : t⁻¹ * (t⁻¹ * g * t) * t = g := by
-    rw [show t⁻¹ * (t⁻¹ * g * t) * t = (t * t)⁻¹ * g * (t * t) by group, ht2]
-    group
-  rw [e]
-
-theorem uq_vec_eq_zero {K : Type*} [Field K] {v : Fin 2 → K}
-    (h : ∀ M : SL(2, K), (M : Matrix (Fin 2) (Fin 2) K) *ᵥ v = v) : v = 0 := by
-  have h₁ := congrFun (h ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩) 0
-  have h₂ := congrFun (h ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩) 1
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h₁ h₂
-  funext i
-  fin_cases i
-  · simpa using h₂
-  · simpa using h₁
-
 section Decomposition
 
 variable {N X P : Subgroup G} {t : G} {ρ : N →* S × S} (d : ProductDiagData N X P t ρ)
@@ -267,7 +245,7 @@ theorem mem_prodFst_conj_decomp {m : G} (hm : m ∈ (prodFst ρ).map (MulAut.con
   obtain ⟨p, hp, u, hu, hpu⟩ := hl
   replace hpu : p * u = t * m * t⁻¹ := hpu
   refine ⟨t * p * t⁻¹, ⟨p, hp, rfl⟩, t * u * t⁻¹, d.conj_t_mem_X hu, ?_⟩
-  calc m = t * (t * m * t⁻¹) * t⁻¹ := (diag_conj_conj d.t_sq m).symm
+  calc m = t * (t * m * t⁻¹) * t⁻¹ := (conj_conj_of_sq d.t_sq m).symm
     _ = t * (p * u) * t⁻¹ := by rw [hpu]
     _ = (t * p * t⁻¹) * (t * u * t⁻¹) := by group
 
@@ -309,7 +287,7 @@ theorem comm_mem_cBt {l x : G} (hl : l ∈ prodFst ρ) (hx : x ∈ X) :
 theorem conj_cBt_mem_cB {z : G} (hz : z ∈ cBt X t ρ) : t * z * t⁻¹ ∈ cB X ρ := by
   refine mem_inf.2 ⟨d.conj_t_mem_X (mem_inf.1 hz).1, ?_⟩
   have h1 := uq_conj_mem_centralizer_map (t := t) (mem_inf.1 hz).2
-  rwa [uq_map_conj_map_conj d.t_sq] at h1
+  rwa [map_conj_map_conj_of_mul_self d.t_sq] at h1
 
 theorem comm_mem_cB {m x : G} (hm : m ∈ (prodFst ρ).map (MulAut.conj t).toMonoidHom)
     (hx : x ∈ X) : m * x * m⁻¹ * x⁻¹ ∈ cB X ρ := by
@@ -319,7 +297,7 @@ theorem comm_mem_cB {m x : G} (hm : m ∈ (prodFst ρ).map (MulAut.conj t).toMon
       (t * (t * m * t⁻¹) * t⁻¹) * (t * (t * x * t⁻¹) * t⁻¹) * (t * (t * m * t⁻¹) * t⁻¹)⁻¹ *
         (t * (t * x * t⁻¹) * t⁻¹)⁻¹ := by group
   rw [e] at h2
-  simpa only [diag_conj_conj d.t_sq] using h2
+  simpa only [conj_conj_of_sq d.t_sq] using h2
 
 theorem comm_of_mem_cB_inf_cBt {z n : G} (hz : z ∈ cB X ρ) (hz' : z ∈ cBt X t ρ) (hn : n ∈ N) :
     n * z = z * n := by
@@ -379,7 +357,7 @@ theorem delta_comm_X {x : G} (hx : x ∈ X) :
   have hq : t * x * t⁻¹ ∈ X := d.conj_t_mem_X hx
   have h1 : t * (x * (t * x * t⁻¹)) * t⁻¹ = x * (t * x * t⁻¹) := by
     calc t * (x * (t * x * t⁻¹)) * t⁻¹ = (t * x * t⁻¹) * (t * (t * x * t⁻¹) * t⁻¹) := by group
-      _ = (t * x * t⁻¹) * x := by rw [diag_conj_conj d.t_sq]
+      _ = (t * x * t⁻¹) * x := by rw [conj_conj_of_sq d.t_sq]
       _ = x * (t * x * t⁻¹) := d.X_comm _ hq _ hx
   exact mul_inv_eq_iff_eq_mul.1 h1
 
@@ -439,7 +417,7 @@ theorem Theta_conj_s (M : SL(2, K)) {x : G} (hx : x ∈ X) :
 
 theorem Theta_eq_zero_of_central {z : G} (hz : z ∈ X) (hc : ∀ n ∈ N, n * z = z * n) :
     psi (z * (t * z * t⁻¹)) = 0 := by
-  refine uq_vec_eq_zero fun M => ?_
+  refine natural_fixed fun M => ?_
   have hgN : s M ∈ N := a.s_mem M
   have h1 : s M * z = z * s M := hc _ hgN
   have hz' : s M * z * (s M)⁻¹ = z := mul_inv_eq_iff_eq_mul.2 h1
@@ -623,19 +601,14 @@ theorem uqH1_le : uqH1 d a ≤ X := by
 
 end Key
 
-theorem uq_comm_of_sq {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y * (x * y) = 1) :
-    x * y = y * x := by
-  have h1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  rw [← h1, mul_inv_rev, inv_eq_of_mul_eq_one_right hx, inv_eq_of_mul_eq_one_right hy]
-
 theorem uq_exists_mul_of_card [Finite G] {X X' E F S : Subgroup G} (hSXX' : X ⊔ X' = S)
     (hX'X : X' ≤ normalizer (X : Set G)) (hSX' : S ≤ normalizer (X' : Set G))
     (hFXX' : X ⊓ X' = F) (hEF : E ⊓ X' = F) (hES : E ≤ S)
     (hcard : Nat.card X' = Nat.card X) (hEcard : Nat.card E = Nat.card X) {x : G} (hx : x ∈ X) :
     ∃ e ∈ E, ∃ y ∈ X', x = e * y := by
   have hEN : E ≤ normalizer (X' : Set G) := hES.trans hSX'
-  have h1 := FullCenter.card_sup_mul_card_inf X X' hX'X
-  have h2 := FullCenter.card_sup_mul_card_inf X' E hEN
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer X X' hX'X
+  have h2 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer X' E hEN
   rw [hSXX', hFXX'] at h1
   rw [inf_comm, hEF] at h2
   have hFpos : 0 < Nat.card F := Nat.card_pos
@@ -647,7 +620,7 @@ theorem uq_exists_mul_of_card [Finite G] {X X' E F S : Subgroup G} (hSXX' : X �
   have h5 : E ⊔ X' = S := by rw [sup_comm]; exact h4
   have hxS : x ∈ (E ⊔ X' : Subgroup G) := by
     rw [h5, ← hSXX']
-    exact mem_sup_left hx
+    exact Subgroup.mem_sup_left hx
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right E X' hEN] at hxS
   obtain ⟨e, he, y, hy, rfl⟩ := hxS
   exact ⟨e, he, y, hy, rfl⟩
@@ -693,7 +666,7 @@ theorem claim1 [Finite G] {X' E F S : Subgroup G} (hSXX' : X ⊔ X' = S) (hSN : 
       have heN : e ∈ N := hSN heS
       rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left X X' hX'X] at heS
       obtain ⟨x₀, hx₀, y₀, hy₀', rfl⟩ := heS
-      have hxy : x₀ * y₀ = y₀ * x₀ := uq_comm_of_sq (d.X_sq x₀ hx₀) (hX'sq y₀ hy₀') (hEsq _ he)
+      have hxy : x₀ * y₀ = y₀ * x₀ := comm_of_sq_eq_one (d.X_sq x₀ hx₀) (hX'sq y₀ hy₀') (hEsq _ he)
       have hcomm : x₀ * y₀ * x₀ = x₀ * (x₀ * y₀) := by
         calc x₀ * y₀ * x₀ = x₀ * (y₀ * x₀) := by group
           _ = x₀ * (x₀ * y₀) := by rw [hxy]
@@ -737,9 +710,9 @@ theorem le_of_elementary [Finite G] {X' E F S : Subgroup G} (hSXX' : X ⊔ X' = 
   subst hSXX' hFXX'
   have hcinj : Function.Injective (MulAut.conj t).toMonoidHom := (MulAut.conj t).injective
   have hXc : X.map (MulAut.conj t).toMonoidHom = X :=
-    Common.map_conj_eq_of_mem_normalizer d.t_mem_X
+    map_conj_eq_of_mem_normalizer' d.t_mem_X
   have hX'c : X'.map (MulAut.conj t).toMonoidHom = X' :=
-    Common.map_conj_eq_of_mem_normalizer htX'
+    map_conj_eq_of_mem_normalizer' htX'
   have hSc : (X ⊔ X').map (MulAut.conj t).toMonoidHom = X ⊔ X' := by
     rw [Subgroup.map_sup, hXc, hX'c]
   have hFc : (X ⊓ X').map (MulAut.conj t).toMonoidHom = X ⊓ X' := by
@@ -784,16 +757,16 @@ theorem mem_normalizer_X_aux {X X' F S : Subgroup G} {y : G} (hyS : y ∈ normal
       A ⊓ X' = F → A = X) : y ∈ normalizer (X : Set G) := by
   have hF : ∀ z, z ∈ F ↔ z ∈ S ∧ ∀ s ∈ S, s * z = z * s := fun z => by
     rw [← hc]
-    exact mem_center_map_iff
+    exact Quasithin.SteinbergBQ.mem_map_center_subtype
   have hyF : y ∈ normalizer (F : Set G) := by
-    refine mem_normalizer_of_conj_le fun f hf => ?_
+    refine mem_normalizer_of_forall fun f hf => ?_
     obtain ⟨hfS, hfc⟩ := (hF f).1 hf
     refine (hF _).2 ⟨uq_conj_mem hyS hfS, fun s hs => ?_⟩
-    have h1 := hfc _ (uq_conj_inv_mem hyS hs)
+    have h1 := hfc _ (inv_conj_mem_L hyS hs)
     calc s * (y * f * y⁻¹) = y * ((y⁻¹ * s * y) * f) * y⁻¹ := by group
       _ = y * (f * (y⁻¹ * s * y)) * y⁻¹ := by rw [h1]
       _ = y * f * y⁻¹ * s := by group
-  refine Common.mem_normalizer_of_map_conj_eq (key _ ?_ ?_ ?_ ?_)
+  refine mem_normalizer_of_map_conj_eq' (key _ ?_ ?_ ?_ ?_)
   · rintro _ ⟨x, hx, rfl⟩
     exact uq_conj_mem hyS (hXS hx)
   · rintro _ ⟨x, hx, rfl⟩
@@ -801,8 +774,8 @@ theorem mem_normalizer_X_aux {X X' F S : Subgroup G} {y : G} (hyS : y ∈ normal
     calc y * x * y⁻¹ * (y * x * y⁻¹) = y * (x * x) * y⁻¹ := by group
       _ = 1 := by rw [hXsq x hx]; group
   · exact Subgroup.card_map_of_injective (MulAut.conj y).injective
-  · have h1 : X'.map (MulAut.conj y).toMonoidHom = X' := Common.map_conj_eq_of_mem_normalizer hyX'
-    have h2 : F.map (MulAut.conj y).toMonoidHom = F := Common.map_conj_eq_of_mem_normalizer hyF
+  · have h1 : X'.map (MulAut.conj y).toMonoidHom = X' := map_conj_eq_of_mem_normalizer' hyX'
+    have h2 : F.map (MulAut.conj y).toMonoidHom = F := map_conj_eq_of_mem_normalizer' hyF
     calc X.map (MulAut.conj y).toMonoidHom ⊓ X'
         = X.map (MulAut.conj y).toMonoidHom ⊓ X'.map (MulAut.conj y).toMonoidHom := by rw [h1]
       _ = (X ⊓ X').map (MulAut.conj y).toMonoidHom :=
@@ -862,7 +835,7 @@ theorem UniqueAux.rho_S_eq_prod (h : FCHyp L K n φ t)
     (by rw [card_map_of_injective β.injective, card_upperSL2, h.setup.card_K]) ?_
   intro b hb
   obtain ⟨u, hu, rfl⟩ := hb
-  have hsN := sup_le_NC (t := t) i (mem_sup_left (s_mem_CU h i u))
+  have hsN := sup_le_NC (t := t) i (Subgroup.mem_sup_left (s_mem_CU h i u))
   exact ⟨⟨_, hsN⟩, hPS (symm_mem_pull.mpr (sHom_upper_le_antiUnipotent i ⟨u, hu, rfl⟩)),
     hβ u hsN⟩
 
@@ -883,14 +856,14 @@ theorem eq_X_of_elementary (h : FCHyp L K n φ t)
   have d := ProductDiagData.mk hρ hker (le_sup_right.trans hsup)
     (fun x hx => X_mul_self h hbt i hx)
     (fun x hx y hy => comm_of_mul_self (fun _ hz => X_mul_self h hbt i hz) hx hy)
-    (mem_normalizer_of_conj_le fun z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
+    (mem_normalizer_of_forall fun z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
     h.setup.t_mul_t hswap hPΛ hP hPX hPt hPmax
   have hdiag := diagonal_eq_CU h hbt i ρ hρ hker hswap β hβ hPΛ hP hPX hPt hPmax
   have a := UniqueAux.AxisCtx.mk (β := β) (s := fun M => ((φ.symm (sHom K i M) : L) : G))
     (psi := psiG φ i)
     ((X_inf_C h i).ge.trans inf_le_left)
     (fun x hx hxt => (X_inf_C h i).le ⟨hx, mem_centralizer_singleton_iff.2 hxt.symm⟩)
-    (fun M => hsup (mem_sup_left (s_mem_CU h i M)))
+    (fun M => hsup (Subgroup.mem_sup_left (s_mem_CU h i M)))
     (fun M => h.twoCore.comm (φ.symm (sHom K i M)).2)
     hβ
     (fun u hu v hv => psiG_mul h.twoCore φ i hu hv)
@@ -902,7 +875,7 @@ theorem eq_X_of_elementary (h : FCHyp L K n φ t)
     (fun y hy => X_mul_self h hbt i.swap hy) (X_inf_X_swap h i)
     (fun f hf n hn => F_comm_S h hbt hf hn) (UniqueAux.rho_S_eq_prod h hbt i ρ hker β hβ)
     (by rw [card_X h i, card_X h i.swap]) (t_mem_normalizer_X h i.swap) hAS
-    (fun e he => mul_self_of_elem hA he) hcard hAX
+    (fun e he => Sporadic.LySchreier.ea_sq hA he) hcard hAX
   exact eq_of_le_of_card_ge hle hcard.ge
 
 theorem mem_normalizer_X_of_mem_normalizer_S (h : FCHyp L K n φ t)
@@ -921,7 +894,7 @@ theorem mem_normalizer_X_of_mem_normalizer_S (h : FCHyp L K n φ t)
   UniqueAux.mem_normalizer_X_aux hyS hyX (X_le_S i) (fun _x hx => X_mul_self h hbt i hx) (X_inf_X_swap h i)
     (center_S h hbt) fun _A hAS hAsq hcard hAX =>
       eq_X_of_elementary h hbt i ρ hρ hker hswap β hβ hPΛ hP hPX hPt hPmax hAS
-        (isElementaryAbelian_of_mul_self hAsq) hcard hAX
+        (RankThree.PartTwo.KFacts.KP4.isElementaryAbelian_of_sq hAsq) hcard hAX
 
 theorem mem_normalizer_prodFst_of_odd (h : FCHyp L K n φ t)
     (_hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) (i : Axis)
@@ -931,8 +904,8 @@ theorem mem_normalizer_prodFst_of_odd (h : FCHyp L K n φ t)
     {y : G} (hyX : y ∈ normalizer (𝐗[i] : Set G)) (hy : Odd (orderOf y)) :
     y ∈ normalizer ((prodFst ρ : Subgroup G) : Set G) :=
   UniqueAux.mem_normalizer_prodFst_of_odd_aux h.four_le_card hρ (le_sup_right.trans (sup_le_NC i)) hker
-    (mem_normalizer_of_conj_le fun _z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
-    h.setup.t_mul_t hswap (mem_normalizer_of_conj_le fun _z hz => conj_mem_NC i hyX hz) hyX hy
+    (mem_normalizer_of_forall fun _z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
+    h.setup.t_mul_t hswap (mem_normalizer_of_forall fun _z hz => conj_mem_NC i hyX hz) hyX hy
 
 end Setting
 

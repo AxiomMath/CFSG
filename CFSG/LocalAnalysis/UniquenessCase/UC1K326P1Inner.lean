@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146D2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2711
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,31 +30,6 @@ theorem normalizer_odd_inner {L : Subgroup G} (hq : CFSG.Open.IsQuasisimple ↥L
     ⟨k, hk.symm⟩
 
 omit [Finite G] in
-theorem le_normalizer_of_inner {L : Subgroup G}
-    (hin : ∀ x ∈ P, ∃ l ∈ L, l⁻¹ * x ∈ Subgroup.centralizer (L : Set G)) :
-    P ≤ Subgroup.normalizer (L : Set G) := by
-  intro x hx
-  obtain ⟨l, hl, hc⟩ := hin x hx
-  have hx' : x = l * (l⁻¹ * x) := by group
-  rw [hx']
-  exact Subgroup.mul_mem _ (Subgroup.le_normalizer hl)
-    (Subgroup.centralizer_le_normalizer (L : Set G) hc)
-
-omit [Finite G] in
-theorem ker_normalizerMonoidHom_comp_inclusion {L : Subgroup G}
-    (hPN : P ≤ Subgroup.normalizer (L : Set G)) :
-    (L.normalizerMonoidHom.comp (Subgroup.inclusion hPN)).ker =
-      (P ⊓ Subgroup.centralizer (L : Set G)).subgroupOf P := by
-  ext x
-  have h1 : (L.normalizerMonoidHom.comp (Subgroup.inclusion hPN)) x = 1 ↔
-      (x : G) ∈ Subgroup.centralizer (L : Set G) := by
-    have := Subgroup.ext_iff.1 L.normalizerMonoidHom_ker (Subgroup.inclusion hPN x)
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf] at this
-    exact this
-  rw [MonoidHom.mem_ker, h1, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  exact ⟨fun hc => ⟨x.2, hc⟩, fun hc => hc.2⟩
-
-omit [Finite G] in
 theorem range_normalizerMonoidHom_comp_inclusion_le_conj {L : Subgroup G}
     (hPN : P ≤ Subgroup.normalizer (L : Set G))
     (hin : ∀ x ∈ P, ∃ l ∈ L, l⁻¹ * x ∈ Subgroup.centralizer (L : Set G)) :
@@ -70,29 +47,11 @@ theorem range_normalizerMonoidHom_comp_inclusion_le_conj {L : Subgroup G}
     _ = l * ((l⁻¹ * x) * y) * (l⁻¹ * x)⁻¹ * l⁻¹ := by rw [hcy]
     _ = (x : G) * (y : G) * (x : G)⁻¹ := by group
 
-omit [Finite G] in
-theorem ker_conj_eq_center (L : Subgroup G) :
-    (MulAut.conj : ↥L →* MulAut ↥L).ker = Subgroup.center ↥L := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut ↥L => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = (g * x * g⁻¹) * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    apply MulEquiv.ext
-    intro x
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    calc g * x * g⁻¹ = x * g * g⁻¹ := by rw [h x]
-      _ = x := by group
-
 theorem card_range_conj_eq_card_quotient_center (L : Subgroup G) :
     Nat.card (MulAut.conj : ↥L →* MulAut ↥L).range =
       Nat.card (↥L ⧸ Subgroup.center ↥L) := by
   have h1 := Subgroup.card_ker_mul_card_range (MulAut.conj : ↥L →* MulAut ↥L)
-  rw [ker_conj_eq_center L] at h1
+  rw [hdRo7CLCoordAux_ker_conj_eq_center L] at h1
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
   have hpos : 0 < Nat.card (Subgroup.center ↥L) := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_left hpos
@@ -145,7 +104,7 @@ theorem card_sylow_of_cover {L T : Subgroup G} (hT : IsSylowOf 3 T L)
   have h2 : ¬ k + 1 ≤ (Nat.card (↥L ⧸ Subgroup.center ↥L)).factorization 3 := fun h =>
     hk' ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hm0).2 h)
   rw [hcard, Nat.factorization_mul (by norm_num) hm0]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three]
+  simp only [add_apply, Nat.Prime.factorization_self Nat.prime_three]
   congr 1
   omega
 

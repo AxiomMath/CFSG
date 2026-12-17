@@ -28,9 +28,6 @@ theorem sup_eq_hStar (st : Setting1427 T M H K1) : K1 ⊔ T = H := by
 theorem H_le_mcOf (st : Setting1427 T M H K1) : H ≤ mcOf T :=
   (st.hyp.isUniqueM_centralizer st.hStar.1 st.hStar.2.1).1.2
 
-theorem k1_le_mcOf (st : Setting1427 T M H K1) : K1 ≤ mcOf T :=
-  (k1_le_H st).trans (H_le_mcOf st)
-
 theorem isSylowTwoOf_mcOf (st : Setting1427 T M H K1) : IsSylowTwoOf T (mcOf T) :=
   isSylowTwoOf_of_quasithinIsSylowTwo st.hyp.sylow st.hyp.toQTFE14.t_le_mc
 

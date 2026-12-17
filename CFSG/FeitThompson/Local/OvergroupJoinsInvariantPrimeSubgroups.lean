@@ -6,6 +6,9 @@ public import CFSG.FeitThompson.Definitions.MaximalANormalizedQSubgroups
 public import CFSG.FeitThompson.Local.ConstrainedCentralizerCoreCoverage
 import CFSG.FeitThompson.Local.InvariantHallSubgroupsConjugate
 import CFSG.FeitThompson.Local.InvariantHallPiSubgroupExtension
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson
 
@@ -17,16 +20,6 @@ set_option maxSynthPendingDepth 3
 open Pointwise Subgroup
 
 variable {G : Type*} [Group G] {q : ℕ} {π : Set ℕ}
-
-private theorem le_of_subgroupOf_le_left {L X Y : Subgroup G} (hXL : X ≤ L)
-    (h : X.subgroupOf L ≤ Y.subgroupOf L) : X ≤ Y := by
-  have h2 := Subgroup.map_mono (f := L.subtype) h
-  rw [Subgroup.map_subgroupOf_eq_of_le hXL, Subgroup.subgroupOf_map_subtype] at h2
-  exact h2.trans inf_le_left
-
-private theorem subgroupOf_map_subtype_self {L : Subgroup G} (S : Subgroup L) :
-    (S.map L.subtype).subgroupOf L = S := by
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
 
 private theorem isHallSubgroup_subgroupOf_subgroupOf_iff [Finite G] {L D R : Subgroup G}
     (hDL : D ≤ L) (hRD : R ≤ D) :
@@ -74,12 +67,12 @@ theorem exists_isHallSubgroup_subgroupOf_ge_le_normalizer_of_le_normalizer [Fini
     rwa [Subgroup.map_subgroupOf_eq_of_le hDL] at h
   have hRS' : R.subgroupOf L ≤ S := hRS
   refine ⟨S.map L.subtype, hmapD, ?_, ?_, ?_⟩
-  · rw [← isHallSubgroup_subgroupOf_subgroupOf_iff hDL hmapD, subgroupOf_map_subtype_self]
+  · rw [← isHallSubgroup_subgroupOf_subgroupOf_iff hDL hmapD, map_subtype_subgroupOf_eq]
     exact hSHall
   · have h := Subgroup.map_mono (f := L.subtype) hRS'
     rwa [Subgroup.map_subgroupOf_eq_of_le hRL] at h
-  · refine le_of_subgroupOf_le_left hAL ?_
-    rw [Subgroup.subgroupOf_normalizer_eq (hmapD.trans hDL), subgroupOf_map_subtype_self]
+  · refine le_of_subgroupOf_le_subgroupOf_of_le hAL ?_
+    rw [Subgroup.subgroupOf_normalizer_eq (hmapD.trans hDL), map_subtype_subgroupOf_eq]
     exact hAS
 
 theorem exists_mem_inf_centralizer_conj_inv_smul_eq_of_le_normalizer [Finite G]

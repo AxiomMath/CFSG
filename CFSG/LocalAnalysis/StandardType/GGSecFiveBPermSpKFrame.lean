@@ -15,7 +15,18 @@ import CFSG.ClassicalInvolution.RouteD.TypeAChain
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
-import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -73,11 +84,6 @@ private theorem mat_inv_diagSp (t : Fin N → Fˣ) :
     Symplectic.SpExtras.mat N F ((diagSp t)⁻¹) = Matrix.diagonal fun x => (diagVal t x)⁻¹ := by
   rw [diagSp_inv, mat_diagSp]
   exact congrArg Matrix.diagonal (funext fun x => diagVal_inv t x)
-
-private theorem diagonal_mul_mul_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (d d' : ι → F) (M : Matrix ι ι F) (r t : ι) :
-    (Matrix.diagonal d * M * Matrix.diagonal d') r t = d r * M r t * d' t := by
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
 
 private theorem mat_conj_diagSp (t : Fin N → Fˣ) (x : StatedSp N F) (r s : Fin N ⊕ Fin N) :
     Symplectic.SpExtras.mat N F (diagSp t * x * (diagSp t)⁻¹) r s =
@@ -636,7 +642,7 @@ private theorem hgen_short (hp2 : p ≠ 2)
     have h4 : (2 : ZMod p) * kk = Multiplicative.toAdd (eta ⟨e, he⟩ (π i.succ)) -
         Multiplicative.toAdd (eta ⟨e, he⟩ (π j.succ)) := by
       rw [mul_comm]
-      exact div_mul_cancel₀ _ (ggSecFiveBTwo_ne_zero_zmod hp2)
+      exact div_mul_cancel₀ _ (two_ne_zero_of_ne_two hp2)
     have key : (eta ⟨e, he⟩ * ((eta ⟨t, htB⟩) ^ kk.val)⁻¹) (π i.succ) =
         (eta ⟨e, he⟩ * ((eta ⟨t, htB⟩) ^ kk.val)⁻¹) (π j.succ) := by
       rw [Pi.mul_apply, Pi.inv_apply, Pi.pow_apply, Pi.mul_apply, Pi.inv_apply, Pi.pow_apply,

@@ -187,7 +187,7 @@ theorem exists_w_central_sylow
     Subgroup.map_top_of_surjective q hqsurj
   have hS0syl : CFSG.ABGLocalTools.IsSylowOf 3 S0 ⊤ := by
     simpa [S0, hqtop] using
-      CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_isSylowOf_map hSyl' q
+      RankThreeUC.S15.kSecLift_isSylowOf_map hSyl' q
   let S : Sylow 3 (J0 J) := hS0syl.isPGroup.toSylow (by
     have h := (CFSG.ABGLocalTools.isSylowOf_iff.mp hS0syl).2.2
     simpa using h)
@@ -208,7 +208,7 @@ theorem exists_w_central_sylow
       rw [thetaQuotMulAut_mk]
       have hconj : J.normalizerMonoidHom ⟨z, hzN⟩ t = t := by
         apply Subtype.ext
-        rw [normalizerMonoidHom_apply_coe]
+        rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
         exact hzconj_t
       rw [hconj]
     have hconj_eq : wtilde * qθ t * wtilde⁻¹ = qθ t := by

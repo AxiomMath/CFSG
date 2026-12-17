@@ -5,6 +5,8 @@ public import CFSG.CGT.Foote82.T66.CitedBB
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
 
 public section
 
@@ -93,29 +95,16 @@ theorem dimComm_eq (g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) :
         Module.End (ZMod 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2)) - 1) := by
     refine LinearMap.ext fun x => ?_
     rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-      one_apply_eq_self, LinearEquiv.coe_coe,
+      one_apply_eq_self, LinearEquiv.coe_toLinearMap,
       CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply]
   show Module.finrank (ZMod 2) ↥(LinearMap.range (Matrix.mulVecLin
     ((g : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) - 1))) = _
   rw [e]
 
-private theorem coe_quadMinus₆ :
-    ⇑(CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1) =
-      CFSG.Open.StatedQuadMinus (2 + 1) (ZMod 2) 1 1 :=
-  CFSG.LieType.Universal.Spin.coe_quadMinus (2 + 1) (ZMod 2) 1 1
-
 private theorem nondeg₆ : (QuadraticMap.polarBilin
     (CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1)).Nondegenerate :=
   CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite (2 + 1) (ZMod 2)
-    CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
-
-theorem mem_orthogonalMinus_iff {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)} :
-    g ∈ orthogonalMinus 2 (ZMod 2) 1 1 ↔
-      CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2) g ∈
-        TauCeti.QuadraticMap.orthogonalGroup
-          (CFSG.LieType.Universal.Spin.quadMinus (2 + 1) (ZMod 2) (1 : ZMod 2) 1) := by
-  have := CFSG.ClassicalGroups.Orthogonal.closure_isometries_eq_comap coe_quadMinus₆
-  exact SetLike.ext_iff.1 this g
+    omHirrZ
 
 theorem mem_omegaMinusTwo_iff {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
     (hg : g ∈ orthogonalMinus 2 (ZMod 2) 1 1) :
@@ -132,14 +121,14 @@ theorem mem_omegaMinusTwo_iff {g : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
     rw [CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.omegaMinusTwo_eq_statedOmega,
       CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap coe_quadMinus₆]
   rw [hΩ, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom,
-    mem_commutator_iff_even nondeg₆ h6 (mem_orthogonalMinus_iff.1 hg), dimComm_eq]
+    mem_commutator_iff_even nondeg₆ h6 (CaseII.mem_O_iff.1 hg), dimComm_eq]
 
 theorem mem_omega_or_mul_mem {g t : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
     (hg : g ∈ orthogonalMinus 2 (ZMod 2) 1 1) (ht : t ∈ orthogonalMinus 2 (ZMod 2) 1 1)
     (ht1 : dimComm t = 1) : g ∈ omegaMinusTwo 2 ∨ g * t ∈ omegaMinusTwo 2 := by
   rw [mem_omegaMinusTwo_iff hg,
     mem_omegaMinusTwo_iff ((orthogonalMinus 2 (ZMod 2) 1 1).mul_mem hg ht)]
-  have hadd := dickson_mul nondeg₆ (mem_orthogonalMinus_iff.1 hg) (mem_orthogonalMinus_iff.1 ht)
+  have hadd := dickson_mul nondeg₆ (CaseII.mem_O_iff.1 hg) (CaseII.mem_O_iff.1 ht)
   rw [← map_mul (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) g t,
     ← dimComm_eq, ← dimComm_eq, ← dimComm_eq, ht1] at hadd
   rcases Nat.even_or_odd (dimComm g) with he | ho
@@ -149,24 +138,6 @@ theorem mem_omega_or_mul_mem {g t : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
     rw [← ZMod.natCast_eq_one_iff_odd] at ho
     rw [ho]
     decide
-
-theorem isQuasisimple_omegaMinusTwo_two : CFSG.Open.IsQuasisimple ↥(omegaMinusTwo 2) := by
-  obtain ⟨hs, hc, hna⟩ :=
-    CFSG.ComponentClassification.RankTwoClassical.isSimpleGroup_statedOmega_quadMinus_small
-      (K := ZMod 2) (n := 2 + 1) (Or.inr rfl)
-      CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
-  have hs' : IsSimpleGroup ↥(omegaMinusTwo 2) := hs
-  have hc' : commutator ↥(omegaMinusTwo 2) = ⊤ := hc
-  have hna' : ¬ ∀ x y : ↥(omegaMinusTwo 2), x * y = y * x := hna
-  refine ⟨hc', ?_⟩
-  have hZ : Subgroup.center ↥(omegaMinusTwo 2) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥(omegaMinusTwo 2)) with
-      h0 | h0
-    · exact h0
-    · exact absurd (fun x y => Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top y) x) hna'
-  have e : ↥(omegaMinusTwo 2) ⧸ Subgroup.center ↥(omegaMinusTwo 2) ≃* ↥(omegaMinusTwo 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact e.isSimpleGroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 

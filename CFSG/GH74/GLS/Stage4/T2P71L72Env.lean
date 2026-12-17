@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P71Defs
 public import CFSG.GH74.GLS.Stage4.T2P71L72NS
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -154,7 +157,7 @@ theorem exists_order_three (h : P71Env Gs n N u) (P : Subgroup G)
   have hxC : x ∈ centralizer ({N.z} : Set G) := hPC hxP
   have hFz : ∀ f ∈ N.F, f * N.z = N.z * f := fun f hf => hctx.FS f hf _ hLoc.z_mem_S
   have hFn := t2P53_F_normC₁ hctx.ctx hFz
-  obtain ⟨c, hc, f, hf, hxcf⟩ := t2P53_split hFn (hF5.C_le hxC)
+  obtain ⟨c, hc, f, hf, hxcf⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn (hF5.C_le hxC)
   obtain ⟨k, hk⟩ := hP3 ⟨x, hxP⟩
   have hk' : x ^ (3 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   have hxodd : Odd (orderOf x) :=

@@ -70,7 +70,7 @@ theorem autIn_map_equiv (f : G →* H) (hf : Function.Injective f) (K X : Subgro
       rfl
     rw [key]
     simp only [eX, Subgroup.coe_equivMapOfInjective_apply]
-    simp only [Sec4.normalizerMonoidHom_apply_coe, map_mul, map_inv]
+    simp only [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, map_mul, map_inv]
   have hset : (Sec4.autIn K X).map c.toMonoidHom = Sec4.autIn (K.map f) (X.map f) := by
     ext σ'
     constructor

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthChain
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -40,7 +41,7 @@ variable {G : Type*} [Group G]
 theorem exists_cubes_of_mulEquiv {A : Subgroup G} (eA : SL(2, ZMod 3) ≃* A) {a : G} (ha : a ∈ A) :
     ∃ u₁ ∈ A, ∃ u₂ ∈ A, ∃ u₃ ∈ A, u₁ ^ 3 = 1 ∧ u₂ ^ 3 = 1 ∧ u₃ ^ 3 = 1 ∧ a = u₁ * u₂ * u₃ := by
   obtain ⟨g, hg⟩ := eA.surjective ⟨a, ha⟩
-  obtain ⟨x, y, z, hx, hy, hz, rfl⟩ := sl2Three_exists_cubes g
+  obtain ⟨x, y, z, hx, hy, hz, rfl⟩ := sl3_three_factors g
   have hcube : ∀ w : SL(2, ZMod 3), w ^ 3 = 1 → ((eA w : A) : G) ^ 3 = 1 := fun w hw => by
     rw [← Subgroup.coe_pow, ← map_pow, hw, map_one]
     rfl

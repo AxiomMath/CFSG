@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGA11NbrDefs
 public import CFSG.Walter.Bender1970.S1.Burnside
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -42,16 +44,6 @@ private lemma a11br_fpow_mul {G : Type} [Group G] (f : Fin 4 → G)
   have h := congrArg (fun x : C => (x : G)) key
   rw [Subgroup.coe_mul, hcoe, hcoe, hcoe] at h
   simpa only [fPow] using h
-
-private lemma a11br_fpow_zero {G : Type} [Group G] (f : Fin 4 → G) :
-    fPow f 0 = 1 := by
-  simp [fPow]
-
-private lemma a11br_fpow_single {G : Type} [Group G] (f : Fin 4 → G) (i : Fin 4) :
-    fPow f (Pi.single i 1) = f i := by
-  have hval0 : (0 : ZMod 7).val = 0 := by decide
-  have hval1 : (1 : ZMod 7).val = 1 := by decide
-  fin_cases i <;> simp [fPow, hval0, hval1]
 
 private lemma a11br_fpow_zpow {G : Type} [Group G] (f : Fin 4 → G)
     (hcomm : ∀ i j, f i * f j = f j * f i) (hp : ∀ i, f i ^ 7 = 1)
@@ -149,41 +141,6 @@ private lemma a11br_fpow_injective {G : Type} [Group G] [Finite G] (f : Fin 4 �
     exact h
   simpa using congrArg Multiplicative.toAdd (hbij.1 hφ)
 
-private lemma a11br_fPow_vec_one {G : Type} [Group G] (f : Fin 4 → G) :
-    fPow f ![1, 1, 1, 1] = f 0 * f 1 * f 2 * f 3 := by
-  have hval1 : (1 : ZMod 7).val = 1 := by decide
-  simp [fPow, hval1]
-
-private lemma a11br_fPow_vec_c {G : Type} [Group G] (f : Fin 4 → G) (c : ZMod 7) :
-    fPow f ![1, 1, 1, c] = ell f c := by
-  have hval1 : (1 : ZMod 7).val = 1 := by decide
-  simp [fPow, ell, hval1]
-
-private lemma a11br_mem_sup_of_commute {G : Type} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  let M : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, h * k = x}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by rw [mul_one]⟩
-      mul_mem' := by
-        rintro x y ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        calc h₁ * h₂ * (k₁ * k₂) = h₁ * (h₂ * k₁) * k₂ := by group
-          _ = h₁ * (k₁ * h₂) * k₂ := by rw [hcomm h₂ hh₂ k₁ hk₁]
-          _ = h₁ * k₁ * (h₂ * k₂) := by group
-      inv_mem' := by
-        rintro x ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [_root_.mul_inv_rev]
-        exact hcomm h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk) }
-  constructor
-  · intro hx
-    have hHM : H ≤ M := fun h hh => ⟨h, hh, 1, K.one_mem, by rw [mul_one]⟩
-    have hKM : K ≤ M := fun k hk => ⟨1, H.one_mem, k, hk, by rw [one_mul]⟩
-    exact sup_le hHM hKM hx
-  · rintro ⟨h, hh, k, hk, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hk)
-
 theorem a11NbrBadReflInput_holds
     : A11NbrBadReflInput := by
   intro hAM hLR hBF hRF hSS hMp hLB hRig G _ _ B Bs x L D J y K φ₃ f n Φ ρ hctx
@@ -212,7 +169,7 @@ theorem a11NbrBadReflInput_holds
   have decomp : ∀ ⦃h : G⦄, h ∈ Bs → ∃ j : ℤ, ∃ e ∈ E, h = y' ^ j * e := by
     intro h hh
     have hmem : h ∈ Subgroup.zpowers y' ⊔ E := by rw [← hBssup]; exact hh
-    obtain ⟨a, ha, e, he, hae⟩ := (a11br_mem_sup_of_commute hcomm_sup).mp hmem
+    obtain ⟨a, ha, e, he, hae⟩ := (mem_sup_of_forall_commute hcomm_sup).mp hmem
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp ha
     exact ⟨j, e, he, by rw [← hae, ← hj]⟩
   have hxBs : x ∈ Bs := by
@@ -232,9 +189,9 @@ theorem a11NbrBadReflInput_holds
       rw [← hline]
       exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [hx_decomp, hz1, mul_one]⟩
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hx_zp
-    have hpowone : fPow f ![1, 1, 1, 1] = x := by rw [a11br_fPow_vec_one, ← hx_eq]
+    have hpowone : fPow f ![1, 1, 1, 1] = x := by rw [a11rf_fPow_one, ← hx_eq]
     have hm' : (fPow f ![1, 1, 1, c]) ^ m = fPow f ![1, 1, 1, 1] := by
-      rw [a11br_fPow_vec_c, hpowone]
+      rw [a11rf_fPow_ell, hpowone]
       exact hm
     have hmvec : m • ![1, 1, 1, c] = ![1, 1, 1, 1] := by
       apply hinj

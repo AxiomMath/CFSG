@@ -219,3 +219,35 @@ theorem rhoSigma_diagonal (v : WeylGroup Tag.E7) (A : SL(3, L))
 end Torus
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Lattice
+open CFSG.RankThree.PartOne.KE
+open scoped MatrixGroups Matrix
+set_option linter.unusedSectionVars false
+set_option maxRecDepth 100000
+
+public theorem e7_base_01 : sigmaRoot 1 0 1 = (Pi.single 0 1 : Fin Tag.E7.rank → ℤ) := by
+  rw [sigmaRoot_eq_smul, one_smul, chainRoot13_values.1]
+  rfl
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Lattice
+open CFSG.RankThree.PartOne.KE
+open scoped MatrixGroups Matrix
+set_option linter.unusedSectionVars false
+set_option maxRecDepth 100000
+
+public theorem e7_base_12 : sigmaRoot 1 1 2 = (Pi.single 2 1 : Fin Tag.E7.rank → ℤ) := by
+  rw [sigmaRoot_eq_smul, one_smul, chainRoot13_values.2.1]
+  rfl
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar

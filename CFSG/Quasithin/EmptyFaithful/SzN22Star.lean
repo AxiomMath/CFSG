@@ -33,7 +33,7 @@ theorem exists_C {Hs As Ts K : Subgroup (MulAut V)}
       exact (Subgroup.mem_normalizer_iff.mp (hN hg) b).mp hb
     · rw [Subgroup.mem_bot] at hb
       simp [hb]
-  · obtain ⟨t, ht, hnt⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+  · obtain ⟨t, ht, hnt⟩ := not_le_iff_exists_mem_notMem.mp hN
     have hK' : SzN19.cj t K ∈ cComp As := S153L.comp_conj_mem_cComp (hAnorm t (hTH ht)) hK
     have hne : K ≠ SzN19.cj t K := fun h => hnt (SzN19.mem_normalizer_of_cj_eq h.symm)
     obtain ⟨hinf, hc, hall⟩ := SzN19.b56_pair hcases hK hK' hne

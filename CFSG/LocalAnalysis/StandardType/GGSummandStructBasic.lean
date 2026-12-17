@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatRootCent
 public import Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,21 +16,6 @@ open scoped commutatorElement
 section PCoreAux
 
 variable {G : Type} [Group G]
-
-theorem pCoreOf_le' (p : ℕ) (H : Subgroup G) : pCoreOf p H ≤ H := by
-  intro x hx
-  obtain ⟨y, _, rfl⟩ := Subgroup.mem_map.mp hx
-  exact y.2
-
-theorem isPGroup_pCoreOf' (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) := by
-  rw [pCoreOf]
-  exact CFSG.pCore_isPGroup.map _
-
-theorem conj_mem_pCoreOf' (p : ℕ) {H : Subgroup G} {k o : G} (hk : k ∈ H)
-    (ho : o ∈ pCoreOf p H) : k * o * k⁻¹ ∈ pCoreOf p H := by
-  rw [pCoreOf] at ho ⊢
-  obtain ⟨o', ho', rfl⟩ := ho
-  exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
 
 theorem le_pCoreOf_of_normalized (p : ℕ) {Q H : Subgroup G} (hQH : Q ≤ H) (hQp : IsPGroup p Q)
     (hconj : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q) : Q ≤ pCoreOf p H := by
@@ -53,19 +39,19 @@ theorem le_pCoreOf_of_normalized (p : ℕ) {Q H : Subgroup G} (hQH : Q ≤ H) (h
 
 theorem pCoreOf_le_of_normal (p : ℕ) {A M : Subgroup G} (hle : A ≤ M)
     (hN : (A.subgroupOf M).Normal) : pCoreOf p A ≤ pCoreOf p M := by
-  refine le_pCoreOf_of_normalized p ((pCoreOf_le' p A).trans hle) (isPGroup_pCoreOf' p A) ?_
+  refine le_pCoreOf_of_normalized p ((LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p A).trans hle) (ASVolI.burnsideI25b_pCoreOf_isPGroup p A) ?_
   intro h hh q hq
-  have hnorm : h ∈ Subgroup.normalizer (A : Set G) := ggMem_normalizer_of_normal hle hN hh
+  have hnorm : h ∈ Subgroup.normalizer (A : Set G) := mem_normalizer_of_normal_subgroupOf hle hN hh
   have hQ : (pCoreOf p A).map (MulAut.conj h).toMonoidHom ≤ pCoreOf p A := by
-    refine le_pCoreOf_of_normalized p ?_ ((isPGroup_pCoreOf' p A).map _) ?_
+    refine le_pCoreOf_of_normalized p ?_ ((ASVolI.burnsideI25b_pCoreOf_isPGroup p A).map _) ?_
     · rintro _ ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hnorm y).mp (pCoreOf_le' p A hy)
+      exact (Subgroup.mem_normalizer_iff.mp hnorm y).mp (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p A hy)
     · rintro a ha _ ⟨y, hy, rfl⟩
       have hmem : h⁻¹ * a * h ∈ A := by
         have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (A : Set G)).inv_mem hnorm)
           a).mp ha
         simpa [mul_assoc] using this
-      refine ⟨(h⁻¹ * a * h) * y * (h⁻¹ * a * h)⁻¹, conj_mem_pCoreOf' p hmem hy, ?_⟩
+      refine ⟨(h⁻¹ * a * h) * y * (h⁻¹ * a * h)⁻¹, ASVolI.burnsideI25b_pCoreOf_conj_mem p hmem hy, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
   exact hQ ⟨q, hq, rfl⟩
@@ -75,37 +61,6 @@ theorem pCoreOf_le_of_isSubnormal (p : ℕ) {A Y : Subgroup G} (h : IsSubnormal 
   induction h with
   | refl => exact le_rfl
   | @step H M K hle hN hMK ih => exact (pCoreOf_le_of_normal p hle hN).trans ih
-
-theorem pCoreOf_map_conj (p : ℕ) (H : Subgroup G) (g : G) :
-    pCoreOf p (H.map (MulAut.conj g).toMonoidHom) =
-      (pCoreOf p H).map (MulAut.conj g).toMonoidHom := by
-  apply le_antisymm
-  ·
-    set P' := pCoreOf p (H.map (MulAut.conj g).toMonoidHom) with hP'
-    have hP'H : P' ≤ H.map (MulAut.conj g).toMonoidHom := pCoreOf_le' p _
-    have key : P'.map (MulAut.conj g⁻¹).toMonoidHom ≤ pCoreOf p H := by
-      refine le_pCoreOf_of_normalized p ?_ ((isPGroup_pCoreOf' p _).map _) ?_
-      · rintro _ ⟨y, hy, rfl⟩
-        obtain ⟨h, hh, hhy⟩ := hP'H hy
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hhy ⊢
-        have : g⁻¹ * y * g⁻¹⁻¹ = h := by rw [← hhy]; group
-        rw [this]; exact hh
-      · rintro h hh _ ⟨y, hy, rfl⟩
-        refine ⟨(g * h * g⁻¹) * y * (g * h * g⁻¹)⁻¹,
-          conj_mem_pCoreOf' p (H := H.map (MulAut.conj g).toMonoidHom)
-            ⟨h, hh, by simp [MulAut.conj_apply]⟩ hy, ?_⟩
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        group
-    intro x hx
-    refine ⟨g⁻¹ * x * g⁻¹⁻¹, key ⟨x, hx, by simp⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  · refine le_pCoreOf_of_normalized p (Subgroup.map_mono (pCoreOf_le' p H))
-      ((isPGroup_pCoreOf' p H).map _) ?_
-    rintro _ ⟨h, hh, rfl⟩ _ ⟨y, hy, rfl⟩
-    refine ⟨h * y * h⁻¹, conj_mem_pCoreOf' p hh hy, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 end PCoreAux
 
@@ -141,8 +96,8 @@ theorem pCoreOf_inf_le_of_isComponent [Finite X] {K V : Subgroup X} (hK : CFSG.I
   let 𝒪 : Set (Subgroup X) := Set.range A
   have hcK : ∀ v, CFSG.IsComponent (cK v) := fun v =>
     CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj (v : X)) hK
-  have hAV : ∀ v, A v ≤ V := fun v => (pCoreOf_le' p _).trans inf_le_right
-  have hAK : ∀ v, A v ≤ cK v := fun v => (pCoreOf_le' p _).trans inf_le_left
+  have hAV : ∀ v, A v ≤ V := fun v => (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p _).trans inf_le_right
+  have hAK : ∀ v, A v ≤ cK v := fun v => (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p _).trans inf_le_left
   have hcomm : ∀ v w, A v ≠ A w → A v ≤ Subgroup.centralizer (A w : Set X) := by
     intro v w hne
     have hne' : cK v ≠ cK w := fun h => hne (by simp only [A, h])
@@ -154,7 +109,7 @@ theorem pCoreOf_inf_le_of_isComponent [Finite X] {K V : Subgroup X} (hK : CFSG.I
   have hP : IsPGroup p (sSup 𝒪 : Subgroup X) := by
     refine isPGroup_sSup_of_commute 𝒪 (Set.finite_range _) ?_ ?_
     · rintro _ ⟨v, rfl⟩
-      exact isPGroup_pCoreOf' p _
+      exact ASVolI.burnsideI25b_pCoreOf_isPGroup p _
     · rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩ hne
       exact hcomm v w hne
   have hle : (sSup 𝒪 : Subgroup X) ≤ V := by

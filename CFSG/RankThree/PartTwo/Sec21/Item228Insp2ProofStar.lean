@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228Insp2ProofMat
 public import CFSG.RankThree.PartTwo.Sec21.Item228Insp2ProofConj
 public import CFSG.RankThree.PartTwo.Sec21.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -38,7 +39,7 @@ theorem mul_comm_of_actSL_isDiag (ι : X ≃* Matrix.SpecialLinearGroup (Fin 3) 
   have hmem : (a : G) * x * (a : G)⁻¹ ∈ X :=
     (Subgroup.mem_normalizer_iff.mp a.2 x).mp x.2
   have h := coe_eq_conj_of_actSL ι hD (x := x) (y := ⟨_, hmem⟩) rfl
-  rw [mul_comm_of_isDiag hDd hx, Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+  rw [commute_of_isDiag hDd hx, Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
     Matrix.mul_one] at h
   have h' := congrArg Subtype.val (ι.injective (ext_of_coe h))
   change (a : G) * x * (a : G)⁻¹ = x at h'

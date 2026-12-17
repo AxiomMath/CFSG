@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCKOutPA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossTorus
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.OutP
 open CFSG.Open
 open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
   (diagGL permGL coe_diagGL coe_permGL det_diagGL det_permGL exists_elemAbelian_four_projDiag)
-
-theorem exists_orderOf_eq_of_dvd {L : Type} [Field L] [Finite L] {d : ℕ}
-    (hd : d ∣ Nat.card Lˣ) : ∃ ζ : Lˣ, orderOf ζ = d := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Lˣ)
-  obtain ⟨k, hk⟩ := hd
-  have hpos : 0 < Nat.card Lˣ := Nat.card_pos
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    omega
-  refine ⟨g ^ k, ?_⟩
-  rw [orderOf_pow_of_dvd hk0 (by rw [hg, hk]; exact dvd_mul_left k d), hg, hk,
-    Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hk0)]
 
 theorem diagGL_commute {L : Type} [Field L] (u w : Fin 5 → Lˣ) :
     Commute (diagGL 5 u : GL (Fin 5) L) (diagGL 5 w) := by
@@ -254,7 +243,7 @@ theorem kOutP_psl {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   obtain rfl : p = 5 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).1 hpn
   by_cases h25 : 25 ∣ ℓ ^ f - 1
   · exfalso
-    obtain ⟨ζ', hζ'⟩ := exists_orderOf_eq_of_dvd (L := F) (d := 25) (by rw [hFu]; exact h25)
+    obtain ⟨ζ', hζ'⟩ := u5t_exists_orderOf (K := F) (d := 25) (by rw [hFu]; exact h25)
     have := four_le_pRank_projFive hζ' (StatedSL 5 F) (fun u _ hprod => by
       rw [CFSG.Open.StatedAPI.mem_statedSL_iff, det_diagGL, ← Units.coe_prod, hprod,
         Units.val_one])
@@ -308,7 +297,7 @@ theorem kOutP_psl {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
     · intro s
       rw [← hA]
       exact conjAut_proj A s
-  exact (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).1 hcore
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).1 hcore
 
 section Unitary
 
@@ -388,7 +377,7 @@ theorem kOutP_psu {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   by_cases h25 : 25 ∣ ℓ ^ f + 1
   · exfalso
     obtain ⟨ζ', hζ'⟩ :=
-      exists_orderOf_eq_of_dvd (L := F) (d := 25) (dvd_card_units_of_dvd_add_one hFcard hq1 h25)
+      u5t_exists_orderOf (K := F) (d := 25) (dvd_card_units_of_dvd_add_one hFcard hq1 h25)
     have := four_le_pRank_projFive hζ' (StatedSU 5 (ℓ ^ f) F) (fun u hu hprod =>
       hdiag u (fun i => (orderOf_dvd_of_mem_zpowers (hu i)).trans (hζ' ▸ h25)) hprod)
     omega
@@ -412,7 +401,7 @@ theorem kOutP_psu {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
     by_contra hσ1
     have hσp : σ ^ 5 = 1 := by rw [hσdef, ← map_pow, hβp, map_one]
     have hσo : orderOf σ = 5 := orderOf_eq_prime hσp hσ1
-    exact hf5 (CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h
+    exact hf5 (RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h
       (by norm_num) hne' Nat.prime_five (by norm_num) β hβo σ hσdef.symm hσo).1
   have hD : β ∈ primeFormD h ((1 : GL (Fin 5) F) : Matrix (Fin 5) (Fin 5) F) := by
     rw [← ker_primeFormFieldFactor h hC1 (by norm_num) hne']
@@ -464,7 +453,7 @@ theorem kOutP_psu {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
     · intro s
       rw [← hA]
       exact primeFormConjHom_mk h _ A s
-  exact (CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ α).1 hcore
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).1 hcore
 
 end Unitary
 

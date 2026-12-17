@@ -32,10 +32,6 @@ noncomputable abbrev ev (g : ℕ) : PG :=
 theorem revE_succ (W n k : ℕ) : revE W n (k + 1) = revE W n k * ev (eIdx W n k) := by
   simp [revE, List.range_succ]
 
-theorem bval_snoc {G : Type*} [Group G] (gen : ℕ → G) (W k : ℕ) :
-    bval gen W (k + 1) = bval gen W k * letV gen (wLet W k) := by
-  simp [bval, List.range_succ]
-
 @[expose] noncomputable def preW (W n S k : ℕ) : PG :=
   if k ≤ n then revE W n k else revE W n n * bval tg (wWord S) (k - n)
 

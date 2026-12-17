@@ -4,12 +4,13 @@ public import CFSG.LargeExtraspecial.S8ThreeE
 public import CFSG.LargeExtraspecial.S8Dim4
 public import CFSG.LargeExtraspecial.S8DimB
 public import CFSG.LargeExtraspecial.S8Ten
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -32,7 +33,7 @@ theorem not_isTypeA_of_minus_two (hq : q.polarBilin.Nondegenerate)
   obtain ⟨u', hu'K, hu'0, hxu⟩ := exists_eichler_of_mem_pointRadical hq hp0 hp hpp₁ hx hx1
   obtain ⟨-, hpu', hp₁u'⟩ := mem_perp_sup_span_pair.mp hu'K
   have hqu' : q u' = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (q u') with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q u') with h | h
     · exact h
     · rw [hxu] at hxa
       exact absurd hxa (not_isTypeA_eichler hq hp0 hp hpu' h)
@@ -181,7 +182,7 @@ theorem conj_eq_of_conj_mem_Lbar_A5 (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     (hxM : x ∈ S.Mbar) (hxt : x * t * x⁻¹ ∈ S.Lbar g) : x * t * x⁻¹ = t := by
   have haQ := H.conj_mem
   obtain ⟨n, hnM, hnL, hn⟩ := S5.exists_mem_normalizer_conj H C hxM
-    (fun l hl => Lbar_comm S haQ ht hl) (fun l hl => Lbar_comm S haQ hxt hl)
+    (fun l hl => Setting.Lbar_comm S haQ ht hl) (fun l hl => Setting.Lbar_comm S haQ hxt hl)
   rw [hn]
   refine conj_eq_of_normalizer_Abar hNo D hnM hnL ?_
   rw [mem_normalizer_iff]

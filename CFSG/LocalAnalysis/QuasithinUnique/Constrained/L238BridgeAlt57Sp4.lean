@@ -118,3 +118,27 @@ theorem alt57_sp4 (K : Type) [Field K] [Finite K] (hK : ∃ n : ℕ, Nat.card K 
     exact noAlt57Image_of_simple (by omega) (by omega)
 
 end CFSG.QuasithinUnique.Bridge.Alt57Model
+
+end
+
+namespace CFSG.Quasithin.RonanF918
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped Pointwise commutatorElement
+
+public theorem not_isPerfect_statedSp_card_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
+    ¬ Group.IsPerfect ↥(StatedSp 2 F) := by
+  intro hP
+  have := Fintype.ofFinite F
+  have hF' : Fintype.card F = 2 := by rw [← Nat.card_eq_fintype_card]; exact hF
+  have e := CFSG.QuasithinUnique.Bridge.Alt57Model.spEquivPerm F hF'
+  have hPerm : Group.IsPerfect (Equiv.Perm (Fin 6)) :=
+    Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
+  have h1 : commutator (Equiv.Perm (Fin 6)) = ⊤ := hPerm.commutator_eq_top
+  have h2 := alternatingGroup.commutator_perm_le (α := Fin 6)
+  rw [h1] at h2
+  have h3 : Equiv.swap (0 : Fin 6) 1 ∈ alternatingGroup (Fin 6) := h2 (Subgroup.mem_top _)
+  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_swap (by decide)] at h3
+  exact absurd h3 (by decide)
+
+end CFSG.Quasithin.RonanF918

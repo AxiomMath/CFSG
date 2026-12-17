@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.H78.Sec4Toolkit
 public import CFSG.Holt.H78.Lemma27Real
+import CFSG.Mathlib.GroupTheory.Coset.Basic
 
 public section
 
@@ -23,22 +24,22 @@ theorem exists_mul_self_eq_one_forall_apply_ne (h : Even (Fintype.card Ψ)) :
   have h2 : σ ^ 2 = 1 := Perm.pow_prime_eq_one_iff.2 fun c hc => by
     rw [hσ] at hc
     exact Multiset.eq_of_mem_replicate hc
-  have hsupp : σ.support = Finset.univ := Finset.eq_univ_of_card _ (by
+  have hsupp : σ.supportFinset = Finset.univ := Finset.eq_univ_of_card _ (by
     rw [← Perm.sum_cycleType, hσ, Multiset.sum_replicate, smul_eq_mul]
     omega)
   refine ⟨σ, by rw [← sq, h2], fun x hx => ?_⟩
-  have hx' : x ∈ σ.support := hsupp ▸ Finset.mem_univ x
-  exact Perm.mem_support.mp hx' hx
+  have hx' : x ∈ σ.supportFinset := hsupp ▸ Finset.mem_univ x
+  exact Perm.mem_supportFinset_iff.mp hx' hx
 
 theorem odd_card_of_mul_self_eq_one_of_existsUnique {w : Perm Ψ} (hw : w * w = 1)
     (hw1 : ∃! x, w x = x) : Odd (Fintype.card Ψ) := by
   obtain ⟨x₀, hx₀, hu⟩ := hw1
-  have hsupp : w.support = Finset.univ.erase x₀ := by
+  have hsupp : w.supportFinset = Finset.univ.erase x₀ := by
     ext x
-    rw [Perm.mem_support, Finset.mem_erase, Ne]
+    rw [Perm.mem_supportFinset_iff, Finset.mem_erase, Ne]
     exact ⟨fun h => ⟨fun hx => h (hx ▸ hx₀), Finset.mem_univ x⟩,
       fun h hx => h.1 (hu x hx)⟩
-  have h2 := Perm.two_dvd_card_support (σ := w) (by rw [sq, hw])
+  have h2 := Perm.two_dvd_card_supportFinset (σ := w) (by rw [sq, hw])
   rw [hsupp, Finset.card_erase_of_mem (Finset.mem_univ x₀), Finset.card_univ] at h2
   have : 0 < Fintype.card Ψ := Fintype.card_pos_iff.mpr ⟨x₀⟩
   rw [Nat.odd_iff]
@@ -102,12 +103,6 @@ end Perm
 section TwoPoint
 
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
-private theorem smul_mem_of_mem_stabilizer {g : G} {s : Set Ω} (hg : g ∈ stabilizer G s)
-    {ω : Ω} (hω : ω ∈ s) : g • ω ∈ s := by
-  rw [← mem_stabilizer_iff.mp hg]
-  exact Set.smul_mem_smul_set hω
 
 namespace Sec4Setting
 

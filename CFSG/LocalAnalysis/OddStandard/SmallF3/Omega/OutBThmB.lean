@@ -22,6 +22,6 @@ theorem asc82Thm2LConj_of_lemma36 (h36 : Asc82Lemma36) : Asc82Thm2LConj := by
     hS'.component.le ?_ ?_ X (asc82XSub_le_twoRes L (g⁻¹ * t * g) ε X hX)
   · exact fun P hP hPle => aor_cyclic_conjugate hcyc g P hP (hPle.trans inf_le_right)
   · exact fun y hy hodd => aor_oddInner_conjugate hOdd g y
-      (mem_normalizer_of_conjugate_eq (hnorm y hy)) hodd
+      (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (hnorm y hy)) hodd
 
 end CFSG.OddStandard.SmallF3.Omega

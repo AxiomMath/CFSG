@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -119,7 +121,7 @@ theorem localCoreProduct_eq_bot_of_model_good_bound {M : Type*} [Group M] [Finit
     rw [hcardt]
     exact hbound Bt hPBt hBtR _ hιtP (by rw [← hι, orderOf_injective _ hinj, hordE t htE ht1])
   have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hEC : E ≤ centralizer ({t} : Set X) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (hEcomm x hx t htE)
   have hEU : E ≤ normalizer (inSubgroup (aschbacherSolvableCore p)

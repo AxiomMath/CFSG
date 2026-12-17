@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeSetup
 public import CFSG.ClassicalInvolution.RouteD.TypeCLayers
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -398,7 +400,7 @@ theorem typeC_not_mem_of_ne {m : ℕ} (hm : 2 ≤ m) (h5 : 5 ≤ p ^ f) (hΩ : I
     exact Subgroup.mem_centralizer_singleton_iff.mp
       (centralizingLayer_le_centralizer Ω {z} w'.2)
   have hrc : r ∈ Subgroup.center (StatedSp m (GaloisField p f)) := by
-    refine Models.SymplecticPairs.mem_center_of_forall_commutator_mem_center
+    refine comm_central_mem_center
       (Models.SymplecticPairs.isPerfect_statedSp_of_four_le (four_le_natCard_galoisField h5))
       fun s => d.ker_le ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hr]
@@ -420,7 +422,7 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective) in
 theorem eq_longInv_mul_of_mem_center_ne_one {F : Type} [Field F] {x : StatedSp 2 F}
     (hx : x ∈ Subgroup.center (StatedSp 2 F)) (hx1 : x ≠ 1) :
     x = longInv F 2 0 * longInv F 2 1 := by
-  obtain ⟨c, hc⟩ := Models.SymplecticPairs.exists_scalar_of_mem_center hx
+  obtain ⟨c, hc⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hx
   have hmat : mat 2 F x = Matrix.diagonal (fun _ => (c : F)) := by
     change ((x : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = _
     rw [hc, Matrix.GeneralLinearGroup.coe_scalar]

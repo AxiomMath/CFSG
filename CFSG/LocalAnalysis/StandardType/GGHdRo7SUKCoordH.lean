@@ -117,7 +117,7 @@ theorem hdRo7SUKCoordAux_jAction {G : Type} [Group G] [Finite G] {p : ℕ}
   have hBsN_J : Bs ≤ Subgroup.normalizer (J : Set G) := by
     rw [hJlayer]
     refine le_normalizer_of_map_conj_le (fun g hg => map_conj_largeEvenLayer_le ?_)
-    exact mem_normalizer_inf_centralizer (hBsN_L hg) (hBs_cent_D hg)
+    exact l94_normalizes_inf (hBsN_L hg) (hBs_cent_D hg)
   let g : ↥Bs →* MulAut ↥J :=
     (Subgroup.normalizerMonoidHom J).comp (Subgroup.inclusion hBsN_J)
   let f : ↥Bs →* MulAut (↥J ⧸ Subgroup.center ↥J) :=
@@ -226,7 +226,7 @@ theorem hdRo7SUKCoordAux_rankUpper_viaJ {G : Type} [Group G] [Finite G] {p : ℕ
         exact Subtype.ext (isMulCommutative_iff.mp hBsE.1 (a : ↥Bs) (b : ↥Bs))
       · intro a _
         exact Subtype.ext (hBsE.2 (a : ↥Bs) (a : ↥Bs).2)
-    have hmap := hdRo7SUKCoordAux_isElemAbelian_map f (E := ⊤) htop
+    have hmap := LocalAnalysis.GLTheoremA.I142.isElemAbelian_map_of f (A := ⊤) htop
     rw [← MonoidHom.range_eq_map f] at hmap
     rw [hp3] at hmap
     exact hmap

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnU6a
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 import all CFSG.Fischer.F4
+import CFSG.Monster.B.Classical.UnitarySixInvolutions
 
 public section
 
@@ -69,7 +70,7 @@ theorem pPrimeCore_CenD_of_K1 (h : CFSG.pPrimeCore 3 ↥(K1 hD) = ⊥) :
     apply Subtype.ext
     funext c
     show (g.1 c) ^ 3 = 1
-    exact F4unit_pow_three _
+    exact KU6Cent.units_cube _
 
 section Emb
 

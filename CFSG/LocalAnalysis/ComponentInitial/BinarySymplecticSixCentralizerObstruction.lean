@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCentralizerCoordinates
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixMaximalElementaryRadicals
+import CFSG.Mathlib.NumberTheory.ZetaValues
 
 public section
 
@@ -13,26 +14,6 @@ open Matrix Module Subgroup CFSG.Assembly.LowTwoRank SymplecticFlag SymplecticTo
 open LinearMap (BilinForm)
 open scoped commutatorElement
 
-theorem rank_fromBlocks_zero_zero {n : ℕ} (B : Matrix (Fin n) (Fin n) (ZMod 2)) :
-    (fromBlocks 0 B 0 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (ZMod 2)).rank = B.rank := by
-  have hinj : Function.Injective
-      fun u : Fin n → ZMod 2 => (Sum.elim u 0 : Fin n ⊕ Fin n → ZMod 2) :=
-    fun u u' h => funext fun i => congrFun h (Sum.inl i)
-  have h : Finset.univ.image (fromBlocks 0 B 0 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n)
-      (ZMod 2)).mulVec = (Finset.univ.image B.mulVec).map ⟨_, hinj⟩ := by
-    ext w
-    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_map,
-      Function.Embedding.coeFn_mk, exists_exists_eq_and, fromBlocks_mulVec, zero_mulVec,
-      zero_add, add_zero]
-    constructor
-    · rintro ⟨v, rfl⟩
-      exact ⟨v ∘ Sum.inr, rfl⟩
-    · rintro ⟨v, rfl⟩
-      exact ⟨Sum.elim 0 v, by simp⟩
-  apply Nat.pow_right_injective (le_refl 2)
-  simp only
-  rw [← card_image_mulVec, ← card_image_mulVec, h, Finset.card_map]
-
 variable {V : Type u} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V}
 
 theorem finrank_range_sub_one_eq_rank {e : Basis (Fin 3 ⊕ Fin 3) (ZMod 2) V}
@@ -41,7 +22,7 @@ theorem finrank_range_sub_one_eq_rank {e : Basis (Fin 3 ⊕ Fin 3) (ZMod 2) V}
     finrank (ZMod 2) (LinearMap.range (g - 1)) = B.rank := by
   rw [← Matrix.toLin_toMatrix e e (g - 1), ← Matrix.rank_eq_finrank_range_toLin, map_sub,
     LinearMap.toMatrix_one, hg]
-  convert rank_fromBlocks_zero_zero B using 2
+  convert UniquenessCase.PartTwo.rank_fromBlocks_zero_block_zero B using 2
   ext (i | i) (j | j) <;> simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
     fromBlocks_apply₂₂, Matrix.sub_apply, Matrix.one_apply, Matrix.zero_apply] <;>
     split_ifs <;> first | exact sub_self _ | exact sub_zero _ | simp_all

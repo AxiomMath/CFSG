@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.NodeTwo
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.DigitConds
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.SmallCheck
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -22,10 +26,6 @@ section NodeBound
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
   {s : N6}
-
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  exact ⟨2 ^ m - 1, by rw [pow_succ]; have := Nat.one_le_two_pow (n := m); omega⟩
 
 theorem hv0_of_notMem {J : Finset N6} (T : NodeTab s) (hs : s ∉ J) :
     ∀ j, reflect Tag.E6 j T.v0F ≠ T.v0F → j ∉ J := by
@@ -55,7 +55,7 @@ theorem node_dim_big [Module.Finite k V] (T : NodeTab s) {n : ℕ} (hn : 1 ≤ n
     have := Finset.card_le_card hsub
     simp at this
     omega
-  have hMod : Odd (2 ^ n - 1) := odd_two_pow_sub_one hn
+  have hMod : Odd (2 ^ n - 1) := odd_two_pow_sub_one' hn
   have haM' : a ≤ 2 ^ n - 1 := sum_two_pow_le J' hJ'
   have ha0 : 0 < a := lt_of_le_of_lt (Nat.zero_le _) (pair_le_sum h2 hb)
   by_cases haM : a = 2 ^ n - 1
@@ -161,13 +161,13 @@ theorem node_copies [Module.Finite k V] (T : NodeTab s)
     T.B * Module.finrank k (orbitSpan (ρ.comp (rankOne6 K s)) y) ≤ Module.finrank k V := by
   let u' : Fin T.B → WeylGroup Tag.E6 := fun j => (coxeterSystem Tag.E6).wordProd (T.uW j)
   have hu : ∀ j, u' j • (Pi.single s 1 : N6 → ℤ) = Pi.single s 1 := by
-    intro j; rw [wordProd_smul_foldr, T.fam_hU2 j]
+    intro j; rw [CurtisExc.wordProd_smul', T.fam_hU2 j]
   have hli : LinearIndependent k (fun j => ρ (canonMin K (u' j)) y) := by
     refine linearIndependent_translates_support hρ ht (hv0_of_notMem T hs) u' ?_
     intro j j' hjj h
     apply T.fam_hdist j j' hjj
     have := h
-    simp only [u', wordProd_smul_foldr] at this
+    simp only [u', CurtisExc.wordProd_smul'] at this
     exact this
   exact copies_finrank_orbit hρ ht u' hu hli
 
@@ -191,7 +191,7 @@ theorem node_dim_two [Module.Finite k V] (T : NodeTab s)
   set a : ℕ := ∑ i ∈ J', 2 ^ i with ha
   obtain ⟨b, hb⟩ := hne
   have hn3 : 3 ≤ n := by omega
-  have hMo : Odd (2 ^ n - 1) := odd_two_pow_sub_one hn
+  have hMo : Odd (2 ^ n - 1) := odd_two_pow_sub_one' hn
   have haM' : a ≤ 2 ^ n - 1 := sum_two_pow_le J' hJ'
   have ha0 : 0 < a := lt_of_lt_of_le (Nat.two_pow_pos _)
     (Finset.single_le_sum (fun _ _ => Nat.zero_le _) hb)

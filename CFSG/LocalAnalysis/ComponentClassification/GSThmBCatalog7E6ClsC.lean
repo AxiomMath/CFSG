@@ -47,7 +47,7 @@ theorem exists_Y [Finite K] (hodd : Odd (Nat.card K)) {q : ℕ}
     (hμ : (mat A)ᵀ * formJ 2 K * mat A = d • formJ 2 K) :
     ∃ Y : StatedSp 2 K, c.tau = conjAut 2 K (spG Y) ∧ smat Y * smat Y = -1 ∧
       smat Y * mat A = -(mat A * smat Y) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨x, hx⟩ := c.g_inn
   obtain ⟨G₀, rfl⟩ := proj_surjective x
   set G := spG G₀ with hG
@@ -166,7 +166,7 @@ theorem exists_Z [Finite K] (hodd : Odd (Nat.card K)) {q : ℕ}
     (hperf : Group.IsPerfect (fixOf (conjSp 2 K A))) :
     ∃ Z : StatedSp 2 K, Z ∈ fixOf (conjSp 2 K A) ∧ c.z = conjAut 2 K (spG Z) ∧
       smat Z * smat Z = -1 := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hc : ∀ z : StatedProj (StatedSp 2 K), z ∈ center _ → z = 1 :=
     fun z hz => center_P_eq_one hodd hz
   have hzL : c.z ∈ Cat8.L0 (StatedProj (StatedSp 2 K)) c.a := c.z_mem.2

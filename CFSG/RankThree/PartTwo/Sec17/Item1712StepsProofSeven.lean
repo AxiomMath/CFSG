@@ -38,7 +38,7 @@ theorem exists_fourGroupsMinus_le_of_le_commutator {A V W : Subgroup G} {a : G}
     (hWV : W ≤ ⁅V, Subgroup.zpowers a⁆) (hW : W ≠ ⊥) :
     ∃ U ∈ fourGroupsMinus A, U ≤ W ∧ U = ⁅U, Subgroup.zpowers a⁆ := by
   have ha3 : a ^ 3 = 1 := hA.1.2 a haA
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV
   have hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hV.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   have haV : a ∈ Subgroup.normalizer (V : Set G) := hAV haA

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerB1
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviAutBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
 import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -173,7 +174,7 @@ theorem commutator_spCompl12 [Finite K] (hK : 4 ≤ Nat.card K) :
     ⁅spCompl12 K n, spCompl12 K n⁆ = spCompl12 K n := by
   have : Group.IsPerfect (StatedSp (n + 1) K) :=
     CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp (n + 1) K
-      (Or.inl (exists_finset_card_four hK))
+      (Or.inl (exists_finset_four hK))
   rw [spCompl12, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
     Group.IsPerfect.commutator_eq_top]
 

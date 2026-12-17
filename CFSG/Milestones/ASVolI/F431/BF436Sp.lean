@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U4ParSp
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -175,10 +176,6 @@ noncomputable def burnsideF4m_zmod2Equiv (hF : Nat.card F = 2) : ZMod 2 ≃+* F 
 
 @[expose] def burnsideF4m_r2 : Matrix (Fin 2) (Fin 2) (ZMod 2) := !![0, 1; 1, 1]
 
-theorem burnsideF4m_gl2_pow_six :
-    ∀ τ : Matrix (Fin 2) (Fin 2) (ZMod 2), τ.det ≠ 0 → τ ^ 6 = 1 := by
-  decide
-
 theorem burnsideF4m_gl2_inv_prod :
     ∀ τ : Matrix (Fin 2) (Fin 2) (ZMod 2), τ * τ = 1 → τ ≠ 1 →
       (τ * (burnsideF4m_r2 * τ * (burnsideF4m_r2 * burnsideF4m_r2))) ^ 3 = 1 ∧
@@ -322,7 +319,7 @@ theorem burnsideF4m_sp_pCore_le_U1 (hF : Nat.card F = 2) :
       rw [Matrix.det_pow, h0, zero_pow (pow_ne_zero _ two_ne_zero), Matrix.det_one] at this
       exact zero_ne_one this
     have h1 : orderOf τ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hτk
-    have h2 : orderOf τ ∣ 6 := orderOf_dvd_of_pow_eq_one (burnsideF4m_gl2_pow_six τ hdet)
+    have h2 : orderOf τ ∣ 6 := orderOf_dvd_of_pow_eq_one (zmod2_pow_six τ hdet)
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
     have hj1 : j ≤ 1 := by
       by_contra hj2

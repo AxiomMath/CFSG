@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.NormalizerD
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.OmegaOneInvariant
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

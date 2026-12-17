@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -62,7 +63,7 @@ theorem not_mem_conjClass_of_centralizes [IsSimpleGroup G] {K : Subgroup G} {z :
   rintro ⟨g, hg⟩
   change conjSub g K = Y' at hg
   have hzK := isUniqueInvolution_of_tight ht.toTightBranch
-  have hNC := normalizer_eq_centralizer_of_tight ht.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq ht.toTightBranch
   have h1 : g * z * g⁻¹ = z := by
     have h2 := hzK.conj g
     rw [hg] at h2
@@ -116,7 +117,7 @@ theorem padicValNat_le_one_of_forall {H : Subgroup G} {z : G}
     · exact Or.inr h1
   have hle := natCard_subgroup_le_two_of_subset hsub
   have hcard : Nat.card P = 2 ^ (Nat.card H).factorization 2 := by
-    rw [hP, natCard_eq_of_isSylow2In (isSylow2In_map_sylow H P₀)]
+    rw [hP, AscL62.natCard_eq_pow_of_isSylow2In (isSylow2In_map_sylow H P₀)]
   rw [hcard] at hle
   rw [Nat.padicValNat_def, Nat.multiplicity_eq_factorization Nat.prime_two]
   by_contra hlt
@@ -130,7 +131,7 @@ theorem omega4_base [IsSimpleGroup G] {K : Subgroup G} {z : G} (ht : S19R.TightS
     (hKY' : ∀ y ∈ Y', ∀ k ∈ K, ⁅y, k⁆ ∈ oddCoreOf K) :
     padicValNat 2 (Nat.card ↥(K ⊓ Y')) ≤ 1 ∧ ⁅K, Y'⁆ ≤ oddCoreOf K ⊓ oddCoreOf Y' := by
   have hzK := isUniqueInvolution_of_tight ht.toTightBranch
-  have hNC := normalizer_eq_centralizer_of_tight ht.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq ht.toTightBranch
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_tight ht.toTightBranch
   have hΩ := hypOmegaMod_of_tightD ht
   refine ⟨padicValNat_le_one_of_forall (z := z) fun w hw hw2 => ?_, ?_⟩
@@ -147,7 +148,7 @@ theorem omega4_base [IsSimpleGroup G] {K : Subgroup G} {z : G} (ht : S19R.TightS
     have hle : oddCoreOf K ⊓ Y' ≤ oddCoreOf Y' := by
       refine le_oddCoreOf_of_odd inf_le_right (fun y hy => ?_) ?_
       · have hyN : y ∈ Subgroup.normalizer (K : Set G) := hNC ▸ hY'z hy
-        exact mem_normalizer_inf (mem_normalizer_oddCoreOf_of_mem_normalizer hyN)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCoreOf_of_mem_normalizer hyN)
           (Subgroup.le_normalizer hy)
       · have hodd := oddCoreOf_odd_natCard K
         exact hodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)

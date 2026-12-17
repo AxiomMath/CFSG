@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.F918C10
 public import CFSG.Quasithin.Background.F918C3
 public import CFSG.Quasithin.EmptyFaithful.F918C1
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,23 +16,6 @@ open scoped Pointwise commutatorElement
 section Center
 
 variable {G : Type} [Group G]
-
-theorem center_eq_bot_of_simple_perfect {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hperf : Group.IsPerfect Q) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have h1 : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊤ := by
-      have := hperf.commutator_eq_top
-      rwa [_root_.commutator_def] at this
-    have hc : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊥ := by
-      rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      exact Subgroup.mem_centralizer_iff.2 fun y _ =>
-        Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top x) y
-    rw [h1] at hc
-    obtain ⟨x, hx⟩ := exists_ne (1 : Q)
-    exact hx (Subgroup.mem_bot.1 (hc ▸ Subgroup.mem_top x))
 
 variable [Finite G]
 
@@ -143,7 +128,7 @@ theorem case1_aux (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H) (hHeq : 
     exact actH_mem_normalizer_autIH h y.2 (hKnorm y y.2)
   have hperf := commV_eq_top_of_generated hgen hMnorm hcomm
   have hσN := actH_mem_normalizer_autIH (I := I) h hsH hsK
-  have hinv := inv_sup hVinv (inv_map_of_normalizes hσN hVinv)
+  have hinv := s16h_e3_l3_sup_inv hVinv (inv_map_of_normalizes hσN hVinv)
   have hsup := eq_sup_of_sum hout.sum hinv hperf
   have hIs := map_actH_subM h.H_le_normalizer_V₁ hIHN hIH hV₁I (le_conjClosure I H) ⟨s, hsH⟩
   have hIsI : conjSub s I ≤ conjClosure I H := by
@@ -181,7 +166,7 @@ theorem case1_aux (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H) (hHeq : 
   refine eq_of_secImg_eq (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁) le_sup_right
     (hV₁I.trans le_sup_left) hXN hYN ?_
   show tildeOf V₁ (⁅conjClosure Vp H, K⁆ ⊔ V₁) = tildeOf V₁ (I ⊔ conjSub s I)
-  rw [tildeOf_sup' (hcU.trans hUN) Subgroup.le_normalizer, tildeOf_eq_bot_of_le le_rfl, sup_bot_eq,
+  rw [tildeOf_sup_eq (hcU.trans hUN) Subgroup.le_normalizer, tildeOf_eq_bot_of_le le_rfl, sup_bot_eq,
     ← h7, hIHeq]
 
 end Case1

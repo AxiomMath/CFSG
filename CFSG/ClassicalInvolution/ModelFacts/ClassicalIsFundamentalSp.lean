@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalStar
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSplit
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalReduce
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCModel
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -592,17 +594,14 @@ theorem open_isQuasisimple_statedSp (hq : 5 ≤ p ^ f) {a : ℕ} (ha : 1 ≤ a) 
   rcases Nat.lt_or_ge a 2 with h | h
   · obtain rfl : a = 1 := by omega
     have h4 : 4 ≤ Nat.card (GaloisField p f) := by rw [hcard]; omega
-    exact Components.quasisimple_of_equiv (longBlockEquivOne (K := GaloisField p f)).symm
+    exact Open.IsQuasisimple.of_mulEquiv (longBlockEquivOne (K := GaloisField p f)).symm
       (isQuasisimple_specialLinearGroup_two h4)
   · have hadm : StatedLieAdmissible .PSp a p f := ⟨Fact.out, by omega, h, fun h' => by
       have := congrArg Prod.snd h'
       simp only at this
       omega⟩
-    exact open_isQuasisimple
+    exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.LieType.Universal.Symplectic.isQuasisimple_of_admissible a (GaloisField p f) hadm hcard)
-
-theorem subsingleton_statedSp_zero {F : Type} [Field F] : Subsingleton (StatedSp 0 F) :=
-  ⟨fun _ _ => Subtype.ext (Units.ext (Subsingleton.elim _ _))⟩
 
 theorem stdInv_empty {F : Type} [Field F] {m : ℕ} : stdInv F (∅ : Finset (Fin m)) = 1 := by
   apply mat_injective
@@ -665,7 +664,7 @@ theorem isLongRootSp2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m
   obtain ⟨S, g, hg⟩ := exists_mul_eq_stdInv h2 hzz
   have hzg : z = g * stdInv F S * g⁻¹ := by rw [← hg]; group
   have hLC : ∀ x ∈ L, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hx)
   have hLsup : L ≤ longRootGroup z ⊔ complGroup z := fun x hx => by
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_commute h2 hzz (hLC x hx)
     exact Subgroup.mul_mem_sup ha hb
@@ -683,15 +682,15 @@ theorem isLongRootSp2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m
   obtain ⟨eAm⟩ := nonempty_mulEquiv_longRootGroup_sp h2 hzg
   obtain ⟨eAp⟩ := nonempty_mulEquiv_complGroup_sp h2 hzg
   have hAmq : CFSG.Open.IsQuasisimple ↥(longRootGroup z) :=
-    Components.quasisimple_of_equiv eAm.symm (open_isQuasisimple_statedSp hq hSa)
+    Open.IsQuasisimple.of_mulEquiv eAm.symm (open_isQuasisimple_statedSp hq hSa)
   have hBq : complGroup z = ⊥ ∨ CFSG.Open.IsQuasisimple ↥(complGroup z) := by
     by_cases hb : 1 ≤ (Sᶜ).card
-    · exact Or.inr (Components.quasisimple_of_equiv eAp.symm (open_isQuasisimple_statedSp hq hb))
+    · exact Or.inr (Open.IsQuasisimple.of_mulEquiv eAp.symm (open_isQuasisimple_statedSp hq hb))
     · left
       have hb0 : (Sᶜ).card = 0 := by omega
       have : Subsingleton (StatedSp (Sᶜ).card F) := by
         rw [hb0]
-        exact subsingleton_statedSp_zero
+        exact LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero
       have : Subsingleton (complGroup z) := eAp.surjective.subsingleton
       exact Subgroup.eq_bot_of_subsingleton _
   have hLeq : L = longRootGroup z :=
@@ -706,7 +705,7 @@ theorem isLongRootSp2_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m
       rw [← range_longBlock]
       exact longInv_mem_longRootSp2 k
     have hord : ∀ k, orderOf (g * longInv F m k * g⁻¹) = 2 := fun k => by
-      rw [orderOf_conj_eq]
+      rw [Monster.GMS.orderOf_conj_aux]
       exact (isClassicalSL2_longRootSp2 h2 k).orderOf_eq_two
     obtain ⟨e2⟩ := h.nonempty_equiv
     refine false_of_two_commuting_involutions hodd e2

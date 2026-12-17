@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.NatSecPre
 public import CFSG.GroupTheory.Commutator.JoinNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -80,7 +82,7 @@ private theorem relIndex_Z0_Q0_inf_Qm1 (B : X.U4qBase) :
       (Q_le_Gi_succ (X := X) 0).trans (Gi_le_normalizer_Q 1)
     refine (le_inf (inf_le_left.trans Subgroup.le_normalizer) (inf_le_left.trans hQ0NQ1)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
-  have hrel := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer
+  have hrel := relIndex_sup_of_le_normalizer_ctl
     (D := X.Q 0 ⊓ X.Q 1) (T := X.Q 0 ⊓ X.Q (-1)) hnorm
   have hsup : (X.Q 0 ⊓ X.Q (-1)) ⊔ (X.Q 0 ⊓ X.Q 1) = X.Q 0 := by
     rw [sup_comm]
@@ -173,7 +175,7 @@ theorem eq_or_eq_of_normalizer_K (B : X.U4qBase) {Y : Subgroup G} (hZY : X.Z 0 �
     have hnorm : Y ≤ Subgroup.normalizer (X.Q (-1) : Set G) :=
       (hY.trans inf_le_left).trans
         ((Q_le_Gi_pred (X := X) 0).trans (Gi_le_normalizer_Q (-1)))
-    have hrel := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer
+    have hrel := relIndex_sup_of_le_normalizer_ctl
       (D := X.Q (-1)) (T := Y) hnorm
     rw [hsup] at hrel
     have hinf : Y ⊓ X.Q (-1) = X.Z 0 := by
@@ -209,7 +211,7 @@ theorem eq_or_eq_of_normalizer_K' (B : X.U4qBase) {Y : Subgroup G} (hZY : X.Z 0 
     have hnorm : Y ≤ Subgroup.normalizer (X.Q 1 : Set G) :=
       (hY.trans inf_le_left).trans
         ((Q_le_Gi_succ (X := X) 0).trans (Gi_le_normalizer_Q 1))
-    have hrel := CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer
+    have hrel := relIndex_sup_of_le_normalizer_ctl
       (D := X.Q 1) (T := Y) hnorm
     rw [hsup] at hrel
     have hinf : Y ⊓ X.Q 1 = X.Z 0 := by
@@ -340,7 +342,7 @@ theorem comm_Q1_sup (B : X.U4qBase) : ⁅X.Q 0, X.Q 1⁆ ⊔ X.Z 0 = X.Q 0 ⊓ X
       (X.K_le_Gi 0).trans (Gi_le_normalizer_Q 0)
     have hkQ1 : X.K ≤ Subgroup.normalizer (X.Q 1 : Set G) :=
       (X.K_le_Gi 1).trans (Gi_le_normalizer_Q 1)
-    have hkNc := CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer X.K
+    have hkNc := normalizes_commutator_pair X.K
       (X.Q 0) (X.Q 1) hkQ0 hkQ1 hk
     have hkZ : k ∈ Subgroup.normalizer (X.Z 0 : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -374,7 +376,7 @@ theorem comm_Qm1_sup (B : X.U4qBase) :
       (X.K_le_Gi 0).trans (Gi_le_normalizer_Q 0)
     have hkQm1 : X.K ≤ Subgroup.normalizer (X.Q (-1) : Set G) :=
       (X.K_le_Gi (-1)).trans (Gi_le_normalizer_Q (-1))
-    have hkNc := CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer X.K
+    have hkNc := normalizes_commutator_pair X.K
       (X.Q 0) (X.Q (-1)) hkQ0 hkQm1 hk
     have hkZ : k ∈ Subgroup.normalizer (X.Z 0 : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -719,7 +721,7 @@ theorem n1_ne_n0 (B : X.U4qBase) : X.n 1 ≠ X.n 0 := by
   have hnat : NatQuot (X.L 0) (X.Q 0) (X.Z 0) (X.n 0) :=
     natQuot_of_two_pow_le (P := X.L 0) (L := X.L 0) (E := X.Q 0) (Z := X.Z 0) (T := X.S)
       hn0 hpre (X.Q_le_L 0) hT hC
-  have hE2 : IsPGroup 2 (X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+  have hE2 : IsPGroup 2 (X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have hZN : IsElemSec (⊥ : Subgroup G) (X.Z 0) := by
     refine ⟨bot_le, ?_, ?_⟩
     · rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]

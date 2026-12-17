@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.LocalVocabulary
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -53,10 +54,6 @@ theorem exists_hom_lift {V : Type*} [Group V] [Finite G] {p : ℕ} [Fact p.Prime
     have h := congrArg Subtype.val (ι.apply_symm_apply ⟨f v, hf' v⟩)
     exact h
 
-theorem mem_normalizer_of_conj_mem {A : Subgroup G} [Finite A] {n : G}
-    (h : ∀ a ∈ A, n * a * n⁻¹ ∈ A) : n ∈ Subgroup.normalizer (A : Set G) :=
-  Subgroup.mem_normalizer_fintype h
-
 theorem centralizer_image_eq_map_conj {V : Type*} (f f₀ : V → G) (g : G)
     (h : ∀ v, f v = g * f₀ v * g⁻¹) (S : Set V) :
     Subgroup.centralizer (f '' S) =
@@ -89,12 +86,6 @@ theorem centralizer_singleton_eq_map_conj {x y g : G} (h : x = g * y * g⁻¹) :
     {()}
   simpa [Set.image_singleton] using this
 
-theorem centralizer_singleton_inv_eq (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
-
 theorem centralizer_image_inv_eq {V : Type*} (f : V → G) (S : Set V) :
     Subgroup.centralizer ((fun v => (f v)⁻¹) '' S) = Subgroup.centralizer (f '' S) := by
   ext y
@@ -105,24 +96,10 @@ theorem centralizer_image_inv_eq {V : Type*} (f : V → G) (S : Set V) :
   · intro H x hx
     exact (Commute.inv_left_iff (a := f x) (b := y)).mpr (H hx)
 
-theorem eq_zpowers_of_card_eq_three {X : Subgroup G} (hX : Nat.card X = 3) {x : G} (hx : x ∈ X)
-    (hx1 : x ≠ 1) : X = Subgroup.zpowers x := by
-  have : Finite X := Nat.finite_of_card_ne_zero (by omega)
-  have hzp_le : Subgroup.zpowers x ≤ X := Subgroup.zpowers_le.mpr hx
-  have hdiv : orderOf x ∣ 3 := by
-    have hd := Subgroup.card_dvd_of_le hzp_le
-    rwa [Nat.card_zpowers, hX] at hd
-  have ho3 : orderOf x = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdiv with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hx1
-    · exact h
-  refine (Subgroup.eq_of_le_of_card_ge hzp_le ?_).symm
-  rw [Nat.card_zpowers, ho3, hX]
-
 theorem centralizer_eq_of_card_eq_three {X : Subgroup G} (hX : Nat.card X = 3) {x : G}
     (hx : x ∈ X) (hx1 : x ≠ 1) :
     Subgroup.centralizer (X : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  conv_lhs => rw [eq_zpowers_of_card_eq_three hX hx hx1, Subgroup.zpowers_eq_closure,
+  conv_lhs => rw [eq_zpowers_of_card_three hX hx hx1, Subgroup.zpowers_eq_closure,
     Subgroup.centralizer_closure]
 
 theorem pRank_map_conj [Finite G] {p : ℕ} (hp : 1 < p) (g : G) (H : Subgroup G) :

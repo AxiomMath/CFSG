@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx60
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafBal
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic22
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic23
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +28,7 @@ theorem balance85 (hII : II4_4_4_center) (h327 : IG_3_27) (hF : FStar_C)
   intro k hk
   have hM := hs.m4 hII
   have hstd := hs.fused.std
-  have hdd : d * d = 1 := mul_self_eq_one_of_orderOf_eq_two hd2
+  have hdd : d * d = 1 := mul_self_of_orderOf_eq_two hd2
   have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
   have hK₁int : IsIntrinsic z K₁ := intrinsic_of_comp hM hstd (Or.inl rfl)
   have hdn : d ∉ normalizer (K₁ : Set G) := by
@@ -70,7 +73,7 @@ theorem balance85 (hII : II4_4_4_center) (h327 : IG_3_27) (hF : FStar_C)
   have hkI : k * (d⁻¹ * k * d) ∈ IDiag d K₁ := hS₀.1 hkS₀
   have h1 := hPL (hlayer hkI)
   rw [mem_cmap] at h1
-  rw [mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   rw [hdinv] at h1
   have e : d⁻¹ = d := hdinv
   rw [e]
@@ -86,11 +89,11 @@ theorem exists_diag' (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S
   have hk₀ : δ * v₂ * δ⁻¹ ∈ Pof S K₁ := by
     refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hδS hv₂P.1) (inv_mem hδS), ?_⟩
     have : v₂ ∈ conjugate K₁ δ := by rw [hδK₁]; exact hv₂P.2
-    exact mem_conjugate_iff.1 this
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
   have hk₁ : δ * v₁ * δ⁻¹ ∈ Pof S K₂ := by
     refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem hδS hv₁P.1) (inv_mem hδS), ?_⟩
     have : v₁ ∈ conjugate K₂ δ := by rw [hδK₂]; exact hv₁P.2
-    exact mem_conjugate_iff.1 this
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 this
   have hcomm := hs.P_comm hII
   have hzz := hs.z_sq
   have hz1 := hs.z_ne
@@ -115,7 +118,7 @@ theorem exists_diag' (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S
   have huz : u ≠ z := fun e => hs.u_ne (by rw [e]; exact Subgroup.mem_zpowers z)
   refine ⟨δ * v₂ * δ⁻¹, hk₀, ?_⟩
   rw [hδk]
-  rcases (Basic.mem_zpowers_of_sq' hzz).1 hmem with h0 | h0
+  rcases (mem_zpowers_iff_of_mul_self hzz).1 hmem with h0 | h0
   · have hk : δ * v₂ * δ⁻¹ = v₁ := by
       calc δ * v₂ * δ⁻¹ = v₁ * (v₁⁻¹ * (δ * v₂ * δ⁻¹)) := by group
         _ = v₁ := by rw [h0, mul_one]

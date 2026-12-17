@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSpin
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabInvol
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusPosLift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,11 +22,11 @@ omit [CharP F 2] in
 theorem minusTorus_pow_eq_one (k : Fin (n - 1)) {g : spinGroup (quadMinus n F b c)}
     (hg : g ∈ minusTorus n hirr k) : g ^ (Nat.card F ^ 2 - 1) = 1 := by
   have h := SpinMinusClosed.pow_eq_one_of_mem_minusTorus hirr k hg
-  rwa [SpinMinusClosed.card_shortField] at h
+  rwa [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField] at h
 
 omit hirr in
 theorem odd_card_sq_sub_one : Odd (Nat.card F ^ 2 - 1) := by
-  obtain ⟨f, hf, hcard⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, hf, hcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   rw [hcard, ← pow_mul]
   have h1 : 1 ≤ 2 ^ (f * 2 - 1) := Nat.one_le_two_pow
   have h2 : (2 : ℕ) ^ (f * 2) = 2 * 2 ^ (f * 2 - 1) := by
@@ -42,7 +43,7 @@ theorem borelQuotient_spinMinus (hn : 4 ≤ n) {Y : Type} [Group Y]
       (Nat.card F ^ 2 - 1) :=
   borelQuotient_of_spin (range_spinMatrix_quadMinus hn hirr)
     (spinToStatedProj_quadMinus hn hirr).2.2.le
-    (ker_spinMatrix_quadMinus_eq_bot hirr CharTwo.two_eq_zero) e (sub_one_dvd_sq_sub_one _)
+    (ker_spinMatrix_quadMinus_eq_bot hirr CharTwo.two_eq_zero) e (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
     odd_card_sq_sub_one (minusDatum_isCTGroupDatum n hirr hn) (minusDatum_steinbergExtras n hirr)
     (fun _ hγ => isPGroup_minusRootGroup hirr hγ) (fun k _ hg => minusTorus_pow_eq_one hirr k hg)
 

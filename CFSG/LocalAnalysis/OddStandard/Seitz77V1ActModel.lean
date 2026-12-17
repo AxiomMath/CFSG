@@ -62,16 +62,10 @@ theorem tabRep_invTab {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (ht : TabRep 
   rw [h2] at h1
   exact h1
 
-theorem tabRep_of_comp_idTab {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (hs : t.size = n)
-    (h : TabRep (comp n t (idTab n)) g) : TabRep t g := by
-  refine ⟨hs, fun i => ?_⟩
-  have := h.2 i
-  rwa [TabRep.comp_getElem!, TabRep.idTab_getElem!] at this
-
 theorem enumOK_posOf {n : ℕ} {gens : Array Tab} {E : Enum} (h : enumOK n gens E = true) :
     ∀ i < E.tabs.size, posOf (indexOf E.tabs) E.tabs E.tabs[i]! = i := by
   unfold enumOK treeOK at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allBelow_eq_true] at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   intro i hi
   exact (h.2 i hi).1.1
 
@@ -90,7 +84,7 @@ theorem l34SylCheck_spec {ES : Array Tab} (hES : Enumerates S ES.toList)
   have hr3i : r₃⁻¹ = r₃ := inv_eq_of_mul_eq_one_right hr3r3
   have hgensS : ∀ j < pGens.size, ∃ a ∈ S, TabRep pGens[j]! a := by
     intro j hj
-    obtain ⟨k, hk, hkj⟩ := memTab_iff.1 ((allBelow_eq_true.1 c1) j hj)
+    obtain ⟨k, hk, hkj⟩ := memTab_iff.1 ((KS.BfsReplay.allBelow_iff.1 c1) j hj)
     obtain ⟨a, haS, har⟩ := hES.exists_elt hk
     exact ⟨a, haS, by rw [← hkj]; exact har⟩
   set A : Set (Equiv.Perm (Fin 42)) := {a | ∃ j < pGens.size, TabRep pGens[j]! a}
@@ -110,13 +104,13 @@ theorem l34SylCheck_spec {ES : Array Tab} (hES : Enumerates S ES.toList)
   have hr3P : ∀ x ∈ P, r₃ * x * r₃⁻¹ ∈ P := by
     intro x hx
     obtain ⟨k, hk, hxk⟩ := hP.exists_pos hx
-    obtain ⟨g, hgP, hg⟩ := hP.sound _ (mem_of_found ((allBelow_eq_true.1 c6) k hk))
+    obtain ⟨g, hgP, hg⟩ := hP.sound _ (mem_of_found ((KS.BfsReplay.allBelow_iff.1 c6) k hk))
     have hr : TabRep r₃T r₃⁻¹ := by rw [hr3i]; exact tabRep_r₃
     rw [(tabRep_r₃.conjTab hxk hr).perm_eq hg]
     exact hgP
   have hEFtab : ∀ k < EF.tabs.size, ∃ g ∈ P, TabRep EF.tabs[k]! g := by
     intro k hk
-    have h11 := (allBelow_eq_true.1 c11) k hk
+    have h11 := (KS.BfsReplay.allBelow_iff.1 c11) k hk
     simp only [Bool.and_eq_true] at h11
     exact hP.sound _ (mem_of_found h11.1.1)
   have hfsz : ∀ j < fGens.size, (fGens[j]!).size = 42 := by decide
@@ -130,7 +124,7 @@ theorem l34SylCheck_spec {ES : Array Tab} (hES : Enumerates S ES.toList)
     obtain ⟨k, hk, hkeq⟩ := exists_getElem!_of_mem hmem
     obtain ⟨g, -, hg⟩ := hEFtab k hk
     rw [hkeq] at hg
-    exact ⟨g, tabRep_of_comp_idTab (hfsz j hj) hg⟩
+    exact ⟨g, GH74.GLS.Stage2.Signalizer.Odd87.P85.tabRep_of_comp_idTab (hfsz j hj) hg⟩
   set A' : Set (Equiv.Perm (Fin 42)) := {a | ∃ j < fGens.size, TabRep fGens[j]! a}
   set F : Subgroup (Equiv.Perm (Fin 42)) := Subgroup.closure A'
   have hF : Enumerates F EF.tabs.toList :=
@@ -149,12 +143,12 @@ theorem l34SylCheck_spec {ES : Array Tab} (hES : Enumerates S ES.toList)
   have hFdata : ∀ f ∈ F, f * f = 1 ∧ ∀ g ∈ F, f * g = g * f := by
     intro f hf
     obtain ⟨k, hk, hfk⟩ := hF.exists_pos hf
-    have h11 := (allBelow_eq_true.1 c11) k hk
+    have h11 := (KS.BfsReplay.allBelow_iff.1 c11) k hk
     simp only [Bool.and_eq_true] at h11
     obtain ⟨⟨-, h2⟩, h3⟩ := h11
     refine ⟨((hfk.comp hfk).beq_iff TabRep.idTab).1 h2, fun g hg => ?_⟩
     obtain ⟨l, hl, hgl⟩ := hF.exists_pos hg
-    exact ((hfk.comp hgl).beq_iff (hgl.comp hfk)).1 ((allBelow_eq_true.1 h3) l hl)
+    exact ((hfk.comp hgl).beq_iff (hgl.comp hfk)).1 ((KS.BfsReplay.allBelow_iff.1 h3) l hl)
   exact ⟨P, F, hF, hPS, hcardP, hFP, hcardF, fun f hf g hg => (hFdata f hf).2 g hg,
     fun f hf => (hFdata f hf).1, hr3P⟩
 
@@ -178,7 +172,7 @@ theorem l34FCentCheck_spec {F : Subgroup (Equiv.Perm (Fin 42))}
     obtain ⟨g, hgF, hg⟩ := hF.sound t ht
     rw [hrep.perm_eq hg]
     exact hgF
-  · obtain ⟨a, ha, hnf⟩ := anyBelow_eq_true.1 c4
+  · obtain ⟨a, ha, hnf⟩ := KS.MaxD2.anyBelow_iff.1 c4
     obtain ⟨g, hgF, hg⟩ := hF.exists_elt ha
     refine ⟨g, hgF, fun hmem => ?_⟩
     have hr : TabRep r₃T r₃⁻¹ := by rw [hr3i]; exact tabRep_r₃
@@ -236,7 +230,7 @@ theorem actRep_imgTab (hF : Enumerates F EFt.toList)
   · obtain ⟨p, hp, hpt, hip⟩ := key i hi g hg
     rw [hip]
     exact ⟨hp, hpt⟩
-  · rw [passes, allBelow_eq_true]
+  · rw [passes, KS.BfsReplay.allBelow_iff]
     intro i hi
     obtain ⟨g, -, hg⟩ := hF.exists_elt hi
     obtain ⟨p, hp, hpt, hip⟩ := key i hi g hg
@@ -445,7 +439,7 @@ theorem l34V1ActCheck_spec {F : Subgroup (Equiv.Perm (Fin 42))}
       have := (actRep_eq_iff hF' hT (actRep_one hsz)).1 hTe f hf
       simp only [one_mul, inv_one, mul_one] at this
       exact hfne this
-    have h3 := (allBelow_eq_true.1 c3) k hk
+    have h3 := (KS.BfsReplay.allBelow_iff.1 c3) k hk
     rw [hkt] at h3
     simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h3
     rcases h3 with h3 | h3
@@ -467,7 +461,7 @@ theorem l34V1ActCheck_spec {F : Subgroup (Equiv.Perm (Fin 42))}
     obtain ⟨a, ha, hax⟩ := hinvs ⟨kx, hkx, hkxt⟩ (hsq aX hxx)
     obtain ⟨b, hb, hby⟩ := hinvs ⟨ky, hky, hkyt⟩ (hsq aY hyy)
     obtain ⟨c, hc, hcz⟩ := hinvs ⟨kz, hkz, hkzt⟩ (hsq aZ hzz)
-    have h4 := (allBelow_eq_true.1 ((allBelow_eq_true.1 ((allBelow_eq_true.1 c4) a ha)) b hb)) c hc
+    have h4 := (KS.BfsReplay.allBelow_iff.1 ((KS.BfsReplay.allBelow_iff.1 ((KS.BfsReplay.allBelow_iff.1 c4) a ha)) b hb)) c hc
     rw [hax, hby, hcz] at h4
     simp only [Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq, hid] at h4
     have e1 : X = idTab 16 ↔ ActEq F x 1 := actRep_eq_iff hF' aX (actRep_one hsz)

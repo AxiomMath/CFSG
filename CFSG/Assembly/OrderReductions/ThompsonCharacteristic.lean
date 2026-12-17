@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.OrderReductions.ThompsonNormality
 import CFSG.Foundations.MaxOrderThompsonImage
 import CFSG.GroupTheory.SylowNaturalCharacteristic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -37,7 +38,7 @@ theorem thompsonCenter_image_independent_of_normal {group : Type*} [Group group]
   have surjective : Function.Surjective (MulAut.conj conjugator).toMonoidHom := (MulAut.conj conjugator).surjective
   have sylow_eq : sylow.mapSurjective surjective = other := by
     apply Sylow.ext
-    rw [Sylow.coe_mapSurjective, ← CFSG.OrderReductions.FixedPairSylow.sylow_smul_subgroup_eq, conjugates]
+    rw [Sylow.coe_mapSurjective, ← sylow_smul_subgroup_eq, conjugates]
   have mapped := thompsonCenter_image_map_sylow prime (MulAut.conj conjugator) sylow
   rw [sylow_eq] at mapped
   have : ((thompsonCenter (sylow : Subgroup group)).map (sylow : Subgroup group).subtype).Normal := normal

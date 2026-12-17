@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux3
 import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
@@ -21,30 +20,6 @@ open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalanc
   CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-private lemma p9uUCor_val_mul_val_inv {n : ℕ} (B : GL (Fin n) K) :
-    (B : Matrix (Fin n) (Fin n) K) * ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-omit [Finite K] [CharP K 2] in
-private lemma p9uUCor_val_inv_mul_val {n : ℕ} (B : GL (Fin n) K) :
-    ((B⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-private theorem p9uUCor_unitary_mul {n : ℕ} {A B : GL (Fin n) K}
-    (hA : ggIsUnitaryMat (p := 2) (f := 1) A) (hB : ggIsUnitaryMat (p := 2) (f := 1) B) :
-    ggIsUnitaryMat (p := 2) (f := 1) (A * B) := by
-  unfold ggIsUnitaryMat at hA hB ⊢
-  rw [Units.val_mul, conjTr_mul]
-  calc conjTr (unitaryInvolution K 2 1) (B : Matrix (Fin n) (Fin n) K) *
-        conjTr (unitaryInvolution K 2 1) (A : Matrix (Fin n) (Fin n) K) *
-        ((A : Matrix (Fin n) (Fin n) K) * (B : Matrix (Fin n) (Fin n) K))
-      = conjTr (unitaryInvolution K 2 1) (B : Matrix (Fin n) (Fin n) K) *
-          (conjTr (unitaryInvolution K 2 1) (A : Matrix (Fin n) (Fin n) K) *
-            (A : Matrix (Fin n) (Fin n) K)) *
-          (B : Matrix (Fin n) (Fin n) K) := by noncomm_ring
-    _ = 1 := by rw [hA, Matrix.mul_one, hB]
 
 private theorem p9uUCor_unitary_inv {n : ℕ} {A : GL (Fin n) K}
     (hA : ggIsUnitaryMat (p := 2) (f := 1) A) :
@@ -61,14 +36,7 @@ private theorem p9uUCor_unitary_inv {n : ℕ} {A : GL (Fin n) K}
           ((A : Matrix (Fin n) (Fin n) K) *
             ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
         simp only [conjTr_mul, Matrix.mul_assoc]
-    _ = 1 := by rw [p9uUCor_val_mul_val_inv, conjTr_one, Matrix.one_mul]
-
-private theorem p9uUCor_unitary_pow {n : ℕ} {g : GL (Fin n) K}
-    (hg : ggIsUnitaryMat (p := 2) (f := 1) g) (m : ℕ) :
-    ggIsUnitaryMat (p := 2) (f := 1) (g ^ m) := by
-  induction m with
-  | zero => simp [ggIsUnitaryMat, conjTr_one]
-  | succ m ih => rw [pow_succ]; exact p9uUCor_unitary_mul ih hg
+    _ = 1 := by rw [ClassicalInvolution.Balance.StrongBalance.val_mul_val_inv', conjTr_one, Matrix.one_mul]
 
 omit [Finite K] [CharP K 2] in
 private lemma p9uUCor_coe_map {n : ℕ} (f : K ≃+* K) (g : GL (Fin n) K) :
@@ -91,13 +59,6 @@ private lemma p9uUCor_map_injective {n : ℕ} (τ : K ≃+* K) :
     have := congrArg (fun z : GL (Fin n) K => (z : Matrix (Fin n) (Fin n) K) i j) h
     simpa only [Matrix.GeneralLinearGroup.map_apply] using this
   exact (τ : K →+* K).injective hh
-
-omit [Finite K] [CharP K 2] in
-private lemma p9uUCor_det_conj {n : ℕ} (g m : GL (Fin n) K)
-    (hm : (m : Matrix (Fin n) (Fin n) K).det = 1) :
-    ((g * m * g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 := by
-  rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, hm, mul_one,
-    ← Matrix.det_mul, p9uUCor_val_mul_val_inv, Matrix.det_one]
 
 private noncomputable def p9uUCor_conjSu {n : ℕ} {g : GL (Fin n) K}
     (hg : ggIsUnitaryMat (p := 2) (f := 1) g) (u : Su K 2 1 n) : Su K 2 1 n :=
@@ -278,7 +239,7 @@ private lemma p9uUCor_scalar {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs X :
   have h1 : ((g : Matrix (Fin n) (Fin n) K) * Matrix.diagonal (fun l => τ (d l)) *
       ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) * (g : Matrix (Fin n) (Fin n) K) =
       (g : Matrix (Fin n) (Fin n) K) * Matrix.diagonal (fun l => τ (d l)) := by
-    rw [Matrix.mul_assoc, p9uUCor_val_inv_mul_val, Matrix.mul_one]
+    rw [Matrix.mul_assoc, RankThree.PartOne.KCUnitaryLog.coe_inv_mul, Matrix.mul_one]
   calc (g : Matrix (Fin n) (Fin n) K) * Matrix.diagonal (fun l => τ (d l))
       = ((g : Matrix (Fin n) (Fin n) K) * Matrix.diagonal (fun l => τ (d l)) *
           ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) *
@@ -366,7 +327,7 @@ theorem qtwoDL1_unitChart_fixTorus {G : Type} [Group G] [Finite G] {p : ℕ} {B 
     let z : GL (Fin n) K := g⁻¹ * (s : GL (Fin n) K)
     have hzmat : (z : Matrix (Fin n) (Fin n) K) = c • 1 := by
       show ((g⁻¹ * (s : GL (Fin n) K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = c • 1
-      rw [Units.val_mul, hsc, Matrix.mul_smul, p9uUCor_val_inv_mul_val]
+      rw [Units.val_mul, hsc, Matrix.mul_smul, RankThree.PartOne.KCUnitaryLog.coe_inv_mul]
     have hzcomm : ∀ w : Su K 2 1 n,
         z * (w : GL (Fin n) K) = (w : GL (Fin n) K) * z := by
       intro w

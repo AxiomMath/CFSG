@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGapFourRankSmall
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeI
 import CFSG.LocalAnalysis.WeakClosure81.FiveSixOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -97,7 +98,7 @@ theorem s15Small_sig_big (hAut : RAutRank153) (hAbs : RAbsIrr153) (hSimple : RSi
       intro r hr
       have hd := hdvd r hr
       rw [WeakClosure81.card_eq_of_isL3 hL3'] at hd
-      rcases s15_Three_prime_dvd_168 (D.sig_prime r hr).1 hd with h | h | h
+      rcases prime_dvd_168 (D.sig_prime r hr).1 hd with h | h | h
       · exact absurd h (hq2 r hr)
       · exact absurd h (hq3 r hr)
       · exact h
@@ -110,7 +111,7 @@ theorem s15Small_sig_big (hAut : RAutRank153) (hAbs : RAbsIrr153) (hSimple : RSi
       intro r hr
       have hd := hdvd r hr
       rw [s15_Three_card_alt_five hA5'] at hd
-      rcases s15_Three_prime_dvd_60 (D.sig_prime r hr).1 hd with h | h | h
+      rcases prime_dvd_sixty (D.sig_prime r hr).1 hd with h | h | h
       · exact absurd h (hq2 r hr)
       · exact absurd h (hq3 r hr)
       · exact h

@@ -85,10 +85,4 @@ private theorem U1_idx : ∀ k < 16, k ∈ 0 :: sqData.map (·.1) := by decide
 
 private theorem U2_idx : ∀ k < 16, 4 * k ∈ 0 :: sqData.map (·.1) := by decide
 
-theorem comm_of_mul_self {X : Type*} [Group X] {s t : X} (hs : s * s = 1) (ht : t * t = 1)
-    (hst : s * t * (s * t) = 1) : s * t = t * s := by
-  calc s * t = (s * t)⁻¹ := (inv_eq_of_mul_eq_one_right hst).symm
-    _ = t⁻¹ * s⁻¹ := mul_inv_rev s t
-    _ = t * s := by rw [inv_eq_of_mul_eq_one_right hs, inv_eq_of_mul_eq_one_right ht]
-
 end CFSG.ComponentClassification.GrSLit.L34Facts

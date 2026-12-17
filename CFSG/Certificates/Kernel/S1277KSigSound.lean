@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.S1277KSig
 public import CFSG.Certificates.Kernel.S1277KChainSound
 public import CFSG.Certificates.Kernel.S1277KLatSound
 public import CFSG.Quasithin.Vol2.Ch12Sec7GzSSig
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -103,9 +105,9 @@ theorem fix_span (hlen : b.length = d) (hblt : ∀ c ∈ b, c < 2 ^ d) {k : ℕ}
   rw [List.getElem_map]
   have hi : i < k := by rw [hkl] at h2; exact h2
   have hbi : (b.take k)[i] = b.getD i 0 := by
-    rw [List.getElem_take, getD_eq_get _ (by omega)]
+    rw [List.getElem_take, KC.Mtx.getD_of_lt _ (by omega)]
   have hlt : b.getD i 0 < 2 ^ d := by
-    rw [getD_eq_get _ (by omega)]
+    rw [KC.Mtx.getD_of_lt _ (by omega)]
     exact hblt _ (List.getElem_mem _)
   rw [hbi, ← val_eq hσ.1 ⟨_, hlt⟩, hσ.2 i hi hlt]
 
@@ -159,10 +161,10 @@ theorem card_level (hlen : b.length = d) (hblt : ∀ c ∈ b, c < 2 ^ d)
   rw [lvlChk, Bool.and_eq_true, eqL_iff] at hl
   obtain ⟨hck, hts⟩ := hl
   have hbk : b.getD k 0 < 2 ^ d := by
-    rw [getD_eq_get _ (by omega)]
+    rw [KC.Mtx.getD_of_lt _ (by omega)]
     exact hblt _ (List.getElem_mem _)
   have hbk' : b.getD k 0 = applyCols b (2 ^ k) := by
-    rw [applyCols_pow b k (by omega), getD_eq_get _ (by omega)]
+    rw [applyCols_pow b k (by omega), KC.Mtx.getD_of_lt _ (by omega)]
   have hkd : 2 ^ k < 2 ^ d := Nat.pow_lt_pow_right (by norm_num) hk
   set bk : Fin (2 ^ d) := ⟨b.getD k 0, hbk⟩ with hbkdef
   have hinj := injective_of_mask hm hblt
@@ -212,7 +214,7 @@ theorem card_level (hlen : b.length = d) (hblt : ∀ c ∈ b, c < 2 ^ d)
     obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hc
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
     have htc := (allL_iff.1 hts) j (List.mem_range.2 hj)
-    rw [getD_eq_get _ hj] at htc
+    rw [KC.Mtx.getD_of_lt _ hj] at htc
     obtain ⟨σ, hσ, hσt⟩ := perm_of_tChk htc
     refine ⟨σ, hσ, ?_⟩
     rw [Equiv.Perm.smul_def, hσt, apK_eq]

@@ -24,6 +24,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Outer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.InnerFusionMain
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsCase
 public import CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.Holds
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 

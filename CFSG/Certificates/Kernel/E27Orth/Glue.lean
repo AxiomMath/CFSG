@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.E27Orth.OrthSound
+import CFSG.Init.Prelude
 
 public section
 
@@ -88,11 +89,6 @@ theorem fixG_matOmK (x : ↥(StatedOmega Q)) :
     fixG (matOmK Q e) x = Nat.card {w : ι → ZMod 2 // ((x : GL ι (ZMod 2)) : Matrix ι ι (ZMod 2)) *ᵥ w = w} :=
   card_fix_reindex e _
 
-theorem lt_mul_of {N m j i : ℕ} (hj : j < m) (hi : i < N) : N * j + i < N * m :=
-  calc N * j + i < N * j + N := by omega
-    _ = N * (j + 1) := by ring
-    _ ≤ N * m := Nat.mul_le_mul_left _ hj
-
 variable {U : ℕ} (hQ : ∀ v, Q v = qf (pkMat n U) (v ∘ e.symm))
 include hQ
 
@@ -133,7 +129,7 @@ theorem tc_glue (hn : 0 < n) {m N c0 nF : ℕ} {G Y Yi E Tr Ss Lf F Fm Pw : ℕ 
   have htree' := CFSG.KS.allN_spec htree
   obtain ⟨X, hX, hinj⟩ := tab_tree (encF2 n) hρ hone hg hbase htree' (CFSG.KS.allN_spec hkey)
   have hsurj := tab_left (encF2 n) hρ hone hN hg hbase htree'
-    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (lt_mul_of hj hi)) hX
+    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (slj_idx hj hi)) hX
   refine ⟨gS m g, card_of_tab (fun i hi => (hX i hi).1) hinj hsurj, fun c hc h1 hcom => ?_,
     fun a ha b hb ha3 hb3 hab ha1 hbz => ?_⟩
   · rw [← fixG_matOmK Q e]
@@ -167,7 +163,7 @@ theorem kill_glue {m N k nR : ℕ} {G Y Yi E Tr Ss Lf W Rp Cm : ℕ → ℕ} (hN
   have hN0 : 0 < N := by rw [hN]; positivity
   obtain ⟨X, hX, hinj⟩ := tab_tree (encF2 n) hρ hone hg hbase htree' (CFSG.KS.allN_spec hkey)
   have hsurj := tab_left (encF2 n) hρ hone hN0 hg hbase htree'
-    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (lt_mul_of hj hi)) hX
+    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (slj_idx hj hi)) hX
   have hcard := card_of_tab (fun i hi => (hX i hi).1) hinj hsurj
   refine ⟨gS m g, hcard, fun s hs h3 => ?_⟩
   have h81 := kill_sound (encF2 n) hρ hone (baseI_spec hbase).1
@@ -203,11 +199,11 @@ theorem cover_glue {m mB N NB nW : ℕ}
   obtain ⟨X, hX, hinj⟩ := tab_tree (encF2 n) hρ hone (fun j hj => (hg j hj).1) hbase htree'
     (CFSG.KS.allN_spec hkey)
   have hsurj := tab_left (encF2 n) hρ hone hN (fun j hj => (hg j hj).1) hbase htree'
-    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (lt_mul_of hj hi)) hX
+    (fun j hj i hi => CFSG.KS.allN_spec hleft _ (slj_idx hj hi)) hX
   obtain ⟨XB, hXB, hinjB⟩ := tab_tree (encF2 n) hρ hone (fun j hj => (hgb j hj).1) hbaseB htreeB'
     (CFSG.KS.allN_spec hkeyB)
   have hsurjB := tab_left (encF2 n) hρ hone hNB (fun j hj => (hgb j hj).1) hbaseB htreeB'
-    (fun j hj i hi => CFSG.KS.allN_spec hleftB _ (lt_mul_of hj hi)) hXB
+    (fun j hj i hi => CFSG.KS.allN_spec hleftB _ (slj_idx hj hi)) hXB
   have hle : ∀ {k : ℕ} {h : ℕ → ↥(OrthN Q)},
       (∀ j < k, (h j : GL ι (ZMod 2)) ∈ StatedOmega Q) →
         gS k h ≤ (StatedOmega Q).subgroupOf (OrthN Q) := by

@@ -15,55 +15,6 @@ section SU
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)
   {n : ℕ}
 
-include hF in
-private theorem su_center_scalar (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 2))
-    {z : SU (unitaryInvolution F 2 f) n}
-    (hz : z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n)) :
-    ∃ u : F, mat (unitaryInvolution F 2 f) n z = Matrix.scalar (Fin n) u := by
-  obtain ⟨P, hP⟩ := exists_wittMatrix hF n
-  set ψ : SU (unitaryInvolution F 2 f) n ≃* StatedSU n (2 ^ f) F :=
-    (conjEquiv P hP).trans (MulEquiv.subgroupCongr (SUid_eq_statedSU hF n)) with hψ
-  have h1 : ψ z ∈ Subgroup.center ↥(StatedSU n (2 ^ f) F) := by
-    rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv ψ]
-    exact ⟨z, hz, rfl⟩
-  rw [(isQuasisimple_statedSU_of_card hF hn hnq).2, Subgroup.mem_subgroupOf] at h1
-  obtain ⟨u, hu⟩ := h1
-  have hcoe : ((ψ z : StatedSU n (2 ^ f) F) : GL (Fin n) F) = P * (z : GL (Fin n) F) * P⁻¹ := rfl
-  have hz' : (z : GL (Fin n) F) = P⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin n) u * P := by
-    rw [hu, hcoe]
-    group
-  refine ⟨(u : F), ?_⟩
-  rw [mat_apply, hz', Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar,
-    ← (Matrix.scalar_commute (u : F) (fun r => mul_comm _ r) _).eq, Matrix.mul_assoc,
-    ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.mul_one]
-
-include hF in
-private theorem su_center_inf_rankOne_last (hn5 : 5 ≤ n) (hn : ¬Even n) {k : Fin (n / 2)}
-    (hk : ¬k.val + 1 < n / 2) {z : SU (unitaryInvolution F 2 f) n}
-    (hz : z ∈ Subgroup.center (SU (unitaryInvolution F 2 f) n))
-    (hzL : z ∈ rankOne (rootGroup (unitaryInvolution F 2 f) (unitaryInvolution_involutive hF) n)
-      k) :
-    z = 1 := by
-  obtain ⟨u, hu⟩ := su_center_scalar hF (by omega) (fun h => by
-    have := (Prod.mk.inj h).1
-    omega) hz
-  have hblk := isBlkOn_lastIdxOdd hn hk hzL
-  set s₀ : Fin n := ⟨0, by omega⟩
-  have hk1 : 1 ≤ k.val := by
-    have := k.isLt
-    obtain ⟨r, hr⟩ := Nat.not_even_iff_odd.mp hn
-    omega
-  have hs₀ : s₀ ∉ Set.range (lastIdxOdd k hn) := by
-    rintro ⟨i, hi⟩
-    have := congrArg Fin.val hi
-    fin_cases i <;> simp [lastIdxOdd, s₀, val_lowIdx, midIdx, Fin.val_rev] at this <;> omega
-  have h1 := hblk s₀ s₀ (Or.inl hs₀)
-  rw [hu, Matrix.scalar_apply, Matrix.diagonal_apply_eq, Matrix.one_apply_eq] at h1
-  apply Subtype.ext
-  apply Units.ext
-  change mat (unitaryInvolution F 2 f) n z = mat (unitaryInvolution F 2 f) n 1
-  rw [hu, map_one, h1, map_one]
-
 
 include hF in
 private theorem hasRkModel_su (hf : 1 ≤ f) (hn : 4 ≤ n) {Y : Type} [Group Y]
@@ -81,7 +32,7 @@ private theorem hasRkModel_su (hf : 1 ≤ f) (hn : 4 ≤ n) {Y : Type} [Group Y]
     by_cases hk : i.val + 1 < n / 2
     · have e1 : Matrix.SpecialLinearGroup (Fin 2) F ≃* ↥(rankOne (rootDatum hF n).rootGroup i) :=
         (rankOneShortEquiv (hσ := unitaryInvolution_involutive hF) hk).symm
-      obtain ⟨h1, h2, h3, h4⟩ := nodeData_of_sl2 h e1 (sub_one_dvd_sq_sub_one _)
+      obtain ⟨h1, h2, h3, h4⟩ := nodeData_of_sl2 h e1 (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _)
       exact ⟨⟨h1, center_inf_eq_bot_of_center_eq_bot h4, h3⟩, Or.inl h4⟩
     · by_cases he : Even n
       · obtain ⟨z, hz0, hz⟩ := exists_unitaryInvolution_eq_neg hF

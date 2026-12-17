@@ -203,7 +203,7 @@ theorem kgLangTorA_lin_cont {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : Larg
           (LinearFlag.conjAut d F g₀)⁻¹ * LinearFlag.conjAut d F g₀ =
           LinearFlag.conjAut d F g₀ * LinearFlag.conjAut d F C by group]
   have hSLperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin d) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hd
+    ClassicalModels.specialLinear_isPerfect_of_three_le hd
   have hSL : commutator (Matrix.SpecialLinearGroup (Fin d) F) = ⊤ :=
     Group.IsPerfect.commutator_eq_top
   obtain ⟨k, eK, heKne, heKp, hAe, hBk, hke⟩ :=

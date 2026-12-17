@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +36,7 @@ theorem i165At_of_facts (h : I165Fact) : I165At G := by
   intro p q hp hp2 hq hq2 hqp K A hK hNS hZ hSC hr1 hmax hb he hm1 hm4
   obtain ⟨hAK, hA, hSCc⟩ := isSCIn_iff.1 hSC
   set A' : Subgroup K := A.subgroupOf K with hA'
-  have hAmap : A'.map K.subtype = A := subgroupOf_map_subtype_of_le hAK
+  have hAmap : A'.map K.subtype = A := map_subgroupOf_subtype hAK
   have hpr : CFSG.Open.pRank p A' = CFSG.Open.pRank p A := pRank_subgroupOf hAK
   have htop : CFSG.Open.pRank p (⊤ : Subgroup K) = CFSG.Open.pRank p K := by
     rw [← Subgroup.subgroupOf_self]
@@ -58,10 +59,10 @@ theorem i165At_of_facts (h : I165Fact) : I165At G := by
   · rw [← hAmap]; exact Subgroup.map_mono hEA
   · rw [← map_centralizer_subtype]
     exact (glaPComponent_map_iff hp K.subtype_injective).2 hJ
-  · rw [← hAmap]; exact map_le_normalizer_map hAJ
+  · rw [← hAmap]; exact normalizer_map_subtype hAJ
   · rw [inf_centralizer_map, glaPLayer_map hp K.subtype_injective]
     exact fun h0 => hlay ((map_subtype_eq_bot_iff _).1 h0)
   · rw [map_le_centralizer_iff]; exact hFD
-  · exact map_le_normalizer_map hFJ
+  · exact normalizer_map_subtype hFJ
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F

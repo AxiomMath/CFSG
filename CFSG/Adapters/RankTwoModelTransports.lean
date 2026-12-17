@@ -6,6 +6,7 @@ public import CFSG.Open.StatedAPI
 public import CFSG.Open.PGLModelDefs
 public import CFSG.Open.Catalog
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.M11Order
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -296,9 +297,6 @@ theorem hcσ_inv_mul (σ : L →+* L) (P : GL (Fin 3) L) :
     hcσ σ ((P⁻¹ : GL (Fin 3) L) : M3 L) * hcσ σ (P : M3 L) = 1 := by
   rw [← hcσ_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, hcσ_one]
 
-theorem val_mul_inv (P : GL (Fin 3) L) : (P : M3 L) * ((P⁻¹ : GL (Fin 3) L) : M3 L) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
 theorem conj_unitary (σ : L →+* L) (J : M3 L) (P A : GL (Fin 3) L)
     (hP : hcσ σ (P : M3 L) * J * (P : M3 L) = 1)
     (hA : hcσ σ (A : M3 L) * (A : M3 L) = 1) :
@@ -310,7 +308,7 @@ theorem conj_unitary (σ : L →+* L) (J : M3 L) (P A : GL (Fin 3) L)
   have hJ : hcσ σ Qm * Qm = J := by
     calc hcσ σ Qm * Qm = hcσ σ Qm * (hcσ σ Pm * J * Pm) * Qm := by rw [hP, Matrix.mul_one]
       _ = (hcσ σ Qm * hcσ σ Pm) * J * (Pm * Qm) := by simp only [Matrix.mul_assoc]
-      _ = J := by rw [hcσ_inv_mul, val_mul_inv, Matrix.one_mul, Matrix.mul_one]
+      _ = J := by rw [hcσ_inv_mul, gl_mul_inv, Matrix.one_mul, Matrix.mul_one]
   have hcoe : ((P * A * P⁻¹ : GL (Fin 3) L) : M3 L) = Pm * Am * Qm := by
     simp only [Units.val_mul, Pm, Am, Qm]
   rw [hcoe, hcσ_mul, hcσ_mul]
@@ -329,7 +327,7 @@ theorem conj_unitary_inv (σ : L →+* L) (J : M3 L) (P B : GL (Fin 3) L)
   have hJ : hcσ σ Qm * Qm = J := by
     calc hcσ σ Qm * Qm = hcσ σ Qm * (hcσ σ Pm * J * Pm) * Qm := by rw [hP, Matrix.mul_one]
       _ = (hcσ σ Qm * hcσ σ Pm) * J * (Pm * Qm) := by simp only [Matrix.mul_assoc]
-      _ = J := by rw [hcσ_inv_mul, val_mul_inv, Matrix.one_mul, Matrix.mul_one]
+      _ = J := by rw [hcσ_inv_mul, gl_mul_inv, Matrix.one_mul, Matrix.mul_one]
   have hcoe : ((P⁻¹ * B * P : GL (Fin 3) L) : M3 L) = Qm * Bm * Pm := by
     simp only [Units.val_mul, Pm, Bm, Qm]
   rw [hcoe, hcσ_mul, hcσ_mul]

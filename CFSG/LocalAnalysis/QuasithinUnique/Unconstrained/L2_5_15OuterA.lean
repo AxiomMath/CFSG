@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15OuterGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Common
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -99,9 +103,9 @@ theorem R_inner_cls (h : Lv2513 N t zK) (F : K33Facts N.K) (hSC : N.SC = Subgrou
   obtain ⟨i, c, hc, rfl⟩ := inner_mem_R_cover N h F hr hin
   have hf := h.facts2511
   rw [hSC] at hc
-  have ht2 := t_mul_self N hf
+  have ht2 := Notation25.t_mul_self' N hf
   have hz2 := zK_mul_self N hf
-  have htZ := t_mem_center N hf
+  have htZ := Notation25.t_mem_centerOf_S N hf
   have hzZ := zK_mem_center N hf
   have hcZ : c ∈ centerOf N.S := by
     rcases mem_zpowers_involution ht2 hc with h1 | h1
@@ -135,7 +139,7 @@ theorem R_outer_cls (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Facts N.K)
     (hout : ¬ Ch1.InducesInner r N.K) : r * r = zK ∨ r * r = t * zK := by
   obtain ⟨c, hc, hrr⟩ := outer_R_sq N h F L hr hout
   rw [hSC] at hc
-  rcases mem_zpowers_involution (t_mul_self N h.facts2511) hc with h1 | h1
+  rcases mem_zpowers_involution (Notation25.t_mul_self' N h.facts2511) hc with h1 | h1
   · left
     rw [h1, one_mul] at hrr
     exact hrr
@@ -167,7 +171,7 @@ theorem SC_eq_zpowers_of_outer (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Fa
     · exact hy₀R
     · exact (centSKz N.S N.K zK).mul_mem hy₀R hzR
   have hbound : Nat.card ↥(centSKz N.S N.K zK) ≤ 4 * Nat.card N.SC :=
-    card_le_mul_of_cover (le_sup_left.trans hRle) _ hg (R_cover_four N h F L hy₀R hy₀o)
+    suz_card_le_of_cover (le_sup_left.trans hRle) _ hg (R_cover_four N h F L hy₀R hy₀o)
   have hsq : Nat.card N.SC * Nat.card N.SC ≤ Nat.card ↥(centSKz N.S N.K zK) := by
     rw [← hcard]
     exact Subgroup.card_le_of_le hRle
@@ -187,7 +191,7 @@ theorem SC_eq_zpowers_of_outer (h : Lv2513 N t zK) (F : K33Facts N.K) (L : L33Fa
     have hy₀c : ∀ c ∈ N.SC, c * y₀ = y₀ * c := by
       intro c hc
       have hy : y₀ ∈ N.SC ⊔ CFSG.conjugate N.SC x' := hReq ▸ hy₀R
-      obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := mem_sup_of_commute hcomm hy
+      obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := mem_sup_of_comm hcomm hy
       calc c * (c₁ * c₂) = (c * c₁) * c₂ := by group
         _ = (c₁ * c) * c₂ := by rw [hSCcomm c hc c₁ hc₁]
         _ = c₁ * (c * c₂) := by group

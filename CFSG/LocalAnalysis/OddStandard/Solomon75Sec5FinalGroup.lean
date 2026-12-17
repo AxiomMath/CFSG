@@ -61,18 +61,6 @@ theorem pow_card_sq_eq_one {O : Subgroup G} {t : G} (ht : t * t ∈ O) :
   rw [← pow_add, ← two_mul, pow_mul, sq]
   exact h2
 
-theorem eq_one_of_sq_eq_one_of_mem_odd {O : Subgroup G} (hodd : Odd (Nat.card O)) {x : G}
-    (hxO : x ∈ O) (hx : x * x = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hxO⟩ : O) ∣ Nat.card O := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨x, hxO⟩ : O) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa [sq] using hx
-  have h3 : Nat.Coprime 2 (Nat.card O) := Nat.coprime_two_left.2 hodd
-  have h4 : orderOf (⟨x, hxO⟩ : O) = 1 := Nat.eq_one_of_dvd_coprimes h3 h2 h1
-  have h5 := orderOf_eq_one_iff.1 h4
-  exact congrArg (fun w : O => (w : G)) h5
-
 end InvConj
 
 section Quot
@@ -90,7 +78,7 @@ theorem oddCoreOf_eq_inf {A N : Subgroup X} (hAN : A ≤ N) (hNA : N ≤ normali
       Odd.of_dvd_nat (odd_card_oddCoreOf N) (Subgroup.card_dvd_of_le inf_le_right)
     refine le_oddCoreOf_of_normalized inf_le_left ?_ hodd
     intro a ha
-    exact mem_normalizer_inf (Subgroup.le_normalizer ha)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ha)
       (le_normalizer_oddCoreOf N (hAN ha))
 
 theorem quotOddCore_equiv {A N : Subgroup X} (hAN : A ≤ N) (hNA : N ≤ normalizer (A : Set X))

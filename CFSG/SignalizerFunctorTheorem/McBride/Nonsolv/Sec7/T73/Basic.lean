@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.L71
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem sylow_line (h : Counterexample p A θ) (hr : InPiTheta A θ r) (hS : IsS
       Nat.Coprime ((S ⊓ Subgroup.centralizer (F : Set G)).relIndex (thetaOf θ F)) r ∧
       A ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer (F : Set G) : Subgroup G) : Set G) := by
   obtain ⟨a, ha, ha1, rfl⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one h.prime hF
-  rw [centralizer_zpowers_eq_singleton, h.isFunctor.thetaOf_zpowers ha ha1]
+  rw [centralizer_zpowers_om, h.isFunctor.thetaOf_zpowers ha ha1]
   exact sylow_of_isSr h hr hS ha ha1
 
 end T73a
@@ -59,7 +60,7 @@ theorem zOf_le_sup
   obtain ⟨f, -, hf1, hFf⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one h.prime hF
   have hfF : f ∈ F := hFf ▸ Subgroup.mem_zpowers f
   have hCF : Subgroup.centralizer (F : Set G) = Subgroup.centralizer {f} := by
-    rw [← hFf, centralizer_zpowers_eq_singleton]
+    rw [← hFf, centralizer_zpowers_om]
   set X := zOf (S ⊓ Subgroup.centralizer (F : Set G)) with hX
   have hXA : A ≤ Subgroup.normalizer (X : Set G) := fun g hg => mem_normalizer_zOf (hAP hg)
   have hXS : X ≤ S ⊓ Subgroup.centralizer (F : Set G) := zOf_le _

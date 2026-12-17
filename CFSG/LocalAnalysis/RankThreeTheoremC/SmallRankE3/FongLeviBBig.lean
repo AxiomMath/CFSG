@@ -35,7 +35,7 @@ theorem bBig_false {A : Type} [Group A] [Finite A] {K K₀ B : Subgroup A} {z : 
   have hF2 : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B n q, hv⟩) = 2 ^ q.exponent := by
     rw [hK, hq2]
   have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.B n q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B n q, hv⟩
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B n q, hv⟩
   have h1 := le_pRank_three_statedProj_of_card (n := n) hF2
   have e' := e.trans (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj n q hv
     hq2 (by omega))

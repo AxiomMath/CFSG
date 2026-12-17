@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Timmesfeld12
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,39 +35,7 @@ theorem braid_of_pair (h2 : ∀ x : R, x + x = 0) {φ ψ : R} (hφ : φ * φ = 0
   rw [hφψφ, hψφψ, hφ, hψ, h2, h2, sub_zero, add_zero, sub_zero] at e
   exact sub_eq_zero.mp e
 
-theorem sq_of_pair (h2 : ∀ x : R, x + x = 0) {φ ψ : R} (hφ : φ * φ = 0) (hψ : ψ * ψ = 0)
-    (hφψφ : φ * ψ * φ = 0) (hψφψ : ψ * φ * ψ = 0) :
-    (1 + φ) * (1 + ψ) * ((1 + φ) * (1 + ψ)) = 1 + φ * ψ + ψ * φ := by
-  have e : (1 + φ) * (1 + ψ) * ((1 + φ) * (1 + ψ)) = 1 + φ * ψ + ψ * φ + (φ + φ) + (ψ + ψ) +
-      (φ * ψ + φ * ψ) + φ * φ + ψ * ψ + φ * ψ * φ + ψ * φ * ψ + φ * (ψ * ψ) + φ * φ * ψ +
-      φ * ψ * φ * ψ := by noncomm_ring
-  rw [e, hφψφ, hψφψ, hφ, hψ, h2, h2, h2]
-  simp
-
-theorem sq_sq_of_pair (h2 : ∀ x : R, x + x = 0) {φ ψ : R} (hφ : φ * φ = 0) (hψ : ψ * ψ = 0)
-    (hφψφ : φ * ψ * φ = 0) (hψφψ : ψ * φ * ψ = 0) :
-    (1 + φ * ψ + ψ * φ) * (1 + φ * ψ + ψ * φ) = 1 := by
-  have e : (1 + φ * ψ + ψ * φ) * (1 + φ * ψ + ψ * φ) = 1 + (φ * ψ + φ * ψ) + (ψ * φ + ψ * φ) +
-      φ * ψ * φ * ψ + φ * (ψ * ψ) * φ + ψ * (φ * φ) * ψ + ψ * φ * ψ * φ := by noncomm_ring
-  rw [e, hφψφ, hψφψ, hφ, hψ, h2, h2]
-  simp
-
-theorem sub_one_mul_sub_one (h2 : ∀ x : R, x + x = 0) {a : R} (h : a * a = 1) :
-    (a - 1) * (a - 1) = 0 := by
-  have e : (a - 1) * (a - 1) = a * a - (a + a) + 1 := by noncomm_ring
-  rw [e, h, h2, sub_zero, h2]
-
-theorem pow_three_eq_one_of_braid {M : Type*} [Monoid M] {a b : M} (ha : a * a = 1)
-    (hb : b * b = 1) (h : a * b * a = b * a * b) : (a * b) ^ 3 = 1 := by
-  calc (a * b) ^ 3 = (a * b * a) * (b * a * b) := by simp only [pow_succ, pow_zero, one_mul,
-        mul_assoc]
-    _ = b * a * (b * b) * a * b := by rw [h]; simp only [mul_assoc]
-    _ = 1 := by rw [hb, mul_one, mul_assoc b a a, ha, mul_one, hb]
-
 end Ring
-
-theorem end_add_self (x : Module.End (ZMod 2) V) : x + x = 0 :=
-  LinearMap.ext fun v => by rw [LinearMap.add_apply, vec_add_self, LinearMap.zero_apply]
 
 theorem pair_smul_aux₁ (m11 m12 m21 m22 : ZMod 2) (a1 a2 : V) :
     m11 • (m12 • a2 + m22 • a1) + m12 • (m11 • a2 + m21 • a1) =
@@ -104,10 +77,6 @@ theorem exists_sub_apply_of_isTypeA [FiniteDimensional (ZMod 2) V]
   refine ⟨a1, a2, hli, hspan.symm, h1, h2, h12, fun v => ?_⟩
   rw [hE, eichler_apply_zmod2 h1 h12, h2, zero_mul, add_zero, add_assoc, add_sub_cancel_left]
 
-theorem sub_one_apply (α : V ≃ₗ[ZMod 2] V) (v : V) :
-    ((α : V →ₗ[ZMod 2] V) - 1) v = α v - v :=
-  rfl
-
 theorem exists_pair_scalar [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondegenerate)
     {α β : V ≃ₗ[ZMod 2] V} (hα : IsTypeA q α 2) (hβ : IsTypeA q β 2) :
     ∃ d : ZMod 2,
@@ -132,7 +101,7 @@ theorem exists_pair_scalar [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Non
 
 theorem sub_one_mul_sub_one_of_mul_self {t : V ≃ₗ[ZMod 2] V} (htt : t * t = 1) :
     ((t : V →ₗ[ZMod 2] V) - 1) * ((t : V →ₗ[ZMod 2] V) - 1) = 0 := by
-  refine sub_one_mul_sub_one end_add_self ?_
+  refine sub_one_mul_sub_one Quasithin.RonanF95.TwoInv.add_self_End ?_
   rw [← LinearEquiv.coe_toLinearMap_mul, htt]
   rfl
 
@@ -150,7 +119,7 @@ theorem mul_pow_three_eq_one_of_scalar_one {α β : V ≃ₗ[ZMod 2] V} (hαα :
   refine pow_three_eq_one_of_braid hαα hββ (LinearEquiv.toLinearMap_injective ?_)
   change (α : V →ₗ[ZMod 2] V) * β * α = (β : V →ₗ[ZMod 2] V) * α * β
   rw [coe_eq_one_add_sub_one α, coe_eq_one_add_sub_one β]
-  exact braid_of_pair end_add_self (sub_one_mul_sub_one_of_mul_self hαα)
+  exact braid_of_pair Quasithin.RonanF95.TwoInv.add_self_End (sub_one_mul_sub_one_of_mul_self hαα)
     (sub_one_mul_sub_one_of_mul_self hββ) h1 h2
 
 theorem coe_mul_sq_of_scalar_zero {α β : V ≃ₗ[ZMod 2] V} (hαα : α * α = 1)
@@ -166,7 +135,7 @@ theorem coe_mul_sq_of_scalar_zero {α β : V ≃ₗ[ZMod 2] V} (hαα : α * α 
   change (α : V →ₗ[ZMod 2] V) * β * ((α : V →ₗ[ZMod 2] V) * β) = _
   rw [coe_eq_one_add_sub_one α, coe_eq_one_add_sub_one β, add_sub_cancel_left,
     add_sub_cancel_left]
-  exact sq_of_pair end_add_self (sub_one_mul_sub_one_of_mul_self hαα)
+  exact sq_of_pair Quasithin.RonanF95.TwoInv.add_self_End (sub_one_mul_sub_one_of_mul_self hαα)
     (sub_one_mul_sub_one_of_mul_self hββ) h1 h2
 
 theorem mul_pow_four_eq_one_of_scalar_zero {α β : V ≃ₗ[ZMod 2] V} (hαα : α * α = 1)
@@ -180,7 +149,7 @@ theorem mul_pow_four_eq_one_of_scalar_zero {α β : V ≃ₗ[ZMod 2] V} (hαα :
   rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add]
   apply LinearEquiv.toLinearMap_injective
   rw [LinearEquiv.coe_toLinearMap_mul, h]
-  exact sq_sq_of_pair end_add_self (sub_one_mul_sub_one_of_mul_self hαα)
+  exact sq_sq_of_pair Quasithin.RonanF95.TwoInv.add_self_End (sub_one_mul_sub_one_of_mul_self hαα)
     (sub_one_mul_sub_one_of_mul_self hββ) h1 h2
 
 theorem sub_one_apply_sub_one_apply_eq_zero [FiniteDimensional (ZMod 2) V]
@@ -216,7 +185,7 @@ theorem isTypeA_mul_sq_of_scalar_zero [FiniteDimensional (ZMod 2) V]
       (α (β v - v) - (β v - v)) + (β (α v - v) - (α v - v)) := by
     intro v
     have h := LinearMap.congr_fun (coe_mul_sq_of_scalar_zero hαα hββ h1 h2) v
-    rw [LinearEquiv.coe_coe] at h
+    rw [LinearEquiv.coe_toLinearMap] at h
     rw [h]
     simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, sub_one_apply]
     abel
@@ -267,7 +236,7 @@ theorem aschbacher_3_7 [FiniteDimensional (ZMod 2) V] (hq : q.polarBilin.Nondege
     orderOf (α * β) ∈ ({1, 2, 3, 4} : Finset ℕ) ∧
       (orderOf (α * β) = 4 → IsTypeA q ((α * β) ^ 2) 2) := by
   obtain ⟨d, h1, h2⟩ := exists_pair_scalar hq hα hβ
-  rcases zmod2_eq_zero_or_eq_one d with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
   · rw [zero_smul] at h1 h2
     have h4 := mul_pow_four_eq_one_of_scalar_zero hα.2.2.1 hβ.2.2.1 h1 h2
     have hdvd := orderOf_dvd_of_pow_eq_one h4

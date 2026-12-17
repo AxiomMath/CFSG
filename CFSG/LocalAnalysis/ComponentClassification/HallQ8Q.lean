@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -192,14 +195,6 @@ theorem Th_inter_N_le (h : Q8Cfg D c) {S : Subgroup G} (hS : IsSylowOf 2 S ⊤) 
         (⟨b - i, by omega⟩ : Odd (l - 2 * i)) h6
     exact h.c_mul_c_ne_one (by rw [← zpow_two]; exact h7)
 
-theorem mem_normalizer_of_forall' {Q : Subgroup G} {x : G} (hx : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) :
-    x ∈ normalizer (Q : Set G) := by
-  have hmap : Q.map (MulAut.conj x).toMonoidHom = Q := by
-    refine eq_of_le_of_card_ge ?_ (card_map_of_injective (MulAut.conj x).injective).ge
-    rintro _ ⟨q, hq, rfl⟩
-    simpa using hx q hq
-  exact mem_normalizer_iff_map_conj_eq.mpr hmap
-
 structure Setup (h : Q8Cfg D c) (S : Subgroup G) (y' u : G) (l : ℤ) : Prop where
   hS : IsSylowOf 2 S ⊤
   hDS : D ≤ S
@@ -264,10 +259,10 @@ theorem S_le_norm_Q : S ≤ normalizer (hs.Q : Set G) := by
     intro x hx
     have : x ∈ S ⊓ normalizer (hs.Q : Set G) := by rw [h']; exact hx
     exact (mem_inf.mp this).2
-  obtain ⟨x, hxS, hxT, hxN⟩ := FooteLit.exists_mem_normalizer_of_lt hs.hS.isPGroup hlt
+  obtain ⟨x, hxS, hxT, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hs.hS.isPGroup hlt
   apply hxT
   refine mem_inf.mpr ⟨hxS, ?_⟩
-  refine mem_normalizer_of_forall' fun q hq => ?_
+  refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
   have hqT : q ∈ S ⊓ normalizer (hs.Q : Set G) :=
     mem_inf.mpr ⟨hs.Q_le_S hq, Subgroup.le_normalizer hq⟩
   have h1 : ∀ q' ∈ hs.Q, (x⁻¹)⁻¹ * q' * x⁻¹ ∈ S ⊓ normalizer (hs.Q : Set G) := fun q' hq' => by

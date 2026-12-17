@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClSp4
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamCl5
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -135,7 +137,7 @@ theorem x_mem_L_of_psp4 {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2
     obtain ⟨a, b, hab⟩ := h.exists_noncomm
     exact ⟨θ a, θ b, fun h' => hab (θ.injective (by rw [map_mul, map_mul, h']))⟩
   have : IsSimpleGroup (StatedProj (StatedSp 2 F)) := θ.symm.isSimpleGroup
-  have hZ := CFSG.ComponentClassification.OutcomeLocal.center_eq_bot_of_isSimpleGroup hnabP
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabP
   obtain ⟨ρ, hinj, hρW, -, -⟩ := CFSG.ComponentClassification.OutcomeLocal.socle_extension
     (W := L) h.centralizer_eq_bot θ hZ
   have h1 : ρ x ∈ (⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆).map ρ := ⟨x, h.x_mem_commutator, rfl⟩
@@ -160,7 +162,7 @@ end Lem711Cfg
 theorem lem711_sp4 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     Lem711Empty (fun X _ => LieModel X .PSp 2 p f) := by
   intro X _ _ L K x y h hm
-  obtain ⟨-, F, _, _, hF, ⟨θ⟩⟩ := IVK.stated_of_lieModel_PSp hm
+  obtain ⟨-, F, _, _, hF, ⟨θ⟩⟩ := Generic.stated_of_lieModel_PSp hm
   have hodd' : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
   have : CharP F p := finite_field_prime_power_characteristic hp hf hF
   have hchar : ringChar F ≠ 2 := by rw [ringChar.eq F p]; exact hp2

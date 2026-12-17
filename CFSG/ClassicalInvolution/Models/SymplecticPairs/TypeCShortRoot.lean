@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.Torus
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -95,19 +96,9 @@ theorem gram_mul_apply (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) (r t :
     rw [ite_eq_right_iff.mpr (fun h => absurd h hd), zero_mul]
   · simp
 
-theorem mat_inv_eq (g : StatedSp n K) :
-    mat n K g⁻¹ = -(gram K n * (mat n K g)ᵀ * gram K n) := by
-  have h1 : mat n K g * mat n K g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-  have h2 : (-(gram K n * (mat n K g)ᵀ * gram K n)) * mat n K g = 1 := by
-    calc (-(gram K n * (mat n K g)ᵀ * gram K n)) * mat n K g
-        = -(gram K n * ((mat n K g)ᵀ * gram K n * mat n K g)) := by
-          simp only [Matrix.neg_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [mat_transpose_mul_gram_mul, gram_mul_gram, neg_neg]
-  exact (left_inv_eq_right_inv h2 h1).symm
-
 theorem mat_inv_apply (g : StatedSp n K) (r t : Fin n ⊕ Fin n) :
     mat n K g⁻¹ r t = sgn K r * sgn K t * mat n K g (par t) (par r) := by
-  rw [mat_inv_eq, Matrix.neg_apply, Matrix.mul_assoc, gram_mul_apply, transpose_mul_gram_apply]
+  rw [ComponentClassification.RankTwoClassical.mat_inv_eq_sp, Matrix.neg_apply, Matrix.mul_assoc, gram_mul_apply, transpose_mul_gram_apply]
   rcases t with t | t <;> simp [sgn, par]
 
 
@@ -496,25 +487,6 @@ theorem planeWeyl_mul_planeTorusElt (hij : i ≠ j) (a b : Kˣ) :
     _ = longBlock K n i (torusHom K a) * longBlock K n j (torusHom K b⁻¹) *
           longBlock K n j (weylMat K) := by rw [map_mul, mul_assoc]
 
-theorem map_conj_inf_centralizer {G : Type*} [Group G] (M : Subgroup G) {w : G} (hw : w ∈ M)
-    (d : G) : (M ⊓ Subgroup.centralizer {d}).map (MulAut.conj w).toMonoidHom =
-      M ⊓ Subgroup.centralizer {w * d * w⁻¹} := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, ⟨hy, hyc⟩, rfl⟩
-    refine ⟨mul_mem (mul_mem hw hy) (inv_mem hw), ?_⟩
-    calc w * y * w⁻¹ * (w * d * w⁻¹) = w * (y * d) * w⁻¹ := by group
-      _ = w * (d * y) * w⁻¹ := by rw [hyc]
-      _ = w * d * w⁻¹ * (w * y * w⁻¹) := by group
-  · rintro ⟨hx, hxc⟩
-    refine ⟨w⁻¹ * x * w, ⟨mul_mem (mul_mem (inv_mem hw) hx) hw, ?_⟩, by group⟩
-    have h1 : d * (w⁻¹ * x * w) = w⁻¹ * (w * d * w⁻¹ * x) * w := by group
-    have h2 : (w⁻¹ * x * w) * d = w⁻¹ * (x * (w * d * w⁻¹)) * w := by group
-    show (w⁻¹ * x * w) * d = d * (w⁻¹ * x * w)
-    rw [h2, hxc, ← h1]
-
 theorem planeWeyl_mem : planeWeyl K n j ∈ suppGroup (coords i ∪ coords j) :=
   suppGroup_mono Set.subset_union_right (isSupp_longBlock j _)
 
@@ -531,7 +503,7 @@ theorem commutator_planeTorusCent_neg (hij : i ≠ j) {a : Kˣ} (ha : (a : K) �
     ⁅suppGroup (coords i ∪ coords j) ⊓ Subgroup.centralizer {planeTorusElt K i j a a⁻¹},
       suppGroup (coords i ∪ coords j) ⊓ Subgroup.centralizer {planeTorusElt K i j a a⁻¹}⁆ =
       shortGroupNeg K hij := by
-  rw [← conj_planeWeyl_planeTorusElt hij a a, ← map_conj_inf_centralizer _ (planeWeyl_mem),
+  rw [← conj_planeWeyl_planeTorusElt hij a a, ← map_conj_inf_centralizer_of_mem _ (planeWeyl_mem),
     ← Subgroup.map_commutator]
   exact congrArg _ (commutator_leviCent hij ha)
 
@@ -626,7 +598,7 @@ theorem isAdaptedShortIn_iff (hij : i ≠ j) (h2 : (2 : K) ≠ 0)
           shortBlock_mem_leviCent hij a _
         have hs' : planeWeyl K n j * shortBlock K hij (transvOne K) * (planeWeyl K n j)⁻¹ ∈
             suppGroup (coords i ∪ coords j) ⊓ Subgroup.centralizer {planeTorusElt K i j a a⁻¹} := by
-          rw [← conj_planeWeyl_planeTorusElt hij a a, ← map_conj_inf_centralizer _ (planeWeyl_mem)]
+          rw [← conj_planeWeyl_planeTorusElt hij a a, ← map_conj_inf_centralizer_of_mem _ (planeWeyl_mem)]
           exact ⟨_, hs, rfl⟩
         have hc : Commute (planeWeyl K n j * shortBlock K hij (transvOne K) * (planeWeyl K n j)⁻¹)
             (longInv K n i) := Subgroup.mem_centralizer_singleton_iff.1 (h hs')

@@ -23,19 +23,19 @@ theorem pComponent_iff_minimal_image {G : Type*} [Group G] (p : ℕ) (L : Subgro
           L.map (QuotientGroup.mk' (pPrimeCore p G)) → J = L := by
   constructor
   · rintro ⟨K, hK, hchain, hmap, hminimal⟩
-    refine ⟨Components.chain_of_mathlib_subnormal hchain, ?_, ?_⟩
+    refine ⟨Open.IsSubnormal.of_mathlib hchain, ?_, ?_⟩
     · rw [hmap]
       exact (CFSG.isComponent_iff_open K).mp hK
     · intro J hJL hJ hJmap
       by_contra hne
       exact hminimal J (lt_of_le_of_ne hJL hne)
-        (Components.mathlib_subnormal_of_chain hJ .top) (hJmap.trans hmap)
+        (Open.IsSubnormal.mathlib hJ .top) (hJmap.trans hmap)
   · rintro ⟨hchain, hK, hminimal⟩
     refine ⟨L.map (QuotientGroup.mk' (pPrimeCore p G)),
       (CFSG.isComponent_iff_open _).mpr hK,
-      Components.mathlib_subnormal_of_chain hchain .top, rfl, ?_⟩
+      Open.IsSubnormal.mathlib hchain .top, rfl, ?_⟩
     intro J hJL hJ hmap
-    exact hJL.ne (hminimal J hJL.le (Components.chain_of_mathlib_subnormal hJ) hmap)
+    exact hJL.ne (hminimal J hJL.le (Open.IsSubnormal.of_mathlib hJ) hmap)
 
 theorem pComponent_two_iff {G : Type*} [Group G] (L : Subgroup G) :
     CFSG.IsPComponent 2 L ↔ TwoComponents.IsTwoComponent L := by
@@ -87,7 +87,7 @@ theorem pComponent_commutes_normal_p {G : Type*} [Group G] [Finite G]
   have hcomponent := (pComponent_iff_minimal_image p L).mp hL |>.2.1
   have hquotient : ⁅L.map q, I⁆ = ⊥ :=
     LocalComponents.commutes_with_solvable_subnormal _ _ hcomponent
-      (Components.chain_of_mathlib_subnormal (inferInstance : I.Normal).isSubnormal)
+      (Open.IsSubnormal.of_mathlib (inferInstance : I.Normal).isSubnormal)
   have hmap : ⁅L, P⁆.map q = ⊥ := by
     rw [Subgroup.map_commutator]
     exact hquotient

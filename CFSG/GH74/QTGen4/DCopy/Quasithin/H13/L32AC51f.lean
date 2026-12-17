@@ -62,7 +62,7 @@ theorem false_of_inner_F4 (h11 : Lemma14_7_11_F4) (h29 : Thm14_7_29_F4) (S : Set
 
   have hYtop : Y = ⊤ := by
     refine Lin.eq_top_of_refl ?_ fun j hj' hjn => ?_
-    · exact (BinaryParabolic.unitriangular_le_flagStabilizer _).trans (hXY j₀ hj₀ hj₀n hj₀i)
+    · exact (KG1297.unitriangular_le_flag _).trans (hXY j₀ hj₀ hj₀n hj₀i)
     · by_cases hji : j = i₀
       · subst hji
         exact hXY j₀ hj₀ hj₀n hj₀i (Lin.par_le_par2 j j₀

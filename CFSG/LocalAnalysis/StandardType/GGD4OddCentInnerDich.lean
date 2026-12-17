@@ -36,7 +36,7 @@ theorem ggD4InnerTwoDichInput_of_leaves
   rcases (show n = 1 ∨ 3 ≤ n by obtain ⟨m, rfl⟩ := hn; omega) with rfl | hn3
   · exact absurd hloc.1.2.2.2.1
       (ggD4InnerOneInput_holds K (by rw [hK, pow_one]) s hs3 (Or.inl hd) J)
-  · refine ggMarkingAll_mono (fun lab R _ I F θ h hlab => ?_)
+  · refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ h hlab => ?_)
       (hD1 K n hK hn hn3 s hs3 hd J hloc.1.2.2.2.1 A hloc.1.2.2.2.2)
     by_cases hind : GGAutsInduceOn A J θ I
     · rcases hD23 K n hK hn hn3 A s J hloc hA hd (h hlab hind) with hfix | htor

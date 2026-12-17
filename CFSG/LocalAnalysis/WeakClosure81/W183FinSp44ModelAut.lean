@@ -116,7 +116,7 @@ private noncomputable def w183finSp44_validCodesEquiv :
     · exact w183finSp44_toS4_encodeM p.1 (w183finSp44_symp_encodeM p.1)
     · exact Fin.ext rfl
 
-private theorem w183finSp44_card_autS4 : Nat.card (MulAut S4) = 3916800 := by
+public theorem w183finSp44_card_autS4 : Nat.card (MulAut S4) = 3916800 := by
   have hcardK : Nat.card GF4 = 4 := by rw [Nat.card_eq_fintype_card]; decide
   have hK : Nat.card GF4 = 2 ^ 2 := by rw [Nat.card_eq_fintype_card]; decide
   obtain ⟨Fr, hFr, hord, hzp⟩ :=
@@ -176,8 +176,6 @@ theorem autOf_inner_iff {x : El} (hx : validB x = true) :
   · intro h0
     rw [h0, pow_zero, mul_one]
     exact hconj
-
-theorem card_autS4 : Nat.card (MulAut S4) = 3916800 := w183finSp44_card_autS4
 
 theorem isSp4_equiv_S4 {L : Type} [Group L] (h : IsSp4 L 2) : Nonempty (L ≃* S4) := by
   obtain ⟨-, K, hfield, hfinite, hK, ⟨e⟩⟩ := h.statedClassicalModel_of_ne_zero (by norm_num)

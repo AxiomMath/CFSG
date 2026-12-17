@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBFull
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcThreeE8Frame
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -84,24 +85,6 @@ theorem disjoint_zpowers_rootThree_perpLevi_E8 :
     (Subgroup.mem_subgroupOf.1 (zpowers_rootThree_le_highRootSL2 (K := K) hgX))
     (Subgroup.mem_subgroupOf.1 hgD))
 
-private theorem map_conj_inv_map_conj' {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G := by
-    ext x
-    change (MulAut.conj g⁻¹) ((MulAut.conj g) x) = x
-    rw [MulAut.conj_apply, MulAut.conj_apply]
-    group
-  rw [h, Subgroup.map_id]
-
-private theorem map_conj_map_conj' {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 private theorem mem_rootThree_of_isElemAbelian_card_eight (hK : Nat.card K = 2)
     {F : Subgroup (adjointGroup .E8 K)}
     (hF : F ≤ Subgroup.centralizer ({rootThree .E8 K (highRoot .E8)} : Set (adjointGroup .E8 K)))
@@ -118,7 +101,7 @@ private theorem mem_rootThree_of_isElemAbelian_card_eight (hK : Nat.card K = 2)
     have hca : Commute a s := Subgroup.mem_centralizer_singleton_iff.1 (hF ha)
     exact (hca.zpow_right k).eq
   have hE' : IsElemAbelian 3 (F ⊔ S) :=
-    IsElemAbelian.sup_of_commute hE (isElemAbelian_zpowers hs3) hcomm
+    IsElemAbelian.sup_of_commute hE (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hs3) hcomm
   have hcard' : 3 ^ 8 ≤ Nat.card (F ⊔ S : Subgroup (adjointGroup .E8 K)) := by
     rw [← hc]
     exact Subgroup.card_le_of_le le_sup_left
@@ -247,15 +230,15 @@ private theorem exists_mem_perpLevi_map_conj_inf_eq (hK : Nat.card K = 2)
       (CFSG.LocalAnalysis.GLTheoremA.T173O.e8FrameV K).map
         (MulAut.conj m₁⁻¹).toMonoidHom := by
     have h := congrArg (Subgroup.map (MulAut.conj m₁⁻¹).toMonoidHom) hconj₁
-    rw [map_conj_inv_map_conj'] at h
+    rw [conj_conj_inv] at h
     exact h
   have ha₂ : F₂ ⊓ EPilot.perpLevi .E8 K =
       (CFSG.LocalAnalysis.GLTheoremA.T173O.e8FrameV K).map
         (MulAut.conj m₂⁻¹).toMonoidHom := by
     have h := congrArg (Subgroup.map (MulAut.conj m₂⁻¹).toMonoidHom) hconj₂
-    rw [map_conj_inv_map_conj'] at h
+    rw [conj_conj_inv] at h
     exact h
-  rw [ha₂, ← map_conj_map_conj' (F₁ ⊓ EPilot.perpLevi .E8 K) m₁ m₂⁻¹, hconj₁]
+  rw [ha₂, ← Subgroup.map_conj_map_conj (F₁ ⊓ EPilot.perpLevi .E8 K) m₁ m₂⁻¹, hconj₁]
 
 theorem exists_mem_perpLevi_map_conj_eq_of_le_centralizer_rootThree (hK : Nat.card K = 2)
     {F₁ F₂ : Subgroup (adjointGroup .E8 K)}

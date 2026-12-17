@@ -23,6 +23,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.CyclicQuotientEx
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Unbundled
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SolvableDimension
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.LinearAlgebra.PrimitiveRootEigenspaces
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG
 end CFSG
@@ -81,76 +84,6 @@ theorem CFSG.invariants_eq_bot_iff_fixedVectors_eq_zero
       exact hv'
     simpa using hv0
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem CFSG.le_ker_of_forall_simple_submodule_le_ker {G : Type*} [Group G] {F : Type*}
-    [Field F] {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule] (H : Subgroup G)
-    (hsimple :
-      ∀ m : Submodule (MonoidAlgebra F G) ρ.asModule, IsSimpleModule (MonoidAlgebra F G) m →
-        H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker) :
-    H ≤ ρ.ker := by
-  classical
-  intro h hh
-  rw [MonoidHom.mem_ker]
-  ext v
-  let v' : ρ.asModule := ρ.asModuleEquiv.symm v
-  have hv :
-      v' ∈ sSup
-        {m : Submodule (MonoidAlgebra F G) ρ.asModule |
-          IsSimpleModule (MonoidAlgebra F G) m} := by
-    rw [IsSemisimpleModule.sSup_simples_eq_top]
-    trivial
-  obtain ⟨s, hs, hvs⟩ := Submodule.mem_sSup_iff_exists_finset.mp hv
-  have hsfix :
-      ∀ s : Finset (Submodule (MonoidAlgebra F G) ρ.asModule),
-        ↑s ⊆ {m : Submodule (MonoidAlgebra F G) ρ.asModule |
-          IsSimpleModule (MonoidAlgebra F G) m} →
-        ∀ x : ρ.asModule, x ∈ ⨆ m ∈ s, m → ρ h (ρ.asModuleEquiv x) = ρ.asModuleEquiv x := by
-    intro s hs' x hx
-    induction s using Finset.induction_on generalizing x with
-    | empty =>
-        simp at hx
-        simp [hx]
-    | @insert q t hqt ih =>
-        rw [Finset.iSup_insert] at hx
-        have hx' : x ∈ q ⊔ ⨆ m ∈ t, m := by
-          simpa [hqt] using hx
-        obtain ⟨xq, hxq, xt, hxt, rfl⟩ := Submodule.mem_sup.mp hx'
-        have hq_simple : IsSimpleModule (MonoidAlgebra F G) q := hs' (Finset.mem_insert_self q t)
-        have hq_fix : ρ h (ρ.asModuleEquiv xq) = ρ.asModuleEquiv xq := by
-          have hhq : h ∈ (Subrepresentation.ofSubmodule' q).toRepresentation.ker :=
-            hsimple q hq_simple hh
-          rw [MonoidHom.mem_ker] at hhq
-          have hhq' :
-              ((Subrepresentation.ofSubmodule' q).toRepresentation h) ⟨xq, hxq⟩ =
-                ⟨xq, hxq⟩ := by
-            simpa using congrArg (fun f => f ⟨xq, hxq⟩) hhq
-          have hhq'' := congrArg Subtype.val hhq'
-          change ρ h (ρ.asModuleEquiv xq) = ρ.asModuleEquiv xq
-          exact hhq''
-        have ht_fix : ρ h (ρ.asModuleEquiv xt) = ρ.asModuleEquiv xt :=
-          ih (by
-            intro m hm
-            exact hs' (Finset.mem_insert_of_mem hm)) xt hxt
-        calc
-          ρ h (ρ.asModuleEquiv (xq + xt))
-              = ρ h (ρ.asModuleEquiv xq + ρ.asModuleEquiv xt) := by simp
-          _ = ρ h (ρ.asModuleEquiv xq) + ρ h (ρ.asModuleEquiv xt) := by simp
-          _ = ρ.asModuleEquiv xq + ρ.asModuleEquiv xt := by simp [hq_fix, ht_fix]
-          _ = ρ.asModuleEquiv (xq + xt) := by simp
-  simpa [v'] using hsfix s hs v' hvs
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem CFSG.exists_simple_submodule_nontrivial_of_not_le_ker {G : Type*} [Group G]
-    {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule] (H : Subgroup G) (hH : ¬ H ≤ ρ.ker) :
-    ∃ m : Submodule (MonoidAlgebra F G) ρ.asModule,
-      IsSimpleModule (MonoidAlgebra F G) m ∧
-      ¬ H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker := by
-  by_contra hcontra
-  push Not at hcontra
-  exact hH (le_ker_of_forall_simple_submodule_le_ker (ρ := ρ) H hcontra)
-
 theorem CFSG.invariants_ofSubmodule'_eq_bot_of_invariants_eq_bot {G : Type*} [Group G]
     {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V]
     (ρ : Representation F G V) (R : Subgroup G)
@@ -168,39 +101,6 @@ theorem CFSG.invariants_ofSubmodule'_eq_bot_of_invariants_eq_bot {G : Type*} [Gr
   simpa using hv'
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem CFSG.irreducible_of_ofSubmodule'_simple {G : Type*} [Group G] {F : Type*} [Field F]
-    {V : Type*} [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    {m : Submodule (MonoidAlgebra F G) ρ.asModule}
-    (hm : IsSimpleModule (MonoidAlgebra F G) m) :
-    Representation.IsIrreducible (Subrepresentation.ofSubmodule' m).toRepresentation := by
-  rw [Subrepresentation.irreducible_iff_isAtom]
-  exact
-    ((Subrepresentation.subrepresentationSubmoduleOrderIso (ρ := ρ)).symm.isAtom_iff
-      (a := m)).2 <| (isSimpleModule_iff_isAtom).1 hm
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem CFSG.finiteDimensional_of_irreducible_finite_group
-    {G : Type*} [Group G] [Finite G] {F : Type*} [Field F] {V : Type*}
-    [AddCommGroup V] [Module F V] (ρ : Representation F G V)
-    (hirr : Representation.IsIrreducible ρ) :
-    FiniteDimensional F V := by
-  let : IsSimpleModule (MonoidAlgebra F G) ρ.asModule :=
-    (Representation.irreducible_iff_isSimpleModule_asModule ρ).mp hirr
-  let : Nontrivial V := Subrepresentation.irreducible_module_nontrivial ρ
-  let : Nontrivial ρ.asModule :=
-    Function.Injective.nontrivial (f := ρ.asModuleEquiv.symm)
-      (LinearEquiv.injective ρ.asModuleEquiv.symm)
-  let : Module.Finite (MonoidAlgebra F G) ρ.asModule := by
-    obtain ⟨v, hv⟩ := exists_ne (0 : ρ.asModule)
-    exact
-      Module.Finite.of_surjective
-        (LinearMap.toSpanSingleton (MonoidAlgebra F G) ρ.asModule v)
-        ((isSimpleModule_iff_toSpanSingleton_surjective.mp inferInstance).2 v hv)
-  let : Module.Finite F ρ.asModule :=
-    Module.Finite.trans (R := F) (A := MonoidAlgebra F G) (M := ρ.asModule)
-  exact Module.Finite.equiv (ρ.asModuleEquiv : ρ.asModule ≃ₗ[F] V)
-
-set_option backward.isDefEq.respectTransparency false in
 private theorem CFSG.exists_simple_submodule_nontrivial_of_not_le_ker_of_fixedSubspace_eq_bot
     {G : Type*} [Group G] {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V]
     (ρ : Representation F G V) [IsSemisimpleModule (MonoidAlgebra F G) ρ.asModule]
@@ -210,7 +110,7 @@ private theorem CFSG.exists_simple_submodule_nontrivial_of_not_le_ker_of_fixedSu
       IsSimpleModule (MonoidAlgebra F G) m ∧
       (Representation.invariants ((Subrepresentation.ofSubmodule' m).toRepresentation.comp R.subtype) = ⊥) ∧
       ¬ H ≤ (Subrepresentation.ofSubmodule' m).toRepresentation.ker := by
-  obtain ⟨m, hm, hHmk⟩ := exists_simple_submodule_nontrivial_of_not_le_ker (ρ := ρ) H hH
+  obtain ⟨m, hm, hHmk⟩ := CFSG.exists_simple_submodule_nontrivial_of_not_le_ker (ρ := ρ) H hH
   exact ⟨m, hm, invariants_ofSubmodule'_eq_bot_of_invariants_eq_bot ρ R m hfix, hHmk⟩
 
 public theorem CFSG.commutator_le_center_of_isExtraspecial_local
@@ -228,7 +128,7 @@ public theorem CFSG.center_le_of_le_center_ne_bot_of_prime_center_local
     {S : Subgroup K} (hS_le : S ≤ Subgroup.center K) (hS_ne_bot : S ≠ ⊥) :
     Subgroup.center K ≤ S := by
   have hS_card_dvd : Nat.card S ∣ Nat.card (Subgroup.center K) := by
-    rw [← natCard_subgroupOf_eq S (Subgroup.center K) hS_le]
+    rw [← CFSG.rankThree_card_subgroupOf_eq S (Subgroup.center K) hS_le]
     exact Subgroup.card_subgroup_dvd_card (S.subgroupOf (Subgroup.center K))
   rw [hcenter] at hS_card_dvd
   have hS_card_ne_one : Nat.card S ≠ 1 := by
@@ -243,7 +143,7 @@ public theorem CFSG.center_le_of_le_center_ne_bot_of_prime_center_local
     rw [hcenter, hS_card_eq]
   exact hEq.symm.le
 
-private theorem CFSG.center_le_of_normal_ne_bot_of_commutator_le_center_of_prime_center_local
+public theorem CFSG.center_le_of_normal_ne_bot_of_commutator_le_center_of_prime_center_local
     {K : Type*} [Group K] [Finite K] {q : ℕ} [Fact q.Prime]
     (hcomm : commutator K ≤ Subgroup.center K)
     (hcenter : Nat.card (Subgroup.center K) = q)
@@ -270,14 +170,6 @@ private theorem CFSG.center_le_of_normal_ne_bot_of_commutator_le_center_of_prime
       le_trans
         (center_le_of_le_center_ne_bot_of_prime_center_local hcenter hC_le_center hC_ne_bot)
         hC_le_N
-
-private lemma CFSG.commutatorElement_mem_center_of_commutator_le_center_local
-    {G : Type*} [Group G] (hcomm : commutator G ≤ Subgroup.center G) (x y : G) :
-    ⁅x, y⁆ ∈ Subgroup.center G := by
-  exact
-    hcomm <|
-      Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup G)) (H₂ := (⊤ : Subgroup G))
-        (show x ∈ (⊤ : Subgroup G) by trivial) (show y ∈ (⊤ : Subgroup G) by trivial)
 
 theorem CFSG.ker_eq_bot_of_center_not_le_ker_of_isExtraspecial
     {q : ℕ} [Fact q.Prime] {K : Type*} [Group K] [Finite K] [IsExtraspecial q K]
@@ -358,7 +250,7 @@ theorem CFSG.trace_eq_zero_of_not_mem_center_of_faithful_irreducible_isExtraspec
     exact hyx <| (commutatorElement_eq_one_iff_mul_comm.mp <| by simpa [z] using hz1)
   have hz_center : z ∈ Subgroup.center K := by
     exact
-      commutatorElement_mem_center_of_commutator_le_center_local
+      CFSG.central_of_class
         (commutator_le_center_of_isExtraspecial_local (q := q) (K := K)) y x
   obtain ⟨a, ha⟩ := center_apply_eq_smul_id_of_irreducible (ρ := ρ) hz_center
   have ha_ne_one : a ≠ 1 := by
@@ -438,37 +330,6 @@ theorem CFSG.semidirectProduct_center_fixed
       exact z.property
     simpa using hzmem
 
-theorem CFSG.equiv_of_irreducible_char_eq
-    {G : Type*} [Group G] [Finite G]
-    {F : Type*} [Field F] [IsAlgClosed F]
-    {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-    {W : Type*} [AddCommGroup W] [Module F W] [FiniteDimensional F W]
-    {ρ : Representation F G V} {σ : Representation F G W}
-    [IsIrreducible ρ] [IsIrreducible σ]
-    (hc : ¬ ringChar F ∣ Nat.card G)
-    (hchar : ρ.character = σ.character) :
-    Nonempty (Equiv σ ρ) := by
-  let : Fintype G := Fintype.ofFinite G
-  have hcard_ne_zero : (Nat.card G : F) ≠ 0 := by
-    intro hzero
-    exact hc ((ringChar.spec F (Nat.card G)).1 hzero)
-  let : Invertible (Nat.card G : F) := invertibleOfNonzero hcard_ne_zero
-  by_cases hE : Nonempty (Equiv σ ρ)
-  · exact hE
-  · have horth := Representation.char_orthonormal (ρ := ρ) (σ := σ)
-    have hself := Representation.char_orthonormal (ρ := ρ) (σ := ρ)
-    rw [hchar] at horth
-    have horth' :
-        (Nat.card G : F)⁻¹ * ∑ g : G, ρ.character g * ρ.character g⁻¹ = (0 : F) := by
-      have horthσ :
-          (Nat.card G : F)⁻¹ * ∑ g : G, σ.character g * σ.character g⁻¹ = (0 : F) := by
-        simpa [hE] using horth
-      simpa [hchar] using horthσ
-    have hself' :
-        (Nat.card G : F)⁻¹ * ∑ g : G, ρ.character g * ρ.character g⁻¹ = (1 : F) := by
-      simpa [show Nonempty (Equiv ρ ρ) from ⟨Representation.Equiv.refl ρ⟩] using hself
-    exact False.elim (zero_ne_one (horth'.symm.trans hself'))
-
 theorem CFSG.equiv_of_centerChar_eq_for_faithful_irreducible_isExtraspecial
     {q : ℕ} [Fact q.Prime] {K : Type*} [Group K] [Finite K] [IsExtraspecial q K]
     {F : Type*} [Field F] [IsAlgClosed F]
@@ -481,7 +342,7 @@ theorem CFSG.equiv_of_centerChar_eq_for_faithful_irreducible_isExtraspecial
     (hcenter : ∀ z ∈ Subgroup.center K, ρ.character z = σ.character z) :
     Nonempty (Equiv σ ρ) := by
   refine
-    equiv_of_irreducible_char_eq (ρ := ρ) (σ := σ) hc ?_
+    CFSG.equiv_of_irreducible_char_eq (ρ := ρ) (σ := σ) hc ?_
   ext x
   by_cases hx : x ∈ Subgroup.center K
   · exact hcenter x hx
@@ -788,11 +649,6 @@ theorem CFSG.finrank_eq_primePow_of_faithful_irreducible_isExtraspecial
   have hm : m = n := by omega
   simp [hdim_eq, hm]
 
-theorem CFSG.theorem_2_5_exists_generator
-    {H : Type*} [Group H] [IsCyclic H] :
-    ∃ x : H, ∀ y : H, y ∈ Subgroup.zpowers x :=
-  IsCyclic.exists_generator (α := H)
-
 universe uP uF
 
 theorem CFSG.theorem_2_5_exists_faithful_irreducible
@@ -840,7 +696,7 @@ theorem CFSG.theorem_2_5_exists_faithful_irreducible
     exact hcenter_ne_bot this
   let : FiniteDimensional F (MonoidAlgebra F P) := by infer_instance
   obtain ⟨m, hmSimple, hcenter_not_le_ker_m⟩ :=
-    exists_simple_submodule_nontrivial_of_not_le_ker
+    CFSG.exists_simple_submodule_nontrivial_of_not_le_ker
       (ρ := τ) (H := Subgroup.center P) hcenter_not_le_ker
   let M := Subrepresentation.ofSubmodule' m
   let incl : M.toSubmodule →ₗ[F] MonoidAlgebra F P := {
@@ -851,7 +707,7 @@ theorem CFSG.theorem_2_5_exists_faithful_irreducible
   let : FiniteDimensional F M.toSubmodule :=
     FiniteDimensional.of_injective incl (fun v w h => Subtype.ext h)
   let ρ : Representation F P M.toSubmodule := M.toRepresentation
-  have hρirr : IsIrreducible ρ := irreducible_of_ofSubmodule'_simple τ hmSimple
+  have hρirr : IsIrreducible ρ := CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule τ hmSimple
   let : IsIrreducible ρ := hρirr
   have hρker : ρ.ker = ⊥ :=
     ker_eq_bot_of_center_not_le_ker_of_isExtraspecial
@@ -1090,23 +946,23 @@ noncomputable def CFSG.theorem_2_5_hE_phiQ
         simpa [hzfixed] using hz
     have hleft : Function.LeftInverse gx fx := by
       intro q
-      refine Quotient.inductionOn' q ?_
+      refine Quotient.inductionOn q ?_
       intro a
       simp [fx, gx]
     have hright : Function.RightInverse gx fx := by
       intro q
-      refine Quotient.inductionOn' q ?_
+      refine Quotient.inductionOn q ?_
       intro a
       simp [fx, gx]
     exact MulEquiv.ofBijective fx ⟨hleft.injective, hright.surjective⟩
   map_one' := by
     ext q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro a
     simp
   map_mul' x y := by
     ext q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro a
     simp [MonoidHom.map_mul]
 
@@ -2131,11 +1987,11 @@ theorem CFSG.theorem_2_5_hE
   have horbitVec_eval_self (ω : Ω') (i : Fin h) :
       orbitVec ω i (r ω) = ε ^ (((i : ℕ) * (h - 1) : ℕ) : ℤ) := by
     dsimp [orbitVec]
-    rw [Finsupp.finsetSum_apply, Finset.sum_eq_single 0]
+    rw [_root_.sum_apply, Finset.sum_eq_single 0]
     · simp
     · intro n hn hn0
       rcases hS_pow_single (r ω) n with ⟨d, hd_ne_zero, hd⟩
-      rw [Finsupp.smul_apply, hd, Finsupp.smul_apply]
+      rw [_root_.smul_apply, hd, _root_.smul_apply]
       have hneq : ((a ^ n) (r ω)) ≠ r ω :=
         ha_pow_ne_fix_of_ne_one (hr_ne_one ω) (Nat.pos_of_ne_zero hn0) (Finset.mem_range.mp hn)
       simp [hneq]
@@ -2145,21 +2001,21 @@ theorem CFSG.theorem_2_5_hE
   have horbitVec_eval_other {ω ω' : Ω'} (hneq : ω ≠ ω') (i : Fin h) :
       orbitVec ω i (r ω') = 0 := by
     dsimp [orbitVec]
-    rw [Finsupp.finsetSum_apply]
+    rw [_root_.sum_apply]
     refine Finset.sum_eq_zero ?_
     intro n hn
     rcases hS_pow_single (r ω) n with ⟨d, hd_ne_zero, hd⟩
-    rw [Finsupp.smul_apply, hd, Finsupp.smul_apply]
+    rw [_root_.smul_apply, hd, _root_.smul_apply]
     have hneq' : ((a ^ n) (r ω)) ≠ r ω' := horbit_eq_of_pow_eq hneq (Finset.mem_range.mp hn)
     simp [hneq']
   have horbitVec_eval_one (ω : Ω') (i : Fin h) :
       orbitVec ω i (1 : Q) = 0 := by
     dsimp [orbitVec]
-    rw [Finsupp.finsetSum_apply]
+    rw [_root_.sum_apply]
     refine Finset.sum_eq_zero ?_
     intro n hn
     rcases hS_pow_single (r ω) n with ⟨d, hd_ne_zero, hd⟩
-    rw [Finsupp.smul_apply, hd, Finsupp.smul_apply]
+    rw [_root_.smul_apply, hd, _root_.smul_apply]
     simp [hpow_ne_one ω n]
   have hcoeff0_ne_zero (i : Fin h) :
       ε ^ (((i : ℕ) * (h - 1) : ℕ) : ℤ) ≠ 0 := by
@@ -2186,7 +2042,7 @@ theorem CFSG.theorem_2_5_hE
       ext ω
       have heval := congrArg (fun v : Q →₀ F => v (r ω)) hfg
       rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply] at heval
-      simp only [Finsupp.sum_apply, Finsupp.smul_apply, horbitVec_eval_r, smul_ite, smul_zero] at heval
+      simp only [Finsupp.sum_apply, _root_.smul_apply, horbitVec_eval_r, smul_ite, smul_zero] at heval
       have hf :
           f.sum (fun a b => if a = ω then b * ε ^ (((i : ℕ) * (h - 1) : ℕ) : ℤ) else 0) =
             f ω * ε ^ (((i : ℕ) * (h - 1) : ℕ) : ℤ) := by
@@ -2514,7 +2370,7 @@ public theorem CFSG.theorem_2_5_a {p : ℕ} [hp : Fact p.Prime] {n : ℕ}
     obtain ⟨σ, hσ⟩ :=
       theorem_2_5_exists_extension
         (P := P) (hH := hH) (hh := hh) (φ := φ) hcentralizer (F := F) ρ hρfaithful hcharP
-    obtain ⟨x, hxgen⟩ := theorem_2_5_exists_generator (H := H)
+    obtain ⟨x, hxgen⟩ := IsCyclic.exists_generator (α := H)
     have hh_pos : 0 < h := Nat.pos_of_ne_zero hh_ne_zero
     have hh2 : h ≥ 2 := by
       omega
@@ -2721,10 +2577,10 @@ theorem CFSG.theorem_2_5_b_core
       inferInstance inferInstance ρ' hsemisimple R C hfixR' hC_not_le_ker
   let M := Subrepresentation.ofSubmodule' m
   let τ := M.toRepresentation
-  have hτirr : IsIrreducible τ := irreducible_of_ofSubmodule'_simple (ρ := ρ') hmSimple
+  have hτirr : IsIrreducible τ := CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule (ρ := ρ') hmSimple
   let : IsIrreducible τ := hτirr
   let : FiniteDimensional F' ↥M.toSubmodule :=
-    finiteDimensional_of_irreducible_finite_group (ρ := τ) hτirr
+    CFSG.finiteDimensional_of_irreducible_finite_group (ρ := τ) hτirr
   let τP : Representation F' P ↥M.toSubmodule := τ.comp SemidirectProduct.inl
   have hτPirr : IsIrreducible τP := by
     let G := SemidirectProduct P H φ
@@ -2747,18 +2603,18 @@ theorem CFSG.theorem_2_5_b_core
       Representation.isCompletelyReducible_of_ringChar_eq_zero_or_prime_coprime
         (ρ := τP) hcharP'
     obtain ⟨mP, hmPSimple, hmP_not_le_ker⟩ :=
-      @exists_simple_submodule_nontrivial_of_not_le_ker
+      @CFSG.exists_simple_submodule_nontrivial_of_not_le_ker
         P inferInstance F' inferInstance ↥M.toSubmodule
         inferInstance inferInstance τP hτPsemisimple
         (Subgroup.center P) hτP_center_not_le_ker_local
     let NP : Subrepresentation τP := Subrepresentation.ofSubmodule' mP
     have hNPirr : IsIrreducible NP.toRepresentation := by
       simpa [NP] using
-        (irreducible_of_ofSubmodule'_simple (ρ := τP) hmPSimple :
+        (CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule (ρ := τP) hmPSimple :
           IsIrreducible (Subrepresentation.ofSubmodule' mP).toRepresentation)
     let : IsIrreducible NP.toRepresentation := hNPirr
     let : FiniteDimensional F' ↥NP.toSubmodule :=
-      finiteDimensional_of_irreducible_finite_group (ρ := NP.toRepresentation) hNPirr
+      CFSG.finiteDimensional_of_irreducible_finite_group (ρ := NP.toRepresentation) hNPirr
     have hNPker : NP.toRepresentation.ker = ⊥ :=
       ker_eq_bot_of_center_not_le_ker_of_isExtraspecial
         (q := p) (ρ := NP.toRepresentation) hmP_not_le_ker
@@ -2846,7 +2702,7 @@ theorem CFSG.theorem_2_5_b_core
       (q := p) (ρ := τP) hτP_center_not_le_ker
   have hτPfaithful : Function.Injective τP :=
     (MonoidHom.ker_eq_bot_iff (f := τP)).1 hτPker
-  obtain ⟨x, hxgen⟩ := theorem_2_5_exists_generator (H := H)
+  obtain ⟨x, hxgen⟩ := IsCyclic.exists_generator (α := H)
   have hh_pos : 0 < h := Nat.pos_of_ne_zero hh_ne_zero
   have hh2 : h ≥ 2 := by
     omega
@@ -2996,3 +2852,42 @@ public theorem CFSG.theorem_2_5_b {p : ℕ} [hp : Fact p.Prime] {n : ℕ}
     theorem_2_5_b_core
       (hp := hp) (hH := hH) (hh := hh) (φ := φ) hcentralizer
       (hc := hc) (hhne := hhne) (ρ := ρ) hfaithful hcharP
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem commutator_eq_commutator_commutator_k334 {A L : Subgroup G}
+    (hL : ⁅L, L⁆ = L) (hAL : A ≤ Subgroup.normalizer (L : Set G)) :
+    ⁅A, L⁆ = ⁅⁅A, L⁆, L⁆ := by
+  set W := ⁅⁅A, L⁆, L⁆ with hW
+  refine le_antisymm ?_ ?_
+  · have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
+      mem_normalizer_commutator_of_mem
+        (mem_normalizer_commutator_of_mem (Subgroup.le_normalizer ha) (hAL ha)) (hAL ha)
+    have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
+      mem_normalizer_commutator_of_mem (Subgroup.normalizer_commutator_ge_right A L hl)
+        (Subgroup.le_normalizer hl)
+    have h1 : ⁅⁅L, A⁆, L⁆ ≤ W := by rw [Subgroup.commutator_comm L A]
+    have h3 := covtwoc_three_subgroups_le (N := W) (H₁ := L) (H₂ := L) (H₃ := A) hLW hLW hAW h1
+      le_rfl
+    rw [hL, Subgroup.commutator_comm L A] at h3
+    exact h3
+  · exact commutator_le_left_of_le_normalizer (Subgroup.normalizer_commutator_ge_right A L)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16h_dc_exists_commutator_ne_one_zpowers {G : Type*} [Group G] {L : Subgroup G}
+    {t : G} (h : ⁅L, Subgroup.zpowers t⁆ ≠ ⊥) : ∃ l ∈ L, ⁅l, t⁆ ≠ 1 := by
+  obtain ⟨l, hl, z, hz, hne⟩ := s16h_dc_exists_commutator_ne_one h
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
+  refine ⟨l, hl, fun hlt => ?_⟩
+  refine hne ?_
+  rw [← hk]
+  exact commutatorElement_eq_one_iff_commute.mpr
+    ((commutatorElement_eq_one_iff_commute.mp hlt).zpow_right k)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

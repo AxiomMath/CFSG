@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -138,10 +140,6 @@ theorem testBit_canonRows (C : Array ℕ) (i j : Fin d) :
     have h5 : ¬ ((i : ℕ) < j) := by omega
     simp [h1, h4, h5]
 
-theorem bool_xor_cast (a b : Bool) :
-    ((if (a ^^ b) then 1 else 0 : ZMod 2)) = (if a then 1 else 0) + (if b then 1 else 0) := by
-  cases a <;> cases b <;> decide
-
 theorem canonRows_spec (C : Array ℕ) (v : Fin d → ZMod 2) :
     quadM (rowsMatrix d (canonRows d C)) v = quadM (rowsMatrix d C) v := by
   rw [quadM_eq_sym, quadM_eq_sym (rowsMatrix d C)]
@@ -159,7 +157,7 @@ theorem canonRows_spec (C : Array ℕ) (v : Fin d → ZMod 2) :
       rw [ite_eq_right hij, ite_eq_right hij]
       simp only [rowsMatrix_apply, toVecD_apply, testBit_canonRows, ite_eq_left hlt, hlt', hne,
         ite_false, Bool.false_eq_true, add_zero]
-      exact bool_xor_cast _ _
+      exact Quasithin.D35Chk.ite_xor_zmod _ _
   · rw [ite_eq_right hle, ite_eq_right hle]
 
 theorem pullOKZ_spec {A : Array ℕ} {z z' : ℕ} (h : pullOKZ d A z z' = true)

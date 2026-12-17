@@ -39,7 +39,7 @@ theorem l34WCriterionD1Fact_of_certs : L34WCriterionD1Fact := by
       E ≤ E ⊓ withKernel J ⊔ zpowers e₁)
     rw [hE.2, hF₁c, h2] at h1
     norm_num at h1
-  have he₂K : e₂ ∉ withKernel J := fun h => he₂F (mem_sup_left (mem_inf.mpr ⟨he₂E, h⟩))
+  have he₂K : e₂ ∉ withKernel J := fun h => he₂F (Subgroup.mem_sup_left (mem_inf.mpr ⟨he₂E, h⟩))
   obtain ⟨-, hFc⟩ := GrS4.isElemTwo_sup_zpowers hF₁e (hE.1.2 e₂ he₂E) he₂F
     (fun w hw => hE.1.1 w (hF₁E hw) e₂ he₂E)
   have hEeq : E ⊓ withKernel J ⊔ zpowers e₁ ⊔ zpowers e₂ = E :=
@@ -107,11 +107,11 @@ theorem l34WCriterionD1Fact_of_certs : L34WCriterionD1Fact := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
           rcases hx with rfl | rfl | rfl
           · exact one_mem _
-          · exact mem_inf.mpr ⟨hpaE, mem_sup_left hpaJ⟩
-          · exact mem_inf.mpr ⟨hpbE, mem_sup_left hpbJ⟩)
+          · exact mem_inf.mpr ⟨hpaE, Subgroup.mem_sup_left hpaJ⟩
+          · exact mem_inf.mpr ⟨hpbE, Subgroup.mem_sup_left hpbJ⟩)
       rw [h2] at h3
       simp at h3
-    · exact ⟨pb, mem_inf.mpr ⟨hpbS, mem_sup_left hpbJ⟩, hpb2, hpbc, hpbE⟩
-  · exact ⟨pa, mem_inf.mpr ⟨hpaS, mem_sup_left hpaJ⟩, hpa2, hpac, hpaE⟩
+    · exact ⟨pb, mem_inf.mpr ⟨hpbS, Subgroup.mem_sup_left hpbJ⟩, hpb2, hpbc, hpbE⟩
+  · exact ⟨pa, mem_inf.mpr ⟨hpaS, Subgroup.mem_sup_left hpaJ⟩, hpa2, hpac, hpaE⟩
 
 end CFSG.ComponentClassification.GrSLit.GrS5S

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE0ShapeLang
 public import CFSG.LocalAnalysis.StandardType.GGE0ShapeActionAux
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInBCDCharTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem connected_model_action
     have h1n := toralRootGroup_le_normalizer_rationalRoots S hb i hgZ
     have h2n : g ∈ Subgroup.normalizer (S.Γ : Set (ModGL .E6 L)) :=
       Subgroup.normalizer_commutator_ge_right S.D.model S.D.model (hE hg)
-    exact shapeAct_mem_normalizer_commutator_self
+    exact mem_normalizer_commutator_self
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨h1n, h2n⟩)
   have hN' : E' ≤ Subgroup.normalizer (J : Set G) :=
     (shapeAct_map_le_normalizer_iff S.D.model.subtype S.D.model.subtype_injective E' J).mp (by
@@ -106,7 +107,7 @@ theorem connected_model_action
     have hcenterX := excKernelCompAction_holds S (by norm_num) (by norm_num)
       (p := 3) (by norm_num) (by norm_num)
       (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hb h3
-      (rootDiagUnit_pow_eq_one_of_forall h3) h1 (fun h => by cases h) i hQS h360X
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one h3) h1 (fun h => by cases h) i hQS h360X
       hεZ hεstep hεstabR
     have hN : ε ∈ Subgroup.normalizer (J : Set G) := hN' hε
     have hact : ∀ y : ↥J,
@@ -216,7 +217,7 @@ theorem shape_action
       _ = 1 := by rw [hE3mod e₀ he₀]; group
   have hX' : CFSG.Assembly.IsComponentOf (X.map (MulAut.conj g).toMonoidHom)
       (S'.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E6 b}) := by
-    have hmap := isComponentOf_map_of_injective (MulAut.conj g).toMonoidHom
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj g).toMonoidHom
       (MulAut.conj g).injective hX
     have hmapinf : (S.Γ ⊓ Subgroup.centralizer {β}).map (MulAut.conj g).toMonoidHom =
         S'.Γ ⊓ Subgroup.centralizer {rootDiagUnit .E6 b} := by

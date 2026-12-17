@@ -4,20 +4,12 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.H1SL3
-
-theorem odd_nsmul_eq_self {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {n : ℕ} (hn : Odd n)
-    (x : M) : n • x = x := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2)]
-  have h1 : ((2 * k + 1 : ℕ) : ZMod 2) = 1 := by
-    have h2 : (2 : ZMod 2) = 0 := rfl
-    push_cast
-    rw [h2, zero_mul, zero_add]
-  rw [h1, one_smul]
 
 variable {G : Type*} [Group G] {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 

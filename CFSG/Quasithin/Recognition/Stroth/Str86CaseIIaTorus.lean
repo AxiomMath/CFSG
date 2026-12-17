@@ -42,19 +42,6 @@ theorem isNaturalChiefSection_of_eq {H U L N A : Subgroup G} {m : ℕ} (hm2 : 2 
     l2_chiefStep_natural hm2 hL2 hV hUH hstep hnc hA hAH hstep_eq hA_eq
   exact ⟨e, ρ, φ, hcompat, hnatiso⟩
 
-omit [Finite G] in
-private theorem chiefIota_eq_of_mul_inv_mem {L N : Subgroup G}
-    (hNL : N ≤ Subgroup.normalizer (L : Set G)) {u v : ↥N}
-    (h : (u : G) * (v : G)⁻¹ ∈ L) : Ch3z.chiefIota hNL u = Ch3z.chiefIota hNL v := by
-  have hmem : ((u * v⁻¹ : ↥N) : G) ∈ L := by simpa using h
-  have h1 : Ch3z.chiefIota hNL (u * v⁻¹) = 1 :=
-    (Ch3z.chiefIota_eq_one_iff hNL (u * v⁻¹)).mpr hmem
-  have hstep : u = (u * v⁻¹) * v := by group
-  calc Ch3z.chiefIota hNL u = Ch3z.chiefIota hNL ((u * v⁻¹) * v) :=
-        congrArg (Ch3z.chiefIota hNL) hstep
-    _ = Ch3z.chiefIota hNL (u * v⁻¹) * Ch3z.chiefIota hNL v := map_mul _ _ _
-    _ = Ch3z.chiefIota hNL v := by rw [h1, one_mul]
-
 theorem str86_natural_factor_torus_of_natural
     {L1 L2 S : Subgroup G} {k m : ℕ} {F : Type} [Field F] [Finite F]
     (_hF : F112Hyp L1 L2 S) (_hSB : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G))

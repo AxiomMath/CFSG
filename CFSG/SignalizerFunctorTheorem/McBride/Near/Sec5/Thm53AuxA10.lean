@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA7
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,9 +27,9 @@ theorem admits_centralizer_of_le {A B : Subgroup G} (hA : IsMulCommutative A) (h
   simp only [Subgroup.mem_centralizer_iff]
   constructor
   · intro hx b hb
-    exact ((commute_conj_iff (commute_of_mem hA hg (hBA hb))).mpr (hx b hb).symm).symm
+    exact ((commute_conj_iff (commute_of_mem_comm hA hg (hBA hb))).mpr (hx b hb).symm).symm
   · intro hx b hb
-    exact ((commute_conj_iff (commute_of_mem hA hg (hBA hb))).mp (hx b hb).symm).symm
+    exact ((commute_conj_iff (commute_of_mem_comm hA hg (hBA hb))).mp (hx b hb).symm).symm
 
 theorem cenIn_le_normalizer_sol
     (h : Counterexample p A θ) {W : Subgroup G}
@@ -52,7 +54,7 @@ theorem cenIn_le_normalizer_sol
   have hcard : Nat.card (sol W) ≤
       Nat.card ((sol W).map ((MulAut.conj c : G ≃* G) : G →* G)) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj c : G ≃* G).injective]
-  exact Thm41Aux.mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle hcard)
+  exact mem_normalizer_of_map_conj_eq_self_k (Subgroup.eq_of_le_of_card_ge hle hcard)
 
 theorem kOf_ne_bot
     (h : Counterexample p A θ) {W : Subgroup G} (hW : Setting p A θ W)

@@ -20,16 +20,6 @@ theorem fsuU_le_pCoreOf (C : Ctx14332 G T L V V₂ g a D) : fsuU T V ≤ pCoreOf
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 C.U_le
     (l32nH_le_normalizer_fsuU T V) C.U2
 
-omit [Finite G] in
-theorem inf_centralizerMod {V₁ X H U : Subgroup G} (hXH : X ≤ H) :
-    X ⊓ centralizerMod V₁ H U = centralizerMod V₁ X U := by
-  ext x
-  constructor
-  · rintro ⟨hx, -, hxN, hxc⟩
-    exact ⟨hx, hxN, hxc⟩
-  · rintro ⟨hx, hxN, hxc⟩
-    exact ⟨hx, hXH hx, hxN, hxc⟩
-
 theorem conj_W_inf_eq (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
     (C : Ctx14332 G T L V V₂ g a D) :
     CFSG.conjugate (l32nW T V V₂) g ⊓ centralizerMod (fsuV1 T V) (l32nH T V) (fsuU T V) =

@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Foundations.PiSubgroupInHallSolvable
 import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 import CFSG.FeitThompson.Local.SolvableDerivedKernelCommutators
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 namespace CFSG.FeitThompson
 
@@ -18,7 +19,7 @@ variable {X : Type*} [Group X]
 theorem natCard_mul_natCard_inf_of_normal_of_sup_eq_top {K L : Subgroup X} [K.Normal]
     (h : K ⊔ L = ⊤) :
     Nat.card X * Nat.card (L ⊓ K : Subgroup X) = Nat.card K * Nat.card L := by
-  have h1 := natCard_sup_mul_natCard_inf_of_le_normalizer (S := K) (T := L)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := K) (B := L)
     Subgroup.le_normalizer_of_normal
   rw [h, Subgroup.card_top, inf_comm] at h1
   exact h1
@@ -51,7 +52,7 @@ theorem exists_isHallSubgroup_subgroupOf_ge_le_normalizer [Finite X] [Group.IsSo
     isPiNumber_iff.2 fun _ hp => Or.inr (Nat.dvd_of_mem_primeFactors hp)
   have hRA : IsPiNumber ρ (Nat.card (R ⊔ A : Subgroup X)) :=
     ((hRπ.mono hπρ).mul hAρ).of_dvd
-      ⟨Nat.card (R ⊓ A : Subgroup X), (natCard_sup_mul_natCard_inf_of_le_normalizer hAR).symm⟩
+      ⟨Nat.card (R ⊓ A : Subgroup X), (GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAR).symm⟩
       (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne')
   obtain ⟨L, hL, hLge⟩ := exists_isHallSubgroup_ge (π := ρ) hRA
   have hAL : A ≤ L := le_sup_right.trans hLge

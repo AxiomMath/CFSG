@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Quot
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54Top
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5CalL0
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54AS
+import CFSG.Shared.HardMathSupport.Malle.OvergroupTransport.Transport
 
 public section
 
@@ -57,7 +58,7 @@ theorem asch5_4_of_inputs (hC2 : Asch54Chev2) (hAl : Asch54Alt) (hSp : Asch54Spo
   by_cases hs : Group.IsSolvable ↥H
   · have := hs
     exact Or.inr (Or.inr ⟨calNIn_eq_lGen_of_isSolvable' hP0 hTH h1, Or.inl hs⟩)
-  have hS : IsSylowIn 2 (T.subgroupOf H) ⊤ := isSylowIn_subgroupOf_top hT
+  have hS : IsSylowIn 2 (T.subgroupOf H) ⊤ := RonanE111.e2_sylow_subgroupOf_top hT
   have hHtop : (⊤ : Subgroup ↥H).map H.subtype = H := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hnoK : ¬ HasCompFactor (⊤ : Subgroup ↥H) IsCalL0 := fun h => hno (by
@@ -129,7 +130,7 @@ theorem asch5_4_of_inputs (hC2 : Asch54Chev2) (hAl : Asch54Alt) (hSp : Asch54Spo
       · have hle := perfectCore_top_le_of_isSolvable_quot
           ((innAutOf ↥E).subgroupOf (autQ Sb E)) (isSolvable_autQ_quot hR hJ)
         have h4 := lt_of_lt_of_le h3 (CFSG.SectionRank.pRank_mono hp.one_lt hle)
-        have h5 := pRank_map_subtype (H := (innAutOf ↥E).subgroupOf (autQ Sb E))
+        have h5 := RankThreeUC.S15.pRank_map_subtype (M := (innAutOf ↥E).subgroupOf (autQ Sb E))
           (⊤ : Subgroup ↥((innAutOf ↥E).subgroupOf (autQ Sb E))) p
         rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h5
         rw [h5, CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt eL] at h4
@@ -141,7 +142,7 @@ theorem asch5_4_of_inputs (hC2 : Asch54Chev2) (hAl : Asch54Alt) (hSp : Asch54Spo
       have h7 : 2 ≤ CFSG.Open.pRank p (lGen IsCalL0 ⊤ Sb) := by omega
       have h6 : 2 ≤ CFSG.Open.pRank p (lGen IsCalL0 ⊤ (T.subgroupOf H)) :=
         two_le_pRank_of_le_map π hp hp2 (lGen_le_map_lGen_of_surjective hP0 π hπ hker _) h7
-      rw [lGen_eq_map_lGen_subgroupOf hTH.le, pRank_map_subtype]
+      rw [lGen_eq_map_lGen_subgroupOf hTH.le, RankThreeUC.S15.pRank_map_subtype]
       omega
   ·
     have hThM : (autT Sb E).subgroupOf (autQ Sb E) ≤ M :=

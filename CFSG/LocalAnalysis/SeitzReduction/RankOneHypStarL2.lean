@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoFixe
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78BasicLinear
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Basic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -103,7 +106,7 @@ theorem hypOneStar_inner_of_psl2 {D : Type} [Group D] [Finite D]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set ι : D →* MulAut D := MulAut.conj with hι
   have hB : fusionBenderBorel D (2 ^ f) 1 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f
+    (Open.bender_psl2_borel_full f
       hf2).map_mulEquiv e.symm
   have hsimple : IsSimpleGroup D :=
     CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup
@@ -157,7 +160,7 @@ theorem hypOneStar_inner_of_psl2 {D : Type} [Group D] [Finite D]
     exact ((Commute.refl u).pow_left 2).eq
   have huz : u z = z := by
     have h1 : ι (u z) = ι z := by
-      rw [hι, mulAut_conj_apply_eq, ← hι, ← hxu, mul_inv_cancel_right]
+      rw [hι, conj_apply_eq, ← hι, ← hxu, mul_inv_cancel_right]
     have h2 : ι (u z * z⁻¹) = 1 := by rw [map_mul, map_inv, h1, mul_inv_cancel]
     exact mul_inv_eq_one.mp (hinj _ h2)
   have hPu : u • P = P := by
@@ -182,7 +185,7 @@ theorem hypOneStar_inner_of_psl2 {D : Type} [Group D] [Finite D]
     have hwP : c * (u c)⁻¹ ∈ (P : Subgroup D) := mul_mem hc (inv_mem (huP c hc))
     have hg : ι (c * (u c)⁻¹) ∈ E ⊔ zpowers u := by
       have h1 : ι (c * (u c)⁻¹) = ι c * u * (ι c)⁻¹ * u⁻¹ := by
-        rw [map_mul, map_inv, hι, mulAut_conj_apply_eq]
+        rw [map_mul, map_inv, hι, conj_apply_eq]
         group
       rw [h1]
       refine mul_mem (hcon c ?_) (inv_mem ((le_sup_right : zpowers u ≤ E ⊔ zpowers u)
@@ -220,7 +223,7 @@ theorem hypOneStar_inner_of_psl2 {D : Type} [Group D] [Finite D]
     exact huP r hr
   have hαα : α * α = 1 := by
     have h1 : ι p * u = u * ι (u⁻¹ p) := by
-      rw [hι, mulAut_conj_apply_eq u⁻¹ p]
+      rw [hι, conj_apply_eq u⁻¹ p]
       group
     have hu_inv_p : u⁻¹ p = z * p := by
       rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, map_mul, huz, hup', ← mul_assoc, ← sq, hz2,
@@ -349,7 +352,7 @@ theorem exists_fixed_simple_of_outer_psl2 {D : Type} [Group D] {f : ℕ} (hf : 3
       exact (c.apply_symm_apply _).symm
     refine ⟨φ.symm ⟨a, haG⟩, ?_⟩
     apply (MulAut.congr φ).injective
-    rw [h2, CFSG.LocalAnalysis.mulAutCongr_conj_eq, φ.apply_symm_apply]
+    rw [h2, congr_conj_eq, φ.apply_symm_apply]
   have hNF := (even_linear_two_involution_normal_forms (K := K) hf1 hK).2.2.2.2.2.2.2.2.2 a haE
     ha2
   rcases hNF with ⟨haG', -⟩ | ⟨-, -, σ, hσ1, hσσ, -, -, -, ⟨h, hhG, hah⟩, -⟩
@@ -376,7 +379,7 @@ theorem exists_fixed_simple_of_outer_psl2 {D : Type} [Group D] {f : ℕ} (hf : 3
   have : CharP k 2 := k.subtype.charP Subtype.val_injective 2
   have hDG : coordinateD K = coordinateG K := coordinateD_eq_G
   have hDGk : coordinateD k = coordinateG k := coordinateD_eq_G
-  obtain ⟨s4, hs4⟩ := CFSG.LocalAnalysis.exists_finset_card_four hk4
+  obtain ⟨s4, hs4⟩ := exists_finset_card_four_of_le hk4
   obtain ⟨-, hsimp, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := k) (n := 2) le_rfl
     (Or.inr ⟨s4, hs4⟩)
   let ρ : D →* Equiv.Perm (Omega K) :=

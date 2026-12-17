@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.RankSound
 public import Certificates.Data.Kernel.GilmanCensus.RootsK
 import all Certificates.Data.Census
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -115,7 +116,7 @@ theorem gr_inner (A : Array (Array Int)) (r : Array Int) (s : HashSet IVec × Ar
       ((List.range' 0 A.size).foldl (grStep (LLI A) A.size r.toList) t) := by
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield (fun s i => grF A r s i) _ (fun i s => grInner_yield A r i s)]
+  rw [CFSG.forIn_yield (fun s i => grF A r s i) _ (fun i s => grInner_yield A r i s)]
   exact gr_fold A r _ s t h
 
 theorem LLI_pop (a : Array (Array Int)) : LLI a.pop = (LLI a).dropLast := by

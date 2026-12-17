@@ -145,19 +145,6 @@ theorem self_centralizing_pCore_nontrivial
     simp only [hotherOne, one_mul, mul_one]
   exact top_ne_bot (le_bot_iff.mp (hbottom ▸ htop.trans hcentralizer))
 
-theorem charTwo_twoLocal_internal_self_centralizing_core
-    {G : Type*} [Group G] [Finite G] (hchar : IsCharTwoType G)
-    (localGroup : Subgroup G) (hlocal : IsTwoLocal localGroup) :
-    Subgroup.centralizer (pCore 2 localGroup : Set localGroup) ≤ pCore 2 localGroup := by
-  intro element helement
-  have hambient : element.val ∈ Subgroup.centralizer (pCoreOf 2 localGroup : Set G) := by
-    apply Subgroup.mem_centralizer_iff.mpr
-    rintro other ⟨preimage, hpreimage, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp helement preimage hpreimage)
-  have hcore := hchar localGroup hlocal ⟨element.property, hambient⟩
-  have hinternal : element ∈ (pCoreOf 2 localGroup).subgroupOf localGroup := hcore
-  rwa [pCoreOf_subgroupOf] at hinternal
-
 theorem quasisimple_center_prime_group_other_core_eq_bot
     {G : Type*} [Group G] [Finite G] (hquasisimple : IsQuasisimple G)
     (prime otherPrime : ℕ) (hprime : prime.Prime) (hotherPrime : otherPrime.Prime)

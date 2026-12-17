@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A1cA133Lemmas
 public import CFSG.Quasithin.Background.A1cKlein
 public import CFSG.Quasithin.Background.A1cRankLemmas
 public import CFSG.Quasithin.Background.A1cSL2Facts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -80,7 +82,7 @@ theorem two_lt_pRank_of_centralizing_element [Finite L] {P : Subgroup L}
   have hxE : x ∉ Z ⊔ Subgroup.zpowers y := fun h => hxP (hE1P h)
   obtain ⟨hE2, hE2card⟩ := exists_elemAbelian_sup_zpowers hE1 hxp
     (fun e he => (hxc e (hE1P he)).symm) hxE
-  have h3 := le_pRank (Fact.out : p.Prime)
+  have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank (Fact.out : p.Prime)
     (le_top : (Z ⊔ Subgroup.zpowers y) ⊔ Subgroup.zpowers x ≤ ⊤) hE2 (k := 3)
     (by rw [hE2card, hE1card, hZcard]; ring)
   omega
@@ -261,7 +263,7 @@ theorem two_lt_pRank_of_surjective_sl2 (hp5 : 5 ≤ p) {P : Subgroup L} [P.Norma
     rw [hPcard, CFSG.IsExtraspecial.center_order_p p ↥P] at h1
     have h3 : p ^ 3 = p ^ 2 * p := by ring
     exact (Nat.eq_of_mul_eq_mul_right hp.out.pos (h3.symm.trans h1)).symm
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := p) hVcomm hVpow hVcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := p) hVcomm hVpow hVcard
   let ε := CFSG.SectionRank.Ccomm.elemAutEquivGL e
   let Θ : L →* GL (Fin 2) (ZMod p) := ε.toMonoidHom.comp (actV P)
   have hΘ1 : ∀ g : L, Θ g = 1 ↔ ∀ y ∈ P, g * y * g⁻¹ * y⁻¹ ∈ Z := by

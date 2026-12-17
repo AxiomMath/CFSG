@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelSp4
 public import CFSG.Quasithin.Background.ONanE68Sp4Roots
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -104,8 +105,8 @@ theorem eq_rootShort_or_rootLong {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
     exact Subgroup.eq_of_le_of_card_ge hl (by rw [card_rootLong, hK, hWcard])
   exfalso
   have hboth : ∃ b c : K, b ≠ 0 ∧ c ≠ 0 ∧ uElt (0 : K) b c 0 ∈ W := by
-    obtain ⟨w₁, hw₁, hw₁s⟩ := IsConcreteLE.not_le_iff_exists.1 hs
-    obtain ⟨w₂, hw₂, hw₂l⟩ := IsConcreteLE.not_le_iff_exists.1 hl
+    obtain ⟨w₁, hw₁, hw₁s⟩ := not_le_iff_exists_mem_notMem.1 hs
+    obtain ⟨w₂, hw₂, hw₂l⟩ := not_le_iff_exists_mem_notMem.1 hl
     obtain ⟨b₁, c₁, rfl⟩ := hWZ w₁ hw₁
     obtain ⟨b₂, c₂, rfl⟩ := hWZ w₂ hw₂
     have hc₁ : c₁ ≠ 0 := fun h => hw₁s ⟨b₁, by rw [h]⟩
@@ -122,10 +123,10 @@ theorem eq_rootShort_or_rootLong {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
     · exact ⟨b₁, c₁, hb₁, hc₁, hw₁⟩
   obtain ⟨b₀, c₀, hb₀, hc₀, hw₀⟩ := hboth
   have hne : ∀ (b c : K), (uElt (0 : K) b 0 0 : antiSp K) = 1 → b = 0 := fun b c h => by
-    rw [← uElt_zero_eq_one] at h
+    rw [← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h
     exact (uElt_inj h).2.1
   have hne' : ∀ (c : K), (uElt (0 : K) 0 c 0 : antiSp K) = 1 → c = 0 := fun c h => by
-    rw [← uElt_zero_eq_one] at h
+    rw [← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h
     exact (uElt_inj h).2.2.1
   have hRs : ∀ b ∈ Subgroup.normalizer (antiUnipotent K : Set (antiSp K)), ∀ z ∈ rootShort K,
       b * z * b⁻¹ ∈ rootShort K := fun b hb z hz =>
@@ -138,7 +139,7 @@ theorem eq_rootShort_or_rootLong {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
     refine le_of_singer hWn hRs hxsB hxsc hxst ?_ (p := uElt 0 b₀ 0 0) (q := uElt 0 0 c₀ 0)
       ⟨b₀, rfl⟩ ⟨c₀, rfl⟩ (fun h => hb₀ (hne b₀ c₀ h)) (by rw [← uElt_center_mul]; exact hw₀)
     rintro _ ⟨b, rfl⟩ hb1
-    have hb : b ≠ 0 := fun h => hb1 (by rw [h]; exact uElt_zero_eq_one)
+    have hb : b ≠ 0 := fun h => hb1 (by rw [h]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
     obtain ⟨t, ht0, htb⟩ := exists_ne_ne h4 b
     refine ⟨uElt 0 t 0 0, ⟨t, rfl⟩, fun h => ht0 (hne t 0 h), fun h => htb (uElt_inj h).2.1⟩
   have hZl : rootLong K ≤ W := by
@@ -146,7 +147,7 @@ theorem eq_rootShort_or_rootLong {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤
     refine le_of_singer hWn hRl hxlB hxlc hxlt ?_ (p := uElt 0 0 c₀ 0) (q := uElt 0 b₀ 0 0)
       ⟨c₀, rfl⟩ ⟨b₀, rfl⟩ (fun h => hc₀ (hne' c₀ h)) (by rw [← uElt_center_mul']; exact hw₀)
     rintro _ ⟨c, rfl⟩ hc1
-    have hc : c ≠ 0 := fun h => hc1 (by rw [h]; exact uElt_zero_eq_one)
+    have hc : c ≠ 0 := fun h => hc1 (by rw [h]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
     obtain ⟨t, ht0, htc⟩ := exists_ne_ne h4 c
     refine ⟨uElt 0 0 t 0, ⟨t, rfl⟩, fun h => ht0 (hne' t h), fun h => htc (uElt_inj h).2.2.1⟩
   have hZW : antiUnipotentCenter K ≤ W := by
@@ -220,13 +221,6 @@ theorem eq_one_of_commute_tv {M : SL₂ K} (h1 : M * tv1 = tv1 * M) (h2 : M * tv
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hp, hq, hr, ← hps]
 
-omit [Finite K] in
-theorem units_eq_one_of_sq_eq_one {l : Kˣ} (h : (l : K) ^ 2 = 1) : l = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : ((l : K) - 1) ^ 2 = 0 := by linear_combination h + (1 - (l : K)) * h2
-  have := pow_eq_zero_iff (two_ne_zero) |>.1 h1
-  exact Units.ext (by rw [Units.val_one]; linear_combination this)
-
 end Parabolic
 
 section RootAxis
@@ -234,22 +228,14 @@ section RootAxis
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
 
 omit [Finite K] in
-theorem rootCoord_injective (i : Axis) : Function.Injective (rootCoord K i) := by
-  cases i
-  · intro x y h
-    exact (uElt_inj h).2.1
-  · intro x y h
-    exact (uElt_inj h).2.2.1
-
-omit [Finite K] in
 theorem rootCoord_mul_self (i : Axis) (x : K) : rootCoord K i x * rootCoord K i x = 1 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   cases i
   · show uElt (0 : K) x 0 0 * uElt 0 x 0 0 = 1
-    rw [uElt_mul, ← uElt_zero_eq_one]
+    rw [uElt_mul, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     congr 1 <;> first | ring1 | linear_combination x * h2
   · show uElt (0 : K) 0 x 0 * uElt 0 0 x 0 = 1
-    rw [uElt_mul, ← uElt_zero_eq_one]
+    rw [uElt_mul, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
     congr 1 <;> first | ring1 | linear_combination x * h2
 
 theorem mem_rootU_of_commute_two_elements (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (i : Axis)
@@ -312,7 +298,7 @@ theorem mem_rootU_of_commute_two_elements (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ 
       a * (dHom K i l * rootCoord K i 1 * (dHom K i l)⁻¹) * a⁻¹ := by group
   rw [h5, hs.d_coord l 1, h3] at h4
   have h6 : (l : K) ^ 2 * 1 = 1 := rootCoord_injective i h4
-  have hl : l = 1 := units_eq_one_of_sq_eq_one (by simpa using h6)
+  have hl : l = 1 := unit_eq_one_of_sq_eq_one (by simpa using h6)
   subst hl
   simpa using haU
 
@@ -326,21 +312,13 @@ theorem rootN_lt_top (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (i : Axis) : rootN
   · exact hd.lt_top₂
 
 omit [Finite K] in
-theorem rootU_le_center (i : Axis) : rootU K i ≤ antiUnipotentCenter K := by
-  cases i
-  · rintro _ ⟨b, rfl⟩
-    exact ⟨b, 0, rfl⟩
-  · rintro _ ⟨c, rfl⟩
-    exact ⟨0, c, rfl⟩
-
-omit [Finite K] in
 theorem rootU_le_antiUnipotent (i : Axis) : rootU K i ≤ antiUnipotent K :=
-  (rootU_le_center i).trans (antiUnipotentCenter_le)
+  (LocalAnalysis.SymplecticFourStandard.OneAxisRadical.rootU_le_center i).trans (antiUnipotentCenter_le)
 
 omit [Finite K] in
 theorem rootU_comm (i : Axis) {w s : antiSp K} (hw : w ∈ rootU K i) (hs : s ∈ antiUnipotent K) :
     w * s = s * w :=
-  antiUnipotentCenter_comm (rootU_le_center i hw) hs
+  antiUnipotentCenter_comm (LocalAnalysis.SymplecticFourStandard.OneAxisRadical.rootU_le_center i hw) hs
 
 theorem rootC_perfect (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) (i : Axis) :
     ⁅rootC K i, rootC K i⁆ = rootC K i :=

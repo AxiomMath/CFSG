@@ -55,10 +55,10 @@ theorem le_of_isExtraspecialExpP_of_gamma
       rw [Nat.card_zpowers, hord]
     have hrank : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers (a : G)) :=
       CFSG.SectionRank.le_pRank (p := 3) (k := 1) (by norm_num) le_rfl
-        (CFSG.Open.isElemAbelian_zpowers (p := 3) h3a) (by simpa using hcard)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) h3a) (by simpa using hcard)
     have hPaQ : Subgroup.zpowers (a : G) ≤ Q := Subgroup.zpowers_le.mpr (hEQ a.2)
     have hN : Subgroup.normalizer (↑(Subgroup.zpowers (a : G)) : Set G) ≤ D.M :=
-      (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1)
+      (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1)
         (Q := Subgroup.zpowers (a : G)) (P := Q) hPaQ hrank).trans hΓ
     refine (Subgroup.map_le_iff_le_comap).mpr ?_
     intro o ho

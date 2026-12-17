@@ -11,21 +11,10 @@ namespace CFSG.ComponentClassification.RestrictedStd.Spor
 
 open CFSG Subgroup
 
-theorem eq_top_of_isComponent_of_isQuasisimple {X : Type*} [Group X] (hX : IsQuasisimple X)
-    {B : Subgroup X} (hB : IsComponent B) : B = ⊤ := by
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hX hB.2 with h | h
-  · exact h
-  · exfalso
-    have : Nontrivial B := LocalCores.isQuasisimple_nontrivial hB.1
-    have hcomm : ∀ a b : B, a * b = b * a := fun a b => Subtype.ext
-      (mem_center_iff.1 (h a.2) b).symm
-    have : Group.IsPerfect B := hB.1.1
-    exact Group.IsPerfect.not_isSolvable B (Group.isSolvable_of_comm hcomm)
-
 theorem compsSatisfy_of_isQuasisimple {X : Type} [Group X] (hX : IsQuasisimple X)
     {Q : (Y : Type) → [Group Y] → Prop} (hQ : IsoInvariant Q) (h : Q X) : CompsSatisfy X Q := by
   intro B hB
-  have hB' := eq_top_of_isComponent_of_isQuasisimple hX hB
+  have hB' := OddSelector.eq_top_of_isComponent_quasisimple hX hB
   exact hQ B X ((MulEquiv.subgroupCongr hB').trans Subgroup.topEquiv) h
 
 theorem eq_of_isComponent_of_simple_normal {X : Type*} [Group X] [Finite X] {K : Subgroup X}

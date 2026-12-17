@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheck
 public import CFSG.Sporadic.SuzOddCore.Restrict
 public import CFSG.Sporadic.SuzOddCore.GammaBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Sporadic.OddCore.Suz2308
+public import CFSG.Sporadic.SuzOddCore.ThreeLocalCheckInputs
 
 public noncomputable section
 
@@ -16,7 +18,7 @@ theorem threeLocal_parts :
     zChecks = true ∧ localChecks fullExtArrs = true ∧
     sylowCenterChecks (tFullOf fullExtArrs) (compactEnum (tFullOf fullExtArrs)) = true ∧
     fusionNormChecks = true := by
-  have h := threeLocal_check
+  have h := CertificateChecks.KernelSpor.OddCore.S2308.facts2308
   simp only [threeChecks, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -107,12 +109,6 @@ theorem ncard_suzDeltaΩ :
   rw [e, Set.ncard_range_of_injective localDomain_points.pt_injective, Nat.card_eq_fintype_card,
     Fintype.card_fin]
 
-theorem suzS_mem_suzP
-    {j : ℕ} (hj : j < 10) : suzS j ∈ suzP := by
-  rw [← certChain_originalSubgroup]
-  have := certChain_eqns.strong_mem ⟨j, hj⟩
-  rwa [certChain_strong_get] at this
-
 theorem certStabIdx_lt {j : ℕ} (hj : j ∈ certStabIdx) : j < 10 := by
   simp only [certStabIdx, List.mem_cons, List.not_mem_nil, or_false] at hj
   omega
@@ -121,11 +117,11 @@ theorem suzH0_le_suzP :
     suzH0 ≤ suzP := by
   rw [suzH0, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
-  exact suzS_mem_suzP (certStabIdx_lt hj)
+  exact CertificateChecks.KernelSpor.OddCore.S2308.suzS_memP (certStabIdx_lt hj)
 
 theorem suzS_zero_iff
     {j : ℕ} (hj : j < 10) : suzS j 0 = 0 ↔ j ∈ certStabIdx := by
-  have hidx := certChain_check.2.2.2.1 1 (by norm_num)
+  have hidx := Certificates.certificate2292.2.2.2.1 1 (by norm_num)
   have e : certLevelIdx 1 = certStabIdx := rfl
   rw [← e, ← hidx, levelIdx, List.mem_filter, List.mem_range, certStrongArrs_size, fixesFirst,
     allLt_iff]
@@ -176,24 +172,6 @@ theorem mem_suzH0_iff
   rw [suzH0_eq_stab, Subgroup.mem_inf, MulAction.mem_stabilizer_iff]
   rfl
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := Finite.surjective_of_injective hf ⟨g * x * g⁻¹, hx⟩
-  have hyx : (y : G) = x := by
-    have := congrArg Subtype.val hy
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact this
-  rw [← hyx]
-  exact y.2
-
 theorem conj_mem_zpowers {G : Type*} [Group G] {g x : G} {k : ℤ} (h : g * x * g⁻¹ = x ^ k)
     {y : G} (hy : y ∈ Subgroup.zpowers x) : g * y * g⁻¹ ∈ Subgroup.zpowers x := by
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -220,7 +198,7 @@ theorem suzH0_le_normalizer :
     suzH0 ≤ Subgroup.normalizer (suzQ : Set (Equiv.Perm (Fin 22880))) := by
   rw [suzH0, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   rcases suzS_conj_suzZ hj with h | h
   · exact conj_mem_zpowers h hy
   · exact conj_mem_zpowers h hy
@@ -232,7 +210,7 @@ theorem evalWord_mem {M S : Type*} [Group M] {ι : S → M} {H : Subgroup M} (h 
 
 theorem strongWord_mem_suzP
     (w : List ℤ) : strongWord w ∈ suzP :=
-  evalWord_mem (fun h : Fin 10 => suzS_mem_suzP h.2) _
+  evalWord_mem (fun h : Fin 10 => CertificateChecks.KernelSpor.OddCore.S2308.suzS_memP h.2) _
 
 theorem suzZ_mem_suzP :
     suzZ ∈ suzP := suzP.pow_mem (strongWord_mem_suzP _) _

@@ -5,6 +5,7 @@ public import CFSG.Fischer.T46Unitary
 import all CFSG.Fischer.F4
 public import Certificates.Data.CFSGNative.Fischer.Polar
 public import CFSG.Fischer.UnitaryTransport
+import CFSG.Shared.Fischer.UnitaryPerm
 
 public section
 
@@ -64,40 +65,12 @@ theorem tvTabs_size (m : Fin 693) : tvTabs[m.val]!.size = 693 := by
 
 theorem compT_size (P Q : Table) : (compT 693 P Q).size = 693 := by unfold compT; simp
 
-theorem ψV_add_smul' (x w : W) (c : F4) : ψV (x + c • w) = ψV x + ψ c • ψV w := by
-  funext i
-  simp only [ψV, Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_add, map_mul]
-
-theorem ψGL_tvGL_mulVec (w : W) (hw : hermStd w w = 0) (x : Blueprint.Fischer.V) :
-    ((ψGL (tvGL w hw) : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).mulVec x =
-      x + hermitian 1 x (ψV w) • ψV w := by
-  obtain ⟨x0, rfl⟩ := ψV_surjective x
-  rw [ψGL_val, tvGL_val, mulVec_ψ, tvM_mulVec, ψV_add_smul', hermitian_ψ, herm_eq_std]
-
-theorem ψV_ne_zero' {w : W} (hw : w ≠ 0) : ψV w ≠ 0 := by
-  intro h
-  apply hw
-  apply ψV_injective
-  rw [h]
-  funext i
-  simp [ψV]
-
 theorem tvPsu_mem (u : Fin 693) : tvPsu u ∈ Transvections 1 := by
-  refine ⟨suEquiv (tvSU' u), rfl, ψV (uVec u), ψV_ne_zero' (uVec_ne_zero ptsFacts u.2), ?_, ?_⟩
+  refine ⟨suEquiv (tvSU' u), rfl, ψV (uVec u), Sporadic.Fi22.ψV_ne_zero (uVec_ne_zero ptsFacts u.2), ?_, ?_⟩
   · rw [hermitian_ψ, herm_eq_std, uVec_iso ptsFacts u.2, map_zero]
   · intro x
     rw [suEquiv_val]
-    exact ψGL_tvGL_mulVec _ (uVec_iso ptsFacts u.2) x
-
-private theorem cube_one' : ∀ c : F4, c ≠ 0 → c ^ 2 * c = 1 := by decide
-
-theorem tvM_smul' {c : F4} (hc : c ≠ 0) (w : W) : tvM (c • w) = tvM w := by
-  rw [Matrix.ext_iff_mulVec]
-  intro x
-  rw [tvM_mulVec, tvM_mulVec, hermStd_smul_right, smul_smul]
-  congr 2
-  calc c ^ 2 * hermStd x w * c = (c ^ 2 * c) * hermStd x w := by ring
-    _ = hermStd x w := by rw [cube_one' c hc, one_mul]
+    exact Sporadic.Fi22.ψGL_tv_mulVec _ (uVec_iso ptsFacts u.2) x
 
 theorem exists_tvPsu (q : PSU (1 : Matrix (Fin 6) (Fin 6) K)) (hq : q ∈ Transvections 1) :
     ∃ u : Fin 693, q = tvPsu u := by
@@ -113,12 +86,12 @@ theorem exists_tvPsu (q : PSU (1 : Matrix (Fin 6) (Fin 6) K)) (hq : q ∈ Transv
     show tvM (uVec (ptIdx w0)) = tvM w0
     rw [uVec_ptIdx ptsFacts hw0 hiso]
     obtain ⟨c, hc, hcw⟩ := normV_eq_smul hw0
-    rw [hcw, tvM_smul' hc]
+    rw [hcw, Sporadic.Fi22.tvM_smul hc]
   apply Subtype.ext
   apply Units.ext
   rw [Matrix.ext_iff_mulVec]
   intro x
-  rw [hact x, suEquiv_val, hgl, ψGL_tvGL_mulVec]
+  rw [hact x, suEquiv_val, hgl, Sporadic.Fi22.ψGL_tv_mulVec]
 
 theorem transvections_eq : Transvections (1 : Matrix (Fin 6) (Fin 6) K) = Set.range tvPsu := by
   ext q

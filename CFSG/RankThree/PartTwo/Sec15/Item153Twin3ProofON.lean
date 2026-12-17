@@ -21,10 +21,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item169HJ
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 public import Certificates.Data.Item434SporWords
@@ -35,6 +32,11 @@ import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1515
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofTools
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.ON.Certificate
 
 public section
 
@@ -170,7 +172,7 @@ theorem step156ONXK_of_onk {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
   have hPKh : P ≤ CFSG.Open.pCoreOf 2 Kh :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hKhP hP2
   have hKh2 : Kh ∈ scriptY2 A :=
-    ⟨⟨fun htop => hY.prop.1.1.1 (top_le_iff.mp (htop ▸ hKhY)), Sec14.le_normalizer_sup hAK hAP⟩,
+    ⟨⟨fun htop => hY.prop.1.1.1 (top_le_iff.mp (htop ▸ hKhY)), Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAK hAP⟩,
       fun h0 => hY.prop.2.2 (le_bot_iff.mp (h0 ▸ hPKh))⟩
   have hKhF : generalizedFitting ↥Kh = CFSG.pCore 2 ↥Kh := by
     refine (isCharacteristicP_iff_generalizedFitting_eq_pCore ↥Kh 2).mp ?_
@@ -183,7 +185,7 @@ theorem step156ONXK_of_onk {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
   have hAX₁ : A ≤ Subgroup.normalizer (X₁ : Set G) := hX₁0.1.1.2
   have hNX₁ : X₁ ⊓ P ≤ CFSG.Open.pCoreOf 2 X₁ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Late.le_normalizer_inf Subgroup.le_normalizer (hX₁Y.trans hYP)) (hP2.to_le inf_le_right)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hX₁Y.trans hYP)) (hP2.to_le inf_le_right)
   have hKP : ∀ x ∈ X₁, ∃ k ∈ K, ∃ u ∈ P, x = k * u := by
     intro x hx
     have hxKh : x ∈ ((K ⊔ P : Subgroup G) : Set G) := hX₁Kh hx
@@ -221,7 +223,7 @@ theorem step156ONXK_of_onk {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
         exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
       ·
         have hKb' : Sec4.IsTripleCover ↥f.range (alternatingGroup (Fin 6)) :=
-          Proof1515.isTripleCover_congr (MulEquiv.subgroupCongr hrange.symm) hKbar
+          KFacts.KS14.isTripleCover_congr (MulEquiv.subgroupCongr hrange.symm) hKbar
         have hn : ((CFSG.pCore 2 ↥X₁).map f.rangeRestrict).Normal :=
           Subgroup.Normal.map inferInstance _ f.rangeRestrict_surjective
         have h2 : IsPGroup 2 ((CFSG.pCore 2 ↥X₁).map f.rangeRestrict) :=
@@ -237,7 +239,7 @@ theorem step156ONXK_of_onk {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14S
     have e : ↥X₁ ⧸ CFSG.pCore 2 ↥X₁ ≃* ↥Kb :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         ((QuotientGroup.quotientKerEquivRange f).trans (MulEquiv.subgroupCongr hrange))
-    exact Proof1515.isTripleCover_congr e.symm hKbar
+    exact KFacts.KS14.isTripleCover_congr e.symm hKbar
   ·
     exact X₁.mul_mem ((Subgroup.mem_normalizer_iff.mp (hAX₁ hc₀A) x).mp hx) (X₁.inv_mem hx)
   ·

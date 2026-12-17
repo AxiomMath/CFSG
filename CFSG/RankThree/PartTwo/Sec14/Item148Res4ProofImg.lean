@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148RankProofImg
 import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofA10Gen
 import CFSG.RankThree.PartTwo.Sec14.Closure
 import CFSG.RankThree.PartTwo.Sec14.LBNatural
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -40,7 +42,7 @@ theorem mem_normalizer_img148_deltaZero {A Y : Subgroup G} [(ker148 A Y).Normal]
     n ∈ Subgroup.normalizer (img148 A Y (deltaZero A (lB A) Y) :
       Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
   have hT : IsPGroup 3 ↥(A.subgroupOf (Y ⊔ A)) := by
-    refine isPGroup_three_of_pow148 fun b hb => ?_
+    refine isPGroup_three_of_pow_three fun b hb => ?_
     exact Subtype.ext (by simpa using hA3 _ (Subgroup.mem_subgroupOf.mp hb))
   have : Fact (IsPGroup 3 ↥(A.subgroupOf (Y ⊔ A))) := ⟨hT⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -124,7 +126,7 @@ theorem step148RankImgGe_of (hF : Step148RankImgGeField) : Step148RankImgGe := b
   have hKYC : K ≤ Y ⊓ Subgroup.centralizer ({e} : Set G) := le_of_mem_thetaComponentsIn hK
   have hKC : K ≤ Subgroup.centralizer ({e} : Set G) := hKYC.trans inf_le_right
   have hKX : K ≤ deltaZero A (lB A) Y :=
-    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 (hKYC.trans inf_le_left))
+    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono (hKYC.trans inf_le_left))
   have hle : img148 A Y A ≤ img148 A Y J :=
     Item148Rank.img148_le_of_lift148Ten148 hAF hAY he hK hKJ hJY hAJ hkt.1 hTen
   have he1 : e ≠ 1 := hP.2.2.2.2.1

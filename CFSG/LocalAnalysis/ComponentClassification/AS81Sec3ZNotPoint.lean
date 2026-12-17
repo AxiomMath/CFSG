@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -59,34 +66,6 @@ theorem le_centralizer_of_isPGroup_thirteen {T Q : Subgroup G} (hT : IsPGroup 13
   rw [mem_subgroupOf, mem_centralizer_iff] at h1
   exact (h1 t ht).symm
 
-omit [Finite G] in
-theorem mem_normalizer_sup_of_mem_of_mem {X L : Subgroup G} {n : G}
-    (hX : n ∈ normalizer (X : Set G)) (hL : n ∈ normalizer (L : Set G)) :
-    n ∈ normalizer ((X ⊔ L : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hX hL ⊢
-  rw [Subgroup.map_sup, hX, hL]
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_normalizes {Q : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (Q : Set G)) : n ∈ normalizer (centralizer (Q : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro c
-  have key : ∀ m ∈ normalizer (Q : Set G), ∀ c ∈ centralizer (Q : Set G),
-      m * c * m⁻¹ ∈ centralizer (Q : Set G) := by
-    intro m hm c hc
-    rw [mem_centralizer_iff]
-    intro q hq
-    have hq' : m⁻¹ * q * m ∈ Q := by
-      have := (mem_normalizer_iff.mp (inv_mem hm) q).mp hq
-      rwa [inv_inv] at this
-    have h1 := mem_centralizer_iff.mp hc _ hq'
-    calc q * (m * c * m⁻¹) = m * ((m⁻¹ * q * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * q * m)) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * q := by group
-  refine ⟨key n hn c, fun h => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ h
-  rwa [show n⁻¹ * (n * c * n⁻¹) * n⁻¹⁻¹ = c by group] at this
-
 theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
     (hK : ∀ N : Subgroup G, N ≤ K → K ≤ normalizer (N : Set G) → N = ⊥ ∨ N = K)
     (hK2 : 2 ^ 10 ∣ Nat.card K) (hK13 : 13 ∣ Nat.card K)
@@ -100,16 +79,16 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
   obtain ⟨X, hXdef⟩ : ∃ X, X = Q₁ ⊔ O := ⟨_, rfl⟩
   rw [← hXdef] at hKX
   have hQ₁2 : IsPGroup 2 Q₁ := IsPGroup.of_card hQ₁
-  have hOQ : O ⊓ Q₁ = ⊥ := two_subgroup_of_odd_eq_bot _ O (hQ₁2.to_le inf_le_right) hO inf_le_left
+  have hOQ : O ⊓ Q₁ = ⊥ := two_in_odd_eq_bot _ O (hQ₁2.to_le inf_le_right) hO inf_le_left
   have hcardX : Nat.card X = Nat.card O * 2 ^ 9 := by
-    have h := card_sup_mul_card_inf (H := O) (R := Q₁) hQ₁O
+    have h := card_sup_mul_card_inf_ch62 (A := O) (C := Q₁) hQ₁O
     rwa [hOQ, Subgroup.card_bot, mul_one, sup_comm, ← hXdef, hQ₁] at h
   have hO0 : Nat.card O ≠ 0 := Nat.card_pos.ne'
   have hOv : (Nat.card O).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd fun h =>
       (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h)
   have hXv : (Nat.card X).factorization 2 = 9 := by
-    rw [hcardX, Nat.factorization_mul hO0 (by norm_num), Finsupp.coe_add, Pi.add_apply, hOv,
+    rw [hcardX, Nat.factorization_mul hO0 (by norm_num), FunLike.coe_add, Pi.add_apply, hOv,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same, zero_add]
   have hQ₁X : Q₁ ≤ X := hXdef ▸ le_sup_left
   have hsyl : IsSylowOf 2 Q₁ X := isSylowOf_of_card hQ₁X (by rw [hQ₁, hXv])
@@ -138,7 +117,7 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
   have hKY : K ≤ Y := hYdef ▸ le_sup_right
   have hYX : Y ≤ normalizer (X : Set G) := hYdef ▸ sup_le le_normalizer hKX
   have hcardY : Nat.card Y = Nat.card X * Nat.card K := by
-    have h := card_sup_mul_card_inf (H := X) (R := K) hKX
+    have h := card_sup_mul_card_inf_ch62 (A := X) (C := K) hKX
     rwa [inf_comm, hKX1, Subgroup.card_bot, mul_one, ← hYdef] at h
   obtain ⟨N, hNdef⟩ : ∃ N, N = Y ⊓ normalizer (Q₁ : Set G) := ⟨_, rfl⟩
   have hNY : N ≤ Y := hNdef ▸ inf_le_left
@@ -154,7 +133,7 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
     obtain ⟨x, hx, hxw⟩ := hsyl.exists_mem_conj hy'
     have hn : x⁻¹ * y ∈ N := by
       rw [hNdef]
-      refine ⟨mul_mem (hXY (inv_mem hx)) hy, AS76b.mem_normalizer_of_map_conj_le ?_⟩
+      refine ⟨mul_mem (hXY (inv_mem hx)) hy, mem_normalizer_of_map_le ?_⟩
       rintro _ ⟨q, hq, rfl⟩
       have h1 : (MulAut.conj y).toMonoidHom q ∈ Q₁.map (MulAut.conj y).toMonoidHom :=
         Subgroup.mem_map_of_mem _ hq
@@ -166,10 +145,10 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
       exact h2
     have e : y = x * (x⁻¹ * y) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hn)
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hn)
   have hNX : N ≤ normalizer (X : Set G) := hNY.trans hYX
   have hcardN : Nat.card N = Nat.card K * Nat.card (X ⊓ N : Subgroup G) := by
-    have h := card_sup_mul_card_inf (H := X) (R := N) hNX
+    have h := card_sup_mul_card_inf_ch62 (A := X) (C := N) hNX
     rw [hfr, hcardY, mul_assoc] at h
     exact (Nat.eq_of_mul_eq_mul_left Nat.card_pos h).symm
   obtain ⟨T13, hT13⟩ := exists_isSylowOf 13 N
@@ -188,17 +167,17 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
     refine sup_le (hXM.trans le_normalizer) ?_
     intro n hn
     rw [hMdef]
-    refine mem_normalizer_sup_of_mem_of_mem (hNX hn) ?_
+    refine mem_normalizer_sup_of_mem (hNX hn) ?_
     rw [hLdef]
     have h1 : n ∈ normalizer (Y : Set G) := le_normalizer (hNY hn)
     have h2 : n ∈ normalizer (centralizer (Q₁ : Set G) : Set G) :=
-      mem_normalizer_centralizer_of_normalizes (hNQ hn)
+      mem_normalizer_centralizer_of_mem_normalizer (hNQ hn)
     rw [mem_normalizer_iff] at h1 h2 ⊢
     intro w
     rw [mem_inf, mem_inf, h1 w, h2 w]
   rcases hK (K ⊓ M) inf_le_left (hKN M (hKY.trans hYM)) with hKM | hKM
   ·
-    have hcard := card_sup_mul_card_inf (H := M) (R := K) (hKY.trans hYM)
+    have hcard := card_sup_mul_card_inf_ch62 (A := M) (C := K) (hKY.trans hYM)
     rw [inf_comm, hKM, Subgroup.card_bot, mul_one] at hcard
     have hle : Nat.card (M ⊔ K : Subgroup G) ≤ Nat.card Y := Subgroup.card_le_of_le (sup_le hMY hKY)
     rw [hcard, hcardY] at hle
@@ -208,14 +187,14 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
     have hT13X : T13 ≤ X ⊓ N := le_inf ((hT13L.trans hLM).trans hMeq.symm.le) hT13.le
     have h2 := Subgroup.card_dvd_of_le hT13X
     rw [hT13.card_eq, Nat.Prime.pow_dvd_iff_le_factorization (by norm_num) Nat.card_pos.ne',
-      hcardN, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.coe_add,
+      hcardN, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', FunLike.coe_add,
       Pi.add_apply] at h2
     have h3 : 1 ≤ (Nat.card K).factorization 13 :=
       (Nat.Prime.dvd_iff_one_le_factorization (by norm_num) Nat.card_pos.ne').mp hK13
     omega
   ·
     have hKM' : K ≤ M := hKM ▸ inf_le_right
-    have hcard := card_sup_mul_card_inf (H := X) (R := L) hLX
+    have hcard := card_sup_mul_card_inf_ch62 (A := X) (C := L) hLX
     rw [← hMdef] at hcard
     obtain ⟨PL, hPL⟩ := exists_isSylowOf 2 L
     have hPLz : PL ≤ zpowers z := hC PL (hPL.le.trans hLC) hPL.isPGroup
@@ -230,8 +209,8 @@ theorem false_of_thirteen {K Q₁ O : Subgroup G} {z : G}
     have h2 : (Nat.card M * Nat.card (X ⊓ L : Subgroup G)).factorization 2 =
         (Nat.card X * Nat.card L).factorization 2 := by rw [hcard]
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.coe_add, Pi.add_apply,
-      Finsupp.coe_add, Pi.add_apply, hXv] at h2
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', FunLike.coe_add, Pi.add_apply,
+      FunLike.coe_add, Pi.add_apply, hXv] at h2
     omega
 
 section Sec3
@@ -285,7 +264,7 @@ theorem sec3ZNotPoint_of
   have hQ₀z : Q₀ ≤ centralizer ({z} : Set G) := fun q hq =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hzQ₀.2 q hq)
   have hQ₁z : Q₀ ⊔ Q ≤ centralizer ({z} : Set G) := sup_le hQ₀z hQz
-  have hzQ₁ : z ∈ Q₀ ⊔ Q := mem_sup_right hzQ.1
+  have hzQ₁ : z ∈ Q₀ ⊔ Q := Subgroup.mem_sup_right hzQ.1
   have hzC : z ∈ centralizer ((Q₀ ⊔ Q : Subgroup G) : Set G) :=
     mem_centralizer_iff.mpr fun q hq => mem_centralizer_singleton_iff.mp (hQ₁z hq)
   have hzh' : h * z * h⁻¹ ∈ R := (mem_rightConjugate_iff R h z).mp hzh

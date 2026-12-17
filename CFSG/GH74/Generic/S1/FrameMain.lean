@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S1.FrameNormUni
 public import CFSG.GH74.Generic.S1.FrameLift
 public import CFSG.GH74.Generic.S1.Defs
 public import CFSG.GH74.Generic.S1.FrameGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,12 +16,6 @@ open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.Assembly.LowTwoRank Subgroup CFSG.GH74.G
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem ringChar_ne_two_of_ne {F : Type} [Field F] (h2 : (2 : F) ≠ 0) : ringChar F ≠ 2 := by
-  intro h
-  apply h2
-  have := (ringChar.spec F 2).2 (by rw [h])
-  simpa using this
 
 theorem exists_lift_bar {x : G} (c : CentralizerBar x) :
     ∃ (g : G) (hg : g ∈ centralizer ({x} : Set G)), barOf hg = c := by
@@ -97,8 +93,8 @@ theorem s1_frame_lin {x : G} (hx : orderOf x = 2) {K : Subgroup (CentralizerBar 
   classical
   obtain ⟨ρ, hρ2, hρdet, hρact⟩ := hR
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
-  have hchar : ringChar F ≠ 2 := ringChar_ne_two_of_ne h2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
+  have hchar : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨ρ', P, hρ', hP, -⟩ := exists_refl_conj hchar hρ2 hρdet
   have hact0 : ∀ n : ↥K, ((e (α n) : ↥(StatedSL 4 F)) : GL (Fin 4) F) =
       ρ * ((e n : ↥(StatedSL 4 F)) : GL (Fin 4) F) * ρ⁻¹ := fun n => by
@@ -115,7 +111,7 @@ theorem s1_frame_lin {x : G} (hx : orderOf x = 2) {K : Subgroup (CentralizerBar 
     exact Subtype.ext (xbar_comm x (g : CentralizerBar x))
   have hz1 : (⟨xbar x, hxK⟩ : ↥K) ≠ 1 := fun h => xbar_ne_one hx (congrArg Subtype.val h)
   have hxe0 : ((e ⟨xbar x, hxK⟩ : ↥(StatedSL 4 F)) : GL (Fin 4) F) = -1 := by
-    have hc := (mem_center_iff_of_mulEquiv e _).2 hz
+    have hc := (mem_center_iff_equiv e _).2 hz
     rcases (mem_center_statedSL_four_iff hF _).1 hc with h | h
     · exfalso
       apply hz1
@@ -143,7 +139,7 @@ theorem s1_frame_uni {x : G} (hx : orderOf x = 2) {K : Subgroup (CentralizerBar 
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact hqodd.pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hnorm : ∀ k ∈ StatedSU 4 q F, ρ * k * ρ⁻¹ ∈ StatedSU 4 q F := fun k hk => by
     have := hρact ⟨k, hk⟩
     rw [← this]
@@ -162,7 +158,7 @@ theorem s1_frame_uni {x : G} (hx : orderOf x = 2) {K : Subgroup (CentralizerBar 
     exact Subtype.ext (xbar_comm x (g : CentralizerBar x))
   have hz1 : (⟨xbar x, hxK⟩ : ↥K) ≠ 1 := fun h => xbar_ne_one hx (congrArg Subtype.val h)
   have hxe0 : ((e ⟨xbar x, hxK⟩ : ↥(StatedSU 4 q F)) : GL (Fin 4) F) = -1 := by
-    have hc := (mem_center_iff_of_mulEquiv e _).2 hz
+    have hc := (mem_center_iff_equiv e _).2 hz
     obtain ⟨p, f, hp, hchar, rfl⟩ := exists_prime_pow_of_card_eq_sq hF
     rcases (mem_center_statedSU_four_iff hF hq _).1 hc with h | h
     · exfalso

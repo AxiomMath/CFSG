@@ -8,6 +8,9 @@ public import Mathlib.LinearAlgebra.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import TauCeti.FieldTheory.Finite.FrobeniusFixed
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -31,16 +34,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {U : Type} [AddCommGroup U]
   {Q : QuadraticForm K U}
 
 omit [Finite K] in
-private theorem eq_one_of_sq_eq_one_plane {a : K} (h : a ^ 2 = 1) : a = 1 := by
-  have hfac : (a - 1) * (a - 1) = 0 := by
-    calc (a - 1) * (a - 1) = a ^ 2 - 2 * a + 1 := by ring
-      _ = 1 - 0 + 1 := by rw [h, CharTwo.two_eq_zero, zero_mul]
-      _ = 0 := by rw [sub_zero, one_add_one_eq_two, CharTwo.two_eq_zero]
-  rcases mul_eq_zero.mp hfac with h0 | h0
-  · exact sub_eq_zero.mp h0
-  · exact sub_eq_zero.mp h0
-
-omit [Finite K] in
 private theorem anisotropic_no_eigenvalue_plane (c : U ≃ₗ[K] U)
     (hc : c ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hfix : ∀ u, c u = u → u = 0)
     (hani : ∀ u, Q u = 0 → u = 0) :
@@ -56,23 +49,12 @@ private theorem anisotropic_no_eigenvalue_plane (c : U ≃ₗ[K] U)
     rcases mul_eq_zero.mp h0 with h' | h'
     · exact sub_eq_zero.mp h'
     · exact absurd h' huQ
-  have hlam : lam = 1 := eq_one_of_sq_eq_one_plane hsq
+  have hlam : lam = 1 := eq_one_of_sq_eq_one hsq
   rw [hlam, one_smul] at h
   exact hu0 (hfix u h)
 
-omit [Finite K] [CharP K 2] in
-private theorem exists_map_ne_zero_plane (hU : Module.finrank K U = 2)
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) : ∃ u : U, Q u ≠ 0 := by
-  classical
-  have : Nontrivial U := Module.nontrivial_of_finrank_pos (by rw [hU]; norm_num)
-  by_contra h
-  push Not at h
-  obtain ⟨u, hu⟩ := exists_ne (0 : U)
-  refine hu (hQ.1 u fun v => ?_)
-  simp [polarBilin_apply_apply, polar, h]
-
 omit [Finite K] in
-private theorem not_scalar_plane (hU : Module.finrank K U = 2)
+public theorem not_scalar_plane (hU : Module.finrank K U = 2)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (c : U ≃ₗ[K] U)
     (hc : c ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hfix : ∀ u, c u = u → u = 0) :
     ∀ a : K, (c : Module.End K U) ≠ a • 1 := by
@@ -160,16 +142,6 @@ private theorem minpoly_irreducible_plane (hU : Module.finrank K U = 2)
     exact minpoly_not_isRoot_plane (Q := Q) hU hQ c hc hfix hani x
 
 end PlaneFacts
-
-omit [Finite F] [CharP F 2] in
-theorem framePoly_monic (t : F) : (OmNsRootGen.framePoly t).Monic := by
-  unfold OmNsRootGen.framePoly
-  monicity!
-
-omit [Finite F] [CharP F 2] in
-theorem framePoly_natDegree (t : F) : (OmNsRootGen.framePoly t).natDegree = 2 := by
-  unfold OmNsRootGen.framePoly
-  compute_degree!
 
 abbrev FrameField (t : F) : Type := AdjoinRoot (OmNsRootGen.framePoly t)
 
@@ -360,8 +332,8 @@ theorem framePoly_irreducible (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
     have hint : IsIntegral F (planeEquiv hF a : ↥(U a) →ₗ[F] ↥(U a)) :=
       (Module.End.isIntegral (R := F) (M := ↥(U a))).isIntegral _
     refine (Polynomial.eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hint)
-      (framePoly_monic t) hdvd ?_).symm
-    rw [hdeg, framePoly_natDegree]
+      (OmNsRootGen.framePoly_monic t) hdvd ?_).symm
+    rw [hdeg, OmNsRootGen.framePoly_natDegree]
   have hdec := minpoly_irreducible_plane (Q := Q.comp (U a).subtype) (hF.finrank_eq a)
     (hF.nondeg a) (planeEquiv hF a) (planeEquiv_mem_orthogonalGroup hF a)
     (planeEquiv_eq_self_imp_eq_zero hF a) (planeEquiv_anisotropic hF a)
@@ -371,10 +343,10 @@ omit [Finite F] [CharP F 2] in
 theorem natCard_frameField [Fact (Irreducible (OmNsRootGen.framePoly t))] :
     Nat.card (FrameField t) = Nat.card F ^ 2 := by
   have : Module.Finite F (FrameField t) :=
-    (AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (framePoly_monic t)).finite
+    (AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (OmNsRootGen.framePoly_monic t)).finite
   have hdim : Module.finrank F (FrameField t) = 2 := by
-    rw [(AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (framePoly_monic t)).finrank,
-      framePoly_natDegree]
+    rw [(AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (OmNsRootGen.framePoly_monic t)).finrank,
+      OmNsRootGen.framePoly_natDegree]
   rw [Module.natCard_eq_pow_finrank (K := F) (V := FrameField t), hdim]
 
 noncomputable def normOne (t : F) : Subgroup (FrameField t)ˣ :=
@@ -384,7 +356,7 @@ omit [CharP F 2] in
 theorem isCyclic_normOne [Fact (Irreducible (OmNsRootGen.framePoly t))] :
     IsCyclic (normOne t) := by
   have : Module.Finite F (FrameField t) :=
-    (AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (framePoly_monic t)).finite
+    (AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (OmNsRootGen.framePoly_monic t)).finite
   have : Finite (FrameField t) := Module.finite_of_finite F
   have : Finite (FrameField t)ˣ := Finite.of_injective Units.val (fun _ _ h => Units.ext h)
   exact Subgroup.isCyclic (normOne t)
@@ -444,7 +416,7 @@ theorem root_not_mem_fieldRange :
   have hmin : minpoly F (AdjoinRoot.root (OmNsRootGen.framePoly t)) =
       OmNsRootGen.framePoly t :=
     (minpoly.eq_of_irreducible_of_monic (Fact.out : Irreducible (OmNsRootGen.framePoly t))
-      (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]) (framePoly_monic t)).symm
+      (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]) (OmNsRootGen.framePoly_monic t)).symm
   have hdvd : minpoly F (AdjoinRoot.root (OmNsRootGen.framePoly t)) ∣
       (Polynomial.X - Polynomial.C a) := by
     refine minpoly.dvd F (AdjoinRoot.root (OmNsRootGen.framePoly t))
@@ -452,7 +424,7 @@ theorem root_not_mem_fieldRange :
     rw [← ha]
     simp
   have hle := Polynomial.natDegree_le_of_dvd hdvd (Polynomial.monic_X_sub_C a).ne_zero
-  rw [hmin, framePoly_natDegree, Polynomial.natDegree_X_sub_C] at hle
+  rw [hmin, OmNsRootGen.framePoly_natDegree, Polynomial.natDegree_X_sub_C] at hle
   omega
 
 theorem root_pow_card_eq_add :
@@ -566,9 +538,9 @@ variable [Fact (Irreducible (OmNsRootGen.framePoly t))]
 omit [Finite F] [CharP F 2] in
 theorem finrank_frameField : Module.finrank F (FrameField t) = 2 := by
   have : Module.Finite F (FrameField t) :=
-    (AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (framePoly_monic t)).finite
-  rw [(AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (framePoly_monic t)).finrank,
-    framePoly_natDegree]
+    (AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (OmNsRootGen.framePoly_monic t)).finite
+  rw [(AdjoinRoot.isAdjoinRootMonic (OmNsRootGen.framePoly t) (OmNsRootGen.framePoly_monic t)).finrank,
+    OmNsRootGen.framePoly_natDegree]
 
 omit [Fact (Irreducible (OmNsRootGen.framePoly t))] [Finite F] in
 theorem planeAlg_aeval_zero (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -1044,24 +1016,13 @@ theorem planeRot_rootNormOne (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t) 
   · intro r hr
     exact hF.apply_of_perp a r (by rwa [mem_orthBlk_perp_iff] at hr)
 
-theorem odd_natCard_add_one : Odd (Nat.card F + 1) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  have hq : Nat.card F = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  rw [hq]
-  obtain ⟨m, hm⟩ : ∃ m, (n : ℕ) = m + 1 := ⟨(n : ℕ) - 1, by have := n.pos; omega⟩
-  have heven : Even (2 ^ (n : ℕ)) := by
-    rw [hm, pow_succ]
-    exact ⟨2 ^ m, by ring⟩
-  exact Even.add_one heven
-
 noncomputable def planeRotDerived (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hT : ∃ T : Submodule F V, Module.finrank F T = 3 ∧ ∀ x ∈ T, Q x = 0) (a : Fin k) :
     normOne t →* ↥(orthDerived Q) :=
   MonoidHom.codRestrict (planeRot hF a) (orthDerived Q) fun z =>
     CFSG.LieType.SeitzGeneration.mem_orthDerived_of_odd_pow hQ hT
-      (odd_natCard_add_one (F := F))
+      (odd_card_add_one (F := F))
       (planeRot_mem_orthogonalGroup hF a z) (planeRot_pow_card_add_one hF a z)
 
 theorem planeRotDerived_commute (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
@@ -1080,39 +1041,6 @@ noncomputable def frameTorusFull (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c
         Commute ((fun _a => planeRotDerived hF hQ hT _a) i x)
           ((fun _a => planeRotDerived hF hQ hT _a) j y)) from
       fun {_a _b : Fin k} hab x y => planeRotDerived_commute hF hQ hT hab x y)
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem noncommProd_apply_of_eq_of_ne {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (g : ι → V ≃ₗ[F] V)
-    (hcomm : (s : Set ι).Pairwise fun x y => Commute (g x) (g y)) {c : ι} (hc : c ∈ s)
-    {x : V} (h : ∀ i ∈ s, i ≠ c → g i x = x) :
-    (s.noncommProd g hcomm) x = g c x := by
-  induction s using Finset.induction_on with
-  | empty => exact absurd hc (Finset.notMem_empty c)
-  | insert a s ha ih =>
-    rw [Finset.noncommProd_insert_of_notMem s a g hcomm ha]
-    have hcomm' : (s : Set ι).Pairwise fun x y => Commute (g x) (g y) :=
-      hcomm.mono fun _ hy => Finset.mem_insert_of_mem hy
-    by_cases hac : a = c
-    · subst hac
-      have h1 : (s.noncommProd g hcomm') x = x := by
-        refine Finset.noncommProd_induction s g hcomm' (fun y => y x = x) ?_ rfl ?_
-        · intro u v hu hv
-          rw [mul_apply_eq_comp, hv, hu]
-        · intro i hi
-          exact h i (Finset.mem_insert_of_mem hi) (fun hia => ha (hia ▸ hi))
-      rw [mul_apply_eq_comp, h1]
-    · have hcs : c ∈ s := by
-        rcases Finset.mem_insert.mp hc with hca | hcs
-        · exact absurd hca.symm hac
-        · exact hcs
-      have h1 : (s.noncommProd g hcomm') x = g c x :=
-        ih hcomm' hcs fun i hi hic => h i (Finset.mem_insert_of_mem hi) hic
-      rw [mul_apply_eq_comp, h1]
-      have hcomm_ac : Commute (g a) (g c) :=
-        hcomm (Finset.mem_insert_self a s) (Finset.mem_insert_of_mem hcs) hac
-      rw [← mul_apply_eq_comp, hcomm_ac.eq, mul_apply_eq_comp,
-        h a (Finset.mem_insert_self a s) hac]
 
 theorem frameTorusFull_coe (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)

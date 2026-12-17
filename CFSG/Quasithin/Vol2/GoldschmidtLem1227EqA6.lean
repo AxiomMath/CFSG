@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.Sp62S6Over
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Cases
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqAbs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -44,12 +46,12 @@ theorem card_S6 : Nat.card S6 = 8 :=
   (Nat.card_congr (Subgroup.subgroupOfEquivOfLe Dsub_le_alternating).toEquiv).trans card_Dsub
 
 theorem card_Alt6 : Nat.card Alt6 = 360 := by
-  rw [Lem8.card_alternatingGroup_fin (by norm_num)]
+  rw [card_altGroup (by norm_num)]
   decide
 
 theorem isSylowTwoOf_S6 : IsSylowTwoOf S6 ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowTwoOf_top_iff']
+  rw [X1512.sylow_top_iff]
   refine ⟨IsPGroup.of_card (n := 3) (by rw [card_S6]; norm_num), ?_⟩
   have h := S6.index_mul_card
   rw [card_S6, card_Alt6] at h

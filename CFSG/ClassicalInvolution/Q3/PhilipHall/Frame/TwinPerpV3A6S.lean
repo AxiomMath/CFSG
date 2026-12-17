@@ -5,12 +5,12 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6aMain
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6iTwin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf93Steps
 public import CFSG.YGroups.Y443.Native.Hom
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Census.SiftSound
 public import CFSG.ClassicalInvolution.Asc77.AscC22P14
 public import CFSG.ClassicalInvolution.Asc77.AscC22P16
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckD
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -459,9 +459,9 @@ theorem v3AE6Frame : V3AE6Frame n := by
   have hcyc : ∀ {J : Subgroup Y}, J ∈ DSet Ω[R] W → J ∈ Ω[R] → IsCyclic ↥(J ⊓ W) := fun hJD hJ =>
     (Q3CL.Thompson.inf_W_of_mem_D hd.hyp H.hW hJD hJ
       ⟨le_rfl, h2g _ hJ, fun _ hV' _ h => le_antisymm hV' h⟩).2.2.1
-  have s₁ := Asc77.eq_or_eq_inv_of_orderOf_four_of_cyclic (hcyc H.hK hd.mem)
+  have s₁ := eq_or_inv_of_orderOf_four (hcyc H.hK hd.mem)
     (show u₁ ∈ K ⊓ W from ⟨hd.hu₁.1, H.hu₁⟩) (show a₁ ∈ K ⊓ W from ⟨h1, ha₁W⟩) hd.hu₁.2 o1
-  have s₂ := Asc77.eq_or_eq_inv_of_orderOf_four_of_cyclic (hcyc H.hK' hd.hK'.1)
+  have s₂ := eq_or_inv_of_orderOf_four (hcyc H.hK' hd.hK'.1)
     (show u₂ ∈ K' ⊓ W from ⟨hd.hu₂.1, H.hu₂⟩) (show a₂ ∈ K' ⊓ W from ⟨h2, ha₂W⟩) hd.hu₂.2 o2
   have q2 : a₂ * a₂ = t := Asc77.sq_eq_of_orderOf_four hd.hzK' h2 o2
   have htt : t * t = 1 := hd.hz.sq
@@ -526,7 +526,7 @@ theorem v3AE6D_of (hE : V3AE6E n) (hC : V3AE6EComm n) : V3AE6D n :=
 theorem v3AE6OmegaH_of (hA : V3AE6OmegaHA n) (hB : V3AE6OmegaHB n) : V3AE6OmegaH n := by
   intro Y _ _ R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y h H fr hx ε hrel hI hL J hJ hJH J' hadj
   obtain ⟨g, hg, rfl⟩ := hB Y R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y h H fr hx ε hrel hI hL J hJ hJH
-  have hadj' := dstarAdj_conj (conjInvariant_conjClass (tightCore R)) hadj g⁻¹
+  have hadj' := dstarAdj_conj (Asc77.conjInvariant_conjClass (tightCore R)) hadj g⁻¹
   rw [conjSub_inv_conjSub] at hadj'
   have hle := hA Y R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y h H fr hx ε hrel hI hL _ hadj'
   calc J' = conjSub g (conjSub g⁻¹ J') := (conjSub_conjSub_inv g J').symm
@@ -693,3 +693,94 @@ theorem v3ExitAE6WfN_of_parts (hEW : TwinThmEW.ThmEQ8) (hE : TwinThmE.TwinThmEP 
     v3AE6Frame hHx (v3AE6Curtis_of h23 hSh hGl) (v3AE6OmegaH_of hJA hJB)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+
+end
+
+namespace CertificateChecks.KernelAE6Tri
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3
+open CFSG.EvenSmallLie.OmegaEight (omegaT)
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+set_option maxRecDepth 400000
+
+public theorem word_append (a b : List (Fin 8)) : ae6Word (a ++ b) = ae6Word a * ae6Word b := by
+  simp [ae6Word, List.prod_append]
+
+end CertificateChecks.KernelAE6Tri
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6jA
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+set_option linter.unusedSectionVars false
+variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y} {K : Subgroup Y} {K' : Subgroup Y} {K₃ : Subgroup Y} {u₁ : Y} {u₂ : Y} {u₃ : Y} {K₄ : Subgroup Y} {W : Subgroup Y} {y : Y}
+
+public theorem W_comm (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x :=
+  Q3.Q3T6.abelian_of_mem_WSet3 (CoreData.of_S H.ex.1.perp.core).hyp H.hW
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6jA
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6h2
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+set_option linter.unusedSectionVars false
+
+public theorem aut_ae6Word {τ : MulAut AE6Om} {π : Fin 8 → Fin 8}
+    (hτ : ∀ i, τ (A6.curtisGen i) = A6.curtisGen (π i)) (w : List (Fin 8)) :
+    τ (ae6Word w) = ae6Word (w.map π) := by
+  unfold ae6Word
+  rw [← MulEquiv.coe_toMonoidHom, map_list_prod, List.map_map, List.map_map]
+  congr 1
+  exact List.map_congr_left fun i _ => hτ i
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6h2
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.CertB
+
+public theorem M_le_V (k : Fin 3) : ae6ModelM ≤ ae6ModelV k := by
+  fin_cases k
+  · exact inf_le_left.trans inf_le_left
+  · exact inf_le_left.trans inf_le_right
+  · exact inf_le_right
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.CertB
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6jA
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+set_option linter.unusedSectionVars false
+variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y} {K : Subgroup Y} {K' : Subgroup Y} {K₃ : Subgroup Y} {u₁ : Y} {u₂ : Y} {u₃ : Y} {K₄ : Subgroup Y} {W : Subgroup Y}
+
+public theorem t_mem_W (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W) : t ∈ W :=
+  H.ex.1.datum.sq₁ ▸ W.mul_mem H.hu₁ H.hu₁
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6jA
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6d
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] (Ω : Set (Subgroup Y)) (W : Subgroup Y) (u : Y)
+
+public theorem ae6E_le_ae6D : ae6E Ω u ≤ ae6D Ω W u := by
+  unfold ae6D
+  have := le_iSup (fun m : ↥(MGrp Ω W) => conjSub (m : Y) (ae6E Ω u))
+    ⟨1, (MGrp Ω W).one_mem⟩
+  simpa only [conjSub_one] using this
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6d

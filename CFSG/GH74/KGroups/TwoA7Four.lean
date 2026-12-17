@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.KGroups.TwoA7Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -91,7 +93,7 @@ theorem four_le_card_centralizer_of_normalized {D : Subgroup (Perm (Fin 7))} {σ
       2 ^ (Nat.card (Perm (Fin 7))).factorization 2 := by
     have h4 : (Nat.card (Perm (Fin 7))).factorization 2 = 4 :=
       CFSG.GH74.GLS.IVK.A7.factorization_S7
-    rw [CFSG.GH74.GLS.IVK.A7.card_sup_of_le_normalizer' D _ ((Subgroup.zpowers_le).2 hσN) hdisj,
+    rw [lemma101_natCard_sup_eq_mul D _ ((Subgroup.zpowers_le).2 hσN) hdisj,
       hD8, hzp, h4]
     norm_num
   let T : Sylow 2 (Perm (Fin 7)) := Sylow.ofCard (D ⊔ Subgroup.zpowers σ) hcardT
@@ -218,7 +220,7 @@ theorem four_fixed
     rw [← h2]
     exact ⟨q, rfl⟩
   have hDAcard : Nat.card ↥(P.map π) = 8 := by
-    have h1 := CFSG.ClassicalInvolution.QuaternionStructure.natCard_comap_eq π h.surjective
+    have h1 := natCard_comap_eq_card_ker_mul π h.surjective
       (P.map π)
     rw [Subgroup.comap_map_eq, sup_eq_left.mpr hkerP, h.card_ker, hPcard] at h1
     omega
@@ -247,7 +249,7 @@ theorem four_fixed
     exact hCD
   have hHcard : Nat.card ↥((CD.subgroupOf (alternatingGroup (Fin 7))).comap π) =
       2 * Nat.card CD := by
-    have h1 := CFSG.ClassicalInvolution.QuaternionStructure.natCard_comap_eq π h.surjective
+    have h1 := natCard_comap_eq_card_ker_mul π h.surjective
       (CD.subgroupOf (alternatingGroup (Fin 7)))
     have h2 : Nat.card ↥(CD.subgroupOf (alternatingGroup (Fin 7))) = Nat.card CD :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCDle).toEquiv

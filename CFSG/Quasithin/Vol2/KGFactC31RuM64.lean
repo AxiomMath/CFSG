@@ -1,30 +1,24 @@
 module
 
-public import Certificates.Certificate7234
 public import CFSG.Quasithin.Vol2.KGFactC31RuImg
 public import CFSG.Quasithin.Recognition.CertU33Psu
-public import CFSG.Quasithin.Recognition.CertU33Pres
 public import CFSG.Timmesfeld.Final.PSU33
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuBigZBase
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefKBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
@@ -33,7 +27,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SchreierFam.Ru7234F
+public import CFSG.Quasithin.Vol2.KGFactC31RuConfCheck
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -50,8 +51,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 noncomputable abbrev u33G : Fin 5 → Equiv.Perm (Fin 4060) := vOf u33W 5
 
 noncomputable abbrev t64 : Equiv.Perm (Fin 4060) := wG t64W
-
-theorem m64S_size : m64S.size = 5 := by simp [m64S, strongM64W]
 
 theorem m64G_length : m64G.length = 5 := by simp [m64G, wsG, strongM64W]
 
@@ -88,7 +87,7 @@ theorem rep_m64S {j : ℕ} (hj : j < 5) : Rep 4060 m64S[j]! (m64G.getD j 1) :=
   rep_getD_of_forall₂ forall₂_m64S j (by rw [m64G_length]; exact hj)
 
 theorem rep_m64SI {j : ℕ} (hj : j < 5) : Rep 4060 (m64S.map ruInv)[j]! (m64G.getD j 1)⁻¹ := by
-  rw [map_getElem! _ _ (by rw [m64S_size]; exact hj)]
+  rw [getElem!_map_of_lt _ _ (by rw [m64S_size]; exact hj)]
   exact rep_ruInv' (rep_m64S hj)
 
 theorem forall₂_u33A : List.Forall₂ (Rep 4060) u33A.toList (List.ofFn u33G) := by
@@ -121,7 +120,7 @@ theorem m64Parts :
       eqA 4060 (wordA 4060 uGens (uGens.map ruInv) (strongInU33W.getD j [])) m64S[j]!) = true ∧
     (sp64.all fun v => eqA 4060 v (idA 4060) ||
       conjT64W.any fun w => eqA 4060 (cjA (wM w) (ruInv (wM w)) t64A) v) = true := by
-  have h := Certificates.certificate7234
+  have h := CertificateChecks.KernelSchreierFam.Ru7234.m64Checks_true
   simp only [m64Checks, Bool.and_eq_true, and_assoc] at h
   exact h
 
@@ -139,7 +138,7 @@ theorem m64Chain_eq : m64Chain.originalSubgroup = M64 := by
     intro i hi
     have hF := chainCheckFacts m64Parts.1
     have h := hF.strong_inv i (by rw [m64S_size]; exact hi)
-    rw [rawInvs, map_getElem! _ _ (by rw [m64S_size]; exact hi)] at h
+    rw [rawInvs, getElem!_map_of_lt _ _ (by rw [m64S_size]; exact hi)] at h
     exact Rep.unique (rep_permOfArr h).1 (rep_m64S hi)
   ext g
   constructor
@@ -196,7 +195,7 @@ theorem rep_uGens : ∀ h < 11, Rep 4060 uGens[h]! (uG.getD h 1) := fun h hh =>
 
 theorem rep_uGensI : ∀ h < 11, Rep 4060 (uGens.map ruInv)[h]! (uG.getD h 1)⁻¹ := by
   intro h hh
-  rw [map_getElem! _ _ (by rw [uGens_size]; exact hh)]
+  rw [getElem!_map_of_lt _ _ (by rw [uGens_size]; exact hh)]
   exact rep_ruInv' (rep_uGens h hh)
 
 theorem uG_mem : ∀ g ∈ uG, g ∈ Subgroup.closure (Set.range u33G ∪ Set.range v64) := by
@@ -237,7 +236,7 @@ instance u64_normal_M64 : (u64.subgroupOf M64).Normal :=
 
 theorem card_quot64 : Nat.card (↥M64 ⧸ u64.subgroupOf M64) = 6048 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (u64.subgroupOf M64)
-  rw [card_subgroupOf_of_le u64_le_M64, card_refSub hv64, card_M64] at h
+  rw [natCard_subgroupOf u64_le_M64, card_refSub hv64, card_M64] at h
   omega
 
 @[expose] noncomputable def u33M (i : Fin 5) : ↥M64 := ⟨u33G i, u33G_mem_M64 i⟩
@@ -310,7 +309,7 @@ theorem u33Hom_surjective : Function.Surjective u33Hom := by
 
 theorem isPSU_M64 :
     IsPSU 3 3 1 (↥M64 ⧸ u64.subgroupOf M64) := by
-  obtain ⟨hfin, hle⟩ := u33Pres_finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8081.card_le
   have hbij : Function.Bijective u33Hom :=
     u33Hom_surjective.bijective_of_nat_card_le (by rw [card_quot64]; exact hle)
   obtain ⟨e1⟩ := u33Pres_mulEquiv_PSU3

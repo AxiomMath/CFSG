@@ -3,9 +3,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylowBase
 
-public import Certificates.Certificate22203
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsLocalBase
+import Certificates.Kernel.LocalComp.L34Syl3.Glue
 
 public section
 
@@ -14,8 +14,8 @@ namespace CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Subgroup
 
 theorem sylowParts : SylowParts := by
-  have h := Certificates.certificate22203
-  simp only [Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, and_assoc] at h
+  have h := CertificateChecks.KernelLC.L34Syl3.facts22203
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
 
@@ -97,8 +97,8 @@ theorem normalizer_T0_le
     {s : Equiv.Perm (Fin 42)} (hs : s ∈ S) (hn : ∀ t ∈ T0, s * t * s⁻¹ ∈ T0) : s ∈ B0 := by
   obtain ⟨i, hi, hrep⟩ := enumerates_S.exists_pos hs
   have h := sylowParts.normT0
-  simp only [normT0OK, Bool.and_eq_true, allBelow_eq_true, Bool.or_eq_true,
-    anyBelow_eq_true] at h
+  simp only [normT0OK, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, Bool.or_eq_true,
+    KS.MaxD2.anyBelow_iff] at h
   obtain ⟨hinv, hcase⟩ := h.2 i hi
   rcases hcase with hf | ⟨j, hj, hnot⟩
   · exact mem_of_found_enum enumerates_B0 hrep hf
@@ -114,11 +114,11 @@ theorem mem_center_T0
     ∃ k ∈ [0, 4, 8, 12], wordPerm (tg k) = t := by
   obtain ⟨k, hk, rfl⟩ := exists_tg ht
   have h := sylowParts.center
-  simp only [centerT0OK, allBelow_eq_true] at h
+  simp only [centerT0OK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   have hall : allBelow (wordTabs wT₀).size (fun j => comp 42 (tgT k) (wordTabs wT₀)[j]! ==
       comp 42 (wordTabs wT₀)[j]! (tgT k)) = true := by
-    rw [allBelow_eq_true]
+    rw [KS.BfsReplay.allBelow_iff]
     intro j hj
     have hj' : j < wT₀.length := by rwa [size_wordTabs] at hj
     exact ((tabRep_tgT k).comp (tabRep_wordTabs wT₀ hj')).beq_iff
@@ -133,10 +133,10 @@ theorem T0_le_centralizer_tg {k : ℕ} (hk : k ∈ [0, 4, 8, 12]) :
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hk
     omega
   have h := sylowParts.center
-  simp only [centerT0OK, allBelow_eq_true] at h
+  simp only [centerT0OK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk64
   have hc : ([0, 4, 8, 12] : List ℕ).contains k = true := List.elem_iff.mpr hk
-  rw [hc, beq_iff_eq, allBelow_eq_true] at hk'
+  rw [hc, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hk'
   rw [T0, closure_le]
   intro g hg
   obtain ⟨j, hj, rfl⟩ := mem_wordSet_iff.1 hg

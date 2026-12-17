@@ -25,7 +25,7 @@ theorem not_two_dvd_index_of_normalizer_le {G : Type*} [Group G] [Finite G] {T :
       intro x hx
       have : (⟨x, hx⟩ : (P : Subgroup G)) ∈ T.subgroupOf P := by rw [h]; trivial
       exact this
-    obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+    obtain ⟨x, hx, hxn⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
     apply hxn
     have hxN : (x : G) ∈ normalizer (T : Set G) := by
       rw [mem_normalizer_iff]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Sfus
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -141,7 +142,7 @@ theorem zs_T [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
   have hzR : z ∈ conjugate (T ⊓ CxK x K) a⁻¹ := F.z_mem_four hR
   have ht' : t ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ htT
   obtain ⟨p, hp, q, hq, hpq⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
   have hcomm : p * q = q * p := F.core.comm_P_conj p hp q hq
   have hsq : (p * p) * (q * q) = 1 * 1 := by
     calc (p * p) * (q * q) = p * (p * q) * q := by group
@@ -150,7 +151,7 @@ theorem zs_T [Finite G] (hG : C3Hyp G) {y : G} (hs : Th2Std x y K T S)
       _ = 1 * 1 := by rw [← hpq, ht2]; simp
   obtain ⟨hp2, hq2⟩ := eq_of_mul_eq_of_inf_eq_bot F.core.P_inf_conj
     (Subgroup.mul_mem _ hp hp) (one_mem _) (Subgroup.mul_mem _ hq hq) (one_mem _) hsq
-  have hwP : a * q * a⁻¹ ∈ T ⊓ K := mem_conjugate_iff'.1 hq
+  have hwP : a * q * a⁻¹ ∈ T ⊓ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq
   have hw2 : (a * q * a⁻¹) * (a * q * a⁻¹) = 1 := by
     calc (a * q * a⁻¹) * (a * q * a⁻¹) = a * (q * q) * a⁻¹ := by group
       _ = 1 := by rw [hq2]; group

@@ -17,42 +17,12 @@ section Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem two_dvd_card_of_isQuasisimple {L : Subgroup G} (hL : CFSG.IsQuasisimple ↥L) :
-    2 ∣ Nat.card L := by
-  by_contra h
-  have hodd : Odd (Nat.card L) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
-  have hsol : Group.IsSolvable ↥L := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hL
-  have : Group.IsPerfect ↥L := hL.1
-  exact Group.IsPerfect.not_isSolvable ↥L hsol
-
-theorem oddCoreIn_le_of_subnormal'' {K H : Subgroup G} (hKH : K ≤ H)
-    (hsub : (K.subgroupOf H).IsSubnormal) : oddCoreIn K ≤ oddCoreIn H := by
-  intro y hy
-  have hyK : y ∈ K := E3.oddCoreIn_le K hy
-  have hyH : y ∈ H := hKH hyK
-  let π : Set Nat.Primes := {q | q.val ≠ 2}
-  have h1 : (⟨y, hyK⟩ : K) ∈ CFSG.oddCore ↥K := (mem_oddCoreIn_iff K ⟨y, hyK⟩).mp hy
-  rw [CFSG.oddCore_eq_piCore] at h1
-  let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
-  have h2 : e.symm ⟨y, hyK⟩ ∈ CFSG.piCore π ↥(K.subgroupOf H) := by
-    have := CFSG.LocalCores.piCore_map_mulEquiv π e.symm
-    rw [← this]
-    exact ⟨_, h1, rfl⟩
-  have hmem : (⟨y, hyH⟩ : H) ∈ (K.subgroupOf H) ⊓ CFSG.piCore π H := by
-    rw [← CFSG.LocalCores.prime_set_core_subnormal_intersection π hsub]
-    exact ⟨e.symm ⟨y, hyK⟩, h2, rfl⟩
-  have hodd' : (⟨y, hyH⟩ : H) ∈ CFSG.oddCore H := by
-    rw [CFSG.oddCore_eq_piCore]
-    exact hmem.2
-  exact (mem_oddCoreIn_iff H ⟨y, hyH⟩).mpr hodd'
-
 theorem isComponentIn_of_isTwoComponentIn {Y H : Subgroup G} (hY : Id2519.IsTwoComponentIn Y H)
     (hO : oddCoreIn H = ⊥) : IsComponentIn Y H := by
   have hYH : Y ≤ H := le_of_mem_cComp hY.1
   have hsub : (Y.subgroupOf H).IsSubnormal :=
-    Id2519.subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hY.1)
-  have hOY : oddCoreIn Y = ⊥ := le_bot_iff.1 (hO ▸ oddCoreIn_le_of_subnormal'' hYH hsub)
+    ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary (subnormal_of_mem_cComp hY.1)
+  have hOY : oddCoreIn Y = ⊥ := le_bot_iff.1 (hO ▸ S153H.oddCoreIn_le_of_subnormal hYH hsub)
   have hOY' : CFSG.oddCore ↥Y = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -118,11 +88,11 @@ theorem e68_setting (hlist : Lemma115_3_List) (h : HypE61 T M V) (hU : U ∈ gam
   have hLH : L ≤ H := hL.1
   have hUV : U ≤ V := hU.1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hLM : ¬ L ≤ M := fun hLM => DoubleA3.not_isComponentIn_of_charTwo (e6_6_one h hUV) L
     (BenderBranch.isComponentIn_of_le hL (le_inf hLM hLH) inf_le_right)
   have hSL : IsSylowTwoOf (Q ⊓ L) L := isSylowTwoOf_inf_of_subnormal' hQH hLH hL.2.2
-  have hcoreH : CFSG.pPrimeCore 2 ↥H = ⊥ := pPrimeCore_eq_bot_of_oddCoreIn' hO
+  have hcoreH : CFSG.pPrimeCore 2 ↥H = ⊥ := c2aux_pPrimeCore_eq_bot hO
   have hQ2' : IsPGroup 2 (Q.subgroupOf H) :=
     hQH.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hQH.1).symm
   set P : Sylow 2 ↥H := hQ2'.toSylow hQH.2.2 with hPdef
@@ -182,10 +152,10 @@ theorem e68_setting (hlist : Lemma115_3_List) (h : HypE61 T M V) (hU : U ∈ gam
       ⟨Subgroup.mem_zpowers z, hzT⟩
     rw [h0] at this
     exact this
-  have hNz := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
+  have hNz := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
   have hCz2 : CharTwo (Subgroup.centralizer ({z} : Set G)) := by
     rw [hCz]
-    exact CT.CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
+    exact CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
   have hzQ : z ∈ Q := hVQ hzV
   have hzC : z ∈ Subgroup.centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hUz : U ≤ pCoreOf 2 (H ⊓ Subgroup.centralizer ({z} : Set G)) := by
@@ -258,7 +228,7 @@ theorem isComponentIn_of_le_hyperplane (hlist : Lemma115_3_List) (h618 : E618Stm
   have hU₀Γ : U₀ ∈ gammaE64 V M := mem_gammaE64_of_mQuot_lt hV h hU₀V hU₀1 hH₀M (by omega)
   have hO₀ : oddCoreIn H₀ = ⊥ := h621 G T M V U₀ hV h h15 hU₀V hU₀1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have huV : u ∈ V := hUV huU
   have huH₀ : u ∈ H₀ := Subgroup.mem_centralizer_iff.2 fun w hw => hVc _ (hU₀V hw) _ huV
   have hu1 : u ≠ 1 := fun h1 => huU₀ (h1 ▸ U₀.one_mem)
@@ -274,11 +244,11 @@ theorem isComponentIn_of_le_hyperplane (hlist : Lemma115_3_List) (h618 : E618Stm
   have hLq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hL2 : Id2519.IsTwoComponentIn L (H₀ ⊓ Subgroup.centralizer ({u} : Set G)) := by
     rw [← hCU]
-    exact Id2519.isTwoComponentIn_of_isComponentIn hL (two_dvd_card_of_isQuasisimple hLq)
+    exact Id2519.isTwoComponentIn_of_isComponentIn hL (E68Proof.two_dvd_card_of_quasisimple hLq)
   have hQH₀ : IsSylowTwoOf Q H₀ := e6_5_one h hU₀Γ
   have hVQ : V ≤ Q := h.le_inf_centralizer
   have hQV : Q ≤ Subgroup.centralizer (V : Set G) := inf_le_right
-  have hcore : CFSG.pPrimeCore 2 ↥H₀ = ⊥ := pPrimeCore_eq_bot_of_oddCoreIn' hO₀
+  have hcore : CFSG.pPrimeCore 2 ↥H₀ = ⊥ := c2aux_pPrimeCore_eq_bot hO₀
   have hQ2' : IsPGroup 2 (Q.subgroupOf H₀) :=
     hQH₀.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hQH₀.1).symm
   set P : Sylow 2 ↥H₀ := hQ2'.toSylow hQH₀.2.2 with hPdef
@@ -297,12 +267,12 @@ theorem isComponentIn_of_le_hyperplane (hlist : Lemma115_3_List) (h618 : E618Stm
     exact h2.2
   rcases I32.lemmaI32 G H₀ hK u huH₀ hu1 hu2 L hL2 with ⟨hY, -⟩ | ⟨J, hJ, hJne, -, -⟩
   swap
-  · exact absurd ((BenderBranch.conjugate_eq_iff_mem_normalizer.2
+  · exact absurd ((OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2
       (hnormJ J (isComponentIn_of_isTwoComponentIn hJ hO₀))).symm) hJne
   set Y := ⨆ g ∈ Id2519.oddLayer H₀, CFSG.conjugate L g with hYdef
   have hYc : IsComponentIn Y H₀ := isComponentIn_of_isTwoComponentIn hY hO₀
   have hLY : L ≤ Y := by
-    refine le_trans (le_of_eq (BenderBranch.conjugate_one L).symm) ?_
+    refine le_trans (le_of_eq (ComponentClassification.LiteratureLocal.conjugate_one' L).symm) ?_
     exact le_iSup₂_of_le 1 (Subgroup.one_mem _) le_rfl
   have hLu : L ≤ Subgroup.centralizer ({u} : Set G) := by
     have h1 := hL.1

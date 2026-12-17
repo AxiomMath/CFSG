@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremTwoSectionEightFour
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerTorusIndex
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryModelPointStructure
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,18 +21,6 @@ open scoped Pointwise
 
 universe u v
 
-theorem eq_one_of_mul_self_eq_one_of_odd_card {A : Type u} [Group A] (K : Subgroup A)
-    (hK : Odd (Nat.card K)) {r : A} (hr : r ∈ K) (hrr : r * r = 1) : r = 1 := by
-  have h2 : orderOf (⟨r, hr⟩ : K) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa [pow_two] using hrr))
-  have hodd' : Odd (orderOf (⟨r, hr⟩ : K)) := Odd.of_dvd_nat hK (orderOf_dvd_natCard _)
-  have h1 : orderOf (⟨r, hr⟩ : K) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-    · exact h
-    · rw [h] at hodd'
-      exact absurd hodd' (by decide)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h1)
-
 theorem card_inverted_eq_of_odd_kernel {A : Type u} {P : Type v} [Group A] [Group P] [Finite A]
     (hA : ∀ a b : A, a * b = b * a) (σ : A →* A) (ρ : A →* P) (g : P)
     (hcomm : ∀ a, ρ (σ a) = g⁻¹ * ρ a * g)
@@ -38,7 +29,7 @@ theorem card_inverted_eq_of_odd_kernel {A : Type u} {P : Type v} [Group A] [Grou
       Nat.card {c : P // c ∈ ρ.range ∧ g⁻¹ * c * g = c⁻¹} := by
   classical
   have hker_sq : ∀ r ∈ ρ.ker, r * r = 1 → r = 1 := fun r hr hrr =>
-    eq_one_of_mul_self_eq_one_of_odd_card ρ.ker hodd hr hrr
+    caseES_eq_one_of_odd ρ.ker hodd hr hrr
   have hker_sqrt : ∀ k ∈ ρ.ker, ∃ r ∈ ρ.ker, r * r = k := by
     intro k hk
     obtain ⟨m, hm⟩ := hodd
@@ -138,25 +129,6 @@ theorem mem_rightCosetStabilizer_iff_pointRightCosetMul (H : Subgroup G)
     g ∈ rightCosetStabilizer H omega ↔ pointRightCosetMul H omega g = omega := by
   rw [mem_rightCosetStabilizer_iff,
     LocalCriterionInvariantNormalizer.pointRightCosetMul_eq_translate]
-
-theorem centralizer_zpowers_sup_zpowers (w t : G) :
-    Subgroup.centralizer ((Subgroup.zpowers w ⊔ Subgroup.zpowers t : Subgroup G) : Set G) =
-      Subgroup.centralizer ({w} : Set G) ⊓ Subgroup.centralizer ({t} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    exact ⟨(Subgroup.mem_centralizer_iff.mp hg w
-        (Subgroup.mem_sup_left (Subgroup.mem_zpowers w))).symm,
-      (Subgroup.mem_centralizer_iff.mp hg t
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))).symm⟩
-  · rintro ⟨h1, h2⟩
-    have hle : Subgroup.zpowers w ⊔ Subgroup.zpowers t ≤ Subgroup.centralizer ({g} : Set G) :=
-      sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr h1.symm))
-        (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr h2.symm))
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
 
 theorem odd_torus_card {f : ℕ} (hf : 1 ≤ f) :
     Odd (((2 ^ f) ^ 2 - 1) / Nat.gcd 3 (2 ^ f + 1)) := by
@@ -317,7 +289,7 @@ theorem torus_inverted_count [Finite G] {P : Type v} [Group P]
           calc (x : G) * (y : G)⁻¹ * ((x : G)⁻¹ * y)
               = (x : G) * ((y : G)⁻¹ * (x : G)⁻¹) * y := by group
             _ = 1 := by rw [this]; group
-    have h1 := eq_one_of_mul_self_eq_one_of_odd_card ρA.ker hkerodd hr (Subtype.ext (by
+    have h1 := caseES_eq_one_of_odd ρA.ker hkerodd hr (Subtype.ext (by
       simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inclusion,
         OneMemClass.coe_one] using hsq))
     exact Subtype.ext (by
@@ -380,7 +352,7 @@ theorem unitary_pair_centralizer_numerator_is_q_minus_one
   obtain ⟨T₁⟩ : Nonempty (Sylow 2 ↥(H ⊓ Subgroup.centralizer ({w} : Set G))) := inferInstance
   obtain ⟨-, -, -, hRcenter, hRodd, U, hU, -, hU4, -, -, hmodel, -⟩ :=
     RankOnePair.rank_one_pair_centralizer_model_and_two_global_involution_classes h
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) beta hbeta hrank hwB hw
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) beta hbeta hrank hwB hw
       hwz hesc R T₁
   have hUcard : Nat.card U = Nat.card ({1} ∪ distinguishedRoots H z w : Set G) := by
     have hset : (U : Set G) = {1} ∪ distinguishedRoots H z w := by

@@ -235,7 +235,7 @@ theorem exists_semilinear_action_of_standard_row
     intro n
     have hntJ : (n : G) * t * (n : G)⁻¹ ∈ J :=
       (Subgroup.mem_normalizer_iff.mp n.2 t).mp
-        (show t ∈ J from mem_sup_right (Subgroup.mem_zpowers t))
+        (show t ∈ J from Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
     have hconj : IsConj t ((n : G) * t * (n : G)⁻¹) := isConj_iff.mpr ⟨n, rfl⟩
     obtain ⟨x, hxX, hxt⟩ := hreg.exists_conj ((n : G) * t * (n : G)⁻¹) hntJ hconj
     have hxN : (x : G) ∈ N := hxX.1

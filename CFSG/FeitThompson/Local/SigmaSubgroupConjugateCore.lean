@@ -23,6 +23,9 @@ import CFSG.FeitThompson.Foundations.NormalContainsMinimalNormal
 import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -118,7 +121,7 @@ theorem exists_conjSub_le_sigmaCore_of_isPGroup [Finite G] [IsSimpleGroup G]
     (hq : q.Prime) (hqM : q ∈ sigmaPrimes M) (hAq : IsPGroup q ↥A) :
     ∃ g : G, conjSub g A ≤ sigmaCore M := by
   have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨P, hPS, hPcard⟩ := exists_subgroup_le_natCard_eq_pow_factorization hq (sigmaCore M)
+  obtain ⟨P, hPS, hPcard⟩ := CFSG.exists_le_natCard_eq_pow_factorization hq (sigmaCore M)
   have hfac : (Nat.card ↥(sigmaCore M)).factorization q = (Nat.card G).factorization q :=
     (isHallSubgroup_sigmaCore hna hodd hsolv hM).factorization_natCard_eq hqM
   rw [hfac] at hPcard
@@ -134,7 +137,7 @@ theorem exists_conjSub_le_of_isHallSubgroup_compl [Finite G] {T J Y : Subgroup G
   obtain ⟨t, ht⟩ := exists_conj_smul_eq_of_isHallSubgroup hE hJ
   refine ⟨(t : G)⁻¹, ?_⟩
   rw [conjSub_inv_eq_conj_smul]
-  refine le_of_subgroupOf_le (Subgroup.conj_smul_le_of_le hYT t) ?_
+  refine LocalCores.le_of_subgroupOf_le (Subgroup.conj_smul_le_of_le hYT t) ?_
   rw [← Subgroup.conj_smul_subgroupOf hYT t, ← ht]
   exact Subgroup.pointwise_smul_le_pointwise_smul_iff.2 hYE
 

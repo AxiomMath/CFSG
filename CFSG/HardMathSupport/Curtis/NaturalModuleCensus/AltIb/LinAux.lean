@@ -249,8 +249,8 @@ theorem exists_sl2_centralizer [Finite K] {p : ℕ} (hp : (p : K) ≠ 0) (hK : 4
   obtain ⟨g, hg⟩ := LinearMap.exists_leftInverse_of_injective A.mulVecLin hAinj
   set B0 : Matrix (Fin 2) (Fin n) K := LinearMap.toMatrix' g with hB0
   have hB0A : B0 * A = 1 := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_one, hB0, Matrix.toLin'_toMatrix']
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_one, hB0, LinearMap.mulVecLin_toMatrix']
     exact hg
   set E : Matrix (Fin n) (Fin n) K := (p⁻¹ : K) • ∑ i ∈ Finset.range p, T ^ i with hE
   have hTiA : ∀ i : ℕ, T ^ i * A = A := by

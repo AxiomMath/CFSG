@@ -5,6 +5,11 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.ExtraCard
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Extra
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.ExtraInv
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Steps
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -52,16 +57,16 @@ theorem step9_14_of (h94 : Prop9_4) (h916 : Lemma9_16) (h611 : Step9_11) (h612 :
     have hY0 : Y ≠ ⊥ := fun h => hZ0 (le_bot_iff.mp (h ▸ hZY))
     have hQN : Q ≤ normalizer (Y : Set G) := by
       intro q hq
-      refine mem_normalizer_of_forall fun y hy => ?_
+      refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
       have h1 : q * y * q⁻¹ = ⁅q, y⁆ * y := by rw [commutatorElement_def]; group
       rw [h1]
       exact Y.mul_mem (hZY (hQ'Z (Subgroup.commutator_mem_commutator hq (hYQ hy)))) hy
     exact h916 G z k S M p hC Y Q (hYQ.trans hQP) hY0 hzY hnot (le_inf hQP hQN) hQ0 hR hRN
   refine ⟨?_, hpart2⟩
   have hzK : z ∈ normalizer ((Q ⊓ normalizer (X : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hzQ (Subgroup.le_normalizer hmin.X_inv)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hzQ (Subgroup.le_normalizer hmin.X_inv)
   have hR₁K : ⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ ≤ Q ⊓ normalizer (X : Set G) :=
-    commutator_le_left_of_normalizes (Subgroup.zpowers_le.mpr hzK)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzK)
   have hR₁z : z ∈ normalizer ((⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ : Subgroup G) : Set G) :=
     le_normalizer_commutator_zpowers hzK (mem_Cen_self z)
   have hR₁Q : ⁅Q ⊓ normalizer (X : Set G), zpowers z⁆ ≤ Q := hR₁K.trans inf_le_left
@@ -133,7 +138,7 @@ theorem step9_14_of (h94 : Prop9_4) (h916 : Lemma9_16) (h611 : Step9_11) (h612 :
     exact ne_inv_of_prime hp hp2 hx1 hxp (h1.symm.trans (hXinv x hxX))
   have hK'K : Q ⊓ centralizer ({x} : Set G) ≤ Q ⊓ normalizer (X : Set G) := fun c hc =>
     ⟨hc.1, by
-      have := Thm1.mem_normalizer_zpowers_of_comm (z := c) (v := x)
+      have := mem_normalizer_zpowers_of_central (g := c) (b := x)
         (Subgroup.mem_centralizer_singleton_iff.mp hc.2)
       rwa [hXeq] at this⟩
   exact card_eq_prime_cube hp hQ'Z hE.card_Z hxQ hxZ

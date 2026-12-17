@@ -21,11 +21,11 @@ variable {M V Q : Subgroup G}
 
 theorem V_le_Q (hset : Setting11 M V Q) : V ≤ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hset.isElemAbelian
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hset.isElemAbelian
   have hVcV : V ≤ Subgroup.centralizer (V : Set G) := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact (B2F.isElemAbelian_comm hset.isElemAbelian hv hw).symm
+    exact (RankThreeTheoremC.parity_comm hset.isElemAbelian hv hw).symm
   let K₀ : Subgroup G := M ⊓ Subgroup.centralizer (V : Set G)
   have hVK : V ≤ K₀ := le_inf hset.V_le_M hVcV
   have hVnorm : (V.subgroupOf K₀).Normal := by
@@ -36,7 +36,7 @@ theorem V_le_Q (hset : Setting11 M V Q) : V ≤ Q := by
   have hle : (V.subgroupOf K₀ : Subgroup ↥K₀) ≤ CFSG.pCore 2 ↥K₀ :=
     le_sSup ⟨hVnorm, hVpg'⟩
   obtain ⟨T, hT⟩ := sylow_of_isSylowOf (S := Q) (H := K₀) hset.sylowQ
-  have hTs : CFSG.pCore 2 ↥K₀ ≤ (T : Subgroup ↥K₀) := CFSG.fitting_pCore_le_sylow T
+  have hTs : CFSG.pCore 2 ↥K₀ ≤ (T : Subgroup ↥K₀) := BenderSuzuki.External.hkt_pCore_le_sylow T
   intro v hv
   have hv' : (⟨v, hVK hv⟩ : ↥K₀) ∈ (V.subgroupOf K₀ : Subgroup ↥K₀) := hv
   have hmem : (⟨v, hVK hv⟩ : ↥K₀) ∈ (T : Subgroup ↥K₀) := hTs (hle hv')
@@ -47,7 +47,7 @@ theorem V_le_baum (hset : Setting11 M V Q) : V ≤ baum Q := by
   have hQCV : Q ≤ Subgroup.centralizer (V : Set G) := hset.sylowQ.1.trans inf_le_right
   have hVCQ : V ≤ Subgroup.centralizer (Q : Set G) := eleven_a hQCV
   have hZQ : omegaOneCenterOf (thompsonJ Q) ≤ Q :=
-    (C1GN.omegaOneCenterOf_le_self (thompsonJ Q)).trans (C1GN.thompsonJ_le Q)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (thompsonJ Q)).trans (QuasithinUnique.Setup.Campbell.thompsonJ_le_self' Q)
   refine le_inf (V_le_Q hset) ?_
   exact hVCQ.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hZQ))
 
@@ -88,7 +88,7 @@ theorem cStarIn_centralizer_ne (hset : Setting11 M V Q) {U : Subgroup G}
 
 theorem charTwo_centralizer (hset : Setting11 M V Q) {U : Subgroup G} (hUV : U ≤ V)
     (hU0 : U ≠ ⊥) : CFSG.QuasithinUnique.CharTwo (Subgroup.centralizer (U : Set G)) := by
-  have hVpg : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hset.isElemAbelian
+  have hVpg : IsPGroup 2 V := G92.isPGroup_two_of_elem hset.isElemAbelian
   exact CFSG.QuasithinUnique.charTwo_iff_isCharacteristicP.2
     (eleven_e hset.charTwo hU0 (hVpg.to_le hUV))
 

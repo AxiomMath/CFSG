@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegPSU4Block
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -31,26 +35,10 @@ theorem psu4Twin_cj_diag (P S : Matrix (Fin 2) (Fin 2) K) :
   rw [psu4Twin_cj]
   simp
 
-theorem psu4Twin_diag_mul (P S P' S' : Matrix (Fin 2) (Fin 2) K) :
-    fromBlocks P 0 0 S * fromBlocks P' 0 0 S' = fromBlocks (P * P') 0 0 (S * S') := by
-  rw [fromBlocks_multiply]
-  simp
-
-theorem psu4Twin_two_ne_zero [Finite K] (hK : Nat.card K = 9) : (2 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 9 := by rw [← Nat.card_eq_fintype_card, hK]
-  refine Ring.two_ne_zero fun h => ?_
-  have := (FiniteField.even_card_iff_char_two (F := K)).mp h
-  omega
-
 theorem psu4Twin_smul_one_inj {x y : K} (h : x • (1 : Matrix (Fin 2) (Fin 2) K) = y • 1) :
     x = y := by
   have := congrFun (congrFun h 0) 0
   simpa using this
-
-theorem psu4Twin_smul_one_mul (x y : K) :
-    (x • (1 : Matrix (Fin 2) (Fin 2) K)) * (y • 1) = (x * y) • 1 := by
-  rw [Matrix.smul_mul, Matrix.one_mul, smul_smul]
 
 theorem psu4Twin_smul_one_cj (x : K) :
     ((x • (1 : Matrix (Fin 2) (Fin 2) K)).map (· ^ 3))ᵀ = (x ^ 3) • 1 := by
@@ -61,25 +49,18 @@ theorem psu4Twin_smul_one_cj (x : K) :
 
 theorem psu4Twin_diag_delta (P S : Matrix (Fin 2) (Fin 2) K) :
     fromBlocks P 0 0 S * psu4Delta K = fromBlocks P 0 0 (-S) := by
-  rw [psu4Delta_eq, psu4Twin_diag_mul]
+  rw [psu4Delta_eq, fromBlocks_diag_mul]
   simp
 
 theorem psu4Twin_conj_diag (w₁ w₂ P S : Matrix (Fin 2) (Fin 2) K) :
     fromBlocks w₁ 0 0 w₂ * fromBlocks P 0 0 S * ((fromBlocks w₁ 0 0 w₂).map (· ^ 3))ᵀ =
       fromBlocks (w₁ * P * (w₁.map (· ^ 3))ᵀ) 0 0 (w₂ * S * (w₂.map (· ^ 3))ᵀ) := by
-  rw [psu4Twin_cj_diag, psu4Twin_diag_mul, psu4Twin_diag_mul]
+  rw [psu4Twin_cj_diag, fromBlocks_diag_mul, fromBlocks_diag_mul]
 
 theorem psu4Twin_diag_eq_smul {P S P' S' : Matrix (Fin 2) (Fin 2) K} {c : K}
     (h : fromBlocks P' 0 0 S' = c • fromBlocks P 0 0 S) : P' = c • P ∧ S' = c • S := by
   rw [fromBlocks_smul, smul_zero, fromBlocks_inj] at h
   exact ⟨h.1, h.2.2.2⟩
-
-theorem psu4Twin_eq_zero_of_neg_eq (h2 : (2 : K) ≠ 0) {Q : Matrix (Fin 2) (Fin 2) K}
-    (h : -Q = Q) : Q = 0 := by
-  refine Matrix.ext fun i j => ?_
-  have h1 : -Q i j = Q i j := by simpa using congrFun (congrFun h i) j
-  have h3 : (2 : K) * Q i j = 0 := by linear_combination -h1
-  exact (mul_eq_zero.mp h3).resolve_left h2
 
 abbrev Psu4Twin (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) : Prop :=
   ∃ G : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K,
@@ -94,10 +75,10 @@ theorem psu4Twin_not_both_scalar [Finite K] (hK : Nat.card K = 9)
     (hdet : P.det * S.det = 1) (hPP : P * P = s • (1 : Matrix (Fin 2) (Fin 2) K))
     (hSS : S * S = (-s) • (1 : Matrix (Fin 2) (Fin 2) K)) (x y : K)
     (hx : P = x • 1) (hy : S = y • 1) : False := by
-  have h2 := psu4Twin_two_ne_zero hK
+  have h2 := two_ne_zero_of_card_nine hK
   subst hx hy
-  rw [psu4Twin_smul_one_cj, psu4Twin_smul_one_mul] at hPu
-  rw [psu4Twin_smul_one_mul] at hPP hSS
+  rw [psu4Twin_smul_one_cj, sc_mul_sc] at hPu
+  rw [sc_mul_sc] at hPP hSS
   have h1 : x ^ 3 * x = 1 := psu4Twin_smul_one_inj (hPu.trans (one_smul K _).symm)
   have h3 : x * x = s := psu4Twin_smul_one_inj hPP
   have h4 : y * y = -s := psu4Twin_smul_one_inj hSS
@@ -178,7 +159,7 @@ theorem psu4Twin_swap (P S : Matrix (Fin 2) (Fin 2) K)
       ∃ y : K, S = y • (1 : Matrix (Fin 2) (Fin 2) K))) :
     Psu4Twin (fromBlocks P 0 0 S) := by
   refine ⟨psu4W K, psu4W_unitary, psu4W_det, ⟨-1, psu4W_delta⟩, ⟨1, ?_⟩, ?_, ?_⟩
-  · rw [psu4W_conj, one_smul, psu4Twin_diag_mul, psu4Twin_diag_mul,
+  · rw [psu4W_conj, one_smul, fromBlocks_diag_mul, fromBlocks_diag_mul,
       psu4Twin_comm_of_scalar hcase]
   · intro c h
     rw [psu4W_conj] at h
@@ -217,16 +198,16 @@ theorem psu4Twin_anticomm [Finite K] (hK : Nat.card K = 9) (P S : Matrix (Fin 2)
     (hPn : ∀ x : K, P ≠ x • (1 : Matrix (Fin 2) (Fin 2) K))
     (hSn : ∀ y : K, S ≠ y • (1 : Matrix (Fin 2) (Fin 2) K)) :
     Psu4Twin (fromBlocks P 0 0 S) := by
-  have h2 := psu4Twin_two_ne_zero hK
+  have h2 := two_ne_zero_of_card_nine hK
   obtain ⟨w₁, hw₁d, hw₁u, hw₁a⟩ := exists_anticommuting_conjugate hK P hPu hPn ⟨s, hPP⟩
   obtain ⟨w₂, hw₂d, hw₂u, hw₂a⟩ := exists_anticommuting_conjugate hK S hSu hSn ⟨-s, hSS⟩
   have hconj := psu4Twin_conj_diag w₁ w₂ P S
   refine ⟨fromBlocks w₁ 0 0 w₂, ?_, ?_, ⟨1, ?_⟩, ⟨-1, ?_⟩, ?_, ?_⟩
-  · rw [psu4Twin_cj_diag, psu4Twin_diag_mul, hw₁u, hw₂u, fromBlocks_one]
+  · rw [psu4Twin_cj_diag, fromBlocks_diag_mul, hw₁u, hw₂u, fromBlocks_one]
   · rw [det_fromBlocks_zero₂₁, hw₁d, hw₂d, mul_one]
-  · rw [psu4Delta_eq, psu4Twin_diag_mul, psu4Twin_diag_mul, one_smul]
+  · rw [psu4Delta_eq, fromBlocks_diag_mul, fromBlocks_diag_mul, one_smul]
     simp
-  · rw [hconj, psu4Twin_diag_mul, psu4Twin_diag_mul, fromBlocks_smul, hw₁a, hw₂a]
+  · rw [hconj, fromBlocks_diag_mul, fromBlocks_diag_mul, fromBlocks_smul, hw₁a, hw₂a]
     simp
   · intro c h
     rw [hconj] at h
@@ -247,7 +228,7 @@ theorem psu4_block_twin {K : Type} [Field K] [Finite K] (hK : Nat.card K = 9)
       (∃ ε : K, (G * A * (G.map (· ^ 3))ᵀ) * A = ε • (A * (G * A * (G.map (· ^ 3))ᵀ))) ∧
       (∀ c : K, G * A * (G.map (· ^ 3))ᵀ ≠ c • A) ∧
       (∀ c : K, G * A * (G.map (· ^ 3))ᵀ ≠ c • (A * psu4Delta K)) := by
-  have h2 := psu4Twin_two_ne_zero hK
+  have h2 := two_ne_zero_of_card_nine hK
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have hs0 : s ≠ 0 := by
     rintro rfl
@@ -281,9 +262,9 @@ theorem psu4_block_twin {K : Type} [Field K] [Finite K] (hK : Nat.card K = 9)
     · simpa using h12
     · simpa using h21.symm
   obtain ⟨rfl, rfl⟩ := hQR
-  rw [psu4Twin_cj_diag, psu4Twin_diag_mul] at hAu
+  rw [psu4Twin_cj_diag, fromBlocks_diag_mul] at hAu
   obtain ⟨hPu, -, -, hSu⟩ := fromBlocks_inj.mp (hAu.trans fromBlocks_one.symm)
-  rw [psu4Twin_diag_mul, psu4Delta_eq, fromBlocks_smul, smul_zero] at hs
+  rw [fromBlocks_diag_mul, psu4Delta_eq, fromBlocks_smul, smul_zero] at hs
   obtain ⟨hPP, -, -, hSS'⟩ := fromBlocks_inj.mp hs
   have hSS : S * S = (-s) • (1 : Matrix (Fin 2) (Fin 2) K) := by
     rw [hSS', smul_neg, neg_smul]

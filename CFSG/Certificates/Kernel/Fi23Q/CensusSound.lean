@@ -6,6 +6,8 @@ public import Certificates.Data.Kernel.Fi23Q.Census
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -13,47 +15,29 @@ namespace CFSG.KS.Fi23Q
 
 open CFSG.KC.Enum CFSG.KC.Pc3 CFSG.KC.Fi23Q CFSG.KS.Pc3
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem band_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
-theorem pow4 (k : ℕ) : (2 : ℕ) ^ (k <<< 1) = 4 ^ k := by
-  rw [Nat.shiftLeft_eq, pow_one, mul_comm, pow_mul]
-  norm_num
-
-theorem dg_eq (u k : ℕ) : dg u k = u / 4 ^ k % 4 := by
-  change u >>> (k <<< 1) &&& 3 = _
-  rw [Nat.shiftRight_eq_div_pow, pow4, show (3 : ℕ) = 2 ^ 2 - 1 from rfl,
-    Nat.and_two_pow_sub_one_eq_mod]
-
 theorem dg_lt (u k : ℕ) : dg u k < 4 := by
-  rw [dg_eq]
+  rw [CFSG.KS.Pc3.pc3S_dg]
   omega
 
 theorem dg_four_mul_add (a b : ℕ) (hb : b < 4) (k : ℕ) :
     dg (4 * a + b) (k + 1) = dg a k := by
-  rw [dg_eq, dg_eq, pow_succ, mul_comm (4 ^ k), ← Nat.div_div_eq_div_mul]
+  rw [CFSG.KS.Pc3.pc3S_dg, CFSG.KS.Pc3.pc3S_dg, pow_succ, mul_comm (4 ^ k), ← Nat.div_div_eq_div_mul]
   congr 2
   omega
 
 theorem dg_four_mul_add_zero (a b : ℕ) (hb : b < 4) : dg (4 * a + b) 0 = b := by
-  rw [dg_eq]
+  rw [CFSG.KS.Pc3.pc3S_dg]
   simp
   omega
 
 theorem vecOK_dg {u : ℕ} (h : vecOK 13 u = true) (k : ℕ) : dg u k < 3 := by
-  obtain ⟨h1, h2⟩ := band_true h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have hlt : u < 4 ^ 13 := by
     simp only [Nat.blt_eq] at h1
     simpa [Nat.shiftLeft_eq] using h1
   have h0 : u &&& (u >>> 1) &&& 1431655765 = 0 := Nat.eq_of_beq_eq_true h2
   by_cases hk : 13 ≤ k
-  · rw [dg_eq, Nat.div_eq_of_lt (lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by norm_num) hk))]
+  · rw [CFSG.KS.Pc3.pc3S_dg, Nat.div_eq_of_lt (lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by norm_num) hk))]
     norm_num
   · have h3 := dg_lt u k
     by_contra hc
@@ -169,7 +153,7 @@ theorem mC_five : mC 5 = 69905 := rfl
 
 theorem nAdd_eq (x y : ℕ) : nAdd x y = x + y - 3 * maskF (mC 5) (x + y) := by
   unfold nAdd
-  rw [strictN_eq]
+  rw [CFSG.KS.PK.strictN_eq]
   rfl
 
 theorem nAdd_spec {x y : ℕ} (hx : Gd 5 x) (hy : Gd 5 y) :
@@ -208,7 +192,7 @@ theorem b3v4 : ∀ m a, Gd m (b3v m 4 a) ∧ ∀ k < m, nib (b3v m 4 a) k = d3 a
     · rw [nib_succ _ _ (by omega), h k (by omega), d3_div]
 
 theorem b3v2 : ∀ m a k, dg (b3v m 2 a) k = if k < m then d3 a k else 0
-  | 0, a, k => by simp [b3v_zero, dg_eq]
+  | 0, a, k => by simp [b3v_zero, CFSG.KS.Pc3.pc3S_dg]
   | m + 1, a, k => by
     have e : b3v (m + 1) 2 a = 4 * b3v m 2 (a / 3) + a % 3 := by
       rw [b3v_succ, Nat.shiftLeft_eq]
@@ -253,14 +237,14 @@ theorem nibR_spec : ∀ m x, (∀ k < m, x / 4 ^ k % 4 < 3) →
     · rw [nib_succ _ _ (by omega), h k (by omega), Nat.div_div_eq_div_mul, ← pow_succ']
 
 theorem vecOK_lt {u : ℕ} (h : vecOK 13 u = true) : u < 4 ^ 13 := by
-  obtain ⟨h1, -⟩ := band_true h
+  obtain ⟨h1, -⟩ := SporSch.Pf.band_t h
   simp only [Nat.blt_eq] at h1
   simpa [Nat.shiftLeft_eq] using h1
 
 theorem nibA_spec {u : ℕ} (h : vecOK 13 u = true) :
     Gd 5 (nibA u) ∧ ∀ k < 5, nib (nibA u) k = dg u (8 + k) := by
   have e : ∀ k, u >>> 16 / 4 ^ k % 4 = dg u (8 + k) := fun k => by
-    rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, dg_eq, pow_add]
+    rw [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, CFSG.KS.Pc3.pc3S_dg, pow_add]
     norm_num
   rw [nibA_eq]
   obtain ⟨g, hh⟩ := nibR_spec 5 (u >>> 16) (fun k _ => by rw [e]; exact vecOK_dg h _)
@@ -304,7 +288,7 @@ theorem mulM_eq (MV b : ℕ) : mulM MV b = mulMR MV b 5 := rfl
 theorem mulMR_succ (MV b m : ℕ) :
     mulMR MV b (m + 1) = nAdd (mulMR MV b m) (nSc (d3 b m) (nibA (f32 MV m))) := by
   change strictN (mulMR MV b m) (fun s => nAdd s (nSc (d3 b m) (nibA (f32 MV m)))) = _
-  rw [strictN_eq]
+  rw [CFSG.KS.PK.strictN_eq]
 
 theorem mulMR_spec {MV b : ℕ} (hM : ∀ l < 5, vecOK 13 (f32 MV l) = true) : ∀ m, m ≤ 5 →
     Gd 5 (mulMR MV b m) ∧ ∀ k < 5, (nib (mulMR MV b m) k : ZMod 3) =
@@ -399,13 +383,6 @@ theorem nwR_spec (x : ℕ → G) {u : ℕ} (hd : ∀ k, dg u k < 3) :
 theorem pR_succ (g : ℕ → G) (m : ℕ) (v : ℕ → ZMod 3) :
     pR g (m + 1) v = pR g m v * g m ^ (v m).val := by
   simp [pR, List.range_succ]
-
-theorem pow_mod3 {g : G} (hg : g ^ 3 = 1) (p : ℕ) : g ^ (p % 3) = g ^ p := by
-  conv_rhs => rw [← Nat.div_add_mod p 3, pow_add, pow_mul, hg, one_pow, one_mul]
-
-theorem pow_val_add {g : G} (hg : g ^ 3 = 1) (a b : ZMod 3) :
-    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rw [ZMod.val_add, pow_mod3 hg, pow_add]
 
 theorem pR_add {g : ℕ → G} : ∀ {m : ℕ}, (∀ l < m, g l ^ 3 = 1) →
     (∀ l < m, ∀ l' < m, Commute (g l) (g l')) → ∀ v w, pR g m (v + w) = pR g m v * pR g m w
@@ -540,16 +517,16 @@ theorem low_one (x : ℕ → G) {v : ℕ} (hd : ∀ k < 8, dg v k = 0) :
     rw [hd k (List.mem_range.1 hk), pow_zero]
 
 theorem aOK_parts {v : ℕ} (h : aOK v = true) : vecOK 13 v = true ∧ ∀ k < 8, dg v k = 0 := by
-  obtain ⟨h1, h2⟩ := band_true h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   refine ⟨h1, fun k hk => ?_⟩
   have hl : v % 4 ^ 8 = 0 := by
     have := Nat.eq_of_beq_eq_true h2
     change v &&& ((1 <<< (8 <<< 1)) - 1) = 0 at this
-    rw [Nat.shiftLeft_eq, one_mul, pow4, show (4 : ℕ) ^ 8 = 2 ^ 16 from rfl,
+    rw [Nat.shiftLeft_eq, one_mul, CFSG.KS.Pc3.pc3S_four_pow, show (4 : ℕ) ^ 8 = 2 ^ 16 from rfl,
       Nat.and_two_pow_sub_one_eq_mod] at this
     simpa using this
   obtain ⟨q, rfl⟩ := Nat.dvd_of_mod_eq_zero hl
-  rw [dg_eq, show (4 : ℕ) ^ 8 = 4 ^ k * (4 * 4 ^ (7 - k)) by
+  rw [CFSG.KS.Pc3.pc3S_dg, show (4 : ℕ) ^ 8 = 4 ^ k * (4 * 4 ^ (7 - k)) by
       rw [← pow_succ', ← pow_add]; congr 1; omega,
     mul_assoc, Nat.mul_div_cancel_left _ (by positivity), mul_assoc, Nat.mul_mod_right]
 
@@ -562,7 +539,7 @@ theorem nv_aOK (x : ℕ → G) {v : ℕ} (h : aOK v = true) : nv x 13 v = aEl x 
   | m + 1 => dg u 0 + 3 * fromD (u / 4) m
 
 theorem dg_div4 (u k : ℕ) : dg (u / 4) k = dg u (k + 1) := by
-  rw [dg_eq, dg_eq, Nat.div_div_eq_div_mul, pow_succ']
+  rw [CFSG.KS.Pc3.pc3S_dg, CFSG.KS.Pc3.pc3S_dg, Nat.div_div_eq_div_mul, pow_succ']
 
 theorem fromD_spec :
     ∀ m u, (∀ k, dg u k < 3) → fromD u m < 3 ^ m ∧ ∀ k < m, d3 (fromD u m) k = dg u k
@@ -720,10 +697,6 @@ theorem aEl_mem (x : ℕ → G) (v : ℕ → ZMod 3) : aEl x v ∈ Subgroup.clos
   obtain ⟨l, hl, rfl⟩ := hg
   have hl' : 8 + l < 13 := by omega
   exact Subgroup.pow_mem _ (Subgroup.subset_closure (Set.mem_image_of_mem x (Set.mem_Iio.2 hl'))) _
-
-theorem conj_pow3 (g y : G) : (g⁻¹ * y * g) ^ 3 = g⁻¹ * y ^ 3 * g := by
-  rw [pow_three, pow_three]
-  group
 
 theorem order3_conj (hE : EqHRep H x) (hA : ElemAb x) (hN : NormA x) {RV CR nR nQ : ℕ}
     (hCR : ∀ q < nQ, vecOK 13 (f32 CR q) = true)

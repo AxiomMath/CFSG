@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -58,14 +60,14 @@ theorem fusionZStar_le_of_central_involution {H : Type*} [Group H] [Finite H] {T
     exact absurd (Nat.Coprime.eq_one_of_dvd (pPrimeCore_coprime_card (p := 2) (G := T)) h2)
       (by norm_num)
   have hyM : (⟨y, hTM hyT⟩ : M) ∈ Open.fusionZStar M := by
-    rw [fusionZStar_eq_comap, mem_comap, mem_center_iff]
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff]
     intro g
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 M) g
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (hyc g g.2)
   rintro _ ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, fusionZStar_eq_comap, mem_comap] at hz
+  rw [SetLike.mem_coe, GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz
   have hcases : π z = 1 ∨ π z = π yT := by
     by_contra hc
     push Not at hc
@@ -88,12 +90,12 @@ theorem fusionZStar_le_of_central_involution {H : Type*} [Group H] [Finite H] {T
     omega
   rcases hcases with h | h
   · rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-    exact mem_sup_left (mem_map_of_mem T.subtype h)
+    exact Subgroup.mem_sup_left (mem_map_of_mem T.subtype h)
   · rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, eq_comm, QuotientGroup.eq] at h
     have hz' : (z : H) = y * ((yT⁻¹ * z : T) : H) := by simp [hyTdef]
     rw [Subgroup.coe_subtype, hz']
-    exact mul_mem (mem_sup_right (mem_map_of_mem M.subtype hyM))
-      (mem_sup_left (mem_map_of_mem T.subtype h))
+    exact mul_mem (Subgroup.mem_sup_right (mem_map_of_mem M.subtype hyM))
+      (Subgroup.mem_sup_left (mem_map_of_mem T.subtype h))
 
 theorem stable_pump_up_of_component (hPump : AlternatingPumpUpInput)
     (hHe : TBLit.HeldTrivialMultiplier) (hK : Assembly.KProper Blueprint.Catalog X) {x y : X}
@@ -126,9 +128,9 @@ theorem stable_pump_up_of_component (hPump : AlternatingPumpUpInput)
     exact (mem_centralizer_singleton_iff.mp hg)
   have hKH : SectionRank.IsKGroupCat Hb :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK Hb hHbne
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hK Hb hHbne
   have hxN : x' ∈ normalizer ((M.subgroupOf Hb : Subgroup Hb) : Set Hb) := by
-    apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     rw [conjugate_subgroupOf_eq M Hb x', hMx]
   have hcenx : centralizer ({x'} : Set Hb) = (Cx ⊓ Hb).subgroupOf Hb := by
     ext w
@@ -153,7 +155,7 @@ theorem stable_pump_up_of_component (hPump : AlternatingPumpUpInput)
     let e := coreQuotCongr (subgroupOfEquivOfLe hTHb)
     have h1 : Nat.card ((center _).map e.toMonoidHom) = Nat.card (center _) :=
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective
-    rw [map_center_eq_of_mulEquiv e] at h1
+    rw [center_map_mulEquiv e] at h1
     omega
   have hcore := fusionZStar_le_of_central_involution (T := T.subgroupOf Hb)
     (M := M.subgroupOf Hb) hT'M (y := ⟨y, hyHb⟩) (by rw [Subgroup.orderOf_mk]; exact hy)
@@ -186,7 +188,7 @@ theorem stable_pump_up (hPump : AlternatingPumpUpInput) (hHe : TBLit.HeldTrivial
   have hZT : Nat.card (center (gsFixedLayer L y ⧸ pPrimeCore 2 (gsFixedLayer L y))) ≤ 2 := by
     have h1 : Nat.card ((center _).map φ.toMonoidHom) = Nat.card (center _) :=
       Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective
-    rw [map_center_eq_of_mulEquiv φ] at h1
+    rw [center_map_mulEquiv φ] at h1
     omega
   exact stable_pump_up_of_component hPump hHe hK hx hy hyZ hTxy hTpc hyT hmo hm7
     ((fusionZStarQuotOfCore φ).trans eL) hZT hMy hM hTM hMx

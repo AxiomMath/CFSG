@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCBasic
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOModel
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3B57
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
@@ -33,7 +35,7 @@ theorem oddAutInner_of_index_inner {X T : Type} [Group X] [Finite X] [Group T]
   have hΦconj : ∀ x : X, Φ (MulAut.conj x) = MulAut.conj (e' (QuotientGroup.mk' (center X) x)) :=
     fun x => by
       change MulAut.congr e' (PerfectAutomorphisms.onCenterQuotient (MulAut.conj x)) = _
-      rw [onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
+      rw [GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
   have hconjΦ : ∀ y, ∃ x : X, MulAut.conj y = Φ (MulAut.conj x) := fun y => by
     obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (center X) (e'.symm y)
     exact ⟨x, by rw [hΦconj, hx, MulEquiv.apply_symm_apply]⟩
@@ -74,7 +76,7 @@ theorem oddAutInner_of_POmegaMinus_three {X : Type} [Group X] [Finite X] (hX : I
     intro a _
     have ha : a ∈ matrixProjectiveImage (coordinateQuadMinus n K hn1 b c) := htop ▸ mem_top a
     have hker : (⟨a, ha⟩ : matrixProjectiveImage (coordinateQuadMinus n K hn1 b c)) ∈ ψ.ker :=
-      MonoidHom.mem_ker.mpr (ringEquiv_eq_one_of_card_eq_three hK3 _)
+      MonoidHom.mem_ker.mpr (ringEquiv_eq_one hK3 _)
     rw [hψker] at hker
     exact hker
   rw [hD, relIndex_top_right] at hm
@@ -100,7 +102,7 @@ theorem oddAutInner_of_POmegaPlus_three {X : Type} [Group X] [Finite X] (hX : Is
     intro a _
     have ha : a ∈ matrixProjectiveImage (coordinateQuadPlus n K) := htop ▸ mem_top a
     have hker : (⟨a, ha⟩ : matrixProjectiveImage (coordinateQuadPlus n K)) ∈ ψ.ker :=
-      MonoidHom.mem_ker.mpr (ringEquiv_eq_one_of_card_eq_three hK3 _)
+      MonoidHom.mem_ker.mpr (ringEquiv_eq_one hK3 _)
     rw [hψker] at hker
     exact hker
   rw [hD, relIndex_top_right] at hm

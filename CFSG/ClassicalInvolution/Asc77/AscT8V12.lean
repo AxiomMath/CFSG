@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8V11
 public import CFSG.ClassicalInvolution.Asc77.AscT8Basic
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectD
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -169,7 +170,7 @@ theorem e4_pair_of_model (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {X : Type} [Group X]
     ?_, ?_⟩
   · intro h
     exact hB.2.1 (by rw [hBR, ← h, ← hAR])
-  · exact mem_center_of_map_mem_center hSperf M.ψ M.ker_le_center
+  · exact uni_mem_center_of_map hSperf M.ψ M.ker_le_center
       (by rw [map_mul, hψy, hψy']; exact hcen)
   · intro h
     rw [MonoidHom.mem_ker, map_mul, hψy, hψy'] at h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResFFDefs
 public import CFSG.LocalAnalysis.StandardType.GGCentreTrivialTwKnownHolds
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 

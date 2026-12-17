@@ -8,6 +8,8 @@ public import Certificates.Kernel.OmegaEight.NatData
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Open.LocalVocabulary_8
 
 public section
 
@@ -27,30 +29,20 @@ theorem kGenOm : CFSG.KC.Enum.allN 8 (fun j => Nat.beq (OmP.S j) (genP NSP NIP j
 theorem kGenAM : CFSG.KC.Enum.allN 11 (fun j => Nat.beq (AM.S j) (genM NSM NIM j)) = true := by
   quickRfl
 
-theorem bitN_eq (x i : ℕ) : bitN x i = (x.testBit i).toNat := by
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.toNat_testBit]
-
 theorem bb_eq (x y i j : ℕ) : bb x y i j = (x.testBit i && y.testBit j).toNat := by
-  rw [bb, bitN_eq, bitN_eq]
+  rw [bb, CFSG.KC.AS81.bitN_toNat, CFSG.KC.AS81.bitN_toNat]
   cases x.testBit i <;> cases y.testBit j <;> rfl
-
-theorem xor_toNat (a b : Bool) : Nat.xor a.toNat b.toNat = (a ^^ b).toNat := by
-  cases a <;> cases b <;> rfl
-
-theorem toNat_beq_one (a : Bool) : (a.toNat == 1) = a := by
-  cases a <;> rfl
 
 theorem formP : FormBind false OmegaEight.qNat OmegaEight.bNat := by
   refine ⟨fun v _ => ?_, fun v _ w _ => ?_⟩
-  · simp only [q8K, OmegaEight.qNat, bb_eq, xor_toNat, toNat_beq_one, Bool.xor_assoc]
-  · simp only [b8K, OmegaEight.bNat, bb_eq, xor_toNat, toNat_beq_one, Bool.xor_assoc]
+  · simp only [q8K, OmegaEight.qNat, bb_eq, CFSG.xor_toNat, Bool.toNat_beq_one, Bool.xor_assoc]
+  · simp only [b8K, OmegaEight.bNat, bb_eq, CFSG.xor_toNat, Bool.toNat_beq_one, Bool.xor_assoc]
 
 theorem formM : FormBind true OmegaEightMinus.qNat OmegaEightMinus.bNat := by
   refine ⟨fun v _ => ?_, fun v _ w _ => ?_⟩
-  · simp only [q8K, OmegaEightMinus.qNat, bb_eq, bitN_eq, xor_toNat, toNat_beq_one,
+  · simp only [q8K, OmegaEightMinus.qNat, bb_eq, CFSG.KC.AS81.bitN_toNat, CFSG.xor_toNat, Bool.toNat_beq_one,
       Bool.xor_assoc]
-  · simp only [b8K, OmegaEightMinus.bNat, bb_eq, xor_toNat, toNat_beq_one, Bool.xor_assoc]
+  · simp only [b8K, OmegaEightMinus.bNat, bb_eq, CFSG.xor_toNat, Bool.toNat_beq_one, Bool.xor_assoc]
 
 theorem genArrsP_eq :
     OmegaEight.genArrs = genArrsPG OmegaEight.qNat OmegaEight.bNat OmegaEight.rootPairs := rfl
@@ -92,7 +84,7 @@ private theorem unpack_toList' (n w P : Nat) :
   apply List.ext_getElem
   · simp [unpack]
   · intro i h1 h2
-    simp [unpack, PA.fget_eq_pg]
+    simp [unpack, LeviPf.fget_pg]
 
 theorem psiArrP_unpack (y : Nat) :
     psiArr .plus y = unpack 120 9 (psiK false NSP NIP 120 9 5665569 y) :=

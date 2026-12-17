@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.J3F80
 public import CFSG.Certificates.Kernel.SporSch.J4SFormSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -30,7 +31,7 @@ private theorem pdBig {X : Array Nat} (hX : Wf80 X) {i : Nat} (hi : 80 ≤ i) : 
   rw [getElem?_neg X i (by rw [hX.1]; omega)]
   rfl
 
-private theorem pdLt {X : Array Nat} (hX : Wf80 X) (i : Nat) : X[i]?.getD 0 < 2 ^ 80 := by
+public theorem pdLt {X : Array Nat} (hX : Wf80 X) (i : Nat) : X[i]?.getD 0 < 2 ^ 80 := by
   by_cases hi : i < 80
   · exact hX.2 i hi
   · rw [pdBig hX (by omega)]
@@ -40,60 +41,28 @@ private theorem pdLtPow {X : Array Nat} (hX : Wf80 X) (i : Nat) {m : Nat} (hm : 
     X[i]?.getD 0 < 2 ^ m :=
   Nat.lt_of_lt_of_le (pdLt hX i) (Nat.pow_le_pow_right (by omega) hm)
 
-private theorem pdIteXor (b : Bool) (acc r : Nat) :
-    (if b = true then acc ^^^ r else acc) = acc ^^^ (if b = true then r else 0) := by
-  cases b <;> simp
-
-private theorem pdFoldlXor (h : Nat → Nat) : ∀ (n acc : Nat),
-    (List.range n).foldl (fun acc j => acc ^^^ h j) acc = acc ^^^ xsum h n
-  | 0, acc => (Nat.xor_zero acc).symm
-  | n + 1, acc => by
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, pdFoldlXor h n acc,
-      xsum_succ, Nat.xor_assoc]
-
-private theorem pdVecEq (d : Nat) (R : Array Nat) (v : Nat) :
-    vecMulN d R v = xsum (fun j => if v.testBit j then R[j]?.getD 0 else 0) d := by
-  unfold vecMulN
-  have e : (fun acc j => if v.testBit j = true then acc ^^^ R[j]?.getD 0 else acc) =
-      (fun acc j => acc ^^^ (if v.testBit j = true then R[j]?.getD 0 else 0)) := by
-    funext acc j
-    exact pdIteXor _ _ _
-  rw [e, pdFoldlXor, Nat.zero_xor]
-
-private theorem pdXsumLt {f : Nat → Nat} {m : Nat} : ∀ {n : Nat}, (∀ k < n, f k < 2 ^ m) →
-    xsum f n < 2 ^ m
-  | 0, _ => Nat.two_pow_pos m
-  | n + 1, h => by
-    rw [xsum_succ]
-    exact Nat.xor_lt_two_pow (pdXsumLt fun k hk => h k (by omega)) (h n (by omega))
-
 private theorem pdVecPad {Y : Array Nat} (hY : Wf80 Y) (w : Nat) :
     vecMulN 112 (pad112 Y) w = vecMulN 80 Y w := by
-  rw [pdVecEq, pdVecEq, show (112 : Nat) = 80 + 32 from rfl, xsum_add]
+  rw [J4B.vecMulN_eq, J4B.vecMulN_eq, show (112 : Nat) = 80 + 32 from rfl, xsum_add]
   rw [xsum_zero (n := 32) (fun k _ => by
     rw [pdPadRow (by rw [hY.1]; omega), pdBig hY (by omega)]
     simp), Nat.xor_zero]
   exact xsum_congr fun k _ => by rw [pdPadRow (by rw [hY.1]; omega)]
 
 private theorem pdVecMod (Y : Array Nat) (w : Nat) : vecMulN 80 Y (w % 2 ^ 80) = vecMulN 80 Y w := by
-  rw [pdVecEq, pdVecEq]
+  rw [J4B.vecMulN_eq, J4B.vecMulN_eq]
   exact xsum_congr fun k hk => by rw [Nat.testBit_mod_two_pow, decide_eq_true hk, Bool.true_and]
 
 private theorem pdVecZero (d : Nat) (Y : Array Nat) : vecMulN d Y 0 = 0 := by
-  rw [pdVecEq]
+  rw [J4B.vecMulN_eq]
   exact xsum_zero fun k _ => by simp
 
 private theorem pdVecLt {Y : Array Nat} (hY : Wf80 Y) (v : Nat) : vecMulN 80 Y v < 2 ^ 80 := by
-  rw [pdVecEq]
-  exact pdXsumLt fun k _ => by
+  rw [J4B.vecMulN_eq]
+  exact J4B.xsum_lt fun k _ => by
     split
     · exact pdLt hY k
     · exact Nat.two_pow_pos _
-
-private theorem pdMulRow {X Y : Array Nat} (hX : WfN X) {i : Nat} (hi : i < 112) :
-    (mulRows 112 X Y)[i]?.getD 0 = vecMulN 112 Y (X[i]?.getD 0) := by
-  have hs : i < X.size := by rw [hX.1]; exact hi
-  simp [mulRows, hs]
 
 private theorem pdMul80Row {X Y : Array Nat} (hX : Wf80 X) (i : Nat) :
     (mulRows 80 X Y)[i]?.getD 0 = vecMulN 80 Y (X[i]?.getD 0) := by
@@ -187,16 +156,13 @@ private theorem pdMulRead (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (A B :
   obtain ⟨hc, -⟩ := consts_c hK
   subst hc
   unfold mulJ
-  rw [CFSG.KC.J4Q.strictN_eq, CFSG.KC.J4Q.strictN_eq, CFSG.KC.J4Q.strictN_eq,
-    CFSG.KC.J4Q.strictN_eq]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO, Ord.strictN_eqO,
+    Ord.strictN_eqO]
   exact pdRecCongr _ _ _ _ _ (fun k hk => pdCol A hk) 112 (Nat.le_refl _)
 
 private theorem pdTrRow {d : Nat} (X : Array Nat) {j : Nat} (hj : j < d) :
     (transposeRows d X)[j]?.getD 0 = ofBits d fun i => (X[i]?.getD 0).testBit j := by
   simp [transposeRows, hj]
-
-private theorem pdStrictN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 private noncomputable def pdDg (m : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -210,7 +176,7 @@ private theorem pdDgBit : ∀ m p, (pdDg m).testBit p = decide (p % 129 = 0 ∧ 
   | m + 1, p => by
     have e : pdDg (m + 1) = pdDg m ||| 2 ^ (129 * m) := by
       change strictN (pdDg m) (fun a => Nat.lor a (Nat.shiftLeft (nat_lit 1) (Nat.mul (nat_lit 129) m))) = _
-      rw [pdStrictN]
+      rw [QMdlK.strictN_q]
       change pdDg m ||| 1 <<< (129 * m) = _
       rw [Nat.one_shiftLeft]
     rw [e, Nat.testBit_or, pdDgBit m p, Nat.testBit_two_pow, Bool.eq_iff_iff]
@@ -262,18 +228,12 @@ theorem enc80_inj {X Y : Array Nat} (hX : Wf80 X) (hY : Wf80 Y) (h : enc80 X = e
     have := hr i
     rwa [getElem?_pos X i h1, getElem?_pos Y i h2, Option.getD_some, Option.getD_some] at this
 
-private theorem pdBAnd {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 private theorem pdRowsAll : ∀ L : List Nat, List.rec (motive := fun _ => Bool) true
       (fun x _ ih => Bool.rec (motive := fun _ => Bool) false ih
         (Nat.blt x (Nat.shiftLeft (nat_lit 1) (nat_lit 80)))) L = true → ∀ x ∈ L, x < 2 ^ 80
   | [], _ => fun x hx => absurd hx List.not_mem_nil
   | y :: L, h => by
-    obtain ⟨h1, h2⟩ := pdBAnd h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx'
     · have hlt : x < 1 <<< 80 := Eq.mp Nat.blt_eq h1
@@ -303,7 +263,7 @@ private theorem pdPackBit : ∀ (L : List Nat), (∀ x ∈ L, x < 2 ^ 128) → �
 theorem rows80K_sound {L : List Nat} (h : rows80K L = true) :
     Wf80 L.toArray ∧ packRowsK L = enc80 L.toArray := by
   unfold rows80K at h
-  obtain ⟨h1, h2⟩ := pdBAnd h
+  obtain ⟨h1, h2⟩ := Pf.band_t h
   have hlen : L.length = 80 := Nat.eq_of_beq_eq_true h1
   have hlt := pdRowsAll L h2
   have hW : Wf80 L.toArray := ⟨by simp [hlen], fun i hi => by
@@ -323,10 +283,10 @@ theorem rows80K_sound {L : List Nat} (h : rows80K L = true) :
 theorem mulJ_enc80 (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) (A : Nat) {Y : Array Nat}
     (hY : Wf80 Y) :
     mulJ c rm A (enc80 Y) = encN (Array.ofFn (n := 112) fun r => vecMulN 80 Y (row80 A r.val)) := by
-  rw [pdMulRead hK A (enc80 Y), enc80, ← (mulRows_enc hK (pdRowsWf A) (wf_pad hY)).2]
+  rw [pdMulRead hK A (enc80 Y), enc80, ← (J4B.mulRows_enc' hK (pdRowsWf A) (wf_pad hY)).2]
   apply pdEncCongr
   intro i hi
-  rw [pdMulRow (pdRowsWf A) hi, pdRowsRow A hi, pdVecPad hY]
+  rw [J4B.mulRows_row (pdRowsWf A) hi, pdRowsRow A hi, pdVecPad hY]
   simp only [Array.getElem?_ofFn, hi, ↓reduceDIte, Option.getD_some]
   unfold row80
   rw [← pdVecMod Y ((A >>> (128 * i)) % 2 ^ 112),
@@ -388,7 +348,7 @@ theorem id80 : Wf80 (idRows 80) ∧ dgK = enc80 (idRows 80) := by
 
 theorem vec80 (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (hX : Wf80 X)
     (v : Nat) : vecJ rm v (enc80 X) = vecMulN 80 X v := by
-  rw [enc80, ← vec_enc hK (wf_pad hX), pdVecPad hX]
+  rw [enc80, ← J4B.vec_enc' hK (wf_pad hX), pdVecPad hX]
 
 theorem rowJ80 (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat} (hX : Wf80 X)
     {i : Nat} (hi : i < 80) : rowJ rm (enc80 X) i = X[i]?.getD 0 := by

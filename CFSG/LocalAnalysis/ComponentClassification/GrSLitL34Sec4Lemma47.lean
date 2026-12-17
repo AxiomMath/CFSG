@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Inputs47
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma43
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem commute_of_mem_coreActionKernel {S J : Subgroup G} (hS : IsPGroup 2 S)
   have h1 : p⁻¹ * q⁻¹ * p * q ∈ oddIn J := (mem_coreActionKernel.mp hqK).2 p hpJ
   have h2 : p⁻¹ * q⁻¹ * p * q ∈ S :=
     mul_mem (mul_mem (mul_mem (inv_mem hpS) (inv_mem hqS)) hpS) hqS
-  have h0 := eq_bot_of_le_two_group_of_le_odd hS (odd_card_map_pPrimeCore J)
+  have h0 := eq_bot_of_le_two_group_of_le_odd hS (UnbalancedGS.odd_card_map_pPrimeCore_two J)
     (zpowers_le.mpr h2) (zpowers_le.mpr h1)
   have h3 : p⁻¹ * q⁻¹ * p * q = 1 := by
     have := mem_zpowers (p⁻¹ * q⁻¹ * p * q)
@@ -166,7 +168,7 @@ theorem l34_involution_mem_left_of_cyclic_right
     ∀ y ∈ P ⊔ Q, y * y = 1 → y ∈ P := by
   intro y hy hy2
   have hPN : P ≤ normalizer (Q : Set G) := fun p hp =>
-    mem_normalizer_of_forall_commute fun q hq => hcomm p hp q hq
+    normalizer_of_commute fun q hq => hcomm p hp q hq
   have hy' : y ∈ (P : Set G) * (Q : Set G) := by
     rw [← coe_mul_of_left_le_normalizer_right P Q hPN]
     exact hy
@@ -203,7 +205,7 @@ theorem l34Lemma47_of_inputs (h43 : L34Lemma43) (h46 : L34Lemma46)
   obtain ⟨hZc, hZ4⟩ := h46 G a x J S A hset hcent hZ hrun
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   have hS2 : IsPGroup 2 S := isPGroup_of_isSylowTwoIn hS
   set P : Subgroup G := S ⊓ J with hPdef

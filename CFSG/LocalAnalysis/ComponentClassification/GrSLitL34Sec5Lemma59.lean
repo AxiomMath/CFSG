@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Conj59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma58
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Triple59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs217
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +59,7 @@ theorem omegaOne_ne_zpowers_of_inputs
     have hTN : T ≤ normalizer (L : Set G) := fun y hy =>
       hCN (mem_centralizer_singleton_iff.mpr (huc y hy))
     exact hSlt.ne (IsSylowTwoIn.eq_of_le hSyl hST hTN hT2).symm
-  obtain ⟨n, hnT, hnS, hnN⟩ := exists_normalizer_not_mem_of_lt_two hT2 hSlt
+  obtain ⟨n, hnT, hnS, hnN⟩ := exists_mem_normalizer_of_lt hT2 hSlt
   set s := n⁻¹ * t * n with hs
   have hsS : s ∈ S := by
     have h := (mem_normalizer_iff.mp (inv_mem hnN) t).mp htS
@@ -80,7 +82,7 @@ theorem omegaOne_ne_zpowers_of_inputs
     have hle : S ⊔ zpowers n ≤ T := sup_le hST (zpowers_le.mpr hnT)
     have heq := IsSylowTwoIn.eq_of_le hSyl le_sup_left
       (sup_le hSyl.1 (zpowers_le.mpr (hCN hnC))) (hT2.to_le hle)
-    exact hnS (heq ▸ mem_sup_right (mem_zpowers n))
+    exact hnS (heq ▸ Subgroup.mem_sup_right (mem_zpowers n))
   have hsu : s ≠ u := by
     intro h
     apply hut
@@ -94,7 +96,7 @@ theorem omegaOne_ne_zpowers_of_inputs
     rwa [← hs, hsut] at h
   have huK : u ∉ coreActionKernel L := fun h => by
     have h1 : u ∈ zpowers t := hQ ▸ mem_inf.mpr ⟨huS, h⟩
-    rcases eq_one_or_eq_of_mem_zpowers' ht2 h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 h1 with h2 | h2
     · exact hu1 h2
     · exact hut h2
   have huU0 : u ∈ S ⊓ L ⊔ zpowers t := by

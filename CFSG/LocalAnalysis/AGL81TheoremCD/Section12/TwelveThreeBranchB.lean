@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.ComponentClassification.SolvablePrimeCoreLayerLift
 import CFSG.Quasithin.Background.A1cSL2Facts
 import CFSG.CharacterTheory.PSL2Table.Basic
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeConclusion
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 
 public section
 
@@ -132,7 +133,7 @@ private theorem branchB_exists_sl2_quotKer (hI : NineNineOneInput) (h : TwelveCt
       bot_sup_eq]
   obtain ⟨N, hNn, hNh, ⟨e⟩, -⟩ := hext
   have : (oPPrimeHull p (cStarL p H)).Normal :=
-    oPPrimeHull_normal p (cStarL_normal_of_prime h.p_prime H)
+    oPPrimeHull_normal p (TwelveCtx.cStarL_normal h.p_prime H)
   rw [hIX]
   exact branchB_exists_sl2_map (isPGroup_of_isHomocyclicRank2 hNh) e φ hφp
 

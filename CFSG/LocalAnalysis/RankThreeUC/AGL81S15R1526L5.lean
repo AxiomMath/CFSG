@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511D
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Row159
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KHupGeFive
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.HardMathSupport.Malle.OvergroupTransport.Transport
 
 public section
 
@@ -71,7 +72,7 @@ private theorem two_le_pRank_three_of_row1520 {M T : Subgroup G} {T₁ T₂ : Su
     CFSG.SectionRank.pRank_mono hq.one_lt le_top
   have h2bar : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     omega
-  have hEq := CFSG.SectionRank.pRank_quotient_two_group (CFSG.pCore 2 ↥M)
+  have hEq := Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (CFSG.pCore 2 ↥M)
     (CFSG.LieType.BorelTits.pCore_isPGroup 2) hq hq2
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup, ← hEq]
   exact h2bar

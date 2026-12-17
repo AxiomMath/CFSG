@@ -51,10 +51,6 @@ section Orbit
 
 variable {G Ω : Type*} [Group G] [MulAction G Ω]
 
-theorem card_stabilizer_mul_ncard_orbit [Finite G] (x : Ω) :
-    Nat.card (MulAction.stabilizer G x) * (MulAction.orbit G x).ncard = Nat.card G := by
-  rw [← MulAction.index_stabilizer, Subgroup.card_mul_index]
-
 end Orbit
 
 end CFSG.Quasithin.H13.F45Ru

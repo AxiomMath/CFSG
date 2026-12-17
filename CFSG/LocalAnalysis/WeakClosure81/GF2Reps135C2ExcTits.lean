@@ -34,19 +34,11 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate260420
 import CFSG.Quasithin.Background.SmithB45TorTits
 import CFSG.Quasithin.Background.SmithB42Tits
 import CFSG.LocalAnalysis.SectionRank.TitsCover
@@ -57,7 +49,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -94,7 +85,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Ctx
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Defs
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -112,6 +102,10 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import Certificates.Data.SmithB45TitsTor
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
 
 public section
 

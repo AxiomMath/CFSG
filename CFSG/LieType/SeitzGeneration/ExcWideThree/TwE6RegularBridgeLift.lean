@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegularBridge
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularSAData
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 
 public noncomputable section
 
@@ -60,26 +61,12 @@ theorem twE6B_e6RhoFour_eq : e6RhoFour = TwistedE6.rhoPerm := by
   ext i
   fin_cases i <;> rfl
 
-theorem twE6B_w0Word_foldl_reflectWeight (l : Fin Tag.E6.rank) :
-    e6W0FourWord.foldl (fun ν j => reflectWeight j ν) (Pi.single l 1) =
-      -(Pi.single (e6RhoFour l) 1 : Fin Tag.E6.rank → ℤ) := by
-  fin_cases l <;> decide +kernel
-
-theorem twE6B_foldr_e6StarS_w0 {k : Type} [Field k] (v : Fin Tag.E6.rank → kˣ) :
-    e6W0FourWord.foldr e6StarS v = fun l => (v (e6RhoFour l))⁻¹ := by
-  funext l
-  have h1 : e6WtEval (e6W0FourWord.foldr e6StarS v) (Pi.single l 1) =
-      e6W0FourWord.foldr e6StarS v l := by
-    simp [e6WtEval, Pi.single_apply]
-  rw [← h1, e6WtEval_foldr, twE6B_w0Word_foldl_reflectWeight]
-  simp [e6WtEval, Pi.single_apply, zpow_neg]
-
 theorem twE6B_sigma_minTorus_eq_conj {k : Type} [Field k] (θ : k →+* k) {q : ℕ}
     (hθ : ∀ c, θ c = c ^ q) (hq : 3 ∣ q + 1) (u : Fin Tag.E6.rank → kˣ)
     (hu : ∀ l, u l ^ 3 = 1) :
     TwistedE6.sigma k θ (minTorus e6Data_valid k u) =
       e6NWord k e6W0FourWord * minTorus e6Data_valid k u * (e6NWord k e6W0FourWord)⁻¹ := by
-  rw [twE6B_sigma_minTorus, nWord_conj_minTorus, twE6B_foldr_e6StarS_w0]
+  rw [twE6B_sigma_minTorus, nWord_conj_minTorus, SmallQ3.foldr_e6StarS_w0]
   congr 1
   funext l
   have h1 : Units.map θ.toMonoidHom (u (TwistedE6.rhoPerm l)) = u (TwistedE6.rhoPerm l) ^ q :=
@@ -231,7 +218,7 @@ theorem twE6B_exists_sigma_fixed_of_fixed_lift {K k : Type} [Field K] [Finite K]
   have hc : e6RootParams v' = b := by
     funext j
     apply Units.map_injective ι.injective
-    have h1 := congrFun (E6DiagRegular.e6RootParams_map ι v') j
+    have h1 := congrFun (SmallQ3.e6RootParams_map ι v') j
     rw [← h1, show (fun l => Units.map ι.toMonoidHom (v' l)) = v * χ from funext hv',
       E6DiagRegular.e6RootParams_mul, hv, hχc]
     simp
@@ -245,23 +232,6 @@ theorem twE6B_exists_sigma_fixed_of_fixed_lift {K k : Type} [Field K] [Finite K]
       Units.ext (RingHom.congr_fun hφι _).symm
     rw [h1, hv', hw l, hv']
   · rw [e6Isogeny_minTorus, hc]
-
-theorem twE6B_sigma_minBC {k k' : Type} [Field k] [Field k'] (ι : k →+* k') (θ : k →+* k)
-    (θ' : k' →+* k') (h : θ'.comp ι = ι.comp θ) (g : e6Data_valid.minGroup k) :
-    TwistedE6.sigma k' θ' (minBC e6Data_valid ι g) =
-      minBC e6Data_valid ι (TwistedE6.sigma k θ g) := by
-  have hh : (TwistedE6.sigma k' θ').comp (minBC e6Data_valid ι) =
-      (minBC e6Data_valid ι).comp (TwistedE6.sigma k θ) := by
-    refine MonoidHom.eq_of_eqOn_dense (closure_xm_simple_eq_top e6Data_valid k) ?_
-    rintro _ ⟨i, c, rfl | rfl⟩
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_single, TwistedE6.sigma_xm_single, TwistedE6.sigma_xm_single, minBC_xm_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-    · simp only [MonoidHom.comp_apply]
-      rw [minBC_xm_neg_single, TwistedE6.sigma_xm_neg_single, TwistedE6.sigma_xm_neg_single,
-        minBC_xm_neg_single]
-      exact congrArg _ (RingHom.congr_fun h c)
-  exact DFunLike.congr_fun hh g
 
 theorem twE6B_core {K k L : Type} [Field K] [Finite K] [Field k] [Finite k] [Field L]
     (σ : K ≃+* K) {q : ℕ} (hσ : ∀ c, σ c = c ^ q) (h3q : 3 ∣ q + 1)
@@ -290,7 +260,7 @@ theorem twE6B_core {K k L : Type} [Field K] [Finite K] [Field k] [Finite k] [Fie
     apply Units.map_injective ι₂.injective
     rw [map_pow, congrFun hu₂ l, hu3 l, map_one]
   have ha₂ : (fun j => Units.map ι₂.toMonoidHom (e6RootParams u₂ j)) = a := by
-    rw [← E6DiagRegular.e6RootParams_map, hu₂, huc]
+    rw [← SmallQ3.e6RootParams_map, hu₂, huc]
   have hw₂ : w' ∈ rootCharStabilizer (e6RootParams u₂) := by
     intro x
     apply Units.map_injective ι₂.injective
@@ -307,20 +277,20 @@ theorem twE6B_core {K k L : Type} [Field K] [Finite K] [Field k] [Finite k] [Fie
   obtain ⟨h, hπh, hFh⟩ := twE6B_exists_fixed_lift φ hφq h3q hw' hg₂C hφg u₂ hu₂3 hw₂ hs₂
   have hπy : baseChangeGL ι y = g₂ * rootDiagUnit Tag.E6 (e6RootParams u₂) * g₂⁻¹ := by
     apply baseChangeGL_injective ι₂
-    rw [map_mul, map_mul, map_inv, baseChangeGL_baseChangeGL, hιι, hg₂, baseChangeGL_rootDiagUnit,
+    rw [map_mul, map_mul, map_inv, baseChangeGL_baseChangeGL, hιι, hg₂, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
       ha₂, hy]
   have hφι : φ.comp ι = ι.comp σ.toRingHom := RingHom.ext fun x => by
     simp only [RingHom.comp_apply, hφq, map_pow, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, hσ]
+      RingHom.coe_coe, hσ]
   have hFũ : TwistedE6.sigma k φ (minBC e6Data_valid ι sK) = minBC e6Data_valid ι sK := by
-    rw [twE6B_sigma_minBC ι σ.toRingHom φ hφι, hsKσ]
+    rw [SmallQ3.sigma_minBC ι σ.toRingHom φ hφι, hsKσ]
   have hπũ : ((e6Isogeny k (minBC e6Data_valid ι sK) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) =
       baseChangeGL ι u₀ := by
     rw [e6Isogeny_minBC, hsKt]
   have hπh₁ : ((e6Isogeny k (h * (minBC e6Data_valid ι sK)⁻¹) : adjointGroup Tag.E6 k) :
       ModGL Tag.E6 k) = rootDiagUnit Tag.E6 (fun i => Units.map ι.toMonoidHom (b' i)) := by
     rw [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, hπh, hπũ, ← hπy, hyb, map_mul,
-      baseChangeGL_rootDiagUnit]
+      SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     group
   have hFh₁ : TwistedE6.sigma k φ (h * (minBC e6Data_valid ι sK)⁻¹) =
       h * (minBC e6Data_valid ι sK)⁻¹ := by
@@ -328,7 +298,7 @@ theorem twE6B_core {K k L : Type} [Field K] [Finite K] [Field k] [Finite k] [Fie
   have hv₂' : e6RootParams v₂ = fun i => Units.map ι.toMonoidHom (b' i) := by
     funext i
     apply Units.map_injective ι₂.injective
-    have h1 := congrFun (E6DiagRegular.e6RootParams_map ι₂ v₂) i
+    have h1 := congrFun (SmallQ3.e6RootParams_map ι₂ v₂) i
     rw [← h1, hv₂, hvc]
     exact (Units.ext (congrArg (fun f => f ((b' i : Kˣ) : K)) hιι)).symm
   exact twE6B_exists_sigma_fixed_of_fixed_lift σ.toRingHom ι φ hφι hfix b' v₂ hv₂' _ hπh₁ hFh₁

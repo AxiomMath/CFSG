@@ -26,8 +26,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.Timmesfeld.ARS.Sec5Ten
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -66,7 +66,7 @@ theorem closure_sl3SimpleTvSet : closure (sl3SimpleTvSet F) = ⊤ := by
       (by decide : (0 : Fin 3) ≠ 1) (by decide : (1 : Fin 3) ≠ 2) hij c 1
     rw [mul_one] at e
     rw [tv_of_ne hij, ← e, ← tv_of_ne, ← tv_of_ne]
-    exact commutatorElement_mem _ (h01 c) (h12 1)
+    exact commutator_mem_of_mem _ (h01 c) (h12 1)
   · exact h10 c
   · exact absurd rfl hij
   · exact h12 c
@@ -74,7 +74,7 @@ theorem closure_sl3SimpleTvSet : closure (sl3SimpleTvSet F) = ⊤ := by
       (by decide : (2 : Fin 3) ≠ 1) (by decide : (1 : Fin 3) ≠ 0) hij c 1
     rw [mul_one] at e
     rw [tv_of_ne hij, ← e, ← tv_of_ne, ← tv_of_ne]
-    exact commutatorElement_mem _ (h21 c) (h10 1)
+    exact commutator_mem_of_mem _ (h21 c) (h10 1)
   · exact h21 c
   · exact absurd rfl hij
 
@@ -344,13 +344,13 @@ theorem range_levi34Hom
     refine sl3_mem_of_simpleTv levi34Hom (fun c => ?_) (fun c => ?_) (fun c => ?_)
       (fun c => ?_) g
     · exact CFSG.LieType.CurtisTits.rankOne_le_levi _ h3
-        (mem_sup_left ((mem_rootGroup_three_iff _).2 ⟨c, rfl⟩))
+        (Subgroup.mem_sup_left ((mem_rootGroup_three_iff _).2 ⟨c, rfl⟩))
     · exact CFSG.LieType.CurtisTits.rankOne_le_levi _ h3
-        (mem_sup_right ((mem_rootGroup_neg_three_iff _).2 ⟨c, rfl⟩))
+        (Subgroup.mem_sup_right ((mem_rootGroup_neg_three_iff _).2 ⟨c, rfl⟩))
     · exact CFSG.LieType.CurtisTits.rankOne_le_levi _ h2
-        (mem_sup_left ((mem_rootGroup_two_iff _).2 ⟨c, rfl⟩))
+        (Subgroup.mem_sup_left ((mem_rootGroup_two_iff _).2 ⟨c, rfl⟩))
     · exact CFSG.LieType.CurtisTits.rankOne_le_levi _ h2
-        (mem_sup_right ((mem_rootGroup_neg_two_iff _).2 ⟨c, rfl⟩))
+        (Subgroup.mem_sup_right ((mem_rootGroup_neg_two_iff _).2 ⟨c, rfl⟩))
   · refine iSup₂_le fun j hj => ?_
     rcases (by simpa [levi34] using hj : j = 2 ∨ j = 3) with rfl | rfl
     · refine sup_le (fun x hx => ?_) (fun x hx => ?_)
@@ -363,26 +363,6 @@ theorem range_levi34Hom
         exact ⟨_, rfl⟩
       · obtain ⟨c, rfl⟩ := (mem_rootGroup_neg_three_iff x).1 hx
         exact ⟨_, rfl⟩
-
-theorem hElt_tv01_eq {F : Type} [Field F] {t : F} (ht : t ≠ 0) :
-    LevisExtras.hElt (tv 0 1) (tv 1 0) t =
-      (tv 0 1 t * tv 1 0 (-t⁻¹) * tv 0 1 t * (tv 0 1 (-1) * tv 1 0 1 * tv 0 1 (-1)) :
-        Matrix.SpecialLinearGroup (Fin 3) F) := by
-  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
-  rw [LevisExtras.cm_h01 ht]
-  simp only [map_mul, LevisExtras.cm_tv01, LevisExtras.cm_tv10, Matrix.mul_fin_three]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [ht]
-
-theorem hElt_tv12_eq {F : Type} [Field F] {t : F} (ht : t ≠ 0) :
-    LevisExtras.hElt (tv 1 2) (tv 2 1) t =
-      (tv 1 2 t * tv 2 1 (-t⁻¹) * tv 1 2 t * (tv 1 2 (-1) * tv 2 1 1 * tv 1 2 (-1)) :
-        Matrix.SpecialLinearGroup (Fin 3) F) := by
-  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
-  rw [LevisExtras.cm_h12 ht]
-  simp only [map_mul, LevisExtras.cm_tv12, LevisExtras.cm_tv21, Matrix.mul_fin_three]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [ht]
 
 theorem hm_mk0_eq
     (i : Fin (Tag.rank .E6)) {t : 𝔽} (ht : t ≠ 0) :
@@ -406,7 +386,7 @@ theorem levi34Psi_hElt01
       e6Data_valid.hm 𝔽 (e6n 0) (Units.mk0 t ht) := by
   have p01 := fun c => (levi34Psi_spec.2 c).1
   have p10 := fun c => (levi34Psi_spec.2 c).2.1
-  rw [hElt_tv01_eq ht, hm_mk0_eq _ ht]
+  rw [ClassicalInvolution.WeakCT.hElt_tv01_eq ht, hm_mk0_eq _ ht]
   simp only [map_mul, p01, p10]
 
 theorem levi34Psi_hElt12
@@ -415,7 +395,7 @@ theorem levi34Psi_hElt12
       e6Data_valid.hm 𝔽 (e6n 2) (Units.mk0 t ht) := by
   have p12 := fun c => (levi34Psi_spec.2 c).2.2.1
   have p21 := fun c => (levi34Psi_spec.2 c).2.2.2.1
-  rw [hElt_tv12_eq ht, hm_mk0_eq _ ht]
+  rw [ClassicalInvolution.WeakCT.hElt_tv12_eq ht, hm_mk0_eq _ ht]
   simp only [map_mul, p12, p21]
 
 theorem levi34Hom₀_hElt

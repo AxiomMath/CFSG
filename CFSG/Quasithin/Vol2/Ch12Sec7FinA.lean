@@ -17,9 +17,6 @@ namespace S127
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPGroup_V {T L V : Subgroup G} (h : Hyp1271 G T L V) : IsPGroup 2 V :=
-  fun v => ⟨1, Subtype.ext (by simpa using sq_eq_one_of_mem h.hyp v.2)⟩
-
 theorem normalizer_V_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V : Subgroup G}
     (h : Hyp1271 G T L V) :
     Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
@@ -30,7 +27,7 @@ theorem normalizer_V_le (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V : Subgrou
   rw [hyp.conjClosure_eq] at h3
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h3
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hyp.irrPlus.2.2.1 hTV
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (V : Set G))
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (V : Set G))
     ⟨V, hyp.irrPlus.2.1, isPGroup_V h, rfl⟩
   have hM'eq : M' = Subgroup.normalizer (L : Set G) := huniq M' hM' (hLTV.trans hle)
   exact hM'eq ▸ hle

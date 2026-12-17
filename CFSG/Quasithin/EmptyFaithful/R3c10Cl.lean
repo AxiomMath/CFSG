@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c10Elim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +56,7 @@ theorem borel_threeGroup_isCyclic {L Q E : Subgroup G}
   have hmemN : ∀ e : ↥E, π (Subgroup.inclusion hEL e) ∈ N := by
     intro e
     have h1 : Subgroup.inclusion hEL e ∈ Subgroup.normalizer ((Q.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hPL _).mpr (hEN e.2)
+      (kg7One_mem_normalizer_iff hPL _).mpr (hEN e.2)
     rw [← hNcomap] at h1
     exact h1
   let f₁ : ↥E →* ↥N := (π.comp (Subgroup.inclusion hEL)).codRestrict N hmemN
@@ -216,7 +217,7 @@ theorem input15335CloseLie_of_high (kH : Input15335CloseLieHigh) :
         norm_num at hcard
         omega
       have hcardL := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥L)
-      obtain ⟨a, ha⟩ := (R3c3.isPGroup_two_center c.c33.center_eq).exists_card_eq
+      obtain ⟨a, ha⟩ := (S153H.isPGroup_two_center_szn c.c33.center_eq).exists_card_eq
       rw [hcardL, h168, ha] at h9L
       have hcop : Nat.Coprime 9 (2 ^ a) := Nat.Coprime.pow_right a (by norm_num)
       have : 9 ∣ 168 := hcop.dvd_of_dvd_mul_right h9L

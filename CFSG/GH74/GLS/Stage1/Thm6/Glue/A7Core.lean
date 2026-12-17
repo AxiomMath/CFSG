@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Glue.Dihedral
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Setting
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,54 +23,10 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_iff_of_comm {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} :
-    g ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  constructor
-  · intro hg
-    let S : Subgroup G :=
-      { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-        one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-            _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-            _ = a * a' * (b * b') := by simp only [mul_assoc]
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-          rw [mul_inv_rev]
-          have : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by
-            have := h a ha b hb
-            calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by rw [mul_inv_rev]
-              _ = (b * a)⁻¹ := by rw [this]
-              _ = a⁻¹ * b⁻¹ := by rw [mul_inv_rev]
-          exact this }
-    have hAS : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-    have hBS : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-    exact (sup_le hAS hBS) hg
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
-
-theorem zpowers_cases {a w : G} (ha : a * a = 1) (hw : w ∈ Subgroup.zpowers a) :
-    w = 1 ∨ w = a := by
-  obtain ⟨k, hk⟩ := hw
-  have hk' : a ^ k = w := hk
-  have ha2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [← hk', zpow_mul, ha2, one_zpow]
-  · right
-    rw [← hk', zpow_add, zpow_mul, ha2, one_zpow, one_mul, zpow_one]
-
 theorem isEA_subgroupOf {H V : Subgroup G} (hV : IsElemAb2 V) : Dihedral.IsEA (V.subgroupOf H) := by
   intro a ha
   have ha' : (a : G) ∈ V := ha
   refine ⟨Subtype.ext ((hV _ ha').1), fun b hb => Subtype.ext ((hV _ ha').2 _ hb)⟩
-
-theorem card_subgroupOf {H V : Subgroup G} (hVH : V ≤ H) :
-    Nat.card (V.subgroupOf H) = Nat.card V :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVH).toEquiv
 
 theorem isFour_map_subtype {H : Subgroup G} {V₀ : Subgroup ↥H} (hV : Dihedral.IsEA V₀)
     (hc : Nat.card V₀ = 4) : IsFour (V₀.map H.subtype) := by
@@ -138,10 +99,10 @@ theorem comm_zpowers (h : SylowSplit Tp f) : ∀ a ∈ Tp ⊓ A₇, ∀ b ∈ zp
 
 theorem mem_cases (h : SylowSplit Tp f) {a : S₇} (ha : a ∈ Tp) :
     ∃ p ∈ Tp ⊓ A₇, a = p ∨ a = p * f := by
-  rw [← h.sup_eq, mem_sup_iff_of_comm h.comm_zpowers] at ha
+  rw [← h.sup_eq, reduce_mem_sup_of_commute h.comm_zpowers] at ha
   obtain ⟨p, hp, b, hb, rfl⟩ := ha
   refine ⟨p, hp, ?_⟩
-  rcases zpowers_cases h.f_sq hb with h1 | h1
+  rcases mem_zpowers_involution h.f_sq hb with h1 | h1
   · left; rw [h1, mul_one]
   · right; rw [h1]
 
@@ -201,7 +162,7 @@ theorem mem_PQ_of_even (h : Abs C T P Q Rd ρ Tp f) {g : G} (hg : g ∈ T) (hA :
       inv_mul_cancel]⟩
   have : g = p * (p⁻¹ * g) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hp) (mem_sup_right hq)
+  exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq)
 
 theorem Rd_eq (h : Abs C T P Q Rd ρ Tp f) : Rd = P ⊔ Q :=
   le_antisymm (fun g hg => h.mem_PQ_of_even ((h.mem_Rd g).1 hg).1 ((h.mem_Rd g).1 hg).2)
@@ -270,7 +231,7 @@ theorem z_V (h : Abs C T P Q Rd ρ Tp f) {z : G} (hz : HZ T P z) :
   intro V hVP hV
   have hzP := hz.z_mem_P
   exact Dihedral.central_mem_four_of_equiv h.eP (by norm_num : 2 ∣ 4)
-    (isEA_subgroupOf (H := P) hV.1) (by rw [card_subgroupOf hVP]; exact hV.2)
+    (isEA_subgroupOf (H := P) hV.1) (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVP]; exact hV.2)
     (z := ⟨z, hzP⟩) (Subtype.ext hz.z_sq) (fun h1 => hz.z_ne_one (congrArg Subtype.val h1))
     (fun y => Subtype.ext (hz.z_central _ (h.P_le_T y.2)))
 
@@ -385,7 +346,7 @@ theorem cent_four (h : Abs C T P Q Rd ρ Tp f) :
     intro d hdT hcent
     have hdC := h.T_le_C hdT
     have hρd : ρ d ∈ Tp ⊓ A₇ ⊔ zpowers f := by rw [h.sp.sup_eq]; exact h.rho_T d hdT
-    obtain ⟨p, hp, b, hb, hdb⟩ := (mem_sup_iff_of_comm h.sp.comm_zpowers).1 hρd
+    obtain ⟨p, hp, b, hb, hdb⟩ := (reduce_mem_sup_of_commute h.sp.comm_zpowers).1 hρd
     obtain ⟨p₀, hp₀P, hp₀⟩ := (h.rho_P p).1 hp
     have hp₀T := h.P_le_T hp₀P
     have hp₀C := h.T_le_C hp₀T
@@ -412,7 +373,7 @@ theorem cent_four (h : Abs C T P Q Rd ρ Tp f) :
       exact hpv
     have hp₀mem : p₀ ∈ V := by
       have := cent_four_of_equiv h.eP (V := V.subgroupOf P) (isEA_subgroupOf (H := P) hV.1)
-        (by rw [card_subgroupOf hVP]; exact hV.2) (d := ⟨p₀, hp₀P⟩) (fun v hv => by
+        (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVP]; exact hV.2) (d := ⟨p₀, hp₀P⟩) (fun v hv => by
           have hv' : (v : G) ∈ V := hv
           exact Subtype.ext (hp₀V v hv'))
       exact this

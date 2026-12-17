@@ -288,7 +288,7 @@ theorem false_of_special_pair {Y₀ Y₀' : Subgroup G} (hY₀ : Y₀ ∈ Δ₁)
   have hDw : conjSub D w ∈ orbit Δ₁ X :=
     ⟨v₁⁻¹, Subgroup.inv_mem _ hv₁, by
       change conjSub X v₁⁻¹ = conjSub D w
-      rw [← hDv, conjSub_mul, Plane.conjSub_conjSub_inv]⟩
+      rw [← hDv, conjSub_mul, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']⟩
   have hwΔ : ∀ {Y : Subgroup G}, Y ∈ Δ₁ → conjSub Y w = Y := fun hY =>
     conjSub_of_forall_commute fun y hy => (hcomm₁ y (le_gen hY hy) w hw).symm
   obtain ⟨f, hf, hf1⟩ := hR.exists_ne_one hFR
@@ -464,7 +464,7 @@ theorem orbitCollinear_of_not_isSL2Comp (h : Hyp G R) {A A₀ : Subgroup G} (hA 
     rintro _ ⟨g, hg, rfl⟩ Y hY hYD
     refine hno₀ (conjSub Y g⁻¹) (conjSub_mem_orbit hY (Subgroup.inv_mem _ hg)) ?_
     have := conjSub_mem_lambdaSet hR hYD g⁻¹
-    rwa [Plane.conjSub_conjSub_inv] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
   by_cases hdeg : ∀ Y ∈ Δ₁, ∀ Y' ∈ Δ₁, ¬ Special R Y Y'
   · exact hS (isSL2Comp_of_not_special h hA hAne hmax hA₀ hΔ₁ hB hX hno hBO' (h813 hdeg) hdeg)
   · push Not at hdeg

@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PlaneChain
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneChainData
 import CFSG.LocalAnalysis.StandardType.GGLevTwoS4cAux
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,10 +19,6 @@ open CFSG CFSG.Assembly Module
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 noncomputable section
-
-private theorem pcp_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
 
 private def pcpLinB {t m : ℕ} (e : V t) (c : Fin (m + 2) → Fin t)
     (hc : Function.Injective c) (he : ∀ κ, e (c κ) ≠ 0)
@@ -34,18 +35,18 @@ private def pcpLinB {t m : ℕ} (e : V t) (c : Fin (m + 2) → Fin t)
   a_ne_b := hab
   a_leaf := ha
   isWeyl := Or.inl ⟨m + 2, Equiv.refl _, by omega,
-    Or.inr (Or.inl ⟨by omega, (pcp_reindex_refl (CoxeterMatrix.B (m + 2))).symm⟩)⟩
+    Or.inr (Or.inl ⟨by omega, (ggBCDE_reindex_refl (CoxeterMatrix.B (m + 2))).symm⟩)⟩
   isCartan := ggIntCartan_B (m + 2)
   pairing := chainB_pairing (m := m + 1) hc he
 
 private def pcpLinD {t m : ℕ} (e : V t) (c : Fin (m + 4) → Fin t)
     (hc : Function.Injective c) (he : ∀ κ, e (c κ) ≠ 0)
     (a b : Fin (m + 4)) (hab : a ≠ b)
-    (ha : ∃! x, x ≠ a ∧ CartanMatrix.D (m + 4) a x ≠ 0) :
+    (ha : ∃! x, x ≠ a ∧ (CartanMatrix.D (m + 4)).submatrix Fin.rev Fin.rev a x ≠ 0) :
     GGQ2LinOn 3 (V t) where
   ι := Fin (m + 4)
   coxeter := ggCoxeterMatrixD (m + 4)
-  cartan := CartanMatrix.D (m + 4)
+  cartan := (CartanMatrix.D (m + 4)).submatrix Fin.rev Fin.rev
   coroot := chainCorootD (m := m + 2) t e c
   root := chainRootD (m := m + 2) t e c
   a := a
@@ -53,7 +54,7 @@ private def pcpLinD {t m : ℕ} (e : V t) (c : Fin (m + 4) → Fin t)
   a_ne_b := hab
   a_leaf := ha
   isWeyl := Or.inl ⟨m + 4, Equiv.refl _, by omega,
-    Or.inr (Or.inr ⟨by omega, (pcp_reindex_refl (ggCoxeterMatrixD (m + 4))).symm⟩)⟩
+    Or.inr (Or.inr ⟨by omega, (ggBCDE_reindex_refl (ggCoxeterMatrixD (m + 4))).symm⟩)⟩
   isCartan := ggIntCartan_D (m + 4)
   pairing := chainD_pairing (m := m + 2) hc he
 
@@ -73,7 +74,8 @@ private theorem pcp_simpleReflB {t m : ℕ} {e : V t} {c : Fin (m + 2) → Fin t
 private theorem pcp_simpleReflD {t m : ℕ} {e : V t} {c : Fin (m + 4) → Fin t}
     (hc : Function.Injective c) (he : ∀ κ, e (c κ) ≠ 0)
     (a b : Fin (m + 4)) (hab : a ≠ b)
-    (ha : ∃! x, x ≠ a ∧ CartanMatrix.D (m + 4) a x ≠ 0) (κ : Fin (m + 4)) :
+    (ha : ∃! x, x ≠ a ∧
+        (CartanMatrix.D (m + 4)).submatrix Fin.rev Fin.rev a x ≠ 0) (κ : Fin (m + 4)) :
     (pcpLinD e c hc he a b hab ha).toLin.simpleRefl κ = chainReflD t e c κ := by
   have hpair : chainRootD (m := m + 2) t e c κ (chainCorootD (m := m + 2) t e c κ) = 2 := by
     rw [chainD_pairing (m := m + 2) hc he κ κ]
@@ -718,18 +720,6 @@ theorem leafModelFlip_holds : LeafModelFlip := by
     exact chain_kernel_twisted he' d v
   · exact cartanD_penult_leaf (n + 1)
 
-private theorem pcp_exists_perm_two {α : Type*} [DecidableEq α] {a b x y : α}
-    (hab : a ≠ b) (hxy : x ≠ y) : ∃ σ : Equiv.Perm α, σ a = x ∧ σ b = y := by
-  refine ⟨Equiv.swap (Equiv.swap a x b) y * Equiv.swap a x, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne ?_ hxy
-    by_cases hb : b = x
-    · rw [← hb, Equiv.swap_apply_right]
-      exact fun h => hab h.symm
-    · rw [Equiv.swap_apply_of_ne_of_ne hab.symm hb]
-      exact fun h => hb h.symm
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
 private theorem pcp_set_range_succ_succ {N : ℕ} :
     {i : Fin (N + 4) | i ≠ 0 ∧ i ≠ 1} = Set.range (fun κ : Fin (N + 2) => κ.succ.succ) := by
   ext i
@@ -823,7 +813,7 @@ theorem ambientChainSigned_holds :
     have := congrArg Fin.val h
     simp at this
   obtain ⟨d, hd0, hd1⟩ : ∃ d : Equiv.Perm (Fin (n + 4)), d 0 = i₁ ∧ d 1 = i₂ :=
-    pcp_exists_perm_two h01 hij
+    CFSG.exists_perm_two h01 hij
   have hc : Function.Injective d := d.injective
   have heB : ∀ κ : Fin (n + 4), (1 : V (n + 4)) (d κ) ≠ 0 := fun κ => one_ne_zero
   let W : GGQ2LinOn 3 (V (n + 4)) :=
@@ -947,7 +937,7 @@ theorem ambientChainEvenSigned_holds : AmbientChainEvenSigned := by
     have := congrArg Fin.val h
     simp at this
   obtain ⟨d, hd0, hd1⟩ : ∃ d : Equiv.Perm (Fin (n + 4)), d 0 = i₁ ∧ d 1 = i₂ :=
-    pcp_exists_perm_two h01 hij
+    CFSG.exists_perm_two h01 hij
   have hc : Function.Injective d := d.injective
   have heD : ∀ κ : Fin (n + 4), (1 : V (n + 4)) (d κ) ≠ 0 := fun κ => one_ne_zero
   let W : GGQ2LinOn 3 (V (n + 4)) :=
@@ -1063,14 +1053,10 @@ theorem ambientChainEvenSigned_holds : AmbientChainEvenSigned := by
     change Fintype.card (Fin (n + 4)) = finrank F (V (n + 4))
     rw [Fintype.card_fin, Module.finrank_fin_fun]
 
-private theorem pcc_cartanB_succ (n : ℕ) (i j : Fin n) :
-    CartanMatrix.B (n + 1) i.succ j.succ = CartanMatrix.B n i j := by
-  simp only [CartanMatrix.B, Matrix.of_apply, Fin.ext_iff, Fin.val_succ]
-  split_ifs <;> omega
-
 private theorem pcc_cartanD_succ (n : ℕ) (i j : Fin n) :
-    CartanMatrix.D (n + 1) i.succ j.succ = CartanMatrix.D n i j := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff, Fin.val_succ]
+    (CartanMatrix.D (n + 1)).submatrix Fin.rev Fin.rev i.succ j.succ =
+        (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j := by
+  simp only [D_apply', Fin.val_succ]
   split_ifs <;> omega
 
 private theorem pcc_swapEquiv_conj {t : ℕ} {i₁ i₂ k : Fin t} (h : i₁ ≠ i₂) (hk₁ : k ≠ i₁)
@@ -1090,26 +1076,10 @@ private theorem pcc_swapEquiv_conj {t : ℕ} {i₁ i₂ k : Fin t} (h : i₁ ≠
       · subst hxk; simp [Equiv.swap_apply_def, *]
       · simp [Equiv.swap_apply_def, *]
 
-private theorem pcc_exists_third {t : ℕ} (ht : 3 ≤ t) (i₁ i₂ : Fin t) :
-    ∃ k, k ≠ i₁ ∧ k ≠ i₂ := by
-  by_contra hcon
-  have hcon' : ∀ k, k ≠ i₁ → k = i₂ := fun k hk => by
-    by_contra hk₂
-    exact hcon ⟨k, hk, hk₂⟩
-  have hsub : (Finset.univ : Finset (Fin t)) ⊆ {i₁, i₂} := fun k _ => by
-    by_cases hk : k = i₁
-    · simp [hk]
-    · simp [hcon' k hk]
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_insert_le i₁ ({i₂} : Finset (Fin t))
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  rw [Finset.card_singleton] at h2
-  omega
-
 private theorem pcc_swap_mem_join_signed {t : ℕ} (ht : 3 ≤ t) {i₁ i₂ : Fin t} (h : i₁ ≠ i₂) :
     swapEquiv t i₁ i₂ ∈ signedPermGroupOn t (Finset.univ.erase i₁) ⊔
       signedPermGroupOn t (Finset.univ.erase i₂) := by
-  obtain ⟨k, hk₁, hk₂⟩ := pcc_exists_third ht i₁ i₂
+  obtain ⟨k, hk₁, hk₂⟩ := exists_ne_ne ht i₁ i₂
   rw [pcc_swapEquiv_conj h hk₁ hk₂]
   have hA : swapEquiv t i₁ k ∈ signedPermGroupOn t (Finset.univ.erase i₂) :=
     Subgroup.subset_closure (Or.inl ⟨i₁, Finset.mem_erase.2 ⟨h, Finset.mem_univ _⟩, k,
@@ -1124,7 +1094,7 @@ private theorem pcc_swap_mem_join_evenSigned {t : ℕ} (ht : 3 ≤ t) {i₁ i₂
     (h : i₁ ≠ i₂) :
     swapEquiv t i₁ i₂ ∈ evenSignedPermGroupOn t (Finset.univ.erase i₁) ⊔
       evenSignedPermGroupOn t (Finset.univ.erase i₂) := by
-  obtain ⟨k, hk₁, hk₂⟩ := pcc_exists_third ht i₁ i₂
+  obtain ⟨k, hk₁, hk₂⟩ := exists_ne_ne ht i₁ i₂
   rw [pcc_swapEquiv_conj h hk₁ hk₂]
   have hA : swapEquiv t i₁ k ∈ evenSignedPermGroupOn t (Finset.univ.erase i₂) :=
     Subgroup.subset_closure (Or.inl ⟨i₁, Finset.mem_erase.2 ⟨h, Finset.mem_univ _⟩, k,
@@ -1173,10 +1143,10 @@ theorem ambientChainOn_signed {t : ℕ} (ht : 4 ≤ t) {i₁ i₂ : Fin t} (h : 
   refine ⟨W, hpa, ?_, hker, hvan, hbasis, ?_, ?_⟩
   · rw [hra]
     exact pcc_swap_mem_join_signed (by omega) h
-  · rw [pcc_det_eq W.cartan _ f hcart, LevTwo.levTwoS4c_det_B (by omega)]
+  · rw [pcc_det_eq W.cartan _ f hcart, CartanMatrix.B_det (by omega)]
     decide
   · rw [ha, pcc_det_off_first W.cartan _ (CartanMatrix.B n) f hcart (pcc_cartanB_succ n),
-      LevTwo.levTwoS4c_det_B (by omega)]
+      CartanMatrix.B_det (by omega)]
     decide
 
 theorem ambientChainOn_evenSigned {t : ℕ} (ht : 4 ≤ t) {i₁ i₂ : Fin t} (h : i₁ ≠ i₂) :
@@ -1190,10 +1160,16 @@ theorem ambientChainOn_evenSigned {t : ℕ} (ht : 4 ≤ t) {i₁ i₂ : Fin t} (
   refine ⟨W, hpa, ?_, hker, hvan, hbasis, ?_, ?_⟩
   · rw [hra]
     exact pcc_swap_mem_join_evenSigned (by omega) h
-  · rw [pcc_det_eq W.cartan _ f hcart, LevTwo.levTwoS4c_det_D (by omega)]
+  · rw [pcc_det_eq W.cartan _ f hcart,
+      show (CartanMatrix.D (n + 1)).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D (n + 1)).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     decide
-  · rw [ha, pcc_det_off_first W.cartan _ (CartanMatrix.D n) f hcart (pcc_cartanD_succ n),
-      LevTwo.levTwoS4c_det_D (by omega)]
+  · rw [ha, pcc_det_off_first W.cartan _ ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) f hcart
+        (pcc_cartanD_succ n),
+      show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     decide
 
 end

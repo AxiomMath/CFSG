@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Lab
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem517A5Split
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,7 +31,7 @@ structure Partner_F4 (hs : Setting_F4 T M L W F n) (P : Subgroup G) : Prop where
 
 variable {hs : Setting_F4 T M L W F n} {P : Subgroup G}
 
-theorem Partner_F4.P_le_F4 (hp : hs.Partner_F4 P) : P ≤ baum T := Setting.le_S_of_isMax hp.maxP
+theorem Partner_F4.P_le_F4 (hp : hs.Partner_F4 P) : P ≤ baum T := CGT.PushingUpLit.SYMB.le_baum_of_member hp.maxP
 
 theorem Partner_F4.QC_central_F4 (hp : hs.Partner_F4 P) {c : G}
     (hc : c ∈ baum T ⊓ Subgroup.centralizer (L : Set G)) {s : G} (hsS : s ∈ baum T) :
@@ -83,8 +85,8 @@ theorem Partner_F4.mem_of_label_F4 (hp : hs.Partner_F4 P) {A A' : Subgroup G}
     (a a' : ↥(L ⊔ T)) (ha : (a : G) ∈ A) (ha' : (a' : G) ∈ A') (haa : F.ρ a' = F.ρ a) :
     (a' : G) ∈ A := by
   classical
-  have hAS := Setting.le_S_of_isMax hA
-  have hA'S := Setting.le_S_of_isMax hA'
+  have hAS := CGT.PushingUpLit.SYMB.le_baum_of_member hA
+  have hA'S := CGT.PushingUpLit.SYMB.le_baum_of_member hA'
   have hQmax := hs.isMax_Q_F4 hp.elQ
   have hinv : ∀ x : G, ∀ X : Subgroup G, IsMaxElemAbelian T X → x ∈ X → x * x = 1 :=
     fun x X hX hx => by rw [← pow_two]; exact hX.2.1.2 x hx
@@ -99,12 +101,12 @@ theorem Partner_F4.mem_of_label_F4 (hp : hs.Partner_F4 P) {A A' : Subgroup G}
   have hy2 := hinv y _ hQmax hyQ'
   have ha2 := hinv _ A hA ha
   have hya : y * a = a * y :=
-    commute_of_mul_self ha2 hy2 (by rw [← hay]; exact hinv _ A' hA' ha')
+    s11s_ca_involutions_commute ha2 hy2 (by rw [← hay]; exact hinv _ A' hA' ha')
 
   have hyA : ∀ b ∈ A, b * y = y * b := by
     intro b hb
     have hbS : b ∈ baum T := hAS hb
-    set b₀ : ↥(L ⊔ T) := ⟨b, Subgroup.mem_sup_right (Setting.S_le_T T hbS)⟩ with hb₀
+    set b₀ : ↥(L ⊔ T) := ⟨b, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T hbS)⟩ with hb₀
     obtain ⟨b', hb'A', hbb⟩ := hlab b₀ hb
     have hzS : ((b₀⁻¹ * b' : ↥(L ⊔ T)) : G) ∈ baum T :=
       (baum T).mul_mem ((baum T).inv_mem hbS) (hA'S hb'A')
@@ -116,7 +118,7 @@ theorem Partner_F4.mem_of_label_F4 (hp : hs.Partner_F4 P) {A A' : Subgroup G}
     have hb2 := hinv _ A hA hb
     have hz2 := hinv z _ hQmax hzQ'
     have hzb : z * b = b * z :=
-      commute_of_mul_self hb2 hz2 (by rw [← hbz]; exact hinv _ A' hA' hb'A')
+      s11s_ca_involutions_commute hb2 hz2 (by rw [← hbz]; exact hinv _ A' hA' hb'A')
     have hab : (a : G) * b = b * a := by
       have := hA.2.1.1
       exact setLike_mul_comm ha hb
@@ -169,7 +171,7 @@ theorem Partner_F4.mem_of_label_F4 (hp : hs.Partner_F4 P) {A A' : Subgroup G}
       _ = wy * (cy * b) := by rw [hcyb]
       _ = wy * cy * b := by group
 
-  have hyT : y ∈ T := Setting.S_le_T T hyQ'.1
+  have hyT : y ∈ T := YG.AppD.baum_le_S' T hyQ'.1
   have hyA' : y ∈ A := Setting.mem_of_commute hA hyT hy2 hyA
   rw [hay]
   exact A.mul_mem ha hyA'
@@ -181,7 +183,7 @@ theorem Partner_F4.eq_of_label_F4 (hp : hs.Partner_F4 P) {A A' : Subgroup G}
     A = A' := by
   have hle : A' ≤ A := by
     intro x hx
-    set x' : ↥(L ⊔ T) := ⟨x, Subgroup.mem_sup_right (Setting.S_le_T T (Setting.le_S_of_isMax hA' hx))⟩ with hx'
+    set x' : ↥(L ⊔ T) := ⟨x, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T (CGT.PushingUpLit.SYMB.le_baum_of_member hA' hx))⟩ with hx'
     obtain ⟨b, hbA, hbb⟩ := hlab' x' hx
     exact hp.mem_of_label_F4 hA hA' hlab b x' hbA hx hbb.symm
   exact (Subgroup.eq_of_le_of_card_ge hle (hA'.2.2 A hA.1 hA.2.1)).symm
@@ -192,13 +194,13 @@ theorem surj_of_sup_F4 (hs : Setting_F4 T M L W F n) {X : Subgroup G} (hXS : X �
   obtain ⟨s, hsS, hsε⟩ := hs.hB.rho_baum_surj ε hε
   have hXN : X ≤ Subgroup.normalizer
       ((baum T ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) :=
-    hXS.trans ((Setting.S_le_T T).trans hs.T_le_normalizer_Q_F4)
+    hXS.trans ((YG.AppD.baum_le_S' T).trans hs.T_le_normalizer_Q_F4)
   have h1 : (s : G) ∈ (((baum T ⊓ Subgroup.centralizer (W : Set G)) ⊔ X : Subgroup G) :
       Set G) := by rw [hsup]; exact hsS
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ X hXN] at h1
   obtain ⟨q, hq, x, hx, hqx⟩ := Set.mem_mul.mp h1
-  have hxY : x ∈ L ⊔ T := Subgroup.mem_sup_right (Setting.S_le_T T (hXS hx))
-  have hqY : q ∈ L ⊔ T := Subgroup.mem_sup_right (Setting.S_le_T T hq.1)
+  have hxY : x ∈ L ⊔ T := Subgroup.mem_sup_right (YG.AppD.baum_le_S' T (hXS hx))
+  have hqY : q ∈ L ⊔ T := Subgroup.mem_sup_right (YG.AppD.baum_le_S' T hq.1)
   refine ⟨⟨x, hxY⟩, hx, ?_⟩
   have hq1 : F.ρ ⟨q, hqY⟩ = 1 := (hs.rho_eq_one_iff_F4 ⟨q, hqY⟩ hq.1).2 hq
   have e : s = ⟨q, hqY⟩ * ⟨x, hxY⟩ := Subtype.ext hqx.symm
@@ -206,20 +208,20 @@ theorem surj_of_sup_F4 (hs : Setting_F4 T M L W F n) {X : Subgroup G} (hXS : X �
 
 theorem Partner_F4.eq_P_of_sup_F4 (hp : hs.Partner_F4 P) {A : Subgroup G} (hA : IsMaxElemAbelian T A)
     (hsup : (baum T ⊓ Subgroup.centralizer (W : Set G)) ⊔ A = baum T) : A = P := by
-  have hAS := Setting.le_S_of_isMax hA
+  have hAS := CGT.PushingUpLit.SYMB.le_baum_of_member hA
   refine hp.eq_of_label_F4 hA hp.maxP (fun b hb => ?_) fun b hb => ?_
   · exact surj_of_sup_F4 hs hp.P_le_F4 hp.sup _ (hs.hB.rho_baum b (hAS hb))
   · exact surj_of_sup_F4 hs hAS hsup _ (hs.hB.rho_baum b (hp.P_le_F4 hb))
 
 theorem Partner_F4.eq_Q_of_sup_F4 (hp : hs.Partner_F4 P) {A : Subgroup G} (hA : IsMaxElemAbelian T A)
     (hsup : P ⊔ A = baum T) : A = baum T ⊓ Subgroup.centralizer (W : Set G) := by
-  have hAS := Setting.le_S_of_isMax hA
+  have hAS := CGT.PushingUpLit.SYMB.le_baum_of_member hA
   have hQmax := hs.isMax_Q_F4 hp.elQ
   by_cases hAW : A ≤ Subgroup.centralizer (W : Set G)
   · exact Subgroup.eq_of_le_of_card_ge (le_inf hAS hAW) (hA.2.2 _ hQmax.1 hQmax.2.1)
   exfalso
   obtain ⟨a₀, ha₀A, ha₀W⟩ := Set.not_subset.mp hAW
-  set a : ↥(L ⊔ T) := ⟨a₀, Subgroup.mem_sup_right (Setting.S_le_T T (hAS ha₀A))⟩ with ha
+  set a : ↥(L ⊔ T) := ⟨a₀, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T (hAS ha₀A))⟩ with ha
   have ha1 : F.ρ a ≠ 1 := fun h1 => ha₀W ((F.ρ_eq_one_iff a).1 h1)
   obtain ⟨r, hrP, hr⟩ := surj_of_sup_F4 hs hp.P_le_F4 hp.sup _ (hs.hB.rho_baum a (hAS ha₀A))
   have hrA : (r : G) ∈ A := hp.mem_of_label_F4 hA hp.maxP
@@ -245,7 +247,7 @@ theorem Partner_F4.label_of_ne_F4 (hp : hs.Partner_F4 P) {A : Subgroup G} (hA : 
     ∃ a₀ : ↥(L ⊔ T), (a₀ : G) ∈ A ∧ (F.ρ a₀ = swap 0 1 ∨ F.ρ a₀ = swap 2 3) ∧
       ∀ a : ↥(L ⊔ T), (a : G) ∈ A → F.ρ a = 1 ∨ F.ρ a = F.ρ a₀ := by
   classical
-  have hAS := Setting.le_S_of_isMax hA
+  have hAS := CGT.PushingUpLit.SYMB.le_baum_of_member hA
   have hQmax := hs.isMax_Q_F4 hp.elQ
   have hAW : ¬ A ≤ Subgroup.centralizer (W : Set G) := fun hle =>
     hAQ (Subgroup.eq_of_le_of_card_ge (le_inf hAS hle) (hA.2.2 _ hQmax.1 hQmax.2.1))

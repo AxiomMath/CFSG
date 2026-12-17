@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX4A
 public import CFSG.ClassicalInvolution.Asc77.AscCX4L3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -114,8 +116,8 @@ theorem layerTwinFacts_psl4 [Finite F] (h2 : (2 : F) ≠ 0) (hsq : ¬ IsSquare (
     rw [hR'g, Subgroup.map_map, hcomp, ← Subgroup.map_map]
   have hzz : z' = e' zbar := by
     rw [← hψi, hig, zbar, he'p]
-  have hcen : Subgroup.center Y = ⊥ := CX4.center_eq_bot_of_mulEquiv e
-    (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 4) (k := F) (by norm_num))
+  have hcen : Subgroup.center Y = ⊥ := kdSporC_center_eq_bot_of_equiv e
+    (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 4) (K := F) (by norm_num))
   have hO := oddCoreOf_map_longRoot_eq_bot h2 ψ hker hi
   have hO' := oddCoreOf_map_longRoot_eq_bot h2 ψ hker hi'
   rw [hA, hA', hzz] at *

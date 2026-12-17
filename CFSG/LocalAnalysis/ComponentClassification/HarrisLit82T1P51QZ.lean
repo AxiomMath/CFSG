@@ -21,30 +21,6 @@ theorem fAt_of_commute_mem_zpowers {X : Type} [Group X] {z : X} (hz : orderOf z 
   rw [Nat.card_zpowers, hz, h8] at hdvd
   omega
 
-theorem exists_zpow_mul_of_mem_sup {G : Type*} [Group G] {z : G} {N : Subgroup G}
-    (hzN : ∀ n ∈ N, n * z = z * n) {g : G} (hg : g ∈ zpowers z ⊔ N) :
-    ∃ k : ℤ, ∃ n ∈ N, g = z ^ k * n := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ k : ℤ, ∃ n ∈ N, g = z ^ k * n}
-      one_mem' := ⟨0, 1, N.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨k, n, hn, rfl⟩ ⟨l, m, hm, rfl⟩
-        refine ⟨k + l, n * m, N.mul_mem hn hm, ?_⟩
-        have hc : n * z ^ l = z ^ l * n := (Commute.zpow_right (hzN n hn) l).eq
-        calc z ^ k * n * (z ^ l * m) = z ^ k * (n * z ^ l) * m := by group
-          _ = z ^ k * (z ^ l * n) * m := by rw [hc]
-          _ = z ^ (k + l) * (n * m) := by rw [zpow_add]; group
-      inv_mem' := by
-        rintro _ ⟨k, n, hn, rfl⟩
-        refine ⟨-k, n⁻¹, N.inv_mem hn, ?_⟩
-        rw [_root_.mul_inv_rev, zpow_neg]
-        exact (Commute.zpow_right (hzN n hn) k).inv_inv.eq }
-  have hle : zpowers z ⊔ N ≤ S := by
-    refine sup_le (fun x hx => ?_) fun n hn => ⟨0, n, hn, by simp⟩
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-    exact ⟨k, 1, N.one_mem, (mul_one _).symm⟩
-  exact hle hg
-
 theorem fAt_of_sup_simple {X : Type} [Group X] {z : X} (hz : orderOf z = 2) {N : Subgroup X}
     (hNC : N ≤ centralizer ({z} : Set X)) (hCN : centralizer ({z} : Set X) ≤ zpowers z ⊔ N)
     [IsSimpleGroup N] (hnab : ∃ a b : N, a * b ≠ b * a) (hev : Even (Nat.card N)) :
@@ -71,7 +47,7 @@ theorem fAt_of_sup_simple {X : Type} [Group X] {z : X} (hz : orderOf z = 2) {N :
   refine fAt_of_commute_mem_zpowers hz fun g hg hcomm => ?_
   have hgN : ∀ n ∈ N, n * g = g * n := fun n hn =>
     hcomm K hKc hKe ⟨n, hNC hn⟩ (mem_subgroupOf.2 hn)
-  obtain ⟨k, n, hn, rfl⟩ := exists_zpow_mul_of_mem_sup hzN (hCN hg)
+  obtain ⟨k, n, hn, rfl⟩ := AGLEmbeddingD2.Wilson.Coordinator.exists_zpow_mul_of_mem_sup hzN (hCN hg)
   have hnZ : (⟨n, hn⟩ : N) ∈ center N := by
     rw [mem_center_iff]
     intro m

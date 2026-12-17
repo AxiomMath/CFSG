@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4MF163Psl
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269G9B
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Dat
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -36,17 +39,6 @@ theorem exists_orderOf_eq_two_pow {b c : P10} (hb : b ∈ A6Models.psl29) (hb2 :
   rw [MulAut.conj_apply] at e
   rw [← e, hk]
 
-theorem oddCore_eq_bot_of_isPGroup {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H) :
-    classicalInvolutionOddCore H = ⊥ := by
-  have hodd : Odd (Nat.card ↥(classicalInvolutionOddCore H)) :=
-    CFSG.ComponentClassification.OddCore.odd_card H
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (hH.to_subgroup (classicalInvolutionOddCore H))
-  rw [hk] at hodd
-  have hk0 : k = 0 := by
-    by_contra h
-    exact Nat.not_even_iff_odd.2 hodd (Nat.even_pow.2 ⟨even_two, h⟩)
-  exact Subgroup.eq_bot_of_card_eq _ (by rw [hk, hk0, pow_zero])
-
 private theorem alphaOf_eq_bot_of_oddCore {G : Type} [Group G] {A : Subgroup G} {a₀ : G}
     (ha₀ : a₀ ∈ A) (ha₀1 : a₀ ≠ 1)
     (h : ∀ a ∈ A, a ≠ 1 → oddCoreOf (Subgroup.centralizer ({a} : Set G)) = ⊥) :
@@ -57,38 +49,6 @@ private theorem alphaOf_eq_bot_of_oddCore {G : Type} [Group G] {A : Subgroup G} 
     rw [h a ha ha1]
     simp
   · exact le_bot_iff.mp ((iInf₂_le a₀ ha₀).trans ((iInf_le _ ha₀1).trans (h a₀ ha₀ ha₀1).le))
-
-private theorem mem_closure_pair_cases {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) {p : G} (hp : p ∈ Subgroup.closure {a, b}) :
-    p = 1 ∨ p = a ∨ p = b ∨ p = a * b := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have hSa : ∀ y : G, (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-      (a * y = 1 ∨ a * y = a ∨ a * y = b ∨ a * y = a * b) := by
-    rintro y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inl (mul_one a))
-    · exact Or.inl ha
-    · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, ha, one_mul])))
-  have hSb : ∀ y : G, (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-      (b * y = 1 ∨ b * y = a ∨ b * y = b ∨ b * y = a * b) := by
-    rintro y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inr (Or.inl (mul_one b)))
-    · exact Or.inr (Or.inr (Or.inr hab.symm))
-    · exact Or.inl hb
-    · exact Or.inr (Or.inl (by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]))
-  induction hp using Subgroup.closure_induction_left with
-  | one => exact Or.inl rfl
-  | mul_left x hx y _ hy =>
-    rcases hx with rfl | rfl
-    · exact hSa y hy
-    · exact hSb y hy
-  | inv_mul_cancel x hx y _ hy =>
-    rcases hx with rfl | rfl
-    · rw [hainv]
-      exact hSa y hy
-    · rw [hbinv]
-      exact hSb y hy
 
 theorem autAlphaPairs_of_equiv {K : Type} [Group K] (φ : K ≃* ↥A6Models.psl29) :
     AutAlphaPairs K := by
@@ -124,7 +84,7 @@ theorem autAlphaPairs_of_equiv {K : Type} [Group K] (φ : K ≃* ↥A6Models.psl
       rw [← hk, e1]
       exact pow_orderOf_eq_one γ
     unfold oddCoreOf
-    rw [oddCore_eq_bot_of_isPGroup hp, Subgroup.map_bot]
+    rw [PhilipHall.Thm3Step.S7Twin.classicalInvolutionOddCore_eq_bot_of_isPGroup hp, Subgroup.map_bot]
   have ha'2 : a' * a' = 1 := by
     obtain ⟨g, rfl⟩ := hconj
     calc g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by group
@@ -163,7 +123,7 @@ theorem autAlphaPairs_of_equiv {K : Type} [Group K] (φ : K ≃* ↥A6Models.psl
     exact φ.injective (Subtype.ext (by rw [h3, map_one, Subgroup.coe_one]))
   refine alphaOf_eq_bot_of_oddCore (Subgroup.subset_closure (Set.mem_insert _ _)) hx1 ?_
   intro w hw hw1
-  rcases mem_closure_pair_cases hx2 hy2 hxy hw with rfl | rfl | rfl | rfl
+  rcases CFSG.closure_pair_subset hx2 hy2 hxy hw with rfl | rfl | rfl | rfl
   · exact absurd rfl hw1
   · exact hodd _ a ha2 ha1 rfl
   · exact hodd _ a' ha'2 ha'1 rfl
@@ -183,7 +143,7 @@ theorem autAlphaPairs_of_equiv {K : Type} [Group K] (φ : K ≃* ↥A6Models.psl
 theorem exists_ne_comm_of_equiv {K : Type} [Group K] (φ : K ≃* ↥A6Models.psl29) :
     ∃ a b : K, a * b ≠ b * a := by
   refine ⟨φ.symm ⟨A6Models.tAdd, Out21.A6.tAdd_mem_psl29⟩,
-    φ.symm ⟨A6Models.tInv, Out21.A6.tInv_mem_psl29⟩, fun h => ?_⟩
+    φ.symm ⟨A6Models.tInv, A6Fusion.tInv_mem⟩, fun h => ?_⟩
   have h1 := congrArg (fun k => ((φ k : ↥A6Models.psl29) : P10)) h
   simp only [map_mul, MulEquiv.apply_symm_apply, Subgroup.coe_mul] at h1
   exact absurd h1 (by decide)
@@ -377,7 +337,7 @@ theorem fields_of_fstar {X : Type} [Group X] [Finite X]
     LocalAnalysis.ComponentInitial.unique_field_nine_projective_linear_alternating_six_isomorphism
       F hF9
   obtain ⟨-, ψ, -, -⟩ := Unc25K1.A6Model.exists_pslEquiv
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hC := CFSG.Adapters.generalized_fitting_self_centralizing X
   have htN : ι (QuaternionGroup.a 2) ∈ genFittingFStar X := by
     rw [show QuaternionGroup.a 2 = QuaternionGroup.a (n := 2) 1 * QuaternionGroup.a 1 by decide,

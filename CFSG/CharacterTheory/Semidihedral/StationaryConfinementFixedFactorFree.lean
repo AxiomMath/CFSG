@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.PrimeOrderCyclicConfinementLift
 public import CFSG.CharacterTheory.Semidihedral.StationaryConfinementFixedFactorSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -60,7 +62,7 @@ theorem fixed_factor_fixed_point_free (t s : G) (Na U A₀ W : Subgroup G) [IsCy
     have hyr : y ^ orderOf x = 1 := by
       rw [hydef, show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by rw [inv_inv], conj_pow,
         pow_orderOf_eq_one, mul_one, mul_inv_cancel]
-    obtain ⟨w, hw, a, ha, hwa⟩ := mem_sup_of_commute hWA hyB
+    obtain ⟨w, hw, a, ha, hwa⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWA hyB
     have hcomm : Commute w a := hWA w hw a ha
     have hwar : w ^ orderOf x * a ^ orderOf x = 1 := by
       rw [← hcomm.mul_pow, ← hwa, hyr]

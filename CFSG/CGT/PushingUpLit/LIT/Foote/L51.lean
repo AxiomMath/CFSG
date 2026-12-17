@@ -17,12 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem oTwoIn_eq_pCoreOf' (E : Subgroup G) : oTwoIn E = CFSG.Open.pCoreOf 2 E := by
-  unfold oTwoIn CFSG.Open.pCoreOf inSubgroup
-  show Subgroup.map E.subtype (CFSG.pCore 2 ↥E) = Subgroup.map E.subtype (CFSG.Open.pCore 2 ↥E)
-  with_reducible rfl
-
 namespace QBlock
 
 variable {K : Subgroup G}
@@ -35,7 +29,7 @@ theorem false_of_relIndex_two (h : QBlock K) {S T W : Subgroup G}
   have hB : IsSylowOf 2 (S ⊓ K) K := IsSylowOf.inf_of_le_normalizer hSK le_sup_left hKT
   have hO2 : IsPGroup 2 (oTwoIn K) := SixThree.isPGroup_oTwoIn K
   have hOB : oTwoIn K ≤ S ⊓ K :=
-    le_of_isPGroup_normal' hB (oTwoIn_le K) (SixThree.le_normalizer_oTwoIn K) hO2
+    le_of_isPGroup_normal' hB (SixThree.oTwoIn_le K) (SixThree.le_normalizer_oTwoIn K) hO2
   have hW2 : IsPGroup 2 W := hSK.isPGroup.to_le hWS
   have hWKO : W ⊓ K ≤ oTwoIn K := by
     refine SixThree.le_oTwoIn_of_isPGroup inf_le_right (hW2.to_le inf_le_left) ?_
@@ -99,15 +93,15 @@ theorem lemma_5_1 (h3 : Theorem3Statement) {K T P S : Subgroup G} (hK : QBlock K
   ·
     have hO2 : IsPGroup 2 (oTwoIn K) := SixThree.isPGroup_oTwoIn K
     have hle1 : oTwoIn K ≤ oTwoIn (K ⊔ T) :=
-      SixThree.le_oTwoIn_of_isPGroup (le_sup_left.trans' (oTwoIn_le K)) hO2
-        (hKT.trans (SixThree.normalizer_le_normalizer_oTwoIn K))
+      SixThree.le_oTwoIn_of_isPGroup (le_sup_left.trans' (SixThree.oTwoIn_le K)) hO2
+        (hKT.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn K))
     have hle2 : oTwoIn K ≤ oTwoPrime K := by
       intro y hy
-      refine Subgroup.subset_closure ⟨oTwoIn_le K hy, ?_⟩
+      refine Subgroup.subset_closure ⟨SixThree.oTwoIn_le K hy, ?_⟩
       obtain ⟨k, hk⟩ := hO2 ⟨y, hy⟩
       exact ⟨k, by simpa using congrArg Subtype.val hk⟩
     have hle1' : oTwoIn K ≤ CFSG.Open.pCoreOf 2 (K ⊔ T) := by
-      rw [← oTwoIn_eq_pCoreOf']
+      rw [← BHS6.oTwoIn_eq_pCoreOf]
       exact hle1
     have hbot : oTwoIn K ≤ ⊥ := hinf ▸ le_inf hle1' hle2
     exact blockU_ne_bot_of_short hK.short (le_bot_iff.1 ((blockU_le_oTwoIn K).trans hbot))

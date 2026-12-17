@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP0b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -94,7 +96,7 @@ theorem w4_conjIn_z (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
 
 theorem w4_card_Cz (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
     Nat.card ↥(ctxM t tau x₁ x₂ ⊓ centralizer ({(x₁ * x₂) ^ 2} : Set G)) = 2 ^ 9 := by
-  have h := card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) ((x₁ * x₂) ^ 2)
+  have h := L34Z.card_eq_ncard_conjIn_mul (ctxM t tau x₁ x₂) ((x₁ * x₂) ^ 2)
   rw [w4_conjIn_z hc] at h
   have hVn : ({u : G | u ∈ fourGrp x₁ x₂ ∧ u ≠ 1}).ncard = 3 := by
     have hset : {u : G | u ∈ fourGrp x₁ x₂ ∧ u ≠ 1}
@@ -183,7 +185,7 @@ theorem w4_CV_eq (x₁ x₂ : G) (M : Subgroup G) :
 theorem w4_card_CV (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
     Nat.card ↥(ctxM t tau x₁ x₂ ⊓ centralizer ((fourGrp x₁ x₂ : Subgroup G) : Set G)) =
       2 ^ 8 := by
-  have h := card_eq_ncard_conjIn_mul
+  have h := L34Z.card_eq_ncard_conjIn_mul
     (ctxM t tau x₁ x₂ ⊓ centralizer ({(x₁ * x₂) ^ 2} : Set G)) (x₁ ^ 2)
   rw [w4_conjIn_y hc] at h
   have hyz : x₁ ^ 2 ≠ x₁ ^ 2 * (x₁ * x₂) ^ 2 := by
@@ -230,7 +232,7 @@ theorem w4_lam_not_mem_O (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hM := p0_gens_mem_M hc.toCtx4
   have hrhoM : rho ∈ ctxM t tau x₁ x₂ := hM.2.2.2.2.1
-  have hnorm := p0_normal_O t tau x₁ x₂
+  have hnorm := L34.O_normal_M t tau x₁ x₂
   have hrho2O : rho ^ 2 ∈ ctxO t tau x₁ x₂ := by
     have h1 : rho * lam * rho⁻¹ ∈ ctxO t tau x₁ x₂ := hnorm.2 rho hrhoM lam hlam
     have h2 : (rho * lam * rho⁻¹) * lam⁻¹ ∈ ctxO t tau x₁ x₂ :=
@@ -280,8 +282,8 @@ theorem w4_card_O (hc : W4Ctxa t L S x₁ x₂ lam rho tau) :
     refine Subgroup.zpowers_le.mpr ?_
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    exact ⟨fun hx => (p0_normal_O t tau x₁ x₂).2 lam hlamM x hx, fun hx => by
-      have h := (p0_normal_O t tau x₁ x₂).2 lam⁻¹ (inv_mem hlamM) (lam * x * lam⁻¹) hx
+    exact ⟨fun hx => (L34.O_normal_M t tau x₁ x₂).2 lam hlamM x hx, fun hx => by
+      have h := (L34.O_normal_M t tau x₁ x₂).2 lam⁻¹ (inv_mem hlamM) (lam * x * lam⁻¹) hx
       have h2 : lam⁻¹ * (lam * x * lam⁻¹) * (lam⁻¹)⁻¹ = x := by group
       rwa [h2] at h⟩
   have hP2 : IsPGroup 2 P := by

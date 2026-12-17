@@ -41,7 +41,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -50,11 +49,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -66,19 +62,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
 section Twisted
-
-private theorem center_le_ker_of_surjective_aux {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (hH : Subgroup.center H = ⊥) : Subgroup.center G ≤ f.ker := by
-  intro z hz
-  rw [MonoidHom.mem_ker]
-  have hzH : f z ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := hf y
-    have h := congrArg f (Subgroup.mem_center_iff.1 hz x)
-    rwa [map_mul, map_mul] at h
-  rw [hH] at hzH
-  simpa using hzH
 
 noncomputable def ggKbEquivTwE6 (n f : ℕ) (hf : 1 ≤ f) :
     GGKb .twistedE6 n f ≃*
@@ -122,7 +105,7 @@ noncomputable def ggKbEquivTwE6 (n f : ℕ) (hf : 1 ≤ f) :
     exact Subgroup.mem_center_iff.1
       ((ker_e6IsogenyT_le_center F) (MonoidHom.mem_ker.2 h1)) (h : e6Data_valid.minGroup F)
   have hcenter_le : Subgroup.center K ≤ φ.ker :=
-    center_le_ker_of_surjective_aux φ hφsurj hcenterR
+    MonoidHom.center_le_ker φ hφsurj hcenterR
   have hker : φ.ker = Subgroup.center K := le_antisymm hker_le hcenter_le
   exact (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
     ((QuotientGroup.quotientKerEquivOfSurjective φ hφsurj).trans

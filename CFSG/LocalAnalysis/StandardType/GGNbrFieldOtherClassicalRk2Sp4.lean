@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSymplectic
 import CFSG.ClassicalGroups.Symplectic.StandardForm
 import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,7 +87,7 @@ theorem torusSignedSCSp4_isom (hp : p.Prime) (hpq : p ∣ Nat.card K + 1) {V : T
   have hp2 : p ≠ 2 := ne_two_of_dvd_card_add_one hpq
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hne : ¬ IsUnit (cyclotomic p K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero p _),
       natDegree_cyclotomic, Nat.totient_prime hp]
@@ -197,7 +200,7 @@ theorem ggTorusSignedSCSp4_spSplit {K : Type} [Field K] [Finite K] [CharP K 2] {
   classical
   intro E hE hr _
   have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpq
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq
   have hζ : ζ ^ p = 1 := by
     rw [← hζo]
     exact pow_orderOf_eq_one ζ
@@ -369,10 +372,10 @@ theorem exists_signedModelSCSp4 (hp : p.Prime) (hp2 : p ≠ 2)
       have hzc := Subgroup.mem_center_iff.mp (hker hzk)
       have hzp : z ^ p = 1 := by
         have h1 : (n * σ f * n⁻¹) ^ p = 1 := by
-          rw [conj_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, mul_one, mul_inv_cancel]
+          rw [conj_pow, ← map_pow, pow_eq_one_of_fin, map_one, mul_one, mul_inv_cancel]
         have h2 : n * σ f * n⁻¹ = σ f' * z := by rw [hz, mul_inv_cancel_left]
         rw [h2, (show Commute (σ f') z from hzc (σ f')).mul_pow, ← map_pow,
-          ReflInner.pow_eq_one_of_zmod, map_one, one_mul] at h1
+          pow_eq_one_of_fin, map_one, one_mul] at h1
         exact h1
       refine ⟨f' * f⁻¹, z, hzk, hzp, ?_⟩
       rw [MulAut.conj_apply, map_mul, map_inv, mul_assoc (σ f'), hzc (σ f)⁻¹, hz]
@@ -386,7 +389,7 @@ theorem exists_signedModelSCSp4 (hp : p.Prime) (hp2 : p ≠ 2)
     rw [haσ, he]
     refine ⟨?_, fun a' ha' => ?_⟩
     · rw [(show Commute (σ g) z from hzc (σ g)).mul_pow, ← map_pow,
-        ReflInner.pow_eq_one_of_zmod, map_one, one_mul, hzp]
+        pow_eq_one_of_fin, map_one, one_mul, hzp]
     · obtain ⟨f'', hf''⟩ := Θ.surjective ⟨a', ha'⟩
       have ha'σ : a' = MulAut.conj (σ f'') := by
         rw [← hΘσ, hf'']
@@ -463,26 +466,6 @@ section Card
 
 open CFSG.Assembly CFSG.ClassicalGroups.Alternating CFSG.ClassicalGroups.Symplectic
 
-private theorem two_dvd_card_spProj_sp4 {K : Type} [Field K] [Finite K] [CharP K 2]
-    {n : ℕ} (hn : 1 ≤ n) : 2 ∣ Nat.card (LargeEvenProj (LargeEvenSpGroup K n)) := by
-  have : NeZero n := ⟨by omega⟩
-  rw [Nat.card_congr (TableBSymp.spProjEquivSp.trans spEquiv).toEquiv]
-  have hB : (spForm n K).IsAlt := spForm_isAlt
-  obtain ⟨v, hv⟩ : ∃ v : Fin n ⊕ Fin n → K, v ≠ 0 :=
-    ⟨Pi.single (Sum.inl ⟨0, by omega⟩) 1, fun h => one_ne_zero (Pi.single_eq_zero_iff.mp h)⟩
-  obtain ⟨w, hw⟩ : ∃ w, spForm n K v w ≠ 0 := by
-    by_contra h
-    exact hv (spForm_nondegenerate.1 v fun w => not_not.mp fun hw => h ⟨w, hw⟩)
-  have h1 : Tsp hB v 1 ≠ 1 := by
-    intro h
-    have h' := congrArg (fun g : Gsp (spForm n K) => g.app w) h
-    simp only [Tsp_app, one_mul, Gsp.app_one, add_eq_left, smul_eq_zero] at h'
-    rcases h' with h' | h'
-    · exact hw (by rw [← hB.neg_eq w v, h', neg_zero])
-    · exact hv h'
-  have h2 : Tsp hB v 1 ^ 2 = 1 := by rw [pow_two, Tsp_mul_self]
-  exact orderOf_eq_prime h2 h1 ▸ orderOf_dvd_natCard _
-
 end Card
 
 section Labels
@@ -503,7 +486,7 @@ theorem recipeSymplectic_rowPlainTwo_sp4
     · exact ggTorusSignedSCSp4_spSplit hp hp2 (by rw [hK]; exact hpn)
   exact ⟨K, inferInstance, inferInstance, hK, hQ,
     fun g => RecipeFieldSp.mem_conjImage_iff_inn.mpr ⟨g, rfl⟩,
-    TypeA.ggTorusLift_zero (two_dvd_card_spProj_sp4 (K := K) (n := 2) (by norm_num)),
+    TypeA.ggTorusLift_zero (two_dvd_card_symplecticProj (K := K) (n := 2) (by norm_num)),
     fun _ _ => ggTorusNoLineTwo_of_signedSCSp4 hp hp2 TableBSymp.sp_I_subset_inn
       TableBSymp.center_spProj_eq_bot (ggCenterPrime_sp hp hp2) hS⟩
 

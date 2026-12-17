@@ -3,42 +3,14 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Four
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Transport
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.QuasithinUnique.Unc25Small
 
 open CFSG.Open CFSG.Quasithin
-
-theorem exists_mem_normalizer_not_mem {X : Type*} [Group X] [Finite X] {F P : Subgroup X}
-    (hP : IsPGroup 2 P) (hFP : F ≤ P) (hne : F ≠ P) :
-    ∃ x ∈ P, x ∈ Subgroup.normalizer (F : Set X) ∧ x ∉ F := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : F.subgroupOf P < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun h => hne ?_
-    apply le_antisymm hFP
-    intro y hy
-    have : (⟨y, hy⟩ : P) ∈ F.subgroupOf P := by rw [h]; exact Subgroup.mem_top _
-    exact this
-  have hlt2 := Group.normalizerCondition_of_isNilpotent (G := P) (F.subgroupOf P) hlt
-  obtain ⟨x, hx, hx2⟩ := IsConcreteLE.exists_of_lt hlt2
-  refine ⟨x, x.2, ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff] at hx ⊢
-    intro y
-    constructor
-    · intro hy
-      have hyP : y ∈ P := hFP hy
-      exact (hx ⟨y, hyP⟩).mp (show (⟨y, hyP⟩ : P) ∈ F.subgroupOf P from hy)
-    · intro hy
-      have hyP : (x : X) * y * (x : X)⁻¹ ∈ P := hFP hy
-      have hyP' : y ∈ P := by
-        have := P.mul_mem (P.mul_mem (P.inv_mem x.2) hyP) x.2
-        simpa [mul_assoc] using this
-      exact (hx ⟨y, hyP'⟩).mpr
-        (show (⟨(x : X) * y * (x : X)⁻¹, hyP⟩ : P) ∈ F.subgroupOf P from hy)
-  · intro hxF
-    exact hx2 hxF
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -53,7 +25,7 @@ theorem eight_dvd_normalizer_of_sylow
     have h4 : Nat.card F = 4 := hF.2
     have : Nat.card F = Nat.card P := by rw [h]
     omega
-  obtain ⟨x, hxP, hxN, hxF⟩ := exists_mem_normalizer_not_mem hP.isPGroup hFP hFne
+  obtain ⟨x, hxP, hxN, hxF⟩ := exists_mem_normalizer_sub hP.isPGroup hFP hFne
   have hQ2 : IsPGroup 2 ↥(P ⊓ Subgroup.normalizer (F : Set X)) :=
     hP.isPGroup.to_le inf_le_left
   have hFQ : F ≤ P ⊓ Subgroup.normalizer (F : Set X) := le_inf hFP Subgroup.le_normalizer
@@ -144,7 +116,7 @@ theorem sylow_normalizer : ∀ P : Subgroup X, IsSylowTwoOf P ⊤ →
   intro P hP n hn
   obtain ⟨h, rfl⟩ := D.exists_conj_eq hP
   have hn' : n ∈ (Subgroup.normalizer (P₀ : Set X)).map (MulAut.conj h).toMonoidHom := by
-    rw [normalizer_map]
+    rw [map_normalizer_equiv]
     exact hn
   obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hn'
   exact Subgroup.mem_map_of_mem _ (D.normalizer_le hm)
@@ -208,7 +180,7 @@ theorem four_normalizer {F : Subgroup X} (hF : IsFourSubgroup F) :
   have hwN' : (MulAut.conj h) w ∈ Subgroup.normalizer (F : Set X) := by
     have hmap : (Subgroup.normalizer (F : Set X)).map (MulAut.conj h⁻¹).toMonoidHom =
         Subgroup.normalizer ((F.map (MulAut.conj h⁻¹).toMonoidHom : Subgroup X) : Set X) :=
-      normalizer_map (MulAut.conj h⁻¹) F
+      map_normalizer_equiv (MulAut.conj h⁻¹) F
     rw [← hmap] at hwN
     obtain ⟨m, hm, hmw⟩ := Subgroup.mem_map.mp hwN
     have : m = (MulAut.conj h) w := by

@@ -13,6 +13,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidCriterion
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.LocalAnalysis.SeitzReduction.E6PilotAlignField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,7 +43,7 @@ theorem tableZ_bridge
   let U := ↥(TwistedE6.fixedGroup K σ.toRingHom)
   let C₀ := ↥(twistedE6RootGroup K σ)
   have hθθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK hσ
+    involutive_of_natCard_eq hK hσ
   have hk4 : 4 ≤ Nat.card K :=
     CFSG.SeitzReduction.F4Pilot.four_le_natCard_of_eq hn hK
   let π₀ : U →* C₀ := CFSG.SeitzReduction.F4Pilot.twistedIsogenyC hn hK σ.toRingHom hσ

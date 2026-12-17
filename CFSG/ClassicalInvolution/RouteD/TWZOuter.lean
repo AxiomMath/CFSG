@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TWZPair
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -106,7 +108,7 @@ theorem actX_sq_dichotomy (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
     calc α * ψ' r = (α * MulAut.conj (D.hom i r) * α⁻¹) * α := by
           show α * MulAut.conj (D.hom i r) = (α * MulAut.conj (D.hom i r) * α⁻¹) * α
           group
-      _ = MulAut.conj (α (D.hom i r)) * α := by rw [mulAut_mul_conj_mul_inv]
+      _ = MulAut.conj (α (D.hom i r)) * α := by rw [mul_conj_mul_inv]
       _ = ψ' r * α := by rw [hfx]; rfl
   have h4 : α * α * (α * α) = 1 := by
     have hc4N : c * c * (c * c) ∈ Subgroup.normalizer (locLayer Ω x : Set G) :=
@@ -149,7 +151,7 @@ theorem actX_sq_dichotomy (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
         (n₁ := ⟨α * α, Subgroup.mul_mem _ hαN hαN⟩) (n₂ := 1)
         (by rw [← hvv, h, map_one]) (hinn g)
       simp only at h1
-      rw [mulAut_mul_conj_mul_inv] at h1
+      rw [mul_conj_mul_inv] at h1
       exact inv_mul_mem_center_of_conj_eq h1.symm
     intro N hN
     refine centralizes_of_actX_fix hΩ hex hP1 hccx hccN hN (fun n hn => ?_)
@@ -169,7 +171,7 @@ theorem actX_sq_dichotomy (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f 
         (n₂ := ⟨ψ' xJ, mem_normalizer_range ψ' xJ⟩)
         (by rw [← hvv, h, innerHom_apply]) (hinn g)
       simp only at h1
-      rw [mulAut_mul_conj_mul_inv, hψxJ] at h1
+      rw [mul_conj_mul_inv, hψxJ] at h1
       have h2 : MulAut.conj tb * MulAut.conj g * (MulAut.conj tb)⁻¹ =
           MulAut.conj (tb * g * tb⁻¹) := by simp [map_mul, map_inv]
       rw [h2] at h1

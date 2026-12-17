@@ -174,7 +174,7 @@ theorem linkLayer_commutator_mem_oddCoreOf_coreR (hL : TightLargeHypR r n Y R S 
   refine (Subgroup.closure_le _).mpr ?_
   rintro g ⟨hgJt, hg2⟩
   obtain ⟨V, hV, hgV⟩ := IsSylow2In.exists_ge hg2 (Subgroup.zpowers_le.mpr hgJt)
-  obtain ⟨c, hc, hcV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hTs' hV
+  obtain ⟨c, hc, hcV⟩ := Thompson.exists_conj_of_isSylow2In hTs' hV
   have hVJ : IsSylow2In V J := by
     rw [← hcV]
     have h1 := hTs.conj c

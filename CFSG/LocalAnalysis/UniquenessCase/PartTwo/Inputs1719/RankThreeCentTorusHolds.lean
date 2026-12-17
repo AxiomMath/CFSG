@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.RankThreeCent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanTorusSp6
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanTorusU6
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Section17KFacts
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

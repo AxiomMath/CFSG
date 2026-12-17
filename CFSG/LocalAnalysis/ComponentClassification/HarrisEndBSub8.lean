@@ -79,7 +79,7 @@ theorem false_of_inv {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p
     sup_le hTt (zpowers_le.mpr hxC)
   have h2 : IsPGroup 2 ↥(zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ⊔ zpowers x) :=
     hW₁.to_le (sup_le (hTW.trans hWW₁) (zpowers_le.mpr hxW₁))
-  obtain ⟨S', hS', hS'le⟩ := exists_isSylowOf_ge h2 hle
+  obtain ⟨S', hS', hS'le⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge h2 hle
   obtain ⟨-, -, -, hF⟩ := hs.setup.sylow_transport hS' (le_sup_left.trans hS'le)
   have hDT : S ⊓ L ≤ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := le_sup_right.trans le_sup_left
   have hz2 : z ^ 2 = 1 := by rw [← hs.setup.z_order]; exact pow_orderOf_eq_one z
@@ -88,8 +88,8 @@ theorem false_of_inv {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p
     refine hF _ ?_ ?_ ?_
     · rw [closure_le]
       rintro _ (rfl | rfl)
-      · exact hS'le (mem_sup_right (mem_zpowers _))
-      · exact hS'le (mem_sup_left (hDT hs.setup.z_mem))
+      · exact hS'le (Subgroup.mem_sup_right (mem_zpowers _))
+      · exact hS'le (Subgroup.mem_sup_left (hDT hs.setup.z_mem))
     · intro g hg y hy
       have hcl : closure ({x, z} : Set X) ≤
           (closure ({x, z} : Set X)).comap (MulAut.conj g).toMonoidHom := by

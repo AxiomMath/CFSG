@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveSpRootLin
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveSpRootTv
 public import CFSG.LocalAnalysis.StandardType.GGIOneRestFiveSpRootBig
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeOrthSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +56,7 @@ theorem endNode_u2 (hK : Nat.card K = 2) {m' : ℕ} (hm : 3 ≤ m')
         Matrix.toLin' (mat (m' + 1) K (Φ t)) := by
       apply LinearMap.ext
       intro v
-      rw [Matrix.toLin'_apply, ← hsp]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← hsp]
     rw [← hρ]
     omega
   obtain ⟨h, hh⟩ := TwoThreeOrth.exists_conj_eq_nsElt_zero hK hg3 hg1 hr2
@@ -87,7 +90,7 @@ theorem endNode_u2 (hK : Nat.card K = 2) {m' : ℕ} (hm : 3 ≤ m')
   have hΨt : Ψ t = nsElt 0 := by rw [hΨapp, hh]
   have hC : Subgroup.centralizer ({t} : Set (LargeEvenProj (LargeEvenSpGroup K (m' + 1)))) =
       (Subgroup.centralizer ({Ψ t} : Set (StatedSp (m' + 1) K))).map Ψ.symm.toMonoidHom := by
-    rw [TableBSymp.map_centralizer_singleton, MulEquiv.symm_apply_apply]
+    rw [map_centralizer_singleton_eq, MulEquiv.symm_apply_apply]
   have hL : LargeEvenLayer (Subgroup.centralizer ({t} : Set
       (LargeEvenProj (LargeEvenSpGroup K (m' + 1))))) =
       (LargeEvenLayer (Subgroup.centralizer ({Ψ t} : Set (StatedSp (m' + 1) K)))).map

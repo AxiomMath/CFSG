@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma31Proof
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Component
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,51 +21,12 @@ section Basic
 
 variable {S : Type} [Group S]
 
-theorem ys03_conj_injective (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [Subgroup.mem_bot]
-  have : a ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have := congrArg (fun f : MulAut S => f y) (MonoidHom.mem_ker.1 ha)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rwa [hZ, Subgroup.mem_bot] at this
-
-theorem ys03_eq_one_of_commute (hZ : Subgroup.center S = ⊥) {w : MulAut S}
-    (hw : ∀ s : S, w * MulAut.conj s = MulAut.conj s * w) : w = 1 := by
-  ext y
-  have h1 : ∀ s : S, w s = s := by
-    intro s
-    apply ys03_conj_injective hZ
-    have := hw s
-    calc MulAut.conj (w s) = w * MulAut.conj s * w⁻¹ := by
-          ext z; simp [MulAut.conj_apply]
-      _ = MulAut.conj s := by rw [this]; group
-  simpa using h1 y
-
 end Basic
 
 section Core
 
 instance ys03_finite_mulAut (S : Type) [Group S] [Finite S] : Finite (MulAut S) :=
   Finite.of_injective (fun _f : MulAut S => (_f : S → S)) (fun _f _g h => MulEquiv.ext (congrFun h))
-
-theorem ys03_exists_isSCp_above {G : Type} [Group G] [Finite G] {p : ℕ} {W : Subgroup G}
-    (hW : IsElemAbelian p W) : ∃ A₁ : Subgroup G, IsSCp p ⊤ A₁ ∧ W ≤ A₁ := by
-  obtain ⟨A₁, hWA₁, hmax⟩ :=
-    (Set.toFinite {E : Subgroup G | W ≤ E ∧ IsElemAbelian p E}).exists_le_maximal ⟨le_rfl, hW⟩
-  exact ⟨A₁, ⟨le_top, hmax.1.2, fun E' _ hE'el hle =>
-    le_antisymm (hmax.2 ⟨hWA₁.trans hle, hE'el⟩ hle) hle⟩, hWA₁⟩
-
-theorem ys03_isElemAbelian_zpowers {G : Type} [Group G] {p : ℕ} {z : G} (hz : z ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers z) := by
-  refine ⟨inferInstance, ?_⟩
-  intro g hg
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz, one_zpow]
 
 theorem ys03_coreFree_of_strongBal {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hnc : ∃ a b : S, a * b ≠ b * a) {p : ℕ} (hp : p.Prime) (hpS : p ∣ Nat.card S)
@@ -80,7 +42,7 @@ theorem ys03_coreFree_of_strongBal {S : Type} [Group S] [Finite S] (hS : IsSimpl
     · exfalso
       obtain ⟨a, b, hab⟩ := hnc
       exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm)
-  have hinj := ys03_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   set Y : Subgroup (MulAut S) := H ⊔ Subgroup.zpowers x with hY
   have hHY : H ≤ Y := le_sup_left
   have hxY : x ∈ Y := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
@@ -133,14 +95,14 @@ theorem ys03_coreFree_of_strongBal {S : Type} [Group S] [Finite S] (hS : IsSimpl
     refine eq_bot_iff.2 fun n hn => ?_
     rw [Subgroup.mem_bot]
     apply Subtype.ext
-    apply ys03_eq_one_of_commute hZ
+    apply eq_one_of_forall_commute_conj hZ
     intro s
     exact congrArg Subtype.val (hcomm n hn _ (hconjK s))
   have hcomp : GLAPComponent p (⊤ : Subgroup ↥Y) K :=
     GL83.PiGen.glaPComponent_of_normal_simple hp le_top (hKn.subgroupOf _) hncK hpK
   set xY : ↥Y := ⟨x, hxY⟩ with hxYdef
   have hxYp : xY ^ p = 1 := Subtype.ext (by simpa [hxYdef] using hx)
-  obtain ⟨B, hBsc, hW0B⟩ := ys03_exists_isSCp_above (ys03_isElemAbelian_zpowers hxYp)
+  obtain ⟨B, hBsc, hW0B⟩ := MovingAround.exists_isSCp_top_above (idiag_elemAbelian_zpowers hxYp)
   have hxB : xY ∈ B := hW0B (Subgroup.mem_zpowers xY)
   have hBN : B ≤ Subgroup.normalizer (K : Set ↥Y) :=
     le_trans le_top (Subgroup.normalizer_eq_top_iff.2 hKn).ge
@@ -211,7 +173,7 @@ theorem ys03_coreFree_of_strongBal {S : Type} [Group S] [Finite S] (hS : IsSimpl
     hbal Wt (le_trans le_top (Subgroup.normalizer_eq_top_iff.2 hKn).ge) hWt_cop hBW
   refine eq_bot_iff.2 fun w hw => ?_
   rw [Subgroup.mem_bot]
-  apply ys03_eq_one_of_commute hZ
+  apply eq_one_of_forall_commute_conj hZ
   intro s
   have hwY : w ∈ Y := hWle hw
   have h1 := Subgroup.mem_centralizer_iff.1 (hconc (show (⟨w, hwY⟩ : ↥Y) ∈ Wt from hw)) _
@@ -275,20 +237,6 @@ theorem ys03_weak_of_card_le {p : ℕ} (_hp : p.Prime) {S : Type} [Group S] [Fin
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer.2 hcomm]
   simp
 
-theorem ys03_innerAut_normal (S : Type) [Group S] : (innerAut S).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨c, rfl⟩ := hn
-  refine ⟨g c, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
-
-theorem ys03_glaPPrimeCoreOf_le {G : Type*} [Group G] {p : ℕ} (C : Subgroup G) :
-    GLAPPrimeCoreOf p C ≤ C := by
-  intro w hw
-  unfold GLAPPrimeCoreOf at hw
-  obtain ⟨k, -, rfl⟩ := Subgroup.mem_map.1 hw
-  exact k.2
-
 theorem ys03_weak_of_oPrime {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finite S]
     (hcen : Subgroup.center S = ⊥) (hinner : ∀ y : MulAut S, y ^ p = 1 → y ∈ innerAut S)
     (h1 : ∀ s : S, orderOf s = p → GLAPPrimeCoreOf p (Subgroup.centralizer ({s} : Set S)) = ⊥)
@@ -297,7 +245,7 @@ theorem ys03_weak_of_oPrime {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finit
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hIn : (innerAut S).Normal := ys03_innerAut_normal S
-  have hinj := ys03_conj_injective hcen
+  have hinj := conj_inj_of_center_bot hcen
   have hAin : ∀ a ∈ A, a ∈ innerAut S := fun a ha => hinner a (hA.2 a ha)
   intro D hD H hH hAH
   have hDne : D ≠ ⊥ := fun hb => hp.ne_one (by
@@ -320,7 +268,7 @@ theorem ys03_weak_of_oPrime {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finit
     exact orderOf_eq_prime hs1 hsne
   set Cx : Subgroup (MulAut S) := H ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) with hCx
   set W : Subgroup (MulAut S) := GLAPPrimeCoreOf p Cx with hW
-  have hWCx : W ≤ Cx := ys03_glaPPrimeCoreOf_le Cx
+  have hWCx : W ≤ Cx := HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreOf_le Cx
   have hWinn : ∀ t : S, MulAut.conj t ∈ W → t = 1 := by
     set T : Subgroup S := W.comap (MulAut.conj : S →* MulAut S) with hT
     have hTC : T ≤ Subgroup.centralizer ({s} : Set S) := by
@@ -355,7 +303,7 @@ theorem ys03_weak_of_oPrime {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finit
     have haH : a ∈ H := hH (hAin a ha)
     have haC : a ∈ Subgroup.centralizer ({x} : Set (MulAut S)) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact isElemAbelian_commute hA ha hxA
+      exact RankThreeUC.S15.tiPair_comm hA ha hxA
     have h2 := CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreOf_conj_mem (p := p) (C := Cx) a ⟨haH, haC⟩ w⁻¹ (W.inv_mem hw)
     have h3 : w * a * w⁻¹ * a⁻¹ ∈ W := by
       have := W.mul_mem hw h2

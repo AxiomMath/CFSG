@@ -9,12 +9,6 @@ namespace CFSG.KS.PermL
 
 open CFSG.KC.Enum CFSG.ONSchreier.Native
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by
-  cases a <;> rfl
-
 private theorem permRun_spec (n : Nat) :
     ∀ (l : List Nat) (cnt msk : Nat), permRun n l cnt msk = true →
       cnt + l.length = n ∧ (∀ x ∈ l, x < n ∧ msk.testBit x = false) ∧ l.Nodup := by
@@ -28,7 +22,7 @@ private theorem permRun_spec (n : Nat) :
     have h' : permRun n (x :: xs) cnt msk = (Nat.blt x n &&
         (Nat.beq (Nat.land msk (Nat.shiftLeft 1 x)) 0 &&
           permRun n xs (cnt + 1) (Nat.lor msk (Nat.shiftLeft 1 x)))) := by
-      simp only [permRun, bAnd_eq, strictB_eq]
+      simp only [permRun, KC.C690.gcBA, KC.C690.gcSB]
     rw [h'] at h
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
     obtain ⟨hx, hm, hr⟩ := h

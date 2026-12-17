@@ -25,7 +25,7 @@ theorem nb_fusion_sp {K : Type} [Group K] [Finite K] {F : Type} [Field F] [Finit
     (hw : w ∈ center K) (hw1 : w ≠ 1) (_hw2 : w * w = 1) (ht : t * t = 1) (h1 : t ≠ 1)
     (htw : t ≠ w) : ∃ g : K, g * t * g⁻¹ = w * t := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hF
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF
   have hcZ : e w ∈ Subgroup.center ↥(StatedSp 2 F) := by
     rw [Subgroup.mem_center_iff]
     intro g

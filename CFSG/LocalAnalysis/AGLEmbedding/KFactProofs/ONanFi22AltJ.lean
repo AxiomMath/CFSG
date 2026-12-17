@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFi22AltSound
-public import Certificates.Certificate9560
+import Certificates.Kernel.Fi22Alt.Final
+import Certificates.Kernel.Fi22Guest.Final
 
 public section
 
@@ -13,14 +14,14 @@ theorem altData_J :
     ∃ (X Y : J) (q xs : ℕ → J), AltData X Y q xs := by
   have hg : Fi22Guest.guestCheck 3510 CFSG.Sporadic.Fi22.orb.alpha CFSG.Sporadic.Fi22.orb.alpha
       CFSG.Sporadic.Fi22.orb.beta (CFSG.Sporadic.Th.Native.invT 3510 CFSG.Sporadic.Fi22.orb.beta)
-      = true := Fi22Guest.guest_check
+      = true := CertificateChecks.KernelFi22Guest.guest_check
   unfold Fi22Guest.guestCheck at hg
   simp only [Bool.and_eq_true] at hg
   obtain ⟨⟨h1, h2⟩, -⟩ := hg
   exact altData_of_check (n := 3510) (by norm_num) rep_alpha
     CFSG.Sporadic.Bridge.Fi22.rep_alpha_inv rep_beta
     (CFSG.Sporadic.Th.Rep.inv_of_invOK rep_beta actionChecks_parts.2.2.2.2.1) h1 h2
-    Certificates.certificate9560
+    CertificateChecks.KernelFi22Alt.alt_ok
 
 theorem altData_of_isFi22
     {L : Type} [Group L]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -13,30 +16,10 @@ namespace Q81
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_center_ne_bot {R U : Subgroup G} (hR : IsPGroup 2 R) (hUR : U ≤ R)
-    (hUn : R ≤ normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (R ⊓ centralizer (R : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hnormal : (U.subgroupOf R).Normal := normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf R ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← map_subgroupOf_eq_of_le hUR, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (R : Set G) := by
-    rw [mem_centralizer_iff]
-    intro r hr
-    exact congrArg Subtype.val (mem_center_iff.mp hy.2 ⟨r, hr⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (R ⊓ centralizer (R : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem mem_of_normalized {R U : Subgroup G} (hR : IsPGroup 2 R) {z : G} (hz : orderOf z = 2)
     (hZ : R ⊓ centralizer (R : Set G) = zpowers z) (hUR : U ≤ R)
     (hUn : R ≤ normalizer (U : Set G)) (hU : U ≠ ⊥) : z ∈ U := by
-  have h1 := inf_center_ne_bot hR hUR hUn hU
+  have h1 := inf_center_ne_bot' hR hUR hUn hU
   rw [hZ] at h1
   obtain ⟨⟨y, hy⟩, hy1⟩ := ne_bot_iff_exists_ne_one.mp h1
   obtain ⟨hyU, hyz⟩ := mem_inf.mp hy
@@ -73,7 +56,7 @@ theorem exists_R [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
       R ⊓ centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j} = W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨W, hW, -, hTW, -, hZW⟩ := hD.exists_W hF hFC hKC hKG
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   obtain ⟨R, hR, hWR⟩ := Q81.exists_isSylowOf_ge hW.isPGroup (le_top : W ≤ ⊤)
   have hWne : W ≠ R := fun h1 =>
     hs.not_isSylowOf_top hnab hQ hD hβt hW.le hW.isPGroup htW (h1 ▸ hR)
@@ -89,7 +72,7 @@ theorem exists_R [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
       have : (⟨x, hx⟩ : R) ∈ W.subgroupOf R := h1 ▸ mem_top _
       exact mem_subgroupOf.mp this
     have h2 := (Group.normalizerCondition_of_isNilpotent (G := R)) _ (lt_top_iff_ne_top.mpr hWR')
-    obtain ⟨⟨g, hgR⟩, hgN, hgW⟩ := IsConcreteLE.exists_of_lt h2
+    obtain ⟨⟨g, hgR⟩, hgN, hgW⟩ := exists_mem_notMem_of_lt h2
     refine lt_of_le_of_ne (le_inf hWR le_normalizer) fun h3 => hgW ?_
     have hg : g ∈ R ⊓ normalizer (W : Set X) := by
       refine mem_inf.mpr ⟨hgR, mem_normalizer_iff.mpr fun y => ⟨fun hy => ?_, fun hy => ?_⟩⟩
@@ -103,9 +86,9 @@ theorem exists_R [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
         exact mem_subgroupOf.mp h4
     rw [← h3] at hg
     exact mem_subgroupOf.mpr hg
-  obtain ⟨g, hgN, hgW⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g, hgN, hgW⟩ := exists_mem_notMem_of_lt hlt
   obtain ⟨hgR, hgNW⟩ := mem_inf.mp hgN
-  have hgZ := Q81.mem_normalizer_center hgNW
+  have hgZ := mem_normalizer_center hgNW
   rw [hZW] at hgZ
   have hgz := hD.conj_z_eq_of_normalizes hF hFC hKC hgZ
   have hβ2 : (w ^ (orderOf w / 2) * t ^ i * z ^ j) ^ 2 = 1 := by
@@ -192,7 +175,7 @@ theorem exists_R [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     have hyc : (y : X) ∈ R ⊓ centralizer (R : Set X) :=
       mem_inf.mpr ⟨y.2, mem_centralizer_iff.mpr fun r hr =>
         congrArg Subtype.val (mem_center_iff.mp hy ⟨r, hr⟩)⟩
-    rcases Q81.eq_one_or_eq_of_mem_zpowers_two hs.setup.z_order (hZR hyc) with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hs.setup.z_order (hZR hyc) with h1 | h1
     · exact absurd (Subtype.ext (Subtype.ext h1)) hy1
     · rw [zpowers_le, ← h1]
       exact hyc

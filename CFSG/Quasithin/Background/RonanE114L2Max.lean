@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E22PDick
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGenCoatom
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -122,14 +124,14 @@ theorem psl2_centralizer_involution_isCoatom_seven
   ·
     have h24 : Nat.card H = 24 := by
       rw [Nat.card_congr eS4.toEquiv]
-      exact e22pd_card_perm_four
+      exact card_perm_four
     omega
   ·
     let x : C := e.symm (DihedralGroup.r 1)
     have hx : orderOf x = n := by rw [MulEquiv.orderOf_eq, DihedralGroup.orderOf_r_one]
     have hy : orderOf (eA5 ⟨x, hle x.2⟩) = n := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, Subgroup.orderOf_coe, hx]
-    rcases alternatingGroup_five_pow_eq_one (eA5 ⟨x, hle x.2⟩) with h | h | h <;>
+    rcases alt_five_orders (eA5 ⟨x, hle x.2⟩) with h | h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hy ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·

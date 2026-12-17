@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BHeartPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,10 +21,6 @@ structure HeartData (φ : (Fin 8 → ZMod 2) → G) (A M : Subgroup G)
   surj : ∀ x ∈ A, ∃ v, IsEvenVec v ∧ φ v = x
   act : ∀ h ∈ M, ∃ σ ∈ Alt, ∀ v, IsEvenVec v → h * φ v * h⁻¹ = φ (permVec σ v)
   lift : ∀ σ ∈ Alt, ∃ h ∈ M, ∀ v, IsEvenVec v → h * φ v * h⁻¹ = φ (permVec σ v)
-
-private lemma sec5b_add_add_self (v w : Fin 8 → ZMod 2) : (v + w) + w = v := by
-  funext i
-  exact CharTwo.add_cancel_right (v i) (w i)
 
 private lemma sec5b_add_eq_zero_imp {v w : Fin 8 → ZMod 2} (h : v + w = 0) : w = v := by
   funext i
@@ -60,11 +57,11 @@ theorem sec5b_heartData {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
       _ = φ v * 1 := by rw [h1]
       _ = φ v := mul_one _
   · intro v w hv hw heq
-    have hvw : IsEvenVec (v + w) := sec5b_isEvenVec_add hv hw
+    have hvw : IsEvenVec (v + w) := sec5cn_isEvenVec_add hv hw
     have h2 : φ (v + w) * φ v = φ v := by
       have h3 : φ ((v + w) + w) = φ (v + w) * φ w :=
         (inv_mul_eq_one.mp (Subgroup.mem_bot.mp (hadd (v + w) w hvw hw))).symm
-      rw [sec5b_add_add_self v w, ← heq] at h3
+      rw [pi_add_cancel v w, ← heq] at h3
       exact h3.symm
     have hsum : φ (v + w) = 1 := mul_right_cancel (by rw [h2, one_mul])
     have hmem' : (v + w) ∈ ({0, fun _ => 1} : Set (Fin 8 → ZMod 2)) :=

@@ -22,20 +22,14 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstructi
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.Monster.B.TwoA.Census.CosetEnum
 public import CFSG.Monster.Existence.Census.TrialityWitnesses
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Co1.Module.InvGroupBase
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
-public import Certificates.Certificate1003
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
-public import Certificates.Certificate10069Base
 public import Certificates.Certificate10070
-public import Certificates.Certificate10070Base
 public import Certificates.Certificate101
 public import Certificates.Certificate102
 public import Certificates.Certificate103
@@ -49,7 +43,6 @@ public import Certificates.Certificate11
 public import Certificates.Certificate110
 public import Certificates.Certificate12
 public import Certificates.Certificate16005
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate3130
 public import Certificates.Certificate3133
@@ -85,6 +78,8 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Monster.B.GSide.HSylowBetaRank
 
 public section
 
@@ -156,20 +151,10 @@ theorem mem_commutator_of_rkH
   · exact h2 ((rkH_conj (isConj_cV0_mul (isConj_of_isConj_vStabEam h))).trans hcbx)
   · exact h1 ((rkH_conj (isConj_of_isConj_vStabEam h)).trans hcbx)
 
-theorem cV0_mem_commutator' :
-    cV0 ∈ commutator (vStab cv0) := by
-  have h : vStabEam cV0 ∈ commutator Eam := by rw [vStabEam_cV0]; exact cE'_mem_commutator
-  rw [← map_commutator_vStabEam] at h
-  obtain ⟨w, hw, hwy⟩ := h
-  rwa [vStabEam.injective hwy] at hw
-
 theorem coe_sEquiv_inv
     (s : Sbp) : ((sEquiv s⁻¹ : Shat) : Dfull) = ((toShat s : Shat) : Dfull) := by
   rw [CFSG.Monster.B.CTIB.coe_sEquiv]
   simp [toShat]
-
-theorem labelS_mem_Qs
-    : labelS ∈ Qs := qS_mem_Qs_of_mem_jClass labelS_mem_jClass
 
 theorem exists_mem_NH_of_mem_centQ
     {s : Sbp} (hsQ : s ∈ Qs) (hsc : s * labelS = labelS * s) :
@@ -212,7 +197,7 @@ theorem mem_commutator_of_mem_NH_of_mul_self
   by_cases h1 : y = 1
   · rw [h1]; exact one_mem _
   by_cases hc : y = cV0
-  · rw [hc]; exact cV0_mem_commutator'
+  · rw [hc]; exact GSide.cV0_mem_commutator
   obtain ⟨hsQ, hsc⟩ := symm_mem_centQ_of_mem_NH hy
   set s := sEquiv.symm (y : Shat) with hsdef
   have hs2 : s * s = 1 := by
@@ -225,7 +210,7 @@ theorem mem_commutator_of_mem_NH_of_mul_self
       rw [← sEquiv.apply_symm_apply (y : Shat), ← hsdef, h, ← sEquiv_symm_cV0,
         MulEquiv.apply_symm_apply]
     exact Subtype.ext this)
-  obtain ⟨-, hr, -⟩ := native_inner_involution_census labelS_mem_Qs (IsConj.refl labelS)
+  obtain ⟨-, hr, -⟩ := native_inner_involution_census CFSG.Monster.B.CTIB.labelS_mem (IsConj.refl labelS)
   have hpair := hr s hsQ hsc hs2 hs1 hsc'
   have e1 : rkH y = ((βr s) - 1).rank := rfl
   have e2 : rkH (cV0 * y) = ((βr (labelS * s)) - 1).rank := by
@@ -259,7 +244,7 @@ theorem NH_le_commutator :
     rw [hrel, natCard_NH] at e
     omega
   obtain ⟨hA, -, -, -, -, -, -, hB, -, -⟩ :=
-    native_inner_involution_census labelS_mem_Qs (IsConj.refl labelS)
+    native_inner_involution_census CFSG.Monster.B.CTIB.labelS_mem (IsConj.refl labelS)
   have hBA : {y | y ∈ Qs ∧ y * labelS = labelS * y ∧ y * y ≠ 1} ⊆
       {y | y ∈ Qs ∧ y * labelS = labelS * y} := fun y hy => ⟨hy.1, hy.2.1⟩
   have hA₁ : ({y | y ∈ Qs ∧ y * labelS = labelS * y} \
@@ -284,7 +269,7 @@ theorem NH_le_commutator :
 theorem vStabEam_lamW0H
     : vStabEam lamW0H = cE' * xhatEam := by
   rw [← vStabEam_cV0_mul_lamW0H, map_mul, vStabEam_cV0, ← mul_assoc]
-  have h : cE' * cE' = 1 := by rw [← pow_two, ← orderOf_cE', pow_orderOf_eq_one]
+  have h : cE' * cE' = 1 := by rw [← pow_two, ← Stroth21Aux.orderOf_cE'_eq_two, pow_orderOf_eq_one]
   rw [h, one_mul]
 
 theorem natCard_commutator_Eam_eq
@@ -342,7 +327,7 @@ theorem natCard_sylowE'
       2 ^ (Nat.card (commutator Eam)).factorization 2 := by
   rw [sylowE', Nat.card_congr (subgroupOfEquivOfLe (map_inf_le_commutator _)).toEquiv,
     card_map_of_injective vStabEam.injective, h, natCard_commutator_Eam_eq,
-    factorization_two_mul (by decide)]
+    factorization_two_pow_mul_odd (by decide)]
 
 theorem natCard_inf_sylow
     (T₀ : Sylow 2 (vStab cv0)) :
@@ -406,7 +391,7 @@ theorem rootSylowData :
       (MulEquiv.symm_apply_eq _).2 vStabEam_cV0_mul_lamW0H.symm
     refine (mem_sylowE'_iff _ xD).2 ?_
     rw [e]
-    exact ⟨mul_mem cV0_mem_commutator' lamW0H_mem_commutator,
+    exact ⟨mul_mem GSide.cV0_mem_commutator lamW0H_mem_commutator,
       hNT (mul_mem cV0_mem_NH lamW0H_mem_NH)⟩
   · have hb' : ∀ y ∈ commutator (vStab cv0) ⊓ (T₀ : Subgroup (vStab cv0)),
         y * vStabEam.symm b = vStabEam.symm b * y := by
@@ -519,7 +504,7 @@ theorem exists_outer_comm_mem_RA :
   have hlzH : clabelS z ∈ vStab cv0 := clabelS_mem_vStab_cv0_of_adj hz
   refine ⟨b, ⟨clabelS z, hlzH⟩, hb, ⟨z, hz, rfl⟩, ?_⟩
   have hlzx : (⟨clabelS z, hlzH⟩ : vStab cv0) = cV0 * x := Subtype.ext (by
-    rw [Subgroup.coe_mul, hx, coe_cV0, ← mul_assoc, clabelS_mul_clabelS, one_mul])
+    rw [Subgroup.coe_mul, hx, coe_cV0, ← mul_assoc, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul])
   rw [hlzx]
   calc b * (cV0 * x) = b * cV0 * x := by group
     _ = cV0 * (b * x) := by rw [cV0_comm b]; group

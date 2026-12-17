@@ -6,10 +6,12 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -20,7 +22,7 @@ open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native Equiv Equiv.Perm
 
 theorem iSm_get
     {k : ℕ} (hk : k < 6) : iSm[k]! = (FAData.iSmall[k]!).toArray := by
-  rw [iSm, map_getElem! _ _ (by rw [iSmall_size]; exact hk)]
+  rw [iSm, getElem!_map_of_lt _ _ (by rw [iSmall_size]; exact hk)]
 
 theorem act_of_omega {g : JH} {T : List ℕ}
     (hT : ∀ t < 50, T.getD t 0 < 50)
@@ -30,7 +32,7 @@ theorem act_of_omega {g : JH} {T : List ℕ}
       g • omList.pt k = omList.pt ⟨T.toArray[(k : ℕ)]!, h⟩ := by
   intro k
   have hk : (k : ℕ) < 50 := by simpa [fFixed_length] using k.2
-  rw [toArray_getElem!]
+  rw [arr_get]
   refine ⟨by simpa [fFixed_length] using hT k hk, Fin.ext ?_⟩
   rw [PtList.pt_val, fFixed_getElem!]
   exact hg k hk _ (by rw [PtList.pt_val, fFixed_getElem!])
@@ -48,7 +50,7 @@ theorem hactI :
 
 theorem a6Sm_get
     {k : ℕ} (hk : k < 4) : a6Sm[k]! = (FAData.a6Small[k]!).toArray := by
-  rw [a6Sm, map_getElem! _ _ (by rw [a6Small_size]; exact hk)]
+  rw [a6Sm, getElem!_map_of_lt _ _ (by rw [a6Small_size]; exact hk)]
 
 theorem hactA6 :
     ∀ s < a6Sm.size, ∀ k : Fin FAData.fFixed.toArray.size,

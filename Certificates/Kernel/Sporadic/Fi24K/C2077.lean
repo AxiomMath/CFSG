@@ -10,8 +10,8 @@ public import CFSG.Sporadic.FischerOddCore.Fi24R2KCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
+import CFSG.Certificates.Kernel.SporSch.PairHeOrbSound
 
 public section
 
@@ -22,25 +22,6 @@ namespace CertificateChecks.KernelSpor.Fi24C
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.ConjTree
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Sporadic.FischerOddCore CertificateChecks.KernelSpor
-
-theorem mask_eq (x : Nat) : mask x = 2 ^ x - 1 := by
-  change (1 <<< x) - 1 = 2 ^ x - 1
-  rw [Nat.one_shiftLeft]
-
-theorem pg_row {w m P i t : Nat} (ht : t < m) :
-    pg w (mask w) (pg (m * w) (mask (m * w)) P i) t = pg w (mask w) P (i * m + t) := by
-  unfold pg
-  rw [mask_eq, mask_eq]
-  change ((P >>> (m * w * i) &&& (2 ^ (m * w) - 1)) >>> (w * t) &&& (2 ^ w - 1)) =
-    (P >>> (w * (i * m + t)) &&& (2 ^ w - 1))
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
-  by_cases hj : j < w
-  · have h1 : w * t + j < m * w := by nlinarith
-    have h2 : m * w * i + (w * t + j) = w * (i * m + t) + j := by ring
-    simp [hj, h1, h2]
-  · simp [hj]
 
 theorem rowsOf_unpack {m k w N F : Nat} {PS : Nat → Nat} (hm : 0 < m) (hN : N = k * m)
     (h : ∀ j < k, PS j = pg (m * w) (mask (m * w)) F j) :
@@ -59,7 +40,7 @@ theorem rowsOf_unpack {m k w N F : Nat} {PS : Nat → Nat} (hm : 0 < m) (hN : N 
     · intro t t1 t2
       have ht : t < m := by simpa [unpack] using t2
       simp only [rowsOf, unpack, Array.getElem_ofFn, Array.getElem_extract]
-      rw [h i hi, pg_row ht]
+      rw [h i hi, Fi22CtiA.pg_row ht]
 
 theorem kRows : allN 12 (fun j => Nat.beq (Fi24KC.S j) (pg 4536 (mask 4536) Fi24T.K.F j)) = true := by
   quickRfl
@@ -124,22 +105,6 @@ theorem pChain : fi24PChainOK fi24PStrong fi24PWords = true := by
   rw [pS, Fi24W.pW, rawOrbitSizesK_sound bindsP permP Fi24PC.hl, prodP]
   exact ⟨⟨by simp, rawChainK_sound (NS := 24) (CH := 16) bindsP Fi24PC.head Fi24PC.hl
     (by norm_num) Fi24PC.hs⟩, rfl⟩
-
-theorem unpack_get' {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem ofFn1_get {n w m : Nat} {T : Nat → Nat} {j : Nat} (hj : j < m) :
-    (Array.ofFn (n := m) fun i => unpack n w (T i.val))[j]! = unpack n w (T j) := by
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-
-theorem ct_of_sl {N NS CH : Nat} {f : Nat → Bool} (hN : N ≤ NS * CH)
-    (hs : ∀ s < NS, allN CH (fun d => strictB (Nat.add (s * CH) d) (fun i =>
-      bIf(Nat.blt i N, f i, true))) = true) : ∀ i < N, f i = true := by
-  intro i hi
-  obtain ⟨hCH, hsk, e⟩ := slice_cover hN hi
-  have h1 := allN_spec (hs (i / CH) hsk) (i % CH) (Nat.mod_lt _ hCH)
-  rw [strictB_eq, e] at h1
-  exact bIf_of_true (Nat.blt_eq ▸ hi) h1
 
 theorem steps_of {n w r N wt NS CH TF : Nat} {GS GSI T : Nat → Nat} (hN : N ≤ NS * CH)
     (hs : ∀ s < NS, stepSl n w r GS GSI T TF wt N (s * CH) CH = true) :
@@ -211,13 +176,6 @@ theorem dists_of {m NS CH ws SG RK : Nat} {T : Nat → Nat} (hN : m ≤ NS * CH)
   cases e : Nat.beq (T j) (T k)
   · rfl
   · exact absurd (Nat.eq_of_beq_eq_true e) (hne j hj k hk)
-
-theorem rep_of_perm {n w p q : Nat} (h : permOK n w (mask w) (n * w) p q = true) :
-    Rep n (unpack n w p) (permOfArr n (unpack n w p)) ∧
-      isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
-  have h' := invEqK_sound h
-  rw [h'.1]
-  exact ⟨(rep_permOfArr h'.2).1, h'.2⟩
 
 theorem cnK' : ∀ k < 2, Cn 504 9 (Fi24KC.S k) ∧ Cn 504 9 (Fi24KC.SI k) ∧
     permOK 504 9 (mask 9) (504 * 9) (Fi24KC.S k) (Fi24KC.SI k) = true := by
@@ -333,7 +291,7 @@ theorem sOK : fi24SOK fi24KStrong fi24S0 fi24STree fi24PStrong = true := by
       have hi12 : i < 12 := by omega
       have hi10 : i < 10 := by omega
       rw [ofFn_get (kS := 12) (PS := Fi24KC.S) hi12, ofFn_get (kS := 10) (PS := Fi24PC.S) hi10,
-        unpack_get' hj, ofFn1_get h1, conj_unpack c1 (hcn j hj) c2 c3,
+        SporSch.unpack_getT hj, ofFn1_get h1, conj_unpack c1 (hcn j hj) c2 c3,
         eqA_unpack (cn_pconj c1 (hcn j hj) c2) (hcn _ h1), h2]
       exact Nat.beq_refl _
     exact ⟨⟨⟨hinv, hs⟩, hact 0 (by norm_num)⟩, hact 1 (by norm_num)⟩
@@ -368,7 +326,6 @@ theorem sOK : fi24SOK fi24KStrong fi24S0 fi24STree fi24PStrong = true := by
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← e1, ← e3, ← e2, ← e4]
     exact baseComm hj hk ht
 
-open Certificates in
 open CFSG CFSG.Sporadic CFSG.Sporadic.FischerOddCore CFSG.Monster.B.Co2.Native in
 open CFSG.Certificates.Native in
 theorem certificate2077 : (fi24KChainOK fi24KStrong fi24KWords = true)

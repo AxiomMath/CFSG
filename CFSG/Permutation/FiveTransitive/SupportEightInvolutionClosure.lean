@@ -362,11 +362,11 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 private theorem mem_support_inv_mul_mul_iff
     (g q : Equiv.Perm X) (x : X) :
-    x ∈ (q⁻¹ * g * q).support ↔ q x ∈ g.support := by
+    x ∈ (q⁻¹ * g * q).supportFinset ↔ q x ∈ g.supportFinset := by
   rw [show q⁻¹ * g * q = q⁻¹ * g * (q⁻¹)⁻¹ by simp]
-  rw [Equiv.Perm.support_conj]
+  rw [Equiv.Perm.supportFinset_conj]
   simp only [Finset.mem_map, Equiv.coe_toEmbedding,
-    Equiv.Perm.mem_support, Equiv.Perm.inv_def]
+    Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.inv_def]
   constructor
   · rintro ⟨a, ha, hax⟩
     have haqx : a = q x := by
@@ -380,33 +380,33 @@ theorem alternatingGroup_le_of_support_card_eight
     (hdegree : 28 ≤ Fintype.card X)
     (h4 : MulAction.IsMultiplyPretransitive P X 4)
     {g : Equiv.Perm X} (hg : g ∈ P)
-    (hsupport : g.support.card = 8) :
+    (hsupport : g.supportFinset.card = 8) :
     alternatingGroup X ≤ P := by
   classical
   obtain ⟨q, hqcard⟩ :=
-    exists_overlapPreimage_card_eq_one P hdegree h4 g.support hsupport
-  have hnonempty : (overlapPreimage g.support q).Nonempty :=
+    exists_overlapPreimage_card_eq_one P hdegree h4 g.supportFinset hsupport
+  have hnonempty : (overlapPreimage g.supportFinset q).Nonempty :=
     Finset.card_pos.mp (by omega)
   obtain ⟨a, ha⟩ := hnonempty
   let y : Equiv.Perm X := q⁻¹ * g * q
   have hyP : y ∈ P := by
     exact P.mul_mem (P.mul_mem (P.inv_mem q.property) hg) q.property
-  have haG : a ∈ g.support := by
+  have haG : a ∈ g.supportFinset := by
     exact (Finset.mem_filter.mp ha).1
-  have haY : a ∈ y.support := by
+  have haY : a ∈ y.supportFinset := by
     apply (mem_support_inv_mul_mul_iff g q a).2
     exact (Finset.mem_filter.mp ha).2
-  have hga : g a ≠ a := Equiv.Perm.mem_support.mp haG
-  have hya : y a ≠ a := Equiv.Perm.mem_support.mp haY
+  have hga : g a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp haG
+  have hya : y a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp haY
   have huniq : ∀ b : X, b ≠ a → g b = b ∨ y b = b := by
     intro b hba
     by_cases hgb : g b = b
     · exact Or.inl hgb
     · right
       by_contra hyb
-      have hbG : b ∈ g.support := Equiv.Perm.mem_support.mpr hgb
-      have hbY : b ∈ y.support := Equiv.Perm.mem_support.mpr hyb
-      have hbOverlap : b ∈ overlapPreimage g.support q := by
+      have hbG : b ∈ g.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hgb
+      have hbY : b ∈ y.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hyb
+      have hbOverlap : b ∈ overlapPreimage g.supportFinset q := by
         rw [overlapPreimage, Finset.mem_filter]
         exact ⟨hbG, (mem_support_inv_mul_mul_iff g q b).1 hbY⟩
       have hba' : b = a :=

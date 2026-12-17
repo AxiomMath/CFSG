@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma34
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec3
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Aut
 public import CFSG.Goldschmidt.Steps.G37Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -150,29 +158,6 @@ theorem exponent_two_of_triple {Y : Type*} [Group Y] {W Z : Subgroup Y}
     exact fun x hx => hZ2 x (hWZ x hx)
 
 omit [Finite G] in
-theorem mem_normalizer_centralizer {T : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (T : Set G)) :
-    g ∈ normalizer ((centralizer (T : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hy t ht
-    have ht' : g⁻¹ * t * g ∈ T := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) t).mp ht
-      simpa using this
-    have := hy _ ht'
-    calc t * (g * y * g⁻¹) = g * ((g⁻¹ * t * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * t * g)) * g⁻¹ := by rw [this]
-      _ = g * y * g⁻¹ * t := by group
-  · intro hy t ht
-    have ht' : g * t * g⁻¹ ∈ T := (mem_normalizer_iff.mp hg t).mp ht
-    have := hy _ ht'
-    calc t * y = g⁻¹ * ((g * t * g⁻¹) * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * y * g⁻¹) * (g * t * g⁻¹)) * g := by rw [this]
-      _ = y * t := by group
-
-omit [Finite G] in
 theorem mem_sylow_of_mem_center {L : Subgroup G} [Finite L] (P : Sylow 2 L) {z : L}
     (hz : z ∈ center L) {k : ℕ} (hzk : z ^ 2 ^ k = 1) : z ∈ (P : Subgroup L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -206,7 +191,7 @@ theorem preimage_center_exponent_two {L : Subgroup G} {a : ℕ}
     Sylow.coe_mapSurjective _ P
   have : Finite (Sz a) := Finite.of_equiv _ e.toEquiv
   have hB : fusionBenderBorel (rankTwoQuot L) (2 ^ (2 * a + 1)) 2 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4 a
+    (CFSG.Open.bender_suzuki_borel_full a
       ha).map_mulEquiv e.symm
   obtain ⟨hSE, hZsq, hZcard, -⟩ := AschbacherToolkit.Bender.benderBorel_sylowCenter hB Pb
   have hq8 : 8 ≤ 2 ^ (2 * a + 1) :=
@@ -248,7 +233,7 @@ theorem preimage_center_exponent_two {L : Subgroup G} {a : ℕ}
     have hyS : π y ∈ AschbacherToolkit.Bender.sylowCenter (Pb : Subgroup (rankTwoQuot L)) :=
       hZbS ▸ hy.2
     obtain ⟨nb, -, hnb⟩ :=
-      (AschbacherToolkit.Bender.isStronglyEmbedded_of_fusion hSE).involutions_conjugate_in
+      (ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE).involutions_conjugate_in
       (le_normalizer (AschbacherToolkit.Bender.sylowCenter_le _ hyS)) ⟨hy1, hZsq _ hyS⟩
       (le_normalizer (AschbacherToolkit.Bender.sylowCenter_le _ hxS)) ⟨hx1, hZsq _ hxS⟩
     obtain ⟨n, rfl⟩ := QuotientGroup.mk'_surjective (center L) nb
@@ -292,7 +277,7 @@ theorem preimage_center_exponent_two {L : Subgroup G} {a : ℕ}
       calc s.card ≤ 4 := Finset.card_le_four
         _ < 2 ^ (2 * a + 1) := by omega
     obtain ⟨⟨wb, hwb⟩, hwbs⟩ :=
-      CFSG.ProperTwoGeneratedCore.Lemma37.CoverExclusion.exists_notMem_of_card_lt s hs
+      exists_avoid s hs
     have hwbZ : wb ∈ Zb := hZbS ▸ hwb
     obtain ⟨w, hwP, hww⟩ := hwbZ.1
     have hwW : w ∈ W := ⟨hwP, show π w ∈ Zb by rw [hww]; exact hwbZ⟩
@@ -344,7 +329,7 @@ theorem false_of_isSylowOf_top_of_sz
   set T₀ := T ⊓ K with hT₀def
   have hLp : commutator L = ⊤ := h.standard.1.1
   have hT₀el := hS.isElemAbelian_T₀ hF
-  have htight := AS76b.tightlyEmbedded_centralizer h.standard
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer h.standard
   have hNK := AS76b.normalizer_centralizer_eq h.standard
   have hTeq : T = T₁ ⊔ T₀ := by
     have := hS.inf_sup_eq
@@ -392,12 +377,12 @@ theorem false_of_isSylowOf_top_of_sz
   have hT₀W' : T₀ ≤ centralizer (W' : Set G) := fun t ht =>
     mem_centralizer_iff.mpr fun x hx => mem_centralizer_iff.mp ht.2 x (hW'L hx)
   set A := W' ⊔ T₀ with hAdef
-  have hAel : IsElemAbelian 2 A := isElemAbelian_sup hW'el hT₀el hT₀W'
+  have hAel : IsElemAbelian 2 A := LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup hW'el hT₀el hT₀W'
   have hAT : A ≤ T := sup_le (hW'T₁.trans inf_le_left) inf_le_left
   have hA1 : A ≠ ⊥ := fun hb => hS.T₀_ne_bot (le_bot_iff.mp (hb ▸ le_sup_right))
   have : Finite (Sz a) := Finite.of_equiv _ e.toEquiv
   have hB : fusionBenderBorel (rankTwoQuot L) (2 ^ (2 * a + 1)) 2 :=
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4 a
+    (CFSG.Open.bender_suzuki_borel_full a
       ha).map_mulEquiv e.symm
   have hq : 2 ≤ 2 ^ (2 * a + 1) :=
     le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) (show 1 ≤ 2 * a + 1 by omega))
@@ -407,7 +392,7 @@ theorem false_of_isSylowOf_top_of_sz
   have hinvA : ∀ x ∈ T, x ^ 2 = 1 → x ∈ A := by
     intro x hx hx2
     obtain ⟨y, hy, t, ht, rfl⟩ :=
-      CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hT₁N (hTeq ▸ hx)
+      gmh_exists_mul_of_mem_sup hT₁N (hTeq ▸ hx)
     have hyt : y * t = t * y := mem_centralizer_iff.mp (hT₀C ht) y hy
     have hy2 : y ^ 2 = 1 := by
       have ht2 : t ^ 2 = 1 := hT₀el.2 t ht
@@ -428,7 +413,7 @@ theorem false_of_isSylowOf_top_of_sz
       have h1 := Asc76X.mem_centralizer_of_fusionBenderBorel hB hq Pb hpPb
         (by rw [← map_pow, hp2, map_one])
       rwa [hPbc] at h1
-    exact A.mul_mem (mem_sup_left ⟨p, hpW, rfl⟩) (mem_sup_right ht)
+    exact A.mul_mem (Subgroup.mem_sup_left ⟨p, hpW, rfl⟩) (Subgroup.mem_sup_right ht)
   have hcl : ∀ a ∈ A, ∀ g : G, g⁻¹ * a * g ∈ (S : Subgroup G) → g⁻¹ * a * g ∈ A := by
     intro b hb g hg
     rw [hSc] at hg
@@ -449,7 +434,7 @@ theorem false_of_sz_even_center
   set T₀ := T ⊓ K with hT₀def
   have hLp : commutator L = ⊤ := h.standard.1.1
   have hT₀el := hS.isElemAbelian_T₀ hF
-  have htight := AS76b.tightlyEmbedded_centralizer h.standard
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer h.standard
   have hNK := AS76b.normalizer_centralizer_eq h.standard
   have hTLK : T ≤ L ⊔ K := by
     intro t ht
@@ -473,7 +458,7 @@ theorem false_of_sz_even_center
     apply le_antisymm
     · rintro z ⟨hzT, hzC⟩
       obtain ⟨x, hx, t, ht, rfl⟩ :=
-        CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hT₁N (hTeq ▸ hzT)
+        gmh_exists_mul_of_mem_sup hT₁N (hTeq ▸ hzT)
       have hxL : x ∈ L := hx.2
       have hxC : (⟨x, hxL⟩ : L) ∈ centralizer ((P : Subgroup L) : Set L) := by
         rw [mem_centralizer_iff]
@@ -505,9 +490,9 @@ theorem false_of_sz_even_center
     intro g hg
     have hg₀ : g ∈ normalizer (T₀ : Set G) := by
       rw [← hZT]
-      exact mem_normalizer_inf hg (mem_normalizer_centralizer hg)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hg (mem_normalizer_centralizer_of_mem_normalizer hg)
     rw [← hNK]
-    exact AS76b.Lemma37.normalizer_le_of_le_of_even htight inf_le_right hT₀even hg₀
+    exact StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even htight inf_le_right hT₀even hg₀
   have hTG : IsSylowOf 2 T ⊤ :=
     AS76b.Lemma37.isSylowOf_of_isSylowOf_inf_normalizer (by
       rw [top_inf_eq]

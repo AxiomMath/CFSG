@@ -4,18 +4,13 @@ public import CFSG.SignalizerFunctorTheorem.Quadratic.Defs
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.NatSum
 
 open CFSG.SignalizerFunctorTheorem.Quadratic
-
-private theorem zmod_two_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  have hlt : a.val < 2 := ZMod.val_lt a
-  rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with h | h
-  · left; exact (ZMod.val_eq_zero a).mp (by omega)
-  · right; exact (ZMod.val_eq_one (by norm_num) a).mp h
 
 private theorem addMonoidHom_eq_zero_of_equivariant {X W M : Type*} [Group X]
     [AddCommGroup W] [Module (ZMod 2) W] [AddCommGroup M] (ρ : X →* LGL 2 W)
@@ -41,7 +36,7 @@ private theorem addMonoidHom_eq_zero_of_equivariant {X W M : Type*} [Group X]
         intro c w hw
         have hw' : Λ w = 0 := hw
         change Λ (c • w) = 0
-        rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul, map_zero]
         · rw [one_smul]; exact hw' }
   have hzK : z₁ ∈ K := hz
@@ -117,7 +112,7 @@ theorem false_of_two_projections {X : Type} [Group X] (hX : CFSG.Quasithin.IsPSL
   have hli : LinearIndependent (ZMod 2) ![z₁, y] := by
     rw [LinearIndependent.pair_iff' hz₁0]
     intro a
-    rcases zmod_two_eq_zero_or_eq_one a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · simpa using hy0.symm
     · simpa using hyne.symm
   have hspan : Submodule.span (ZMod 2) ({z₁, ρ (x : X) z₁} : Set W) = Z := by

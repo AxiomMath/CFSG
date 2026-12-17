@@ -38,7 +38,7 @@ theorem exists_commuting_longRoot_su5 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
       L₁ ≤ Subgroup.centralizer ({z} : Set (Su K p f 5)) ∧
       L₂ ≤ Subgroup.centralizer ({z} : Set (Su K p f 5)) ∧
       ∀ x ∈ L₁, ∀ y ∈ L₂, x * y = y * x := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨a, ha, g, hg⟩ := ModelFacts.exists_su_conj_negBlock hK h2 (by norm_num) hz
   rw [ModelFacts.negBlockK_zero_eq_diagonal] at hg
   set D : Matrix (Fin 5) (Fin 5) K :=
@@ -84,7 +84,7 @@ theorem exists_commuting_longRoot_su5 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p �
       Subtype.ext (by
         rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_suToSL,
           suMat_blockEmb]
-        exact (diagonal_mul_blockMat_comm_of_eq (sign_eq_of_block ha24 hj') _).symm)
+        exact (GH74.Generic.BProg.B2.GenLocDiagU.blockMat_commute_diag (sign_eq_of_block ha24 hj') _).symm)
     rw [Subgroup.mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     apply suToSL_injective

@@ -2,21 +2,14 @@ module
 
 public import Certificates.Data.Kernel.SortTree
 public import CFSG.Certificates.Kernel.MonsterB.NatBfsSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
 namespace CFSG.KC.SortTree
 
 open CFSG.KLie.CT CFSG.KC.Bfs CFSG.Monster.B.TwoA.Census
-
-theorem andB_true_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-theorem ble_iff {a b : ℕ} : Nat.ble a b = true ↔ a ≤ b := by rw [Nat.ble_eq]
 
 theorem allN_iff (n : ℕ) (f : ℕ → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
@@ -36,14 +29,12 @@ theorem cntF_eq (n B i0 : ℕ) : cntF n B i0 = min B (n - i0) := by
   unfold cntF
   cases h : Nat.blt (n - i0) B
   · dsimp only
-    have : ¬ n - i0 < B := fun h' => by rw [← blt_iff] at h'; simp_all
+    have : ¬ n - i0 < B := fun h' => by rw [← blt_eq_true] at h'; simp_all
     change B = _
     omega
-  · have : n - i0 < B := blt_iff.1 h
+  · have : n - i0 < B := blt_eq_true.1 h
     change n - i0 = _
     omega
-
-theorem strictK_eq (y : ℕ) (k : ℕ → Bool) : strictK y k = k y := by cases y <;> rfl
 
 variable {act : ℕ → ℕ → ℕ} {ng : ℕ} {valid : ℕ → Bool} {root : ℕ} {rec : ℕ → ℕ}
   {n wv wl wp : ℕ}
@@ -56,20 +47,20 @@ theorem recOK_spec {r : ℕ} (h : recOK act ng valid root rec n wv wl wp r = tru
   simp only [recOK] at h
   rw [andB_true_iff] at h
   refine ⟨h.1, fun h0 => ?_, fun h0 => ?_⟩
-  · have hb : Nat.beq (levF wv wl r) 0 = true := beq_iff.2 h0
+  · have hb : Nat.beq (levF wv wl r) 0 = true := beq_eq_true.2 h0
     have h2 := h.2
     rw [hb] at h2
-    exact beq_iff.1 h2
+    exact beq_eq_true.1 h2
   · have hb : Nat.beq (levF wv wl r) 0 = false := by
       cases e : Nat.beq (levF wv wl r) 0
       · rfl
-      · exact absurd (beq_iff.1 e) h0
+      · exact absurd (beq_eq_true.1 e) h0
     have h2 := h.2
     rw [hb] at h2
     change strictK _ _ = true at h2
-    rw [strictK_eq] at h2
+    rw [FixBoundK.TrivSound.strictK_eq] at h2
     change andB _ (andB _ (andB _ _)) = true at h2
-    rw [andB_true_iff, andB_true_iff, andB_true_iff, blt_iff, blt_iff, blt_iff, beq_iff] at h2
+    rw [andB_true_iff, andB_true_iff, andB_true_iff, blt_eq_true, blt_eq_true, blt_eq_true, beq_eq_true] at h2
     exact h2
 
 theorem runOK_succ (i0 c x : ℕ) : runOK act ng valid root rec n wv wl wp i0 (c + 1) x =
@@ -83,7 +74,7 @@ theorem runOK_spec (i0 : ℕ) : ∀ (c x : ℕ), runOK act ng valid root rec n w
     (c ≠ 0 → valF wv (rec (i0 + (c - 1))) < x)
   | 0, _, _ => ⟨fun _ h => absurd h (Nat.not_lt_zero _), fun _ h => by omega, fun h => absurd rfl h⟩
   | c + 1, x, h => by
-    rw [runOK_succ, andB_true_iff, andB_true_iff, blt_iff] at h
+    rw [runOK_succ, andB_true_iff, andB_true_iff, blt_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨ih1, ih2, ih3⟩ := runOK_spec i0 c _ h3
     refine ⟨fun j hj => ?_, fun j hj => ?_, fun _ => by simpa using h1⟩
@@ -112,7 +103,7 @@ theorem chunk_spec {B c : ℕ} (h : chunkOK act ng valid root rec n wv wl wp B c
   rw [cntF_eq] at h'
   obtain ⟨h1, h2, h3⟩ := runOK_spec _ _ _ h'
   refine ⟨h1, h2, fun hm hn => ?_⟩
-  have e : Nat.blt (c * B + min B (n - c * B)) n = true := blt_iff.2 hn
+  have e : Nat.blt (c * B + min B (n - c * B)) n = true := blt_eq_true.2 hn
   have := h3 hm
   rw [e] at this
   exact this
@@ -132,7 +123,7 @@ theorem split_idx {n B C i : ℕ} (hcov : n ≤ Nat.mul C B) (hi : i < n) :
 theorem tree_spec {B C : ℕ} (h : treeOK act ng valid root rec n wv wl wp B C = true) :
     (∀ i < n, recOK act ng valid root rec n wv wl wp (rec i) = true) ∧
     (∀ i, i + 1 < n → valF wv (rec i) < valF wv (rec (i + 1))) := by
-  rw [treeOK, andB_true_iff, ble_iff, allN_iff] at h
+  rw [treeOK, andB_true_iff, ble_gl, allN_iff] at h
   obtain ⟨hcov, hc⟩ := h
   constructor
   · intro i hi
@@ -196,7 +187,7 @@ theorem tree_sound {B C : ℕ} (h : treeOK act ng valid root rec n wv wl wp B C 
 
 theorem close_sound {E : ℕ → ℕ → ℕ} {B C : ℕ} (h : closeOK act ng rec E n wv B C = true) :
     ∀ i < n, ∀ k < ng, E i k < n ∧ act k (valF wv (rec i)) = valF wv (rec (E i k)) := by
-  rw [closeOK, andB_true_iff, ble_iff, allN_iff] at h
+  rw [closeOK, andB_true_iff, ble_gl, allN_iff] at h
   obtain ⟨hcov, hc⟩ := h
   intro i hi k hk
   obtain ⟨hcC, e, hm⟩ := split_idx hcov hi
@@ -210,7 +201,7 @@ theorem close_sound {E : ℕ → ℕ → ℕ} {B C : ℕ} (h : closeOK act ng re
     h1 j (by omega)
   rw [allN_iff] at h2
   have h3 := h2 k hk
-  rw [andB_true_iff, blt_iff, beq_iff] at h3
+  rw [andB_true_iff, blt_eq_true, beq_eq_true] at h3
   exact h3
 
 theorem memK_sound {m : ℕ} (h : memK rec n wv m = true) : ∃ i < n, valF wv (rec i) = m := by
@@ -223,7 +214,7 @@ theorem memK_sound {m : ℕ} (h : memK rec n wv m = true) : ∃ i < n, valF wv (
     · rw [e] at h
       obtain ⟨i, hi, hv⟩ := ih h
       exact ⟨i, by omega, hv⟩
-    · exact ⟨n, by omega, beq_iff.1 e⟩
+    · exact ⟨n, by omega, beq_eq_true.1 e⟩
 
 theorem orbit_sound {E : ℕ → ℕ → ℕ} {B C B' C' : ℕ} (hn : 0 < n)
     (hT : treeOK act ng valid root rec n wv wl wp B C = true)
@@ -274,3 +265,16 @@ theorem natBfs_tree {E : ℕ → ℕ → ℕ} {B C B' C' fuel : ℕ} (hn : 0 < n
 end CFSG.KC.SortTree
 
 end
+
+namespace CertificateChecks.Coset3023
+open CFSG.KLie.CT
+
+end CertificateChecks.Coset3023
+
+namespace CertificateChecks.Batch3056
+open CFSG.KLie.CT
+set_option maxRecDepth 100000
+
+public theorem orN_succ (m : ℕ) (f : ℕ → ℕ) : orN (m + 1) f = Nat.lor (f m) (orN m f) := rfl
+
+end CertificateChecks.Batch3056

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292NBasics
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreMonEmb
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -23,34 +25,6 @@ theorem isDiag_of_mul_diagonal_comm {d : Fin 3 → K} (hd : ∀ i j, i ≠ j →
   rw [mul_diagonal, diagonal_mul] at e
   have h' : (d i - d j) * M i j = 0 := by linear_combination (-1 : K) * e
   exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr (hd i j hij))
-
-theorem tau_entries_ne {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (i j : Fin 3) (hij : i ≠ j) :
-    (![τ, τ ^ 2, 1] : Fin 3 → K) i ≠ ![τ, τ ^ 2, 1] j := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  have hτ2 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 3 / τ ^ 2 := by field_simp
-      _ = 1 := by rw [hτ, h, div_one]
-  have hττ2 : τ ≠ τ ^ 2 := by
-    intro h
-    apply hτ1
-    have : τ * τ = τ * 1 := by rw [← sq, ← h, mul_one]
-    exact mul_left_cancel₀ hτ0 this
-  fin_cases i <;> fin_cases j <;>
-    first
-      | exact absurd rfl hij
-      | simp [hτ1, hτ2, hττ2, Ne.symm hτ1, Ne.symm hτ2, Ne.symm hττ2]
-
-theorem conj_inv_pow (g x : GL (Fin 3) K) (n : ℕ) : (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
-  have h := (MulAut.conj g⁻¹).toMonoidHom.map_pow x n
-  simpa [MulAut.conj_apply] using h.symm
-
-theorem det_conj_inv (g x : GL (Fin 3) K) :
-    GeneralLinearGroup.det (g⁻¹ * x * g) = GeneralLinearGroup.det x := by
-  rw [map_mul, map_mul, map_inv, mul_comm (GeneralLinearGroup.det g)⁻¹, inv_mul_cancel_right]
 
 theorem det_eq_one_of_mem_slPi (hK : PiField π p f K) {x : GL (Fin 3) K}
     (hx : x ∈ slPi π 3 (p ^ f) K) : GeneralLinearGroup.det x = 1 := by
@@ -102,7 +76,7 @@ theorem exists_glPi_eq_conjTorus (hK : PiField π p f K) (hq : ModThree π (p ^ 
         · rw [h, hτ]
         · rw [h, ← pow_mul, mul_comm, pow_mul, hτ, one_pow]
       have hy3 : y ^ 3 = 1 := by
-        have h1 : g⁻¹ * y ^ 3 * g = 1 := by rw [← conj_inv_pow, hD, diagE_pow_three hε3]
+        have h1 : g⁻¹ * y ^ 3 * g = 1 := by rw [← t148_conj_pow, hD, diagE_pow_three hε3]
         calc y ^ 3 = g * (g⁻¹ * y ^ 3 * g) * g⁻¹ := by group
           _ = 1 := by rw [h1]; group
       have hz3 : z ^ 3 = 1 := by
@@ -119,7 +93,7 @@ theorem exists_glPi_eq_conjTorus (hK : PiField π p f K) (hq : ModThree π (p ^ 
         rw [hyz, map_mul, det_eq_one_of_mem_slPi hK (hEs heE), one_mul, ← hξ,
           GeneralLinearGroup.det_scalar, Fintype.card_fin, hξ3]
       have hdetε : ε = 1 := by
-        rw [← det_diagE ε, ← hD, det_conj_inv, hdety]
+        rw [← det_diagE ε, ← hD, det_inv_conj, hdety]
       rcases hε with h | h
       · exact hτ1 (by rw [← h, hdetε, Units.val_one])
       · have hτ0 : τ ≠ 0 := by
@@ -145,9 +119,9 @@ theorem exists_glPi_eq_conjTorus (hK : PiField π p f K) (hq : ModThree π (p ^ 
         _ = g⁻¹ * y * g * (g⁻¹ * x * g) := by group
     refine mem_torus3_of_isDiag (by norm_num)
       (isDiag_of_mul_diagonal_comm (tau_entries_ne hτ hτ1) hM) ?_ ?_
-    · rw [← GeneralLinearGroup.val_det_apply, det_conj_inv, det_eq_one_of_mem_slPi hK (hEs hx),
+    · rw [← GeneralLinearGroup.val_det_apply, det_inv_conj, det_eq_one_of_mem_slPi hK (hEs hx),
         Units.val_one]
-    · rw [conj_inv_pow, hEa.2 x hx, mul_one, inv_mul_cancel]
+    · rw [t148_conj_pow, hEa.2 x hx, mul_one, inv_mul_cancel]
   have hle : E ≤ conjTorus 3 g := fun x hx => mem_conjTorus.2 (hEdiag x hx)
   refine ⟨g, hg, Subgroup.eq_of_le_of_card_ge hle ?_⟩
   rw [card_conjTorus, card_torus3_three hK hq, hE9]

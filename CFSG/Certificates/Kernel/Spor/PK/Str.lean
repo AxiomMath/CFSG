@@ -4,6 +4,7 @@ public import Init
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
 import all Init.Data.String.Legacy
+import all Init.Data.String.Slice.Numeric
 
 public section
 
@@ -444,3 +445,11 @@ theorem toInt!_strL_neg {l : List Nat} (hl : IsDigits l) :
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KS.PK.T46Pk
+
+public theorem decVal_snoc (ds : List Nat) (c : Nat) :
+    decVal (ds ++ [c]) = 10 * decVal ds + (c - 48) := by
+  simp [decVal, List.foldl_append]
+
+end CFSG.KS.PK.T46Pk

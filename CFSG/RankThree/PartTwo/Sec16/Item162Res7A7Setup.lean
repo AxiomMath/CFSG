@@ -8,6 +8,7 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -59,14 +60,14 @@ theorem inf_centralizer_pCoreOf_le (h153 : Item153Main A (lB A)) {K : Subgroup G
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hy' : (y : G) ∈ CFSG.Open.pCoreOf 2 K := by
-      rw [← Step163Alt.mem_pCore_two_iff y, ← hF]
+      rw [← Quasithin.szN4_mem_pCore_iff y, ← hF]
       exact hy
     have hcomm := Subgroup.mem_centralizer_iff.mp hxC (y : G) hy'
     exact Subtype.ext hcomm
   have hxG : (⟨x, hxK⟩ : ↥K) ∈ CFSG.generalizedFitting ↥K :=
     CFSG.centralizer_generalizedFitting_le ↥K hxc
   rw [hF] at hxG
-  exact (Step163Alt.mem_pCore_two_iff ⟨x, hxK⟩).mp hxG
+  exact (Quasithin.szN4_mem_pCore_iff ⟨x, hxK⟩).mp hxG
 
 private noncomputable def pCoreQuotMulAut {H : Type*} [Group H] [Finite H] :
     MulAut H →* MulAut (H ⧸ CFSG.pCore 2 H) where
@@ -111,7 +112,7 @@ theorem card_inf_eq_nine_of_a7 (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Na
           QuotientGroup.eq_iff_div_mem]
         have hmemK : a * (x : G) * a⁻¹ ∈ K :=
           (Subgroup.mem_normalizer_iff.mp (hAK a.2) (x : G)).mp x.2
-        refine (Step163Alt.mem_pCore_two_iff
+        refine (Quasithin.szN4_mem_pCore_iff
           ((⟨a * (x : G) * a⁻¹, hmemK⟩ : ↥K) / x)).mpr ?_
         simpa [div_eq_mul_inv] using ha.2 (x : G) x.2
     · intro ha
@@ -134,7 +135,7 @@ theorem card_inf_eq_nine_of_a7 (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Na
           CFSG.pCore 2 ↥K := by
         rw [← QuotientGroup.eq_iff_div_mem]
         exact h1
-      have h3 := (Step163Alt.mem_pCore_two_iff
+      have h3 := (Quasithin.szN4_mem_pCore_iff
         ((⟨a * x * a⁻¹, hmemK⟩ : ↥K) / (⟨x, hx⟩ : ↥K))).mp h2
       simpa [div_eq_mul_inv] using h3
   have hkA : k ∈ A := by
@@ -243,7 +244,7 @@ theorem card_inf_eq_nine_of_a7 (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Na
         CFSG.pCore 2 ↥K := by
       rw [← QuotientGroup.eq_iff_div_mem]
       exact hquot
-    have h3 := (Step163Alt.mem_pCore_two_iff
+    have h3 := (Quasithin.szN4_mem_pCore_iff
       ((⟨a * (xK : G) * a⁻¹, hmemK⟩ : ↥K) / xK)).mp h2
     simpa [div_eq_mul_inv] using h3
   let hD : ↥Dtil →* MulAut (↥K ⧸ CFSG.pCore 2 ↥K) :=
@@ -261,7 +262,7 @@ theorem card_inf_eq_nine_of_a7 (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Na
       rw [h1, map_one]
     have h3 : x ∈ CFSG.pCore 2 ↥K :=
       (QuotientGroup.eq_one_iff x).mp h2
-    exact (Step163Alt.mem_pCore_two_iff x).mp h3
+    exact (Quasithin.szN4_mem_pCore_iff x).mp h3
   have hkerD : IsPGroup 2 hD.ker :=
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) K).comap_of_injective
       Dtil.subtype Dtil.subtype_injective).to_le hkerDle
@@ -315,7 +316,7 @@ theorem card_inf_eq_nine_of_a7 (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Na
         ↥K ⧸ CFSG.pCore 2 ↥K)) =
         ((⟨d, hDtilK d.2⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K)
       rw [QuotientGroup.eq_iff_div_mem]
-      refine (Step163Alt.mem_pCore_two_iff _).mpr ?_
+      refine (Quasithin.szN4_mem_pCore_iff _).mpr ?_
       simpa [div_eq_mul_inv] using hAtriv (a : G) a.2 (d : G) d.2
     have hconjD : (a : G) * (d : G) * (a : G)⁻¹ ∈ Dtil :=
       (Subgroup.mem_normalizer_iff.mp (hAD a.2) (d : G)).mp d.2
@@ -370,18 +371,18 @@ theorem card_inf_eq_nine_of_a7 (hA : CFSG.Assembly.IsElemAbelian 3 A) (hA27 : Na
             ((⟨k, hkK⟩ : ↥K) : ↥K ⧸ CFSG.pCore 2 ↥K)
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
           QuotientGroup.eq_iff_div_mem]
-        refine (Step163Alt.mem_pCore_two_iff _).mpr ?_
+        refine (Quasithin.szN4_mem_pCore_iff _).mpr ?_
         simpa [div_eq_mul_inv, mul_assoc] using hksec.2 (y : G) y.2
     rw [hZcenter, Subgroup.mem_bot] at hcent
     have hkθ : k ∈ CFSG.Open.pCoreOf 2 K := by
       have hmem : (⟨k, hkK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
         (QuotientGroup.eq_one_iff (⟨k, hkK⟩ : ↥K)).mp hcent
-      exact (Step163Alt.mem_pCore_two_iff (⟨k, hkK⟩ : ↥K)).mp hmem
+      exact (Quasithin.szN4_mem_pCore_iff (⟨k, hkK⟩ : ↥K)).mp hmem
     obtain ⟨m, hm⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) K)
       ⟨k, hkθ⟩
     have hm' : k ^ 2 ^ m = 1 := by
       simpa using congrArg Subtype.val hm
-    exact hk1 (Step163Alt.eq_one_of_two_three (m := m) (n := 1) hm'
+    exact hk1 (Quasithin.He9.WrH.eq_one_of_pow_two_three (m := m) (k := 1) hm'
       (by simpa using hk3))
   have hknotAK : k ∉ (A ⊓ K : Subgroup G) := fun h => hknotK h.2
   have hdisj' : Subgroup.zpowers k ⊓ (A ⊓ K : Subgroup G) = ⊥ := by

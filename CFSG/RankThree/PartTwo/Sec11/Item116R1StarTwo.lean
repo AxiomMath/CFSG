@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S9.QD32.PrimeSupport
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1StarGrp
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1StarCore
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1Five
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG CFSG.RankThree.GroupTheory CFSG.RankThree.PartOne CFSG.RankThree.PartO
 open scoped commutatorElement IsMulCommutative
 
 namespace CFSG.RankThree.PartTwo.Sec11
-
-theorem h11_two_zpowers {H : Type*} [Group H] {x : H} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  CFSG.RankThree.PartOne.Torsion37.isPGroup_zpowers_two (n := 1) (by simpa [pow_two] using hx)
 
 theorem h11_eq_neg_one_of_bot {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (T : Module.End R M) (hT : T * T = 1) (hE : Module.End.eigenspace T 1 = ⊥) : T = -1 := by
@@ -74,7 +71,7 @@ theorem h11_frattini_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
   have hρ2 : conjAction D R hRD g * conjAction D R hRD g = 1 := by
     rw [← map_mul, hgg, map_one]
   have hρ1 : conjAction D R hRD g = 1 :=
-    frattiniRep_eq_one hD (by omega) (conjAction D R hRD) g (h11_two_zpowers hρ2) hT
+    frattiniRep_eq_one hD (by omega) (conjAction D R hRD) g (isPGroup_two_zpowers_of_mul_self hρ2) hT
   have hcen : D ≤ Subgroup.centralizer ({(g : G)} : Set G) := by
     intro d hd
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -83,7 +80,7 @@ theorem h11_frattini_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
     calc d * (g : G) = ((g : G) * d * (g : G)⁻¹) * (g : G) := by rw [h]
       _ = (g : G) * d := by group
   have hDC : D ⊓ Subgroup.centralizer ({(g : G)} : Set G) = D := inf_eq_left.mpr hcen
-  have hb := hloc p Fact.out hp3 D hD (g : G) hgG1 (h11_two_zpowers hgG)
+  have hb := hloc p Fact.out hp3 D hD (g : G) hgG1 (isPGroup_two_zpowers_of_mul_self hgG)
   rw [hDC] at hb
   omega
 
@@ -127,7 +124,7 @@ theorem five_e3iii {G : Type} [Group G] [Finite G] (hloc : FiveLocalRankHyp G) {
   have hQD : IsExtraspecialPGroup 2 QD32 :=
     (CFSG.RankThree.GroupTheory.SteinbergBY.quaternion_dihedral_extraspecial_involution_generation).2.1
   have hext : IsExtraspecialPGroup 2 ↥(fiveStarR S w) :=
-    CFSG.RankThree.PartOne.Lifting36.isExtraspecialPGroup_of_mulEquiv eR.symm hQD
+    FixedRank36.isExtraspecialPGroup_of_equiv eR.symm hQD
   have hcard : Nat.card ↥(fiveStarR S w) = 32 := by
     rw [Nat.card_congr eR.toEquiv, CFSG.RankThree.GroupTheory.card_QD32]
   obtain ⟨z, hzZ, hz1, hzz⟩ := CFSG.RankThree.PartOne.FixedRank36.exists_center_generator hext
@@ -338,7 +335,7 @@ theorem star_eq_of_normalizes {G : Type} [Group G] [Finite G] (hloc : FiveLocalR
   have hQD : IsExtraspecialPGroup 2 QD32 :=
     CFSG.RankThree.GroupTheory.SteinbergBY.quaternion_dihedral_extraspecial_involution_generation.2.1
   have hS : IsExtraspecialPGroup 2 ↥(fiveStarR S w) :=
-    CFSG.RankThree.PartOne.Lifting36.isExtraspecialPGroup_of_mulEquiv eR.symm hQD
+    FixedRank36.isExtraspecialPGroup_of_equiv eR.symm hQD
   have hRcard : Nat.card ↥(fiveStarR S w) = 32 := (Nat.card_congr eR.toEquiv).trans card_QD32
   have hR'card : Nat.card ↥(fiveStarR S w') = 32 := (Nat.card_congr eR'.toEquiv).trans card_QD32
   have hwR : w ∈ normalizer ((fiveStarR S w : Subgroup G) : Set G) := mem_normalizer_fiveStarR_self S w
@@ -699,8 +696,6 @@ theorem fiveCaseCore_of_star : FiveCaseCore := by
     rw [e]
     exact h
   exact hx₂θ (five_nc_lemma (K := K₂) hθH hHθ hθs hK₂H hK₂S hK₂perf hs₂ hnt₂ hx₂K hmH hmK hy hzS)
-
-theorem fiveCaseCore : FiveCaseCore := fiveCaseCore_of_star
 
 end CFSG.RankThree.PartTwo.Sec11
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaIntersection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -40,23 +42,12 @@ theorem normalizer_le_normalizer_thetaCoreOf {G : Type u} [Group G] [Finite G]
   refine ⟨automorphism preimage, hmem, ?_⟩
   exact Subgroup.normalizerMonoidHom_apply_apply_coe subgroup ⟨element, hnormalizer⟩ preimage
 
-theorem commutative_plane_le_element_centralizer {G : Type u} [Group G]
-    (plane : Subgroup G) (hcomm : IsMulCommutative plane) (element : G) (hmem : element ∈ plane) :
-    plane ≤ Subgroup.centralizer ({element} : Set G) := by
-  intro other hother
-  apply Subgroup.mem_centralizer_iff.mpr
-  intro member hmember
-  have heq : member = element := Set.mem_singleton_iff.mp hmember
-  subst member
-  exact congrArg (fun value : plane => (value : G))
-    (isMulCommutative_iff.mp hcomm ⟨element, hmem⟩ ⟨other, hother⟩)
-
 theorem commutative_plane_normalizes_element_theta {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (plane : Subgroup G) (hcomm : IsMulCommutative plane)
     (element : G) (hmem : element ∈ plane) :
     plane ≤ Subgroup.normalizer
       (thetaCoreOf prime (Subgroup.centralizer ({element} : Set G)) : Set G) := by
-  exact ((commutative_plane_le_element_centralizer plane hcomm element hmem).trans
+  exact ((abelian_actor_le_element_centralizer plane hcomm element hmem).trans
     Subgroup.le_normalizer).trans (normalizer_le_normalizer_thetaCoreOf prime hprime _)
 
 theorem normalizes_iInf {G : Type u} [Group G] {index : Sort*}
@@ -69,23 +60,6 @@ theorem normalizes_iInf {G : Type u} [Group G] {index : Sort*}
   intro member
   exact Subgroup.le_normalizer_iff.mp (hnormalizes member) conjugator hconjugator
     element (helement member)
-
-theorem normalizes_iSup {G : Type u} [Group G] {index : Sort*}
-    (acting : Subgroup G) (family : index → Subgroup G)
-    (hnormalizes : ∀ member, acting ≤ Subgroup.normalizer (family member : Set G)) :
-    acting ≤ Subgroup.normalizer ((⨆ member, family member : Subgroup G) : Set G) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro conjugator hconjugator other hother
-  refine Subgroup.iSup_induction family hother
-    (C := fun value => conjugator * value * conjugator⁻¹ ∈ ⨆ member, family member) ?_ ?_ ?_
-  · intro member value hvalue
-    exact Subgroup.mem_iSup_of_mem member
-      (Subgroup.le_normalizer_iff.mp (hnormalizes member) conjugator hconjugator value hvalue)
-  · simp
-  · intro first second hfirst hsecond
-    change (MulAut.conj conjugator) (first * second) ∈ _
-    rw [map_mul]
-    exact (⨆ member, family member).mul_mem hfirst hsecond
 
 theorem thetaPlaneIntersection_normalized {G : Type u} [Group G] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (plane : Subgroup G) (hcomm : IsMulCommutative plane) :

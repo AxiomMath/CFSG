@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -125,25 +126,6 @@ theorem inf_normalizer_le_normalizer_inf (A Q : Subgroup G) :
     refine ⟨hyA, ?_⟩
     have := Q.mul_mem (Q.mul_mem (Q.inv_mem hnQ) hyQ) hnQ
     simpa [mul_assoc] using this
-
-theorem commutatorElement_mul_left_central {a b z z' : G} (hza : Commute z a) (hzb : Commute z b)
-    (hz'a : Commute z' a) (hz'b : Commute z' b) (hzz' : Commute z z') :
-    ⁅z * a, z' * b⁆ = ⁅a, b⁆ := by
-  have hA : Commute (z * z') a := hza.mul_left hz'a
-  have hB : Commute (z * z') b := hzb.mul_left hz'b
-  have hc : Commute (z * z') ⁅a, b⁆ := by
-    rw [commutatorElement_def]
-    exact ((hA.mul_right hB).mul_right hA.inv_right).mul_right hB.inv_right
-  have h1 : a * z' = z' * a := hz'a.eq.symm
-  have h2 : z⁻¹ * b⁻¹ = b⁻¹ * z⁻¹ := hzb.inv_inv.eq
-  have e : ⁅z * a, z' * b⁆ = z * z' * ⁅a, b⁆ * (z * z')⁻¹ := by
-    simp only [commutatorElement_def, mul_inv_rev]
-    calc z * a * (z' * b) * (a⁻¹ * z⁻¹) * (b⁻¹ * z'⁻¹)
-        = z * (a * z') * b * a⁻¹ * (z⁻¹ * b⁻¹) * z'⁻¹ := by group
-      _ = z * (z' * a) * b * a⁻¹ * (b⁻¹ * z⁻¹) * z'⁻¹ := by rw [h1, h2]
-      _ = z * z' * (a * b * a⁻¹ * b⁻¹) * (z⁻¹ * z'⁻¹) := by group
-      _ = z * z' * (a * b * a⁻¹ * b⁻¹) * (z'⁻¹ * z⁻¹) := by rw [hzz'.inv_inv.eq]
-  rw [e, hc.eq, mul_inv_cancel_right]
 
 end GSide
 
@@ -285,3 +267,45 @@ theorem not_yWitness_map {A Q T : Subgroup G} {X : Subgroup W}
 end Main
 
 end CFSG.ComponentClassification.RankTwoSporadic
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoHypIIY
+open Subgroup
+open CFSG.ComponentClassification.RankTwoSporadic
+open scoped commutatorElement
+variable {G : Type*} {W : Type*} [Group G] [Group W]
+
+public theorem nE_map_le {A Q T : Subgroup G} {X : Subgroup W} {ψ : normalizer (A : Set G) →* W}
+    (hψ : IsActionHom A X ψ) (hTQ : T ≤ Q) (hTN : T ≤ normalizer (A : Set G))
+    (hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c → c ∈ normalizer (Q : Set G)) :
+    nE X ((T.subgroupOf (normalizer (A : Set G))).map ψ) ≤
+      ((A ⊓ Q).subgroupOf (normalizer (A : Set G))).map ψ := by
+  have hΓ : gammaE X ((T.subgroupOf (normalizer (A : Set G))).map ψ) ≤
+      ((A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))).map ψ := by
+    refine iSup₂_le fun e he => iSup_le fun he1 => ?_
+    obtain ⟨t, ht, rfl⟩ := he
+    have ht1 : (t : G) ≠ 1 := fun h => he1 (by rw [show t = 1 from Subtype.ext h, map_one])
+    refine (centDer_le_map hψ t).trans (Subgroup.map_mono fun c hc => ?_)
+    refine ⟨hc.1, hQ (t : G) ht ht1 (c : G) hc.1 ?_⟩
+    exact (mem_centralizer_iff.mp hc.2 (t : G) rfl).symm
+  have hcomm : ⁅T.subgroupOf (normalizer (A : Set G)),
+      (A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))⁆ ≤
+      (A ⊓ Q).subgroupOf (normalizer (A : Set G)) := by
+    rw [commutator_le]
+    intro v hv c hc
+    have h := commutator_le_inf hTQ hTN
+    rw [commutator_le] at h
+    have hvc := h (v : G) hv (c : G) hc
+    change ((⁅v, c⁆ : normalizer (A : Set G)) : G) ∈ A ⊓ Q
+    simpa [commutatorElement_def] using hvc
+  calc nE X ((T.subgroupOf (normalizer (A : Set G))).map ψ)
+      ≤ ⁅(T.subgroupOf (normalizer (A : Set G))).map ψ,
+          ((A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))).map ψ⁆ :=
+        commutator_mono le_rfl hΓ
+    _ = (⁅T.subgroupOf (normalizer (A : Set G)),
+          (A ⊓ normalizer (Q : Set G)).subgroupOf (normalizer (A : Set G))⁆).map ψ :=
+        (Subgroup.map_commutator _ _ ψ).symm
+    _ ≤ _ := Subgroup.map_mono hcomm
+
+end CFSG.ComponentClassification.RankTwoHypIIY

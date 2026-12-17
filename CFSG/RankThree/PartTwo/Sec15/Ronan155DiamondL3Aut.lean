@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Ronan155DiamondL3Sub
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -274,7 +276,7 @@ theorem false_of_transpose_form [Finite K] [CharP K 2] {G : Subgroup (SpecialLin
     let W : Submodule K (Fin 3 → K) := LinearMap.ker (Matrix.toLin' D)
     have hmemW : ∀ v, v ∈ W ↔ D *ᵥ v = 0 := fun v => by
       change Matrix.toLin' D v = 0 ↔ _
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hWinv : ∀ g ∈ G, ∀ w ∈ W, (g : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W := by
       intro g hg w hw
       rw [hmemW] at hw ⊢
@@ -341,13 +343,6 @@ theorem conj_map_dual_eq_of_fix {H : Subgroup (projectiveSL 3 K)} {A : GL (Fin 3
   rw [coe_slConjugation] at hc
   exact hc
 
-theorem map_one_ringAut (M : Matrix (Fin 3) (Fin 3) K) : M.map (1 : K ≃+* K) = M := by
-  ext i j
-  rfl
-
-theorem det_ne_zero_of_GL (B : GL (Fin 3) K) : (B : Matrix (Fin 3) (Fin 3) K).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp (Units.isUnit B)).ne_zero
-
 theorem fieldAut_ne_one_of_fix [Finite K] [CharP K 2] {H : Subgroup (projectiveSL 3 K)}
     (hH : HasOrderFourMod H) (hperf : ⁅H, H⁆ = H) {A : GL (Fin 3) K} {σ : K ≃+* K} {ε : ℕ}
     (hε : ε ≤ 1) (hfix : ∀ h ∈ H, (conjAut 3 K A * fieldAut 3 K σ * dualAut 3 K ^ ε) h = h)
@@ -369,7 +364,7 @@ theorem fieldAut_ne_one_of_fix [Finite K] [CharP K 2] {H : Subgroup (projectiveS
     obtain ⟨c, hc⟩ := scalar_of_commute hH hperf hcomm
     have hc0 : c ≠ 0 := by
       rintro rfl
-      apply det_ne_zero_of_GL A
+      apply det_ne_zero_GL A
       rw [hc, map_zero, Matrix.det_zero]
     have hA : A = Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 c hc0) := by
       apply Units.ext
@@ -399,7 +394,7 @@ theorem fieldAut_ne_one_of_fix [Finite K] [CharP K 2] {H : Subgroup (projectiveS
                   ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
             simp only [Matrix.mul_assoc]
         _ = _ := by rw [Units.inv_mul, Matrix.mul_one, hT, Matrix.one_mul]
-    exact false_of_transpose_form (commH_irred hH hperf) (det_ne_zero_of_GL A⁻¹) hform
+    exact false_of_transpose_form (commH_irred hH hperf) (det_ne_zero_GL A⁻¹) hform
 
 theorem even_and_eq_pow_of_sq_eq_one [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 1 ≤ f)
     {A : GL (Fin 3) K} {σ : K ≃+* K} {ε : ℕ} (hε : ε ≤ 1) (hσ : σ ≠ 1)

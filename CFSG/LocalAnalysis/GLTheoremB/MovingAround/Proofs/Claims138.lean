@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma138
 public import CFSG.RankThree.PartOne.TCB.SchreierFinal
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Rank
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.OrbitBound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,37 +58,6 @@ section Rank
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
 
-omit [Finite X] in
-theorem card_sup_mul_card_inf {A N : Subgroup X} (hAN : A ≤ Subgroup.normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) = Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite X] in
-theorem elem_comm {E : Subgroup X} (hE : IsElemAbelian p E) {a b : X} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := by
-  have := hE.1.is_comm.comm (⟨a, ha⟩ : ↥E) ⟨b, hb⟩
-  exact congrArg (fun x : ↥E => (x : X)) this
-
-theorem card_eq_pow_pRank (hp : p.Prime) {E : Subgroup X} (hE : IsElemAbelian p E) :
-    Nat.card E = p ^ CFSG.Open.pRank p E := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (CFSG.Open.IsElemAbelian.isPGroup hE).exists_card_eq
-  have h1 : k ≤ CFSG.Open.pRank p E := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hE hk
-  have h2 : CFSG.Open.pRank p E ≤ k := CFSG.SectionRank.pRank_le hp.one_lt fun F hFE _ =>
-    hk ▸ Subgroup.card_le_of_le hFE
-  rw [hk, le_antisymm h1 h2]
-
 theorem pRank_le_one_of_card_lt (hp : p.Prime) {H : Subgroup X} (hH : Nat.card H < p ^ 2) :
     CFSG.Open.pRank p H ≤ 1 := by
   obtain ⟨E, hEH, -, hE⟩ := CFSG.SectionRank.exists_pRank hp.one_lt H
@@ -121,8 +93,8 @@ theorem card_split (hB : IsElemAbelian p B)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact elem_comm hB (Subgroup.mem_inf.1 hy).1 (Subgroup.mem_inf.1 hx).1
-  have h := card_sup_mul_card_inf hN
+    exact RankThreeUC.S15.tiPair_comm hB (Subgroup.mem_inf.1 hy).1 (Subgroup.mem_inf.1 hx).1
+  have h := nfCard_sup_mul_card_inf hN
   rw [hsplit, hint, Subgroup.card_bot, mul_one] at h
   exact h
 
@@ -132,9 +104,9 @@ theorem pRank_split (hp : p.Prime) (hB : IsElemAbelian p B)
     CFSG.Open.pRank p B = CFSG.Open.pRank p (B ⊓ J) +
       CFSG.Open.pRank p (B ⊓ Subgroup.centralizer (J : Set X)) := by
   have h := card_split hB hsplit hint
-  rw [card_eq_pow_pRank hp hB,
-    card_eq_pow_pRank hp (CFSG.Open.IsElemAbelian.mono hB inf_le_left),
-    card_eq_pow_pRank hp (CFSG.Open.IsElemAbelian.mono hB inf_le_left), ← pow_add] at h
+  rw [Claims1116.card_eq_pow_pRank' hp hB,
+    Claims1116.card_eq_pow_pRank' hp (CFSG.Open.IsElemAbelian.mono hB inf_le_left),
+    Claims1116.card_eq_pow_pRank' hp (CFSG.Open.IsElemAbelian.mono hB inf_le_left), ← pow_add] at h
   exact Nat.pow_right_injective hp.two_le h
 
 theorem card_le_of_split (hp : p.Prime) (hB : IsElemAbelian p B)
@@ -159,20 +131,20 @@ theorem card_le_of_split (hp : p.Prime) (hB : IsElemAbelian p B)
     obtain ⟨hxC, hxJ⟩ := Subgroup.mem_inf.1 hx
     exact Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hxC).1, hxJ⟩, hxC⟩
   have hCJcard : Nat.card ↥(C ⊔ J) = Nat.card C * Nat.card J := by
-    have h := card_sup_mul_card_inf hCJ
+    have h := nfCard_sup_mul_card_inf hCJ
     rwa [hCJbot, Subgroup.card_bot, mul_one] at h
   have hAN : A ≤ Subgroup.normalizer (J : Set X) :=
     (hAle.trans hBJ.le).trans (sup_le hCJ Subgroup.le_normalizer)
-  have hAJ := card_sup_mul_card_inf hAN
+  have hAJ := nfCard_sup_mul_card_inf hAN
   have hAJle : Nat.card ↥(A ⊔ J) ≤ Nat.card ↥(C ⊔ J) :=
     Subgroup.card_le_of_le (sup_le (hAle.trans hBJ.le) le_sup_right)
   have hAJrk : Nat.card ↥(A ⊓ J) ≤ p ^ CFSG.Open.pRank p J := by
     have hAJel : IsElemAbelian p (A ⊓ J) := CFSG.Open.IsElemAbelian.mono hA inf_le_left
-    rw [card_eq_pow_pRank hp hAJel]
+    rw [Claims1116.card_eq_pow_pRank' hp hAJel]
     exact Nat.pow_le_pow_right hp.pos (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right)
   have hBcard : Nat.card B = p ^ CFSG.Open.pRank p J * Nat.card C := by
     rw [card_split hB hsplit hint,
-      card_eq_pow_pRank hp (CFSG.Open.IsElemAbelian.mono hB inf_le_left), hrk]
+      Claims1116.card_eq_pow_pRank' hp (CFSG.Open.IsElemAbelian.mono hB inf_le_left), hrk]
   have hJpos : 0 < Nat.card J := Nat.card_pos
   have key : Nat.card A * Nat.card J ≤ (p ^ CFSG.Open.pRank p J * Nat.card C) * Nat.card J := by
     rw [← hAJ]
@@ -274,7 +246,7 @@ theorem card_orbit_le_of_rank (hp : p.Prime) (hp3 : 3 ≤ p) {R : Subgroup (Perm
   have hps : p ^ (s' + 1) = p * p ^ s' := by rw [pow_succ, mul_comm]
   rw [hps, Nat.sub_mul_div] at h1
   have hle : p ^ s' ≤ n / p := (Nat.le_div_iff_mul_le hp.pos).2 (by rw [mul_comm, ← hps]; exact hsn)
-  have h3 : s' + 2 ≤ 3 ^ s' := GL83.PiGen.three_pow_ge s' (by omega)
+  have h3 : s' + 2 ≤ 3 ^ s' := succ_add_two_le_three_pow s' (by omega)
   have h4 : 3 ^ s' ≤ p ^ s' := Nat.pow_le_pow_left hp3 s'
   omega
 
@@ -290,7 +262,7 @@ theorem card_le_pairStab {R : Subgroup (Perm (Fin n))}
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     exact hRcomm y (GL83.PiGen.stabIn_le R _ hy) x (GL83.PiGen.stabIn_le R _ hx)
-  have h3 := card_sup_mul_card_inf hN
+  have h3 := nfCard_sup_mul_card_inf hN
   have h4 : Nat.card ↥(GL83.PiGen.stabIn R ω ⊔ GL83.PiGen.stabIn R ω') ≤ Nat.card R :=
     Subgroup.card_le_of_le (sup_le (GL83.PiGen.stabIn_le R _) (GL83.PiGen.stabIn_le R _))
   have hRpos : 0 < Nat.card R := Nat.card_pos
@@ -366,9 +338,9 @@ theorem eq_gamma_of_isAltType {X : Type} [Group X] [Finite X] (hp : p.Prime) (hp
   have hRcard : Nat.card (((B ⊓ J).subgroupOf J).map φ) = p ^ CFSG.Open.pRank p (B ⊓ J) := by
     rw [Subgroup.card_map_of_injective hφ,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv,
-      card_eq_pow_pRank hp hBJel]
+      Claims1116.card_eq_pow_pRank' hp hBJel]
   have hRcomm : ∀ x ∈ ((B ⊓ J).subgroupOf J).map φ, ∀ y ∈ ((B ⊓ J).subgroupOf J).map φ,
-      x * y = y * x := fun x hx y hy => elem_comm hRel hx hy
+      x * y = y * x := fun x hx y hy => RankThreeUC.S15.tiPair_comm hRel hx hy
   have horb := card_orbit_le_of_rank hp hp3 hRel hRcard hnr
   obtain ⟨ω₀, hω₀⟩ : ∃ ω₀ : Fin n, ω₀ ∉ GL83.PiGen.fixSet (((B ⊓ J).subgroupOf J).map φ) := by
     by_contra h
@@ -434,13 +406,13 @@ theorem eq_gamma_of_isAltType {X : Type} [Group X] [Finite X] (hp : p.Prime) (hp
       intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      exact elem_comm hB (Subgroup.mem_inf.1 hy).1 (Subgroup.mem_inf.1 (hWB hx)).1
+      exact RankThreeUC.S15.tiPair_comm hB (Subgroup.mem_inf.1 hy).1 (Subgroup.mem_inf.1 (hWB hx)).1
     have hWCbot : W.map J.subtype ⊓ C = ⊥ := by
       refine le_bot_iff.1 ?_
       rw [← hint]
       exact inf_le_inf_right _ hWB
     have hUcard : Nat.card ↥(W.map J.subtype ⊔ C) = Nat.card V * Nat.card C := by
-      have h := card_sup_mul_card_inf hWC
+      have h := nfCard_sup_mul_card_inf hWC
       rwa [hWCbot, Subgroup.card_bot, mul_one, hWcard] at h
     have hUB : W.map J.subtype ⊔ C ≤ B := sup_le (hWB.trans inf_le_left) inf_le_left
     have hUel : IsElemAbelian p (W.map J.subtype ⊔ C) := CFSG.Open.IsElemAbelian.mono hB hUB
@@ -448,9 +420,9 @@ theorem eq_gamma_of_isAltType {X : Type} [Group X] [Finite X] (hp : p.Prime) (hp
       have hVel : IsElemAbelian p V := CFSG.Open.IsElemAbelian.mono hRel (pairStab_le _ ω ω')
       have hCel : IsElemAbelian p C := CFSG.Open.IsElemAbelian.mono hB inf_le_left
       have h1 := card_le_pairStab hRcomm horb ω ω'
-      rw [← hV, hRcard, card_eq_pow_pRank hp hVel, ← pow_add] at h1
+      rw [← hV, hRcard, Claims1116.card_eq_pow_pRank' hp hVel, ← pow_add] at h1
       have h2 := (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
-      rw [card_eq_pow_pRank hp hUel, card_eq_pow_pRank hp hVel, card_eq_pow_pRank hp hCel,
+      rw [Claims1116.card_eq_pow_pRank' hp hUel, Claims1116.card_eq_pow_pRank' hp hVel, Claims1116.card_eq_pow_pRank' hp hCel,
         ← pow_add] at hUcard
       have h3 := Nat.pow_right_injective hp.two_le hUcard
       omega
@@ -542,14 +514,6 @@ section TwoSix
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isComponentOf_top_subgroupOf {L R : Subgroup G} (h : IsComponentOf L R) :
-    IsComponentOf (L.subgroupOf R) ⊤ := by
-  refine ⟨le_top, ?_, CFSG.ComponentClassification.Components.quasisimple_of_equiv
-    (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-  have h1 := h.2.1.comap R.subtype
-  rwa [show R.comap R.subtype = ⊤ from Subgroup.subgroupOf_self R] at h1
-
 theorem le_centralizer_of_components {Y C C' : Subgroup G} (hC : IsComponentOf C Y)
     (hC' : IsComponentOf C' Y) (hne : C ≠ C') : C ≤ Subgroup.centralizer (C' : Set G) := by
   have hne' : C.subgroupOf Y ≠ C'.subgroupOf Y := by
@@ -558,7 +522,7 @@ theorem le_centralizer_of_components {Y C C' : Subgroup G} (hC : IsComponentOf C
     have := congrArg (Subgroup.map Y.subtype) h
     rwa [Subgroup.map_subgroupOf_eq_of_le hC.1, Subgroup.map_subgroupOf_eq_of_le hC'.1] at this
   have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne (C.subgroupOf Y)
-    (C'.subgroupOf Y) (isComponentOf_top_subgroupOf hC) (isComponentOf_top_subgroupOf hC') hne'
+    (C'.subgroupOf Y) (RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hC) (RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hC') hne'
   have hmap := congrArg (Subgroup.map Y.subtype) h
   rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hC.1,
     Subgroup.map_subgroupOf_eq_of_le hC'.1, Subgroup.map_bot] at hmap
@@ -569,7 +533,7 @@ theorem le_or_le_centralizer {Y C M : Subgroup G} (hC : IsComponentOf C Y) (hMY 
     C ≤ M ∨ C ≤ Subgroup.centralizer (M : Set G) := by
   have : (M.subgroupOf Y).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hMY).2 hYM
   rcases CFSG.ComponentClassification.LocalComponents.normal_contains_or_commutes
-      (C.subgroupOf Y) (M.subgroupOf Y) (isComponentOf_top_subgroupOf hC) with h | h
+      (C.subgroupOf Y) (M.subgroupOf Y) (RankThree.GF2n.Tim77.cor2Beta_b4_isComponentOf_top hC) with h | h
   · left
     have := Subgroup.map_mono (f := Y.subtype) h
     rwa [Subgroup.map_subgroupOf_eq_of_le hC.1, Subgroup.map_subgroupOf_eq_of_le hMY] at this
@@ -584,10 +548,10 @@ theorem isComponentOf_gLBConj_of_mem {Y C : Subgroup G} (hC : IsComponentOf C Y)
     (hg : g ∈ Subgroup.normalizer (Y : Set G)) : IsComponentOf (GLBConj g C) Y := by
   have hY : GLBConj g Y = Y := gLBConj_eq_of_mem_normalizer hg
   refine ⟨(gLBConj_mono g hC.1).trans hY.le, ?_, ?_⟩
-  · have h := isSubnormal_map' (MulAut.conj g⁻¹).toMonoidHom hC.2.1
+  · have h := IsSubnormal.map (MulAut.conj g⁻¹).toMonoidHom hC.2.1
     rw [← hY]
     exact h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (C.equivMapOfInjective _ (MulAut.conj g⁻¹).injective).symm hC.2.2
 
 omit [Finite G] in
@@ -669,12 +633,6 @@ theorem iSup_le_centralizer_compl {Y : Subgroup G} {S : Set (Subgroup G)}
   refine Subgroup.le_centralizer_iff.2 (iSup₂_le fun C' hC' => ?_)
   refine Subgroup.le_centralizer_iff.2 (iSup₂_le fun C hC => ?_)
   exact le_centralizer_of_components (hS C hC) hC'.1 (fun h => hC'.2 (h ▸ hC))
-
-omit [Finite G] in
-theorem conj_commutatorElement (q x y : G) :
-    q * ⁅x, y⁆ * q⁻¹ = ⁅q * x * q⁻¹, q * y * q⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 omit [Finite G] in
 theorem commutatorElement_mul_right {a₁ a₂ z₁ z₂ : G} (h1 : z₁ * a₂ = a₂ * z₁)
@@ -785,8 +743,8 @@ theorem le_or_le_of_invariant {p : ℕ} (hp : p.Prime) {Y Qa J : Subgroup G}
     calc J = ⁅J, J⁆ := (glaPComponent_perfect hJ).symm
       _ ≤ _ := by
         refine Subgroup.commutator_le.2 fun j₁ hj₁ j₂ hj₂ => ?_
-        obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup hAA (hYAA (hJY hj₁))
-        obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup hAA (hYAA (hJY hj₂))
+        obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAA (hYAA (hJY hj₁))
+        obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAA (hYAA (hJY hj₂))
         rw [commutatorElement_mul_mul hAA ha₁ ha₂ hb₁ hb₂]
         refine Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨?_, ?_⟩))
           (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨?_, ?_⟩))
@@ -798,7 +756,7 @@ theorem le_or_le_of_invariant {p : ℕ} (hp : p.Prime) {Y Qa J : Subgroup G}
           obtain ⟨z₁, hz₁, hqa₁, -⟩ := hdec a₁ ha₁ b₁ hb₁ hj₁ q hq
           obtain ⟨z₂, hz₂, hqa₂, -⟩ := hdec a₂ ha₂ b₂ hb₂ hj₂ q hq
           have key : q * ⁅a₁, a₂⁆ * q⁻¹ = ⁅a₁, a₂⁆ := by
-            rw [conj_commutatorElement, hqa₁, hqa₂]
+            rw [conj_comm_eq, hqa₁, hqa₂]
             exact commutatorElement_mul_right (hc a₂ ha₂ z₁ hz₁.2).symm
               (hc a₁ ha₁ z₂ hz₂.2).symm (hc z₂ hz₂.1 z₁ hz₁.2).symm
           calc q * ⁅a₁, a₂⁆ = q * ⁅a₁, a₂⁆ * q⁻¹ * q := by group
@@ -811,7 +769,7 @@ theorem le_or_le_of_invariant {p : ℕ} (hp : p.Prime) {Y Qa J : Subgroup G}
           obtain ⟨z₁, hz₁, -, hqb₁⟩ := hdec a₁ ha₁ b₁ hb₁ hj₁ q hq
           obtain ⟨z₂, hz₂, -, hqb₂⟩ := hdec a₂ ha₂ b₂ hb₂ hj₂ q hq
           have key : q * ⁅b₁, b₂⁆ * q⁻¹ = ⁅b₁, b₂⁆ := by
-            rw [conj_commutatorElement, hqb₁, hqb₂]
+            rw [conj_comm_eq, hqb₁, hqb₂]
             exact commutatorElement_mul_right (hc z₁⁻¹ (Subgroup.inv_mem _ hz₁.1) b₂ hb₂)
               (hc z₂⁻¹ (Subgroup.inv_mem _ hz₂.1) b₁ hb₁)
               (hc z₁⁻¹ (Subgroup.inv_mem _ hz₁.1) z₂⁻¹ (Subgroup.inv_mem _ hz₂.2))
@@ -843,7 +801,7 @@ theorem le_or_le_of_invariant {p : ℕ} (hp : p.Prime) {Y Qa J : Subgroup G}
   have hc1 := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1
   have hc2 := Subgroup.commutator_eq_bot_iff_le_centralizer.1 h2
   have htop : barX p (H₁ ⊔ H₂) (H₁ ⊔ H₂) = barX p (H₁ ⊔ H₂) H₁ ⊔ barX p (H₁ ⊔ H₂) H₂ :=
-    Lemma137.barX_sup_of_le le_sup_left le_sup_right
+    Lemma129b.barX_sup_eq le_sup_left le_sup_right
   rw [barX_self] at htop
   have hJtop : barX p (H₁ ⊔ H₂) J ≤
       Subgroup.centralizer (((⊤ : Subgroup (↥(H₁ ⊔ H₂) ⧸ GLAPPrimeCore p ↥(H₁ ⊔ H₂)))) : Set _) := by
@@ -872,7 +830,7 @@ theorem inputI226_holds : Lemma138.InputI226 := by
       (IsSubnormal.refl _)
   have hJ : GLAPComponent p (Y ⊓ Subgroup.centralizer (Qa : Set G)) J :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.glaPComponent_up hp hJ0 hLH
-      (isSubnormal_trans' hJ0.2.1 hLsn)
+      (GLTheoremA.I142N.isSubnormal_trans' hJ0.2.1 hLsn)
   have hJY : J ≤ Y := hJ.1.trans inf_le_left
   have hJC : J ≤ Subgroup.centralizer (Qa : Set G) := hJ.1.trans inf_le_right
   have hQJ : ∀ q ∈ Qa, GLBConj q J = J := fun q hq =>

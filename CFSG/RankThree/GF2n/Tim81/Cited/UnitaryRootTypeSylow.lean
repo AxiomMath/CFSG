@@ -59,7 +59,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -78,8 +77,6 @@ public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB51LnRealB
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
@@ -100,7 +97,6 @@ public import CFSG.RankThree.GF2n.Tim81.Recog.L2Gen
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.Timmesfeld.ARS.CaseEFrame
@@ -108,6 +104,8 @@ import CFSG.Timmesfeld.ARS.Sec12Center
 import CFSG.Timmesfeld.ARS.Sec13Closed
 import CFSG.Timmesfeld.ARS.Sec13Maximal
 import CFSG.Timmesfeld.Special.TwoCore
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -293,8 +291,8 @@ private theorem exists_sylow {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F
       (lowRad σ N).map (Φ.comp (MulAut.conj g⁻¹).toMonoidHom) := by
   let Φ' : SU σ N →* K := Φ.comp (MulAut.conj g⁻¹).toMonoidHom
   have hker' : Φ'.ker ≤ Subgroup.center (SU σ N) :=
-    CFSG.Timmesfeld.ARS.CaseMSU.ker_comp_conj_le_center hker g⁻¹
-  have hrange' : Φ'.range = X₀ := (range_comp_conj Φ g⁻¹).trans hrange
+    lfc_ker_comp_conj hker g⁻¹
+  have hrange' : Φ'.range = X₀ := (lfc_range_comp_conj Φ g⁻¹).trans hrange
   have hΔ' : ∀ U, U ∈ Δ ↔ ∃ x : SU σ N,
       U = (conjSub (Unitary.rootGroup σ hσ N (unitaryLongRoot N hN)) x).map Φ' := by
     intro U

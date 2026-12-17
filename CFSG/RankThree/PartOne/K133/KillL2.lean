@@ -63,7 +63,7 @@ theorem isCyclic_of_commuting_pow_eq_one_sl2 {K : Type*} [Field K] [Finite K] {p
     have h3 : (f x).det = 1 := by
       have : (f x).det = (φ (x : Matrix (Fin 2) (Fin 2) K)).det := by
         simp only [f]
-        exact LinearMap.det_toLin' _
+        exact Matrix.det_mulVecLin _
       rw [this, ← RingHom.map_det]
       simp
     exact h3
@@ -265,7 +265,7 @@ theorem noRankThree_psl2 {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime
   rintro ⟨E, hE, hc⟩
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E₀, hE₀E, hE₀in, hE₀card⟩ := exists_inner_core_psl2 hp hp2 E hE
-  have hE₀el : IsElementaryAbelian p E₀ := isElementaryAbelian_of_le hE hE₀E
+  have hE₀el : IsElementaryAbelian p E₀ := AlphaTheory.isElementaryAbelian_of_le_alpha hE hE₀E
   obtain ⟨A, hA, hAc⟩ := exists_elemAb_card_eq_of_le_inner
     (CFSG.GorensteinWalter.psl2_center_eq_bot K) hE₀el hE₀in
   have hle := psl2_elemAb_card_le hp hp2 A hA

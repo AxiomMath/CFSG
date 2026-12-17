@@ -30,16 +30,6 @@ section Clauses
 
 variable {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
 
-theorem classical_clause (ht : t ∈ classicalTags) (h : LieModel X t n p f) :
-    StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
-theorem reeTits_clause (ht : t ∈ reeTitsTags) (h : LieModel X t n p f) : ReeTitsModel X t p f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h ht).2
-
-theorem suzuki_clause (h : LieModel X .twistedB2 n p f) : SuzukiModel X p f :=
-  (CFSG.Blueprint.LieModel.suzukiModel h).2
-
 end Clauses
 
 theorem gen4Model_of_lieModel
@@ -56,7 +46,7 @@ theorem gen4Model_of_lieModel
     | _ => False := by
   cases t
   ·
-    have hs : StatedClassicalModel X .PSL n p f := classical_clause (by decide) h
+    have hs : StatedClassicalModel X .PSL n p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     obtain ⟨hp, hf, hn2, -, -⟩ := hs.1
     show n ≤ 5
     by_contra hn
@@ -69,7 +59,7 @@ theorem gen4Model_of_lieModel
         exact t_PSL_six_odd X p f hp2 hs hX
       · exact t_PSL_ge_seven_odd X n p f hp2 (by omega) hs hX
   ·
-    have hs : StatedClassicalModel X .PSU n p f := classical_clause (by decide) h
+    have hs : StatedClassicalModel X .PSU n p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     obtain ⟨hp, hf, hn3, -⟩ := hs.1
     show (n ≤ 5 ∧ p ≠ 2) ∨ (p = 2 ∧ f * (n - 2) ≤ 2)
     by_cases hp2 : p = 2
@@ -86,7 +76,7 @@ theorem gen4Model_of_lieModel
         exact t_PSU_six_odd X p f hp2 hs hX
       · exact t_PSU_ge_seven_odd X n p f hp2 (by omega) hs hX
   ·
-    have hs : StatedClassicalModel X .PSp n p f := classical_clause (by decide) h
+    have hs : StatedClassicalModel X .PSp n p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     obtain ⟨hp, hf, hn2, -⟩ := hs.1
     show (n = 2 ∧ p ≠ 2) ∨ (p = 2 ∧ f * (n + 1) ≤ 4)
     by_cases hp2 : p = 2
@@ -100,58 +90,58 @@ theorem gen4Model_of_lieModel
       by_contra hn
       exact t_PSp_odd_ge_three X n p f hp2 (by omega) hs hX
   ·
-    have hs : StatedClassicalModel X .POmegaOdd n p f := classical_clause (by decide) h
+    have hs : StatedClassicalModel X .POmegaOdd n p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     obtain ⟨hp, hf, hn3, hp2⟩ := hs.1
     exact (t_POmegaOdd X n p f hp2 hn3 hs hX).elim
   ·
-    have hs : StatedClassicalModel X .POmegaPlus n p f := classical_clause (by decide) h
+    have hs : StatedClassicalModel X .POmegaPlus n p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_POmegaPlus_even X n f hs hX).elim
     · exact (t_POmegaPlus_odd X n p f hp2 hs hX).elim
   ·
-    have hs : StatedClassicalModel X .POmegaMinus n p f := classical_clause (by decide) h
+    have hs : StatedClassicalModel X .POmegaMinus n p f := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_POmegaMinus_even X n f hs hX).elim
     · exact (t_POmegaMinus_odd X n p f hp2 hs hX).elim
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     show p ≠ 2
     rintro rfl
     exact t_G2_even X f hm hX
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_F4_even X f hm hX).elim
     · exact (t_F4_odd X p f hp2 hm hX).elim
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_E6_even X f hm hX).elim
     · exact (t_E6_odd X p f hp2 hm hX).elim
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_E7_even X f hm hX).elim
     · exact (t_E7_odd X p f hp2 hm hX).elim
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_E8_even X f hm hX).elim
     · exact (t_E8_odd X p f hp2 hm hX).elim
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     by_cases hp2 : p = 2
     · subst hp2
       exact (t_2E6_even X f hm hX).elim
     · exact (t_2E6_odd X p f hp2 hm hX).elim
   ·
-    have hm := chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hm := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     show p ≠ 2
     rintro rfl
     exact t_3D4_even X f hm hX

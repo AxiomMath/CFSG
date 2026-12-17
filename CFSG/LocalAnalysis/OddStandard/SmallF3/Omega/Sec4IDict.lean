@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IAct
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,25 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-theorem natCard_centralizer_singleton_mulEquiv {A B : Type} [Group A] [Group B] (Θ : A ≃* B)
-    (a : A) :
-    Nat.card (Subgroup.centralizer ({Θ a} : Set B)) =
-      Nat.card (Subgroup.centralizer ({a} : Set A)) := by
-  have key : ∀ b : B, b ∈ Subgroup.centralizer ({Θ a} : Set B) ↔
-      Θ.symm b ∈ Subgroup.centralizer ({a} : Set A) := by
-    intro b
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      simpa using h.map Θ.symm
-    · intro h
-      simpa using h.map Θ
-  exact Nat.card_congr
-    { toFun := fun b => ⟨Θ.symm b, (key b).mp b.2⟩
-      invFun := fun c => ⟨Θ c, (key (Θ c)).mpr (by rw [Θ.symm_apply_apply]; exact c.2)⟩
-      left_inv := fun b => Subtype.ext (Θ.apply_symm_apply b)
-      right_inv := fun c => Subtype.ext (Θ.symm_apply_apply c) }
-
 theorem sec4I_hasType_mulEquiv (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 7)
     (hσ : quadSign Q = 1) (Θ : ProjOrth Q ≃* ProjOrth Sec4IQ) {x : ProjOrth Q} {r : ℕ} {α : ℤˣ}
     (hr : r = 2 ∨ r = 4 ∨ r = 6) (h : HasType x r α) : HasType (Θ x) r α := by
@@ -41,7 +24,7 @@ theorem sec4I_hasType_mulEquiv (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZM
     sec4IQ_quadSign hxx h.1 ?_ ?_ ?_ hr h
   · rw [← map_mul, hxx, map_one]
   · exact fun h1 => h.1 (Θ.injective (by rw [h1, map_one]))
-  · exact (natCard_centralizer_singleton_mulEquiv Θ x).symm
+  · exact (OddTranspositions.PartThree.card_centralizer_mulEquiv Θ x).symm
 
 variable {G : Type} [Group G] {L : Subgroup G}
 

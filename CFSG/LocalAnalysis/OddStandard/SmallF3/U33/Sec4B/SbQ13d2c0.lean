@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -13,9 +14,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-private lemma zmod4_val_one : (1 : ZMod 4).val = 1 := by rw [ZMod.val_one_eq_one_mod]
-
-private lemma zmod4_val_zero : (0 : ZMod 4).val = 0 := ZMod.val_zero
 
 omit [Finite G] in
 private lemma zpow_val_add {g : G} (hg : orderOf g = 4) (x y : ZMod 4) :
@@ -158,15 +156,15 @@ private lemma z4powHom_range {a b c : G} (hab : Commute a b) (hac : Commute a c)
       · rw [Subgroup.zpowers_le]
         refine ⟨Multiplicative.ofAdd (Pi.single 0 1), ?_⟩
         rw [z4powHom_apply]
-        simp [Pi.single_eq_same, Pi.single_eq_of_ne, zmod4_val_one]
+        simp [Pi.single_eq_same, Pi.single_eq_of_ne, v1_4]
       · rw [Subgroup.zpowers_le]
         refine ⟨Multiplicative.ofAdd (Pi.single 1 1), ?_⟩
         rw [z4powHom_apply]
-        simp [Pi.single_eq_same, Pi.single_eq_of_ne, zmod4_val_one]
+        simp [Pi.single_eq_same, Pi.single_eq_of_ne, v1_4]
     · rw [Subgroup.zpowers_le]
       refine ⟨Multiplicative.ofAdd (Pi.single 2 1), ?_⟩
       rw [z4powHom_apply]
-      simp [Pi.single_eq_same, Pi.single_eq_of_ne, zmod4_val_one]
+      simp [Pi.single_eq_same, Pi.single_eq_of_ne, v1_4]
 
 omit [Finite G] in
 theorem q13d_exists_mulEquiv_Z4cube {a b c : G} (hab : a * b = b * a) (hac : a * c = c * a)

@@ -63,3 +63,9 @@ theorem any_eqA_unpack {n w t : Nat} {L : List Nat} (ht : canonK n w (mask w) (n
 end CFSG.KC.BfsPin
 
 end
+
+namespace CFSG.KC.Fi22D4
+open CFSG.KC.Enum
+open CFSG.KS
+
+end CFSG.KC.Fi22D4

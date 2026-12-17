@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -50,23 +53,6 @@ theorem conj_commutatorElement_of_mul_self {a u : G} (hu : u * u = 1) :
         rw [hu, mul_one]
         rw [mul_inv_rev, mul_inv_rev, mul_inv_rev, hinv, inv_inv]
         group
-
-theorem two_dvd_card_of_ne_bot [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    2 ∣ Nat.card P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  rcases k with _ | k
-  · exact absurd (Subgroup.card_eq_one.mp (by simpa using hk)) hne
-  · rw [hk]
-    exact dvd_pow_self 2 (Nat.succ_ne_zero k)
-
-theorem mem_normalizer_of_conj {K : Subgroup G} {g : G} (h1 : ∀ k ∈ K, g * k * g⁻¹ ∈ K)
-    (h2 : ∀ k ∈ K, g⁻¹ * k * g ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h1 k, fun hk => ?_⟩
-  have := h2 _ hk
-  rwa [show g⁻¹ * (g * k * g⁻¹) * g = k by group] at this
 
 structure Base (V A : Subgroup G) : Prop where
   hV : IsElemAbelian 2 V
@@ -146,9 +132,9 @@ theorem commutator_tiU_tiB : ⁅tiU V A, tiB V A⁆ = ⊥ := by
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
   exact h.comm_tiU_tiB hu hb
 
-theorem isElemAbelian_tiU : IsElemAbelian 2 (tiU V A) := B2F.isElemAbelian_mono inf_le_left h.hV
+theorem isElemAbelian_tiU : IsElemAbelian 2 (tiU V A) := Fan86.Sigma3.elem_mono inf_le_left h.hV
 
-theorem isElemAbelian_tiB : IsElemAbelian 2 (tiB V A) := B2F.isElemAbelian_mono inf_le_left h.hA
+theorem isElemAbelian_tiB : IsElemAbelian 2 (tiB V A) := Fan86.Sigma3.elem_mono inf_le_left h.hA
 
 theorem isElemAbelian_tiY : IsElemAbelian 2 (tiY V A) :=
   B2F.isElemAbelian_sup_of_commute h.isElemAbelian_tiU h.isElemAbelian_tiB
@@ -165,7 +151,7 @@ theorem tiY_symm : tiY A V = tiY V A := sup_comm _ _
 
 theorem tiB_le_normalizer_tiU : tiB V A ≤ Subgroup.normalizer (tiU V A : Set G) := by
   intro b hb
-  refine mem_normalizer_of_conj (fun u hu => ?_) (fun u hu => ?_)
+  refine mem_normalizer_of_both (fun u hu => ?_) (fun u hu => ?_)
   · rw [← h.comm_tiU_tiB hu hb, mul_inv_cancel_right]
     exact hu
   · rw [show b⁻¹ * u * b = b⁻¹ * (u * b) by group, h.comm_tiU_tiB hu hb, inv_mul_cancel_left]
@@ -217,7 +203,7 @@ theorem tiA_le_normalizer_tiY : A ≤ Subgroup.normalizer (tiY V A : Set G) := b
       (Subgroup.mem_sup_right (h.commutatorElement_mem_tiB ha hu)) (Subgroup.mem_sup_left hu))
       (Subgroup.mem_sup_right hb)
   intro a ha
-  exact mem_normalizer_of_conj (key a ha) (fun y hy => by
+  exact mem_normalizer_of_both (key a ha) (fun y hy => by
     simpa using key a⁻¹ (A.inv_mem ha) y hy)
 
 theorem tiV_le_normalizer_tiY : V ≤ Subgroup.normalizer (tiY V A : Set G) := by
@@ -338,7 +324,7 @@ theorem card_tiB_le {v : G} (hv : v ∈ V) (hvU : v ∉ tiU V A) :
     rw [← hcU]
     exact Subgroup.card_le_of_le hrange
   have e3 : Nat.card (tiY V A) = Nat.card (tiU V A) * Nat.card (tiB V A) := by
-    have := B2F.card_sup_mul_card_inf_of_commute (A := tiU V A) (B := tiB V A)
+    have := card_sup_mul_card_inf_of_comm (A := tiU V A) (B := tiB V A)
       fun _ hu _ hb => h.comm_tiU_tiB hu hb
     rw [h.tiU_inf_tiB, Subgroup.card_bot, mul_one] at this
     exact this

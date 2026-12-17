@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1519
 public import CFSG.Quasithin.EmptyFaithful.S151cStmt2
 public import CFSG.Quasithin.Vol2.Ch3xLem317FE
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem lemma_15_1_9_FE (h14 : StageLemma1414) (h17 : StageLemma1417)
   have hMT : InM (S : Subgroup G) M := hM.1.1
   have hTM : (S : Subgroup G) ≤ M := hMT.2
   have hEven := h.qtke.2.1
-  have hJT : thompsonJ (S : Subgroup G) ≤ S := thompsonJ_le_self151 _
+  have hJT : thompsonJ (S : Subgroup G) ≤ S := S152Fin.thompsonJ_le_left _
   have hJM : thompsonJ (S : Subgroup G) ≤
       M ⊓ Subgroup.centralizer (VZ (S : Subgroup G) M : Set G) :=
     le_inf (hJT.trans hTM) hJW
@@ -99,7 +100,7 @@ theorem lemma_15_1_9_FE (h14 : StageLemma1414) (h17 : StageLemma1417)
       seven_minParabolic := fun H hH =>
         IsHStar.mem_uFamHat S hH hTM (hH.not_le_normalizer hNS) }
   · exact (oTwoUpper_mono (le_inf inf_le_right (inf_le_left.trans (h3 H hH)))).trans h16
-  · exact le_inf hTM (le_normalizer_inf_centralizer' Subgroup.le_normalizer
+  · exact le_inf hTM (le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer
       (hTM.trans hred.2.1))
 
 theorem stageLemma1519_of_ce_FE (h14 : StageLemma1414) (h17 : StageLemma1417)

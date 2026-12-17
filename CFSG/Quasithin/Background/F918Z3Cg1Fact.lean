@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F918Z3Cg1Def
 public import CFSG.Quasithin.Background.F918Z4d
 public import CFSG.Quasithin.Background.F918Z6Symm
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,16 +15,6 @@ namespace Z3Cg1
 section Normalizers
 
 variable {Γ : Type*} [Group Γ]
-
-theorem map_conj_eq_of_mem {D : Subgroup Γ} {b : Γ} (h : ∀ y ∈ D, b * y * b⁻¹ ∈ D)
-    (h' : ∀ y ∈ D, b⁻¹ * y * b ∈ D) : D.map (MulAut.conj b).toMonoidHom = D := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · intro y hy
-    refine ⟨b⁻¹ * y * b, h' y hy, ?_⟩
-    show b * (b⁻¹ * y * b) * b⁻¹ = y
-    group
 
 theorem mem_of_map_conj_eq {D : Subgroup Γ} {b : Γ} (h : D.map (MulAut.conj b).toMonoidHom = D) :
     ∀ y ∈ D, b * y * b⁻¹ ∈ D := fun y hy => by
@@ -54,7 +46,7 @@ theorem eq_one_of_central (hZ : Z37 D X G T' s) {d : MulAut V} (hd : d ∈ D)
 theorem mem_X_of_normalizes (hZ : Z37 D X G T' s) {b : MulAut V} (hbG : b ∈ G)
     (hb' : ∀ y ∈ D, b⁻¹ * y * b ∈ D) {x : MulAut V} (hx : x ∈ X) : b * x * b⁻¹ ∈ X := by
   have hz : b * x * b⁻¹ ∈ D ⊔ X := hZ.DX_norm b hbG x (Subgroup.mem_sup_right hx)
-  obtain ⟨d, hd, x', hx', hz'⟩ := exists_mul_of_mem_sup hZ.comm hz
+  obtain ⟨d, hd, x', hx', hz'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZ.comm hz
   have hdc : ∀ y ∈ D, d * y = y * d := by
     intro y hy
     have hy0 : b⁻¹ * y * b ∈ D := hb' y hy
@@ -206,10 +198,6 @@ theorem rkIdx_fixV_le_of_mem_QhatStar {A : Subgroup (MulAut V)} (hA : A ∈ Qhat
     push_cast
     exact mul_le_mul_of_nonneg_right hr2 (Nat.cast_nonneg _)
   exact_mod_cast h2
-
-omit [Finite V] in
-theorem fixV_le_fixV_of_le {A B : Subgroup (MulAut V)} (h : A ≤ B) : fixV B ≤ fixV A :=
-  fun _ hv x hx => hv x (h hx)
 
 end Facts
 

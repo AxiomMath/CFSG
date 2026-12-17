@@ -5,6 +5,7 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CComponents
 import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs3
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -115,7 +116,7 @@ theorem exists_map_le_kleinV {S : Subgroup G} (_hSM : S ≤ D.M) (hS : IsPGroup 
     intro s
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     simpa using (Subgroup.mem_normalizer_iff.mp (hAS (Subgroup.mem_subgroupOf.mp ha)) (s : G))
-  have hmap := CoprimeImage.map_le_normalizer_map F.phiA hAnorm
+  have hmap := transfer_normalizer F.phiA hAnorm
   rwa [F.map_A_phiA] at hmap
 
 theorem pCoreOf_le_of_maxInv {S : Subgroup G} (hSM : S ≤ D.M) (hS : IsPGroup 2 S)
@@ -466,7 +467,7 @@ theorem exists_fixed_phiJoin {S : Subgroup G} (hSM : S ≤ D.M) (hS : IsPGroup 2
     rfl
   · rw [← hsupp] at hi
     by_contra hne
-    exact hi (Equiv.Perm.mem_support.mpr hne)
+    exact hi (Equiv.Perm.mem_supportFinset_iff.mpr hne)
 
 end Ctx82E3.A10Frame
 

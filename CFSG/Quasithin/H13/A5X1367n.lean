@@ -14,8 +14,8 @@ theorem exists_cComp_map_eq_of_span {Γ Q : Type} [Group Γ] [Finite Γ] [Group 
     (f : Γ →* Q) {X : Subgroup Γ} (hX : cCompSpan X = perfectCore X) {K : Subgroup Q}
     (hK : IsComponentOf K (X.map f)) : ∃ L ∈ cComp X, L.map f = K := by
   have hq : CFSG.IsQuasisimple ↥K := B1Red.isQuasisimple_of_open hK.2.2
-  have hKp : ⁅K, K⁆ = K := S153L.comp_perfect_of_isQuasisimple hq
-  have hKne : K ≠ ⊥ := SBc3.ne_bot_of_isQuasisimple hq
+  have hKp : ⁅K, K⁆ = K := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
+  have hKne : K ≠ ⊥ := S152V.ne_bot_of_quasisimple hq
   obtain ⟨L, hL, hKL⟩ : ∃ L ∈ cComp X, K ≤ L.map f := by
     by_contra hno
     push Not at hno
@@ -56,80 +56,13 @@ theorem exists_cComp_map_eq_of_span {Γ Q : Type} [Group Γ] [Finite Γ] [Group 
   have hceq : perfectCore P = L := by
     by_contra hne
     exact not_subnormal_of_mem_cComp hL (lt_of_le_of_ne hcL hne) hcne (perfectCore_perfect P)
-      (A3.subnormal_trans (A3.subnormal_perfectCore hPsub) (subnormal_of_mem_cComp hL))
+      (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_perfectCore hPsub) (subnormal_of_mem_cComp hL))
   rw [← hceq, hcore]
-
-theorem commutator_eq_self_of_qs {Γ : Type} [Group Γ] {K A : Subgroup Γ}
-    (hq : CFSG.IsQuasisimple ↥K) (hAN : A ≤ Subgroup.normalizer (K : Set Γ))
-    (hne : ¬ A ≤ Subgroup.centralizer (K : Set Γ)) : ⁅K, A⁆ = K := by
-  have hDK : ⁅K, A⁆ ≤ K := Subgroup.le_normalizer_iff_commutator_le_left.mp hAN
-  have hKD : K ≤ Subgroup.normalizer ((⁅K, A⁆ : Subgroup Γ) : Set Γ) :=
-    Subgroup.normalizer_commutator_ge_left K A
-  have hDn : ((⁅K, A⁆ : Subgroup Γ).subgroupOf K).Normal :=
-    ⟨fun x hx k => by
-      rw [Subgroup.mem_subgroupOf] at hx ⊢
-      exact (Subgroup.mem_normalizer_iff.mp (hKD k.2) _).mp hx⟩
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hDn with htop | hcen
-  · refine le_antisymm hDK fun k hk => ?_
-    have : (⟨k, hk⟩ : K) ∈ (⁅K, A⁆ : Subgroup Γ).subgroupOf K := htop ▸ Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
-  · exfalso
-    apply hne
-    have hDC : ⁅K, A⁆ ≤ Subgroup.centralizer (K : Set Γ) := by
-      intro x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      have hxc := Subgroup.mem_center_iff.mp
-        (hcen (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hDK hx⟩ : K) ∈ _)) ⟨k, hk⟩
-      exact congrArg Subtype.val hxc
-    have h1 : ⁅⁅K, A⁆, K⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hDC
-    have h2 : ⁅⁅A, K⁆, K⁆ = ⊥ := by rw [Subgroup.commutator_comm A K]; exact h1
-    have h := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-    rw [S153L.comp_perfect_of_isQuasisimple hq] at h
-    rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
-    exact h
-
-theorem pCoreOf_two_le_of_subnormal {Γ : Type} [Group Γ] [Finite Γ] {H K : Subgroup Γ}
-    (h : IsSubnormal H K) : pCoreOf 2 H ≤ pCoreOf 2 K := by
-  induction h with
-  | refl => exact le_rfl
-  | @step H M K hle hN _ ih =>
-    refine le_trans ?_ ih
-    have hHM : M ≤ Subgroup.normalizer (H : Set Γ) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
-    exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hle)
-      (hHM.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H))
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
 
 theorem autOn_le_normalizer_autOn {G : Type} [Group G] {U Y H : Subgroup G}
     (hHY : H ≤ Subgroup.normalizer (Y : Set G)) :
     autOn H U ≤ Subgroup.normalizer ((autOn Y U : Subgroup (MulAut ↥U)) : Set (MulAut ↥U)) :=
   CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hHY
-
-theorem autOn_conjClosure {G : Type} [Group G] {U Z H : Subgroup G}
-    (hZ : Z ≤ Subgroup.normalizer (U : Set G)) (hH : H ≤ Subgroup.normalizer (U : Set G)) :
-    autOn (conjClosure Z H) U = conjClosure (autOn Z U) (autOn H U) := by
-  apply le_antisymm
-  · obtain ⟨R, hR⟩ : ∃ R, R = conjClosure (autOn Z U) (autOn H U) := ⟨_, rfl⟩
-    have hZH : conjClosure Z H ≤
-        (R.comap (conjAct U)).map (Subgroup.normalizer (U : Set G)).subtype := by
-      refine conjClosure_le fun h hh z hz => ?_
-      refine ⟨⟨h, hH hh⟩ * ⟨z, hZ hz⟩ * (⟨h, hH hh⟩)⁻¹, ?_, rfl⟩
-      show conjAct U _ ∈ R
-      rw [map_mul, map_mul, map_inv, hR]
-      exact mem_conjClosure ⟨⟨h, hH hh⟩, hh, rfl⟩ ⟨⟨z, hZ hz⟩, hz, rfl⟩
-    intro φ hφ
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hφ
-    obtain ⟨g', hg', hgg⟩ := hZH hg
-    have e : g' = g := Subtype.ext hgg
-    rw [← hR, ← e]
-    exact hg'
-  · refine conjClosure_le fun φ hφ ψ hψ => ?_
-    obtain ⟨h, hh, rfl⟩ := Setup.mem_autOn_iff.1 hφ
-    obtain ⟨z, hz, rfl⟩ := Setup.mem_autOn_iff.1 hψ
-    refine Setup.mem_autOn_iff.2 ⟨h * z * h⁻¹, mem_conjClosure hh hz, ?_⟩
-    rw [map_mul, map_mul, map_inv]
 
 namespace Setting
 
@@ -202,8 +135,8 @@ theorem inXz_of_goodComp {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb
   obtain ⟨X, hX⟩ : ∃ X, X = conjClosure Kb (autOn S.Tv S.Uv) := ⟨_, rfl⟩
   rw [← hX] at hGN ⊢
   have hq : CFSG.IsQuasisimple ↥Kb := B1Red.isQuasisimple_of_open hgood.1.2.2
-  have hKp : ⁅Kb, Kb⁆ = Kb := S153L.comp_perfect_of_isQuasisimple hq
-  have hKne : Kb ≠ ⊥ := SBc3.ne_bot_of_isQuasisimple hq
+  have hKp : ⁅Kb, Kb⁆ = Kb := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
+  have hKne : Kb ≠ ⊥ := S152V.ne_bot_of_quasisimple hq
   have hTG := S.autOn_le_GvS S.Tv_le_Gv
   have hKX : ∀ t ∈ autOn S.Tv S.Uv, Kb.map (MulAut.conj t).toMonoidHom ≤ X := by
     rintro t ht _ ⟨k, hk, rfl⟩
@@ -235,7 +168,7 @@ theorem inXz_of_goodComp {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb
         Set (MulAut ↥S.Uv)) :=
     autOn_le_normalizer_autOn
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ S.Tv))
-  have hKJ := commutator_eq_self_of_qs hq hgood.2.1 hgood.2.2
+  have hKJ := FFJImage.commutator_eq_of_not_le_centralizer hq hgood.2.1 hgood.2.2
   have hTX : autOn S.Tv S.Uv ≤ Subgroup.normalizer (X : Set (MulAut ↥S.Uv)) := by
     rw [hX]
     exact le_normalizer_conjClosure _ _
@@ -254,7 +187,7 @@ theorem inXz_of_goodComp {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb
   refine ⟨⟨hXG, (A4.autOn_mono (sup_le S.Lv_le_Gv S.Tv_le_Gv)).trans hGN, ?_, hXne, hXJ⟩,
     S.exists_apply_ne_zU_of_normal hGN hXne⟩
   rw [oTwoRes_eq_oTwoUpper]
-  exact C2Nine.oTwoUpper_eq_of_perfect hXp
+  exact oTwoUpper_eq_of_perfect' hXp
 
 theorem inYz_of_goodComp (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)

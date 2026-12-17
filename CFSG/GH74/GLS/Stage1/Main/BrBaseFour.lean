@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Main.BrRankE16
 public import CFSG.GH74.GLS.Stage1.Main.BrPairModel
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -97,7 +98,7 @@ theorem z_mem_four {S' V : Subgroup Gs} {z' : Gs} (hSp : IsPGroup 2 ↥S') (hVS 
   have hxV : ((x : ↥S') : Gs) ∈ V := x.2.1
   have hxc : ((x : ↥S') : Gs) ∈ (center ↥S').map S'.subtype := ⟨x, x.2.2, rfl⟩
   rw [hctr] at hxc
-  rcases eq_one_or_eq_of_mem_zpowers_sq hz'sq hxc with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz'sq hxc with h | h
   · exfalso
     apply hx
     apply Subtype.ext
@@ -234,7 +235,7 @@ theorem conj_perm {z' : Gs} {E₁ E₂ : Subgroup Gs} (hq₁ : IsQuasisimple ↥
     (Ez.equivMapOfInjective (MulAut.conj s).toMonoidHom (MulAut.conj s).injective).trans
       (MulEquiv.subgroupCongr hconjEz)
   have hα : ∀ x : ↥Ez, (α x : Gs) = s * x * s⁻¹ := fun x => rfl
-  have hαc := isComponent_map_of_isComponent α hc₁
+  have hαc := LocalCores.isComponent_map_mulEquiv α hc₁
   have hmem : (E₁.subgroupOf Ez).map α.toMonoidHom ∈
       ({E₁.subgroupOf Ez, E₂.subgroupOf Ez} : Set (Subgroup ↥Ez)) := by
     rw [← hcomps]
@@ -270,28 +271,6 @@ end ModelComp
 section ModelNorm
 
 variable {Gs : Type} [Group Gs]
-
-theorem mem_normalizer_of_map_eq {H : Subgroup Gs} {g : Gs}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set Gs) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
-      ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · intro hx
-    have : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by
-      rw [h]
-      exact hx
-    obtain ⟨e, he, hex⟩ := this
-    have h1 : g * e * g⁻¹ = g * x * g⁻¹ := by simpa [MulAut.conj_apply] using hex
-    have h2 : e = x := by
-      calc e = g⁻¹ * (g * e * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-        _ = x := by group
-    rw [← h2]
-    exact he
 
 end ModelNorm
 

@@ -3,43 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.CharacterTheory.Semidihedral.Principal.DihedralSubgroupShapes
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem dih_unique_involution {X : Type} [Group X] [Finite X] [IsCyclic X]
-    {a b : X} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  let : Fintype X := Fintype.ofFinite X
-  by_contra hab
-  have hle := IsCyclic.card_pow_eq_one_le (α := X) (n := 2) (by norm_num)
-  have ha1 : a ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at ha
-    exact absurd ha (by norm_num)
-  have hb1 : b ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at hb
-    exact absurd hb (by norm_num)
-  have hsub : ({1, a, b} : Finset X) ⊆ Finset.univ.filter (fun x : X => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with h | h | h
-    · rw [h]
-      exact one_pow 2
-    · rw [h, ← ha]
-      exact pow_orderOf_eq_one a
-    · rw [h, ← hb]
-      exact pow_orderOf_eq_one b
-  have hcard : ({1, a, b} : Finset X).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp [ha1.symm, hb1.symm]
-  have := Finset.card_le_card hsub
-  omega
 
 private theorem dih_case {E : Type} [Group E] [Finite E] {D : Subgroup E} {m : ℕ} (hm : 1 ≤ m)
     (hD : Nonempty (↥D ≃* DihedralGroup (2 ^ m)))
@@ -68,7 +38,7 @@ private theorem dih_case {E : Type} [Group E] [Finite E] {D : Subgroup E} {m : �
     have hzo : orderOf (⟨z, hzC⟩ : C) = 2 := by
       rw [Subgroup.orderOf_mk]
       exact orderOf_eq_prime (by rwa [pow_two] : z ^ 2 = 1) hz1
-    have htz_eq : (⟨t, htC⟩ : C) = ⟨z, hzC⟩ := dih_unique_involution hto hzo
+    have htz_eq : (⟨t, htC⟩ : C) = ⟨z, hzC⟩ := eq_of_orderOf_eq_two_of_cyclic hto hzo
     have htz1 : t * z ≠ 1 := by
       intro h1
       have h2 := hΘ2 (t * z) htz

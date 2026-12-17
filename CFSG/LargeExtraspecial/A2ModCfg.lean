@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.A2ModCfgSL
 public import CFSG.LargeExtraspecial.A2ModGrid
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem IsPointMaps.inf_span_ne_bot_of_node {Ψ : SpecialLinearGroup (Fin k) (ZM
     have := apply_mem_commSpace_conj ρ (Ψ u) hx.2
     rwa [← map_inv, ← map_mul, ← map_mul, hconj] at this
   have hinc : (Pi.single j (1 : ZMod 2) + ψ) ⬝ᵥ (Pi.single i 1 + w) = 0 := by
-    rw [add_dotProduct, dotProduct_add, dotProduct_add, single_dotProduct_single_of_ne hij,
+    rw [add_dotProduct, dotProduct_add, dotProduct_add, single_dot_single_ne hij,
       single_dotProduct_eq_zero_of_mem_coordSpace hw hj₁,
       dotProduct_single_eq_zero_of_mem_coordSpace hψ hi₂,
       dotProduct_eq_zero_of_mem_coordSpace hS hψ hw, add_zero, add_zero]

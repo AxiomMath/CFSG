@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts.Core
 public import CFSG.CharacterTheory.Semidihedral.ActualFourGroupAlignment
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -555,7 +556,7 @@ theorem signalizer_le_rootM_or (hodd : Odd (Nat.card F)) (ha : ¬IsSquare a)
     X ≤ rootM F a A hfix l ∨ X ≤ rootM F a A hfix (-l) := by
   have h2 := OddFieldSL2.two_ne_zero_of_odd_card F hodd
   obtain ⟨w, hwT, hwxy⟩ := exists_generic_torus hodd ha hq
-  apply le_or_le_of_forall_mem_or_mem
+  apply le_or_le_of_forall_mem_or
   intro x hx
   obtain ⟨Y, rfl⟩ := hX.1 hx
   by_cases hY1 : Y = 1
@@ -740,3 +741,31 @@ theorem permutable_model (hodd : Odd (Nat.card F)) (ha : ¬IsSquare a) (hq : 7 �
 end
 
 end CFSG.Semidihedral.AllPrime.QDTI
+
+end
+
+namespace CFSG.Semidihedral.AllPrime
+open CFSG.Semidihedral
+open CFSG.Semidihedral.MatrixTorus
+open CFSG.Semidihedral.AllPrime.QDTI
+open Matrix
+open CFSG.Semidihedral.MatrixCoverData
+open scoped Pointwise commutatorElement
+variable {F : Type} [Field F] {a : Fˣ} {A : Subgroup (F ≃+* F)} {hfix : ∀ σ : A, (σ : F ≃+* F) (a : F) = a}
+
+public theorem qd42_actOn_mem_Wsl [Finite F] (hodd : Odd (Nat.card F)) (ha : ¬IsSquare a)
+    {m : OriginalH F a A hfix} (hm : ∀ c ∈ cenU F a A hfix, m * c * m⁻¹ ∈ cenU F a A hfix)
+    {X : SL F} (hX : X ∈ Wsl a) : actOn m X ∈ Wsl a := by
+  obtain ⟨hXT, hXo⟩ := (mem_Wsl_iff hodd a ha X).mp hX
+  have hC : originalSlInH F a A hfix (actOn m X) ∈ cenU F a A hfix := by
+    rw [← conj_slIn]
+    exact hm _ ((slIn_mem_cenU_iff X).mpr hXT)
+  refine (mem_Wsl_iff hodd a ha _).mpr ⟨(slIn_mem_cenU_iff _).mp hC, ?_⟩
+  have h1 : orderOf (originalSlInH F a A hfix (actOn m X)) = orderOf X := by
+    rw [← conj_slIn, ← MulAut.conj_apply, MulEquiv.orderOf_eq,
+      orderOf_injective _ slIn_injective]
+  rw [orderOf_injective _ slIn_injective] at h1
+  rw [h1]
+  exact hXo
+
+end CFSG.Semidihedral.AllPrime

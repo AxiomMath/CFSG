@@ -4,6 +4,7 @@ public import CFSG.Mathlib.GroupTheory.Focal
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -15,10 +16,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def conjugatePairFocal (H : Subgroup G) : Subgroup H :=
   Subgroup.closure {z : H | ∃ x y : H, IsConj (x : G) (y : G) ∧ z = y * x⁻¹}
-
-theorem isConj_inv {x y : G} (hxy : IsConj x y) : IsConj x⁻¹ y⁻¹ := by
-  obtain ⟨g, rfl⟩ := isConj_iff.mp hxy
-  exact isConj_iff.mpr ⟨g, by group⟩
 
 theorem map_conjugatePairFocal (H : Subgroup G) :
     (conjugatePairFocal H).map H.subtype = H.focalSubgroup := by

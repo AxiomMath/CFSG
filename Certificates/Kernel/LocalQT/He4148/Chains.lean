@@ -5,7 +5,6 @@ public import Certificates.Kernel.LocalQT.He4148.Glue
 public import CFSG.Certificates.Kernel.SporSch.MathieuOC2Sound
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInnerCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
 public import CFSG.Sporadic.HeldB.ClassCount
@@ -108,7 +107,7 @@ theorem sift_D {g : Equiv.Perm (Fin 105)} {G : Nat} (hc : canonK 105 7 (mask 7) 
     (hg : Rep 105 (unpack 105 7 G) g)
     (h : siftK 105 7 (mask 7) (105 * 7) (pidn 105 7) DQ.LR DQ.TRI DQ.BP 3 0 G = true) :
     heDp.sift g 0 = true :=
-  chainK_sift (by decide) (by decide) chainD (imageList_of_rep (unpack_size' _ _ _) hg) hc h
+  chainK_sift (by decide) (by decide) chainD (imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) hg) hc h
 
 theorem dp_rel : (∀ k < 5, heXp.sift (heDpPerm k) 0 = true) ∧
     (∀ i < 9, ∀ k < 5,
@@ -120,7 +119,7 @@ theorem dp_rel : (∀ k < 5, heXp.sift (heDpPerm k) 0 = true) ∧
         true) := by
   refine ⟨fun k hk => ?_, fun i hi k hk => ?_, fun i hi k hk => ?_, fun i hi j hj => ?_⟩
   · exact chainK_sift (by decide) (by decide) chainX
-      (imageList_of_rep (unpack_size' _ _ _) (repD hk)) (canonD hk) (allN_spec sXD k hk)
+      (imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) (repD hk)) (canonD hk) (allN_spec sXD k hk)
   · obtain ⟨c, ci⟩ := canonX hi
     have c1 := canonK_pcomp c (canonD hk)
     exact sift_D (canonK_pcomp c1 ci)

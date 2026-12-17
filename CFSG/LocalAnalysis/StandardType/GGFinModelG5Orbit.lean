@@ -13,28 +13,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 
 section Orbit
 
-private lemma g5_edge_conj {τ : Tag} {i j : Fin τ.rank}
-    (hij : τ.cartan i j = -1) (hji : τ.cartan j i = -1) :
-    ∃ u : WeylGroup τ, u • (Pi.single i 1 : Fin τ.rank → ℤ) = Pi.single j 1 := by
-  have hne : i ≠ j := by
-    intro h
-    subst h
-    have hdiag := (isFiniteType_cartan τ).apply_self i
-    rw [hdiag] at hij
-    norm_num at hij
-  have h1 : reflect τ j (Pi.single i 1 : Fin τ.rank → ℤ) =
-      Pi.single i 1 + Pi.single j 1 := by
-    rw [← reflection_cartan, reflection_apply_coroot, coroot_single, hji]
-    module
-  have h2 : reflect τ i (Pi.single i 1 + Pi.single j 1 : Fin τ.rank → ℤ) = Pi.single j 1 := by
-    rw [← reflection_cartan, reflection_apply_coroot]
-    have hc : coroot τ.cartan i (Pi.single i 1 + Pi.single j 1 : Fin τ.rank → ℤ) = 1 := by
-      rw [map_add, coroot_single, coroot_single, (isFiniteType_cartan τ).apply_self i, hij]
-      norm_num
-    rw [hc, one_smul]
-    module
-  exact ⟨simple τ i * simple τ j, by rw [mul_smul, simple_smul, simple_smul, h1, h2]⟩
-
 private abbrev g5_e6Edge (a b : Fin 6) : Prop :=
   Tag.cartan .E6 a b = -1 ∧ Tag.cartan .E6 b a = -1
 
@@ -180,7 +158,7 @@ theorem ggG5_orbit_F4
     {β₀ β : Fin Tag.F4.rank → ℤ} (h₀ : IsRoot .F4 β₀) (h : IsRoot .F4 β)
     (hlen : CFSG.LieType.Steinberg.Adjoint.iform β₀ β₀ = CFSG.LieType.Steinberg.Adjoint.iform β β) :
     ∃ u : WeylGroup .F4, u • β₀ = β := by
-  rcases CFSG.SeitzReduction.F4Pilot.iform_self_eq_two_or_four h₀ with h2 | h4
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self h₀ with h2 | h4
   · have hβ : CFSG.LieType.Steinberg.Adjoint.iform β β = 2 := by rw [← hlen, h2]
     obtain ⟨w₀, hw₀⟩ := CFSG.SeitzReduction.F4Pilot.exists_smul_eq_rootS h₀ h2
     obtain ⟨w, hw⟩ := CFSG.SeitzReduction.F4Pilot.exists_smul_eq_rootS h hβ
@@ -220,8 +198,6 @@ private def g5_e6FixedRoots : List (Fin TwistTag.E6.tag.rank → ℤ) :=
    ![1, 1, 2, 3, 2, 1],
    ![1, 2, 2, 3, 2, 1]]
 
-private instance g5_f4RankNeZero : NeZero (Tag.rank .F4) := ⟨by decide⟩
-
 private def g5_e6FixedWords : List (List (Fin TwistTag.E6.foldedTag.rank)) :=
   [[], [3], [2, 3], [1, 2, 3], [2, 1, 2, 3], [3, 2, 1, 2, 3], [0, 1, 2, 3], [2, 0, 1, 2, 3],
    [1, 2, 0, 1, 2, 3], [2, 1, 2, 0, 1, 2, 3], [3, 2, 0, 1, 2, 3], [3, 1, 2, 0, 1, 2, 3],
@@ -245,7 +221,7 @@ private lemma g5_e6OrbitReflection_smul
     (v : Fin TwistTag.E6.tag.rank → ℤ) :
     TwistTag.E6.orbitReflection a • v = g5_e6OrbitAct a v := by
   unfold TwistTag.orbitReflection
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 private lemma g5_e6ProdOrbitReflection_smul

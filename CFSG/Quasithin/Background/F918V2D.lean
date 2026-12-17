@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F918N6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -16,7 +18,7 @@ variable {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {V
 theorem v2d_le_normalizer (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {A : Subgroup (MulAut X)}
     (hA : A ≤ Tb) : Lb ⊔ A ≤ Subgroup.normalizer (Lb : Set (MulAut X)) := by
   refine sup_le Subgroup.le_normalizer fun a ha => ?_
-  have := n6_Tb_le_normalizer h (hA ha)
+  have := n5_le_normalizer h (hA ha)
   rwa [hML] at this
 
 theorem v2d_conj_mem (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {A : Subgroup (MulAut X)}
@@ -33,12 +35,12 @@ theorem v2d_cent (h : Z35 Mb Tb Lb Vb) {g : MulAut X} (hg : g ∈ Mb ⊔ Tb) (hg
     have := congrArg (fun φ : MulAut X => φ w) hg2
     simpa [pow_two, MulAut.mul_apply] using this
   obtain ⟨m₀, hm₀, a₀, ha₀, hga⟩ :=
-    (B19Aux.mem_sup_iff_of_le_normalizer (n6_Tb_le_normalizer h)).1 hg
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (n5_le_normalizer h)).1 hg
   have hfix : ∀ a ∈ Tb, ∀ v ∈ Vb.map a.toMonoidHom, g v = v := by
     intro a ha
     have hmap : (Vb.map a.toMonoidHom).map g.toMonoidHom = Vb.map (a₀ * a).toMonoidHom := by
-      rw [n6_map_map, hga, mul_assoc, ← n6_map_map]
-      exact n6_map_eq_of_mem_stabSub (n6_stab_map h (Tb.mul_mem ha₀ ha) hm₀)
+      rw [map_map_mulAut, hga, mul_assoc, ← map_map_mulAut]
+      exact n7_map_eq_of_mem_stabSub (n6_stab_map h (Tb.mul_mem ha₀ ha) hm₀)
     have heq := n6_eq_of_map h ha (Tb.mul_mem ha₀ ha) hmap fun m hm v _ => hgc m hm v
     have hst : ∀ v ∈ Vb.map a.toMonoidHom, g v ∈ Vb.map a.toMonoidHom := by
       intro v hv
@@ -55,7 +57,7 @@ theorem v2d_cent (h : Z35 Mb Tb Lb Vb) {g : MulAut X} (hg : g ∈ Mb ⊔ Tb) (hg
 
 theorem v2d_commV_top (h : Z35 Mb Tb Lb Vb) : commV Lb = ⊤ := by
   have := n6_commSub_W h (le_refl Tb) Tb.one_mem
-  rwa [h.gen, n6_conjAutSub_one, ← commV_eq_commSub] at this
+  rwa [h.gen, SmithD37.conj_one_b, ← commV_eq_commSub] at this
 
 theorem v2d_exists_move (h : Z35 Mb Tb Lb Vb) : ∃ t ∈ Tb, Vb.map t.toMonoidHom ≠ Vb := by
   by_contra hall
@@ -68,7 +70,7 @@ theorem v2d_irrSec (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {t : MulAut X} (ht : t 
     ⊥ ≤ Vb.map t.toMonoidHom ∧ Vb.map t.toMonoidHom ≤ ⊤ ∧
       XMod.IsInv ↥Lb (Vb.map t.toMonoidHom) ∧ XMod.IsIrrSec ↥Lb ⊥ (Vb.map t.toMonoidHom) := by
   subst hML
-  refine ⟨bot_le, le_top, fun k w hw => n6_inv_map h ht k.2 hw, bot_lt_iff_ne_bot.2 fun h0 => ?_,
+  refine ⟨bot_le, le_top, fun k w hw => n5_map_inv h ht k.2 hw, bot_lt_iff_ne_bot.2 fun h0 => ?_,
     fun J hJ _ hJS => ?_⟩
   · exact h.irr.2.1.ne' ((Subgroup.map_eq_bot_iff_of_injective _ t.injective).1 h0)
   · exact n6_irr_map h ht hJS fun m hm u hu => hJ ⟨m, hm⟩ u hu
@@ -80,9 +82,9 @@ theorem v2d_eq_of_secIsoL (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {t t' : MulAut X
   subst hML
   obtain ⟨e, he⟩ := InternalSec.equiv_of_secIsoL hiso
   refine h.homog t ht t' ht' ⟨e, fun m l l' hl => ?_⟩
-  have hw : (m : MulAut X) (l : X) ∈ Vb.map t.toMonoidHom := n6_inv_map h ht m.2 l.2
+  have hw : (m : MulAut X) (l : X) ∈ Vb.map t.toMonoidHom := n5_map_inv h ht m.2 l.2
   have hw' : (m : MulAut X) ((e l : ↥(Vb.map t'.toMonoidHom)) : X) ∈ Vb.map t'.toMonoidHom :=
-    n6_inv_map h ht' m.2 (e l).2
+    n5_map_inv h ht' m.2 (e l).2
   have hkey := he m l hw hw'
   have hl' : (⟨(m : MulAut X) (l : X), hw⟩ : ↥(Vb.map t.toMonoidHom)) = l' := Subtype.ext hl
   rw [hl'] at hkey
@@ -114,7 +116,7 @@ theorem v2d_sqtk (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) (hA21 : AsA21SQTKSection)
       simp [hy]
   have hq' : CFSG.IsQuasisimple ↥(⊤ : Subgroup ↥Lb) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm h.quasi
-  refine hA21 S hS H _ ψ hψ ⊤ (B5.layer_eq_top_of_quasisimple hq') fun g => ⟨0, ?_⟩
+  refine hA21 S hS H _ ψ hψ ⊤ (WholeGroup.layer_eq_top_of_isQuasisimple hq') fun g => ⟨0, ?_⟩
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective g
   rw [pow_zero, pow_one, QuotientGroup.eq_one_iff]
   trivial
@@ -141,7 +143,7 @@ theorem x_core_sumNatDual {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgro
   have hJG : J ≤ G := B6.ffJ_le G
   have hJn : ∀ g ∈ G, ∀ j ∈ J, g * j * g⁻¹ ∈ J := fun g hg j hj =>
     (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_ffJ G hg) j).mp hj
-  have hBJ : B ≤ J := B6.le_ffJ hB
+  have hBJ : B ≤ J := B19.le_ffJ hB
   have hQ : pCoreOf 2 G = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hQ2 : IsPGroup 2 ↥(pCoreOf 2 G) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G
@@ -188,8 +190,8 @@ theorem x_core_sumNatDual {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgro
     rw [hQ] at this
     exact le_bot_iff.1 this
   have hJsqtk : IsQuotientOfSQTKTC ↥J :=
-    n6_isQuotientOfSQTK_of_le (hJG.trans hGMT) h.qsqtk
-  have hb53 : B53Hyp J := ⟨hQJ, (InternalSec.ffJ_ffJ _).symm, n6_b53_clause hJsqtk⟩
+    isQuotientOfSQTK_of_le_aux (hJG.trans hGMT) h.qsqtk
+  have hb53 : B53Hyp J := ⟨hQJ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm, n6_b53_clause hJsqtk⟩
   have hJne : J ≠ ⊥ := fun hJ0 => hB.2.1 (eq_bot_iff.2 (hJ0 ▸ hBJ))
   have hcases := hB56 X h.exp J hJne hb53
   have hcomm := v2d_commV_top h
@@ -198,7 +200,7 @@ theorem x_core_sumNatDual {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgro
       (fun j hj m hm => hMn j (hJG hj) m hm) hcomm hcases
   have hZ : centerOf J ≤ Lb := hF ▸ InternalSec.centerOf_le_quasithinGenFitting J
   have hb51 : B51Hyp J Lb := by
-    refine ⟨?_, h.quasi, v2d_sqtk h hML hA21, hLJ, hQJ, (InternalSec.ffJ_ffJ _).symm⟩
+    refine ⟨?_, h.quasi, v2d_sqtk h hML hA21, hLJ, hQJ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩
     rw [hF, sup_eq_left.2 hZ]
   have hfix : fixV Lb = ⊥ := by rw [← hML]; exact h.fix
   have h3 := (hB51 X h.exp J Lb hb51).2.2.1
@@ -208,7 +210,7 @@ theorem x_core_sumNatDual {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgro
   · exfalso
     obtain ⟨t, ht, htV⟩ := v2d_exists_move h
     have hiso := hhom.2 _ _ (v2d_irrSec h hML (Tb.one_mem)) (v2d_irrSec h hML ht)
-    exact htV ((v2d_eq_of_secIsoL h hML Tb.one_mem ht hiso).symm.trans (n6_map_one Vb))
+    exact htV ((v2d_eq_of_secIsoL h hML Tb.one_mem ht hiso).symm.trans (n5_map_one Vb))
   · exact hsum
 
 end XCore

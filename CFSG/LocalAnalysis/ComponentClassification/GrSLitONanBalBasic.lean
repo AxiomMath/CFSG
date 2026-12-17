@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisTools
 public import CFSG.RankThree.OddKernel.OddLift
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.ComponentClassification.GrSLit.ONanBal
 open Subgroup CFSG.ABGLocalTools
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow_two {u : X} {k : ℕ} (hu : u ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers u) := by
-  have hd : orderOf u ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hu
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
 
 omit [Finite X] in
 theorem isPGroup_zpowers_conj {u : X} (hu : IsPGroup 2 (zpowers u)) (g : X) :
@@ -40,7 +35,7 @@ theorem exists_conj_of_inv_mul_mem {N : Subgroup X} [hNn : N.Normal] (hN : Odd (
   have hvM : v ∈ N ⊔ zpowers u := by
     have e : v = u * (u⁻¹ * v) := by group
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers u)) (mem_sup_left h)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers u)) (Subgroup.mem_sup_left h)
   obtain ⟨c, hcM, hc⟩ := CFSG.ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hSyl
     (zpowers_le.2 hvM) hv
   have hcM' : c ∈ ((N ⊔ zpowers u : Subgroup X) : Set X) := hcM

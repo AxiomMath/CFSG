@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section6E
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +79,7 @@ theorem not_three_dvd_of_le_R
   have htD : h.t ∈ Subgroup.normalizer (D : Set G) := Subgroup.centralizer_le_normalizer _
     (Subgroup.mem_centralizer_iff.mpr fun _ hx => b.R_comm_t (hDR hx))
   have hτD : b.τ ∈ Subgroup.normalizer (D : Set G) :=
-    mem_normalizer_of_conj_mem fun x hx => by rw [b.τ_inv x (hDR hx)]; exact D.inv_mem hx
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by rw [b.τ_inv x (hDR hx)]; exact D.inv_mem hx
   have hTD := b.T_le_normalizer htD hτD
   have hPD : d.P ≤ Subgroup.normalizer (D : Set G) := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy =>
@@ -105,7 +106,7 @@ theorem not_three_dvd_of_le_R
     have hxx : x * x = 1 := by
       calc x * x = x * x⁻¹ := by rw [← h1]
         _ = 1 := mul_inv_cancel x
-    exact Subgroup.mem_bot.mpr (eq_one_of_mul_self_of_odd hxx (Odd.of_dvd_nat
+    exact Subgroup.mem_bot.mpr (eq_one_of_odd_orderOf_of_mul_self hxx (Odd.of_dvd_nat
       (h.odd_card_of_isPGroup hp hDp) (Subgroup.orderOf_dvd_natCard _ hx.1)))
   have huw : ∀ g ∈ Subgroup.normalizer (D : Set G), g * h.t * g⁻¹ ≠ h.t * b.τ := by
     intro g hg hgt

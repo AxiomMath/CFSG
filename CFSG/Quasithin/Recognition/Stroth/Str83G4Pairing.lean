@@ -701,7 +701,7 @@ theorem str83G4_y_ne_x
     (Subgroup.mem_normalizer_iff.mp (hNZ2 (hL2P2 d.hwH2)) x).mp (hZ1Z2 (hcomm hx))
   have hzQ : d.w * x * d.w⁻¹ ∈ Q1 L1 L2 S :=
     str83X_le_q1 hfr (z2_le_str83X L1 L2 S hwz)
-  exact (CFSG.mem_conjugate_iff (Q1 L1 L2 S) d.w x).mpr hzQ
+  exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' (Q1 L1 L2 S) d.w x).mpr hzQ
 
 theorem str83G4_relIndex_x_y_eq_of_eq_one_or
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a)

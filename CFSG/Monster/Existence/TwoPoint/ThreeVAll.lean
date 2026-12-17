@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Existence.TwoPoint.ThreeV
 public import CFSG.Monster.Existence.TwoPoint.GriessGraph
 import all CFSG.Monster.Existence.TwoPointConj
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -106,7 +107,7 @@ theorem threeVData_MGriess
   have hG := gmsF1Type_MGriess_uncond
   have hCa := natCard_cent_tGriess_of hA
   obtain ⟨y, hy, hs3, -, -, h3A, h3C⟩ :=
-    oddShapes_MGriess I hex hcard hCa hTh CFSG.Monster.Existence.Compat.card_nativeTh
+    oddShapes_MGriess I hex hcard hCa hTh natCard_Th_eq_monsterThOrder
       exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   have hy0 : IsConj tGriess (y 0) := (hy 0).1.1

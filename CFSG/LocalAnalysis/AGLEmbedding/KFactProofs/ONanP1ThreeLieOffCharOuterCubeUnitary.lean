@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.SubfieldPairs.SUOddTwoBig
 public import CFSG.LieType.SeitzGeneration.FixPlaneGenUnitary
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharOuterCube
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,16 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCUnitaryModel
   CFSG.RankThree.PartOne.CTP CFSG.Assembly.LowTwoRank CFSG.LieType.SeitzGeneration
 open CFSG.Open (IsElemAbelian)
-
-theorem card_map_of_forall_eq_one {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    (A : Subgroup G) (hA : ∀ x ∈ A, φ x = 1 → x = 1) : Nat.card (A.map φ) = Nat.card A := by
-  have hinj : Function.Injective (φ.comp A.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hA x x.2 hx)
-  rw [show A.map φ = (φ.comp A.subtype).range by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
 
 theorem exists_cube_twistedA {m : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA m q).Valid) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

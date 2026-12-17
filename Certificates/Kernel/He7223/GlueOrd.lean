@@ -3,6 +3,9 @@ module
 
 public import Certificates.Kernel.He7223.GlueB
 public import CFSG.Certificates.Kernel.Misc.F2MatGroup
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Certificates.Kernel.VecKSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -221,44 +224,6 @@ theorem cent_Q'
   cent_Q hx fun i => (Subgroup.mem_centralizer_iff.mp hc _
     (mem_eSub ebasis_Q ⟨i, by have := i.2; omega⟩)).symm
 
-theorem card_nsGrp :
-    Nat.card nsGrp = 138240 := by
-  have ha : ∀ j, ![elt (nsW.getD 6 []), elt (nsW.getD 11 [])] j ∈ eNorm ebasis_E :=
-    Fin.forall_fin_two.mpr nsGen_mem_eNorm
-  have hR : nsGrp ≤ heAutGroup := by
-    refine closure_le_heAut fun x hx => ?_
-    rcases hx with ⟨j, rfl⟩ | ⟨i, rfl⟩
-    · fin_cases j
-      · exact ⟨_, GW_letters2 0 (by norm_num), by rw [nsW_eq.1]; rfl⟩
-      · exact ⟨_, GW_letters2 1 (by norm_num), by rw [nsW_eq.2]; rfl⟩
-    · exact ⟨_, getD_letters eW_letters2 (by rw [eW_len]; exact i.2), rfl⟩
-  have h := card_closure_of_recK ebasis_E _ ha (fun x hx hc => cent_E' (hR hx) hc)
-    (G := gen NS) (fun j => by
-      fin_cases j
-      · exact eMat_E (ha 0) (congrArg elt nsW_eq.1) (GW_letters2 0 (by norm_num)) ch7223mNs0
-      · exact eMat_E (ha 1) (congrArg elt nsW_eq.2) (GW_letters2 1 (by norm_num)) ch7223mNs1)
-    (by norm_num) (by norm_num) ch7223ns_head ch7223ns_recs
-  exact h.trans (by norm_num)
-
-theorem card_n7Grp :
-    Nat.card n7Grp = 21504 := by
-  have ha : ∀ j, ![elt (n7W.getD 3 []), elt (n7W.getD 9 [])] j ∈ eNorm ebasis_Q :=
-    Fin.forall_fin_two.mpr n7Gen_mem_eNorm
-  have hR : n7Grp ≤ heAutGroup := by
-    refine closure_le_heAut fun x hx => ?_
-    rcases hx with ⟨j, rfl⟩ | ⟨i, rfl⟩
-    · fin_cases j
-      · exact ⟨_, GW_letters2 2 (by norm_num), by rw [n7W_eq.1]; rfl⟩
-      · exact ⟨_, GW_letters2 3 (by norm_num), by rw [n7W_eq.2]; rfl⟩
-    · exact ⟨_, getD_letters qW_letters2 (by rw [qW_len]; exact i.2), rfl⟩
-  have h := card_closure_of_recK ebasis_Q _ ha (fun x hx hc => cent_Q' (hR hx) hc)
-    (G := gen N7) (fun j => by
-      fin_cases j
-      · exact eMat_Q (ha 0) (congrArg elt n7W_eq.1) (GW_letters2 2 (by norm_num)) ch7223mN70
-      · exact eMat_Q (ha 1) (congrArg elt n7W_eq.2) (GW_letters2 3 (by norm_num)) ch7223mN71)
-    (by norm_num) (by norm_num) ch7223n7_head ch7223n7_recs
-  exact h.trans (by norm_num)
-
 theorem card_lGrp :
     Nat.card lGrp = 69120 := by
   have ha : ∀ j, ![elt (lg 0), elt (lg 1), elt (lg 2)] j ∈ eNorm ebasis_E := fun j => by
@@ -358,9 +323,9 @@ theorem rhoB_lg {j : ℕ}
   ext r i
   simp only [rhoB, Matrix.of_apply]
   rw [matOfF_apply, ← testBit_colF 6 _ i r r.2, ← bit_eq_testBit]
-  have h1 := allN_ct h i i.2
-  rw [strictB_eq'] at h1
-  have h2 := allN_ct h1 r r.2
+  have h1 := CFSG.KC.WordPts.allN_tt h i i.2
+  rw [CFSG.KC.SurjK.Pf.strictB_m] at h1
+  have h2 := CFSG.KC.WordPts.allN_tt h1 r r.2
   have hev := evW_eq letRep_LU (lettersOK_mono (by rw [gens3_length]; norm_num)
     (LG_letters j hj)) (bF i)
   have hiff : elt (lg j) (bF i) = bF r ↔
@@ -391,15 +356,15 @@ theorem card_lFix :
       map_one' := rhoB_one
       map_mul' := fun x y => rhoB_mul x (lGrp_maps y y.2) }
   let g : Fin 3 → lGrp := fun j => ⟨elt (lg j), lg_mem_lGrp j.2⟩
-  obtain ⟨h0, h12⟩ := andB_true ch7223lB
-  obtain ⟨h1, h2⟩ := andB_true h12
+  obtain ⟨h0, h12⟩ := CFSG.KC.VecK.andB_true ch7223lB
+  obtain ⟨h1, h2⟩ := CFSG.KC.VecK.andB_true h12
   have hg : ∀ j : Fin 3, ψ (g j) = matOfF 6 (gen BB j) := fun j => by
     fin_cases j
     · exact rhoB_lg (by norm_num) h0
     · exact rhoB_lg (by norm_num) h1
     · exact rhoB_lg (by norm_num) h2
   have hgen : Subgroup.closure {x | (∃ j, g j = x) ∨ ψ x = 1} = ⊤ := by
-    rw [eq_top_iff, ← closure_preimage_eq_top (H := lGrp) (S := {x | ∃ w ∈ lsGenW, elt w = x}) rfl]
+    rw [eq_top_iff, ← CFSG.s12_closure_preimage_eq_top (X := lGrp) (E := {x | ∃ w ∈ lsGenW, elt w = x}) rfl]
     refine Subgroup.closure_mono fun x hx => Or.inl ?_
     obtain ⟨w, hw, hx⟩ := hx
     obtain ⟨j, hj, rfl⟩ := lsGenW_cases hw

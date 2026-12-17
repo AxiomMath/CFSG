@@ -19,30 +19,6 @@ open CFSG.Open
 
 namespace LinEngine
 
-theorem eq_one_of_pow_eq_one_of_not_dvd {F : Type*} [Field F] [Fintype F] {p : ℕ}
-    (hp : p.Prime) (hpd : ¬ p ∣ Fintype.card F - 1) {x : F} (hx : x ^ p = 1) : x = 1 := by
-  classical
-  have hx0 : x ≠ 0 := by
-    rintro rfl
-    rw [zero_pow hp.ne_zero] at hx
-    exact zero_ne_one hx
-  let u : Fˣ := Units.mk0 x hx0
-  have hu : u ^ p = 1 := by
-    refine Units.ext ?_
-    rw [Units.val_pow_eq_pow_val, Units.val_one, Units.val_mk0]
-    exact hx
-  have hdvd : orderOf u ∣ p := orderOf_dvd_of_pow_eq_one hu
-  have hcard : orderOf u ∣ Fintype.card Fˣ := by
-    have h := Subgroup.card_subgroup_dvd_card (Subgroup.zpowers u)
-    rw [Nat.card_zpowers] at h
-    rwa [Nat.card_eq_fintype_card] at h
-  rcases (Nat.dvd_prime hp).1 hdvd with h1 | hp'
-  · have h2 : u = 1 := orderOf_eq_one_iff.1 h1
-    exact Units.ext_iff.1 h2
-  · exfalso
-    rw [hp', Fintype.card_units] at hcard
-    exact hpd hcard
-
 section Diagonal
 
 variable {F : Type*} [Field F]

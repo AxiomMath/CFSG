@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -84,22 +86,22 @@ theorem l3gj_exists_frobModel {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.Is
   have hGp : Group.IsPerfect ↥(slPi π 3 (p ^ f) K) := (Group.isPerfect_def).2 hGq.1
   have hcQ : Subgroup.center (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)) = ⊥ :=
     Group.IsPerfect.center_quotient_center_eq_bot _
-  have hZ : Subgroup.center Y = ⊥ := center_eq_bot_of_mulEquiv_of_center_eq_bot e hcQ
+  have hZ : Subgroup.center Y = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hcQ
   set ε : Y ≃* pkg.M := e.trans pkg.η with hε
   have hβ3 : MulAut.congr ε α ^ 3 = 1 := by rw [← map_pow, h3, map_one]
   rcases pkg.dich _ hβ3 with hin | ⟨σ, hσ, κ, hκ, hβ⟩
   · exfalso
     apply hα
     refine eq_one_of_inndiag_model hY pkg.good ((barEquivBot hZ).trans ε) ?_ hf
-    rw [congr_trans', congr_barEquivBot]
+    rw [congr_trans_apply, congr_barEquivBot]
     exact hin
   · let e2 : Y ≃* (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)) :=
       (ε.trans κ⁻¹).trans pkg.η.symm
     have hc : MulAut.congr e2 α = centerDescend _ (frobSL hK σ) := by
       have h1 : MulAut.congr e2 α =
           MulAut.congr pkg.η.symm (MulAut.congr κ⁻¹ (MulAut.congr ε α)) := by
-        rw [congr_trans', congr_trans']
-      rw [h1, hβ, congr_self, inv_inv]
+        rw [congr_trans_apply, congr_trans_apply]
+      rw [h1, hβ, mulAut_congr_eq, inv_inv]
       have h2 : κ⁻¹ * (κ * MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) * κ⁻¹) * κ =
           MulAut.congr pkg.η (centerDescend _ (frobSL hK σ)) := by group
       rw [h2]

@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainSylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainFactors
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,35 +22,11 @@ open Involution SectionSix AschbacherToolkit CFSG.ABGLocalTools
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G}
   {Abar : Fin 2 → Subgroup (D ⧸ aschbacherThm5OddCore D)}
 
-omit [Finite G] in
-theorem isPGroup_zpowers_two {y : G} {k : ℕ} (hy : y ^ (2 ^ k) = 1) :
-    IsPGroup 2 (Subgroup.zpowers y) := by
-  rintro ⟨z, hz⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine ⟨k, Subtype.ext ?_⟩
-  change (y ^ n) ^ (2 ^ k) = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy, one_zpow]
-
 theorem IsSylowOf.card_le_of_le {p : ℕ} [Fact p.Prime] {P Q K : Subgroup G}
     (hP : IsSylowOf p P K) (hQK : Q ≤ K) (hQ : IsPGroup p Q) : Nat.card Q ≤ Nat.card P := by
-  obtain ⟨P', hP', hQP'⟩ := exists_isSylowOf_le hQK hQ
+  obtain ⟨P', hP', hQP'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hQK hQ
   rw [hP.card_eq, ← hP'.card_eq]
   exact Subgroup.card_le_of_le hQP'
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A K : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hK : x ∈ K) :
-    x ∈ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨hyA, hyK⟩
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA y).mp hyA,
-      K.mul_mem (K.mul_mem hK hyK) (K.inv_mem hK)⟩
-  · rintro ⟨hyA, hyK⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.mp hA y).mpr hyA, ?_⟩
-    have h1 := K.mul_mem (K.mul_mem (K.inv_mem hK) hyK) hK
-    simpa [mul_assoc] using h1
 
 namespace FieldHyps
 
@@ -78,9 +60,9 @@ theorem isSylowOf_inf_normalizer (hin : SectionSevenBase) (hC : Counterexample G
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hF.norm i)
   have hRX : R ≤ A ⊓ K := fun x hx =>
     ⟨(hR.le hx).1, hcK x (Subgroup.mem_centralizer_singleton_iff.mp (hR.le hx).2)⟩
-  have htX : t ∈ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := mem_normalizer_inf htA htK
+  have htX : t ∈ Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) := uc22r3e5c_normalizer_inf_of_mem htA htK
   have hT2 : IsPGroup 2 (Subgroup.zpowers t) :=
-    isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq]; exact ht2)
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, sq]; exact ht2)
   have hRt : R ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
     intro x hx
     apply Subgroup.centralizer_le_normalizer
@@ -93,7 +75,7 @@ theorem isSylowOf_inf_normalizer (hin : SectionSevenBase) (hC : Counterexample G
     IsPGroup.to_sup_of_normal_right' hR.isPGroup hT2 hRt
   have hRtY : R ⊔ Subgroup.zpowers t ≤ (A ⊓ K) ⊔ Subgroup.zpowers t :=
     sup_le_sup_right hRX _
-  obtain ⟨S₀, hS₀, hRS₀⟩ := exists_isSylowOf_le hRtY hRt2
+  obtain ⟨S₀, hS₀, hRS₀⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hRtY hRt2
   have hYN : (A ⊓ K) ⊔ Subgroup.zpowers t ≤
       Subgroup.normalizer ((A ⊓ K : Subgroup G) : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr htX)
@@ -156,7 +138,7 @@ theorem isSylowOf_inf_normalizer (hin : SectionSevenBase) (hC : Counterexample G
     rw [← hk, hcw]
     refine ⟨t, htm, ?_⟩
     simp
-  rcases fin_two_cases hjm k with hkj | hkm
+  rcases mem_planes hjm k with hkj | hkm
   ·
     rw [hkj] at hctk
     have hctc : aschbacherThm5Centralizes (aschbacherThm5Core B) Lm (c * t) :=
@@ -172,7 +154,7 @@ theorem isSylowOf_inf_normalizer (hin : SectionSevenBase) (hC : Counterexample G
     have hcnorm : ∀ k' : Fin 2, (aschbacherThm5Preimage B (conjFactors D Abar g k')).map
         (MulAut.conj c).toMonoidHom = aschbacherThm5Preimage B (conjFactors D Abar g k') := by
       intro k'
-      rcases fin_two_cases hjm k' with h | h
+      rcases mem_planes hjm k' with h | h
       · rw [h]
         exact map_other_of_map hC'.hyp hcN hjm.symm hcLm
       · rw [h]
@@ -216,8 +198,8 @@ theorem inf_normalizer_le_normalizer (hC : Counterexample G D 2 Abar) {i j m : F
   have htwo : ∀ y ∈ X, ∀ n : ℕ, y ^ (2 ^ n) = 1 → y ∈ Subgroup.normalizer (Lm : Set G) := by
     intro y hy n hyn
     have hQ : Subgroup.zpowers y ≤ X := Subgroup.zpowers_le.mpr hy
-    obtain ⟨P', hP', hyP'⟩ := exists_isSylowOf_le hQ (isPGroup_zpowers_two hyn)
-    obtain ⟨k, hkX, hk⟩ := IsSylowOf.exists_conj hR hP'
+    obtain ⟨P', hP', hyP'⟩ := RankThree.PartTwo.Sec18.Item1810Proof.exists_isSylowOf_ge hQ (HSFLit.Sec8.isPGroup_zpowers_of_pow hyn)
+    obtain ⟨k, hkX, hk⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hR hP'
     have hρR : k⁻¹ * y * k ∈ R := by
       have h1 : y ∈ R.map (MulAut.conj k).toMonoidHom := hk ▸ hyP' (Subgroup.mem_zpowers y)
       obtain ⟨ρ, hρ, hρy⟩ := h1
@@ -232,9 +214,9 @@ theorem inf_normalizer_le_normalizer (hC : Counterexample G D 2 Abar) {i j m : F
     obtain ⟨l, hl⟩ := hC'.hyp.hperm k hkK m
     have hmap : (Lm.map (MulAut.conj k).toMonoidHom).map (MulAut.conj y).toMonoidHom =
         Lm.map (MulAut.conj k).toMonoidHom := by
-      rw [← map_conj_mul, show y * k = k * (k⁻¹ * y * k) by group, map_conj_mul, hρN]
+      rw [← conj_map_mul, show y * k = k * (k⁻¹ * y * k) by group, conj_map_mul, hρN]
     rw [hl] at hmap
-    rcases fin_two_cases hjm l with h | h
+    rcases mem_planes hjm l with h | h
     · rw [h] at hmap
       exact hother _ hy.2 (Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmap)
     · rw [h] at hmap

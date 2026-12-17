@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Alpha
 public import CFSG.LocalAnalysis.GLTheoremB.AltAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -100,15 +101,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ}
 
-omit [Finite G] in
-theorem barX_mk_mem_normalizer {p : ℕ} {M S : Subgroup G} {g : G} (hgM : g ∈ M)
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hgM⟩ ∈
-      Subgroup.normalizer ((barX p M S : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)) :
-        Set (↥M ⧸ GLAPPrimeCore p ↥M)) :=
-  barX_le_normalizer (S := S) (T := Subgroup.zpowers g) ((Subgroup.zpowers_le).2 hg)
-    ⟨⟨g, hgM⟩, (Subgroup.mem_subgroupOf).2 (Subgroup.mem_zpowers g), rfl⟩
-
 theorem le_normalizer_barX_gammaD (h91 : Lemma91ii) (hSt : GLStanding G m p) {B M : Subgroup G}
     (hB : IsBOneMax p B) (hM : IsPreUniquenessTwoLocal p B M) {D : Subgroup G} (hDB : D ≤ B)
     {d : G} (hd : d ∈ D) (hd1 : d ≠ 1) (hdM : d ∈ M) {L : Subgroup G} (hL : GLAPComponent p M L)
@@ -160,7 +152,7 @@ theorem le_normalizer_barX_gammaD (h91 : Lemma91ii) (hSt : GLStanding G m p) {B 
   have haG : (a : G) ∈ pCoreOf 2 A := ⟨a, ha, rfl⟩
   have hsub : pCoreOf 2 A ≤ Subgroup.normalizer (gammaD D : Set G) := by
     have h1 : pCoreOf 2 A ≤ pCoreOf 2 (M ⊓ C) :=
-      pCoreOf_le_of_isSubnormal 2 (isSubnormal_inf hL.2.1 C)
+      Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 2 (IsSubnormal.inf hL.2.1 C)
     have h2 := h91 G m p hSt B M hB hM d hdB hd1
     have h3 : pCoreOf 2 C ≤ sigmaStar D :=
       le_iSup_of_le d (le_iSup_of_le hd (le_iSup_of_le hd1 le_rfl))
@@ -307,8 +299,8 @@ theorem lemma99Data_of_gamma (h91 : Lemma91ii) (hSt : GLStanding G m p) {B M : S
       have hbM : b ∈ M := hBM hb
       have hbA : b ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) :
           Set G) :=
-        mem_normalizer_inf (hBL hb) (Subgroup.le_normalizer
-          (le_centralizer_of_mem hB.1.1 hdB hb))
+        i183_mem_normalizer_inf (hBL hb) (Subgroup.le_normalizer
+          (GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hdB hb))
       refine mem_normalizer_iff_gLBConj_eq.2 (gLBConj_eq_of_barX_eq hp hAM hK1 hbM hbA ?_)
       rw [hbar]
       exact mem_normalizer_iff_gLBConj_eq.1

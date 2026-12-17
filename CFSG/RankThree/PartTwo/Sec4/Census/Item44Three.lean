@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44ThreeFour
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44ThreeGL
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartOne
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -114,7 +116,7 @@ theorem primeThreeLinear : PrimeThreeLinear := by
           have := hpg.isNilpotent
           have : Group.IsPerfect SL(3, ZMod 3) := isQuasisimple_SL3_three.1
           have : Nontrivial SL(3, ZMod 3) :=
-            Finite.one_lt_card_iff_nontrivial.mp (by rw [card_SL3_three]; norm_num)
+            Finite.one_lt_card_iff_nontrivial.mp (by rw [card_specialLinearGroup_fin_three_zmod_three]; norm_num)
           exact Group.IsPerfect.not_isSolvable SL(3, ZMod 3) inferInstance
         · rw [center_SL3_three, le_bot_iff, Subgroup.map_eq_bot_iff] at hle
           exact hle

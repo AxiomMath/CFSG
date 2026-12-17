@@ -17,7 +17,7 @@ theorem commutator_mem_pPrimeCore_of_component {H : Type} [Group H] [Finite H] {
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set q : H →* H ⧸ pPrimeCore 2 H := QuotientGroup.mk' (pPrimeCore 2 H) with hq
   have hqs : Function.Surjective q := QuotientGroup.mk'_surjective _
-  have hodd : Odd (Nat.card (pPrimeCore 2 H)) := TwoThin.odd_card_pPrimeCore H
+  have hodd : Odd (Nat.card (pPrimeCore 2 H)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore H
   have hsolv : Group.IsSolvable (pPrimeCore 2 H) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hnot : ¬ J ≤ q.ker := by
     rw [hq, QuotientGroup.ker_mk']

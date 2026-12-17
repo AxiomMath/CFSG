@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2One
 public import CFSG.LocalAnalysis.WeakClosure81.W183K3Quasi
 import CFSG.LocalAnalysis.WeakClosure81.W183K3Dyn
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +57,7 @@ private theorem w183K3Core_mem_center_of_mem_quasiCentre' {L : Subgroup (LGL 2 V
   exact ((mem_quasiCentre.mp hz).2 (y : LGL 2 V) y.2).symm
 
 omit [Finite V] in
-private theorem w183K3Core_orderOf_odd_of_mem_quasiCentre {L : Subgroup (LGL 2 V)}
+public theorem w183K3Core_orderOf_odd_of_mem_quasiCentre {L : Subgroup (LGL 2 V)}
     (hodd : Odd (Nat.card ↥(Subgroup.center ↥L))) {z : LGL 2 V} (hz : z ∈ quasiCentre L) :
     Odd (orderOf z) := by
   obtain ⟨hzL, hzc⟩ := mem_quasiCentre.mp hz
@@ -276,7 +278,7 @@ theorem QuasiCore.inf_ker_psiQuot_eq_bot (c : QuasiCore R L N) {D : Subgroup (LG
   have hdN : (d : LGL 2 V) ∈ N := c.cent (d : LGL 2 V) d.2 hcent
   have hmem : (d : LGL 2 V) ∈ D ⊓ N := ⟨hdD', hdN⟩
   have hd1 : (d : LGL 2 V) = 1 := by
-    rw [isPGroup_inf_odd_eq_bot hD2 c.odd] at hmem
+    rw [RonanF13.inf_eq_bot_of_odd hD2 c.odd] at hmem
     simpa using hmem
   exact Subtype.ext hd1
 

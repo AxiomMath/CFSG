@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SKFJ3S6
 public import CFSG.RankThree.PartTwo.KFacts.K426J3
 public import Certificates.Certificate142200
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,20 +31,6 @@ theorem evalW_mem_of_forall {m : ℕ} {G : Type*} [Group G] {H : Subgroup G} {g 
     cases b
     · exact H.mul_mem (H.inv_mem (hg i)) ih
     · exact H.mul_mem (hg i) ih
-
-theorem centralizer_pow_two_eq_of_pow_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    Subgroup.centralizer ({x ^ 2} : Set G) = Subgroup.centralizer {x} := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have hx4 : (x ^ 2) ^ 2 = x := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ, hx, one_mul]
-  constructor
-  · intro h
-    have h2 : Commute y ((x ^ 2) ^ 2) := (Commute.pow_right (Commute.symm (Commute.symm h)) 2)
-    rw [hx4] at h2
-    exact h2.eq
-  · intro h
-    exact (Commute.pow_right h 2).eq
 
 @[expose] noncomputable def j3tU : Equiv.Perm (Fin 6156) := evalW j3tD j3tWu
 
@@ -131,19 +120,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
   CFSG.Sporadic.Schreier CFSG.CosetTable CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest
   CFSG.RankThree.PartTwo.KFacts.K426
 
-theorem conj_inv_mem_centralizer_of_mem {G : Type*} [Group G] {k x y : G}
-    (h : y ∈ Subgroup.centralizer ({k * x * k⁻¹} : Set G)) :
-    k⁻¹ * y * k ∈ Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at h ⊢
-  calc k⁻¹ * y * k * x = k⁻¹ * (y * (k * x * k⁻¹)) * k := by group
-    _ = k⁻¹ * ((k * x * k⁻¹) * y) * k := by rw [h]
-    _ = x * (k⁻¹ * y * k) := by group
-
-
-theorem closure_range_j3tD_le_j3P : Subgroup.closure (Set.range j3tD) ≤ j3P := by
-  rw [Subgroup.closure_le]
-  rintro _ ⟨i, rfl⟩
-  exact j3tD_mem i
 
 theorem j3tB0_le_D : j3tB0 ≤ Subgroup.closure (Set.range j3tD) := by
   rw [j3tB0, Subgroup.closure_le]
@@ -263,7 +239,7 @@ theorem false_of_le_centralizer_caseB {k : Equiv.Perm (Fin 6156)} (hk : k ∈ j3
       Subgroup.centralizer {j3tXB} := by
     rcases he with rfl | rfl
     · rw [pow_one]
-    · exact centralizer_pow_two_eq_of_pow_three hx3
+    · exact centralizer_sq_eq hx3
   have hK'le : K.map (MulAut.conj k⁻¹).toMonoidHom ≤ Subgroup.centralizer {j3tXB} ⊓ j3P := by
     rintro _ ⟨y, hy, rfl⟩
     have e1 : (MulAut.conj k⁻¹).toMonoidHom y = k⁻¹ * y * k := by
@@ -361,7 +337,7 @@ theorem exists_t_at_x0 {E : Subgroup (Equiv.Perm (Fin 6156))}
   replace hBm : B = j3tB0.map (MulAut.conj m).toMonoidHom := hBm
   set g := j3tGPerm with hg
   set t := m * g * m⁻¹ with ht
-  have hmR : m ∈ j3P := closure_range_j3tD_le_j3P hmD
+  have hmR : m ∈ j3P := HardMathSupport.Dickson.I271.tabJ3_D_le hmD
   have htR : t ∈ j3P := j3P.mul_mem (j3P.mul_mem hmR j3tGPerm_mem) (j3P.inv_mem hmR)
   have hmx : Commute m j3tXA := Subgroup.mem_centralizer_singleton_iff.mp (hDc hmD)
   have htx : t * j3tXA * t⁻¹ = j3tXA ^ 2 := by
@@ -382,7 +358,7 @@ theorem exists_t_at_x0 {E : Subgroup (Equiv.Perm (Fin 6156))}
     exact zpow_mem (pow_mem (Subgroup.mem_zpowers _) 2) k
   set C := Subgroup.centralizer {j3tXA} ⊓ j3P with hC
   have hcC : Subgroup.centralizer ({j3tXA ^ 2} : Set (Equiv.Perm (Fin 6156))) =
-      Subgroup.centralizer {j3tXA} := centralizer_pow_two_eq_of_pow_three hx3
+      Subgroup.centralizer {j3tXA} := centralizer_sq_eq hx3
   have htC : C.map (MulAut.conj t) = C := by
     have hle : C.map (MulAut.conj t) ≤ C := by
       rintro _ ⟨y, ⟨hyc, hyR⟩, rfl⟩
@@ -394,7 +370,7 @@ theorem exists_t_at_x0 {E : Subgroup (Equiv.Perm (Fin 6156))}
       exact conj_mem_centralizer_conj_iff.mpr hyc
     exact Subgroup.eq_of_le_of_card_ge hle (by
       rw [Subgroup.card_map_of_injective (MulAut.conj _).injective])
-  have hDC : D ≤ C := le_inf hDc closure_range_j3tD_le_j3P
+  have hDC : D ≤ C := le_inf hDc HardMathSupport.Dickson.I271.tabJ3_D_le
   have hDeq : ⁅C, C⁆ = D := by
     refine le_antisymm j3t_derived.1 ?_
     have h1 : ⁅D, D⁆ = D := Subgroup.commutator_eq_self
@@ -463,21 +439,12 @@ theorem exists_t_at_x0 {E : Subgroup (Equiv.Perm (Fin 6156))}
 
 end Config2
 
-theorem map_conj_map_conj_inv_kfj3 {G : Type*} [Group G] (H : Subgroup G) (k : G) :
-    (H.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj k).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj k).toMonoidHom.comp (MulAut.conj k⁻¹).toMonoidHom = MonoidHom.id G := by
-    refine MonoidHom.ext fun x => ?_
-    show k * (k⁻¹ * x * k⁻¹⁻¹) * k⁻¹ = x
-    group
-  rw [h, Subgroup.map_id]
-
 theorem conj_mem_normalizer_of_map {G : Type*} [Group G] {H : Subgroup G} {k t : G}
     (h : t ∈ Subgroup.normalizer ((H.map (MulAut.conj k⁻¹).toMonoidHom : Subgroup G) : Set G)) :
     k * t * k⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
   have h1 := Subgroup.map_equiv_normalizer_eq (H.map (MulAut.conj k⁻¹).toMonoidHom)
     (MulAut.conj k)
-  rw [map_conj_map_conj_inv_kfj3] at h1
+  rw [conj_inv_conj] at h1
   rw [← h1]
   exact ⟨t, h, rfl⟩
 
@@ -510,7 +477,7 @@ theorem j3PermConfig_holds : J3PermConfig := by
       Subgroup.centralizer {j3tXA} := by
     rcases he with rfl | rfl
     · rw [pow_one]
-    · exact centralizer_pow_two_eq_of_pow_three hx3
+    · exact centralizer_sq_eq hx3
   set f := (MulAut.conj k⁻¹).toMonoidHom with hf
   have hfapp : ∀ y, f y = k⁻¹ * y * k := fun y => by simp [hf]
   have hfinj : Function.Injective f := (MulAut.conj k⁻¹).injective

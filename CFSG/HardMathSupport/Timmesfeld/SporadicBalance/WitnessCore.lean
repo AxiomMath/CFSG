@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.RankThree.PartOne.KS.PlaneWitness
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,7 +17,7 @@ theorem not_involution_mem_gLAPPrimeCoreOf {A : Type} [Group A] [Finite A] {p : 
     (hj : j ∈ GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set A))) (hj2 : orderOf j = 2) :
     False := by
   set C := Subgroup.centralizer ({x} : Set A) with hCdef
-  have hψ := conj_injective_of_center_eq_bot hcen
+  have hψ := conj_injective_of_center_bot hcen
   have hv : orderOf (MulAut.conj j) = 2 := by rw [orderOf_injective _ hψ]; exact hj2
   have hjC : j ∈ C := GLAPPrimeCoreOf_le C hj
   have hjx : j * x = x * j := Subgroup.mem_centralizer_singleton_iff.1 hjC

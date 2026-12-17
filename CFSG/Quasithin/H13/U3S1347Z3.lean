@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.VolIExtraspecialRank
 public import CFSG.Quasithin.H13.U3S1347C
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -136,7 +137,7 @@ theorem s1347_aut_structure (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have hle : Open.pCore 2 ↥(H₁ ⊔ H₂) ≤ (Setup.rho (v0Of T H₁ H₂) (H₁ ⊔ H₂) hP).ker := by
     intro g hg
     rw [MonoidHom.mem_ker, Setup.rho_eq_one_iff]
-    exact pCoreOf_le_centralizer_of_reduced' hred ⟨g, hg, rfl⟩
+    exact pCoreOf_le_centralizer_of_reduced hred ⟨g, hg, rfl⟩
   set ρ' := QuotientGroup.lift (Open.pCore 2 ↥(H₁ ⊔ H₂))
     (Setup.rho (v0Of T H₁ H₂) (H₁ ⊔ H₂) hP) hle with hρ'
   have hρ'mk : ∀ g : ↥(H₁ ⊔ H₂), ρ' (g : ↥(H₁ ⊔ H₂) ⧸ Open.pCore 2 ↥(H₁ ⊔ H₂)) =
@@ -158,7 +159,7 @@ theorem s1347_aut_structure (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective d
     rw [hρ'mk]
     exact (Setup.mem_autOn_self_iff hP).2 ⟨g, rfl⟩
-  refine ⟨φ.ker.map ρ', ?_, ?_, A36B.isPOnePlusTwo_of_mulEquiv
+  refine ⟨φ.ker.map ρ', ?_, ?_, isPOnePlusTwo_of_mulEquiv
     (Subgroup.equivMapOfInjective φ.ker ρ' hinj) hker⟩
   · rintro _ ⟨d, -, rfl⟩
     exact hmemX d

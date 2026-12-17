@@ -5,6 +5,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInnerDefs
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoPeel
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoRankOne
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

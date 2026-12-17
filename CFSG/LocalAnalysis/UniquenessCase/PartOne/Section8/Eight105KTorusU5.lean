@@ -19,10 +19,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.R7Final
@@ -33,11 +31,13 @@ public import CFSG.RankThree.PartOne.S12.InputsKF2
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -141,20 +141,6 @@ theorem u5_torusFacts (hK : Nat.card K = (2 ^ 2) ^ 2) :
       rw [hB₀_4, sup_comm]
       exact u5_two_le_pRank hK hζ_ne hζ3 hx₃ hx₄
 
-private theorem card_ker_suQ_five (hK : Nat.card K = (2 ^ 2) ^ 2) :
-    Nat.card (suQ 5 hK).ker = 5 := by
-  have hker : (suQ 5 hK).ker =
-      ((StatedScalars (Fin 5) K).subgroupOf (StatedSU 5 (2 ^ 2) K)).comap
-        (CFSG.LieType.Universal.Unitary.equivStatedSU hK 5).toMonoidHom := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_comap]
-    exact QuotientGroup.eq_one_iff _
-  rw [hker, Subgroup.comap_equiv_eq_map_symm',
-    Subgroup.card_map_of_injective
-      (CFSG.LieType.Universal.Unitary.equivStatedSU hK 5).symm.injective,
-    (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by norm_num : 1 ≤ 5)).2.2]
-  norm_num
-
 private theorem exists_lift_card_nine (hK : Nat.card K = (2 ^ 2) ^ 2)
     {E : Subgroup (StatedProj (StatedSU 5 (2 ^ 2) K))} (hE_card : Nat.card E = 9) :
     ∃ P : Subgroup ↥(SU (unitaryInvolution K 2 2) 5), Nat.card P = 9 ∧
@@ -165,13 +151,13 @@ private theorem exists_lift_card_nine (hK : Nat.card K = (2 ^ 2) ^ 2)
   let E' : Subgroup ↥(SU (unitaryInvolution K 2 2) 5) := E.comap (suQ 5 hK)
   have hcard_E' : Nat.card E' = 45 := by
     change Nat.card (E.comap (suQ 5 hK)) = 45
-    rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card _ hq.surjective E, hE_card,
-      card_ker_suQ_five hK]
+    rw [Semidihedral.FixedFieldCentralizer.preimage_card _ hq.surjective E, hE_card,
+      KTypes.card_ker_suQ_five hK]
   let P : Sylow 3 E' := default
   have hfac : (Nat.card E').factorization 3 = 2 := by
     rw [hcard_E', show (45 : ℕ) = 3 ^ 2 * 5 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     norm_num
   let P' : Subgroup ↥(SU (unitaryInvolution K 2 2) 5) := (P : Subgroup ↥E').map E'.subtype
@@ -182,7 +168,7 @@ private theorem exists_lift_card_nine (hK : Nat.card K = (2 ^ 2) ^ 2)
     simpa using h
   have hinf : P' ⊓ (suQ 5 hK).ker = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
-    rw [hP'_card, card_ker_suQ_five hK]
+    rw [hP'_card, KTypes.card_ker_suQ_five hK]
     decide
   refine ⟨P', hP'_card, hinf, Subgroup.eq_of_le_of_card_ge ?_ ?_⟩
   · rintro _ ⟨x, hx, rfl⟩

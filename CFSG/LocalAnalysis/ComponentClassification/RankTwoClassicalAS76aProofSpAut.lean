@@ -58,10 +58,6 @@ theorem fieldAut_sp_eq_one {φ : K ≃+* K} (hφ : ∀ a, φ a = a) : fieldAut n
   ext r t
   exact hφ _
 
-theorem sl2Upper_injective : Function.Injective (sl2Upper : K → SL(2, K)) := fun a b h => by
-  have := congrFun (congrFun (congrArg Subtype.val h) 0) 1
-  simpa [sl2Upper] using this
-
 end Field
 
 section Fix

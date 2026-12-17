@@ -145,30 +145,6 @@ end GenSq
 
 section NegOne
 
-theorem neg_one_commutator_sl2_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3) :
-    ∃ A B : SL(2, F), ⁅A, B⁆ = (-1 : SL(2, F)) := by
-  have h3 : (3 : F) = 0 := by
-    have h : Nat.card F • (1 : F) = 0 := card_nsmul_eq_zero'
-    rw [hF] at h
-    simpa using h
-  obtain ⟨A, hA⟩ : ∃ A : SL(2, F), (A : Matrix (Fin 2) (Fin 2) F) = !![0, -1; 1, 0] :=
-    ⟨⟨_, by simp [Matrix.det_fin_two]⟩, rfl⟩
-  obtain ⟨B, hB⟩ : ∃ B : SL(2, F), (B : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 1, -1] :=
-    ⟨⟨_, by simp [Matrix.det_fin_two]; linear_combination (-1 : F) * h3⟩, rfl⟩
-  have hAi : ((A⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0] := by
-    rw [Matrix.SpecialLinearGroup.coe_inv, hA, Matrix.adjugate_fin_two]
-    simp
-  have hBi : ((B⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![-1, -1; -1, 1] := by
-    rw [Matrix.SpecialLinearGroup.coe_inv, hB, Matrix.adjugate_fin_two]
-    simp
-  refine ⟨A, B, ?_⟩
-  apply Subtype.ext
-  rw [commutatorElement_def]
-  simp only [Matrix.SpecialLinearGroup.coe_mul, hA, hB, hAi, hBi, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp <;> linear_combination (1 : F) * h3
-
 end NegOne
 
 section SU3

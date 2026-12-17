@@ -279,6 +279,6 @@ theorem exceptional_toral_centralizer_identity_component
     obtain ⟨e'⟩ := nonempty_weylQuotient_mulEquiv_charQuotient hk ha
     obtain ⟨h4, hEA⟩ := (sign_character_Weyl_stabilizer_quotients τ _).2.2.2.2 hτ
     exact ⟨by rw [Nat.card_congr (e.symm.trans e').toEquiv]; exact h4,
-      isElementaryAbelian_of_mulEquiv (e.symm.trans e') hEA⟩
+      Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (e.symm.trans e') hEA⟩
 
 end CFSG.LieType.AlgebraicGroups

@@ -36,6 +36,11 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNinePGL
 
 public import CFSG.LocalAnalysis.StandardType.GGTBTorDatum
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -344,7 +349,7 @@ theorem GGResHyp.exists_e6_two_original_J_label_table
       θ hXc hδ3 hδ1 hcomp huniq hδI hEq d hdchar hdfield (Or.inl huntw) e
   obtain ⟨hW, hcentW⟩ := hpairW huntw
   have hHasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
-    ggHasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hHasSub
+    ggTP_hasLabel_of_mulEquiv (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hHasSub
   have hcentJ : labJ = ⟨.A, 2, 2⟩ → Subgroup.center ↥J ≠ ⊥ := by
     intro hA hbot
     apply hcentW hA
@@ -449,7 +454,7 @@ theorem GGResHyp.exists_e6_original_J_marking_table
       rw [← heq] at hE6
       exact hE6
     have hhasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
-      ggHasLabel_of_mulEquiv
+      ggTP_hasLabel_of_mulEquiv
         (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hhasSub
     refine ⟨labL, labJ, hL, hlabL, hHasL, hML, hlabJ, hhasJ,
       markedJ labJ hlabJ hhasJ, fun _ => hE6', ?_, ?_⟩
@@ -500,7 +505,7 @@ theorem GGResHyp.exists_e6_original_J_marking_table
           θ hXc hδ3 hδ1 hcomp huniq hδI hEq d hdchar hdfield (Or.inl huntw) e
       obtain ⟨hW, hcentW⟩ := hpairW huntw
       have hhasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
-        ggHasLabel_of_mulEquiv
+        ggTP_hasLabel_of_mulEquiv
           (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hhasSub
       have hcentJ : labJ = ⟨.A, 2, 2⟩ → Subgroup.center ↥J ≠ ⊥ := by
         intro hA hbot
@@ -543,7 +548,7 @@ theorem GGResHyp.exists_e6_original_J_marking_table
         e6TwoLeaf_component (X := ↥L) (δ := δ) (J := J.subgroupOf L)
           θ hXc hδ3 hδ1 hcomp huniq hδI hEq d hdchar hdfield (Or.inr huntw) e
       have hhasJ : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J) :=
-        ggHasLabel_of_mulEquiv
+        ggTP_hasLabel_of_mulEquiv
           (centerQuotCongr (Subgroup.subgroupOfEquivOfLe hJL)) hhasSub
       refine ⟨labL, labJ, hL, hlabL, hHasL, hML, hlabJ, hhasJ,
         markedJ labJ hlabJ hhasJ, ?_, ?_, ?_⟩
@@ -602,19 +607,19 @@ theorem e6CompLabel_false_of_not_twA_five
   ·
     rcases htag with hDtag | hTwDtag | hAtag | hTwAtag
     ·
-      rcases ggThree_dvd_two_pow_sub_or_add lab.n with hminus | hplus
+      rcases ltqS1_three_dvd lab.n with hminus | hplus
       · exact GGResHyp.actual_J_not_D_high_or_twD_split_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hminus, Or.inl ⟨hDtag, by omega⟩⟩)
       · exact GGResHyp.actual_J_not_D_high_or_twD_nonsplit_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hplus, Or.inl ⟨hDtag, by omega⟩⟩)
     ·
-      rcases ggThree_dvd_two_pow_sub_or_add lab.n with hminus | hplus
+      rcases ltqS1_three_dvd lab.n with hminus | hplus
       · exact GGResHyp.actual_J_not_D_high_or_twD_split_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hminus, Or.inr ⟨hTwDtag, by omega⟩⟩)
       · exact GGResHyp.actual_J_not_D_high_or_twD_nonsplit_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hplus, Or.inr ⟨hTwDtag, by omega⟩⟩)
     ·
-      rcases ggThree_dvd_two_pow_sub_or_add lab.n with hminus | hplus
+      rcases ltqS1_three_dvd lab.n with hminus | hplus
       ·
         obtain ⟨lab3, hΛ3, hLine3, hHas3⟩ :=
           GGResHyp.exists_lineJLabel_A3_of_compatible_splitLinear_marking hH hD
@@ -629,12 +634,12 @@ theorem e6CompLabel_false_of_not_twA_five
       exact absurd ⟨hTwAtag, hrk⟩ hres
   ·
     rcases htagD with hDtag | hTwDtag
-    · rcases ggThree_dvd_two_pow_sub_or_add lab.n with hminus | hplus
+    · rcases ltqS1_three_dvd lab.n with hminus | hplus
       · exact GGResHyp.actual_J_not_D_high_or_twD_split_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hminus, Or.inl ⟨hDtag, by omega⟩⟩)
       · exact GGResHyp.actual_J_not_D_high_or_twD_nonsplit_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hplus, Or.inl ⟨hDtag, by omega⟩⟩)
-    · rcases ggThree_dvd_two_pow_sub_or_add lab.n with hminus | hplus
+    · rcases ltqS1_three_dvd lab.n with hminus | hplus
       · exact GGResHyp.actual_J_not_D_high_or_twD_split_for_A3 hH hD
           (e6Three_mark_mono hMark ⟨hminus, Or.inr ⟨hTwDtag, by omega⟩⟩)
       · exact GGResHyp.actual_J_not_D_high_or_twD_nonsplit_for_A3 hH hD
@@ -773,8 +778,8 @@ theorem GGResHyp.relativeA5_J_card_automizer_of_A3
   have hm : Odd (ggTorMpm 3 lab) := by
     unfold ggTorMpm
     split_ifs
-    · exact ggHLT_odd_two_pow_sub_one hΛ.1
-    · exact ggHLT_odd_two_pow_add_one hΛ.1
+    · exact odd_two_pow_sub_one' hΛ.1
+    · exact odd_two_pow_add_one_of_pos hΛ.1
   have hpm : 3 ∣ ggTorMpm 3 lab := by
     unfold ggTorMpm
     split_ifs with hsub
@@ -924,7 +929,7 @@ private theorem e6_exact_two_survivor_det_ne_zero_reindex {Λ : Type} [Fintype �
       right_inv := fun i => by apply Subtype.ext; simp }
   have hc0 : GGDeletedConnectedS CoxeterMatrix.E₆ S0 := by
     intro i j
-    have hp := l05nBL_rtg_map
+    have hp := tenLinAux_reflTransGen_lift
       (r := fun u v : T' => u ≠ v ∧ ML.M u.1 v.1 ≠ 2)
       (p := fun u v : T => u ≠ v ∧ CoxeterMatrix.E₆.M u.1 v.1 ≠ 2)
       eT.symm (fun u v huv => by
@@ -1029,29 +1034,6 @@ private theorem actual_card_of_torW {G : Type} [Group G] [Finite G]
   obtain ⟨e, _⟩ := ggTD_weyl hN hw (by norm_num) hBs hnk
   exact Nat.card_congr e.symm.toEquiv
 
-private theorem gamma_card_eq_ggLAut_range {G : Type} [Group G] [Finite G]
-    {Bs J : Subgroup G} {R : Type} [Group R]
-    (hJperf : commutator ↥J = ⊤)
-    (θ : ↥J ⧸ Subgroup.center ↥J ≃* R)
-    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) :
-    Nat.card (ggGamma J hN).range =
-      Nat.card ((ggLAut J θ).comp (Subgroup.inclusion hN)).range := by
-  let ψ : ↥Bs →* MulAut R := (ggLAut J θ).comp (Subgroup.inclusion hN)
-  have hker : ψ.ker = (ggGamma J hN).ker := by
-    ext b
-    constructor
-    · intro h
-      exact (ggGamma_eq_one_iff J hN b).mpr
-        (mem_centralizer_of_ggLAut_eq_one J θ hJperf h)
-    · intro h
-      exact ggLAut_eq_one_of_mem_centralizer J θ ((ggGamma_eq_one_iff J hN b).mp h)
-  have h1 := Subgroup.card_ker_mul_card_range ψ
-  have h2 := Subgroup.card_ker_mul_card_range (ggGamma J hN)
-  rw [hker] at h1
-  have : Finite ↥(ggGamma J hN).ker := Subtype.finite
-  have : Finite ↥ψ.ker := Subtype.finite
-  exact (Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2.symm)).symm
-
 private theorem false_of_actor_autR_bound {G : Type} [Group G] [Finite G]
     {Bs J : Subgroup G} {R : Type} [Group R] {I : Set (MulAut R)}
     (hJperf : commutator ↥J = ⊤)
@@ -1072,7 +1054,7 @@ private theorem false_of_actor_autR_bound {G : Type} [Group G] [Finite G]
   have hXab : IsElemAbelian 3 ψ.range := isElemAbelian_range hBc hBp ψ
   have hlt := hbound ψ.range hXsub hXab
   have hEq : Nat.card (ggGamma J hN).range = Nat.card ψ.range := by
-    simpa [ψ] using gamma_card_eq_ggLAut_range hJperf θ hN
+    simpa [ψ] using GGQ2Frame.ExcPlacement.gamma_card_eq_ggLAut_range hJperf θ hN
   rw [hEq] at hγ4
   omega
 
@@ -1224,7 +1206,7 @@ theorem GGResHyp.not_e6_exactTwo_either_of_splitE6_L
       obtain ⟨hLift, hTorW⟩ := hP
       have hγ : 3 ^ 5 ≤ Nat.card (ggGamma J hN).range := by
         simpa using GGResHyp.pow_le_card_range_gamma_J_of_torusLift hH θ hLift
-      have hTorW' : GGTorusTorW 3 5 (2 ^ nJ - 1) 5 (CartanMatrix.D 5)
+      have hTorW' : GGTorusTorW 3 5 (2 ^ nJ - 1) 5 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
           (ggCoxeterMatrixD 5) R I := by
         simpa [ggTorEnn, ggTorMpm, hminusJ, hplusJ] using hTorW
       have hcard := actual_card_of_torW (m := 5) (Mval := 2 ^ nJ - 1)
@@ -1458,7 +1440,7 @@ theorem GGResHyp.twE6_exactTwo_either_classification
         have hnEq : nJ = nL := Nat.pow_right_injective le_rfl hq5
         have hplusJ : 3 ∣ 2 ^ nJ + 1 := by rw [hnEq]; exact hplusLn
         have hminusJ : ¬ 3 ∣ 2 ^ nJ - 1 :=
-          not_dvd_two_pow_sub_one_of_dvd_add_one Nat.prime_three (by norm_num) hplusJ
+          ggNbrK_not_dvd_sub_one Nat.prime_three (by norm_num) hplusJ
         have hoddJ : Odd (2 ^ nJ + 1) := by
           obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : nJ ≠ 0)
           rw [hk, pow_succ]
@@ -1488,7 +1470,7 @@ theorem GGResHyp.twE6_exactTwo_either_classification
         have hnEq : nJ = nL := Nat.pow_right_injective le_rfl hq5
         have hplusJ : 3 ∣ 2 ^ nJ + 1 := by rw [hnEq]; exact hplusLn
         have hminusJ : ¬ 3 ∣ 2 ^ nJ - 1 :=
-          not_dvd_two_pow_sub_one_of_dvd_add_one Nat.prime_three (by norm_num) hplusJ
+          ggNbrK_not_dvd_sub_one Nat.prime_three (by norm_num) hplusJ
         have hoddJ : Odd (2 ^ nJ + 1) := by
           obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : nJ ≠ 0)
           rw [hk, pow_succ]
@@ -1496,7 +1478,7 @@ theorem GGResHyp.twE6_exactTwo_either_classification
         have hTorAll := ggTBTorD_holds 3 Nat.prime_three (by norm_num) ⟨.twD, 5, nJ⟩ hΛJ
           (Or.inr ⟨rfl, hplusJ, ⟨2, by norm_num⟩⟩)
         obtain ⟨R, hR, I, F, θ, hP, hBI⟩ := exists_labelAll_markJ hH hMJ hTorAll
-        have hTorW' : GGTorusTorW 3 4 (2 ^ nJ + 1) 5 (CartanMatrix.D 5)
+        have hTorW' : GGTorusTorW 3 4 (2 ^ nJ + 1) 5 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
             (ggCoxeterMatrixD 5) R I := by
           simpa [ggTorEnn, ggTorMpm, hplusJ, hminusJ] using hP
         have hcard := actual_card_of_torW (m := 4) (Mval := 2 ^ nJ + 1)
@@ -1514,7 +1496,7 @@ theorem GGResHyp.twE6_exactTwo_either_classification
         have hnEq : nJ = nL := Nat.pow_right_injective le_rfl hq5
         have hplusJ : 3 ∣ 2 ^ nJ + 1 := by rw [hnEq]; exact hplusLn
         have hminusJ : ¬ 3 ∣ 2 ^ nJ - 1 :=
-          not_dvd_two_pow_sub_one_of_dvd_add_one Nat.prime_three (by norm_num) hplusJ
+          ggNbrK_not_dvd_sub_one Nat.prime_three (by norm_num) hplusJ
         have hTorAll := ggTBTorRelA5_holds (p := 3) Nat.prime_three (by norm_num)
           ⟨.A, 5, nJ⟩ hΛJ (by norm_num) (Or.inl ⟨rfl, hplusJ⟩)
         obtain ⟨R, hR, I, F, θ, hP, hBI⟩ := exists_labelAll_markJ hH hMJ hTorAll
@@ -1575,7 +1557,7 @@ theorem GGResHyp.twE6_exactTwo_either_classification
         have hnEq : nJ = nL := Nat.pow_right_injective le_rfl hq4
         have hplusJ : 3 ∣ 2 ^ nJ + 1 := by rw [hnEq]; exact hplusLn
         have hminusJ : ¬ 3 ∣ 2 ^ nJ - 1 :=
-          not_dvd_two_pow_sub_one_of_dvd_add_one Nat.prime_three (by norm_num) hplusJ
+          ggNbrK_not_dvd_sub_one Nat.prime_three (by norm_num) hplusJ
         have hTorAll := largeEvenLabelAll_relD_twD_ns (p := 3) (n := nJ) (ℓ := 4)
           Nat.prime_three (by norm_num) (by omega) (by norm_num) ⟨2, by norm_num⟩ hplusJ
         obtain ⟨R, hR, I, F, θ, hP, hBI⟩ := exists_labelAll_markJ hH hMJ hTorAll
@@ -1658,7 +1640,7 @@ theorem GGResHyp.twE6_exactTwo_either_classification
       have hTorAll := ggTBTorD_holds 3 Nat.prime_three (by norm_num) ⟨.twD, 5, 1⟩ hΛJ
         (Or.inr ⟨rfl, by norm_num, ⟨2, by norm_num⟩⟩)
       obtain ⟨R, hR, I, F, θ, hP, hBI⟩ := exists_labelAll_markJ hH hMJ hTorAll
-      have hTorW' : GGTorusTorW 3 4 (2 ^ 1 + 1) 5 (CartanMatrix.D 5)
+      have hTorW' : GGTorusTorW 3 4 (2 ^ 1 + 1) 5 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
           (ggCoxeterMatrixD 5) R I := by
         simpa [ggTorEnn, ggTorMpm] using hP
       have hcard := actual_card_of_torW (m := 4) (Mval := 2 ^ 1 + 1)
@@ -2166,7 +2148,7 @@ theorem GGResHyp.e6_exactTwo_other_diagram_of_twA_four_two_J
     rw [Fintype.card_subtype_compl (fun i : Λ => i ∈ S), hsub]
   have hT4 : Fintype.card T = 4 := by omega
   obtain ⟨eJ, -⟩ := GGResHyp.twA_four_two_J_weyl_of_e6_exactTwo hH hDE hMJ
-  have hA4W : GGIsWeylMatrix (CoxeterMatrix.A 4) := ggHLT_weyl_A (n := 4) (by norm_num)
+  have hA4W : GGIsWeylMatrix (CoxeterMatrix.A 4) := ggResII_isWeyl_A (m := 4) (by norm_num)
   have hA4T := ggWeylTypeData_of_isWeylMatrix hA4W
   have hJType : GGWeylTypeData 4 (Nat.card ↥(ggAutomizer J Bs))
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer J Bs))) := by

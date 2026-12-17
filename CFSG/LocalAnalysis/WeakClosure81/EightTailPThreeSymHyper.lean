@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymSwaps
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymA
 import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 import CFSG.Timmesfeld.Bridge.Asc72Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -213,7 +214,7 @@ theorem fusionOddCore_inf_centralizer_le_centralizer {Y : Type} [Group Y] [Finit
       _ = symPi e (s * t) := by rw [hst_comm.eq]
       _ = symPi e s * symPi e t := map_mul (symPi e) s t
   have hz2 : (symPi e t * symPi e s) ^ 2 = 1 :=
-    (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one ht_inv hs_inv).mp hzt
+    (commute_iff_sq_eq_one ht_inv hs_inv).mp hzt
   have hz1 : symPi e t * symPi e s ≠ 1 := by
     intro hz
     have heq : symPi e t = symPi e s := by
@@ -245,14 +246,14 @@ theorem fusionOddCore_inf_centralizer_le_centralizer {Y : Type} [Group Y] [Finit
   have hts_sq : (t * s) ^ 2 = 1 := by
     have ht2 : t * t = 1 := h.mul_self
     have hs2 : s * s = 1 := h.oddClass.2.1.mul_self_eq_one hs.1
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one ht2 hs2).mp hst_comm.symm
+    exact (commute_iff_sq_eq_one ht2 hs2).mp hst_comm.symm
   have hw2 : w ^ 2 = 1 := by
     have h1 : (t * s * w) ^ 2 = (t * s) ^ 2 * w ^ 2 := hts_comm_w.mul_pow 2
     rw [hts_sq, one_mul] at h1
     rw [← h1, htsw_sq]
   have hw1 : w = 1 := by
     have hodd : Odd (orderOf w) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y)
         (Subgroup.orderOf_dvd_natCard (fusionOddCore Y) hwO)
     have hdvd : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one hw2
     rcases Nat.prime_two.eq_one_or_self_of_dvd (orderOf w) hdvd with h1 | h2

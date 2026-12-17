@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeTenCore
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeTenLinearAux1
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -190,7 +191,7 @@ theorem ggTen_core_hyps
       · exact hKconn i j
     intro p q
     exact tenLinAux_reflTransGen_imp (r := fun a b => α a (h b) ≠ 0)
-      (s := fun a b => α a (h b) ≠ 0 ∧ α b (h a) ≠ 0)
+      (p := fun a b => α a (h b) ≠ 0 ∧ α b (h a) ≠ 0)
       (fun a b hab' => And.intro hab' (fun h0 => hab' ((hziff a b).mpr h0)))
       (hEconn p q)
   ·

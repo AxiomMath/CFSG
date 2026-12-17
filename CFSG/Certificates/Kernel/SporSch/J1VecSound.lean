@@ -13,16 +13,15 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
 namespace CFSG.KS.SporSch.J1Vec
 
 open CFSG.KC.Enum CFSG.KS
-
-private theorem bIf_false_of_true {c : Bool}
-    (h : Bool.rec (motive := fun _ => Bool) true false c = true) : c = false := by
-  cases c <;> simp_all
 
 private theorem rowK_nil (v : Nat) (j : Nat) : rowK v [] j = Nat.beq j 7 := rfl
 
@@ -119,23 +118,17 @@ theorem vbindK_sound {L : List (List Nat)} {VT : Nat → Nat} {N : Nat} (h : vbi
 
 private theorem vf_eq_pg (v j : Nat) : vf v j = pg 4 (mask 4) v j := by
   unfold vf pg
-  rw [CFSG.KS.PackFld.mask_eq]
+  rw [Raw.Orb.mask_eq']
 
 private theorem fld_vf (v : Nat) : CFSG.KS.PackFld.Fld 4 v (vf v) := by
   intro j k hk
-  rw [vf_eq_pg, CFSG.KS.PackFld.testBit_pgM]
+  rw [vf_eq_pg, PF.testBit_pgM]
   simp [hk]
-
-private theorem lt_two_pow_of_shiftRight_eq_zero {v n : Nat}
-    (h : Nat.shiftRight v n = 0) : v < 2 ^ n := by
-  change v >>> n = 0 at h
-  rw [Nat.shiftRight_eq_div_pow v n] at h
-  exact Nat.lt_of_div_eq_zero (Nat.two_pow_pos n) h
 
 private theorem eq_of_vf_eq {v w : Nat} (hv : Nat.shiftRight v 28 = 0)
     (hw : Nat.shiftRight w 28 = 0) (h : ∀ j < 7, vf v j = vf w j) : v = w := by
-  have hvlt : v < 2 ^ 28 := lt_two_pow_of_shiftRight_eq_zero hv
-  have hwlt : w < 2 ^ 28 := lt_two_pow_of_shiftRight_eq_zero hw
+  have hvlt : v < 2 ^ 28 := CertificateChecks.KernelSporSch.RuB1K.lt_pow_of_shift hv
+  have hwlt : w < 2 ^ 28 := CertificateChecks.KernelSporSch.RuB1K.lt_pow_of_shift hw
   apply Nat.eq_of_testBit_eq
   intro k
   by_cases hk : k < 28
@@ -166,46 +159,16 @@ private theorem sortFrom_cons (VT : Nat → Nat) (N k : Nat) (O : List Nat) (c M
               strictB (Nat.lor M (Nat.shiftLeft (nat_lit 1) k))
                 (fun M' => sortFrom VT N O (Nat.succ c) M' (Nat.succ v)))))) := rfl
 
-private theorem hasBit_eq (M l : Nat) : hasBit M l = M.testBit l := by
-  have e1 : Nat.shiftLeft 1 l = 2 ^ l := Nat.one_shiftLeft l
-  change Nat.blt 0 (Nat.land M (Nat.shiftLeft 1 l)) = M.testBit l
-  rw [e1]
-  cases hM : M.testBit l with
-  | false =>
-    have h0 : Nat.land M (2 ^ l) = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      change (M &&& 2 ^ l).testBit i = (0 : Nat).testBit i
-      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases hli : l = i
-      · subst hli
-        simp [hM]
-      · simp [hli]
-    rw [h0]
-    rfl
-  | true =>
-    have h1 : Nat.land M (2 ^ l) = 2 ^ l := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      change (M &&& 2 ^ l).testBit i = (2 ^ l).testBit i
-      rw [Nat.testBit_and, Nat.testBit_two_pow]
-      by_cases hli : l = i
-      · subst hli
-        simp [hM]
-      · simp [hli]
-    rw [h1, Nat.blt_eq]
-    exact Nat.two_pow_pos l
-
 private theorem hasBit_lor_left {M M' x : Nat} (h : hasBit M x = true) :
     hasBit (Nat.lor M M') x = true := by
-  rw [hasBit_eq] at h ⊢
+  rw [PK.hasBit_eq] at h ⊢
   change (M ||| M').testBit x = true
   rw [Nat.testBit_or]
   simp [h]
 
 private theorem hasBit_lor_self (M k : Nat) :
     hasBit (Nat.lor M (Nat.shiftLeft 1 k)) k = true := by
-  rw [hasBit_eq]
+  rw [PK.hasBit_eq]
   change (M ||| 1 <<< k).testBit k = true
   rw [Nat.testBit_or, Nat.one_shiftLeft]
   simp
@@ -221,7 +184,7 @@ private theorem sortFrom_mask {VT : Nat → Nat} {N : Nat} {O : List Nat} {c M p
     obtain ⟨-, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨hfresh, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h2
     obtain ⟨-, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h3
-    have hbk : hasBit M k = false := bIf_false_of_true hfresh
+    have hbk : hasBit M k = false := MaxD2.bnot_e hfresh
     rw [CFSG.KS.PackFld.strictB_eqP] at h4
     obtain ⟨hfalse, hnodup⟩ := ih h4
     refine ⟨?_, ?_⟩
@@ -378,11 +341,6 @@ theorem nzK_sound {VT : Nat → Nat} {N : Nat} (h : nzK VT N = true) :
     exact hne (Nat.eq_zero_of_dvd_of_lt hz (hfields' j hj))
   exact hcomp (congrFun hzero ⟨j, hj⟩)
 
-private theorem foldBlk_succ (b : Nat) (f : Nat → Nat → Nat) (len s : Nat) :
-    foldBlk b f (len + 1) s = foldBlk b f len (f (b + len) s) := by
-  change strictN (f (b + len) s) (foldBlk b f len) = _
-  rw [CFSG.KS.PackFld.strictN_eqP]
-
 private theorem foldN_seven (f : Nat → Nat → Nat) (s : Nat) :
     foldN 7 f s = foldBlk 0 f 7 s := by
   have hshift : Nat.shiftRight 7 6 = 0 := by decide
@@ -402,7 +360,7 @@ private theorem foldBlk_add (MP v r : Nat) :
     rw [show foldBlk b (fun c s => Nat.add s (Nat.mul (me MP r c) (vf v c))) 0 s = s from rfl]
     simp
   | b, len + 1, s => by
-    rw [foldBlk_succ,
+    rw [Raw.Orb.foldBlk_succ,
       foldBlk_add MP v r b len
         (Nat.add s (Nat.mul (me MP r (b + len)) (vf v (b + len)))),
       Finset.sum_range_succ]
@@ -435,7 +393,7 @@ private theorem fld_foldBlk_mul (g : Nat → Nat) (hg : ∀ r, g r < 16) :
     have hi : ¬ (b ≤ i ∧ i < b + 0) := by omega
     simp
   | b, len + 1, s, gs, hs => by
-    rw [foldBlk_succ]
+    rw [Raw.Orb.foldBlk_succ]
     set s' : Nat := Nat.lor s (Nat.shiftLeft (g (b + len)) (4 * (b + len))) with hs'def
     set gs' : Nat → Nat := fun i => gs i ||| (if i = b + len then g (b + len) else 0)
       with hgs'def

@@ -2,7 +2,6 @@
 module
 
 public import Certificates.Kernel.SporSch.Ru.R2257
-public import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 
@@ -22,9 +21,6 @@ theorem cL7 : canonK 1920 11 (mask 11) (1920 * 11) (RuT1920.L 7) = true := by qu
 theorem cL9 : canonK 1920 11 (mask 11) (1920 * 11) (RuT1920.L 9) = true := by quickRfl
 theorem cL10 : canonK 1920 11 (mask 11) (1920 * 11) (RuT1920.L 10) = true := by quickRfl
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem sf_eq {j : Nat} (hj : j < 7) : ruSF j = unpack 1920 11 (RuT1920.L (7 + j)) := by
   have h1 : (ruLines1920.getD 1 (0, 0)).1 = 7 := rfl
   have h2 : (ruLines1920.getD 1 (0, 0)).2 = 7 := rfl
@@ -38,7 +34,7 @@ theorem pow_eq {p e : Nat} (hc : canonK 1920 11 (mask 11) (1920 * 11) p = true) 
 theorem tv_eq {v : Nat} (hv : v < 8) : ruTv v = unpack 1920 11 (TV v) := by
   have h := TC.all v hv
   unfold tvok at h
-  rw [strictB_eq', strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hA, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hB, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hC, h⟩ := (bAnd_iff _ _).1 h
@@ -53,7 +49,7 @@ theorem idA_eq : idA 1920 = unpack 1920 11 (pidn 1920 11) := (idK_sound idOK1920
 
 theorem zfK_eq {Y : Nat} (hY : canonK 1920 11 (mask 11) (1920 * 11) Y = true) :
     zfK Y = ruIsZF (unpack 1920 11 Y) := by
-  rw [ruIsZF, idA_eq, RuF.zf_eq, canon_eqA hY cId, canon_eqA hY cZF, zfK]
+  rw [ruIsZF, idA_eq, RuF.zf_eq, CFSG.KC.BfsPin.eqA_unpack hY cId, CFSG.KC.BfsPin.eqA_unpack hY cZF, zfK]
   cases Nat.beq Y (pidn 1920 11) <;> rfl
 
 theorem ord8K_eq {v : Nat} (hv : v < 8) {G : Nat} (hG : canonK 1920 11 (mask 11) (1920 * 11) G = true) :
@@ -61,7 +57,7 @@ theorem ord8K_eq {v : Nat} (hv : v < 8) {G : Nat} (hG : canonK 1920 11 (mask 11)
   have hT : canonK 1920 11 (mask 11) (1920 * 11) (TV v) = true := by
     have h := TC.all v hv
     unfold tvok at h
-    rw [strictB_eq', strictB_eq', strictB_eq'] at h
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨_, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨_, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨hC, h⟩ := (bAnd_iff _ _).1 h
@@ -73,7 +69,7 @@ theorem ord8K_eq {v : Nat} (hv : v < 8) {G : Nat} (hG : canonK 1920 11 (mask 11)
   have cX4 := canonK_pcomp cX2 cX2
   have cX8 := canonK_pcomp cX4 cX4
   rw [tv_eq hv, compA_unpack hT hG]
-  simp only [ord8K, strictB_eq', ruOrd8F]
+  simp only [ord8K, CFSG.KS.PF.strictB_eqP, ruOrd8F]
   rw [compA_unpack cX cX, compA_unpack cX2 cX2, compA_unpack cX4 cX4, zfK_eq cX8, zfK_eq cX4]
   rfl
 
@@ -93,7 +89,7 @@ theorem bad_row {v : Nat} (hv : v < 8) (h4 : v ≠ 4) : BAD v < rcnt (RuRS.LR 0)
     cases hb' : Nat.beq v 4
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true hb') h4
-  rw [e, strictB_eq'] at hb
+  rw [e, CFSG.KS.PF.strictB_eqP] at hb
   obtain ⟨ha, hr⟩ := (bAnd_iff _ _).1 hb
   refine ⟨by simpa [Nat.blt_eq] using ha, ?_⟩
   cases e2 : row2K 1920 11 (mask 11) (1920 * 11) RuRS.LR RuRS.TR (ord8K v) (BAD v)

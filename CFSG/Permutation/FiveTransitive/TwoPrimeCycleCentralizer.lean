@@ -30,7 +30,7 @@ private theorem centralizer_card_dvd
     Nat.card (Subgroup.centralizer (Subgroup.zpowers u : Set P)) ∣ 2 * p ^ 2 := by
   classical
   let g : Equiv.Perm X := u
-  have hgsupport : g.support.card = 2 * p := by
+  have hgsupport : g.supportFinset.card = 2 * p := by
     rw [← g.sum_cycleType, hcycleType]
     simp [Nat.two_mul]
   let C : Subgroup P :=
@@ -58,15 +58,15 @@ private theorem centralizer_card_dvd
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (centralizerToSupport g).comp centMap
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hsupportMapMem :
       ∀ q : C, supportMap q ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro q
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -84,11 +84,11 @@ private theorem centralizer_card_dvd
       C →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hsupportCentMapInjective :
       Function.Injective supportCentMap := by
@@ -109,25 +109,25 @@ private theorem centralizer_card_dvd
     let wP : P := w
     let wPerm : Equiv.Perm X := wP
     have hwFixSupport :
-        ∀ x ∈ g.support, wPerm x = x := by
+        ∀ x ∈ g.supportFinset, wPerm x = x := by
       intro x hx
       have happly :=
         congrFun
           (congrArg DFunLike.coe hwSupportOne)
-          (⟨x, hx⟩ : g.support)
+          (⟨x, hx⟩ : g.supportFinset)
       exact congrArg Subtype.val happly
     have hwSupportSubset :
-        wPerm.support ⊆ g.supportᶜ := by
+        wPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       exact
-        Equiv.Perm.mem_support.mp hx
+        Equiv.Perm.mem_supportFinset_iff.mp hx
           (hwFixSupport x hxg)
     have hwSupportCard :
-        wPerm.support.card ≤ f := by
+        wPerm.supportFinset.card ≤ f := by
       calc
-        wPerm.support.card ≤ g.supportᶜ.card :=
+        wPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hwSupportSubset
         _ = f := by
           rw [Finset.card_compl, hcard, hgsupport]
@@ -140,26 +140,26 @@ private theorem centralizer_card_dvd
       exact hwOne
     have hm := HighDegreeManningSupport.degree_le_two_mul_support
       P hn h5 hnotAlt wP.prop hwPermNe
-    change Fintype.card X ≤ 2 * wPerm.support.card at hm
+    change Fintype.card X ≤ 2 * wPerm.supportFinset.card at hm
     rw [hcard] at hm
     omega
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       hgSupportExtend]
   have hsupportTypeCard :
-      Fintype.card g.support = 2 * p := by
+      Fintype.card g.supportFinset = 2 * p := by
     rw [Fintype.card_coe, hgsupport]
   have hsupportCentralizerCard :
       Nat.card
           (Subgroup.centralizer
             ({gSupport} :
-              Set (Equiv.Perm g.support))) = 2 * p ^ 2 := by
+              Set (Equiv.Perm g.supportFinset))) = 2 * p ^ 2 := by
     exact double_cycle_centralizer_card p hsupportTypeCard
       (hgSupportCycleType.trans hcycleType)
   have hCdvdSupport : Nat.card C ∣ 2 * p ^ 2 := by

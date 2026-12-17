@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.KGHS3Arms
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.OddSporadicHolds
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.RuFi23
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 
 public section
 

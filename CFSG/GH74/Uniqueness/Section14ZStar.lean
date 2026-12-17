@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section14Defs
 public import CFSG.GH74.Uniqueness.Section14Primary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -37,42 +38,6 @@ theorem exists_odd_order_lift {G : Type*} [Group G] [Finite G] {N : Subgroup G} 
       have e : a * ((2 ^ k : ℕ) : ℤ) * (m : ℤ) = ((m * 2 ^ k : ℕ) : ℤ) * a := by push_cast; ring
       rw [e, zpow_mul, zpow_natCast, pow_mul, h0, one_zpow]
     exact Odd.of_dvd_nat hx (orderOf_dvd_of_pow_eq_one h1)
-
-theorem inv_of_fpf_involution {H : Type*} [Group H] [Finite H] {O : Subgroup H} {z : H}
-    (hz2 : z * z = 1) (hO : ∀ x ∈ O, z * x * z⁻¹ ∈ O) (hC : ∀ x ∈ O, z * x = x * z → x = 1) :
-    ∀ x ∈ O, z * x * z⁻¹ = x⁻¹ := by
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  let f : O → O := fun x =>
-    ⟨(x : H)⁻¹ * (z * x * z⁻¹), O.mul_mem (O.inv_mem x.2) (hO x x.2)⟩
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    have h1 : (x : H)⁻¹ * (z * x * z⁻¹) = (y : H)⁻¹ * (z * y * z⁻¹) := congrArg Subtype.val hxy
-    have h2 : (y : H) * (x : H)⁻¹ ∈ O := O.mul_mem y.2 (O.inv_mem x.2)
-    have h3 : (y : H) * (x : H)⁻¹ = z * ((y : H) * (x : H)⁻¹) * z⁻¹ := by
-      calc (y : H) * (x : H)⁻¹
-          = ((y : H) * ((x : H)⁻¹ * (z * x * z⁻¹))) * (z * x * z⁻¹)⁻¹ := by group
-        _ = ((y : H) * ((y : H)⁻¹ * (z * y * z⁻¹))) * (z * x * z⁻¹)⁻¹ := by rw [h1]
-        _ = z * ((y : H) * (x : H)⁻¹) * z⁻¹ := by group
-    have h4 : z * ((y : H) * (x : H)⁻¹) = ((y : H) * (x : H)⁻¹) * z := by
-      calc z * ((y : H) * (x : H)⁻¹) = (z * ((y : H) * (x : H)⁻¹) * z⁻¹) * z := by group
-        _ = ((y : H) * (x : H)⁻¹) * z := by rw [← h3]
-    have h5 := hC _ h2 h4
-    have : (y : H) = x := by
-      have := congrArg (fun a => a * (x : H)) h5
-      simpa using this
-    exact (Subtype.ext this).symm
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.mp hinj
-  intro a ha
-  obtain ⟨x, hx⟩ := hsurj ⟨a, ha⟩
-  have hxa : (x : H)⁻¹ * (z * x * z⁻¹) = a := congrArg Subtype.val hx
-  rw [← hxa]
-  have e1 : z * ((x : H)⁻¹ * (z * x * z⁻¹)) * z⁻¹ = z * (x : H)⁻¹ * z * x * (z * z) := by
-    rw [hzi]
-    group
-  have e2 : ((x : H)⁻¹ * (z * x * z⁻¹))⁻¹ = z * (x : H)⁻¹ * z * x := by
-    calc ((x : H)⁻¹ * (z * x * z⁻¹))⁻¹ = z * (x : H)⁻¹ * z⁻¹ * x := by group
-      _ = z * (x : H)⁻¹ * z * x := by rw [hzi]
-  rw [e1, e2, hz2, mul_one]
 
 theorem exists_normal_sylow_of_zStar {H : Type} [Group H] [Finite H] (Sb : Sylow 2 H)
     (z : (Sb : Subgroup H)) (hzZ : z ∈ Subgroup.center (Sb : Subgroup H)) (hz : orderOf z = 2)
@@ -211,7 +176,7 @@ theorem zstar14_abstract {G : Type} [Group G] [Finite G] (N : Subgroup G) [N.Nor
       (hrc.trans (orderOf_map_dvd (QuotientGroup.mk' N) g))
   have hCO : ∀ x ∈ CFSG.oddCore (G ⧸ N), (z : G ⧸ N) * x = x * (z : G ⧸ N) → x = 1 := by
     intro x hx hxz
-    obtain ⟨w, hwx, hwodd⟩ := exists_odd_order_lift hN2 (CFSG.Adapters.odd_orderOf_of_mem_oddCore hx)
+    obtain ⟨w, hwx, hwodd⟩ := exists_odd_order_lift hN2 (OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hx)
     have hwv : w * v * w⁻¹ * v⁻¹ ∈ N := (hcomm_iff w).mpr (by rw [hwx]; exact hxz)
     have hwT : w ∈ normalizer ((T : Subgroup G) : Set G) := hQN w hwv
     have hcen : ∀ s ∈ (T : Subgroup G), w * s * w⁻¹ * s⁻¹ ∈ N := by
@@ -227,7 +192,7 @@ theorem zstar14_abstract {G : Type} [Group G] [Finite G] (N : Subgroup G) [N.Nor
         rw [e]
         exact (CFSG.oddCore (G ⧸ N)).mul_mem hx
           ((CFSG.oddCore_normal (G ⧸ N)).conj_mem _ ((CFSG.oddCore (G ⧸ N)).inv_mem hx) _)
-      have hodd_a := CFSG.Adapters.odd_orderOf_of_mem_oddCore haO
+      have hodd_a := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore haO
       have h2 : orderOf ((w * s * w⁻¹ * s⁻¹ : G) : G ⧸ N) ∣ orderOf (w * s * w⁻¹ * s⁻¹) :=
         orderOf_map_dvd (QuotientGroup.mk' N) _
       obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp T.isPGroup

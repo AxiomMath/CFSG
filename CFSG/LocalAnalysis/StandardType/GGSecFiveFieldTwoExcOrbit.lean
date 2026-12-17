@@ -154,7 +154,7 @@ theorem orbit_eq_one_of_typeA {B Bs : Subgroup G} {D J : Subgroup G}
     TablePThreeKG.rationalLabel_typeA F.setup Nat.prime_three hT hap h1 i hA hqs
   have hn1 : lab.n = 1 := by
     obtain ⟨hlab, hhas⟩ := hRL
-    have hhasL := ggHasLabel_of_mulEquiv eZ.symm hhas
+    have hhasL := ggTP_hasLabel_of_mulEquiv eZ.symm hhas
     have hi := ggLabelRigidInput_holds c lab _ hc hlab hhasc hhasL
     rcases hi.n_cases with h | ⟨ht', hr⟩ | hdouble
     · rw [← h, hc1]

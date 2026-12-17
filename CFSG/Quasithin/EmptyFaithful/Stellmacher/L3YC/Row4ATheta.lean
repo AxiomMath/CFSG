@@ -168,10 +168,6 @@ theorem orbit_lemma {H L₀ : Subgroup G} {K₁ : Subgroup (↥H ⧸ CFSG.pCore 
     rw [B6.conjSub_eq_self (hRN hr), B6.conjSub_eq_self (hLN (Subgroup.mem_subgroupOf.mp hb₀))]
 
 omit [Finite G] in
-theorem card_conjSub (g : G) (A : Subgroup G) : Nat.card ↥(B6.conjSub g A) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-omit [Finite G] in
 theorem conjSub_eq_self_iff {g : G} {A : Subgroup G} :
     B6.conjSub g A = A ↔ g ∈ Subgroup.normalizer (A : Set G) :=
   ⟨fun h => Subgroup.mem_normalizer_iff_map_conj_eq.mpr h, B6.conjSub_eq_self⟩
@@ -183,7 +179,7 @@ theorem U_le_theta {H₁ V U₀ : Subgroup G} {x₂ : G} (hV : Nat.card ↥V = 4
     have := (B6.conjSub x₂).monotone hVU
     rwa [B6.conjSub_eq_self hxU] at this
   have hne : ¬ B6.conjSub x₂ V ≤ V := fun hle => hxV (conjSub_eq_self_iff.mp
-    (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub, hV])))
+    (Subgroup.eq_of_le_of_card_ge hle (by rw [H13.F431.U42Aut.conjSub_card, hV])))
   have hsupU : V ⊔ B6.conjSub x₂ V ≤ U₀ := sup_le hVU hc
   have hdvd : Nat.card ↥(V ⊔ B6.conjSub x₂ V) ∣ 8 := by
     have := Subgroup.card_dvd_of_le hsupU

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec5.SigmaPlanes
 import CFSG.RankThree.GF2n.Tim81.Sec5.S53S55
 import CFSG.GroupTheory.RankOneQuotient
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
 
 public section
 
@@ -423,7 +424,7 @@ theorem Sec5Hyp.stmt56_of_stmt56a (hS : Sec5Hyp M V) (h56a : Sec5.Stmt56a M V) :
     MonoidHom.ext fun x => MulEquiv.ofBijective_apply π ⟨hinj, hsurj⟩ x
   obtain ⟨g, hUg, -⟩ := hU
   have hcardU : Nat.card U = Nat.card V := by
-    rw [hUg, card_conjSubgroup]
+    rw [hUg, Stroth80.natCard_conjSubgroup]
   refine ⟨F, hF, hFin, hChar, φ, ?_, ?_, ?_⟩
   · rw [hcardF, hcardU]
   · rw [hφ]

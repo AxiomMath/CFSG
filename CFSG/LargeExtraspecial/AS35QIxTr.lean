@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QIxCo
 public import CFSG.LargeExtraspecial.AS35QIxLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -23,7 +25,7 @@ namespace IxSetup
 variable (T : IxSetup S)
 
 theorem q_l (x : Fin 3 → K) : S.q (T.l x) = AS35QTh.tr2 (ω * herm frob x x) := by
-  rw [q_eq_polar T.hζ2 (fun v => AS35QTh.q_apply T.ζ v), ← T.l_omega, T.hl.polar,
+  rw [q_eq_polar T.hζ2 (fun v => GF2Type.Smith1979.W4O83.q_apply_O T.ζ v), ← T.l_omega, T.hl.polar,
     herm_smul_right]
 
 theorem herm_self (x : Fin 3 → K) :
@@ -64,7 +66,7 @@ theorem orb_base : T.Orb (T.l ![0, 1, 1]) := ⟨1, T.X.one_mem, rfl⟩
 theorem orb_apply {s : S.O} (hs : s ∈ T.X) {v : S.Qt} (h : T.Orb v) :
     T.Orb ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := by
   obtain ⟨ξ, hξ, e⟩ := h
-  exact ⟨s * ξ, T.X.mul_mem hs hξ, by rw [apply_O, e]⟩
+  exact ⟨s * ξ, T.X.mul_mem hs hξ, by rw [GF2Type.Smith1979.W4C2.Dual.apply_mul, e]⟩
 
 theorem orb_act {c : K} (hc : c ≠ 0) {v : S.Qt} (h : T.Orb v) :
     T.Orb (AS35QTh.act T.zL c v) := by
@@ -157,7 +159,7 @@ theorem mem_commSpace_tb_iff {v : S.Qt} :
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
     obtain ⟨y, rfl⟩ := T.l_surjective w
     refine ⟨y 1 + y 2, ?_⟩
-    rw [tb_l, sub_eq_add_neg, AS35QTh.neg_V, ← T.l_add]
+    rw [tb_l, sub_eq_add_neg, neg_eq_self', ← T.l_add]
     congr 1
     funext i
     fin_cases i
@@ -166,7 +168,7 @@ theorem mem_commSpace_tb_iff {v : S.Qt} :
     · simp
   · rintro ⟨d, rfl⟩
     refine mem_commSpace.mpr ⟨T.l ![0, d, 0], ?_⟩
-    rw [tb_l, sub_eq_add_neg, AS35QTh.neg_V, ← T.l_add]
+    rw [tb_l, sub_eq_add_neg, neg_eq_self', ← T.l_add]
     congr 1
     funext i
     fin_cases i <;> simp

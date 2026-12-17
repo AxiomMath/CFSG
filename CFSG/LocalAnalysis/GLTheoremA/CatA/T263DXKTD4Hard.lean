@@ -64,7 +64,7 @@ theorem t263SelWP_td4Hard :
         have hrank := CFSG.RankThree.PartOne.kf123ExcD4NoRankTwo X q.exponent
           (CFSG.HardMathSupport.Cooperstein.Coordinator.chevalleyExceptionalModel_trialityD4_of_lie
             hv hq2 e) p hp hp5 hpf
-        have h1 := CFSG.RankThree.OddKernel.card_le_pow_pRank_of_le hp hE hEU
+        have h1 := RankThreeUC.S15.out1517_of_data421_aux_card_le hp hE hEU
         have h2 := CFSG.RankThree.Classical.pRank_le_localRank hp.one_lt
           (X := Subgroup.normalizer (U : Set X)) ⟨U, hU, hU2, rfl⟩
         calc Nat.card E ≤ p ^ CFSG.Open.pRank p (Subgroup.normalizer (U : Set X)) := h1

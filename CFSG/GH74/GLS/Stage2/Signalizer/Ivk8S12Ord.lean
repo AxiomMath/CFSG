@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,47 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Stage2.Signalizer.Odd87
   CFSG.ComponentClassification
-
-theorem conj_injective_of_center_eq_bot {Y : Type*} [Group Y] (hZ : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun α : MulAut Y => α x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem card_dvd_card_mulAut {Y : Type*} [Group Y] (hZ : center Y = ⊥) :
-    Nat.card Y ∣ Nat.card (MulAut Y) := by
-  have hinj := conj_injective_of_center_eq_bot hZ
-  rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-  exact Subgroup.card_subgroup_dvd_card _
-
-theorem center_eq_bot_of_not_solvable {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (h : ¬ Group.IsSolvable Y) : center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h1 | h1
-  · exact h1
-  · exfalso
-    apply h
-    exact Group.isSolvable_of_comm fun a b =>
-      (Subgroup.mem_center_iff.1 (h1 ▸ Subgroup.mem_top a) b).symm
-
-theorem card_mulAut_le_of_outer {G : Type*} [Group G] [Finite G] {k : ℕ}
-    (h : Nat.card (OuterAutomorphisms.Outer G) ≤ k) :
-    Nat.card (MulAut G) ≤ k * Nat.card G := by
-  have h1 := (OuterAutomorphisms.inner G).card_eq_card_quotient_mul_card_subgroup
-  have h2 : Nat.card (OuterAutomorphisms.inner G) ≤ Nat.card G := by
-    have hsurj : Function.Surjective
-        (MonoidHom.rangeRestrict (MulAut.conj : G →* MulAut G)) :=
-      MonoidHom.rangeRestrict_surjective _
-    exact Nat.card_le_card_of_surjective _ hsurj
-  rw [h1]
-  exact Nat.mul_le_mul h h2
 
 theorem not_dvd_card_mulAut {Y : Type*} [Group Y] [Finite Y] (hZ : center Y = ⊥) {k N : ℕ}
     (hN : Nat.card Y = N) (hk : Nat.card (MulAut Y) ≤ k * N)

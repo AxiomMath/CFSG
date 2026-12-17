@@ -21,17 +21,6 @@ private lemma ggQ2s08tbk_eq_sum_single {n : ℕ} (v : Vn n) :
   · intro hj
     exact absurd (Finset.mem_univ j) hj
 
-private lemma ggQ2s08tbk_dot_functional {n : ℕ} (φ : Vn n →ₗ[ZMod 3] ZMod 3) (v : Vn n) :
-    (fun j => φ (Pi.single j 1)) ⬝ᵥ v = φ v := by
-  have hL : (fun j => φ (Pi.single j 1)) ⬝ᵥ v =
-      ∑ j, φ (Pi.single j 1) * v j := rfl
-  rw [hL]
-  conv_rhs => rw [ggQ2s08tbk_eq_sum_single v]
-  simp only [map_sum, map_smul, smul_eq_mul]
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
-
 private lemma ggQ2s08tbk_lambda_one {n : ℕ} {H : Submodule (ZMod 3) (Vn n)} {xv u₀ : Vn n}
     (hH : IsCompl H (Submodule.span (ZMod 3) {xv})) (hxvH : xv ∉ H)
     {A : Subgroup (Vn n ≃ₗ[ZMod 3] Vn n)} (hnt : ∀ g ∈ A, ¬ IsTransv g)
@@ -53,7 +42,7 @@ private lemma ggQ2s08tbk_lambda_one {n : ℕ} {H : Submodule (ZMod 3) (Vn n)} {x
     change ((φ₀ xv)⁻¹ • φ₀) u = 0
     rw [LinearMap.smul_apply, hφ₀H' u hu, smul_eq_mul, mul_zero]
   let a : Vn n := fun j => φ (Pi.single j 1)
-  have ha_dot : ∀ v, a ⬝ᵥ v = φ v := fun v => ggQ2s08tbk_dot_functional φ v
+  have ha_dot : ∀ v, a ⬝ᵥ v = φ v := fun v => ggQ2Cell_dotProduct_eval φ v
   have hax : a ⬝ᵥ xv = 1 := by rw [ha_dot, hφx]
   have haH : ∀ u ∈ H, a ⬝ᵥ u = 0 := by
     intro u hu

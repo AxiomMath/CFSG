@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesPri
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftFamilyDelD
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftLayer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -190,10 +191,6 @@ section VLevel
 
 variable {V : Type v} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem isElementaryAbelian_of_le {G : Type*} [Group G] {p : ℕ} {D E : Subgroup G} (hDE : D ≤ E)
-    (h : CFSG.IsElementaryAbelian p E) : CFSG.IsElementaryAbelian p D :=
-  CFSG.IsElementaryAbelian.of_le h hDE
-
 theorem isInvariant_commGL_of_le_normalizer {L N : Subgroup (V ≃ₗ[ZMod 2] V)}
     (hN : N ≤ Subgroup.normalizer (L : Set (V ≃ₗ[ZMod 2] V))) :
     Offender.IsInvariant (MonoidHom.id (V ≃ₗ[ZMod 2] V)) N (commGL L ⊤) := by
@@ -289,7 +286,7 @@ theorem actW_trivial_fixes {L E : Subgroup (V ≃ₗ[ZMod 2] V)}
   have hu' : u ∈ commGL L (commGL L ⊤) := by rw [hI']; exact hu
   have := hle hu'
   rw [LinearMap.mem_ker] at this
-  simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_coe, id_eq] at this
+  simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_coe, id_eq] at this
   exact sub_eq_zero.1 this
 
 end VLevel
@@ -434,7 +431,7 @@ theorem natural_offenderSplit (ctx : FamilyCtx H T n F r Lc)
   refine ⟨D, hDE, hAD, hED, ?_⟩
   by_cases hD : D = ⊥
   · exact Or.inl hD
-  · exact Or.inr ⟨hDE.trans hE.1, hD, isElementaryAbelian_of_le hDE hE.2.2.1, hDw.ge⟩
+  · exact Or.inr ⟨hDE.trans hE.1, hD, Quasithin.BlueprintB2.isElementaryAbelian_of_le hDE hE.2.2.1, hDw.ge⟩
 
 end Natural
 

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KLCE.TypeSL
 public import CFSG.RankThree.PartOne.KLCE.A2Model
 public import CFSG.RankThree.PartOne.KLCE.A2Family
 public import CFSG.LieType.AlgebraicGroups.E6GraphCentralizerRationalDescent
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem a2_bridge (E : A2Embedding τ S) {n₀ : ModGL τ L} {Φ₀ Fr : L →+*
   have hρp : ∀ X : SL(3, L), E.ρ L ((⇑Θ₀)^[p] X) =
       n₀ ^ p * Units.map (entrywiseHom Fr) (E.ρ L X) * (n₀ ^ p)⁻¹ := by
     intro X
-    rw [hρiter, iterate_F0 (Units.map (entrywiseHom Φ₀)) hn₀fix p, ← hΦK]
+    rw [hρiter, iterate_conj_map_eq (Units.map (entrywiseHom Φ₀)) hn₀fix p, ← hΦK]
   refine ⟨(E.inj L).comp hψinj, ?_, fun d => ?_⟩
   · refine Subgroup.ext fun u => ?_
     rw [Subgroup.mem_inf]

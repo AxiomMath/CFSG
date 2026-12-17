@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveKGCentOmCorank
 
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGCentOmTorus
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem not_existsUnique_fixed_index_of_ncard {n : ℕ} {K : Type} [Field K] [Fi
   rintro ⟨i₀, hi₀, huniq⟩
   have hL := kgcLiftSet_subset_kgcTorusSet hn hψ hDp hlift
   have hLT : kgcLiftSet ψ D ⊆ ggTorus (plusDatum n K hn) := fun σ hσ => (hL hσ).1
-  obtain ⟨j, hji, -⟩ := exists_ne_and_ne hn i₀ i₀
+  obtain ⟨j, hji, -⟩ := exists_ne_ne hn i₀ i₀
   obtain ⟨σ, hσL, hσj⟩ : ∃ σ ∈ kgcLiftSet ψ D, kgcDiag σ (.inl j) ≠ 1 := by
     by_contra h
     push Not at h

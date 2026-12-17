@@ -64,7 +64,7 @@ private theorem str83R_le_Q1_of_boundAt_three
     intro p hp z hz
     rw [mem_conjSub, inv_inv]
     have hzP2 : z ∈ P2 L1 L2 S :=
-      (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
         (CFSG.LieType.BorelTits.pCoreOf_le 2 (P2 L1 L2 S)) hz
     let K1 : ↥(MulAction.stabilizer (f112Acting L1 L2 S) (f112Gamma0 L1 L2 S)) :=
       (f112StabEquiv0 L1 L2 S).symm ⟨p⁻¹, (P1 L1 L2 S).inv_mem hp⟩
@@ -255,7 +255,7 @@ private theorem caseA_Z_γ₁_le_Qy_of_edge
     (congrArg Subtype.val (MulEquiv.symm_apply_apply (f112StabEquiv1 L1 L2 S) Hx)).symm
   have hQ1 : (f112StabEquiv0 L1 L2 S h0 : G) ∈ Q1 L1 L2 S := by
     have hzP2' : (z : G) ∈ P2 L1 L2 S :=
-      (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
         (CFSG.LieType.BorelTits.pCoreOf_le 2 (P2 L1 L2 S)) hzZ
     have hh0 : (h0 : f112Acting L1 L2 S) =
         theta0ConjAct (a1 : G) a1.2 (a2 : G) a2.2 (z : G) hzP2' := by
@@ -311,7 +311,7 @@ private theorem caseA_Z_γ₁_le_Qy_of_dist_three
   have hZnorm : conjSub (((e⁻¹ : f112Acting L1 L2 S)) :
       (f112Amalgam L1 L2 S).Ghat) (caseAZ (f112Gamma1 L1 L2 S)) =
       caseAZ (f112Gamma1 L1 L2 S) :=
-    CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ he_norm)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ he_norm)
   have hQeq : conjSub (((e⁻¹ : f112Acting L1 L2 S)) :
       (f112Amalgam L1 L2 S).Ghat) (CosetGeom.Qy (e • δ)) = CosetGeom.Qy δ := by
     rw [← caseA_Qy_smul (e⁻¹ : f112Acting L1 L2 S) (e • δ)]

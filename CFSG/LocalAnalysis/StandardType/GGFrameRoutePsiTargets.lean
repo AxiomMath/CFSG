@@ -65,27 +65,13 @@ private theorem psi_cyclic_of_sStar {G : Type} [Group G] [Finite G] {B : Subgrou
     ∀ S : Subgroup G, S ≤ Subgroup.centralizer (K : Set G) → IsPGroup 3 S → IsCyclic S :=
   h.2.2.2.2
 
-private theorem psi_card_coxeterE7 :
-    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E7 = CartanMatrix.E 7 := cartanE_eq 7
-  have hmat : CoxeterMatrix.E₇ = coxeterMatrix (isFiniteType_cartan .E7) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E7)
-      (M := CoxeterMatrix.E₇) (isFiniteType_cartan .E7) (hc.symm ▸ ggIntCartan_E₇)
-    exact h.symm
-  have hgroup : WeylGroup .E7 = (CoxeterMatrix.E₇).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (WeylGroup .E7) = Nat.card (CoxeterMatrix.E₇).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact CFSG.StandardType.NoOffExc.card_weyl_E7
-
 private theorem psi_weylOrder_lt_card_automizer
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {A₀ : Subgroup (MulAut ↥Bs)}
     (e : CoxeterMatrix.E₇.Group ≃* ↥A₀) (hA₀ : A₀ ≤ ggAutomizer ⊤ Bs) :
     2 ^ 7 * (Nat.factorial 7) < Nat.card (ggAutomizer ⊤ Bs) := by
   calc 2 ^ 7 * (Nat.factorial 7) = 645120 := by norm_num
     _ < 2903040 := by norm_num
-    _ = Nat.card (CoxeterMatrix.E₇).Group := (psi_card_coxeterE7).symm
+    _ = Nat.card (CoxeterMatrix.E₇).Group := (OrthF3.ct_od2_card_coxeterE7).symm
     _ = Nat.card ↥A₀ := Nat.card_congr e.toEquiv
     _ ≤ Nat.card (ggAutomizer ⊤ Bs) := Subgroup.card_le_of_le hA₀
 
@@ -175,27 +161,13 @@ private theorem psi_marking_cases {G : Type} [Group G] {K : Subgroup G}
     rintro R _ I F ⟨hs, hna, θ, -⟩
     exact ⟨hs, hna, θ, ht, hr, hn⟩
 
-private theorem psi_card_coxeterE8 :
-    Nat.card (CoxeterMatrix.E₈).Group = 696729600 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E8 = CartanMatrix.E 8 := cartanE_eq 8
-  have hmat : CoxeterMatrix.E₈ = coxeterMatrix (isFiniteType_cartan .E8) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E8)
-      (M := CoxeterMatrix.E₈) (isFiniteType_cartan .E8) (hc.symm ▸ ggIntCartan_E₈)
-    exact h.symm
-  have hgroup : WeylGroup .E8 = (CoxeterMatrix.E₈).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (WeylGroup .E8) = Nat.card (CoxeterMatrix.E₈).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact CFSG.StandardType.NoOffExc.card_weyl_E8
-
 private theorem psi_weylOrder_lt_card_automizer_E8
     {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {A₀ : Subgroup (MulAut ↥Bs)}
     (e : CoxeterMatrix.E₈.Group ≃* ↥A₀) (hA₀ : A₀ ≤ ggAutomizer ⊤ Bs) :
     2 ^ 8 * (Nat.factorial 8) < Nat.card (ggAutomizer ⊤ Bs) := by
   calc 2 ^ 8 * (Nat.factorial 8) = 10321920 := by norm_num
     _ < 696729600 := by norm_num
-    _ = Nat.card (CoxeterMatrix.E₈).Group := (psi_card_coxeterE8).symm
+    _ = Nat.card (CoxeterMatrix.E₈).Group := (OrthF3.ct_od2_card_coxeterE8).symm
     _ = Nat.card ↥A₀ := Nat.card_congr e.toEquiv
     _ ≤ Nat.card (ggAutomizer ⊤ Bs) := Subgroup.card_le_of_le hA₀
 

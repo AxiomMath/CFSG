@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.I271.Support.Action
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterDefs
 public import CFSG.HardMathSupport.Dickson.I271.Support.ChevInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,35 +18,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 section Outer
 
 variable {X : Type} [Group X]
-
-theorem actHom_conj_of_mem (K : Subgroup X) {k : X} (hk : k ∈ K) :
-    actHom K ⟨k, Subgroup.le_normalizer hk⟩ =
-      MulAut.conj (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : ↥K ⧸ Subgroup.center ↥K) := by
-  ext z
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
-  rw [actHom_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  congr 1
-
-theorem exists_inner_of_actHom_mem_innerAut {K : Subgroup X} (hperf : commutator ↥K = ⊤) {a : X}
-    (haN : a ∈ Subgroup.normalizer (K : Set X))
-    (h : actHom K ⟨a, haN⟩ ∈ innerAut (↥K ⧸ Subgroup.center ↥K)) :
-    ∃ k ∈ K, k⁻¹ * a ∈ Subgroup.centralizer (K : Set X) := by
-  obtain ⟨s, hs⟩ := h
-  obtain ⟨k', rfl⟩ := QuotientGroup.mk_surjective s
-  refine ⟨k', k'.2, ?_⟩
-  set kN : ↥(Subgroup.normalizer (K : Set X)) := ⟨k', Subgroup.le_normalizer k'.2⟩ with hkN
-  set n : ↥(Subgroup.normalizer (K : Set X)) := ⟨a, haN⟩ with hn
-  have hk : actHom K kN = MulAut.conj (QuotientGroup.mk k' : ↥K ⧸ Subgroup.center ↥K) :=
-    actHom_conj_of_mem K k'.2
-  have h1 : (kN⁻¹ * n) ∈ (actHom K).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hk, hs]
-    exact inv_mul_cancel _
-  have hker : (actHom K).ker =
-      (Subgroup.centralizer (K : Set X)).subgroupOf (Subgroup.normalizer (K : Set X)) :=
-    ker_i271Act hperf (MulEquiv.refl _)
-  rw [hker, Subgroup.mem_subgroupOf] at h1
-  simpa [hkN, hn] using h1
 
 theorem actHom_pow_eq_one {K : Subgroup X} {a : X} (haN : a ∈ Subgroup.normalizer (K : Set X))
     {p : ℕ} (hap : a ^ p = 1) : (actHom K ⟨a, haN⟩) ^ p = 1 := by
@@ -67,7 +39,7 @@ theorem center_eq_bot_of_outer [Finite X] {p : ℕ} (hK65 : KD65 p) {K B : Subgr
   have : Fact p.Prime := ⟨hp⟩
   have hout' : actHom K ⟨a, haN⟩ ∉ innerAut (↥K ⧸ Subgroup.center ↥K) :=
     fun h => hout (exists_inner_of_actHom_mem_innerAut hq.1 haN h)
-  exact hK65 (↥K ⧸ Subgroup.center ↥K) hq.2 (exists_noncomm_of_isQuasisimple hq) hH.chev
+  exact hK65 (↥K ⧸ Subgroup.center ↥K) hq.2 (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) hH.chev
     ⟨_, actHom_pow_eq_one haN hap, hout'⟩ ↥K hq (i271h_center_isPGroup hp hO)
     ⟨MulEquiv.refl _⟩
 
@@ -139,9 +111,9 @@ theorem coreFree_of_outer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hOut : DefCh
     rw [orderOf_injective (autBarToQuot p hO) hΦinj]
     exact hdp
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
-  have hS := hOut (↥K ⧸ Subgroup.center ↥K) hq.2 (exists_noncomm_of_isQuasisimple hq) idx ⟨e⟩ p hp
+  have hS := hOut (↥K ⧸ Subgroup.center ↥K) hq.2 (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) idx ⟨e⟩ p hp
     hp2 hchar hexc (autBarToQuot p hO d) hxord hdout (H.map (autBarToQuot p hO)) hinnS
-  rw [← map_inf_centralizer_of_injective (autBarToQuot p hO) hΦinj,
+  rw [← map_inf_centralizer_singleton (autBarToQuot p hO) hΦinj,
     ← map_glaPPrimeCoreOf_of_injective p (autBarToQuot p hO) hΦinj] at hS
   exact (Subgroup.map_eq_bot_iff_of_injective _ hΦinj).1 hS
 

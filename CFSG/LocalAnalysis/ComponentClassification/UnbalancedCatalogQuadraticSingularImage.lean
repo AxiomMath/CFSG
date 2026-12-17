@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticRankTwoCounts
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitStabilizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
 
 public section
 
@@ -134,11 +137,6 @@ structure SingularImage (Q : QuadraticForm K V) (N : V →ₗ[K] V) : Prop where
   (LinearMap.BilinForm.orthogonal (polarBilin Q) S).map N
 
 variable {Q : QuadraticForm K V} {N : V →ₗ[K] V}
-
-theorem mem_orth_iff {S : Submodule K V} {x : V} :
-    x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) S ↔ ∀ s ∈ S, polar Q s x = 0 := by
-  rw [LinearMap.BilinForm.mem_orthogonal_iff]
-  exact Iff.rfl
 
 theorem nPolar_le_range (S : Submodule K V) : nPolar Q N S ≤ LinearMap.range N := by
   rintro _ ⟨z, -, rfl⟩
@@ -330,7 +328,7 @@ theorem map_eq_self_iff_map_le [FiniteDimensional K V] {T : V ≃ₗ[K] V} {N : 
   · intro h
     refine eq_of_le_of_finrank_eq ?_ (LinearEquiv.finrank_map_eq T P)
     rintro _ ⟨m, hm, rfl⟩
-    rw [LinearEquiv.coe_coe, hTN]
+    rw [LinearEquiv.coe_toLinearMap, hTN]
     exact P.add_mem hm (h (Submodule.mem_map_of_mem hm))
 
 theorem SingularImage.map_eq_self_iff [FiniteDimensional K V] (hN : SingularImage Q N)
@@ -556,13 +554,13 @@ theorem mem_elementary_of_fix_flag {T : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r
   have hstab : T ∈ maxStab r K := by
     refine mem_maxStab.2 ⟨hT, le_antisymm ?_ fun x hx => ⟨x, hx, hfix x hx⟩⟩
     rintro _ ⟨x, hx, rfl⟩
-    rw [LinearEquiv.coe_coe, hfix x hx]
+    rw [LinearEquiv.coe_toLinearMap, hfix x hx]
     exact hx
   obtain ⟨A, C, hC, hd, hM⟩ := exists_toMatrix'_of_mem_maxStab hstab
   have hA : (A : Matrix (Fin r) (Fin r) K) = 1 := by
     ext i j
     have h := congrFun (congrFun hM (Sum.inl i)) (Sum.inl j)
-    rw [LinearMap.toMatrix'_apply, Matrix.fromBlocks_apply₁₁, LinearEquiv.coe_coe,
+    rw [LinearMap.toMatrix'_apply, Matrix.fromBlocks_apply₁₁, LinearEquiv.coe_toLinearMap,
       hfix _ (mem_flag_top.2 fun k => by simp)] at h
     rw [← h, Matrix.one_apply]
     by_cases hij : i = j
@@ -680,7 +678,7 @@ theorem even_split_eight_singular_image_involution_fixed_counts {K : Type*} [Fie
         rw [← hc, map_smul, ← hc, smul_smul] at h1
         have h2 : (c * c - 1) • x = 0 := by rw [sub_smul, h1, one_smul, sub_self]
         have h3 : c * c = 1 := sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hx0)
-        exact eq_of_sq_eq_sq_charTwo (by rw [pow_two, h3, one_pow])
+        exact sq_eq_sq_char_two (by rw [pow_two, h3, one_pow])
       rw [hc1, one_smul] at hc
       have hNx0 : N x = 0 := by rw [hNx, ← hc, sub_self]
       rw [← hspan, span_singleton_le_iff_mem, ← hker]

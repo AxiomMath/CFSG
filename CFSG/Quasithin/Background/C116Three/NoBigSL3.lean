@@ -12,6 +12,9 @@ public import CFSG.Quasithin.Background.C1GNA7Base
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.J1
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,9 +28,6 @@ theorem odd_even_pow_sub_one {x k : ℕ} (hx : Even x) (hx0 : 0 < x) (hk : 1 ≤
   have h1 : 1 ≤ x ^ k := Nat.one_le_pow _ _ hx0
   have h2 : x ^ k % 2 = 0 := Nat.even_iff.1 ((Nat.even_pow).2 ⟨hx, by omega⟩)
   exact Nat.odd_iff.2 (by omega)
-
-theorem even_two_pow {m : ℕ} (hm : 1 ≤ m) : Even (2 ^ m) :=
-  (Nat.even_pow).2 ⟨even_two, by omega⟩
 
 theorem sl3_ne_psl2_two_pow {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
@@ -155,19 +155,6 @@ theorem sl3_ne_psl2_prime {m p : ℕ} (hm : 3 ≤ m) (hp : Odd p) (hp5 : 5 ≤ p
   · have := Nat.le_of_dvd (by omega) hd
     omega
 
-theorem sl3_card_ge {m : ℕ} (hm : 3 ≤ m) :
-    16482816 ≤ (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) := by
-  have h8 : 8 ≤ 2 ^ m := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  generalize 2 ^ m = x at h8 ⊢
-  have h1 : 512 ≤ x ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left h8 3)
-  have h2 : 64 ≤ x ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left h8 2)
-  have h3 : 63 ≤ x ^ 2 - 1 := by omega
-  have h4 : 511 ≤ x ^ 3 - 1 := by omega
-  calc 16482816 = 512 * (63 * 511) := by norm_num
-    _ ≤ x ^ 3 * ((x ^ 2 - 1) * (x ^ 3 - 1)) := Nat.mul_le_mul h1 (Nat.mul_le_mul h3 h4)
-
 theorem card_psl2_two_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hn : 1 ≤ n) : Nat.card (StatedProj (StatedSL 2 K)) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (n := 2) (by norm_num), hK]
@@ -226,19 +213,11 @@ theorem nb3_card_eq_of_simple {X Y : Type} [Group X] [Group Y] [IsSimpleGroup X]
     have h1 := Nat.card_eq_one_iff_unique.2 ⟨hsub, ⟨1⟩⟩
     omega
 
-theorem nb3_one_le_of_card_two_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rcases Nat.eq_zero_or_pos n with h | h
-  · rw [hK, h, pow_zero] at h1
-    omega
-  · omega
-
 theorem nb3_psl2_two_false {X Y : Type} [Group X] [Group Y] [Finite X] {n : ℕ} (K : Type) [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ n) (e : X ≃* StatedProj (StatedSL 2 K))
     (f : X →* Y) (hf : Function.Surjective f) {m : ℕ} (hm : 3 ≤ m)
     (hY : Nat.card Y = (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1))) : False := by
-  have hn : 1 ≤ n := nb3_one_le_of_card_two_pow hK
+  have hn : 1 ≤ n := one_le_of_card_field hK
   have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv]
     exact card_psl2_two_pow hK hn
@@ -364,8 +343,8 @@ theorem nb3_surj {V H L : Subgroup G} (hVred : IsTwoReducedIn H V) (hL : L ≤ H
     intro n hn
     rw [ker_convHom]
     exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨n.2,
-      CFSG.Quasithin.pCoreOf_le_centralizer_of_isTwoReducedIn hVred
-        ((CFSG.mem_openPCoreOf_iff n).2 hn)⟩)
+      A4.pCoreOf_le_centralizer_of_isTwoReducedIn hVred
+        ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff n).2 hn)⟩)
   let ψ : ↥H ⧸ CFSG.pCore 2 ↥H →* MulAut (IntMod V hVred.2.2.1) :=
     QuotientGroup.lift _ (convHom hVred.2.2.1 H hHN) hker
   refine ⟨(ψ.comp (modO2Image H L).subtype).codRestrict (autI hVred.2.2.1 L) ?_, ?_⟩
@@ -390,11 +369,5 @@ theorem nb3_autI_of_certs
     rw [Nat.card_congr e.toEquiv, CFSG.Open.StatedAPI.card_statedSL_three, hK]
   obtain ⟨f, hf⟩ := nb3_surj hVred (le_of_mem_cComp hL)
   exact nb3_false_of_A38Types (nb3_A38_image h38 hT hSQ hL P) f hf hm hmo hY
-
-theorem noBigSL3_autI
-    (h38 : A38ForSQTK) {H T V L : Subgroup G} {t : G} (hH : CharTwo H)
-    (hVred : IsTwoReducedIn H V) (hT : IsSylowTwoOf T H) (hSQ : IsSQTKTC H) (hL : L ∈ cComp H)
-    (hq : QuasiData V L) (P : GroupPair H T L t) : NoBigSL3 (autI hVred.2.2.1 L) :=
-  nb3_autI_of_certs h38 hH hVred hT hSQ hL hq P
 
 end CFSG.Quasithin.C116Three

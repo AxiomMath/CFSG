@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.AxisCount.TraceInv
 public import CFSG.Monster.B.Cbar.Fusion
 public import CFSG.Monster.B.Cbar.GenData
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -17,9 +19,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 
 @[expose] noncomputable def aStarMinus : SpaceB := axis (zQ * rStar)
 
-private theorem isShortCoord_zQ_mul_rStar' : IsShortCoord (coordOf (zQ * rStar)) :=
-  isShortCoord_zQ_mul isShortCoord_rStar
-
 theorem rhoEquiv_apply_aStar_of_conj {q : Q} (hq : q⁻¹ * rStar * q = zQ * rStar) :
     rhoEquiv q aStar = aStarMinus := by
   have h := thetaEquiv_axis (rhoPair q) isShortCoord_rStar
@@ -32,7 +31,7 @@ theorem aStarMinus_mem_axisOrbit : aStarMinus ∈ axisOrbit := by
 
 theorem tAxis_aStarMinus :
     tAxis aStarMinus = (rhoEquiv (zQ * rStar) : SpaceB →ₗ[ℚ] SpaceB) :=
-  tAxis_axis isShortCoord_zQ_mul_rStar'
+  tAxis_axis B.isShortCoord_zQ_mul_rStar
 
 theorem rhoEquiv_zQ_mul_rStar : rhoEquiv (zQ * rStar) = tStar * xmat := by
   rw [rhoEquiv_mul, xmat_eq_xB, rhoEquiv_zQ]
@@ -105,8 +104,6 @@ theorem Gmat_inf_centralizer_tStar :
     MulAction.mem_stabilizer_iff]
   exact and_congr_right fun hg => mul_tStar_comm_iff hg
 
-theorem tauB_apply_aStar : tauB aStar = aStar := fix_aStar_of_mem_Cgen tauB_mem_Cgen
-
 theorem Gmat_inf_centralizer_tStar_eq_Cgen
     (h : Gmat ⊓ MulAction.stabilizer (SpaceB ≃ₗ[ℚ] SpaceB) aStar ≤ Cgen) :
     Gmat ⊓ Subgroup.centralizer {tStar} = Cgen := by
@@ -121,15 +118,6 @@ theorem axisOrbit_eq_orbit_Gmat : axisOrbit = MulAction.orbit Gmat aStar := by
   · rintro ⟨⟨g, hg⟩, rfl⟩
     exact ⟨g, hg, rfl⟩
 
-theorem natCard_stabilizer_subgroup {G X : Type*} [Group G] [MulAction G X] (K : Subgroup G)
-    (x : X) :
-    Nat.card (MulAction.stabilizer K x) = Nat.card (K ⊓ MulAction.stabilizer G x : Subgroup G) :=
-  Nat.card_congr
-    { toFun := fun g => ⟨(g : K), g.1.2, MulAction.mem_stabilizer_iff.2 g.2⟩
-      invFun := fun g => ⟨⟨g, g.2.1⟩, MulAction.mem_stabilizer_iff.1 g.2.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-
 theorem card_orbit_mul_card_stabilizer_Gmat :
     Nat.card (MulAction.orbit Gmat aStar) * Nat.card (MulAction.stabilizer Gmat aStar) =
       Nat.card Gmat :=
@@ -139,7 +127,7 @@ theorem card_orbit_mul_card_inf_stabilizer :
     Nat.card axisOrbit *
       Nat.card (Gmat ⊓ MulAction.stabilizer (SpaceB ≃ₗ[ℚ] SpaceB) aStar : Subgroup _) =
       Nat.card Gmat := by
-  rw [axisOrbit_eq_orbit_Gmat, ← natCard_stabilizer_subgroup]
+  rw [axisOrbit_eq_orbit_Gmat, ← card_stab]
   exact card_orbit_mul_card_stabilizer_Gmat
 
 theorem natCard_Gmat_eq_of_stabilizer_le
@@ -175,8 +163,8 @@ theorem natCard_orbit_Gvis_aStar :
 
 theorem natCard_Gvis_eq_mul_Jstar :
     Nat.card Gvis = 196560 * Nat.card Jstar := by
-  have h := card_orbit_mul_card_stabilizer (K := Gvis) aStar
-  rw [natCard_stabilizer_subgroup, Gvis_inf_stabilizer_aStar, natCard_orbit_Gvis_aStar] at h
+  have h := card_orbit_mul_card_stabilizer (G := Gvis) aStar
+  rw [card_stab, Gvis_inf_stabilizer_aStar, natCard_orbit_Gvis_aStar] at h
   exact h.symm
 
 theorem trA2_aStar : trA2 aStar = trA2Values 0 := by

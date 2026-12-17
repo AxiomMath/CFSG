@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YSIrr
 public import CFSG.LargeExtraspecial.AS35YRPOm
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -27,18 +28,18 @@ theorem card_O_eq_two_mul_of_omega (hq : q.polarBilin.Nondegenerate) {X : Type} 
         2 ^ (m * (m - 1)) * (2 ^ m - ε) * ∏ i ∈ Finset.Icc 1 (m - 1), ((2 : ℤ) ^ (2 * i) - 1) := by
     rcases hL with hL | hL
     · obtain ⟨⟨-, -, hn4⟩, K, _, _, hK, ⟨e⟩⟩ :=
-        CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+        ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
       have := Fintype.ofFinite K
-      have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       have hz := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadPlus (K := K) hn4
       rw [hK, pow_one] at hz
       refine ⟨hn4, 1, Or.inl rfl, ?_⟩
       rw [Nat.card_congr e.toEquiv]
       exact_mod_cast hz
     · obtain ⟨⟨-, -, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ :=
-        CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL
+        ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL
       have := Fintype.ofFinite K
-      have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+      have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       have hz := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedOmega_quadMinus (K := K)
         hn4 hirr
       rw [hK, pow_one] at hz
@@ -89,7 +90,7 @@ theorem card_O_eq_two_mul_of_psl4 (hq : q.polarBilin.Nondegenerate) {X : Type} [
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup q) = 2 * Nat.card X := by
   have hX : Nat.card X = 20160 := by
     have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL)).1 rfl
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL)).1 rfl
     rw [h1]
     decide
   rw [hX] at hdvd ⊢
@@ -115,7 +116,7 @@ theorem mem_of_card_O_eq (hq : q.polarBilin.Nondegenerate) [Nontrivial V]
     {g : V ≃ₗ[ZMod 2] V} (hg : ∀ v, q (g v) = q v) (hev : Even (finrank (ZMod 2) (commSpace g))) :
     g ∈ H := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_YR
+  have : Finite (V ≃ₗ[ZMod 2] V) := O62.finite_linearEquiv
   set O := TauCeti.QuadraticMap.orthogonalGroup q with hO
   have hΩO : omegaGroup q hq ≤ O := omegaGroup_le q hq
   have hidx : ((omegaGroup q hq).subgroupOf O).index = 2 := relIndex_omegaGroup q hq
@@ -187,7 +188,7 @@ theorem exists_sub_eq_of_mem_commSpace_YS (hS : S.SixHyp) (hst : S.Asc512Standin
     rintro _ ⟨u, -, rfl⟩
     exact ⟨u, rfl⟩
   have hA := isTypeA_act0_YS hS hst h hd
-  have hAd := isTypeA_of_mem_DbarAsc_YL hS hd
+  have hAd := AS35V.isTypeA_of_mem_DbarAsc hS hd
   have hle : commSpace (act0_YS hst ⟨d, DbarAsc_subset_Mbar_YL hd⟩) ≤
       (N.comap (commU_YS S).subtype).map (AS35YS.radU S.q (commU_YS S)).mkQ := by
     intro z hz

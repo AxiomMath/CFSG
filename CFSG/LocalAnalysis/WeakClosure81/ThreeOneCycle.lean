@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeOneElems
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -13,26 +14,9 @@ namespace ThreeOne
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {σ : Perm Ω}
 
 omit [DecidableEq Ω] in
-private lemma exists_notMem_of_card_lt {F : Finset Ω} (h : F.card < Fintype.card Ω) :
-    ∃ x, x ∉ F := by
-  obtain ⟨x, -, hx⟩ :=
-    Finset.exists_mem_notMem_of_card_lt_card (s := F) (t := Finset.univ) (by simpa using h)
-  exact ⟨x, hx⟩
-
-omit [DecidableEq Ω] in
 private lemma exists_notMem_of_card_le {F : Finset Ω} {n : ℕ} (hF : F.card ≤ n)
     (hn : n < Fintype.card Ω) : ∃ x, x ∉ F :=
-  exists_notMem_of_card_lt (lt_of_le_of_lt hF hn)
-
-omit [Fintype Ω] in
-private lemma card_eight_le (a b c d e f g h : Ω) :
-    ({a, b, c, d, e, f, g, h} : Finset Ω).card ≤ 8 := by
-  have h1 : ({a, b, c, d, e, f, g, h} : Finset Ω).card
-      ≤ ({b, c, d, e, f, g, h} : Finset Ω).card + 1 := Finset.card_insert_le _ _
-  have h2 : ({b, c, d, e, f, g, h} : Finset Ω).card
-      ≤ ({c, d, e, f, g, h} : Finset Ω).card + 1 := Finset.card_insert_le _ _
-  have h3 : ({c, d, e, f, g, h} : Finset Ω).card ≤ 6 := Finset.card_le_six
-  omega
+  hdRo7A3ReflFixAux_mem_notMem (lt_of_le_of_lt hF hn)
 
 omit [Fintype Ω] in
 private lemma exists_apply_notMem_three (hσ : ∀ x, σ (σ x) = x) {α p1 p2 p3 : Ω}

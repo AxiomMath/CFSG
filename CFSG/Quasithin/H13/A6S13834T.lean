@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A6S13834C
 public import CFSG.Quasithin.H13.A6S13834
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -23,38 +26,10 @@ theorem mem_preImg {G : Type} [Group G] {H : Subgroup G} {ρ : ↥H →* Perm (F
   · rintro ⟨hx, h⟩
     exact ⟨⟨x, hx⟩, h, rfl⟩
 
-theorem eq_one_of_two_pow_of_cube {G : Type} [Group G] {x : G} {k : ℕ} (h2 : x ^ (2 ^ k) = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [hcop.gcd_eq_one] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
-
 namespace Setting4
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting4 G T L V)
 include S
-
-theorem exists_L1_cube : ∃ c ∈ S.L1, c ^ 3 = 1 ∧ c ≠ 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨⟨hs, h4, h5, h3⟩, -⟩ := three_cycles
-  obtain ⟨g, hgL1, hg⟩ := S.exists_L1_of_three hs h4 h5 h3
-  have h3o : orderOf (swap (0 : Fin 6) 1 * swap 1 2 : Perm (Fin 6)) = 3 :=
-    orderOf_eq_prime h3 (by decide)
-  have hdvd : 3 ∣ orderOf g := by
-    rw [← h3o, ← hg]
-    exact orderOf_map_dvd _ _
-  obtain ⟨m, hm⟩ := hdvd
-  have hpos : 0 < orderOf g := orderOf_pos g
-  refine ⟨((g ^ m : ↥(Subgroup.normalizer (V : Set G))) : G), ?_, ?_, ?_⟩
-  · simpa using S.L1.pow_mem hgL1 m
-  · have h1 : (g ^ m) ^ 3 = 1 := by rw [← pow_mul, mul_comm, ← hm, pow_orderOf_eq_one]
-    simpa using congrArg Subtype.val h1
-  · intro h1
-    have h1' : g ^ m = 1 := Subtype.ext (by simpa using h1)
-    have hm0 : 0 < m := by omega
-    have := orderOf_le_of_pow_eq_one hm0 h1'
-    omega
 
 section Coords
 
@@ -84,7 +59,7 @@ theorem rho_ne_one_of_cube {c : ↥S.G1} (h3 : c ^ 3 = 1) (h1 : c ≠ 1) : ρ c 
   have hk' : (c : G) ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   apply h1
   apply Subtype.ext
-  exact eq_one_of_two_pow_of_cube hk' (by simpa using congrArg Subtype.val h3)
+  exact cube_two_pow_eq_one hk' (by simpa using congrArg Subtype.val h3)
 
 include hN hker hL1H in
 theorem exists_L1_E0 (hT8 : 8 ∣ Nat.card ((T.subgroupOf S.G1).map ρ)) :
@@ -327,7 +302,7 @@ theorem fix_of_cert (hVH : IsElemAbelian 2 (conjClosure V S.G1)) (hVab : IsElemA
   simp only [Subgroup.coe_mul, InvMemClass.coe_inv, OneMemClass.coe_one] at hmem
   rw [one_mul, inv_one, mul_one] at hmem
   set y := (x : G) * v₀ * (x : G)⁻¹ with hy
-  have hyv : y * v₀ = v₀ * y := isElemAbelian_comm hVH (hp x) (le_conjClosure V S.G1 hv₀)
+  have hyv : y * v₀ = v₀ * y := StandardType.a8nr_comm_of_mem hVH (hp x) (le_conjClosure V S.G1 hv₀)
   have e : y * v₀⁻¹ = (y⁻¹ * v₀)⁻¹ := by
     calc y * v₀⁻¹ = v₀⁻¹ * (v₀ * y) * v₀⁻¹ := by group
       _ = v₀⁻¹ * (y * v₀) * v₀⁻¹ := by rw [hyv]
@@ -542,7 +517,7 @@ theorem lemma13_8_34_three (hNS : ¬ LieModel G .PSp 3 2 1)
     rw [e]
     exact S.G1.mul_mem (S.G1.mul_mem hc h1) (S.G1.inv_mem hc)
   have hBab : IsElemAbelian 2 B := isElemAbelian_conjSub hF.isElemAbelian_Vγ
-  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => isElemAbelian_comm hBab ha hb
+  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hBab ha hb
   have hBV : ∀ b ∈ B, ∀ y ∈ conjClosure V S.G1, b * y * b⁻¹ * y⁻¹ ∈ B := by
     have h3 := hF.F913_3 s (X := V) (Y := V) (Or.inr rfl) (Or.inr rfl)
     intro b hb y hy
@@ -647,7 +622,7 @@ theorem lemma13_8_34_three (hNS : ¬ LieModel G .PSp 3 2 1)
   have hidx : (Vγ ⊓ Q).relIndex Vγ = Nat.card fB.range := by
     have e1 : (B ⊓ Q).relIndex B = (Vγ ⊓ Q).relIndex Vγ := by
       have : B ⊓ Q = conjSub c (Vγ ⊓ Q) := by
-        rw [conjSub_inf, F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 S.G1 hc)]
+        rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 S.G1 hc)]
       rw [this]
       exact Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj c).injective
     rw [← e1, Subgroup.inf_relIndex_left]

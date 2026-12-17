@@ -146,7 +146,7 @@ private theorem f4lv_parabolic_weyl {S : Finset (Fin 4)} (hne : Nonempty {i : Fi
     GGIsWeylMatrix (parMatrix CoxeterMatrix.F₄ {i | i ∉ S}) :=
   l05nBL_ggIsWeylMatrix_parMatrix_of_deletedConnected S CoxeterMatrix.F₄ (Tag.cartan .F4)
     (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 4), by ext i j; rfl⟩)))))
-    FrameRoute.ggIntCartan_F₄_tag hdel hne
+    pnx_ggIntCartan_F4 hdel hne
 
 theorem ggF4LeviDatum_of_conj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     {Bs X J : Subgroup G}
@@ -165,10 +165,10 @@ theorem ggF4LeviDatum_of_conj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
   classical
   have hWM : GGIsWeylMatrix (CoxeterMatrix.F₄ : CoxeterMatrix (Fin 4)) :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 4), by ext i j; rfl⟩))))
-  have hMC : GGIntCartan CoxeterMatrix.F₄ (Tag.cartan .F4) := FrameRoute.ggIntCartan_F₄_tag
+  have hMC : GGIntCartan CoxeterMatrix.F₄ (Tag.cartan .F4) := pnx_ggIntCartan_F4
   have hind : LinearIndependent (ZMod p) h := by
     refine ggLeviDatum_linearIndependent_of_pair (C := Tag.cartan .F4) ?_ h α hpair
-    rw [det_cartan_F4, Int.cast_one]
+    rw [CFSG.LieType.Chevalley.det_cartan_F4, Int.cast_one]
     exact isUnit_one
   obtain ⟨h', α', f', hlin', hrefl', hpair', hf', hclos', hind'⟩ :=
     ggLeviDatum_conj hlin hrefl hpair hf hclos u

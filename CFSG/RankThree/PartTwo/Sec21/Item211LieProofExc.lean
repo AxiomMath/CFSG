@@ -64,7 +64,7 @@ theorem inf_inSubgroup_pCore_le {M : Type*} [Group M] [Finite M] {H K : Subgroup
   refine le_inSubgroup_pCore inf_le_right (((CFSG.pCore_isPGroup).map K.subtype).to_le inf_le_left)
     fun g hg => Subgroup.mem_normalizer_fintype fun x hx => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp
-      (CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 K (hHK hg)) x).mp
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 K (hHK hg)) x).mp
         (Subgroup.mem_inf.mp hx).1
   · exact H.mul_mem (H.mul_mem hg (Subgroup.mem_inf.mp hx).2) (H.inv_mem hg)
 

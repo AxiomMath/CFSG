@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S1.Exo.Q3SL2
 public import CFSG.GH74.Generic.S1.CompIdent
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -240,7 +241,7 @@ theorem perfect_cent_descent {N : Type} [Group N] [Finite N] (y : N)
     intro g hg h hh
     obtain ⟨a, ha, z, hz, rfl⟩ := hdec g hg
     obtain ⟨b, hb, z', hz', rfl⟩ := hdec h hh
-    rw [commutator_mul_central a b z z' hz hz']
+    rw [l3ao_comm_mul_central a b z z' hz hz']
     exact Subgroup.commutator_mem_commutator ha hb
   have hcent : M' ≤ centralizer ({y} : Set N) := by
     have h1 : ⁅Mt, Subgroup.zpowers y⁆ ≤ center N := by

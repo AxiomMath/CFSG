@@ -223,3 +223,27 @@ theorem exists_mul_mem_centralizer {g : G} (hg : g ∈ normalizer (X : Set G))
 end A4Data
 
 end CFSG.Quasithin.S14110
+
+end
+
+namespace CFSG.Quasithin.S14110
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.S14110.A4Data.normalizer_le_normalizer_W {X W : Subgroup G} {c : G} (h : A4Data X W c) :
+    normalizer (X : Set G) ≤ normalizer (W : Set G) := by
+  intro g hg
+  rw [mem_normalizer_iff]
+  intro w
+  have key : ∀ {w : G}, w ∈ W → g * w * g⁻¹ ∈ W := by
+    intro w hw
+    refine h.mem_W_of_sq_eq_one ((mem_normalizer_iff.1 hg w).1 (h.le hw)) ?_
+    calc (g * w * g⁻¹) ^ 2 = g * w ^ 2 * g⁻¹ := by rw [pow_two, pow_two]; group
+      _ = 1 := by rw [h.sq_eq_one w hw]; group
+  refine ⟨key, fun hw => ?_⟩
+  have hwX : w ∈ X := (mem_normalizer_iff.1 hg w).2 (h.le hw)
+  refine h.mem_W_of_sq_eq_one hwX ?_
+  calc w ^ 2 = g⁻¹ * (g * w * g⁻¹) ^ 2 * g := by rw [pow_two, pow_two]; group
+    _ = 1 := by rw [h.sq_eq_one _ hw]; group
+
+end CFSG.Quasithin.S14110

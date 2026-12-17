@@ -3,6 +3,9 @@ module
 public import CFSG.GF2Type.Smith1980Orth.Ident
 public import CFSG.GF2Type.Smith1980Orth.TriD4Rank
 public import CFSG.LargeExtraspecial.S10Iso
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -13,15 +16,11 @@ namespace CFSG.GF2Type.Smith1980Orth
 
 open CFSG.LargeExtraspecial CFSG.Open CFSG.Blueprint Module
 
-private theorem omegaOdd_two_true : omegaOdd true 2 = 9 := by decide
-
-private theorem omegaOdd_two_false : omegaOdd false 2 = 15 := by decide
-
 private theorem psl_numeric_two {n e i : ℕ} {b : Bool} (hn : 3 ≤ n) (he : e ≤ 1)
     (hi : i % 4 = 3)
     (h : 2 ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) =
       2 ^ ((2 + 1) * (2 + 2) + e) * (3 * omegaOdd b 2 * i)) : False := by
-  obtain ⟨hexp, -⟩ := two_pow_mul_odd_inj (odd_prod_two_pow_sub_one n)
+  obtain ⟨hexp, -⟩ := two_pow_mul_odd_eq (odd_prod_two_pow_sub_one n)
     (odd_three_mul_omegaOdd_mul b (by norm_num) hi) h
   have hev : Even (n * (n - 1)) := Nat.even_mul_pred_self n
   rw [Nat.even_iff] at hev
@@ -35,7 +34,7 @@ private theorem pomega_numeric_two {n e i : ℕ} {b b' : Bool} (hn : 4 ≤ n) (h
     (h : 2 ^ (n * (n - 1)) * omegaOdd b' n =
       2 ^ ((2 + 1) * (2 + 2) + e) * (3 * omegaOdd b 2 * i)) :
     n = 4 ∧ e = 0 ∧ b' = b := by
-  obtain ⟨hexp, hU⟩ := two_pow_mul_odd_inj (odd_omegaOdd b' (by omega))
+  obtain ⟨hexp, hU⟩ := two_pow_mul_odd_eq (odd_omegaOdd b' (by omega))
     (odd_three_mul_omegaOdd_mul b (by norm_num) hi) h
   have hn4 : n = 4 := by
     by_contra hne
@@ -75,7 +74,7 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
     obtain rfl : f = 1 := by
       by_contra hne
       exact hFI G .PSL n f (by omega) (Or.inl ⟨rfl, hn⟩) h D hD
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).1 rfl, ordA_two (by omega)] at hcard
     exact psl_numeric_two hn he hi hcard
   ·
@@ -83,18 +82,18 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
     obtain rfl : f = 1 := by
       by_contra hne
       exact hFI G .PSp n f (by omega) (Or.inr (Or.inl ⟨rfl, hn⟩)) h D hD
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.1 rfl] at hcard
     obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordBC (n := n) (le_refl 1)).two
     rw [hr'] at hcard
-    have := (two_pow_mul_odd_inj hr hodd hcard).1
+    have := (two_pow_mul_odd_eq hr hodd hcard).1
     exact psp_numeric (m := 2) (n := n) he (by omega)
   ·
     obtain rfl : f = 1 := by
       by_contra hne
       exact (hFI G .POmegaPlus n f (by omega) (Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, hn⟩))) h D
         hD).elim
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.1 rfl, ordD_two (by omega)] at hcard
     obtain ⟨rfl, -, rfl⟩ := pomega_numeric_two (by omega) he hi hcard
     exact Or.inl ⟨fun _ => h, fun hb => by simp at hb⟩
@@ -103,7 +102,7 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
       by_contra hne
       exact (hFI G .POmegaMinus n f (by omega) (Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, hn⟩))) h D
         hD).elim
-    have hc := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     rw [(Timmesfeld.card_statedClassicalModel_two hc).2.2.2.2 rfl,
       ordTwistedD_two (by omega)] at hcard
     obtain ⟨rfl, -, rfl⟩ := pomega_numeric_two (by omega) he hi hcard
@@ -119,7 +118,7 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
       refine hFI G t 0 f (by omega) (Or.inr (Or.inr (Or.inr ⟨rfl, ?_⟩))) h D hD
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht ⊢
       tauto
-    have hc := Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel hct h
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hct h
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl | rfl
     ·
@@ -127,7 +126,7 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       have hval : ordTrialityD4 (2 ^ 1) = 2 ^ 12 * 51597 := by decide
       rw [hm', hval] at hcard
-      obtain ⟨h1, h2⟩ := two_pow_mul_odd_inj (by decide : Odd 51597) hodd hcard
+      obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq (by decide : Odd 51597) hodd hcard
       cases b
       · exfalso
         rw [omegaOdd_two_false] at h2
@@ -138,14 +137,14 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
       have hm' : Nat.card G = ordF4 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordF4 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       omega
     ·
       exfalso
       have hm' : Nat.card G = ordE6 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE6 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       omega
     ·
       exfalso
@@ -153,26 +152,26 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
         Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordTwistedE6 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       omega
     ·
       exfalso
       have hm' : Nat.card G = ordE7 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE7 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       omega
     ·
       exfalso
       have hm' : Nat.card G = ordE8 (2 ^ 1) := Timmesfeld.card_chevalleyExceptionalModel_two hc
       obtain ⟨r, hr, hr'⟩ := (Timmesfeld.Orders.profile_ordE8 (f := 1) le_rfl).two
       rw [hm', hr'] at hcard
-      have h1 := (two_pow_mul_odd_inj hr hodd hcard).1
+      have h1 := (two_pow_mul_odd_eq hr hodd hcard).1
       omega
   ·
     exfalso
     obtain ⟨-, K, _, _, hK, ⟨e'⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
     have h6048 : Nat.card G = 6048 := by
       rw [Nat.card_congr e'.toEquiv, Timmesfeld.ClassicalOrders.card_statedProj_statedSU
         Nat.prime_three le_rfl hK (by norm_num)]
@@ -195,10 +194,6 @@ private theorem outcome_orthogonal_two {G : Type} [Group G] [Finite G] (hFI : DW
 private theorem perm_cube : ∀ σ : Equiv.Perm (Fin 3), σ ^ 27 = 1 → σ ^ 3 = 1 := by
   decide +kernel
 
-private theorem perm_comm :
-    ∀ σ τ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → τ ^ 3 = 1 → σ * τ = τ * σ := by
-  decide +kernel
-
 private theorem gm_cube : ∀ γ : S10.Gm, γ ^ 27 = 1 → γ ^ 3 = 1 := by
   decide +kernel
 
@@ -216,7 +211,7 @@ private theorem triple_cube_comm (a b : Equiv.Perm (Fin 3) × S10.Gm) (ha : a ^ 
   have hb1' := perm_cube b.1 hb1
   have hb2' := gm_cube b.2 hb2
   exact ⟨Prod.ext (by simpa using ha1') (by simpa using ha2'),
-    Prod.ext (perm_comm _ _ ha1' hb1') (gm_comm _ _ ha2' hb2')⟩
+    Prod.ext (s3_comm _ _ ha1' hb1') (gm_comm _ _ ha2' hb2')⟩
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
@@ -261,7 +256,7 @@ private theorem exists_commutative_exponent_three (O : OrthData S) (hw : S.width
   obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow 3 S.M))
   have h3 : (Nat.card S.M).factorization 3 = 3 := by
     rw [hcardM, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hT27 : Nat.card (T : Subgroup S.M) = 27 := by
@@ -314,7 +309,7 @@ theorem identW4Input : IdentW4Input := by
       subst he0
       have hfac : (Nat.card G).factorization 2 = 12 := by
         rw [hcard]
-        exact S14.factorization_two_pow_mul_odd
+        exact factorization_two_pow_mul_odd
           (odd_three_mul_omegaOdd_mul true (by norm_num) hi)
       obtain ⟨E, hcomm, h3, hE⟩ := exists_commutative_exponent_three O hw hp hfac
       exact not_lieModel_trialityD4_of_elementary E hcomm h3 hE hT

@@ -116,7 +116,7 @@ theorem sporadic_three_false (hOut : SporadicOuterLeTwo) (hOrd : SporadicOrdersT
     {T : Type} [Group T] [Finite T] [IsSimpleGroup T] (hnab : ∃ a b : T, a * b ≠ b * a)
     (s : SporadicName) (e : T ≃* (CFSGIndex.sporadic s).Group)
     (h19 : 3 ^ 19 ∣ Nat.card (MulAut T)) (hM : 3 * Nat.card T ∣ monsterOrder) : False := by
-  have hcen : Subgroup.center T = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center T = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer T) ≤ 2 := hOut T inferInstance hnab s ⟨e⟩
   have hmul : Nat.card (MulAut T) = Nat.card T * Nat.card (Outer T) :=
     CFSG.HardMathSupport.Solomon.Proving.fi22_card_mulAut hcen

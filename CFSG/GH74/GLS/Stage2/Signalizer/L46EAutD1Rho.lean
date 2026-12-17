@@ -166,7 +166,7 @@ theorem pgl3four_odd_inner {F : Type} [Field F] [Finite F] (hF4 : Nat.card F = 4
     have h1 := hκ (k : Y) x
     have h2 : ψ (ρ k x) = k * ψ x * k⁻¹ := by
       apply hρi
-      rw [hψ, map_mul, map_mul, map_inv, hψ, mulAut_mul_conj_mul_inv]
+      rw [hψ, map_mul, map_mul, map_inv, hψ, LocalAnalysis.UniquenessCase.UC22.L3Lin.mul_conj_mul_inv_Y]
     rw [h1]
     simp [ψY, h2]
   have hdvd : (κ y) ^ (orderOf y) = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Local.Basic
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -123,10 +124,6 @@ section ExistsChoice
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem centralizer_generalizedFitting_le_fitting' (A : Type) [Group A] [Finite A] :
-    centralizer ((generalizedFitting A : Subgroup A) : Set A) ≤ fittingSubgroup A :=
-  CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup A
-
 theorem mem_Fm_of_centralizes_Fs {M : Subgroup G} {x : G} (hx : x ∈ M)
     (hc : Fs M ≤ centralizer ({x} : Set G)) : x ∈ Fm M := by
   have h1 : (⟨x, hx⟩ : ↥M) ∈ centralizer ((generalizedFitting ↥M : Subgroup ↥M) : Set ↥M) := by
@@ -167,3 +164,43 @@ theorem exists_choice6 {z : G} (hz : orderOf z = 2) (h : Hyp6A z) :
 end ExistsChoice
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S3
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Bg
+variable {G : Type} [Group G] [Finite G]
+
+public theorem z_mem_Op_two {z : G} {H : Subgroup G} (hz : z ∈ H) (hz2 : orderOf z = 2)
+    (hFs : Fs H ≤ centralizer ({z} : Set G)) : z ∈ Op 2 H := by
+  have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set zH : ↥H := ⟨z, hz⟩ with hzH
+  have hzH2 : orderOf zH = 2 := by rw [Subgroup.orderOf_mk]; exact hz2
+  have hcent : zH ∈ centralizer (generalizedFitting ↥H : Set ↥H) := by
+    rw [Subgroup.mem_centralizer_iff]
+    intro y hy
+    have hy' : (y : G) ∈ Fs H := ⟨y, hy, rfl⟩
+    have := Subgroup.mem_centralizer_singleton_iff.mp (hFs hy')
+    exact Subtype.ext this
+  have hF : zH ∈ generalizedFitting ↥H := centralizer_generalizedFitting_le ↥H hcent
+  have hFn : (generalizedFitting ↥H).Normal := CFSG.LocalCores.generalized_fitting_characteristic.2
+  let N : Subgroup ↥H := generalizedFitting ↥H ⊓ centralizer (generalizedFitting ↥H : Set ↥H)
+  have hNn : N.Normal := Subgroup.normal_inf_normal _ _
+  have hNc : IsMulCommutative N :=
+    ⟨⟨fun a b => Subtype.ext ((Subgroup.mem_centralizer_iff.mp b.2.2) (a : ↥H) a.2.1)⟩⟩
+  have hzN : zH ∈ N := ⟨hF, hcent⟩
+  let n₀ : ↥N := ⟨zH, hzN⟩
+  have hn₀2 : orderOf n₀ = 2 := by rw [Subgroup.orderOf_mk]; exact hzH2
+  have hP2 : IsPGroup 2 ↥(zpowers n₀) :=
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hn₀2]; norm_num)
+  obtain ⟨Pn, hPn⟩ := hP2.exists_le_sylow
+  have hnil : Group.IsNilpotent ↥N := inferInstance
+  have hmap := Sylow.map_le_pCore hNn hnil 2 Pn
+  have hzP : zH ∈ Pn.map N.subtype := ⟨n₀, hPn (Subgroup.mem_zpowers n₀), rfl⟩
+  exact ⟨zH, hmap hzP, rfl⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.P2S3

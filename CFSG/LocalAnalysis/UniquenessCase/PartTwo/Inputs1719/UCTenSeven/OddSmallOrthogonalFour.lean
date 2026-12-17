@@ -4,21 +4,13 @@ public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.ClassicalInvolution.SmallOrth.Orth3Block
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
 
 open Subgroup Module QuadraticMap
-
-private theorem orthFour_two_ne_zero {K : Type} [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  intro h
-  have hchar : CharP K 2 := CFSG.GroupTheory.WeirSylow.charP_two_of_two_eq_zero h
-  let hfin : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K 2
-  have hcard' : Nat.card K = 2 ^ (n : ℕ) := by rwa [Nat.card_eq_fintype_card]
-  exact hodd.not_two_dvd_nat (by rw [hcard']; exact dvd_pow_self 2 (PNat.pos n).ne')
 
 private theorem orthFour_exists_anisotropic {K W : Type} [Field K]
     [AddCommGroup W] [Module K W] [FiniteDimensional K W] {Q : QuadraticForm K W}
@@ -75,7 +67,7 @@ private theorem orthFour_prodSubgroup_centralizer (hodd : Odd (Nat.card K)) {Q :
       P ≤ Subgroup.centralizer {TauCeti.QuadraticMap.reflectionOrthogonal Q u} ∧
       Nat.card P = 4 * Nat.card K * (Nat.card K ^ 2 - 1) := by
   classical
-  have h2 : (2 : K) ≠ 0 := orthFour_two_ne_zero hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hNZ : NeZero (2 : K) := ⟨h2⟩
   let r : TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.reflectionOrthogonal Q u
@@ -204,7 +196,7 @@ theorem exists_central_reflection_of_finrank_eq_four (hodd : Odd (Nat.card K))
         t * TauCeti.QuadraticMap.reflectionOrthogonal Q u =
           TauCeti.QuadraticMap.reflectionOrthogonal Q u * t := by
   classical
-  have h2 : (2 : K) ≠ 0 := orthFour_two_ne_zero hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hNZ : NeZero (2 : K) := ⟨h2⟩
   obtain ⟨u, hu⟩ := orthFour_exists_anisotropic hQ hdim
   have hInv : Invertible (Q u) := invertibleOfNonzero hu

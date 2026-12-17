@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Local.AbelianSylowRankTwoLocalConstraint
 import CFSG.FeitThompson.Local.PrimeExtensionMaximalInvariantSubgroup
 import CFSG.FeitThompson.Local.SelfCentralizingAbelianSylowConstraint
 import CFSG.FeitThompson.Definitions.AlphaPrimesOfAFiniteGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -82,7 +83,7 @@ theorem normalizer_le_of_le_inf_of_scn [Finite G] [IsSimpleGroup G]
     (bot_lt_iff_ne_bot.2 hAne) hcon hq hqπ hAR hRtop hRπ hARnormal.isSubnormal hconj
   intro x hx
   have hxR : (MulAut.conj x⁻¹ • R : Subgroup G) = R :=
-    conj_smul_eq_self_iff_mem_normalizer.2 (inv_mem hx)
+    conj_smul_eq_iff_mem_normalizer.2 (inv_mem hx)
   obtain ⟨c, hc, hceq⟩ := htrans Q hQ _ (smul_mem_maximalNormalizedPSubgroups hxR hQ)
   have hcM : c ∈ M :=
     hCM (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hAR)
@@ -90,7 +91,7 @@ theorem normalizer_le_of_le_inf_of_scn [Finite G] [IsSimpleGroup G]
   have h1 : (MulAut.conj (x * c⁻¹) • Q : Subgroup G) = Q := by
     rw [map_mul, mul_smul, hceq, map_inv, smul_inv_smul]
   have h2 : x * c⁻¹ ∈ M :=
-    hJctrl Q (isPGroup_of_mem hQ) hJQ (conj_smul_eq_self_iff_mem_normalizer.1 h1)
+    hJctrl Q (isPGroup_of_mem hQ) hJQ (conj_smul_eq_iff_mem_normalizer.1 h1)
   simpa using mul_mem h2 hcM
 
 theorem sylow_le_of_scn [Finite G] [IsSimpleGroup G]

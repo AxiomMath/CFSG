@@ -8,8 +8,7 @@ public section
 namespace CFSG.Quasithin.H13.NQCat.T513.U35
 
 open U35Perm HNUnitaryBridge CFSG.RankThree.PartOne.HNB Matrix
-open CFSG.Quasithin.H13.KGU35 (ent Good cConj decMat_eq_of_eq dec_cConj dec_finv fadd_lt
-  exists_code)
+open CFSG.Quasithin.H13.KGU35 (ent Good cConj decMat_eq_of_eq dec_cConj dec_finv fadd_lt)
 
 theorem f25_bar (c : F25) : CFSG.Quasithin.H13.KGU35.f25Data.bar c = c ^ 5 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData.bar_apply, pow_one]

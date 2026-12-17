@@ -167,10 +167,10 @@ theorem torusCoordHom_injective_of_mul_eq_one
   refine eq_one_of_prod_zpow_eq_one hB fun j => Units.ext ?_
   have h := torusCoordHom_apply_rootVec_single (R := R) t j
   rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-    rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j)] at h
   have h' := congrArg (fun v : RootModule τ R =>
     v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
   rw [Units.val_one, ← h']
 
 theorem G2_F4_torus_coordinates
@@ -185,3 +185,36 @@ theorem G2_F4_torus_coordinates
   exact ⟨MulEquiv.ofBijective _ ⟨hinj, torusCoordHom_surjective⟩, fun t => rfl⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem prod_zpow_prod_comm {ι κ : Type*} {L : Type} [Field L] (s : Finset ι) (t : Finset κ)
+    (a : ι → Lˣ) (M : ι → κ → ℤ) (γ : κ → ℤ) :
+    ∏ k ∈ t, (∏ i ∈ s, a i ^ M i k) ^ γ k = ∏ i ∈ s, a i ^ ∑ k ∈ t, M i k * γ k := by
+  calc ∏ k ∈ t, (∏ i ∈ s, a i ^ M i k) ^ γ k
+      = ∏ k ∈ t, ∏ i ∈ s, (a i ^ M i k) ^ γ k :=
+        Finset.prod_congr rfl fun k _ => (Finset.prod_zpow _ _ _).symm
+    _ = ∏ i ∈ s, ∏ k ∈ t, (a i ^ M i k) ^ γ k := Finset.prod_comm
+    _ = ∏ i ∈ s, a i ^ ∑ k ∈ t, M i k * γ k := by
+        refine Finset.prod_congr rfl fun i _ => ?_
+        rw [← prod_zpow_eq_zpow_sum]
+        exact Finset.prod_congr rfl fun k _ => (zpow_mul _ _ _).symm
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen
+
+namespace CFSG.AGLEmbedding.KFactProofs.G2Q
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem torusGroup_le_adjoint : torusGroup .G2 K ≤ adjointGroup .G2 K := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, t⟩, rfl⟩
+  exact torusElt_mem_adjointGroup i t
+
+end CFSG.AGLEmbedding.KFactProofs.G2Q

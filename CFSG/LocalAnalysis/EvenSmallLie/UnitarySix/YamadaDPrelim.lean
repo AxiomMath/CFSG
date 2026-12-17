@@ -11,27 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] {d : Data G}
 
-theorem mem_normalizer_sup [Finite G] {A B : Subgroup G} {x : G}
-    (hA : x ∈ normalizer (A : Set G)) (hB : x ∈ normalizer (B : Set G)) :
-    x ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact mem_sup_left ((mem_normalizer_iff.mp hA a).mp ha)
-    · exact mem_sup_right ((mem_normalizer_iff.mp hB b).mp hb)
-  exact fun y hy => hle hy
-
-theorem mem_centralizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ centralizer (A : Set G)) (hB : x ∈ centralizer (B : Set G)) :
-    x ∈ centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ centralizer ({x} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hA a ha)
-    · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hB b hb)
-  rw [mem_centralizer_iff]
-  intro y hy
-  exact (mem_centralizer_singleton_iff.mp (hle hy))
-
 namespace Hyp
 
 variable (h : Hyp d)
@@ -64,7 +43,7 @@ theorem card_withT {B : Subgroup G} (hB : B ≤ d.L) :
   card_sup_zpowers h.t_sq (fun _ hb => h.comm_of_mem_L (hB hb)) (h.t_not_mem hB)
 
 omit h in
-theorem t_mem_withT (B : Subgroup G) : d.t ∈ d.withT B := mem_sup_right (mem_zpowers _)
+theorem t_mem_withT (B : Subgroup G) : d.t ∈ d.withT B := Subgroup.mem_sup_right (mem_zpowers _)
 
 omit h in
 theorem le_withT (B : Subgroup G) : B ≤ d.withT B := le_sup_left

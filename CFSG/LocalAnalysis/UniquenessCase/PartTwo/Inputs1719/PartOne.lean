@@ -14,7 +14,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -43,7 +42,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -57,9 +55,11 @@ public import CFSG.RankThree.PartOne.S11c.SuFiveD
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
 
 public section
 
@@ -96,3 +96,25 @@ variable {G : Type} [Group G] [Finite G]
       ∀ H ∈ calK8104 D P (F08.KOf8103 L B), UniqueMax D.M H
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOne
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R8105
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public lemma P_le_of_mem_calK8104 {D : Data G} {P K H : Subgroup G}
+    (hH : H ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOne.calK8104 D P K) :
+    P ≤ H := by
+  intro p hp
+  have hprod : p ∈ ((pCoreOf 2 H : Set G) * ((K ⊓ H : Subgroup G) : Set G)) * P := by
+    refine ⟨1, ?_, p, hp, by simp⟩
+    exact ⟨1, Subgroup.one_mem _, 1, Subgroup.one_mem _, by simp⟩
+  change p ∈ (H : Set G)
+  rw [hH.2.2.2]
+  exact hprod
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R8105

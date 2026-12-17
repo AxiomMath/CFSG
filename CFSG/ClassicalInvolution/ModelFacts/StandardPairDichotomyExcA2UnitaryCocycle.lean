@@ -44,10 +44,10 @@ theorem pinnedX_commute_hex {σ : Fin (Tag.rank .F4) → ℤ} (hσ : IsRoot .F4 
   have hδ := isPartnerF4_deltaF4.1
   rcases hγ with rfl | rfl | rfl | rfl
   · exact pinnedX_commute_of_kernel hσ hθ h1 n1 x y
-  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hθ) (by rw [iform_neg_left, h1, neg_zero])
+  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hθ) (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h1, neg_zero])
       n2 x y
   · exact pinnedX_commute_of_kernel hσ hδ h2 n3 x y
-  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hδ) (by rw [iform_neg_left, h2, neg_zero])
+  · exact pinnedX_commute_of_kernel hσ (IsRoot.neg hδ) (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h2, neg_zero])
       n4 x y
 
 theorem mem_diagAct_of_levi_comm (hk : ringChar k ≠ 2) {s : ModGL .F4 k}
@@ -103,7 +103,7 @@ theorem mem_diagAct_of_levi_comm (hk : ringChar k ≠ 2) {s : ModGL .F4 k}
       rintro _ ⟨x, rfl⟩
       refine ⟨1, fun γ hγ hr y => ?_⟩
       rw [pinnedX_commute_hex hσr h1 h2 hγ x y]
-      simp [rootChar_one']
+      simp [RankThree.PartOne.KE.CTTorus.rootChar_one]
   exact hle hsM
 
 end DiagAct
@@ -135,7 +135,7 @@ theorem cocycle_conj_pinnedX (p : ℕ) [Fact p.Prime] [CharP k p] (hk : ringChar
       (∀ x : k, (entrywiseFrobGL .F4 k p e v * v⁻¹) * pinnedX .F4 k (-deltaF4) x *
         (entrywiseFrobGL .F4 k p e v * v⁻¹)⁻¹ = pinnedX .F4 k deltaF4 (Λ₃ * x)) := by
   exact cocycle_conj_pinnedX_gen (J := JF4) p hk e isRoot_thetaF4 isPartnerF4_deltaF4.1 hFc hd
-    (entrywiseFrobGL_rootDiagUnit_of_sign p e signDiagF4_deltaF4_sign) hm
+    (AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e signDiagF4_deltaF4_sign) hm
     (nWordF4_mem_levi l0F4_mem_J) hcoc nu0F4_comm_signDiagF4 nu0F4_conj_theta nu0F4_conj_neg_theta
     nu0F4_conj_delta nu0F4_conj_neg_delta (fun s hs hsd => mem_diagAct_of_levi_comm hk hs hsd)
 

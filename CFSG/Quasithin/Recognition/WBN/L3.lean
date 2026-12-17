@@ -117,9 +117,9 @@ theorem pCoreOf_inf_centralizer_of_mulEquiv {G H : Type} [Group G] [Group H]
     rw [← Subgroup.map_map, Subgroup.map_top_of_surjective ψ.toMonoidHom ψ.surjective,
       Subgroup.map_top, Subgroup.range_subtype]
   have hpcP : (pCoreOf 2 (⊤ : Subgroup ↥P)).map P.subtype = pCoreOf 2 P := by
-    rw [← CFSG.Quasithin.Rk2.pCoreOf_map_of_injective P.subtype P.subtype_injective ⊤, htopP]
+    rw [← ASVolI.burnsideF4j_pCoreOf_map P.subtype P.subtype_injective ⊤, htopP]
   have hpcN : (pCoreOf 2 (⊤ : Subgroup ↥P)).map f = pCoreOf 2 N := by
-    rw [← CFSG.Quasithin.Rk2.pCoreOf_map_of_injective f hf ⊤, htopN]
+    rw [← ASVolI.burnsideF4j_pCoreOf_map f hf ⊤, htopN]
   have hcP : perfectCore P = (perfectCore (⊤ : Subgroup ↥P)).map P.subtype := by
     rw [← CFSG.Quasithin.F112R.perfectCore_map_inj P.subtype P.subtype_injective ⊤, htopP]
   have hcN : perfectCore N = (perfectCore (⊤ : Subgroup ↥P)).map f := by

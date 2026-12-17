@@ -50,7 +50,7 @@ theorem eq_zero_or_exists_of_mem_linearCentralizer {P : Subgroup (V ≃ₗ[ZMod 
     by_cases hv : v = 0
     · simp [hv]
     obtain ⟨y, hy, rfl⟩ := hPtrans v hv
-    rw [happ y hy, ← hxz, LinearEquiv.coe_coe, ← mul_apply_eq_comp, hPcomm y hy x hx,
+    rw [happ y hy, ← hxz, LinearEquiv.coe_toLinearMap, ← mul_apply_eq_comp, hPcomm y hy x hx,
       mul_apply_eq_comp]
 
 theorem card_stabilizer_le_finrank [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod 2] V)}
@@ -86,7 +86,7 @@ theorem card_stabilizer_le_finrank [Finite V] {Y P : Subgroup (V ≃ₗ[ZMod 2] 
     apply Subtype.ext
     ext v
     have h := congrArg (fun e : E => (e : Module.End (ZMod 2) V) v) hab
-    simp only [Subalgebra.coe_mul, ha, mul_apply_eq_comp, LinearEquiv.coe_coe,
+    simp only [Subalgebra.coe_mul, ha, mul_apply_eq_comp, LinearEquiv.coe_toLinearMap,
       ZeroMemClass.coe_zero, LinearMap.zero_apply] at h
     simpa using x.injective (h.trans (map_zero x).symm)
   have : IsDomain E := NoZeroDivisors.to_isDomain E

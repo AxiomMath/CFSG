@@ -21,11 +21,11 @@ theorem isCharacteristicP_inf_normalizer {X R : Subgroup G} (hX : IsCharacterist
     (hRX : R ≤ X) (hR : IsPGroup 2 R) :
     IsCharacteristicP 2 ↥(X ⊓ Subgroup.normalizer (R : Set G)) := by
   have h1 : CFSG.QuasithinUnique.CharTwo X := by
-    rw [CFSG.QuasithinUnique.charTwo_iff_internal]
+    rw [Quasithin.F6.charTwo_iff_centralizer_le]
     unfold IsCharacteristicP at hX
     assumption
   have h2 := h1.inf_normalizer hRX hR
-  rw [CFSG.QuasithinUnique.charTwo_iff_internal] at h2
+  rw [Quasithin.F6.charTwo_iff_centralizer_le] at h2
   unfold IsCharacteristicP
   assumption
 
@@ -87,7 +87,7 @@ theorem uniq_of_char2 (h : Sec17Std G A c L Y₀)
       have hJC : J ≤ Subgroup.normalizer (C : Set G) := inf_le_right
       have hYJ : Y ≤ J := le_inf hYI hYC
       have hAJ : A ≤ Subgroup.normalizer (J : Set G) :=
-        le_normalizer_inf hAI (hAC.trans Subgroup.le_normalizer)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAI (hAC.trans Subgroup.le_normalizer)
       have hJQ : J ∈ scriptQ A (lB A) := mem_scriptQ_of_le hIQ hJI hAJ
       have hJD : J ≤ D := le_delta hJQ hJC
       have hCJ : C ≤ J := hCT.trans (hT.1.trans hYJ)
@@ -106,7 +106,7 @@ theorem uniq_of_char2 (h : Sec17Std G A c L Y₀)
         le_inf (inf_le_left.trans hTI.1) (inf_le_right.trans hNC)
       have hANTI : A ≤ Subgroup.normalizer ((TI ⊓ Subgroup.normalizer (T : Set G) :
           Subgroup G) : Set G) :=
-        le_normalizer_inf hATI (hAT.trans Subgroup.le_normalizer)
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hATI (hAT.trans Subgroup.le_normalizer)
       obtain ⟨TJ, hTJ, hNTJ, hATJ⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
         Nat.prime_three Nat.prime_two hA.isPGroup hJ3' hAJ hNTI (hTI2.to_le inf_le_left) hANTI
       have hcardlt : Nat.card T < Nat.card TJ :=
@@ -154,7 +154,7 @@ theorem uniq (h : Sec17Std G A c L Y₀) (hst : StellmacherKP)
     have hY'I : Y' ≤ I' := inf_le_left
     have hYY' : Y ≤ Y' := le_inf hYI' hYP
     have hAY' : A ≤ Subgroup.normalizer (Y' : Set G) :=
-      le_normalizer_inf hAI (hAP.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAI (hAP.trans Subgroup.le_normalizer)
     have hY'Q : Y' ∈ scriptQ A (lB A) := mem_scriptQ_of_le hIQ hY'I hAY'
     have hY'D : Y' ≤ D := le_delta hY'Q inf_le_right
     have hPY' : P ≤ Y' := hPY.trans hYY'

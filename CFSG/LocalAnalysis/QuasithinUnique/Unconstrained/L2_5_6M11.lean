@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Bridge.M11
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -127,7 +128,7 @@ theorem exists_elemAbelian_nine_of_commuting [Finite G] {a b : G} (ha : a ^ 3 = 
   obtain ⟨hcomm, hpow⟩ := elemAbelian_sup_of_commute ha hb hab
   refine ⟨Subgroup.zpowers a ⊔ Subgroup.zpowers b, hcomm, hpow, ?_,
     fun H haH hbH => sup_le (Subgroup.zpowers_le.mpr haH) (Subgroup.zpowers_le.mpr hbH)⟩
-  rw [BenderBranch.card_sup_of_commute_of_inf_eq_bot hc
+  rw [reduce_card_sup hc
     (zpowers_inf_zpowers_eq_bot_of_three ha hb h1 h2 h3 h4 h5 h6 h7 h8),
     Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime ha h1, orderOf_eq_prime hb h3]
 
@@ -197,10 +198,6 @@ theorem exists_elemAbelian_nine_of_iso
   · rw [Subgroup.card_map_of_injective hf, hcard]
 
 end M11
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem eq_one_of_central_of_iso_alt6 {G : Type*} [Group G] {K : Subgroup G}
     (φ : ↥K ≃* alternatingGroup (Fin 6)) {x : G} (hx : x ∈ K) (hc : ∀ w ∈ K, w * x = x * w) :

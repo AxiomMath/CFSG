@@ -15,9 +15,9 @@ theorem omega_conjugate (M : Subgroup X) (g : X) : omega (conjugate M g) = omega
   ext β
   constructor
   · rintro ⟨k, rfl⟩
-    exact ⟨g * k, by rw [conjugate_conjugate]⟩
+    exact ⟨g * k, by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]⟩
   · rintro ⟨k, rfl⟩
-    exact ⟨g⁻¹ * k, by rw [conjugate_conjugate, ← mul_assoc, mul_inv_cancel, one_mul]⟩
+    exact ⟨g⁻¹ * k, by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← mul_assoc, mul_inv_cancel, one_mul]⟩
 
 section Prop38Omega
 

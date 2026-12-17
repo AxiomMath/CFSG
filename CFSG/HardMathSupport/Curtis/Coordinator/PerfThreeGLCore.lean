@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -12,24 +13,6 @@ section Field
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_or_eq_one_of_card_eq_two [Finite K] (hK : Nat.card K = 2) :
-    ∀ r : K, r = 0 ∨ r = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : ({0, 1} : Finset K).card = Fintype.card K := by
-    rw [Finset.card_pair zero_ne_one, ← Nat.card_eq_fintype_card, hK]
-  intro r
-  have h := Finset.eq_univ_of_card _ hc
-  have hr' : r ∈ ({0, 1} : Finset K) := h ▸ Finset.mem_univ r
-  simpa using hr'
-
-theorem two_eq_zero_of_card_eq_two [Finite K] (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have := card_nsmul_eq_zero (G := K) (x := 1)
-  rw [Nat.card_eq_fintype_card] at hK
-  rw [hK] at this
-  simpa using this
-
 theorem irreducible_X_sq_add_X_add_one_of_card_eq_two [Finite K] (hK : Nat.card K = 2) :
     Irreducible (X ^ 2 + X + 1 : K[X]) := by
   have h2 := two_eq_zero_of_card_eq_two hK
@@ -37,7 +20,7 @@ theorem irreducible_X_sq_add_X_add_one_of_card_eq_two [Finite K] (hK : Nat.card 
     compute_degree!
   refine irreducible_of_degree_le_three_of_not_isRoot (by rw [hmon]; simp) fun c hc => ?_
   simp only [IsRoot, eval_add, eval_pow, eval_X, eval_one] at hc
-  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK c with rfl | rfl
   · simp at hc
   · have : (1 : K) + 1 + 1 = 0 := by simpa using hc
     have h3 : (1 : K) + 1 + 1 = 1 := by

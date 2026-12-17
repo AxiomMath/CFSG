@@ -14,26 +14,6 @@ section L8212C
 
 variable {G : Type} [Group G]
 
-theorem le_of_le_normalizer_82 [Finite G] {T X : Subgroup G} (hT : quasithinIsSylowTwo T)
-    (hX : IsPGroup 2 ↥X) (hTX : T ≤ Subgroup.normalizer (X : Set G)) : X ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 ↥(X ⊔ T) := IsPGroup.to_sup_of_normal_left' hX hT.1 hTX
-  let S : Sylow 2 G := hT.1.toSylow hT.2
-  have hS : (S : Subgroup G) = T := rfl
-  have h2 : (S : Subgroup G) ≤ X ⊔ T := by
-    rw [hS]
-    exact le_sup_right
-  have h3 : (S : Subgroup G) = X ⊔ T := S.maximal_isPGroup.eq_of_le hp h2
-  calc X ≤ X ⊔ T := le_sup_left
-    _ = S := h3.symm
-    _ = T := hS
-
-theorem mem_normalizer_commutator_82 {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
 theorem exists_mem_center_mod_82 [Finite G] {T N : Subgroup G} {z : G} (hT : IsPGroup 2 ↥T)
     (hNT : N ≤ T) (hTN : T ≤ Subgroup.normalizer (N : Set G))
     (hzc : z ∈ Subgroup.centralizer (T : Set G)) (hzN : Subgroup.zpowers z < N) :
@@ -120,7 +100,7 @@ theorem mem_of_deriv_82 {T L K : Subgroup G} {z : ↥V}
     intro n m hn hm hnm
     have hc1 : conjAct V (n⁻¹ * m) = 1 := by rw [map_mul, map_inv, hnm, inv_mul_cancel]
     have hcm : ((n⁻¹ * m : ↥(Subgroup.normalizer (V : Set G))) : G) ∈ V :=
-      hCLV.le ⟨L.mul_mem (L.inv_mem hn) hm, (conjAct_eq_one_iff_82 _).mp hc1⟩
+      hCLV.le ⟨L.mul_mem (L.inv_mem hn) hm, (a6br_conjAct_eq_one_iff _).mp hc1⟩
     set c : G := ((n⁻¹ * m : ↥(Subgroup.normalizer (V : Set G))) : G) with hcdef
     have hm' : (m : G) = n * c := by
       rw [hcdef]
@@ -146,7 +126,7 @@ theorem mem_of_deriv_82 {T L K : Subgroup G} {z : ↥V}
     have hm' : (m : G) ∈ L := hm
     rw [← map_mul, hδ (n * m) (L.mul_mem hn' hm'), hδ n hn', hδ m hm']
     apply Subtype.ext
-    simp only [Subgroup.coe_mul, CFSG.QuasithinUnique.Setup.coe_conjAct_apply,
+    simp only [Subgroup.coe_mul, F95gens_conjAct_apply,
       commutatorElement_def]
     group
   have hcoc2 : ∀ r ∈ autOn K V, δ r ∈ Subgroup.zpowers z := by
@@ -165,7 +145,7 @@ theorem mem_of_deriv_82 {T L K : Subgroup G} {z : ↥V}
     rw [hδ ⟨l, hLV hl⟩ hl] at h1
     have h2 := congrArg Subtype.val h1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv,
-      CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h2
+      F95gens_conjAct_apply] at h2
     rw [h2, commutatorElement_def]
     group
   have hmem : (w : G)⁻¹ * x ∈ T ⊓ Subgroup.centralizer (L : Set G) := by

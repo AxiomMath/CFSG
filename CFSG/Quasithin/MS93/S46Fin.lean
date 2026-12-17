@@ -224,10 +224,6 @@ theorem coe_imMEquiv {N : Subgroup G} (hN : N ≤ M) (x : ↥N) :
       (puAmalgam hTM).ofA ⟨x, hN x.2⟩ :=
   rfl
 
-theorem ofA_mem_imM {K : Subgroup G} (m : ↥M) :
-    (puAmalgam hTM).ofA m ∈ imM hTM K ↔ (m : G) ∈ K := by
-  rw [imM, Subgroup.mem_map_iff_mem (puAmalgam hTM).ofA_injective, Subgroup.mem_subgroupOf]
-
 @[expose] noncomputable def imMPull (W : Subgroup (puAmalgam hTM).Universal) : Subgroup G :=
   (W.comap (puAmalgam hTM).ofA).map M.subtype
 
@@ -260,11 +256,11 @@ theorem isSumOfNaturalModulesVia_of_imM {ι : Type} [Fintype ι] [DecidableEq ι
   have hZV₀ := h.2.1
   have hc : ∀ a ∈ K, ∀ v ∈ V, a * v * a⁻¹ ∈ V := by
     intro a ha v hv
-    have h1 : (puAmalgam hTM).ofA ⟨a, hK ha⟩ ∈ imM hTM K := (ofA_mem_imM hTM _).mpr ha
-    have h2 : (puAmalgam hTM).ofA ⟨v, hV hv⟩ ∈ imM hTM V := (ofA_mem_imM hTM _).mpr hv
+    have h1 : (puAmalgam hTM).ofA ⟨a, hK ha⟩ ∈ imM hTM K := (S512N.ofA_mem_imM_iff hTM _).mpr ha
+    have h2 : (puAmalgam hTM).ofA ⟨v, hV hv⟩ ∈ imM hTM V := (S512N.ofA_mem_imM_iff hTM _).mpr hv
     have h3 := (Subgroup.mem_normalizer_iff.mp (hKV₀ h1) _).mp h2
     rw [← map_inv, ← map_mul, ← map_mul] at h3
-    exact (ofA_mem_imM hTM _).mp h3
+    exact (S512N.ofA_mem_imM_iff hTM _).mp h3
   refine isSumOfNaturalModulesVia_of_equiv h _ (imMEquiv hTM hV) ?_
     ((imM_le_imM_iff hTM hZ).mp hZV₀) ?_ ?_
   · intro a ha
@@ -274,7 +270,7 @@ theorem isSumOfNaturalModulesVia_of_imM {ι : Type} [Fintype ι] [DecidableEq ι
     have := hc a⁻¹ (K.inv_mem ha) _ hv
     rwa [show a⁻¹ * (a * v * a⁻¹) * a⁻¹⁻¹ = v by group] at this
   · intro v
-    exact (ofA_mem_imM hTM ⟨v, hV v.2⟩).symm
+    exact (S512N.ofA_mem_imM_iff hTM ⟨v, hV v.2⟩).symm
   · intro a u v huv
     show (puAmalgam hTM).ofA ⟨v, hV v.2⟩ = (puAmalgam hTM).ofA ⟨a, hK a.2⟩ *
       (puAmalgam hTM).ofA ⟨u, hV u.2⟩ * ((puAmalgam hTM).ofA ⟨a, hK a.2⟩)⁻¹
@@ -303,7 +299,7 @@ theorem case11_of_baseA (h : PUHyp M T L) {F : Type} [Field F] [Fintype F]
     (h₁ : IsSumOfNaturalModulesVia (stab _ (baseA _)) W₁ (Uloc h.le L (baseA _)) ψ₀ true 1)
     (h₂ : IsSumOfNaturalModulesVia (stab _ (baseA _)) W₂ (Uloc h.le L (baseA _)) ψ₀ true 1) :
     MS93Case11 (Vq M L) T L := by
-  have hOM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hOM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hVM : Vq M L ≤ M := Vq_le h.L_le
   have hQ : Qv (puAmalgam h.le) (baseA _) = imM h.le (pCoreOf 2 M) :=

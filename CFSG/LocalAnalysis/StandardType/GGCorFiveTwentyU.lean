@@ -3,35 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUModel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySp
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestUnitaryCenter
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly UCoord
-
-theorem UCoord.card_sumZero_le (m p : ℕ) [NeZero p] : Nat.card ↥(sumZero (m + 1) p) ≤ p ^ m := by
-  let F : ↥(sumZero (m + 1) p) → (Fin m → Multiplicative (ZMod p)) :=
-    fun f i => (f : Fin (m + 1) → Multiplicative (ZMod p)) (Fin.castSucc i)
-  have hF : Function.Injective F := by
-    intro f g hfg
-    have hi : ∀ i : Fin m, crd f (Fin.castSucc i) = crd g (Fin.castSucc i) := fun i =>
-      congrArg Multiplicative.toAdd (congrFun hfg i)
-    refine ext_crd fun k => ?_
-    induction k using Fin.lastCases with
-    | last =>
-      have hf := sum_crd f
-      have hg := sum_crd g
-      rw [Fin.sum_univ_castSucc] at hf hg
-      simp only [hi] at hf
-      exact add_left_cancel (hf.trans hg.symm)
-    | cast i => exact hi i
-  calc Nat.card ↥(sumZero (m + 1) p) ≤ Nat.card (Fin m → Multiplicative (ZMod p)) :=
-        Nat.card_le_card_of_injective F hF
-    _ = p ^ m := by
-        rw [Nat.card_fun, Nat.card_fin]
-        congr 1
-        exact Nat.card_zmod p
 
 theorem ggTorusWeylNormInnerSC_of_permElt' {p d : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (hp : p.Prime) (hp2 : p ≠ 2) (hd : 1 ≤ d) (hZ : Subgroup.center R = ⊥)
@@ -57,7 +35,7 @@ theorem recipeUnitary_weylInputsSC
       (GGTorusPseudoReflGenSC p R I ∧ GGTorusSchurSC p R I ∧ GGTorusWeylNormInnerSC p R I) := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hZ := TableBUE.center_proj_eq_bot hK hd hdq
   have hIp : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
       (LargeEvenGUSet (Fin d) K (2 ^ n)), φ ^ p = 1 →
@@ -107,7 +85,7 @@ theorem ggTorusAutCardSC_unitary_twA_label
     simp only [Prod.mk.injEq] at h
     omega
   have hpd' : ¬ p ∣ r + 1 := hpd
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have h := ggTorusAutCardSC_unitary_all (K := K) (n := n) (d := r + 1) (p := p)
     hK hn hd hdq hp hp2 hpq hpd'
   simpa [show r + 1 - 1 = r by omega] using h
@@ -162,7 +140,7 @@ theorem largeEvenLabelAll_weylInputsSC_unitary
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (3 = 2) by decide), ite_eq_left (show (3 = 3) from rfl)] at hQ ⊢
-    have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
     refine recipeUnitary_weylInputsSC hp hpn hn (by norm_num) (by simp) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)

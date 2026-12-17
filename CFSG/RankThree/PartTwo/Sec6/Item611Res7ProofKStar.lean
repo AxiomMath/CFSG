@@ -35,7 +35,7 @@ theorem sec11K_mem_thetaComponentsIn_inf {L : Subgroup G} {a : G}
     rw [hK, Sec11.sec11K, inSubgroup, ← hZdef, Subgroup.subgroupOf,
       Subgroup.comap_map_eq_self_of_injective Z.subtype_injective]
   refine mem_thetaComponentsIn_iff.mpr ⟨hKZ, ?_, ?_, ?_⟩
-  · have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+  · have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   · rw [hT]
     exact (inferInstance : (perfectResidual Z).Normal).isSubnormal
@@ -48,7 +48,7 @@ theorem commutator_mem_theta_of_mem_thetaQuotCentralizer {K X : Subgroup G} {a :
     (haX : a ∈ Subgroup.normalizer (X : Set G)) :
     ∀ k ∈ X, a * k * a⁻¹ * k⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) X := by
   set θK := inSubgroup (aschbacherSolvableCore 3) K with hθK
-  obtain ⟨hθs, hθ3⟩ := theta_solvable_and_not_dvd K
+  obtain ⟨hθs, hθ3⟩ := Item422Proof.inSubgroup_theta_solvable_coprime K
   set N := θK ⊓ X with hN
   have hNX : N ≤ X := inf_le_right
   have hXN : X ≤ Subgroup.normalizer (N : Set G) := fun x hx =>

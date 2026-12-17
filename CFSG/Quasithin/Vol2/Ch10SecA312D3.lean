@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312D2
 public import CFSG.Quasithin.Vol2.Ch10SecA312C4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -76,14 +77,14 @@ theorem case9s (hB₁ : ⁅B₁, B₁⁆ = B₁) (hc : ⁅B₁, B₂⁆ ≤ pCor
       rw [← Subgroup.card_top]
       rcases hL with hL | hL
       · exact card_dvd_of_isPSL3 hL
-      · rw [card_of_isSL3 hL]
+      · rw [Ch11.SecA.C11P9B.card_of_isSL3 hL]
     exact l3_arith hp3 (h1.trans (mul_dvd_mul_left 2 h2))
   | false =>
     have h2 : Nat.card X ∣ p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 + 1)) := by
       rw [← Subgroup.card_top]
       rcases hL with hL | hL
       · exact Dvd.intro _ (card_of_isPSU3 hL)
-      · exact dvd_of_eq (by rw [card_of_isSU3 hL, sq_sub_one_eq, cube_add_one_eq]; ring)
+      · exact dvd_of_eq (by rw [card_of_isSU3 hL, sq_sub_one', cube_add_one_eq]; ring)
     exact u3_arith hp3 (h1.trans (mul_dvd_mul_left 2 h2))
 
 end CFSG.Quasithin.Vol2.Ch10.A312D

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TCCtx
 public import CFSG.ClassicalInvolution.Q3.Q3TLKLink
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_involution_of_fund_psl4 {G : Type} [Group G] [Finite G] {Ω : Set
   have hsq : locMk Ω y ⟨w, hwY⟩ * locMk Ω y ⟨w, hwY⟩ = 1 := by
     rw [← map_mul]
     have : (⟨w, hwY⟩ : ↥(locLayer Ω y)) * ⟨w, hwY⟩ = 1 :=
-      Subtype.ext (Q3TLK.mul_self_eq_one_of_orderOf_eq_two3 hL.orderOf_eq_two)
+      Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hL.orderOf_eq_two)
     rw [this, map_one]
   have hk2 : k * k = 1 := by
     have hker : k * k ∈ c.d.ψ.ker := by

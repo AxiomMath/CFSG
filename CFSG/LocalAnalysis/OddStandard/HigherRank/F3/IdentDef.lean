@@ -39,7 +39,7 @@ theorem exists_deficiency (hGA : ComponentClassification.TBLit.GriessMultipliers
     rw [QuotientGroup.ker_mk']
     exact Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card
   have hO : Open.fusionZStar (K ⧸ pPrimeCore 2 K) = center (K ⧸ pPrimeCore 2 K) :=
-    fusionZStar_eq_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    N36.fusionZStar_eq_center (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   obtain ⟨eZ⟩ := ComponentClassification.GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective
     (QuotientGroup.mk' (pPrimeCore 2 K)) (QuotientGroup.mk'_surjective _) hker
   have e : K ⧸ Open.fusionZStar K ≃*
@@ -57,14 +57,14 @@ theorem exists_deficiency (hGA : ComponentClassification.TBLit.GriessMultipliers
     rwa [hO] at h
   have hZeq : ordProj[2] (Nat.card ↥(fusionZStar K)) =
       ordProj[2] (Nat.card ↥(center (K ⧸ pPrimeCore 2 K))) := by
-    rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   refine ⟨?_, ?_⟩
   · rcases hmod with hPSL | hPSU
     · exact unique_involution_of_psl_psu (τ := .PSL) hGA (Or.inl rfl) hn
-        (ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e hPSL)
+        (Blueprint.LieModel.of_mulEquiv e hPSL)
     · exact unique_involution_of_psl_psu (τ := .PSU) hGA (Or.inr rfl) hn
-        (ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv e hPSU)
+        (Blueprint.LieModel.of_mulEquiv e hPSU)
   · intro h
     apply hne
     calc ordProj[2] (Nat.card ↥(fusionZStar K))

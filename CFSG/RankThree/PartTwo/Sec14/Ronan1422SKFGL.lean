@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SKFBase
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SDefs
+import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSix
 
 public section
 
@@ -44,7 +45,7 @@ theorem c2_ne_c1_sq : c2 6 ≠ c1 6 ^ 2 := by decide +kernel
 theorem c1c2_ne_one : c1 6 * c2 6 ≠ 1 := by decide +kernel
 
 theorem three_pw_perm : ∀ i j : Fin 3,
-    (c1 6 ^ (i : ℕ) * c2 6 ^ (j : ℕ)).support.card = 3 ↔
+    (c1 6 ^ (i : ℕ) * c2 6 ^ (j : ℕ)).supportFinset.card = 3 ↔
       ((i = 0 ∧ j ≠ 0) ∨ (j = 0 ∧ i ≠ 0)) := by
   decide +kernel
 
@@ -144,7 +145,7 @@ theorem pw_two_two : pw 2 2 = (ca * cb) ^ 2 :=
 theorem three_pw_iff (i j : Fin 3) :
     IsThreeCycle ((pw i j : alternatingGroup (Fin 6)) : Perm (Fin 6)) ↔
       ((i = 0 ∧ j ≠ 0) ∨ (j = 0 ∧ i ≠ 0)) := by
-  rw [coe_pw, ← card_support_eq_three_iff]
+  rw [coe_pw, ← card_supportFinset_eq_three_iff]
   exact three_pw_perm i j
 
 @[expose] def conjA6 (σ : Perm (Fin 6)) : MulAut (alternatingGroup (Fin 6)) where
@@ -175,8 +176,8 @@ theorem isS6_of_threeCycle (β : MulAut (alternatingGroup (Fin 6)))
       IsThreeCycle ((β w : alternatingGroup (Fin 6)) : Perm (Fin 6))) :
     ∃ σ : Perm (Fin 6), ∀ w : alternatingGroup (Fin 6),
       ((β w : alternatingGroup (Fin 6)) : Perm (Fin 6)) = σ * (w : Perm (Fin 6)) * σ⁻¹ := by
-  have hca3 : IsThreeCycle (c1 6) := card_support_eq_three_iff.mp (by decide +kernel)
-  have hcb3 : IsThreeCycle (c2 6) := card_support_eq_three_iff.mp (by decide +kernel)
+  have hca3 : IsThreeCycle (c1 6) := card_supportFinset_eq_three_iff.mp (by decide +kernel)
+  have hcb3 : IsThreeCycle (c2 6) := card_supportFinset_eq_three_iff.mp (by decide +kernel)
   have h1 : (c1 6).cycleType = {3} := hca3
   have h2 : ((β ca : alternatingGroup (Fin 6)) : Perm (Fin 6)).cycleType = {3} := hβ ca hca3
   obtain ⟨σ₁, hσ₁⟩ := isConj_iff.mp (isConj_iff_cycleType_eq.mpr (h1.trans h2.symm))
@@ -534,7 +535,7 @@ theorem isThreeCycle_iff_fixCount {W : Type*} [Group W] [Finite W] (hW : Nat.car
   have hE : IsPGroup 3 (Subgroup.zpowers w) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime h3 h1, pow_one])
   have hF : Nat.card F06 = 3 ^ (Nat.card (alternatingGroup (Fin 6))).factorization 3 := by
-    rw [factorization_card_alt6_three, card_F06]
+    rw [Sec4.Item434Alt.factorization_alternating_six, card_F06]
     norm_num
   obtain ⟨g, hg⟩ := exists_le_map_conj_of_card hF hE
   obtain ⟨u, hu, hug⟩ := Subgroup.mem_map.mp (hg (Subgroup.mem_zpowers w))

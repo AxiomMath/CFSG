@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.RankThree.PartTwo.Sec15.Item152Proof
 public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,20 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 variable {G : Type} [Group G] [Finite G]
 
 namespace Proof155w2
-
-omit [Finite G] in
-theorem isPerfect_sup {X Z : Subgroup G} (hX : Group.IsPerfect ↥X) (hZ : Group.IsPerfect ↥Z) :
-    Group.IsPerfect ↥(X ⊔ Z) := by
-  rw [Subgroup.isPerfect_iff] at hX hZ ⊢
-  refine le_antisymm ?_ (sup_le ?_ ?_)
-  · rw [Subgroup.commutator_le]
-    intro x hx z hz
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hx hz) (inv_mem hx)) (inv_mem hz)
-  · calc X = ⁅X, X⁆ := hX.symm
-      _ ≤ ⁅X ⊔ Z, X ⊔ Z⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-  · calc Z = ⁅Z, Z⁆ := hZ.symm
-      _ ≤ ⁅X ⊔ Z, X ⊔ Z⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 theorem le_normalizer_of_isPGroup_of_le_normalizer {A : Subgroup G} {c : G} {L : Subgroup G}
     (h : Sec14Std G A c L) (h152 : Item152 A (lB A)) (h153 : Item153Main A (lB A))
@@ -71,12 +58,12 @@ theorem le_normalizer_of_isPGroup_of_le_normalizer {A : Subgroup G} {c : G} {L :
     have : Group.IsNilpotent ↥(W ⊓ D) := (hD2.to_le inf_le_right).isNilpotent
     infer_instance
   have hWleK : W ≤ K := Sec17.Proof171Steps.le_of_isPerfect_of_le_sup hWp le_sup_left
-    (Late.le_normalizer_inf Subgroup.le_normalizer hWD) hWDs inf_le_left hWXD hXK hWK
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hWD) hWDs inf_le_left hWXD hXK hWK
   have hXyK : Xy ≤ K := le_sup_right.trans hWleK
   have hK𝓛 : K ∈ thetaComponentsIn N :=
     mem_thetaComponentsIn_of_item152 h h152 hK (n155_mem_maximalTwoLocalsContaining h153 hK)
   have hyN : y ∈ Subgroup.normalizer (N : Set G) := Subgroup.le_normalizer (hDN hy)
-  have hKy𝓛 := map_conj_mem_thetaComponentsIn hyN hK𝓛
+  have hKy𝓛 := Proof1423.map_conj_mem_thetaComponentsIn1423 hyN hK𝓛
   have hXyKy : Xy ≤ K.map (MulAut.conj y).toMonoidHom := Subgroup.map_mono hXK
   have heq := Sec6.eq_of_mem_thetaComponentsIn_of_le hK𝓛 hKy𝓛 hXyp hXy1 hXyK hXyKy
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm
@@ -95,6 +82,6 @@ theorem step155RQKW_of {A : Subgroup G} {c : G} {L : Subgroup G} (h152 : Item152
   exact Proof155w2.le_normalizer_of_isPGroup_of_le_normalizer h h152 h153 hC.mem_k
     (isPerfect_of_mem_scriptY4 hX4) (ne_bot_of_mem_scriptY4 hX4) hC.le_k
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _).to_le inf_le_left) inf_le_right
-    (Late.le_normalizer_inf hXQ hXN)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXQ hXN)
 
 end CFSG.RankThree.PartTwo.Sec15

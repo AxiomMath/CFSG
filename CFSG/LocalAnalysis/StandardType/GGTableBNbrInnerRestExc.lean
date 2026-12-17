@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestExc
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Aut
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTorus
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -109,7 +112,7 @@ theorem eq_bot_or_eq_top_of_refl (τ : Tag) (hp : p.Prime)
       Multiplicative.ofAdd (b • (Pi.single i 1 : Fin τ.rank → ZMod p)) ∈ F →
       ∀ a : ZMod p, Multiplicative.ofAdd (a • (Pi.single i 1 : Fin τ.rank → ZMod p)) ∈ F := by
     intro i b hb hbF a
-    obtain ⟨n, hn⟩ := NbrOrth.exists_pow_eq_of_ne_one hp (a := Multiplicative.ofAdd b)
+    obtain ⟨n, hn⟩ := gen_of_ne_one hp (a := Multiplicative.ofAdd b)
       (fun h => hb (by simpa using congrArg Multiplicative.toAdd h)) (Multiplicative.ofAdd a)
     have hnb : n • b = a := by simpa using congrArg Multiplicative.toAdd hn
     have h := F.pow_mem hbF n

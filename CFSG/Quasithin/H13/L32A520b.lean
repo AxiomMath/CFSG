@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A74
 public import CFSG.Quasithin.H13.L32ASk5
 public import CFSG.Quasithin.H13.U3S1349A
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -56,7 +57,7 @@ theorem relIndex_oTwoUpper_eq {Y K : Subgroup G} (hQK : pCoreOf 2 Y ≤ K) (hKY 
     (pCoreOf 2 (oTwoUpper K)).relIndex (oTwoUpper K) = (pCoreOf 2 Y).relIndex K := by
   have hQN : pCoreOf 2 Y ≤ Subgroup.normalizer (oTwoUpper K : Set G) :=
     hQK.trans (le_normalizer_oTwoUpper K)
-  rw [← oTwoUpper_inf_pCoreOf hKY h3, ← U3.relIndex_sup_eq hQN, oTwoUpper_sup_pCoreOf_eq hQK h3]
+  rw [← oTwoUpper_inf_pCoreOf hKY h3, ← burnsideF429_relIndex_sup hQN, oTwoUpper_sup_pCoreOf_eq hQK h3]
 
 theorem classLeTwo_of_card_le {P : Type*} [Group P] [Finite P] {p : ℕ} [hp : Fact p.Prime]
     (hP : IsPGroup p P) (hc : Nat.card P ≤ p ^ 3) : ClassLeTwo (⊤ : Subgroup P) := by
@@ -148,14 +149,14 @@ theorem le_M_of_index_three (h331 : Stmt3_3_1) (hThm : Thm14_5_3) (h1222 : Stmt1
       rw [Subgroup.relIndex_eq_one.mpr hY₁O] at h3
       exact absurd h3 (by norm_num)
     · exact h
-  have hT3 : T.relIndex (Y₁ ⊔ T) = 3 := by rw [U3.relIndex_sup_eq hTY₁, hinf]
+  have hT3 : T.relIndex (Y₁ ⊔ T) = 3 := by rw [burnsideF429_relIndex_sup hTY₁, hinf]
   by_cases hN : Y₁ ⊔ T ≤ Subgroup.normalizer (T : Set G)
   · exact (le_sup_left.trans hN).trans (normalizer_T_le h331 h1332 S)
   · have hsyl : IsSylowTwoOf T (Y₁ ⊔ T) :=
-      isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow le_sup_right
+      isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow le_sup_right
     have hS3 := U3.quot_S3_of_index_three hsyl hT3 hN
     have hMod := stmtL32NModule_of_inputs h1332 h1334
-    obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+    obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
     have hY₁G : Y₁ ≤ A6.g1 T V := hY₁H.trans S.hz.2.1
     exact (hThm G T L V S.hyp Y₁ V₂ hV2 hY₁o hY₁G hTY₁ hS3).2.1 hperm
 

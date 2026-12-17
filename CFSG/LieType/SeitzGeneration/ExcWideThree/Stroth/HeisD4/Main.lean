@@ -25,7 +25,7 @@ theorem map_conj_heisM {a : Fin Tag.E6.rank → Lˣ} {s : WeylGroup Tag.E6}
     (hs : ∀ α, IsRoot Tag.E6 α → (rootChar a α = 1 ↔ s • α ∈ parabolicRoots Tag.E6 d4Support)) :
     (heisM a).map (MulAut.conj (canonicalRep (coxeterSystem Tag.E6) L s)).toMonoidHom =
       torusGroup Tag.E6 L ⊔ subsystemGroup Tag.E6 L d4Support := by
-  have hT := map_conj_eq_of_mem_normalizer (canonicalRep_mem_normalizer (R := L) s)
+  have hT := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (canonicalRep_mem_normalizer (R := L) s)
   have hS := (canonical_weyl_root_transport Tag.E6 L).1 s (rootCharKernel a) fun α hα => hα.1
   have himg : (fun α => s • α) '' rootCharKernel a = parabolicRoots Tag.E6 d4Support := by
     ext β
@@ -64,7 +64,7 @@ theorem e6HeisFrameFixedEltD_holds : E6HeisFrameFixedEltD := by
   obtain ⟨s, hs, hw₀, hsh₀⟩ := stdPosition hD
   set ns := canonicalRep (coxeterSystem Tag.E6) (AlgebraicClosure K) s with hns
   have hnsF : Units.map (entrywiseHom F.Fr) ns = ns :=
-    E8Lift.units_map_entrywiseHom_canonicalRep F.Fr s
+    RankThree.PartOne.KE.frobenius_canonicalRep F.Fr s
   have hconj := map_conj_heisM (L := AlgebraicClosure K) hs
   set y'' := ns * y' * ns⁻¹ with hy''
   have hy''F : Units.map (entrywiseHom F.Fr) y'' = y'' := by

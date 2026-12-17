@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem inf_conjugate_centralized_of_le {H0 S Q1 Q2 V : Subgroup G} {w : G}
   have hQ1w_le_H0 : conjugate Q1 w ≤ H0 := by
     exact (Subgroup.map_mono hQ1S).trans (hSw ▸ le_sup_right)
   have hQ2w : conjugate Q2 w = Q2 :=
-    conjugate_eq_self_of_mem_normalizer (hQ2H hwH)
+    SteinbergBS.conjugate_of_mem_normalizer (hQ2H hwH)
   have hQ1w_le_Qs : conjugate Q1 w ≤ Qs := by
     rw [hQs]; exact le_sup_right
   have hQ1_le_Qs : Q1 ≤ Qs := by
@@ -52,26 +53,26 @@ theorem inf_conjugate_centralized_of_le {H0 S Q1 Q2 V : Subgroup G} {w : G}
     intro x
     constructor
     · intro hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       have hq' : w * q * w⁻¹ ∈ Q2 := by
         have : q ∈ conjugate Q2 w := by rw [hQ2w]; exact hq
-        exact (mem_conjugate_iff Q2 w q).mp this
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' Q2 w q).mp this
       have hxq : (w * q * w⁻¹) * (w * x * w⁻¹) * (w * q * w⁻¹)⁻¹ ∈ Q1 :=
         (Subgroup.mem_normalizer_iff.mp (hQ2_le_NQ1 hq') _).mp hx
       convert hxq using 1
       group
     · intro hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       have hq' : w * q * w⁻¹ ∈ Q2 := by
         have : q ∈ conjugate Q2 w := by rw [hQ2w]; exact hq
-        exact (mem_conjugate_iff Q2 w q).mp this
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' Q2 w q).mp this
       have hxq : (w * q * w⁻¹) * (w * x * w⁻¹) * (w * q * w⁻¹)⁻¹ ∈ Q1 := by
         convert hx using 1
         group
       exact (Subgroup.mem_normalizer_iff.mp (hQ2_le_NQ1 hq') _).mpr hxq
   have hQ2_le_NQs : Q2 ≤ Subgroup.normalizer (Qs : Set G) := by
     rw [hQs]
-    exact F1.le_normalizer_sup hQ2_le_NQ1 hQ2_le_NQ1w
+    exact A1a.le_normalizer_sup hQ2_le_NQ1 hQ2_le_NQ1w
   have hQsQ2 : Qs ⊔ Q2 = H0 := by
     apply le_antisymm
     · rw [hQs]
@@ -90,19 +91,19 @@ theorem inf_conjugate_centralized_of_le {H0 S Q1 Q2 V : Subgroup G} {w : G}
     intro x
     constructor
     · intro hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       have hq' : w * q * w⁻¹ ∈ Q2 := by
         have : q ∈ conjugate Q2 w := by rw [hQ2w]; exact hq
-        exact (mem_conjugate_iff Q2 w q).mp this
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' Q2 w q).mp this
       have hxq : (w * q * w⁻¹) * (w * x * w⁻¹) * (w * q * w⁻¹)⁻¹ ∈ V :=
         (Subgroup.mem_normalizer_iff.mp (hV2 hq') _).mp hx
       convert hxq using 1
       group
     · intro hx
-      rw [mem_conjugate_iff] at hx ⊢
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx ⊢
       have hq' : w * q * w⁻¹ ∈ Q2 := by
         have : q ∈ conjugate Q2 w := by rw [hQ2w]; exact hq
-        exact (mem_conjugate_iff Q2 w q).mp this
+        exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' Q2 w q).mp this
       have hxq : (w * q * w⁻¹) * (w * x * w⁻¹) * (w * q * w⁻¹)⁻¹ ∈ V := by
         convert hx using 1
         group
@@ -114,9 +115,9 @@ theorem inf_conjugate_centralized_of_le {H0 S Q1 Q2 V : Subgroup G} {w : G}
     · intro x hx
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      rw [mem_conjugate_iff] at hx
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx
       have hyw : y ∈ conjugate V w := hy.2
-      rw [mem_conjugate_iff] at hyw
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hyw
       have hq : w * x * w⁻¹ ∈ Q1 := hx
       have hv : w * y * w⁻¹ ∈ V := hyw
       have hcomm : (w * y * w⁻¹) * (w * x * w⁻¹) =
@@ -125,7 +126,7 @@ theorem inf_conjugate_centralized_of_le {H0 S Q1 Q2 V : Subgroup G} {w : G}
       calc y * x = w⁻¹ * ((w * y * w⁻¹) * (w * x * w⁻¹)) * w := by group
         _ = w⁻¹ * ((w * x * w⁻¹) * (w * y * w⁻¹)) * w := by rw [hcomm]
         _ = x * y := by group
-  exact (CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup' (X := H0) (Y := Qs) (T := Q2)
+  exact (SBd2.oTwoUpper_le_of_le_sup_two (X := H0) (A := Qs) (B := Q2)
     (by rw [hQsQ2]) hQ2p hQ2_le_NQs).trans hQs_le_C
 
 

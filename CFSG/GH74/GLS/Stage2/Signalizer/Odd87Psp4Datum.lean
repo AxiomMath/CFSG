@@ -68,7 +68,7 @@ theorem datumPlusPsp4_of_stage1_psp4 {z : G} {S : Subgroup G} {q : ℕ}
     rwa [hz.1, pow_two] at this
   have htz_comm : t * z = z * t := (Subgroup.mem_centralizer_iff.1 (hSC htS) z (by simp)).symm
   have htz_ord : orderOf (t * z) = 2 :=
-    orderOf_mul_of_comm_invol hD.t_inv hzz htz_comm (p1_t_ne_z h4.pair hsw)
+    Uniqueness.sec126_orderOf_mul_eq_two_of_commute hD.t_inv hzz htz_comm (p1_t_ne_z h4.pair hsw)
   have hxtz : IsConj x₀ (t * z) := (hx.swap_conseq t htS htc hsw).1
   have hnc_tz : ¬ IsCentralInvolution (t * z) := fun h =>
     hx.x_nonCentral (isCentralInvolution_of_isConj_P27 h hxtz.symm)
@@ -81,7 +81,7 @@ theorem datumPlusPsp4_of_stage1_psp4 {z : G} {S : Subgroup G} {q : ℕ}
   have pic : L4Pic z t u (t * z) S (Psp4.US P₁ t) q (Psp4.Zc (P₁ ⊔ P₂) z t) (Psp4.Xc (P₁ ⊔ P₂) z t) :=
     { x_def := rfl
       z_central := hz
-      S_syl := isSylowOf_top_of_central hz hS
+      S_syl := Stage1.Main.sylow_top_of_central hz hS
       z_S := hD.z_mem
       z_comm := hD.z_cent
       t_S := htS

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightInduction
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,11 +35,11 @@ theorem oddCore_le_H {G₁ T Q H : Subgroup X} (hF : Frame G₁ T) (h43 : Hyp43 
   obtain ⟨E, hET, hE2, hEcard⟩ := exists_four_le hm
   have hKodd : ¬ 2 ∣ Nat.card K := by
     rw [hK, Subgroup.card_map_of_injective G₁.subtype_injective]
-    exact (Nat.not_even_iff_odd.mpr (odd_card_oddCore G₁)) ∘ even_iff_two_dvd.mpr
+    exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G₁)) ∘ even_iff_two_dvd.mpr
   have hEN : E ≤ Subgroup.normalizer (K : Set X) := by
     have : (CFSG.oddCore G₁).Characteristic := OddCore.characteristic G₁
     intro e he
-    exact mem_normalizer_map_of_characteristic _ (hF.le_normalizer (hET he))
+    exact mem_normalizer_map_subtype_of_characteristic _ (hF.le_normalizer (hET he))
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane
     2 Nat.prime_two E K hE2 hEcard hKodd hEN
   rw [hgen]
@@ -87,7 +90,7 @@ theorem conclusion_mod_odd {N : ℕ} (IH : Theorem48Below N) {G₁ T S Q H : Sub
   set H' := H.subgroupOf L with hH'def
   have hS' : SylowFrame G' T' S' := h.subgroupOf
   have h43' : Hyp43 G' T' Q' H' := h43.subgroupOf
-  have htop : G' ⊔ T' = ⊤ := sup_subgroupOf_eq_top G₁ T
+  have htop : G' ⊔ T' = ⊤ := subgroupOf_sup_eq_top G₁ T
   have hTm : T'.map L.subtype = T := by
     rw [hT'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTL]
   have hW'm : (relativeWeakClosure G' T' S').map L.subtype = relativeWeakClosure G₁ T S :=
@@ -96,12 +99,12 @@ theorem conclusion_mod_odd {N : ℕ} (IH : Theorem48Below N) {G₁ T S Q H : Sub
   have hO'G : O' ≤ G' := Subgroup.map_subtype_le _
   have hO'odd : Odd (Nat.card O') := by
     rw [hO', Subgroup.card_map_of_injective G'.subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hO'n : O'.Normal := by
     have : (CFSG.oddCore G').Characteristic := OddCore.characteristic _
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← htop]
-    exact sup_le (fun x hx => mem_normalizer_map_of_characteristic _ (Subgroup.le_normalizer hx))
-      (fun x hx => mem_normalizer_map_of_characteristic _ (hS'.toFrame.le_normalizer hx))
+    exact sup_le (fun x hx => mem_normalizer_map_subtype_of_characteristic _ (Subgroup.le_normalizer hx))
+      (fun x hx => mem_normalizer_map_subtype_of_characteristic _ (hS'.toFrame.le_normalizer hx))
   have hO'm : O'.map L.subtype = (CFSG.oddCore G₁).map G₁.subtype :=
     map_subtype_oddCore_subgroupOf hGL
   have hO'H : O' ≤ H' := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTCJCoverGen
 public import CFSG.LocalAnalysis.StandardType.GGTCJDescent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -9,20 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
 open scoped commutatorElement IsMulCommutative
-
-private lemma ggK1Lift_commutatorElement_mul_center_left {G : Type*} [Group G] {n a b : G}
-    (hn : n ∈ Subgroup.center G) : ⁅a * n, b⁆ = ⁅a, b⁆ := by
-  have hnb : ⁅n, b⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hn b).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, hnb]
-  group
-
-private lemma ggK1Lift_commutatorElement_mul_center_right {G : Type*} [Group G] {n a b : G}
-    (hn : n ∈ Subgroup.center G) : ⁅a, b * n⁆ = ⁅a, b⁆ := by
-  have han : ⁅a, n⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_center_iff.1 hn a)
-  rw [commutatorElement_mul_right_eq_mul_conj, han]
-  group
 
 private theorem ggK1Lift_e_mem_comap {L' R : Type*} [Group L'] [Group R] (ψ : L' →* R)
     (e : MulAut L') (φ : MulAut R) (hφ : ∀ l : L', φ (ψ l) = ψ (e l)) {K : Subgroup R}
@@ -116,8 +104,8 @@ theorem ggK1_lift_component {R L' : Type} [Group R] [Group L'] (ψ : L' →* R)
     have hcomm : ⁅a, b⁆ = ⁅q, q'⁆ := by
       calc ⁅a, b⁆ = ⁅q * (q⁻¹ * a), q' * ((q')⁻¹ * b)⁆ := by
             rw [mul_inv_cancel_left, mul_inv_cancel_left]
-        _ = ⁅q, q' * ((q')⁻¹ * b)⁆ := ggK1Lift_commutatorElement_mul_center_left hna
-        _ = ⁅q, q'⁆ := ggK1Lift_commutatorElement_mul_center_right hnb
+        _ = ⁅q, q' * ((q')⁻¹ * b)⁆ := A8LiftHom.commutatorElement_mul_central_left hna
+        _ = ⁅q, q'⁆ := A8LiftHom.commutatorElement_mul_central_right hnb
     rw [hcomm]
     exact Subgroup.commutator_mem_commutator hqQ hq'Q
   have hQQ : ⁅Q, Q⁆ = Q := le_antisymm (Subgroup.commutator_le_self Q) hQleQQ

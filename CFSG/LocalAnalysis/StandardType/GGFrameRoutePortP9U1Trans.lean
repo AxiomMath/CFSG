@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9U1PeelGrp
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9U1Lift
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9U1Bound
 import CFSG.LocalAnalysis.StandardType.GGTwE6SCFourCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -307,21 +308,9 @@ theorem P9_U1t_exists_pgu [Finite L] (h : UnitaryFieldData 2 1 F) (hm : 3 ≤ m)
       rw [← map_pow, show a ^ 3 = 1 from Subtype.ext (hAelem.2 a a.2), map_one]
   · exact (Nat.card_congr (MonoidHom.ofInjective hτinj).toEquiv).symm
 
-private lemma p9u1t_two_mul_add_one_le_three_pow (s : ℕ) : 2 * s + 1 ≤ 3 ^ s := by
-  induction s with
-  | zero => norm_num
-  | succ s ih =>
-    rw [pow_succ]
-    have h2 : 3 * (2 * s + 1) ≤ 3 ^ s * 3 := by
-      rw [mul_comm (3 ^ s) 3]
-      exact Nat.mul_le_mul_left 3 ih
-    have h1 : 2 * (s + 1) + 1 = 2 * s + 3 := by ring
-    rw [h1]
-    omega
-
 private lemma p9u1t_arith {r s t : ℕ} (ht : 1 ≤ t) (hr : r ≤ 2 * s + t - 1) :
     r + 1 ≤ 3 ^ s * t := by
-  have hs : 2 * s + 1 ≤ 3 ^ s := p9u1t_two_mul_add_one_le_three_pow s
+  have hs : 2 * s + 1 ≤ 3 ^ s := three_pow_ge s
   have h2 : 2 * s ≤ (3 ^ s - 1) * t := by
     calc 2 * s ≤ 3 ^ s - 1 := by omega
       _ ≤ (3 ^ s - 1) * t := Nat.le_mul_of_pos_right (3 ^ s - 1) (by omega)

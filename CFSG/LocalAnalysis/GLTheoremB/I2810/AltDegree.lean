@@ -10,6 +10,10 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Data.Nat.Factorial.Cast
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,12 +21,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Prop9
 open Finset CFSG.GF2Type.Smith1980Orth
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.AltDegree
-
-theorem two_pow_not_dvd_factorial' {n : ℕ} (hn : n ≠ 0) : ¬ 2 ^ n ∣ n.factorial := by
-  intro h
-  have h1 := pow_dvd_iff_le_emultiplicity.mp h
-  have h2 := Nat.emultiplicity_two_factorial_lt hn
-  exact absurd h2 (not_lt.mpr h1)
 
 theorem sqProd_le (k : ℕ) : sqProd k ≤ 2 ^ (k * (k + 1)) := by
   induction k with
@@ -67,7 +65,7 @@ theorem no_alt_order (b : Bool) {N m : ℕ} (hm : 4 ≤ m) (hN : 5 ≤ N)
   have hE : m * (m - 1) + 2 ≤ N := by
     by_contra hlt
     push Not at hlt
-    apply two_pow_not_dvd_factorial' (n := N) (by omega)
+    apply two_pow_not_dvd_factorial (n := N) (by omega)
     have : 2 ^ N ∣ 2 ^ (m * (m - 1) + 1) := pow_dvd_pow 2 (by omega)
     exact this.trans (hfac ▸ dvd_mul_right _ _)
   have hup : N.factorial ≤ 2 ^ (2 * (m * (m - 1)) + m + 2) := by
@@ -141,27 +139,6 @@ theorem card_alt_eq_of_equiv {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥
   exact Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
     (QuotientGroup.quotientBot (G := G))).toEquiv
 
-theorem center_eq_bot_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hxL : e x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-  rw [h, Subgroup.mem_bot] at hxL
-  exact e.injective (by rw [hxL, map_one])
-
-theorem not_isSolvable_alt {n₀ : ℕ} (hn₀ : 5 ≤ n₀) :
-    ¬ Group.IsSolvable (alternatingGroup (Fin n₀)) := by
-  have : Group.IsPerfect (alternatingGroup (Fin n₀)) :=
-    ⟨commutator_alternatingGroup_eq_top (by simpa using hn₀)⟩
-  have : Nontrivial (alternatingGroup (Fin n₀)) :=
-    alternatingGroup.nontrivial_of_three_le_card (by simp; omega)
-  exact Group.IsPerfect.not_isSolvable _
-
 theorem solvable_omegaPlusFour : Group.IsSolvable ↥(StatedOmega (StatedQuadPlus 2 (ZMod 2))) := by
   have hφ : ∀ v, StatedQuadPlus 2 (ZMod 2)
       ((LinearEquiv.refl (ZMod 2) (Fin 2 ⊕ Fin 2 → ZMod 2)) v) =
@@ -196,7 +173,7 @@ theorem card_omegaMinusSix :
   have : Finite E := h.finite
   have hE : Nat.card E = (2 ^ 1) ^ 2 := by rw [h.card_eq_sq]
   have hcenSU : Subgroup.center ↥(StatedSU 4 (2 ^ 1) E) = ⊥ :=
-    center_eq_bot_of_equiv eSU.symm hcenY
+    GorensteinWalter.center_eq_bot_of_mulEquiv eSU.symm hcenY
   have hnq : ((4 : ℕ), 2 ^ 1) ≠ (3, 2) := by decide
   have hscal : (StatedScalars (Fin 4) E).subgroupOf (StatedSU 4 (2 ^ 1) E) = ⊥ := by
     rw [← (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 2) (f := 1) hE

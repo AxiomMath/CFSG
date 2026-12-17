@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import CFSG.CharacterTheory.Semidihedral.CentralHall
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,16 +27,11 @@ theorem pPrimeCore_map_quotient_le [Finite E] (p : ℕ) [Fact p.Prime]
       CFSG.pPrimeCore p (E ⧸ A) :=
   pPrimeCore_map_le_of_surjective p _ (QuotientGroup.mk'_surjective A)
 
-theorem kernel_le_quotient_preimage (A : Subgroup E) [A.Normal]
-    (B : Subgroup (E ⧸ A)) : A ≤ B.comap (QuotientGroup.mk' A) := by
-  simpa only [QuotientGroup.ker_mk'] using
-    (Subgroup.ker_le_comap (f := QuotientGroup.mk' A) (H := B))
-
 theorem quotient_preimage_kernel_card (A : Subgroup E) [A.Normal]
     (B : Subgroup (E ⧸ A)) :
     Nat.card (A.subgroupOf (B.comap (QuotientGroup.mk' A))) = Nat.card A :=
   Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (kernel_le_quotient_preimage A B)).toEquiv
+    (QuotientGroup.le_comap_mk' A B)).toEquiv
 
 theorem quotient_preimage_kernel_index (A : Subgroup E) [A.Normal]
     (B : Subgroup (E ⧸ A)) :
@@ -53,19 +49,11 @@ theorem quotient_preimage_kernel_index (A : Subgroup E) [A.Normal]
   change (A.subgroupOf R).index = Nat.card B
   rw [← hker, Subgroup.index_ker, hrange]
 
-theorem central_subgroupOf_le_center (A R : Subgroup E)
-    (hA : A ≤ Subgroup.center E) : A.subgroupOf R ≤ Subgroup.center R := by
-  intro a ha
-  rw [Subgroup.mem_center_iff]
-  intro r
-  apply Subtype.ext
-  exact (Subgroup.mem_center_iff.mp (hA ha)) (r : E)
-
 theorem quotient_preimage_kernel_isPGroup (p : ℕ) (A : Subgroup E) [A.Normal]
     (hAp : IsPGroup p A) (B : Subgroup (E ⧸ A)) :
     IsPGroup p (A.subgroupOf (B.comap (QuotientGroup.mk' A))) :=
   hAp.of_equiv (Subgroup.subgroupOfEquivOfLe
-    (kernel_le_quotient_preimage A B)).symm
+    (QuotientGroup.le_comap_mk' A B)).symm
 
 theorem quotient_preimage_kernel_coprime_index [Finite E]
     (p : ℕ) [Fact p.Prime] (A : Subgroup E) [A.Normal]

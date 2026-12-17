@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G3b35L2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +44,7 @@ theorem fix_centralizer_of_fix {t : X} (ht : orderOf t = 2) {E : Subgroup X}
       _ = c⁻¹ * β c * x := by group
   rw [hCE] at hτ
   have h2 : (β ^ 2) c = c := by
-    rcases eq_one_or_eq_of_mem_zpowers ht hτ with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hτ with h | h
     · have hc' : β c = c := by
         rw [inv_mul_eq_one] at h
         exact h.symm
@@ -173,7 +176,7 @@ theorem G35_one_JR
       ∃ y ∈ Y, Y ≤ Subgroup.zpowers y ⊔ (L ⊔ Subgroup.centralizer (L : Set G)) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA2' : IsPGroup 2 A := isPGroup_two_of_sq hA2
+  have hA2' : IsPGroup 2 A := OddStandard.Solomon75.isPGroup_two_of_sq hA2
   set π := QuotientGroup.mk' (Subgroup.center L) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   set AB : Sylow 2 (L ⧸ Subgroup.center L) :=

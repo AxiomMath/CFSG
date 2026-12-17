@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFBothTrivialHeisenberg
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,11 +25,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem mul_self_of_elem {W : Subgroup G} (hW : IsElementaryAbelian 2 W) {w : G} (hw : w ∈ W) :
-    w * w = 1 := by
-  rw [← pow_two]
-  exact elemPow_eq_one_of_isElementaryAbelian w hw
-
 theorem maximal_elem_iff {E X B : Subgroup G} (hXE : X ≤ E) (hBE : B ≤ E)
     (hX : IsElementaryAbelian 2 X) (hB : IsElementaryAbelian 2 B)
     (hinv : ∀ e ∈ E, e * e = 1 → e ∈ X ∨ e ∈ B) (hXB : ¬ X ≤ B) (hBX : ¬ B ≤ X)
@@ -30,7 +32,7 @@ theorem maximal_elem_iff {E X B : Subgroup G} (hXE : X ≤ E) (hBE : B ≤ E)
     Maximal (fun W : Subgroup G => W ≤ E ∧ IsElementaryAbelian 2 W) W ↔ W = X ∨ W = B := by
   have dich : ∀ W : Subgroup G, W ≤ E → IsElementaryAbelian 2 W → W ≤ X ∨ W ≤ B :=
     fun W hWE hW => CFSG.QuasithinUnique.Setup.X7b.subgroup_le_of_subset_union fun w hw =>
-      hinv w (hWE hw) (mul_self_of_elem hW hw)
+      hinv w (hWE hw) (Sporadic.LySchreier.ea_sq hW hw)
   constructor
   · rintro ⟨⟨hWE, hW⟩, hmax⟩
     rcases dich W hWE hW with h1 | h1
@@ -53,21 +55,6 @@ theorem card_le_two_of_dvd {V : Type*} [Group V] [Finite V] (hV : IsPGroup 2 V) 
   rw [ha] at hd ⊢
   have hcop : Nat.Coprime (2 ^ a) m := Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hm)
   exact Nat.le_of_dvd (by norm_num) (hcop.dvd_of_dvd_mul_right hd)
-
-theorem eq_of_card_le_two [Finite G] {H : Subgroup G} (hH : Nat.card H ≤ 2) {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have := Fintype.ofFinite H
-  have h3 : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair]
-    · exact fun e => hab (congrArg Subtype.val e)
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨fun e => ha1 (congrArg Subtype.val e).symm,
-        fun e => hb1 (congrArg Subtype.val e).symm⟩
-  have h4 := Finset.card_le_univ ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset H)
-  rw [h3, Fintype.card_eq_nat_card] at h4
-  omega
 
 end General
 
@@ -102,7 +89,7 @@ theorem exists_sylow_le_two (hτK : τ ∈ centralizer (K : Set M)) (hτ2 : τ *
   obtain ⟨z, hz1⟩ := exists_ne (1 : center P)
   have hzc : ∀ x : P, x * z = z * x := mem_center_iff.mp z.2
   have hzτ : ((((z : P) : Y) : M)) = τ := by
-    refine eq_of_card_le_two hC0 ⟨⟨_, (z : P).2, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
+    refine eq_of_mem_of_card_le_two hC0 ⟨⟨_, (z : P).2, rfl⟩, mem_centralizer_singleton_iff.mpr ?_⟩
       ⟨⟨τ', hτP, rfl⟩, mem_centralizer_singleton_iff.mpr rfl⟩ ?_ hτ1
     · have := congrArg (fun x : P => ((x : Y) : M)) (hzc ⟨τ', hτP⟩)
       exact this.symm
@@ -118,24 +105,15 @@ theorem exists_sylow_le_two (hτK : τ ∈ centralizer (K : Set M)) (hτ2 : τ *
   rw [← hcard]
   exact (card_le_of_le hle).trans hC0
 
-theorem isPGroup_zpowers {Y : Type*} [Group Y] {y : Y} (hy2 : y * y = 1) :
-    IsPGroup 2 (zpowers y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rintro ⟨_, k, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  change (y ^ k) ^ 2 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_two, hy2,
-    one_zpow]
-
 theorem centralizer_le_normalizer' {K : Subgroup M} :
     centralizer (K : Set M) ≤ normalizer (K : Set M) := fun y hy =>
-  mem_normalizer_of_conj_le fun k hk => by
+  mem_normalizer_of_forall fun k hk => by
     rw [← mem_centralizer_iff.mp hy k hk, mul_inv_cancel_right]
     exact hk
 
 theorem normalizer_le_normalizer_centralizer' {K : Subgroup M} :
     normalizer (K : Set M) ≤ normalizer (centralizer (K : Set M) : Set M) := fun g hg =>
-  mem_normalizer_of_conj_le fun y hy => mem_centralizer_iff.mpr fun k hk => by
+  mem_normalizer_of_forall fun y hy => mem_centralizer_iff.mpr fun k hk => by
     have hk' : g⁻¹ * k * g ∈ K := by
       have := (mem_normalizer_iff.mp (inv_mem hg) k).mp hk
       rwa [inv_inv] at this
@@ -167,7 +145,7 @@ theorem exists_conj_eq_of_mem {u : M} (huK : u ∈ centralizer (K : Set M)) (hu2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀, hτP₀, hP₀⟩ := exists_sylow_le_two hτK hτ2 hτ1 h2
   let u' : centralizer (K : Set M) := ⟨u, huK⟩
-  obtain ⟨P, hP⟩ := (isPGroup_zpowers (y := u') (Subtype.ext hu2)).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self (a := u') (Subtype.ext hu2)).exists_le_sylow
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq (centralizer (K : Set M)) P₀ P
   have huP : u' ∈ ((y • P₀ : Sylow 2 (centralizer (K : Set M))) :
       Subgroup (centralizer (K : Set M))) := by
@@ -179,7 +157,7 @@ theorem exists_conj_eq_of_mem {u : M} (huK : u ∈ centralizer (K : Set M)) (hu2
       (centralizer (K : Set M)).subtype) ≤ 2 := by
     rw [card_map_of_injective (centralizer (K : Set M)).subtype_injective]
     exact hP₀
-  have e := eq_of_card_le_two hcard ⟨_, huP, rfl⟩ ⟨⟨τ, hτK⟩, hτP₀, rfl⟩ (fun e => hu1 (by
+  have e := eq_of_mem_of_card_le_two hcard ⟨_, huP, rfl⟩ ⟨⟨τ, hτK⟩, hτP₀, rfl⟩ (fun e => hu1 (by
       have e' : (y : M)⁻¹ * u * y = 1 := e
       calc u = (y : M) * ((y : M)⁻¹ * u * y) * (y : M)⁻¹ := by group
         _ = 1 := by rw [e']; group)) hτ1
@@ -296,7 +274,7 @@ theorem odd_card_inf [IsSimpleGroup K] (h4 : 4 ∣ Nat.card K) {g : M}
     have hle : K ≤ K' := subgroupOf_eq_top.mp htop
     have heq : K = K' := eq_of_le_of_card_ge hle
       (card_map_of_injective (MulAut.conj g).injective).le
-    refine normalizer_le_normalizer_centralizer' (mem_normalizer_of_conj_le fun k hk => ?_)
+    refine normalizer_le_normalizer_centralizer' (mem_normalizer_of_forall fun k hk => ?_)
     rw [heq]
     exact ⟨k, hk, rfl⟩
 
@@ -457,7 +435,7 @@ set_option quotPrecheck false in
 local notation "𝐗[" i "]" => (𝐅 ⊔ 𝐅.map (MulAut.conj 𝐰[i]⁻¹).toMonoidHom : Subgroup G)
 
 omit [Finite G] [Finite K] in
-theorem t_mem_B (i : Axis) : t ∈ 𝐁[i] := mem_sup_left (mem_zpowers t)
+theorem t_mem_B (i : Axis) : t ∈ 𝐁[i] := Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem B_le_E (h : FCHyp L K n φ t) (i : Axis) : 𝐁[i] ≤ 𝐄[i] := (h.B_le_D i).trans (h.D_le_E i)
 
@@ -489,7 +467,7 @@ theorem mem_X_or_B (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 
   rcases mem_X_or_Hi h hbt i he (by rw [he2]; exact one_mem _) with h1 | h1
   · exact Or.inl h1
   · have htN : t ∈ normalizer (𝐋[i] : Set G) :=
-      mem_normalizer_of_conj_le fun _ hl => conj_H_mem_L h i t_mem_H hl
+      mem_normalizer_of_forall fun _ hl => conj_H_mem_L h i t_mem_H hl
     have hx : e ∈ 𝐋[i] ⊔ zpowers t := by
       rw [L_sup_t h i]
       exact h1
@@ -502,11 +480,11 @@ theorem mem_X_or_B (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 
       have ha := mem_A_of_sq h hbt i h2 hsq
       have e1 : e = t * (t * e) := by rw [← mul_assoc, h.setup.t_mul_t, one_mul]
       rw [e1]
-      exact mul_mem (t_mem_B i) (mem_sup_right ha)
+      exact mul_mem (t_mem_B i) (Subgroup.mem_sup_right ha)
 
 omit [Finite G] [Finite K] in
 theorem B_elem (h : FCHyp L K n φ t) (i : Axis) : IsElementaryAbelian 2 𝐁[i] :=
-  isElementaryAbelian_of (fun _ hx _ hy => h.B_comm i hx hy) fun _ hx => h.B_mul_self i hx
+  IsElementaryAbelian.two_of_forall_mul_self (fun _ hx _ hy => h.B_comm i hx hy) fun _ hx => h.B_mul_self i hx
 
 omit [Finite G] [Finite K] in
 theorem two_mul_pow_three_lt (h : FCHyp L K n φ t) : 2 * Nat.card K ^ 3 < Nat.card K ^ 6 := by
@@ -544,7 +522,7 @@ theorem normalizer_E_le_X (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i]
     group
   rcases subgroup_le_of_subset_union (fun w hw => mem_X_or_B h hbt i (hWE hw) (hW2 w hw)) with
     hle | hle
-  · exact mem_normalizer_of_conj_le fun x hx => hle ⟨x, hx, rfl⟩
+  · exact mem_normalizer_of_forall fun x hx => hle ⟨x, hx, rfl⟩
   · exfalso
     have h1 := card_le_of_le hle
     rw [card_map_of_injective (MulAut.conj g).injective, card_X h i, FCHyp.card_B h i] at h1
@@ -568,11 +546,11 @@ theorem normalizer_E_le_N (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i]
   · exfalso
     have h1 : g * t * g⁻¹ ∈ 𝐗[i] := hle ⟨t, t_mem_B i, rfl⟩
     exact t_not_mem_X h i ((mem_normalizer_iff.mp hgX t).mpr h1)
-  · exact mem_normalizer_of_conj_le fun x hx => hle ⟨x, hx, rfl⟩
+  · exact mem_normalizer_of_forall fun x hx => hle ⟨x, hx, rfl⟩
 
 omit [Finite K] in
 theorem N_le_normalizer_E (i : Axis) : 𝐍[i] ≤ normalizer (𝐄[i] : Set G) := fun _ hg =>
-  mem_normalizer_of_conj_le fun _ he => conj_mem_pCore_map hg he
+  mem_normalizer_of_forall fun _ he => conj_mem_pCore_map hg he
 
 theorem normalizer_E (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥)
     (i : Axis) : normalizer (𝐄[i] : Set G) = 𝐍[i] :=
@@ -625,13 +603,13 @@ theorem mem_N_iff (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 �
   · intro hx
     have hle : 𝐗[i] ⊔ zpowers t ≤ (𝐗[i] ⊔ zpowers t).comap (MulAut.conj m⁻¹).toMonoidHom := by
       refine sup_le (fun x hx' => ?_) (zpowers_le.mpr ?_)
-      · refine mem_sup_left ?_
+      · refine Subgroup.mem_sup_left ?_
         change m⁻¹ * x * m⁻¹⁻¹ ∈ 𝐗[i]
         exact (mem_normalizer_iff.mp (inv_mem hm) x).mp hx'
       · change m⁻¹ * t * m⁻¹⁻¹ ∈ 𝐗[i] ⊔ zpowers t
         rw [inv_inv, show m⁻¹ * t * m = t * ((m * t)⁻¹ * (t * m)) by group]
-        exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hx)
-    refine inv_mem_iff.mp (mem_normalizer_of_conj_le fun e he => ?_)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hx)
+    refine inv_mem_iff.mp (mem_normalizer_of_forall fun e he => ?_)
     rw [← hE] at he ⊢
     exact hle he
 
@@ -702,7 +680,7 @@ theorem CU_le_normalizer_A (h : FCHyp L K n φ t) (i : Axis) :
   intro c hc
   rw [CU_eq] at hc
   obtain ⟨c', hc', rfl⟩ := exists_eq_symm_of_mem_pull hc
-  refine mem_normalizer_of_conj_le fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   obtain ⟨a', ha', rfl⟩ := exists_eq_symm_of_mem_pull ha
   rw [symm_conj_eq, symm_mem_pull]
   exact (h.twoCore.axisStr i).A_normal_C c' hc' a' ha'
@@ -988,8 +966,8 @@ theorem barMap_mem_of (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], �
       barMap 𝐗[i] ⟨t, t_mem_normalizer_X h i⟩ ^ k := by
     rw [hc', map_mul, map_mul, h1, one_mul, map_zpow]
   rw [e]
-  exact mul_mem (mem_sup_right ⟨_, mem_subgroupOf.mpr ⟨l, rfl⟩, rfl⟩)
-    (zpow_mem (mem_sup_left (mem_zpowers _)) k)
+  exact mul_mem (Subgroup.mem_sup_right ⟨_, mem_subgroupOf.mpr ⟨l, rfl⟩, rfl⟩)
+    (zpow_mem (Subgroup.mem_sup_left (mem_zpowers _)) k)
 
 theorem centralizer_K (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥)
     (i : Axis) :
@@ -1038,7 +1016,7 @@ theorem tau_inf_dbar (h : FCHyp L K n φ t) (i : Axis) :
   rintro x ⟨⟨k, hk⟩, hx⟩
   change barMap 𝐗[i] ⟨t, t_mem_normalizer_X h i⟩ ^ k = x at hk
   subst hk
-  rcases zpow_eq_one_or_eq (tau_mul_self h i) k with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (tau_mul_self h i) k with h1 | h1
   · rw [h1]; exact one_mem _
   · exfalso
     rw [h1] at hx
@@ -1068,7 +1046,7 @@ theorem card_centralizer_K (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i
     rintro _ ⟨k, rfl⟩ y hy
     exact (Commute.zpow_left (mem_centralizer_singleton_iff.mp
       (dbar_le_centralizer_tau h hbt i hy)).symm k).eq
-  rw [card_sup_of_commute hcomm (tau_inf_dbar h i), Nat.card_zpowers, card_dbar h hbt i,
+  rw [Quasithin.H13.S126L26.card_sup_of_comm hcomm (tau_inf_dbar h i), Nat.card_zpowers, card_dbar h hbt i,
     orderOf_tau h i]
 
 omit [CharP K 2] in

@@ -109,15 +109,11 @@ theorem code_inv_of_mul_eq_one (h : EnumCert gens E) {g : V₀ ≃ₗ[ZMod 2] V�
   have hHd : H = h.elem d := Code.HasCode.eq_of_equiv hHcode (h.hasCode_elem hd)
   rw [← hHeq, hHd, h.code_elem hd]
 
-theorem code_one_mul_of_lt {b : ℕ} (hb : b < 2 ^ 36) : Code.mul Code.one b = b := by
-  apply Code.eq_of_mat_eq (Code.mul_lt _ _) hb
-  rw [Code.mat_mul, Code.mat_one, one_mul]
-
 theorem gens_mem_elems (h : EnumCert gens E) (hlt : ∀ g ∈ gens, g < 2 ^ 36) :
     ∀ g ∈ gens, g ∈ E := by
   intro g hg
   have h1 : Code.mul Code.one g ∈ E := h.closed Code.one h.one_mem g hg
-  rwa [code_one_mul_of_lt (hlt g hg)] at h1
+  rwa [KC.Misc.O62.one_cmul (hlt g hg)] at h1
 
 noncomputable def subtypeEquivFilter (h : EnumCert gens E) (P : ℕ → Bool) :
     {g : codeSubgroup gens // P (h.code g) = true} ≃ {c // c ∈ E.filter P} where

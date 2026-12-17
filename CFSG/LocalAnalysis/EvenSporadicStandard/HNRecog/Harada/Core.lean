@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarHCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem HarCoreData.mem_T (D : HarCoreData t z S Eg T T' W0) {x : G} (hS : x ∈
 
 theorem HarCoreData.normalizer_T' (D : HarCoreData t z S Eg T T' W0) {n : G}
     (hn : n ∈ normalizer (S : Set G)) : n ∈ normalizer (T' : Set G) := by
-  rw [← D.derived]; exact harCore_mem_normalizer_commutator hn
+  rw [← D.derived]; exact elemMod_normalizer_comm hn
 
 theorem HarCoreData.z_central (D : HarCoreData t z S Eg T T' W0) {x : G} (hx : x ∈ S) :
     x * z * x⁻¹ = z := by

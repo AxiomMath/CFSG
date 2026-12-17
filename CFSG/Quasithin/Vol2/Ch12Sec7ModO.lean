@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModN
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -41,7 +42,7 @@ theorem autOn_oTwoUpper {K : Subgroup G} (hK : K ≤ Subgroup.normalizer (V : Se
         intro hxy
         have hxN := hK (oTwoUpper_le' K hx')
         have hyN := hK (oTwoUpper_le' K hy')
-        rw [conjAct_mul' hxN hyN]
+        rw [N1246.conjAct_mul_mem hxN hyN]
         exact Subgroup.mul_mem _ (ihx hxN) (ihy hyN)
       | inv x hx' ihx =>
         intro hxi
@@ -73,17 +74,6 @@ theorem autOn_oTwoUpper {K : Subgroup G} (hK : K ≤ Subgroup.normalizer (V : Se
       rfl
     rw [← he, ← hconj]
     exact conjAct_mem_autOn ((oTwoUpper K).pow_mem hyO e) _
-
-omit [Finite G] in
-theorem oTwoUpper_idem (K : Subgroup G) : oTwoUpper (oTwoUpper K) = oTwoUpper K := by
-  apply le_antisymm (oTwoUpper_le' _)
-  rw [oTwoUpper, Subgroup.closure_le]
-  rintro x ⟨hxK, hodd⟩
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hxK, hodd⟩, hodd⟩
-
-omit [Finite G] in
-theorem oTwoUpper_mono {K K' : Subgroup G} (h : K ≤ K') : oTwoUpper K ≤ oTwoUpper K' :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
 
 theorem Mc.app_sV {A : Mc} (hA : A.Valid) {c : ℕ} (hc : c < 4) {v : ℕ} (hv : v < 64) :
     A.app (sV c v) = sV c (A.app v) := by
@@ -180,7 +170,7 @@ theorem commute_conjAct_iff {x m : G} (hx : x ∈ Subgroup.normalizer (V : Set G
 omit [IsMulCommutative ↥V] in
 theorem mem_autOn_oTwoZIn (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {a : MulAut ↥V} :
     a ∈ autOn (oTwoZIn L) V ↔ a ∈ autOn L V ∧ ∀ b ∈ autOn L V, a * b = b * a := by
-  have hLV := L_le_normalizer h
+  have hLV := L5.le_normalizer_V h
   constructor
   · intro ha
     obtain ⟨x, hx, hxZ, rfl⟩ := mem_autOn'.1 ha
@@ -209,7 +199,7 @@ theorem mem_autOn_XOf
       apply C.cB_injective
       rw [C.cB_mul, C.cB_mul, zs6_comm _ hb _ ((hC.1 d).1 hd)]
   rw [XOf, autOn_oTwoUpper (K := oTwoZIn L)
-    (fun x hx => L_le_normalizer h ((mem_oTwoZIn h1222 h).1 hx).1)]
+    (fun x hx => L5.le_normalizer_V h ((mem_oTwoZIn h1222 h).1 hx).1)]
   constructor
   · intro ha
     have : a ∈ autOn (oTwoZIn L) V := oTwoUpper_le' _ ha
@@ -294,7 +284,7 @@ theorem mem_autOn_CV2
     (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : Std C T L) (a : MulAut ↥V) :
     a ∈ autOn (centralizerMod (V2 T L V) L V) V ↔ C.cB a ∈ gm6 ∧ onQuot (C.cB a) = true := by
   have hV2 := V2_eq h hC
-  have hLV := L_le_normalizer h
+  have hLV := L5.le_normalizer_V h
   rw [onQuot_iff, presv_iff]
   have hcomm : ∀ {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (u : ↥V),
       ∃ hm : x * u * x⁻¹ * u⁻¹ ∈ V, C.cd ⟨_, hm⟩ =
@@ -306,7 +296,7 @@ theorem mem_autOn_CV2
     have e : (⟨x * u * x⁻¹ * u⁻¹, hm⟩ : ↥V) = conjAct V ⟨x, hx⟩ u * u⁻¹ := by
       apply Subtype.ext
       show x * u * x⁻¹ * u⁻¹ = ((conjAct V ⟨x, hx⟩ u * u⁻¹ : ↥V) : G)
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_val]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, SimsF5.tr_conjAct_apply]
     rw [e, C.cd_mul, C.cd_inv, C.cd_apply, Nat.xor_comm]
   constructor
   · intro ha
@@ -329,7 +319,7 @@ theorem mem_autOn_CV2
     refine conjAct_mem_autOn (show x ∈ centralizerMod (V2 T L V) L V from
       ⟨hxL, ?_, fun u hu => ?_⟩) hx
     · rw [hV2]
-      apply normalizer_of_maps
+      apply mem_normalizer_of_forall_conj_mem
       intro w hw
       obtain ⟨hwV, hwl⟩ := hw
       have hm := (Subgroup.mem_normalizer_iff.1 hx w).1 hwV
@@ -347,7 +337,7 @@ theorem mem_autOn_CV2
 theorem mem_autOn_L1
     (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : Std C T L) (a : MulAut ↥V) :
     a ∈ autOn (L1 T L V) V ↔ C.cB a ∈ l1 := by
-  rw [L1, autOn_oTwoUpper (inf_le_left.trans (L_le_normalizer h))]
+  rw [L1, autOn_oTwoUpper (inf_le_left.trans (L5.le_normalizer_V h))]
   constructor
   · intro ha
     have hle : oTwoUpper (autOn (L ⊓ Subgroup.centralizer (V1 T L V : Set G)) V) ≤
@@ -381,7 +371,7 @@ theorem mem_autOn_L2
     (h : Hyp1271 G T L V) {C : Coding ↥V} (hC : Std C T L) (a : MulAut ↥V) :
     a ∈ autOn (L2 T L V) V ↔ C.cB a ∈ l2 := by
   have hK : centralizerMod (V2 T L V) L V ≤ Subgroup.normalizer (V : Set G) :=
-    fun x hx => L_le_normalizer h hx.1
+    fun x hx => L5.le_normalizer_V h hx.1
   rw [L2, autOn_oTwoUpper hK]
   constructor
   · intro ha

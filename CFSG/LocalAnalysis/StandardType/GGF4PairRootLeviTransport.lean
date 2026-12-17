@@ -73,7 +73,7 @@ theorem exists_f4_pair_rootLevi_transport
         (ε (u * (coxeterMatrix D.isFiniteType).simple (σ b) * u⁻¹) : MulAut ↥Bs) := by
       rw [← hsimp n, hn, ← map_inv φ, ← map_mul φ, ← map_mul φ]
       exact hφe _
-    rw [he, hεlevi u (σ b), ggRootLevi_map_conj_weylLift' D ν hν ψ u (σ b), Subgroup.map_map]
+    rw [he, hεlevi u (σ b), ggRootLevi_map_conj_weylLift D ν hν ψ u (σ b), Subgroup.map_map]
   exact ⟨u, c, d, hS i c (by rw [hvc, hvu]), hS j d (by rw [hvd, hvu]), h2, h3, h4⟩
 
 end CFSG.StandardType

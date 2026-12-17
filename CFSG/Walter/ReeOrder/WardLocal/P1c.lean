@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.P1b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -146,7 +147,7 @@ theorem inv_mem_AA {x : G} (hx : x ∈ AA S) : x⁻¹ ∈ AA S := by
     calc x * t = x * (t * x⁻¹) * x := by group
       _ = x * (x⁻¹ * t) * x := by rw [h]
       _ = t * x := by group
-  · rwa [centralizer_inv]
+  · rwa [centralizer_inv_eq]
 
 omit [CharP K 3] in
 theorem card_WW_finset : (WW S : Set G).toFinset.card = q - 1 := by

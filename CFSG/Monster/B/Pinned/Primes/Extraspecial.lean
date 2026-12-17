@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -260,9 +262,6 @@ theorem quot_mem (hD : CommData p q z M) (a b : closure (Set.range q)) :
   have h := hD.bcomm_mem a.2 b.2
   simp only [bcomm] at h
   simpa only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, mul_assoc] using h
-
-theorem card_mult (p n : ℕ) [NeZero p] : Nat.card (Multiplicative (Fin n → ZMod p)) = p ^ n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
 
 theorem card_le [Fact p.Prime] [Finite G] (hD : CommData p q z M) :
     Nat.card (closure (Set.range q)) ≤ p ^ (n + 1) := by
@@ -558,21 +557,6 @@ theorem conj_pow_mem {Q : Subgroup G} {x : G} (hx : ∀ g ∈ Q, x⁻¹ * g * x 
     rw [e]
     exact hx _ ih
 
-theorem mem_normalizer_of_conj [Finite G] {Q : Subgroup G} {x : G}
-    (hx : ∀ g ∈ Q, x⁻¹ * g * x ∈ Q) : x ∈ normalizer (Q : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have hpow : x ^ (orderOf x - 1) = x⁻¹ := by
-      rw [eq_inv_iff_mul_eq_one, ← pow_succ, Nat.sub_add_cancel (orderOf_pos x),
-        pow_orderOf_eq_one]
-    have := conj_pow_mem hx (orderOf x - 1) hh
-    rwa [hpow, inv_inv] at this
-  · intro hh
-    have := hx _ hh
-    rwa [show x⁻¹ * (x * h * x⁻¹) * x = h by group] at this
-
 theorem conj_mem_of_mem_closure [Finite G] {Q : Subgroup G} {S : Set G}
     (hS : ∀ b ∈ S, ∀ g ∈ Q, b⁻¹ * g * b ∈ Q) {b : G} (hb : b ∈ closure S) :
     ∀ g ∈ Q, b⁻¹ * g * b ∈ Q := by
@@ -592,7 +576,7 @@ theorem conj_mem_of_mem_closure [Finite G] {Q : Subgroup G} {S : Set G}
 theorem card_sup_zpowers {p : ℕ} [Fact p.Prime] [Finite G] {Q : Subgroup G} {x : G}
     (hx : orderOf x = p) (hxQ : x ∉ Q) (hconj : ∀ g ∈ Q, x⁻¹ * g * x ∈ Q) :
     Nat.card (Q ⊔ zpowers x : Subgroup G) = Nat.card Q * p := by
-  have hN : zpowers x ≤ normalizer (Q : Set G) := zpowers_le.2 (mem_normalizer_of_conj hconj)
+  have hN : zpowers x ≤ normalizer (Q : Set G) := zpowers_le.2 (StandardType.mem_normalizer_of_forall_conj_mem hconj)
   have hdisj : ∀ y ∈ zpowers x, y ∈ Q → y = 1 := by
     intro y hy hyQ
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
@@ -620,3 +604,16 @@ theorem card_sup_zpowers {p : ℕ} [Fact p.Prime] [Finite G] {Q : Subgroup G} {x
   exact hcard
 
 end CFSG.Monster.B.Pinned
+
+end
+
+namespace CFSG.RankThree.PartOne.KS.HNFive
+open CFSG.Monster.B.Pinned
+open scoped Matrix
+variable {G : Type*} [Group G]
+
+public theorem bcomm_map {G' : Type*} [Group G'] (ι : G →* G') (a b : G) :
+    ι (bcomm a b) = bcomm (ι a) (ι b) := by
+  simp only [bcomm, map_mul, map_inv]
+
+end CFSG.RankThree.PartOne.KS.HNFive

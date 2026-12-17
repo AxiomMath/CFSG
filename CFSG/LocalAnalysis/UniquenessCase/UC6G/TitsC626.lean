@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.A10C626
 public import CFSG.LocalAnalysis.UniquenessCase.UC6TitsC626
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,7 +13,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.Sporadic.Schreier.Tits (titsD card_titsD titsD_center card_outer_titsD)
 open CFSG.Blueprint (LieModel)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial (injective_conj_of_center_eq_bot)
 open CFSG.LocalAnalysis.UniquenessCase.UC6
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
 
@@ -35,7 +36,7 @@ theorem c626gen_of_tits (m : Mz614 Dat) (hL : m.L620) (hOL : CFSG.pPrimeCore m.r
   have hLcard : Nat.card ↥m.L = 17971200 := by rw [Nat.card_congr eL.toEquiv, card_titsD]
   have h5 : (17971200 : ℕ).factorization 5 = 2 := by
     rw [show (17971200 : ℕ) = 5 ^ 2 * 718848 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcardB : Nat.card ((m.A ⊓ m.L).subgroupOf m.L) = 5 ^ (Nat.card ↥m.L).factorization 5 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, m.card_A_inf_L h620, hr, hLcard,
@@ -90,9 +91,9 @@ theorem c626gen_of_tits (m : Mz614 Dat) (hL : m.L620) (hOL : CFSG.pPrimeCore m.r
       rw [hq']
       exact hpp.odd_of_ne_two hp2
     obtain ⟨ℓ, hℓ⟩ := mem_inner_of_odd_uc6 hout (act q') hodd
-    have hcen : center ↥m.L = ⊥ := ABGLocalTools.center_eq_bot_of_mulEquiv eL titsD_center
+    have hcen : center ↥m.L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eL titsD_center
     have hℓp : orderOf ℓ = p := by
-      rw [← orderOf_injective _ (injective_conj_of_center_eq_bot hcen) ℓ, hℓ, hq']
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hcen) ℓ, hℓ, hq']
     set σ : ↥titsD := ψ ℓ with hσ
     have hσp : orderOf σ = p := by rw [hσ, MulEquiv.orderOf_eq, hℓp]
     have hp313 : p = 3 ∨ p = 13 := by

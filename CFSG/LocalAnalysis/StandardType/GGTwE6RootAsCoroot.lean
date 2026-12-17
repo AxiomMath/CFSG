@@ -52,10 +52,6 @@ theorem corootTuple_sub {L : Type} [Field L] (γ γ' : Fin TwistTag.E6.tag.rank 
   simp only [corootTuple, Pi.mul_apply, Pi.inv_apply, Pi.sub_apply, mul_sub,
     Finset.sum_sub_distrib, zpow_sub]
 
-theorem iform_sub_left_rk {τ : Tag} (x x' y : Fin τ.rank → ℤ) :
-    iform (x - x') y = iform x y - iform x' y := by
-  simp only [iform, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
 theorem rootChar_mul_inv_rk {τ : Tag} {L : Type} [Field L] (u v : Fin τ.rank → Lˣ)
     (β : Fin τ.rank → ℤ) : rootChar (u * v⁻¹) β = rootChar u β * (rootChar v β)⁻¹ := by
   simp only [CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar, Pi.mul_apply,
@@ -148,7 +144,7 @@ theorem exists_corootTuple_mem_of_kills {K : Type} [Field K] [Finite K] {σ : K 
       rw [corootTuple_sub, ← div_eq_mul_inv, ← div_eq_mul_inv, div_eq_div_iff_mul_eq_mul]
       rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_eq_div_iff_mul_eq_mul] at h1
       rw [← h1, mul_comm]
-    refine hno ⟨P i' - P i, hProot i i' hii, by rw [iform_sub_left_rk, hPβ, hPβ, sub_zero], ζ,
+    refine hno ⟨P i' - P i, hProot i i' hii, by rw [CFSG.LieType.Steinberg.Adjoint.iform_sub_left, hPβ, hPβ, sub_zero], ζ,
       hζ.pow_eq_one, hζ.ne_one hp.one_lt, x' * x⁻¹, mul_mem hx' (inv_mem hx), ?_⟩
     rw [h2, CFSG.LieType.Chevalley.rootDiagUnit_mul, ← CFSG.LieType.Chevalley.rootDiagUnit_inv,
       ha, ha, hφ]

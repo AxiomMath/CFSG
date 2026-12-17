@@ -16,7 +16,6 @@ public import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
-public import CFSG.Timmesfeld.Exceptional.DeepQWalk
 
 public section
 
@@ -31,12 +30,12 @@ theorem tQC3 : (relsQ ++ [wQC3]).map encW = CFSG.KBRoute.XQC3.rels := by decide 
 
 theorem card_AB : Finite (PG (subsetOf 3 [0, 1]).length relsAB) ∧
     Nat.card (PG (subsetOf 3 [0, 1]).length relsAB) ≤ 360 := by
-  have h := XQAB.t1
+  have h := CFSG.KBRoute.XQAB.t1
   unfold CFSG.KBRoute.XQAB.T1.ok at h
   exact card_le_of_tableOk relsAB tAB h (by decide) CFSG.KBRoute.XQAB.top rfl
 
 theorem card_QC3 : Finite (PG 3 (relsQ ++ [wQC3])) ∧ Nat.card (PG 3 (relsQ ++ [wQC3])) ≤ 1 := by
-  have h := XQC3.t1
+  have h := CFSG.KBRoute.XQC3.t1
   unfold CFSG.KBRoute.XQC3.T1.ok at h
   exact card_le_of_tableOk _ tQC3 h (by norm_num) CFSG.KBRoute.XQC3.top rfl
 

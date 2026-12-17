@@ -21,6 +21,8 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizePieces
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -38,17 +40,11 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 
 variable {F : Type} [Field F]
 
-private theorem lam_eq_longBlock' {n : ℕ} (i : Fin n)
-    (g : SpecialLinearGroup (Fin 2) F) :
-    lam i g = CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlock F n i g := by
-  apply CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.statedSp_ext
-  rfl
-
-private theorem spEmbed_lam {m n : ℕ} {σ : Fin m → Fin n} (hσ : Function.Injective σ)
+public theorem spEmbed_lam {m n : ℕ} {σ : Fin m → Fin n} (hσ : Function.Injective σ)
     (i : Fin m) (g : SpecialLinearGroup (Fin 2) F) :
     spEmbed (K := F) σ hσ (lam i g) = lam (σ i) g := by
-  rw [lam_eq_longBlock' i g, CFSG.ClassicalInvolution.Models.SymplecticPairs.spEmbed_longBlock]
-  exact (lam_eq_longBlock' (σ i) g).symm
+  rw [SpJoin.lam_eq_longBlock i g, CFSG.ClassicalInvolution.Models.SymplecticPairs.spEmbed_longBlock]
+  exact (SpJoin.lam_eq_longBlock (σ i) g).symm
 
 private noncomputable def piExtend {M : Type*} [CommMonoid M] {m n : ℕ}
     (σ : Fin m → Fin n) (_hσ : Function.Injective σ) :
@@ -96,7 +92,7 @@ private theorem spPlaneTorus_piExtend {p m n : ℕ}
       SpJoin.spPlaneTorus_mulSingle, SpJoin.spPlaneTorus_mulSingle, spEmbed_lam]
   exact congrArg (fun f => f w) hhom
 
-private theorem spPlaneTorus_mem_range_spEmbed {p m n : ℕ}
+public theorem spPlaneTorus_mem_range_spEmbed {p m n : ℕ}
     (ζ : Multiplicative (ZMod p) →* SpecialLinearGroup (Fin 2) F)
     {σ : Fin m → Fin n} (hσ : Function.Injective σ)
     {v : Fin n → Multiplicative (ZMod p)}
@@ -227,7 +223,7 @@ theorem zetaTorus_eta [Fact p.Prime] [CharP F 2]
       _ = S⁻¹ * (T * s * T⁻¹) * T := by rw [h]
       _ = (S⁻¹ * T) * s := by group
   have hc1 : S⁻¹ * T = 1 := by
-    have hbot := CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) m
+    have hbot := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) m
     exact Subgroup.mem_bot.mp (hbot ▸ hc)
   have hTS : T = S := by
     calc T = S * (S⁻¹ * T) := by group
@@ -360,9 +356,9 @@ theorem not_mem_centralizer_lam {a b : ℕ} [CharP F 2]
       exact (Subgroup.mem_centralizer_iff.mp hcent (κ s) hsK).symm
     exact (hκ.2.1 hcomm).symm
   have hlam1 : lam j g = 1 := by
-    have hbot := CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) a
+    have hbot := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) a
     exact Subgroup.mem_bot.mp (hbot ▸ hlam_cent)
-  exact hg (CFSG.StandardType.SpJoin.lam_injective j (by simpa using hlam1))
+  exact hg (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective j (by simpa using hlam1))
 
 end GGSpPlaneFrameOn
 
@@ -434,7 +430,7 @@ private theorem ggSecFiveBPermZeta_eta_y_eq_one [Finite G] {p n r : ℕ} [Fact p
     calc s * T = (T * s * T⁻¹) * T := by rw [harg s]
       _ = T * s := by group
   have hT1 : T = 1 := by
-    have hbot := CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot
+    have hbot := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot
       (K := F) (r + 1)
     exact Subgroup.mem_bot.mp (hbot ▸ hTcent)
   have hfun : (fun m : Fin (r + 1) => eta b (ι m)) = 1 := by
@@ -554,120 +550,6 @@ private theorem ggSecFiveBPermZeta_commute_lam_coordTorus [Finite G] {p n r k : 
       _ = s * lam i (ζ a) := by rw [harg]
   exact hTs.symm
 
-private theorem det_sub_one_eq_trace [CharP F 2] (M : Matrix (Fin 2) (Fin 2) F) (hM : M.det = 1) :
-    (M - 1).det = M.trace := by
-  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-    Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), CharTwo.sub_eq_add]
-  have hM' : M 0 0 * M 1 1 + M 0 1 * M 1 0 = 1 := by
-    rw [Matrix.det_fin_two] at hM
-    rw [CharTwo.sub_eq_add] at hM
-    exact hM
-  have h3 : M 0 0 * M 1 1 + M 0 1 * M 1 0 + 1 = 0 := by
-    rw [hM']
-    exact CharTwo.add_self_eq_zero 1
-  linear_combination h3
-
-private theorem vecMul_pairMat_apply_inl {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
-    (g : Matrix (Fin 2) (Fin 2) R) (v : ι → R) :
-    (v ᵥ* pairMat a b g) a = v a * g 0 0 + v b * g 1 0 := by
-  rw [Matrix.vecMul_apply_eq_sum,
-    Fintype.sum_eq_add a b hab (fun x hx => by
-      rw [pairMat_apply_of_ne hx.1 hx.2, one_apply_ne hx.1, mul_zero])]
-  obtain ⟨h1, _, h3, _⟩ := pairMat_apply_pair hab g
-  rw [h1, h3]
-
-private theorem vecMul_pairMat_apply_inr {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {R : Type*} [CommRing R] {a b : ι} (hab : a ≠ b)
-    (g : Matrix (Fin 2) (Fin 2) R) (v : ι → R) :
-    (v ᵥ* pairMat a b g) b = v a * g 0 1 + v b * g 1 1 := by
-  rw [Matrix.vecMul_apply_eq_sum,
-    Fintype.sum_eq_add a b hab (fun x hx => by
-      rw [pairMat_apply_of_ne hx.1 hx.2, one_apply_ne hx.2, mul_zero])]
-  obtain ⟨_, h2, _, h4⟩ := pairMat_apply_pair hab g
-  rw [h2, h4]
-
-private theorem vecMul_pairMat_apply_of_notMem {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {R : Type*} [CommRing R] {a b : ι}
-    (g : Matrix (Fin 2) (Fin 2) R) {r : ι} (hra : r ≠ a) (hrb : r ≠ b) (v : ι → R) :
-    (v ᵥ* pairMat a b g) r = v r := by
-  rw [Matrix.vecMul_apply_eq_sum]
-  rw [Finset.sum_eq_single r]
-  · rw [pairMat_apply_of_ne' hra hrb, one_apply_eq, mul_one]
-  · intro x _ hxr
-    rw [pairMat_apply_of_ne' hra hrb, one_apply_ne hxr, mul_zero]
-  · simp
-
-private theorem eq_zero_of_vecMul_sub_one_eq_zero [CharP F 2]
-    {g : SpecialLinearGroup (Fin 2) F} (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0)
-    {x : Fin 2 → F} (hx : x ᵥ* ((g : Matrix (Fin 2) (Fin 2) F) - 1) = 0) : x = 0 :=
-  Matrix.eq_zero_of_vecMul_eq_zero (by
-    rw [det_sub_one_eq_trace _ (Matrix.SpecialLinearGroup.det_coe g)]
-    exact htr) hx
-
-private theorem eq_zero_of_mulVec_sub_one_eq_zero [CharP F 2]
-    {g : SpecialLinearGroup (Fin 2) F} (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0)
-    {y : Fin 2 → F} (hy : ((g : Matrix (Fin 2) (Fin 2) F) - 1) *ᵥ y = 0) : y = 0 :=
-  Matrix.eq_zero_of_mulVec_eq_zero (by
-    rw [det_sub_one_eq_trace _ (Matrix.SpecialLinearGroup.det_coe g)]
-    exact htr) hy
-
-private theorem eq_zero_pair_of_fixed_left [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
-    (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) {x₀ x₁ : F}
-    (h₀ : x₀ * (g : Matrix (Fin 2) (Fin 2) F) 0 0 + x₁ * (g : Matrix (Fin 2) (Fin 2) F) 1 0 = x₀)
-    (h₁ : x₀ * (g : Matrix (Fin 2) (Fin 2) F) 0 1 + x₁ * (g : Matrix (Fin 2) (Fin 2) F) 1 1 = x₁) :
-    x₀ = 0 ∧ x₁ = 0 := by
-  have hx : (![x₀, x₁] : Fin 2 → F) ᵥ* ((g : Matrix (Fin 2) (Fin 2) F) - 1) = 0 := by
-    rw [funext_iff, Fin.forall_fin_two]
-    refine ⟨?_, ?_⟩
-    · rw [Pi.zero_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.sub_apply,
-        Matrix.one_apply_eq, Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), sub_zero]
-      rw [CharTwo.sub_eq_add, mul_add, mul_one, add_right_comm, h₀]
-      exact CharTwo.add_self_eq_zero _
-    · rw [Pi.zero_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.sub_apply,
-        Matrix.one_apply_eq, Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-        sub_zero]
-      rw [CharTwo.sub_eq_add, mul_add, mul_one, ← add_assoc, h₁]
-      exact CharTwo.add_self_eq_zero _
-  have hzero := eq_zero_of_vecMul_sub_one_eq_zero htr hx
-  exact ⟨by simpa using congrFun hzero 0, by simpa using congrFun hzero 1⟩
-
-private theorem eq_zero_pair_of_fixed_right [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
-    (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) {y₀ y₁ : F}
-    (h₀ : y₀ = (g : Matrix (Fin 2) (Fin 2) F) 0 0 * y₀ + (g : Matrix (Fin 2) (Fin 2) F) 0 1 * y₁)
-    (h₁ : y₁ = (g : Matrix (Fin 2) (Fin 2) F) 1 0 * y₀ + (g : Matrix (Fin 2) (Fin 2) F) 1 1 * y₁) :
-    y₀ = 0 ∧ y₁ = 0 := by
-  have hy : ((g : Matrix (Fin 2) (Fin 2) F) - 1) *ᵥ (![y₀, y₁] : Fin 2 → F) = 0 := by
-    rw [funext_iff, Fin.forall_fin_two]
-    refine ⟨?_, ?_⟩
-    · rw [Pi.zero_apply, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.sub_apply,
-        Matrix.one_apply_eq, Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-        sub_zero]
-      rw [CharTwo.sub_eq_add, add_mul, one_mul, add_right_comm, ← h₀]
-      exact CharTwo.add_self_eq_zero _
-    · rw [Pi.zero_apply, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.sub_apply,
-        Matrix.one_apply_eq, Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), sub_zero]
-      rw [CharTwo.sub_eq_add, add_mul, one_mul, ← add_assoc, ← h₁]
-      exact CharTwo.add_self_eq_zero _
-  have hzero := eq_zero_of_mulVec_sub_one_eq_zero htr hy
-  exact ⟨by simpa using congrFun hzero 0, by simpa using congrFun hzero 1⟩
-
-private theorem isSupp_iff_basic {n : ℕ} {A : Set (Fin n ⊕ Fin n)}
-    {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F} :
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.IsSupp A M ↔
-      CFSG.ClassicalInvolution.Models.SymplecticPairs.IsSupp A M := by
-  constructor
-  · intro h x y hxy
-    exact h x y (not_and_or.mp hxy)
-  · intro h x y hxy
-    exact h x y (not_and_or.mpr hxy)
-
 private theorem eq_plane_or_succAbove {n : ℕ} {i : Fin (n + 1)}
     {c : Fin (n + 1) ⊕ Fin (n + 1)} (hc : c ≠ Sum.inl i ∧ c ≠ Sum.inr i) :
     (∃ j : Fin n, c = Sum.inl (i.succAbove j)) ∨
@@ -720,8 +602,8 @@ private theorem mat_mul_single_eq_lam_of_corner {n : ℕ} {i : Fin (n + 1)}
         mat (n + 1) F (lam i g) *ᵥ Pi.single t 1 := by
   intro t ht
   funext r
-  rw [mulVec_single_one_apply (mat (n + 1) F u) t r, mat_lam,
-    mulVec_single_one_apply (pairMat (Sum.inl i) (Sum.inr i)
+  rw [CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply (mat (n + 1) F u) t r, mat_lam,
+    CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply (pairMat (Sum.inl i) (Sum.inr i)
       ((g : Matrix (Fin 2) (Fin 2) F))) t r]
   by_cases hr : r = Sum.inl i ∨ r = Sum.inr i
   · rcases hr with rfl | rfl
@@ -774,7 +656,7 @@ private theorem exists_lam_mul_spEmbed_succAbove_of_entries_zero {n : ℕ} {i : 
         rw [map_mul]
       rw [hmat, ← Matrix.mulVec_mulVec, hsame t htA, Matrix.mulVec_mulVec,
         ← map_mul, inv_mul_cancel, map_one, Matrix.one_mulVec]
-    rw [← mulVec_single_one_apply (mat (n + 1) F u₁) t r, hcol]
+    rw [← CFSG.ClassicalInvolution.Models.SymplecticPairs.mulVec_single_one_apply (mat (n + 1) F u₁) t r, hcol]
     by_cases hrt : r = t
     · subst hrt; simp
     · rw [Pi.single_eq_of_ne hrt, one_apply_ne hrt]
@@ -802,7 +684,7 @@ private theorem lam_commute_spEmbed_succAbove {n : ℕ} (i : Fin (n + 1))
       (Set.range (Sum.map (i.succAbove) (i.succAbove)))
       (mat (n + 1) F (spEmbed (K := F) i.succAbove
         (Fin.succAbove_right_injective (p := i)) s)) :=
-    isSupp_iff_basic.mpr (isSupp_spEmbed _ s)
+    SpJoin.isSupp_iff_basic.mpr (isSupp_spEmbed _ s)
   have hdisj : Disjoint ({Sum.inl i, Sum.inr i} : Set (Fin (n + 1) ⊕ Fin (n + 1)))
       (Set.range (Sum.map (i.succAbove) (i.succAbove))) := by
     rw [range_succAbove, Set.disjoint_left]
@@ -841,12 +723,12 @@ private theorem row_zero_of_commute_lam [CharP F 2] {n : ℕ} {i : Fin (n + 1)}
         exact pairMat_apply_of_ne hra hrb (g : Matrix (Fin 2) (Fin 2) F) x
       rw [hΓr, ← Matrix.mul_apply_eq_vecMul, Matrix.one_mul]
     rw [h1, hcommM, h3]
-  refine eq_zero_pair_of_fixed_left htr ?_ ?_
+  refine SpJoin.eq_zero_pair_of_fixed_left htr ?_ ?_
   · have h := congrFun hrow (Sum.inl i)
-    rw [mat_lam, vecMul_pairMat_apply_inl hzero_plane] at h
+    rw [mat_lam, SpJoin.vecMul_pairMat_apply_inl hzero_plane] at h
     exact h
   · have h := congrFun hrow (Sum.inr i)
-    rw [mat_lam, vecMul_pairMat_apply_inr hzero_plane] at h
+    rw [mat_lam, SpJoin.vecMul_pairMat_apply_inr hzero_plane] at h
     exact h
 
 private theorem col_zero_of_commute_lam [CharP F 2] {n : ℕ} {i : Fin (n + 1)}
@@ -861,7 +743,7 @@ private theorem col_zero_of_commute_lam [CharP F 2] {n : ℕ} {i : Fin (n + 1)}
   have hL : (mat (n + 1) F u * mat (n + 1) F (lam i g)) (Sum.inl i) c =
       mat (n + 1) F u (Sum.inl i) c := by
     rw [Matrix.mul_apply_eq_vecMul, mat_lam,
-      vecMul_pairMat_apply_of_notMem (g : Matrix (Fin 2) (Fin 2) F) hca hcb]
+      SpJoin.vecMul_pairMat_apply_of_notMem (g : Matrix (Fin 2) (Fin 2) F) hca hcb]
   have hR : (mat (n + 1) F (lam i g) * mat (n + 1) F u) (Sum.inl i) c =
       (g : Matrix (Fin 2) (Fin 2) F) 0 0 * mat (n + 1) F u (Sum.inl i) c +
         (g : Matrix (Fin 2) (Fin 2) F) 0 1 * mat (n + 1) F u (Sum.inr i) c := by
@@ -873,7 +755,7 @@ private theorem col_zero_of_commute_lam [CharP F 2] {n : ℕ} {i : Fin (n + 1)}
   have hL' : (mat (n + 1) F u * mat (n + 1) F (lam i g)) (Sum.inr i) c =
       mat (n + 1) F u (Sum.inr i) c := by
     rw [Matrix.mul_apply_eq_vecMul, mat_lam,
-      vecMul_pairMat_apply_of_notMem (g : Matrix (Fin 2) (Fin 2) F) hca hcb]
+      SpJoin.vecMul_pairMat_apply_of_notMem (g : Matrix (Fin 2) (Fin 2) F) hca hcb]
   have hR' : (mat (n + 1) F (lam i g) * mat (n + 1) F u) (Sum.inr i) c =
       (g : Matrix (Fin 2) (Fin 2) F) 1 0 * mat (n + 1) F u (Sum.inl i) c +
         (g : Matrix (Fin 2) (Fin 2) F) 1 1 * mat (n + 1) F u (Sum.inr i) c := by
@@ -882,7 +764,7 @@ private theorem col_zero_of_commute_lam [CharP F 2] {n : ℕ} {i : Fin (n + 1)}
       rw [pairMat_apply_snd_of_ne hzero_plane hx.1 hx.2, zero_mul])]
     obtain ⟨_, _, h3, h4⟩ := pairMat_apply_pair hzero_plane (g : Matrix (Fin 2) (Fin 2) F)
     rw [h3, h4]
-  refine eq_zero_pair_of_fixed_right htr ?_ ?_
+  refine SpJoin.eq_zero_pair_of_fixed_right htr ?_ ?_
   · have h := congrFun (congrFun hcommM (Sum.inl i)) c
     rw [hL, hR] at h
     exact h
@@ -895,7 +777,7 @@ private theorem commute_lam_of_eq_mul_spEmbed {n : ℕ} {i : Fin (n + 1)}
     (hu : u * lam i g = lam i g * u)
     (hus : u = lam i h * spEmbed (K := F) i.succAbove
       (Fin.succAbove_right_injective (p := i)) s) : h * g = g * h := by
-  apply lam_injective i
+  apply LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective i
   rw [map_mul, map_mul]
   exact mul_right_cancel (by
     calc lam i h * lam i g * spEmbed (K := F) i.succAbove
@@ -950,25 +832,6 @@ theorem exists_lam_mul_spEmbed_succAbove_of_commute [CharP F 2] {n : ℕ}
           (hplane' j) (hplane3 j)).2⟩)
   exact ⟨h, s, hus, commute_lam_of_eq_mul_spEmbed hu hus⟩
 
-private theorem commutator_mul_mul_of_commute {G : Type*} [Group G] {z₁ z₂ l₁ l₂ : G}
-    (h₁₁ : Commute z₁ l₁) (h₁₂ : Commute z₁ l₂) (h₂₁ : Commute z₂ l₁) (h₂₂ : Commute z₂ l₂)
-    (hz : Commute z₁ z₂) : ⁅z₁ * l₁, z₂ * l₂⁆ = ⁅l₁, l₂⁆ := by
-  have e₁ : z₁ * l₁ = l₁ * z₁ := h₁₁.eq
-  have e₂ : z₂ * l₂ = l₂ * z₂ := h₂₂.eq
-  rw [commutatorElement_def, commutatorElement_def, _root_.mul_inv_rev, _root_.mul_inv_rev]
-  have c1 : Commute z₁ (l₁ * (z₂ * l₂) * l₁⁻¹) :=
-    (h₁₁.mul_right (hz.mul_right h₁₂)).mul_right h₁₁.inv_right
-  have c2 : Commute z₂ (l₁ * l₂ * l₁⁻¹ * l₂⁻¹) :=
-    ((h₂₁.mul_right h₂₂).mul_right h₂₁.inv_right).mul_right h₂₂.inv_right
-  calc z₁ * l₁ * (z₂ * l₂) * (l₁⁻¹ * z₁⁻¹) * (l₂⁻¹ * z₂⁻¹)
-      = (z₁ * (l₁ * (z₂ * l₂) * l₁⁻¹) * z₁⁻¹) * l₂⁻¹ * z₂⁻¹ := by group
-    _ = l₁ * (z₂ * l₂) * l₁⁻¹ * l₂⁻¹ * z₂⁻¹ := by rw [c1.eq, mul_inv_cancel_right]
-    _ = z₂ * (l₁ * l₂ * l₁⁻¹ * l₂⁻¹) * z₂⁻¹ := by
-        rw [show l₁ * (z₂ * l₂) = z₂ * (l₁ * l₂) by
-          rw [← mul_assoc, ← h₂₁.eq, mul_assoc]]
-        group
-    _ = l₁ * l₂ * l₁⁻¹ * l₂⁻¹ := by rw [c2.eq, mul_inv_cancel_right]
-
 private theorem commutator_le_spEmbed_succAbove_of_commute [CharP F 2] {n : ℕ}
     {i : Fin (n + 1)} {g : SpecialLinearGroup (Fin 2) F}
     (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) {J : Subgroup (StatedSp (n + 1) F)}
@@ -989,7 +852,7 @@ private theorem commutator_le_spEmbed_succAbove_of_commute [CharP F 2] {n : ℕ}
         (Fin.succAbove_right_injective (p := i)) s₂⁆ =
       ⁅spEmbed (K := F) i.succAbove (Fin.succAbove_right_injective (p := i)) s₁,
         spEmbed (K := F) i.succAbove (Fin.succAbove_right_injective (p := i)) s₂⁆ :=
-    commutator_mul_mul_of_commute (lam_commute_spEmbed_succAbove i h₁ s₁)
+    CFSG.commutatorElement_mul_mul_of_commute (lam_commute_spEmbed_succAbove i h₁ s₁)
       (lam_commute_spEmbed_succAbove i h₁ s₂) (lam_commute_spEmbed_succAbove i h₂ s₁)
       (lam_commute_spEmbed_succAbove i h₂ s₂) hz
   rw [hC]
@@ -1170,18 +1033,6 @@ private theorem ggSecFiveBPermZeta_gen [Finite G] {p n r k : ℕ} [Fact p.Prime]
     _ = eta b (ι (σ l)) * (eta b (ι (σ l)))⁻¹ := by rw [hwcoord, hv]
     _ = 1 := mul_inv_cancel _
 
-private theorem normalizer_commutator_of_normalizer {A : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (A : Set G)) :
-    c ∈ Subgroup.normalizer (⁅A, A⁆ : Subgroup G) := by
-  have hmap : (⁅A, A⁆ : Subgroup G).map (MulAut.conj c).toMonoidHom = ⁅A, A⁆ := by
-    rw [Subgroup.map_commutator,
-      CFSG.LocalAnalysis.ComponentInitial.map_conj_eq_of_mem_normalizer hc]
-  rw [Subgroup.mem_normalizer_iff'']
-  intro h
-  have hh := Subgroup.mem_map_equiv (f := MulAut.conj c) (K := (⁅A,A⁆ : Subgroup G)) (x := h)
-  rw [hmap] at hh
-  simpa [MulAut.conj_symm_apply] using hh
-
 private theorem ggSecFiveBPermZeta_y_mem_H [Finite G] {p n r k : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F] [CharP F 2] (_hF : 4 ≤ Nat.card F ∨ 3 ≤ k + 1)
     {Bs K : Subgroup G} {y : G} {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))}
@@ -1295,13 +1146,13 @@ private theorem ggSecFiveBPermZeta_centralizer_le_normalizer_commutator [Finite 
     (le_inf hCnormK Subgroup.le_normalizer).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   intro c hc
-  exact normalizer_commutator_of_normalizer (hCnormM hc)
+  exact elemMod_normalizer_comm (hCnormM hc)
 
 private theorem center_range_sp_eq_bot {n : ℕ} {F : Type} [Field F] [CharP F 2]
     {H : Type} [Group H] (φ : StatedSp n F →* H) (hinj : Function.Injective φ) :
     Subgroup.center φ.range = ⊥ := by
   have hZsp : Subgroup.center (StatedSp n F) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n
   have he := Subgroup.map_center_eq (MonoidHom.ofInjective hinj)
   rw [hZsp, Subgroup.map_bot] at he
   exact he.symm
@@ -1421,7 +1272,7 @@ private theorem ggSecFiveBPermZeta_W_ne_bot [Finite G] {p n r k : ℕ} [Fact p.P
       apply hκ.2.1
       simpa [hw0lam] using h1
     exact hgne (by
-      apply lam_injective m₀
+      apply LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective m₀
       simpa using hlam1)
   have : w0 ∈ (⊥ : Subgroup G) := hbot ▸ hw0W
   exact hw0ne (Subgroup.mem_bot.mp this)

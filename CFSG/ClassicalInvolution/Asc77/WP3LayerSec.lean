@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE184SecB
 public import CFSG.ClassicalInvolution.Asc77.AscL62Lem33
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerPair
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,9 +18,6 @@ section Bridge
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {c : G} {K : Subgroup G}
-
-omit [Finite G] in
-theorem oddCoreOf_eq_oddCoreIn (X : Subgroup G) : oddCoreOf X = oddCoreIn X := rfl
 
 theorem commutator_zpowers_le_iff :
     ⁅Subgroup.zpowers c, K⁆ ≤ oddCoreOf K ↔ c ∈ trivialOnQuot K := by
@@ -41,14 +40,14 @@ theorem mem_fixedSylows_zpowers_iff {T : Subgroup G} :
     T ∈ AscE184Sect.fixedSylows (Subgroup.zpowers c) K ↔
       IsSylow2In T K ∧ T ≤ Subgroup.centralizer ({c} : Set G) := by
   show (IsSylow2In T K ∧ T ≤ Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G)) ↔ _
-  rw [centralizer_zpowers_eq_singleton']
+  rw [centralizer_zpowers']
 
 theorem secMember_zpowers_eq_exactCore (hΩ : HypOmegaMod p f Ω)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (hK : K ∈ Ω) (hcK : c ∈ trivialOnQuot K) :
     AscE184Sect.secMember (Subgroup.zpowers c) K = exactCore c K := by
   have hAK : ⁅Subgroup.zpowers c, K⁆ ≤ oddCoreOf K := commutator_zpowers_le_iff.mpr hcK
   have hcent : Subgroup.centralizer ((Subgroup.zpowers c : Subgroup G) : Set G) =
-      Subgroup.centralizer ({c} : Set G) := centralizer_zpowers_eq_singleton' c
+      Subgroup.centralizer ({c} : Set G) := centralizer_zpowers' c
   set S := AscE184Sect.secMember (Subgroup.zpowers c) K with hS
   set M : Subgroup G := K ⊓ Subgroup.centralizer ({c} : Set G) with hM
   have hSM : S ≤ M := by
@@ -128,7 +127,7 @@ theorem mem_trivialOnQuot_iff_exists_sylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h�
   · intro h
     obtain ⟨R, hR, hRc⟩ :=
       AscE184Sect.exists_isSylow2In_centralizer hc2 (commutator_zpowers_le_iff.mpr h)
-    exact ⟨R, hR, by rwa [centralizer_zpowers_eq_singleton'] at hRc⟩
+    exact ⟨R, hR, by rwa [centralizer_zpowers'] at hRc⟩
   · rintro ⟨R, hR, hRc⟩
     have hR8 : 8 ≤ Nat.card R := hΩ.eight_le_of_mem_RSet hp (mem_RSet_of_isSylow2In hK hR)
     have hRcomm : ∀ r ∈ R, r * c = c * r := fun r hr =>
@@ -146,7 +145,7 @@ theorem mem_trivialOnQuot_iff_exists_sylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (h�
       hΩ.eq_of_le_of_le (hΩ.conjInvariant c K hK) hK hR.2.1 (by omega) hRK hR.1
     have hcN : c ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_iff_conjSub_eq.mpr hKc
     have h3 := lemma_3_3_member_element hp hq hΩ hK hR
-      (AscE184Sect.exists_orderOf_eq_pow_two hc2 (Subgroup.mem_zpowers c)) hcN hRcomm
+      (orderOf_eq_two_pow_of_isPGroup hc2 (Subgroup.mem_zpowers c)) hcN hRcomm
     exact ⟨hcN, fun x hx => h3 x hx⟩
 
 theorem mem_tqMembers_iff_exists_sylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)

@@ -91,11 +91,6 @@ theorem centralizer_proj_eq_map [CharP K 2] {A : SpecialLinearGroup (Fin n) K} (
     refine Subgroup.mem_centralizer_singleton_iff.2 ?_
     rw [commute_iff_eq, ← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.1 hB).eq]
 
-theorem transvection_mul_self [CharP K 2] {i j : Fin n} (hij : i ≠ j) (c : K) :
-    SpecialLinearGroup.transvection hij c * SpecialLinearGroup.transvection hij c = 1 := by
-  rw [← Matrix.SpecialLinearGroup.transvection_add, CharTwo.add_self_eq_zero,
-    Matrix.SpecialLinearGroup.transvection_coeff_zero]
-
 variable (K) in
 @[expose] def elt : LinearFlag.projectiveSL n K :=
   LinearFlag.proj n K (P.mat K)
@@ -429,7 +424,7 @@ theorem blockSL_free_eq_perfectCore [CharP K 2] [Group.IsPerfect (SpecialLinearG
         rw [radicalP, ← Subgroup.map_commutator]
         exact Subgroup.mem_map_of_mem _ (P.transvection_u_w_mem_commutator hJ a b 1)
       have := (Subgroup.mem_centralizer_iff.1 hx2) _ ht
-      exact commute_of_proj_commute (transvection_mul_self _ _) this.symm
+      exact commute_of_proj_commute (StandardType.HypSixTypeA.transvection_mul_self _ _) this.symm
     intro x hx x' hx'
     obtain ⟨m, hm, rfl, hmY⟩ := key x hx
     obtain ⟨m', hm', rfl, -⟩ := key x' hx'

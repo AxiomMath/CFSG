@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -9,47 +10,6 @@ namespace CFSG.EvenSporadicStandard.M24Std.KForm.Mod
 
 open Subgroup Equiv Equiv.Perm
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-private theorem cycleType_eq_replicate_two' {n : ℕ} (π : Perm (Fin n)) (h : π * π = 1)
-    (h1 : π ≠ 1) :
-    ∃ a : ℕ, 1 ≤ a ∧ 2 * a ≤ n ∧ π.cycleType = Multiset.replicate a 2 := by
-  have ho : orderOf π = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact h) h1
-  have hmem : ∀ b ∈ π.cycleType, b = 2 := fun b hb =>
-    Nat.le_antisymm (Nat.le_of_dvd (by norm_num) (ho ▸ Equiv.Perm.dvd_of_mem_cycleType hb))
-      (Equiv.Perm.two_le_of_mem_cycleType hb)
-  have hrep := Multiset.eq_replicate_of_mem hmem
-  have hs := Equiv.Perm.sum_cycleType_le π
-  generalize Multiset.card π.cycleType = a at hrep
-  rw [hrep, Multiset.sum_replicate, Fintype.card_fin] at hs
-  refine ⟨a, ?_, by simpa [mul_comm] using hs, hrep⟩
-  rw [Nat.one_le_iff_ne_zero]
-  rintro rfl
-  exact h1 (Equiv.Perm.cycleType_eq_zero.1 hrep)
-
-private theorem nat_card_centralizer_perm_two' {n a : ℕ} (π : Perm (Fin n)) (ha : 1 ≤ a)
-    (hc : π.cycleType = Multiset.replicate a 2) :
-    Nat.card (centralizer ({π} : Set (Perm (Fin n)))) =
-      (n - 2 * a).factorial * 2 ^ a * a.factorial := by
-  rw [Equiv.Perm.nat_card_centralizer, hc, Fintype.card_fin, Multiset.sum_replicate,
-    Multiset.prod_replicate, Multiset.toFinset_replicate]
-  have ha0 : a ≠ 0 := by omega
-  simp [ha0, mul_comm]
-
-private theorem exists_odd_mem_centralizer_perm' {n : ℕ} (π : Perm (Fin n)) (h : π * π = 1)
-    (h1 : π ≠ 1) :
-    ∃ t ∈ centralizer ({π} : Set (Perm (Fin n))), sign t = -1 := by
-  obtain ⟨x, hx⟩ : ∃ x, π x ≠ x := by
-    by_contra hcon
-    push Not at hcon
-    exact h1 (Equiv.ext hcon)
-  refine ⟨swap x (π x), ?_, Equiv.Perm.sign_swap hx.symm⟩
-  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_swap_eq_swap_mul]
-  have hpp : π (π x) = x := by
-    have := congrArg (fun f : Perm (Fin n) => f x) h
-    simpa using this
-  rw [hpp, swap_comm]
 
 theorem exists_perm_fixedSubgroup_alt {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 7 ≤ n)
     (θ : S ≃* alternatingGroup (Fin n)) {σ : MulAut S} (hσ : orderOf σ = 2) :
@@ -126,7 +86,7 @@ theorem exists_perm_fixedSubgroup_alt {S : Type} [Group S] [Finite S] {n : ℕ} 
     intro u _
     rcases Int.units_eq_one_or u with rfl | rfl
     · exact one_mem _
-    · obtain ⟨t, ht, hs⟩ := exists_odd_mem_centralizer_perm' π hsq hne
+    · obtain ⟨t, ht, hs⟩ := exists_odd_mem_centralizer_perm π hsq hne
       exact ⟨⟨t, ht⟩, hs⟩
   have hunits : Nat.card ℤˣ = 2 := by
     rw [Nat.card_eq_fintype_card]

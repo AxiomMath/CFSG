@@ -13,17 +13,13 @@ namespace CFSG.OddStandard.L2Ree
 
 open Subgroup CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
-private lemma ordA_one_eq (q : ℕ) :
-    CFSG.Open.ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  norm_num [CFSG.Open.ordA, Finset.Icc_self]
-
 theorem nonempty_mulEquiv_alternatingGroup_five_of_lieModel_card_sixty
     {X : Type} [Group X]
     {p f : ℕ} (hp : p.Prime) (hm : LieModel X .PSL 2 p f) (hc : Nat.card X = 60) :
     Nonempty (X ≃* alternatingGroup (Fin 5)) := by
   have hcard := CFSG.GH74.card_of_lieModel_PSL (by norm_num) hm
   have hq : Open.ordA 1 (p ^ f) = 60 := hcard.symm.trans hc
-  rw [ordA_one_eq] at hq
+  rw [ComponentClassification.GSThmB.Cov.ordA_one_formula] at hq
   have ha := hm.admissible
   have hf1 : 1 ≤ f := ha.2.1
   have hqne2 : p ^ f ≠ 2 := fun h => ha.2.2.2.1 (by rw [h])

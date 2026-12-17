@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -20,15 +22,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 section GroupTheory
 
-private theorem exists_eq_mul_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {C T : Subgroup G}
-    (hTC : T ≤ Subgroup.normalizer (C : Set G)) {x : G} (hx : x ∈ C ⊔ T) :
-    ∃ d ∈ C, ∃ t ∈ T, x = d * t := by
-  have h : ((C ⊔ T : Subgroup G) : Set G) = (C : Set G) * (T : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left C T hTC
-  rw [← SetLike.mem_coe, h] at hx
-  obtain ⟨d, hd, t, ht, rfl⟩ := hx
-  exact ⟨d, hd, t, ht, rfl⟩
-
 private theorem map_supported_eq_of_mem_diagonalGroup {τ : Tag} {K : Type} [Field K] {t : ModGL τ K}
     (ht : t ∈ (diagonalGroup : Subgroup (ModGL τ K))) (S : Set (Label τ)) :
     (Finsupp.supported K K S).map (t : Module.End K (RootModule τ K)) =
@@ -39,7 +32,7 @@ private theorem map_supported_eq_of_mem_diagonalGroup {τ : Tag} {K : Type} [Fie
     intro u hu
     refine map_supported_le_of_entries _ fun a b hb hab => ?_
     obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hu b
-    rw [hc, Finsupp.smul_apply, smul_eq_mul] at hab
+    rw [hc, smul_apply, smul_eq_mul] at hab
     obtain ⟨rfl, -⟩ := Finsupp.single_apply_ne_zero.1 (right_ne_zero_of_mul hab)
     exact hb
   refine le_antisymm (key t ht) ?_
@@ -71,7 +64,7 @@ theorem exists_conj_mem_parabolic_sup_of_normalizes {k : Type} [Field k] (D : Ro
   have hFg : ∀ c : ℝ, (D.filtration l c).map (g : Module.End k (RootModule D.tag k)) = F c :=
     hF1 g hg l hl1 hgl
   refine ⟨g, hg, l, hl, hJ, fun a ha => ?_⟩
-  obtain ⟨d, hd, t, ht, rfl⟩ := exists_eq_mul_of_mem_sup_of_le_normalizer hTN (hAC ha)
+  obtain ⟨d, hd, t, ht, rfl⟩ := exists_mul_of_sup hTN (hAC ha)
   have htD := hTD ht
   set s : RootModule D.tag k ≃ₗ[k] RootModule D.tag k :=
     LinearMap.GeneralLinearGroup.generalLinearEquiv k (RootModule D.tag k) t with hs
@@ -149,7 +142,7 @@ variable {τ : Tag} {k : Type} [Field k]
 private theorem rootDiagUnit_mem_normalizer_rootSpan (b : Fin τ.rank → kˣ)
     {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) :
     rootDiagUnit τ b ∈ Subgroup.normalizer (rootSpan τ k S : Set (ModGL τ k)) :=
-  mem_normalizer_of_map_eq (map_rootSpan_of_forall fun α hα =>
+  mem_normalizer_of_map_conj_eq' (map_rootSpan_of_forall fun α hα =>
     map_conj_rootDiagUnit_rootSubgroup b (hS α hα))
 
 theorem rootDiagUnit_mem_normalizer_parabolicRadical (b : Fin τ.rank → kˣ)

@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -124,15 +125,6 @@ theorem eq_of_vecMulVec_eq_left {x α β : Fin n → K} (hx : x ≠ 0)
   have := congrFun (congrFun h i) j
   simp only [vecMulVec_apply] at this
   exact mul_left_cancel₀ hi this
-
-theorem vecMulVec_ne_zero {v φ : Fin n → K} (hv : v ≠ 0) (hφ : φ ≠ 0) :
-    vecMulVec v φ ≠ 0 := by
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp hv
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hφ
-  intro h
-  have := congrFun (congrFun h i) j
-  simp only [vecMulVec_apply] at this
-  exact mul_ne_zero hi hj this
 
 theorem e0_core (hn : 3 ≤ n) (σ : K ≃+* K) (A A' : Matrix (Fin n) (Fin n) K)
     (hA' : A' * A = 1) (W : Submodule K (Fin n → K)) (hW0 : W ≠ ⊥) (hW1 : W ≠ ⊤)

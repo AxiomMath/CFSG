@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45ExcL2Sq
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

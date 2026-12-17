@@ -37,9 +37,9 @@ theorem conjugate_KA_eq {x : P45}
   have hnot : ¬ ∃ A B : SL23, rhoF A * Certificates.OmegaPk.cj gz (rhoF B) = x :=
     fun h => hE (mem_E_iff.2 h)
   have h1 : ∀ A : SL23, ∃ B : SL23, Certificates.OmegaPk.cj gz (rhoF B) = x⁻¹ * rhoF A * x :=
-    (facts.e.2.1 x hx hnot).1
+    (Certificates.certificate442010.e.2.1 x hx hnot).1
   refine Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) ?_
-  · rw [mem_conjugate_iff'] at hy
+  · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     obtain ⟨A, hA⟩ := mem_KA.1 hy
     obtain ⟨B, hB⟩ := h1 A
     refine mem_KB.2 ⟨B, ?_⟩

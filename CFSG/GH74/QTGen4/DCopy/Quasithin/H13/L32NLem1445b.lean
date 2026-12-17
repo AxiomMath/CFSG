@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1445b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444k
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -42,8 +43,8 @@ theorem le_normalizer_cent_F4 :
 theorem cent_le_T_F4 : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ T := by
   obtain ⟨_, S'⟩ := S.set14
   exact (le_pCoreOf_of_le_normalizer 2 inf_le_left S.le_normalizer_cent_F4 S.isPGroup_cent_F4).trans
-    (pCoreOf_two_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo S'.hH.sylow le_sup_right))
+    (F53Push.pCoreOf_le_of_sylow
+      (isSylowTwoOf_of_isSylowTwo S'.hH.sylow le_sup_right))
 
 theorem mem_V_of_mem_cent_F4 {c : G} (hc : c ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G))
     (hcL : c ∈ L) : c ∈ V :=
@@ -94,7 +95,7 @@ theorem comm_cent_F4 (hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥) {c c'
     calc l * k * l⁻¹ = (l * c * l⁻¹) * (l * c' * l⁻¹) * (l * c * l⁻¹)⁻¹ * (l * c' * l⁻¹)⁻¹ := by
           rw [hk]; group
       _ = (v * c) * (v' * c') * (v * c)⁻¹ * (v' * c')⁻¹ := by rw [hlc, hlc']
-      _ = k := comm_mul_of_comm (hcomm v hv c hc) (hcomm v hv c' hc') (hcomm v' hv' c hc)
+      _ = k := commutator_mul_mul_of_commute (hcomm v hv c hc) (hcomm v hv c' hc') (hcomm v' hv' c hc)
           (hcomm v' hv' c' hc') (S.comm_V hv hv')
   calc c * c' = k * (c' * c) := by rw [hk]; group
     _ = c' * c := by rw [hk1, one_mul]

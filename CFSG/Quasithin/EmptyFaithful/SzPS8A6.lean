@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.SzPS8Excl2Defs
 public import CFSG.Quasithin.EmptyFaithful.SzPS8OvgMap
 public import CFSG.Quasithin.EmptyFaithful.SzPS8A8Data
 public import CFSG.Quasithin.Background.P4InspSpEmbed
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -220,11 +223,6 @@ theorem card_perm_six : Nat.card Perm6 = 720 := by
   rw [Nat.card_perm, Nat.card_fin]
   rfl
 
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, card_perm_six] at h
-  omega
-
 theorem isSylowTwoOf_T6_top : IsSylowTwoOf T6 ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 4) (by rw [card_T6]; norm_num), ?_⟩
   have h1 := Subgroup.card_mul_index T6
@@ -238,7 +236,7 @@ theorem isSylowTwoOf_T6_inf :
     IsSylowTwoOf (T6 ⊓ alternatingGroup (Fin 6)) (alternatingGroup (Fin 6)) := by
   refine ⟨inf_le_right, IsPGroup.of_card (n := 3) (by rw [card_T6_inf]; norm_num), ?_⟩
   have h1 := Subgroup.relIndex_mul_card (T6 ⊓ alternatingGroup (Fin 6)) (alternatingGroup (Fin 6))
-  rw [inf_eq_left.2 inf_le_right, card_T6_inf, card_alt_six] at h1
+  rw [inf_eq_left.2 inf_le_right, card_T6_inf, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   show ¬ 2 ∣ (T6 ⊓ alternatingGroup (Fin 6)).relIndex (alternatingGroup (Fin 6))
   omega
 
@@ -403,7 +401,7 @@ theorem false_of_model6 [Finite U] (M : A6Model f) (ρ : Perm6 →* GLV U)
     · exact isSylowTwoOf_T6_inf
     · rw [inf_top_eq]
       exact isSylowTwoOf_T6_top
-  have hT' : IsSylowTwoOf ((T6 ⊓ K).map ρ) (K.map ρ) := isSylowTwoOf_map_of_injective hinj hT6K
+  have hT' : IsSylowTwoOf ((T6 ⊓ K).map ρ) (K.map ρ) := GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective hinj hT6K
   obtain ⟨γ, hγ, hγT⟩ := exists_conj_eq_of_isSylowTwoOf hS' hT'
   obtain ⟨g, hgK, rfl⟩ := hγ
   have hnorm : ∀ n ∈ (alternatingGroup (Fin 6)).map ρ,
@@ -551,7 +549,7 @@ theorem excl2NoNormalA6 (h11 : StageLemma14111) (h113 : StageLemma14113) (h35 : 
   obtain ⟨N, -, ⟨e⟩⟩ := hN
   obtain ⟨v, S⟩ := exists_ovgSymp h11 h113 h35 hyp hnot hU D
   have hcard : Nat.card ↥N = 360 := by
-    rw [Nat.card_congr e.toEquiv, card_alt_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact false_of_a6 S hdim N hcard
 
 end SzPS8

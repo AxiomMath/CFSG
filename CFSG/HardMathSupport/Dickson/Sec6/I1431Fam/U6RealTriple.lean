@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinUnitUnitaryBloc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154UniBlock
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.PSUTwoAux.Frame
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154UniLine
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -248,13 +250,13 @@ theorem u6r_triple (hf : Odd f) (hf4 : 4 ≤ 2 ^ f) (B D : primeFormUnitary h (i
     exact ⟨c, hc3, u6r_eq_block B H hH' ⟨⟨X - C c, hb⟩, hg⟩ hi' (hT c hc3)⟩
   have hNne : ∀ d (hd : d ^ 3 = 1), ∃ g ∈ N d, g ≠ 1 := by
     intro d hd
-    have : Nontrivial ↥(N d) := nontrivial_of_isQuasisimple' (isQuasisimple_open (hq d hd))
+    have : Nontrivial ↥(N d) := ComponentClassification.Quasisimple.nontrivial (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (hq d hd))
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥(N d))
     exact ⟨x, x.2, fun h1 => hx (Subtype.ext h1)⟩
   have hdist : ∀ d e (hd : d ^ 3 = 1) (he : e ^ 3 = 1), (N d).map π = (N e).map π → d = e := by
     intro d e hd he hde
     by_contra hne
-    have hle : N d ≤ N e := u6r_le_of_map_le π u6r_ker_le_center (hperfN d hd) (le_of_eq hde)
+    have hle : N d ≤ N e := StandardType.TableCRes.tcPerfect_le_of_map_le π u6r_ker_le_center (hperfN d hd) (le_of_eq hde)
     obtain ⟨g, hg, hg1⟩ := hNne d hd
     have h1 : t6psub_actSU h 6 1 g ∈ N e := by
       simp only [map_one, MulAut.one_apply]
@@ -294,7 +296,7 @@ theorem u6r_triple (hf : Odd f) (hf4 : 4 ≤ 2 ^ f) (B D : primeFormUnitary h (i
             (N d).map (t6psub_actSU h 6 D).toMonoidHom := by
         rw [← Subgroup.map_commutator, hperfN d hd]
       have hle : (N d).map (t6psub_actSU h 6 D).toMonoidHom ≤ N c :=
-        u6r_le_of_map_le π u6r_ker_le_center hperf (by rw [← hmapD, hc])
+        StandardType.TableCRes.tcPerfect_le_of_map_le π u6r_ker_le_center hperf (by rw [← hmapD, hc])
       obtain ⟨g, hg, hg1⟩ := hNne d hd
       exact hg1 (u6r_supp hf B D hB3 hDB hd hc3 hne hg (hle ⟨g, hg, rfl⟩))
     rw [hc, hce]
@@ -305,7 +307,7 @@ theorem u6r_triple (hf : Odd f) (hf4 : 4 ≤ 2 ^ f) (B D : primeFormUnitary h (i
     constructor
     · intro hH'
       obtain ⟨c, hc3, rfl⟩ := hall H' hH'
-      rcases u6r_cube_root_cases hw3 hw1 hc3 with rfl | rfl | rfl
+      rcases eq_of_cube_eq_one hw3 hw1 hc3 with rfl | rfl | rfl
       · exact Or.inl rfl
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr (by rw [sq]))
@@ -327,9 +329,9 @@ theorem u6r_triple (hf : Odd f) (hf4 : 4 ≤ 2 ^ f) (B D : primeFormUnitary h (i
     have h2 : w * 1 = w * w := by rw [mul_one]; exact h1
     exact (mul_left_cancel₀ hw0 h2).symm
   · rintro H' (rfl | rfl | rfl)
-    · exact u6r_isTypeL2_barOf (isQuasisimple_open (u6r_block_quasisimple B H (ι 1 h1c))) (hT 1 h1c)
-    · exact u6r_isTypeL2_barOf (isQuasisimple_open (u6r_block_quasisimple B H (ι w hw3))) (hT w hw3)
-    · exact u6r_isTypeL2_barOf (isQuasisimple_open (u6r_block_quasisimple B H (ι (w * w) hwwc)))
+    · exact u6r_isTypeL2_barOf (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (u6r_block_quasisimple B H (ι 1 h1c))) (hT 1 h1c)
+    · exact u6r_isTypeL2_barOf (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (u6r_block_quasisimple B H (ι w hw3))) (hT w hw3)
+    · exact u6r_isTypeL2_barOf (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (u6r_block_quasisimple B H (ι (w * w) hwwc)))
         (hT (w * w) hwwc)
   · rw [hrot 1 h1c, mul_one]
   · exact hrot w hw3
@@ -394,9 +396,9 @@ theorem u6r_scalar_eq_one_of_normalizes_component
       N.map (t6psub_actSU h n D).toMonoidHom := by
     rw [← Subgroup.map_commutator, hNperf]
   have hleN : N.map (t6psub_actSU h n D).toMonoidHom ≤ N :=
-    u6r_le_of_map_le π u6r_ker_le_center hM hproj
+    StandardType.TableCRes.tcPerfect_le_of_map_le π u6r_ker_le_center hM hproj
   have : Nontrivial ↥N :=
-    nontrivial_of_isQuasisimple' (isQuasisimple_open hqN)
+    ComponentClassification.Quasisimple.nontrivial (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqN)
   obtain ⟨x, hx1⟩ := exists_ne (1 : ↥N)
   let g : ↥(gramSU h (idGram K n)) := x
   have hgN : g ∈ N := x.2
@@ -507,7 +509,7 @@ theorem u6r_a2_block_of_normalizes_component
     t6psuh_primaryData_toLin' h B.2 Nat.prime_three (by norm_num) hap
   obtain ⟨a, hJa⟩ :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryBlocks.exists_good_block_of_component
-      (h := h) (n := 6) (t6psuh_hq h) B rfl H JP hJP
+      (h := h) (n := 6) (UnitaryHigher.two_le_q h) B rfl H JP hJP
   obtain ⟨c, hc3, hac⟩ := u6r_primaryFactor_eq B hB3 a.1.2
   have hc0 : c ≠ 0 := by
     intro hc0
@@ -535,7 +537,7 @@ theorem u6r_a2_block_of_normalizes_component
       v ∈ W ↔ ((B : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *ᵥ v = c • v := by
     intro v
     rw [hW_eq, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
-      LinearMap.id_apply, sub_eq_zero, Matrix.toLin'_apply]
+      LinearMap.id_apply, sub_eq_zero, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hW_ne_top : W ≠ ⊤ := by
     intro hWtop
     have hMv : ∀ v : Fin 6 → K,
@@ -586,7 +588,7 @@ theorem u6r_a2_block_of_normalizes_component
     change Module.finrank K W = 3
     exact hfinW3
   have hq3 : 3 ≤ 2 ^ f := by
-    have h := (isGoodBlock_numeric (t6psuh_hq h) hself a.2).2 hmult3
+    have h := (isGoodBlock_numeric (UnitaryHigher.two_le_q h) hself a.2).2 hmult3
     rwa [hdeg, mul_one] at h
   have hJP_eq : JP = (t6psub_block B a).map
       (QuotientGroup.mk' (normOneScalars h (gramSU h (idGram K 6)) 6)) := by
@@ -968,8 +970,7 @@ theorem u6r_natural_embedding_of_a2_block
         Matrix (Fin 6) (Fin 6) K) =
         U * (P : Matrix (Fin 3) (Fin 3) K) * L + (1 - ε) := by
     intro P
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_apply', Matrix.toLin'_apply']
+    apply Matrix.mulVecLin_injective
     rw [show Matrix.mulVecLin (((Matrix.GeneralLinearGroup.toLin.symm (jGL P) :
             GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) =
           Matrix.GeneralLinearGroup.toLin (Matrix.GeneralLinearGroup.toLin.symm (jGL P)) from
@@ -1580,7 +1581,8 @@ theorem u6r_three_plus_three_of_normalizes_component
   have hBdec : (((B : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) =
       c • ε + d • (1 - ε) := by
     apply Matrix.toLin'.injective
-    rw [map_add, map_smul, map_smul, map_sub, Matrix.toLin'_one, hεLin, ← hxLin]
+    rw [map_add, map_smul, map_smul, map_sub, Matrix.toLin'_apply' (1 : Matrix (Fin 6) (Fin 6) K),
+      Matrix.mulVecLin_one, hεLin, ← hxLin]
     rw [hop, hπd, hεproj]
     rfl
   obtain ⟨T, V, hTU, hTV, hVV, hUV, hBconj, hεconj, hjconj⟩ :=

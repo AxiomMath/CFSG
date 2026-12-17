@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim79a34GriessSpException
 import CFSG.GroupTheory.CentralSplitTransfer
 import CFSG.GroupTheory.CentralExtensionPerfectPreimage
 import CFSG.GH74.GLS.C3.Prop121.A7Cover
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +19,7 @@ theorem card_ker_dvd_six_perm_six {Γ : Type} [Group Γ] [Finite Γ]
     (hcen : φ.ker ≤ Subgroup.center Γ) (hcom : φ.ker ≤ commutator Γ) :
     Nat.card φ.ker ∣ 6 := by
   have hperfA : Group.IsPerfect ↥(alternatingGroup (Fin 6)) :=
-    CFSG.Holt.H78.isPerfect_alternatingGroup (by norm_num)
+    alternating_isPerfect (by norm_num)
   have hL : ⁅(alternatingGroup (Fin 6) : Subgroup (Equiv.Perm (Fin 6))),
       alternatingGroup (Fin 6)⁆ = alternatingGroup (Fin 6) :=
     Subgroup.isPerfect_iff.mp hperfA
@@ -56,7 +58,7 @@ theorem card_ker_dvd_six_perm_six {Γ : Type} [Group Γ] [Finite Γ]
     have hx1 : φ (x : Γ) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
     exact Subgroup.mem_center_iff.mp (hcen hx1) (y : Γ)
   have hsurj := CFSG.RankThree.PerfectCover.hopfMultiplierToKer_surjective φ₀ hφ₀ hcen'
-  have hcard := CFSG.RankThree.PerfectCover.card_eq_card_mul_card_ker
+  have hcard := card_eq_mul_card_ker
     (CFSG.RankThree.PerfectCover.hopfMultiplierToKer φ₀ hφ₀ hcen') hsurj
   have h6 : Nat.card
       (CFSG.RankThree.PerfectCover.hopfMultiplier ↥(alternatingGroup (Fin 6))) = 6 :=

@@ -76,11 +76,6 @@ theorem t_sq : t ^ 2 = 1 := by
   rw [← A.orderOf_t]
   exact pow_orderOf_eq_one t
 
-theorem t_mem_C : t ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr rfl
-
-theorem commute_t_of_mem_C {g : X} (hg : g ∈ centralizer ({t} : Set X)) : g * t = t * g :=
-  mem_centralizer_singleton_iff.mp hg
-
 structure Gens (A : SDData t L) where
   x₀ : X
   y₀ : X
@@ -91,8 +86,8 @@ structure Gens (A : SDData t L) where
 
 include A in
 theorem nonempty_gens : Nonempty (Gens A) := by
-  obtain ⟨x₀, hx, hψx⟩ := exists_mem_R_ψX_eq (A := A) x8_mem_R8
-  obtain ⟨y₀, hy, hψy⟩ := exists_mem_R_ψX_eq (A := A) y8_mem_R8
+  obtain ⟨x₀, hx, hψx⟩ := exists_mem_R_ψX_eq (A := A) ComponentClassification.HSDihedral.H8.x8_memR
+  obtain ⟨y₀, hy, hψy⟩ := exists_mem_R_ψX_eq (A := A) ComponentClassification.HSDihedral.H8.y8_memR
   exact ⟨⟨x₀, y₀, hx, hy, hψx, hψy⟩⟩
 
 namespace Gens
@@ -103,13 +98,13 @@ abbrev z : X := S.x₀ ^ 2
 
 theorem z_mem : S.z ∈ A.R := pow_mem S.x₀_mem 2
 
-theorem ψ_z : ψX A S.z = z8 := by rw [ψX_pow S.x₀_mem.1, S.ψ_x₀, x8_sq]
+theorem ψ_z : ψX A S.z = z8 := by rw [ψX_pow S.x₀_mem.1, S.ψ_x₀, L2K.x8_sq]
 
 theorem z_ne_one : S.z ≠ 1 := by
   intro h
   have := S.ψ_z
   rw [h, ψX_one] at this
-  exact z8_ne_one this.symm
+  exact L2K.z8_ne_one this.symm
 
 end Gens
 
@@ -146,19 +141,19 @@ namespace Gens
 variable (S : Gens A)
 
 theorem x₀_pow_four : S.x₀ ^ 4 = 1 :=
-  eq_one_of_ψX (pow_mem S.x₀_mem 4) (by rw [ψX_pow S.x₀_mem.1, S.ψ_x₀, x8_pow_four])
+  eq_one_of_ψX (pow_mem S.x₀_mem 4) (by rw [ψX_pow S.x₀_mem.1, S.ψ_x₀, L2K.x8_pow_four])
 
 theorem orderOf_x₀ : orderOf S.x₀ = 4 :=
   orderOf_eq_prime_pow (p := 2) (n := 1) (by rw [pow_one]; exact S.z_ne_one)
     (by rw [show (2 : ℕ) ^ (1 + 1) = 4 by rfl]; exact S.x₀_pow_four)
 
 theorem y₀_sq : S.y₀ ^ 2 = 1 :=
-  eq_one_of_ψX (pow_mem S.y₀_mem 2) (by rw [ψX_pow S.y₀_mem.1, S.ψ_y₀, y8_sq])
+  eq_one_of_ψX (pow_mem S.y₀_mem 2) (by rw [ψX_pow S.y₀_mem.1, S.ψ_y₀, L2K.y8_sq])
 
 theorem y₀_x₀_y₀ : S.y₀ * S.x₀ * S.y₀⁻¹ = S.x₀⁻¹ := by
   have hm : S.y₀ * S.x₀ * S.y₀⁻¹ ∈ A.R := mul_mem (mul_mem S.y₀_mem S.x₀_mem) (inv_mem S.y₀_mem)
   refine eq_of_ψX_eq hm (inv_mem S.x₀_mem) ?_
-  rw [ψX_conj S.y₀_mem.1 S.x₀_mem.1, ψX_inv S.x₀_mem.1, S.ψ_x₀, S.ψ_y₀, y8_x8_y8]
+  rw [ψX_conj S.y₀_mem.1 S.x₀_mem.1, ψX_inv S.x₀_mem.1, S.ψ_x₀, S.ψ_y₀, L2K.y8_x8_y8]
 
 theorem z_comm_R {r : X} (hr : r ∈ A.R) : S.z * r = r * S.z := by
   have hm : S.z * r * S.z⁻¹ * r⁻¹ ∈ A.R :=
@@ -166,7 +161,7 @@ theorem z_comm_R {r : X} (hr : r ∈ A.R) : S.z * r = r * S.z := by
   have h1 : S.z * r * S.z⁻¹ * r⁻¹ = 1 := by
     refine eq_one_of_ψX hm ?_
     obtain ⟨u, c, -, hc⟩ := ψX_mem_R8 hr
-    rw [ψX_comm S.z_mem.1 hr.1, S.ψ_z, ← hc, ← z8_comm_aff8']
+    rw [ψX_comm S.z_mem.1 hr.1, S.ψ_z, ← hc, ← ComponentClassification.HSFLit.z8_comm_aff8]
     group
   calc S.z * r = S.z * r * S.z⁻¹ * r⁻¹ * (r * S.z) := by group
     _ = r * S.z := by rw [h1, one_mul]

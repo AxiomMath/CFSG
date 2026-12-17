@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Theta52
 public import CFSG.GH74.GLS.C3.Layer1.Th2P61A7
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -41,14 +46,14 @@ def QSub (π : Perm (Fin 7)) (hπ : π * π = 1) : Subgroup (Perm (Fin 7)) where
       exact h3
 
 theorem eq_of_support_eq {π : Perm (Fin 7)} {hπ : π * π = 1} {g h : Perm (Fin 7)}
-    (hg : g ∈ QSub π hπ) (hh : h ∈ QSub π hπ) (hs : g.support = h.support) : g = h := by
+    (hg : g ∈ QSub π hπ) (hh : h ∈ QSub π hπ) (hs : g.supportFinset = h.supportFinset) : g = h := by
   ext i
   by_cases hgi : g i = i
-  · have h1 : i ∉ g.support := by simpa using hgi
+  · have h1 : i ∉ g.supportFinset := by simpa using hgi
     rw [hs] at h1
     have h2 : h i = i := by simpa using h1
     rw [hgi, h2]
-  · have h1 : i ∈ g.support := by simpa using hgi
+  · have h1 : i ∈ g.supportFinset := by simpa using hgi
     rw [hs] at h1
     have hhi : h i ≠ i := by simpa using h1
     rw [(hg i).resolve_left hgi, (hh i).resolve_left hhi]
@@ -77,29 +82,29 @@ theorem not_isRootFour_of_le {π : Perm (Fin 7)} {hπ : π * π = 1} {R : Subgro
     rw [hbot, Subgroup.card_bot] at hcard
     omega
 
-theorem exists_points {y : Perm (Fin 7)} (hy2 : y * y = 1) (hS : y.support.card = 4) :
+theorem exists_points {y : Perm (Fin 7)} (hy2 : y * y = 1) (hS : y.supportFinset.card = 4) :
     ∃ a b c d : Fin 7, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       y = swap a b * swap c d := by
   classical
   have hinv : ∀ i, y (y i) = i := fun i => by
     simpa using congrArg (fun f : Perm (Fin 7) => f i) hy2
-  have hpos : 0 < y.support.card := by omega
+  have hpos : 0 < y.supportFinset.card := by omega
   obtain ⟨a, ha⟩ := Finset.card_pos.mp hpos
-  have hya : y a ≠ a := Equiv.Perm.mem_support.mp ha
+  have hya : y a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp ha
   obtain ⟨b, hb⟩ : ∃ b, b = y a := ⟨_, rfl⟩
   have hba : b ≠ a := by rw [hb]; exact hya
   have hyb : y b = a := by rw [hb]; exact hinv a
-  have hbs : b ∈ y.support := by
-    rw [Equiv.Perm.mem_support, hyb]
+  have hbs : b ∈ y.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hyb]
     exact fun h => hba h.symm
-  have hbe : b ∈ y.support.erase a := Finset.mem_erase.mpr ⟨hba, hbs⟩
-  have hcard2 : ((y.support.erase a).erase b).card = 2 := by
+  have hbe : b ∈ y.supportFinset.erase a := Finset.mem_erase.mpr ⟨hba, hbs⟩
+  have hcard2 : ((y.supportFinset.erase a).erase b).card = 2 := by
     rw [Finset.card_erase_of_mem hbe, Finset.card_erase_of_mem ha, hS]
-  obtain ⟨c, hc⟩ := Finset.card_pos.mp (by omega : 0 < ((y.support.erase a).erase b).card)
+  obtain ⟨c, hc⟩ := Finset.card_pos.mp (by omega : 0 < ((y.supportFinset.erase a).erase b).card)
   have hcb : c ≠ b := (Finset.mem_erase.mp hc).1
   have hca : c ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hc).2).1
-  have hcs : c ∈ y.support := (Finset.mem_erase.mp (Finset.mem_erase.mp hc).2).2
-  have hyc : y c ≠ c := Equiv.Perm.mem_support.mp hcs
+  have hcs : c ∈ y.supportFinset := (Finset.mem_erase.mp (Finset.mem_erase.mp hc).2).2
+  have hyc : y c ≠ c := Equiv.Perm.mem_supportFinset_iff.mp hcs
   obtain ⟨d, hd⟩ : ∃ d, d = y c := ⟨_, rfl⟩
   have hdc : d ≠ c := by rw [hd]; exact hyc
   have hyd : y d = c := by rw [hd]; exact hinv c
@@ -117,10 +122,10 @@ theorem exists_points {y : Perm (Fin 7)} (hy2 : y * y = 1) (hS : y.support.card 
   have hbc : b ≠ c := fun h => hcb h.symm
   have hbd : b ≠ d := fun h => hdb h.symm
   have hcd : c ≠ d := fun h => hdc h.symm
-  have hds : d ∈ y.support := by
-    rw [Equiv.Perm.mem_support, hyd]
+  have hds : d ∈ y.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff, hyd]
     exact fun h => hdc h.symm
-  have hsub : ({a, b, c, d} : Finset (Fin 7)) ⊆ y.support := by
+  have hsub : ({a, b, c, d} : Finset (Fin 7)) ⊆ y.supportFinset := by
     intro i hi
     simp only [Finset.mem_insert, Finset.mem_singleton] at hi
     rcases hi with rfl | rfl | rfl | rfl
@@ -132,11 +137,11 @@ theorem exists_points {y : Perm (Fin 7)} (hy2 : y * y = 1) (hS : y.support.card 
     rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
       Finset.card_insert_of_notMem (by simp [hbc, hbd]),
       Finset.card_insert_of_notMem (by simp [hcd]), Finset.card_singleton]
-  have heq : ({a, b, c, d} : Finset (Fin 7)) = y.support :=
+  have heq : ({a, b, c, d} : Finset (Fin 7)) = y.supportFinset :=
     Finset.eq_of_subset_of_card_le hsub (by rw [hS, hc4])
   have hout : ∀ i, i ≠ a → i ≠ b → i ≠ c → i ≠ d → y i = i := by
     intro i h1 h2 h3 h4
-    have : i ∉ y.support := by
+    have : i ∉ y.supportFinset := by
       rw [← heq]
       simp [h1, h2, h3, h4]
     simpa using this
@@ -157,23 +162,6 @@ theorem exists_points {y : Perm (Fin 7)} (hy2 : y * y = 1) (hS : y.support.card 
       Equiv.swap_apply_of_ne_of_ne hca hcb, hyd]
   rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne h3 h4,
     Equiv.swap_apply_of_ne_of_ne h1 h2, hout i h1 h2 h3 h4]
-
-theorem exists_two_outside (a b c d : Fin 7) :
-    ∃ e f : Fin 7, e ≠ f ∧ e ≠ a ∧ e ≠ b ∧ e ≠ c ∧ e ≠ d ∧ f ≠ a ∧ f ≠ b ∧ f ≠ c ∧ f ≠ d := by
-  classical
-  have h : 1 < (Finset.univ \ ({a, b, c, d} : Finset (Fin 7))).card := by
-    have h1 : ({a, b, c, d} : Finset (Fin 7)).card ≤ 4 := by
-      refine (Finset.card_insert_le _ _).trans ?_
-      refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-      refine Nat.succ_le_succ ((Finset.card_insert_le _ _).trans ?_)
-      simp
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _)]
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨e, he, f, hf, hef⟩ := Finset.one_lt_card.mp h
-  simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_insert, Finset.mem_singleton,
-    not_or] at he hf
-  exact ⟨e, f, hef, he.1, he.2.1, he.2.2.1, he.2.2.2, hf.1, hf.2.1, hf.2.2.1, hf.2.2.2⟩
 
 theorem swap_disjoint {a b c d : Fin 7} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
     (swap a b).Disjoint (swap c d) := by
@@ -275,7 +263,7 @@ theorem assemble {a b c d e f : Fin 7} (hab : a ≠ b) (hac : a ≠ c) (had : a 
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
       exact (hyt.zpow_zpow m n).eq
-    obtain ⟨h, hh, k, hk, hu⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hmem
+    obtain ⟨h, hh, k, hk, hu⟩ := exists_mul_of_mem_sup_of_comm hcomm hmem
     rcases eq_one_or_of_mem_zpowers hy2 hh with rfl | rfl <;>
       rcases eq_one_or_of_mem_zpowers s3 hk with rfl | rfl
     · have := congrArg (fun g : Perm (Fin 7) => g a) hu
@@ -346,12 +334,6 @@ theorem assemble {a b c d e f : Fin 7} (hab : a ≠ b) (hac : a ≠ c) (had : a 
       left
       simp [Equiv.swap_apply_def, hia, hib, hie, hif]
 
-theorem swap_ne_one' {e f : Fin 7} (hef : e ≠ f) : swap e f ≠ 1 := by
-  intro h
-  have := congrArg (fun g : Perm (Fin 7) => g e) h
-  simp only [swap_apply_left, Equiv.Perm.one_apply] at this
-  exact hef this.symm
-
 theorem ne_of_swap_fix {e f i : Fin 7} (hef : e ≠ f) (h : swap e f i = i) : i ≠ e ∧ i ≠ f := by
   constructor
   · rintro rfl
@@ -396,7 +378,7 @@ theorem lemma2911 {F F₀ F₁ : Subgroup (Equiv.Perm (Fin 7))} (hF₀ : GLS.Th2
         · exact Or.inr (hfix i ⟨f, hf, hi⟩)
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
       exact (hd.commute.zpow_right n).eq
-  obtain ⟨f₀, hf₀, f₁, hf₁, hxe⟩ := S3Theta52.exists_mul_of_mem_sup hcomm (hF ▸ hx)
+  obtain ⟨f₀, hf₀, f₁, hf₁, hxe⟩ := exists_mul_of_mem_sup_of_comm hcomm (hF ▸ hx)
   obtain ⟨y, hyF, hy1, hxy⟩ : ∃ y ∈ F₀, y ≠ 1 ∧ x ∈ Subgroup.zpowers y ⊔ F₁ := by
     by_cases h : f₀ = 1
     · refine ⟨y₀, hy₀F, hy₀1, ?_⟩
@@ -468,7 +450,7 @@ theorem lemma2911 {F F₀ F₁ : Subgroup (Equiv.Perm (Fin 7))} (hF₀ : GLS.Th2
           exact swap_ne_one' hef
         have hs := hSupp g hg0 hne
         have hS2 : S.card = 2 := by
-          rw [← hs, h, Equiv.Perm.support_swap hef, Finset.card_pair hef]
+          rw [← hs, h, Equiv.Perm.supportFinset_swap hef, Finset.card_pair hef]
         omega
   have hy2card : Nat.card ↥(Subgroup.zpowers y) = 2 := by
     rw [Nat.card_zpowers]
@@ -479,9 +461,9 @@ theorem lemma2911 {F F₀ F₁ : Subgroup (Equiv.Perm (Fin 7))} (hF₀ : GLS.Th2
   have hcommy : ∀ h ∈ Subgroup.zpowers y, ∀ k ∈ F₁, h * k = k * h := fun h hh k hk =>
     hcomm h (hyle hh) k hk
   have hcardF : Nat.card ↥F = 4 * Nat.card ↥F₁ := by
-    rw [hF, S3Theta52.card_sup_of_commute hcomm hF₀F₁, hcard0]
+    rw [hF, card_sup_eq_mul hcomm hF₀F₁, hcard0]
   have hcardF' : Nat.card ↥(Subgroup.zpowers y ⊔ F₁) = 2 * Nat.card ↥F₁ := by
-    rw [S3Theta52.card_sup_of_commute hcommy hzy, hy2card]
+    rw [card_sup_eq_mul hcommy hzy, hy2card]
   refine ⟨swap a b * swap e f, huA, hu2, hu1, Subgroup.zpowers y ⊔ F₁, ?_, ?_, hxy, le_sup_right,
     ?_, ?_, ?_⟩
   · rw [hF]

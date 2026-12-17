@@ -14,7 +14,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 omit [Finite G] in
-private lemma y7a_V_ab_cen {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
+public lemma y7a_V_ab_cen {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
     (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := by
   have hzd : Commute z d := y7a_d_cent h z (y7a_z_mem_A h)
   have hpair : ({z, d} : Set G).Pairwise Commute := by
@@ -31,21 +31,11 @@ private lemma y7a_V_ab_cen {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
   intro v hv w hw
   exact setLike_mul_comm hv hw
 
-private lemma y7a_isSylowIn_map_subtype_three_cen {V : Subgroup G} (P : Sylow 3 ↥V) :
-    IsSylowIn 3 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 theorem y7a_comm_C6_AV (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5) :
     ∀ m ∈ C6 c.e, ∀ x ∈ AV1 c.e, ⁅m, x⁆ ∈ V1 c.e := by
   have h := c.y7acfg hH
   obtain ⟨P₃, hP₃⟩ : ∃ P₃ : Subgroup G, IsSylowIn 3 (normIn L c.s.fr.A) P₃ :=
-    ⟨_, y7a_isSylowIn_map_subtype_three_cen (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
+    ⟨_, isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
   have hP₃_cent : P₃ ≤ centEl L c.s.fr.z := by
     rw [← hH.hLF.fact18.1.1]; exact hP₃.1
   have hP3X : P₃ ≤ y7aX c :=

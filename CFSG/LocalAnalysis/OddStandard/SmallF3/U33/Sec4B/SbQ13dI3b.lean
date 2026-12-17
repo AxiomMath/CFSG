@@ -245,7 +245,7 @@ theorem q13d_I_lamP1_not_tG (h : Q13Om t L S x₁ x₂ lam rho tau om)
   intro p hp hp2 g hg
   let z : G := (x₁ * x₂) ^ 2
   have hzdef : z = (x₁ * x₂) ^ 2 := rfl
-  obtain ⟨a, haA, hlam_a, haa⟩ := q13d_exists_a_sq_z h
+  obtain ⟨a, haA, hlam_a, haa⟩ := dI2a_exists h
   have haz : z = a * a := haa.symm
   have hjmem : lam * p ∈ lam • ((q13A t tau x₁ x₂ rho
       ⊔ closure ({tau, om} : Set G) : Subgroup G) : Set G) := by

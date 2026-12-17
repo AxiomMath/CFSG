@@ -40,16 +40,16 @@ theorem exists_swapper8 {T T₁ : Subgroup G} (h : TCtx T T₁)
         ∃ n ∈ Subgroup.normalizer (T : Set G), n * x * n⁻¹ = y) :
     ∃ g : G, conjSubgroup g T = T₁ ∧ conjSubgroup g T₁ = T := by
   obtain ⟨s, hs⟩ := h.conj
-  obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (K := normIn T₁ T)
+  obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (E := normIn T₁ T)
     (by rw [h.norm2]; norm_num)
   have hbT₁ : b ∈ T₁ := (mem_normIn.1 hb).1
   have hbN : b ∈ Subgroup.normalizer (T : Set G) := (mem_normIn.1 hb).2
-  have hb2 : b * b = 1 := elemAbelian_mul_self h.elemAbelian₁ hbT₁
+  have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian₁ hbT₁
   have hbT : b ∉ T := fun hbT => hb1 (by
     have : b ∈ T ⊓ T₁ := ⟨hbT, hbT₁⟩
     rw [h.inf_bot, Subgroup.mem_bot] at this
     exact this)
-  obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_one_lt_card (K := normIn T T₁)
+  obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_one_lt_card (E := normIn T T₁)
     (by rw [h.norm1]; norm_num)
   have haT : a ∈ T := (mem_normIn.1 ha).1
   have haN₁ : a ∈ Subgroup.normalizer (T₁ : Set G) := (mem_normIn.1 ha).2
@@ -63,7 +63,7 @@ theorem exists_swapper8 {T T₁ : Subgroup G} (h : TCtx T T₁)
     rw [hs] at haN₁
     exact mem_normalizer_conj.1 haN₁
   have hy2 : y * y = 1 :=
-    elemAbelian_mul_self (isElemAbelian_conjSubgroup h.wc.1 s⁻¹) hyc
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup h.wc.1 s⁻¹) hyc
   have hyT : y ∉ T := fun hyT => ha1 (by
     have hyT₁ : s * y * s⁻¹ ∈ T₁ := by
       rw [hs, mem_conjSubgroup]

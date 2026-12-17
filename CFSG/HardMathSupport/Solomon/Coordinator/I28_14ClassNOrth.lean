@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14ClassN
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -39,16 +42,6 @@ theorem i28_14_N_Q_add_smul (Q : QuadraticForm (ZMod 2) U) (x y : U) (c : ZMod 2
   revert d α β γ
   decide
 
-theorem i28_14_N_Q_add (Q : QuadraticForm (ZMod 2) U) (x y : U) :
-    Q (x + y) = Q x + Q y + QuadraticMap.polar Q x y := by
-  have := i28_14_N_Q_add_smul Q x y 1
-  rwa [one_smul, one_mul, one_mul] at this
-
-theorem i28_14_N_polar_self (Q : QuadraticForm (ZMod 2) U) (x : U) :
-    QuadraticMap.polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul]
-  exact zmod2_scalar_add_self _
-
 theorem i28_14_N_orth_tv_mem {Q : QuadraticForm (ZMod 2) U}
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {φ : Dual (ZMod 2) U} {a : U}
     (h : φ a = 0) (hφ : φ ≠ 0) (ha : a ≠ 0) (hmem : tv φ a h ∈ i28_14_N_OG Q) :
@@ -74,7 +67,7 @@ theorem i28_14_N_orth_tv_mem {Q : QuadraticForm (ZMod 2) U}
   have hy : ∀ y, QuadraticMap.polar Q a y = φ y * Q a := by
     intro y
     rw [QuadraticMap.polar_comm]
-    rcases zmod2_eq_zero_or_one (φ y) with h0 | h0
+    rcases zmod2_cases (φ y) with h0 | h0
     · rw [h0, zero_mul]
       have hs : φ (x₀ + y) = 1 := by rw [map_add, hx₀, h0, add_zero]
       have h2 := hP (x₀ + y)
@@ -91,7 +84,7 @@ theorem i28_14_N_orth_tv_mem {Q : QuadraticForm (ZMod 2) U}
       revert α β
       decide
   have hc : Q a = 1 := by
-    rcases zmod2_eq_zero_or_one (Q a) with h0 | h0
+    rcases zmod2_cases (Q a) with h0 | h0
     · exfalso
       refine ha (hQ.1 a fun y => ?_)
       rw [QuadraticMap.polarBilin_apply_apply, hy y, h0, mul_zero]
@@ -103,7 +96,7 @@ theorem i28_14_N_orth_reflection_mem (Q : QuadraticForm (ZMod 2) U) {a : U} (ha 
     ∃ h : QuadraticMap.polarBilin Q a a = 0, tv (QuadraticMap.polarBilin Q a) a h ∈ i28_14_N_OG Q := by
   have h : QuadraticMap.polarBilin Q a a = 0 := by
     rw [QuadraticMap.polarBilin_apply_apply]
-    exact i28_14_N_polar_self Q a
+    exact polar_self_zmod Q a
   refine ⟨h, i28_14_N_mem_OG.mpr fun x => ?_⟩
   rw [tv_apply, i28_14_N_Q_add_smul, QuadraticMap.polarBilin_apply_apply, ha,
     QuadraticMap.polar_comm Q a x]
@@ -127,11 +120,11 @@ theorem i28_14_N_orth_key {Q : QuadraticForm (ZMod 2) U}
   rw [he] at ht
   have hne : QuadraticMap.polarBilin Q v ≠ 0 := fun h => hv0 (hQ.1 v fun y => by rw [h]; rfl)
   obtain ⟨hB, hQ1⟩ := i28_14_N_orth_tv_mem hQ h' (i28_14_N_dual_comp_ne_zero g hne)
-    (i28_14_N_apply_ne_zero g hv0) ht
+    (gl_apply_ne_zero g hv0) ht
   refine ⟨hQ1, fun w => ?_⟩
   have := LinearMap.congr_fun hB ((g : U →ₗ[ZMod 2] U) w)
   simp only [QuadraticMap.polarBilin_apply_apply, LinearMap.comp_apply,
-    i28_14_N_inv_apply] at this
+    gl_inv_apply] at this
   exact this
 
 theorem i28_14_N_orth {Q : QuadraticForm (ZMod 2) U}
@@ -180,9 +173,9 @@ theorem i28_14_N_orth {Q : QuadraticForm (ZMod 2) U}
   | mem v hv => rw [(key hv).1, hv]
   | zero => rw [map_zero, QuadraticMap.map_zero]
   | add x y _ _ h1 h2 =>
-    rw [map_add, i28_14_N_Q_add, i28_14_N_Q_add, h1, h2, hB]
+    rw [map_add, q_add, q_add, h1, h2, hB]
   | smul c x _ h1 =>
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, map_zero, QuadraticMap.map_zero]
     · rw [one_smul]
       exact h1

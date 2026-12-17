@@ -5,7 +5,6 @@ public import CFSG.LargeExtraspecial.S45QLin
 public import CFSG.GroupTheory.PCore.Construction
 public import CFSG.Open.LocalVocabulary
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
@@ -14,19 +13,21 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -1071,9 +1072,6 @@ theorem piHom_leviSL (A : Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) : piHom (l
 
 theorem piHom_surjective : Function.Surjective piHom := fun A => ⟨leviSL A, piHom_leviSL A⟩
 
-theorem card_GL3 : Nat.card (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.LocalAnalysis.ComponentInitial.card_GL_three_zmod_two
-
 theorem suppIn_mul3_eq_zero {S : Fin 5 → Fin 5 → Prop}
     (hS : ∀ i k l j, S i k → S k l → S l j → False) {A B C : Mt} (hA : SuppIn S A)
     (hB : SuppIn S B) (hC : SuppIn S C) : A * B * C = 0 := by
@@ -1135,7 +1133,7 @@ theorem pCore_eq_Qh : CFSG.pCore 2 Hc = Qh := by
       exact MonoidHom.mem_ker.2 hmem
     · exfalso
       have hcard : Nat.card (K.map piHom) = 168 := by
-        rw [htop, Nat.card_congr Subgroup.topEquiv.toEquiv, card_GL3]
+        rw [htop, Nat.card_congr Subgroup.topEquiv.toEquiv, card_gl32]
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hKmp
       rw [hcard] at hn
       have hlt : n < 8 := by
@@ -1535,8 +1533,6 @@ theorem U2_le_Qh : U2 ≤ Qh := by
 @[expose] def Nt (x : Hc) : Mt :=
   Matrix.single 1 4 (cm x 1 4) + Matrix.single 2 4 (cm x 2 4) + Matrix.single 3 4 (cm x 3 4)
 
-theorem zmod2_add_add_self : ∀ a b : ZMod 2, a + b + b = a := by decide
-
 theorem Nu_supp (x : Hc) : SuppIn S1 (Nu x) := by
   intro a b hab
   by_cases ha : a = 0
@@ -1572,7 +1568,7 @@ theorem Nu_Nt_sum (x : Hc) (hx : x ∈ Qh) :
         revert b
         decide
       rcases hb' with rfl | rfl | rfl | rfl <;>
-        simp [Nu, Nt, zmod2_add_add_self]
+        simp [Nu, Nt, zmod2_add_self_self]
     · have ha' := inB_cases a ha
       rcases ha' with rfl | rfl | rfl <;>
         simp [Nu, Nt]
@@ -1695,7 +1691,7 @@ theorem phiQ_inj : Function.Injective phiQ := by
   subst hw
   have ha : a = a' := by
     have h4 := e04
-    rw [zmod2_add_add_self, zmod2_add_add_self] at h4
+    rw [zmod2_add_self_self, zmod2_add_self_self] at h4
     exact h4
   subst ha
   rfl
@@ -1718,5 +1714,21 @@ theorem Fq_bij : Function.Bijective Fq := by
 theorem card_Qh : Nat.card Qh = 128 := by
   rw [← Nat.card_congr (Equiv.ofBijective Fq Fq_bij)]
   simp [QPar, Nat.card_eq_fintype_card]
+
+end CFSG.Quasithin.A94.L52
+
+end
+
+namespace CFSG.Quasithin.A94.L52
+
+public theorem suppIn_mul_eq_zero_two {S T : Fin 5 → Fin 5 → Prop}
+    (hST : ∀ i k j, S i k → T k j → False) {A B : Mt} (hA : SuppIn S A) (hB : SuppIn T B) :
+    A * B = 0 := by
+  ext i j
+  rw [Matrix.mul_apply, Matrix.zero_apply]
+  refine Finset.sum_eq_zero fun k _ => ?_
+  by_cases h : S i k
+  · rw [hB k j (fun h' => hST i k j h h'), mul_zero]
+  · rw [hA i k h, zero_mul]
 
 end CFSG.Quasithin.A94.L52

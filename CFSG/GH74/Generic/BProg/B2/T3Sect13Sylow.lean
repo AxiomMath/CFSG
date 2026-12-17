@@ -6,12 +6,13 @@ import CFSG.GH74.Generic.BProg.B2.T1Basic
 import CFSG.GH74.Generic.BProg.Cor2Easy
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.BProg.B1.Stage3aRankNS
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GH74.Generic.BProg.B1.PilotS4
 import CFSG.GH74.Generic.S3.LeavesFine
 import CFSG.GH74.Generic.S3.Lem37
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem pRank_le_pRank_barIn {E K M : Subgroup G} (hEK : E ≤ K) (hKM : K ≤ M
   set Ē : Subgroup (Mbar M) := E₀.map ρ with hĒ
   have hĒel : IsElementaryAbelian 2 ↥Ē := IsElementaryAbelian.map ρ
   have hĒcard : Nat.card ↥Ē = 2 ^ pRank 2 ↥E := by
-    rw [hĒ, B1.PilotS1.card_map_eq_of_inj ρ E₀ (Thm2Comp.eq_one_of_isPGroup hE₀2), hE₀card]
+    rw [hĒ, card_map_of_forall_eq_one ρ E₀ (Thm2Comp.eq_one_of_isPGroup hE₀2), hE₀card]
   have hĒle : Ē ≤ barIn M K := by
     rintro _ ⟨e, he, rfl⟩
     exact ⟨e, Subgroup.mem_subgroupOf.2 (hEK (Subgroup.mem_subgroupOf.1 he)), rfl⟩
@@ -70,7 +71,7 @@ theorem barIn_normal_of_c1 (hs : Stage2Setup G x K A M P Q) (hKM : K ≤ M) {H :
     rw [Back.pRank_conjugate'] at h1
     omega
   have : g * n * g⁻¹ ∈ conjugate (barIn M K) g⁻¹ := by
-    rw [Back.mem_conjugate_iff', show g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n by group]
     exact hn
   rwa [hcent] at this
 
@@ -93,33 +94,17 @@ theorem mem_CMbar_conj {K M : Subgroup G} (hKM : K ≤ M) (hN : (barIn M K).Norm
   rw [e]
   exact h1
 
-theorem two_le_pRank_of_commuting_involutions {X : Subgroup G} {a b : G} (ha : a ∈ X) (hb : b ∈ X)
-    (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) (hab : a * b = b * a) (hne : a ≠ b) :
-    2 ≤ pRank 2 ↥X := by
-  obtain ⟨-, hel, hcard⟩ := B1.PilotS5.closure_pair_facts ha2 hb2 hab hne
-  have hle : closure ({a, b} : Set G) ≤ X := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    rcases hy with rfl | hy
-    · exact ha
-    · rw [Set.mem_singleton_iff.1 hy]; exact hb
-  have := hel
-  have h1 : pRank 2 ↥(closure ({a, b} : Set G)) = 2 :=
-    CFSG.pRank_eq_of_card_eq_pow one_lt_two (by rw [hcard]; norm_num)
-  have := Back.pRank_mono' hle
-  omega
-
 theorem eq_of_orderOf_two_of_pRank_le_one {Q : Subgroup G} (hQ : IsPGroup 2 ↥Q) (hr : pRank 2 ↥Q ≤ 1)
     {a b : G} (ha : a ∈ Q) (hb : b ∈ Q) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) : a = b := by
   have ha1 : a ≠ 1 := by
     intro h
     rw [h, orderOf_one] at ha2
     omega
-  obtain ⟨z, hzQ, hz2, hzc⟩ := Thm2Comp.exists_involution_mem_center hQ ha ha1
+  obtain ⟨z, hzQ, hz2, hzc⟩ := Th2.L84Syl.exists_involution_mem_center hQ ha ha1
   have key : ∀ c ∈ Q, orderOf c = 2 → c = z := by
     intro c hc hc2
     by_contra hne
-    have := two_le_pRank_of_commuting_involutions hc hzQ hc2 hz2 (hzc c hc).symm hne
+    have := U1a.two_le_pRank_of_commute hc hzQ hc2 hz2 (hzc c hc).symm hne
     omega
   exact (key a ha ha2).trans (key b hb hb2).symm
 

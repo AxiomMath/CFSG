@@ -8,6 +8,9 @@ import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.HeFixKFix
 import CFSG.Monster.B.Co2.PermArr
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -31,54 +34,43 @@ local notation "W" => SuzFb.W
 local notation "QE" => KernelLC.SuzB0QE
 local notation "nget" => CFSG.KS.Mathieu.nget
 
-theorem not_t {a : Bool} (h : Bool.not a = true) : a = false := by
-  cases a <;> simp_all
-
-theorem and_t {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := (bAnd_iff a b).1 h
-
-theorem g1 {a : Array Nat} {A : Nat} (ha : P a A) {z : Nat} (hz : z < 1782) : a[z]! = pgk A z :=
-  SuzFb.get_P ha hz
-
 theorem l1 {a : Array Nat} {A : Nat} (ha : P a A) {z : Nat} (hz : z < 1782) : pgk A z < 1782 :=
   SuzFb.pgl ha.2 hz
 
 theorem g2 {a b : Array Nat} {A B : Nat} (ha : P a A) (hb : P b B) {z : Nat} (hz : z < 1782) :
     a[b[z]!]! = pgk A (pgk B z) := by
-  rw [g1 hb hz, g1 ha (l1 hb hz)]
+  rw [SuzFb.get_P hb hz, SuzFb.get_P ha (l1 hb hz)]
 
 theorem g3 {a b d : Array Nat} {A B D : Nat} (ha : P a A) (hb : P b B) (hd : P d D) {z : Nat}
     (hz : z < 1782) : a[b[d[z]!]!]! = pgk A (pgk B (pgk D z)) := by
-  rw [g1 hd hz, g2 ha hb (l1 hd hz)]
-
-theorem pQ {i : Nat} (hi : i < 128) : P qElts[i]! (QE i) := SuzFb.pQE hi
+  rw [SuzFb.get_P hd hz, g2 ha hb (l1 hd hz)]
 
 theorem comm_P {x y : Array Nat} {X Y : Nat} (hx : P x X) (hy : P y Y) :
     rigComm x y = Nat.beq (pc X Y) (pc Y X) := by
   rw [← eqA_P (p_comp hx hy) (p_comp hy hx)]
   unfold rigComm eqA
   refine SuzFb.allLt_congr' fun z hz => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hz, CFSG.Monster.B.Co2.compA_get hz]
+  rw [OddCore.compA_get hz, OddCore.compA_get hz]
 
 theorem comm_false {x y : Array Nat} {X Y : Nat} (hx : P x X) (hy : P y Y) {p : Nat}
     (hp : p < 1782) (h : Nat.beq (pgk X (pgk Y p)) (pgk Y (pgk X p)) = false) :
     rigComm x y = false := by
   refine Bool.eq_false_iff.2 fun hc => ?_
   have := CFSG.Monster.B.Co2.allLt_spec hc hp
-  rw [g2 hx hy hp, g2 hy hx hp, SuzFb.beqN, h] at this
+  rw [g2 hx hy hp, g2 hy hx hp, CFSG.KC.NatBuckets.beqN, h] at this
   exact absurd this (by decide)
 
 theorem commV_true {x y : Array Nat} {X Y : Nat} (hx : P x X) (hy : P y Y) {i : Nat} (hi : i < 4)
     (h : Nat.beq (pc X Y) (pc (QE i) (pc Y X)) = true) : rigCommV x y = true := by
   unfold rigCommV anyBelow
   refine List.any_eq_true.2 ⟨i, List.mem_range.2 hi, ?_⟩
-  have e := eqA_P (p_comp hx hy) (p_comp (pQ (by omega : i < 128)) (p_comp hy hx))
+  have e := eqA_P (p_comp hx hy) (p_comp (SuzFb.pQE (by omega : i < 128)) (p_comp hy hx))
   rw [h] at e
   unfold eqA at e
   refine CFSG.Monster.B.Co2.allLt_iff.2 fun z hz => ?_
   have := CFSG.Monster.B.Co2.allLt_spec e hz
-  rwa [CFSG.Monster.B.Co2.compA_get hz, CFSG.Monster.B.Co2.compA_get hz,
-    CFSG.Monster.B.Co2.compA_get hz] at this
+  rwa [OddCore.compA_get hz, OddCore.compA_get hz,
+    OddCore.compA_get hz] at this
 
 theorem commV_false {x y : Array Nat} {X Y : Nat} (hx : P x X) (hy : P y Y)
     (h : ∀ i < 4, ∃ z < 1782, Nat.beq (pgk X (pgk Y z)) (pgk (QE i) (pgk Y (pgk X z))) = false) :
@@ -89,7 +81,7 @@ theorem commV_false {x y : Array Nat} {X Y : Nat} (hx : P x X) (hy : P y Y)
   have hi4 := List.mem_range.1 hi
   obtain ⟨z, hz, hne⟩ := h i hi4
   have := CFSG.Monster.B.Co2.allLt_spec hc hz
-  rw [g2 hx hy hz, g2 hy hx hz, g1 (pQ (by omega : i < 128)) (l1 hy (l1 hx hz)), SuzFb.beqN,
+  rw [g2 hx hy hz, g2 hy hx hz, SuzFb.get_P (SuzFb.pQE (by omega : i < 128)) (l1 hy (l1 hx hz)), CFSG.KC.NatBuckets.beqN,
     hne] at this
   exact absurd this (by decide)
 
@@ -98,7 +90,7 @@ theorem eqComp_P {x p q : Array Nat} {X Pk Q : Nat} (hx : P x X) (hp : P p Pk) (
   rw [← eqA_P hx (p_comp hp hq)]
   unfold rigEqComp eqA
   refine SuzFb.allLt_congr' fun y hy => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hy]
+  rw [OddCore.compA_get hy]
 
 theorem all2 {f : Nat → Nat → Bool} (h : ∀ c < 16, ∀ j < 128, f c j = true) :
     ((List.range 16).all fun c => allLt 128 fun j => f c j) = true := by
@@ -123,7 +115,7 @@ theorem blk {L : Nat} {f : Nat → Bool} {s : Nat} (h : allBlk (Nat.mul L s) f L
 
 theorem kU' {c : Nat} (hc : c < 16) : (∀ k ∈ rigUWords.getD c [], k < 10) ∧
     Nat.beq (SuzRgU c) (utK c) = true := by
-  obtain ⟨h1, h2⟩ := and_t (allN_spec kU c hc)
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (allN_spec kU c hc)
   exact ⟨SuzFb.letters h1, h2⟩
 
 theorem pU {c : Nat} (hc : c < 16) : P (rigUTab c) (SuzRgU c) := by
@@ -134,7 +126,7 @@ theorem pU {c : Nat} (hc : c < 16) : P (rigUTab c) (SuzRgU c) := by
     unfold qProds
     rw [getElem!_pos _ 2 (by simp only [Array.size_ofFn]; omega), Array.getElem_ofFn]
   unfold rigUTab utK
-  rw [SuzFb.beqN]
+  rw [CFSG.KC.NatBuckets.beqN]
   cases hf : Nat.beq (rigUFix.getD c 0) 1
   · simp only [Bool.false_eq_true, ↓reduceIte]
     exact hW
@@ -150,12 +142,12 @@ theorem rtab_eq {c j : Nat} (hc : c < 16) (hj : j < 128) :
 theorem pR {c j : Nat} (hc : c < 16) (hj : j < 128) :
     P (rigRTab c j) (pc (SuzRgU c) (QE j)) := by
   rw [rtab_eq hc hj]
-  exact p_comp (pU hc) (pQ hj)
+  exact p_comp (pU hc) (SuzFb.pQE hj)
 
 theorem kT' {i : Nat} (hi : i < 8) : (gen i).2.2.1 < 16 ∧ (gen i).2.2.2 < 128 ∧
     Nat.beq (SuzRgT i) (pc (SuzRgU (gen i).2.2.1) (QE (gen i).2.2.2)) = true := by
-  obtain ⟨h1, h2⟩ := and_t (allN_spec kT i hi)
-  obtain ⟨h3, h4⟩ := and_t h2
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (allN_spec kT i hi)
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
   exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h3, h4⟩
 
 theorem ttab_eq (i : Nat) : rigTTab i = rigRTab (gen i).2.2.1 (gen i).2.2.2 := rfl
@@ -195,7 +187,7 @@ theorem pSS {s : Nat} (hs : s < 2) :
   p_eq (p_comp (pSK hs) (pSK hs)) (allN_spec kVS s hs)
 
 theorem seed_facts {s : Nat} (hs : s < 2) : seedK s = true ∧ ∀ g < 2, gamK s g = true := by
-  obtain ⟨h1, h2⟩ := and_t (allN_spec kSeed s hs)
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (allN_spec kSeed s hs)
   exact ⟨h1, fun g hg => allN_spec h2 g hg⟩
 
 theorem gam_facts {s g : Nat} (hs : s < 2) (hg : g < 2) : (∀ k ∈ gam s g, k < 10) ∧
@@ -206,10 +198,10 @@ theorem gam_facts {s g : Nat} (hs : s < 2) (hg : g < 2) : (∀ k ∈ gam s g, k 
   have h := (seed_facts hs).2 g hg
   unfold gamK at h
   rw [CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := and_t h
-  obtain ⟨h3, h4⟩ := and_t h2
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
   rw [CFSG.KS.Raw.Orb.strictB_eq] at h4
-  obtain ⟨h5, h6⟩ := and_t h4
+  obtain ⟨h5, h6⟩ := SporSch.Pf.band_t h4
   exact ⟨SuzFb.letters h1, h3, _, Nat.blt_eq.mp h5, h6⟩
 
 theorem pG {s g : Nat} (hs : s < 2) (hg : g < 2) :
@@ -241,7 +233,7 @@ theorem pPT {m : Nat} (hm : m < 256) : P rigProdTabs[m]! (SuzRgPT m) := by
   have e : rigProdTabs[m]! = (List.range 8).foldl
       (fun acc i => if m.testBit i then compA 1782 acc (rigTTab i) else acc) (idA 1782) := by
     unfold rigProdTabs
-    exact ofFn_get (fun m => (List.range 8).foldl
+    exact CFSG.KC.Co3Bfs.ofFn_get (fun m => (List.range 8).foldl
       (fun acc i => if m.testBit i then compA 1782 acc (rigTTab i) else acc) (idA 1782)) hm
   rw [e]
   exact key _ (fun i hi => List.mem_range.1 hi) _ _ pidn_P
@@ -249,15 +241,15 @@ theorem pPT {m : Nat} (hm : m < 256) : P rigProdTabs[m]! (SuzRgPT m) := by
 theorem ncv4_spec {X Y F b : Nat} (h : ncv4 X Y F b = true) :
     ∀ i < 4, ∃ z < 1782, Nat.beq (pgk X (pgk Y z)) (pgk (QE i) (pgk Y (pgk X z))) = false := by
   unfold ncv4 at h
-  obtain ⟨h0, h⟩ := and_t h
-  obtain ⟨h1, h⟩ := and_t h
-  obtain ⟨h2, h3⟩ := and_t h
+  obtain ⟨h0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   have sp : ∀ {i z}, ncvAt X Y i z = true →
       ∃ z < 1782, Nat.beq (pgk X (pgk Y z)) (pgk (QE i) (pgk Y (pgk X z))) = false := by
     intro i z hz
     unfold ncvAt at hz
-    obtain ⟨a, b⟩ := and_t hz
-    exact ⟨z, Nat.blt_eq.mp a, not_t b⟩
+    obtain ⟨a, b⟩ := SporSch.Pf.band_t hz
+    exact ⟨z, Nat.blt_eq.mp a, Bool.eq_false_of_not_eq_true' b⟩
   intro i hi
   interval_cases i
   exacts [sp h0, sp h1, sp h2, sp h3]
@@ -297,17 +289,17 @@ theorem nc_U {c j p : Nat} (hc : c < 16) (hj : j < 128) (hp : p < 1782)
       (pgk W (pgk (SuzRgU c) (pgk (QE j) p))) = false) :
     rigComm (rigRTab c j) w0Tab = false := by
   have hu := pU hc
-  have hq := pQ hj
+  have hq := SuzFb.pQE hj
   rw [rtab_eq hc hj]
   refine Bool.eq_false_iff.2 fun hc' => ?_
   have := CFSG.Monster.B.Co2.allLt_spec hc' hp
-  rw [CFSG.Monster.B.Co2.compA_get (SuzFb.lt_of_P SuzFb.pW hp), CFSG.Monster.B.Co2.compA_get hp,
-    g3 hu hq SuzFb.pW hp, g3 SuzFb.pW hu hq hp, SuzFb.beqN, h] at this
+  rw [OddCore.compA_get (SuzFb.lt_of_P SuzFb.pW hp), OddCore.compA_get hp,
+    g3 hu hq SuzFb.pW hp, g3 SuzFb.pW hu hq hp, CFSG.KC.NatBuckets.beqN, h] at this
   exact absurd this (by decide)
 
 theorem inV_iff {c j : Nat} : inV c j = (c == 0 && j < 4) := by
   unfold inV
-  rw [CFSG.KS.Raw.Orb.bAnd_eq, SuzFb.beqN]
+  rw [CFSG.KS.Raw.Orb.bAnd_eq, CFSG.KC.NatBuckets.beqN]
   congr 1
 
 theorem st_ok {s c j RK F : Nat} (hs : s < 2) (hR : P (rigRTab c j) RK)
@@ -318,20 +310,20 @@ theorem st_ok {s c j RK F : Nat} (hs : s < 2) (hR : P (rigRTab c j) RK)
   rw [CFSG.KS.Raw.Orb.bIf_eq] at h
   unfold stB
   split_ifs at h with h1
-  · obtain ⟨ha, hn⟩ := and_t h
+  · obtain ⟨ha, hn⟩ := SporSch.Pf.band_t h
     have hz := Nat.blt_eq.mp ha
     have hf : eqA 1782 (compA 1782 (rigRTab c j) (rigRTab c j))
         (compA 1782 (rigSTab s) (rigSTab s)) = false := by
       refine Bool.eq_false_iff.2 fun he => ?_
       have := CFSG.Monster.B.Co2.allLt_spec he hz
-      rw [CFSG.Monster.B.Co2.compA_get hz, CFSG.Monster.B.Co2.compA_get hz, g2 hR hR hz,
-        ← CFSG.Monster.B.Co2.compA_get hz, g1 (pSS hs) hz, SuzFb.beqN, not_t hn] at this
+      rw [OddCore.compA_get hz, OddCore.compA_get hz, g2 hR hR hz,
+        ← OddCore.compA_get hz, SuzFb.get_P (pSS hs) hz, CFSG.KC.NatBuckets.beqN, Bool.eq_false_of_not_eq_true' hn] at this
       exact absurd this (by decide)
     rw [hf]
     simp
   · rw [CFSG.KS.Raw.Orb.bIf_eq] at h
     split_ifs at h with h2
-    · obtain ⟨ha, hn⟩ := and_t h
+    · obtain ⟨ha, hn⟩ := SporSch.Pf.band_t h
       generalize fl F (Nat.add b 1) = a at ha hn
       have ha' := Nat.blt_eq.mp ha
       have hf := commV_false (pG hs ha') hR (ncv4_spec hn)
@@ -341,12 +333,12 @@ theorem st_ok {s c j RK F : Nat} (hs : s < 2) (hR : P (rigRTab c j) RK)
         List.all_eq_false.2 ⟨_, hmem, by simp [hf]⟩
       rw [hall]
       simp
-    · obtain ⟨ha, hn⟩ := and_t h
+    · obtain ⟨ha, hn⟩ := SporSch.Pf.band_t h
       have ha' := Nat.blt_eq.mp ha
       have hm : rigModV (rigRTab c j) (rigSTab s) = true := by
         unfold rigModV anyBelow
         refine List.any_eq_true.2 ⟨_, List.mem_range.2 ha', ?_⟩
-        rw [eqComp_P hR (pSK hs) (pQ (by omega)), hn]
+        rw [eqComp_P hR (pSK hs) (SuzFb.pQE (by omega)), hn]
       rw [hm]
       simp
 
@@ -360,34 +352,34 @@ theorem cell_facts {c j : Nat} (hc : c < 16) (hj : j < 128) : decB c j = true �
   rw [CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.bIf_eq] at hK
   have hR := pR hc hj
   split_ifs at hK with h0
-  · obtain ⟨h1, h2⟩ := and_t hK
-    have hn := nc_U hc hj (Nat.blt_eq.mp h1) (not_t h2)
+  · obtain ⟨h1, h2⟩ := SporSch.Pf.band_t hK
+    have hn := nc_U hc hj (Nat.blt_eq.mp h1) (Bool.eq_false_of_not_eq_true' h2)
     unfold decB cenB x1B stB
     simp only [hn, Bool.not_false, Bool.true_or, and_self]
   · rw [CFSG.KS.Raw.Orb.strictB_eq] at hK
     generalize pc (SuzRgU c) (QE j) = RK at hK hR
-    obtain ⟨-, hK⟩ := and_t hK
-    obtain ⟨hD, hK⟩ := and_t hK
-    obtain ⟨hC, hS⟩ := and_t hK
-    obtain ⟨hS0, hS1⟩ := and_t hS
+    obtain ⟨-, hK⟩ := SporSch.Pf.band_t hK
+    obtain ⟨hD, hK⟩ := SporSch.Pf.band_t hK
+    obtain ⟨hC, hS⟩ := SporSch.Pf.band_t hK
+    obtain ⟨hS0, hS1⟩ := SporSch.Pf.band_t hS
     refine ⟨?_, ?_, ?_, st_ok (by norm_num) hR hS0, st_ok (by norm_num) hR hS1⟩
-    · obtain ⟨hm, hD⟩ := and_t hD
-      obtain ⟨hi, hD⟩ := and_t hD
+    · obtain ⟨hm, hD⟩ := SporSch.Pf.band_t hD
+      obtain ⟨hi, hD⟩ := SporSch.Pf.band_t hD
       unfold decB anyBelow
       refine Bool.or_eq_true_iff.2 (Or.inr (List.any_eq_true.2 ⟨_, List.mem_range.2
         (Nat.blt_eq.mp hm), List.any_eq_true.2 ⟨_, List.mem_range.2 (Nat.blt_eq.mp hi), ?_⟩⟩))
-      rw [eqComp_P hR (pPT (Nat.blt_eq.mp hm)) (pQ (by have := Nat.blt_eq.mp hi; omega)), hD]
+      rw [eqComp_P hR (pPT (Nat.blt_eq.mp hm)) (SuzFb.pQE (by have := Nat.blt_eq.mp hi; omega)), hD]
     · rw [CFSG.KS.Raw.Orb.bIf_eq, inV_iff] at hC
       unfold cenB
       split_ifs at hC with hv
       · rw [hv]
         simp
-      · obtain ⟨hi, hC⟩ := and_t hC
-        obtain ⟨hp, -⟩ := and_t hC
+      · obtain ⟨hi, hC⟩ := SporSch.Pf.band_t hC
+        obtain ⟨hp, -⟩ := SporSch.Pf.band_t hC
         unfold ncAt at hp
-        obtain ⟨hz, hne⟩ := and_t hp
+        obtain ⟨hz, hne⟩ := SporSch.Pf.band_t hp
         have hi' := Nat.blt_eq.mp hi
-        have hf := comm_false hR (pT hi') (Nat.blt_eq.mp hz) (not_t hne)
+        have hf := comm_false hR (pT hi') (Nat.blt_eq.mp hz) (Bool.eq_false_of_not_eq_true' hne)
         have hall : ((List.range 8).all fun i => rigComm (rigRTab c j) (rigTTab i)) = false :=
           List.all_eq_false.2 ⟨_, List.mem_range.2 hi', by rw [hf]; decide⟩
         rw [hall]
@@ -397,8 +389,8 @@ theorem cell_facts {c j : Nat} (hc : c < 16) (hj : j < 128) : decB c j = true �
       split_ifs at hC with hv
       · rw [hv]
         simp
-      · obtain ⟨-, hC⟩ := and_t hC
-        obtain ⟨-, hx⟩ := and_t hC
+      · obtain ⟨-, hC⟩ := SporSch.Pf.band_t hC
+        obtain ⟨-, hx⟩ := SporSch.Pf.band_t hC
         rw [commV_false hR pV0 (ncv4_spec hx)]
         simp
 
@@ -426,7 +418,7 @@ theorem conj_P {x y r : Array Nat} {X Y R : Nat} (hx : P x X) (hy : P y Y) (hr :
   rw [← eqA_P (p_comp hx hy) (p_comp hr hx)]
   unfold eqA
   refine SuzFb.allLt_congr' fun z hz => ?_
-  rw [CFSG.Monster.B.Co2.compA_get hz, CFSG.Monster.B.Co2.compA_get hz]
+  rw [OddCore.compA_get hz, OddCore.compA_get hz]
 
 theorem rigGenOK_true : rigGenOK = true := by
   unfold rigGenOK
@@ -443,10 +435,10 @@ theorem rigGenOK_true : rigGenOK = true := by
   obtain ⟨s, u, c, j⟩ := t
   dsimp only at hk hT hc hj ⊢
   simp only [CFSG.KS.Raw.Orb.strictB_eq] at hk
-  obtain ⟨h1, hk⟩ := and_t hk
-  obtain ⟨h2, hk⟩ := and_t hk
-  obtain ⟨h3, hk⟩ := and_t hk
-  obtain ⟨h4, h5⟩ := and_t hk
+  obtain ⟨h1, hk⟩ := SporSch.Pf.band_t hk
+  obtain ⟨h2, hk⟩ := SporSch.Pf.band_t hk
+  obtain ⟨h3, hk⟩ := SporSch.Pf.band_t hk
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t hk
   have hs := Nat.blt_eq.mp h1
   have hu := SuzFb.letters h2
   have hC := cWord_P u hu
@@ -465,7 +457,7 @@ theorem rigCommOK_true : rigCommOK = true := by
   have h := allN_spec (allN_spec kComm i hi') k hk'
   unfold commK at h
   simp only [CFSG.KS.Raw.Orb.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := and_t h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   exact commV_true (pT hi') (pT hk') (Nat.blt_eq.mp h1) h2
 
 theorem gam_eq {s : Nat} (hs : s < 2) : rigGam.getD s [] = [gam s 0, gam s 1] := by
@@ -484,8 +476,8 @@ theorem stab_body {s c₀ j₀ : Nat} (hs : s < 2) (ht : rigSeeds.getD s (0, 0) 
   obtain ⟨hsd, -⟩ := seed_facts hs
   unfold seedK at hsd
   simp only [CFSG.KS.Raw.Orb.strictB_eq] at hsd
-  obtain ⟨hcw, hsq⟩ := and_t hsd
-  obtain ⟨hi4, hsqe⟩ := and_t hsq
+  obtain ⟨hcw, hsq⟩ := SporSch.Pf.band_t hsd
+  obtain ⟨hi4, hsqe⟩ := SporSch.Pf.band_t hsq
   have hgm : ∀ g < 2, ((gam s g).all (fun k => decide (k < 10)) &&
       rigComm (cWord (gam s g)) w0Tab && rigCommV (cWord (gam s g)) (rigSTab s)) = true := by
     intro g hg
@@ -499,7 +491,7 @@ theorem stab_body {s c₀ j₀ : Nat} (hs : s < 2) (ht : rigSeeds.getD s (0, 0) 
     exact hcw
   · unfold rigInV anyBelow
     refine List.any_eq_true.2 ⟨_, List.mem_range.2 (Nat.blt_eq.mp hi4), ?_⟩
-    rw [eqA_P (pSS hs) (pQ (by have := Nat.blt_eq.mp hi4; omega))]
+    rw [eqA_P (pSS hs) (SuzFb.pQE (by have := Nat.blt_eq.mp hi4; omega))]
     exact hsqe
   · rw [gam_eq hs, List.all_cons, List.all_cons, List.all_nil, hgm 0 (by norm_num),
       hgm 1 (by norm_num)]
@@ -524,11 +516,11 @@ theorem perp {v : Nat} (hv : v < 64) : (rigBil v != 0) = !(perpK v) := by
 
 theorem uTest_eq (X : Nat) : rigUTest (unpack 64 7 X) = uTestK X := by
   unfold rigUTest uTestK
-  rw [CFSG.KC.HeFixK.unpack_getElem! (by norm_num : 1 < 64), SuzFb.beqN, CFSG.KS.Raw.Orb.bAnd_eq]
+  rw [CFSG.KC.HeFixK.unpack_getElem! (by norm_num : 1 < 64), CFSG.KC.NatBuckets.beqN, CFSG.KS.Raw.Orb.bAnd_eq]
   congr 1
-  refine SuzFb.allLt_allN fun v hv => ?_
+  refine KernelU6.Sec3.allLt_congrN fun v hv => ?_
   simp only [CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.bIf_eq]
-  rw [CFSG.KC.HeFixK.unpack_getElem! hv, perp hv, SuzFb.beqN, SuzFb.beqN]
+  rw [CFSG.KC.HeFixK.unpack_getElem! hv, perp hv, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
   have ex : Nat.xor v 1 = v ^^^ 1 := rfl
   rw [ex]
   cases perpK v <;> cases Nat.beq (pg 7 (mask 7) X v) v <;>
@@ -536,10 +528,10 @@ theorem uTest_eq (X : Nat) : rigUTest (unpack 64 7 X) = uTestK X := by
 
 theorem agree_eq (X M : Nat) : rigAgree (unpack 64 7 X) (unpack 64 7 M) = agreeK X M := by
   unfold rigAgree agreeK
-  refine SuzFb.allLt_allN fun v hv => ?_
+  refine KernelU6.Sec3.allLt_congrN fun v hv => ?_
   simp only [CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.bIf_eq]
-  rw [CFSG.KC.HeFixK.unpack_getElem! hv, CFSG.KC.HeFixK.unpack_getElem! hv, perp hv, SuzFb.beqN,
-    SuzFb.beqN]
+  rw [CFSG.KC.HeFixK.unpack_getElem! hv, CFSG.KC.HeFixK.unpack_getElem! hv, perp hv, CFSG.KC.NatBuckets.beqN,
+    CFSG.KC.NatBuckets.beqN]
   have ex : Nat.xor (pg 7 (mask 7) M v) 1 = pg 7 (mask 7) M v ^^^ 1 := rfl
   rw [ex]
   cases perpK v <;> cases Nat.beq (pg 7 (mask 7) X v) (pg 7 (mask 7) M v) <;>
@@ -547,7 +539,7 @@ theorem agree_eq (X M : Nat) : rigAgree (unpack 64 7 X) (unpack 64 7 M) = agreeK
 
 theorem pM {k : Nat} (hk : k < 60) :
     matWord (rigExpand (rigBfs.getD k [])) = unpack 64 7 (SuzRgM k) ∧ cn7 (SuzRgM k) = true := by
-  obtain ⟨h1, h2⟩ := and_t (allN_spec kM k hk)
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (allN_spec kM k hk)
   rw [Nat.eq_of_beq_eq_true h2]
   exact SuzFb.matWord_eq (SuzFb.letters h1)
 
@@ -556,11 +548,11 @@ theorem rigLiftOK_true : rigLiftOK = true := by
   rw [List.all_eq_true]
   intro c hc
   have hc' := List.mem_range.1 hc
-  obtain ⟨h1, h2⟩ := and_t (allN_spec kLift c hc')
-  obtain ⟨h3, h4⟩ := and_t h2
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t (allN_spec kLift c hc')
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
   have hw := (kU' hc').1
   rw [List.all_eq_true.2 fun k hk => decide_eq_true (hw k hk), comm_P (pU hc') SuzFb.pW, h1,
-    (SuzFb.matWord_eq hw).1, uTest_eq, h3, SuzFb.beqN, SuzFb.beqN]
+    (SuzFb.matWord_eq hw).1, uTest_eq, h3, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
   rw [CFSG.KS.Raw.Orb.bIf_eq] at h4
   cases h5 : Nat.beq (rigUFix.getD c 0) 0 <;> simp_all
 
@@ -595,7 +587,7 @@ theorem rigUCompleteOK_true : rigUCompleteOK = true := by
     have e : Nat.add (Nat.mul 1620 (i / 1620)) (i % 1620) = i := Nat.div_add_mod i 1620
     rw [e, hu] at h2
     obtain ⟨c, hc, hci⟩ := up_mem h2
-    obtain ⟨-, h4⟩ := and_t (allN_spec kUP c hc)
+    obtain ⟨-, h4⟩ := SporSch.Pf.band_t (allN_spec kUP c hc)
     obtain ⟨hm, hcn⟩ := SuzFb.matWord_eq (kU' hc).1
     unfold anyBelow
     refine Bool.or_eq_true_iff.2 (Or.inr (List.any_eq_true.2 ⟨c, List.mem_range.2 hc, ?_⟩))
@@ -620,7 +612,7 @@ theorem rigBfsOK_true : rigBfsOK = true := by
   generalize pg 6 (mask 6) (SuzRgBW (i / 320)) (i % 320) = k at h2
   by_cases h1 : Nat.beq (pg 7 (mask 7) (SuzFbE.T i) 1) 1 = true
   · simp only [h1, ↓reduceIte] at h2
-    obtain ⟨hk, hag⟩ := and_t h2
+    obtain ⟨hk, hag⟩ := SporSch.Pf.band_t h2
     have hk' := Nat.blt_eq.mp hk
     obtain ⟨hm, -⟩ := pM hk'
     refine Bool.or_eq_true_iff.2 (Or.inr (List.any_eq_true.2 ⟨_, List.mem_map.2
@@ -629,7 +621,7 @@ theorem rigBfsOK_true : rigBfsOK = true := by
       exact List.getElem_mem _
     · rw [hm, agree_eq]
       exact hag
-  · rw [bne, SuzFb.beqN, Bool.eq_false_iff.2 h1]
+  · rw [bne, CFSG.KC.NatBuckets.beqN, Bool.eq_false_iff.2 h1]
     rfl
 
 theorem wmap {v : Nat} (hv : v < 64) :
@@ -664,7 +656,7 @@ theorem rigIrredOK_true : rigIrredOK = true := by
         rw [perp hu]
         by_cases hq : perpK u = true
         · simp only [hq, ↓reduceIte] at h2
-          obtain ⟨hm, hx⟩ := and_t h2
+          obtain ⟨hm, hx⟩ := SporSch.Pf.band_t h2
           unfold anyBelow
           exact Bool.or_eq_true_iff.2 (Or.inr (List.any_eq_true.2
             ⟨_, List.mem_range.2 (Nat.blt_eq.mp hm), hx⟩))

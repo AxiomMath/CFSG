@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf28Aut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,12 +30,6 @@ theorem q8_finite : ∀ p q g : Q8, p * p = a 2 → q * q = a 2 → q * p = p⁻
     ∀ z, q8Ev p q (q8Ev p q z) = q8ConjEv p q g (q8ConjEv p q g z) := by
   decide +kernel
 
-theorem q8_a2_sq : (a 2 : Q8) * a 2 = 1 := by decide
-
-theorem q8_a1_sq : (a 1 : Q8) * a 1 = a 2 := by decide
-
-theorem q8_xa0_sq : (xa 0 : Q8) * xa 0 = a 2 := by decide
-
 theorem q8_xa0_a1 : (xa 0 : Q8) * a 1 = (a 1 : Q8)⁻¹ * xa 0 := by decide
 
 theorem q8_eq_a2_of_invol : ∀ z : Q8, z * z = 1 → z ≠ 1 → z = a 2 := by
@@ -44,7 +40,7 @@ theorem q8_map_a2 (α : MulAut Q8) : α (a 2) = a 2 := by
     rw [← map_mul, q8_a2_sq, map_one]
   have hne : α (a 2) ≠ 1 := by
     intro h0
-    apply a2_ne_one
+    apply q8_ne
     apply α.injective
     rw [h0, map_one]
   exact q8_eq_a2_of_invol _ hsq hne
@@ -65,9 +61,9 @@ theorem q8_core (α : MulAut Q8) (g : Q8) (β : Q8 → Q8)
     (h2' : ∃ z, β (β z) ≠ z) : ∀ z, α (α z) = β (β z) := by
   have ha2 : α (a 2) = a 2 := q8_map_a2 α
   have hp : α (a 1) * α (a 1) = a 2 := by
-    rw [← map_mul, q8_a1_sq, ha2]
+    rw [← map_mul, q8_a_one_sq, ha2]
   have hq : α (xa 0) * α (xa 0) = a 2 := by
-    rw [← map_mul, q8_xa0_sq, ha2]
+    rw [← map_mul, q8_xa_zero_sq, ha2]
   have hqp : α (xa 0) * α (a 1) = (α (a 1))⁻¹ * α (xa 0) := by
     rw [← map_inv, ← map_mul, ← map_mul, q8_xa0_a1]
   have hα : ∀ z, α z = q8Ev (α (a 1)) (α (xa 0)) z := by
@@ -154,18 +150,6 @@ theorem fin3Perm_dihedral : ∀ p q : Equiv.Perm (Fin 3), p * p = 1 → p ≠ 1 
   simp only [Equiv.Perm.mul_apply]
   exact key p q hpf hpne hqf hqne i
 
-theorem fin3Perm_sq_of_pow_four : ∀ x : Equiv.Perm (Fin 3), x ^ 4 = 1 → x * x = 1 := by
-  have key : ∀ a : Fin 3 → Fin 3, (∀ i, a (a (a (a i))) = i) → ∀ i, a (a i) = i := by
-    decide +kernel
-  intro x h4
-  have h4f : ∀ i, x (x (x (x i))) = i := fun i => by
-    have h := congrFun (congrArg (fun e : Equiv.Perm (Fin 3) => (e : Fin 3 → Fin 3)) h4) i
-    simpa [pow_succ, Equiv.Perm.mul_apply] using h
-  apply Equiv.ext
-  intro i
-  simp only [Equiv.Perm.mul_apply]
-  exact key x h4f i
-
 noncomputable def idx2EquivFin3 {A : Type} [Group A] (hc : Nat.card (Idx2 A) = 3) :
     Idx2 A ≃ Fin 3 :=
   haveI : Finite (Idx2 A) := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
@@ -188,7 +172,7 @@ theorem pow_four_sq_eq_one {A : Type} [Group A] (hc : Nat.card (Idx2 A) = 3)
   let φ := (idx2EquivFin3 hc).permCongrHom
   apply φ.injective
   rw [map_mul, map_one]
-  apply fin3Perm_sq_of_pow_four
+  apply perm3_sq_of_pow_four
   rw [← map_pow, h, map_one]
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Out

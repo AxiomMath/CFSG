@@ -39,7 +39,7 @@ theorem conjAut_mem_inn_sup [Finite K] (B : gsp 2 K)
       zpowers (conjAut 2 K B) := by
   by_cases hX : ∃ l : K, l ^ 2 = (multiplierUnit X : K)
   · obtain ⟨l, hl⟩ := hX
-    exact mem_sup_left (conjAut_mem_range_of_sq X hl)
+    exact Subgroup.mem_sup_left (conjAut_mem_range_of_sq X hl)
   · push Not at hX
     classical
     have : Fintype K := Fintype.ofFinite K
@@ -70,7 +70,7 @@ theorem conjAut_mem_inn_sup [Finite K] (B : gsp 2 K)
     have hYin := conjAut_mem_range_of_sq Y (l := r) (by rw [hmY, hr, sq])
     have hXeq : X = B * Y := by rw [hY, mul_inv_cancel_left]
     rw [hXeq, map_mul]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hYin)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hYin)
 
 variable (K) in
 @[expose] def qJ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K := kron 1 (1 + J₁)

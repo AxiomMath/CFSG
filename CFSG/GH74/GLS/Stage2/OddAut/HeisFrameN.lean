@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Eig
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,13 +13,6 @@ open Matrix Polynomial
 section FrameN
 
 variable {K : Type} [Field K] {r n : ℕ} {ω : K}
-
-theorem mulVec_pow_eigen_n {A : Matrix (Fin n) (Fin n) K} {v : Fin n → K} {κ : K}
-    (h : A *ᵥ v = κ • v) (m : ℕ) : (A ^ m) *ᵥ v = κ ^ m • v := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, h, smul_smul, pow_succ]
 
 theorem exists_eigenvector_pow_one (hn0 : 0 < n) (hr : 0 < r) (hω : IsPrimitiveRoot ω r)
     (x : Matrix (Fin n) (Fin n) K) (hx : x ^ r = 1) :
@@ -53,7 +47,7 @@ theorem heis_frame_r (hr : 1 < r) (ξ : K) (hξ : IsPrimitiveRoot ξ r)
   obtain ⟨μ, v₀, hv₀, hxv₀⟩ := exists_eigenvector_pow_one hr0 hr0 hξ x hx
   have hμ0 : μ ≠ 0 := by
     rintro rfl
-    have h1 := mulVec_pow_eigen_n hxv₀ r
+    have h1 := mulVec_pow_eigen hxv₀ r
     rw [hx, Matrix.one_mulVec, zero_pow hr0.ne', zero_smul] at h1
     exact hv₀ h1
   have hxyi : ∀ i : ℕ, x * y ^ i = ξ ^ i • (y ^ i * x) := by

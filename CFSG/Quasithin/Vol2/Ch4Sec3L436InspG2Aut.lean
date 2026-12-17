@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.RootDataG2
 public import CFSG.RankThree.PartTwo.KFacts.AutG2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem aut_eq_one_of_fixes
       (x : ModGL Tag.G2 K) ∈ perfectCore (parabolicSubgroup Tag.G2 K {i0}) → φ x = x) :
     φ = 1 := by
   have : Finite (ModGL Tag.G2 K) := finite_modGL
-  have hK4 := four_le_card hK hf
+  have hK4 := four_le_of_card hK hf
   have hK3 : ringChar K ≠ 3 := by rw [ringChar.eq K 2]; decide
   obtain ⟨g, σ, hgσ⟩ := (CFSG.RankThree.PartTwo.KFacts.g2_automorphism_normal_form hK3 hK4).1 φ
   have hact := (CFSG.RankThree.PartTwo.KFacts.forall_eq_iff_eq_conj_mul_g2FieldHom φ g σ).mpr hgσ

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFivePhasePermute
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Chev2GlueHolds
 import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem inf_le_normalizer_of_lieModel_two {X : Type} [Group X] [Finite X] {L A T
       exact hrodd.pow
     have hEQ : Permutes ((A ⊓ L).subgroupOf L) (Q : Subgroup ↥L) := by
       rw [hQ']
-      exact CFSG.Quasithin.H.Tri.subgroupOf_mul_comm inf_le_right inf_le_right hperm'
+      exact subgroupOf_mul_comm inf_le_right inf_le_right hperm'
     rcases le_normalizer_or_fermat_dvd_of_splitBN hBN Q hE'odd hEQ with h | ⟨k, -, hkdvd⟩
     · have h1 := Subgroup.map_mono (f := L.subtype) h
       rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left inf_le_right] at h1

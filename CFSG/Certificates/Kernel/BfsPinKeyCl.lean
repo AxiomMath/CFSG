@@ -69,7 +69,7 @@ theorem fold_edges (i : Nat) : ∀ (L : List Nat) (c : Nat),
 theorem point_edges {i c : Nat} (h0 : pointStepB n w m ng ps G T E i c ≠ 0) :
     c ≤ pointStepB n w m ng ps G T E i c ∧ ∀ k < ng, ∃ j < pointStepB n w m ng ps G T E i c,
       keyK n w ps (T j) = keyM n w m ps (G k) (T i) ∨ T j = pcomp n w m (G k) (T i) := by
-  rw [pointStepB_foldlS] at h0 ⊢
+  rw [pointStepB_foldl] at h0 ⊢
   obtain ⟨hle, h⟩ := fold_edges i (List.range ng) c h0
   exact ⟨hle, fun k hk => h k (List.mem_range.2 hk)⟩
 
@@ -164,7 +164,7 @@ theorem eq_of_keyK {n w : Nat} {ps : List Nat} {H : Subgroup (Equiv.Perm (Fin n)
   obtain ⟨-, hw, ha0, -⟩ := PF.canon_facts (pp_of_permB hsz ha).1
   obtain ⟨-, -, hb0, -⟩ := PF.canon_facts (pp_of_permB hsz hb).1
   refine PF.eq_of_fields (PF.w_pos hw) ha0 hb0 fun i hi => ?_
-  rw [← unpack_get' hi, ← unpack_get' hi, hra.apply hi, hrb.apply hi, hfix]
+  rw [← SporSch.unpack_getT hi, ← SporSch.unpack_getT hi, hra.apply hi, hrb.apply hi, hfix]
 
 theorem enum_of_runFB {n w ng N fuel : Nat} {G T E : Nat → Nat} {SK ps : List Nat}
     {gs : Array (Array Nat)} {H : Subgroup (Equiv.Perm (Fin n))} (hsz : szOK n w = true)
@@ -190,7 +190,7 @@ theorem enum_of_runFB {n w ng N fuel : Nat} {G T E : Nat → Nat} {SK ps : List 
         exact H.one_mem)
       (fun i c k _ hk hi e => by
         rw [e]
-        refine ⟨CFSG.KC.PGrp.permB_pcomp hsz (hp k hk) hi.1, ?_⟩
+        refine ⟨Wit3.permB_mul hsz (hp k hk) hi.1, ?_⟩
         rw [CFSG.KC.PGrp.permOfArr_pcomp hsz (hp k hk) hi.1]
         exact H.mul_mem (hH k hk) hi.2) hR hN
   have hcG : ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true := fun k hk =>
@@ -206,7 +206,7 @@ theorem enum_of_runFB {n w ng N fuel : Nat} {G T E : Nat → Nat} {SK ps : List 
     refine ⟨j, hj, ?_⟩
     rcases e with e | e
     · rw [keyM_eq hn32 hps] at e
-      refine eq_of_keyK hF hps hsz (CFSG.KC.PGrp.permB_pcomp hsz (hp k hk) (hP i hi).1) (hP j hj).1
+      refine eq_of_keyK hF hps hsz (Wit3.permB_mul hsz (hp k hk) (hP i hi).1) (hP j hj).1
         ?_ (hP j hj).2 e.symm
       rw [CFSG.KC.PGrp.permOfArr_pcomp hsz (hp k hk) (hP i hi).1]
       exact H.mul_mem (hH k hk) (hP i hi).2

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenArr
-public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenMathieuCheck
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
+import Certificates.Kernel.Item434.M22Facts
+public import Certificates.Certificate8035
 
 public section
 
@@ -28,14 +29,14 @@ theorem m22_chain :
     rawChainOK 22 ((pushWords 22 m22SigArrs m22Words).extract 0 m22SigArrs.size)
       (pushWords 22 m22SigArrs m22Words) (m22Base.map Fin.val).toArray
       (wordsOf m22SigArrs.size m22Words) 4 = true := by
-  have h := m22_chain_check
+  have h := CertificateChecks.KernelItem434.m22_chain
   simp only [m22ChainCheck, Bool.and_eq_true] at h
   exact h.1
 
 theorem m22_orbits :
     rawOrbitSizes 22 (pushWords 22 m22SigArrs m22Words) (m22Base.map Fin.val).toArray =
       [22, 21, 20, 16, 3] := by
-  have h := m22_chain_check
+  have h := CertificateChecks.KernelItem434.m22_chain
   simp only [m22ChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -48,7 +49,7 @@ theorem m22_sifts :
         (m22Base.map Fin.val).toArray 0 m22E1 = true ∧
       siftA 22 (rawLevels 22 (pushWords 22 m22SigArrs m22Words) (m22Base.map Fin.val).toArray)
         (m22Base.map Fin.val).toArray 0 m22E2 = true := by
-  have h := m22_sift_check
+  have h := CertificateChecks.KernelItem434.m22_sift
   simp only [m22SiftCheck, m22Levels, m22GenS, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -65,12 +66,12 @@ theorem closure_m22Sig :
     · exact ⟨_, rep_m22GenB, m22_sifts.2.1⟩
 
 theorem m22_e9 : e9Check 22 m22E1 m22E2 = true := by
-  have h := m22_elt_check
+  have h := CertificateChecks.KernelItem434.m22_elt
   simp only [m22EltCheck, Bool.and_eq_true] at h
   exact h.1
 
 theorem m22_sig : sigCheck 22 m22SigArrs m22Ords m22PExps m22E1 m22E2 = true := by
-  have h := m22_elt_check
+  have h := CertificateChecks.KernelItem434.m22_elt
   simp only [m22EltCheck, Bool.and_eq_true] at h
   exact h.2
 
@@ -122,8 +123,8 @@ theorem item434Spor_M22_9 :
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num)
   refine Item434SporGen.item434SporAtCard_nine_of_kill9 b' ?_
     (by rw [CFSG.Sporadic.Mathieu.card_M22]; norm_num) Item434SporGen.kill9_m22
-  exact Item434Spor.not_three_dvd_card_outer_of_le_two
-    (Sec4.card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+  exact not_three_dvd_card_outer_of_le_two
+    (HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Quasithin.H13.J4.center_M22
       CFSG.Sporadic.Schreier.m22_mulAut_card)
 
 end Families

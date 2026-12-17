@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S45Edge
 import CFSG.Quasithin.MS93.S4A42Coc
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,31 +14,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped Matrix
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Fintype F]
-
-omit [Finite G] [Fintype F] in
-theorem commN_ne_bot {A : Subgroup (SL3 F)} (hA : A ≠ ⊥) : commN A ≠ ⊥ := by
-  intro hbot
-  apply hA
-  rw [Subgroup.eq_bot_iff_forall]
-  intro g hg
-  have hmat : ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-    ext i j
-    have hx : ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single j 1 - Pi.single j 1 = 0 := by
-      have := sub_mem_commN hg (Pi.single j (1 : F))
-      rw [hbot, Submodule.mem_bot] at this
-      exact this
-    have := congrFun (sub_eq_zero.mp hx) i
-    simpa [Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply, eq_comm] using this
-  exact Subtype.ext hmat
-
-omit [Finite G] [Fintype F] in
-theorem fixN_ne_top {A : Subgroup (SL3 F)} (hA : A ≠ ⊥) : fixN A ≠ ⊤ := by
-  intro htop
-  apply commN_ne_bot hA
-  rw [eq_bot_iff, commN, Submodule.span_le]
-  rintro _ ⟨g, hg, x, rfl⟩
-  have hx : x ∈ fixN A := htop ▸ Submodule.mem_top
-  simp [hx g hg]
 
 namespace Ctx
 
@@ -119,7 +95,7 @@ theorem fixN_natImage_zm (hc : IsCritical (puAmalgam c.hyp.le) x x')
   symm
   apply Submodule.eq_of_le_of_finrank_le hle
   have hlt : Module.finrank F ↥(fixN (natImage ψ (ZM (puAmalgam c.hyp.le) x'))) < 3 := by
-    have := Submodule.finrank_lt (fixN_ne_top hne)
+    have := Submodule.finrank_lt (S4A.F.fixN_ne_top hne)
     rwa [Module.finrank_fin_fun] at this
   omega
 
@@ -188,7 +164,7 @@ theorem zm_inf_qv (hc : IsCritical (puAmalgam c.hyp.le) x x')
   have hn : Zloc h.le L x ≤ Subgroup.normalizer (Uloc h.le L x : Set _) :=
     (zloc_le_centralizer_stab h c.full hx).trans ((Subgroup.centralizer_le hUs).trans
       (Subgroup.centralizer_le_normalizer _))
-  rw [zm_eq_uloc_sup_zloc h c.full hx, sup_comm, sup_inf_eq_of_le hZQ hn, c.uloc_inf_qv hc hψ,
+  rw [zm_eq_uloc_sup_zloc h c.full hx, sup_comm, CFSG.sup_inf_eq_of_le' hZQ hn, c.uloc_inf_qv hc hψ,
     c.zh_eq_usup_sup_zloc hψ hx hadj, sup_comm]
 
 end Natural

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxOrthogonal
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerivedD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 public import CFSG.Adapters.CatalogueFieldBridges.Exceptional
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -51,7 +53,7 @@ theorem catalogueOver_adjointGroup_G2 {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤
 theorem exists_ne_comm_commutator_adjointGroup_G2_two {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) :
     ∃ a b : ↥(commutator ↥(adjointGroup Tag.G2 F)), a * b ≠ b * a := by
-  obtain ⟨hDs, hDcard⟩ := ExcCopy.g2Two_derived_exc hF
+  obtain ⟨hDs, hDcard⟩ := QuasithinUnique.Id2519.g2Two_derived hF
   have := hDs
   by_contra hcon
   push Not at hcon
@@ -66,7 +68,7 @@ theorem catalogueOver_commutator_adjointGroup_G2_two {F : Type} [Field F] [Finit
     CatalogueOver 2 2 ↥(commutator ↥(adjointGroup Tag.G2 F)) := by
   classical
   have hLie := CFSG.Quasithin.EmptyFaithfulMultiple.g2TwoDerivedUnitaryTransport_holds F hF
-  obtain ⟨hDs, -⟩ := ExcCopy.g2Two_derived_exc hF
+  obtain ⟨hDs, -⟩ := QuasithinUnique.Id2519.g2Two_derived hF
   have := hDs
   have hDnc := exists_ne_comm_commutator_adjointGroup_G2_two hF
   have hZ : Subgroup.center ↥(commutator ↥(adjointGroup Tag.G2 F)) = ⊥ :=
@@ -94,14 +96,14 @@ theorem compsWith_catalogueOver_adjointGroup_G2 {ℓ f : ℕ} [Fact ℓ.Prime] (
   classical
   have : Fintype F := Fintype.ofFinite F
   by_cases h2 : Nat.card F = 2
-  · obtain ⟨hDs, -⟩ := ExcCopy.g2Two_derived_exc h2
+  · obtain ⟨hDs, -⟩ := QuasithinUnique.Id2519.g2Two_derived h2
     have := hDs
     have hpow : ℓ ^ f = 2 := hF.symm.trans h2
     obtain ⟨hℓ, hf1⟩ := Nat.prime_two.pow_eq_iff.mp hpow
     subst hℓ
     subst hf1
     exact compsWith_of_commutator
-      (LieSemisimple.isQuasisimple_of_isSimpleGroup hDs
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hDs
         (exists_ne_comm_commutator_adjointGroup_G2_two h2))
       (catalogueOver_commutator_adjointGroup_G2_two h2)
   · have hF3 : 3 ≤ Nat.card F := by
@@ -352,7 +354,7 @@ theorem compIdxAt_D4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q)
     CompIdxAt p (.D 4 q) (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group := by
   classical
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hFcard : Nat.card F = q.p ^ q.exponent := by
     change Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) =
@@ -383,7 +385,7 @@ theorem compIdxAt_D4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q)
   have hcoord : CompIdxAt p (.D 4 q) (adjointGroup Tag.D4 F) := by
     intro β hβmem hβp hβ1 J hJ
     have hpow : ∀ h : adjointGroup Tag.D4 F, (MulAut.conj h) ^ p = 1 → h ^ p = 1 :=
-      fun h hh => CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+      fun h hh => conj_injective_of_center_bot center_adjointGroup_eq_bot
         (by rw [map_pow, hh, map_one])
     by_cases hp3 : p = 3
     · subst hp3

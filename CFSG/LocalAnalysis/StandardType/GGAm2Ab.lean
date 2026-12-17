@@ -30,7 +30,7 @@ private theorem am2ab_card_le_9_of_mulAut_projectiveSL {K : Type} [Field K] [Fin
     norm_num [Finset.prod_Icc_succ_top]
   rw [hGL, mul_one] at hdvd
   have hBdvd : Nat.card B ∣ 2 * 20160 := (Subgroup.card_subgroup_dvd_card B).trans hdvd
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hB)
+  obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB)
   rw [hj] at hBdvd ⊢
   have hj2 : j ≤ 2 := by
     have h40320 : (2 * 20160 : ℕ) = 3 ^ 2 * 4480 := by norm_num
@@ -39,8 +39,8 @@ private theorem am2ab_card_le_9_of_mulAut_projectiveSL {K : Type} [Field K] [Fin
       norm_num
     have hle : j ≤ (2 * 20160 : ℕ).factorization 3 :=
       (Nat.prime_three.pow_dvd_iff_le_factorization (by norm_num)).mp hBdvd
-    rw [h40320, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, h4480] at hle
+    rw [h40320, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply, smul_eq_mul, h4480] at hle
     rw [Nat.Prime.factorization_self Nat.prime_three] at hle
     omega
   calc 3 ^ j ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) hj2

@@ -6,6 +6,8 @@ public import CFSG.Monster.Existence.BabyW2Classes
 public import CFSG.HardMathSupport.Dickson.BMRows.Co2Eleven
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterElevenEbarData
 public import CFSG.Sporadic.Co1Block.Perm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -59,21 +61,13 @@ theorem card_modEq_card_inf_centralizer {H : Type*} [Group H] (K : Subgroup H) [
       right_inv := fun _ => rfl }
   rwa [heq] at hmod
 
-theorem card_inf_centralizer_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (a b : K) :
-    Nat.card ↥(Subgroup.centralizer ({e a} : Set K') ⊓ Subgroup.centralizer ({e b} : Set K')) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set K) ⊓ Subgroup.centralizer ({b} : Set K)) := by
-  refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq,
-    MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, e.injective.eq_iff, e.injective.eq_iff]
-
 section Monster
 
 
 theorem card_pCore_inf_centralizer_eleven_le {x : cent xGmat} (hx : orderOf x = 11) :
     Nat.card ↥(pCore 2 (cent xGmat) ⊓ Subgroup.centralizer ({x} : Set (cent xGmat))) ≤ 32 := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_factorization_eq_one factorization_cent_xGmat_eleven
+  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_card factorization_cent_xGmat_eleven
     orderOf_x11H hx
   have hk1 : x11H ^ k ≠ 1 := by
     intro h1
@@ -281,10 +275,10 @@ theorem card_centralizer_inf_le_of_rank_2048 {X y : CFSG.Blueprint.NativeSporadi
       Subgroup.centralizer ({y} : Set CFSG.Blueprint.NativeSporadic.B)) ≤ 88 := by
   obtain ⟨c, hc⟩ := isConj_iff.1 (isConj_phiB_xBar_of_rank hX hr)
   set y₀ : Cbar := phiB.symm (c * y * c⁻¹) with hy₀def
-  have h1 := card_inf_centralizer_mulEquiv (MulAut.conj c) X y
+  have h1 := card_cent_inf_mulEquiv (MulAut.conj c) X y
   simp only [MulAut.conj_apply] at h1
   rw [← h1, hc]
-  have h2 := @card_inf_centralizer_mulEquiv Cbar CFSG.Blueprint.NativeSporadic.B _ Units.instGroup
+  have h2 := @card_cent_inf_mulEquiv Cbar CFSG.Blueprint.NativeSporadic.B _ Units.instGroup
     phiB xBar y₀
   rw [hy₀def, MulEquiv.apply_symm_apply, ← hy₀def] at h2
   rw [h2]

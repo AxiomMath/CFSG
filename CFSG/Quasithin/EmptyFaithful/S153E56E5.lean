@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E56E4
 public import CFSG.Quasithin.EmptyFaithful.S153E56E1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -76,7 +78,7 @@ theorem card_autI_U (cx : Ctx15350 T Mc M V₁ V₂ t) (h51 : Concl15351 cx) (h5
   · exact h.2.1.1
   · exfalso
     obtain ⟨a, ha, b, hb, hne⟩ := h52
-    exact hne (B2F.isElemAbelian_comm hab ha hb)
+    exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
 
 theorem card_N₂ (c : Concl15353One cx N₁ N₂) : Nat.card ↥N₂ = 6 := by
   obtain ⟨e⟩ := c.iso₂
@@ -97,7 +99,7 @@ theorem exists_j (H : Hyps56 cx N₁ N₂ g s y) :
     have h6' : Nat.card ↥(N₂i cx N₂) = 6 := h6
     rw [h6'] at this
     exact absurd this (by norm_num)
-  obtain ⟨φ, hφU, hφN₂⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨φ, hφU, hφN₂⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨u', hu'U, hu'⟩ := (mem_autI hV).1 hφU
   have hyYU := y_mem_YU H
   have hyN := y_mem_N H
@@ -110,7 +112,7 @@ theorem exists_j (H : Hyps56 cx N₁ N₂ g s y) :
     have h2 : φ ∈ Ω := h1 hφU
     rw [← hΩ] at h2
     exact h2
-  obtain ⟨a, ha, b, hb, hab⟩ := S153E55.mem_sup_of_comm hcomm hφsup
+  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm hφsup
   have ha1 : a ≠ 1 := by
     intro h1
     apply hφN₂

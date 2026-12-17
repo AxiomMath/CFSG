@@ -18,11 +18,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private lemma two_mul_div_two_of_even {n : ℕ} (hn : Even n) :
-    (n / 2) * 2 = n := by
-  rcases hn with ⟨k, hk⟩
-  omega
-
 private lemma complementary_half_product {q a b : ℕ} (hq : Odd q)
     (ha : a = (q - 1) / 2 ∨ a = (q + 1) / 2)
     (hb : b = (q - 1) / 2 ∨ b = (q + 1) / 2)
@@ -38,13 +33,13 @@ private lemma complementary_half_product {q a b : ℕ} (hq : Odd q)
       omega
     · have h2a : 2 * a = q - 1 := by
         rw [ha1, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m
           omega)
       have h2b : 2 * b = q + 1 := by
         rw [hb2, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m + 1
           omega)
@@ -60,13 +55,13 @@ private lemma complementary_half_product {q a b : ℕ} (hq : Odd q)
   · rcases hb with hb1 | hb2
     · have h2a : 2 * a = q + 1 := by
         rw [ha2, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m + 1
           omega)
       have h2b : 2 * b = q - 1 := by
         rw [hb1, mul_comm]
-        exact two_mul_div_two_of_even (by
+        exact Nat.div_two_mul_two_of_even (by
           rcases hq with ⟨m, hm⟩
           use m
           omega)

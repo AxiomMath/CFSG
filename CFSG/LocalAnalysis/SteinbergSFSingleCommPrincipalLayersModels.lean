@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardClosure
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,10 +48,6 @@ theorem mem_ker_restrictTo (h : Y.map f = D) {y : Y} :
   rw [MonoidHom.mem_ker, Subtype.ext_iff]
   rfl
 
-theorem card_mul_relIndex {H K : Subgroup X} (hHK : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  rw [relIndex, ← Nat.card_congr (subgroupOfEquivOfLe hHK).toEquiv, card_mul_index]
-
 theorem exists_sylow_sup_zpowers [Finite X] {Y V : Subgroup X} {t : X}
     (hV : ∃ R : Sylow 2 ↥Y, (R : Subgroup ↥Y).map Y.subtype = V)
     (htY : t ∈ normalizer (Y : Set X)) (htV : t ∈ normalizer (V : Set X)) (ht : orderOf t = 2)
@@ -64,7 +64,7 @@ theorem exists_sylow_sup_zpowers [Finite X] {Y V : Subgroup X} {t : X}
     obtain ⟨hxN, hxt⟩ := mem_inf.mp hx
     obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hxt
     have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-    rcases RootAxisTwoCore.zpow_eq_one_or_eq ht2 m with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 m with h1 | h1
     · rw [h1]
       exact one_mem _
     · rw [h1] at hxN
@@ -77,8 +77,8 @@ theorem exists_sylow_sup_zpowers [Finite X] {Y V : Subgroup X} {t : X}
   rw [hct] at hcY hcV
   obtain ⟨a, ha⟩ := hV2.exists_card_eq
   refine ⟨sup_le_sup_right hVY _, IsPGroup.of_card (n := a + 1) (by rw [hcV, ha, pow_succ]), ?_⟩
-  have h1 := card_mul_relIndex hVY
-  have h2 := card_mul_relIndex (sup_le_sup_right hVY (zpowers t))
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hVY
+  have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (sup_le_sup_right hVY (zpowers t))
   rw [hcV, hcY, ← h1] at h2
   have h3 : Nat.card V * 2 * (V ⊔ zpowers t).relIndex (Y ⊔ zpowers t) =
       Nat.card V * 2 * V.relIndex Y := by rw [h2]; ring
@@ -118,7 +118,7 @@ theorem le_or_mul_self_eq_one {P : Type*} [Group P] {C : Subgroup P}
   by_cases h : A ≤ C
   · exact Or.inl h
   right
-  obtain ⟨x, hxA, hxC⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  obtain ⟨x, hxA, hxC⟩ := not_le_iff_exists_mem_notMem.mp h
   have hmem : ∀ y, y ∉ C → τ⁻¹ * y ∈ C := fun y hy => by
     rw [mul_mem_iff_of_index_two hidx]
     exact ⟨fun h1 => absurd (inv_mem_iff.mp h1) hτC, fun h1 => absurd h1 hy⟩
@@ -170,8 +170,8 @@ theorem false_of_odd_psl_two (hq : Odd (Nat.card k)) {D : Type*} [Group D]
       hle (mem_subgroupOf.mpr (map_mono hEA (mem_subgroupOf.mp hx)))
     have : IsCyclic C := hCcyc
     have : IsCyclic E'' := Subgroup.isCyclic_of_le hE''C
-    have h2 := CFSG.ComponentClassification.OutcomeLocal.card_le_two_of_isCyclic_of_sq_eq_one
-      (Z := E'') fun z => by
+    have h2 := Walter.Transitivity.card_le_two_of_isCyclic
+      (E := E'') fun z => by
         obtain ⟨e, he, hez⟩ := mem_map.mp (mem_subgroupOf.mp z.2)
         apply Subtype.ext
         apply Subtype.ext
@@ -200,12 +200,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 @[expose] noncomputable def statedProjSLTwoEquiv (F : Type) [Field F] [CharP F 2] :
     StatedProj (StatedSL 2 F) ≃* SL(2, F) :=
   (statedProjEquivProjectiveSL 2 F).trans (LinearCover.projectiveSLTwoEquivSL F)
-
-theorem charP_two_of_card {F : Type*} [Field F] [Finite F] {m : ℕ} (h : Nat.card F = 2 ^ m) :
-    CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem scalars_statedSL_three {F : Type} [Field F] [Finite F] :
     IsCyclic ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)) ∧

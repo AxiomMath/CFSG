@@ -26,11 +26,6 @@ theorem rep_root {codes : ℕ} (hc : codesOK codes = true) (bits : ℕ) {r : ℕ
     Rep (rootB codes bits r b₀.toNat b₁.toNat) (toMat (Native.rootMat codes bits r b₀ b₁)) :=
   rep_rootB codes bits r b₀ b₁ hr fun _ hl => code_lt_of_codesOK hc hr hl
 
-theorem rep_mul {A B : ℕ} {X Y : Native.Mat} (hA : Rep A (toMat X)) (hB : Rep B (toMat Y)) :
-    Rep (mulB A B) (toMat (Native.mul X Y)) := by
-  rw [toMat_mul]
-  exact rep_mulB hA hB
-
 theorem rep_pow {A : ℕ} {X : Native.Mat} (hA : Rep A (toMat X)) (m : ℕ) :
     Rep (powB A m) (toMat (Native.pow X m)) := by
   rw [toMat_pow]

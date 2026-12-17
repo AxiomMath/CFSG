@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,7 +22,7 @@ private noncomputable def avgEnd (S : Subgroup (V ≃ₗ[K] V)) [Fintype S] : V 
 
 private theorem avgEnd_apply (S : Subgroup (V ≃ₗ[K] V)) [Fintype S] (v : V) :
     avgEnd S v = (Fintype.card S : K)⁻¹ • ∑ s : S, (s : V ≃ₗ[K] V) v := by
-  simp only [avgEnd, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_coe]
+  simp only [avgEnd, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
 
 variable {S : Subgroup (V ≃ₗ[K] V)} [Fintype S]
 
@@ -45,14 +47,6 @@ private theorem avgEnd_avgEnd (hS : (Fintype.card S : K) ≠ 0) (v : V) :
     avgEnd S (avgEnd S v) = avgEnd S v :=
   avgEnd_of_fixed hS fun _ ha => apply_avgEnd ha v
 
-private theorem apply_inv_apply'' (g : V ≃ₗ[K] V) (w : V) : g (g⁻¹ w) = w := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]
-  rfl
-
-private theorem inv_apply_apply'' (g : V ≃ₗ[K] V) (w : V) : g⁻¹ (g w) = w := by
-  rw [← mul_apply_eq_comp, inv_mul_cancel]
-  rfl
-
 private theorem commute_avgEnd {g : V ≃ₗ[K] V}
     (hg : g ∈ Subgroup.normalizer (S : Set (V ≃ₗ[K] V))) (v : V) :
     g (avgEnd S v) = avgEnd S (g v) := by
@@ -71,7 +65,7 @@ private theorem commute_avgEnd {g : V ≃ₗ[K] V}
       right_inv := fun s => Subtype.ext (by simp only; group) }
   refine Fintype.sum_equiv φ _ _ fun s => ?_
   change g ((s : V ≃ₗ[K] V) v) = (g * s * g⁻¹) (g v)
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_apply'']
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.inv_apply_apply']
 
 end Avg
 
@@ -98,7 +92,7 @@ private theorem idem_fix_eichler_sub (h2 : (2 : K) ≠ 0) {u w : V} (hu : Q u = 
     (hpE : ∀ z, p (eichler Q u w z) = eichler Q u w (p z)) {t : V} (ht : p t = t)
     (htu : polar Q t u ≠ 0) (z : V) : p (eichler Q u w z - z) = eichler Q u w z - z := by
   have hww : polar Q w w ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQw
   have hpN : ∀ y, p (eichler Q u w y - y) = eichler Q u w (p y) - p y := fun y => by
     rw [map_sub, hpE]
@@ -154,7 +148,7 @@ private theorem commutatorElement_apply_eq_of_smul {g h : V ≃ₗ[K] V} {z : V}
       rw [zero_smul] at hk
       exact hz (k.injective (by rw [hk, map_zero]))
     refine ⟨hγ, k.injective ?_⟩
-    rw [apply_inv_apply'', map_smul, hk, smul_smul, inv_mul_cancel₀ hγ, one_smul]
+    rw [lh_app_inv, map_smul, hk, smul_smul, inv_mul_cancel₀ hγ, one_smul]
   obtain ⟨hα, hg'⟩ := hinv g hg
   obtain ⟨hβ, hh'⟩ := hinv h hh
   have e : ⁅g, h⁆ z = g (h (g⁻¹ (h⁻¹ z))) := by
@@ -255,7 +249,7 @@ theorem eichler_commute_of_isPGroup_two {e₀ w₁ w₂ : V} (he : Q e₀ = 0)
   have hκ : ∀ c, c ≠ 1 → -(polar Q z₀ e₀ *
       polar Q (wv (Multiplicative.toAdd c)) (wv (Multiplicative.toAdd c))) ≠ 0 :=
     fun c hc => by
-      rw [polar_self_eq_two_mul]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       exact neg_ne_zero.2 (mul_ne_zero hz₀ (mul_ne_zero h2 (hQc c hc)))
   have hne1 : ∀ c, c ≠ 1 → E c ≠ 1 := by
     intro c hc h
@@ -441,8 +435,8 @@ theorem eichler_commute_of_isPGroup_two {e₀ w₁ w₂ : V} (he : Q e₀ = 0)
           inv_mem' := by
             rintro g ⟨hg1, hg2⟩
             refine ⟨fun v => g.injective ?_, fun v hv => g.injective ?_⟩
-            · rw [← hg1, apply_inv_apply'', apply_inv_apply'']
-            · rw [apply_inv_apply'', hg2 v hv] }
+            · rw [← hg1, lh_app_inv, lh_app_inv]
+            · rw [lh_app_inv, hg2 v hv] }
       have hDH : D ≤ H₀ := hD ▸ Subgroup.zpowers_le.2 ⟨hy_pr, h⟩
       have hcomm : ⁅S, D⁆ = ⊥ := by
         rw [eq_bot_iff, Subgroup.commutator_le]
@@ -455,9 +449,9 @@ theorem eichler_commute_of_isPGroup_two {e₀ w₁ w₂ : V} (he : Q e₀ = 0)
         change s (d (s⁻¹ (d⁻¹ v))) = v
         have hu : pr (v - pr v) = 0 := by rw [map_sub, hpr_idem, sub_self]
         have h1 : s (d (s⁻¹ (d⁻¹ (pr v)))) = pr v := by
-          rw [← hdi1, hpr_s _ hsi, ← hd1, apply_inv_apply'', hpr_s _ hs]
+          rw [← hdi1, hpr_s _ hsi, ← hd1, lh_app_inv, hpr_s _ hs]
         have h2 : s (d (s⁻¹ (d⁻¹ (v - pr v)))) = v - pr v := by
-          rw [hdi2 _ hu, hd2 _ (by rw [hpr_s' _ hsi]; exact hu), apply_inv_apply'']
+          rw [hdi2 _ hu, hd2 _ (by rw [hpr_s' _ hsi]; exact hu), lh_app_inv]
         have hv : d⁻¹ v = d⁻¹ (pr v) + d⁻¹ (v - pr v) := by rw [← map_add, add_sub_cancel]
         rw [hv, map_add, map_add, map_add, h1, h2, add_sub_cancel]
       rw [← hSS, hcomm]
@@ -493,7 +487,7 @@ theorem eichler_commute_of_isPGroup_two {e₀ w₁ w₂ : V} (he : Q e₀ = 0)
       inv_mem' := fun {g} hg => by
         change g⁻¹ e₀ = e₀
         apply g.injective
-        rw [apply_inv_apply'']
+        rw [lh_app_inv]
         exact hg.symm }
   have hDH₁ : D ≤ H₁ := hD ▸ Subgroup.zpowers_le.2 (eichler_apply_self (Q := Q) e₀ _)
   have hSe₀ : ∀ s ∈ S, ∃ γ : K, s e₀ = γ • e₀ := by

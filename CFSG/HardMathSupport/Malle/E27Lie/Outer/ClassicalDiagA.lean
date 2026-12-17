@@ -19,7 +19,7 @@ theorem conjAut_inner_of_det_eq_one {A : GL (Fin n) F}
     ∃ k : projectiveSL n F, conjAut n F A = MulAut.conj k := by
   let X : SpecialLinearGroup (Fin n) F := ⟨(A : Matrix (Fin n) (Fin n) F), hd⟩
   have hX : SpecialLinearGroup.toGL X = A := Units.ext rfl
-  exact ⟨proj n F X, by rw [← CFSG.LieType.SeitzGeneration.conjAut_toGL, hX]⟩
+  exact ⟨proj n F X, by rw [← LocalAnalysis.RankFourTheoremC.l212in_conjAut_toGL, hX]⟩
 
 theorem exists_inner_of_charThree (hn : 3 ≤ n) [CharP F 3] (A : GL (Fin n) F) (c : Fˣ)
     (hc : A ^ 3 = GeneralLinearGroup.scalar (Fin n) c) :
@@ -33,7 +33,7 @@ theorem exists_inner_of_charThree (hn : 3 ≤ n) [CharP F 3] (A : GL (Fin n) F) 
     exact c.ne_zero (by rw [← hγ]; norm_num)
   let S : GL (Fin n) F := GeneralLinearGroup.scalar (Fin n) (Units.mk0 γ⁻¹ (inv_ne_zero hγ0))
   have hS1 : conjAut n F S = 1 :=
-    (ProjectivePlane.conjAut_eq_one_iff hn S).2 ⟨_, rfl⟩
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn S).2 ⟨_, rfl⟩
   have hM3 : ((A : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) ^ 3 =
       (c : F) • (1 : Matrix (Fin n) (Fin n) F) := by
     have e := congrArg (fun u : GL (Fin n) F => (u : Matrix (Fin n) (Fin n) F)) hc
@@ -66,7 +66,7 @@ theorem exists_fixed_perfect_three_of_diag (hn : 4 ≤ n) (A : GL (Fin n) F)
     (hA3 : conjAut n F A ^ 3 = 1) (hout : ∀ k : projectiveSL n F, conjAut n F A ≠ MulAut.conj k) :
     ∃ Q : Subgroup (projectiveSL n F), (∀ x ∈ Q, conjAut n F A x = x) ∧ ⁅Q, Q⁆ = Q ∧
       3 ∣ Nat.card Q := by
-  obtain ⟨c, hc⟩ := (ProjectivePlane.conjAut_eq_one_iff (by omega) (A ^ 3)).mp
+  obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (by omega) (A ^ 3)).mp
     (by rw [map_pow]; exact hA3)
   have h3 : (3 : F) ≠ 0 := by
     intro h3

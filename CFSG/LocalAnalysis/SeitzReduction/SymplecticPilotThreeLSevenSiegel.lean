@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeLSevenPieces
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeLSevenModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeLSevenNormal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -198,7 +200,7 @@ theorem false_of_siegel_normal_of_oddGraph (hset : SeitzSetting G L) {f : ℕ}
 theorem spThreeLinearOddTrivialSiegelInput_holds :
     SpThreeLinearOddTrivialSiegelInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t hto hKt hroot htw htX hnorm
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   exact false_of_siegel_normal_of_oddGraph hset hKc hf e htC hto
     (spThreeOddGraphNormalized_of_twisted hset hKc hf e htC hto 2 (hroot 2) htw) htX hnorm
 

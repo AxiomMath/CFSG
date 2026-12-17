@@ -45,7 +45,7 @@ theorem succ_le_deltaN_of_mBarGT (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 
   obtain ⟨hUV, t, ⟨htM, htC⟩, ⟨k, hk⟩, W, hWV, -, hUW, hWt, hP⟩ := hU
   by_cases hct : CentralizesMod V₀ V t
   · exfalso
-    obtain ⟨w, hwW, hwt⟩ := IsConcreteLE.not_le_iff_exists.1 hWt
+    obtain ⟨w, hwW, hwt⟩ := not_le_iff_exists_mem_notMem.1 hWt
     have hwM : w ∈ D.M := hVM (hWV hwW)
     have hz1 : w⁻¹ * t⁻¹ * w * t ≠ 1 := by
       intro hz

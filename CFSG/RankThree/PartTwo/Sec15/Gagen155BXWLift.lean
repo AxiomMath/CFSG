@@ -22,7 +22,7 @@ theorem inf_pPrimeCoreOf_le (p : ℕ) [Fact p.Prime] {X M : Subgroup G} (hXM : X
     X ⊓ pPrimeCoreOf p M ≤ pPrimeCoreOf p X := by
   have hN : X ⊓ pPrimeCoreOf p M ≤ X := inf_le_left
   have hnorm : X ≤ Subgroup.normalizer (↑(X ⊓ pPrimeCoreOf p M) : Set G) :=
-    Subgroup.le_normalizer_inf Subgroup.le_normalizer
+    section13_le_normalizer_inf Subgroup.le_normalizer
       (hXM.trans (le_normalizer_pPrimeCoreOf p M))
   have hcop : Nat.Coprime p (Nat.card ↥(X ⊓ pPrimeCoreOf p M)) :=
     (coprime_card_pPrimeCoreOf p M).coprime_dvd_right
@@ -213,7 +213,7 @@ theorem le_img148_inSubgroup_perfectResidual {A M : Subgroup G} [(ker148 A M).No
     rw [CFSG.SignalizerFunctorTheorem.Nonsolvable.map_perfectResidual_map
         (QuotientGroup.mk' (ker148 A M)) Y]
   rw [hperf]
-  exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect hEp hEB
+  exact Classical2.le_map_perfectResidual hEp hEB
 
 theorem oPrimeResidualOf_le_of_img148_le {A M : Subgroup G} [(ker148 A M).Normal]
     {K H I : Subgroup G} (hKI : oPrimeResidualOf 3 K ≤ I) (hHI : H ≤ I) (hIM : I ≤ M)

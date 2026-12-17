@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.SYMB.Delta5Fix
 public import CFSG.CGT.PushingUpLit.SYMB.Split5
 public import CFSG.CGT.PushingUpLit.SYMB.Coho5
 public import CFSG.GroupTheory.CoprimeSectionStability
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -15,103 +16,6 @@ open scoped commutatorElement
 open CFSG.ComponentClassification.AschbacherTheorem3 (centerOf frattiniOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem three_subgroups_mem_k334 {N H₁ H₂ H₃ : Subgroup G}
-    (hn₁ : H₁ ≤ Subgroup.normalizer (N : Set G)) (hn₂ : H₂ ≤ Subgroup.normalizer (N : Set G))
-    (hn₃ : H₃ ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) {x y z : G} (hx : x ∈ H₁) (hy : y ∈ H₂) (hz : z ∈ H₃) :
-    ⁅⁅x, y⁆, z⁆ ∈ N := by
-  have hconj : ∀ g ∈ Subgroup.normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have hu : ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ ∈ N := by
-    rw [← commutatorElement_inv]
-    exact N.inv_mem (h2 (Subgroup.commutator_mem_commutator
-      (Subgroup.commutator_mem_commutator (H₃.inv_mem hz) (H₁.inv_mem hx)) hy))
-  have hv : ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ ∈ N := by
-    rw [← commutatorElement_inv]
-    exact N.inv_mem (h1 (Subgroup.commutator_mem_commutator
-      (Subgroup.commutator_mem_commutator (H₂.inv_mem hy) hz) (H₁.inv_mem hx)))
-  have hxz := mul_mem (hn₁ hx) (hn₃ hz)
-  have hxy := mul_mem (hn₁ hx) (hn₂ hy)
-  have e1 : ⁅⁅x, y⁆, z⁆ = (x * y * ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ * (x * y)⁻¹) *
-      (x * z * ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ * (x * z)⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e1]
-  exact mul_mem (hconj _ hxy _ hv) (hconj _ hxz _ hu)
-
-omit [Finite G] in
-private theorem three_subgroups_le_k334 {N H₁ H₂ H₃ : Subgroup G}
-    (hn₁ : H₁ ≤ Subgroup.normalizer (N : Set G)) (hn₂ : H₂ ≤ Subgroup.normalizer (N : Set G))
-    (hn₃ : H₃ ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  have hconj : ∀ g ∈ Subgroup.normalizer (N : Set G), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have key : ∀ w ∈ ⁅H₁, H₂⁆, w ∈ Subgroup.normalizer (N : Set G) ∧ ∀ z ∈ H₃, ⁅w, z⁆ ∈ N := by
-    intro w hw
-    have hw' : w ∈ Subgroup.closure {g : G | ∃ g₁ ∈ H₁, ∃ g₂ ∈ H₂, ⁅g₁, g₂⁆ = g} := hw
-    clear hw
-    induction hw' using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨x, hx, y, hy, rfl⟩ := hw
-      refine ⟨?_, fun z hz => three_subgroups_mem_k334 hn₁ hn₂ hn₃ h1 h2 hx hy hz⟩
-      have hxN := hn₁ hx
-      have hyN := hn₂ hy
-      rw [commutatorElement_def]
-      exact mul_mem (mul_mem (mul_mem hxN hyN) (inv_mem hxN)) (inv_mem hyN)
-    | one => exact ⟨one_mem _, fun z _ => by simp⟩
-    | mul a b _ _ iha ihb =>
-      refine ⟨mul_mem iha.1 ihb.1, fun z hz => ?_⟩
-      have e1 : ⁅a * b, z⁆ = (a * ⁅b, z⁆ * a⁻¹) * ⁅a, z⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      exact mul_mem (hconj _ iha.1 _ (ihb.2 z hz)) (iha.2 z hz)
-    | inv a _ iha =>
-      refine ⟨inv_mem iha.1, fun z hz => ?_⟩
-      have e1 : ⁅a⁻¹, z⁆ = a⁻¹ * (⁅a, z⁆)⁻¹ * a := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      have := hconj _ (inv_mem iha.1) _ (N.inv_mem (iha.2 z hz))
-      simpa using this
-  exact Subgroup.commutator_le.mpr fun w hw z hz => (key w hw).2 z hz
-
-omit [Finite G] in
-private theorem mem_normalizer_commutator_k334 {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    (Subgroup.mem_normalizer_iff_map_conj_eq).mp hX,
-    (Subgroup.mem_normalizer_iff_map_conj_eq).mp hY]
-
-omit [Finite G] in
-private theorem commutator_le_left_of_le_normalizer_k334 {X Y : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (X : Set G)) : ⁅X, Y⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [show ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) by rw [commutatorElement_def]; group]
-  exact X.mul_mem hx ((Subgroup.mem_normalizer_iff.mp (hY hy) x⁻¹).mp (X.inv_mem hx))
-
-omit [Finite G] in
-private theorem commutator_eq_commutator_commutator_k334 {A L : Subgroup G}
-    (hL : ⁅L, L⁆ = L) (hAL : A ≤ Subgroup.normalizer (L : Set G)) :
-    ⁅A, L⁆ = ⁅⁅A, L⁆, L⁆ := by
-  set W := ⁅⁅A, L⁆, L⁆ with hW
-  refine le_antisymm ?_ ?_
-  · have hAW : A ≤ Subgroup.normalizer (W : Set G) := fun a ha =>
-      mem_normalizer_commutator_k334
-        (mem_normalizer_commutator_k334 (Subgroup.le_normalizer ha) (hAL ha)) (hAL ha)
-    have hLW : L ≤ Subgroup.normalizer (W : Set G) := fun l hl =>
-      mem_normalizer_commutator_k334 (Subgroup.normalizer_commutator_ge_right A L hl)
-        (Subgroup.le_normalizer hl)
-    have h1 : ⁅⁅L, A⁆, L⁆ ≤ W := by rw [Subgroup.commutator_comm L A]
-    have h3 := three_subgroups_le_k334 (N := W) (H₁ := L) (H₂ := L) (H₃ := A) hLW hLW hAW h1
-      le_rfl
-    rw [hL, Subgroup.commutator_comm L A] at h3
-    exact h3
-  · exact commutator_le_left_of_le_normalizer_k334 (Subgroup.normalizer_commutator_ge_right A L)
 
 omit [Finite G] in
 private theorem comm_le_inf_k334 {D Q : Subgroup G}
@@ -138,7 +42,7 @@ private theorem comm_N₀_D_sup_N₁_k334 {D N₀ N₁ : Subgroup G} (h01 : N₁
     (hD0 : D ≤ Subgroup.normalizer (N₀ : Set G)) (hnat : NatA5Sec D N₀ N₁) :
     ⁅N₀, D⁆ ⊔ N₁ = N₀ := by
   obtain ⟨φ, ψ, hφs, hψs, hψk, hψeq⟩ := hnat
-  have hSle : ⁅N₀, D⁆ ≤ N₀ := commutator_le_left_of_le_normalizer_k334 hD0
+  have hSle : ⁅N₀, D⁆ ≤ N₀ := commutator_le_left_of_le_normalizer hD0
   let S' : Subgroup ↥N₀ := (⁅N₀, D⁆).subgroupOf N₀
   let T : Subgroup ↥(CFSG.Quasithin.G6.coreMod 5) := S'.map ψ
   have hT : ∀ w : ↥(CFSG.Quasithin.G6.coreMod 5), w ∈ T := by
@@ -227,7 +131,7 @@ private theorem frattini_le_S_inter_N₁_k334 {D Q N₀ N₁ : Subgroup G} (hQ :
 omit [Finite G] in
 private theorem comm_S_eq_self_k334 {D Q : Subgroup G} (hperf : ⁅D, D⁆ = D)
     (hQN : Q ≤ Subgroup.normalizer (D : Set G)) : ⁅⁅Q, D⁆, D⁆ = ⁅Q, D⁆ :=
-  (commutator_eq_commutator_commutator_k334 hperf hQN).symm
+  (CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hQN).symm
 
 private theorem comm_S_S_le_frattini_k334 {D Q : Subgroup G} (hQ : IsPGroup 2 Q)
     (hSQ : ⁅Q, D⁆ ≤ Q) : ⁅⁅Q, D⁆, ⁅Q, D⁆⁆ ≤ frattiniOf ⁅Q, D⁆ := by
@@ -257,7 +161,7 @@ private theorem comm_S_R_le_frattini_k334 {D Q N₀ N₁ : Subgroup G} (hQ : IsP
   have hRN : R ≤ Subgroup.normalizer (S : Set G) := le_trans inf_le_right hQNS
   have hSSN : Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer ((⁅S, S⁆ : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_commutator_k334 hg hg
+    fun g hg => mem_normalizer_commutator_of_mem hg hg
   have hSR_S1 : ⁅S, R⁆ ≤ N₁ :=
     ((Subgroup.commutator_mono le_rfl inf_le_right).trans
       (Subgroup.commutator_mono hSN0 le_rfl)).trans hN0Q
@@ -268,7 +172,7 @@ private theorem comm_S_R_le_frattini_k334 {D Q N₀ N₁ : Subgroup G} (hQ : IsP
   have h2 : ⁅⁅R, D⁆, S⁆ ≤ ⁅S, S⁆ :=
     Subgroup.commutator_mono
       ((Subgroup.commutator_mono inf_le_right le_rfl) : ⁅R, D⁆ ≤ S) le_rfl
-  have hmain := three_subgroups_le_k334 (N := ⁅S, S⁆) (H₁ := D) (H₂ := S) (H₃ := R)
+  have hmain := covtwoc_three_subgroups_le (N := ⁅S, S⁆) (H₁ := D) (H₂ := S) (H₃ := R)
     (fun g hg => hSSN (hDN hg)) (fun g hg => hSSN (Subgroup.le_normalizer hg))
     (fun g hg => hSSN (hRN hg)) h1 h2
   have hDS : ⁅D, S⁆ = S := by
@@ -280,14 +184,6 @@ private theorem comm_S_R_le_frattini_k334 {D Q N₀ N₁ : Subgroup G} (hQ : IsP
   exact hSR_SS.trans hSS_le
 
 omit [Finite G] in
-private theorem commutator_le_right_of_le_normalizer_k334 {X Y : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (Y : Set G)) : ⁅X, Y⁆ ≤ Y := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [show ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ by rw [commutatorElement_def]]
-  exact Y.mul_mem ((Subgroup.mem_normalizer_iff.mp (hX hx) y).mp hy) (Y.inv_mem hy)
-
-omit [Finite G] in
 private theorem monoidHom_eq_one_of_comm_gen_k334 {S D : Subgroup G} {B : Type*} [Group B]
     (hDN : D ≤ Subgroup.normalizer (S : Set G)) (hDS : ⁅D, S⁆ = S) (f : ↥S →* B)
     (hfix : ∀ (d : ↥D) (x : ↥S) (hx' : (d : G) * (x : G) * (d : G)⁻¹ ∈ S),
@@ -296,7 +192,7 @@ private theorem monoidHom_eq_one_of_comm_gen_k334 {S D : Subgroup G} {B : Type*}
   have hgen' : ⁅D, S⁆ ≤ (f.ker).map S.subtype := by
     refine Subgroup.commutator_le.mpr fun d hd s hs => ?_
     have hmem : ⁅d, s⁆ ∈ S :=
-      commutator_le_right_of_le_normalizer_k334 hDN
+      commutator_le_right_of_le_normalizer hDN
         (Subgroup.commutator_mem_commutator hd hs)
     refine Subgroup.mem_map.mpr ⟨⟨⁅d, s⁆, hmem⟩, ?_, rfl⟩
     have hprod : (⟨⁅d, s⁆, hmem⟩ : ↥S) =
@@ -400,7 +296,7 @@ private theorem comm_S_centralizer_D_k334 {D Q N₀ N₁ : Subgroup G}
   have hSN₁ : ⁅S, N₁⁆ = ⊥ := comm_comm_N₁_k334 h01 hD1 hN0Q
   have hS1_cent : S ⊓ N₁ ≤ centerOf S := S_inter_N₁_le_centerOf_k334 hN0Q hSN0 hSN₁
   have hSP_le : ⁅S, P⁆ ≤ S ⊓ N₁ :=
-    le_inf (commutator_le_left_of_le_normalizer_k334 hPN)
+    le_inf (commutator_le_left_of_le_normalizer hPN)
       ((Subgroup.commutator_mono le_rfl inf_le_left).trans
         ((Subgroup.commutator_mono hSN0 le_rfl).trans hN0Q))
   have hDS : ⁅D, S⁆ = S := by
@@ -520,7 +416,7 @@ private theorem comm_Q_R_le_N₁_k334 {D Q N₀ N₁ : Subgroup G} (h01 : N₁ �
     rw [Subgroup.commutator_comm D Q]
     exact (Subgroup.commutator_mono hSN0 hRQ).trans hN0Q
   have h3 : ⁅⁅Q, R⁆, D⁆ ≤ N₁ :=
-    three_subgroups_le_k334 (N := N₁) (H₁ := Q) (H₂ := R) (H₃ := D) hN1Q (hRQ.trans hN1Q) hN1D
+    covtwoc_three_subgroups_le (N := N₁) (H₁ := Q) (H₂ := R) (H₃ := D) hN1Q (hRQ.trans hN1Q) hN1D
       h1 h2
   exact le_N₁_of_comm_le_k334 h01 hnat ((Subgroup.commutator_mono le_rfl hRD).trans hSN0) h3
 

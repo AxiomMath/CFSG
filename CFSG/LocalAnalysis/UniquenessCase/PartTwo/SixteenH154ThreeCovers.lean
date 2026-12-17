@@ -19,13 +19,6 @@ theorem s16h_pRank_conjSubgroup (q : ℕ) (K : Subgroup G) (x : G) :
     CFSG.Open.pRank q (conjSubgroup K x) = CFSG.Open.pRank q K :=
   s16h_pRank_map_aut q K (MulAut.conj x⁻¹)
 
-theorem s16h_three_dvd_card_of_pRank_eq_one {K : Subgroup G} (h : CFSG.Open.pRank 3 K = 1) :
-    3 ∣ Nat.card K := by
-  obtain ⟨E, hEK, -, hE⟩ := CFSG.SectionRank.exists_pRank Nat.prime_three.one_lt K
-  rw [h, pow_one] at hE
-  have h3 : Nat.card E ∣ Nat.card K := Subgroup.card_dvd_of_le hEK
-  rwa [hE] at h3
-
 omit [Finite G] in
 theorem s16h_card_barSub_dvd (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V) {X : Subgroup G}
     (hX : X ≤ stabTil V₀ V) : Nat.card (barSub V₀ V hV X) ∣ Nat.card X := by

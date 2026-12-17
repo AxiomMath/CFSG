@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.CrossedHomPrincipal
 
 import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6KProd
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalPointModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -40,19 +42,6 @@ section Complement
 
 variable {G : Type} [Group G] {L1 L2 S H₀ : Subgroup G} {f : ℕ}
 
-private theorem conj_mem_centerOf_ptc {Q : Subgroup G} {p z : G}
-    (hp : p ∈ Subgroup.normalizer (Q : Set G)) (hz : z ∈ centerOf Q) :
-    p * z * p⁻¹ ∈ centerOf Q := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hp z).mp hz.1,
-    Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-  have hy' : p⁻¹ * y * p ∈ Q := by
-    have e := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hp) y).mp hy
-    rwa [inv_inv] at e
-  have hc := Subgroup.mem_centralizer_iff.mp hz.2 _ hy'
-  calc y * (p * z * p⁻¹) = p * ((p⁻¹ * y * p) * z) * p⁻¹ := by group
-    _ = p * (z * (p⁻¹ * y * p)) * p⁻¹ := by rw [hc]
-    _ = p * z * p⁻¹ * y := by group
-
 private theorem inf_centralizer_comm_ptc {a b : G}
     (ha : a ∈ L1 ⊓ Subgroup.centralizer (H₀ : Set G)) (hb : b ∈ H₀) : a * b = b * a :=
   (Subgroup.mem_centralizer_iff.mp ha.2 b hb).symm
@@ -68,7 +57,7 @@ theorem U4qTorusData.torusCompl_le_normalizer (hT : U4qTorusData L1 L2 S H₀ f)
 theorem U4qTorusData.torusCompl_conj_mem_centerOf (hT : U4qTorusData L1 L2 S H₀ f) :
     ∀ r ∈ L1 ⊓ Subgroup.centralizer (H₀ : Set G) ⊔ H₀, ∀ z ∈ centerOf (pCoreOf 2 L1),
       r * z * r⁻¹ ∈ centerOf (pCoreOf 2 L1) :=
-  fun _ hr _ hz => conj_mem_centerOf_ptc (hT.torusCompl_le_normalizer hr) hz
+  fun _ hr _ hz => u4q_conj_mem_centerOf (hT.torusCompl_le_normalizer hr) hz
 
 theorem U4qLocalData.disjoint_pCoreOf_torusCompl [Finite G] (hH : Hyp111 L1 L2 S)
     (hD : U4qLocalData L1 L2 S f) (hS : Nat.card S = 2 ^ (6 * f))
@@ -77,7 +66,7 @@ theorem U4qLocalData.disjoint_pCoreOf_torusCompl [Finite G] (hH : Hyp111 L1 L2 S
   rw [disjoint_iff, eq_bot_iff]
   rintro x ⟨hxQ, hxR⟩
   obtain ⟨k, hk, h₀, hh, rfl⟩ :=
-    KProd.exists_mul_of_mem_sup_of_comm (fun a ha b hb => inf_centralizer_comm_ptc ha hb) hxR
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => inf_centralizer_comm_ptc ha hb) hxR
   have hh1 : h₀ = 1 := by
     have hL : h₀ ∈ L1 := by
       have e := L1.mul_mem (L1.inv_mem hk.1) (pCoreOf_le 2 L1 hxQ)
@@ -272,7 +261,7 @@ theorem U4qCoordLeft.crossedHomPrincipal_point [Finite G] {F K : Type} [Field F]
   obtain ⟨c, -, hc⟩ := (φ' u).2
   rw [hc, sMat_ie1_if1] at h0
   apply hypSU_ext hU
-  rw [hc, h0, sMat_zero_u4]
+  rw [hc, h0, H13.Sec53F.Unit.sMat_zero_zero_zero]
   rfl
 
 end Complement

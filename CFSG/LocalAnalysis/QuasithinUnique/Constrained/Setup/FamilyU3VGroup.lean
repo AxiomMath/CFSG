@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Skew
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Outer
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -14,16 +15,12 @@ section VAlg
 
 variable {K : Type} [Field K] (σ : K ≃+* K)
 
-theorem map_mul_ringEquiv (M N : Matrix (Fin 3) (Fin 3) K) :
-    (M * N).map σ = M.map σ * N.map σ :=
-  (σ.toRingHom.mapMatrix).map_mul M N
-
 theorem vMat_map (N : Matrix (Fin 3) (Fin 3) K) (a : K × K) :
     (vMat N a).map σ = 1 + σ a.1 • N.map σ + (σ a.2 + σ a.1 ^ 2 / 2) • (N.map σ * N.map σ) := by
   have h2 : σ (2 : K) = 2 := map_ofNat σ 2
   unfold vMat
-  rw [map_add_ringEquiv, map_add_ringEquiv, map_one_ringEquiv, map_smul_ringEquiv,
-    map_smul_ringEquiv, map_mul_ringEquiv]
+  rw [map_add_ringEquiv, map_add_ringEquiv, map_one_ringEquiv, l3ao_h5_map_smul,
+    l3ao_h5_map_smul, RankThree.PartTwo.Sec15.Sylow155R1.res1U3_map_mul]
   simp only [map_add, map_div₀, map_pow, h2]
 
 theorem vMat_map_transpose {N : Matrix (Fin 3) (Fin 3) K} (hN : (N.map σ)ᵀ = -N) {a : K × K}

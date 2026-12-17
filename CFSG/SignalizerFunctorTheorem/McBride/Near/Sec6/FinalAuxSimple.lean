@@ -58,7 +58,7 @@ theorem NT.lcal_eq_singleton
     · obtain ⟨g, hgA, rfl⟩ := ha.exists_conj_A h hJ₀ hJ
       have hgF : g ∈ FN A θ a := by rw [hs]; exact hgA
       have hgN : g ∈ Subgroup.normalizer (J₀ : Set G) := (mem_FN_iff.mp hgF).2 J₀ hJ₀
-      exact Set.mem_singleton_iff.mpr (Nonsolv.L69.map_conj_eq_self_iff.mpr hgN)
+      exact Set.mem_singleton_iff.mpr (map_conjHom_eq_iff_mem_normalizer.mpr hgN)
     · rw [Set.mem_singleton_iff] at hJ
       exact hJ ▸ hJ₀
   refine ⟨J₀, hlc, ?_⟩
@@ -77,7 +77,7 @@ theorem eq_thetaOf_of_simple
   have hJ : J ∈ lcal (θ b) := hlc ▸ Set.mem_singleton J
   have hBc : B ≤ Subgroup.centralizer (kOf (θ b) : Set G) := by
     by_contra hBc
-    obtain ⟨β, hβB, hβc⟩ := IsConcreteLE.not_le_iff_exists.mp hBc
+    obtain ⟨β, hβB, hβc⟩ := not_le_iff_exists_mem_notMem.mp hBc
     have hβA : β ∈ A := hBA hβB
     have hβc' : β ∉ Subgroup.centralizer (J : Set G) := hKJ ▸ hβc
     have hβF : β ∈ FN A θ b := by rw [hs]; exact hβA
@@ -99,7 +99,7 @@ theorem eq_thetaOf_of_simple
     have hsec := h.lemma63a hz1 hzA hzns
     rw [hθ.isFunctor.thetaOf_zpowers hbn.mem hbn.ne_one] at hsec
     exact hBns (isSolvable_of_inf_of_section (K := kOf (θ b))
-      (thetaOf_le_apply hb hb1) (Nonsolv.le_normalizer_kOf (θ b)) hsec hX)
+      (thetaOf_le_apply hb hb1) (Thm41Aux.le_normalizer_kOf (θ b)) hsec hX)
   refine ⟨?_, hBc⟩
   have hsol := hbn.sol_eq_bot h
   have hcen : θ b ≤ Subgroup.centralizer (B : Set G) := by
@@ -107,7 +107,7 @@ theorem eq_thetaOf_of_simple
     rw [Subgroup.mem_centralizer_iff]
     intro β hβ
     have := mem_centralizer_of_mem_centralizer_kOf
-      (hθ.isFunctor.normalized b hbn.mem hbn.ne_one (hBA hβ)) (Nonsolv.le_normalizer_kOf (θ b))
+      (hθ.isFunctor.normalized b hbn.mem hbn.ne_one (hBA hβ)) (Thm41Aux.le_normalizer_kOf (θ b))
       (centralizer_kOf_eq_bot hsol) (hBc hβ)
     exact (Subgroup.mem_centralizer_iff.mp this x hx).symm
   refine le_antisymm ?_ (thetaOf_le_apply hb hb1)
@@ -132,7 +132,7 @@ theorem not_forall_simple
       rw [hθ.isFunctor.eq_of_zpowers_eq (hBA hb) hb1 huA hu1 hz]
     · obtain ⟨hθb, -⟩ := eq_thetaOf_of_simple h hB hb hb1 (hall b hb hbu)
       rw [hθb, ← h.perfRes_thetaOf_eq_kOf hB1 hBA hBns]
-      exact (perfRes_mono (thetaOf_le_apply hu hu1)).trans (h.perfRes_apply_le_kOf huA hu1)
+      exact (Thm53A.perfRes_mono (thetaOf_le_apply hu hu1)).trans (h.perfRes_apply_le_kOf huA hu1)
   have hmem : kOf (θ u) ∈ assoc p A θ :=
     mem_assoc_of_le hθ.prime (apply_mem_assoc hθ huA hu1) (kOf_le _)
       (Nonsolv.le_normalizer_kOf_of_le_normalizer (hθ.isFunctor.normalized u huA hu1))

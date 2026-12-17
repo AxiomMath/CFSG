@@ -186,7 +186,7 @@ theorem twE6_hasLabel_omega1 (hf : 2 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2)
     HasLabel ↥(twE6JStar (Fr := Fr) (_q := q) (ζ := ζ) i) (· = ⟨.twD, 5, f⟩) := by
   have hSM := twE6_dStrongModel_omega1 hf hK hσ hFr hq hq2 hqdvd hζq hζ1 i
   exact hasLabel_of_statedClassicalModel_POmegaMinus hSM.2.1
-    (statedClassicalModel_of_lieModel (t := .POmegaMinus) (n := 5) (r := 2) (e := f)
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (τ := .POmegaMinus) (n := 5) (p := 2) (f := f)
       (by decide) hSM.1)
 
 end Strong

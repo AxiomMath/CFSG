@@ -16,24 +16,12 @@ section Abstract
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem isElemAbelian2_zpowers_of_sq {s : MulAut V} (hs : s ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers s) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers hs
-
-omit [Finite V] in
-theorem dualGrp_sq (f : DualGrp V) : f ^ 2 = 1 := by
-  refine DualGrp.ext fun v => ?_
-  have h : ∀ x : Multiplicative (ZMod 2), x * x = 1 := by decide
-  rw [pow_two]
-  exact h (f v)
-
 theorem not_isFFModule_dualSub_of_one_lt_qOf (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}
     (hsolv : Group.IsSolvable ↥X)
     (hO2 : ∀ Q : Subgroup (MulAut V), Q ≤ X → (Q.subgroupOf X).Normal → IsPGroup 2 Q → Q = ⊥)
     (hq : ¬ qOf X ≤ 1) : ¬ IsFFModule (dualSub X) := by
   intro hff
-  have hWsq : ∀ f : DualGrp V, f ^ 2 = 1 := dualGrp_sq
+  have hWsq : ∀ f : DualGrp V, f ^ 2 = 1 := EmptyFaithfulMultiple.dualGrp_sq_eq_one
   obtain ⟨A, hA, hr⟩ := (isFFModule_iff hWsq).1 hff
   obtain ⟨B, -, hB, -⟩ := B1_4_4_le hWsq hA hr
   obtain ⟨A₀, -, hmin⟩ := B1.exists_isFFStarMin_le hB
@@ -116,7 +104,7 @@ theorem not_isFFModule_dualSub_of_one_lt_qOf (hV : ∀ v : V, v ^ 2 = 1) {X : Su
     norm_num
   have hA2 : IsA2 X (Subgroup.zpowers s) :=
     ⟨Subgroup.zpowers_le.mpr hsX, fun h => hs1 (by simpa using
-      (Subgroup.zpowers_eq_bot.mp h)), isElemAbelian2_zpowers_of_sq hs2⟩
+      (Subgroup.zpowers_eq_bot.mp h)), StabLat.isElemAbelian2_zpowers hs2⟩
   apply hq
   have := qOf_le_iff.mpr ⟨Subgroup.zpowers s, hA2, isQuadratic_zpowers hV hs2, hr⟩
   simpa using this
@@ -173,7 +161,7 @@ theorem autOn_pCore_trivial {M V : Subgroup G} (hred : IsTwoReducedIn M V) :
   have hQeq : autOn (preOn M V Q) V = Q := autOn_preOn hQ
   rw [← hQeq, eq_bot_iff]
   intro a ha
-  obtain ⟨x, hxN, hxD, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hxN, hxD, rfl⟩ := FLc.mem_autOn_iff.mp ha
   exact Subgroup.mem_bot.mpr (A4.conjAct_eq_one_iff.mpr (hDC hxD))
 
 theorem not_isDualFFInt_of_one_lt_qInt {M₀ V : Subgroup G} (hV : IsElemAbelian 2 V)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267P3FieldSL
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 import CFSG.RankThree.PartTwo.KFacts.AutPSpFaithful
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -125,11 +126,6 @@ theorem reindex_mul_sp (A B : Matrix (Kap (Fin 0)) (Kap (Fin 0)) K) :
 theorem coe_spGL (g : SpecialLinearGroup (Kap (Fin 0)) K) :
     ((spGL g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
       reindex spIdx spIdx (g : Matrix (Kap (Fin 0)) (Kap (Fin 0)) K) := rfl
-
-theorem det_of_mem_statedSp_two {A : GL (Fin 2 ⊕ Fin 2) K} (hA : A ∈ StatedSp 2 K) :
-    (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K).det = 1 :=
-  SymplecticGroup.det_eq_one (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.mp
-    ((CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2) (K := K)).le hA))
 
 theorem spGL_injective : Function.Injective (spGL (K := K)) := fun a b h => by
   have h' := congrArg (fun A : GL (Fin 2 ⊕ Fin 2) K =>
@@ -285,7 +281,7 @@ theorem modelB_psp4 {K : Type} [Field K] [Finite K] (hK2 : ringChar K ≠ 2) (hK
       Nat.card_le_card_of_injective _ Subtype.val_injective
     omega
   have hl : CFSG.Open.IsQuasisimple ↥D.Gl :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
       (isQuasisimple_SL (by simp [Lam]) hK4)
   have hZ3 : ∀ z ∈ D.Zt, z ^ 3 = 1 → z = 1 := D.hZ3_of_card (by simp [Kap, Lam])
   have hout : D.ψD ∉ (MulAut.conj : D.XD →* MulAut D.XD).range := by
@@ -294,7 +290,7 @@ theorem modelB_psp4 {K : Type} [Field K] [Finite K] (hK2 : ringChar K ≠ 2) (hK
       (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.spScalars 2 K) (spXEquiv σ hσ3 x hx y)
     have h1 : CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.fieldAut 2 K σ ∈
         (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.conjAut 2 K).range := by
-      rw [← congr_ψD_eq_fieldAut_sp (hσ3 := hσ3) (x := x) (hx := hx), ← hy, congr_conj, ← hg]
+      rw [← congr_ψD_eq_fieldAut_sp (hσ3 := hσ3) (x := x) (hx := hx), ← hy, congr_conj_eq, ← hg]
       exact ⟨_, (conj_proj_eq_conjAut_sp g).symm⟩
     exact hσ1 ((CFSG.RankThree.PartTwo.KFacts.fieldAut_mem_range_conjAut_iff (by norm_num)).1 h1)
   have hM := D.modelB h3 h2 hl hZ3 (D.layer_of_Gl_eq_top rfl hK5) hout

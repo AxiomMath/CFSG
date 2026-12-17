@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Four
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412f
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InBlk2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -140,7 +142,7 @@ theorem eq_bot_of_normal_isPGroup_sl2_charTwo [Fintype F] (hF2 : (2 : F) = 0)
     intro w
     by_cases hw : w = 0
     · rw [hw, smul_zero]
-    obtain ⟨h, hh⟩ := exists_sl2_mulVec_eq hw₀0 hw
+    obtain ⟨h, hh⟩ := exists_SL_mulVec_eq hw₀0 hw
     have hconj : h⁻¹ * g * h ∈ N := by
       have := (inferInstance : N.Normal).conj_mem g hg h⁻¹
       simpa [mul_assoc] using this
@@ -165,8 +167,8 @@ theorem pCoreOf_eq_of_data [Fintype F] (hF2 : (2 : F) = 0) (hVC : V ≤ C)
     (α : ↥C →* SL(2, F)) (hα : Function.Surjective α) (hαk : ∀ c : ↥C, α c = 1 ↔ (c : G) ∈ V) :
     pCoreOf 2 C = V := by
   have hV2 : IsPGroup 2 V := fun x => ⟨1, Subtype.ext (by simpa using hVel.2 x x.2)⟩
-  have hCN : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_conj_mem hVn
-  have hVP : V ≤ pCoreOf 2 C := le_pCoreOf_of_normalizes hVC hCN hV2
+  have hCN : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_forall_conj hVn
+  have hVP : V ≤ pCoreOf 2 C := GroupTheory.le_pCoreOf_of_le_normalizer' hVC hCN hV2
   have hPV : pCoreOf 2 C ≤ V := by
     have hPC : pCoreOf 2 C ≤ C := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 C
     have hCP : C ≤ Subgroup.normalizer (pCoreOf 2 C : Set G) :=
@@ -298,7 +300,7 @@ theorem perm_four_of_data [Finite G] [Fintype F] (hcardF : Fintype.card F = 2)
         (α c : Matrix (Fin 2) (Fin 2) F).mulVec (Multiplicative.toAdd (β u))) :
     Nonempty (↥C ≃* Equiv.Perm (Fin 4)) := by
   classical
-  have hCN : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_conj_mem hVn
+  have hCN : C ≤ Subgroup.normalizer (V : Set G) := le_normalizer_of_forall_conj hVn
   have hVnorm : (V.subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hVC).2 hCN
   have hβbij : Function.Bijective β := ⟨(injective_iff_map_eq_one β).2 hβi, hβ⟩

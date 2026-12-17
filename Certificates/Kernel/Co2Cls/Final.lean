@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co2Cls.Card
 public import Certificates.Kernel.Co2Cls.WMem
 public import Certificates.Kernel.Co2J.Facts
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.KC.Co2InvS CFSG.KC.Co2Syl CFSG.KC.TabMatGrp CFSG.KC.Co2Cls
   CertificateChecks.KernelSpor.Co2Syl CertificateChecks.KernelSpor.Co2Cls CFSG.RankThree.Co2
 
 theorem MatP_HT {k : ℕ} (hk : k < 5) : MatP 22 (HT k) = wordMat sylWords[k]! := by
-  rw [Nat.eq_of_beq_eq_true (gensT k hk), MatP_wordK (Co2Cls.sylWords_lt k hk)]
+  rw [Nat.eq_of_beq_eq_true (gensT k hk), Co2J.MatP_wordK' (Co2Cls.sylWords_lt k hk)]
 
 theorem genMonN_HT : genMonN 5 HT = matGrp sylWords :=
   genMon_eq_matGrp

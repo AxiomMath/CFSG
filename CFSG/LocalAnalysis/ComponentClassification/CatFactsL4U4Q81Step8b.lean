@@ -29,7 +29,7 @@ theorem barD_inf_KBar (hs : Setting46e t L 3 4 S w z V i₀ j₀) (i j : ℕ) :
   have hSyl : IsSylowOf 2 (barOf (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j})
       (S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j)))
       (Standing.Setup42.KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :=
-    isSylowOf_map _ (Q81.isSylowOf_subgroupOf (hσ.isSylowOf_Dstar i j) hKM)
+    LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map _ (Q81.isSylowOf_subgroupOf (hσ.isSylowOf_Dstar i j) hKM)
   have hbarDp : IsPGroup 2 ↥(barOf (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j})
       (S ⊓ L)) := hDp.of_equiv (barEquiv hDM hDp)
   have hle : barOf (centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j})

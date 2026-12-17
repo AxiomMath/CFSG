@@ -17,22 +17,6 @@ open CFSG CFSG.Open CFSG.SeitzReduction CFSG.StandardType.GGSixE6Two CFSG.Standa
 open CFSG.Timmesfeld.LieEmbed
 open CFSG.RankThree.GF2n.Smith81
 
-private lemma map_centralizer_singleton_eq {G H : Type} [Group G] [Group H]
-    (φ : G →* H) (hφ : Function.Injective φ) (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map φ =
-      Subgroup.centralizer ({φ x} : Set H) ⊓ φ.range := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range,
-    Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨by rw [← map_mul, ← map_mul, hh], ⟨h, rfl⟩⟩
-  · rintro ⟨hy, ⟨h, rfl⟩⟩
-    refine ⟨h, ?_, rfl⟩
-    apply hφ
-    rw [map_mul, map_mul]
-    exact hy
-
 private lemma equivMapOfInjective_symm_coe {G H : Type} [Group G] [Group H]
     (φ : G →* H) (hφ : Function.Injective φ) {L : Subgroup G} (q : ↥(L.map φ)) :
     φ (((L.equivMapOfInjective φ hφ).symm q : ↥L) : G) = (q : H) := by
@@ -137,7 +121,7 @@ theorem exists_radGeom_of_embedding
     Subgroup.centralizer ({φ (xr (highRoot .E6))} : Set G) ⊓ φ.range
   have hQ' : Q = pCoreOf 2 HY := hQ
   have hQL' : Q ⊓ lE.map φ = ⊥ ∧ Q ⊔ lE.map φ = HY := hQL
-  have hHYmap : C₀.map φ = HY := map_centralizer_singleton_eq φ hφ (xr (highRoot .E6))
+  have hHYmap : C₀.map φ = HY := k329o3f_centralizer_map φ hφ (xr (highRoot .E6))
   have hmL : R.map φ ⊔ lE.map φ = HY := by
     rw [← Subgroup.map_sup R lE φ, hsup, hHYmap]
   have hC₀norm : C₀ ≤ Subgroup.normalizer (R : Set EC) := by
@@ -179,14 +163,6 @@ theorem exists_radGeom_of_embedding
     have h := congrArg φ hc
     simpa only [map_mul, map_inv] using h⟩
 
-private theorem pCoreOf_map_injective {G G' : Type*} [Group G] [Group G'] (r : ℕ) (f : G →* G')
-    (hf : Function.Injective f) (H : Subgroup G) :
-    pCoreOf r (H.map f) = (pCoreOf r H).map f := by
-  unfold pCoreOf
-  let φ : ↥H ≃* ↥(H.map f) := H.equivMapOfInjective f hf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv r φ, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem pCoreOf_inf_eq_bot_and_sup_eq_of_embedding
     {G : Type} [Group G] (φ : EC →* G) (hφ : Function.Injective φ) :
     pCoreOf 2 (Subgroup.centralizer ({φ (xr (highRoot .E6))} : Set G) ⊓ φ.range) ⊓ lE.map φ = ⊥ ∧
@@ -208,10 +184,10 @@ theorem pCoreOf_inf_eq_bot_and_sup_eq_of_embedding
     simpa [C₀, R] using pCoreOf_centralizer_xr_highRoot
   have hmapC : C₀.map φ =
       Subgroup.centralizer ({φ (xr (highRoot .E6))} : Set G) ⊓ φ.range := by
-    simpa [C₀] using map_centralizer_singleton_eq φ hφ (xr (highRoot .E6))
+    simpa [C₀] using k329o3f_centralizer_map φ hφ (xr (highRoot .E6))
   have hpcHY : pCoreOf 2
       (Subgroup.centralizer ({φ (xr (highRoot .E6))} : Set G) ⊓ φ.range) = R.map φ := by
-    rw [← hmapC, pCoreOf_map_injective 2 φ hφ, hpc]
+    rw [← hmapC, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 φ hφ, hpc]
   refine ⟨?_, ?_⟩
   · rw [hpcHY, ← Subgroup.map_inf R lE φ hφ, hC₀inf, Subgroup.map_bot]
   · rw [hpcHY, ← Subgroup.map_sup R lE φ, hC₀sup, hmapC]

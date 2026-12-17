@@ -165,14 +165,14 @@ theorem mem_hyperplane_iff (Φ : GGQTwoDNbrSixFrame B Bs X z) (i j : Fin 6) (s :
     have h' := Φ.P_equivariant (Equiv.swap i j) s
     rw [h] at h'
     have hi := congrFun h' i
-    rwa [dPerm_apply_apply, Equiv.symm_swap, Equiv.swap_apply_left] at hi
+    rwa [qtwoDB32_dPerm_eval, Equiv.symm_swap, Equiv.swap_apply_left] at hi
   · intro h
     apply Additive.ofMul.injective
     apply z.injective
     apply Φ.P.injective
     rw [Φ.P_equivariant]
     funext k
-    rw [dPerm_apply_apply, Equiv.symm_swap]
+    rw [qtwoDB32_dPerm_eval, Equiv.symm_swap]
     rcases eq_or_ne k i with rfl | hki
     · rw [Equiv.swap_apply_left]
       exact h.symm
@@ -261,7 +261,7 @@ theorem congr_tau_swap (Φ : GGQTwoDNbrSixFrame B Bs X z) (i j : Fin 6)
         ↥(NsQuot.img _ Φ.f Bs)) : Φ.Q) =
       Φ.ψ (ggPermSU (Equiv.swap i j)) * q * (Φ.ψ (ggPermSU (Equiv.swap i j)))⁻¹ := by
   obtain ⟨s, rfl⟩ := Φ.datum.tau.surjective q
-  rw [congr_apply_tau, Φ.datum.tau_apply, Φ.datum.tau_apply, Φ.perm (Equiv.swap i j) s,
+  rw [CFSG.mulAut_congr_apply_apply, Φ.datum.tau_apply, Φ.datum.tau_apply, Φ.perm (Equiv.swap i j) s,
     Equiv.swap_inv]
 
 section Edges

@@ -291,8 +291,8 @@ theorem three_le_pRank_of_large (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective y
   have hZ'y : Z' ≤ fixV (Subgroup.zpowers (rhoT hK D)) := by
     rintro _ ⟨v, hv, rfl⟩
-    refine mem_fixV_zpowers_iff.mpr ?_
-    have h1 : y v = v := mem_fixV_zpowers_iff.mp (hZy hv)
+    refine mem_fixV_zpowers_iff_apply.mpr ?_
+    have h1 : y v = v := mem_fixV_zpowers_iff_apply.mp (hZy hv)
     show rhoT hK D (c v) = c v
     rw [hD, hy']
     show c (y (c⁻¹ (c v))) = c v
@@ -302,7 +302,7 @@ theorem three_le_pRank_of_large (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     have hle : Z' ≤ fixV (Subgroup.zpowers (rhoT hK D)) ⊓ blkW n K := le_inf hZ'y (hfix ▸ hZ'A)
     exact lt_of_lt_of_le (hcZ' ▸ hZ) (Subgroup.card_le_of_le hle)
   obtain ⟨hnot, hrk⟩ := three_le_pRank_of_fix_blkW hK hp2 hpq hy'o fun X hX =>
-    mem_fixV_zpowers_iff.mp (hble hX)
+    mem_fixV_zpowers_iff_apply.mp (hble hX)
   refine ⟨fun hyI => hnot ?_, ?_⟩
   · rw [hD, hy']
     exact mul_mem (mul_mem hcI hyI) (inv_mem hcI)

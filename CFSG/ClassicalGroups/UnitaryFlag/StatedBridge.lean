@@ -13,20 +13,6 @@ open CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F]
 
-theorem unitaryFieldDataOfCard (hFc : Nat.card F = (2 ^ n) ^ 2) : UnitaryFieldData 2 n F where
-  prime := Nat.prime_two
-  one_le := by
-    rcases Nat.eq_zero_or_pos n with h0 | hn
-    · subst h0
-      exfalso
-      have : Fintype F := Fintype.ofFinite F
-      have h2 : 1 < Fintype.card F := Fintype.one_lt_card
-      rw [← Nat.card_eq_fintype_card, hFc] at h2
-      simp at h2
-    · exact hn
-  card := by
-    rw [hFc, ← pow_mul, Nat.mul_comm n 2]
-
 noncomputable def unitaryPSUEquivStated (hFc : Nat.card F = (2 ^ n) ^ 2) :
     unitaryPSU (unitaryFieldDataOfCard hFc) 3 ≃* StatedProj (StatedSU 3 (2 ^ n) F) :=
   unitaryPSUEquiv (unitaryFieldDataOfCard hFc) (n := 3) (by norm_num)

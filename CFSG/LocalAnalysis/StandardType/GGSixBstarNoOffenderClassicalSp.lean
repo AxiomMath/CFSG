@@ -183,7 +183,7 @@ variable {n : ℕ} {F : Type} [Field F] {G : Type} [Group G]
 
 theorem coe_frameDiag (A₀ : StatedSp n F) (t : Fin n → Fˣ) :
     ((RestSp.frameDiag A₀ t : StatedSp n F) : GL (Fin n ⊕ Fin n) F) =
-      (A₀ : GL (Fin n ⊕ Fin n) F) * TauCeti.diagGL (TableBSymp.pairedUnits t) *
+      (A₀ : GL (Fin n ⊕ Fin n) F) * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t) *
         (A₀ : GL (Fin n ⊕ Fin n) F)⁻¹ := by
   simp only [RestSp.frameDiag, Subgroup.coe_mul, Subgroup.coe_inv, RestSp.coe_equiv_diagonal]
 
@@ -193,11 +193,11 @@ theorem coe_fieldSp_eq (σ : F ≃+* F) (g : StatedSp n F) :
   Units.ext (coe_fieldSp σ g)
 
 theorem map_diagGL (σ : F ≃+* F) (u : Fin n ⊕ Fin n → Fˣ) :
-    GeneralLinearGroup.map (σ : F →+* F) (TauCeti.diagGL u) =
-      TauCeti.diagGL (fun k => Units.map (σ : F →* F) (u k)) := by
+    GeneralLinearGroup.map (σ : F →+* F) (Matrix.GeneralLinearGroup.diagonal u) =
+      Matrix.GeneralLinearGroup.diagonal (fun k => Units.map (σ : F →* F) (u k)) := by
   apply Units.ext
-  change (TauCeti.diagGL u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map σ = _
-  rw [TauCeti.diagGL_coe, TauCeti.diagGL_coe, diagonal_map (map_zero σ)]
+  change (Matrix.GeneralLinearGroup.diagonal u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).map σ = _
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_map (map_zero σ)]
   rfl
 
 theorem pairedUnits_map (σ : F ≃+* F) (t : Fin n → Fˣ) (k : Fin n ⊕ Fin n) :
@@ -238,8 +238,8 @@ theorem exists_supp_perm [Finite F] [CharP F 2] (hn : 3 ≤ n) {p : ℕ} (hp : p
       Aσ = GeneralLinearGroup.map (σ : F →+* F) (A₀ : GL _ F) := ⟨_, rfl⟩
   obtain ⟨P, hP⟩ : ∃ P : GL (Fin n ⊕ Fin n) F, P = (A₀ : GL _ F)⁻¹ * (A : GL _ F) * Aσ :=
     ⟨_, rfl⟩
-  have hmat : ∀ b ∈ Bs, P * TauCeti.diagGL (TableBSymp.pairedUnits (fun i => σu (κ b i))) =
-      TauCeti.diagGL (TableBSymp.pairedUnits (κ (e * b * e⁻¹))) * P := by
+  have hmat : ∀ b ∈ Bs, P * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits (fun i => σu (κ b i))) =
+      Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits (κ (e * b * e⁻¹))) * P := by
     intro b hb
     obtain ⟨t, rfl⟩ := hfr b hb
     obtain ⟨t', ht'⟩ := hfr _ (hconj _ hb)
@@ -250,8 +250,8 @@ theorem exists_supp_perm [Finite F] [CharP F 2] (hn : 3 ≤ n) {p : ℕ} (hp : p
     simp only [coe_conjSp, coe_fieldSp_eq, coe_frameDiag, map_mul, map_inv, map_diagGL,
       pairedUnits_map, ← hAσdef] at h2
     rw [ht', hκdef, frameCoord_eq hψ, frameCoord_eq hψ]
-    set D' := TauCeti.diagGL (TableBSymp.pairedUnits t') with hD'
-    set Dσ := TauCeti.diagGL (TableBSymp.pairedUnits fun i => σu (t i)) with hDσ
+    set D' := Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t') with hD'
+    set Dσ := Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun i => σu (t i)) with hDσ
     calc P * Dσ = (A₀ : GL _ F)⁻¹ * ((A : GL _ F) * (Aσ * Dσ * Aσ⁻¹) * (A : GL _ F)⁻¹) *
           ((A : GL _ F) * Aσ) := by rw [hP]; group
       _ = (A₀ : GL _ F)⁻¹ * ((A₀ : GL _ F) * D' * (A₀ : GL _ F)⁻¹) * ((A : GL _ F) * Aσ) := by
@@ -298,13 +298,13 @@ theorem exists_supp_perm [Finite F] [CharP F 2] (hn : 3 ≤ n) {p : ℕ} (hp : p
       exact hwl (hweq.trans h1)
   obtain ⟨ρ, hρ⟩ := exists_perm_of_separating P hsep fun b => ⟨_, by
     have h1 := congrArg Units.val (hmat b b.2)
-    rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, TauCeti.diagGL_coe] at h1
+    rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply] at h1
     exact h1⟩
   have hcoord : ∀ b ∈ Bs, ∀ k, TableBSymp.pairedUnits (κ (e * b * e⁻¹)) k =
       TableBSymp.pairedUnits (fun i => σu (κ b i)) (ρ k) := by
     intro b hb k
     have h1 := congrArg Units.val (hmat b hb)
-    rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, TauCeti.diagGL_coe] at h1
+    rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply] at h1
     have h2 := hρ fun k => ((TableBSymp.pairedUnits (fun i => σu (κ b i)) k : Fˣ) : F)
     rw [h1] at h2
     have h3 := congrArg (· * ((P⁻¹ : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n)

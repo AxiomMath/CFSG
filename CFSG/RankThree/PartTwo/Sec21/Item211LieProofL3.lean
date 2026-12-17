@@ -137,7 +137,7 @@ theorem item211LiePlusL3_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have hInnL : Inn ≤ barImage L L := by
     rintro _ ⟨z, rfl⟩
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective z
-    exact mem_barImage_iff.mpr ⟨l, Subgroup.le_normalizer l.2, l.2, barAct_of_mem l.2⟩
+    exact mem_barImage_iff.mpr ⟨l, Subgroup.le_normalizer l.2, l.2, Hering214Even.barAct_of_mem_split l.2⟩
   have hUC : barImage L U ≤ Subgroup.centralizer (barImage L E : Set (MulAut (lBar L))) := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]

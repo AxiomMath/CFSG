@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.QuasiHigh2Kron
 public import CFSG.LieType.SeitzGeneration.QuasiHighClassical
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighDiagLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -19,13 +20,6 @@ variable {K : Type*} [Group K] {n : ℕ} {F : Type*} [Field F] {P : Type*} [Grou
 
 @[expose] noncomputable def modelAut (θ : K ⧸ Subgroup.center K ≃* P) : MulAut K →* MulAut P :=
   (MulAut.congr θ).toMonoidHom.comp (quotientCenterAut' K)
-
-theorem quotAut_eq_quotientCenterAut_model (f : MulAut K) : quotAut f = quotientCenterAut' K f := by
-  ext s
-  induction s using QuotientGroup.induction_on with
-  | H x =>
-    rw [quotAut_mk]
-    simp [quotientCenterAut', QuotientGroup.congr_mk]
 
 theorem modelAut_apply (θ : K ⧸ Subgroup.center K ≃* P) (f : MulAut K) (x : P) :
     modelAut θ f x = θ (quotAut f (θ.symm x)) := by
@@ -373,7 +367,7 @@ theorem closure_liftSet_of_irreducible {n : ℕ} (hn : 3 ≤ n) {p : ℕ} (hp : 
   intro g _
   have h1 : conjUnit P⁻¹ g ∈ K'' := htop ▸ Subgroup.mem_top _
   have h2 : conjUnit P (conjUnit P⁻¹ g) ∈ Subgroup.closure (liftSet p E) := h1
-  rwa [conjUnit_conjUnit_inv_self] at h2
+  rwa [conjUnit_conjUnit_inv] at h2
 
 end Irreducible
 
@@ -403,7 +397,7 @@ theorem seitzHyperGamma_eq_top_of_linearDiag {K : Type} [Group K] [Finite K]
       by_contra hcon
       push Not at hcon
       exact hred ⟨W, hcon.1, hcon.2, hW⟩
-    exact seitzHyperGamma_eq_top_of_closure_liftSet hperf (isPGroup_of_isElemAbelian hE) θ hlin
+    exact seitzHyperGamma_eq_top_of_closure_liftSet hperf (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE) θ hlin
       (closure_liftSet_of_irreducible hn hp hp2 hpF hpq hE' hcard' hlin hirr)
 
 end CFSG.LieType.SeitzGeneration.QuasiHigh2

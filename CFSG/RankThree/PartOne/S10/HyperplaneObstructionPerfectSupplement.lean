@@ -12,6 +12,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.GroupTheory.SteinbergBYAschVanishing
 public import CFSG.RankThree.GroupTheory.ThetaComponents
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,15 +57,15 @@ theorem exists_perfect_supplement_centralizing_commutator {G : Type} [Group G] [
       K ≤ Subgroup.centralizer (⁅W, B⁆ : Subgroup G) ∧ K ≤ Subgroup.centralizer (B : Set G) ∧
       (X : Set G) = (inSubgroup (aschbacherSolvableCore p) X : Set G) * (K : Set G) := by
   have hp2 : p ≠ 2 := by omega
-  have hBe : IsElementaryAbelian p B := SteinbergBM.isElementaryAbelian_of_le hAe hBA
+  have hBe : IsElementaryAbelian p B := IsElementaryAbelian.of_le hAe hBA
   have hBp : IsPGroup p B := IsElementaryAbelian.isPGroup p B
   set R := ⁅W, B⁆ with hR
-  have hRW : R ≤ W := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing W B hBW
+  have hRW : R ≤ W := commutator_le_of_normalized W B hBW
   have hR2 : IsPGroup 2 R := hW2.to_le hRW
   have hBR : B ≤ normalizer (R : Set G) := normalizer_commutator_ge_right W B
   have hRB : ⁅R, B⁆ = R :=
     CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent p hp B W hBp hBW
-      ((Nat.Prime.coprime_iff_not_dvd hp).mpr (not_dvd_card_of_isPGroup_two hp hp2 hW2))
+      ((Nat.Prime.coprime_iff_not_dvd hp).mpr (ggNot_dvd_card_of_isPGroup_two hp hp2 hW2))
   have hBb : B ≤ Subgroup.centralizer ({b} : Set G) := fun β hβ =>
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hBe.is_comm.comm ⟨β, hβ⟩ ⟨b, hbB⟩))

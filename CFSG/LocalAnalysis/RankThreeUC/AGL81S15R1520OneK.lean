@@ -67,7 +67,7 @@ theorem exists_pComponent_of_normal
     pRank_pComponent_le_one hpp hp2 ctx.cover.2 (ctx.rank_N₁ p hp) (ctx.rank_N₂ p hp)
       (pRank_yComponent_le_one h19 hLifts hp hpp hp2) hIp
   exact ⟨I, hIH, hI,
-    le_antisymm hle (CFSG.LocalAnalysis.RankThreeUC.S15.one_le_pRank_of_dvd I hpp hpI),
-    CFSG.LocalAnalysis.RankThreeUC.S15.one_le_pRank_of_dvd I Nat.prime_three h3⟩
+    le_antisymm hle (UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd I hpp hpI),
+    UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd I Nat.prime_three h3⟩
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

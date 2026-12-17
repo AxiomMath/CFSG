@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSporKStepThree
 public import CFSG.LocalAnalysis.StandardType.GGSporKStepZero
 public import CFSG.LocalAnalysis.StandardType.GGSporKLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -75,13 +78,6 @@ private theorem gk4_IsElemAbelian_closure {W : Type} [Group W] {p : ℕ} {S : Se
     rw [hc.mul_pow, iha, ihb, one_mul]
   · intro a ha iha
     rw [inv_pow, iha, inv_one]
-
-private theorem gk4_Center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnonab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact absurd ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a) hab
 
 private def gk4_DJ {W : Type} [Group W] (e : W) (K : Subgroup W) : Subgroup W :=
   K ⊓ Subgroup.centralizer ({e} : Set W)
@@ -288,24 +284,6 @@ private theorem gk4_AJ_map_le (p : ℕ) {W : Type} [Group W] (e c : W)
   rintro x ⟨y, ⟨hyZ, hyp⟩, rfl⟩
   refine ⟨(gk4_ZJ_map p e c hc K).le (Subgroup.mem_map.mpr ⟨y, hyZ, rfl⟩), ?_⟩
   rw [← map_pow, hyp, map_one]
-
-private theorem gk4_IsComponentOf_map_conj {W : Type} [Group W] {H K : Subgroup W}
-    (hK : IsComponentOf K H) {c : W} (hc : c ∈ H) :
-    IsComponentOf (K.map (MulAut.conj c).toMonoidHom) H := by
-  have hHmap : H.map (MulAut.conj c).toMonoidHom = H := by
-    apply le_antisymm
-    · rintro _ ⟨x, hx, rfl⟩
-      exact H.mul_mem (H.mul_mem hc hx) (H.inv_mem hc)
-    · intro y hy
-      refine ⟨c⁻¹ * y * c, H.mul_mem (H.mul_mem (H.inv_mem hc) hy) hc, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
-  refine ⟨?_, ?_, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact H.mul_mem (H.mul_mem hc (hK.1 hx)) (H.inv_mem hc)
-  · have := hK.2.1.map (MulAut.conj c).toMonoidHom
-    rwa [hHmap] at this
-  · exact CFSG.Assembly.IsQuasisimple.of_mulEquiv
-      (K.equivMapOfInjective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective).symm hK.2.2
 
 theorem ggSporK_p_dvd_card_component {W : Type} [Group W] [Finite W] {p : ℕ}
     (hCen : BMNoLiePComp p W) (hG1 : BMPPrimeCore p W) {H E : Subgroup W}
@@ -528,7 +506,7 @@ theorem ggSporK_component_unique {W : Type} [Group W] [Finite W] {p : ℕ}
   have hJsimple : IsSimpleGroup ↥J := (ggSporK_components_simple hP' hP hJ).1
   have : IsSimpleGroup ↥J := hJsimple
   have hZJ : Subgroup.center ↥J = ⊥ :=
-    gk4_Center_eq_bot_of_isSimpleGroup (ggSporK_components_simple hP' hP hJ).2
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (ggSporK_components_simple hP' hP hJ).2
   have hKJ : CFSG.IsComponent (J.subgroupOf H) :=
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJ.1).mp hJ
   have hKJ' : CFSG.IsComponent (J'.subgroupOf H) :=
@@ -608,7 +586,7 @@ theorem ggSporK_component_unique {W : Type} [Group W] [Finite W] {p : ℕ}
     intro g hg a ha
     have hgen : ∀ z ∈ S, g * z * g⁻¹ ∈ S := by
       rintro z ⟨K, hK, hz⟩
-      exact ⟨K.map (MulAut.conj g).toMonoidHom, gk4_IsComponentOf_map_conj hK (hCH hg),
+      exact ⟨K.map (MulAut.conj g).toMonoidHom, gkbf_isComponent_conj hK (hCH hg),
         (gk4_AJ_map_le p (e : W) g hg K)
           (Subgroup.mem_map.mpr ⟨z, hz, by simp [MulAut.conj_apply]⟩)⟩
     have hle : Subgroup.map (MulAut.conj g).toMonoidHom A ≤ A := by
@@ -683,8 +661,8 @@ theorem ggSporK_layer_simple {W : Type} [Group W] [Finite W] {p : ℕ}
   · intro h hh
     have hmap : L.map (MulAut.conj h).toMonoidHom = L :=
       ggSporK_component_unique hCen hG1 hZ hyp hP' hP
-        (gk4_IsComponentOf_map_conj hL hh) hL
-    exact mem_normalizer_of_map_conj_eq hmap
+        (gkbf_isComponent_conj hL hh) hL
+    exact mem_normalizer_of_map_conj_eq' hmap
 
 end CFSG.StandardType.SporadicShape
 

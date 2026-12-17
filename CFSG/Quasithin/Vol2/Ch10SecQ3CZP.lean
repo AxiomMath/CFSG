@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZM
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZO
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem not_le_normalizer_of_sylow (h37 : Vol2Native.A37ForSQTKCat)
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow (SecA.le_fsuM T L)
   obtain ⟨h, hhM, hh⟩ := A4.exists_conj_of_isSylowTwoOf hN hT
   have hTY : T ≤ Subgroup.normalizer ((X.map (MulAut.conj h).toMonoidHom : Subgroup G) :
-      Set G) := fun x hx => mem_normalizer_map_conj (hNX ((hh x).mp hx))
+      Set G) := fun x hx => AGLEmbedding.mem_normalizer_map_conj_of_conj_mem (hNX ((hh x).mp hx))
   rcases eq_or_eq_of_conj h37 h38 hyp ht htn hX hhM with hY | hY <;>
     rw [hY] at hTY
   · exact hyp.not_normal hTY
@@ -55,7 +56,7 @@ theorem not_le_normalizer_of_sylow (h37 : Vol2Native.A37ForSQTKCat)
     rw [Subgroup.mem_normalizer_iff] at h1 ⊢
     intro y
     have h2 := h1 (t⁻¹ * y * t)
-    rw [SecA.mem_conjugate_iff, SecA.mem_conjugate_iff] at h2
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h2
     simpa [mul_assoc] using h2
 
 omit [Finite G] in
@@ -66,7 +67,7 @@ theorem two_dvd_relIndex_pCoreOf {X : Subgroup G} {n : ℕ} (hX : IsLin2Type X n
   have h1 : (pCoreOf 2 X).subgroupOf X = CFSG.pCore 2 ↥X := by
     ext x
     rw [Subgroup.mem_subgroupOf]
-    exact C10P34.mem_pCoreOf_iff x.2
+    exact LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff x.2
   rw [Subgroup.relIndex, h1, ← hαk, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hαs,
     Subgroup.card_top, SecA.card_SL_two_pow hF']
   exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
@@ -100,7 +101,7 @@ theorem Ctx.sOne_le_baum (c : Ctx T L I H K n k b hel I' K₀) : sOne T b ≤ ba
 
 theorem Ctx.b_mem_normalizer_sOne (c : Ctx T L I H K n k b hel I' K₀) :
     b ∈ Subgroup.normalizer (sOne T b : Set G) :=
-  SecA.le_normalizer_commutator (Subgroup.zpowers_le.mpr c.hbS) Subgroup.le_normalizer
+  A5.le_normalizer_commutator (Subgroup.zpowers_le.mpr c.hbS) Subgroup.le_normalizer
     (Subgroup.mem_zpowers b)
 
 namespace Ctx9
@@ -121,7 +122,7 @@ theorem T1_le_normalizer_L₁ : T1 T L ≤ Subgroup.normalizer (L₁ : Set G) :=
 theorem T1_le_normalizer_L₂ : T1 T L ≤
     Subgroup.normalizer ((L₁.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := by
   intro s hs
-  refine mem_normalizer_map_conj (d.T1_le_normalizer_L₁ ?_)
+  refine AGLEmbedding.mem_normalizer_map_conj_of_conj_mem (d.T1_le_normalizer_L₁ ?_)
   have h := (Subgroup.mem_normalizer_iff.mp (SecB.T1_normal c.h37 c.h38 c.hyp
     (T.inv_mem d.ht)) s).mp hs
   simpa using h
@@ -171,7 +172,7 @@ theorem B₁_le_M₁ : bOne L₁ T b ≤ mOne L₁ T b := fun _ hx => ⟨hx.2, S
 theorem S₁_ne_bot : sOne T b ≠ ⊥ := by
   intro h
   have hU : blockU L₁ ≤ sOne T b :=
-    (d.hL₁blk.1.2.2.1.1.trans inf_le_left).trans (B6.pCoreOf_two_le_of_isSylowTwoOf d.hS₁L₁)
+    (d.hL₁blk.1.2.2.1.1.trans inf_le_left).trans (pCoreOf_le_of_isSylowTwoOf d.hS₁L₁)
   rw [h, le_bot_iff] at hU
   have h1 := d.hL₁blk.1.2.2.2.2.1
   rw [hU] at h1

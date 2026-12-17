@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerTodd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -154,7 +157,7 @@ theorem fixed_of_component
   intro x hx hx2
   rw [image_supp_connectedComponentMk hv] at hx ⊢
   obtain ⟨c, rfl⟩ := isConj_iff.1 hv
-  have hx2' : x * x = 1 := ThreeTransposition.mul_self_of_orderOf hx2
+  have hx2' : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx2
   have hct : c⁻¹ * (c * t * c⁻¹) * c⁻¹⁻¹ = t := by group
   have hx' : c⁻¹ * x * c ∈ normalizer (ThreeTransposition.compSet (tClass t) t) := by
     rw [mem_normalizer_compSet_iff hDinv (self_mem_tClass t)]
@@ -255,7 +258,7 @@ theorem not_transitive
       _ = c := by rw [hy1, one_mul]
   by_cases hab' : a = b
   · rw [hab', hb2] at hab
-    exact ToddOrbit.one_notMem_orb (ThreeTransposition.ne_one_of_orderOf h.orderOf_t)
+    exact ToddOrbit.one_notMem_orb (OddStandard.Solomon75.sca_ne_one h.orderOf_t)
       (hab ▸ hc)
   · exact h.mul_notMem_orb f hf ha hb hab' (hab ▸ hc)
 
@@ -284,7 +287,7 @@ theorem connected_of_hii
   · rw [hTD]
     obtain ⟨n, hn, hne⟩ := h.todd.move
     have hs : n⁻¹ * t * n ∈ orb E t := ⟨n, hn, rfl⟩
-    have ht2 : t * t = 1 := ThreeTransposition.mul_self_of_orderOf h.orderOf_t
+    have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_t
     intro heq
     have hx : t * (n⁻¹ * t * n) ∈ {x | x ∈ closure (orb E t) ∧ x ≠ 1} := by
       refine ⟨mul_mem (subset_closure ToddOrbit.t_mem_orb) (subset_closure hs), fun h1 => hne ?_⟩

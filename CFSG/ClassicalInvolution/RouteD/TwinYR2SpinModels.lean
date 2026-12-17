@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinV
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinNC
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinCtx
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2Rows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic CFSG.LieType.Univ
 section Models
 
 variable {p e : ℕ} [Fact p.Prime]
-
-omit [Fact p.Prime] in
-theorem one_le_of_five_le_pow {q : ℕ} (hq : 5 ≤ p ^ q) : 1 ≤ q := by
-  rcases Nat.eq_zero_or_pos q with rfl | h
-  · simp at hq
-  · exact h
 
 theorem forall_large_of_ctx {P : StatedLieTag → LieUniversal → Prop}
     (h : ∀ (t : StatedLieTag) {F : Type} [Field F] [Finite F] {ι : Type} [Fintype ι]

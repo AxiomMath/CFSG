@@ -77,11 +77,11 @@ theorem HCtx.card_le_eight (hInv : Sec8T84FactInv) (S : HCtx E B u A H) (O : Odd
       exact Subgroup.mem_bot.mp hmem
     · exact bot_le
   have hcard1 : Nat.card ↥(R ⊔ P) = Nat.card ↥R * Nat.card ↥P := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := R) (B := P) hRn
+    have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := R) (K := P) hRn
     rw [hRP, Subgroup.card_bot, mul_one] at h
     exact h
   have hcard2 : Nat.card ↥(RC ⊔ P) = Nat.card ↥RC * Nat.card ↥P := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := RC) (B := P) hRCn
+    have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := RC) (K := P) hRCn
     rw [hRCP, Subgroup.card_bot, mul_one] at h
     exact h
   have hRle : R ≤ RC ⊔ P := by

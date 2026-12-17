@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S10ThreeB
 public import CFSG.LargeExtraspecial.S10ThreeA
 public import CFSG.LargeExtraspecial.S10TwoE
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -238,7 +241,7 @@ theorem timmesfeld_10_3_hyperplane (hCE : CentralExtInput.{u}) (X : Hyp10 S g t)
     rw [zpowers_le, mem_normalizer_iff]
     intro x
     have hcomm : ∀ {x : S.O}, x ∈ S.Lbar g → l₁ * x = x * l₁ := fun {x} hx =>
-      S4.Lbar_comm S X.haQ hl₁ hx
+      Setting.Lbar_comm S X.haQ hl₁ hx
     constructor
     · intro hx
       rwa [hcomm hx.1, mul_inv_cancel_right]
@@ -248,11 +251,11 @@ theorem timmesfeld_10_3_hyperplane (hCE : CentralExtInput.{u}) (X : Hyp10 S g t)
         rw [mul_assoc, ← hcomm hx.1, ← mul_assoc, inv_mul_cancel, one_mul]
       rw [e, e2]
       exact hx
-  have h2 := card_sup_mul_card_inf hnorm
+  have h2 := card_sup_mul_card_inf_of_normalizes hnorm
   have hbot : zpowers l₁ ⊓ (S.Lbar g ⊓ Nbar S g t) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases mem_zpowers_of_orderOf_two hord hx.1 with h0 | h0
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hord hx.1 with h0 | h0
     · rw [h0]; exact one_mem _
     · exfalso
       have hxN := hx.2.2

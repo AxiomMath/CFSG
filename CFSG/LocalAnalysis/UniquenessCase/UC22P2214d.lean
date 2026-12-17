@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 import CFSG.Blueprint.LieModelAPI
 import CFSG.Milestones.ASVolI.A3Aut.L2
 import CFSG.Milestones.ASVolI.A3Aut.C5Sp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,13 +48,6 @@ theorem uc22p2214_out_mem_of_card_dvd {X : Type*} [Group X] {m r : ℕ} (hm : Na
   · rw [h3] at h2
     exact absurd h2 hrm
 
-theorem uc22p2214_out_mem_of_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {α : MulAut X}
-    (h : MulAut.congr e α ∈ (MulAut.conj : Y →* MulAut Y).range) :
-    α ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨y, hy⟩ := h
-  refine ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-  rw [congr_conj, MulEquiv.apply_symm_apply, hy]
-
 end Criteria
 
 section Groups
@@ -63,7 +57,7 @@ variable {X : Type} [Group X] {n r : ℕ}
 theorem uc22p2214_inner_of_prime_L2 (hX : IsL2 X n) (hr : r.Prime) (hrn : ¬ r ∣ n) {α : MulAut X}
     (hα : α ^ r = 1) : α ∈ (MulAut.conj : X →* MulAut X).range := by
   obtain ⟨-, F, _, _, hF, _, ⟨e⟩⟩ := uc22p22g_isL2_psl hX
-  refine uc22p2214_out_mem_of_congr e (uc22p2214_out_mem_of_mem_sup (CFSG.GorensteinWalter.psl2FieldAut F)
+  refine mem_range_conj_of_congr e (uc22p2214_out_mem_of_mem_sup (CFSG.GorensteinWalter.psl2FieldAut F)
     CFSG.ASVolI.burnsideAut_psl2_inn_inf_field hr ?_ (CFSG.ASVolI.burnsideAut_psl2_aut_mem _)
     (by rw [← map_pow, hα, map_one]))
   rwa [(CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two F hF).1]
@@ -78,10 +72,10 @@ theorem uc22p2214_inner_of_prime_Sz (hX : IsSz X n) (hr : r.Prime) (hrn : ¬ r �
 theorem uc22p2214_inner_of_prime_Sp4 (hX : IsSp4 X n) (hr : r.Prime) (hrn : ¬ r ∣ 2 * n) {α : MulAut X}
     (hα : α ^ r = 1) : α ∈ (MulAut.conj : X →* MulAut X).range := by
   obtain ⟨⟨-, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22p22d_charP_two hn hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hn hK
   have hβ : MulAut.congr e α ^ r = 1 := by rw [← map_pow, hα, map_one]
   have hodd : Odd r := hr.odd_of_ne_two (by rintro rfl; exact hrn (dvd_mul_right 2 n))
-  refine uc22p2214_out_mem_of_congr e (uc22p2214_out_mem_of_mem_sup
+  refine mem_range_conj_of_congr e (uc22p2214_out_mem_of_mem_sup
     (CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.fieldAut 2 K)
     CFSG.ASVolI.burnsideAut_c5Sp4_inn_inf_field hr ?_
     (CFSG.ASVolI.burnsideAut_c5Sp4_odd_mem (hodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hβ))) hβ)

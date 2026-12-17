@@ -37,7 +37,7 @@ theorem tightE3E4Good_of (hNG : TightE4NoGood) : TightE3E4Good n := by
   have hmax : π ∈ maxOrbs (TC.nbrAdj Ω) J := orbOf_mem_maxOrbs hF hJ.1 hJ.2
   have hK₀π : tightCore R ∈ π := ⟨1, Subgroup.one_mem _, by ext x; simp [conjSub]⟩
   have hR2 : IsPGroup 2 R := hd.isPGroup_of_oddCent hO
-  have hK₀R : tightCore R = R := tightCore_eq_self_of_isPGroup hR2
+  have hK₀R : tightCore R = R := TA3.tightCore_eq_of_pGroup hR2
   have hRX : R ≤ piGen π := hK₀R ▸ le_piGen hK₀π
   have hXC : piGen π ≤ C := hstd.piGen_le_centralizer hmax hu
   have hJN : C ≤ Subgroup.normalizer ((J : Subgroup Y) : Set Y) :=
@@ -103,7 +103,7 @@ theorem tightE3E4Good_of (hNG : TightE4NoGood) : TightE3E4Good n := by
     hR2.comap_of_injective (piGen π).subtype (piGen π).subtype_injective
   have hself : TightSelfGen (R.subgroupOf (piGen π)) := by
     unfold TightSelfGen
-    rw [tightCore_eq_self_of_isPGroup hRX2]
+    rw [TA3.tightCore_eq_of_pGroup hRX2]
     apply Subgroup.map_injective (piGen π).subtype_injective
     rw [Subgroup.map_iSup, Subgroup.map_top, Subgroup.range_subtype]
     apply le_antisymm
@@ -111,7 +111,7 @@ theorem tightE3E4Good_of (hNG : TightE4NoGood) : TightE3E4Good n := by
     · refine piGen_le fun M hM => ?_
       obtain ⟨a, ha, hMa⟩ := transitive_of_maxOrb hF hmax (tightCore R) hK₀π M hM
       refine le_iSup_of_le ⟨a, ha⟩ ?_
-      rw [E3.map_conjSub, Subgroup.map_subgroupOf_eq_of_le hRX, ← hMa, hK₀R]
+      rw [RouteD.map_conjSub_eq, Subgroup.map_subgroupOf_eq_of_le hRX, ← hMa, hK₀R]
       rfl
   have hcX : TightCls ↥(piGen π) (R.subgroupOf (piGen π)) SX (⟨t, hSX hd.mem⟩ : ↥(piGen π)) :=
     ⟨⟨eX.trans hL.cls.1.some⟩, hself, hOX⟩

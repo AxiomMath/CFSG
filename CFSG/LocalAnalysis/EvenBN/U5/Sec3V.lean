@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B4End
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -17,21 +22,13 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hx' : x ∈ (A : Set G) * (B : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hB]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem commutator_sup_le {X I N : Subgroup G} (hIX : I ≤ normalizer (X : Set G))
     (hI : ∀ i ∈ I, ∀ j ∈ I, i * j = j * i) (hXN : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N)
     (hXX : ∀ x ∈ X, ∀ x' ∈ X, x * x' * x⁻¹ * x'⁻¹ ∈ N)
     (hIXN : ∀ i ∈ I, ∀ x ∈ X, i * x * i⁻¹ * x⁻¹ ∈ N) : ⁅X ⊔ I, X ⊔ I⁆ ≤ N := by
   refine commutator_le.2 fun w hw w' hw' => ?_
-  obtain ⟨x, hx, i, hi, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hIX hw
-  obtain ⟨x', hx', i', hi', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hIX hw'
+  obtain ⟨x, hx, i, hi, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hIX hw
+  obtain ⟨x', hx', i', hi', rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hIX hw'
   have hii : i' * i⁻¹ = i⁻¹ * i' := hI i' hi' i⁻¹ (inv_mem hi)
   have e : ⁅x * i, x' * i'⁆ = (x * (i * x' * i⁻¹ * x'⁻¹) * x⁻¹) * (x * x' * x⁻¹ * x'⁻¹) *
       (x' * (i' * x * i'⁻¹ * x⁻¹) * x'⁻¹)⁻¹ := by
@@ -94,7 +91,7 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
   {h : UnitaryFieldData 2 f K} {d : Data G h}
 
 open CFSG.EvenSmallLie.UnitarySix.YamadaD (crossed_eq_one_iff crossed_conj crossedHom
-  crossedHom_apply mem_ker_crossedHom card_eq_card_ker_mul_card_range)
+  crossedHom_apply mem_ker_crossedHom)
 
 omit [Finite G] in
 theorem I_comm (d : Data G h) {i j : G} (hi : i ∈ d.I) (hj : j ∈ d.I) : i * j = j * i := by
@@ -108,17 +105,6 @@ theorem odd_card_I (d : Data G h) : Odd (Nat.card d.I) :=
 
 omit [Finite G] in
 theorem I₃_le_I (d : Data G h) : d.I₃ ≤ d.I := d.pull_mono (torusEq_le _)
-
-theorem coprime_card_of_odd {X Y : Subgroup G} (hX : Odd (Nat.card X)) (hY : IsPGroup 2 Y) :
-    (Nat.card X).Coprime (Nat.card Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hY
-  rw [hk]
-  exact Nat.Coprime.pow_right _ (Odd.coprime_two_right hX)
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (hg : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) :=
-  mem_normalizer_of_conj_le fun x hx => hg ▸ ⟨x, hx, rfl⟩
 
 omit [Finite G] in
 theorem coe_ιZp_mul_inv (d : Data G h) (a b : h.fixedField) :
@@ -140,8 +126,8 @@ theorem Hyp.I_le_normalizer_B₄ (hd : d.Hyp) : d.I ≤ normalizer (d.B₄ : Set
 theorem Hyp.exists_I_scalar_ne_one (hd : d.Hyp) :
     ∃ i ∈ d.I, ∃ l : h.fixedField, l ≠ 1 ∧ ∀ x : h.fixedField,
       i * (d.ιZp (Multiplicative.ofAdd x) : G) * i⁻¹ = d.ιZp (Multiplicative.ofAdd (l * x)) := by
-  have := finite_fixedField h
-  have := charP_fixedField h
+  have := ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hK2 : 2 < Nat.card h.fixedField := by
     rw [h.card_fixedField]
     have := hd.four_le
@@ -179,7 +165,7 @@ theorem CB₄I₃_le (d : Data G h) : d.CB₄I₃ ≤ d.B₄ := inf_le_left
 
 theorem Hyp.I_le_normalizer_CB₄I₃ (hd : d.Hyp) : d.I ≤ normalizer (d.CB₄I₃ : Set G) := by
   intro i hi
-  refine mem_normalizer_of_conj_le fun x hx => ⟨(mem_normalizer_iff.1
+  refine mem_normalizer_of_forall fun x hx => ⟨(mem_normalizer_iff.1
     (hd.I_le_normalizer_B₄ hi) x).1 hx.1, mem_centralizer_iff.2 fun s hs => ?_⟩
   have hsi : s * i = i * s := d.I_comm (d.I₃_le_I hs) hi
   have hsx : s * x = x * s := mem_centralizer_iff.1 hx.2 s hs
@@ -191,7 +177,7 @@ theorem Hyp.I_le_normalizer_CB₄I₃ (hd : d.Hyp) : d.I ≤ normalizer (d.CB₄
 
 theorem Hyp.t_mem_CB₄I₃ (hd : d.Hyp) : d.t ∈ d.CB₄I₃ := by
   obtain ⟨-, -, hB₂, -, -⟩ := hd.two_core_B₄
-  refine ⟨(hB₂.symm ▸ inf_le_left : d.B₂ ≤ d.B₄) (mem_sup_left (mem_zpowers _)),
+  refine ⟨(hB₂.symm ▸ inf_le_left : d.B₂ ≤ d.B₄) (Subgroup.mem_sup_left (mem_zpowers _)),
     mem_centralizer_iff.2 fun s hs => ?_⟩
   exact (hd.comm_t (d.pull_le_L _ hs))
 
@@ -234,9 +220,9 @@ theorem Hyp.CB₄I₃_inf_B₂ (hd : d.Hyp) : d.CB₄I₃ ⊓ d.B₂ = d.ZtP := 
     rw [hd.ZtP_eq]
     obtain ⟨a, ha, hxa | hxa⟩ := hd.exists_of_mem_zpowers_sup d.A₂_le_L hxB
     · rw [hxa] at hxc ⊢
-      exact mem_sup_right (hZ ▸ ⟨d.A₂_le_P ha, hxc⟩ : a ∈ d.Zp)
+      exact Subgroup.mem_sup_right (hZ ▸ ⟨d.A₂_le_P ha, hxc⟩ : a ∈ d.Zp)
     · rw [hxa] at hxc ⊢
-      refine mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (hZ ▸ ⟨d.A₂_le_P ha, ?_⟩))
+      refine mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (hZ ▸ ⟨d.A₂_le_P ha, ?_⟩))
       refine mem_centralizer_iff.2 fun s hs => ?_
       have h1 := mem_centralizer_iff.1 hxc s hs
       have h2 : s * d.t = d.t * s := hd.comm_t (d.pull_le_L _ hs)
@@ -387,7 +373,7 @@ theorem Hyp.t_not_mem_V (hd : d.Hyp) : d.t ∉ d.V := by
     exact this.to_le d.CB₄I₃_le
   have htZ := mem_of_mem_commutator_sup_of_fixed hd.Zp_le_CB₄I₃
     (fun y hy y' hy' => hd.comm_mem_Zp hy hy') hd.I_le_normalizer_CB₄I₃ d.I_le_normalizer_Zp
-    (coprime_card_of_odd d.odd_card_I hX2) (mem_sup_left (hd.V_eq ▸ htV)) fun a ha => by
+    (coprime_card_of_odd d.odd_card_I hX2) (Subgroup.mem_sup_left (hd.V_eq ▸ htV)) fun a ha => by
       rw [hd.comm_t (d.pull_le_L _ ha), mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _
   exact hd.t_not_mem_L (d.Zp_le_L htZ)
@@ -412,7 +398,7 @@ theorem Hyp.V_inf_B₂ (hd : d.Hyp) : d.V ⊓ d.B₂ = d.Zp := by
   refine le_antisymm ?_ (le_inf hd.Zp_le_V (fun z hz => ?_))
   · rw [← hd.V_inf_centralizer_t]
     exact inf_le_inf_left _ (hd.B₂_spec.2.1.trans hd.tP_le_centralizer)
-  · exact hd.B₂_spec.1 (hd.ZtP_eq ▸ mem_sup_right hz)
+  · exact hd.B₂_spec.1 (hd.ZtP_eq ▸ Subgroup.mem_sup_right hz)
 
 theorem Hyp.exists_V_cr_eq (hd : d.Hyp) {y : G} (hy : y ∈ d.Zp) :
     ∃ v ∈ d.V, v⁻¹ * d.t * v * d.t = y := by
@@ -459,25 +445,25 @@ theorem Hyp.CB₄I₃_eq (hd : d.Hyp) : d.CB₄I₃ = d.V ⊔ zpowers d.t := by
   obtain ⟨z, hz, hwz | hwz⟩ := hd.exists_of_mem_zpowers_sup d.Zp_le_L hw
   · have : x = v * z := by rw [← hwz, mul_inv_cancel_left]
     rw [this]
-    exact mul_mem (mem_sup_left hv) (mem_sup_left (hd.Zp_le_V hz))
+    exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_left (hd.Zp_le_V hz))
   · have : x = v * z * d.t := by
       rw [mul_assoc, hd.comm_t (d.Zp_le_L hz), ← hwz, mul_inv_cancel_left]
     rw [this]
-    exact mul_mem (mul_mem (mem_sup_left hv) (mem_sup_left (hd.Zp_le_V hz)))
-      (mem_sup_right (mem_zpowers _))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_left (hd.Zp_le_V hz)))
+      (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem Hyp.B₄_eq_V_sup_B₂ (hd : d.Hyp) : d.B₄ = d.V ⊔ d.B₂ := by
   have hB₂B₄ : d.B₂ ≤ d.B₄ := hd.two_core_B₄.2.2.1.symm ▸ inf_le_left
   refine le_antisymm (fun m hm => ?_) (sup_le (hd.V_le_CB₄I₃.trans d.CB₄I₃_le) hB₂B₄)
   obtain ⟨c, hc, n, hn, rfl⟩ := hd.exists_mem_CB₄I₃_mul hm
   rw [hd.CB₄I₃_eq] at hc
-  refine mul_mem ((sup_le_sup_left (zpowers_le.2 ?_) _) hc) (mem_sup_right hn)
-  exact hd.B₂_spec.1 (hd.ZtP_eq ▸ mem_sup_left (mem_zpowers _))
+  refine mul_mem ((sup_le_sup_left (zpowers_le.2 ?_) _) hc) (Subgroup.mem_sup_right hn)
+  exact hd.B₂_spec.1 (hd.ZtP_eq ▸ Subgroup.mem_sup_left (mem_zpowers _))
 
 theorem Hyp.I_le_normalizer_V (hd : d.Hyp) : d.I ≤ normalizer (d.V : Set G) := by
   intro i hi
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [hd.V_eq, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+  refine SymplecticFourStandard.SixG.mem_normalizer_of_map_eq ?_
+  rw [hd.V_eq, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer'
     (hd.I_le_normalizer_CB₄I₃ hi)]
   congr 1
   refine le_antisymm (fun x hx => ?_) fun x hx => ⟨x, hx, ?_⟩
@@ -491,10 +477,10 @@ theorem Hyp.I_le_normalizer_V (hd : d.Hyp) : d.I ≤ normalizer (d.V : Set G) :=
 theorem Hyp.s_mem_normalizer_V (hd : d.Hyp) : d.s ∈ normalizer (d.V : Set G) := by
   obtain ⟨hsI, hsI₃⟩ := And.intro (d.sec2_1_five.2.1) (d.sec2_1_five.2.2.1)
   have hsB₄ : d.s ∈ normalizer (d.B₄ : Set G) := d.le_normalizer_B₄ hd.s_mem_K₀.1.1
-  have hsX : d.s ∈ normalizer (d.CB₄I₃ : Set G) := mem_normalizer_inf hsB₄
-    (Prelim.normalizer_le_normalizer_centralizer d.I₃ (mem_normalizer_of_map_conj_eq hsI₃))
-  refine mem_normalizer_of_map_conj_eq ?_
-  rw [hd.V_eq, Subgroup.map_commutator, hsI, map_conj_eq_of_mem_normalizer hsX]
+  have hsX : d.s ∈ normalizer (d.CB₄I₃ : Set G) := mem_normalizer_inf_of_mem hsB₄
+    (normalizer_le_centralizer_normalizer d.I₃ (SymplecticFourStandard.SixG.mem_normalizer_of_map_eq hsI₃))
+  refine SymplecticFourStandard.SixG.mem_normalizer_of_map_eq ?_
+  rw [hd.V_eq, Subgroup.map_commutator, hsI, map_conj_eq_of_mem_normalizer' hsX]
 
 theorem Hyp.exists_crossedHom_V (hd : d.Hyp) :
     ∃ ψ : d.V →* d.Zp, Function.Surjective ψ ∧ ψ.ker = d.Zp.subgroupOf d.V ∧

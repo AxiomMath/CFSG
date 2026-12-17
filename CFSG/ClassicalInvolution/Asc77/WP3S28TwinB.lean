@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.WP3S28TwinA
 public import CFSG.ClassicalInvolution.RouteD.TwinYP1Layer
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Local
 public import CFSG.ClassicalInvolution.RouteD.TwinYElement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -17,47 +19,12 @@ open scoped commutatorElement
 
 section Perfect
 
-theorem commutator_self_le {X : Type*} [Group X] (R : Subgroup X) : ⁅R, R⁆ ≤ R :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)
-
-theorem commutes_of_commutators_mem_center {H : Type*} [Group H] {L : Subgroup H}
-    (hperf : ⁅L, L⁆ = L) {u : H} (h : ∀ ℓ ∈ L, ⁅u, ℓ⁆ ∈ Subgroup.center H) :
-    ∀ ℓ ∈ L, u * ℓ = ℓ * u := by
-  have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hperf
-  let φ : ↥L →* ↥(Subgroup.center H) :=
-    { toFun := fun s => ⟨⁅u, (s : H)⁆, h s s.2⟩
-      map_one' := by apply Subtype.ext; simp
-      map_mul' := fun s t => by
-        apply Subtype.ext
-        have hs := Subgroup.mem_center_iff.mp (h t t.2) (s : H)
-        simp only [Subgroup.coe_mul, commutatorElement_def]
-        have hs' : (s : H) * (u * t * u⁻¹ * (t : H)⁻¹) = (u * t * u⁻¹ * (t : H)⁻¹) * s := by
-          simpa [commutatorElement_def] using hs
-        calc u * ((s : H) * t) * u⁻¹ * ((s : H) * t)⁻¹
-            = (u * s * u⁻¹ * (s : H)⁻¹) * ((s : H) * (u * t * u⁻¹ * (t : H)⁻¹) * (s : H)⁻¹) := by
-              group
-          _ = (u * s * u⁻¹ * (s : H)⁻¹) * (u * t * u⁻¹ * (t : H)⁻¹) := by
-            congr 1
-            rw [hs']
-            group }
-  have hker : commutator ↥L ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  intro ℓ hℓ
-  have hmem : (⟨ℓ, hℓ⟩ : ↥L) ∈ commutator ↥L := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    trivial
-  have h1 : φ ⟨ℓ, hℓ⟩ = 1 := hker hmem
-  have h2 : ⁅u, ℓ⁆ = 1 := congrArg Subtype.val h1
-  rw [commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h2
-  exact h2
-
 theorem central_of_map_central {X Y : Type*} [Group X] [Group Y] (ψ : X →* Y)
     (hker : ψ.ker ≤ Subgroup.center X) {R : Subgroup X} (hperf : ⁅R, R⁆ = R) {r : X}
     (hr : r ∈ R) (hc : ∀ s ∈ R, ψ r * ψ s = ψ s * ψ r) : ∀ s ∈ R, r * s = s * r := by
   have : Group.IsPerfect ↥R := Subgroup.isPerfect_iff.mpr hperf
   have key : (⟨r, hr⟩ : ↥R) ∈ Subgroup.center ↥R := by
-    refine mem_center_of_comm_mem_center fun t => ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun t => ?_
     rw [Subgroup.mem_center_iff]
     intro u
     apply Subtype.ext
@@ -118,7 +85,7 @@ theorem exists_central_lift_loc (L₀ : TwinLocal p f Ω z tY nY) {L : Subgroup 
   refine ⟨hY, ?_⟩
   rw [hLR] at ha hac
   obtain ⟨r, hrR, hr⟩ := ha
-  have hperf : ⁅R, R⁆ = R := le_antisymm (commutator_self_le R) (L₀.rf.perf R hR)
+  have hperf : ⁅R, R⁆ = R := le_antisymm (Subgroup.commutator_le_self R) (L₀.rf.perf R hR)
   refine ⟨r, hrR, ?_, ?_, by unfold locElt; exact hr.symm⟩
   · refine central_of_map_central L₀.d.ψ L₀.d.ker_le hperf hrR fun s hs => ?_
     rw [hr]
@@ -239,7 +206,7 @@ theorem u_central (hmf : TwinProductCentral p f tY nY) {g₀ : G}
           exact commutatorElement_eq_one_iff_mul_comm.mpr hcomm'
         exact (QuotientGroup.eq_one_iff _).mp h1
       exact L₀.hP1 hker
-    have key := commutes_of_commutators_mem_center hperf hZall
+    have key := GH74.Generic.S1.kl5_commute_of_perfect_of_commutator_mem_center hperf hZall
     have := key ⟨ℓ, hLY hℓ⟩ (Subgroup.mem_subgroupOf.mpr hℓ)
     exact congrArg Subtype.val this
   have hle : locLayer Ω z ≤ Subgroup.centralizer

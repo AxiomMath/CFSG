@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructQMain
 public import CFSG.Timmesfeld.Bridge.Asc72Triangle
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,8 +20,8 @@ theorem pow_four_eq_one_of_three {x y t : X}
   have hyy : y * y = 1 := hy
   have htt : t * t = 1 := ht
   have htx : t * x = x * t := hxt.eq.symm
-  have h5 : y * x * y = x * y * x := RootStructQ.braid_of_pow_three hx hy hxy
-  have h6 : t * y * t = y * t * y := (RootStructQ.braid_of_pow_three ht hy hty).symm
+  have h5 : y * x * y = x * y * x := braid_of_order_three hx hy hxy
+  have h6 : t * y * t = y * t * y := (braid_of_order_three ht hy hty).symm
   have htxt : t * x * t = x := by
     calc t * x * t = (x * t) * t := by rw [htx]
       _ = x * (t * t) := by rw [mul_assoc]
@@ -69,13 +70,6 @@ theorem pow_four_eq_one_of_three {x y t : X}
     _ = (1 : X) * ((1 : X)) * ((1 : X)) := by rw [hyy]
     _ = (1 : X) := by group
 
-private theorem commute_of_sq_one {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (h2 : (a * b) ^ 2 = 1) : Commute a b := by
-  have h2' : (a * b) * (a * b) = 1 := by simpa [pow_two] using h2
-  show a * b = b * a
-  rw [← inv_eq_of_mul_eq_one_right h2', mul_inv_rev,
-    inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-
 theorem orderOf_mul_dvd_four_of_threeTransposition [Finite X] {Θ : Set X}
     (hodd : IsOddTransp Θ)
     (h3 : ∀ d ∈ Θ, ∀ e ∈ Θ, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ))
@@ -92,8 +86,8 @@ theorem orderOf_mul_dvd_four_of_threeTransposition [Finite X] {Θ : Set X}
       simpa using h3 x htri.1 y htri.2.2.1
     rcases hmem with h1 | h2 | h3'
     · have he := orderOf_eq_one_iff.mp h1
-      exact absurd (commute_of_sq_one hx hy (by rw [he]; simp)) hnc_xy
-    · exact absurd (commute_of_sq_one hx hy
+      exact absurd (qp_commute_of_invol hx hy (by rw [he]; simp)) hnc_xy
+    · exact absurd (qp_commute_of_invol hx hy
         (orderOf_dvd_iff_pow_eq_one.mp (by rw [h2]))) hnc_xy
     · simpa [h3'] using pow_orderOf_eq_one (x * y)
   have hty3 : (t * y) ^ 3 = 1 := by
@@ -101,8 +95,8 @@ theorem orderOf_mul_dvd_four_of_threeTransposition [Finite X] {Θ : Set X}
       simpa using h3 t htri.2.1 y htri.2.2.1
     rcases hmem with h1 | h2 | h3'
     · have he := orderOf_eq_one_iff.mp h1
-      exact absurd (commute_of_sq_one ht hy (by rw [he]; simp)) hnc_ty
-    · exact absurd (commute_of_sq_one ht hy
+      exact absurd (qp_commute_of_invol ht hy (by rw [he]; simp)) hnc_ty
+    · exact absurd (qp_commute_of_invol ht hy
         (orderOf_dvd_iff_pow_eq_one.mp (by rw [h2]))) hnc_ty
     · simpa [h3'] using pow_orderOf_eq_one (t * y)
   exact orderOf_dvd_iff_pow_eq_one.mpr

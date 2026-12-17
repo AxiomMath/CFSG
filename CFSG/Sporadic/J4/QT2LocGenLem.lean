@@ -110,10 +110,6 @@ theorem conj_images (φ : G →* M) (S : Set M) (g : G) (U : Subgroup G)
   have := hU u hu
   simpa [MulAut.conj_apply, map_mul] using this
 
-theorem card_map_conj (g : G) (U : Subgroup G) :
-    Nat.card (U.map (MulAut.conj g).toMonoidHom) = Nat.card U :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 end Images
 
 section Fixed

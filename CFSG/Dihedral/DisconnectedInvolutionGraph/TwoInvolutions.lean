@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.InvolutionGraph
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,11 +33,6 @@ theorem conjugate_reverse_product_eq_inv (t u : Involution G) :
     (u : G) * ((t : G) * u) * u = u * t * ((u : G) * u) := by group
     _ = u * t := by rw [husq, mul_one]
 
-theorem commute_of_conjugate_eq {g x : G} (hfixed : (MulAut.conj g) x = x) :
-    g * x = x * g := by
-  have heq := congrArg (fun value : G => value * g) hfixed
-  simpa only [MulAut.conj_apply, mul_assoc, inv_mul_cancel, mul_one] using heq
-
 theorem conjugate_pow_eq_inv (t u : Involution G) (exponent : ℕ) :
     (MulAut.conj (t : G)) (((t : G) * u) ^ exponent) =
       (((t : G) * u) ^ exponent)⁻¹ := by
@@ -50,9 +46,9 @@ theorem even_product_common_involution [Finite G] (t u : Involution G)
     orderOf_pow_orderOf_div (ne_of_gt (orderOf_pos _)) hdiv⟩
   have hzinv : (z : G)⁻¹ = z := inv_eq_self_of_orderOf_eq_two z.property
   refine ⟨z, ?_, ?_⟩
-  · apply commute_of_conjugate_eq
+  · apply comm_of_conj_fix
     exact (conjugate_pow_eq_inv t u _).trans hzinv
-  · apply commute_of_conjugate_eq
+  · apply comm_of_conj_fix
     change (MulAut.conj (u : G))
       (((t : G) * u) ^ (orderOf ((t : G) * u) / 2)) = z
     rw [map_pow, conjugate_reverse_product_eq_inv, inv_pow]

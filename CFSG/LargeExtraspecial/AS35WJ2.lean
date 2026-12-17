@@ -121,7 +121,7 @@ theorem j2W2Input :
   rcases hr with rfl | rfl
   ·
     have hcard : Nat.card (centralizer ({e' z} : Set P)) = 240 := by
-      rw [← card_centralizer_of_isConj hic, card_centralizer_subtype hdP,
+      rw [← ASVolI.burnsideF4ja_card_centralizer_of_isConj hic, ComponentClassification.AschbacherTheorem3.card_centralizer_subtype hdP,
         show (P ⊓ centralizer ({permA} : Set (Equiv.Perm (Fin 315)))) =
           Sporadic.Schreier.centralizerIn P permA from rfl, h2B, cent2B_facts.2.1]
     have := hz'.pow_dvd (k := 7) (by rw [card_P]; norm_num)

@@ -126,9 +126,9 @@ theorem finrank_homN_le_of_equiv [FiniteDimensional K W₁] [FiniteDimensional K
   have h' : e.symm.toLinearMap ∘ₗ N₂ = N₁ ∘ₗ e.symm.toLinearMap := by
     ext v
     have := congrArg (fun f : W₁ →ₗ[K] W₂ => e.symm (f (e.symm v))) h
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearEquiv.apply_symm_apply] at this
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [← this]
   have he : ∀ v, e (N₁ v) = N₂ (e v) := fun v => congrArg (fun f => f v) h
   have he' : ∀ u, e.symm (N₂ u) = N₁ (e.symm u) := fun u => congrArg (fun f => f u) h'
@@ -137,7 +137,7 @@ theorem finrank_homN_le_of_equiv [FiniteDimensional K W₁] [FiniteDimensional K
         have hφ : ∀ u, φ.1 (N₂ u) = N₂ (φ.1 u) := fun u => congrArg (fun f => f u) φ.2
         rw [mem_homN]
         ext v
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         rw [he, hφ, he']⟩
       map_add' := fun φ ψ => by
         ext v
@@ -499,7 +499,7 @@ theorem exists_equiv_shift_prod (N : Module.End K W) {r : ℕ} (hr : 0 < r) (hN 
     apply γ.injective
     have h2 := congrArg (fun φ => φ (γ.symm c)) h1
     simp only [LinearMap.comp_apply] at h2
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     change shiftOp r c = (α ∘ₗ β) (shiftOp r (γ.symm c))
     rw [LinearMap.comp_apply, h2]
     change shiftOp r c = shiftOp r (γ (γ.symm c))
@@ -543,7 +543,7 @@ theorem exists_equiv_shift_prod (N : Module.End K W) {r : ℕ} (hr : 0 < r) (hN 
       have e1 := congrArg (fun φ => φ v) hα
       have e2 := congrArg (fun φ => φ (α v)) hγS
       have e3 := congrArg (fun φ => φ (γ.symm (α v))) hβ
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at e1 e2 e3
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at e1 e2 e3
       rw [e1, e2, e3]
     refine LinearMap.ext fun v => Prod.ext ?_ (Subtype.ext ?_)
     · change α (N v) = shiftOp r (α v)

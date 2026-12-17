@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D17
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma38
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,19 +110,6 @@ theorem le_normalizer_R (h : Hyp Ω S K R U t z) : S ≤ normalizer (R : Set G) 
     refine h.mem_R hyS ?_
     exact (mem_normalizer_iff.mp (h.le_normalizer_K hs) y).mpr (h.sylowR.le hy)
 
-theorem three_le_card {H : Subgroup G} {a b c : G} (ha : a ∈ H) (hb : b ∈ H) (hc : c ∈ H)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) : 3 ≤ Nat.card H := by
-  have h1 : ({a, b, c} : Set G) ⊆ H := by
-    intro x hx
-    rcases hx with rfl | rfl | rfl
-    · exact ha
-    · exact hb
-    · exact hc
-  have h2 := Set.ncard_le_ncard h1 (Set.toFinite _)
-  rw [Set.ncard_insert_of_notMem (by simp [hab, hac]), Set.ncard_pair hbc] at h2
-  have h3 : Nat.card H = (H : Set G).ncard := Nat.card_coe_set_eq _
-  omega
-
 theorem card_rot (h : Hyp Ω S K R U t z) {V : Subgroup G} (hV : IsRot Ω V) :
     Nat.card V = Nat.card U := by
   obtain ⟨J, hJ, T, hT, hVT⟩ := IsRot.exists_isDihedralRot h.asm hV
@@ -128,20 +121,20 @@ theorem card_rot (h : Hyp Ω S K R U t z) {V : Subgroup G} (hV : IsRot Ω V) :
 theorem sec4W_of_sylow (h : Hyp Ω S K R U t z) {S' : Subgroup G} (hS' : IsSylowOf 2 S' ⊤) :
     IsRot Ω (sec4W Ω S') ∧ Nat.card (sec4W Ω S') = Nat.card U := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, -, hk⟩ := L26.IsSylowOf.exists_conj_mem h.sylow hS'
+  obtain ⟨k, -, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf h.sylow hS'
   have hS'eq : S' = AschbacherTightEmbedding.rightConjugate S k⁻¹ := by
     ext x
     rw [mem_rightConjugate_iff, inv_inv, hk]
   have hW : sec4W Ω S' = AschbacherTightEmbedding.rightConjugate U k⁻¹ := by
     rw [hS'eq, ← rightConjugate_sec4W h.asm.conj_mem S k⁻¹, h.weak]
   rw [hW]
-  exact ⟨isRot_of (h.asm.conj_mem K h.mem k⁻¹) (isSylowOf_rightConjugate h.sylowR k⁻¹)
+  exact ⟨isRot_of (h.asm.conj_mem K h.mem k⁻¹) (RankTwoSporadic.J2End.isSylowOf_conj h.sylowR k⁻¹)
     (h.rot.rightConjugate k⁻¹), rightConjugate_card U k⁻¹⟩
 
 theorem rot_eq (h : Hyp Ω S K R U t z) {P V V' : Subgroup G} (hP : IsPGroup 2 P)
     (hV : IsRot Ω V) (hV' : IsRot Ω V') (hVP : V ≤ P) (hV'P : V' ≤ P) : V = V' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S', hS', hPS'⟩ := Asc76.Sec4.exists_isSylowOf_le hP (le_top : P ≤ ⊤)
+  obtain ⟨S', hS', hPS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP (le_top : P ≤ ⊤)
   obtain ⟨-, hWc⟩ := h.sec4W_of_sylow hS'
   have h1 : V = sec4W Ω S' :=
     eq_of_le_of_card_ge (le_sec4W (hVP.trans hPS') hV) (by rw [hWc, h.card_rot hV])
@@ -188,7 +181,7 @@ theorem card_le_two (h : Hyp Ω S K R U t z) {L M Q : Subgroup G} (hL : L ∈ Ω
     (hLM : L ≠ M) (hQ : IsPGroup 2 Q) (hQM : Q ≤ M) (hQL : Q ≤ normalizer (L : Set G)) :
     Nat.card Q ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨V, hV, hQV⟩ := Asc76.Sec4.exists_isSylowOf_le hQ (le_inf hQM hQL)
+  obtain ⟨V, hV, hQV⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hQ (le_inf hQM hQL)
   by_cases hV1 : V = ⊥
   · rw [hV1, le_bot_iff] at hQV
     rw [hQV, card_bot]
@@ -202,7 +195,7 @@ theorem eq_of_zinv_of_mem (h : Hyp Ω S K R U t z) {x : G} (hx : IsZInv Ω x) (h
   obtain ⟨M, hM, T, V, hT, hV, hxV, hx1, hxx⟩ := hx
   have hMK : M = K := eq_of_mem_of_mem h.asm hM h.mem (hT.le (hV.le hxV)) hxK hx1 hxx
   rw [hMK] at hT
-  obtain ⟨k, hkK, hk⟩ := L26.IsSylowOf.exists_conj_mem h.sylowR hT
+  obtain ⟨k, hkK, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf h.sylowR hT
   have hTR : AschbacherTightEmbedding.rightConjugate T k = R := by
     ext w
     rw [mem_rightConjugate_iff, hk]
@@ -236,12 +229,12 @@ theorem eq_of_zinv_of_mem (h : Hyp Ω S K R U t z) {x : G} (hx : IsZInv Ω x) (h
   have hd : z⁻¹ * x ∈ R ⊓ oddCoreIn K := by
     refine mem_inf.mpr ⟨mul_mem (inv_mem hzR) hxR, ?_⟩
     have h1 : z⁻¹ * o * z ∈ oddCoreIn K := by
-      have h2 := (mem_normalizer_iff.mp (le_normalizer_oddCoreIn K (inv_mem h.z_mem_K)) o).mp ho
+      have h2 := (mem_normalizer_iff.mp (AS76b.le_normalizer_oddCoreIn K (inv_mem h.z_mem_K)) o).mp ho
       rwa [inv_inv] at h2
     have e : z⁻¹ * x = z⁻¹ * o * z * o⁻¹ := by rw [hxo]; group
     rw [e]
     exact mul_mem h1 (inv_mem ho)
-  have hbot : R ⊓ oddCoreIn K = ⊥ := eq_bot_of_isPGroup_of_odd
+  have hbot : R ⊓ oddCoreIn K = ⊥ := eq_bot_of_two_group_odd
     (h.sylowR.isPGroup.to_le inf_le_left)
     ((odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_right))
   rw [hbot, mem_bot] at hd
@@ -298,13 +291,13 @@ theorem cent (h : Hyp Ω S K R U t z) (hx : Outer Ω S U x) {b : G} (hbR : b ∈
   obtain ⟨M, hM, hxM, hKM⟩ := hx.exists_member h
   set V : Subgroup G := zpowers x with hVdef
   have hV2 : IsPGroup 2 V :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hx.mul_self)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hx.mul_self)
   have hVcard : Nat.card V = 2 := by
     rw [hVdef, Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact hx.mul_self) hx.ne_one
   have hVle : V ≤ M ⊓ normalizer (K : Set G) :=
     (zpowers_le).mpr (mem_inf.mpr ⟨hxM, h.le_normalizer_K hx.mem⟩)
-  obtain ⟨V₁, hV₁, hVV₁⟩ := Asc76.Sec4.exists_isSylowOf_le hV2 hVle
+  obtain ⟨V₁, hV₁, hVV₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV2 hVle
   have hV₁1 : V₁ ≠ ⊥ := fun e => hx.ne_one (mem_bot.mp (e ▸ hVV₁ (mem_zpowers x)))
   have hV₁card := card_eq_two_of_not_dStarAdj h.lemma22 h.asm hM h.mem
     (h.not_dStarAdj h.mem hM hKM) hV₁ hV₁1
@@ -314,12 +307,12 @@ theorem cent (h : Hyp Ω S K R U t z) (hx : Outer Ω S U x) {b : G} (hbR : b ∈
   have hcard := hs.card_inf_normalizer h.lemma22 h.asm
   rw [hVcard] at hcard
   have hmem : ∀ c ∈ R, x * c = c * x → c ∈ R ⊓ normalizer (V : Set G) := fun c hc hxc =>
-    mem_inf.mpr ⟨hc, mem_normalizer_of_commute' fun u hu => by
+    mem_inf.mpr ⟨hc, sixH_mem_normalizer_of_comm fun u hu => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hu
       exact (Commute.zpow_left hxc k).eq⟩
   by_contra hne
   push Not at hne
-  have h3 := three_le_card (hmem 1 R.one_mem (by group)) (hmem z (h.rot.le h.z_mem)
+  have h3 := three_le_card_of_distinct (hmem 1 R.one_mem (by group)) (hmem z (h.rot.le h.z_mem)
     (h.z_central x hx.mem)) (hmem b hbR hb) h.z_ne.symm (Ne.symm hne.1) (Ne.symm hne.2)
   omega
 

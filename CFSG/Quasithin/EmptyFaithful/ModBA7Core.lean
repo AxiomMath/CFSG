@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.VolIAltCoverSevenData
 public import CFSG.Quasithin.EmptyFaithful.ModBA7Perm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,38 +44,6 @@ private theorem exists_iota6 (τ : ↥(alternatingGroup (Fin 7))) (hτ : (τ : P
     simpa using h
   exact ⟨⟨e, Perm.mem_alternatingGroup.mpr hsign⟩, Subtype.ext hpe.symm⟩
 
-private theorem exists_alt_pair {a b a' b' : Fin 7} (hab : a ≠ b) (hab' : a' ≠ b') :
-    ∃ σ : ↥(alternatingGroup (Fin 7)), (σ : Perm (Fin 7)) a = a' ∧ (σ : Perm (Fin 7)) b = b' := by
-  set τ₀ : Perm (Fin 7) := swap a a' with hτ₀
-  have hτ₀a : τ₀ a = a' := swap_apply_left a a'
-  have hτ₀b : τ₀ b ≠ a' := fun h => hab (τ₀.injective (h.trans hτ₀a.symm)).symm
-  set τ : Perm (Fin 7) := swap (τ₀ b) b' * τ₀ with hτ
-  have hτa : τ a = a' := by
-    rw [hτ, Perm.mul_apply, hτ₀a]
-    exact swap_apply_of_ne_of_ne hτ₀b.symm hab'
-  have hτb : τ b = b' := by
-    rw [hτ, Perm.mul_apply]
-    exact swap_apply_left _ _
-  have hex : ∀ x y : Fin 7, x ≠ y → ∃ c d : Fin 7, c ≠ d ∧ c ≠ x ∧ c ≠ y ∧ d ≠ x ∧ d ≠ y := by
-    decide
-  obtain ⟨c, d, hcd, hcx, hcy, hdx, hdy⟩ := hex a' b' hab'
-  by_cases hs : Perm.sign τ = 1
-  · exact ⟨⟨τ, Perm.mem_alternatingGroup.mpr hs⟩, hτa, hτb⟩
-  · refine ⟨⟨swap c d * τ, ?_⟩, ?_, ?_⟩
-    · rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hcd]
-      have : Perm.sign τ = -1 := by
-        rcases Int.units_eq_one_or (Perm.sign τ) with h | h
-        · exact absurd h hs
-        · exact h
-      rw [this]
-      rfl
-    · show (swap c d * τ) a = a'
-      rw [Perm.mul_apply, hτa]
-      exact swap_apply_of_ne_of_ne hcx.symm hdx.symm
-    · show (swap c d * τ) b = b'
-      rw [Perm.mul_apply, hτb]
-      exact swap_apply_of_ne_of_ne hcy.symm hdy.symm
-
 private theorem exists_index_two_ge {W : Type*} [CommGroup W] [Finite W] (hW2 : ∀ w : W, w ^ 2 = 1)
     {N : Subgroup W} (hN : N ≠ ⊤) : ∃ H : Subgroup W, N ≤ H ∧ H.index = 2 := by
   obtain ⟨H, hHc, hNH⟩ := (eq_top_or_exists_le_coatom N).resolve_left hN
@@ -111,17 +81,6 @@ private theorem exists_index_two_ge {W : Type*} [CommGroup W] [Finite W] (hW2 : 
 
 private def pv (a b : Fin 7) : PermMod 7 := Multiplicative.ofAdd (Pi.single a 1 + Pi.single b 1)
 
-private theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by revert x; decide
-
-private theorem three_cycle_inv_apply {i j k : Fin 7} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (p : Fin 7) :
-    ((swap i j * swap j k)⁻¹ : Perm (Fin 7)) p =
-      if p = i then k else if p = j then i else if p = k then j else p := by
-  rw [mul_inv_rev, Equiv.swap_inv, Equiv.swap_inv]
-  simp only [Perm.mul_apply, Equiv.swap_apply_def]
-  split_ifs <;> simp_all
-
-private theorem exists_third : ∀ i j : Fin 7, ∃ k : Fin 7, k ≠ i ∧ k ≠ j := by decide
-
 private theorem key7_core {i j k : Fin 7} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (v : PermMod 7)
     (hi : Multiplicative.toAdd v i = 1) (hj : Multiplicative.toAdd v j = 0) :
     ∃ a b : Fin 7, a ≠ b ∧ permAct 7 (swap i j * swap j k) v * v = pv a b := by
@@ -140,19 +99,19 @@ private theorem key7_core {i j k : Fin 7} (hij : i ≠ j) (hjk : j ≠ k) (hik :
       · subst hpj; simp [hij.symm, hi, hj]
       · by_cases hpk : p = k
         · subst hpk; simp [hpi, hpj, hj, hk]
-        · simp [hpi, hpj, hpk, zmod_two_add_self]
+        · simp [hpi, hpj, hpk, two_add_self]
   · refine ⟨j, k, hjk, ?_⟩
     apply Multiplicative.toAdd.injective
     funext p
     simp only [toAdd_mul, Pi.add_apply, permAct_apply, three_cycle_inv_apply hij hjk hik, pv,
       toAdd_ofAdd, Pi.single_apply]
     by_cases hpi : p = i
-    · subst hpi; simp [hij, hik, hk, hi, zmod_two_add_self]
+    · subst hpi; simp [hij, hik, hk, hi, two_add_self]
     · by_cases hpj : p = j
       · subst hpj; simp [hij.symm, hi, hj, hjk]
       · by_cases hpk : p = k
         · subst hpk; simp [hpi, hpj, hj, hk]
-        · simp [hpi, hpj, hpk, zmod_two_add_self]
+        · simp [hpi, hpj, hpk, two_add_self]
 
 private theorem lattice7 (R : Subgroup (PermMod 7))
     (hR : ∀ σ ∈ alternatingGroup (Fin 7), ∀ v ∈ R, permAct 7 σ v ∈ R) :
@@ -181,7 +140,7 @@ private theorem lattice7 (R : Subgroup (PermMod 7))
       rintro rfl
       rw [hi] at hj
       exact one_ne_zero hj
-    obtain ⟨k, hki, hkj⟩ := exists_third i j
+    obtain ⟨k, hki, hkj⟩ := StandardType.FrameRoute.glue5aAux_exists_third i j
     have hσ : (swap i j * swap j k : Perm (Fin 7)) ∈ alternatingGroup (Fin 7) := by
       rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hij, Perm.sign_swap hkj.symm]
       decide
@@ -213,7 +172,7 @@ private theorem core7_le_of_pv (R : Subgroup (PermMod 7))
     {a b : Fin 7} (hab : a ≠ b) (h : pv a b ∈ R) : coreMod 7 ≤ R := by
   have hall : ∀ a' b' : Fin 7, a' ≠ b' → pv a' b' ∈ R := by
     intro a' b' hab'
-    obtain ⟨σ, hσa, hσb⟩ := exists_alt_pair hab hab'
+    obtain ⟨σ, hσa, hσb⟩ := H13.Ch4.A7.exists_alt_map_pair hab hab'
     have := hR σ σ.2 _ h
     rwa [permAct_pv, hσa, hσb] at this
   intro c hc
@@ -230,10 +189,10 @@ private theorem core7_le_of_pv (R : Subgroup (PermMod 7))
 private theorem exists_alt_apply (j : Fin 7) :
     ∃ σ : ↥(alternatingGroup (Fin 7)), (σ : Perm (Fin 7)) 0 = j := by
   by_cases hj : j = 1
-  · obtain ⟨σ, h0, -⟩ := exists_alt_pair (a := 0) (b := 1) (a' := j) (b' := 0) (by decide)
+  · obtain ⟨σ, h0, -⟩ := H13.Ch4.A7.exists_alt_map_pair (a := 0) (b := 1) (a' := j) (b' := 0) (by decide)
       (by rw [hj]; decide)
     exact ⟨σ, h0⟩
-  · obtain ⟨σ, h0, -⟩ := exists_alt_pair (a := 0) (b := 1) (a' := j) (b' := 1) (by decide)
+  · obtain ⟨σ, h0, -⟩ := H13.Ch4.A7.exists_alt_map_pair (a := 0) (b := 1) (a' := j) (b' := 1) (by decide)
       (fun h => hj h)
     exact ⟨σ, h0⟩
 

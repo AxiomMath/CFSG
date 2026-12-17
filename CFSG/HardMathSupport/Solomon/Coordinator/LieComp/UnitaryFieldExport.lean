@@ -19,7 +19,7 @@ section Helpers
 
 variable {ℓ f n : ℕ} {K : Type} [Field K]
 
-private theorem fixSubgroup_primeFormFieldSU_eq_range (h : UnitaryFieldData ℓ f K)
+public theorem fixSubgroup_primeFormFieldSU_eq_range (h : UnitaryFieldData ℓ f K)
     {e : ℕ} {σ : K ≃+* K} (h₀ : UnitaryFieldData ℓ e (fixSubfield σ))
     (hbar : ∀ c : fixSubfield σ, (h₀.bar c : K) = h.bar c)
     (hC : IsPrimeFormGram (1 : GL (Fin n) K)) :
@@ -39,7 +39,7 @@ private theorem fixSubgroup_primeFormFieldSU_eq_range (h : UnitaryFieldData ℓ 
         Matrix (Fin n) (Fin n) (fixSubfield σ)) i j : K)
     exact (((y : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
 
-private theorem nonempty_statedSU_mulEquiv_fixSubgroup (h : UnitaryFieldData ℓ f K)
+public theorem nonempty_statedSU_mulEquiv_fixSubgroup (h : UnitaryFieldData ℓ f K)
     {e : ℕ} {σ : K ≃+* K} (h₀ : UnitaryFieldData ℓ e (fixSubfield σ))
     (hbar : ∀ c : fixSubfield σ, (h₀.bar c : K) = h.bar c)
     (hC : IsPrimeFormGram (1 : GL (Fin n) K)) :

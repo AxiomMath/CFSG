@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5SPlus
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518DL
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_setting_plus (hTP : L34TwoParabolicFact)
     le_antisymm (sup_le ((oTwoUpper_le _).trans inf_le_left)
       ((oTwoUpper_le _).trans inf_le_left)) hK
   apply s.D₅_not_le
-  have h23 := le_normalizer_sup_of_le h2 h3
+  have h23 := Ch4.CentK.le_normalizer_sup_centKU5 h2 h3
   rw [hJ] at h23
   exact h23
 

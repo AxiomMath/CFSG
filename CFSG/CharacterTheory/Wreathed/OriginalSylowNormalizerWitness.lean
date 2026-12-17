@@ -82,7 +82,7 @@ theorem normal_odd_normalizer_subgroup_le_oddCore
     rw [← Sylow.normalizer_sup_eq_top P]
     exact sup_le hBU hRU
   have hUodd : Odd (Nat.card U) :=
-    CFSG.ComponentClassification.OddCore.odd_card_sup R D
+    GH74.GLS.SP.Local.zstar_odd_card_sup R D
       (CFSG.ComponentClassification.OddCore.odd_card N) hDodd
   have hUR : U ≤ R := le_sSup ⟨hnormal, hUodd⟩
   exact le_sup_right.trans hUR
@@ -380,7 +380,7 @@ theorem four_group_normalizer_has_second_fixed_element
       exact hle (show (⟨g, hg⟩ : N) ∈ (⊤ : Subgroup N) from Subgroup.mem_top _)
     exact (not_le_of_gt hFN) hNF
   obtain ⟨t, ht1, hta, htle⟩ := hex
-  obtain ⟨g, hg, hgf⟩ := IsConcreteLE.not_le_iff_exists.mp htle
+  obtain ⟨g, hg, hgf⟩ := not_le_iff_exists_mem_notMem.mp htle
   have htb : t = b ∨ t = a * b := by
     by_cases ht : t = b
     · exact Or.inl ht

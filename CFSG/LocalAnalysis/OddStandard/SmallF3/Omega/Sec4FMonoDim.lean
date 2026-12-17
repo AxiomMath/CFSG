@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FMonoCount
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,11 +14,6 @@ open QuadraticMap
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma sec4F_sgn_eq_neg_one_of_ne_zero {u : ZMod 2} (hu : u ≠ 0) :
-    sec4ISgn u = -1 := by
-  revert u
-  decide
 
 private abbrev sec4FOffIdx (a b : Fin 7) (u : Fin 7 → ZMod 2) : Type :=
   Option {k : Fin 7 // k ≠ a ∧ k ≠ b ∧ u k ≠ 0}
@@ -47,15 +43,15 @@ omit [FiniteDimensional (ZMod 3) V] in
 private lemma sec4F_repr_sub (fr : Sec4IFrame Q) {a b : Fin 7} (eps : ZMod 3) (j : Fin 7) :
     fr.b.repr (fr.b a - eps • fr.b b) j =
       (if a = j then 1 else 0) - eps * (if b = j then 1 else 0) := by
-  simp only [map_sub, map_smul, Module.Basis.repr_self, Finsupp.sub_apply, Finsupp.smul_apply,
-    Finsupp.single_apply, smul_eq_mul]
+  simp only [map_sub, map_smul, Module.Basis.repr_self, sub_apply, smul_apply,
+    Finsupp.single_apply, smul_eq_mul, @eq_comm _ j]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma sec4F_repr_add (fr : Sec4IFrame Q) {a b : Fin 7} (eps : ZMod 3) (j : Fin 7) :
     fr.b.repr (fr.b a + eps • fr.b b) j =
       (if a = j then 1 else 0) + eps * (if b = j then 1 else 0) := by
-  simp only [map_add, map_smul, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
-    Finsupp.single_apply, smul_eq_mul]
+  simp only [map_add, map_smul, Module.Basis.repr_self, add_apply, smul_apply,
+    Finsupp.single_apply, smul_eq_mul, @eq_comm _ j]
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma sec4F_linearIndependent_of_pivot (fr : Sec4IFrame Q) {ι : Type} [Fintype ι]
@@ -65,12 +61,12 @@ private lemma sec4F_linearIndependent_of_pivot (fr : Sec4IFrame Q) {ι : Type} [
   rw [Fintype.linearIndependent_iff]
   intro c hc j
   have h := congrArg (fun x => fr.b.repr x (p j)) hc
-  simp only [map_zero, Finsupp.zero_apply] at h
+  simp only [map_zero, zero_apply] at h
   have hsum : fr.b.repr (∑ i, c i • v i) (p j) = c j := by
     rw [map_sum]
     simp only [map_smul]
-    rw [Finset.sum_apply']
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    rw [_root_.sum_apply]
+    simp only [smul_apply, smul_eq_mul]
     rw [Finset.sum_eq_single j]
     · rw [hdiag j, mul_one]
     · intro i _ hij
@@ -79,18 +75,6 @@ private lemma sec4F_linearIndependent_of_pivot (fr : Sec4IFrame Q) {ι : Type} [
       exact absurd (Finset.mem_univ j) hj
   rw [hsum] at h
   exact h
-
-private lemma sec4F_card_le_finrank {ι : Type} [Fintype ι] {v : ι → V}
-    (hv : LinearIndependent (ZMod 3) v) {W : Submodule (ZMod 3) V} (hW : ∀ i, v i ∈ W) :
-    Fintype.card ι ≤ Module.finrank (ZMod 3) W := by
-  have hle : Submodule.span (ZMod 3) (Set.range v) ≤ W := by
-    rw [Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    exact hW i
-  calc Fintype.card ι
-      = Module.finrank (ZMod 3) (Submodule.span (ZMod 3) (Set.range v)) :=
-        (finrank_span_eq_card hv).symm
-    _ ≤ Module.finrank (ZMod 3) W := Submodule.finrank_mono hle
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma sec4F_offFam_diag (fr : Sec4IFrame Q) {a b : Fin 7} (hab : a ≠ b)
@@ -256,7 +240,7 @@ theorem sec4F_invDim_mono_swap (fr : Sec4IFrame Q) {a b : Fin 7} (hab : a ≠ b)
   have hbk_comm : ∀ k : Fin 7, k ≠ a → k ≠ b → u k ≠ 0 → fr.b k ∈ commSp g := by
     intro k hka hkb hku
     rw [mem_commSp_iff hgg]
-    rw [hgk k hka hkb, sec4F_sgn_eq_neg_one_of_ne_zero hku, Units.val_neg, Units.val_one,
+    rw [hgk k hka hkb, sec4ISgn_eq_neg_one_of_ne_zero hku, Units.val_neg, Units.val_one,
       neg_one_smul]
   have hbk_fix : ∀ k : Fin 7, k ≠ a → k ≠ b → u k = 0 → fr.b k ∈ fixSp g := by
     intro k hka hkb hku

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.InspOrth
 public import CFSG.RankThree.GF2n.Smith81.InspKOmega
 public import CFSG.RankThree.GF2n.Smith81.InspKOmegaFourCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,7 +75,7 @@ theorem KFact.exists_frame_pomega_plus_four {Y : Type} [Group Y] {D : Set Y} (hH
     rw [← hA ⟨0, h0⟩] at hd₁mem
     obtain ⟨x, hx, hxd⟩ := Subgroup.mem_map.mp hd₁mem
     obtain ⟨i, j, hij, s, t, -, hXeq⟩ := exists_plusRootGroup_eq (K := GaloisField 2 f'')
-      (by norm_num : 3 ≤ 4) (KFact.single_mem_roots_D ⟨0, h0⟩)
+      (by norm_num : 3 ≤ 4) (StandardType.dro_roots_single ⟨0, h0⟩)
     have hx' : x ∈ ((plusFrame 4 (GaloisField 2 f'') (by omega)).longRoot hij s t).range := by
       rw [← hXeq]
       exact hx
@@ -193,7 +194,7 @@ theorem KFact.exists_frame_pomega_minus_four {Y : Type} [Group Y] {D : Set Y} (h
       · exact absurd (lieModel_POmega_two_unique hsgn hL hLm).1 (by simp)
       · obtain ⟨-, hnm, -⟩ := lieModel_POmega_two_unique hsgn hL hLm
         subst hnm
-        have hch : CharP K 2 := KFact.charP_two_of_card (by omega) hK
+        have hch : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hK
         obtain ⟨d₁, hd₁, hmd⟩ := hmemR
         have hd₁mem : d₁ ∈ Subgroup.map Ψ
             ((minusDatum 4 _hirr).rootGroup (Pi.single i 1)) := by

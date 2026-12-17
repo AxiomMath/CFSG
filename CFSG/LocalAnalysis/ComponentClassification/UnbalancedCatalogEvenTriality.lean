@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCo
 public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.LieType.Chevalley.GraphFixedNoncentralSolvable
 public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 

@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -110,7 +111,7 @@ theorem thCensus_sound
   have hg : ∀ l < 10, Rp P[l]! (g l) := by
     intro l hl
     have hPl : P[l]! = evalWord gs E.pW[l]! := by
-      rw [hP, getElem!_map_of_lt E.pW (evalWord gs) (by omega)]
+      rw [hP, getElem!_map_arr E.pW (evalWord gs) (by omega)]
     rw [hPl]
     exact rowsMatrix_evalWord_eq fun x hx => hgs1 x.1 (hletters l hl x hx)
   have hgJ : ∀ k, g k ∈ JG := fun k => wordG_mem fun x _ => hcd1J x.1

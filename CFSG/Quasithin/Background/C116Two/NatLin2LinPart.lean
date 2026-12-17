@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C116Two.NatLin2Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -31,17 +32,13 @@ private theorem nlpInvol {F : Type} [Field F] (b : MulAut (Multiplicative (Fin 2
     (hb2 : b ^ 2 = 1) (x : Fin 2 → F) : addMap b (addMap b x) = x := by
   rw [← addMap_mul, ← pow_two, hb2, addMap_one]
 
-private theorem nlpTwo {F : Type} [Field F] [CharP F 2] (v : Fin 2 → F) : v + v = 0 := by
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  rw [← two_smul F v, h2, zero_smul]
-
 private theorem nlpNmap_sq {F : Type} [Field F] [CharP F 2]
     (b : MulAut (Multiplicative (Fin 2 → F))) (hb : IsSemilinear (RingEquiv.refl F) b)
     (hb2 : b ^ 2 = 1) (x : Fin 2 → F) : nlpNmap b hb (nlpNmap b hb x) = 0 := by
   simp only [nlpNmap_apply]
   rw [nlpAddMap_sub b hb, nlpInvol b hb2]
   have h : x - addMap b x - (addMap b x - x) = (x + x) - (addMap b x + addMap b x) := by abel
-  rw [h, nlpTwo x, nlpTwo (addMap b x), sub_self]
+  rw [h, ffVec_add_self x, ffVec_add_self (addMap b x), sub_self]
 
 private theorem nlpNmap_ne_zero {F : Type} [Field F] (b : MulAut (Multiplicative (Fin 2 → F)))
     (hb : IsSemilinear (RingEquiv.refl F) b) (hb1 : b ≠ 1) : nlpNmap b hb ≠ 0 := by
@@ -189,7 +186,7 @@ theorem linear_part_card {F : Type} [Field F] [Fintype F] [CharP F 2]
     have hc : b.1 * b'.1 ∈ B₁ := B₁.mul_mem b.2 b'.2
     have hcz : nlpNmap (b.1 * b'.1) (hlin (b.1 * b'.1) hc) e = 0 := by
       rw [nlpNmap_apply, nlpNmap_mul b.1 b'.1 (hlin b.1 b.2) (hlin b'.1 b'.2) e, ← hval,
-        nlpNmap_sq b.1 (hlin b.1 b.2) (hsq b.1 b.2) e, zero_add, nlpTwo]
+        nlpNmap_sq b.1 (hlin b.1 b.2) (hsq b.1 b.2) e, zero_add, ffVec_add_self]
     have hc1 : b.1 * b'.1 = 1 := by
       by_contra hne1
       have hek : e ∈ LinearMap.ker (nlpNmap (b.1 * b'.1) (hlin (b.1 * b'.1) hc)) :=

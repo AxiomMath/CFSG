@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Uniq.HyperovalFacts
 public import CFSG.Fischer.Uniq.LHTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

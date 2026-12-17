@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Sporadic.NotCharTwoCert
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +49,7 @@ theorem not_isCharTwoType_of_nc2Facts' {G : Type} [Group G] [Finite G] {a q : �
     ¬ IsCharTwoType G := by
   obtain ⟨t, g, x, S, ht, hSC, hcard, hg, hx, hx1, hxo, hxc, hq⟩ := h
   set L := Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G)
-  have hLC : L = Subgroup.centralizer ({t} : Set G) := OpsSpec.normalizer_zpowers_eq_centralizer ht
+  have hLC : L = Subgroup.centralizer ({t} : Set G) := normalizer_zpowers_eq_centralizer ht
   have ht1 : t ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at ht

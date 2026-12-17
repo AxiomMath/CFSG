@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.RankTwoCoverBig
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ParabThreeInvHub
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -192,20 +193,6 @@ theorem node_parabolic {L S₀ : Subgroup W} (hS : IsSylowTwoOf S₀ L)
 
 end Core
 
-theorem commutator_mul_central {G : Type*} [Group G] {g h z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅g * z, h * w⁆ = ⁅g, h⁆ := by
-  have h1 : ∀ x : G, x * z = z * x := fun x => Subgroup.mem_center_iff.1 hz x
-  have h2 : ∀ x : G, x * w = w * x := fun x => Subgroup.mem_center_iff.1 hw x
-  have e : ∀ x : G, z * x * z⁻¹ = x := fun x => by
-    rw [mul_inv_eq_iff_eq_mul]; exact (h1 x).symm
-  have e' : ∀ x : G, w * x * w⁻¹ = x := fun x => by
-    rw [mul_inv_eq_iff_eq_mul]; exact (h2 x).symm
-  calc ⁅g * z, h * w⁆ = g * (z * (h * w) * z⁻¹) * g⁻¹ * (h * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = ⁅g, h * w⁆ := by rw [e, commutatorElement_def]
-    _ = g * h * (w * g⁻¹ * w⁻¹) * h⁻¹ := by rw [commutatorElement_def]; group
-    _ = ⁅g, h⁆ := by rw [e', commutatorElement_def]
-
 section Main
 
 variable {W : Type} [Group W] [Finite W] {K : Type} [Group K] [Finite K]
@@ -246,7 +233,7 @@ theorem chevGen_data {L S₀ : Subgroup W} (hL : Open.IsQuasisimple ↥L) (hS : 
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS h
+  obtain ⟨π', hπ', hT⟩ := McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS h
   set Z := Subgroup.center ↥L with hZ
   set q : ↥L →* ↥L ⧸ Z := QuotientGroup.mk' Z with hqdef
   have hq : Function.Surjective q := QuotientGroup.mk'_surjective Z
@@ -353,7 +340,7 @@ theorem chevGen_data {L S₀ : Subgroup W} (hL : Open.IsQuasisimple ↥L) (hS : 
         have h1 : g₁ = g₁' * (g₁'⁻¹ * g₁) := by group
         have h2 : g₂ = g₂' * (g₂'⁻¹ * g₂) := by group
         conv_lhs => rw [h1, h2]
-        exact commutator_mul_central hz₁ hz₂
+        exact commutatorElement_mul_center hz₁ hz₂
       rw [e, commutatorElement_def]
       exact Gs.mul_mem (Gs.mul_mem (Gs.mul_mem hg₁' hg₂') (Gs.inv_mem hg₁')) (Gs.inv_mem hg₂')
     exact le_antisymm (fun g hg => (Subgroup.mem_subgroupOf).1 (hLG (Subgroup.mem_top ⟨g, hg⟩)))

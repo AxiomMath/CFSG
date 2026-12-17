@@ -37,7 +37,7 @@ theorem span_conjCl_eq_top (hIrr : Irr S) (H : Hyp4 S g) :
     have hmem : S.cl (g * S.z * g⁻¹) ∈ Submodule.span (ZMod 2) (conjCl S g) :=
       Submodule.subset_span ⟨1, by simp⟩
     rw [h, Submodule.mem_bot] at hmem
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne hmem
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne hmem
   · exact h
 
 theorem eq_top_of_invariant (hIrr : Irr S) (H : Hyp4 S g) {U : Submodule (ZMod 2) S.Qt}
@@ -78,6 +78,6 @@ theorem exists_not_commute (hIrr : Irr S) (H : Hyp4 S g) {X : Subgroup S.O} (hX 
   have hfix : S.cl (g * S.z * g⁻¹) ∈ fixSub S X := fun x hx =>
     fix_of_mem_normalizer H (mem_normalizer_of_commute fun s hs => hcon s hs x hx)
   rw [fixSub_eq_bot hIrr H hX hnorm, Submodule.mem_bot] at hfix
-  exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne hfix
+  exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne hfix
 
 end CFSG.LargeExtraspecial.S5

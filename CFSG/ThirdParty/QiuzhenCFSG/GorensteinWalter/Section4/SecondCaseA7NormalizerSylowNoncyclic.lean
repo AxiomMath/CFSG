@@ -57,8 +57,8 @@ public theorem secondCase_a7_sylow_not_cyclic_of_component_le
       intro n hn
       have hn2 : 2 ≤ n := two_le_of_mem_cycleType hn
       have hn7 : n ≤ 7 := by
-        exact (le_card_support_of_mem_cycleType hn).trans
-          ((x : Equiv.Perm (Fin 7)).support.card_le_univ.trans_eq
+        exact (le_card_supportFinset_of_mem_cycleType hn).trans
+          ((x : Equiv.Perm (Fin 7)).supportFinset.card_le_univ.trans_eq
             (Fintype.card_fin 7))
       have hndvd8 : n ∣ 8 := by
         simpa [hxperm] using dvd_of_mem_cycleType hn

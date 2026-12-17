@@ -1,9 +1,12 @@
 module
 
-public import Certificates.Certificate712503
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import Certificates.Kernel.D5TwistK.Final
+public import Certificates.Data.D5Twist
+public meta import Certificates.Data.D5Twist
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -87,10 +90,6 @@ def lup10fa_dec (a : Array Nat) : lup10fa_Mat :=
 
 def lup10fa_decV (a : Array Nat) : lup10fa_Vec := fun i => ((a[i.val]! : Nat) : ZMod 3)
 
-private theorem ofFn_getElem!_aux {n : Nat} (f : Fin n → Nat) (k : Nat) (hk : k < n) :
-    (Array.ofFn f)[k]! = f ⟨k, hk⟩ := by
-  simp [hk]
-
 theorem lup10fa_dec_mulM (a b : Array Nat) :
     lup10fa_dec (mulM a b) = lup10fa_dec a * lup10fa_dec b := by
   ext i j
@@ -99,7 +98,7 @@ theorem lup10fa_dec_mulM (a b : Array Nat) :
   have h2 : (5 * i.val + j.val) % 5 = j.val := by omega
   simp only [lup10fa_dec, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_five]
   unfold mulM
-  rw [ofFn_getElem!_aux _ _ hk]
+  rw [RankThree.PartTwo.Sec21.FF79.GL33.ofFn_get! _ _ hk]
   simp only [h1, h2]
   push_cast [ZMod.natCast_mod]
   simp
@@ -110,7 +109,7 @@ theorem lup10fa_decV_mulV (a : Array Nat) (v : Array Nat) :
   simp only [lup10fa_decV, lup10fa_dec, Matrix.mulVec, dotProduct, Fin.sum_univ_five,
     Matrix.of_apply]
   unfold mulV
-  rw [ofFn_getElem!_aux _ _ i.2]
+  rw [RankThree.PartTwo.Sec21.FF79.GL33.ofFn_get! _ _ i.2]
   push_cast [ZMod.natCast_mod]
   simp
 
@@ -689,7 +688,7 @@ theorem lup10fa_wordTable_complete (b : Fin 4) (γ : Equiv.Perm (Fin 4)) (lam c 
     (lup10fa_admN_of e01 e21 e31 e02 e03 e23 e33 ebb el ec hb0 hb1 hb2 hb3))
 
 theorem lup10fa_twistFacts_of_check : lup10fa_TwistFacts := by
-  have hc : check () = true := Certificates.certificate712503
+  have hc : check () = true := Certificates.D5TwistK.check_true
   unfold check at hc
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, and_assoc] at hc
   obtain ⟨_, hS0, _, hall⟩ := hc

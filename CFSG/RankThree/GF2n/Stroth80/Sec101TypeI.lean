@@ -19,10 +19,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-private theorem isPGroup_inSubgroup_pCore {G : Type} [Group G] (p : ℕ) (H : Subgroup G) :
-    IsPGroup p (inSubgroup (CFSG.pCore p) H) :=
-  IsPGroup.map CFSG.pCore_isPGroup H.subtype
-
 theorem Ctx.exists_perfect_le_bar_Rt [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {t : G}
     (ht : t ∈ LB M Q B) {m : ℕ} (hm2 : 2 ≤ m) (hm : SLMNat hc t m) :
     ∃ P : Subgroup (Mbar M Q), P ≤ bar M Q (Rt M (LB M Q B) t) ∧ ⁅P, P⁆ = P ∧ P ≠ ⊥ := by
@@ -249,7 +245,7 @@ theorem Sec10Hyp.false_of_bender_layer [(Q.subgroupOf M).Normal]
   have hRleH : bar M Q (Rt M (LB M Q B) t) ≤ bar M Q (H0 M Z) :=
     Subgroup.map_mono fun x hx =>
       Subgroup.mem_subgroupOf.mpr
-        (hc.Lgen_le_H0_sec4x ((Rt_le_Lgen' M (LB M Q B) t) (Subgroup.mem_subgroupOf.mp hx)))
+        (hc.Lgen_le_H0_sec4x ((Rt_le_Lgen M (LB M Q B) t) (Subgroup.mem_subgroupOf.mp hx)))
   have hPL : P ≤ layer (Mbar M Q) :=
     hc.le_layer_of_perfect h34 h44 H.width H.n_gt H.noA2 H.gen hB (hPR.trans hRleH) hPperf
   by_cases hU : bar M Q (hc.CN t) ⊓ layer (Mbar M Q) = ⊥

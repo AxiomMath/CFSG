@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75Lemma31
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma35
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -83,7 +85,7 @@ theorem le_normalizer : V ⊓ B ≤ normalizer (Q : Set G) :=
 
 theorem card_le : Nat.card V ≤ Nat.card Q * Nat.card (V ⊓ B : Subgroup G) := by
   conv_lhs => rw [← d.sup_eq]
-  exact AS76b.card_sup_le_mul d.le_normalizer
+  exact card_sup_le_mul d.le_normalizer
 
 omit [Finite G] in
 theorem ne_bot : Q ≠ ⊥ := by
@@ -120,7 +122,7 @@ theorem inf_eq_bot : Q ⊓ (V ⊓ B) = ⊥ := by
 
 theorem card_eq : Nat.card V = Nat.card Q * Nat.card (V ⊓ B : Subgroup G) := by
   conv_lhs => rw [← d.sup_eq]
-  exact AS76b.card_sup_eq_mul d.le_normalizer d.inf_eq_bot
+  exact inv_card_sup d.le_normalizer d.inf_eq_bot
 
 theorem inf_ne_bot : V ⊓ B ≠ ⊥ := by
   intro h0
@@ -136,7 +138,7 @@ theorem fixGrp_eq : fixGrp V y = Q := by
   have hv' : v ∈ Q ⊔ (V ⊓ B) := by
     rw [d.sup_eq]
     exact hvV
-  obtain ⟨q, hq, w, hw, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer d.le_normalizer hv'
+  obtain ⟨q, hq, w, hw, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup d.le_normalizer hv'
   have h1 : q * w * y = y * (q * w) := mem_centralizer_singleton_iff.mp hvy
   have h2 : q * y = y * q := d.commute_of_mem hq
   have hwy : w * y = y * w := by
@@ -155,7 +157,7 @@ theorem commutatorElement_mem {v a : G} (hv : v ∈ V) (haB : a ∈ B)
   · rw [commutatorElement_def]
     have h1 : a * v⁻¹ * a⁻¹ ∈ V := (mem_normalizer_iff.mp haV _).mp (inv_mem hv)
     simpa [mul_assoc] using mul_mem hv h1
-  obtain ⟨q, hq, w, hw, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer d.le_normalizer hv'
+  obtain ⟨q, hq, w, hw, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup d.le_normalizer hv'
   have hwB : w ∈ B := (mem_inf.mp hw).2
   have hc : q * (w * a * w⁻¹) = (w * a * w⁻¹) * q :=
     (mem_centralizer_iff.mp (d.le_centralizer hq) _ (mul_mem (mul_mem hwB haB) (inv_mem hwB))).symm
@@ -229,26 +231,22 @@ section PairGroup
 variable {V B₁ B₂ : Subgroup G}
 
 omit [Finite G] in
-theorem oUpperTwo_le (H : Subgroup G) : AS76b.oUpperTwo H ≤ H :=
-  (closure_le _).mpr fun _ hx => hx.1
-
-omit [Finite G] in
 theorem pairGroup_comm : pairGroup V B₁ B₂ = pairGroup V B₂ B₁ :=
   sup_comm _ _
 
 omit [Finite G] in
 theorem pairGroup_le : pairGroup V B₁ B₂ ≤ normalizer (V : Set G) :=
-  sup_le ((oUpperTwo_le _).trans inf_le_right) ((oUpperTwo_le _).trans inf_le_right)
+  sup_le ((AGLEmbedding.oUpperTwo_le_self _).trans inf_le_right) ((AGLEmbedding.oUpperTwo_le_self _).trans inf_le_right)
 
 omit [Finite G] in
 theorem mem_pairGroup_left {y : G} (hyB : y ∈ B₁) (hyV : y ∈ normalizer (V : Set G))
     (hy : Odd (orderOf y)) : y ∈ pairGroup V B₁ B₂ :=
-  mem_sup_left (subset_closure ⟨mem_inf.mpr ⟨hyB, hyV⟩, hy⟩)
+  Subgroup.mem_sup_left (subset_closure ⟨mem_inf.mpr ⟨hyB, hyV⟩, hy⟩)
 
 omit [Finite G] in
 theorem mem_pairGroup_right {y : G} (hyB : y ∈ B₂) (hyV : y ∈ normalizer (V : Set G))
     (hy : Odd (orderOf y)) : y ∈ pairGroup V B₁ B₂ :=
-  mem_sup_right (subset_closure ⟨mem_inf.mpr ⟨hyB, hyV⟩, hy⟩)
+  Subgroup.mem_sup_right (subset_closure ⟨mem_inf.mpr ⟨hyB, hyV⟩, hy⟩)
 
 omit [Finite G] in
 theorem index_pairGroup_ne_two {X₀ : Subgroup G} :
@@ -264,8 +262,8 @@ theorem index_pairGroup_ne_two {X₀ : Subgroup G} :
     rw [hz']
     exact pow_mem hsq _
   have hle : pairGroup V B₁ B₂ ≤ X₀ := sup_le
-    ((closure_le _).mpr fun z hz => hodd z (mem_sup_left (subset_closure hz)) hz.2)
-    ((closure_le _).mpr fun z hz => hodd z (mem_sup_right (subset_closure hz)) hz.2)
+    ((closure_le _).mpr fun z hz => hodd z (Subgroup.mem_sup_left (subset_closure hz)) hz.2)
+    ((closure_le _).mpr fun z hz => hodd z (Subgroup.mem_sup_right (subset_closure hz)) hz.2)
   have htop : X₀.subgroupOf (pairGroup V B₁ B₂) = ⊤ := by
     rw [eq_top_iff]
     intro z _
@@ -365,7 +363,7 @@ theorem eq_of_normalizes₂ (hX₂ : ∀ x ∈ pairGroup V B₁ B₂, conjSub x 
   rw [hp.d₁.comGrp_eq] at hle
   refine (eq_of_le_of_card_ge hle ?_).symm
   have h1 : Nat.card (Q₁ ⊔ Q₂ : Subgroup G) = Nat.card Q₁ * Nat.card Q₂ :=
-    AS76b.card_sup_eq_mul (le_normalizer_of_le hp.d₁.elem hp.d₁.le hp.d₂.le) hp.inf_eq_bot
+    inv_card_sup (le_normalizer_of_le hp.d₁.elem hp.d₁.le hp.d₂.le) hp.inf_eq_bot
   have h2 : Nat.card (Q₁ ⊔ Q₂ : Subgroup G) ≤ Nat.card V :=
     card_le_of_le (sup_le hp.d₁.le hp.d₂.le)
   have h4 : Nat.card Q₁ * Nat.card Q₂ ≤ Nat.card Q₁ * Nat.card (V ⊓ B₁ : Subgroup G) := by

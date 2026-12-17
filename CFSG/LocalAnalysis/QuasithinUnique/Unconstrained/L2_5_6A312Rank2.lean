@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Over
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -70,7 +72,7 @@ theorem over_of_rank2_solvable {S : Type} [Group S] [Finite S] (hq : CFSG.IsQuas
   by_contra hns
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 M hUM hMtop hns
   apply hns
-  rw [isSolvable_iff_perfectCore_eq_bot, ← dInf_eq_perfectCore, hd, dInf_eq_perfectCore]
+  rw [isSolvable_iff_perfectCore_eq_bot, ← A5.Kc3G2.dInf_eq_perfectCore', hd, A5.Kc3G2.dInf_eq_perfectCore']
   exact hsolv j
 
 section Three
@@ -148,7 +150,7 @@ theorem over_projectiveSL3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
     (hq : CFSG.IsQuasisimple (projectiveSL 3 K)) : Over (projectiveSL 3 K) Q1 := by
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   exact over_linear3 hf hq (proj 3 K) (proj_surjective 3 K) (ker_proj 3 K).le hT₀
 
 theorem over_l3even : ∀ (X : Type) [Group X] [Finite X] (f : ℕ), CFSG.IsQuasisimple X → 1 ≤ f →
@@ -184,7 +186,7 @@ theorem over_projSp4 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf2 : 2 �
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q2 K j), ∀ y ∈ perfectCore (Q2 K j),
       proj 2 K x = proj 2 K y → x = y := fun j x _ y _ h => proj_injective_charTwo h
   let eN : ∀ j : Fin 2, ↥(perfectCore (Q2 K j)) ≃* ↥(perfectCore ((Q2 K j).map (proj 2 K))) :=

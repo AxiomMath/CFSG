@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.L1Uni
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

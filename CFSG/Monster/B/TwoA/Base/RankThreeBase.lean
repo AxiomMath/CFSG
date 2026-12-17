@@ -3,6 +3,10 @@ module
 
 public import CFSG.Monster.B.TwoA.Base.EU
 public import CFSG.Monster.B.TwoA.Base.PlaneBase
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 @[expose] public noncomputable section
 
@@ -116,13 +120,11 @@ theorem Vhat_le_E3 : Vhat ≤ E3 := by
   · exact E3.mul_mem hx hy
   · exact hy
 
-theorem tauhat_conj_yhat : tauhat * yhat * tauhat⁻¹ = xhat := congrArg Subtype.val tauN_vZ
-
 theorem tauhat_conj_zhat : tauhat * zhat * tauhat⁻¹ = zhat := by
   rw [zhat, tauhat_mul_dhat, mul_inv_cancel_right]
 
 theorem tauhat_mem_normalizer_E3 : tauhat ∈ Subgroup.normalizer (E3 : Set Dfull) := by
-  refine mem_normalizer_of_closure ?_
+  refine mem_normalizer_closure ?_
   have hx : xhat ∈ E3 := Subgroup.subset_closure (by simp)
   have hy : yhat ∈ E3 := Subgroup.subset_closure (by simp)
   have hz : zhat ∈ E3 := Subgroup.subset_closure (by simp)
@@ -215,7 +217,7 @@ theorem natCard_E3_pow :
 
 theorem natCard_mulAut_E3 :
     Nat.card (MulAut E3) = 168 := by
-  rw [Nat.card_congr (mulAutEquivGL natCard_E3_pow).toEquiv, natCard_GL_three]
+  rw [Nat.card_congr (mulAutEquivGL natCard_E3_pow).toEquiv, card_GL_three_two]
 
 def actE3 :
     K3 →* GL (Fin 3) (ZMod 2) :=
@@ -246,7 +248,7 @@ theorem mem_Ntwo_iff_conjE
   constructor
   · intro h v hv
     rw [coe_conjE]
-    exact conj_mem_of_normalizer h hv
+    exact conj_mem_of_norm h hv
   · intro h
     refine Subgroup.mem_normalizer_fintype fun n hn => ?_
     exact h ⟨n, Vhat_le_E3 hn⟩ hn

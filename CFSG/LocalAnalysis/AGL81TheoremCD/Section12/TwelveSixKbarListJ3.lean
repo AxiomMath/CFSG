@@ -15,31 +15,6 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.RankThreeUC.AGL81C
 
 namespace KbarJ3
 
-private theorem conj_injective {S : Type} [Group S] (hZ : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [MonoidHom.mem_ker] at hz
-  rw [← hZ, mem_center_iff]
-  intro g
-  have h := congrArg (fun φ : MulAut S => φ g) hz
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * z = z * g * z⁻¹ * z := by rw [h]
-    _ = z * g := by group
-
-private theorem eq_one_of_commute_conj {S : Type} [Group S] (hZ : center S = ⊥) {α : MulAut S}
-    (hα : ∀ s : S, α * MulAut.conj s = MulAut.conj s * α) : α = 1 := by
-  apply MulEquiv.ext
-  intro s
-  have hconj : α * MulAut.conj s * α⁻¹ = MulAut.conj (α s) := by
-    apply MulEquiv.ext
-    intro x
-    change α (s * α.symm x * s⁻¹) = α s * x * (α s)⁻¹
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  have h : MulAut.conj (α s) = MulAut.conj s := by
-    rw [← hconj, hα s, mul_inv_cancel_right]
-  exact conj_injective hZ h
-
 end KbarJ3
 
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q H : Subgroup G} {d : ℕ}
@@ -72,13 +47,13 @@ theorem TwelveSixKbarHyp.false_of_j3 (hJS : CFSG.AGLEmbedding.KFactJ3Sylow)
   have hK₀J : Nonempty (↥K₀ ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) := by
     obtain ⟨e⟩ := hJ
     exact ⟨(subgroupOfEquivOfLe hInnY).trans
-      ((MonoidHom.ofInjective (KbarJ3.conj_injective hZS)).symm.trans e)⟩
+      ((MonoidHom.ofInjective (conj_inj_of_center_bot hZS)).symm.trans e)⟩
   have hK₀C : centralizer (K₀ : Set ↥ψ.range) = ⊥ := by
     rw [eq_bot_iff]
     intro y hy
     rw [mem_bot]
     have h1 : (y : MulAut (kbarQuot 3 M H)) = 1 := by
-      refine KbarJ3.eq_one_of_commute_conj hZS fun s => ?_
+      refine eq_one_of_forall_commute_conj hZS fun s => ?_
       have hs : (⟨MulAut.conj s, hInnY ⟨s, rfl⟩⟩ : ↥ψ.range) ∈ K₀ := by
         rw [hK₀, mem_subgroupOf]
         exact ⟨s, rfl⟩

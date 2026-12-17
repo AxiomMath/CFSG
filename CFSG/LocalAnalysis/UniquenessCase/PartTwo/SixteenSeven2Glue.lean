@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Hyper
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Norm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenLemmaP
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -30,7 +31,7 @@ theorem sixteen_seven2_hyperplane_exists' (D : Data G) {V₀ V L : Subgroup G}
   have hAM : A ≤ D.M := hAT.trans D.sylowM.le
   have hAst : A ≤ stabTil V₀ V := hAM.trans hMst
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   by_contra hno
   have hhyp : ∀ B : Subgroup G, B ≤ A → E3.mQuot A B = 1 →
       V ⊓ centralizer (B : Set G) = V ⊓ centralizer (A : Set G) := by
@@ -51,7 +52,7 @@ theorem sixteen_seven2_hyperplane_exists' (D : Data G) {V₀ V L : Subgroup G}
         (relPPrimeCore_le (Mbar D.M V₀ V hV))).1
         (relPPrimeCore_normal Nat.prime_two (Mbar D.M V₀ V hV))
     have hcomm : ⁅oddBar D.M V₀ V hV, barSub V₀ V hV A⁆ = ⊥ :=
-      thin_four_twentySix_commutator_eq_bot (s15_Infra_vtil_sq_eq_one V₀ V hV) hAmem hXodd
+      thin_four_twentySix_commutator_eq_bot (s15_LP_vtil_sq_eq_one V₀ V hV) hAmem hXodd
         ((barSub_mono V₀ V hV hAM).trans hMbarNorm)
     exact absurd hcomm hc
   · have h1' := h1 h9

@@ -142,10 +142,10 @@ theorem ggSeitzExc_quotComponent_equiv_flat
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   let eρ : ↥M ≃* ↥(M.map π) := (MonoidHom.ofInjective hρ).trans (MulEquiv.subgroupCongr hρr)
   have hMbs : IsSimpleGroup ↥(M.map π) := eρ.symm.isSimpleGroup
-  have hsub := ggIsSubnormal_inf hC.2.1 (M.map π)
+  have hsub := IsSubnormal.inf hC.2.1 (M.map π)
   rw [inf_eq_left.mpr hCM, top_inf_eq] at hsub
   have hCeq : C = M.map π :=
-    ggEq_of_isSubnormal_of_isSimpleGroup hsub hMbs (ggComponent_ne_bot hC)
+    ggEq_of_isSubnormal_of_isSimpleGroup hsub hMbs (ne_bot_of_isComponentOf' hC)
   exact ⟨(MulEquiv.subgroupCongr hCeq).trans (eρ.symm.trans eM)⟩
 
 theorem ggSeitzExc_card_quotComponent_dvd_flat
@@ -319,7 +319,7 @@ theorem ggKGroupFusionAtFlat_spEightTwo
   refine Or.inr (Or.inr (Or.inl ⟨hP (hC _ d q hq2 hq1 hd ⟨e⟩ E' hE'el hE'card hD'),
     Or.inl ⟨rfl, ggLieModel_symplectic_two d q hq2 hq1 4 (by norm_num) hd e, fun C hCc => ?_⟩⟩))
   obtain ⟨eC⟩ := ggSeitzExc_component_quot_equiv hs hXns hCc
-  exact lieModel_of_mulEquiv' eC.symm hmod
+  exact Blueprint.LieModel.of_mulEquiv eC.symm hmod
 
 theorem ggKGroupFusionAtFlat_spSixTwo
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor InCatalog)
@@ -339,7 +339,7 @@ theorem ggKGroupFusionAtFlat_spSixTwo
     Or.inr (Or.inl ⟨rfl, ggLieModel_symplectic_two d q hq2 hq1 3 le_rfl hd e,
       fun C hCc => ?_⟩)⟩))
   obtain ⟨eC⟩ := ggSeitzExc_component_quot_equiv hs hXns hCc
-  exact lieModel_of_mulEquiv' eC.symm hmod
+  exact Blueprint.LieModel.of_mulEquiv eC.symm hmod
 
 theorem ggKGroupFusionAtFlat_lThreeFour
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor InCatalog)

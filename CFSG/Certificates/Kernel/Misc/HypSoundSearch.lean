@@ -167,7 +167,7 @@ theorem search_sound {UL : List Nat} {sel : Array Nat} {xw yw : List Int} {UP PP
     intro j hj
     rw [hH, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
   unfold searchOK
-  rw [allIn_iff']
+  rw [KS.PK.mth_allIn_iff]
   intro j _ hj
   dsimp only
   rw [hC.lam j hj, hC.P 0 (by norm_num)]

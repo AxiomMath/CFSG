@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.ONOddCore.FullGroup
 public import CFSG.Sporadic.SuzOddCore.CompQuot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
@@ -9,40 +12,6 @@ namespace CFSG.Sporadic.ONOddCore
 
 open CFSG.ONSchreier CFSG.LocalCores CFSG.ComponentClassification
 open UnbalancedCatalog.EvenCatalog (oddCore_eq_bot_of_mulEquiv)
-
-theorem center_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg e (Subgroup.mem_center_iff.1 hx (e.symm g))
-    simpa using h1
-  · intro hy
-    refine ⟨e.symm y, Subgroup.mem_center_iff.2 fun g => ?_, by simp⟩
-    have h1 := congrArg e.symm (Subgroup.mem_center_iff.1 hy (e g))
-    simpa using h1
-
-theorem card_quotient_center_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (G ⧸ Subgroup.center G) = Nat.card (H ⧸ Subgroup.center H) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (center_map_mulEquiv e)).toEquiv
-
-theorem component_card_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    {B : Subgroup G} (hB : IsComponent B) :
-    IsComponent (B.map e.toMonoidHom) ∧ Nat.card (B ⧸ Subgroup.center B) =
-      Nat.card (B.map e.toMonoidHom ⧸ Subgroup.center (B.map e.toMonoidHom)) :=
-  ⟨isComponent_map_mulEquiv e hB,
-    card_quotient_center_mulEquiv (B.equivMapOfInjective e.toMonoidHom e.injective)⟩
-
-theorem not_comm_of_center_bot {G : Type*} [Group G] [Nontrivial G]
-    (h : Subgroup.center G = ⊥) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  have hall : ∀ a b : G, a * b = b * a := fun a b => by_contra fun h' => hc ⟨a, b, h'⟩
-  obtain ⟨a, ha⟩ := exists_ne (1 : G)
-  have hz : a ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun g => hall g a
-  rw [h, Subgroup.mem_bot] at hz
-  exact ha hz
 
 theorem XR_index :
     XR.index = 2 := by
@@ -59,7 +28,7 @@ theorem XR_noncomm :
   have : Nontrivial S3 := by
     rw [← Finite.one_lt_card_iff_nontrivial, card_S3]
     norm_num
-  obtain ⟨a, b, hab⟩ := not_comm_of_center_bot center_S3
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_center_eq_bot center_S3
   set φ : S3 ≃* XR := (XREquiv.trans thetaX.symm).symm
   refine ⟨φ a, φ b, fun h => hab (φ.injective ?_)⟩
   rw [map_mul, map_mul, h]

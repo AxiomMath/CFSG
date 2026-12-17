@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6CentToral
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Multi
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Inner
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,44 +20,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp TwE6UniqAbs
 open scoped MatrixGroups Matrix commutatorElement
-
-theorem fixSubgroup_conj_eq_centralizer_e6 {P : Type*} [Group P] (x : P) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set P) := by
-  ext g
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff]
-  show x * g * x⁻¹ = g ↔ g * x = x * g
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    calc x * g * x⁻¹ = g * x * x⁻¹ := by rw [h]
-      _ = g := by group
-
-theorem isComponentOf_of_glaPComponent_core_bot {G : Type*} [Group G] {p : ℕ}
-    {X L : Subgroup G} (hX : GLAPPrimeCoreOf p X = ⊥) (hL : GLAPComponent p X L) :
-    IsComponentOf L X := by
-  have hcore : GLAPPrimeCore p ↥X = ⊥ :=
-    (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).1 hX
-  refine ⟨hL.1, hL.2.1, ?_⟩
-  have hq := hL.2.2.1.2.2
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcore]
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-    ((Subgroup.equivMapOfInjective (L.subgroupOf X) _ hinj).symm.trans
-      (Subgroup.subgroupOfEquivOfLe hL.1)) hq
-
-theorem exists_noncomm_of_isQuasisimple_e6 {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center Q = ⊤ :=
-    (Subgroup.eq_top_iff' _).2 fun a => Subgroup.mem_center_iff.2 fun b => h b a
-  have := hQ.2.toNontrivial
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact hxy (QuotientGroup.eq.2 (by rw [hc]; trivial))
 
 section Three
 
@@ -82,7 +45,7 @@ theorem Std8.isComponentOf_Rc
   have hcomp : IsComponentOf (rationalComponent D.S.ρ D.S.Γ (rootCharHom (a0 ω)) i)
       (D.S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 (a0 ω)}) :=
     ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub,
-      open_isQuasisimple (D.rationalComponent_quasisimple_lie hω i).1⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native (D.rationalComponent_quasisimple_lie hω i).1⟩
   have hrange : D.S.Γ.subtype.range = D.S.Γ := Subgroup.range_subtype _
   have h := isComponentOf_comap_of_injective D.S.Γ.subtype D.S.Γ.subtype_injective
     (by rw [hrange]; exact D.rationalComponent_le_Γ i) (by rw [hrange]; exact inf_le_left) hcomp
@@ -93,10 +56,6 @@ theorem Std8.isComponentOf_Rc
 theorem cls_single_jOf : ∀ k : Fin 3, cls (Pi.single (jOf k) 1) = k := by decide +kernel
 
 theorem single_jOf_three : ∀ k : Fin 3, (Pi.single (jOf k) 1 : Fin Tag.E6.rank → ℤ) 3 = 0 := by
-  decide +kernel
-
-theorem iform_single_self_e6 :
-    ∀ j : Fin Tag.E6.rank, iform (Pi.single j 1 : Fin Tag.E6.rank → ℤ) (Pi.single j 1) = 2 := by
   decide +kernel
 
 theorem Std8.three_dvd_card_Rc (D : Std8 L) {ω : Lˣ} (hω : orderOf ω = 3)
@@ -134,7 +93,7 @@ theorem Std8.three_dvd_card_Rc (D : Std8 L) {ω : Lˣ} (hω : orderOf ω = 3)
     rw [hval, ← rootDiagUnit_one (τ := Tag.E6) (K := L)] at h2
     have h3 := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective (τ := Tag.E6) (K := L) h2)
       j
-    simp only [Pi.one_apply, iform_single_self_e6] at h3
+    simp only [Pi.one_apply, StandardType.RCKRP.rckIo_iform_single_single_eq_E6] at h3
     have h4 : orderOf ω ∣ 2 := by
       rw [← Int.natCast_dvd_natCast]
       exact (orderOf_dvd_iff_zpow_eq_one).2 (by simpa using h3)
@@ -202,8 +161,8 @@ theorem Std8.exists_Rc_eq_of_glaPComponent
     rw [D.glaPPrimeCore_z0_eq_bot hω]
     exact Subgroup.map_bot _
   have hK : IsComponentOf J (fixSubgroup (MulAut.conj (D.z0 hω))) := by
-    rw [fixSubgroup_conj_eq_centralizer_e6]
-    exact isComponentOf_of_glaPComponent_core_bot hcoreOf hJ
+    rw [b3Lie_fixSubgroup_conj]
+    exact Dickson.I271.isComponentOf_of_glaPComponent_of_core hcoreOf hJ
   have hβ : ∀ c : ↥D.S.Γ, D.S.Γ.subtype ((MulAut.conj (D.z0 hω)) c) =
       rootDiagUnit Tag.E6 (a0 ω) * D.S.Γ.subtype c * (rootDiagUnit Tag.E6 (a0 ω))⁻¹ := by
     intro c
@@ -245,7 +204,7 @@ theorem Std8.threeComponents
   ·
     intro k l hkl
     by_contra hne
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple_e6 (hq k)
+    obtain ⟨a, b, hab⟩ := b3Lie_exists_noncomm_of_isQuasisimple (hq k)
     have hb : (b : ↥D.S.Γ) ∈ T l := hkl ▸ b.2
     exact hab (Subtype.ext (D.Rc_commute (e.symm.injective.ne hne) a.2 hb).eq)
   ·

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIIE6Wit
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6ModelCover
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,12 +25,6 @@ theorem exists_ne_fixed {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2)
     2 = 2 ^ 1 := rfl
     _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   nlinarith
-
-theorem frob_frob {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
-    (hσ : ∀ c, σ c = c ^ 2 ^ f) (c : K) : σ (σ c) = c := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have : Fintype K := Fintype.ofFinite K
-  rw [hσ, hσ, ← pow_mul, ← sq, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 theorem e6Alpha_pair_mem_graphFixedRootGroup
     (h2 : (2 : K) = 0) {σ : K →+* K} (hσσ : ∀ c, σ (σ c) = c) (d : K) :
@@ -107,7 +102,7 @@ theorem secondGraphWitness_twistedE6
   exact secondGraphWitness_of (exceptional_fixed_center_trivial TwistTag.E6 K σ) hξ
     (fun E₁ hne h2' hfix hn =>
       exists_commute_tests_of_baseChange hCa hJC hJ hξ hne h2' hfix hn)
-    hd' (e6Alpha_pair_mem_graphFixedRootGroup h2 (frob_frob hK hσ') d)
+    hd' (e6Alpha_pair_mem_graphFixedRootGroup h2 (sixTorus_sigma_sigma hK hσ') d)
     (negPair_mem_graphFixedRootGroup h2 σ.toRingHom)
 
 end CFSG.ComponentClassification.RankTwoExcHypII

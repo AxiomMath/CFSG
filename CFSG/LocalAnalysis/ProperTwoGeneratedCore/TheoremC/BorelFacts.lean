@@ -44,3 +44,15 @@ structure BenderBorelFacts (K : Type*) [Group K] (Q : Subgroup K) : Prop where
     ∀ Q : Sylow 2 K, BenderBorelFacts K (Q : Subgroup K)
 
 end CFSG.ProperTwoGeneratedCore.TheoremC
+
+end
+
+namespace CFSG.ProperTwoGeneratedCore.Lemma37.CoverExclusion
+open CFSG.ProperTwoGeneratedCore.TheoremC
+open scoped commutatorElement
+
+public theorem inCenterOf_mul {G : Type*} [Group G] {Q : Subgroup G} {a b : G} (ha : InCenterOf Q a)
+    (hb : InCenterOf Q b) : InCenterOf Q (a * b) :=
+  ⟨Q.mul_mem ha.1 hb.1, fun q hq => (ha.2 q hq).mul_right (hb.2 q hq)⟩
+
+end CFSG.ProperTwoGeneratedCore.Lemma37.CoverExclusion

@@ -7,6 +7,7 @@ import CFSG.Quasithin.Background.D36Support
 import CFSG.Quasithin.Background.HLUBase
 import CFSG.Quasithin.Background.StabSubBasics
 import CFSG.Quasithin.Background.B2FactorizationSum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,28 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W]
-
-private theorem map_conj_one_eq (K : Subgroup (MulAut W)) :
-    K.map (MulAut.conj (1 : MulAut W)).toMonoidHom = K := by
-  rw [map_one]
-  exact Subgroup.map_id K
-
-private theorem map_conj_map_conj_eq (K : Subgroup (MulAut W)) (x y : MulAut W) :
-    (K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      K.map (MulAut.conj (x * y)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-private theorem map_conj_eq_of_mem_normalizer {X : Subgroup (MulAut W)} {x : MulAut W}
-    (hx : x ∈ normalizer (X : Set (MulAut W))) : X.map (MulAut.conj x).toMonoidHom = X := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hx z).mp hz
-  · intro hy
-    refine ⟨x⁻¹ * y * x, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
-    simpa using h
 
 private theorem mem_normalizer_of_map_conj_eq {X : Subgroup (MulAut W)} {x : MulAut W}
     (h : X.map (MulAut.conj x).toMonoidHom = X) : x ∈ normalizer (X : Set (MulAut W)) := by
@@ -56,10 +35,10 @@ private theorem mem_normalizer_of_map_conj_eq {X : Subgroup (MulAut W)} {x : Mul
 private theorem map_conj_mem_conjSet_of_mem {K N X : Subgroup (MulAut W)} (hX : X ∈ conjSet K N)
     {x : MulAut W} (hx : x ∈ N) : X.map (MulAut.conj x).toMonoidHom ∈ conjSet K N := by
   obtain ⟨n, hn, rfl⟩ := hX
-  exact ⟨x * n, N.mul_mem hx hn, map_conj_map_conj_eq K x n⟩
+  exact ⟨x * n, N.mul_mem hx hn, map_conj_map_conj_z6 K x n⟩
 
 private theorem self_mem_conjSet (K N : Subgroup (MulAut W)) : K ∈ conjSet K N :=
-  ⟨1, N.one_mem, (map_conj_one_eq K).symm⟩
+  ⟨1, N.one_mem, (s16h_sl24_map_conj_one K).symm⟩
 
 private theorem le_of_mem_conjSet_of_le {K N X : Subgroup (MulAut W)} (hKN : K ≤ N)
     (hX : X ∈ conjSet K N) : X ≤ N := by
@@ -79,13 +58,6 @@ private theorem map_commV_eq (X : Subgroup (MulAut W)) (g : MulAut W) :
     refine ⟨x (g⁻¹ v) * (g⁻¹ v)⁻¹, Subgroup.subset_closure ⟨x, hx, g⁻¹ v, rfl⟩, ?_⟩
     simp [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv]
 
-private theorem apply_mem_commV_of_mem {X : Subgroup (MulAut W)} {x : MulAut W} (hx : x ∈ X)
-    {u : W} (hu : u ∈ commV X) : x u ∈ commV X := by
-  have h := map_commV_eq X x
-  rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)] at h
-  rw [← h]
-  exact ⟨u, hu, rfl⟩
-
 section Members
 
 variable {Y L : Subgroup (MulAut W)}
@@ -100,11 +72,11 @@ private theorem commute_of_ne (hLY : L ≤ Y) (hsum : IsDirSumOver (conjSet L Y)
     by_cases hZX : (Z : Subgroup (MulAut W)) = X
     · have hu' : u ∈ commV X := hZX ▸ hu
       rw [apply_eq_of_mem_commV hLY hsum.1 hX hX' hne hy hu',
-        apply_eq_of_mem_commV hLY hsum.1 hX hX' hne hy (apply_mem_commV_of_mem hx hu')]
+        apply_eq_of_mem_commV hLY hsum.1 hX hX' hne hy (CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hx hu')]
     · by_cases hZX' : (Z : Subgroup (MulAut W)) = X'
       · have hu' : u ∈ commV X' := hZX' ▸ hu
         rw [apply_eq_of_mem_commV hLY hsum.1 hX' hX (Ne.symm hne) hx hu',
-          apply_eq_of_mem_commV hLY hsum.1 hX' hX (Ne.symm hne) hx (apply_mem_commV_of_mem hy hu')]
+          apply_eq_of_mem_commV hLY hsum.1 hX' hX (Ne.symm hne) hx (CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hy hu')]
       · rw [apply_eq_of_mem_commV hLY hsum.1 Z.2 hX' hZX' hy hu,
           apply_eq_of_mem_commV hLY hsum.1 Z.2 hX hZX hx hu,
           apply_eq_of_mem_commV hLY hsum.1 Z.2 hX' hZX' hy hu]
@@ -144,15 +116,15 @@ end Members
 
 private def permSub (𝒮 : Set (Subgroup (MulAut W))) : Subgroup (MulAut W) where
   carrier := {g | ∀ X, X ∈ 𝒮 ↔ X.map (MulAut.conj g).toMonoidHom ∈ 𝒮}
-  one_mem' := fun X => by rw [map_conj_one_eq]
+  one_mem' := fun X => by rw [s16h_sl24_map_conj_one]
   mul_mem' := by
     intro a b ha hb X
-    rw [← map_conj_map_conj_eq]
+    rw [← map_conj_map_conj_z6]
     exact (hb X).trans (ha _)
   inv_mem' := by
     intro g hg X
     have h := hg (X.map (MulAut.conj g⁻¹).toMonoidHom)
-    rw [map_conj_map_conj_eq, mul_inv_cancel, map_conj_one_eq] at h
+    rw [map_conj_map_conj_z6, mul_inv_cancel, s16h_sl24_map_conj_one] at h
     exact h.symm
 
 private theorem mem_permSub {𝒮 : Set (Subgroup (MulAut W))} {g : MulAut W} :
@@ -163,7 +135,7 @@ private theorem le_permSub_conjSet (K N : Subgroup (MulAut W)) : N ≤ permSub (
   intro x hx X
   refine ⟨fun hX => map_conj_mem_conjSet_of_mem hX hx, fun hX => ?_⟩
   have h := map_conj_mem_conjSet_of_mem hX (N.inv_mem hx)
-  rwa [map_conj_map_conj_eq, inv_mul_cancel, map_conj_one_eq] at h
+  rwa [map_conj_map_conj_z6, inv_mul_cancel, s16h_sl24_map_conj_one] at h
 
 private theorem le_permSub_of_le_normalizer {𝒮 : Set (Subgroup (MulAut W))}
     {K : Subgroup (MulAut W)} (hK : ∀ X ∈ 𝒮, K ≤ normalizer (X : Set (MulAut W))) :
@@ -171,10 +143,10 @@ private theorem le_permSub_of_le_normalizer {𝒮 : Set (Subgroup (MulAut W))}
   intro k hk X
   constructor
   · intro hX
-    rwa [map_conj_eq_of_mem_normalizer (hK X hX hk)]
+    rwa [f4e_map_conj_eq (hK X hX hk)]
   · intro hX
-    have h := map_conj_eq_of_mem_normalizer (hK _ hX (K.inv_mem hk))
-    rw [map_conj_map_conj_eq, inv_mul_cancel, map_conj_one_eq] at h
+    have h := f4e_map_conj_eq (hK _ hX (K.inv_mem hk))
+    rw [map_conj_map_conj_z6, inv_mul_cancel, s16h_sl24_map_conj_one] at h
     rwa [h]
 
 private theorem le_stabSub_of_map_le {G : Subgroup (MulAut W)} {U : Subgroup W}
@@ -280,7 +252,7 @@ private theorem map_conj_le_of_mem (hK : K = ⨆ t ∈ T, L.map (MulAut.conj t).
 
 private theorem le_of_iSup_conj (hK : K = ⨆ t ∈ T, L.map (MulAut.conj t).toMonoidHom) : L ≤ K := by
   have h := map_conj_le_of_mem hK T.one_mem
-  rwa [map_conj_one_eq] at h
+  rwa [s16h_sl24_map_conj_one] at h
 
 private theorem iSup_conj_le (hLY : L ≤ Y) (hTY : T ≤ Y)
     (hK : K = ⨆ t ∈ T, L.map (MulAut.conj t).toMonoidHom) : K ≤ Y :=
@@ -301,7 +273,7 @@ private theorem map_conj_iSup_le (hK : K = ⨆ t ∈ T, L.map (MulAut.conj t).to
   refine iSup_le fun t' => ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun ht' => ?_
-  rw [map_conj_map_conj_eq]
+  rw [map_conj_map_conj_z6]
   exact map_conj_le_of_mem hK (T.mul_mem ht ht')
 
 private theorem le_centSub_sumOut (hLY : L ≤ Y) (hTY : T ≤ Y)
@@ -412,7 +384,7 @@ private theorem aParam_autSub_map_eq [Finite W] {X : Subgroup (MulAut W)} {t : M
   have hX : X.map (H.congrHom t) = X := by
     have h : X.map (H.congrHom t) = X.map (MulAut.conj t).toMonoidHom := by
       congr 1
-    rw [h, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer ht)]
+    rw [h, f4e_map_conj_eq (Subgroup.le_normalizer ht)]
   have hU : ∀ v, v ∈ M ↔ t v ∈ M.map t.toMonoidHom := fun v =>
     ⟨fun hv => ⟨v, hv, rfl⟩, fun ⟨w, hw, hwv⟩ => (t.injective hwv) ▸ hw⟩
   have h := H.LU.autSub_map t X hU
@@ -636,7 +608,7 @@ theorem stableUnder_inf_commV {L T K : Subgroup (MulAut W)}
     (hW₀ : W₀ = ⨆ k ∈ K, (fixV T).map (k : MulAut W).toMonoidHom) :
     StableUnder L (W₀ ⊓ commV L) := fun _ hl u hu =>
   ⟨(sup_le_stabSub_w0 hK hW₀ (Subgroup.mem_sup_left (le_of_iSup_conj hK hl)) u).mpr hu.1,
-    apply_mem_commV_of_mem hl hu.2⟩
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hl hu.2⟩
 
 theorem iSup_conj_sup_le {Y L T K : Subgroup (MulAut W)} (hLY : L ≤ Y) (hTY : T ≤ Y)
     (hK : K = ⨆ t ∈ T, L.map (MulAut.conj t).toMonoidHom) : K ⊔ T ≤ Y :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigCases
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Cover
+import Certificates.Kernel.CU43Aut.CentGlue
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 public section
 
@@ -14,36 +16,9 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreie
 section Rels
 
 
-theorem dP_pow_four : dP ^ 4 = 1 := by
-  have h := checks.2.2.1
-  simp only [relCheck, Bool.and_eq_true] at h
-  exact (eqA_iff (rep_powA rep_dP 4) rep_idA).1 h.1.1
-
-theorem fP_sq : fP ^ 2 = 1 := by
-  have h := checks.2.2.1
-  simp only [relCheck, Bool.and_eq_true] at h
-  exact (eqA_iff (rep_powA rep_fP 2) rep_idA).1 h.1.2
-
-theorem fP_dP_fP : fP * (dP * fP) = dP ^ 3 := by
-  have h := checks.2.2.1
-  simp only [relCheck, Bool.and_eq_true] at h
-  exact (eqA_iff (rep_compA rep_fP (rep_compA rep_dP rep_fP)) (rep_powA rep_dP 3)).1 h.2
-
-theorem dP_pow_mul_fP (b : ℕ) : dP ^ b * fP = fP * dP ^ (3 * b) := by
-  have hf : fP * fP = 1 := by rw [← sq]; exact fP_sq
-  have h1 : dP * fP = fP * dP ^ 3 := by
-    calc dP * fP = fP * fP * (dP * fP) := by rw [hf, one_mul]
-      _ = fP * dP ^ 3 := by rw [mul_assoc, fP_dP_fP]
-  induction b with
-  | zero => simp
-  | succ b ih =>
-    calc dP ^ (b + 1) * fP = dP ^ b * (dP * fP) := by rw [pow_succ, mul_assoc]
-      _ = dP ^ b * fP * dP ^ 3 := by rw [h1, mul_assoc]
-      _ = fP * dP ^ (3 * (b + 1)) := by rw [ih, mul_assoc, ← pow_add]; ring_nf
-
 theorem tP_mul_mulIdx' {k k' : ℕ} (hk' : k' < 8) : tP k * tP k' = tP (mulIdx k k') := by
-  have hd : ∀ m, dP ^ m = dP ^ (m % 4) := fun m => pow_eq_pow_mod m dP_pow_four
-  have hf : ∀ m, fP ^ m = fP ^ (m % 2) := fun m => pow_eq_pow_mod m fP_sq
+  have hd : ∀ m, dP ^ m = dP ^ (m % 4) := fun m => pow_eq_pow_mod m KernelCU43Aut.d_pow4
+  have hf : ∀ m, fP ^ m = fP ^ (m % 2) := fun m => pow_eq_pow_mod m KernelCU43Aut.f_pow2
   unfold tP
   rcases (by omega : k' / 4 = 0 ∨ k' / 4 = 1) with h0 | h1
   · have e1 : mulIdx k k' / 4 = k / 4 % 2 := by unfold mulIdx; split_ifs <;> omega
@@ -57,42 +32,18 @@ theorem tP_mul_mulIdx' {k k' : ℕ} (hk' : k' < 8) : tP k * tP k' = tP (mulIdx k
     calc fP ^ (k / 4) * dP ^ (k % 4) * (fP * dP ^ (k' % 4))
         = fP ^ (k / 4) * (dP ^ (k % 4) * fP) * dP ^ (k' % 4) := by simp only [mul_assoc]
       _ = fP ^ (k / 4) * fP * (dP ^ (3 * (k % 4)) * dP ^ (k' % 4)) := by
-          rw [dP_pow_mul_fP]; simp only [mul_assoc]
+          rw [KernelCU43Aut.dpow_f]; simp only [mul_assoc]
       _ = fP ^ (k / 4 + 1) * dP ^ (3 * (k % 4) + k' % 4) := by rw [pow_succ, pow_add]
 
 theorem dihedralCheck_true : dihedralCheck = true := by
   simp only [dihedralCheck, List.all_eq_true, List.mem_range]
   intro k _ k' hk'
-  exact (eqA_iff (rep_compA (rep_tArr k) (rep_tArr k')) (rep_tArr _)).2 (tP_mul_mulIdx' hk')
+  exact (eqA_iff (rep_compA (KernelCU43Aut.rep_tA k) (KernelCU43Aut.rep_tA k')) (KernelCU43Aut.rep_tA _)).2 (tP_mul_mulIdx' hk')
 
 end Rels
 
 section Counts
 
-
-theorem card_inf_centralizer_conj_norm {n : Equiv.Perm (Fin 820)}
-    (hn : n ∈ normalizer (P : Set (Equiv.Perm (Fin 820)))) (t : Equiv.Perm (Fin 820)) :
-    Nat.card ↥(P ⊓ centralizer ({n * t * n⁻¹} : Set (Equiv.Perm (Fin 820)))) =
-      Nat.card ↥(P ⊓ centralizer ({t} : Set (Equiv.Perm (Fin 820)))) := by
-  have hmem : ∀ x, x ∈ P ↔ n * x * n⁻¹ ∈ P := fun x => mem_normalizer_iff.1 hn x
-  have hmem' : ∀ x, x ∈ P ↔ n⁻¹ * x * n ∈ P := fun x => by
-    have := mem_normalizer_iff.1 (inv_mem hn) x
-    simpa using this
-  refine Nat.card_congr
-    { toFun := fun z => ⟨n⁻¹ * z * n, mem_inf.2 ⟨(hmem' _).1 (mem_inf.1 z.2).1, ?_⟩⟩
-      invFun := fun z => ⟨n * z * n⁻¹, mem_inf.2 ⟨(hmem _).1 (mem_inf.1 z.2).1, ?_⟩⟩
-      left_inv := fun z => by ext1; simp [mul_assoc]
-      right_inv := fun z => by ext1; simp [mul_assoc] }
-  · have h := mem_centralizer_singleton_iff.1 (mem_inf.1 z.2).2
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc n⁻¹ * ↑z * n * t = n⁻¹ * (↑z * (n * t * n⁻¹)) * n := by group
-      _ = n⁻¹ * (n * t * n⁻¹ * ↑z) * n := by rw [h]
-      _ = t * (n⁻¹ * ↑z * n) := by group
-  · have h := mem_centralizer_singleton_iff.1 (mem_inf.1 z.2).2
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc n * ↑z * n⁻¹ * (n * t * n⁻¹) = n * (↑z * t) * n⁻¹ := by group
-      _ = n * (t * ↑z) * n⁻¹ := by rw [h]
-      _ = n * t * n⁻¹ * (n * ↑z * n⁻¹) := by group
 
 theorem tP_mul_tP_two {k : ℕ} (hk : k < 8) : tP k * tP 2 = tP 2 * tP k := by
   rw [tP_mul_mulIdx' (by norm_num : 2 < 8), tP_mul_mulIdx' hk]
@@ -131,7 +82,7 @@ theorem exists_comm_rP8 {k : ℕ} (hk : k < 8) :
   have hc8 : Nat.card ↥(P ⊓ centralizer ({rP 8} : Set (Equiv.Perm (Fin 820)))) = 720 := by
     rw [card_inf_centralizer_rP (by norm_num : 8 < 9)]; decide
   have hcβ : Nat.card ↥(P ⊓ centralizer ({β} : Set (Equiv.Perm (Fin 820)))) = 720 := by
-    rw [hβ, card_inf_centralizer_conj_norm hn, hc8]
+    rw [hβ, KernelCU43Aut.CentG.card_cent_conj_norm hn, hc8]
   obtain ⟨c, hc, hβc⟩ := same_coset_conj hrR hrP hr2 hβR hβ2 hcos hc8 hcβ
   refine ⟨c⁻¹, P.inv_mem hc, ?_⟩
   calc c⁻¹ * tP k * rP 8 = c⁻¹ * (tP k * rP 8 * (tP k)⁻¹) * tP k := by group
@@ -166,7 +117,7 @@ theorem centCosetCounts_true : centCosetCounts = true := by
     (Pr := fun g => g * tP k * rP 8 = rP 8 * (g * tP k))]
   · exact card_comm_cos8' hk
   · intro w g hw _
-    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+    have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (KernelCU43Aut.rep_tA k) hw
     simp only [commW, List.all_cons, List.all_nil, Bool.and_true]
     exact allLt_comm_iff hH (rep_rP (by norm_num : 8 < 9))
 

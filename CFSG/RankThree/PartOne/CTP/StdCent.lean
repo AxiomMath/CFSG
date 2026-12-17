@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.StdGen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 import CFSG.LocalAnalysis.ComponentInitial.CentralQuotientComponentLift
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -113,23 +114,6 @@ private lemma l937z_q_centralizer {G : Type} [Group G] (Z : Subgroup G) [Z.Norma
       QuotientGroup.mk' Z x * QuotientGroup.mk' Z k
     rw [← map_mul, ← map_mul, hk]
 
-private lemma l937z_q_card_center_eq {G : Type} [Group G] (K : Subgroup G) :
-    Nat.card (Subgroup.center ↥K) = Nat.card ↥(K ⊓ Subgroup.centralizer (K : Set G)) := by
-  have hmap : (Subgroup.center ↥K).map K.subtype = K ⊓ Subgroup.centralizer (K : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      refine ⟨c.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-      intro y hy
-      exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp hc) ⟨y, hy⟩)
-    · rintro ⟨hxK, hxcent⟩
-      refine ⟨⟨x, hxK⟩, Subgroup.mem_center_iff.mpr ?_, rfl⟩
-      intro y
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxcent (y : G) y.2)
-  rw [← hmap]
-  exact Nat.card_congr
-    ((Subgroup.center ↥K).equivMapOfInjective K.subtype K.subtype_injective).toEquiv
-
 private lemma l937z_q_card_center_map {G : Type} [Group G] {D : Subgroup G}
     (L : Subgroup ↥D) :
     Nat.card (Subgroup.center ↥(L.map D.subtype)) = Nat.card (Subgroup.center ↥L) :=
@@ -161,7 +145,7 @@ theorem lieZRow_quotient_of_central {G : Type} [Group G] [Finite G] (Z : Subgrou
   have hMsub : M.IsSubnormal := CFSG.Assembly.IsSubnormal.subgroupOf hJbar.2.1
   have hJq : CFSG.Open.IsQuasisimple ↥Jbar := hJbar.2.2
   have hMq : CFSG.Open.IsQuasisimple ↥M :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hJle) hJq
   have hMperf : Group.IsPerfect ↥M := ⟨hMq.1⟩
   let f : ↥D →* ↥Dbar :=
@@ -221,7 +205,7 @@ theorem lieZRow_quotient_of_central {G : Type} [Group G] [Finite G] (Z : Subgrou
     have h2 := h1.map D.subtype
     rwa [Subgroup.map_top, Subgroup.range_subtype] at h2
   have hJq : CFSG.Assembly.IsQuasisimple ↥J :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective D.subtype D.subtype_injective).symm hLq
   have hOddJ : Odd (Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set G))) :=
     h x hx J ⟨hJleD, hJsub, hJq⟩
@@ -233,9 +217,9 @@ theorem lieZRow_quotient_of_central {G : Type} [Group G] [Finite G] (Z : Subgrou
   have hcenterJ : Nat.card (Subgroup.center ↥J) = Nat.card (Subgroup.center ↥L) :=
     l937z_q_card_center_map (D := D) L
   have hcJbar : Nat.card ↥(Jbar ⊓ Subgroup.centralizer (Jbar : Set (G ⧸ Z))) =
-      Nat.card (Subgroup.center ↥Jbar) := (l937z_q_card_center_eq Jbar).symm
+      Nat.card (Subgroup.center ↥Jbar) := (card_center_eq_inf Jbar).symm
   have hcJ : Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set G)) =
-      Nat.card (Subgroup.center ↥J) := (l937z_q_card_center_eq J).symm
+      Nat.card (Subgroup.center ↥J) := (card_center_eq_inf J).symm
   have hdvd : Nat.card ↥(Jbar ⊓ Subgroup.centralizer (Jbar : Set (G ⧸ Z))) ∣
       Nat.card ↥(J ⊓ Subgroup.centralizer (J : Set G)) := by
     rw [hcJbar, hcJ, hcenterJbar, hcenterJ]

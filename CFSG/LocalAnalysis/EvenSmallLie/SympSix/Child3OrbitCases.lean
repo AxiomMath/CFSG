@@ -82,8 +82,8 @@ include he in
 theorem rankOneOrbit_subset : rankOneOrbit φ e z ⊆ (radSub φ z e : Set G) := by
   rintro x ⟨v, a, ha, rfl, hmat⟩
   rw [eq_tauHom_of_toMatrix φ he ha ⟨vecMulVec v v, vecMulVec_mem v⟩ hmat]
-  exact mul_mem (mem_sup_right (mem_zpowers z))
-    (mem_sup_left ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩))
+  exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z))
+    (Subgroup.mem_sup_left ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩))
 
 include hinf in
 theorem labSet_altEight :

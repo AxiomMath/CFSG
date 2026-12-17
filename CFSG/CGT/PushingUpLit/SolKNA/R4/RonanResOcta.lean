@@ -4,6 +4,7 @@ public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,12 +25,6 @@ structure OctaSys (ι V : Type*) [CommGroup V] where
     sg p t + sg p q + sg q t = 0
   sign_ncol : ∀ p q t, nn p q = 1 → nn p t = 1 → nn q t = 1 → z t ≠ z p * z q →
     sg p t + sg p q + sg q t = 1
-
-theorem eq_of_mul_eq_one_of_sq {G : Type*} [CommGroup G] (sq : ∀ x : G, x * x = 1) {a b : G}
-    (h : a * b = 1) : a = b := by
-  calc a = a * (b * b) := by rw [sq b, mul_one]
-    _ = a * b * b := by rw [mul_assoc]
-    _ = b := by rw [h, one_mul]
 
 namespace OctaSys
 

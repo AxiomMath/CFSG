@@ -91,7 +91,7 @@ theorem R847E3.inf_eq_bot_of_not_le_normalizer {M Y E : Subgroup G} (hY : Y ∈ 
     (hEel : IsElemAbelian p E) (hEN : ¬ E ≤ normalizer (Y : Set G)) : E ⊓ Y = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e, heE, heN⟩ := IsConcreteLE.not_le_iff_exists.1 hEN
+  obtain ⟨e, heE, heN⟩ := not_le_iff_exists_mem_notMem.1 hEN
   have hY' : Y.map (MulAut.conj e).toMonoidHom ∈ calC M :=
     uc22p2214_calC_of_mem_conjSetOf hY ⟨e, hEM heE, rfl⟩
   have hne : Y ≠ Y.map (MulAut.conj e).toMonoidHom := fun h =>

@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.UnitaryThreeRecognition.SwapIndex
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.Permutation.UnitaryThreeRecognition.InvolutionCentralizer
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 

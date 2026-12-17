@@ -4,25 +4,15 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFact36NatStabReducti
 public import CFSG.Quasithin.MS93.S38OffHatMod
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqA6
 public import CFSG.Quasithin.MS93.S32U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.GroupTheory
 
 open CFSG.Quasithin CFSG.Quasithin.MS93.S38H
-
-private theorem card_map_of_inf_ker_eq_bot {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    {A : Subgroup G} (hA : A ⊓ f.ker = ⊥) : Nat.card (A.map f) = Nat.card A := by
-  have hinj : Function.Injective (f.comp A.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    have hx' : (x : G) ∈ A ⊓ f.ker := ⟨x.2, hx⟩
-    rw [hA, Subgroup.mem_bot] at hx'
-    exact Subgroup.mem_bot.mpr (Subtype.ext hx')
-  have hrange : A.map f = (f.comp A.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hrange]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
 
 private theorem inf_ne_bot_of_card_eight {G : Type*} [Group G] [Finite G] {S A B : Subgroup G}
     (hS : Nat.card S = 24) (hA : Nat.card A = 8) (hB : Nat.card B = 8) (hAS : A ≤ S)
@@ -105,12 +95,12 @@ private theorem tripleA6_isSylowTwoOf_map (hH : HatMod H) {T' : Subgroup ↥H}
     exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard (by rw [hT'8, hH.center]; norm_num)))
   have hQ : Nat.card (↥H ⧸ Subgroup.center ↥H) = 360 := by
     rw [Nat.card_congr e.toEquiv]
-    exact H13.Orbit.card_alt6_eq
+    exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   refine ⟨le_top, (IsPGroup.of_card (n := 3) (by rw [hT'8]; norm_num)).map _, ?_⟩
   rw [show ((T'.map (QuotientGroup.mk' (Subgroup.center ↥H))).subgroupOf ⊤).index =
     (T'.map (QuotientGroup.mk' (Subgroup.center ↥H))).index from Subgroup.relIndex_top_right _]
   have := (T'.map (QuotientGroup.mk' (Subgroup.center ↥H))).index_mul_card
-  rw [card_map_of_inf_ker_eq_bot _ hTZ, hT'8, hQ] at this
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot _ hTZ, hT'8, hQ] at this
   omega
 
 private theorem tripleA6_exists_stabilizer_not_mem_normalizer [Finite V]
@@ -140,7 +130,7 @@ private theorem tripleA6_exists_stabilizer_not_mem_normalizer [Finite V]
   have hle := (Subgroup.map_mono (f := QuotientGroup.mk' (Subgroup.center ↥H)) hSN).trans
     ((Subgroup.le_normalizer_map _).trans hA6.normalizer)
   have := Subgroup.card_le_of_le hle
-  rw [card_map_of_inf_ker_eq_bot _ hSZ, card_map_of_inf_ker_eq_bot _ hTZ,
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot _ hSZ, LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot _ hTZ,
     tripleA6_card_stabilizer hsq h6 hTH hT8 hv1 hvT, hT'8] at this
   omega
 
@@ -266,14 +256,6 @@ private theorem isGomiModelFix_iff_mem_fixV (T₀ : Subgroup D.Gam) {m : D.Amb} 
   · intro h t ht
     exact (modAct_mk_eq_iff hA t hm).mp (h _ ⟨t, ht, rfl⟩)
 
-private theorem modAct_injective (hD : D.Faithful) : Function.Injective hA.modAct := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro γ hγ
-  rw [Subgroup.mem_bot]
-  refine hD γ fun m hm => (modAct_mk_eq_iff hA γ hm).mp ?_
-  rw [MonoidHom.mem_ker.mp hγ]
-  rfl
-
 private theorem gomiNatStabModel_of_modAct (hD : D.Faithful) (T₀ : Sylow 2 D.Gam)
     (h₁ : ∃ x ∈ hA.modAct.range,
       (fixV ((T₀ : Subgroup D.Gam).map hA.modAct)).map x.toMonoidHom =
@@ -337,7 +319,7 @@ theorem gomiNatStabModel_tripleA6 {K : Type} [Field K] [Finite K]
   have : Finite (FFModel.nat Γ₀).Gam := Nat.finite_of_card_ne_zero (by rw [hΓ]; norm_num)
   obtain ⟨T₀⟩ : Nonempty (Sylow 2 (FFModel.nat Γ₀).Gam) := inferInstance
   have hT8 : Nat.card ((T₀ : Subgroup (FFModel.nat Γ₀).Gam).map hA.modAct) = 8 := by
-    rw [Subgroup.card_map_of_injective (modAct_injective hA (FFModel.nat_faithful Γ₀))]
+    rw [Subgroup.card_map_of_injective (G64.modAct_injective hA (FFModel.nat_faithful Γ₀))]
     exact card_sylow_two_of_card_eq_1080 hΓ T₀
   obtain ⟨h₁, h₂⟩ := tripleA6_natStab hsq h6 (Subgroup.map_le_range _ _) hT8
   exact gomiNatStabModel_of_modAct hA (FFModel.nat_faithful Γ₀) T₀ h₁ h₂

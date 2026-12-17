@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13AltCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,7 +79,7 @@ private theorem comm_central_ne_one (hX : IsHat X ↥(alternatingGroup (Fin 6)))
       QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv,
       hxy]
     group
-  have hX1080 := card_of_isHat hX
+  have hX1080 := H13.card_hat_six hX
   obtain ⟨hq, hZ3, -⟩ := hX
   refine ⟨hcZ, commutatorElement_ne_one_of_nine (Group.isPerfect_def.mp hq.1) hZ3
     (by rw [hX1080]; decide) ?_ ?_ hcZ fun i j i' j' h => ?_⟩
@@ -196,7 +197,7 @@ theorem inv_center_of_not_inner_six (hX : IsHat X ↥(alternatingGroup (Fin 6)))
       rw [map_commutatorElement]
       have e1 : α x = x⁻¹ * (x * α x) := by group
       have e2 : α y = y * (y⁻¹ * α y) := by group
-      rw [e1, e2, commutator_mul_central_left hz₁, commutator_mul_central_right hz₂,
+      rw [e1, e2, commutator_mul_central_left hz₁, commutator_mul_center_right hz₂,
         commutator_inv_left_of_central hcZ]
     exact inv_center_of_inv_gen hZ3 α hcZ hc1 hαc
   ·
@@ -242,7 +243,7 @@ theorem inv_center_of_not_inner_six (hX : IsHat X ↥(alternatingGroup (Fin 6)))
       rw [← h1, h2, map_commutatorElement]
       have e1 : α (p * x * p⁻¹) = y * (y⁻¹ * α (p * x * p⁻¹)) := by group
       have e2 : α (p * y * p⁻¹) = (x * y ^ 2) * ((x * y ^ 2)⁻¹ * α (p * y * p⁻¹)) := by group
-      rw [e1, e2, commutator_mul_central_left hw₁, commutator_mul_central_right hw₂]
+      rw [e1, e2, commutator_mul_central_left hw₁, commutator_mul_center_right hw₂]
       simp only [commutatorElement_def]
       group
     exact inv_center_of_inv_gen hZ3 α hcZ hc1 hαc

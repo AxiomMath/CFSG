@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.ModGRed1
 public import CFSG.Quasithin.EmptyFaithful.ModGSec
 public import CFSG.Quasithin.EmptyFaithful.Der6AGen
 public import CFSG.Quasithin.EmptyFaithful.S146F1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -44,7 +47,7 @@ theorem Q_le_T [Finite G] : pCoreOf 2 K ≤ T := by
   have h1 : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans le_sup_left) R.sup_le_normQ
       (pCoreOf_isPGroup 2 K)
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf R.sylow)
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow R.sylow)
 
 theorem mem_ker_iff (k : ↥K) : ψ k = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
   have h : k ∈ ψ.ker ↔ k ∈ (pCoreOf 2 K).subgroupOf K := by rw [R.ker]
@@ -166,10 +169,6 @@ theorem T_normalizes_lft {P : Subgroup Mg}
 
 end Red
 
-theorem isSolvable_map {K' M' : Type*} [Group K'] [Group M'] (H : Subgroup K') [Group.IsSolvable ↥H]
-    (f : K' →* M') : Group.IsSolvable ↥(H.map f) :=
-  Group.isSolvable_of_surjective (f := f.subgroupMap H) (f.subgroupMap_surjective H)
-
 namespace Red
 
 variable (R : Red K T S D P₁ P₂ E ψ)
@@ -193,7 +192,7 @@ theorem normalizes_of_solvable {Y : Subgroup G} (hTY : T ≤ Y) (hYX : Y ≤ K �
     Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe (inf_le_right : Y ⊓ K ≤ K)).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe (inf_le_right : Y ⊓ K ≤ K)).injective
-  have hZsolv : Group.IsSolvable ↥Z := isSolvable_map _ ψ
+  have hZsolv : Group.IsSolvable ↥Z := L246C127.C127Block.isSolvable_map_subgroup_aux _ ψ
   have hZD : Z ≤ D := R.lat.lat Z hSZ hZsolv
   have hαZ : Z.map α.toMonoidHom = Z := by
     apply map_eq_of_le_aut
@@ -220,25 +219,6 @@ theorem normalizes_of_solvable {Y : Subgroup G} (hTY : T ≤ Y) (hYX : Y ≤ K �
     exact h2
   exact R.normalizes_lft hxX hDα
 
-omit R in
-theorem exists_mul_of_mem_sup' {H L : Subgroup G} (h : L ≤ Subgroup.normalizer (H : Set G)) {y : G}
-    (hy : y ∈ H ⊔ L) : ∃ p ∈ H, ∃ t ∈ L, y = p * t := by
-  let W : Subgroup G :=
-    { carrier := {y | ∃ p ∈ H, ∃ t ∈ L, y = p * t}
-      one_mem' := ⟨1, H.one_mem, 1, L.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨p, hp, t, ht, rfl⟩ ⟨p', hp', t', ht', rfl⟩
-        refine ⟨p * (t * p' * t⁻¹), H.mul_mem hp ((Subgroup.mem_normalizer_iff.1 (h ht) p').1 hp'),
-          t * t', L.mul_mem ht ht', by group⟩
-      inv_mem' := by
-        rintro _ ⟨p, hp, t, ht, rfl⟩
-        refine ⟨t⁻¹ * p⁻¹ * t, ?_, t⁻¹, L.inv_mem ht, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (h (L.inv_mem ht)) p⁻¹).1 (H.inv_mem hp)
-        simpa using this }
-  have hH : H ≤ W := fun p hp => ⟨p, hp, 1, L.one_mem, by simp⟩
-  have hL : L ≤ W := fun t ht => ⟨1, H.one_mem, t, ht, by simp⟩
-  exact (sup_le hH hL) hy
-
 theorem solvable_sup [Finite G] {P : Subgroup Mg} (reps : Fin 3 → Mg) (hreps : ∀ i, reps i ∈ P)
     (hcov : ∀ p ∈ P, ∃ i, (reps i)⁻¹ * p ∈ S) (hTP : T ≤ Subgroup.normalizer (lft ψ P : Set G)) :
     Group.IsSolvable ↥(lft ψ P ⊔ T) := by
@@ -255,7 +235,7 @@ theorem solvable_sup [Finite G] {P : Subgroup Mg} (reps : Fin 3 → Mg) (hreps :
   let reps' : Fin 3 → ↥Y := fun i => ⟨(kk i : G), Subgroup.mem_sup_left (hkkP i)⟩
   refine isSolvable_of_cosets (T.subgroupOf Y) hT2 3 le_rfl reps' ?_
   intro y
-  obtain ⟨p, hp, t, ht, hyp⟩ := exists_mul_of_mem_sup' hTP y.2
+  obtain ⟨p, hp, t, ht, hyp⟩ := SBd8.mem_sup_of_le_normalizer hTP y.2
   obtain ⟨hpK, hpP⟩ := mem_lft.1 hp
   obtain ⟨i, hi⟩ := hcov _ hpP
   obtain ⟨u, hu, hψu⟩ := (hS _).1 hi

@@ -60,15 +60,9 @@ section Sound
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
 
-theorem ofFn_toVec {n : ℕ} {u : List ℤ} (hu : u.length = n) : List.ofFn (toVec n u) = u := by
-  apply List.ext_getElem
-  · simp [hu]
-  · intro i h1 h2
-    simp [toVec, vget, List.getD_eq_getElem?_getD, h2]
-
 theorem isRoot_toVec_iff {u : List ℤ} (hu : u.length = τ.rank) :
     IsRoot τ (toVec τ.rank u) ↔ u ∈ τ.artifactRoots := by
-  rw [isRoot_iff_mem_artifactRoots, ofFn_toVec hu]
+  rw [isRoot_iff_mem_artifactRoots, RankThree.Lattice.ofFn_toVec hu]
 
 theorem length_vadd (n : ℕ) (u v : List ℤ) : (vadd n u v).length = n := by simp [vadd, vofFn]
 

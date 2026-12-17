@@ -93,7 +93,7 @@ theorem center_le_range_monoHom :
     Subgroup.center (GL (Fin n) K) ≤ (monoHom n K).range := by
   intro z hz
   obtain ⟨c, rfl⟩ := mem_center_iff.mp hz
-  exact ⟨SemidirectProduct.inl (fun _ => c), by rw [monoHom_inl, diagHom_const]⟩
+  exact ⟨SemidirectProduct.inl (fun _ => c), by rw [monoHom_inl, StandardType.ggQ2s08rN_diagHom_const]⟩
 
 theorem not_dvd_index_monoImage [Finite K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hpK : p ∣ Nat.card Kˣ) : ¬ p ∣ (monoImage n K).index := by

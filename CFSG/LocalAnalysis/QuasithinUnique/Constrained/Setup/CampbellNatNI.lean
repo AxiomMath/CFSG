@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatSetting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBaumann
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellImage
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,9 +26,9 @@ theorem V_le_R [Finite H] (h : IsNatQuotSetting R M V ρ φ) : V ≤ R := by
     apply Subtype.ext
     simpa using this⟩
   have h1 : V ≤ pCoreOf 2 (⊤ : Subgroup H) :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 V ⊤ le_top
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 V ⊤ le_top
       (by infer_instance) hV2
-  exact h1.trans ((pCoreOf_two_le_of_isSylowTwoOf h.sylow).trans le_rfl)
+  exact h1.trans ((Quasithin.pCoreOf_le_of_isSylowTwoOf h.sylow).trans le_rfl)
 
 variable [Finite H] [Finite k] [CharP k 2]
 

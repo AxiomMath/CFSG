@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataPerm
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GenInputs
 public import Mathlib.GroupTheory.GroupAction.Jordan
+import CFSG.Init.Data.Nat.Fold
 
 public section
 

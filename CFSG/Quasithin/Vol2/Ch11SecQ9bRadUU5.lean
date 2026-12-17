@@ -64,7 +64,7 @@ theorem false_of_case_c_U (hF : Facts12) (hFb : Facts12b) (hC : CartanFacts)
   have hL₁Y := lOf_le_normalizer_xi_gen h36c h hH₀ hK₀ hNK₀ hL₁K₀ hdesc hXi hYH hY5
   have hTY : T ≤ Subgroup.normalizer (xiP K p : Set G) := hXi.2.1
   have hOLT : pCoreOf 2 L ≤ T :=
-    (pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_inf_L h)).trans inf_le_left
+    (F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_inf_L h)).trans inf_le_left
   have hLY : L ⊔ T ≤ Subgroup.normalizer (xiP K p : Set G) :=
     sup_le ((le_sup_lOf₁₂ hPG hF11 hN hL3 hLp hLg h1102 h hV₁ hV₂).trans
       (sup_le (sup_le hL₁Y (hlt.le.trans hKY)) (hOLT.trans hTY))) hTY

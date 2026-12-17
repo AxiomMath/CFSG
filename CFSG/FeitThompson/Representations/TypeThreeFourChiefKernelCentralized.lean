@@ -9,6 +9,7 @@ import CFSG.FeitThompson.OddOrder.SemidirectReassociation
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem commutator_eq_bot_of_isFixedPointFreeOn {U W H₀ : Subgroup G}
     have hw1' : (w : G) ≠ 1 := fun h => hw1 (Subtype.ext h)
     have hbot : U ⊓ Subgroup.centralizer ({(w : G)} : Set G) = ⊥ := by
       have h := hfpf (w : G) hwW hw1'
-      rwa [centralizerIn_eq, centralizer_coe_eq_centralizer_singleton
+      rwa [centralizerIn_eq, centralizer_coe_eq_of_zpowers_eq
         (rfl : Subgroup.zpowers (w : G) = Subgroup.zpowers (w : G))] at h
     refine le_antisymm (fun x hx => ?_) bot_le
     obtain ⟨hxU, hxc⟩ := Subgroup.mem_inf.1 hx

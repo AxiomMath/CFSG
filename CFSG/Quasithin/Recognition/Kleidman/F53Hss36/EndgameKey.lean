@@ -72,7 +72,7 @@ theorem isSec_Vn_Zv (δ : Geo H M) : IsSec (stab δ) (Zv δ) (Vn δ) where
   normN := stab_le_normalizer_Vn δ
   normL := stab_le_normalizer_Zv C.hA δ
   comm := fun x hx y hy => by
-    rw [isElemAbelian_comm (isElemAbelian_Vn C.hA C.hb3 δ) hx hy, mul_inv_cancel_right,
+    rw [StandardType.a8nr_comm_of_mem (isElemAbelian_Vn C.hA C.hb3 δ) hx hy, mul_inv_cancel_right,
       mul_inv_cancel]
     exact one_mem _
   sq := fun x hx => by
@@ -101,10 +101,10 @@ theorem mem_Cv_of_comm {δ : Geo H M} (hδ : vtype δ = false) {x : G} (hx : x �
 theorem Vn_le_comm_stab (hI : ∀ ν : Geo H M, vtype ν = true → Nat.card (Iv ν) = 8)
     {δ : Geo H M} (hδ : vtype δ = false) : Vn δ ≤ ⁅Vn δ, stab δ⁆ := by
   refine iSup₂_le fun ν hν => ?_
-  have hvν := vtype_true_of_mem_nbrs_false hν hδ
+  have hvν := Stellmacher.tabE_vtype_of_adj_false hν hδ
   rw [← C.comm_Iv_Qv_eq hvν (hI ν hvν)]
-  exact Subgroup.commutator_mono (Iv_le_Vn (mem_nbrs_comm hν))
-    (Qv_le_stab_of_mem_nbrs C.hA (mem_nbrs_comm hν))
+  exact Subgroup.commutator_mono (Iv_le_Vn (S42B1.nbrs_symm hν))
+    (Qv_le_stab_of_mem_nbrs C.hA (S42B1.nbrs_symm hν))
 
 theorem key (h4 : Claim4Spec H M S) (h5 : Claim5Spec H M S) (h6 : Claim6Spec H M S)
     (hI8 : IvBoundSpec H M S) (P : CritPath α β α') (h7 : Wnn β ≤ stab P.γ) :

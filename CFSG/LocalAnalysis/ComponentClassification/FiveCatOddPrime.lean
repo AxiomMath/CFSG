@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafOddLie
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofA6Core
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGLS3
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -12,11 +14,6 @@ namespace CFSG.ComponentClassification.SolMax.FiveCat
 
 open CFSG Subgroup CatLeaf CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-private theorem card_of_mulEquiv_alt_five {X : Type*} [Group X]
-    (e : X ≃* alternatingGroup (Fin 5)) : Nat.card X = 60 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem lieModel_of_card_sixty (hO : LieOrderFormulasInput) {X : Type} [Group X]
     {τ : StatedLieTag} {n p f : ℕ} (hadm : StatedLieAdmissible τ n p f) (hp2 : p ≠ 2)
@@ -81,12 +78,12 @@ theorem fivePump_oddPrime_of_inputs
   have hq : IsQuasisimple L :=
     fixedTwoComponentsQuasisimple_of_oddLieType hna hodd σ hσσ hσ1 L h.2.2.1
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.fusionZStar_equiv_of_quasisimple hq
-  have hcard : Nat.card (L ⧸ center L) = 60 := card_of_mulEquiv_alt_five (eZ.symm.trans eP)
+  have hcard : Nat.card (L ⧸ center L) = 60 := Semidihedral.Principal.FiveKernel.card_eq_sixty (eZ.symm.trans eP)
   rcases hGLS S τ n p f hp hp2 hadm hm σ hσ2 L hcomp with ⟨τ', n', f', hadm', hm'⟩ |
       ⟨-, -, -, h8⟩
   · exact lieModel_of_card_sixty hO hadm' hp2 hm' hcard
   · exfalso
-    have h504 := card_of_lieModel_psl_two_eight hO h8
+    have h504 := GSThmB.X10Rec.card_psl_two_eight hO h8
     have hdvd : Nat.card (L ⧸ center L) ∣ Nat.card L := Subgroup.card_quotient_dvd_card _
     rw [hcard, h504] at hdvd
     revert hdvd
@@ -94,7 +91,7 @@ theorem fivePump_oddPrime_of_inputs
 
 theorem fivePump_oddPrime :
     FivePumpOddPrimeClause :=
-  fivePump_oddPrime_of_inputs GrSLit.gls3OddLieAutComponentsInput_holds
+  fivePump_oddPrime_of_inputs SeitzReduction.gls3OddLieAutComponentsInput
     CatLeafProof.lieOrderFormulasInput
 
 end CFSG.ComponentClassification.SolMax.FiveCat

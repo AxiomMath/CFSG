@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitBasic
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainStart
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -99,7 +102,7 @@ theorem range_eqX [Finite G] : (cmHom hW).range = Q := by
     obtain ⟨hsR, hs2⟩ := (mem_om hRc).1 hs
     obtain ⟨w, rfl⟩ := hsR
     refine mem_om_of (MonoidHom.mem_range.2 ⟨⟨x * w * x⁻¹, hW.P_conj_memX hS hx w.2⟩,
-      cm_conjX hS (mem_sup_left hx)⟩) ?_
+      cm_conjX hS (Subgroup.mem_sup_left hx)⟩) ?_
     rw [conj_pow, hs2, mul_one, mul_inv_cancel]
   have hne : om R 2 ≠ ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -145,10 +148,10 @@ theorem mul_self_eq_of_cm_eqX [Finite G] {w w' : G} (hw : w ∈ W) (hw' : w' ∈
 theorem le_normalizer_EX [Finite G] :
     W ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
   intro w hw
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨v, rfl | rfl⟩ := hS.mem_E_iff.1 hx
   · rw [hW.comm w hw _ (hW.Q_le (hS.rad.ψ_mem v)), mul_inv_cancel_right]
-    exact mem_sup_left (hS.rad.ψ_mem v)
+    exact Subgroup.mem_sup_left (hS.rad.ψ_mem v)
   · have e : w * (t * ψ v) * w⁻¹ = cm t w * t * ψ v := by
       have := hW.comm w hw _ (hW.Q_le (hS.rad.ψ_mem v))
       simp only [cm]
@@ -158,8 +161,8 @@ theorem le_normalizer_EX [Finite G] :
             rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← this, inv_mul_cancel_left]]
         _ = w * t * w⁻¹ * t⁻¹ * t * ψ v := by group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left (hW.cm_mem_QX hS hw)) t_mem_sup)
-      (mem_sup_left (hS.rad.ψ_mem v))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hW.cm_mem_QX hS hw)) t_mem_sup)
+      (Subgroup.mem_sup_left (hS.rad.ψ_mem v))
 
 theorem normalizer_E_eqX [Finite G] :
     normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) = W ⊔ (P ⊔ zpowers x₀ ⊔ zpowers t) := by
@@ -169,12 +172,12 @@ theorem normalizer_E_eqX [Finite G] :
   have hle : W ⊔ X ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
     sup_le (hW.le_normalizer_EX hS) hXle
   have hXW : X ≤ normalizer (W : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem fun w hw => hW.norm x (hXle hx) w hw
+    mem_normalizer_of_forall fun w hw => hW.norm x (hXle hx) w hw
   have hinf : X ⊓ W = Q := by
     refine le_antisymm (fun x hx => hW.mem_Q_of_commuteX hS hx.2
       (mem_centralizer_singleton_iff.1 (hS.KT_le_centralizer hx.1))) (le_inf ?_ hW.Q_le)
     exact (hS.rad.Q_le_U.trans hS.rad.U_le_P).trans (le_sup_left.trans le_sup_left)
-  have h1 := card_sup_mul_card_inf hXW
+  have h1 := card_sup_mul_card_inf_of_normalizes hXW
   rw [hinf, hS.rad.card_Q, hS.card_KT, hW.card_eq, sup_comm] at h1
   have h2 := hS.card_normalizer_E
   have h3 : Nat.card (Zset t Q ψ) ≤ 64 := by
@@ -212,7 +215,7 @@ theorem sq_eq_one_or_invX [Finite G] (hE : EndF2 ε) :
     rw [hf, ← hS.rad.p_act, hf]
     have hp := hS.rad.p_mem i
     have h1 : cm t (wv (genMat ε i *ᵥ v)) = cm t (p i * wv v * (p i)⁻¹) := by
-      rw [hcm, cm_conjX hS (mem_sup_left hp), hcm, hS.rad.p_act]
+      rw [hcm, cm_conjX hS (Subgroup.mem_sup_left hp), hcm, hS.rad.p_act]
     rw [hW.mul_self_eq_of_cm_eqX hS (hwv _) (hW.P_conj_memX hS hp (hwv v)) h1]
     group
   have hv : ∀ w ∈ W, cm t w = cm t (wv (coord ψ (cm t w))) := fun w hw => by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.RankThree.Native.ONTripleSig
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -65,13 +66,6 @@ theorem K0_perfect : commutator K0G = ⊤ := by
     apply relG.x1
     calc zG = zG ^ 3 * (zG ^ 2)⁻¹ := by group
       _ = 1 := by rw [relG.xcube, h1]; simp
-
-theorem commutator_mul_of_commute {K : Type*} [Group K] {c₁ c₂ n₁ n₂ : K}
-    (h₁ : Commute n₁ (c₂ * n₂)) (h₂ : Commute c₁ n₂) : ⁅c₁ * n₁, c₂ * n₂⁆ = ⁅c₁, c₂⁆ := by
-  have e₁ : ⁅n₁, c₂ * n₂⁆ = 1 := commutatorElement_eq_one_iff_commute.2 h₁
-  have e₂ : ⁅c₁, n₂⁆ = 1 := commutatorElement_eq_one_iff_commute.2 h₂
-  rw [commutatorElement_mul_left_eq_conj_mul, e₁, mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_right_eq_mul_conj, e₂, mul_one, mul_inv_cancel_right]
 
 theorem commutator_K0G_self : ⁅K0G, K0G⁆ = K0G := by
   have h1 : (commutator K0G).map K0G.subtype = ⁅K0G, K0G⁆ := by
@@ -239,7 +233,7 @@ theorem WG_eq : YG ⊔ zpowers (xG 1) = WG := by
       Subgroup.eq_of_le_of_card_ge le_sup_left (by omega)
     apply xG1_not_mem_YG
     rw [heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   · omega
   · omega
 

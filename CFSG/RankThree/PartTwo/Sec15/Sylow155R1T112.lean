@@ -16,6 +16,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item16Res4ProofGenPGL
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofA7
 import CFSG.CGT.PushingUp.TwoLocals
 public import CFSG.RankThree.PartTwo.Sec17.Item17ParaTools
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -48,7 +49,7 @@ theorem pPrimeCoreOf_two_host_le_n155_of_not_le {A : Subgroup G} {c : G} {L : Su
   have hX'K : X ⊔ L ≤ K := sup_le hC.le_k hLK
   have hX'top : X ⊔ L ≠ ⊤ := fun htop => hK4.1.1 (top_le_iff.mp (htop ▸ hX'K))
   have hAX' : A ≤ Subgroup.normalizer ((X ⊔ L : Subgroup G) : Set G) :=
-    Sec14.le_normalizer_sup hX4.1.2 hAL
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hX4.1.2 hAL
   have hX'3 : oPrimeResidualOf 3 (X ⊔ L) = X ⊔ L :=
     le_antisymm (Sec14.oPrimeResidualOf_le_self 3 _)
       (sup_le (hX4.2.1.le.trans (Sec15.oPrimeResidualOf_mono 3 le_sup_left))
@@ -117,7 +118,7 @@ theorem pPrimeCoreOf_two_host_le_n155_of_not_le {A : Subgroup G} {c : G} {L : Su
       (Sec17.Sec15R.centralizer_le_normalizer_L hR (Sec16.Proof1613.three_dvd_card_L h))
   have hOM' : pPrimeCoreOf 2 (delta A (lB A) (CFSG.Open.pCoreOf 2 Y ⊔ pPrimeCoreOf 3 (u155 A M X)))
       ≤ M' :=
-    ((Sec14.le_normalizer_sup hOX hOL).trans
+    ((Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hOX hOL).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (X ⊔ L))).trans hle
   exact (le_delta (pPrimeCoreOf_two_host_mem_scriptQ h h146 hC hE hRP) hOM').trans hΔ
 

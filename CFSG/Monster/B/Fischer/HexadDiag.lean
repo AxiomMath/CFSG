@@ -7,7 +7,6 @@ public meta import CFSG.Monster.B.Fischer.ArrCert
 public import CFSG.Monster.B.Fischer.HexadDiagInputs
 public import Certificates.Certificate3031
 public import Certificates.Certificate3030
-public import Certificates.Certificate3029
 
 public section
 
@@ -19,10 +18,10 @@ namespace CFSG.Monster.B.Fischer
 open CFSG.Monster.Code CFSG.Monster.B.Classical.Mog22 CFSG.Monster.B.TwoA CFSG.Sporadic.Mathieu
 
 theorem dCert_ok : arrCertOK dAct 3 dValid dKey dRoot dCert = true :=
-  Certificates.certificate3031.1
+  CertificateChecks.Batch3031.cert.1
 
 theorem dCert_size : dCert.pts.size = 5760 :=
-  Certificates.certificate3031.2
+  CertificateChecks.Batch3031.cert.2
 
 @[expose] noncomputable def dDec (x : Array ℕ) : Equiv.Perm (Fin 22) × Equiv.Perm (Fin 32) :=
   (decodeN 22 (x.extract 0 22), decodeN 32 (x.extract 22 54))

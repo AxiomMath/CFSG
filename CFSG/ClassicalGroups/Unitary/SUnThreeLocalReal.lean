@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Unitary.SUnThreeLocalDefs
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalSignedPerm
 import Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Permutation_2
 
 public section
 
@@ -18,10 +20,6 @@ private def permGL (L : Type) [Field L] (n : ℕ) : Equiv.Perm (Fin n) →* GL (
 private theorem coe_permGL (π : Equiv.Perm (Fin n)) :
     ((permGL L n π : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = (π⁻¹).permMatrix L :=
   rfl
-
-private theorem permMatrix_apply (π : Equiv.Perm (Fin n)) (a b : Fin n) :
-    (π.permMatrix L) a b = if π a = b then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
 
 private theorem det_permGL (π : Equiv.Perm (Fin n)) :
     ((permGL L n π : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det =
@@ -54,15 +52,6 @@ private theorem conjTr_permGL (σ : L ≃+* L) (π : Equiv.Perm (Fin n)) :
       rw [← h']
       simp
     simp [h, h']
-
-private theorem antidiag_eq_permMatrix :
-    (antidiag n : Matrix (Fin n) (Fin n) L) = (Fin.revPerm : Equiv.Perm (Fin n)).permMatrix L := by
-  ext a b
-  by_cases h : b = Fin.rev a
-  · subst h
-    simp [antidiag]
-  · have h' : Fin.rev a ≠ b := fun h'' => h h''.symm
-    simp [antidiag, h, h']
 
 private theorem permGL_isometry (σ : L ≃+* L) (π : Equiv.Perm (Fin n))
     (hπ : ∀ a, π (Fin.rev a) = Fin.rev (π a)) :

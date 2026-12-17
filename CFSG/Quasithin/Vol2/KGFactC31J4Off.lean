@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.F918U2
 public import CFSG.Quasithin.Background.F918U6
 public import CFSG.Quasithin.Background.F918U7
 public import CFSG.Quasithin.Background.F918T7
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,20 +46,6 @@ attribute [local irreducible] invMask
   ∀ g, rem.testBit g = true → ∀ nd', Relation.ReflTransGen Step (childOf nd g) nd' →
     nodeOK5 nd' = true
 
-set_option exponentiation.threshold 1024 in
-private theorem topBit_spec {r : ℕ} (h0 : r ≠ 0) (h1 : r < 2 ^ 1024) :
-    r.testBit (topBit r) = true ∧ topBit r < 1024 := by
-  rw [topBit_eq_log2 (Nat.pos_of_ne_zero h0) h1]
-  exact ⟨Nat.testBit_log2 h0, (Nat.log2_lt h0).2 h1⟩
-
-set_option exponentiation.threshold 1024 in
-private theorem xor_pow_lt {r g : ℕ} (h1 : r < 2 ^ 1024) (hg : g < 1024) : r ^^^ 2 ^ g < 2 ^ 1024 :=
-  Nat.xor_lt_two_pow h1 (Nat.pow_lt_pow_right Nat.one_lt_two hg)
-
-private theorem testBit_xor_pow (r g g' : ℕ) :
-    (r ^^^ 2 ^ g).testBit g' = (r.testBit g' ^^ decide (g = g')) := by
-  rw [Nat.testBit_xor, Nat.testBit_two_pow]
-
 theorem runAux5_sound : ∀ (f : ℕ) (st : List (Node × ℕ)), (∀ fr ∈ st, fr.2 < 2 ^ 1024) →
     runAux5 f st = true → ∀ fr ∈ st, Cov5 fr.1 fr.2 := by
   intro f
@@ -80,7 +71,7 @@ theorem runAux5_sound : ∀ (f : ℕ) (st : List (Node × ℕ)), (∀ fr ∈ st,
         · intro g hg
           simp at hg
         · exact ih rest hrest h' fr hfr
-      · obtain ⟨hbit, hg1024⟩ := topBit_spec h0 hrem
+      · obtain ⟨hbit, hg1024⟩ := D35Chk.topBit_spec h0 hrem
         have hb : Nat.beq rem 0 = false := by
           rw [Bool.eq_false_iff]
           intro hb
@@ -112,13 +103,9 @@ theorem runAux5_sound : ∀ (f : ℕ) (st : List (Node × ℕ)), (∀ fr ∈ st,
             · exact hCh g'' hg'' nd' hrest'
           · refine hNd g' ?_ nd' hpath
             simp only [Nat.pow_eq, Nat.xor_eq]
-            rw [testBit_xor_pow, hg']
+            rw [cv_flip_bit, hg']
             simp [Ne.symm hgg]
         · exact ih _ hlt' hrec _ (by simp [hfr])
-
-private theorem root_M_lt : root.M < 2 ^ 1024 := by
-  simp only [root]
-  exact invMask_lt
 
 private theorem run5_eq : run5 = runAux5 20000 [(root, root.M)] := rfl
 
@@ -128,7 +115,7 @@ theorem run5_sound (h : run5 = true) : ∀ nd, Reach nd → nodeOK5 nd = true :=
     intro fr hfr
     rw [List.mem_singleton] at hfr
     subst hfr
-    exact root_M_lt
+    exact D35Chk.root_M_lt
   have hcov : Cov5 root root.M :=
     runAux5_sound 20000 [(root, root.M)] hlt h (root, root.M) List.mem_cons_self
   intro nd hnd
@@ -138,20 +125,9 @@ theorem run5_sound (h : run5 = true) : ∀ nd, Reach nd → nodeOK5 nd = true :=
 
 attribute [local irreducible] D35Chk.cmTab D35Chk.fxTab D35Chk.fdTab D35Chk.nbTab D35Chk.full
 
-set_option exponentiation.threshold 1024 in
-private theorem isSub_land {a b : ℕ} (ha : D35Chk.IsSub a) (hb : D35Chk.IsSub b) :
-    D35Chk.IsSub (a &&& b) := by
-  refine ⟨Nat.and_lt_two_pow a hb.1, fun c d hc hd => ?_⟩
-  rw [Nat.testBit_and, Bool.and_eq_true] at hc hd ⊢
-  exact ⟨ha.2 c d hc.1 hd.1, hb.2 c d hc.2 hd.2⟩
-
 private theorem isSub_land' {a b : ℕ} (ha : D35Chk.IsSub a) (hb : D35Chk.IsSub b) :
     D35Chk.IsSub (Nat.land a b) :=
   isSub_land ha hb
-
-private theorem testBit_land (a b i : ℕ) :
-    (Nat.land a b).testBit i = (a.testBit i && b.testBit i) :=
-  Nat.testBit_and a b i
 
 private theorem full_eq : D35Chk.full = D35Chk.kerMask (D35Chk.packRows fun _ => 0) := by
   decide +kernel
@@ -169,29 +145,6 @@ private theorem isSub_full : D35Chk.IsSub D35Chk.full ∧ D35Chk.full.testBit 0 
   rw [full_eq]
   exact D35Chk.isSub_kerMask _
 
-set_option exponentiation.threshold 1024 in
-private theorem card_le_pivot {α : Type*} [Finite α] {S : ℕ} (hS : D35Chk.IsSub S)
-    (h0 : S.testBit 0 = true) (f : α → ℕ) (hf : Function.Injective f)
-    (hmem : ∀ a, S.testBit (f a) = true) : Nat.card α ≤ 2 ^ D35Chk.pivotDim S := by
-  have hlt : ∀ a, f a < 1024 := by
-    intro a
-    by_contra hge
-    have hge := Nat.le_of_not_lt hge
-    have hS' : S < 2 ^ f a :=
-      lt_of_lt_of_le hS.1 (Nat.pow_le_pow_right Nat.two_pos hge)
-    have := Nat.testBit_lt_two_pow hS'
-    rw [hmem a] at this
-    exact Bool.noConfusion this
-  have hcard := D35Chk.card_filter_eq_two_pow_pivotDim hS h0
-  let g : α → ((Finset.range 1024).filter fun c => S.testBit c = true) :=
-    fun a => ⟨f a, by simp [hlt a, hmem a]⟩
-  have hg : Function.Injective g := fun a b h => hf (congrArg Subtype.val h)
-  calc Nat.card α ≤ Nat.card ((Finset.range 1024).filter fun c => S.testBit c = true) :=
-        Nat.card_le_card_of_injective g hg
-    _ = ((Finset.range 1024).filter fun c => S.testBit c = true).card := by
-        rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-    _ = 2 ^ D35Chk.pivotDim S := hcard
-
 private structure Corr5 (E F : Subgroup ↥(StatedSL 5 (ZMod 2))) (nd : D35Chk.Node) : Prop where
   reach : D35Chk.Reach nd
   le : F ≤ E
@@ -201,15 +154,6 @@ private structure Corr5 (E F : Subgroup ↥(StatedSL 5 (ZMod 2))) (nd : D35Chk.N
       nd.FD.testBit (D35Chk.codeOfMat (B : Matrix (Fin 5) (Fin 5) (ZMod 2))) = true
   subD : D35Chk.IsSub nd.FD ∧ nd.FD.testBit 0 = true
   cand : ∀ x ∈ E, x ∉ F → (∀ y ∈ F, codeOf x ≤ codeOf (x * y)) → nd.M.testBit (codeOf x) = true
-
-private theorem exists_min_code {S : Set ↥(StatedSL 5 (ZMod 2))} (hS : S.Nonempty) :
-    ∃ g ∈ S, ∀ y ∈ S, codeOf g ≤ codeOf y := by
-  classical
-  have h : ∃ n, ∃ x ∈ S, codeOf x = n := ⟨_, hS.some, hS.some_mem, rfl⟩
-  obtain ⟨x, hx, hxn⟩ := Nat.find_spec h
-  refine ⟨x, hx, fun y hy => ?_⟩
-  rw [hxn]
-  exact Nat.find_min' h ⟨y, hy, rfl⟩
 
 private theorem corr_root {E : Subgroup ↥(StatedSL 5 (ZMod 2))} (hEU : E ≤ unitri5)
     (hsq : ∀ a ∈ E, a * a = 1) : Corr5 E ⊥ D35Chk.root where
@@ -344,7 +288,7 @@ theorem isSub_fd0 : D35Chk.IsSub fd0 ∧ fd0.testBit 0 = true := by
     isSub_land' (isSub_land' (isSub_land' h1.1 h2.1) h8.1) h64.1
   have h0 : (Nat.land (Nat.land (Nat.land (look fdTab 1024 1) (look fdTab 1024 2))
       (look fdTab 1024 8)) (look fdTab 1024 64)).testBit 0 = true := by
-    rw [testBit_land, testBit_land, testBit_land, h1.2, h2.2, h8.2, h64.2]
+    rw [tb_land, tb_land, tb_land, h1.2, h2.2, h8.2, h64.2]
     rfl
   unfold fd0
   exact ⟨hsub, h0⟩
@@ -439,13 +383,6 @@ theorem offender_unitri (h : run5 = true) {E : Subgroup ↥(StatedSL 5 (ZMod 2))
   rw [hBm]
   exact B.2 g hg
 
-private theorem zmod2_add_self (x : ZMod 2) : x + x = 0 := by fin_cases x <;> rfl
-
-private theorem zmod2_eq_zero_of_ne_one (x : ZMod 2) (h : x ≠ 1) : x = 0 := by
-  fin_cases x
-  · rfl
-  · exact absurd rfl h
-
 theorem mem_unitri5_of_rows {g : ↥(StatedSL 5 (ZMod 2))}
     (hg : ∀ i j : Fin 5, i ≠ 0 → mat g i j = if i = j then 1 else 0) : g ∈ unitri5 := by
   intro i j hji
@@ -466,7 +403,7 @@ theorem mul_self_of_rows {g : ↥(StatedSL 5 (ZMod 2))}
   by_cases hi : i = 0
   · subst hi
     rw [Fin.sum_univ_five, r1, r2, r3, r4]
-    fin_cases j <;> simp [zmod2_add_self, h00]
+    fin_cases j <;> simp [two_add_self, h00]
   · simp only [hg i _ hi, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
       ite_true]
 
@@ -537,18 +474,13 @@ theorem le_T0 {g : ↥(StatedSL 5 (ZMod 2))} (hg : g ∈ unitri5) (hsq : g * g =
     have hc : (codeOf g).testBit p = false := by
       have h2 := congrArg (fun x => Nat.testBit x p) hland
       simp only [Nat.zero_testBit] at h2
-      rw [testBit_land, hbit, Bool.and_true] at h2
+      rw [tb_land, hbit, Bool.and_true] at h2
       exact h2
     have h3 := testBit_codeOfMat (mat g) hp
     rw [hpi, hpj] at h3
     have h4 : (codeOf g).testBit p = decide (mat g i j = 1) := h3
     rw [hc] at h4
-    exact zmod2_eq_zero_of_ne_one _ fun h => by simp [h] at h4
-
-private theorem congr_congr (M N B : Matrix (Fin 5) (Fin 5) (ZMod 2)) :
-    M * (N * B * Nᵀ) * Mᵀ = M * N * B * (M * N)ᵀ := by
-  rw [Matrix.transpose_mul]
-  simp only [Matrix.mul_assoc]
+    exact ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ fun h => by simp [h] at h4
 
 private theorem card_fix_le_map_conj (E : Subgroup ↥(StatedSL 5 (ZMod 2)))
     (h : ↥(StatedSL 5 (ZMod 2))) :
@@ -565,7 +497,7 @@ private theorem card_fix_le_map_conj (E : Subgroup ↥(StatedSL 5 (ZMod 2)))
           dmat h * (B.1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) * (dmat h)ᵀ := by
     rintro B _ ⟨y, hy, rfl⟩
     have hgh : (MulAut.conj h).toMonoidHom y * h = h * y := by simp
-    rw [congr_congr, ← B5.Ln.dmat_mul, hgh, B5.Ln.dmat_mul, ← congr_congr, B.2 y hy]
+    rw [t8_congr_congr, ← B5.Ln.dmat_mul, hgh, B5.Ln.dmat_mul, ← t8_congr_congr, B.2 y hy]
   refine Nat.card_le_card_of_injective
     (fun B => ⟨⟨dmat h * (B.1 : Matrix (Fin 5) (Fin 5) (ZMod 2)) * (dmat h)ᵀ,
       congr_mem_altMat _ B.1.2⟩, hfix B⟩) ?_
@@ -574,7 +506,7 @@ private theorem card_fix_le_map_conj (E : Subgroup ↥(StatedSL 5 (ZMod 2)))
       dmat h * C.1 * (dmat h)ᵀ :=
     congrArg (fun D => ((D.1 : ↥(altMat 5)) : Matrix (Fin 5) (Fin 5) (ZMod 2))) hBC
   have h2 := congrArg (fun D => dmat h⁻¹ * D * (dmat h⁻¹)ᵀ) h1
-  simp only [congr_congr, hinv, Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one] at h2
+  simp only [t8_congr_congr, hinv, Matrix.one_mul, Matrix.transpose_one, Matrix.mul_one] at h2
   exact Subtype.ext (Subtype.ext h2)
 
 theorem IsOff.conj {E : Subgroup ↥(StatedSL 5 (ZMod 2))} (hE : IsOff E)
@@ -683,7 +615,7 @@ theorem normalizer_T0_le : Subgroup.normalizer (T0 : Set ↥(StatedSL 5 (ZMod 2)
       hcol 3 (by decide), hcol 4 (by decide)] at h3
     simp only [mul_zero, add_zero, Matrix.one_apply_eq] at h3
     by_contra hne
-    rw [zmod2_eq_zero_of_ne_one _ hne, mul_zero] at h3
+    rw [ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ hne, mul_zero] at h3
     exact zero_ne_one h3
   · rw [ite_eq_right hi]
     exact hcol i hi

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.SemilinearPm
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,7 +19,7 @@ theorem units_map_eq_inv_of_card_four
   apply eq_inv_of_mul_eq_one_left
   have h3 : (c : K) ^ 3 = 1 := by
     simpa using congrArg Units.val
-      (CFSG.HardMathSupport.Curtis.UnitaryLevi.units_pow_three_eq_one_of_card_four hK c)
+      (units_pow_three_of_card_four hK c)
   calc
     (c : K) ^ 2 * (c : K) = (c : K) ^ 3 := by ring
     _ = 1 := h3

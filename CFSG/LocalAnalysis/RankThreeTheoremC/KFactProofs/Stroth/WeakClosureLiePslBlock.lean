@@ -147,7 +147,7 @@ private theorem wcPBPerm_det {e : ℕ} (bL : Module.Basis (Fin e) F L) {r : ℕ}
     rw [LinearMap.toMatrix_apply]
     show (wcPBBasis F bL r).repr (wcPBPerm F σ (wcPBBasis F bL r (j, l))) (i, k) = _
     rw [wcPBPerm_basis, Module.Basis.repr_self, Finsupp.single_apply]
-    simp
+    simp [eq_comm]
   have hsign : Equiv.Perm.sign (Equiv.prodCongr σ (Equiv.refl (Fin e))) =
       Equiv.Perm.sign σ ^ e := by
     have h : Equiv.prodCongr σ (Equiv.refl (Fin e)) = Equiv.prodCongrLeft (fun _ : Fin e => σ) := by

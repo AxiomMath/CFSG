@@ -15,8 +15,6 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.SmallReeModelSchreier
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -40,12 +38,7 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
@@ -54,6 +47,12 @@ public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -103,14 +102,6 @@ private theorem pdPerm_unitary {n q : ℕ} (L : Type) [Field L] (hq : q ≠ 0)
 private theorem pdPerm_mem_GU {n q : ℕ} (L : Type) [Field L] (hq : q ≠ 0)
     (σ : Equiv.Perm (Fin n)) : pdPerm n L σ ∈ StatedGU n q L :=
   Subgroup.subset_closure (pdPerm_unitary L hq σ)
-
-private theorem pdSign_eq_one {n p : ℕ} (hp : Odd p) {σ : Equiv.Perm (Fin n)}
-    (h : σ ^ p = 1) : Equiv.Perm.sign σ = 1 := by
-  have h1 : Equiv.Perm.sign σ ^ p = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h' | h'
-  · exact h'
-  · rw [h', hp.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 private theorem pdPerm_mem_SU {n q p : ℕ} (L : Type) [Field L] (hq : q ≠ 0) (hp : Odd p)
     {σ : Equiv.Perm (Fin n)} (hσ : σ ^ p = 1) : pdPerm n L σ ∈ StatedSU n q L :=
@@ -482,7 +473,7 @@ private theorem pdNonscalar_of_frame {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {L
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_dvd_of_pow_eq_one hSσ
   have hnorm : pdPerm n L σ ∈ Subgroup.normalizer (T.range : Set (GL (Fin n) L)) := by
-    apply mem_normalizer_of_conj_mem
+    apply ksm_mem_normalizer_of_map_le
     rintro _ ⟨c', rfl⟩
     rw [hS]
     exact ⟨_, rfl⟩

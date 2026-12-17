@@ -23,7 +23,7 @@ theorem ggStdPos_exists_simpleRootChar {K : Type*} [Group K] {D : UniversalRootD
     (hBs : GGKGPosStdPos D ψ Bs) (i : Fin D.rank) :
     ∃ χ : ↥Bs →* F, ∀ (b : ↥Bs) (c : F),
       (b : G) * ψ (x (Pi.single i 1) c) * (b : G)⁻¹ = ψ (x (Pi.single i 1) (χ b * c)) := by
-  have hα := single_mem_roots (D := D) i
+  have hα := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i
   have hpos := hE.param _ hα
   obtain ⟨φ, hφinj, hφu, -⟩ := hE.rankOne i
   have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker
@@ -32,7 +32,7 @@ theorem ggStdPos_exists_simpleRootChar {K : Type*} [Group K] {D : UniversalRootD
     have h1 := hΦ (show (ψ.comp φ) (sl2Upper a) = (ψ.comp φ) (sl2Upper a') by
       rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hφu, hφu]
       exact h)
-    simpa [PsiDiag.coe_sl2Upper] using congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
+    simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] using congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
       (M : Matrix (Fin 2) (Fin 2) F) 0 1) h1
   have hex : ∀ b : ↥Bs, ∃ a : F, ∀ c : F,
       (b : G) * ψ (x (Pi.single i 1) c) * (b : G)⁻¹ = ψ (x (Pi.single i 1) (a * c)) := by
@@ -68,16 +68,16 @@ theorem ggStdPos_mem_centralizer_of_fix_posSimple {K : Type*} [Group K]
     b ∈ Subgroup.centralizer (ψ.range : Set G) := by
   have hb' : b⁻¹ ∈ Subgroup.centralizer (ψ.range : Set G) := by
     refine PsiDiag.mem_centralizer_of_fix_simple hct hdiv ψ (fun i z hz => ?_) fun i z hz => ?_
-    · obtain ⟨c, rfl⟩ := ((hE.param _ (single_mem_roots i)).1 z).mp hz
+    · obtain ⟨c, rfl⟩ := ((hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       rw [inv_inv]
       exact h1 i c
-    · have hneg := hE.param _ (neg_single_mem_roots (D := D) i)
+    · have hneg := hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i)
       obtain ⟨c, rfl⟩ := (hneg.1 z).mp hz
       obtain ⟨φ, hφinj, hφu, hφl⟩ := hE.rankOne i
       have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker
-      obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (neg_single_mem_roots i)
+      obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
       have hN : hm ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) :=
-        Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hhm _) (neg_single_mem_roots i)
+        Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hhm _) (SeitzReduction.F4Pilot.neg_single_mem_roots i)
       have hmem : ∀ c, ∃ c', x (-Pi.single i 1) c' = hm * x (-Pi.single i 1) c * hm⁻¹ :=
         fun c => (hneg.1 _).mp ((Subgroup.mem_normalizer_iff.mp hN _).mp ((hneg.1 _).mpr ⟨c, rfl⟩))
       choose φ' hφ' using hmem

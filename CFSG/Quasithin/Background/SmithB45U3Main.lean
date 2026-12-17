@@ -28,15 +28,6 @@ open Setup.X5
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem b4Hyp_data {G L : Subgroup (MulAut V)} (hHyp : B4Hyp G L) :
-    Nontrivial V ∧ Group.IsPerfect ↥L ∧
-      (∀ U : Subgroup V, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤) ∧
-      L ≤ G ∧ G ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
-  refine ⟨?_, hHyp.2.2.1.1, Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2,
-    (FFC.b4hyp_data hHyp).1, B42L2.le_normalizer_of_b4Hyp hHyp⟩
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
-  exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
-
 theorem exists_small_involution
     (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (hHyp : B4Hyp G L) {f : ℕ}
     (hf : 2 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2)
@@ -45,7 +36,7 @@ theorem exists_small_involution
     (hAV : Nat.card V ≤ Nat.card A ^ 2 * Nat.card (fixV A)) :
     ∃ t ∈ L, t * t = 1 ∧ t ≠ 1 ∧ (fixV (Subgroup.zpowers t)).index ≤ 2 ^ (3 * f) := by
   classical
-  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := b4Hyp_data hHyp
+  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := B45Disp.b4Hyp_data hHyp
   have := hperf
   have hW : ∀ w : V, w * w = 1 := fun v => by rw [← pow_two]; exact hV v
   have h : UnitaryFieldData 2 f K := ⟨Nat.prime_two, by omega, by rw [hK, ← pow_mul, mul_comm]⟩
@@ -172,7 +163,7 @@ theorem asB45U3Even_of_natural
     (hnat : U3NaturalOfSmallDisplacement) : AsB45U3Even := by
   intro V _ _ hV G L hHyp hT _ h2
   obtain ⟨f, hf, -, K, _, _, hK, ⟨e⟩⟩ := hT
-  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := b4Hyp_data hHyp
+  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := B45Disp.b4Hyp_data hHyp
   obtain ⟨A, hA, -, hAr⟩ := kq_le_iff.mp h2
   have hAV := (rAV_le_two_iff hV hA).mp hAr
   have hsmall := exists_small_involution hV hHyp hf hK e hA hAV

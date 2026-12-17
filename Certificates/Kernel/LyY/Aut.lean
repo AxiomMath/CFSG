@@ -5,6 +5,7 @@ public import Certificates.Kernel.LyY.Pair
 public import CFSG.Certificates.Kernel.J2Enum.Products
 public import CFSG.Certificates.Kernel.LyY.PairSound
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -46,18 +47,18 @@ theorem letters_rep_two (k : ℕ) :
 
 theorem pair_facts : orderOf aY = 2 ∧ orderOf bY = 12 ∧ RelPair aY bY := by
   have h := k_pair
-  simp only [bAnd_iff] at h
+  simp -implicitDefEqProofs only [bAnd_iff] at h
   obtain ⟨h11, h12, h6, h4, hR, hW⟩ := h
   have hn := k_negP
-  simp only [bAnd_iff] at hn
+  simp -implicitDefEqProofs only [bAnd_iff] at hn
   have hl11 : ∀ l ∈ ([1, 1] : List ℤ), l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2 := by decide
   have hl1 : ∀ l ∈ ([1] : List ℤ), l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2 := by decide
   have ha2 : aY ^ 2 = 1 := by
     have := (pFix_iff hl11).1 h11
-    simpa [wordG, pairG, sq] using this
+    simpa -implicitDefEqProofs [wordG, pairG, sq] using this
   have ha1 : aY ≠ 1 := by
     intro e
-    have h1 : pFix [1] = true := (pFix_iff hl1).2 (by simp [wordG, pairG, e])
+    have h1 : pFix [1] = true := (pFix_iff hl1).2 (by simp -implicitDefEqProofs [wordG, pairG, e])
     rw [h1] at hn
     exact absurd hn.2 (by decide)
   have hb12 : bY ^ 12 = 1 := by
@@ -110,7 +111,7 @@ theorem sumF_range (f : ℕ → ℕ) : ∀ m, sumF m f = ∑ i ∈ Finset.range 
   | 0 => rfl
   | m + 1 => by
     change strictN (sumF m f) (fun s' => Nat.add s' (f m)) = _
-    rw [strictN_eq', Finset.sum_range_succ, ← sumF_range f m]
+    rw [CFSG.KS.PF.strictN_eqP, Finset.sum_range_succ, ← sumF_range f m]
     rfl
 
 theorem fixCnt_eq {X : ℕ} {σ : Perm (Fin 1080)} (h : Raw.Orb.PRep 1080 11 X σ) :
@@ -132,9 +133,6 @@ theorem nFix_conj (γ σ : Perm (Fin 1080)) : nFix (γ * σ * γ⁻¹) = nFix σ
 theorem nFix_one : nFix 1 = 1080 := by
   simp [nFix]
 
-theorem strictB_eqY (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem xo_mem : ∃ ξ ∈ GY, Raw.Orb.PRep 1080 11 xoP ξ := by
   have h := k_fix
   simp only [bAnd_iff] at h
@@ -145,7 +143,7 @@ theorem xo_mem : ∃ ξ ∈ GY, Raw.Orb.PRep 1080 11 xoP ξ := by
         XO / rcnt (YC.LR 0) % rcnt (YC.LR 1))) (YC.TR (roff 1080 (1080 * 11) (YC.LR 2) +
           XO / rcnt (YC.LR 0) / rcnt (YC.LR 1)))) := by
     unfold xoP codeProd
-    simp only [strictN_eq']
+    simp only [CFSG.KS.PF.strictN_eqP]
     rfl
   have G := (GrpPf.group3 binds YC.head YC.hl (by norm_num) YC.hs).2.1
   obtain ⟨-, γ0, h0, p0⟩ := G 0 (by norm_num) (XO % rcnt (YC.LR 0)) (by
@@ -164,7 +162,7 @@ theorem fix_bools : allN 1080 (fun p => Nat.beq (pg 11 (mask 11) xoP (pg 11 (mas
   have h := k_fix
   simp only [bAnd_iff] at h
   have h2 := h.2
-  rw [strictB_eqY] at h2
+  rw [CFSG.KS.PF.strictB_eqP] at h2
   simp only [bAnd_iff] at h2
   exact h2
 
@@ -198,12 +196,6 @@ theorem conj_mem_order {γ x : Perm (Fin 1080)} (hγ : γ ∈ GY) (hx : x ∈ GY
     γ * x * γ⁻¹ ∈ GY ∧ orderOf (γ * x * γ⁻¹) = 2 :=
   ⟨mul_mem (mul_mem hγ hx) (inv_mem hγ), (MulEquiv.orderOf_eq (MulAut.conj γ) x).trans ho⟩
 
-theorem isConj_hom {G H : Type*} [Group G] [Group H] (f : G →* H) {x z : G} (h : IsConj x z) :
-    IsConj (f x) (f z) := by
-  rw [isConj_iff] at h ⊢
-  obtain ⟨c, rfl⟩ := h
-  exact ⟨f c, by simp only [map_mul, map_inv]⟩
-
 theorem isConj_sub {x z : GY} : IsConj x z ↔ ∃ γ ∈ GY, (z : Perm (Fin 1080)) = γ * x * γ⁻¹ := by
   rw [isConj_iff]
   constructor
@@ -233,7 +225,7 @@ theorem card_mulAut_Y0_le : Nat.card (MulAut ↥Y0) ≤ 699840 := by
   obtain ⟨La, hLand, hLalen, hLa⟩ :=
     clsOK_sound chainYC (prep_S (j := 0) (by norm_num)) k_ca
   have hco := k_co
-  rw [strictB_eqY] at hco
+  rw [CFSG.KS.PF.strictB_eqP] at hco
   obtain ⟨Lo, hLond, hLolen, hLo⟩ := clsOK_sound chainYC hξ hco
   have hLaI : ∀ z ∈ La, z ∈ GY ∧ orderOf z = 2 ∧ nFix z = 40 := fun z hz => by
     obtain ⟨γ, hγ, rfl⟩ := hLa z hz
@@ -278,9 +270,9 @@ theorem card_mulAut_Y0_le : Nat.card (MulAut ↥Y0) ≤ 699840 := by
       (relPair_mulEquiv_iff α).2 h4⟩
     refine h2.trans (Nat.card_congr (α.toEquiv.subtypeEquiv fun z => ?_)).le
     constructor
-    · exact isConj_hom α.toMonoidHom
+    · exact CFSG.isConj_hom α.toMonoidHom
     · intro h
-      have := isConj_hom α.symm.toMonoidHom h
+      have := CFSG.isConj_hom α.symm.toMonoidHom h
       simpa using this
   have hsubA : ∀ x y : GY, P x y → (x : Perm (Fin 1080)) ∈ La := by
     rintro x y ⟨⟨h1, h2⟩, -, -⟩

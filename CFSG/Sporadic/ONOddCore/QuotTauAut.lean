@@ -5,6 +5,7 @@ import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.Sporadic.ONOddCore.GraphEnum
 public import CFSG.Monster.B.Co2.PermArr
 import CFSG.Quasithin.Recognition.CertChain
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem records_length :
 
 theorem recK_mem
     {k : ℕ} (hk : k < 12) : recK k ∈ localCert.records :=
-  getD_mem (by rw [records_length]; exact hk) _
+  AGLEmbedding.MaxD2.getD_mem_of_lt (by rw [records_length]; exact hk) _
 
 theorem recK_triple
     {k : ℕ} (hk : k < 12) :
@@ -129,7 +130,7 @@ theorem card_pair_closure
     {r : QuotRecord} (hr : r ∈ localCert.records) :
     Nat.card (Subgroup.closure (pairPerm r '' {j | j < 2})) = 40320 := by
   rw [← card_closure_pairGens hr, ← (record_facts hr).2.2.1]
-  exact CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (O := pairGens r)
+  exact EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (O := pairGens r)
     (base := pairChainBaseL) (by norm_num) (by decide) Nat.one_pos
     (by rw [pairGens_size, pairStrongs_size]; norm_num) (pairStrongs_get r) (record_facts hr).2.1
 
@@ -242,7 +243,7 @@ theorem quotHom_xGen
         Option.getD_some, List.getD_eq_getElem _ _ (by simpa [xGens] using hl)]
       simp only [xGens, List.getElem_map, List.getElem_range]
       rw [← getElem!_pos _ _ (by rw [psl120_size]; exact hl)]
-      exact prep_smallGen small_chain_certs.2.2.2.2.1 _ (by rw [psl120_size]; exact hl)) _ hsig
+      exact prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.1 _ (by rw [psl120_size]; exact hl)) _ hsig
   exact eq_of_peq hrep1 hrep2 ((record_facts hr).2.2.2 m hm)
 
 theorem onX_eq_closure :

@@ -18,9 +18,9 @@ variable {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {p : ℕ} {H₀ H�
 theorem Z_le_pCoreOf_mcOf (S : Setting146 G T M) :
     quasithinOmegaOneCenter T ≤ pCoreOf 2 (mcOf T) := by
   have hZT : quasithinOmegaOneCenter T ≤ T :=
-    (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+    (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hZG : quasithinOmegaOneCenter T ≤ mcOf T :=
-    hZT.trans (le_centralizer_quasithinOmegaOneCenter T)
+    hZT.trans (H13.A5.T_le_centralizer_omegaOneCenter T)
   have hZ2 : IsPGroup 2 (quasithinOmegaOneCenter T) := S.hyp.sylow.1.to_le hZT
   exact le_pCoreOf_of_le_normalizer 2 hZG (le_of_eq S.normalizer_Z.symm) hZ2
 

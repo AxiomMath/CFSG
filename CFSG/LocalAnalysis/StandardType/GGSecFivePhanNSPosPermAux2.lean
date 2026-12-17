@@ -16,7 +16,7 @@ theorem ggNSPosPA_monomial_of_conj_torus
         (x : Matrix (Fin n) (Fin n) K) * Matrix.diagonal (fun i => ((ζ : K) ^ (v i))) *
           ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = Matrix.diagonal d) :
     ∃ d : Fin n → Kˣ, ∃ σ : Equiv.Perm (Fin n),
-      x = TauCeti.diagGL d * TauCeti.permutationGL σ := by
+      x = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL σ := by
   classical
   have hp2le : 2 ≤ p := hp.two_le
   refine TauCeti.exists_eq_diagGL_mul_permutationGL_of_forall_ne ?_
@@ -31,16 +31,16 @@ theorem ggNSPosPA_monomial_of_conj_torus
     omega
   obtain ⟨d, hd⟩ := h v (by rw [hsum])
   let t : Fin n → Kˣ := fun k => ζ ^ (v k)
-  have hmid : ((TauCeti.diagGL t : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
+  have hmid : ((Matrix.GeneralLinearGroup.diagonal t : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       Matrix.diagonal (fun i => (ζ : K) ^ (v i)) := by
     ext a b
-    rw [TauCeti.diagGL_apply, Matrix.diagonal_apply]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, Matrix.diagonal_apply]
     by_cases hab : a = b
     · subst hab; simp [t, Units.val_pow_eq_pow_val]
     · simp [hab]
-  have hmem : x * TauCeti.diagGL t * x⁻¹ ∈ TauCeti.diagonalTorus K n := by
+  have hmem : x * Matrix.GeneralLinearGroup.diagonal t * x⁻¹ ∈ TauCeti.diagonalTorus K n := by
     rw [TauCeti.mem_diagonalTorus_iff]
-    rw [show (((x * TauCeti.diagGL t * x⁻¹ : GL (Fin n) K)) : Matrix (Fin n) (Fin n) K) =
+    rw [show (((x * Matrix.GeneralLinearGroup.diagonal t * x⁻¹ : GL (Fin n) K)) : Matrix (Fin n) (Fin n) K) =
         (x : Matrix (Fin n) (Fin n) K) * Matrix.diagonal (fun i => (ζ : K) ^ (v i)) *
           ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) by
       rw [Units.val_mul, Units.val_mul, hmid]]

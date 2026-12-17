@@ -26,6 +26,9 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -34,28 +37,7 @@ namespace CFSG.KC.G2Three.Sec1T3
 open CFSG.KD.G2Three.Sec1T3 CFSG.KC.Loop
 open scoped commutatorElement
 
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem not'_eq (b : Bool) : not b = !b := by cases b <;> rfl
-
 theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem recAnd_iff (f : ℕ → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun i ih => bAnd(f i, ih)) n = true ↔
-      ∀ i < n, f i = true
-  | 0 => by
-    change true = true ↔ _
-    simp
-  | n + 1 => by
-    change bAnd(f n, Nat.rec (motive := fun _ => Bool) true (fun i ih => bAnd(f i, ih)) n) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, recAnd_iff f n]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
-      · exact h2 i h
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
 theorem recOr_of (f : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) false (fun t ih => bIf(f t, true, ih)) n = true →
@@ -73,10 +55,10 @@ theorem recOr_of (f : ℕ → Bool) : ∀ n,
 
 theorem allBelow_spec {m hi : ℕ} {f : ℕ → Bool} (h : allBelow m hi f = true) (hm : m ≤ 64 * hi)
     (i : ℕ) (him : i < m) : f i = true := by
-  have h1 := (recAnd_iff (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := (allRec_iff (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h 6) l), ih2)) 64) hi).1
     h (i / 64) (by omega)
-  have h2 := (recAnd_iff (fun l => (fun i => bIf(Nat.blt i m, f i, true))
+  have h2 := (allRec_iff (fun l => (fun i => bIf(Nat.blt i m, f i, true))
     (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64).1 h1 (i % 64) (Nat.mod_lt _ (by decide))
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
     change (i / 64) <<< 6 + i % 64 = i
@@ -155,25 +137,6 @@ theorem recMask_bit (c : ℕ → Bool) (g : ℕ → ℕ) (k : ℕ) : ∀ n,
         rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
         · exact Or.inl ⟨i, hi, h1, h2⟩
         · exact Or.inr h2
-
-theorem recLor_bit (g : ℕ → ℕ) (k : ℕ) : ∀ n,
-    (Nat.rec (motive := fun _ => Nat) 0 (fun t acc => Nat.lor acc (g t)) n).testBit k = true ↔
-      ∃ t < n, (g t).testBit k = true
-  | 0 => by
-    change (0 : ℕ).testBit k = true ↔ _
-    simp
-  | n + 1 => by
-    change (Nat.rec (motive := fun _ => Nat) 0 (fun t acc => Nat.lor acc (g t)) n |||
-      g n).testBit k = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, recLor_bit g k n]
-    constructor
-    · rintro (⟨t, ht, h⟩ | h)
-      · exact ⟨t, Nat.lt_succ_of_lt ht, h⟩
-      · exact ⟨n, Nat.lt_succ_self n, h⟩
-    · rintro ⟨t, ht, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | rfl
-      · exact Or.inl ⟨t, ht, h⟩
-      · exact Or.inr h
 
 theorem testBit_two_pow_sub_two (N k : ℕ) : (2 ^ N - 2).testBit k = true ↔ 0 < k ∧ k < N := by
   have hdiv : (2 ^ N - 2) / 2 = 2 ^ (N - 1) - 1 := by
@@ -573,9 +536,6 @@ noncomputable abbrev pairX (lo t : ℕ) : ℕ := Nat.shiftRight (pairAt lo t) 9
 
 noncomputable abbrev latM (L k : ℕ) : ℕ := fld(L, Nat.mul 128 k, M128)
 
-theorem getD_eq_getElem' {l : List ℕ} {j : ℕ} (h : j < l.length) : l.getD j 0 = l[j] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 abbrev latG (LG h : ℕ) : ℕ := fld(LG, Nat.mul 64 h, Nat.sub (Nat.shiftLeft 1 64) 1)
 
 abbrev genL (gs t : ℕ) : ℕ := fld(gs, Nat.add 3 (Nat.mul 7 t), 127)
@@ -596,7 +556,7 @@ theorem pairsOK_spec {P C Q L OR h H lo : ℕ} (hp : pairsOK P C Q L OR h H lo =
       (desD lo ≤ t → Nat.land H (latM L (pairK lo t)) = H ∧
         ordAt OR (pairK lo t) = 2 * ordAt OR h) := by
   intro t ht
-  have hf := (recAnd_iff (fun t => bIf(Nat.blt t (desD lo),
+  have hf := (allRec_iff (fun t => bIf(Nat.blt t (desD lo),
     bAnd(not (hasB H (pairX lo t)), bAnd(hasB H (atR Q (pairX lo t)), bAnd(
       Nat.beq (latM L (pairK lo t)) (Nat.lor H (imgR (rowT C (pairX lo t)) H)),
       Nat.beq (latM L (pairK lo t)) (Nat.lor H (imgR (rowT P (pairX lo t)) H))))),
@@ -605,7 +565,7 @@ theorem pairsOK_spec {P C Q L OR h H lo : ℕ} (hp : pairsOK P C Q L OR h H lo =
   refine ⟨fun hlt => ?_, fun hle => ?_⟩
   · have hb : Nat.blt t (desD lo) = true := by rw [Nat.blt_eq]; exact hlt
     rw [hb] at hf
-    simp only [bAnd_eq, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq] at hf
+    simp only [C690.gcBA, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq] at hf
     exact hf
   · have hb : Nat.blt t (desD lo) = false := by
       cases hb : Nat.blt t (desD lo)
@@ -613,12 +573,12 @@ theorem pairsOK_spec {P C Q L OR h H lo : ℕ} (hp : pairsOK P C Q L OR h H lo =
       · rw [Nat.blt_eq] at hb
         omega
     rw [hb] at hf
-    simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hf
+    simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hf
     exact hf
 
 theorem gensIn_spec {H gs : ℕ} (h : gensIn H gs = true) :
     ∀ t < Nat.land gs 7, hasB H (genL gs t) = true :=
-  (recAnd_iff (fun t => hasB H (genL gs t)) _).1 h
+  (allRec_iff (fun t => hasB H (genL gs t)) _).1 h
 
 theorem witB_spec {rx cv H gs : ℕ} (h : witB rx cv H gs = true) :
     ∃ t < Nat.land gs 7, hasB H (conjR rx cv (genL gs t)) = false := by
@@ -629,11 +589,11 @@ theorem witB_spec {rx cv H gs : ℕ} (h : witB rx cv H gs = true) :
 theorem unionU_bit (L lo x : ℕ) :
     hasB (unionU L lo) x = true ↔ ∃ t < Nat.land lo 255, hasB (latM L (pairK lo t)) x = true := by
   simp only [hasB_eq]
-  exact recLor_bit (fun t => latM L (pairK lo t)) x _
+  exact orRec_bit (fun t => latM L (pairK lo t)) x _
 
 theorem idxU_bit (lo k : ℕ) :
     (idxU lo).testBit k = true ↔ ∃ t < desD lo, pairK lo t = k := by
-  refine (recLor_bit (fun t => Nat.shiftLeft 1 (pairK lo t)) k _).trans
+  refine (orRec_bit (fun t => Nat.shiftLeft 1 (pairK lo t)) k _).trans
     (exists_congr fun t => and_congr_right fun _ => ?_)
   change (1 <<< pairK lo t).testBit k = true ↔ _
   rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
@@ -653,7 +613,7 @@ theorem rowsOK_cons (P C V Q G' L LG OR lo : ℕ) (LO : List ℕ) (h : ℕ) :
       (rowOK P C V Q G' L LG OR h lo && rowsOK P C V Q G' L LG OR LO (h + 1)) := by
   change bAnd(rowOK P C V Q G' L LG OR h lo,
     strictB (Nat.succ h) (fun h => rowsOK P C V Q G' L LG OR LO h)) = _
-  rw [bAnd_eq, strictB_eq]
+  rw [C690.gcBA, strictB_eq]
 
 theorem rowsOK_append (P C V Q G' L LG OR : ℕ) : ∀ (A B : List ℕ) (h : ℕ),
     rowsOK P C V Q G' L LG OR (A ++ B) h =
@@ -678,7 +638,7 @@ theorem idxAll_append : ∀ A B : List ℕ, idxAll (A ++ B) = Nat.lor (idxAll A)
     rw [Nat.or_assoc]
 
 theorem rowsLtK_cons (N lo : ℕ) (LO : List ℕ) :
-    rowsLtK N (lo :: LO) = (rowLtK N lo && rowsLtK N LO) := bAnd_eq _ _
+    rowsLtK N (lo :: LO) = (rowLtK N lo && rowsLtK N LO) := C690.gcBA _ _
 
 theorem rowsLtK_append (N : ℕ) : ∀ A B : List ℕ,
     rowsLtK N (A ++ B) = (rowsLtK N A && rowsLtK N B)
@@ -697,7 +657,7 @@ theorem rowsLtK_spec {N : ℕ} : ∀ {LO : List ℕ}, rowsLtK N LO = true → �
     · have h1 := h.1
       change bAnd(Nat.ble (desD lo) (Nat.land lo 255), Nat.rec (motive := fun _ => Bool) true
         (fun t ih => bAnd(Nat.blt (pairK lo t) N, ih)) (Nat.land lo 255)) = true at h1
-      rw [bAnd_eq, Bool.and_eq_true, recAnd_iff] at h1
+      rw [C690.gcBA, Bool.and_eq_true, allRec_iff] at h1
       exact ⟨Nat.le_of_ble_eq_true h1.1, fun t ht => by
         have := h1.2 t ht
         rwa [Nat.blt_eq] at this⟩
@@ -718,7 +678,7 @@ theorem rowsOK_spec {P C V Q G' L LG OR : ℕ} : ∀ (LO : List ℕ) (h : ℕ),
   | lo :: LO, h, hr, j, hj => by
     change bAnd(rowOK P C V Q G' L LG OR h lo,
       strictB (Nat.succ h) (fun h => rowsOK P C V Q G' L LG OR LO h)) = true at hr
-    rw [bAnd_eq, Bool.and_eq_true, strictB_eq] at hr
+    rw [C690.gcBA, Bool.and_eq_true, strictB_eq] at hr
     rcases j with _ | j
     · simpa using hr.1
     · have := rowsOK_spec LO (h + 1) hr.2 j (by simpa using hj)
@@ -729,7 +689,7 @@ theorem rowOK_spec {P C V Q G' L LG OR h lo : ℕ} (hr : rowOK P C V Q G' L LG O
     Nat.land (latM L h) G' = latM L h ∧ gensIn (latM L h) (latG LG h) = true ∧
       pairsOK P C Q L OR h (latM L h) lo = true ∧
       coverOK P C V Q G' (latM L h) (unionU L lo) (latG LG h) = true := by
-  simpa only [rowOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] using hr
+  simpa only [rowOK, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] using hr
 
 omit [Group G] in
 theorem subset_of_land {H K : ℕ} (h : Nat.land H K = H) : mset elt H ⊆ mset elt K := by
@@ -753,7 +713,7 @@ theorem lat_sound {P C V Q GM L LG OR N : ℕ} {LO : List ℕ} {G₀ : Subgroup 
   have hrow : ∀ h < N, rowOK P C V Q GM L LG OR h (LO.getD h 0) = true := fun h hh => by
     simpa using rowsOK_spec LO 0 hr h (hn ▸ hh)
   have hmemLO : ∀ h < N, LO.getD h 0 ∈ LO := fun h hh => by
-    rw [getD_eq_getElem' (hn ▸ hh)]
+    rw [getD0_of_lt (hn ▸ hh)]
     exact List.getElem_mem _
   have hrowLt : ∀ h < N, desD (LO.getD h 0) ≤ Nat.land (LO.getD h 0) 255 ∧
       ∀ t < Nat.land (LO.getD h 0) 255, pairK (LO.getD h 0) t < N :=
@@ -822,8 +782,8 @@ theorem lat_sound {P C V Q GM L LG OR N : ℕ} {LO : List ℕ} {G₀ : Subgroup 
     obtain ⟨t, ht, hkt⟩ := (idxU_bit lo k).1 hb
     obtain ⟨h, hh, rfl⟩ := List.getElem_of_mem hlo
     refine ⟨h, hn ▸ hh, _, t, ?_, ?_, rfl⟩
-    · rwa [getD_eq_getElem' hh]
-    · rwa [getD_eq_getElem' hh]
+    · rwa [getD0_of_lt hh]
+    · rwa [getD0_of_lt hh]
   have hgn : ∀ h < N, gn h ⊆ S h := by
     rintro h hh _ ⟨t, ht, rfl⟩
     obtain ⟨-, hg, -, -⟩ := rowOK_spec (hrow h hh)
@@ -861,5 +821,55 @@ theorem lat_sound {P C V Q GM L LG OR N : ℕ} {LO : List ℕ} {G₀ : Subgroup 
     exact ⟨K, hKG, hK ▸ repM_mset hinj _⟩
   · obtain ⟨k, hk, hK⟩ := hm.2 K hK
     exact ⟨k, hk, hK ▸ repM_mset hinj _⟩
+
+end CFSG.KC.G2Three.Sec1T3
+
+end
+
+namespace CFSG.KC.G2Three.Sec1T3
+open CFSG.KD.G2Three.Sec1T3
+
+public theorem f14fg_hasB_one (i : ℕ) : hasB 1 i = true ↔ i = 0 := by
+  rw [hasB_eq, Nat.testBit_one_eq_true_iff_self_eq_zero]
+
+end CFSG.KC.G2Three.Sec1T3
+
+namespace CFSG.KC.G2Three.Sec1T3
+open Subgroup
+open CFSG.KD.G2Three.Sec1T3
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] [Finite Γ] {elt : ℕ → Γ} {P : ℕ} {C : ℕ} {V : ℕ} {Q : ℕ}
+
+omit [Finite Γ] in
+public theorem f11_card (hR : RealT elt P C V Q) {M : ℕ} {K : Subgroup Γ}
+    (hM : mset elt M = (K : Set Γ)) : Nat.card K = pop M := by
+  rw [← pop_sound hR.inj (repM_mset hR.inj M), hM]
+  exact Nat.card_coe_set_eq (K : Set Γ)
+
+end CFSG.KC.G2Three.Sec1T3
+
+namespace CFSG.KC.G2Three.Sec1T3
+open CFSG.KD.G2Three.Sec1T3
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] {elt : ℕ → Γ}
+
+omit [Group Γ] in
+public theorem f14ab_mset_land (hinj : ∀ i < 128, ∀ j < 128, elt i = elt j → i = j) (a b : ℕ) :
+    mset elt (Nat.land a b) = mset elt a ∩ mset elt b := by
+  ext g
+  constructor
+  · rintro ⟨i, hi, hb, rfl⟩
+    rw [hasB_eq] at hb
+    change (a &&& b).testBit i = true at hb
+    rw [Nat.testBit_and, Bool.and_eq_true] at hb
+    exact ⟨⟨i, hi, by rw [hasB_eq]; exact hb.1, rfl⟩, ⟨i, hi, by rw [hasB_eq]; exact hb.2, rfl⟩⟩
+  · rintro ⟨⟨i, hi, h1, rfl⟩, ⟨j, hj, h2, he⟩⟩
+    have hji := hinj j hj i hi he
+    subst hji
+    refine ⟨j, hj, ?_, rfl⟩
+    rw [hasB_eq] at h1 h2 ⊢
+    change (a &&& b).testBit j = true
+    rw [Nat.testBit_and, h1, h2]
+    rfl
 
 end CFSG.KC.G2Three.Sec1T3

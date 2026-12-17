@@ -65,9 +65,9 @@ theorem mem_zpowers_of_mem_centralizer {x : SL(3, GaloisField 3 1)}
   have hl0 : X 0 0 ≠ 0 := fun h => by
     rw [h] at hdet
     simp at hdet
-  have hl2 := sq_eq_one_of_ne_zero hl0
+  have hl2 := Q3.Q3T8.Asc77.E4G3.fin3_sq_eq_one hl0
   have hm : X 2 2 = 1 := by rw [hl2, one_mul] at hdet; exact hdet
-  rcases eq_zero_or_one_or_neg_one (X 0 0) with h | h | h
+  rcases ModelFacts.TG3.eq_zero_or_one_or_neg_one_three (X 0 0) with h | h | h
   · exact absurd h hl0
   · left
     apply Subtype.ext

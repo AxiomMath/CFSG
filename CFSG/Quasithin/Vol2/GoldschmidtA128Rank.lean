@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtA128LinMain
 public import CFSG.RankThree.OddKernel.FrattiniLinear
 public import CFSG.Open.FusionDefs
 public import CFSG.RankThree.OddKernel.CriticalFixedSpaces
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,12 +25,6 @@ variable {p : ℕ} [hp : Fact p.Prime] {Y : Type*} [Group Y] [Finite Y]
   toFun g := coordLin e (action D (g : Y))
   map_one' := by rw [Subgroup.coe_one, map_one, coordLin_one]; rfl
   map_mul' a b := by rw [Subgroup.coe_mul, map_mul, coordLin_mul]; rfl
-
-theorem two_ne_zero_of_ne_two (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1 h')
 
 theorem rank_bound_of_setting (hp2 : p ≠ 2) (hP : IsPGroup p P) (hP1 : P ≠ ⊥)
     (hno : ∀ t : Y, t * t = 1 → t ≠ 1 → ∃ x ∈ P, t * x ≠ x * t)

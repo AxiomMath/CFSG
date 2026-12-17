@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Representations.NormBoundLinearFamilyOrientation
 public import CFSG.FeitThompson.Representations.FreeCentralSectionCoherentLayer
 public import CFSG.FeitThompson.Representations.QuotientFrobeniusNoncoherentChiefReduction
 public import CFSG.FeitThompson.Representations.DisjointSupportCoherentFamiliesOrthogonal
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 

@@ -54,7 +54,7 @@ theorem rowOf425_of_char3 {X : Type} [Group X] (idx : ValidLieTypeIndex) (h3 : l
     (hX : Nonempty (X ≃* (TauCeti.CFSGIndex.lie idx).Group)) : RowOf425 X := by
   obtain ⟨eX⟩ := hX
   refine rowOf425_of_noCC fun S _ _ hs hna ⟨e⟩ => noCC425_of_char3 hs hna ?_
-  exact ⟨idx, YS08.isChevIndexOfChar_of_lieIndexChar_eq h3, ⟨e.trans eX⟩⟩
+  exact ⟨idx, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' h3, ⟨e.trans eX⟩⟩
 
 
 theorem kT2_nine_SL3_nine : RowOf425 (projSL 3 (GaloisField 3 2)) := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistReduction
 public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem twistedE6_orbit_component {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf
   set k := AlgebraicClosure F
   have hF2 : Nat.card F = p ^ (f * 2) := by rw [hF, ← pow_mul]
   have : CharP F p := finite_field_prime_power_characteristic (Fact.out : p.Prime) (by omega) hF2
-  have hk := isAlgebraic_zmod_of_isAlgClosure p F k
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p F k
   obtain ⟨hxR', hmap⟩ := twisted_exists_lift TwistTag.E6 hp2 hf hF σ hσ x
   set x' := entryLift (graphFixedRootGroup TwistTag.E6 F σ.toRingHom) x with hx'
   have hxR : x' ∈ fixedPointsIn (adjointGroup TwistTag.E6.tag k)
@@ -119,7 +120,7 @@ theorem twistedE6_orbit_component {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf
         e6SignDiagramReps h6.permChar_eq h6.exists_rep h6.coe_kernelPosStabilizer hdiag hxR hx'2
     exact ⟨r, hr, l, hl, g₁, hg₁, hg₁x, hg₁F⟩
   exact exists_orbit_component_of_map (MulAut.conj x) (entryLift _) (entryLift_injective _) hp2
-    hk hf (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm symmetrizedCartan_perm_E6 h6.theta
+    hk hf (Or.inr (Or.inl rfl)) TwistTag.E6.cartan_perm StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.theta
     (fun l _ hγ => wordWeylMatrix_mul_diagramMap_conj_pinnedX TwistTag.E6 l hγ)
     (diagramMap_mem_normalizer TwistTag.E6) (map_conj_diagramMap TwistTag.E6 _ (Or.inl rfl)) n6
     e6_exists_pair hmap hred

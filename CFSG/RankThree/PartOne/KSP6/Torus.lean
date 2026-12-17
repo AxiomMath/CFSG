@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KSP6.Struct
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -61,7 +62,7 @@ theorem torusHom_comm_longRoot {τ : Fin 3 → Kˣ} (hτ : τ 0 = 1) {x : Stated
   have hD : (diagonal fun i => (τ i : K)) * Matrix.single (0 : Fin 3) (0 : Fin 3) a *
       (diagonal fun i => (τ i : K)) = Matrix.single 0 0 a := by
     ext i j
-    rw [mul_single_mul_apply]
+    rw [mul_single_mul_apply']
     fin_cases i <;> fin_cases j <;> simp [hτ]
   rw [hD, ← hxa] at h
   have h' : torusHom τ * x * (torusHom τ)⁻¹ = x := mat_inj h

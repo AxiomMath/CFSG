@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.Omega
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,14 +21,6 @@ variable {S : Type*} [Group S]
 
 @[expose] def IsStable (A : Subgroup (MulAut S)) (T : Subgroup S) : Prop :=
   ∀ a ∈ A, ∀ t ∈ T, a t ∈ T
-
-theorem apply_mem_center (a : MulAut S) {z : S} (hz : z ∈ center S) : a z ∈ center S := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h := Subgroup.mem_center_iff.1 hz (a.symm g)
-  calc g * a z = a (a.symm g * z) := by rw [map_mul, MulEquiv.apply_symm_apply]
-    _ = a (z * a.symm g) := by rw [h]
-    _ = a z * g := by rw [map_mul, MulEquiv.apply_symm_apply]
 
 theorem orderOf_eq_two_iff_sq_eq_one {x : S} : orderOf x = 2 ↔ x ^ 2 = 1 ∧ x ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -59,7 +52,7 @@ theorem mem_center_of_orderOf_eq_two {x : S} (hx : orderOf x = 2) : x ∈ center
   obtain ⟨z, hz, hz2⟩ := exists_mem_orderOf_eq_two hS (T := center S)
     (ne_of_gt hS.bot_lt_center)
   obtain ⟨a, -, rfl⟩ := htrans z x hz2 hx
-  exact apply_mem_center a hz
+  exact mulAut_mem_center a hz
 
 omit [Finite S] hS htrans in
 theorem mem_omega₁_iff_of_forall {x : S} (h : ∀ y : S, y ^ 2 = 1 → y ∈ center S) :

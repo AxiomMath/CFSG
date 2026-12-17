@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.MkDataSound
 public import CFSG.Certificates.Kernel.GilmanCensus.RootsSound
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -9,19 +10,11 @@ namespace Certificates.GilmanCensusK
 
 open Certificates.Census Std
 
-theorem forIn_yieldL {α β : Type} (g : β → α → β) (f : α → β → Id (ForInStep β))
-    (hf : ∀ a b, f a b = ForInStep.yield (g b a)) :
-    ∀ (l : List α) (init : β), forIn (m := Id) l init f = l.foldl g init
-  | [], _ => rfl
-  | a :: l, init => by
-    rw [List.forIn_cons, hf]
-    exact forIn_yieldL g f hf l (g init a)
-
 theorem forIn_yieldA {α β : Type} (g : β → α → β) (f : α → β → Id (ForInStep β))
     (hf : ∀ a b, f a b = ForInStep.yield (g b a)) (xs : Array α) (init : β) :
     forIn (m := Id) xs init f = xs.toList.foldl g init := by
   rw [← Array.forIn_toList]
-  exact forIn_yieldL g f hf _ init
+  exact CFSG.forIn_yieldL g f hf _ init
 
 theorem rev_ind {α : Type} {P : List α → Prop} (h0 : P []) (hs : ∀ l y, P l → P (l ++ [y])) :
     ∀ l, P l := by
@@ -84,10 +77,6 @@ theorem dedupK_contains {α : Type} [BEq α] [LawfulBEq α] (x : α) : ∀ (l : 
   ((st.1.insert p.1 ((st.1.getD p.1 #[]).push p.2)),
     if (!st.1.contains p.1) = true then st.2.push p.1 else st.2)
 
-theorem arr_beqI (s v : Array Int) : (s == v) = (v.toList == s.toList) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, Array.toList_inj]
-  exact eq_comm
-
 theorem groups_fold : ∀ (l : List IVec),
     let st := (l.zip (List.range l.length)).foldl grpStep (∅, #[])
     LLI st.2 = dedupK (l.map Array.toList) ∧
@@ -114,7 +103,7 @@ theorem groups_fold : ∀ (l : List IVec),
       · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
         exact h1
     · rw [HashMap.getD_insert, List.map_append, List.map_singleton, idxsK_snoc, List.length_map,
-        Nat.zero_add, arr_beqI]
+        Nat.zero_add, Certificates.GilmanCensusK.arr_beq]
       by_cases e : y.toList = v.toList
       · have e' : (v.toList == y.toList) = true := by rw [beq_iff_eq]; exact e.symm
         have e'' : (y.toList == v.toList) = true := by rw [beq_iff_eq]; exact e
@@ -130,7 +119,7 @@ theorem groups_fold : ∀ (l : List IVec),
         simp only [Bool.false_eq_true, ↓reduceIte, List.append_nil]
         exact (h2 v).1
     · rw [HashMap.contains_insert, (h2 v).2, List.map_append, List.map_singleton, contains_snoc',
-        arr_beqI]
+        Certificates.GilmanCensusK.arr_beq]
 
 @[expose] def scaledK (H : List (List Nat)) : List (List Nat) :=
   H.flatMap fun h => [h.map fun x => x * 1 % 3, h.map fun x => x * 2 % 3]
@@ -165,11 +154,11 @@ theorem fhOk_eq (F H : Array (Array Nat)) (G : Array (Array Int)) (g : Nat → N
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
   unfold fhOkK
-  rw [forIn_yield (fun ok i => (List.range' 0 N).foldl (fun ok j =>
+  rw [CFSG.forIn_yield (fun ok i => (List.range' 0 N).foldl (fun ok j =>
     if ((dot3K ((LL F).getD i []) ((LL H).getD j []) : Int) != 2 * g i j / g j j % 3) = true
     then false else ok) ok) _ (fun i ok => by
       simp only [bind, pure]
-      rw [forIn_yield (fun ok j =>
+      rw [CFSG.forIn_yield (fun ok j =>
         if ((dot3K ((LL F).getD i []) ((LL H).getD j []) : Int) != 2 * g i j / g j j % 3) = true
         then false else ok) _ (fun j ok => by
           rw [dot3_eq, getRow, getRow, hG, hG]

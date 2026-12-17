@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Lie
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -46,13 +47,6 @@ theorem iRep_one : iRep F 1 = uElt 0 0 1 0 := rfl
 omit [Finite F] in
 theorem iRep_two : iRep F 2 = uElt 0 1 1 0 := rfl
 
-omit [Finite F] [CharP F 2] in
-theorem eq_zero_or_one_of_sq {x : F} (h : x ^ 2 = x) : x = 0 ∨ x = 1 := by
-  have : x * (x - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp this with h | h
-  · exact Or.inl h
-  · exact Or.inr (sub_eq_zero.mp h)
-
 theorem exists_omega_four (hK : Nat.card F = 2 ^ (2 * 1)) : ∃ ω : F, ω ^ 2 + ω = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hn : 1 ≤ 2 * 1 := by norm_num
@@ -91,7 +85,7 @@ theorem central_fixed_four {u : antiSp F} (hu : u ∈ centerOf (antiUnipotent F)
   obtain ⟨-, hb, hc, -⟩ := uElt_inj hfix
   rw [pow_one] at hb hc
   rcases eq_zero_or_one_of_sq hb with rfl | rfl <;> rcases eq_zero_or_one_of_sq hc with rfl | rfl
-  · exact Or.inl uElt_zero_eq_one
+  · exact Or.inl LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   · exact Or.inr ⟨1, rfl⟩
   · exact Or.inr ⟨0, rfl⟩
   · exact Or.inr ⟨2, rfl⟩
@@ -192,7 +186,7 @@ theorem OutCtx.four (C : OutCtx 1 Φ ψ k₀ U R i N) (hev : Even (orderOf ψ))
     exact Subgroup.mem_map_of_mem Φ C.hD.i1
   Zf := by
     intro z hz
-    have hzT := (mem_centerOf_iff.mp hz).1
+    have hzT := (A1c.mem_centerOf_iff.mp hz).1
     obtain ⟨u, ⟨hu, hfix⟩, s, rfl⟩ := (C.mem_spTf_iff hev).mp hzT
     have hfix' : (frobAut F ^ 1) u = u := hfix
     obtain ⟨a, d, ha, hd, hafix, hdfix, hgen⟩ := C.X.gens
@@ -200,7 +194,7 @@ theorem OutCtx.four (C : OutCtx 1 Φ ψ k₀ U R i N) (hev : Even (orderOf ψ))
       intro t ht htfix
       have hT : Φ t ∈ spTf (spT Φ ψ U) (spf ψ) :=
         (C.mem_spTf_iff hev).mpr ⟨t, ⟨ht, htfix 1⟩, 0, by simp⟩
-      have h1 := (mem_centerOf_iff.mp hz).2 _ hT
+      have h1 := (A1c.mem_centerOf_iff.mp hz).2 _ hT
       have h2 : Φ t * Φ u * psi2 ψ ^ s = Φ u * Φ t * psi2 ψ ^ s := by
         calc Φ t * Φ u * psi2 ψ ^ s = Φ t * (Φ u * psi2 ψ ^ s) := mul_assoc _ _ _
           _ = Φ u * psi2 ψ ^ s * Φ t := h1
@@ -256,7 +250,7 @@ theorem f431SpOut4Lie :
         F431SpOut4 T S g A.Mb1 A.Mb2 I i0 i1 := by
   intro D _ hD A hev
   have : Finite D := finite_of_lieModel_psp hD
-  have : Finite (MulAut D) := finite_mulAut_of_finite
+  have : Finite (MulAut D) := ggIE_finite_mulAut
   have : Finite ↥A.K := inferInstance
   obtain ⟨m, F, hFf, hFfin, hFchar, Φ, ψ, k₀, R, i, hm, C, hevψ, hRi⟩ := exists_outCtx hD A hev
   have hm1 : m = 1 := by omega

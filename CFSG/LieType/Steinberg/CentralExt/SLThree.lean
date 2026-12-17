@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.SLMilnor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,37 +26,13 @@ theorem commutatorElement_swap {G : Type*} [Group G] {a b c : G} (hab : a * b = 
     _ = ⁅b, ⁅a, c⁆ * c⁆ * ⁅b, c⁆⁻¹ := by rw [conjugate_commutatorElement, hb, hc]
     _ = ⁅b, ⁅a, c⁆⁆ := by rw [e, h, mul_inv_cancel_right, mul_inv_cancel_right]
 
-theorem eq_zero_or_one_or_neg_one [Finite F] (hF : Nat.card F = 3) (x : F) :
-    x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have h3 : (3 : F) = 0 := by
-    have := FiniteField.cast_card_eq_zero F
-    rwa [Fintype.card_eq_nat_card, hF, Nat.cast_ofNat] at this
-  have h1 : (1 : F) ≠ -1 := fun e => one_ne_zero (by linear_combination (-1 : F) * e + h3)
-  by_contra hx
-  push Not at hx
-  obtain ⟨hx0, hx1, hxn⟩ := hx
-  have h01 : (0 : F) ∉ ({1, -1, x} : Finset F) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, fun e => one_ne_zero (neg_eq_zero.1 e.symm), Ne.symm hx0⟩
-  have h11 : (1 : F) ∉ ({-1, x} : Finset F) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h1, Ne.symm hx1⟩
-  have hcard : ({0, 1, -1, x} : Finset F).card = 4 := by
-    rw [Finset.card_insert_of_notMem h01, Finset.card_insert_of_notMem h11,
-      Finset.card_pair (Ne.symm hxn)]
-  have := Finset.card_le_univ ({0, 1, -1, x} : Finset F)
-  rw [hcard, Fintype.card_eq_nat_card, hF] at this
-  omega
-
 theorem eq_one_of_biadditive_three [Finite F] (hF : Nat.card F = 3) {G : Type*} [Group G]
     {H : F → F → G} (h1 : ∀ u u' v, H (u + u') v = H u v * H u' v)
     (h2 : ∀ u v v', H u (v + v') = H u v * H u v') (hsym : H (-1) 1 = H 1 1) (u v : F) :
     H u v = 1 := by
   have : Fintype F := Fintype.ofFinite F
   have h3 : (1 + 1 + 1 : F) = 0 := by
-    have := FiniteField.cast_card_eq_zero F
+    have := Nat.cast_card_eq_zero F
     rw [Fintype.card_eq_nat_card, hF, Nat.cast_ofNat] at this
     linear_combination this
   have hz1 : ∀ v, H 0 v = 1 := fun v => by
@@ -151,10 +129,10 @@ theorem X_commute_of_card_three [Finite F] (hF : Nat.card F = 3) {i j k l : Fin 
     X_comm_mem_center hcen hπ hm hsep (Ne.symm hjk) (Ne.symm hli) (Ne.symm hij) (Ne.symm hkl) u v
   have h1 : ∀ u u' v, ⁅X π k j (u + u'), X π i l v⁆ = ⁅X π k j u, X π i l v⁆ *
       ⁅X π k j u', X π i l v⁆ := fun u u' v => by
-    rw [hX, TorusLift.commutatorElement_mul_left_of_central (hH u' v)]
+    rw [hX, commutatorElement_mul_left_of_mem_center (hH u' v)]
   have h2 : ∀ u v v', ⁅X π k j u, X π i l (v + v')⁆ = ⁅X π k j u, X π i l v⁆ *
       ⁅X π k j u, X π i l v'⁆ := fun u v v' => by
-    rw [hY, TorusLift.commutatorElement_mul_right_of_central (hH u v')]
+    rw [hY, commutatorElement_mul_right_of_mem_center (hH u v')]
   have hsym : ⁅X π k j (-1), X π i l 1⁆ = ⁅X π k j 1, X π i l 1⁆ := by
     have hA := X_comm_disjoint_A hcen hπ hm hsep hij (Ne.symm hki) (Ne.symm hli) hjk hkl 1 1
     have hB := X_comm_disjoint_B hcen hπ hm hsep hij (Ne.symm hli) hjk (Ne.symm hlj) hkl 1 1

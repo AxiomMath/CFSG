@@ -80,11 +80,6 @@ open Minuscule
 
 variable {k : Type} [Field k] [CharP k 2]
 
-theorem isSign_eq_one {σ : k} (h : IsSign σ) : σ = 1 := by
-  rcases h with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
 theorem a5_commutator {i j k' l : Fin 6} (hij : i ≠ j) (hkl : k' ≠ l)
     (hex : ¬ (k' = j ∧ l = i)) (c d : k) :
     ⁅e6Data_valid.xm k (a5Root i j) c, e6Data_valid.xm k (a5Root k' l) d⁆ =
@@ -96,7 +91,7 @@ theorem a5_commutator {i j k' l : Fin 6} (hij : i ≠ j) (hkl : k' ≠ l)
   · subst hjk
     have hil : i ≠ l := fun h => hex ⟨rfl, h.symm⟩
     rw [ite_eq_left rfl]
-    have hs : a5Root i j + a5Root j l = a5Root i l := a5Root_add i j l
+    have hs : a5Root i j + a5Root j l = a5Root i l := CFSG.Timmesfeld.LieEmbed.a5Root_add_check i j l
     obtain ⟨σ, hσ, h⟩ := hroot (hs ▸ isRoot_a5Root hil)
     rw [h, isSign_eq_one hσ, one_mul, hs]
   · rw [ite_eq_right hjk]
@@ -105,7 +100,7 @@ theorem a5_commutator {i j k' l : Fin 6} (hij : i ≠ j) (hkl : k' ≠ l)
       rw [ite_eq_left rfl]
       have hkj : k' ≠ j := fun h => hjk h.symm
       have hs : a5Root i j + a5Root k' i = a5Root k' j := by
-        rw [add_comm, a5Root_add]
+        rw [add_comm, CFSG.Timmesfeld.LieEmbed.a5Root_add_check]
       obtain ⟨σ, hσ, h⟩ := hroot (hs ▸ isRoot_a5Root hkj)
       rw [h, isSign_eq_one hσ, one_mul, hs, CharTwo.neg_eq]
     · rw [ite_eq_right hil]

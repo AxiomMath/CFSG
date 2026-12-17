@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGPresentation
 public import CFSG.LieType.Universal.SpecialLinearExtras
 public import CFSG.LieType.Universal.SpecialLinearRoots.SignedPerm
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -116,17 +117,13 @@ open Matrix SpecialLinear SpecialLinearGroup
 
 variable (m : ℕ) {F : Type} [Field F]
 
-theorem eq_one_of_mul_self_of_two (h2 : (2 : F) = 0) {e : F} (he : e * e = 1) : e = 1 := by
-  have h : (e - 1) * (e - 1) = 0 := by linear_combination he + (1 - e) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h)
-
 theorem coe_weylRep_of_two (h2 : (2 : F) = 0) (k : Fin m) :
     ((weylRep m F k : SpecialLinearGroup (Fin (m + 1)) F) : Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
       signedPerm (Equiv.swap k.castSucc k.succ) 1 := by
   rw [weylRep, coe_transvection_mul_transvection_mul_transvection, weylMatrix]
   congr 1
   funext r
-  exact eq_one_of_mul_self_of_two h2 (weylSign_mul_self _ r)
+  exact eq_one_of_sq h2 (weylSign_mul_self _ r)
 
 theorem weylRep_mul_self (h2 : (2 : F) = 0) (k : Fin m) : weylRep m F k * weylRep m F k = 1 := by
   apply coeMonoidHom_injective

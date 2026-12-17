@@ -10,6 +10,7 @@ import CFSG.HardMathSupport.Lang.E6Descent.RankBoundProof
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFixedThreeReduce
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorCore
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -65,7 +66,7 @@ theorem not_dvd_card_outer_POmegaOdd {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ
 theorem outSmallLie_holds : OutSmallLie where
   twistedA _ _ q hv hq := fun ⟨e⟩ => not_three_dvd_card_outer_twistedA_three q hv hq e
   b K _ q hv hq := fun ⟨e⟩ => by
-    obtain ⟨hp, hf⟩ := primePower_eq_of_card_three hq
+    obtain ⟨hp, hf⟩ := primePower_eq_three hq
     have hm := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv
       (by omega) le_rfl e
     rw [hp, hf] at hm

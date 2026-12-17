@@ -6,13 +6,25 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Timmesfeld75.Cfg214Gen
 public import CFSG.CGT.Timmesfeld75.L2Real
-public import CFSG.Foundations
 public import CFSG.LargeExtraspecial.S9TIXC
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
+public import CFSG.Foundations.Catalog
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -109,25 +121,6 @@ theorem hyp7_UAOf (h : Assumption131 G Γ VA i) (hrank : ∀ A ∈ Γ, mRank A �
   refine ⟨isElemAbelian_UAOf h hA hVAle, ?_, isTI_UAOf h hrank hA⟩
   exact two_lt_card_wHat_sup_aHat (h.le_G A hA) (VA_ne_bot h hA (hrank A hA)) (h.ne_bot A hA)
 
-private theorem map_conjSubgroup {G' H' : Type*} [Group G'] [Group H'] (f : G' →* H')
-    (U : Subgroup G') (y : G') :
-    (conjSubgroup U y).map f = conjSubgroup (U.map f) (f y) := by
-  ext x
-  rw [Subgroup.mem_map, mem_conjSubgroup_iff]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    rw [mem_conjSubgroup_iff] at hu
-    exact ⟨y * u * y⁻¹, hu, by simp⟩
-  · rintro ⟨w, hw, hwx⟩
-    refine ⟨y⁻¹ * w * y, ?_, ?_⟩
-    · rw [mem_conjSubgroup_iff]
-      have e : y * (y⁻¹ * w * y) * y⁻¹ = w := by group
-      rw [e]
-      exact hw
-    · have : f w = f y * x * (f y)⁻¹ := hwx
-      rw [map_mul, map_mul, map_inv, this]
-      group
-
 theorem thirteen_two_two (h : Assumption131 G Γ VA i) (hrank : ∀ A ∈ Γ, mRank A ≤ i)
     (hVAle : ∀ A ∈ Γ, VA A ≤ fixSub A) {A B : Subgroup (LGL 2 V)} (hA : A ∈ Γ) (hB : B ∈ Γ)
     (hAB : ∃ g ∈ G, B = cj g A) :
@@ -159,7 +152,7 @@ theorem thirteen_two_two (h : Assumption131 G Γ VA i) (hrank : ∀ A ∈ Γ, mR
       rw [Subgroup.map_sup, hπA, hπB] at hmem
       exact Subgroup.inv_mem _ hmem
     · have h2 := congrArg (Subgroup.map (projG G)) hyeq
-      rw [hπB, map_conjSubgroup, hπA] at h2
+      rw [hπB, W183L34.w183finL34map_conjSubgroup_map, hπA] at h2
       rw [h2]
       unfold conjSubgroup cj
       simp

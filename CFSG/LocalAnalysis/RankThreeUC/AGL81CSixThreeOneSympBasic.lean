@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneSympDefs
 import CFSG.LocalAnalysis.ComponentInitial.OddSymplecticSummand
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -267,14 +268,6 @@ theorem exists_isotropic_pair_of_finrank_four {K : Type*} [Field K] {W : Type*}
   · simpa using hInl 1 0
   · simpa using hInl 1 1
 
-private theorem finrank_span_pair {K : Type*} [Field K] {W : Type*} [AddCommGroup W] [Module K W]
-    {e₁ e₂ : W} (hli : LinearIndependent K ![e₁, e₂]) :
-    Module.finrank K (Submodule.span K ({e₁, e₂} : Set W)) = 2 := by
-  have hspan : Submodule.span K ({e₁, e₂} : Set W) =
-      Submodule.span K (Set.range ![e₁, e₂]) := by
-    rw [Matrix.range_cons_cons_empty]
-  rw [hspan, finrank_span_eq_card hli, Fintype.card_fin]
-
 private theorem isOrthogonal_span_pair {K : Type*} [Field K] {W : Type*} [AddCommGroup W]
     [Module K W] {B : LinearMap.BilinForm K W} {e₁ e₂ : W}
     (h11 : B e₁ e₁ = 0) (h12 : B e₁ e₂ = 0) (h21 : B e₂ e₁ = 0) (h22 : B e₂ e₂ = 0) :
@@ -325,7 +318,7 @@ theorem hasIsotropicPlaneGroup_of_forall_isometry_mem {p : ℕ} [Fact p.Prime] {
   let E : Subgroup (Module.End (ZMod p) W)ˣ :=
     (planeTransvectionHom B hAlt e₁ e₂ h11 h12 h21 h22).range
   let π : Submodule (ZMod p) W := Submodule.span (ZMod p) ({e₁, e₂} : Set W)
-  have hπfin : Module.finrank (ZMod p) π = 2 := finrank_span_pair hli
+  have hπfin : Module.finrank (ZMod p) π = 2 := CFSG.finrank_span_pair hli
   have hπiso : ∀ u ∈ π, ∀ v ∈ π, B u v = 0 := isOrthogonal_span_pair h11 h12 h21 h22
   refine ⟨hH (-1) (neg_one_mem_bilinIsometryGroup B), E, ?_, ?_, ?_, π, hπfin, hπiso, ?_⟩
   · intro e he

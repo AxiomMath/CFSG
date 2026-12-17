@@ -8,6 +8,8 @@ import CFSG.GroupTheory.SupCommute
 import CFSG.GroupTheory.WielandtProductAux
 import CFSG.Assembly.ComponentFreeOddCores
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Sylow
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -187,7 +189,7 @@ private theorem not_mem_of_mem_centOverO2_of_orderOf_three {L S : Subgroup G} {y
   have : Fact (Nat.Prime 2) := ⟨by norm_num⟩
   intro hyL
   have hytriv : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hyR).2
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hyR).2
   have hcent : (QuotientGroup.mk (⟨y, hyL⟩ : ↥L) : Bar2 L) ∈ Subgroup.center (Bar2 L) := by
     rw [Subgroup.mem_center_iff]
     intro q
@@ -221,7 +223,7 @@ private theorem le_normalizer_centOverO2 {L S : Subgroup G}
     S ≤ normalizer (F08.CentOverO2 S L : Set G) := by
   let R : Subgroup G := F08.CentOverO2 S L
   have hRle : R ≤ S := fun x hx =>
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx).1
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hRnorm : (R.subgroupOf S).Normal := by
     let φ : ↥S →* MulAut (Bar2 L) := (rhoL L).comp (Subgroup.inclusion hSN)
     have hker : R = φ.ker.map S.subtype :=
@@ -247,9 +249,9 @@ private theorem exists_prime_order_mem_centOverO2 {L S : Subgroup G} (hS : IsPGr
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   let R : Subgroup G := F08.CentOverO2 S L
   have hrR : r ∈ R :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff).mpr ⟨hrS, hr⟩
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410).mpr ⟨hrS, hr⟩
   have hRle : R ≤ S := fun x hx =>
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx).1
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hRne : R ≠ ⊥ := by
     intro hbot
     have : r ∈ (⊥ : Subgroup G) := hbot ▸ hrR
@@ -318,7 +320,7 @@ private theorem isElemAbelian_sup_zpowers_card_nine {L P S A : Subgroup G} {p n 
   have hcommAZ := comm_A_zpowers_of_le_centralizer hAcS hyS
   have hy3 : y ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [hyord])
   have hEea : IsElemAbelian 3 (A ⊔ Subgroup.zpowers y) :=
-    hAea.sup_of_commute (isElemAbelian_zpowers hy3) hcommAZ
+    hAea.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcommAZ
   have hEcard : Nat.card ↥(A ⊔ Subgroup.zpowers y) = 9 := by
     have hdisj : A ⊓ Subgroup.zpowers y = ⊥ := by
       rw [eq_bot_iff]
@@ -351,9 +353,9 @@ private theorem commutator_sup_zpowers_le_pCoreOf {L S A : Subgroup G} {y : G}
   obtain ⟨a1, ha1, z, hz, rfl⟩ := (CFSG.mem_sup_of_commute hcommAZ).mp he
   have hzR : z ∈ F08.CentOverO2 S L := Subgroup.zpowers_le.mpr hyR hz
   have hzO : z * a * z⁻¹ * a⁻¹ ∈ pCoreOf 2 L :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hzR).2 a (hFL ha)
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hzR).2 a (hFL ha)
   have ha1N : a1 ∈ normalizer (pCoreOf 2 L : Set G) :=
-    (hSN.trans (UC6S846.normalizer_le_normalizer_pCoreOf L)) (hAP ha1)
+    (hSN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)) (hAP ha1)
   have hcomm1 : a1 * a = a * a1 := (Subgroup.mem_centralizer_iff.mp (hFCA ha) a1 ha1)
   have hinv : a1⁻¹ * a⁻¹ = a⁻¹ * a1⁻¹ := by
     calc a1⁻¹ * a⁻¹ = (a * a1)⁻¹ := (mul_inv_rev a a1).symm
@@ -381,7 +383,7 @@ private theorem two_le_pRank_centralizer {D : Data G} {L S E F : Subgroup G} {p 
   have hFnorm : F ≤ normalizer (pCoreOf 2 L : Set G) :=
     hFL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
   have hEnorm : E ≤ normalizer (pCoreOf 2 L : Set G) :=
-    hES.trans (hSN.trans (UC6S846.normalizer_le_normalizer_pCoreOf L))
+    hES.trans (hSN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L))
   obtain ⟨F', hF'C, hF'le, ⟨eF⟩⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.exists_centralizing_copy (ℓ := 3) (p := p)
       Nat.prime_three (by norm_num) hp hp2 (pCoreOf 2 L) F E hO hFnorm hEnorm hF.isPGroup
@@ -502,7 +504,7 @@ theorem isSylowOf_top_of_hyp8102 {D : Data G} (hSg : SigmaStd D) (h76 : F07.R76S
       (le_inf hAS hAC) (x := x) (g := g) hx hgx
   have hcommG : commutator G = ⊤ := by
     have : IsSimpleGroup G := D.standing.simple
-    exact CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup D.standing.nonab
+    exact commutator_eq_top_of_nonabelian D.standing.nonab
   have hSM' : S ≤ ⁅D.M, D.M⁆ :=
     le_commutator_of_control Nat.prime_three hcommG hStop hSM hctl
   have hSP : S ≤ P :=

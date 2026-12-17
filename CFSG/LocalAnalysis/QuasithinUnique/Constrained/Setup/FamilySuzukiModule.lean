@@ -43,13 +43,6 @@ theorem coe_suzukiSylow (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ((suzukiSylow hK : Sylow 2 (suzukiGroup a K)) : Subgroup (suzukiGroup a K)) = suzukiU a K :=
   rfl
 
-theorem card_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Nat.card (suzukiZ0 a K) = 2 ^ (2 * a + 1) := by
-  rw [← CFSG.QuasithinUnique.range_suzukiRootCenterHom hK,
-    ← Nat.card_congr (MonoidHom.ofInjective
-      (CFSG.QuasithinUnique.suzukiRootCenterHom_injective hK)).toEquiv, ← hK]
-  exact Nat.card_congr Multiplicative.toAdd
-
 theorem suzuki_sq_eq_one_mem_Z0 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     ∀ x ∈ suzukiU a K, x * x = 1 → x ∈ suzukiZ0 a K := by
   intro x hx hx2
@@ -101,7 +94,7 @@ theorem suzuki_exponent_two_card_le
     (hK : Nat.card K = 2 ^ (2 * a + 1))
     (A : Subgroup (suzukiGroup a K)) (hA : ∀ x ∈ A, x * x = 1) :
     Nat.card A ≤ 2 ^ (2 * a + 1) := by
-  rw [← card_suzukiZ0 hK]
+  rw [← ShultStronglyClosedTI.SuzukiModel.card_suzukiZ0 hK]
   exact card_le_of_sylow_two (suzukiSylow hK) (suzukiZ0 a K) (suzuki_sq_eq_one_mem_Z0 hK) A hA
 
 theorem suzuki_excludes_faithful_binary_FF

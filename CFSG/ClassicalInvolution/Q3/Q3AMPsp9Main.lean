@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3AMPsp9Nbhd
 public import CFSG.ClassicalInvolution.Q3.Q3AMPsp9XAut
 public import CFSG.ClassicalInvolution.Q3.Q3AMPsp9XLeaf
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadLayerLeaf
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -61,7 +62,7 @@ theorem pspLayers9 [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J K' : Subgroup 
     ⟨ht3K', Subgroup.mem_centralizer_singleton_iff.mpr cz3.symm⟩
   have hw : t₂ * t₃ ∈ nbrLayer Ω K z := (nbrLayer Ω K z).mul_mem h2 h3
   have hww : (t₂ * t₃) * (t₂ * t₃) = z := by
-    rw [mul_self_mul_of_comm' c23, hax.sq₂, hax.sq₃]
+    rw [alg_sq c23, hax.sq₂, hax.sq₃]
     calc t * (z * t) = (t * z) * t := by group
       _ = (z * t) * t := by rw [← hzt]
       _ = z * (t * t) := by group
@@ -74,7 +75,7 @@ theorem pspLayers9 [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J K' : Subgroup 
     ⟨ht3K', Subgroup.mem_centralizer_singleton_iff.mpr ct3.symm⟩
   have gw : t₁ * t₃ ∈ nbrLayer Ω J t := (nbrLayer Ω J t).mul_mem g1 g3
   have gww : (t₁ * t₃) * (t₁ * t₃) = t := by
-    rw [mul_self_mul_of_comm' c13, hax.sq₁, hax.sq₃]
+    rw [alg_sq c13, hax.sq₁, hax.sq₃]
     calc z * (z * t) = (z * z) * t := by group
       _ = t := by rw [hzz]; group
   have gs : t₁ * t₂ * t₃ = t₂ * (t₁ * t₃) := by

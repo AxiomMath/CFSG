@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4e
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Fus2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Frontier
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,35 +15,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 namespace Eight2
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem secQ_injOn {h : Hyp52 X} {y : X} {Y : Subgroup X} (hY : IsPGroup 2 Y)
-    (hYB : Y ⊓ h.secB0 y = ⊥) :
-    Set.InjOn (h.subQ y) ((Y.subgroupOf (h.secSub y) : Subgroup _) : Set ↥(h.secSub y)) :=
-  Hyp52.subQ_injOn hY hYB
-
-theorem card_map_secQ_of_inf {h : Hyp52 X} {y : X} {Y : Subgroup X} (hY : IsPGroup 2 Y)
-    (hYH : Y ≤ h.secSub y) (hYB : Y ⊓ h.secB0 y = ⊥) :
-    Nat.card ↥((Y.subgroupOf (h.secSub y)).map (h.subQ y)) = Nat.card Y :=
-  Hyp52.card_map_subQ_of_inf hY hYH hYB
-
-omit [Finite X] in
-theorem map_conjugate' {G G' : Type*} [Group G] [Group G'] (f : G →* G') (K : Subgroup G)
-    (g : G) : (conjugate K g).map f = conjugate (K.map f) (f g) := by
-  ext v
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, mem_conjugate_iff] at hw
-    rw [mem_conjugate_iff]
-    refine ⟨g * w * g⁻¹, hw, ?_⟩
-    simp only [map_mul, map_inv]
-  · intro hv
-    rw [mem_conjugate_iff] at hv
-    obtain ⟨w, hw, hwv⟩ := hv
-    refine ⟨g⁻¹ * w * g, ?_, ?_⟩
-    · rw [SetLike.mem_coe, mem_conjugate_iff, show g * (g⁻¹ * w * g) * g⁻¹ = w by group]
-      exact hw
-    · rw [map_mul, map_mul, map_inv, hwv]
-      group
 
 abbrev Setting3.Ct (s : Setting3 X) : Subgroup X := s.Dt ⊓ s.h.P
 
@@ -104,11 +76,11 @@ theorem card_secD : Nat.card ↥(s.sec.S ⊓ s.sec.J) = Nat.card s.h.D := by
 theorem map_D_eq : (s.h.D.subgroupOf (s.h.secSub s.y)).map (s.h.subQ s.y) = s.sec.S ⊓ s.sec.J :=
   eq_of_le_of_card_ge s.map_D_le (by
     rw [s.card_secD,
-      card_map_secQ_of_inf (s.h.isPGroup_S.to_le s.h.D_le_S) s.D_le_secSub s.D_inf_B0])
+      Hyp52.card_map_subQ_of_inf (s.h.isPGroup_S.to_le s.h.D_le_S) s.D_le_secSub s.D_inf_B0])
 
 theorem Dt_le : s.Dt ≤ s.h.S ⊓ s.h.secG0 s.y := by
   intro w hw
-  rw [mem_conjugate_iff] at hw
+  rw [SolAltLit.mem_conjugate_iff_conj] at hw
   have h1 : s.t * w * s.t⁻¹ ∈ s.h.S ⊓ s.h.secG0 s.y :=
     mem_inf.mpr ⟨s.h.D_le_S hw, s.D_le_G0 hw⟩
   have := (mem_normalizer_iff.mp (inv_mem s.t_norm) _).mp h1
@@ -123,7 +95,7 @@ theorem Dt_le_secSub : s.Dt ≤ s.h.secSub s.y := s.Dt_le.trans (s.h.S_inf_le_se
 theorem isPGroup_Dt : IsPGroup 2 s.Dt := s.h.isPGroup_S.to_le s.Dt_le_S
 
 theorem Dt_comm_B0 {c b : X} (hc : c ∈ s.Dt) (hb : b ∈ s.h.secB0 s.y) : c * b = b * c := by
-  rw [mem_conjugate_iff] at hc
+  rw [SolAltLit.mem_conjugate_iff_conj] at hc
   have hb' : s.t * b * s.t⁻¹ ∈ s.h.secB0 s.y := (mem_normalizer_iff.mp s.t_G0 b).mp hb
   have h1 := mem_centralizer_iff.mp (s.D_le_centralizer_B0 hc) _ hb'
   calc c * b = s.t⁻¹ * ((s.t * c * s.t⁻¹) * (s.t * b * s.t⁻¹)) * s.t := by group
@@ -134,7 +106,7 @@ theorem Dt_inf_B0 : s.Dt ⊓ s.h.secB0 s.y = ⊥ := by
   rw [eq_bot_iff]
   intro w hw
   obtain ⟨hwD, hwB⟩ := mem_inf.mp hw
-  rw [mem_conjugate_iff] at hwD
+  rw [SolAltLit.mem_conjugate_iff_conj] at hwD
   have hb' : s.t * w * s.t⁻¹ ∈ s.h.secB0 s.y := (mem_normalizer_iff.mp s.t_G0 w).mp hwB
   have h1 := s.D_inf_B0 ▸ mem_inf.mpr ⟨hwD, hb'⟩
   rw [mem_bot] at h1 ⊢
@@ -146,9 +118,9 @@ theorem map_Dt_eq : (s.Dt.subgroupOf (s.h.secSub s.y)).map (s.h.subQ s.y) =
   have h1 : s.Dt.subgroupOf (s.h.secSub s.y) =
       conjugate (s.h.D.subgroupOf (s.h.secSub s.y)) ⟨s.t, s.t_H⟩ := by
     ext w
-    rw [mem_subgroupOf, mem_conjugate_iff, mem_conjugate_iff, mem_subgroupOf]
+    rw [mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj, mem_subgroupOf]
     rfl
-  rw [h1, map_conjugate', s.map_D_eq, s.t_lift]
+  rw [h1, GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', s.map_D_eq, s.t_lift]
 
 theorem mem_P_of_secQ_mem {c : ↥(s.h.secSub s.y)} (hcS : (c : X) ∈ s.h.S)
     (hcP : s.h.subQ s.y c ∈ s.sec.toHyp52.P) : (c : X) ∈ s.h.P := by
@@ -163,7 +135,7 @@ theorem mem_P_of_secQ_mem {c : ↥(s.h.secSub s.y)} (hcS : (c : X) ∈ s.h.S)
     have := congrArg Subtype.val hk
     simpa using this
   have h1 : s.h.subQ s.y (c * p⁻¹) = 1 := by rw [map_mul, map_inv, hpc, mul_inv_cancel]
-  have h2 := secQ_eq_one_of_two (w := c * p⁻¹) hk' h1
+  have h2 := Hyp52.subQ_eq_one_of_two (w := c * p⁻¹) hk' h1
   have hcP' : (c : X) ∈ s.hsec.P := by
     have := mul_mem (((s.h.secB0_le_B s.y).trans s.hsec.B_le_P) h2) hpP
     simpa using this
@@ -203,11 +175,11 @@ theorem Ct_comm_B0 {c b : X} (hc : c ∈ s.Ct) (hb : b ∈ s.h.secB0 s.y) : c * 
 theorem two_mul_card_Ct
     (hA : Nonempty (↥(generalizedFitting (s.h.subQuot s.y)) ≃* alternatingGroup (Fin 10))) :
     2 * Nat.card s.Ct = Nat.card s.h.D := by
-  rw [← card_map_secQ_of_inf s.isPGroup_Ct s.Ct_le_secSub s.Ct_inf_B0, s.map_Ct_eq]
+  rw [← Hyp52.card_map_subQ_of_inf s.isPGroup_Ct s.Ct_le_secSub s.Ct_inf_B0, s.map_Ct_eq]
   have h1 := relIndex_mul_card
     (H := conjugate (s.sec.S ⊓ s.sec.J) s.tb ⊓ coreActionKernel s.sec.J)
     (K := conjugate (s.sec.S ⊓ s.sec.J) s.tb)
-  rw [s.Dt_index_A10 hA, inf_eq_left.mpr inf_le_left, card_conjugate, s.card_secD] at h1
+  rw [s.Dt_index_A10 hA, inf_eq_left.mpr inf_le_left, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, s.card_secD] at h1
   exact h1
 
 theorem D_comm_Dt {d e : X} (hd : d ∈ s.h.D) (he : e ∈ s.Dt) : d * e = e * d := by
@@ -231,7 +203,7 @@ theorem D_comm_Dt {d e : X} (hd : d ∈ s.h.D) (he : e ∈ s.Dt) : d * e = e * d
   have hk' : (w : X) ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa [hw] using this
-  have h4 : (w : X) ∈ s.h.D ⊓ s.h.secB0 s.y := mem_inf.mpr ⟨hwD, secQ_eq_one_of_two hk' hw1⟩
+  have h4 : (w : X) ∈ s.h.D ⊓ s.h.secB0 s.y := mem_inf.mpr ⟨hwD, Hyp52.subQ_eq_one_of_two hk' hw1⟩
   rw [s.D_inf_B0, mem_bot] at h4
   have h5 : d * e * d⁻¹ * e⁻¹ = 1 := h4
   calc d * e = d * e * d⁻¹ * e⁻¹ * (e * d) := by group
@@ -255,7 +227,7 @@ theorem D_sup_Dt_inf_B0 : (s.h.D ⊔ s.Dt) ⊓ s.h.secB0 s.y = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxV, hxB⟩ := mem_inf.mp hx
-  obtain ⟨d, hd, e, he, rfl⟩ := exists_mul_of_mem_sup (fun u hu v hv => s.D_comm_Dt hu hv) hxV
+  obtain ⟨d, hd, e, he, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun u hu v hv => s.D_comm_Dt hu hv) hxV
   have hdG := s.D_le_secSub hd
   have heG := s.Dt_le_secSub he
   have hθ : s.h.subQ s.y ⟨d, hdG⟩ * s.h.subQ s.y ⟨e, heG⟩ = 1 := by
@@ -279,9 +251,9 @@ theorem D_sup_Dt_inf_B0 : (s.h.D ⊔ s.Dt) ⊓ s.h.secB0 s.y = ⊥ := by
   obtain ⟨k, hk⟩ := s.h.isPGroup_S ⟨d, s.h.D_le_S hd⟩
   obtain ⟨m, hm⟩ := s.h.isPGroup_S ⟨e, s.Dt_le_S he⟩
   have hd1 : d ∈ s.h.secB0 s.y :=
-    secQ_eq_one_of_two (w := ⟨d, hdG⟩) (k := k) (by simpa using congrArg Subtype.val hk) h3
+    Hyp52.subQ_eq_one_of_two (w := ⟨d, hdG⟩) (k := k) (by simpa using congrArg Subtype.val hk) h3
   have he1 : e ∈ s.h.secB0 s.y :=
-    secQ_eq_one_of_two (w := ⟨e, heG⟩) (k := m) (by simpa using congrArg Subtype.val hm) h4
+    Hyp52.subQ_eq_one_of_two (w := ⟨e, heG⟩) (k := m) (by simpa using congrArg Subtype.val hm) h4
   have hd' := s.D_inf_B0 ▸ mem_inf.mpr ⟨hd, hd1⟩
   have he' := s.Dt_inf_B0 ▸ mem_inf.mpr ⟨he, he1⟩
   rw [mem_bot] at hd' he'
@@ -293,7 +265,7 @@ theorem Cp_inf_B0 : s.Cp ⊓ s.h.secB0 s.y = ⊥ :=
 
 theorem Cp_comm_B0 {c b : X} (hc : c ∈ s.Cp) (hb : b ∈ s.h.secB0 s.y) : c * b = b * c := by
   obtain ⟨d, hd, e, he, rfl⟩ :=
-    exists_mul_of_mem_sup (fun u hu v hv => s.D_comm_Dt hu hv) (mem_inf.mp hc).1
+    exists_mul_of_mem_sup_of_comm (fun u hu v hv => s.D_comm_Dt hu hv) (mem_inf.mp hc).1
   rw [mul_assoc, s.Dt_comm_B0 he hb, ← mul_assoc, s.D_comm_P hd (s.B0_le_P hb), mul_assoc]
 
 theorem map_Cp_eq : (s.Cp.subgroupOf (s.h.secSub s.y)).map (s.h.subQ s.y) =
@@ -321,7 +293,7 @@ theorem map_Cp_eq : (s.Cp.subgroupOf (s.h.secSub s.y)).map (s.h.subQ s.y) =
 theorem two_mul_card_Cp
     (hA : ¬ Nonempty (↥(generalizedFitting (s.h.subQuot s.y)) ≃* alternatingGroup (Fin 10))) :
     2 * Nat.card s.Cp = Nat.card s.h.D := by
-  rw [← card_map_secQ_of_inf s.isPGroup_Cp s.Cp_le_secSub s.Cp_inf_B0, s.map_Cp_eq, s.Cp_card hA,
+  rw [← Hyp52.card_map_subQ_of_inf s.isPGroup_Cp s.Cp_le_secSub s.Cp_inf_B0, s.map_Cp_eq, s.Cp_card hA,
     s.card_secD]
 
 theorem isCyclic_Cp
@@ -332,7 +304,7 @@ theorem isCyclic_Cp
   have hinj : Function.Injective
       ((s.h.subQ s.y).subgroupMap (s.Cp.subgroupOf (s.h.secSub s.y))) := by
     intro v w hvw
-    exact Subtype.ext (secQ_injOn s.isPGroup_Cp s.Cp_inf_B0 v.2 w.2 (congrArg Subtype.val hvw))
+    exact Subtype.ext (Hyp52.subQ_injOn s.isPGroup_Cp s.Cp_inf_B0 v.2 w.2 (congrArg Subtype.val hvw))
   let e1 := MulEquiv.ofBijective _ ⟨hinj, (s.h.subQ s.y).subgroupMap_surjective
     (s.Cp.subgroupOf (s.h.secSub s.y))⟩
   let e2 := subgroupOfEquivOfLe s.Cp_le_secSub

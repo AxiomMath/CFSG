@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SteinbergBRPrimeLinearTwoSylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -8,38 +9,6 @@ namespace CFSG.Quasithin.H13.NQCat
 
 open Subgroup
 open scoped commutatorElement
-
-theorem exists_finset_card_four_of_le {F : Type*} [Finite F] (h : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega)
-  exact ⟨s, hs⟩
-
-theorem isQuasisimple_SL2_of_four {F : Type*} [Field F] (h4 : ∃ s : Finset F, s.card = 4) :
-    CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := F) (n := 2) le_rfl (Or.inr h4)
-  obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl
-    (Or.inr h4)
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hab
-  have hab' : ∀ a b : Matrix.SpecialLinearGroup (Fin 2) F ⧸
-      center (Matrix.SpecialLinearGroup (Fin 2) F), a * b = b * a :=
-    fun a b => by_contra fun h => hab ⟨a, b, h⟩
-  have hle : commutator (Matrix.SpecialLinearGroup (Fin 2) F) ≤
-      center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (center (Matrix.SpecialLinearGroup (Fin 2) F))) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def, hab' (QuotientGroup.mk' _ x),
-      mul_inv_cancel_right, mul_inv_cancel]
-  rw [Group.isPerfect_def.mp hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne
-    (Matrix.SpecialLinearGroup (Fin 2) F ⧸ center (Matrix.SpecialLinearGroup (Fin 2) F))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
 
 theorem exists_SL2_mul_col_eq {F : Type*} [Field F] {X : Matrix (Fin 2) (Fin 1) F}
     (hX : X ≠ 0) :
@@ -122,21 +91,6 @@ theorem affine_image_projection {G N K : Type*} [Group G] [Group N] [Group K]
     change (e.symm y).right = 1
     rw [h1]
     rfl
-
-theorem isElementaryAbelian_range_of_comm {G H : Type*} [Group G] [Group H] {p : ℕ}
-    (f : G →* H) (hcomm : ∀ x y : G, x * y = y * x) (hp : ∀ x : G, x ^ p = 1) :
-    IsElementaryAbelian p f.range where
-  is_comm := ⟨fun a b => by
-    obtain ⟨x, hx⟩ := a.2
-    obtain ⟨y, hy⟩ := b.2
-    apply Subtype.ext
-    change (a : H) * b = b * a
-    rw [← hx, ← hy, ← map_mul, ← map_mul, hcomm]⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => by
-    obtain ⟨x, hx⟩ := a.2
-    apply Subtype.ext
-    change (a : H) ^ p = 1
-    rw [← hx, ← map_pow, hp, map_one]
 
 theorem eq_range_of_affine {G : Type*} [Group G] [Finite G]
     {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] (hFp : Nat.card F = p) (hp5 : 5 ≤ p)
@@ -248,7 +202,7 @@ theorem eq_range_of_affine {G : Type*} [Group G] [Finite G]
       have h2 : Subgroup.inclusion hCY ⟨θ x, hx⟩ = e x := Subtype.ext rfl
       change (e.symm (Subgroup.inclusion hCY ⟨θ x, hx⟩)).right = x.right
       rw [h2, MulEquiv.symm_apply_apply]
-    have hq := isQuasisimple_SL2_of_four (exists_finset_card_four_of_le (F := F) (by omega))
+    have hq := RankThree.Classical.isQuasisimple_SL2 (exists_finset_card_four_of_le (k := F) (by omega))
     exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
       (MulEquiv.ofBijective ψ ⟨hψinj, hψs⟩)).2 hq
   obtain ⟨n₀, hn₀, hn₀C⟩ := hK1

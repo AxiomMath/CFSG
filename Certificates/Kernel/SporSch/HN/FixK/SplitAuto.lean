@@ -19,16 +19,13 @@ open CFSG.KC.LL.HNX CFSG.KD.LgHNX CFSG.KD.HN13608
 @[expose] noncomputable def dotPart (lo n v : Nat) : Bool :=
   Nat.beq (dotSum TX CM3 M MR L1 ONES GQ (nat_lit 1) lo n) v
 
-private theorem dt_strictN (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem dotSum_succ (T : Nat → Nat) (CM3 M MR L1 ONES G v lo n : Nat) :
     dotSum T CM3 M MR L1 ONES G v lo (n + 1) =
       dotSum T CM3 M MR L1 ONES G v lo n +
         dotLeaf T CM3 M MR L1 ONES G v (lo + n) (CFSG.KS.SporSch.hnxC (lo + n)) := by
   show CFSG.KC.Loop.strictN (dotSum T CM3 M MR L1 ONES G v lo n) (fun a => Nat.add a
       (dotLeaf T CM3 M MR L1 ONES G v (Nat.add lo n) (CFSG.KS.SporSch.hnxC (Nat.add lo n)))) = _
-  rw [dt_strictN]
+  rw [KS.Ord.strictN_eqO]
   rfl
 
 theorem dotSum_append (T : Nat → Nat) (CM3 M MR L1 ONES G v lo a : Nat) : ∀ b,

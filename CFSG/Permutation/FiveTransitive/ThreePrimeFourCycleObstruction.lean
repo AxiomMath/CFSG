@@ -4,6 +4,7 @@ public import CFSG.Permutation.FiveTransitive.PrimeCycleFixedActionNotDvd
 public import CFSG.Permutation.FiveTransitive.TwoPrimeCycleCentralizer
 public import CFSG.Permutation.FiveTransitive.CentralizingSingletonFixed
 public import CFSG.Permutation.FiveTransitive.NormalizerGoursatNotDvd
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -18,9 +19,9 @@ private theorem cycle_type
     (hp : p.Prime) (g : Equiv.Perm X) (hg : orderOf g = p)
     (hn : Fintype.card X = 3 * p + 4)
     (hf : Nat.card (Function.fixedPoints g) = p + 4) : g.cycleType = {p,p} := by
-  have hs : g.support.card = 2 * p := by
+  have hs : g.supportFinset.card = 2 * p := by
     rw [Nat.card_eq_fintype_card, Equiv.Perm.card_fixedPoints, g.sum_cycleType, hn] at hf
-    have hle := Finset.card_le_univ g.support
+    have hle := Finset.card_le_univ g.supportFinset
     rw [hn] at hle
     omega
   obtain ⟨k, hk⟩ := Equiv.Perm.cycleType_prime_order (σ := g) (by rwa [hg])
@@ -56,16 +57,16 @@ theorem alternatingGroup_le
     rw [IsCyclic.card_mulAut Q, hQcard, Nat.totient_prime hp]
   have htype := cycle_type hp u.val ((Subgroup.orderOf_coe u).trans hu) hn hf
   let g := u.val
-  let gs : Equiv.Perm g.support := g.subtypePerm (fun _ => g.apply_mem_support)
+  let gs : Equiv.Perm g.supportFinset := g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hgs : Equiv.Perm.ofSubtype gs = g := Equiv.Perm.ofSubtype_subtypePerm
-    (fun _ => g.apply_mem_support) (fun x hx => Equiv.Perm.mem_support.mpr hx)
+    (fun _ => g.apply_mem_supportFinset) (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgst : gs.cycleType = {p,p} := by
     rw [← Equiv.Perm.cycleType_ofSubtype, hgs]
     exact htype
-  have hgsn : Fintype.card g.support = 2 * p := by
+  have hgsn : Fintype.card g.supportFinset = 2 * p := by
     rw [Fintype.card_coe, ← g.sum_cycleType, htype]
     simp [Nat.two_mul]
-  have hcent : Nat.card (Subgroup.centralizer ({gs} : Set (Equiv.Perm g.support))) =
+  have hcent : Nat.card (Subgroup.centralizer ({gs} : Set (Equiv.Perm g.supportFinset))) =
       2 * p ^ 2 := TwoPrimeCycleCentralizer.double_cycle_centralizer_card p hgsn hgst
   apply NormalizerGoursatNotDvd.alternatingGroup_le_of_fixed_action_of_two_not_dvd
     X P (by omega) (by
@@ -78,7 +79,7 @@ theorem alternatingGroup_le
       F (by rw [hF]; omega) hp (by rw [hF]; omega)
     exact hd.trans (hAut ▸ Subgroup.card_subgroup_dvd_card Q.normalizerMonoidHom.range)
   · change ¬ Nat.card (alternatingGroup F) ∣
-      Nat.card (Subgroup.centralizer ({gs} : Set (Equiv.Perm g.support)))
+      Nat.card (Subgroup.centralizer ({gs} : Set (Equiv.Perm g.supportFinset)))
     rw [hcent]
     have hFnt : 1 < Nat.card F := by rw [Nat.card_eq_fintype_card,hF]; omega
     let _ : Nontrivial F := Finite.one_lt_card_iff_nontrivial.mp hFnt

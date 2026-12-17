@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedInf
 public import CFSG.ClassicalGroups.F2Swap
 public import CFSG.ClassicalGroups.Alternating.NaturalModuleExtension
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -71,7 +72,7 @@ theorem stroth_2_1_ii_of_hom (φ : X →* GL (Fin m ⊕ Fin m) K) (hφ : φ.rang
       Set (Gsp (spForm m K))) = fixedSub M (L₂ : Set X) :=
     (fixedSub_descend (toGsp φ hφ) (toGsp_surjective φ hφ) hk _).trans
       (fixedSub_viaMatrix_eq φ hφ hker hL₂)
-  refine stroth_2_1_ii_sp spForm_isAlt spForm_nondegenerate hm finrank_spSpace h2 huu' ?_
+  refine stroth_2_1_ii_sp spForm_isAlt spForm_nondegenerate hm OrthogonalSplit.finrank_split h2 huu' ?_
   rw [e1, e2]
   exact hdec
 
@@ -93,7 +94,7 @@ theorem stroth_2_2_of_hom (φ : X →* GL (Fin m ⊕ Fin m) K) (hφ : φ.range =
   let : DistribMulAction (Gsp (spForm m K)) M := descendAction (toGsp φ hφ) hΦ hk
   have hsm : ∀ (x : X) (a : M), toGsp φ hφ x • a = x • a := fun x a =>
     descendAction_smul (toGsp φ hφ) hΦ hk x a
-  refine stroth_2_2 spForm_isAlt spForm_nondegenerate hK (by rw [finrank_spSpace]; omega) h2 ι hι
+  refine stroth_2_2 spForm_isAlt spForm_nondegenerate hK (by rw [OrthogonalSplit.finrank_split]; omega) h2 ι hι
     (fun g v => ?_) (fun g a => ?_) (fun A A' hA hA' hc => ?_)
   · obtain ⟨x, rfl⟩ := hΦ g
     rw [hsm]
@@ -125,7 +126,7 @@ theorem LspGL_sup_eq {u u' : Fin m ⊕ Fin m → K} (huu' : spForm m K u u' ≠ 
     exact neg_ne_zero.mpr huu'
   have hsup := pointRadical_sup_eq_bilinIsometryGroup spForm_isAlt spForm_nondegenerate
     (u := u') (v := u) hu'u
-  have h := F2Swap.sup_subgroupOf_eq_top (pointRadical_le_bilinIsometryGroup spForm_isAlt u)
+  have h := sup_subgroupOf_eq_top_of_sup_eq (pointRadical_le_bilinIsometryGroup spForm_isAlt u)
     (pointRadical_le_bilinIsometryGroup spForm_isAlt u') hsup
   show matrixOf (StatedSp m K) (spEquiv (m := m) (K := K)) (Lsp (spForm m K) spForm_isAlt u) ⊔
       matrixOf (StatedSp m K) (spEquiv (m := m) (K := K))

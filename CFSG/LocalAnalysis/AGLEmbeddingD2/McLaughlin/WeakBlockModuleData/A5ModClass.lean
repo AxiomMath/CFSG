@@ -105,11 +105,11 @@ theorem nat_case (ψ : (Fin 4 → ZMod 2) ≃ₗ[ZMod 2] W) (o : ℕ) (om : Fin 
   refine ⟨ψ.toLinearMap ∘ₗ M ∘ₗ ψ.symm.toLinearMap, ?_, ?_, ?_⟩
   · intro g w
     obtain ⟨c, rfl⟩ := ψ.surjective w
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     rw [← hψ, LinearEquiv.symm_apply_apply, hMρ, hψ]
   · intro w
     obtain ⟨c, rfl⟩ := ψ.surjective w
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     rw [← map_add, ← map_add]
     have : M (M c) + M c + c = 0 := by
       funext s

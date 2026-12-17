@@ -6,6 +6,7 @@ public import CFSG.OddTranspositions.PartFour.RankOneLine
 public import CFSG.OddTranspositions.PartFour.RootMeetsSq
 import CFSG.OddTranspositions.PartFour.RankOneSemiregular
 import CFSG.OddTranspositions.BenderMeetsSq
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

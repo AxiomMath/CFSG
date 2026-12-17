@@ -17,10 +17,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
       (lieIndexChar idx.1 ≠ p ∨ ∀ a : S, MulAut.conj a ≠ β) →
         LieCompsExport (lieIndexChar idx.1) β
 
-private theorem lieIndexChar_eq_characteristic' (d : TauCeti.LieTypeIndex) :
-    lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
 
 theorem fi22LieSSC_of_lieCompsOn (hb : LieOrderBridge) (h : ∀ F, LieCompsOn 5 F) :
     Fi22LieSSC := by
@@ -41,7 +37,7 @@ theorem fi22LieSSC_of_lieCompsOn (hb : LieOrderBridge) (h : ∀ F, LieCompsOn 5 
     rw [hZ] at hxZ
     exact Subgroup.mem_bot.1 hxZ
   have hβ5 : MulAut.conj x ^ 5 = 1 := by rw [← map_pow, hx5, map_one]
-  have hq : lieIndexChar idx.1 ≠ 5 := by rwa [lieIndexChar_eq_characteristic']
+  have hq : lieIndexChar idx.1 ≠ 5 := by rwa [YS08.LieQ.lieIndexChar_eq_characteristic]
   exact false_of_fi22Cfg_of_comps hb
     (h (lieFamily idx.1) S hs hna idx rfl he (MulAut.conj x) hβ5 hβ1 (Or.inl hq)) hF
 

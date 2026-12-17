@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Setting
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpModel
 public import CFSG.Quasithin.Recognition.CertTwoLocal
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,23 +14,6 @@ open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Bor
   CFSG.RankThree.PartOne.KCRootAxis
 
 section Swap
-
-theorem BorelData.symm' {M : Type} [Group M] {U R₁ R₂ : Subgroup M} (h : BorelData M U R₁ R₂) :
-    BorelData M U R₂ R₁ where
-  center_trivial := h.center_trivial
-  sylow := h.sylow
-  le₁ := h.le₂
-  le₂ := h.le₁
-  sup := by rw [sup_comm]; exact h.sup
-  cent₁ := h.cent₂
-  cent₂ := h.cent₁
-  lt₁ := h.lt₂
-  lt₂ := h.lt₁
-  lt_top₁ := h.lt_top₂
-  lt_top₂ := h.lt_top₁
-  core₁ := h.core₂
-  core₂ := h.core₁
-  only := fun X hX hXt => (h.only X hX hXt).symm
 
 variable {G : Type*} [Group G]
 
@@ -73,7 +57,7 @@ end Swap
 
 theorem SpDData.swap {D : Type} [Group D] {U : Subgroup D} {R : Fin 2 → Subgroup D}
     {i : Fin 3 → D} (h : SpDData U R i) : SpDData U ![R 1, R 0] ![i 1, i 0, i 2] where
-  borel := BorelData.symm' h.borel
+  borel := L3.borelData_swap h.borel
   shape := h.shape.swap
   Z_le j := by
     fin_cases j
@@ -187,33 +171,10 @@ section Gen
 
 variable {D : Type} [Group D]
 
-theorem conj_mem_autStab {P : Subgroup D} {p : D} (hp : p ∈ P) :
-    (MulAut.conj p : MulAut D) ∈ autStab P := fun x => by
-  rw [MulAut.conj_apply]
-  constructor
-  · intro hx
-    exact P.mul_mem (P.mul_mem hp hx) (P.inv_mem hp)
-  · intro hx
-    have := P.mul_mem (P.mul_mem (P.inv_mem hp) hx) hp
-    simpa [mul_assoc] using this
-
-theorem map_conj_le_N1 (A : LieAmalgamExt D) :
-    A.P1.map (MulAut.conj : D →* MulAut D) ≤ A.N1 := by
-  rintro _ ⟨p, hp, rfl⟩
-  exact ⟨A.inn_le ⟨p, rfl⟩, conj_mem_autStab hp⟩
-
 theorem map_conj_le_N2 (A : LieAmalgamExt D) :
     A.P2.map (MulAut.conj : D →* MulAut D) ≤ A.N2 := by
   rintro _ ⟨p, hp, rfl⟩
-  exact ⟨A.inn_le ⟨p, rfl⟩, conj_mem_autStab hp⟩
-
-theorem range_conj_le_K (A : LieAmalgamExt D) (hsup : A.P1 ⊔ A.P2 = ⊤) :
-    (MulAut.conj : D →* MulAut D).range ≤ A.K := by
-  have h : (⊤ : Subgroup D).map (MulAut.conj : D →* MulAut D) ≤ A.K := by
-    rw [← hsup, Subgroup.map_sup]
-    exact sup_le ((map_conj_le_N1 A).trans A.N1_le_K) ((map_conj_le_N2 A).trans A.N2_le_K)
-  rintro _ ⟨d, rfl⟩
-  exact h ⟨d, Subgroup.mem_top d, rfl⟩
+  exact ⟨A.inn_le ⟨p, rfl⟩, D4Hex.conj_mem_autStab hp⟩
 
 theorem sup_eq_top_psp {f : ℕ} (hD : LieModel D .PSp 2 2 f) (A : LieAmalgamExt D) :
     A.P1 ⊔ A.P2 = ⊤ := by
@@ -230,17 +191,13 @@ theorem sup_eq_top_psp {f : ℕ} (hD : LieModel D .PSp 2 2 f) (A : LieAmalgamExt
 
 theorem f431Generation_psp (f : ℕ) : F431Generation .PSp 2 f := by
   intro D _ hD A
-  exact range_conj_le_K A (sup_eq_top_psp hD A)
+  exact D4q.Hex.range_conj_le_K_of_sup A (sup_eq_top_psp hD A)
 
 end Gen
 
 section Lift
 
 variable {D : Type} [Group D]
-
-theorem mulAut_conj_conj (φ : MulAut D) (d : D) : φ * MulAut.conj d * φ⁻¹ = MulAut.conj (φ d) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 theorem mem_autStab_iff_of_normalizer {S : Subgroup D}
     (hS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S) (φ : MulAut D) :
@@ -257,7 +214,7 @@ theorem mem_autStab_iff_of_normalizer {S : Subgroup D}
         refine ⟨φ⁻¹ y, ?_, by simp⟩
         exact (h (φ⁻¹ y)).mpr (by simpa using hy)
     have hS' : S.map φ.toMonoidHom = S := by
-      have := pCoreOf_map_of_injective φ.toMonoidHom φ.injective (Subgroup.normalizer (S : Set D))
+      have := ASVolI.burnsideB46_pCoreOf_map φ.toMonoidHom φ.injective (Subgroup.normalizer (S : Set D))
       rw [hmap, hS] at this
       exact this.symm
     constructor
@@ -298,7 +255,7 @@ theorem mem_normalizer_map_codRestrict_iff {K : Subgroup (MulAut D)}
   have hconj : ∀ (x : ↥K) (d : D), x * Φ d * x⁻¹ = Φ ((x : MulAut D) d) := fun x d =>
     Subtype.ext (by
       show (x : MulAut D) * MulAut.conj d * (x : MulAut D)⁻¹ = MulAut.conj ((x : MulAut D) d)
-      exact mulAut_conj_conj _ _)
+      exact mul_conj_mul_inv _ _)
   rw [Subgroup.mem_normalizer_iff]
   constructor
   · intro h d
@@ -331,7 +288,7 @@ theorem codRestrict_conj_conj {K : Subgroup (MulAut D)} (hK : ∀ d : D, MulAut.
       (MulAut.conj : D →* MulAut D).codRestrict K hK ((x : MulAut D) d) :=
   Subtype.ext (by
     show (x : MulAut D) * MulAut.conj d * (x : MulAut D)⁻¹ = MulAut.conj ((x : MulAut D) d)
-    exact mulAut_conj_conj _ _)
+    exact mul_conj_mul_inv _ _)
 
 end Lift
 
@@ -346,7 +303,7 @@ theorem f431SpLieProp (f : ℕ) : F431SpLieProp f := by
   obtain ⟨hf, F, hFf, hFfin, hFchar, E, R, i, hFcard, hDd, h1, h2⟩ := spAmalgam_data hD A
   have hfinD : Finite D := Finite.of_injective E E.injective
   have hfinX : Finite (antiSp F) := Finite.of_equiv D E.toEquiv
-  have hfinAut : Finite (MulAut D) := finite_mulAut_of_finite
+  have hfinAut : Finite (MulAut D) := ggIE_finite_mulAut
   have hgen := f431Generation_psp f D hD A
   have hK : ∀ d : D, (MulAut.conj d : MulAut D) ∈ A.K := fun d => hgen ⟨d, rfl⟩
   have hcen := (f431ModelFacts_psp f D hD).2
@@ -405,7 +362,7 @@ theorem f431SpLieProp (f : ℕ) : F431SpLieProp f := by
       ext g
       simp
     have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-      rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hcore]
+      rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hcore]
     have hrS : r.map Φ = S.map ΦD := by
       rw [hS, Subgroup.map_map]
     ext x

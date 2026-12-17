@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.GL2NonsplitAlg
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,7 +27,7 @@ theorem orderOf_projPSL_cSL : orderOf (projPSL F (cSL (F := F))) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine orderOf_eq_prime (by rw [← map_pow, cSL_pow_three, map_one]) ?_
   intro h
-  have hc := eq_one_of_mem_center_of_pow_three (projPSL_eq_one_iff.mp h) cSL_pow_three
+  have hc := center_eq_one_of_pow_three (projPSL_eq_one_iff.mp h) cSL_pow_three
   have := orderOf_cSL (F := F)
   rw [hc, orderOf_one] at this
   omega
@@ -55,7 +56,7 @@ theorem toGL_mem_Nt_of_projPSL {g : SpecialLinearGroup (Fin 2) F}
       simp
     rw [hgcg, hcomm.mul_pow, hck3, mul_one] at h1
     exact h1
-  have hz1 : z = 1 := eq_one_of_mem_center_of_pow_three hzc hz3
+  have hz1 : z = 1 := center_eq_one_of_pow_three hzc hz3
   rw [hz1, one_mul] at hgcg
   have hgl : Matrix.SpecialLinearGroup.toGL g * cGL * (Matrix.SpecialLinearGroup.toGL g)⁻¹ =
       cGL ^ k := by

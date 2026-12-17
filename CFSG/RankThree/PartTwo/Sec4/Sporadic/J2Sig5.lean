@@ -2,10 +2,16 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local45
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
-public import Certificates.Certificate10019
 public import Certificates.Certificate8168
 public import Certificates.Certificate8169
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.Misc.Perm.J2EnumMain
+import Certificates.Kernel.Misc.Perm.J2EnumS
+import Certificates.Kernel.Misc.Perm.J2Fam
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,19 +22,10 @@ open CFSG.ComponentClassification.J2Cover CFSG.Certificates CFSG.Certificates.Na
   CFSG.RankThree.Asc83Table Subgroup
 open scoped commutatorElement
 
-theorem chkW_spec : chkW = true :=
-  Certificates.certificate8169.1.2.2.2.1
-
-theorem chkS_spec : chkS = true :=
-  Certificates.certificate8169.1.2.2.2.2.1
-
-theorem chkVk_spec : chkVk = true :=
-  Certificates.certificate8169.1.2.2.2.2.2.2
-
 theorem chkS_parts : chkSConj = true ∧ chkSPieces = true ∧ chkSNorm = true ∧
     chkSVWits = true ∧ chkSTrip = true ∧ chkSDistinct = true ∧ chkSCz = true ∧
     chkSProd = true ∧ chkSP3 = true ∧ chkSP3Onto = true ∧ chkSU = true ∧ chkSLaw = true := by
-  have h := chkS_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkS_true
   simp only [chkS, Bool.and_eq_true, and_assoc] at h
   exact h
 
@@ -40,7 +37,7 @@ theorem chkW_0 (i : ℕ) (hi : i < 3) :
           ((aElts.any fun f => eqA 315 (conjA 315 f u) (wg i 0)) &&
             (aElts.any fun f => eqA 315 (conjA 315 f u) (wg i 1)))) &&
         ([0, 1, 2].all fun j => j == i || !(inW j (wg i 0)))) = true := by
-  have h := chkW_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkW_true
   simp only [chkW, Bool.and_eq_true] at h
   exact List.all_eq_true.1 h.1 i (by simp; omega)
 
@@ -49,22 +46,22 @@ theorem chkW_1 : allLt cCz.pts.size (fun k =>
         inW 0 cCz.pts[k]! || inW 1 cCz.pts[k]! || inW 2 cCz.pts[k]!) &&
       [0, 1, 2].all fun i => !(commA cCz.pts[k]! (wg i 0) && commA cCz.pts[k]! (wg i 1)) ||
         inWZ i cCz.pts[k]!) = true := by
-  have h := chkW_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkW_true
   simp only [chkW, Bool.and_eq_true] at h
   exact h.2
 
 theorem chkVk_0 : (aElts.all fun f => validA 315 f) = true := by
-  have h := chkVk_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkVk_true
   simp only [chkVk, Bool.and_eq_true, and_assoc] at h
   exact h.1
 
 theorem chkVk_1 : allLt vWits.size (fun k => okA vWits[k]!) = true := by
-  have h := chkVk_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkVk_true
   simp only [chkVk, Bool.and_eq_true, and_assoc] at h
   exact h.2.1
 
 theorem chkVk_2 : allLt tripWit.size (fun k => okA tripWit[k]!) = true := by
-  have h := chkVk_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkVk_true
   simp only [chkVk, Bool.and_eq_true, and_assoc] at h
   exact h.2.2.1
 
@@ -72,7 +69,7 @@ theorem chkVk_3 : ([0, 1, 2].all fun k =>
       [vkArr k 1, vkArr k 2, compA 315 (vkArr k 1) (vkArr k 2)].all fun e =>
         (aElts.any fun f => eqA 315 (conjA 315 f e) (vkArr k 1)) &&
           (aElts.any fun f => eqA 315 (conjA 315 f e) (vkArr k 2))) = true := by
-  have h := chkVk_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkVk_true
   simp only [chkVk, Bool.and_eq_true, and_assoc] at h
   exact h.2.2.2.1
 
@@ -80,7 +77,7 @@ theorem chkVk_4 : ((List.range 4).all fun a => (List.range 4).all fun b =>
     (List.range 4).all fun c => (List.range 4).all fun a' => (List.range 4).all fun b' =>
       (List.range 4).all fun c' =>
         (a == a' && b == b' && c == c') || !(eqA 315 (phiA a b c) (phiA a' b' c'))) = true := by
-  have h := chkVk_spec
+  have h := CertificateChecks.KernelMisc.J2En.chkVk_true
   simp only [chkVk, Bool.and_eq_true, and_assoc] at h
   exact h.2.2.2.2
 
@@ -190,11 +187,9 @@ theorem aElt_spec {f : Array ℕ} (hf : f ∈ aElts) :
   exact ⟨⁅xJ, yJ⁆ ^ a * xJ ^ c, E0.mul_mem (E0.pow_mem z_mem_E0 a) (E0.pow_mem x_mem_E0 c),
     rep_mul (rep_pow rep_z' a) (rep_pow rep_x c), hv⟩
 
-theorem cConj_size : cConj.size = 3 := rfl
-
 theorem ok_c (k : Fin 3) : okA cConj[k.1]! = true := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := elts45
-  exact allLt_spec h (by rw [cConj_size]; exact k.2)
+  exact allLt_spec h (by rw [CertificateChecks.KernelMisc.J2Fam.cc_size]; exact k.2)
 
 @[expose] noncomputable def cJ (k : Fin 3) : GJ := eltOf cConj[k.1]! (ok_c k)
 
@@ -357,7 +352,7 @@ theorem Vk_le_of_mem {X : Subgroup GJ} (hXE : E0 ≤ normalizer (X : Set GJ)) {k
 
 theorem piece_a {X : Subgroup GJ} (hX2 : IsPGroup 2 X) (k : Fin 3) :
     X ⊓ centralizer ({aJ k} : Set GJ) ≤ VkJ k :=
-  fun _ hy => mem_Vk_of_two hy.2 (pow128 (two_of_mem hX2 hy.1))
+  fun _ hy => mem_Vk_of_two hy.2 (pow128 (exists_pow_two_pow_eq_one hX2 hy.1))
 
 theorem Vk_le_of_ne_bot {X : Subgroup GJ} (hX2 : IsPGroup 2 X)
     (hXE : E0 ≤ normalizer (X : Set GJ)) (k : Fin 3)
@@ -378,13 +373,11 @@ theorem chkW_parts (i : Fin 3) : isInvolA (wg i 0) = true ∧ isInvolA (wg i 1) 
   simp only [Bool.and_eq_true, and_assoc] at h
   exact h
 
-theorem wGens_size : wGens.size = 6 := rfl
-
 theorem ok_w (i : Fin 3) (j : Fin 2) : okA (wg i j) = true := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := elts45
   have hi := i.2
   have hj := j.2
-  exact allLt_spec h (by rw [wGens_size]; omega)
+  exact allLt_spec h (by rw [CertificateChecks.KernelMisc.J2Fam.wg_size]; omega)
 
 @[expose] noncomputable def wJ (i : Fin 3) (j : Fin 2) : GJ := eltOf (wg i j) (ok_w i j)
 
@@ -582,7 +575,7 @@ theorem piece_z {X : Subgroup GJ} (hX2 : IsPGroup 2 X) (hXE : E0 ≤ normalizer 
     rcases hiW with h | h
     · rw [hcomm] at h
       exact absurd h Bool.noConfusion
-    · exact mem_W_of_inWZ hry h (pow128 (two_of_mem hY2 hy))
+    · exact mem_W_of_inWZ hry h (pow128 (exists_pow_two_pow_eq_one hY2 hy))
   · intro u hu
     rcases mem_kleinSub.1 hu with h | h | h | h <;> rw [h]
     · exact one_mem _
@@ -651,10 +644,6 @@ theorem le_sup_pieces {X : Subgroup GJ} (hX2 : IsPGroup 2 X)
     · exact le_sup_right
 
 @[expose] noncomputable def SJ (k : Fin 3) : Subgroup GJ := subOf (gensS k.1)
-
-theorem getElem!_four {α : Type} [Inhabited α] (a b c d : α) :
-    #[a, b, c, d][0]! = a ∧ #[a, b, c, d][1]! = b ∧ #[a, b, c, d][2]! = c ∧
-      #[a, b, c, d][3]! = d := ⟨rfl, rfl, rfl, rfl⟩
 
 theorem gensS_zero : gensS 0 = #[vkArr 0 1, vkArr 0 2, vkArr 1 1, vkArr 1 2] := rfl
 
@@ -792,7 +781,7 @@ theorem E0_le_normalizer_S (k : Fin 3) : E0 ≤ normalizer ((SJ k : Subgroup GJ)
       f ∈ normalizer ((SJ k : Subgroup GJ) : Set GJ) := by
     intro f fArr hf hfv hc
     rw [hS]
-    refine mem_normalizer_of_conj_gens ?_
+    refine mem_normalizer_closure ?_
     rintro _ ⟨idx, h, rfl⟩
     rw [← hS]
     have hr : Rep 315 (gensS k.1)[idx] (gElt (gensS k.1) (gensS_spec k) idx h).1 := by
@@ -818,10 +807,6 @@ theorem S_mem_invariant (k : Fin 3) : SJ k ∈ invariantPiSubgroups ⊤ E0 (piOf
   rw [mem_invariantPiSubgroups_piOf_iff Nat.prime_two]
   exact ⟨le_top, isPGroup_S k, E0_le_normalizer_S k⟩
 
-theorem vWits_size : vWits.size = 12 := rfl
-
-theorem tripWit_size : tripWit.size = 3 := rfl
-
 theorem inVk_spec {k : Fin 3} {t : Array ℕ} {g : GJ} (ht : Rep 315 t g.1)
     (h : inVk k.1 t = true) : g ∈ VkJ k := by
   rw [inVk] at h
@@ -830,7 +815,7 @@ theorem inVk_spec {k : Fin 3} {t : Array ℕ} {g : GJ} (ht : Rep 315 t g.1)
   exact inV_spec hr h
 
 @[expose] noncomputable def vWitJ (idx : ℕ) (h : idx < 12) : GJ :=
-  eltOf vWits[idx]! (allLt_spec chkVk_1 (by rw [vWits_size]; exact h))
+  eltOf vWits[idx]! (allLt_spec chkVk_1 (by rw [CertificateChecks.KernelMisc.J2Fam.vw_size]; exact h))
 
 theorem rep_vWit (idx : ℕ) (h : idx < 12) : Rep 315 vWits[idx]! (vWitJ idx h).1 := rep_eltOf _
 
@@ -847,7 +832,7 @@ theorem not_pair_of {X : Subgroup GJ} (hX2 : IsPGroup 2 X) (m : ℕ) (hm : m < 3
   have hprod := X.mul_mem g0 (X.mul_mem g1 (X.mul_mem g2 g3))
   have h2' := (isTwoA_iff (rep_mul (rep_vWit (4 * m) (by omega)) (rep_mul
     (rep_vWit (4 * m + 1) (by omega)) (rep_mul (rep_vWit (4 * m + 2) (by omega))
-      (rep_vWit (4 * m + 3) (by omega)))))).2 (pow128 (two_of_mem hX2 hprod))
+      (rep_vWit (4 * m + 3) (by omega)))))).2 (pow128 (exists_pow_two_pow_eq_one hX2 hprod))
   rw [h2'] at h5
   exact Bool.noConfusion h5
 
@@ -855,14 +840,14 @@ theorem not_triple {X : Subgroup GJ} (hX2 : IsPGroup 2 X) (h0 : VkJ 0 ≤ X) (h1
     (h2 : VkJ 2 ≤ X) : False := by
   obtain ⟨t0, t1, t2, t3⟩ := chkS_trip
   have ok : ∀ j (hj : j < 3), okA tripWit[j]! = true := fun j hj =>
-    allLt_spec chkVk_2 (by rw [tripWit_size]; exact hj)
+    allLt_spec chkVk_2 (by rw [CertificateChecks.KernelMisc.J2Fam.tw_size]; exact hj)
   have g0 : eltOf _ (ok 0 (by norm_num)) ∈ X := h0 (inVk_spec (rep_eltOf _) t0)
   have g1 : eltOf _ (ok 1 (by norm_num)) ∈ X := h1 (inVk_spec (rep_eltOf _) t1)
   have g2 : eltOf _ (ok 2 (by norm_num)) ∈ X := h2 (inVk_spec (rep_eltOf _) t2)
   have hprod := X.mul_mem g0 (X.mul_mem g1 g2)
   have h2' := (isTwoA_iff (rep_mul (rep_eltOf (ok 0 (by norm_num)))
     (rep_mul (rep_eltOf (ok 1 (by norm_num))) (rep_eltOf (ok 2 (by norm_num)))))).2
-    (pow128 (two_of_mem hX2 hprod))
+    (pow128 (exists_pow_two_pow_eq_one hX2 hprod))
   rw [Bool.not_eq_true', h2'] at t3
   exact Bool.noConfusion t3
 

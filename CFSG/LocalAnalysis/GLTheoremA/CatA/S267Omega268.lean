@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Facts
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,38 +51,6 @@ theorem card_sup_zpowers_of_comm {p : ℕ} (hp : p.Prime) {E : Subgroup Ω} {x :
   have : Fact p.Prime := ⟨hp⟩
   exact CFSG.HardMathSupport.Solomon.Coordinator.i1020_card_sup_zpowers hp (orderOf_eq_prime hx hx1) hxE hc
 
-omit [Finite Ω] in
-theorem isElemAbelian_sup_zpowers {p : ℕ} {E : Subgroup Ω} {x : Ω} (hE : IsElemAbelian p E)
-    (hx : x ^ p = 1) (hc : ∀ e ∈ E, e * x = x * e) : IsElemAbelian p (E ⊔ Subgroup.zpowers x) :=
-  CFSG.HardMathSupport.Solomon.Coordinator.i1020_isElemAbelian_sup hE
-    (CFSG.HardMathSupport.Solomon.Coordinator.i1020_isElemAbelian_zpowers hx) (by
-    intro e he y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact (Commute.zpow_right (show Commute e x from hc e he) k).eq)
-
-
-omit [Finite Ω] in
-theorem exists_mul_of_comm_sup {H K : Subgroup Ω} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : Ω}
-    (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  have hN : H ≤ Subgroup.normalizer (K : Set Ω) := by
-    intro h hh
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have : h * y * h⁻¹ = y := by rw [hc h hh y hy]; group
-      rwa [this]
-    · intro hy
-      have h1 : h⁻¹ * (h * y * h⁻¹) = (h * y * h⁻¹) * h⁻¹ := hc h⁻¹ (H.inv_mem hh) _ hy
-      have h2 : y = h * y * h⁻¹ := by
-        calc y = h⁻¹ * (h * y * h⁻¹) * h := by group
-          _ = (h * y * h⁻¹) * h⁻¹ * h := by rw [h1]
-          _ = h * y * h⁻¹ := by group
-      rwa [← h2] at hy
-  have := Subgroup.coe_mul_of_left_le_normalizer_right H K hN
-  have hx' : x ∈ (H : Set Ω) * (K : Set Ω) := by rw [← this]; exact hx
-  obtain ⟨h, hh, k, hk, rfl⟩ := Set.mem_mul.1 hx'
-  exact ⟨h, hh, k, hk, rfl⟩
 
 theorem mem_zpowers_of_mem_zpowers {p : ℕ} (hp : p.Prime) {a y : Ω} (ha : a ^ p = 1) (ha1 : a ≠ 1)
     (hy : y ∈ Subgroup.zpowers a) (hy1 : y ≠ 1) : a ∈ Subgroup.zpowers y := by
@@ -97,15 +71,6 @@ section Z1
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-theorem mem_normalizer_zpowers_of_comm {d u : Ω} (h : d * u = u * d) :
-    d ∈ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup Ω) : Set Ω) := by
-  apply Subgroup.centralizer_le_normalizer _
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ((Commute.zpow_left (show Commute u d from h.symm) k)).eq
-
 theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (Q : TauCeti.PrimePower)
     (hQ2 : Q.p ≠ 2) (hQp : Q.p ≠ p) (S A : Subgroup Ω)
     (hSn : S.Normal) (hSq : CFSG.Open.IsQuasisimple ↥S) (hSc : Subgroup.center ↥S = ⊥)
@@ -123,12 +88,12 @@ theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hA0CS : A0 ≤ CS := inf_le_right
   have hA0S : ∀ c ∈ A0, ∀ s ∈ S, c * s = s * c := fun c hc s hs =>
     (Subgroup.mem_centralizer_iff.1 (hA0CS hc) s hs).symm
-  have hA0el : IsElemAbelian p A0 := isElemAbelian_mono hA hA0A
+  have hA0el : IsElemAbelian p A0 := MovingAround.l1110_isElemAbelian_of_le hA hA0A
   have ha1 : a ≠ 1 := by
     intro h; apply haS; rw [h]; exact Subgroup.one_mem _
   have hap : a ^ p = 1 := hA.2 a haA
   have haA0 : a ∉ A0 := fun h => haS (Subgroup.mem_sup_right (hA0CS h))
-  have hacomm : ∀ c ∈ A0, c * a = a * c := fun c hc => isElemAbelian_commute hA (hA0A hc) haA
+  have hacomm : ∀ c ∈ A0, c * a = a * c := fun c hc => RankThreeUC.S15.tiPair_comm hA (hA0A hc) haA
   have hrS : r ∈ S := hRS hrR
   have hrp : r ^ p = 1 := hRel.2 r hrR
   have hSbot : ∀ x ∈ A0, x ∈ S → x = 1 := by
@@ -143,7 +108,7 @@ theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     exact congrArg Subtype.val this
   have hPcard : Nat.card (A0 ⊔ Subgroup.zpowers a : Subgroup Ω) = p ^ 2 := by
     rw [card_sup_zpowers_of_comm hp hap ha1 haA0 hacomm, hA0]; ring
-  have hPel : IsElemAbelian p (A0 ⊔ Subgroup.zpowers a) := isElemAbelian_sup_zpowers hA0el hap hacomm
+  have hPel : IsElemAbelian p (A0 ⊔ Subgroup.zpowers a) := MovingAround.Lemma1210.join_zpowers_isElemAbelian_gen hA0el hap hacomm
   have hPR : ∀ x ∈ A0 ⊔ Subgroup.zpowers a, ∀ s ∈ R, x * s = s * x := by
     intro x hx s hs
     have hle : A0 ⊔ Subgroup.zpowers a ≤ Subgroup.centralizer ({s} : Set Ω) := by
@@ -154,7 +119,7 @@ theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hPRbot : (A0 ⊔ Subgroup.zpowers a) ⊓ R = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxP, hxR⟩
-    obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_comm_sup (fun c hc y hy => by
+    obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun c hc y hy => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       exact (Commute.zpow_right (show Commute c a from hacomm c hc) k).eq) hxP
     have hyS : y ∈ S ⊔ CS := by
@@ -174,11 +139,11 @@ theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hRnP : R ≤ Subgroup.normalizer ((A0 ⊔ Subgroup.zpowers a : Subgroup Ω) : Set Ω) :=
     hRcP.trans (Subgroup.centralizer_le_normalizer _)
   have hBcard : Nat.card ((A0 ⊔ Subgroup.zpowers a) ⊔ R : Subgroup Ω) = p ^ 4 := by
-    have := card_sup_mul_card_inf_of_le_normalizer hRnP
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hRnP
     rw [hPRbot, Subgroup.card_bot, mul_one, hPcard, hRc] at this
     rw [this]; ring
   have hBel : IsElemAbelian p ((A0 ⊔ Subgroup.zpowers a) ⊔ R) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i1020_isElemAbelian_sup hPel hRel hPR
+    IsElemAbelian.sup_of_commute hPel hRel hPR
   have hrA0 : r ∉ A0 := fun h => hr1 (hSbot r h hrS)
   have hrcomm : ∀ c ∈ A0, c * r = r * c := fun c hc => hA0S c hc r hrS
   have hDcard : Nat.card (A0 ⊔ Subgroup.zpowers r : Subgroup Ω) = p ^ 2 := by
@@ -239,11 +204,11 @@ theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     refine ⟨Subgroup.zpowers u, ?_, ?_, ?_, ?_⟩
     · intro h
       exact hu1 (Subgroup.zpowers_eq_bot.1 h)
-    · exact isPGroup_of_isElemAbelian (CFSG.HardMathSupport.Solomon.Coordinator.i1020_isElemAbelian_zpowers hu2)
-    · refine sup_le (fun c hc => mem_normalizer_zpowers_of_comm (hA0S c hc u huS))
-        (Subgroup.zpowers_le.2 (mem_normalizer_zpowers_of_comm hur.symm))
+    · exact RankThreeTheoremC.isPGroup_of_openIsElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu2)
+    · refine sup_le (fun c hc => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hA0S c hc u huS))
+        (Subgroup.zpowers_le.2 (CGT.Hall82.Setting.normalizer_zpowers_of_commute hur.symm))
     · rw [hSD]
-      exact fun j hj => mem_normalizer_zpowers_of_comm (huJ j hj)
+      exact fun j hj => CGT.Hall82.Setting.normalizer_zpowers_of_commute (huJ j hj)
   · rw [hSD]; exact hJc
   · rw [hSD]
     exact sup_le (sup_le (fun c hc => hJnorm c hc) (le_sup_left.trans hJn)) (le_sup_right.trans hJn)
@@ -252,8 +217,8 @@ theorem conc268_of_Z1 (hZ1 : S267FactZ1) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     rw [centMod_iff]
     constructor
     · intro hbM
-      obtain ⟨x, hx, s, hs, rfl⟩ := exists_mul_of_comm_sup hPR hb
-      obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_comm_sup (fun c hc y hy => by
+      obtain ⟨x, hx, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_comm hPR hb
+      obtain ⟨c, hc, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun c hc y hy => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
         exact (Commute.zpow_right (show Commute c a from hacomm c hc) k).eq) hx
       have hb₁ : y * s ∈ centModSubgroup p J := by
@@ -316,12 +281,12 @@ theorem conc268_of_Z3 (hZ3 : S267FactZ3) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hA0CS : A0 ≤ CS := inf_le_right
   have hA0S : ∀ c ∈ A0, ∀ s ∈ S, c * s = s * c := fun c hc s hs =>
     (Subgroup.mem_centralizer_iff.1 (hA0CS hc) s hs).symm
-  have hA0el : IsElemAbelian p A0 := isElemAbelian_mono hA hA0A
+  have hA0el : IsElemAbelian p A0 := MovingAround.l1110_isElemAbelian_of_le hA hA0A
   have hb1 : b ≠ 1 := by
     intro h; apply hbC; rw [h]; exact Subgroup.one_mem _
   have hbp : b ^ p = 1 := hA.2 b hbA
   have hbA0 : b ∉ A0 := fun h => hbC (hA0CS h)
-  have hbcomm : ∀ c ∈ A0, c * b = b * c := fun c hc => isElemAbelian_commute hA (hA0A hc) hbA
+  have hbcomm : ∀ c ∈ A0, c * b = b * c := fun c hc => RankThreeUC.S15.tiPair_comm hA (hA0A hc) hbA
   have hDcard : Nat.card (A0 ⊔ Subgroup.zpowers b : Subgroup Ω) = p ^ 2 := by
     rw [card_sup_zpowers_of_comm hp hbp hb1 hbA0 hbcomm, hA0]; ring
   have haD' : a ∉ (A0 ⊔ Subgroup.zpowers b : Subgroup Ω) := by rw [sup_comm]; exact haD
@@ -331,7 +296,7 @@ theorem conc268_of_Z3 (hZ3 : S267FactZ3) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     intro h; apply haD'; rw [h]; exact Subgroup.one_mem _
   have hap : a ^ p = 1 := hA.2 a haA
   have hDa : ∀ d ∈ (A0 ⊔ Subgroup.zpowers b : Subgroup Ω), d * a = a * d := fun d hd =>
-    isElemAbelian_commute hA (hDA hd) haA
+    RankThreeUC.S15.tiPair_comm hA (hDA hd) haA
   have hEcard : Nat.card ((A0 ⊔ Subgroup.zpowers b) ⊔ Subgroup.zpowers a : Subgroup Ω) = p ^ 3 := by
     rw [card_sup_zpowers_of_comm hp hap ha1 haD' hDa, hDcard]; ring
   have hEA : (A0 ⊔ Subgroup.zpowers b) ⊔ Subgroup.zpowers a ≤ A :=
@@ -368,11 +333,11 @@ theorem conc268_of_Z3 (hZ3 : S267FactZ3) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   · refine ⟨Subgroup.zpowers u, ?_, ?_, ?_, ?_⟩
     · intro h
       exact hu1 (Subgroup.zpowers_eq_bot.1 h)
-    · exact isPGroup_of_isElemAbelian (CFSG.HardMathSupport.Solomon.Coordinator.i1020_isElemAbelian_zpowers hu2)
-    · exact sup_le (fun c hc => mem_normalizer_zpowers_of_comm (hA0S c hc u huS))
-        (Subgroup.zpowers_le.2 (mem_normalizer_zpowers_of_comm hub.symm))
+    · exact RankThreeTheoremC.isPGroup_of_openIsElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu2)
+    · exact sup_le (fun c hc => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hA0S c hc u huS))
+        (Subgroup.zpowers_le.2 (CGT.Hall82.Setting.normalizer_zpowers_of_commute hub.symm))
     · rw [hSD]
-      exact fun j hj => mem_normalizer_zpowers_of_comm (huJ j hj)
+      exact fun j hj => CGT.Hall82.Setting.normalizer_zpowers_of_commute (huJ j hj)
   · rw [hSD]; exact hJc
   · rw [hSD]; exact hJn
   · rw [hSD]

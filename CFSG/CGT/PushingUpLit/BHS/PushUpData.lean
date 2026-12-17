@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.Defs
 public import CFSG.CGT.PushingUpLit.BHS.NatQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.CGT.PushingUpLit.BHS
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell
 open scoped LinearAlgebra.Projectivization Pointwise
-
-theorem mem_centralizer_subgroupOf_iff' {Γ : Type*} [Group Γ] {B X : Subgroup Γ} (hBX : B ≤ X)
-    (x : X) : x ∈ Subgroup.centralizer ((B.subgroupOf X : Subgroup X) : Set X) ↔
-      (x : Γ) ∈ Subgroup.centralizer (B : Set Γ) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h b hb
-    exact congrArg Subtype.val (h ⟨b, hBX hb⟩ hb)
-  · intro h b hb
-    exact Subtype.ext (h b hb)
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {F : Type} [Field F] [Finite F] [CharP F 2]
 
@@ -42,8 +33,8 @@ theorem exists_natQuotSetting_of_isMinParabolic2 {P T V : Subgroup Γ} (hmin : I
   have hVn' : (V.subgroupOf P).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hVP).mpr hVn
   have hVe' : IsElemAbelian 2 (V.subgroupOf P) := by
-    refine ⟨GammaExtra.isMulCommutative_iff_forall.mpr fun a ha b hb => ?_, fun x hx => ?_⟩
-    · exact Subtype.ext (GammaExtra.isMulCommutative_iff_forall.mp hVe.1 _
+    refine ⟨wsup_isMulCommutative_iff.mpr fun a ha b hb => ?_, fun x hx => ?_⟩
+    · exact Subtype.ext (wsup_isMulCommutative_iff.mp hVe.1 _
         (Subgroup.mem_subgroupOf.mp ha) _ (Subgroup.mem_subgroupOf.mp hb))
     · exact Subtype.ext (by simpa using hVe.2 _ (Subgroup.mem_subgroupOf.mp hx))
   refine ⟨K.subgroupOf P, ?_⟩
@@ -80,7 +71,7 @@ theorem exists_natQuotSetting_of_isMinParabolic2 {P T V : Subgroup Γ} (hmin : I
     (by
       ext x
       rw [MonoidHom.mem_ker, ← MonoidHom.mem_ker, hαk, Subgroup.mem_subgroupOf,
-        mem_centralizer_subgroupOf_iff' hVP])
+        mem_centralizer_subgroupOf_iff hVP])
     (β.comp (Subgroup.subgroupOfEquivOfLe hVP).toMonoidHom)
     (hβ.comp (Subgroup.subgroupOfEquivOfLe hVP).surjective)
     (fun h v v' hv' => hβe h (Subgroup.subgroupOfEquivOfLe hVP v)

@@ -162,7 +162,7 @@ theorem uc22s21ru3b_not_dvd_card (D : Data G) (Ch : Choice2011 G) (st : Standing
   have := hsol
   have hsolX : Group.IsSolvable ↥X :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hXY)
-  have hTXs : IsSylowIn 2 D.T X := uc22p22ta_isSylowIn D hTX
+  have hTXs : IsSylowIn 2 D.T X := PartTwo.TwelveShort.isSylowIn_of_le D hTX
   have hpX : p ∣ Nat.card X := uc22s21ru3b_dvd_card hTXs hcov hpi
   rcases uc22s21ru3a_le_or_le hTXs hcov hsolX hH₁.1 hH₂.1 (hfX X hXM hTX) with h | h
   · exact uc22s21ru3b_false_of_le D Ch st h211 h1930 c hp hsp hH₁ hTX hXM hsolX hpi hpX h

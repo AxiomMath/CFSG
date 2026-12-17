@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.EvenCenterSection
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -219,7 +220,7 @@ theorem exists_central_cover_of_odd_kernel {X : Type*} [Group X] [Finite X] (m :
   set iso : K ⧸ C ≃* X ⧸ Y := (QuotientGroup.quotientMulEquivOfEq hCker).trans
     (QuotientGroup.quotientKerEquivOfSurjective πK hπKs) with hiso
   have hsimple : IsSimpleGroup (K ⧸ C) := iso.isSimpleGroup
-  obtain ⟨hU', hU'card⟩ := isElementaryAbelian_map_mulEquiv iso.symm hUel
+  obtain ⟨hU', hU'card⟩ := RankThree.PartOne.isElementaryAbelian_map_of_mulEquiv iso.symm hUel
   have : Group.IsPerfect K := hKperf
   have hCcen : C ≤ center K := le_center_of_sylow_pRank_le m C hCnil hCodd hCsyl hCrank hsimple
     (U.map iso.symm.toMonoidHom) hU' (hU'card.trans hUcard)

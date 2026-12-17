@@ -6,6 +6,8 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.LocalAnalysis.StandardType.GGSixOddIndexCore
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -46,11 +48,6 @@ theorem ggRCS_isSubnormal_of_top {H K : Subgroup X} (h : IsSubnormal H K) (hK : 
     H.IsSubnormal :=
   h.mathlib (by rw [hK]; exact Subgroup.IsSubnormal.top)
 
-theorem ggRCS_isComponent_of_isComponentOf_top {K : Subgroup X} (hK : IsComponentOf K ⊤) :
-    CFSG.IsComponent K :=
-  ⟨(CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK.2.2,
-    ggRCS_isSubnormal_of_top hK.2.1 rfl⟩
-
 theorem ggRCS_isComponentOf_map_quot {V S Q : Subgroup X} (hSV : S ≤ V) (hsn : IsSubnormal S V)
     [(Q.subgroupOf V).Normal] [(Q.subgroupOf S).Normal]
     (hq : CFSG.IsQuasisimple (↥S ⧸ Q.subgroupOf S)) :
@@ -72,7 +69,7 @@ theorem ggRCS_isComponentOf_map_quot {V S Q : Subgroup X} (hSV : S ≤ V) (hsn :
   · have h1 : IsSubnormal (S.subgroupOf V) ⊤ := by
       have h := ggAssemblyIsSubnormal_subgroupOf hsn V
       rwa [Subgroup.subgroupOf_self] at h
-    have h2 := ggIsSubnormal_map π h1
+    have h2 := LayerCores.ggSubnormal_map π h1
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
   · exact (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq)
@@ -331,7 +328,7 @@ theorem ggRCS_hypRestII [Finite X] {p : ℕ} [Fact p.Prime] {V E K : Subgroup X}
   obtain ⟨a, c, hac⟩ := hKnat.2.2
   exact ⟨IsSimpleGroup.isSimpleGroup_of_surjective eK.symm.toMonoidHom eK.symm.surjective,
     ⟨eK.symm a, eK.symm c, fun h => hac (eK.symm.injective (by rw [map_mul, map_mul, h]))⟩,
-    inCatalog_of_mulEquiv eK hcat⟩
+    ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv eK hcat⟩
 
 end Quotient
 
@@ -399,7 +396,7 @@ theorem ggRCS_layer_ne_bot {p : ℕ} (hp : p.Prime) {V E K S : Subgroup X} (hEV 
       exact h2
     have hnil : Group.IsNilpotent ↥O2 := (CFSG.pCore_isPGroup (p := 2)).isNilpotent
     have h2 : (S.subgroupOf H).map ι = ⊥ :=
-      CFSG.SeitzReduction.perfect_eq_bot_of_le inferInstance
+      perfect_eq_bot_of_le inferInstance
         (by rw [← Subgroup.map_commutator, hS'perf]) h1
     have hSU : ∀ s ∈ S, s ∈ U := by
       intro s hs
@@ -453,7 +450,7 @@ theorem ggRCS_layer_ne_bot {p : ℕ} (hp : p.Prime) {V E K S : Subgroup X} (hEV 
     have h1 : IsSubnormal (S.subgroupOf H) ⊤ := by
       have h := ggAssemblyIsSubnormal_subgroupOf hsn H
       rwa [Subgroup.subgroupOf_eq_top.mpr hHV] at h
-    have h2 := ggIsSubnormal_map ρ h1
+    have h2 := LayerCores.ggSubnormal_map ρ h1
     rwa [Subgroup.map_top_of_surjective _ hρs] at h2
   intro hbot
   have hle : C ≤ LargeEvenLayer (⊤ : Subgroup (GGHypQuot Ht)) := le_sSup hCcomp

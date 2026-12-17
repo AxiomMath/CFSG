@@ -51,7 +51,7 @@ theorem ggResII_dispatch_leaf [Module.Finite (ZMod p) V] (H : GGResIIHyp p b ML 
     (hCsl : C.IsSimplyLaced) (hCdiag : ∀ i, C i i = 2) {ib : Fin n} (hib : e ib = b)
     (targets : List (ℕ × ℕ × ℕ × ℕ)) (allowed : List (Fin n))
     (htA : 2 ≤ n → ggInv (CartanMatrix.A n) ∈ targets)
-    (htD : 5 ≤ n → Odd n → ggInv (CartanMatrix.D n) ∈ targets)
+    (htD : 5 ≤ n → Odd n → ggInv ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ∈ targets)
     (htE : ∀ hn : 6 = n, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm) (Fin.cast hn.symm))
       ∈ targets)
     (hcert : ∀ r : Fin n → Bool, ggInv (ggKmat C ib r) ∈ targets →

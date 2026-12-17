@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarCent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,15 +13,6 @@ open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdBal
 section Bound
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgroup G} {z u : G}
-
-theorem eq_one_or_eq_of_mem_zpowers_two {X : Type*} [Group X] {y w : X} (hy : orderOf y = 2)
-    (hw : w ∈ zpowers y) : w = 1 ∨ w = y := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hw
-  have hy' : (orderOf y : ℤ) = 2 := by rw [hy]; rfl
-  rw [← zpow_mod_orderOf, hy']
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
 
 theorem card_dvd_of_caseI (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q z u)
     (e : L ≃* alternatingGroup (Fin n)) (hn : 11 ≤ n) {S₀ : Finset (Fin n)} (hS₀ : S₀.card = 3)
@@ -65,7 +58,7 @@ theorem card_dvd_of_caseI (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo L Q 
     rw [injective_iff_map_eq_one]
     intro σ hσ
     have hmem : θ σ ∈ K := (QuotientGroup.eq_one_iff _).1 hσ
-    rcases eq_one_or_eq_of_mem_zpowers_two hzord hmem with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hzord hmem with h1 | h1
     · exact hθinj (h1.trans (map_one θ).symm)
     · exact absurd h1 (thetaHom_ne_z h d T e S₀ ht σ)
   have hφbij : Function.Bijective φ := by

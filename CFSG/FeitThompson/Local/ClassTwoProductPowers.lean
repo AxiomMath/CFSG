@@ -2,6 +2,8 @@ module
 public import Mathlib.Data.Nat.Choose.Basic
 public import CFSG.FeitThompson.Local.CentralCommutatorPowers
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -17,10 +19,6 @@ variable {P : Type*} [Group P] {x y : P}
 theorem succ_mul_pred_div_two (n : ℕ) : (n + 1) * (n + 1 - 1) / 2 = n + n * (n - 1) / 2 := by
   rw [← Nat.choose_two_right, ← Nat.choose_two_right, Nat.choose_succ_succ n 1]
   simp
-
-theorem commutatorElement_mem_center_of_commutator_le_center
-    (h : commutator P ≤ Subgroup.center P) (x y : P) : ⁅x, y⁆ ∈ Subgroup.center P :=
-  h (by rw [commutator_def]; exact Subgroup.commutator_mem_commutator trivial trivial)
 
 theorem inv_mul_inv_mul_mul_eq_commutatorElement_of_mem_center
     (h : ⁅y, x⁆ ∈ Subgroup.center P) : y⁻¹ * x⁻¹ * y * x = ⁅y, x⁆ := by
@@ -61,18 +59,14 @@ theorem mul_pow_of_commutator_le_center (h : commutator P ≤ Subgroup.center P)
     (n : ℕ) : (x * y) ^ n = x ^ n * y ^ n * (y⁻¹ * x⁻¹ * y * x) ^ (n * (n - 1) / 2) :=
   mul_pow_of_mem_center
     ((inv_mul_inv_mul_mul_eq_commutatorElement_of_mem_center
-        (commutatorElement_mem_center_of_commutator_le_center h y x)).symm ▸
-      commutatorElement_mem_center_of_commutator_le_center h y x) n
+        (central_of_class h y x)).symm ▸
+      central_of_class h y x) n
 
 theorem mul_pow_commutatorElement_of_commutator_le_center
     (h : commutator P ≤ Subgroup.center P) (x y : P) (n : ℕ) :
     (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ (n * (n - 1) / 2) := by
   rw [mul_pow_of_commutator_le_center h x y n,
     inv_mul_inv_mul_mul_eq_commutatorElement_of_mem_center
-      (commutatorElement_mem_center_of_commutator_le_center h y x)]
-
-theorem mul_pow_choose_of_commutator_le_center (h : commutator P ≤ Subgroup.center P) (x y : P)
-    (n : ℕ) : (x * y) ^ n = x ^ n * y ^ n * ⁅y, x⁆ ^ n.choose 2 := by
-  rw [Nat.choose_two_right, mul_pow_commutatorElement_of_commutator_le_center h]
+      (central_of_class h y x)]
 
 end CFSG.FeitThompson

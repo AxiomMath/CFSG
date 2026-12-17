@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.F112STits
 public import CFSG.Quasithin.Recognition.CertTwoF4Outer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -80,7 +81,7 @@ theorem mem_titsD_of_sq (h : TitsRankCheck) {x : Equiv.Perm (Fin 1755)} (hx : x 
     have h3 : (x' ^ n) * (x' ^ n) = 1 := by
       rw [← zpow_add, ← two_mul, zpow_mul, h2, one_zpow]
     simpa [pow_one, sq] using h3
-  obtain ⟨m, hm⟩ := exists_conj_le_sylow twoF4Sylow hxp
+  obtain ⟨m, hm⟩ := exists_conj_le_sylow_two twoF4Sylow hxp
   have hy := hm x' (Subgroup.mem_zpowers x')
   rw [coe_twoF4Sylow, Subgroup.mem_subgroupOf] at hy
   have hy' : (m : Equiv.Perm (Fin 1755)) * x * (m : Equiv.Perm (Fin 1755))⁻¹ ∈ twoF4Q2 := hy

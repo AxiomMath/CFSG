@@ -4,6 +4,9 @@ public import CFSG.LinearAlgebra.LinearGroups.SLThreeRootGeneration
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -36,20 +39,6 @@ private lemma omega_cube [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ^
     _ = ω * (ω + 1) := by rw [h2]
     _ = ω ^ 2 + ω := by ring
     _ = 1 := omega_sq_add_omega hω
-
-private lemma omega_ne_one [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  intro h
-  have h2 := omega_sq_add_omega hω
-  rw [h] at h2
-  simp only [one_pow] at h2
-  have h3 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-  rw [h3] at h2
-  exact zero_ne_one h2
-
-private lemma omega_ne_zero [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω
-  norm_num at hω
 
 private lemma orderOf_omega [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
     orderOf ω = 3 := by
@@ -285,22 +274,10 @@ private lemma unitary_SL_of_matrix [CharP K 2] {σ : K ≃+* K}
   simpa [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_transpose,
     JSL_coe] using h'
 
-private lemma sl_transpose_mul (A B : SpecialLinearGroup (Fin 3) K) :
-    (A * B).transpose = B.transpose * A.transpose := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  simp only [Matrix.SpecialLinearGroup.coe_transpose, Matrix.SpecialLinearGroup.coe_mul]
-  rw [Matrix.transpose_mul]
-
-private lemma sl_transpose_one : (1 : SpecialLinearGroup (Fin 3) K).transpose = 1 := by
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  simp [Matrix.SpecialLinearGroup.coe_transpose, Matrix.one_apply, eq_comm]
-
 private lemma sl_transpose_inv (A : SpecialLinearGroup (Fin 3) K) :
     (A.transpose)⁻¹ = (A⁻¹).transpose := by
   have h : A.transpose * (A⁻¹).transpose = 1 := by
-    rw [← sl_transpose_mul, inv_mul_cancel, sl_transpose_one]
+    rw [← slTranspose_mul, inv_mul_cancel, sl_transpose_one]
   exact inv_eq_of_mul_eq_one_right h
 
 private lemma sl_map_transpose (σ : K ≃+* K) (A : SpecialLinearGroup (Fin 3) K) :
@@ -340,7 +317,7 @@ private lemma graphField_fixed_of_unitary [CharP K 2] {ω : K} (_hω : ω ^ 2 + 
         = ((SpecialLinearGroup.map σ.toRingHom C').transpose *
             (SpecialLinearGroup.map σ.toRingHom X).transpose *
             (SpecialLinearGroup.map σ.toRingHom C).transpose) * (C * X * C') := by
-          rw [map_mul, map_mul, sl_transpose_mul, sl_transpose_mul]
+          rw [map_mul, map_mul, slTranspose_mul, slTranspose_mul]
           group
       _ = (C * J) * (SpecialLinearGroup.map σ.toRingHom X).transpose * (J * C') *
             (C * X * C') := by rw [hC'bar, hCbar]
@@ -439,7 +416,7 @@ private lemma graphField_image_diag_of_diagSL [CharP K 2] {ω : K} (hω : ω ^ 2
         = ((SpecialLinearGroup.map σ.toRingHom (changeOfBasisInv (K := K) hω)).transpose *
             (SpecialLinearGroup.map σ.toRingHom (diagSL (K := K) hlam)).transpose *
             (SpecialLinearGroup.map σ.toRingHom (changeOfBasis hω)).transpose) := by
-          rw [map_mul, map_mul, sl_transpose_mul, sl_transpose_mul]
+          rw [map_mul, map_mul, slTranspose_mul, slTranspose_mul]
           group
       _ = ((changeOfBasis hω * JSL) * diagSL (K := K) hσlam *
             (JSL * changeOfBasisInv (K := K) hω)) := by
@@ -604,34 +581,22 @@ theorem closure_fixed_union_diag_eq_top [Finite K] [CharP K 2] {ω : K}
 
 theorem frobenius_pow_apply [Finite K] [CharP K 2] (m : ℕ) (x : K) :
     ((frobeniusAut 2 K) ^ m) x = x ^ (2 ^ m) :=
-  CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius (K := K) (p := 2)
-    (φ := frobeniusAut 2 K) (frobeniusAut_apply 2 K) m x
+  pow_apply_eq_pow_of_frobenius (F := K) (p := 2)
+    (σ := frobeniusAut 2 K) (frobeniusAut_apply 2 K) m x
 
 theorem frobenius_pow_apply_omega [Finite K] [CharP K 2] {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     {m : ℕ} (hm : Odd m) : ((frobeniusAut 2 K) ^ m) ω = ω ^ 2 := by
   rw [frobenius_pow_apply]
   exact omega_pow_odd hω hm
 
-private lemma two_pow_mod_three (i : ℕ) :
-    2 ^ i % 3 = if i % 2 = 0 then 1 else 2 := by
-  rcases Nat.even_or_odd i with ⟨t, rfl⟩ | ⟨t, rfl⟩
-  · rw [show t + t = 2 * t by omega, pow_mul, show 2 ^ 2 = 4 by norm_num]
-    have h4 : 4 ^ t % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-    rw [h4]
-    simp
-  · rw [pow_succ, pow_mul, show 2 ^ 2 = 4 by norm_num]
-    have h4 : 4 ^ t % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-    rw [Nat.mul_mod, h4]
-    simp
-
 private lemma parity_of_two_pow_mod_three {i eps : ℕ} (heps : eps ≤ 1)
     (h : 2 ^ i % 3 = 2 ^ eps % 3) : i % 2 = eps := by
   interval_cases eps
-  · rw [two_pow_mod_three] at h
+  · rw [tc_two_pow_mod_three] at h
     by_cases hi : i % 2 = 0
     · exact hi
     · simp [hi] at h
-  · rw [two_pow_mod_three] at h
+  · rw [tc_two_pow_mod_three] at h
     simp at h
     by_cases hi : i % 2 = 0
     · simp [hi] at h
@@ -742,11 +707,11 @@ theorem mem_zpowers_frobenius_mul_dualAut [Finite K] [CharP K 2] {n eps : ℕ}
     rw [Int.toNat_of_nonneg hjn]
     exact hz
   have hφpow : (φ ^ i) ω = ω ^ (2 ^ i) :=
-    CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius (K := K) (p := 2) (φ := φ)
+    pow_apply_eq_pow_of_frobenius (F := K) (p := 2) (σ := φ)
       hφapply i ω
   have hσpow : σ ω = ω ^ (2 ^ i) := by rw [← hi]; exact hφpow
   have hpowEq : ω ^ (2 ^ i) = ω ^ (2 ^ eps) := by rw [← hσpow]; exact hσω
-  let u : Kˣ := Units.mk0 ω (omega_ne_zero hω)
+  let u : Kˣ := Units.mk0 ω (ggNSPosPF3C_omega_ne_zero hω)
   have huorder : orderOf u = 3 := by
     rw [← orderOf_units]
     change orderOf ω = 3

@@ -111,7 +111,7 @@ theorem v2g_hnot [Finite W] (hD : D3Std M L T L V) (hVc : V = commSub V L) (π :
       refine Subgroup.mem_sup.2 ⟨y, hy, y⁻¹ * x, ?_, by group⟩
       rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, hyx, inv_mul_cancel]
     have h4 : commSub (V.map (m : MulAut W).toMonoidHom) L = V.map (m : MulAut W).toMonoidHom := by
-      have := commSub_map_conj (m : MulAut W) V L
+      have := ASVolI.burnsideKC_commSub_map_conj (m : MulAut W) V L
       rw [hLconj m hm, ← hVc] at this
       exact this
     calc V.map (m : MulAut W).toMonoidHom = commSub (V.map (m : MulAut W).toMonoidHom) L := h4.symm
@@ -189,11 +189,11 @@ theorem v2g_twoTypeBase [Finite W] (hD : D3Std M L T L V) (π : W →* Q)
     have hsT : (s : MulAut W) ∈ T := Subgroup.mem_subgroupOf.mp hs
     rcases h4 _ hsT with h | h
     · left
-      rw [v2g_smul_map π hπM, mem_stabSub_iff_map_eq.mp h]
+      rw [v2g_smul_map π hπM, StabLat.mem_stabSub_iff_map.mp h]
     · right
       rw [v2g_smul_map π hπM, v2g_smul_map π hπM]
       have h1 : V.map ((t : MulAut W)⁻¹ * (s : MulAut W)).toMonoidHom = V :=
-        mem_stabSub_iff_map_eq.mp h
+        StabLat.mem_stabSub_iff_map.mp h
       have h2 : V.map (s : MulAut W).toMonoidHom = V.map (t : MulAut W).toMonoidHom := by
         have e : (s : MulAut W) = (t : MulAut W) * ((t : MulAut W)⁻¹ * (s : MulAut W)) := by group
         conv_lhs => rw [e]

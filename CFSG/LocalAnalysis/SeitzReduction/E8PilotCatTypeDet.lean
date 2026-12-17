@@ -121,7 +121,7 @@ theorem ordTwistedA_ne_ordE7 {u g f : ℕ} (hu : 2 ≤ u) (hg : 1 ≤ g) (hf : 1
   fun h => ordE7_ne_ordTwistedA hf hu hg h.symm
 
 theorem ordG2_ne_ordE7 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) : ordG2 (2 ^ g) ≠ ordE7 (2 ^ f) :=
-  ne_ordE7_of_profile (F4Pilot.EvenExc.profile_ordG2' hg) (w := g * 6) (Or.inl dvd_rfl)
+  ne_ordE7_of_profile (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg) (w := g * 6) (Or.inl dvd_rfl)
     (fun k hk => by
       rcases hk with h | h <;> exact le_mul_of_dvd_mul hg (by norm_num) (by norm_num) h)
     hf (fun h1 h2 => by omega)
@@ -226,14 +226,14 @@ theorem evenLieOrder_eq_ordE7 {t : StatedLieTag} {n g f : ℕ}
 
 theorem eq_zero_one_le_of_lieModel_E7 {X : Type} [Group X] {n f : ℕ} (h : LieModel X .E7 n 2 f) :
     n = 0 ∧ 1 ≤ f := by
-  have hadm := F4Pilot.statedLieAdmissible_of_lieModel h
+  have hadm := LieModel.admissible h
   exact ⟨hadm.2.2, hadm.2.1⟩
 
 theorem isSimpleGroup_of_lieModel_E7
     {X : Type} [Group X] {n p f : ℕ}
     (h : LieModel X .E7 n p f) : IsSimpleGroup X :=
   (LieType.Simplicity.fam_e7_simplicity X p f
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2
 
 section Orders
 
@@ -241,13 +241,13 @@ section Orders
 theorem card_of_lieModel_E7_two {X : Type} [Group X] {n f : ℕ} (h : LieModel X .E7 n 2 f) :
     Nat.card X = ordE7 (2 ^ f) :=
   Timmesfeld.card_chevalleyExceptionalModel_two
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
 
 theorem lieModel_E7_two_unique_classicalOrSuzuki_of_card_eq {X Y : Type} [Group X] [Group Y]
     {f : ℕ} (h7 : LieModel X .E7 0 2 f) {t : StatedLieTag} {n f' : ℕ}
     (ht : t ∈ classicalTags ∨ t = .twistedB2) (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .E7 ∧ n = 0 ∧ f' = f := by
-  refine evenLieOrder_eq_ordE7 (F4Pilot.statedLieAdmissible_of_lieModel h)
+  refine evenLieOrder_eq_ordE7 (LieModel.admissible h)
     (eq_zero_one_le_of_lieModel_E7 h7).2 ?_
   rw [← F4Pilot.card_eq_evenLieOrder_of_classicalOrSuzuki ht h, hcard,
     card_of_lieModel_E7_two h7]
@@ -265,7 +265,7 @@ theorem not_lieModel_classicalOrSuzuki_of_card_eq_E7 {X Y : Type} [Group X] [Gro
 theorem lieModel_E7_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y] {f : ℕ}
     (h7 : LieModel X .E7 0 2 f) {t : StatedLieTag} {n f' : ℕ} (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .E7 ∧ n = 0 ∧ f' = f := by
-  refine evenLieOrder_eq_ordE7 (F4Pilot.statedLieAdmissible_of_lieModel h)
+  refine evenLieOrder_eq_ordE7 (LieModel.admissible h)
     (eq_zero_one_le_of_lieModel_E7 h7).2 ?_
   rw [← F4Pilot.card_eq_evenLieOrder h, hcard, card_of_lieModel_E7_two h7]
 

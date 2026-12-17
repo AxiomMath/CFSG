@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInne
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 import CFSG.LocalAnalysis.RankThreeTheoremC.PConstrainedOvergroups
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -108,7 +109,7 @@ theorem le_of_isPConstrained_aux_le_normalizer (Ps : Sylow p H) :
     refine le_trans (le_inf le_normalizer ?_) inf_normalizer_le_normalizer_inf
     rw [normalizer_eq_top_iff.mpr (CFSG.Op_p'p_normal p H)]
     exact le_top
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.map_subtype_le_normalizer_map_subtype hPQ
+  exact normalizer_map_subtype hPQ
 
 theorem le_of_isPConstrained_aux_inf_centralizer_le (Ps : Sylow p H)
     (hH : CFSG.ABGLocalTools.IsPConstrained p H) :
@@ -135,7 +136,7 @@ theorem le_of_isPConstrained_aux_le_of_normalizer_le {M : Subgroup G} (Ps : Sylo
       (((Ps : Subgroup H) ⊓ CFSG.Op_p'p p H).map H.subtype) ((CFSG.Op_p'p p H).map H.subtype) :=
     (CFSG.ABGLocalTools.isSylowOf_map_subtype_iff H).mpr hsyl
   have hfrat := CFSG.LocalAnalysis.RankThreeTheoremC.le_sup_normalizer_of_isSylowOf
-    (CFSG.ABGLocalTools.le_normalizer_map_subtype H (CFSG.Op_p'p p H)) hsylG
+    (le_normalizer_map_subtype' H (CFSG.Op_p'p p H)) hsylG
   have hY : (CFSG.Op_p'p p H).map H.subtype ≤ M := by
     rw [← hsup, Subgroup.map_sup]
     exact sup_le hKM (le_normalizer.trans hNR)

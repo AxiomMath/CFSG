@@ -20,7 +20,7 @@ theorem conjPerm_apply (n : ℕ) (σ : Perm (Fin n)) (g : alternatingGroup (Fin 
 
 theorem conjPerm_surjective {n : ℕ} (hn : n = 5 ∨ 7 ≤ n) : Function.Surjective (conjPerm n) := by
   intro f
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hn f
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hn f
   exact ⟨σ, MulEquiv.ext fun g => Subtype.ext (by rw [conjPerm_apply, hσ])⟩
 
 theorem conjPerm_injective {n : ℕ} (hn : 4 ≤ n) : Function.Injective (conjPerm n) := by
@@ -67,3 +67,18 @@ theorem isSolvable_outer_alternatingGroup {n : ℕ} (hn : n = 5 ∨ 7 ≤ n) :
   ⟨isSolvable_of_card_dvd_two (index_inner_dvd_two hn), index_inner_dvd_two hn⟩
 
 end CFSG.Quasithin.SteinbergCB
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+
+public theorem exph_fin_card_mulAut_alt_five :
+    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
+  have hbij : Function.Bijective (CFSG.Quasithin.SteinbergCB.conjPerm 5) :=
+    ⟨CFSG.Quasithin.SteinbergCB.conjPerm_injective (by norm_num),
+      CFSG.Quasithin.SteinbergCB.conjPerm_surjective (Or.inl rfl)⟩
+  rw [← Nat.card_congr (MulEquiv.ofBijective (CFSG.Quasithin.SteinbergCB.conjPerm 5) hbij).toEquiv,
+    Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
+  norm_num
+
+end CFSG.StandardType.LieKnownR2.ExcPos

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.H13.A6S1372L19c
 public import CFSG.Quasithin.H13.A6S1372L74g
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -58,7 +60,7 @@ theorem inf_centralizer_R2_eq (hNS : ¬ LieModel G .PSp 3 2 1)
     exact (Subgroup.mem_centralizer_iff.mp hu.2 q hq).symm
   exact centralizer_twoReducedProduct_eq le_sup_left hXK
     (hU₀Q.trans ((QH_le_R1 hH).trans le_sup_right)) (hXH.trans S.le_normalizer_U0)
-    (A1b.isElemAbelian_of_le inf_le_left hab)
+    (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hab)
     (le_antisymm hKU' (le_inf (pCoreOf_le 2 K) (hOQ.trans hQU)))
 
 theorem R2_data {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hexp : ∀ k ∈ K, k ^ p ∈ pCoreOf 2 K)
@@ -78,7 +80,7 @@ theorem R2_data {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hexp : ∀ k ∈ K, k 
   have hCX := A6L74.inf_centralizer_le_pCoreOf hR2 hRK hred.2.1 hCK.le
   have hOX : pCoreOf 2 (K ⊔ pCoreOf 2 (S.L1 ⊔ T)) ≤ pCoreOf 2 (S.L1 ⊔ T) :=
     pCoreOf_le_of_isSylowTwoOf hsyl
-  have hOC := pCoreOf_le_centralizer_of_isTwoReducedIn hred
+  have hOC := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   have hU2 : IsPGroup 2 (twoReducedProduct (K ⊔ pCoreOf 2 (S.L1 ⊔ T))) := fun v =>
     ⟨1, Subtype.ext (by simpa using hred.2.2.1.2 v v.2)⟩
   refine ⟨hsyl, hred, le_antisymm (fun r hr => hCX ⟨Subgroup.mem_sup_right hr.1, hr.2⟩)
@@ -139,7 +141,7 @@ theorem eq_three (h1227 : U3.Stmt13_2_2_7) (hhat : ¬ IsHatA6 L) (hB : ¬ H13.Is
         simp
       rw [autI_eq_bot_iff hUe ((thompsonJ_le_self X).trans hXU)] at hbot
       exact hJ ((thompsonJ_le_thompsonJ_of_isSylowTwoOf hsyl).trans hbot)
-    · obtain ⟨Lb, hLb⟩ := Finset.nonempty_iff_ne_empty.mpr hI
+    · obtain ⟨Lb, hLb⟩ := Finset.ne_empty_iff_nonempty.mp hI
       obtain ⟨e, -, -⟩ := hnat Lb hLb
       have hL6 : Nat.card Lb = 6 := by
         rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
@@ -159,7 +161,7 @@ theorem eq_three (h1227 : U3.Stmt13_2_2_7) (hhat : ¬ IsHatA6 L) (hB : ¬ H13.Is
     rw [hx] at h1
     simpa using congrArg Subtype.val h1
   have hxo : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe, hx]
-  have hxK : (x : G) ∈ K := A6L74.mem_of_odd_of_mem_sup hR2 hRK x.2 (by decide) hx3
+  have hxK : (x : G) ∈ K := A5.mem_of_odd_of_mem_sup hR2 hRK x.2 (by decide) hx3
   by_contra hp3
   have hcop : Nat.Coprime p (orderOf (x : G)) := by
     rw [hxo]
@@ -170,7 +172,7 @@ theorem eq_three (h1227 : U3.Stmt13_2_2_7) (hhat : ¬ IsHatA6 L) (hB : ¬ H13.Is
     exact (pCoreOf 2 K).pow_mem (hexp _ hxK) m
   obtain ⟨b, hb⟩ := pCoreOf_isPGroup 2 K ⟨_, hxO⟩
   have hxb : (x : G) ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  have h1 := A6L19.eq_one_of_odd_of_two (by decide : Odd 3) hx3 hxb
+  have h1 := eq_one_of_odd_of_two (by decide : Odd 3) hx3 hxb
   rw [h1, orderOf_one] at hxo
   exact absurd hxo (by norm_num)
 

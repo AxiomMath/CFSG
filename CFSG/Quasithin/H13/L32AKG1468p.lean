@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AKG1468o
 public import CFSG.Quasithin.H13.L32AKG1468b
 public import CFSG.Quasithin.H13.L32AKG1468n
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,9 +22,9 @@ theorem kg1468Blocks_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Statem
   have hBI : oTwoUpper (I ⊓ M) ≤ I := oTwoUpper_le_inf.trans inf_le_right
   obtain ⟨θ, hθs, hθk⟩ := exists_theta hIV hD hBI e
   obtain ⟨a, haB, ha5⟩ := exists_five_mem e
-  obtain ⟨x, hx5⟩ := exists_orderOf_five card_alt_five θ hθs
+  obtain ⟨x, hx5⟩ := exists_orderOf_five card_alternatingGroup_fin_five θ hθs
   have hx5' : orderOf (x : MulAut ↥V) = 5 := by rw [Subgroup.orderOf_coe, hx5]
-  have hXP : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn (M ⊓ I) V := autOn_mono oTwoUpper_le_inf
+  have hXP : autOn (oTwoUpper (I ⊓ M)) V ≤ autOn (M ⊓ I) V := SBc17.autOn_mono_left oTwoUpper_le_inf
   rcases SBc17.asc27_cases (hC27 G) hyp hI hq hc hIM hR hV with
     hL2 | hA5 | hA7a | hA7b | hAlt | hHat | hExc | hA6Sp4 | hG2 | hSL3 | hL45
   · exact (false_of_borel hXP θ hθs hL2.2.2.2).elim
@@ -35,7 +36,7 @@ theorem kg1468Blocks_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Statem
   · obtain ⟨⟨n, α, hn5, hn8, hshort, hαd, t, htR, htV, hRt, -, σ, hσ, hrel⟩, hMK⟩ := hAlt
     have hD' : I ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 I :=
       hD.trans (SBc17.oTwoZIn_le_pCoreOf_of_center_bot hαd.1 hαd.2.1
-        (SBc17.center_alt_bot (by omega)))
+        (center_alt_bot (by omega)))
     rcases (by omega : n ≤ 6 ∨ n = 7 ∨ n = 8) with hn | rfl | rfl
     · exact (false_of_alt_small hR hIV hD' hn hαd.2.1 htR htV hσ hrel hMK haB ha5).elim
     · left
@@ -53,7 +54,7 @@ theorem kg1468Blocks_of (hC27 : ∀ (G : Type) [Group G] [Finite G], ASC27Statem
   · obtain ⟨hb | hb, hmax⟩ := hA6Sp4
     · obtain ⟨-, α, hα⟩ := hb
       have hIY : I ≤ Y := le_of_mem_cComp hI
-      exact (false_of_a6Block hIY (A4.subnormal_of_normal hIY hIn) hyp.radical.1 hR h1.1 h1.2.1
+      exact (false_of_a6Block hIY (A3.subnormal_of_normal hIY hIn) hyp.radical.1 hR h1.1 h1.2.1
         hIV hα hmax θ hθs).elim
     · exact (false_of_sp4Block hIV hD hOC hb hmax θ hθk).elim
   · exact (false_of_g2 x.2 hx5' hG2.2.1).elim

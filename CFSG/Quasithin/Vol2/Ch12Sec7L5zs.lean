@@ -29,7 +29,7 @@ theorem exists_U_of_R1
   obtain ⟨u, huN, huU, hur⟩ := S127.Mod.mem_autOn'.1 hmem
   refine ⟨u, huU, fun x hx => ?_⟩
   have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨x, hx⟩ : ↥V) : G)) hur
-  simp only [S127.Mod.conjAct_val] at h1
+  simp only [SimsF5.tr_conjAct_apply] at h1
   exact h1.symm
 
 theorem comm_R1_mem
@@ -46,7 +46,7 @@ theorem L1_conj_mem (h1222 : Stmt12_2_2) {l : G}
     (hl : l ∈ L1 T L V) {x : G} (hx : x ∈ V ⊓ s.Qz h1222) : l * x * l⁻¹ ∈ V ⊓ s.Qz h1222 := by
   have hlL : l ∈ L := (oTwoUpper_le _).trans inf_le_left hl
   have hlH : l ∈ H714 T L V z := (le_sup_left.trans le_sup_right : L1 T L V ≤ _) hl
-  exact ⟨(Subgroup.mem_normalizer_iff.mp (S127.Mod.L_le_normalizer s.setting.hyp hlL) x).mp hx.1,
+  exact ⟨(Subgroup.mem_normalizer_iff.mp (L5.le_normalizer_V s.setting.hyp hlL) x).mp hx.1,
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_cTil _ _ hlH) x).mp hx.2⟩
 
 theorem T_conj_mem (h1222 : Stmt12_2_2) {t₀ : G} (ht : t₀ ∈ T) {x : G}
@@ -102,7 +102,7 @@ theorem cl_eq_of_mem_zpowers
   have hzx : z * x = x * z := s.z_comm_H h1222 (s.Qz_le_H h1222 hx)
   rw [hn.setting.cl_eq_cl_iff (hn.mem_QG ha) (hn.mem_QG hx)]
   show x = a ∨ x = a * z
-  rcases (Setting.mem_zpowers_iff_of_mul_self s.z_mul_z).mp h with h1 | h1
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq s.z_mul_z).mp h with h1 | h1
   · exact Or.inl (mul_inv_eq_one.mp h1).symm
   · right
     have ha' : a = z * x := by rw [← h1]; group
@@ -179,7 +179,7 @@ theorem cl_V1 {v : G}
   by_cases hxz : x ∈ Subgroup.zpowers z
   · left
     rw [hn.setting.cl_eq_zero_iff (hn.mem_QG hxQ)]
-    exact (Setting.mem_zpowers_iff_of_mul_self s.z_mul_z).mp hxz
+    exact (SectionRank.mem_zpowers_iff_eq_or_of_sq s.z_mul_z).mp hxz
   · right
     have hzV1 : Subgroup.zpowers z ≤ V1 T L V := Subgroup.zpowers_le_of_mem s.mem
     have hcard : Nat.card ↥(V1 T L V) ≤ 2 * Nat.card ↥(V1 T L V ⊓ Subgroup.zpowers z) := by

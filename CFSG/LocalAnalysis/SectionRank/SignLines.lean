@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,18 +12,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 variable {P : Type*} [Group P]
-
-theorem commutatorElement_mul_central_left {a : P} (ha : a ∈ Subgroup.center P) (x y : P) :
-    ⁅x * a, y⁆ = ⁅x, y⁆ := by
-  have h := (Subgroup.mem_center_iff.1 ha y).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * a * y * (x * a)⁻¹ * y⁻¹ = x * (a * y) * a⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * a) * a⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {b : P} (hb : b ∈ Subgroup.center P) (x y : P) :
-    ⁅x, y * b⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_central_left hb, commutatorElement_inv]
 
 @[expose] def zmodPowHom {p : ℕ} [NeZero p] (g : P) (hg : g ^ p = 1) :
     Multiplicative (ZMod p) →* P where
@@ -120,8 +110,8 @@ theorem three_sign_lines_central_splitting (hp2 : p ≠ 2) (A : Subgroup P) [A.N
     have hσi : σ (g i) = g i * a := by simp [a]
     have hσj : σ (g j) = (g j)⁻¹ * b := by simp [b]
     have hfix := hσA _ (hcommA (g i) (g j))
-    rw [map_commutatorElement, hσi, hσj, commutatorElement_mul_central_left (hAZ hi),
-      commutatorElement_mul_central_right (hAZ hj)] at hfix
+    rw [map_commutatorElement, hσi, hσj, commutatorElement_mul_center_left (hAZ hi),
+      commutator_mul_central_right (hAZ hj)] at hfix
     have hinv : ⁅g i, (g j)⁻¹⁆ = ⁅g i, g j⁆⁻¹ := by
       have := commutatorElement_mul_right_of_central hc (g i) (g j)⁻¹ (g j)
       rw [inv_mul_cancel, commutatorElement_one_right] at this

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutSpecial
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutAmbient
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutNonab
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12f
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_18
 
 public section
 
@@ -15,31 +17,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private theorem mem_normalizer_of_normalIn {H K : Subgroup G} (hK : NormalIn H K) {g : G}
-    (hg : g ∈ K) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => hK.2 g hg x hx, fun hx => by
-    have h1 := hK.2 g⁻¹ (K.inv_mem hg) (g * x * g⁻¹) hx
-    have h2 : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-    rwa [h2] at h1⟩
-
-omit [Finite G] in
-private theorem map_center_subtype (H : Subgroup G) :
-    (Subgroup.center ↥H).map H.subtype = H ⊓ Subgroup.centralizer ((H : Subgroup G) : Set G) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨x.2, fun h hh => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨h, hh⟩)
-  · rintro ⟨hy, hcent⟩
-    refine ⟨⟨y, hy⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcent g g.2)
 
 omit [Finite G] in
 private theorem map_centralizer_subtype_singleton (H : Subgroup G) (x : G) (hx : x ∈ H) :
@@ -78,7 +55,7 @@ theorem q13a_rho_norm_Q (h : Q13Om t L S x₁ x₂ lam rho tau om) :
 theorem q13a_Q_nonab (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ∃ a b : G, a ∈ ctxQ t tau x₁ x₂ rho ∧ b ∈ ctxQ t tau x₁ x₂ rho ∧ a * b ≠ b * a := by
   obtain ⟨e⟩ := h.syl
-  obtain ⟨a, b, hab⟩ := Outside.sylSL_nonabelian
+  obtain ⟨a, b, hab⟩ := ThmC.T_nonabelian
   refine ⟨e.symm a, e.symm b, (e.symm a).2, (e.symm b).2, ?_⟩
   intro hcon
   apply hab
@@ -125,7 +102,7 @@ theorem q13a_ZQ (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   have hcardV : Nat.card ↥(fourGrp x₁ x₂) = 4 := h.c11.wreath.fourGrp_eq_omega.2.2
   have hcardZ : Nat.card ↥(ctxQ t tau x₁ x₂ rho ⊓
       Subgroup.centralizer ((ctxQ t tau x₁ x₂ rho : Subgroup G) : Set G)) = 4 := by
-    have hmap := map_center_subtype (ctxQ t tau x₁ x₂ rho)
+    have hmap := map_center (ctxQ t tau x₁ x₂ rho)
     have hcenter := (q13a_fpfNonab h).card_center
     calc Nat.card ↥(ctxQ t tau x₁ x₂ rho ⊓
           Subgroup.centralizer ((ctxQ t tau x₁ x₂ rho : Subgroup G) : Set G))
@@ -139,7 +116,7 @@ theorem q13a_ZQ (h : Q13Om t L S x₁ x₂ lam rho tau om) :
 theorem q13a_Q_comm (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ⁅ctxQ t tau x₁ x₂ rho, ctxQ t tau x₁ x₂ rho⁆ = fourGrp x₁ x₂ := by
   rw [← Subgroup.map_subtype_commutator (ctxQ t tau x₁ x₂ rho),
-    (q13a_fpfNonab h).commutator_eq, map_center_subtype]
+    (q13a_fpfNonab h).commutator_eq, map_center]
   exact q13a_ZQ h
 
 theorem q13a_V_central (h : Q13Om t L S x₁ x₂ lam rho tau om) :

@@ -45,11 +45,6 @@ theorem sylCheck_of {p : ℕ × ℕ} (hp : p ∈ goodIdx) {τ : MB × Bool × Bo
   have h := List.all_eq_true.mp (syl_facts p hp) _ (mem_H4Zof hp hτ)
   exact h
 
-theorem QC_comm {a b : MB} (ha : inQC a = true) (hb : inQC b = true) : a * b = b * a := by
-  obtain ⟨α, rfl⟩ := exists_coord ha
-  obtain ⟨β, rfl⟩ := exists_coord hb
-  rw [← coord_add, ← coord_add, add_comm]
-
 theorem inZ_iff {x : MB} : inZ x = true ↔ x = 1 ∨ x = z := by
   simp [inZ]
 
@@ -248,7 +243,7 @@ theorem conj_E0 {g : X} (hg : g ∈ normalizer (D.T2 : Set X)) {e : MB}
     obtain ⟨x', hx', hxe⟩ := D.conj_Z2 hgi hx
     have hxe' : g⁻¹ * B.ι x * g = B.ι x' := by simpa only [inv_inv] using hxe
     have hcomm : B.ι a * B.ι x' = B.ι x' * B.ι a := by
-      rw [← map_mul, ← map_mul, MB.QC_comm haQ (MB.Z2L_inQC x' hx')]
+      rw [← map_mul, ← map_mul, Sec8.MB.QC_comm haQ (MB.Z2L_inQC x' hx')]
     calc g * B.ι a * g⁻¹ * B.ι x * (g * B.ι a * g⁻¹)⁻¹ =
         g * (B.ι a * (g⁻¹ * B.ι x * g) * (B.ι a)⁻¹) * g⁻¹ := by group
       _ = g * (g⁻¹ * B.ι x * g) * g⁻¹ := by rw [hxe', hcomm, mul_inv_cancel_right]
@@ -302,7 +297,7 @@ theorem conj_A {g : X} (hg : g ∈ normalizer (D.T2 : Set X)) {a : MB} (ha : MB.
   apply B.ι_injective
   rw [map_mul, map_mul, ← hx']
   have hc : B.ι a * B.ι w' = B.ι w' * B.ι a := by
-    rw [← map_mul, ← map_mul, MB.QC_comm ha (MB.Z2L_inQC w' hw')]
+    rw [← map_mul, ← map_mul, Sec8.MB.QC_comm ha (MB.Z2L_inQC w' hw')]
   calc g * B.ι a * g⁻¹ * B.ι w = g * (B.ι a * (g⁻¹ * B.ι w * g)) * g⁻¹ := by group
     _ = g * ((g⁻¹ * B.ι w * g) * B.ι a) * g⁻¹ := by rw [hwe', hc]
     _ = B.ι w * (g * B.ι a * g⁻¹) := by group

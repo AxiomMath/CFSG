@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A520i
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,16 +13,9 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem inf_eq_bot_of_two_three {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : IsPGroup 3 B) :
-    A ⊓ B = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact disjoint_iff.mp (IsPGroup.disjoint_of_ne 2 3 (by norm_num) A B hA hB)
-
 theorem relIndex_sup_of_le_normalizer {D X : Subgroup G}
     (hX : X ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (X ⊔ D) = D.relIndex X := by
-  have h1 := U3.relIndex_sup_eq (K := D) (T := X) hX
+  have h1 := burnsideF429_relIndex_sup (L := D) (T := X) hX
   have h2 := Subgroup.relIndex_mul_relIndex (D ⊓ X) X (X ⊔ D) inf_le_right le_sup_left
   have h3 := Subgroup.relIndex_mul_relIndex (D ⊓ X) D (X ⊔ D) inf_le_left le_sup_right
   rw [sup_comm] at h1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec6QA
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6PGrp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -143,7 +144,7 @@ theorem quad_gen_of_split (ρ : Γ →* MulAut V) (hc : ∀ a b : V, a * b = b *
       rw [ModSplit.fixSub_sup] at hv
       obtain ⟨hv1, hv2⟩ := hv
       have hvtop : v ∈ V₁ ⊔ V₂ := by rw [hsup]; trivial
-      obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+      obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := mem_sup_of_normalizer
         (hnorm V₁ V₂) hvtop
       have h1 : ∀ u ∈ U₁, ρ u v₂ = v₂ := fun u hu => by
         have := hv1 u hu
@@ -153,14 +154,14 @@ theorem quad_gen_of_split (ρ : Γ →* MulAut V) (hc : ∀ a b : V, a * b = b *
         have := hv2 u hu
         rw [map_mul, hv₂ u (hU₂ hu)] at this
         exact mul_right_cancel this
-      exact Subgroup.mul_mem _ (mem_sup_left ⟨hv₁, h2⟩) (mem_sup_right ⟨hv₂, h1⟩)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hv₁, h2⟩) (Subgroup.mem_sup_right ⟨hv₂, h1⟩)
     · refine sup_le (fun x hx => ?_) (fun x hx => ?_)
       · rw [ModSplit.fixSub_sup]
         refine ⟨fun u hu => hx.1 u (hU₁ hu) |>.trans rfl |> fun h => ?_, hx.2⟩
         exact hx.1 u (hU₁ hu)
       · rw [ModSplit.fixSub_sup]
         exact ⟨hx.2, fun u hu => hx.1 u (hU₂ hu)⟩
-  have hcard := PGrp.card_sup_mul_card_inf (hnorm C₁ C₂)
+  have hcard := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hnorm C₁ C₂)
   rw [hCinf, Subgroup.card_bot, mul_one, ← hplusEq, hplus] at hcard
   have hc1 : Nat.card ↥C₁ = 4 ∧ Nat.card ↥C₂ = 4 := by
     have h1 := hC₁le
@@ -174,7 +175,7 @@ theorem quad_gen_of_split (ρ : Γ →* MulAut V) (hc : ∀ a b : V, a * b = b *
   have hC₁V : C₁ ≤ ModSplit.fixSub ρ (U₁ ⊔ U₂) := hplusEq ▸ le_sup_left
   refine ⟨fun u hu v => ?_, fun u hu v => ?_, fun c hcc => ?_⟩
   · have hvtop : v ∈ V₁ ⊔ V₂ := by rw [hsup]; trivial
-    obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := mem_sup_of_normalizer
       (hnorm V₁ V₂) hvtop
     have e1 : ρ u (v₁ * v₂) * (v₁ * v₂)⁻¹ = ρ u v₂ * v₂⁻¹ := by
       rw [map_mul, hv₁ u (hU₁ hu), _root_.mul_inv_rev]
@@ -185,7 +186,7 @@ theorem quad_gen_of_split (ρ : Γ →* MulAut V) (hc : ∀ a b : V, a * b = b *
     rw [e1]
     exact hC₂V (hQ₂a u hu v₂ hv₂)
   · have hvtop : v ∈ V₁ ⊔ V₂ := by rw [hsup]; trivial
-    obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := mem_sup_of_normalizer
       (hnorm V₁ V₂) hvtop
     have e1 : ρ u (v₁ * v₂) * (v₁ * v₂)⁻¹ = ρ u v₁ * v₁⁻¹ := by
       rw [map_mul, hv₂ u (hU₂ hu), _root_.mul_inv_rev]
@@ -194,7 +195,7 @@ theorem quad_gen_of_split (ρ : Γ →* MulAut V) (hc : ∀ a b : V, a * b = b *
     rw [e1]
     exact hC₁V (hQ₁a u hu v₁ hv₁)
   · rw [hplusEq] at hcc
-    obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := mem_sup_of_normalizer
       (hnorm C₁ C₂) hcc
     obtain ⟨u₂, hu₂, v₁, hv₁, hcv₁⟩ := hQ₁b c₁ hc₁
     obtain ⟨u₁, hu₁, v₂, hv₂, hcv₂⟩ := hQ₂b c₂ hc₂

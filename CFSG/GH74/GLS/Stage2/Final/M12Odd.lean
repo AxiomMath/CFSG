@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Final.Named
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Local.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -28,10 +31,10 @@ theorem m12_barFacts (h : Stage1M12 G z S) :
   obtain ⟨hWn, ⟨eq⟩⟩ := h.quot
   obtain ⟨cA, hA8'⟩ := q8Like_of_equiv hAq.some
   obtain ⟨cB, hB8'⟩ := q8Like_of_equiv hBq.some
-  have hAcard : Nat.card ↥A = 8 := by rw [Nat.card_congr hAq.some.toEquiv]; exact card_Q8
-  have hBcard : Nat.card ↥B = 8 := by rw [Nat.card_congr hBq.some.toEquiv]; exact card_Q8
+  have hAcard : Nat.card ↥A = 8 := by rw [Nat.card_congr hAq.some.toEquiv]; exact card_quaternion_two
+  have hBcard : Nat.card ↥B = 8 := by rw [Nat.card_congr hBq.some.toEquiv]; exact card_quaternion_two
   have hWcard : Nat.card ↥(WBar z) = 32 := by
-    have := card_sup_mul_card_inf hAB.2.1
+    have := card_sup_mul_card_inf_of_comm hAB.2.1
     rw [hAB.1, hAB.2.2, hAcard, hBcard] at this
     omega
   have hWpg : IsPGroup 2 ↥(WBar z) := IsPGroup.of_card (n := 5) (by rw [hWcard]; norm_num)
@@ -89,32 +92,11 @@ theorem m12_barFacts (h : Stage1M12 G z S) :
 
 end BarFacts
 
-theorem pPrimePCore_map_iso {H H' : Type*} [Group H] [Group H'] (p : ℕ) (e : H ≃* H') :
-    (pPrimePCore p H).map e.toMonoidHom = pPrimePCore p H' := by
-  have hN := CFSG.pPrimeCore_map_iso p e
-  let ē : H ⧸ pPrimeCore p H ≃* H' ⧸ pPrimeCore p H' := QuotientGroup.congr _ _ e hN
-  have hP : (pCore p (H ⧸ pPrimeCore p H)).map ē.toMonoidHom = pCore p (H' ⧸ pPrimeCore p H') :=
-    CFSG.pCore_map_iso p ē
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  unfold pPrimePCore
-  rw [Subgroup.mem_comap, Subgroup.mem_comap, ← hP, Subgroup.mem_map_equiv]
-  have : ē.symm ((QuotientGroup.mk' (pPrimeCore p H')) x) =
-      (QuotientGroup.mk' (pPrimeCore p H)) (e.symm x) := by
-    apply ē.injective
-    rw [MulEquiv.apply_symm_apply]
-    have h1 := QuotientGroup.congr_mk (pPrimeCore p H) (pPrimeCore p H') e hN (e.symm x)
-    have h2 : ē ((e.symm x : H) : H ⧸ pPrimeCore p H) = ((e (e.symm x) : H') : H' ⧸ pPrimeCore p H') := h1
-    show (x : H' ⧸ pPrimeCore p H') = ē ((e.symm x : H) : H ⧸ pPrimeCore p H)
-    rw [h2]
-    simp
-  rw [this]
-
 theorem WC_eq_O22Of {G : Type} [Group G] (z : G) : WC z = O22Of (O2Of (Cen z)) := by
   let R : Subgroup ↥(Cen z) := oResidual 2 ↥(Cen z)
   let e : ↥R ≃* ↥(R.map (Cen z).subtype) :=
     R.equivMapOfInjective (Cen z).subtype (Cen z).subtype_injective
-  have h1 := pPrimePCore_map_iso 2 e
+  have h1 := Thm4.pPrimePCore_map_equiv 2 e
   show ((pPrimePCore 2 ↥R).map R.subtype).map (Cen z).subtype =
     (pPrimePCore 2 ↥(R.map (Cen z).subtype)).map (R.map (Cen z).subtype).subtype
   rw [← h1, Subgroup.map_map, Subgroup.map_map]

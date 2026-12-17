@@ -46,9 +46,6 @@ private noncomputable def tkR (B : Nat) (cs : List Nat) : Nat → Bool :=
 private theorem parseK_eq_pkR (w : Nat) (cs : List Nat) :
     parseK w cs = pkR w cs 0 0 0 false := rfl
 
-private theorem beq_false_of_ne' {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
-
 private theorem pkR_nil (w cur cnt acc : Nat) (ne : Bool) :
     pkR w [] cur cnt acc ne = if ne = true then [parseK.fin w cur cnt acc] else [] := by
   cases ne <;> rfl
@@ -69,7 +66,7 @@ private theorem pkR_digit {c : Nat} (hc10 : c ≠ 10) (hc32 : c ≠ 32) (w : Nat
     pkR w (c :: cs) cur cnt acc ne = pkR w cs (10 * (cur - 1) + (c - 48) + 1) cnt acc true := by
   unfold pkR
   dsimp only
-  rw [beq_false_of_ne' hc10, beq_false_of_ne' hc32]
+  rw [KC.SlpM.chk_beq_false hc10, KC.SlpM.chk_beq_false hc32]
   rfl
 
 private theorem tkR_sep {c : Nat} (hc : c = 32 ∨ c = 10) (B : Nat) (cs : List Nat) (cur : Nat) :
@@ -80,7 +77,7 @@ private theorem tkR_digit {c : Nat} (hc10 : c ≠ 10) (hc32 : c ≠ 32) (B : Nat
     (cur : Nat) : tkR B (c :: cs) cur = tkR B cs (10 * (cur - 1) + (c - 48) + 1) := by
   unfold tkR
   dsimp only
-  rw [beq_false_of_ne' hc10, beq_false_of_ne' hc32]
+  rw [KC.SlpM.chk_beq_false hc10, KC.SlpM.chk_beq_false hc32]
   rfl
 
 private def encL (w : Nat) (T : List Nat) : Nat := enc w (fun i => T.getD i 0) T.length

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodE7
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodE8
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodTwE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LiePL
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -16,17 +17,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.Gen
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
-private theorem p_eq_two_of_card_eq_two_pow {q : TauCeti.PrimePower} {k : ℕ}
-    (h : q.card = 2 ^ k) : q.p = 2 := by
-  have hdvd : q.p ∣ 2 ^ k := by
-    rw [← h, TauCeti.PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow hdvd)
-
 private theorem characteristic_eq_two_of_ov2Idx {e : TauCeti.LieTypeIndex}
     (h : KD264Lie.ov2Idx e) : e.characteristic = 2 := by
   have key : ∀ q : TauCeti.PrimePower, q.card = 2 → q.p = 2 := fun q hq =>
-    p_eq_two_of_card_eq_two_pow (k := 1) (by rw [hq, pow_one])
+    I137C3.Core3Arith.primePower_p_eq_two_of_card (n := 1) (by rw [hq, pow_one])
   rcases e with ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | ⟨n, q⟩ | q | q | q | q | q | q | q |
       m | m | m | _ <;>
     simp only [KD264Lie.ov2Idx, KD264Lie.fieldSize] at h
@@ -73,7 +67,7 @@ theorem genGood_holds :
   ·
     exact (h.charOdd (characteristic_eq_two_of_ov2Idx hov)).elim
   ·
-    have hq2 : q.p = 2 := p_eq_two_of_card_eq_two_pow (k := 3) (by rw [hq8]; norm_num)
+    have hq2 : q.p = 2 := I137C3.Core3Arith.primePower_p_eq_two_of_card (n := 3) (by rw [hq8]; norm_num)
     exact (h.charOdd (by rcases hq with hq | hq <;> simp [hq, hq2])).elim
   ·
     exact (h.charOdd (by rcases hst with hst | hst <;> simp [hst])).elim

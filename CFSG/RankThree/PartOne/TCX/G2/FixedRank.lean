@@ -9,8 +9,7 @@ namespace CFSG.RankThree.PartOne.TCX.G2
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix
-open CFSG.RankThree.PartOne.KLC (pRank_congr_mulEquiv two_le_pRank_of_orth_roots g2Orth_commute
-  dvd_sub_one_or_dvd_add_one)
+open CFSG.RankThree.PartOne.KLC (pRank_congr_mulEquiv two_le_pRank_of_orth_roots g2Orth_commute)
 
 open CFSG.RankThree.PartOne.K128 (dvd_card_of_pRank_pos pRank_le_one_G2 dvd_sq_sub_one_of_dvd_pow)
 

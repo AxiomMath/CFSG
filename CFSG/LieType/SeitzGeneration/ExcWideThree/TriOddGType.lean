@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddYCase
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddGsub
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +34,7 @@ theorem triOdd_mul_normal_form {α β : MulAut (C0 σ)} {g g' : C0 σ} {δ δ' :
   have hfix : fieldActor (t := TwistTag.D4) σ (σ ^ k) g' = g' := by
     rw [triOdd_fieldActor_pow]
     exact triOdd_tauPow_apply_fix σ k hg'
-  have hc := aut_conj_conj (fieldActor (t := TwistTag.D4) σ (σ ^ k)) g'
+  have hc := Fischer.mul_conj_mul_inv (fieldActor (t := TwistTag.D4) σ (σ ^ k)) g'
   rw [hfix] at hc
   have hcomm : fieldActor (t := TwistTag.D4) σ (σ ^ k) * MulAut.conj g' =
       MulAut.conj g' * fieldActor (t := TwistTag.D4) σ (σ ^ k) :=
@@ -65,7 +68,7 @@ theorem triOdd_closure_fixUnion_eq_top_of_central_tau {ℓ f : ℕ} (hℓ : ℓ.
   obtain ⟨-, hdec, ⟨Θ, hΘ, -, -, -⟩, hcyc, hcard3, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf X hX σ hσ
   have : Finite (X ≃+* X) := Nat.finite_of_card_ne_zero (by rw [hcard3]; omega)
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   have hτ3 : tauAut σ ^ 3 = 1 := triOdd_tauAut_pow_three σ hσ3
   obtain ⟨nf, hnf, huniq⟩ : ∃ nf : MulAut (C0 σ) → C0 σ × (X ≃+* X),
       (∀ α, α = MulAut.conj (nf α).1 * fieldActor (t := TwistTag.D4) σ (nf α).2) ∧
@@ -94,7 +97,7 @@ theorem triOdd_closure_fixUnion_eq_top_of_central_tau {ℓ f : ℕ} (hℓ : ℓ.
       rw [fieldActor_mul]; rfl
     have e2 : tauAut σ * (MulAut.conj (nf α).1 * fieldActor (t := TwistTag.D4) σ (σ ^ k)) =
         MulAut.conj (tauAut σ (nf α).1) * fieldActor (t := TwistTag.D4) σ (σ * σ ^ k) := by
-      have hc := aut_conj_conj (tauAut σ) (nf α).1
+      have hc := Fischer.mul_conj_mul_inv (tauAut σ) (nf α).1
       calc tauAut σ * (MulAut.conj (nf α).1 * fieldActor (t := TwistTag.D4) σ (σ ^ k))
           = (tauAut σ * MulAut.conj (nf α).1 * (tauAut σ)⁻¹) *
               (tauAut σ * fieldActor (t := TwistTag.D4) σ (σ ^ k)) := by group
@@ -164,7 +167,7 @@ theorem triOdd_closure_fixUnion_eq_top_of_central_tau {ℓ f : ℕ} (hℓ : ℓ.
   have hcx1 : MulAut.conj x ≠ 1 := fun h => hx1 (hinj (h.trans (map_one MulAut.conj).symm))
   have hτx : tauAut σ x = x := by
     have h1 := hcomm _ hcx
-    have h2 := aut_conj_conj (tauAut σ) x
+    have h2 := Fischer.mul_conj_mul_inv (tauAut σ) x
     apply hinj
     rw [← h2, ← h1, mul_inv_cancel_right]
   have hW := triOdd_fixedSubgroup_sup_tau hℓ hℓ2 hℓ3 hf hX σ hσ x hx3 hx1 hτx
@@ -192,11 +195,11 @@ theorem triOdd_map_congr_plane (φ : MulAut (C0 σ)) (E : Subgroup (MulAut (C0 �
     have hmem : (MulAut.congr φ).toMonoidHom ψ ∈ innerAut (C0 σ) := hle ⟨ψ, hψ, rfl⟩
     obtain ⟨g, hg⟩ := hmem
     refine ⟨φ⁻¹ g, ?_⟩
-    have h1 : φ * ψ * φ⁻¹ = MulAut.conj g := (congr_apply_eq φ ψ).symm.trans hg.symm
+    have h1 : φ * ψ * φ⁻¹ = MulAut.conj g := (mulAut_congr_eq φ ψ).symm.trans hg.symm
     have h2 : ψ = φ⁻¹ * MulAut.conj g * φ := by
       rw [← h1]; group
     rw [h2, show φ⁻¹ * MulAut.conj g * φ = MulAut.conj (φ⁻¹ g) by
-      have := aut_conj_conj φ⁻¹ g
+      have := Fischer.mul_conj_mul_inv φ⁻¹ g
       rwa [inv_inv] at this]
 
 theorem triOdd_closure_fixUnion_eq_top_of_central_gline {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
@@ -218,7 +221,7 @@ theorem triOdd_closure_fixUnion_eq_top_of_central_gline {ℓ f : ℕ} (hℓ : �
         _ = φ * (β * α) * φ⁻¹ := by rw [hcomm α hα]
         _ = (φ * β * φ⁻¹) * (φ * α * φ⁻¹) := by group
     show (MulAut.congr φ) α * tauAut σ = tauAut σ * (MulAut.congr φ) α
-    rw [congr_apply_eq]
+    rw [mulAut_congr_eq]
     rcases hφ with h | h
     · rw [h] at h1
       exact h1
@@ -232,7 +235,7 @@ theorem triOdd_closure_fixUnion_eq_top_of_central_gline {ℓ f : ℕ} (hℓ : �
       Subgroup.mem_map_iff_mem (MulAut.congr φ).injective
     rw [← hiff]
     show (MulAut.congr φ) β ∈ _
-    rw [congr_apply_eq]
+    rw [mulAut_congr_eq]
     rcases hφ with h | h
     · rw [h]
       exact hτ

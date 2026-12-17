@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwo
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -180,16 +181,6 @@ theorem eq_bot_of_centralizes {P Q : Subgroup G} (hc : ⁅Q, P⁆ = Q)
   rw [Subgroup.mem_bot, commutatorElement_def, h4]
   group
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {P R : Subgroup G}
-    (h : ∀ x ∈ P, ∀ r ∈ R, x * r * x⁻¹ ∈ R) : P ≤ normalizer (R : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨fun hr => h x hx r hr, fun hr => ?_⟩
-  have := h x⁻¹ (P.inv_mem hx) _ hr
-  simpa [mul_assoc] using this
-
 end OuterPrimeTwo
 
 open OuterPrimeTwo in
@@ -217,7 +208,7 @@ theorem outerPrimeTwoTrivial_of_cyclic_abelian_quotient {S : Type} [Group S] [Fi
     intro x hx r hr
     exact ⟨(Subgroup.mem_normalizer_iff.mp (hPQ hx) r).mp hr.1,
       (inferInstance : N.Normal).conj_mem r hr.2 x⟩
-  have hcentR := centralizes_of_cyclic hp hp2 hP hR2 (le_normalizer_of_conj_mem hconj)
+  have hcentR := centralizes_of_cyclic hp hp2 hP hR2 (le_normalizer_of_forall_conj hconj)
   refine eq_bot_of_centralizes hc (centralizes_of_two_step hp hp2 hP hQ inf_le_left ?_ hcentR)
   intro x hx q hq
   refine ⟨Q.mul_mem ((Subgroup.mem_normalizer_iff.mp (hPQ hx) q).mp hq) (Q.inv_mem hq), ?_⟩
@@ -260,7 +251,7 @@ theorem outerPrimeTwoTrivial_of_two_layer {S : Type} [Group S] [Finite S]
     have h1 : x * r * x⁻¹ = ⁅x, r⁆ * r := by rw [commutatorElement_def]; group
     rw [h1]
     exact D.mul_mem (hED x (hPE x hx) r (hDE hr.2)) hr.2
-  have hcentD := centralizes_of_cyclic hp hp2 hP hR2 (le_normalizer_of_conj_mem hconj)
+  have hcentD := centralizes_of_cyclic hp hp2 hP hR2 (le_normalizer_of_forall_conj hconj)
   have hcentE : ∀ x ∈ P, ∀ q ∈ (Q ⊓ E : Subgroup (Outer S)), x * q * x⁻¹ = q := by
     refine centralizes_of_two_step hp hp2 hP (hQ.to_le inf_le_left) (inf_le_inf_left Q hDE)
       ?_ hcentD

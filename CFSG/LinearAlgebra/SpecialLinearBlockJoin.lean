@@ -19,10 +19,10 @@ theorem blockSpecialLinear_union_eq_sup {n : ℕ} {K : Type*} [Field K]
     intro A B i j hcA hcB hi hj hij t
     by_cases hic : i = c
     · subst i
-      exact mem_sup_right (transvection_mem_blockSpecialLinear hij hcB hj t)
+      exact Subgroup.mem_sup_right (transvection_mem_blockSpecialLinear hij hcB hj t)
     by_cases hjc : j = c
     · subst j
-      exact mem_sup_left (transvection_mem_blockSpecialLinear hij hi hcA t)
+      exact Subgroup.mem_sup_left (transvection_mem_blockSpecialLinear hij hi hcA t)
     have hA : blockSpecialLinear (K := K) (insert c {i}) ≤ blockSpecialLinear A :=
       blockSpecialLinear_mono (by simpa using Finset.insert_subset hcA (Finset.singleton_subset_iff.mpr hi))
     have hB : blockSpecialLinear (K := K) (insert c {j}) ≤ blockSpecialLinear B :=
@@ -34,10 +34,10 @@ theorem blockSpecialLinear_union_eq_sup {n : ℕ} {K : Type*} [Field K]
   rw [blockSpecialLinear_eq_closure, Subgroup.closure_le]
   rintro _ ⟨i, j, hij, t, hi, hj, rfl⟩
   rcases Finset.mem_union.mp hi with hi | hi <;> rcases Finset.mem_union.mp hj with hj | hj
-  · exact mem_sup_left (transvection_mem_blockSpecialLinear hij hi hj t)
+  · exact Subgroup.mem_sup_left (transvection_mem_blockSpecialLinear hij hi hj t)
   · exact hcross hcI hcJ hi hj hij t
   · simpa [sup_comm] using hcross hcJ hcI hi hj hij t
-  · exact mem_sup_right (transvection_mem_blockSpecialLinear hij hi hj t)
+  · exact Subgroup.mem_sup_right (transvection_mem_blockSpecialLinear hij hi hj t)
 
 end CFSG.SeitzReduction.LinearPilot
 

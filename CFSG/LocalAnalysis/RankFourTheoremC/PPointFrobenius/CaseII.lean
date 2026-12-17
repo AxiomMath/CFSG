@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.CaseIIComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -16,33 +18,7 @@ open CFSG.LocalAnalysis.RankThreeTheoremC
   (add_le_pRank_of_commute le_pRank_of_elemAbelian_card centralizer_layer_eq_bot_of_pCore_eq_bot
     center_eq_bot_of_centralizer_layer_eq_bot isSimpleGroup_of_isComponentOf_of_center_eq_bot)
 
-theorem conj_injective_of_center_eq_bot {K : Type*} [Group K] (hZ : center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro k hk
-  rw [← hZ, mem_center_iff]
-  intro m
-  have h1 : k * m * k⁻¹ = m := by
-    have := congrArg (fun φ : MulAut K => φ m) (MonoidHom.mem_ker.mp hk)
-    simpa using this
-  calc m * k = k * m * k⁻¹ * k := by rw [h1]
-    _ = k * m := by group
-
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem mem_sylow_iff {K : Subgroup Y} {Q : Subgroup Y} {P : Sylow p K}
-    (hP : (P : Subgroup K).map K.subtype = Q ⊓ K) (k : K) : k ∈ (P : Subgroup K) ↔ (k : Y) ∈ Q := by
-  constructor
-  · intro hk
-    have : (k : Y) ∈ (P : Subgroup K).map K.subtype := mem_map_of_mem _ hk
-    rw [hP] at this
-    exact this.1
-  · intro hk
-    have : (k : Y) ∈ Q ⊓ K := ⟨hk, k.2⟩
-    rw [← hP] at this
-    obtain ⟨k', hk', hkk'⟩ := this
-    rwa [← Subtype.ext hkk']
 
 namespace FrobCaseIIHyp
 
@@ -56,7 +32,7 @@ theorem le_of_not_le_centralizer (h : FrobCaseIIHyp p n L U x) {K : Subgroup Y}
   have := h.isPerfect
   let α : L →* MulAut K := K.normalizerMonoidHom.comp (inclusion hLN)
   have hα : ∀ (l : L) (k : K), ((α l k : K) : Y) = l * k * (l : Y)⁻¹ := fun _ _ => rfl
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hrange : ∀ l : L, α l ∈ (MulAut.conj : K →* MulAut K).range := fun l => by
     obtain ⟨k, hk⟩ := CFSG.ComponentClassification.OuterAutomorphisms.perfect_action_inner α l
     exact ⟨k, hk.symm⟩
@@ -129,7 +105,7 @@ theorem exists_sylow_isSylowOf_inf (h : FrobCaseIIHyp p n L U x) {K : Subgroup Y
   have hE : IsPGroup p (U ⊔ zpowers x : Subgroup Y) :=
     CFSG.RankThreeCoreUniqueness.Helpers.elementary_isPGroup p _
       (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p h.isElemAbelian
-        (isElemAbelian_zpowers h.pow_eq_one) hUx)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.pow_eq_one) hUx)
   have hEN : U ⊔ zpowers x ≤ normalizer (K : Set Y) :=
     sup_le ((h.sylow.le.trans hLK).trans le_normalizer) (zpowers_le.mpr hxN)
   obtain ⟨S, hS⟩ := (hE.comap_subtype (K := normalizer (K : Set Y))).exists_le_sylow
@@ -143,7 +119,7 @@ theorem exists_sylow_isSylowOf_inf (h : FrobCaseIIHyp p n L U x) {K : Subgroup Y
   have hQK : (Q : Subgroup Y) ⊓ K = (S : Subgroup (normalizer (K : Set Y))).map
       (normalizer (K : Set Y)).subtype ⊓ K :=
     hSK.eq_of_le (inf_le_inf_right K hQ) inf_le_right (Q.isPGroup.to_le inf_le_left)
-  refine ⟨Q, hQ (hES (mem_sup_right (mem_zpowers x))), (le_sup_left.trans hES).trans hQ, ?_⟩
+  refine ⟨Q, hQ (hES (Subgroup.mem_sup_right (mem_zpowers x))), (le_sup_left.trans hES).trans hQ, ?_⟩
   rw [hQK]
   exact hSK
 
@@ -244,7 +220,7 @@ theorem le_centralizer_of_le (h : FrobCaseIIHyp p n L U x) (hInn : CFSG.LocalAna
       _ = g * l := by group
   have hgp : (g : Y) ^ p = 1 := by
     have h1 : MulAut.conj (g ^ p) = MulAut.conj 1 := by rw [map_pow, ← hg, hφp, map_one]
-    have h2 := conj_injective_of_center_eq_bot hZ h1
+    have h2 := conj_injective_of_center_bot hZ h1
     rw [← coe_pow, h2, coe_one]
   have hgx := h.mem_zpowers_of_mem_centralizer hgL hgp
     (h.commute_of_mem_sylow Q ((hmem g).mp hgP) hxQ)

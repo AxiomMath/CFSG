@@ -50,8 +50,8 @@ theorem i271h_isInGOne_of_generation {r : ℕ} {B K B₁ : Subgroup X}
     have := pRank_le_centralizer_add hp hBel hBN (r := r) (hr ▸ le_rfl)
     rw [← hC] at this
     omega
-  obtain ⟨j, hj⟩ := i271_exists_card_eq hp hCel
-  have hjr : CFSG.Open.pRank 3 C = j := i271_pRank_eq hp hCel hj
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hCel
+  have hjr : CFSG.Open.pRank 3 C = j := LocalBalance.pRank_eq_of_card hp hCel hj
   refine i271h_isInGOne_of_le hBN (hgen.trans (iSup_le fun e => iSup_le fun he => iSup_le fun hne => ?_))
   set Q : Subgroup X := Subgroup.zpowers e ⊔ C with hQ
   have heB : e ∈ B := hB₁B he

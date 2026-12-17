@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.KE.CTCasesE6Glue
 public import CFSG.RankThree.PartOne.KE.E7TwelveBlock
 public import CFSG.RankThree.PartOne.KE.E7TwelveFamily
 public import CFSG.RankThree.PartOne.KE.E7TwelveNative
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -289,7 +290,7 @@ theorem e7Twelve_family {K L : Type} [Field K] [Finite K] [CharP K 2] [Field L] 
       exact this.1
     let ρ' : Matrix.SpecialLinearGroup (Fin (0 + 2)) k₃ →* ModGL .E7 L :=
       ν.comp (Matrix.SpecialLinearGroup.map ι₃)
-    have hρ'inj : Function.Injective ρ' := hνinj.comp (map_specialLinear_injective _)
+    have hρ'inj : Function.Injective ρ' := hνinj.comp (sl2_map_injective _)
     have hrange : ρ'.range = P := by
       ext g
       rw [hPmem]

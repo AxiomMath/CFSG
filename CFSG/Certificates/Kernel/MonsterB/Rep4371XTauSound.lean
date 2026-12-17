@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.MonsterB.Rep4371XTau
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371XNf
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -25,8 +26,8 @@ theorem eqTL_true : ∀ {L M : Terms}, eqTL L M = true → L = M
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | e :: L, e' :: M, h => by
     change bAnd(Nat.beq e.1 e'.1, bAnd(eqI e.2 e'.2, eqTL L M)) = true at h
-    obtain ⟨h1, h⟩ := bAnd_true h
-    obtain ⟨h2, h3⟩ := bAnd_true h
+    obtain ⟨h1, h⟩ := Benes.andB_true h
+    obtain ⟨h2, h3⟩ := Benes.andB_true h
     rw [eqTL_true h3, Prod.ext (Nat.eq_of_beq_eq_true h1) (eqI_true h2)]
 
 theorem tauStep_eq (st : Nat × Terms × Bool) (v : Nat) :
@@ -74,7 +75,7 @@ theorem tInv_step {rr : Array (Array (Nat × Int)) × Array (Nat × Int)} {st : 
     obtain ⟨hok1, hok2⟩ := hok
     rw [Array.size_push] at hj
     change ((rr.1.push _)[j]!).toList = tauT j
-    rw [CFSG.KC.BM.Pkt.getElem!_push]
+    rw [push_get]
     by_cases h1 : j < rr.1.size
     · rw [ite_eq_left h1]
       exact e3 hok1 j h1

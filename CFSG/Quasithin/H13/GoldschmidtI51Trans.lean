@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.Sp62DSystem
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -130,12 +131,12 @@ theorem exists_model_parabolics {X T Pa Pb : Subgroup G} (hiso : quasithinO2Quot
   · intro h
     exact hab (by
       have := congrArg (Subgroup.map X.subtype) h
-      rwa [map_subtype_subgroupOf hPaX, map_subtype_subgroupOf hPbX] at this)
+      rwa [map_subgroupOf_subtype hPaX, map_subgroupOf_subtype hPbX] at this)
   · intro Y'
     have hYle : Y'.map X.subtype ≤ X := Subgroup.map_subtype_le _
     have h := hmax (Y'.map X.subtype)
     have hTle : T ≤ Y'.map X.subtype ↔ T.subgroupOf X ≤ Y' := by
-      rw [← Subgroup.map_subtype_le_map_subtype, map_subtype_subgroupOf hT.1]
+      rw [← Subgroup.map_subtype_le_map_subtype, map_subgroupOf_subtype hT.1]
     have hmx : A6.IsMaxSubgroupIn (Y'.map X.subtype) X ↔ A6.IsMaxSubgroupIn Y' ⊤ := by
       rw [isMaxSubgroupIn_map_iff Y' ⊤, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     have hsub : ∀ A : Subgroup G, A ≤ X → (Y'.map X.subtype = A ↔ Y' = A.subgroupOf X) := by
@@ -144,7 +145,7 @@ theorem exists_model_parabolics {X T Pa Pb : Subgroup G} (hiso : quasithinO2Quot
       · intro h'
         rw [← h']
         exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective Y').symm
-      · intro h'; rw [h', map_subtype_subgroupOf hA]
+      · intro h'; rw [h', map_subgroupOf_subtype hA]
     rw [hTle, hmx, hsub Pa hPaX, hsub Pb hPbX] at h
     exact h
 

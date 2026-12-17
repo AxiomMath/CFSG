@@ -37,7 +37,7 @@ theorem normal_of_trivial_pump_of_member (h13 : Sol76T13.SolomonThm13Simple)
     (hCY : centralizer ({t} : Set X) ≤ Y) (htM : t ∈ normalizer (M : Set X)) :
     J ⊔ FooteLit.oddCoreIn M = M ∧ Nonempty (M ⧸ pPrimeCore 2 M ≃* alternatingGroup (Fin n)) ∧
       Y ≤ normalizer (M : Set X) := by
-  have hMperf : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hMY hMpc
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMY hMpc
   obtain ⟨hsup, hM⟩ := exact_of_le_of_alt hJM hMperf (by have := S.nine_le; omega) e eM
   exact ⟨hsup, hM, S.le_normalizer_of_isPComponent_alt_of_member h13 hmax hS hMY hMpc
     (S.isSolomonMember_of_trivial_pump hMY hMpc hCY htM hsup) hM⟩

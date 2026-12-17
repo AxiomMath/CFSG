@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.J2FiveSound
 public import CFSG.Sporadic.SmallOddCore.J2
 public import Certificates.Kernel.Sporadic.OddCore.J2Cent
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Certificates.Kernel.J2FiveSound
 
 public section
 
@@ -23,13 +25,6 @@ theorem gen0_eq : getN gen 0 = Certificates.KernelJ2Five.HX.F 0 := by decide +ke
 theorem gen1_eq : getN gen 1 = Certificates.KernelJ2Five.HX.F 1 := by decide +kernel
 
 theorem gen2_eq : getN gen 2 = CertificateChecks.KernelSpor.J2CentT.F 0 := by decide +kernel
-
-theorem prep_of_arr {p : ℕ} {g : Equiv.Perm (Fin 315)}
-    (h : CFSG.Monster.B.Co2.Rep 315 (CFSG.KS.Raw.unpack 315 9 p) g) : PRep p g := by
-  intro q hq
-  have e := h ⟨q, hq⟩
-  rw [CFSG.KS.Raw.Orb.unpack_get hq] at e
-  exact e
 
 theorem strong_eq {j : ℕ} (hj : j < 2) :
     (CFSG.Sporadic.Schreier.PairNative.j2StrongArrs ())[j]! =
@@ -89,10 +84,10 @@ theorem hG0 : ∀ i < G0.length, PRep (getN G0 i) (σ0 i) := by
 theorem gens_facts : σ0 0 * σ0 0 = 1 ∧ σ0 1 * (σ0 1 * σ0 1) = 1 ∧ σ0 2 * σ0 2 = 1 ∧
     PRep (getN gen 3) (σ0 1 * σ0 1) := by
   have h := gens_ok
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
   unfold gensOK at h1
-  rw [bAnd_eq, bAnd_eq] at h1
+  rw [KC.C690.gcBA, KC.C690.gcBA] at h1
   simp only [Bool.and_eq_true] at h1
   obtain ⟨e0, e1, e2⟩ := h1
   have p0 := hG0 0 (by decide)
@@ -184,7 +179,7 @@ theorem part3 : ∃ H : Subgroup (Equiv.Perm (Fin 315)), H ≤ j2P ∧ Nat.card 
       y * u * y⁻¹ ≠ u := by
   have h := ck3_ok
   unfold ck3 at h
-  rw [bAnd_eq, bAnd_eq, strictB_eq', strictB_eq', bAnd_eq] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h0, h1, hg, hk⟩ := h
   obtain ⟨hmem, hcard, -, hrep, hi0, hx0⟩ :=
@@ -197,7 +192,7 @@ theorem part3 : ∃ H : Subgroup (Equiv.Perm (Fin 315)), H ≤ j2P ∧ Nat.card 
     rintro rfl
     exact hy1 hx0
   have hk' := CFSG.KS.allN_spec hk i (by rw [lenW_eq]; exact hi)
-  rw [bIf_true_eq, bAnd_eq] at hk'
+  rw [KC.B3M.mmBOr, KC.C690.gcBA] at hk'
   simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.beq_eq, hii, false_or] at hk'
   obtain ⟨hl, hko⟩ := hk'
   have hw : ∀ a ∈ getW k3 i, a < 2 := (letOK_iff _ _).1 hl
@@ -257,9 +252,6 @@ theorem klein : ∀ x ∈ j2P, orderOf x = 3 → ∃ u₁ ∈ j2P, ∃ u₂ ∈ 
       _ = g⁻¹ * (g * u * g⁻¹) * g := by rw [e']
       _ = u := by group
 
-theorem card_j2R : Nat.card j2R = 1209600 :=
-  ctuc_j2_normalizing_involution_permutation_model.2.2.2.2.2.2.2.2.1
-
 theorem closure_σ0_le : closure (σ0 '' {i | i < G0.length}) ≤ j2R := by
   rw [closure_le]
   rintro _ ⟨i, hi, rfl⟩
@@ -277,7 +269,7 @@ theorem card_le_of_orb {z : ℕ} {Z : Equiv.Perm (Fin 315)} (hz : PRep z Z) {pts
     (h : orbOK G0 Gi0 z pts R m = true) :
     Nat.card ↥(j2R ⊓ centralizer ({Z} : Set (Equiv.Perm (Fin 315)))) * m ≤ 1209600 := by
   unfold orbOK at h
-  rw [bAnd_eq, strictB_eq', Bool.and_eq_true, Nat.beq_eq, lenR_eq] at h
+  rw [KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Nat.beq_eq, lenR_eq] at h
   obtain ⟨hl, hc⟩ := h
   have h1 := conjOK_sound (G := G0) (Gi := Gi0) σ0 Z rfl hG0 hGi0 hz hp hc
   have h2 : Nat.card {y | ∃ k ∈ closure (σ0 '' {i | i < G0.length}), y = k⁻¹ * Z * k} ≤
@@ -292,11 +284,11 @@ theorem part5 : ∃ S : Subgroup (Equiv.Perm (Fin 315)), S ≤ j2P ∧ Nat.card 
     ∀ y ∈ S, y ≠ 1 → ¬ 8 ∣ Nat.card ↥(j2R ⊓ centralizer ({y} : Set (Equiv.Perm (Fin 315)))) := by
   have h := ck5_ok
   unfold ck5 at h
-  rw [bAnd_eq, bAnd_eq, strictB_eq', strictB_eq', bAnd_eq, bAnd_eq, strictB_eq', strictB_eq',
-    bAnd_eq, bAnd_eq, strictB_eq'] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP,
+    KC.C690.gcBA, KC.C690.gcBA, CFSG.KS.PF.strictB_eqP] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h0, h1, hg, hab, hconj, hl3, ht⟩ := h
-  rw [bAnd_eq, bAnd_eq, bIf_eq] at ht
+  rw [KC.C690.gcBA, KC.C690.gcBA, KC.TitsDSound.bNotD] at ht
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at ht
   obtain ⟨ht3, ht1, htc⟩ := ht
   obtain ⟨hmem, hcard, -, hrep, hi0, hx0⟩ :=
@@ -381,7 +373,7 @@ theorem part5 : ∃ S : Subgroup (Equiv.Perm (Fin 315)), S ≤ j2P ∧ Nat.card 
     rintro rfl
     exact hy1 hx0
   have hc := CFSG.KS.allN_spec hconj i (by rw [lenW_eq]; exact hi)
-  rw [bIf_true_eq] at hc
+  rw [KC.B3M.mmBOr] at hc
   simp only [Bool.or_eq_true, Nat.beq_eq, hii, false_or] at hc
   obtain ⟨hw, he⟩ := conjTo_sound hG0 rfl (hrep i hi) (hrep zA hzA) (hrep zC hzC) hc
   have hhR : wordP σ0 (getR h5 i).2 ∈ j2R :=

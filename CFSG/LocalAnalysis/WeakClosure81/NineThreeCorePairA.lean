@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCoreNormal
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCoreLift
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -102,13 +103,13 @@ theorem nine3_pair_rank (hc : Nine3Choice V T A K S X p g x) {U : Subgroup G}
   have hcardU : Nat.card ↥U = Nat.card ↥V := by
     rw [hUy]; exact card_conjSubgroup' y V
   have hcardV : Nat.card ↥V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (isPGroup_of_isElemAbelian hc.core.hyp7.1)
+    card_eq_two_pow_of_isPGroup (GLTheoremB.isPGroup_of_isElemAbelian' hc.core.hyp7.1)
   have h8 : 8 ≤ Nat.card ↥V := by
     rw [hcardV]
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ rk ↥V := Nat.pow_le_pow_right (by norm_num)
         (Nat.succ_le_iff.mpr hc.core.rk_gt)
-  have hrel : (U ⊓ pCoreOf 2 K).relIndex U = 2 := nine3_relIndex_of_mem_omegaIn hc hU
+  have hrel : (U ⊓ pCoreOf 2 K).relIndex U = 2 := nine3_relIndex_of_mem_omega hc hU
   have hcardT : Nat.card ↥(U ⊓ pCoreOf 2 K) * 2 = Nat.card ↥U := by
     have h1 := Subgroup.card_mul_index ((U ⊓ pCoreOf 2 K).subgroupOf U)
     have h2 : Nat.card ↥((U ⊓ pCoreOf 2 K).subgroupOf U) =
@@ -128,7 +129,7 @@ theorem nine3_pair_rank (hc : Nine3Choice V T A K S X p g x) {U : Subgroup G}
   let i₁ : ↥(U ⊓ pCoreOf 2 K) := ⟨x, hx⟩
   have hi₁ : i₁ ≠ 1 := fun h => hx1 (Subtype.ext_iff.mp h)
   have hUel : IsElemAbelian 2 U := by
-    rw [hUy]; exact isElemAbelian_conjSubgroup' hc.core.hyp7.1 y
+    rw [hUy]; exact Quasithin.conjSubgroup_isElemAbelian hc.core.hyp7.1 y
   have hi₁sq : i₁ ^ 2 = 1 := by
     apply Subtype.ext
     have := hUel.2 (i₁ : G) i₁.2.1
@@ -144,22 +145,13 @@ theorem nine3_pair_rank (hc : Nine3Choice V T A K S X p g x) {U : Subgroup G}
     omega
   have hnotle : ¬ (⊤ : Subgroup ↥(U ⊓ pCoreOf 2 K)) ≤ Subgroup.zpowers i₁ :=
     fun hle => hcyc_ne_top (top_le_iff.mp hle)
-  obtain ⟨i₂, -, hi₂not⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨i₂, -, hi₂not⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hi₂1 : i₂ ≠ 1 := fun h => hi₂not (by rw [h]; exact Subgroup.one_mem _)
   have hi₂i₁ : i₂ ≠ i₁ := fun h => hi₂not (by rw [h]; exact Subgroup.mem_zpowers i₁)
   exact ⟨i₁, i₂, hi₁, hi₂1, hi₂i₁.symm⟩
 
 omit [Finite G] in
-private theorem nine3_pair_list_prod_mem {W : Subgroup G} (l : List G) (f : G → G)
-    (h : ∀ x ∈ l, f x ∈ W) : (l.map f).prod ∈ W := by
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-      rw [List.map_cons, List.prod_cons]
-      exact W.mul_mem (h x (by simp)) (ih fun y hy => h y (by simp [hy]))
-
-omit [Finite G] in
-private theorem nine3_pair_comm_list {W : Subgroup G}
+public theorem nine3_pair_comm_list {W : Subgroup G}
     (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) {i : G} (l : List G)
     (hl : ∀ x ∈ l, x ∈ W) (hlc : ∀ x ∈ l, ⁅i, x⁆ ∈ W) :
     ⁅i, l.prod⁆ = (l.map (fun x => ⁅i, x⁆)).prod := by

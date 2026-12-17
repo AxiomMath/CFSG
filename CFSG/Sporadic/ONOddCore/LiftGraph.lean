@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.ONOddCore.LiftHoms
-public import CFSG.Sporadic.ONOddCore.LiftHomCheck
+import Certificates.Kernel.Sporadic.OddCore.ON2122F
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem res_facts : resY.size = 480 ∧ (∀ k < 479, resY[k]! < resY[k + 1]!) �
     (∀ j < 3, (resArrs[j]!).size = 480 ∧ ∀ k < 480, (resArrs[j]!)[k]! < 480 ∧
       resY[(resArrs[j]!)[k]!]! = ((wordArrs Data.MWords)[j]!)[resY[k]!]!) ∧
     CFSG.Sporadic.HNOddCore.chainCheck 480 resArrs resW resBase resSizes = true := by
-  have h := lift_res_cert
+  have h := CertificateChecks.KernelSpor.ON2122.res_ok
   simp only [liftResOK, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   refine ⟨h1, fun k hk => by simpa using allBelowN_spec h2 hk, h3, fun j hj => ?_, h5⟩
@@ -169,7 +170,7 @@ theorem resYM_injective : Function.Injective resYM := by
 theorem lift_graph_facts {k : ℕ} (hk : k < 12) {e : LiftEntry} (he : e ∈ (recK k).lifts) :
     CFSG.Sporadic.HNOddCore.chainCheck 960 (resPair e) resW resBase2 resSizes = true ∧
       peq 480 (posArr 480 (resLift e) liftData.qWord) (resQPow e.power) = true := by
-  have h := List.all_eq_true.1 (List.all_eq_true.1 lift_graph_cert _ (recK_mem hk)) e he
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelSpor.ON2122.graph_all _ (recK_mem hk)) e he
   simpa only [liftGraphOK, Bool.and_eq_true] using h
 
 theorem prep_resLift {k : ℕ} (hk : k < 12) {e : LiftEntry} (he : e ∈ (recK k).lifts) {i : ℕ}

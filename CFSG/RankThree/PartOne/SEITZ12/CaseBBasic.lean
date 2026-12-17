@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ12.Defs
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,64 +14,17 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem phi4B_inv_eq {t : G} (ht2 : t * t = 1) : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-
-theorem phi4B_tau_tau {t : G} (ht2 : t * t = 1) (x : G) : t * (t * x * t) * t = x := by
-  calc t * (t * x * t) * t = (t * t) * x * (t * t) := by simp only [mul_assoc]
-    _ = x := by rw [ht2, one_mul, mul_one]
-
-theorem phi4B_tau_mul {t : G} (ht2 : t * t = 1) (x y : G) :
-    (t * x * t) * (t * y * t) = t * (x * y) * t := by
-  calc (t * x * t) * (t * y * t) = t * x * (t * t) * y * t := by simp only [mul_assoc]
-    _ = t * (x * y) * t := by rw [ht2, mul_one]; simp only [mul_assoc]
-
 theorem phi4B_mem_conj {t : G} (ht2 : t * t = 1) {H : Subgroup G} {x : G} :
     x ∈ conjSub H t ↔ t * x * t ∈ H := by
-  rw [mem_conjSub, phi4B_inv_eq ht2]
+  rw [mem_conjSub, inv_eq_of_sq ht2]
 
 theorem phi4B_tau_mem {t : G} (ht2 : t * t = 1) {H : Subgroup G} {x : G} (hx : x ∈ H) :
     t * x * t ∈ conjSub H t := by
-  rw [phi4B_mem_conj ht2, phi4B_tau_tau ht2]
+  rw [phi4B_mem_conj ht2, invol_conj_invol ht2]
   exact hx
 
 theorem phi4B_tau_mem' {t : G} (ht2 : t * t = 1) {H : Subgroup G} {x : G}
     (hx : x ∈ conjSub H t) : t * x * t ∈ H := (phi4B_mem_conj ht2).1 hx
-
-theorem phi4B_pow_four (x : G) : x ^ 4 = (x * x) * (x * x) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-
-theorem phi4B_comm_of_sq {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  have h1 : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have h2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h3 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  calc x * y = (x * y)⁻¹ := h3.symm
-    _ = y * x := by rw [mul_inv_rev, h1, h2]
-
-theorem phi4B_mem_sup_iff {H K : Subgroup G} (h : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  constructor
-  · intro hx
-    let L : Subgroup G :=
-      { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, x = a * b}
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-            _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-            _ = a * a' * (b * b') := by simp only [mul_assoc]
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-          rw [mul_inv_rev]
-          exact (h a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)).symm }
-    have hle : H ⊔ K ≤ L :=
-      sup_le (fun a ha => ⟨a, ha, 1, one_mem _, (mul_one a).symm⟩)
-        (fun b hb => ⟨1, one_mem _, b, hb, (one_mul b).symm⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
 
 theorem phi4B_suz_conj {q : ℕ} {S Z : Subgroup G} (h : SuzukiTwo q S Z) (g : G) :
     SuzukiTwo q (conjSub S g) (conjSub Z g) where
@@ -183,11 +139,11 @@ theorem mul_inj (h : phi4B_Core X₂ S₂ Z₂ t q) {a a' b b' : G} (ha : a ∈ 
 
 theorem mem_B0 (h : phi4B_Core X₂ S₂ Z₂ t q) {x : G} :
     x ∈ phi4B_B0 S₂ t ↔ ∃ a ∈ conjSub S₂ t, ∃ b ∈ S₂, x = a * b :=
-  phi4B_mem_sup_iff (fun _ ha _ hb => h.comm_S ha hb)
+  reduce_mem_sup_of_commute (fun _ ha _ hb => h.comm_S ha hb)
 
 theorem mem_Om (h : phi4B_Core X₂ S₂ Z₂ t q) {x : G} :
     x ∈ phi4B_Om Z₂ t ↔ ∃ a ∈ conjSub Z₂ t, ∃ b ∈ Z₂, x = a * b :=
-  phi4B_mem_sup_iff (fun _ ha _ hb => h.comm_Z ha hb)
+  reduce_mem_sup_of_commute (fun _ ha _ hb => h.comm_Z ha hb)
 
 theorem Om_le_B0 (h : phi4B_Core X₂ S₂ Z₂ t q) : phi4B_Om Z₂ t ≤ phi4B_B0 S₂ t :=
   sup_le_sup h.Z₁_le h.suz.Z_le
@@ -221,7 +177,7 @@ theorem Z₂_ne (h : phi4B_Core X₂ S₂ Z₂ t q) : ∃ z ∈ Z₂, z ≠ 1 :=
 theorem tau_ne_one (h : phi4B_Core X₂ S₂ Z₂ t q) {z : G} (hz : z ≠ 1) : t * z * t ≠ 1 := by
   intro e
   apply hz
-  calc z = t * (t * z * t) * t := (phi4B_tau_tau h.t_sq z).symm
+  calc z = t * (t * z * t) * t := (invol_conj_invol h.t_sq z).symm
     _ = 1 := by rw [e, mul_one]; exact h.t_sq
 
 theorem t_ne_one (h : phi4B_Core X₂ S₂ Z₂ t q) : t ≠ 1 := by
@@ -261,13 +217,13 @@ theorem B0_sq_mem_Om (h : phi4B_Core X₂ S₂ Z₂ t q) {x : G} (hx : x ∈ phi
     x * x ∈ phi4B_Om Z₂ t := by
   obtain ⟨a, ha, b, hb, rfl⟩ := h.mem_B0.1 hx
   rw [h.sq_mul ha hb]
-  exact mul_mem (mem_sup_left (h.suz₁.sq_mem a ha)) (mem_sup_right (h.suz.sq_mem b hb))
+  exact mul_mem (Subgroup.mem_sup_left (h.suz₁.sq_mem a ha)) (Subgroup.mem_sup_right (h.suz.sq_mem b hb))
 
 theorem inv_mem_Om (h : phi4B_Core X₂ S₂ Z₂ t q) {x : G} (hx : x ∈ phi4B_B0 S₂ t)
     (hx2 : x * x = 1) : x ∈ phi4B_Om Z₂ t := by
   obtain ⟨a, ha, b, hb, rfl⟩ := h.mem_B0.1 hx
   obtain ⟨h1, h2⟩ := h.inv_B0 ha hb hx2
-  exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
 
 theorem inv_B0t (h : phi4B_Core X₂ S₂ Z₂ t q) {b : G} (hb : b ∈ phi4B_B0 S₂ t)
     (hu : (b * t) * (b * t) = 1) : ∃ s ∈ conjSub S₂ t, b * t = s * t * s⁻¹ := by
@@ -286,7 +242,7 @@ theorem inv_B0t (h : phi4B_Core X₂ S₂ Z₂ t q) {b : G} (hb : b ∈ phi4B_B0
   refine ⟨a, ha, ?_⟩
   have hc2 : t * c * t = a⁻¹ := eq_inv_of_mul_eq_one_right h1
   have hc3 : c = t * a⁻¹ * t := by
-    calc c = t * (t * c * t) * t := (phi4B_tau_tau h.t_sq c).symm
+    calc c = t * (t * c * t) * t := (invol_conj_invol h.t_sq c).symm
       _ = t * a⁻¹ * t := by rw [hc2]
   rw [hc3]
   calc a * (t * a⁻¹ * t) * t = a * t * a⁻¹ * (t * t) := by simp only [mul_assoc]
@@ -325,7 +281,7 @@ end phi4B_Core
     rintro x (hx | ⟨b, hb, rfl⟩)
     · exact Or.inl (inv_mem hx)
     · refine Or.inr ⟨t * b⁻¹ * t, h.tau_B0 (inv_mem hb), ?_⟩
-      rw [mul_inv_rev, phi4B_inv_eq h.t_sq]
+      rw [mul_inv_rev, inv_eq_of_sq h.t_sq]
       calc t * b⁻¹ = t * b⁻¹ * (t * t) := by rw [h.t_sq, mul_one]
         _ = t * b⁻¹ * t * t := by simp only [mul_assoc]
 
@@ -346,7 +302,7 @@ theorem S_le (h : phi4B_Core X₂ S₂ Z₂ t q) {T : Subgroup G} (hB : phi4B_B0
 
 theorem B0_pow4 (h : phi4B_Core X₂ S₂ Z₂ t q) {x : G} (hx : x ∈ phi4B_B0 S₂ t) : x ^ 4 = 1 := by
   have h1 := h.Om_sq (h.B0_sq_mem_Om hx)
-  rw [phi4B_pow_four]
+  rw [pow_four_eq]
   exact h1
 
 theorem S_pow8 (h : phi4B_Core X₂ S₂ Z₂ t q) {x : G} (hx : x ∈ phi4B_S h) : x ^ 8 = 1 := by

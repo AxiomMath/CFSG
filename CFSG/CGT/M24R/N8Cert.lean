@@ -1,7 +1,7 @@
 module
 
 public import CFSG.CGT.M24R.N8Iso
-public import Certificates.Certificate21192
+import Certificates.Kernel.N8.Assembly
 
 public section
 
@@ -9,16 +9,13 @@ namespace CFSG.CGT.M24R
 
 open CFSG.CGT.Timmesfeld75 CFSG.CosetTable
 
-theorem finite_pg_relsN8Ten : Finite (PG 10 relsN8Ten) :=
-  Certificates.certificate21192.1.1
-
 theorem card_pg_relsN8Ten_le : Nat.card (PG 10 relsN8Ten) ≤ 322560 :=
-  Certificates.certificate21192.1.2
+  CertificateChecks.N8K.proof21192.1.2
 
 theorem n8Statement : N8Statement := by
   intro G _ _ T T₁ hyp
-  obtain ⟨-, hgl, hgen⟩ := Certificates.certificate21192
-  have := finite_pg_relsN8Ten
+  obtain ⟨-, hgl, hgen⟩ := CertificateChecks.N8K.proof21192
+  have := CFSG.CGT.M24R.N8Iso_finitePG10RelsN8Ten
   have hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hyp.wc.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hsq : ∀ a ∈ T, a ^ 2 = 1 := hyp.wc.1.2

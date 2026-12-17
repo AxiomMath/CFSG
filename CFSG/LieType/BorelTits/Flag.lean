@@ -315,3 +315,44 @@ theorem exists_fixFlag_eq_top [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p] (R
   exact this
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.Quasithin.H13.KGInsp
+open CFSG.Open
+variable {X : Type} [Group X]
+
+end CFSG.Quasithin.H13.KGInsp
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.E4
+open CFSG
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.A5.pCoreOf_two_le_of_subnormal {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) :
+    pCoreOf 2 A ≤ pCoreOf 2 B := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  induction h with
+  | refl A => exact le_rfl
+  | @step A M B hAM hn _ ih =>
+    refine le_trans ?_ ih
+    refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
+      ((LieType.BorelTits.pCoreOf_le 2 A).trans hAM) ?_ (LieType.BorelTits.pCoreOf_isPGroup 2 A)
+    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hn).trans
+      (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 A)
+
+end CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.E4
+
+namespace CFSG.Quasithin.H13.U4Par
+open CFSG.Open
+variable {G : Type} {Y : Type} [Group G] [Group Y] {ψ : G →* Y}
+
+public theorem pCoreOf_map_of_inj (hψ : Function.Injective ψ) (p : ℕ) (X : Subgroup G) :
+    pCoreOf p (X.map ψ) = (pCoreOf p X).map ψ := by
+  let e : ↥X ≃* ↥(X.map ψ) := X.equivMapOfInjective ψ hψ
+  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
+  unfold pCoreOf
+  rw [← h1, Subgroup.map_map, Subgroup.map_map]
+  congr 1
+
+end CFSG.Quasithin.H13.U4Par

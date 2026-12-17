@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Parrott.QA45ListGroups
 public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import CFSG.GroupTheory.ConjActionPerm
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.Sporadic.Schreier (tab tab_eq)
 
 local notation "P45" => Equiv.Perm (Fin 45)
 
-private theorem mem_conjOrbit {N : List P45} {g x : P45} :
+public theorem mem_conjOrbit {N : List P45} {g x : P45} :
     x ∈ conjOrbit N g ↔ ∃ c ∈ N, c * g * c⁻¹ = x := by
   simp [conjOrbit, tab_eq, List.mem_dedup, List.mem_map]
 
@@ -73,7 +75,7 @@ local notation "b2A" => (⟨beta2, beta2_mem_A⟩ : A45)
 theorem exists_map_conj_le_sylowTwo {P : Subgroup A45}
     (hP : IsPGroup 2 P) : ∃ g : A45, P.map (MulAut.conj g).toMonoidHom ≤ sylowTwoQA45 := by
   obtain ⟨P₀, hP₀⟩ := isSylow_sylowTwoQA45
-  obtain ⟨g, hg⟩ := CFSG.GroupTheory.exists_map_conj_le_sylow P₀ hP
+  obtain ⟨g, hg⟩ := exists_map_conj_le_sylow P₀ hP
   rw [hP₀] at hg
   exact ⟨g, hg⟩
 
@@ -167,7 +169,7 @@ private theorem exists_conj_four (E : Subgroup A45)
 private theorem qa45SubgroupConj_eVA_eV : QA45SubgroupConj eVAQA45 eVQA45 := by
   refine ⟨b1A⁻¹, ?_⟩
   rw [← map_conj_eVQA45]
-  exact CFSG.GroupTheory.map_conj_map_conj_inv b1A eVQA45
+  exact map_conj_inv_map_conj_eq b1A eVQA45
 
 private theorem eq_sQA45_of_le_Q {E : Subgroup A45}
     (h : E = sQA45 ∨ E = eUVQA45 ∨ E = eVQA45 ∨ E = eVAQA45)
@@ -431,7 +433,7 @@ theorem qa45_normalizer_sQA45 :
       n * x * n⁻¹ ∈ O := by
     intro n hn x hx
     obtain ⟨c, hc, rfl⟩ := (hot x).1 hx
-    exact (hot _).2 ⟨n * c, mul_mem hn hc, CFSG.GroupTheory.conj_mul_conj n c tA⟩
+    exact (hot _).2 ⟨n * c, mul_mem hn hc, conj_frob_eq n c tA⟩
   have hcard : Nat.card O = 5 := by
     have h := CFSG.Sporadic.Schreier.card_eq_length
       (fun x : A45 => (x : P45) ∈ ot) (fun x => (x : P45)) Subtype.val_injective ot hnd (by

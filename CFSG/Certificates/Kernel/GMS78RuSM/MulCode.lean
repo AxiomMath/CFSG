@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.GMS78RuPSound
 import CFSG.Certificates.Kernel.GMS78RuP.Codes
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -58,7 +62,7 @@ private theorem sMul_code {gA : Array (Fin 8)} {dA : Array (Nat × Fin 8)} {dct 
           (gA.getD (256 * pc + dp.1) 0).val ^^^
           (if (ε && dOvf pd qd) = true then (1 : Fin 8) else 0).val) <<< 8) |||
         ((dMul pd qd).val <<< 11) := by
-    simp only [P117.pCode, Gen.sMulFG, P117.fin8_xor_val]
+    simp only [P117.pCode, Gen.sMulFG, fin8_xor_val]
     rfl
   refine ⟨?_, ?_⟩
   · unfold sMulK
@@ -70,11 +74,6 @@ private theorem sMul_code {gA : Array (Fin 8)} {dA : Array (Nat × Fin 8)} {dct 
   · change (pc ^^^ dp.1) < 256
     exact Nat.xor_lt_two_pow (n := 8) hp hb
 
-private theorem land1 (x : Nat) : Nat.land x 1 = x % 2 := Nat.and_one_is_mod x
-
-private theorem land3 (x : Nat) : Nat.land x 3 = x % 4 :=
-  Nat.and_two_pow_sub_one_eq_mod x 2
-
 private theorem fget3864 (j : Nat) (hj : j < 4) : fget (nat_lit 3864) j 3 = (s0d j).val := by
   have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by omega
   rcases this with rfl | rfl | rfl | rfl <;> decide +kernel
@@ -82,12 +81,12 @@ private theorem fget3864 (j : Nat) (hj : j < 4) : fget (nat_lit 3864) j 3 = (s0d
 private theorem sLift16_code {p : Nat} (hp : p < 2048) : sLift16 p = P117.pCode (lift16 p) := by
   have hj : p / 512 < 4 := by omega
   have e1 : Nat.shiftRight p 9 = p / 512 := Nat.shiftRight_eq_div_pow p 9
-  have e2 : Nat.shiftRight p 8 = p / 256 := P117.shr8 p
-  have e3 : Nat.land (p / 256) 1 = (p / 256) % 2 := land1 _
+  have e2 : Nat.shiftRight p 8 = p / 256 := shr8_eq p
+  have e3 : Nat.land (p / 256) 1 = (p / 256) % 2 := SlpM.chk_land _
   change Nat.lor (Nat.land p 255) (Nat.lor (Nat.shiftLeft (Nat.mul 4 (Nat.land (Nat.shiftRight p 8) 1)) 8)
     (Nat.shiftLeft (fget (nat_lit 3864) (Nat.shiftRight p 9) 3) 11)) =
       p % 256 ||| (fin8Of (4 * ((p / 256) % 2))).val <<< 8 ||| (s0d (p / 512)).val <<< 11
-  rw [e1, e2, e3, fget3864 _ hj, P117.land255, Nat.or_assoc]
+  rw [e1, e2, e3, fget3864 _ hj, land_255, Nat.or_assoc]
   have : (fin8Of (4 * ((p / 256) % 2))).val = 4 * ((p / 256) % 2) := by
     change (4 * ((p / 256) % 2)) % 8 = _
     omega
@@ -96,14 +95,14 @@ private theorem sLift16_code {p : Nat} (hp : p < 2048) : sLift16 p = P117.pCode 
 
 private theorem sLift17_code {p : Nat} (hp : p < 8192) : sLift17 p = P117.pCode (lift17 p) := by
   have e1 : Nat.shiftRight p 10 = p / 1024 := Nat.shiftRight_eq_div_pow p 10
-  have e2 : Nat.shiftRight p 8 = p / 256 := P117.shr8 p
-  have e3 : Nat.land (p / 256) 3 = (p / 256) % 4 := land3 _
+  have e2 : Nat.shiftRight p 8 = p / 256 := shr8_eq p
+  have e3 : Nat.land (p / 256) 3 = (p / 256) % 4 := land_three _
   have e4 : Nat.land (p / 1024) 7 = p / 1024 := by
-    rw [P117.land7]; omega
+    rw [ru16_land7]; omega
   change Nat.lor (Nat.land p 255) (Nat.lor (Nat.shiftLeft (Nat.mul 2 (Nat.land (Nat.shiftRight p 8) 3)) 8)
     (Nat.shiftLeft (Nat.land (Nat.shiftRight p 10) 7) 11)) =
       p % 256 ||| (fin8Of (2 * ((p / 256) % 4))).val <<< 8 ||| (fin8Of (p / 1024)).val <<< 11
-  rw [e1, e2, e3, e4, P117.land255, Nat.or_assoc]
+  rw [e1, e2, e3, e4, land_255, Nat.or_assoc]
   have h1 : (fin8Of (2 * ((p / 256) % 4))).val = 2 * ((p / 256) % 4) := by
     change (2 * ((p / 256) % 4)) % 8 = _
     omega
@@ -122,7 +121,7 @@ private theorem sEnc16_code {x : Pt} (hx : x.1 < 256) : sEnc16 (P117.pCode x) = 
     = x.1 + 256 * (x.2.1.val / 4) + 512 * (x.2.2.val / 2)
   have e1 : Nat.shiftRight (P117.pCode x) 10 = P117.pCode x / 1024 := Nat.shiftRight_eq_div_pow _ 10
   have e2 : Nat.shiftRight (P117.pCode x) 12 = P117.pCode x / 4096 := Nat.shiftRight_eq_div_pow _ 12
-  rw [e1, e2, P117.land255, land1, hc]
+  rw [e1, e2, land_255, SlpM.chk_land, hc]
   simp only [Nat.add_eq, Nat.mul_eq]
   omega
 
@@ -135,8 +134,8 @@ private theorem sEnc17_code {x : Pt} (hx : x.1 < 256) : sEnc17 (P117.pCode x) = 
     (Nat.land (Nat.shiftRight (P117.pCode x) 11) 7)))
     = x.1 + 256 * (x.2.1.val / 2) + 1024 * x.2.2.val
   have e1 : Nat.shiftRight (P117.pCode x) 9 = P117.pCode x / 512 := Nat.shiftRight_eq_div_pow _ 9
-  have e2 : Nat.shiftRight (P117.pCode x) 11 = P117.pCode x / 2048 := P117.shr11 _
-  rw [e1, e2, P117.land255, P117.land7, land3, hc]
+  have e2 : Nat.shiftRight (P117.pCode x) 11 = P117.pCode x / 2048 := shiftRight_eleven_demp _
+  rw [e1, e2, land_255, ru16_land7, land_three, hc]
   simp only [Nat.add_eq, Nat.mul_eq]
   omega
 

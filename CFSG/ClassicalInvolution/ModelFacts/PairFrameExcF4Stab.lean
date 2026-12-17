@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcF4Data
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Stab
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem rootChar_corootDiagF4 {δ : Fin (Tag.rank .F4) → ℤ} (hδ : IsRoot .F
       hl j))).symm
   have h1 : iform δ v / 2 = ∑ j, v j * (iform δ (Pi.single j 1) / 2) := by
     have h2 : iform δ v = 2 * ∑ j, v j * (iform δ (Pi.single j 1) / 2) := by
-      rw [iform_eq_sum_single, Finset.mul_sum]
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       conv_lhs => rw [hev j]
       ring
@@ -135,12 +136,12 @@ theorem rootCharStabilizer_pairDiagF4_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaF4 (w • Pi.single j 1) = iform (w⁻¹ • thetaF4) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaF4 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaF4 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaF4 = thetaF4 := sub_eq_zero.1 hX0
@@ -150,11 +151,11 @@ theorem rootCharStabilizer_pairDiagF4_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
     set ρ := w⁻¹ • δ with hρdef
     have hρroot : IsRoot .F4 ρ := IsRoot.smul hδ w⁻¹
     have hρρ : iform ρ ρ = 4 := by
-      rw [hρdef, iform_smul_smul, hl]
+      rw [hρdef, CFSG.LieType.Chevalley.iform_smul, hl]
     have hdiv : ∀ j, (4 : ℤ) ∣ iform (ρ - δ) (Pi.single j 1) := by
       intro j
       have h2 : iform δ (w • Pi.single j 1) = iform ρ (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
       rw [iform_sub_left, ← h2]
       exact (hbasis j).2
     obtain ⟨Y, hY, hY4⟩ := exists_eq_two_smul_F4 _ hdiv
@@ -190,7 +191,7 @@ theorem rootCharStabilizer_pairDiagF4_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (Tag.
       exact (neg_eq_iff_eq_neg.1 this.symm).symm ▸ rfl
   have hsδ : rootReflection δ • δ = -δ := rootReflection_smul_self hδ
   have hsθ : rootReflection δ • thetaF4 = thetaF4 :=
-    rootReflection_smul_of_iform_eq_zero hδ (by rw [iform_comm]; exact hδθ)
+    LieType.Chevalley.rootReflection_smul_of_iform_eq_zero hδ (by rw [iform_comm]; exact hδθ)
   have hδker : δ ∈ rootCharKernel (pairDiagF4 δ c) := by
     refine ⟨hδ, ?_⟩
     rw [rootChar_pairDiagF4 hδ hl, hl, hδθ]

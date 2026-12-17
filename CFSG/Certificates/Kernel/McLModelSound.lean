@@ -14,33 +14,16 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_17
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_3
 
 public section
 
 namespace CFSG.Certificates.McLM
 
 open CFSG.KC CFSG.Certificates.LCE
-
-private theorem dig_concat {B A v k i : ℕ} (hB : 0 < B) (hA : A < B ^ k) :
-    (A + v * B ^ k) / B ^ i % B = if i < k then A / B ^ i % B else v / B ^ (i - k) % B := by
-  split_ifs with hi
-  · obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_lt hi
-    have e : v * B ^ (i + t + 1) = B ^ i * (B * (v * B ^ t)) := by ring
-    rw [e, Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_left]
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hi)
-    have e : (A + v * B ^ k) / B ^ (k + j) = v / B ^ j := by
-      rw [pow_add, ← Nat.div_div_eq_div_mul, Nat.mul_comm v, Nat.add_mul_div_left _ _ (by positivity),
-        Nat.div_eq_of_lt hA, Nat.zero_add]
-    rw [e, Nat.add_sub_cancel_left]
-
-private theorem pget_eq (p i : ℕ) : McL.pget p i = p / 64 ^ i % 64 := by
-  change (p >>> (6 * i)) &&& (2 ^ 6 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
-  norm_num
-
-private theorem pget_lt (p i : ℕ) : McL.pget p i < 64 := by
-  rw [pget_eq]
-  exact Nat.mod_lt _ (by norm_num)
 
 private noncomputable def fold6 (f : ℕ → ℕ) (d : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.lor acc (Nat.shiftLeft (f i) (Nat.mul 6 i))) d
@@ -73,7 +56,7 @@ private theorem fold6_succ {f : ℕ → ℕ} {d : ℕ} (hf : ∀ i < d, f i < 64
 private theorem fold6_spec (f : ℕ → ℕ) : ∀ d, (∀ i < d, f i < 64) →
     fold6 f d < 64 ^ d ∧ ∀ i, McL.pget (fold6 f d) i = if i < d then f i else 0
   | 0, _ => ⟨by simp [fold6], fun i => by
-      rw [pget_eq]
+      rw [McLLab.pget_eq]
       simp [fold6]⟩
   | d + 1, hf => by
     obtain ⟨hlt, hb⟩ := fold6_spec f d (fun i hi => hf i (by omega))
@@ -86,7 +69,7 @@ private theorem fold6_spec (f : ℕ → ℕ) : ∀ d, (∀ i < d, f i < 64) →
         _ ≤ 64 * 64 ^ d := Nat.mul_le_mul_right _ (by omega)
         _ = 64 ^ (d + 1) := by ring
     · have hbi := hb i
-      rw [pget_eq] at hbi ⊢
+      rw [McLLab.pget_eq] at hbi ⊢
       rw [e, dig_concat (by norm_num) hlt]
       split_ifs with h1 h2 h2
       · rw [hbi]
@@ -106,12 +89,12 @@ private theorem pid_eq (d : ℕ) : McL.pid d = fold6 (fun i => i) d := rfl
 
 private theorem pget_pmul (d p q : ℕ) {i : ℕ} (hi : i < d) :
     McL.pget (McL.pmul d p q) i = McL.pget q (McL.pget p i) := by
-  rw [pmul_eq, (fold6_spec _ d (fun _ _ => pget_lt _ _)).2]
+  rw [pmul_eq, (fold6_spec _ d (fun _ _ => McLS.pget_lt' _ _)).2]
   simp only [hi, ↓reduceIte]
 
 private theorem pmul_lt (d p q : ℕ) : McL.pmul d p q < 64 ^ d := by
   rw [pmul_eq]
-  exact (fold6_spec _ d (fun _ _ => pget_lt _ _)).1
+  exact (fold6_spec _ d (fun _ _ => McLS.pget_lt' _ _)).1
 
 private theorem pget_pid {d i : ℕ} (hd : d ≤ 64) (hi : i < d) : McL.pget (McL.pid d) i = i := by
   rw [pid_eq, (fold6_spec _ d (fun j hj => by omega)).2]
@@ -132,19 +115,13 @@ private theorem fold6_self (p : ℕ) : ∀ d, fold6 (fun i => McL.pget p i) d = 
     rw [pow_zero, Nat.mod_one]
     rfl
   | d + 1 => by
-    rw [(fold6_succ (fun i _ => pget_lt p i)).1, fold6_self p d, pget_eq, Nat.mod_pow_succ]
+    rw [(fold6_succ (fun i _ => McLS.pget_lt' p i)).1, fold6_self p d, McLLab.pget_eq, Nat.mod_pow_succ]
     ring
 
 private theorem perm_ext {d p q : ℕ} (hp : p < 64 ^ d) (hq : q < 64 ^ d)
     (h : ∀ i < d, McL.pget p i = McL.pget q i) : p = q := by
   rw [← Nat.mod_eq_of_lt hp, ← Nat.mod_eq_of_lt hq, ← fold6_self, ← fold6_self]
   exact fold6_congr d h
-
-private theorem canon_iff {d p : ℕ} : Nat.shiftRight p (Nat.mul 6 d) = 0 ↔ p < 64 ^ d := by
-  rw [LceP.shr_eq, Nat.div_eq_zero_iff_lt (Nat.two_pow_pos _)]
-  change p < 2 ^ (6 * d) ↔ _
-  rw [pow_mul]
-  norm_num
 
 private theorem inRange_iff {d p : ℕ} : McL.inRange d p = true ↔ ∀ i < d, McL.pget p i < d := by
   unfold McL.inRange
@@ -254,7 +231,7 @@ private theorem pget_or (a b j : ℕ) : McL.pget (a ||| b) j = McL.pget a j ||| 
 
 private theorem pget_shift {x k j : ℕ} (hx : x < 64) :
     McL.pget (x <<< (6 * k)) j = if j = k then x else 0 := by
-  rw [pget_eq, Nat.shiftLeft_eq, pow_mul]
+  rw [McLLab.pget_eq, Nat.shiftLeft_eq, pow_mul]
   norm_num
   split_ifs with h
   · subst h
@@ -276,7 +253,7 @@ private theorem pinvAcc_spec {d : ℕ} (hd : d ≤ 64) (σ : Equiv.Perm (Fin d))
       McL.pget (pinvAcc (enc d σ) m) j.val = if (σ⁻¹ j).val < m then (σ⁻¹ j).val else 0
   | 0, _ => by
     refine ⟨by positivity, fun j => ?_⟩
-    rw [pget_eq]
+    rw [McLLab.pget_eq]
     simp [pinvAcc]
   | m + 1, hm => by
     obtain ⟨h1, h2⟩ := pinvAcc_spec hd σ m (by omega)
@@ -332,27 +309,27 @@ private theorem pairOK_enc {d : ℕ} (hd : d ≤ 64) (σ : Equiv.Perm (Fin d)) :
   have v1 := Val_enc hd σ
   have v2 := Val_enc hd σ⁻¹
   unfold McL.pairOK
-  simp only [LceP.andB_iff, Nat.beq_eq]
-  refine ⟨canon_iff.2 v1.1, canon_iff.2 v2.1, inRange_iff.2 v1.2.1, inRange_iff.2 v2.2.1, ?_⟩
+  simp only [Co1D.andB_iff, Nat.beq_eq]
+  refine ⟨McLLab.canon_iff.2 v1.1, McLLab.canon_iff.2 v2.1, inRange_iff.2 v1.2.1, inRange_iff.2 v2.2.1, ?_⟩
   rw [enc_mul hd, inv_mul_cancel, enc_one hd]
 
 private theorem Val_of_pairOK {d p q : ℕ} (hd : d ≤ 64) (h : McL.pairOK d p q = true) :
     Val d p ∧ Val d q ∧ E d q = (E d p)⁻¹ := by
   unfold McL.pairOK at h
-  simp only [LceP.andB_iff, Nat.beq_eq] at h
+  simp only [Co1D.andB_iff, Nat.beq_eq] at h
   obtain ⟨hp, hq, hpr, hqr, hm⟩ := h
   have hpr' := inRange_iff.1 hpr
   have hqr' := inRange_iff.1 hqr
   have hl : ∀ i < d, McL.pget q (McL.pget p i) = i := fun i hi => by
     have := congrArg (fun r => McL.pget r i) hm
     rwa [pget_pmul d p q hi, pget_pid hd hi] at this
-  have vp : Val d p := ⟨canon_iff.1 hp, hpr', fun i hi j hj h => by rw [← hl i hi, ← hl j hj, h]⟩
+  have vp : Val d p := ⟨McLLab.canon_iff.1 hp, hpr', fun i hi j hj h => by rw [← hl i hi, ← hl j hj, h]⟩
   have hsurj : ∀ x < d, ∃ i < d, McL.pget p i = x := by
     intro x hx
     obtain ⟨i, hi⟩ := (Finite.injective_iff_surjective.mp (toF_inj vp)) ⟨x, hx⟩
     exact ⟨i.val, i.isLt, by rw [← toF_val vp, hi]⟩
   have vq : Val d q := by
-    refine ⟨canon_iff.1 hq, hqr', fun x hx y hy h => ?_⟩
+    refine ⟨McLLab.canon_iff.1 hq, hqr', fun x hx y hy h => ?_⟩
     obtain ⟨i, hi, rfl⟩ := hsurj x hx
     obtain ⟨j, hj, rfl⟩ := hsurj y hy
     rw [hl i hi, hl j hj] at h
@@ -362,25 +339,11 @@ private theorem Val_of_pairOK {d p q : ℕ} (hd : d ≤ 64) (h : McL.pairOK d p 
   rw [hm, E_pid hd] at e
   exact eq_inv_of_mul_eq_one_left e.symm
 
-private theorem bval_succ {H : Type*} [Group H] (z : ℕ → H) (W n : ℕ) :
-    bval z W (n + 1) = bval z W n * letV z (wLet W n) := by
-  simp [bval, List.range_succ]
-
-private theorem bval_map {A B : Type*} [Group A] [Group B] (f : A →* B) (z : ℕ → A) (W n : ℕ) :
-    f (bval z W n) = bval (fun i => f (z i)) W n := by
-  induction n with
-  | zero => simp [bval]
-  | succ n ih =>
-    rw [bval_succ, bval_succ, map_mul, ih]
-    congr 1
-    unfold letV
-    split_ifs <;> simp
-
 private theorem bval_mem {A : Type*} [Group A] (z : ℕ → A) (S : Subgroup A) {g W : ℕ}
     (hz : ∀ i < g, z i ∈ S) : ∀ n, (∀ i < n, wLet W i < 2 * g) → bval z W n ∈ S
   | 0, _ => by simp [bval, S.one_mem]
   | n + 1, h => by
-    rw [bval_succ]
+    rw [CertificateChecks.KernelFi22.bval_snoc]
     refine S.mul_mem (bval_mem z S hz n fun i hi => h i (by omega)) ?_
     have hc := h n (by omega)
     unfold letV
@@ -446,7 +409,7 @@ private theorem word_spec (hd : d ≤ 64) (hgens : McL.Sub.gensOK MG d g = true)
     change Val d (McL.pmul d (McL.evalW MG d W n) (MG c)) ∧
       (E d (McL.pmul d (McL.evalW MG d W n) (MG c)))⁻¹ = _
     refine ⟨Val_pmul v vc, ?_⟩
-    rw [E_pmul v vc, mul_inv_rev, e, bval_succ]
+    rw [E_pmul v vc, mul_inv_rev, e, CertificateChecks.KernelFi22.bval_snoc]
     congr 1
     unfold letV
     split_ifs with h255 h2
@@ -479,7 +442,7 @@ private theorem ents_spec (hd : d ≤ 64) (M : Subgroup (Equiv.Perm (Fin d)))
       · cases h3 : Nat.beq (McL.Model.dKind D) 3 <;> rw [h3] at hc <;> dsimp only at hc
         · exact absurd hc (by decide)
         ·
-          simp only [LceP.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hc
+          simp only [Co1D.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hc
           obtain ⟨ha, hl1, hla, hP, hfix⟩ := hc
           obtain ⟨va, ma⟩ := ih _ ha (by omega)
           rw [← hP] at va ma
@@ -498,13 +461,13 @@ private theorem ents_spec (hd : d ≤ 64) (M : Subgroup (Equiv.Perm (Fin d)))
             exact Fin.ext (by rw [E_val va]; exact hfix.symm)
           · exact hm
       ·
-        simp only [LceP.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hc
+        simp only [Co1D.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hc
         obtain ⟨ha, hla, hr, hcan, hm⟩ := hc
         obtain ⟨va, ma⟩ := ih _ ha (by omega)
         have hl : ∀ i < d, McL.pget (EP (McL.Model.dA D)) (McL.pget P i) = i := fun i hi => by
           have := congrArg (fun r => McL.pget r i) hm
           rwa [pget_pmul d _ _ hi, pget_pid hd hi] at this
-        have vP : Val d P := ⟨canon_iff.1 hcan, inRange_iff.1 hr,
+        have vP : Val d P := ⟨McLLab.canon_iff.1 hcan, inRange_iff.1 hr,
           fun i hi j hj h => by rw [← hl i hi, ← hl j hj, h]⟩
         refine ⟨vP, ?_⟩
         have e1 := E_pmul vP va
@@ -515,7 +478,7 @@ private theorem ents_spec (hd : d ≤ 64) (M : Subgroup (Equiv.Perm (Fin d)))
         rw [e2, ← inv_inv (E d (EP (McL.Model.dA D)))]
         exact Subgroup.inv_mem _ (Kc_anti d BP M hla ma)
     ·
-      simp only [LceP.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hc
+      simp only [Co1D.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hc
       obtain ⟨ha, hb, hla, hlb, hP⟩ := hc
       obtain ⟨va, ma⟩ := ih _ ha (by omega)
       obtain ⟨vb, mb⟩ := ih _ hb (by omega)
@@ -524,7 +487,7 @@ private theorem ents_spec (hd : d ≤ 64) (M : Subgroup (Equiv.Perm (Fin d)))
       rw [E_pmul va vb, mul_inv_rev]
       exact Subgroup.mul_mem _ (Kc_anti d BP M hla ma) (Kc_anti d BP M hlb mb)
   ·
-    simp only [LceP.andB_iff, Nat.blt_eq, Nat.beq_eq] at hc
+    simp only [Co1D.andB_iff, Nat.blt_eq, Nat.beq_eq] at hc
     obtain ⟨ha, hl0, hP⟩ := hc
     rw [hP, hl0]
     exact ⟨(gens_spec hd hgens _ ha).1, hM _ ha⟩
@@ -588,17 +551,17 @@ private theorem ostep_inv {EP ED : ℕ → ℕ} {l : ℕ} (hd : d ≤ 64)
   unfold ostep
   rw [hd1, hd2, hd3]
   dsimp only
-  rw [LceP.brec_eq]
+  rw [bool_rec_eq]
   split_ifs with hcond
   swap
   · exact Or.inl rfl
-  simp only [LceP.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hcond
+  simp only [Co1D.andB_iff, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at hcond
   obtain ⟨-, hpar, hEP, hlv, hseen⟩ := hcond
   set par := Nat.land J 63
   set gen := Nat.land (Nat.shiftRight J 6) 4095
   have hgen4 : gen < 4096 := by
     change Nat.land (Nat.shiftRight J 6) 4095 < 4096
-    rw [LceP.land_lit _ 12 4095 (by norm_num)]
+    rw [land_lit _ 12 4095 (by norm_num)]
     exact Nat.mod_lt _ (by norm_num)
   obtain ⟨vg, mg⟩ := hgen gen hgen4 hEP hlv
   have hf64 : ∀ k < c, f k < 64 := fun k hk => by
@@ -680,11 +643,11 @@ private theorem ostep_inv {EP ED : ℕ → ℕ} {l : ℕ} (hd : d ≤ 64)
       · exact Or.inr he
   · change (c + 1) ||| ((seen ||| 1 <<< p) <<< 8 ||| (fold6 f c ||| p <<< (6 * c)) <<< 72) = _
     rw [hfold, show (72 : ℕ) = 64 + 8 from rfl, Nat.shiftLeft_add, ← Nat.shiftLeft_or_distrib]
-    have e1 := LceP.lor_shl (a := seen ||| 1 <<< p) (b := fold6 f' (c + 1)) hs'
+    have e1 := lor_shl (a := seen ||| 1 <<< p) (c := fold6 f' (c + 1)) hs'
     change (seen ||| 1 <<< p) ||| fold6 f' (c + 1) <<< 64 = _ at e1
     rw [e1]
-    have e2 := LceP.lor_shl (a := c + 1) (b := (seen ||| 1 <<< p) + fold6 f' (c + 1) * 2 ^ 64)
-      (k := 8) (by norm_num; omega)
+    have e2 := lor_shl (a := c + 1) (c := (seen ||| 1 <<< p) + fold6 f' (c + 1) * 2 ^ 64)
+      (o := 8) (by norm_num; omega)
     change (c + 1) ||| ((seen ||| 1 <<< p) + fold6 f' (c + 1) * 2 ^ 64) <<< 8 = _ at e2
     rw [e2]
     ring
@@ -715,10 +678,10 @@ private theorem OInv_start (hd : d ≤ 64) :
     rw [hf]
     change 1 ||| ((1 <<< b.val) <<< 8 ||| b.val <<< 72) = _
     rw [show (72 : ℕ) = 64 + 8 from rfl, Nat.shiftLeft_add, ← Nat.shiftLeft_or_distrib]
-    have e1 := LceP.lor_shl (a := 1 <<< b.val) (b := b.val) (k := 64) hs
+    have e1 := lor_shl (a := 1 <<< b.val) (c := b.val) (o := 64) hs
     change (1 <<< b.val) ||| b.val <<< 64 = _ at e1
     rw [e1]
-    have e2 := LceP.lor_shl (a := 1) (b := (1 <<< b.val) + b.val * 2 ^ 64) (k := 8) (by norm_num)
+    have e2 := lor_shl (a := 1) (c := (1 <<< b.val) + b.val * 2 ^ 64) (o := 8) (by norm_num)
     change 1 ||| ((1 <<< b.val) + b.val * 2 ^ 64) <<< 8 = _ at e2
     rw [e2]
     ring
@@ -773,7 +736,7 @@ private theorem lift_rels {H : Type*} [Group H] {REL : ℕ → ℕ} {NR : ℕ} (
     (hf : ∀ r < NR, bval f (LceS.wWord (REL r)) (LceS.wLen (REL r)) = 1) :
     ∀ r ∈ relSet REL NR, FreeGroup.lift f r = 1 := by
   rintro r ⟨k, hk, hr⟩
-  rw [hr, bval_map]
+  rw [hr, McLD.bval_map]
   simp only [FreeGroup.lift_apply_of]
   exact hf k hk
 
@@ -868,7 +831,7 @@ theorem model_sound {G : Type*} [Group G] (y : ℕ → G) {MG EP ED REL : ℕ �
   set x : ℕ → PresentedGroup rels := fun i => PresentedGroup.of i
   have hxrel : ∀ r < NR, bval x (LceS.wWord (REL r)) (LceS.wLen (REL r)) = 1 := by
     intro r hr
-    have e := bval_map (PresentedGroup.mk rels) FreeGroup.of (LceS.wWord (REL r)) (LceS.wLen (REL r))
+    have e := McLD.bval_map (PresentedGroup.mk rels) FreeGroup.of (LceS.wWord (REL r)) (LceS.wLen (REL r))
     change _ = bval x _ _ at e
     rw [← e]
     exact PresentedGroup.one_of_mem ⟨r, hr, rfl⟩
@@ -928,7 +891,7 @@ theorem model_sound {G : Type*} [Group G] (y : ℕ → G) {MG EP ED REL : ℕ �
     obtain ⟨v, hE⟩ := hword W n hW
     have hxX : bval x W n ∈ X := bval_mem x X (fun i hi => Subgroup.subset_closure ⟨i, hi, rfl⟩) n hW
     have hμ : μ (bval x W n) = bval z W n := by
-      rw [bval_map]
+      rw [McLD.bval_map]
       simp only [hμx]
     have hEM : E d (McL.evalW MG d W n) ∈ M := by
       have : bval z W n ∈ M := bval_mem z M hzM n hW
@@ -945,7 +908,7 @@ theorem model_sound {G : Type*} [Group G] (y : ℕ → G) {MG EP ED REL : ℕ �
       (MulEquiv.symm_apply_eq e).2 rfl
     rw [h1, h2]
     change π (bval x W n) = _
-    rw [bval_map]
+    rw [McLD.bval_map]
     simp only [hπx]
 
 end CFSG.Certificates.McLM

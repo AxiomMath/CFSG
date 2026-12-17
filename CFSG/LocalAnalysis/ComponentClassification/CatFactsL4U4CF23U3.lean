@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CF23U3Lift
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CF23Wit
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CF23U3Mat
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -65,7 +68,7 @@ theorem u3_coset_fusion [Finite K] (hp2 : p ≠ 2) {G : Type} [Group G] {N : Sub
         rw [← MulAut.mul_apply, hραρα, MulAut.one_apply]
       simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, hy]
     rw [e2, hψ, ← map_mul] at e1
-    have e3 := OddClassSelector.conj_injective hZ (e1.trans (map_one _).symm)
+    have e3 := conj_injective_of_center_bot hZ (e1.trans (map_one _).symm)
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff] at e3
     exact e3
   obtain ⟨s, hs⟩ := val_of_mem_scal3 hψM
@@ -162,7 +165,7 @@ theorem cf23InnerFusionFor_PSU3 :
   obtain ⟨p, f, hp, hp2, hf, hM⟩ := hτ
   have := hN
   obtain ⟨-, K, _, _, hK, ⟨φ⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hM
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hM
   have hud : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩
   have : Finite K := hud.finite
@@ -192,13 +195,13 @@ theorem cf23InnerFusionFor_PSU3 :
     rw [mem_bot] at hw
     have h1 : φ.symm x = 1 := Subtype.ext hw
     rw [← φ.apply_symm_apply x, h1, map_one]
-  have hZP := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZP := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, hinj, hρW, -, -⟩ := OutcomeLocal.socle_extension hC φ hZP
   have hLCW := isComponentOf_of_cf23 hJN hJα hJ
   obtain ⟨-, hCWimg, -⟩ := OutcomeLocal.socle_images hinj φ hρW α
-  have hL₁ := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+  have hL₁ := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
   rw [hCWimg] at hL₁
-  have hcj := OddClassSelector.conj_injective hZP
+  have hcj := conj_injective_of_center_bot hZP
   obtain ⟨hX, hXmap⟩ := OddClassSelector.isComponentOf_comap_conj hcj hL₁
   let eLX : J ≃* (J.map ρ).comap MulAut.conj :=
     (J.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hXmap.symm).trans

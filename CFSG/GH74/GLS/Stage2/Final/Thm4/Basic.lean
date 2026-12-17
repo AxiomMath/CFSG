@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Basic
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,18 +29,6 @@ theorem Ctx17.sylow (h : Ctx17 G z k S M) : CFSG.ABGLocalTools.IsSylowOf 2 S M :
   exact h.ctx.sylow_top.of_le h.S_le le_top
 
 end Ctx
-
-theorem exists_orderOf_two {H : Type} [Group H] [Finite H] (hH : IsPGroup 2 H) [Nontrivial H] :
-    ∃ x : H, orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hH
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    have := Nat.card_pos (α := H)
-    have h1 : Nat.card H = 1 := by simpa using hn
-    exact (not_nontrivial_iff_subsingleton.mpr (Nat.card_eq_one_iff_unique.mp h1).1) inferInstance
-  have h2 : 2 ∣ Nat.card H := by rw [hn]; exact dvd_pow_self 2 hn0
-  exact exists_prime_orderOf_dvd_card' 2 h2
 
 theorem exists_involution_center_inf {G : Type} [Group G] [Finite G] {S N : Subgroup G}
     (hS : IsPGroup 2 S) (hN : ∀ s ∈ S, ∀ x ∈ N, s * x * s⁻¹ ∈ N) (hne : S ⊓ N ≠ ⊥) :
@@ -94,32 +84,9 @@ theorem mem_of_even_normal {G : Type} [Group G] [Finite G] {S M N : Subgroup G} 
   rw [← hz w hw.1 hwc hw2]
   exact hw.2
 
-theorem le_normalizer_map_subtype {G : Type} [Group G] (M : Subgroup G) (K : Subgroup M) [K.Normal] :
-    M ≤ normalizer ((K.map M.subtype : Subgroup G) : Set G) := by
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨⟨m, hm⟩ * y * ⟨m, hm⟩⁻¹, ‹K.Normal›.conj_mem y hy _, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    refine ⟨⟨m, hm⟩⁻¹ * y * ⟨m, hm⟩⁻¹⁻¹, ‹K.Normal›.conj_mem y hy _, ?_⟩
-    have h1 : (y : G) = m * x * m⁻¹ := hyx
-    show (m⁻¹ * (y : G) * m⁻¹⁻¹ : G) = x
-    rw [h1]
-    group
-
 section Eqs
 
 variable {G : Type} [Group G]
-
-theorem Fs_eq (M : Subgroup G) : Fs M = (generalizedFitting ↥M).map M.subtype := rfl
-
-theorem Em_eq (M : Subgroup G) : Em M = (layer ↥M).map M.subtype := rfl
-
-theorem Op_eq (p : ℕ) (M : Subgroup G) : Op p M = (pCore p ↥M).map M.subtype := rfl
-
-theorem Fm_eq (M : Subgroup G) : Fm M = (fittingSubgroup ↥M).map M.subtype := rfl
 
 end Eqs
 
@@ -129,8 +96,8 @@ variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M : Subgroup G}
 
 theorem Ctx17.z_mem_Fs (h : Ctx17 G z k S M) : z ∈ Fs M := by
   have hnorm : (generalizedFitting ↥M).Normal := CFSG.LocalCores.generalized_fitting_characteristic.2
-  rw [Fs_eq]
-  refine mem_of_even_normal h.sylow (Subgroup.map_subtype_le _) (le_normalizer_map_subtype M _) ?_
+  rw [Bender.Thm1.Fs_def]
+  refine mem_of_even_normal h.sylow (Subgroup.map_subtype_le _) (uc22s218_le_normalizer_map_subtype M _) ?_
     h.ctx.data.base.zcen
   have : Nat.card ↥((generalizedFitting ↥M).map M.subtype) = Nat.card ↥(generalizedFitting ↥M) :=
     Subgroup.card_map_of_injective M.subtype_injective

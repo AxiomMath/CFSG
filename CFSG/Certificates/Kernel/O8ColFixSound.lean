@@ -18,7 +18,7 @@ theorem testBit_mulVecK_pow (k : ℕ) {i j : ℕ} (hi : i < 12) (hj : j < 12) :
   simp only [decide_true] at e
   have e1 : bz true = 1 := rfl
   rw [e1, mul_one] at e
-  exact bz_injective e
+  exact EvenSmallLie.OmegaEight.NSplit.bz_injective e
 
 theorem mulVecK_pow_beq (k : ℕ) {j : ℕ} (hj : j < 12) :
     (mulVecK k (2 ^ j) == 2 ^ j) = ((k >>> j) &&& low12 == 2 ^ (12 * j)) := by

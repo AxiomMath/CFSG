@@ -10,6 +10,9 @@ public import CFSG.RankThree.PartOne.KS.HeSevenData
 public import CFSG.Sporadic.Fi24.Simple
 public import CFSG.Sporadic.HeldB.CertPChain
 public import CFSG.Sporadic.Schreier.ONActions
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +27,7 @@ theorem noSig_map_conj_of_fix {K : Type*} [Group K] [Finite K] (hZ : Subgroup.ce
       E ≤ Subgroup.normalizer (U : Set K) → U = ⊥)
     (hfix : ∀ v : MulAut K, Nat.Coprime (orderOf v) p → (∀ e ∈ E, v e = e) → v = 1) :
     NoSig p (E.map (MulAut.conj : K →* MulAut K)) := by
-  have hinj := conj_injective_of_center_bot_sg hZ
+  have hinj := conj_injective_of_center_bot hZ
   intro V hV hEV
   set U : Subgroup K := V.comap (MulAut.conj : K →* MulAut K) with hUdef
   have hUcop : Nat.Coprime p (Nat.card U) := by
@@ -51,7 +54,7 @@ theorem noSig_map_conj_of_fix {K : Type*} [Group K] [Finite K] (hZ : Subgroup.ce
     rw [e1]
     exact V.mul_mem hv h1
   have e2 : v * MulAut.conj e * v⁻¹ * (MulAut.conj e)⁻¹ = MulAut.conj (v e * e⁻¹) := by
-    rw [map_mul, map_inv, mulAut_conj_conj]
+    rw [map_mul, map_inv, Fischer.mul_conj_mul_inv]
   rw [e2] at hc
   have hmem : v e * e⁻¹ ∈ U := hc
   rw [hU, Subgroup.mem_bot] at hmem
@@ -69,7 +72,7 @@ theorem noSig_map_conj_of_sevenModel {X : Type*} [Group X] [Finite X] {p : ℕ} 
   have h1 : (MulAut.conj u : MulAut X) = 1 :=
     hfix _ (Nat.Coprime.coprime_dvd_left (orderOf_map_dvd (MulAut.conj : X →* MulAut X) u) hu)
       fun f hf => by rw [MulAut.conj_apply, hcomm f hf, mul_inv_cancel_right]
-  exact conj_injective_of_center_bot_sg hZ (h1.trans (map_one _).symm)
+  exact conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
 
 open CFSG.ONSchreier CFSG.RankThree.Native in
 theorem signalizerThreeAt_onan :
@@ -162,6 +165,6 @@ theorem signalizerThreeAt_he :
       exact Subtype.ext (by simpa using congrArg Subtype.val h)
   refine signalizerThreeAt_of_model_noSig (by norm_num) (by norm_num) ⟨heEquivP.symm.trans b⟩
     hE₀.isPGroup (heSeven_noSig _ (hE₀.map _) ?_)
-  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot_sg hZ), hE₀2]
+  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ), hE₀2]
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen

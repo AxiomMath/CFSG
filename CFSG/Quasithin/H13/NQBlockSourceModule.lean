@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQBlockNoEscape
 public import CFSG.Quasithin.H13.NQBlockOriginalReducedModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +68,7 @@ theorem conj_mem_nqSourceModule_of_normalizer {Y R : Subgroup G} {g w : G}
 
 theorem le_normalizer_nqSourceModule (Y R : Subgroup G) :
     Y ⊔ R ≤ normalizer (nqSourceModule Y R : Set G) := fun g hg =>
-  mem_normalizer_of_conj_mem (fun _ hw => conj_mem_nqSourceModule hg hw) fun w hw => by
+  mem_normalizer_of_both (fun _ hw => conj_mem_nqSourceModule hg hw) fun w hw => by
     have := conj_mem_nqSourceModule ((Y ⊔ R).inv_mem hg) hw
     rwa [inv_inv] at this
 
@@ -79,26 +81,11 @@ theorem mem_normalizer_nqSourceModule {Y R : Subgroup G} {g : G}
       sup_le (fun y hy => le_sup_left (a := Y) ((mem_normalizer_iff.mp hY y).mp hy))
         (fun r hr => le_sup_right (a := Y) ((mem_normalizer_iff.mp hR r).mp hr))
     exact hle hx
-  refine mem_normalizer_of_conj_mem
+  refine mem_normalizer_of_both
     (fun _ hw => conj_mem_nqSourceModule_of_normalizer (hS g hgY hgR) hgR hw) fun w hw => by
     have := conj_mem_nqSourceModule_of_normalizer
       (hS g⁻¹ (inv_mem hgY) (inv_mem hgR)) (inv_mem hgR) hw
     rwa [inv_inv] at this
-
-theorem conj_mem_centralizer_of_normalizer {W : Subgroup G} {g c : G}
-    (hg : g ∈ normalizer (W : Set G)) (hc : c ∈ centralizer (W : Set G)) :
-    g * c * g⁻¹ ∈ centralizer (W : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro w hw
-  have hw' : g⁻¹ * w * g ∈ W := by
-    refine (mem_normalizer_iff.mp hg (g⁻¹ * w * g)).mpr ?_
-    have e : g * (g⁻¹ * w * g) * g⁻¹ = w := by group
-    rw [e]
-    exact hw
-  have h1 := hc _ hw'
-  calc w * (g * c * g⁻¹) = g * ((g⁻¹ * w * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * w * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * w := by group
 
 theorem nqSourceModule_le_omegaOneCenterOf_pCoreOf [Finite G] {Y R : Subgroup G}
     (hRS : QuasithinUnique.IsSylowTwoOf R (Y ⊔ R)) (hchar : QuasithinUnique.CharTwo (Y ⊔ R)) :
@@ -125,7 +112,7 @@ theorem mem_centralizer_nqSourceModule_of_commutator {Y R : Subgroup G}
   set C := centralizer (W : Set G) with hCdef
   have hSN := le_normalizer_nqSourceModule Y R
   have hNC : ∀ g ∈ Y ⊔ R, ∀ c ∈ C, g * c * g⁻¹ ∈ C := fun g hg c hc =>
-    conj_mem_centralizer_of_normalizer (hSN hg) hc
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSN hg) hc
   let X : Subgroup G :=
     { carrier := {x | x ∈ R ∧ ∀ y ∈ Y, ⁅x, y⁆ ∈ C}
       mul_mem' := fun {a b} ha hb => by

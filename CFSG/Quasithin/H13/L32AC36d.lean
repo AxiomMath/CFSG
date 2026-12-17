@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45MatMain
 public import CFSG.Quasithin.EmptyFaithful.LRed5Plumb
 public import CFSG.Quasithin.H13.L32AC36c
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -35,7 +36,7 @@ theorem code22_of_qhat
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hV30 : Nat.card V ≤ 2 ^ 30 := by
     rcases out2_dichotomy_gen hW hHyp.2.2.1.1 hirr' (hA.1.trans hGN) hA.isElemAbelian2 e
-      m22_center_eq_bot' m22_mulAut_card (k := 3 + 1) (p := 11) (by norm_num)
+      J4.center_M22 m22_mulAut_card (k := 3 + 1) (p := 11) (by norm_num)
       (fun ψ hψ hψ2 => m22_outer_gen ψ hψ2 hψ) with hAL | ⟨hdisp, hcardE⟩
     · have hcardA : Nat.card A ≤ 2 ^ 4 :=
         card_le_two_pow_of_le hW hirr' hAL hA.isElemAbelian2 e m22_rank_le
@@ -52,7 +53,7 @@ theorem code22_of_qhat
       have hA4 : 4 ≤ Nat.card A := by
         by_contra hlt
         push Not at hlt
-        have hc := B45Mat.card_eq_two_pow_rk hA.isElemAbelian2
+        have hc := B1.card_elemAbelian hA.isElemAbelian2
         have hA2 : Nat.card A ≤ 2 := by
           rw [hc] at hlt ⊢
           have : rk ↥A < 2 := by

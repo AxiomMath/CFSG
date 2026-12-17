@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeDefs
 public import CFSG.LocalAnalysis.GLTheoremB.BarXTools
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Input19DeltaReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -27,19 +29,6 @@ theorem map_glaPPrimeCoreOf_of_injective (p : ℕ) (ψ : M →* M') (hψ : Funct
   congr 1
   exact CFSG.pPrimeCore_map_iso p e
 
-theorem map_inf_centralizer_of_injective (ψ : M →* M') (hψ : Function.Injective ψ)
-    (H : Subgroup M) (d : M) :
-    (H ⊓ Subgroup.centralizer ({d} : Set M)).map ψ =
-      H.map ψ ⊓ Subgroup.centralizer ({ψ d} : Set M') := by
-  ext y
-  simp only [Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, ⟨hxH, hxC⟩, rfl⟩
-    exact ⟨⟨x, hxH, rfl⟩, hxC.map ψ⟩
-  · rintro ⟨⟨x, hxH, rfl⟩, hxC⟩
-    refine ⟨x, ⟨hxH, ?_⟩, rfl⟩
-    exact Commute.of_map hψ hxC
-
 theorem map_localDeltaIn_le (p : ℕ) (ψ : M →* M') (hψ : Function.Injective ψ)
     (H D : Subgroup M) :
     (localDeltaIn p H D).map ψ ≤ localDeltaIn p (H.map ψ) (D.map ψ) := by
@@ -47,7 +36,7 @@ theorem map_localDeltaIn_le (p : ℕ) (ψ : M →* M') (hψ : Function.Injective
   simp only [le_iInf_iff]
   rintro _ ⟨d, hd, rfl⟩ hd1
   have hd1' : d ≠ 1 := fun h => hd1 (by rw [h, map_one])
-  rw [← map_inf_centralizer_of_injective ψ hψ, ← map_glaPPrimeCoreOf_of_injective p ψ hψ]
+  rw [← map_inf_centralizer_singleton ψ hψ, ← map_glaPPrimeCoreOf_of_injective p ψ hψ]
   exact Subgroup.map_mono (iInf₂_le_of_le d hd (iInf_le_of_le hd1' le_rfl))
 
 variable {K K' : Type*} [Group K] [Group K']
@@ -159,20 +148,6 @@ section Components
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isQuasisimple_barOf {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
-    (hL : GLAPComponent p X L) : CFSG.Open.IsQuasisimple (barOf p L) := by
-  have e := quotEquivBarX hp hL.1 hL.2.1
-  have hq : CFSG.Open.IsQuasisimple ↥(barX p X L) := hL.2.2.1.2.2
-  obtain ⟨hcomm, hsimple⟩ := hq
-  refine ⟨?_, ?_⟩
-  · have h1 := congrArg (Subgroup.map e.symm.toMonoidHom) hcomm
-    rw [commutator, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.symm.surjective]
-      at h1
-    rw [commutator]
-    exact h1
-  · have := hsimple
-    exact (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)).symm.isSimpleGroup
-
 theorem isCatalogGroup_quotient_center_barOf {p : ℕ} (hp : p.Prime) (hG : IsKProper G)
     {X L : Subgroup G} (hX : X ≠ ⊤) (hL : GLAPComponent p X L) :
     IsSimpleGroup (barOf p L ⧸ Subgroup.center (barOf p L)) ∧
@@ -277,3 +252,164 @@ theorem localThreeBalance_of_simple_alt (hS : LocalThreeBalanceSimple)
       (hS _ hsimple hnab hcat hnalt p hp hp2)).isLocallyBalanced _
 
 end CFSG.HardMathSupport.Timmesfeld.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInnerAux
+open CFSG.HardMathSupport.Timmesfeld.Coordinator
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.I271.LargeExtraspecialOut.autCenterQuot_conj' {Y : Type*} [Group Y] (y : Y) :
+    autCenterQuot Y (MulAut.conj y) = MulAut.conj (y : Y ⧸ Subgroup.center Y) := by
+  ext q
+  induction q using QuotientGroup.induction_on with
+  | H x =>
+    rw [autCenterQuot_mk, MulAut.conj_apply, MulAut.conj_apply]
+    rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoInnerAux
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance
+open CFSG.Open
+open CFSG.HardMathSupport.Timmesfeld.Coordinator
+
+public theorem gLAPPrimeCoreOf_centralizer_subtype_eq_bot {M : Type*} [Group M] {P : Subgroup M}
+    {p : ℕ} {x : M} (hx : x ∈ P)
+    (h : GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set M) ⊓ P) = ⊥) :
+    GLAPPrimeCoreOf p (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P)) = ⊥ := by
+  have hc : (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P)).map P.subtype =
+      Subgroup.centralizer ({x} : Set M) ⊓ P := by
+    ext y
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, z.2⟩
+      have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hz)
+      exact this
+    · intro hy
+      obtain ⟨hyc, hyP⟩ := Subgroup.mem_inf.1 hy
+      refine ⟨⟨y, hyP⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_), rfl⟩
+      exact Subgroup.mem_centralizer_singleton_iff.1 hyc
+  have hmap := map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective
+    (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P))
+  rw [hc, h] at hmap
+  exact (Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hmap
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.B3S3
+open Subgroup
+set_option linter.unusedSectionVars false
+variable {n : ℕ}
+
+public theorem core_conj_class_bot {P : Subgroup (Equiv.Perm (Fin n))} {X k : Equiv.Perm (Fin n)}
+    (hX3 : X ^ 3 = 1) (hk : k ∈ P) {e : ℕ} (he : e = 1 ∨ e = 2)
+    (h : CFSG.Open.GLAPPrimeCoreOf 3 (centralizer {X} ⊓ P) = ⊥) :
+    CFSG.Open.GLAPPrimeCoreOf 3 (centralizer {k * X ^ e * k⁻¹} ⊓ P) = ⊥ := by
+  have hXe : (X ^ e) ^ e = X := by
+    rcases he with rfl | rfl
+    · simp
+    · calc (X ^ 2) ^ 2 = X ^ 3 * X := by group
+        _ = X := by rw [hX3, one_mul]
+  have hmap : (centralizer {X} ⊓ P).map (MulAut.conj k).toMonoidHom =
+      centralizer {k * X ^ e * k⁻¹} ⊓ P := by
+    ext y
+    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
+      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
+    constructor
+    · rintro ⟨z, ⟨hzc, hzP⟩, rfl⟩
+      have hz : z * X ^ e = X ^ e * z := (Commute.pow_right (show Commute z X from hzc) e).eq
+      refine ⟨?_, P.mul_mem (P.mul_mem hk hzP) (P.inv_mem hk)⟩
+      calc k * z * k⁻¹ * (k * X ^ e * k⁻¹) = k * (z * X ^ e) * k⁻¹ := by group
+        _ = k * (X ^ e * z) * k⁻¹ := by rw [hz]
+        _ = k * X ^ e * k⁻¹ * (k * z * k⁻¹) := by group
+    · rintro ⟨hyc, hyP⟩
+      refine ⟨k⁻¹ * y * k, ⟨?_, P.mul_mem (P.mul_mem (P.inv_mem hk) hyP) hk⟩, by group⟩
+      have h1 : k⁻¹ * y * k * X ^ e = X ^ e * (k⁻¹ * y * k) := by
+        calc k⁻¹ * y * k * X ^ e = k⁻¹ * (y * (k * X ^ e * k⁻¹)) * k := by group
+          _ = k⁻¹ * ((k * X ^ e * k⁻¹) * y) * k := by rw [hyc]
+          _ = X ^ e * (k⁻¹ * y * k) := by group
+      have h2 : (Commute (k⁻¹ * y * k) (X ^ e)) := h1
+      have h3 := Commute.pow_right h2 e
+      rw [hXe] at h3
+      exact h3.eq
+  rw [← hmap, ← CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective 3
+    (MulAut.conj k).toMonoidHom (MulAut.conj k).injective, h, Subgroup.map_bot]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.B3S3
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+
+public theorem ker_barMap_eq' {p : ℕ} {G : Type} [Group G] [Finite G]
+    {C L : Subgroup G} (hLC : L ≤ C) (hsn : IsSubnormal L C) :
+    (barMap p hLC).ker = GLAPPrimeCore p ↥L := by
+  ext l
+  rw [MonoidHom.mem_ker]
+  constructor
+  · intro h
+    have h1 : QuotientGroup.mk' (GLAPPrimeCore p ↥C) (Subgroup.inclusion hLC l) = 1 :=
+      congrArg Subtype.val h
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
+    set K : Subgroup ↥L := (GLAPPrimeCoreOf p C).subgroupOf L with hK
+    have hnorm : K.Normal := by
+      refine ⟨fun n hn g => ?_⟩
+      have h2 := (Subgroup.mem_normalizer_iff.1
+        (le_normalizer_glaPPrimeCoreOf p C (hLC g.2)) (n : G)).1
+        ((Subgroup.mem_subgroupOf).1 hn)
+      exact (Subgroup.mem_subgroupOf).2 (by simpa using h2)
+    have hcopCard : Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p C)) := by
+      have hcard : Nat.card (GLAPPrimeCoreOf p C) = Nat.card (GLAPPrimeCore p ↥C) := by
+        rw [(show GLAPPrimeCoreOf p C = (GLAPPrimeCore p ↥C).map C.subtype by
+              unfold GLAPPrimeCoreOf
+              rfl),
+          Subgroup.card_map_of_injective C.subtype_injective]
+      rw [hcard]
+      exact CFSG.HardMathSupport.Solomon.LocalBalance.coprime_card_gLAPPrimeCore_aux p (↥C)
+    have hcop : Nat.Coprime p (Nat.card K) := by
+      have hc : Nat.card (K.map L.subtype) = Nat.card K :=
+        Subgroup.card_map_of_injective L.subtype_injective
+      have hle : K.map L.subtype ≤ GLAPPrimeCoreOf p C := by
+        rintro _ ⟨k, hk, rfl⟩
+        exact (Subgroup.mem_subgroupOf).1 hk
+      have hdvd : Nat.card K ∣ Nat.card (GLAPPrimeCoreOf p C) := by
+        rw [← hc]
+        exact Subgroup.card_dvd_of_le hle
+      exact hcopCard.coprime_dvd_right hdvd
+    have hKle : K ≤ GLAPPrimeCore p ↥L := le_sSup ⟨hnorm, hcop⟩
+    exact hKle ((Subgroup.mem_subgroupOf).2
+      (Subgroup.mem_map.2 ⟨Subgroup.inclusion hLC l, h1, rfl⟩))
+  · intro hl
+    have h1 : (l : G) ∈ GLAPPrimeCoreOf p L := ⟨l, hl, rfl⟩
+    obtain ⟨c, hc, hcl⟩ :=
+      CFSG.HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal p hsn h1
+    have hcl' : Subgroup.inclusion hLC l = c := Subtype.ext hcl.symm
+    refine Subtype.ext ?_
+    change QuotientGroup.mk' (GLAPPrimeCore p ↥C) (Subgroup.inclusion hLC l) = 1
+    rw [hcl', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+    exact hc
+
+end CFSG.LocalAnalysis.GLTheoremA.F151
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven
+open CFSG.Open
+
+public theorem card_gLAPPrimeCoreOf_centralizer_conj {G : Type*} [Group G] (p : ℕ) (c x : G) :
+    Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({c * x * c⁻¹} : Set G))) =
+      Nat.card (GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set G))) := by
+  have hψ : Function.Injective (MulAut.conj c : G ≃* G).toMonoidHom :=
+    (MulAut.conj c : G ≃* G).injective
+  have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective p
+    (MulAut.conj c : G ≃* G).toMonoidHom hψ (Subgroup.centralizer ({x} : Set G))
+  have hc := map_inf_centralizer_singleton
+    (MulAut.conj c : G ≃* G).toMonoidHom hψ ⊤ x
+  rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj c : G ≃* G).surjective,
+    top_inf_eq] at hc
+  have hs : (MulAut.conj c : G ≃* G).toMonoidHom x = c * x * c⁻¹ := by
+    simp [MulAut.conj_apply]
+  rw [hs] at hc
+  rw [hc] at hmap
+  rw [← hmap]
+  exact Subgroup.card_map_of_injective hψ
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven

@@ -11,6 +11,13 @@ import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143Card
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenSolvDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -75,14 +82,14 @@ theorem three_le_pRank_of_sup_zpowers {H F : Subgroup Y} {c : Y} (hFH : F ≤ H)
     intro a ha b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a c from hcomm a ha) k).eq
-  have hel := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.sup hF
-    (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hc3) hcomm'
-  obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_three hel
+  have hel := IsElemAbelian.sup_of_commute hF
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3) hcomm'
+  obtain ⟨k, hk⟩ := KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hel
   have hlt : F < F ⊔ zpowers c := by
     refine lt_of_le_of_ne le_sup_left fun h => hcF ?_
     rw [h]
-    exact mem_sup_right (mem_zpowers c)
-  have hcard := CFSG.GH74.Uniqueness.SU.SU1.card_lt_of_lt hlt
+    exact Subgroup.mem_sup_right (mem_zpowers c)
+  have hcard := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [hFc, hk] at hcard
   have hk3 : 3 ≤ k := by
     have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).mp hcard
@@ -95,7 +102,7 @@ theorem eq_one_of_inf_eq_bot_of_pow {N : Subgroup Y} [N.Normal] {R : Sylow 3 Y}
     (hRN : (R : Subgroup Y) ⊓ N = ⊥) {c : Y} (hc : c ∈ N) {n : ℕ} (hcn : c ^ 3 ^ n = 1) :
     c = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hP⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R N
+  obtain ⟨P, hP⟩ := exists_sylow_inf_normal R N
   have hPbot : (P : Subgroup N) = ⊥ := by
     rw [hRN] at hP
     exact (Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective).mp hP
@@ -162,7 +169,7 @@ theorem le_normalizer_of_borel {K Y₀ E : Subgroup Y} [K.Normal] {R : Sylow 3 Y
       rw [hKC, Subgroup.mem_bot] at this
       exact hz1 this
     refine three_le_pRank_of_sup_zpowers (hFU.trans le_sup_left)
-      (mem_sup_right ⟨hzR, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩) hFel hFc hz3 hzF
+      (Subgroup.mem_sup_right ⟨hzR, Subgroup.mem_centralizer_iff.mpr fun u hu => ?_⟩) hFel hFc hz3 hzF
       fun a ha => (Subgroup.mem_centralizer_iff.mp hzC a (hFU ha).2)
     exact Subgroup.mem_centralizer_iff.mp hzC u hu.2
   have hRK : (R : Subgroup Y) ⊓ C = ⊥ → (R : Subgroup Y) ≤ K := by
@@ -251,7 +258,7 @@ theorem le_normalizer_of_borel {K Y₀ E : Subgroup Y} [K.Normal] {R : Sylow 3 Y
     have hmaxT := T.maximal_isPGroup.eq_of_ge hsup le_sup_left
     have hmem : (⟨g * u * g⁻¹, hvK⟩ : K) ∈ (T : Subgroup K) := by
       rw [← hmaxT]
-      exact mem_sup_right (mem_zpowers _)
+      exact Subgroup.mem_sup_right (mem_zpowers _)
     exact (hmemU _ hvK).mpr hmem
   refine ⟨hUY₀, fun g hg => ?_⟩
   rw [Subgroup.mem_normalizer_iff]
@@ -282,7 +289,7 @@ theorem exists_card_nine_le_centralizer {U : Subgroup Y} {t : Y} (hU27 : Nat.car
   set H : Subgroup Y := U ⊓ centralizer ((zpowers t : Subgroup Y) : Set Y) with hH
   have hHN : H ≤ normalizer ((⁅U, zpowers t⁆ : Subgroup Y) : Set Y) :=
     inf_le_left.trans (Subgroup.normalizer_commutator_ge_left U (zpowers t))
-  have hcard := CFSG.ComponentClassification.AS76b.card_sup_le_mul hHN
+  have hcard := CFSG.card_sup_le_mul hHN
   have h27 : 27 ≤ Nat.card ↥⁅U, zpowers t⁆ * Nat.card H := by
     rw [← hU27]
     exact (Subgroup.card_le_of_le hfact).trans hcard
@@ -303,39 +310,6 @@ theorem exists_card_nine_le_centralizer {U : Subgroup Y} {t : Y} (hU27 : Nat.car
     rw [hy]
     exact Subgroup.mem_centralizer_iff.mp x.2.2 t (mem_zpowers t)
   · rw [Subgroup.card_map_of_injective H.subtype_injective, hF']
-
-omit [Finite Y] in
-theorem isPGroup_zpowers_of_pow_eq_one {p n : ℕ} {g : Y} (h : g ^ p ^ n = 1) :
-    IsPGroup p (zpowers g) := by
-  rintro ⟨w, hw⟩
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hw
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-omit [Finite Y] in
-theorem conjNormal_eq_one_iff {K : Subgroup Y} [K.Normal] {a : Y} :
-    (MulAut.conjNormal a : MulAut K) = 1 ↔ a ∈ centralizer (K : Set Y) := by
-  constructor
-  · intro h
-    refine Subgroup.mem_centralizer_iff.mpr fun m hm => ?_
-    have h1 := congrArg (fun φ : MulAut K => ((φ ⟨m, hm⟩ : K) : Y)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc m * a = (a * m * a⁻¹) * a := by rw [h1]
-      _ = a * m := by group
-  · intro h
-    refine MulEquiv.ext fun m => Subtype.ext ?_
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    rw [← Subgroup.mem_centralizer_iff.mp h m m.2]
-    group
-
-theorem card_map_of_forall_eq_one {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {U : Subgroup G} (hU : ∀ u ∈ U, f u = 1 → u = 1) : Nat.card (U.map f) = Nat.card U := by
-  have hinj : Function.Injective (f.subgroupMap U) := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    exact Subtype.ext (hU u u.2 (congrArg Subtype.val hu))
-  exact (Nat.card_congr (Equiv.ofBijective _ ⟨hinj, f.subgroupMap_surjective U⟩)).symm
 
 theorem eq_of_le_of_not_comm {G : Type*} [Group G] {H L : Subgroup G} (hHL : H ≤ L)
     (hL : Nat.card L = 27) (hH : ¬ ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) : H = L := by
@@ -424,7 +398,7 @@ theorem commute_of_commutator_mem {K P : Subgroup Y} [K.Normal]
       (Subgroup.mem_centralizer_iff.mp hc k' hk').symm⟩
     have : c = k⁻¹ * (k * c) := by group
     rw [this]
-    exact Subgroup.mul_mem _ (mem_sup_right (K.inv_mem hk)) (mem_sup_left hx)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (K.inv_mem hk)) (Subgroup.mem_sup_left hx)
   intro x hx y hy
   obtain ⟨k₁, hk₁, c₁, hc₁, rfl, hc₁K⟩ := hdec x hx
   obtain ⟨k₂, hk₂, c₂, hc₂, rfl, hc₂K⟩ := hdec y hy
@@ -474,11 +448,11 @@ theorem mem_centralizer_of_two_pow_of_forall {K : Subgroup Y} [K.Normal]
     (hF : IsElemAbelian 3 F) (hFc : Nat.card F = 3 ^ 2) : t ∈ centralizer (K : Set Y) := by
   obtain ⟨θ, hθ⟩ : ∃ θ : Y →* MulAut K, θ = MulAut.conjNormal := ⟨_, rfl⟩
   have hθ1 : ∀ a : Y, θ a = 1 ↔ a ∈ centralizer (K : Set Y) := fun a => by
-    rw [hθ]; exact conjNormal_eq_one_iff
+    rw [hθ]; exact KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff
   have hθF : ∀ u ∈ F, θ u = 1 → u = 1 := fun u hu h1 => by
     have : u ∈ K ⊓ centralizer (K : Set Y) := ⟨hFK hu, (hθ1 u).mp h1⟩
     rwa [hKC, Subgroup.mem_bot] at this
-  have hRc : Nat.card (F.map θ) = 9 := by rw [card_map_of_forall_eq_one θ hθF, hFc]; norm_num
+  have hRc : Nat.card (F.map θ) = 9 := by rw [card_map_of_ker θ hθF, hFc]; norm_num
   have hR : CFSG.GH74.KGroups.ElemAb 3 (F.map θ) := by
     refine ⟨?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -525,7 +499,7 @@ theorem card_quotient_pCore_of_not_symThree
   rcases hb with hf | ⟨F, _, _, hF, ⟨f⟩⟩
   · exact absurd hf hs3
   · rw [Nat.card_congr f.toEquiv,
-      CFSG.HardMathSupport.Solomon.Coordinator.card_statedSU_three_of' (q := 2)
+      SectionRank.OddCover.card_statedSU_three_of_card_eq_sq (q := 2)
         (by rw [hF]; norm_num)]
     norm_num
 
@@ -718,7 +692,7 @@ theorem false_of_not_symThree_of_card_le (σ : I₀ →* Y)
   have : C.Normal := by rw [hCdef]; infer_instance
   obtain ⟨θ, hθ⟩ : ∃ θ : Y →* MulAut K, θ = MulAut.conjNormal := ⟨_, rfl⟩
   have hθ1 : ∀ a : Y, θ a = 1 ↔ a ∈ C := fun a => by
-    rw [hθ]; exact conjNormal_eq_one_iff
+    rw [hθ]; exact KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff
   have h216 := card_quotient_pCore_of_not_symThree hb hs3
   have hsyl : ∀ P₀ : Sylow 3 I₀, Nat.card ((P₀ : Subgroup I₀).map σ) = 27 ∧
       (∀ x ∈ (P₀ : Subgroup I₀).map σ, x ^ 3 = 1) ∧
@@ -776,7 +750,7 @@ theorem false_of_not_symThree_of_card_le (σ : I₀ →* Y)
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := M) 3 h3
     have hgo : orderOf (g : I₀) = 3 := by rw [Subgroup.orderOf_coe, hg]
     have hg3 : (g : I₀) ^ 3 ^ 1 = 1 := by rw [pow_one, ← hgo, pow_orderOf_eq_one]
-    obtain ⟨P', hP'⟩ := (isPGroup_zpowers_of_pow_eq_one hg3).exists_le_sylow
+    obtain ⟨P', hP'⟩ := (AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hg3).exists_le_sylow
     have hσg : σ g = 1 :=
       (hsyl P').2.2 _ (Subgroup.mem_map_of_mem σ (hP' (mem_zpowers _))) ((hθ1 _).mpr g.2)
     have hdvd : orderOf (⟨g, MonoidHom.mem_ker.mpr hσg⟩ : σ.ker) ∣ Nat.card σ.ker :=
@@ -800,8 +774,8 @@ theorem false_of_not_symThree_of_card_le (σ : I₀ →* Y)
   have hPG : P ≤ G' := hPS.trans le_sup_left
   obtain ⟨Q₁, hQ₁⟩ :=
     ((P₀.isPGroup.map σ).comap_of_injective G'.subtype G'.subtype_injective).exists_le_sylow
-  have hy₀G : y₀ ∈ G' := mem_sup_right (mem_zpowers y₀)
-  obtain ⟨Q₂, hQ₂⟩ := ((isPGroup_zpowers_of_pow_eq_one hy₀3).comap_of_injective G'.subtype
+  have hy₀G : y₀ ∈ G' := Subgroup.mem_sup_right (mem_zpowers y₀)
+  obtain ⟨Q₂, hQ₂⟩ := ((AGLEmbedding.isPGroup_zpowers_of_pow_eq_one hy₀3).comap_of_injective G'.subtype
     G'.subtype_injective).exists_le_sylow
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq (↥G') Q₁ Q₂
   have hy₀Q₂ : (⟨y₀, hy₀G⟩ : ↥G') ∈ (Q₂ : Subgroup ↥G') :=
@@ -813,7 +787,7 @@ theorem false_of_not_symThree_of_card_le (σ : I₀ →* Y)
   have hPQ : P.map θ ≤ (Q₁ : Subgroup ↥G').map θ' := by
     rintro _ ⟨p, hp, rfl⟩
     exact ⟨⟨p, hPG hp⟩, hQ₁ (Subgroup.mem_comap.mpr hp), rfl⟩
-  have hPθc : Nat.card (P.map θ) = 27 := by rw [card_map_of_forall_eq_one θ hPθ, hP27]
+  have hPθc : Nat.card (P.map θ) = 27 := by rw [card_map_of_ker θ hPθ, hP27]
   have : Finite ↥((Q₁ : Subgroup ↥G').map θ') :=
     Finite.of_surjective _ (θ'.subgroupMap_surjective (Q₁ : Subgroup ↥G'))
   have hPQe : P.map θ = (Q₁ : Subgroup ↥G').map θ' :=
@@ -853,7 +827,7 @@ theorem false_of_not_symThree_of_card_le (σ : I₀ →* Y)
   have he : α g₁ * g₁⁻¹ =
       (x₀ * (x₀⁻¹ * α g₁ * x₀ * g₁⁻¹) * x₀⁻¹) * (x₀ * (g₁ * x₀⁻¹ * g₁⁻¹)) := by group
   rw [he]
-  refine Subgroup.mul_mem _ (mem_sup_right ?_) (mem_sup_left ?_)
+  refine Subgroup.mul_mem _ (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left ?_)
   · exact (inferInstance : (CFSG.pCore 2 I₀).Normal).conj_mem _ hO x₀
   · exact Subgroup.mul_mem _ hx₀O
       ((inferInstance : (CFSG.ComponentClassification.AS76b.oUpperTwo

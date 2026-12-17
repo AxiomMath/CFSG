@@ -56,7 +56,7 @@ theorem item155wR_of_corr8Cert
     (step155INormX2WR_of_rk (step155INormX2RkWR_of h148 h149))
   have hBXW := step155BXWR_of h148 h149
   exact fun G _ _ A c L hR => rank3II_15_5wN_of3x hR.toSec14Std (h152 G A c L hR)
-    (h153 G A c L hR) (fun c' L' hc' hL' => h154 G A c' L' (sec15R_of_basePoint hR hc' hL'))
+    (h153 G A c L hR) (fun c' L' hc' hL' => h154 G A c' L' (Sec16.sec15R_of_point hR hc' hL'))
     h315 h316
     (fun hyp hQR hR2 hR1 => exists_char_normal_of_hyp322TwoJ item3_22TwoJ_holds hyp hQR hR2 hR1)
     (hUp' G A c L hR) (hgrow G A c L hR) (hcases G A c L hR)

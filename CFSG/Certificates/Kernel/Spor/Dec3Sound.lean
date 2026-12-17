@@ -4,6 +4,13 @@ public import CFSG.Certificates.Kernel.Orders.Cert3
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
 public import Certificates.Data.Kernel.Spor.Bytes
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Init.Data.Char.Basic
+import CFSG.Mathlib.Data.Char
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.GetElem
+import CFSG.Shared.Blueprint.NativeSporadic
 
 public section
 
@@ -11,54 +18,11 @@ namespace CFSG.KS.Dec3
 
 open CFSG.KC.Ord CFSG.KS.Mat3
 
-theorem rawAnd_true3 {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-theorem char_beq3 (c d : Char) : (c == d) = (c.toNat == d.toNat) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [beq_iff_eq, beq_iff_eq]
-  constructor
-  · intro h
-    rw [h]
-  · intro h
-    exact Char.ext (UInt32.toNat_inj.mp h)
-
-theorem char_le3 (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat := UInt32.le_iff_toNat_le
-
 @[expose] noncomputable def dgv3 (c : Char) : Nat :=
   if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat else 0
 
 @[expose] noncomputable def ents3 (B : List Char) : List Nat :=
   (B.filter fun c => !CFSG.Blueprint.NativeSporadic.asciiWhitespace c).map dgv3
-
-theorem ws_eq3 (c : Char) :
-    ws c.toNat = CFSG.Blueprint.NativeSporadic.asciiWhitespace c := by
-  unfold ws CFSG.Blueprint.NativeSporadic.asciiWhitespace
-  rw [char_beq3, char_beq3, char_beq3, char_beq3]
-  have e1 : (' ' : Char).toNat = 32 := rfl
-  have e2 : ('\t' : Char).toNat = 9 := rfl
-  have e3 : ('\n' : Char).toNat = 10 := rfl
-  have e4 : ('\r' : Char).toNat = 13 := rfl
-  rw [e1, e2, e3, e4]
-  generalize c.toNat = x
-  unfold andB
-  apply Bool.eq_iff_iff.mpr
-  by_cases h9 : 9 ≤ x ∧ x ≤ 13
-  · have h2 : Nat.ble 9 x = true := Nat.ble_eq.mpr h9.1
-    have h3 : Nat.ble x 13 = true := Nat.ble_eq.mpr h9.2
-    rw [h2, h3]
-    simp only [true_iff, Bool.or_eq_true, beq_iff_eq]
-    omega
-  · have hb : Bool.rec (motive := fun _ => Bool) false (Nat.ble x 13) (Nat.ble 9 x) = false := by
-      cases h2 : Nat.ble 9 x
-      · rfl
-      · cases h3 : Nat.ble x 13
-        · rfl
-        · exact absurd ⟨Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3⟩ h9
-    rw [hb]
-    change Nat.beq x 32 = true ↔ _
-    simp only [Nat.beq_eq, Bool.or_eq_true, beq_iff_eq]
-    omega
 
 theorem ent_eq3 (p : Nat) (c : Char) : ent p c.toNat = dgv3 c % p := by
   unfold ent dgv3
@@ -68,7 +32,7 @@ theorem ent_eq3 (p : Nat) (c : Char) : ent p c.toNat = dgv3 c % p := by
   unfold andB
   have hd : ('0' ≤ c && c ≤ '9') = (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) := by
     apply Bool.eq_iff_iff.mpr
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le3, e0, e9]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le_iff, e0, e9]
   rw [hd]
   cases Nat.ble 48 c.toNat <;> cases Nat.ble c.toNat 57 <;> simp
   rfl
@@ -84,9 +48,9 @@ theorem bytes_run3 {F : Nat → Nat} {lb len : Nat} : ∀ (cs : List Char) (i : 
     change bAnd(Nat.blt (Char.toNat ch) (nat_lit 128), bAnd(Nat.blt i len,
       bAnd(Nat.beq (Char.toNat ch) (byt3 F lb i),
         CFSG.KS.Bytes.run F lb len cs (Nat.succ i)))) = true at h
-    obtain ⟨h1, h⟩ := rawAnd_true3 h
-    obtain ⟨_, h⟩ := rawAnd_true3 h
-    obtain ⟨h3, h4⟩ := rawAnd_true3 h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨_, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
     obtain ⟨a, b⟩ := bytes_run3 cs (i + 1) h4
     refine ⟨by simp; omega, fun k hk => ?_⟩
     cases k with
@@ -122,7 +86,7 @@ theorem leafRun3 (leaf : Nat) (hlb : 0 < lb) : ∀ n ≤ lb, ∀ St,
   | succ n ih =>
     intro hn St
     change CFSG.KC.Loop.strictN _ _ = _
-    rw [strictN_eq3, ih (by omega)]
+    rw [Ord.strictN_eqO, ih (by omega)]
     have e : lb - (n + 1) = lb - 1 - n := by omega
     rw [e, List.range'_succ, List.foldl_cons]
     have e2 : lb - 1 - n + 1 = lb - n := by omega
@@ -158,7 +122,7 @@ theorem decRun3_cons (leaf : Nat) (Cs : List Nat) (St : Nat) :
               (Nat.blt idx len))
             ih2) (Nat.add (Nat.mul leaf lb) (Nat.sub (Nat.sub lb (nat_lit 1)) q))) lb St) := by
   change CFSG.KC.Loop.strictN _ _ = _
-  rw [strictN_eq3]
+  rw [Ord.strictN_eqO]
   rfl
 
 theorem decRun3_nil (St : Nat) : decRun3 F lb len d N RM M [] St = St := rfl
@@ -354,7 +318,7 @@ theorem rowP_ins {d n e R : Nat} {g g' : Nat → Nat} (hn : n < d) (he : e < 3) 
     RowP d (n + 1) g' (Nat.lor R (Nat.add (Nat.shiftLeft (Nat.land e (nat_lit 1)) n)
       (Nat.shiftLeft (Nat.shiftRight e (nat_lit 1)) (Nat.add d n)))) := by
   intro u
-  rw [lor_eq3, Nat.testBit_or, Bool.or_eq_true, hR u, ins_bit he u]
+  rw [raw_lor, Nat.testBit_or, Bool.or_eq_true, hR u, ins_bit he u]
   constructor
   · rintro ((⟨h1, h2, h3⟩ | ⟨h1, h2, h3, h4⟩) | (⟨h1, h2⟩ | ⟨h1, h2⟩))
     · exact Or.inl ⟨h1, by omega, by rw [hg1 u h2]; exact h3⟩
@@ -379,7 +343,7 @@ theorem rowOf3_bit {d N M i j : Nat} (hj : j < d) :
     (rowOf3 d N (2 ^ d - 1) M i).testBit j = M.testBit (d * i + j) ∧
       (rowOf3 d N (2 ^ d - 1) M i).testBit (d + j) = M.testBit (N + (d * i + j)) := by
   unfold rowOf3
-  rw [add_eq3, shl_eq3, land_eq3, land_eq3, shr_eq3, shr_eq3, mul_eq3, add_eq3,
+  rw [r_add, r_shl, raw_land, raw_land, Nat.shiftRight_eq, Nat.shiftRight_eq, r_mul, r_add,
     Nat.and_two_pow_sub_one_eq_mod, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftLeft_eq, Nat.mul_comm _ (2 ^ d),
     Nat.add_comm, Nat.testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos d)),
     Nat.testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos d)), ite_eq_left hj,
@@ -402,15 +366,6 @@ theorem bv_val {b1 b2 : Bool} {x : Nat} (hx : x < 3) (h1 : b1 = true ↔ x = 1) 
     subst b1 b2
     rfl
 
-theorem getD_append_left3 {pre X : List Nat} {n : Nat} (h : n < pre.length) :
-    (pre ++ X)[n]?.getD 0 = pre[n]?.getD 0 := by
-  rw [List.getElem?_append_left h]
-
-theorem divmod3 {k d q m : Nat} (hk : k = q * d + m) (hm : m < d) :
-    k / d = q ∧ k % d = m := by
-  have hd : 0 < d := by omega
-  exact (Nat.div_mod_unique hd).2 ⟨by rw [hk, Nat.mul_comm]; omega, hm⟩
-
 theorem body3 {d N M : Nat} (hdd : d * d < 16777216) :
     ∀ (B : List Char) (k R : Nat) (pre : List Nat),
     (∀ c ∈ B, c.toNat < 128) → pre.length = k → k ≤ d * d →
@@ -431,7 +386,7 @@ theorem body3 {d N M : Nat} (hdd : d * d < 16777216) :
     have hd : 0 < d := by omega
     rw [List.foldl_cons] at h3 hb
     have e' : decc3 d N (2 ^ d - 1) M (enc3 k R) c = _ := dec_enc3 d N (2 ^ d - 1) M (R := R) hk24 hc
-    rw [ws_eq3] at e'
+    rw [Ord.ws_eq] at e'
     by_cases hws : CFSG.Blueprint.NativeSporadic.asciiWhitespace c = true
     · simp only [hws, ↓reduceIte] at e'
       rw [e'] at h3 hb
@@ -464,7 +419,7 @@ theorem body3 {d N M : Nat} (hdd : d * d < 16777216) :
                 (Nat.add d (Nat.mod k d)))) = rowOf3 d N (2 ^ d - 1) M (Nat.div k d)
           · simp only [hrow, ↓reduceIte] at e'
             rw [e'] at h3 hb
-            obtain ⟨q1, m1⟩ := divmod3 (k := k + 1) (d := d) (q := k / d + 1) (m := 0)
+            obtain ⟨q1, m1⟩ := fp3DM (k := k + 1) (d := d) (q := k / d + 1) (m := 0)
               (by rw [Nat.succ_mul]; omega) hd
             by_cases hiq : i = k / d
             · subst hiq
@@ -504,7 +459,7 @@ theorem body3 {d N M : Nat} (hdd : d * d < 16777216) :
             exact absurd h3 (by decide)
         · simp only [hlast, ↓reduceIte] at e'
           rw [e'] at h3 hb
-          obtain ⟨q1, m1⟩ := divmod3 (k := k + 1) (d := d) (q := k / d) (m := k % d + 1)
+          obtain ⟨q1, m1⟩ := fp3DM (k := k + 1) (d := d) (q := k / d) (m := k % d + 1)
             (by omega) (by omega)
           refine body3 hdd B (k + 1) _ (pre ++ [dgv3 c]) ha' hl' (by omega)
             (fun _ => ?_) h3 hb i hi (by omega) j hj
@@ -524,7 +479,7 @@ theorem seed3_sound {d f N LO RM CI ONE UP lb len M St : Nat} {F : Nat → Nat}
   obtain ⟨-, -, -, hRM, -, -⟩ := consts3_facts hc
   subst hRM
   unfold CFSG.KS.Bytes.bytesEqK at hb
-  obtain ⟨hlb, hrun⟩ := rawAnd_true3 hb
+  obtain ⟨hlb, hrun⟩ := SporSch.Pf.band_t hb
   have hlb' : 0 < lb := Nat.blt_eq.mp hlb
   obtain ⟨hlen, hbytes⟩ := bytes_run3 cs 0 hrun
   rw [Nat.zero_add] at hlen
@@ -604,3 +559,20 @@ theorem seedDone3_canon {d N LO M St : Nat} (hLO : LO = 2 ^ N - 1)
 end CFSG.KS.Dec3
 
 end
+
+namespace CertificateChecks.KernelFi23M
+open CFSG.KC.Ord
+open CFSG.KS.Mat3
+set_option maxRecDepth 400000
+
+public theorem seed3_sound1 {d f N LO RM CI ONE UP lb len M St : Nat} {F : Nat → Nat}
+    {cs : List Char} {Cs : List Nat}
+    (hr : Nat.beq (decRun3 F lb len d N RM M Cs (nat_lit 1)) St = true)
+    (hd : seedDone d (valid3 N LO) M St = true)
+    (hc : consts3OK d f N LO RM CI ONE UP = true)
+    (hb : CFSG.KS.Bytes.bytesEqK cs F lb len = true)
+    (hCs : Cs = List.range ((len + lb - 1) / lb)) :
+    CFSG.Blueprint.NativeSporadic.decode 3 d 1 (String.ofList cs) = mat3 d N M :=
+  CFSG.KS.Dec3.seed3_sound hc hb hCs hr hd
+
+end CertificateChecks.KernelFi23M

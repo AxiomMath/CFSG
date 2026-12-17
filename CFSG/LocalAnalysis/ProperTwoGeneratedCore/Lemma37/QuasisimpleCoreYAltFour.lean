@@ -22,14 +22,6 @@ theorem s5_exists_invariant_four : ∀ σ : Perm (Fin 5), (σ * σ = 1 ∧ Perm.
       (σ * b * σ⁻¹ = a ∨ σ * b * σ⁻¹ = b ∨ σ * b * σ⁻¹ = a * b)) := by
   decide +kernel
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (hH : ∀ h ∈ H, g * h * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨h, hh, rfl⟩
-    exact hH h hh
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 theorem eq_normalizer_of_le {K : Type*} [Group K] [Finite K] (hK : Nat.card K = 60)
     {F B : Subgroup K} (hF : Nat.card F = 4) (hNB : Subgroup.normalizer (F : Set K) ≤ B)
     (hB : B ≠ ⊤) {d : K} (hdN : d ∈ Subgroup.normalizer (F : Set K)) (hd3 : d * d * d = 1)

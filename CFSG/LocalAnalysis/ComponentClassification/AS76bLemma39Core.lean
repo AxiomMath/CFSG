@@ -71,7 +71,7 @@ theorem solvAbSylow_quotient {B X : Subgroup G} {t : G} (htB : t ∈ centralizer
         rw [← hψ x w hx.symm]
         exact hw
       obtain ⟨b, hb, k, hk, hbk⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer (centralizer_le_normalizer _) (hφker _ hφx)
+        ABGTheoremB.exists_mul_of_mem_sup (centralizer_le_normalizer _) (hφker _ hφx)
       rw [hincl] at hbk
       have hkP : k ∈ normalizer (B : Set G) := hKP hk
       have hkt : k ∈ centralizer ({t} : Set G) := by
@@ -192,7 +192,7 @@ theorem mem_sup_of_outerMap_eq_one (A : Subgroup G) (g : G)
     simpa [mul_assoc] using hk
   have h3 : (x : G) = (g⁻¹ * a * g) * (g⁻¹ * ((a : G)⁻¹ * (g * x * g⁻¹)) * g) := by group
   rw [h3]
-  exact mul_mem (mem_sup_left h1) (mem_sup_right h2)
+  exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
 
 end Lemma39
 

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Sp43KOrb
 public import CFSG.Certificates.Kernel.Sp43KGrp
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Closure
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,7 +27,7 @@ theorem ofT_conjT {n n' c : ℕ} (hn : InG n) (hn' : InG n') (hc : InG c) (h : m
 theorem mem_normalizer_sub2T {a b n n' : ℕ} (ha : InG a) (hb : InG b) (hn : InG n)
     (hn' : InG n') (h : mulT n n' = oneT) (h1 : ofT (conjT n n' a) ∈ sub2T a b)
     (h2 : ofT (conjT n n' b) ∈ sub2T a b) : ofT n ∈ normalizer (sub2T a b : Set G) := by
-  apply mem_normalizer_of_conj (s := {ofT a, ofT b})
+  apply mem_normalizer_closure (A := {ofT a, ofT b})
   rintro k (rfl | rfl)
   · rw [← ofT_conjT hn hn' ha h]
     exact h1

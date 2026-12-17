@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResU3ThreeSub
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -41,7 +43,7 @@ theorem reg_or_frame_U3Eight (h₀ : UnitaryFieldData 2 m k) (h3 : 3 ∣ 2 ^ m +
     rwa [Units.val_mul, Units.val_mul, coe_diagHom] at h1
   set X : GL (Fin 3) k := Matrix.GeneralLinearGroup.scalar (Fin 3) e₀⁻¹ * B₀ with hXdef
   have hcomm₀ : Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) e₀⁻¹) B₀ :=
-    scalar_mul_comm_U3Three e₀⁻¹ B₀
+    km4_scalar_comm e₀⁻¹ B₀
   have hX3 : X ^ 3 = 1 := by
     rw [hXdef, hcomm₀.mul_pow, he₀, ← map_pow, ← map_mul, inv_pow, inv_mul_cancel, map_one]
   have hXU : X ∈ primeFormUnitary h₀ (idGram k 3) :=
@@ -78,7 +80,7 @@ theorem reg_or_frame_U3Eight (h₀ : UnitaryFieldData 2 m k) (h3 : 3 ∣ 2 ^ m +
     have h1 := eq_scalar_of_conj_U3Three (hσ₁.trans (diagHom_eq_scalar_U3Three hc))
     apply hB₀s (e₀ * σ₁ 0)
     rw [hB₀X, h1, ← map_mul]
-  obtain ⟨i, hi⟩ := exists_odd_U3Three hinj₁ hnc₁
+  obtain ⟨i, hi⟩ := exists_simple_entry hinj₁ hnc₁
   set v : Fin 3 → k := (Q₁ : Matrix (Fin 3) (Fin 3) k) *ᵥ Pi.single i 1 with hvdef
   have hv0 : v ≠ 0 := by
     intro h
@@ -92,7 +94,7 @@ theorem reg_or_frame_U3Eight (h₀ : UnitaryFieldData 2 m k) (h3 : 3 ∣ 2 ^ m +
       ∃ c : kˣ, (B : Matrix (Fin 3) (Fin 3) k) *ᵥ v = (c : k) • v := by
     intro B hBS hBgu
     have hBX : B * X = X * B := by
-      rw [hXdef, ← mul_assoc, ← scalar_mul_comm_U3Three, mul_assoc, hcomm B hBS hBgu,
+      rw [hXdef, ← mul_assoc, ← km4_scalar_comm, mul_assoc, hcomm B hBS hBgu,
         mul_assoc]
     set Mc : Matrix (Fin 3) (Fin 3) k := ((Q₁⁻¹ * B * Q₁ : GL (Fin 3) k) :
       Matrix (Fin 3) (Fin 3) k) with hMcdef
@@ -212,9 +214,9 @@ theorem reg_or_frame_U3Eight (h₀ : UnitaryFieldData 2 m k) (h3 : 3 ∣ 2 ^ m +
     calc Q₂⁻¹ * B * Q₂ = (Q₂⁻¹ * Matrix.GeneralLinearGroup.scalar (Fin 3) c * Q₂) *
           (Q₂⁻¹ * Y * Q₂) := by rw [hBY]; group
       _ = Matrix.GeneralLinearGroup.scalar (Fin 3) c * diagHom 3 τY := by
-          rw [conj_scalar_U3Three, hτY]
+          rw [RankThree.PartTwo.Sec15.Proof1513Res2.inv_mul_scalar_mul, hτY]
       _ = diagHom 3 (fun t => c * τY t) := by
-          rw [scalar_eq_diagHom_U3Three, ← map_mul]
+          rw [SectionRank.OddCover.scalar_eq_diagHom, ← map_mul]
           rfl
   obtain ⟨σ, hσ⟩ := hdiagAll B₀ hB₀S hB₀
   by_cases hinj : Function.Injective σ

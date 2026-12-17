@@ -31,7 +31,7 @@ theorem orthogonal_four_split_pComponent_quasisimple (_hodd : Odd (Nat.card K))
   have hmap := CatalogueBAlternating.pComponent_map_equiv p e L hL
   have hquasi := determinant_pComponent_quasisimple p (L.map e.toMonoidHom) hmap
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (L.equivMapOfInjective e.toMonoidHom e.injective)
+    (Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 theorem orthogonal_four_split_three_solvable (hcard : Nat.card K = 3)

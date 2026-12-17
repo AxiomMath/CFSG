@@ -192,10 +192,6 @@ theorem ggF4_lift_inner {L' R : Type} [Group L'] [Group R] (ψ : L' →* R)
       exact J.mul_mem (J.mul_mem hjj hy) (J.inv_mem hjj),
     ⟨j, hjj, hconj⟩⟩
 
-private theorem pg_hasLabel_of_mulEquiv {lab : LargeEvenLabel} {Q Q' : Type} [Group Q] [Group Q']
-    (e : Q ≃* Q') (h : GGHasLabel lab Q) : GGHasLabel lab Q' :=
-  largeEvenRawDatum_mono (fun _ _ _ _ ⟨f⟩ => ⟨e.symm.trans f⟩) h
-
 theorem ggF4CentAt_of_core {p f : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     (hZ : Subgroup.center R = ⊥) (hI : ∀ φ ∈ I, ∃ r : R, φ = MulAut.conj r)
     (hcore : GGF4CoreAt p f R) : GGF4CentAt p f R I := by
@@ -261,7 +257,7 @@ theorem ggF4CentAt_of_core {p f : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
     Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm
   obtain ⟨hSc, ⟨hSiso⟩⟩ := ggF4_image_component ψ hψ hker u hJ
   have hSlab : GGHasLabel ⟨.C, 3, f⟩ (J.map ψ ⧸ Subgroup.center (J.map ψ)) :=
-    pg_hasLabel_of_mulEquiv hSiso.symm hC3
+    ggTP_hasLabel_of_mulEquiv hSiso.symm hC3
   have h1 := hcore (ψ u) hs hs1 (J.map ψ) hSc hSlab (ψ v) hgmem
   obtain ⟨hnorm, hinner⟩ := ggF4_lift_inner ψ hker hJ.2.2.1 v h1
   exact ⟨fun x hx => by rw [MulAut.conj_apply]; exact hnorm x hx,

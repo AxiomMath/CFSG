@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Field
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.KGroups.L3EpsLin
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -40,7 +41,7 @@ theorem two_dvd_card_projectiveSL3 [Finite F0] (h2 : (2 : F0) ≠ 0) :
 theorem pPrimeCore_eq_ker [Finite T] [Finite F0] (h2 : (2 : F0) ≠ 0) (hψ : Function.Surjective ψ)
     (hodd : Odd (Nat.card ψ.ker)) : pPrimeCore 2 T = ψ.ker := by
   refine le_antisymm ?_ ?_
-  · have hS : IsSimpleGroup (projectiveSL 3 F0) := isSimpleGroup_projectiveSL3_fl3 F0
+  · have hS : IsSimpleGroup (projectiveSL 3 F0) := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F0
     have hnorm : ((pPrimeCore 2 T).map ψ).Normal :=
       Subgroup.Normal.map (pPrimeCore_normal (p := 2) (G := T)) ψ hψ
     rcases hS.eq_bot_or_eq_top_of_normal ((pPrimeCore 2 T).map ψ) with hbot | htop
@@ -73,8 +74,8 @@ theorem isQuasisimple_of_cover (hT : Group.IsPerfect T) (hψ : Function.Surjecti
   have hc := center_eq_ker ψ hψ hker
   let e : (T ⧸ center T) ≃* projectiveSL 3 F0 :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
-  have hS : IsSimpleGroup (projectiveSL 3 F0) := isSimpleGroup_projectiveSL3_fl3 F0
-  have hSp : Group.IsPerfect (projectiveSL 3 F0) := isPerfect_projectiveSL3_fl3 F0
+  have hS : IsSimpleGroup (projectiveSL 3 F0) := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F0
+  have hSp : Group.IsPerfect (projectiveSL 3 F0) := isPerfect_projectiveSL3 F0
   refine ⟨hT, e.isSimpleGroup, ?_⟩
   by_contra hcon
   push Not at hcon

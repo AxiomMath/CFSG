@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A758d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A753j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A756d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_w_F4
       g' * a * g'⁻¹ ∈ conjClosure V (hz T V) := fun {g'} hg' {a} ha =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V (hz T V) hg') a).mp ha
   have hV1h := C.V1_le_conj hhH
-  have hinv : ∀ r : ModQ, r⁻¹ = r := fun r => inv_eq_of_mul_eq_one_right (M755.mul_self_Q r)
+  have hinv : ∀ r : ModQ, r⁻¹ = r := fun r => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self r)
 
   have hθaw : ∀ {w : G}, w ∈ conjClosure V (hz T V) → C.θG e w = M755.ptQ (M755.qc c) →
       ∀ a ∈ conjSub x (conjClosure V (hz T V)), ∃ i ∈ [0, 2, 4, 6, 8, 10, 12, 14],
@@ -69,7 +70,7 @@ theorem exists_w_F4
     by_contra ht1
     apply hV1
     intro v hv
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 ht ht1 hv with rfl | rfl
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 ht ht1 hv with rfl | rfl
     · exact one_mem _
     · exact htα
 

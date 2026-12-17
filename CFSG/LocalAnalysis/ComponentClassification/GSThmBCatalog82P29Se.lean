@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PSp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29T
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_t {H : Type} [Group H] [Finite H] {L S : Subgroup H} [L.Normal]
   have hRc : Nat.card R = 2 ^ (a + 1) := by
     have hvo : multiplicity 2 o = 0 := by
       simpa only [Nat.padicValNat_def] using
-        P211.v2_odd (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
+        padicValNat_two_of_odd (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
     rw [R.card_eq_multiplicity, hX2, Nat.factorization_def _ Nat.prime_two,
       Nat.multiplicity_mul (by positivity) (by rintro rfl; exact hodd (dvd_zero 2)),
       Nat.multiplicity_prime_pow, hvo, add_zero]
@@ -107,6 +108,6 @@ theorem outer_of_not_mem {H : Type} [Group H] {J₁ : Subgroup H} (hO : pPrimeCo
       _ = j⁻¹ * d * w := by group
   have : d = j * (j⁻¹ * d) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hj) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right hc)
 
 end CFSG.ComponentClassification.GSThmB.P29

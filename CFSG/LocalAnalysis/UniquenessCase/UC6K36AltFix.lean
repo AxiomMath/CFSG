@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,23 +12,11 @@ open Equiv Equiv.Perm
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
-theorem eq_one_of_mem_of_pow_prime_eq_one {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {R : Subgroup G} (hR : IsPGroup 2 R) {w : G} (hw : w ∈ R) (hwp : w ^ p = 1) : w = 1 := by
-  obtain ⟨k, hk⟩ := hR ⟨w, hw⟩
-  have hk' : w ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime p (2 ^ k) := ((Nat.coprime_primes hp Nat.prime_two).mpr hp2).pow_right k
-  have h := pow_gcd_eq_one.mpr ⟨hwp, hk'⟩
-  rwa [hcop.gcd_eq_one, pow_one] at h
-
-theorem commute_of_mul_mul_inv_mul_inv_eq_one {G : Type*} [Group G] {a b : G} (h : a * b * a⁻¹ * b⁻¹ = 1) :
-    Commute a b :=
-  mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h)
-
 theorem apply_eq_self_of_commute_isCycle {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {c r : Perm Ω} (hc : c.IsCycle)
-    (hcp : c ^ p = 1) {k : ℕ} (hr : r ^ 2 ^ k = 1) (hrc : Commute r c) {x : Ω} (hx : x ∈ c.support) :
+    (hcp : c ^ p = 1) {k : ℕ} (hr : r ^ 2 ^ k = 1) (hrc : Commute r c) {x : Ω} (hx : x ∈ c.supportFinset) :
     r x = x := by
-  have hx' : c x ≠ x := mem_support.mp hx
-  have hrx : c (r x) ≠ r x := mem_support.mp ((mem_support_iff_of_commute hrc x).mpr hx)
+  have hx' : c x ≠ x := mem_supportFinset_iff.mp hx
+  have hrx : c (r x) ≠ r x := mem_supportFinset_iff.mp ((mem_supportFinset_iff_of_commute hrc x).mpr hx)
   obtain ⟨i, -, hi⟩ := (hc.sameCycle hx' hrx).exists_pow_eq'
   have key : ∀ n : ℕ, (r ^ n) x = (c ^ (i * n)) x := by
     intro n
@@ -46,8 +36,8 @@ theorem apply_eq_self_of_commute_isCycle {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
 theorem fix_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ : Perm Ω} (hσ : σ ^ p = 1)
     {R : Subgroup (Perm Ω)} (hR : IsPGroup 2 R) (hRσ : ∀ r ∈ R, r * σ = σ * r)
     (hRn : ∀ k ∈ alternatingGroup Ω, k * σ = σ * k → ∀ r ∈ R, k * r * k⁻¹ ∈ R)
-    {r : Perm Ω} (hr : r ∈ R) {x : Ω} (hx : x ∈ σ.support) : r x = x := by
-  have hσx : σ x ≠ x := mem_support.mp hx
+    {r : Perm Ω} (hr : r ∈ R) {x : Ω} (hx : x ∈ σ.supportFinset) : r x = x := by
+  have hσx : σ x ≠ x := mem_supportFinset_iff.mp hx
   have hc : (σ.cycleOf x).IsCycle := isCycle_cycleOf σ hσx
   have hcF : σ.cycleOf x ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.mpr hx
   have hcp : σ.cycleOf x ^ p = 1 :=
@@ -67,21 +57,21 @@ theorem fix_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ : Perm Ω
     rw [(cycleFactorsFinset_mem_commute' σ hc'F hcF).inv_right.mul_pow, conj_pow, hcp, inv_pow, hcp]
     simp
   have hrc : Commute r (σ.cycleOf x) :=
-    commute_of_mul_mul_inv_mul_inv_eq_one (eq_one_of_mem_of_pow_prime_eq_one hp hp2 hR hw hwp)
+    commute_of_commutator_eq_one (eq_one_of_mem_of_pow_prime_eq_one hp hp2 hR hw hwp)
   obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
   have hk' : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   exact apply_eq_self_of_commute_isCycle hp hp2 hc hcp hk' hrc
-    (mem_support_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hx⟩)
+    (mem_supportFinset_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hx⟩)
 
 theorem card_compl_support_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {σ : Perm Ω} (hσ : σ ^ p = 1)
     {R : Subgroup (Perm Ω)} (hR : IsPGroup 2 R) (hRσ : ∀ r ∈ R, r * σ = σ * r)
     (hRn : ∀ k ∈ alternatingGroup Ω, k * σ = σ * k → ∀ r ∈ R, k * r * k⁻¹ ∈ R) (hR1 : R ≠ ⊥) :
-    σ.supportᶜ.card = 2 ∨ σ.supportᶜ.card = 4 := by
-  set F := σ.supportᶜ
-  have hsupp : ∀ r ∈ R, r.support ⊆ F := fun r hr y hy =>
-    Finset.mem_compl.mpr fun hyσ => mem_support.mp hy (fix_of_normalized hp hp2 hσ hR hRσ hRn hr hyσ)
-  have hnorm : ∀ g : Perm Ω, sign g = 1 → g.support ⊆ F → ∀ r ∈ R, g * r * g⁻¹ ∈ R := fun g hg hgF =>
-    hRn g (mem_alternatingGroup.mpr hg) (disjoint_iff_disjoint_support.mpr
+    σ.supportFinsetᶜ.card = 2 ∨ σ.supportFinsetᶜ.card = 4 := by
+  set F := σ.supportFinsetᶜ
+  have hsupp : ∀ r ∈ R, r.supportFinset ⊆ F := fun r hr y hy =>
+    Finset.mem_compl.mpr fun hyσ => mem_supportFinset_iff.mp hy (fix_of_normalized hp hp2 hσ hR hRσ hRn hr hyσ)
+  have hnorm : ∀ g : Perm Ω, sign g = 1 → g.supportFinset ⊆ F → ∀ r ∈ R, g * r * g⁻¹ ∈ R := fun g hg hgF =>
+    hRn g (mem_alternatingGroup.mpr hg) (disjoint_iff_disjoint_supportFinset.mpr
       (Finset.disjoint_of_subset_left hgF disjoint_compl_left)).commute.eq
   obtain ⟨r, hr, hr1⟩ := R.bot_or_exists_ne_one.resolve_left hR1
   obtain ⟨a, ha⟩ : ∃ a, r a ≠ a := by
@@ -89,8 +79,8 @@ theorem card_compl_support_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     exact hr1 (Perm.ext h)
   obtain ⟨b, hb⟩ : ∃ b, r a = b := ⟨_, rfl⟩
   have hba : b ≠ a := by rw [← hb]; exact ha
-  have haF : a ∈ F := hsupp r hr (mem_support.mpr ha)
-  have hbF : b ∈ F := by rw [← hb]; exact hsupp r hr (apply_mem_support.mpr (mem_support.mpr ha))
+  have haF : a ∈ F := hsupp r hr (mem_supportFinset_iff.mpr ha)
+  have hbF : b ∈ F := by rw [← hb]; exact hsupp r hr (apply_mem_supportFinset.mpr (mem_supportFinset_iff.mpr ha))
   have hab : ({a, b} : Finset Ω).card = 2 := Finset.card_pair hba.symm
   have hm2 : 2 ≤ F.card := by
     rw [← hab]
@@ -105,20 +95,20 @@ theorem card_compl_support_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   have hg3p : (swap a b * swap a e) ^ 3 = 1 := by
     rw [← hg3.orderOf]
     exact pow_orderOf_eq_one _
-  have hgF : (swap a b * swap a e).support ⊆ F := by
+  have hgF : (swap a b * swap a e).supportFinset ⊆ F := by
     intro y hy
-    have hy' := Finset.mem_of_subset (support_mul_le _ _) hy
-    rw [Finset.mem_union, support_swap hba.symm, support_swap (Ne.symm hea)] at hy'
+    have hy' := Finset.mem_of_subset (supportFinset_mul_subset _ _) hy
+    rw [Finset.mem_union, supportFinset_swap hba.symm, supportFinset_swap (Ne.symm hea)] at hy'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hy'
     rcases hy' with (rfl | rfl) | (rfl | rfl) <;> assumption
-  have hag : a ∈ (swap a b * swap a e).support := by
-    rw [mem_support, Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hea heb]
+  have hag : a ∈ (swap a b * swap a e).supportFinset := by
+    rw [mem_supportFinset_iff, Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hea heb]
     exact hea
   let φ : alternatingGroup F →* Perm Ω := (alternatingGroup Ω).subtype.comp (alternatingGroup.ofSubtype F)
   have hφs : ∀ k₀, sign (φ k₀) = 1 := fun k₀ => mem_alternatingGroup.mp (alternatingGroup.ofSubtype F k₀).2
-  have hφF : ∀ k₀, (φ k₀).support ⊆ F := fun k₀ =>
+  have hφF : ∀ k₀, (φ k₀).supportFinset ⊆ F := fun k₀ =>
     (alternatingGroup.mem_range_ofSubtype_iff F _).mp ⟨k₀, rfl⟩
-  have hφ : ∀ w : Perm Ω, sign w = 1 → w.support ⊆ F → ∃ k₀, φ k₀ = w := fun w hw hwF => by
+  have hφ : ∀ w : Perm Ω, sign w = 1 → w.supportFinset ⊆ F → ∃ k₀, φ k₀ = w := fun w hw hwF => by
     obtain ⟨k₀, hk₀⟩ := MonoidHom.mem_range.mp
       ((alternatingGroup.mem_range_ofSubtype_iff F ⟨w, mem_alternatingGroup.mpr hw⟩).mpr hwF)
     exact ⟨k₀, congrArg Subtype.val hk₀⟩
@@ -147,8 +137,8 @@ theorem card_compl_support_of_normalized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     have hk₀N : k₀ ∈ N := show φ k₀ ∈ R by rw [hk₀]; exact hw
     rw [hNbot, Subgroup.mem_bot] at hk₀N
     rw [← hk₀, hk₀N, map_one]
-  have hcomm : ∀ g : Perm Ω, sign g = 1 → g.support ⊆ F → Commute r g := fun g hg hgF' => by
-    refine commute_of_mul_mul_inv_mul_inv_eq_one (hP _ ?_ (by simp [hg]))
+  have hcomm : ∀ g : Perm Ω, sign g = 1 → g.supportFinset ⊆ F → Commute r g := fun g hg hgF' => by
+    refine commute_of_commutator_eq_one (hP _ ?_ (by simp [hg]))
     simpa only [mul_assoc] using R.mul_mem hr (hnorm g hg hgF' r⁻¹ (R.inv_mem hr))
   obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
   have hk' : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk

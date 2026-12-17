@@ -56,7 +56,7 @@ theorem natCard_omega6_of_card_four {F : Type} [Field F] [Finite F] {b c : F}
     (hF : Nat.card F = 4) (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     Nat.card ↥(Omega6 F b c) = 2 ^ 12 * 248625 := by
   have : CharP F 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (K := F) (f := 2) (by rw [hF]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := F) (f := 2) (by rw [hF]; norm_num)
   rw [CFSG.SeitzReduction.F4Pilot.natCard_statedOmega_quadMinus_three (K := F) hirr,
     CFSG.SeitzReduction.F4Pilot.ordSU_four, hF]
   norm_num
@@ -69,7 +69,7 @@ theorem card_eq_two_pow_twelve_of_isSylowIn {G : Type} [Group G] {S X : Subgroup
   have h1 := Sylow.card_eq_multiplicity hS.toSylow
   rw [IsSylowIn.coe_toSylow] at h1
   have hfac : (2 ^ 12 * 248625).factorization 2 = 12 := by
-    rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (n := 248625) (p := 2) (by norm_num), add_zero]
   rw [hX, hfac] at h1

@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2SylIASD
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2SylIASL2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylCore
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Glue1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +44,7 @@ theorem z_mem_Q' (h : Std4r1 G z S K F) : z ∈ S ⊓ cSec K := ⟨h.z_mem_S, h.
 
 theorem P_inv' (h : Std4r1 G z S K F) {x : G} (hx : x ∈ S ⊓ K) (hx2 : x * x = 1) :
     x = 1 ∨ x = z := by
-  have hcomm : x * z = z * x := M.centralizer_comm (h.K_le_C hx.2)
+  have hcomm : x * z = z * x := commute_t_of_mem_C (h.K_le_C hx.2)
   rcases rk1_of_pRank_one h.comp_pRank x hx.2 z h.z_mem_K' hx2 h.z_sq hcomm with h1 | h1 | h1
   · exact Or.inl h1
   · exact absurd h1 h.z_ne
@@ -127,13 +129,13 @@ theorem ia_4_5_1 : IA_4_5_1 := by
   rw [hP] at hmP hcard
   rw [hQ] at hmQ hcard
   rw [hR] at hyR hSR
-  have hy2' : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hy2
+  have hy2' : y * y = 1 := mul_self_of_orderOf_eq_two hy2
   have hz1 : z ≠ 1 := h.z_ne
   have hz2 : z * z = 1 := h.z_sq
   have hzP : z ∈ S ⊓ K := h.z_mem_P'
   have hzQ : z ∈ S ⊓ cSec K := h.z_mem_Q'
-  have hyP : y ∉ S ⊓ K := fun hy => hyR (mem_sup_left hy)
-  have hyQ : y ∉ S ⊓ cSec K := fun hy => hyR (mem_sup_right hy)
+  have hyP : y ∉ S ⊓ K := fun hy => hyR (Subgroup.mem_sup_left hy)
+  have hyQ : y ∉ S ⊓ cSec K := fun hy => hyR (Subgroup.mem_sup_right hy)
   have hnormP : ∀ x ∈ S ⊓ K, y * x * y⁻¹ ∈ S ⊓ K := fun x hx => h.P_norm hyS hx
   have hnormQ : ∀ x ∈ S ⊓ cSec K, y * x * y⁻¹ ∈ S ⊓ cSec K := fun x hx => h.Q_norm hyS hx
   have hQcard : Nat.card ↥(S ⊓ cSec K) = 2 ^ nQ := card_of_isQuaternionTwoGroup hnQ
@@ -201,7 +203,7 @@ theorem ia_4_5_1 : IA_4_5_1 := by
         ((u.1 : ↥(S ⊓ K)) : G) = z := by
       intro u
       have ho : orderOf ((u.1 : ↥(S ⊓ K)) : G) = 2 := by rw [Subgroup.orderOf_coe]; exact u.2
-      rcases h.P_inv' (u.1 : ↥(S ⊓ K)).2 (mul_self_eq_one_of_orderOf_eq_two ho) with h1 | h1
+      rcases h.P_inv' (u.1 : ↥(S ⊓ K)).2 (mul_self_of_orderOf_eq_two ho) with h1 | h1
       · rw [h1, orderOf_one] at ho; omega
       · exact h1
     intro u v _

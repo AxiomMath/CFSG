@@ -122,7 +122,7 @@ theorem sec4FClXt_lieModel (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 
       (natCard_center_omegaGroup_six_plus (nondegenerate_restrict_commSp hQ htt)
         (sec4FClXt_finrank_commSp ht6) (sec4FClXt_quadSign_commSp ht6))
   have hmodel : LieModel ↥(omegaGroup (nondegenerate_restrict_commSp hQ htt)) .PSL 4 3 1 :=
-    LieModel.of_quotient_center hcenter
+    GH74.E2.lieModel_of_center_bot hcenter
       (lieModel_quotient_center_omegaGroup_six_plus (nondegenerate_restrict_commSp hQ htt)
         (sec4FClXt_finrank_commSp ht6) (sec4FClXt_quadSign_commSp ht6))
   exact LieModel.of_mulEquiv (sec4FClXtEquiv hQ htt) hmodel

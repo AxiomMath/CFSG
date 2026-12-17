@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckC0
 public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsL44Std
 public import CFSG.LocalAnalysis.SteinbergBKOrderTwoCentralizerStandard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,25 +88,6 @@ theorem mem_normalizer_layer {C : Subgroup G} {g : G} (hg : g ∈ normalizer (C 
   have h3 := key (inv_mem hg) hx
   rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h3
 
-theorem mem_normalizer_centralizer_of_conj {a g : G}
-    (h : g * a * g⁻¹ = a ∨ g * a * g⁻¹ = a⁻¹) :
-    g ∈ normalizer (centralizer ({a} : Set G) : Set G) := by
-  have hc : ∀ x : G, Commute x a ↔ Commute (g * x * g⁻¹) a := by
-    intro x
-    have e : ∀ y z : G, Commute y z ↔ Commute (g * y * g⁻¹) (g * z * g⁻¹) := fun y z =>
-      ⟨fun hyz => hyz.map (MulAut.conj g).toMonoidHom, fun hyz => by
-        have := hyz.map (MulAut.conj g⁻¹).toMonoidHom
-        simpa [MulAut.conj_apply, mul_assoc] using this⟩
-    rw [e x a]
-    rcases h with h | h
-    · rw [h]
-    · rw [h]
-      exact Commute.inv_right_iff
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact hc x
-
 end Layer
 
 namespace Data
@@ -134,13 +118,13 @@ namespace Data.Hyp
 variable {G : Type} [Group G] [Finite G] {d : Data G}
 
 theorem t_mem_normalizer_K (h : d.Hyp) : d.t ∈ normalizer (d.K : Set G) := by
-  refine d.mem_normalizer_K (mem_normalizer_centralizer_of_conj (Or.inl ?_))
+  refine d.mem_normalizer_K (normalizer_cent_of_conj (Or.inl ?_))
   have he : d.e₂ * d.t = d.t * d.e₂ := mem_centralizer_iff.1 h.t_mem d.e₂ (d.ι_mem _)
   rw [← he, mul_inv_cancel_right]
 
 theorem mem_normalizer_K_of_act_fld (h : d.Hyp) {b : G} (hb : b ∈ d.H)
     (hf : h.act ⟨b, hb⟩ = fld) : b ∈ normalizer (d.K : Set G) := by
-  refine d.mem_normalizer_K (mem_normalizer_centralizer_of_conj (Or.inr ?_))
+  refine d.mem_normalizer_K (normalizer_cent_of_conj (Or.inr ?_))
   have := h.ι_act_apply ⟨b, hb⟩ e₂SU
   rw [hf, fld_e₂SU, map_inv] at this
   exact this.symm
@@ -158,7 +142,7 @@ theorem exists_act_eq_fld (h : d.Hyp) (hH : ¬ d.H ≤ d.L ⊔ zpowers d.t) :
     obtain ⟨l, hl, c, hc, hx⟩ := (h.fieldFactor_eq_one_iff ⟨x, hxH⟩).1 h1
     rw [h.centralizer_inf_H_eq] at hc
     have hx' : x = l * c := hx
-    exact hxL (hx' ▸ mul_mem (mem_sup_left hl) (mem_sup_right hc))
+    exact hxL (hx' ▸ mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc))
   obtain ⟨s, hs⟩ := exists_eq_conj_mul_fld hσ
   have hsH : d.ι s ∈ d.H := h.L_le_H (d.ι_mem s)
   refine ⟨(d.ι s)⁻¹ * x, mul_mem (inv_mem hsH) hxH, ?_⟩
@@ -175,7 +159,7 @@ theorem mul_self_eq_one_or_eq_t (h : d.Hyp) {b : G} (hb : b ∈ d.H)
   have hC : b * b ∈ centralizer (d.L : Set G) ⊓ d.H :=
     ⟨(h.act_eq_one_iff _).1 hbb, mul_mem hb hb⟩
   rw [h.centralizer_inf_H_eq] at hC
-  exact CFSG.LocalAnalysis.SteinbergBK.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two h.t_two hC
+  exact ProperTwoGeneratedCore.involution_zpowers_elements h.t_two hC
 
 theorem false_of_inner (h : d.Hyp) (hK : d.KLinear) {φ : SL(4, F4) ≃* d.K}
     (hφ : ActsOn φ d.t (CFSG.EvenSmallLie.UnitarySix.YamadaEnd.sigmaSL F4)) {x : G}

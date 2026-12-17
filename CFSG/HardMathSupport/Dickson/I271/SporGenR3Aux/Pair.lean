@@ -22,7 +22,7 @@ theorem isLocallyOneBalancedAbs_of_pair {name : TauCeti.SporadicName} {p : ℕ}
     (he : Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic name).Group)) :
     IsLocallyOneBalancedAbs p S := by
   have := hS
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hOutS : Nat.card (Outer S) ≤ 2 := hOut S hS hnab name he
   obtain ⟨h1, h2⟩ := hP
   have he' : Nonempty (S ≃* NativeSporadic.Carrier name) := ⟨he.some.trans (hBr name).some.symm⟩

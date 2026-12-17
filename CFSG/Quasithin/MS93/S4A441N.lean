@@ -15,39 +15,6 @@ open scoped commutatorElement
 
 namespace N441
 
-private theorem commutator_sup_right_le {Γ : Type*} [Group Γ] {H₁ H₂ A N : Subgroup Γ}
-    (hN₁ : H₁ ≤ Subgroup.normalizer (N : Set Γ)) (hN₂ : H₂ ≤ Subgroup.normalizer (N : Set Γ))
-    (h₁ : ⁅A, H₁⁆ ≤ N) (h₂ : ⁅A, H₂⁆ ≤ N) : ⁅A, H₁ ⊔ H₂⁆ ≤ N := by
-  let S : Subgroup Γ :=
-    { carrier := {y | y ∈ Subgroup.normalizer (N : Set Γ) ∧ ∀ x ∈ A, ⁅y, x⁆ ∈ N}
-      one_mem' := ⟨one_mem _, fun x _ => by simp⟩
-      mul_mem' := by
-        rintro y₁ y₂ ⟨hy₁, k₁⟩ ⟨hy₂, k₂⟩
-        refine ⟨mul_mem hy₁ hy₂, fun x hx => ?_⟩
-        have e : ⁅y₁ * y₂, x⁆ = y₁ * ⁅y₂, x⁆ * y₁⁻¹ * ⁅y₁, x⁆ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact mul_mem ((Subgroup.mem_normalizer_iff.mp hy₁ _).mp (k₂ x hx)) (k₁ x hx)
-      inv_mem' := by
-        rintro y ⟨hy, k⟩
-        refine ⟨inv_mem hy, fun x hx => ?_⟩
-        have e : ⁅y⁻¹, x⁆ = y⁻¹ * ⁅y, x⁆⁻¹ * y := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        have hy' : y⁻¹ ∈ Subgroup.normalizer (N : Set Γ) := inv_mem hy
-        have := (Subgroup.mem_normalizer_iff.mp hy' _).mp (inv_mem (k x hx))
-        simpa [mul_assoc] using this }
-  have hS : H₁ ⊔ H₂ ≤ S := by
-    refine sup_le (fun y hy => ⟨hN₁ hy, fun x hx => ?_⟩) (fun y hy => ⟨hN₂ hy, fun x hx => ?_⟩)
-    · rw [← commutatorElement_inv]
-      exact inv_mem (h₁ (Subgroup.commutator_mem_commutator hx hy))
-    · rw [← commutatorElement_inv]
-      exact inv_mem (h₂ (Subgroup.commutator_mem_commutator hx hy))
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [← commutatorElement_inv]
-  exact inv_mem ((hS hy).2 x hx)
-
 section Vertex
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
@@ -138,7 +105,7 @@ theorem s441C2NonCrit_holds : S441C2NonCrit := by
   have hd : (puAmalgam h.le).treeGraph.dist α α' = critDist (puAmalgam h.le) := hc.2.1
   obtain ⟨g, hgμ, hgα⟩ := hconj
   have hdμ : (puAmalgam h.le).treeGraph.dist α μ = 2 := by
-    have h1 := MS93.dist_smul (puAmalgam h.le) g μ α
+    have h1 := PU.dist_smul (puAmalgam h.le) g μ α
     rw [hgμ, hgα] at h1
     rw [tdist_comm, ← h1, dist_geo _ (by omega)]
   have hρν : (puAmalgam h.le).treeGraph.Adj (geo (puAmalgam h.le) α' α 1)

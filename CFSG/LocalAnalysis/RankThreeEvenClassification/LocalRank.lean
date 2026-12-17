@@ -52,7 +52,7 @@ theorem twoLocalRank_attained (prime : ℕ) (hprime : prime.Prime)
   apply Nat.sSup_mem _ (twoLocalRank_bddAbove prime hprime G)
   by_contra hempty
   have hset := Set.not_nonempty_iff_eq_empty.mp hempty
-  simp only [twoLocalRank, CFSG.Open.twoLocalPrimeRank, hset, csSup_empty, Nat.bot_eq_zero] at hpositive
+  simp only [twoLocalRank, CFSG.Open.twoLocalPrimeRank, hset, sSup_empty, Nat.bot_eq_zero] at hpositive
   omega
 
 theorem twoLocalRank_eq_zero_of_not_dvd (prime : ℕ) (hprime : prime.Prime)

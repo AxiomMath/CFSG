@@ -120,7 +120,7 @@ theorem step163U35_of (hK : Step163U35K) (hC : Step163U35Conj) : Step163U35 := b
       have hcr : Commute r b := hrb'
       exact ((hcx.mul_left hcr).mul_left hcx.inv_left).eq
   ·
-    rw [← Subgroup.map_equiv_normalizer_eq, ← Late.map_conj_eq_of_mem_normalizer
+    rw [← Subgroup.map_equiv_normalizer_eq, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (Subgroup.centralizer_le_normalizer _ hxC)]
     exact Subgroup.map_mono hR.2.2
 

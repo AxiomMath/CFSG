@@ -138,3 +138,25 @@ theorem cStarIn_conjSub (g : Γ) (G T : Subgroup Γ) :
   cStarIn_map_equiv (MulAut.conj g) G T
 
 end CFSG.CGT.PushingUpLit.BHS7
+
+end
+
+namespace CFSG.CGT.PushingUpLit.BHS7
+open CFSG.Quasithin
+open CFSG.CGT.PushingUpLit
+open scoped commutatorElement
+variable {Γ : Type} [Group Γ] [Finite Γ] {T : Subgroup Γ}
+
+omit [Finite Γ] in
+public theorem omegaOneCenterOf_thompsonJ_le_zSub (T : Subgroup Γ) :
+    omegaOneCenterOf (thompsonJ T) ≤ zSub T := by
+  refine Subgroup.closure_mono ?_
+  rintro x ⟨hxZ, hx2⟩
+  refine ⟨?_, hx2⟩
+  have hxJ : x ∈ thompsonJ T := hxZ.1
+  have hxB : x ∈ baum T := (QuasithinUnique.C5.thompsonJ_le_baum' T) hxJ
+  refine ⟨hxB, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩
+  have hxY : x ∈ omegaOneCenterOf (thompsonJ T) := Subgroup.subset_closure ⟨hxZ, hx2⟩
+  exact (Subgroup.mem_centralizer_iff.mp hb.2 x hxY).symm
+
+end CFSG.CGT.PushingUpLit.BHS7

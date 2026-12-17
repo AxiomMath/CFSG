@@ -56,17 +56,6 @@ private theorem ltrd4e_datum
   obtain ⟨o, ho, hqs, hdvd, hΛo, hHasO⟩ := ha J hcomp'
   exact ⟨D, hDval, o, ho, hΛo, hHasO⟩
 
-private theorem ltrd4e_iso_eq {o_lab labJ : LargeEvenLabel}
-    (htag : labJ.tag = .D) (hrk : labJ.rank = 4) (hiso : GGLabelIso o_lab labJ) :
-    o_lab = labJ := by
-  obtain ⟨t, r, n⟩ := labJ
-  have ht : t = .D := by simpa using htag
-  have hr : r = 4 := by simpa using hrk
-  subst ht
-  subst hr
-  unfold GGLabelIso at hiso
-  rcases hiso with h | h | h | h | h | h | h | h <;> simp_all
-
 private theorem ltrd4e_typeOfLabel {lab : LargeEvenLabel} {T : GGKacType} {tw : Bool}
     (h : ggKacTypeOfLabel lab = some (T, tw))
     (hS : lab.tag = .F4 ∨ lab.tag = .E7 ∨ lab.tag = .E8) :
@@ -95,7 +84,7 @@ private theorem ltrd4e_exc
     obtain ⟨-, -, -, hS, -⟩ := hQR₀
     exact hS
   have hpairKac : GGKacExcPair lab' 3 :=
-    ⟨by norm_num, by norm_num, s2_1586_three_dvd lab'.n, by
+    ⟨by norm_num, by norm_num, ltqS1_three_dvd lab'.n, by
       rcases hS with h | h | h <;> rw [h]
       · exact Or.inr (Or.inr (Or.inr (Or.inr rfl)))
       · exact Or.inr (Or.inr (Or.inl rfl))
@@ -105,7 +94,7 @@ private theorem ltrd4e_exc
     ltrd4e_datum hB hΛlab' hpairKac hX hraw hσ hσ3 hJ
   have hiso : GGLabelIso o.lab labJ :=
     ggLabelRigidInput_holds o.lab labJ (J ⧸ Subgroup.center J) hΛo hΛJ hHasO hlab
-  have hoeq : o.lab = labJ := ltrd4e_iso_eq htag hrk hiso
+  have hoeq : o.lab = labJ := ltrd4a_iso_eq htag hrk hiso
   obtain ⟨T, tw, hTtw, hDmem⟩ := hDval
   have hn : 1 ≤ lab'.n := hΛlab'.1
   obtain ⟨hTeq, htw⟩ | ⟨hTeq, htw⟩ | ⟨hTeq, htw⟩ := ltrd4e_typeOfLabel hTtw hS

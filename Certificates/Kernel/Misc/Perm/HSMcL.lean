@@ -278,7 +278,7 @@ theorem kappa_order : allLt 3850 (fun x => decide (hs100Kappa1[x]! < hs100Kappa2
     decide (hs100Kappa2[x]! < 100)) = true := by
   rw [allLt_iff]
   intro x hx
-  rw [kappa1_eq, kappa2_eq, unpack_get hx, unpack_get hx, Bool.and_eq_true, decide_eq_true_eq,
+  rw [kappa1_eq, kappa2_eq, SporSch.unpack_getT hx, SporSch.unpack_getT hx, Bool.and_eq_true, decide_eq_true_eq,
     decide_eq_true_eq]
   exact ⟨k1_lt hx, k2_lt hx⟩
 
@@ -303,8 +303,8 @@ theorem equiv_of (A G j k : ℕ) (hA : hsStrongArrs[j]! = unpack 3850 12 A)
   obtain ⟨⟨⟨hy, h1⟩, h2⟩, he⟩ := hx'
   rw [hA, hG, kappa1_eq, kappa2_eq]
   simp only []
-  rw [unpack_get hx, unpack_get hx, unpack_get hx, unpack_get hy, unpack_get hy, unpack_get h1,
-    unpack_get h2]
+  rw [SporSch.unpack_getT hx, SporSch.unpack_getT hx, SporSch.unpack_getT hx, SporSch.unpack_getT hy, SporSch.unpack_getT hy, SporSch.unpack_getT h1,
+    SporSch.unpack_getT h2]
   exact he
 
 theorem equiv0 : hs100KappaEquiv hsStrongArrs[0]! (hs100Arr 0) = true :=
@@ -316,11 +316,11 @@ theorem equiv1 : hs100KappaEquiv hsStrongArrs[1]! (hs100Arr 1) = true :=
     (hs100Arr_eq 1 (by norm_num)) (by quickRfl)
 
 theorem K1_val (x : Fin 3850) : (hs100K1 x : ℕ) = pg 7 (mask 7) (KX.F 0) x := by
-  rw [hs100K1, Fin.val_mk, kappa1_eq, unpack_get x.2]
+  rw [hs100K1, Fin.val_mk, kappa1_eq, SporSch.unpack_getT x.2]
   exact Nat.mod_eq_of_lt ((k1_lt x.2).trans (k2_lt x.2))
 
 theorem K2_val (x : Fin 3850) : (hs100K2 x : ℕ) = pg 7 (mask 7) (KX.F 1) x := by
-  rw [hs100K2, Fin.val_mk, kappa2_eq, unpack_get x.2]
+  rw [hs100K2, Fin.val_mk, kappa2_eq, SporSch.unpack_getT x.2]
   exact Nat.mod_eq_of_lt (k2_lt x.2)
 
 @[expose] noncomputable def kE (k : ℕ) : ℕ :=
@@ -410,7 +410,6 @@ theorem kappa_count (i : Fin 100) :
 
 open CFSG CFSG.RankThree CFSG.RankThree.Native CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.Sporadic.Schreier in
-open Certificates in
 theorem facts : (
 
     rawChainOK 100 (hs100StrongArrs.extract 0 2) hs100StrongArrs hs100BaseArr hs100Words 1 =

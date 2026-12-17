@@ -28,11 +28,6 @@ theorem centralQuotientMap_ker {K X : Type} [Group K] [Group X] (e : K ⧸ cente
 theorem centralQuotientMap_apply {K X : Type} [Group K] [Group X] (e : K ⧸ center K ≃* X)
     (x : K) : centralQuotientMap e x = e (QuotientGroup.mk x) := rfl
 
-theorem card_eq_card_mul_card_ker {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : Nat.card G = Nat.card H * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-
 theorem card_ker_dvd_hopfMultiplier {E J : Type} [Group E] [Group J] [Finite E]
     (hE : Group.IsPerfect E) (q : E →* J) (hqs : Function.Surjective q)
     (hker : q.ker ≤ center E) : Nat.card q.ker ∣ Nat.card (hopfMultiplier J) := by
@@ -75,15 +70,5 @@ theorem noTwoCover_of_odd_hopfMultiplier {X : Type} [Group X]
   have hoddc : Odd (Nat.card (center K)) := Odd.of_dvd_nat hodd hdvd
   have := eq_bot_of_isPGroup_two_of_odd hK2 hoddc
   exact Subgroup.eq_bot_of_subsingleton _
-
-theorem exists_lift_of_odd_index
-    {S₀ E J : Type} [Group S₀] [Group E] [Group J] [Finite S₀] [Finite E]
-    (hS₀ : Group.IsPerfect S₀) (hE : Group.IsPerfect E)
-    (p₀ : S₀ →* J) (hp₀ : Function.Surjective p₀) (hk₀ : p₀.ker ≤ center S₀)
-    (p : E →* J) (hp : Function.Surjective p) (hk : p.ker ≤ center E)
-    (hE2 : IsPGroup 2 p.ker) (m : ℕ) (hm : Odd m)
-    (hcard : Nat.card (hopfMultiplier J) = Nat.card p₀.ker * m) :
-    ∃ α : S₀ →* E, Function.Surjective α ∧ p.comp α = p₀ :=
-  CFSG.RankThree.PerfectCover.exists_lift_of_odd_index hS₀ hE p₀ hp₀ hk₀ p hp hk hE2 m hm hcard
 
 end CFSG.GH74.Generic

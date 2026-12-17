@@ -133,7 +133,7 @@ theorem false_of_commute_sup_eq_top (hK : 4 ≤ Nat.card K) {A B : Subgroup (Sta
         exact hy
     rw [hsup, top_le_iff] at hle
     exact Subgroup.normalizer_eq_top_iff.mp hle
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq A with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq A with h | h
   · apply hA
     rw [eq_bot_iff]
     intro x hx
@@ -200,7 +200,7 @@ theorem sp_pos_LS {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
   obtain ⟨b1, hb1, b2, hb2, hbw⟩ := exists_mem_inf_add_of_stable hzero hsplit hw0
   have hform : form a1 b2 + form a2 b1 = 1 := by
     have h := h0
-    rw [← hau, ← hbw, form_add_left, form_add_right, form_add_right,
+    rw [← hau, ← hbw, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right,
       hLiso a1 ha1.2 b1 hb1.2, hL'iso a2 ha2.2 b2 hb2.2] at h
     linear_combination h
   obtain ⟨u, hu, u', hu', huu'⟩ : ∃ u ∈ eig gA 1 ⊓ eig gB l, ∃ u' ∈ eig gA 1 ⊓ eig gB l⁻¹,
@@ -218,7 +218,7 @@ theorem sp_pos_LS {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
     rw [h, form_zero_left] at huu'
     exact zero_ne_one huu'
   have hu'0ne : u' ≠ 0 := fun h => by
-    rw [h, form_zero_right] at huu'
+    rw [h, HardMathSupport.Meierfrankenfeld.LieOdd.form_zero_right] at huu'
     exact zero_ne_one huu'
   have hspan : Submodule.span K {u, u'} = eig gA 1 := by
     have hle : Submodule.span K {u, u'} ≤ eig gA 1 := Submodule.span_le.mpr (by
@@ -256,7 +256,7 @@ theorem sp_pos_LS {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
   set f0 : Fin 2 ⊕ Fin 2 → K := f + (-(form u f)) • u' with hf0def
   have hf0L' : f0 ∈ eig gB l⁻¹ := Submodule.add_mem _ hf (Submodule.smul_mem _ _ hu'.2)
   have huf0 : form u f0 = 0 := by
-    rw [hf0def, form_add_right, form_smul_right, huu']
+    rw [hf0def, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, huu']
     ring
   have hf0nu' : f0 ∉ Submodule.span K {u'} := by
     intro h
@@ -279,7 +279,7 @@ theorem sp_pos_LS {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
         (fun y hy => hL'iso f0 hf0L' y hy)
       rw [← hLspan] at hx
       obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hx
-      rw [form_add_right, form_smul_right, form_smul_right, form_eq_zero_comm huf0,
+      rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, form_eq_zero_comm huf0,
         form_eq_zero_comm h]
       ring
     exact hf0nu' (hf0 ▸ Submodule.zero_mem _)
@@ -352,7 +352,7 @@ theorem sp_pos_LL {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K} (hK : 4 �
     exact mem_orth.mp this b1 hb1.2
   have hform : form a1 b1 + form a2 b2 = 1 := by
     have h := h0
-    rw [← hau, ← hbw, form_add_left, form_add_right, form_add_right, hcross1, hcross2] at h
+    rw [← hau, ← hbw, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcross1, hcross2] at h
     linear_combination h
   have hdimA : Module.finrank K (eig gA 1) = 2 := (isHyperbolicPlane_iff.mp hypA).1
   have hdimB : Module.finrank K (eig gB 1) = 2 := (isHyperbolicPlane_iff.mp hypB').1
@@ -414,7 +414,7 @@ theorem scalar_dual {g : StatedSp 2 K} {L L' : Submodule K (Fin 2 ⊕ Fin 2 → 
     have h2 : form v (mat 2 K g *ᵥ w) = t⁻¹ * form v w := by
       field_simp
       linear_combination h
-    rw [form_antisymm, sub_eq_add_neg, form_add_right, form_neg_right, form_smul_right, h2]
+    rw [form_antisymm, sub_eq_add_neg, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_neg_right, form_smul_right, h2]
     ring
   exact sub_eq_zero.mp h0
 
@@ -532,7 +532,7 @@ theorem sp_pos_SS_vectors {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
       (fun w hw => ?_))
     rw [← hspB'] at hw
     obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hw
-    rw [form_add_right, form_smul_right, form_smul_right, h, hAiso x hx.2 x' hx'.2]
+    rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, h, hAiso x hx.2 x' hx'.2]
     ring
   have hyx' : form y x' ≠ 0 := by
     intro h
@@ -540,7 +540,7 @@ theorem sp_pos_SS_vectors {gA gB : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
       (fun w hw => ?_))
     rw [← hspB'] at hw
     obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.mp hw
-    rw [form_add_right, form_smul_right, form_smul_right, h, hA'iso y hy.2 y' hy'.2]
+    rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, h, hA'iso y hy.2 y' hy'.2]
     ring
   set f0 : Fin 2 ⊕ Fin 2 → K := (form x y')⁻¹ • y' with hf0def
   set f1 : Fin 2 ⊕ Fin 2 → K := (form y x')⁻¹ • x' with hf1def

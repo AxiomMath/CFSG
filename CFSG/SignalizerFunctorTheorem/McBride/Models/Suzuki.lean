@@ -9,6 +9,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.OddFrame.Items
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Aut
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -39,7 +41,7 @@ theorem ne_five
   rw [h5] at hcop
   have h5d : 5 ∣ N := by
     rw [hN]
-    exact ((five_dvd_sq_add_one n).mul_left _).mul_right _
+    exact ((five_dvd_phi4 n).mul_left _).mul_right _
   exact absurd (Nat.Coprime.eq_one_of_dvd hcop h5d) (by norm_num)
 
 theorem card_fixed
@@ -68,7 +70,7 @@ theorem frame_sz
   obtain ⟨e⟩ := sz_fixedSubgroup_mulEquiv n hp hcop f hf
   have hsol : Group.IsSolvable (signalizerFixedSubgroup f) := by
     have := isSolvable_sz_zero
-    exact isSolvable_of_mulEquiv e
+    exact isSolvable_of_mulEquiv' e
   have h25 : ¬ 5 ^ 2 ∣ Nat.card (Sz n) := by
     rw [card_sz hn]
     exact not_twentyfive_dvd_card hp (ne_five hp hcop)
@@ -125,7 +127,7 @@ theorem itemO_sz
     omega
   have hr5 : r ≠ 5 := by
     rintro rfl
-    exact not_five_dvd_two_pow_sub_one n hrq
+    exact CFSG.not_five_dvd_two_pow_sub_one n hrq
   have hrZ : ¬ r ∣ (2 ^ (2 * n + 1)) ^ 2 + 1 := by
     intro hd
     obtain ⟨k, hk⟩ := hrq

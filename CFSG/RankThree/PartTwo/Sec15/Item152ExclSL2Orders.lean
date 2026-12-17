@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item152ExclSL2Tools
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,16 +21,13 @@ theorem two_mul_card_PSL2 (hp2 : p ≠ 2) :
     2 * Nat.card PSL(2, ZMod p) = p * (p ^ 2 - 1) := by
   rw [mul_comm, card_PSL2_mul_two hp2, Sec4.Census.card_SL2]
 
-theorem mul_sq_sub_one_le {a b : ℕ} (h : a ≤ b) : a * (a ^ 2 - 1) ≤ b * (b ^ 2 - 1) :=
-  Nat.mul_le_mul h (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1)
-
 theorem mul_sq_sub_one_ne {a N : ℕ} (m : ℕ) (h1 : a * (a ^ 2 - 1) < N)
     (h2 : N < (a + 1) * ((a + 1) ^ 2 - 1)) : m * (m ^ 2 - 1) ≠ N := by
   intro h
   rcases le_or_gt m a with hm | hm
-  · have := mul_sq_sub_one_le hm
+  · have := mul_sq_sub_one_mono hm
     omega
-  · have := mul_sq_sub_one_le (show a + 1 ≤ m from hm)
+  · have := mul_sq_sub_one_mono (show a + 1 ≤ m from hm)
     omega
 
 theorem isEmpty_mulEquiv_PSL2_of_card {X : Type*} [Group X] {N : ℕ} (hp2 : p ≠ 2)
@@ -128,7 +126,7 @@ theorem kSL2pNotList148 : KSL2pNotList148 := by
       (mul_sq_sub_one_ne (a := 106) p (by norm_num) (by norm_num))
   · refine isEmpty_mulEquiv_PSL2_of_card hp2
       KFacts.KS14.card_alternatingGroup_five_seven_ten.1 ?_
-    have h6 := mul_sq_sub_one_le (show 6 ≤ p by omega)
+    have h6 := mul_sq_sub_one_mono (show 6 ≤ p by omega)
     norm_num at h6 ⊢
     omega
   · exact isEmpty_mulEquiv_PSL2_of_card hp2

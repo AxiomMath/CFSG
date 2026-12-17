@@ -24,8 +24,8 @@ theorem rr_inv (x : S3) : rr x⁻¹ = rinv (rr x) := by
   mul := rmul
   one := rone
   inv := rinv
-  enc_mul := rr_mul
-  enc_one := rr_one
+  enc_mul := KC.LQT.R.rr_mul
+  enc_one := KC.LQT.R.rr_one
   enc_inv := rr_inv
   elems := rawList
   mem_elems := fun y =>

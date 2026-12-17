@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCentPGL
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisBase
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldAut
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem autPSL2FieldCentralizer :
   have hK₀odd' : Odd (Nat.card K₀) := by
     rw [hcard] at hFodd
     exact Nat.Odd.of_mul_left (by rwa [← pow_two])
-  have hK₀odd : IsOddPrimePower (Nat.card K₀) := isOddPrimePower_of_odd_card _ hK₀odd'
+  have hK₀odd : IsOddPrimePower (Nat.card K₀) := GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd _ hK₀odd'
   have hr3 : Nat.card K₀ ≠ 3 := by
     intro h3
     have h9 : p ^ f = 9 := by rw [← hF, hcard, h3]; norm_num

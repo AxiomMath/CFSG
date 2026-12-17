@@ -67,7 +67,7 @@ theorem exists_conj_movingU_of_full_frame
   let U : StatedSp n K := movingU i k t
   have hU2 : U * U = 1 := movingU_mul_self i hi
   have hUi : U⁻¹ = U := inv_eq_of_mul_eq_one_right hU2
-  have hWi : (WSL : SL(2, K))⁻¹ = WSL := inv_eq_of_mul_eq_one_right WSL_mul_self_of_char_two
+  have hWi : (WSL : SL(2, K))⁻¹ = WSL := inv_eq_of_mul_eq_one_right ggKGTj_WSL_sq_one
   apply (MulAut.conj A₀⁻¹).injective
   apply mat_injective
   change mat n K (A₀⁻¹ * ((A₀ * U * A₀⁻¹) * (g : StatedSp n K) *

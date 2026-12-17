@@ -14,9 +14,6 @@ open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.Open
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
-theorem q_apply_O (x : S.O) (v : S.Qt) : S.q ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = S.q v :=
-  TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp x.2 v
-
 theorem polar_apply_O (x : S.O) (u v : S.Qt) :
     polar S.q ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) u) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = polar S.q u v := by
   simp only [polar, ← map_add, q_apply_O]

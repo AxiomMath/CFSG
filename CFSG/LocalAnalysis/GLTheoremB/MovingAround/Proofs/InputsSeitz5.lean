@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116c
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSmallTypes
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutElemRank
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -126,7 +129,7 @@ theorem pRank_three_mulAut_le_two_of_tits
   set φ : MulAut S →* MulAut (TauCeti.CFSGIndex.lie ⟨.tits, hv⟩).Group := (MulAut.congr e).toMonoidHom
   have hφ : Function.Injective φ := (MulAut.congr e).injective
   have hDel : IsElemAbelian 3 ((D.map E.subtype).map φ) :=
-    CFSG.SectionRank.isElemAbelian_map (elem_mono hE (Subgroup.map_subtype_le D)) φ
+    CFSG.SectionRank.isElemAbelian_map (IsElemAbelian.mono hE (Subgroup.map_subtype_le D)) φ
   refine CFSG.HardMathSupport.Timmesfeld.CrossChar.titsNoElemAbelian27 hv _ hDel ?_
   rw [Subgroup.card_map_of_injective hφ, Subgroup.card_map_of_injective E.subtype_injective, hD]
   norm_num
@@ -141,19 +144,19 @@ theorem pRank_five_mulAut_le_two_of_suzuki
   have hX : CFSG.Blueprint.LieModel S .twistedB2 0 2 (2 * 2 + 1) :=
     CFSG.Blueprint.LieModel.of_mulEquiv e.symm
       (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-        (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_lie (t := .twistedB2) (p := 2)
+        (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedB2) (p := 2)
           (f := 2 * 2 + 1) ⟨Nat.prime_two, by omega, rfl, rfl, ⟨2, rfl⟩, by omega⟩ ⟨.suzuki 2, hv⟩
           ⟨rfl, rfl⟩))
   have hS : CFSG.Blueprint.SuzukiModel S 2 (2 * 2 + 1) := (CFSG.Blueprint.LieModel.suzukiModel hX).2
   have hZ : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple hs hnab
+    center_eq_bot_of_simple' hs hnab
   refine (CFSG.LocalAnalysis.RankFourTheoremC.pRank_mulAut_le_add_pRank_outer Nat.prime_five hZ).trans ?_
   have h1 : CFSG.Open.pRank 5 (⊤ : Subgroup S) ≤ 1 :=
     CFSG.QuasithinUnique.Id2519.pRank_le_one_suzuki hS Nat.prime_five (by norm_num)
   have hcyc : IsCyclic (Outer S) :=
     (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} S 2 _ hS).1.1
   have h2 : CFSG.Open.pRank 5 (⊤ : Subgroup (Outer S)) ≤ 1 :=
-    CFSG.LocalAnalysis.RankFourTheoremC.pRank_le_one_of_isCyclic Nat.prime_five inferInstance
+    SectionRank.pRank_le_one_of_isCyclic Nat.prime_five inferInstance
   omega
 
 theorem pRank_mulAut_le_two_of_small {K : Type} [Group K] [Finite K] (hq : CFSG.Open.IsQuasisimple K)
@@ -176,7 +179,7 @@ theorem pRank_mulAut_le_two_of_small {K : Type} [Group K] [Finite K] (hq : CFSG.
     obtain rfl := eq_three_of_excIndex_A hexc
     exact (pRank_mulAut_le_quot Nat.prime_three hq.1).trans
       (CFSG.LocalAnalysis.RankFourTheoremC.pRank_mulAut_le_two_of_l28
-        (CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple hs hnab)
+        (center_eq_bot_of_simple' hs hnab)
         ⟨q, hdq, hq3.1, hq3.2⟩ e)
 
 theorem le_glbCore_of_index (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
@@ -194,13 +197,13 @@ theorem le_glbCore_of_index (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
       (InputsSeitz3.pow_succ_mul_le hp hB hsmall)
   have hL34 : ¬ (p = 3 ∧ IsLThreeFour (↥K ⧸ Subgroup.center ↥K)) := by
     rintro ⟨rfl, h⟩
-    have h1 := InputsSeitz3.pRank_mulAut_le_two_of_l34 hK.2.2.1 h
+    have h1 := Claims1245.pRank_mulAut_le_two_of_modCenter hK.2.2.1 h
     omega
   by_cases hgood : ¬ ExcIndex p d.1
   · obtain ⟨E, hEN, hEC, hEcard⟩ := InputsSeitz3.exists_faithful hp hB h3le
     have hEB : E ≤ B := hEN.trans inf_le_left
     have hENK : E ≤ Subgroup.normalizer (K : Set X) := hEN.trans inf_le_right
-    have hEel : IsElemAbelian p E := elem_mono hB hEB
+    have hEel : IsElemAbelian p E := IsElemAbelian.mono hB hEB
     have hgen := InputsSeitz3.seitzHyperGamma_eq_top_of_seitz h2 h3 hR hp hp2 hK.2.2 d ⟨e⟩ hpd hL34
       (InputsSeitz3.isElemAbelian_autIm hEel K)
       (by rw [InputsSeitz3.card_autIm hENK hEC, hEcard]; exact Nat.pow_le_pow_right hp.pos (by norm_num))
@@ -212,7 +215,7 @@ theorem le_glbCore_of_index (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
   · obtain ⟨E, hEN, hEC, hEcard⟩ := InputsSeitz3.exists_faithful hp hB h3le
     have hEB : E ≤ B := hEN.trans inf_le_left
     have hENK : E ≤ Subgroup.normalizer (K : Set X) := hEN.trans inf_le_right
-    have hEel : IsElemAbelian p E := elem_mono hB hEB
+    have hEel : IsElemAbelian p E := IsElemAbelian.mono hB hEB
     have hgen := InputsSeitz3.seitzHyperGamma_eq_top_of_seitz h2 h3 hR hp hp2 hK.2.2 d ⟨e⟩ hpd hL34
       (InputsSeitz3.isElemAbelian_autIm hEel K)
       (by rw [InputsSeitz3.card_autIm hENK hEC, hEcard]; exact Nat.pow_le_pow_right hp.pos (by norm_num))
@@ -225,7 +228,7 @@ theorem le_glbCore_of_index (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
       ((Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hp.pos (by norm_num))).trans h3le)
     have hE₂B : E₂ ≤ B := hE₂N.trans inf_le_left
     have hE₂NK : E₂ ≤ Subgroup.normalizer (K : Set X) := hE₂N.trans inf_le_right
-    have hE₂el : IsElemAbelian p E₂ := elem_mono hB hE₂B
+    have hE₂el : IsElemAbelian p E₂ := IsElemAbelian.mono hB hE₂B
     have hgen := InputsSeitz3.seitzHyperGamma_eq_top_of_plane h2 hp hp2 hZ d e hpd hnd
       (InputsSeitz3.isElemAbelian_autIm hE₂el K) (by rw [InputsSeitz3.card_autIm hE₂NK hE₂C, hE₂card])
     have hE₂cen : E₂ ⊓ cen B K = ⊥ :=
@@ -284,7 +287,7 @@ theorem input23_19ChevCore_of_res (h2 : KFactSeitzRankTwo)
           rcases hi' with ⟨h7, -⟩ | ⟨h8, -⟩
           ·
             have hq7 : q'.p = 7 :=
-              Claims1116c.p_eq_of_card_eq (k := 1) (by norm_num) (by rw [h7]; norm_num)
+              lieSOrd_p_eq (k := 1) (by norm_num) (by rw [h7]; norm_num)
             have hp7 : p = 7 := by rw [hpd]; simpa using hq7
             subst hp7
             have h1 := Claims1116c.pRank_aut_le_one hp hperf e
@@ -293,7 +296,7 @@ theorem input23_19ChevCore_of_res (h2 : KFactSeitzRankTwo)
             omega
           ·
             have hq2 : q'.p = 2 :=
-              Claims1116c.p_eq_of_card_eq (k := 3) Nat.prime_two (by rw [h8]; norm_num)
+              lieSOrd_p_eq (k := 3) Nat.prime_two (by rw [h8]; norm_num)
             exact hp2 (by rw [hpd]; simpa using hq2)
         · simp [ambiguousChev] at hi
       | twistedA k q' =>
@@ -303,7 +306,7 @@ theorem input23_19ChevCore_of_res (h2 : KFactSeitzRankTwo)
         ·
           have hi' : q'.card = 3 ∧ q = 2 := by simpa [ambiguousChev] using hi
           have hq3 : q'.p = 3 :=
-            Claims1116c.p_eq_of_card_eq (k := 1) Nat.prime_three (by rw [hi'.1]; norm_num)
+            lieSOrd_p_eq (k := 1) Nat.prime_three (by rw [hi'.1]; norm_num)
           have hp3 : p = 3 := by rw [hpd]; simpa using hq3
           subst hp3
           have hexp : q'.exponent = 1 := by
@@ -317,7 +320,7 @@ theorem input23_19ChevCore_of_res (h2 : KFactSeitzRankTwo)
         ·
           have hi' : q'.card = 2 ∧ q = 3 := by simpa [ambiguousChev] using hi
           have hq2 : q'.p = 2 :=
-            Claims1116c.p_eq_of_card_eq (k := 1) Nat.prime_two (by rw [hi'.1]; norm_num)
+            lieSOrd_p_eq (k := 1) Nat.prime_two (by rw [hi'.1]; norm_num)
           exact hp2 (by rw [hpd]; simpa using hq2)
         · simp [ambiguousChev] at hi
       | _ => simp [ambiguousChev] at hi
@@ -410,9 +413,9 @@ theorem rank3CuResExc_of_res (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
   have hstab : stab (barX 3 (Cg u) B) (barX 3 (Cg u) Kc) = barX 3 (Cg u) B := inf_eq_left.2 hBtN
   have hcen3 : Nat.card (cen (barX 3 (Cg u) B) (barX 3 (Cg u) Kc)) ≤ 3 := by
     obtain ⟨c, hc⟩ : ∃ c, Nat.card (cen (barX 3 (Cg u) B) (barX 3 (Cg u) Kc)) = 3 ^ c :=
-      GL83.CompFam.exists_card_eq_pow (elem_mono hBtel inf_le_left)
+      GL83.CompFam.exists_card_eq_pow (IsElemAbelian.mono hBtel inf_le_left)
     have hcr : c ≤ 1 :=
-      (CFSG.SectionRank.le_pRank (by norm_num) le_rfl (elem_mono hBtel inf_le_left) hc).trans hcen
+      (CFSG.SectionRank.le_pRank (by norm_num) le_rfl (IsElemAbelian.mono hBtel inf_le_left) hc).trans hcen
     rw [hc]
     calc 3 ^ c ≤ 3 ^ 1 := Nat.pow_le_pow_right (by norm_num) hcr
       _ = 3 := by norm_num
@@ -424,7 +427,7 @@ theorem rank3CuResExc_of_res (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
       _ = 3 ^ 4 := by norm_num
       _ ≤ 3 ^ CFSG.Open.pRank 3 B := Nat.pow_le_pow_right (by norm_num) hB4
   have hL34b : ¬ IsLThreeFour (barOf 3 Kc ⧸ Subgroup.center (barOf 3 Kc)) := fun h => by
-    have h1 := InputsSeitz3.pRank_mulAut_le_two_of_l34 (Lemma1313.isQuasisimple_barOf_of_pComp hKc).1 h
+    have h1 := Claims1245.pRank_mulAut_le_two_of_modCenter (Lemma1313.isQuasisimple_barOf_of_pComp hKc).1 h
     omega
   have hL34 : ¬ (3 = 3 ∧
       IsLThreeFour (↥(barX 3 (Cg u) Kc) ⧸ Subgroup.center ↥(barX 3 (Cg u) Kc))) :=
@@ -432,7 +435,7 @@ theorem rank3CuResExc_of_res (h2 : KFactSeitzRankTwo) (h3 : Seitz2310CubeSimple)
   obtain ⟨Ee, hEN, hEC, hEcard⟩ := InputsSeitz3.exists_faithful hp hBtel h3le
   have hEB : Ee ≤ barX 3 (Cg u) B := hEN.trans inf_le_left
   have hENK := hEN.trans inf_le_right
-  have hEel : IsElemAbelian 3 Ee := elem_mono hBtel hEB
+  have hEel : IsElemAbelian 3 Ee := IsElemAbelian.mono hBtel hEB
   have hgen := InputsSeitz3.seitzHyperGamma_eq_top_of_seitz h2 h3 hR hp (by norm_num) hqK i ⟨eZ⟩ hpi3 hL34
     (InputsSeitz3.isElemAbelian_autIm hEel _)
     (by rw [InputsSeitz3.card_autIm hENK hEC, hEcard]; norm_num)

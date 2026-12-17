@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918V2Defs
 public import CFSG.Quasithin.EmptyFaithful.S153ZK
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -41,25 +42,6 @@ theorem v2c_inf_eq_bot_or_le {A : Type*} [Group A] [MulDistribMulAction A Q] {R 
   · exact Or.inl h
   · exact Or.inr (inf_eq_left.1 h)
 
-theorem v2c_exists_iso_of_le_iSup {A : Type*} [Group A] [MulDistribMulAction A Q] {ι : Type*}
-    {S : ι → Subgroup Q} (hS : ∀ i, XMod.IsIrr A (S i)) {V : Subgroup Q} (hV : XMod.IsIrr A V)
-    (hle : V ≤ ⨆ i, S i) : ∃ i, XMod.Iso A V (S i) := by
-  have hinv : ∀ i, XMod.IsInv A (S i) := fun i => (hS i).1
-  have hP : XMod.IsInv A (⨆ i, S i) := XMod.isInv_iSup hinv
-  have h1 : XMod.toSubmod hV.1 ≤ ⨆ i, XMod.toSubmod (hinv i) := by
-    rw [← XMod.toSubmod_iSup hinv]
-    exact (XMod.toSubmod_le_iff (hL := hV.1) (hL' := hP)).2 hle
-  rw [← sSup_range] at h1
-  have hsimple : ∀ m : ↥(Set.range fun i => XMod.toSubmod (hinv i)),
-      IsSimpleModule ↥(XMod.opRing A Q)
-        ↥(m : Submodule ↥(XMod.opRing A Q) (Additive Q)) := by
-    rintro ⟨_, i, rfl⟩
-    exact (XMod.isIrr_iff (hinv i)).1 (hS i)
-  have hVs : IsSimpleModule ↥(XMod.opRing A Q) ↥(XMod.toSubmod hV.1) :=
-    (XMod.isIrr_iff hV.1).1 hV
-  obtain ⟨S', ⟨i, rfl⟩, ⟨e⟩⟩ := Submodule.linearEquiv_of_le_sSup (XMod.toSubmod hV.1) _ h1
-  exact ⟨i, (XMod.iso_iff hV.1 (hinv i)).2 ⟨e⟩⟩
-
 @[expose] def v2cCopies (Λ : Subgroup Γ) (W : Subgroup Q) : Subgroup Q :=
   ⨆ R : {R : Subgroup Q // XMod.IsIrr ↥Λ R ∧ XMod.Iso ↥Λ R W}, (R : Subgroup Q)
 
@@ -74,22 +56,16 @@ theorem v2c_isInv_copies {Λ : Subgroup Γ} (W : Subgroup Q) :
 
 theorem v2c_iso_of_le_copies {Λ : Subgroup Γ} {W R : Subgroup Q} (hR : XMod.IsIrr ↥Λ R)
     (hle : R ≤ v2cCopies Λ W) : XMod.Iso ↥Λ R W := by
-  obtain ⟨R', hiso⟩ := v2c_exists_iso_of_le_iSup
+  obtain ⟨R', hiso⟩ := SmithD391.exists_iso_of_le_iSup
     (S := fun R' : {R' : Subgroup Q // XMod.IsIrr ↥Λ R' ∧ XMod.Iso ↥Λ R' W} =>
       (R' : Subgroup Q)) (fun R' => R'.2.1) hR hle
   exact hiso.trans R'.2.2
-
-theorem v2c_smul_iSup {ι : Sort*} (g : Γ) (R : ι → Subgroup Q) :
-    g • (⨆ i, R i) = ⨆ i, g • R i := by
-  have h : ∀ T : Subgroup Q, g • T = T.map (MulDistribMulAction.toMonoidHom Q g) := fun T => rfl
-  rw [h, Subgroup.map_iSup]
-  exact iSup_congr fun i => (h (R i)).symm
 
 theorem v2c_smul_copies {Λ : Subgroup Γ} (hΛ : ∀ g : Γ, ∀ l ∈ Λ, g * l * g⁻¹ ∈ Λ) (g : Γ)
     (W : Subgroup Q) : g • v2cCopies Λ W = v2cCopies Λ (g • W) := by
   have hN : XMod.Normalizes ↥Λ Γ Q := normalizes_whole Λ hΛ
   unfold v2cCopies
-  rw [v2c_smul_iSup]
+  rw [smul_iSup_subgroup]
   apply le_antisymm
   · refine iSup_le fun R => ?_
     exact le_iSup (fun R' : {R' : Subgroup Q // XMod.IsIrr ↥Λ R' ∧ XMod.Iso ↥Λ R' (g • W)} =>

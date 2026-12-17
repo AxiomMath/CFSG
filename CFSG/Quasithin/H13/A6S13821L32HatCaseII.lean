@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13821L32HatPi
 public import CFSG.Quasithin.H13.A6S13821L32HatL0
 public import CFSG.Quasithin.H13.A6S13821L32HatSL3
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,14 +18,6 @@ namespace L32HatStep
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem eq_one_of_pow_three_pow_two {A : Type*} [Group A] {x : A} {k : ℕ} (h3 : x ^ 3 = 1)
-    (h2 : x ^ 2 ^ k = 1) : x = 1 := by
-  have d3 := orderOf_dvd_of_pow_eq_one h3
-  have d2 := orderOf_dvd_of_pow_eq_one h2
-  have hg : orderOf x ∣ Nat.gcd 3 (2 ^ k) := Nat.dvd_gcd d3 d2
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right k (by decide))] at hg
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hg)
-
 theorem caseII_false {S : Setting4 G T L V}
     (h139 : Stmt13_3_9) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h1334 : Stmt13_3_4)
     (hS : S.Hyp138) (hhat : IsHatA6 L) {H K : Subgroup G} (hH : H ∈ S.Hz) (hK : K ∈ cComp H)
@@ -33,7 +27,7 @@ theorem caseII_false {S : Setting4 G T L V}
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have P := S.plusData_X13820
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   obtain ⟨π, hπ, hker, hD⟩ := exists_pi_sl3 hK hKn hTsylH hP'
   have hL0K : l0 L ≤ K := S.l0_le_of_hat h139 h37 h38 hhat hH hK hKn hP
@@ -192,7 +186,7 @@ theorem caseII_false {S : Setting4 G T L V}
         inf_le_left.trans ((Subgroup.le_normalizer).trans
           (normalizer_le_normalizer_pCoreOf 2 K))
       rw [sup_comm]
-      exact CFSG.Quasithin.C126.isSolvable_sup_of_le_normalizer' hTN ‹_› hTsolv
+      exact RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hTN ‹_› hTsolv
     have hKs : Group.IsSolvable ↥K :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKle)
         (Subgroup.inclusion_injective hKle)

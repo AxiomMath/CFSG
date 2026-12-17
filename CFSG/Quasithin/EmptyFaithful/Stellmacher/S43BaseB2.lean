@@ -27,7 +27,7 @@ theorem four_le_relIndex_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs :
   classical
   have hV : IsElemAbelian 2 (Vn δ) := isElemAbelian_Vn hA hb δ
   have hcomm : ∀ x ∈ Vn δ, ∀ y ∈ Vn δ, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hV hx hy
+    StandardType.a8nr_comm_of_mem hV hx hy
   have hZV : Zv l ≤ Vn δ :=
     le_iSup₂_of_le (f := fun (m : Geo H M) (_ : m ∈ nbrs δ) => Zv m) l hl le_rfl
   have hYZ : Yv δ ≤ Zv l := Yv_le_Zv hl
@@ -122,7 +122,7 @@ theorem Zv_le_Qv_crit_nbr (hA : F53Amalgam H M S) (hs : Sit43 α) {α' ν : Geo 
     Zv α ≤ Qv ν ∧ Qv ν ≤ stab α' ⊓ stab ν := by
   refine ⟨hs.Zv_le_Qv_of_dist_lt_false hs.vα hd, ?_⟩
   rw [inf_comm]
-  exact Qv_le_edge hA (nbrs_symm hν)
+  exact Qv_le_inf hA (S42B1.nbrs_symm hν)
 
 theorem claim2b (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) (hb : 3 ≤ bMin H M)
     {δ : Geo H M} (hδ : vtype δ = true) {g : G} (hg : g ∈ stab δ) (hgQ : g ∉ Qv δ) :

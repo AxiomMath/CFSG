@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -11,18 +15,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem a5ob_coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd (1 : ZMod 2) := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
-private theorem a5ob_sigma_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by decide
-
 private abbrev a5ob_swapW : A5WrTwo := ⟨1, Multiplicative.ofAdd (1 : ZMod 2)⟩
 
 private theorem a5ob_swapW_right :
@@ -31,8 +23,8 @@ private theorem a5ob_swapW_right :
 private theorem a5ob_swapW_sq : a5ob_swapW * a5ob_swapW = 1 := by
   apply RegularWreathProduct.ext
   · funext i
-    simp [a5ob_swapW, RegularWreathProduct.mul_def, a5ob_sigma_mul_self]
-  · simp [a5ob_swapW, RegularWreathProduct.mul_def, a5ob_sigma_mul_self]
+    simp [a5ob_swapW, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
+  · simp [a5ob_swapW, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
 
 private theorem a5ob_swapW_mul_baseEmb_mul_inv (x y : alternatingGroup (Fin 5)) :
     a5ob_swapW * A5WrTwo.baseEmb (x, y) * a5ob_swapW⁻¹ = A5WrTwo.baseEmb (y, x) :=
@@ -54,10 +46,6 @@ private theorem a5ob_baseEmb_mul_swapW_sq (x y : alternatingGroup (Fin 5)) :
     (A5WrTwo.baseEmb (x, y) * a5ob_swapW) ^ 2 = A5WrTwo.baseEmb (x * y, y * x) := by
   rw [pow_two, a5ob_baseEmb_mul_swapW_mul_baseEmb_mul_swapW]
 
-private theorem a5ob_conj_inv (k : alternatingGroup (Fin 5)) :
-    ∃ c : alternatingGroup (Fin 5), c * k * c⁻¹ = k⁻¹ := by
-  decide +kernel +revert
-
 theorem oddInv_wr_outer_eq {u : A5WrTwo} (hu : u ∉ _root_.commutator A5WrTwo)
     (hu2 : u ^ 2 = 1) :
     ∃ g : alternatingGroup (Fin 5),
@@ -66,7 +54,7 @@ theorem oddInv_wr_outer_eq {u : A5WrTwo} (hu : u ∉ _root_.commutator A5WrTwo)
     intro h1
     exact hu (by rw [A5WrTwo.commutator_eq_ker, MonoidHom.mem_ker]; exact h1)
   have hu_right : u.right = Multiplicative.ofAdd (1 : ZMod 2) := by
-    rcases a5ob_coord_cases u.right with h | h
+    rcases zmodTwo_cases u.right with h | h
     · exact absurd h hu_right_ne
     · exact h
   obtain ⟨⟨p, q⟩, hpq_eq⟩ : ∃ pq : alternatingGroup (Fin 5) × alternatingGroup (Fin 5),

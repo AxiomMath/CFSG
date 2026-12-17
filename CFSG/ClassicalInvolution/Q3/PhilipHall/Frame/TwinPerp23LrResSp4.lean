@@ -68,7 +68,7 @@ private theorem comm_poly {Y : M4} (hY : Y * xM = xM * Y) :
   apply LinearMap.ext
   intro w
   obtain ⟨a', b', c', d', rfl⟩ := span_all w
-  simp only [Matrix.toLin'_apply, Matrix.mulVec_add, Matrix.mulVec_smul, hv, h1, h2, h3]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_add, Matrix.mulVec_smul, hv, h1, h2, h3]
 
 private theorem core {Y : M4} (hY : Y * xM = xM * Y) (hs : Yᵀ * jM * Y = jM)
     (hr : ∃ r : ZMod 3, Y * Y = r • 1) : ∃ s : ZMod 3, Y = s • 1 := by
@@ -147,15 +147,12 @@ private theorem central_of_commute_x0 {g : StatedSp 2 (ZMod 3)}
   obtain ⟨s, hs⟩ := core h1 (matSp_symp g) ⟨r, by rw [← matSp_mul]; exact hr⟩
   exact mem_center_of_scalar hs
 
-private theorem card_sp43 : Nat.card (StatedSp 2 (ZMod 3)) = 51840 :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three
-
 private theorem card_eq_five {S : Subgroup (StatedSp 2 (ZMod 3))} (hS : IsPGroup 5 S)
     (h5 : 5 ∣ Nat.card S) : Nat.card S = 5 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨n, hn⟩ := hS.exists_card_eq
   have hd : Nat.card S ∣ 51840 := by
-    rw [← card_sp43]
+    rw [← LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three]
     exact Subgroup.card_subgroup_dvd_card S
   rcases n with _ | _ | n
   · rw [hn] at h5
@@ -227,7 +224,7 @@ theorem isSolvable_centralizer_of_sq_mem_center (g : StatedSp 2 (ZMod 3))
     Group.IsSolvable (Subgroup.centralizer ({g} : Set (StatedSp 2 (ZMod 3)))) := by
   have h5 := not_five_dvd_card_centralizer hg2 hgc
   have hd : Nat.card (Subgroup.centralizer ({g} : Set (StatedSp 2 (ZMod 3)))) ∣ 51840 := by
-    rw [← card_sp43]
+    rw [← LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three]
     exact Subgroup.card_subgroup_dvd_card _
   refine CFSG.SignalizerFunctor.Helpers.two_prime_order_solvable _ 2 3 Nat.prime_two
     Nat.prime_three fun r hr hdvd => ?_

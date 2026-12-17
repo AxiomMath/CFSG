@@ -11,9 +11,6 @@ namespace CFSG.StandardType.PhiTwoRootGen
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley Multiplicative
 
-private theorem mul_conj_mul_inv {G : Type*} [Group G] (a x : G) :
-    a * (a⁻¹ * x * a) * a⁻¹ = x := by group
-
 private theorem conj_inv_eq_mulAut {G : Type*} [Group G] (a x : G) :
     a⁻¹ * x * a = (MulAut.conj a⁻¹) x := by
   rw [MulAut.conj_apply, inv_inv]
@@ -122,7 +119,7 @@ private theorem selfCentralizing_torusModel
   have hbc : baseChangeGL (algebraMap K (AlgebraicClosure K)) (Ψ g : ModGL τ K)
       = baseChangeGL (algebraMap K (AlgebraicClosure K)) (T (ofAdd t) : ModGL τ K) := by
     rw [← hw, hdT t, ← ht']
-    exact (mul_conj_mul_inv g0 w).symm
+    exact (mul_conj_inv_cancel g0 w).symm
   have hTeq : Ψ g = T (ofAdd t) := by
     refine Subtype.ext (baseChangeGL_injective (algebraMap K (AlgebraicClosure K)) hbc)
   have h1 : Ψ g ∈ E.map Ψ := by

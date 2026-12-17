@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT2Sec
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT2Alg
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalFive
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -122,7 +123,7 @@ theorem inv_rel_stab (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)
     (hδ : vtype δ = false) {x t : G} (hx : x ∈ stab δ) (hx5 : x ^ 5 = 1) (ht : t ∈ stab δ)
     (htQ : t ∉ Qv δ) (ht2 : t * t ∈ Qv δ) : ∃ q ∈ Qv δ, t * x * t⁻¹ = x⁻¹ * q := by
   obtain ⟨h, hh1, hh2, hhx⟩ := exists_conj_stab_false_X F hδ hx hx5
-  have ha'P : h * t * h⁻¹ ∈ P1 L1 L2 S := by rw [← hh1]; exact mem_conjSub_of_mem' ht
+  have ha'P : h * t * h⁻¹ ∈ P1 L1 L2 S := by rw [← hh1]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ht
   have ha'Q : h * t * h⁻¹ ∉ Q1 L1 L2 S := by
     intro hm
     rw [← hh2, mem_conjSub] at hm
@@ -132,7 +133,7 @@ theorem inv_rel_stab (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)
   have ha'2 : (h * t * h⁻¹) * (h * t * h⁻¹) ∈ Q1 L1 L2 S := by
     rw [← hh2]
     have e : (h * t * h⁻¹) * (h * t * h⁻¹) = h * (t * t) * h⁻¹ := by group
-    rw [e]; exact mem_conjSub_of_mem' ht2
+    rw [e]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ht2
   obtain ⟨q, hq, hinv⟩ := inv_of_involution_P1 F ha'P ha'2 ha'Q hhx
   refine ⟨h⁻¹ * q * h, ?_, ?_⟩
   · rw [← hh2, mem_conjSub] at hq
@@ -151,7 +152,7 @@ theorem five_centralizes_mod (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 
     ∀ x ∈ stab δ, x ^ 5 = 1 → ∀ u ∈ U, x * u * x⁻¹ * u⁻¹ ∈ V := by
   intro x hx hx5 u hu
   let cg : CommGroup ↥U := { (inferInstance : Group ↥U) with
-    mul_comm := fun a b => Subtype.ext (isElemAbelian_comm hU a.2 b.2) }
+    mul_comm := fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hU a.2 b.2) }
   let ρ : ↥(stab δ) →* MulAut ↥U := U.normalizerMonoidHom.comp (Subgroup.inclusion hUn)
   have hρ : ∀ (g : ↥(stab δ)) (a : ↥U), (((ρ g a : ↥U)) : G) = (g : G) * a * (g : G)⁻¹ :=
     fun g a => Subgroup.normalizerMonoidHom_apply_apply_coe U (Subgroup.inclusion hUn g) a
@@ -187,7 +188,7 @@ theorem five_centralizes_mod (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 
     rw [e, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hqQ (Subgroup.mem_map_of_mem _ hy)
   have hUQ2 : IsPGroup 2 (U ⊔ Qv δ : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' (F7.isPGroup_of_isElemAbelian hU)
+    IsPGroup.to_sup_of_normal_left' (G92.isPGroup_two_of_elem hU)
       (pCoreOf_isPGroup 2 (stab δ)) (le_trans (pCoreOf_le 2 _) hUn)
   have hnil : ∀ Y : Subgroup (↥U ⧸ Vq), GInv ρ' Y → qcomm ρ' Qs Y = Y → Y = ⊥ := by
     intro Y hYg hY
@@ -219,11 +220,11 @@ theorem five_centralizes_mod (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P2 
       intro h
       constructor
       · intro hh
-        have hc := isElemAbelian_comm hU hu (hVU hh)
+        have hc := StandardType.a8nr_comm_of_mem hU hu (hVU hh)
         have e : u * h * u⁻¹ = h := by rw [hc]; group
         rw [e]; exact hh
       · intro hh
-        have hc := isElemAbelian_comm hU hu (hVU hh)
+        have hc := StandardType.a8nr_comm_of_mem hU hu (hVU hh)
         have hc2 : u * (u * h * u⁻¹) = u * h := by
           rw [hc]; group
         have e : u * h * u⁻¹ = h := mul_left_cancel hc2

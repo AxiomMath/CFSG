@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4E6A5Std
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Repo
 public import CFSG.Certificates.Kernel.Common.ListGroup
+import CFSG.Mathlib.Data.Bool.Basic
 
 public noncomputable section
 
@@ -477,9 +478,6 @@ theorem codes_spec (x : ℕ) (hx : x < 8) (y : ℕ) (hy : y < 8) :
     (!memL (a * 8 + b) codesR || allL (fun m => Nat.beq (ipN k m) 2) X) &&
     (!memL (a * 8 + b) codesW ||
       (anyL (fun m => !Nat.beq (ipN k m) 2) X₁ && anyL (fun m => !Nat.beq (ipN k m) 2) X₂))
-
-theorem nbeq_false {a b : ℕ} : Nat.beq a b = false ↔ ¬a = b := by
-  rw [← Bool.not_eq_true, Nat.beq_eq]
 
 theorem frG_sound {MX : ℕ} {X X₁ X₂ : List ℕ} {k a b : ℕ} (hM : ∀ k, bitB MX k = memL k X)
     (h : frG MX X X₁ X₂ k a b = true) :

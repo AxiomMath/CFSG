@@ -2,8 +2,9 @@ module
 
 import Certificates.Kernel.McL.Bridge
 public import CFSG.Sporadic.McL.Simple
-public import Certificates.Certificate9126
 public import Certificates.Data.CFSGNative.Bridge.SurjA
+public import CFSG.Sporadic.Presentation.Common
+public import CFSG.Sporadic.Presentation.McLExactDataInputs
 
 public section
 

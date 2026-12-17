@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7MJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +27,7 @@ theorem alphaOf_klein_outer_of_oddCore (L : Subgroup X) [L.Normal] {z y : X} (hz
     alphaOf (Subgroup.closure ({z, y} : Set X)) = ⊥ := by
   classical
   set B : Subgroup X := Subgroup.closure ({z, y} : Set X) with hB
-  have hBmem := fun {b : X} (hb : b ∈ B) => klein_mem_closure hz2 hy2 hzy hb
+  have hBmem := fun {b : X} (hb : b ∈ B) => mem_closure_pair_of_comm hz2 hy2 hzy hb
   have hzB : z ∈ B := Subgroup.subset_closure (Set.mem_insert _ _)
   have hyB : y ∈ B := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have hzyB : z * y ∈ B := B.mul_mem hzB hyB

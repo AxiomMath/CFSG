@@ -18,12 +18,8 @@ attribute [local instance] commGroupOfFact
 
 variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
 
-omit [Finite G] in
-theorem subgroupOf_pCoreOf (K : Subgroup G) :
-    (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := CFSG.openPCoreOf_subgroupOf 2 K
-
 noncomputable def kbarEquiv (K : Subgroup G) : KBar K ≃* ↥K ⧸ CFSG.pCore 2 ↥K :=
-  QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf K)
+  QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)
 
 variable [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]
 

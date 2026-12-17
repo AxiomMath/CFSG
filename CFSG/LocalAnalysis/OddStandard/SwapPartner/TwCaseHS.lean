@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwDefs
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.InputLShape
+import CFSG.Shared.LocalAnalysis.OddStandard.SwapPartner.InputLShape
 
 public section
 
@@ -12,20 +13,6 @@ open Subgroup CFSG.Blueprint
 open scoped commutatorElement
 
 variable {X : Type*} [Group X] {t : X} {Sg V K : Subgroup X} [K.Normal]
-
-private theorem tw_center_commutator_eq_bot (h : SwapShape t Sg V) :
-    Subgroup.center (⁅Sg, Sg⁆ : Subgroup X) = ⊥ := by
-  have : IsSimpleGroup (⁅Sg, Sg⁆ : Subgroup X) := h.isSimpleGroup_commutator_sg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (⁅Sg, Sg⁆ : Subgroup X)) with hbot | htop
-  · exact hbot
-  · exfalso
-    have : IsMulCommutative (⁅Sg, Sg⁆ : Subgroup X) :=
-      Subgroup.center_eq_top_iff.mp htop
-    have hprime : (Nat.card (⁅Sg, Sg⁆ : Subgroup X)).Prime :=
-      (Group.is_simple_iff_prime_card (α := (⁅Sg, Sg⁆ : Subgroup X))).mp inferInstance
-    rw [h.card_commutator_sg] at hprime
-    norm_num at hprime
 
 omit [K.Normal] in
 private theorem tw_mem_center_commutator_of_mem_center (hA : ⁅Sg, Sg⁆ ≤ K)
@@ -58,7 +45,7 @@ private theorem tw_psi_injective (h : SwapShape t Sg V) (hA : ⁅Sg, Sg⁆ ≤ K
       exact hc
     have hcenter : c ∈ Subgroup.center (⁅Sg, Sg⁆ : Subgroup X) :=
       tw_mem_center_commutator_of_mem_center hA c hz
-    rw [tw_center_commutator_eq_bot h] at hcenter
+    rw [SwapShape.center_abar_eq_bot h] at hcenter
     exact hcenter
   · exact bot_le
 

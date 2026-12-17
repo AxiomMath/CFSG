@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
 public import CFSG.Open.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 
@@ -71,8 +73,8 @@ theorem exists_gsp_mul_map_eq_smul [Finite K] (hr : 1 ≤ r) {σ : K ≃+* K} {h
   obtain ⟨μ, hμ⟩ : ∃ μ : K, μ = d₁ * d₁ * ((μA⁻¹ : Kˣ) : K) := ⟨_, rfl⟩
   have hBσ : B.map σ = μ • B := by
     have e1 : (Xᵀ * J * X).map σ = (X.map σ)ᵀ * J * X.map σ := by
-      rw [map_mul_ringEquiv, map_mul_ringEquiv, ← Matrix.transpose_map, hJ,
-        CFSG.RankThree.PartTwo.KFacts.formJ_map]
+      rw [map_mul_ringEquiv', map_mul_ringEquiv', ← Matrix.transpose_map, hJ,
+        LocalAnalysis.ComponentInitial.SymplecticHigher.formJ_map]
     have e2 : Xᵀ * Miᵀ * J * (Mi * X) = ((μA⁻¹ : Kˣ) : K) • (Xᵀ * J * X) := by
       calc Xᵀ * Miᵀ * J * (Mi * X) = Xᵀ * (Miᵀ * J * Mi) * X := by
             simp only [Matrix.mul_assoc]
@@ -217,7 +219,7 @@ theorem exists_gsp_mul_map_eq_smul [Finite K] (hr : 1 ≤ r) {σ : K ≃+* K} {h
   apply Units.ext
   change M * ((Hgl : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K).map σ) =
     Matrix.scalar (Fin r ⊕ Fin r) d₁ * (Hgl : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
-  rw [hHmat, map_mul_ringEquiv, hPσ, ← Matrix.mul_assoc, hXσ, Matrix.scalar_apply,
+  rw [hHmat, map_mul_ringEquiv', hPσ, ← Matrix.mul_assoc, hXσ, Matrix.scalar_apply,
     ← smul_eq_diagonal_mul, Matrix.smul_mul]
 
 theorem conjAut_mul_fieldAut_of_pow_eq_one [Finite K] (hr : 1 ≤ r) {ℓ : ℕ} (hℓ : ℓ.Prime)

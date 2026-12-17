@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA0
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,28 +18,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near
 namespace Thm53A
 
 variable {G : Type u} [Group G]
-
-theorem mem_sup_iff_mul {H K : Subgroup G} (hK : K ≤ Subgroup.normalizer (H : Set G)) {g : G} :
-    g ∈ H ⊔ K ↔ ∃ h ∈ H, ∃ k ∈ K, g = h * k := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left H K hK
-  constructor
-  · intro hg
-    have hg' : g ∈ ((H ⊔ K : Subgroup G) : Set G) := hg
-    rw [hset] at hg'
-    obtain ⟨h, hh, k, hk, rfl⟩ := hg'
-    exact ⟨h, hh, k, hk, rfl⟩
-  · rintro ⟨h, hh, k, hk, rfl⟩
-    exact Subgroup.mul_mem_sup hh hk
-
-theorem le_normalizer_sup {Q H K : Subgroup G} (hH : Q ≤ Subgroup.normalizer (H : Set G))
-    (hK : Q ≤ Subgroup.normalizer (K : Set G)) :
-    Q ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) :=
-  (le_inf hH hK).trans (Subgroup.inf_normalizer_le_normalizer_sup H K)
-
-theorem le_normalizer_inf {Q H K : Subgroup G} (hH : Q ≤ Subgroup.normalizer (H : Set G))
-    (hK : Q ≤ Subgroup.normalizer (K : Set G)) :
-    Q ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  (le_inf hH hK).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 theorem le_normalizer_sectionCentralizer {B X Y : Subgroup G}
     (hX : B ≤ Subgroup.normalizer (X : Set G)) (hY : B ≤ Subgroup.normalizer (Y : Set G)) :
@@ -87,13 +67,13 @@ theorem pair_of_chief (hθ : NearFunctor p A θ) {X X₁ X₂ : Subgroup G}
   have hG₁E : X₁ ⊔ D ≤ E := le_sup_left
   have hAD : A ≤ Subgroup.normalizer (D : Set G) := admits_dsub hθ
   have hEG₁ : E ≤ Subgroup.normalizer ((X₁ ⊔ D : Subgroup G) : Set G) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_sup (hAE.trans hE₁) hAD)
+    sup_le Subgroup.le_normalizer (le_normalizer_sup' (hAE.trans hE₁) hAD)
   have hCE : C ≤ X₁ ⊔ D := inf_le_left
   have hCsc : ∀ c ∈ C, c ∈ Subgroup.normalizer (X₂ : Set G) ∧
       c ∈ Subgroup.normalizer (X₁ : Set G) ∧ ∀ y ∈ X₁, ⁅c, y⁆ ∈ X₂ := fun c hc' =>
     mem_sectionCentralizer_iff.mp (Subgroup.mem_inf.mp hc').2
   have hEC : E ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf hEG₁ (le_normalizer_sectionCentralizer hE₂ hE₁)
+    le_normalizer_inf_of_le hEG₁ (le_normalizer_sectionCentralizer hE₂ hE₁)
   have hX₂C : X₂ ≤ C := fun x hx => by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left (hX₂X₁ hx),
       mem_sectionCentralizer_iff.mpr ⟨Subgroup.le_normalizer hx,
@@ -109,7 +89,7 @@ theorem pair_of_chief (hθ : NearFunctor p A θ) {X X₁ X₂ : Subgroup G}
     refine le_antisymm ?_ (le_inf hX₂X₁ hX₂C)
     have hK : IsNormalIn (X₁ ⊓ sectionCentralizer X₂ X₁) E :=
       ⟨inf_le_left.trans hX₁E,
-        le_normalizer_inf hE₁ (le_normalizer_sectionCentralizer hE₂ hE₁)⟩
+        le_normalizer_inf_of_le hE₁ (le_normalizer_sectionCentralizer hE₂ hE₁)⟩
     have hX₂K : X₂ ≤ X₁ ⊓ sectionCentralizer X₂ X₁ :=
       le_inf hX₂X₁ (fun x hx => (Subgroup.mem_inf.mp (hX₂C hx)).2)
     rcases hmax _ hK hX₂K inf_le_left with h | h
@@ -134,7 +114,7 @@ theorem pair_of_chief (hθ : NearFunctor p A θ) {X X₁ X₂ : Subgroup G}
     le_antisymm (sup_le (sup_le le_sup_left hCE) le_sup_right)
       (sup_le_sup_right le_sup_left D)
   have hnC : IsNormalIn C E := ⟨hCE.trans hG₁E, hEC⟩
-  have hnXC : IsNormalIn (X₁ ⊔ C) E := ⟨hXC_E, le_normalizer_sup hE₁ hEC⟩
+  have hnXC : IsNormalIn (X₁ ⊔ C) E := ⟨hXC_E, le_normalizer_sup' hE₁ hEC⟩
   have hlt' : C < X₁ ⊔ C := by
     refine lt_of_le_of_ne le_sup_right fun h => ?_
     have hX₁C' : X₁ ≤ C := h ▸ le_sup_left
@@ -144,12 +124,12 @@ theorem pair_of_chief (hθ : NearFunctor p A θ) {X X₁ X₂ : Subgroup G}
       K = C ∨ K = X₁ ⊔ C := by
     intro K hK hCK hKX
     have hKX₁ : IsNormalIn (K ⊓ X₁) E :=
-      ⟨inf_le_left.trans hK.1, le_normalizer_inf hK.2 hE₁⟩
+      ⟨inf_le_left.trans hK.1, le_normalizer_inf_of_le hK.2 hE₁⟩
     have hX₂KX : X₂ ≤ K ⊓ X₁ := le_inf (hX₂C.trans hCK) hX₂X₁
     rcases hmax _ hKX₁ hX₂KX inf_le_right with h | h
     · left
       refine le_antisymm (fun k hk => ?_) hCK
-      obtain ⟨x, hx, c, hc', rfl⟩ := (mem_sup_iff_mul hCN₁).mp (hKX hk)
+      obtain ⟨x, hx, c, hc', rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hCN₁).mp (hKX hk)
       have hxK : x ∈ K := by
         have := mul_mem hk (inv_mem (hCK hc'))
         simpa using this
@@ -177,7 +157,7 @@ theorem pair_of_chief (hθ : NearFunctor p A θ) {X X₁ X₂ : Subgroup G}
       exact Subgroup.mem_inf.mpr ⟨h2, h1⟩
     · have hcE : c ∈ E := hG₁E (hCE hc')
       refine Subgroup.mem_inf.mpr ⟨hCE hc', mem_sectionCentralizer_iff.mpr
-        ⟨hEC hcE, le_normalizer_sup hE₁ hEC hcE, fun y hy => ?_⟩⟩
+        ⟨hEC hcE, le_normalizer_sup' hE₁ hEC hcE, fun y hy => ?_⟩⟩
       have hyE : y ∈ E := hXC_E hy
       have h1 : y * c⁻¹ * y⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp (hEC hyE) c⁻¹).mp (inv_mem hc')
       have e : ⁅c, y⁆ = c * (y * c⁻¹ * y⁻¹) := by
@@ -192,7 +172,7 @@ theorem pair_of_chief (hθ : NearFunctor p A θ) {X X₁ X₂ : Subgroup G}
   have hCm : C ∈ mhat p A θ := mem_mhat_of_le_mtil hθ.prime hX hCX (hadm C hEC)
   have hXCm : X₁ ⊔ C ∈ mhat p A θ :=
     mem_mhat_of_le_mtil hθ.prime hX (sup_le hX₁ hCX)
-      (hadm _ (le_normalizer_sup hE₁ hEC))
+      (hadm _ (le_normalizer_sup' hE₁ hEC))
   refine ⟨hXCm, hCm, ?_, ?_⟩
   · show IsChiefFactorOf ((X₁ ⊔ C) ⊔ D ⊔ A) (X₁ ⊔ C) C
     rw [hE']
@@ -281,7 +261,7 @@ theorem le_of_chief_of_isSolvable {E X₁ X₂ R : Subgroup G} (hc : IsChiefFact
   obtain ⟨hn₂, hn₁, hlt, hmax⟩ := hc
   have hX₁E : X₁ ≤ E := hn₁.1
   have hRM : IsNormalIn (R ⊔ X₂) E :=
-    ⟨sup_le (hR.trans hX₁E) hn₂.1, le_normalizer_sup hRE hn₂.2⟩
+    ⟨sup_le (hR.trans hX₁E) hn₂.1, le_normalizer_sup' hRE hn₂.2⟩
   rcases hmax (R ⊔ X₂) hRM le_sup_right (sup_le hR hlt.le) with h | h
   · exact le_sup_left.trans h.le
   · exfalso
@@ -294,7 +274,7 @@ theorem le_of_chief_of_isSolvable {E X₁ X₂ R : Subgroup G} (hc : IsChiefFact
       intro q
       obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective (X₂.subgroupOf X₁) q
       have hx' : x ∈ R ⊔ X₂ := h ▸ hx
-      obtain ⟨r, hr, m, hm, hrm⟩ := (mem_sup_iff_mul (hlt.le.trans (hX₁E.trans hRE))).mp hx'
+      obtain ⟨r, hr, m, hm, hrm⟩ := (mem_sup_iff_mul_of_le_normalizer' (hlt.le.trans (hX₁E.trans hRE))).mp hx'
       refine ⟨⟨r, hr⟩, ?_⟩
       show QuotientGroup.mk' (X₂.subgroupOf X₁) ⟨r, hR hr⟩ =
         QuotientGroup.mk' (X₂.subgroupOf X₁) ⟨x, hx⟩
@@ -312,7 +292,7 @@ theorem exists_pair_perfRes (hθ : NearFunctor p A θ) {L : Subgroup G} (hL : L 
   set D := dsub A θ with hD
   set X₁ := perfRes L with hX₁
   set E := X₁ ⊔ D ⊔ A with hE
-  have hX₁L : X₁ ≤ L := perfRes_le L
+  have hX₁L : X₁ ≤ L := Sec6S33.perfRes_le L
   have hLN : D ⊔ A ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (admits_dsub_of_le hL.2) hL.1.1
   have hDAX₁ : Admits (D ⊔ A) X₁ := admits_perfRes hLN
@@ -338,7 +318,7 @@ theorem exists_pair_perfRes (hθ : NearFunctor p A θ) {L : Subgroup G} (hL : L 
       exact (eq_of_le_of_not_lt hMK (hMmax K ⟨hK, hlt⟩)).symm
     · right
       exact eq_of_le_of_not_lt hKX₁ hlt
-  have hperf : Group.IsPerfect ↥X₁ := isPerfect_perfRes L
+  have hperf : Group.IsPerfect ↥X₁ := Sec6S33.isPerfect_perfRes L
   have hns' : ¬ IsSolvableSection X₁ M := by
     rintro ⟨n, hn⟩
     have hn' : Subgroup.derivedSeries ↥X₁ n ≤ M.subgroupOf X₁ := hn
@@ -359,7 +339,7 @@ theorem exists_pair_perfRes (hθ : NearFunctor p A θ) {L : Subgroup G} (hL : L 
       (f := Subgroup.inclusion (inf_le_left : sol L ⊓ X₁ ≤ sol L))
       (Subgroup.inclusion_injective _)
   have hRM : sol L ⊓ X₁ ≤ M :=
-    le_of_chief_of_isSolvable hc inf_le_right (le_normalizer_inf hEsol hE₁) hRs hns'
+    le_of_chief_of_isSolvable hc inf_le_right (le_normalizer_inf_of_le hEsol hE₁) hRs hns'
   refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right hdD, mem_sectionCentralizer_iff.mpr
     ⟨hMn.2 hdE, hE₁ hdE, fun y hy => ?_⟩⟩
   have h1 : ⁅d, y⁆ ∈ sol L := by

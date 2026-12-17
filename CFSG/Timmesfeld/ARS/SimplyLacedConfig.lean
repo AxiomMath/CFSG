@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Timmesfeld.ARS.LinearChain
 public import CFSG.Timmesfeld.RankTwo.LeviData
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -18,63 +19,6 @@ open CFSG.Timmesfeld.RankOne CFSG.LieType CFSG.LieType.Universal CFSG.LieType.St
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint
 
 namespace SimplyLaced
-
-theorem exists_tree {T : Type*} {r : ℕ} (N : Fin r → T → Prop) (E : Fin r → T → T → Prop)
-    (par : Fin r → Fin r) (dep : Fin r → ℕ) (k₀ : Fin r)
-    (hlt : ∀ k, k ≠ k₀ → dep (par k) < dep k)
-    (hf : ∀ k, k ≠ k₀ → ∀ t, N (par k) t → ∃ t', N k t' ∧ E k t t')
-    {t₀ : T} (h₀ : N k₀ t₀) :
-    ∃ ρ : Fin r → T, ρ k₀ = t₀ ∧ (∀ k, N k (ρ k)) ∧ ∀ k, k ≠ k₀ → E k (ρ (par k)) (ρ k) := by
-  classical
-  choose g hg using hf
-  have key : ∀ d : ℕ, ∃ ρ : Fin r → T, ρ k₀ = t₀ ∧ ∀ k, (k = k₀ ∨ dep k < d) →
-      N k (ρ k) ∧ (k ≠ k₀ → E k (ρ (par k)) (ρ k)) := by
-    intro d
-    induction d with
-    | zero =>
-      refine ⟨fun _ => t₀, rfl, fun k hk => ?_⟩
-      rcases hk with rfl | hk
-      · exact ⟨h₀, fun h => absurd rfl h⟩
-      · exact absurd hk (Nat.not_lt_zero _)
-    | succ d ih =>
-      obtain ⟨ρ, hρ0, hρ⟩ := ih
-      have hpar : ∀ k, k ≠ k₀ → dep k = d → N (par k) (ρ (par k)) := by
-        intro k hk hd
-        by_cases hp : par k = k₀
-        · exact (hρ _ (Or.inl hp)).1
-        · exact (hρ _ (Or.inr (hd ▸ hlt k hk))).1
-      let ρ' : Fin r → T := fun k =>
-        if h : k ≠ k₀ ∧ dep k = d then g k h.1 (ρ (par k)) (hpar k h.1 h.2) else ρ k
-      have hold : ∀ k, ¬ (k ≠ k₀ ∧ dep k = d) → ρ' k = ρ k := fun k h =>
-        dite_eq_right_of_eq_false (eq_false h)
-      have hnew : ∀ k (h : k ≠ k₀ ∧ dep k = d),
-          ρ' k = g k h.1 (ρ (par k)) (hpar k h.1 h.2) := fun k h => dite_eq_left_of_eq_true (eq_true h)
-      have hpold : ∀ k, k ≠ k₀ → dep k ≤ d → ρ' (par k) = ρ (par k) := by
-        intro k hk0 hkd
-        apply hold
-        rintro ⟨-, hpd⟩
-        have := hlt k hk0
-        omega
-      refine ⟨ρ', by rw [hold k₀ (fun h => h.1 rfl)]; exact hρ0, fun k hk => ?_⟩
-      by_cases hk' : k ≠ k₀ ∧ dep k = d
-      · rw [hnew k hk', hpold k hk'.1 hk'.2.le]
-        exact ⟨(hg k hk'.1 _ _).1, fun _ => (hg k hk'.1 _ _).2⟩
-      · rw [hold k hk']
-        have hk'' : k = k₀ ∨ dep k < d := by
-          by_cases hk0 : k = k₀
-          · exact Or.inl hk0
-          · right
-            have hne : dep k ≠ d := fun e => hk' ⟨hk0, e⟩
-            rcases hk with h | h
-            · exact absurd h hk0
-            · omega
-        refine ⟨(hρ k hk'').1, fun hk0 => ?_⟩
-        rw [hpold k hk0 (hk''.resolve_left hk0).le]
-        exact (hρ k hk'').2 hk0
-  obtain ⟨ρ, hρ0, hρ⟩ := key (Finset.univ.sup dep + 1)
-  have hall : ∀ k, k = k₀ ∨ dep k < Finset.univ.sup dep + 1 := fun k =>
-    Or.inr (Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ k)))
-  exact ⟨ρ, hρ0, fun k => (hρ k (hall k)).1, fun k hk => (hρ k (hall k)).2 hk⟩
 
 end SimplyLaced
 
@@ -135,7 +79,7 @@ theorem IsConfig.exists_frame [Finite G] (hR : IsRootClass R) (hiso : NoIsolated
         (hcard _ (hX.memA _)) hinj hup hlow
       exact ⟨ρ, ⟨h1, h2, h3⟩, fun h => absurd hkp (hT.asymm _ _ h), fun _ => ⟨ψ, hψ⟩⟩
   obtain ⟨ρ, -, hρN, hρE⟩ :=
-    SimplyLaced.exists_tree Nd Ed par dep k₀ hT.lt hf (t₀ := _) ⟨hinj₀, hup₀, hlow₀⟩
+    exists_tree Nd Ed par dep k₀ hT.lt hf (t₀ := _) ⟨hinj₀, hup₀, hlow₀⟩
   refine ⟨n, hn, hcard, ρ, hρN, fun i j hij => ?_⟩
   rcases hT.par_of_adj i j hij with ⟨hj, hpj⟩ | ⟨hi, hpi⟩
   · subst hpj

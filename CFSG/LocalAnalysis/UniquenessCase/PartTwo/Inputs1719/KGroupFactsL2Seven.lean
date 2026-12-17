@@ -4,6 +4,7 @@ module
 import CFSG.GH74.Orders.LieType
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

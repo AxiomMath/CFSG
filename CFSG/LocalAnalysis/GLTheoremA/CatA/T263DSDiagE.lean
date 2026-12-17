@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSDiagD
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSSeed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263GVac
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,10 +44,10 @@ theorem t263DiagStep_holds : T263DiagStep := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   set X : Subgroup Ω := S ⊓ Subgroup.centralizer ({x} : Set Ω) with hX
-  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => isElemAbelian_commute hBel ha hb
+  have hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => RankThreeUC.S15.tiPair_comm hBel ha hb
   have hBX : B ≤ Subgroup.normalizer (X : Set Ω) := by
     intro b hb
-    refine mem_normalizer_inf (t263_normalizer_of_normal hSn) (Subgroup.le_normalizer ?_)
+    refine i183_mem_normalizer_inf (t263_normalizer_of_normal hSn) (Subgroup.le_normalizer ?_)
     exact Subgroup.mem_centralizer_singleton_iff.2 (hBc x hxB b hb).symm
   set H : Subgroup Ω := X ⊔ B with hH
   have hXH : X ≤ H := le_sup_left
@@ -67,9 +69,9 @@ theorem t263DiagStep_holds : T263DiagStep := by
   have hMB : M ⊔ B' = ⊤ := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_sup, hMmap, hBmap, Subgroup.map_top, Subgroup.range_subtype]
-  have hB'el : IsElemAbelian p B' := CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hBel H
+  have hB'el : IsElemAbelian p B' := IsElemAbelian.subgroupOf hBel H
   have hB'M : B' ≤ Subgroup.normalizer (M : Set ↥H) := by
-    rw [hM, normalizer_subgroupOf_eq hXH]
+    rw [hM, normalizer_subgroupOf hXH]
     intro b hb
     exact Subgroup.mem_subgroupOf.2 (hBX (Subgroup.mem_subgroupOf.1 hb))
   have hWH : W ≤ H := hWJ.trans (hJX.trans hXH)
@@ -92,7 +94,7 @@ theorem t263DiagStep_holds : T263DiagStep := by
       rw [← hJHmap]
       exact Subgroup.le_normalizer_map H.subtype ⟨b, hbJ, rfl⟩
     have hbW : (b : Ω) ∈ Subgroup.normalizer (W : Set Ω) := hWB ⟨hbB', hbJ'⟩
-    rw [hWHdef, normalizer_subgroupOf_eq hWH]
+    rw [hWHdef, normalizer_subgroupOf hWH]
     exact Subgroup.mem_subgroupOf.2 hbW
   have hWHnc : ¬ WH ≤ GLAPPrimeCoreOf p JH := by
     intro h

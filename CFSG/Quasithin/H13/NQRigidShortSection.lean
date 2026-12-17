@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.NQRigidShortModule
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorSection
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,15 +15,6 @@ open Subgroup CFSG.Quasithin
 open CFSG.QuasithinUnique.Setup.Family (IsComp IsBestOffender)
 open CFSG.QuasithinUnique.Setup.SL2Modules (repOfSubgroup)
 open scoped MatrixGroups LinearAlgebra.Projectivization
-
-theorem center_eq_bot_of_isSimpleGroup {A : Type*} [Group A] [IsSimpleGroup A]
-    (h : ∃ a b : A, a * b ≠ b * a) : center A = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center A) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ center A := h1 ▸ mem_top a
-    exact hab (mem_center_iff.mp ha b).symm
 
 variable {V : Type} [CommGroup V] [Finite V]
 
@@ -70,13 +65,13 @@ theorem offender_le_of_sl2_component
     (MonoidHom.ofInjective hfL).trans (fL.range.equivMapOfInjective _ Ψ.injective)
   let θ₁ : ↥L₁ ≃* SL(2, F) := e₁.symm.trans α₀
   have : IsSimpleGroup ↥L₁ := θ₁.isSimpleGroup
-  have hcen : center ↥L₁ = ⊥ := center_eq_bot_of_isSimpleGroup (by
+  have hcen : center ↥L₁ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (by
     obtain ⟨a, b, hab⟩ := hnc
     exact ⟨θ₁.symm a, θ₁.symm b, fun h => hab (by simpa using congrArg θ₁ h)⟩)
   let α₁ : (↥L₁ ⧸ center ↥L₁) ≃* SL(2, F) :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans (QuotientGroup.quotientBot.trans θ₁)
   have hperf : Group.IsPerfect ↥L₁ :=
-    CFSG.QuasithinUnique.Setup.Lift.isPerfect_of_equiv
+    isPerfect_of_equiv
       (fL.range.equivMapOfInjective _ Ψ.injective) Sd.lbar_quasisimple.1
   have hB1 : B₁ ≠ ⊥ := by
     intro h0

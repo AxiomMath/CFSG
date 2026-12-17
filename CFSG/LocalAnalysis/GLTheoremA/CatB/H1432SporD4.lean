@@ -5,13 +5,18 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432Cent
 import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMNum
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1432ClsRed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Certificates.Kernel.M3BIrr
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartOne.N143.O7
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.H1420.SporD4
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB CFSG.Blueprint
-open CFSG.LocalAnalysis.GLTheoremA.BMType (catalogIs_of_mulEquiv)
 
 structure TypeHypC (P : TauCeti.CFSGIndex → Prop) (n : ℕ) : Prop where
   card : ∀ (T : Type) [Group T] [Finite T], catalogIs T P → Nat.card T = n
@@ -34,12 +39,12 @@ theorem comp_data_of_typeC {P : TauCeti.CFSGIndex → Prop} {n : ℕ} (hP : Type
     (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
   let eS : (↥J ⧸ Subgroup.center ↥J) ≃* PSimple 3 J :=
     QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)
-  have hcat : catalogIs (↥J ⧸ Subgroup.center ↥J) P := catalogIs_of_mulEquiv eS hT
+  have hcat : catalogIs (↥J ⧸ Subgroup.center ↥J) P := MovingAround.Lemma1315b.catalogIs_of_equiv eS hT
   have hidx : (Subgroup.center ↥J).index = n := by
     rw [Subgroup.index]
     exact hP.card _ hcat
   have hZ : IsPGroup 3 ↥(Subgroup.center ↥J) :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
       Nat.prime_three hcore
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.1 hZ)
@@ -204,7 +209,7 @@ theorem exists_z_no_large_comp
       rwa [this] at hd
     have hpos : Nat.card NativeSporadic.B ≠ 0 := Nat.card_pos.ne'
     have := (Nat.prime_three.pow_dvd_iff_le_factorization hpos).1 h14
-    rw [factorization_card_B_three] at this
+    rw [Foote.E27.factorization_card_nativeB] at this
     omega
   have hm : ∀ k, 0 < k → k ≤ 6 → k ∣ 60 := by
     intro k hk0 hk6
@@ -212,11 +217,11 @@ theorem exists_z_no_large_comp
   intro K hK h9 hZ h6
   have hQc : Nat.card Q = 3 ^ 9 := by rw [hQ, card_heisSub hH hy3 hn]
   have hv : (3 ^ 9 : ℕ).factorization 3 = 9 := by
-    rw [Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three]
+    rw [Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_three]
     rfl
   refine CFSG.LocalAnalysis.GLTheoremA.H1420.SporD4.false_of_large_component z X Q L 6 60 hm hQL hLN
     hLX hdich hidx hG (orderOf_z hH) (z_mem hH hn) le_rfl hK h9 hZ ?_
-  rw [factorization_card_B_three, hQc, hv]
+  rw [Foote.E27.factorization_card_nativeB, hQc, hv]
   omega
 
 end CFSG.HardMathSupport.Solomon.Coordinator.B3B
@@ -238,14 +243,14 @@ theorem no_large_comp_of_certificates
         (Subgroup.centralizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat)) →
       9 ∣ (Subgroup.center J).index → Subgroup.center J = ⊥ →
       9 ≤ (Nat.card J).factorization 3 → False := by
-  have hirr := Certificates.certificate136207
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have hirr := CertificateChecks.KernelM3BIrr.irrCheck_true
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hcardG : Nat.card Gmat = CFSG.Open.monsterOrder := CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder
   have hLQ : tbL ≤ Subgroup.normalizer (QQ : Set Gmat) := fun b hb =>
-    mem_normalizer_of_conj (tbL_conj b hb)
+    StandardType.mem_normalizer_of_forall_conj_mem (tbL_conj b hb)
   have hLX : tbL ≤ Subgroup.normalizer
       (Subgroup.centralizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat) : Set Gmat) :=
-    fun b hb => CFSG.HardMathSupport.MathTwE6.mem_normalizer_centralizer
+    fun b hb => mem_normalizer_centralizer_of_mem
       (tbL_le_normalizer_zpowers hb)
   have hrel : (Subgroup.zpowers tbw).relIndex QQ = 3 ^ 12 := by
     have h := Subgroup.relIndex_mul_card (H := Subgroup.zpowers tbw) (K := QQ)
@@ -262,7 +267,7 @@ theorem no_large_comp_of_certificates
     exact not_three_pow_21_dvd (hcardG ▸
       (Nat.prime_three.pow_dvd_iff_le_factorization Nat.card_pos.ne').2 (by omega))
   have hvQ : (Nat.card QQ).factorization 3 = 13 := by
-    rw [card_QQ, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [card_QQ, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_three]
     rfl
   have hXw : Subgroup.centralizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat) ≤
@@ -397,7 +402,7 @@ theorem false_of_d4_gmat
     {J : Subgroup CFSG.Monster.Generated.Gmat}
     (hJ : GLAPComponent 3 (Subgroup.centralizer ({s} : Set CFSG.Monster.Generated.Gmat)) J)
     (hT : catalogIs (PSimple 3 J) (S8.isD4of 3)) : False := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   by_cases hinv : InvertedByTwoA s
   · have hE := CFSG.Milestones.cl_lit_monster_existence_griess_conway
     have : Finite MGriess := hE.1.1
@@ -453,7 +458,7 @@ theorem typeRow_d4_M
   obtain ⟨-, hs, hfin⟩ := CFSG.Monster.Generated.generated_rational_group_finite_simple
   obtain ⟨b⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   have hnc : ∃ a c : CFSG.Monster.Generated.Gmat, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by
       rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, CFSG.Open.monsterOrder]
       norm_num)
   exact @typeRow_of_model _ .M CFSG.Monster.Generated.Gmat _ hfin hs
@@ -472,11 +477,11 @@ theorem cardRow_fi23_d4
     Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have : IsSimpleGroup (NativeSporadic.Carrier .Fi23) := CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
   refine cardRow_of_centShapeRk (s := .Fi23) hOut (hbr .Fi23).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2711c.fi23CentShapeRk_native ?_
   intro T _ hT hcT
   obtain ⟨e⟩ := hT
-  rw [Nat.card_congr e.toEquiv, CFSG.HardMathSupport.Dickson.I271.tabFi23_card_om] at hcT
+  rw [Nat.card_congr e.toEquiv, AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om] at hcT
   norm_num at hcT
 
 theorem names_of_dvd_d4
@@ -489,7 +494,7 @@ theorem i1432SporD4S_holds
     : ClsRed.I1432SporD4S := by
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   intro S _ _ s e β hβ3 hβ1 J hJ hT
   obtain ⟨e'⟩ := e

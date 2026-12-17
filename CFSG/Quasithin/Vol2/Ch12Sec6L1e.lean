@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.RealizesFaithful
 public import CFSG.Quasithin.Vol2.Ch12Sec6L1d
 public import CFSG.Quasithin.Background.B5Part3
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -87,19 +89,11 @@ theorem inf_centralizer_le (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := S126L19b.T_le_normalizer_V h1222 hH
   have hN : L ⊔ T ≤ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf (sup_le Subgroup.le_normalizer hyp.normalizes)
-      (B2F.le_normalizer_centralizer (sup_le hLV hTV))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (sup_le Subgroup.le_normalizer hyp.normalizes)
+      (B6.le_normalizer_centralizer (sup_le hLV hTV))
   have hle := LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left) hN
     (S126T2.isPGroup_CL h1222 hH)
   exact hle.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn (S126L1d.isTwoReducedIn_R2 L T))
-
-omit [Finite G] in
-theorem actsAs_one_of_mem (F : Frame126 T L V) {x : G}
-    (hx : x ∈ Subgroup.centralizer (V : Set G)) : ActsAs F x 1 := by
-  intro v w hw
-  have : w = v := Subtype.ext (by
-    rw [hw, (Subgroup.mem_centralizer_iff.1 hx v v.2).symm, mul_inv_cancel_right])
-  rw [this, dAct_one]
 
 theorem mem_centralizer_of_comm (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     {j : G} (hjT : j ∈ T)
@@ -113,7 +107,7 @@ theorem mem_centralizer_of_comm (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : 
   obtain ⟨σ, -, hσ⟩ := actsAs_of_mem_T F hjT
   have hcomm : ∀ τ : ↥(alternatingGroup (Fin 8)), (τ : Equiv.Perm (Fin 8)) * σ = σ * τ := by
     intro τ
-    obtain ⟨g, hgL, hgτ⟩ := Setup.mem_autOn_iff.1 (F.π τ).2
+    obtain ⟨g, hgL, hgτ⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (F.π τ).2
     have hτ : ActsAs F (g : G) τ := actsAs_of_pi F g.2 τ hgτ
     have hc := hτ.commutator hσ g.2 hjV
     have hmem : (g : G) * j * (g : G)⁻¹ * j⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
@@ -165,12 +159,6 @@ theorem eq_commutator_of_not_le (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : 
 section Realize
 
 variable {V' : Type*} [CommGroup V']
-
-omit [Finite G] in
-theorem injective_of_faithful {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut V')}
-    {U Z : Subgroup V'} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) :
-    Function.Injective π :=
-  CFSG.Quasithin.FFModel.RealizesVia.injective_of_faithful_on hD h
 
 omit [Finite G] in
 theorem card_eq_of_realizesVia_bot {D : FFModel} {H : Subgroup (MulAut V')} {U : Subgroup V'}
@@ -283,7 +271,7 @@ theorem commutator_le_of_bot (h51 : AsB51) (h1222 : Stmt12_2_2) (F : Frame126 T 
   have hTN : T ≤ Subgroup.normalizer (L : Set G) := hyp.normalizes
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := le_sup_left.trans hred.2.1
   have hTsyl : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right
   have hncV : ¬ L ≤ Subgroup.centralizer (V : Set G) := by
     intro h
     apply hyp.irrPlus.2.1
@@ -310,14 +298,14 @@ theorem commutator_le_of_bot (h51 : AsB51) (h1222 : Stmt12_2_2) (F : Frame126 T 
     ((S126T2.isPGroup_CL h1222 hH).to_le (inf_le_inf_left L (Subgroup.centralizer_le hVW)))
   obtain ⟨A, -, hA, hLA⟩ := S126L1d.exists_offender hred hTsyl le_sup_left hTN hq hnc hJ
   have h2 : ∀ y ∈ L ⊔ T, ∃ e : ℕ, y ^ 2 ^ e ∈ L ⊔ Subgroup.centralizer (W : Set G) :=
-    fun y hy => (S126L1d.exists_two_pow_mem hTsyl.2.1 hTN hy).imp fun _ he =>
+    fun y hy => (exists_two_pow_mem_of_mem_sup hTsyl.2.1 hTN hy).imp fun _ he =>
       (le_sup_left : L ≤ L ⊔ Subgroup.centralizer (W : Set G)) he
   have hb51 := (b51Hyp_ffJ_autOn hred.2.1 le_sup_left (sup_le Subgroup.le_normalizer hTN) h2
     hO2Y hq hSQ hA hLA).1
   obtain ⟨⟨-, hcases⟩, -⟩ := h51 ↥W hW2 _ _ hb51
   set K := autOn L W with hKdef
   set U := commV K with hUdef
-  have hUmap : U.map W.subtype = ⁅W, L⁆ := map_commV_autOn hLW
+  have hUmap : U.map W.subtype = ⁅W, L⁆ := NQRigid.commV_autOn_map hLW
   have hVU : V.subgroupOf W ≤ U := by
     intro v hv
     have h1 : (v : G) ∈ U.map W.subtype := by
@@ -333,7 +321,7 @@ theorem commutator_le_of_bot (h51 : AsB51) (h1222 : Stmt12_2_2) (F : Frame126 T 
     rw [Subgroup.mem_subgroupOf] at hg
     rw [Subgroup.mem_subgroupOf]
     show (((a : MulAut ↥W) v : ↥W) : G) ∈ V
-    rw [← hga, A5Mod.conjAct_apply_coe]
+    rw [← hga, M22F.conjAct_apply_m22f]
     exact (Subgroup.mem_normalizer_iff.1 (hLV hg) v).1 hv
   have hirrV : ∀ D : Subgroup ↥W, D ≤ V.subgroupOf W → XMod.IsInv ↥K D →
       D = ⊥ ∨ D = V.subgroupOf W := by
@@ -346,7 +334,7 @@ theorem commutator_le_of_bot (h51 : AsB51) (h1222 : Stmt12_2_2) (F : Frame126 T 
       rintro l hl _ ⟨d, hd, rfl⟩
       have ha : conjAct W ⟨l, hLW hl⟩ ∈ K := conjAct_mem_autOn hLW hl
       refine ⟨_, hDinv ⟨_, ha⟩ d hd, ?_⟩
-      exact Setup.coe_conjAct_apply _ _
+      exact F95gens_conjAct_apply _ _
     have hLJ : L ≤ Subgroup.normalizer (J : Set G) := fun l hl =>
       Subgroup.mem_normalizer_iff.2 fun x => ⟨hconj l hl x, fun hx => by
         have := hconj l⁻¹ (L.inv_mem hl) _ hx
@@ -379,12 +367,12 @@ theorem commutator_le_of_bot (h51 : AsB51) (h1222 : Stmt12_2_2) (F : Frame126 T 
       (FFModel.nat (Assembly.LowTwoRank.StatedSL n F)).RealizesVia K I ⊥ π →
       Nat.card ↥(Assembly.LowTwoRank.StatedSL n F) = 20160 := fun hr =>
     (Nat.card_congr (Equiv.ofBijective _
-      ⟨injective_of_faithful (FFModel.nat_faithful _) hr, hr.1⟩)).trans hK
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hr, hr.1⟩)).trans hK
   have hUV : U ≤ V.subgroupOf W := by
     rcases hcases with hi | hii | ⟨n, hiii⟩ | hiv
     ·
       obtain ⟨-, -, hcommU, hirrSec⟩ := hi.1
-      have hFix : fixV K = (Subgroup.centralizer (L : Set G)).subgroupOf W := fixV_autOn_eq hLW
+      have hFix : fixV K = (Subgroup.centralizer (L : Set G)).subgroupOf W := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLW
       set Fx := XMod.fixed (↥K) U with hFxdef
       have hFK : Fx ≤ fixV K := fun f hf' a ha => hf'.2 ⟨a, ha⟩
       have hJinv : XMod.IsInv (↥K) (V.subgroupOf W ⊔ Fx) := by

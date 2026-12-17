@@ -172,3 +172,91 @@ theorem suzuki_unipotent_structure
     exact hder1 (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
+open CFSG.LieType.Ree
+open CFSG.Blueprint
+open scoped LinearAlgebra.Projectivization
+variable {a : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
+
+include hK in
+public theorem suzukiU_isPGroup : IsPGroup 2 (suzukiU a K) :=
+  IsPGroup.of_card (n := (2 * a + 1) * 2) (by
+    rw [(suzuki_unipotent_structure hK).2.1, pow_mul])
+
+end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
+
+namespace CFSG.Quasithin.H.Sz
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open Matrix
+open scoped Matrix
+variable {a : ℕ} {K : Type} [Field K] [Finite K]
+
+public theorem orderOf_suzukiSElt_zero_one
+    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    orderOf (suzukiSElt a K 0 1) = 2 := by
+  obtain ⟨hchar, -⟩ := suzuki_frobenius_exponents a K hK
+  apply orderOf_eq_prime
+  · rw [sq, suzukiSElt_mul hK, add_zero, zero_pow (by positivity), zero_mul, add_zero,
+      CharTwo.add_self_eq_zero, suzukiSElt_zero_zero hK]
+  · intro h
+    have := congrArg (fun g : suzukiGroup a K =>
+      ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) 2 0) h
+    simp [coe_suzukiSElt, suzukiS] at this
+
+end CFSG.Quasithin.H.Sz
+
+namespace CFSG.RankThree.S4Free.Suzuki
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open Subgroup
+open scoped commutatorElement
+variable {a : ℕ} {K : Type} [Field K] [Finite K]
+
+public theorem sq_mem_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1)) {x : suzukiGroup a K}
+    (hx : x ∈ suzukiU a K) : x ^ 2 ∈ suzukiZ0 a K := by
+  obtain ⟨h2, -⟩ := suzuki_frob_data a hK
+  obtain ⟨u, v, rfl⟩ := (mem_suzukiU_iff hK).mp hx
+  rw [pow_two, suzukiSElt_mul hK, mem_suzukiZ0_iff hK]
+  refine ⟨u ^ 2 ^ (a + 1) * u, ?_⟩
+  rw [suzukiSElt_inj]
+  constructor
+  · linear_combination (-u) * h2
+  · linear_combination (-v) * h2
+
+end CFSG.RankThree.S4Free.Suzuki
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SuzukiCoverBound
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open scoped commutatorElement
+variable {a : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
+
+include hK in
+public theorem suzukiSElt_zero_mul (v d : K) :
+    suzukiSElt a K 0 v * suzukiSElt a K 0 d = suzukiSElt a K 0 (v + d) := by
+  have hθ0 : 2 ^ (a + 1) ≠ 0 := pow_ne_zero _ two_ne_zero
+  rw [suzukiSElt_mul hK]
+  congr 1 <;> simp [zero_pow hθ0]
+
+end CFSG.LocalAnalysis.ComponentInitial.SuzukiCoverBound
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SuzukiCoverBound
+open CFSG.Blueprint
+open CFSG.LieType.Ree
+open scoped commutatorElement
+variable {a : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
+
+include hK in
+public theorem suzukiSElt_sq (u v : K) :
+    suzukiSElt a K u v * suzukiSElt a K u v = suzukiSElt a K 0 (u ^ (2 ^ (a + 1) + 1)) := by
+  obtain ⟨h2, -, -⟩ := suzuki_frob_data a hK
+  rw [suzukiSElt_mul hK]
+  refine congrArg₂ (suzukiSElt a K) (by linear_combination u * h2) ?_
+  rw [pow_succ]
+  linear_combination v * h2
+
+end CFSG.LocalAnalysis.ComponentInitial.SuzukiCoverBound

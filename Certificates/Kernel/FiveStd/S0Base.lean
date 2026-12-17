@@ -2,15 +2,15 @@ module
 
 public import Certificates.Kernel.FiveStd.S0
 public import Certificates.Data.Kernel.FiveStdKDiag
-public import Certificates.Data.Kernel.RangeSplit
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
 namespace CertificateChecks.FiveStd
 
-open CFSG.KC.FiveStdK CFSG.KC.RangeSplit
+open CFSG.KC.FiveStdK
 
 set_option Elab.async false
 
@@ -37,7 +37,7 @@ theorem s0_mul3 : (((S0c.drop 32).drop 32).drop 32).all (fun x => S0c.all fun y 
   quickRfl
 
 theorem s0_mul : S0c.all (fun x => S0c.all fun y => S0c.contains (mulK x y)) = true :=
-  all_cut S0c 32 s0_mul0 (all_cut (S0c.drop 32) 32 s0_mul1 (all_cut ((S0c.drop 32).drop 32) 32 s0_mul2 (s0_mul3)))
+  CFSG.all_of_take_drop S0c 32 s0_mul0 (CFSG.all_of_take_drop (S0c.drop 32) 32 s0_mul1 (CFSG.all_of_take_drop ((S0c.drop 32).drop 32) 32 s0_mul2 (s0_mul3)))
 
 theorem s0_inv : S0c.all (fun x => S0c.contains (invK x)) = true := by decide +kernel
 

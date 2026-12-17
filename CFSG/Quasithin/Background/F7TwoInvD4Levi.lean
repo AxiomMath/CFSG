@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LeviModules
 public import CFSG.Quasithin.Background.F7TwoInvBridge
 public import CFSG.Quasithin.Background.F7TwoInvD4Sl2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,12 +15,12 @@ open scoped MatrixGroups
 variable {X : Type*} [Group X] {q : ℕ} (d : TrialityD4Data X q)
 
 theorem slU₁_eq (b : d.Γ) : d.slU₁ b = utriElt b :=
-  sl2_ext (by simp [TrialityD4Data.slU₁, utriElt_apply_00]) (by simp [TrialityD4Data.slU₁,
+  SL_ext_entries (by simp [TrialityD4Data.slU₁, utriElt_apply_00]) (by simp [TrialityD4Data.slU₁,
     utriElt_apply_01]) (by simp [TrialityD4Data.slU₁, utriElt_apply_10]) (by
     simp [TrialityD4Data.slU₁, utriElt_apply_11])
 
 theorem slX₂_eq (a : d.Γ₀) : d.slX₂ a = ltriElt a :=
-  sl2_ext (by simp [TrialityD4Data.slX₂, ltriElt_apply_00]) (by simp [TrialityD4Data.slX₂,
+  SL_ext_entries (by simp [TrialityD4Data.slX₂, ltriElt_apply_00]) (by simp [TrialityD4Data.slX₂,
     ltriElt_apply_01]) (by simp [TrialityD4Data.slX₂, ltriElt_apply_10]) (by
     simp [TrialityD4Data.slX₂, ltriElt_apply_11])
 

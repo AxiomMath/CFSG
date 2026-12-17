@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Dihedral.GorensteinWalter.PSL2OddCentralizerNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem odd_centralizer_normalizer_of_psl2_equiv
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hXcent hx)).map e.toMonoidHom
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [Subgroup.map_equiv_normalizer_eq, CFSG.centralizer_singleton_map]
+  rw [Subgroup.map_equiv_normalizer_eq, map_centralizer_singleton_eq]
   exact psl2_odd_centralizer_normalizer hK hte Y hYne hYodd hYcent
 
 end CFSG.GorensteinWalter

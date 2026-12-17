@@ -27,16 +27,6 @@ theorem le_or_inf_eq_bot_of_isSubnormal {D : Subgroup G} [_hDn : D.Normal] [hDs 
       · exact Or.inl (Subgroup.subgroupOf_eq_top.1 h)
     · exact Or.inr (le_bot_iff.1 ((inf_le_inf_right D hHK).trans hKD.le))
 
-theorem exists_ne_one_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    ∃ x : Q, x ≠ 1 := by
-  obtain ⟨-, hs⟩ := hQ
-  obtain ⟨z, hz⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  induction z using QuotientGroup.induction_on with
-  | H a =>
-    refine ⟨a, fun ha => hz ?_⟩
-    rw [ha]
-    rfl
-
 theorem nonempty_mulEquiv_of_isSubnormal {D : Subgroup G} [hDn : D.Normal] [hDs : IsSimpleGroup D]
     (hcomm : commutator G ≤ D) {S : Subgroup G} (hS : S.IsSubnormal) {Q : Type} [Group Q]
     (φ : S →* Q) (hφ : Function.Surjective φ) (hQ : CFSG.Open.IsQuasisimple Q) :
@@ -70,7 +60,7 @@ theorem nonempty_mulEquiv_of_isSubnormal {D : Subgroup G} [hDn : D.Normal] [hDs 
       rcases hDs.eq_bot_or_eq_top_of_normal ψ.ker with h | h
       · exact h
       · exfalso
-        obtain ⟨x, hx⟩ := exists_ne_one_of_isQuasisimple hQ
+        obtain ⟨x, hx⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4Aux.exists_ne_one_of_isQuasisimple hQ
         obtain ⟨d, rfl⟩ := hψ x
         have hd : d ∈ ψ.ker := by
           rw [h]
@@ -94,7 +84,7 @@ theorem nonempty_mulEquiv_of_isSubnormal {D : Subgroup G} [hDn : D.Normal] [hDs 
       obtain ⟨t, rfl⟩ := hφ b
       rw [← map_commutatorElement, hcommS, map_one]
       exact Subgroup.mem_bot.2 rfl
-    obtain ⟨x, hx⟩ := exists_ne_one_of_isQuasisimple hQ
+    obtain ⟨x, hx⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4Aux.exists_ne_one_of_isQuasisimple hQ
     apply hx
     have hxc : x ∈ commutator Q := by
       rw [hQc]

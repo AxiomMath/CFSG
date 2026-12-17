@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofLinear
 public import CFSG.RankThree.PartTwo.Sec21.Notation
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -100,11 +101,6 @@ theorem card_le_nine (h27 : Nat.card A = 27) {B : Subgroup A} {c : A} (hcB : c �
     exact hcB ((eq_top_of_card_eq B (by rw [h, h27])) ▸ mem_top c)
   rcases card_subgroup_cases h27 B with h | h | h | h <;> omega
 
-omit [Finite A] in
-theorem eq_one_of_forall_fix {σ : MulAut A} (h : ∀ x, σ x = x) : σ = 1 := by
-  ext x
-  exact h x
-
 theorem exists_transvection_of_cube (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card A = 27)
     {B : Subgroup A} {c : A} (hc1 : c ≠ 1) (hcB : c ∉ B) {σ : MulAut A} (hσc : σ c = c)
     (hσB : ∀ x, x⁻¹ * σ x ∈ B) (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) :
@@ -122,7 +118,7 @@ theorem exists_transvection_of_cube (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card 
   have hR1 : Nat.card δ.range ≠ 1 := by
     intro h
     apply hσ1
-    apply eq_one_of_forall_fix
+    apply eq_one_of_forall
     intro x
     have hx : δ x ∈ δ.range := ⟨x, rfl⟩
     rw [(card_eq_one.mp h), mem_bot] at hx
@@ -214,7 +210,7 @@ theorem card_eq_nine_and_inv_of_comm (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card
         · exact hσd
       exact hle hf
     apply hσ1
-    apply eq_one_of_forall_fix
+    apply eq_one_of_forall
     intro a
     set f := (a * z a) ^ 2 with hf
     set i := (a * (z a)⁻¹) ^ 2 with hi
@@ -260,7 +256,7 @@ theorem card_eq_nine_and_inv_of_comm (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card
       rw [hF, zpowers_inf_eq_bot h3 hdF', mem_bot] at hmem
       exact deltaHom_eq_one_iff.mp hmem
     apply hσ1
-    apply eq_one_of_forall_fix
+    apply eq_one_of_forall
     intro x
     have hdF' : d ∉ closure ({c, g} : Set A) := hF ▸ hdF
     have htop := sup_zpowers_eq_top h27 hF9 hdF'
@@ -289,7 +285,7 @@ theorem card_eq_nine_and_inv_of_comm (h3 : ∀ x : A, x ^ 3 = 1) (h27 : Nat.card
     have hBeq : B = zpowers d := eq_zpowers_of_card_three h3 h hdB hd1
     obtain ⟨e, he⟩ : ∃ e, σ e ≠ e := by
       by_contra hcon
-      exact hσ1 (eq_one_of_forall_fix fun x => not_not.mp fun h => hcon ⟨x, h⟩)
+      exact hσ1 (eq_one_of_forall fun x => not_not.mp fun h => hcon ⟨x, h⟩)
     have hy : e⁻¹ * z e ∈ zpowers d := hBeq ▸ hzB e
     have hze : z e = e * (e⁻¹ * z e) := by rw [mul_inv_cancel_left]
     have hδze : δ (z e) = δ e := by
@@ -319,15 +315,6 @@ theorem coe_inv_mul_apply_mem {A L : Subgroup G} (hAL : A ≤ normalizer (L : Se
     group
   rw [heq]
   exact L.mul_mem h1 (L.inv_mem hwL')
-
-theorem apply_eq_of_mem_starOf {A L : Subgroup G} {c : G} (hcA : c ∈ A)
-    (hLc : L ≤ centralizer ({c} : Set G)) {σ : MulAut A} (hσ : σ ∈ starOf A L) :
-    σ ⟨c, hcA⟩ = ⟨c, hcA⟩ := by
-  obtain ⟨w, hwL, rfl⟩ := hσ
-  apply Subtype.ext
-  have hwc : (w : G) * c = c * w :=
-    mem_centralizer_singleton_iff.mp (hLc (Subgroup.mem_subgroupOf.mp hwL))
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe, hwc, mul_inv_cancel_right]
 
 theorem exists_three_element [Finite G] {A L : Subgroup G} {σ : MulAut A} (hσ : σ ∈ starOf A L)
     (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) :

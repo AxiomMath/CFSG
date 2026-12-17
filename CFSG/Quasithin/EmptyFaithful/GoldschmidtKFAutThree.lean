@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,7 +23,7 @@ theorem pow_three_eq_one_of_mulAut {k : Type*} [Field k] (hk : Nat.card k = 4)
   obtain ⟨u, hu⟩ := exists_units_ne_one hk
   set x := conjAut 3 k (diagGL u)
   set y := (MulAut.conj (bP : projectiveSL 3 k) : MulAut (projectiveSL 3 k))
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hx3 : x ^ 3 = 1 := by
     rw [← map_pow, pow_three, LinearThreeFourOuter.diagGL_mul, LinearThreeFourOuter.diagGL_mul,
       ← pow_three, h3, LinearThreeFourOuter.diagGL_one, map_one]
@@ -30,7 +32,7 @@ theorem pow_three_eq_one_of_mulAut {k : Type*} [Field k] (hk : Nat.card k = 4)
   have hab : aP u * bP = bP * aP u := commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero
   have hxa : x (aP u)⁻¹ = (aP u)⁻¹ := by rw [map_inv, conjAut_diagGL_aP]
   have hz : ⁅x, y⁆ = MulAut.conj (aP u)⁻¹ := by
-    rw [commutatorElement_def, CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv,
+    rw [commutatorElement_def, Fischer.mul_conj_mul_inv,
       conjAut_diagGL_bP hk hu, ← map_inv, ← map_mul]
     congr 1
     calc bP * (aP u)⁻¹ * bP⁻¹ = bP * ((aP u)⁻¹ * bP⁻¹) := by group
@@ -41,7 +43,7 @@ theorem pow_three_eq_one_of_mulAut {k : Type*} [Field k] (hk : Nat.card k = 4)
   have hzx : Commute ⁅x, y⁆ x := by
     rw [hz]
     show MulAut.conj (aP u)⁻¹ * x = x * MulAut.conj (aP u)⁻¹
-    have := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv x (aP u)⁻¹
+    have := Fischer.mul_conj_mul_inv x (aP u)⁻¹
     rw [hxa] at this
     calc MulAut.conj (aP u)⁻¹ * x = x * MulAut.conj (aP u)⁻¹ * x⁻¹ * x := by rw [this]
       _ = x * MulAut.conj (aP u)⁻¹ := by group

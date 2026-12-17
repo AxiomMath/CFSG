@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -91,32 +93,6 @@ theorem le_of_perfect_of_le_sup_of_isSubnormal {K R P : Subgroup X} [R.Normal]
     exact le_of_perfect_of_le_sup_of_normal hHK' hn hP (ih (hKH.trans hHK'))
       (hPKR.trans (sup_le_sup_right hKH R))
 
-theorem commutator_le_left_of_le_normalizer {V L : Subgroup X}
-    (hLV : L ≤ Subgroup.normalizer (V : Set X)) : ⁅V, L⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv l hl
-  have e : ⁅v, l⁆ = v * (l * v⁻¹ * l⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact V.mul_mem hv ((Subgroup.mem_normalizer_iff.mp (hLV hl) _).mp (V.inv_mem hv))
-
-theorem le_normalizer_commutator_of_le_normalizer {V L : Subgroup X}
-    (hLV : L ≤ Subgroup.normalizer (V : Set X)) :
-    L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup X) : Set X) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hLV hl),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hl)]
-
-private theorem commutatorElement_mul_right_conj (v a b : X) :
-    ⁅v, a * b⁆ = ⁅v, a⁆ * (a * ⁅v, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-private theorem commutatorElement_inv_right_conj (v a : X) :
-    ⁅v, a⁻¹⁆ = a⁻¹ * ⁅v, a⁆⁻¹ * a⁻¹⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
 private theorem commutatorElement_conj_right_conj (v g n : X) :
     ⁅v, g * n * g⁻¹⁆ = g * ⁅g⁻¹ * v * g, n⁆ * g⁻¹ := by
   simp only [commutatorElement_def]
@@ -134,9 +110,9 @@ theorem commutator_le_commutator_commutator_of_twoGroup [Finite X] {V L : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set W : Subgroup X := ⁅V, L⁆ with hW
   set K : Subgroup X := ⁅W, L⁆ with hK
-  have hWV : W ≤ V := commutator_le_left_of_le_normalizer hLV
+  have hWV : W ≤ V := comm_le_of_le_normalizer hLV
   have hLW : L ≤ Subgroup.normalizer (W : Set X) := le_normalizer_commutator_of_le_normalizer hLV
-  have hKW : K ≤ W := commutator_le_left_of_le_normalizer hLW
+  have hKW : K ≤ W := comm_le_of_le_normalizer hLW
   have hLK : L ≤ Subgroup.normalizer (K : Set X) := le_normalizer_commutator_of_le_normalizer hLW
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hV.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -146,7 +122,7 @@ theorem commutator_le_commutator_commutator_of_twoGroup [Finite X] {V L : Subgro
     { carrier := {x | ∀ v ∈ V, ⁅v, (x : X)⁆ ∈ K}
       mul_mem' := fun {a b} ha hb v hv => by
         show ⁅v, (a : X) * b⁆ ∈ K
-        rw [commutatorElement_mul_right_conj]
+        rw [commutatorElement_mul_right']
         exact K.mul_mem (ha v hv) (hconjK _ a.2 _ (hb v hv))
       one_mem' := fun v _ => by
         show ⁅v, (1 : X)⁆ ∈ K

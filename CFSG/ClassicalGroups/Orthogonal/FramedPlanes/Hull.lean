@@ -5,6 +5,11 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.FieldTheory.Finite.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.LinearAlgebra.QuadraticForm.Radical
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,14 +23,6 @@ variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
   finrank F U + finrank F ↥(U ⊓ LinearMap.BilinForm.orthogonal (polarBilin Q) U)
 
 variable [Module.Finite F V] {Q : QuadraticForm F V}
-
-private lemma add_self_eq_zero_char_two [CharP F 2] (a : F) : a + a = 0 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [← two_mul, h2, zero_mul]
-
-omit [Module.Finite F V] in
-private lemma polar_self_eq_zero [CharP F 2] (x : V) : polar Q x x = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul, add_self_eq_zero_char_two]
 
 private lemma finrank_rad_sup_le (U W : Submodule F V) :
     finrank F ↥((U ⊔ W) ⊓
@@ -122,7 +119,7 @@ theorem hullDim_span_pair [CharP F 2] {u w : V} (h : polar Q u w ≠ 0) :
     rw [LinearIndependent.pair_iff' hu0]
     intro a ha
     have h1 : polar Q u (a • u) = polar Q u w := by rw [ha]
-    rw [QuadraticMap.polar_smul_right, polar_self_eq_zero, smul_zero] at h1
+    rw [QuadraticMap.polar_smul_right, onPolar_self, smul_zero] at h1
     exact h h1.symm
   have hspan : finrank F (Submodule.span F {u, w}) = 2 := by
     rw [← Matrix.range_cons_cons_empty u w ![], finrank_span_eq_card hlin, Fintype.card_fin]
@@ -138,13 +135,13 @@ theorem hullDim_span_pair [CharP F 2] {u w : V} (h : polar Q u w ≠ 0) :
       (LinearMap.BilinForm.mem_orthogonal_iff.mp hxo) w (Submodule.subset_span (by simp))
     have h1' : t * polar Q u w = 0 := by
       rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_add_right,
-        QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right, polar_self_eq_zero,
+        QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right, onPolar_self,
         smul_eq_mul, mul_zero, zero_add] at h1
       simpa using h1
     have ht : t = 0 := (mul_eq_zero.mp h1').resolve_right h
     have h2' : s * polar Q u w = 0 := by
       rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_add_right,
-        QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right, polar_self_eq_zero,
+        QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right, onPolar_self,
         smul_eq_mul, smul_zero, add_zero, polar_comm Q w u] at h2
       simpa using h2
     have hs : s = 0 := (mul_eq_zero.mp h2').resolve_right h
@@ -219,7 +216,7 @@ omit [Module.Finite F V] in
 private lemma polar_add_div_polar_smul_self_eq_zero [CharP F 2] {z₁ z₂ p : V}
     (h : polar Q z₁ p = 0) :
     polar Q z₁ (p + (polar Q p z₂ / polar Q z₁ z₂) • z₁) = 0 := by
-  rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right, polar_self_eq_zero, h,
+  rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right, onPolar_self, h,
     smul_zero, add_zero]
 
 omit [Module.Finite F V] in
@@ -228,7 +225,7 @@ private lemma polar_add_div_polar_smul_eq_zero [CharP F 2] {z₁ z₂ p : V}
     polar Q z₂ (p + (polar Q p z₂ / polar Q z₁ z₂) • z₁) = 0 := by
   rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right,
     polar_comm Q z₂ p, polar_comm Q z₂ z₁, smul_eq_mul]
-  rw [div_mul_cancel₀ _ hz, add_self_eq_zero_char_two]
+  rw [div_mul_cancel₀ _ hz, four_add_self]
 
 omit [Module.Finite F V] in
 private lemma polar_add_div_polar_smul_add_div_polar_smul_ne_zero [CharP F 2]
@@ -240,7 +237,7 @@ private lemma polar_add_div_polar_smul_add_div_polar_smul_ne_zero [CharP F 2]
   rw [QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left,
     QuadraticMap.polar_add_right, QuadraticMap.polar_add_right,
     QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right]
-  simp only [hp₁z₁, h₂, polar_self_eq_zero, smul_zero, add_zero]
+  simp only [hp₁z₁, h₂, onPolar_self, smul_zero, add_zero]
   exact hp
 
 omit [Module.Finite F V] in
@@ -348,7 +345,7 @@ private lemma exists_Q_ne_zero_of_polar_ne_zero [CharP F 2] {x y : V}
     rw [QuadraticMap.map_add Q]
     rw [show Q x + Q y + (Q x + Q y + polar Q x y) =
         (Q x + Q x) + (Q y + Q y) + polar Q x y by abel]
-    rw [add_self_eq_zero_char_two, add_self_eq_zero_char_two, zero_add, zero_add]
+    rw [four_add_self, four_add_self, zero_add, zero_add]
   by_contra hne
   push Not at hne
   exact h (by rw [← htri, hne.1, hne.2.1, hne.2.2, add_zero, add_zero])
@@ -367,7 +364,7 @@ private lemma exists_mem_orthogonal_not_mem (hQ : Q.polarBilin.Nondegenerate)
     have hlt := hU
     rw [hullDim, hEq, hdimL] at hlt
     omega
-  exact IsConcreteLE.not_le_iff_exists.mp hnotle
+  exact not_le_iff_exists_mem_notMem.mp hnotle
 
 omit [Module.Finite F V] in
 private lemma not_mem_and_add_not_mem [CharP F 2] {U : Submodule F V} {x y : V}
@@ -383,7 +380,7 @@ private lemma not_mem_and_add_not_mem [CharP F 2] {U : Submodule F V} {x y : V}
     have h0 : polar Q (x + y) x = 0 := by
       simpa only [QuadraticMap.polarBilin_apply_apply] using
         (LinearMap.BilinForm.mem_orthogonal_iff.mp hxL) (x + y) hxyU
-    rw [QuadraticMap.polar_add_left, polar_self_eq_zero, zero_add] at h0
+    rw [QuadraticMap.polar_add_left, onPolar_self, zero_add] at h0
     exact hpol (by rw [polar_comm Q x y]; exact h0)
 
 private lemma exists_Q_eq_one_polar_eq_one_of_mem [Finite F] [CharP F 2]
@@ -425,7 +422,7 @@ private lemma polar_self_add_smul_add_smul [CharP F 2] (l z' l' : V)
     (h : polar Q z' l' = 1) :
     polar Q z' (polar Q l l' • z' + polar Q l z' • l') = polar Q l z' := by
   rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right,
-    QuadraticMap.polar_smul_right, polar_self_eq_zero, h]
+    QuadraticMap.polar_smul_right, onPolar_self, h]
   simp only [smul_eq_mul, mul_one, mul_zero, zero_add]
 
 omit [Module.Finite F V] in
@@ -433,7 +430,7 @@ private lemma polar_add_smul_add_smul_self_eq_zero [CharP F 2] (l z' l' : V) :
     polar Q l (polar Q l l' • z' + polar Q l z' • l') = 0 := by
   rw [QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right,
     QuadraticMap.polar_smul_right, smul_eq_mul, smul_eq_mul,
-    mul_comm (polar Q l l') (polar Q l z'), add_self_eq_zero_char_two]
+    mul_comm (polar Q l l') (polar Q l z'), four_add_self]
 
 private lemma exists_Q_eq_one_orthogonal_pair [Finite F] [CharP F 2]
     (hQ : Q.polarBilin.Nondegenerate) {U : Submodule F V} {z : V}
@@ -493,7 +490,7 @@ private lemma exists_polar_eq_one_Q_eq_add [Finite F] [CharP F 2]
     ring
   have hQsum : Q k + polar Q l k = c - Q l := by
     rw [hQk, hkl, ← ht]
-    linear_combination add_self_eq_zero_char_two (Q m)
+    linear_combination four_add_self (Q m)
   have hzk : polar Q z k = 0 := by
     dsimp only [k, m]
     simp [hz'z, hl'z]

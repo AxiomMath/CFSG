@@ -12,6 +12,9 @@ import CFSG.LieType.SeitzGeneration.OrthCubeBlocks
 import CFSG.LieType.SeitzGeneration.OrthExLift
 import CFSG.RankThree.PartOne.CTP.SeitzLinear
 import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -24,23 +27,6 @@ open Module QuadraticMap CFSG.LocalAnalysis.GLTheoremA.KD264Lie.OmC
   CFSG.RankThree.OrthogonalInvolutions
 open CFSG.RankThree.Classical2 (orthDerived)
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mul_of_commute {H : Type*} [Group H] {c c' a a' : H}
-    (h1 : Commute c a) (h2 : Commute c a') (h3 : Commute c' a) (h4 : Commute c' a')
-    (h5 : Commute c c') : ⁅c * a, c' * a'⁆ = ⁅a, a'⁆ := by
-  have hw : Commute (c * c') ⁅a, a'⁆ := by
-    rw [commutatorElement_def]
-    exact ((((h1.mul_left h3).mul_right (h2.mul_left h4)).mul_right
-      (h1.mul_left h3).inv_right).mul_right (h2.mul_left h4).inv_right)
-  calc ⁅c * a, c' * a'⁆ = c * (a * c') * a' * a⁻¹ * c⁻¹ * a'⁻¹ * c'⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = c * (c' * a) * a' * a⁻¹ * c⁻¹ * a'⁻¹ * c'⁻¹ := by rw [h3.eq]
-    _ = c * c' * (a * a' * a⁻¹) * (c⁻¹ * a'⁻¹) * c'⁻¹ := by group
-    _ = c * c' * (a * a' * a⁻¹) * (a'⁻¹ * c⁻¹) * c'⁻¹ := by
-        rw [(h2.inv_left.inv_right).eq]
-    _ = (c * c') * ⁅a, a'⁆ * (c' * c)⁻¹ := by rw [commutatorElement_def]; group
-    _ = ⁅a, a'⁆ * (c * c') * (c * c')⁻¹ := by rw [hw.eq, h5.eq]
-    _ = ⁅a, a'⁆ := by group
 
 theorem centralizer_mul_inf_centralizer_inv_mul {H : Type*} [Group H] {a b : H} (ha : a ^ 3 = 1) :
     Subgroup.centralizer ({a * b} : Set H) ⊓ Subgroup.centralizer ({a⁻¹ * b} : Set H) =
@@ -306,8 +292,8 @@ theorem commutator_le_commutator_fixW (hQ : (polarBilin Q).Nondegenerate)
   intro g hg g' hg'
   obtain ⟨i, hi⟩ := hdec g hg
   obtain ⟨i', hi'⟩ := hdec g' hg'
-  have key := commutatorElement_mul_mul_of_commute (c := x ^ i) (c' := x ^ i')
-    (a := (x ^ i)⁻¹ * g) (a' := (x ^ i')⁻¹ * g') (hcomm _ hi i) (hcomm _ hi' i) (hcomm _ hi i')
+  have key := CFSG.commutatorElement_mul_mul_of_commute (c := x ^ i) (d := x ^ i')
+    (k := (x ^ i)⁻¹ * g) (k' := (x ^ i')⁻¹ * g') (hcomm _ hi i) (hcomm _ hi' i) (hcomm _ hi i')
     (hcomm _ hi' i') ((Commute.refl x).pow_pow i i')
   rw [mul_inv_cancel_left, mul_inv_cancel_left] at key
   rw [key, commutatorElement_def]

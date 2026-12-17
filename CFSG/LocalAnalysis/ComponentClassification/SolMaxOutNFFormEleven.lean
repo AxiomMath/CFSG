@@ -25,7 +25,7 @@ open CFSG Subgroup Equiv
         UnbalancedLayer.coreActionKernel M → IsPGroup 2 Q →
       Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
         UnbalancedLayer.coreActionKernel M)).factorization 2 → t ∈ Q →
-      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
         centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
         normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -34,10 +34,10 @@ open CFSG Subgroup Equiv
       g⁻¹ * a * g ∈ normalizer (Q : Set X) →
       ρ ⟨g⁻¹ * a * g, hHN hs⟩ * ρ ⟨g⁻¹ * a * g, hHN hs⟩ = 1 → ρ ⟨g⁻¹ * a * g, hHN hs⟩ ≠ 1 →
     ∀ (x : X) (hx : x ∈ M), x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)) → x * x = 1 →
-      (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+      (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hx⟩) →
     ∀ hx' : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
-      (ρ ⟨g * x * g⁻¹, hHN hx'⟩).support.card = 4 ∧
+      (ρ ⟨g * x * g⁻¹, hHN hx'⟩).supportFinset.card = 4 ∧
         centralizer ({g * x * g⁻¹} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)
 
 variable {X : Type} [Group X]
@@ -171,7 +171,7 @@ theorem strongClosure_of_conjugate_eleven_form
     have h1 : g * (g⁻¹ * a' * g) * g⁻¹ = a' := by group
     rw [h1] at hx'o
     have hCa : centralizer ({a'} : Set X) ≤ H := by
-      rw [← centralizer_zpowers_eq']
+      rw [← centralizer_zpowers']
       exact (Subgroup.centralizer_le_normalizer _).trans
         (hNT (zpowers a') (zpowers_le.mpr ha'Q) (zpowers_ne_bot.mpr ha'1))
     have hx'H : g * x * g⁻¹ ∈ H := hCa (oddGen_le _ hx'o)

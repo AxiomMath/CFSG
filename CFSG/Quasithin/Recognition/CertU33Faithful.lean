@@ -185,7 +185,7 @@ theorem card_u33Group9 : Nat.card u33Group9 = 6048 := by
     hfaith _ hS {g | ∃ k < u33Gens.size, permOfArr 28 u33Gens[k]! = g}
     (by
       rintro s ⟨i, hi⟩
-      obtain ⟨hsz, -⟩ := u33Chain_check
+      obtain ⟨hsz, -⟩ := Certificates.certificate8080
       refine ⟨u33Img i, ⟨i, by rw [hsz]; exact i.2, permOfArr_u33Gens i⟩, fun k => ?_⟩
       have hs : s • isoLine k = u33GL i • isoLine k := by
         rw [hi]
@@ -193,7 +193,7 @@ theorem card_u33Group9 : Nat.card u33Group9 = 6048 := by
       rw [hs, smul_isoLine_gen])
     (by
       rintro τ ⟨k, hk, rfl⟩
-      obtain ⟨hsz, -⟩ := u33Chain_check
+      obtain ⟨hsz, -⟩ := Certificates.certificate8080
       rw [hsz] at hk
       refine ⟨⟨u33GL ⟨k, hk⟩, Subgroup.subset_closure ⟨_, rfl⟩⟩, ⟨_, rfl⟩, fun l => ?_⟩
       show u33GL ⟨k, hk⟩ • isoLine l = _

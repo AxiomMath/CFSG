@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Sp4Def
 public import CFSG.GH74.Generic.S3.B2Tab1
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,10 +17,10 @@ section Class
 variable {F : Type} [Field F] [Finite F]
 
 theorem card_Lsub (hodd : Odd (Nat.card F)) : Nat.card (Lsub F) = Nat.card F * (Nat.card F ^ 2 - 1) / 2 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   rw [← Nat.card_congr (LEquiv F).toEquiv]
   have h := (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)).card_eq_card_quotient_mul_card_subgroup
-  rw [CFSG.GH74.Generic.S3.card_center_sl2 h2, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two] at h
+  rw [natCard_center_sl2_eq_two h2, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two] at h
   change Nat.card (Matrix.SpecialLinearGroup (Fin 2) F ⧸ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = _
   omega
 
@@ -28,7 +29,7 @@ theorem exists_conj_u1_of_big (hodd : Odd (Nat.card F)) {K : Type} [Group K]
     (hP'u : P' ≤ centralizer ({u} : Set K)) (hperf : ⁅P', P'⁆ = P')
     (hbig : Nat.card F * (Nat.card F ^ 2 - 1) / 2 < Nat.card ↥P') :
     ∃ g : StatedProj (StatedSp 2 F), g⁻¹ * φ u * g = u1 F := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hφu : orderOf (φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
   obtain ⟨g, hg | hg⟩ := exists_conj_of_orderOf_eq_two hodd hφu
   · exact ⟨g, hg⟩
@@ -86,11 +87,6 @@ section Leaf
 
 variable {X : Type} [Group X]
 
-theorem perfect_subgroupOf {K : Subgroup X} {P' : Subgroup X} (hPK : P' ≤ K) (hperf : ⁅P', P'⁆ = P') :
-    ⁅P'.subgroupOf K, P'.subgroupOf K⁆ = P'.subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPK, hperf]
-
 
 theorem sp4Fusion : Sp4Fusion := by
   intro X _ _ K q u hset x
@@ -113,7 +109,7 @@ theorem sp4Fusion : Sp4Fusion := by
   have hcardK : Nat.card F * (Nat.card F ^ 2 - 1) / 2 < Nat.card ↥(P'.subgroupOf K) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hP'K).toEquiv, hFq]
     exact hcard
-  obtain ⟨k, hk⟩ := exists_conj_of_automorphism hodd e huK hPu (perfect_subgroupOf hP'K hperf) hcardK
+  obtain ⟨k, hk⟩ := exists_conj_of_automorphism hodd e huK hPu (commutator_subgroupOf_eq_of_commutator_eq hP'K hperf) hcardK
     (MulAut.conjNormal x)
   refine ⟨(k : X), k.2, ?_⟩
   have := congrArg Subtype.val hk

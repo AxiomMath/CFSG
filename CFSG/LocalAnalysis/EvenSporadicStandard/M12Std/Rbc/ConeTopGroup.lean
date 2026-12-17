@@ -11,15 +11,6 @@ namespace CFSG.EvenSporadicStandard.M12Std.Rbc
 open Subgroup
 open scoped commutatorElement
 
-theorem map_eq_one_of_isPerfect_of_commute {P Γ : Type*} [Group P] [Group Γ] [Group.IsPerfect P]
-    (f : P →* Γ) (hf : ∀ x y : P, f x * f y = f y * f x) (x : P) : f x = 1 := by
-  have hker : commutator P ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hf a b
-  exact MonoidHom.mem_ker.mp (hker (Group.IsPerfect.mem_commutator (g := x)))
-
 theorem card_le_two_mul_card_of_inv_mul_mem {G : Type*} [Group G] [Finite G] {S N : Subgroup G}
     (hNS : N ≤ S) (h : ∀ a ∈ S, ∀ b ∈ S, a ∉ N → b ∉ N → a⁻¹ * b ∈ N) :
     Nat.card S ≤ 2 * Nat.card N := by
@@ -73,12 +64,6 @@ theorem four_le_relIndex_center_sylow {B : Type*} [Group B] [Finite B]
 
 variable {G : Type*} [Group G] [Finite G]
 
-private theorem relIndex_ne_zero_of_finite (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h
-  have hd := Subgroup.relIndex_dvd_card (H := H) (K := K)
-  rw [h] at hd
-  exact (Nat.card_pos (α := K)).ne' (Nat.eq_zero_of_zero_dvd hd)
-
 theorem four_mul_card_le_of_isQuasisimple {A B C : Subgroup G}
     (hB : CFSG.IsQuasisimple ↥B) (hBA : ∀ b ∈ B, ∀ a ∈ A, b * a = a * b) (hC : IsPGroup 2 C)
     (hCA : ∀ c ∈ C, ∀ a ∈ A, c * a = a * c) (hCB : ∀ c ∈ C, ∀ b ∈ B, c * b = b * c) :
@@ -131,13 +116,13 @@ theorem four_mul_card_le_of_isQuasisimple {A B C : Subgroup G}
     exact four_le_relIndex_center_sylow hB Q'
   have hZ_le : Z.relIndex Q ≤ (C ⊓ Q).relIndex Q :=
     Subgroup.relIndex_le_of_le_left (H := C ⊓ Q) (K := Z) (L := Q) hCQ_le_Z
-      (relIndex_ne_zero_of_finite (C ⊓ Q) Q)
+      (RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite (C ⊓ Q) Q)
   have hinf : (C ⊓ Q).relIndex Q = C.relIndex Q :=
     Subgroup.inf_relIndex_right (H := C) (K := Q)
   have hQ_le_R : Q ≤ R := le_sup_left
   have hCQ_le_CR : C.relIndex Q ≤ C.relIndex R :=
     Subgroup.relIndex_le_of_le_right (H := C) (K := Q) (L := R) hQ_le_R
-      (relIndex_ne_zero_of_finite C R)
+      (RankThree.PartTwo.Sec3.Sims321.relIndex_ne_zero_of_finite C R)
   have h4_CR : 4 ≤ C.relIndex R := by
     calc 4 ≤ Z.relIndex Q := h4Z
       _ ≤ (C ⊓ Q).relIndex Q := hZ_le

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,32 +62,6 @@ theorem mem_secKer_of_mem (hUN : U ≤ N) (hcomm : ∀ a ∈ U, ∀ b ∈ U, a *
 
 end SecKer
 
-theorem exists_isSylowOf_normalized [Finite G] {p : ℕ} [hp : Fact p.Prime] {W A : Subgroup G}
-    (hA : IsPGroup p A) (hAW : A ≤ normalizer (W : Set G)) :
-    ∃ P : Subgroup G, IsSylowOf p P W ∧ A ≤ normalizer (P : Set G) := by
-  let _ : MulDistribMulAction A W := Subgroup.conjMulDistribMulActionOfLeNormalizer A W hAW
-  have hcard : ¬ p ∣ Nat.card (Sylow p W) := by
-    intro h
-    have h1 := card_sylow_modEq_one p W
-    rw [Nat.ModEq, Nat.mod_eq_of_lt hp.out.one_lt, (Nat.dvd_iff_mod_eq_zero).mp h] at h1
-    exact zero_ne_one h1
-  obtain ⟨S, hS⟩ := hA.nonempty_fixed_point_of_prime_not_dvd_card (Sylow p W) hcard
-  refine ⟨(S : Subgroup W).map W.subtype, ⟨S, rfl⟩, fun a ha => mem_normalizer_iff.2 fun x => ?_⟩
-  have hfix : (⟨a, ha⟩ : A) • (S : Subgroup W) = S := by
-    rw [← Sylow.pointwise_smul_def]
-    exact congrArg Sylow.toSubgroup (hS ⟨a, ha⟩)
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    have hs' : (⟨a, ha⟩ : A) • s ∈ (S : Subgroup W) :=
-      hfix ▸ Subgroup.smul_mem_pointwise_smul s _ _ hs
-    exact ⟨_, hs', rfl⟩
-  · rintro ⟨s', hs', hs'x⟩
-    rw [← hfix] at hs'
-    obtain ⟨s, hs, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).1 hs'
-    refine ⟨s, hs, ?_⟩
-    have h1 : a * (s : G) * a⁻¹ = a * x * a⁻¹ := hs'x
-    simpa using h1
-
 theorem exists_two_mul_odd [Finite G] (g : G) :
     ∃ g₂ g₀ : G, g = g₂ * g₀ ∧ (∃ k : ℕ, g₂ ^ (2 ^ k) = 1) ∧ Odd (orderOf g₀) ∧
       g₂ ∈ zpowers g ∧ g₀ ∈ zpowers g := by
@@ -109,29 +86,6 @@ theorem exists_two_mul_odd [Finite G] (g : G) :
       rw [e, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
     exact hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
 
-theorem le_normalizer_of_conj_mem {S H : Subgroup G} (h : ∀ g ∈ S, ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    S ≤ normalizer (H : Set G) := by
-  intro g hg
-  refine mem_normalizer_iff.mpr fun x => ⟨h g hg x, fun hx => ?_⟩
-  have h' := h g⁻¹ (S.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at h'
-
-theorem isPGroup_zpowers_of_pow {p : ℕ} {g : G} {k : ℕ} (h : g ^ (p ^ k) = 1) :
-    IsPGroup p (zpowers g) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
-  refine ⟨k, Subtype.ext ?_⟩
-  change (g ^ j) ^ (p ^ k) = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-theorem conj_eq_inv_of_mem_zpowers {t g h : G} (htg : t * g * t⁻¹ = g⁻¹) (hh : h ∈ zpowers g) :
-    t * h * t⁻¹ = h⁻¹ := by
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hh
-  have e : t * g ^ j * t⁻¹ = (t * g * t⁻¹) ^ j := by
-    rw [← MulAut.conj_apply, ← MulAut.conj_apply, map_zpow]
-  rw [e, htg, inv_zpow]
-
 theorem exists_comm_lift [Finite G] {N U R K : Subgroup G} {t : G}
     (hUK : U ≤ K) (hKN : K ≤ N) (hNU : N ≤ normalizer (U : Set G))
     (hNR : N ≤ normalizer (R : Set G)) (hNK : N ≤ normalizer (K : Set G))
@@ -152,7 +106,7 @@ theorem exists_comm_lift [Finite G] {N U R K : Subgroup G} {t : G}
   have hxN : x ∈ N := hKN hxK
   have hconjK : ∀ g ∈ N, ∀ y ∈ K, g * y * g⁻¹ ∈ K := fun g hg y hy =>
     (mem_normalizer_iff.mp (hNK hg) y).mp hy
-  have hNDK : N ≤ normalizer (DK : Set G) := le_normalizer_of_conj_mem fun g hg y hy =>
+  have hNDK : N ≤ normalizer (DK : Set G) := le_normalizer_of_forall_conj fun g hg y hy =>
     ⟨hconjK g hg y hy.1, conj_mem_secKer hg hy.2⟩
   obtain ⟨s, hs⟩ : ∃ s, s = x * t * x⁻¹ := ⟨_, rfl⟩
   have hsN : s ∈ N := by rw [hs]; exact N.mul_mem (N.mul_mem hxN ht) (N.inv_mem hxN)
@@ -161,7 +115,7 @@ theorem exists_comm_lift [Finite G] {N U R K : Subgroup G} {t : G}
     calc x * t * x⁻¹ * (x * t * x⁻¹) = x * (t * t) * x⁻¹ := by group
       _ = 1 := by rw [htt, mul_one, mul_inv_cancel]
   have hs2 : s ^ (2 ^ 1) = 1 := by rw [pow_one, pow_two, hss]
-  obtain ⟨P, hP, hsPn⟩ := exists_isSylowOf_normalized (isPGroup_zpowers_of_pow hs2)
+  obtain ⟨P, hP, hsPn⟩ := GroupTheory.exists_isSylowOf_normalized_ctl (e34_pGroup_zpowers hs2)
     ((zpowers_le (H := normalizer (DK : Set G))).mpr (hNDK hsN))
   obtain ⟨k, hkDK, hk⟩ := hsylD.exists_mem_conj hP
   have hsP : s ∈ normalizer (P : Set G) := hsPn (mem_zpowers s)
@@ -206,11 +160,11 @@ theorem exists_comm_lift [Finite G] {N U R K : Subgroup G} {t : G}
   have hd₂M : d₂ ∈ DK ⊓ normalizer (U : Set G) := (zpowers_le.mpr hdM) hd₂z
   have hd₂U : d₂ ∈ U := by
     have hP2 : IsPGroup 2 ↥(zpowers d₂ ⊔ U) :=
-      IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow ha) hsylD.isPGroup
+      IsPGroup.to_sup_of_normal_right' (e34_pGroup_zpowers ha) hsylD.isPGroup
         (zpowers_le.mpr hd₂M.2)
     have heq := hsylD.eq_of_le le_sup_right (sup_le (zpowers_le.mpr hd₂M.1) hUDK) hP2
     rw [← heq]
-    exact mem_sup_left (mem_zpowers d₂)
+    exact Subgroup.mem_sup_left (mem_zpowers d₂)
   obtain ⟨r, hr⟩ := hodd
   obtain ⟨e, he⟩ : ∃ e, e = d₀ ^ (r + 1) := ⟨_, rfl⟩
   have hee : e * e = d₀ := by
@@ -235,7 +189,7 @@ theorem exists_comm_lift [Finite G] {N U R K : Subgroup G} {t : G}
     rw [← hes', hg, hs', hs]; group
   have hmem : g * t * g⁻¹ ∈ U ⊔ zpowers t := by
     rw [hgt]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hd₂U)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hd₂U)
   obtain ⟨u, hu, hut⟩ := hconj g hmem
   refine ⟨u⁻¹ * g, ?_, ?_, ?_⟩
   · rw [hg]

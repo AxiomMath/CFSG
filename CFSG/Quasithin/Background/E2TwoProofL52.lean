@@ -142,7 +142,7 @@ theorem ASHyp.not_l52 (hX : ASHyp K T M) (h : IsPSL 5 2 1 ↥K) : False := by
   have hCh : CharP F 2 := finite_field_prime_power_characteristic Nat.prime_two hf hcard
   let e' : ↥K ≃* projectiveSL 5 F := e.trans (Setup.X7a.statedSLEquivProjectiveSL 5 F)
   obtain ⟨P0, hP0⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 5) (by norm_num)
-  have hU : IsSylowTwoOf (projUnitriangular 5 F) ⊤ := hP0 ▸ isSylowTwoOf_top_of_sylow P0
+  have hU : IsSylowTwoOf (projUnitriangular 5 F) ⊤ := hP0 ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P0
   exact hX.false_of_invPair e' hU (le_inf (L52.U_le 1) (L52.U_le 4))
     (le_inf (L52.U_le 2) (L52.U_le 3))
     (fun h => L52.P_ne_top (F := F) (d := 1) le_rfl (by norm_num) (top_le_iff.mp (h ▸ inf_le_left)))

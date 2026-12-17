@@ -13,6 +13,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ClassicalInvolution.SmallOrth.Layer
 import CFSG.ClassicalInvolution.SmallOrth.PlusFourModel
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -28,59 +30,6 @@ section Matrix
 open Matrix
 
 variable {F : Type} [Field F]
-
-theorem exists_vecMulVec_of_det_eq_zero {Z : Matrix (Fin 2) (Fin 2) F} (hZ : Z ≠ 0)
-    (hd : Z.det = 0) :
-    ∃ p q : Fin 2 → F, p ≠ 0 ∧ q ≠ 0 ∧ Z = Matrix.vecMulVec p q := by
-  rw [Matrix.det_fin_two] at hd
-  by_cases h00 : Z 0 0 = 0
-  · by_cases h01 : Z 0 1 = 0
-    · have h1 : Z 1 0 ≠ 0 ∨ Z 1 1 ≠ 0 := by
-        by_contra hcon
-        push Not at hcon
-        apply hZ
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [h00, h01, hcon.1, hcon.2]
-      refine ⟨![0, 1], ![Z 1 0, Z 1 1], ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 1
-        simp at this
-      · intro h
-        have h10 := congrFun h 0
-        have h11 := congrFun h 1
-        simp at h10 h11
-        rcases h1 with h | h
-        · exact h h10
-        · exact h h11
-      · ext i j
-        fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply, h00, h01]
-    · have h10 : Z 1 0 = 0 := by
-        rw [h00, zero_mul, zero_sub, neg_eq_zero] at hd
-        exact (mul_eq_zero.mp hd).resolve_left h01
-      refine ⟨![1, Z 1 1 / Z 0 1], ![0, Z 0 1], ?_, ?_, ?_⟩
-      · intro h
-        have := congrFun h 0
-        simp at this
-      · intro h
-        have := congrFun h 1
-        simp at this
-        exact h01 this
-      · ext i j
-        fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply, h00, h10]
-        field_simp
-  · refine ⟨![1, Z 1 0 / Z 0 0], ![Z 0 0, Z 0 1], ?_, ?_, ?_⟩
-    · intro h
-      have := congrFun h 0
-      simp at this
-    · intro h
-      have := congrFun h 0
-      simp at this
-      exact h00 this
-    · ext i j
-      fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply]
-      · field_simp
-      · field_simp
-        linear_combination hd
 
 theorem exists_sl2_mulVec_single_zero (u : Fin 2 → F) (hu : u ≠ 0) :
     ∃ s : SL(2, F), (s : Matrix (Fin 2) (Fin 2) F) *ᵥ Pi.single 0 1 = u := by
@@ -126,7 +75,7 @@ variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm
 
 theorem eichler_swap' {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0) :
     eichler Q u w = eichler Q w (-u) :=
-  CFSG.ClassicalGroups.Orthogonal.Small.eichler_swap hu hw huw
+  SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hu hw huw
 
 @[expose] noncomputable def omegaGrp (fr : OFrame Q) : Subgroup (V ≃ₗ[F] V) :=
   fr.La.range ⊔ fr.swap.La.range
@@ -145,20 +94,10 @@ theorem omegaGrp_le_orthogonalGroup (fr : OFrame Q) :
   · rintro _ ⟨A, rfl⟩
     exact fr.swap.La_mem_orthogonalGroup A
 
-theorem swapLa_incl' (fr : OFrame Q) (A : SL(2, F)) (Y : Matrix (Fin 2) (Fin 2) F) :
-    fr.swap.La A (fr.incl Y) = fr.incl (Y * sigmaLin (A : Matrix (Fin 2) (Fin 2) F)) := by
-  rw [Frame.La_swap_apply, Frame.embLin_apply, Frame.coords_incl, ← map_add]
-  simp only [LinearMap.mulRight_apply]
-  congr 1
-  abel
-
 theorem mul_apply_incl (fr : OFrame Q) (A B : SL(2, F)) (Z : Matrix (Fin 2) (Fin 2) F) :
     (fr.La A * fr.swap.La B) (fr.incl Z) =
       fr.incl ((A : Matrix (Fin 2) (Fin 2) F) * Z * sigmaLin (B : Matrix (Fin 2) (Fin 2) F)) := by
-  rw [mul_apply_eq_comp, swapLa_incl', Frame.La_apply_incl, Matrix.mul_assoc]
-
-theorem e₁_eq_incl' (fr : OFrame Q) : fr.e₁ = fr.incl !![1, 0; 0, 0] := by
-  simp [Frame.incl_apply]
+  rw [mul_apply_eq_comp, LieType.HighestRoot.swap_La_incl, Frame.La_apply_incl, Matrix.mul_assoc]
 
 theorem e₁_ne_zero (fr : OFrame Q) : fr.e₁ ≠ 0 := by
   intro h
@@ -228,7 +167,7 @@ theorem eichler_mem_omegaGrp (fr : OFrame Q) {u w : V} (hu : u ∈ fr.span) (hw 
     rw [← hg, polar_map_of_mem hgO]
     exact hp
   have hM11 : M 1 1 = 0 := by
-    rw [hgw, Frame.polar_incl_right, e₁_eq_incl', Frame.coords_incl] at hp1
+    rw [hgw, Frame.polar_incl_right, ModelFacts.Frame.e₁_eq_incl, Frame.coords_incl] at hp1
     simpa using hp1
   rw [hgw]
   have hinc : fr.incl M = ((-M 0 1) • fr.e₂ + M 1 0 • fr.f₂) + M 0 0 • fr.e₁ := by

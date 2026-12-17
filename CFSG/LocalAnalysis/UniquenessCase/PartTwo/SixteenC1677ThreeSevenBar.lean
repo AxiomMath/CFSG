@@ -82,7 +82,7 @@ theorem s168e3_seven_barSub_conj {D : Data G} {V₀ V : Subgroup G} (hV : IsElem
   obtain ⟨m, hmM, hm_eq⟩ := (mem_barSub V₀ V hV D.M g).1 hg
   obtain ⟨u, huO, n, hnN, hgn⟩ :=
     s11_TenP_exists_mul (M := D.M) (P := P) hp hp2 hP (m : G) hmM
-  have huM : u ∈ D.M := uc22p21c_pCoreOf_le D.M huO
+  have huM : u ∈ D.M := UC22.uc22p20b_pCoreOf_le D.M huO
   have hu_stab : u ∈ stabTil V₀ V := hMt huM
   have hn_stab : n ∈ stabTil V₀ V := hMt hnN.1
   have hker : actTil V₀ V hV ⟨u, hu_stab⟩ = 1 := by

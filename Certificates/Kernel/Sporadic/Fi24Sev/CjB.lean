@@ -63,15 +63,15 @@ theorem cj_ok : ∀ c ∈ cj, cjOK NW NT sl c = true := by
     rw [e1, e2, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj, hci, hbj] at hk
     exact hk
   obtain ⟨b0, hb0⟩ : ∃ b, b ∈ cb := ⟨0, List.mem_cons_self⟩
-  have hA := (andB_true' (hpt b0 hb0)).1
+  have hA := (KS.Fi24FreeK.and_t (hpt b0 hb0)).1
   have h2 : agB NW NT (mW sl c.2.2.1) c.2.2.2 = true := by
     unfold agB
-    exact allL_of fun b hb => (andB_true' (andB_true' (hpt b hb)).2).1
+    exact allL_of fun b hb => (KS.Fi24FreeK.and_t (KS.Fi24FreeK.and_t (hpt b hb)).2).1
   have h3 : agB NW NT (c.2.2.2 ++ cubeW sl c.1)
       (lIf (Nat.beq c.2.1 (nat_lit 0)) (findU sl (nat_lit 66)) (findU sl (nat_lit 67)) ++
         c.2.2.2) = true := by
     unfold agB
-    exact allL_of fun b hb => (andB_true' (andB_true' (hpt b hb)).2).2
+    exact allL_of fun b hb => (KS.Fi24FreeK.and_t (KS.Fi24FreeK.and_t (hpt b hb)).2).2
   unfold cjOK
   rw [hA, h2, h3]
   rfl

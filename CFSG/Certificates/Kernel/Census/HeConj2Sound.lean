@@ -5,6 +5,12 @@ public import CFSG.Certificates.Kernel.Census.ToMain
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjW
 import CFSG.Certificates.Kernel.Census.ConjProof
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -52,17 +58,6 @@ theorem nodesP_basis (d : HeD) : (nodesP d).map NodeP.basis = d.nb := by
 theorem pcN_nodesP (d : HeD) : pcN n w (nodesP d) = cN2 n w d := by
   simp only [pcN, cN2, nodesP, Array.map_map]
   rfl
-
-theorem eqA_of_rep {t u : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hu : Rep n u g) : eqA n t u = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i hi
-  rw [beq_iff_eq, ht.apply hi, hu.apply hi]
-
-theorem conj_one_map {W : Type*} [Group W] (H : Subgroup W) :
-    H.map (MulAut.conj (1 : W)).toMonoidHom = H := by
-  rw [show (MulAut.conj (1 : W)).toMonoidHom = MonoidHom.id W by ext; simp, map_id]
 
 end T32
 
@@ -136,7 +131,7 @@ theorem tree32_sound {n w : Nat} {d : HeD} (h24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ 
     rw [← pcN_nodesP]
     exact CFSG.KC.Census.SP.cN_canon G Cb i
   have hbM : ∀ i < d.nb.size, nodesM[i]!.basis = d.nb[i]!.map (unpackP n w) := fun i hi => by
-    rw [hnodesM, CFSG.KC.Census.SP.map_get _ _ (by simpa [nodesP] using hi), nodesP_get]
+    rw [hnodesM, arr_map_get! _ _ (by simpa [nodesP] using hi), nodesP_get]
     rfl
   have hnode : ∀ i < d.nb.size, node32OK n w d (cN2 n w d) i = true :=
     fun i hi => List.all_eq_true.1 hn i (List.mem_range.2 hi)
@@ -199,7 +194,7 @@ theorem tree32_sound {n w : Nat} {d : HeD} (h24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ 
         rw [hbM i hi, Array.size_map, ← hlen]
         exact hk'
       have e : nodesM[i]!.basis[k]! = unpackP n w (ppcA n w d.xs (d.nm[i]!)[k]) := by
-        rw [hbM i hi, CFSG.KC.Census.SP.map_get _ _ (by rw [← hlen]; exact hk'), hk k hk']
+        rw [hbM i hi, arr_map_get! _ _ (by rw [← hlen]; exact hk'), hk k hk']
       exact Rep.unique (rep_of_validA (hbasis i (by omega) k hkb)) (by rw [e]; exact hpg _)
     unfold nodeSub nodeH
     congr 1
@@ -250,7 +245,7 @@ theorem tree32_sound {n w : Nat} {d : HeD} (h24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ 
   set csA := d.cs.map (unpackP n w) with hcsA
   set ciA := d.ci.map (unpackP n w) with hciA
   have huk : ∀ k (hk : k < d.us.size), usA[k]! = unpackP n w (d.us.toList[k]'(by simpa using hk)) :=
-    fun k hk => by rw [husA, CFSG.KC.Census.SP.map_get _ _ hk, getElem!_pos d.us k hk,
+    fun k hk => by rw [husA, arr_map_get! _ _ hk, getElem!_pos d.us k hk,
       Array.getElem_toList]
   simp only [invOK, Bool.and_eq_true, beq_iff_eq] at hinvM
   obtain ⟨⟨⟨himl, hus⟩, hwtl⟩, hwalk⟩ := hinvM
@@ -359,21 +354,21 @@ theorem tree32_sound {n w : Nat} {d : HeD} (h24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ 
         (nodeSub n nodesM i).map (MulAut.conj s).toMonoidHom = E)))
     (fun N => ∃ i < nodesM.size, nodeSub n nodesM i = N ∧ (d.wits[i]!).isMono = true) ?_
     (fun E₀ E ⟨i, hi, hEq, hm⟩ hle _ _ _ =>
-      ⟨i, hi, 1, one_mem _, by rw [conj_one_map, hEq]; exact hle, Or.inl hm⟩)
+      ⟨i, hi, 1, one_mem _, by rw [map_conj_one', hEq]; exact hle, Or.inl hm⟩)
     (nodeSub n nodesM) nodesM.size ?_ ?_ ?_ hES hE' hE4
   ·
     rintro E s hs ⟨i, hi, s', hs', hle, halt⟩
     refine ⟨i, hi, s⁻¹ * s', mul_mem (inv_mem hs) hs', ?_, ?_⟩
     · have := map_mono (f := (MulAut.conj s⁻¹).toMonoidHom) hle
-      rwa [CFSG.ComponentClassification.RankTwoSporadic.map_conj_map_conj,
-        CFSG.ComponentClassification.RankTwoSporadic.map_conj_map_conj, inv_mul_cancel,
-        conj_one_map] at this
+      rwa [Subgroup.map_conj_map_conj,
+        Subgroup.map_conj_map_conj, inv_mul_cancel,
+        map_conj_one'] at this
     · rcases halt with hm | ⟨hc, heq⟩
       · exact Or.inl hm
       · refine Or.inr ⟨hc, ?_⟩
-        rw [← CFSG.ComponentClassification.RankTwoSporadic.map_conj_map_conj, heq,
-          CFSG.ComponentClassification.RankTwoSporadic.map_conj_map_conj, inv_mul_cancel,
-          conj_one_map]
+        rw [← Subgroup.map_conj_map_conj, heq,
+          Subgroup.map_conj_map_conj, inv_mul_cancel,
+          map_conj_one']
   ·
     intro a ha ha2 ha1
     obtain ⟨k, hk, hua⟩ := hinvS a ha ha2 ha1
@@ -444,7 +439,7 @@ theorem tree32_sound {n w : Nat} {d : HeD} (h24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ 
         rwa [← mul_assoc] at this
     refine (eq_of_le_of_card_ge hle ?_).symm
     rw [card_map_of_injective (MulAut.conj s).injective, hcardN _ hj, hcard, ← hcardN i hi]
-    exact two_mul_card_le_sup hui
+    exact card_sup_zpowers_ge hui
   ·
     intro i hi h4
     have h := hnode i (by omega)
@@ -459,21 +454,12 @@ theorem tree32_sound {n w : Nat} {d : HeD} (h24 : n ≤ 2 ^ 24) (hw : n ≤ 2 ^ 
       omega
     | order4 _ _ _ _ => exact Or.inl ⟨i, hi, rfl, by rw [hW]; rfl⟩
     | closing _ _ _ _ _ _ _ _ _ _ _ =>
-      exact Or.inr ⟨i, hi, 1, one_mem _, (conj_one_map _).le,
-        Or.inr ⟨by rw [hW]; rfl, conj_one_map _⟩⟩
+      exact Or.inr ⟨i, hi, 1, one_mem _, (map_conj_one' _).le,
+        Or.inr ⟨by rw [hW]; rfl, map_conj_one' _⟩⟩
 
 namespace HWS
 
 variable {n : Nat}
-
-theorem nbeqT {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  rw [Nat.beq_eq]
-  exact h
-
-theorem nbeqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hh : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hh) h
 
 theorem eq_of_eqOnL' {X : Subgroup (Equiv.Perm (Fin n))} {bs : List Nat} (hX : BaseFaithful X bs)
     {f g : Nat → Nat} {u v : Equiv.Perm (Fin n)} (hf : RepF n f u) (hg : RepF n g v)
@@ -499,9 +485,9 @@ theorem repF_bpcAt {nfp : Nat → Nat → Nat} {uf : Nat → Nat} :
     intro y hy
     change strictN (bpcAt nfp uf fl xf (m / 2) y) (fun z => nIf(Nat.beq (m % 2) 1,
       xp nfp uf f F z, z)) = _
-    rw [strictN_val, pcG]
+    rw [QMdlK.strictN_q, pcG]
     by_cases hm : m % 2 = 1
-    · rw [nbeqT hm, ite_eq_left hm]
+    · rw [beq_t hm, ite_eq_left hm]
       exact (hx.comp ih) y hy
     · rw [nbeqF hm, ite_eq_right hm, one_mul]
       exact ih y hy
@@ -517,26 +503,16 @@ theorem repF_prodP {α : Type*} (φ : α → Nat → Nat) (ψ : α → Equiv.Per
     have ih := repF_prodP φ ψ L fun b hb => h b (List.mem_cons_of_mem a hb)
     intro x hx
     change strictN (prodP (L.map φ) x) (φ a) = _
-    rw [strictN_val, List.map_cons, List.prod_cons]
+    rw [QMdlK.strictN_q, List.map_cons, List.prod_cons]
     exact ((h a List.mem_cons_self).comp ih) x hx
 
 theorem repF_cmp {a ai b bi : Nat → Nat} {A A' B B' : Equiv.Perm (Fin n)} (ha : RepF n a A)
     (hai : RepF n ai A') (hb : RepF n b B) (hbi : RepF n bi B') :
     RepF n (cmp a ai b bi) (A * B * A' * B') := by
   intro x hx
-  simp only [cmp, strictN_val]
+  simp only [cmp, QMdlK.strictN_q]
   have := (ha.comp (hb.comp (hai.comp hbi))) x hx
   simpa only [mul_assoc] using this
-
-theorem mem_cent_closure {G : Type*} [Group G] {S : Set G} {x : G}
-    (h : ∀ s ∈ S, s * x = x * s) : x ∈ centralizer (closure S : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  induction hy using closure_induction with
-  | mem s hs => exact h s hs
-  | one => simp
-  | mul a b _ _ ha hb => rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
-  | inv a _ ha => rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ha, mul_inv_cancel_right]
 
 theorem mem_normalizer_of_conj_le {X : Subgroup (Equiv.Perm (Fin n))} {y : Equiv.Perm (Fin n)}
     (h : ∀ x ∈ X, y * x * y⁻¹ ∈ X) : y ∈ normalizer (X : Set (Equiv.Perm (Fin n))) := by
@@ -595,7 +571,7 @@ theorem hwOK_sound {n : Nat} {bs : List Nat} {X : Subgroup (Equiv.Perm (Fin n))}
     obtain ⟨⟨h1, h2⟩, h3⟩ := hp
     refine ⟨h1, h2, ?_⟩
     have h3' : eqOnL bs (fun x => nfp F (nfp FI x)) (fun x => x) = true := by
-      simpa only [idB, strictN_val] using h3
+      simpa only [idB, QMdlK.strictN_q] using h3
     exact eq_inv_of_mul_eq_one_right
       ((fixL_iff hX hbs ((hgR F h1).comp (hgR FI h2)) (mul_mem (hgX F h1) (hgX FI h2))).1 h3')
   have hcomm : ∀ F m, nfv F = true → commB nfp bs F (ep nfp uf fl xf m) = true →
@@ -603,7 +579,7 @@ theorem hwOK_sound {n : Nat} {bs : List Nat} {X : Subgroup (Equiv.Perm (Fin n))}
     intro F m hF hc
     have hc' : eqOnL bs (fun x => nfp F (ep nfp uf fl xf m x))
         (fun x => ep nfp uf fl xf m (nfp F x)) = true := by
-      simpa only [commB, eqB, strictN_val] using hc
+      simpa only [commB, eqB, QMdlK.strictN_q] using hc
     refine eq_of_eqOnL' hX ((hgR F hF).comp (hep m)) ((hep m).comp (hgR F hF)) ?_ hc'
     have := mul_mem (inv_mem (hgX F hF)) (hconjX m _ (hgX F hF))
     simpa only [mul_inv_rev, mul_assoc] using this
@@ -670,7 +646,7 @@ theorem hwOK_sound {n : Nat} {bs : List Nat} {X : Subgroup (Equiv.Perm (Fin n))}
         (ep nfp uf fl xf e)) fun z => ep nfp uf fl xf e (prodP (gf.map (GF.val nfp)) z))
         (pcG xs e * γ * pcG xs e * γ⁻¹) := by
       intro x hx
-      simp only [strictN_val]
+      simp only [QMdlK.strictN_q]
       have := ((hep e).comp (hγR.comp ((hep e).comp hγiR))) x hx
       simpa only [mul_assoc] using this
     have hyeq : pcG xs e * γ * pcG xs e * γ⁻¹ = ⁅pcG xs e, γ⁆ := by
@@ -715,7 +691,7 @@ theorem hwOK_sound {n : Nat} {bs : List Nat} {X : Subgroup (Equiv.Perm (Fin n))}
       have hrep : RepF n (fun x => strictN (strictN (nfp ci x) (ep nfp uf fl xf v)) fun z =>
           ep nfp uf fl xf v (nfp c z)) (pcG xs v * g c * pcG xs v * (g c)⁻¹) := by
         intro x hx
-        simp only [strictN_val]
+        simp only [QMdlK.strictN_q]
         have := ((hep v).comp ((hgR c vc).comp ((hep v).comp rci))) x hx
         simpa only [mul_assoc] using this
       have hvX := hEX hvE
@@ -736,7 +712,7 @@ theorem hwOK_sound {n : Nat} {bs : List Nat} {X : Subgroup (Equiv.Perm (Fin n))}
       intro j hj'
       obtain ⟨v1, v2, e2⟩ := hGv _ hj'
       by_cases hm : j % 2 = 0
-      · have hb : Nat.beq (Nat.mod j 2) 0 = true := nbeqT hm
+      · have hb : Nat.beq (Nat.mod j 2) 0 = true := beq_t hm
         simp only [hb, _root_.Bool.cond_true, lE, ite_eq_left hm]
         exact ⟨hgR _ v1, hgX _ v1⟩
       · have hb : Nat.beq (Nat.mod j 2) 0 = false := nbeqF hm
@@ -850,7 +826,7 @@ theorem hwOK_sound {n : Nat} {bs : List Nat} {X : Subgroup (Equiv.Perm (Fin n))}
         have hc : ∀ F, nfv F = true → (∀ m ∈ bm, commB nfp bs F (ep nfp uf fl xf m) = true) →
             g F ∈ X ⊓ centralizer (nodeH xs bm : Set (Equiv.Perm (Fin n))) := by
           intro F hF hb
-          refine ⟨hgX F hF, mem_cent_closure ?_⟩
+          refine ⟨hgX F hF, suzFive_mem_centralizer_closure ?_⟩
           rintro _ ⟨m, hm, rfl⟩
           exact (hcomm F m hF (hb m hm)).symm
         have m1 := hc _ w1 fun m hm => by

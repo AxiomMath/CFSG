@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec12A
 import CFSG.RankThree.PartOne.S12.PerfectOddPrime
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,17 +34,6 @@ theorem isPerfect_map_subtype' {H : Subgroup G} {L : Subgroup H} (hL : Group.IsP
     Group.IsPerfect (L.map H.subtype) :=
   Group.IsPerfect.ofSurjective (f := (L.equivMapOfInjective H.subtype
     H.subtype_injective).toMonoidHom) (MulEquiv.surjective _)
-
-omit [Finite G] in
-theorem isPerfect_sSup_of_forall_isPerfect' {S : Set (Subgroup G)}
-    (h : ∀ M ∈ S, Group.IsPerfect M) : Group.IsPerfect (sSup S : Subgroup G) := by
-  rw [Subgroup.isPerfect_iff]
-  refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_) (sSup_le fun M hM => ?_)
-  · rw [commutatorElement_def]
-    exact (sSup S).mul_mem ((sSup S).mul_mem ((sSup S).mul_mem ha hb) ((sSup S).inv_mem ha))
-      ((sSup S).inv_mem hb)
-  · calc M = ⁅M, M⁆ := (Subgroup.isPerfect_iff.mp (h M hM)).symm
-      _ ≤ ⁅sSup S, sSup S⁆ := Subgroup.commutator_mono (le_sSup hM) (le_sSup hM)
 
 omit [Finite G] in
 theorem mem_of_pow_eq_one_of_mem_sup_centralizer' {p : ℕ} {L' T : Subgroup G}
@@ -158,7 +148,7 @@ theorem kZero_le_of_mem_torusImage {p : ℕ} {A : Subgroup G} {c : G} {L E : Sub
     exact isPerfect_map_subtype' hK.1.1
   have hTC : T ≤ Subgroup.centralizer ((L ⊓ X : Subgroup G) : Set G) := sSup_le hSC
   have hTE : T ≤ Subgroup.centralizer (E : Set G) := sSup_le hSE
-  have hTp : Group.IsPerfect T := isPerfect_sSup_of_forall_isPerfect' hSp
+  have hTp : Group.IsPerfect T := isPerfect_sSup_of_forall_isPerfect hSp
   have hT3 : ¬ p ∣ Nat.card T := by
     intro hdvd
     obtain ⟨e, he, hecenter⟩ := exists_pow_eq_one_not_mem_center_of_isPerfect hp2 hTp hdvd

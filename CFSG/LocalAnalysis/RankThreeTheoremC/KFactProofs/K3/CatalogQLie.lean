@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.FiveCover
 public import CFSG.ClassicalInvolution.Asc77.AscSCH19
 public import CFSG.ClassicalInvolution.WeakCT.Center
 public import CFSG.ClassicalInvolution.Phan.Center
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -116,7 +117,7 @@ theorem k3CatalogQLie_of_table (hGA : GriessAllModelsStatement) : K3CatalogQLie 
   obtain ⟨t, n, p, f, hm⟩ := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.exists_lieModel d
   have hM : Nat.card (hopfMultiplier S) =
       CFSG.RankThree.PartTwo.Sec4.Census.tableOrder t n p f := by
-    rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr
       e]
     exact (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA hm).2
   by_cases hex : ∃ q : ℕ, q.Prime ∧ 5 ≤ q ∧ q ∣ Nat.card (hopfMultiplier S)

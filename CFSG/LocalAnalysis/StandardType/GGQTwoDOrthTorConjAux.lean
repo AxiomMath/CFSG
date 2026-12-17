@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthTorDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthRealize
 import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthPathsMoves
 import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,12 +38,6 @@ theorem plh_permAut_inv {p k : ℕ} (σ : Equiv.Perm (Fin k)) :
     (SpCoord.permAut (p := p) σ)⁻¹ = SpCoord.permAut σ⁻¹ :=
   inv_eq_of_mul_eq_one_right (plh_permAut_mul_inv σ)
 
-theorem plh_sgnAut_inv {p k : ℕ} (i : Fin k) :
-    (SpCoord.sgnAut (p := p) i)⁻¹ = SpCoord.sgnAut i := by
-  have h := SpCoord.sgnAut_sq (p := p) i
-  rw [pow_two] at h
-  exact inv_eq_of_mul_eq_one_right h
-
 theorem plh_toAdd_torStd {p r a₀ : ℕ} (j : Fin r) :
     Multiplicative.toAdd (torStd p r a₀ j) = if j.val < a₀ then 0 else 1 := by
   unfold torStd
@@ -49,30 +45,10 @@ theorem plh_toAdd_torStd {p r a₀ : ℕ} (j : Fin r) :
   · rw [toAdd_one]
   · rw [toAdd_ofAdd]
 
-theorem plh_zmod_three (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  revert x
-  decide
-
 theorem plh_zmod_sign_three {p : ℕ} (hp : p = 3) (x : ZMod p) :
     (if x = -1 then (-1 : ZMod p) else 1) * x = if x = 0 then 0 else 1 := by
   subst p
-  rcases plh_zmod_three x with rfl | rfl | rfl <;> decide
-
-theorem plh_card_filter_fin_le (n a : ℕ) :
-    (Finset.univ.filter (fun i : Fin n => a ≤ i.val)).card = n - a := by
-  symm
-  rw [← Finset.card_fin (n - a)]
-  refine Finset.card_bij (fun j (_ : j ∈ (Finset.univ : Finset (Fin (n - a)))) =>
-    (⟨a + j.val, by have := j.isLt; omega⟩ : Fin n)) ?_ ?_ ?_
-  · intro j _
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    omega
-  · intro j₁ _ j₂ _ h
-    exact Fin.ext (by simpa using congrArg Fin.val h)
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    refine ⟨⟨i.val - a, by omega⟩, Finset.mem_univ _, ?_⟩
-    exact Fin.ext (by simp; omega)
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases x with rfl | rfl | rfl <;> decide
 
 theorem omSigned_exists_refl_conj {p r : ℕ} {w : MulAut (Fin r → Multiplicative (ZMod p))}
     (hw : w ∈ omSigned p r) (x : OmPlusIdx r) :
@@ -241,7 +217,7 @@ theorem plh_torFactor_map_conj {μ : Φ.V ≃ₗ[Φ.F] Φ.V}
     obtain ⟨x', y', hnc', hrank2'⟩ := hxy
     refine ⟨IsQuasisimple.of_mulEquiv e'.symm hqs,
       ⟨lab, hΛ, ?_, hn, htag, htwD⟩, ?_⟩
-    · exact ggHasLabel_of_mulEquiv
+    · exact ggTP_hasLabel_of_mulEquiv
         (QuotientGroup.congr _ _ e' (Subgroup.map_center_eq e')) hhas
     · obtain ⟨x, hx⟩ := omSigned_exists_refl_conj ((omSigned p Φ.r).inv_mem hws) x'
       obtain ⟨y, hy⟩ := omSigned_exists_refl_conj ((omSigned p Φ.r).inv_mem hws) y'

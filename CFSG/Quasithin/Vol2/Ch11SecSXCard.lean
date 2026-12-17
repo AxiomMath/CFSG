@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
 public import CFSG.Quasithin.Vol2.Ch11SecSX1
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -26,7 +29,7 @@ theorem le_pCoreOf_of_mem_sectionCentralizer {B : Subgroup G} {K : Type} [Field 
     obtain ⟨l, rfl⟩ := hφs g
     have h2 : (⟨y, hyB⟩ : ↥B) * l * (⟨y, hyB⟩ : ↥B)⁻¹ * l⁻¹ ∈ CFSG.pCore 2 ↥B := by
       have h1 := hyc l l.2
-      rw [pCoreOf_two_eq_map] at h1
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore] at h1
       obtain ⟨w, hw, hwe⟩ := h1
       have : w = (⟨y, hyB⟩ : ↥B) * l * (⟨y, hyB⟩ : ↥B)⁻¹ * l⁻¹ :=
         Subtype.ext (by simpa using hwe)
@@ -39,7 +42,7 @@ theorem le_pCoreOf_of_mem_sectionCentralizer {B : Subgroup G} {K : Type} [Field 
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h3
     exact h3.symm
   have hsimple := isSimpleGroup_SL2 hn hK
-  obtain ⟨-, -, a, b, hab⟩ := isQuasisimple_SL2 (exists_finset_card_four hn hK)
+  obtain ⟨-, -, a, b, hab⟩ := isQuasisimple_SL2 (NQCat.exists_finset_card_four_of_card hn hK)
   have hcbot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) with h | h
@@ -55,7 +58,7 @@ theorem le_pCoreOf_of_mem_sectionCentralizer {B : Subgroup G} {K : Type} [Field 
     rw [hφ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hz
     exact hz
-  rw [pCoreOf_two_eq_map]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   exact ⟨_, hk, rfl⟩
 
 variable {T L I V₁ V₂ X : Subgroup G} {n : ℕ}
@@ -65,7 +68,7 @@ theorem cartan_inf_lOf_inf_sectionCentralizer (hN : NatFacts) (h1102 : Stmt11_0_
     X ⊓ LOf L V₁ ⊓ sectionCentralizer (LOf L V₁) (pCoreOf 2 (LOf L V₁)) = ⊥ := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := lOf_quot_SL2 hN h1102 h (Or.inl rfl) hV₁
   have hle := le_pCoreOf_of_mem_sectionCentralizer h.one_lt hF e
-  have hodd := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (LOf L V₁)) hX.2.1
+  have hodd := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (LOf L V₁)) hX.2.1
   refine eq_bot_iff.mpr fun x hx => ?_
   have : x ∈ pCoreOf 2 (LOf L V₁) ⊓ X := ⟨hle ⟨hx.1.2, hx.2⟩, hx.1.1⟩
   rw [hodd] at this
@@ -88,7 +91,7 @@ theorem card_cartan (hc : CartanL L V₁ V₂ X)
   have h2 := Subgroup.relIndex_mul_card N A
   rw [hNA, Subgroup.card_bot, mul_one, hc.cardX₁] at h2
   have h3 := Subgroup.relIndex_mul_card N (A ⊔ N)
-  rw [relIndex_sup_eq' hAN, h2, inf_eq_left.mpr le_sup_right, hc.card₁] at h3
+  rw [relIndex_sup_right_of_le_normalizer hAN, h2, inf_eq_left.mpr le_sup_right, hc.card₁] at h3
   rw [hX, ← h3]
 
 omit [Finite G] in

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO1bE
 public import CFSG.Quasithin.Vol2.Ch11SecGFacts
 public import CFSG.Quasithin.Vol2.Ch11SecO1bD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,7 +55,7 @@ theorem fix_spHyp_of_relIndex (hS : SecD.NatSetting11 G T L I n) (hK : Nat.card 
       rw [hu, hf.map_mul, hf.map_inv, hw, hw, sub_smul, Matrix.mulVec_sub]
       abel
     have h4 := congrArg f h2
-    rw [hxN, hfu, KA.gconj_mulVec_sp, mat_inv_mulVec] at h4
+    rw [hxN, hfu, C11P9B.mat_conj_mulVec, mat_inv_mulVec] at h4
     have h5 := congrArg (fun v => mat 2 K g⁻¹ *ᵥ v) h4
     simp only [mat_inv_mulVec, Matrix.mulVec_smul] at h5
     exact hNy (smul_right_injective _ (sub_ne_zero.mpr (Ne.symm hcc)) h5)
@@ -117,10 +118,10 @@ theorem r1CommFact_holds : R1CommFact := by
           Subgroup.mem_bot.mp (h3 ▸ Subgroup.commutator_mem_commutator hwV₃ ha)
         have h1 : SecA.conjV (fsuV T I) a (hAV ha) w = w := by
           have h2 : ((SecA.conjV (fsuV T I) a (hAV ha) w * w⁻¹)⁻¹ : ↥(fsuV T I)) = 1 :=
-            Subtype.ext (by rw [← commutator_coe_eq (hAV ha) w, hc]; rfl)
+            Subtype.ext (by rw [← SecB.K7.commutator_eq_inv (hAV ha) w, hc]; rfl)
           rwa [inv_eq_one, mul_inv_eq_one] at h2
         have h4 := congrArg f h1
-        rw [hN, hw, KA.gconj_mulVec_sp, mat_inv_mulVec] at h4
+        rw [hN, hw, SecA.C11P9B.mat_conj_mulVec, mat_inv_mulVec] at h4
         have h5 := congrArg (fun v => mat 2 K g⁻¹ *ᵥ v) h4
         simpa only [mat_inv_mulVec] using h5
       · obtain ⟨v', hv'⟩ := hf.surj (c • f v)

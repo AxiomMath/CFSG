@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Untw
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.FieldTw
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Fi22
 
 public section
 
@@ -16,41 +19,11 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
 
-theorem lieCompsExport_of_congr_exc {q : ℕ} {S G : Type} [Group S] [Group G] (e : S ≃* G)
-    {β : MulAut S} (h : LieCompsExport q (MulAut.congr e β)) : LieCompsExport q β := by
-  have hfix : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* G) := by
-    ext x
-    rw [mem_fixSubgroup]
-    refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-    rw [mem_fixSubgroup]
-    show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-    exact e.eq_symm_apply.symm
-  have hmapc : ∀ {K : Subgroup S}, IsComponentOf K (fixSubgroup β) →
-      IsComponentOf (K.map (e : S →* G)) (fixSubgroup (MulAut.congr e β)) := fun hK => by
-    rw [hfix]
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hK
-  refine ⟨LieSemisimple.perfectInLayer_of_congr e β h.layer, fun K hK => ?_⟩
-  obtain ⟨X, _, _, hX, f, hf, hfk⟩ := h.comps _ (hmapc hK)
-  let g : ↥(K.map (e : S →* G)) ≃* ↥K :=
-    (K.equivMapOfInjective (e : S →* G) e.injective).symm
-  refine ⟨X, inferInstance, inferInstance, hX, (g : _ →* ↥K).comp f, g.surjective.comp hf, ?_⟩
-  intro x hx
-  apply hfk
-  rw [MonoidHom.mem_ker] at hx ⊢
-  apply g.injective
-  rw [map_one]
-  exact hx
-
-theorem congr_conj_exc {S G : Type} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem conj_symm_eq_of_congr_eq_conj {S G : Type} [Group S] [Group G] (e : S ≃* G)
     {β : MulAut S} {g : G} (h : MulAut.congr e β = MulAut.conj g) :
     MulAut.conj (e.symm g) = β := by
   apply (MulAut.congr e).injective
-  rw [h, congr_conj_exc, MulEquiv.apply_symm_apply]
+  rw [h, congr_conj', MulEquiv.apply_symm_apply]
 
 theorem pow_mul_mem_of_normalizer {G : Type*} [Group G] (N : Subgroup G) {t c : G}
     (ht : t ∈ Subgroup.normalizer (N : Set G)) (hc : c ∈ N) {m : ℕ} (htm : t ^ m = 1) :
@@ -70,19 +43,6 @@ theorem pow_mul_mem_of_normalizer {G : Type*} [Group G] (N : Subgroup G) {t c : 
   obtain ⟨c', hc', hn⟩ := key m
   rw [hn, htm, one_mul]
   exact hc'
-
-theorem mem_of_pow_eq_one_of_pow_mem {G : Type*} [Group G] (N : Subgroup G) {x : G} {p m : ℕ}
-    (hcop : Nat.Coprime p m) (hxp : x ^ p = 1) (hxm : x ^ m ∈ N) : x ∈ N := by
-  obtain ⟨a, b, hab⟩ : ∃ a b : ℤ, a * p + b * m = 1 := by
-    have := Nat.isCoprime_iff_coprime.2 hcop
-    obtain ⟨a, b, h⟩ := this
-    exact ⟨a, b, h⟩
-  have h1 : (x ^ p) ^ a * (x ^ m) ^ b = x := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add]
-    rw [show (p : ℤ) * a + (m : ℤ) * b = 1 by linarith, zpow_one]
-  rw [hxp, one_zpow, one_mul] at h1
-  rw [← h1]
-  exact zpow_mem hxm b
 
 theorem coprime_card_sub_one {p n : ℕ} (hp : p.Prime) (hn : 0 < n) (hpn : p ∣ n) :
     Nat.Coprime p (n - 1) := by
@@ -128,7 +88,7 @@ theorem mem_adjointGroup_of_pow_eq_one_of_dvd {τ : Tag} {K : Type} [Field K] [F
   obtain ⟨b, j, hj, rfl⟩ := hw
   have hm : (rootDiagUnit τ b * j) ^ (Nat.card K - 1) ∈ adjointGroup τ K := by
     have hd : rootDiagUnit τ b ^ (Nat.card K - 1) = 1 := by
-      refine rootDiagUnit_pow_eq_one_of_forall fun i => Units.ext ?_
+      refine Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one fun i => Units.ext ?_
       rw [Units.val_pow_eq_pow_val, Nat.card_eq_fintype_card]
       exact FiniteField.pow_card_sub_one_eq_one _ (b i).ne_zero
     exact pow_mul_mem_of_normalizer (adjointGroup τ K)
@@ -179,7 +139,7 @@ theorem mem_twistedE6RootGroup_of_pow_eq_one_of_dvd {K : Type} [Field K] [Finite
       ((le_sup_right : twistedE6DiagGL K σ ≤ twistedE6InndiagGL K σ) ht)
   have htm : t ^ (Nat.card K - 1) = 1 := by
     obtain ⟨u, rfl⟩ := ht
-    refine rootDiagUnit_pow_eq_one_of_forall fun i => Units.ext ?_
+    refine Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one fun i => Units.ext ?_
     rw [Units.val_pow_eq_pow_val, Nat.card_eq_fintype_card]
     exact FiniteField.pow_card_sub_one_eq_one _ (Units.ne_zero _)
   have hm : (c * t) ^ (Nat.card K - 1) ∈ twistedE6RootGroup K σ := by
@@ -221,7 +181,7 @@ theorem lieCompsExport_untwP {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have hβ' : MulAut.congr e' β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hβ1' : MulAut.congr e' β ≠ 1 := fun h =>
     hβ1 ((MulAut.congr e').injective (h.trans (map_one _).symm))
-  refine lieCompsExport_of_congr_exc e' ?_
+  refine LieCompsExport.of_congr e' ?_
   have hG2K : τ = .G2 → 3 ≤ Nat.card K := fun h => hK ▸ hG2 q hv h
   have hdisp : (∃ (σ : K ≃+* K) (ψ : MulAut ↥(adjointGroup τ K)),
       σ ≠ 1 ∧ ψ * MulAut.congr e' β * ψ⁻¹ = entrywiseAdjointAut τ σ) ∨
@@ -275,7 +235,7 @@ theorem lieCompsExport_twE6P {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have hβ' : MulAut.congr e' β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hβ1' : MulAut.congr e' β ≠ 1 := fun h =>
     hβ1 ((MulAut.congr e').injective (h.trans (map_one _).symm))
-  refine lieCompsExport_of_congr_exc e' ?_
+  refine LieCompsExport.of_congr e' ?_
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form q.prime_p q.exponent_pos K hK σ hσ
   by_cases hΘβ : Θ (MulAut.congr e' β) = 1
@@ -323,7 +283,7 @@ theorem lieCompsExport_triD4P {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have hβ' : MulAut.congr e' β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hβ1' : MulAut.congr e' β ≠ 1 := fun h =>
     hβ1 ((MulAut.congr e').injective (h.trans (map_one _).symm))
-  refine lieCompsExport_of_congr_exc e' ?_
+  refine LieCompsExport.of_congr e' ?_
   by_cases hΘβ : Θ (MulAut.congr e' β) = 1
   · have hmem : MulAut.congr e' β ∈ (MulAut.conj : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
         MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range := by

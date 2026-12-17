@@ -62,8 +62,8 @@ theorem mem_barCent_iff {K : Subgroup G} {g : G} :
         ⟨(g * k * g⁻¹)⁻¹ * k, K.mul_mem (K.inv_mem ((Subgroup.mem_normalizer_iff.mp hg k).mp
           k.2)) k.2⟩ := rfl
     rw [hc]
-    have hN := mem_normalizer_pCoreOf (Subgroup.le_normalizer k.2)
-    have hN' := mem_normalizer_pCoreOf (Subgroup.le_normalizer (K.inv_mem k.2))
+    have hN := zb_normalizes_pCoreOf (Subgroup.le_normalizer k.2)
+    have hN' := zb_normalizes_pCoreOf (Subgroup.le_normalizer (K.inv_mem k.2))
     constructor
     · intro h
       have h1 : (g * k * g⁻¹)⁻¹ * k ∈ pCoreOf 2 K := ⟨_, h, rfl⟩
@@ -106,19 +106,19 @@ theorem barCent_conjugate (K : Subgroup G) (s : G) :
     have := E3.conjSubgroup_normalizer K s
     exact ⟨fun h => this ▸ h, fun h => this.symm ▸ h⟩
   ext x
-  rw [SecA.mem_conjugate_iff, mem_barCent_iff, mem_barCent_iff, SecA.pCoreOf_conjugate, hN]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, mem_barCent_iff, mem_barCent_iff, SecA.pCoreOf_conjugate, hN]
   refine and_congr_right fun _ => ⟨fun hx k hk => ?_, fun hx k hk => ?_⟩
   · have hk' : s⁻¹ * k * s ∈ CFSG.conjugate K s := by
-      rw [SecA.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : s * (s⁻¹ * k * s) * s⁻¹ = k := by group
       rw [e]
       exact hk
     have h1 := hx _ hk'
-    rw [SecA.mem_conjugate_iff] at h1
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     have e : s * (x * (s⁻¹ * k * s) * x⁻¹ * (s⁻¹ * k * s)⁻¹) * s⁻¹ =
         s * x * s⁻¹ * k * (s * x * s⁻¹)⁻¹ * k⁻¹ := by group
     rwa [e] at h1
-  · rw [SecA.mem_conjugate_iff] at hk ⊢
+  · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hk ⊢
     have h1 := hx _ hk
     have e : s * x * s⁻¹ * (s * k * s⁻¹) * (s * x * s⁻¹)⁻¹ * (s * k * s⁻¹)⁻¹ =
         s * (x * k * x⁻¹ * k⁻¹) * s⁻¹ := by group

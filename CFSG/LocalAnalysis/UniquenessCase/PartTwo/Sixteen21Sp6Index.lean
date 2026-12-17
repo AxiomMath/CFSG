@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen21Inputs
 public import TauCeti.GroupTheory.Sylow.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -24,19 +26,6 @@ private def fixedAdd {n : Type*} [Fintype n] [DecidableEq n] {K : Type*} [Field 
     rw [MulAction.mem_fixedBy] at hx ⊢
     rw [Units.smul_def] at hx ⊢
     rw [smul_neg, hx]
-
-private theorem fixedPoints_zpowers_eq_fixedBy {G V : Type*} [Group G] [MulAction G V] (g : G) :
-    MulAction.fixedPoints (Subgroup.zpowers g) V = MulAction.fixedBy V g := by
-  ext v
-  rw [MulAction.mem_fixedPoints, MulAction.mem_fixedBy]
-  constructor
-  · intro h
-    simpa using h ⟨g, Subgroup.mem_zpowers g⟩
-  · intro h j
-    rw [Subgroup.smul_def]
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp j.2
-    rw [← hk]
-    exact MulAction.mem_fixedBy_zpow h k
 
 private theorem card_modEq_card_inter_fixedBy {G V : Type*} [Group G] [MulAction G V] [Finite V]
     (g : G) {p : ℕ} [Fact p.Prime] (hg : orderOf g = p) (S : Set V)
@@ -81,7 +70,7 @@ private theorem card_modEq_card_fixedAdd {n : Type*} [Fintype n] [DecidableEq n]
     apply IsPGroup.of_card (n := 1)
     rw [Nat.card_zpowers, hg, pow_one]
   have h := hP.card_modEq_card_fixedPoints (α := n → K)
-  rwa [fixedPoints_zpowers_eq_fixedBy g] at h
+  rwa [FiveTransitive.CentralizingSingletonFixed.fixed_zpowers g] at h
 
 private theorem card_modEq_card_inf_fixedAdd {n : Type*} [Fintype n] [DecidableEq n] {K : Type*}
     [Field K] [Finite K] (g : GL n K) {p : ℕ} [Fact p.Prime] (hg : orderOf g = p)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecFH
 public import CFSG.Quasithin.Vol2.Ch10SecFS4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem not_mem_centralizer_VZ
   have h2' : T ⊓ CFSG.conjugate L t ≤ Subgroup.centralizer (VZ T H : Set G) := by
     intro y hy
     have hty : t * y * t⁻¹ ∈ T ⊓ L :=
-      ⟨T.mul_mem (T.mul_mem ht hy.1) (T.inv_mem ht), mem_conjugate_iff'.mp hy.2⟩
+      ⟨T.mul_mem (T.mul_mem ht hy.1) (T.inv_mem ht), ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy.2⟩
     have h3 := (Subgroup.mem_normalizer_iff.mp (hCN (T.inv_mem ht)) _).mp (h1 hty)
     simpa [mul_assoc] using h3
   have h3 : pCoreOf 2 (fsuL0 T L) ≤ Subgroup.centralizer (VZ T H : Set G) := by
@@ -62,13 +64,13 @@ theorem not_mem_centralizer_VZ
     le_inf inf_le_left ((SecA.T0_le_sup h37 h38 hyp ht htn).trans (sup_le (sup_le h1 h2') h3))
   have hTR : T ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (VZ T H : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le Subgroup.le_normalizer hCN
+    le_normalizer_inf_of Subgroup.le_normalizer hCN
   have hNR := SecE.normalizer_le_fsuM_of_T0_le h311 h331 h37 h38 hshape hyp (Or.inr h2) hT0
     inf_le_left hTR
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hTH
   have hHC : H ≤ Subgroup.normalizer
       ((H ⊓ Subgroup.centralizer (VZ T H : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le Subgroup.le_normalizer
+    le_normalizer_inf_of Subgroup.le_normalizer
       (SecA.le_normalizer_centralizer (le_normalizer_conjClosure _ H))
   have hRsyl := B6.isSylowTwoOf_inf_normal hTsyl inf_le_left hHC
   have hTC : T ⊓ (H ⊓ Subgroup.centralizer (VZ T H : Set G)) =

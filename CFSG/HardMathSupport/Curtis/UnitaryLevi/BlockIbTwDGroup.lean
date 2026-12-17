@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbTwDMinus
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbTwDFixed
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbTwDAbs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,11 +37,6 @@ theorem oddOrderIsometry_of_mem (hB : (polarBilin Q).Nondegenerate) {g : ↥(Ome
     rw [this]; exact three_ne_zero_of_charTwo,
     fun v hv => hB.1 v fun w => by rw [polarBilin_apply_apply]; exact hv w⟩
 
-theorem commutator_subgroupOf_self {G : Type*} [Group G] {V D : Subgroup G} (hVD : V ≤ D)
-    (hV : ⁅V, V⁆ = V) : ⁅V.subgroupOf D, V.subgroupOf D⁆ = V.subgroupOf D := by
-  apply Subgroup.map_injective D.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hVD, hV]
-
 theorem exists_perfect_of_perfectThreeIn {g : ↥(OmegaOf Q)}
     (hP : PerfectThreeIn (isometryCentralizer Q (g : V ≃ₗ[K] V))) :
     ∃ V₀ : Subgroup ↥(OmegaOf Q), V₀ ≤ Subgroup.centralizer ({g} : Set ↥(OmegaOf Q)) ∧
@@ -51,7 +47,7 @@ theorem exists_perfect_of_perfectThreeIn {g : ↥(OmegaOf Q)}
   have hVD : V₁ ≤ OmegaOf Q := by
     rw [← hV₁]
     exact Subgroup.commutator_mono hV₁O hV₁O
-  refine ⟨V₁.subgroupOf (OmegaOf Q), ?_, commutator_subgroupOf_self hVD hV₁, ?_⟩
+  refine ⟨V₁.subgroupOf (OmegaOf Q), ?_, perfect_subgroupOf hVD hV₁, ?_⟩
   · intro y hy
     rw [Subgroup.mem_subgroupOf] at hy
     have := (mem_isometryCentralizer.mp (hV₁C hy)).2

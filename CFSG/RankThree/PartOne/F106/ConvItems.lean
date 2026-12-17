@@ -29,14 +29,14 @@ theorem card_carrier_eq_sporadicOrder {s : SporadicName} (hs : s ∈ sporadicsTh
   · exact CFSG.Sporadic.Mathieu.card_M11
   · exact CFSG.Sporadic.Mathieu.card_M12
   · exact CFSG.Sporadic.Mathieu.card_M22
-  · exact CFSG.RankThree.PartOne.CTP.card_M23
+  · exact Sporadic.Schreier.m23_card
   · exact CFSG.Sporadic.Mathieu.card_M24
   · exact CFSG.Sporadic.J1.card_J1
   · exact CFSG.Sporadic.J2.card_J2
   · exact CFSG.Sporadic.J3.card_J3
   · exact CFSG.Sporadic.J4.card_J4
   · exact CFSG.Sporadic.McL.card_McL
-  · exact CFSG.Sporadic.Ly.card_Ly
+  · exact CFSG.Sporadic.Ly.card_Ly'
   · exact CFSG.Sporadic.HS.card_HS
   · exact CFSG.Sporadic.He.card_He
   · exact CFSG.Sporadic.Suz.card_Suz
@@ -45,7 +45,7 @@ theorem card_carrier_eq_sporadicOrder {s : SporadicName} (hs : s ∈ sporadicsTh
   · exact CFSG.Sporadic.Co3.card_Co3
   · exact CFSG.Sporadic.Co2.card_Co2
   · exact CFSG.Sporadic.HN.card_HN
-  · exact CFSG.RankThree.PartOne.CTP.card_Th
+  · exact CFSG.Sporadic.Th.card_nativeTh_kernel
 
 section Items
 

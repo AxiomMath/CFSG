@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsOrthSpin
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParams
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -28,11 +29,6 @@ theorem false_of_isClassicalMember3_of_spin [Finite (spinGroup Q)] {X : Type} [G
 end Spin
 
 section Tags
-
-private theorem odd_card_galoisField_of_ne_two {r e : ℕ} [Fact r.Prime] (hr2 : r ≠ 2)
-    (he : 1 ≤ e) : Odd (Nat.card (GaloisField r e)) := by
-  rw [GaloisField.card r e (by omega)]
-  exact (Fact.out (p := r.Prime)).odd_of_ne_two hr2 |>.pow
 
 theorem classicalMemberParameters3At_POmegaOdd : ClassicalMemberParameters3At .POmegaOdd := by
   intro n r e hr hr2 hadm hne X _ _ ψ hψ hker L z h

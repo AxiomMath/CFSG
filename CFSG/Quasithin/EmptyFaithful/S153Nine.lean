@@ -36,7 +36,7 @@ theorem VZ_le_Y153 (h113 : StageLemma14113) (h : Hyp153 G T Mc M) : VZ T M ≤ Y
 theorem VZ_le_pCoreOf_Y153 (h113 : StageLemma14113) (h : Hyp153 G T Mc M) :
     VZ T M ≤ pCoreOf 2 (Y153 Mc M) :=
   le_pCoreOf_of_le_normalizer 2 (h.VZ_le_Y153 h113)
-    ((Y153_le Mc M).trans h.le_normalizer) (B2F.isPGroup_of_isElemAbelian h.elemAbelian)
+    ((Y153_le Mc M).trans h.le_normalizer) (G92.isPGroup_two_of_elem h.elemAbelian)
 
 end Hyp153
 

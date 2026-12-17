@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SplitExc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.GLBCoreNormalizer
 public import CFSG.RankThree.PartTwo.KFacts.L34NormalizerMax
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,10 +14,6 @@ namespace KFactProofs.UPrimeExcL34
 
 open CFSG.Open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open KFactProofs.L34Local
-
-theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 theorem card_sylow_three_of_isLinThreeFour {K : Type} [Group K] [Finite K]
     (hK : IsLinThreeFour K) (T : Sylow 3 K) : Nat.card (T : Subgroup K) = 9 := by

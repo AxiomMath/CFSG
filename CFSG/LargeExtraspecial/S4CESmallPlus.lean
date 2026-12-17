@@ -59,17 +59,6 @@ theorem zpowers_le_normalizer_of_conj {x y : G} {k l : ℤ} (h1 : x * y * x⁻¹
     rw [e, ← conj_zpow, inv_inv, h2, ← zpow_mul]
     exact zpow_mem (mem_zpowers y) _
 
-theorem zpowers_le_normalizer_of_commute {x y : G} (h : x * y = y * x) :
-    zpowers x ≤ normalizer (zpowers y : Set G) :=
-  zpowers_le_normalizer_of_conj (k := 1) (l := 1) (by rw [h, mul_inv_cancel_right, zpow_one])
-    (by rw [mul_assoc, ← h, inv_mul_cancel_left, zpow_one])
-
-theorem zpowers_le_normalizer_of_inv {t y : G} (ht : t * t = 1) (h : t * y * t⁻¹ = y⁻¹) :
-    zpowers t ≤ normalizer (zpowers y : Set G) := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  exact zpowers_le_normalizer_of_conj (k := -1) (l := -1) (by rw [h, zpow_neg_one])
-    (by rw [show t⁻¹ * y * t = t * y * t⁻¹ by rw [hti], h, zpow_neg_one])
-
 end Group
 
 namespace CEHyp

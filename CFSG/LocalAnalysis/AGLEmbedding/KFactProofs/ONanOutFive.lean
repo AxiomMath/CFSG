@@ -17,7 +17,7 @@ theorem kFactOutFiveCyclicDvd : KFactOutFiveCyclicDvd := by
   have : Group.IsPerfect ↥L := OutElemRank.isPerfect_of_quasisimple hq
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hq.2
   exact OutFive.false_of_outPlaneSeries
-    (OutFive.outPlaneSeries_of_catalogGroup (OutElemRank.exists_noncomm_of_quasisimple hq) hcat
+    (OutFive.outPlaneSeries_of_catalogGroup (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) hcat
       Nat.prime_five (by norm_num)) hEN hE hcard hdisj hQL hQE hirr
 
 end CFSG.AGLEmbedding

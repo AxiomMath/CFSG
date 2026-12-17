@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.NormalFourAffineAction
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
 public import CFSG.CharacterTheory.Semidihedral.Principal.NormalPrimeInversionInvolutionSum
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -315,7 +316,7 @@ theorem order_one_twenty_four_by_five_local_principal_block_involution_sum
         ((Nat.card H : ℂ)⁻¹ * ∑ x ∈ Finset.univ.filter (fun x : H => orderOf x = 2),
           (basis.representation θ).character x) ^ 2 * (basis.representation θ).character w /
             (basis.representation θ).character 1 = 1 / 8 := by
-  have hWK : W ≤ Subgroup.centralizer (W : Set H) := CyclicInversion.le_centralizer_of_isCyclic W
+  have hWK : W ≤ Subgroup.centralizer (W : Set H) := le_centralizer_self_of_cyclic W
   obtain ⟨τ, hτ⟩ := OrderOneTwenty.exists_quotient_equiv_perm hH V W hW hCV hWK hindex
   let σH : H →* Equiv.Perm (Fin 4) := τ.toMonoidHom.comp (QuotientGroup.mk' W)
   have hσsurj : Function.Surjective σH := τ.surjective.comp (QuotientGroup.mk'_surjective W)
@@ -346,7 +347,7 @@ theorem order_one_twenty_four_by_five_local_principal_block_involution_sum
   intro w hw hw1
   have hsyl : Nat.card W = 5 ^ (Nat.card H).factorization 5 := by
     rw [hH, hW, show (120 : ℕ) = 5 * 24 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero, pow_one]
   obtain ⟨S, rfl⟩ : ∃ S : Sylow 5 H, (S : Subgroup H) = W := ⟨Sylow.ofCard W hsyl, rfl⟩
@@ -354,7 +355,7 @@ theorem order_one_twenty_four_by_five_local_principal_block_involution_sum
     principal hprincipal S inferInstance hW hindex).1 w hw hw1
   have hb : (Finset.univ.filter fun x : H =>
       x ∉ Subgroup.centralizer (S : Set H) ∧ orderOf x = 2).card = 30 := by
-    rw [CyclicSymmetricFour.card_filter_eq_nat_card]
+    rw [card_filter_eq_nat_card]
     exact houter
   rw [hmain, hb, hH]
   norm_num

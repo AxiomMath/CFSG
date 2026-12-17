@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section17Assembly
 public import CFSG.GH74.Uniqueness.Section171Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -47,9 +49,9 @@ theorem ZDSetup.exists_conj_of_involution_dGrp (S : ZDSetup X Z M) (h166 : Cor16
   have hySy : y' ∈ (Sy : Subgroup ↥c.D) := hSy (Subgroup.mem_zpowers y')
   have := hcyc Sy
   have heq : (⟨g * u' * g⁻¹, hgSu⟩ : (Sy : Subgroup ↥c.D)) = ⟨y', hySy⟩ := by
-    apply eq_of_orderOf_eq_two_of_isCyclic
+    apply eq_of_orderOf_two_of_isCyclic
     · rw [Subgroup.orderOf_mk]
-      exact orderOf_conj_eq hu'2 g
+      exact orderOf_conj_two hu'2 g
     · rw [Subgroup.orderOf_mk]
       exact hy'2
   have heq' : g * u' * g⁻¹ = y' := congrArg Subtype.val heq
@@ -62,7 +64,7 @@ theorem ZDSetup.exists_conj_of_involution_dGrp (S : ZDSetup X Z M) (h166 : Cor16
 theorem ZDSetup.conf_t_sq (S : ZDSetup X Z M) (c : Conf16 Z M) : c.t * c.t = 1 :=
   S.invariant.mul_self_eq_one c.ht
 
-theorem Conf16.u_sq (c : Conf16 Z M) : c.u * c.u = 1 := mul_self_of_orderOf_eq_two c.hu2
+theorem Conf16.u_sq (c : Conf16 Z M) : c.u * c.u = 1 := mul_self_eq_one_of_orderOf_eq_two c.hu2
 
 theorem Conf16.t_mul_u_comm (c : Conf16 Z M) : c.t * c.u = c.u * c.t :=
   Subgroup.mem_centralizer_singleton_iff.mp c.ht_B
@@ -127,7 +129,7 @@ theorem ZDSetup.exists_conj_of_involution_dt (S : ZDSetup X Z M) (h166 : Cor166S
   obtain ⟨⟨N, hND, hNn, hNodd, k, hk⟩, hcyc⟩ := he c.D (S.zHull_dGrp_eq_bot c.htM)
   have ht2 : c.t * c.t = 1 := S.conf_t_sq c
   have hti : c.t⁻¹ = c.t := inv_eq_of_mul_eq_one_right ht2
-  have hvv : v * v = 1 := mul_self_of_orderOf_eq_two hv2
+  have hvv : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv2
   have htD : c.t ∈ normalizer (c.D : Set X) := mem_normalizer_inf_conjugate ht2
   have hZst := S.prodDisc.isZStarIn_inf_conjugate_sup S.invariant c.ht c.htM
   have hcomm : ∀ d ∈ c.D, d * c.t * d⁻¹ * c.t⁻¹ ∈ pPrimeCoreIn c.D := fun d hd =>
@@ -199,7 +201,7 @@ theorem ZDSetup.exists_conj_of_involution_dt (S : ZDSetup X Z M) (h166 : Cor166S
         rw [c.u_sq]
         exact E.one_mem
       have hord2 := orderOf_eq_prime hu_sq hu1
-      have heq := eq_of_orderOf_eq_two_of_isCyclic hord1 hord2
+      have heq := eq_of_orderOf_two_of_isCyclic hord1 hord2
       exact Subgroup.mem_subgroupOf.mp (QuotientGroup.eq.mp heq)
   have hdodd : ∀ x ∈ E, Odd (orderOf x) := fun x hx =>
     Odd.of_dvd_nat hNodd (Subgroup.orderOf_dvd_natCard E hx)

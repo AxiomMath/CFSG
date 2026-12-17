@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieG2E
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieTD4T
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieRF4Three
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieRF4S
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -21,7 +22,7 @@ section Certs
 theorem kdLevelFiniteLie_all
     (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : KDLevelFiniteLie p :=
   kdLevelFiniteLie_of_rows (kdLieRowsOpen_of_rest (kdLieRowsRest_of_rest2
-    ⟨kdLieRowSp4Eight_holds, kdLieRowOmega8PlusTwo_holds, kdLieRowG2Eight_holds,
+    ⟨kdLieRowSp4Eight_holds, CFSG.LocalAnalysis.GLTheoremA.D4T.kdLieRowOmega8PlusTwo_of_noA8, kdLieRowG2Eight_holds,
       kdLieRowTD4Two_holds, kdLieRowReeF4EightThree_holds, kdLieRowReeF4ThirtyTwoFive_holds⟩))
     p hp hp2
 
@@ -56,10 +57,10 @@ theorem ys02_of_m11_m13
         (ambiguous_downLe hp hp2 u42_downLe))
       (kdLevelTwoK_of hp hp2 kdRankTwoDown_holds kdAltDown_holds
         (kdLevelFiniteK_all CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-          CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group h11 h13 p hp hp2))
+          RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group h11 h13 p hp hp2))
       (kdLevelThreeK_of kdRankTwoDown_holds kdAltDown_holds
         (kdLevelFiniteK_all CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-          CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group h11 h13 3
+          RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group h11 h13 3
           Nat.prime_three (by decide))))
     (fun p _ _ => listedMultiplierBound_of_tables
       CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement sporadicMultiplierTable_holds p)

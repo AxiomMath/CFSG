@@ -31,7 +31,7 @@ theorem frame627_O_F4 (h331 : Stmt3_3_1_F4) (h6110 : Stmt6_1_10_F4) {x₀ : G}
     ⁅conjSubgroup V x₀, V⁆ = ch6ZS T L V := by
   set X := conjSubgroup V x₀ with hXdef
   have hV := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
 
   have hXS : X ≤ ch6S T L V := by
     have hXW : X ≤ wClos V 0 T :=

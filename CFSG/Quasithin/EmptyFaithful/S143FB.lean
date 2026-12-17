@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G2Omega4PlusQuot
 public import CFSG.Quasithin.EmptyFaithful.S143EE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -235,7 +237,7 @@ theorem card_A (hE : Nat.card E = 4) : Nat.card D.A = 16 := by
   have hker : (secMk S E).ker.map S.subtype = E := by
     show (QuotientGroup.mk' (E.subgroupOf S)).ker.map S.subtype = E
     rw [QuotientGroup.ker_mk', Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr Q.S₂_le]
-  have hcomap : D.A.subgroupOf S = D.kleinHat.comap (secMk S E) := map_subtype_subgroupOf' _
+  have hcomap : D.A.subgroupOf S = D.kleinHat.comap (secMk S E) := map_subtype_subgroupOf_eq _
   rw [hker, hcomap, Subgroup.map_comap_eq_self_of_surjective secMk_surjective,
     inf_eq_right.mpr D.E_le_A, D.card_kleinHat, hE] at h1
   omega

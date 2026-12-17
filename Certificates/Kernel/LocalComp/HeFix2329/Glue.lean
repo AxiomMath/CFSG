@@ -5,6 +5,8 @@ public import Certificates.Kernel.LocalComp.HeFix2329.Chk32
 public import Certificates.Kernel.LocalComp.HeAutPin
 public import CFSG.Certificates.Kernel.HeFixKSound
 public import CFSG.Certificates.Kernel.HeFixKFix
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -38,7 +40,7 @@ theorem hfS_closed : ∃ S : Finset (List ℕ × List ℕ), S.card ≤ 2048 ∧ 
   exact closK_sound (kClos_all hj) p hp
 
 theorem hfT0Tabs_lt5 {j : Nat} (hj : j < 5) : hfT0Tabs[j]! = hfTTabs[j]! := by
-  rw [hfT0Tabs, ofFn_get _ (by omega : j < 6)]
+  rw [hfT0Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : j < 6)]
   simp [hj]
 
 theorem cnT0 {j : Nat} (hj : j < 6) : canonK 8330 14 (mask 14) (8330 * 14) (T0K j) = true :=
@@ -48,7 +50,7 @@ theorem hfDelta_pres : ∀ j < 6, ∀ x ∈ hfDelta32, (hfT0Tabs[j]!)[x]! ∈ hf
   intro j hj x hx
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
   have hres : hfRes hfT0Tabs[j]! = unpack 32 6 (Q j) := by
-    rw [← map_get hfRes hfT0Tabs (by simpa [hfT0Tabs] using hj)]
+    rw [← CFSG.arr_map_get! hfRes hfT0Tabs (by simpa [hfT0Tabs] using hj)]
     exact hfT0Tabs32_get.2 j hj
   have hk32 : k < 32 := delta_len ▸ hk
   have e := congrArg (·[k]!) hres
@@ -67,6 +69,7 @@ theorem hfEA_eq : hfEATab = unpack 8330 14 (wordTabK 8330 14 T0K [3, 2]) := by
   rw [← hfT0Tabs_lt5 hk5]
   exact (T0_get (by omega)).1
 
+set_option shiftLeft.threshold 131072 in
 theorem hfFix346 : (List.range 8330).countP (fun i => hfEATab[i]! == i) = 346 := by
   rw [hfEA_eq, countP_fix]
   exact Nat.eq_of_beq_eq_true kFix
@@ -77,9 +80,9 @@ theorem hfDelta32_facts :
 
 theorem tTabs32_get {k : Nat} (hk : k < 5) : hfTTabs32[k]! = unpack 32 6 (Q k) := by
   have h5 : hfTTabs.size = 5 := by simp [hfTTabs]
-  rw [hfTTabs32, map_get _ _ (by omega)]
+  rw [hfTTabs32, CFSG.arr_map_get! _ _ (by omega)]
   have e : hfTTabs[k]! = hfT0Tabs[k]! := (hfT0Tabs_lt5 hk).symm
-  rw [e, ← map_get hfRes hfT0Tabs (by simp [hfT0Tabs]; omega)]
+  rw [e, ← CFSG.arr_map_get! hfRes hfT0Tabs (by simp [hfT0Tabs]; omega)]
   exact hfT0Tabs32_get.2 k (by omega)
 
 theorem cnQ5 {k : Nat} (hk : k < 5) : canonK 32 6 (mask 6) (32 * 6) (Q k) = true :=
@@ -118,7 +121,7 @@ theorem pinE : Pin 32 6 hfETabs32.toList HeE32.ng HeE32.G HeE32.N HeE32.T HeE32.
       | 4, _ => decide
       | 5, _ => decide
     rw [Array.toArray_toList, Nat.eq_of_beq_eq_true (allN_spec hg.2 k hk), hfETabs32,
-      ofFn_get _ hk]
+      CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
     exact wordTabS_unpack hid.1 (idK_sound hid.2).symm _ (fun j hj => cnQ5 (hw j hj))
       fun j hj => tTabs32_get (hw j hj)
 

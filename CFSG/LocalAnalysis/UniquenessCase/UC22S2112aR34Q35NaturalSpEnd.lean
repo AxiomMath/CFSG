@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35NaturalGL42Fix
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35NaturalSpEigen
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35NaturalSpSingular
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -311,20 +313,6 @@ private lemma TU_conj_anti (h2 : (2 : K) ≠ 0) (U : GL (Fin 2 ⊕ Fin 2) K)
       (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
   exact add_one_conj_anti h2 hU hXU
 
-private lemma scalar_eq_one_or_neg_one {c : Kˣ} (h : c ^ 2 = 1) : c = 1 ∨ c = -1 := by
-  have hK : ((c : K) - 1) * ((c : K) + 1) = 0 := by
-    have h' : (c : K) ^ 2 = 1 := by simpa using congrArg Units.val h
-    linear_combination h'
-  rcases mul_eq_zero.mp hK with h1 | h1
-  · left
-    apply Units.ext
-    simpa using sub_eq_zero.mp h1
-  · right
-    apply Units.ext
-    have h2 : (c : K) = -1 := by linear_combination h1
-    rw [Units.val_neg, Units.val_one]
-    exact h2
-
 private lemma scalar_mul_coe (c : Kˣ) (X : GL (Fin 2 ⊕ Fin 2) K) :
     (((Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c * X :
       GL (Fin 2 ⊕ Fin 2) K)) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
@@ -346,11 +334,6 @@ private lemma scalar_neg_one :
   rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   ext i j
   by_cases h : i = j <;> simp [h]
-
-private lemma four_ne_zero (h2 : (2 : K) ≠ 0) : (4 : K) ≠ 0 := by
-  have h : (4 : K) = 2 * 2 := by norm_num
-  rw [h]
-  exact mul_ne_zero h2 h2
 
 theorem sp4_false_of_conj_eq_sq {K : Type} [Field K] (hK : ringChar K ≠ 2)
     (h2 : ¬ IsSquare (2 : K)) {Γ : Type*} [Group Γ] [Finite Γ] (ρ : Γ →* GL (Fin 2 ⊕ Fin 2) K)
@@ -436,7 +419,7 @@ theorem sp4_false_of_conj_eq_sq {K : Type} [Field K] (hK : ringChar K ≠ 2)
         exact hSp w
       have hu2 : u ^ 2 = 1 :=
         (CFSG.Open.StatedAPI.scalar_mem_statedSp_iff (n := 2) (by norm_num) u).1 hspu
-      rcases scalar_eq_one_or_neg_one hu2 with hu1 | hu1
+      rcases pgl_units_eq_one_or_neg_one hu2 with hu1 | hu1
       · left
         apply hρ
         rw [← hu, hu1]
@@ -487,7 +470,7 @@ theorem sp4_false_of_conj_eq_sq {K : Type} [Field K] (hK : ringChar K ≠ 2)
   have hcardι : Fintype.card (Fin 2 ⊕ Fin 2) = 4 := by simp
   have hι : (Fintype.card (Fin 2 ⊕ Fin 2) : K) ≠ 0 := by
     rw [hcardι]
-    exact four_ne_zero h2K
+    exact four_ne_zero_of h2K
   have hcard' : Nat.card N = Fintype.card (Fin 2 ⊕ Fin 2) ^ 2 * Nat.card Z := by
     rw [hcardι, hcardZ]
     norm_num

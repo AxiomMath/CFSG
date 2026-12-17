@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9S5g
 public import CFSG.Quasithin.Vol2.Ch10SecCWC
 public import CFSG.Quasithin.Vol2.Ch10SecC9L32
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -65,7 +68,7 @@ theorem false_of_S5 (h124 : C124StatementSQTK (G := G))
     (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
   have hV1V : fsuUL T L I ≤ fsuVM T L I := commutator_le_left_of_le_normalizer hLN
   have hV1el : IsElemAbelian 2 (fsuUL T L I) :=
-    B2F.isElemAbelian_mono hV1V (SecA.isElemAbelian_fsuVM hyp)
+    Fan86.Sigma3.elem_mono hV1V (SecA.isElemAbelian_fsuVM hyp)
   have hOC : pCoreOf 2 L ≤ Subgroup.centralizer (fsuUL T L I : Set G) :=
     (pCoreOf_L_le_centralizer hyp h1011).trans
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hV1V))

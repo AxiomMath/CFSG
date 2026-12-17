@@ -10,21 +10,14 @@ import CFSG.LieType.BorelTits.Suzuki
 import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.LieType.Ree.Duality
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Chevalley
-
-private theorem card_lt_of_no_elemAbelian {G : Type} [Group G] {p k : ℕ} (hp : p.Prime)
-    (hno : ∀ E : Subgroup G, CFSG.Open.IsElemAbelian p E → Nat.card E = p ^ k → False)
-    (F : Subgroup G) (hF : CFSG.Open.IsElemAbelian p F) : Nat.card F < p ^ k := by
-  by_contra h
-  push Not at h
-  obtain ⟨F', hF'⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card hp hF.isPGroup h
-  refine hno (F'.map F.subtype) (hF.mono (Subgroup.map_subtype_le F')) ?_
-  rw [Subgroup.card_map_of_injective F.subtype_injective, hF']
 
 private theorem card_le_sq_of_no_cube {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hno : ∀ E : Subgroup G, (∀ x ∈ E, x ^ p = 1) → Nat.card E = p ^ 3 → False)
@@ -103,16 +96,10 @@ section Suzuki
 private local instance : DecidableEq (Equiv.Perm (Fin 3)) :=
   Fintype.decidableEqEquivFintype
 
-private theorem certificate43_of_decide :
-      ∀ s t : Equiv.Perm (Fin 3),
-        (s ≠ 1 ∧ s ^ 2 = 1) → (t ≠ 1 ∧ t ^ 2 = 1) → s ≠ t →
-          (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := by
-  decide +kernel
-
 theorem sdLieCross_twistedB2 : SDLieCrossAt .twistedB2 := by
   intro K _ _ _ _ _ ℓ f _ hmodel p hp _ hpℓ _
   have : Fact p.Prime := ⟨hp⟩
-  have := certificate43_of_decide
+  have := certificate43_holds
   have hS : SuzukiModel K ℓ f := by
     rcases hmodel with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, hS⟩
     · exact absurd ht (by decide)
@@ -132,19 +119,6 @@ theorem sdLieCross_twistedB2 : SDLieCrossAt .twistedB2 := by
 
 end Suzuki
 
-private theorem factorization_titsOrder_le (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
-    (17971200 : ℕ).factorization p ≤ 3 := by
-  by_contra h
-  push Not at h
-  have h4 : p ^ 4 ∣ 17971200 := (hp.pow_dvd_iff_le_factorization (by norm_num)).2 h
-  have hle : p ^ 4 ≤ 17971200 := Nat.le_of_dvd (by norm_num) h4
-  have hp65 : p ≤ 65 := by
-    by_contra hc
-    push Not at hc
-    have : 66 ^ 4 ≤ p ^ 4 := Nat.pow_le_pow_left hc 4
-    omega
-  interval_cases p <;> norm_num at h4
-
 section Tits
 
 
@@ -157,7 +131,7 @@ theorem sdLieCross_Tits : SDLieCrossAt .Tits := by
   have hcard : Nat.card K = 17971200 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.Schreier.Tits.card_titsD
-  exact SylowDichotomyAt.of_factorization_le (by rw [hcard]; exact factorization_titsOrder_le p hp h5)
+  exact SylowDichotomyAt.of_factorization_le (by rw [hcard]; exact qsExcS_factorization_titsOrder_le p hp h5)
 
 end Tits
 

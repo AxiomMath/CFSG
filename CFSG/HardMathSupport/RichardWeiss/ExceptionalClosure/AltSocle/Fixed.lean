@@ -24,7 +24,7 @@ theorem fixed_of_alt_pair' [Finite G]
   have hpr := hctx.pair
   set S := pCoreOf 2 H with hS
   have hfacts := hpr.blockV_facts h86 hL
-  have hVe : IsElemAbelian 2 (blockV S L) := CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+  have hVe : IsElemAbelian 2 (blockV S L) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hyV : y ∈ blockV S L := (hfacts.2.2.1 ▸ hy : y ∈ blockV S L ⊓ Subgroup.centralizer (S : Set G)).1
   have hV2 : ∀ x ∈ blockV S L, x ^ 2 = 1 := fun x hx => hVe.2 x hx
   have hVc : ∀ a ∈ blockV S L, ∀ b ∈ blockV S L, a * b = b * a := fun a ha b hb =>

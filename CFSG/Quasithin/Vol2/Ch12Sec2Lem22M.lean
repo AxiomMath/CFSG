@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22K
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22L
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -61,7 +62,7 @@ theorem extra_of_pre (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) {T L V H P U I : Su
     ((Lem21.eq_or_le_of_relIndex_eq_two (inf_le_inf_right V hUO) inf_le_right hidx).resolve_right
       fun hle => hVO (hle.trans inf_le_left)).symm
   have hidx' : (V ⊓ Q).relIndex V = 2 := by rw [inf_comm, ← hUV]; exact hidx
-  obtain ⟨v, hvV, hvO⟩ := IsConcreteLE.not_le_iff_exists.mp hVO
+  obtain ⟨v, hvV, hvO⟩ := not_le_iff_exists_mem_notMem.mp hVO
   have hv2 := hV2 v hvV
   have hvH : v ∈ H := hTH (hVT hvV)
   have hVL := le_pCoreOf_L hyp hVT hV2

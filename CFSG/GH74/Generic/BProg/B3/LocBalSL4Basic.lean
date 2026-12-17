@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.Obs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,11 +11,6 @@ open CFSG CFSG.Blueprint CFSG.Assembly.Dichotomy CFSG.ClassicalInvolution.Balanc
 open scoped commutatorElement
 
 namespace LocBalSL4Basic
-
-theorem congr_conj {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 end LocBalSL4Basic
 
@@ -33,7 +29,7 @@ theorem isLocBal32_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
       exact ⟨Φ g, hg, by simp⟩
   have hconj : (MulAut.conj : X →* MulAut X).range ≤ H := by
     rintro _ ⟨x, rfl⟩
-    rw [hmemH, hΦ, LocBalSL4Basic.congr_conj]
+    rw [hmemH, hΦ, congr_conj']
     exact hH' ⟨e x, rfl⟩
   have hBH : B ≤ H := fun b hb => (hmemH b).2 (hBH' ⟨b, hb, rfl⟩)
   obtain ⟨h1, h2⟩ := h H hconj hBH

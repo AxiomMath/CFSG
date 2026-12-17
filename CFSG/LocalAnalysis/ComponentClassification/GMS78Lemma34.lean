@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurRe
 public import CFSG.Goldschmidt.Final
 public import CFSG.Goldschmidt.Steps.G3aFStar
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -18,20 +24,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem goldschmidtSimpleType_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (h : goldschmidtSimpleType Q') : goldschmidtSimpleType Q := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨p, f, hp, h1, h2, h3, h4, ⟨e'⟩⟩ |
-    ⟨m, hm, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, h1, h2, h3, h4, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨m, hm, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
-
-theorem goldschmidtLayer_eq_layer (Y : Type*) [Group Y] : goldschmidtLayer Y = CFSG.layer Y :=
-  CFSG.Adapters.goldschmidtLayer_eq_foundations Y
-
 theorem oddCore_eq_bot_of_normal (hO : standardComponentOddCore G = ⊥) {M : Subgroup G}
     (hM : M.Normal) : CFSG.oddCore M = ⊥ := by
   have : (CFSG.oddCore M).Characteristic := CFSG.ComponentClassification.OddCore.characteristic M
@@ -39,11 +31,11 @@ theorem oddCore_eq_bot_of_normal (hO : standardComponentOddCore G = ⊥) {M : Su
   have hDn : D.Normal := by
     rw [← normalizer_eq_top_iff, eq_top_iff]
     intro g _
-    exact AschbacherTheorem3.mem_normalizer_map_of_characteristic _
+    exact mem_normalizer_map_subtype_of_characteristic _
       (by rw [normalizer_eq_top_iff.mpr hM]; exact mem_top g)
   have hDodd : Odd (Nat.card D) := by
     rw [hD, card_map_of_injective M.subtype_injective]
-    exact RankTwoSporadic.odd_card_standardComponentOddCore
+    exact odd_card_standardComponentOddCore'
   have hle := RankTwoSporadic.le_standardComponentOddCore hDn hDodd
   rw [hO, le_bot_iff, hD] at hle
   exact (map_eq_bot_iff_of_injective _ M.subtype_injective).mp hle
@@ -55,7 +47,7 @@ theorem pCore_eq_bot_of_normal (hF : CFSG.fittingSubgroup G = ⊥) {M : Subgroup
   have hPn : P.Normal := by
     rw [← normalizer_eq_top_iff, eq_top_iff]
     intro g _
-    exact AschbacherTheorem3.mem_normalizer_map_of_characteristic _
+    exact mem_normalizer_map_subtype_of_characteristic _
       (by rw [normalizer_eq_top_iff.mpr hM]; exact mem_top g)
   have hP2 : IsPGroup 2 P := by
     rw [hP]
@@ -76,31 +68,6 @@ theorem eq_one_of_isSolvable_of_perfect {Y : Type*} [Group Y] [Group.IsSolvable 
   have hy : y ∈ Subgroup.derivedSeries Y n := by rw [hds n]; exact mem_top y
   rw [hn, mem_bot] at hy
   exact hy
-
-omit [Finite G] in
-theorem isElemAbelian_sup {H K : Subgroup G} (hH : IsElemAbelian 2 H) (hK : IsElemAbelian 2 K)
-    (hHK : K ≤ centralizer (H : Set G)) : IsElemAbelian 2 (H ⊔ K) := by
-  have hHc : H ≤ centralizer (H : Set G) := le_centralizer_iff_isMulCommutative.mpr hH.1
-  have hKc : K ≤ centralizer (K : Set G) := le_centralizer_iff_isMulCommutative.mpr hK.1
-  have hHK' : H ≤ centralizer (K : Set G) := le_centralizer_iff.mp hHK
-  have hc : H ⊔ K ≤ centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-    rw [le_centralizer_iff]
-    exact sup_le (le_centralizer_iff.mp (sup_le hHc hHK))
-      (le_centralizer_iff.mp (sup_le hHK' hKc))
-  refine ⟨le_centralizer_iff_isMulCommutative.mp hc, fun x hx => ?_⟩
-  rw [sup_eq_closure] at hx
-  induction hx using closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact hH.2 y hy
-    · exact hK.2 y hy
-  | one => exact one_pow 2
-  | mul y z hy hz ihy ihz =>
-    have hyz : y * z = z * y := by
-      rw [← sup_eq_closure] at hy hz
-      exact mem_centralizer_iff.mp (hc hz) y hy
-    rw [(Commute.mul_pow hyz 2), ihy, ihz, one_mul]
-  | inv y hy ihy => rw [inv_pow, ihy, inv_one]
 
 namespace BenderHyp
 
@@ -262,7 +229,7 @@ theorem false_of_reeJ1
       ht2g.to_sup_of_normal_right' hP'syl.isPGroup htN
     have hWX : zpowers t ⊔ P' ≤ X := sup_le ((zpowers_le).mpr htX) (hP'L.trans hLX)
     have hWeq : zpowers t ⊔ P' = P' := hP'syl.eq_of_le le_sup_right hWX hW2
-    have htP : t ∈ P' := hWeq ▸ mem_sup_left (mem_zpowers t)
+    have htP : t ∈ P' := hWeq ▸ Subgroup.mem_sup_left (mem_zpowers t)
     rw [← hTP, hT'def] at htP
     obtain ⟨l, hlT, rfl⟩ := htP
     have hlZ : l ∈ center L := by
@@ -299,7 +266,7 @@ theorem false_of_reeJ1
         rw [sq]
         exact congrArg Subtype.val (hP2 x' hx')
     set E' := P' ⊔ E with hE'def
-    have hE'el : IsElemAbelian 2 E' := isElemAbelian_sup hP'el hE hEC
+    have hE'el : IsElemAbelian 2 E' := LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup hP'el hE hEC
     have hE'C : E' ≤ centralizer (P' : Set G) :=
       sup_le (le_centralizer_iff_isMulCommutative.mpr hP'el.1) hEC
     have hbound := WalterSchur.goldschmidtTypeAutomorphismsReeJ1_holds G X P' E' hXs hType
@@ -318,7 +285,7 @@ theorem false_of_reeJ1
     have hΩ : Nat.card (AschbacherTheorem3.omegaOne P') ≤ 8 :=
       hP'8 ▸ card_le_of_le (AschbacherTheorem3.omegaOne_le P')
     let f : E × P' → E' := fun x => ⟨(x.1 : G) * x.2,
-      E'.mul_mem (mem_sup_right x.1.2) (mem_sup_left x.2.2)⟩
+      E'.mul_mem (Subgroup.mem_sup_right x.1.2) (Subgroup.mem_sup_left x.2.2)⟩
     have hf : Function.Injective f := by
       rintro ⟨⟨e₁, he₁⟩, ⟨p₁, hp₁⟩⟩ ⟨⟨e₂, he₂⟩, ⟨p₂, hp₂⟩⟩ h12
       have h12' : e₁ * p₁ = e₂ * p₂ := congrArg Subtype.val h12
@@ -352,7 +319,7 @@ theorem false_of_goldschmidtSimpleType
   · have hp2 : p ≠ 2 := by
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hodd) even_two
-    obtain ⟨k, hk, hkeq⟩ := AschbacherTheorem3.FourEight.psl2_card_two_part h8
+    obtain ⟨k, hk, hkeq⟩ := psl2_card_two_part h8
     have h1 := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := p) (m := f) hp2
       (by omega)
     have hcard : Nat.card (rankTwoX L) = 4 * k := by
@@ -380,7 +347,7 @@ theorem goldschmidtSimpleType_of_stronglyClosed
   rw [hP, bot_sup_eq] at ha
   have hMX : M ≤ rankTwoX L := by
     have h1 := CFSG.Goldschmidt.G3a.layer_map_le_of_normal hMn
-    rw [ha, ← MonoidHom.range_eq_map, range_subtype, goldschmidtLayer_eq_layer] at h1
+    rw [ha, ← MonoidHom.range_eq_map, range_subtype, Adapters.goldschmidtLayer_eq_foundations] at h1
     rw [h.rankTwoX_eq]
     exact h1.trans le_sup_right
   have hMeq : M = rankTwoX L := le_antisymm hMX hXM
@@ -390,13 +357,13 @@ theorem goldschmidtSimpleType_of_stronglyClosed
   let eZ : rankTwoX L ⧸ center (rankTwoX L) ≃* rankTwoX L :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hXq : CFSG.Open.IsQuasisimple (rankTwoX L) :=
-    ⟨Asc76X.commutator_eq_top_of_center_eq_bot hZ, eZ.isSimpleGroup_congr.mpr hXs⟩
+    ⟨commutator_eq_top_of_center_eq_bot hZ, eZ.isSimpleGroup_congr.mpr hXs⟩
   let e₁ : (⊤ : Subgroup M) ≃* rankTwoX L :=
     Subgroup.topEquiv.trans (MulEquiv.subgroupCongr hMeq)
   have hcomp : IsComponentOf (⊤ : Subgroup M) ⊤ :=
-    ⟨le_rfl, IsSubnormal.refl ⊤, AS76b.Lemma22.isQuasisimple_of_mulEquiv e₁.symm hXq⟩
-  exact goldschmidtSimpleType_of_mulEquiv
-    (QuotientGroup.congr _ _ e₁ (RankTwoBender.map_center_mulEquiv e₁)).symm (hc ⊤ hcomp)
+    ⟨le_rfl, IsSubnormal.refl ⊤, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₁.symm hXq⟩
+  exact AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
+    (QuotientGroup.congr _ _ e₁ (center_map_mulEquiv e₁)).symm (hc ⊤ hcomp)
 
 theorem lemma34_of_topStatement
     (hG : CFSG.Goldschmidt.TopStatement) (h : BenderHyp G L) (S : Sylow 2 G) {A : Subgroup G}

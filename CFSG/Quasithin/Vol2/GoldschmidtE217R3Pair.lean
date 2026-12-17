@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch3E213MShare
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -78,19 +81,19 @@ theorem exists_paired_of_case1_aux (h38 : CFSG.QuasithinUnique.Vol2Native.A38For
     apply hKt
     set t' : H := ⟨t, hTH ht⟩
     have h1 : (K'.map (MulAut.conj t').toMonoidHom).map bar = K'.map bar := by
-      rw [map_map_conj_eq, ← hKb]
-      exact (CFSG.Quasithin.A38.map_conj_eq_iff).2
+      rw [Timmesfeld.RankOne.map_map_conj, ← hKb]
+      exact (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff).2
         ((Subgroup.normalizer_eq_top_iff.mpr hn).symm ▸ Subgroup.mem_top _)
     have h2 : K'.map (MulAut.conj t').toMonoidHom = K' :=
       map_injOn_cComp_top bar hbarker (CFSG.Quasithin.A38.cComp_conj hK'c) hK'c h1
     have h3 := congrArg (Subgroup.map H.subtype) h2
-    rw [map_map_conj_eq, hK', Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hKc)]
+    rw [Timmesfeld.RankOne.map_map_conj, hK', Subgroup.map_subgroupOf_eq_of_le (le_of_mem_cComp hKc)]
       at h3
     exact h3
   · obtain ⟨t₀, ht₀T, rfl⟩ := htb
     set Kb₂ := Kb.map (MulAut.conj (bar t₀)).toMonoidHom with hKb₂
     have hN : (K' ⊔ K'.map (MulAut.conj t₀).toMonoidHom).map bar = Kb ⊔ Kb₂ := by
-      rw [Subgroup.map_sup, map_map_conj_eq]
+      rw [Subgroup.map_sup, Timmesfeld.RankOne.map_map_conj]
     have hNT : (Kb ⊔ Kb₂) ⊔ Tb = ⊤ := hsup ▸ hKTb
     have hNn : (Kb ⊔ Kb₂).Normal := by
       refine Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp ?_)
@@ -109,18 +112,18 @@ theorem exists_paired_of_case1_aux (h38 : CFSG.QuasithinUnique.Vol2Native.A38For
       rw [← hN]
       refine map_oddResidualPreimage_eq (CFSG.pCore_eq_open _ _).ge hperf (hN ▸ hNn) fun x => ?_
       have := hNn
-      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_sup_eq_top hTb2 hNT (bar x)
+      obtain ⟨k, hk⟩ := exists_pow_mem_of_sup_eq_top hTb2 hNT (bar x)
       exact ⟨k, hN ▸ hk⟩
     have hK₁ : Kb.map e.toMonoidHom = barIn M H K := by
       rw [hKb, Subgroup.map_map, hebar]
       rfl
     have hK₂ : Kb₂.map e.toMonoidHom = (barIn M H K).map
         (MulAut.conj (QuotientGroup.mk' (kerIn (M.subgroupOf H) ⊤) t₀)).toMonoidHom := by
-      rw [hKb₂, map_map_conj_eq, hK₁]
+      rw [hKb₂, Timmesfeld.RankOne.map_map_conj, hK₁]
       rfl
     refine ⟨t₀, ht₀T, fun ht₀ => htbN ?_, ?_, ?_, ?_⟩
-    · rw [← CFSG.Quasithin.A38.map_conj_eq_iff, hKb, ← map_map_conj_eq,
-        (CFSG.Quasithin.A38.map_conj_eq_iff).2 ht₀]
+    · rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff, hKb, ← Timmesfeld.RankOne.map_map_conj,
+        (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff).2 ht₀]
     · rw [← hK₂, ← hK₁, ← hebar, ← Subgroup.map_map, hodd, Subgroup.map_sup]
     · rw [← hK₂, ← hK₁]
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩

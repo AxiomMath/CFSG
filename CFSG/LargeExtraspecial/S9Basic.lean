@@ -67,7 +67,7 @@ theorem mem_Lbar_of_mem_commSpace (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
       commSpace ((x * t * x⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) :
     x * t * x⁻¹ ∈ S.Lbar ((k : G) * g) := by
   obtain ⟨k', hk'L, hk'v⟩ := exists_point_of_mem_commSpace H C ht ht1 hVQ htr hxM hk
-    (cl_conj_z_ne_zero S (conj_mem_QG' S k.2 H.conj_mem) (conj_ne_z' S k.2 H.conj_ne))
+    (Setting.cl_conj_z_ne_zero S (conj_mem_QG' S k.2 H.conj_mem) (conj_ne_z' S k.2 H.conj_ne))
   rwa [Lbar_eq_of_cl_eq S (conj_mem_QG' S k'.2 H.conj_mem) (conj_ne_z' S k'.2 H.conj_ne)
     (conj_mem_QG' S k.2 H.conj_mem) hk'v]
 
@@ -151,7 +151,7 @@ theorem mem_Lbar_of_commute (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t �
     {x : S.O} (hxM : x ∈ S.Mbar) (hc : ∀ l ∈ S.Lbar g, x * t * x⁻¹ * l = l * (x * t * x⁻¹)) :
     x * t * x⁻¹ ∈ S.Lbar g := by
   obtain ⟨n, -, hnN, hn⟩ := S5.exists_mem_normalizer_conj H C hxM
-    (fun l hl => Lbar_comm S H.conj_mem ht hl) hc
+    (fun l hl => Setting.Lbar_comm S H.conj_mem ht hl) hc
   rw [hn]
   exact (mem_normalizer_iff.mp hnN t).mp ht
 
@@ -216,9 +216,9 @@ theorem apply_mem_Vone_of_commute {x : S.O} (hxM : x ∈ S.Mbar) (hxt : x * t = 
     rw [← ρ_cl_conj_z S (j * h) haQ, map_mul, coe_mul_apply, ρ_cl_conj_z S h haQ]
     exact apply_mem_Vt haQ hxt (cl_mem_Vt (mem_Lbar_of_pair H ht hh))
   obtain ⟨k₁, hk₁, hk₁e⟩ := exists_of_mem_orbit (mem_orbit_of_ne_zero ht hhtr hja
-    (cl_conj_z_ne_zero S hjQ hjz)) haQ
+    (Setting.cl_conj_z_ne_zero S hjQ hjz)) haQ
   obtain ⟨k₂, hk₂, hk₂e⟩ := exists_of_mem_orbit (mem_orbit_of_ne_zero ht hhtr hjb
-    (cl_conj_z_ne_zero S hjhQ hjhz)) haQ
+    (Setting.cl_conj_z_ne_zero S hjhQ hjhz)) haQ
   have hk₁Q := conj_mem_QG' S k₁.2 haQ
   have hk₂Q := conj_mem_QG' S k₂.2 haQ
   have e1 : (j : G) * ((h : G) * g) = ((j * h : S.M) : G) * g := by simp [mul_assoc]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSUHolds
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectSUDiag
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -157,13 +158,6 @@ private def rootMat (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
 private def y0Mat (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
   1 + single 0 (Fin.last m) 1
 
-private theorem last_ne_zero {m : ℕ} (hm : 1 ≤ m) :
-    (Fin.last m : Fin (m + 1)) ≠ 0 := by
-  intro h
-  have := congrArg Fin.val h
-  simp at this
-  omega
-
 omit [Finite K] [CharP K 2] in
 private theorem isBlockOn_of_commute_root {X : Matrix (Fin (m + 1)) (Fin (m + 1)) K}
     (hm : 1 ≤ m) (hdet : X.det ≠ 0) (hR : X * rootMat m = rootMat m * X)
@@ -175,9 +169,9 @@ private theorem isBlockOn_of_commute_root {X : Matrix (Fin (m + 1)) (Fin (m + 1)
   have hY' : X * single 0 (Fin.last m) 1 = single 0 (Fin.last m) 1 * X := by
     simpa [y0Mat, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul] using hY
   obtain ⟨hcolR, hrowR, hdiagR⟩ :=
-    commute_single_entries (last_ne_zero hm) hR'
+    commute_single_entries (AutPSL.last_ne_zero hm) hR'
   obtain ⟨hcolY, hrowY, hdiagY⟩ :=
-    commute_single_entries (Ne.symm (last_ne_zero hm)) hY'
+    commute_single_entries (Ne.symm (AutPSL.last_ne_zero hm)) hY'
   have hα : X 0 0 ≠ 0 := by
     intro h0
     have hrow0 : ∀ j, X 0 j = 0 := by
@@ -351,24 +345,14 @@ private theorem rootMat_sq {m : ℕ} (hm : 1 ≤ m) :
     rootMat (K := K) m * rootMat (K := K) m = 1 := by
   rw [rootMat]
   exact one_add_single_sq (K := K) (d := m + 1) (a := Fin.last m) (b := 0)
-    (last_ne_zero hm)
+    (AutPSL.last_ne_zero hm)
 
 omit [Finite K] in
 private theorem y0Mat_sq {m : ℕ} (hm : 1 ≤ m) :
     y0Mat (K := K) m * y0Mat (K := K) m = 1 := by
   rw [y0Mat]
   exact one_add_single_sq (K := K) (d := m + 1) (a := 0) (b := Fin.last m)
-    (Ne.symm (last_ne_zero hm))
-
-omit [Finite K] in
-private theorem scalar_unit_eq_one {ζ : Kˣ} (hζ : ζ * ζ = 1) : ζ = 1 := by
-  apply Units.ext
-  have h : (ζ : K) * (ζ : K) = 1 := by
-    rw [← Units.val_mul, hζ, Units.val_one]
-  rcases (mul_self_eq_one_iff.mp h) with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-    rfl
+    (Ne.symm (AutPSL.last_ne_zero hm))
 
 omit [Finite K] in
 private theorem scalar_conj_eq_one {d : ℕ} (i : Fin d) {X R : GL (Fin d) K} {ζ : Kˣ}
@@ -402,7 +386,7 @@ private theorem scalar_conj_eq_one {d : ℕ} (i : Fin d) {X R : GL (Fin d) K} {�
     have h := congrArg (fun u : GL (Fin d) K =>
       ((u : Matrix (Fin d) (Fin d) K) i i)) hscalar
     simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using h
-  have hζ1 : ζ = 1 := scalar_unit_eq_one hζ2
+  have hζ1 : ζ = 1 := unit_sq_eq_one hζ2
   refine ⟨hζ1, ?_⟩
   have h : X * R * X⁻¹ = R := by
     rw [hX, hζ1]
@@ -1049,7 +1033,7 @@ private theorem T_diagonal_and_ne (h : UnitaryFieldData 2 f K) {m : ℕ} (hm : 3
   have hcornerY : Tm * single 0 (Fin.last m) (1 : K) =
       single 0 (Fin.last m) (1 : K) * Tm := by
     simpa [y0Mat, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.one_mul] using hTY
-  have hlast0 : (Fin.last m : Fin (m + 1)) ≠ 0 := last_ne_zero (by omega)
+  have hlast0 : (Fin.last m : Fin (m + 1)) ≠ 0 := AutPSL.last_ne_zero (by omega)
   obtain ⟨hcolR, hrowR, hdiagR⟩ := commute_single_entries hlast0 hcornerR
   obtain ⟨hcolY, hrowY, hdiagY⟩ := commute_single_entries (Ne.symm hlast0) hcornerY
   have hdiag_all : ∀ a b : Fin (m + 1), a ≠ b → Tm a b = 0 := by
@@ -1400,12 +1384,12 @@ private theorem torus_phi_sq (h : UnitaryFieldData 2 f K) {m : ℕ} (hm : 3 ≤ 
     ring_nf at hmain ⊢
     exact hmain.symm
   have hζ2 : ζ * ζ = 1 := by
-    apply scalar_unit_eq_one
+    apply unit_sq_eq_one
     apply Units.ext
     change (ζ : K) * ζ * (ζ * ζ) = 1
     rw [show (ζ : K) * ζ * (ζ * ζ) = (ζ : K) ^ 4 from by ring]
     exact hζ4
-  have hζ : ζ = 1 := scalar_unit_eq_one hζ2
+  have hζ : ζ = 1 := unit_sq_eq_one hζ2
   simpa [hζ] using h1
 
 theorem eq_one_of_conj_levi (h : UnitaryFieldData 2 f K) {m : ℕ} (hm : 3 ≤ m)

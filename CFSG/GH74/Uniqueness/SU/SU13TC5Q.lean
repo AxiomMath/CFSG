@@ -25,7 +25,7 @@ theorem NHE_eq (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s₁} :
     have key : ∀ {g : G}, g ∈ normalizer ((Asub E9 hWc : Subgroup G) : Set G) → g * z = z * g →
         ∀ x ∈ E9.E, g * x * g⁻¹ ∈ E9.E := by
       intro g hgN hgz x hx
-      have hxA : g * x * g⁻¹ ∈ Asub E9 hWc := (mem_normalizer_iff.mp hgN x).mp (mem_sup_left hx)
+      have hxA : g * x * g⁻¹ ∈ Asub E9 hWc := (mem_normalizer_iff.mp hgN x).mp (Subgroup.mem_sup_left hx)
       have hxz : g * x * g⁻¹ ∈ centralizer ({z} : Set G) := by
         rw [mem_centralizer_singleton_iff]
         have hxz' : x * z = z * x := E9.Es_comm x (E9.Es_ge hx)
@@ -65,7 +65,7 @@ theorem z_isolated (hz : orderOf z = 2) (hW5 : Nat.card (oc (centralizer ({e.s�
     intro h; rw [h, orderOf_one] at hz; exact absurd hz (by norm_num)
   set u := g⁻¹ * z * g with hu
   have hu2 : orderOf u = 2 := by
-    have := orderOf_conj_eq (a := z) g⁻¹
+    have := GLS.C3.Layer1.Thm1.orderOf_conj_eq (z := z) g⁻¹
     rw [inv_inv] at this
     rw [hu, this]; exact hz
   have huN : u ∈ NHE E9.E z := E9.S₂_syl.1 hS

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -18,20 +19,6 @@ noncomputable def sg (ζ u : L) : ℤ := (if u = ζ then 1 else 0) - (if u = ζ 
 section Facts
 
 variable {ζ : L}
-
-theorem mu3_cases (hζ : IsPrimitiveRoot ζ 3) {u : L} (hu : u ^ 3 = 1) :
-    u = 1 ∨ u = ζ ∨ u = ζ ^ 2 := by
-  obtain ⟨i, hi, rfl⟩ := hζ.eq_pow_of_pow_eq_one hu
-  interval_cases i
-  · exact Or.inl (pow_zero ζ)
-  · exact Or.inr (Or.inl (pow_one ζ))
-  · exact Or.inr (Or.inr rfl)
-
-theorem ne_one_of_prim (hζ : IsPrimitiveRoot ζ 3) : ζ ≠ 1 :=
-  hζ.ne_one (by norm_num)
-
-theorem sq_ne_one_of_prim (hζ : IsPrimitiveRoot ζ 3) : ζ ^ 2 ≠ 1 :=
-  hζ.pow_ne_one_of_pos_of_lt (by norm_num) (by norm_num)
 
 theorem ne_sq_of_prim (hζ : IsPrimitiveRoot ζ 3) : ζ ≠ ζ ^ 2 := by
   intro h

@@ -250,7 +250,7 @@ theorem firstBlockRealize_comp_blockSL2 (h2 : (2 : Ω) = 0) (c : Fin 2) :
       rw [hcomp' (vSL t)]
       rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.blockSL2_vSL_eq,
         E6GraphLevi.realize_y]
-  rw [hφ, ← CFSG.RankThree.PartOne.KLAY.rootSL2_single (τ := Tag.E6) (K := Ω)
+  rw [hφ, ← Timmesfeld.CrossChar.rootSL2_single (τ := Tag.E6) (L := Ω)
     (i := E6GraphLevi.pathIdx (firstA2Index c))]
   rw [firstA2Chain_eq_single_pathIdx]
   rfl

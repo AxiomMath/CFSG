@@ -146,21 +146,6 @@ theorem leviOne_injective (m : ℕ) : Function.Injective (leviOne m) := by
   have := congrFun₂ h' (Sum.inr (Sum.inl i)) (Sum.inr (Sum.inl j))
   simpa [leviOne, coe_levi, blk] using this
 
-theorem glOne_eq_one (P : GL (Fin 1) (ZMod 2)) : P = 1 := by
-  apply Units.ext
-  ext i j
-  have hi : i = 0 := Subsingleton.elim i 0
-  have hj : j = 0 := Subsingleton.elim j 0
-  subst hi
-  subst hj
-  have hu : IsUnit ((P : Matrix (Fin 1) (Fin 1) (ZMod 2)) 0 0) := by
-    have h := P.isUnit
-    rwa [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_one] at h
-  have hne : (P : Matrix (Fin 1) (Fin 1) (ZMod 2)) 0 0 ≠ 0 := isUnit_iff_ne_zero.mp hu
-  have h2 : ∀ d : ZMod 2, d ≠ 0 → d = 1 := by decide
-  rw [h2 _ hne]
-  rfl
-
 theorem orderOf_bStar {m : ℕ} (hm : 2 ≤ m) : orderOf (bStar m) = 3 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hm
   rw [bStar, orderOf_injective _ (leviOne_injective _)]

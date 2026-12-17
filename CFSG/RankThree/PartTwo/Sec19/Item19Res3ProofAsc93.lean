@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item194Inputs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -80,3 +81,16 @@ end Defs
             Sec4.IsExtOf (starIm K H) (Equiv.Perm (Fin 5)) (Multiplicative (Fin 4 → ZMod 2))))
 
 end CFSG.RankThree.PartTwo.Sec19
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.Item19Res4Proof
+open Equiv
+variable {X : Type} [Group X]
+
+public theorem card_eq_of_isTripleA6 (h : IsTripleA6 X) : Nat.card X = 1080 := by
+  obtain ⟨hZ, ⟨φ⟩⟩ := h
+  rw [(Subgroup.center X).card_eq_card_quotient_mul_card_subgroup, hZ,
+    Nat.card_congr φ.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
+
+end CFSG.RankThree.PartTwo.Sec19.Item19Res4Proof

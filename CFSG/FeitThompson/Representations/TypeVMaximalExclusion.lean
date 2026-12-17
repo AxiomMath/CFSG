@@ -8,6 +8,7 @@ public import CFSG.FeitThompson.Representations.PrimeTIUniformNonprincipalConsta
 public import CFSG.FeitThompson.Representations.CrossMaximalFirstWitnessValue
 public import CFSG.FeitThompson.Local.PrimeCubeNonabelianCommutatorCentre
 public import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,17 +54,11 @@ theorem IsWitnessedPConfiguration.fixesOnlyCommutatorCoset_subgroupOf
     (hc.isPrimeCyclicTIHyp_subgroupOf hodd) hc.subgroupOf_W₂_le_commutator_derivedOf
 
 omit [Finite G] in
-theorem map_subtype_subgroupOf_of_le {H M : Subgroup G} (h : H ≤ M) :
-    Subgroup.map M.subtype (H.subgroupOf M) = H := by
-  rw [Subgroup.subgroupOf, Subgroup.map_comap_eq_self]
-  simpa using h
-
-omit [Finite G] in
 theorem cyclicTIDiff_map_subgroupOf (h₁ : W₁ ≤ M) (h₂ : W₂ ≤ M) :
     cyclicTIDiff (Subgroup.map M.subtype (W₁.subgroupOf M ⊔ W₂.subgroupOf M))
         (Subgroup.map M.subtype (W₁.subgroupOf M)) (Subgroup.map M.subtype (W₂.subgroupOf M))
       = cyclicTIset W₁ W₂ := by
-  rw [Subgroup.map_sup, map_subtype_subgroupOf_of_le h₁, map_subtype_subgroupOf_of_le h₂]
+  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le h₁, Subgroup.map_subgroupOf_eq_of_le h₂]
   ext g
   rw [mem_cyclicTIDiff, mem_cyclicTIset]
 
@@ -76,7 +71,7 @@ theorem IsWitnessedPConfiguration.stabilizer_cyclicTIDiff_map
           (Subgroup.map M.subtype (W₁.subgroupOf M)) (Subgroup.map M.subtype (W₂.subgroupOf M))}
       = ((Subgroup.map M.subtype (W₁.subgroupOf M ⊔ W₂.subgroupOf M) : Subgroup G) : Set G) := by
   rw [cyclicTIDiff_map_subgroupOf hc.le_M_W₁ hc.le_M_W₂, Subgroup.map_sup,
-    map_subtype_subgroupOf_of_le hc.le_M_W₁, map_subtype_subgroupOf_of_le hc.le_M_W₂,
+    Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₁, Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₂,
     setOf_conj_eq_self_eq_normalizer, hc.isTIWithNormalizer_cyclicTIset.normalizer_eq]
 
 theorem IsWitnessedPConfiguration.inter_cyclicTIDiff_map_eq_empty
@@ -88,8 +83,8 @@ theorem IsWitnessedPConfiguration.inter_cyclicTIDiff_map_eq_empty
       ∩ cyclicTIDiff (Subgroup.map M.subtype (W₁.subgroupOf M ⊔ W₂.subgroupOf M))
           (Subgroup.map M.subtype (W₁.subgroupOf M)) (Subgroup.map M.subtype (W₂.subgroupOf M))
       = ∅ := by
-  rw [Subgroup.map_sup, map_subtype_subgroupOf_of_le hc.le_M_W₁,
-    map_subtype_subgroupOf_of_le hc.le_M_W₂] at hg
+  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₁,
+    Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₂] at hg
   rw [cyclicTIDiff_map_subgroupOf hc.le_M_W₁ hc.le_M_W₂, Set.inter_comm,
     ← Set.disjoint_iff_inter_eq_empty]
   exact hc.isTIWithNormalizer_cyclicTIset.disjoint_image_conj_inv hg
@@ -130,8 +125,8 @@ theorem IsWitnessedPConfiguration.image_bridgeSupport_subset_dadeA0
     · obtain ⟨hv1, hv2, hv3⟩ := mem_cyclicTIset.1 hv
       refine mem_cyclicTIset.2 ⟨?_, hv2, hv3⟩
       have hmm : Subgroup.map M.subtype (W₁.subgroupOf M ⊔ W₂.subgroupOf M) = W₁ ⊔ W₂ := by
-        rw [Subgroup.map_sup, map_subtype_subgroupOf_of_le hc.le_M_W₁,
-          map_subtype_subgroupOf_of_le hc.le_M_W₂]
+        rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₁,
+          Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₂]
       rw [← hmm]
       exact ⟨v, hv1, rfl⟩
     · rw [← hvt]; rfl
@@ -410,7 +405,7 @@ theorem IsWitnessedPConfiguration.hasCoherentMap_of_prime_cube (hodd : Odd (Nat.
   have hKn := h.normal
   have hModd : Odd (Nat.card ↥M) := hodd.of_dvd_nat (Subgroup.card_subgroup_dvd_card M)
   have hcard2 : Nat.card ↥(W₂.subgroupOf M) = Nat.card ↥W₂ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₂
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₂
   have hp2 : (Nat.card ↥(W₂.subgroupOf M)).Prime := by rw [hcard2]; exact hW₂p
   have hW₂card : Nat.card ↥(W₂.subgroupOf M) = p :=
     (Nat.prime_dvd_prime_iff_eq hp2 hp).1
@@ -477,7 +472,7 @@ theorem hasCoherentMap_of_isTypeV
   have hW₂p : (Nat.card ↥W₂).Prime := _h₃ G _hG M ⊥ W₁ W₂ _hM (Or.inr (Or.inr _htype)) _hc
   have hodd := _hG.odd
   have hcard1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le _hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le _hc.le_M_W₁
   by_contra hnc
   obtain ⟨hbd, hnab, p, a, hp, ha, hcard, hdvd⟩ :=
     _hc.obstruction_of_not_hasCoherentMap hodd hD hnc
@@ -496,7 +491,7 @@ theorem hasCoherentMap_of_isTypeV
       exact (Nat.odd_pow_iff (by omega)).1 hKodd
     have hW₂card : Nat.card ↥(W₂.subgroupOf M) = p := by
       have hp2 : (Nat.card ↥(W₂.subgroupOf M)).Prime := by
-        rw [natCard_subgroupOf_eq_of_le _hc.le_M_W₂]; exact hW₂p
+        rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le _hc.le_M_W₂]; exact hW₂p
       exact (Nat.prime_dvd_prime_iff_eq hp2 hp).1
         (hp2.dvd_of_dvd_pow (n := a)
           (hcard ▸ Subgroup.card_dvd_of_le (_hc.isPrimeCyclicTIHyp_subgroupOf hodd).right_le))

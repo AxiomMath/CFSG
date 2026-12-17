@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3Lagrangian
 public import CFSG.RankThree.PartOne.SPOR.Final
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem GL3Source.dvd_card {Y : Type} [Group Y] {D : Subgroup Y} {a : Y} {J : Su
   obtain ⟨ψ⟩ := h.gl3
   have h1 := Subgroup.card_dvd_of_le h.le
   rwa [Nat.card_congr ψ.toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.card_GL_three_two] at h1
+    card_gl32] at h1
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix
 open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64

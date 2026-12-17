@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveInvert
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCBCyclicFourIsolation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -84,7 +85,7 @@ theorem Full.normalizer_fixes_t_of_inversion (hf : Full L S t e)
         exact iff_of_false hs'A hxinv)
     rw [mem_subgroupOf] at hmul
     have ha : (n * s * n⁻¹) * x⁻¹ ∈ (qg t Q ⊓ L) ⊔ sg L S := hmul
-    have hac := hf.PS_comm Q ha (mem_sup_right (Subgroup.inv_mem _ hsS))
+    have hac := hf.PS_comm Q ha (Subgroup.mem_sup_right (Subgroup.inv_mem _ hsS))
     have h1 : (n * s * n⁻¹) * s * (n * s * n⁻¹)⁻¹ = s⁻¹ := by
       have e1 : n * s * n⁻¹ = ((n * s * n⁻¹) * x⁻¹) * x := by group
       have e2 := hinv s hsS

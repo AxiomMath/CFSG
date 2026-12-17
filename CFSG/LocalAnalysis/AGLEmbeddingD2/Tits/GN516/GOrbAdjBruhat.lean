@@ -9,7 +9,6 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.SteinbergCBFTCores
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 public import CFSG.Holt.Centralizer
@@ -18,16 +17,10 @@ public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
@@ -60,7 +53,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponen
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityKFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 public import CFSG.Milestones.AT_alternating_automorphism_permutation
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
@@ -83,8 +75,12 @@ public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import Certificates.Certificate2326
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -103,12 +99,6 @@ variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
 
 set_option hygiene false in
 local notation "cs" => (coxeterMatrix D.isFiniteType).toCoxeterSystem
-
-theorem adj_single_mem (i : Fin D.rank) : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (RootSystem.ofCartan D.isFiniteType D.divisible).single_mem i
-
-theorem adj_neg_single_mem (i : Fin D.rank) : (-Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-  (RootSystem.ofCartan D.isFiniteType D.divisible).neg_mem _ (adj_single_mem i)
 
 theorem adj_conj_mem_of_comm {G : Type*} [Group G] {x : G} {N : Subgroup G}
     (h : ∀ z ∈ N, x * z = z * x) {y : G} (hy : y ∈ N) : x * y * x⁻¹ ∈ N := by
@@ -188,10 +178,10 @@ theorem rankOne_le_cellSub (i : Fin D.rank) : rankOne D.rootGroup i ≤ cellSub 
   · left
     rw [bruhatCell_one hct]
     exact mul_mem (iSup_le_borel (le_iSup H i hh))
-      (rootGroup_le_borel (adj_single_mem i) (ht_single_pos i) hu)
+      (rootGroup_le_borel (CardPar.cpSingleMem i) (ht_single_pos i) hu)
   · right
-    refine ⟨u, rootGroup_le_borel (adj_single_mem i) (ht_single_pos i) hu, h * v,
-      mul_mem (iSup_le_borel (le_iSup H i hh)) (rootGroup_le_borel (adj_single_mem i)
+    refine ⟨u, rootGroup_le_borel (CardPar.cpSingleMem i) (ht_single_pos i) hu, h * v,
+      mul_mem (iSup_le_borel (le_iSup H i hh)) (rootGroup_le_borel (CardPar.cpSingleMem i)
         (ht_single_pos i) hv), ?_⟩
     rw [nrep_simple hct i]
     simp only [mul_assoc]
@@ -285,7 +275,7 @@ theorem cartan_eq_zero_of_simple_comm {j k : Fin D.rank} (hjk : j ≠ k)
   have hkj : D.cartan k j = 0 := by
     simp [Ne.symm hjk] at h2
     omega
-  exact D.isFiniteType.apply_eq_zero_symm hkj
+  exact (D.isFiniteType.isGeneralizedCartan.zero_comm _ _).mp hkj
 
 include hct hext in
 theorem cartan_eq_zero_of_mul_mem {j k : Fin D.rank} (hjk : j ≠ k)
@@ -330,11 +320,11 @@ theorem parJ_mul_eq_of_cartan_eq_zero {j k : Fin D.rank} (hjk : j ≠ k)
   have hLjn : rankOne D.rootGroup j ≤ Subgroup.normalizer (rankOne D.rootGroup k : Set K) :=
     fun x hx => adj_mem_normalizer_of_comm fun y hy => hcomm x hx y hy
   have hTj : (⨆ i, H i) ≤ Subgroup.normalizer (rankOne D.rootGroup j : Set K) :=
-    le_normalizer_sup (iSup_le_normalizer_rootGroup hct (adj_single_mem j))
-      (iSup_le_normalizer_rootGroup hct (adj_neg_single_mem j))
+    le_normalizer_sup (iSup_le_normalizer_rootGroup hct (CardPar.cpSingleMem j))
+      (iSup_le_normalizer_rootGroup hct (SeitzReduction.F4Pilot.neg_single_mem_roots j))
   have hTk : (⨆ i, H i) ≤ Subgroup.normalizer (rankOne D.rootGroup k : Set K) :=
-    le_normalizer_sup (iSup_le_normalizer_rootGroup hct (adj_single_mem k))
-      (iSup_le_normalizer_rootGroup hct (adj_neg_single_mem k))
+    le_normalizer_sup (iSup_le_normalizer_rootGroup hct (CardPar.cpSingleMem k))
+      (iSup_le_normalizer_rootGroup hct (SeitzReduction.F4Pilot.neg_single_mem_roots k))
   have hTLjk : (⨆ i, H i) ≤
       Subgroup.normalizer ((rankOne D.rootGroup j ⊔ rankOne D.rootGroup k : Subgroup K) : Set K) :=
     le_normalizer_sup hTj hTk

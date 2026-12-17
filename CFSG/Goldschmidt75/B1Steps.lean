@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt75.B1Perfect
 public import CFSG.Goldschmidt75.B1KL
 public import CFSG.Goldschmidt75.B3Prelim
 public import CFSG.Goldschmidt75.TheoremBc
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,29 +14,9 @@ open CFSG.Open CFSG.Goldschmidt Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
-    normalizer (S : Set G) ≤ normalizer (centralizer (S : Set G) : Set G) := by
-  intro g hg
-  have key : ∀ h ∈ normalizer (S : Set G), ∀ c ∈ centralizer (S : Set G),
-      h * c * h⁻¹ ∈ centralizer (S : Set G) := by
-    intro h hh c hc
-    rw [mem_centralizer_iff]
-    intro s hs
-    have hs' : h⁻¹ * s * h ∈ S := by
-      have := (mem_normalizer_iff.mp (inv_mem hh) s).mp hs
-      simpa using this
-    have hcs := mem_centralizer_iff.mp hc _ hs'
-    calc s * (h * c * h⁻¹) = h * ((h⁻¹ * s * h) * c) * h⁻¹ := by group
-      _ = h * (c * (h⁻¹ * s * h)) * h⁻¹ := by rw [hcs]
-      _ = h * c * h⁻¹ * s := by group
-  refine mem_normalizer_iff.mpr fun c => ⟨fun hc => key g hg c hc, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using this
-
 theorem normalizer_le_normalizer_perfRes_centralizer (S : Subgroup G) :
     normalizer (S : Set G) ≤ normalizer (perfRes (centralizer (S : Set G)) : Set G) :=
-  (normalizer_le_normalizer_centralizer S).trans (normalizer_le_normalizer_perfRes _)
+  (normalizer_le_normalizer_CE S).trans (normalizer_le_normalizer_perfRes _)
 
 theorem stronglyClosed_inf_perfRes (T : Sylow 2 G) {S : Subgroup G} (hST : S ≤ T)
     (hS : fusionStronglyClosed (S : Set G) T) :

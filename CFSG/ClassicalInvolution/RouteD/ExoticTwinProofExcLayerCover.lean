@@ -37,7 +37,7 @@ theorem LayerAt.of_central_cover (θ : G →* C) (hker : θ.ker ≤ Subgroup.cen
   have hNM : N ≤ M := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hNq : CFSG.Open.IsQuasisimple ↥N := by
     have hL' : CFSG.Open.IsQuasisimple ↥(L.subgroupOf θ.range) :=
-      (open_isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hLθ)).2 hLq
+      (Open.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hLθ)).2 hLq
     have hker' : θ.rangeRestrict.ker ≤ Subgroup.center G := by
       rwa [MonoidHom.ker_rangeRestrict]
     have hcomap : (L.subgroupOf θ.range).comap θ.rangeRestrict = M := by

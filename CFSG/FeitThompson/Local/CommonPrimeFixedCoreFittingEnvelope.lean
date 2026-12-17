@@ -21,6 +21,14 @@ import CFSG.FeitThompson.OddOrder.TypeIIntersectionInSupportingKernel
 import CFSG.FeitThompson.Local.HallKappaSubgroupTI
 public import Mathlib.Tactic.Monotonicity.Lemmas
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 namespace CFSG.FeitThompson
 
@@ -54,16 +62,11 @@ theorem subgroupOf_inf_centralizer_coe_singleton {L S : Subgroup G} (k : ↥L) :
   exact and_congr_right fun _ => by
     rw [commute_iff_eq, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul, Subgroup.coe_mul]
 
-theorem le_map_subtype_of_subgroupOf_le {L A : Subgroup G} {B : Subgroup ↥L} (hAL : A ≤ L)
-    (h : A.subgroupOf L ≤ B) : A ≤ B.map L.subtype := by
-  have h2 := Subgroup.map_mono (f := L.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hAL] at h2
-
 theorem isComplement'_subgroupOf_of_isInternalSemidirectProduct [Finite G] {L A B : Subgroup G}
     (h : FreeCore.IsInternalSemidirectProduct L A B) :
     (A.subgroupOf L).IsComplement' (B.subgroupOf L) := by
   refine Subgroup.isComplement'_of_card_mul_and_disjoint ?_ ?_
-  · rw [natCard_subgroupOf_of_le h.left_le, natCard_subgroupOf_of_le h.right_le]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h.left_le, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h.right_le]
     exact h.natCard_eq_mul.symm
   · rw [disjoint_iff]
     have he : A.subgroupOf L ⊓ B.subgroupOf L = (A ⊓ B).subgroupOf L :=
@@ -92,11 +95,6 @@ theorem map_mk'_le_centralizer_map_mk' {N A B : Subgroup G} [N.Normal]
   rw [mem_centralizer_iff.1 (h ha) b hb]
 
 variable [Finite G] {L J : Subgroup G} {q : ℕ}
-
-theorem mem_sigmaPrimes_of_prime_dvd_natCard_sigmaCore (hq : q.Prime)
-    (hdvd : q ∣ Nat.card ↥(sigmaCore L)) : q ∈ sigmaPrimes L :=
-  isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore L) q
-    (Nat.mem_primeFactors.2 ⟨hq, hdvd, Nat.card_pos.ne'⟩)
 
 theorem sigmaCore_le_fittingOfNormal_of_isNilpotent (hnil : Group.IsNilpotent ↥(sigmaCore L)) :
     sigmaCore L ≤ fittingOfNormal L := by
@@ -159,12 +157,12 @@ theorem isCommonPrimeFixedSetup_subgroupOf [IsSimpleGroup G]
     not_isNilpotent_S := ?_
     commutator_eq := ?_
     Z_eq := hZeq
-    natCard_Z := by rw [natCard_subgroupOf_of_le (le_trans inf_le_left (sigmaCore_le L)), hZcard]
+    natCard_Z := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_trans inf_le_left (sigmaCore_le L)), hZcard]
     inf_centralizer_S := ?_ }
-  · rw [← index_eq_natCard_of_isComplement' hcompl]
+  · rw [← index_eq_card_of_isComplement' hcompl]
     exact hHall.coprime_natCard_index
   · intro hb
-    exact hJ (le_bot_iff.1 (le_of_subgroupOf_le hsd.right_le (by rw [hb]; exact bot_le)))
+    exact hJ (le_bot_iff.1 (LocalCores.le_of_subgroupOf_le hsd.right_le (by rw [hb]; exact bot_le)))
   · intro hnil
     exact hnn (Group.nilpotent_of_mulEquiv (_h := hnil)
       (Subgroup.subgroupOfEquivOfLe (sigmaCore_le L)))
@@ -179,7 +177,7 @@ theorem isCommonPrimeFixedSetup_subgroupOf [IsSimpleGroup G]
     have hne : zpowers (k : G) ≠ ⊥ := fun hb =>
       hk1' (Subgroup.mem_bot.1 (hb ▸ Subgroup.mem_zpowers (k : G)))
     have h1 := hfix (zpowers (k : G)) (zpowers_le.2 hkJ) hne
-    rw [centralizer_coe_zpowers] at h1
+    rw [centralizer_zpowers_om] at h1
     rw [← subgroupOf_inf_centralizer_coe_singleton, h1]
 
 namespace IsCommonPrimeFixedSetup
@@ -249,7 +247,7 @@ theorem FTS_common_prime_fixed_core_fitting_envelope
   set Z₀ : Subgroup G := sigmaCore L ⊓ centralizer (J : Set G) with hZ₀
   have hZL : Z₀ ≤ L := le_trans inf_le_left (sigmaCore_le L)
   have hqσ : q ∈ sigmaPrimes L :=
-    mem_sigmaPrimes_of_prime_dvd_natCard_sigmaCore hq
+    mem_sigmaPrimes_of_dvd_natCard_sigmaCore hq
       (hZcard ▸ Subgroup.card_dvd_of_le (inf_le_left : Z₀ ≤ sigmaCore L))
   obtain ⟨hJne, U, E₁, h₂'⟩ := h₂ G hAmb L J hLc hκ (isHallPiOf_of_isHallPiSubgroupOf hJ)
   have hfix : ∀ X : Subgroup G, X ≤ J → X ≠ ⊥ →

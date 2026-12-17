@@ -7,6 +7,7 @@ import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.RingTheory.WittVector.IsPoly
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,18 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 private theorem sec5pe8s_perm4_no_order_six :
     ∀ σ : Equiv.Perm (Fin 4), σ ^ 6 = 1 → σ ^ 2 = 1 ∨ σ ^ 3 = 1 := by
   decide +kernel
-
-private theorem sec5pe8s_odd_dvd_24 {n : ℕ} (hn : n ∣ 24) (ho : Odd n) : n = 1 ∨ n = 3 := by
-  have hc : n.Coprime 8 := by
-    have h2 : n.Coprime 2 := ho.coprime_two_right
-    have h3 : n.Coprime (2 ^ 3) :=
-      (Nat.coprime_pow_right_iff (by norm_num : 0 < 3) n 2).mpr h2
-    simpa only [show (2 : ℕ) ^ 3 = 8 by norm_num] using h3
-  have h3 : n ∣ 3 := by
-    refine (Nat.Coprime.dvd_mul_left hc).mp ?_
-    rw [show (8 : ℕ) * 3 = 24 by norm_num]
-    exact hn
-  exact (Nat.dvd_prime Nat.prime_three).mp h3
 
 theorem sec5pe8s_aut_eq_one_of_perm_four {Y : Type} [Group Y] (P : Sylow 2 Y)
     (e : Y ≃* Equiv.Perm (Fin 4)) (κ : MulAut Y) (hodd : Odd (orderOf κ))
@@ -97,7 +86,7 @@ theorem sec5pe8s_aut_eq_one_of_perm_four {Y : Type} [Group Y] (P : Sylow 2 Y)
     calc l * d = l * d * l⁻¹ * l := by group
       _ = d * l := by rw [← h]
   have hcases : orderOf l = 1 ∨ orderOf l = 3 := by
-    refine sec5pe8s_odd_dvd_24 ?_ hoddl
+    refine dsa6_odd_dvd24 ?_ hoddl
     rw [← hcardY]
     exact orderOf_dvd_natCard l
   rcases hcases with h1 | h3

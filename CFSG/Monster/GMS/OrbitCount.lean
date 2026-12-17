@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,15 +17,6 @@ theorem card_conjClass_mul_card_centralizer (a : G) :
     rw [index_centralizer_eq_ncard, ← Nat.card_coe_set_eq]
     rfl
   rw [h, mul_comm, card_mul_index]
-
-private theorem index_subgroupOf_centralizer_eq_ncard (H : Subgroup G) (x : G) :
-    ((centralizer ({x} : Set G)).subgroupOf H).index =
-      {y : G | ∃ h ∈ H, h * x * h⁻¹ = y}.ncard := by
-  rw [← MulAction.stabilizer_comap_conj_eq_centralizer_singleton, ← relIndex, relIndex_comap,
-    relIndex, MulAction.stabilizer_subgroupOf, MulAction.index_stabilizer]
-  congr 1
-  ext y
-  simp [MulAction.mem_orbit_iff, Subgroup.smul_def]
 
 variable [Finite G]
 

@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartOne.S11c.Sec66Sp
 public import CFSG.RankThree.PartOne.S11c.Sec66K1Plane
 public import CFSG.RankThree.PartOne.S11c.Sec66Degen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ClassicalGroups.Symplectic.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -211,18 +216,6 @@ theorem sp4_proj_injective_of_charTwo {K : Type} [Field K] [CharP K 2] :
   rw [hc1, one_smul] at hc
   exact Subtype.ext (Units.ext hc)
 
-theorem sp4_center_eq_bot {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    Subgroup.center (StatedProj (StatedSp 2 K)) = ⊥ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
-  have hsimple : IsSimpleGroup (StatedProj (StatedSp 2 K)) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
-      (Or.inl (Or.inr h4))
-  have hperf : Group.IsPerfect (StatedProj (StatedSp 2 K)) :=
-    CFSG.ClassicalGroups.Symplectic.symplectic_projective_perfect 2 K (Or.inl ⟨s, hs⟩)
-  exact center_eq_bot_of_simple' (exists_noncomm_of_perfect hperf.commutator_eq_top)
-
 theorem fixSub_nonempty_equiv_of_conj {T C : Type} [Group T] [Group C] (e : T ≃* C)
     (α : MulAut T) (β ψ : MulAut C) (hψ : fixSub (ψ * MulAut.congr e α * ψ⁻¹) = fixSub β) :
     Nonempty (↥(fixSub α) ≃* ↥(fixSub β)) :=
@@ -303,7 +296,7 @@ theorem sp4SubfieldCaseExcluded : Sp4SubfieldCaseExcluded := by
     rw [hK]
     calc 4 ≤ 2 ^ 5 := by norm_num
       _ ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) hp5
-  have hcenter : Subgroup.center T = ⊥ := center_eq_bot_of_mulEquiv e (sp4_center_eq_bot h4K)
+  have hcenter : Subgroup.center T = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e (PartTwo.Sec21.Item211Lie3Proof.center_statedProj_statedSp_eq_bot h4K)
   obtain ⟨R, β₁, hRne, hR2, h5, -, -, h16el, -, -, hβfix, hcases⟩ :=
     exists_fixed_line_of_K1 hcenter hp hp5 hord hαinn hq1 hqp hαq hU2 hαU hqU hmv
   have h16 : 16 ≤ Nat.card R := h5 hp5eq

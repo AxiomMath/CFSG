@@ -192,3 +192,96 @@ structure K0CentralTorus (A : K0LangMark Omega lab p R I phi) where
 end CFSG.StandardType.GGK0MarkedKacIface1587
 
 end
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2] {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
+
+omit [CharP Omega 2] in
+public theorem lqKindE_rho_iterate_frobLinear (A : K0LangMark Omega lab p R I phi) (n : ℕ)
+    {γ : Fin A.tau.rank → ℤ} (hγ : IsRoot A.tau γ) :
+    ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ =
+      ((A.frobLinear : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ := by
+  have hroot : ∀ m, IsRoot A.tau
+      (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m]) γ) := by
+    intro m
+    induction m with
+    | zero => simpa using hγ
+    | succ m ih =>
+        rw [Function.iterate_succ_apply']
+        exact (A.setup.frob.isRoot_iff _).mpr ih
+  induction n generalizing γ with
+  | zero => rfl
+  | succ n ih =>
+      have hrootn : IsRoot A.tau
+          (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ) := hroot n
+      have hroot' : ∀ m, IsRoot A.tau
+          (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
+            (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ)) := by
+        intro m
+        have hmn : ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
+            (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n]) γ) =
+            ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m + n]) γ := by
+          rw [Function.iterate_add_apply]
+        rw [hmn]
+        exact hroot (m + n)
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
+        ← A.frob_roots _ hrootn, ih hγ hroot]
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2] {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
+
+omit [CharP Omega 2] in
+public theorem lqKindE_frob_nodes_iterate (A : K0LangMark Omega lab p R I phi) (n : ℕ)
+    (i : Fin A.row.diagram.marks.length) :
+    ((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[n])
+        (A.nodeMap (Pi.single i 1)) =
+      (A.epsilon ^ n) • A.nodeMap (Pi.single ((A.row.nodePerm^[n]) i) 1) := by
+  have hroot : ∀ m, IsRoot A.tau
+      (((A.setup.ρ : (Fin A.tau.rank → ℤ) → (Fin A.tau.rank → ℤ))^[m])
+        (A.nodeMap (Pi.single i 1))) := by
+    intro m
+    induction m with
+    | zero => simpa using A.node_isRoot i
+    | succ m ih =>
+        rw [Function.iterate_succ_apply']
+        exact (A.setup.frob.isRoot_iff _).mpr ih
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      rw [← A.frob_roots _ (hroot n), ih, map_smul, A.frob_nodes, smul_smul]
+      rw [pow_succ, Function.iterate_succ_apply']
+
+end CFSG.StandardType.GGK0LQ
+
+namespace CFSG.StandardType.GGK0LQ
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+variable {Omega : Type} [Field Omega] [IsAlgClosed Omega] [CharP Omega 2] {lab : LargeEvenLabel} {p : ℕ} {R : Type} [Group R] {I : Set (MulAut R)} {phi : MulAut R}
+
+omit [CharP Omega 2] in
+public theorem lqKindE_rho_iterate (A : K0LangMark Omega lab p R I phi) (n : ℕ)
+    (i : Fin A.row.diagram.marks.length) :
+    (fun j => A.row.rho.getD j 0)^[n] i.val = (A.row.nodePerm^[n] i).val := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+      rw [Function.iterate_succ_apply', ih, A.row.rho_apply, Function.iterate_succ_apply']
+
+end CFSG.StandardType.GGK0LQ

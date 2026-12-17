@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2h
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -21,13 +26,13 @@ theorem Zz_cases {c : X} (hc : c ∈ C.Zz) : c = 1 ∨ c = S.z ∨ c = C.F.kF �
     mem_normalizer_of_map_le (by
       rintro _ ⟨a, ha, rfl⟩
       show C.F.kF * a * C.F.kF⁻¹ ∈ zpowers S.z
-      rw [conj_eq_of_comm (commute_of_mem_B (kF_mem_B C.F) (zpowers_le.mpr z_mem_B ha))]
+      rw [conj_of_comm (commute_of_mem_B (kF_mem_B C.F) (zpowers_le.mpr z_mem_B ha))]
       exact ha)
   rcases mem_or_of_mem_sup_zpowers hkN (by rw [C.F.kF_sq]; exact one_mem _) hc with h | h
-  · rcases eq_one_or_eq_of_mem_zpowers z_sq h with h' | h'
+  · rcases mem_zpowers_of_sq z_sq h with h' | h'
     · exact Or.inl h'
     · exact Or.inr (Or.inl h')
-  · rcases eq_one_or_eq_of_mem_zpowers z_sq h with h' | h'
+  · rcases mem_zpowers_of_sq z_sq h with h' | h'
     · right; right; left
       calc c = c * C.F.kF⁻¹ * C.F.kF := by group
         _ = C.F.kF := by rw [h', one_mul]
@@ -42,12 +47,12 @@ theorem zk_ne_k : S.z * C.F.kF ≠ C.F.kF := fun h => S.z_ne_one (by simpa using
 theorem zk_ne_z : S.z * C.F.kF ≠ S.z := fun h => C.ne_one_k (by simpa using h)
 
 theorem z_not_mem_zpowers_k : S.z ∉ zpowers C.F.kF := fun h => by
-  rcases eq_one_or_eq_of_mem_zpowers C.F.kF_sq h with h' | h'
+  rcases mem_zpowers_of_sq C.F.kF_sq h with h' | h'
   · exact S.z_ne_one h'
   · exact C.z_ne_k h'
 
 theorem k_not_mem_zpowers_zk : C.F.kF ∉ zpowers (S.z * C.F.kF) := fun h => by
-  rcases eq_one_or_eq_of_mem_zpowers (isK_zkF C.F).sq h with h' | h'
+  rcases mem_zpowers_of_sq (isK_zkF C.F).sq h with h' | h'
   · exact C.ne_one_k h'
   · exact C.zk_ne_k h'.symm
 
@@ -68,12 +73,12 @@ theorem S₂_E0 {s : X} (hs : s ∈ C.S₂) {e : X} (he : e ∈ C.E₀) :
   obtain ⟨w, a, hw, ha, rfl | rfl⟩ := C.S₂_decomp hs
   · left
     rw [show w * a * e * (w * a)⁻¹ = w * (a * e * a⁻¹) * w⁻¹ by group, C.conj_eq_of_mem_Q₁ ha he,
-      hw e (mem_sup_left he)]
+      hw e (Subgroup.mem_sup_left he)]
   · rw [show w * a * C.D₁.u * e * (w * a * C.D₁.u)⁻¹ =
       w * (a * (C.D₁.u * e * C.D₁.u⁻¹) * a⁻¹) * w⁻¹ by group]
     rcases hu with h | h <;> rw [h]
-    · left; rw [C.conj_eq_of_mem_Q₁ ha he, hw e (mem_sup_left he)]
-    · right; rw [C.conj_eq_of_mem_Q₁ ha hzeE, hw _ (mem_sup_left hzeE)]
+    · left; rw [C.conj_eq_of_mem_Q₁ ha he, hw e (Subgroup.mem_sup_left he)]
+    · right; rw [C.conj_eq_of_mem_Q₁ ha hzeE, hw _ (Subgroup.mem_sup_left hzeE)]
 
 theorem Fv_cases {f : X} (hf : f ∈ C.Fv) : f ∈ C.E₀ ∨ ∃ e ∈ C.E₀, f = e * C.v' := by
   rcases mem_or_of_mem_sup_zpowers (C.normalizes_E0_of_mem_Q₁ C.v'_mem_Q₁) C.v'_sq_mem_E0 hf with
@@ -102,7 +107,7 @@ theorem fixY_iff {s : X} (hs : s ∈ C.S₂) :
     rcases C.S₂_y hs with hy | hy
     · exact hy
     · exfalso
-      have := h _ (mem_sup_left C.y_mem_E0)
+      have := h _ (Subgroup.mem_sup_left C.y_mem_E0)
       rw [hy, mul_inv_cancel_right] at this
       exact C.z_not_mem_zpowers_k this
 
@@ -123,7 +128,7 @@ theorem fixV_iff {s : X} (hs : s ∈ C.S₂) :
     rcases C.S₂_v' hs with hv | hv
     · exact hv
     · exfalso
-      have := h _ (mem_sup_right (mem_zpowers _))
+      have := h _ (Subgroup.mem_sup_right (mem_zpowers _))
       rw [hv, mul_inv_cancel_right] at this
       exact C.k_not_mem_zpowers_z this
 
@@ -147,7 +152,7 @@ theorem comm_conj_zpowers {h x c : X} (hh : h ∈ normalizer (C.S₂ : Set X))
 
 theorem conj_k_cases {h : X} (hh : h ∈ normalizer (C.S₂ : Set X)) :
     h * C.F.kF * h⁻¹ = C.F.kF ∨ h * C.F.kF * h⁻¹ = S.z := by
-  have hkZ : C.F.kF ∈ C.Zz := mem_sup_right (mem_zpowers _)
+  have hkZ : C.F.kF ∈ C.Zz := Subgroup.mem_sup_right (mem_zpowers _)
   rcases C.Zz_cases (C.conj_Zz hh hkZ) with h1 | h1 | h1 | h1
   · exfalso
     exact C.ne_one_k (by
@@ -163,14 +168,14 @@ theorem conj_k_cases {h : X} (hh : h ∈ normalizer (C.S₂ : Set X)) :
       rcases C.S₂_y htS with hy | hy
       · exact hy
       · exfalso
-        have := hc _ (mem_sup_left C.y_mem_E0)
+        have := hc _ (Subgroup.mem_sup_left C.y_mem_E0)
         rw [hy, mul_inv_cancel_right] at this
         exact C.z_not_mem_zpowers_zk this
     have hv : (h * S.t * h⁻¹) * C.v' * (h * S.t * h⁻¹)⁻¹ = C.v' := by
       rcases C.S₂_v' htS with hv | hv
       · exact hv
       · exfalso
-        have := hc _ (mem_sup_right (mem_zpowers _))
+        have := hc _ (Subgroup.mem_sup_right (mem_zpowers _))
         rw [hv, mul_inv_cancel_right] at this
         exact C.k_not_mem_zpowers_zk this
     exact C.not_conjTo_of_mem_Q₂₀ (C.mem_Q₂₀_of htS hy hv) ⟨h, rfl⟩
@@ -196,7 +201,7 @@ theorem mem_S₂_of_fix_k {P : Subgroup X} (hP2 : IsPGroup 2 P) (hSP : C.S₂ �
     sup_le C.S₂_le (zpowers_le.mpr hN)
   have heq := C.S₂_sylow.eq_of_le le_sup_left hle (isPGroup_sup_zpowers hP2 hSP hhP)
   rw [← heq]
-  exact mem_sup_right (mem_zpowers h)
+  exact Subgroup.mem_sup_right (mem_zpowers h)
 
 end Setup
 

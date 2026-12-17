@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.U3.Main
+import CFSG.Models.Blueprint
 
 public section
 
@@ -18,7 +19,7 @@ theorem kFactOvergroupU3 : KFactOvergroupU3 := by
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA 2 q
   have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel K .PSU 3 q.p q.exponent := by
-    have := statedClassicalModel_of_lieModel' (by omega)
+    have := Models.LieModel.statedClassicalModel_of_ne_zero (by omega)
       (CFSG.Models.lieModel_twistedA 2 q hv e)
     rwa [hc, hf] at this
   have hcard : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q

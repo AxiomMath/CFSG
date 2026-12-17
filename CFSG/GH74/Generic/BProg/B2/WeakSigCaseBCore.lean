@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.WeakSigCaseBLam
 public import CFSG.GH74.Generic.BProg.B2.WeakSigCaseBHyp
 public import CFSG.GH74.Generic.BProg.B2.WeakSigCaseBN
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,32 +36,6 @@ theorem lam_eq_bot_of_forall [Finite Y] {L W : Subgroup Y} (hLs : IsSimpleGroup 
     have h2 : 2 ∣ Nat.card ↥(lam L W) := hLeven.trans (Subgroup.card_dvd_of_le hLle)
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
-theorem mem_centralizer_of_ne [Finite Y] {L L' : Subgroup Y} (hL : IsComponent L)
-    (hL' : IsComponent L') (hne : L ≠ L') {v : Y} (hv : v ∈ L') : v ∈ centralizer (L : Set Y) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  exact commute_of_ne hL hL' hne y hy v hv
-
-theorem mem_normalizer_of_mem_centralizer {L : Subgroup Y} {v : Y}
-    (hv : v ∈ centralizer (L : Set Y)) : v ∈ normalizer (L : Set Y) := by
-  rw [mem_normalizer_iff]
-  intro b
-  have hcomm := mem_centralizer_iff.mp hv
-  constructor
-  · intro hb
-    have : v * b * v⁻¹ = b := by rw [← hcomm b hb]; group
-    rw [this]; exact hb
-  · intro hb
-    have h1 : v⁻¹ * (v * b * v⁻¹) * v = v * b * v⁻¹ := by
-      have := hcomm (v * b * v⁻¹) hb
-      calc v⁻¹ * (v * b * v⁻¹) * v = v⁻¹ * ((v * b * v⁻¹) * v) := by group
-        _ = v⁻¹ * (v * (v * b * v⁻¹)) := by rw [this]
-        _ = v * b * v⁻¹ := by group
-    have h2 : v * b * v⁻¹ = b := by
-      calc v * b * v⁻¹ = v⁻¹ * (v * b * v⁻¹) * v := h1.symm
-        _ = b := by group
-    rw [h2] at hb; exact hb
-
 theorem caseB_core [Finite Y] {L D W : Subgroup Y} {s : Y} (hLc : IsComponent L)
     (hcen : ∀ l ∈ L, (∀ y ∈ L, y * l = l * y) → l = 1) (hLs : IsSimpleGroup ↥L)
     (hLeven : 2 ∣ Nat.card ↥L) (hD : CFSG.IsElementaryAbelian 2 ↥D)
@@ -83,24 +58,24 @@ theorem caseB_core [Finite Y] {L D W : Subgroup Y} {s : Y} (hLc : IsComponent L)
     W ≤ centralizer (L : Set Y) := by
   obtain ⟨hD₀, hrk⟩ := rank_D₀ hD hsD hs hO
   set D₀ : Subgroup Y := D ⊓ normalizer (L : Set Y) with hD₀def
-  have hss : s * s = 1 := (forall_of_isElementaryAbelian hD).2 s hsD
-  have hne : L ≠ conjugate L s := fun h => hs (conjugate_eq_self_iff.mp h.symm)
-  have hL₂ : IsComponent (conjugate L s) := isComponent_conjugate hLc s
+  have hss : s * s = 1 := (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD).2 s hsD
+  have hne : L ≠ conjugate L s := fun h => hs (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h.symm)
+  have hL₂ : IsComponent (conjugate L s) := GLS.Stage2.Final.Thm6.SL2Bound.bar_isComponent_conjugate hLc s
   have hxprop : ∀ E₀ : Subgroup Y, E₀ ≤ D₀ → pRank 2 ↥D ≤ pRank 2 ↥E₀ + 2 → ∀ c ∈ L,
       c ∈ centralizer (E₀ : Set Y) → c * (s * c * s⁻¹) ∈ normalizer (W : Set Y) ∧
         c * (s * c * s⁻¹) ∈ normalizer (L : Set Y) ∧
         ∀ y ∈ L, c * (s * c * s⁻¹) * y * (c * (s * c * s⁻¹))⁻¹ = c * y * c⁻¹ := by
     intro E₀ hE₀ hr c hc hcE
     have hvm : s * c * s⁻¹ ∈ conjugate L s := by
-      rw [mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : s * (s * c * s⁻¹) * s⁻¹ = c := by
         calc s * (s * c * s⁻¹) * s⁻¹ = (s * s) * c * (s * s)⁻¹ := by group
           _ = c := by rw [hss]; simp
       rw [this]; exact hc
-    have hvc : s * c * s⁻¹ ∈ centralizer (L : Set Y) := mem_centralizer_of_ne hLc hL₂ hne hvm
+    have hvc : s * c * s⁻¹ ∈ centralizer (L : Set Y) := RankThree.PartTwo.Sec14.Res2LBal.mem_centralizer_of_mem_of_ne hLc hL₂ hne hvm
     refine ⟨x_mem_normalizer hLc hD hss hsD hs hE₀ hr hC hc hcE, ?_, ?_⟩
     · exact (normalizer (L : Set Y)).mul_mem (Subgroup.le_normalizer hc)
-        (mem_normalizer_of_mem_centralizer hvc)
+        (sec32d_mem_normalizer_of_centralizer hvc)
     · intro y hy
       have hcomm := mem_centralizer_iff.mp hvc y hy
       have : (s * c * s⁻¹) * y * (s * c * s⁻¹)⁻¹ = y := by rw [← hcomm]; group
@@ -168,7 +143,7 @@ theorem caseB_core [Finite Y] {L D W : Subgroup Y} {s : Y} (hLc : IsComponent L)
   · have hr2 : pRank 2 ↥D₀ = 2 := by omega
     refine hA D₀ W hD₀ (Or.inl hr2) hW hD₀L (fun d hd => hDW hd.1) ?_
     intro E hE hr x hx hxE
-    exact mem_normalizer_of_mem_centralizer
+    exact sec32d_mem_normalizer_of_centralizer
       (mem_centralizer_iff.mpr fun w hw => (hcomm E hE (by omega) x hx hxE w hw).symm)
 
 end Core

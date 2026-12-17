@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105Grow
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102AltTen
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem ncl_le {N X : Subgroup G} (hX : X ≤ N) : ncl N X ≤ N := by
-  unfold ncl
-  refine (closure_le N).mpr ?_
-  rintro y ⟨g, hg, x, hx, rfl⟩
-  exact N.mul_mem (N.mul_mem hg (hX hx)) (N.inv_mem hg)
 
 omit [Finite G] in
 private theorem conj_mem_ncl {N X : Subgroup G} {g y : G} (hg : g ∈ N) (hy : y ∈ ncl N X) :
@@ -39,21 +33,6 @@ private theorem conj_mem_ncl {N X : Subgroup G} {g y : G} (hg : g ∈ N) (hy : y
   · intro a _ ha
     rw [show g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ by group]
     exact Subgroup.inv_mem _ ha
-
-omit [Finite G] in
-private theorem ncl_normal {N X : Subgroup G} (_hX : X ≤ N) :
-    N ≤ normalizer (ncl N X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply] using conj_mem_ncl hg hx
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · simpa using conj_mem_ncl (N := N) (X := X) (g := g⁻¹) (N.inv_mem hg) hy
-    · show g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
 
 private theorem pCoreOf_two_le_relPPrimeCore_three (N : Subgroup G) :
     pCoreOf 2 N ≤ relPPrimeCore 3 N := by
@@ -72,10 +51,6 @@ private theorem le_normalizer_relPPrimeCore_self (N : Subgroup G) :
     (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_le N)).mp
     (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.relPPrimeCore_normal
       Nat.prime_three N)
-
-private theorem kOf8103_le_N {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
-    (c : Ctx8105 D L P B B' D₀ H N p n) : F08.KOf8103 L B ≤ N :=
-  (c.toCex8105.memH.2.2.1).trans c.toCex8105.memN.2
 
 private theorem b'_le_N {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
     (c : Ctx8105 D L P B B' D₀ H N p n) : B' ≤ N :=
@@ -109,7 +84,7 @@ private theorem commutator_ncl_relPPrimeCore_le (hS : KSuzukiL2) {D : Data G}
   have hnormN : Subgroup.closure {y : G | ∃ g ∈ N, ∃ b ∈ B', y = g * b * g⁻¹} ≤
       normalizer (pCoreOf 2 N : Set G) := by
     change ncl N B' ≤ normalizer (pCoreOf 2 N : Set G)
-    exact (ncl_le (b'_le_N c)).trans (le_normalizer_pCoreOf_self N)
+    exact (ncl_le_self (b'_le_N c)).trans (le_normalizer_pCoreOf_self N)
   have hnormI : Subgroup.closure (relPPrimeCore 3 N : Set G) ≤
       normalizer (pCoreOf 2 N : Set G) := by
     rw [closure_eq (relPPrimeCore 3 N)]
@@ -137,8 +112,8 @@ private theorem normal_subgroupOf_pCoreOf_ncl {D : Data G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq,
     Subgroup.map_inf _ _ _ (MulAut.conj x).injective]
   rw [Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (le_normalizer_pCoreOf_self N ((ncl_le (b'_le_N c)) hx)),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (ncl_normal (b'_le_N c) ((ncl_le (b'_le_N c)) hx))]
+      (le_normalizer_pCoreOf_self N ((ncl_le_self (b'_le_N c)) hx)),
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (le_normalizer_ncl_of_le (b'_le_N c) ((ncl_le_self (b'_le_N c)) hx))]
 
 private theorem normal_subgroupOf_relPPrimeCore_ncl {D : Data G}
     {L P B B' D₀ H N : Subgroup G} {p n : ℕ} (c : Ctx8105 D L P B B' D₀ H N p n) :
@@ -149,8 +124,8 @@ private theorem normal_subgroupOf_relPPrimeCore_ncl {D : Data G}
   rw [Subgroup.mem_normalizer_iff_map_conj_eq,
     Subgroup.map_inf _ _ _ (MulAut.conj x).injective]
   rw [Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (le_normalizer_relPPrimeCore_self N ((ncl_le (b'_le_N c)) hx)),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (ncl_normal (b'_le_N c) ((ncl_le (b'_le_N c)) hx))]
+      (le_normalizer_relPPrimeCore_self N ((ncl_le_self (b'_le_N c)) hx)),
+    Subgroup.mem_normalizer_iff_map_conj_eq.mp (le_normalizer_ncl_of_le (b'_le_N c) ((ncl_le_self (b'_le_N c)) hx))]
 
 private noncomputable def quotient_pCore_equiv_of_surjective {A B : Type} [Group A] [Group B]
     [Finite A] (f : A →* B) (hf : Function.Surjective f) (hker : f.ker ≤ CFSG.pCore 2 A) :
@@ -421,7 +396,7 @@ private theorem actionR_le_N {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n 
 
 private theorem actionN2_normal {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
     (c : Ctx8105 D L P B B' D₀ H N p n) : N ≤ normalizer (actionN2 c : Set G) :=
-  ncl_normal (b'_le_N c)
+  le_normalizer_ncl_of_le (b'_le_N c)
 
 private abbrev actionKq {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
     (c : Ctx8105 D L P B B' D₀ H N p n) : Subgroup ↥(actionN2 c) :=
@@ -650,16 +625,6 @@ private theorem action_fixes {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n 
   show actionAlphaFun c φ hφsurj hφker hN2I r (actionF0 c φ k) = actionF0 c φ k
   rw [show actionF0 c φ k = φ ⟨k, (kOf8103_le_ncl c) k.2⟩ from rfl,
     actionAlpha_formula c r ⟨k, (kOf8103_le_ncl c) k.2⟩, hphi]
-
-private theorem eq_of_ne_one_of_card_le_two {A : Type} [Group A] [Finite A]
-    (hA : Nat.card A ≤ 2) {a b : A} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (fun i : Fin 3 => ![1, a, b] i) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-  have hle := Nat.card_le_card_of_injective (fun i : Fin 3 => ![1, a, b] i) hinj
-  simp at hle
-  omega
 
 private theorem action_simple {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
     (_c : Ctx8105 D L P B B' D₀ H N p n) {X : Type} [Group X] (hsimple : IsSimpleGroup X)
@@ -912,7 +877,7 @@ private theorem action_coset {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n 
   have heqsub : (⟨actionAlpha c φ hφsurj hφker hN2I ⟨r, hr⟩, hAr⟩ :
       ↥(actionA c φ hφsurj hφker hN2I)) =
       ⟨actionAlpha c φ hφsurj hφker hN2I ⟨r', hr'⟩, hAr'⟩ :=
-    eq_of_ne_one_of_card_le_two hAcard h1 h2
+    OddStandard.AltStdSec.SwapPartner.u_eq_of_card_le_two hAcard h1 h2
   have heq : actionAlpha c φ hφsurj hφker hN2I ⟨r, hr⟩ =
       actionAlpha c φ hφsurj hφker hN2I ⟨r', hr'⟩ := congrArg Subtype.val heqsub
   have hone : actionAlpha c φ hφsurj hφker hN2I (⟨r, hr⟩ * ⟨r', hr'⟩⁻¹) = 1 := by

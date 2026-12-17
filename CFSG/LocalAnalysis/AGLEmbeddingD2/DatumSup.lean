@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.FreeCases
 import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
 import CFSG.RankThree.PartOne.KP.SporadicDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_4
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.AGLEmbeddingD2
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem glbCore_map_le_of_mulEquiv {K L : Type*} [Group K] [Finite K] [Group L] [Finite L]
-    {p : ℕ} (hp : p.Prime) (k : ℕ) (e : K ≃* L) (P : Subgroup K) :
-    (GLBCore p k P).map e.toMonoidHom ≤ GLBCore p k (P.map e.toMonoidHom) := by
-  unfold GLBCore
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le ?_
-  rintro N ⟨Q, hQP, hQk, rfl⟩
-  rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_equiv_normalizer_eq]
-  exact le_sSup ⟨Q.map e.toMonoidHom, Subgroup.map_mono hQP,
-    hQk.trans (CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp e.toMonoidHom
-      e.injective Q).ge, rfl⟩
 
 theorem D2IndexDatum.of_mulEquiv {K L : Type*} [Group K] [Finite K] [Group L] [Finite L] {p : ℕ}
     (hp : p.Prime) (e : L ≃* K) (h : D2IndexDatum K p) : D2IndexDatum L p := by
@@ -38,7 +28,7 @@ theorem D2IndexDatum.of_mulEquiv {K L : Type*} [Group K] [Finite K] [Group L] [F
     have : Fact p.Prime := ⟨hp⟩
     have hS : GLBCore p 2 ((S : Subgroup L).map e.toMonoidHom) = ⊤ :=
       hcore (S.mapSurjective (f := e.toMonoidHom) e.surjective)
-    have h1 := glbCore_map_le_of_mulEquiv hp 2 e.symm ((S : Subgroup L).map e.toMonoidHom)
+    have h1 := KFactProofs.Fi22Five.glbCore_map_le hp 2 e.symm ((S : Subgroup L).map e.toMonoidHom)
     have h2 : ((S : Subgroup L).map e.toMonoidHom).map e.symm.toMonoidHom = (S : Subgroup L) := by
       rw [Subgroup.map_map]
       have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id L :=
@@ -133,8 +123,8 @@ theorem D2IndexDatumSup.of_mulEquiv {K L : Type*} [Group K] [Finite K] [Group L]
   have htop : GLBCore p 2 ((S : Subgroup L).map e.toMonoidHom) ⊔
       GLBCore p 1 (A.map e.toMonoidHom) = ⊤ :=
     hsup (S.mapSurjective (f := e.toMonoidHom) e.surjective) _ (Subgroup.map_mono hAS) hAel hAcard
-  have h2 := glbCore_map_le_of_mulEquiv hp 2 e.symm ((S : Subgroup L).map e.toMonoidHom)
-  have h1 := glbCore_map_le_of_mulEquiv hp 1 e.symm (A.map e.toMonoidHom)
+  have h2 := KFactProofs.Fi22Five.glbCore_map_le hp 2 e.symm ((S : Subgroup L).map e.toMonoidHom)
+  have h1 := KFactProofs.Fi22Five.glbCore_map_le hp 1 e.symm (A.map e.toMonoidHom)
   rw [hinv] at h1 h2
   have hmap := congrArg (Subgroup.map e.symm.toMonoidHom) htop
   rw [Subgroup.map_sup, Subgroup.map_top_of_surjective _ e.symm.surjective] at hmap

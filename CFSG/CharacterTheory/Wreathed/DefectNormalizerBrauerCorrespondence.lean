@@ -176,3 +176,22 @@ theorem defect_normalizer_brauer_correspondence (basis : FiniteIrreducibleCharac
     D hD χ hχ localBasis θ hθ, hθ⟩
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Semidihedral.Principal.DihedralAssociates
+open scoped BigOperators Classical
+open CFSG.TwoRankLowerBound.Helpers
+open CFSG.Wreathed
+variable {G : Type*} [Group G]
+
+public theorem coefficientBlockDefect_of_conj [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
+    (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] {p : ℕ} [Fact p.Prime]
+    {χ : basis.index} {D D' : Subgroup G} (hD : coefficientBlockDefect basis ideal p χ D)
+    (hDD' : subgroupsConjugate D D') : coefficientBlockDefect basis ideal p χ D' := by
+  obtain ⟨X, hX, hXval⟩ := hD.1
+  refine ⟨⟨X, classDefect_of_subgroupsConjugate p hX hDD', hXval⟩, fun Y other hY hYval => ?_⟩
+  exact subgroupSubconjugate_trans
+    (subgroupsConjugate_subconjugate (subgroupsConjugate_symm hDD')) (hD.2 Y other hY hYval)
+
+end CFSG.Semidihedral.Principal.DihedralAssociates

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlCosetFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_mem_orbit_co2N {y : Fin 2300} (hy : y ∈ orbit co2P0 (3 : Fin 23
     fun x hx hmem hl => ⟨x, hpts x hmem, hx, (co2N_rec.1 _ y).2 (by
       rw [← hrl, cPerm_val hx, hl])⟩
   have hsub : ∀ z : Fin 2300, y ∈ orbit co2N z → y ∈ orbit co2P0 z :=
-    fun z h => orbit_subgroup_mono co2N_le_P0 z h
+    fun z h => orbit_subset_of_le co2N_le_P0 z h
   have hmem : ∀ (z : Fin 2300) (n : ℕ), (z : ℕ) = n → stabRec.1[n]! = n → r.1 = n →
       y ∈ orbit co2N z := fun z n hzn hz hrz => (co2N_rec.1 z y).2 (by
         rw [← hrl, hrz, hzn, hz])
@@ -71,7 +72,7 @@ theorem exists_mem_orbit_co2P01 {y : Fin 2300} (hy : y ∈ orbit co2P0 (3 : Fin 
   obtain ⟨r, hr, hrl⟩ := co2P01_rec.2.1 y
   have hroot := co2P01_rec.2.2.1 r hr
   have hsub : ∀ z : Fin 2300, y ∈ orbit co2P01 z → y ∈ orbit co2P0 z :=
-    fun z h => orbit_subgroup_mono inf_le_left z h
+    fun z h => orbit_subset_of_le inf_le_left z h
   have hmem : ∀ (z : Fin 2300) (n : ℕ), (z : ℕ) = n → p01Rec.1[n]! = n → r.1 = n →
       y ∈ orbit co2P01 z := fun z n hzn hz hrz => (co2P01_rec.1 z y).2 (by
         rw [← hrl, hrz, hzn, hz])

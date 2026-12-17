@@ -75,6 +75,7 @@ theorem map_closure_of_iff {ι' : Type} [Fintype ι'] [DecidableEq ι'] (e : GL 
 theorem det_mapMatrix (e : K ≃+* L) (M : Matrix ι ι K) : (e.mapMatrix M).det = e M.det :=
   (RingHom.map_det e.toRingHom M).symm
 
+omit [DecidableEq ι] in
 theorem transpose_mapMatrix (e : K ≃+* L) (M : Matrix ι ι K) :
     (e.mapMatrix M)ᵀ = e.mapMatrix Mᵀ :=
   rfl
@@ -90,6 +91,7 @@ theorem map_statedSL (n : ℕ) (e : K ≃+* L) :
     (A : Matrix (Fin n) (Fin n) K).det = 1
   rw [det_mapMatrix, ← map_one e, e.injective.eq_iff]
 
+omit [DecidableEq ι] in
 theorem mapMatrix_map_pow (e : K ≃+* L) (q : ℕ) (M : Matrix ι ι K) :
     (e.mapMatrix M).map (· ^ q) = e.mapMatrix (M.map (· ^ q)) := by
   ext i j

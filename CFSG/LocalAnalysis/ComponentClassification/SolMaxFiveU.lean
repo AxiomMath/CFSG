@@ -89,10 +89,10 @@ theorem map_conj_comm {c t : X} (h : c * t = t * c) (M : Subgroup X) :
 theorem coreImage_conj_eq_of_cak [Finite X] {J Jb : Subgroup X} {n : ℕ}
     {θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin n)} {τ : Perm (Fin n)}
     (hJbJ : Jb ≤ J)
-    (χb : ↥Jb ⧸ pPrimeCore 2 ↥Jb ≃* alternatingGroup ↥(τ.supportᶜ : Finset (Fin n)))
+    (χb : ↥Jb ⧸ pPrimeCore 2 ↥Jb ≃* alternatingGroup ↥(τ.supportFinsetᶜ : Finset (Fin n)))
     (hχb : ∀ (x : ↥Jb) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χb (x : ↥Jb ⧸ pPrimeCore 2 ↥Jb) : alternatingGroup _) :
-        Perm ↥(τ.supportᶜ : Finset (Fin n))) = coreImage θ hx)
+        Perm ↥(τ.supportFinsetᶜ : Finset (Fin n))) = coreImage θ hx)
     {g : X} (hgK : g ∈ UnbalancedLayer.coreActionKernel Jb) {x : X} (hx : x ∈ Jb)
     (hgx : g * x * g⁻¹ ∈ J) : coreImage θ hgx = coreImage θ (hJbJ hx) := by
   classical

@@ -13,17 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalToo
 
 namespace L415
 
-theorem pPrimeCore_eq_bot_of_simple_even {Y : Type*} [Group Y] [Finite Y] (hs : IsSimpleGroup Y)
-    (hev : 2 ∣ Nat.card Y) : pPrimeCore 2 Y = ⊥ := by
-  have : (pPrimeCore 2 Y).Normal := pPrimeCore_normal
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs _ this with h | h
-  · exact h
-  · exfalso
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcop := pPrimeCore_coprime_card (p := 2) (G := Y)
-    rw [h, Subgroup.card_top] at hcop
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hcop hev
-
 theorem exists_lift_two_component' {X : Type} [Group X] [Finite X] {β z : X}
     (hzβ : z ∈ centralizer ({β} : Set X)) (hz : orderOf z = 2) {Y : Subgroup (MBar β)}
     (hYle : Y ≤ centralizer {(QuotientGroup.mk ⟨z, hzβ⟩ : MBar β)})
@@ -221,7 +210,7 @@ theorem exists_K₂_of {X : Type} [Group X] [Finite X] {β t z₁ : X}
       exact hz₁ne (by rw [h5]; group)
   have hsimp := hprod.simple₂
   have hnab := hprod.nonabelian₂
-  have hq : IsQuasisimple ↥Kb₂ := HarrisEnd.isQuasisimple_of_isSimpleGroup hnab
+  have hq : IsQuasisimple ↥Kb₂ := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab
   have hz₂M : t * z₁ * t⁻¹ ∈ M := mul_mem (mul_mem htM hz₁M) (inv_mem htM)
   have hz₂W : t * z₁ * t⁻¹ ∈ W := mul_mem (mul_mem htW hz₁W) (inv_mem htW)
   have hzb₂ : (QuotientGroup.mk ⟨t * z₁ * t⁻¹, hz₂M⟩ : MBar β) ∈ Kb₂ := by
@@ -253,7 +242,7 @@ theorem exists_K₂_of {X : Type} [Group X] [Finite X] {β t z₁ : X}
     rwa [Subgroup.orderOf_mk, hzb₂o] at h1
   have hO : pPrimeCore 2 ↥Kb₂ = ⊥ := L415.pPrimeCore_eq_bot_of_simple_even hsimp hev
   have hq2 : IsTwoQuasisimple ↥Kb₂ :=
-    ⟨hq.1, HarrisEnd.isQuasisimple_of_mulEquiv
+    ⟨hq.1, LocalCores.isQuasisimple_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).symm hq⟩
   have hnorm : (Kb₂.subgroupOf (centralizer {zb₁})).Normal :=
     ⟨fun a ha g => hK₂n g g.2 a ha⟩

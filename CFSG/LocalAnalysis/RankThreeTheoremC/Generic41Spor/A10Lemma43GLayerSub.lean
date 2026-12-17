@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CentralPerfectLifts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,49 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem a10t1_sub_mem_sup_prod {Y : Type*} [Group Y] {H O : Subgroup Y}
-    (hHO : ∀ h ∈ H, ∀ o ∈ O, h * o * h⁻¹ ∈ O) {x : Y} (hx : x ∈ H ⊔ O) :
-    ∃ h ∈ H, ∃ o ∈ O, x = h * o := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ h ∈ H, ∃ o ∈ O, x = h * o) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, O.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, H.one_mem, x, hx, (one_mul x).symm⟩
-  · exact ⟨1, H.one_mem, 1, O.one_mem, (mul_one 1).symm⟩
-  · rintro x y _ _ ⟨h, hh, o, ho, rfl⟩ ⟨h', hh', o', ho', rfl⟩
-    refine ⟨h * h', H.mul_mem hh hh', (h'⁻¹ * o * h'⁻¹⁻¹) * o', O.mul_mem ?_ ho', ?_⟩
-    · exact hHO h'⁻¹ (H.inv_mem hh') o ho
-    · group
-  · rintro x _ ⟨h, hh, o, ho, rfl⟩
-    refine ⟨h⁻¹, H.inv_mem hh, h * o⁻¹ * h⁻¹, hHO h hh o⁻¹ (O.inv_mem ho), ?_⟩
-    group
-
-theorem a10t1_sub_simple_normal {Y : Type*} [Group Y] {A S : Subgroup Y} (hA : IsSimpleGroup ↥A)
-    (hSA : S ≤ A) (hS : ∀ a ∈ A, ∀ s ∈ S, a * s * a⁻¹ ∈ S) : S = ⊥ ∨ S = A := by
-  have hN : (S.subgroupOf A).Normal :=
-    (Subgroup.normal_subgroupOf_iff hSA).2 (fun s a hs ha => hS a ha s hs)
-  have := hN
-  rcases hA.eq_bot_or_eq_top_of_normal (S.subgroupOf A) with h | h
-  · left
-    rw [Subgroup.subgroupOf_eq_bot, disjoint_iff, inf_of_le_left hSA] at h
-    exact h
-  · right
-    exact le_antisymm hSA (Subgroup.subgroupOf_eq_top.1 h)
-
-theorem a10t1_sub_center_triv {Y : Type*} [Group Y] {A : Subgroup Y} (hA : IsSimpleGroup ↥A)
-    (hAn : ¬ IsMulCommutative ↥A) {a : Y} (ha : a ∈ A) (hc : ∀ a' ∈ A, a' * a = a * a') :
-    a = 1 := by
-  have hZ : Subgroup.center ↥A = ⊥ := by
-    rcases hA.eq_bot_or_eq_top_of_normal (Subgroup.center ↥A) with h | h
-    · exact h
-    · exact absurd (Subgroup.center_eq_top_iff.1 h) hAn
-  have hmem : (⟨a, ha⟩ : ↥A) ∈ Subgroup.center ↥A := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g.1 g.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
 
 theorem a10t1_sub_comp_central {Y : Type*} [Group Y] {A B S : Subgroup Y}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hSA : S ⊓ A = ⊥)
@@ -80,7 +38,7 @@ theorem a10t1_sub_one_factor {Y : Type*} [Group Y] {A B S : Subgroup Y}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hSN : S ≤ A ⊔ B) (hAS : A ≤ S)
     (hSB : S ⊓ B = ⊥) : S = A := by
   refine le_antisymm (fun s hs => ?_) hAS
-  obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_sub_mem_sup_prod
+  obtain ⟨a, ha, b, hb, rfl⟩ := l28b_T1_mem_sup
     (fun a ha b hb => by rw [hAB a ha b hb, mul_inv_cancel_right]; exact hb) (hSN hs)
   have hbS : b ∈ S := by
     have := S.mul_mem (S.inv_mem (hAS ha)) hs
@@ -96,7 +54,7 @@ theorem a10t1_sub_trivial_case {Y : Type*} [Group Y] {A B S : Subgroup Y}
     (hSn : ∀ n ∈ A ⊔ B, ∀ s ∈ S, n * s * n⁻¹ ∈ S) : S = ⊥ := by
   rw [eq_bot_iff]
   intro s hs
-  obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_sub_mem_sup_prod
+  obtain ⟨a, ha, b, hb, rfl⟩ := l28b_T1_mem_sup
     (fun a ha b hb => by rw [hAB a ha b hb, mul_inv_cancel_right]; exact hb) (hSN hs)
   have hcA := a10t1_sub_comp_central hAB hSA (fun a ha s hs => hSn a (Subgroup.mem_sup_left ha) s hs) ha hb hs
   have hcB := a10t1_sub_comp_central (A := B) (B := A) (fun b hb a ha => (hAB a ha b hb).symm) hSB
@@ -154,17 +112,11 @@ theorem a10t1_sub_subnormal_cases {Y : Type*} [Group Y] {A B : Subgroup Y}
     · rw [h] at hle hconj
       exact a10t1_sub_normal_cases hA hAn hB hBn hAB inf_le_right hconj
 
-theorem a10t1_sub_quasi_ne_bot {Y : Type*} [Group Y] {C : Subgroup Y} (hq : CFSG.IsQuasisimple ↥C) :
-    C ≠ ⊥ := by
-  have h1 : Nontrivial (↥C ⧸ Subgroup.center ↥C) := hq.2.1.toNontrivial
-  have h2 : Nontrivial ↥C := (QuotientGroup.mk_surjective (s := Subgroup.center ↥C)).nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot C).1 h2
-
 theorem a10t1_sub_center_sup {Y : Type*} [Group Y] {A B : Subgroup Y}
     (hA : IsSimpleGroup ↥A) (hAn : ¬ IsMulCommutative ↥A) (hB : IsSimpleGroup ↥B)
     (hBn : ¬ IsMulCommutative ↥B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {z : Y}
     (hz : z ∈ A ⊔ B) (hzc : ∀ n ∈ A ⊔ B, n * z = z * n) : z = 1 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_sub_mem_sup_prod
+  obtain ⟨a, ha, b, hb, rfl⟩ := l28b_T1_mem_sup
     (fun a ha b hb => by rw [hAB a ha b hb, mul_inv_cancel_right]; exact hb) hz
   have hcA : ∀ a' ∈ A, a' * a = a * a' := by
     intro a' ha'
@@ -213,7 +165,7 @@ theorem a10t1_sub_quasi_ne_sup {Y : Type*} [Group Y] {A B C : Subgroup Y}
   have hAN : (A.subgroupOf C).Normal := by
     refine (Subgroup.normal_subgroupOf_iff hAC).2 (fun h k hh hk => ?_)
     rw [hCN] at hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := a10t1_sub_mem_sup_prod
+    obtain ⟨a, ha, b, hb, rfl⟩ := l28b_T1_mem_sup
       (fun a ha b hb => by rw [hAB a ha b hb, mul_inv_cancel_right]; exact hb) hk
     have : a * b * h * (a * b)⁻¹ = a * h * a⁻¹ := by
       have hc : b * h = h * b := (hAB h hh b hb).symm

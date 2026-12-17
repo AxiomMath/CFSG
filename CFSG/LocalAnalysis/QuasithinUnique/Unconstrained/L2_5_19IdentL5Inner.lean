@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL5Basic
 public import CFSG.GroupTheory.LocalCores.Components
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +16,6 @@ theorem M5_add_self (A : M5) : A + A = 0 := by
   ext i j
   simp only [Matrix.add_apply, Matrix.zero_apply]
   exact CharTwo.add_self_eq_zero _
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem zmod2_sq_eq_one {d : ZMod 2} (h : d * d = 1) : d = 1 := by
   revert d

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113
 public import CFSG.Milestones.ASVolI.B1
 public import CFSG.Quasithin.Background.C24PfE
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -27,9 +28,9 @@ theorem Setting.b113_concl_K {G : Type} [Group G] [Finite G] {X T P K : Subgroup
   have hKJ' := Bridge.commutator_ffJ_eq_of_stable B15P4.asB15Part4 hsq hSyl hst hq hsub
     (S.commutator_ffJP_eq hV hKJ)
   have hq' : CFSG.Open.IsQuasisimple ↥(autI hV K) ∨ Nat.card ↥(autI hV K) = 3 :=
-    hq.imp B1Red.isQuasisimple_to_open id
+    hq.imp LocalAnalysis.GLTheoremA.T263.DX.open_of_native id
   rcases h113 (IntMod (VZ T X) hV) hsq (autI hV X) (C24Pf.isKGroupCat_autI hV S.hXV hKG)
-      (pCoreOf_autI_eq_bot hV S.hred) (autI hV T) (autI hV K) hSyl
+      (C1Pack.pCoreOf_autI_eq_bot hV S.hred) (autI hV T) (autI hV K) hSyl
       (autI_mono hV (S.KP.trans S.PX)) hq' hsub hKJ' with
     ⟨⟨e⟩, hF, hC⟩ | ⟨hcomp, -⟩ | ⟨L, hL, hKL, m, hm, hrest⟩
   · refine Or.inl ⟨?_, le_inf hF hC⟩

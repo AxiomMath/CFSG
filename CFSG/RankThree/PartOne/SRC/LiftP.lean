@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.SchurZassenhaus
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,22 +12,6 @@ namespace CFSG.RankThree.PartOne.SRC
 
 open Subgroup
 open scoped Pointwise
-
-theorem natCard_comap_of_surjective' {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (hf : Function.Surjective f) (N : Subgroup H) :
-    Nat.card ↥(N.comap f) = Nat.card ↥f.ker * Nat.card ↥N := by
-  have : Finite H := Finite.of_surjective f hf
-  have h1 := (N.comap f).card_mul_index
-  have h2 := N.card_mul_index
-  have h3 : (N.comap f).index = N.index := Subgroup.index_comap_of_surjective N hf
-  have h4 : Nat.card G = Nat.card H * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker]
-    congr 1
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  rw [h3] at h1
-  have h5 : Nat.card ↥(N.comap f) * N.index = Nat.card ↥f.ker * Nat.card ↥N * N.index := by
-    rw [h1, h4, ← h2]; ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h5
 
 theorem exists_lift_pGroup {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
     (R : Subgroup K) [R.Normal] (hR : Nat.Coprime (Nat.card R) p)
@@ -88,30 +75,6 @@ theorem exists_lift_pGroup {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Pr
       have h2 : f h = ⟨e, he⟩ := h1 ▸ hx
       exact congrArg Subtype.val h2
 
-theorem exists_sylow_fixed {K : Type*} [Group K] [Finite K] {p : ℕ} (r : ℕ) [Fact p.Prime]
-    [Fact r.Prime] {W E : Subgroup K} (hE : IsPGroup p E) (hEW : E ≤ normalizer (W : Set K))
-    (hW : ¬ p ∣ Nat.card W) :
-    ∃ T : Sylow r W, ∀ g ∈ E, ∀ y ∈ (T : Subgroup W).map W.subtype,
-      g * y * g⁻¹ ∈ (T : Subgroup W).map W.subtype := by
-  classical
-  let φ : E →* MulAut W := (Subgroup.normalizerMonoidHom W).comp (Subgroup.inclusion hEW)
-  let _inst : MulDistribMulAction E W := MulDistribMulAction.compHom W φ
-  have hcard : ¬ p ∣ Nat.card (Sylow r W) := by
-    intro h
-    apply hW
-    obtain P : Sylow r W := default
-    exact h.trans ((Sylow.card_dvd_index P).trans (Subgroup.index_dvd_card _))
-  obtain ⟨P, hP⟩ := hE.nonempty_fixed_point_of_prime_not_dvd_card (Sylow r W) hcard
-  refine ⟨P, fun g hg y hy => ?_⟩
-  obtain ⟨x, hxP, rfl⟩ := Subgroup.mem_map.mp hy
-  have h1 : (⟨g, hg⟩ : E) • P = P := hP ⟨g, hg⟩
-  have h2 : ((⟨g, hg⟩ : E) • x : W) ∈ ((⟨g, hg⟩ : E) • (P : Subgroup W)) :=
-    Subgroup.smul_mem_pointwise_smul x _ _ hxP
-  have h3 : ((⟨g, hg⟩ : E) • (P : Subgroup W)) = (P : Subgroup W) := by
-    rw [← Sylow.pointwise_smul_def, h1]
-  rw [h3] at h2
-  exact ⟨_, h2, rfl⟩
-
 theorem exists_lift_through_pPrime_kernel {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (R : Subgroup K) [R.Normal] (hR : Nat.Coprime (Nat.card R) p)
     {TB Ē : Subgroup (K ⧸ R)} (hT : TB ≠ ⊥) (hT2 : IsPGroup 2 TB)
@@ -162,7 +125,7 @@ theorem exists_lift_through_pPrime_kernel {K : Type*} [Group K] [Finite K] {p : 
     have := (Subgroup.mem_normalizer_iff.mp hx') (QuotientGroup.mk' R y)
     simpa [hW] using this
   have hWcard : Nat.card W = Nat.card R * Nat.card TB := by
-    rw [hW, natCard_comap_of_surjective' _ (QuotientGroup.mk'_surjective R), QuotientGroup.ker_mk']
+    rw [hW, card_comap_of_surjective _ (QuotientGroup.mk'_surjective R), QuotientGroup.ker_mk']
   have hT2card : ∃ k : ℕ, Nat.card TB = 2 ^ k := hT2.exists_card_eq
   obtain ⟨k, hk⟩ := hT2card
   have hpW : ¬ p ∣ Nat.card W := by

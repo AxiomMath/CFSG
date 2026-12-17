@@ -68,42 +68,6 @@ theorem mul_zpow_eq {a b : Γ} (ha : a * a = 1) (hb : b * b = 1) (k : ℤ) :
       _ = (b * (a * b) ^ k * b) * b := (mul_assoc _ _ _).symm
       _ = (a * b) ^ (-k) * b := by rw [← h3]
 
-theorem mem_closure_pair {a b : Γ} (ha : a * a = 1) (hb : b * b = 1) {w : Γ}
-    (hw : w ∈ Subgroup.closure ({a, b} : Set Γ)) :
-    ∃ k : ℤ, w = (a * b) ^ k ∨ w = (a * b) ^ k * a := by
-  have key : ∀ k : ℤ, a * (a * b) ^ k = (a * b) ^ (-k) * a := fun k => (mul_zpow_eq ha hb k).1
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨0, Or.inr (by simp)⟩
-    · rw [Set.mem_singleton_iff] at hx
-      subst hx
-      refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg_one, mul_inv_rev, ha', hb', mul_assoc, ha, mul_one]
-  | one => exact ⟨0, Or.inl (by simp)⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨k, hk⟩ := ihx
-    obtain ⟨l, hl⟩ := ihy
-    rcases hk with rfl | rfl <;> rcases hl with rfl | rfl
-    · exact ⟨k + l, Or.inl (zpow_add _ _ _).symm⟩
-    · exact ⟨k + l, Or.inr (by rw [zpow_add, mul_assoc])⟩
-    · refine ⟨k - l, Or.inr ?_⟩
-      rw [mul_assoc, key l, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-    · refine ⟨k - l, Or.inl ?_⟩
-      calc (a * b) ^ k * a * ((a * b) ^ l * a)
-          = (a * b) ^ k * (a * (a * b) ^ l) * a := by group
-        _ = (a * b) ^ k * ((a * b) ^ (-l) * a) * a := by rw [key l]
-        _ = (a * b) ^ k * (a * b) ^ (-l) * (a * a) := by group
-        _ = (a * b) ^ (k - l) := by rw [ha, mul_one, ← zpow_add, sub_eq_add_neg]
-  | inv x _ ihx =>
-    obtain ⟨k, hk⟩ := ihx
-    rcases hk with rfl | rfl
-    · exact ⟨-k, Or.inl (zpow_neg _ _).symm⟩
-    · refine ⟨k, Or.inr ?_⟩
-      rw [mul_inv_rev, ha', ← zpow_neg, key (-k), neg_neg]
-
 theorem exists_conj_eq_mul_zpow {a b : Γ} (ha : a * a = 1) (hb : b * b = 1) (k : ℤ) :
     ∃ s : ℤ, ((a * b) ^ s)⁻¹ * a * (a * b) ^ s = a * (a * b) ^ k ∨
       ((a * b) ^ s)⁻¹ * b * (a * b) ^ s = a * (a * b) ^ k := by

@@ -1,9 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.OddStandard.Seitz77UElem
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseACloseGen
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Mod
 public import CFSG.LocalAnalysis.OddStandard.Seitz77U
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.OddStandard.Seitz77
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
 open scoped commutatorElement
-
-theorem charP_two_of_card_four_B42 {F : Type} [Field F] (hF : Nat.card F = 4) : CharP F 2 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
 
 section Radicals
 
@@ -30,7 +24,7 @@ theorem map_radical_eq {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4) {V 
   have := charP_two_of_card_four_B42 hk
   refine eq_radOne_or_radTwo_of_card (fun g hg => ?_) ?_
   · obtain ⟨y, hy, rfl⟩ := hg
-    have h2 := mul_self_of_isElemAbelian_two hXe (mem_subgroupOf.mp hy)
+    have h2 := IsElemAbelian.mul_self_eq_one hXe (mem_subgroupOf.mp hy)
     show φ y * φ y = 1
     rw [← map_mul]
     have : y * y = 1 := Subtype.ext h2
@@ -150,7 +144,7 @@ theorem exists_rad256 {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4)
       (∀ x ∈ D, ∀ y ∈ D, x * y = y * x) ∧ (∀ x ∈ D, x * x = 1) ∧ Nat.card ↥D = 256 := by
   have := charP_two_of_card_four_B42 hk
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_forall_comm hcomm hs
+  obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hs
   have hab2 : (a * a) * (b * b) = 1 := by
     calc (a * a) * (b * b) = a * (a * b) * b := by group
       _ = a * (b * a) * b := by rw [hcomm a ha b hb]
@@ -204,15 +198,15 @@ theorem exists_rad256 {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4)
     fun u hu w hw => hcomm u (hDa_le hu) w (hDb_le hw)
   have hD_sq : ∀ x ∈ Da ⊔ Db, x * x = 1 := by
     intro x hx
-    obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup_of_forall_comm hDaDb hx
+    obtain ⟨u, hu, w, hw, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hDaDb hx
     calc u * w * (u * w) = u * (w * u) * w := by group
       _ = u * (u * w) * w := by rw [← hDaDb u hu w hw]
       _ = (u * u) * (w * w) := by group
       _ = 1 := by rw [hDa_sq u hu, hDb_sq w hw, one_mul]
   have hD_comm : ∀ x ∈ Da ⊔ Db, ∀ y ∈ Da ⊔ Db, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup_of_forall_comm hDaDb hx
-    obtain ⟨u', hu', w', hw', rfl⟩ := mem_sup_of_forall_comm hDaDb hy
+    obtain ⟨u, hu, w, hw, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hDaDb hx
+    obtain ⟨u', hu', w', hw', rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hDaDb hy
     calc u * w * (u' * w') = u * (w * u') * w' := by group
       _ = u * (u' * w) * w' := by rw [← hDaDb u' hu' w hw]
       _ = (u * u') * (w * w') := by group

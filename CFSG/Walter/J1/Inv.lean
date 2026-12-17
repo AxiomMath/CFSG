@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.J1.Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -98,7 +102,7 @@ theorem card_centralizer_map_conj [Finite G] (X : Subgroup G) (g : G) :
       _ ≤ _ := Subgroup.card_le_of_le h1
   refine le_antisymm ?_ (hle X g)
   have := hle (X.map (MulAut.conj g).toMonoidHom) g⁻¹
-  rwa [map_conj_inv_map_conj] at this
+  rwa [conj_conj_inv] at this
 
 end General
 
@@ -164,9 +168,9 @@ theorem ncard_centralizing_mul {p : ℕ} (hp : p = 3 ∨ p = 5) {X : Subgroup G}
       refine ⟨u * z, ⟨huz, ?_⟩, by rw [mul_assoc, hz2, mul_one]⟩
       have huzz : u * z * z = u := by rw [mul_assoc, hz2, mul_one]
       rw [← mul_mul_self_eq_one_iff hz2, huzz]
-      exact (orderOf_eq_two_iff.mp hu).1
+      exact (orderOf_two_iff.mp hu).1
     · rintro ⟨a, ⟨haA, ha⟩, rfl⟩
-      refine ⟨orderOf_eq_two_iff.mpr ⟨(mul_mul_self_eq_one_iff hz2).mpr ha, fun h1 => hzA ?_⟩,
+      refine ⟨orderOf_two_iff.mpr ⟨(mul_mul_self_eq_one_iff hz2).mpr ha, fun h1 => hzA ?_⟩,
         Subgroup.mul_mem _ (hAC haA) hzC⟩
       have : z = a⁻¹ := eq_inv_of_mul_eq_one_right h1
       rw [this]
@@ -217,7 +221,7 @@ theorem ncard_inverting {X : Subgroup G} (hX : Nat.card X = 3) :
     simp only [Set.mem_ofPred_eq, Set.mem_union, Set.mem_image, S₁, S₂]
     constructor
     · rintro ⟨hu, huX⟩
-      have hu2 := (orderOf_eq_two_iff.mp hu).1
+      have hu2 := (orderOf_two_iff.mp hu).1
       have hwC : u * τ ∈ Subgroup.centralizer (X : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
         intro x hx
@@ -237,13 +241,13 @@ theorem ncard_inverting {X : Subgroup G} (hX : Nat.card X = 3) :
         rw [← mul_mul_self_eq_one_iff hzτ2, hu']
         exact hu2
     · rintro (⟨a, ⟨haA, ha⟩, rfl⟩ | ⟨a, ⟨haA, ha⟩, rfl⟩)
-      · refine ⟨orderOf_eq_two_iff.mpr ⟨(mul_mul_self_eq_one_iff hτ2).mpr ha, fun h1 => ?_⟩, ?_⟩
+      · refine ⟨orderOf_two_iff.mpr ⟨(mul_mul_self_eq_one_iff hτ2).mpr ha, fun h1 => ?_⟩, ?_⟩
         · have : τ = a⁻¹ := eq_inv_of_mul_eq_one_right h1
           exact hXinv τ (this ▸ A.inv_mem haA) hτX
         · intro x hx
           rw [mul_inv_rev, show a * τ * x * (τ⁻¹ * a⁻¹) = a * (τ * x * τ⁻¹) * a⁻¹ by group,
             hτX x hx, hcomm a (hAC haA) _ (X.inv_mem hx)]
-      · refine ⟨orderOf_eq_two_iff.mpr ⟨(mul_mul_self_eq_one_iff hzτ2).mpr ha, fun h1 => ?_⟩,
+      · refine ⟨orderOf_two_iff.mpr ⟨(mul_mul_self_eq_one_iff hzτ2).mpr ha, fun h1 => ?_⟩,
           ?_⟩
         · have : z * τ = a⁻¹ := eq_inv_of_mul_eq_one_right h1
           exact hXinv (z * τ) (this ▸ A.inv_mem haA) hzτX

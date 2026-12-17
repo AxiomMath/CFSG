@@ -5,6 +5,8 @@ public import Certificates.Kernel.HN1408.Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5TCheck
 import CFSG.Certificates.Kernel.BfsPinSetSound
 public import Certificates.Kernel.HN1408.EnumH
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -16,13 +18,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH CF
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Simple2S5
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
-
-theorem tmBA {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := (bAnd_iff _ _).1 h
-
-theorem tmNot {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
 
 theorem tmY_ok : ∀ k, ∀ w ∈ ykWords.getD k [], lettersOK w = true
   | 0 => by decide
@@ -55,18 +50,18 @@ theorem tmRec_of {k m cnt : Nat} {ls : List (List Nat)}
     (hr : tmRec G GI GJ T PL POS SRT SRI HS HSI CL cnt = true) :
     TmFacts (ls.map (expandL (ykWords.getD k []))) m cnt T PL GI := by
   unfold tmHd at h
-  obtain ⟨h1, h2⟩ := tmBA h
-  obtain ⟨h3, h4⟩ := tmBA h2
-  obtain ⟨h5, h6⟩ := tmBA h4
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
+  obtain ⟨h5, h6⟩ := SporSch.Pf.band_t h4
   have hlen : ls.length = 2 := Nat.eq_of_beq_eq_true h1
   have hm : cnt = m := Nat.eq_of_beq_eq_true h5
   have hg : ∀ j < 2, GI j = tmL k (ls.getD j []) ∧ G j = idK ∧
       canonK 1408 11 (mask 11) (1408 * 11) (GJ j) = true ∧
       invEqK 1408 11 (mask 11) (1408 * 11) (GI j) (GJ j) = true := by
     intro j hj
-    obtain ⟨a, h8⟩ := tmBA (allN_spec h3 j hj)
-    obtain ⟨b, h9⟩ := tmBA h8
-    obtain ⟨c, d⟩ := tmBA h9
+    obtain ⟨a, h8⟩ := SporSch.Pf.band_t (allN_spec h3 j hj)
+    obtain ⟨b, h9⟩ := SporSch.Pf.band_t h8
+    obtain ⟨c, d⟩ := SporSch.Pf.band_t h9
     exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b, c, d⟩
   have hwl : (ls.map (expandL (ykWords.getD k []))).length = 2 := by rw [List.length_map, hlen]
   have hgd : ∀ j, (ls.map (expandL (ykWords.getD k []))).getD j [] =
@@ -89,8 +84,8 @@ theorem tmRec_of {k m cnt : Nat} {ls : List (List Nat)}
     obtain ⟨l, -, rfl⟩ := hw
     exact lettersOK_expandL k l
   unfold tmRec at hr
-  obtain ⟨hp, hr2⟩ := tmBA hr
-  obtain ⟨hs, hc⟩ := tmBA hr2
+  obtain ⟨hp, hr2⟩ := SporSch.Pf.band_t hr
+  obtain ⟨hs, hc⟩ := SporSch.Pf.band_t hr2
   have hp' : ∀ i < cnt, penumPtK 1408 11 (mask 11) (1408 * 11) true G GI
       (ls.map (expandL (ykWords.getD k []))).length cnt T PL POS SRT SRI i = true := by
     rw [hwl]
@@ -138,12 +133,9 @@ theorem tmNotMem {cnt : Nat} {T PL : Nat → Nat} {X : Nat} (hT : ∀ i < cnt, C
   have hi' : i < cnt := by simpa [hRec] using hi
   rw [← getElem!_pos _ i hi, hRec_get hi', tblEq_eq hX (hT i hi')] at he
   have e := Nat.eq_of_beq_eq_true he
-  have := tmNot (allN_spec h i hi')
+  have := MaxD2.bnot_e (allN_spec h i hi')
   rw [← e, Nat.beq_refl] at this
   cases this
-
-theorem tmWT {wd : List Nat} (h : lettersOK wd = true) :
-    tabW wd = tabT (unpack 1408 11 (WK wd)) ∧ Cn (WK wd) := tabW_eq h
 
 theorem tmU (k : Nat) : WK (uWord k) = tmL k (uLetters.getD k []) := WK_expandL k _
 
@@ -153,15 +145,15 @@ theorem tmuOne_of {k tc mc : Nat} {TT TPL TGI MT MPL MGI P : Nat → Nat}
   obtain ⟨eT, sT, cT, lT, nT, gT, gcT, mT⟩ := hT
   obtain ⟨eM, sM, cM, lM, nM, gM, gcM, mM⟩ := hM
   subst mT mM
-  have wAZ' := tmWT (wd := wordAZ) (by decide)
+  have wAZ' := CFSG.KD.HN1408.tabW_eq (wd := wordAZ) (by decide)
   have hu : lettersOK (uWord k) = true := lettersOK_expandL k _
-  have eu := tmWT hu
+  have eu := CFSG.KD.HN1408.tabW_eq hu
   have hy0 : lettersOK (yWord k 0) = true := lettersOK_getD (tmY_ok k) 0
   have hy1 : lettersOK (yWord k 1) = true := lettersOK_getD (tmY_ok k) 1
-  have ey0 := tmWT hy0
-  have ey1 := tmWT hy1
+  have ey0 := CFSG.KD.HN1408.tabW_eq hy0
+  have ey1 := CFSG.KD.HN1408.tabW_eq hy1
   unfold tmScan at hs
-  simp only [strictB_app, bAnd_iff] at hs
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at hs
   obtain ⟨s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11⟩ := hs
   rw [← tmU] at s6 s8 s9 s10
   have c1 : memT 1408 (hRec 1408 11 16 TT TPL).1 (tabT (unpack 1408 11 (WK wordAZ))) = true :=
@@ -175,7 +167,7 @@ theorem tmuOne_of {k tc mc : Nat} {TT TPL TGI MT MPL MGI P : Nat → Nat}
     rw [← getElem!_pos _ i hi, hRec_get hi', tabsW_two lT nT gT, commTT_eq (cT i hi') (gcT 0 (by omega)),
       commTT_eq (cT i hi') (gcT 1 (by omega)), tblEq_eq (cT i hi') cId, tblEq_eq (cT i hi') wAZ'.2]
     have h := allN_spec s1 i hi'
-    simp only [strictB_app] at h
+    simp only [CFSG.KS.Raw.strictB_eq] at h
     revert h
     generalize Nat.beq (TT i) idK = a
     generalize Nat.beq (TT i) (WK wordAZ) = b
@@ -184,8 +176,8 @@ theorem tmuOne_of {k tc mc : Nat} {TT TPL TGI MT MPL MGI P : Nat → Nat}
     cases a <;> cases b <;> cases c <;> cases d <;> simp
   have c3 : (tabsW (mWords k)).all (memT 1408 (hRec 1408 11 16 TT TPL).1) = true := by
     rw [tabsW_two lM nM gM, Bool.and_eq_true]
-    have t0 := tmBA (allN_spec s7 0 (by omega))
-    have t1 := tmBA (allN_spec s7 1 (by omega))
+    have t0 := SporSch.Pf.band_t (allN_spec s7 0 (by omega))
+    have t1 := SporSch.Pf.band_t (allN_spec s7 1 (by omega))
     exact ⟨tmMem cT (gcM 0 (by omega)) t0.1 t0.2, tmMem cT (gcM 1 (by omega)) t1.1 t1.2⟩
   have c4 : (hRec 1408 11 8 MT MPL).1.all (fun x => tblEq 1408 x (tabT (unpack 1408 11 idK)) ||
       tblEq 1408 x (tabT (unpack 1408 11 (WK wordAZ))) || !invoOK 1408 x) = true := by
@@ -210,11 +202,11 @@ theorem tmuOne_of {k tc mc : Nat} {TT TPL TGI MT MPL MGI P : Nat → Nat}
   have c8 : tblEq 1408 (tabT (unpack 1408 11 (WK (uWord k)))) (tabT (unpack 1408 11 (WK wordAZ))) =
       false := by
     rw [tblEq_eq eu.2 wAZ'.2]
-    exact tmNot s10
+    exact MaxD2.bnot_e s10
   have c9 : commTT 1408 (tabT (unpack 1408 11 (WK (yWord k 0))))
       (tabT (unpack 1408 11 (WK (yWord k 1)))) = false := by
     rw [commTT_eq ey0.2 ey1.2]
-    have := tmNot s11
+    have := MaxD2.bnot_e s11
     rwa [tmY, getD_map_WK, getD_map_WK] at this
   unfold tmuOne
   simp only []
@@ -226,9 +218,9 @@ theorem c8Check_of {tc : Nat} {TT TPL TGI : Nat → Nat} (hT : TmFacts (tWords 0
     (hs : tmC8 TT tc = true) : c8Check = true := by
   obtain ⟨-, sT, cT, -, -, -, -, mT⟩ := hT
   subst mT
-  have wAZ' := tmWT (wd := wordAZ) (by decide)
+  have wAZ' := CFSG.KD.HN1408.tabW_eq (wd := wordAZ) (by decide)
   have hu : lettersOK (uWord 0) = true := lettersOK_expandL 0 _
-  have eu := tmWT hu
+  have eu := CFSG.KD.HN1408.tabW_eq hu
   have hU := tmU 0
   have ctu : Cn (pcomp 1408 11 (mask 11) (WK wordAZ) (WK (uWord 0))) := cn_pc wAZ'.2 eu.2
   unfold c8Check
@@ -238,7 +230,7 @@ theorem c8Check_of {tc : Nat} {TT TPL TGI : Nat → Nat} (hT : TmFacts (tWords 0
   have hv' : v < 16 := by simpa [hRec] using hv
   rw [← getElem!_pos _ v hv, hRec_get hv', involOK_eq (cT v hv'), tblEq_eq (cT v hv') wAZ'.2]
   unfold tmC8 at hs
-  simp only [strictB_app] at hs
+  simp only [CFSG.KS.Raw.strictB_eq] at hs
   have h := allN_spec hs v hv'
   rw [← hU] at h
   revert h
@@ -264,11 +256,11 @@ theorem c8Check_of {tc : Nat} {TT TPL TGI : Nat → Nat} (hT : TmFacts (tWords 0
     · simp
 
 theorem fixCheck_of (hs : tmFix = true) : fixCheck = true := by
-  have wAZ' := tmWT (wd := wordAZ) (by decide)
+  have wAZ' := CFSG.KD.HN1408.tabW_eq (wd := wordAZ) (by decide)
   have hu : lettersOK (uWord 1) = true := lettersOK_expandL 1 _
-  have eu := tmWT hu
+  have eu := CFSG.KD.HN1408.tabW_eq hu
   unfold tmFix at hs
-  simp only [strictB_app, bAnd_iff] at hs
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at hs
   obtain ⟨h1, h2⟩ := hs
   rw [← tmU 1] at h1
   unfold fixCheck
@@ -278,7 +270,7 @@ theorem fixCheck_of (hs : tmFix = true) : fixCheck = true := by
   · rw [CFSG.KS.TW.allIn_iff]
     intro p hp
     rw [ap_eq eu.2 hp]
-    have := Nat.ne_of_beq_eq_false (tmNot (allN_spec h1 p hp))
+    have := Nat.ne_of_beq_eq_false (MaxD2.bnot_e (allN_spec h1 p hp))
     simpa using this
   · rw [CFSG.KC.BfsPin.anyN_eq, List.any_eq_true] at h2
     rw [List.any_eq_true]

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.FzUT.BModTab
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzBK1A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzAssump
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -49,15 +50,6 @@ theorem wordTab_eq : wordTab () = ch441796WL.toArray := by
   have h : (wordTab ()).toList = ch441796WL := beq_iff_eq.mp ch441796_words
   rw [← h, Array.toArray_toList]
 
-private theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {i : Nat} (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using h), Array.getElem_map, getElem!_pos a i h]
-
-private theorem extArr_getElem! (W : Array (List Nat)) (y : Array Nat) {x : Nat} (hx : x < 64) :
-    (extArr W y)[x]! = evalW y W[x]! := by
-  unfold extArr
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_map, Array.getElem_range]
-
 private theorem repImgs_size (c : Bool) : (repImgs c).size = 3 := by cases c <;> rfl
 
 theorem lk6_lt (T x : Nat) : lk6 T x < 64 :=
@@ -66,7 +58,7 @@ theorem lk6_lt (T x : Nat) : lk6 T x < 64 :=
 private theorem tab_of {c : Bool} {i : Nat} (hi : i < 3) {T : Nat}
     (h : ch441796TabB ((repImgs c)[i]!) T = true) {x : Nat} (hx : x < 64) :
     (((repImgs c).map (extArr (wordTab ())))[i]!)[x]! = lk6 T x := by
-  rw [getElem!_map' _ _ (by rw [repImgs_size]; exact hi), extArr_getElem! _ _ hx, wordTab_eq]
+  rw [getElem!_map_lt _ _ (by rw [repImgs_size]; exact hi), extArr_getElem! _ _ hx, wordTab_eq]
   exact Nat.eq_of_beq_eq_true ((allN_iff 64 _).mp h x hx)
 
 theorem aq_eq (c : Bool) {x : Nat} (hx : x < 64) : (modl c ()).aq[x]! = lk6 (tqT c) x :=

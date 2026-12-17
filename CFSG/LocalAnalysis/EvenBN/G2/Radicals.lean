@@ -4,6 +4,16 @@ public import CFSG.LocalAnalysis.EvenBN.G2.Data
 public import CFSG.LocalAnalysis.EvenBN.Common.TwoElementary
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Centr
 public import CFSG.Quasithin.Background.SmithB45G2Out
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,24 +23,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.UnbalancedCatalog CFSG.ComponentClassification.RankTwoExceptional
 open CFSG.ComponentClassification
 open scoped commutatorElement
-
-theorem exists_ne_zero_ne_one {K : Type} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hsub : (Set.univ : Set K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · exact Or.inl hx
-    · exact Or.inr (h x hx)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ, Set.ncard_pair zero_ne_one] at h1
-  omega
-
-theorem units_eq_one_of_sq_eq_one {K : Type} [Field K] [CharP K 2] {t : Kˣ} (h : t ^ 2 = 1) :
-    t = 1 := by
-  have h' : (t : K) * t = 1 := by
-    rw [← Units.val_mul, ← sq, h, Units.val_one]
-  exact Units.ext (UnbalancedCatalog.eq_one_of_mul_self_eq_one_two h')
 
 theorem exists_units_sq_eq {K : Type} [Field K] [CharP K 2] [Finite K] (t : Kˣ) :
     ∃ s : Kˣ, s ^ 2 = t := by
@@ -72,55 +64,6 @@ theorem eq_of_mem_zero_delta {K : Type} [Field K] [CharP K 2] {Δ ω s s' t t' :
     · have : (ω - 1) * Δ = 0 := by linear_combination hτ.symm.trans h0
       exact hω1 (sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hΔ))
 
-theorem commutator_sup_le_of_comm {G : Type*} [Group G] {N A : Subgroup G}
-    (hAN : A ≤ normalizer (N : Set G)) (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) :
-    ⁅N ⊔ A, N ⊔ A⁆ ≤ N := by
-  rw [commutator_le]
-  intro x hx y hy
-  obtain ⟨n₁, hn₁, a₁, ha₁, rfl⟩ := Common.exists_mul_of_le_normalizer hAN x hx
-  obtain ⟨n₂, hn₂, a₂, ha₂, rfl⟩ := Common.exists_mul_of_le_normalizer hAN y hy
-  have e : ⁅n₁ * a₁, n₂ * a₂⁆ = n₁ * (a₁ * n₂ * a₁⁻¹) * (a₁ * a₂ * a₁⁻¹ * a₂⁻¹) *
-      (a₂ * n₁⁻¹ * a₂⁻¹) * n₂⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  have h1 : a₁ * a₂ * a₁⁻¹ * a₂⁻¹ = 1 := by
-    rw [hA a₁ ha₁ a₂ ha₂]
-    group
-  rw [e, h1, mul_one]
-  refine mul_mem (mul_mem (mul_mem hn₁ ((mem_normalizer_iff.1 (hAN ha₁) n₂).1 hn₂))
-    ((mem_normalizer_iff.1 (hAN ha₂) _).1 (inv_mem hn₁))) (inv_mem hn₂)
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {H₁ H₂ : Subgroup G} {g : G}
-    (h₁ : g ∈ normalizer (H₁ : Set G)) (h₂ : g ∈ normalizer (H₂ : Set G)) :
-    g ∈ normalizer ((H₁ ⊔ H₂ : Subgroup G) : Set G) := by
-  have key : ∀ {k : G}, k ∈ normalizer (H₁ : Set G) → k ∈ normalizer (H₂ : Set G) →
-      (H₁ ⊔ H₂).map (MulAut.conj k).toMonoidHom ≤ H₁ ⊔ H₂ := fun {k} hk₁ hk₂ => by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.1 hk₁ x).1 hx
-    · rintro _ ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.1 hk₂ x).1 hx
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact key h₁ h₂ ⟨x, hx, rfl⟩
-  · intro hx
-    have := key (inv_mem h₁) (inv_mem h₂) ⟨_, hx, rfl⟩
-    simpa [mul_assoc] using this
-
-theorem le_normalizer_commutator {G : Type*} [Group G] (H : Subgroup G) :
-    H ≤ normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  refine le_normalizer_of_conj_mem fun h hh x hx => ?_
-  have : ⁅H, H⁆.map (MulAut.conj h).toMonoidHom ≤ ⁅H, H⁆ := by
-    rw [map_commutator]
-    have hle : H.map (MulAut.conj h).toMonoidHom ≤ H := by
-      rintro _ ⟨y, hy, rfl⟩
-      exact mul_mem (mul_mem hh hy) (inv_mem hh)
-    exact commutator_mono hle hle
-  exact this ⟨x, hx, rfl⟩
-
 @[expose] noncomputable def rankThompson {G : Type*} [Group G] [Finite G] (P : Subgroup G) :
     Subgroup G :=
   ⨆ (A : Subgroup G) (_ : A ≤ P ∧ IsMulCommutative A ∧
@@ -151,41 +94,16 @@ theorem exists_ne_ne {K : Type} [Field K] [Finite K] (hK : 3 ≤ Nat.card K) (a 
   rw [Set.ncard_singleton] at h2
   omega
 
-theorem commutatorElement_mem_of_mem_normalizer {G : Type*} [Group G] {E : Subgroup G} {g x : G}
-    (hg : g ∈ normalizer (E : Set G)) (hx : x ∈ E) : ⁅g, x⁆ ∈ E := by
-  rw [commutatorElement_def]
-  exact mul_mem ((mem_normalizer_iff.1 hg x).1 hx) (inv_mem hx)
-
-theorem mem_map_conj_iff {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [mul_assoc]⟩
-
 theorem isElementaryAbelian_map_conj {G : Type*} [Group G] {E : Subgroup G}
     (hE : CFSG.IsElementaryAbelian 2 E) (g : G) :
     CFSG.IsElementaryAbelian 2 (E.map (MulAut.conj g).toMonoidHom) := by
-  refine isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨a, ha, rfl⟩ := hx
     obtain ⟨b, hb, rfl⟩ := hy
     rw [← map_mul, ← map_mul]
     exact congrArg _ (congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : E) ⟨b, hb⟩))
   · obtain ⟨a, ha, rfl⟩ := hx
     rw [← map_mul, ← sq, CFSG.elemPow_eq_one_of_isElementaryAbelian a ha, map_one]
-
-theorem le_or_le_of_subset_union {G : Type*} [Group G] {E A B : Subgroup G}
-    (h : ∀ x ∈ E, x ∈ A ∨ x ∈ B) : E ≤ A ∨ E ≤ B := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨⟨x, hxE, hxA⟩, ⟨y, hyE, hyB⟩⟩ := And.intro (Set.not_subset.1 hne.1)
-    (Set.not_subset.1 hne.2)
-  have hxB : x ∈ B := (h x hxE).resolve_left hxA
-  have hyA : y ∈ A := (h y hyE).resolve_right hyB
-  rcases h (x * y) (mul_mem hxE hyE) with hxy | hxy
-  · exact hxA (by simpa using mul_mem hxy (inv_mem hyA))
-  · exact hyB (by simpa using mul_mem (inv_mem hxB) hxy)
 
 @[expose] def ElemModulo {G : Type*} [Group G] (N E : Subgroup G) : Prop :=
   ∀ x ∈ E, ∀ y ∈ E, x * x ∈ N ∧ ⁅x, y⁆ ∈ N
@@ -436,7 +354,7 @@ theorem mem_upperCentralSeries_two_iff [Finite K] (hK : 4 ≤ Nat.card K) {x : S
       fun a b c d e f => by
         rw [commutatorElement_def]
         exact h ⟨_, mem_S.2 ⟨a, b, c, d, e, f, rfl⟩⟩
-    obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+    obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
     obtain ⟨hB, -, h1⟩ := coords_of_commutator_mem_U (key 1 0 0 0 0 0)
     obtain ⟨hA, -, -⟩ := coords_of_commutator_mem_U (key 0 1 0 0 0 0)
     simp at hA hB
@@ -510,7 +428,7 @@ theorem commutator_S [Finite K] (hK : 4 ≤ Nat.card K) : ⁅S K, S K⁆ = Model
     obtain ⟨a, b, c, d, e, f, rfl⟩ := mem_S.1 hy
     rw [g2N_commutator_coords, g2N_mem_F_iff]
     exact ⟨rfl, rfl⟩
-  · obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+  · obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
     have hY : Y K ≤ ⁅S K, S K⁆ := by
       rw [← commutator_M]
       exact commutator_mono M_le_S M_le_S
@@ -536,7 +454,7 @@ theorem closure_sq_S [Finite K] (hK : 4 ≤ Nat.card K) :
     obtain ⟨A, B, C, D, E, F, rfl⟩ := mem_S.1 hg
     rw [SetLike.mem_coe, sq, g2N_mul_self, g2N_mem_F_iff]
     exact ⟨rfl, rfl⟩
-  · obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+  · obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
     have hY : Y K ≤ closure {z | ∃ g ∈ S K, z = g ^ 2} := by
       rw [← closure_sq_M]
       exact closure_mono fun z ⟨g, hg, hz⟩ => ⟨g, M_le_S hg, hz⟩
@@ -667,7 +585,7 @@ theorem maximal_elemModulo_iff {N : Subgroup (ModGL .G2 K)} (hYN : Y K ≤ N)
   have hNF : N ≤ Model.F K := hN.elim (fun h => h.trans W_le_F) fun h => h.trans X_le_F
   have key : ∀ E' : Subgroup (ModGL .G2 K), E' ≤ S K → ElemModulo N E' →
       E' ≤ M K ∨ E' ≤ Model.D K := fun E' hE'S hE' =>
-    (le_or_le_of_subset_union fun x hx =>
+    (le_or_le_of_forall_mem_or fun x hx =>
       (mem_D_or_M_of_mul_self_mem hN (hE'S hx) (hE' x hx x hx).1).symm)
   have hM : N ≤ M K ∧ M K ≤ S K ∧ ElemModulo N (M K) :=
     ⟨hNF.trans F_le_M, M_le_S, elemModulo_M hYN⟩
@@ -1005,14 +923,14 @@ theorem adjointGroup_inf_normalizer_S :
 theorem borelGroup_le_D_sup : borelGroup .G2 K ≤ Model.D K ⊔ leviA K ⊔ J K := by
   refine sup_le le_sup_right fun u hu => ?_
   obtain ⟨s, q, hq, rfl⟩ := exists_pinnedX_r_mul_of_mem_posUnipotent hu
-  refine mul_mem (mem_sup_left (mem_sup_right ?_)) (mem_sup_left (mem_sup_left hq))
+  refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right ?_)) (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq))
   rw [← xUnit_g2ir]
   exact xUnit_mem_g2RankOne g2ir s
 
 theorem borelGroup_le_M_sup : borelGroup .G2 K ≤ M K ⊔ leviB K ⊔ J K := by
   refine sup_le le_sup_right fun u hu => ?_
   obtain ⟨q, hq, s, rfl⟩ := exists_mul_pinnedX_a_of_mem_posUnipotent hu
-  refine mul_mem (mem_sup_left (mem_sup_left hq)) (mem_sup_left (mem_sup_right ?_))
+  refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hq)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right ?_))
   rw [← xUnit_g2ia]
   exact xUnit_mem_g2RankOne g2ia s
 
@@ -1024,7 +942,7 @@ theorem mem_D_sup_of_bruhat {w : WeylGroup .G2} (hw : w = 1 ∨ w = simple .G2 g
   · rw [canonicalRep_one]
     exact one_mem _
   · rw [canonicalRep_simple]
-    exact mem_sup_left (mem_sup_right (weylElt_mem_g2RankOne g2ir 1))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (weylElt_mem_g2RankOne g2ir 1))
 
 theorem mem_M_sup_of_bruhat {w : WeylGroup .G2} (hw : w = 1 ∨ w = simple .G2 g2ia)
     {b₁ b₂ : ModGL .G2 K} (hb₁ : b₁ ∈ borelGroup .G2 K) (hb₂ : b₂ ∈ borelGroup .G2 K) :
@@ -1034,7 +952,7 @@ theorem mem_M_sup_of_bruhat {w : WeylGroup .G2} (hw : w = 1 ∨ w = simple .G2 g
   · rw [canonicalRep_one]
     exact one_mem _
   · rw [canonicalRep_simple]
-    exact mem_sup_left (mem_sup_right (weylElt_mem_g2RankOne g2ia 1))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (weylElt_mem_g2RankOne g2ia 1))
 
 omit
   [CharP K 2] in
@@ -1160,7 +1078,7 @@ theorem adjointGroup_inf_normalizer_v [Finite K] :
     have hdJ : d ∈ J K := torusElt_mem_torusGroup g2ir _
     have e : g = d * (d⁻¹ * g) := by group
     rw [e]
-    exact mul_mem (mem_sup_right hdJ) (mem_sup_left hc)
+    exact mul_mem (Subgroup.mem_sup_right hdJ) (Subgroup.mem_sup_left hc)
   · refine sup_le (sup_le (le_inf W_le_adjointGroup ?_) (le_inf (leviB_le_adjointGroup K) ?_))
       (le_inf (J_le_adjointGroup K) ?_)
     · refine fun w hw => centralizer_le_normalizer _ (mem_centralizer_iff.2 fun x hx => ?_)
@@ -1228,7 +1146,7 @@ theorem J_le_leviA_sup_J₃ [Finite K] : J K ≤ leviA K ⊔ J₃ K := by
       (torusElt .G2 K g2ia t₁ * torusElt .G2 K g2ir s) *
         ((torusElt .G2 K g2ir s)⁻¹ * torusElt .G2 K g2ir t₂) := by group
   rw [e]
-  exact mul_mem (mem_sup_right h3) (mem_sup_left (mul_mem (inv_mem
+  exact mul_mem (Subgroup.mem_sup_right h3) (Subgroup.mem_sup_left (mul_mem (inv_mem
     (torusElt_mem_g2RankOne g2ir s)) (torusElt_mem_g2RankOne g2ir t₂)))
 
 theorem J_le_leviB_sup_J₄ [Finite K] : J K ≤ leviB K ⊔ J₄ K := by
@@ -1243,8 +1161,8 @@ theorem J_le_leviB_sup_J₄ [Finite K] : J K ≤ leviB K ⊔ J₄ K := by
       (torusElt .G2 K g2ia t₁ * (torusElt .G2 K g2ia s)⁻¹) *
         (torusElt .G2 K g2ia s * torusElt .G2 K g2ir t₂) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (mul_mem (torusElt_mem_g2RankOne g2ia t₁) (inv_mem
-    (torusElt_mem_g2RankOne g2ia s)))) (mem_sup_right h4)
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem (torusElt_mem_g2RankOne g2ia t₁) (inv_mem
+    (torusElt_mem_g2RankOne g2ia s)))) (Subgroup.mem_sup_right h4)
 
 omit
   [CharP K 2] in
@@ -1396,13 +1314,13 @@ theorem yamada_3_15 [Finite K] :
 theorem J_le_normalizer_D_sup_leviA :
     J K ≤ normalizer ((Model.D K ⊔ leviA K : Subgroup (ModGL .G2 K)) : Set (ModGL .G2 K)) := by
   intro h hh
-  refine mem_normalizer_sup (borelGroup_le_normalizer_D (mem_sup_left hh))
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (borelGroup_le_normalizer_D (Subgroup.mem_sup_left hh))
     (le_normalizer_of_conj_mem (fun h hh l hl => torus_conj_mem_g2RankOne_r hh hl) hh)
 
 theorem J_le_normalizer_M_sup_leviB :
     J K ≤ normalizer ((M K ⊔ leviB K : Subgroup (ModGL .G2 K)) : Set (ModGL .G2 K)) := by
   intro h hh
-  refine mem_normalizer_sup (borelGroup_le_normalizer_M (mem_sup_left hh))
+  refine BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (borelGroup_le_normalizer_M (Subgroup.mem_sup_left hh))
     (le_normalizer_of_conj_mem (fun h hh l hl => torus_conj_mem_g2RankOne_a hh hl) hh)
 
 omit
@@ -1447,12 +1365,12 @@ theorem commutator_M_sup_leviB [Finite K] (hK : 4 ≤ Nat.card K) :
       rw [← commutator_M]
       exact commutator_mono le_sup_left le_sup_left
     have hxa : ∀ B : K, g2N (0 : K) B 0 0 0 0 ∈ M K ⊔ leviB K := fun B => by
-      refine mem_sup_right ?_
+      refine Subgroup.mem_sup_right ?_
       rw [← pinnedX_a_eq_g2N, ← xUnit_g2ia]
       exact xUnit_mem_g2RankOne g2ia B
     have hxr : ∀ A : K, g2N A (0 : K) 0 0 0 0 ∈ M K ⊔ leviB K := fun A =>
-      mem_sup_left (g2N_mem_M_iff.2 rfl)
-    obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+      Subgroup.mem_sup_left (g2N_mem_M_iff.2 rfl)
+    obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
     have hF : Model.F K ≤ T := by
       refine F_le_of_forall hω1 hY (fun t => ⟨t, t ^ 2, ?_⟩) fun t => ⟨t * ω ^ 2, ω * t ^ 2, ?_⟩
       · rw [← commutator_b_a]
@@ -1462,14 +1380,14 @@ theorem commutator_M_sup_leviB [Finite K] (hK : 4 ≤ Nat.card K) :
         convert h using 1
         refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_
         all_goals first | ring1 | (field_simp; ring1)
-    have hwb : weylElt .G2 K g2ia 1 ∈ M K ⊔ leviB K := mem_sup_right (weylElt_mem_g2RankOne _ 1)
+    have hwb : weylElt .G2 K g2ia 1 ∈ M K ⊔ leviB K := Subgroup.mem_sup_right (weylElt_mem_g2RankOne _ 1)
     have hr : rootSubgroup .G2 K g2r ≤ T := by
       intro x hx
       obtain ⟨t, rfl⟩ := mem_rootSubgroup.1 hx
       have h1 : g2N (0 : K) 0 t t t (t ^ 2) ∈ T := by
         rw [← commutator_b_a]
         exact commutator_mem_commutator (hxa t) (hxr 1)
-      have h2 := (mem_normalizer_iff.1 (le_normalizer_commutator _ hwb) _).1 h1
+      have h2 := (mem_normalizer_iff.1 (le_normalizer_commutator_self _ hwb) _).1 h1
       rw [weylElt_a_conj_g2N] at h2
       have h3 : g2N (0 : K) 0 0 t (t ^ 2) t ∈ T := hF (g2N_mem_F_iff.2 ⟨rfl, rfl⟩)
       have e : pinnedX .G2 K g2r t = g2N t 0 0 t (0 * t ^ 2 + t ^ 2) (0 ^ 2 * t + t) *
@@ -1616,8 +1534,8 @@ theorem S_le_sup_conj : S K ≤ W K ⊔ (W K).map (MulAut.conj (wa K)).toMonoidH
     rw [g2N_mul_coords, g2N_mul_coords]
     refine g2N_eq_g2N ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
   rw [h]
-  exact mul_mem (mul_mem (mem_sup_right mem_map_wb_X) (mem_sup_left (mem_sup_right mem_map_wa_W)))
-    (mem_sup_left (mem_sup_left (g2N_mem_W_iff.2 ⟨rfl, rfl, rfl⟩)))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_right mem_map_wb_X) (Subgroup.mem_sup_left (Subgroup.mem_sup_right mem_map_wa_W)))
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_left (g2N_mem_W_iff.2 ⟨rfl, rfl, rfl⟩)))
 
 end Model
 
@@ -2011,10 +1929,10 @@ theorem D_mod_U_of_steps [Finite K] (hK : 4 ≤ Nat.card K) {E : Subgroup (ModGL
   apply le_antisymm hED
   obtain ⟨x, hxE, hxU⟩ := Set.not_subset.1 hE
   obtain ⟨B, C, D, E', F, rfl⟩ := mem_D.1 (hED hxE)
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   have hω : ω + 1 ≠ 0 := fun h => hω1 ((CharTwo.add_eq_zero).1 h)
   have hcomm : ∀ (s : K) {y : ModGL .G2 K}, y ∈ E → ⁅pinnedX .G2 K g2r s, y⁆ ∈ E :=
-    fun s _ hy => commutatorElement_mem_of_mem_normalizer (hNr s) hy
+    fun s _ hy => commutator_mem_of_mem_normalizer (hNr s) hy
   have h1 : ∃ e f : K, e ≠ 0 ∧ g2N 0 0 0 0 e f ∈ E := by
     by_cases hB : B = 0
     · subst hB
@@ -2078,9 +1996,9 @@ theorem D_mod_U_irreducible [Finite K] (hK : 4 ≤ Nat.card K) {E : Subgroup (Mo
     (hN : adjointGroup .G2 K ⊓ normalizer (U K : Set (ModGL .G2 K)) ≤
       normalizer (E : Set (ModGL .G2 K))) : E = U K ∨ E = Model.D K := by
   rw [adjointGroup_inf_normalizer_U] at hN
-  have hNJ : ∀ h ∈ J K, h ∈ normalizer (E : Set (ModGL .G2 K)) := fun h hh => hN (mem_sup_right hh)
-  refine D_mod_U_of_steps hK hUE hED (fun s => hN (mem_sup_left (mem_sup_right
-    (pinnedX_r_mem_leviA s)))) (hN (mem_sup_left (mem_sup_right
+  have hNJ : ∀ h ∈ J K, h ∈ normalizer (E : Set (ModGL .G2 K)) := fun h hh => hN (Subgroup.mem_sup_right hh)
+  refine D_mod_U_of_steps hK hUE hED (fun s => hN (Subgroup.mem_sup_left (Subgroup.mem_sup_right
+    (pinnedX_r_mem_leviA s)))) (hN (Subgroup.mem_sup_left (Subgroup.mem_sup_right
       (weylElt_mem_g2RankOne g2ir 1)))) fun e f he hyE => ?_
   have hb : ∀ z : K, g2N 0 0 0 0 z 0 ∈ E := by
     intro z
@@ -2165,7 +2083,7 @@ theorem D_mod_U_irreducible_centralizer [Finite K] (hK : 8 ≤ Nat.card K)
     hL (weylElt_mem_g2RankOne g2ir 1)
   refine D_mod_U_of_steps (by omega) hUE hED hNr hNw fun e f he hyE => ?_
   have hcomm : ∀ (s : K) {y : ModGL .G2 K}, y ∈ E → ⁅pinnedX .G2 K g2r s, y⁆ ∈ E :=
-    fun s _ hy => commutatorElement_mem_of_mem_normalizer (hNr s) hy
+    fun s _ hy => commutator_mem_of_mem_normalizer (hNr s) hy
   have h1 : g2N (0 : K) e 0 0 0 f ∈ E := by
     have := (mem_normalizer_iff.1 hNw _).1 hyE
     rwa [weylElt_r_conj_g2N, show (0 : K) * 0 + e * 0 + f = f by ring] at this
@@ -2661,7 +2579,7 @@ theorem elementary_le_M {E : Subgroup (ModGL .G2 K)} (hEM : E ≤ M K)
       field_simp
       linear_combination h1.symm
     subst hC h2
-    rw [mem_map_conj_iff, mul_inv_rev, UnbalancedCatalog.weylElt_inv, pinnedX_inv_eq,
+    rw [mem_map_conj_iff', mul_inv_rev, UnbalancedCatalog.weylElt_inv, pinnedX_inv_eq,
       show weylElt .G2 K g2ia 1 * pinnedX .G2 K g2a (c₀ / a₀) *
         g2N A 0 (c₀ / a₀ * A) (A * (c₀ / a₀ * A)) E' F *
         (pinnedX .G2 K g2a (c₀ / a₀) * weylElt .G2 K g2ia 1) =
@@ -2755,7 +2673,7 @@ theorem elementary_le_D [Finite K] {E : Subgroup (ModGL .G2 K)} (hED : E ≤ Mod
     refine ⟨γ, fun x hx => ?_⟩
     obtain ⟨B, C, D, E', F, rfl⟩ := mem_D.1 (hED hx)
     obtain ⟨rfl, rfl⟩ := hR hx
-    rw [mem_map_conj_iff, mul_inv_rev, UnbalancedCatalog.weylElt_inv, pinnedX_inv_eq,
+    rw [mem_map_conj_iff', mul_inv_rev, UnbalancedCatalog.weylElt_inv, pinnedX_inv_eq,
       show weylElt .G2 K g2ir 1 * pinnedX .G2 K g2r γ * g2N 0 B (γ * B) D (γ * D) F *
         (pinnedX .G2 K g2r γ * weylElt .G2 K g2ir 1) =
         weylElt .G2 K g2ir 1 * (pinnedX .G2 K g2r γ * g2N 0 B (γ * B) D (γ * D) F *
@@ -2773,7 +2691,7 @@ theorem elementary_le_D [Finite K] {E : Subgroup (ModGL .G2 K)} (hED : E ≤ Mod
     refine ⟨s, fun x hx => ?_⟩
     obtain ⟨B, C, D, E', F, rfl⟩ := mem_D.1 (hED hx)
     obtain ⟨rfl, rfl⟩ := hC hx
-    rw [mem_map_conj_iff, mul_inv_rev, UnbalancedCatalog.weylElt_inv, pinnedX_inv_eq,
+    rw [mem_map_conj_iff', mul_inv_rev, UnbalancedCatalog.weylElt_inv, pinnedX_inv_eq,
       show weylElt .G2 K g2ir 1 * pinnedX .G2 K g2r s * g2N 0 B C (δ * B) (δ * C) F *
         (pinnedX .G2 K g2r s * weylElt .G2 K g2ir 1) =
         weylElt .G2 K g2ir 1 * (pinnedX .G2 K g2r s * g2N 0 B C (δ * B) (δ * C) F *
@@ -2791,8 +2709,8 @@ theorem elementary_le_S_conj [Finite K] {E : Subgroup (ModGL .G2 K)} (hES : E �
       E ≤ (W K).map (MulAut.conj g).toMonoidHom := by
   have h1 : ∀ H : Subgroup (ModGL .G2 K), E ≤ H →
       E ≤ H.map (MulAut.conj (1 : ModGL .G2 K)).toMonoidHom := fun H h x hx =>
-    mem_map_conj_iff.2 (by simpa using h hx)
-  have hDM : E ≤ Model.D K ∨ E ≤ M K := le_or_le_of_subset_union fun x hx =>
+    mem_map_conj_iff'.2 (by simpa using h hx)
+  have hDM : E ≤ Model.D K ∨ E ≤ M K := le_or_le_of_forall_mem_or fun x hx =>
     mem_D_or_M_of_mul_self_mem (N := Y K) (Or.inl Y_le_W) (hES hx) (by
       rw [← sq, CFSG.elemPow_eq_one_of_isElementaryAbelian x hx]
       exact one_mem _)
@@ -2845,11 +2763,11 @@ theorem elementary_le_conj [Finite K] {E : Subgroup (ModGL .G2 K)}
   obtain ⟨g, hg, hX | hW⟩ := elementary_le_S_conj hE₁S (isElementaryAbelian_map_conj hE _)
   · refine ⟨h * g, mul_mem h.2 hg, Or.inl fun x hx => ?_⟩
     have := hX ⟨x, hx, rfl⟩
-    rw [mem_map_conj_iff] at this ⊢
+    rw [mem_map_conj_iff'] at this ⊢
     simpa [mul_assoc] using this
   · refine ⟨h * g, mul_mem h.2 hg, Or.inr fun x hx => ?_⟩
     have := hW ⟨x, hx, rfl⟩
-    rw [mem_map_conj_iff] at this ⊢
+    rw [mem_map_conj_iff'] at this ⊢
     simpa [mul_assoc] using this
 
 theorem pow_eight_eq_one_of_mem_S {x : ModGL .G2 K} (hx : x ∈ S K) : x ^ 8 = 1 := by
@@ -2899,7 +2817,7 @@ theorem yamada_3_17_1 [Finite K] (hK : 4 ≤ Nat.card K) :
       rw [mem_normalizer_iff] at hlN ⊢
       intro y
       have e1 : ∀ z, z ∈ X K ↔ g * z * g⁻¹ ∈ W K := fun z => by
-        rw [← hXW, mem_map_conj_iff]
+        rw [← hXW, mem_map_conj_iff']
         simp [mul_assoc]
       rw [e1, e1, show g * (g⁻¹ * l * g * y * (g⁻¹ * l * g)⁻¹) * g⁻¹ =
         l * (g * y * g⁻¹) * l⁻¹ by group]
@@ -3113,7 +3031,7 @@ theorem card_le_of_commute_M [Finite K] (hK : 4 ≤ Nat.card K) {A : Subgroup (M
     rcases mul_eq_zero.1 (hkey x x₁) with h | h
     · exact Or.inl h
     · exact Or.inr (by linear_combination (norm := char2_ring) h + hδ₁)
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+  obtain ⟨ω, hω0, hω1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   refine card_le_cube_of_injective
     (fun x => (a x * c x₁ + c x * a x₁ + ω * (a x * c x₀ + c x * a x₀), e x, f x))
     fun x y h => ?_

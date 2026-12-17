@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Harada
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitInputs
+import CFSG.Mathlib.GroupTheory.Coprod.Basic
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem gen4_S (hA : AutFacts Δ) (P : Subgroup X) (hP : P ≤ Δ.S) :
     have := Δ.isCyclic_ker
     have h1 : IsCyclic ↥((H ⊓ Δ.ψ.ker).subgroupOf Δ.ψ.ker) := inferInstance
     exact (subgroupOfEquivOfLe inf_le_right).isCyclic.mp h1
-  obtain ⟨r, hr, hrH⟩ := HSFLit.exists_finset_closure_eq_of_isCyclic (H ⊓ Δ.ψ.ker)
+  obtain ⟨r, hr, hrH⟩ := exists_finset_closure_eq_of_isCyclic (H ⊓ Δ.ψ.ker)
   obtain ⟨u, hu, huH⟩ := HSFLit.exists_finset_closure_eq_of_map Δ.ψ H hs hsH hr hrH
   refine ⟨u.image Δ.S.subtype, Finset.card_image_le.trans hu, ?_⟩
   rw [Finset.coe_image, ← MonoidHom.map_closure, huH, subgroupOf_map_subtype,
@@ -52,7 +53,7 @@ theorem mem_S_of_commute_t {T : Subgroup X} (hT : IsPGroup 2 T) (hST : Δ.S ≤ 
   have h2 : IsPGroup 2 (Δ.S ⊔ zpowers y : Subgroup X) := hT.to_le (hle.trans inf_le_left)
   have heq := Δ.sylow.eq_of_le le_sup_left (hle.trans inf_le_right) h2
   rw [← heq]
-  exact mem_sup_right (mem_zpowers y)
+  exact Subgroup.mem_sup_right (mem_zpowers y)
 
 theorem mem_S_of_conj_t {T : Subgroup X} (hT : IsPGroup 2 T) (hST : Δ.S ≤ T) {x : X}
     (hx : x ∈ T) (hxt : x * Δ.t * x⁻¹ = Δ.t) : x ∈ Δ.S :=
@@ -73,7 +74,7 @@ theorem exists_fusion (hA : AutFacts Δ) (hX : ¬ SectionalRankLeFour X) :
     have : (⟨y, hy⟩ : ↥(T : Subgroup X)) ∈ Δ.S.subgroupOf T := h ▸ mem_top _
     exact this
   have := Group.normalizerCondition_of_isNilpotent _ hlt
-  obtain ⟨⟨x, hxT⟩, hxN, hxS⟩ := IsConcreteLE.exists_of_lt this
+  obtain ⟨⟨x, hxT⟩, hxN, hxS⟩ := exists_mem_notMem_of_lt this
   refine ⟨x, hxT, fun h => hxS (mem_subgroupOf.mpr h), fun s hs => ?_⟩
   have h1 := (mem_normalizer_iff.mp hxN ⟨s, hST hs⟩).mp (mem_subgroupOf.mpr hs)
   exact mem_subgroupOf.mp h1

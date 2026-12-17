@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4C1
 public import CFSG.Quasithin.Vol2.Ch10SecFLJ3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -89,7 +91,7 @@ theorem false_of_le_normalizer_zpowers {L P : Subgroup G} (hA : IsAltType L 5)
       have := pow_card_eq_one' (G := ↥A) (x := a)
       rw [hA4] at this
       simpa using congrArg Subtype.val this
-    have h2 := alt5_pow_four _ h4
+    have h2 := sq_eq_one_of_pow_four_alternating_five _ h4
     have ha1' : (a : ↥(alternatingGroup (Fin 5))) ≠ 1 := fun h => ha1 (Subtype.ext h)
     exact ⟨h2, alt5_conj_eq_inv hc3 hc1 h2 ha1' (hnorm a a.2)⟩
   obtain ⟨a, b, ha1, hb1, hab⟩ := exists_two_ne_one_of_card_eq_four hA4
@@ -112,7 +114,7 @@ theorem false_of_le_normalizer_zpowers {L P : Subgroup G} (hA : IsAltType L 5)
       have := pow_card_eq_one' (G := ↥A) (x := a * b)
       rw [hA4] at this
       simpa using congrArg Subtype.val this
-    exact alt5_pow_four _ h4
+    exact sq_eq_one_of_pow_four_alternating_five _ h4
   apply alt5_involution_not_comm c (a' * b') hc3 hc1 hab2 hab'
   have key : (a' * b') * c * (a' * b')⁻¹ = c := by
     calc (a' * b') * c * (a' * b')⁻¹ = a' * (b' * c * b'⁻¹) * a'⁻¹ := by group

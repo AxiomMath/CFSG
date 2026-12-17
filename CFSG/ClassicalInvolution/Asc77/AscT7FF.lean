@@ -33,7 +33,7 @@ theorem Hyp21.normalizer_le_normalizer_alpha (h : Hyp21 p f Ω K K' z u J t W)
     Subgroup.normalizer (K : Set G) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) := fun _ hn =>
   mem_normalizer_iff_conjSub_eq.mpr (hs.conj_alpha_of_mem_centralizer h
-    (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
+    (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
 
 theorem Hyp21.centralizer_tz_le_normalizer_alpha_of_M (h : Hyp21 p f Ω K K' z u J t W)
     (hMF : DStarConnectedTwinGen p f) (h3s : ∀ n, CITBelowU p f n → T3.Thm3SectBelow p f n)
@@ -59,7 +59,7 @@ theorem Hyp21.centralizer_tz_le_normalizer_alpha_of_M (h : Hyp21 p f Ω K K' z u
   have hmα : (n * x)⁻¹ * c' ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
   have e : c' = (n * x) * ((n * x)⁻¹ * c') := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα
@@ -100,7 +100,7 @@ theorem Hyp21.centralizer_u_le_normalizer_alpha_of_M (h : Hyp21 p f Ω K K' z u 
   have hmα : (n * x)⁻¹ * (c' * x₀) ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
   have e : c' = ((n * x) * ((n * x)⁻¹ * (c' * x₀))) * x₀⁻¹ := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα)

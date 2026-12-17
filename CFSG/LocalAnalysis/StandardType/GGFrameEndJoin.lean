@@ -105,7 +105,7 @@ theorem frameEnd_marking_of_weylAtJoin
   have hS : LargeEvenSStar 3 B x L := hcfg.1.2.2.2.2.2.2.1
   have hx1 : x ≠ 1 := hS.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hBs : Nat.card Bs = 3 ^ n :=
     card_bstar_of_weylAtJoin (Fintype.card_fin n) h2 hTBF hWI hR hW h𝒦 hne ⟨e, he⟩
   have hA : Nat.card (ggGamma L hN).range * 3 = Nat.card Bs :=

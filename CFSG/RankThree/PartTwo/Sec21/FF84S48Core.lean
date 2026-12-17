@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S48Gen
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4BComm
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4BCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -15,14 +18,6 @@ open IsoAux
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem two_three_one {w : G} {k : ℕ} (h2 : w ^ 2 ^ k = 1) (h3 : w ^ 3 = 1) : w = 1 := by
-  have hd1 : orderOf w ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  have hd2 : orderOf w ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  have : orderOf w ∣ 1 := hcop ▸ Nat.dvd_gcd hd1 hd2
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
 
 omit [Finite G] in
 theorem E_cen_2sub {b c : G} (hE3 : ∀ w ∈ Subgroup.closure ({b, c} : Set G), w ^ 3 = 1)
@@ -44,7 +39,7 @@ theorem E_cen_2sub {b c : G} (hE3 : ∀ w ∈ Subgroup.closure ({b, c} : Set G),
       simpa [mul_assoc] using this
     obtain ⟨k, hk⟩ := hV ⟨_, hV'⟩
     have hw3 := hE3 _ hE
-    have h1' : x * b * x⁻¹ * b⁻¹ = 1 := two_three_one (congrArg Subtype.val hk) hw3
+    have h1' : x * b * x⁻¹ * b⁻¹ = 1 := cube_two_pow_eq_one (congrArg Subtype.val hk) hw3
     calc x * b = (x * b * x⁻¹ * b⁻¹) * (b * x) := by group
       _ = b * x := by rw [h1', one_mul]
   intro x hx
@@ -67,45 +62,12 @@ theorem hD_conj {x y m : G} (hD : Cen (x * y) ≤ Nor (Subgroup.closure ({x, y} 
   rw [← conjBy_closure_pair, mem_nor_conjBy]
   apply hD
   have e : (m * x * m⁻¹) * (m * y * m⁻¹) = m * (x * y) * m⁻¹ := by group
-  rw [e, ← conjBy_cen, mem_conjBy_iff] at hg
+  rw [e, ← conjBy_cen, StandardType.GGFF.mem_conjBy] at hg
   exact hg
 
 omit [Finite G] in
-theorem mem_closure_pair_comm {b c a : G} (hbc : b * c = c * b)
-    (ha : a ∈ Subgroup.closure ({b, c} : Set G)) : ∃ i j : ℤ, a = b ^ i * c ^ j := by
-  have hcomm : ∀ i j : ℤ, c ^ j * b ^ i = b ^ i * c ^ j := fun i j =>
-    ((Commute.zpow_zpow (show Commute b c from hbc) i j).eq).symm
-  induction ha using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff.1 hx]; exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨i, j, rfl⟩ := ihx
-    obtain ⟨i', j', rfl⟩ := ihy
-    refine ⟨i + i', j + j', ?_⟩
-    rw [zpow_add, zpow_add]
-    calc b ^ i * c ^ j * (b ^ i' * c ^ j') = b ^ i * (c ^ j * b ^ i') * c ^ j' := by group
-      _ = b ^ i * (b ^ i' * c ^ j) * c ^ j' := by rw [hcomm]
-      _ = b ^ i * b ^ i' * (c ^ j * c ^ j') := by group
-  | inv x _ ih =>
-    obtain ⟨i, j, rfl⟩ := ih
-    refine ⟨-i, -j, ?_⟩
-    rw [zpow_neg, zpow_neg, mul_inv_rev]
-    have := hcomm (-i) (-j)
-    rw [zpow_neg, zpow_neg] at this
-    exact this
-
-omit [Finite G] in
-theorem zpow_emod3 {c : G} (hc : c ^ 3 = 1) (k : ℤ) : c ^ k = c ^ (k % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv k 3, zpow_add, zpow_mul]
-  have : c ^ (3 : ℤ) = 1 := by exact_mod_cast hc
-  rw [this, one_zpow, mul_one]
-
-omit [Finite G] in
 theorem zpow_eq_of_mod {c : G} (hc : c ^ 3 = 1) {i j : ℤ} (h : j % 3 = i % 3) : c ^ j = c ^ i := by
-  rw [zpow_emod3 hc j, zpow_emod3 hc i, h]
+  rw [zpow_emod_three hc j, zpow_emod_three hc i, h]
 
 omit [Finite G] in
 theorem comm_of_comm_zpow {z x : G} (hz : z ^ 3 = 1) {k : ℤ} (hk : ¬ (3 : ℤ) ∣ k)
@@ -113,7 +75,7 @@ theorem comm_of_comm_zpow {z x : G} (hz : z ^ 3 = 1) {k : ℤ} (hk : ¬ (3 : ℤ
   have h1 : z ^ k ∈ Subgroup.centralizer ({x} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 h.symm
   have h2 : z ∈ Subgroup.centralizer ({x} : Set G) := by
-    rw [zpow_emod3 hz k] at h1
+    rw [zpow_emod_three hz k] at h1
     have h3 : k % 3 = 1 ∨ k % 3 = 2 := by omega
     rcases h3 with h3 | h3
     · rw [h3, zpow_one] at h1; exact h1
@@ -126,22 +88,6 @@ theorem comm_of_comm_zpow {z x : G} (hz : z ^ 3 = 1) {k : ℤ} (hk : ¬ (3 : ℤ
         rw [show (2 : ℤ) * ((2 : ℕ) : ℤ) = ((4 : ℕ) : ℤ) by norm_num, h5]
       rw [h4]; exact Subgroup.pow_mem _ h1 2
   exact (Subgroup.mem_centralizer_singleton_iff.1 h2).symm
-
-omit [Finite G] in
-theorem cen_inv (c : G) : Cen c⁻¹ = Cen c := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    simpa only [inv_inv] using Commute.inv_right h
-  · intro h
-    exact Commute.inv_right h
-
-omit [Finite G] in
-theorem nor_inf {H K : Subgroup G} {g : G} (hH : g ∈ Nor H) (hK : g ∈ Nor K) : g ∈ Nor (H ⊓ K) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH x, hK x]
 
 omit [Finite G] in
 theorem isEA_of (p : ℕ) {E : Subgroup G} (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
@@ -202,7 +148,7 @@ theorem bcomm : b * c = c * b := d.hBcomm b d.hbB c d.hcB
 omit [Finite G] in
 theorem nor_inf_cen {x : G} (hx : x ∈ B) : B ≤ Nor (X ⊓ Cen x) := by
   intro g hg
-  refine nor_inf (d.hBX hg) ?_
+  refine FF79.nor_inf (d.hBX hg) ?_
   exact Subgroup.le_normalizer
     (Subgroup.mem_centralizer_singleton_iff.2 (d.hBcomm g hg x hx))
 
@@ -222,7 +168,7 @@ theorem cbb_gen {c' : G} (hc'B : c' ∈ B) (hD : Cen (b * c') ≤ Nor (Subgroup.
       · exact d.hbB
       · rw [Set.mem_singleton_iff.1 hz]; exact hc'B
     have hbV : b ∈ Nor (X ⊓ Cen (b * c')) := by
-      refine nor_inf d.hbN (Subgroup.le_normalizer ?_)
+      refine FF79.nor_inf d.hbN (Subgroup.le_normalizer ?_)
       refine Subgroup.mem_centralizer_singleton_iff.2 ?_
       have hbc' := d.hBcomm b d.hbB c' hc'B
       calc b * (b * c') = b * (c' * b) := by rw [hbc']
@@ -247,7 +193,7 @@ theorem cbb1 : X ⊓ Cen (b * c) = U ⊓ Cen c :=
 omit [Finite G] in
 theorem cbb2 : X ⊓ Cen (b * c⁻¹) = U ⊓ Cen c := by
   have := d.cbb_gen (c' := c⁻¹) (inv_mem d.hcB) d.hD2
-  rwa [cen_inv] at this
+  rwa [FF79.cen_inv] at this
 
 omit [Finite G] in
 theorem hW : EA2 (X ⊓ Cen c) ∧ Nat.card ↥(X ⊓ Cen c) ≤ 16 := by
@@ -257,7 +203,7 @@ theorem hW : EA2 (X ⊓ Cen c) ∧ Nat.card ↥(X ⊓ Cen c) ≤ 16 := by
     simpa using this
   have hY1 : conjBy n W ≤ Cen b := by
     intro y hy
-    rw [mem_conjBy_iff] at hy
+    rw [StandardType.GGFF.mem_conjBy] at hy
     have hw : n⁻¹ * y * n ∈ Cen c := hy.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
     rw [← d.hnc]
@@ -273,7 +219,7 @@ theorem hW : EA2 (X ⊓ Cen c) ∧ Nat.card ↥(X ⊓ Cen c) ≤ 16 := by
   refine ⟨?_, ?_⟩
   · have := hEA.conj n⁻¹
     rwa [conjBy_inv_conjBy] at this
-  · rwa [card_conjBy] at hcard
+  · rwa [FF79.L41.card_conjBy] at hcard
 
 theorem sup_bound : X ≤ U ⊔ (X ⊓ Cen c) := by
   set E := Subgroup.closure ({b, c} : Set G) with hE
@@ -308,11 +254,11 @@ theorem sup_bound : X ≤ U ⊔ (X ⊓ Cen c) := by
   have hEX : E ≤ Nor X := hEB.trans d.hBX
   have hgen := B_gen_centralizers (E := E) (X := X) h9 d.hX hEX
   refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)
-  obtain ⟨i, j, rfl⟩ := mem_closure_pair_comm d.bcomm ha
+  obtain ⟨i, j, rfl⟩ := exists_zpow_form d.bcomm ha
   have hb3 := d.b3
   have hc3 := d.c3
-  have hbi := zpow_emod3 hb3 i
-  have hcj := zpow_emod3 hc3 j
+  have hbi := zpow_emod_three hb3 i
+  have hcj := zpow_emod_three hc3 j
   have hcc : Commute b c := d.bcomm
   intro x hx
   have hxX : x ∈ X := hx.1

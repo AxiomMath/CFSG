@@ -53,23 +53,8 @@ theorem three_le_pRank_of_sporadic_onan_pPrimeCore
     {H : Type} [Group H] [Finite H]
     (h : IsSporadic (H ⧸ pPrimeCore 2 H) .ONan) : 3 ≤ pRank 2 H := by
   obtain ⟨e⟩ := h
-  rw [CFSG.ComponentClassification.UnbalancedCorr.pRank_eq_pRank_quotient_pPrimeCore H]
+  rw [UnbalancedCorr.pRank_two_quotient_pPrimeCore H]
   exact three_le_pRank_of_onan_hom e (MonoidHom.id _) Function.injective_id
-
-private theorem isPerfect_of_isSimpleGroup_of_card_not_prime {T : Type*} [Group T] [Finite T]
-    [IsSimpleGroup T] (hcard : ¬ (Nat.card T).Prime) : Group.IsPerfect T := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (⁅(⊤ : Subgroup T), (⊤ : Subgroup T)⁆) with h | h
-  · exfalso
-    have hcomm : ∀ a b : T, a * b = b * a := fun a b => by
-      have h1 : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup T), (⊤ : Subgroup T)⁆ :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at h1
-      exact commutatorElement_eq_one_iff_mul_comm.mp h1
-    have : IsMulCommutative T := ⟨⟨hcomm⟩⟩
-    exact hcard (Group.is_simple_iff_prime_card.mp inferInstance)
-  · exact h
 
 private theorem isPerfect_of_mulEquiv_onan {T : Type} [Group T]
     [Finite T] (e : T ≃* Blueprint.NativeSporadic.ON) : Group.IsPerfect T := by
@@ -77,7 +62,7 @@ private theorem isPerfect_of_mulEquiv_onan {T : Type} [Group T]
   have : IsSimpleGroup T :=
     @MulEquiv.isSimpleGroup T _ Blueprint.NativeSporadic.ON _
       CFSG.Sporadic.ON.isSimpleGroup_ON e
-  refine isPerfect_of_isSimpleGroup_of_card_not_prime (T := T) ?_
+  refine Quasithin.H13.isPerfect_of_isSimpleGroup (Q := T) ?_
   have hcard : Nat.card T = 460815505920 := by
     rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
   rw [hcard]
@@ -215,7 +200,7 @@ theorem three_le_pRank_of_sporadic_onan_fusionZStar
   have h3 : 3 ≤ pRank 2 (H ⧸ pPrimeCore 2 H) :=
     three_le_pRank_of_perfect_center_quotient_onan (X := H ⧸ pPrimeCore 2 H) hperfQ hZ2
       ⟨eS.trans f⟩
-  rw [CFSG.ComponentClassification.UnbalancedCorr.pRank_eq_pRank_quotient_pPrimeCore H]
+  rw [UnbalancedCorr.pRank_two_quotient_pPrimeCore H]
   exact h3
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

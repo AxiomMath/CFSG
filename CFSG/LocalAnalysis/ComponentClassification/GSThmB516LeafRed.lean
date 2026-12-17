@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import CFSG.LocalAnalysis.ComponentClassification.PComponentNormalizerEnlargement
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinTransport
 public import CFSG.LocalAnalysis.ComponentClassification.PrimeComplementQuotientComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,31 +14,6 @@ namespace CFSG.ComponentClassification.GSThmB.Pump516
 
 open CFSG Subgroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem center_eq_bot_of_isQuasisimple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : IsQuasisimple Q) : center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨u, v, huv⟩ := hQ.2.2
-    induction u using QuotientGroup.induction_on with | H x => ?_
-    induction v using QuotientGroup.induction_on with | H y => ?_
-    have hx : x ∈ center Q := h ▸ mem_top x
-    apply huv
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, mem_center_iff.mp hx y]
-
-theorem fixedSubgroup_conj {G : Type*} [Group G] (s : G) :
-    fixedSubgroup (MulAut.conj s) = centralizer ({s} : Set G) := by
-  ext x
-  rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, MulAut.conj_apply,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc x * s = s * x * s⁻¹ * s := by rw [h]
-      _ = s * x := by group
-  · intro h
-    calc s * x * s⁻¹ = x * s * s⁻¹ := by rw [h]
-      _ = x := by group
 
 theorem map_oddCoreIn_le {H H' : Type*} [Group H] [Group H'] [Finite H] (φ : H →* H')
     (X : Subgroup H) : (oddCoreIn X).map φ ≤ oddCoreIn (X.map φ) := by
@@ -62,7 +38,7 @@ theorem not_two_dvd_card_ker (hK : π.ker ≤ center L) {M : Subgroup L}
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     exact congrArg _ (Subtype.ext (mem_center_iff.mp hxZ y))
   intro h2
-  exact (Nat.not_even_iff_odd.mpr OddQuot.odd_card_pPrimeCore)
+  exact (Nat.not_even_iff_odd.mpr Burgoyne.C.odd_card_pPrimeCore)
     (even_iff_two_dvd.mpr (h2.trans (card_dvd_of_le hle)))
 
 variable [Finite S] {a : MulAut L} {α : MulAut S}
@@ -77,7 +53,7 @@ theorem isPComponent_map_fixed (hK : π.ker ≤ center L) (hπ : Function.Surjec
   have hIα : (fixedSubgroup a).map π ≤ fixedSubgroup α := by
     intro y hy
     obtain ⟨x, hx, rfl⟩ := mem_map.mp hy
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff] at hx ⊢
+    rw [CatFC.nfdc_mem_fixedSubgroup] at hx ⊢
     rw [← hcomm, hx]
   have hMI : M.map π ≤ (fixedSubgroup a).map π := map_mono hMa
   obtain ⟨e, -⟩ := CatalogueBPrimeJoin.exists_restrict_core_quotient_equiv (p := 2) π M hMk
@@ -86,7 +62,7 @@ theorem isPComponent_map_fixed (hK : π.ker ≤ center L) (hπ : Function.Surjec
   rw [CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hMI hIα hnorm.isSubnormal]
   obtain ⟨hsub, hres, hq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M _ hMa).mp hM
   refine (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ hMI).mpr ⟨?_, ?_, ?_⟩
-  · rw [← OddQuot.map_subgroupOf_subgroupMap π hMa]
+  · rw [← map_subgroupMap_subgroupOf π hMa]
     exact hsub.map (π.subgroupMap_surjective _)
   · rw [← CatalogueBPrimeJoin.primeResidual_map_surjective 2 (π.subgroupMap M)
       (π.subgroupMap_surjective M), hres]

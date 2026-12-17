@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Y7
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -275,7 +276,7 @@ theorem central_cube_mem_Z (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X)
     exact mem_centR.mpr ⟨hq.1, mul_inv_eq_iff_eq_mul.mp h2⟩
   have hζq3 : (q * x * q⁻¹ * x⁻¹) ^ 3 = 1 := by
     rw [← hm]
-    exact zpow_cube_eq_one (hg.cube z hg.hz) m
+    exact zpow_pow_three (hg.cube z hg.hz) m
   have hζqo : orderOf (q * x * q⁻¹ * x⁻¹) = 3 := orderOf_eq_prime hζq3 hζq1
   have hdvd : ((3 : ℕ) : ℤ) ∣ a := by
     rw [← hζqo]

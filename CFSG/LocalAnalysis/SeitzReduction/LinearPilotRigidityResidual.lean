@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,11 +15,6 @@ section TwoElements
 
 variable {n : ℕ} {K : Type*} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] in
-theorem eq_of_pow_two_pow_eq_of_charTwo {x y : K} {m : ℕ} (h : x ^ 2 ^ m = y ^ 2 ^ m) : x = y := by
-  have h1 : (x - y) ^ 2 ^ m = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.1 ((pow_eq_zero_iff (by positivity)).1 h1)
-
 theorem exists_conjAut_eq_mulAut_conj_of_pow (hn : 3 ≤ n) (A : GL (Fin n) K) {m : ℕ}
     (hA : conjAut n K A ^ 2 ^ m = 1) :
     ∃ y : projectiveSL n K, conjAut n K A = MulAut.conj y := by
@@ -26,7 +23,7 @@ theorem exists_conjAut_eq_mulAut_conj_of_pow (hn : 3 ≤ n) (A : GL (Fin n) K) {
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn _ 1 hA2
   have hinj : Function.Injective (fun x : Kˣ => x ^ 2 ^ m) := fun x y hxy => by
     apply Units.ext
-    apply eq_of_pow_two_pow_eq_of_charTwo (m := m)
+    apply eq_of_pow_two_pow_eq_of_charTwo (e := m)
     have h := congrArg Units.val hxy
     simpa only [Units.val_pow_eq_pow_val] using h
   obtain ⟨κ, hκ⟩ := (Finite.injective_iff_surjective.1 hinj) c
@@ -37,7 +34,7 @@ theorem exists_conjAut_eq_mulAut_conj_of_pow (hn : 3 ≤ n) (A : GL (Fin n) K) {
   have hB1 : B ^ 2 ^ m = 1 := by
     rw [hB, hcomm.mul_pow, ← hc, hs, ← map_pow, ← map_mul, inv_pow, hκ', mul_inv_cancel, map_one]
   have hdet : (B : Matrix (Fin n) (Fin n) K).det = 1 := by
-    apply eq_of_pow_two_pow_eq_of_charTwo (m := m)
+    apply eq_of_pow_two_pow_eq_of_charTwo (e := m)
     rw [one_pow, ← Matrix.det_pow, ← Units.val_pow_eq_pow_val, hB1, Units.val_one, Matrix.det_one]
   set B' : Matrix.SpecialLinearGroup (Fin n) K := ⟨B, hdet⟩ with hB'
   have hBB' : Matrix.SpecialLinearGroup.toGL B' = B := Units.ext rfl
@@ -59,7 +56,7 @@ theorem exists_eq_or_eq_mul_of_normalizerAut_eq_conjAut (hn : 3 ≤ n) (e : L �
     (hA : normalizerAut e ⟨s, hCN hs⟩ = conjAut n K A) :
     ∃ l ∈ L, s = l ∨ s = l * t := by
   have hLt : L ≤ centralizer ({t} : Set G) :=
-    le_centralizer_of_mem_centralizer (mem_centralizer_of_inf_eq_zpowers hKt)
+    le_centralizer_singleton_of_mem (mem_centralizer_of_inf_eq_zpowers hKt)
   have hA' : conjAut n K A ^ 2 ^ m = 1 := by
     rw [← hA, ← map_pow]
     have h1 : (⟨s, hCN hs⟩ : normalizer (L : Set G)) ^ 2 ^ m = 1 :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G2Relaxed
 public import CFSG.Quasithin.Background.G2Omega4PlusModel
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -82,7 +83,7 @@ theorem VL_sq_eq_one {x : G} (hx : x ∈ conjClosure V₁ L) : x ^ 2 = 1 := by
   simpa [sq] using this
 
 theorem VL_isPGroup : IsPGroup 2 (conjClosure V₁ L) :=
-  isPGroup_two_of_forall fun c hc => ⟨1, by simpa using S.VL_sq_eq_one hc⟩
+  RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun c hc => ⟨1, by simpa using S.VL_sq_eq_one hc⟩
 
 theorem alpha_eq_one_iff (x : ↥(L ⊔ conjClosure V H)) :
     S.D.α x = 1 ↔ (x : G) ∈ pCoreOf 2 (L ⊔ T) := by
@@ -102,7 +103,7 @@ theorem O_centralizes_VL (x : ↥(L ⊔ conjClosure V H)) (hx : (x : G) ∈ pCor
     rw [h1]
     simp [omSmul]
   have h3 := congrArg Subtype.val h2
-  rwa [conjAct_coe_apply] at h3
+  rwa [AutOn.coe_conjAct_apply] at h3
 
 theorem alpha_cube_eq_one {l : G} (hl : l ∈ L) :
     (S.D.α ⟨l, (le_sup_left : L ≤ L ⊔ conjClosure V H) hl⟩) ^ 3 = 1 := by
@@ -133,7 +134,7 @@ variable [Finite G] {V V₁ L T H : Subgroup G} (S : Om4Setting V V₁ L T H)
 
 include S
 
-theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf S.hyp.base.sylow_LT
+theorem O_le_T : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow S.hyp.base.sylow_LT
 
 end WithFinite
 
@@ -185,7 +186,7 @@ theorem fix_X₁ {v₁ : G} (hv₁ : v₁ ∈ V₁) (hne : v₁ ≠ 1) (huniq : 
   have h2 : conjAct (conjClosure V₁ L) ⟨u, S.D.hnorm u.2⟩ ⟨v₁, le_conjClosure V₁ L hv₁⟩ =
       ⟨v₁, le_conjClosure V₁ L hv₁⟩ := by
     apply Subtype.ext
-    rw [conjAct_coe_apply]
+    rw [AutOn.coe_conjAct_apply]
     rcases huniq _ hconj with h | h
     · exfalso
       apply hne
@@ -251,7 +252,7 @@ theorem core {g : G} (hg : g ∈ L) (hgV : ¬ rconj V₁ g ≤ V) :
     have h2 : conjAct VL ⟨((⟨g⁻¹, hginvLU⟩ : ↥(L ⊔ U)) : G), S.D.hnorm (⟨g⁻¹, hginvLU⟩ : ↥(L ⊔ U)).2⟩
         w = w₂ := by
       apply Subtype.ext
-      rw [conjAct_coe_apply]
+      rw [AutOn.coe_conjAct_apply]
       simp [hw, hw₂]
     rw [h2] at h1
     exact h1
@@ -419,14 +420,14 @@ theorem pCoreOf_I_le_P {U I : Subgroup G} (hU : U = conjClosure V H) {g : G} (hg
   have h1 : S.D.α ⟨l * u, hsLU'⟩ = 1 := (S.alpha_eq_one_iff _).2 (hSxO hs)
   have e : (⟨l * u, hsLU'⟩ : ↥(L ⊔ conjClosure V H)) = ⟨l, hlLU⟩ * ⟨u, huLU⟩ := rfl
   rw [e, map_mul] at h1
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem S.hyp.base.isPGroup_T (S.U_le_T hu)
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one S.hyp.base.isPGroup_T (S.U_le_T hu)
   have hαu2 : (S.D.α ⟨u, huLU⟩) ^ 2 ^ k = 1 := by
     rw [← map_pow]
     have : (⟨u, huLU⟩ : ↥(L ⊔ conjClosure V H)) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
     rw [this, map_one]
   have hαl : S.D.α ⟨l, hlLU⟩ = 1 := by
     have hlu : S.D.α ⟨l, hlLU⟩ = (S.D.α ⟨u, huLU⟩)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    refine eq_one_of_pow_three_of_pow_two_pow (k := k) (S.alpha_cube_eq_one hl) ?_
+    refine eq_one_of_pow_three_pow_two (k := k) (S.alpha_cube_eq_one hl) ?_
     rw [hlu, inv_pow, hαu2, inv_one]
   have hαu : S.D.α ⟨u, huLU⟩ = 1 := by
     rw [hαl, one_mul] at h1
@@ -528,7 +529,7 @@ theorem I_series {U I : Subgroup G} (hU : U = conjClosure V H) {g : G} (hg : g �
     exact S.VL_le_LU
   have hS₂N : I ≤ Subgroup.normalizer
       ((conjClosure V₁ L ⊔ (U ⊓ rconj U g) : Subgroup G) : Set G) := by
-    refine le_normalizer_sup_of_conj_mem (fun x hx a ha => ?_) (fun x hx b hb => ?_)
+    refine LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup (fun x hx a ha => ?_) (fun x hx b hb => ?_)
     · exact (le_sup_left : conjClosure V₁ L ≤ _)
         ((Subgroup.mem_normalizer_iff.1 (hIVL hx) a).1 ha)
     · have h1 : b * x * b⁻¹ * x⁻¹ ∈ conjClosure V₁ L :=

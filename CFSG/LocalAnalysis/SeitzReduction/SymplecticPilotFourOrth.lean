@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSiegelConsistency
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotMainInputs
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapLiftSplit
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,7 +37,7 @@ theorem nonempty_siegelFieldParam_of_fieldNeighbourParam
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) (ι : K →+* F) {σ : F ≃+* F}
     (hσ1 : σ ≠ 1) (hσσ : σ * σ = 1) (hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range ι)
     (P : FieldNeighbourParam e t ι σ ⟨2, by omega⟩) : Nonempty (SiegelFieldParam e t ι σ) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
@@ -95,7 +98,7 @@ theorem spFourOrthInput_of_clauses
     (hdet : LinearPilot.SLmEvenTypeDetAt 4) : SpFourOrthInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hCt F _ _ ι σ hσ hfix hparam
   exact commute_pieceCore_zero_two_four hcat hdet (oddCentralSplit_siegelLevi (by norm_num)) hset
-    hKc hf e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hCt) ht ι hσ hfix hparam
+    hKc hf e (mem_centralizer_of_inf_eq_zpowers hCt) ht ι hσ hfix hparam
 
 theorem spFourOrthInput_of_catalogue
     (hcat : LinearPilot.SLmCatalogueClausesAt 4) : SpFourOrthInput :=

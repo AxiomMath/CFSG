@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclicLabels
 import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.Quasithin.Vol2.Ch10Reselect.GaloisDescent
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
 
 public section
 
@@ -102,51 +103,6 @@ private theorem kgLangCLinAux_cHom_ker {d : ℕ} {𝕂 : Type} [Field 𝕂] [Fin
   · rintro ⟨c, rfl⟩
     rw [kgLangCLinAux_cHom, MonoidHom.comp_apply,
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_scalar, map_one]
-
-private theorem kgLangCLinAux_prod_range_cyclic {M : Type*} [Monoid M] {p : ℕ} (hp : 0 < p)
-    (S : Monoid.End M) (hS : S ^ p = 1) (f : ℕ → M) (hf : ∀ i, f (i+1) = S (f i))
-    (hcomm : ∀ i, f i * f 0 = f 0 * f i) :
-    ((List.range p).map (fun i => f (i+1))).prod = ((List.range p).map f).prod := by
-  have hfp : f p = f 0 := by
-    have h : ∀ i, f i = (S ^ i) (f 0) := by
-      intro i
-      induction i with
-      | zero => simp
-      | succ i ih => rw [hf, ih, pow_succ']; rfl
-    rw [h p, hS]
-    rfl
-  have hcomm0 : ∀ l : List ℕ, (∀ i ∈ l, f i * f 0 = f 0 * f i) →
-      (l.map f).prod * f 0 = f 0 * (l.map f).prod := by
-    intro l
-    induction l with
-    | nil => simp
-    | cons i l ih =>
-        intro hl
-        have hi : f i * f 0 = f 0 * f i := hl i List.mem_cons_self
-        have hl' : ∀ j ∈ l, f j * f 0 = f 0 * f j :=
-          fun j hj => hl j (List.mem_cons_of_mem i hj)
-        simp only [List.map_cons, List.prod_cons]
-        calc (f i * (l.map f).prod) * f 0
-            = f i * ((l.map f).prod * f 0) := by rw [mul_assoc]
-          _ = f i * (f 0 * (l.map f).prod) := by rw [ih hl']
-          _ = (f i * f 0) * (l.map f).prod := by rw [mul_assoc]
-          _ = (f 0 * f i) * (l.map f).prod := by rw [hi]
-          _ = f 0 * (f i * (l.map f).prod) := by rw [mul_assoc]
-  have hC : ((List.range (p - 1)).map (fun i => f (i+1))).prod * f 0 =
-      f 0 * ((List.range (p - 1)).map (fun i => f (i+1))).prod := by
-    have h := hcomm0 ((List.range (p - 1)).map (fun i => i+1)) (fun i _ => hcomm i)
-    rwa [List.map_map] at h
-  have hp1 : p = (p - 1) + 1 := (Nat.succ_pred_eq_of_pos hp).symm
-  have hA : ((List.range p).map (fun i => f (i+1))).prod =
-      ((List.range (p - 1)).map (fun i => f (i+1))).prod * f p := by
-    conv_lhs => rw [hp1]
-    rw [List.prod_range_succ, show p - 1 + 1 = p by omega]
-  have hB : ((List.range p).map f).prod =
-      f 0 * ((List.range (p - 1)).map (fun i => f (i+1))).prod := by
-    conv_lhs => rw [hp1]
-    rw [List.prod_range_succ']
-  rw [hA, hB, hfp]
-  exact hC
 
 private theorem kgLangCLinAux_h90_image {p : ℕ} (hp : p.Prime) {ι 𝕂 R : Type} [Fintype ι]
     [DecidableEq ι] [Field 𝕂] [Finite 𝕂] [CharP 𝕂 2] [Group R] [Nonempty ι]

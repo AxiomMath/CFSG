@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem le_of_isUniqueM_of_le_twoLocal {X M Y : Subgroup G} (hU : IsUniqueM X M) (hXY : X ≤ Y)
     (hY : IsTwoLocal Y) : Y ≤ M := by
-  obtain ⟨M', hM', hYM'⟩ := exists_maxTwoLocal_ge hY
+  obtain ⟨M', hM', hYM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hY
   rw [← hU.2 M' ⟨hM', hXY.trans hYM'⟩]
   exact hYM'
 
@@ -53,7 +53,7 @@ theorem stmt6_1_3 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) :
   rw [← hMeq] at hH
   have hU := h.isUniqueM h432
   have hV := h.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hNV : Subgroup.normalizer (V : Set G) ≤ M :=
     le_of_isUniqueM_of_le_twoLocal hU h.sup_le_normalizer ⟨V, h.ne_bot, hV2, rfl⟩
   have hQ := h.centralizer_eq

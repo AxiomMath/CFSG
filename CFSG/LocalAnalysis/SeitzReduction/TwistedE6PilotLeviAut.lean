@@ -23,7 +23,7 @@ theorem lieModel_map_conj {G : Type} [Group G] {H : Subgroup G}
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
     (h : LieModel H t n p f) (g : G) :
     LieModel (H.map (MulAut.conj g).toMonoidHom) t n p f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     (H.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective) h
 
 theorem card_su6Levi_map_conj (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)

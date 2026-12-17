@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutSection
 public import CFSG.LocalAnalysis.EvenBN.U4.RootQ1Orbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,7 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup mem_normalizer_inf)
 
 section Model
 
@@ -55,7 +56,7 @@ theorem eq_refl_of_conj_mul_inv_mem_P [CharP K 2] {s : GL (Fin 4) K}
     rw [← normalizer_miyamotoP h]
     exact mem_inf.2 ⟨hs, hsN⟩
   obtain ⟨p₀, hp₀, d₀, hd₀, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer' (miyamotoI_le_normalizer_unipotent h false false) hsPI
+    exists_mul_of_sup (miyamotoI_le_normalizer_unipotent h false false) hsPI
   obtain ⟨q₀, -, rfl⟩ := hd₀
   refine RingEquiv.ext fun x => ?_
   by_cases hx : x = 0
@@ -138,7 +139,7 @@ theorem le_Q_of_isPGroup (hS : Setting h L η t Q T) {X : Subgroup G}
   have hxC := hXC hx
   have hxP : x ∈ normalizer (miyamotoPG h L η : Set G) := by
     rw [← hS.Q_inf_L]
-    exact mem_normalizer_inf (hXQ hx) (hS.centralizer_le_normalizer hxC)
+    exact mem_normalizer_inf_of_mem (hXQ hx) (hS.centralizer_le_normalizer hxC)
   have hxI : ∀ i ∈ miyamotoIG h L η, x * i * x⁻¹ * i⁻¹ ∈ miyamotoPG h L η := by
     intro i hi
     have hiL : i ∈ L := miyamotoPull_le h L η _ hi
@@ -164,7 +165,7 @@ theorem le_Q_of_isPGroup (hS : Setting h L η t Q T) {X : Subgroup G}
     exact mul_mem hxT (inv_mem hct)
   change x = l * c at hlc
   rw [hlc, hS.Q_eq]
-  exact mul_mem (mem_sup_left hlP) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hlP) (Subgroup.mem_sup_right hc)
 
 theorem mem_sup_I1_of_commutator_mem_F1 (hS : Setting h L η t Q T) {g : G}
     (hg : g ∈ normalizer ((miyamotoF1G h L η t ⊔ Q : Subgroup G) : Set G))
@@ -174,7 +175,7 @@ theorem mem_sup_I1_of_commutator_mem_F1 (hS : Setting h L η t Q T) {g : G}
   have hgF := hS.normalizer_Q1_le_normalizer_F1 hg
   have htF := hS.t_mem_normalizer_F1
   have hgt : (g * t)⁻¹ * (t * g) ∈ miyamotoF1G h L η t := by
-    have h1 := hc t (mem_sup_right hS.t_mem_Q)
+    have h1 := hc t (Subgroup.mem_sup_right hS.t_mem_Q)
     have h2 := (mem_normalizer_iff.1 (inv_mem hgF) _).1 h1
     have h3 := (mem_normalizer_iff.1 (inv_mem htF) _).1 h2
     have h4 := inv_mem h3
@@ -185,7 +186,7 @@ theorem mem_sup_I1_of_commutator_mem_F1 (hS : Setting h L η t Q T) {g : G}
   obtain ⟨hcQ, hcC⟩ := mem_inf.1 hcQC
   have hDQ : miyamotoD1 h L η t ≤ miyamotoF1G h L η t ⊔ Q := by
     rw [← hS.F1_sup_zpowers]
-    exact sup_le le_sup_left (zpowers_le.2 (mem_sup_right hS.t_mem_Q))
+    exact sup_le le_sup_left (zpowers_le.2 (Subgroup.mem_sup_right hS.t_mem_Q))
   have hdQ := hDQ hd
   have hcB : c ∈ normalizer (miyamotoB1 h L η t : Set G) := by
     have := mul_mem hgB (inv_mem (hS.D1_le_normalizer_B1 hd))
@@ -214,7 +215,7 @@ theorem mem_sup_I1_of_commutator_mem_F1 (hS : Setting h L η t Q T) {g : G}
     intro g' hg'
     set p := ((η.symm g' : L) : G) with hp
     have hpP : p ∈ miyamotoPG h L η := (symm_mem_miyamotoPull_iff h L η).2 hg'
-    have hpQ1 : p ∈ miyamotoF1G h L η t ⊔ Q := mem_sup_right (hS.P_le_Q hpP)
+    have hpQ1 : p ∈ miyamotoF1G h L η t ⊔ Q := Subgroup.mem_sup_right (hS.P_le_Q hpP)
     have h1 := hcF p hpQ1
     have h2 : c * p * c⁻¹ * p⁻¹ ∈ T := by
       have hcp : c * p * c⁻¹ ∈ Q := (mem_normalizer_iff.1 hcQ p).1 (hS.P_le_Q hpP)
@@ -241,7 +242,7 @@ theorem mem_sup_I1_of_commutator_mem_F1 (hS : Setting h L η t Q T) {g : G}
     have := mul_mem (inv_mem hsC) hcC
     rwa [hcz, inv_mul_cancel_left] at this
   have hpS : p ∈ gramSU h (miyamotoJ4 K) := miyamotoUnipotent_le_SU h false false hpP
-  have hiS : i ∈ gramSU h (miyamotoJ4 K) := miyamotoI1_le_SU h hiI
+  have hiS : i ∈ gramSU h (miyamotoJ4 K) := miyamotoI1_le_gramSU h hiI
   have hspi : s = ⟨p, hpS⟩ * ⟨i, hiS⟩ := Subtype.ext hs
   have hsG : ((η.symm s : L) : G) = ((η.symm ⟨p, hpS⟩ : L) : G) * ((η.symm ⟨i, hiS⟩ : L) : G) := by
     rw [hspi, map_mul, L.coe_mul]
@@ -250,11 +251,11 @@ theorem mem_sup_I1_of_commutator_mem_F1 (hS : Setting h L η t Q T) {g : G}
   have hi' : ((η.symm ⟨i, hiS⟩ : L) : G) ∈ miyamotoI1G h L η :=
     (symm_mem_miyamotoPull_iff h L η).2 hiI
   rw [hcz, hsG]
-  have hzQ : z ∈ miyamotoF1G h L η t ⊔ Q := mem_sup_right ((zpowers_le.2 hS.t_mem_Q) hzt)
+  have hzQ : z ∈ miyamotoF1G h L η t ⊔ Q := Subgroup.mem_sup_right ((zpowers_le.2 hS.t_mem_Q) hzt)
   have hpQ : ((η.symm ⟨p, hpS⟩ : L) : G) ∈ miyamotoF1G h L η t ⊔ Q :=
-    mem_sup_right (hS.P_le_Q hp')
-  exact mul_mem (mul_mem (mul_mem (mem_sup_left hpQ) (mem_sup_right hi')) (mem_sup_left hzQ))
-    (mem_sup_left hdQ)
+    Subgroup.mem_sup_right (hS.P_le_Q hp')
+  exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hpQ) (Subgroup.mem_sup_right hi')) (Subgroup.mem_sup_left hzQ))
+    (Subgroup.mem_sup_left hdQ)
 
 end Setting
 

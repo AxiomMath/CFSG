@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.HM22KGECount
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Background.HM22TwelveCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,7 +74,7 @@ theorem faithful_kerSum (hW2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
     change (g : MulAut W) ((a : MulAut W) ((g : MulAut W)⁻¹ u)) = u
     rw [ha.2 _ hu']
     simp
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     ((L ⊓ centSub U).subgroupOf L) with hc | htop
   · exact hzU ((Subgroup.zpowers_le.mpr hxL)
       (mem_zpowers_of_center hL.2.1 hz (hc hxL) (fun h => hx1 (congrArg Subtype.val h))))
@@ -89,9 +91,9 @@ theorem card_kerSum_ge
   have hfaith := faithful_kerSum hW2 hL hz hU
   set e := autSubEquivOfFaithful hLU hfaith
   have hLU' : IsHat ↥(autSub L U) (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
-    isHat_of_mulEquiv' e hL
+    H12Pf.isHat_of_mulEquiv e hL
   have hV : ∀ v : ↥U, v ^ 2 = 1 := fun v => Subtype.ext (by simpa using hW2 v)
-  have hz' : e z ∈ Subgroup.center ↥(autSub L U) := mem_center_of_mulEquiv e hz
+  have hz' : e z ∈ Subgroup.center ↥(autSub L U) := mem_center_map e hz
   have htop : (⊤ : Subgroup ↥U) ≠ ⊥ := by
     intro h
     apply hU

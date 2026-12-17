@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.EmptyFaithful.A38cOrders
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -109,7 +112,7 @@ theorem not_isL2Square_of_isSLn_three {X : Type} [Group X] {a b : ℕ}
   have hSodd : Odd ((2 ^ (2 * b) - 1) ^ 2) :=
     (CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).pow
   have hb : 3 * a = 2 * b :=
-    CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hRodd hSodd
+    eq_of_pow_mul_odd hRodd hSodd
       (hSLcard.symm.trans hSQcard)
   have hRS : (2 ^ (2 * a) - 1) * (2 ^ (3 * a) - 1) = (2 ^ (2 * b) - 1) ^ 2 := by
     have h := hSLcard.symm.trans hSQcard
@@ -148,11 +151,11 @@ private theorem sl3Line_aux {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
   · have hshape : IsL2 (↥(c.H hV) ⧸ CFSG.pCore 2 ↥(c.H hV))
         (2 * CFSG.Open.pRank 2 D.Z) :=
       CFSG.Blueprint.LieModel.of_mulEquiv e0.symm
-        (isL2_two_mul_of_isOmegaMinus_four hm1 hMinus4)
+        (KOB.isL2_of_isOmegaMinus_four hm1 hMinus4)
     obtain ⟨e⟩ := c.nonempty_bar2_mulEquiv hV hK hnat0 hS (Or.inl hshape)
     exact (not_isL2_of_isSLn_three hSL3
       (CFSG.Blueprint.LieModel.of_mulEquiv e.symm
-        (isL2_two_mul_of_isOmegaMinus_four hm1 hMinus4))).elim
+        (KOB.isL2_of_isOmegaMinus_four hm1 hMinus4))).elim
   · have hsq : IsL2Square ↥(c.H hV) (CFSG.Open.pRank 2 D.Z) :=
       (isOmegaPlus_four_iff_isL2Square hm2).mp hPlus4
     have hshape : IsL2Square (↥(c.H hV) ⧸ CFSG.pCore 2 ↥(c.H hV))

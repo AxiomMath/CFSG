@@ -107,8 +107,8 @@ theorem mem_F20_iff (h : IsF20 x y) {f : Γ} : f ∈ F20 x y ↔ ∃ i j : ℕ, 
     obtain ⟨j, hj⟩ := (hy.mem_powers_iff_mem_zpowers).2 hb
     exact ⟨i, j, by simp only at hi hj; rw [hi, hj]⟩
   · rintro ⟨i, j, rfl⟩
-    exact mul_mem (mem_sup_left (Subgroup.pow_mem _ (mem_zpowers x) i))
-      (mem_sup_right (Subgroup.pow_mem _ (mem_zpowers y) j))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.pow_mem _ (mem_zpowers x) i))
+      (Subgroup.mem_sup_right (Subgroup.pow_mem _ (mem_zpowers y) j))
 
 theorem card_F20 [Finite Γ] (h : IsF20 x y) : Nat.card (F20 x y) = 20 := by
   have hle : zpowers y ≤ normalizer ((zpowers x : Subgroup Γ) : Set Γ) :=
@@ -250,7 +250,7 @@ theorem normal_eq_bot (h : IsF20 x y) {N : Subgroup Γ} (hN : N ≤ F20 x y)
     (hNn : ∀ n ∈ N, ∀ f ∈ F20 x y, f * n * f⁻¹ ∈ N) (hNx : N ⊓ zpowers x = ⊥) : N = ⊥ := by
   rw [eq_bot_iff]
   intro n hn
-  have hxF : x ∈ F20 x y := mem_sup_left (mem_zpowers x)
+  have hxF : x ∈ F20 x y := Subgroup.mem_sup_left (mem_zpowers x)
   have hnF : n ∈ F20 x y := hN hn
   have h1 : n * x * n⁻¹ * x⁻¹ ∈ N := by
     have := hNn n⁻¹ (N.inv_mem hn) x hxF

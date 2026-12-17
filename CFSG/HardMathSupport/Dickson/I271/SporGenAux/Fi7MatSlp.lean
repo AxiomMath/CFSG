@@ -22,10 +22,6 @@ theorem slpG_eq_letterG {G : Type*} [Group G] (gensG : ℤ → G) (words : Array
     slpG gensG words i = wordG (letterG gensG words i) words[i]! :=
   slpG_eq gensG words i
 
-private theorem getElem!_push' {α : Type*} [Inhabited α] (L : Array α) (x : α) {i : ℕ}
-    (hi : i < L.size) : (L.push x)[i]! = L[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), Array.getElem_push_lt hi, getElem!_pos L i hi]
-
 
 theorem sim_mGen {z : ℤ} (hz0 : z ≠ 0) (hz : z.natAbs ≤ 2) :
     Fi24Sim (mGen z) (genG z) ∧ Fi24Sim (mGen (-z)) (genG z)⁻¹ := by
@@ -138,7 +134,7 @@ theorem sim_mLetters {words : Array (List ℤ)} (hok : CFSG.Sporadic.Fi23.Native
   have hw : ∀ j < words.size, ∀ z ∈ words[j]!, z ≠ 0 ∧ (z.natAbs ≤ 2 ∨ z.natAbs < j + 3) := by
     intro j hj z hz
     unfold CFSG.Sporadic.Fi23.Native.slpOK at hok
-    have := (CFSG.Sporadic.Th.allIn_eq_true.1 hok) j (Nat.zero_le _) hj
+    have := (KS.PK.mth_allIn_iff.1 hok) j (Nat.zero_le _) hj
     rw [List.all_eq_true] at this
     have := this z hz
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, Bool.or_eq_true, decide_eq_true_eq] at this
@@ -175,9 +171,9 @@ theorem sim_mLetters {words : Array (List ℤ)} (hok : CFSG.Sporadic.Fi23.Native
     generalize mWordInv L words[i] = Y at hY ⊢
     have hext : ∀ k < L.size, ((L.push X).push Y)[k]! = L[k]! := by
       intro k hk
-      rw [getElem!_push' _ _ (by simp; omega), getElem!_push' _ _ hk]
+      rw [KS.PK.push_getElem!_lt _ _ (by simp; omega), KS.PK.push_getElem!_lt _ _ hk]
     have hT : ((L.push X).push Y)[2 * i.1]! = X := by
-      rw [getElem!_push' _ _ (by simp; omega), getElem!_pos _ _ (by simp; omega)]
+      rw [KS.PK.push_getElem!_lt _ _ (by simp; omega), getElem!_pos _ _ (by simp; omega)]
       simp [Array.getElem_push, hsz]
     have hTi : ((L.push X).push Y)[2 * i.1 + 1]! = Y := by
       rw [getElem!_pos _ _ (by simp; omega)]

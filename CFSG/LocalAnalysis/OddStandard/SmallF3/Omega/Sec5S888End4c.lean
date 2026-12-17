@@ -58,12 +58,12 @@ theorem isPlanes_image {X : Type} [Group X] [Finite X] {S : Sylow 2 X} {V : Subg
     have hxx : (x * x : ↥M) = 1 :=
       Subtype.ext (by simpa using hX.sq (x : X) hxV)
     rw [← map_mul, hxx, map_one]
-  · rw [card_map_eq_of_injOn (mbarMk M) (V.subgroupOf M) (mbarMk_injOn_V hX hVM hB)]
+  · rw [EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn (mbarMk M) (V.subgroupOf M) (mbarMk_injOn_V hX hVM hB)]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVM).toEquiv, hX.planes.card_V]
   · intro i
     exact Subgroup.map_mono (Subgroup.subgroupOf_mono M (hX.planes.le i))
   · intro i
-    rw [card_map_eq_of_injOn (mbarMk M) ((W i).subgroupOf M) ?_]
+    rw [EvenSmallLie.UnitarySix.YamadaN2.card_map_of_injOn (mbarMk M) ((W i).subgroupOf M) ?_]
     · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_trans (hX.planes.le i) hVM)).toEquiv,
         hX.planes.card i]
     · intro a ha b hb hab

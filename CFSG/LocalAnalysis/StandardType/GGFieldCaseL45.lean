@@ -80,7 +80,7 @@ theorem ggL45_exists_induces_iff (hinv : ∀ φ ∈ I, φ⁻¹ ∈ I) {u : G}
     rw [ggLAut_apply]
     congr 2
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe, hkk', inv_inv]
+    rw [nmh_coe, hkk', inv_inv]
 
 variable (K θ I) in
 @[expose] noncomputable def ggInnerDiagPartOf (U : Subgroup G) : Subgroup G :=

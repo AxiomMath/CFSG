@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.H78.Sec4Prop46BRec2
 public import CFSG.Holt.H78.Sec4Prop46BRec
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_le_two_of_isPGroup (hS : Sec4Setting G Ω) {τ : G} (hτ2 : τ * τ
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV : IsPGroup 2 (Subgroup.zpowers τ) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hτ2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])
   have hab : (⟨α, hα⟩ : fixSet Ω (Subgroup.zpowers τ)) ≠ ⟨β, hβ⟩ :=
     fun h => hC.ne (congrArg Subtype.val h)
   have hmemV : ∀ {ω : Ω}, ω ∈ fixSet Ω (Subgroup.zpowers τ) ↔ τ • ω = ω := fun {ω} => by
@@ -159,7 +160,7 @@ theorem exists_swap_centralizerImage (hS : Sec4Setting G Ω) {τ : G} (hτ2 : τ
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV : IsPGroup 2 (Subgroup.zpowers τ) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hτ2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])
   have hab : (⟨α, hα⟩ : fixSet Ω (Subgroup.zpowers τ)) ≠ ⟨β, hβ⟩ :=
     fun h => hC.ne (congrArg Subtype.val h)
   have hmemV : ∀ {ω : Ω}, ω ∈ fixSet Ω (Subgroup.zpowers τ) ↔ τ • ω = ω := fun {ω} => by
@@ -232,7 +233,7 @@ theorem rec_of_smul_eq_inv (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v s)
     hC.exists_tau_of_smul_eq_inv hS hs hsv hsΦ hsα hp₀ hp₀β hH
   have h3Δ := ncard_holtDelta_inter_fixSet_eq_three hτP h5 hπ
   have hV : IsPGroup 2 (Subgroup.zpowers τ) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hτ2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])
   have hmemV : ∀ {ω : Ω}, ω ∈ fixSet Ω (Subgroup.zpowers τ) ↔ τ • ω = ω := fun {ω} => by
     rw [fixSet_zpowers]; exact Iff.rfl
   have hα := hmemV.mpr hτα

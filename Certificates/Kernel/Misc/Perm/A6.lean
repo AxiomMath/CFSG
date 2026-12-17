@@ -22,7 +22,7 @@ theorem codeV : ∀ j < 2, ∀ m < 3, ∀ i < 3, pcode (sV j m i) = W j (3 * m +
   decide +kernel
 
 theorem card_closure : Nat.card (Subgroup.closure {g | g ∈ [sK1, sK2]}) = 360 :=
-  ((clos_card_proved (pcode_enc_proved h6) [sK1, sK2] hG (by norm_num)
+  ((CFSG.KC.Misc.Clos.clos_card (CFSG.KC.Misc.Clos.pcode_enc h6) [sK1, sK2] hG (by norm_num)
     ((CFSG.KC.Misc.Clos.allN_iff _ _).1 treeB) ((CFSG.KC.Misc.Clos.allN_iff _ _).1 sortB)).2.2
     ((CFSG.KC.Misc.Clos.allN_iff _ _).1 closedB)).1
 

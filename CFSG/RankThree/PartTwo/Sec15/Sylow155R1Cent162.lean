@@ -13,6 +13,11 @@ import CFSG.CGT.PushingUp.TwoLocals
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1CentDefs
 public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,76 +30,17 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem res1Cent_mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have hH' : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hH
-  have hK' : K.map (MulAut.conj g).toMonoidHom = K :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hK
-  have h := Subgroup.map_commutator H K (MulAut.conj g).toMonoidHom
-  rw [hH', hK'] at h
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact h
-
-private theorem res1Cent_mem_normalizer_of_le_of_isCyclic {D E : Subgroup G} (hD : IsCyclic ↥D)
-    (hED : E ≤ D) {g : G} (hgD : g ∈ Subgroup.normalizer (D : Set G)) :
-    g ∈ Subgroup.normalizer (E : Set G) := by
-  have := hD
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : E.map (MulAut.conj g).toMonoidHom ≤ D := by
-    rw [← Subgroup.mem_normalizer_iff_map_conj_eq.mp hgD]
-    exact Subgroup.map_mono hED
-  have hcard : Nat.card ((E.map (MulAut.conj g).toMonoidHom).subgroupOf D) =
-      Nat.card (E.subgroupOf D) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hED).toEquiv,
-      Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have h := (IsCyclic.subgroup_eq_iff_card_eq).mpr hcard
-  rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hle, inf_eq_left.mpr hED] at h
-  exact h
-
-private theorem res1Cent_mem_normalizer_centralizer {W : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (W : Set G)) :
-    s ∈ Subgroup.normalizer ((Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun m hm => ?_
-  have hm' : m ∈ Subgroup.centralizer (W : Set G) := hm
-  show s * m * s⁻¹ ∈ Subgroup.centralizer (W : Set G)
-  rw [Subgroup.mem_centralizer_iff] at hm' ⊢
-  intro w hw
-  have hw' : s⁻¹ * w * s ∈ W := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hs) w).mp hw
-    simpa using this
-  have h1 := hm' _ hw'
-  calc w * (s * m * s⁻¹) = s * ((s⁻¹ * w * s) * m) * s⁻¹ := by group
-    _ = s * (m * (s⁻¹ * w * s)) * s⁻¹ := by rw [h1]
-    _ = s * m * s⁻¹ * w := by group
-
-omit [Finite G] in
-private theorem res1Cent_centralizer_le_normalizer_zpowers (z : G) :
-    Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  intro g hg
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have hc : Commute z g := (Subgroup.mem_centralizer_singleton_iff.mp hg).symm
-  exact (hc.zpow_left k).eq
-
 private theorem res1Cent_normalizer_zpowers_le (j : G) :
     Subgroup.normalizer (Subgroup.zpowers j : Set G) ≤
       Subgroup.normalizer
         (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({j} : Set G)) : Set G) := by
   intro g hg
-  have h1 := res1Cent_mem_normalizer_centralizer hg
+  have h1 := mem_normalizer_centralizer_of hg
   have hC : Subgroup.centralizer ((Subgroup.zpowers j : Subgroup G) : Set G) =
       Subgroup.centralizer ({j} : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   rw [hC] at h1
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ h1
-
-omit [Finite G] in
-private theorem res1Cent_orderOf_conj (y z : G) : orderOf (y * z * y⁻¹) = orderOf z :=
-  orderOf_injective (MulAut.conj y).toMonoidHom (MulAut.conj y).injective z
 
 private theorem res1Cent_le_of_two_involutions {V R O N : Subgroup G} (hV : IsPGroup 2 ↥V)
     (hRO : R ≤ Subgroup.normalizer (O : Set G)) (hO : Odd (Nat.card O))
@@ -219,9 +165,9 @@ theorem le_centralizer_z (hbot : Item145BotS14) (h1444 : Item1444 A (lB A))
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K (τ.ctx.norm_k hy)
   have heV : y * z * y⁻¹ ∈ CFSG.Open.pCoreOf 2 K := (Subgroup.mem_normalizer_iff.mp hyV z).mp τ.z_v
   have heC : y * z * y⁻¹ ∈ Subgroup.centralizer (CFSG.Open.pCoreOf 2 K : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (res1Cent_mem_normalizer_centralizer hyV) z).mp τ.z_cv
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of hyV) z).mp τ.z_cv
   have he := eq_of_mem_center hbot h1444 h149 h153 τ heV heC
-    ((res1Cent_orderOf_conj y z).trans τ.z_two)
+    ((ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq y z).trans τ.z_two)
   rw [Subgroup.mem_centralizer_singleton_iff]
   calc y * z = y * z * y⁻¹ * y := by group
     _ = z * y := by rw [he]
@@ -245,8 +191,8 @@ theorem le_normalizer_j (hbot : Item145BotS14) (h1444 : Item1444 A (lB A))
     (h149 : Item149 A (lB A)) (h153 : Item153Main A (lB A))
     (τ : Res1Tau Q P A c L X K Y M T P' Yc z) :
     Y ≤ Subgroup.normalizer (res1J A X Y M z : Set G) := fun _ hy =>
-  res1Cent_mem_normalizer_commutator (τ.le_normalizer_ob h149 hy)
-    (res1Cent_centralizer_le_normalizer_zpowers z (τ.le_centralizer_z hbot h1444 h149 h153 hy))
+  mem_normalizer_commutator_of_mem (τ.le_normalizer_ob h149 hy)
+    (ggCentralizer_le_normalizer_zpowers z (τ.le_centralizer_z hbot h1444 h149 h153 hy))
 
 theorem j_le_centralizer (τ : Res1Tau Q P A c L X K Y M T P' Yc z) :
     res1J A X Y M z ≤ Subgroup.centralizer (A : Set G) := by
@@ -308,7 +254,7 @@ theorem centralizer_le (hbot : Item145BotS14) (h1444 : Item1444 A (lB A))
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hNM
   have hjJ : Subgroup.zpowers j ≤ res1J A X Y M z := Subgroup.zpowers_le.mpr hj
   have hYM : Y ≤ M'' := fun y hy =>
-    hNM (res1Cent_normalizer_zpowers_le j (res1Cent_mem_normalizer_of_le_of_isCyclic hcyc hjJ
+    hNM (res1Cent_normalizer_zpowers_le j (mem_normalizer_of_le_cyclic hcyc hjJ
       (τ.le_normalizer_j hbot h1444 h149 h153 hy)))
   have hAM : A ≤ M'' := fun a ha => hCM (Subgroup.mem_centralizer_singleton_iff.mpr
     (Subgroup.mem_centralizer_iff.mp (τ.j_le_centralizer hj) a ha))

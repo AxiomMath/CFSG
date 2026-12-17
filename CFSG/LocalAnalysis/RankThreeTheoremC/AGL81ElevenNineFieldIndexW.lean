@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenNineFieldIndexOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenNineFieldAutOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeCfg
 import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterMain
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

@@ -63,9 +63,6 @@ theorem gens_ok :
 theorem comm_ok :
     trCommOK orb dT biT cB trc.cord trc.cpar = true := tr_parts.2.2.2.2.2.2.1
 
-theorem dom_ok :
-    trDomOK orb dT biT cB tB trc.domW trc.ncW = true := tr_parts.2.2.2.2.2.2.2.1
-
 theorem ptE_lt
     (u : Fin 3510) : ea[phiP[u.val]!]! < 31671 := ea_get_lt (phiP_lt u.2)
 

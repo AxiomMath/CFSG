@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenSplitCentralizers
 public import CFSG.RankThree.Chevalley.SteinbergCAG2ToralPrimePlane
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -20,7 +23,7 @@ theorem odd_card_of_injective_pi_units {X : Type*} [Group X] {L : Type} [Field L
   have hL : Odd (Nat.card (Fin n → Lˣ)) := by
     rw [Nat.card_fun, Nat.card_units, Nat.card_eq_fintype_card (α := Fin n), Fintype.card_fin]
     have h1 : 1 ≤ Nat.card L := Nat.card_pos
-    obtain ⟨m, hm⟩ := even_card_of_charTwo (K := L)
+    obtain ⟨m, hm⟩ := involCard_even (K := L)
     refine Odd.pow ⟨m - 1, ?_⟩
     have : 2 ≤ Nat.card L := Finite.one_lt_card
     omega
@@ -101,7 +104,7 @@ theorem even_G2_split_prime_centralizers_and_plane_normalizers (K : Type) [Field
   obtain ⟨hVab, hVcard, hVcent, hVnorm, hVuniq, hVconv, hVscal, hVinv⟩ :=
     G2_toral_prime_plane_centralizer_and_scalar_normalizers K hp hp3 hpq
   refine ⟨fun P hP =>
-      exists_conj_map_le_of_not_dvd_index (not_dvd_index_torusGroup_G2 hp hp3 hpq) hP,
+      exists_conj_map_le (not_dvd_index_torusGroup_G2 hp hp3 hpq) hP,
     ⟨e⟩, rootDiagUnit_mem_torusGroup_G2, fun h hh => ?_, hHodd, fun a ha => ?_,
     fun h => mem_torusTorsion_iff, hVab, hVcard, hVcent, hVnorm, hVuniq, hVconv, hVscal,
     fun h hh x hx => ?_, hVinv⟩

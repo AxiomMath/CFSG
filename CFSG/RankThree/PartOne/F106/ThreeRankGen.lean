@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Mathlib.Data.Fintype.Pigeonhole
 
 public section
 
@@ -95,36 +97,6 @@ section Closure
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem mem_of_closure_of_right_closed {gens L : Set G} (h1 : (1 : G) ∈ L)
-    (hL : ∀ x ∈ L, ∀ g ∈ gens, x * g ∈ L) : ∀ y ∈ Subgroup.closure gens, y ∈ L := by
-  have key : ∀ y ∈ Subgroup.closure gens, ∀ x ∈ L, x * y ∈ L := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem g hg => exact fun x hx => hL x hx g hg
-    | one => exact fun x hx => by simpa using hx
-    | mul a b _ _ iha ihb =>
-      intro x hx
-      rw [← mul_assoc]
-      exact ihb _ (iha x hx)
-    | inv a _ iha =>
-      have hpow : ∀ n : ℕ, ∀ x ∈ L, x * a ^ n ∈ L := by
-        intro n
-        induction n with
-        | zero => exact fun x hx => by simpa using hx
-        | succ n ihn =>
-          intro x hx
-          rw [pow_succ, ← mul_assoc]
-          exact iha _ (ihn x hx)
-      have hord : a⁻¹ = a ^ (orderOf a - 1) := by
-        have hpos := orderOf_pos a
-        apply inv_eq_of_mul_eq_one_right
-        rw [← pow_succ', Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-      intro x hx
-      rw [hord]
-      exact hpow _ x hx
-  intro y hy
-  simpa using key y hy 1 h1
-
 end Closure
 
 section Sylow
@@ -214,12 +186,6 @@ section Table
 
 variable {G : Type*} [Group G]
 
-theorem fin4_injective {α : Type*} {f : Fin 4 → α} (h01 : f 0 ≠ f 1) (h02 : f 0 ≠ f 2)
-    (h03 : f 0 ≠ f 3) (h12 : f 1 ≠ f 2) (h13 : f 1 ≠ f 3) (h23 : f 2 ≠ f 3) :
-    Function.Injective f := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> first | rfl | (exfalso; simp_all [eq_comm])
-
 @[expose] def TableWitness (sel : ℕ → G) (i : ℕ) : Prop :=
   (∃ u : Fin 4 → ℕ, (∀ k, u k < 729) ∧
       Function.Injective fun k => sel (u k) * sel i * (sel (u k))⁻¹) ∨
@@ -242,8 +208,8 @@ theorem no_elemAbelian_five_of_table {ι : Type*} (gens : ι → G) (sel : ℕ �
   set S : Subgroup G := Subgroup.closure (Set.range gens) with hSdef
   have hexists : ∀ y ∈ S, ∃ i < 729, y = sel i := by
     intro y hy
-    exact mem_of_closure_of_right_closed (gens := Set.range gens)
-      (L := {x | ∃ i < 729, x = sel i}) ⟨0, by norm_num, hone.symm⟩
+    exact closure_sub_of_mul (gens := Set.range gens)
+      (S := {x | ∃ i < 729, x = sel i}) ⟨0, by norm_num, hone.symm⟩
       (by
         rintro x ⟨i, hi, rfl⟩ g ⟨k, rfl⟩
         obtain ⟨j, hj, hij⟩ := hrt i hi k

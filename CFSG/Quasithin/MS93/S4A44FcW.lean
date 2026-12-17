@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S4A44FcWStmt
 public import CFSG.Quasithin.MS93.S4AFMain
 public import CFSG.Quasithin.MS93.S4AFcAbs
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -42,7 +43,7 @@ theorem isC1_of_crit_ff_sub (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp (puAma
   have hδ : IsMVtx _ δ := hc'.1
   have hδβ := adj_geo_one_of_isCritical _ hb0 hc'
   have hQs : Qv (puAmalgam h.le) δ ≤ stab _ δ := qv_le_stab _ δ
-  have : Finite ↥(stab (puAmalgam h.le) δ) := finite_stab h hδ
+  have : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
   have : Finite ↥W := Finite.of_injective _
     (Subgroup.inclusion_injective ((hWV.trans (vv_le_qv h hb hδ)).trans hQs))
   obtain ⟨ψ₀, hψ₀s, hψ₀⟩ := exists_natural_Uloc h hφ hδ
@@ -157,7 +158,7 @@ theorem isC1_of_crit_ff_sub (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp (puAma
     hN
   obtain ⟨C, hKC, hCfix, hPC, hPiC, F', iF', fF', hFF', τ, β', hτs, hβ's, hβ'k, hβ'e⟩ :=
     natSplit_quot_ff h14 hSQ hsq hFn hX2 (toSL3 ψ₀) hψs hQ ρ hA2 hAc hqA hidx
-      (fun h' => hN ((G6.commV_mono (Subgroup.map_le_range ρ Lh)).trans h'))
+      (fun h' => hN ((H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Lh)).trans h'))
   have hKq := pre_commV hρ hπk hZW hπs hQs
   have hKP : pre π (commV ρ.range) =
       ⁅W, stab (puAmalgam h.le) δ⁆ ⊔ ZM (puAmalgam h.le) δ := by
@@ -182,7 +183,7 @@ theorem isC1_of_crit_ff_sub (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp (puAma
   · exact (specialLinearGroupEquivStatedSL 3 F').surjective.comp hτs
   · rw [← hKP, ← hKq]
     exact isSumOfNaturalModulesVia_pre hρ hπs (fun k x hx => commV_inv ρ k hx)
-      (G6.commV_mono (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
+      (H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ Q)) τ β' hβ's hβ'k hβ'e
 
 end Vertex
 

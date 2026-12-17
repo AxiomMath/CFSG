@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutTab47Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsExtra2
-public import Certificates.Certificate24790
+import Certificates.Kernel.M22Out24790.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutTab47Check
 
 public section
 
@@ -84,7 +85,7 @@ theorem card_innerImage_top_inf (hF : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16
 theorem isTabsOf_inner (hF : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1)
     (D : NData (⊤ : Subgroup (Carrier .M22)) F1) :
     autTabMap.IsTabsOf (innerImage (Carrier .M22) ⊤ ⊓ autNorm F1) tabLI := by
-  obtain ⟨hnorm, ⟨hlen, hnd⟩, -⟩ := censusCheck_spec Certificates.certificate24790
+  obtain ⟨hnorm, ⟨hlen, hnd⟩, -⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
   have hcard := card_innerImage_top_inf hF D
   have : Finite ↥(innerImage (Carrier .M22) ⊤ ⊓ autNorm F1) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
@@ -94,7 +95,7 @@ theorem isTabsOf_inner (hF : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1)
 
 theorem isTabsOf_N (hF : ∀ x, x ∈ F1 ↔ x = 1 ∨ x ∈ invs16 1)
     (D : NData (⊤ : Subgroup (Carrier .M22)) F1) : autTabMap.IsTabsOf (autNorm F1) tabL := by
-  obtain ⟨hnorm, -, ⟨hlen, hnd⟩, -⟩ := censusCheck_spec Certificates.certificate24790
+  obtain ⟨hnorm, -, ⟨hlen, hnd⟩, -⟩ := censusCheck_spec CertificateChecks.KernelM22Out24790.censusCheck_true
   have hcard := card_normalizer_innerImage hF D
   have : Finite ↥(autNorm F1) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   refine TabMap.isTabsOf_of_exists autTabMap _ tabL (fun l hl => ?_) hnd (by rw [hlen, hcard])

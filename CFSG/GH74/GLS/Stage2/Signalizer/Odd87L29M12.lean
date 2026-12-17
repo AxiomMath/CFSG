@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Cls
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29M12One
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NonTriv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem m12_bar_isPGroup (h : Stage1M12 G z S) (hz2 : z * z = 1) {u : G} (hu : u
   obtain ⟨hWn, ⟨hquot⟩⟩ := h.quot
   have hWc : Nat.card ↥(WBar z) = 32 := by
     obtain ⟨hsup, hcomm, hcard⟩ := hAB
-    have h1 := IVK.Proofs2.Ivk93Adapt.jm_card_sup_mul_card_inf A B hcomm
+    have h1 := jm_card_sup_mul_card_inf A B hcomm
     rw [hsup, hcard] at h1
     have hA8 : Nat.card ↥A = 8 := by
       rw [Nat.card_congr eA.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
@@ -74,7 +75,7 @@ theorem m12_twoNilp_of_mem (h : Stage1M12 G z S) (hz2 : z * z = 1) {U : Subgroup
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact comm_of_mem_four hU huU hzU
   exact twoNilp_centralizer_of_bar hzU huU hu
-    (twoNilp_of_isPGroup (m12_bar_isPGroup h hz2 hu (four_sq_eq_one hU huU) hu1))
+    (twoNilp_of_isPGroup (m12_bar_isPGroup h hz2 hu (Stage1.Thm3.Sec6.P49T.sq_of_four hU huU) hu1))
 
 theorem lemma29FirstAt_of_mem_or_noconj {k : Kind}
     (hnoconj : ∀ U : Subgroup G, IVK.IsFourSubgroup U → (∀ u ∈ U, ¬ IsConj z u) →

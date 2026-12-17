@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Misc.G24Sound
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Blow
 import CFSG.Certificates.Kernel.Misc.Spec.RowsArr
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Char
+import CFSG.Shared.Certificates.Kernel.Misc.Spec.F2Mat
 
 public section
 
@@ -16,43 +19,16 @@ open CFSG.LieType.Multipliers.G24 CFSG.Fischer CFSG.KC.Misc.Spec
     Matrix (Fin 14) (Fin 14) F4 :=
   toMat 14 (wordArrOf (genArrsOf (GR.map (List.map strOf))) w)
 
-private theorem asciiK_iff' {rs : List (List ℕ)} :
-    asciiK rs = true ↔ ∀ r ∈ rs, ∀ c ∈ r, c < 128 := by
-  unfold asciiK
-  rw [CFSG.KS.PK.allLL_iff]
-  refine forall_congr' fun r => forall_congr' fun _ => ?_
-  rw [CFSG.KS.PK.allL_lqt_iff]
-  simp only [Nat.blt_eq]
-
-private theorem digitsOf_eq' (rs : List (List ℕ)) :
-    digitsOf rs = rs.map (List.map fun c => (c - 48) % 4) := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih =>
-    show _ :: digitsOf rs = _
-    rw [ih]
-    refine congrArg₂ List.cons ?_ rfl
-    induction r with
-    | nil => rfl
-    | cons c r ihr =>
-      show _ :: _ = _ :: _
-      rw [ihr]
-      rfl
-
-private theorem toNat_ofNat_lt' {c : ℕ} (hc : c < 128) : (Char.ofNat c).toNat = c := by
-  rw [Char.toNat_ofNat, ite_eq_left]
-  exact Or.inl (by omega)
-
 private theorem toMat_rowsArr_f4 {rows : List (List ℕ)} (ha : asciiK rows = true)
     (hs : shape4 (digitsOf rows) = true) :
     toMat 14 (rowsArr f4Digit rows) = digMat (digitsOf rows) := by
   obtain ⟨h1, h2⟩ := (shape4_iff _).1 hs
-  rw [digitsOf_eq'] at h1 h2
+  rw [digitsOf_eq] at h1 h2
   have hrow : ∀ r ∈ rows, r.length = 14 := fun r hr => by
     have := (h2 (r.map fun c => (c - 48) % 4) (List.mem_map_of_mem hr)).1
     simpa using this
   have hlen : rows.length = 14 := by simpa using h1
-  have hascii := asciiK_iff'.1 ha
+  have hascii := asciiK_iff.1 ha
   have hmem : ∀ i < 14, rows.getD i [] ∈ rows := by
     intro i hi
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]
@@ -65,10 +41,10 @@ private theorem toMat_rowsArr_f4 {rows : List (List ℕ)} (ha : asciiK rows = tr
     show ((rowsArr f4Digit rows).getD i.val #[]).getD j.val 0 = _
     exact getD_rowsArr f4Digit rows hj
   have hc : (rows.getD i.val []).getD j.val 0 < 128 :=
-    hascii _ (hmem _ hi) _ (getD_mem_of_lt hj)
+    hascii _ (hmem _ hi) _ (getD_mem hj)
   have e2 : ((digitsOf rows).getD i.val []).getD j.val 0 =
       ((rows.getD i.val []).getD j.val 0 - 48) % 4 := by
-    rw [digitsOf_eq']
+    rw [digitsOf_eq]
     have : (rows.map (List.map fun c => (c - 48) % 4)).getD i.val [] =
         (rows.getD i.val []).map fun c => (c - 48) % 4 :=
       List.getD_map rows [] (n := i.val) (List.map fun c => (c - 48) % 4)
@@ -80,7 +56,7 @@ private theorem toMat_rowsArr_f4 {rows : List (List ℕ)} (ha : asciiK rows = tr
   unfold f4Digit
   congr 1
   refine Fin.ext ?_
-  simp only [e2, toNat_ofNat_lt' hc]
+  simp only [e2, charOfNat_toNat hc]
   omega
 
 private theorem genArrsOf_getD' (GR : List (List (List ℕ))) (i : ℕ) :
@@ -107,21 +83,6 @@ theorem g24F4_word {GR : List (List (List Nat))} {Gb : List Nat} {RS XS YS : Lis
   rw [pkMat_wordF4 hG w, g24Mat]
   unfold wordArrOf
   rw [show one14 = ofMat (1 : Matrix (Fin 14) (Fin 14) F4) from rfl, foldr_mulArr, toMat_ofMat]
-
-theorem eq_of_pkMat_eq {n x y : ℕ} (hx : x < 2 ^ (n * n)) (hy : y < 2 ^ (n * n))
-    (h : pkMat n x = pkMat n y) : x = y := by
-  apply Nat.eq_of_testBit_eq
-  intro q
-  by_cases hq : q < n * n
-  · have hn : 0 < n := Nat.pos_of_ne_zero fun h0 => by simp [h0] at hq
-    have hi : q / n < n := Nat.div_lt_of_lt_mul hq
-    have hj : q % n < n := Nat.mod_lt _ hn
-    have e := congrFun (congrFun h ⟨q / n, hi⟩) ⟨q % n, hj⟩
-    simp only [pkMat, Matrix.of_apply, Nat.div_add_mod] at e
-    cases hxq : x.testBit q <;> cases hyq : y.testBit q <;> simp_all
-  · have hle : 2 ^ (n * n) ≤ 2 ^ q := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx hle),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hy hle)]
 
 set_option exponentiation.threshold 784 in
 theorem g24P0_sound {GR : List (List (List Nat))} {Gb : List Nat} {RS XS YS : List (List Nat)}
@@ -185,7 +146,7 @@ theorem g24P0_sound {GR : List (List (List Nat))} {Gb : List Nat} {RS XS YS : Li
         exact absurd h6 (by decide)
     rw [shl1_eq] at hZlt hIlt
     exact Nat.ne_of_beq_eq_false hf
-      (eq_of_pkMat_eq (n := 28) hZlt hIlt (by rw [eZ, eI, hZ1]))
+      (KD.E27Orth.pkMat_inj (n := 28) hZlt hIlt (by rw [eZ, eI, hZ1]))
 
 end CFSG.KC.Misc.G24
 

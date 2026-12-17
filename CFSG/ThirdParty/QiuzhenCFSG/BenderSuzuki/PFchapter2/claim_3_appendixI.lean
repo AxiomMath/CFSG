@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixI.proposition_2
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 namespace CFSG
 end CFSG
@@ -233,46 +234,6 @@ private theorem claim3_smul_left_injective
     _ = ((a - b)⁻¹ * (a - b)) • y := by rw [inv_mul_cancel₀ hne]
     _ = (a - b)⁻¹ • ((a - b) • y) := mul_smul _ _ _
     _ = 0 := by rw [hzero, smul_zero]
-
-private theorem claim3_appendixI_semilinear_unique
-    {G F U : Type*} [Group G] [Field F] [Group U]
-    (Q0 : Subgroup G) (q0_add : Q0 ≃* Multiplicative F)
-    (u_add : U →* (Q0 ≃* Q0)) (s : Q0) (hs : (s : G) ≠ 1)
-    (u : U) (σ τ : F ≃+* F)
-    (hσ : ∀ lambda : F, ∀ x : Q0,
-      u_add u (q0_add.symm
-        (Multiplicative.ofAdd (lambda * Multiplicative.toAdd (q0_add x)))) =
-      q0_add.symm
-        (Multiplicative.ofAdd
-          (σ lambda * Multiplicative.toAdd (q0_add (u_add u x)))))
-    (hτ : ∀ lambda : F, ∀ x : Q0,
-      u_add u (q0_add.symm
-        (Multiplicative.ofAdd (lambda * Multiplicative.toAdd (q0_add x)))) =
-      q0_add.symm
-        (Multiplicative.ofAdd
-          (τ lambda * Multiplicative.toAdd (q0_add (u_add u x))))) :
-    σ = τ := by
-  ext lambda
-  have hs_ne : s ≠ 1 := by
-    intro hsone
-    exact hs (congrArg Subtype.val hsone)
-  have hus_ne : u_add u s ≠ 1 := by
-    intro husone
-    apply hs_ne
-    apply (u_add u).injective
-    simpa using husone
-  have hus_coord_ne : Multiplicative.toAdd (q0_add (u_add u s)) ≠ 0 := by
-    intro huszero
-    apply hus_ne
-    apply q0_add.injective
-    simpa using (toAdd_eq_zero.mp huszero)
-  have hcoord := congrArg Multiplicative.toAdd
-    (congrArg q0_add ((hσ lambda s).symm.trans (hτ lambda s)))
-  have hprod :
-      σ lambda * Multiplicative.toAdd (q0_add (u_add u s)) =
-        τ lambda * Multiplicative.toAdd (q0_add (u_add u s)) := by
-    simpa using hcoord
-  exact mul_right_cancel₀ hus_coord_ne hprod
 
 private theorem claim3_appendixI_sigmaHom_of_per_element
     {G F U : Type*} [Group G] [Field F] [Group U]

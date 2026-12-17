@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Opp
 import CFSG.Mathlib.Arithmetic.TwoPowSubOnePrimes
 import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Alt
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S22c
 
 public section
 
@@ -115,7 +116,7 @@ theorem uc22p2251p_uniqueMaxU (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D C
   have h2 := relIndex_mul_card B (D.T ⊔ B)
   rw [hBT] at h1
   rw [inf_eq_left.2 (le_sup_right : B ≤ D.T ⊔ B),
-    CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hTB, hcardB] at h2
+    QuasithinUnique.Lin2.relIndex_sup_of_le_normalizer hTB, hcardB] at h2
   have hXT : X ⊔ D.T = D.T ⊔ B :=
     le_antisymm (sup_le (hXB.trans le_sup_right) le_sup_left)
       (sup_le le_sup_right
@@ -157,7 +158,7 @@ theorem uc22p2251p_false_of_isA5U (D : Data G) (Ch : Choice2011 G) (h33 : S22_3_
     have h60 : Nat.card (Bar2 K) = 60 :=
       (Nat.card_congr e5.toEquiv).trans CFSG.QuasithinUnique.A5.Delta5.a5_card
     exact (show 3 ∣ Nat.card (Bar2 K) by rw [h60]; norm_num).trans (card_quotient_dvd_card _)
-  have hX := PartTwo.close16_opp_le 3 (K ⊓ centralizer (A : Set G))
+  have hX := F09.opp_le_self 3 (K ⊓ centralizer (A : Set G))
   have hN := h923 K hK hKM hKN ⟨e5⟩ (uc22p2251p_uniqueMaxU D Ch h211 hH c.toCtx21 hKM hKN e5 hU)
     (fun P hP => uc22p2251p_sylow_mem hKM h3 hU hP) (Opp 3 (K ⊓ centralizer (A : Set G)))
     (PartTwo.close16_opp_idem 3 _) (hX.trans inf_le_left) hcov
@@ -187,7 +188,7 @@ theorem uc22p2251p_exists_not_mem (D : Data G) (Ch : Choice2011 G) (h33 : S22_3_
   have hYN : K ⊓ centralizer (A : Set G) ≤ normalizer (A : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
   rcases hbs with h2 | h3
-  · obtain ⟨e5⟩ := BadShape22.nonempty_mulEquiv_alt_five_of_isL2Ev_two h2
+  · obtain ⟨e5⟩ := P2251f.nonempty_mulEquiv_alt_five h2
     obtain ⟨eK⟩ := hKe
     have h60 : Nat.card (Bar2 K) = 60 :=
       (Nat.card_congr e5.toEquiv).trans CFSG.QuasithinUnique.A5.Delta5.a5_card

@@ -23,9 +23,6 @@ theorem bitIndices_four_mul_add_three (k : ℕ) :
   rw [h, Nat.bitIndices_two_mul_add_one, ← Nat.bitIndices_two_mul, h2,
     bitIndices_four_mul_add_two]
 
-theorem W_one_eq (w : W 1) : w = 1 ∨ w = cc 1 :=
-  eq_one_or_cc 1 le_rfl w (fun a => W_one_comm a w) (W_one_sq w)
-
 @[expose] noncomputable def sgSecFun (ε : ℤˣ) : W 1 := if ε = 1 then 1 else cc 1
 
 theorem sgSecFun_one : sgSecFun 1 = 1 := by
@@ -67,7 +64,7 @@ theorem fixW_one_sgSec (ε : ℤˣ) : fixW 1 (sgSec ε) = if ε = 1 then 2 else 
     exact (cc_mem_Fb 1 le_rfl).2
 
 theorem sgSec_sgW_one (w : W 1) : sgSec (sgW 1 w) = w := by
-  rcases W_one_eq w with rfl | rfl
+  rcases SylowSn.tabB_W1_cases w with rfl | rfl
   · rw [map_one, map_one]
   · rw [sgW_cc_one, sgSec_apply, sgSecFun_neg_one]
 

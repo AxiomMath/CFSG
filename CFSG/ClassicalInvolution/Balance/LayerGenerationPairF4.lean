@@ -66,12 +66,8 @@ public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
@@ -99,10 +95,23 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -146,10 +155,6 @@ theorem rootGroup_le_centralizer_of_rootChar_eq_one {γ : Fin Tag.F4.rank → �
 end Elements
 
 section Signs
-
-theorem rootChar_mul_tuple' (a b : Fin Tag.F4.rank → Fˣ) (v : Fin Tag.F4.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
 theorem rootChar_eq_one_or_eq_neg_one (hF2 : ringChar F ≠ 2) {b : Fin Tag.F4.rank → Fˣ}
     (hb : ∀ i, b i = 1 ∨ b i = -1) (v : Fin Tag.F4.rank → ℤ) :
@@ -237,7 +242,7 @@ theorem rankOneRoot_le_of_signs (hF2 : ringChar F ≠ 2) {g : ↥(adjointGroup .
         Subgroup.centralizer ({g⁻¹ * cs i * g} : Set _) :=
       sup_le (rootGroup_le_centralizer_of_rootChar_eq_one hδ hχ (hcs i))
         (rootGroup_le_centralizer_of_rootChar_eq_one (IsRoot.neg hδ)
-          (by rw [rootChar_neg_eq_inv, hχ, inv_one]) (hcs i))
+          (by rw [G2D4Models.rootChar_neg_inv, hχ, inv_one]) (hcs i))
     exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hr)).symm
   have hmemF : ∀ (x : ↥(adjointGroup .F4 F)) (δ : Fin Tag.F4.rank → ℤ), IsRoot .F4 δ →
       iform δ δ = 4 → rankOneRoot (f4Datum F) x δ ∈ Generic.fundamentalSubgroups .F4 (f4Datum F) :=

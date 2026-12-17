@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.FOC.Assemble
 public import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 public import CFSG.RankThree.SteinbergR3ECAInnerDefiningComponentFree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,12 +22,7 @@ theorem not_isComponent_of_isSolvable {X : Type} [Group X] [Group.IsSolvable X]
     (L : Subgroup X) : ¬ CFSG.IsComponent L := by
   intro hL
   have hs : Group.IsSolvable ↥L := inferInstance
-  exact CFSG.RankThree.CAInnerDefining.not_isSolvable_of_isQuasisimple hL.1 hs
-
-theorem centralizer_one_eq_top {T : Type} [Group T] :
-    Subgroup.centralizer ({1} : Set T) = ⊤ := by
-  ext g
-  simp [Subgroup.mem_centralizer_singleton_iff]
+  exact PartTwo.Sec11.fieldCent_not_isSolvable hL.1 hs
 
 @[expose] def NoCompOf (p : ℕ) (T : Type) [Group T] : Prop :=
   ∀ b : T, b ≠ 1 → b ^ p = 1 → ∀ E : Subgroup T,
@@ -41,7 +37,7 @@ theorem NoCompOf.of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e : T
     (h : NoCompOf p T') : NoCompOf p T := by
   intro b hb1 hbp E hE
   have hE' := isComponentOf_map_mulEquiv e hE
-  rw [map_centralizer_singleton_mulEquiv_good e b] at hE'
+  rw [lmap_centralizer e b] at hE'
   refine h (e b) (fun h1 => hb1 (e.injective (h1.trans (map_one e).symm))) ?_ _ hE'
   rw [← map_pow, hbp, map_one]
 
@@ -57,7 +53,7 @@ theorem innerComp_of_noCompOf {p : ℕ} {T : Type} [Group T] [Finite T] [IsSimpl
   intro hLR b y hb _ _ E hE
   by_cases hb1 : b = 1
   · subst hb1
-    rw [centralizer_one_eq_top] at hE
+    rw [StandardType.ExcNonsplit.centralizer_one_eq_top] at hE
     have hs : IsSimpleGroup ↥(⊤ : Subgroup T) := Subgroup.topEquiv.isSimpleGroup
     have hEtop : E = ⊤ := @eq_of_isComponentOf_simple T _ ⊤ E hs hE
     rw [hEtop]

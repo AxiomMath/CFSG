@@ -1,69 +1,15 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.Q3n.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Q3n
 
 open Subgroup
-
-theorem mem_sup_iff_of_comm' {G : Type} [Group G] {K₁ K₂ : Subgroup G}
-    (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (x : G) :
-    x ∈ K₁ ⊔ K₂ ↔ ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b}
-        one_mem' := ⟨1, K₁.one_mem, 1, K₂.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', K₁.mul_mem ha ha', b * b', K₂.mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by group
-            _ = a * (a' * b) * b' := by rw [← hcomm a' ha' b hb]
-            _ = a * a' * (b * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, K₁.inv_mem ha, b⁻¹, K₂.inv_mem hb, ?_⟩
-          have := hcomm a ha b⁻¹ (K₂.inv_mem hb)
-          calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-            _ = a⁻¹ * b⁻¹ := by
-              have h1 : a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
-              rw [h1, ← hcomm a ha b hb, mul_inv_rev] }
-    have hle : K₁ ⊔ K₂ ≤ S := sup_le (fun a ha => ⟨a, ha, 1, K₂.one_mem, by simp⟩)
-      (fun b hb => ⟨1, K₁.one_mem, b, hb, by simp⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem card_sup_of_comm_inf_bot {G : Type} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hinf : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun p : A × B => (⟨(p.1 : G) * p.2,
-    Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) ⟨?_, ?_⟩)
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-    have h' : a * b = a' * b' := congrArg Subtype.val h
-    have h1 : a'⁻¹ * a ∈ A ⊓ B := by
-      refine ⟨A.mul_mem (A.inv_mem ha') ha, ?_⟩
-      have : a'⁻¹ * a = b' * b⁻¹ := by
-        calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-          _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h']
-          _ = b' * b⁻¹ := by group
-      rw [this]
-      exact B.mul_mem hb' (B.inv_mem hb)
-    rw [hinf, Subgroup.mem_bot] at h1
-    have ha1 : a = a' := by
-      have := congrArg (fun t => a' * t) h1
-      simpa using this
-    subst ha1
-    have hb1 : b = b' := mul_left_cancel h'
-    subst hb1
-    rfl
-  · rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm x).1 hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 
 namespace Q3nSetting
@@ -113,7 +59,7 @@ theorem exists_mul_of_mem_H : ∀ h ∈ S.H, ∃ u ∈ S.U, ∃ q ∈ S.Q, h = u
 theorem card_H : Nat.card S.H = 4 * S.k ^ 2 := by
   have hcomm : ∀ x ∈ S.U, ∀ y ∈ S.Q, x * y = y * x :=
     fun x hx y hy => S.H_comm x (S.U_le_H hx) y (S.Q_le_H hy)
-  have := card_sup_of_comm_inf_bot hcomm S.U_inf_Q
+  have := card_sup_eq_mul hcomm S.U_inf_Q
   rw [← S.H_eq, S.U_card, S.Q_card] at this
   exact this
 

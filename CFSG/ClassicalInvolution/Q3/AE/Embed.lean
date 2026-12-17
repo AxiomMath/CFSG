@@ -184,3 +184,90 @@ theorem comm_of_disjoint {a b : Wr n} {s t : Set (Fin n)} (ha : SupportedOn a s)
       · rw [(hb x hxt).2, (ha x hxs).2]
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+variable {k : ℕ}
+
+public theorem embedPerm_swap (ι : Fin 4 ↪ Fin k) (i j : Fin 4) :
+    embedPerm ι (Equiv.swap i j) = Equiv.swap (ι i) (ι j) := by
+  refine Equiv.ext fun x => ?_
+  by_cases hx : x ∈ Set.range ι
+  · obtain ⟨l, rfl⟩ := hx
+    rw [embedPerm_apply]
+    exact (ι.injective.swap_apply i j l).symm
+  · rw [embedPerm_of_not_mem ι _ hx]
+    symm
+    apply Equiv.swap_apply_of_ne_of_ne
+    · rintro rfl
+      exact hx ⟨i, rfl⟩
+    · rintro rfl
+      exact hx ⟨j, rfl⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.LemL
+
+namespace CFSG.ClassicalInvolution.Sp62Rec.I1
+open Equiv
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+
+public theorem card_Wr_six : Nat.card (Wr 6) = 46080 := by
+  have h1 : Nat.card (Wr 6) = Nat.card ((Fin 6 → ZMod 2) × Perm (Fin 6)) :=
+    Nat.card_congr
+      { toFun := fun a => (a.vec, a.perm)
+        invFun := fun p => ⟨p.1, p.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+  rw [h1, Nat.card_prod, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fun,
+    Fintype.card_perm, ZMod.card, Fintype.card_fin]
+  decide
+
+end CFSG.ClassicalInvolution.Sp62Rec.I1
+
+namespace CFSG.ClassicalInvolution.Q3.AE
+open Wr
+variable {n : ℕ}
+
+public theorem supportedOn_ofPerm {σ : Equiv.Perm (Fin n)} {s : Set (Fin n)} (h : ∀ x ∉ s, σ x = x) :
+    SupportedOn (ofPerm σ) s := fun x hx => ⟨rfl, h x hx⟩
+
+end CFSG.ClassicalInvolution.Q3.AE
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.EndHyp
+
+public theorem e15i_exists_embed {n : ℕ} {ι : Fin 4 ↪ Fin n} {w : AE.Wr n}
+    (hw : AE.SupportedOn w (Set.range ι)) : ∃ w0 : AE.Wr 4, AE.embed ι w0 = w := by
+  classical
+  have hmap : ∀ i : Fin 4, ∃ j : Fin 4, w.perm (ι i) = ι j := by
+    intro i
+    by_cases hi : w.perm (ι i) ∈ Set.range ι
+    · obtain ⟨j, hj⟩ := hi
+      exact ⟨j, hj.symm⟩
+    · exfalso
+      have h1 : w.perm (w.perm (ι i)) = w.perm (ι i) := (hw _ hi).2
+      exact hi ⟨i, (w.perm.injective h1).symm⟩
+  choose p0 hp0 using hmap
+  have hinj : Function.Injective p0 := by
+    intro i i' hii
+    apply ι.injective
+    apply w.perm.injective
+    rw [hp0, hp0, hii]
+  let e0 : Equiv.Perm (Fin 4) := Equiv.ofBijective p0 (Function.Injective.bijective_of_finite hinj)
+  refine ⟨⟨fun k => w.vec (ι k), e0⟩, ?_⟩
+  refine AE.Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
+  · by_cases hx : x ∈ Set.range ι
+    · obtain ⟨k, rfl⟩ := hx
+      rw [AE.embed_vec, AE.embedVec_apply]
+    · rw [AE.embed_vec, AE.embedVec_of_not_mem ι _ hx]
+      exact ((hw x hx).1).symm
+  · by_cases hx : x ∈ Set.range ι
+    · obtain ⟨k, rfl⟩ := hx
+      rw [AE.embed_perm, AE.embedPerm_apply]
+      exact (hp0 k).symm
+    · rw [AE.embed_perm, AE.embedPerm_of_not_mem ι _ hx]
+      exact ((hw x hx).2).symm
+
+end CFSG.ClassicalInvolution.Q3.Sec13.EndHyp

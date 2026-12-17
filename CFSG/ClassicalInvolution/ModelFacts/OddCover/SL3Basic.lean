@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -142,12 +143,6 @@ theorem card_Usl [Finite K] : Nat.card (Usl K) = Nat.card K ^ 3 := by
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, Nat.card_prod]
   ring
 
-theorem card_sl_three [Finite K] :
-    Nat.card (SpecialLinearGroup (Fin 3) K) =
-      Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1) := by
-  rw [Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).toEquiv]
-  exact CFSG.SectionRank.OddCover.card_statedSL_three
-
 theorem isPGroup_Usl [Finite K] {p f : ℕ} [Fact p.Prime] (hK : Nat.card K = p ^ f) :
     IsPGroup p (Usl K) := by
   apply IsPGroup.of_card (n := 3 * f)
@@ -158,7 +153,7 @@ theorem not_dvd_index_Usl [Finite K] {p f : ℕ} [hp : Fact p.Prime] (hK : Nat.c
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   have h1 : (Usl K).index = (Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1) := by
     have h := (Usl K).card_mul_index
-    rw [card_Usl, card_sl_three, mul_assoc] at h
+    rw [card_Usl, card_specialLinear_three, mul_assoc] at h
     exact Nat.eq_of_mul_eq_mul_left (pow_pos (by omega) 3) h
   have hpq : p ∣ Nat.card K := by
     rw [hK]

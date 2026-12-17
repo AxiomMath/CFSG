@@ -35,12 +35,9 @@ variable {T T₁ : Subgroup G}
 theorem Cfg.symm (c : Cfg T T₁) : Cfg T₁ T :=
   ⟨c.wc₁, c.wc, by rw [inf_comm]; exact c.inf, c.ne₁, c.ne⟩
 
-theorem elemAbelian_mul_self {T : Subgroup G} (hT : IsElemAbelian 2 T) {x : G} (hx : x ∈ T) :
-    x * x = 1 := CFSG.Open.IsElemAbelian.mul_self_eq_one hT hx
-
 theorem elemAbelian_inv {T : Subgroup G} (hT : IsElemAbelian 2 T) {x : G} (hx : x ∈ T) :
     x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (elemAbelian_mul_self hT hx)
+  inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hx)
 
 theorem Cfg.comm_L_L₁ (c : Cfg T T₁) {l x : G} (hl : l ∈ normIn T T₁) (hx : x ∈ normIn T₁ T) :
     l * x = x * l := by
@@ -113,8 +110,8 @@ theorem Cfg.isElemAbelian_cfgM (c : Cfg T T₁) : IsElemAbelian 2 (cfgM T T₁) 
       _ = l' * x' * (l * x) := by simp only [mul_assoc]
   · obtain ⟨l, hl, x, hx, rfl⟩ := c.mem_cfgM_iff.1 hm
     have e3 : x * l = l * x := (c.comm_L_L₁ hl hx).symm
-    have hl2 := elemAbelian_mul_self c.wc.1 (hL l hl)
-    have hx2 := elemAbelian_mul_self c.wc₁.1 (hL₁ x hx)
+    have hl2 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 (hL l hl)
+    have hx2 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 (hL₁ x hx)
     calc (l * x) ^ 2 = l * x * (l * x) := pow_two _
       _ = l * (x * l) * x := by simp only [mul_assoc]
       _ = l * (l * x) * x := by rw [e3]
@@ -170,7 +167,7 @@ theorem Cfg.comm_mem_normIn (c : Cfg T T₁) {x y : G} (hx : x ∈ T) (hy : y �
     simp [commutatorElement_def]
   · have hxi := elemAbelian_inv c.wc.1 hx
     have hyi := elemAbelian_inv c.wc₁.1 hyT₁
-    have hd2 : ⁅x, y⁆ * ⁅x, y⁆ = 1 := elemAbelian_mul_self c.wc.1 hmemT
+    have hd2 : ⁅x, y⁆ * ⁅x, y⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 hmemT
     have hdy := (comm_commute_of_sq hxi hyi hd2).1
     exact c.wc₁.centralizer_le_normalizer hyT₁ hy1
       (Subgroup.mem_centralizer_iff.2 fun k hk => by
@@ -281,10 +278,10 @@ theorem Cfg.strongly_closed_star (c : Cfg T T₁) {x t h : G} (hx : x ∈ T)
       rw [Set.mem_singleton_iff] at hk; subst hk; exact hct
     rw [hT', mem_conjSubgroup]
     simpa using normIn_le _ _ hL
-  have hx2 := elemAbelian_mul_self c.wc.1 hx
+  have hx2 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 hx
   have hxi := elemAbelian_inv c.wc.1 hx
   have hyi := elemAbelian_inv hwc'.1 hyT'
-  have hm₀2 : ⁅y, x⁆ * ⁅y, x⁆ = 1 := elemAbelian_mul_self c.isElemAbelian_cfgM hcomm
+  have hm₀2 : ⁅y, x⁆ * ⁅y, x⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.isElemAbelian_cfgM hcomm
   obtain ⟨hxc, hyc⟩ := comm_commute_of_sq hyi hxi hm₀2
   have hm₀L : ⁅y, x⁆ ∈ normIn T T₁ := by
     rw [← c.cfgM_inf_centralizer hx hxM]
@@ -348,3 +345,14 @@ theorem Cfg.strongly_closed_star (c : Cfg T T₁) {x t h : G} (hx : x ∈ T)
 end Basic
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.CGT.T75P
+open CFSG.CGT.Timmesfeld75
+variable {G : Type} [Group G] {T : Subgroup G} {T₁ : Subgroup G}
+
+public theorem _root_.CFSG.CGT.T75I.normIn_le_normalizer' : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) :=
+  fun _ hz => (mem_normIn.1 hz).2
+
+end CFSG.CGT.T75P

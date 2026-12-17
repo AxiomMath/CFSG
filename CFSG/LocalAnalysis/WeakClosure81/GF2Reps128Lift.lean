@@ -45,17 +45,6 @@ theorem autQuot_commute {X X' : Subgroup (MulAut W)} {C : Subgroup W}
   congr 1
   exact Subtype.ext (h _ hg _ hg')
 
-theorem mem_stabSub_of_forall_mem [Finite W] {A : Subgroup W} {g : MulAut W}
-    (hg : ∀ u ∈ A, g u ∈ A) : g ∈ stabSub A := by
-  intro u
-  refine ⟨fun hu => ?_, hg u⟩
-  have hinj : Function.Injective (fun a : ↥A => (⟨g a, hg a a.2⟩ : ↥A)) := fun a b hab =>
-    Subtype.ext (g.injective (congrArg Subtype.val hab))
-  obtain ⟨a, ha⟩ := (Finite.injective_iff_surjective.mp hinj) ⟨g u, hu⟩
-  have h1 : g a = g u := congrArg Subtype.val ha
-  rw [← g.injective h1]
-  exact a.2
-
 theorem forall_zpowers_conj_mem {K : Subgroup (MulAut W)} {t : MulAut W}
     (hKt : K.map (MulAut.conj t).toMonoidHom = K) :
     ∀ b ∈ Subgroup.zpowers t, ∀ k ∈ K, b * k * b⁻¹ ∈ K := by
@@ -160,7 +149,7 @@ theorem not_commute_of_not_commSub_le (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgr
     rw [← hUt]
     exact ⟨a, ha, rfl⟩
   have hstab : Subgroup.zpowers t ≤ stabSub (U ⊔ C) :=
-    Subgroup.zpowers_le.mpr (mem_stabSub_of_forall_mem htUC)
+    Subgroup.zpowers_le.mpr (Quasithin.suz_field_stab htUC)
   have hTle : T ≤ (U ⊔ C) ⊓ trivMod X C := by
     refine le_inf (commSub_le_of_invariant fun s hs u hu => ((hstab hs) u).mpr hu) ?_
     rw [← commSub_le_iff_le_trivMod]
@@ -190,7 +179,7 @@ theorem le_commutator_sup_conj {Y K : Subgroup (MulAut W)} (hK : IsComponentOf K
       (forall_zpowers_conj_mem hKK) hnc
     calc K = ⁅K, Subgroup.zpowers t⁆ := hc.symm
       _ ≤ ⁅K ⊔ K', Subgroup.zpowers t⁆ := Subgroup.commutator_mono le_sup_left le_rfl
-  · have hK'c : IsComponentOf K' Y := isComponentOf_map_conj_of_mem hK ht
+  · have hK'c : IsComponentOf K' Y := HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hK ht
     have hcomm : ∀ k' ∈ K', ∀ k ∈ K, k' * k = k * k' :=
       B69.components_mul_comm_of_ne hK hK'c (Ne.symm hKK)
     set M := K ⊔ K' with hM
@@ -245,7 +234,7 @@ theorem le_commutator_sup_conj {Y K : Subgroup (MulAut W)} (hK : IsComponentOf K
       (Subgroup.mem_normalizer_iff.mp (hMK (hBM hb)) k).mp hk
     have hBnc : ¬ B ≤ Subgroup.centralizer (K : Set (MulAut W)) := by
       intro h
-      apply not_commute_of_isQuasisimple hK.2.2
+      apply ClassicalInvolution.Balance.Bootstrap.not_commutes_self_of_isQuasisimple hK.2.2
       intro a ha b hb
       have hbt : ⁅b, t⁆ ∈ B :=
         Subgroup.commutator_mem_commutator (le_sup_left (α := Subgroup (MulAut W)) hb)

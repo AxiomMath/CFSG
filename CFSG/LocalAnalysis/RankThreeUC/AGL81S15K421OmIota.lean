@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421OmStab
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421OmCount
 public import CFSG.LargeExtraspecial.DWFldOrth
+public import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -31,7 +32,7 @@ theorem rWGL_ne_one (hb : b ≠ 0) : rWGL b ≠ 1 := by
 theorem rWGL_not_mem_omega (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     rWGL b ∉ StatedOmega (StatedQuadMinus 4 F b c) := by
   intro hmem
-  have hb : b ≠ 0 := b_ne_zero hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   have hQ : ⇑(quadMinus 4 F b c) = StatedQuadMinus 4 F b c := coe_quadMinus (n := 4) (K := F) b c
   rw [statedOmega_eq_comap hQ] at hmem
   have ht := Subgroup.mem_comap.1 hmem
@@ -73,8 +74,8 @@ theorem mem_stabOm_iff (A : ↥(OmG F b c)) :
     (fun A => rho_mem_statedSp hb (stabOmToStabW A))
 
 theorem rhoH_injective (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
-    Function.Injective (rhoH (c := c) (b_ne_zero hirr)) := by
-  have hb : b ≠ 0 := b_ne_zero hirr
+    Function.Injective (rhoH (c := c) (ne_zero_of_irr hirr)) := by
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   rw [injective_iff_map_eq_one]
   intro A hA
   have h1 : ((rho hb (stabOmToStabW A) : GL (Fin 3 ⊕ Fin 3) F) : Matrix (Fin 3 ⊕ Fin 3)
@@ -128,7 +129,7 @@ theorem card_stabOm_ge (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {f : ℕ} (hf
     (hf : 1 ≤ f) (hF : Nat.card F = 2 ^ f)
     (hΩ : Nat.card ↥(OmG F b c) = ordTwistedD 4 (Nat.card F)) :
     ↥(stabOm F b c) ≃* ↥(StatedSp 3 F) :=
-  MulEquiv.ofBijective (rhoH (b_ne_zero hirr))
+  MulEquiv.ofBijective (rhoH (ne_zero_of_irr hirr))
     ((rhoH_injective hirr).bijective_of_nat_card_le (card_stabOm_ge hirr hf hF hΩ))
 
 @[expose] noncomputable def iotaOm (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {f : ℕ} (hf : 1 ≤ f)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusTenBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,7 +109,7 @@ theorem exists_conj_eq_mul_longRoot_twoSided_minus_of_five_le (hset : SeitzSetti
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
   have hLt : L ≤ centralizer ({t} : Set G) :=
-    SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC
+    le_centralizer_of_mem_centralizer htC
   obtain ⟨x, z, hz, hxz, hz1, ⟨U, hU⟩, ⟨U', hU'⟩, hact⟩ :=
     exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2
       (SeitzQ2.commutator_eq_top_of_standardSetting hset.standardSetting) ht hLt hCN hKt

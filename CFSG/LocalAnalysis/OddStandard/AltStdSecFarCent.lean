@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecWreath
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
 public import CFSG.LocalAnalysis.Asc75.Helpers
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -99,7 +105,7 @@ theorem normal_L0bar (hR2 : RankTwoAlternatingStandard) (hNE : L0Normal O (klein
       (ebar_ne_fbar O h4) (kbar_le_centralizer O h4 heK) (kbar_le_centralizer O h4 hfK)
   have hyp : RankTwoHyp (Cbar O h4) (L0bar O h4) :=
     ⟨fun K L _ _ _ hs _ => hKC K _ hs, isStandard_L0bar O h4 hNE hNy (by omega), hnn, hrank⟩
-  have hc : center ↥(L0bar O h4) = ⊥ := center_eq_bot_of_alt (by omega) (L0barEquiv O h4 (by omega))
+  have hc : center ↥(L0bar O h4) = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) (L0barEquiv O h4 (by omega))
   have eq : rankTwoQuot (L0bar O h4) ≃* alternatingGroup (Fin (m - 1)) :=
     ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).trans
       (L0barEquiv O h4 (by omega))
@@ -159,7 +165,7 @@ theorem card_Jbar_le (hm : 10 ≤ m) (hN : (L0bar O h4).Normal) (hO : CFSG.oddCo
     intro g x hx
     have hg : g ∈ normalizer (L0bar O h4 : Set (Cbar O h4)) := by
       rw [normalizer_eq_top_iff.2 hN]; exact mem_top g
-    exact (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer' _ hg) x).1 hx
+    exact (mem_normalizer_iff.1 (normalizer_le_centralizer_normalizer _ hg) x).1 hx
   have hK'n : K'.Normal := by
     constructor
     rintro _ ⟨k, hk, rfl⟩ g
@@ -167,7 +173,7 @@ theorem card_Jbar_le (hm : 10 ≤ m) (hN : (L0bar O h4).Normal) (hO : CFSG.oddCo
     apply hodd_ker
     have h1 : orderOf (⟨g * k * g⁻¹, hJN g k k.2⟩ : Jbar O h4) = orderOf k := by
       rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe k]
-      exact orderOf_conj' g (k : Cbar O h4)
+      exact Monster.GMS.orderOf_conj_aux g (k : Cbar O h4)
     rw [h1]
     exact (hkodd).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hk)
   have hK'odd : Odd (Nat.card K') := by
@@ -256,10 +262,10 @@ theorem centDoubleAt_of_l0 (hR2 : RankTwoAlternatingStandard) {m : ℕ} (hm : 10
   have hw0 : w = O.φ γ * wA O h4 * (O.φ γ)⁻¹ := by
     rw [← hwφ, ← hγ, map_mul, map_mul, map_inv]
     rfl
-  rw [hw0, nat_card_centralizer_conj]
+  rw [hw0, natCard_centralizer_conj]
   have hw1 : wA O h4 ≠ 1 := wA_ne_one O h4
   have hw2 : orderOf (wA O h4) = 2 := orderOf_eq_prime (by rw [pow_two]; exact wA_mul_self O h4) hw1
-  obtain ⟨hNE, hNy⟩ := hL0 G z O h4 (isKGroupCat_of_kProper h.std.kProper)
+  obtain ⟨hNE, hNy⟩ := hL0 G z O h4 (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper)
     (fun x hx => centralizer_singleton_ne_top h hx)
   have := card_centralizer_wA_le O h4 hR2 hNE hNy (isKGroupCat_twoSec h hw1)
     (oddCore_twoSec_eq_bot h hw2) hm

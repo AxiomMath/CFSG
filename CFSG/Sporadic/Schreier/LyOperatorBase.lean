@@ -2,9 +2,11 @@
 module
 
 public import CFSG.Sporadic.Schreier.LyData
-public import CFSG.Sporadic.Schreier.LyOrbitCertificate
 public import CFSG.Sporadic.Schreier.LyCheckRelabel
 public import CFSG.Sporadic.Ly.OrbitSpec
+import CFSG.Init.Data.ByteArray.Basic
+import Certificates.Kernel.Ly3085.RootKey
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star
 
 @[expose] public noncomputable section
 
@@ -13,7 +15,6 @@ namespace CFSG.Sporadic.LySchreier
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
 open CFSG.Sporadic.Th.Native (ap invT invOK allIn)
-open CFSG.Sporadic.Th (allIn_eq_true)
 
 theorem conj_tensor (hLySeed : LySeed) (g : J hLySeed)
     (T : Matrix (Fin 111) (Fin 111) (ZMod 5)) :
@@ -33,24 +34,6 @@ theorem conj_tensor (hLySeed : LySeed) (g : J hLySeed)
     _ = (mat hLySeed g * T * (mat hLySeed g)ᵀ) * lyF := by
         rw [h]; simp only [Matrix.mul_assoc]
 
-theorem a_inv (hLySeed : LySeed) : (a hLySeed)⁻¹ = a hLySeed := by
-  rw [inv_eq_iff_mul_eq_one]
-  apply mat_injective hLySeed
-  rw [mat_mul hLySeed, mat_one hLySeed, mat_a hLySeed, mA_sq hLySeed]
-
-theorem b_inv (hLySeed : LySeed) : (b hLySeed)⁻¹ = (b hLySeed) ^ 4 := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_succ']
-  apply mat_injective hLySeed
-  rw [mat_one hLySeed]
-  change (mat hLySeed (b hLySeed)) ^ 5 = 1
-  rw [mat_b hLySeed, mB_pow hLySeed]
-
-theorem mat_pow (hLySeed : LySeed) (g : J hLySeed) (n : ℕ) :
-    mat hLySeed (g ^ n) = (mat hLySeed g) ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, mat_one hLySeed]
-  | succ n ih => rw [pow_succ, pow_succ, mat_mul hLySeed, ih]
-
 def lyOrb : KOrbit := orbitData ()
 
 @[irreducible] def bpIdx : ℕ := bpStart lyOrb
@@ -69,20 +52,20 @@ theorem keyT_of_scaledOK {K K' : ByteArray} (h : scaledOK K K' = true) :
   have hU : keyU K' = keyU K := by
     ext j m
     simp only [keyU, of_apply]
-    have := (allIn_eq_true.1 h1) (111 * m.val + j.val) (Nat.zero_le _) (by omega)
+    have := (KS.PK.mth_allIn_iff.1 h1) (111 * m.val + j.val) (Nat.zero_le _) (by omega)
     rw [beq_iff_eq] at this
     rw [this]
   have hC : keyC K' = (4 : ZMod 5) • keyC K := by
     ext i j
     simp only [keyC, of_apply, Matrix.smul_apply, smul_eq_mul]
-    have := (allIn_eq_true.1 h2) (777 + 7 * i.val + j.val) (by omega) (by omega)
+    have := (KS.PK.mth_allIn_iff.1 h2) (777 + 7 * i.val + j.val) (by omega) (by omega)
     rw [beq_iff_eq] at this
     rw [this, ZMod.natCast_mod, Nat.cast_mul, Nat.cast_ofNat]
   rw [keyT, keyT, hU, hC, Matrix.mul_smul, Matrix.smul_mul]
 
 theorem bpRoot_isRREF :
     IsRREF (keyU bpRootKey) (fun m => ⟨m.val, by omega⟩) := by
-  have h := ly_form_certificate
+  have h := CertificateChecks.KernelLy.rootChecks
   unfold bpRootChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hs, hb⟩, hr⟩, hi⟩ := h
@@ -91,10 +74,10 @@ theorem bpRoot_isRREF :
       ((keyRows bpRootKey)[m]!.get! j).toNat = keyDigit bpRootKey (111 * m + j) := by
     intro m hm j hj
     unfold keyRows
-    rw [getElem!_pos _ m (by simpa using hm), Array.getElem_ofFn, byteArray_get!_eq]
+    rw [getElem!_pos _ m (by simpa using hm), Array.getElem_ofFn, get!_data]
     simp only
     rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn,
-      UInt8.toNat_ofNat_of_lt' (lt_of_lt_of_le (keyDigit_lt _ _) (by decide))]
+      UInt8.toNat_ofNat_of_lt' (lt_of_lt_of_le (KS.SporSch.LySvM.keyDigit_lt _ _) (by decide))]
   have hp : ∀ m : Fin 7, (#[0, 1, 2, 3, 4, 5, 6] : Array ℕ)[m.val]! = m.val := by decide
   refine ⟨?_, fun l m => ?_, fun m j hj => ?_⟩
   · intro x y hxy; exact Fin.mk_lt_mk.2 hxy
@@ -115,12 +98,12 @@ theorem bpRoot_isRREF :
     rw [this]; simp
 
 theorem bpRoot_canon : Canon bpRootKey := by
-  have h := ly_form_certificate
+  have h := CertificateChecks.KernelLy.rootChecks
   unfold bpRootChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨hs, hb⟩, hr⟩, hi⟩ := h
   have hv : ValidKey bpRootKey := ⟨hs, fun q hq => by
-    have := (allIn_eq_true.1 hb) q (Nat.zero_le _) hq
+    have := (KS.PK.mth_allIn_iff.1 hb) q (Nat.zero_le _) hq
     simpa using this⟩
   have hpad : ∀ p, 826 ≤ p → p < 828 → keyDigit bpRootKey p = 0 := by
     intro p h1 h2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.LGroupA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -93,9 +94,9 @@ theorem fact19_of_witness {L S E F Y₁ Y₂ Y₃ : Subgroup Γ} (hS : IsSylowIn
   obtain ⟨g, hgL, hgS⟩ := exists_conj_mem_maxElemAbelian_of_sylow hS hY
   obtain ⟨s, hsS, Y₀, hY₀, hEq⟩ := h6 (conjSub g Y) hgS
   have hYL : Y = conjSub (g⁻¹ * s) Y₀ := by
-    calc Y = conjSub g⁻¹ (conjSub g Y) := (conjSub_inv_conjSub g Y).symm
+    calc Y = conjSub g⁻¹ (conjSub g Y) := (YamadaG23.conjSub_inv_conjSub g Y).symm
       _ = conjSub g⁻¹ (conjSub s Y₀) := by rw [hEq]
-      _ = conjSub (g⁻¹ * s) Y₀ := by rw [conjSub_mul]
+      _ = conjSub (g⁻¹ * s) Y₀ := by rw [YamadaG23.conjSub_conjSub]
   have hgsL : g⁻¹ * s ∈ L := L.mul_mem (L.inv_mem hgL) (hS.1 hsS)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hY₀
   rcases hY₀ with rfl | rfl | rfl | rfl | rfl
@@ -103,24 +104,24 @@ theorem fact19_of_witness {L S E F Y₁ Y₂ Y₃ : Subgroup Γ} (hS : IsSylowIn
   · exact ⟨g⁻¹ * s, hgsL, Or.inr hYL⟩
   · obtain ⟨l, hlL, hl | hl⟩ := h1
     · refine ⟨(g⁻¹ * s) * l, L.mul_mem hgsL hlL, ?_⟩
-      rw [hYL, hl, conjSub_mul]
+      rw [hYL, hl, YamadaG23.conjSub_conjSub]
       exact Or.inl rfl
     · refine ⟨(g⁻¹ * s) * l, L.mul_mem hgsL hlL, ?_⟩
-      rw [hYL, hl, conjSub_mul]
+      rw [hYL, hl, YamadaG23.conjSub_conjSub]
       exact Or.inr rfl
   · obtain ⟨l, hlL, hl | hl⟩ := h2
     · refine ⟨(g⁻¹ * s) * l, L.mul_mem hgsL hlL, ?_⟩
-      rw [hYL, hl, conjSub_mul]
+      rw [hYL, hl, YamadaG23.conjSub_conjSub]
       exact Or.inl rfl
     · refine ⟨(g⁻¹ * s) * l, L.mul_mem hgsL hlL, ?_⟩
-      rw [hYL, hl, conjSub_mul]
+      rw [hYL, hl, YamadaG23.conjSub_conjSub]
       exact Or.inr rfl
   · obtain ⟨l, hlL, hl | hl⟩ := h3
     · refine ⟨(g⁻¹ * s) * l, L.mul_mem hgsL hlL, ?_⟩
-      rw [hYL, hl, conjSub_mul]
+      rw [hYL, hl, YamadaG23.conjSub_conjSub]
       exact Or.inl rfl
     · refine ⟨(g⁻¹ * s) * l, L.mul_mem hgsL hlL, ?_⟩
-      rw [hYL, hl, conjSub_mul]
+      rw [hYL, hl, YamadaG23.conjSub_conjSub]
       exact Or.inr rfl
 
 omit [Finite Γ] in

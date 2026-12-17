@@ -2,7 +2,6 @@ module
 
 public import CFSG.Sporadic.Schreier.J4SNoCompCoverBase
 
-public import CFSG.Sporadic.Schreier.J4SNoCompCheckBase
 public import CFSG.Sporadic.Schreier.J4SKernelBase1
 public import CFSG.Sporadic.Schreier.J4SOddLocalBase1
 public import CFSG.Sporadic.Schreier.J4SForm
@@ -15,6 +14,7 @@ public meta import CFSG.Sporadic.Schreier.J4SNoCompData
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public meta import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.J4.Local
+import Certificates.Kernel.J4Q.Mat
 
 @[expose] public noncomputable section
 
@@ -35,8 +35,8 @@ theorem etaV_foldl (s a : ℕ) (L : List (Fin 11)) :
     have e : toVecD 112 (if a.testBit j.val then O.vmul s unMats[j.val]! else s) =
         toVecD 112 s ᵥ* φ (if a.testBit j.val then u j else 1) := by
       split_ifs
-      · rw [unMats_get, ← (rep_u matFacts j).2.2.1]
-        exact Sp.toVec_vmul trivial (rep_u matFacts j).1
+      · rw [unMats_get, ← (rep_u CertificateChecks.KernelJ4Q.matFacts j).2.2.1]
+        exact Sp.toVec_vmul trivial (rep_u CertificateChecks.KernelJ4Q.matFacts j).1
       · rw [map_one, Matrix.vecMul_one]
     rw [List.foldl_cons, ih, List.map_cons, List.prod_cons, map_mul, ← Matrix.vecMul_vecMul, e]
 
@@ -44,16 +44,13 @@ theorem etaV_spec
     (s a : ℕ) : toVecD 112 (etaV unMats s a) = toVecD 112 s ᵥ* φ (η a) := by
   rw [etaV, etaV_foldl, η, List.ofFn_eq_map]
 
-theorem η_inv
-    (a : ℕ) : (η a)⁻¹ = η a := inv_eq_of_mul_eq_one_right (η_mul_self a)
-
 theorem η_smul_toRow (s a : ℕ) :
     η a • toRow (toVecD 112 s) = toRow (toVecD 112 (etaV unMats s a)) := by
-  rw [← ofRow_inj, smul_row, η_inv, ← φ_apply, etaV_spec]
+  rw [← ofRow_inj, smul_row, KC.J4FixC.η_inv_self, ← φ_apply, etaV_spec]
   rfl
 
 theorem rep_mRep (l : ℕ) : Rep Sp φ (mRep l) (repPair l) :=
-  rep_wordP (rep_a matFacts) (rep_b matFacts) _
+  rep_wordP (rep_a CertificateChecks.KernelJ4Q.matFacts) (rep_b CertificateChecks.KernelJ4Q.matFacts) _
 
 theorem mRep_inv_smul_v {l : ℕ} (hl : l < 7) :
     (mRep l)⁻¹ • v = toRow (toVecD 112 repVecs[l]!) := by
@@ -118,7 +115,7 @@ theorem bilV_smul
 
 theorem rep_conjPair (l : ℕ) (j : Fin 11) :
     Rep Sp φ ((mRep l)⁻¹ * u j * mRep l) (conjPair l j) :=
-  rep_mulP (rep_mulP (rep_invP (rep_mRep l)) (rep_u matFacts j)) (rep_mRep l)
+  rep_mulP (rep_mulP (rep_invP (rep_mRep l)) (rep_u CertificateChecks.KernelJ4Q.matFacts j)) (rep_mRep l)
 
 theorem ncommE_sound
     {a : ℕ} {g : J} {Y : Array ℕ} (hY : Sp.WF Y) (hg : Sp.toMat Y = φ g)

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.Misc.YamakiLbarSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -47,7 +52,7 @@ omit hA in
 theorem phiA_inj {N N' : ℕ} (hN : N < 2 ^ 36) (hN' : N' < 2 ^ 36) (h : phiA Q N = phiA Q N') :
     N = N' := by
   refine rows_ext hN hN' fun j hj => ?_
-  have hp := pow_lt64 hj
+  have hp := Misc.Oq.two_pow_lt hj
   have hk := psc_lt hc hp
   have e : (phiA Q N)[psc Q (2 ^ j)]! = (phiA Q N')[psc Q (2 ^ j)]! := by rw [h]
   rw [phiA_get _ hk, phiA_get _ hk, crd_psc hc hp] at e
@@ -110,7 +115,7 @@ include hG hA hc in
 theorem z6MulTab_get {i j : ℕ} (hi : i < 64) (hj : j < 64) :
     ((z6MulTab ())[i]!)[j]! = psc Q (crd Q i ^^^ crd Q j) := by
   have hlt := (enumA0_inv hG hA).2.2.2.2
-  have hx := xor_lt64 (crd_lt hc hi) (crd_lt hc hj)
+  have hx := Certificates.Kernel.RouteCK.xor_lt64 (crd_lt hc hi) (crd_lt hc hj)
   have hp := psc_lt hc hx
   have e : MULF (recX R 12 i) (recX R 12 j) = recX R 12 (psc Q (crd Q i ^^^ crd Q j)) :=
     pkMat_inj (MULF_lt _ _) (hlt _ hp) (by rw [pkMat_MULF]; exact mulX hA hc j hj i hi)
@@ -304,7 +309,7 @@ theorem img_fold {v : ℕ} (hv : v < 64) :
       intro J
       induction J with
       | nil => norm_num
-      | cons x J ihJ => exact xor_lt64 (vec_lt (crd_lt hc hv) _) ihJ
+      | cons x J ihJ => exact Certificates.Kernel.RouteCK.xor_lt64 (vec_lt (crd_lt hc hv) _) ihJ
     rw [List.foldr_cons, List.foldr_cons, ih, enumL_get hG hA hc hg hl hm, phiA_get _ hv,
       z6MulTab_psc hG hA hc (vec_lt (crd_lt hc hv) _) (hlt J)]
     rfl
@@ -317,7 +322,7 @@ theorem z6OrbCheck_of (ho : orbK Q = true) : z6OrbCheck () = true := by
   have hbp : z6BPos () = #[psc Q 1, psc Q 2, psc Q 4, psc Q 8, psc Q 16, psc Q 32] := by
     have e : ∀ j < 6, z6Pos (enumA0 ()) ((gA0 ())[j]!) = psc Q (2 ^ j) := by
       intro j hj
-      have hp := psc_lt hc (pow_lt64 hj)
+      have hp := psc_lt hc (Misc.Oq.two_pow_lt hj)
       rw [gA0_eq hG hj]
       have : arrN (R (j + 3)) = arrN (recX R 12 (psc Q (2 ^ j))) := by
         unfold arrN matN

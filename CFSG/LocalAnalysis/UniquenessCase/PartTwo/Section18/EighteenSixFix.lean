@@ -32,12 +32,12 @@ theorem isTwoReducedIn_of_hyp125_bot {D : Data G} {V : Subgroup G} (h : Hyp125 D
     exact Subgroup.centralizer_le_normalizer (V : Set G)
   have hCD : C ≤ Subgroup.normalizer (Dsub : Set G) := hCM.trans hMD
   have hDsubC : Dsub ≤ Subgroup.normalizer (C : Set G) :=
-    hDM.trans (A1a.le_normalizer_centralizer hpf.le_normalizer)
+    hDM.trans (le_normalizer_centralizer_of hpf.le_normalizer)
   have hCK : K ≤ Subgroup.normalizer (C : Set G) :=
     sup_le hDsubC Subgroup.le_normalizer
   have hKM : K ≤ D.M := sup_le hDM hCM
   have hNK : D.M ≤ Subgroup.normalizer (K : Set G) :=
-    A1a.le_normalizer_sup hMD (A1a.le_normalizer_centralizer hpf.le_normalizer)
+    A1a.le_normalizer_sup hMD (le_normalizer_centralizer_of hpf.le_normalizer)
   have hCKnormal : (C.subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).2 hCK
   have hidx : ∃ n : ℕ, (C.subgroupOf K).index = 2 ^ n := by
@@ -112,7 +112,7 @@ theorem barSub_conjClosure_sup_pCoreOf {D : Data G} {V₀ V : Subgroup G}
           ((L ⊔ pCoreOf 2 D.M).map (MulAut.conj g).toMonoidHom) ⟨g, hg, rfl⟩
           (Subgroup.map_mono le_sup_left)
       · exact le_sup_right.trans
-          (TwelveTwentyThree.le_conjClosure D.M (L ⊔ pCoreOf 2 D.M))
+          (InS3.Campbell340.le_conjClosure_self D.M (L ⊔ pCoreOf 2 D.M))
   rw [hEq, barSub_sup_pCoreOf_eq_of_hyp125 h (TwelveTwentyThree.conjClosure_le hLM)]
 
 theorem commPset_eq_of_isComponentOf {W : Type} [CommGroup W] [Finite W]

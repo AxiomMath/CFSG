@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
 public import CFSG.Quasithin.AppendixH.H9.GLBasics
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ private theorem exists_one_of_ne_zero {n : ℕ} {b : Fin n → ZMod 2} (hb : b �
     ∃ i, b i = 1 := by
   by_contra h
   refine hb (funext fun i => ?_)
-  rcases zmod_two_cases (b i) with h0 | h1
+  rcases zmod2_cases (b i) with h0 | h1
   · exact h0
   · exact (h ⟨i, h1⟩).elim
 
@@ -136,11 +137,11 @@ private theorem eq_pairQn_of_invariant {n : ℕ} (hn : 2 ≤ n) {q' : PairN n �
     · subst hb
       rw [hV1 _ (pairVec_mem_V1n a), dotProduct_zero, mul_zero]
     rw [dotProduct_comm a b]
-    rcases zmod_two_cases (b ⬝ᵥ a) with h | h
+    rcases zmod2_cases (b ⬝ᵥ a) with h | h
     · rw [hG2 a b ha hb h, h, mul_zero]
     · rw [hG3 a b ha hb h, h, mul_one]
   have hc : q' (pairVec u u) = 1 := by
-    rcases zmod_two_cases (q' (pairVec u u)) with h | h
+    rcases zmod2_cases (q' (pairVec u u)) with h | h
     · exfalso
       have hzero : ∀ x : PairN n, q' x = 0 := by
         intro x

@@ -1,7 +1,6 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4Syl3C
-public import CFSG.RankThree.PartTwo.Sec21.FF81F4CenCard
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4L3
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsEndNode
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoInputsSylow
@@ -11,6 +10,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerActionOuter
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapF4
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_cen_rAE :
   have hK : Nat.card (ZMod 2) = 2 := by simp
   have hX := centralizer_nonsplit (K := ZMod 2) zpowers_nodeElt_le
     (Subgroup.isCyclic_zpowers _) (card_zpowers_nodeElt hK)
-  have h1 := card_sup_eq_mul_of_le_centralizer (Subgroup.le_centralizer_iff.1 hX.2.2)
+  have h1 := card_sup_of_commute (Subgroup.le_centralizer_iff.1 hX.2.2)
     (disjoint_iff.1 hX.2.1)
   have h2 : Nat.card ↥(Subgroup.centralizer
       ({nodeElt (ZMod 2)} : Set (adjointGroup .F4 (ZMod 2)))) =
@@ -44,8 +46,8 @@ theorem card_cen_rAE :
 theorem card_cen_rBE :
     Nat.card ↥(Subgroup.centralizer ({rBE} : Set F42C)) = 2 ^ 9 * 3 ^ 5 * 5 * 7 := by
   have : CharP (ZMod 2) ReeTag.F4.prime := inferInstanceAs (CharP (ZMod 2) 2)
-  have h1 := card_cen_isConj phi_link_C
-  have h2 := card_cen_aut (ReeTag.F4.finiteExceptionalAut (ZMod 2)) rAE
+  have h1 := natCard_centralizer_eq_of_isConj CFSG.KC.F4Syl3.phi_link_F42
+  have h2 := card_centralizer_mulAut (ReeTag.F4.finiteExceptionalAut (ZMod 2)) rAE
   exact (h1.symm.trans h2).trans card_cen_rAE
 
 theorem three_pow_dvd_cen_zE :
@@ -61,13 +63,13 @@ theorem L2_star {x : F42C} (hx : orderOf x = 3) :
       Nat.card ↥(Subgroup.centralizer ({x} : Set F42C)) = 2 ^ 9 * 3 ^ 5 * 5 * 7 := by
   rcases order_three_cases hx with ⟨c, hcx⟩ | ⟨c, hcx⟩ | ⟨c, hcx⟩
   · right
-    rw [card_cen_isConj (isConj_iff.2 ⟨c, hcx⟩)]
+    rw [natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, hcx⟩)]
     exact card_cen_rAE
   · right
-    rw [card_cen_isConj (isConj_iff.2 ⟨c, hcx⟩)]
+    rw [natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, hcx⟩)]
     exact card_cen_rBE
   · left
-    rw [card_cen_isConj (isConj_iff.2 ⟨c, hcx⟩)]
+    rw [natCard_centralizer_eq_of_isConj (isConj_iff.2 ⟨c, hcx⟩)]
     exact three_pow_dvd_cen_zE
 
 end Cen3

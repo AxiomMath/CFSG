@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BenderGroupFactsLinear
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Comparator.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,15 +28,6 @@ structure LinearSylowData {X : Type*} [Group X] (J R D : Subgroup X) (q : ℕ) :
 section Transport
 
 variable {X : Type*} [Group X] [Finite X] {J : Subgroup X} {n : ℕ}
-
-omit [Finite X] in
-theorem mem_map_subtype_iff_exists_mem {T : Subgroup J} {x : X} :
-    x ∈ T.map J.subtype ↔ ∃ h : x ∈ J, (⟨x, h⟩ : J) ∈ T := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨h, hx⟩
-    exact ⟨⟨x, h⟩, hx, rfl⟩
 
 theorem linearSylowData_of_mulEquiv (hn : 2 ≤ n) (e : J ≃* CFSG.Theory.Comparator.PSL2Model n)
     (T : Sylow 2 J) :

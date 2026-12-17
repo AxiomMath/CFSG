@@ -43,11 +43,11 @@ theorem eq_one_of_commutes_blocks {θ : SL(3, F) →* X}
   have a02 := congrFun (congrFun hz 0) 2
   have a12 := congrFun (congrFun hz 1) 2
   simp [Matrix.mul_apply, Fin.sum_univ_three, coe_blockSL_three_zero, coe_blockSL_three_one,
-    coe_sl2Upper] at a22 a02 a12
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at a22 a02 a12
   have b22 := congrFun (congrFun hz' 2) 2
   have b20 := congrFun (congrFun hz' 2) 0
   simp [Matrix.mul_apply, Fin.sum_univ_three, coe_blockSL_three_zero, coe_blockSL_three_one,
-    coe_sl2Lower] at b22 b20
+    CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] at b22 b20
   have hz1 : z = 1 := a22.symm
   have hM11 : (M : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by rw [a12, hz1]
   have hz1' : z' = 1 := b22.symm

@@ -26,12 +26,6 @@ open scoped LinearAlgebra.Projectivization
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mul_comm_of_isElementaryAbelian {U : Subgroup G} (hU : IsElementaryAbelian 2 U)
-    {x y : G} (hx : x ∈ U) (hy : y ∈ U) : x * y = y * x := by
-  have := hU.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val this
-
 theorem unitary_pair_torus_in_wz
     {H : Subgroup G} {z : G}
     (h : MinimalInvolutionPointLocalFailure H z) {beta : rightCosetSpace H}
@@ -57,7 +51,7 @@ theorem unitary_pair_torus_in_wz
         (W₀.subgroupOf (localInvolutionPointHull z (w * z))).map θ.symm.toMonoidHom =
           torusL J (scalarCenter J) hJ := by
   classical
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have htclass : t ∈ involutionPointClass z := ht.1
   have hflip : pointRightCosetMul H (rightCosetMk H 1) t = beta := by
@@ -106,7 +100,7 @@ theorem unitary_pair_torus_in_wz
       ∀ y ∈ ({1} ∪ distinguishedRoots H z w : Set G), x * y = y * x := by
     intro x hx y hy
     rw [← hUset] at hx hy
-    exact mul_comm_of_isElementaryAbelian helem hx hy
+    exact LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm helem hx hy
   have hzU : z ∈ ({1} ∪ distinguishedRoots H z w : Set G) :=
     Or.inr ⟨⟨distinguished_mem_pointClass z, hzH⟩,
       Subgroup.mem_centralizer_singleton_iff.mpr hwz.symm.eq⟩
@@ -217,7 +211,7 @@ theorem unitary_pair_torus_in_wz
         have hyUv : y ∈ Uv := by
           rw [← SetLike.mem_coe, hUv]
           exact Or.inr ⟨⟨hyD, hyH⟩, hyv⟩
-        have hyz : y * z = z * y := mul_comm_of_isElementaryAbelian helemv hyUv hzUv
+        have hyz : y * z = z * y := LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm helemv hyUv hzUv
         have hcv : Commute y (w * z) := Subgroup.mem_centralizer_singleton_iff.mp hyv
         have hcw : Commute y (w * z * z⁻¹) := hcv.mul_right (Commute.inv_right hyz)
         rw [mul_inv_cancel_right] at hcw

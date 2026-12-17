@@ -41,7 +41,7 @@ theorem catSLmOddLieAt_of_inputs (hGLS : GLS3OddLieAutComponentsInput) {m : ℕ}
     (hX : SLmNotOddLieInputAt m) : CatSLmOddLieAt m := by
   intro S _ _ _ _ hodd σ hσ f D hD hDm
   have hf : 1 ≤ f :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hDm).1.2.1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hDm).1.2.1
   obtain ⟨t, n, p, e, hp, hp2, hadm, hmS⟩ := hodd
   rcases hGLS S t n p e hp hp2 hadm hmS σ hσ D hD with ⟨τ', n', f', hadm', hm'⟩ | ⟨-, -, -, hL⟩
   · by_contra hne

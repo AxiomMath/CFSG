@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434General
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -58,13 +59,6 @@ theorem fixSubgroup_congr {T : Type} [Group T] (φ : K ≃* T) (β : MulAut K) :
   show φ (β (φ.symm y)) = y ↔ β (φ.symm y) = φ.symm y
   exact φ.eq_symm_apply.symm
 
-omit [Finite K] in
-theorem congr_conj_eq {T : Type} [Group T] (φ : K ≃* T) (x : K) :
-    MulAut.congr φ (MulAut.conj x) = MulAut.conj (φ x) := by
-  ext y
-  obtain ⟨z, rfl⟩ := φ.surjective y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem isComponentOf_map_of_five {T : Type} [Group T] (φ : K ≃* T) {x : K}
     (hlayer : PerfectInLayer (MulAut.congr φ (MulAut.conj x))) {J : Subgroup K}
     (hJ : GLAPComponent 5 (Subgroup.centralizer ({x} : Set K)) J) :
@@ -81,13 +75,6 @@ theorem isComponentOf_map_of_five {T : Type} [Group T] (φ : K ≃* T) {x : K}
   refine ⟨?_, hc.2.2⟩
   rw [fixSubgroup_congr]
   exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map φ hc
-
-omit [Finite K] in
-theorem card_quotient_center_map {T : Type} [Group T] (φ : K ≃* T) (J : Subgroup K) :
-    Nat.card (↥(J.map (φ : K →* T)) ⧸ Subgroup.center ↥(J.map (φ : K →* T))) =
-      Nat.card (↥J ⧸ Subgroup.center ↥J) := by
-  let e : ↥J ≃* ↥(J.map (φ : K →* T)) := J.equivMapOfInjective (φ : K →* T) φ.injective
-  exact (Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv).symm
 
 theorem five_component_data {T : Type} [Group T] (φ : K ≃* T) {x : K}
     (hlayer : PerfectInLayer (MulAut.congr φ (MulAut.conj x))) {J : Subgroup K}

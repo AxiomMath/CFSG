@@ -10,7 +10,7 @@ open CFSG Subgroup Equiv
 
 theorem card_support_eq_four_of_mem_alternatingGroup_seven {φ : Perm (Fin 7)}
     (hφA : φ ∈ alternatingGroup (Fin 7)) (hφ2 : φ * φ = 1) (hφ1 : φ ≠ 1) :
-    φ.support.card = 4 := by
+    φ.supportFinset.card = 4 := by
   classical
   have hcyc : ∀ k ∈ φ.cycleType, k = 2 := by
     intro k hk
@@ -21,14 +21,14 @@ theorem card_support_eq_four_of_mem_alternatingGroup_seven {φ : Perm (Fin 7)}
     omega
   have hrep : φ.cycleType = Multiset.replicate (Multiset.card φ.cycleType) 2 :=
     Multiset.eq_replicate_card.mpr hcyc
-  have hsum : φ.support.card = 2 * Multiset.card φ.cycleType := by
+  have hsum : φ.supportFinset.card = 2 * Multiset.card φ.cycleType := by
     rw [← Perm.sum_cycleType]
     conv_lhs => rw [hrep]
     rw [Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hsign := Perm.sign_of_cycleType φ
   rw [Perm.mem_alternatingGroup.mp hφA, Perm.sum_cycleType, hsum] at hsign
-  have hle : φ.support.card ≤ 7 := by simpa using φ.support.card_le_univ
-  have h4 := four_le_card_support_of_mem_alternatingGroup hφA hφ2 hφ1
+  have hle : φ.supportFinset.card ≤ 7 := by simpa using φ.supportFinset.card_le_univ
+  have h4 : 4 ≤ φ.supportFinset.card := four_le_card_support_of_mem_alternatingGroup hφA hφ2 hφ1
   set c := Multiset.card φ.cycleType with hc
   have hc3 : c = 2 ∨ c = 3 := by omega
   rcases hc3 with h | h
@@ -39,31 +39,31 @@ theorem card_support_eq_four_of_mem_alternatingGroup_seven {φ : Perm (Fin 7)}
     norm_num at h9
 
 theorem exists_sqrt_of_card_support_four {α : Type*} [Fintype α] [DecidableEq α]
-    {φ : Perm α} (hφ2 : φ * φ = 1) (h4 : φ.support.card = 4) :
+    {φ : Perm α} (hφ2 : φ * φ = 1) (h4 : φ.supportFinset.card = 4) :
     ∃ σ : Perm α, σ * σ = φ ∧ Perm.sign σ = -1 ∧ ∀ x, σ x ≠ x → φ x ≠ x := by
   classical
   have hφφ : ∀ x, φ (φ x) = x := fun x => by rw [← Perm.mul_apply, hφ2, Perm.one_apply]
-  obtain ⟨p, hp⟩ : φ.support.Nonempty := by rw [← Finset.card_pos, h4]; norm_num
-  have hpp : φ p ≠ p := Perm.mem_support.mp hp
-  have hp's : φ p ∈ φ.support := Perm.mem_support.mpr (by rw [hφφ]; exact hpp.symm)
-  have hcard : 0 < ((φ.support.erase p).erase (φ p)).card := by
+  obtain ⟨p, hp⟩ : φ.supportFinset.Nonempty := by rw [← Finset.card_pos, h4]; norm_num
+  have hpp : φ p ≠ p := Perm.mem_supportFinset_iff.mp hp
+  have hp's : φ p ∈ φ.supportFinset := Perm.mem_supportFinset_iff.mpr (by rw [hφφ]; exact hpp.symm)
+  have hcard : 0 < ((φ.supportFinset.erase p).erase (φ p)).card := by
     rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hpp, hp's⟩),
       Finset.card_erase_of_mem hp, h4]
     norm_num
   obtain ⟨r, hr⟩ := Finset.card_pos.mp hcard
   simp only [Finset.mem_erase] at hr
   obtain ⟨hrp', hrp, hrs⟩ := hr
-  have hrr : φ r ≠ r := Perm.mem_support.mp hrs
+  have hrr : φ r ≠ r := Perm.mem_supportFinset_iff.mp hrs
   have hr'p : φ r ≠ p := fun h => hrp' (by rw [← h, hφφ])
   have hr'p' : φ r ≠ φ p := fun h => hrp (φ.injective h)
-  have hsub : ({p, φ p, r, φ r} : Finset α) ⊆ φ.support := by
+  have hsub : ({p, φ p, r, φ r} : Finset α) ⊆ φ.supportFinset := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl
     · exact hp
     · exact hp's
     · exact hrs
-    · exact Perm.mem_support.mpr (by rw [hφφ]; exact hrr.symm)
+    · exact Perm.mem_supportFinset_iff.mpr (by rw [hφφ]; exact hrr.symm)
   have hcard4 : ({p, φ p, r, φ r} : Finset α).card = 4 := by
     rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
       Finset.card_pair_eq_two_iff.mpr (Ne.symm hrr)]
@@ -71,12 +71,12 @@ theorem exists_sqrt_of_card_support_four {α : Type*} [Fintype α] [DecidableEq 
       exact ⟨Ne.symm hrp', Ne.symm hr'p'⟩
     · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨hpp.symm, Ne.symm hrp, Ne.symm hr'p⟩
-  have hsupp : φ.support = {p, φ p, r, φ r} :=
+  have hsupp : φ.supportFinset = {p, φ p, r, φ r} :=
     (Finset.eq_of_subset_of_card_le hsub (by rw [h4, hcard4])).symm
   have hfix : ∀ x, x ≠ p → x ≠ φ p → x ≠ r → x ≠ φ r → φ x = x := by
     intro x h1 h2 h3 h4
     by_contra hx
-    have hx' : x ∈ φ.support := Perm.mem_support.mpr hx
+    have hx' : x ∈ φ.supportFinset := Perm.mem_supportFinset_iff.mpr hx
     rw [hsupp] at hx'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx'
     rcases hx' with h | h | h | h
@@ -118,7 +118,7 @@ theorem exists_sqrt_of_card_support_four {α : Type*} [Fintype α] [DecidableEq 
     decide
   · intro x hx hφx
     apply hx
-    have hxs : x ∉ φ.support := Perm.notMem_support.mpr hφx
+    have hxs : x ∉ φ.supportFinset := Perm.notMem_supportFinset_iff.mpr hφx
     rw [hsupp] at hxs
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hxs
     obtain ⟨h1, h2, h3, h4⟩ := hxs
@@ -130,13 +130,13 @@ theorem commute_of_odd_of_commute_seven {φ : Perm (Fin 7)} (hφA : φ ∈ alter
     a * b = b * a := by
   classical
   have h4 := card_support_eq_four_of_mem_alternatingGroup_seven hφA hφ2 hφ1
-  have hfix : ∀ g ∈ P, ∀ x ∈ φ.support, g x = x := by
+  have hfix : ∀ g ∈ P, ∀ x ∈ φ.supportFinset, g x = x := by
     intro g hg x hx
     have hog : Odd (orderOf g) := hodd.of_dvd_nat (by
       rw [← Subgroup.orderOf_mk g hg]
       exact orderOf_dvd_natCard _)
     exact apply_eq_of_odd_commute hφ2 h4.le (hc g hg) hog hx
-  set p : Fin 7 → Prop := fun x => x ∉ φ.support with hpdef
+  set p : Fin 7 → Prop := fun x => x ∉ φ.supportFinset with hpdef
   have hP : P ≤ (Perm.ofSubtype : Perm (Subtype p) →* Perm (Fin 7)).range := by
     intro g hg
     have h₁ : ∀ x, p (g x) ↔ p x := by
@@ -154,7 +154,7 @@ theorem commute_of_odd_of_commute_seven {φ : Perm (Fin 7)} (hφA : φ ∈ alter
     exact ⟨_, Perm.ofSubtype_subtypePerm h₁ h₂⟩
   have hc3 : Nat.card (Subtype p) = 3 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    have h6 : (Finset.univ.filter p) = φ.supportᶜ := by
+    have h6 : (Finset.univ.filter p) = φ.supportFinsetᶜ := by
       ext x
       simp [hpdef]
     rw [h6, Finset.card_compl, Fintype.card_fin, h4]
@@ -186,21 +186,21 @@ theorem exists_sq_eq_not_commute {φ a : Perm (Fin 7)} (hφA : φ ∈ alternatin
     ∃ g ∈ alternatingGroup (Fin 7), g * g = φ ∧ g * a ≠ a * g := by
   classical
   have h4 := card_support_eq_four_of_mem_alternatingGroup_seven hφA hφ2 hφ1
-  have hfix : ∀ x ∈ φ.support, a x = x := fun x hx =>
+  have hfix : ∀ x ∈ φ.supportFinset, a x = x := fun x hx =>
     apply_eq_of_odd_commute hφ2 h4.le hac hodd hx
   obtain ⟨σ, hσσ, hσs, hσsupp⟩ := exists_sqrt_of_card_support_four hφ2 h4
   obtain ⟨q, hq⟩ : ∃ q, a q ≠ q := by
     by_contra h
     push Not at h
     exact ha1 (Equiv.ext h)
-  have hqF : q ∉ φ.support := fun hqs => hq (hfix q hqs)
-  have haqF : a q ∉ φ.support := fun h => hq (a.injective (hfix (a q) h))
+  have hqF : q ∉ φ.supportFinset := fun hqs => hq (hfix q hqs)
+  have haqF : a q ∉ φ.supportFinset := fun h => hq (a.injective (hfix (a q) h))
   have hσq : σ q = q := by
     by_contra h
-    exact hqF (Perm.mem_support.mpr (hσsupp q h))
+    exact hqF (Perm.mem_supportFinset_iff.mpr (hσsupp q h))
   have hσaq : σ (a q) = a q := by
     by_contra h
-    exact haqF (Perm.mem_support.mpr (hσsupp _ h))
+    exact haqF (Perm.mem_supportFinset_iff.mpr (hσsupp _ h))
   have hστ : σ * swap q (a q) = swap q (a q) * σ := by
     have hd : Perm.Disjoint σ (swap q (a q)) := by
       intro x

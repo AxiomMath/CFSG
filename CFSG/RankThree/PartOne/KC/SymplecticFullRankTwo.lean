@@ -19,28 +19,6 @@ section Transvections
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spTransvection_conj (s : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
-    s * spTransvection v t * s⁻¹ = spTransvection (spEnd s v) t :=
-  CFSG.RankThree.PartOne.CTP.spTransvection_conj s v t
-
-theorem exists_spEnd_eq {u v : Fin r ⊕ Fin r → K} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ s : StatedSp r K, spEnd s u = v := by
-  obtain ⟨l, -, hl⟩ :=
-    (CFSG.ClassicalGroups.Alternating.alternating_transvection_vector_transitivity
-      (spForm_isAlt (r := r) (K := K)) spForm_nondegenerate).1 u v hu hv
-  refine ⟨(l.map fun p => spTransvection p.1 p.2).prod, ?_⟩
-  have hlin : spLin r K (l.map fun p => spTransvection p.1 p.2).prod =
-      (l.map fun p => CFSG.ClassicalGroups.Alternating.symplecticTransvection (spForm r K)
-        spForm_isAlt p.1 p.2).prod := by
-    rw [map_list_prod, List.map_map]
-    congr 1
-    refine List.map_congr_left fun p _ => ?_
-    exact spLin_spTransvection p.1 p.2
-  change ((spLin r K (l.map fun p => spTransvection p.1 p.2).prod :
-    LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) : Module.End K (Fin r ⊕ Fin r → K)) u = v
-  rw [hlin]
-  exact hl
-
 end Transvections
 
 section RootAxis
@@ -111,7 +89,7 @@ theorem even_symplectic_rank_two_inner_of_fixes_transvections {f : ℕ} (hf : 2 
     intro h
     have := congrFun h (Sum.inl 0)
     simp at this
-  obtain ⟨s, hs⟩ := exists_spEnd_eq hv₀ hu
+  obtain ⟨s, hs⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' hv₀ hu
   have hsi : spEnd s⁻¹ u = Pi.single (Sum.inl 0) 1 := by
     rw [← hs, ← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one]
     rfl
@@ -122,10 +100,10 @@ theorem even_symplectic_rank_two_inner_of_fixes_transvections {f : ℕ} (hf : 2 
     intro c
     have h1 : MulAut.conj (proj 2 K s) (proj 2 K (spTransvection
         (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 2 → K) c)) = proj 2 K (spTransvection u c) := by
-      rw [MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul, spTransvection_conj, hs]
+      rw [MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul, CTP.spTransvection_conj, hs]
     have h2 : MulAut.conj (proj 2 K s)⁻¹ (proj 2 K (spTransvection u c)) =
         proj 2 K (spTransvection (Pi.single (Sum.inl 0) 1 : Fin 2 ⊕ Fin 2 → K) c) := by
-      have := spTransvection_conj s⁻¹ u c
+      have := CTP.spTransvection_conj s⁻¹ u c
       rw [hsi] at this
       rw [MulAut.conj_apply, ← map_inv, ← map_inv, ← map_mul, ← map_mul, this]
     show MulAut.conj (proj 2 K s)⁻¹ (α (MulAut.conj (proj 2 K s) _)) = _

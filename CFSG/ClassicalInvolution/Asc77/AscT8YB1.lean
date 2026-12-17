@@ -61,10 +61,6 @@ theorem exists_frame_closed (hs : Std8 p f Ω K J S R T W z t) (hμ : MuIsoWylD4
   exact ⟨j, (muTabElt_eq_iff hP hW σ (ρ j)).mp hj.symm⟩
 
 
-theorem mem_W_of_uniqueInvolution (c : Ctx p f Ω W) (σ : Rep Ω W) {v : G}
-    (hv : IsUniqueInvolution σ.K v) : v ∈ W :=
-  (uniqueInvolution_mem_W c.hp c.hq c.hΩ c.hW σ.hK σ.hR σ.hRK hv).2
-
 theorem rep_comm_frame_prod (c : Ctx p f Ω W) (ρ : Fin 4 → Rep Ω W)
     (hadj : ∀ i j, i ≠ j → (ρ j).K ∈ omegaNbr Ω (ρ i).K)
     (hclos : ∀ (σ : Rep Ω W) (i : Fin 4), (σ.K = (ρ i).K ∨ σ.K ∈ omegaNbr Ω (ρ i).K) →
@@ -97,8 +93,8 @@ theorem rep_comm_frame_prod (c : Ctx p f Ω W) (ρ : Fin 4 → Rep Ω W)
       have h1 : σ.img * (ρ s).img = (ρ s).img * σ.img := c.comm_of_omega σ (ρ s) hmem
       exact c.omega_of_comm (ρ s) σ (Ne.symm (hin s)) h1.symm
     obtain ⟨zσ, hzσ⟩ := c.hΩ.exists_uniqueInvolution c.hp c.hq σ.hK
-    have hzσW : zσ ∈ W := mem_W_of_uniqueInvolution c σ hzσ
-    have hzW : ∀ k, zz k ∈ W := fun k => mem_W_of_uniqueInvolution c (ρ k) (hz k)
+    have hzσW : zσ ∈ W := Ctx.mem_W_of_isUniqueInvolution c σ hzσ
+    have hzW : ∀ k, zz k ∈ W := fun k => Ctx.mem_W_of_isUniqueInvolution c (ρ k) (hz k)
     have hconj : ∀ k, σ.r * zz k * σ.r⁻¹ = zσ * zz k := fun k =>
       c.conj_involution σ (ρ k) (hin k) (hnot' k) hzσ (hz k)
     have hcσ : ∀ k, zσ * zz k = zz k * zσ := fun k => c.comm_W _ hzσW _ (hzW k)
@@ -120,8 +116,8 @@ theorem commute_frame_prod_of_mem_DSet (c : Ctx p f Ω W) (ρ : Fin 4 → Rep Ω
     (hR : R'' ∈ DSet Ω W) {x : G} (hx : x ∈ R'') (i j : Fin 4) :
     x * (zz i * zz j) = (zz i * zz j) * x := by
   by_cases hxW : x ∈ W
-  · exact c.comm_W x hxW _ (W.mul_mem (mem_W_of_uniqueInvolution c (ρ i) (hz i))
-      (mem_W_of_uniqueInvolution c (ρ j) (hz j)))
+  · exact c.comm_W x hxW _ (W.mul_mem (Ctx.mem_W_of_isUniqueInvolution c (ρ i) (hz i))
+      (Ctx.mem_W_of_isUniqueInvolution c (ρ j) (hz j)))
   · obtain ⟨K'', hK'', hRK⟩ := exists_isSylow2In_of_mem_RSet hR.1
     exact rep_comm_frame_prod c ρ hadj hclos hz ⟨K'', R'', x, hK'', hR, hRK, hx, hxW⟩ i j
 

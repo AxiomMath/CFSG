@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.Generators
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverCommutator
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

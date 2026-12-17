@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212In
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverSU
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -85,7 +87,7 @@ theorem gl83PElementCentralizerRank_of_tori (hGA : CFSG.Open.GriessAllModelsStat
     rw [LinearFlag.ker_proj] at hker hcenter
     have : IsCyclic (LinearFlag.scalars n K) := by
       rw [LinearFlag.scalars_eq_center]
-      exact CFSG.LieType.Steinberg.isCyclic_center_specialLinearGroup n K
+      exact isCyclic_center_SL n K
     exact rank_ge_three_of_cover hp φ hφ (LinearFlag.scalars n K)
       (LinearFlag.scalars_le_center n K) hker hcenter hZne hZp
       (fun s hs => hTL hp hn5 hpK s hs) hdp
@@ -96,7 +98,7 @@ theorem gl83PElementCentralizerRank_of_tori (hGA : CFSG.Open.GriessAllModelsStat
             (QuotientGroup.leftRel ((StatedScalars (Fin 0) K).subgroupOf (StatedSU 0 q K)))
         exact absurd e.injective.subsingleton (not_subsingleton _)
       · exact hp5.trans (Nat.le_of_dvd hn0 hpn)
-    obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_char_pow_card K
+    obtain ⟨r, m, hr, hchar, -, hKr⟩ := exists_charP_card K
     have : Fact r.Prime := ⟨hr⟩
     obtain ⟨f, -, hqf⟩ : ∃ f ≤ m, q = r ^ f := by
       refine (Nat.dvd_prime_pow hr).1 ?_

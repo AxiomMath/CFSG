@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.NormalizerClosure
 import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactsFamilies
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,23 +28,13 @@ theorem mem_inner_of_pow_eq_one_of_not_dvd {p : ℕ} (hp : p.Prime)
   · rwa [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
   · exact absurd (h ▸ orderOf_dvd_natCard _) hOut
 
-theorem isElemAbelian_comap_of_injective {H : Type*} [Group H] {p : ℕ} {f : K →* H}
-    (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val (mul_comm' (⟨f a, a.2⟩ : E) ⟨f b, b.2⟩)
-  · rw [map_pow, map_one]
-    exact hE.2 _ hx
-
 end Aut
 
 theorem pRank_top_mulAut_le_of_not_dvd {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hZ : Subgroup.center K = ⊥) (hOut : ¬ p ∣ Nat.card (Outer K)) :
     Open.pRank p (⊤ : Subgroup (MulAut K)) ≤ Open.pRank p (⊤ : Subgroup K) := by
   obtain ⟨E, -, hE, hcard⟩ := SectionRank.exists_pRank hp.one_lt (⊤ : Subgroup (MulAut K))
-  have hinj := mulAut_conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hEc : E ≤ (MulAut.conj : K →* MulAut K).range := fun f hf =>
     mem_inner_of_pow_eq_one_of_not_dvd hp hOut (hE.2 f hf)
   refine SectionRank.le_pRank hp.one_lt le_top (isElemAbelian_comap_of_injective hinj hE) ?_
@@ -60,7 +52,7 @@ theorem one_le_pRank_of_isPGroup_of_ne_bot (hp : p.Prime) {H : Subgroup G} (hH :
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hx' : orderOf (x : G) = p := (Subgroup.orderOf_coe x).trans hx
   refine SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.mpr x.2)
-    (isElemAbelian_zpowers (hx' ▸ pow_orderOf_eq_one (x : G))) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hx' ▸ pow_orderOf_eq_one (x : G))) ?_
   rw [Nat.card_zpowers, hx', pow_one]
 
 theorem le_glbCore_one_of_ne_bot (hp : p.Prime) (T : Sylow p G) (hT : (T : Subgroup G) ≠ ⊥) :
@@ -108,14 +100,6 @@ theorem glbCore_one_eq_top_of_fusionGenerationOf {K : Type} [Group K] [Finite K]
 section Conclusion
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ}
-
-omit [Finite X] in
-theorem center_eq_bot_of_isSimpleGroup_of_nonabelian (hX : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases hX.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
 
 theorem pRank_le_one_of_isCyclic_sylow (hp : p.Prime) (T : Sylow p X)
     (hT : IsCyclic (T : Subgroup X)) : Open.pRank p (⊤ : Subgroup X) ≤ 1 := by
@@ -166,7 +150,7 @@ theorem kFactBetaConclusion_of_data (K : Type) [Group K] [Finite K] (hK : IsSimp
     have := hp.two_le
     omega
   refine (pRank_top_mulAut_le_of_not_dvd hp
-    (center_eq_bot_of_isSimpleGroup_of_nonabelian hK hnab) hOutp).trans ?_
+    (center_eq_bot_of_simple' hK hnab) hOutp).trans ?_
   rcases hdata p hp hp2 with h3 | ⟨h4, hpair⟩ | hfus
   · exact RankThree.PartTwo.Census.pRank_le_two_of_not_dvd hp h3
   · exact pRank_le_two_of_hasNoncommPair hp h4 hpair

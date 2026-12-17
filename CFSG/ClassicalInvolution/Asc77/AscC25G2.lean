@@ -107,7 +107,7 @@ theorem tau0_conj_block0 (M : SL(2, F)) :
   rw [tau0_inv]
   apply Subtype.ext
   simp only [Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_tau0, coe_flipOff,
-    blockMat_four_zero]
+    ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -159,19 +159,12 @@ theorem tau0_conj_R0' : conjSub (tau0 : SL(4, F)) (R0' F) = R0' F := by
     rw [← tau0_conj_block2 M', hM']
     exact h1
 
-theorem blockMat_four_one' (A : Matrix (Fin 2) (Fin 2) F) :
-    CFSG.ClassicalInvolution.Phan.blockMat 4 1 A =
-      !![1, 0, 0, 0; 0, A 0 0, A 0 1, 0; 0, A 1 0, A 1 1, 0; 0, 0, 0, 1] := by
-  ext a b
-  rw [CFSG.ClassicalInvolution.Phan.blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 @[expose] noncomputable def s0 : SL(4, F) := blockSL F 4 2 1 (by norm_num) r0
 
 theorem s0_mul_x0 : (s0 : SL(4, F)) * x0 F = tau0 * s0 := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, s0, coe_blockSL, coe_r0,
-    blockMat_four_one', coe_x0, coe_tau0]
+    T8W.blockMat_four_one, coe_x0, coe_tau0]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -185,7 +178,7 @@ theorem tau0_x0_not_central (h2 : (2 : F) ≠ 0) :
   rw [inv_eq_of_mul_eq_one_right x0_mul_self] at hc
   have h := Subgroup.mem_center_iff.mp hc (blockSL F 4 2 0 (by norm_num) r0)
   have e := congrArg (fun g : SL(4, F) => ((g : Matrix (Fin 4) (Fin 4) F)) 0 1) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_r0, blockMat_four_zero, coe_tau0,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_blockSL, coe_r0, ModelFacts.L6C.blockMat_four_zero, coe_tau0,
     coe_x0, Matrix.mul_apply, Fin.sum_univ_four] at e
   simp at e
   apply h2

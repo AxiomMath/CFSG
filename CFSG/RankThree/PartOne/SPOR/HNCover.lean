@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SPOR.PlanesGeneric
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -96,8 +97,8 @@ theorem cover_of_lines_conj [Finite A] {p : ℕ} (hp : p.Prime) (r : MulAut A) {
   refine witness_transport (m := g₁ * g₂) (x := xs i) ?_ ?_ (hwit i)
   · rw [map_mul, hg₁, hg₂]
   · have h1 : centralizer ({g₁⁻¹ * y * g₁} : Set A) = centralizer ({g₂ * xs i * g₂⁻¹} : Set A) := by
-      rw [CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
-        CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers
+      rw [centralizer_singleton_eq_centralizer_zpowers,
+        centralizer_singleton_eq_centralizer_zpowers
           (g₂ * xs i * g₂⁻¹), hzp]
     ext u
     simp only [mem_centralizer_singleton_iff, commute_iff_eq]

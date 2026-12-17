@@ -61,14 +61,14 @@ theorem inf_fixV_eq_bot (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38
         (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)))) = ⊥ := by
   have hMp := c.autOn_L₀_eq hA37 hA38 hs hsn
   have htn := c.not_mem_normalizer hA37 hs hsn
-  have hfix := Vol2.Ch11.SecC.B51.fixV_autOn (W := conjClosure (conjClosure V₀ T)
+  have hfix := Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf (V := conjClosure (conjClosure V₀ T)
     (Subgroup.normalizer (conjClosure L T : Set G))) c.L₀_le_NVM
   have horb := c.orbSup_conjugate hx
   have hVVM := T325.V_le_VM T (conjClosure L T) V₀
   have hXV : conjClosure L T ⊔ T ≤ Subgroup.normalizer (conjClosure V₀ T : Set G) :=
     sup_le c.L₀_le_NV (T325.T_le_NV T V₀)
   have hXVM := sup_le c.L₀_le_NVM c.T_le_NVM
-  have hsup := H13.autOn_sup (V := conjClosure (conjClosure V₀ T)
+  have hsup := autOn_sup_eq_sup_autOn (V := conjClosure (conjClosure V₀ T)
     (Subgroup.normalizer (conjClosure L T : Set G))) c.L₀_le_NVM c.T_le_NVM
   have hexpV : ∀ v : ↥(conjClosure V₀ T), v ^ 2 = 1 :=
     fun v => Subtype.ext (by simpa using c.elemV.2 v v.2)
@@ -83,7 +83,7 @@ theorem inf_fixV_eq_bot (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38
   · obtain ⟨-, _, hff⟩ := h6 G T L V₀ c.fsu hC c.uniq₀
     have hq1 : qOf (autOn (conjClosure L T ⊔ T) (conjClosure V₀ T)) ≤ 1 :=
       ((B1_4_5 hexpV (autOn (conjClosure L T ⊔ T) (conjClosure V₀ T))).out 1 3).1 hff
-    have hq := (kq_le_kq_of_le216 (T325.map_autOn_le_autSub hVVM hXV hXVM) 2).trans
+    have hq := (kq_le_of_leE (T325.map_autOn_le_autSub hVVM hXV hXVM) 2).trans
       (T325.kq_map_congr_le (Subgroup.subgroupOfEquivOfLe hVVM).symm _ 2)
     have hq2 : qOf (autSub (autOn (conjClosure L T)
           (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G))) ⊔
@@ -97,7 +97,7 @@ theorem inf_fixV_eq_bot (hA37 : Vol2Native.A37ForSQTKCat) (hA38 : Vol2Native.A38
       refine (hq.trans hq1).trans ?_
       exact_mod_cast (by norm_num : (1 : ℚ) ≤ 2)
     exact hB48 _ _ _ _ _ _ _ hDx hlt
-      (Setup.mem_autOn_iff.mpr ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩) htn hMp
+      (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩, T.inv_mem hs, rfl⟩) htn hMp
       htriv hq2 h32.1 h32.2.1
 
 theorem card_V₀_of_d36L32 [IsMulCommutative ↥(conjClosure (conjClosure V₀ T)

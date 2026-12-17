@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47CoordDefs
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -90,13 +91,6 @@ private def dec (r : Rows) : Mat48 :=
 
 private def decP (p : Rows × Rows) : Mat48 × Mat48 := (dec p.1, dec p.2)
 
-private theorem tb_xor (x y n : Nat) :
-    (Nat.xor x y).testBit n = Bool.xor (x.testBit n) (y.testBit n) := Nat.testBit_xor x y n
-
-private theorem tb_ite (a : Bool) (x n : Nat) :
-    (if a = true then x else 0).testBit n = (a && x.testBit n) := by
-  cases a <;> simp
-
 private theorem dec_xorR (r r' : Rows) : dec (xorR r r') = dec r + dec r' := by
   ext i j
   fin_cases i <;> simp [dec, xorR, b2z_xor]
@@ -104,7 +98,7 @@ private theorem dec_xorR (r r' : Rows) : dec (xorR r r') = dec r + dec r' := by
 private theorem dec_tApp (a b c d e f : Bool) (r : Rows) :
     dec (tApp a b c d e f r) = alt4 (b2z a) (b2z b) (b2z c) (b2z d) (b2z e) (b2z f) * dec r := by
   ext i j
-  fin_cases i <;> simp [dec, tApp, alt4, Matrix.mul_apply, Fin.sum_univ_four, tb_ite, b2z_xor, b2z_and, add_assoc]
+  fin_cases i <;> simp [dec, tApp, alt4, Matrix.mul_apply, Fin.sum_univ_four, testBit_ite, b2z_xor, b2z_and, add_assoc]
 
 private theorem dec_stepR (a b c d e f a' b' c' d' e' f' : Bool) (p : Rows × Rows) :
     decP (stepR a b c d e f a' b' c' d' e' f' p) =

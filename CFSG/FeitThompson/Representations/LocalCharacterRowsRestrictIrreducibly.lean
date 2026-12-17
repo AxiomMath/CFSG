@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.NormalRestrictionSingleConstituentOrbit
 import CFSG.FeitThompson.Representations.InducedRectangleDifferencesNormThree
 import CFSG.FeitThompson.Representations.LinearCharactersSeparateElements
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem inflateLeft_apply_of_mem (h : IsPrimeCyclicTIHyp K W₁ W₂) (i : Irr �
   have hcomm := h.isCyclicTIPair.isMulCommutative_left
   have hval := h.inflateLeft_apply_mul i hk W₁.one_mem
   rw [mul_one] at hval
-  rw [hval, show (⟨(1 : L), W₁.one_mem⟩ : ↥W₁) = 1 from rfl, apply_one_eq_one_of_mem_Irr i.2]
+  rw [hval, show (⟨(1 : L), W₁.one_mem⟩ : ↥W₁) = 1 from rfl, Irr.apply_one_eq_one_of_isMulCommutative i.2]
 
 theorem resClassFun_primeTIirr (h : IsPrimeCyclicTIHyp K W₁ W₂) (i : Irr ↥W₁) (j : Irr ↥W₂) :
     resClassFun K (h.primeTIirr σ i j) = h.primeTIres σ j := by

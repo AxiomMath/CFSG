@@ -91,8 +91,8 @@ theorem rootHom_mem_sup_heisenbergSubgroup (htr : ∀ x, σ x = x → ∃ c, c +
     rw [hkey]
     group
   rw [hx]
-  exact mul_mem (mul_mem (mul_mem (mem_sup_left hg₁) (mem_sup_right hg₂))
-    (inv_mem (mem_sup_left hg₁))) (inv_mem (mem_sup_right hg₂))
+  exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hg₁) (Subgroup.mem_sup_right hg₂))
+    (inv_mem (Subgroup.mem_sup_left hg₁))) (inv_mem (Subgroup.mem_sup_right hg₂))
 
 end Group
 

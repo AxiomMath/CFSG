@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem10
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -61,9 +63,9 @@ theorem le_S_of_le_conj (h : Hyp611Nat G T M L V n)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV := h.toHyp611.isElemAbelian
   have hAe : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   have hAB : mQuot A (A ⊓ Subgroup.centralizer (ch6ZS T L V : Set G)) ≤ 1 := by
-    have h1 := card_mul_relIndex_of_le
+    have h1 := card_mul_relIndex'
       (inf_le_left : A ⊓ Subgroup.centralizer (ch6ZS T L V : Set G) ≤ A)
     have h2 := h.card_le_two_mul_inf_ZS hAT hAe
     have hpos : 0 < Nat.card ↥(A ⊓ Subgroup.centralizer (ch6ZS T L V : Set G)) := Nat.card_pos

@@ -13,6 +13,10 @@ import CFSG.Goldschmidt.Steps.G36Setup
 import CFSG.Goldschmidt.Steps.G310Bar
 import CFSG.Goldschmidt.Steps.G76L2
 import CFSG.Goldschmidt.Steps.G76U34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,18 +38,18 @@ theorem direct_factor_of_not_isGood
   set M := Subgroup.centralizer ({x} : Set G) with hM
   have hAM : A ≤ M := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (Subgroup.mem_centralizer_iff.mp (le_centralizer hset h4 hxS) a ha)
-  have hSM : IsSStarIn M A := sstar_of_le hset (centralizer_ne_top hset hx1) hAM
+  have hSM : IsSStarIn M A := G73.isSStarIn hset (G62.centralizer_ne_top hset hx1) hAM
   have hπodd : Odd (Nat.card (QuotientGroup.mk' (goldschmidtOddCore M)).ker) := by
     rw [QuotientGroup.ker_mk']
-    exact SStarTransport.odd_card_goldschmidtOddCore M
-  have hinjA := injOn_of_isPGroup (QuotientGroup.mk' (goldschmidtOddCore M)) hπodd
+    exact CGT.Timmesfeld75.odd_card_goldschmidtOddCore M
+  have hinjA := wcgapsf_injOn_of_isPGroup (QuotientGroup.mk' (goldschmidtOddCore M)) hπodd
     (P := A.subgroupOf M) hA2.comap_subtype
   have hO := goldschmidtOddCore_quotient_eq_bot M
   have hQS : IsSStarIn ⊤ (barOf M A) := SStarTransport.isSStarIn_barOf hSM
   have hAb : IsElemAbelian 2 (barOf M A) :=
-    SStarTransport.isElemAbelian_map (SStarTransport.isElemAbelian_subgroupOf hset.elem M) _
+    RankThree.PartTwo.Sec17.C174.a1_isElemAbelian_map (IsElemAbelian.subgroupOf hset.elem M) _
   have hAb4 : Nat.card (barOf M A) = 4 := by
-    rw [barOf, G76.card_map_eq_of_injOn _ hinjA,
+    rw [barOf, card_map_eq_of_injOn' _ hinjA,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv, h4]
   have hK : ¬ normalClosureIn ⊤ (barOf M A) ≤ barOf M A := by
     intro hle
@@ -83,7 +87,7 @@ theorem direct_factor_of_not_isGood
     have hCH : Subgroup.centralizer (A : Set G) ≤
         Subgroup.normalizer (qCoreOf (Subgroup.centralizer ({a} : Set G)) p : Set G) :=
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha)).trans
-        (le_normalizer_of_isNormalIn (qCoreOf_normal_in _ p))
+        (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in _ p))
     have h32 := card_le_32 hset.elem h4 ha hb hp hp2 (qCoreOf_isPGroup _ p)
       (hinv b hb hbz) hrank hR2 hAR hRA (hRA.trans hCH) hARR
       (fun t ht ht2 => huniqH t ⟨Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha)
@@ -114,7 +118,7 @@ theorem direct_factor_of_not_isGood
         (Subgroup.mem_centralizer_iff.mp (le_centralizer hset h4 hsS) a ha))
     have hw2 : IsPGroup 2 (Subgroup.zpowers w) := by
       obtain ⟨k, hk⟩ := S.isPGroup ⟨s, hsS⟩
-      refine G76.isPGroup_zpowers_of_pow_eq_one (e := k) ?_
+      refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) ?_
       rw [hw, ← map_pow]
       have : (⟨s, hsM⟩ : M) ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
       rw [this, map_one]

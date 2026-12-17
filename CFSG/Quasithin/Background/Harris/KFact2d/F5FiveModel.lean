@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.KFact2d.ModelU3
 public import CFSG.Quasithin.Vol2.Ch11SecU1U3E
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,21 +14,6 @@ open scoped MatrixGroups
 theorem exists_equiv_of_map_eq {A B : Type} [Group A] [Group B] (H : Subgroup A) (H' : Subgroup B)
     (f : A →* B) (hf : Function.Injective f) (h : H.map f = H') : Nonempty (↥H ≃* ↥H') :=
   ⟨(Subgroup.equivMapOfInjective H f hf).trans (MulEquiv.subgroupCongr h)⟩
-
-theorem exists_equiv_commutator {A B : Type} [Group A] [Group B] (ψ : A ≃* B) :
-    Nonempty (↥(commutator A) ≃* ↥(commutator B)) := by
-  refine exists_equiv_of_map_eq _ _ ψ.toMonoidHom ψ.injective ?_
-  show Subgroup.map ψ.toMonoidHom ⁅(⊤ : Subgroup A), ⊤⁆ = ⁅(⊤ : Subgroup B), ⊤⁆
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective _ ψ.surjective]
-
-theorem exists_equiv_commutator_subgroup {B : Type} [Group B] (H : Subgroup B) :
-    Nonempty (↥(commutator ↥H) ≃* ↥⁅H, H⁆) := by
-  refine exists_equiv_of_map_eq _ _ H.subtype H.subtype_injective ?_
-  show Subgroup.map H.subtype ⁅(⊤ : Subgroup ↥H), ⊤⁆ = ⁅H, H⁆
-  rw [Subgroup.map_commutator]
-  have : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [this]
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -76,8 +62,8 @@ theorem model_five {K S : Subgroup X} (hK : IsPSU 3 5 1 ↥K) (hS : IsSylowTwoOf
     have h := Subgroup.card_mul_index (leviCU hF)
     rw [hidx, hP] at h
     omega
-  · obtain ⟨ψ₃⟩ := exists_equiv_commutator ψ
-    obtain ⟨ψ₄⟩ := exists_equiv_commutator_subgroup (leviCU hF)
+  · obtain ⟨ψ₃⟩ := mulEquiv_commutator ψ
+    obtain ⟨ψ₄⟩ := LocalAnalysis.GLTheoremB.MovingAround.Lemma137.eqv_commutator (leviCU hF)
     have hc : ⁅leviCU hF, leviCU hF⁆ = CFSG.Quasithin.Vol2.Ch11.SecU1.U3.leviSL hF :=
       CFSG.Quasithin.Vol2.Ch11.SecU1.U3.commutator_leviCU (by norm_num) hF
     let ψ₅ := ψ₃.trans (ψ₄.trans (MulEquiv.subgroupCongr hc))

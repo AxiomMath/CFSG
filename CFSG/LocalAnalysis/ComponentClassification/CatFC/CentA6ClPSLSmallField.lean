@@ -113,7 +113,7 @@ theorem exists_outer_involution_pgl_two {F : Type} [Field F] [Finite F] (hodd : 
 theorem field_two_evidence (hK : Nat.card K = 81) {τ : K ≃+* K} (hτ2 : τ ^ 2 = 1) (hτ : τ ≠ 1) :
     OuterEvidence (pslFieldAut (Fin 2) K τ) := by
   have hoddK : Odd (Nat.card K) := by rw [hK]; decide
-  have hodd := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hoddK
+  have hodd := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hoddK
   have hcard := fixedField_card_square K τ hτ2 hτ
   have hq0 : Nat.card (fixedField K τ) = 9 := by
     have h2 : Nat.card (fixedField K τ) ^ 2 = 9 ^ 2 := by
@@ -121,7 +121,7 @@ theorem field_two_evidence (hK : Nat.card K = 81) {τ : K ≃+* K} (hτ2 : τ ^ 
       norm_num
     exact Nat.pow_left_injective two_ne_zero h2
   have hodd0 : ringChar (fixedField K τ) ≠ 2 :=
-    CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card _ (by rw [hq0]; decide)
+    ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard _ (by rw [hq0]; decide)
   have hneg : IsSquare (-1 : fixedField K τ) := by
     let : Fintype (fixedField K τ) := Fintype.ofFinite _
     rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, hq0]

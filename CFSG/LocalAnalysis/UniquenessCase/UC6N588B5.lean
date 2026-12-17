@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B4
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B5a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -32,7 +33,7 @@ theorem c623_of_L2 (hK : UCK.K323) (m : Mz614 G) (_h67 : R6_7 (dataOfSetup4 m.hS
   have hodd : Odd (Nat.card F) := by
     rw [hFq]
     exact (m.hr.odd_of_ne_two m.d.odd).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.GLS.IVK.L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   obtain ⟨P, -, hSP_eq⟩ := exists_l2_sylow m h620 hL
   set S0 : Subgroup ↥m.L := (m.A ⊓ m.L).subgroupOf m.L
   obtain ⟨c, hc⟩ := CFSG.GH74.GLS.IVK.L2Borel.exists_psiEquiv_eq e m.hr hFq P

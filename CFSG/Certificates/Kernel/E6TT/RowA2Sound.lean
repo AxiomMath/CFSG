@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.E6TT.RowKSound
 public import Certificates.Data.Kernel.E6TT.RowA2
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -13,7 +15,7 @@ open Certificates.Data.E6TableTTwo (cosetW)
 theorem rowKA2_sound {Hs : List (List Nat)} {Os : List (List (List Nat))} {b : List Vec}
     (h : rowKA2 Hs Os b = true) : rowK 0 Hs Os b = true := by
   unfold rowKA2 at h
-  simp only [strictB_eqE] at h
+  simp only [KS.PackFld.strictB_eqP] at h
   have hbody : rowA2Body Hs Os b [(piK Hs b).getD 0 0, (piK Hs b).getD 1 0,
       (piK Hs b).getD 2 0] (cosetW b) = true := by
     rcases bIf_cases h with ⟨hc, h1⟩ | ⟨hc, h1⟩ <;> rw [hc] <;> exact h1

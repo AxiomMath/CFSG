@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFClass
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -45,7 +46,7 @@ theorem lieModel_two_mul_of_classical_outer
     · exact (hsp h).elim
     · have htop := L34PF.eq_top_of_isPComponent_of_simple hP
       have hLF : LieModel (fixedSubgroup σ) .PSL 3 2 n :=
-        LieType.CurtisTits.lieModel_of_mulEquiv
+        LieModel.of_mulEquiv
           ((MulEquiv.subgroupCongr htop).trans Subgroup.topEquiv) hL
       exact absurd (hdet _ n _ _ _ hLF hadmB hmB).1 (by decide)
   · exact absurd rfl hadm.2.2.2
@@ -114,15 +115,15 @@ theorem lieModel_two_mul_of_evenLie_outer
     have hs := L34PF.isSimpleGroup_of_classical_outer hτ hadm hm hσ2 hout h.2.2.1 hd
     have : IsSimpleGroup P := eP.symm.isSimpleGroup
     have hna' : ∃ a b : P, a * b ≠ b * a :=
-      L34PF.nonabelian_of_simple_of_four_dvd ((show 4 ∣ 20160 by norm_num).trans hdP)
+      exists_ne_comm_of_simple ((show 4 ∣ 20160 by norm_num).trans hdP)
     have hZ := L34PF.fusionZStar_eq_bot_of_simple hna' ((show 2 ∣ 20160 by norm_num).trans hdP)
     have e₁ : P ⧸ Open.fusionZStar P ≃* P :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
     exact lieModel_two_mul_of_classical_outer hτ hadm hm hσ2 hout h.2.2.1 (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv (e₁.trans eP.symm) hL)
+      (LieModel.of_mulEquiv (e₁.trans eP.symm) hL)
   · obtain ⟨eP⟩ :=
       GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
     exact (false_of_evenLie_outer_nonclassical hτ hadm hm hσ2 hout h.2.2.1 (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv eP hL)).elim
+      (LieModel.of_mulEquiv eP hL)).elim
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Stroth34Defs
 public import CFSG.CGT.Stroth77.Section44Core
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -175,12 +176,6 @@ private theorem conj_conj_eq {f g : G} {F Φ : Torus τ.k →+ Torus τ.k} {z p 
     _ = dD.ofTorus (-p) * (g * dD.ofTorus p) := by rw [hp, dD.ofTorus_neg, mul_assoc]
     _ = dD.ofTorus (-p + Φ p) * g := by rw [hg, dD.ofTorus_add, mul_assoc]
 
-private theorem conj_conj_of_mul_self {u : G} (hu : u * u = 1) (g : G) :
-    u⁻¹ * (u⁻¹ * g * u) * u = g := by
-  rw [inv_eq_of_mul_eq_one_right hu]
-  calc u * (u * g * u) * u = u * u * g * (u * u) := by group
-    _ = g := by rw [hu, one_mul, mul_one]
-
 private theorem theta₁_rels {u e f₁ f₂ : G} {U Φ F₁ F₂ : Torus τ.k →+ Torus τ.k}
     {s p x y t₁ t₂ : Torus τ.k}
     (hU : ∀ v, u⁻¹ * dD.ofTorus v * u = dD.ofTorus (U v)) (hu : u * u = 1)
@@ -197,7 +192,7 @@ private theorem theta₁_rels {u e f₁ f₂ : G} {U Φ F₁ F₂ : Torus τ.k �
     conj_conj_eq dD hf₁ hf₂L hp hy, ?_, ?_⟩
   ·
     apply (right_eq_mul (b := f₂)).1
-    calc f₂ = u⁻¹ * (u⁻¹ * f₂ * u) * u := (conj_conj_of_mul_self hu f₂).symm
+    calc f₂ = u⁻¹ * (u⁻¹ * f₂ * u) * u := (conj_twice hu f₂).symm
       _ = u⁻¹ * (dD.ofTorus t₂ * (f₁ * f₂)) * u := by rw [ht₂]
       _ = (u⁻¹ * dD.ofTorus t₂ * u) * ((u⁻¹ * f₁ * u) * (u⁻¹ * f₂ * u)) := by group
       _ = dD.ofTorus (U t₂) * ((dD.ofTorus t₁ * f₁) * (dD.ofTorus t₂ * (f₁ * f₂))) := by
@@ -256,10 +251,10 @@ private theorem theta₂_rels {u e f₁ f₂ : G} {U F₁ F₂ : Torus τ.k →+
           rw [hU, ht₁, dD.ofTorus_add, mul_assoc]
       _ = u⁻¹ * (dD.ofTorus t₁ * f₁) * u := by group
       _ = u⁻¹ * (u⁻¹ * f₁ * u) * u := by rw [ht₁]
-      _ = f₁ := conj_conj_of_mul_self hu f₁
+      _ = f₁ := conj_twice hu f₁
   ·
     apply (right_eq_mul (b := f₂)).1
-    calc f₂ = u⁻¹ * (u⁻¹ * f₂ * u) * u := (conj_conj_of_mul_self hu f₂).symm
+    calc f₂ = u⁻¹ * (u⁻¹ * f₂ * u) * u := (conj_twice hu f₂).symm
       _ = u⁻¹ * (dD.ofTorus t₂ * (f₁ * f₂ * e)) * u := by rw [ht₂]
       _ = (u⁻¹ * dD.ofTorus t₂ * u) * ((u⁻¹ * f₁ * u) * ((u⁻¹ * f₂ * u) * (u⁻¹ * e * u))) := by
           group

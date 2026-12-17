@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,37 +15,6 @@ private lemma fzb_le_invCent (h : Ctx t L S x₁ x₂ lam rho tau) : L ≤ invCe
   intro ℓ hℓ
   rw [invCent, Subgroup.mem_centralizer_singleton_iff]
   exact Subgroup.mem_centralizer_iff.mp h.hyp.mem_centralizer ℓ hℓ
-
-private lemma fzb_twoCore_le_invCent (h : Ctx t L S x₁ x₂ lam rho tau) :
-    twoCore t ≤ invCent t := by
-  rw [← h.hyp.centralizer_eq]
-  exact inf_le_right
-
-omit [Finite G] in
-private lemma fzb_mem_sup_of_commute {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    obtain ⟨a', ha', b', hb', rfl⟩ := hz
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have hba : b * a' = a' * b := (hc a' ha' b hb).eq.symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hba]
-      _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have hba : b * a = a * b := (hc a ha b hb).eq.symm
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, hba]
 
 theorem fzb_H_norm_L (h : Ctx t L S x₁ x₂ lam rho tau) {a ℓ : G} (ha : a ∈ invCent t)
     (hℓ : ℓ ∈ L) : a * ℓ * a⁻¹ ∈ L := by
@@ -120,11 +90,11 @@ theorem fzb_H_cases (h : Ctx t L S x₁ x₂ lam rho tau) {a : G} (ha : a ∈ in
 
 theorem fzb_KL_decomp (h : Ctx t L S x₁ x₂ lam rho tau) {x : G} (hx : x ∈ twoCore t ⊔ L) :
     ∃ _k ∈ twoCore t, ∃ _ℓ ∈ L, x = _k * _ℓ :=
-  fzb_mem_sup_of_commute (fun _k hk _ℓ hℓ => fzb_K_comm_L h hk hℓ) hx
+  fz_mem_sup_of_commute (fun _k hk _ℓ hℓ => fzb_K_comm_L h hk hℓ) hx
 
 theorem fzb_K_inf_N (h : Ctx t L S x₁ x₂ lam rho tau) {k : G} (hk : k ∈ twoCore t)
     (hkN : k ∈ zpowers t ⊔ L) : k ∈ zpowers t := by
-  obtain ⟨a, ha, ℓ, hℓ, hkeq⟩ := fzb_mem_sup_of_commute (A := zpowers t) (B := L)
+  obtain ⟨a, ha, ℓ, hℓ, hkeq⟩ := fz_mem_sup_of_commute (H := zpowers t) (K := L)
     (fun a ha b hb => by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       have hcomm : Commute t b :=

@@ -65,7 +65,7 @@ theorem gsWeakMaximalComponent_conjugate {J : Subgroup G} (hJ : GSWeakMaximalCom
   obtain ⟨e₁⟩ := hmax _ hR
   obtain ⟨e₀⟩ := nonempty_fusionZStar_equiv_conjugate J g
   obtain ⟨e₂⟩ := nonempty_fusionZStar_equiv_conjugate (conjugate M g⁻¹) g
-  rw [conjugate_conjugate, inv_mul_cancel, conjugate_one] at e₂
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one'] at e₂
   exact ⟨e₀.symm.trans (e₁.trans e₂)⟩
 
 end CFSG.ComponentClassification.Foote5.SolMax

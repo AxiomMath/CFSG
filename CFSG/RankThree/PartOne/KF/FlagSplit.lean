@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.BorelTits.FormFlag
 public import CFSG.RankThree.PartOne.KF.RankGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -59,21 +60,6 @@ theorem finite_linearEquiv {K : Type} [Field K] [Finite K] {X : Type*} [AddCommG
     [Module K X] [FiniteDimensional K X] : Finite (X ≃ₗ[K] X) := by
   have : Finite X := Module.finite_of_finite K
   exact Finite.of_injective (fun f : X ≃ₗ[K] X => (f : X → X)) DFunLike.coe_injective
-
-theorem card_le_card_range_mul {G A B : Type*} [Group G] [Group A] [Group B] [Finite A]
-    [Finite B] (f : G →* A) (g : G →* B) (h : ∀ x, f x = 1 → g x = 1 → x = 1) :
-    Nat.card G ≤ Nat.card f.range * Nat.card g.range := by
-  have hinj : Function.Injective
-      (fun x : G => ((⟨f x, x, rfl⟩ : f.range), (⟨g x, x, rfl⟩ : g.range))) := by
-    intro x y hxy
-    simp only [Prod.mk.injEq] at hxy
-    obtain ⟨h1, h2⟩ := hxy
-    have h1' : f x = f y := congrArg Subtype.val h1
-    have h2' : g x = g y := congrArg Subtype.val h2
-    exact mul_inv_eq_one.mp (h (x * y⁻¹) (by rw [map_mul, map_inv, h1', mul_inv_cancel])
-      (by rw [map_mul, map_inv, h2', mul_inv_cancel]))
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_injective _ hinj
 
 theorem card_range_le_pow_div {K : Type} [Field K] [Finite K] {G : Type*} [Group G] {X : Type}
     [AddCommGroup X] [Module K X] [FiniteDimensional K X] (ψ : G →* (X ≃ₗ[K] X)) {p : ℕ}
@@ -173,7 +159,7 @@ theorem card_le_of_invariant_isotropic [CharP K 2] (F : ReflForm K V) (ρ : H �
   have : Finite (FlagSplit.perpQuot F W ≃ₗ[K] FlagSplit.perpQuot F W) :=
     FlagSplit.finite_linearEquiv (K := K)
   calc Nat.card E ≤ Nat.card ρW.range * Nat.card ρM.range :=
-        FlagSplit.card_le_card_range_mul ρW ρM hker
+        card_le_card_range_mul ρW ρM hker
     _ ≤ p ^ (finrank K W / d) * p ^ (finrank K (FlagSplit.perpQuot F W) / d) :=
         Nat.mul_le_mul (FlagSplit.card_range_le_pow_div ρW hp hpK hd hdiv hcommE hexpE)
           (FlagSplit.card_range_le_pow_div ρM hp hpK hd hdiv hcommE hexpE)

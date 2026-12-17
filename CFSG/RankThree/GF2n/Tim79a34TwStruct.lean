@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34TwDefs
 public import CFSG.RankThree.GF2n.Tim79a34SpFacts
 public import CFSG.RankThree.GF2n.Tim79a34TwSplit
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.RankThree.GF2n.Tim79a
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.CaseM
   CFSG.Timmesfeld.Transvection CFSG.LieType.Universal.Symplectic
 open scoped commutatorElement
-
-theorem tw_eq_one_of_card_two {F : Type} [Field F] (hF : Nat.card F = 2) {c : F} (hc : c ≠ 0) :
-    c = 1 := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : F)).1 hF
-  by_contra h1
-  have h0 : (0 : F) = y := huniq 0 zero_ne_one
-  have hcy : c = y := huniq c h1
-  exact hc (hcy.trans h0.symm)
 
 theorem tw_mat_eq_spTrans_one {n : ℕ} {F : Type} [Field F] (hF : Nat.card F = 2)
     {a : Fin n ⊕ Fin n → F} {T : Subgroup (StatedSp n F)} (hT : IsTransGroup a T)
@@ -30,7 +23,7 @@ theorem tw_mat_eq_spTrans_one {n : ℕ} {F : Type} [Field F] (hF : Nat.card F = 
     apply ht1
     apply SpExtras.mat_injective
     rw [hc, ModelRank.spTrans_zero, map_one]
-  rw [hc, tw_eq_one_of_card_two hF hc0]
+  rw [hc, eq_one_of_card_two hF hc0]
 
 theorem tw_exists_mem_of_transvection {Γ : Type} [Group Γ] {n : ℕ} {F : Type} [Field F]
     {φ : Γ →* StatedSp n F} (hsurj : Function.Surjective φ) {D : Set Γ}

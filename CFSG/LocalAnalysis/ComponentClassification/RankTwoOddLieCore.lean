@@ -131,7 +131,7 @@ theorem Hyp46.false_of_highestRootData [Finite H] (h : Hyp46 B T X)
     exact _root_.exists_ne 1
   have ht₀1' : t₀ ≠ 1 := fun h1 => ht₀1 (Subtype.ext h1)
   have hJ'X : J' ≤ normalizer (X : Set H) := fun x hx =>
-    h.inf_centralizer_le_of_mem ht₀ ht₀1' (Subgroup.mem_inf.mpr ⟨mem_sup_right (hJ'B hx), by
+    h.inf_centralizer_le_of_mem ht₀ ht₀1' (Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_right (hJ'B hx), by
       rw [mem_centralizer_singleton_iff]
       exact (mem_centralizer_iff.mp (hTJ'C ht₀)) x hx⟩)
   have hBX : B ≤ normalizer (X : Set H) := by

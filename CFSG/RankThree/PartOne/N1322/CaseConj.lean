@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.N1322.CaseBasic
 public import CFSG.RankThree.PartOne.N1322.CoreHyp
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

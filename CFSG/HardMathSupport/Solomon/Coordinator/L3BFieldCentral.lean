@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510
 import CFSG.HardMathSupport.Timmesfeld.Proving.CoatomStep
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,27 +18,6 @@ open scoped commutatorElement
 section Layer
 
 variable {Y : Type*} [Group Y]
-
-theorem l3bf_glaPComponent_self {S : Subgroup Y} (hq : CFSG.Open.IsQuasisimple ↥S)
-    (hO : GLAPPrimeCore 3 ↥S = ⊥) : GLAPComponent 3 S S := by
-  have hker : (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)).ker = ⊥ := by
-    rw [QuotientGroup.ker_mk', hO]
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)) :=
-    (MonoidHom.ker_eq_bot_iff _).1 hker
-  have hL : (S.subgroupOf S).map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S)) = ⊤ := by
-    rw [Subgroup.subgroupOf_self, Subgroup.map_top, MonoidHom.range_eq_top]
-    exact QuotientGroup.mk'_surjective _
-  refine ⟨le_rfl, IsSubnormal.refl S, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · rw [hL]; exact IsSubnormal.refl _
-  · rw [hL]
-    let e : ↥S ≃* ↥(⊤ : Subgroup (↥S ⧸ GLAPPrimeCore 3 ↥S)) :=
-      (MulEquiv.ofBijective (QuotientGroup.mk' (GLAPPrimeCore 3 ↥S))
-        ⟨hinj, QuotientGroup.mk'_surjective _⟩).trans Subgroup.topEquiv.symm
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq
-  · intro J hJ _ h
-    have h1 : J.subgroupOf S = S.subgroupOf S := Subgroup.map_injective hinj h
-    rw [Subgroup.subgroupOf_self] at h1
-    exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hJ)
 
 variable [Finite Y]
 
@@ -71,33 +54,24 @@ theorem l3bf_layer_of_normal_perfect {F S : Subgroup Y} (hSF : S ≤ F)
     exact Subgroup.mem_bot.2 (orderOf_eq_one_iff.1 h6)
   have hOF' : GLAPPrimeCore 3 ↥F = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ F.subtype_injective).1 hOF
-  have hself := l3bf_glaPComponent_self hq hO
+  have hself := glaPComponent_self_of_quasisimple hq hO
   have comp : ∀ J : Subgroup Y, GLAPComponent 3 F J ↔ J = S := by
     intro J
     constructor
     · intro hJ
       have hJF : J ≤ F := hJ.1
       have hJS : J ≤ S := hperf J hJF (glaPComponent_perfect hJ)
-      have hsn : IsSubnormal J S := isSubnormal_of_le_of_le hJ.2.1 hJS hSF
+      have hsn : IsSubnormal J S := Quasithin.A3.subnormal_of_le_of_le hJ.2.1 hJS hSF
       exact eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hJ)
-        (glaPComponent_ne_bot hJ)
+        (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ)
     · rintro rfl
-      exact glaPComponent_of_normal_sub hp hSF hnorm hself
+      exact LocalBalance.l28b_T3_component_of_normal hp hSF hnorm hself
   refine ⟨hOF', comp, le_antisymm (sSup_le fun A hA => ?_) (le_sSup ((comp S).2 rfl))⟩
   exact ((comp A).1 hA).le
 
 end Layer
 
 section Cover
-
-theorem l3bf_center_eq_bot {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
 
 theorem l3bf_quasisimple_of_cover {L S : Type*} [Group L] [Group S] [IsSimpleGroup S]
     (hnab : ∃ a b : S, a * b ≠ b * a) (f : L →* S) (hf : Function.Surjective f)
@@ -114,7 +88,7 @@ theorem l3bf_quasisimple_of_cover {L S : Type*} [Group L] [Group S] [IsSimpleGro
         intro g
         obtain ⟨y, rfl⟩ := hf g
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx y]
-      rw [l3bf_center_eq_bot hnab, Subgroup.mem_bot] at h1
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at h1
       exact h1
   have e : L ⧸ Subgroup.center L ≃* S :=
     (QuotientGroup.quotientMulEquivOfEq hc.symm).trans (QuotientGroup.quotientKerEquivOfSurjective f hf)
@@ -153,17 +127,6 @@ section Central
 
 variable {Y H : Type*} [Group Y] [Group H]
 
-theorem l3bf_commutator_central_mul {x y z w : Y} (hz : z ∈ Subgroup.center Y)
-    (hw : w ∈ Subgroup.center Y) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have hw' := Subgroup.mem_center_iff.1 hw
-  simp only [commutatorElement_def]
-  calc x * z * (y * w) * (x * z)⁻¹ * (y * w)⁻¹
-      = x * (z * (y * w) * z⁻¹) * x⁻¹ * (w⁻¹ * y⁻¹) := by group
-    _ = x * (y * w) * x⁻¹ * (w⁻¹ * y⁻¹) := by rw [← hz' (y * w), mul_inv_cancel_right]
-    _ = x * y * (w * x⁻¹ * w⁻¹) * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [← hw' x⁻¹, mul_inv_cancel_right]
-
 theorem l3bf_commutator_le_of_map_le {π : Y →* H}
     (hker : ∀ y, π y = 1 → y ∈ Subgroup.center Y) {M M' : Subgroup Y}
     (h : M.map π ≤ M'.map π) : ⁅M, M⁆ ≤ ⁅M', M'⁆ := by
@@ -176,7 +139,7 @@ theorem l3bf_commutator_le_of_map_le {π : Y →* H}
   have hzb : b'⁻¹ * b ∈ Subgroup.center Y :=
     hker _ (by rw [map_mul, map_inv, hbb, inv_mul_cancel])
   have e : ⁅a, b⁆ = ⁅a', b'⁆ := by
-    have := l3bf_commutator_central_mul (x := a') (y := b') hza hzb
+    have := commutatorElement_mul_center (d := a') (d' := b') hza hzb
     rwa [mul_inv_cancel_left, mul_inv_cancel_left] at this
   rw [e]
   exact Subgroup.commutator_mem_commutator ha' hb'
@@ -224,7 +187,7 @@ theorem l3bf_central_fixed {π : Y →* H} (hπ : Function.Surjective π)
       rw [SetLike.mem_coe, hC]
       have e1 : α x = x * (x⁻¹ * α x) := by group
       have e2 : α y = y * (y⁻¹ * α y) := by group
-      rw [map_commutatorElement, e1, e2, l3bf_commutator_central_mul hx hy]
+      rw [map_commutatorElement, e1, e2, commutatorElement_mul_center hx hy]
     calc S = ⁅S, S⁆ := hSperf.symm
       _ ≤ ⁅D, D⁆ := Subgroup.commutator_mono hSD hSD
       _ ≤ C.map π := this
@@ -400,21 +363,6 @@ theorem L3BFixData.conj {φ : MulAut P} (h : L3BFixData φ) (γ : MulAut P) :
     rw [hC]
     exact ⟨d₀ ^ 3, h.cube d₀ hd₀, by simp⟩
 
-theorem l3bf_perfect_eq_bot_of_solvable {G : Type*} [Group G] {J D : Subgroup G} (hJD : J ≤ D)
-    (hs : Group.IsSolvable ↥D) (hp : ⁅J, J⁆ = J) : J = ⊥ := by
-  have : Group.IsSolvable ↥J :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJD)
-  by_contra hne
-  have hnt : Nontrivial ↥J := (Subgroup.nontrivial_iff_ne_bot J).2 hne
-  have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥J
-  have h2 : commutator ↥J = ⊤ := by
-    have e1 : (commutator ↥J).map J.subtype = ⁅J, J⁆ := by
-      rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    have e2 : (⊤ : Subgroup ↥J).map J.subtype = J := by
-      rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact Subgroup.map_injective J.subtype_injective (e1.trans (hp.trans e2.symm))
-  exact lt_irrefl _ (h2 ▸ h1)
-
 theorem l3bf_solvable_of_commutator_le {P : Type*} [Group P] {D T : Subgroup P}
     (hT : Group.IsSolvable ↥T) (h : ⁅D, D⁆ ≤ T) : Group.IsSolvable ↥D := by
   have hmap : (commutator ↥D).map D.subtype = ⁅D, D⁆ := by
@@ -459,7 +407,7 @@ theorem l3bf_layer_bot {π : Y →* H} (hker : ∀ y, π y = 1 → y ∈ Subgrou
     rw [← hc, (hC j).1 (hJC hj)]
   have h1 : ⁅J.map π, J.map π⁆ = J.map π := by
     rw [← Subgroup.map_commutator, hperf]
-  have h2 := l3bf_perfect_eq_bot_of_solvable hJD hs h1
+  have h2 := eq_bot_of_commutator_eq_self_of_le hJD hs h1
   have hJZ : J ≤ Subgroup.center Y := by
     intro j hj
     apply hker
@@ -473,7 +421,7 @@ theorem l3bf_layer_bot {π : Y →* H} (hker : ∀ y, π y = 1 → y ∈ Subgrou
     have := Subgroup.mem_center_iff.1 (hJZ ha) b
     rw [mul_assoc, ← this]
     group
-  exact (glaPComponent_ne_bot hJ (hperf ▸ h3)).elim
+  exact (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hJ (hperf ▸ h3)).elim
 
 variable [Finite Y]
 

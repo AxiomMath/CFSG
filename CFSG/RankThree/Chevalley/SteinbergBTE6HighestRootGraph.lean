@@ -145,12 +145,6 @@ theorem e6HR_nbeta_commute {h : ModGL TwistTag.E6.tag K}
   obtain ⟨h0, hp, hm⟩ := e6HR_beta_orth j hj
   exact commute_of_strongly_orth (sixTorus_isRoot j) h0 hp hm ⟨_, rfl⟩ hh
 
-theorem diagramMap_conj_eq_twistHom (g : ModGL TwistTag.E6.tag K) :
-    diagramMap TwistTag.E6 K * g * (diagramMap TwistTag.E6 K)⁻¹ =
-      twistHom TwistTag.E6 K (RingHom.id K) g := by
-  rw [← conj_diagramMap_eq_twistHom]
-  rfl
-
 theorem diagramMap_fix_e4 {g : ModGL TwistTag.E6.tag K}
     (hg : g ∈ rootSubgroup TwistTag.E6.tag K (Pi.single (e6HRIdx 3) 1) ⊔
       rootSubgroup TwistTag.E6.tag K (-Pi.single (e6HRIdx 3) 1)) :
@@ -163,7 +157,7 @@ theorem diagramMap_fix_e4 {g : ModGL TwistTag.E6.tag K}
     constructor
     · rintro _ ⟨c, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, pinnedX_single]
-      have h := diagramMap_conj_eq_twistHom (K := K) (xUnit TwistTag.E6.tag K (e6HRIdx 3) c)
+      have h := E6SignedGraph.conjP_eq_twistHom (K := K) (xUnit TwistTag.E6.tag K (e6HRIdx 3) c)
       rw [twistHom_xUnit, hp3, RingHom.id_apply] at h
       calc xUnit TwistTag.E6.tag K (e6HRIdx 3) c * diagramMap TwistTag.E6 K =
             (diagramMap TwistTag.E6 K * xUnit TwistTag.E6.tag K (e6HRIdx 3) c *
@@ -171,7 +165,7 @@ theorem diagramMap_fix_e4 {g : ModGL TwistTag.E6.tag K}
         _ = _ := by group
     · rintro _ ⟨c, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, pinnedX_neg_single]
-      have h := diagramMap_conj_eq_twistHom (K := K) (yUnit TwistTag.E6.tag K (e6HRIdx 3) c)
+      have h := E6SignedGraph.conjP_eq_twistHom (K := K) (yUnit TwistTag.E6.tag K (e6HRIdx 3) c)
       rw [twistHom_yUnit, hp3, RingHom.id_apply] at h
       calc yUnit TwistTag.E6.tag K (e6HRIdx 3) c * diagramMap TwistTag.E6 K =
             (diagramMap TwistTag.E6 K * yUnit TwistTag.E6.tag K (e6HRIdx 3) c *
@@ -188,7 +182,7 @@ theorem diagramMap_fix_theta {g : ModGL TwistTag.E6.tag K}
   set W := ((sixTorusWord 3).map fun i => weylElt TwistTag.E6.tag K i 1).prod with hWdef
   have hWe : (coxeterSystem TwistTag.E6.tag).wordProd (sixTorusWord 3) •
       (Pi.single (e6HRIdx 3) 1 : Fin TwistTag.E6.tag.rank → ℤ) = e6HighestRoot := by
-    rw [wordProd_smul]
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact (sixTorus_foldr_root 3).1
   have hWn : (coxeterSystem TwistTag.E6.tag).wordProd (sixTorusWord 3) •
       (-Pi.single (e6HRIdx 3) 1 : Fin TwistTag.E6.tag.rank → ℤ) = -e6HighestRoot := by
@@ -203,7 +197,7 @@ theorem diagramMap_fix_theta {g : ModGL TwistTag.E6.tag K}
   rw [hθ] at hg
   obtain ⟨h, hh, rfl⟩ := hg
   have hPW : diagramMap TwistTag.E6 K * W * (diagramMap TwistTag.E6 K)⁻¹ = W := by
-    rw [diagramMap_conj_eq_twistHom, hWdef, ← sixTorusH_eq]
+    rw [E6SignedGraph.conjP_eq_twistHom, hWdef, ← sixTorusH_eq]
     exact twistHom_sixTorusH (RingHom.id K) 3
   have hPh := diagramMap_fix_e4 hh
   change diagramMap TwistTag.E6 K * (W * h * W⁻¹) * (diagramMap TwistTag.E6 K)⁻¹ = W * h * W⁻¹
@@ -355,3 +349,19 @@ theorem E6_highest_root_graph_fixed_and_signed_order_five_descent (K : Type) [Fi
         rfl
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.StandardType.TwE6RootAs
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.Chevalley
+
+public theorem w0_smul_permLattice (x : Fin TwistTag.E6.tag.rank → ℤ) :
+    e6HRReflProd • permLattice TwistTag.E6.perm x = -x := by
+  rw [e6HRReflProd_smul]
+  have h := permLattice_permLattice_symm TwistTag.E6.perm x
+  rw [show TwistTag.E6.perm.symm = TwistTag.E6.perm by decide] at h
+  rw [h]
+
+end CFSG.StandardType.TwE6RootAs

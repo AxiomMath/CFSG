@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesInvol
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,16 +13,10 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem ffE8Hyp_toSign_neg_one : toSign (-1 : (ZMod 3)ˣ) = -1 := by decide
-
 private def ffE8Hyp_w : Fin 2 → (ZMod 3)ˣ := ![1, -1]
 
 private theorem ffE8Hyp_sq_sub_sq_one :
     ∀ x y : ZMod 3, x ^ 2 - y ^ 2 = 1 → y = 0 ∧ (x = 1 ∨ x = -1) := by
-  decide
-
-private theorem ffE8Hyp_sq_sub_sq_neg :
-    ∀ x y : ZMod 3, x ^ 2 - y ^ 2 = -1 → x = 0 ∧ (y = 1 ∨ y = -1) := by
   decide
 
 private theorem ffE8Hyp_fin2_decomp (f : Fin 2 → ZMod 3) :
@@ -48,7 +43,7 @@ theorem ffE8Hyp_exists_ab (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
     rw [h]
     decide
   have hQ₀ : Q₀.Nondegenerate := by
-    refine QuadraticMap.nondegenerate_weightedSumSquares (fun i => ?_)
+    refine QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr (fun i => ?_)
     rw [isRegular_iff_ne_zero]
     fin_cases i <;> decide
   have hQ₀sign : quadSign Q₀ = 1 := by
@@ -59,7 +54,7 @@ theorem ffE8Hyp_exists_ab (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
     have hprod : (∏ i : Fin 2, toSign (w i)) = -1 := by
       rw [Fin.prod_univ_two,
         show w 0 = (1 : (ZMod 3)ˣ) from rfl, show w 1 = (-1 : (ZMod 3)ˣ) from rfl,
-        map_one, ffE8Hyp_toSign_neg_one]
+        map_one, toSign_neg_one]
       decide
     rw [hprod]
     decide
@@ -116,7 +111,8 @@ theorem ffE8Hyp_exists_ab (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
         rw [Pi.single_eq_same, Pi.single_eq_of_ne (by decide : (0 : Fin 2) ≠ 1),
           mul_zero, mul_zero]
       · rw [Pi.single_eq_of_ne hm0, zero_mul, mul_zero]
-    rw [hsum, smul_zero]
+    simp only [smul_eq_mul]
+    rw [hsum, mul_zero]
   let a : fixSp t := e.symm (Pi.single 0 (1 : ZMod 3))
   let b : fixSp t := e.symm (Pi.single 1 (1 : ZMod 3))
   refine ⟨(a : V), (b : V), a.2, b.2, ?_, ?_, ?_, ?_⟩
@@ -173,7 +169,7 @@ theorem ffE8Hyp_comm (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 
     have h1b : x' ^ 2 - y' ^ 2 = -1 := by
       rw [← hexpb, ← hx'y']
       exact hQgb
-    obtain ⟨hx'0, hy'⟩ := ffE8Hyp_sq_sub_sq_neg x' y' h1b
+    obtain ⟨hx'0, hy'⟩ := quat_sq_sub_sq x' y' h1b
     constructor
     · rcases hx with hx | hx
       · left; rw [hxy, hy, hx]; simp

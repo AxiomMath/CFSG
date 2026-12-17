@@ -24,7 +24,7 @@ open CFSG Subgroup Equiv
       (∀ g ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
         g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) →
       ∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)), x * x = 1 →
-        (ρ ⟨x, hHN hx⟩).support.card = 4 →
+        (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
           centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)
 
 @[expose] def SignalizerCaseTwoFinishInput : Prop :=
@@ -40,7 +40,7 @@ open CFSG Subgroup Equiv
       (∀ g ∈ normalizer (Sol78.signalizerCompletion E E : Set X),
         g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) →
       (∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)), x * x = 1 →
-        (ρ ⟨x, hHN hx⟩).support.card = 4 →
+        (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
           centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) →
       (∀ g : X, g * t * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X) →
         g ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) →
@@ -68,14 +68,6 @@ open CFSG Subgroup Equiv
       J ⊔ FooteLit.oddCoreIn M = M → False
 
 variable {X : Type} [Group X]
-
-theorem odd_orderOf_of_mem_oddCoreIn [Finite X] {H : Subgroup X} {g : X}
-    (hg : g ∈ (pPrimeCore 2 ↥H).map H.subtype) : Odd (orderOf g) := by
-  obtain ⟨h, hh, rfl⟩ := hg
-  have h1 := orderOf_dvd_natCard (⟨h, hh⟩ : ↥(pPrimeCore 2 ↥H))
-  rw [Subgroup.orderOf_mk] at h1
-  rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
-  exact Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right h1 pPrimeCore_coprime_card)
 
 theorem signalizerCompletionTrivial_of_cases (h33 : Sol78.BalanceLemmaInput)
     (h35 : SignalizerLemma35) (hT13 : Sol76T13.SolomonThm13Simple)
@@ -127,7 +119,7 @@ theorem signalizerCompletionTrivial_of_cases (h33 : Sol78.BalanceLemmaInput)
     have hk := hker (by omega)
     have hkerO' := hkerO (by omega)
     have hA4 : ∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)),
-        x * x = 1 → (ρ ⟨x, hHN hx⟩).support.card = 4 →
+        x * x = 1 → (ρ ⟨x, hHN hx⟩).supportFinset.card = 4 →
           centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) :=
       fun x hx hx2 hx4 => S.centralizer_le_of_four_of_add_four h33 h35 hT13 hML hSch hMH
         hMpc hJM hHN rfl hkerO' hρ hx hx2 hx4

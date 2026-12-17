@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.SylowCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

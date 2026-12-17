@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A720c
 public import CFSG.Quasithin.H13.L32A721Ma
 public import CFSG.Quasithin.H13.L32A721Mb
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {T V : Subgroup G}
     (↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)) →* (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V)) :=
   QuotientGroup.map _ _ (Subgroup.inclusion hle) fun x hx => by
     rw [Subgroup.mem_comap]
-    exact C2Six.mem_pCore_two_iff.mpr (hO (C2Six.mem_pCore_two_iff.mp hx))
+    exact KGFFZ.mem_pCore_iff'.mpr (hO (KGFFZ.mem_pCore_iff'.mp hx))
 
 omit [Finite G] in
 theorem iotaK_mk (hle : hz T V ≤ mK T V) (hO : pCoreOf 2 (hz T V) ≤ pCoreOf 2 (mK T V))
@@ -34,9 +35,9 @@ theorem iotaK_injective (hle : hz T V ≤ mK T V) (hO : pCoreOf 2 (hz T V) ≤ p
   intro x hx
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective _ x
   rw [MonoidHom.mem_ker, iotaK_mk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    C2Six.mem_pCore_two_iff] at hx
+    KGFFZ.mem_pCore_iff'] at hx
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    C2Six.mem_pCore_two_iff]
+    KGFFZ.mem_pCore_iff']
   exact hO' hx
 
 omit [Finite G] in
@@ -207,7 +208,7 @@ theorem comm_r1bar_centralizer (hO : pCoreOf 2 (mK T V) = pCoreOf 2 (hz T V))
     rw [E.r1bar_eq hO] at hr
     exact hr.2
   have hrN : r ∈ Subgroup.normalizer (C : Set (↥(mK T V) ⧸ CFSG.pCore 2 ↥(mK T V))) := by
-    refine mem_normalizer_of_conj_mem_721 fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     have hx' : r⁻¹ * x * r⁻¹⁻¹ ∈ X := (inferInstance : X.Normal).conj_mem x hx r⁻¹

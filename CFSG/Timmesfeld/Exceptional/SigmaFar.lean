@@ -5,6 +5,8 @@ public import CFSG.Timmesfeld.Exceptional.SigmaFarCheckK24
 public import CFSG.Timmesfeld.Exceptional.SigmaFarCheck7560
 public import Certificates.Certificate15952
 public import CFSG.Timmesfeld.Exceptional.Coxeter
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,8 +23,8 @@ open TwoLines
 theorem conj_x₁ {x₀ x₁ c : G} (h0 : x₀ * x₀ = 1) (h1 : x₁ * x₁ = 1) (hc : c * c = 1)
     (h03 : (x₀ * c) ^ 3 = 1) (h13 : (x₁ * c) ^ 3 = 1) :
     c * x₀ * x₁ * c * x₁ * (c * x₀ * x₁ * c)⁻¹ = x₀ := by
-  have b0 := braid_of_mul_pow_three h0 hc h03
-  have b1 := braid_of_mul_pow_three h1 hc h13
+  have b0 := braid_of_pow_three h0 hc h03
+  have b1 := braid_of_pow_three h1 hc h13
   have hinv : (c * x₀ * x₁ * c)⁻¹ = c * x₁ * x₀ * c := by
     simp only [mul_inv_rev, inv_eq_of_mul_eq_one_right hc, inv_eq_of_mul_eq_one_right h0,
       inv_eq_of_mul_eq_one_right h1, mul_assoc]
@@ -143,8 +145,8 @@ theorem card_K_le : Finite (PresentedGroup (wordRels relsK)) ∧
     (fs := DataK24.fs) (ft := DataK24.ft) (fo := DataK24.fo) (refs := DataK24.refs)
     (pl := DataK24.pl) (ffi := DataK24.ffi) (live := DataK24.live)
     (rels := wordRels relsK) relsK DataK24.words (fun w hw => ⟨w, hw, rfl⟩)
-    Certificates.certificate15952.2.2.1 DataK24.live_zero (by norm_num) DataK24.facts_all
-    DataK24.cover_all
+    Certificates.certificate15952.2.2.1 DataK24.live_zero (by norm_num) CFSG.Timmesfeld.Moufang.SigmaFar.DataK24.facts_0
+    CFSG.Timmesfeld.Moufang.SigmaFar.DataK24.cover_0
   rwa [DataK24.liveCount_eq] at h
 
 theorem mk_mem_of_coverWalk_sub {m : ℕ} {rels : Set (FreeGroup (Fin m))}
@@ -194,9 +196,6 @@ theorem mk_mem_of_coverWalk_sub {m : ℕ} {rels : Set (FreeGroup (Fin m))}
     hsubs' hlive0 hN hfacts hcover hw hwalk
   rwa [evalWord_presLetter] at h
 
-theorem codes_subK : codes subK = Data7560.subs :=
-  Certificates.certificate15952.2.2.2.1
-
 theorem mk_wU_mem {H : Subgroup (PresentedGroup (wordRels relsF3))}
     (hsubs : ∀ w ∈ subK, PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk w) ∈ H) :
     PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk wU) ∈ H :=
@@ -206,20 +205,8 @@ theorem mk_wU_mem {H : Subgroup (PresentedGroup (wordRels relsF3))}
     (ft := Data7560.ft) (fo := Data7560.fo) (refs := Data7560.refs) (pl := Data7560.pl)
     (ffi := Data7560.ffi) (live := Data7560.live) relsF3 subK Data7560.words
     (fun w hw => ⟨w, hw, rfl⟩) hsubs Certificates.certificate15952.2.2.2.2.1
-    Data7560.live_zero (by norm_num) (by rw [codes_subK]; exact Data7560.facts_all)
+    Data7560.live_zero (by norm_num) (by rw [cert15952_3]; exact Data7560.facts_all)
     Data7560.cover_all wU Certificates.certificate15952.2.2.2.2.2.1
-
-theorem σ_rels : ∀ w ∈ relsF3, signedProd σ w = 1 :=
-  Certificates.certificate15952.2.2.2.2.2.2.1
-
-theorem σ_wU : signedProd σ wU = 1 :=
-  Certificates.certificate15952.2.2.2.2.2.2.2.1
-
-theorem w24_inj : ∀ i j : Fin 24, signedProd τ (w24 i) = signedProd τ (w24 j) → i = j :=
-  Certificates.certificate15952.2.2.2.2.2.2.2.2.1
-
-theorem w24_one : ∀ i : Fin 24, signedProd τ (w24 i) = 1 → i = 0 :=
-  Certificates.certificate15952.2.2.2.2.2.2.2.2.2
 
 theorem mk_wU : PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk wU) = 1 := by
   set x : Fin 3 → PresentedGroup (wordRels relsF3) := PresentedGroup.of with hxdef
@@ -227,7 +214,7 @@ theorem mk_wU : PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk wU) = 1 := by
   set y : Fin 3 → PresentedGroup (wordRels relsF3) := ![x 0, x 1, signedProd x wD] with hydef
   have hy : ∀ r ∈ relsK, signedProd y r = 1 := relsK_of_relsF3 hx
   set Φ := wordsHom relsK y hy with hΦ
-  set ψ := wordsHom relsF3 σ σ_rels with hψ
+  set ψ := wordsHom relsF3 σ cert15952_6 with hψ
   have hmk : ∀ w, PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk w) = signedProd x w :=
     fun w => (signedProd_of relsF3 w).symm
   have hu : PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk wU) ∈ Φ.range := by
@@ -251,15 +238,15 @@ theorem mk_wU : PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk wU) = 1 := by
     intro i
     simp only [hπ]
     rw [← signedProd_of relsK, hΦ, wordsHom_signedProd, map_signedProd, hψy]
-  have hinj : Function.Injective π := fun i j h => w24_inj i j (by rw [← hΨ, ← hΨ, h])
+  have hinj : Function.Injective π := fun i j h => cert15952_8 i j (by rw [← hΨ, ← hΨ, h])
   obtain ⟨hfin, hcard⟩ := card_K_le
   have hbij := hinj.bijective_of_nat_card_le (by simpa using hcard)
   obtain ⟨i, hi⟩ := hbij.2 k
   have hψu : ψ (PresentedGroup.mk (wordRels relsF3) (FreeGroup.mk wU)) = 1 := by
     rw [hmk, hψ, wordsHom_signedProd]
-    exact σ_wU
+    exact cert15952_7
   rw [← hk, ← hi, hΨ] at hψu
-  rw [← hk, ← hi, w24_one i hψu]
+  rw [← hk, ← hi, cert15952_9 i hψu]
   show Φ (PresentedGroup.mk (wordRels relsK) (FreeGroup.mk [])) = 1
   rw [show (FreeGroup.mk [] : FreeGroup (Fin 3)) = 1 from rfl, map_one, map_one]
 

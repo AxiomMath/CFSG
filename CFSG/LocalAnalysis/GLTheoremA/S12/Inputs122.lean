@@ -116,3 +116,50 @@ structure Inputs122 (G : Type) [Group G] [Finite G] (p : ℕ) : Prop where
   disj : SmallDisjointAt
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T263
+
+public theorem t263_exists_D4
+    {i : TauCeti.CFSGIndex} (hi : isD4any i) :
+    ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.D 4 q).Valid), q.p = 2 ∧
+      i = TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩ := by
+  cases i with
+  | lie idx =>
+    obtain ⟨d, hv⟩ := idx
+    cases d with
+    | D n q =>
+      rcases n with _ | _ | _ | _ | _ | n
+      · exact hi.elim
+      · exact hi.elim
+      · exact hi.elim
+      · exact hi.elim
+      · exact ⟨q, hv, hi, rfl⟩
+      · exact hi.elim
+    | _ => exact hi.elim
+  | _ => exact hi.elim
+
+end CFSG.LocalAnalysis.GLTheoremA.T263
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T171D4
+open CFSG.Yardstones.Md0ec50421ce4 (catalogIs onLie)
+set_option linter.unusedSectionVars false
+
+public theorem catalogIs_isD4any_of_lie_exists {S : Type} [Group S]
+    (h : catalogIs S (onLie fun i : TauCeti.LieTypeIndex =>
+      ∃ q : TauCeti.PrimePower, i = .D 4 q ∧ q.p = 2)) :
+    catalogIs S isD4any := by
+  obtain ⟨j, hj, hiso⟩ := h
+  cases j with
+  | lie i =>
+      obtain ⟨q, hiq, hqp⟩ := hj
+      refine ⟨.lie i, ?_, hiso⟩
+      simp only [isD4any, onLie]
+      rw [hiq]
+      exact hqp
+  | cyclic p hp => exact hj.elim
+  | alternating d hd => exact hj.elim
+  | sporadic n => exact hj.elim
+
+end CFSG.LocalAnalysis.GLTheoremA.T171D4

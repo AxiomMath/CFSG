@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S45RG
 public import CFSG.Quasithin.MS93.S45Phi4
 public import CFSG.Quasithin.MS93.S45Q4PD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

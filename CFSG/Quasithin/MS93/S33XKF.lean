@@ -55,18 +55,6 @@ end Perfect
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
 
-omit [Finite G] in
-theorem xq_comm {x y : G} (hx : x ∈ Xq M) (hy : y ∈ Xq M) : x * y = y * x := by
-  have hc : Xq M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-    (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M)).trans inf_le_right
-  exact (Subgroup.mem_centralizer_iff.mp (hc hx) y (Xq_le_pCoreOf M hy)).symm
-
-omit [Finite G] in
-theorem pCoreOf_comm_xq {o x : G} (ho : o ∈ pCoreOf 2 M) (hx : x ∈ Xq M) : o * x = x * o := by
-  have hc : Xq M ≤ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-    (PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M)).trans inf_le_right
-  exact Subgroup.mem_centralizer_iff.mp (hc hx) o ho
-
 theorem commutator_mem_uq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk : 2 ≤ k)
     (hXL : ⁅Xq M, L⁆ ≤ Uq M T L) {x : G} (hx : x ∈ Xq M) {g : G} (hg : g ∈ M) :
     g * x * g⁻¹ * x⁻¹ ∈ Uq M T L := by
@@ -92,7 +80,7 @@ theorem commutator_mem_uq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk 
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hl hx
   have hOS : pCoreOf 2 M ≤ S := fun o ho => by
-    refine ⟨pCoreOf_le' M ho, ?_⟩
+    refine ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M ho, ?_⟩
     rw [pCoreOf_comm_xq ho hx, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   have hMS : M ≤ S := by

@@ -17,15 +17,12 @@ open CFSG.KC.LL.HNX CFSG.KD.LgHNX
 @[expose] noncomputable def fixPart (G lo n v : Nat) : Bool :=
   Nat.beq (fixSum TX CM3 M G lo n) v
 
-private theorem fx_strictN (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem fixSum_succ (T : Nat → Nat) (CM3 M G lo n : Nat) :
     fixSum T CM3 M G lo (n + 1) =
       fixSum T CM3 M G lo n + fixLeaf T 464 CM3 M [G] (lo + n) (CFSG.KS.SporSch.hnxC (lo + n)) := by
   show CFSG.KC.Loop.strictN (fixSum T CM3 M G lo n) (fun a => Nat.add a
       (fixLeaf T (nat_lit 464) CM3 M [G] (Nat.add lo n) (CFSG.KS.SporSch.hnxC (Nat.add lo n)))) = _
-  rw [fx_strictN]
+  rw [KS.Ord.strictN_eqO]
   rfl
 
 theorem fixSum_append (T : Nat → Nat) (CM3 M G lo a : Nat) : ∀ b,

@@ -14,10 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
-theorem kLevel_psl_two_le (F : Type) [Field F] [Finite F] (h3 : Nat.card F % 3 ≠ 0)
-    (h4 : 4 ≤ Nat.card F) : kLevel 3 (StatedProj (StatedSL 2 F)) ≤ 2 :=
-  rtd_kLevel_psl_two_le F h3 h4
-
 theorem downLe_l2 (F : Type) [Field F] [Finite F] (h3 : Nat.card F % 3 ≠ 0)
     (h4 : 4 ≤ Nat.card F) : DownLe 3 2 (StatedProj (StatedSL 2 F)) := by
   obtain ⟨hsimple, hnc⟩ := rtd_isSimple_nonab_statedProj_two h4
@@ -27,11 +23,11 @@ theorem downLe_l2 (F : Type) [Field F] [Finite F] (h3 : Nat.card F % 3 ≠ 0)
     rw [rtd_fixSubgroup_one] at hI
     obtain ⟨g⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hI
     rw [kLevel_congr 3 g]
-    exact kLevel_psl_two_le F h3 h4
+    exact rtd_kLevel_psl_two_le F h3 h4
   · rcases CFSG.HardMathSupport.Solomon.Coordinator.l2Aut3Classification_holds F β hβ3 with
       h | hsolv | ⟨σ, φ, γ, hφ, hβ⟩
     · exact absurd h hβ1
-    · exact (rtd_false_of_component_of_solvable hsolv (rtd_commutator_le_self _) hI).elim
+    · exact (rtd_false_of_component_of_solvable hsolv (Subgroup.commutator_le_self _) hI).elim
     · obtain ⟨F₀, _, _, hcard, ⟨ψ⟩⟩ :=
         CFSG.HardMathSupport.Solomon.Coordinator.l2FieldFixed_holds F β hβ3 hβ1 σ φ γ hφ hβ
       have hF₀3 : Nat.card F₀ % 3 ≠ 0 := by
@@ -48,14 +44,14 @@ theorem downLe_l2 (F : Type) [Field F] [Finite F] (h3 : Nat.card F % 3 ≠ 0)
           exact h
         obtain ⟨g⟩ := rtd_nonempty_pSimple_equiv_of_simple Nat.prime_three hnc' hI
         rw [kLevel_congr 3 (g.trans ψ)]
-        exact kLevel_psl_two_le F₀ hF₀3 hF₀
+        exact rtd_kLevel_psl_two_le F₀ hF₀3 hF₀
       · have h2 : Nat.card F₀ = 2 := by
           have := Finite.one_lt_card (α := F₀)
           omega
         have := rtd_isSolvable_statedProj_two_of_card_two h2
         have : Group.IsSolvable ↥(fixSubgroup β) :=
           Group.isSolvable_of_isSolvable_injective (f := ψ.toMonoidHom) ψ.injective
-        exact (rtd_false_of_component_of_solvable inferInstance (rtd_commutator_le_self _)
+        exact (rtd_false_of_component_of_solvable inferInstance (Subgroup.commutator_le_self _)
           hI).elim
 
 theorem downLe_l3 (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 1) :

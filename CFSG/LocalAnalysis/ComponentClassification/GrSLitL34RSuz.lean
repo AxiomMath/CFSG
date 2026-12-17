@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7CF24Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCases
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSuzCheck
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -56,9 +57,9 @@ theorem pPrimeCore_fixedSubgroup_eq_bot
     · have hord : orderOf σ' = 2 :=
         orderOf_eq_prime (by rw [sq]; exact MulEquiv.ext fun y => hσ'2 y) h1
       have h := CatLeaf.oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-        (CatLeaf.mulAut_oddCore_eq_bot_of_sporadicOddCoreFree CatalogueU.sporadicOddCoreFree_Suz
+        (HarrisLit.N36.mulAut_oddCore_eq_bot CatalogueU.sporadicOddCoreFree_Suz
           hna e) hord
-      rwa [Sporadic.HeldB.oddCore_eq_pPrimeCore_two'] at h
+      rwa [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
   have hnorm : (((fixedSubgroup σ).map π).subgroupOf (fixedSubgroup σ')).Normal :=
     LocalAnalysis.ComponentInitial.fixedImage_normal (QuotientGroup.ker_mk' (center Q)).le
       (QuotientGroup.mk'_surjective (center Q)) hσ hσ'π
@@ -127,7 +128,7 @@ theorem suzDoubleCoverL34Input_of_centerGe
     GrS5.fusionZStar_eq_center_of_le hPq.1.commutator_eq_top (by rw [hPO]; exact bot_le)
   have hle : (center ↥P).map P.subtype ≤ center Q :=
     hGe Q hQ hZ ⟨e⟩ σ (MulEquiv.ext hσ) P hPF hPc
-      (LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZP) htype)
+      (Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZP) htype)
   have hZ6 : Nat.card (center Q) ∣ 6 := by
     let q : Q →* Blueprint.NativeSporadic.Suz :=
       e.toMonoidHom.comp (QuotientGroup.mk' (center Q))

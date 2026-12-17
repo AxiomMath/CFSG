@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderTransitive
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveZSInputs_2
 
 public section
 
@@ -111,39 +112,6 @@ theorem owR35g_e6_conj {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (W : Fin 5 → Z
   exact ⟨hgen, hclass⟩
 
 open CFSG.QuasithinUnique.Setup.Layer in
-private lemma owR35g_conj_mem_classRefl {p : ℕ} (hp : p.Prime) {U V : Type} [AddCommGroup U]
-    [Module (ZMod p) U] [AddCommGroup V] [Module (ZMod p) V] {Q : QuadraticForm (ZMod p) U}
-    {Q' : QuadraticForm (ZMod p) V} (e : U ≃ₗ[ZMod p] V) (he : ∀ v, Q' (e v) = Q v)
-    {c : ZMod p} {t : U ≃ₗ[ZMod p] U} (ht : t ∈ ClassRefl p Q c) :
-    e.symm.trans (t.trans e) ∈ ClassRefl p Q' c := by
-  have : Fact p.Prime := ⟨hp⟩
-  change autConj e t ∈ ClassRefl p Q' c
-  rcases ht with ⟨hr, hiso, a, hQa, hta⟩
-  refine ⟨⟨?_, ?_⟩, ?_, e a, ?_, ?_⟩
-  · rw [← map_mul, hr.1, map_one]
-  · have hrange : LinearMap.range
-        (((autConj e t : V ≃ₗ[ZMod p] V) : V →ₗ[ZMod p] V) - LinearMap.id) =
-        Submodule.map ((e : U ≃ₗ[ZMod p] V) : U →ₗ[ZMod p] V)
-          (LinearMap.range (((t : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - LinearMap.id)) := by
-      ext y
-      constructor
-      · rintro ⟨x, hx⟩
-        refine ⟨t (e.symm x) - e.symm x, ⟨e.symm x, rfl⟩, ?_⟩
-        rw [← hx]
-        simp [autConj_apply, sub_eq_add_neg]
-      · rintro ⟨w, ⟨u, hu⟩, hw⟩
-        refine ⟨e u, ?_⟩
-        rw [← hw, ← hu]
-        simp [autConj_apply, sub_eq_add_neg]
-    rw [hrange, LinearEquiv.finrank_map_eq, hr.2]
-  · intro v
-    calc Q' (autConj e t v) = Q (t (e.symm v)) := by rw [autConj_apply, he]
-      _ = Q (e.symm v) := hiso _
-      _ = Q' v := by rw [← he (e.symm v), e.apply_symm_apply]
-  · rw [he, hQa]
-  · rw [autConj_apply, e.symm_apply_apply, hta, map_neg]
-
-open CFSG.QuasithinUnique.Setup.Layer in
 theorem owR35g_e6_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [AddCommGroup U]
     [Module (ZMod p) U] (Q : QuadraticForm (ZMod p) U) (e : U ≃ₗ[ZMod p] (Fin 5 → ZMod p))
     (W : Fin 5 → ZMod p) (he : ∀ v, Q v = ∑ i, W i * (e v i) ^ 2)
@@ -207,9 +175,9 @@ theorem owR35g_e6_frame {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Type} [Add
     ext t
     constructor
     · rintro ⟨s0, hs0, rfl⟩
-      exact owR35g_conj_mem_classRefl hp e.symm he'' hs0
+      exact owNm_conj_mem_classRefl hp e.symm he'' hs0
     · intro ht
-      refine ⟨autConj e t, owR35g_conj_mem_classRefl hp e he' ht, ?_⟩
+      refine ⟨autConj e t, owNm_conj_mem_classRefl hp e he' ht, ?_⟩
       ext x
       simp [autConj_apply]
   have hrange : (⇑(autConj e.symm).toMonoidHom) '' Set.range s =
@@ -407,7 +375,7 @@ theorem owR35_e6Frame {U : Type} [AddCommGroup U] [Module (ZMod 3) U] [Module.Fi
   have hcinv : c⁻¹ * c = 1 := inv_mul_cancel₀ hc
   have hu : c⁻¹ ≠ 0 := inv_ne_zero hc
   have hcl : ClassRefl 3 Q c = ClassRefl 3 (c⁻¹ • Q) 1 := by
-    rw [owR35_classRefl_smul_form Q c c⁻¹ hu, hcinv]
+    rw [owR34_classRefl_smul_gen Q c c⁻¹ hu, hcinv]
   rw [hcl] at hneg ⊢
   have hQ1 : (QuadraticMap.polarBilin (c⁻¹ • Q)).Nondegenerate := owR35_nondeg_smul Q hQ hu
   have hw1 : ∀ i, c⁻¹ * w i = 1 ∨ c⁻¹ * w i = 2 := by

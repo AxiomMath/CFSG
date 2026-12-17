@@ -22,6 +22,7 @@ import CFSG.ClassicalInvolution.WeakCT.TorusAgree
 import CFSG.LieType.CurtisTits.SpecialLinear
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem k35Good_of_psu {X : Type} [Group X] {n r f : ℕ} (hm : StatedClassicalM
     have hn8 : 8 ≤ n := by have := Nat.le_of_dvd (by omega) h9n; omega
     have hK : 3 ∣ Nat.card K - 1 := by
       rw [h.card_eq_sq]
-      exact h3.trans (T1b.succ_dvd_sq_sub_one (Nat.one_le_pow _ _ h.prime.pos))
+      exact h3.trans (succ_dvd_sq_sub_one (Nat.one_le_pow _ _ h.prime.pos))
     obtain ⟨ω, hω, hω1⟩ := Hering214.exists_primitive_cube_root hK
     have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
     have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_RedDefs
 import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -158,7 +159,7 @@ theorem Triple113.cjk_mem_of_normalizes (Tr : Triple113 B L x) {t : Q}
           (x ^ (i : ℕ) * t)⁻¹ := by group
         _ = 1 := by rw [h]; group
     apply Tr.not_mem
-    refine t113_mem_normalizer_of_commute fun j hj => ?_
+    refine mem_normalizer_of_commutes fun j hj => ?_
     rw [hL j hj]; simp
   obtain ⟨g, hg, hMg⟩ := hex
   obtain ⟨n, hn, hgn⟩ := Tr.cjk_conj_B hg
@@ -245,7 +246,7 @@ theorem Triple113.cjk_Y12_comm_L (Tr : Triple113 B L x) {y : Q} (hy : y ∈ L) :
 
 theorem cjk_mem_normalizer_zpowers {u e : Q} (h : e * u = u * e) :
     e ∈ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup Q) : Set Q) :=
-  t113_mem_normalizer_of_commute fun j hj => by
+  mem_normalizer_of_commutes fun j hj => by
     obtain ⟨n, rfl⟩ := hj
     exact (Commute.zpow_right (show Commute e u from h) n).eq
 
@@ -417,9 +418,9 @@ theorem caseJK113_of_tables (Tb : Tables113) : CaseJK113 := by
       Subgroup.normalizer ((S1.map L.subtype : Subgroup Q) : Set Q) := by
     refine sup_le (sup_le (Subgroup.zpowers_le.2 (Tr.cjk_normalizes ha S1 hS1)) (fun b hb => ?_))
       (fun z hz => ?_)
-    · exact t113_mem_normalizer_of_commute fun j hj =>
+    · exact mem_normalizer_of_commutes fun j hj =>
         (Tr.B0_comm_K hb j (Tr.L_le_K (hS1'L j hj))).symm
-    · exact t113_mem_normalizer_of_commute fun j hj =>
+    · exact mem_normalizer_of_commutes fun j hj =>
         (Tr.cjk_Y12_comm_L hyL z hz j (hS1'L j hj))
   have hE2le : (Subgroup.zpowers a ⊔ t113B0 B L) ⊔ t113Y12 x (y' : Q) ≤
       (⨆ g ∈ B, GLBConj g L) ⊔ B :=

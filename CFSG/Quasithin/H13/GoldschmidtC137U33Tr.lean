@@ -26,7 +26,7 @@ theorem card_map_cg (A : Subgroup (MulAut W)) : Nat.card ↥(A.map (cg e)) = Nat
   Subgroup.card_map_of_injective (cg_injective e)
 
 theorem fixV_map_cg (A : Subgroup (MulAut W)) :
-    fixV (A.map (cg e)) = (fixV A).map e.toMonoidHom := fixV_map_congr e A
+    fixV (A.map (cg e)) = (fixV A).map e.toMonoidHom := H11P.fixV_map_congr e A
 
 theorem card_fixV_map_cg (A : Subgroup (MulAut W)) :
     Nat.card ↥(fixV (A.map (cg e))) = Nat.card ↥(fixV A) := by

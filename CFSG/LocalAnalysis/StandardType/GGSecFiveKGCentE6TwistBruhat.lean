@@ -38,7 +38,6 @@ import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeNonsplit
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.Reduction
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicHolds
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
@@ -105,16 +104,12 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssembly
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.B15P4LayerDict
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -130,7 +125,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KF.F128Count
 import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -138,13 +132,8 @@ import CFSG.RankThree.PartOne.RF4.FinalSec66
 import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Co1.Module.Co2Stab
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.J4SNoCompCover
@@ -161,10 +150,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import CFSG.Walter.Bender1970.S3.Setup
 import CFSG.Walter.JRFacts
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate100
 import Certificates.Certificate101
@@ -181,16 +168,7 @@ import Certificates.Certificate12
 import Certificates.Certificate16005
 import Certificates.Certificate16041
 import Certificates.Certificate19954
-import Certificates.Certificate2
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate3
 import Certificates.Certificate3044
@@ -232,6 +210,21 @@ import Certificates.Certificate96
 import Certificates.Certificate97
 import Certificates.Certificate98
 import Certificates.Certificate99
+import Certificates.Certificate7014
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryMat
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryField
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepairPair
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -83,7 +84,7 @@ theorem glAut_diagHom_of_pow {p : ℕ} (hp : p.Prime) {φ : K ≃+* K} (hφ : φ
   funext k
   apply Units.ext
   rw [Units.coe_map]
-  exact TableBUF.ringEquiv_apply_eq_of_pow_eq_one hp hφ (by
+  exact ringEquiv_fixes_rootsOfUnity hp hφ (by
     rw [← Units.val_pow_eq_pow_val, hσ k, Units.val_one])
 
 theorem semilinNorm_diagHom (β : Fin d → Kˣ) (φ : K ≃+* K) (m : ℕ) :

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -27,7 +31,7 @@ theorem HarrisHyp.card_le_of_le_pslRange (hH : HarrisHyp F) {P : Subgroup (PGamm
   have h2 : IsPGroup 2 (P.comap (incl F)) := hP.comap_of_injective _ (incl_injective F)
   obtain ⟨S, hS⟩ := h2.exists_le_sylow
   rw [← hmap, Subgroup.card_map_of_injective (incl_injective F),
-    ← card_sylow_eq hH.odd hH.sq hH.q4 S]
+    ← GSThmB.FieldOrd.card_sylow hH.odd hH.sq hH.q4 S]
   exact Subgroup.card_le_of_le hS
 
 theorem HarrisHyp.card_le_core (hH : HarrisHyp F) (hK : pGammaL2PSLRange F ≤ K)
@@ -117,7 +121,7 @@ theorem HarrisHyp.card_le_core (hH : HarrisHyp F) (hK : pGammaL2PSLRange F ≤ K
       have h1 : x ^ 2 ^ j = 1 := by
         have := congrArg Subtype.val hj
         simpa using this
-      rw [← right_pow, h1]
+      rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, h1]
       rfl
     refine ⟨SemidirectProduct.inr x.right, ⟨⟨⟨1, one_mem _, false, x.right, hgal, ?_⟩,
       hyr ▸ hinr⟩, ?_⟩, rfl⟩
@@ -143,13 +147,13 @@ theorem HarrisHyp.card_le_of_centralizer (hH : HarrisHyp F) (hK : pGammaL2PSLRan
     have := conj_mem_of_pslRange_le hK g⁻¹ hkK
     simpa [c, MulAut.conj_apply] using this
   have hQC' : Q.map c.toMonoidHom ≤ centralizer {c k} := by
-    rw [← map_centralizer_singleton]
+    rw [← map_centralizer_singleton_eq]
     exact Subgroup.map_mono hQC
   have h1 := hH.card_le_core hK hk' ((isFieldInvModel_conj_iff g⁻¹ k).mp hk) hQ' (hQ.map _) hQC'
   rw [card_map_mulEquiv, ← hH.sup_eq_of_shape hK hv'] at h1
   have h2 : ((T ⊓ pGammaL2PSLRange F) ⊔ zpowers v).map c.toMonoidHom =
       (stdTS F K ⊓ pGammaL2PSLRange F) ⊔ zpowers (c v) := by
-    rw [Subgroup.map_sup, map_inf_mulEquiv, map_zpowers_mulEquiv, pslRange_map_conj, hTg,
+    rw [Subgroup.map_sup, map_equiv_inf, map_zpowers_mulEquiv, pslRange_map_conj, hTg,
       map_conj_inv_map_conj]
   rw [← h2, card_map_mulEquiv] at h1
   exact h1

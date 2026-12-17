@@ -1,11 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovHSCheck
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
 public import CFSG.Sporadic.SmallOddCore.HSLocal
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieFix
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovBase
+import Certificates.Kernel.HS3850.Facts23005
+import Certificates.Kernel.HS3850.SmallFacts
+public import Certificates.Data.GSThmBCatalog5CovHS
 
 public section
 
@@ -30,7 +32,7 @@ theorem nfix_of_tabRep {t : Tab} {g : Equiv.Perm (Fin 3850)} (ht : TabRep t g) :
 theorem klein_parts :
     nfix hsT1 = 170 ∧ nfix hsT2 = 30 ∧ yPerm * yPerm = 1 ∧ yPerm ≠ 1 ∧ nfix yPerm = 30 ∧
       nfix (hsT2 * yPerm) = 30 := by
-  have h := covHS_klein_check
+  have h := KD.HS3850.kleinCheck_true
   simp only [kleinCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hp1, hs1⟩, hp2⟩, hs2⟩, hw⟩, hf1⟩, hf2⟩, hyy⟩, hy1⟩, hfy⟩, hfty⟩ := h
   have ht1 : TabRep t1Tab hsT1 := tabRep_natArr hp1 hs1
@@ -84,8 +86,8 @@ theorem outer_parts :
     normalOK 3850 qEnum.tabs c4Tabs c4Invs qGens = true ∧
     enumOK 3850 c4Tabs c4Enum = true ∧ c4Enum.tabs.size = 1920 ∧
     (c4Enum.tabs.toList.filter (commAll 3850 qGens)).length = 16 := by
-  have h := covHS_outer_check
-  simp only [outerCheck, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  have h := KD.HS3850.outerCheck_true
+  simp only [outerCheck, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hp, hw⟩, hq⟩, hqs⟩, hn⟩, hc⟩, hcs⟩, hcc⟩ := h
   exact ⟨fun k hk => hp k hk, by decide, hq, hqs, hn, hc, hcs, hcc⟩
 
@@ -160,7 +162,7 @@ theorem c4_no_component
     {B : Subgroup (Equiv.Perm (Fin 3850))} (hB : CFSG.Assembly.IsComponentOf B hsC4) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hQcard, hQC4, hC4Q, hC4cent⟩ := q_facts
-  rcases isComponentOf_le_or_commute hB hQC4 hC4Q with hle | hcomm
+  rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hB hQC4 hC4Q with hle | hcomm
   · exact not_le_of_isPGroup hB.2.2 (isPGroup_two_of_card (k := 4) (by rw [hQcard]; norm_num)) hle
   · have hle : B ≤ hsC4 ⊓ centralizer
         (genGroup 3850 qGens qPerm : Set (Equiv.Perm (Fin 3850))) := by
@@ -181,8 +183,8 @@ theorem outerC_no_small
   set C := CFSG.QuasithinUnique.Id2519.HSAut.outerC
   have : IsSimpleGroup ↥(commutator ↥C) := CFSG.QuasithinUnique.Id2519.HSAut.commutator_simple'
   have hc := (isComponentOf_iff_isComponent_subgroupOf hB.1).1 hB
-  have hle := CFSG.QuasithinUnique.Id2519.le_commutator_of_isQuasisimple hc.1
-  have htop := CFSG.QuasithinUnique.Id2519.isComponent_eq_top_of_isSimpleGroup
+  have hle := Monster.B.CTIB.commutator_le_of_isQuasisimple hc.1
+  have htop := OutcomeLocal.isComponent_eq_top_of_isSimpleGroup
     (CFSG.LocalCores.component_overgroup hc hle)
   have hBeq : B.subgroupOf C = commutator ↥C := le_antisymm hle (subgroupOf_eq_top.mp htop)
   let e : ↥B ≃* ↥(commutator ↥C) :=

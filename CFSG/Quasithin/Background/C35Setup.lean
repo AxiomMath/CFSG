@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C31BasicPf
 public import CFSG.Quasithin.Background.C35Insp
 public import CFSG.Quasithin.Background.C48Asm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,36 +14,13 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G] [Finite G] {H R M L V K : Subgroup G}
 
-omit [Finite G] in
-theorem conj_mem_centerOf {g z : G} (hg : g ∈ Subgroup.normalizer (K : Set G))
-    (hz : z ∈ centerOf K) : g * z * g⁻¹ ∈ centerOf K := by
-  obtain ⟨hzK, hzC⟩ := hz
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hzK, Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro k hk
-  have hk' : g⁻¹ * k * g⁻¹⁻¹ ∈ K :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) k).mp hk
-  have hc := Subgroup.mem_centralizer_iff.mp hzC _ hk'
-  calc k * (g * z * g⁻¹) = g * ((g⁻¹ * k * g⁻¹⁻¹) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * k * g⁻¹⁻¹)) * g⁻¹ := by rw [hc]
-    _ = g * z * g⁻¹ * k := by group
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centerOf (K : Subgroup G) :
-    Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (centerOf K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨conj_mem_centerOf hg, fun hz => ?_⟩
-  have := conj_mem_centerOf (Subgroup.inv_mem _ hg) hz
-  simpa [mul_assoc] using this
-
 theorem pCoreOf_eq_centerOf (hK : CFSG.Open.IsComponentOf K H) (hZ : IsPGroup 2 ↥(centerOf K)) :
     pCoreOf 2 K = centerOf K := by
   refine le_antisymm
     (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 K) (C31B.pCoreOf_le_centralizer hK)) ?_
   exact CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (centerOf K) K inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (Subgroup.le_normalizer.trans (normalizer_le_normalizer_centerOf K))) hZ
+      (Subgroup.le_normalizer.trans (H13.normalizer_le_normalizer_centerOf_self K))) hZ
 
 theorem centerOf_le_inf (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H)
     (hHN : H ≤ Subgroup.normalizer (K : Set G)) (hZ : IsPGroup 2 ↥(centerOf K)) :
@@ -52,7 +30,7 @@ theorem centerOf_le_inf (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H
   exact CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (centerOf K) H
     (inf_le_left.trans hK.1)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_left.trans hK.1)).mpr
-      (hHN.trans (normalizer_le_normalizer_centerOf K))) hZ
+      (hHN.trans (H13.normalizer_le_normalizer_centerOf_self K))) hZ
 
 theorem V_le_R (h : HypC28 H R M L V) : V ≤ R := by
   refine le_trans ?_ (C48.pCoreOf_conjClosure_le h)
@@ -75,20 +53,6 @@ theorem le_Y (h : HypC28 H R M L V) (hb : C31Basic H R M L V K) :
   le_inf hb.1 fun _ hx =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨(c2_9_two h).1 hx, Subgroup.le_normalizer (hb.1 hx)⟩
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_normalizer (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer ((Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx) (Subgroup.inv_mem _ hg)
-  · intro hx
-    have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) hx) hg
-    simpa [mul_assoc] using this
-
 theorem R_le_normalizer_Y (h : HypC28 H R M L V) (hb : C31Basic H R M L V K) :
     R ≤ Subgroup.normalizer
       ((K ⊓ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G) : Subgroup G) : Set G) := by
@@ -97,7 +61,7 @@ theorem R_le_normalizer_Y (h : HypC28 H R M L V) (hb : C31Basic H R M L V K) :
   have hrRK : r ∈ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hr, hrK⟩
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hrK, normalizer_le_normalizer_normalizer _ hrRK⟩
+    ⟨hrK, burnsideC2h_normalizer_le_normalizer_normalizer _ hrRK⟩
 
 theorem pCoreOf_Y (h22 : ASC22Two G) (h : HypC28 H R M L V) (hK : CFSG.Open.IsComponentOf K H) :
     pCoreOf 2 (K ⊓ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G)) = R ⊓ K :=
@@ -183,22 +147,10 @@ theorem evenLieType_or_alt_six {S : Type} [Group S]
   · exact Or.inl ⟨.Tits, 0, 1, h.1, Or.inr (Or.inr (Or.inl ⟨rfl, by decide, h⟩))⟩
   · exact Or.inl ⟨.PSL, n, 1, h.1, Or.inl ⟨by decide, h⟩⟩
 
-omit [Finite G] in
-theorem map_center_eq_centerOf (K : Subgroup G) :
-    (Subgroup.center ↥K).map K.subtype = centerOf K := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨y, hy⟩)
-  · rintro ⟨hxK, hx⟩
-    refine ⟨⟨x, hxK⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hx y y.2
-
 theorem pCore_eq_center (hK : CFSG.Open.IsComponentOf K H) (hZ : IsPGroup 2 ↥(centerOf K)) :
     CFSG.pCore 2 ↥K = Subgroup.center ↥K := by
   apply Subgroup.map_injective K.subtype_injective
-  rw [map_center_eq_centerOf]
+  rw [H13.S127.L5.map_center_eq_centerOf]
   exact pCoreOf_eq_centerOf hK hZ
 
 theorem asc22FourHyp_of (hK : CFSG.Open.IsComponentOf K H)
@@ -226,7 +178,7 @@ theorem asc22FourHyp_of (hK : CFSG.Open.IsComponentOf K H)
       ↥K ⧸ Subgroup.center ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hZ1).trans (QuotientGroup.quotientBot.trans e₁)
   rcases evenLieType_or_alt_six ht with ⟨t, n, f, hadm, hm⟩ | h6
-  · exact Or.inl ⟨t, n, f, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩
+  · exact Or.inl ⟨t, n, f, hadm, Blueprint.LieModel.of_mulEquiv e.symm hm⟩
   · obtain ⟨e6⟩ := h6
     exact Or.inr (Or.inl ⟨e.trans e6⟩)
 

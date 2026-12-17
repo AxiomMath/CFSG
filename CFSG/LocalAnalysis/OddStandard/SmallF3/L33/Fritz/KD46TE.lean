@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46T
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Bar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDTE
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.OddStandard.SmallF3.L33.KD.KD46
 open CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv SD SDKD
-
-theorem dbit8_one : dbit8 1 = 1 := by decide
-
-theorem conj_dbit8 : ∀ (u : (ZMod 8)ˣ) (b : ZMod 8) (u' : (ZMod 8)ˣ) (b' : ZMod 8),
-    dbit8 b' = 0 →
-    dbit8 (b + u * b' + u * u' * (-(u⁻¹ * b))) = 0 := by decide
 
 theorem conj_even_pE : ∀ (u : (ZMod 8)ˣ) (b : ZMod 8) (u' : (ZMod 8)ˣ) (b' : ZMod 8),
     dbit8 b = 0 →
@@ -33,7 +28,7 @@ theorem TE_eq : S.TE = pre A PTE := by
     refine ⟨hgT, ?_⟩
     obtain ⟨u, b, hub⟩ := ψX_mem_H8' hgT
     rw [← hub, mem_PTE]
-    rcases dbit8_eq b with hb | hb
+    rcases L2KD.dbit8_eq b with hb | hb
     · exact hb
     · exfalso
       have hk := mem_centralizer_iff.mp hgB S.k (mem_B_k S)
@@ -57,11 +52,6 @@ theorem TE_eq : S.TE = pre A PTE := by
       exact hk
 
 theorem mem_TE_iff {g : X} : g ∈ S.TE ↔ g ∈ A.T ∧ ψX A g ∈ PTE := by rw [TE_eq]; exact mem_pre
-
-theorem TE_le_T : S.TE ≤ A.T := by rw [TE_eq]; exact pre_le_T _
-
-theorem comm_B_TE {b g : X} (hb : b ∈ S.B) (hg : g ∈ S.TE) : b * g = g * b :=
-  mem_centralizer_iff.mp (mem_inf.mp hg).2 b hb
 
 theorem B_le_TE : S.B ≤ S.TE := fun _ hb =>
   mem_inf.mpr ⟨B_le_T S hb, mem_centralizer_iff.mpr fun _ hc => B_comm S hc hb⟩
@@ -94,7 +84,7 @@ theorem card_T_eq : Nat.card A.T = 2 * Nat.card S.TE := by
 
 theorem relIndex_TE : S.TE.relIndex A.T = 2 := by
   have h := relIndex_mul_card S.TE A.T
-  rw [inf_of_le_left (TE_le_T S), card_T_eq S] at h
+  rw [inf_of_le_left (KD8ab.TE_le_T S), card_T_eq S] at h
   have hpos : 0 < Nat.card S.TE := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos h
 
@@ -102,14 +92,14 @@ theorem odd_of_not_mem_TE {g : X} (hg : g ∈ A.T) (hgE : g ∉ S.TE) :
     ∃ u b, ψX A g = aff8 u b ∧ dbit8 b = 1 := by
   obtain ⟨u, b, hub⟩ := ψX_mem_H8' hg
   refine ⟨u, b, hub.symm, ?_⟩
-  rcases dbit8_eq b with hb | hb
+  rcases L2KD.dbit8_eq b with hb | hb
   · exact absurd ((mem_TE_iff S).mpr ⟨hg, by rw [← hub]; exact mem_PTE.mpr hb⟩) hgE
   · exact hb
 
 theorem d_not_mem_TE : S.d ∉ S.TE := by
   rw [mem_TE_iff, ψ_d]
   rintro ⟨-, h⟩
-  rw [d8, mem_PTE, dbit8_one] at h
+  rw [d8, mem_PTE, KD46.dbit8_one] at h
   exact one_ne_zero h
 
 theorem conj_mem_TE {g h : X} (hg : g ∈ A.T) (hh : h ∈ S.TE) : g * h * g⁻¹ ∈ S.TE := by
@@ -119,7 +109,7 @@ theorem conj_mem_TE {g h : X} (hg : g ∈ A.T) (hh : h ∈ S.TE) : g * h * g⁻�
   obtain ⟨u, b, hub⟩ := ψX_mem_H8' hg
   obtain ⟨u', b', hψ, hb'⟩ := hhP
   rw [ψX_conj hg hhT, ← hub, ← hψ, aff8_inv, aff8_mul, aff8_mul, mem_PTE]
-  exact conj_dbit8 u b u' b' hb'
+  exact KD46.conj_dbit8 u b u' b' hb'
 
 theorem conj_mem_B {g b : X} (hg : g ∈ A.T) (hb : b ∈ S.B) : g * b * g⁻¹ ∈ S.B := by
   obtain ⟨hbT, hbP⟩ := (mem_B_iff S).mp hb
@@ -182,10 +172,10 @@ theorem conj_E_of_mem_TE {g e : X} (hg : g ∈ S.TE) :
   · exact ⟨h.2, h.1⟩
 
 theorem TE_le_normalizer_E₁ : S.TE ≤ normalizer (S.E S.y : Set X) := fun _ hg =>
-  mem_normalizer_of_conj_mem fun _ he => (conj_E_of_mem_TE S hg).1 he
+  mem_normalizer_of_forall fun _ he => (conj_E_of_mem_TE S hg).1 he
 
 theorem TE_le_normalizer_E₂ : S.TE ≤ normalizer (S.E (S.x * S.y) : Set X) := fun _ hg =>
-  mem_normalizer_of_conj_mem fun _ he => (conj_E_of_mem_TE S hg).2 he
+  mem_normalizer_of_forall fun _ he => (conj_E_of_mem_TE S hg).2 he
 
 theorem mem_TE_of_mem_normalizer_E₁ {g : X} (hg : g ∈ A.T)
     (hgN : g ∈ normalizer (S.E S.y : Set X)) : g ∈ S.TE := by
@@ -210,15 +200,15 @@ theorem mem_TE_of_mem_normalizer_E₂ {g : X} (hg : g ∈ A.T)
 
 @[expose] noncomputable def Zt : Subgroup X := ⊥ ⊔ zpowers S.z ⊔ zpowers t
 
-theorem z_mem_Zt : S.z ∈ Zt S := mem_sup_left (mem_sup_right (mem_zpowers _))
+theorem z_mem_Zt : S.z ∈ Zt S := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem t_mem_Zt : t ∈ Zt S := mem_sup_right (mem_zpowers _)
+theorem t_mem_Zt : t ∈ Zt S := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem card_Zt : Nat.card (Zt S) = 4 := by
-  obtain ⟨hV1, -, hV1c⟩ := ElemAbelianTwo.bot.sup_zpowers (z_sq S)
-    (fun h => z_ne_one S (mem_bot.mp h)) (fun a ha => by rw [mem_bot.mp ha, one_mul, mul_one])
-  have hV1R : (⊥ ⊔ zpowers S.z : Subgroup X) ≤ A.R := sup_le bot_le (zpowers_le.mpr (z_mem S))
-  obtain ⟨-, -, hV2c⟩ := hV1.sup_zpowers (t_sq' (A := A))
+  obtain ⟨hV1, -, hV1c⟩ := ElemAbelianTwo.bot.sup_zpowers (KD7.z_sq S)
+    (fun h => KD7.z_ne_one S (mem_bot.mp h)) (fun a ha => by rw [mem_bot.mp ha, one_mul, mul_one])
+  have hV1R : (⊥ ⊔ zpowers S.z : Subgroup X) ≤ A.R := sup_le bot_le (zpowers_le.mpr (KD7.z_mem_R S))
+  obtain ⟨-, -, hV2c⟩ := hV1.sup_zpowers (SD.t_sq (A := A))
     (fun h => A.config.not_mem (hV1R h).2.1) (fun a ha => (comm_t (hV1R ha).1).symm)
   rw [Zt, hV2c, hV1c, card_bot]
 
@@ -297,17 +287,6 @@ theorem eq_E_of_card {F : Subgroup X} (hFT : F ≤ A.T) (hF : ElemAbelianTwo F)
   · exact Or.inl (eq_of_le_of_card_ge h (by rw [h16, card_E₁]))
   · exact Or.inr (eq_of_le_of_card_ge h (by rw [h16, card_E₂]))
 
-omit [Finite X] in
-theorem elem_map {E : Subgroup X} (hE : ElemAbelianTwo E) (g : X) :
-    ElemAbelianTwo (E.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hE.comm a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_pow, hE.sq_eq_one a ha, map_one]
-
 theorem mem_normalizer_TE_of_conj_le {g : X} (h : ∀ a ∈ S.TE, g * a * g⁻¹ ∈ A.T) :
     g ∈ normalizer (S.TE : Set X) := by
   set φ := (MulAut.conj g).toMonoidHom with hφ
@@ -315,7 +294,7 @@ theorem mem_normalizer_TE_of_conj_le {g : X} (h : ∀ a ∈ S.TE, g * a * g⁻¹
   have hM : ∀ {yi : X}, yi ∈ A.R → yi ^ 2 = 1 → yi ∉ S.B →
       (S.E yi).map φ = S.E S.y ∨ (S.E yi).map φ = S.E (S.x * S.y) := by
     intro yi hyi hyi2 hyiB
-    refine eq_E_of_card S ?_ (elem_map (elem_E S hyi hyi2) g) ?_
+    refine eq_E_of_card S ?_ (ElemAbelianTwo.map_conj (elem_E S hyi hyi2) g) ?_
     · rintro _ ⟨a, ha, rfl⟩
       exact h a (E_le_TE S hyi ha)
     · rw [card_map_of_injective hinj, card_E S hyi hyi2 hyiB]
@@ -329,7 +308,7 @@ theorem mem_normalizer_TE_of_conj_le {g : X} (h : ∀ a ∈ S.TE, g * a * g⁻¹
     · rw [h1, h2]
     · rw [h1, h2, inf_comm]
     · exact absurd (h1.trans h2.symm) hne
-  refine mem_normalizer_of_conj_mem fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   refine mem_inf.mpr ⟨h a ha, mem_centralizer_iff.mpr fun b hb => ?_⟩
   rw [← hB] at hb
   obtain ⟨b', hb', rfl⟩ := hb

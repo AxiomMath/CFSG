@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.G23
 public import CFSG.Certificates.Kernel.Misc.Spec.Words
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 public import CFSG.Certificates.Kernel.Misc.Spec.ArrMat
+import CFSG.Init.Prelude
 
 public section
 

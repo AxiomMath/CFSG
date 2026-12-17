@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KSub23.J1
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.Adapters.StatedSLPerfect
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNotLarge23.Parts
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

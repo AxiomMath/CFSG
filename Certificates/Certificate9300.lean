@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7FactsInputs
 import Certificates.Kernel.Hat2A7.Facts
+import CFSG.Shared.Certificates.Kernel.Hat2A7.Facts
 
 public section
 

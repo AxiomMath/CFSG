@@ -9,6 +9,7 @@ public import CFSG.LieType.Chevalley.GraphFixedSimpleBruhat
 public import CFSG.LieType.Chevalley.FoldedWeylIdentification
 public import CFSG.LieType.Chevalley.GraphFixedBorelCoreCenter
 public import CFSG.Timmesfeld.Orders.ExceptionalTwistedUnipotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem eq_one_of_mul_pow_two_pow [Finite F] (hF : Nat.card F = 64)
     {u z : ModGL TwistTag.D4.tag F} (hu : u ∈ graphFixedPosUnipotent TwistTag.D4 F σ)
     (hz : z ∈ graphFixedRootTorus TwistTag.D4 F σ) {k : ℕ} (h : (u * z) ^ (2 ^ k) = 1) :
     z = 1 := by
-  obtain ⟨u', hu', e⟩ := exists_mul_pow_eq_mul_pow hu
+  obtain ⟨u', hu', e⟩ := mul_pow_mem_of_normalizes hu
     (graphFixedRootTorus_le_normalizer_graphFixedPosUnipotent hz) (2 ^ k)
   rw [h] at e
   have hz1 : z ^ (2 ^ k) = 1 := by
@@ -178,9 +179,6 @@ theorem mem_of_card_eq_nine (σ : F ≃+* F)
     rw [← h1, MulEquiv.apply_symm_apply]
   rw [← h2]
   exact x.2
-
-theorem trialityMiddleTorus_one (σ : F ≃+* F) : trialityMiddleTorus F σ 1 = 1 := by
-  rw [trialityMiddleTorus, map_one, torusElt_one]
 
 theorem trialityOuterTorus_mem [Finite F] [CharP F 2] (σ : F ≃+* F) (hσ3 : σ ^ 3 = 1) (a : Fˣ) :
     trialityOuterTorus F σ a ∈ graphFixedRootTorus TwistTag.D4 F σ.toRingHom := by
@@ -360,7 +358,7 @@ theorem eq_bot_of_forall_conj [Finite F] (σ : F ≃+* F) (hF : Nat.card F = (2 
   have hD'9 : Nat.card D' = 9 := by
     rw [hD', Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hD9]
   have hD'3 : IsPGroup 3 D' := IsPGroup.of_card (n := 2) (by rw [hD'9]; norm_num)
-  obtain ⟨y, hyP, hyH⟩ := exists_conj_le_of_not_dvd_index hD'P hD'3
+  obtain ⟨y, hyP, hyH⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hD'P hD'3
     (not_three_dvd_index_graphFixedRootTorus σ hF hσc b)
   set E := D'.map (MulAut.conj y).toMonoidHom with hE
   have hE9 : Nat.card E = 9 := by
@@ -463,7 +461,7 @@ theorem inner3D44_holds :
   intro K _ _ hcat D J hDel hD9 hDJ hJ S hS2 hDS
   have hconjK := Input289b.conj_of_isLThreeFour hDel hD9 hDJ hJ
   obtain ⟨⟨x0, hv⟩, hd, ⟨e⟩⟩ := hcat
-  obtain ⟨q, rfl, hqp, hq2⟩ := Input289b.is3D44_cases' hd
+  obtain ⟨q, rfl, hqp, hq2⟩ := CFSG.HardMathSupport.Dickson.Sec6.is3D44_cases hd
   have hmod := CFSG.TauCetiBridge.Even.twistedModel_of_bridgeEven
     CFSG.TauCetiBridge.Even.twistedBridgeEven_trialityD4 q hv hqp (by decide) e
   rw [hqp, hq2] at hmod

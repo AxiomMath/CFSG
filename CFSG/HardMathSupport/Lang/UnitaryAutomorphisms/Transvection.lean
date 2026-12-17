@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -18,12 +20,6 @@ variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
 variable {h}
 
-theorem vecMulVec_mulVec' (a b v : Fin n → K) :
-    Matrix.vecMulVec a b *ᵥ v = (b ⬝ᵥ v) • a := by
-  ext i
-  simp [Matrix.mulVec, Matrix.vecMulVec, dotProduct, Finset.mul_sum, mul_comm,
-    mul_left_comm]
-
 theorem hpair_add_right (x y z : Fin n → K) : hpair h x (y + z) = hpair h x y + hpair h x z := by
   simp [hpair, mul_add, Finset.sum_add_distrib]
 
@@ -35,7 +31,7 @@ theorem hpair_comm (x y : Fin n → K) : hpair h y x = h.bar (hpair h x y) := by
 
 theorem transvMat_mulVec (e : Fin n → K) (β : K) (v : Fin n → K) :
     transvMat h e β *ᵥ v = v + (β * hpair h e v) • e := by
-  rw [transvMat, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, vecMulVec_mulVec']
+  rw [transvMat, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec, vecMulVec_mulVec_apply]
   simp [hpair, dotProduct, smul_smul, mul_comm]
 
 theorem transvMat_zero (e : Fin n → K) : transvMat h e 0 = 1 := by

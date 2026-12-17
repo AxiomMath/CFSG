@@ -40,3 +40,19 @@ theorem mem_pCore_of_tightInO2 {u : G} (hu : TightInO2 u) : u ∈ pCore 2 G := b
   exact (le_sSup ⟨hTn, hT2⟩ : T ≤ pCore 2 G) huT
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TC.Thin
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+variable {G : Type} [Group G] {Z : Set (Subgroup G)} {j : ℕ}
+
+public theorem AEIdent.mem_aeModel (I : AEIdent Z j) (y : ↥(pSpan Z)) : I.φ y ∈ TL4.aeModel j := by
+  show I.φ y ∈ (aeSub j).map (mkQ j)
+  rw [← I.range_eq]
+  exact ⟨y, rfl⟩
+
+end CFSG.ClassicalInvolution.Q3.TC.Thin

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChZl
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +26,7 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 theorem exists_arc_end (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false)
     (hl : l ∈ nbrs δ) : ∃ ε ∈ nbrs l, ε ≠ δ := by
-  have hlv : vtype l = true := vtype_nbr_S5 hδ hl
+  have hlv : vtype l = true := S34.cii_vtype_true hδ hl
   obtain ⟨a, b, c, h, hab, hac, hbc⟩ := nbrs_S3 hS hlv
   have hδl : δ ∈ nbrs l := mem_nbrs_symm.mp hl
   rw [h] at hδl
@@ -44,13 +45,13 @@ include hC
 theorem stab_le_normalizer_Rl {δ l ε : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ)
     (hε : ε ∈ nbrs l) (hne : ε ≠ δ) :
     stab l ≤ Subgroup.normalizer ((Vn δ ⊓ Vn ε : Subgroup G) : Set G) := by
-  have hlv : vtype l = true := vtype_nbr_S5 hδ hl
+  have hlv : vtype l = true := S34.cii_vtype_true hδ hl
   obtain ⟨δ3, h3, h31, h32, -⟩ := nbrs_S3_third hC.sit hlv (mem_nbrs_symm.mp hl) hε hne.symm
   exact (hC.hR δ l ε δ3 hδ hl (mem_nbrs_symm.mpr hε) (mem_nbrs_symm.mpr h3) hne h31 h32).2.2
 
 theorem Rl_eq {δ l ε : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) (hε : ε ∈ nbrs l)
     (hne : ε ≠ δ) : Rl δ l = Vn δ ⊓ Vn ε := by
-  have hlv : vtype l = true := vtype_nbr_S5 hδ hl
+  have hlv : vtype l = true := S34.cii_vtype_true hδ hl
   apply le_antisymm
   · exact iInf₂_le_of_le ε hε (iInf_le_of_le hne le_rfl)
   · refine le_iInf₂ fun ε' hε' => le_iInf fun hne' => ?_
@@ -75,7 +76,7 @@ theorem Zv_nbr_le_Rl {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs 
     Zv l ≤ Rl δ l := by
   obtain ⟨ε, hε, hne⟩ := exists_arc_end hC.sit hδ hl
   rw [hC.Rl_eq hδ hl hε hne]
-  exact le_inf (Zv_le_Vn hl) (Zv_le_Vn (mem_nbrs_symm.mpr hε))
+  exact le_inf (S34.Zv_le_Vn_nbr hl) (S34.Zv_le_Vn_nbr (mem_nbrs_symm.mpr hε))
 
 theorem Zv_le_Rl {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
     Zv δ ≤ Rl δ l := (Zv_le_Zv_of_nbr hC.sit hδ hl).trans (hC.Zv_nbr_le_Rl hδ hl)
@@ -108,7 +109,7 @@ theorem isInvSub_img_Rl (hC : Ctx H M S) (hδ : vtype δ = false) {l : Geo H M}
 theorem card_img_Rl (hC : Ctx H M S) (hδ : vtype δ = false) {l : Geo H M} (hl : l ∈ nbrs δ) :
     Nat.card (c.img (Rl δ l)) = 4 := by
   rw [c.card_img (hC.Zv_le_Rl hδ hl) (hC.Rl_le_Vn hδ hl)]
-  have := card_eq_relIndex_mul (hC.Zv_le_Rl hδ hl)
+  have := asf_card_eq_relIndex_mul (hC.Zv_le_Rl hδ hl)
   rw [hC.card_Rl hδ hl, hC.sit.cardZ5 δ hδ] at this
   omega
 

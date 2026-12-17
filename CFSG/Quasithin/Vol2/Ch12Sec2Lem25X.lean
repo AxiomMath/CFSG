@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25V
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25W
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25J
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -125,7 +127,7 @@ theorem h_mem_NR
       rw [Subgroup.mem_centralizer_iff.mp hc.2 g hgI, mul_inv_cancel_right]
     rw [show g * (u * c) * g⁻¹ = (g * u * g⁻¹) * (g * c * g⁻¹) by group, hcg]
     exact Subgroup.mul_mem_sup ((Subgroup.mem_normalizer_iff.mp hgU u).mp hu) hc
-  refine ⟨mem_normalizer_of_conj_mem (hgR h hhU hhI), hhI, hhU⟩
+  refine ⟨mem_normalizer_of_forall_conj_mem (hgR h hhU hhI), hhI, hhU⟩
 
 theorem bpow_mul_bpow_eq_one {e₀ e₁ : G} (he₀ : e₀ ≠ 1) (he₁ : e₁ ≠ 1) (he : e₀ ≠ e₁)
     (hsq : e₁ * e₁ = 1) {b b' : Bool} (h1 : bpow e₀ b * bpow e₁ b' = 1) :
@@ -181,15 +183,15 @@ theorem exists_basis_three
     rcases hTI h⁻¹ with h1 | h1
     · exfalso
       have hinv : h⁻¹ ∈ Subgroup.normalizer (V : Set G) := by
-        refine mem_normalizer_of_conj_mem fun v hv => ?_
+        refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
         have : v ∈ CFSG.conjugate V h⁻¹ := by rw [h1]; exact hv
-        exact BlueprintB2.mem_conjugate_iff.mp this
+        exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp this
       exact hhM ((Subgroup.inv_mem_iff _).mp (hNVM hinv))
     · exact h1
   have hAhA : ∀ a ∈ U ⊓ V, ∀ a' ∈ U ⊓ V, a = h * a' * h⁻¹ → a = 1 := by
     intro a ha a' ha' heq
     have hmem : a ∈ V ⊓ CFSG.conjugate V h⁻¹ := by
-      refine ⟨ha.2, BlueprintB2.mem_conjugate_iff.mpr ?_⟩
+      refine ⟨ha.2, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
       rw [heq, show h⁻¹ * (h * a' * h⁻¹) * h⁻¹⁻¹ = a' by group]
       exact ha'.2
     rw [hVhV] at hmem
@@ -480,25 +482,6 @@ theorem bmul_bone_left (M : B5) : bmul bone M = M := by
   funext i j
   fin_cases i <;> simp [bmul, bone]
 
-theorem card_comap_of_surjective {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Surjective f) (H : Subgroup Y) :
-    Nat.card (H.comap f) = Nat.card H * Nat.card f.ker := by
-  let g : ↥(H.comap f) →* ↥H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hker : g.ker = f.ker.subgroupOf (H.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-  have hle : f.ker ≤ H.comap f := fun x hx => by
-    show f x ∈ H
-    rw [MonoidHom.mem_ker.mp hx]
-    exact H.one_mem
-  rw [← Subgroup.card_ker_mul_card_range g, MonoidHom.range_eq_top.mpr hg, Subgroup.card_top,
-    hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, mul_comm]
-
 theorem false_of_D8 [Finite G] {R : Subgroup G} {e : Fin 5 → G} (hB : IsBasis5 R e)
     (hCR : Subgroup.centralizer (R : Set G) ≤ R)
     (hT : ∀ P : Subgroup G, IsPGroup 2 P → Nat.card P ≤ 2 ^ 7) {a b : G}
@@ -549,7 +532,7 @@ theorem false_of_D8 [Finite G] {R : Subgroup G} {e : Fin 5 → G} (hB : IsBasis5
     exact hR2.comap_of_injective N.subtype N.subtype_injective
   have hDp : IsPGroup 2 D := hD2.comap_of_ker_isPGroup π hker
   have hDc : Nat.card D = Nat.card (Subgroup.closure {π a', π b'}) * Nat.card π.ker :=
-    card_comap_of_surjective π (QuotientGroup.mk'_surjective Rn) _
+    card_comap_surj π (QuotientGroup.mk'_surjective Rn) _
   have hkc : Nat.card π.ker = 32 := by
     rw [hπ, QuotientGroup.ker_mk', hRn, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRN).toEquiv,
       hB.card]

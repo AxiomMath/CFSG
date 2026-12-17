@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHypCentral
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdCent
 public import CFSG.LocalAnalysis.StandardType.GGTDCentFour
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -78,28 +81,11 @@ theorem ActsDiagU.inv {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t) 
   rw [e] at h
   rw [← h, ← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
 
-theorem ActsDiagU.unique (hφs : Function.Surjective φ) {a b : MulAut L'} {t : Fin d → K}
-    (ha : ActsDiagU φ a t) (hb : ActsDiagU φ b t) : a = b := by
-  obtain ⟨D, hD, hDt, hact⟩ := ha
-  obtain ⟨E, hE, hEt, hbct⟩ := hb
-  have hDE : D = E := Units.ext (hDt.trans hEt.symm)
-  subst hDE
-  ext l
-  obtain ⟨s, rfl⟩ := hφs l
-  rw [hact, hbct]
-
-theorem actsDiagU_conj {D : ↥(unitarySU 2 n K d)} {t : Fin d → K}
-    (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal t) :
-    ActsDiagU φ (MulAut.conj (φ D)) t := by
-  refine ⟨(D : GL (Fin d) K), Subgroup.le_normalizer D.2, hD, fun s => ?_⟩
-  rw [MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-
 theorem ActsDiagU.mul_conj_comm {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t)
     {s : ↥(unitarySU 2 n K d)}
     (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K).IsDiag) :
     a * MulAut.conj (φ s) = MulAut.conj (φ s) * a := by
-  rw [CFSG.StandardType.TypeANbrDvd.mul_conj_eq_conj_apply_mul,
+  rw [aut_mul_conj,
     ha.fix_of_diagonal s ((Matrix.isDiag_iff_diagonal_diag _).mp hs).symm]
 
 theorem ActsDiagU.eq_one_of_conj_perm (hK : UnitaryFieldData 2 n K) (hd : 3 ≤ d)
@@ -112,7 +98,7 @@ theorem ActsDiagU.eq_one_of_conj_perm (hK : UnitaryFieldData 2 n K) (hd : 3 ≤ 
   refine ActsDiagU.eq_one_of_const hφs hb ⟨0, by omega⟩ fun i j => ?_
   by_cases hij : i = j
   · rw [hij]
-  obtain ⟨k, hki, hkj⟩ := exists_not_mem_two hd i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hd i j
   have h1 := ActsDiagU.conj_perm hK hb (Equiv.swap i j)
   rw [hfix (Equiv.swap i j)] at h1
   have h2 := ActsDiagU.ratio_eq hK hd hφker hb h1 k i
@@ -251,16 +237,6 @@ theorem isDiag_of_conj_comm_U (hK : UnitaryFieldData 2 n K) (hd : 4 ≤ d)
       simpa only [Subgroup.coe_mul, Units.val_mul] using h4'
     rw [hDm] at h5
     rw [h5, hc, ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one]
-
-theorem conj_mem_of_selfCent_U {A : Subgroup (MulAut L')}
-    (hsc : GGTorusSelfCent p A) (hdiag : ∀ a ∈ A, ∃ t : Fin d → K, ActsDiagU φ a t)
-    {D : ↥(unitarySU 2 n K d)} {u : Fin d → K}
-    (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal u) (hu : ∀ i, u i ^ p = 1) :
-    MulAut.conj (φ D) ∈ A := by
-  refine hsc (φ D) (fun a ha => ?_) ?_
-  · obtain ⟨t, hat⟩ := hdiag a ha
-    exact hat.fix_of_diagonal D hD
-  · rw [← map_pow, pow_eq_one_of_diagSU hD hu, map_one]
 
 end Cover
 

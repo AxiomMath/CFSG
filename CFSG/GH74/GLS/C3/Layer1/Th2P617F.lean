@@ -6,6 +6,11 @@ public import CFSG.GroupTheory.PRankCommutingSup
 public import CFSG.GH74.GLS.C3.Layer1.Th2L84
 public import CFSG.GH74.GLS.C3.Layer1.BkA7Facts
 public import CFSG.GH74.GLS.Bg.Pu5.L299Abs2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +26,7 @@ theorem Th2Std.T_le_normalizer (hG : C3Hyp G) (hs : Th2Std x y K T S)
     (h7 : Nonempty (kBar K ≃* alternatingGroup (Fin 7))) : T ≤ normalizer (K : Set G) := by
   have hKN := hs.K_normal_A7 hG h7
   intro t ht
-  refine C3.Layer1.P34.mem_normalizer_of_conj_le (fun a ha => ?_)
+  refine uc611_fus_mem_normalizer_of_conj_le (fun a ha => ?_)
   have := hKN t⁻¹ ((centralizer ({x} : Set G)).inv_mem (hs.T_le_C ht)) a ha
   simpa using this
 
@@ -85,17 +90,13 @@ theorem actOn_P_injective (hs : Th2Std x y K T S) (hcd : Th2.CommDisj (T ⊓ K) 
   have : (p : G) = 1 := hcd.eq_one_of_mem p.2 hpQ
   exact Subgroup.mem_bot.2 (Subtype.ext this)
 
-theorem card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 
 omit [Finite G] in
 theorem actOn_even_of_mem_R (hcd : Th2.CommDisj (T ⊓ K) (T ⊓ CxK x K)) (hs : Th2Std x y K T S)
     (e : kBar K ≃* alternatingGroup (Fin 7)) (hTN : T ≤ normalizer (K : Set G)) {r : G}
     (hr : r ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K)) (hrT : r ∈ T) :
     actOn e hTN ⟨r, hrT⟩ ∈ alternatingGroup (Fin 7) := by
-  obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hr
+  obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hr
   have h1 : (⟨p * q, hrT⟩ : ↥T) = ⟨p, hp.1⟩ * ⟨q, hq.1⟩ := rfl
   rw [h1, map_mul, (actOn_T_eq_one_iff hs e hTN hq.1).2 hq, mul_one, actOn_P_apply e hTN hp]
   exact (e _).2
@@ -288,12 +289,6 @@ theorem Q_normal_in_T (hs : Th2Std x y K T S) (e : kBar K ≃* alternatingGroup 
   rw [h1, map_mul, map_mul, map_inv, (actOn_T_eq_one_iff hs e hTN hq.1).2 hq, mul_one]
   group
 
-theorem sign_eq_neg_one_of_not_mem_alt {σ : Perm (Fin 7)} (h : σ ∉ alternatingGroup (Fin 7)) :
-    Equiv.Perm.sign σ = -1 := by
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-  · exact absurd (Equiv.Perm.mem_alternatingGroup.2 h1) h
-  · exact h1
-
 theorem exists_odd_involution_coset (hs : Th2Std x y K T S)
     (hcd : Th2.CommDisj (T ⊓ K) (T ⊓ CxK x K)) (h7 : Nonempty (kBar K ≃* alternatingGroup (Fin 7)))
     (e : kBar K ≃* alternatingGroup (Fin 7)) (hTN : T ≤ normalizer (K : Set G)) {s₀ : G}
@@ -361,7 +356,7 @@ theorem exists_odd_involution_coset (hs : Th2Std x y K T S)
   · intro s hsT hsR
     have hodd : ψ ⟨s, hsT⟩ ∉ alternatingGroup (Fin 7) := fun hev =>
       hsR (mem_R_of_actOn_even hs hcd h7 e hTN hsT hev)
-    have hsign := sign_eq_neg_one_of_not_mem_alt hodd
+    have hsign := sign_eq_neg_one_of_not_mem hodd
     have hstT : s * t⁻¹ ∈ T := T.mul_mem hsT (T.inv_mem htT)
     refine mem_R_of_actOn_even hs hcd h7 e hTN hstT ?_
     have h1 : (⟨s * t⁻¹, hstT⟩ : ↥T) = ⟨s, hsT⟩ * ⟨t, htT⟩⁻¹ := rfl
@@ -393,11 +388,6 @@ theorem exists_odd_involution_coset (hs : Th2Std x y K T S)
     calc t * p = (t * p * t⁻¹ * p⁻¹) * (p * t) := by group
       _ = p * t := by rw [hc1, one_mul]
 
-
-private theorem open_pRank_eq_pRank (H : Subgroup G) :
-    CFSG.Open.pRank 2 H = CFSG.pRank 2 ↥H := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup H,
-    ← CFSG.SectionRank.pRank_eq_open_pRank_top 2 ↥H]
 
 private theorem pRank_two_le_of_isD8 {P : Subgroup G} (hP : C3.Layer1.Bk.IsD8 P) :
     CFSG.Open.pRank 2 P ≤ 2 := by
@@ -502,7 +492,7 @@ theorem central_decomposition_of_smallQ
   obtain ⟨hQc, hQsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hQel
   have hRQ : ∀ r ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K), ∀ q ∈ T ⊓ CxK x K, r * q = q * r := by
     intro r hr q hq
-    obtain ⟨p, hp, q', hq', rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hr
+    obtain ⟨p, hp, q', hq', rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hr
     calc p * q' * q = p * (q' * q) := by group
       _ = p * (q * q') := by rw [hQc q' hq' q hq]
       _ = (p * q) * q' := by group
@@ -510,7 +500,7 @@ theorem central_decomposition_of_smallQ
       _ = q * (p * q') := by group
   by_cases hTR : ∀ s ∈ T, s ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K)
   · intro s hsT
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm (hTR s hsT)
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm (hTR s hsT)
     exact ⟨p, hp, q, hq.1, fun g hg => hRQ g (hTR g hg) q hq, rfl⟩
   · push Not at hTR
     obtain ⟨s₀, hs₀T, hs₀R⟩ := hTR
@@ -529,7 +519,7 @@ theorem central_decomposition_of_smallQ
         (fun s hsT => (mem_centralizer_singleton_iff.1 (hs.T_le_C hsT))) hinv htT htR ht2
     have htRc : ∀ r ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K), r * t = t * r := by
       intro r hr
-      obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hr
+      obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hr
       calc p * q * t = p * (q * t) := by group
         _ = p * (t * q) := by rw [htQ q hq |>.symm]
         _ = (p * t) * q := by group
@@ -563,10 +553,10 @@ theorem central_decomposition_of_smallQ
           _ = q * g := by group
     intro s hsT
     by_cases hsR : s ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K)
-    · obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hsR
+    · obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hsR
       exact ⟨p, hp, q, hq.1, fun g hg => hQcT q hq g hg, rfl⟩
     · have hr := hcoset s hsT hsR
-      obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hr
+      obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hr
       refine ⟨p, hp, q * t, T.mul_mem hq.1 htT, fun g hg => ?_, ?_⟩
       · calc g * (q * t) = (g * q) * t := by group
           _ = (q * g) * t := by rw [hQcT q hq g hg]
@@ -663,7 +653,7 @@ theorem false_of_Q4_TS_of_smallQ
   have hq2 : 2 ≤ twoPartCard (CxK b J) := by
     have hz2 : IsPGroup 2 ↥(zpowers b) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb2, pow_one])
-    have hzle : zpowers b ≤ CxK b J := (zpowers_le).2 (mem_CxK_self' hobs.comp.1)
+    have hzle : zpowers b ≤ CxK b J := (zpowers_le).2 (Generic.BProg.mem_CxK_self hobs.comp.1)
     have := Th2.L627.card_le_twoPartCard hz2 hzle
     rwa [Nat.card_zpowers, hb2] at this
   have hbT₁ : b ∈ T₁ := hAT₁ ⟨hbT, mem_centralizer_singleton_iff.2 rfl⟩

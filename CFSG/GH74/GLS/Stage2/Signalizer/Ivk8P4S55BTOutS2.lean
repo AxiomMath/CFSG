@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
 public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
 public import CFSG.RankThree.PartOne.S11c.Sec66TModelsTw
 public import Certificates.Certificate113
-public import Certificates.Certificate2022
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
 public import CFSG.GH74.GLS.IVK.Lifted.IIAutB
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
@@ -58,12 +57,12 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.Remaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.WalterRoute
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.TheoremC
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -74,10 +73,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.PSL3Four CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Out
 
 namespace OutS
-
-theorem classical_of_lieModel {Y : Type} [Group Y] {t : StatedLieTag} {n p f : ℕ} (hn : n ≠ 0)
-    (h : LieModel Y t n p f) : StatedClassicalModel Y t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
 
 theorem cube_mem_S {n : Equiv.Perm (Fin 42)} (hn : n ∈ NN) : n ^ 3 ∈ S := by
   obtain ⟨s, hs, h, hh, rfl⟩ := mem_NN_iff.mp hn
@@ -126,15 +121,15 @@ theorem outCell_two : OutCell FTwo := by
   intro Y _ _ _ hY
   rcases hY with h | h | h | h | h
   · have hd := (LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound Y 2 2 3
-      (classical_of_lieModel (by norm_num) h)).2.2.2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.2.1 rfl
     exact outTwoNilp_of_odd_card_outer (Odd.of_dvd_nat (by decide) hd)
   · have hd := (LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound Y 2 2 4
-      (classical_of_lieModel (by norm_num) h)).2.2.2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.2.1 rfl
     exact outTwoNilp_of_card_outer_dvd (k := 2) (hd.trans (by decide))
-  · obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel h
-    exact OutTwoNilp.of_mulEquiv e outTwoNilp_S
+  · obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h
+    exact OutL.outTwoNilp_of_equiv e outTwoNilp_S
   · have h4 := (LocalAnalysis.ComponentInitial.unitary_model_outer_two_part_bound Y 3 2 2
-      (classical_of_lieModel (by norm_num) h)).2.2.1
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.1
     exact outTwoNilp_of_card_outer_dvd (k := 2) (by rw [h4]; decide)
   · obtain ⟨-, -, a, ha, K, _, _, hfa, hK, ⟨e⟩⟩ :=
       RankThree.PartOne.Sec66T.lieModel_twistedB2_iff.mp h

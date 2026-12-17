@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SporSch.J4S11
 public import CFSG.Sporadic.Schreier.J4SElevenData
 public import CFSG.Certificates.Kernel.Common.StrSplit
 public import Certificates.Data.Kernel.SporSch.J4SPairK
+import CFSG.Init.Data.String.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -47,20 +50,11 @@ private theorem digitsK_eq {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true
     have := ih (fun c hc => hd c (by simp [hc])) (10 * acc + (x.toNat - 48))
     simpa [Nat.ofDigitChars_eq_foldl] using this
 
-private theorem filter_digits {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true) :
-    ds.filter (· != '_') = ds := by
-  refine List.filter_eq_self.2 fun c hc => ?_
-  have h := hd c hc
-  have : c ≠ '_' := by
-    rintro rfl
-    exact absurd h (by decide)
-  simpa using this
-
 private theorem toNat?_digits {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = true) (hne : ds ≠ []) :
     (String.ofList ds).toNat? = some (Nat.ofDigitChars 10 ds 0) := by
   have hn : (String.ofList ds).isNat = true :=
     String.isNat_of_isDigit (by simpa using hne) (by simpa using hd)
-  rw [String.toNat?_eq_some_ofDigitChars hn, String.toList_ofList, filter_digits hd]
+  rw [String.toNat?_eq_some_ofDigitChars hn, String.toList_ofList, LyTxt.filter_digits hd]
 
 private theorem digitsK_some {ds : List Char} {n : Nat} (h : digitsK ds 0 = some n) :
     ∀ c ∈ ds, c.isDigit = true := by
@@ -90,12 +84,6 @@ private theorem natK_toNat {l : List Char} {n : Nat} (h : natK l = some n) :
     rw [digitsK_eq hd] at h'
     rw [toNat?_digits hd (by simp)]
     exact h'
-
-private theorem ofList_inj {a b : List Char} (h : String.ofList a = String.ofList b) : a = b := by
-  simpa using congrArg String.toList h
-
-private theorem isEmpty_ofList (t : List Char) : (String.ofList t).isEmpty = t.isEmpty := by
-  cases t <;> simp [String.isEmpty_iff]
 
 private theorem mu_eq : "mu" = String.ofList ['m', 'u'] := by decide
 private theorem iv_eq : "iv" = String.ofList ['i', 'v'] := by decide
@@ -144,11 +132,11 @@ private theorem line_sound (ts : List (List Char)) (o : Option (List Nat))
       rw [List.map_cons, slpLine.eq_5]
       · simp
       · intro i j k a _
-        exact absurd (ofList_inj (a.trans mu_eq)) (by simp)
+        exact absurd (String.ofList_injective (a.trans mu_eq)) (by simp)
       · intro i k a _
-        exact absurd (ofList_inj (a.trans iv_eq)) (by simp)
+        exact absurd (String.ofList_injective (a.trans iv_eq)) (by simp)
       · intro e i k a _
-        exact absurd (ofList_inj (a.trans pwr_eq)) (by simp)
+        exact absurd (String.ofList_injective (a.trans pwr_eq)) (by simp)
     · rw [ite_eq_right hh] at h
       cases h
 
@@ -183,7 +171,7 @@ private theorem mapM_sound {L : List (List Char)} {os : List (Option (List Nat))
         CFSG.KC.Str.splitOn_ofList, ← splitK_eq, List.filter_map]
       congr 1
       refine List.filter_congr fun t _ => ?_
-      simp [Function.comp, isEmpty_ofList]
+      simp [Function.comp, ofList_isEmpty]
     obtain ⟨i, hi, rfl⟩ : ∃ i, slpLine (((splitK ' ' l).filter fun t => !t.isEmpty).map
         String.ofList) = some i ∧ i.map instrCode = o := by
       cases hs : slpLine (((splitK ' ' l).filter fun t => !t.isEmpty).map String.ofList) with

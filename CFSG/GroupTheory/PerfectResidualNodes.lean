@@ -75,3 +75,39 @@ theorem perfect_residual_transport {H : Type*} [Group H] [Finite G] [Finite H] (
     rw [← Subgroup.map_commutator, hP]
 
 end CFSG
+
+end
+
+namespace CFSG.ComponentClassification.GS82PumpInputs.P4
+
+public theorem map_perfectResidual_of_isPerfect {Y : Type} [Group Y] [Finite Y] {H : Subgroup Y}
+    (hH : Group.IsPerfect ↥H) : (perfectResidual ↥H).map H.subtype = H := by
+  have htop : Group.IsPerfect ↥(⊤ : Subgroup ↥H) :=
+    Group.IsPerfect.ofSurjective (f := (Subgroup.topEquiv (G := ↥H)).symm.toMonoidHom)
+      (Subgroup.topEquiv (G := ↥H)).symm.surjective
+  have h1 : perfectResidual ↥H = ⊤ :=
+    top_unique (RankThreeCoreUniqueness.Helpers.perfect_subgroup_le_perfectResidual ⊤ htop)
+  rw [h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+
+end CFSG.ComponentClassification.GS82PumpInputs.P4
+
+namespace CFSG.ComponentClassification.GS82PumpInputs.P4
+
+public theorem exists_perfect_map_eq {S Y : Type} [Group S] [Group Y] [Finite S] [Finite Y]
+    (π : S →* Y) (hπ : Function.Surjective π) {L : Subgroup Y} (hL : Group.IsPerfect ↥L) :
+    ∃ P : Subgroup S, Group.IsPerfect ↥P ∧ P.map π = L := by
+  set T := L.comap π with hT
+  set f : ↥T →* Y := π.comp T.subtype with hf
+  have hr : f.range = L := by
+    rw [hf, MonoidHom.range_comp, Subgroup.range_subtype, hT,
+      Subgroup.map_comap_eq_self_of_surjective hπ]
+  have hrp : Group.IsPerfect ↥f.range := by
+    rw [hr]
+    exact hL
+  have : Group.IsPerfect ↥(perfectResidual ↥T) :=
+    (perfect_residual_characterization (G := ↥T)).2.2.1
+  refine ⟨(perfectResidual ↥T).map T.subtype, Group.IsPerfect.map T.subtype, ?_⟩
+  rw [Subgroup.map_map, ← hf, (perfect_residual_transport f).1,
+    map_perfectResidual_of_isPerfect hrp, hr]
+
+end CFSG.ComponentClassification.GS82PumpInputs.P4

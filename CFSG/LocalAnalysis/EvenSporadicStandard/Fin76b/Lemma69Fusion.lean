@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma69Def
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -24,7 +27,7 @@ theorem exists_involution_ne_of_dihedral {H : Type*} [Group H] (f : H ≃* Dihed
 theorem mk_mem_of_mem_commutator {K : Type*} [Group K] {N : Subgroup K} [N.Normal]
     {H : Subgroup (K ⧸ N)} (hidx : H.index = 2) {d : K} (hd : d ∈ _root_.commutator K) :
     (QuotientGroup.mk d : K ⧸ N) ∈ H := by
-  apply commutator_le_of_index_two hidx
+  apply Wreathed.BrauerWong.commutator_le_of_index_two hidx
   have := Subgroup.map_derivedSeries_le_derivedSeries (QuotientGroup.mk' N) 1
   rw [Subgroup.derivedSeries_one, Subgroup.derivedSeries_one] at this
   exact this ⟨d, hd, rfl⟩
@@ -114,7 +117,7 @@ theorem exists_conj_mul_of_wreath (hz2 : z * z = 1)
       _ = z * z * (e * e) := by rw [← hez]; group
       _ = 1 := by rw [hz2, hee, one_mul]
   exact CFSG.GorensteinWalter.involutions_conjugate_of_quotient_conjugate_odd_kernel
-    (fusionOddCore K) (odd_natCard_fusionOddCore K) hzinv hzeinv ⟨a, hconjq⟩
+    (fusionOddCore K) (CGT.Timmesfeld75.odd_card_fusionOddCore K) hzinv hzeinv ⟨a, hconjq⟩
 
 end Wreath
 

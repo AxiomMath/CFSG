@@ -12,6 +12,8 @@ public import CFSG.Quasithin.Background.F918Z4c1Ppd
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214g
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12c4
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDetExc
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -256,7 +258,7 @@ private theorem ordTwistedF4_ne_card_alternating {f m : ℕ} (hf : 1 ≤ f) :
     have : Fact p.Prime := ⟨hp⟩
     have hdvd : 12 * f ∣ p - 1 := by
       rw [← hord]
-      exact ZMod.orderOf_dvd_card_sub_one (CFSG.Timmesfeld.Bang.two_ne_zero_zmod hp2)
+      exact ZMod.orderOf_dvd_card_sub_one (two_ne_zero_of_ne_two hp2)
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have := Nat.le_of_dvd (by omega : 0 < p - 1) hdvd
     omega
@@ -306,7 +308,7 @@ private theorem ordTrialityD4_ne_card_alternating {f m : ℕ} (hf : 1 ≤ f) :
     have : Fact p.Prime := ⟨hp⟩
     have hdvd : 12 * f ∣ p - 1 := by
       rw [← hord]
-      exact ZMod.orderOf_dvd_card_sub_one (CFSG.Timmesfeld.Bang.two_ne_zero_zmod hp2)
+      exact ZMod.orderOf_dvd_card_sub_one (two_ne_zero_of_ne_two hp2)
     have hp3 : 3 ≤ p := by have := hp.two_le; omega
     have := Nat.le_of_dvd (by omega : 0 < p - 1) hdvd
     omega
@@ -351,7 +353,7 @@ private theorem ordTits_ne_ordG2 {g : ℕ} (hg : 1 ≤ g) : ordTits ≠ ordG2 (2
   have heq : 2 ^ 11 * 8775 = 2 ^ (g * 6) * r := by
     rw [← ht]
     exact h.trans hg'
-  have := Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd hr heq
+  have := eq_of_pow_mul_odd hodd hr heq
   omega
 
 private theorem false_of_classicalEvenAlt {X : Type} [Group X] {t₀ : StatedLieTag} {n : ℕ}

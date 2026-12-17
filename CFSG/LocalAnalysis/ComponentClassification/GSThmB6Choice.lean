@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHyp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBHyp
 
 public section
 
@@ -105,14 +106,7 @@ theorem commutator_mem_upperS {i : ℕ} {u s : H} (hu : u ∈ h.upperS (i + 1)) 
   rw [← commutatorElement_inv]
   exact inv_mem h1
 
-private theorem isPGroup_S_aux : IsPGroup 2 h.S := by
-  obtain ⟨R, hR⟩ := h.S_sylow
-  have h1 : IsPGroup 2 (h.S.subgroupOf (centralizer ({h.a} : Set H) ⊓
-      normalizer (h.J : Set H))) := hR ▸ R.isPGroup
-  have h2 := h1.map (centralizer ({h.a} : Set H) ⊓ normalizer (h.J : Set H)).subtype
-  rwa [map_subgroupOf_eq_of_le h.S_le] at h2
-
-private theorem conj_mem_P_aux {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
+public theorem conj_mem_P_aux {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
   obtain ⟨hyS, hyC⟩ := mem_inf.mp hy
   have hsJ : s⁻¹ ∈ normalizer (h.J : Set H) := (mem_inf.mp (h.S_le (inv_mem hs))).2
   have h1 := conj_mem_coreActionKernel hsJ hyC
@@ -222,57 +216,25 @@ variable {h}
 variable (hT : h.T = h.B ⊔ zpowers h.a)
   (hC : h.P ⊓ centralizer (h.S : Set H) = zpowers h.a)
 
-omit [Finite H] in
-private theorem mem_conjugate_iff_aux {X : Subgroup H} {g y : H} :
-    y ∈ conjugate X g ↔ g * y * g⁻¹ ∈ X := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-omit [Finite H] in
-private theorem mem_zpowers_of_sq {a y : H} (ha : a * a = 1) (hy : y ∈ zpowers a) :
-    y = 1 ∨ y = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  obtain ⟨r, hr | hr⟩ := Int.even_or_odd' k
-  · left
-    rw [hr, zpow_mul, h2, one_zpow]
-  · right
-    rw [hr, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-include hC in
-private theorem a_mem_P : h.a ∈ h.P :=
-  (mem_inf.mp (hC.symm ▸ mem_zpowers h.a : h.a ∈ h.P ⊓ centralizer (h.S : Set H))).1
-
-include hC in
-private theorem a_comm {s : H} (hs : s ∈ h.S) : s * h.a = h.a * s :=
-  mem_centralizer_iff.mp
-    (mem_inf.mp (hC.symm ▸ mem_zpowers h.a : h.a ∈ h.P ⊓ centralizer (h.S : Set H))).2 s hs
-
-private theorem a_mul_a (h : Hyp52 H) : h.a * h.a = 1 := by
-  rw [← pow_two, ← h.orderOf_a, pow_orderOf_eq_one]
-
 include hC in
 private theorem a_mem_T : h.a ∈ h.T := by
-  have haP := a_mem_P hC
+  have haP := Six.a_mem_P hC
   exact mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp haP).1, h.a_mem_normalizer⟩, haP⟩
 
 include hC in
 private theorem a_not_mem_B : h.a ∉ h.B := by
   intro haB
   have hax : h.x * h.a * h.x⁻¹ = h.a := by
-    rw [a_comm hC h.x_mem, mul_inv_cancel_right]
+    rw [Six.comm_a hC h.x_mem, mul_inv_cancel_right]
   have hmem : h.a ∈ h.B ⊓ conjugate h.B h.x :=
-    mem_inf.mpr ⟨haB, mem_conjugate_iff_aux.mpr (hax.symm ▸ haB)⟩
+    mem_inf.mpr ⟨haB, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hax.symm ▸ haB)⟩
   rw [h.inf_conjugate_x, mem_bot] at hmem
   have := h.orderOf_a
   rw [hmem, orderOf_one] at this
   exact absurd this (by norm_num)
 
 include hC in
-private theorem upperP_one : h.upperP 1 = zpowers h.a := by
+public theorem upperP_one : h.upperP 1 = zpowers h.a := by
   rw [← hC, upperP, inf_comm]
   ext y
   simp only [mem_inf, h.mem_upperS_one, mem_centralizer_iff]
@@ -285,7 +247,7 @@ private theorem upperP_one : h.upperP 1 = zpowers h.a := by
 include hT hC in
 private theorem mem_T_cases {y : H} (hy : y ∈ h.T) : ∃ β ∈ h.B, y = β ∨ y = β * h.a := by
   have hB2 : ∀ β ∈ h.B, β * h.a = h.a * β := fun β hβ =>
-    a_comm hC ((h.B_le.trans inf_le_left) hβ)
+    Six.comm_a hC ((h.B_le.trans inf_le_left) hβ)
   let K : Subgroup H :=
     { carrier := {y | ∃ β ∈ h.B, y = β ∨ y = β * h.a}
       mul_mem' := by
@@ -298,7 +260,7 @@ private theorem mem_T_cases {y : H} (hy : y ∈ h.T) : ∃ β ∈ h.B, y = β �
           rw [mul_assoc, ← hB2 γ hγ, ← mul_assoc]
         · refine Or.inl ?_
           rw [show β * h.a * (γ * h.a) = β * (h.a * γ) * h.a by group, ← hB2 γ hγ,
-            show β * (γ * h.a) * h.a = β * γ * (h.a * h.a) by group, a_mul_a h, mul_one]
+            show β * (γ * h.a) * h.a = β * γ * (h.a * h.a) by group, Six.a_mul_a_self h, mul_one]
       one_mem' := ⟨1, one_mem _, Or.inl rfl⟩
       inv_mem' := by
         rintro y ⟨β, hβ, hy⟩
@@ -306,7 +268,7 @@ private theorem mem_T_cases {y : H} (hy : y ∈ h.T) : ∃ β ∈ h.B, y = β �
         rcases hy with hy | hy <;> rw [hy]
         · exact Or.inl rfl
         · refine Or.inr ?_
-          have ha' : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right (a_mul_a h)
+          have ha' : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right (Six.a_mul_a_self h)
           rw [mul_inv_rev, ha', eq_comm, inv_mul_eq_iff_eq_mul, ← mul_assoc, hB2 β hβ,
             mul_assoc, mul_inv_cancel, mul_one] }
   have hle : h.B ⊔ zpowers h.a ≤ K := by
@@ -318,41 +280,36 @@ private theorem mem_T_cases {y : H} (hy : y ∈ h.T) : ∃ β ∈ h.B, y = β �
 
 private theorem conj_x_of_comm_mem {β : H} (hβ : β ∈ h.B) (hβ1 : β ≠ 1)
     (hc : ⁅β, h.x⁆ ∈ zpowers h.a) : h.x * β * h.x⁻¹ = h.a * β := by
-  rcases mem_zpowers_of_sq (a_mul_a h) hc with hc | hc
+  rcases OddStandard.SmallF3.Omega.mem_zpowers_two (Six.a_mul_a_self h) hc with hc | hc
   · exfalso
     apply hβ1
     have hcomm : β * h.x = h.x * β := commutatorElement_eq_one_iff_mul_comm.mp hc
     have hmem : β ∈ h.B ⊓ conjugate h.B h.x := by
-      refine mem_inf.mpr ⟨hβ, mem_conjugate_iff_aux.mpr ?_⟩
+      refine mem_inf.mpr ⟨hβ, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
       rw [← hcomm, mul_inv_cancel_right]
       exact hβ
     rwa [h.inf_conjugate_x, mem_bot] at hmem
   · rw [commutatorElement_def] at hc
-    have ha' : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right (a_mul_a h)
+    have ha' : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right (Six.a_mul_a_self h)
     calc h.x * β * h.x⁻¹ = (β * h.x * β⁻¹ * h.x⁻¹)⁻¹ * β := by group
       _ = h.a * β := by rw [hc, ha']
 
 include hC in
 private theorem mul_eq_one_of_conj_x {β γ : H} (hβ : β ∈ h.B) (hγ : γ ∈ h.B)
     (hβx : h.x * β * h.x⁻¹ = h.a * β) (hγx : h.x * γ * h.x⁻¹ = h.a * γ) : β * γ = 1 := by
-  have hβa : β * h.a = h.a * β := a_comm hC ((h.B_le.trans inf_le_left) hβ)
+  have hβa : β * h.a = h.a * β := Six.comm_a hC ((h.B_le.trans inf_le_left) hβ)
   have hconj : h.x * (β * γ) * h.x⁻¹ = β * γ := by
     calc h.x * (β * γ) * h.x⁻¹ = (h.x * β * h.x⁻¹) * (h.x * γ * h.x⁻¹) := by group
       _ = h.a * β * (h.a * γ) := by rw [hβx, hγx]
       _ = β * γ := by
-        rw [← hβa, show β * h.a * (h.a * γ) = β * (h.a * h.a) * γ by group, a_mul_a h, mul_one]
+        rw [← hβa, show β * h.a * (h.a * γ) = β * (h.a * h.a) * γ by group, Six.a_mul_a_self h, mul_one]
   have hmem : β * γ ∈ h.B ⊓ conjugate h.B h.x :=
-    mem_inf.mpr ⟨mul_mem hβ hγ, mem_conjugate_iff_aux.mpr (hconj.symm ▸ mul_mem hβ hγ)⟩
+    mem_inf.mpr ⟨mul_mem hβ hγ, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hconj.symm ▸ mul_mem hβ hγ)⟩
   rwa [h.inf_conjugate_x, mem_bot] at hmem
 
 private theorem x_sq_normalizes {β : H} (hβ : β ∈ h.B) :
     h.x ^ 2 * β * (h.x ^ 2)⁻¹ ∈ h.B :=
   (mem_normalizer_iff.mp (mem_inf.mp h.x_sq_mem).2 β).mp hβ
-
-private theorem T_le_normalizer (h : Hyp52 H) : h.T ≤ normalizer (h.B : Set H) :=
-  inf_le_left.trans inf_le_right
-
-private theorem P_le_S (h : Hyp52 H) : h.P ≤ h.S := inf_le_left
 
 include hT hC in
 theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0Min y) :
@@ -362,11 +319,11 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
   obtain ⟨hyU, hyT, hy2⟩ := hy
   obtain ⟨hnot, hmin⟩ := h.x0Index_spec ⟨_, fun hle => hyT (hle hyU)⟩
   have haT := a_mem_T hC
-  have haP := a_mem_P hC
+  have haP := Six.a_mem_P hC
   have haS : h.a ∈ h.S := h.P_le_S haP
   have haB := a_not_mem_B hC
   have hP1 := upperP_one hC
-  have haa := a_mul_a h
+  have haa := Six.a_mul_a_self h
   have ha' : h.a⁻¹ = h.a := inv_eq_of_mul_eq_one_right haa
   have ha1 : h.a ≠ 1 := by
     intro h1
@@ -408,7 +365,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
       have hcomm : ∀ β ∈ h.B, β * y = y * β := by
         intro β hβ
         have h1 : ⁅β, y⁆ ∈ zpowers h.a := hP1 ▸ hcommB hβ hyU
-        rcases mem_zpowers_of_sq haa h1 with h1 | h1
+        rcases OddStandard.SmallF3.Omega.mem_zpowers_two haa h1 with h1 | h1
         · exact commutatorElement_eq_one_iff_mul_comm.mp h1
         · exact absurd (h1 ▸ commutator_mem_commutator hβ (mem_zpowers y)) hna
       have hyN : y ∈ normalizer (h.B : Set H) := by
@@ -458,7 +415,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
         (h.commutator_mem_P (hBP' hbB) h.x_mem).1⟩
     have hbb : b * b = 1 := mul_eq_one_of_conj_x hC hbB hbB hbx hbx
     have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
-    have hab : b * h.a = h.a * b := a_comm hC (hBS hbB)
+    have hab : b * h.a = h.a * b := Six.comm_a hC (hBS hbB)
     have hU2cases : ∀ w ∈ h.upperP 2, w = 1 ∨ w = h.a ∨ w = b ∨ w = b * h.a := by
       intro w hw
       obtain ⟨β, hβB, hwβ⟩ := mem_T_cases hT hC (hU2T hw)
@@ -510,7 +467,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
       have hc : ⁅β, h.x⁆ ∈ h.upperP 2 :=
         mem_inf.mpr ⟨(h.commutator_mem_upperS hβU3 h.x_mem).1,
           (h.commutator_mem_P (hBP' hβB) h.x_mem).1⟩
-      have hxa : h.x * h.a * h.x⁻¹ = h.a := by rw [a_comm hC h.x_mem, mul_inv_cancel_right]
+      have hxa : h.x * h.a * h.x⁻¹ = h.a := by rw [Six.comm_a hC h.x_mem, mul_inv_cancel_right]
       have hkey : ⁅β, h.x⁆ = b ∨ ⁅β, h.x⁆ = b * h.a → h.a ∈ h.B := by
         intro hc'
         have hcc : ⁅β, h.x⁆ * ⁅β, h.x⁆ = 1 := by
@@ -595,7 +552,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
         rw [← hP1]
         exact mem_inf.mpr ⟨(h.commutator_mem_upperS hbU2 hyS).1,
           (h.commutator_mem_P (hBP' hbB) hyS).1⟩
-      rcases mem_zpowers_of_sq haa h1 with h1 | h1
+      rcases OddStandard.SmallF3.Omega.mem_zpowers_two haa h1 with h1 | h1
       · exact commutatorElement_eq_one_iff_mul_comm.mp h1
       · exfalso
         rw [commutatorElement_def] at h1
@@ -616,7 +573,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
             simpa using this
           · exfalso
             rw [h2, show y * (b * h.a) * y⁻¹ = (y * b * y⁻¹) * (y * h.a * y⁻¹) by group, hyb,
-              a_comm hC hyS, mul_inv_cancel_right, ← hab,
+              Six.comm_a hC hyS, mul_inv_cancel_right, ← hab,
               show b * h.a * h.a = b * (h.a * h.a) by group, haa, mul_one] at hy2c
             apply ha1
             have := congrArg (b⁻¹ * ·) hy2c
@@ -626,7 +583,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
           rcases hy2a with h2 | h2
           · rw [h2]
             group
-          · rw [h2, a_comm hC hs, mul_inv_cancel_right]
+          · rw [h2, Six.comm_a hC hs, mul_inv_cancel_right]
         apply hyT
         apply hU2T
         refine mem_inf.mpr ⟨h.mem_upperS_succ.mpr ⟨hyS, fun s hs => ?_⟩, (mem_inf.mp hyU).2⟩
@@ -655,20 +612,20 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
           simpa using this
         · exfalso
           rw [hc, show b * h.a * y * (b * h.a * y) = b * h.a * (y * b * y⁻¹) *
-              (y * h.a * y⁻¹) * y ^ 2 by group, hyb, a_comm hC hyS, mul_inv_cancel_right,
+              (y * h.a * y⁻¹) * y ^ 2 by group, hyb, Six.comm_a hC hyS, mul_inv_cancel_right,
             show b * h.a * (h.a * b) * h.a * y ^ 2 = b * (h.a * h.a) * b * h.a * y ^ 2 by group,
             haa, mul_one, hbb, one_mul] at hsq
           apply ha1
           have := congrArg (· * (y ^ 2)⁻¹) hsq
           simpa using this
     have hbB0 : b ∈ h.B ⊓ conjugate h.B y := by
-      refine mem_inf.mpr ⟨hbB, mem_conjugate_iff_aux.mpr ?_⟩
+      refine mem_inf.mpr ⟨hbB, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
       rw [← hby, mul_inv_cancel_right]
       exact hbB
     have hindex : ((centralizer ({b} : Set H)).subgroupOf h.S).index = 2 := by
       have hbs : ∀ s ∈ h.S, ⁅b, s⁆ = 1 ∨ ⁅b, s⁆ = h.a := by
         intro s hs
-        refine mem_zpowers_of_sq haa ?_
+        refine OddStandard.SmallF3.Omega.mem_zpowers_two haa ?_
         rw [← hP1]
         exact mem_inf.mpr ⟨(h.commutator_mem_upperS hbU2 hs).1,
           (h.commutator_mem_P (hBP' hbB) hs).1⟩
@@ -689,7 +646,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
       rw [hmemC, hmemC]
       have hts : ⁅b, (t : H) * s₀⁆ = ⁅b, (t : H)⁆ * h.a := by
         rw [show ⁅b, (t : H) * s₀⁆ = ⁅b, (t : H)⁆ * ((t : H) * ⁅b, s₀⁆ * (t : H)⁻¹) by
-          simp only [commutatorElement_def]; group, hbs₀, a_comm hC t.2, mul_inv_cancel_right]
+          simp only [commutatorElement_def]; group, hbs₀, Six.comm_a hC t.2, mul_inv_cancel_right]
       simp only [Subgroup.coe_mul]
       rw [hts]
       rcases hbs t t.2 with h1 | h1
@@ -700,7 +657,7 @@ theorem lemma61 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {y : H} (hy : h.IsX0
     refine ⟨hyU, b, orderOf_eq_prime (by rw [pow_two, hbb]) hb1, ?_, hU2eq, hbB0, hby.symm,
       hcommU, hindex⟩
     have hxa' : h.x⁻¹ * h.a * h.x = h.a := by
-      rw [mul_assoc, ← a_comm hC h.x_mem, inv_mul_cancel_left]
+      rw [mul_assoc, ← Six.comm_a hC h.x_mem, inv_mul_cancel_left]
     calc h.x⁻¹ * b * h.x = h.x⁻¹ * (h.a * (h.a * b)) * h.x := by
           rw [show h.a * (h.a * b) = b by rw [← mul_assoc, haa, one_mul]]
       _ = h.x⁻¹ * (h.a * (h.x * b * h.x⁻¹)) * h.x := by rw [hbx]
@@ -715,26 +672,13 @@ namespace Six
 
 variable {h : Hyp52 H}
 
-theorem a_mul_a_self (h : Hyp52 H) : h.a * h.a = 1 := Hyp52.a_mul_a h
-
 theorem eq_one_or_eq_a {y : H} (hy : y ∈ zpowers h.a) : y = 1 ∨ y = h.a :=
-  Hyp52.mem_zpowers_of_sq (Hyp52.a_mul_a h) hy
-
-theorem conj_mem_P (h : Hyp52 H) {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P :=
-  h.conj_mem_P_aux hs hy
-
-theorem isPGroup_S (h : Hyp52 H) : IsPGroup 2 h.S := h.isPGroup_S_aux
+  OddStandard.SmallF3.Omega.mem_zpowers_two (a_mul_a_self h) hy
 
 variable (hC : h.P ⊓ centralizer (h.S : Set H) = zpowers h.a)
 include hC
 
-theorem a_mem_P : h.a ∈ h.P := Hyp52.a_mem_P hC
-
-theorem comm_a {s : H} (hs : s ∈ h.S) : s * h.a = h.a * s := Hyp52.a_comm hC hs
-
 theorem a_not_mem_B : h.a ∉ h.B := Hyp52.a_not_mem_B hC
-
-theorem upperP_one_eq : h.upperP 1 = zpowers h.a := Hyp52.upperP_one hC
 
 end Six
 

@@ -24,22 +24,6 @@ theorem conj_S4 : ∀ c : Equiv.Perm (Fin 4),
 
 variable {n : ℕ}
 
-theorem mem_memBar_true {α : Finset (Fin n)} {h : α.card = 4} {x : AEQ n} :
-    x ∈ memBar α h true ↔ ∃ k ∈ kList, x = mkQ n (embed (emb α h) k) := by
-  constructor
-  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-
-theorem mem_memBar_false {α : Finset (Fin n)} {h : α.card = 4} {x : AEQ n} :
-    x ∈ memBar α h false ↔ ∃ k ∈ kStarList, x = mkQ n (embed (emb α h) k) := by
-  constructor
-  · rintro ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, rfl⟩
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨_, ⟨k, hk, rfl⟩, rfl⟩
-
 theorem card_conj_memBar (hn : 5 ≤ n) (g : AEQ n) {α : Finset (Fin n)} {h : α.card = 4} (b : Bool) :
     Nat.card ((memBar α h b).map (MulAut.conj g).toMonoidHom) = 8 := by
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, natCard_memBar hn]

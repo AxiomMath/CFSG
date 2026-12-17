@@ -38,7 +38,7 @@ private theorem rckTwoD_forkLabelling_reindex
     {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} {δ : (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ)}
     (e : simpleRoots Ψ ≃ Fin 4)
     (he : ∀ β γ : simpleRoots Ψ, corootPair (β : Fin τ.rank → ℤ) γ =
-      CartanMatrix.D 4 (e β) (e γ))
+      (CartanMatrix.D 4).submatrix Fin.rev Fin.rev (e β) (e γ))
     (σ : Equiv.Perm (Fin 4)) (hσ : ∀ j, δ (e.symm j) = e.symm (σ j))
     (π : Equiv.Perm (Fin 4))
     (hπ : ∀ i j, d4Fun (π i) (π j) = d4Fun i j)

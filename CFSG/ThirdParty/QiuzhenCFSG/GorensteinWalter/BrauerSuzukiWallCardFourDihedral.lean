@@ -114,7 +114,7 @@ private theorem BrauerSuzukiWallHypotheses.centralizer_dihedral_four
     apply Subgroup.zpowers_le.mpr
     exact rho.property
   have hKHcard : Nat.card KH = 4 := by
-    rw [natCard_subgroupOf_eq h.K h.H hKleH, hk]
+    rw [rankThree_card_subgroupOf_eq h.K h.H hKleH, hk]
   have hzpCard : Nat.card (Subgroup.zpowers rhoH) = 4 := by
     rw [Nat.card_zpowers, hrhoHOrder]
   have hzpEq : Subgroup.zpowers rhoH = KH :=

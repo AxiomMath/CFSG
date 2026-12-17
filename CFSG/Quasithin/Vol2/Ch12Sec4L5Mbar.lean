@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4E61
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch12Sec4L5B42
 public import CFSG.Quasithin.Vol2.Ch12Sec4L5Wedge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_offender [IsMulCommutative ↥V] (h1229 : Stmt12_2_9) (hpre : Pre
     exact A4.conjAct_eq_one_iff.1 h1
   have hBT : B ≤ T := hB.1
   have hBN : B ≤ Subgroup.normalizer (V : Set G) := hBT.trans hf.T_le
-  have hBX : autOn B V ≤ autOn (L ⊔ T) V := autOn_mono (hBT.trans le_sup_right)
+  have hBX : autOn B V ≤ autOn (L ⊔ T) V := SBc17.autOn_mono_left (hBT.trans le_sup_right)
   have hB1 : autOn B V ≠ ⊥ := by
     intro h
     apply hBV
@@ -69,8 +70,8 @@ theorem exists_offender [IsMulCommutative ↥V] (h1229 : Stmt12_2_9) (hpre : Pre
   have hA2 : IsA2 (autOn (L ⊔ T) V) (autOn B V) := ⟨hBX, hB1, isElemAbelian2_autOn' hB.2.1⟩
   have hr : Nat.card ↥V ≤ Nat.card (autOn B V) * Nat.card (fixV (autOn B V)) := by
     have h1 := card_le_relIndex_mul_card hf.isElemAbelian hf.le_T hB
-    rwa [← card_autOn_eq_relIndex hBN, ← card_subgroupOf_eq_card_inf,
-      ← fixV_autOn_eq hBN] at h1
+    rwa [← AutOn.card_autOn_eq_relIndex hBN, ← uc22p22w_card_subgroupOf,
+      ← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN] at h1
   obtain ⟨A, -, hA, -⟩ := B1_4_4_le hW2 hA2 ((rAV_le_one_iff hW2 hA2).2 hr)
   exact ⟨A, hA⟩
 

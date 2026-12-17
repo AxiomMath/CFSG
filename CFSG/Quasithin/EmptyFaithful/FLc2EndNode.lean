@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FLc2Par
 public import CFSG.Quasithin.Background.FLcR2C
 public import CFSG.Quasithin.EmptyFaithful.Der6AGen
 public import CFSG.Quasithin.EmptyFaithful.FLcP0
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem input15129EndNode_holds : Input15129EndNode := by
   have hTS' : conjByElt t⁻¹ S = S :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTN (T.inv_mem ht))
   have hSP2 : S ≤ P2 := D.S_le_parab 2
-  have hsyl2 : IsSylowTwoOf S P2 := FLc.isSylowTwoOf_restrict D.syl hSP2 (FLc.parab_le _ _ _ _)
+  have hsyl2 : IsSylowTwoOf S P2 := ya7_isSylowTwoOf_restrict D.syl hSP2 (FLc.parab_le _ _ _ _)
   have hP2eq : P2 = oTwoUpper P2 ⊔ S := eq_oTwoUpper_sup_of_isSylowTwoOf hsyl2
   have hLN : L ⊔ S ≤ Subgroup.normalizer (L : Set G) :=
     sup_le Subgroup.le_normalizer hF.normalizes
@@ -44,7 +45,7 @@ theorem input15129EndNode_holds : Input15129EndNode := by
   have hML2 : mZ1516 Mc Z₁ ⊓ L = L ⊓ Subgroup.normalizer (zUOf1528 Z₂ L : Set G) := h28.2.2.2
   have hZt : ∀ z ∈ quasithinOmegaOneCenter T, z * t = t * z := by
     intro z hz
-    have hzc : z ∈ centerOf T := quasithinOmegaOneCenter_le_center T hz
+    have hzc : z ∈ centerOf T := SzF53B2.B2Base.zb_le_S T hz
     exact (Subgroup.mem_centralizer_iff.1 hzc.2 t ht).symm
   have hgen : ∀ x ∈ P2, Odd (orderOf x) →
       t * x * t⁻¹ ∈ L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
@@ -124,7 +125,7 @@ theorem input15129EndNode_holds : Input15129EndNode := by
     intro h
     apply hne2
     have := congrArg (conjByElt t⁻¹) h
-    rwa [← conjByElt_mul1516, inv_mul_cancel, conjByElt_one1516, hTS'] at this
+    rwa [← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one, hTS'] at this
   have hP'min : ∀ K : Subgroup G, S ≤ K → K ≤ conjByElt t P2 →
       K = S ∨ K = conjByElt t P2 := by
     intro K hSK hKP
@@ -133,16 +134,16 @@ theorem input15129EndNode_holds : Input15129EndNode := by
       exact Subgroup.map_mono hSK
     have h2 : conjByElt t⁻¹ K ≤ P2 := by
       have e : conjByElt t⁻¹ (conjByElt t P2) = P2 := by
-        rw [← conjByElt_mul1516, inv_mul_cancel, conjByElt_one1516]
+        rw [← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
       calc conjByElt t⁻¹ K ≤ conjByElt t⁻¹ (conjByElt t P2) := Subgroup.map_mono hKP
         _ = P2 := e
     rcases hmin2 _ h1 h2 with h | h
     · left
       have := congrArg (conjByElt t) h
-      rwa [← conjByElt_mul1516, mul_inv_cancel, conjByElt_one1516, hTS] at this
+      rwa [← GoldMLA.conjByElt_mul', mul_inv_cancel, C2Eleven.conjByElt_one, hTS] at this
     · right
       have := congrArg (conjByElt t) h
-      rwa [← conjByElt_mul1516, mul_inv_cancel, conjByElt_one1516] at this
+      rwa [← GoldMLA.conjByElt_mul', mul_inv_cancel, C2Eleven.conjByElt_one] at this
   obtain ⟨a, ha, hPa⟩ := D.exists_parab_of_minimal hSP' hP'X hP'ne hP'min
   have ha1 : a ≠ 1 := by
     intro h
@@ -160,7 +161,7 @@ theorem input15129EndNode_holds : Input15129EndNode := by
       rw [D.pCoreOf_eq, hF.w2, hQCS]
       have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
         hTM.trans (le_normalizer_V154 T Mc M)
-      have hTC := hTV.trans (normalizer_le_normalizer_centralizer (V154 T Mc M))
+      have hTC := hTV.trans (normalizer_le_centralizer_normalizer (V154 T Mc M))
       exact fun x hx =>
         Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hTC hx⟩
     have hrank := D.rank2_a_node ha3 ha.2

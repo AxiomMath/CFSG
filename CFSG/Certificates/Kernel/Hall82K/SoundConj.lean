@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Hall82K.SoundC5
 public import Certificates.Data.Kernel.Hall82K.MGens
 public import CFSG.Certificates.Kernel.Hall82K.SoundAff
+import CFSG.Init.Core
 
 public section
 
@@ -46,7 +47,7 @@ theorem kPresK_spec (hkm : allN (fun v => beqB (memL v hallKList) (inKK v)) 64 =
     (h : kPresK c = true) : ∀ v, IsOvalVec v → IsOvalVec (fnL c v) := by
   intro v hv
   have h1 := allN_iff.1 h v.val v.2
-  rw [bor_eq_true, bnot_eq_true] at h1
+  rw [bor_eq_true, bNot_true] at h1
   rcases h1 with h1 | h1
   · rw [(inKK_iff hkm v).2 hv] at h1
     exact absurd h1 (by simp)
@@ -108,7 +109,7 @@ theorem conj_of_ok {b : Fin 64} {w : ℕ} (hw : w ∈ c5K) (hok : conjOkK b.val 
       xcode (transl b * s * x * (transl b * s)⁻¹) = fnL (sigK b.val w) (xcode x) := by
   unfold conjOkK at hok
   rw [band_eq_true, memL_iff] at hok
-  have hi := nbeq_iff.1 (allL_iff.1 hc5 w hw)
+  have hi := beq_eq_true.1 (allL_iff.1 hc5 w hw)
   have hsi := inv_eq_fnL hs hi
   obtain ⟨cs, as⟩ := codeA_of_fnL hs (land_m36_lt w)
   obtain ⟨ci, ai⟩ := codeA_of_fnL hsi (shr36_lt (c5K_lt w hw))
@@ -125,7 +126,7 @@ theorem conj_of_ok {b : Fin 64} {w : ℕ} (hw : w ∈ c5K) (hok : conjOkK b.val 
       compA_codeA_mul (isAff_mul (isAff_mul ht as) hxa) (isAff_mul ai ht), xcodeK_codeA]
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (transl_mul_self b)]
   apply Fin.ext
-  rw [← e, nbeq_iff.1 hk, xcodeK_codeA]
+  rw [← e, beq_eq_true.1 hk, xcodeK_codeA]
   rfl
 
 include hrm hinv hs40 hc5 in
@@ -181,9 +182,9 @@ theorem xcode_conj_surj_of (hc : hexaCheck = true) (hst : hexaStabCheck = true)
     rfl)
   obtain ⟨e, he⟩ := surjRec_spec s40K s40WitK hsurj c hcm
   unfold witOkK at he
-  rw [band_eq_true, memL_iff, nbeq_iff] at he
+  rw [band_eq_true, memL_iff, beq_eq_true] at he
   obtain ⟨hw, hsig⟩ := he
-  have hi := nbeq_iff.1 (allL_iff.1 hc5 _ hw)
+  have hi := beq_eq_true.1 (allL_iff.1 hc5 _ hw)
   have hsur : Function.Surjective (fnL (Nat.land (Nat.shiftRight e 6) m36K)) := fun v => by
     refine ⟨fnL (Nat.shiftRight (Nat.shiftRight e 6) 36) v, ?_⟩
     have h := congrFun (fnL_compL (Nat.land (Nat.shiftRight e 6) m36K)
@@ -206,7 +207,7 @@ theorem xcode_conj_surj_of (hc : hexaCheck = true) (hst : hexaStabCheck = true)
     have h2 := allL_iff.1 hall x.val hx
     rw [memL_iff] at h2
     exact h2
-  have h5 : s 5 = 5 := Fin.ext (nbeq_iff.1 (allL_iff.1 hfix _ hw))
+  have h5 : s 5 = 5 := Fin.ext (beq_eq_true.1 (allL_iff.1 hfix _ hw))
   have hok : conjOkK b.val (Nat.shiftRight e 6) = true := allL_iff.1 (hconj b.val b.2) _ hw
   obtain ⟨-, hx⟩ := conj_of_ok hrm hinv hs40 hc5 hw hok hs
   refine ⟨b, s, hm, h5, fun x hx' => ?_⟩

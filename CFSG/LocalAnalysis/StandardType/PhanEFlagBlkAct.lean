@@ -15,24 +15,12 @@ variable {K : Type} [Field K] {n : ℕ} {d : List ℕ}
     (Fin (blockSize d b) → K) →ₗ[K] (Fin (blockSize d b) → K) :=
   blkOut n d b ∘ₗ (glLin g).toLinearMap ∘ₗ blkIn n d b
 
-private theorem q2cFBA_glLin_one :
-    glLin (1 : GL (Fin n) K) = LinearEquiv.refl K (Fin n → K) := by
-  ext v
-  rw [glLin_apply]
-  simp
-
-private theorem q2cFBA_glLin_mul (g h : GL (Fin n) K) :
-    glLin (g * h) = (glLin h).trans (glLin g) := by
-  ext v
-  rw [glLin_apply, LinearEquiv.trans_apply, glLin_apply, glLin_apply,
-    Matrix.GeneralLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
 theorem blkMat_one (hd : IsCut n d) {b : ℕ} (hb : b + 1 < d.length) :
     blkMat d b (1 : GL (Fin n) K) = LinearMap.id := by
   apply LinearMap.ext
   intro w
   change blkOut n d b (glLin (1 : GL (Fin n) K) (blkIn n d b w)) = w
-  rw [q2cFBA_glLin_one]
+  rw [q2cFAc_glLin_one]
   exact blkOut_blkIn hd hb w
 
 private theorem q2cFBA_blkOut_glLin_eq (hd : IsCut n d) {b : ℕ} (hb : b + 1 < d.length)
@@ -64,7 +52,7 @@ theorem blkMat_mul (hd : IsCut n d) {b : ℕ} (hb : b + 1 < d.length) {g h : GL 
   apply LinearMap.ext
   intro w
   simp only [blkMat, LinearMap.comp_apply]
-  rw [q2cFBA_glLin_mul]
+  rw [q2cFAc_glLin_mul]
   rw [show ((glLin h).trans (glLin g)).toLinearMap
       = (glLin g).toLinearMap.comp (glLin h).toLinearMap from rfl]
   rw [LinearMap.comp_apply]

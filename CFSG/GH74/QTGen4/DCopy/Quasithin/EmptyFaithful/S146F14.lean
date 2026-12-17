@@ -19,7 +19,7 @@ theorem stage14616_of_named_inputs_F4 (h14 : Stage14614_F4) (h15 : Stage14615_F4
   have hp3 : p = 3 := h15 G T M S H PQ p hred hmax
   refine ⟨hdec.relIndex_inf_normalizer_eq_two hred, ?_⟩
   have hAt := (stage14614At_iff T H p).mp (stage14614At_of_F4 h14 S hred hmax)
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   have hTN := hdec.le_normalizer_inf hred
   rcases hAt with c1 | c2 | c3 | c4
   · exact hdec.normalizer_eq_of_case_one S hred hp3 c1

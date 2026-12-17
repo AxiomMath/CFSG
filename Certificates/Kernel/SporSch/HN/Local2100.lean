@@ -171,7 +171,7 @@ theorem nat1 : strongOK 12 (natArr LocalData.natGen1) (natArr LocalData.natGen2)
 theorem nat2 : allBelowN 17 (fun j => peq 12
     (extendStrong 12 #[natArr LocalData.natGen1, natArr LocalData.natGen2]
       LocalData.strongWords)[j]! (natArr LocalData.strongImages[j]!)) = true :=
-  CFSG.ONSchreier.allBelowN_iff.2 fun _ hj => HNNat.peq_maps fun _ hx => HNNat.natS_pt hj hx
+  CFSG.ONSchreier.allBelowN_iff.2 fun _ hj => KernelSpor.ON.peq_of fun _ hx => HNNat.natS_pt hj hx
 
 @[expose] def cyc (k x : ℕ) : ℕ := if x = 0 then 1 else if x = 1 then k else if x = k then 0 else x
 
@@ -190,8 +190,8 @@ theorem nat3 : allBelowN 10 (fun i => plettersOK 17 LocalData.tripleWords[i]! &&
       (cycle01 (i + 2))) = true := by
   refine CFSG.ONSchreier.allBelowN_iff.2 fun i hi => ?_
   obtain ⟨hp, hf⟩ := triple_facts i hi
-  rw [hp, HNNat.peq_maps fun x hx => by
-    rw [HNNat.natWord_pt (plettersOK_iff.1 hp) hx, cycle01_get hx, hf x hx]]
+  rw [hp, KernelSpor.ON.peq_of fun x hx => by
+    rw [HNNat.natWord_pt (CFSG.EvenSporadicStandard.Solomon78.plettersOK_iff.1 hp) hx, cycle01_get hx, hf x hx]]
   rfl
 
 theorem sizes : LocalData.strongImages.size = 17 ∧ LocalData.tripleWords.size = 10 ∧

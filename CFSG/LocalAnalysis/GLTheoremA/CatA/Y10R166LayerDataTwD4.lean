@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166LayerDataTwD3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -100,16 +101,9 @@ theorem anisoTorus_lift_fixes_split (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
       ⟨single_split_right_aniso_left k, single_split_right_aniso_right k⟩
 
 omit [Finite F] [CharP F 2] in
-private theorem inW_flip_flip {P Q : HypPair (Qc F b c)} {x : Fin (2 * 5) → F}
+public theorem inW_flip_flip {P Q : HypPair (Qc F b c)} {x : Fin (2 * 5) → F}
     (h : InW P Q x) : InW P (flipPair Q) x :=
   ⟨h.1, h.2.1, h.2.2.2, h.2.2.1⟩
-
-theorem zpowers_commute {G₀ : Type} [Group G₀] {a b : G₀} (h : a * b = b * a) :
-    ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ((show Commute a b from h).zpow_zpow k l).eq
 
 omit [Finite F] in
 theorem commute_of_leviFixBar_of_fixes {P₁ P₂ : HypPair (Qc F b c)} (h₁₂ : P₁.Orth P₂)
@@ -199,27 +193,19 @@ private theorem pow_of_orderOf_eq {G₀ : Type} [Group G₀] {x : G₀} {p : ℕ
     x ^ p = 1 := by
   rw [← h]; exact pow_orderOf_eq_one x
 
-private theorem zpowers_le_centralizer_zpowers {G₀ : Type} [Group G₀] {a b : G₀}
-    (h : a * b = b * a) :
-    Subgroup.zpowers a ≤ Subgroup.centralizer (Subgroup.zpowers b : Set G₀) := by
-  refine Subgroup.zpowers_le.2 ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact (zpowers_commute h a (Subgroup.mem_zpowers a) y hy).symm
-
 theorem isElemAbelian_bJ (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (X : LayerQGenerators (F := F) (b := b) (c := c) (q := q)) :
     IsElemAbelian q (bJ X) := by
   have hQ' : ∃ v, Qc F b c v ≠ 0 :=
     (isAnisoCoord_coordinateQuadMinus (K := F) (by norm_num) hirr).exists_ne_zero
   have h0 : IsElemAbelian q (Subgroup.zpowers X.g0) :=
-    isElemAbelian_zpowers (pow_of_orderOf_eq X.ord_g0)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (pow_of_orderOf_eq X.ord_g0)
   have h2 : IsElemAbelian q (Subgroup.zpowers X.g2) :=
-    isElemAbelian_zpowers (pow_of_orderOf_eq X.ord_g2)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (pow_of_orderOf_eq X.ord_g2)
   have h3 : IsElemAbelian q (Subgroup.zpowers X.g3) :=
-    isElemAbelian_zpowers (pow_of_orderOf_eq X.ord_g3)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (pow_of_orderOf_eq X.ord_g3)
   have hu : IsElemAbelian q (Subgroup.zpowers X.u) :=
-    isElemAbelian_zpowers (pow_of_orderOf_eq X.ord_u)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (pow_of_orderOf_eq X.ord_u)
   have c02 : ∀ a ∈ Subgroup.zpowers X.g0, ∀ b ∈ Subgroup.zpowers X.g2, a * b = b * a :=
     zpowers_commute (commute_g0_g2 X hQ')
   have c03 : ∀ a ∈ Subgroup.zpowers X.g0, ∀ b ∈ Subgroup.zpowers X.g3, a * b = b * a :=
@@ -236,27 +222,27 @@ theorem isElemAbelian_bJ (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
       ∀ b ∈ Subgroup.zpowers X.g3, a * b = b * a := by
     have hsup : Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2 ≤
         Subgroup.centralizer (Subgroup.zpowers X.g3 : Set _) :=
-      sup_le (zpowers_le_centralizer_zpowers (commute_g0_g3 X hQ'))
-        (zpowers_le_centralizer_zpowers (commute_g2_g3 hirr X))
+      sup_le (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g0_g3 X hQ'))
+        (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g2_g3 hirr X))
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.mp (hsup ha) b hb).symm
   have c12_u : ∀ a ∈ Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2,
       ∀ b ∈ Subgroup.zpowers X.u, a * b = b * a := by
     have hsup : Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2 ≤
         Subgroup.centralizer (Subgroup.zpowers X.u : Set _) :=
-      sup_le (zpowers_le_centralizer_zpowers (commute_g0_u hirr X hQ'))
-        (zpowers_le_centralizer_zpowers (commute_g2_u hirr X hQ'))
+      sup_le (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g0_u hirr X hQ'))
+        (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g2_u hirr X hQ'))
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.mp (hsup ha) b hb).symm
   have c123_u : ∀ a ∈ (Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2) ⊔
       Subgroup.zpowers X.g3, ∀ b ∈ Subgroup.zpowers X.u, a * b = b * a := by
     have h12 : Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2 ≤
         Subgroup.centralizer (Subgroup.zpowers X.u : Set _) :=
-      sup_le (zpowers_le_centralizer_zpowers (commute_g0_u hirr X hQ'))
-        (zpowers_le_centralizer_zpowers (commute_g2_u hirr X hQ'))
+      sup_le (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g0_u hirr X hQ'))
+        (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g2_u hirr X hQ'))
     have hsup : (Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2) ⊔ Subgroup.zpowers X.g3 ≤
         Subgroup.centralizer (Subgroup.zpowers X.u : Set _) :=
-      sup_le h12 (zpowers_le_centralizer_zpowers (commute_g3_u hirr X hQ'))
+      sup_le h12 (ComponentClassification.Sol76.Sig.GSYard02.zpowers_le_centralizer_zpowers' (commute_g3_u hirr X hQ'))
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.mp (hsup ha) b hb).symm
   exact (((h0.sup_of_commute h2 c02).sup_of_commute h3 c12_3).sup_of_commute hu c123_u)

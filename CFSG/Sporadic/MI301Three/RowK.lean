@@ -61,7 +61,7 @@ theorem isTypeWithCenter_rowK_leech {G : Type} [Group G] [Finite G] {t : G}
     rw [Subgroup.map_top_of_surjective _ L.φ_surj, top_inf_eq, top_inf_eq] at h
     exact h.symm
   have hXG : X.map T.subtype = Subgroup.centralizer ({ζ} : Set G) ⊓ T :=
-    CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' T ⟨ζ, hζ⟩
+    map_centralizer_subtype' T ⟨ζ, hζ⟩
   obtain ⟨J, -, hZ9, ⟨eJ⟩, ⟨eL⟩⟩ := exists_layer_centralizer_of_isConj_c0 hy
   obtain ⟨e₁⟩ := nonempty_pQuot_equiv_map Nat.prime_three (ψ := T.subtype)
     (by rw [Subgroup.ker_subtype, Subgroup.card_bot]; norm_num) (GLAPLayer 3 X)

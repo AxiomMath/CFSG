@@ -136,9 +136,4 @@ theorem exists_pow_of_mem_zpowers {x y : G} {n : ℕ} (hn : 0 < n) (hy : y ^ n =
   rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg j hn'.ne'),
     ← zpow_eq_zpow_emod j hy']
 
-theorem conj_commute {g x z : G} (h : z * x = x * z) :
-    (g * z * g⁻¹) * (g * x * g⁻¹) = (g * x * g⁻¹) * (g * z * g⁻¹) := by
-  simp only [mul_assoc, inv_mul_cancel_left]
-  rw [← mul_assoc z, h, mul_assoc]
-
 end CFSG.Walter.J1Recog

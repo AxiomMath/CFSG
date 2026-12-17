@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlane
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CentralQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem theta_mixed_balance_of_local_alpha {G : Type u} [Group G] [Finite G]
     ⁅Subgroup.centralizer ({first} : Set G) ⊓
       thetaCoreOf prime (Subgroup.centralizer ({second} : Set G)), plane⁆ ≤
         thetaCoreOf prime (Subgroup.centralizer ({first} : Set G)) := by
-  have hle := commutative_plane_le_element_centralizer plane hcomm first hfirst
+  have hle := abelian_actor_le_element_centralizer plane hcomm first hfirst
   exact (theta_mixed_commutator_le_local_alpha prime hprime plane _ hle second hsecond hsecondNe).trans
     (Subgroup.map_mono (f := (Subgroup.centralizer ({first} : Set G)).subtype) hlocal)
 

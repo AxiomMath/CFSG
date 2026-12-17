@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,28 +15,6 @@ open scoped commutatorElement Pointwise
 open CFSG.QuasithinUnique.Lin2 (IsHallTwoPrimeOf ActsRegularlyOn nonIdentity)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem card_sup_mul_card_inf_aux {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hA
-  have h2 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h3 := Subgroup.relIndex_mul_card B A
-  have h4 : B ⊓ (A ⊔ B) = B := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
-omit [Finite G] in
-private theorem le_normalizer_of_forall_mem {Q W : Subgroup G}
-    (h : ∀ q ∈ Q, ∀ w ∈ W, q * w * q⁻¹ ∈ W) : Q ≤ Subgroup.normalizer (W : Set G) := by
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h q hq x, fun hx => ?_⟩
-  have := h q⁻¹ (Q.inv_mem hq) _ hx
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem not_le_centralizer_symm {W W' : Subgroup G}
@@ -51,7 +31,7 @@ omit [Finite G] in
 theorem TransvPair.inf_centralizer_eq {Q W S W' S' : Subgroup G} (h : TransvPair Q W S)
     (h' : TransvPair Q W' S') (hne : ¬ W' ≤ Subgroup.centralizer (W : Set G)) :
     W ⊓ Subgroup.centralizer (W' : Set G) = S := by
-  obtain ⟨y, hyW', hyC⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+  obtain ⟨y, hyW', hyC⟩ := not_le_iff_exists_mem_notMem.1 hne
   apply le_antisymm
   · intro z hz
     obtain ⟨hzW, hzC⟩ := Subgroup.mem_inf.1 hz
@@ -76,8 +56,8 @@ theorem TransvPair.sup_inf_centralizer_eq {Q W S W' S' : Subgroup G} (h : Transv
     W' ⊔ (Q ⊓ Subgroup.centralizer (W : Set G)) = Q := by
   have hS' := h'.inf_centralizer_eq h (not_le_centralizer_symm hne)
   have hDN : Q ⊓ Subgroup.centralizer (W : Set G) ≤ Subgroup.normalizer (W' : Set G) :=
-    inf_le_left.trans (le_normalizer_of_forall_mem h'.normal)
-  have hprod := card_sup_mul_card_inf_aux hDN
+    inf_le_left.trans (le_normalizer_of_conj h'.normal)
+  have hprod := nfCard_sup_mul_card_inf hDN
   have hinf : (Q ⊓ Subgroup.centralizer (W : Set G)) ⊓ W' = S' := by
     rw [← hS']
     ext z
@@ -120,8 +100,8 @@ theorem TransvPair.card_inf_centralizer {Q W S W' S' : Subgroup G} (h : TransvPa
       exact ⟨⟨hWD hw, hc⟩, hw⟩
   have hEN : Q ⊓ Subgroup.centralizer (W : Set G) ⊓ Subgroup.centralizer (W' : Set G) ≤
       Subgroup.normalizer (W : Set G) :=
-    (inf_le_left.trans inf_le_left).trans (le_normalizer_of_forall_mem h.normal)
-  have hprod := card_sup_mul_card_inf_aux hEN
+    (inf_le_left.trans inf_le_left).trans (le_normalizer_of_conj h.normal)
+  have hprod := nfCard_sup_mul_card_inf hEN
   rw [hEW, h.card_S] at hprod
   have hpos : 0 < Nat.card S := Nat.card_pos
   have hlow : Nat.card ↥(Q ⊓ Subgroup.centralizer (W : Set G) ⊓

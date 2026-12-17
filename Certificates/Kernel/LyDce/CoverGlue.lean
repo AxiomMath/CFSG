@@ -137,9 +137,9 @@ theorem card_SG_ge {n : Nat} (hn : n < 4) : ordS.getD n 0 ≤ Nat.card (SG n) :=
         (andB (treeOK cL dL ((t2.getD n []).map (expandG (sG.getD n []))) (b2.getD n 0)
           (m2.getD n 0) (O2.getD n []) (T2.getD n []))
           (Nat.ble (ordS.getD n 0) (Nat.mul (m1.getD n 0) (m2.getD n 0))))) = true := h
-  obtain ⟨hA, hB⟩ := YModel.Sem.andB_eq h'
-  obtain ⟨hB1, hC⟩ := YModel.Sem.andB_eq hB
-  obtain ⟨hC1, hC2⟩ := YModel.Sem.andB_eq hC
+  obtain ⟨hA, hB⟩ := CFSG.KS.Fi24FreeK.and_t h'
+  obtain ⟨hB1, hC⟩ := CFSG.KS.Fi24FreeK.and_t hB
+  obtain ⟨hC1, hC2⟩ := CFSG.KS.Fi24FreeK.and_t hC
   have hb1 : b1.getD n 0 < Ly0.deg := by
     simpa [Nat.blt_eq] using getD_all b_lt.1 (by decide : Nat.blt 0 66825 = true) n
   have hb2 : b2.getD n 0 < Ly0.deg := by
@@ -216,9 +216,9 @@ theorem cov_parts : covOK dfs = true ∧ incOK kp = true ∧ tabOK tc td ta tb t
     root < nL := by
   have h : andB (andB (covOK dfs) (incOK kp)) (andB (tabOK tc td ta tb te) (Nat.blt root nL)) =
     true := cov_all
-  obtain ⟨h1, h2⟩ := YModel.Sem.andB_eq h
-  obtain ⟨h3, h4⟩ := YModel.Sem.andB_eq h1
-  obtain ⟨h5, h6⟩ := YModel.Sem.andB_eq h2
+  obtain ⟨h1, h2⟩ := CFSG.KS.Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := CFSG.KS.Fi24FreeK.and_t h1
+  obtain ⟨h5, h6⟩ := CFSG.KS.Fi24FreeK.and_t h2
   exact ⟨h3, h4, h5, by simpa [Nat.blt_eq] using h6⟩
 
 theorem entry {l : Nat} (hl : l < nL) :
@@ -354,7 +354,7 @@ theorem mvX_lc_neg_one (Tc Td l : Nat) : mvX Tc Td (lcode (-1)) l = fldW 16 Tc l
 
 omit hc hd in
 theorem mvX_lc_two (Tc Td l : Nat) : mvX Tc Td (lcode 2) l = fldW 16 Td (fldW 16 Td l) :=
-  strictN_eq _ _
+  CFSG.KS.Ord.strictN_eqO _ _
 
 omit hc hd in
 theorem mvX_lc_neg_two (Tc Td l : Nat) : mvX Tc Td (lcode (-2)) l = fldW 16 Td l := rfl
@@ -397,7 +397,7 @@ theorem Lf_mvC (hbc : RB5Bound) (ws : List ℤ) (hws : ∀ z ∈ ws, z ≠ 0 ∧
   | cons z ws ih =>
     have ih' := ih fun z' hz' => hws z' (List.mem_cons_of_mem _ hz')
     have e : mvC tc td ((z :: ws).map lcode) l =
-        mvX tc td (lcode z) (mvC tc td (ws.map lcode) l) := strictN_eq _ _
+        mvX tc td (lcode z) (mvC tc td (ws.map lcode) l) := CFSG.KS.Ord.strictN_eqO _ _
     have hx := Lf_mvX hc hd hbc (hws z List.mem_cons_self) ih'.1
     rw [e, Ly0.wG_cons, mul_smul, ← ih'.2]
     exact hx
@@ -407,11 +407,11 @@ theorem Lf_mvL (hbc : RB5Bound) {j : Nat} (hj : j < 6) {l : Nat} (hl : l < nL) :
   have ht := tabOK_sound cov_parts.2.2.1 l hl
   have e : mvL tabs j l = mvC tc td (jC j) l := by
     interval_cases j
-    · have e0 : mvC tc td (jC 0) l = mvX tc td 0 l := strictN_eq _ _
+    · have e0 : mvC tc td (jC 0) l = mvX tc td 0 l := CFSG.KS.Ord.strictN_eqO _ _
       exact (rfl : mvL tabs 0 l = mvX tc td 0 l).trans e0.symm
-    · have e1 : mvC tc td (jC 1) l = mvX tc td 2 l := strictN_eq _ _
+    · have e1 : mvC tc td (jC 1) l = mvX tc td 2 l := CFSG.KS.Ord.strictN_eqO _ _
       exact (rfl : mvL tabs 1 l = mvX tc td 2 l).trans e1.symm
-    · have e2 : mvC tc td (jC 2) l = mvX tc td 3 l := strictN_eq _ _
+    · have e2 : mvC tc td (jC 2) l = mvX tc td 3 l := CFSG.KS.Ord.strictN_eqO _ _
       exact (rfl : mvL tabs 2 l = mvX tc td 3 l).trans e2.symm
     · exact ht.1
     · exact ht.2.1
@@ -428,7 +428,7 @@ theorem Lf_mvJ (hbc : RB5Bound) (w : List Nat) (hw : ∀ j ∈ w, j < 6) {l : Na
     rw [wP_nil, one_smul]
   | cons j w ih =>
     have ih' := ih fun j' hj' => hw j' (List.mem_cons_of_mem _ hj')
-    have e : mvJ tabs (j :: w) l = mvL tabs j (mvJ tabs w l) := strictN_eq _ _
+    have e : mvJ tabs (j :: w) l = mvL tabs j (mvJ tabs w l) := CFSG.KS.Ord.strictN_eqO _ _
     have hx := Lf_mvL hc hd hbc (hw j List.mem_cons_self) ih'.1
     rw [e, wP_cons, mul_smul, ← ih'.2]
     exact hx

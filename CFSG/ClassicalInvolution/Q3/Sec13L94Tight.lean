@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Sec13L94
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Core94
 import CFSG.ClassicalInvolution.Asc77.AscCX8D
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,28 +18,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-omit [Finite G] in
-theorem eq_one_of_isPGroup_of_odd {T N : Subgroup G} (hT : IsPGroup 2 T) (hN : Odd (Nat.card N))
-    {x : G} (hxT : x ∈ T) (hxN : x ∈ N) : x = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨x, hxT⟩
-  have h1 : orderOf x ∣ 2 ^ k := by
-    rw [← Subgroup.orderOf_mk (H := T) x hxT]
-    exact orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card N := by
-    rw [← Subgroup.orderOf_mk (H := N) x hxN]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hN)
-  exact orderOf_eq_one_iff.mp ((Nat.Coprime.coprime_dvd_left h1 hcop).eq_one_of_dvd h2)
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {x : G} (hx : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hx])
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
 theorem exists_noncomm_of_isSylow2In (hΩ : HypOmegaGen Ω) {L : Subgroup G} (hL : L ∈ Ω)
     {P : Subgroup G} (hP : IsSylow2In P L) : ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x := by
   obtain ⟨-, P₀, hP₀, hP₀nab⟩ := hΩ.omega1 L hL
@@ -44,7 +25,7 @@ theorem exists_noncomm_of_isSylow2In (hΩ : HypOmegaGen Ω) {L : Subgroup G} (hL
     by_contra h
     push Not at h
     exact hP₀nab (IsMulCommutative.of_comm fun a b => Subtype.ext (h a a.2 b b.2))
-  obtain ⟨k, hk, hPk⟩ := exists_conj_of_isSylow2In hP₀ hP.2.1 hP.1
+  obtain ⟨k, hk, hPk⟩ := Sec7.exists_conj_le_of_isSylow2In hP₀ hP.2.1 hP.1
   have hP₁ : IsSylow2In (conjSub k P₀) L := by
     have := hP₀.conj k
     rwa [conjSub_eq_self_of_mem hk] at this
@@ -130,21 +111,6 @@ theorem exists_mGrp_conj (hP : Q3CL.PartIHypG Ω) {W : Subgroup G} (hW : W ∈ W
   rw [hKn] at h1
   exact (hr.eq h1).symm
 
-omit [Finite G] in
-theorem orderOf_inv_conj (y x : G) : orderOf (y⁻¹ * x * y) = orderOf x := by
-  simpa [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj y⁻¹) x
-
-omit [Finite G] in
-theorem conjSub_inf_eq (h : G) (A B : Subgroup G) :
-    conjSub h (A ⊓ B) = conjSub h A ⊓ conjSub h B := by
-  ext x
-  rw [mem_conjSub_iff, Subgroup.mem_inf, Subgroup.mem_inf, mem_conjSub_iff, mem_conjSub_iff]
-
-omit [Finite G] in
-theorem conjSub_sup_eq (h : G) (A B : Subgroup G) :
-    conjSub h (A ⊔ B) = conjSub h A ⊔ conjSub h B :=
-  Subgroup.map_sup _ _ _
-
 theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
     (h8 : ∀ L ∈ Ω, ∀ P : Subgroup G, IsSylow2In P L → Nat.card P = 8) {W S : Subgroup G}
     (hW : W ∈ WSet Ω) (hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) {z e : G} (hzW : z ∈ W)
@@ -187,14 +153,14 @@ theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
     obtain ⟨P, hP, hWP⟩ := IsSylow2In.exists_ge hW2 hWe
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
       IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hx4]; norm_num)
-    obtain ⟨y, hy, hxy⟩ := exists_conj_of_isSylow2In hP hx2
+    obtain ⟨y, hy, hxy⟩ := Sec7.exists_conj_le_of_isSylow2In hP hx2
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hxe))
     have hx' : y⁻¹ * x * y ∈ P := mem_conjSub_iff.mp (hxy (Subgroup.mem_zpowers x))
     have hM' : conjSub y⁻¹ M ∈ Ω := hΩ.conjInvariant y⁻¹ M hM
     have hxM' : y⁻¹ * x * y ∈ conjSub y⁻¹ M := by
       simpa using conj_mem_conjSub (n := y⁻¹) hxM
     obtain ⟨R, hRD, hRM⟩ := exists_dSet_of_orderOf_four hΩ h8 hW hP.2.1 hWP hM' hxM' hx'
-      (by rw [orderOf_inv_conj]; exact hx4)
+      (by rw [orderOf_kconj]; exact hx4)
     obtain ⟨n, hn, hnz⟩ := hT _ hM' R hRM hRD _ (hsM.conj y⁻¹)
     refine hbad 1 (Subgroup.one_mem _) (y * n) (Subgroup.mul_mem _ hy hn) ?_
     calc 1 * s * 1⁻¹ = y * (y⁻¹ * s * y⁻¹⁻¹) * y⁻¹ := by group
@@ -203,14 +169,14 @@ theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
     intro M hM hsM x hxM hx4 hxz
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
       IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hx4]; norm_num)
-    obtain ⟨y, hy, hxy⟩ := exists_conj_of_isSylow2In hS hx2
+    obtain ⟨y, hy, hxy⟩ := Sec7.exists_conj_le_of_isSylow2In hS hx2
       (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hxz))
     have hx' : y⁻¹ * x * y ∈ S := mem_conjSub_iff.mp (hxy (Subgroup.mem_zpowers x))
     have hM' : conjSub y⁻¹ M ∈ Ω := hΩ.conjInvariant y⁻¹ M hM
     have hxM' : y⁻¹ * x * y ∈ conjSub y⁻¹ M := by
       simpa using conj_mem_conjSub (n := y⁻¹) hxM
     obtain ⟨R, hRD, hRM⟩ := exists_dSet_of_orderOf_four hΩ h8 hW hS.2.1 hWS hM' hxM' hx'
-      (by rw [orderOf_inv_conj]; exact hx4)
+      (by rw [orderOf_kconj]; exact hx4)
     obtain ⟨n, hn, hnz⟩ := hT _ hM' R hRM hRD _ (hsM.conj y⁻¹)
     exact hbad y⁻¹ (Subgroup.inv_mem _ hy) n hn hnz.symm
   have hcomm_odd := Sec6Gen.comm_le_oddCore_of_twin hΩ hL hL' hLL' hs hs'
@@ -275,7 +241,7 @@ theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
       exact this.1
     have hcT : x * y * x⁻¹ * y⁻¹ ∈ T :=
       T.mul_mem (T.mul_mem (T.mul_mem (hPT hx) (hP'T hy)) (T.inv_mem (hPT hx))) (T.inv_mem (hP'T hy))
-    have h1 := eq_one_of_isPGroup_of_odd hT2 (oddCoreOf_odd_natCard L) hcT hc
+    have h1 := eq_one_of_two_odd hT2 (oddCoreOf_odd_natCard L) hcT hc
     calc x * y = x * y * x⁻¹ * y⁻¹ * (y * x) := by group
       _ = y * x := by rw [h1, one_mul]
   have hinfPP' : ∀ w ∈ P, w ∈ P' → w = 1 ∨ w = s := by
@@ -283,7 +249,7 @@ theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
     by_cases hw2 : w * w = 1
     · exact hs.unique w (hPL hw) hw2
     · exfalso
-      have h4 := PhilipHall.Frame.TwinPerp23.F94.orderOf_eq_four_of_sq_q8 (h8 L hL P hP) hnab hw hw2
+      have h4 := orderOf_eq_four_of_sq_q8 (h8 L hL P hP) hnab hw hw2
       obtain ⟨h1, -⟩ := hΩ.omega4 L hL L' hL' hLL'
       rw [Nat.padicValNat_def] at h1
       have hdvd : 2 ^ 2 ∣ Nat.card ↥(L ⊓ L') := by
@@ -295,7 +261,7 @@ theorem false_of_forall_conj_ne (hΩ : HypOmegaGen Ω)
   have hconjP : ∀ y : G, y ∈ T → y * s * y⁻¹ = s → ∀ M : Subgroup G,
       conjSub y (T ⊓ (L ⊔ L') ⊓ M) = T ⊓ (L ⊔ L') ⊓ conjSub y M := by
     intro y hyT hy M
-    rw [conjSub_inf_eq, conjSub_inf_eq, conjSub_eq_self_of_mem hyT, hXc y hy]
+    rw [T3CII.late_conjSub_infE, T3CII.late_conjSub_infE, conjSub_eq_self_of_mem hyT, hXc y hy]
   have hswap : ∀ y : G, y ∈ T → y * s * y⁻¹ = s →
       (conjSub y P = P ∧ conjSub y P' = P') ∨ (conjSub y P = P' ∧ conjSub y P' = P) := by
     intro y hyT hy
@@ -356,7 +322,7 @@ theorem exists_conj_fusion (hΩ : HypOmegaGen Ω)
   have hQ₁ : IsSylow2In (conjSub c⁻¹ Q₀)
       ((conjSub c⁻¹ L ⊔ conjSub c⁻¹ L') ⊓ Subgroup.centralizer ({z} : Set G)) := by
     have := hQ₀.conj c⁻¹
-    rwa [conjSub_inf_eq, conjSub_sup_eq, conjSub_eq_self_of_mem hci] at this
+    rwa [T3CII.late_conjSub_infE, Sec7.conjSub_sup_eq, conjSub_eq_self_of_mem hci] at this
   refine false_of_forall_conj_ne hΩ h8 hW hWab hzW heW he2
     hz.sq hS hWS hSe hT hZ
     (hΩ.conjInvariant c⁻¹ L hL) (hΩ.conjInvariant c⁻¹ L' hL')

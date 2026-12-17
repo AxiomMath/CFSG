@@ -34,16 +34,6 @@ variable {G : Type} [Group G]
 
 namespace StrothFrame.IsD
 
-private theorem conj_eq_of_commute {x g : G} (h : g * x = x * g) : x⁻¹ * g * x = g := by
-  rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-
-private theorem mem_centralizer_of_conj {B : Subgroup G} {x : G}
-    (hx : ∀ d ∈ B, x⁻¹ * d * x = d) : x ∈ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  calc d * x = x * (x⁻¹ * d * x) := by group
-    _ = x * d := by rw [hx d hd]
-
 variable {D : Subgroup G} {τ : StrothTypeIndex} {dD : StrothWeakTypeData D τ}
 
 private theorem conj_mul_eq_of_five (hF : IdxFacts τ) (h5 : FiveFact τ) {x y : G}
@@ -73,7 +63,7 @@ private theorem card_inf_centralizer_le_of_five (hF : IdxFacts τ) (h5 : FiveFac
         dD.e (Additive.ofMul (⟨d, hdD⟩ : D)) := by
       apply dD.ofTorus_injective
       rw [← conj_ofTorus_five dD hF hxN hx.1 hx.2.1 hx.2.2, hdv]
-      exact conj_eq_of_commute
+      exact ComponentClassification.AS81.inv_mul_mul_eq_of_comm
         (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hdC).2)
     exact (h5 _).2.resolve_right (not_not_intro hfv)
   let f : ↥(D ⊓ Subgroup.centralizer ({x} : Set G)) → {w : Torus τ.k // 4 • w = (0 : Torus τ.k)} :=
@@ -162,7 +152,7 @@ theorem false_of_le_R_of_t2m1 (h : F.IsD D dD)
         Subgroup.centralizer ((F.A : Subgroup G) : Set G) := fun y hy =>
       Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp (hBR hy)).1, hBA hy⟩
     have hBD : ¬ B ≤ D := fun hle => hne (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
-    obtain ⟨x, hxB, hxD⟩ := IsConcreteLE.not_le_iff_exists.mp hBD
+    obtain ⟨x, hxB, hxD⟩ := not_le_iff_exists_mem_notMem.mp hBD
     have hxK := hBK hxB
     obtain ⟨hxS, hxN⟩ := Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hxK).1
     have hx5 := (hCA x hxK).resolve_left fun h1 =>
@@ -171,7 +161,7 @@ theorem false_of_le_R_of_t2m1 (h : F.IsD D dD)
     have hidx : D.relIndex B ≤ 2 := (Subgroup.relIndex_le_of_le_right hBK (hne0 _)).trans hDK2
     exact false_of_relIndex_mul_card_lt hB hcard hxB hidx (by omega)
   ·
-    obtain ⟨x, hxB, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+    obtain ⟨x, hxB, hxA⟩ := not_le_iff_exists_mem_notMem.mp hBA
     have hle := Subgroup.card_le_of_le (h.inf_centralizer_le_omegaIn_of_t2m1 hτ hCA (hBR hxB) hxA)
     have h8 : Nat.card ↥(omegaIn 1 D) = 8 := by
       rw [h.omegaIn_one_eq]

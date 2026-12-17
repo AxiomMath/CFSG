@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -59,37 +60,13 @@ theorem eq_of_norm_eq_one {Q : Type*} [Group Q] (hc : ∀ a b : Q, a * b = b * a
     _ = (a * c) * c := by rw [mul_assoc]
     _ = c := by rw [h, one_mul]
 
-theorem quotSubgroupOf_comm {U V₁ : Subgroup G} [(V₁.subgroupOf U).Normal]
-    (hUc : ∀ x ∈ U, ∀ y ∈ U, x * y * x⁻¹ * y⁻¹ ∈ V₁) :
-    ∀ a b : ↥U ⧸ V₁.subgroupOf U, a * b = b * a := by
-  intro a b
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (V₁.subgroupOf U) a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (V₁.subgroupOf U) b
-  rw [← map_mul, ← map_mul]
-  apply (QuotientGroup.eq).2
-  show ((a * b)⁻¹ * (b * a) : ↥U) ∈ V₁.subgroupOf U
-  rw [mem_subgroupOf]
-  have h := hUc _ (inv_mem b.2) _ (inv_mem a.2)
-  simpa [mul_assoc] using h
-
-theorem quotSubgroupOf_sq {U V₁ : Subgroup G} [(V₁.subgroupOf U).Normal]
-    (hUs : ∀ x ∈ U, x ^ 2 ∈ V₁) :
-    ∀ a : ↥U ⧸ V₁.subgroupOf U, a * a = 1 := by
-  intro a
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (V₁.subgroupOf U) a
-  rw [← map_mul]
-  apply (QuotientGroup.eq_one_iff _).2
-  rw [mem_subgroupOf]
-  have h := hUs _ a.2
-  rwa [pow_two] at h
-
 theorem mem_of_conj_comm_mem {U V₁ W : Subgroup G} {t : G} (hV₁W : V₁ ≤ W) (hWU : W ≤ U)
     (hUN : U ≤ normalizer (V₁ : Set G)) (hUc : ∀ x ∈ U, ∀ y ∈ U, x * y * x⁻¹ * y⁻¹ ∈ V₁)
     (hUs : ∀ x ∈ U, x ^ 2 ∈ V₁) (htW : t ∈ normalizer (W : Set G))
     (hN : ∀ y ∈ U, y * (t * y * t⁻¹) * (t ^ 2 * y * (t ^ 2)⁻¹) ∈ V₁)
     {x : G} (hx : x ∈ U) (hxW : t * x * t⁻¹ * x⁻¹ ∈ W) : x ∈ W := by
   have := normal_subgroupOf_of_le_normalizer hUN
-  have hc := quotSubgroupOf_comm hUc
+  have hc := quotient_mul_comm hUc
   have hs := quotSubgroupOf_sq hUs
   let π : ↥U →* ↥U ⧸ V₁.subgroupOf U := QuotientGroup.mk' _
   have hπ1 : ∀ a : ↥U, π a = 1 ↔ (a : G) ∈ V₁ := fun a => QuotientGroup.eq_one_iff a
@@ -126,7 +103,7 @@ theorem norm_mem_of_commutator_sup {U V₁ L₁ : Subgroup G} {t : G}
     ∀ y ∈ U, y * (t * y * t⁻¹) * (t ^ 2 * y * (t ^ 2)⁻¹) ∈ V₁ := by
   have hV₁U : V₁ ≤ U := hcomm ▸ le_sup_right
   have := normal_subgroupOf_of_le_normalizer hUN
-  have hc := quotSubgroupOf_comm hUc
+  have hc := quotient_mul_comm hUc
   let Q := ↥U ⧸ V₁.subgroupOf U
   let _ : CommGroup Q := { (inferInstance : Group Q) with mul_comm := hc }
   let ct : ↥U →* ↥U := (U.normalizerMonoidHom ⟨t, htU⟩).toMonoidHom

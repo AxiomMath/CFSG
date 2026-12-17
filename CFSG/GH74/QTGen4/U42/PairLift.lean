@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.U42.PairMatch
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,8 +70,8 @@ theorem exists_pair_action_lift [Finite G] [Finite G']
   let f' := nuHom h'.U_normal e'
   have hz : z ∈ Subgroup.center ↥H := zH_mem_center h e
   have hz' : z' ∈ Subgroup.center ↥H' := zH_mem_center h' e'
-  let : (Subgroup.zpowers z).Normal := normal_zpowers_of_mem_center z hz
-  let : (Subgroup.zpowers z').Normal := normal_zpowers_of_mem_center z' hz'
+  let : (Subgroup.zpowers z).Normal := BenderGlauberman.zpowers_central_normal z hz
+  let : (Subgroup.zpowers z').Normal := BenderGlauberman.zpowers_central_normal z' hz'
   have hk : f.ker = Subgroup.zpowers z := by
     ext x
     exact nu_eq_one_iff_mem_zpowers h h.U_normal e x

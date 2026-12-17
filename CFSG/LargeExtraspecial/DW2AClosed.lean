@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW2AJanko
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -313,7 +314,7 @@ theorem exists_ρ_apply_eq_of_conj {h h' : G} (hQ : h * S.z * h⁻¹ ∈ S.QG)
     intro e
     apply heq
     have := congrArg (· + S.cl (h' * S.z * h'⁻¹)) e
-    simp only [add_assoc, add_self_zmod2, add_zero, zero_add] at this
+    simp only [add_assoc, f2_add_self, add_zero, zero_add] at this
     exact this.symm
   have hkz : k * S.z * k⁻¹ ≠ S.z := fun e => hk0 (by rw [e, S.cl_z])
   have hne : S.cl (h * S.z * h⁻¹) ≠ S.cl (k * S.z * k⁻¹) := by
@@ -321,11 +322,11 @@ theorem exists_ρ_apply_eq_of_conj {h h' : G} (hQ : h * S.z * h⁻¹ ∈ S.QG)
     intro e
     apply h0'
     have := congrArg (S.cl (h * S.z * h⁻¹) + ·) e
-    simp only [← add_assoc, add_self_zmod2, zero_add] at this
+    simp only [← add_assoc, f2_add_self, zero_add] at this
     exact this.symm
   obtain ⟨m, hm⟩ := exists_ρ_apply_eq_add hW hDQ hWs hkQ (hDQ k hkQ) hkz (hDQ h hQ) h0 hne
   refine ⟨m, ?_⟩
-  rw [hm, hk, ← add_assoc, add_self_zmod2, zero_add]
+  rw [hm, hk, ← add_assoc, f2_add_self, zero_add]
 
 theorem exists_conj_of_mem_spanD {v : S.Qt} (hv : v ∈ spanD S) :
     v = 0 ∨ ∃ h : G, h * S.z * h⁻¹ ∈ S.QG ∧ S.cl (h * S.z * h⁻¹) = v := by
@@ -345,7 +346,7 @@ theorem exists_conj_of_mem_spanD {v : S.Qt} (hv : v ∈ spanD S) :
     · rw [h0', add_zero]
       exact Or.inr ⟨h, hQ, rfl⟩
     by_cases hne : S.cl (h' * S.z * h'⁻¹) = S.cl (h * S.z * h⁻¹)
-    · rw [hne, add_self_zmod2]
+    · rw [hne, f2_add_self]
       exact Or.inl rfl
     obtain ⟨k, hkQ, hk⟩ := cl_conj_add_mem hW hDQ hWs hQ hQ' h0 h0' hne
     exact Or.inr ⟨k, hkQ, hk⟩

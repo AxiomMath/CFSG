@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.PhiMap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.WreathSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -108,20 +110,12 @@ private theorem ThCyc.tau_apply_of_mem_A (H : ThCyc G L R t) (W : ThLocalIn L S 
   calc t * x.val * t⁻¹ = (x.val * t) * t⁻¹ := by rw [hcomm]
     _ = x.val := by group
 
-private theorem ThCyc.vConj_mem_normalizer_omega1_of_mem_Hn (H : ThCyc G L R t)
-    (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {n : G}
-    (hn : n ∈ L ⊓ normalizer (A : Set G)) :
-    n ∈ normalizer (omega1 D hD.comm : Set G) := by
-  have hn' : n ∈ normInL L A := ⟨hn.1, fun x hx => (mem_normalizer_iff.1 hn.2 x).1 hx⟩
-  exact H.normalizer_le_normalizer_omega1 W W2 hD
-    (H.mem_normalizer_W5_of_mem_normInL W W2 hD hn')
-
 private theorem ThCyc.vConj_comm_tau_of_mem_Hn (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {n : G}
     (hn : n ∈ L ⊓ normalizer (A : Set G)) :
     vConj hD n * vConj hD t = vConj hD t * vConj hD n := by
   have hnV : n ∈ normalizer (omega1 D hD.comm : Set G) :=
-    ThCyc.vConj_mem_normalizer_omega1_of_mem_Hn H W W2 hD hn
+    Hn_mem_normalizer_omega1 H W W2 hD hn
   have htV : t ∈ normalizer (omega1 D hD.comm : Set G) :=
     H.t_mem_normalizer_omega1 W W2 hD
   have hnt : n * t = t * n := (H.comm_of_mem_L hn.1).symm
@@ -138,7 +132,7 @@ private theorem ThCyc.vConj_mul_self_eq_one_of_sq_fixes (H : ThCyc G L R t)
     (hn2 : ∀ a ∈ A, n * (n * a * n⁻¹) * n⁻¹ = a) :
     vConj hD n * vConj hD n = 1 := by
   have hnV : n ∈ normalizer (omega1 D hD.comm : Set G) :=
-    ThCyc.vConj_mem_normalizer_omega1_of_mem_Hn H W W2 hD hn
+    Hn_mem_normalizer_omega1 H W W2 hD hn
   have hδw : vConj hD n * w = w * vConj hD n := hwH n hn
   have hf : (vConj hD n * vConj hD n) * w = w * (vConj hD n * vConj hD n) := by
     calc (vConj hD n * vConj hD n) * w
@@ -248,7 +242,7 @@ theorem ThCyc.exists_mem_vConj_eq_one_add_w (H : ThCyc G L R t) (W : ThLocalIn L
   have hAL : A ≤ L := fun a ha => W.S_le ((W.mem_A_iff a).1 ha).1
   have hAV : A ≤ omega1 D hD.comm := H.A_le_omega1 W W2 hD
   have hs₀V : s₀ ∈ normalizer (omega1 D hD.comm : Set G) :=
-    ThCyc.vConj_mem_normalizer_omega1_of_mem_Hn H W W2 hD hs₀
+    Hn_mem_normalizer_omega1 H W W2 hD hs₀
   have htV : t ∈ normalizer (omega1 D hD.comm : Set G) :=
     H.t_mem_normalizer_omega1 W W2 hD
   have hgV : g ∈ normalizer (omega1 D hD.comm : Set G) :=
@@ -379,7 +373,7 @@ theorem ThCyc.exists_mem_vConj_eq_one_add_w (H : ThCyc G L R t) (W : ThLocalIn L
     exact Subgroup.mem_normalizer_iff_map_conj_eq.2
       (Subgroup.eq_of_le_of_card_ge hmaple (le_of_eq hcard.symm))
   have hh₀V : h₀ ∈ normalizer (omega1 D hD.comm : Set G) :=
-    ThCyc.vConj_mem_normalizer_omega1_of_mem_Hn H W W2 hD ⟨hh₀L, hh₀N⟩
+    Hn_mem_normalizer_omega1 H W W2 hD ⟨hh₀L, hh₀N⟩
   have hh₀w : vConj hD h₀ * w = w * vConj hD h₀ := hwH h₀ ⟨hh₀L, hh₀N⟩
   have hAZ : ∀ x : VSub hD, x.val ∈ A → vConj hD h₀ x = Z x := by
     intro x hx
@@ -391,7 +385,7 @@ theorem ThCyc.exists_mem_vConj_eq_one_add_w (H : ThCyc G L R t) (W : ThLocalIn L
   have hh₀Z : vConj hD h₀ = Z :=
     H.end_eq_of_commute_of_eq_on_A W W2 hD hτw hh₀w hZw hAZ
   have hh₀Q : h₀ ∈ normalizer (Q : Set G) :=
-    le_normalizer_of_conj_mem (N := L ⊓ normalizer (A : Set G)) (D := Q)
+    le_normalizer_of_conj (T := L ⊓ normalizer (A : Set G)) (X := Q)
       (fun n hn => hQ.conj_mem n hn) ⟨hh₀L, hh₀N⟩
   refine ⟨g⁻¹ * h₀, ⟨(normalizer (Q : Set G)).mul_mem
     ((normalizer (Q : Set G)).inv_mem hgQ) hh₀Q, ?_⟩, ?_⟩

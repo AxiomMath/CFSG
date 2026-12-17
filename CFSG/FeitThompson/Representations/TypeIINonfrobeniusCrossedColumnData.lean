@@ -7,6 +7,10 @@ import CFSG.FeitThompson.OddOrder.PTypeClausesIndependentOfComplement
 public import CFSG.FeitThompson.Representations.DadeInductionExtendedSupportTypeII
 public import CFSG.FeitThompson.Representations.PrimeDadeFourFamilyCoherenceOrientation
 public import CFSG.FeitThompson.Representations.FrobeniusAbelianKernelInducedCharacters
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,12 +29,6 @@ theorem cfIP_eq_cfInner {X : Type*} [Fintype X] (f h : X → ℂ) : cfIP f h = c
   congr 1
   exact Subsingleton.elim _ _
 
-theorem indToTop_eq_indClassFun [Fintype G] (X : Subgroup G) (f : ↥X → ℂ) :
-    indToTop X f = indClassFun X f := by
-  unfold indToTop
-  congr 1
-  exact Subsingleton.elim _ _
-
 theorem isSignedIrr_iff_mem_signedIrr {X : Type*} [Group X] (f : X → ℂ) :
     IsSignedIrr f ↔ f ∈ signedIrr X := by
   rw [mem_signedIrr]
@@ -43,17 +41,12 @@ theorem cyclicTIset_eq_cyclicTIDiff (W₁ W₂ : Subgroup G) :
   ext x
   rw [mem_cyclicTIDiff, mem_cyclicTIset]
 
-theorem map_subtype_sup_subgroupOf_of_le {N A B : Subgroup G} (hA : A ≤ N) (hB : B ≤ N) :
-    Subgroup.map N.subtype (A.subgroupOf N ⊔ B.subgroupOf N) = A ⊔ B := by
-  rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    inf_eq_left.2 hA, inf_eq_left.2 hB]
-
 theorem isCyclicTIPair_map_subtype_of_isWitnessedPConfiguration [Finite G]
     (hodd : Odd (Nat.card G)) {N E W₂ W₁ : Subgroup G}
     (hc : IsWitnessedPConfiguration N E W₂ W₁) :
     IsCyclicTIPair ((W₂ ⊔ W₁ : Subgroup G)) W₂ W₁ := by
   have h := hc.isPrimeCyclicTIHyp_subgroupOf hodd
-  have hmap := map_subtype_sup_subgroupOf_of_le hc.le_M_W₁ hc.le_M_W₂
+  have hmap := map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂
   have hm2 : Subgroup.map N.subtype (W₂.subgroupOf N) = W₂ := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hc.le_M_W₁]
   have hm1 : Subgroup.map N.subtype (W₁.subgroupOf N) = W₁ := by
@@ -91,7 +84,7 @@ theorem isCyclicTIIsometry_of_data [Fintype G] {W₁ W₂ : Subgroup G} [Fintype
     have := hind f (by
       intro z hz
       exact hf z (by rwa [cyclicTIset_eq_cyclicTIDiff] at hz))
-    rwa [indToTop_eq_indClassFun] at this
+    rwa [Proofs.indToTop_eq_indClassFun] at this
 
 theorem hasEqualDegreeCharacterPair_of_exists_centralizerIn_ne_bot [Finite G]
     {N E W₂ W₁ : Subgroup G} (hG : IsMinimalSimpleOdd G) (hN' : IsCoatom N) (hN : IsTypeII N)
@@ -103,7 +96,7 @@ theorem hasEqualDegreeCharacterPair_of_exists_centralizerIn_ne_bot [Finite G]
   refine (hN.frobenius_or_equalDegreeCharacterPair hG.odd_natCard hsolv hc).resolve_left
     fun hfree => ?_
   refine hne ?_
-  rw [centralizerIn_eq, centralizer_coe_zpowers, hallCoreOf_eq]
+  rw [centralizerIn_eq, centralizer_zpowers_om, hallCoreOf_eq]
   exact hfree e heE he1
 
 theorem eq_prodChar_of_apply_mul {W₁ W₂ : Subgroup G}
@@ -152,12 +145,6 @@ theorem eta_eq_prodCharEta_of_data {W₁ W₂ : Subgroup G}
 theorem eq_principalIrr_of_eq_one {W : Subgroup G} {p : ↑(Irr ↥W)} (hp : (p : ↥W → ℂ) = 1) :
     p = principalIrr ↥W :=
   Subtype.ext (by rw [hp, coe_principalIrr])
-
-open CFSG.FeitThompson.Prep06 in
-theorem derivedOf_eq_subgroupOf (M : Subgroup G) :
-    derivedOf M = (⁅M, M⁆ : Subgroup G).subgroupOf M := by
-  rw [derivedOf_eq, Subgroup.subgroupOf, ← Subgroup.map_subtype_commutator M,
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
 
 open CFSG.FeitThompson.Prep06 in
 noncomputable def derivedOfEquiv (M : Subgroup G) :
@@ -292,7 +279,7 @@ theorem exists_row_witness_of_hasEqualDegreeCharacterPair [Finite G]
   obtain ⟨α, hα, β, hβ, hdeg, hkα, hkβ, hinv, hmov⟩ :=
     exists_local_equalDegreePair_of_hasEqualDegreeCharacterPair hc hpair
   have hq' : (Nat.card ↥(W₁.subgroupOf M)).Prime := by
-    rwa [natCard_subgroupOf_eq_of_le hc.le_M_W₁]
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁]
   obtain ⟨j, hj, -, hξ, hdegξ, horth, hker⟩ :=
     h.exists_ne_principalIrr_primeTIres_eq_and_indClassFun_mem_Irr hσ hq'
       (H := hallCore ↥M) hα hβ hdeg hkα hkβ hinv hmov
@@ -303,7 +290,7 @@ theorem coreFixedSet_hallCoreIn_eq_fixedSet (M : Subgroup G) :
       = fixedSet (⁅M, M⁆ : Subgroup G) (hallCoreOf M) := by
   ext a
   rw [CFSG.FeitThompson.Prep09.mem_coreFixedSet, mem_fixedSet, centralizerIn_eq,
-    centralizer_coe_zpowers, CFSG.FeitThompson.Prep09.centIn_def, hallCoreOf_eq,
+    centralizer_zpowers_om, CFSG.FeitThompson.Prep09.centIn_def, hallCoreOf_eq,
     CFSG.FeitThompson.Prep09.hallCoreIn_def]
 
 theorem isMinimalSimpleOddOrder_of_isMinimalSimpleOdd [Finite G] (hG : IsMinimalSimpleOdd G) :
@@ -528,7 +515,7 @@ theorem image_fixedSetIn_subset_fixedSet [Finite G] (N : Subgroup G) :
   refine ⟨?_, fun hcon => hx1 (Subtype.ext hcon), ?_⟩
   · rw [← map_subtype_derivedOf N]
     exact ⟨x, hxK, rfl⟩
-  · rw [centralizerIn_eq, centralizer_coe_zpowers, hallCoreOf_eq]
+  · rw [centralizerIn_eq, centralizer_zpowers_om, hallCoreOf_eq]
     obtain ⟨u, hu⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hxC
     obtain ⟨huH, huC⟩ := Subgroup.mem_inf.1 u.2
     have hu1 : ((u : ↥N) : G) ≠ 1 := fun hcon => hu (Subtype.ext (Subtype.ext hcon))
@@ -550,7 +537,7 @@ theorem image_bridgeSupport_subset [Finite G] {N E W₁ W₂ : Subgroup G}
   have hmap2 : (W₁.subgroupOf N).map N.subtype = W₁ := by
     rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hc.le_M_W₂]
   have hmapW : ((W₂.subgroupOf N) ⊔ (W₁.subgroupOf N)).map N.subtype = W₂ ⊔ W₁ :=
-    map_subtype_sup_subgroupOf_of_le hc.le_M_W₁ hc.le_M_W₂
+    map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂
   rintro g ⟨x, hx, rfl⟩
   rcases mem_bridgeSupport.1 hx with hxA | hxV
   · refine Or.inl ?_
@@ -586,7 +573,7 @@ theorem charSpanZero_le_dadeZDomain_of_forall_eq_zero {L : Subgroup G} {A₀ : S
   refine mem_dadeZDomain.2 ⟨Submodule.span_le.2 hgen hspan, fun x hx => ?_⟩
   by_cases hx1 : x = 1
   · rw [hx1]; exact h1
-  · exact eq_zero_of_mem_span_of_forall_eq_zero (fun s hs => hsupp x hx hx1 s hs) hspan
+  · exact apply_eq_zero_of_mem_span_int (fun s hs => hsupp x hx hx1 s hs) hspan
 
 theorem coe_dadeBaselineHom_eq_dadeMapFun [Fintype G] {L : Subgroup G} {A₀ : Set G}
     {T : G → Subgroup G} {S : Set (↥L → ℂ)}
@@ -609,7 +596,7 @@ theorem dadeBaselineHom_apply_eq_zero_of_notMem [Fintype G] {L : Subgroup G} {A�
   obtain ⟨hspan, h1⟩ := mem_charSpanZero.1 f.2
   by_cases hx1 : x = 1
   · rw [hx1]; exact h1
-  · exact eq_zero_of_mem_span_of_forall_eq_zero (fun s hs => hsupp x hx hx1 s hs) hspan
+  · exact apply_eq_zero_of_mem_span_int (fun s hs => hsupp x hx hx1 s hs) hspan
 
 theorem coe_nu_sub_apply_eq_zero_of_notMem [Fintype G] {L : Subgroup G} [Fintype ↥L]
     {A₀ B : Set G} {T : G → Subgroup G} {S : Set (↥L → ℂ)}
@@ -849,7 +836,7 @@ open _root_.CFSG.FeitThompson.Prep06
 universe u v
 
 set_option maxHeartbeats 2000000 in
-private theorem FPF_type_ii_nonfrobenius_crossed_column_data_aux
+public theorem FPF_type_ii_nonfrobenius_crossed_column_data_aux
     (h₁ : Statements.FTS_canonical_signalizer_structure.{u})
     (h₂ : Statements.FTS_type_II_extended_support_ti.{u}) :
     Statements.FPF_type_ii_nonfrobenius_crossed_column_data.{u, v} := by
@@ -870,7 +857,7 @@ private theorem FPF_type_ii_nonfrobenius_crossed_column_data_aux
   have hmap2 : X₂.map N.subtype = W₁ := by
     rw [hX₂, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hc.le_M_W₂]
   have hmapW : (X₁ ⊔ X₂).map N.subtype = W₁ ⊔ W₂ := by
-    rw [map_subtype_sup_subgroupOf_of_le hc.le_M_W₁ hc.le_M_W₂, sup_comm]
+    rw [map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂, sup_comm]
   have hWamb : IsCyclicTIPair ((W₂ ⊔ W₁ : Subgroup G)) W₂ W₁ :=
     isCyclicTIPair_map_subtype_of_isWitnessedPConfiguration hG.odd_natCard hc
   have hsup : (W₂ ⊔ W₁ : Subgroup G) = W₁ ⊔ W₂ := sup_comm _ _
@@ -955,12 +942,6 @@ private theorem FPF_type_ii_nonfrobenius_crossed_column_data_aux
       exact (Fintype.sum_bijective qJ hqJbij _ _ fun jj => hetaeq i₁ jj).symm
     rw [hcol] at hkey
     exact hkey
-
-theorem FPF_type_ii_nonfrobenius_crossed_column_data
-    (h₁ : Statements.FTS_canonical_signalizer_structure.{u})
-    (h₂ : Statements.FTS_type_II_extended_support_ti.{u}) :
-    Statements.FPF_type_ii_nonfrobenius_crossed_column_data.{u, v} :=
-  FPF_type_ii_nonfrobenius_crossed_column_data_aux h₁ h₂
 
 end CFSG.FeitThompson.Proofs
 

@@ -3,7 +3,6 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Five.FiveFormAux
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveForm
 public import CFSG.OddTranspositions.PartThree.Twelve.TenFiveStab
-import CFSG.Mathlib.GroupTheory.ClosureSubgroupOf
 
 public section
 
@@ -116,7 +115,7 @@ theorem span_signSet_inf_fiveOrth_span {k : ℕ} {ε π : Bool}
         hxorth z (Submodule.mem_span_pair.mpr ⟨1, 0, by simp⟩)
       have h2 : fiveForm k ε (α • z + β • x₀) x₀ = 0 :=
         hxorth x₀ (Submodule.mem_span_pair.mpr ⟨0, 1, by simp⟩)
-      rw [fiveForm_add_left, fiveForm_smul_left, fiveForm_smul_left] at h1 h2
+      rw [fiveForm_add_left', fiveForm_smul_left, fiveForm_smul_left] at h1 h2
       rw [hQ, mul_zero, zero_add] at h1
       have hβ : β = 0 := (mul_eq_zero.mp h1).resolve_right hx₀z
       rw [hβ, zero_mul, add_zero] at h2
@@ -168,7 +167,7 @@ theorem span_signSet_inf_fiveOrth_span {k : ℕ} {ε π : Bool}
     have hxzsN : x + z ∈ W ⊓ fiveOrth k ε (Submodule.span (ZMod 5) {z}) := by
       refine ⟨hxzsW, mem_fiveOrth.2 fun q hq => ?_⟩
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hq
-      rw [fiveForm_smul_right, fiveForm_add_left, hxz, hQ, add_zero, mul_zero]
+      rw [fiveForm_smul_right, fiveForm_add_left', hxz, hQ, add_zero, mul_zero]
     have hxzsS : x + z ∈ signSetIn k ε π (W ⊓ fiveOrth k ε (Submodule.span (ZMod 5) {z})) := by
       rw [mem_signSetIn]
       exact ⟨hxzsN, by rw [hxzsQ]; exact fiveSignRep_ne_zero π,

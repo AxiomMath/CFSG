@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpHeis
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpHeis
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpHeis_2
 
 public section
 
@@ -45,25 +47,17 @@ theorem exists_spForm_sep {S : Set (Fin r ⊕ Fin r → K)} {c : Fin r ⊕ Fin r
   exact ⟨-(formJ r K *ᵥ w), fun a ha => by rw [hvalue a, hφS a ha],
     by rw [hvalue c, hφc]⟩
 
-private theorem spT_smul_left (c : K) (a b : Fin r ⊕ Fin r → K) :
-    spT (c • a) b = c • spT a b := by
-  simp only [spT, Matrix.mulVec_smul, Matrix.vecMulVec_smul]
-
-private theorem spT_smul_right (c : K) (a b : Fin r ⊕ Fin r → K) :
-    spT b (c • a) = c • spT b a := by
-  simp only [spT, Matrix.smul_vecMulVec]
-
-private theorem spN_smul_self (κ : K) (v : Fin r ⊕ Fin r → K) :
+public theorem spN_smul_self (κ : K) (v : Fin r ⊕ Fin r → K) :
     spN v (κ • v) = (2 * κ) • spT v v := by
   rw [spN, spT_smul_left, spT_smul_right, ← add_smul, ← two_mul]
 
-private theorem spT_self_mul_spN_of_orth {v c : Fin r ⊕ Fin r → K} (hvc : spForm v c = 0) :
+public theorem spT_self_mul_spN_of_orth {v c : Fin r ⊕ Fin r → K} (hvc : spForm v c = 0) :
     spT v v * spN v c = 0 := by
   rw [spN, Matrix.mul_add, spT_mul_spT, spT_mul_spT, spForm_self, spForm_swap v c, hvc,
     neg_zero]
   simp
 
-private theorem spN_mul_spN_of_orth {v c c' : Fin r ⊕ Fin r → K} (hvc : spForm v c = 0)
+public theorem spN_mul_spN_of_orth {v c c' : Fin r ⊕ Fin r → K} (hvc : spForm v c = 0)
     (hvc' : spForm v c' = 0) : spN v c * spN v c' = spForm c' c • spT v v := by
   rw [spN, spN, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
   simp only [spT_mul_spT, hvc, spForm_self, spForm_swap v c', hvc', neg_zero, zero_smul,
@@ -73,7 +67,7 @@ private theorem spN_mul_spN_of_orth' {v c c' : Fin r ⊕ Fin r → K} (hvc : spF
     (hvc' : spForm v c' = 0) : spN v c' * spN v c = spForm c c' • spT v v :=
   spN_mul_spN_of_orth hvc' hvc
 
-private theorem spT_self_ne_zero {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) : spT v v ≠ 0 := by
+public theorem spT_self_ne_zero {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) : spT v v ≠ 0 := by
   obtain ⟨y, hy⟩ : ∃ y, spForm y v ≠ 0 := by
     obtain ⟨y, -, hy⟩ := exists_spForm_sep (S := (∅ : Set (Fin r ⊕ Fin r → K))) (c := v)
       (by simpa using hv)
@@ -114,7 +108,7 @@ private theorem heis_hyps {v c f : Fin r ⊕ Fin r → K} (hv : v ≠ 0) (hvc : 
     · exact absurd h0 h2
     · exact hT h0
 
-private theorem exists_orth_notMem_span (hr : 2 ≤ r) {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) :
+public theorem exists_orth_notMem_span (hr : 2 ≤ r) {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) :
     ∃ e : Fin r ⊕ Fin r → K, spForm v e = 0 ∧ e ∉ Submodule.span K {v} := by
   classical
   obtain ⟨y, -, hy⟩ := exists_spForm_sep (S := (∅ : Set (Fin r ⊕ Fin r → K))) (c := v)
@@ -143,7 +137,7 @@ private theorem exists_orth_notMem_span (hr : 2 ≤ r) {v : Fin r ⊕ Fin r → 
     rw [finrank_span_singleton hv]
     omega
   obtain ⟨-, e, he1, he2⟩ :=
-    IsConcreteLE.lt_iff_le_and_exists.mp (Submodule.lt_of_le_of_finrank_lt_finrank hle hlt)
+    lt_iff_le_and_exists_mem_notMem.mp (Submodule.lt_of_le_of_finrank_lt_finrank hle hlt)
   exact ⟨e, by rw [← hφ]; exact LinearMap.mem_ker.mp he1, he2⟩
 
 theorem unipSp_congr {N N' : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} (h : N = N')

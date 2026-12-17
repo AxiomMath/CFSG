@@ -52,7 +52,7 @@ theorem d2HeisLocalAt_J4_of_local
     e.trans ((CFSG.Sporadic.Bridge.J4.nonempty_mulEquiv.some).symm.trans
       (seedEquiv j4Facts.mat))
   have hout1 : Nat.card (Outer K) = 1 := by
-    have h := @CFSG.Sporadic.J4Schreier.card_outer_congr K J _ (Subgroup.toGroup J) eKJ
+    have h := @RankThree.PartOne.card_outer_eq_of_mulEquiv K J _ (Subgroup.toGroup J) eKJ
     rw [h]
     exact card_outer_J_eq_one
   have hKtop : K = ⊤ := by

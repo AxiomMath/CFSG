@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1348L
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem fix_of_cube_of_card_four {U : Subgroup W} (hU : Nat.card U = 4)
       simp only [mem_subgroupOf]
       exact ⟨fun h => absurd h hywz, fun h => absurd (by simpa using inv_mem h) hwz⟩)
   rw [mem_subgroupOf, Subgroup.coe_mul] at hmem
-  rcases IsTransvectionBlocks.eq_one_or_eq_of_sq_eq_one hu2 hmem with h | h
+  rcases mem_zpowers_of_sq hu2 hmem with h | h
   · exact mul_inv_eq_one.1 h
   · exfalso
     have hyw : y w = u * w := by

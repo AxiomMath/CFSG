@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGen
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,7 +22,7 @@ theorem autRankLe2_of_noCube (hp : p.Prime) (h : NoElemAbelianCubeAut p S) : Aut
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (MulAut S) :=
     Finite.of_injective (fun σ : MulAut S => (σ : S → S)) DFunLike.coe_injective
-  obtain ⟨j, hj⟩ := i271_exists_card_eq hp hE
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
   by_contra hlt
   push Not at hlt
   have hj3 : 3 ≤ j := by
@@ -57,7 +58,7 @@ theorem planeKill_three_of_kill9 {X : Type*} [Group X] (f : S ≃* X)
     (hK : ∀ P : Subgroup X, IsElemAbelian 3 P → Nat.card P = 9 → FixGen P ∨ NoSignalizer P) :
     PlaneKill 3 S := by
   intro E hE hE9
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hEinn : ∀ φ ∈ E, φ ∈ (MulAut.conj : S →* MulAut S).range := fun φ hφ =>
     Item434Kit.mem_range_conj_of_pow_three hout (hE.2 φ hφ)
   set PS : Subgroup S := E.comap (MulAut.conj : S →* MulAut S) with hPS
@@ -65,7 +66,7 @@ theorem planeKill_three_of_kill9 {X : Type*} [Group X] (f : S ≃* X)
     rw [hPS, Subgroup.map_comap_eq]
     exact inf_eq_right.2 fun φ hφ => hEinn φ hφ
   have hPSel : IsElemAbelian 3 PS :=
-    Item434Kit.isElemAbelian_of_map_injective hinj (hPSE ▸ hE)
+    isElemAbelian_of_map_injective' hinj (hPSE ▸ hE)
   have hPScard : Nat.card PS = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hPSE]
     exact hE9
@@ -129,7 +130,7 @@ theorem sporPlaneKill_three (hOut : SporadicOuterLeTwo) {s : TauCeti.SporadicNam
     (hK : ∀ P : Subgroup X, IsElemAbelian 3 P → Nat.card P = 9 → FixGen P ∨ NoSignalizer P)
     {C : Type} [Group C] (bC : C ≃* Spor s) (hOff : OffPair s C) : SporPlaneKill s 3 := by
   intro S _ _ hsimple hnab ⟨e⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hsimple hnab s ⟨e⟩
   have hout3 : ¬ 3 ∣ Nat.card (Outer S) := by
     intro hd
@@ -168,7 +169,7 @@ theorem sporPlaneKill_of_noSig_model (hOut : SporadicOuterLeTwo) {s : TauCeti.Sp
       ¬ p ∣ Nat.card Y → R ≤ Subgroup.normalizer (Y : Set (MulAut X)) → Y = ⊥)
     {C : Type} [Group C] (bC : C ≃* Spor s) (hOff : OffPair s C) : SporPlaneKill s p := by
   intro S _ _ hsimple hnab ⟨e⟩
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer S) ≤ 2 := hOut S hsimple hnab s ⟨e⟩
   exact ⟨autRankLe2_of_offPair hp hp2 hnot hOff (e.trans bC.symm) hcen hout,
     planeKill_of_noSig_model (e.trans bX.symm) hK hp⟩

@@ -84,7 +84,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFactsDelta
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
 public import CFSG.Quasithin.Vol2.Ch11SecBTCIso
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD556C
 public import CFSG.Quasithin.Vol2.Ch11SecSMain
 public import CFSG.Quasithin.Vol2.Ch11SecSShape2
@@ -96,7 +95,6 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.RankThree.Holt.Basic
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res5ProofCenter

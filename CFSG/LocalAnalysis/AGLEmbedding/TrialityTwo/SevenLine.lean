@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenSpan
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -127,17 +129,13 @@ theorem eq_or_eq_of_mem_fixC {x : V} (hx : x ∈ fixC t) (hxQ : Q x = 0) (hx0 : 
   rw [QuadraticMap.map_add (⇑Q), map_smul_eq_sq, map_smul_eq_sq, hQ₁, hQ₂, polar_smul_left_eq,
     polar_smul_right_eq, hw] at hxQ
   simp only [mul_zero, zero_add, mul_one] at hxQ
-  rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_card hK b with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card_eq_two hK a with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card_eq_two hK b with rfl | rfl
   · simp at hx0
   · right; simp
   · left; simp
   · simp at hxQ
 
 end Line
-
-theorem map_add_pair_eq_one {w₁ w₂ : V} (hQ₁ : Q w₁ = 0) (hQ₂ : Q w₂ = 0)
-    (hw : polar Q w₁ w₂ = 1) : Q (w₁ + w₂) = 1 := by
-  rw [QuadraticMap.map_add (⇑Q), hQ₁, hQ₂, hw, zero_add, zero_add]
 
 end CFSG.AGLEmbedding.TrialityTwo.Seven

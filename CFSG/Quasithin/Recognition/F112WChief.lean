@@ -22,12 +22,12 @@ theorem isNormalIn_of_le_normalizer {N : Subgroup G} (hNU : N ≤ U)
 theorem isNormalIn_sup {K K' : Subgroup G} (hK : IsNormalIn H U K) (hK' : IsNormalIn H U K') :
     IsNormalIn H U (K ⊔ K') :=
   isNormalIn_of_le_normalizer (sup_le hK.1 hK'.1)
-    (F1.le_normalizer_sup (D14.le_normalizer_of_isNormalIn hK) (D14.le_normalizer_of_isNormalIn hK'))
+    (A1a.le_normalizer_sup (D14.le_normalizer_of_isNormalIn hK) (D14.le_normalizer_of_isNormalIn hK'))
 
 theorem isNormalIn_inf {K K' : Subgroup G} (hK : IsNormalIn H U K) (hK' : IsNormalIn H U K') :
     IsNormalIn H U (K ⊓ K') :=
   isNormalIn_of_le_normalizer (inf_le_left.trans hK.1)
-    (le_normalizer_inf (D14.le_normalizer_of_isNormalIn hK) (D14.le_normalizer_of_isNormalIn hK'))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (D14.le_normalizer_of_isNormalIn hK) (D14.le_normalizer_of_isNormalIn hK'))
 
 theorem sup_eq_of_isChiefStep {L₁ L₂ N : Subgroup G} (h₁ : IsChiefStep H U L₁ N)
     (h₂ : IsChiefStep H U L₂ N) (hne : L₁ ≠ L₂) : L₁ ⊔ L₂ = N := by
@@ -248,16 +248,6 @@ theorem isNormalIn_of_isChiefSeriesFrom {N : Subgroup G} {n : ℕ} (h : IsChiefS
   | central hstep => exact hstep.1
   | noncentral hstep => exact hstep.1
 
-theorem commutator_le_self_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h1 : b * a⁻¹ * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (h hb) a⁻¹).mp (A.inv_mem ha)
-  have e : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
-  show a * b * a⁻¹ * b⁻¹ ∈ A
-  rw [e]
-  exact A.mul_mem ha h1
-
 variable [Finite G]
 
 theorem exists_isChiefSeriesBetween {W : Subgroup G} (hW : IsNormalIn H U W) :
@@ -312,7 +302,7 @@ variable {G : Type*} [Group G] [Finite G] {H U : Subgroup G}
 
 theorem count_eq_zero_of_commutator_le (hUH : U ≤ H) (hUQ : U ≤ pCoreOf 2 H) {W N : Subgroup G}
     {a : ℕ} (h : IsChiefSeriesBetween H U W N a) (hc : ⁅N, oTwoUpper H⁆ ≤ W) : a = 0 := by
-  obtain ⟨T, hT, hQT⟩ := F1.exists_isSylowTwoOf_ge (pCoreOf_le 2 H) (pCoreOf_isPGroup 2 H)
+  obtain ⟨T, hT, hQT⟩ := Loc442Q.exists_sylowTwo_ge (pCoreOf_le 2 H) (pCoreOf_isPGroup 2 H)
   induction h with
   | refl => rfl
   | @central N L n hstep hcent hs ih =>
@@ -344,7 +334,7 @@ theorem isChiefSeriesBetween_zero_iff (hUH : U ≤ H) (hUQ : U ≤ pCoreOf 2 H) 
           (D14.exists_pow_mem_of_isPGroup ((pCoreOf_isPGroup 2 H).to_le hUQ) hstep.1.1)
           (D14.commutator_le_of_isCentralStep hcent)
           (by rw [Subgroup.commutator_comm]; exact hL)
-        rw [D14.oTwoUpper_oTwoUpper, Subgroup.commutator_comm] at key
+        rw [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper', Subgroup.commutator_comm] at key
         exact key
       | noncentral hstep hnc hs ih =>
         intro hn
@@ -407,7 +397,7 @@ theorem commutator_le_of_isChiefStep {Q L N : Subgroup G} (hQ : IsPGroup 2 Q) (h
     rw [e]
     exact h2
   have hHKn : H ≤ Subgroup.normalizer (K : Set G) := fun h hh =>
-    B6.mem_normalizer_of_forall_mem (hHK h hh) fun y hy => by simpa using hHK h⁻¹ (H.inv_mem hh) y hy
+    r5e_mem_normalizer_of_conj (hHK h hh) fun y hy => by simpa using hHK h⁻¹ (H.inv_mem hh) y hy
   have hKnorm : IsNormalIn H U K :=
     ⟨hKN.trans hstep.1.1, fun g hg x hx => (Subgroup.mem_normalizer_iff.mp (hHKn hg) x).mp hx⟩
   obtain ⟨x, hxN, hxL, hxQ⟩ := D14.exists_fixed_of_lt hQ hNQ hstep.2.2.1 (hQH.trans hHN)
@@ -429,3 +419,18 @@ end Lemma17
 end F112W
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem IsChiefSeriesBetween.eq_zero_of_self {H U N : Subgroup G} {m : ℕ}
+    (h : F112W.IsChiefSeriesBetween H U N N m) : m = 0 := by
+  cases h with
+  | refl => rfl
+  | central hstep _ hs => exact absurd (hs.le.trans_lt hstep.2.2.1) (lt_irrefl _)
+  | noncentral hstep _ hs => exact absurd (hs.le.trans_lt hstep.2.2.1) (lt_irrefl _)
+
+end CFSG.Quasithin.H13

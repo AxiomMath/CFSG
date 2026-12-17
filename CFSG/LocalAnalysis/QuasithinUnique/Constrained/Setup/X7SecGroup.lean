@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Overgroup
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -88,7 +93,7 @@ theorem theta_apply_proj (α : MulAut Λ) (x : SL(3, F)) :
 
 theorem theta_injective [Group.IsPerfect Λ] : Function.Injective h.theta := by
   intro α β hαβ
-  apply CFSG.ComponentClassification.CentralCover.perfect_central_quotient_automorphism_faithful Λ
+  apply PerfectAutomorphisms.centerQuotientHom_injective Λ
   apply (MulAut.congr h.coverEquiv.symm).injective
   exact hαβ
 
@@ -134,7 +139,7 @@ theorem exists_stdAut_lift (α : MulAut Λ) :
   obtain ⟨Ab, σ, ε, hε, hθ⟩ := hgen (h.theta α)
   refine ⟨Ab, σ, ε, hε, hθ, ?_⟩
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have h2 : h.theta α = descendAut 3 F (stdAut Ab σ ε) := by rw [hθ, descendAut_stdAut]
   have key : ∀ x : SL(3, F), (α (φ x))⁻¹ * φ (stdAut Ab σ ε x) ∈ Subgroup.center Λ := by
     intro x
@@ -158,18 +163,10 @@ open CFSG.QuasithinUnique.Setup.X7a (frobPow frobSL tauSL frobSL_iterate_coe tau
 variable {F : Type} [Field F] [CharP F 2] [Fintype F]
 
 omit [Fintype F] in
-theorem frobPow_eq_iterate (j : ℕ) (g : SL(3, F)) : frobPow F j g = (frobSL F)^[j] g := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ← ih]
-    rfl
-
-omit [Fintype F] in
 theorem frobPow_coe (j : ℕ) (g : SL(3, F)) :
     ((frobPow F j g : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
       (g : Matrix (Fin 3) (Fin 3) F).map (fun x => x ^ 2 ^ j) := by
-  rw [frobPow_eq_iterate]
+  rw [LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL.frobPow_eq_iterate]
   exact frobSL_iterate_coe j g
 
 omit [CharP F 2] in
@@ -319,7 +316,7 @@ theorem lift_weak {p : ℕ} [Fact p.Prime]
     (hinv : ∀ α ∈ D, U.map α.toMonoidHom = U →
       Q₁.map α.toMonoidHom = Q₁ ∧ Q₂.map α.toMonoidHom = Q₂)
     {R : Subgroup (MulAut X)} (hR : IsSylowOf p R D) : HasTwoGeneratingOvergroups D R := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set ι : X →* MulAut X := MulAut.conj with hι
   have hU' : IsSylowOf p (U.map ι) (inner X) := by
     have := isSylowOf_map_injective ι hinj hU
@@ -329,7 +326,7 @@ theorem lift_weak {p : ℕ} [Fact p.Prime]
   obtain ⟨k, hkN, hk⟩ := hU'.exists_mem_conj hRN
   have hkD : k ∈ D := hD hkN
   have hk'D : k⁻¹ ∈ D := D.inv_mem hkD
-  have hDk' : D.map (MulAut.conj k⁻¹).toMonoidHom = D := map_conj_eq_of_mem' hk'D
+  have hDk' : D.map (MulAut.conj k⁻¹).toMonoidHom = D := map_conj_self_of_mem hk'D
   have hR' : IsSylowOf p (R.map (MulAut.conj k⁻¹).toMonoidHom) D := by
     have := isSylowOf_map_injective (MulAut.conj k⁻¹).toMonoidHom (MulAut.conj k⁻¹).injective hR
     rwa [hDk'] at this
@@ -359,7 +356,7 @@ theorem lift_weak {p : ℕ} [Fact p.Prime]
       rw [Subgroup.mem_map_equiv]
       simpa [MulAut.conj_symm_apply] using h2R
   have h0 := lift_of_inf_eq_weak hinj hn₁ hn₂ hgen hD hinv hU' hR'le hR'U
-  have hDk : D.map (MulAut.conj k).toMonoidHom = D := map_conj_eq_of_mem' hkD
+  have hDk : D.map (MulAut.conj k).toMonoidHom = D := map_conj_self_of_mem hkD
   have h2 := h0.map (MulAut.conj k)
   rw [hDk] at h2
   have hback : (R.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj k).toMonoidHom = R := by
@@ -377,8 +374,8 @@ end Lift
 section Flag
 
 open Matrix
-open CFSG.QuasithinUnique.Setup.Family (finrank_map_mulVecLin_gl map_toMonoidHom_mul
-  not_normal_flagStabilizer flagStabilizer_sup_eq_top_of_disjoint)
+open CFSG.QuasithinUnique.Setup.Family (not_normal_flagStabilizer
+  flagStabilizer_sup_eq_top_of_disjoint)
 
 variable {K : Type} [Field K] {n : ℕ}
 
@@ -436,7 +433,7 @@ theorem semilinear_flag {α : MulAut (projectiveSL n K)} (hα : α ∈ semilinea
   have hmap : (projStabilizer (flagSpace n K d)).map
       (conjAut n K A * fieldAut n K σ).toMonoidHom =
       projStabilizer ((flagSpace n K d).map (mulVecLin (A : Matrix (Fin n) (Fin n) K))) := by
-    rw [map_toMonoidHom_mul, h8, coordImage_flagSpace, h7]
+    rw [map_mulAut_mul, h8, coordImage_flagSpace, h7]
   have hle : projUnitriangular n K ≤
       projStabilizer ((flagSpace n K d).map (mulVecLin (A : Matrix (Fin n) (Fin n) K))) := by
     rw [← hmap, ← hU]
@@ -468,17 +465,12 @@ theorem center_projectiveSL_eq_bot : Subgroup.center (projectiveSL 3 F) = ⊥ :=
   rw [mul_inv_eq_iff_eq_mul]
   exact this.symm
 
-theorem flagStabilizer_singleton {K : Type} [Field K] {n : ℕ} (d : ℕ) :
-    flagStabilizer n K {d} = stabilizer (flagSpace n K d) := by
-  ext g
-  simp [mem_flagStabilizer]
-
 theorem not_normal_projStabilizer_flag {K : Type} [Field K] {n d : ℕ} (hd1 : 1 ≤ d)
     (hdn : d < n) : ¬ (projStabilizer (flagSpace n K d)).Normal := by
   intro hN
   have h := hN.comap (proj n K)
   have hc : (projStabilizer (flagSpace n K d)).comap (proj n K) = flagStabilizer n K {d} := by
-    rw [flagStabilizer_singleton, projStabilizer, Subgroup.comap_map_eq, ker_proj]
+    rw [Quasithin.H13.L3318.flagStabilizer_singleton, projStabilizer, Subgroup.comap_map_eq, ker_proj]
     exact sup_eq_left.2 (scalars_le_stabilizer _)
   rw [hc] at h
   exact not_normal_flagStabilizer (K := K) (n := n) (I := {d}) (fun i hi => by
@@ -491,7 +483,7 @@ theorem projStabilizer_flag_sup_eq_top {K : Type} [Field K] :
     by_cases h : i = 1
     · right; simp [h]
     · left; simp [h])
-  rw [flagStabilizer_singleton, flagStabilizer_singleton] at h
+  rw [Quasithin.H13.L3318.flagStabilizer_singleton, Quasithin.H13.L3318.flagStabilizer_singleton] at h
   rw [projStabilizer, projStabilizer, ← Subgroup.map_sup, h,
     Subgroup.map_top_of_surjective _ (proj_surjective 3 K)]
 
@@ -565,7 +557,6 @@ end TypeExchange
 
 section Dichotomy
 
-open CFSG.QuasithinUnique.Setup.X7a (pow_eq_self_of_sq)
 
 variable {F : Type} [Field F] [CharP F 2] [Fintype F] {f : ℕ} {Λ : Type} [Group Λ]
   {φ : SL(3, F) →* Λ}
@@ -609,7 +600,7 @@ theorem exists_involution_lift (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     simpa using h3
   have hproj : proj 3 F (y ^ k) = proj 3 F y := by
     rw [map_pow]
-    exact pow_eq_self_of_sq hp hkodd
+    exact pow_odd_of_mul_self_eq_one hp hkodd
   exact ⟨y ^ k, htsq, hproj⟩
 
 omit [CharP F 2] in
@@ -635,7 +626,7 @@ theorem linear_involution_mem_inner (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f)
     · apply Units.ext
       rfl
   obtain ⟨g, hg⟩ := hsl
-  have h1 : (conjAut 3 F B) ^ m = conjAut 3 F B := pow_eq_self_of_sq hq2 hm
+  have h1 : (conjAut 3 F B) ^ m = conjAut 3 F B := pow_odd_of_mul_self_eq_one hq2 hm
   rw [← h1, ← map_pow, ← hg, conjAut_toGL]
   exact ⟨proj 3 F g, rfl⟩
 

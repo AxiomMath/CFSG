@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenInfra
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem s16c13bcA_exists_other_conj (D : Data G) {V₀ V L : Subgroup G} (hV : I
     apply hg₂ne
     have h' := congrArg (fun X : Subgroup (MulAut (Vtil V₀ V hV)) =>
       X.map (MulAut.conj g₂).toMonoidHom) h
-    rw [← s16c13bc_map_conj_mul, mul_inv_cancel, s16c13bc_map_conj_one] at h'
+    rw [← map_conj_mul_eq, mul_inv_cancel, map_conj_one'] at h'
     exact h'.symm
   have hgM : g₂⁻¹ ∈ Mbar D.M V₀ V hV := (Mbar D.M V₀ V hV).inv_mem hg₂M
   have hconjinv : ((MulAut.conj g₂)⁻¹).toMonoidHom =

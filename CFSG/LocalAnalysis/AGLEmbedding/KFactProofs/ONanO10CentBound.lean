@@ -26,7 +26,7 @@ variable {R A W : Type*} [CommRing R] [AddCommGroup A] [Module R A] [AddCommGrou
     simp [hπι]
   map_mul' g h := by
     ext a
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, mul_apply_eq_comp]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
     rw [hZ h h.2 a]
     rfl
 

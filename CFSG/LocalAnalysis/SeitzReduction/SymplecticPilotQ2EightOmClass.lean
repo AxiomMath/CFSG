@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightGraphRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaLagMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaCTClass
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmegaClass
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -115,7 +117,7 @@ theorem rank_eq_one_of_bClassAt_two {κ : Sp2mKind} (hκ : κ = .omegaPlus ∨ �
     rw [matrixProjectiveConjugationHom_eq_conj Q s hsΩ] at hβ
     have hc : MulAut.congr ε ((nsGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩) =
         MulAut.conj (β (matrixProjectiveProjection Q ⟨s, hsΩ⟩)) := by
-      rw [← lagMulAut_mul_conj_mul_inv, ← hβ]
+      rw [← Fischer.mul_conj_mul_inv, ← hβ]
       group
     exact not_mem_range_conj_omega_two_of_three_le hset hK hn e ht hKt hκ hroot hglob hg
       (lagMem_range_conj_of_congr ε _ hc)
@@ -137,7 +139,7 @@ theorem exists_conj_of_bClassAt_two_omegaMinus {n : ℕ}
     ∃ β : MulAut (nsGlobal e), β * (nsGlobal e).normalizerMonoidHom ⟨t, htN⟩ =
       (nsGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩ * β := by
   have hty : LieModel (nsGlobal e) .POmegaPlus (n + 1 + 1) 2 1 := hglob.1
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty
   obtain ⟨K', _, _, Q, hK', hQ, hT, hE, hconj, ⟨ε⟩⟩ :=
     CFSG.ComponentClassification.EvenOrthSelector.exists_coordinate_witness (Or.inl rfl) hC

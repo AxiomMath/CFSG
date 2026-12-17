@@ -17,6 +17,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanRankTwi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ThreeCentralCoverHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20x
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtySixOne
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -106,7 +108,7 @@ theorem compose17_rows_core
   have h111 : W3Thm111 G :=
     CFSG.LocalAnalysis.WeakClosure81.w3Thm111_unconditional
   have hTim : CFSG.CGT.Timmesfeld75.NodeStatement :=
-    CFSG.RankThree.GF2n.nodeStatement_proved
+    RankThree.PartTwo.Sec19.SolSeven.nodeStatement_holds
   have hTor : W3Lem148Torus G :=
     CFSG.LocalAnalysis.WeakClosure81.w3Lem148Torus_holds
   have h1482 : W3Lem148_2 G :=

@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.C31Basic
 public import CFSG.Quasithin.Background.C48SporCenter
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -69,39 +71,6 @@ theorem card_modO2_dvd_of_isExt {K M₀ : Subgroup G} (hM0K : M₀ ≤ K)
   rwa [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).toEquiv] at h1
 
 omit [Finite G] in
-theorem isPGroup_of_isE2 {n : ℕ} {A : Type} [Group A] (h : IsE2 n A) : IsPGroup 2 A := by
-  obtain ⟨e⟩ := h
-  intro x
-  refine ⟨1, e.injective ?_⟩
-  rw [map_pow, map_one, pow_one]
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  exact (show (2 : ZMod 2) = 0 from rfl) ▸ zero_mul _
-
-theorem card_of_isPSL_two_two_two {Y : Type} [Group Y] (h : IsPSL 2 2 2 Y) : Nat.card Y = 60 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_four h
-
-theorem card_of_isAlt_six {Y : Type} [Group Y] (h : IsAlt 6 Y) : Nat.card Y = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
-  rfl
-
-theorem card_of_isPSU_three_three {Y : Type} [Group Y] (h : IsPSU 3 3 1 Y) : Nat.card Y = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
-omit [Finite G] in
-theorem isPGroup_of_isZ4Cubed {A : Type} [Group A] (h : IsZ4Cubed A) : IsPGroup 2 A := by
-  obtain ⟨e⟩ := h
-  intro x
-  refine ⟨2, e.injective ?_⟩
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_pow, toAdd_one, Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-  exact (show ((2 ^ 2 : ℕ) : ZMod 4) = 0 from rfl) ▸ zero_mul _
-
-omit [Finite G] in
 theorem isPGroup_of_isSpecial2Group {a b : ℕ} {A : Type} [Group A] [Finite A]
     (h : IsSpecial2Group a b A) : IsPGroup 2 A := by
   obtain ⟨hc, -, ⟨e⟩⟩ := h
@@ -120,10 +89,10 @@ theorem card_modO2_dvd_of_c31Case379 {H R M L V K : Subgroup G} (h31 : C31Basic 
   have hZ := h31.2.2
   rcases hc with ⟨-, h1 | h1 | h1⟩ | ⟨-, h1 | h1⟩ | ⟨-, h1 | h1⟩
   · obtain ⟨Y, _, hY, hd⟩ := card_modO2_dvd_of_isExt hM0K hZ (fun h => isPGroup_of_isE2 h) h1
-    rw [card_of_isPSL_two_two_two hY] at hd
+    rw [H13.L34Br.card_of_isPSL_two hY] at hd
     exact Or.inl hd
   · obtain ⟨Y, _, hY, hd⟩ := card_modO2_dvd_of_isExt hM0K hZ (fun h => isPGroup_of_isE2 h) h1
-    rw [card_of_isAlt_six hY] at hd
+    rw [SBc11.card_of_isAlt_six hY] at hd
     exact Or.inr (Or.inl hd)
   · obtain ⟨Y, _, hY, hd⟩ := card_modO2_dvd_of_isExt hM0K hZ (fun h => isPGroup_of_isE2 h) h1
     rw [GoldS146R.card_of_isPSL_three_two hY] at hd
@@ -132,14 +101,14 @@ theorem card_modO2_dvd_of_c31Case379 {H R M L V K : Subgroup G} (h31 : C31Basic 
     rw [GoldS146R.card_of_isPSL_three_two hY] at hd
     exact Or.inr (Or.inr (Or.inl hd))
   · obtain ⟨Y, _, hY, hd⟩ := card_modO2_dvd_of_isExt hM0K hZ (fun h => isPGroup_of_isE2 h) h1
-    rw [card_of_isAlt_six hY] at hd
+    rw [SBc11.card_of_isAlt_six hY] at hd
     exact Or.inr (Or.inl hd)
   · obtain ⟨Y, _, hY, hd⟩ := card_modO2_dvd_of_isExt hM0K hZ
       (fun h => isPGroup_of_isSpecial2Group h) h1
     rw [GoldS146R.card_of_isPSL_three_two hY] at hd
     exact Or.inr (Or.inr (Or.inl hd))
   · obtain ⟨Y, _, hY, hd⟩ := card_modO2_dvd_of_isExt hM0K hZ (fun h => isPGroup_of_isE2 h) h1
-    rw [card_of_isPSU_three_three hY] at hd
+    rw [Vol2.Ch11.SecA.card_of_isPSU_three hY] at hd
     exact Or.inr (Or.inr (Or.inr hd))
 
 omit [Finite G] in

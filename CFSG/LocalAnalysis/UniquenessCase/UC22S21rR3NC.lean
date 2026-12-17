@@ -100,7 +100,7 @@ theorem uc22r3n_not_dvd_card_of_cyclic (D : Data G) (Ch : Choice2011 G) (h211 : 
   have hXM : X ≤ D.M := hXY.trans hYM
   have hsolX : Group.IsSolvable ↥X :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hXY)
-  have hTXs : IsSylowIn 2 D.T X := uc22p22ta_isSylowIn D hTX
+  have hTXs : IsSylowIn 2 D.T X := PartTwo.TwelveShort.isSylowIn_of_le D hTX
   have hpX : p ∣ Nat.card X := uc22s21ru3b_dvd_card hTXs hcov hpi
   have hnc : ∀ Q : Subgroup G, Q ≤ X → IsPGroup p ↥Q → IsCyclic ↥Q :=
     fun Q hQ hQp => hcyc Q (hQ.trans hXY) hQp

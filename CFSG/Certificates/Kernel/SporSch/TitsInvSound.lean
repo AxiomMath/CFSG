@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.SporSch.TitsEnum5Sound
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import CFSG.Certificates.Kernel.Spor.PrimSound
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -20,16 +23,11 @@ theorem testBit_mask (j b : Nat) : (mask b).testBit j = decide (j < b) := by
     rfl
   rw [e, Nat.testBit_two_pow_sub_one]
 
-theorem testBit_pg (w p j k : Nat) :
-    (pg w (mask w) p j).testBit k = (decide (k < w) && p.testBit (w * j + k)) := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& mask w := rfl
-  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask, Bool.and_comm]
-
 theorem pgR_eq (p i : Nat) : pgR p i = pg 11 (mask 11) p i := by
   apply Nat.eq_of_testBit_eq
   intro k
   have e : pgR p i = pg 11 (mask 11) ((p >>> (704 * (i / 64))) &&& mask 704) (i % 64) := rfl
-  rw [e, testBit_pg, testBit_pg, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask]
+  rw [e, CFSG.KS.PF.testBit_pgM, CFSG.KS.PF.testBit_pgM, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask]
   by_cases hk : k < 11
   · have h1 : 11 * (i % 64) + k < 704 := by omega
     have h2 : 704 * (i / 64) + (11 * (i % 64) + k) = 11 * i + k := by omega
@@ -140,7 +138,7 @@ theorem pgS_eq (p i : Nat) : pgS p i = pgR (us p) i := by
   apply Nat.eq_of_testBit_eq
   intro k
   have e : pgS p i = pg 11 (mask 11) ((p >>> (64 + 704 * (i / 64))) &&& mask 704) (i % 64) := rfl
-  rw [e, testBit_pg, testBit_pg, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask, us,
+  rw [e, CFSG.KS.PF.testBit_pgM, CFSG.KS.PF.testBit_pgM, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask, us,
     Nat.testBit_shiftRight]
   by_cases hk : k < 11
   · have h1 : 11 * (i % 64) + k < 704 := by omega
@@ -303,19 +301,6 @@ end Sift
 
 open CFSG.Certificates.Native CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.Tits CFSG.KS.Prim
 
-theorem arr_eq_of_get {n : Nat} {a b : Array Nat} (ha : a.size = n) (hb : b.size = n)
-    (h : ∀ i < n, a[i]! = b[i]!) : a = b := by
-  apply Array.ext (by rw [ha, hb])
-  intro i h1 h2
-  rw [← getElem!_pos a i h1, ← getElem!_pos b i h2]
-  exact h i (by omega)
-
-theorem size_unpack (n w P : Nat) : (unpack n w P).size = n := by
-  simp only [unpack, Array.size_ofFn]
-
-theorem size_compA (n : Nat) (t u : Array Nat) : (compA n t u).size = n := by
-  simp only [compA, Array.size_ofFn]
-
 section Chain
 
 variable {kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat} {S : Array (Array Nat)} {base : Array Nat}
@@ -345,7 +330,7 @@ theorem zipProdP_spec (hb : Binds 1755 11 PS kS 5 BP S base)
   rw [eqR_eq, eqPts_sound k0 k1 k2 k3 k4 hl0] at h'
   refine ⟨hl0, ?_⟩
   rw [prodCode_eq]
-  exact arr_eq_of_get (size_unpack _ _ _) (size_unpack _ _ _) fun i hi =>
+  exact arr_eq_of_get (RuOrbKS.unpack_sizeR _ _ _) (RuOrbKS.unpack_sizeR _ _ _) fun i hi =>
     beq_iff_eq.1 (CFSG.Monster.B.Co2.allLt_spec h' hi)
 
 theorem zipProdP_list (hb : Binds 1755 11 PS kS 5 BP S base)
@@ -441,7 +426,7 @@ theorem siftPf_eq {nb : Nat} (hb : Binds 1755 11 PS kS nb BP S base)
       have hgi := hg i hi
       have hR := (A.tr _ hk).2
       have e := (hT _ (hKe ▸ hK)).2 ⟨_, hgi.2⟩
-      rw [CFSG.Monster.B.Co2.compA_get hi, hgi.1, pgR_eq]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, hgi.1, pgR_eq]
       exact ⟨(hR.apply hgi.2).trans e.symm, lt_of_eq_of_lt e (Fin.is_lt _)⟩
     · have hK : ¬ rpos 11 (mask 11) (1755 * 11) (LR l) (gf base[l]!) < rcnt (LR l) :=
         fun h => hk ((A.pos _ hz.2).1 h)
@@ -535,7 +520,7 @@ theorem siftP_eq {kS nb BP G : Nat} {PS PSI LR TR TRI : Nat → Nat}
 theorem wPt_cons (S SI : Nat → Nat) (z : Int) (wd : List Int) (i : Nat) :
     wPt S SI (z :: wd) i = pgR (letP S SI (icode z)) (wPt S SI wd i) := by
   change strictN (icode z) (fun c => strictN (wPt S SI wd i) (fun j => pgR (letP S SI c) j)) = _
-  rw [Raw.Orb.strictN_eq, Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 section Letters
 
@@ -570,7 +555,7 @@ theorem letter_get (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack n w (PS j))
       rw [Nat.and_one_is_mod]
       omega
     have e2 : Nat.shiftRight (k + k) 1 = k := by
-      rw [Raw.Orb.shr_eq]
+      rw [sh_div]
       omega
     have eL : letP PS PSI (k + k) = PS (k - 1) := by
       unfold letP
@@ -594,7 +579,7 @@ theorem letter_get (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack n w (PS j))
       rw [Nat.and_one_is_mod]
       omega
     have e2 : Nat.shiftRight (k + 1 + (k + 1) + 1) 1 = k + 1 := by
-      rw [Raw.Orb.shr_eq]
+      rw [sh_div]
       omega
     have eL : letP PS PSI (k + 1 + (k + 1) + 1) = PSI k := by
       unfold letP
@@ -628,7 +613,7 @@ theorem wPt_get {S : Array (Array Nat)} {PS PSI : Nat → Nat} (hS : Bind13 S PS
     obtain ⟨⟨h1, h2⟩, hl⟩ := hl
     obtain ⟨ih1, ih2⟩ := wPt_get hS wd hl i hi
     obtain ⟨l1, l2⟩ := letter_get ⟨hS.1, hS.2.1⟩ hS.2.2 h1 h2 ih2
-    rw [wordA, CFSG.Monster.B.Co2.compA_get hi, ih1, wPt_cons, pgR_eq, ← l1]
+    rw [wordA, CertificateChecks.KernelSpor.OddCore.compA_get hi, ih1, wPt_cons, pgR_eq, ← l1]
     exact ⟨rfl, l2⟩
 
 theorem wordA_rep {S : Array (Array Nat)} {PS PSI : Nat → Nat} {wd : List Int}
@@ -659,7 +644,7 @@ theorem conjW_sound {S : Array (Array Nat)} {PS PSI : Nat → Nat} {wd : List In
   obtain ⟨g, hg⟩ := wordA_rep hS hl
   have hgi := rep_invCand hg
   obtain ⟨-, -, -, rA⟩ := canonK_facts hA
-  refine arr_eq_of_get (size_compA _ _ _) (size_unpack _ _ _) fun i hi => ?_
+  refine arr_eq_of_get (Sporadic.FischerOddCore.SearchSpec.compA_size _ _ _) (RuOrbKS.unpack_sizeR _ _ _) fun i hi => ?_
   have hj := hgi.lt hi
   have e := Nat.eq_of_beq_eq_true (allN_spec hc _ hj)
   have hWj : (wordA 1755 S (rawInvs 1755 S) wd)[(invCand 1755 (wordA 1755 S (rawInvs 1755 S)
@@ -667,7 +652,7 @@ theorem conjW_sound {S : Array (Array Nat)} {PS PSI : Nat → Nat} {wd : List In
     rw [hgi.apply hi, hg]
     simp
   rw [← wPt_sound hS hl hj, hWj, pgR_eq, pgR_eq, ← wPt_sound hS hl (rA _ hj)] at e
-  rw [CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.compA_get hj, unpack_getT hj, e,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hj, unpack_getT hj, e,
     unpack_getT hi]
 
 theorem exclW_sound {S : Array (Array Nat)} {PS PSI : Nat → Nat} {wd : List Int} {T y : Nat}
@@ -679,11 +664,11 @@ theorem exclW_sound {S : Array (Array Nat)} {PS PSI : Nat → Nat} {wd : List In
   obtain ⟨g, hg⟩ := wordA_rep hS hl
   have hgi := rep_invCand hg
   obtain ⟨-, -, -, ry⟩ := canonK_facts hy
-  refine arr_eq_of_get (size_compA _ _ _) (size_unpack _ _ _) fun i hi => ?_
+  refine arr_eq_of_get (Sporadic.FischerOddCore.SearchSpec.compA_size _ _ _) (RuOrbKS.unpack_sizeR _ _ _) fun i hi => ?_
   have hu := hg.lt hi
   have e := Nat.eq_of_beq_eq_true (allN_spec hc i hi)
   rw [pgR_eq, pgR_eq, ← wPt_sound hS hl hi, ← wPt_sound hS hl (ry i hi)] at e
-  rw [CFSG.Monster.B.Co2.compA_get hi, CFSG.Monster.B.Co2.compA_get hu, unpack_getT hu, ← e,
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hi, CertificateChecks.KernelSpor.OddCore.compA_get hu, unpack_getT hu, ← e,
     unpack_getT hi, hg.apply (ry i hi), hgi]
   simp
 

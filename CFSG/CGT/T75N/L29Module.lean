@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75N.L29Plane
 public import CFSG.CGT.T75N.BinTransvection
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubspaceIndex
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -178,7 +179,7 @@ theorem natural_module [CharP F 2] (hV2 : ∀ v : V, v * v = 1)
     rw [SpecialLinearGroup.coe_mul, ← mulVec_mulVec] at h2
     have h3 := congrArg (fun x => (g₀ : Matrix (Fin (m + 2)) (Fin (m + 2)) F) *ᵥ x) h2
     simp only [mulVec_mulVec] at h3
-    rw [← Matrix.mul_assoc, coe_mul_coe_inv, Matrix.one_mul] at h3
+    rw [← Matrix.mul_assoc, sl_coe_mul_inv, Matrix.one_mul] at h3
     exact h3.symm
   have hΦ1 : Φ 1 = 0 := by
     have hv : ¬ ∃ g : SpecialLinearGroup (Fin (m + 2)) F, σ g a = 1 := by

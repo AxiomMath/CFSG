@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.SporE81
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporCo227
+import Certificates.Kernel.SporE81.Co2Glue
 
 public section
 
@@ -19,7 +20,7 @@ theorem E27Config.false_of_co2 {X : Type} [Group X] [Finite X] {K R T : Subgroup
     (h : E27Config X K R T z) (hz : z ∈ K) (e : ↥K ≃* CFSG.Blueprint.NativeSporadic.Co2) :
     False := by
   have e' : ↥K ≃* ↥co2P := e.trans co2PermEquiv
-  exact h.false_of_e81Check hz co2E81 Certificates.certificate9457 (by simp [co2E81])
+  exact h.false_of_e81Check hz co2E81 CertificateChecks.KernelE81.Co2K.e81Check_true (by simp [co2E81])
     (J := co2P) Item434SporCo2.pg_mem Item434SporCo2.qOrd_eq e'
 
 theorem E27Config.false_of_sporadic_co2 {X : Type} [Group X] [Finite X] {K R T : Subgroup X}

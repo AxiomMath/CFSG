@@ -4,6 +4,11 @@ import CFSG.Monster.GMS.TwoCentral
 public import CFSG.Monster.GMS.BabyCover
 public import CFSG.Monster.GMS.Facts.DoubleCover
 public import CFSG.Monster.GMS.Facts.LeechPairs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -136,15 +141,6 @@ theorem dihedral_sq_facts {x c : G} (hx : x * x = 1) (hc : c * c = 1)
   · calc ((x * c) * (x * c)) * c = x * c * x * (c * c) := by group
       _ = x * c * x := by rw [hc, mul_one]
 
-theorem orderOf_eq_four_of_mul_self {s : G} (h1 : s * s ≠ 1) (h2 : (s * s) * (s * s) = 1) :
-    orderOf s = 4 := by
-  have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := s)
-    (by simpa [pow_two] using h1) (by
-      show s ^ 4 = 1
-      rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
-      exact h2)
-  simpa using h
-
 theorem orderOf_eq_six_of_pow_three {s b : G} (hb : b * b = 1) (hb1 : b ≠ 1) (hs1 : s ≠ 1)
     (hsb : s ≠ b) (h3 : s ^ 3 = b) : orderOf s = 6 := by
   have h6 : s ^ 6 = 1 := by
@@ -216,8 +212,8 @@ theorem TwoClasses.card_centralizer_inf_of_mem_leechQ_two (h : TwoClasses a z₀
 
 theorem TwoClasses.isLeechTwo_of_mem (h : TwoClasses a z₀ b z u) {w y : G} (hw : IsConj z₀ w)
     (hy : y ∈ leechQ w) (hyA : IsConj a y) : IsLeechTwo w y := by
-  have hy2 : orderOf y = 2 := (orderOf_eq_of_isConj hyA).symm.trans h.orderOf_a
-  refine ⟨hy, ne_one_of_orderOf hy2, ?_, mul_self_eq_one_of_orderOf hy2, ?_⟩
+  have hy2 : orderOf y = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hyA).symm.trans h.orderOf_a
+  refine ⟨hy, fendel_ne_one hy2, ?_, mul_self_of_orderOf_eq_two hy2, ?_⟩
   · rintro rfl
     exact h.not_isConj (hyA.trans hw.symm)
   · exact h.card_centralizer_inf_of_mem_leechQ_two hw hy hyA
@@ -243,20 +239,20 @@ namespace TableVICtx
 theorem isConj_b (C : TableVICtx a z₀ b₀ z u x b φ) : IsConj a b := C.mem_nbr.1
 
 theorem orderOf_x (C : TableVICtx a z₀ b₀ z u x b φ) : orderOf x = 2 :=
-  (orderOf_eq_of_isConj C.isConj_x).symm.trans C.two.orderOf_a
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five C.isConj_x).symm.trans C.two.orderOf_a
 
 theorem orderOf_b (C : TableVICtx a z₀ b₀ z u x b φ) : orderOf b = 2 :=
-  (orderOf_eq_of_isConj C.isConj_b).symm.trans C.two.orderOf_a
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five C.isConj_b).symm.trans C.two.orderOf_a
 
 theorem xx (C : TableVICtx a z₀ b₀ z u x b φ) : x * x = 1 :=
-  mul_self_eq_one_of_orderOf C.orderOf_x
+  mul_self_of_orderOf_eq_two C.orderOf_x
 
 theorem bb (C : TableVICtx a z₀ b₀ z u x b φ) : b * b = 1 :=
-  mul_self_eq_one_of_orderOf C.orderOf_b
+  mul_self_of_orderOf_eq_two C.orderOf_b
 
 theorem comm (C : TableVICtx a z₀ b₀ z u x b φ) : x * b = b * x :=
-  mul_comm_of_mul_self_eq_one C.xx C.bb (mul_self_eq_one_of_orderOf
-    ((orderOf_eq_of_isConj C.mem_nbr.2).symm.trans C.two.orderOf_a))
+  mul_comm_of_mul_self_eq_one C.xx C.bb (mul_self_of_orderOf_eq_two
+    ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five C.mem_nbr.2).symm.trans C.two.orderOf_a))
 
 theorem x_mem_centralizer (C : TableVICtx a z₀ b₀ z u x b φ) :
     x ∈ Subgroup.centralizer ({b} : Set G) :=
@@ -264,7 +260,7 @@ theorem x_mem_centralizer (C : TableVICtx a z₀ b₀ z u x b φ) :
 
 theorem x_ne_b (C : TableVICtx a z₀ b₀ z u x b φ) : x ≠ b := by
   intro hxb
-  have h := orderOf_eq_of_isConj C.mem_nbr.2
+  have h := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five C.mem_nbr.2
   rw [← hxb, C.xx, orderOf_one, C.two.orderOf_a] at h
   omega
 
@@ -273,15 +269,15 @@ theorem x_nbr (C : TableVICtx a z₀ b₀ z u x b φ) : x ∈ twoANbr a b :=
 
 theorem orderOf_c (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a x b) :
     orderOf c = 2 :=
-  (orderOf_eq_of_isConj hc.1.1).symm.trans C.two.orderOf_a
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1.1).symm.trans C.two.orderOf_a
 
 theorem cc (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a x b) : c * c = 1 :=
-  mul_self_eq_one_of_orderOf (C.orderOf_c hc)
+  mul_self_of_orderOf_eq_two (C.orderOf_c hc)
 
 theorem bc_comm (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a x b) :
     b * c = c * b :=
-  mul_comm_of_mul_self_eq_one C.bb (C.cc hc) (mul_self_eq_one_of_orderOf
-    ((orderOf_eq_of_isConj hc.1.2).symm.trans C.two.orderOf_a))
+  mul_comm_of_mul_self_eq_one C.bb (C.cc hc) (mul_self_of_orderOf_eq_two
+    ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1.2).symm.trans C.two.orderOf_a))
 
 theorem c_mem_centralizer (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a x b) :
     c ∈ Subgroup.centralizer ({b} : Set G) :=
@@ -457,7 +453,7 @@ theorem k3_data (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a
   have hxQ : x ∈ leechQ w₀ := C.two.mem_leechQ_of_isConj_mul C.isConj_x hw₀B hxw₀ hxA
   have hcQ : c ∈ leechQ w₀ := C.two.mem_leechQ_of_isConj_mul hc.1.1 hw₀B hcw₀ hcA
   have hbQ : b ∈ leechQ w₀ := C.two.mem_leechQ_of_isConj_mul C.isConj_b hw₀B hbw₀' hbw₀
-  have hord : orderOf w₀ = 2 := (orderOf_eq_of_isConj hw₀B).symm.trans C.two.orderOf_z₀
+  have hord : orderOf w₀ = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hw₀B).symm.trans C.two.orderOf_z₀
   have hcomm := leechQ_commutator_mem_zpowers (C.two.gms w₀ hw₀B) hxQ hcQ
   rw [hx', hc'] at hcomm
   rw [show x * c * x * c = w from hxwc, mem_zpowers_iff_of_orderOf_eq_two hord] at hcomm
@@ -471,25 +467,25 @@ theorem k3_data (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a
       have : b = 1 := by
         have h3 : b * w = 1 * w := by rw [one_mul]; exact h1.symm
         exact mul_right_cancel h3
-      exact ne_one_of_orderOf C.orderOf_b this
+      exact fendel_ne_one C.orderOf_b this
 
 omit [Finite G] in
 theorem orderOf_of_cond (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVISet a x b)
     {K : TableVIClass} (h : tableVICond a z₀ b x K c) : orderOf (x * c) = tableVIOrder K := by
   cases K with
-  | two_A => exact (orderOf_eq_of_isConj h).symm.trans C.two.orderOf_a
-  | two_B => exact (orderOf_eq_of_isConj h).symm.trans C.two.orderOf_z₀
+  | two_A => exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).symm.trans C.two.orderOf_a
+  | two_B => exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).symm.trans C.two.orderOf_z₀
   | four_B =>
     have h2 : (x * c) * (x * c) = b := by rw [← pow_two]; exact h
     apply orderOf_eq_four_of_mul_self
     · rw [h2]
-      exact ne_one_of_orderOf C.orderOf_b
+      exact fendel_ne_one C.orderOf_b
     · rw [h2]
       exact C.bb
   | four_A => exact h.1
   | three_A => exact h
   | six_A =>
-    exact orderOf_eq_six_of_pow_three C.bb (ne_one_of_orderOf C.orderOf_b) (C.xc_ne_one hc)
+    exact orderOf_eq_six_of_pow_three C.bb (fendel_ne_one C.orderOf_b) (C.xc_ne_one hc)
       (C.xc_ne_b hc) h
 
 omit [Finite G] in
@@ -584,7 +580,7 @@ theorem card_stab_k0 (C : TableVICtx a z₀ b₀ z u x b φ) (hc : c ∈ tableVI
         rw [Subgroup.mem_centralizer_singleton_iff] at hgx
         rw [hgx, mul_inv_cancel_right]
       have hconj : g * (x * c) * g⁻¹ = b * (x * c) := by
-        calc g * (x * c) * g⁻¹ = (g * x * g⁻¹) * (g * c * g⁻¹) := conj_mul_conj g x c
+        calc g * (x * c) * g⁻¹ = (g * x * g⁻¹) * (g * c * g⁻¹) := aux_conj_mul g x c
           _ = x * (b * c) := by rw [hgx', e]
           _ = b * (x * c) := by rw [← mul_assoc, C.comm, mul_assoc]
       obtain ⟨-, hcase⟩ := C.k0 hc hk
@@ -717,7 +713,7 @@ theorem card_stab_k2 (C : TableVICtx a z₀ b₀ z u x b φ) (hDC : DoubleCoverT
         rw [Subgroup.mem_centralizer_singleton_iff] at hgx
         rw [hgx, mul_inv_cancel_right]
       have hconj : g * (x * c) * g⁻¹ = b * (x * c) := by
-        calc g * (x * c) * g⁻¹ = (g * x * g⁻¹) * (g * c * g⁻¹) := conj_mul_conj g x c
+        calc g * (x * c) * g⁻¹ = (g * x * g⁻¹) * (g * c * g⁻¹) := aux_conj_mul g x c
           _ = x * (b * c) := by rw [hgx', e]
           _ = b * (x * c) := by rw [← mul_assoc, C.comm, mul_assoc]
       have hgbb : g * b * g⁻¹ = b := by
@@ -734,7 +730,7 @@ theorem card_stab_k2 (C : TableVICtx a z₀ b₀ z u x b φ) (hDC : DoubleCoverT
         rw [hcomm.mul_pow, pow_succ, pow_two, C.bb, one_mul]
       have h4 : g * (x * c) ^ 3 * g⁻¹ = b * (x * c) ^ 3 := by rw [← hbc3, ← hconj, conj_pow]
       rw [hcube] at h4
-      apply ne_one_of_orderOf C.orderOf_b
+      apply fendel_ne_one C.orderOf_b
       apply mul_right_cancel (b := (x * c) ^ 3)
       rw [one_mul]
       exact h4.symm
@@ -811,7 +807,7 @@ theorem conj_mem {g : G}
   · intro e
     apply hc.2.2
     have : g * (x * b) * g⁻¹ = x * b := by
-      rw [conj_mul_conj, hgx', hgb']
+      rw [aux_conj_mul, hgx', hgb']
     rw [← this] at e
     exact mul_left_cancel (mul_right_cancel e)
 
@@ -825,7 +821,7 @@ theorem cond_conj {g : G}
     rw [Subgroup.mem_centralizer_singleton_iff.mp hgx, mul_inv_cancel_right]
   have hgb' : g * b * g⁻¹ = b := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp hgb, mul_inv_cancel_right]
-  have hxc : x * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by rw [conj_mul_conj, hgx']
+  have hxc : x * (g * c * g⁻¹) = g * (x * c) * g⁻¹ := by rw [aux_conj_mul, hgx']
   cases K with
   | two_A =>
     show IsConj a (x * (g * c * g⁻¹))
@@ -842,14 +838,14 @@ theorem cond_conj {g : G}
   | four_A =>
     refine ⟨?_, ?_⟩
     · show orderOf (x * (g * c * g⁻¹)) = 4
-      rw [hxc, orderOf_conj_eq]
+      rw [hxc, orderOf_conj_aux]
       exact h.1
     · show IsConj z₀ ((x * (g * c * g⁻¹)) ^ 2)
       rw [hxc, conj_pow]
       exact h.2.trans (isConj_conj_self g _)
   | three_A =>
     show orderOf (x * (g * c * g⁻¹)) = 3
-    rw [hxc, orderOf_conj_eq]
+    rw [hxc, orderOf_conj_aux]
     exact h
   | six_A =>
     show (x * (g * c * g⁻¹)) ^ 3 = b

@@ -37,7 +37,7 @@ theorem isSylowTwoOf_inf_of_two_cosets {H K T : Subgroup G} (hKH : K ≤ H) (hT 
     · exact Or.inr ⟨T.mul_mem ha.1 hxT, h⟩
   have htwo : twoPart H = 2 * twoPart K := by
     unfold twoPart
-    rw [hH, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hH, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one]
   refine isSylowTwoOf_of_card_eq inf_le_right (hT.to_inf_left) ?_
   rw [hP, hS.card_eq, htwo]

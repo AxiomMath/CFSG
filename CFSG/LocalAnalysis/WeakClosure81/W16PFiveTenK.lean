@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveTenKTriv
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveTenKHom
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -89,7 +90,7 @@ theorem IsMinFam16.exists_mem_not_le_conj
       rw [← hMn]
       exact hcase1
     have hnorm : conjSubgroup Vb y ≤ Subgroup.normalizer (Wbar : Set X) := by
-      rw [← hkK, ← barSub_conjSubgroup φ V kK]
+      rw [← hkK, ← DichCfg.w16q_barSub_conjSubgroup φ V kK]
       refine Subgroup.le_normalizer_iff.mpr fun b hb c hc => ?_
       rw [SevenK.mem_barSub] at hb
       obtain ⟨u, hu_mem, rfl⟩ := hb
@@ -140,7 +141,7 @@ theorem IsMinFam16.exists_mem_not_le_conj
       rw [hcoe, ← hmap, hgen, Subgroup.map_top_of_surjective _ (MulAut.conj y⁻¹).surjective]
     have hXZ : Shape166 X (conjSubgroup Vb y) n := shape166_conjSubgroup hX y
     have hWleN : Wbar ≤ Subgroup.normalizer (conjSubgroup Vb y : Set X) := by
-      rw [← hkK, ← barSub_conjSubgroup φ V kK]
+      rw [← hkK, ← DichCfg.w16q_barSub_conjSubgroup φ V kK]
       refine Subgroup.le_normalizer_iff.mpr fun c hc d hd => ?_
       rcases hc with ⟨a, rfl⟩
       rw [SevenK.mem_barSub] at hd

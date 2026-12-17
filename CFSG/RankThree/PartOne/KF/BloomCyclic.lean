@@ -7,6 +7,7 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 public section
 

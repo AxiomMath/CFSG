@@ -269,7 +269,7 @@ theorem exists_conj_mem_of_card {M : Type*} [Group M] {G S : Subgroup M} [Finite
     ∃ g ∈ G, g * c * g⁻¹ ∈ S := by
   have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
   have hfac : (Nat.card G).factorization p = k := by
-    rw [hG, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, Finsupp.add_apply,
+    rw [hG, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, add_apply,
       Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, Nat.add_zero]
   have hS' : Nat.card (S.subgroupOf G) = p ^ (Nat.card G).factorization p := by

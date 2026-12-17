@@ -2,6 +2,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeFix
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -17,18 +18,15 @@ attribute [local instance] CFSG.Sporadic.Fi24.rAction
 
 section Defs
 
-theorem cls_smul_J (s : J) (x : Fin 306936) : cls (s • x) = jR s * cls x * (jR s)⁻¹ := by
-  rw [← CFSG.Sporadic.Fi24.jR_smul, CFSG.Sporadic.Fi24.cls_smul_R]
-
 theorem InQ.smul {s : J} {x : Fin 306936} (h : InQ s x) : InQ s (s • x) := by
   unfold InQ at h ⊢
-  rw [cls_smul_J s (s • x), cls_smul_J s x]
+  rw [Sporadic.Fi24.cls_smul s (s • x), Sporadic.Fi24.cls_smul s x]
   calc jR s * cls x * (jR s)⁻¹ * (jR s * (jR s * cls x * (jR s)⁻¹) * (jR s)⁻¹)
       = jR s * (cls x * (jR s * cls x * (jR s)⁻¹)) * (jR s)⁻¹ := by group
-    _ = jR s * (cls x * cls (s • x)) * (jR s)⁻¹ := by rw [cls_smul_J]
+    _ = jR s * (cls x * cls (s • x)) * (jR s)⁻¹ := by rw [Sporadic.Fi24.cls_smul]
     _ = jR s * (cls (s • x) * cls x) * (jR s)⁻¹ := by rw [h]
     _ = jR s * (jR s * cls x * (jR s)⁻¹) * (jR s)⁻¹ * (jR s * cls x * (jR s)⁻¹) := by
-        rw [cls_smul_J]; group
+        rw [Sporadic.Fi24.cls_smul]; group
 
 theorem InQ.comm3 {s : J} (hs : s ^ 3 = 1) {x : Fin 306936} (h : InQ s x) :
     cls (s • (s • x)) * cls x = cls x * cls (s • (s • x)) := by
@@ -58,7 +56,7 @@ theorem uR_commute {s : J} (hs : s ^ 3 = 1) {x : Fin 306936} (h : InQ s x) :
     uR s x * jR s = jR s * uR s x := by
   have e : jR s * uR s x * (jR s)⁻¹ = uR s (s • x) := by
     unfold uR
-    rw [cls_smul_J s (s • (s • x)), cls_smul_J s (s • x), cls_smul_J s x]
+    rw [Sporadic.Fi24.cls_smul s (s • (s • x)), Sporadic.Fi24.cls_smul s (s • x), Sporadic.Fi24.cls_smul s x]
     group
   rw [uR_smul hs h] at e
   calc uR s x * jR s = jR s * uR s x * (jR s)⁻¹ * jR s := by rw [e]
@@ -73,9 +71,9 @@ theorem uR_mul_self {s : J} (hs : s ^ 3 = 1) {x : Fin 306936} (h : InQ s x) :
   set a := cls x
   set b := cls (s • x)
   set c := cls (s • (s • x))
-  have ha : a * a = 1 := cls_mul_self _
-  have hb : b * b = 1 := cls_mul_self _
-  have hc : c * c = 1 := cls_mul_self _
+  have ha : a * a = 1 := CFSG.Sporadic.Fi24.cls_mul_cls _
+  have hb : b * b = 1 := CFSG.Sporadic.Fi24.cls_mul_cls _
+  have hc : c * c = 1 := CFSG.Sporadic.Fi24.cls_mul_cls _
   calc a * b * c * (a * b * c) = a * b * (c * a) * b * c := by group
     _ = a * b * (a * c) * b * c := by rw [h3]
     _ = a * (b * a) * c * b * c := by group
@@ -224,7 +222,7 @@ theorem freeFacts_of_check {w : List ℕ} {d0 : ℕ} {gk ck : Array ℕ} {dv : A
   refine ⟨hw', ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact eq_one_of_idx (idx_cube_of_order3OK hS h3)
   · intro k hk
-    have := allIn_eq_true.1 hfpf k (Nat.zero_le _) k.2
+    have := KS.PK.mth_allIn_iff.1 hfpf k (Nat.zero_le _) k.2
     rw [bne_iff_ne, ne_eq, ← hsk, hk] at this
     exact this rfl
   · exact (hq ⟨d0, hd0⟩).1 hqd0
@@ -277,7 +275,7 @@ theorem freeFacts_of_check {w : List ℕ} {d0 : ℕ} {gk ck : Array ℕ} {dv : A
             rw [this, one_mul, mul_one]
       exact CFSG.Sporadic.Fi24.mem_centralizer_R.1 (hle hg)
     · intro x hx
-      have hc := allIn_eq_true.1 hcover x (Nat.zero_le _) x.2
+      have hc := KS.PK.mth_allIn_iff.1 hcover x (Nat.zero_le _) x.2
       rw [(hq x).2 hx, Bool.not_true, Bool.false_or] at hc
       unfold inTreeB at hc
       simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hc
@@ -285,7 +283,7 @@ theorem freeFacts_of_check {w : List ℕ} {d0 : ℕ} {gk ck : Array ℕ} {dv : A
       exact ⟨g, hg, hgx⟩
   ·
     intro x hx hx1 hx2 hx3 hx4 hx5
-    have hc := allIn_eq_true.1 hcrit x (Nat.zero_le _) x.2
+    have hc := KS.PK.mth_allIn_iff.1 hcrit x (Nat.zero_le _) x.2
     rw [(hq x).2 hx] at hc
     have n1 : (x.val == d0) = false := by
       rw [beq_eq_false_iff_ne]; exact fun e => hx1 (Fin.ext e)
@@ -328,7 +326,7 @@ theorem freeFacts_of_check {w : List ℕ} {d0 : ℕ} {gk ck : Array ℕ} {dv : A
       rfl
   ·
     intro i hi
-    have hb := allIn_eq_true.1 hbase i (Nat.zero_le _) hi
+    have hb := KS.PK.mth_allIn_iff.1 hbase i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hb
     obtain ⟨⟨⟨⟨ha, hb'⟩, hqa⟩, hqb⟩, he⟩ := hb
     refine ⟨⟨dv[i]!.1, ha⟩, ⟨dv[i]!.2, hb'⟩, (hq _).1 hqa, (hq _).1 hqb, ?_⟩
@@ -340,7 +338,7 @@ theorem freeFacts_of_check {w : List ℕ} {d0 : ℕ} {gk ck : Array ℕ} {dv : A
         (uTab ctx S (compT nPts S S) bl)) (uR s ⟨bk, hbk⟩ * uR s ⟨bl, hbl⟩) :=
       Rep.compT (hu ⟨bk, hbk⟩) (hu ⟨bl, hbl⟩)
     refine ⟨⟨bk, hbk⟩, ⟨bl, hbl⟩, (hq _).1 hqbk, (hq _).1 hqbl, fun x hx => ?_⟩
-    have hc := allIn_eq_true.1 hB x (Nat.zero_le _) x.2
+    have hc := KS.PK.mth_allIn_iff.1 hB x (Nat.zero_le _) x.2
     rw [(hq x).2 hx, Bool.not_true, Bool.false_or] at hc
     unfold offTriple at hc
     simp only [Bool.and_eq_true, bne_iff_ne, ne_eq] at hc

@@ -58,3 +58,22 @@ theorem mem_fixSub {α : MulAut T} {x : T} : x ∈ fixSub α ↔ α x = x := Iff
     E ⊓ innerAut T = ⊥ → (∀ α ∈ E, LocalRankAut p T α) → False
 
 end CFSG.RankThree.PartOne.Sec66T
+
+end
+
+namespace CFSG.RankThree.PartOne.F106
+open CFSG
+open CFSG.RankThree.PartOne.Sec66T
+set_option linter.unusedSectionVars false
+
+public theorem fixSub_le_of_mem_zpowers' {G : Type} [Group G] {α β : MulAut G}
+    (h : α ∈ Subgroup.zpowers β) : fixSub β ≤ fixSub α := by
+  intro x hx
+  have hs : β ∈ MulAction.stabilizer (MulAut G) x := by
+    rw [MulAction.mem_stabilizer_iff]
+    exact hx
+  have := Subgroup.zpowers_le.2 hs h
+  rw [MulAction.mem_stabilizer_iff] at this
+  exact this
+
+end CFSG.RankThree.PartOne.F106

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerInvolutionFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_inverted_conj_of_reflection (hK : IsOddPrimePower (Nat.card K))
   have hJ : J = (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range :=
     pgl2_commutator_eq_psl2_range_of_card_gt_three K hK hcard
   have hJi : J.index = 2 := by rw [hJ]; exact pgl2_psl2Range_index_eq_two K hK
-  obtain ⟨u₀, hu₀U, hu₀J⟩ := IsConcreteLE.not_le_iff_exists.mp hUJ
+  obtain ⟨u₀, hu₀U, hu₀J⟩ := not_le_iff_exists_mem_notMem.mp hUJ
   rw [← hJ] at hu₀J
   obtain ⟨hw1', hw2', hwinv'⟩ := reflection_mul hUcyc hwU hwsq hwinv hu₀U
   have hw1 : w ≠ 1 := fun h => hwU (h ▸ U.one_mem)
@@ -63,7 +64,7 @@ theorem exists_inverted_conj_of_reflection (hK : IsOddPrimePower (Nat.card K))
     · exact ⟨w * u₀, hw1', hw2', hwinv', by rw [hmem]; tauto⟩
   have hconj : IsConj s t := by
     by_cases htJ : t ∈ J
-    · obtain ⟨g, -, hg⟩ := pgl2_inner_involutions_conjugate hK hcard (hsJ.mpr htJ) (hinv hs1 hs2)
+    · obtain ⟨g, -, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard (hsJ.mpr htJ) (hinv hs1 hs2)
         htJ (hinv ht1 ht2)
       exact isConj_iff.mpr ⟨g, hg⟩
     · exact pgl2_outer_involutions_conjugate K hK hcard (hinv hs1 hs2) (hinv ht1 ht2)

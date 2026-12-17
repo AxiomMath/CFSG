@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUStd
 public import CFSG.LieType.Universal.Unitary.Basic
 public import CFSG.LieType.BorelTits.UnitaryForm
+import CFSG.Shared.LieType.Universal.Unitary.Basic
 
 public section
 
@@ -13,10 +14,6 @@ namespace GGOppRadSpU
 open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary GGOppRad
 
 variable {F : Type} [Field F] (σ : F ≃+* F) (hσ : ∀ c, σ (σ c) = c)
-
-theorem antidiag_mulVec_apply {n : ℕ} (v : Fin n → F) (i : Fin n) :
-    (antidiag n *ᵥ v) i = v (Fin.rev i) := by
-  simp [antidiag, mulVec, dotProduct]
 
 include hσ in
 theorem sum_σ_mul_rev_symm {n : ℕ} (u v : Fin n → F) :
@@ -244,24 +241,10 @@ theorem antidiag_mulVec_antidiag_mulVec {n : ℕ} (v : Fin n → F) :
   funext i
   rw [antidiag_mulVec_apply, antidiag_mulVec_apply, Fin.rev_rev]
 
-theorem antidiag_mul_antidiag (n : ℕ) : (antidiag n : Matrix (Fin n) (Fin n) F) * antidiag n = 1 :=
-  Matrix.ext_of_mulVec_single fun i => by
-    rw [← mulVec_mulVec, antidiag_mulVec_antidiag_mulVec, one_mulVec]
-
-theorem conjTr_antidiag (n : ℕ) :
-    conjTr σ (antidiag n : Matrix (Fin n) (Fin n) F) = antidiag n := by
-  ext a b
-  simp only [conjTr, transpose_apply, map_apply, antidiag, of_apply]
-  by_cases h : a = Fin.rev b
-  · have h' : b = Fin.rev a := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h, ite_eq_left h', map_one]
-  · have h' : ¬ b = Fin.rev a := fun h' => h (by rw [h', Fin.rev_rev])
-    rw [ite_eq_right h, ite_eq_right h', map_zero]
-
 theorem det_antidiag [CharP F 2] (n : ℕ) : (antidiag n : Matrix (Fin n) (Fin n) F).det = 1 := by
   have h : (antidiag n : Matrix (Fin n) (Fin n) F).det *
       (antidiag n : Matrix (Fin n) (Fin n) F).det = 1 := by
-    rw [← det_mul, antidiag_mul_antidiag, det_one]
+    rw [← det_mul, RCKRP.antidiag_mul_self_aux, det_one]
   have h3 : ((antidiag n : Matrix (Fin n) (Fin n) F).det - 1) ^ 2 = 0 := by
     calc ((antidiag n : Matrix (Fin n) (Fin n) F).det - 1) ^ 2 =
           ((antidiag n : Matrix (Fin n) (Fin n) F).det *
@@ -275,7 +258,7 @@ variable (σ) in
   ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero (antidiag n) (by rw [det_antidiag]; exact one_ne_zero),
     mem_SU.mpr ⟨det_antidiag n, by
       change conjTr σ (antidiag n) * antidiag n * antidiag n = antidiag n
-      rw [conjTr_antidiag, antidiag_mul_antidiag, Matrix.one_mul]⟩⟩
+      rw [conjTr_antidiag, RCKRP.antidiag_mul_self_aux, Matrix.one_mul]⟩⟩
 
 theorem natRep_suJ [CharP F 2] {n : ℕ} (v : Fin n → F) :
     natRep (SU σ n) (suJ σ n) v = antidiag n *ᵥ v := by

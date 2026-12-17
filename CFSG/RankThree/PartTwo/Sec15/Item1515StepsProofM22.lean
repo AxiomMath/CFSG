@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1515
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -48,7 +49,7 @@ theorem step1515M22_of (h148 : Item148R) (hbot : Item145BotS14) (h142 : Item142R
       · obtain ⟨φ⟩ := hφ
         exact pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 ⟨φ.trans φL⟩ multFree_M22
       · exact pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 h7 multFree_alternatingGroup_seven
-      · exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_congr φL hiso)).elim
+      · exact (KFacts.KS14.not_isoLThreePi_M22 p (f * e) (isoLThreePi_of_mulEquiv' φL hiso)).elim
       · obtain ⟨φJ⟩ := hJ
         rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL443
         omega
@@ -60,9 +61,9 @@ theorem step1515M22_of (h148 : Item148R) (hbot : Item145BotS14) (h142 : Item142R
     rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2] at hL443
     omega
   · obtain ⟨-, rfl⟩ := hpt c' L' hc' hL'
-    rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at hL443
+    rw [Nat.card_congr φ7.toEquiv, card_alt7] at hL443
     omega
   · obtain ⟨-, rfl⟩ := hpt c' L' hc' hL'
-    exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 (n * m) (IsLThreeEpsAt.of_mulEquiv φL hε)).elim
+    exact (KFacts.KS14.not_isLThreeEpsAt_M22 2 (n * m) (Main148.isLThreeEpsAt_congr148 φL hε)).elim
 
 end CFSG.RankThree.PartTwo.Sec15

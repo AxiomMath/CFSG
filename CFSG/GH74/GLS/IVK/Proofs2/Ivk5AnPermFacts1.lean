@@ -8,20 +8,11 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk5An
 
 open Equiv Equiv.Perm CFSG.GH74.GLS.Bg.TwoGroups CFSG.GH74.GLS.Bg.TwoGroups.L23
 
-theorem cycleType_replicate_of_sq {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 2 = 1) (k : ℕ)
-    (hs : σ.support.card = 2 * k) : σ.cycleType = Multiset.replicate k 2 := by
-  have h1 := Perm.cycleType_of_pow_prime_eq_one h
-  have h2 := Perm.sum_cycleType σ
-  rw [h1, Multiset.sum_replicate, smul_eq_mul, hs] at h2
-  rw [h1]
-  congr 1
-  omega
-
-theorem ct22 {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 2 = 1) (hs : σ.support.card = 4) :
+theorem ct22 {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 2 = 1) (hs : σ.supportFinset.card = 4) :
     σ.cycleType = {2, 2} :=
   cycleType_replicate_of_sq h 2 hs
 
-theorem ct2222 {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 2 = 1) (hs : σ.support.card = 8) :
+theorem ct2222 {α : Type*} [Fintype α] [DecidableEq α] {σ : Perm α} (h : σ ^ 2 = 1) (hs : σ.supportFinset.card = 8) :
     σ.cycleType = {2, 2, 2, 2} :=
   cycleType_replicate_of_sq h 4 hs
 

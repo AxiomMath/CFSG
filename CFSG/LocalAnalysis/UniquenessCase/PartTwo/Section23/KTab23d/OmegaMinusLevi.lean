@@ -14,7 +14,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.PCoreOmeg
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -47,12 +46,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import CFSG.Sporadic.J4Base
-import Certificates.Certificate8026Base
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
 public section
@@ -75,18 +71,6 @@ private theorem orthCuts_zero_one_Q04 {r : ℕ} (hr : 1 ≤ r) : OrthCuts r ![0,
   last := by
     rw [show (![0, 1] : Fin 2 → ℕ) (Fin.last 1) = 1 by decide]
     exact hr
-
-private theorem isPerfect_of_simple_noncomm_Q04 {T : Type} [Group T] (hs : IsSimpleGroup T)
-    (hna : ∃ x y : T, x * y ≠ y * x) : Group.IsPerfect T := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator T) with h | h
-  · obtain ⟨a, b, hab⟩ := hna
-    have hc : ⁅a, b⁆ ∈ commutator T := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact absurd hc hab
-  · exact h
 
 private instance finite_orthElementaryGroup_quadTail_Q04 {K : Type} [Field K] [Finite K] {r : ℕ}
     {b c : K} : Finite ↥(orthElementaryGroup (quadTail r (minusTailForm K b c))) := by
@@ -143,7 +127,7 @@ private theorem nonempty_bar2_hinf_orthParab_one_Q04 {K : Type} [Field K] [Finit
       rw [Nat.card_eq_fintype_card, hKf]
     obtain ⟨hsimple, hna, -⟩ := orthResDer_facts (K := K) (b := b) (c := c) (m := k + 1)
       hK (by omega) hirr
-    exact isPerfect_of_simple_noncomm_Q04 hsimple hna
+    exact isPerfect_of_simple_nonab hsimple hna
   have hT : CFSG.pCore 2 T = ⊥ := by
     let e := orthResDerEquivStatedOmega (b := b) (c := c) (k + 1)
     have hmap : (CFSG.pCore 2 T).map e.toMonoidHom = ⊥ := by

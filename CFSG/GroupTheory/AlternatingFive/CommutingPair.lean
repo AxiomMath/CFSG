@@ -3,32 +3,12 @@ module
 public import CFSG.GH74.E2.Cl2Rank
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.GroupTheory.AlternatingFive
-
-private lemma center_eq_bot_of_mulEquiv_alternatingGroup {G : Type*} [Group G] {L : Subgroup G}
-    (e : ↥L ≃* ↥(alternatingGroup (Fin 5))) : Subgroup.center ↥L = ⊥ := by
-  have hmap : Subgroup.map e.toMonoidHom (Subgroup.center ↥L) =
-      Subgroup.center ↥(alternatingGroup (Fin 5)) := Subgroup.map_center_eq e
-  rw [alternatingGroup.center_eq_bot (α := Fin 5) (by norm_num)] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center ↥L) e.injective).mp hmap
-
-private lemma conj_mem_of_mem_sup_of_mem_left {G : Type*} [Group G] {L₁ L₂ : Subgroup G}
-    (hcomm : ∀ x ∈ L₁, ∀ y ∈ L₂, x * y = y * x)
-    {x : G} (hx : x ∈ L₁ ⊔ L₂) {l : G} (hl : l ∈ L₁) :
-    x * l * x⁻¹ ∈ L₁ := by
-  obtain ⟨u, hu, v, hv, rfl⟩ :=
-    (CFSG.GH74.E2.mem_sup_iff_of_commute hcomm).mp hx
-  have hvl : v * l = l * v := (hcomm l hl v hv).symm
-  have hcalc : u * v * l * (u * v)⁻¹ = u * l * u⁻¹ := by
-    rw [mul_inv_rev]
-    calc u * v * l * (v⁻¹ * u⁻¹) = u * (v * l) * v⁻¹ * u⁻¹ := by group
-      _ = u * (l * v) * v⁻¹ * u⁻¹ := by rw [hvl]
-      _ = u * l * u⁻¹ := by group
-  rw [hcalc]
-  exact L₁.mul_mem (L₁.mul_mem hu hl) (L₁.inv_mem hu)
 
 private lemma inf_of_simple_eq_bot_or_le {G : Type*} [Group G] {K L X : Subgroup G}
     (hLX : L ≤ X) (hKn : ∀ k ∈ K, ∀ x ∈ X, x * k * x⁻¹ ∈ K) [IsSimpleGroup ↥L] :
@@ -89,7 +69,7 @@ theorem eq_one_of_mem_sup_of_forall_commute {G : Type*} [Group G] {L₁ L₂ : S
     (hk₁ : ∀ l ∈ L₁, k * l = l * k) (hk₂ : ∀ l ∈ L₂, k * l = l * k) :
     k = 1 := by
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    (CFSG.GH74.E2.mem_sup_iff_of_commute hcomm).mp hk
+    (mem_sup_iff_of_comm hcomm).mp hk
   have hacomm : ∀ l ∈ L₁, a * l = l * a := by
     intro l hl
     have h1 : a * b * l = l * a * b := by
@@ -146,10 +126,10 @@ theorem eq_bot_of_normal_of_inf_eq_bot {G : Type*} [Group G] {L₁ L₂ K : Subg
   have hZ₁ : Subgroup.center ↥L₁ = ⊥ := center_eq_bot_of_mulEquiv_alternatingGroup e₁
   have hZ₂ : Subgroup.center ↥L₂ = ⊥ := center_eq_bot_of_mulEquiv_alternatingGroup e₂
   have hL₁n : ∀ x ∈ L₁ ⊔ L₂, ∀ l ∈ L₁, x * l * x⁻¹ ∈ L₁ :=
-    fun x hx l hl => conj_mem_of_mem_sup_of_mem_left hcomm hx hl
+    fun x hx l hl => StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hcomm hx hl
   have hL₂n : ∀ x ∈ L₁ ⊔ L₂, ∀ l ∈ L₂, x * l * x⁻¹ ∈ L₂ := by
     intro x hx l hl
-    exact conj_mem_of_mem_sup_of_mem_left
+    exact StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute
       (L₁ := L₂) (L₂ := L₁) (fun y hy z hz => (hcomm z hz y hy).symm)
       (by simpa [sup_comm] using hx) hl
   have key : ∀ k ∈ K, k = 1 := by
@@ -189,10 +169,10 @@ theorem map_conj_eq_or_eq_of_normalizes {G : Type*} [Group G] {L₁ L₂ : Subgr
   have hL₁ne : L₁ ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot L₁).mp inferInstance
   have hL₂ne : L₂ ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot L₂).mp inferInstance
   have hL₁n : ∀ x ∈ X, ∀ l ∈ L₁, x * l * x⁻¹ ∈ L₁ :=
-    fun x hx l hl => conj_mem_of_mem_sup_of_mem_left hcomm hx hl
+    fun x hx l hl => StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hcomm hx hl
   have hL₂n : ∀ x ∈ X, ∀ l ∈ L₂, x * l * x⁻¹ ∈ L₂ := by
     intro x hx l hl
-    exact conj_mem_of_mem_sup_of_mem_left
+    exact StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute
       (L₁ := L₂) (L₂ := L₁) (fun y hy z hz => (hcomm z hz y hy).symm)
       (by simpa [X, sup_comm] using hx) hl
   have hKle : K ≤ X := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_14
+import CFSG.Mathlib.Data.Nat.Init
 
 namespace CFSG
 end CFSG
@@ -95,39 +96,6 @@ public theorem section14_theorem_14_15_product_formula_of_source_case
   subst p
   norm_num at hu ⊢
   omega
-
-public theorem section14_theorem_14_15_product_formula_of_mod_eq_one
-    {G : Type u} [Group G] [Finite G]
-    {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
-    {Sfam : Finset (Section1.ClassFunction Smax)}
-    {Tfam : Finset (Section1.ClassFunction Tmax)}
-    {τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G}
-    {τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G}
-    {p q u v c d : ℕ}
-    (hsrc : Section13.hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (hcase :
-      Section13.case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u)
-    (hqp : q < p)
-    (h2q : 2 < q)
-    (hmod : p % q = 1) :
-    q * u = (p ^ q - 1) / (p - 1) := by
-  have hcase' := hcase
-  rcases hcase' with
-    ⟨_h92, _hH0, _hquot, hpPrime, hqPrime, _ho, _hcard, _hcent, _hcyc,
-      _hirr, _hfield, _hcop, _hdiv, _hprimeField⟩
-  have hpOdd : Odd p := hpPrime.odd_of_ne_two (by omega)
-  have hqOdd : Odd q := hqPrime.odd_of_ne_two (by omega)
-  have hgeom_dvd : q ∣ (p ^ q - 1) / (p - 1) :=
-    (Section13.theorem_13_14 p q 1 hpPrime hqPrime hpOdd hqOdd).2.1 hmod
-  have hforms := Section13.theorem_13_15 Smax Tmax W W1 W2 P Q U V C D
-    Sfam Tfam τS τT p q u v c d hsrc hcase
-  have hu : u = (p ^ q - 1) / (q * (p - 1)) := hforms.2 hmod
-  have hdivdiv :
-      (p ^ q - 1) / (q * (p - 1)) = ((p ^ q - 1) / (p - 1)) / q := by
-    rw [Nat.mul_comm q (p - 1), ← Nat.div_div_eq_div_mul]
-  rw [hu, hdivdiv]
-  exact Nat.mul_div_cancel' hgeom_dvd
 
 public theorem section14_theorem_14_15_case_a_ineq_of_alternative
     {G : Type u} [Group G] [Finite G]
@@ -409,40 +377,6 @@ public theorem section14_theorem_14_15_x_lower_of_mods_and_odd
   exact section14_theorem_14_15_x_lower_of_decomp_mod_and_odd
     hpOdd hqOdd hxn hnmod hxOdd
 
-public theorem section14_theorem_14_15_geom_quotient_mod_p_eq_one
-    {p q : ℕ}
-    (hp : Nat.Prime p)
-    (hqpos : 0 < q) :
-    ((p ^ q - 1) / (p - 1)) % p = 1 := by
-  rw [← Nat.geomSum_eq hp.two_le q]
-  induction q with
-  | zero => omega
-  | succ n ih =>
-      cases n with
-      | zero =>
-          simp [Nat.mod_eq_of_lt hp.one_lt]
-      | succ n =>
-          rw [Finset.sum_range_succ]
-          have hprev : (∑ i ∈ Finset.range (n + 1), p ^ i) % p = 1 :=
-            ih (by omega)
-          have hpowmod : p ^ (n + 1) % p = 0 := by
-            rw [Nat.mod_eq_zero_of_dvd]
-            exact dvd_pow_self p (by omega : n + 1 ≠ 0)
-          rw [Nat.add_mod, hprev, hpowmod]
-          exact Nat.mod_eq_of_lt hp.one_lt
-
-public theorem section14_theorem_14_15_mod_eq_one_of_dvd_sub_one
-    {q n : ℕ}
-    (hq : 1 < q)
-    (hn : 0 < n)
-    (hdiv : q ∣ n - 1) :
-    n % q = 1 := by
-  have h1n : 1 ≡ n [MOD q] :=
-    (Nat.modEq_iff_dvd' (by omega : 1 ≤ n)).mpr hdiv
-  have hn1 : n ≡ 1 [MOD q] := h1n.symm
-  rw [Nat.ModEq] at hn1
-  simpa [Nat.mod_eq_of_lt hq] using hn1
-
 public theorem section14_theorem_14_15_u_mod_q_eq_one
     {G : Type u} [Group G] [Finite G]
     {Smax Tmax W W1 W2 P Q U V C D : Subgroup G}
@@ -480,7 +414,7 @@ public theorem section14_theorem_14_15_u_mod_q_eq_one
   have hu_pos : 0 < u := by
     rw [← hUcard_eq]
     exact Nat.card_pos
-  exact section14_theorem_14_15_mod_eq_one_of_dvd_sub_one
+  exact section14_theorem_14_7_mod_eq_one_of_dvd_sub_one
     (by omega : 1 < q) hu_pos hdiv
 
 public theorem section14_theorem_14_15_x_mod_p_of_h_mod_p_and_product
@@ -493,7 +427,7 @@ public theorem section14_theorem_14_15_x_mod_p_of_h_mod_p_and_product
     (hhp : h % p = 1) :
     x % p = q := by
   have hgeom_mod : ((p ^ q - 1) / (p - 1)) % p = 1 :=
-    section14_theorem_14_15_geom_quotient_mod_p_eq_one hp (by omega)
+    CFSG.Section14.section14_theorem_14_7_geom_quotient_mod_p_eq_one hp (by omega)
   have hhMod : h ≡ 1 [MOD p] := by
     rw [Nat.ModEq]
     simpa [Nat.mod_eq_of_lt hp.one_lt] using hhp
@@ -688,7 +622,7 @@ public theorem section14_theorem_13_19_eta_outputs_of_hypothesis_14_3
     (fun i j => ν j i) (fun i j => μ j i)
     (fun i => νsum i) (fun i => μsum i) δ' δ σ q p v u d c
     (H.relIndex L)
-    (section14_hypothesis_13_1_sourceData_swap hctx.1)
+    (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
     (section14_hypothesis_13_1_characterNotationDataFor_swap hnotation)
     hhypT
   refine ⟨ηNat, μ, ν, hη, ?_, h1319.2.2.2, h1319T.2.2.2⟩
@@ -762,7 +696,7 @@ public theorem section14_fixedPointFree_h_divisibility_source_bridge
       simpa [hq_card] using hW1div
     exact by
       simpa [h1413.2] using hqdivE.trans hEdiv
-  have h2q : 2 < q := section14_two_lt_q_of_sourceData hctx
+  have h2q : 2 < q := section14_theorem_14_7_two_lt_q_of_sourceData hctx
   have hTypeI : Section8.typeIDefinitionData L H := by
     rcases h143 with
       ⟨_hLmax, _hNorm, _hMF, hTypeI, _hDade, _hLfam, _h52b, _hExt,
@@ -814,10 +748,10 @@ public theorem section14_fixedPointFree_h_congruence_source_bridge
     rw [h1413.2]
     exact Nat.card_pos
   have hhp : h % p = 1 :=
-    section14_theorem_14_15_mod_eq_one_of_dvd_sub_one
+    section14_theorem_14_7_mod_eq_one_of_dvd_sub_one
       hpPrime.one_lt hh_pos hp_dvd
   have hhq : h % q = 1 :=
-    section14_theorem_14_15_mod_eq_one_of_dvd_sub_one
+    section14_theorem_14_7_mod_eq_one_of_dvd_sub_one
       hqPrime.one_lt hh_pos hq_dvd
   exact ⟨h2q, hhp, hhq, hxOddAll⟩
 
@@ -917,7 +851,7 @@ public theorem section14_theorem_14_15_x_inputs_source_bridge
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL Mfam τM τM₁ ψ βM
       p q u v c d h hctx h143 h1410 h1413 hcaseB' h145 hneq
   have hqu : q * u = (p ^ q - 1) / (p - 1) :=
-    section14_theorem_14_15_product_formula_of_mod_eq_one
+    section14_theorem_14_7_product_formula_of_mod_eq_one
       hctx.1 hcaseSource hctx.2 h2q hpmod
   have hxp : x % p = q :=
     section14_theorem_14_15_x_mod_p_of_h_mod_p_and_product
@@ -979,7 +913,7 @@ public theorem section14_theorem_14_15_x_growth_inputs_source_bridge
       Lfam RL τL τL₁ φ μ01 ν10 βS βT βL Mfam τM τM₁ ψ βM
       p q u v c d h hctx h143 h1410 h1413 hcaseB h145 hneq
   have hqu : q * u = (p ^ q - 1) / (p - 1) :=
-    section14_theorem_14_15_product_formula_of_mod_eq_one
+    section14_theorem_14_7_product_formula_of_mod_eq_one
       hctx.1 hcaseSource hctx.2 h2q hmod
   rcases hcaseB with ⟨_hCM, hpPrime, _hqPrime, _hcop, _hdiv⟩
   exact ⟨x, h2q,

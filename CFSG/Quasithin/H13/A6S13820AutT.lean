@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13820Aut1
 public import CFSG.Quasithin.H13.A6S13820AutBorel
 public import CFSG.Quasithin.H13.A6S13821z
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,31 +18,21 @@ section Transport
 
 variable {Q R : Type} [Group Q] [Group R]
 
-theorem congr_conj20 (e : Q ≃* R) (g : Q) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem inner_congr_iff20 (e : Q ≃* R) (α : MulAut Q) :
     (∃ g : R, MulAut.congr e α = MulAut.conj g) ↔ ∃ g : Q, α = MulAut.conj g := by
   constructor
   · rintro ⟨g, hg⟩
     refine ⟨e.symm g, ?_⟩
     apply (MulAut.congr e).injective
-    rw [hg, congr_conj20, MulEquiv.apply_symm_apply]
+    rw [hg, congr_conj', MulEquiv.apply_symm_apply]
   · rintro ⟨g, rfl⟩
-    exact ⟨e g, congr_conj20 e g⟩
-
-theorem map_normalizer20 (e : Q ≃* R) (S : Subgroup Q) :
-    (Subgroup.normalizer (S : Set Q)).map e.toMonoidHom =
-      Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup R) : Set R) :=
-  Subgroup.map_equiv_normalizer_eq S e
+    exact ⟨e g, congr_conj' e g⟩
 
 theorem borelAut_mulEquiv20 [Finite Q] [Finite R] (e : Q ≃* R) {S C : Subgroup Q}
     {α : MulAut Q} (h : BorelAut13820 S C α) :
     BorelAut13820 (S.map e.toMonoidHom) (C.map e.toMonoidHom) (MulAut.congr e α) := by
   obtain ⟨hS, hSC, hCN, hCn, hidx, ⟨k, hk⟩, hαS, hcomm⟩ := h
-  have hN := map_normalizer20 e S
+  have hN := map_normalizer_equiv e S
   refine ⟨?_, Subgroup.map_mono hSC, ?_, ?_, ?_, ⟨k, ?_⟩, ?_, ?_⟩
   · refine ⟨le_top, hS.2.1.map _, ?_⟩
     show ¬ 2 ∣ (S.map e.toMonoidHom).relIndex ⊤

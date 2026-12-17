@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2414a
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2414b
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.L2_4_16
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Easy
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -51,7 +53,7 @@ theorem swapData_of_cfg (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D) {t : 
     rw [this]
     exact hu
   · have hE : IsElemAbelian 2 (Subgroup.zpowers x) :=
-      isElemAbelian_zpowers_of_sq_eq_one (by rw [sq]; exact hx2)
+      Setup.Campbell.isElemAbelian_zpowers (by rw [sq]; exact hx2)
     rcases hmax _ (Subgroup.zpowers_le.2 hx) hE with h | h
     · exact Or.inl (h (Subgroup.mem_zpowers x))
     · exact Or.inr (h (Subgroup.mem_zpowers x))
@@ -64,8 +66,8 @@ theorem exists_normalizing_involution {R B : Subgroup G}
     (htS : t ∉ S) (ht2 : t ^ 2 ∈ R) :
     ∃ t₁ ∈ T ⊓ Subgroup.normalizer (B : Set G), t₁ * t₁ = 1 ∧ t₁ ∉ S ∧ ∃ r ∈ R, t = r * t₁ := by
   have htmem : t ∈ R ⊔ (T ⊓ Subgroup.normalizer (B : Set G)) := hRT.ge htT
-  obtain ⟨r, hr, t₁, ht₁, rfl⟩ := (mem_sup_iff_of_le_normalizer (N := R)
-    (H := T ⊓ Subgroup.normalizer (B : Set G)) (fun x hx => hTnR hx.1)).1 htmem
+  obtain ⟨r, hr, t₁, ht₁, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := R)
+    (P := T ⊓ Subgroup.normalizer (B : Set G)) (fun x hx => hTnR hx.1)).1 htmem
   refine ⟨t₁, ht₁, ?_, fun h => htS (S.mul_mem (hRS hr) h), r, hr, rfl⟩
   have h1 : t₁ * t₁ ∈ R := by
     have ht2' : (r * t₁) * (r * t₁) ∈ R := by rw [← sq]; exact ht2
@@ -101,7 +103,7 @@ theorem center_dichotomy (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (hcfg : Lin2Cfg G
   obtain ⟨hDB, -, -, -, -, -, -, -, hRT, hRTbot, -⟩ := hB
   obtain ⟨hBle, hDreg⟩ := (h6 B hB0).2 hc
   obtain ⟨t₁, ht₁mem, ht₁t₁, -, r, hr, htr⟩ := exists_normalizing_involution hRT hRTbot hTnR
-    (thompsonJ_le_self S) htT htS (by rw [sq, htt]; exact Subgroup.one_mem _)
+    (Setup.Campbell.thompsonJ_le_self' S) htT htS (by rw [sq, htt]; exact Subgroup.one_mem _)
   have ht₁T : t₁ ∈ T := ht₁mem.1
   have ht₁B : t₁ ∈ Subgroup.normalizer (B : Set G) := ht₁mem.2
   have hZR : lin2Z L (thompsonJ S) = centerOf (thompsonJ S) := by simp [lin2Z, hc]
@@ -158,7 +160,7 @@ theorem center_dichotomy (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (hcfg : Lin2Cfg G
     have hm' : t₁ * d * t₁⁻¹ ∈
         Subgroup.centralizer ((centerOf (thompsonJ S) : Subgroup G) : Set G) ⊔ D := by
       rw [sup_comm]; exact hBle hm
-    obtain ⟨c, hcC, d', hd', e⟩ := (mem_sup_iff_of_le_normalizer hDnC).1 hm'
+    obtain ⟨c, hcC, d', hd', e⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDnC).1 hm'
     refine ⟨d', hd', fun z hz => ?_⟩
     have hy : d' * z * d'⁻¹ ∈ centerOf (thompsonJ S) :=
       (Subgroup.mem_normalizer_iff.1 (hDN hd') z).1 hz
@@ -290,8 +292,8 @@ theorem lemma2_4_14_inv (h8 : Lemma2_4_8) (h16 : Lemma2_4_16) (hcfg : Lin2Cfg G 
     have hNcard : Nat.card (centerOf (thompsonJ S)) = 2 ^ n * 2 ^ n := by
       have hnorm : centerOf L ≤
           Subgroup.normalizer ((conjR (centerOf L) t : Subgroup G) : Set G) :=
-        le_normalizer_of_commute fun a ha b hb => hNab a (hA'N ha) b (hAN hb)
-      have := card_sup_mul_card_inf hnorm
+        le_normalizer_of_elementwise_commute fun a ha b hb => hNab a (hA'N ha) b (hAN hb)
+      have := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hnorm
       rw [← hNsup, hinf, Subgroup.card_bot, mul_one, card_conjR, hZcard] at this
       exact this
     have hH3 := H3_of_card hs.tt (fun x hx => hs.tau_N hx) hNab hNsq
@@ -313,7 +315,7 @@ theorem lemma2_4_14 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) : Lemma2_4_14 := by
   obtain ⟨⟨-, -, hTnR⟩, -, -, -, ⟨B, hB⟩, -⟩ := h8 G T M H S L D n hcfg
   obtain ⟨-, -, -, -, -, -, -, -, hRT, hRTbot, -⟩ := hB
   obtain ⟨t₁, ht₁mem, ht₁t₁, ht₁S, r, hr, htr⟩ := exists_normalizing_involution hRT hRTbot hTnR
-    (thompsonJ_le_self S) htT htS ht2
+    (Setup.Campbell.thompsonJ_le_self' S) htT htS ht2
   have ht₁T : t₁ ∈ T := ht₁mem.1
   have hcore := lemma2_4_14_inv h8 h16 hcfg ht₁T ht₁S ht₁t₁
   have h0 : t⁻¹ * t₁ ∈ thompsonJ S := by

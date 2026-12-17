@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210QHom
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAComp2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -22,9 +23,6 @@ private lemma Kgrp_le_normalizer_Rgrp (h : Setting25 G t z z₁ ι zv R0 F) :
   have h1 := Rgrp_conj h (Subgroup.inv_mem (Kgrp ι z) hk) hx
   rwa [show k⁻¹ * (k * x * k⁻¹) * (k⁻¹)⁻¹ = x from by group] at h1
 
-private lemma alt5_commutator_eq_top : commutator (alternatingGroup (Fin 5)) = ⊤ :=
-  commutator_alternatingGroup_eq_top (α := Fin 5) (by simp)
-
 private theorem exists_involution_commutator_alt5 :
     ∃ a : alternatingGroup (Fin 5), a ∈ commutator (alternatingGroup (Fin 5)) ∧
       a ≠ 1 ∧ a * a = 1 := by
@@ -33,7 +31,7 @@ private theorem exists_involution_commutator_alt5 :
       Equiv.Perm.mul_mem_alternatingGroup_of_isSwap
         ⟨0, 1, by decide, rfl⟩ ⟨2, 3, by decide, rfl⟩⟩
   have ha_comm : a ∈ commutator (alternatingGroup (Fin 5)) := by
-    rw [alt5_commutator_eq_top]
+    rw [commutator_alt_five]
     exact Subgroup.mem_top a
   have ha_ne : a ≠ 1 := by
     intro hne
@@ -63,7 +61,7 @@ theorem exists_involution_commutator_K :
   have hprod : commutator (Multiplicative (ZMod 2) × alternatingGroup (Fin 5)) =
       (⊥ : Subgroup (Multiplicative (ZMod 2))).prod
         (⊤ : Subgroup (alternatingGroup (Fin 5))) := by
-    rw [← hcommZ2, ← alt5_commutator_eq_top]
+    rw [← hcommZ2, ← commutator_alt_five]
     simp only [_root_.commutator_def]
     rw [← Subgroup.top_prod_top, Subgroup.commutator_prod_prod]
   have hmix : (1, a) ∈ commutator (Multiplicative (ZMod 2) × alternatingGroup (Fin 5)) := by

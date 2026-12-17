@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.TitsFiveOvergroup
+import Certificates.Kernel.TitsOver.Five.Glue
 
 public section
 
@@ -311,25 +312,19 @@ noncomputable abbrev Lt : Subgroup (Equiv.Perm (Fin 1755)) := pairSide pairData 
 section Core
 
 
-theorem check : titsFiveCheck () = true := Certificates.certificate465004
-
-theorem sound : Sound pairData titsS := by
-  obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts check
-  exact sound_pairData (pairCheck_parts hpair).1
-
-theorem pairG_eq : pairG pairData titsS = titsD := titsD_eq_closure_titsS.symm
+theorem check : titsFiveCheck () = true := CertificateChecks.KernelTitsOver.Five.titsFive_check
 
 theorem card_R : Nat.card (Rt) = 25 := by
   obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts check
-  exact card_pairP sound (pairCheck_parts hpair).2.1
+  exact card_pairP CertificateChecks.KernelTitsOver.Five.hSound (pairCheck_parts hpair).2.1
 
 theorem card_N : Nat.card (Nt) = 1200 := by
   obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts check
-  exact card_pairN sound (pairCheck_parts hpair).2.2.1
+  exact card_pairN CertificateChecks.KernelTitsOver.Five.hSound (pairCheck_parts hpair).2.2.1
 
 theorem card_L : Nat.card (Lt) = 7800 := by
   obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts check
-  exact card_pairSide sound (pairCheck_parts hpair).2.2.2.2.1 (k := 0) (by simp [pairData])
+  exact card_pairSide CertificateChecks.KernelTitsOver.Five.hSound (pairCheck_parts hpair).2.2.2.2.1 (k := 0) (by simp [pairData])
 
 theorem R_le_D : Rt ≤ titsD := pairG_eq ▸ pairP_le_pairG
 
@@ -338,7 +333,7 @@ theorem N_le_D : Nt ≤ titsD := pairG_eq ▸ pairN_le_pairG
 theorem N_le_normalizer : Nt ≤ normalizer (Rt : Set (Equiv.Perm (Fin 1755))) := by
   obtain ⟨hpair, -, -, -⟩ := titsFiveCheck_parts check
   obtain ⟨-, hP, -, hNorm, -, -, -, -⟩ := pairCheck_parts hpair
-  exact pairN_le_normalizer sound hP hNorm
+  exact pairN_le_normalizer CertificateChecks.KernelTitsOver.Five.hSound hP hNorm
 
 theorem R_comm {x y : Equiv.Perm (Fin 1755)} (hx : x ∈ Rt) (hy : y ∈ Rt) :
     x * y = y * x :=
@@ -452,12 +447,6 @@ theorem centralizers_not_le_conj_L {a : Equiv.Perm (Fin 1755)} (ha : a ∈ Nt)
   have h := card_le_of_centralizer_le N_le_normalizer he he1 hCN
   rw [card_N, card_R] at h
   norm_num at h
-
-theorem factorization_three : (Nat.card titsD).factorization 3 = 3 := by
-  rw [CFSG.Sporadic.Schreier.Tits.card_titsD, show (17971200 : ℕ) = 3 ^ 3 * 665600 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem nine_dvd_card_centralizer {s : Equiv.Perm (Fin 1755)} (hs : s ∈ titsD) (h3 : orderOf s = 3) :
     9 ∣ Nat.card ↥(centralizer {s} ⊓ titsD) := by

@@ -4,6 +4,7 @@ public import CFSG.LieType.Simplicity.TitsBits
 public import CFSG.LieType.Chevalley.ProductInjectivity
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaLinear
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F3SF4Data
+import CFSG.Shared.LieType.Simplicity.TitsBits
 
 public section
 
@@ -129,29 +130,11 @@ section Group
 variable
   {K : Type} [Field K] [CharP K 2]
 
-theorem hasBits_pinnedX_one {β : Fin ReeTag.F4.tag.rank → ℤ} (hβ : IsRoot ReeTag.F4.tag β)
-    {a : ℕ} (ha : a < ReeTag.F4.tag.rootCertificate.roots.length)
-    (hroot : ReeTag.F4.tag.rootCertificate.root a = β) :
-    HasBits K ⟨pinnedX ReeTag.F4.tag K β 1, pinnedX_mem_adjointGroup β 1⟩ (pack (eltBits a)) := by
-  have h1 := hasBits_eltElement (K := K) ⟨β, hβ⟩
-  rw [RootOps.rootPos_eq ha hroot] at h1
-  have hs : ((rootOperatorFamily ReeTag.F4.tag).pinnedFamilySign β : K) * 1 = 1 := by
-    rw [mul_one]
-    rcases (rootOperatorFamily ReeTag.F4.tag).pinnedFamilySign_eq β with h | h <;> rw [h]
-    · simp
-    · simp [CharTwo.neg_eq]
-  have h2 : (rootOperatorFamily ReeTag.F4.tag).eltElement ⟨β, hβ⟩ 1 =
-      ⟨pinnedX ReeTag.F4.tag K β 1, pinnedX_mem_adjointGroup β 1⟩ := by
-    apply Subtype.ext
-    change (rootOperatorFamily ReeTag.F4.tag).eltUnit K ⟨β, hβ⟩ 1 = pinnedX ReeTag.F4.tag K β 1
-    rw [(rootOperatorFamily ReeTag.F4.tag).pinnedX_eq_eltUnit K hβ, hs]
-  rwa [h2] at h1
-
 theorem hasBits_f4a (i : Fin 10) : HasBits K (f4a K i) (pack (eltBits (f4Pos i))) :=
-  hasBits_pinnedX_one (isRoot_f4Root i) (f4Pos_spec i).1 (f4Pos_spec i).2
+  StandardType.TableBF4TwoInputs.hasBits_pinnedX (isRoot_f4Root i) (f4Pos_spec i).1 (f4Pos_spec i).2
 
 theorem hasBits_f4g (j : Fin 6) : HasBits K (f4g K j) (pack (eltBits (f4GenPos j))) :=
-  hasBits_pinnedX_one (isRoot_f4Gen j) (f4GenPos_spec j).1 (f4GenPos_spec j).2
+  StandardType.TableBF4TwoInputs.hasBits_pinnedX (isRoot_f4Gen j) (f4GenPos_spec j).1 (f4GenPos_spec j).2
 
 theorem f4a_comm (i j : Fin 10) : f4a K i * f4a K j = f4a K j * f4a K i :=
   (((hasBits_f4a i).mul (hasBits_f4a j)).eq_iff ((hasBits_f4a j).mul (hasBits_f4a i))).2

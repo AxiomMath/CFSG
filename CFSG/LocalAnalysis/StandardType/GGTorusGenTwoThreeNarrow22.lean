@@ -37,7 +37,7 @@ theorem ggL48TBForm1Rest20_of_rest22 (h : GGL48TBForm1Rest22) : GGL48TBForm1Rest
   by_cases hD3 : GGL48TBDThreeRow p lab
   · exact CoverPInner.largeEvenLabelAll_coverP_DThree hp hD3.1 hD3.2.1 hD3.2.2
   by_cases hIn : GGL48TBForm1InnerRow p lab
-  · exact CoverPInner.largeEvenLabelAll_coverP_inner hp (ggL48TBVac_ne_two_of_split hlab hS)
+  · exact CoverPInner.largeEvenLabelAll_coverP_inner hp (Yardstones.M3f9567aba59d.ggRemTableBLExc_ne_two_of_split hlab hS)
       hlab hIn.1 hIn.2 hD4
   by_cases hSp : GGTableBSympLabel p lab
   · exact CoverPSp.largeEvenLabelAll_coverP_symplectic hp hlab hSp

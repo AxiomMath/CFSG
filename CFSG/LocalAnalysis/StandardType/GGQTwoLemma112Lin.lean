@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112K
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112WeylA
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112Class
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112Transport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Reflection
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,46 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggQ2xKDe_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private lemma ggQ2xKDe_range_simpleRefl {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    {ι : Type} (h : ι → U) (α : ι → Module.Dual (ZMod 3) U) (s : ι → U ≃ₗ[ZMod 3] U)
-    (hs : ∀ i v, s i v = v - α i v • h i) :
-    Set.range s = {t : U ≃ₗ[ZMod 3] U | ∃ j, ∀ v, t v = v - α j v • h j} := by
-  ext t
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨i, hs i⟩
-  · rintro ⟨j, hj⟩
-    exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, hs j v]⟩
-
-private lemma ggQ2xKDe_isReflLin_form {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
-    ∃ (v : U) (f : Module.Dual (ZMod 3) U), ∀ x, t x = x - f x • v := by
-  obtain ⟨c, φ, hφ, rfl⟩ := ht
-  exact ⟨c, φ, fun x => Module.reflection_apply x hφ⟩
-
-private lemma ggQ2xKDe_sq_of_isReflLin {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
-  obtain ⟨c, φ, hφ, rfl⟩ := ht
-  ext x
-  rw [pow_two, mul_apply_eq_comp]
-  simpa using Module.involutive_reflection hφ x
-
-private lemma ggQ2xKDe_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (c : U) (f : Module.Dual (ZMod 3) U) (hf : f c = 2) : Module.reflection hf ≠ 1 := by
-  have hc : c ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hf
-    exact (by decide : (2 : ZMod 3) ≠ 0) hf.symm
-  intro h1
-  have h2 : Module.reflection hf c = c := by rw [h1]; rfl
-  rw [Module.reflection_apply, hf] at h2
-  have h3 : (2 : ZMod 3) • c = 0 := sub_eq_self.mp h2
-  exact hc ((smul_eq_zero.mp h3).resolve_left (by decide))
 
 private lemma ggQ2xKDe_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (hfin : Finite U) (h : Fin 6 → U) (hb : LinearIndependent (ZMod 3) h)
@@ -83,7 +48,7 @@ private lemma ggQ2xKDe_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
   have hne : S * (u * s k * u⁻¹) * S⁻¹ ≠ 1 := by
     have hsk1 : s k ≠ 1 := by
       rw [hsk]
-      exact ggQ2xKDe_reflection_ne_one (h k) (α k) hself
+      exact ggQ2xKDb_reflection_ne_one (h k) (α k) hself
     intro h1
     have h2 : u * s k * u⁻¹ = 1 := by
       have := congrArg (fun x => S⁻¹ * x * S) h1
@@ -92,8 +57,8 @@ private lemma ggQ2xKDe_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
       have := congrArg (fun x => u⁻¹ * x * u) h2
       simpa [mul_assoc] using this
     exact hsk1 h3
-  exact hclosed _ hSuk (ggQ2xKDe_sq_of_isReflLin _ hrefl) hne
-    (ggQ2xKDe_isReflLin_form _ hrefl)
+  exact hclosed _ hSuk (ggQ2xKDb_sq_of_isReflLin _ hrefl) hne
+    (ggQ2xKDb_isReflLin_form _ hrefl)
 
 theorem ggQ2WeylInner_E6 : GGQ2WeylInner 6 (CartanMatrix.E 6) := by
   classical
@@ -125,17 +90,17 @@ theorem ggQ2WeylInner_E6 : GGQ2WeylInner 6 (CartanMatrix.E 6) := by
         refine ⟨⟨4, by norm_num⟩, ⟨by decide, by decide⟩, ?_⟩
         intro y hy
         fin_cases y <;> simp_all [CartanMatrix.E]
-      isWeyl := Or.inr (Or.inl ⟨Equiv.refl _, (ggQ2xKDe_reindex_refl _).symm⟩)
+      isWeyl := Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩)
       isCartan := ggIntCartan_E₆
       pairing := fun i j => by simpa using hα i j }
   have hbas : D'.Basis := by
     change LinearIndependent (ZMod 3) h ∧ Fintype.card (Fin 6) = Module.finrank (ZMod 3) U
     exact ⟨hb, by simp [hfr]⟩
   have hE6 : ∃ e : Fin 6 ≃ D'.ι, D'.coxeter = CoxeterMatrix.E₆.reindex e :=
-    ⟨Equiv.refl _, (ggQ2xKDe_reindex_refl CoxeterMatrix.E₆).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl CoxeterMatrix.E₆).symm⟩
   have hgen : Set.range D'.simpleRefl =
       {t : U ≃ₗ[ZMod 3] U | ∃ j, ∀ v, t v = v - α j v • h j} :=
-    ggQ2xKDe_range_simpleRefl h α D'.simpleRefl (fun i v => by
+    ggTrE_range_reflection h α D'.simpleRefl (fun i v => by
       rw [GGQ2Lin.simpleRefl, Module.reflection_apply])
   have hWclos : D'.weyl = Subgroup.closure (Set.range D'.simpleRefl) := by
     rw [GGQ2Lin.weyl, GGQ2Lin.parab, Set.image_univ]
@@ -268,7 +233,7 @@ theorem GGQ2Lin.pmW_of_inner {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2Lin 
       exact hS v
     exact GGQ2Lin.coroot_not_mem_span_of_fix hp D xV hfix j hj
   subst hp
-  have hc01 : c = 1 ∨ c = -1 := ggQ2_zmod3_eq_one_or_neg_one c hc_ne
+  have hc01 : c = 1 ∨ c = -1 := omm_sign_eq c hc_ne
   have hTw : ∀ v : D.V, T (w⁻¹ v) = S v := by
     intro v
     have hT_eq : T = w * S := by

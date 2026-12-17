@@ -66,7 +66,7 @@ theorem om6par_mat2_form (σ : Mat2 ≃ₗ[ZMod 3] Mat2) {μ : ZMod 3} (hμ : μ
     rw [hb] at e3
     rw [hw] at e4
     simp only [Matrix.add_mul, Matrix.smul_mul, map_add, map_smul, e1, e2, e3, e4]
-  let τa : Mat2 ≃ₐ[ZMod 3] Mat2 := AlgEquiv.ofLinearEquiv τ hτ1 hτmul
+  let τa : Mat2 ≃ₐ[ZMod 3] Mat2 := AlgEquiv.ofLinearEquiv τ hτmul
   obtain ⟨g, hg⟩ := Matrix.GeneralLinearGroup.innerAut_surjective (n := Fin 2) (ZMod 3) τa
   refine ⟨g, fun X => ?_⟩
   have h1 : τ X = (g : Mat2) * X * ((g⁻¹ : Mat2ˣ) : Mat2) := by

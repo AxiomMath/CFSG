@@ -15,6 +15,7 @@ import CFSG.Quasithin.Background.S1549CA0
 import CFSG.GroupTheory.DedekindNormalizer
 import CFSG.Quasithin.EmptyFaithful.S152He15A
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -439,7 +440,7 @@ private theorem exists_commuting_elem_not_mem {Z K : Subgroup G} {x : G}
     have hcard := Subgroup.card_le_of_le hle
     rw [hHcard] at hcard
     omega
-  obtain ⟨y, hyK, hyH⟩ := IsConcreteLE.not_le_iff_exists.mp hKH
+  obtain ⟨y, hyK, hyH⟩ := not_le_iff_exists_mem_notMem.mp hKH
   exact ⟨y, hyK, hyH, hKx y hyK, hKexp y hyK⟩
 
 private theorem exists_elemAbelian_nine_inf_eq_bot_of_central {R Z : Subgroup G}
@@ -602,7 +603,7 @@ private theorem sup_P_A_eq_sup_A_inf {A X P : Subgroup G} (hPle : P ≤ A ⊔ X)
     (hAX : A ≤ Subgroup.normalizer (X : Set G)) :
     P ⊔ A = A ⊔ ((P ⊔ A) ⊓ X) := by
   have hPAle : P ⊔ A ≤ A ⊔ X := sup_le hPle le_sup_left
-  have hd := CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer
+  have hd := inf_sup_eq_sup_inf_of_le
     (S := A) (T := X) (U := P ⊔ A) (le_sup_right : A ≤ P ⊔ A) hAX
   have hXR : (P ⊔ A) ⊓ (A ⊔ X) = P ⊔ A := inf_eq_left.mpr hPAle
   simpa only [hXR] using hd

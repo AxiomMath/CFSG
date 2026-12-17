@@ -187,7 +187,7 @@ theorem fusion_of_sp62 (hX1 : Sp62InvolutionsIntoCJ) (hX2 : Sp62TransvectionProd
       group
     intro hbot
     have hzle : zpowers j ≤ pCoreOf 2 (centralizer ({j} : Set G)) := by
-      refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+      refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
         (zpowers_le.mpr hjmem) ?_ ?_
       · refine (normal_subgroupOf_iff_le_normalizer (zpowers_le.mpr hjmem)).2 fun y hy => ?_
         refine Subgroup.centralizer_le_normalizer _ ?_

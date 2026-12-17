@@ -5,6 +5,12 @@ public import CFSG.Milestones.ASVolI.F411.SpOddT
 public import CFSG.Milestones.ASVolI.F411.Main
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.RankThree.PartOne.AUTSL.SpTwoCenter
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -20,7 +26,7 @@ variable {K : Type} [Field K]
 
 theorem burnsideF411_projStab_inf :
     projStabilizer 2 K (flag 2 K 1) ⊓ projStabilizer 2 K (flag 2 K 2) = projBorel 2 K := by
-  rw [projStabilizer, projStabilizer, ← burnsideF4h_cl_map_inf_of_ker_le _ (by
+  rw [projStabilizer, projStabilizer, ← map_inf_of_ker_le _ (by
     rw [ker_proj]; exact spScalars_le_stabilizer _), burnsideF4h_cl_sp_stab_inf]
   rfl
 
@@ -30,7 +36,7 @@ theorem burnsideF411_projUnipotent_le_projBorel : projUnipotent 2 K ≤ projBore
 theorem burnsideF411_projBorel_le_normalizer :
     projBorel 2 K ≤ Subgroup.normalizer (projUnipotent 2 K : Set (StatedProj (StatedSp 2 K))) := by
   have hn := (unipotent_subgroupOf_borelSubgroup_normal (r := 2) (K := K))
-  refine burnsideF411_le_normalizer ?_
+  refine le_normalizer_of_conj ?_
   rintro _ ⟨b, hb, rfl⟩ _ ⟨u, hu, rfl⟩
   have h1 : (⟨b, hb⟩ : borelSubgroup 2 K) * ⟨u, unipotent_le_borelSubgroup hu⟩ *
       (⟨b, hb⟩ : borelSubgroup 2 K)⁻¹ ∈ (unipotent 2 K).subgroupOf (borelSubgroup 2 K) :=
@@ -68,14 +74,6 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem burnsideF411_pCoreOf_map_injective {f : G →* H} (hf : Function.Injective f) (p : ℕ)
-    (X : Subgroup G) : pCoreOf p (X.map f) = (pCoreOf p X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem burnsideF411_ctr_map_injective {f : G →* H} (hf : Function.Injective f) (X : Subgroup G) :
     burnsideF411_ctr (X.map f) = (burnsideF411_ctr X).map f := by
   ext y
@@ -90,17 +88,6 @@ theorem burnsideF411_ctr_map_injective {f : G →* H} (hf : Function.Injective f
     refine ⟨⟨x, hxX, rfl⟩, ?_⟩
     rintro _ ⟨h, hh, rfl⟩
     rw [← map_mul, ← map_mul, hxc h hh]
-
-theorem burnsideF411_map_conj_eq {X : Subgroup G} {r : G}
-    (hr : r ∈ Subgroup.normalizer (X : Set G)) : X.map (MulAut.conj r).toMonoidHom = X := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hr y).mp hy
-  · intro hx
-    refine ⟨r⁻¹ * x * r, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hr) x).mp hx
-    simpa using this
 
 end Transport
 
@@ -124,7 +111,7 @@ private theorem burnsideF411_sp4_marking_parabolic {p f : ℕ} {H : Type} [Group
             ChF.ClassicalRoots.coordinateSpace (if b then ChF.ClassicalRoots.flagTwo .Sp4
               else ChF.ClassicalRoots.flagOne .Sp4)) :=
       Iff.rfl
-    rw [h1, burnsideF4h_cl_mem_rawStabilizer, mem_stabilizer,
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, mem_stabilizer,
       burnsideF4h_cl_map_eq_iff _
         (C := (((x⁻¹ : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
           Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K))
@@ -167,8 +154,8 @@ theorem burnsideF411_sp4_chart {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
   have hK : Nat.card K = p ^ f := by simpa using marking.field_card
   let e : StatedProj (StatedSp 2 K) ≃* ↥Gp := marking.identification
   have hcl := (burnsideF4h_cl_Sp4 p f ↥Gp marking).1
-  have hmap := burnsideF4h_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
-  rw [burnsideF4h_map_subtype_top, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
+  have hmap := burnsideF4h_ree_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
+  rw [map_top_subtype, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
   have hpar := burnsideF411_sp4_marking_parabolic marking
   refine ⟨K, inferInstance, inferInstance, e, hK, ?_, ?_, hmap⟩
   · rw [hP1, h2, hpar false]
@@ -187,13 +174,13 @@ theorem burnsideF411_key_Sp4_odd {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
   have hf : 1 ≤ f := hyp.model.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨K, _, _, e, hK, hG1, hG2, hP⟩ := burnsideF411_sp4_chart hyp
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   set Ψ : StatedProj (StatedSp 2 K) →* E := Gp.subtype.comp e.toMonoidHom with hΨdef
   have hΨ : Function.Injective Ψ := Gp.subtype_injective.comp e.injective
   have hGB : Gp ⊓ (M₁ ⊓ M₂) = (projBorel 2 K).map Ψ := by
     rw [← hP.2.2.1, hG1, hG2, ← Subgroup.map_inf_eq _ _ Ψ hΨ, burnsideF411_projStab_inf]
   have hU : pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) = (projUnipotent 2 K).map Ψ := by
-    rw [hGB, burnsideF411_pCoreOf_map_injective hΨ, burnsideF411_pCoreOf_projBorel]
+    rw [hGB, H13.U4Par.pCoreOf_map_of_inj hΨ, burnsideF411_pCoreOf_projBorel]
   let β : MulAut (StatedProj (StatedSp 2 K)) := MulAut.congr e.symm (MulAut.conjNormal r)
   have hβΨ : ∀ x, Ψ (β x) = r * Ψ x * r⁻¹ := by
     intro x
@@ -210,7 +197,7 @@ theorem burnsideF411_key_Sp4_odd {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
       ((X.map Ψ : Subgroup E) : Set E) → X.map β.toMonoidHom = X := by
     intro X hX
     apply Subgroup.map_injective hΨ
-    rw [Subgroup.map_map, hβcomp, ← Subgroup.map_map, burnsideF411_map_conj_eq hX]
+    rw [Subgroup.map_map, hβcomp, ← Subgroup.map_map, map_conj_eq_self hX]
   have hr1 : r ∈ Subgroup.normalizer ((Gp ⊓ M₁ : Subgroup E) : Set E) := by
     rw [inf_comm]
     exact burnsideF411_le_normalizer_inf hyp.normal M₁ hr.1
@@ -266,7 +253,7 @@ theorem burnsideF411_swap_Sp4_odd {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
   have hp : p.Prime := hyp.model.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨K, _, _, e, hK, hG1, hG2, hP⟩ := burnsideF411_sp4_chart hyp
-  have : CharP K p := burnsideF4h_cl_charP hK
+  have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
   have h2K : (2 : K) ≠ 0 := by
     intro h0
     have h1' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
@@ -277,7 +264,7 @@ theorem burnsideF411_swap_Sp4_odd {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
   have hGB : Gp ⊓ (M₁ ⊓ M₂) = (projBorel 2 K).map Ψ := by
     rw [← hP.2.2.1, hG1, hG2, ← Subgroup.map_inf_eq _ _ Ψ hΨ, burnsideF411_projStab_inf]
   have hU : pCoreOf p (Gp ⊓ (M₁ ⊓ M₂)) = (projUnipotent 2 K).map Ψ := by
-    rw [hGB, burnsideF411_pCoreOf_map_injective hΨ, burnsideF411_pCoreOf_projBorel]
+    rw [hGB, H13.U4Par.pCoreOf_map_of_inj hΨ, burnsideF411_pCoreOf_projBorel]
   obtain ⟨T, hTp, hTi, hT⟩ := burnsideF411_exists_sylow_inf hyp.normal hyp.split hP
   have hB := burnsideF411_pCoreOf_eq_of_key hyp.normal hTp hTi hT
     (burnsideF411_key_Sp4_odd hyp hp2) le_rfl

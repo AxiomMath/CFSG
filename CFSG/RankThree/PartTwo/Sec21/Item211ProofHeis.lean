@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofList
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,33 +62,6 @@ theorem isElemAbelian_sup_zpowers {A : Subgroup X} (hA : IsElemAbelian 3 A) {u :
     have h1 : Commute a (u ^ k) := Commute.zpow_right (hc a ha) k
     rw [h1.mul_pow, hA.2 a ha, one_mul, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
       zpow_natCast, hu3, one_zpow]
-
-theorem three_mul_card_le_of_lt {K K' : Subgroup X} (hK' : IsPGroup 3 K') (hle : K ≤ K')
-    (hne : K ≠ K') : 3 * Nat.card K ≤ Nat.card K' := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hle
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hK'
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hm, mul_one]))
-  have hmd : m ∣ 3 ^ n := hn ▸ (Dvd.intro_left _ hm.symm)
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hmd
-  have hj : j ≠ 0 := by
-    rintro rfl
-    exact hm1 rfl
-  have h3 : 3 ≤ 3 ^ j := Nat.le_self_pow hj 3
-  rw [hm]
-  nlinarith [Nat.card_pos (α := K)]
-
-omit [Finite X] in
-theorem card_sup_mul_card_inf_of_normal' (A L : Subgroup X) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup X) * Nat.card (A ⊓ L : Subgroup X) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem autIn_heis {U L₁ A₁ : Subgroup X} (hUL : U ⊔ L₁ = ⊤)
     (hcomm : ∀ u ∈ U, ∀ v ∈ L₁, u * v = v * u) (hU : Sec4.IsHeisThree U)
@@ -154,8 +129,8 @@ theorem autIn_heis {U L₁ A₁ : Subgroup X} (hUL : U ⊔ L₁ = ⊤)
     obtain ⟨s, hs, v, hv, rfl⟩ := hSdec a ha
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right hv)
   have hcardS : Nat.card S * Nat.card (A₁ ⊓ L₁ : Subgroup X) = 81 := by
-    have h1 := card_sup_mul_card_inf_of_normal' S L₁
-    have h2 := card_sup_mul_card_inf_of_normal' A₁ L₁
+    have h1 := card_sup_mul_card_inf_of_normal S L₁
+    have h2 := card_sup_mul_card_inf_of_normal A₁ L₁
     rw [hSsup, hSL, hZ3] at h1
     rw [hA27] at h2
     have hLpos : 0 < Nat.card L₁ := Nat.card_pos
@@ -300,7 +275,7 @@ theorem autIn_heis {U L₁ A₁ : Subgroup X} (hUL : U ⊔ L₁ = ⊤)
       have : (a : X)⁻¹ * (n * a * n⁻¹) = (a : X)⁻¹ * n * a * n⁻¹ := by group
       rw [this]
       exact L₁.mul_mem h1 (L₁.inv_mem hnL)
-    · rw [Sec4.normalizerMonoidHom_apply_coe, ← hZc _ hz n, mul_inv_cancel_right]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hZc _ hz n, mul_inv_cancel_right]
   set ZA : Subgroup A₁ := Z.subgroupOf A₁ with hZA_def
   have hZAcard : Nat.card ZA = 3 := by
     rw [hZA_def, ← Subgroup.card_map_of_injective A₁.subtype_injective,

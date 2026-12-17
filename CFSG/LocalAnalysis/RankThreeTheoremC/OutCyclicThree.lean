@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicTwE6
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionDefs
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -117,7 +119,7 @@ theorem outPChain_or_not_dvd_three {K : Type} [Group K] [Finite K]
             have := hcl.1.2.2.1
             omega
           exact Or.inl (outPNice_PSp_ge_three_odd hp hp2 hn3 hcl).toChain
-      · exact Or.inl (outPNice_POmegaOdd_of_ne_two hp hp2 hcl).toChain
+      · exact Or.inl (HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaOdd_all hp hp2 hcl).toChain
       · by_cases hn4 : n = 4
         · subst hn4
           obtain ⟨A, hA, hc⟩ := exists_nine_of_POmegaPlus_four hcl
@@ -125,8 +127,8 @@ theorem outPChain_or_not_dvd_three {K : Type} [Group K] [Finite K]
         · have hn5 : 5 ≤ n := by
             have := hcl.1.2.2
             omega
-          exact Or.inl (outPNice_POmegaPlus_ge_five_of_ne_two hp hp2 hn5 hcl).toChain
-      · exact Or.inl (outPNice_POmegaMinus_of_ne_two hp hp2 hcl).toChain
+          exact Or.inl (HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaPlus_all_ge_five hp hp2 hn5 hcl).toChain
+      · exact Or.inl (HardMathSupport.Timmesfeld.Tables.T1b.outPNice_POmegaMinus_all hp hp2 hcl).toChain
       all_goals exact hcl.2.elim
     · simp only [chevalleyExceptionalTags, Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -187,7 +189,7 @@ theorem kFactOutCyclic_holds : KFactOutCyclic := by
       · rcases outPChain_or_not_dvd_three hA hadm hmodel with h | h
         · exact pRank_outer_le_one_of_outPChain hp h
         · exact pRank_outer_le_one_of_outer_small hp (Or.inr h)
-      · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      · have hbr := TCB.nonempty_carrier_mulEquiv_group
         obtain ⟨e'⟩ := hbr s
         have hnd := CFSG.AGLEmbedding.not_dvd_card_outer_sporadic hbr s 3 hp hp2
         have hcard : Nat.card (Outer K) =

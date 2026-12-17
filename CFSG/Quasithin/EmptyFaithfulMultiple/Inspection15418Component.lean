@@ -65,7 +65,7 @@ theorem exists_two_ne_one {G : Type*} [Group G] {Z : Subgroup G} (hcard : Nat.ca
     refine lt_of_le_of_ne ((Subgroup.zpowers_le).mpr ha) fun h => ?_
     rw [h, hcard] at hza
     norm_num at hza
-  obtain ⟨b, hb, hbn⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hb, hbn⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨a, ha, b, hb, ha1', fun h => hbn (h ▸ Subgroup.one_mem _), fun h => ?_⟩
   exact hbn (h ▸ Subgroup.mem_zpowers a)
 

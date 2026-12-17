@@ -108,11 +108,11 @@ theorem canonical (c : Cfg) (hc : c.Ok) {Q : Type*} [Group Q] (ι : Q →* Perm 
     rcases hVV : c.V with _ | ⟨v, vs⟩
     · rw [hVV] at hlen; simp at hlen
     · exact ⟨v, by simp⟩
-  have hsupp_conj : ∀ x : Q, (ι (x * a * x⁻¹)).support.card = (ι a).support.card := by
+  have hsupp_conj : ∀ x : Q, (ι (x * a * x⁻¹)).supportFinset.card = (ι a).supportFinset.card := by
     intro x
     have : ι (x * a * x⁻¹) = ι x * ι a * (ι x)⁻¹ := by simp [map_mul, map_inv]
-    rw [this, Equiv.Perm.card_support_conj]
-  have hsupp_a : (ι a).support.card = 4 := by
+    rw [this, Equiv.Perm.card_supportFinset_conj]
+  have hsupp_a : (ι a).supportFinset.card = 4 := by
     obtain ⟨x, hx⟩ := hV v₀ hv₀
     have h4 := hK.2.2.2 (tab v₀) (List.mem_map_of_mem hv₀)
     rw [suppT_tab, hx, hsupp_conj] at h4

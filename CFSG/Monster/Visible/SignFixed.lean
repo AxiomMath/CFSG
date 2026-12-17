@@ -5,6 +5,7 @@ public import CFSG.Monster.Lifts.SignLift
 public import CFSG.Monster.SpinLattice.Lambda
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.Monster.CodeRadical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,10 +13,6 @@ namespace CFSG.Monster.Visible
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.ScalarKernel
   CFSG.Monster.SpinLattice Matrix
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem bitLift_zero' : bitLift (0 : ZMod 2) = 0 := rfl
 
 @[expose] def maskVec (a : Fin 24 → ZMod 2) (u : Fin 24 → ℤ) : Fin 24 → ℤ :=
   fun i => bitLift (a i) * u i
@@ -37,7 +34,7 @@ theorem maskVec_sub (a : Fin 24 → ZMod 2) (u v : Fin 24 → ℤ) :
 
 private theorem sgn_eq_bitLift (t : ZMod 2) : sgn t = 1 - 2 * ((bitLift t : ℤ) : ℚ) := by
   rcases zmod2_cases t with rfl | rfl
-  · rw [sgn_zero, bitLift_zero']
+  · rw [sgn_zero, Code.bitLift_zero']
     norm_num
   · rw [show sgn 1 = -1 from rfl, bitLift_one]
     norm_num
@@ -315,7 +312,7 @@ theorem eq_zero_or_eq_twoΩCls {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C)
     have h0 := hd'u 0
     have h1 := hd'u 1
     have h1' := hud 1
-    rw [maskVec_apply, hB0, bitLift_zero'] at h0
+    rw [maskVec_apply, hB0, Code.bitLift_zero'] at h0
     rw [maskVec_apply, hB1, bitLift_one] at h1
     have hb0 := bitLift_zero_or_one (d' 0)
     have hb1 := bitLift_zero_or_one (d' 1)
@@ -353,7 +350,7 @@ theorem eq_zero_or_eq_twoΩCls {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C)
   ·
     refine eq_zero_or_eq_twoΩCls_of_four_dvd hu (fun i => ?_) hfix
     have h := hud i
-    rw [Pi.zero_apply, bitLift_zero'] at h
+    rw [Pi.zero_apply, Code.bitLift_zero'] at h
     unfold Int.ModEq at h
     omega
   ·

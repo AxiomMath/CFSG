@@ -239,7 +239,7 @@ private theorem isBlock_subset_eq (c : SzCfg G D d E e n) {B : Set G}
         (⟨v, Subgroup.subset_closure hvE⟩ : ↥(Subgroup.closure E)) :=
       (c.commute_mk_iff (u := ⟨u, Subgroup.subset_closure huE⟩)
         (v := ⟨v, Subgroup.subset_closure hvE⟩) huE hvE).mp hcommK
-    exact huv ((commute_coe_iff (H := Subgroup.closure E)).mpr hcommH)
+    exact huv ((commute_coe_iff_of_subgroup (H := Subgroup.closure E)).mpr hcommH)
   have hHle : Subgroup.closure E ≤ Subgroup.normalizer B := by
     rcases not_and_or.mp hnotboth with huc | hvc
     · have hne : ¬ Commute e u := fun h => huc ⟨huE, h.symm⟩

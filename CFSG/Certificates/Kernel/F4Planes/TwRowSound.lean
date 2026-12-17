@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.F4Planes.E6RowSound
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6TwoBase
 import all CFSG.Certificates.Kernel.E6SaltSound
 import all CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6TwoBase
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -17,8 +18,7 @@ open CFSG.LieType.SeitzGeneration.ExcHighThree.TwBits (Bits2 HasBits2 HasBits2.m
   hasBits2_one)
 open CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two (Setup eltT tmat iota Xw0 Xw1 hasBits2_iota
   oX_mem oXY_mem_range eq_top_of_orbit)
-open CFSG.KC.F4PlanesE6 (phiE iotaL allL_spec6 strictB_eq6 lenL_eq6 lt_of_blt blt_true blt_false
-  hasBitsS_phiE map_phi)
+open CFSG.KC.F4PlanesE6 (phiE iotaL allL_spec6 strictB_eq6 lenL_eq6 hasBitsS_phiE map_phi)
 
 set_option exponentiation.threshold 6400
 
@@ -54,7 +54,7 @@ theorem xor_div (A B : ℕ) : (A ^^^ B) / 2 ^ 192 = A / 2 ^ 192 ^^^ B / 2 ^ 192 
 
 theorem mul2_eq (P Q : ℕ) : mul2 P Q = pr (mulS (fa P) (fa Q) ^^^ mulS (fb P) (fb Q))
     (mulS (fa P ^^^ fb P) (fa Q ^^^ fb Q) ^^^ mulS (fa P) (fa Q)) := by
-  simp only [mul2, strictN_eq]
+  simp only [mul2, KS.Ord.strictN_eqO]
   rfl
 
 theorem eq2_iff (P Q : ℕ) : eq2 P Q = true ↔ dataS (fa P) = dataS (fa Q) ∧
@@ -139,7 +139,7 @@ theorem hasP_letP {IP X8 X9 : ℕ} (hI : ∀ c < 8, HasBitsS k (iotaL k c) (letT
     HasP K S.ω (tmat (eltT σ S c)) (letP IP X8 X9 c) := by
   unfold eltT letP
   by_cases h1 : c < 8
-  · rw [ite_eq_left h1, blt_true h1]
+  · rw [ite_eq_left h1, blt_t h1]
     exact hasP_iota σ S (hI c h1)
   · rw [ite_eq_right h1, blt_false h1]
     by_cases h2 : c = 8
@@ -160,7 +160,7 @@ theorem hasP_wordPAux (f : ℕ → twistedE6RootGroup K σ) {IP X8 X9 : ℕ}
     have e1 : wordPAux IP X8 X9 W (m + 1) acc =
         wordPAux IP X8 X9 W m (mul2 (letP IP X8 X9 (W / 2 ^ (4 * m) % 2 ^ 4)) acc) := by
       change strictN (mul2 (letP IP X8 X9 (digit 4 W m)) acc) (wordPAux IP X8 X9 W m) = _
-      rw [strictN_eq, digit_eq]
+      rw [KS.Ord.strictN_eqO, digit_eq]
     have e : ((decW 4 W (m + 1)).map f).prod * g =
         ((decW 4 W m).map f).prod * (f (W / 2 ^ (4 * m) % 2 ^ 4) * g) := by
       rw [decW, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton,
@@ -231,7 +231,7 @@ theorem rowT_sound {IP X8 X9 : ℕ} (hI : ∀ c < 8, HasBitsS k (iotaL k c) (let
     intro t ht
     by_cases h8' : t < 8
     · have e1 : tokP IP gs t = pr (letT IP t) 0 := by
-        rw [tokP, blt_true h8']
+        rw [tokP, blt_t h8']
       rw [e1]
       exact ⟨iota σ S.hfix ((CFSG.RankThree.PartOne.SEITZX.letterOfCode t).elt k),
         hrange _ ⟨_, rfl⟩, hasP_iota σ S (hI t h8')⟩

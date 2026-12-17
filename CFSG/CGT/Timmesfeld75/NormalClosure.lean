@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.WeaklyClosed
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,13 +13,6 @@ variable {G : Type*} [Group G]
 
 section Conjugates
 
-theorem mem_smul_sylow_iff_inv_mul_mul_mem {X : Type*} [Group X] {p : ℕ} {S : Sylow p X}
-    {x y : X} : y ∈ x • S ↔ x⁻¹ * y * x ∈ S := by
-  show y ∈ ((x • S : Sylow p X) : Subgroup X) ↔ _
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp only [MulAut.smul_def, MulAut.conj_inv_apply]
-  exact Iff.rfl
-
 theorem conjSubgroup_le_of_le_of_mem {T K : Subgroup G} (hTK : T ≤ K) {g : G} (hg : g ∈ K) :
     conjSubgroup g T ≤ K := by
   intro y hy
@@ -28,9 +22,9 @@ theorem conjSubgroup_le_of_le_of_mem {T K : Subgroup G} (hTK : T ≤ K) {g : G} 
 theorem exists_mem_conj_eq_of_le [Finite G] {T : Subgroup G} (hT : IsWC T) {X : Subgroup G}
     (hTX : T ≤ X) {g : G} (hg : conjSubgroup g T ≤ X) :
     ∃ x ∈ X, conjSubgroup g T = conjSubgroup x T := by
-  obtain ⟨S, hS⟩ := ((isPGroup_two_of_isElemAbelian hT.1).comap_subtype (K := X)).exists_le_sylow
+  obtain ⟨S, hS⟩ := ((Quasithin.G92.isPGroup_two_of_elem hT.1).comap_subtype (K := X)).exists_le_sylow
   obtain ⟨S', hS'⟩ :=
-    ((isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hT.1 g)).comap_subtype
+    ((Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hT.1 g)).comap_subtype
       (K := X)).exists_le_sylow
   obtain ⟨x, hx⟩ := MulAction.exists_smul_eq X S S'
   have hPp : IsPGroup 2 ((S : Subgroup X).map X.subtype) := S.isPGroup.map X.subtype

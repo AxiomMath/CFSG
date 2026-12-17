@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.L5U5.Models
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -73,13 +76,6 @@ theorem xK_mem_center : M.xK ∈ Subgroup.center ↥M.K4 := by
   rw [Subgroup.mem_center_iff]
   intro g
   exact Subtype.ext (xGL_comm (g : GL (Fin 4) F)).symm
-
-theorem neg_one_ne_one_gl2 (h2 : (2 : F) ≠ 0) : (-1 : GL (Fin 2) F) ≠ 1 := by
-  intro h
-  have h0 := congrArg (fun u : GL (Fin 2) F => (u : Matrix (Fin 2) (Fin 2) F)) h
-  simp only [Units.val_neg, Units.val_one] at h0
-  exact CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices.neg_one_ne_one_matrix
-    (ringChar_ne_two_of_two_ne_zero h2) h0
 
 theorem yK_ne_one (h2 : (2 : F) ≠ 0) : M.yK ≠ 1 := by
   intro h
@@ -154,18 +150,6 @@ theorem J2_comm_J4 {g h : ↥M.K4} (hg : g ∈ M.J2) (hh : h ∈ M.J4) : g * h =
     change (g : GL (Fin 4) F) * (h : GL (Fin 4) F) = (h : GL (Fin 4) F) * (g : GL (Fin 4) F)
     rw [ha, hb, blkL_mul_blkR_comm])
 
-theorem det_conj_gl2 (a' a : GL (Fin 2) F) :
-    ((a' * a * a'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
-      (a : Matrix (Fin 2) (Fin 2) F).det := by
-  have h : (a' : Matrix (Fin 2) (Fin 2) F).det *
-      ((a'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [← det_mul, a'.mul_inv, det_one]
-  simp only [Units.val_mul, det_mul]
-  calc _ = ((a' : Matrix (Fin 2) (Fin 2) F).det *
-        ((a'⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det) *
-        (a : Matrix (Fin 2) (Fin 2) F).det := by ring
-    _ = _ := by rw [h, one_mul]
-
 theorem conj_blkL_of_comm (h2 : (2 : F) ≠ 0) {g : GL (Fin 4) F} (hg : g ∈ M.K4)
     (hc : g * yGL F = yGL F * g) {a : GL (Fin 2) F} (ha : a ∈ M.H2) :
     ∃ c ∈ M.H2, g * blkL F a * g⁻¹ = blkL F c := by
@@ -173,7 +157,7 @@ theorem conj_blkL_of_comm (h2 : (2 : F) ≠ 0) {g : GL (Fin 4) F} (hg : g ∈ M.
   refine ⟨a' * a * a'⁻¹, ?_, ?_⟩
   · obtain ⟨h1, h2'⟩ := (M.mem_H2 a).1 ha
     exact (M.mem_H2 _).2 ⟨M.U2.mul_mem (M.U2.mul_mem ha' h1) (M.U2.inv_mem ha'),
-      by rw [det_conj_gl2, h2']⟩
+      by rw [glTwoSol_det_conj, h2']⟩
   · rw [blkL_apply, diagGL_inv, diagGL_mul, diagGL_mul, blkL_apply]
     simp
 
@@ -184,25 +168,13 @@ theorem conj_blkR_of_comm (h2 : (2 : F) ≠ 0) {g : GL (Fin 4) F} (hg : g ∈ M.
   refine ⟨b' * a * b'⁻¹, ?_, ?_⟩
   · obtain ⟨h1, h2'⟩ := (M.mem_H2 a).1 ha
     exact (M.mem_H2 _).2 ⟨M.U2.mul_mem (M.U2.mul_mem hb' h1) (M.U2.inv_mem hb'),
-      by rw [det_conj_gl2, h2']⟩
+      by rw [glTwoSol_det_conj, h2']⟩
   · rw [blkR_apply, diagGL_inv, diagGL_mul, diagGL_mul, blkR_apply]
     simp
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] (C J : Subgroup G)
-    (h : ∀ g ∈ C, ∀ j ∈ J, g * j * g⁻¹ ∈ J) : C ≤ Subgroup.normalizer (J : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro j
-  constructor
-  · intro hj
-    exact h g hg j hj
-  · intro hj
-    have := h g⁻¹ (C.inv_mem hg) _ hj
-    simpa [mul_assoc] using this
-
 theorem centralizer_yK_le_normalizer_J2 (h2 : (2 : F) ≠ 0) :
     Subgroup.centralizer ({M.yK} : Set ↥M.K4) ≤ Subgroup.normalizer (M.J2 : Set ↥M.K4) := by
-  refine le_normalizer_of_conj_mem _ _ fun g hg j hj => ?_
+  refine le_normalizer_of_forward _ _ fun g hg j hj => ?_
   rw [Subgroup.mem_centralizer_iff] at hg
   have hc : (g : GL (Fin 4) F) * yGL F = yGL F * (g : GL (Fin 4) F) :=
     (congrArg Subtype.val (hg M.yK (Set.mem_singleton _))).symm
@@ -214,7 +186,7 @@ theorem centralizer_yK_le_normalizer_J2 (h2 : (2 : F) ≠ 0) :
 
 theorem centralizer_yK_le_normalizer_J4 (h2 : (2 : F) ≠ 0) :
     Subgroup.centralizer ({M.yK} : Set ↥M.K4) ≤ Subgroup.normalizer (M.J4 : Set ↥M.K4) := by
-  refine le_normalizer_of_conj_mem _ _ fun g hg j hj => ?_
+  refine le_normalizer_of_forward _ _ fun g hg j hj => ?_
   rw [Subgroup.mem_centralizer_iff] at hg
   have hc : (g : GL (Fin 4) F) * yGL F = yGL F * (g : GL (Fin 4) F) :=
     (congrArg Subtype.val (hg M.yK (Set.mem_singleton _))).symm
@@ -384,7 +356,7 @@ theorem isFrame_of_model {K : Type*} [Group K] {F' : Type} [Field F'] (M : Model
       (M.J4.map e.symm.toMonoidHom) where
   orderOf_x := by rw [MulEquiv.orderOf_eq]; exact M.orderOf_xK h2
   x_mem_center := by
-    rw [← mem_center_iff_of_mulEquiv e, MulEquiv.apply_symm_apply]
+    rw [← mem_center_iff_equiv e, MulEquiv.apply_symm_apply]
     exact M.xK_mem_center
   orderOf_y := by rw [MulEquiv.orderOf_eq]; exact M.orderOf_yK h2
   y_ne_x := fun h => M.yK_ne_xK h2 (e.symm.injective h)
@@ -424,7 +396,7 @@ theorem exists_frame_lin {K : Type*} [Group K] {F : Type} [Field F] [Finite F]
     (hF : Nat.card F % 4 = 3) (e : K ≃* StatedSL 4 F) :
     ∃ (x y : K) (J₂ J₄ : Subgroup K), IsFrame F x y J₂ J₄ :=
   ⟨_, _, _, _, isFrame_of_model (ModelData.lin F)
-    (two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))) e (lin_sl2_equiv_H2 F)⟩
+    (Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))) e (lin_sl2_equiv_H2 F)⟩
 
 theorem exists_frame_uni {K : Type*} [Group K] {F : Type} [Field F] [Finite F] {q : ℕ}
     (hF : Nat.card F = q ^ 2) (hq : q % 4 = 1) (e : K ≃* StatedSU 4 q F) :
@@ -436,7 +408,7 @@ theorem exists_frame_uni {K : Type*} [Group K] {F : Type} [Field F] [Finite F] {
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
   obtain ⟨e2⟩ := nonempty_sl2_equiv_uni_H2 hF
   exact ⟨↥(fixedSubfield F p f), inferInstance, inferInstance, _, _, _, _, card_fixedSubfield hF,
-    isFrame_of_model (ModelData.uni hF) (two_ne_zero_of_odd_card hodd) e e2⟩
+    isFrame_of_model (ModelData.uni hF) (Models.two_ne_zero_of_odd_natCard hodd) e e2⟩
 
 variable {K : Type*} [Group K]
 

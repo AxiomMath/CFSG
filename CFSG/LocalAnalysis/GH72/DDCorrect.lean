@@ -3,15 +3,14 @@ module
 public import CFSG.LocalAnalysis.GH72.DDProduct
 public import CFSG.GH74.Uniqueness.Section171Group
 public import CFSG.LocalAnalysis.GH72.DDStructure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup DihedralGroup
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm)
-open CFSG.CGT.Foote81L6.TStruct (card_zpowers_sup_zpowers mul_self_of_mem_zpowers_sup_zpowers
-  eq_one_or_eq_of_mem_zpowers)
+open CFSG.CGT.Foote81L6.TStruct (card_zpowers_sup_zpowers mul_self_of_mem_zpowers_sup_zpowers)
 
 variable {G : Type*} [Group G]
 
@@ -265,7 +264,7 @@ theorem dd_corrected_complement {D D₁ D₂ : Subgroup G} (hd : DDDecomp D D₁
       rw [← Subgroup.orderOf_coe]
       exact orderOf_eq_prime (by rw [pow_two]; exact hv2) hv1
     have heq : (⟨u, huU⟩ : ↥U) = ⟨v, hvU⟩ :=
-      CFSG.GH74.Uniqueness.eq_of_orderOf_eq_two_of_isCyclic huo hvo
+      eq_of_orderOf_two_of_isCyclic huo hvo
     exact huneqv (congrArg Subtype.val heq)
   have hUiso : Nonempty (↥U ≃* DihedralGroup (orderOf (⟨u * v, mul_mem huU hvU⟩ : ↥U))) := by
     rcases CFSG.GorensteinWalter.isCyclic_or_dihedral_of_generators
@@ -658,7 +657,7 @@ theorem dd_corrected_complement_right {D D₁ D₂ : Subgroup G} (hd : DDDecomp 
       rw [← Subgroup.orderOf_coe]
       exact orderOf_eq_prime (by rw [pow_two]; exact hv2) hv1
     have heq : (⟨u, huU⟩ : ↥U) = ⟨v, hvU⟩ :=
-      CFSG.GH74.Uniqueness.eq_of_orderOf_eq_two_of_isCyclic huo hvo
+      eq_of_orderOf_two_of_isCyclic huo hvo
     exact huneqv (congrArg Subtype.val heq)
   have hUiso : Nonempty (↥U ≃* DihedralGroup (orderOf (⟨u * v, mul_mem huU hvU⟩ : ↥U))) := by
     rcases CFSG.GorensteinWalter.isCyclic_or_dihedral_of_generators

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.GroupTheory.PCore.PrimeSetCore
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,17 +14,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem mem_glaPPrimeCoreOf_iff' {p : ℕ} {J : Subgroup G} (c : ↥J) :
-    (c : G) ∈ GLAPPrimeCoreOf p J ↔ c ∈ GLAPPrimeCore p ↥J := by
-  unfold GLAPPrimeCoreOf
-  constructor
-  · intro h
-    obtain ⟨z, hz, hzc⟩ := Subgroup.mem_map.1 h
-    have hzc' : z = c := Subtype.ext hzc
-    exact hzc' ▸ hz
-  · intro h
-    exact Subgroup.mem_map_of_mem _ h
 
 theorem isPGroup_three_center_quotient (X : Type) [Group X] [Finite X] :
     IsPGroup 3 (Subgroup.center (X ⧸ CFSG.pPrimeCore 3 X)) := by
@@ -51,7 +41,7 @@ theorem isElemAbelian_map_of_hom {K G' : Type} [Group K] [Group G'] {F : Subgrou
   · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.1 a.2
     obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.1 b.2
     show (a : G') * (b : G') = (b : G') * (a : G')
-    rw [← ha, ← hb, ← map_mul, ← map_mul, isElemAbelian_commute hF ha' hb']
+    rw [← ha, ← hb, ← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hF ha' hb']
   · intro x hx
     obtain ⟨x', hx', hxx⟩ := Subgroup.mem_map.1 hx
     rw [← hxx, ← map_pow, hF.2 x' hx', map_one]
@@ -82,7 +72,7 @@ theorem exists_lift_elemAb {K : Type} [Group K] [Finite K] (N : Subgroup K) [N.N
       exact ⟨⟨m, hm⟩, rfl⟩
   have hidx : (N.subgroupOf M).index = Nat.card E := by
     rw [← hker, Subgroup.index_ker, hrange]
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have hNMdvd : Nat.card (N.subgroupOf M) ∣ Nat.card N := by
     have h1 : Nat.card ((N.subgroupOf M).map M.subtype) = Nat.card (N.subgroupOf M) :=
       Subgroup.card_map_of_injective Subtype.val_injective
@@ -127,7 +117,7 @@ theorem exists_lift_elemAb {K : Type} [Group K] [Finite K] (N : Subgroup K) [N.N
       have hyE : QuotientGroup.mk' N y ∈ E := hFmap ▸ Subgroup.mem_map_of_mem _ hy
       have hq : QuotientGroup.mk' N (x * y) = QuotientGroup.mk' N (y * x) := by
         rw [map_mul, map_mul]
-        exact isElemAbelian_commute hE hxE hyE
+        exact RankThreeUC.S15.tiPair_comm hE hxE hyE
       have hmem : (x * y)⁻¹ * (y * x) ∈ F'.map M.subtype ⊓ N := by
         refine ⟨?_, (QuotientGroup.eq).1 hq⟩
         exact (F'.map M.subtype).mul_mem ((F'.map M.subtype).inv_mem
@@ -228,19 +218,10 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conj_inv_mem_of_mem_normalizer {J : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (J : Set G)) {h : G} (hh : h ∈ J) : y⁻¹ * h * y ∈ J := by
-  apply (Subgroup.mem_normalizer_iff.1 hy (y⁻¹ * h * y)).2
-  rwa [show y * (y⁻¹ * h * y) * y⁻¹ = h by group]
-
-theorem conj_mem_of_mem_normalizer {J : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (J : Set G)) {h : G} (hh : h ∈ J) : y * h * y⁻¹ ∈ J :=
-  (Subgroup.mem_normalizer_iff.1 hy h).1 hh
-
 @[expose] def conjJ (J : Subgroup G) (y : G) (hy : y ∈ Subgroup.normalizer (J : Set G)) :
     ↥J ≃* ↥J where
-  toFun x := ⟨y⁻¹ * x * y, conj_inv_mem_of_mem_normalizer hy x.2⟩
-  invFun x := ⟨y * x * y⁻¹, conj_mem_of_mem_normalizer hy x.2⟩
+  toFun x := ⟨y⁻¹ * x * y, inv_conj_mem_of_mem_normalizer hy x.2⟩
+  invFun x := ⟨y * x * y⁻¹, conj_mem_of_normalizer hy x.2⟩
   left_inv x := Subtype.ext (by group)
   right_inv x := Subtype.ext (by group)
   map_mul' x z := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
@@ -263,7 +244,7 @@ theorem mk_mem_center_of_centModSubgroup {J : Subgroup G} (x : ↥J)
   rw [← map_mul, ← map_mul]
   apply QuotientGroup.eq.2
   have hc : (l⁻¹ * x * l * x⁻¹ : ↥J) ∈ GLAPPrimeCore 3 ↥J := by
-    rw [← mem_glaPPrimeCoreOf_iff']
+    rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
     have h := (mem_centModSubgroup.1 hx).2 ((l⁻¹ : ↥J) : G) (l⁻¹ : ↥J).2
     have e : (((l⁻¹ * x * l * x⁻¹ : ↥J)) : G) = ⁅((l⁻¹ : ↥J) : G), (x : G)⁆ := by
       simp [commutatorElement_def]

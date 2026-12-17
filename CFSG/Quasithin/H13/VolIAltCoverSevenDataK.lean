@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.VolIAltCover
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -45,8 +46,6 @@ open Equiv CFSG.Permutation.FinPack
 
 theorem check : walkK 7 wordQ 7 0 0 0 = true := by decide +kernel
 
-theorem hn7 : (7 : ℕ) ≤ 16 := by norm_num
-
 @[expose] def pwA (g : ↥(alternatingGroup (Fin 7))) (d : ℕ) : ↥(alternatingGroup (Fin 7)) :=
   if d = 0 then 1 else if d = 1 then g else g * g
 
@@ -63,11 +62,6 @@ theorem isWord6_wordA (g₁ g₂ : ↥(alternatingGroup (Fin 7))) (w : ℕ) :
   ⟨_, pwA_mem g₁ _, _, pwA_mem g₂ _, _, pwA_mem g₁ _, _, pwA_mem g₂ _, _, pwA_mem g₁ _, _,
     pwA_mem g₂ _, rfl⟩
 
-theorem beq_false_of_ne {d m : ℕ} (h : d ≠ m) : Nat.beq d m = false := by
-  cases hb : Nat.beq d m
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem enc_pwA (g : ↥(alternatingGroup (Fin 7))) (d : ℕ) :
     enc ((pwA g d : ↥(alternatingGroup (Fin 7))) : Perm (Fin 7)) =
       pkd (enc (1 : Perm (Fin 7))) (enc (g : Perm (Fin 7)))
@@ -76,11 +70,11 @@ theorem enc_pwA (g : ↥(alternatingGroup (Fin 7))) (d : ℕ) :
   by_cases h0 : d = 0
   · subst h0
     rfl
-  · rw [ite_eq_right h0, beq_false_of_ne h0]
+  · rw [ite_eq_right h0, nbeqF h0]
     by_cases h1 : d = 1
     · subst h1
       rfl
-    · rw [ite_eq_right h1, beq_false_of_ne h1]
+    · rw [ite_eq_right h1, nbeqF h1]
       rfl
 
 theorem enc_wordA {g₁ g₂ : ↥(alternatingGroup (Fin 7))}

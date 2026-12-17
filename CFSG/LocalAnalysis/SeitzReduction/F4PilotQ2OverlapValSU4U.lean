@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValSU4T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -144,7 +146,7 @@ theorem su4_blk_unitary {g : M4c} (hU : conjTr f4Frob g * (antidiag 4 : M4c) * g
   have e := congrFun (congrFun hU (Fin.castAdd 2 a)) (Fin.natAdd 2 b)
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_four] at e
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_two]
-  simp only [fin4_rev0, fin4_rev1, fin4_rev2, fin4_rev3, fin2_rev0, fin2_rev1] at e ⊢
+  simp only [CFSG.fin4_rev0, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3, fin2_rev0, fin2_rev1] at e ⊢
   fin_cases a <;> fin_cases b <;> simp_all [su4Blk, antidiag]
 
 theorem su4_card_range_rhoU : Nat.card su4RhoU.range = 6 := by
@@ -266,6 +268,6 @@ theorem su4_card_ker_rhoU : Nat.card su4RhoU.ker = 16 := by
 
 theorem su4_card_centralizer_u : Nat.card (Subgroup.centralizer ({su4U} : Set (SU f4Frob 4))) =
     96 := by
-  rw [card_eq_card_ker_mul_card_range su4RhoU, su4_card_ker_rhoU, su4_card_range_rhoU]
+  rw [orth_card_eq_ker_mul_range su4RhoU, su4_card_ker_rhoU, su4_card_range_rhoU]
 
 end CFSG.SeitzReduction.F4Pilot

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.Sylow
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.InvariantSylow
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic_2
 
 public section
 
@@ -78,7 +79,7 @@ theorem Setting.step3 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
     exact Subgroup.map_mono hR₁le
   set V := R₁' ⊔ R₂ with hV
   have hVle : V ≤ Rh₂ := sup_le hR₁'le hR₂le
-  have hsA : s ∈ Subgroup.centralizer (A : Set G) := commonFixed_le_centralizer hsC
+  have hsA : s ∈ Subgroup.centralizer (A : Set G) := Steps678.commonFixed_le_centralizer hsC
   have hR₁'A : A ≤ Subgroup.normalizer (R₁' : Set G) :=
     le_normalizer_conj_of_mem_centralizer hsA hR₁A
   have hVA : A ≤ Subgroup.normalizer (V : Set G) :=

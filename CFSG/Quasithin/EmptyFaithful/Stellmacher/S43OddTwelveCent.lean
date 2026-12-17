@@ -31,7 +31,7 @@ theorem Data.ψ_mem_S5That (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Si
     (D : Dict5 (stab α) (stab α ⊓ stab β) (Zv α)) {u : G} (hu : u ∈ Zv l ⊓ Qv β) :
     D.ψ ⟨u, d.Qv_beta_le hA hu.2⟩ ∈ S5That := by
   have hY : u ∈ Subgroup.centralizer (Yv β : Set G) := d.Zv_le_centralizer_Yv hA hs ho hb hu.1
-  rw [hs.Yv_eq_comm_comm hA h26 (Core.vtype_beta hs d.hβ) (nbrs_symm d.hβ)] at hY
+  rw [hs.Yv_eq_comm_comm hA h26 (Core.vtype_beta hs d.hβ) (S42B1.nbrs_symm d.hβ)] at hY
   exact (D.mem_centralizer_Y_iff ⟨u, d.Qv_beta_le hA hu.2⟩).mp
     ⟨d.Zv_inf_Qv_le_edge hA hu, hY⟩
 

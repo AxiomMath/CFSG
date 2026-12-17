@@ -1,6 +1,9 @@
 module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IZ0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4IK1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
@@ -8,21 +11,6 @@ open Subgroup
 open scoped commutatorElement
 variable {H : Type} [Group H] [Finite H]
 @[expose] def z4iT3 (t τ l : H) : Subgroup H := closure {t, τ, l}
-private lemma z4i_pow_add_fin {G : Type*} [Group G] (x : G) (hx : x * x = 1)
-    (a a' : Fin 2) : x ^ (a : ℕ) * x ^ (a' : ℕ) = x ^ ((a + a' : Fin 2) : ℕ) := by
-  rw [← pow_add, pow_eq_pow_mod (n := 2) ((a : ℕ) + (a' : ℕ))
-      (by simpa [pow_two] using hx), ← Fin.val_add]
-private lemma z4i_mul_three_comm {G : Type*} [Group G] {a₁ a₂ a₃ b₁ b₂ b₃ : G}
-    (h31 : Commute a₃ b₁) (h21 : Commute a₂ b₁) (h32 : Commute a₃ b₂) :
-    a₁ * a₂ * a₃ * (b₁ * b₂ * b₃) = (a₁ * b₁) * (a₂ * b₂) * (a₃ * b₃) := by
-  calc a₁ * a₂ * a₃ * (b₁ * b₂ * b₃)
-      = a₁ * a₂ * (a₃ * b₁) * b₂ * b₃ := by group
-    _ = a₁ * a₂ * (b₁ * a₃) * b₂ * b₃ := by rw [h31.eq]
-    _ = a₁ * (a₂ * b₁) * a₃ * b₂ * b₃ := by group
-    _ = a₁ * (b₁ * a₂) * a₃ * b₂ * b₃ := by rw [h21.eq]
-    _ = a₁ * b₁ * a₂ * (a₃ * b₂) * b₃ := by group
-    _ = a₁ * b₁ * a₂ * (b₂ * a₃) * b₃ := by rw [h32.eq]
-    _ = (a₁ * b₁) * (a₂ * b₂) * (a₃ * b₃) := by group
 namespace ZEData
 variable {Q Y V V' B K : Subgroup H} {ρ t τ l : H}
 omit [Finite H] in
@@ -34,10 +22,10 @@ private lemma word_mul (h : ZEData Q Y V V' B K ρ t τ l) (a b c a' b' c' : Fin
   have ctl : Commute t l := h.t_l
   have ctt : Commute t τ := h.t_tau
   have cτl : Commute τ l := h.tau_l
-  rw [z4i_mul_three_comm (ctl.symm.pow_pow c a') (ctt.symm.pow_pow b a')
+  rw [mul_rearrange (ctl.symm.pow_pow c a') (ctt.symm.pow_pow b a')
     (cτl.symm.pow_pow c b')]
-  rw [z4i_pow_add_fin t h.t_sq a a', z4i_pow_add_fin τ h.tau_sq b b',
-    z4i_pow_add_fin l h.l_sq c c']
+  rw [zj_pow_add_fin t h.t_sq a a', zj_pow_add_fin τ h.tau_sq b b',
+    zj_pow_add_fin l h.l_sq c c']
 omit [Finite H] in
 private lemma word_sq (h : ZEData Q Y V V' B K ρ t τ l) (a b c : Fin 2) :
     (t ^ (a : ℕ) * τ ^ (b : ℕ) * l ^ (c : ℕ)) *
@@ -102,9 +90,6 @@ private lemma gen_mem_normalizer (h : ZEData Q Y V V' B K ρ t τ l) {g : H}
         _ = k := by rw [hg2]; simp
     have hk' : g * (g * k * g⁻¹) * g⁻¹ ∈ K := hnf (g * k * g⁻¹) hk
     rwa [hconj] at hk'
-private lemma fin2_add_eq_zero {a a' : Fin 2} (h : a + a' = 0) : a = a' := by
-  revert h
-  fin_cases a <;> fin_cases a' <;> decide
 omit [Finite H] in
 theorem t_mem_T3 (t τ l : H) : t ∈ z4iT3 t τ l :=
   Subgroup.subset_closure (by simp)

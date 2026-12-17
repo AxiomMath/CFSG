@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aAmH
 public import CFSG.Quasithin.EmptyFaithful.S1421L16
 public import CFSG.Quasithin.Background.G2A5Iso
 public import CFSG.Quasithin.Vol2.Ch11SecSShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,14 +26,14 @@ theorem isL2Quot_two_of_SL2 {J : Subgroup G}
       Nat.prime_two (by norm_num) (by rw [hF]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨f₁⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 F hF
-    (CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.card_SL2_four hF)
+    (card_sl2_four hF)
   have hK : Nat.card (GaloisField 2 2) = 4 := by
     rw [GaloisField.card 2 2 (by norm_num)]; norm_num
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 := by
     rw [card_sl_two_gf2 2 (by norm_num)]; norm_num
   obtain ⟨f₂⟩ := CFSG.Quasithin.A5Model.sl2_four_equiv_alt5 (GaloisField 2 2) hK hSL
   have e₀ : oTwoQuot ↥J ≃* (↥J ⧸ CFSG.pCore 2 ↥J) :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥J).symm
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥J).symm
   exact ⟨e₀.trans (e.trans (f₁.trans (f₂.symm.trans (pslTwoGf2EquivSl 2).symm)))⟩
 
 omit [Finite G] in
@@ -41,8 +43,8 @@ theorem card_oTwoQuot_of_SL2 {J : Subgroup G}
     Nat.card (oTwoQuot ↥J) = 60 := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hJ
   have e₀ : oTwoQuot ↥J ≃* (↥J ⧸ CFSG.pCore 2 ↥J) :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥J).symm
-  rw [Nat.card_congr (e₀.trans e).toEquiv, CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.card_SL2_four hF]
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥J).symm
+  rw [Nat.card_congr (e₀.trans e).toEquiv, card_sl2_four hF]
 
 theorem charTwo_normalizer {T L I V₁ V₂ X K : Subgroup G} (h : StarHyp G T L I V₁ V₂ X K)
     {U : Subgroup G} (hU : U ≠ ⊥) (hU2 : IsPGroup 2 ↥U)
@@ -107,9 +109,9 @@ theorem le_normalizer_sup_sXT (hN : NatFacts) (h1102 : Stmt11_0_2)
   refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
   · exact (le_sup_left.trans le_sup_left).trans Subgroup.le_normalizer
   · exact (le_sup_right.trans le_sup_left).trans Subgroup.le_normalizer
-  · exact le_normalizer_sup' (le_normalizer_sup' (h.cartan_le_normalizer_k0Of hN h1102 hP) hXL₂)
+  · exact Ch4.CentK.le_normalizer_sup_centKU5 (Ch4.CentK.le_normalizer_sup_centKU5 (h.cartan_le_normalizer_k0Of hN h1102 hP) hXL₂)
       hXS
-  · exact le_normalizer_sup' (le_normalizer_sup' (h.T_le_normalizer_k0Of hP) h.T_le_normalizer_L₂)
+  · exact Ch4.CentK.le_normalizer_sup_centKU5 (Ch4.CentK.le_normalizer_sup_centKU5 (h.T_le_normalizer_k0Of hP) h.T_le_normalizer_L₂)
       hTS
 
 theorem hyp111_of (hN : NatFacts) (h1102 : Stmt11_0_2) (h : StarHyp G T L I V₁ V₂ X K)

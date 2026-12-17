@@ -2,6 +2,7 @@ module
 
 public import CFSG.FeitThompson.Local.QuadraticElementCentralizerQuotientCore
 public import CFSG.FeitThompson.Definitions.PuigSubgroupIteration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG.FeitThompson
 
@@ -13,11 +14,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup
 
 variable {G : Type*} [Group G] {p : ℕ}
-
-theorem le_normalizer_of_forall_conj_mem {U A : Subgroup G}
-    (hU : ∀ u ∈ U, ∀ a ∈ A, u * a * u⁻¹ ∈ A) : U ≤ normalizer (A : Set G) :=
-  fun u hu => mem_normalizer_iff.2 fun a =>
-    ⟨hU u hu a, fun ha => by simpa [mul_assoc] using hU u⁻¹ (inv_mem hu) _ ha⟩
 
 theorem map_mk'_sup_eq_map_mk' (C X : Subgroup G) [C.Normal] :
     (X ⊔ C).map (QuotientGroup.mk' C) = X.map (QuotientGroup.mk' C) := by
@@ -79,12 +75,7 @@ theorem map_mk'_centralizer_le_pCore_of_eq_closure [Finite G] [Group.IsSolvable 
     simp only [Set.iUnion_subset_iff]
     exact fun A hA => (le_sSup hA : A ≤ sSup 𝒜)
   exact map_mk'_centralizer_le_pCore_of_le_sSup hp hGodd hP hcomm hAp
-    (fun A hA => le_normalizer_of_forall_conj_mem (hnorm A hA)) hXle
-
-theorem sSup_le_puigLambda_of_isMulCommutative {P : Subgroup G} {𝒜 : Set (Subgroup G)}
-    (hcomm : ∀ A ∈ 𝒜, IsMulCommutative A) (hnorm : ∀ A ∈ 𝒜, P ≤ normalizer (A : Set G)) :
-    sSup 𝒜 ≤ puigLambda P :=
-  sSup_le fun A hA => le_puigLambda (hcomm A hA) (hnorm A hA)
+    (fun A hA => le_normalizer_of_forall_conj (hnorm A hA)) hXle
 
 end
 

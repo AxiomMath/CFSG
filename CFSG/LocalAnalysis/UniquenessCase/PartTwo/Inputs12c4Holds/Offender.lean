@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyFiveA
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22xf
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22x
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

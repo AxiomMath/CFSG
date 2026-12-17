@@ -3,15 +3,18 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenPi
 import CFSG.CGT.PushingUpLit.SolK.PermBlock
 public import CFSG.CGT.PushingUpLit.BHS.SymNatMaxSwap
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec19.SolEven.RSmall
 
 open Equiv Equiv.Perm
-open CFSG.CGT.PushingUpLit.BHS (altOn conj_cyc cyc cyc_apply_first cyc_apply_of_ne
-  cyc_apply_second cyc_apply_third cyc_inv cyc_isThreeCycle exists_eq_cyc exists_ne_ne
-  exists_notMem_finset setStab)
+open CFSG.CGT.PushingUpLit.BHS (altOn conj_cyc cyc cyc_apply_first cyc_apply_of_ne cyc_apply_second
+  cyc_apply_third cyc_inv cyc_isThreeCycle exists_eq_cyc setStab)
 open CFSG.CGT.PushingUpLit.SolK (apply_eq_of_pow_odd block_fixes exists_pow_two_pow_eq_one)
 
 local instance instPermBarAddCommGroup (n : ℕ) : AddCommGroup (permBar n) :=
@@ -134,12 +137,12 @@ theorem eq_of_threeCycle_fixes_mod (hn : 6 ≤ n) {a b : Fin n} (hab : a ≠ b) 
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective v
   have hinv : ∀ σ : Perm (Fin n), σ.IsThreeCycle → σ a = a → σ b = b → vecPerm σ x = x := by
     intro σ hσ ha hb
-    obtain ⟨i₀, hi₀⟩ := exists_notMem_finset (s := σ.support ∪ {a, b}) (by
-      have h1 := Finset.card_union_le σ.support {a, b}
-      have h2 := hσ.card_support
+    obtain ⟨i₀, hi₀⟩ := exists_not_mem (s := σ.supportFinset ∪ {a, b}) (by
+      have h1 := Finset.card_union_le σ.supportFinset {a, b}
+      have h2 := hσ.card_supportFinset
       have h3 : ({a, b} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
       omega)
-    simp only [Finset.mem_union, mem_support, not_or, not_not, Finset.mem_insert,
+    simp only [Finset.mem_union, mem_supportFinset_iff, not_or, not_not, Finset.mem_insert,
       Finset.mem_singleton] at hi₀
     obtain ⟨hi₀σ, hi₀a, hi₀b⟩ := hi₀
     have ha' : σ⁻¹ a = a := by rw [inv_eq_iff_eq, ha]
@@ -167,7 +170,7 @@ theorem eq_of_threeCycle_fixes_mod (hn : 6 ≤ n) {a b : Fin n} (hab : a ≠ b) 
     intro i j hia hib hja hjb
     by_cases hij : i = j
     · rw [hij]
-    obtain ⟨k, hk⟩ := exists_notMem_finset (s := {a, b, i, j}) (by
+    obtain ⟨k, hk⟩ := exists_not_mem (s := {a, b, i, j}) (by
       have : ({a, b, i, j} : Finset (Fin n)).card ≤ 4 := Finset.card_le_four
       omega)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
@@ -179,13 +182,13 @@ theorem eq_of_threeCycle_fixes_mod (hn : 6 ≤ n) {a b : Fin n} (hab : a ≠ b) 
       (cyc_apply_of_ne (Ne.symm hjb) (Ne.symm hkb) (Ne.symm hib))) i
     rw [vecPerm_apply, e] at this
     exact this.symm
-  obtain ⟨i₁, hi₁a, hi₁b⟩ := exists_ne_ne (by omega) a b
+  obtain ⟨i₁, hi₁a, hi₁b⟩ := CFSG.exists_ne_ne (by omega) a b
   obtain ⟨y, hy, hy0⟩ : ∃ y : Fin n → ZMod 2,
       (y : permBar n) = x ∧ ∀ i, i ≠ a → i ≠ b → y i = 0 := by
     refine ⟨x + fun _ => x i₁, ?_, fun i hia hib => ?_⟩
     · have hc : (((fun _ => x i₁ : Fin n → ZMod 2)) : permBar n) = 0 := by
         rw [QuotientAddGroup.eq_zero_iff, mem_zmultiples_allOnes_iff]
-        rcases zmod_two_cases' (x i₁) with h0 | h0
+        rcases zmod2_cases (x i₁) with h0 | h0
         · exact Or.inl (funext fun _ => h0)
         · exact Or.inr (funext fun _ => h0)
       rw [QuotientAddGroup.mk_add, hc, add_zero]
@@ -200,7 +203,7 @@ theorem eq_of_threeCycle_fixes_mod (hn : 6 ≤ n) {a b : Fin n} (hab : a ≠ b) 
       simp [hia]
     simp [hia, hib, hy0 i hia hib]
   rw [← hy, hyeq, QuotientAddGroup.mk_add]
-  rcases zmod_two_cases' (y a) with ha | ha <;> rcases zmod_two_cases' (y b) with hb | hb <;>
+  rcases zmod2_cases (y a) with ha | ha <;> rcases zmod2_cases (y b) with hb | hb <;>
     simp [ha, hb]
 
 theorem eq_one_or_eq_of_presPair (hn : 8 ≤ n) {P : Subgroup (Perm (Fin n))} {σ : Perm (Fin n)}
@@ -373,13 +376,13 @@ theorem mem_swap_of_threeCycle_fixed (hn : 6 ≤ n) {a b : Fin n} (hab : a ≠ b
       · rw [h]
       · rw [h, Perm.mul_apply, swap_apply_of_ne_of_ne hψpa hψpb]
     simpa [Perm.mul_apply] using h1
-  have hsupp : ψ.support ⊆ (Finset.univ.erase a).erase b := by
+  have hsupp : ψ.supportFinset ⊆ (Finset.univ.erase a).erase b := by
     intro p hp
-    rw [mem_support] at hp
+    rw [mem_supportFinset_iff] at hp
     simp only [Finset.mem_erase, Finset.mem_univ, and_true]
     exact ⟨fun h => hp (h ▸ hψb), fun h => hp (h ▸ hψa)⟩
   have hψ3 : ψ.IsThreeCycle := by
-    rw [← card_support_eq_three_iff]
+    rw [← card_supportFinset_eq_three_iff]
     obtain ⟨k, hk⟩ := cycleType_prime_order (hψ ▸ Nat.prime_three)
     have hsum := sum_cycleType ψ
     rw [hk, hψ, Multiset.sum_replicate, smul_eq_mul] at hsum

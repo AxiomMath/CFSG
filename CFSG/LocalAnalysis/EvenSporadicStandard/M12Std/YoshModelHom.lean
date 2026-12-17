@@ -92,7 +92,7 @@ theorem modelT_eq_of_lift_eq (hn : n < 2 ^ 32) (hk : g.size = k)
     tblEq n (modelT n k g w₁) (modelT n k g w₂) = true := by
   rw [← modelHomOf_lift hn hk h x hx w₁, ← modelHomOf_lift hn hk h x hx w₂] at hw
   have := congrArg Subtype.val (hinj hw)
-  exact (tblEq_iff_eq (rep_modelT hn hk h w₁) (rep_modelT hn hk h w₂)).2 this
+  exact (KS.Tbl.tblEq_iff_eq (rep_modelT hn hk h w₁) (rep_modelT hn hk h w₂)).2 this
 
 theorem modelHomOf_injective (hn : n < 2 ^ 32) (hk : g.size = k)
     (h : ModelOK n m k g ws size) {gE : Array Table} {sizeE j : ℕ} {cT : Table}
@@ -107,7 +107,7 @@ theorem modelHomOf_injective (hn : n < 2 ^ 32) (hk : g.size = k)
     rw [range_modelGens hk]
   have hEM : closure (tp n '' {x | x ∈ gE}) ≤ modelGroup n k g := hle.trans (le_of_eq hMeq.symm)
   have hz_eq : tp n cT = FreeGroup.lift (modelGens n k g) (FreeGroup.mk w) :=
-    ((tblEq_iff_eq (rep_modelT hn hk h w) hcTrep).1 hw).symm
+    ((KS.Tbl.tblEq_iff_eq (rep_modelT hn hk h w) hcTrep).1 hw).symm
   have hΨ : modelHomOf hn hk h x hx ⟨tp n cT, hEM hcTE⟩ ≠ 1 := by
     have : (⟨tp n cT, hEM hcTE⟩ : ↥(modelGroup n k g)) =
         ⟨FreeGroup.lift (modelGens n k g) (FreeGroup.mk w), lift_mem_modelGroup n k g w⟩ :=

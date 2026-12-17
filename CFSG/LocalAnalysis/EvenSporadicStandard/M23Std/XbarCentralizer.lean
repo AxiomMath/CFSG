@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarSetup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.A7Transport
 public import CFSG.Open.FusionDefs
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -12,27 +13,13 @@ open Subgroup CFSG.Open
 
 section OddCore
 
-theorem natCard_fusionOddCore_odd (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem le_fusionOddCore_of_odd {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ fusionOddCore X :=
-  le_sSup ⟨inferInstance, hN⟩
-
 theorem fusionOddCore_eq_bot_of_equiv {X Y : Type*} [Group X] [Finite X] [Group Y]
     (e : X ≃* Y) (h : fusionOddCore Y = ⊥) : fusionOddCore X = ⊥ := by
   have hN : ((fusionOddCore X).map e.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance e.toMonoidHom e.surjective
   have hodd : Odd (Nat.card ((fusionOddCore X).map e.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective e.injective]
-    exact natCard_fusionOddCore_odd X
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hle := le_fusionOddCore_of_odd (N := (fusionOddCore X).map e.toMonoidHom) hodd
   rw [h, le_bot_iff] at hle
   rw [eq_bot_iff]
@@ -49,7 +36,7 @@ theorem even_natCard_alternatingGroup_seven : Even (Nat.card (alternatingGroup (
 theorem fusionOddCore_prod_eq_bot_of_simple {A : Type} [Group A] [Finite A] [IsSimpleGroup A]
     (hA : Even (Nat.card A)) : fusionOddCore (Multiplicative (ZMod 2) × A) = ⊥ := by
   have hodd : Odd (Nat.card (fusionOddCore (Multiplicative (ZMod 2) × A))) :=
-    natCard_fusionOddCore_odd _
+    CGT.Timmesfeld75.odd_card_fusionOddCore _
   set N := fusionOddCore (Multiplicative (ZMod 2) × A) with hN
   rw [eq_bot_iff]
   rintro ⟨a, b⟩ hab

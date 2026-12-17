@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.M22Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.OneClass
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 

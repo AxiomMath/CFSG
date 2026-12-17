@@ -5,6 +5,11 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParamete
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialOddComplement
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialCore
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -146,11 +151,11 @@ theorem EqualParameterData.false_of_card_sylow_of_facts {G : Type} [Group G] [Fi
       have hmC : m ∈ C t := sup_le (hQC) hL.B_le hm
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
       exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hmC) i)
-    obtain ⟨m, hm, c, hc, rfl⟩ := exists_mul_of_mem_sup hcomm1 hx
+    obtain ⟨m, hm, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm1 hx
     have hcomm2 : ∀ a ∈ Q₁, ∀ b ∈ B, a * b = b * a := fun a ha b hb => hL.JB_comm a (hQJ ha) b hb
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm2 hm
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm2 hm
     have hmodd : Odd (orderOf (a * b)) :=
-      odd_orderOf_mul_of_commute (hcomm2 a ha b hb) (hQodd a ha) (hL.B_odd b hb)
+      GH74.GLS.IVK.odd_orderOf_mul_of_commute (hcomm2 a ha b hb) (hQodd a ha) (hL.B_odd b hb)
     have hmc : Commute (a * b) c := hcomm1 _ hm c hc
     have h1 : (a * b) ^ 2 ^ k = (c ^ 2 ^ k)⁻¹ := by
       rw [hmc.mul_pow] at hk
@@ -159,7 +164,7 @@ theorem EqualParameterData.false_of_card_sylow_of_facts {G : Type} [Group G] [Fi
       rw [h1]
       exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hc _)
     have h3 : (a * b) ^ 2 ^ k = 1 := by
-      rcases zpowers_cases_of_mul_self hL.t_sq _ h2 with h4 | h4
+      rcases zpowers_involution hL.t_sq _ h2 with h4 | h4
       · exact h4
       · exfalso
         have h5 : Odd (orderOf ((a * b) ^ 2 ^ k)) :=
@@ -362,7 +367,7 @@ theorem EqualParameterData.false_of_card_sylow_of_facts {G : Type} [Group G] [Fi
   have hvN : n ^ (orderOf n / 2) ∈ Subgroup.normalizer ((Tr : Subgroup Fc) : Set Fc) :=
     Subgroup.pow_mem _ hn _
   have hvWr : ((n ^ (orderOf n / 2) : Fc) : G) ∈ Subgroup.normalizer (Wr : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro w hw
     have hwF : w ∈ Fc := hWrF hw
     have h1 : (⟨w, hwF⟩ : Fc) ∈ (Tr : Subgroup Fc) := by

@@ -13,12 +13,6 @@ open CFSG CFSG.HardMathSupport.Foote.Coordinator CFSG.Blueprint CFSG.Assembly.Lo
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 
-theorem lieModel_of_classical {Q : Type} [Group Q] {t : StatedLieTag} {n p f : ℕ}
-    (hm : StatedClassicalModel Q t n p f) : LieModel Q t n p f := by
-  refine Or.inl ⟨?_, hm⟩
-  have h2 := hm.2
-  cases t <;> first | exact h2.elim | simp [CFSG.Blueprint.classicalTags]
-
 theorem altTarget : AltTarget := fun _n hn =>
   end415K_of_not_compIn5 fun _ hc => not_comp5_alternating hn (MulEquiv.refl _) hc.toComp5
 

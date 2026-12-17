@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153DGen4
 public import CFSG.Quasithin.EmptyFaithful.S153DInputs
 public import CFSG.RankThree.SubgroupLists.LinearThreeFamily
 public import CFSG.LieType.Classical.SteinbergBLSymplectic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.Quasithin.SzN15
 
 open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open CFSG.Open (pCoreOf)
-
-private theorem card_eq_mul_ker {Λ X : Type} [Group Λ] [Group X] (φ : Λ →* X)
-    (hφ : Function.Surjective φ) : Nat.card Λ = Nat.card X * Nat.card φ.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv]
 
 theorem isQuasisimple_of_equiv_sl3 {Λ F : Type} [Group Λ] [Field F] [Finite F]
     (e : Λ ≃* ↥(StatedSL 3 F)) : CFSG.IsQuasisimple Λ := by
@@ -78,7 +74,7 @@ theorem xOrd_autOn (hLW : L ≤ Subgroup.normalizer (W : Set G))
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hq
       (S153D.exists_autOnQuot_ne_one hLW hker hnt)
   have hcard : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card ↥(autOn L W) * Nat.card ρ.ker :=
-    card_eq_mul_ker ρ hs
+    GH74.Generic.card_eq_card_mul_card_ker ρ hs
   have hdvd : Nat.card ρ.ker ∣ Nat.card (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) :=
     Subgroup.card_dvd_of_le hcent
   rcases hlie with ⟨n, F, _, _, hn, hF, ⟨e⟩⟩ | ⟨F, _, _, hF, ⟨e⟩⟩
@@ -142,8 +138,8 @@ theorem not_surjective_autOn [Finite G] (hcover : AsA36NoOddCover)
   have hcardX : Nat.card ↥(autOn L W) = 20160 ∨ Nat.card ↥(autOn L W) = 9999360 := by
     rw [Nat.card_congr e.toEquiv]
     rcases hm with rfl | rfl
-    · exact Or.inl card_statedSL_four_zmod1527d
-    · exact Or.inr card_statedSL_five_zmod1527d
+    · exact Or.inl Open.StatedAPI.card_statedSL_four_zmod_two
+    · exact Or.inr Open.StatedAPI.card_statedSL_five_zmod_two
   have hcardΛ : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card ↥(autOn L W) :=
     Nat.card_congr e2.toEquiv
   rcases hlie with ⟨n, F, _, _, hn, hF, ⟨e3⟩⟩ | ⟨F, _, _, hF, ⟨e3⟩⟩

@@ -12,7 +12,6 @@ public meta import Certificates.Data.CFSGNative.F3.Sep
 public meta import Certificates.Data.CFSGNative.McL.Certificate
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 import CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate2240
 
 public noncomputable section
 

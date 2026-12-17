@@ -7,6 +7,7 @@ public import CFSG.Goldschmidt.Steps.G37Quot
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitMaps
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -69,9 +70,9 @@ theorem componentRootSpan_eq_range_of_rank_one {τ : Tag} {M : Type} [CommGroup 
     componentRootSpan K χ i = (rootSL2 τ K α).range := by
   refine le_antisymm (componentRootSpan_le_range_of_rank_one i hα hrank) ?_
   have hαr : IsRoot τ α := (isRootComponent_componentRoots i).isRoot α hα
-  rw [range_rootSL2_of_isRoot hαr]
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq hαr]
   have hneg : -α ∈ componentRoots χ i := (isRootComponent_componentRoots i).neg_mem α hα
-  exact sup_le (rootSubgroup_le_rootSpan hα) (rootSubgroup_le_rootSpan hneg)
+  exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hα) (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hneg)
 
 theorem nonempty_mulEquiv_sl2_of_rank_one {τ : Tag} {M : Type} [CommGroup M]
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (i : KernelComponent χ)
@@ -158,19 +159,6 @@ end RankOne
 section Unipotent
 
 
-theorem innexc_isLThreeFour_of_surjective_central {C R : Type*} [Group C] [Group R]
-    (hC : Group.IsPerfect C) (f : C →* R) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center C) (h : IsLThreeFour (R ⧸ Subgroup.center R)) :
-    IsLThreeFour (C ⧸ Subgroup.center C) := by
-  obtain ⟨e⟩ := CFSG.Goldschmidt.G37.nonempty_centerQuotientEquiv hC f hf hker
-  exact IsLThreeFour.of_mulEquiv e.symm h
-
-theorem two_pow_dvd_20160 {n : ℕ} (h : 2 ^ n ∣ 20160) : n ≤ 6 := by
-  have h1 : 2 ^ n ∣ 2 ^ 6 * 315 := by norm_num; exact h
-  have h2 : 2 ^ n ∣ 2 ^ 6 :=
-    Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow_left n (by norm_num : Nat.Coprime 2 315)) h1
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 h2
-
 theorem unipotent_not_isLThreeFour (hU : UniEmbed) {τ : Tag} {M : Type} [CommGroup M]
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) (i : KernelComponent χ)
     (K : Type) [Field K] [Finite K] [CharP K 2]
@@ -182,7 +170,7 @@ theorem unipotent_not_isLThreeFour (hU : UniEmbed) {τ : Tag} {M : Type} [CommGr
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨V, hVp, hVcard, hVZ⟩ := hU τ χ i K 2
-  have hCL := innexc_isLThreeFour_of_surjective_central hperf f hf hker hL34
+  have hCL := isLThreeFour_of_surjective_central hperf f hf hker hL34
   let g : ↥V →* ↥(componentRootSpan K χ i) ⧸ Subgroup.center ↥(componentRootSpan K χ i) :=
     (QuotientGroup.mk' _).comp V.subtype
   have hginj : Function.Injective g := by

@@ -122,7 +122,7 @@ theorem exists_nonsplit_frame_data_of_langFrame
       TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.frameCoord .F4 p s)
     have hfd : ExcFrames.frameDiag ζ hζ s = rootDiagUnit .F4 a := rfl
     have hpow : a ^ p = 1 := by
-      apply (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+      apply (HardMathSupport.C14W1.rootDiagUnit_injective'
         (τ := .F4) (K := AlgebraicClosure K))
       rw [← rootDiagUnit_pow]
       simpa [a, ExcFrames.frameDiag, rootDiagUnit_one] using

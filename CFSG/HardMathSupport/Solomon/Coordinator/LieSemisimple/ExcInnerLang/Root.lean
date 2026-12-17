@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTorality
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobRoot
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtExact
 public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -19,18 +21,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Iterate
 
 variable {G : Type*} [Group G]
-
-theorem iterate_conj_map_eq (F : G →* G) {z : G} (hz : F z = z) (k : ℕ) (g : G) :
-    (fun h => z * F h * z⁻¹)^[k] g = z ^ k * F^[k] g * (z ^ k)⁻¹ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hzk : F (z ^ k) = z ^ k := by rw [map_pow, hz]
-    have e1 := Function.iterate_succ_apply' (fun h => z * F h * z⁻¹) k g
-    have e2 := Function.iterate_succ_apply' (⇑F) k g
-    rw [e1, ih, e2]
-    simp only [map_mul, map_inv, hzk]
-    group
 
 theorem iterate_map_eq_mul_pow (F : G →* G) {n g₀ : G} (hn : F n = n) (hg : F g₀ = g₀ * n)
     (k : ℕ) : F^[k] g₀ = g₀ * n ^ k := by
@@ -63,8 +53,8 @@ theorem units_map_entrywiseHom_baseChangeGL_comm {τ : Tag} {K L : Type} [Field 
     (ι₁ : K →+* L) (σ : L →+* L) (T : K →+* K) (hσT : σ.comp ι₁ = ι₁.comp T) (x : ModGL τ K) :
     Units.map (entrywiseHom σ) (baseChangeGL ι₁ x) =
       baseChangeGL ι₁ (Units.map (entrywiseHom T) x) := by
-  rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
-    CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+  rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+    Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
     CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hσT]
 
@@ -263,7 +253,7 @@ theorem exists_langSetup_frobRoot_untw_of_mon {τ : Tag}
     rw [hcomm, hfix]
   have hpq : Nat.Coprime p (2 ^ e) := ((Nat.coprime_primes hp Nat.prime_two).2 hp2).pow_right e
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon (Ne.symm hp2)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hhL hup
   obtain ⟨D, R, hΦ, hq, hRq0, hRFr0, hmem, hfixd, hconjstep⟩ :=
     exists_frobRoot_of_toral_frob he hpq hup hfix' hconj
   set ι₀ : ↥(adjointGroup τ K) →* ModGL τ L :=

@@ -168,3 +168,56 @@ abbrev cx (x : G) : Subgroup G := Subgroup.centralizer ({x} : Set G)
 end S9
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem autL3_index_A2 (d : TauCeti.LieTypeIndex) (hv : d.Valid)
+    (h : S9.isL3char2 (TauCeti.CFSGIndex.lie ⟨d, hv⟩)) :
+    ∃ q : TauCeti.PrimePower, d = TauCeti.LieTypeIndex.A 2 q ∧ q.p = 2 ∧ q.card % 3 = 1 := by
+  match d, hv, h with
+  | .A r q, hv, h =>
+    rcases r with _ | _ | _ | r
+    · exact (show False from h).elim
+    · exact (show False from h).elim
+    · exact ⟨q, rfl, h⟩
+    · exact (show False from h).elim
+  | .twistedA _ _, _, h => exact (show False from h).elim
+  | .B _ _, _, h => exact (show False from h).elim
+  | .C _ _, _, h => exact (show False from h).elim
+  | .D _ _, _, h => exact (show False from h).elim
+  | .twistedD _ _, _, h => exact (show False from h).elim
+  | .E6 _, _, h => exact (show False from h).elim
+  | .E7 _, _, h => exact (show False from h).elim
+  | .E8 _, _, h => exact (show False from h).elim
+  | .F4 _, _, h => exact (show False from h).elim
+  | .G2 _, _, h => exact (show False from h).elim
+  | .twistedE6 _, _, h => exact (show False from h).elim
+  | .trialityD4 _, _, h => exact (show False from h).elim
+  | .suzuki _, _, h => exact (show False from h).elim
+  | .reeG2 _, _, h => exact (show False from h).elim
+  | .reeF4 _, _, h => exact (show False from h).elim
+  | .tits, _, h => exact (show False from h).elim
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+
+public theorem lieIndex_isU4eight {S : Type} [Group S] (h : catalogIs S S9.isU4eight) :
+    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 3 q).Valid), q.card = 8 ∧
+      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 3 q, hv⟩) := by
+  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex h
+  cases d with
+  | twistedA r q =>
+    rcases r with _ | _ | _ | _ | r
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact ⟨q, hv, hP, ⟨e⟩⟩
+    · exact hP.elim
+  | _ => exact hP.elim
+
+end CFSG.LocalAnalysis.GLTheoremA

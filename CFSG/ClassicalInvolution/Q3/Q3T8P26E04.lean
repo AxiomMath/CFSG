@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8P26D02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26E03
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26E02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26E01
+import CFSG.ClassicalInvolution.Asc77.AscT8ZC2Eng
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_xMem_of_mem_layerFam3 {x : G} (hc2 : IsPGroup 2 (Subgroup.zpowers
   obtain ⟨R, hRK, hRfix⟩ := T3.exists_sylow_normalized hc2 (Subgroup.zpowers_le.mpr hK.2.1)
   have hRx : conjSub x R = R := hRfix x (Subgroup.mem_zpowers x)
   exact ⟨hK.1, hK.2.1, R, hRK, fun r hr =>
-    commute_of_normalizes_sylow hRK.2.1 hRK.1 hRx hK.2.2 hr⟩
+    T8ZZ.commute_of_normalizes_sylowE hRK.2.1 hRK.1 hRx hK.2.2 hr⟩
 
 theorem layerImg_nbr_in_frame_z (hAF : Fact CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.AlphaFrame3)
     [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)

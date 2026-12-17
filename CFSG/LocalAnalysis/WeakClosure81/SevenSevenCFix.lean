@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -14,19 +16,11 @@ section General
 
 variable {G : Type} [Group G]
 
-private theorem seven_seven_c_fix_commutator_mem_normalizer {A : Subgroup G} {v a : G}
-    (hv : v ∈ Subgroup.normalizer (A : Set G)) (ha : a ∈ A) : ⁅a, v⁆ ∈ A := by
-  have hmem : v * a⁻¹ * v⁻¹ ∈ A :=
-    (Subgroup.mem_normalizer_iff.mp hv a⁻¹).mp (A.inv_mem ha)
-  rw [commutatorElement_def]
-  rw [show a * v * a⁻¹ * v⁻¹ = a * (v * a⁻¹ * v⁻¹) by group]
-  exact A.mul_mem ha hmem
-
 theorem commutator_mul_of_mem_normalizer {A : Subgroup G} {v : G}
     (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hv : v ∈ Subgroup.normalizer (A : Set G))
     {a b : G} (ha : a ∈ A) (hb : b ∈ A) : ⁅a * b, v⁆ = ⁅a, v⁆ * ⁅b, v⁆ := by
-  have hbA : ⁅b, v⁆ ∈ A := seven_seven_c_fix_commutator_mem_normalizer hv hb
-  have haA : ⁅a, v⁆ ∈ A := seven_seven_c_fix_commutator_mem_normalizer hv ha
+  have hbA : ⁅b, v⁆ ∈ A := RankThree.PartTwo.Sec16.Kd166.commutator_mem_of_mem_normalizer' hv hb
+  have haA : ⁅a, v⁆ ∈ A := RankThree.PartTwo.Sec16.Kd166.commutator_mem_of_mem_normalizer' hv ha
   have hconj : a * ⁅b, v⁆ * a⁻¹ = ⁅b, v⁆ := by
     rw [hAab a ha (⁅b, v⁆) hbA]
     group
@@ -40,8 +34,8 @@ private theorem seven_seven_c_fix_commutator_inv {A : Subgroup G} {v a : G}
   have hmul := commutator_mul_of_mem_normalizer hAab hv (A.inv_mem ha) ha
   have hone : ⁅a⁻¹ * a, v⁆ = 1 := by rw [inv_mul_cancel]; simp
   have hba : ⁅a⁻¹, v⁆ * ⁅a, v⁆ = 1 := by rw [← hmul, hone]
-  have hca : ⁅a⁻¹, v⁆ ∈ A := seven_seven_c_fix_commutator_mem_normalizer hv (A.inv_mem ha)
-  have hcb : ⁅a, v⁆ ∈ A := seven_seven_c_fix_commutator_mem_normalizer hv ha
+  have hca : ⁅a⁻¹, v⁆ ∈ A := RankThree.PartTwo.Sec16.Kd166.commutator_mem_of_mem_normalizer' hv (A.inv_mem ha)
+  have hcb : ⁅a, v⁆ ∈ A := RankThree.PartTwo.Sec16.Kd166.commutator_mem_of_mem_normalizer' hv ha
   have hab : ⁅a, v⁆ * ⁅a⁻¹, v⁆ = 1 := by
     rw [hAab (⁅a, v⁆) hcb (⁅a⁻¹, v⁆) hca, hba]
   exact eq_inv_of_mul_eq_one_right hab
@@ -53,7 +47,7 @@ theorem card_eq_card_inf_centralizer_mul_card_image {A P : Subgroup G} {v : G}
       Nat.card ↥{x : G | ∃ p ∈ P, x = ⁅p, v⁆} := by
   let ψ : ↥P →* ↥A :=
     { toFun := fun p =>
-        ⟨⁅(p : G), v⁆, seven_seven_c_fix_commutator_mem_normalizer hv (hP p.2)⟩
+        ⟨⁅(p : G), v⁆, RankThree.PartTwo.Sec16.Kd166.commutator_mem_of_mem_normalizer' hv (hP p.2)⟩
       map_one' := by
         apply Subtype.ext
         simp [commutatorElement_def]
@@ -110,26 +104,6 @@ theorem card_eq_card_inf_centralizer_mul_card_image {A P : Subgroup G} {v : G}
       (Subgroup.equivMapOfInjective ψ.range A.subtype A.subtype_injective).toEquiv
   rw [← Subgroup.card_ker_mul_card_range ψ, h1, h2]
 
-theorem card_sup_eq_mul_card_of_commute {P Q : Subgroup G} (hc : ∀ p ∈ P, ∀ q ∈ Q, p * q = q * p)
-    (hd : P ⊓ Q = ⊥) : Nat.card ↥(P ⊔ Q) = Nat.card ↥P * Nat.card ↥Q := by
-  let f : ↥P × ↥Q →* G :=
-    P.subtype.noncommCoprod Q.subtype
-      (fun p q => (commute_iff_eq (P.subtype p) (Q.subtype q)).mpr
-        (hc (P.subtype p) p.2 (Q.subtype q) q.2))
-  have hdisj : Disjoint P.subtype.range Q.subtype.range := by
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-    exact disjoint_iff_inf_le.mpr (le_of_eq hd)
-  have hinj : Function.Injective f :=
-    (MonoidHom.noncommCoprod_injective P.subtype Q.subtype _).mpr
-      ⟨P.subtype_injective, Q.subtype_injective, hdisj⟩
-  have hrange : f.range = P ⊔ Q := by
-    dsimp only [f]
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hcard : Nat.card ↥(P ⊔ Q) = Nat.card (↥P × ↥Q) := by
-    rw [← hrange]
-    exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  rw [hcard, Nat.card_prod]
-
 end General
 
 section Fix
@@ -139,21 +113,16 @@ variable {G : Type} [Group G] [Finite G]
 
 variable {V H E J V₁ V₂ V₃ A : Subgroup G}
 
-private theorem seven_seven_c_fix_mul_comm_of_mem_iSub (h : Hyp73 V H E J) {a b : G}
-    (ha : a ∈ iSub V H E) (hb : b ∈ iSub V H E) : a * b = b * a := by
-  have hI := seven_two_iSub_isElemAbelian_uncond h.elemAbelian h.ti h.abelian h.omega_le
-  exact congrArg Subtype.val (hI.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem coe_commutator_eq_image (h : Hyp73 V H E J) {U : Subgroup G} (hU : U ∈ omegaSet V H E)
     (hsmall : ∀ u ∈ U, ∀ w ∈ U, u ∉ iSub V H E → w ∉ iSub V H E → u * w ∈ iSub V H E)
     (hA : A ≤ iSub V H E) (hN : U ≤ Subgroup.normalizer (A : Set G)) {v : G} (hv : v ∈ U)
     (hvI : v ∉ iSub V H E) :
     ((⁅A, U⁆ : Subgroup G) : Set G) = {x : G | ∃ a ∈ A, x = ⁅a, v⁆} := by
   have hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
-    fun a ha b hb => seven_seven_c_fix_mul_comm_of_mem_iSub h (hA ha) (hA hb)
+    fun a ha b hb => seven_seven_c_mod_iSub_comm h (hA ha) (hA hb)
   have hvA : v ∈ Subgroup.normalizer (A : Set G) := hN hv
   have hv2 : v * v = 1 :=
-    CFSG.CGT.Timmesfeld75.elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hv
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hv
   let S : Subgroup G :=
     { carrier := {x : G | ∃ a ∈ A, x = ⁅a, v⁆}
       one_mem' := ⟨1, A.one_mem, by simp⟩
@@ -172,7 +141,7 @@ theorem coe_commutator_eq_image (h : Hyp73 V H E J) {U : Subgroup G} (hU : U ∈
     intro a ha u hu
     by_cases huI : u ∈ iSub V H E
     · have hcomm : a * u = u * a :=
-        seven_seven_c_fix_mul_comm_of_mem_iSub h (hA ha) huI
+        seven_seven_c_mod_iSub_comm h (hA ha) huI
       have h1 : ⁅a, u⁆ = 1 :=
         (commutatorElement_eq_one_iff_commute).mpr ((commute_iff_eq a u).mpr hcomm)
       exact ⟨1, A.one_mem, by rw [h1]; simp [commutatorElement_def]⟩
@@ -180,7 +149,7 @@ theorem coe_commutator_eq_image (h : Hyp73 V H E J) {U : Subgroup G} (hU : U ∈
       have hu_eq : u = v * (v * u) := by rw [← mul_assoc, hv2, one_mul]
       have hcomm_ai : ⁅a, v * u⁆ = 1 := by
         have h' : a * (v * u) = (v * u) * a :=
-          seven_seven_c_fix_mul_comm_of_mem_iSub h (hA ha) hi
+          seven_seven_c_mod_iSub_comm h (hA ha) hi
         exact (commutatorElement_eq_one_iff_commute).mpr
           ((commute_iff_eq a (v * u)).mpr h')
       have hcommu : ⁅a, u⁆ = ⁅a, v⁆ := by
@@ -207,18 +176,18 @@ theorem inf_centralizer_singleton_eq_inf_centralizer (h : Hyp73 V H E J) {U : Su
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
     by_cases huI : u ∈ iSub V H E
-    · exact (seven_seven_c_fix_mul_comm_of_mem_iSub h (hA haA) huI).symm
+    · exact (seven_seven_c_mod_iSub_comm h (hA haA) huI).symm
     · have hvu : v * u ∈ iSub V H E := hsmall v hv u hu hvI huI
       have hv2 : v * v = 1 :=
-        CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-          (isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hv
+        Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+          (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hv
       have hu_eq : u = v * (v * u) := by rw [← mul_assoc, hv2, one_mul]
       have haCv : Commute a v :=
         (commute_iff_eq a v).mpr
           (Subgroup.mem_centralizer_iff.mp haC v (by simp)).symm
       have hai : Commute a (v * u) :=
         (commute_iff_eq a (v * u)).mpr
-          (seven_seven_c_fix_mul_comm_of_mem_iSub h (hA haA) hvu)
+          (seven_seven_c_mod_iSub_comm h (hA haA) hvu)
       rw [hu_eq]
       exact (haCv.mul_right hai).symm
   · intro a ha
@@ -238,11 +207,11 @@ theorem inf_centralizer_eq_sup_commutator (h : Hyp73 V H E J)
   have hA2V : ⁅A, V₂⁆ ≤ V₂ := hA2eq.trans_le inf_le_right
   have hV1ab : ∀ a ∈ V₁, ∀ b ∈ V₁, a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val
-      ((isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₁).1.is_comm.comm
+      ((nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₁).1.is_comm.comm
         ⟨a, ha⟩ ⟨b, hb⟩)
   have hV2ab : ∀ a ∈ V₂, ∀ b ∈ V₂, a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val
-      ((isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₂).1.is_comm.comm
+      ((nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hc.mem₂).1.is_comm.comm
         ⟨a, ha⟩ ⟨b, hb⟩)
   have hcomm12 : ∀ u ∈ V₁, ∀ w ∈ V₂, u * w = w * u := by
     intro u hu w hw
@@ -337,7 +306,7 @@ private theorem seven_seven_c_fix_card_eq_of_inf_centralizer (h : Hyp73 V H E J)
     (hCU : A ⊓ Subgroup.centralizer (U : Set G) = ⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) :
     Nat.card ↥A = Nat.card ↥(⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) * Nat.card ↥⁅A, U⁆ := by
   have hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
-    fun a ha b hb => seven_seven_c_fix_mul_comm_of_mem_iSub h (hA.le_iSub ha) (hA.le_iSub hb)
+    fun a ha b hb => seven_seven_c_mod_iSub_comm h (hA.le_iSub ha) (hA.le_iSub hb)
   have hUnotI : ∃ v ∈ U, v ∉ iSub V H E := by
     by_contra hcon
     push Not at hcon
@@ -382,9 +351,9 @@ theorem card_commutator_eq_card_commutator_three (h : Hyp73 V H E J)
   have hcardA3 : Nat.card ↥A =
       Nat.card ↥(⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) * Nat.card ↥⁅A, V₃⁆ := by
     conv_lhs => rw [hAeq]
-    exact card_sup_eq_mul_card_of_commute
-      (P := ⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) (Q := ⁅A, V₃⁆)
-      (fun p hp q hq => seven_seven_c_fix_mul_comm_of_mem_iSub h
+    exact CFSG.card_sup_eq_mul
+      (A := ⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) (B := ⁅A, V₃⁆)
+      (fun p hp q hq => seven_seven_c_mod_iSub_comm h
         (hA.le_iSub (hA12A hp)) (hA.le_iSub (hA3A hq)))
       (by rw [inf_comm]; exact (commutator_inf_commutator_eq_bot h hc hA).2)
   have hpos : 0 < Nat.card ↥(⁅A, V₁⁆ ⊔ ⁅A, V₂⁆) :=

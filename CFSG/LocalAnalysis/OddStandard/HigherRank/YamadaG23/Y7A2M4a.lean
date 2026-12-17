@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A2V2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +40,7 @@ private lemma y7a_E_V2_comm (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.
 
 theorem y7a_U_elemAbelian (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     (h71 : c.Fact71) : IsElemAbelian 2 (c.s.fr.E ⊔ V2 c.e) :=
-  y7a_isElemAbelian_sup (y7a_E_elemAbelian hH)
+  Quasithin.S151S8.isElemAbelian_sup_of_comm (y7a_E_elemAbelian hH)
     ((y7a_M3_elemAbelian c hH).mono inf_le_left) (y7a_E_V2_comm c hH hF h71)
 
 theorem y7a_card_U (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
@@ -49,7 +50,7 @@ theorem y7a_card_U (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     have := (y56_E_isE3 hH).2
     norm_num at this
     exact this
-  rw [y7a_E_inf_V2 c hH hF h71, y54_V_card hH, (y7a_V2_data c hH hF h71).1, hE] at h
+  rw [y7a_E_inf_V2 c hH hF h71, y4_card_V hH, (y7a_V2_data c hH hF h71).1, hE] at h
   omega
 
 theorem y7a_U_le_M4 (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :

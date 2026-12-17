@@ -6,8 +6,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2HeisSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TorusLocal
 public import CFSG.RankThree.Native.HSMcLSmall
 public import Certificates.Certificate19830
-public import Certificates.Certificate19851
-public import Certificates.Certificate19852
+public import Certificates.Kernel.MaxD2.HSU35.Glue
+import CFSG.Shared.RankThree.Native.HSMcLSmall
 
 @[expose] public section
 
@@ -18,43 +18,14 @@ open CFSG.AGLEmbedding.MaxD2 CFSG.RankThree.Native Certificates.MaxD2Perm Certif
 open Certificates.HSOver Certificates.HSU35
 open scoped commutatorElement
 
-theorem hs_u35_check_heis : checkHeis dataU = true :=
-  Certificates.certificate19851
-
-theorem hs_u35_check_elements : check19852 = true :=
-  Certificates.certificate19852
-
-theorem hsU35_tab_a :
-    TabRep hsTabA hs100A := by
-  have h0 := Certificates.certificate19830
-  have h := rep_hs100A
-  rw [h0.1] at h
-  exact ⟨h0.2.2.2.1, fun i => h i⟩
-
-theorem hsU35_tab_b :
-    TabRep hsTabB hs100B := by
-  have h0 := Certificates.certificate19830
-  have h := rep_hs100B
-  rw [h0.2.1] at h
-  exact ⟨h0.2.2.2.2.1, fun i => h i⟩
-
-theorem hsU35_two {a b : Tab} {A B : Equiv.Perm (Fin 100)} (ha : TabRep a A) (hb : TabRep b B) :
-    ∀ j, TabRep ((#[a, b] : Array Tab).getD j (idTab 100)) ([A, B].getD j 1) :=
-  rep_getD_of_forall (L := [a, b]) (P := [A, B]) rfl (by
-    intro i hi
-    have hi' : i < 2 := hi
-    interval_cases i
-    · exact ha
-    · exact hb)
-
 theorem hsU35_gs :
     ∀ j, TabRep (hsFiveDataP.gT.getD j (idTab 100)) (hsOAB.getD j 1) :=
-  hsU35_two hsU35_tab_a hsU35_tab_b
+  hsS_two hs_tab_a hs_tab_b
 
 theorem hsU35_parts :
     checkInv hsFiveDataP = true ∧ checkOrders = true ∧ checkIdent = true ∧ checkTCent = true ∧
       checkW = true ∧ checkKernel = true ∧ checkE9 e9Enum = true ∧ checkUA = true := by
-  have h := hs_u35_check_elements
+  have h := CertificateChecks.KernelMaxD2.HSU35.hs_u35_check
   simp only [check19852, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
@@ -64,7 +35,7 @@ theorem hsU35_parts_heis :
       checkHNormal dataU = true ∧ checkHMoves dataU = true ∧ checkHZ dataU = true ∧
       checkHExp dataU = true ∧ checkHComm dataU = true ∧ checkHTorus dataU = true ∧
       checkHCent dataU = true ∧ checkMax dataU = true := by
-  have h := hs_u35_check_heis
+  have h := CertificateChecks.KernelMaxD2.HSU.hsU_heis
   simp only [checkHeis, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
@@ -261,7 +232,7 @@ theorem hsOT_commute_R0 :
   obtain ⟨k, hk, hkr⟩ := hR'.exists_pos hr
   have hT : TabRep tabT hsOT := hsU35_wT hsOverTW
   have hscan := hsU35_parts.2.2.2.1
-  simp only [checkTCent, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [checkTCent, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     beq_eq_false_iff_ne, ne_eq, beq_iff_eq] at hscan
   rcases hscan k hk with h | h
   · exact absurd (((hT.comp hkr).eq_iff (hkr.comp hT)).2 hcomm) h
@@ -283,7 +254,7 @@ theorem hsU35_torus_irred (hgs : ∀ j, TabRep (D.gT.getD j (idTab D.n)) (S.getD
   have hR' := enum_RH hgs hgi hR
   have hZ' := enum_Z hgs hgi hR
   have hZc := card_Z hgs hgi hR hZ
-  simp only [checkHTorus, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, anyBelow_eq_true,
+  simp only [checkHTorus, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff,
     Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at hT
   obtain ⟨⟨⟨⟨⟨hsz, hinv⟩, hfound⟩, hm⟩, he⟩, hk⟩ := hT
   have hti := htrep.inv hsz hinv
@@ -296,7 +267,7 @@ theorem hsU35_torus_irred (hgs : ∀ j, TabRep (D.gT.getD j (idTab D.n)) (S.getD
     exact Nat.eq_of_mul_eq_mul_left hp.pos (by rw [h]; ring)
   obtain ⟨x, hxF, hxZ⟩ : ∃ x ∈ F, x ∉ Rsub D S ⊓
       Subgroup.centralizer (Rsub D S : Set (Equiv.Perm (Fin D.n))) := by
-    refine IsConcreteLE.not_le_iff_exists.1 fun hle => ?_
+    refine not_le_iff_exists_mem_notMem.1 fun hle => ?_
     have := Subgroup.card_le_of_le hle
     rw [hF, hZc] at this
     have h2 := hp.two_le
@@ -371,7 +342,7 @@ theorem hsU35_w_facts :
     hsOW ∉ hsONU ∧ hsOW * hsOT * hsOW⁻¹ ∈ Subgroup.zpowers hsOT := by
   obtain ⟨hInv, hR, hN, hNorm, hMoves, hZ, hExp, hComm, hTorus, hCent, hMax⟩ := hsU35_parts_heis
   have h := hsU35_parts.2.2.2.2.1
-  simp only [checkW, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', anyBelow_eq_true] at h
+  simp only [checkW, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', KS.MaxD2.anyBelow_iff] at h
   obtain ⟨⟨⟨hsz, hinv⟩, hfound⟩, j, hj, hjeq⟩ := h
   have hW : TabRep tabW hsOW := hsU35_wT hsOverWW
   have hT : TabRep tabT hsOT := hsU35_wT hsOverTW
@@ -408,7 +379,7 @@ theorem hsU35_ua_words :
   have hgs5 : ∀ j, TabRep (uaGens.getD j (idTab 100)) (hsU35UA.getD j 1) :=
     rep_map_words hsOAB hsFiveDataP.gT (giT hsFiveDataP) hsU35_gs hsU35_gi uaWords
   have hgi5 : ∀ j, TabRep ((uaGens.map (invTab 100)).getD j (idTab 100)) (hsU35UA.getD j 1)⁻¹ := by
-    simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hinvs
+    simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hinvs
     obtain ⟨hsz, hinv⟩ := hinvs
     exact inv_rep_of_check hgs5 hsz hinv
   have hX : TabRep tabX hsOX := hsU35_wT hsOverXW
@@ -438,7 +409,7 @@ theorem hsOUA_E9 :
     ∃ E : Subgroup (Equiv.Perm (Fin 100)), E ≤ hsOUA ∧ CFSG.Open.IsElemAbelian 3 E ∧
       Nat.card E = 3 ^ 2 := by
   obtain ⟨hInv, hOrd, hId, hTC, hW, hK, hE9, hUA⟩ := hsU35_parts
-  simp only [checkE9, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hE9
+  simp only [checkE9, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hE9
   obtain ⟨⟨⟨hok, hsize⟩, hcomm⟩, hexp⟩ := hE9
   have h := enumerates_of_words hsOAB hsFiveDataP.gT (giT hsFiveDataP) hsU35_gs hsU35_gi e9Words
     hok
@@ -472,7 +443,7 @@ theorem hsU35_kernel :
     simp only [checkN, Bool.and_eq_true] at hN
     exact hN.1
   have hscan := hsU35_parts.2.2.2.2.2.1
-  simp only [checkKernel, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hscan
+  simp only [checkKernel, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hscan
   obtain ⟨⟨⟨⟨hwsz, hwinv⟩, hcsz⟩, hcinv⟩, hall⟩ := hscan
   have hW : TabRep tabW hsOW := hsU35_wT hsOverWW
   have hC : TabRep tabC hsOC := hsU35_wT hsOverCW

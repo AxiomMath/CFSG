@@ -57,7 +57,7 @@ theorem asc82FactZetaInv6_of_parts
     CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top hOpen O hne
   have hK : φ.ker ≤ Z := by rw [hcov.ker_eq]; exact hOZ
   have hcomap : (Subgroup.center (omegaGroup hQ)).comap φ = Z :=
-    CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+    comap_center_eq_center
       φ hcov.surjective hK
   let φ' : ↥L →* OGroup Q := (Subgroup.subtype (omegaGroup hQ)).comp φ
   have hφ'ker : φ'.ker ≤ Subgroup.center ↥L := by

@@ -14,14 +14,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -57,7 +54,12 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S3T0
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Inputs
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreModel
 public import CFSG.Sporadic.Schreier.J4SThree
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -68,11 +70,6 @@ open Equiv Equiv.Perm CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheorem
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin]
-  decide
 
 theorem theta_model {b b₁ b₂ : G} {L B K : Subgroup G}
     (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂) :
@@ -150,7 +147,7 @@ theorem theta_model {b b₁ b₂ : G} {L B K : Subgroup G}
   have hK60 : 60 ≤ Nat.card K := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K)
     have h2 : Nat.card (↥K ⧸ Subgroup.center ↥K) = 60 := by
-      rw [Nat.card_congr e5.toEquiv, card_alt5]
+      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
     rw [h1, h2]
     have : 0 < Nat.card (Subgroup.center ↥K) := Nat.card_pos
     omega

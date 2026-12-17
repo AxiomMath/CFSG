@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6Cyclic
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem map_pPrimeCore_le_of_isSubnormal (p : ℕ) [Fact p.Prime] {X : Subgroup 
       apply le_sSup
       refine ⟨⟨fun l hl z => ?_⟩, ?_⟩
       · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using CFSG.Walter.conj_mem_map_of_characteristic (hZN z.2) hl
+        simpa using conj_mem_map_of_characteristic' (hZN z.2) hl
       · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hLZ).toEquiv,
           Subgroup.card_map_of_injective X.subtype_injective]
         exact CFSG.pPrimeCore_coprime_card
@@ -35,7 +36,7 @@ theorem map_pPrimeCore_le_of_isSubnormal (p : ℕ) [Fact p.Prime] {X : Subgroup 
   induction hX with
   | top =>
     apply le_sSup
-    refine ⟨⟨fun l hl g => CFSG.Walter.conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
+    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic' ?_ hl⟩, ?_⟩
     · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact Subgroup.mem_top g
     · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
@@ -197,24 +198,6 @@ theorem three_le_pRank_of_commute {x₁ x₂ x₃ : D} {C₁ C₂ C₃ : Subgrou
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h
   exact hk3.trans (CFSG.SectionRank.le_pRank (by norm_num) le_top hEe hk)
 
-omit [Finite D] in
-theorem mem_map_conj_iff {K : Subgroup D} {g y : D} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-omit [Finite D] in
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup D} {g h : D}
-    (hgh : K.map (MulAut.conj g).toMonoidHom = K.map (MulAut.conj h).toMonoidHom) :
-    g⁻¹ * h ∈ Subgroup.normalizer (K : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hy := congrArg (fun H : Subgroup D => h * x * h⁻¹ ∈ H) hgh
-  simp only [mem_map_conj_iff, eq_iff_iff] at hy
-  have e1 : h⁻¹ * (h * x * h⁻¹) * h = x := by group
-  have e2 : g⁻¹ * (h * x * h⁻¹) * g = g⁻¹ * h * x * (g⁻¹ * h)⁻¹ := by group
-  rw [e1, e2] at hy
-  exact hy.symm
-
 theorem index_normalizer_le_two_of_isComponent (hO : CFSG.pPrimeCore 3 D = ⊥)
     (hm : Open.pRank 3 (⊤ : Subgroup D) ≤ 2) {K : Subgroup D} (hK : CFSG.IsComponent K) :
     (Subgroup.normalizer (K : Set D)).index ≤ 2 := by
@@ -245,7 +228,7 @@ theorem index_normalizer_le_two_of_isComponent (hO : CFSG.pPrimeCore 3 D = ⊥)
   have hc : ∀ g, CFSG.IsComponent (c g) := fun g =>
     CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK
   have hne : ∀ g h : D, (QuotientGroup.mk g : D ⧸ N) ≠ QuotientGroup.mk h → c g ≠ c h :=
-    fun g h hgh hc' => hgh (QuotientGroup.eq.mpr (mem_normalizer_of_map_conj_eq hc'))
+    fun g h hgh hc' => hgh (QuotientGroup.eq.mpr (inv_mul_mem_normalizer_of_map_conjHom_eq hc'))
   have hle : ∀ g h : D, c g ≠ c h → c g ≤ Subgroup.centralizer (c h : Set D) := by
     intro g h hgh
     rcases CFSG.LocalCores.distinct_components_commute (hc g) (hc h) with heq | hbot

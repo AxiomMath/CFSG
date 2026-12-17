@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.MS09.Minimal
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -154,10 +155,6 @@ namespace Mod
 
 variable {P : Type} [Group P] {V : Type} [CommGroup V] {ρ : P →* MulAut V}
 
-theorem card_sup_mul_card_inf [Finite V] (H K : Subgroup V) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K :=
-  (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute H K fun x _ y _ => mul_comm x y).1
-
 end Mod
 
 namespace Mod
@@ -255,7 +252,7 @@ include hS hAS hmin hUL hO hquad hgen in
 theorem card_eq (hAO : ¬ A ≤ pCoreOf 2 L) :
     Nat.card U * Nat.card (fixIn ρ L U) = Nat.card (fixIn ρ A U) * Nat.card (fixIn ρ A U) := by
   have hAL := A_le_L hS hAS
-  obtain ⟨a, haA, haO⟩ := IsConcreteLE.not_le_iff_exists.mp hAO
+  obtain ⟨a, haA, haO⟩ := not_le_iff_exists_mem_notMem.mp hAO
   obtain ⟨g, hg, hga⟩ := hmin.exists_not_mem_conjSub hS hAS (hAS (Subgroup.mem_sup_left haA)) haO
   have h := sup_commIn_eq hS hAS hmin hUL hO hquad hgen hg haA hga
   have hU1 : fixIn ρ (B6.conjSub g A) U ⊔ fixIn ρ A U = U := by
@@ -265,7 +262,7 @@ theorem card_eq (hAO : ¬ A ≤ pCoreOf 2 L) :
   have hU2 : fixIn ρ (B6.conjSub g A) U ⊓ fixIn ρ A U = fixIn ρ L U := by
     refine le_antisymm (fun y hy => mem_fixIn_L hS hAS hmin hO hg haA hga hy.1 (hy.2.2 a haA))
       (le_inf (fixIn_anti (conjSub_A_le hS hAS hg) U) (fixIn_anti hAL U))
-  have hc := card_sup_mul_card_inf (fixIn ρ (B6.conjSub g A) U) (fixIn ρ A U)
+  have hc := card_sup_mul_inf_V (fixIn ρ (B6.conjSub g A) U) (fixIn ρ A U)
   rw [hU1, hU2, ← map_fixIn (hUL hg), card_map_fixIn] at hc
   exact hc
 
@@ -292,7 +289,7 @@ theorem commIn_sup_eq (hAO : ¬ A ≤ pCoreOf 2 L) {c : P} (hcA : c ∈ A)
       exact Subgroup.mul_mem _ hy.1 (Subgroup.inv_mem _ (hDXg hd))
     have hwc : ρ c w = w := (hcX hw).2 c hcA
     exact Subgroup.mul_mem _ (mem_fixIn_L hS hAS hmin hO hg hcA hgc hwXg hwc) hd
-  have hc := card_sup_mul_card_inf (fixIn ρ (B6.conjSub g A) U) (commIn ρ c U ⊔ fixIn ρ L U)
+  have hc := card_sup_mul_inf_V (fixIn ρ (B6.conjSub g A) U) (commIn ρ c U ⊔ fixIn ρ L U)
   rw [hU1, hU2, ← map_fixIn (hUL hg), card_map_fixIn] at hc
   have h2 := card_eq hS hAS hmin hUL hO hquad hgen hAO
   have hpos : 0 < Nat.card (fixIn ρ A U) := Nat.card_pos
@@ -321,7 +318,7 @@ theorem mem_of_comm_mem (hAO : ¬ A ≤ pCoreOf 2 L) {c : P} (hcA : c ∈ A)
   have h1 := Subgroup.relIndex_mul_card (D.comap f) U
   rw [Subgroup.relIndex_comap] at h1
   have h2 := Subgroup.relIndex_mul_card D (U.map f)
-  have h3 := card_sup_mul_card_inf (U.map f) D
+  have h3 := card_sup_mul_inf_V (U.map f) D
   have hcomm : U.map f = commIn ρ c U := rfl
   rw [hcomm, commIn_sup_eq hS hAS hmin hUL hO hquad hgen hAO hcA hcO] at h3
   rw [hcomm] at h1 h2
@@ -362,7 +359,7 @@ theorem relIndex_mul_card_fixIn_le (hnt : ¬ A ≤ cenIn ρ U) :
     (A ⊓ cenIn ρ U).relIndex A * Nat.card (fixIn ρ A U) ≤ Nat.card U := by
   have hAL := A_le_L hS hAS
   have hAO : ¬ A ≤ pCoreOf 2 L := fun h => hnt (h.trans hO)
-  obtain ⟨a, haA, hac⟩ := IsConcreteLE.not_le_iff_exists.mp hnt
+  obtain ⟨a, haA, hac⟩ := not_le_iff_exists_mem_notMem.mp hnt
   rw [mem_cenIn] at hac
   push Not at hac
   obtain ⟨x₀, hx₀U, hx₀a⟩ := hac

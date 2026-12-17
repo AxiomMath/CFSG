@@ -9,6 +9,7 @@ import CFSG.RankThree.PartOne.S11.FivePlus
 public import CFSG.RankThree.PartOne.HNB.Envelope
 public import CFSG.RankThree.PartOne.S10.SectionTenNodesUnconditional
 public import CFSG.RankThree.PartOne.S11.TwoActionWiring
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -152,7 +153,7 @@ theorem K_inf_theta [Finite G] : a.K ⊓ inSubgroup (aschbacherSolvableCore 5) s
     Group.isSolvable_of_isSolvable_injective hfinj
   have : IsSimpleGroup a.K := a.N.hKsimple
   have hbot : T.subgroupOf a.K = ⊥ :=
-    SteinbergBM.eq_bot_of_normal_of_isSolvable_of_isSimpleGroup a.N.hKnonab _ hsolv'
+    eq_bot_of_solvable_normal_of_simple a.N.hKnonab _ hsolv'
   rw [eq_bot_iff]
   intro g hg
   rw [Subgroup.mem_bot]

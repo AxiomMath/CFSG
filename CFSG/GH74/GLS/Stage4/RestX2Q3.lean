@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage4.RestX2Q1
 public import CFSG.GH74.GLS.Stage4.T6Rle
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -111,7 +113,7 @@ theorem R_le_W' (h : T6Ctx N u p) {R : Subgroup G} (hRp : IsPGroup p ↥R) (hRC 
     have e : r * r = (c' * c') * (c'⁻¹ * k * c') * k := by rw [hrck]; group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hcc hk₄) hk
-  exact mem_of_sq_mem (t6_odd_of_pGroup h.prime h.p_ne_two hRp hr) hrr
+  exact mem_of_sq_mem_of_odd (odd_orderOf_of_isPGroup h.prime h.p_ne_two hRp hr) hrr
 
 theorem R_le_R₂' (h : T6Ctx N u p) {R : Subgroup G} (hRp : IsPGroup p ↥R) (hRC : R ≤ C₂ N)
     (hRinv : ∀ r ∈ R, N.z * r * N.z⁻¹ * r ∈ N.X₂) : R ≤ R₂ N p := by
@@ -125,7 +127,7 @@ theorem R_le_R₂' (h : T6Ctx N u p) {R : Subgroup G} (hRp : IsPGroup p ↥R) (h
   have hSc : (S : Subgroup ↥(Wsub N)).Characteristic := Sylow.characteristic_of_normal S hSn
   set P : Subgroup G := (S : Subgroup ↥(Wsub N)).map (Wsub N).subtype with hP
   have hPnorm : Subgroup.normalizer (Wsub N : Set G) ≤ Subgroup.normalizer (P : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hMW : M₂ N ≤ Subgroup.normalizer (Wsub N : Set G) := fun m hm =>
     Subgroup.mem_normalizer_fintype (fun w hw => Wsub_norm hm hw)
   have hPW : P ≤ Wsub N := Subgroup.map_subtype_le _

@@ -57,7 +57,7 @@ theorem exists_elemAb16 {X : Type*} [Group X] [Finite X] (ρ : X →* alternatin
   have hmem : ∀ y : X, y ∈ (E.subgroupOf (alternatingGroup (Fin 9))).comap ρ ↔ π y ∈ E :=
     fun y => Iff.rfl
   refine ⟨(E.subgroupOf (alternatingGroup (Fin 9))).comap ρ,
-    SU1.isElemAbelian_iff.mpr ⟨fun a ha b hb => comm_of_sq_eq_one E hsq ((hmem a).mp ha)
+    EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨fun a ha b hb => comm_of_sq_eq_one E hsq ((hmem a).mp ha)
       ((hmem b).mp hb), fun a ha => ?_⟩, ?_⟩
   · rw [pow_two]
     exact hsq a ((hmem a).mp ha)

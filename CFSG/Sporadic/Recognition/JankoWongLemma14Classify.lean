@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma14Sylow
 public import CFSG.Sporadic.Recognition.JankoWongSDKernel
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_6
 
 public section
 
@@ -77,7 +78,7 @@ theorem Kπ_surjective : Function.Surjective c.Kπ := QuotientGroup.mk'_surjecti
 theorem ker_Kπ : c.Kπ.ker = CFSG.oddCore ↥c.NG := QuotientGroup.ker_mk' _
 
 theorem odd_card_ker_Kπ : Odd (Nat.card c.Kπ.ker) := by
-  rw [c.ker_Kπ]; exact CFSG.ABGDGroups.odd_card_oddCore _
+  rw [c.ker_Kπ]; exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
 
 theorem mem_oddCore_iff_mem_OG
     (y : ↥c.NG) : y ∈ CFSG.oddCore ↥c.NG ↔ (y : G) ∈ c.OG := by
@@ -105,7 +106,7 @@ theorem not_hasNormalPComplement_NG :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨g, hgNG, hgO, n, hgn⟩ := c.exists_three_element_NG
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp hXcop
-  have hXle : X ≤ CFSG.oddCore ↥c.NG := le_oddCore_of_normal_odd X hXn hXodd
+  have hXle : X ≤ CFSG.oddCore ↥c.NG := BrauerSuzuki.Helpers.normal_odd_le_oddCore X hXn hXodd
   have hodd : Odd (Nat.card (Subgroup.zpowers (⟨g, hgNG⟩ : ↥c.NG))) := by
     rw [Nat.card_zpowers, Subgroup.orderOf_mk]
     have hd : orderOf g ∣ 3 ^ n := orderOf_dvd_of_pow_eq_one hgn
@@ -137,7 +138,7 @@ theorem SBar_eq_map :
 
 theorem nonempty_SD_equiv_SBar :
     Nonempty (SemidihedralGroup 4 ≃* ↥(c.SBar : Subgroup c.Kbar)) := by
-  obtain ⟨e⟩ := CFSG.QuasiDihedralFusion.nonempty_sylow_equiv_map c.Kπ c.Kπ_surjective
+  obtain ⟨e⟩ := DisconnectedInvolutionGraph.Helpers.odd_kernel_sylow_equiv c.Kπ c.Kπ_surjective
     c.odd_card_ker_Kπ c.SylBn
   exact ⟨c.BgEquiv.trans ((Subgroup.subgroupOfEquivOfLe c.Bg_le_NG).symm.trans
     ((MulEquiv.subgroupCongr (c.SylBn_coe).symm).trans e))⟩
@@ -160,7 +161,7 @@ theorem zbar_ne_one
   have hord : orderOf c.zNG = 2 :=
     orderOf_eq_prime c.zNG_sq (fun e => z_ne_one' (S := S) (congrArg Subtype.val e))
   rw [hord] at h1
-  exact (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore _))
+  exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _))
     (even_iff_two_dvd.mpr h1)
 
 theorem zbar_mem_SBar :

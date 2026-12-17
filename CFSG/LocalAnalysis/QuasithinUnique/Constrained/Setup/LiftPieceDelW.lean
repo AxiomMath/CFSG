@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceKlei
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceDict
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceCampbell
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -17,23 +18,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 open scoped Multiplicative MatrixGroups LinearAlgebra.Projectivization commutatorElement
 
 namespace Piece
-
-theorem forall_eq_of_five {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (h5 : Fintype.card Ω = 5)
-    {a b c d e : Ω} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hae : a ≠ e) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hbe : b ≠ e) (hcd : c ≠ d) (hce : c ≠ e) (hde : d ≠ e) :
-    ∀ t : Ω, t = a ∨ t = b ∨ t = c ∨ t = d ∨ t = e := by
-  classical
-  have hcard : ({a, b, c, d, e} : Finset Ω).card = Fintype.card Ω := by
-    rw [h5, Finset.card_insert_of_notMem (by simp [hab, hac, had, hae]),
-      Finset.card_insert_of_notMem (by simp [hbc, hbd, hbe]),
-      Finset.card_insert_of_notMem (by simp [hcd, hce]),
-      Finset.card_insert_of_notMem (by simp [hde]), Finset.card_singleton]
-  have hU := Finset.eq_univ_of_card _ hcard
-  intro t
-  have ht : t ∈ ({a, b, c, d, e} : Finset Ω) := by
-    rw [hU]
-    exact Finset.mem_univ t
-  simpa using ht
 
 theorem exists_mem_modComm_map {G : Type} [Group G] {V : Subgroup G} (A : Subgroup (MulAut V))
     {φ : MulAut V} (hφ : ∀ a ∈ A, φ * a * φ⁻¹ ∈ A) {g : G} (hg : g ∈ modComm V A) :
@@ -86,7 +70,7 @@ theorem delWProp
   have hSM : baum R ≤ M := (inf_le_left : baum R ≤ R).trans hS.max.1
   have hMP : ¬ P ≤ M := hmin.not_le
   have hVS : V ≤ baum R := hcore.V_le_S
-  have hWV : modComm V Fs ≤ V := Piece.modComm_le' V Fs
+  have hWV : modComm V Fs ≤ V := PieceDel.modComm_le_V V Fs
   have hWS : modComm V Fs ≤ baum R := hWV.trans hVS
   have hWP : modComm V Fs ≤ P := hWS.trans hSP
   obtain ⟨⟨W₀, hW1, hW2, hW3, θ, hmax, himg⟩⟩ := even_SL2_original_images hS ctx.comps
@@ -111,7 +95,7 @@ theorem delWProp
   obtain ⟨-, -, ψs, βs, As, h5, hDA, hall⟩ := himg.deleted hdel
   obtain ⟨hcompat, halt, hAle, a, b, c, d, ω, hab, hac, had, hbc, hbd, hcd, hωa, hωb, hωc, hωd,
     hAimg, -, -⟩ := hall i
-  have hallpts := Piece.forall_eq_of_five h5 hab hac had hωa.symm hbc hbd hωb.symm hcd hωc.symm
+  have hallpts := forall_eq_five h5 hab hac had hωa.symm hbc hbd hωb.symm hcd hωc.symm
     hωd.symm
   have hFs' : Fs.map ψ ≤ (Lc i).map ψ := Subgroup.map_mono hseed.le
   have hcard' : Nat.card ↥(Fs.map ψ) = 3 := by
@@ -139,7 +123,7 @@ theorem delWProp
     have := key p⁻¹ (P.inv_mem hp) _ h
     simpa [mul_assoc] using this
   have helem : IsElemAbelian 2 (modComm V Fs) :=
-    Campbell.isElemAbelian_mono hS.reduced.2.2.1 hWV
+    RankThree.S4Free.isElemAbelian_of_le hS.reduced.2.2.1 hWV
   have hcardWa : Nat.card ↥(modComm V Fs) = 4 := by
     rw [Nat.card_congr (Piece.modCommEquiv' θ Fs).toEquiv]
     exact (Nat.card_congr (Multiplicative.toAdd : Multiplicative _ ≃ _)).trans hcardW
@@ -168,10 +152,10 @@ theorem delWProp
     have h1 : f₁ (vecOf θ u) = vecOf θ u := by
       rw [← hφ₁ψ]
       show binPsi θ φ₁ (vecOf θ u) = vecOf θ u
-      rw [Piece.binPsi_vecOf', hfix]
+      rw [binPsi_vecOf, hfix]
     have h0 := hf₁fix _ hw h1
-    apply Piece.vecOf_injective' θ
-    rw [h0, Piece.vecOf_one']
+    apply vecOf_injective θ
+    rw [h0, vecOf_one]
   have hFsP : Fs ≤ autOn P V := by
     rw [himage.image]
     exact le_sup_left
@@ -179,8 +163,8 @@ theorem delWProp
     rw [hDA]
     exact (le_iSup As i) hx₁A
   obtain ⟨y₁, hy₁, hyx₁⟩ := hx₁D
-  obtain ⟨g', hg'J, rfl⟩ := mem_autOn_iff.1 hy₁
-  have hg'S : (g' : G) ∈ baum R := thompsonJ_le_baum' R hg'J
+  obtain ⟨g', hg'J, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy₁
+  have hg'S : (g' : G) ∈ baum R := C1GN.thompsonJ_le_baum R hg'J
   have hg'P : (g' : G) ∈ P := hSP hg'S
   have hmove : ∃ u : ↥(modComm V Fs), (g' : G) * (u : G) ≠ (u : G) * g' := by
     by_contra hcon
@@ -190,10 +174,10 @@ theorem delWProp
     have hc := hcon ⟨_, hu₀⟩
     have h2 : conjAct V g' (elOf θ w₁) = elOf θ w₁ := by
       apply Subtype.ext
-      rw [coe_conjAct_apply]
+      rw [Quasithin.F95gens_conjAct_apply]
       have hc' : (g' : G) * ((elOf θ w₁ : ↥V) : G) = ((elOf θ w₁ : ↥V) : G) * g' := hc
       rw [hc', mul_inv_cancel_right]
-    have h3 := Piece.binPsi_vecOf' θ (conjAct V g') (elOf θ w₁)
+    have h3 := binPsi_vecOf θ (conjAct V g') (elOf θ w₁)
     rw [h2, vecOf_elOf] at h3
     rw [← hyx₁]
     exact h3
@@ -242,7 +226,7 @@ theorem delWProp
     refine Subgroup.subset_closure ⟨hFsP hφ₁Fs, ?_⟩
     rw [orderOf_eq_prime hφ₁3 hφ₁ne]
     decide
-  obtain ⟨b, hbB, hbφ⟩ := mem_autOn_iff.1 hφ₁odd
+  obtain ⟨b, hbB, hbφ⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ₁odd
   have hker' : ψU.toMonoidHom.ker =
       (Subgroup.centralizer (oddOrderSubgroup P : Set G)).subgroupOf (modComm V Fs) := by
     ext u
@@ -258,7 +242,7 @@ theorem delWProp
       have hfix : φ₁ ⟨u, hV⟩ = ⟨u, hV⟩ := by
         rw [← hbφ]
         apply Subtype.ext
-        rw [coe_conjAct_apply, hc, mul_inv_cancel_right]
+        rw [Quasithin.F95gens_conjAct_apply, hc, mul_inv_cancel_right]
       have h' := hφ₁fix ⟨u, hV⟩ u.2 hfix
       have h1 : u = 1 := Subtype.ext (congrArg (fun x : ↥V => (x : G)) h')
       rw [h1]

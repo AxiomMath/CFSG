@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153G23
 public import CFSG.Quasithin.EmptyFaithful.SzN3Lin2
 public import CFSG.Quasithin.Background.C1PackS15348
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,50 +36,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_commutator' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (A : Set G) → g ∈ Subgroup.normalizer (B : Set G) →
-      ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-    intro g hA hB x hx
-    have hle : ⁅A, B⁆ ≤ (⁅A, B⁆).comap (MulAut.conj g).toMonoidHom := by
-      refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-      show g * ⁅a, b⁆ * g⁻¹ ∈ ⁅A, B⁆
-      have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-        ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-    exact hle hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hA hB x hx, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hA) (inv_mem hB) _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_conjSub {g t' : G} {Q : Subgroup G}
-    (h : t'⁻¹ * g * t' ∈ Subgroup.normalizer (Q : Set G)) :
-    g ∈ Subgroup.normalizer ((B6.conjSub t' Q : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [B6.mem_conjSub, B6.mem_conjSub]
-  have h1 := Subgroup.mem_normalizer_iff.mp h (t'⁻¹ * x * t')
-  have e : t'⁻¹ * g * t' * (t'⁻¹ * x * t') * (t'⁻¹ * g * t')⁻¹ = t'⁻¹ * (g * x * g⁻¹) * t' := by
-    group
-  rw [e] at h1
-  exact h1
-
-theorem isPGroup_conjSub {Q : Subgroup G} (hQ : IsPGroup 2 Q) (g : G) :
-    IsPGroup 2 ↥(B6.conjSub g Q) := by
-  intro x
-  obtain ⟨k, hk⟩ := hQ ⟨g⁻¹ * (x : G) * g, B6.mem_conjSub.mp x.2⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have h1 : (g⁻¹ * (x : G) * g) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have e : (x : G) ^ 2 ^ k = g * (g⁻¹ * (x : G) * g) ^ 2 ^ k * g⁻¹ := by
-    rw [← conj_pow]
-    group
-  simp [e, h1]
-
 theorem closing_core [Finite G] {Q L S T Y : Subgroup G} {t' : G} (hQL : Q ≤ L) (hQ2 : IsPGroup 2 Q)
     (hQ0 : Q ≠ ⊥) (hLQ : L ≤ Subgroup.normalizer (Q : Set G))
     (hSQ : S ≤ Subgroup.normalizer (Q : Set G)) (hYQ : Y ≤ Subgroup.normalizer (Q : Set G))
@@ -99,12 +57,12 @@ theorem closing_core [Finite G] {Q L S T Y : Subgroup G} {t' : G} (hQL : Q ≤ L
       rw [e]
       exact Q.mul_mem h1 hx
     have hQ'N : Q' ≤ Subgroup.normalizer (Q : Set G) := fun q' hq' =>
-      B6.mem_normalizer_of_forall_mem (hcQ q' hq') (fun x hx => by
+      r5e_mem_normalizer_of_conj (hcQ q' hq') (fun x hx => by
         have := hcQ q'⁻¹ (Q'.inv_mem hq') x hx
         simpa using this)
-    have hQ'2 : IsPGroup 2 Q' := isPGroup_conjSub hQ2 t'
+    have hQ'2 : IsPGroup 2 Q' := S153F.isPGroup_conjSub hQ2 t'
     intro x
-    obtain ⟨k, hk⟩ := C1Pack153.exists_pow_mem_of_mem_sup_two hQ'2 hQ'N x.2
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hQ'2 hQ'N x.2
     obtain ⟨j, hj⟩ := hQ2 ⟨(x : G) ^ 2 ^ k, hk⟩
     refine ⟨k + j, Subtype.ext ?_⟩
     have h1 : ((x : G) ^ 2 ^ k) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
@@ -124,13 +82,13 @@ theorem closing_core [Finite G] {Q L S T Y : Subgroup G} {t' : G} (hQL : Q ≤ L
             ((le_sup_right : Q' ≤ Q ⊔ Q') hq')
       exact hle hx
     intro l hl
-    exact B6.mem_normalizer_of_forall_mem (fun x hx => hcL l hl x hx)
+    exact r5e_mem_normalizer_of_conj (fun x hx => hcL l hl x hx)
       (fun x hx => by simpa using hcL l⁻¹ (L.inv_mem hl) x hx)
   ·
     have hSW : ∀ s ∈ S, s ∈ Subgroup.normalizer ((Q ⊔ Q' : Subgroup G) : Set G) := by
       intro s hs
       refine Subgroup.inf_normalizer_le_normalizer_sup Q Q' ⟨hSQ hs, ?_⟩
-      refine mem_normalizer_conjSub ?_
+      refine S153F.mem_normalizer_conjSub_of_conj ?_
       have h1 : t'⁻¹ * s * t'⁻¹⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp (hTS (inv_mem ht'T)) s).mp hs
       exact hSQ (by simpa using h1)
     have hTW : ∀ x ∈ T, x ∉ S → B6.conjSub x (Q ⊔ Q') = Q ⊔ Q' := by
@@ -151,7 +109,7 @@ theorem closing_core [Finite G] {Q L S T Y : Subgroup G} {t' : G} (hQL : Q ≤ L
   ·
     intro y hy
     refine Subgroup.inf_normalizer_le_normalizer_sup Q Q' ⟨hYQ hy, ?_⟩
-    refine mem_normalizer_conjSub (hYQ ?_)
+    refine S153F.mem_normalizer_conjSub_of_conj (hYQ ?_)
     have := (Subgroup.mem_normalizer_iff.mp (hTY (inv_mem ht'T)) y).mp hy
     simpa using this
 
@@ -186,7 +144,7 @@ theorem l3Closing_of_named_inputs (h37 : A37ForSQTK)
       have := (Subgroup.mem_normalizer_iff.mp (hTS (inv_mem ht'T)) s).mp hs
       simpa using this
     rw [← hc1]
-    exact mem_normalizer_conjSub (hSV₁ h1)
+    exact S153F.mem_normalizer_conjSub_of_conj (hSV₁ h1)
   have hSYL : Sgp153 T V₁ ≤ Subgroup.normalizer (YL153 Yp L : Set G) := by
     rcases hlab with ⟨h1, -⟩ | ⟨h1, -⟩
     · rw [h1]; exact szN3_S_le_normalizer_oTwoUpper hyp inf_le_left hSV₁
@@ -228,12 +186,12 @@ theorem l3Closing_of_named_inputs (h37 : A37ForSQTK)
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
   have hQ0 : Q ≠ ⊥ := fun h => hU0 (eq_bot_iff.mpr (h ▸ hUQ))
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := fun l hl =>
-    mem_normalizer_commutator' (hOL hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hOL hl) (Subgroup.le_normalizer hl)
   have hSQ : Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := fun s hs =>
-    mem_normalizer_commutator' (hNO s (hSL hs) (hSR hs)) (hSL hs)
+    mem_normalizer_commutator_of_mem (hNO s (hSL hs) (hSR hs)) (hSL hs)
   have hYQ : Y153 Mc M ≤ Subgroup.normalizer (Q : Set G) := fun y hy => by
     have hy' : y ∈ Yp := hYY ▸ hy
-    exact mem_normalizer_commutator' (hNO y (hYpL hy') (hYpR hy')) (hYpL hy')
+    exact mem_normalizer_commutator_of_mem (hNO y (hYpL hy') (hYpR hy')) (hYpL hy')
   have hTY : T ≤ Subgroup.normalizer (Y153 Mc M : Set G) := fun x hx =>
     le_normalizer_Y153 Mc M (hyp.T_le hx)
   have hidx : (Sgp153 T V₁).relIndex T = 2 := hh.decomp.relIndex_nS hyp

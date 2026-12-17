@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.BfsPinSliceSound
 public import CFSG.Certificates.Kernel.MonsterB.ArrBfsSound
 public import CFSG.Certificates.Kernel.RankThree.F2Perm
 public import CFSG.Certificates.Kernel.Spor.BindList
+import CFSG.Init.Prelude
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.Monster.B.Co2 CFSG.Monst
 open CFSG.RankThree.Native CFSG.Monster.B.Fischer CFSG.KC.Bfs
 open CFSG.KLie.CT (fget)
 
-theorem nIf_ite (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem genStep_eq (n w m : Nat) (T : Nat → Nat) (t row g k c : Nat) :
     genStep n w m T t row g k c =
       if c = 0 then 0
@@ -28,7 +23,7 @@ theorem genStep_eq (n w m : Nat) (T : Nat → Nat) (t row g k c : Nat) :
         (if T (fget row k 16) = pcomp n w m g t then c else 0)
       else if fget row k 16 = c then (if T c = pcomp n w m g t then c + 1 else 0) else 0 := by
   unfold genStep
-  simp only [strictN_app, nIf_ite, Nat.beq_eq, Nat.blt_eq]
+  simp only [QMdlK.strictN_q, nIf_eq, Nat.beq_eq, Nat.blt_eq]
 
 theorem genStep_zero (n w m : Nat) (T : Nat → Nat) (t row g k : Nat) :
     genStep n w m T t row g k 0 = 0 := by
@@ -86,7 +81,7 @@ theorem pointRec_eq {n w m ng : Nat} {G T E : Nat → Nat} (i : Nat) : ∀ r, r 
     have e2 : Nat.succ (ng - (r + 1)) = ng - r := by omega
     have s1 : pointRec n w m ng G T E i (r + 1) c = pointRec n w m ng G T E i r
         (genStep n w m T (T i) (E i) (G (Nat.sub (Nat.sub ng r) (nat_lit 1)))
-          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := strictN_app _ _
+          (Nat.sub (Nat.sub ng r) (nat_lit 1)) c) := QMdlK.strictN_q _ _
     have s2 : pointF n w m G T E i (r + 1) (ng - (r + 1)) c = pointF n w m G T E i r
         (Nat.succ (ng - (r + 1)))
         (genStep n w m T (T i) (E i) (G (ng - (r + 1))) (ng - (r + 1)) c) := rfl
@@ -99,7 +94,7 @@ theorem pointStep_eq {n w m ng : Nat} {G T E : Nat → Nat} (i c : Nat) :
   rw [Nat.sub_self] at h
   rw [← h]
   unfold pointStep
-  rw [strictN_app, strictN_app]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   rfl
 
 theorem pointF_zero {n w m : Nat} {G T E : Nat → Nat} (i : Nat) :
@@ -217,17 +212,13 @@ theorem bfsK_points {n w ng N : Nat} {G T E S : Nat → Nat} (Q : Nat → Prop)
   obtain ⟨-, hQN, hcl⟩ := runF_spec Q hQ N 0 1 N hR hN hc1 (fun i hi => absurd hi (by omega))
   exact ⟨Nat.pos_of_ne_zero hN, hT, hQN, fun i hi k hk => hcl i (by omega) k hk⟩
 
-theorem unpack_get' {n w P p : Nat} (hp : p < n) : (unpack n w P)[p]! = pg w (mask w) P p := by
-  unfold unpack
-  rw [getElem!_pos _ p (by rw [Array.size_ofFn]; exact hp), Array.getElem_ofFn]
-
 theorem keyA_unpack {n w : Nat} {ps : List Nat} (hps : ∀ p ∈ ps, p < n) (P : Nat) :
     keyA n ps (unpack n w P) = pkeyK n w ps P := by
   unfold keyA
   induction ps with
   | nil => rfl
   | cons p ps ih =>
-    have e1 : (unpack n w P)[p]! = pg w (mask w) P p := unpack_get' (hps p List.mem_cons_self)
+    have e1 : (unpack n w P)[p]! = pg w (mask w) P p := SporSch.unpack_getT (hps p List.mem_cons_self)
     rw [List.map_cons, Nat.ofDigits_cons, ih fun q hq => hps q (List.mem_cons_of_mem p hq)]
     erw [e1]
     rfl
@@ -238,7 +229,7 @@ theorem keysK_spec {n w : Nat} {ps : List Nat} {N : Nat} {T : Nat → Nat}
   have hlt : ∀ i < N, ∀ j < i, pkeyK n w ps (T i) ≠ pkeyK n w ps (T j) := by
     intro i hi j hj e
     have h1 := allN_spec h i hi
-    rw [strictB_app] at h1
+    rw [CFSG.KS.Raw.strictB_eq] at h1
     have h2 := allN_spec h1 j hj
     rw [e, Nat.beq_refl] at h2
     exact Bool.false_ne_true h2

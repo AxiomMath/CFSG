@@ -20,6 +20,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Stmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Open
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt42
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt5
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,30 +31,16 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 open scoped MatrixGroups
 
-theorem isQuasisimple_sl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    CFSG.IsQuasisimple SL(2, F) :=
-  CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_sl2 h4
-
-theorem even_card_sl2 {F : Type} [Field F] [Finite F] : Even (Nat.card SL(2, F)) := by
-  rw [CFSG.RankThree.SubgroupLists.card_sl2_field]
-  rcases Nat.even_or_odd (Nat.card F) with h | h
-  · exact h.mul_right _
-  · obtain ⟨k, hk⟩ := h
-    refine Even.mul_left ⟨2 * k ^ 2 + 2 * k, ?_⟩ _
-    rw [hk]
-    have : (2 * k + 1) ^ 2 = 2 * (2 * k ^ 2 + 2 * k) + 1 := by ring
-    omega
-
 theorem odd_normal_bot_of_sl2 {I : Type} [Group I] {F : Type} [Field F] [Finite F]
     (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F) (e : I ≃* SL(2, F))
     {M : Subgroup I} (hM : M.Normal) (hMo : Odd (Nat.card M)) : M = ⊥ := by
   have hq : CFSG.IsQuasisimple I :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_sl2 h4)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (ComponentClassification.CatFactsSp4.isQuasisimple_SL2' h4)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hM with htop | hle
   · exfalso
     have h1 : Nat.card I = Nat.card M := by rw [htop, Subgroup.card_top]
     have h2 : Nat.card I = Nat.card SL(2, F) := Nat.card_congr e.toEquiv
-    have h3 : Even (Nat.card I) := by rw [h2]; exact even_card_sl2
+    have h3 : Even (Nat.card I) := by rw [h2]; exact OddAut.SL2Odd.even_card_sl2
     rw [h1] at h3
     exact (Nat.not_even_iff_odd.2 hMo) h3
   · have hc : Nat.card (center I) = 2 := by
@@ -138,7 +127,7 @@ theorem pPrimeCore_sl2_prod {A : Type} [Group A] {I₁ I₂ : Subgroup A} {F₁ 
   rw [eq_bot_iff]
   intro k hk
   have hkN : (k : A) ∈ N := Subgroup.mem_map.2 ⟨k, hk, rfl⟩
-  obtain ⟨a, ha, b, hb, hkab⟩ := exists_mul_of_mem_sup' comm k.2
+  obtain ⟨a, ha, b, hb, hkab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm comm k.2
   rw [hkab] at hkN
   have h1 := sq_eq_one_of_mem_odd_normal hodd₁ h4₁ e₁ comm hN hNo ha hb hkN
   have hkN' : b * a ∈ N := by rw [← comm a ha b hb]; exact hkN
@@ -187,11 +176,6 @@ theorem uniHom_injective (F : Type) [Field F] : Function.Injective (uniHom F) :=
   simp only [uniHom_apply, coe_uniSL] at this
   simpa using this
 
-theorem pow_char_eq_one {F : Type} [Field F] {p : ℕ} [CharP F p] (a : Multiplicative F) :
-    a ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  simp [toAdd_pow, nsmul_eq_mul, CharP.cast_eq_zero]
-
 theorem exists_unip_prod {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁]
     [Finite F₂] (S : Shape Y F₁ F₂) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hc₁ : ∃ a, Nat.card F₁ = p ^ a) (hc₂ : ∃ b, Nat.card F₂ = p ^ b) :
@@ -216,12 +200,12 @@ theorem exists_unip_prod {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [F
   have hf₁p : ∀ a, f₁ a ^ p = 1 := by
     intro a
     simp only [f₁, MonoidHom.comp_apply, Subgroup.subtype_apply]
-    rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, pow_char_eq_one, map_one, map_one]
+    rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, multiplicative_pow_char, map_one, map_one]
     simp
   have hf₂p : ∀ b, f₂ b ^ p = 1 := by
     intro b
     simp only [f₂, MonoidHom.comp_apply, Subgroup.subtype_apply]
-    rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, pow_char_eq_one, map_one, map_one]
+    rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, multiplicative_pow_char, map_one, map_one]
     simp
   have hcomm : ∀ a b, Commute (f₁ a) (f₂ b) := by
     intro a b
@@ -258,8 +242,8 @@ theorem exists_unip_prod {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [F
   · rintro _ ⟨x, rfl⟩
     rw [← map_pow]
     have : x ^ p = 1 :=
-      Prod.ext (by simpa [Prod.pow_fst] using pow_char_eq_one x.1)
-        (by simpa [Prod.pow_snd] using pow_char_eq_one x.2)
+      Prod.ext (by simpa [Prod.pow_fst] using multiplicative_pow_char x.1)
+        (by simpa [Prod.pow_snd] using multiplicative_pow_char x.2)
     rw [this, map_one]
   · rw [Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv.symm, Nat.card_prod]
     rfl

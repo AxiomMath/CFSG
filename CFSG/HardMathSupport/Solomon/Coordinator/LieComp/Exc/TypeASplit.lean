@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSU
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,23 +30,6 @@ section Construction
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
   {ta : Fin τ.rank → Lˣ}
-
-theorem finite_card_fixSubfield {L : Type} [Field L] [IsAlgClosed L] {r n : ℕ} [Fact r.Prime]
-    [CharP L r] (hn : 0 < n) (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ (r ^ n)) :
-    Finite (fixSubfield σ) ∧ Nat.card (fixSubfield σ) = r ^ n := by
-  obtain ⟨hfinset, hcardset⟩ := ncard_pow_eq_self (L := L) r n hn
-  have hset : (fixSubfield σ : Set L) = {c : L | c ^ (r ^ n) = c} := by
-    ext c
-    show c ∈ fixSubfield σ ↔ _
-    rw [mem_fixSubfield, hσ]
-    rfl
-  have hfinK : Finite (fixSubfield σ) := by
-    have h1 : (fixSubfield σ : Set L).Finite := by rw [hset]; exact hfinset
-    exact h1.to_subtype
-  refine ⟨hfinK, ?_⟩
-  have h1 : Nat.card (fixSubfield σ) = (fixSubfield σ : Set L).ncard :=
-    Nat.card_coe_set_eq (fixSubfield σ : Set L)
-  rw [h1, hset, hcardset]
 
 theorem split_exists_hom (hT : rootDiagUnit τ ta ∈ S.D.torus)
     (i : KernelComponent (rootCharHom ta)) {ν : ℕ} (hν : 3 ≤ ν)
@@ -150,7 +134,7 @@ theorem split_exists_hom (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab, hd' a, hd' b]
       simp only [Units.val_mul, Units.val_inv_eq_inv_val, inv_inv,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -209,7 +193,7 @@ theorem split_exists_hom (hT : rootDiagUnit τ ta ∈ S.D.torus)
     intro c
     ext i j
     simp only [ι, Matrix.SpecialLinearGroup.map_apply_coe,
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     exact (mem_fixSubfield σQ).1 (c i j).2
   have hιrange : ∀ Y : SL(ν, L), Matrix.SpecialLinearGroup.map σQ.toRingHom Y = Y →
       ∃ c : SL(ν, ↥K), ι c = Y := by
@@ -217,7 +201,7 @@ theorem split_exists_hom (hT : rootDiagUnit τ ta ∈ S.D.torus)
     refine exists_map_eq_of_forall_mem_range K.subtype_injective Y fun i j => ?_
     have := congrArg (fun Z : SL(ν, L) => (Z : Matrix (Fin ν) (Fin ν) L) i j) hY
     simp only [Matrix.SpecialLinearGroup.map_apply_coe,
-      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom] at this
+      Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at this
     exact ⟨⟨_, (mem_fixSubfield σQ).2 this⟩, rfl⟩
   let θ : SL(ν, ↥K) →* ModGL τ L := (MulAut.conj z).toMonoidHom.comp (ψ.comp ι)
   have hθ : ∀ c : SL(ν, ↥K), θ c = z * ψ (ι c) * z⁻¹ := fun c => rfl
@@ -263,7 +247,7 @@ theorem split_exists_hom (hT : rootDiagUnit τ ta ∈ S.D.torus)
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : Matrix.SpecialLinearGroup.map σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     obtain ⟨c₀, hc₀⟩ := hιrange _ hfixc
     refine ⟨c₀, ?_⟩

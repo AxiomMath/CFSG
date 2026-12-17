@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S5BAux
 public import CFSG.Quasithin.MS93.S5Q2UC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -98,7 +100,7 @@ theorem not_cX_le_xm_of_even (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam 
   have hF : Nat.card F = 2 := by
     rw [Nat.card_eq_fintype_card]
     simpa using hd.card_eq
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβadj := adj_baseA_baseB (puAmalgam h.le)
   set δ := geo _ (baseA (puAmalgam h.le)) α' 2 with hδ
   set J := S5.jOff h.le L 2 (baseA (puAmalgam h.le)) (baseB _) with hJdef
@@ -112,7 +114,7 @@ theorem not_cX_le_xm_of_even (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam 
   have hβδ : (puAmalgam h.le).treeGraph.Adj (baseB _) δ := by
     have := adj_geo _ (u := baseA (puAmalgam h.le)) (w := α') (i := 1) (by omega)
     rwa [hαβ] at this
-  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (not_isMVtx_baseB _)
+  have hδM : IsMVtx _ δ := (isMVtx_iff_of_adj _ hβδ.symm).2 (PU.not_isMVtx_baseB _)
   obtain ⟨g, hg, hgα⟩ := exists_mem_stab_smul _ hαβadj.symm hβδ
   have hgβ : g • baseB (puAmalgam h.le) = baseB _ := (mem_stab _).1 hg
   have hJg : Jδ = J.map (MulAut.conj g).toMonoidHom := by
@@ -122,12 +124,12 @@ theorem not_cX_le_xm_of_even (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam 
   have hTg : Tβ.map (MulAut.conj g).toMonoidHom = Tβ := by
     rw [hTβ, ← qv_smul, hgβ]
   have hTst : Tβ ≤ stab _ (baseA (puAmalgam h.le)) := qv_le_stab_of_adj _ hαβadj.symm
-  have hT2 : IsPGroup 2 ↥Tβ := isPGroup_qv _ h20 (not_isMVtx_baseB _)
+  have hT2 : IsPGroup 2 ↥Tβ := isPGroup_qv _ h20 (PU.not_isMVtx_baseB _)
   have hJT : J ≤ Tβ := S5B.jOff_le_qv h.le L _ _ _
   have hJδT : Jδ ≤ Tβ := S5B.jOff_le_qv h.le L _ _ _
   have hQJ : Qv _ (baseA (puAmalgam h.le)) ≤ J := S5B.qv_le_jOff h (by norm_num) hα hαβadj
   have hQT : Qv _ (baseA (puAmalgam h.le)) ≤ Tβ := qv_le_qv _ h20 hα hαβadj
-  have hTfin : Finite ↥Tβ := finite_qv _ h20 (not_isMVtx_baseB _)
+  have hTfin : Finite ↥Tβ := finite_qv _ h20 (PU.not_isMVtx_baseB _)
   have hQfin : Finite ↥(Qv _ (baseA (puAmalgam h.le))) :=
     Finite.of_injective (Subgroup.inclusion hQT) (Subgroup.inclusion_injective hQT)
   have hJfin : Finite ↥J :=
@@ -144,14 +146,14 @@ theorem not_cX_le_xm_of_even (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam 
   have hJδK : Jδ ≤ Tβ ⊓ Subgroup.centralizer (Cδ : Set (puAmalgam h.le).Universal) := by
     have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hJK
     rw [hKα, Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hTg,
-      ← PU.centralizer_map_mulEquiv, ← hCg, ← hJg] at h1
+      ← centralizer_map_mulEquiv_toMonoidHom, ← hCg, ← hJg] at h1
     exact h1
   have hTKδ : ¬ Tβ ≤ Tβ ⊓ Subgroup.centralizer (Cδ : Set (puAmalgam h.le).Universal) := by
     intro hle'
     apply hTK
     have h1 := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle'
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, ← PU.centralizer_map_mulEquiv,
-      hCg, map_conj_inv_map_conj] at h1
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective, ← centralizer_map_mulEquiv_toMonoidHom,
+      hCg, conj_conj_inv] at h1
     have hTg' : Tβ.map (MulAut.conj g⁻¹).toMonoidHom = Tβ := by
       rw [hTβ, ← qv_smul, (mem_stab _).1 (inv_mem hg)]
     rw [hTg'] at h1

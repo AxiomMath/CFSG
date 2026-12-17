@@ -4,7 +4,8 @@ public import CFSG.Monster.GMS.S4AssemblyIso
 public import CFSG.Monster.GMS.Orbits
 public import CFSG.Monster.GMS.Facts.Interfaces
 public import CFSG.Monster.GMS.S35
-public import Certificates.Certificate3024
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Data.CFSGNative.Co1.Data
 
 public section
 
@@ -65,23 +66,13 @@ theorem isIsoOn_conj_self {c : G} {H : Subgroup G} (hc : c ∈ H) :
       have := H.mul_mem (H.mul_mem (H.inv_mem hc) hx) hc
       rwa [show c⁻¹ * (c * x * c⁻¹) * c = x by group] at this⟩
 
-theorem mem_centralizer_of_conj_eq {x k : G} (h : k * x * k⁻¹ = x) : k ∈ C[x] :=
-  Subgroup.mem_centralizer_singleton_iff.mpr (by
-    calc k * x = k * x * k⁻¹ * k := by group
-      _ = x * k := by rw [h])
-
-theorem conj_mem_centralizer_iff (c x y : G) :
-    c * x * c⁻¹ ∈ C[c * y * c⁻¹] ↔ x ∈ C[y] := by
-  have := mem_centralizer_singleton_map_iff (MulAut.conj c) y x
-  simpa only [MulAut.conj_apply] using this
-
 theorem isIsoOn_conj_centralizer (c y : G) :
     IsIsoOn (fun x => c * x * c⁻¹) C[y] C[c * y * c⁻¹] :=
-  isIsoOn_conj_of_iff c fun x => (conj_mem_centralizer_iff c x y).symm
+  isIsoOn_conj_of_iff c fun x => (conj_mem_centralizer_singleton_iff c x y).symm
 
 theorem conj_inv_mem_centralizer_iff (c x y : G) :
     c⁻¹ * x * c ∈ C[c⁻¹ * y * c] ↔ x ∈ C[y] := by
-  simpa only [inv_inv] using conj_mem_centralizer_iff c⁻¹ x y
+  simpa only [inv_inv] using conj_mem_centralizer_singleton_iff c⁻¹ x y
 
 theorem isIsoOn_conj_inv_centralizer (c y : G) :
     IsIsoOn (fun x => c⁻¹ * x * c) C[y] C[c⁻¹ * y * c] :=

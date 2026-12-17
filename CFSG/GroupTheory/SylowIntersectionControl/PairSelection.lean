@@ -10,6 +10,8 @@ import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.Quasithin.Background.C1GNNotation
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -84,7 +86,7 @@ theorem normalizer_baum_le_normalizer_C₁ (hP : IsPGroup 2 P) :
   intro n hn
   have hbP : IsPGroup 2 (baum P) := hP.to_le (C1GN.baum_le P)
   have h := c.fst_map_conj (baum P) hbP (C1GN.baum_baum P) n
-  rw [map_conj_eq_of_mem_normalizer hn] at h
+  rw [map_conj_eq_of_mem_normalizer' hn] at h
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   unfold C₁
   exact h.symm
@@ -94,7 +96,7 @@ theorem normalizer_baum_le_normalizer_C₂ (hP : IsPGroup 2 P) :
   intro n hn
   have hbP : IsPGroup 2 (baum P) := hP.to_le (C1GN.baum_le P)
   have h := c.snd_map_conj (baum P) hbP (C1GN.baum_baum P) n
-  rw [map_conj_eq_of_mem_normalizer hn] at h
+  rw [map_conj_eq_of_mem_normalizer' hn] at h
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   unfold C₂
   exact h.symm
@@ -108,12 +110,12 @@ end Basic
     change F ∈ ({c.C₁ P, c.C₂ P, omegaOneCenterOf P} : Set (Subgroup G)) at hF
     rcases Set.mem_insert_iff.mp hF with rfl | hF
     · exact (c.C₁_le_omegaOneCenterOf_baum hP).trans
-        ((C1GN.omegaOneCenterOf_le_self (baum P)).trans (C1GN.baum_le P))
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (baum P)).trans (C1GN.baum_le P))
     · rcases Set.mem_insert_iff.mp hF with rfl | hF
       · exact (c.C₂_le_baum hP).trans (C1GN.baum_le P)
       · rw [Set.mem_singleton_iff] at hF
         rw [hF]
-        exact C1GN.omegaOneCenterOf_le_self P
+        exact RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le P
   normalizer_le := by
     intro P hP F hF
     change F ∈ ({c.C₁ P, c.C₂ P, omegaOneCenterOf P} : Set (Subgroup G)) at hF
@@ -155,7 +157,7 @@ private lemma two_not_dvd_relIndex_top [Finite G] {S X : Subgroup G} (hS : IsSyl
 private lemma exists_mul_mem_normalizer [Finite G] {C E T : Subgroup G} (hCE : C ≤ E)
     (hE : E ≤ Subgroup.normalizer (C : Set G)) (hT : IsSylowOf 2 T C) {e : G} (he : e ∈ E) :
     ∃ k ∈ C, ∃ n ∈ Subgroup.normalizer (T : Set G) ⊓ E, e = k * n := by
-  have hCe : C.map (MulAut.conj e).toMonoidHom = C := map_conj_eq_of_mem_normalizer (hE he)
+  have hCe : C.map (MulAut.conj e).toMonoidHom = C := map_conj_eq_of_mem_normalizer' (hE he)
   have hTe : IsSylowOf 2 (T.map (MulAut.conj e).toMonoidHom) C := by
     rw [← hCe]
     exact isSylowOf_map_conj hT e
@@ -204,7 +206,7 @@ private lemma exists_sylow_members_mul_eq [Finite G] {S E : Subgroup G}
     Subgroup.centralizer ((c.C₁ S ⊓ omegaOneCenterOf S : Subgroup G) : Set G)
   let F₂ : Subgroup G := Subgroup.normalizer ((c.C₂ S : Subgroup G) : Set G)
   have hSF₁ : S ≤ F₁ :=
-    le_centralizer_of_le_centerOf (inf_le_right.trans (C1GN.omegaOneCenterOf_le_centerOf S))
+    le_centralizer_of_le_centerOf (inf_le_right.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S))
   have hSF₂ : S ≤ F₂ :=
     Subgroup.le_normalizer.trans ((normalizer_le_normalizer_baum S).trans
       (c.normalizer_baum_le_normalizer_C₂ hS.isPGroup))
@@ -225,13 +227,13 @@ private lemma exists_sylow_members_mul_eq [Finite G] {S E : Subgroup G}
       Subgroup.centralizer_le_normalizer _
     have hnorm : Subgroup.normalizer (c.C₁ S : Set G) ≤
         Subgroup.normalizer (Subgroup.centralizer (c.C₁ S : Set G) : Set G) :=
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup (c.C₁ S)
+      normalizer_le_centralizer_normalizer (c.C₁ S)
     have hbaum : baum (S ⊓ Subgroup.centralizer (c.C₁ S : Set G)) = baum S := by
       refine (baum_eq_of_le ?_ inf_le_left).symm
       refine le_inf (C1GN.baum_le S) ?_
       exact Subgroup.le_centralizer_iff.mpr
         ((c.C₁_le_omegaOneCenterOf_baum hS.isPGroup).trans
-          ((C1GN.omegaOneCenterOf_le_centerOf (baum S)).trans inf_le_right))
+          ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (baum S)).trans inf_le_right))
     refine mul_eq_of_frattini (C := Subgroup.centralizer (c.C₁ S : Set G))
       (T := S ⊓ Subgroup.centralizer (c.C₁ S : Set G)) hC hnorm
       (IsSylowOf.inf_of_le_normalizer (hS.of_le hSE le_top) hC hnorm) ?_ ?_
@@ -251,8 +253,8 @@ private lemma exists_sylow_members_mul_eq [Finite G] {S E : Subgroup G}
   · refine ⟨F₁, hF₁, F₂, hF₂, ?_⟩
     refine mul_eq_of_frattini (C := Subgroup.centralizer (omegaOneCenterOf S : Set G))
       (T := S) (Subgroup.centralizer_le_normalizer _)
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup (omegaOneCenterOf S))
-      (hS.of_le (le_centralizer_of_le_centerOf (C1GN.omegaOneCenterOf_le_centerOf S)) le_top)
+      (normalizer_le_centralizer_normalizer (omegaOneCenterOf S))
+      (hS.of_le (le_centralizer_of_le_centerOf (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S)) le_top)
       ?_ ?_
     · exact Subgroup.centralizer_le Set.inter_subset_right
     · exact (normalizer_le_normalizer_baum S).trans
@@ -282,7 +284,7 @@ theorem controlsSylowIntersections_gomiD_union [Finite G] :
       · have hm := isSylowOf_map_conj hS g
         rw [Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at hm
         exact hm
-      · rw [centralizer_map_mulEquiv, Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
+      · rw [map_centralizer_mulAut, Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
           ← c.C₁_map_conj hS.isPGroup g, omegaOneCenterOf_map_mulEquiv]
     · rw [hX]
       refine ⟨S.map (MulAut.conj g).toMonoidHom, ?_, Or.inr ?_⟩
@@ -300,7 +302,7 @@ theorem controlsSylowIntersections_gomiD_union [Finite G] :
       rcases hX with hX | hX
       · rw [hX]
         exact two_not_dvd_relIndex_top hS (le_centralizer_of_le_centerOf
-          (inf_le_right.trans (C1GN.omegaOneCenterOf_le_centerOf S)))
+          (inf_le_right.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S)))
       · rw [hX]
         exact two_not_dvd_relIndex_top hS (Subgroup.le_normalizer.trans
           ((normalizer_le_normalizer_baum S).trans
@@ -492,7 +494,7 @@ private theorem chosenPair_map_conj (P : Subgroup G → Subgroup G → Subgroup 
     · dsimp only [chosenPair]
       rw [rep_map_conj T g]
       exact map_conjWitness_map_conj
-        (hs.2.1.trans (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self (rep T)))
+        (hs.2.1.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (rep T)))
         hs.2.2.1 g
     · dsimp only [chosenPair]
       rw [rep_map_conj T g]

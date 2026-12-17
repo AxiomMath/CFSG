@@ -31,20 +31,20 @@ theorem tabK_parts {L D P R : Nat → Nat} {nD n : Nat} (h : tabK L D P R nD n =
       (∀ d < nD, D d < 1408 ∧ L (D d) ≠ 0 ∧ L (D d) ≤ n) ∧
       (∀ k < n, R k < 1408 ∧ L (R k) = k + 1) := by
   unfold tabK at h
-  obtain ⟨h1, h⟩ := mkA h
-  obtain ⟨h2, h3⟩ := mkA h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h
   refine ⟨fun x hx hL => ?_, fun d hd => ?_, fun k hk => ?_⟩
   · have e := allN_spec h1 x hx
     have e0 : Nat.beq (L x) 0 = false := Bool.eq_false_iff.2 fun h'' => hL (Nat.eq_of_beq_eq_true h'')
     rw [e0] at e
-    obtain ⟨a, b⟩ := mkA e
+    obtain ⟨a, b⟩ := SporSch.Pf.band_t e
     exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
-  · obtain ⟨a, e⟩ := mkA (allN_spec h2 d hd)
-    obtain ⟨b, c⟩ := mkA e
+  · obtain ⟨a, e⟩ := SporSch.Pf.band_t (allN_spec h2 d hd)
+    obtain ⟨b, c⟩ := SporSch.Pf.band_t e
     refine ⟨Nat.blt_eq.mp a, fun e0 => ?_, Nat.le_of_ble_eq_true c⟩
     rw [e0] at b
     exact Bool.false_ne_true b
-  · obtain ⟨a, b⟩ := mkA (allN_spec h3 k hk)
+  · obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h3 k hk)
     exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
 
 theorem lab_le {L D P R : Nat → Nat} {nD n : Nat} (h : tabK L D P R nD n = true) (x : Fin 1408) :
@@ -66,8 +66,8 @@ theorem blk_of {L D P R : Nat → Nat} {nD n : Nat} (ht : tabK L D P R nD n = tr
   have hR := (h3 (L x.val - 1) (by omega)).1
   have e := allN_spec h (P x.val) hp
   unfold blkPt at e
-  rw [strictB_app] at e
-  obtain ⟨a, b⟩ := mkA e
+  rw [CFSG.KS.Raw.strictB_eq] at e
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t e
   rw [hd] at a b
   have b' : L (pt A (pt B x.val)) = L (pt A (pt B (R (L x.val - 1)))) := Nat.eq_of_beq_eq_true b
   have ex : g ⟨x.val, x.isLt⟩ = g x := rfl
@@ -105,13 +105,13 @@ theorem blk_all (hP : Nat.card ↥P1408 = 177408000) {H : Nat} {c : Equiv.Perm (
     ∀ g ∈ P1408 ⊓ centralizer ({elemW wordB} : Set (Equiv.Perm (Fin 1408))),
       CommAt2 c g → BlkOK L R g ∧ BlkOK L' R' g := by
   unfold shapeK at hs
-  rw [strictB_app] at hs
+  rw [CFSG.KS.Raw.strictB_eq] at hs
   refine forall_of_scan2 hP hs fun i hi j hj hF hc => ?_
   have hev : ∀ x (hx : x < 1408), pt (T0 i) (pt (T1 j) x) = ((t0Q i * t1Q j) ⟨x, hx⟩).val :=
     fun x hx => ev_eq hi hj hx
   have e : comm2 1401 (T0 i) (T1 j) H = true := (comm2_iff hH hi hj).2 hc
   rw [e] at hF
-  obtain ⟨a, b⟩ := mkA hF
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t hF
   exact ⟨blk_of ht hev a, blk_of ht' hev b⟩
 
 theorem eq_one_of_fix (hP : Nat.card ↥P1408 = 177408000) {H : Nat} {c : Equiv.Perm (Fin 1408)}
@@ -123,7 +123,7 @@ theorem eq_one_of_fix (hP : Nat.card ↥P1408 = 177408000) {H : Nat} {c : Equiv.
     (hf' : ∀ k < 2, L' (g (finPt R' k)).val = k + 1) : g = 1 := by
   classical
   unfold kerK at hk
-  rw [strictB_app] at hk
+  rw [CFSG.KS.Raw.strictB_eq] at hk
   let F : Nat → Nat → Bool := fun A B =>
     bAnd(comm2 1401 A B H, bAnd(fixK L R n A B, fixK L' R' 2 A B))
   have hc1 : cnt2 672 120 T0 T1 F = 1 := Nat.eq_of_beq_eq_true hk

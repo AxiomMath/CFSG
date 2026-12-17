@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res8ProofHessConj
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,7 +131,7 @@ theorem exists_orderOf_two_mem_thetaC (he : 1 ≤ e) (hp2 : p ≠ 2) (hiso : Sec
   refine ⟨w * Φ (tM hK hp2 _ isTInv_tOne) * w⁻¹, (mem_thetaC_iff_conj hw _).mp ?_, ?_⟩
   · rw [← thetaC_map_equiv Φ b]
     exact ⟨_, hz, rfl⟩
-  · rw [orderOf_conj_eq, MulEquiv.orderOf_eq, hz2]
+  · rw [Monster.GMS.orderOf_conj_aux, MulEquiv.orderOf_eq, hz2]
 
 theorem mem_of_commute_hessian (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X p e)
     {E : Subgroup X} (hEe : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)
@@ -182,7 +185,7 @@ theorem mem_zpowers_of_mem_thetaC (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X p e)
   have hxb : x * b = b * x := congrArg Subtype.val (hEe.1.is_comm.comm ⟨x, hx⟩ ⟨b, hb⟩)
   have hEeq : E = Subgroup.zpowers x ⊔ Subgroup.zpowers b :=
     eq_sup_zpowers_of_card_nine hE9 hx hb hbo hbx hxb hxo
-  have hyx : y ∈ Subgroup.centralizer ({x} : Set X) := inSubgroup_theta_le _ hy
+  have hyx : y ∈ Subgroup.centralizer ({x} : Set X) := Sec13.RonanStep131b.s1gen_theta_le _ hy
   have hle : Subgroup.zpowers x ⊔ Subgroup.zpowers b ≤ Subgroup.centralizer ({y} : Set X) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
     · rw [Subgroup.mem_centralizer_singleton_iff]
@@ -191,7 +194,7 @@ theorem mem_zpowers_of_mem_thetaC (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X p e)
       exact hyb.symm
   apply hy1
   refine eq_one_of_commute_hessian he hiso hEe hE9 htr
-    (coprime_orderOf_of_mem (not_dvd_card_inSubgroup_theta _) hy) fun c hc => ?_
+    (coprime_orderOf_of_mem (Sec11.not_three_dvd_card_inSubgroup_theta _) hy) fun c hc => ?_
   rw [hEeq] at hc
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hc)).symm
 

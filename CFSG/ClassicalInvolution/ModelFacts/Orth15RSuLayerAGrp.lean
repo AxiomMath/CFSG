@@ -13,7 +13,7 @@ section GroupA
 
 open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models CFSG.LieType.BorelTits
   CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainU
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer isQuasisimple_of_equiv)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer)
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {ω : K}
 
@@ -158,7 +158,7 @@ theorem AData.four_le (h : AData K p f ω) (hq : 5 ≤ p ^ f) : 4 ≤ Nat.card K
   nlinarith
 
 theorem slayer_u0_A (hq : 5 ≤ p ^ f) : SLayer (u0 K p f) (iotaA h).range := by
-  have hQS : CFSG.IsQuasisimple SL(2, K) := InnerL4.isQuasisimple_sl2 (h.four_le hq)
+  have hQS : CFSG.IsQuasisimple SL(2, K) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (h.four_le hq)
   have : Group.IsPerfect SL(2, K) := hQS.1
   have hperf : Group.IsPerfect (iotaA h).range := Group.IsPerfect.range (iotaA h)
   have hcc : c1A h * c1A h = 1 := c1A_mul_self h
@@ -192,7 +192,7 @@ theorem slayer_u0_A (hq : 5 ≤ p ^ f) : SLayer (u0 K p f) (iotaA h).range := by
       rw [Set.mem_singleton_iff] at hH
       subst hH
       refine ⟨le_rfl,
-        isQuasisimple_of_equiv (MonoidHom.ofInjective (iotaA_injective h)) hQS, ?_⟩
+        LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (iotaA_injective h)) hQS, ?_⟩
       intro p' hp h' hh
       exact (iotaA h).range.mul_mem ((iotaA h).range.mul_mem hp hh)
         ((iotaA h).range.inv_mem hp)

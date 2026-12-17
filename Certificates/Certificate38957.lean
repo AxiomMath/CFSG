@@ -9,7 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate38957 : CFSG.GF2W1112.w12UCheck1 () = true :=
-  KernelCo2U.check1
-
 end Certificates

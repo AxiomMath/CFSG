@@ -8,6 +8,12 @@ import CFSG.Holt.H78.Sec4AltSylow
 import CFSG.Holt.H78.Sec4SEAut
 import CFSG.Holt.H78.KernelSplit
 public import CFSG.Holt.H78.Sections
+import CFSG.Mathlib.Algebra.Category.Grp.FiniteGrp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Coset.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,29 +26,12 @@ section GroupFacts
 
 variable {A : Type*} [Group A]
 
-theorem isPGroup_zpowers_of_pow_two_pow_eq_one {x : A} {a : ℕ} (hx : x ^ 2 ^ a = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨a, Subtype.ext ?_⟩
-  change (x ^ n) ^ 2 ^ a = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem exists_odd_pow_isPGroup [Finite A] (c : A) :
-    ∃ m : ℕ, Odd m ∧ ∃ a : ℕ, (c ^ m) ^ 2 ^ a = 1 := by
-  obtain ⟨a, m, hm, hcm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  exact ⟨m, hm, a, by rw [← pow_mul, mul_comm, ← hcm, pow_orderOf_eq_one]⟩
-
-theorem pow_eq_self_of_odd {y : A} (hy : y * y = 1) {m : ℕ} (hm : Odd m) : y ^ m = y := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, sq, hy, one_pow, one_mul]
-
 theorem exists_mem_zpowers_orderOf_eq_two [Finite A] {B : Type*} [Group B] (f : A →* B) {h : A}
     (hh : f h * f h = 1) (hh1 : f h ≠ 1) (hker : ∀ k : A, f k = 1 → Odd (orderOf k)) :
     ∃ u ∈ Subgroup.zpowers h, f u = f h ∧ orderOf u = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm, a, ha⟩ := exists_odd_pow_isPGroup h
-  have hfu : f (h ^ m) = f h := by rw [map_pow, pow_eq_self_of_odd hh hm]
+  obtain ⟨m, hm, a, ha⟩ := exists_odd_pow_two h
+  have hfu : f (h ^ m) = f h := by rw [map_pow, pow_odd_of_mul_self_eq_one hh hm]
   refine ⟨h ^ m, Subgroup.npow_mem_zpowers h m, hfu, ?_⟩
   have hu1 : h ^ m ≠ 1 := fun h1 => hh1 (by rw [← hfu, h1, map_one])
   have hsq : (h ^ m) ^ 2 = 1 := by
@@ -116,8 +105,8 @@ theorem exists_perm_mul_self_eq_one_apply_eq_iff (F : Set Ψ) [DecidablePred (·
       exact iff_of_false (fun h => hτfix ⟨x, hx⟩ (Subtype.ext h)) hx
   · have hτ2 : τ ^ 2 = 1 := by rw [sq, hτ]
     have hct := cycleType_of_pow_prime_eq_one hτ2
-    have hsupp : τ.support = Finset.univ := Finset.eq_univ_of_forall fun x =>
-      Perm.mem_support.mpr (hτfix x)
+    have hsupp : τ.supportFinset = Finset.univ := Finset.eq_univ_of_forall fun x =>
+      Perm.mem_supportFinset_iff.mpr (hτfix x)
     have hsum := sum_cycleType τ
     rw [hct, Multiset.sum_replicate, smul_eq_mul, hsupp, Finset.card_univ] at hsum
     rw [sign_ofSubtype, sign_of_cycleType, hct, Multiset.sum_replicate, Multiset.card_replicate,
@@ -209,21 +198,6 @@ theorem exists_mem_longInv_perm_commute_of_fixed {ū : Perm Ψ} (hū : ū * ū =
 
 end Perm
 
-theorem fusionIsSylowIn_inf_of_forall_conj_mem {K : Type*} [Group K] [Finite K] {p : ℕ}
-    [Fact p.Prime] {S H N : Subgroup K} (hS : fusionIsSylowIn p S H) (hNH : N ≤ H)
-    (hN : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) : fusionIsSylowIn p (S ⊓ N) N := by
-  refine ⟨inf_le_right, hS.2.1.to_le inf_le_left, fun P hPN hP hle => ?_⟩
-  obtain ⟨R, hPR, hR⟩ := exists_fusionIsSylowIn_ge hP (hPN.trans hNH)
-  obtain ⟨k, hk, hkR⟩ := exists_mem_conj_of_fusionIsSylowIn hS hR
-  have hconj : ∀ x ∈ P, k⁻¹ * x * k ∈ S ⊓ N := fun x hx => ⟨(hkR x).mp (hPR hx), by
-    simpa using hN k⁻¹ (inv_mem hk) x (hPN hx)⟩
-  have hcard : Nat.card P ≤ Nat.card ↥(S ⊓ N) := Nat.card_le_card_of_injective
-    (fun x : P => (⟨k⁻¹ * x * k, hconj x x.2⟩ : ↥(S ⊓ N))) (fun x y h => by
-      have h' := congrArg Subtype.val h
-      simp only [mul_left_inj, mul_right_inj] at h'
-      exact Subtype.ext h')
-  exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
-
 section Factor
 
 
@@ -252,7 +226,7 @@ theorem IsHoltFactor.exists_commute_mul_self_eq_one {Ψ : Type} [Fintype Ψ] [De
       rw [Multiset.card_pos]
       intro h0
       exact hm1 (cycleType_eq_zero.mp h0)
-    have h4 : 4 ≤ m.support.card := by
+    have h4 : 4 ≤ m.supportFinset.card := by
       obtain ⟨t, ht⟩ := heven
       omega
     obtain ⟨a₁, ha₁⟩ : ∃ a₁, m a₁ ≠ a₁ := by
@@ -261,15 +235,15 @@ theorem IsHoltFactor.exists_commute_mul_self_eq_one {Ψ : Type} [Fintype Ψ] [De
       exact hm1 (Equiv.ext h)
     set a₂ := m a₁ with ha₂def
     have ha₂ : m a₂ = a₁ := by rw [ha₂def, ← Perm.mul_apply, hm2, Perm.one_apply]
-    obtain ⟨a₃, ha₃⟩ : ∃ a₃ ∈ (m.support.erase a₁).erase a₂, True := by
-      have : 0 < ((m.support.erase a₁).erase a₂).card := by
-        have h1 := Finset.pred_card_le_card_erase (s := m.support) (a := a₁)
-        have h2 := Finset.pred_card_le_card_erase (s := m.support.erase a₁) (a := a₂)
+    obtain ⟨a₃, ha₃⟩ : ∃ a₃ ∈ (m.supportFinset.erase a₁).erase a₂, True := by
+      have : 0 < ((m.supportFinset.erase a₁).erase a₂).card := by
+        have h1 := Finset.pred_card_le_card_erase (s := m.supportFinset) (a := a₁)
+        have h2 := Finset.pred_card_le_card_erase (s := m.supportFinset.erase a₁) (a := a₂)
         omega
       obtain ⟨a₃, h⟩ := Finset.card_pos.mp this
       exact ⟨a₃, h, trivial⟩
     obtain ⟨ha₃₂, ha₃₁, ha₃m⟩ : a₃ ≠ a₂ ∧ a₃ ≠ a₁ ∧ m a₃ ≠ a₃ := by
-      simp only [Finset.mem_erase, Perm.mem_support] at ha₃
+      simp only [Finset.mem_erase, Perm.mem_supportFinset_iff] at ha₃
       exact ⟨ha₃.1.1, ha₃.1.2.1, ha₃.1.2.2⟩
     set a₄ := m a₃ with ha₄def
     have ha₄ : m a₄ = a₃ := by rw [ha₄def, ← Perm.mul_apply, hm2, Perm.one_apply]
@@ -473,9 +447,9 @@ theorem exists_isPGroup_zpowers_of_mem_centralizerImage {V : Subgroup G}
     ∃ c ∈ Subgroup.centralizer (V : Set G), IsPGroup 2 (Subgroup.zpowers c) ∧
       ∀ ω : fixSet Ω V, (π ω : Ω) = c • (ω : Ω) := by
   obtain ⟨c, hcV, hc⟩ := mem_centralizerImage.mp hπ
-  obtain ⟨m, hm, a, ha⟩ := exists_odd_pow_isPGroup c
-  refine ⟨c ^ m, pow_mem hcV m, isPGroup_zpowers_of_pow_two_pow_eq_one ha, fun ω => ?_⟩
-  rw [← coe_pow_apply_eq_pow_smul hc m ω, pow_eq_self_of_odd hπ2 hm]
+  obtain ⟨m, hm, a, ha⟩ := exists_odd_pow_two c
+  refine ⟨c ^ m, pow_mem hcV m, GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two ha, fun ω => ?_⟩
+  rw [← coe_pow_apply_eq_pow_smul hc m ω, pow_odd_of_mul_self_eq_one hπ2 hm]
 
 variable [FaithfulSMul G Ω]
 
@@ -612,15 +586,6 @@ theorem stabilizer_inf_le_stabilizer_holtDelta (α β : Ω) :
     stabilizer G α ⊓ stabilizer G β ≤ stabilizer G (holtDelta G Ω α β) :=
   (stabilizer_inf_le_stabilizer_pair α β).trans (stabilizer_pair_le α β)
 
-theorem mem_normalizer_of_forall_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h' : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
 theorem le_stabilizer_of_forall_smul_mem {A : Subgroup G} {Λ : Set Ω}
     (h : ∀ a ∈ A, ∀ x ∈ Λ, a • x ∈ Λ) : A ≤ stabilizer G Λ := fun a ha => by
   rw [mem_stabilizer_set]
@@ -683,12 +648,6 @@ namespace AltConfig
 variable (C : AltConfig G Ω α β)
 
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-private theorem smul_mem_of_mem_stabilizer_set {g : G} {s : Set Ω} (hg : g ∈ stabilizer G s)
-    {ω : Ω} (hω : ω ∈ s) : g • ω ∈ s := by
-  rw [← mem_stabilizer_iff.mp hg]
-  exact Set.smul_mem_smul_set hω
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem subsingleton_ι (hr : Fintype.card C.D.ι = 1) : Subsingleton C.D.ι :=
   Fintype.card_le_one_iff_subsingleton.mp hr.le
 
@@ -721,7 +680,7 @@ theorem exists_mem_longInvSwap_smul_eq (hS : Sec4Setting G Ω) (hαβ : α ≠ �
     (fun i => (e i).permCongr y) (fun i => permCongr_mem_longInv (e i) hy)
   refine ⟨u, hu, fun δ => ?_⟩
   have huδ : u • (δ : Ω) ∈ holtDelta G Ω α β :=
-    smul_mem_of_mem_stabilizer_set (mem_stabilizer_holtDelta_of_mem_longInvSwap hu) δ.2
+    smul_mem_of_mem_stabilizer (mem_stabilizer_holtDelta_of_mem_longInvSwap hu) δ.2
   have h := hcoord δ ⟨_, huδ⟩ rfl
   have hyδ : (⟨_, huδ⟩ : holtDelta G Ω α β) = y δ := by
     refine HoltData.coord_injective (D := C.D) C.oddCore_eq_bot (h.trans (funext fun i => ?_))
@@ -821,7 +780,7 @@ theorem fusionIsSylowIn_inducedPerm_inf_alternatingGroup (hS : Sec4Setting G Ω)
       have hhx' : h⁻¹ x = x := by rw [Perm.inv_eq_iff_eq, hhx]
       change h (n (h⁻¹ x)) = x
       rw [hhx', show n x = x from (mem_fixingSubgroup_iff _).mp hnF x hx, hhx]
-  exact fusionIsSylowIn_inf_of_forall_conj_mem hXΔ hNK hnorm
+  exact fusionIsSylowIn_inf_of_conj_mem'' hXΔ hNK hnorm
 
 omit [FaithfulSMul G Ω] in
 theorem mem_fixSet_iff_of_fusionIsSylowIn (hS : Sec4Setting G Ω) (hαβ : α ≠ β)
@@ -1182,7 +1141,7 @@ theorem exists_W_of_not_odd (hS : Sec4Setting G Ω) (hαβ : α ≠ β)
     (fun δ hδ => iff_of_true (fun x hx => (mem_fixingSubgroup_iff G).mp
       (twoPointKernel_le_fixingSubgroup (Subgroup.mem_inf.mp hx).2) δ hδ) hδ)
     (by rw [hcardΔ]; exact hd) (by rw [hcardΔ]; exact C.D.five_le_card _) hX C.sylow.2.1 hSαβ
-    (fun g hg => mem_normalizer_of_forall_conj_mem (hconj g hg) fun x hx => by
+    (fun g hg => mem_normalizer_of_conj' (hconj g hg) fun x hx => by
       simpa using hconj g⁻¹ (inv_mem hg) x hx) ?_
   rw [C.fixSet_S hαβ]
   rintro ω (rfl | rfl | rfl)
@@ -1205,7 +1164,7 @@ theorem exists_W_of_odd_of_not_transitive (hS : Sec4Setting G Ω) (hαβ : α �
   have hSγ : ∀ s ∈ C.S, s • (C.γ : Ω) = C.γ := fun s hs =>
     mem_stabilizer_iff.mp (Subgroup.mem_inf.mp (C.sylow.1 hs)).2
   have hSΔ : ∀ s ∈ C.S, ∀ δ ∈ holtDelta G Ω α β, s • δ ∈ holtDelta G Ω α β := fun s hs δ hδ =>
-    smul_mem_of_mem_stabilizer_set (stabilizer_inf_le_stabilizer_holtDelta α β (hSαβ hs)) hδ
+    smul_mem_of_mem_stabilizer (stabilizer_inf_le_stabilizer_holtDelta α β (hSαβ hs)) hδ
   have hcardΔ : (holtDelta G Ω α β).ncard = Fintype.card (C.D.Ψc C.i₁) := by
     rw [← Nat.card_coe_set_eq, C.card_holtDelta_eq hr]
   have hd9 : 9 ≤ Fintype.card (C.D.Ψc C.i₁) := by
@@ -1266,7 +1225,7 @@ theorem exists_W_of_odd_of_not_transitive (hS : Sec4Setting G Ω) (hαβ : α �
     have hnΛ := (Subgroup.mem_inf.mp hn).2
     ⟨⟨(Subgroup.mem_inf.mp hn).1, fixingSubgroup_le_stabilizer G Λ hnΛ⟩,
       (mem_fixingSubgroup_iff G).mp hnΛ _ (Set.mem_insert _ _)⟩
-  have hsyl := fusionIsSylowIn_inf_of_forall_conj_mem hSsyl hNH fun h hh n hn =>
+  have hsyl := fusionIsSylowIn_inf_of_conj_mem'' hSsyl hNH fun h hh n hn =>
     conj_mem_inf_fixingSubgroup (Subgroup.mem_inf.mp hh).1 hn
   have hXΛ : ∀ δ ∈ holtDelta G Ω α β, δ ∈ fixSet Ω (C.S ⊓ (stabilizer G α ⊓ stabilizer G β ⊓
       fixingSubgroup G Λ)) ↔ δ ∈ Λ := fun δ hδ =>
@@ -1283,7 +1242,7 @@ theorem exists_W_of_odd_of_not_transitive (hS : Sec4Setting G Ω) (hαβ : α �
     · exact hδΛ' h'
   refine C.exists_W_of_fusionIsSylowIn hS hαβ hr hsyl.2.1 hX1
     ((inf_le_left.trans hSαβ)) hΛΔ hXΛ (by omega) (by omega) hsyl C.sylow.2.1 hSαβ
-    (fun s hs => mem_normalizer_of_forall_conj_mem
+    (fun s hs => mem_normalizer_of_conj'
       (fun x hx => Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hs (Subgroup.mem_inf.mp hx).1)
         (inv_mem hs), conj_mem_inf_fixingSubgroup (hSH hs) (Subgroup.mem_inf.mp hx).2⟩)
       (fun x hx => by
@@ -1500,7 +1459,7 @@ theorem Sec4Setting.fixSet_eq_of_index_two (hS : Sec4Setting G Ω) {α β γ : �
       have hsR' : s ∈ R := by simpa using mul_mem (inv_mem hg) hgs
       exact mul_mem (mul_mem hsR' hg) (inv_mem hsR')
   have hsN : s ∈ Subgroup.normalizer (R : Set G) :=
-    mem_normalizer_of_forall_conj_mem hsconj fun g hg => by
+    mem_normalizer_of_conj' hsconj fun g hg => by
       simpa [hsi] using hsconj g hg
   have hSN : S ≤ Subgroup.normalizer (R : Set G) := fun g hg => by
     rcases hsR g hg with h | h
@@ -1753,8 +1712,8 @@ theorem Sec4Setting.fixSet_eq_of_index_two (hS : Sec4Setting G Ω) {α β γ : �
     rw [← hyρk, ← hytρ k, hm, show stH = ytH from Subtype.ext (Subtype.ext h)])
   set Q := Subgroup.zpowers sp ⊔ Subgroup.zpowers yp with hQ
   have hQ2 : IsPGroup 2 Q := IsPGroup.to_sup_of_normal_left'
-    (isPGroup_zpowers_of_pow_two_pow_eq_one (a := 1) (by rw [pow_one, sq, hsp2]))
-    (isPGroup_zpowers_of_pow_two_pow_eq_one (a := 1) (by rw [pow_one, sq, hyp2]))
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hsp2]))
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hyp2]))
     (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun h hh => by
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
@@ -2033,7 +1992,7 @@ theorem exists_W_of_odd_of_transitive (hS : Sec4Setting G Ω) (hαβ : α ≠ β
     have hnΛ := (Subgroup.mem_inf.mp hn).2
     ⟨⟨(Subgroup.mem_inf.mp hn).1, fixingSubgroup_le_stabilizer G Λ hnΛ⟩,
       (mem_fixingSubgroup_iff G).mp hnΛ _ (Set.mem_insert _ _)⟩
-  have hsyl := fusionIsSylowIn_inf_of_forall_conj_mem hP hNH fun h hh n hn =>
+  have hsyl := fusionIsSylowIn_inf_of_conj_mem'' hP hNH fun h hh n hn =>
     conj_mem_inf_fixingSubgroup (Subgroup.mem_inf.mp hh).1 hn
   have hev : Even (Nat.card ↥(holtDelta G Ω α β \ Λ)) := by
     rw [hdiffcard]
@@ -2058,7 +2017,7 @@ theorem exists_W_of_odd_of_transitive (hS : Sec4Setting G Ω) (hαβ : α ≠ β
   have hPH := hP.1
   refine C.exists_W_of_fusionIsSylowIn hS hαβ hr hsyl.2.1 hX1 (inf_le_left.trans hPαβ) hΛΔ hXΛ
     (by rw [hΛcard]; omega) (by rw [hΛcard]; omega) hsyl hP.2.1 hPαβ
-    (fun g hg => mem_normalizer_of_forall_conj_mem
+    (fun g hg => mem_normalizer_of_conj'
       (fun y hy => Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hg (Subgroup.mem_inf.mp hy).1)
         (inv_mem hg), conj_mem_inf_fixingSubgroup (Subgroup.mem_inf.mp (hPH hg)).1
           (Subgroup.mem_inf.mp hy).2⟩)

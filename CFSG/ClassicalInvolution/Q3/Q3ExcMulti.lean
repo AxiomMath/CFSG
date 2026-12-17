@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ExcClass
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,29 +18,11 @@ section Datum
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
 
-theorem exc3_isSubnormal_orbitGroupC_totalFixedGroup (J' : Set.range D.classOrbit) :
-    IsSubnormal (D.withOrbit J').orbitGroupC D.totalFixedGroup := by
-  have h1 : (D.withOrbit J').orbitGroupC ≤ (D.withOrbit J').fixedGroup :=
-    (D.withOrbit J').orbitGroupC_le_fixedGroup
-  have h2 : (D.withOrbit J').fixedGroup ≤ D.orbitFixedJoin :=
-    D.fixedGroup_withOrbit_le_orbitFixedJoin J'
-  have h3 : D.orbitFixedJoin ≤ D.kernelFixedGroup := D.orbitFixedJoin_le_kernelFixedGroup
-  have h4 : D.kernelFixedGroup ≤ D.totalFixedGroup := D.kernelFixedGroup_le_totalFixedGroup
-  refine IsSubnormal.step h1 (D.withOrbit J').orbitGroupC_normal
-    (IsSubnormal.step h2 ?_ (IsSubnormal.step h3 ?_ (IsSubnormal.step h4 ?_
-      (IsSubnormal.refl _))))
-  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
-      (D.conj_mem_fixedGroup_withOrbit (h3 g.2) (Subgroup.mem_subgroupOf.1 hn))⟩
-  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
-      (D.conj_mem_orbitFixedJoin g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
-  · exact ⟨fun n hn g => Subgroup.mem_subgroupOf.2
-      (D.conj_mem_kernelFixedGroup g.2 (Subgroup.mem_subgroupOf.1 hn))⟩
-
 theorem exc3_isSubnormal_orbitGroup_totalFixedGroup (J' : Set.range D.classOrbit) :
     IsSubnormal (D.withOrbit J').orbitGroup
       (D.totalFixedGroup.map (adjointGroup τ k).subtype) := by
-  have h := CFSG.ComponentClassification.Components.chain_map (adjointGroup τ k).subtype
-    (exc3_isSubnormal_orbitGroupC_totalFixedGroup D J')
+  have h := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (adjointGroup τ k).subtype
+    (ModelFacts.isSubnormal_orbitGroupC_totalFixedGroup D J')
   rwa [OrthogonalSemilinearFixedRootDatum.orbitGroupC,
     Subgroup.map_subgroupOf_eq_of_le (D.withOrbit J').orbitGroup_le_adjointGroup] at h
 
@@ -85,9 +69,9 @@ theorem exc3_multi_structure {c : ModGL τ k} (hc : Exc3Frob D c) (hq3 : p₀ ^ 
     exact hm
   have hsub : ∀ i, Exc3Big (C i) → IsSubnormal (C i) Y := by
     intro i _
-    have h1 := isSubnormal_inf (exc3_isSubnormal_orbitGroup_totalFixedGroup D i) Y
+    have h1 := IsSubnormal.inf (exc3_isSubnormal_orbitGroup_totalFixedGroup D i) Y
     rw [inf_eq_left.2 (hCY i)] at h1
-    refine isSubnormal_trans h1 (isSubnormal_of_normal_subgroupOf inf_le_right
+    refine IsSubnormal.trans h1 (Quasithin.A3.subnormal_of_normal inf_le_right
       ⟨fun n hn g => ?_⟩)
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact ⟨hYn _ g.2 _ hn.1, Y.mul_mem (Y.mul_mem g.2 hn.2) (Y.inv_mem g.2)⟩
@@ -106,7 +90,7 @@ theorem exc3_pow_mem_sup_of_two (F : G →* G) {H₀ H₁ : Subgroup G}
     (hF₁ : ∀ a ∈ H₁, F a ∈ H₁) (hΔ : ∀ z ∈ H₀ ⊓ H₁, z * z = 1) {r : G} (hr : r ∈ H₀ ⊔ H₁)
     (hFr : F r = r) :
     r * r ∈ (H₀ ⊓ F.eqLocus (MonoidHom.id G)) ⊔ (H₁ ⊓ F.eqLocus (MonoidHom.id G)) := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute hcomm).1 hr
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hcomm).1 hr
   set z : G := F a * a⁻¹ with hz
   set z' : G := F b * b⁻¹ with hz'
   have hzH : z ∈ H₀ := H₀.mul_mem (hF₀ a ha) (H₀.inv_mem ha)
@@ -212,7 +196,7 @@ theorem exc3_two_orbit_exp {c : ModGL τ k} (hc : Exc3Frob D c) (hq3 : p₀ ^ D.
   have hΓcomm : ∀ a ∈ (H₀ ⊓ D.F.toMonoidHom.eqLocus (MonoidHom.id _)),
       ∀ b ∈ (H₁ ⊓ D.F.toMonoidHom.eqLocus (MonoidHom.id _)), a * b = b * a :=
     fun a ha b hb => hcomm a ha.1 b hb.1
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_commute hΓcomm).1 h2
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_forall_commute hΓcomm).1 h2
   have hN : (p₀ ^ D.e) ^ 2 - 1 = 8 := by rw [hq3]; norm_num
   have ha8 : a ^ 8 ∈ (D.withOrbit J₀).orbitGroupC := by
     have h := (hcJ J₀).pow_mem_orbitGroupC (D := D.withOrbit J₀) (γ := a) ha

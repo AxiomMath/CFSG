@@ -70,12 +70,6 @@ theorem sq_eq_frobenius : (fun c : F4 => c ^ 2) = ⇑(frobenius F4 2) := by
   funext c
   rw [frobenius_def]
 
-theorem F4_sq_mul_self_of_ne_zero (c : F4) (hc : c ≠ 0) : c ^ 2 * c = 1 := by
-  have := FiniteField.pow_card_sub_one_eq_one c hc
-  rw [F4.card] at this
-  rw [← pow_succ]
-  exact this
-
 @[expose] def unitaryFourGroup : Subgroup (GL (Fin 4) F4) where
   carrier := {A | (A : Matrix (Fin 4) (Fin 4) F4).det = 1 ∧
     ((A : Matrix (Fin 4) (Fin 4) F4).map (· ^ 2)).transpose * A = 1}
@@ -158,7 +152,7 @@ theorem unitary_diag_mul {c : F4} (hc : c ≠ 0) {A : Matrix (Fin 4) (Fin 4) F4}
     by_cases hi : i = 0
     · subst hi
       rw [Function.update_self, frobenius_def]
-      exact F4_sq_mul_self_of_ne_zero c hc
+      exact AGLEmbedding.norm_one4 c hc
     · simp [Function.update_of_ne hi]
   rw [sq_eq_frobenius] at hA ⊢
   rw [Matrix.map_mul, Matrix.transpose_mul, Matrix.mul_assoc,
@@ -268,3 +262,180 @@ theorem unitary_four_full_order :
       right_inv := fun _ => rfl }
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+public theorem fixedField_finite : Finite h.fixedField :=
+  Nat.finite_of_card_ne_zero (by rw [h.card_fixedField]; positivity)
+
+end CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
+
+namespace CFSG.Quasithin.F112R.St84
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {m : ℕ} {K : Type} [Field K] (hU : UnitaryFieldData 2 m K)
+
+public theorem exists_fixed_ne_zero_ne_one_tor (hm : 2 ≤ m) :
+    ∃ c : K, hU.bar c = c ∧ c ≠ 0 ∧ c ≠ 1 := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  have hinj : Function.Injective fun c : hU.fixedField => decide ((c : K) = 0) := by
+    intro a b hab
+    by_cases ha : (a : K) = 0
+    · have hb : (b : K) = 0 := by simpa [ha] using hab.symm
+      exact Subtype.ext (ha.trans hb.symm)
+    · have hb : (b : K) ≠ 0 := by simpa [ha] using hab.symm
+      exact Subtype.ext ((hcon a ((hU.mem_fixedField).mp a.2) ha).trans
+        (hcon b ((hU.mem_fixedField).mp b.2) hb).symm)
+  have hle := Nat.card_le_card_of_injective _ hinj
+  rw [hU.card_fixedField, Nat.card_eq_fintype_card, Fintype.card_bool] at hle
+  have h4 : 4 ≤ 2 ^ m :=
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
+  omega
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+variable {n : ℕ} {F : Type} [Field F] [Finite F]
+
+public theorem unitaryFieldDataOfCard (hFc : Nat.card F = (2 ^ n) ^ 2) : UnitaryFieldData 2 n F where
+  prime := Nat.prime_two
+  one_le := by
+    rcases Nat.eq_zero_or_pos n with h0 | hn
+    · subst h0
+      exfalso
+      have : Fintype F := Fintype.ofFinite F
+      have h2 : 1 < Fintype.card F := Fintype.one_lt_card
+      rw [← Nat.card_eq_fintype_card, hFc] at h2
+      simp at h2
+    · exact hn
+  card := by
+    rw [hFc, ← pow_mul, Nat.mul_comm n 2]
+
+end CFSG.ClassicalGroups.UnitaryFlag
+
+namespace CFSG.Quasithin.F112R.St84
+open CFSG.LocalAnalysis.ComponentInitial
+variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
+
+include h in
+public theorem ne_inv_u4 {l : K} (hl0 : l ≠ 0) (hl1 : l ≠ 1) : l ≠ l⁻¹ := by
+  have := h.charP
+  intro e
+  apply hl1
+  have e2 : l ^ 2 = 1 ^ 2 := by
+    rw [sq, one_pow]
+    nth_rewrite 2 [e]
+    exact mul_inv_cancel₀ hl0
+  exact CharTwo.sq_inj.mp e2
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.LocalAnalysis.ComponentInitial
+variable {ℓ : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem singerU_norm_ne_zero (h : UnitaryFieldData ℓ f K) {x : K} (hx : x ≠ 0) :
+    h.norm x ≠ 0 :=
+  mul_ne_zero hx ((map_ne_zero h.bar).2 hx)
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.LocalAnalysis.ComponentInitial
+variable {ℓ : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem ug83_exists_orderOf (h : UnitaryFieldData ℓ f K) : ∃ a : K, orderOf a = ℓ ^ f + 1 := by
+  have hfin := h.finite
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (Units.map h.normHom).ker)
+  have hord : orderOf g = ℓ ^ f + 1 := by
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, h.card_ker_normUnits_and_surjective.1]
+  refine ⟨(((g : Kˣ)) : K), ?_⟩
+  rw [orderOf_units, Subgroup.orderOf_coe, hord]
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.ComponentClassification.Burgoyne.U
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LinearGroups
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
+
+public theorem stdHermForm_eq_dotProduct (x y : Fin n → K) :
+    stdHermForm h n x y = (fun i => h.bar (x i)) ⬝ᵥ y := rfl
+
+end CFSG.ComponentClassification.Burgoyne.U
+
+namespace CFSG.StandardType.NsFrameComp
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
+
+include h in
+public theorem _root_.CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts.model3U4_two_le : 2 ≤ 2 ^ f := by
+  have := h.one_le
+  calc 2 = 2 ^ 1 := rfl
+    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) this
+
+end CFSG.StandardType.NsFrameComp
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432.U3Char3
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem unitaryFieldData_three_three : UnitaryFieldData 3 3 (GaloisField 3 (2 * 3)) :=
+  ⟨Nat.prime_three, by norm_num, GaloisField.card 3 (2 * 3) (by norm_num)⟩
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432.U3Char3
+
+namespace CFSG.RankThree.GF2n.Tim81.SUTrans
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped commutatorElement
+variable {f : ℕ}
+
+public theorem _root_.CFSG.GH74.Uniqueness.Bender.unitaryFieldData_gf (hf : 1 ≤ f) : UnitaryFieldData 2 f (GaloisField 2 (2 * f)) :=
+  ⟨Nat.prime_two, hf, GaloisField.card 2 (2 * f) (by omega)⟩
+
+end CFSG.RankThree.GF2n.Tim81.SUTrans
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.exists_orderOf_eq_nine {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) :
+    ∃ ζ : Fˣ, orderOf ζ = 9 := by
+  have := h.finite
+  have hcard : Nat.card Fˣ = 63 := by
+    rw [Nat.card_units, h.card]
+    norm_num
+  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
+  have h7 : (7 : ℕ) ∣ orderOf g := by
+    rw [hg, hcard]
+    norm_num
+  refine ⟨g ^ 7, ?_⟩
+  rw [orderOf_pow_of_dvd (by norm_num) h7, hg, hcard]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSFourU
+
+namespace CFSG.ComponentClassification.Burgoyne.U
+open Matrix
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LinearGroups
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
+
+public theorem stdHermForm_mulVec {A : Matrix (Fin n) (Fin n) K} (hA : (A.map h.bar)ᵀ * A = 1)
+    (x y : Fin n → K) : stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
+  rw [stdHermForm_eq_dotProduct, stdHermForm_eq_dotProduct]
+  have e : (fun i => h.bar ((A *ᵥ x) i)) = (A.map h.bar) *ᵥ (fun i => h.bar (x i)) := by
+    funext i
+    simp only [mulVec, dotProduct, map_sum, map_mul, map_apply]
+  rw [e, ← vecMul_transpose, dotProduct_mulVec, vecMul_vecMul, hA, vecMul_one]
+
+end CFSG.ComponentClassification.Burgoyne.U

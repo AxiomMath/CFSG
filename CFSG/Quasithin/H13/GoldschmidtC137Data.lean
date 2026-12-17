@@ -144,7 +144,7 @@ theorem exists_Dpiece [Finite G] {X L R : Subgroup G} (hXN : X ≤ normalizer (V
     rwa [cjSub_starPreIn hV hLRN ((le_sup_left : L ≤ L ⊔ R) hℓ) Y₀] at this
   · have h1 : thompsonJ (cjSub ℓ RY) = cjSub ℓ (thompsonJ RY) :=
       (thompsonJ_map_mulEquiv (MulAut.conj ℓ) RY).symm
-    rw [h1, ← autI_cjSub hV hℓN, ← conjAut_eq_map, ← hJ]
+    rw [h1, ← autI_cjSub hV hℓN, ← B3.conjAut_eq_map_conj, ← hJ]
   · rw [B2F.pRank_cjSub, hrank]
 
 end CFSG.Quasithin.H13.U3.GC137

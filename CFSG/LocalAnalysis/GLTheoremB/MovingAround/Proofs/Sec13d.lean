@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13a
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,7 +46,7 @@ theorem glaPPrimeCore_eq_pCore_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L :
     rw [hn]
     exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   have hle1 : CFSG.pCore 2 ↥L ≤ GLAPPrimeCore p ↥L :=
-    CFSG.le_pPrimeCore_of_normal_coprime (CFSG.pCore_normal (p := 2) (G := ↥L)) hcop2
+    ComponentInitial.le_pPrimeCore (CFSG.pCore_normal (p := 2) (G := ↥L)) hcop2
   refine le_antisymm (fun x hx => ?_) hle1
   set f : ↥L →* ↥L ⧸ CFSG.pCore 2 ↥L := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hf
   have : ((GLAPPrimeCore p ↥L).map f).Normal :=
@@ -54,7 +55,7 @@ theorem glaPPrimeCore_eq_pCore_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L :
     Subgroup.card_map_dvd (GLAPPrimeCore p ↥L) f
   have hcopY : Nat.Coprime p (Nat.card ↥((GLAPPrimeCore p ↥L).map f)) :=
     (Nat.Prime.coprime_iff_not_dvd hp).2 fun h => not_dvd_card_pPrimeCore hp L (h.trans hdvd)
-  have hsub := CFSG.le_pPrimeCore_of_normal_coprime inferInstance hcopY
+  have hsub := ComponentInitial.le_pPrimeCore inferInstance hcopY
   have hbot : GLAPPrimeCore p (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ := hpi.2.1
   have h1 : f x ∈ (⊥ : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)) :=
     (hsub.trans hbot.le) (Subgroup.mem_map_of_mem f hx)
@@ -79,12 +80,6 @@ theorem conj_mem_derivedInf {H : Subgroup G} {b : G}
     (Subgroup.mem_map_of_mem σ hy), ?_⟩
   rw [← hyx]
   exact hσ y
-
-theorem derivedInf_le (H : Subgroup G) : derivedInf H ≤ H := by
-  intro x hx
-  have h0 := (Subgroup.mem_iInf.1 hx) 0
-  obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 h0
-  exact y.2
 
 theorem mem_of_pow_eq_one_of_pow_mem {Γ : Type*} [Group Γ] {H : Subgroup Γ} {g : Γ} {m n : ℕ}
     (hcop : Nat.Coprime m n) (hm : g ^ m = 1) (hn : g ^ n ∈ H) : g ∈ H := by
@@ -145,7 +140,7 @@ theorem mem_derivedInf_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {N
   set s : G := ((k⁻¹ * ⟨x, hxN⟩ : ↥N) : G) with hs
   have hsx : x = (k : G) * s := by
     rw [hs]; simp
-  have hkJ : (k : G) ∈ N ⊓ L := derivedInf_le _ hkK
+  have hkJ : (k : G) ∈ N ⊓ L := Claims126b.dinf_le _ hkK
   have hsJ : s ∈ N ⊓ L := by
     rw [hs]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -174,15 +169,6 @@ theorem mem_derivedInf_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {N
     rw [hxe, hse, mul_one]
     exact hκ
   exact mem_of_pow_eq_one_of_pow_mem hpe hxp hxe'
-
-omit [Finite G] in
-theorem mem_normalizer_inf_of {H1 H2 : Subgroup G} {c : G}
-    (h1 : c ∈ Subgroup.normalizer (H1 : Set G)) (h2 : c ∈ Subgroup.normalizer (H2 : Set G)) :
-    c ∈ Subgroup.normalizer ((H1 ⊓ H2 : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (h1 y) (h2 y)
 
 omit [Finite G] in
 theorem mem_normalizer_derivedInf {J : Subgroup G} {b : G}
@@ -219,7 +205,7 @@ theorem le_glaPPrimeCore_of_normal_coprime {p : ℕ} [Fact p.Prime] {K Y : Subgr
   have hc : Nat.Coprime p (Nat.card (Y.subgroupOf K)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYK).toEquiv]
     exact hcop
-  exact CFSG.le_pPrimeCore_of_normal_coprime hY hc
+  exact ComponentInitial.le_pPrimeCore hY hc
 
 theorem centBar_mono_of_normalizer {p : ℕ} (hp : p.Prime) [Fact p.Prime] {X L K : Subgroup G}
     (hKL : K ≤ L) {c : G} (hc : c ∈ centBar p X L)
@@ -347,12 +333,12 @@ theorem lemma137_v_of_inputs (hL133 : Lemma133Statement) (hL137i : Lemma137_iSta
     intro x hx
     obtain ⟨hxB, hxL⟩ := Subgroup.mem_inf.1 hx
     exact mem_derivedInf_of_pow_eq_one hp hp2 h137.1 hidx (hBN hxB) hxL (hBel.2 x hxB)
-  have hKL : derivedInf (Nof T ⊓ L) ≤ L := (derivedInf_le _).trans inf_le_right
+  have hKL : derivedInf (Nof T ⊓ L) ≤ L := (Claims126b.dinf_le _).trans inf_le_right
   have hcJ : ∀ c ∈ centBar p B L, c ∈ Subgroup.normalizer ((Nof T ⊓ L : Subgroup G) : Set G) := by
     intro c hc
     obtain ⟨hcB, γ, hγc, -⟩ := mem_centBar_iff.1 hc
     subst hγc
-    exact mem_normalizer_inf_of (Subgroup.le_normalizer (hBN hcB)) γ.2
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hBN hcB)) γ.2
   have hcent : centBar p B L ≤ centBar p B (derivedInf (Nof T ⊓ L)) := by
     intro c hc
     exact centBar_mono_of_normalizer hp hKL hc (mem_normalizer_derivedInf (hcJ c hc))

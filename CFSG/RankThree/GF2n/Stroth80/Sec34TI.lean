@@ -18,7 +18,7 @@ theorem Ctx.conj_LB_eq_of_le_sup_Z (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M)
   have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
   have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
   rw [← hc.LB_conj hm, ← hpB, hc.LB_conj hpM, hLp]
 
 theorem Ctx.LB_inf_conj_eq_Q (hc : Ctx M Q Z B) {m : G} (hm : m ∈ M)

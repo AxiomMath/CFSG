@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Quot
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Prop65Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -74,15 +75,6 @@ theorem exists_twoGroup_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgr
       _ = (P : Subgroup Y).map Y.subtype := by rw [heq]
   · refine ⟨(P : Subgroup Y).index, P.not_dvd_index, ?_⟩
     rw [Subgroup.card_map_of_injective Y.subtype_injective, Subgroup.card_mul_index]
-
-omit [Finite A] in
-theorem le_normalizer_inf' {P Q C : Subgroup A} (hQ : P ≤ Subgroup.normalizer (Q : Set A))
-    (hC : P ≤ Subgroup.normalizer (C : Set A)) : P ≤ Subgroup.normalizer ((Q ⊓ C : Subgroup A) : Set A) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hQ ha) x, Subgroup.mem_normalizer_iff.mp (hC ha) x]
 
 theorem covers_of_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup A) [N.Normal]
     (hN : ¬ p ∣ Nat.card N) {T' : Subgroup (A ⧸ N)} (hT2 : IsPGroup 2 T')

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndT
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,17 +34,6 @@ theorem eq_one_of_mul_mul_eq_one {B : Subgroup G} (hB : IsElemTwo B) {a b₂ b�
   · exact (hb₂a ((eq_inv_of_mul_eq_one_right (show a * b₂ = 1 by simpa using h)).trans
       (hinv _ haB))).elim
   · exact (hb₃ab ((eq_inv_of_mul_eq_one_right h).trans hab)).elim
-
-omit [Finite G] in
-theorem mul_six_regroup {X Y W X' Y' W' : G} (e1 : W * X' = X' * W) (e2 : Y * X' = X' * Y)
-    (e3 : W * Y' = Y' * W) : X * Y * W * (X' * Y' * W') = X * X' * (Y * Y') * (W * W') := by
-  calc X * Y * W * (X' * Y' * W') = X * Y * (W * X') * Y' * W' := by group
-    _ = X * Y * (X' * W) * Y' * W' := by rw [e1]
-    _ = X * (Y * X') * W * Y' * W' := by group
-    _ = X * (X' * Y) * W * Y' * W' := by rw [e2]
-    _ = X * X' * Y * (W * Y') * W' := by group
-    _ = X * X' * Y * (Y' * W) * W' := by rw [e3]
-    _ = X * X' * (Y * Y') * (W * W') := by group
 
 omit [Finite G] in
 theorem mul_three_comm {X Y W t : G} (h1 : X * t = t * X) (h2 : Y * t = t * Y)
@@ -82,7 +74,7 @@ theorem structure_of_le_withKernel
     exact mem_inf.mpr ⟨(mem_inf.mp haZ).1, (mem_inf.mp h).2⟩
   have hSO : ∀ y ∈ S, y ∈ oddIn J → y = 1 := by
     intro y hyS hyO
-    have hbot := eq_bot_of_le_two_group_of_le_odd hS2 (GrSLit.odd_card_map_pPrimeCore J)
+    have hbot := eq_bot_of_le_two_group_of_le_odd hS2 (UnbalancedGS.odd_card_map_pPrimeCore_two J)
       (inf_le_left : S ⊓ oddIn J ≤ S) inf_le_right
     have hy : y ∈ S ⊓ oddIn J := mem_inf.mpr ⟨hyS, hyO⟩
     rw [hbot] at hy
@@ -114,7 +106,7 @@ theorem structure_of_le_withKernel
       rw [← heq]
       exact mem_inf.mpr ⟨htS, hTW ht⟩
     rw [coe_mul_of_left_le_normalizer_right (S ⊓ J) Q (fun p hp =>
-      mem_normalizer_of_forall_commute fun q hq => hPQ p hp q hq)] at ht'
+      normalizer_of_commute fun q hq => hPQ p hp q hq)] at ht'
     obtain ⟨s, hs, q, hq, rfl⟩ := ht'
     refine ⟨s, mem_inf.mpr ⟨hs, ?_⟩, q, hq, rfl⟩
     have h1 : s = s * q * q⁻¹ := by group

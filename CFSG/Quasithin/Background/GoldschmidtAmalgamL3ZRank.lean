@@ -22,7 +22,7 @@ theorem exists_three_cosets {X Y : Subgroup D} (hcard : 2 * Nat.card Y < Nat.car
   have hne : ¬ X ≤ Y := fun hle => by
     have := Subgroup.card_le_of_le hle
     omega
-  obtain ⟨u₁, hu₁X, hu₁Y⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨u₁, hu₁X, hu₁Y⟩ := not_le_iff_exists_mem_notMem.mp hne
   refine ⟨u₁, hu₁X, hu₁Y, ?_⟩
   by_contra hcon
   push Not at hcon

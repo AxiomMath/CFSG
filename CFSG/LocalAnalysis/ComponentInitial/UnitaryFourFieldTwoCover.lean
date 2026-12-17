@@ -18,9 +18,6 @@ theorem two_eq_zero : (2 : K) = 0 := by
   have := h.charP
   exact_mod_cast CharP.cast_eq_zero K 2
 
-theorem bar_apply_two (c : K) : h.bar c = c ^ 2 := by
-  rw [h.bar_apply, pow_one]
-
 @[expose] noncomputable def ι : ZMod 2 →+* K :=
   have := h.charP
   ZMod.castHom (dvd_refl 2) K

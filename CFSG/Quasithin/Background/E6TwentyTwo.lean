@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.E6TwentyTwoA
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -15,17 +17,11 @@ section Tools
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conjugate_le_of_mem_normalizer {X V : Subgroup G} {g : G} (hXV : X ≤ V)
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) : CFSG.conjugate X g ≤ V :=
-  (BenderBranch.conjugate_mono hXV g).trans
-    (BenderBranch.conjugate_eq_iff_mem_normalizer.2 hg).le
-
-omit [Finite G] in
 theorem mQuot_conjugate {X V : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) :
     E3.mQuot V (CFSG.conjugate X g) = E3.mQuot V X := by
   unfold E3.mQuot
   congr 1
-  have hVg : CFSG.conjugate V g = V := BenderBranch.conjugate_eq_iff_mem_normalizer.2 hg
+  have hVg : CFSG.conjugate V g = V := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hg
   conv_lhs => rw [← hVg]
   exact Subgroup.relIndex_map_map_of_injective X V (MulAut.conj g⁻¹).injective
 
@@ -34,7 +30,7 @@ theorem isComponentIn_conjugate' {L U : Subgroup G}
     (hL : IsComponentIn L (Subgroup.centralizer (U : Set G))) (g : G) :
     IsComponentIn (CFSG.conjugate L g)
       (Subgroup.centralizer ((CFSG.conjugate U g : Subgroup G) : Set G)) := by
-  rw [← BenderBranch.conjugate_centralizer]
+  rw [← ComponentClassification.GSLit.conjugate_centralizer]
   exact BenderBranch.isComponentIn_map (MulAut.conj g⁻¹) hL
 
 omit [Finite G] in
@@ -42,8 +38,8 @@ theorem inf_centralizer_conjugate {V L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) :
     V ⊓ Subgroup.centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) =
       CFSG.conjugate (V ⊓ Subgroup.centralizer (L : Set G)) g := by
-  rw [BenderBranch.conjugate_inf, BenderBranch.conjugate_eq_iff_mem_normalizer.2 hg,
-    BenderBranch.conjugate_centralizer]
+  rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hg,
+    ComponentClassification.GSLit.conjugate_centralizer]
 
 omit [Finite G] in
 theorem not_centralizer_conjugate_le {U M : Subgroup G} {g : G} (hgM : g ∈ M)
@@ -51,18 +47,11 @@ theorem not_centralizer_conjugate_le {U M : Subgroup G} {g : G} (hgM : g ∈ M)
     ¬ Subgroup.centralizer ((CFSG.conjugate U g : Subgroup G) : Set G) ≤ M := by
   intro hle
   apply hUM
-  rw [← BenderBranch.conjugate_centralizer] at hle
-  have h1 := BenderBranch.conjugate_mono hle g⁻¹
-  rw [BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one,
-    BenderBranch.conjugate_eq_iff_mem_normalizer.2 (Subgroup.le_normalizer (M.inv_mem hgM))] at h1
+  rw [← ComponentClassification.GSLit.conjugate_centralizer] at hle
+  have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hle g⁻¹
+  rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one',
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 (Subgroup.le_normalizer (M.inv_mem hgM))] at h1
   exact h1
-
-theorem mQuot_inf_le {V U U' : Subgroup G} (hV : IsPGroup 2 V) :
-    E3.mQuot V (U ⊓ U') ≤ E3.mQuot V U + E3.mQuot V U' := by
-  have h1 := Subgroup.relIndex_inf_le (H := U) (K := U') (L := V)
-  rw [E3.relIndex_eq_two_pow hV, E3.relIndex_eq_two_pow hV, E3.relIndex_eq_two_pow hV,
-    ← pow_add] at h1
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
 
 theorem mQuot_inf_left_le {V U U' : Subgroup G} (hV : IsPGroup 2 V) (hUV : U ≤ V) :
     E3.mQuot U (U ⊓ U') ≤ E3.mQuot V U' := by
@@ -162,7 +151,7 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   obtain ⟨L, hL⟩ : ∃ L : Subgroup G, IsComponentIn L H := by
     by_contra hno
     push Not at hno
-    exact hnot (DoubleA3.charTwo_of_no_component hno hO)
+    exact hnot (H13.Sec1216Gen.charTwo_of_no_component hno hO)
   obtain ⟨hLM, -, -, -⟩ := e68_setting hlist h hUΓ hO hL
   have hLq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hUCL : U ≤ V ⊓ Subgroup.centralizer (L : Set G) := le_inf hUV fun u hu =>
@@ -183,7 +172,7 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
       not_centralizer_conjugate_le hg.1 hUM⟩
   have hU₀ne : ∀ g ∈ MV, U ⊓ CFSG.conjugate U g ≠ ⊥ := by
     intro g hg h0
-    have h1 := mQuot_inf_le (U := U) (U' := CFSG.conjugate U g) hV2
+    have h1 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := CFSG.conjugate U g) hV2
     rw [h0, hU1, (hU'facts g hg).2.1] at h1
     omega
   have hcomp : ∀ g ∈ MV,
@@ -225,14 +214,14 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   have hx₁1 : x₁ ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at ho₁
     exact hp.one_lt.ne ho₁
-  have hOL : oddCoreIn L = ⊥ := le_bot_iff.1 (hO ▸ oddCoreIn_le_of_subnormal'' hL.1 hL.2.2)
+  have hOL : oddCoreIn L = ⊥ := le_bot_iff.1 (hO ▸ S153H.oddCoreIn_le_of_subnormal hL.1 hL.2.2)
   have hx₁C : x₁ ∉ Subgroup.centralizer (L : Set G) := by
     intro hx
     have hodd : Odd (Nat.card (Subgroup.zpowers x₁)) := by
       rw [Nat.card_zpowers, ho₁]
       exact hpodd
     have hle : Subgroup.zpowers x₁ ≤ oddCoreIn L :=
-      le_oddCoreIn_of_odd (Subgroup.zpowers_le.2 hx₁L)
+      Out21.le_oddCoreIn' (Subgroup.zpowers_le.2 hx₁L)
         ((Subgroup.le_centralizer_iff.1 (Subgroup.zpowers_le.2 hx)).trans
           (Subgroup.centralizer_le_normalizer _)) hodd
     rw [hOL] at hle
@@ -240,10 +229,10 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   have hconj : ∀ g : G, g⁻¹ * x₁ * g ∈ CFSG.conjugate L g ∧ (g⁻¹ * x₁ * g) ^ p = 1 ∧
       g⁻¹ * x₁ * g ∉ Subgroup.centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) := by
     intro g
-    refine ⟨BenderBranch.mem_conjugate_iff.2 (by group; exact hx₁L), ?_, ?_⟩
+    refine ⟨ComponentClassification.SolAltLit.mem_conjugate_iff_conj.2 (by group; exact hx₁L), ?_, ?_⟩
     · rw [show g⁻¹ * x₁ * g = g⁻¹ * x₁ * g⁻¹⁻¹ by rw [inv_inv], conj_pow, hp₁]
       group
-    · rw [← BenderBranch.conjugate_centralizer, BenderBranch.mem_conjugate_iff]
+    · rw [← ComponentClassification.GSLit.conjugate_centralizer, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       intro hx
       apply hx₁C
       have : g * (g⁻¹ * x₁ * g) * g⁻¹ = x₁ := by group
@@ -262,7 +251,7 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
     have hc1 : ⁅L, CFSG.conjugate L g⁆ = ⊥ := (hdich g hg).resolve_left hne₁
     have hxg : g * g₀⁻¹ ∈ MV := MV.mul_mem hg (MV.inv_mem hg₀)
     have heqg : CFSG.conjugate (CFSG.conjugate L (g * g₀⁻¹)) g₀ = CFSG.conjugate L g := by
-      rw [BenderBranch.conjugate_conjugate, inv_mul_cancel_right]
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel_right]
     have hc2 : ⁅CFSG.conjugate L g₀, CFSG.conjugate L g⁆ = ⊥ := by
       rcases hdich _ hxg with he | he
       · exfalso
@@ -277,8 +266,8 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
     have hDV : D ≤ V := inf_le_left.trans (inf_le_left.trans hUV)
     have hD1 : D ≠ ⊥ := by
       intro h0
-      have h1 := mQuot_inf_le (U := U ⊓ CFSG.conjugate U g₀) (U' := CFSG.conjugate U g) hV2
-      have h2 := mQuot_inf_le (U := U) (U' := CFSG.conjugate U g₀) hV2
+      have h1 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U ⊓ CFSG.conjugate U g₀) (U' := CFSG.conjugate U g) hV2
+      have h2 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := CFSG.conjugate U g₀) hV2
       rw [← hDdef, h0, (hU'facts g hg).2.1] at h1
       rw [hU1, (hU'facts g₀ hg₀).2.1] at h2
       omega
@@ -297,7 +286,7 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
       (hconj g).2.2
     have h4 : CFSG.Open.pRank p (Subgroup.centralizer (D : Set G)) ≤ 2 :=
       (CFSG.SectionRank.pRank_mono hp.one_lt (Subgroup.centralizer_le_normalizer _)).trans
-        ((A1b.pRank_le_evenRank hp hp2 ⟨D, hD1, hV2.to_le hDV, rfl⟩).trans h.qtke.2.2)
+        ((RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 ⟨D, hD1, hV2.to_le hDV, rfl⟩).trans h.qtke.2.2)
     omega
   obtain ⟨g₀, hg₀, hg₀orb⟩ := horbit
   set Y := L ⊔ CFSG.conjugate L g₀ with hYdef
@@ -316,10 +305,10 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
       rw [Subgroup.map_sup]
       refine sup_le (hmem t htMV) ?_
       have := hmem (g₀ * t) (MV.mul_mem hg₀ htMV)
-      rwa [← BenderBranch.conjugate_conjugate] at this
+      rwa [← H13.A7.conjugate_conjugate_eq_conjugate_mul] at this
     have heq : CFSG.conjugate Y t = Y :=
-      Subgroup.eq_of_le_of_card_ge hle (BenderBranch.card_conjugate Y t).ge
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.1 heq
+      Subgroup.eq_of_le_of_card_ge hle (LocalAnalysis.GorensteinLyons.card_conjugate_wc Y t).ge
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 heq
   set W := V ⊓ Subgroup.centralizer (Y : Set G) with hWdef
   have hWV : W ≤ V := inf_le_left
   have hUU : U ⊓ CFSG.conjugate U g₀ ≤ W := by
@@ -341,7 +330,7 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
       Subgroup.mem_centralizer_singleton_iff.1 (hYx hl)
   have hWq : E3.mQuot V W ≤ 2 := by
     have h1 := E3.mQuot_mono (V := V) hUU
-    have h2 := mQuot_inf_le (U := U) (U' := CFSG.conjugate U g₀) hV2
+    have h2 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := CFSG.conjugate U g₀) hV2
     rw [hU1, (hU'facts g₀ hg₀).2.1] at h2
     omega
   have hW1 : W ≠ ⊥ := by
@@ -354,7 +343,7 @@ theorem e622_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   have hWM : ¬ Subgroup.centralizer (W : Set G) ≤ M := fun hle => hLM (hLW.trans hle)
   have hWΓ : W ∈ gammaE64 V M := mem_gammaE64_of_mQuot_lt hV h hWV hW1 hWM (by omega)
   have hTW : T ≤ Subgroup.normalizer (W : Set G) :=
-    B2F.le_normalizer_inf h.normal (B2F.le_normalizer_centralizer hTY)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.normal (B6.le_normalizer_centralizer hTY)
   exact hWM (e6_13 h311 h hWV hW1 hWΓ.2.2.2 hTW)
 
 end E6

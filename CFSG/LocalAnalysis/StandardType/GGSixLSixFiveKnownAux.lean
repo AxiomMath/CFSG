@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownForms
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVQuot
 public import CFSG.LocalAnalysis.StandardType.GGHypThreeSixteenFlatMarking
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,25 +19,6 @@ open scoped commutatorElement
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem ggEq_one_of_mem_odd [Finite G] {E : Subgroup G} (hE : Odd (Nat.card E)) {w : G}
-    (hw : w ∈ E) {a : ℕ} (ha : w ^ 2 ^ a = 1) : w = 1 := by
-  have h1 : orderOf (⟨w, hw⟩ : ↥E) ∣ Nat.card E := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨w, hw⟩ : ↥E) ∣ 2 ^ a := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by simpa using ha)
-  have hcop : Nat.Coprime (2 ^ a) (Nat.card E) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hE)
-  have h3 : orderOf (⟨w, hw⟩ : ↥E) ∣ Nat.gcd (2 ^ a) (Nat.card E) := Nat.dvd_gcd h2 h1
-  rw [hcop.gcd_eq_one] at h3
-  have h4 : orderOf (⟨w, hw⟩ : ↥E) = 1 := Nat.dvd_one.mp h3
-  have h5 : (⟨w, hw⟩ : ↥E) = 1 := orderOf_eq_one_iff.mp h4
-  simpa using congrArg Subtype.val h5
-
-theorem ggEq_one_of_mem_isPGroup_of_mem_odd [Finite G] {P E : Subgroup G} (hP : IsPGroup 2 P)
-    (hE : Odd (Nat.card E)) {w : G} (hwP : w ∈ P) (hwE : w ∈ E) : w = 1 := by
-  obtain ⟨a, ha⟩ := hP ⟨w, hwP⟩
-  exact ggEq_one_of_mem_odd hE hwE (a := a) (by simpa using congrArg Subtype.val ha)
 
 theorem ggMem_zpowers_of_isPGroup_two_of_odd_center [Finite G] {J P : Subgroup G} {r w z : G}
     {k : ℤ} (hrJ : r ∈ J) (hr2 : r ^ 2 = 1) (hP : IsPGroup 2 P) (hwP : w ∈ P) (hwJ : w ∈ J)
@@ -74,13 +58,6 @@ theorem ggMem_zpowers_of_isPGroup_two_of_odd_center [Finite G] {J P : Subgroup G
   have hz1 : z = 1 := ggEq_one_of_mem_odd hcard hzc hz2
   rw [hwz, hz1, mul_one]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers r) k
-
-theorem ggConj_mem_zpowers_of_commute {r y c : G} (hy : y * r = r * y)
-    (hc : c ∈ Subgroup.zpowers r) : y * c * y⁻¹ ∈ Subgroup.zpowers r := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h1 : y * r * y⁻¹ = r := by rw [hy]; group
-  rw [← conj_zpow, h1]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers r) m
 
 theorem ggCommutator_mem_zpowers_of_card_four [Finite G] {V : Subgroup G} {r a v : G}
     (hV : Nat.card V = 4) (hr2 : r ^ 2 = 1) (hrV : r ∈ V) (hr1 : r ≠ 1)
@@ -136,17 +113,6 @@ theorem ggCommutator_mem_zpowers_of_card_four [Finite G] {V : Subgroup G} {r a v
     rw [e]
     exact ggConj_mem_zpowers_of_commute hy' (Subgroup.inv_mem _ (hyV v hv))
 
-theorem ggMem_zpowers_involution {r u : G} (hr2 : r ^ 2 = 1) (hu : u ∈ Subgroup.zpowers r) :
-    u = 1 ∨ u = r := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  rcases Int.even_or_odd m with ⟨n, hn⟩ | ⟨n, hn⟩
-  · left
-    rw [hn, ← two_mul, zpow_mul]
-    simp [hr2]
-  · right
-    rw [hn, zpow_add, zpow_mul, zpow_one]
-    simp [hr2]
-
 theorem ggNormalizer_zpowers_eq_centralizer_of_sq {r : G} (hr2 : r ^ 2 = 1) (hr1 : r ≠ 1) :
     Subgroup.normalizer (Subgroup.zpowers r : Set G) = Subgroup.centralizer {r} := by
   ext g
@@ -154,7 +120,7 @@ theorem ggNormalizer_zpowers_eq_centralizer_of_sq {r : G} (hr2 : r ^ 2 = 1) (hr1
   constructor
   · intro h
     have h1 : g * r * g⁻¹ ∈ Subgroup.zpowers r := (h r).mp (Subgroup.mem_zpowers r)
-    rcases ggMem_zpowers_involution hr2 h1 with h2 | h2
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq hr2 h1 with h2 | h2
     · exfalso
       apply hr1
       calc r = g⁻¹ * (g * r * g⁻¹) * g := by group
@@ -207,15 +173,6 @@ end Elementary
 section Outer
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem ggInn_normal (K : Type) [Group K] :
-    ((MulAut.conj : K →* MulAut K).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := hn
-  refine ⟨g k, ?_⟩
-  refine MulEquiv.ext fun z => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem ggCentralizer_inn_eq_bot {K : Type} [Group K] (hK : commutator K = ⊤) :
     Subgroup.centralizer (((MulAut.conj : K →* MulAut K).range : Subgroup (MulAut K)) :

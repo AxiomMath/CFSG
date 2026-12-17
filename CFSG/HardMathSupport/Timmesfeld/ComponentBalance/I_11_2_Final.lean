@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FinalAux
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Numerics
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Layer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -22,7 +23,7 @@ theorem i112_ok_of_tables (T : Tables112) {X : Type} [Group X] [Finite X]
       CFSG.Open.pRank p (i112J B L ⊓ Subgroup.centralizer (i112J B L : Set X)) < p := by
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have hq : CFSG.Open.IsQuasisimple ↥L := i116e_isQuasisimple hO hL
-  have hK : CFSG.Open.IsKGroup ↥L := isKGroup_of_le hX L
+  have hK : CFSG.Open.IsKGroup ↥L := Open.IsKGroup.subgroup hX L
   have hLc : IsComponentOf L ⊤ := i116pI_isComponentOf hO hL
   have h2 : ∃ t : ↥L, orderOf t = 2 := T.T0 ↥L hq hK
   obtain ⟨r, a, hr1, hrel, hHa, hHr, hmaster⟩ := i112_master hp hO hB hr hL hnL h2
@@ -30,7 +31,7 @@ theorem i112_ok_of_tables (T : Tables112) {X : Type} [Group X] [Finite X]
     have := Fact.mk hp
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1
       (i112_isPGroup_center_orbit (B := B) hp hO hLc (i112_self_mem_orbit (L := L)))
-    exact IsPGroup.iff_card.2 ⟨n, by rw [← card_center_eq L]; exact hn⟩
+    exact IsPGroup.iff_card.2 ⟨n, by rw [← card_inf_centralizer_eq_card_center L]; exact hn⟩
   have hcard : ∃ n, Nat.card ↥(Subgroup.center ↥L) = p ^ n := by
     have := Fact.mk hp
     exact IsPGroup.iff_card.1 hcP
@@ -142,14 +143,14 @@ theorem kernel11_2_of_tables (T : Tables112) : Kernel11_2 := by
   refine ⟨hidx, fun b hb hbn => ?_⟩
   have hZL : Nat.card ↥(L ⊓ Subgroup.centralizer (L : Set X)) = 1 ∨
       Nat.card ↥(L ⊓ Subgroup.centralizer (L : Set X)) = p := by
-    rw [card_center_eq L]
+    rw [card_inf_centralizer_eq_card_center L]
     rcases hzc with ⟨h, -⟩ | ⟨h3, h⟩
     · exact Or.inl h
     · exact Or.inr (by rw [h, h3])
   have hZc : Nat.card ↥(Subgroup.center ↥L) = 1 ∨ Nat.card ↥(Subgroup.center ↥L) = p := by
-    rwa [← card_center_eq L]
+    rwa [← card_inf_centralizer_eq_card_center L]
   have hE := i112_isElemAbelian_Z (B := B) hLc hZc
-  obtain ⟨k, hk⟩ := exists_card_eq_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := isElemAbelian_exists_card_eq_pow hp hE
   have hk' := pRank_eq_of_card hp.one_lt hE hk
   have hZlt : Nat.card ↥(i112J B L ⊓ Subgroup.centralizer (i112J B L : Set X)) < p ^ p := by
     rw [hk]

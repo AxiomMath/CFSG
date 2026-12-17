@@ -38,7 +38,7 @@ theorem y6_frob18_no_normal_two {Φ : Type} [Group Φ] (h : IsFrobeniusOfOrder 1
     have hd1 : (d : Φ) ≠ 1 := fun h1 => hd (Subtype.ext h1)
     exact Subtype.ext (hfree (d : Φ) d.2 hd1 (w : Φ) w.2 hcomm)
   have hTI : TauCeti.IsTISubgroup D :=
-    TauCeti.isTISubgroup_of_isComplement'_of_fixedPointFree (N := W) (H := D) hcompl hfpf
+    TauCeti.isTISubgroup_of_sup_eq_top_of_fixedPointFree (N := W) (H := D) hcompl.sup_eq_top hfpf
   have hdvdD : Nat.card ↥D ∣ Nat.card ↥W - 1 := by
     have := hTI.card_dvd_index_sub_one
     rwa [hcompl.index_eq_card] at this

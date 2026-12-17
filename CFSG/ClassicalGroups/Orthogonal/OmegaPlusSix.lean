@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupExt
 public import CFSG.ClassicalGroups.Orthogonal.OmegaMinusFour
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -110,12 +111,8 @@ theorem ee : polar Q e e = 0 := polar_self_eq_zero hF.Q_e
 theorem ff : polar Q f f = 0 := polar_self_eq_zero hF.Q_f
 
 omit hF in
-theorem aa [CharP K 2] : polar Q a a = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
-
-omit hF in
 theorem bb [CharP K 2] : polar Q b b = 0 := by
-  rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
 
 theorem polar_comb_e [CharP K 2] (x y s t : K) :
     polar Q (x • e + y • f + s • a + t • b) e = y := by
@@ -127,7 +124,7 @@ theorem polar_comb_f [CharP K 2] (x y s t : K) :
 
 theorem polar_comb_a [CharP K 2] (x y s t : K) :
     polar Q (x • e + y • f + s • a + t • b) a = t := by
-  rw [polar_comb4_left, hF.ea, hF.fa, MinusFrame.aa, hF.ba]; ring
+  rw [polar_comb4_left, hF.ea, hF.fa, bb, hF.ba]; ring
 
 theorem polar_comb_b [CharP K 2] (x y s t : K) :
     polar Q (x • e + y • f + s • a + t • b) b = s := by

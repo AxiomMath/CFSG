@@ -96,7 +96,7 @@ theorem d4t2_fixedSpinPerfect : D4T2FixedSpinPerfect := by
     exact hinner
   obtain ⟨σ, z, hσ, -, hnorm, hz⟩ := exists_untwistT_Z S hT i (s := 1) Nat.one_pos hinner1
   have hσ' : ∀ c, σ c = c ^ (l ^ f) := fun c => by rw [hσ, pow_one, hq]
-  obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := l) (n := f) hf σ hσ'
+  obtain ⟨hfinK, hKcard⟩ := Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := l) (n := f) hf σ hσ'
   have : Finite ↥(fixSubfield σ) := hfinK
   have hCQperf := d4t2sp_CQ_perfect σ hl hf hKcard h3 hap i hc
   have hstep : ∀ x, iterHom S.D.step 1 x = S.D.step x := fun x => rfl

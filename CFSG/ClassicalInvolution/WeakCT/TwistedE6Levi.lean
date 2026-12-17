@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Nodes
 public import CFSG.ClassicalInvolution.WeakCT.TwistedAssembly
 public import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Shared.ClassicalInvolution.WeakCT.Sides
 
 public noncomputable section
 
@@ -18,18 +19,6 @@ open scoped MatrixGroups
 section SL3
 
 variable {K : Type} [Field K] {H : Type*} [Group H]
-
-theorem hom_ext_sl3 {f g : SL(3, K) →* H} (h0 : f.comp (blk K 0) = g.comp (blk K 0))
-    (h1 : f.comp (blk K 1) = g.comp (blk K 1)) : f = g := by
-  have hle : B12 K ⊔ B23 K ≤ MonoidHom.eqLocus f g := by
-    refine sup_le ?_ ?_
-    · rintro _ ⟨A, rfl⟩
-      exact DFunLike.congr_fun h0 A
-    · rintro _ ⟨A, rfl⟩
-      exact DFunLike.congr_fun h1 A
-  refine MonoidHom.ext fun x => hle ?_
-  rw [B12_sup_B23 (K := K)]
-  exact Subgroup.mem_top x
 
 theorem commute_of_blk (f g : SL(3, K) →* H)
     (h : ∀ (s t : Fin 2) (A B : SL(2, K)), Commute (f (blk K s A)) (g (blk K t B))) :
@@ -138,7 +127,7 @@ theorem sigma_comp_sl3 (θ : k →+* k) {Ψ Ψ' : SL(3, k) →* e6Data_valid.min
     (h1 : Ψ.comp (blk k 1) = e6Rank1 k b) (h0' : Ψ'.comp (blk k 0) = e6Rank1 k a')
     (h1' : Ψ'.comp (blk k 1) = e6Rank1 k b') (ha : rhoPerm a = a') (hb : rhoPerm b = b') :
     (sigma k θ).comp Ψ = Ψ'.comp (Matrix.SpecialLinearGroup.map θ) := by
-  refine hom_ext_sl3 (MonoidHom.ext fun A => ?_) (MonoidHom.ext fun A => ?_)
+  refine Phan.PhanE.sl3_hom_ext (MonoidHom.ext fun A => ?_) (MonoidHom.ext fun A => ?_)
   · have e1 : Matrix.SpecialLinearGroup.map θ (blk k 0 A) =
         blk k 0 (Matrix.SpecialLinearGroup.map θ A) := map_blk (θ : k →+* k) 0 A
     simp only [MonoidHom.comp_apply]
@@ -159,7 +148,7 @@ variable {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
 theorem wS_one_sq {K : Type} [Field K] :
     (wS (1 : Kˣ) * wS (1 : Kˣ) : SL(2, K)) = torusHom K (-1) := by
   refine Subtype.ext ?_
-  simp only [Matrix.SpecialLinearGroup.coe_mul, wS, coe_sl2Upper, coe_sl2Lower,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, wS, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
     Matrix.mul_fin_two, coe_torusHom]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
@@ -427,7 +416,7 @@ theorem exists_levi23 (hθ : ∀ c, θ (θ c) = c) :
     rw [show emb (blk k 0 (tv 0 1 1)) = nodeHom2 θ hθ (tv 0 1 1) from
       DFunLike.congr_fun hemb0 _]
     intro h
-    exact tv_zero_one_one_ne_one (slOrbitHom_injective θ hθ _ (h.trans (map_one _).symm))
+    exact tv01_ne_one (slOrbitHom_injective θ hθ _ (h.trans (map_one _).symm))
   have hker : g ∈ Subgroup.center SL(3, k) :=
     ker_le_center_of_isQuasisimple (SpecialLinear.isQuasisimple 2 k le_rfl)
       ⟨_, hne⟩ hg

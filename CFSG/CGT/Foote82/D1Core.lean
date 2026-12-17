@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.EF1Bridge
 import CFSG.CGT.Foote82.EF2
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -34,11 +36,11 @@ private theorem d1c_normalizer_eq {M : Subgroup G} (hM : GLBIsMaxTwoLocal M) :
 
 private theorem d1c_blockU_le {M J : Subgroup G} (hJ : IsFooteBlock M J) :
     blockU J ≤ pCoreOf 2 M := by
-  have hQJ : blockQ J ≤ J := C1.blockQ_le J
+  have hQJ : blockQ J ≤ J := Setup.Campbell.blockQ_le_self J
   have hn : ((blockQ J).subgroupOf J).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQJ).mpr (C1.le_normalizer_blockQ J)
   have hsub : IsSubnormal (blockQ J) M := .step hQJ hn hJ.subnormal
-  exact (blockU_le_blockQ J).trans
+  exact (blockU_le_blockQ_aux J).trans
     (CFSG.RankThreeEvenClassification.Helpers.subnormal_pSubgroup_le_pCoreOf 2 hsub
       (C1.blockQ_isPGroup J))
 
@@ -57,14 +59,6 @@ private theorem d1c_isComponent_hat {M J : Subgroup G} (hJ : IsFooteBlock M J) :
   have h2 := CFSG.Open.IsSubnormal.map (QuotientGroup.mk' (CFSG.pCore 2 ↥M)) h1
   rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
   exact CFSG.Open.IsSubnormal.top_iff.mp h2
-
-private theorem d1c_not_comm {L : Type*} [Group L] (hq : CFSG.IsQuasisimple L) :
-    ¬ ∀ a b : L, a * b = b * a := by
-  intro h
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h a b])
 
 private def d1cF (M : Subgroup G) : Subgroup G :=
   ((CFSG.generalizedFitting (NHat M)).comap (QuotientGroup.mk' (CFSG.pCore 2 ↥M))).map M.subtype
@@ -158,7 +152,7 @@ private theorem d1c_F_le_normalizer {M J : Subgroup G} (hJ : IsFooteBlock M J) :
   obtain ⟨hfM, hfF⟩ := mem_d1cF.mp hf
   have hfN := d1c_fstar_le_normalizer hJ hfF
   have hJf := isFooteBlock_map hJ (MulAut.conj f)
-  rw [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hfM)] at hJf
+  rw [CFSG.map_conj_eq_self (Subgroup.le_normalizer hfM)] at hJf
   by_cases hne : J = J.map (MulAut.conj f).toMonoidHom
   · rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -174,7 +168,7 @@ private theorem d1c_F_le_normalizer {M J : Subgroup G} (hJ : IsFooteBlock M J) :
         exact mul_left_cancel (mul_right_cancel hyy')
       exact this ▸ hy'
   · exfalso
-    exact d1c_not_comm (d1c_isQuasisimple_hat hJ)
+    exact Quasithin.Insp9.qs_not_commutative (d1c_isQuasisimple_hat hJ)
       (d1c_hat_comm (blocks_commute hJ hJf hne) (d1c_hat_le_hat_map hfM hfN))
 
 private theorem d1c_eq_bot_of_centralizes {X : Type} [Group X] [Finite X]
@@ -234,7 +228,7 @@ private theorem d1c_inf_le {M P : Subgroup G} (hP2 : IsPGroup 2 P)
       QuotientGroup.mk y * QuotientGroup.mk g'
     exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
   have hbot : hatIn M P = ⊥ :=
-    d1c_eq_bot_of_centralizes (pCore_quotient_pCore_eq_bot' (X := ↥M) 2)
+    d1c_eq_bot_of_centralizes (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥M) 2)
       ((hP2.comap_of_injective M.subtype Subtype.val_injective).map _) hle
   have hx1 : (QuotientGroup.mk ⟨x, hxM⟩ : NHat M) = 1 := by
     have hx : (QuotientGroup.mk ⟨x, hxM⟩ : NHat M) ∈ hatIn M P :=
@@ -259,7 +253,7 @@ theorem d1_core_le {M N J : Subgroup G} (hM : GLBIsMaxTwoLocal M) (hJ : IsFooteB
     IsPGroup.to_sup_of_normal_right' hQ2 hP2 (hQN.trans hNP)
   have hlt : pCoreOf 2 M < pCoreOf 2 M ⊔ pCoreOf 2 N :=
     lt_of_le_of_ne le_sup_left fun he => hPQ (sup_eq_left.mp he.symm)
-  obtain ⟨x, ⟨hxQP, hxNQ⟩, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt (lt_inf_normalizer hlt hQP2)
+  obtain ⟨x, ⟨hxQP, hxNQ⟩, hxQ⟩ := _root_.exists_mem_notMem_of_lt (lt_inf_normalizer hlt hQP2)
   have hx' : x ∈ ((pCoreOf 2 M ⊔ pCoreOf 2 N : Subgroup G) : Set G) := hxQP
   rw [Subgroup.coe_mul_of_left_le_normalizer_right (pCoreOf 2 M) (pCoreOf 2 N)
     (hQN.trans hNP)] at hx'

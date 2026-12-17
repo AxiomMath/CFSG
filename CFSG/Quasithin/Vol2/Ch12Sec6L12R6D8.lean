@@ -38,9 +38,6 @@ private theorem eset_mem_coreMod (S : Finset (Fin 8)) (h : S.card = 4) :
   simp only [toAdd_eset]
   exact sum_eset_of_card S h
 
-private theorem wt_eset_card : ∀ S : Finset (Fin 8), wt (eset S) = S.card := by
-  decide +kernel
-
 private def eS (S : Finset (Fin 8)) : ↥(coreMod 8) :=
   if h : S.card = 4 then ⟨eset S, eset_mem_coreMod S h⟩ else 1
 
@@ -52,7 +49,7 @@ private theorem coe_eS {S : Finset (Fin 8)} (h : S.card = 4) :
 private def yS (S : Finset (Fin 8)) : D8 := QuotientGroup.mk (eS S)
 
 private theorem hasWt_yS {S : Finset (Fin 8)} (h : S.card = 4) : HasWt 4 (yS S) :=
-  ⟨eS S, rfl, by rw [coe_eS h, wt_eset_card, h]⟩
+  ⟨eS S, rfl, by rw [coe_eS h, S126L19c.wt_eset, h]⟩
 
 private theorem toAdd_inv_mul_coe (a b : ↥(coreMod 8)) (i : Fin 8) :
     Multiplicative.toAdd ((a⁻¹ * b : ↥(coreMod 8)) : PermMod 8) i =

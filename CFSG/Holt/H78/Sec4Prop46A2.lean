@@ -8,6 +8,9 @@ import CFSG.Holt.H78.DataSocle
 import CFSG.Holt.H78.Sec4AltSylow
 import CFSG.Holt.H78.Sec4Box
 import CFSG.Holt.H78.Sec4CCLMatch
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,12 +19,6 @@ namespace CFSG.Holt.H78
 
 open MulAction CFSG.Holt CFSG.Open
 open scoped Pointwise commutatorElement
-
-theorem zpowers_isPGroup_two_of_pow_eq_one {X : Type*} [Group X] {g : X} {n : ℕ}
-    (h : g ^ 2 ^ n = 1) : IsPGroup 2 (Subgroup.zpowers g) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := b) (by rw [Nat.card_zpowers, hb])
 
 section T6
 
@@ -119,7 +116,7 @@ theorem HoltData.existsUnique_smul_eq_of_two_element (hK : IsStarGroup K X)
   refine ⟨hpart1, ?_⟩
   have hρB := D.mem_stabilizer_orbit_of_rho (g := ρ) (ω := ω) fun i => by rw [hc₀ i]; exact hρω
   have hB2 : IsPGroup 2 (Subgroup.zpowers (ρ : K)) :=
-    zpowers_isPGroup_two_of_pow_eq_one (n := a)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := a)
       (by rw [← Subgroup.coe_pow, hρ, Subgroup.coe_one])
   obtain ⟨b', hb'B, hb'⟩ := exists_mem_forall_smul_eq_of_odd (B := B)
     (odd_card_orbit_jOddCore ω) hB2 (Subgroup.zpowers_le.mpr hρB)
@@ -232,7 +229,7 @@ theorem exists_fusionIsSylowIn_ge_le_normalizer {X : Type*} [Group X] [Finite X]
     Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left |>.mpr
       (sup_le Subgroup.le_normalizer hTF)
   refine ⟨Q ⊓ F, le_inf (le_sup_left.trans hBQ) hVF,
-    fusionIsSylowIn_inf_of_normal_subgroupOf hQ le_sup_left hN, fun s hs => ?_⟩
+    fusionIsSylowIn_inf_of_normal_aux hQ le_sup_left hN, fun s hs => ?_⟩
   exact Subgroup.inf_normalizer_le_normalizer_inf
     ⟨Subgroup.le_normalizer (hBQ (Subgroup.mem_sup_right hs)), hTF hs⟩
 
@@ -265,7 +262,7 @@ theorem Sec4Setting.exists_sylow_centralizer_mul (hS : Sec4Setting G Ω) {U : Su
         ∀ c ∈ Subgroup.centralizer (W : Set G), Commute c x → Commute c v := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hv2' : IsPGroup 2 (Subgroup.zpowers v) :=
-    zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq]; exact hv2)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq]; exact hv2)
   obtain ⟨W, hUW, hW, hTW⟩ := exists_fusionIsSylowIn_ge_le_normalizer hU
     (le_fixingSubgroup_fixSet U) hT
     (fun h hh => mem_normalizer_fixingSubgroup_fixSet (Ω := Ω) (hTU hh))
@@ -501,14 +498,6 @@ theorem mul_self_eq_one_of_mem_closure {M : Type*} [Group M] {S : Set M}
       _ = σ * σ * (τ * τ) := by rw [hστ]; group
       _ = 1 := by rw [ihσ, ihτ, mul_one]
   | inv σ hσ ih => rw [← mul_inv_rev, ih, inv_one]
-
-theorem isPGroup_of_mul_self {M : Type*} [Group M] {H : Subgroup M}
-    (hH : ∀ q ∈ H, q * q = 1) : IsPGroup 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine IsPGroup.iff_orderOf.mpr fun σ => ?_
-  obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one
-    (show σ ^ 2 ^ 1 = 1 by rw [pow_one, sq]; exact Subtype.ext (hH σ σ.2)))
-  exact ⟨b, hb⟩
 
 end Components
 
@@ -756,7 +745,7 @@ theorem exists_testGroup_c (hP : Prop46Setup G Ω α v P) (h1 : Fintype.card X.A
     · rw [hv'p _ ((hσp _).mpr hp), hv'p _ hp]
     · rw [hv'np _ (fun h => hp ((hσp _).mp h)), hv'np _ hp]
   have hv2' : IsPGroup 2 (Subgroup.zpowers v) :=
-    zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq, hv2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hv2])
   obtain ⟨c, hc, hcv, hcg⟩ := exists_commute_eqOn_of_odd_twoPointKernel X.γ.2 hodd
     (X.v_mem_stab hP) hv2' ⟨hgαβ, hgγ⟩ hcomm
   have hcv' : ∀ δ : Δ, c • (δ : Ω) = (v' δ : Ω) := fun δ => (hcg δ δ.2).trans (hg δ).symm
@@ -777,7 +766,7 @@ theorem exists_testGroup_c (hP : Prop46Setup G Ω α v P) (h1 : Fintype.card X.A
   have hv'm : v' ^ (2 * k + 1) = v' := by rw [pow_succ, pow_mul, sq, hv'2, one_pow, one_mul]
   have hc₂ : ∀ δ : Δ, c ^ (2 * k + 1) • (δ : Ω) = (v' δ : Ω) := fun δ => by
     rw [hpow, hv'm]
-  refine ⟨Subgroup.zpowers (c ^ (2 * k + 1)), zpowers_isPGroup_two_of_pow_eq_one (n := e) ?_,
+  refine ⟨Subgroup.zpowers (c ^ (2 * k + 1)), GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := e) ?_,
     Subgroup.zpowers_le.mpr ⟨⟨?_, ?_⟩, ?_⟩, ?_, ?_⟩
   · rw [← pow_mul, mul_comm, ← hcm, pow_orderOf_eq_one]
   · refine Subgroup.mem_centralizer_iff.mpr ?_
@@ -818,7 +807,7 @@ theorem exists_isPGroup_le_caseACentralizer_holtDelta (hP : Prop46Setup G Ω α 
     ∃ E : Subgroup G, IsPGroup 2 E ∧
       E ≤ caseACentralizer G Ω α X.β v (holtDelta G Ω α X.β) ∧ E ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   obtain ⟨T, -, hT', hvT⟩ := exists_fusionIsSylowIn_ge_mem_normalizer (V := ⊥) IsPGroup.of_bot
     bot_le hv2 (X.v_mem_normalizer_twoPointKernel hP)
@@ -1082,7 +1071,7 @@ theorem exists_testGroup_a_odd (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α
       · subst hij; simp
       · simp [hij]
     exact fun σ hσ => Subgroup.mem_centralizer_singleton_iff.mp (hle hσ)
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   set H₃ := stabilizer G α ⊓ stabilizer G X.β ⊓ stabilizer G (X.γ : Ω)
   have hH₃Δ : H₃ ≤ stabilizer G Δ := fun g hg => by
@@ -1184,7 +1173,7 @@ theorem exists_testGroup_a_even (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Δ := holtDelta G Ω α X.β
   have hv2 : v * v = 1 := by rw [← sq, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one]
-  have hw2 : IsPGroup 2 (Subgroup.zpowers X.w) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hw2 : IsPGroup 2 (Subgroup.zpowers X.w) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, sq]; exact mul_self_eq_one_of_mem_longInv X.w_mem.1)
   have hwΔ : X.w • Δ = Δ := by
     have := stabilizer_pair_le (G := G) α X.β X.w_mem_pair
@@ -1232,7 +1221,7 @@ theorem exists_testGroup_a_even (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω �
   have hker := DK.ker_outer ⟨c' i₀, hout⟩
   obtain ⟨W, hTW, hW, -, x, hxW, hx2, hxv, hxc⟩ :=
     hS.exists_sylow_centralizer_mul hT'.2.1 h3 hv2 hT'v X.w_mem.1 X.wv_mem hwT'
-      (zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq]; exact hv2))
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq]; exact hv2))
       (Subgroup.mem_zpowers v) (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ hT'v))
   have hxbar : restrictCentralizer Ω T' ⟨x, Subgroup.centralizer_le hTW hxW⟩ =
       restrictCentralizer Ω T' ⟨v, hT'v⟩ :=
@@ -1360,7 +1349,7 @@ theorem exists_testGroup_a_even (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω �
         intro k
         rw [map_mul]
         exact congrFun (hQsq _ hψ) k
-      exact Subtype.ext (eq_one_of_pow_two_pow_eq_one_of_mem odd_card_jOddCore hk
+      exact Subtype.ext (eq_one_of_mem_odd odd_card_jOddCore hk
         (by rw [← Subgroup.coe_pow, hēn, Subgroup.coe_one]))
   have hrange : ∀ k, k ∉ Set.range c' → k ∉ Set.range c := fun k hk ⟨j, hj⟩ =>
     hk ⟨j.1, by rw [← hj]⟩
@@ -1467,7 +1456,7 @@ theorem Sec4Setting.typeB_of_caseA_output (hS : Sec4Setting G Ω) {α : Ω} {v :
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
     exact (Subgroup.mem_centralizer_iff.mp ((hVs.1 hg).1.1) v (Subgroup.mem_zpowers v)).symm
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := zpowers_isPGroup_two_of_pow_eq_one (n := 1)
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1)
     (by rw [pow_one, ← hP.typeL.orderOf_eq_two, pow_orderOf_eq_one])
   have h𝔛2 : IsPGroup 2 𝔛 := by
     have h1 : IsPGroup 2 (V ⊔ Subgroup.zpowers v : Subgroup G) :=

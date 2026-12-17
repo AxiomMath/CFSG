@@ -149,9 +149,6 @@ theorem chkD_ofM3 (A : M3) : chkD boolOps (ofM3 A) = M3.check A := by
 theorem frcN_eq (y : Nat) (k : Nat → Nat) : frcN y k = k y := by
   cases y <;> rfl
 
-theorem frc_eq (y : Nat) (k : Nat → Bool) : frc y k = k y := by
-  cases y <;> rfl
-
 theorem pln_succ (j m : Nat) : pln j (m + 1) =
     2 ^ 2 ^ m * (pln j m + if j = m then 2 ^ 2 ^ m - 1 else 0) + pln j m := by
   have e : pln j (m + 1) = frcN (pln j m) fun p => Nat.add p (Nat.shiftLeft

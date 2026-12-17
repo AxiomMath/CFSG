@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318H
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -127,7 +129,7 @@ theorem commV_le_commutator (hD : Data G T M L D n k α Φ) :
 
 theorem le_normalizer_commV (hD : Data G T M L D n k α Φ) :
     L ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun _ hl =>
-  Ch1Sec3.commutator_le_normalizer
+  mem_normalizer_commutator'
     ((le_sup_left.trans (Hyp331.vPlus_reduced hD.hyp.toSetup331).2.2.2.1) hl)
     (Subgroup.le_normalizer hl)
 
@@ -199,7 +201,7 @@ theorem le_C (hD : Data G T M L D n k α Φ)
         ⟨⟨y, liftCore_le α _ hyY⟩, Subgroup.mem_subgroupOf.mpr (hY₂C hyY), rfl⟩
       rw [h, Subgroup.mem_bot, hye] at h1
       have h2 := congrFun (congrFun (congrArg Subtype.val h1) ⟨0, by omega⟩) ⟨1, by omega⟩
-      simp [SpecialLinearGroup.transvection_coe] at h2
+      simp at h2
     · exact h
   set P := liftPre α (flagStabilizer n (ZMod 2) {1}) with hP
   have hOP : O ≤ P := by

@@ -32,7 +32,7 @@ theorem t6psub_innAutDerived_le (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
     exact ⟨_, rfl⟩
   · rw [commutator_def, Subgroup.commutator_le]
     intro a _ b _
-    exact OuterDerived.commutator_mem_primeFormD h hn hq a b
+    exact GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' h hn hq a b
 
 end Outer
 

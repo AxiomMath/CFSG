@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KS.ONPlane
 public import CFSG.RankThree.PartOne.S11c.SporadicPlaneKit
 public import CFSG.RankThree.PartOne.S11c.OuterInner
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Sporadic.ON.Simple
 
 public section
 
@@ -54,9 +56,9 @@ theorem not_sq_dvd_card_mulAut_ONan
     {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     (hnab : ∃ a b : T, a * b ≠ b * a) (e : T ≃* CFSG.Blueprint.NativeSporadic.ON) {p : ℕ}
     (hp : p.Prime) (hp3 : 3 < p) (hp7 : p ≠ 7) : ¬ p ^ 2 ∣ Nat.card (MulAut T) := by
-  have hc : center T = ⊥ := center_eq_bot_of_simple hnab
+  have hc : center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   rw [card_mulAut_eq_mul_card_outer hc]
-  have hT : Nat.card T = 460815505920 := (Nat.card_congr e.toEquiv).trans card_ON_eq_card_Pv
+  have hT : Nat.card T = 460815505920 := (Nat.card_congr e.toEquiv).trans Sporadic.ON.card_ON_eq
   have hout : ¬ p ∣ Nat.card (Outer T) := by
     intro hd
     let e' : Outer T ≃* Outer CFSG.Blueprint.NativeSporadic.ON :=

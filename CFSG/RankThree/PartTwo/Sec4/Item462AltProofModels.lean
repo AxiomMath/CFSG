@@ -13,6 +13,7 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec4.Statements
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -22,12 +23,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projImage projSL projSU localRank)
 open CFSG.Assembly.LowTwoRank
 open Matrix
-
-theorem isoLThreePi_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    [Fact p.Prime] (h : IsoLThreePi Y p f) : IsoLThreePi X p f := by
-  rcases h with ⟨h1, ⟨e'⟩⟩ | ⟨h1, ⟨e'⟩⟩
-  · exact Or.inl ⟨h1, ⟨e.trans e'⟩⟩
-  · exact Or.inr ⟨h1, ⟨e.trans e'⟩⟩
 
 section Models
 
@@ -99,7 +94,7 @@ theorem isoLThreePi_quotient_center_of_isSLThreePiAt {X : Type} [Group X] {p e :
     have φc : X ⧸ Subgroup.center X ≃* slPi π 3 (p ^ e) K ⧸
         Subgroup.center (slPi π 3 (p ^ e) K) :=
       QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ)
-    exact isoLThreePi_of_mulEquiv (φc.trans ψ)
+    exact Sec14.isoLThreePi_of_mulEquiv148 (φc.trans ψ)
       (isoLThreePi_projImage_slPi hPi hq)
   rcases hK with ⟨hcard, hq, ⟨φ⟩⟩ | ⟨hcard, hq, ⟨φ⟩⟩
   · exact key true ⟨hp, he, hcard⟩ hq ⟨φ⟩
@@ -113,7 +108,7 @@ omit [Finite G] in
 theorem center_eq_bot_of_isoLThreePi (hL : L ∈ thetaComponents 3 G) {p e : ℕ} [Fact p.Prime]
     (he : 1 ≤ e) (h : IsoLThreePi (L ⧸ aschbacherSolvableCore 3 L) p e) :
     Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he h
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he h
   have hq2 : 2 < p ^ e := by
     by_contra h2
     have hp : p.Prime := Fact.out
@@ -140,13 +135,13 @@ theorem isoLThreePi_solvableRadical (hL : L ∈ thetaComponents 3 G) {p e : ℕ}
   have : (solvableRadical L).Normal := Subgroup.normal_sSup _ fun _ hN => hN.1
   obtain ⟨eR⟩ := Sec10.Sec10XProof.nonempty_quotient_center_mulEquiv (Y := L) hL.2.2
   rcases h with hSL | hPSL
-  · exact isoLThreePi_of_mulEquiv eR.symm
+  · exact Sec14.isoLThreePi_of_mulEquiv148 eR.symm
       (isoLThreePi_quotient_center_of_isSLThreePiAt he hSL)
   · have hZ := center_eq_bot_of_isoLThreePi hL he hPSL
     have e0 : (L ⧸ aschbacherSolvableCore 3 L) ⧸ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)
         ≃* L ⧸ aschbacherSolvableCore 3 L :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact isoLThreePi_of_mulEquiv (eR.symm.trans e0) hPSL
+    exact Sec14.isoLThreePi_of_mulEquiv148 (eR.symm.trans e0) hPSL
 
 theorem localRank_solvableRadical_lt (h41 : Item4_1LargePrime) (hG : SectionFourHyp G)
     (hL : L ∈ thetaComponents 3 G) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) :

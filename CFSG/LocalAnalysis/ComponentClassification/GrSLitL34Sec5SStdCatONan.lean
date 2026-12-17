@@ -31,7 +31,7 @@ theorem not_card_onan_of_properFixedComponent_sporadic
     have hcard : Nat.card P = Nat.card S := by
       refine Nat.dvd_antisymm (Subgroup.card_subgroup_dvd_card P) ?_
       rw [Nat.card_congr e.toEquiv, show Nat.card (NativeSporadic.Carrier .ONan) = 460815505920
-        from Sporadic.ON.card_ON, ← hP]
+        from CFSG.Sporadic.ON.card_ON_eq, ← hP]
       exact Subgroup.card_quotient_dvd_card _
     exact h.2.2.2 (Subgroup.eq_top_of_card_eq P hcard)
   case M =>

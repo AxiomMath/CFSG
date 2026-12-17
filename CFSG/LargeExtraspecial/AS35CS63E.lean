@@ -105,7 +105,7 @@ theorem exists_inner_of_mem_Hhat [Finite G] {t : G} {htQ : t ∈ S.QG} {ht2 : t 
     rw [LinearMap.BilinForm.orthogonal_orthogonal S.q_nondegenerate S.polarBilin_isRefl,
       LinearMap.BilinForm.orthogonal_orthogonal S.q_nondegenerate S.polarBilin_isRefl] at h1
     exact he₀A (h1 ▸ he₀W)
-  obtain ⟨v, hv, hv'⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle hne)
+  obtain ⟨v, hv, hv'⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hle hne)
   obtain ⟨f, hfQ, rfl⟩ := S.exists_cl v
   have hfA : ∀ e ∈ A, e * f = f * e := by
     intro e he

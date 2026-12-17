@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMC1T
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMC1K
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMC1S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem close1 : ∀ U E : Subgroup ↥(GB 1), U ≤ E → E ≤ Tb 1 →
 
 theorem L02_eq_map_d1sig : L02 = L01.map (MulAut.conj (d1 * sig)).toMonoidHom := by
   have hd1 : d1 ∈ fixHiP := cfixHi_iff.1 (by decide)
-  rw [map_conj_mul, ← L02_eq_map]
+  rw [map_conj_mul_eq, ← L02_eq_map]
   ext x
   simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   constructor

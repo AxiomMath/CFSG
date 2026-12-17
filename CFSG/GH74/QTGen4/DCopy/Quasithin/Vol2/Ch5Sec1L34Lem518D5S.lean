@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsDS
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem518D5TS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1L34Lem518D5SS331
 public import CFSG.Quasithin.Background.C2PushY
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,7 +30,7 @@ theorem D₅_not_le_normalizer_S_F4 (h311 : Theorem311Stmt) (h5114 : Stmt5_1_14_
   obtain ⟨hST, -, hTKS, hOMS, -, hSN⟩ := s.S_facts_F4 h510 h331 hR
   have hS1 : s518 T H B D ≠ ⊥ := by
     intro h0
-    apply pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
+    apply NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1
     exact le_bot_iff.mp (h0 ▸ hOMS)
   have hNS := s.normalizer_le_Mp_F4 h311 h5114 hS1 hST hTKS (le_sup_right.trans hSN)
   exact fun h => s.D₅_not_le (h.trans hNS)
@@ -130,9 +131,9 @@ theorem false_of_pCoreOf_eq_bot_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt)
   have hYN : M ⊓ K ≤ Subgroup.normalizer (Y : Set G) := by
     rw [← hMKeq]
     refine sup_le ?_ ?_
-    · exact le_normalizer_sup_of_le (s.B_le_normalizer_z518_F4 hF h331 hR)
+    · exact Ch4.CentK.le_normalizer_sup_centKU5 (s.B_le_normalizer_z518_F4 hF h331 hR)
         ((le_sup_right.trans le_sup_left).trans hSN)
-    · exact inf_le_left.trans (le_normalizer_sup_of_le (s.T_le_normalizer_z518 hF)
+    · exact inf_le_left.trans (Ch4.CentK.le_normalizer_sup_centKU5 (s.T_le_normalizer_z518 hF)
         (le_sup_right.trans hSN))
   have hBorK₂M : borelOf K₂ S ≤ M ⊓ K := by
     intro x hx
@@ -144,7 +145,7 @@ theorem false_of_pCoreOf_eq_bot_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt)
     exact ⟨hK₂K hx.1, hBorK₂ ⟨hx.1, hx2⟩⟩
 
   have hcharM : CharTwo M :=
-    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
+    charTwo_of_inH' hh.qtke hh.sylow ⟨hh.T_le, NQCore.pCoreOf_ne_bot_of_isTwoLocal hh.maxTwoLocal.1⟩
   have hcharMp := h.charTwo_Mp_F4 h5114
   have hDM : D₅ ≤ M := s.D₅_le.trans (s.hyp.notation59.2.1.1.trans (inf_le_left.trans hh.L_le))
   have hYM : Y ≤ M :=
@@ -175,7 +176,7 @@ theorem false_of_pCoreOf_eq_bot_F4 (hF : L2TorusFact) (h311 : Theorem311Stmt)
   have hqt : IsQuasithinSub (K₂ ⊔ Y ⊔ S) := by
     intro p hp hp2 R _ hR' hR2
     exact (CFSG.SectionRank.pRank_mono hp.one_lt inf_le_right).trans
-      (pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
+      (Ch4.pRank_le_two_of_isTwoLocal hh.qtke hp hp2 ⟨R, hR', hR2, rfl⟩)
   have hnorm : (S.subgroupOf (S ⊔ borelOf Y S)).Normal := by
     rw [hborY, sup_idem, Subgroup.subgroupOf_self]
     infer_instance

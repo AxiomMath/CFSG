@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

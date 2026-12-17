@@ -15,7 +15,7 @@ open CFSG.Open
 theorem f51 : F51 := by
   refine ⟨⟨isL43_MDot, fun J hJ _ => ⟨eJ_mem_OVq J, eJ_mul_self J, commSp_eJ J, fixSp_eJ J hJ,
       eq_eJ_of_commSp J⟩⟩, ⟨M0Dot_eq, ⟨GDotEquiv⟩, isGenLie_GDot,
-      ⟨fDot_mem_MDot, fDot_mul_self, fDot_smul_x3, fDot_smul_x4, fDot_smul_x5, fDot_smul_x6,
+      ⟨fDot_mem_MDot, CFSG.Quasithin.SimsF5.mono_fDot_mul_self, fDot_smul_x3, fDot_smul_x4, fDot_smul_x5, fDot_smul_x6,
         fDot_smul_x1⟩, fun g _ => eq_fDot_of g⟩, ⟨⟨M0DotEquivPO5⟩, isAutU42_M0Dot⟩,
     ⟨commSp_fDot, finrank_V2minus, signMinus_V2minus, fixSp_fDot, finrank_V4minus,
       signMinus_V4minus⟩, ⟨DDot_eq, blk4_injOn_CGDot12, blk4_image,

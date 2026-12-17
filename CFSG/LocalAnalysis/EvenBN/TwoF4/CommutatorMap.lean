@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCElementaryCoset
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -64,13 +65,13 @@ theorem mem_sectionCentralizer_iff_of_le [Finite G] {U V : Subgroup G} (hVU : V 
     x ∈ sectionCentralizer U V ↔ ∀ u ∈ U, u⁻¹ * x⁻¹ * u * x ∈ V := by
   refine ⟨fun hx => hx.2.2, fun h => ⟨?_, ?_, h⟩⟩
   · have : x⁻¹ ∈ normalizer (U : Set G) :=
-      CFSG.EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_of_conj_mem fun u hu => by
+      mem_normalizer_of_forall fun u hu => by
         have h1 : x⁻¹ * u * x⁻¹⁻¹ = u * (u⁻¹ * x⁻¹ * u * x) := by group
         rw [h1]
         exact U.mul_mem hu (hVU (h u hu))
     simpa using inv_mem this
   · have : x⁻¹ ∈ normalizer (V : Set G) :=
-      CFSG.EvenSmallLie.UnitarySix.YamadaD.mem_normalizer_of_conj_mem fun v hv => by
+      mem_normalizer_of_forall fun v hv => by
         have h1 : x⁻¹ * v * x⁻¹⁻¹ = v * (v⁻¹ * x⁻¹ * v * x) := by group
         rw [h1]
         exact V.mul_mem hv (h v (hVU hv))
@@ -85,7 +86,7 @@ theorem mem_sectionCentralizer_sup_iff [Finite G] {S V : Subgroup G}
       x ∈ normalizer (V : Set G) ∧ ∀ s ∈ S, s⁻¹ * x⁻¹ * s * x ∈ V := by
   constructor
   · intro hx
-    exact ⟨hx.2.1, fun s hs => hx.2.2 s (mem_sup_left hs)⟩
+    exact ⟨hx.2.1, fun s hs => hx.2.2 s (Subgroup.mem_sup_left hs)⟩
   · rintro ⟨hxV, hS⟩
     rw [mem_sectionCentralizer_iff_of_le le_sup_right]
     intro u hu

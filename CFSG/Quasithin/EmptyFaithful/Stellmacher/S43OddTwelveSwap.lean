@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveGeo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,12 +38,12 @@ theorem Data.mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     (hzQ : z ∉ Qv α') {x : G} (hx : x ∈ Vn α') (hzx : z * x = x * z) : x ∈ Qv α := by
   obtain ⟨hα'v, -, -⟩ := d.vtypes hA hs ho
   obtain ⟨l₁, l₂, h29⟩ := Core.exists_sit29_nu hA h26 hs ho d.crit d.hν
-  have hV : IsElemAbelian 2 (Vn α') := Sit43.isElemAbelian_Vn_of_three hA hb α'
+  have hV : IsElemAbelian 2 (Vn α') := isElemAbelian_Vn hA hb α'
   have hcV : ∀ a ∈ Vn α', ∀ b ∈ Vn α', a * b = b * a := fun a ha b hb' =>
-    comm_of_elemAbelian hV ha hb'
-  have h0 : Zv ν ≤ Vn α' := Core.Zv_le_Vn h29.n₁
-  have h1 : Zv l₁ ≤ Vn α' := Core.Zv_le_Vn h29.n₂
-  have h2 : Zv l₂ ≤ Vn α' := Core.Zv_le_Vn h29.n₃
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV ha hb'
+  have h0 : Zv ν ≤ Vn α' := Sit43.Zv_le_Vn_nbrs h29.n₁
+  have h1 : Zv l₁ ≤ Vn α' := Sit43.Zv_le_Vn_nbrs h29.n₂
+  have h2 : Zv l₂ ≤ Vn α' := Sit43.Zv_le_Vn_nbrs h29.n₃
   have hVle : Vn α' ≤ (Zv ν ⊔ Zv l₁) ⊔ Zv l₂ := by
     refine iSup₂_le fun μ hμ => ?_
     rcases h29.nbrs_eq μ hμ with h | h | h <;> subst h
@@ -50,9 +51,9 @@ theorem Data.mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     · exact le_sup_right.trans le_sup_left
     · exact le_sup_right
   have hn1 : Zv l₂ ≤ Subgroup.normalizer ((Zv ν ⊔ Zv l₁ : Subgroup G) : Set G) :=
-    h2.trans (le_normalizer_of_comm hcV (sup_le h0 h1))
+    h2.trans (y5x_le_normalizer_of_comm hcV (sup_le h0 h1))
   have hn0 : Zv l₁ ≤ Subgroup.normalizer (Zv ν : Set G) :=
-    h1.trans (le_normalizer_of_comm hcV h0)
+    h1.trans (y5x_le_normalizer_of_comm hcV h0)
   obtain ⟨y, hy, v', hv', rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hn1).mp (hVle hx)
   obtain ⟨a, ha, v, hv, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hn0).mp hy
   obtain ⟨hc1, hc2⟩ := Core.conj_swap_of_crit hA hs h29 d.dν hz hzQ
@@ -89,7 +90,7 @@ theorem Data.mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     exact inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact this)
   have hvβ : v ∈ stab β :=
     Core.Zv_le_stab_beta hA hs ho d.crit (d.dist_beta hA) h29.n₂ hv
-  have hzV : z ∈ Vn β := Sit43.Zv_le_Vn d.hβ hz
+  have hzV : z ∈ Vn β := F53B3.O2.Zv_mu_le_Vn d.hβ hz
   have hvz : v * z * v⁻¹ ∈ Vn β :=
     (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn β hvβ) z).mp hzV
   have hVQ : Vn β ≤ Qv α := hs.Vn_le_Qv_of_nbr hA h26 hb hs.vα d.hβ
@@ -116,7 +117,7 @@ theorem Data.commute_of_swap (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : 
     refine ⟨hy.1, ?_⟩
     by_contra hyQ
     have hyu : y * u = u * y := (Subgroup.mem_centralizer_iff.mp hy.2 u rfl).symm
-    exact huQ (d.mem_Qv_of_commute hA h26 hs ho hb hy.1 hyQ (Core.Zv_le_Vn d.hl hu.1) hyu)
+    exact huQ (d.mem_Qv_of_commute hA h26 hs ho hb hy.1 hyQ (Sit43.Zv_le_Vn_nbrs d.hl hu.1) hyu)
   have hmul := Subgroup.relIndex_mul_relIndex _ _ _ hle inf_le_left
   rw [show ((Zv α ⊓ Subgroup.centralizer ({u} : Set G)).relIndex (Zv α)) = 2 from hC, hQ] at hmul
   have h1 : (Zv α ⊓ Subgroup.centralizer ({u} : Set G)).relIndex (Zv α ⊓ Qv α') = 1 := by

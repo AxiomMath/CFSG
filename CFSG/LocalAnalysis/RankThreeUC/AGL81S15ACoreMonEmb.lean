@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreDefs
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -18,10 +20,6 @@ variable {F : Type} [Field F]
 theorem coe_monPermGL {m : ℕ} (σ : Perm (Fin m)) :
     ((monPermGL m σ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = σ⁻¹.permMatrix F :=
   rfl
-
-theorem permMatrix_apply_eq_ite {m : ℕ} (σ : Perm (Fin m)) (i j : Fin m) :
-    σ.permMatrix F i j = if σ i = j then 1 else 0 := by
-  simp [PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
 
 theorem monPermGL_conj_diagHom {m : ℕ} (σ : Perm (Fin m)) (d : Fin m → Fˣ) :
     monPermGL m σ * diagHom m d * (monPermGL m σ)⁻¹ = diagHom m (d ∘ σ.symm) := by
@@ -80,7 +78,7 @@ theorem coe_monEmb_apply (e : C →* Fˣ) {m : ℕ} (x : Mon C m) (i j : Fin m) 
     ((monEmb (F := F) e m x : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) i j =
       if x.right⁻¹ i = j then (e (x.left i) : F) else 0 := by
   rw [monEmb_apply, Units.val_mul, coe_diagHom, coe_monPermGL, diagonal_mul,
-    permMatrix_apply_eq_ite]
+    permMatrix_apply]
   split_ifs <;> simp
 
 theorem monEmb_injective {C : Type} [CommGroup C] {F : Type} [Field F] {e : C →* Fˣ}
@@ -113,19 +111,11 @@ theorem det_coe_monEmb (e : C →* Fˣ) {m : ℕ} (x : Mon C m) :
     Perm.sign_inv, hdet, map_prod, Units.coe_prod]
   rfl
 
-theorem sign_eq_one_of_odd_orderOf {m : ℕ} {σ : Perm (Fin m)} (h : Odd (orderOf σ)) :
-    Perm.sign σ = 1 := by
-  rcases Int.units_eq_one_or (Perm.sign σ) with hs | hs
-  · exact hs
-  · have h1 : Perm.sign σ ^ orderOf σ = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-    rw [hs, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
-
 theorem monEmb_det_of_odd {C : Type} [CommGroup C] {F : Type} [Field F] (e : C →* Fˣ) {m : ℕ}
     (x : Mon C m) (hx : Odd (orderOf x)) :
     Matrix.GeneralLinearGroup.det (monEmb (F := F) e m x) = e (monDet x) := by
   have hs : Perm.sign (monPerm x) = 1 :=
-    sign_eq_one_of_odd_orderOf (Odd.of_dvd_nat hx (orderOf_map_dvd monPerm x))
+    sign_eq_one_of_odd (Odd.of_dvd_nat hx (orderOf_map_dvd monPerm x))
   apply Units.ext
   rw [Matrix.GeneralLinearGroup.val_det_apply, det_coe_monEmb, hs]
   simp
@@ -148,7 +138,7 @@ theorem monPermGL_mem_statedGU {q m : ℕ} (hq : q ≠ 0) (σ : Perm (Fin m)) :
     ((monPermGL m σ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) = 1
   have hmap : (σ⁻¹.permMatrix F).map (· ^ q) = σ⁻¹.permMatrix F := by
     ext i j
-    rw [Matrix.map_apply, permMatrix_apply_eq_ite]
+    rw [Matrix.map_apply, permMatrix_apply]
     split_ifs <;> simp [zero_pow hq]
   rw [coe_monPermGL, hmap, transpose_permMatrix, ← permMatrix_mul, inv_inv, inv_mul_cancel,
     permMatrix_one]

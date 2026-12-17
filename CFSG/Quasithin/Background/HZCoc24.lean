@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.HZCoc24Gen
 public import CFSG.Quasithin.Background.HZ82Base
 public import Certificates.Certificate7227
 public import CFSG.Quasithin.Background.HMathieuO2Cert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -73,7 +76,7 @@ theorem rep_lzY : CFSG.Sporadic.Th.Rep 24 Native.lzData.tB (⟨lzY, lzY_mem_Lz�
 
 theorem card_Lz : Nat.card Lz = 69120 := by
   have H : Hyp Lz Native.lzData ⟨lzX, lzX_mem_Lz⟩ ⟨lzY, lzY_mem_Lz⟩ :=
-    ⟨by norm_num, closure_pair_eq_top rfl _ _, rep_lzX, rep_lzY,
+    ⟨by norm_num, closure_pair_top rfl _ _, rep_lzX, rep_lzY,
       Certificates.certificate7227.1⟩
   rw [card_eq H]
   rfl
@@ -105,11 +108,11 @@ theorem commutator_Lz : ⁅Lz, Lz⁆ = Lz := by
   rintro _ (rfl | rfl)
   · have h := hw xWord
     rw [perfect_words.1] at h
-    have hx := perm_eq_of_hasArr hasArr_lzX h
+    have hx := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_lzX h
     exact hx ▸ wPerm_mem hc _
   · have h := hw yWord
     rw [perfect_words.2] at h
-    have hy := perm_eq_of_hasArr hasArr_lzY h
+    have hy := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_lzY h
     exact hy ▸ wPerm_mem hc _
 
 @[expose] def ksP (c : Fin 64) : Equiv.Perm (Fin 24) :=
@@ -135,7 +138,7 @@ theorem ksP_injective : Function.Injective ksP := by
 theorem ksPerm_eq (i : Fin 6) : ksPerm i = ksP ⟨2 ^ (i : ℕ), by
     have := i.2
     interval_cases (i : ℕ) <;> norm_num⟩ := by
-  refine perm_eq_of_hasArr (hasArr_permOfArr (ksArr_ok i).1) ?_
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_permOfArr (ksArr_ok i).1) ?_
   have h := hasArr_ksP ⟨2 ^ (i : ℕ), by have := i.2; interval_cases (i : ℕ) <;> norm_num⟩
   rwa [show ksC (2 ^ (i : ℕ)) = ksArr i from ksC_basis i i.2] at h
 
@@ -143,7 +146,7 @@ theorem ksPerm_mul_ksP (i : Fin 6) (c : Fin 64) :
     ksPerm i * ksP c = ksP ⟨c ^^^ 2 ^ (i : ℕ), Nat.xor_lt_two_pow (n := 6) c.2 (by
       have := i.2
       interval_cases (i : ℕ) <;> norm_num)⟩ := by
-  refine perm_eq_of_hasArr (hasArr_mul (hasArr_permOfArr (ksArr_ok i).1) (hasArr_ksP c)) ?_
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_mul (hasArr_permOfArr (ksArr_ok i).1) (hasArr_ksP c)) ?_
   rw [ksC_mul c c.2 i i.2]
   exact hasArr_ksP _
 
@@ -172,7 +175,7 @@ theorem ksP_mem_KSp (c : Fin 64) : ksP c ∈ KSp := by
           List.getD_eq_default _ _ (by simpa using hi)]
         exact hasArr_one) ((List.range 6).filter fun i => c.val.testBit i)
   rw [ksC_word c c.2] at h
-  rw [perm_eq_of_hasArr (hasArr_ksP c) h]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_ksP c) h]
   refine wPerm_mem (fun p hp => ?_) _
   obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hp
   have hi' : i < 6 := List.mem_range.1 hi
@@ -203,7 +206,7 @@ theorem card_KSp : Nat.card KSp = 64 := by
 theorem ksP_mem_Lz (c : Fin 64) : ksP c ∈ Lz := by
   have h := hasArr_wPerm (hasArr_getD₂ hasArr_lzX hasArr_lzY) (ksWordC c)
   rw [ksWordC_ok c c.2] at h
-  rw [perm_eq_of_hasArr (hasArr_ksP c) h]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_ksP c) h]
   refine wPerm_mem (fun p hp => ?_) _
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl
@@ -220,7 +223,7 @@ theorem conj_ksP_x (c : Fin 64) :
     rw [mul_assoc]
     exact hasArr_mul hasArr_lzX (hasArr_mul (hasArr_ksP c) hasArr_lzXinv)
   rw [(ksC_conj c c.2).1] at h
-  exact perm_eq_of_hasArr h (hasArr_ksP _)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_ksP _)
 
 theorem conj_ksP_y (c : Fin 64) :
     lzY * ksP c * lzY⁻¹ = ksP ⟨actM myCols c, (actM_ks_lt c c.2).2⟩ := by
@@ -228,7 +231,7 @@ theorem conj_ksP_y (c : Fin 64) :
     rw [mul_assoc]
     exact hasArr_mul hasArr_lzY (hasArr_mul (hasArr_ksP c) hasArr_lzYinv)
   rw [(ksC_conj c c.2).2] at h
-  exact perm_eq_of_hasArr h (hasArr_ksP _)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_ksP _)
 
 theorem Lz_le_normalizer_KSp : Lz ≤ Subgroup.normalizer (KSp : Set (Equiv.Perm (Fin 24))) := by
   rw [Lz, Subgroup.closure_le]
@@ -359,7 +362,7 @@ theorem rep_colY : CFSG.Sporadic.Th.Rep 6 Native.a6colData.tB (⟨colY, colY_mem
 
 theorem card_A6c : Nat.card A6c = 360 := by
   have H : Hyp A6c Native.a6colData ⟨colX, colX_mem_A6c⟩ ⟨colY, colY_mem_A6c⟩ :=
-    ⟨by norm_num, closure_pair_eq_top rfl _ _, rep_colX, rep_colY,
+    ⟨by norm_num, closure_pair_top rfl _ _, rep_colX, rep_colY,
       Certificates.certificate7227.2⟩
   rw [card_eq H]
   rfl
@@ -445,12 +448,6 @@ theorem pCoreOf_Lz : pCoreOf 2 Lz = KSp := by
   rw [pCoreOf, ← hN, ← hEq, Subgroup.map_subgroupOf_eq_of_le KSp_le_Lz]
 
 abbrev z0 : W11 := toW 11 31
-
-theorem mem_centSub_zpowers {V : Type*} [CommGroup V] {g : MulAut V} {z : V} :
-    g ∈ centSub (Subgroup.zpowers z) ↔ g z = z := by
-  refine ⟨fun h => h z (Subgroup.mem_zpowers z), fun h u hu => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-  rw [map_zpow, h]
 
 theorem rho11_mem_img11 (σ : ↥AutPerm) : rho11 AutPerm le_rfl σ ∈ img11 AutPerm :=
   ⟨⟨σ, Subgroup.mem_subgroupOf.2 σ.2⟩, Subgroup.mem_subgroupOf.2 σ.2, rfl⟩
@@ -562,24 +559,9 @@ theorem commutator_img11_Lz : ⁅img11 Lz, img11 Lz⁆ = img11 Lz := by
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le Lz_le, commutator_Lz]
   rw [img11, ← Subgroup.map_commutator, h]
 
-theorem commutator_le_of_card_two_mul {G : Type*} [Group G] [Finite G] {A Y : Subgroup G}
-    (hAY : A ≤ Y) (hc : Nat.card Y = 2 * Nat.card A) : ⁅Y, Y⁆ ≤ A := by
-  have hi : (A.subgroupOf Y).index = 2 := by
-    have h1 := Subgroup.card_mul_index (A.subgroupOf Y)
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY).toEquiv, hc] at h1
-    have hA : 0 < Nat.card A := Nat.card_pos
-    nlinarith
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have key : ⁅(⟨a, ha⟩ : Y), ⟨b, hb⟩⁆ ∈ A.subgroupOf Y := by
-    rw [commutatorElement_def, mul_assoc, Subgroup.mul_mem_iff_of_index_two hi,
-      Subgroup.mul_mem_iff_of_index_two hi, Subgroup.mul_mem_iff_of_index_two hi,
-      Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-  exact Subgroup.mem_subgroupOf.1 key
-
 theorem perfectCore_stab :
     perfectCore (img11 AutPerm ⊓ centSub (Subgroup.zpowers z0)) = img11 Lz := by
-  have : Finite (MulAut W11) := finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   set Y := img11 AutPerm ⊓ centSub (Subgroup.zpowers z0) with hY
   have hdvd : Nat.card ↥(img11 Lz) ∣ Nat.card Y := Subgroup.card_dvd_of_le img11_Lz_le_stab
   have hle : Nat.card Y ≤ 138240 := card_stab_le
@@ -602,3 +584,51 @@ theorem perfectCore_stab :
     exact commutator_le_of_card_two_mul img11_Lz_le_stab (by rw [hk, card_img11_Lz])
 
 end CFSG.Quasithin.H.Coc24
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+
+public theorem coc24_z0_ne_one : CFSG.Quasithin.H.Coc24.z0 ≠ 1 := by
+  intro h
+  have h' : toW 11 31 = toW 11 0 := by
+    rw [toW_zero]
+    exact h
+  exact absurd (toW_inj (by norm_num) (by norm_num) h') (by norm_num)
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
+
+namespace CFSG.Quasithin.H153
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.Coc24
+
+public theorem z0_mul_self : z0 * z0 = 1 := by
+  rw [← toW_xor, Nat.xor_self, toW_zero]
+
+end CFSG.Quasithin.H153
+
+namespace CFSG.Quasithin.H153
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.Coc24
+
+public theorem orderOf_z0 : orderOf z0 = 2 :=
+  orderOf_eq_prime (by rw [pow_two]; exact z0_mul_self) EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.coc24_z0_ne_one
+
+end CFSG.Quasithin.H153
+
+namespace CFSG.Quasithin.H153
+open scoped Pointwise
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.Coc24
+
+public theorem card_zpowers_z0 : Nat.card ↥(Subgroup.zpowers z0) = 2 := by
+  rw [Nat.card_zpowers, orderOf_z0]
+
+end CFSG.Quasithin.H153

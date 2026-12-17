@@ -14,12 +14,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem oTwoRes_oTwoRes (X : Subgroup G) : oTwoRes (oTwoRes X) = oTwoRes X := by
-  refine le_antisymm (oTwoRes_le _) ?_
-  rw [oTwoRes, Subgroup.closure_le]
-  rintro y ⟨hy, m, hm, hym⟩
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hy, m, hm, hym⟩, m, hm, hym⟩
-
 end General
 
 structure A5SitY {G : Type} [Group G] [Finite G] {T V V₁ V₃ L₁ H : Subgroup G}
@@ -73,14 +67,14 @@ include S
 
 theorem oTwoRes_L1 : oTwoRes L₁ = L₁ := by
   rw [S.L1_eq]
-  exact oTwoRes_oTwoRes _
+  exact A6.S14.oTwoRes_idem _
 
 theorem normalizer_le_L1 :
     H ⊓ Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L₁ : Set G) := by
   intro x hx
   have h1 : Subgroup.zpowers x ≤
       Subgroup.normalizer ((S.L ⊓ Subgroup.normalizer (V₁ : Set G) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf (Subgroup.zpowers_le.mpr (S.NV_le hx.2))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr (S.NV_le hx.2))
       (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer (S.hF.H_normalizes_V₁ hx.1)))
   rw [S.L1_eq]
   exact A5.le_normalizer_oTwoRes_of_le_normalizer h1 (Subgroup.mem_zpowers x)

@@ -8,6 +8,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.CharacterTheory.Burnside
 public import CFSG.CharacterTheory.TwoRankLowerBound.Helpers
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -70,19 +72,11 @@ theorem isSolvable_H2 : Group.IsSolvable H2 := by
   exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 4) (b := 1)
     Nat.prime_two Nat.prime_three (by norm_num) (h.trans (by norm_num))
 
-theorem card_perm : Nat.card (Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem card_alt : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 theorem isSylowIn_T0 : IsSylowIn 2 (H1 ⊓ H2) ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 4) (card_T0.trans (by norm_num)), ?_⟩
   rw [Subgroup.relIndex_top_right]
   have h := (H1 ⊓ H2).card_mul_index
-  rw [card_T0, card_perm] at h
+  rw [card_T0, card_perm_seven] at h
   omega
 
 theorem isSylowIn_T0A :
@@ -91,7 +85,7 @@ theorem isSylowIn_T0A :
   have h := Subgroup.relIndex_mul_card (H1 ⊓ H2 ⊓ alternatingGroup (Fin 7))
     (alternatingGroup (Fin 7))
   rw [inf_of_le_left (inf_le_right : H1 ⊓ H2 ⊓ alternatingGroup (Fin 7) ≤ _), card_T0A,
-    card_alt] at h
+    card_alt7] at h
   omega
 
 theorem sup_H1_H2 : H1 ⊔ H2 = ⊤ := by
@@ -242,7 +236,7 @@ theorem nParam_le_one_of_fStar_alt7 {G : Type} [Group G]
   have : Y.Normal := hYn
   obtain ⟨e⟩ := hA7
   have hs7 : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcard : Nat.card ↥Y = 2520 := by rw [Nat.card_congr e.toEquiv, card_alt]
+  have hcard : Nat.card ↥Y = 2520 := by rw [Nat.card_congr e.toEquiv, card_alt7]
   have hsY : IsSimpleGroup ↥Y := e.isSimpleGroup
   have hnaY : ∃ a b : ↥Y, a * b ≠ b * a := by
     by_contra hcomm
@@ -304,7 +298,7 @@ theorem nParam_le_one_of_fStar_alt7 {G : Type} [Group G]
     by_cases h : θ.range ≤ alternatingGroup (Fin 7)
     · exact Or.inl (le_antisymm h hAR)
     · right
-      rw [IsConcreteLE.not_le_iff_exists] at h
+      rw [not_le_iff_exists_mem_notMem] at h
       obtain ⟨r, hrR, hrA⟩ := h
       rw [eq_top_iff]
       intro σ _

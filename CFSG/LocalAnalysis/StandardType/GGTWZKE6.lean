@@ -35,7 +35,7 @@ theorem not_ggResHyp_of_E6_of_three_dvd_rank_add_three
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let Omega := AlgebraicClosure (ZMod 2)
   have hpair : GGKacExcPair labK 3 :=
-    ⟨Nat.prime_three, by decide, ltrcov_three_dvd labK.n,
+    ⟨Nat.prime_three, by decide, ltqS1_three_dvd labK.n,
       hKtag.elim Or.inl (fun h => Or.inr (Or.inl h))⟩
   have hcover : CoverProducerOn Omega labK.tag := by
     rcases hKtag with ht | ht

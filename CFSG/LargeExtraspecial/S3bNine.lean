@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S3bConj
 public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.LargeExtraspecial.S3Asch
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -252,7 +253,7 @@ theorem fixes_of_mem_normalizer_Lbar (h2 : 2 ≤ S.width) {g : G} (haQ : g * S.z
     calc (t : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) =
         (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt)⁻¹ ((t : S.Qt ≃ₗ[ZMod 2] S.Qt)
           ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))))) :=
-        (OrthoF2.apply_inv_apply _ _).symm
+        (mul_inv_apply _ _).symm
       _ = (s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) := by rw [h1]
   have hq : S.q ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹))) = 0 := by
     rw [TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup s.2]

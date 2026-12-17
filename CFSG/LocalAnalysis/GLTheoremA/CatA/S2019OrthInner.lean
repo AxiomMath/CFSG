@@ -14,6 +14,8 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.HallHigman
 public import CFSG.RankThree.PartOne.KC.OrthogonalLocalComponents
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,14 +30,6 @@ section Special
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-
-private theorem not_isQuasisimple_bot' {G : Type*} [Group G] :
-    ¬ CFSG.IsQuasisimple ↥(⊥ : Subgroup G) := by
-  rintro ⟨-, -, a, b, hab⟩
-  apply hab
-  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ Subgroup.center ↥(⊥ : Subgroup G)) :=
-    Quotient.instSubsingletonQuotient _
-  exact Subsingleton.elim _ _
 
 theorem cubicPair_specialBlock (hx : OddOrderIsometry Q p x) (hp2 : Odd p) {h : K[X]}
     (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1)
@@ -65,18 +59,8 @@ section HallHigman
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
 
-private theorem not_dvd_orderOf_of_isPGroup_two'' {G : Type*} [Group G] {q : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) {T : Subgroup G} (hT : IsPGroup 2 T) : ∀ t ∈ T, ¬ q ∣ orderOf t := by
-  intro t ht hdvd
-  obtain ⟨j, hj⟩ := hT ⟨t, ht⟩
-  have h1 : orderOf t ∣ 2 ^ j := by
-    apply orderOf_dvd_of_pow_eq_one
-    have := congrArg Subtype.val hj
-    simpa using this
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1 (hq.dvd_of_dvd_pow (hdvd.trans h1)))
-
 omit [Finite K] [FiniteDimensional K V] in
-private theorem exists_sq_eq_one_of_mem_scalarKernel
+public theorem exists_sq_eq_one_of_mem_scalarKernel
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) [Nontrivial V] {z : ↥(orthDerived Q)}
     (hz : z ∈ (scalars K V).subgroupOf (orthDerived Q)) :
     ∃ c : K, c ^ 2 = 1 ∧ ∀ v, (z : V ≃ₗ[K] V) v = c • v := by
@@ -167,7 +151,7 @@ theorem commutator_eq_bot_of_cubicPair {q : ℕ} [hq : Fact q.Prime] [CharP K q]
     exact CFSG.SignalizerFunctorTheorem.CatalogBridge.pow_eq_one_of_sub_one_pow_eq_zero (K := K)
       (by rw [show q - 1 = 3 + (q - 4) by omega, pow_add, hcube', zero_mul])
   exact commutator_eq_bot_of_sub_one_pow_lift (k := 3) (by omega) hJq hJT
-    (not_dvd_orderOf_of_isPGroup_two'' hq.out hq2 hT) π (QuotientGroup.mk'_surjective _) hker ρ hρ
+    (not_dvd_orderOf_of_isPGroup_two' hq.out hq2 hT) π (QuotientGroup.mk'_surjective _) hker ρ hρ
     huJ ⟨_, hu'J, hnc⟩ huq hcube'
 
 end HallHigman
@@ -309,21 +293,6 @@ variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
-private theorem exists_ne_zero_sq_ne_one' (hK : 4 ≤ Nat.card K) : ∃ l : K, l ≠ 0 ∧ l ^ 2 ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1, -1} := by
-    intro l _
-    by_cases hl : l = 0
-    · simp [hl]
-    · rcases sq_eq_one_iff.1 (h l hl) with h1 | h1 <;> simp [h1]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h3 : ({0, 1, -1} : Finset K).card ≤ 3 := Finset.card_le_three
-  omega
-
 theorem s2019FixCentralizes_conj_projOrth {q f : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q)
     (hK : Nat.card K = q ^ f) (hring : ringChar K = q)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -349,7 +318,7 @@ theorem s2019FixCentralizes_conj_projOrth {q f : ℕ} (hq : q.Prime) (hq5 : 5 �
     rw [hK]
     calc 4 ≤ q := by omega
       _ ≤ q ^ f := Nat.le_self_pow (by omega) q
-  obtain ⟨l, hl, hl2⟩ := exists_ne_zero_sq_ne_one' hK4
+  obtain ⟨l, hl, hl2⟩ := exists_ne_zero_sq_ne_one hK4
   have hpℓ : p ≠ ringChar K := by rw [hring]; exact hpq
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun g : V ≃ₗ[K] V => (g : V → V))
@@ -360,7 +329,7 @@ theorem s2019FixCentralizes_conj_projOrth {q f : ℕ} (hq : q.Prime) (hq5 : 5 �
   obtain ⟨hcomp, -⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer hL hle
   have hcomp' := hcomp
-  rw [fixSubgroup_conj_eq_centralizer] at hcomp'
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hcomp'
   obtain ⟨x, hx, hcases⟩ := exists_lift_component_cases hp hp2 hQ hT hpℓ b hb L hcomp'
   rcases hcases with ⟨h, hh, hne1, hqs, hLh⟩ | ⟨hlist, F, hFq, hFle, hFn, hLF⟩
   · have hΩ : specialBlock Q x h ≤ orthDerived Q :=

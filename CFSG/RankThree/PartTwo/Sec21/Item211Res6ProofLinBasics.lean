@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -26,12 +27,6 @@ theorem exists_scalar_of_conjAut_eq [Finite K] {A B : GL (Fin 3) K}
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (le_refl 3) _ _ h1
   exact ⟨c, by rw [hc]; group⟩
 
-theorem coe_scalar_three (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [Matrix.smul_one_eq_diagonal]
-  rfl
-
 theorem conjAut_mem_range_of_det {A : GL (Fin 3) K} {ν : K}
     (h : (A : Matrix (Fin 3) (Fin 3) K).det = ν ^ 3) :
     conjAut 3 K A ∈ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := by
@@ -47,7 +42,7 @@ theorem conjAut_mem_range_of_det {A : GL (Fin 3) K} {ν : K}
   have hg : Matrix.SpecialLinearGroup.toGL g =
       Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 ν hν)⁻¹ * A := by
     apply Units.ext
-    rw [Units.val_mul, coe_scalar_three, Matrix.smul_mul, Matrix.one_mul]
+    rw [Units.val_mul, coe_scalar_eq_smul, Matrix.smul_mul, Matrix.one_mul]
     rfl
   rw [hg, map_mul, conjAut_scalar, one_mul]
 
@@ -60,7 +55,7 @@ theorem conjAut_mem_range_iff [Finite K] {A : GL (Fin 3) K} :
   rw [← conjAut_toGL] at hy
   obtain ⟨c, hc⟩ := exists_scalar_of_conjAut_eq hy.symm
   refine ⟨c, ?_⟩
-  rw [hc, Units.val_mul, coe_scalar_three, Matrix.det_mul, Matrix.det_smul, Matrix.det_one,
+  rw [hc, Units.val_mul, coe_scalar_eq_smul, Matrix.det_mul, Matrix.det_smul, Matrix.det_one,
     Fintype.card_fin, mul_one]
   have : ((Matrix.SpecialLinearGroup.toGL g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
     g.2
@@ -74,7 +69,7 @@ theorem conjAut_mem_range_of_pow_eq_one [Finite K] {A : GL (Fin 3) K} {n : ℕ}
   rw [mul_one] at hc
   have hd : (A : Matrix (Fin 3) (Fin 3) K).det ^ n = (c : K) ^ 3 := by
     have := congrArg (fun B : GL (Fin 3) K => (B : Matrix (Fin 3) (Fin 3) K).det) hc
-    simp only [Units.val_pow_eq_pow_val, Matrix.det_pow, coe_scalar_three, Matrix.det_smul,
+    simp only [Units.val_pow_eq_pow_val, Matrix.det_pow, coe_scalar_eq_smul, Matrix.det_smul,
       Matrix.det_one, Fintype.card_fin, mul_one] at this
     exact this
   set δ := (A : Matrix (Fin 3) (Fin 3) K).det with hδ

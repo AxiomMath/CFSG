@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Certificates.Kernel.LocalQTBaseWSound
 public import Certificates.Kernel.J2Cover.Tab4067
 import CFSG.Certificates.Kernel.Common.Harness
+public import CFSG.Certificates.Kernel.LocalQTBaseWProved
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -35,7 +35,7 @@ theorem bk : baseWK 315 9 (List.range 315) ta tb j2Prog j2Qp 143 181 185 183 187
 
 theorem cert : BaseCertS 315 (List.range 315) j2SLP j2Qp 143 181 185 183 187
     j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 := by
-  have h := baseW_sound (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ bk
+  have h := CFSG.KC.LQT.BW.baseW_sound_proved (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ bk
   rw [← ta_eq, ← tb_eq] at h
   exact h
 

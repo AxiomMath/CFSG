@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.RingTheory.Trace.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,10 +32,6 @@ private theorem w1369_trace_eq_of_forall {a b : K4}
     rw [mul_sub, map_sub, h y, sub_self]
   rwa [mul_comm] at h0
 
-private theorem w1369_zmod2_add_eq_zero {x y : ZMod 2} (h : x + y = 0) : x = y := by
-  have hchar : ∀ x y : ZMod 2, x + y = 0 → x = y := by decide
-  exact hchar x y h
-
 omit [Module K4 V] in
 private theorem w1369_form_symm (B : V →+ V →+ ZMod 2) (halt : ∀ u, B u u = 0) (u v : V) :
     B u v = B v u := by
@@ -45,7 +42,7 @@ private theorem w1369_form_symm (B : V →+ V →+ ZMod 2) (halt : ∀ u, B u u 
   have h0 : B u v + B v u = 0 := by
     rw [← hcalc]
     exact halt (u + v)
-  exact w1369_zmod2_add_eq_zero h0
+  exact zmod2_eq_of_add_eq_zero h0
 
 private theorem w1369_adj_unique (B : V →+ V →+ ZMod 2)
     (hnd : ∀ u, (∀ v, B u v = 0) → u = 0) (halt : ∀ u, B u u = 0)
@@ -179,10 +176,10 @@ theorem trace_descent_f4 {V : Type} [AddCommGroup V] [Module (GaloisField 2 2) V
         rwa [RingHom.comp_apply] at this
       rw [he'_apply]
       exact h
-    let e : K4 ≃ₐ[ZMod 2] K4 := AlgEquiv.ofRingEquiv (f := e') hcomm
+    let e : K4 ≃ₐ[ZMod 2] K4 := AlgEquiv.ofCommutes (e := e') hcomm
     have he_apply : ∀ x, e x = θ' x := by
       intro x
-      rw [AlgEquiv.ofRingEquiv_apply, he'_apply]
+      rw [AlgEquiv.ofCommutes_apply, he'_apply]
     have htrace_inv : ∀ x : K4,
         Algebra.trace (ZMod 2) K4 (θ' x) = Algebra.trace (ZMod 2) K4 x := by
       intro x

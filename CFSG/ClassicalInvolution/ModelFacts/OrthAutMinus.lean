@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutTailB
+import CFSG.Shared.LieType.Universal.Spin.Twisted.Frame
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -93,14 +95,6 @@ end Lift
 section Plane
 
 variable {F : Type} [Field F] {n : ℕ} {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
-
-theorem spinAction_twShortRoot_eq_eichler (i : Fin (n - 1)) (s : Bool) (p : Fin 2 → F) :
-    spinAction (quadMinus n F b c) (twShortRoot n hirr i s (.ofAdd p)) =
-      eichler (quadMinus n F b c) (minusVec n i s) (planeVec n p) := by
-  refine LinearEquiv.ext fun v => ?_
-  rw [spinAction_twShortRoot, eichler_apply (quadMinus_minusVec n b c i s)
-    (polar_minusVec_planeVec n b c i s p), quadMinus_planeVec']
-  module
 
 variable {p : ℕ} [Fact p.Prime] [CharP F p]
 
@@ -499,7 +493,7 @@ theorem toralNormal_minus (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : Nat.card F = p ^ 
         σ (θ (k * twShortRoot n hirr a s (.ofAdd w) * k⁻¹)) =
           θ (k * twShortRoot n hirr a s (.ofAdd w) * k⁻¹)) := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have hn4 : 4 ≤ n := by omega
   obtain ⟨hZ, hcent⟩ := minus_center_facts hirr hp2 hn4
   obtain ⟨α, g, hαθ, hα⟩ := exists_isConj_lift_minus hp2 hn4 hf hF hirr θ hker σ hσ2 hσr

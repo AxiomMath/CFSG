@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HL3WrOff
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -86,13 +87,9 @@ theorem permS4_injective : Function.Injective permS4 := by
   have hg1 : (g⁻¹ : ↥P1) = 1 := Subtype.ext (eq_of_mat_eq (hM.trans mat_one.symm))
   exact inv_eq_one.mp hg1
 
-theorem card_perm_fin4_ronan : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem nonempty_P1_mulEquiv_perm : Nonempty (↥P1 ≃* Equiv.Perm (Fin 4)) :=
   ⟨MulEquiv.ofBijective permS4
     (Function.Injective.bijective_of_nat_card_le permS4_injective
-      (card_perm_fin4_ronan.trans card_P1.symm).le)⟩
+      (card_perm_four.trans card_P1.symm).le)⟩
 
 end CFSG.Quasithin.RonanH49

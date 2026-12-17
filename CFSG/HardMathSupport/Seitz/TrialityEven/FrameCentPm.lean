@@ -70,7 +70,7 @@ theorem exists_centralizer_le_of_frameTuples_pm [IsAlgClosed L] {ε : ℤ} (hε 
       exact ⟨0, by norm_num, Or.inl (by rw [pow_zero, Matrix.one_mulVec])⟩
     obtain ⟨x, hx1, hxα⟩ := exists_ne_one_map_eq_one_of_card_nine (L := L) hE9 hE3
       ((MonoidHom.mk' (fun a => FourGroupChevalley.rootChar a (trialityU i))
-        fun a b => CTTorus.rootChar_mul a b _).comp β)
+        fun a b => ClassicalInvolution.ModelFacts.Levi.rootChar_mul a b _).comp β)
     have hordx := hβord x hx1
     have hbx1 : β x ≠ 1 := ne_one_of_orderOf_rootDiagUnit Nat.prime_three hordx
     have hαx : trialityU i ∈ rootCharKernel (β x) := ⟨hα.1, hxα⟩

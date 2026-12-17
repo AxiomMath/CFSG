@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Assembly
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Z2Central
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -69,8 +71,8 @@ theorem str83G4_z1_eq_inf_centralizer
         rw [show x * u * x⁻¹ * u⁻¹ = (x * u) * (u * x)⁻¹ by group, hxu, mul_inv_cancel]
       rw [h1]
       exact Subgroup.one_mem ⊥
-  let ρW := sectionRep (D14.le_normalizer_bot (L2 ⊔ S)) hHW
-    (D14.le_normalizer_bot (Z2 L1 L2 S)) hE hO e
+  let ρW := sectionRep (le_normalizer_bot_subgroup (L2 ⊔ S)) hHW
+    (le_normalizer_bot_subgroup (Z2 L1 L2 S)) hE hO e
   have hcommV : ∀ x ∈ L2 ⊔ S, ∀ z ∈ Z2 L1 L2 S, x * z * x⁻¹ * z⁻¹ ∈ V :=
     fun x hx z hz => hcentral x hx z hz
   have mem_subZ_general : ∀ x : Additive (Ch3z.chiefMod ⊥ (Z2 L1 L2 S)),
@@ -257,7 +259,7 @@ theorem str83G4_z1_eq_inf_centralizer
     have hsubtop : ((⊤ : Subgroup ↥(L2 ⊔ S)).map (L2 ⊔ S).subtype : Subgroup G) =
         L2 ⊔ S := by
       simpa using Subgroup.subgroupOf_map_subtype (⊤ : Subgroup G) (L2 ⊔ S)
-    have hiff := mem_fixSub_sectionRep_bot_iff (D14.le_normalizer_bot (L2 ⊔ S)) hHW hE hO e
+    have hiff := mem_fixSub_sectionRep_bot_iff (le_normalizer_bot_subgroup (L2 ⊔ S)) hHW hE hO e
       (⊤ : Subgroup ↥(L2 ⊔ S)) w
     rw [htopmap, hsubtop] at hiff
     have hwC : (w : G) ∈ Subgroup.centralizer ((L2 ⊔ S : Subgroup G) : Set G) := hiff.1 hm
@@ -359,7 +361,7 @@ theorem str83G4_z1_eq_inf_centralizer
     have hmem : Additive.ofMul (chiefModBotMulEquiv (Z2 L1 L2 S) ⟨z, hz2⟩) ∈
         fixedSub ρW A := by
       rw [← hAeq]
-      exact (mem_fixSub_sectionRep_bot_iff (D14.le_normalizer_bot (L2 ⊔ S)) hHW hE hO e
+      exact (mem_fixSub_sectionRep_bot_iff (le_normalizer_bot_subgroup (L2 ⊔ S)) hHW hE hO e
         (S.subgroupOf (L2 ⊔ S)) ⟨z, hz2⟩).mpr (by rw [hSmap]; exact hzC)
     have hmem' : Additive.ofMul (chiefModBotMulEquiv (Z2 L1 L2 S) ⟨z, hz2⟩) ∈
         subZ (W := Z2 L1 L2 S) hE V := by

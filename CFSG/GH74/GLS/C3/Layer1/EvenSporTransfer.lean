@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -81,15 +84,6 @@ theorem exists_extremal_conj_of_thompson {T U : Subgroup G} (hT : IsPGroup 2 T)
 
 
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge {N A : Subgroup G} (hAN : A ≤ N) (hA : IsPGroup 2 A) :
-    ∃ W : Subgroup G, IsSylowOf 2 W N ∧ A ≤ W := by
-  have hA' : IsPGroup 2 ↥(A.subgroupOf N) :=
-    IsPGroup.of_equiv hA (Subgroup.subgroupOfEquivOfLe hAN).symm
-  obtain ⟨Q, hQ⟩ := hA'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥N).map N.subtype, ⟨Q, rfl⟩, fun a ha => ?_⟩
-  exact ⟨⟨a, hAN ha⟩, hQ (by simpa [Subgroup.mem_subgroupOf] using ha), rfl⟩
-
 theorem exists_sylow_eq_of_fusion {N W : Subgroup G} {x : G} (hW : IsSylowOf 2 W N) (hxW : x ∈ W)
     (hCx : centralizer ({x} : Set G) ≤ N)
     (hfus : ∀ g : G, g⁻¹ * x * g ∈ N → ∃ n ∈ N, g⁻¹ * x * g = n⁻¹ * x * n) :
@@ -106,10 +100,10 @@ theorem exists_sylow_eq_of_fusion {N W : Subgroup G} {x : G} (hW : IsSylowOf 2 W
   have hW' : W.subgroupOf (S : Subgroup G) < ⊤ := by
     rw [lt_top_iff_ne_top]
     intro htop
-    obtain ⟨y, hyS, hyW⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyS, hyW⟩ := exists_mem_notMem_of_lt hlt
     have : (⟨y, hyS⟩ : ↥(S : Subgroup G)) ∈ W.subgroupOf (S : Subgroup G) := by rw [htop]; trivial
     exact hyW this
-  obtain ⟨s, hsn, hsW⟩ := IsConcreteLE.exists_of_lt (hnc _ hW')
+  obtain ⟨s, hsn, hsW⟩ := exists_mem_notMem_of_lt (hnc _ hW')
   have hs1 : ∀ w ∈ W, (s : G) * w * (s : G)⁻¹ ∈ W := by
     intro w hw
     have := (mem_normalizer_iff.1 hsn ⟨w, hWS hw⟩).1 (by simpa [Subgroup.mem_subgroupOf] using hw)
@@ -149,38 +143,9 @@ theorem exists_sylow_eq_of_fusion {N W : Subgroup G} {x : G} (hW : IsSylowOf 2 W
   have hle2 : W ⊔ zpowers (s : G) ≤ W := Subgroup.relIndex_eq_one.1 h1
   apply hsW
   rw [Subgroup.mem_subgroupOf]
-  exact hle2 (mem_sup_right (mem_zpowers _))
+  exact hle2 (Subgroup.mem_sup_right (mem_zpowers _))
 
 
-
-omit [Finite G] in
-theorem isPGroup_closure_pair {x u : G} (hx : x ^ 2 = 1) (hu : u ^ 2 = 1) (hxu : x * u = u * x) :
-    IsPGroup 2 ↥(closure ({x, u} : Set G)) := by
-  have hcomm : ({x, u} : Set G).Pairwise Commute := by
-    intro a ha b hb _
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    · exact Commute.refl _
-    · exact hxu
-    · exact hxu.symm
-    · exact Commute.refl _
-  have hmc : IsMulCommutative ↥(closure ({x, u} : Set G)) := Subgroup.isMulCommutative_closure hcomm
-  have key : ∀ z ∈ closure ({x, u} : Set G), z ^ 2 = 1 := by
-    intro z hz
-    induction hz using Subgroup.closure_induction with
-    | mem y hy =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with rfl | rfl
-      · exact hx
-      · exact hu
-    | one => simp
-    | mul a b ha hb iha ihb =>
-      have hab : a * b = b * a :=
-        congrArg Subtype.val (hmc.is_comm.comm (⟨a, ha⟩ : ↥(closure ({x, u} : Set G))) ⟨b, hb⟩)
-      rw [(Commute.mul_pow hab 2), iha, ihb, one_mul]
-    | inv a ha iha => rw [inv_pow, iha, inv_one]
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using key g g.2)⟩
 
 omit [Finite G] in
 theorem relIndex_inf_eq_two {N H W : Subgroup G} (hWN : W ≤ N) (hidx : H.relIndex N = 2) {u : G}
@@ -213,7 +178,7 @@ theorem exists_not_fused_of_index_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hx2' : x ^ 2 = 1 := by rw [← hx2]; exact pow_orderOf_eq_one x
   have hu2' : u ^ 2 = 1 := by rw [← hu2]; exact pow_orderOf_eq_one u
-  have hA2 := isPGroup_closure_pair hx2' hu2' hux.symm
+  have hA2 := RankThree.PartTwo.Census.FourGroup.isPGroup_closure_pair hx2' hu2' hux.symm
   have hAN : closure ({x, u} : Set G) ≤ N := by
     rw [Subgroup.closure_le]
     intro a ha

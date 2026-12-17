@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item462AltProofCases
 import CFSG.RankThree.PartTwo.Sec19.RonanCensus1915ImageCfg
 import CFSG.RankThree.PartTwo.Sec14.Item148StepFieldTypes
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -110,7 +112,7 @@ theorem cfgS429_type_of_acts {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y
   let eL : ↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥(imageS Λ L) ⧸ CFSG.pCore 2 ↥(imageS Λ L) :=
     Sec19.Census1915ImageProof.quotientPCoreEquivOfPerfect ψ hψs hKperf hLs2
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-    Liebeck155R1T150.Pump.center_eq_bot_of_simple hJs hJp
+    center_eq_bot_of_simple_perfect' hJs hJp
   have hLθ : ∀ l : ↥L, (∀ m : ↥L, ψ (l * m * l⁻¹ * m⁻¹) ∈ CFSG.pCore 2 ↥(imageS Λ L)) →
       l ∈ aschbacherSolvableCore 3 ↥L := by
     intro l hl
@@ -218,7 +220,7 @@ theorem cfgS429_type_of_acts {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 3 Y
     refine hb1 b hb fun m => ?_
     have h1 := h (ψ m) (ψ m).2
     rw [hact b hb k _ (ψ m).2] at h1
-    rw [← CFSG.mem_openPCoreOf_iff]
+    rw [← Sec17.PropU.pu_mem_pCoreOf_iff]
     convert h1 using 1
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
     rfl
@@ -348,7 +350,7 @@ theorem conclS429_and_iso_of_acts (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4
     cfgS429_type_of_acts hΛ hA hA27 hAN hcA hc hL hLΛ hAL hAL9 he hJ hθ
   have hrow := Sec4.RonanK429.K429RowsS.rowS_of_list42 Sec4.RonanK429.k429RowsS_holds
     hq.2.1 hq.2.2 hlist _ _ _ hcfg
-  have h1' := Sec19.Census1915ImageProof.pCore_eq_bot_of_isSubnormal hcfg.isSubnormal hrow.1
+  have h1' := RonanEps.pCore_eq_bot_of_isSubnormal_bot hcfg.isSubnormal hrow.1
   have h2' : CFSG.pCore 2 ↥(imageS Λ L) = ⊥ := by
     rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2
       (Subgroup.subgroupOfEquivOfLe hcfg.le_autFix), h1', Subgroup.map_bot]
@@ -373,7 +375,7 @@ theorem survivors_of_acts (h1 : Sec4.Item4_1LargePrime) (h2 : Sec4.Item4_1ThreeC
           (Liebeck155R1T150.Pump.actOnS Λ ⟨c, hAN hcA⟩) (imageS Λ L)) := by
   obtain ⟨-, -, hLperf⟩ := Sylow155R3.Thm90.thetaComponentsAt_facts hL
   have hθ := Sec12.Hering129L.OTwo.theta_eq_pCore_two_of_isoLThreePi_even h44 hGA
-    (Sec4.sectionFourHyp_subgroup hY L) hLperf he hJ
+    (Census.sectionFourHyp_subgroup hY L) hLperf he hJ
   obtain ⟨hconcl, hKs, hKiso⟩ :=
     conclS429_and_iso_of_acts h1 h2 hY hΛ hA hA27 hAN hcA hc hL hLΛ hAL hAL9 he hJ hθ
   refine ⟨hKs, ?_⟩

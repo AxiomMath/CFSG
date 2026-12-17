@@ -21,6 +21,7 @@ import Mathlib.GroupTheory.Nilpotent
 import CFSG.FeitThompson.Definitions.PowerOperationOnClassFunctions
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
 import Mathlib.Basic.Complex.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -192,3 +193,18 @@ end
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs
+open Subgroup
+open CFSG.FeitThompson
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G]
+
+public theorem mem_sigmaPrimes_of_dvd_natCard_sigmaCore [Finite G] {M : Subgroup G} {p : ℕ}
+    (hp : p.Prime) (hdvd : p ∣ Nat.card ↥(sigmaCore M)) : p ∈ sigmaPrimes M :=
+  isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore M) p
+    (Nat.mem_primeFactors.2 ⟨hp, hdvd, Nat.card_pos.ne'⟩)
+
+end CFSG.FeitThompson.Proofs

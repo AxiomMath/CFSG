@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerLines
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityMixing
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicBlocks
 import CFSG.LieType.SeitzGeneration.SpHyperRad
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,9 +22,6 @@ theorem SpPlaneSetup.mul_comm_elem (S : SpPlaneSetup ℓ f p r K Ahat) (y z : �
     y * z = z * y := by
   have := S.elem
   exact (IsMulCommutative.is_comm (M := ↥Ahat)).comm y z
-
-theorem spEnd_npow (x : StatedSp r K) (n : ℕ) : spEnd (x ^ n) = spEnd x ^ n :=
-  CFSG.LieType.SeitzGeneration.spEnd_pow x n
 
 theorem SpPlaneSetup.spLineSpace_stable (S : SpPlaneSetup ℓ f p r K Ahat) {M : Subgroup ↥Ahat}
     (y : ↥Ahat) {s : Fin r ⊕ Fin r → K} (hs : s ∈ spLineSpace M) :
@@ -49,17 +47,6 @@ theorem SpPlaneSetup.spLineSpace_stable (S : SpPlaneSetup ℓ f p r K Ahat) {M :
     rw [h3]
     exact hs.2 u hu
 
-
-theorem inf_eq_bot_of_card_prime {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {L N : Subgroup G} (hL : Nat.card L = p) (hN : Nat.card N = p) (hLN : L ≠ N) :
-    L ⊓ N = ⊥ := by
-  have hd : Nat.card ↥(L ⊓ N) ∣ p := hL ▸ Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime hp).mp hd with h1 | h1
-  · exact Subgroup.card_eq_one.mp h1
-  · exfalso
-    have e1 : L ⊓ N = L := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h1, hL])
-    have e2 : L ⊓ N = N := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hN])
-    exact hLN (e1.symm.trans e2)
 
 open _root_.Classical in
 theorem SpPlaneDecomp.disjoint_lineSpace (D : SpPlaneDecomp p Ahat) {L N : Subgroup ↥Ahat}
@@ -146,13 +133,13 @@ theorem SpPlaneSetup.exists_mixing_factor (S : SpPlaneSetup ℓ f p r K Ahat)
   have hcoe : ((tL ^ j : ↥Ahat) : StatedSp r K) = (tL : StatedSp r K) ^ j :=
     Subgroup.coe_pow Ahat tL j
   have hTfac : T = (spEnd (tL : StatedSp r K)) ^ j * spEnd (tN : StatedSp r K) := by
-    rw [hT, ha, Subgroup.coe_mul, spEnd_mul, hcoe, spEnd_npow]
+    rw [hT, ha, Subgroup.coe_mul, spEnd_mul, hcoe, LieType.SeitzGeneration.spEnd_pow]
   have hTL : ∀ s ∈ spLineSpace L, T s = spEnd (tN : StatedSp r K) s := by
     intro s hs
     have hs' := S.spLineSpace_stable tN hs
     have h1 : spEnd ((tL ^ j : ↥Ahat) : StatedSp r K) (spEnd (tN : StatedSp r K) s) =
         spEnd (tN : StatedSp r K) s := mem_fixSub.mp hs'.1 (tL ^ j) (pow_mem htL j)
-    rw [hTfac, mul_apply_eq_comp, ← spEnd_npow, ← hcoe]
+    rw [hTfac, mul_apply_eq_comp, ← LieType.SeitzGeneration.spEnd_pow, ← hcoe]
     exact h1
   have hTN : ∀ s ∈ spLineSpace N, T s = (spEnd (tL : StatedSp r K) ^ j) s := by
     intro s hs
@@ -160,7 +147,7 @@ theorem SpPlaneSetup.exists_mixing_factor (S : SpPlaneSetup ℓ f p r K Ahat)
     rw [hTfac, mul_apply_eq_comp, h1]
   have hUstab : ∀ s ∈ spLineSpace N, (spEnd (tL : StatedSp r K) ^ j) s ∈ spLineSpace N := by
     intro s hs
-    rw [← spEnd_npow, ← hcoe]
+    rw [← LieType.SeitzGeneration.spEnd_pow, ← hcoe]
     exact S.spLineSpace_stable (tL ^ j) hs
   have hfv : aeval T f₁ v = 0 := by
     rw [aeval_apply_eq_of_agree (fun s hs => S.spLineSpace_stable tN hs) hTL f₁ hvL]
@@ -188,7 +175,7 @@ theorem SpPlaneSetup.exists_mixing_factor (S : SpPlaneSetup ℓ f p r K Ahat)
       rw [ha] at h3
       exact eq_inv_of_mul_eq_one_right h3
     have h3 : tN ∈ L ⊓ N := ⟨h2 ▸ L.inv_mem (L.pow_mem htL j), htN⟩
-    rw [inf_eq_bot_of_card_prime S.prime_p hL hN hLN] at h3
+    rw [inf_eq_bot_of_card_prime' S.prime_p hL hN hLN] at h3
     exact congrArg Subtype.val (Subgroup.mem_bot.mp h3)
   exact ⟨a, a.2, ha1, f₁, hmem, hf₁1, hm2, ⟨v, hvL, mem_primaryComponent.mpr hfv, hv0⟩,
     ⟨w, hwN, mem_primaryComponent.mpr hfw, hw0⟩⟩
@@ -377,7 +364,7 @@ theorem alpha_eq_one_of_scalar [NeZero r] (A : gsp r K) {l : K}
         ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *
           ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) := by
       refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-      simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
       have h1 := hl (((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) *ᵥ u)
       have h2 := hl u
       rw [semilinMap_refl_apply] at h1 h2

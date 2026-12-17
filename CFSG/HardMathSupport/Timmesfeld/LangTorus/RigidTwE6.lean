@@ -91,10 +91,10 @@ theorem twE6_hnf {r e : ℕ} (hr : r.Prime) (K : Type) [Field K] [Finite K] [Alg
   obtain ⟨g, u, δ, hα⟩ := hex α
   refine ⟨(g : ModGL TwistTag.E6.tag K) *
     rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u), δ, ?_, fun h => ?_⟩
-  · rw [map_mul, baseChangeGL_rootDiagUnit]
+  · rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _
         (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.twistedE6RootGroup_le σ g.2))
-      (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _))
+      (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _))
   · rw [hα]
     simp only [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, hcd, hfa]
     group
@@ -132,7 +132,7 @@ theorem setupRigid_of_descends_twistedE6 (S : LangSetup TwistTag.E6.tag L p)
         (algebraMap K L).comp σ.toRingHom := RingHom.ext fun c => by
       change iterateFrobenius L r f (algebraMap K L c) = algebraMap K L (σ c)
       rw [iterateFrobenius_def, hσK, map_pow]
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   have hshift : ∀ x : S.Γ, Units.map (entrywiseHom (iterateFrobenius L r f))
       (x : ModGL TwistTag.E6.tag L) = u * x * u⁻¹ := by

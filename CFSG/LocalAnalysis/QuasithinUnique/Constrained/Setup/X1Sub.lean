@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,7 +15,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 theorem autInner_of_card_le (hc : Subgroup.center G = ⊥) (hcard : Nat.card (MulAut G) ≤ Nat.card G) :
     ∀ φ : G ≃* G, ∃ s : G, ∀ x, φ x = s * x * s⁻¹ := by
-  have hconj := CFSG.QuasithinUnique.Setup.Family.conj_injective_of_center_eq_bot hc
+  have hconj := conj_injective_of_center_bot hc
   have hcard2 : Nat.card G ≤ Nat.card (MulAut G) := Nat.card_le_card_of_injective _ hconj
   have hbij : Function.Bijective (MulAut.conj : G →* MulAut G) :=
     (Nat.bijective_iff_injective_and_card _).2 ⟨hconj, le_antisymm hcard2 hcard⟩
@@ -25,7 +27,7 @@ theorem inner_of_outer_mul (hc : Subgroup.center G = ⊥)
     (hcard : Nat.card (MulAut G) ≤ 2 * Nat.card G) {φ ψ : MulAut G}
     (hφ : φ ∉ (MulAut.conj : G →* MulAut G).range) (hψ : ψ ∉ (MulAut.conj : G →* MulAut G).range) :
     φ⁻¹ * ψ ∈ (MulAut.conj : G →* MulAut G).range := by
-  have hconj := CFSG.QuasithinUnique.Setup.Family.conj_injective_of_center_eq_bot hc
+  have hconj := conj_injective_of_center_bot hc
   set H := (MulAut.conj : G →* MulAut G).range with hH
   have hHcard : Nat.card H = Nat.card G :=
     (Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv).symm
@@ -72,32 +74,6 @@ end Conj
 section Sylow
 
 variable {P : Type*} [Group P] [Finite P]
-
-theorem exists_subgroup_of_list (Rl : List P) (h1 : (1 : P) ∈ Rl)
-    (hmul : ∀ x ∈ Rl, ∀ y ∈ Rl, x * y ∈ Rl) : ∃ R : Subgroup P, ∀ x, x ∈ R ↔ x ∈ Rl := by
-  have hpow : ∀ x ∈ Rl, ∀ n : ℕ, x ^ n ∈ Rl := by
-    intro x hx n
-    induction n with
-    | zero => simpa using h1
-    | succ n ih => rw [pow_succ]; exact hmul _ ih _ hx
-  have hinv : ∀ x ∈ Rl, x⁻¹ ∈ Rl := by
-    intro x hx
-    have hpos := orderOf_pos x
-    have : x⁻¹ = x ^ (orderOf x - 1) := by
-      rw [eq_comm, ← mul_eq_one_iff_eq_inv', ← pow_succ', Nat.sub_add_cancel hpos,
-        pow_orderOf_eq_one]
-    rw [this]
-    exact hpow x hx _
-  let R : Subgroup P :=
-    { carrier := {x | x ∈ Rl}
-      one_mem' := h1
-      mul_mem' := by
-        intro a b ha hb
-        exact hmul a ha b hb
-      inv_mem' := by
-        intro x hx
-        exact hinv x hx }
-  exact ⟨R, fun x => Iff.rfl⟩
 
 theorem exists_subgroup_of_gens (rg Rl : List P) (h1 : (1 : P) ∈ Rl)
     (hgen : ∀ x ∈ Rl, ∀ g ∈ rg, x * g ∈ Rl)
@@ -175,7 +151,7 @@ theorem exists_conj_mem_list (Rl : List P) (h1 : (1 : P) ∈ Rl)
     (hpow : ∀ x ∈ Rl, x ^ (2 ^ a) = 1) (hnd : Rl.Nodup) (hlen : Rl.length = 2 ^ a)
     (hS : Nat.card P = 2 ^ a * m) (hm : Odd m) (B : Subgroup P) (hB : ∀ x ∈ B, x * x = 1) :
     ∃ g : P, ∀ x ∈ B, g * x * g⁻¹ ∈ Rl := by
-  obtain ⟨R, hR⟩ := exists_subgroup_of_list Rl h1 hmul
+  obtain ⟨R, hR⟩ := subgroupOfList_exists Rl h1 hmul
   exact exists_conj_mem_of_subgroup R Rl hR hpow hnd hlen hS hm B hB
 
 end Sylow

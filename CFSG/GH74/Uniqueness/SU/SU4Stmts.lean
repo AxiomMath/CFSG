@@ -123,3 +123,19 @@ structure Concl189 (S : Sylow 2 G) (U M : Subgroup G) (x : G) (hx : x ∈ M) : P
 end Finite
 
 end CFSG.GH74.Uniqueness.SU.SU4
+
+end
+
+namespace CFSG.GH74.Uniqueness.SU.SU4
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem Conf18H.x_mem_S {S : Sylow 2 G} {M V : Subgroup G} {x z : G} (hc : Conf18H S M V x z) :
+    x ∈ (S : Subgroup G) := by
+  obtain ⟨K', -, -, hK, -, -⟩ := hc.K_ex
+  have : x ∈ zpowers x ⊔ K' := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
+  rw [hK] at this
+  exact (Subgroup.mem_inf.mp this).2
+
+end CFSG.GH74.Uniqueness.SU.SU4

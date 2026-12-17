@@ -245,10 +245,6 @@ theorem fix3_of {T : Table} (h : ∀ p < 3, ap T (fixPt p) = fixPt p) : fix3 T =
   unfold fix3
   simp [h0, h1, h2]
 
-theorem memS_zero (N : Nat) : memS 0 N = false := by
-  unfold memS
-  exact Nat.zero_testBit _
-
 theorem memS_rec {f : Nat → Nat} {N : Nat} (hN : N < 920808) :
     ∀ L : List Nat, (∀ j ∈ L, f j < 920808) → (memS (List.rec (motive := fun _ => Nat) 0
       (fun j _ ih => Nat.lor (single (f j)) ih) L) N = true ↔ ∃ j ∈ L, f j = N)
@@ -290,7 +286,7 @@ theorem pack_spec {s i : Nat} (hs : s < 14) (hi : i < 891) :
 theorem lettersInvOK_of {tabs : Array Table} (hR : ∀ r < 58, Rep 920808 tabs[r]! (gO r)) :
     lettersInvOK (planeLetters tabs) = true := by
   unfold lettersInvOK
-  rw [Bool.and_eq_true, beq_iff_eq, allIn_iff']
+  rw [Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff]
   refine ⟨planeLetters_size tabs, fun l _ hl => ?_⟩
   exact invOK_invT_of_rep hn32 (planeLetters_rep hR l (by rw [planeLetters_size]; exact hl))
 
@@ -314,7 +310,7 @@ theorem planesOKAt_of {tabs : Array Table} (hR : ∀ r < 58, Rep 920808 tabs[r]!
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨lettersInvOK_of hR, rowsOK_true⟩, baseOK_true⟩, distinctOK_true⟩, sepOK_true⟩,
     dwordsOK_true⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, planeTreeOK_true⟩, beq_iff_eq.2 fixMasks_eq⟩
   · unfold fixTripleOK
-    rw [Bool.and_eq_true, beq_iff_eq, allIn_iff']
+    rw [Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff]
     refine ⟨hGs, fun s _ hs' => fix3_of fun p hp => ?_⟩
     have hs : s < 14 := hs'
     rw [hG s hs _ fixPt_lt]
@@ -330,7 +326,7 @@ theorem planesOKAt_of {tabs : Array Table} (hR : ∀ r < 58, Rep 920808 tabs[r]!
     exact pf_spec (t := 15) (by omega) hp
   · obtain ⟨hTs, hTg⟩ := planeTabs_get
     unfold actOK
-    simp only [Bool.and_eq_true, beq_iff_eq, allIn_iff', decide_eq_true_eq, planeGenCount, planeCount]
+    simp only [Bool.and_eq_true, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff, decide_eq_true_eq, planeGenCount, planeCount]
     refine ⟨hTs, fun s _ hs => ⟨(hTg s hs).1, fun i _ hi => ⟨?_, fun a _ ha => ?_⟩⟩⟩
     · rw [(hTg s hs).2 i hi]
       exact pg_lt hs hi

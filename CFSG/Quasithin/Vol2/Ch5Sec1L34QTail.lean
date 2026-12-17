@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsD3
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem520
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -18,7 +25,7 @@ theorem le_normalizer_conjClosure_of_le {K T I : Subgroup Γ}
     (hTK : T ≤ Subgroup.normalizer (K : Set Γ)) (hKI : K ≤ Subgroup.normalizer (I : Set Γ)) :
     K ≤ Subgroup.normalizer (conjClosure I T : Set Γ) := by
   intro k hk
-  apply mem_normalizer_of_forall_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have hle : conjClosure I T ≤ (conjClosure I T).comap (MulAut.conj k).toMonoidHom := by
     refine conjClosure_le fun t ht y hy => ?_
@@ -74,12 +81,12 @@ theorem two_lt_qhatInt_of_irrPlusIn
   have hKU : K ≤ Subgroup.normalizer (U : Set Γ) := le_normalizer_conjClosure_of_le hTK hKI
   have hTU : T ≤ Subgroup.normalizer (U : Set Γ) := le_normalizer_conjClosure I T
   have hMU : M ≤ Subgroup.normalizer (U : Set Γ) := by rw [hM]; exact sup_le hKU hTU
-  have hsimple : IsSimpleGroup ↥(autOn K U) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
-  have hcard := card_of_lieModel_L34 hL
+  have hsimple : IsSimpleGroup ↥(autOn K U) := Evidence.isSimpleGroup_of_lieModel hL
+  have hcard := LieModel.card_psl_three_four hL
   have hZ : Subgroup.center ↥(autOn K U) = ⊥ :=
     center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hcard]; norm_num)
   have hquasi : CFSG.IsQuasisimple ↥(autOn K U) := by
-    have := isPerfect_of_isSimpleGroup_of_center_eq_bot hZ
+    have := isPerfect_of_center_eq_bot hZ
     exact isQuasisimple_of_isSimpleGroup_of_isPerfect
   have hO2K : pCoreOf 2 (autOn K U) = ⊥ := by
     refine pCoreOf_eq_bot_of_isSimpleGroup fun hp => ?_
@@ -99,7 +106,7 @@ theorem two_lt_qhatInt_of_irrPlusIn
       obtain ⟨k, hk, t, ht, rfl⟩ := Set.mem_mul.mp hy'
       obtain ⟨e, he⟩ := hT.2.1 ⟨t, ht⟩
       have hte : t ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-      obtain ⟨k', hk', hke⟩ := pow_mul_mem_of_mem_normalizer hk (hTK ht) (2 ^ e)
+      obtain ⟨k', hk', hke⟩ := exists_pow_eq_mul hk (hTK ht) (2 ^ e)
       refine ⟨e, ?_⟩
       rw [hke, hte, mul_one]
       exact Subgroup.mem_sup_left hk'

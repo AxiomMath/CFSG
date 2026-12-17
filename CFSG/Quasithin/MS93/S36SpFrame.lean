@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S36SpFaith
 public import CFSG.Quasithin.MS93.S36SpAct
 public import CFSG.Quasithin.MS93.MSPBridge
 public import CFSG.Quasithin.MS93.S33LamOm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -127,7 +130,7 @@ theorem exists_piL (h : PUHyp M T L)
     h.L_le.trans (le_normalizer_Uq h.le_normalizer)
   let χ : ↥L →* ↥(autOn L (Uq M T L)) :=
     ((conjAct (Uq M T L)).comp (Subgroup.inclusion hLU)).codRestrict (autOn L (Uq M T L))
-      (fun l => Setup.mem_autOn_iff.2 ⟨Subgroup.inclusion hLU l, l.2, rfl⟩)
+      (fun l => CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨Subgroup.inclusion hLU l, l.2, rfl⟩)
   have hker : α.ker ≤ χ.ker := by
     intro l hl
     rw [MonoidHom.mem_ker]
@@ -147,7 +150,7 @@ theorem exists_piL (h : PUHyp M T L)
       ((QuotientGroup.quotientKerEquivOfSurjective α hsurj).symm (α l)) = χ l
     rw [e, QuotientGroup.lift_mk]
   refine ⟨π, fun x => ?_, fun l => by rw [hπa]; rfl⟩
-  obtain ⟨g, hgL, hgx⟩ := Setup.mem_autOn_iff.1 x.2
+  obtain ⟨g, hgL, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 x.2
   refine ⟨α ⟨g, hgL⟩, ?_⟩
   rw [hπa]
   apply Subtype.ext
@@ -195,7 +198,7 @@ theorem realizesVia_natL (h : PUHyp M T L)
     rw [hβ₁, hβ₁, this]
     simp [moduleAct]
   have hY : L ≤ Subgroup.normalizer ((Uq M T L ⊓ Zq M L : Subgroup G) : Set G) :=
-    h.L_le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
+    h.L_le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
       (le_normalizer_Zq h.le_normalizer))
   have hstab := InternalSec.autOn_le_stabSub hY
   refine ⟨hπs, le_top, bot_le, fun _ _ _ => Subgroup.mem_top _, fun x z hz => (hstab x.2 z).2 hz,
@@ -224,18 +227,12 @@ theorem realizesVia_natL (h : PUHyp M T L)
         (u : ↥(Uq M T L)) : ↥(Uq M T L)) : G) =
           (l₀ : G) * ((u : ↥(Uq M T L)) : G) * (l₀ : G)⁻¹ := by
       rw [hπa]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     exact hβ₁e l₀ (u : ↥(Uq M T L)) _ hval
 
 end LiftL
 
 section Construct
-
-omit [Finite G] in
-theorem card_inf_Zq_eq (U Z : Subgroup G) :
-    Nat.card ↥(Z.subgroupOf U) = Nat.card ↥(U ⊓ Z) := by
-  rw [inf_comm, ← Subgroup.subgroupOf_map_subtype,
-    Subgroup.card_map_of_injective U.subtype_injective]
 
 theorem mem_trivW_of_actsMat_one (h : PUHyp M T L) {F : Type} [Field F]
     {vec : ↥(Uq M T L) →* Multiplicative (V4 F)}
@@ -243,7 +240,7 @@ theorem mem_trivW_of_actsMat_one (h : PUHyp M T L) {F : Type} [Field F]
     (ht : ActsMat vec t 1) : t ∈ trivW h := by
   have hUn := le_normalizer_Uq (T := T) h.le_normalizer
   refine ⟨htM, fun u hu => ?_⟩
-  have hv := conj_mem (hUn htM) ⟨u, hu⟩
+  have hv := mem_normalizer_conj (hUn htM) ⟨u, hu⟩
   have h1 := ht ⟨u, hu⟩ ⟨_, hv⟩ rfl
   rw [mat_one, Matrix.one_mulVec] at h1
   have h2 : vec (⟨_, hv⟩ * (⟨u, hu⟩ : ↥(Uq M T L))⁻¹) = 1 := by
@@ -310,7 +307,7 @@ theorem exists_spFrame_of_sp4 (h : PUHyp M T L) {k : ℕ} (hk : 2 ≤ k) {F : Ty
   · intro t htM g hg u hu
     obtain ⟨l, rfl⟩ := hsurj g
     have hc := hagree t htM _ hg l rfl
-    have hlu : (l : G) * u * (l : G)⁻¹ ∈ Uq M T L := conj_mem (hLU l.2) u
+    have hlu : (l : G) * u * (l : G)⁻¹ ∈ Uq M T L := mem_normalizer_conj (hLU l.2) u
     have e : t * u * t⁻¹ = (l : G) * u * (l : G)⁻¹ := by
       have := Subgroup.mem_centralizer_iff.1 hc _ hlu
       calc t * u * t⁻¹ = (t * (l : G)⁻¹) * ((l : G) * u * (l : G)⁻¹) * (t * (l : G)⁻¹)⁻¹ := by
@@ -318,9 +315,9 @@ theorem exists_spFrame_of_sp4 (h : PUHyp M T L) {k : ℕ} (hk : 2 ≤ k) {F : Ty
         _ = (l : G) * u * (l : G)⁻¹ := by rw [← this]; group
     rw [e] at hu ⊢
     have hx : conjAct (Uq M T L) ⟨l, hLU l.2⟩ ∈ autOn L (Uq M T L) :=
-      Setup.mem_autOn_iff.2 ⟨⟨l, hLU l.2⟩, l.2, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨l, hLU l.2⟩, l.2, rfl⟩
     have hval : ((conjAct (Uq M T L) ⟨l, hLU l.2⟩ u : ↥(Uq M T L)) : G) =
-        (l : G) * u * (l : G)⁻¹ := InternalSec.coe_conjAct_apply _ _
+        (l : G) * u * (l : G)⁻¹ := H13.Ch4.G2Ru.conjAct_apply_coe _ _
     have hxw : conjAct (Uq M T L) ⟨l, hLU l.2⟩ u * u⁻¹ ∈ (Zq M L).subgroupOf (Uq M T L) := by
       rw [Subgroup.mem_subgroupOf]
       show ((conjAct (Uq M T L) ⟨l, hLU l.2⟩ u : ↥(Uq M T L)) : G) * (u : G)⁻¹ ∈ _
@@ -355,7 +352,7 @@ theorem exists_spFrame_of_sp4 (h : PUHyp M T L) {k : ℕ} (hk : 2 ≤ k) {F : Ty
       obtain ⟨l, hl⟩ := hsurj (transv v c)
       have hc := hagree x (hSM hxS) _ hx l hl
       set u : ↥(Uq M T L) := ψ y with hu
-      have hlu : (l : G) * u * (l : G)⁻¹ ∈ Uq M T L := conj_mem (hLU l.2) u
+      have hlu : (l : G) * u * (l : G)⁻¹ ∈ Uq M T L := mem_normalizer_conj (hLU l.2) u
       have exl : x * u * x⁻¹ = (l : G) * u * (l : G)⁻¹ := by
         have := Subgroup.mem_centralizer_iff.1 hc _ hlu
         calc x * u * x⁻¹ = (x * (l : G)⁻¹) * ((l : G) * u * (l : G)⁻¹) * (x * (l : G)⁻¹)⁻¹ := by
@@ -364,7 +361,7 @@ theorem exists_spFrame_of_sp4 (h : PUHyp M T L) {k : ℕ} (hk : 2 ≤ k) {F : Ty
       have hval : ((((π (transv v c) : ↥(autOn L (Uq M T L))) : MulAut ↥(Uq M T L)) u :
           ↥(Uq M T L)) : G) = x * u * x⁻¹ := by
         rw [← hl, hπa, exl]
-        exact InternalSec.coe_conjAct_apply _ _
+        exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
       rw [SetLike.mem_coe, Subgroup.mem_comap, MonoidHom.comp_apply, map_mul, map_inv, hψe,
         Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hval]
       have := Subgroup.commutator_mem_commutator hxS u.2

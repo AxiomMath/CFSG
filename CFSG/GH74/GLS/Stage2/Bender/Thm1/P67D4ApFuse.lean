@@ -130,7 +130,7 @@ theorem ap_fuse {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) {L : Type} [Field L] [
         (torusGroup_comm hx (rootDiagUnit_mem_torusGroup a))
     exact fun x hx => Subgroup.mem_centralizer_singleton_iff.1 (hle hx)
   have hMG : M ≤ adjointGroup TwistTag.D4.tag L :=
-    sup_le torusGroup_le_adjointGroup' (rootSpan_le_adjointGroup L d4LongA2)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L d4LongA2)
   have hmG := hMG hmM
   have hmd := hMcent m hmM
   refine ⟨c * g₀ * m⁻¹ * g₀⁻¹, mul_mem (mul_mem (mul_mem hcG hg₀) (inv_mem hmG)) (inv_mem hg₀),

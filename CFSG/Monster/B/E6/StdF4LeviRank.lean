@@ -30,13 +30,8 @@ theorem toVec_idxMask
   rw [idxMask, toVec_xorMap]
   rfl
 
-theorem certRoot_simple : ∀ i : Fin Tag.E6.rank, e6Certificate.root i = Pi.single i 1 := by
-  decide
-
-theorem val_lt_six (i : Fin Tag.E6.rank) : (i : ℕ) < 6 := i.2
-
 theorem six_add_lt (i : Fin Tag.E6.rank) : 6 + (i : ℕ) < 78 := by
-  have := val_lt_six i
+  have := Classical.E6Adjoint.lt_six i
   omega
 
 theorem rootVec_single (i : Fin Tag.E6.rank) :
@@ -55,13 +50,13 @@ theorem lab_bijective : Function.Bijective lab :=
 
 theorem toVec_apply_lab (m : ℕ) (q : Fin 78) :
     toVec R m (lab q) = if m.testBit q then 1 else 0 := by
-  rw [toVec, Finsupp.finsetSum_apply, Finset.sum_eq_single q]
+  rw [toVec, sum_apply, Finset.sum_eq_single q]
   · split_ifs <;> simp
   · intro k _ hk
     split_ifs
     · rw [Finsupp.single_apply, ite_eq_right_iff]
       intro h
-      exact absurd (lab_bijective.1 h) hk
+      exact absurd (lab_bijective.1 h).symm hk
     · rfl
   · simp
 
@@ -118,7 +113,7 @@ theorem sub_one_lvec
     (hf : f (lvec R L) = lvec R (fIdx L)) : (f - 1) (lvec R L) = lvec R (L ++ fIdx L) := by
   have hneg : -lvec R L = lvec R L := by
     ext l
-    rw [Finsupp.neg_apply, CharTwo.neg_eq]
+    rw [neg_apply, CharTwo.neg_eq]
   rw [LinearMap.sub_apply, hf, one_apply_eq_self, sub_eq_add_neg, hneg, lvec_append, add_comm]
 
 end CharTwo
@@ -170,8 +165,8 @@ theorem finrank_range_of_certOK
   have hli : LinearIndependent R z := by
     refine Fintype.linearIndependent_iff.2 fun g hg k => ?_
     have h1 := congrArg (fun v : RootModule Tag.E6 R => v (lab ⟨_, hpk k⟩)) hg
-    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply, smul_eq_mul,
-      Finsupp.coe_zero, Pi.zero_apply, z, toVec_apply_lab] at h1
+    simp only [FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply, smul_eq_mul,
+      FunLike.coe_zero, Pi.zero_apply, z, toVec_apply_lab] at h1
     rw [Finset.sum_eq_single k] at h1
     · rw [hdiag k k.2 k k.2, beq_self_eq_true] at h1
       simpa using h1

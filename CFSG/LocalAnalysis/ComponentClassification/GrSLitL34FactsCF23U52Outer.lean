@@ -9,10 +9,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -59,7 +57,6 @@ public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -73,7 +70,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -86,6 +82,8 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -108,7 +106,7 @@ theorem nonempty_fixed_fieldBar_equiv_statedSp (h : UnitaryFieldData 2 f K) (hn 
     Nonempty (fixedSubgroup (primeFormFieldHom h hC σ) ≃* StatedSp r h.fixedField) := by
   have : CharP K 2 := h.charP
   have : Finite K := h.finite
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have hCl : ((1 : GL (Fin n) h.fixedField) : Matrix (Fin n) (Fin n) h.fixedField).map
       h.fixedField.subtype = C := by
@@ -154,7 +152,7 @@ theorem card_fixedSubgroup_of_not_mem_inner {J : Type} [Group J]
     (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective α).trans hα
   have hβo : MulAut.congr ψ α ∉
       inner (primeFormP h ((1 : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K)) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨hcases, -, -, hDinner⟩ := even_unitary_involution_matrix_lifts h hC hn hq _ hβ
   rcases hcases with hid | hbar
@@ -172,7 +170,7 @@ theorem card_fixedSubgroup_of_not_mem_inner {J : Type} [Group J]
       (CatLeafProof.fixedSubgroupCongrEquiv θ _).symm)
   rcases hcase₀ with h1 | ⟨r, hr, -⟩
   · obtain ⟨e₂⟩ := nonempty_fixed_fieldBar_equiv_statedSp h hn hq hC₀ h1 (r := 2) rfl _ hbar
-    have := fixedField_charP h
+    have := Quasithin.H13.U4Par.charP_fixedField h
     have := fixedField_finite h
     rw [Nat.card_congr (e₁.trans e₂).toEquiv]
     exact RankThree.PartTwo.Sec6.BThreeCensus.card_statedSp_two_of_card_two

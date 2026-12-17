@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.HypSeventeenFiftyFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFiftySeven
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8100Res2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCFourteenEight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -66,8 +67,8 @@ theorem normalizer_calC_le_nn {D : Data G} (hNN : R847E3ThinNN D) {p : ℕ} (hp 
   have hgm : l⁻¹ * g ∈ normalizer (A : Set G) := by
     refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
     show A.map (MulAut.conj (l⁻¹ * g)).toMonoidHom = A
-    rw [← CFSG.RankThreeCoreUniqueness.Helpers.conjugate_map_mul A l⁻¹ g, ← hl,
-      CFSG.RankThreeCoreUniqueness.Helpers.conjugate_map_mul A l⁻¹ l, inv_mul_cancel]
+    rw [← szz_map_conj_mul A l⁻¹ g, ← hl,
+      szz_map_conj_mul A l⁻¹ l, inv_mul_cancel]
     ext y
     simp
   have hM1 : l⁻¹ * g ∈ D.M := hNA hgm

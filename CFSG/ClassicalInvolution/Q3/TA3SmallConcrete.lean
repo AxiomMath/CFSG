@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3SmallTransportEx
 public import CFSG.ClassicalInvolution.SmallCases.NobqSmall
 public import CFSG.GH74.KGroups.Generic
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -16,18 +17,6 @@ open CFSG.GH74.KGroups (AutModel)
   ∀ X : Subgroup G, P ≤ X → X ≤ A → ∀ (R : Subgroup ↥X) (S : Sylow 2 R) (t : ↥X),
     TightDatum R S t → TightCls ↥X R S t → ¬ TightInO2 t →
       TightEx ↥X R S t ∨ GoodThreeElement R t
-
-theorem autModel_Φ_conj_eq {K G : Type} [Group K] [Group G] (M : AutModel K G)
-    (hPA : M.P ≤ M.A) (k : K) : (M.Φ (MulAut.conj k) : G) = (M.e k : G) := by
-  set a : M.A := ⟨(M.e k : G), hPA (M.e k).2⟩ with ha
-  have hΦψ : M.Φ (M.Φ.symm a) = a := M.Φ.apply_symm_apply a
-  have hψ : M.Φ.symm a = MulAut.conj k := by
-    ext x
-    apply M.e.injective
-    apply Subtype.ext
-    rw [M.spec _ x, hΦψ]
-    simp [ha, MulAut.conj_apply]
-  rw [← hψ, hΦψ]
 
 section Realize
 
@@ -72,7 +61,7 @@ theorem le_realize_range (hPA : M.P ≤ M.A) : M.P ≤ (realize N eK M).range :=
     apply Subtype.ext
     simp [MulAut.conjNormal_apply]
   show (M.Φ ((MulAut.congr eK) (MulAut.conjNormal (eK.symm k : Y))) : G) = p
-  rw [hconj, autModel_Φ_conj_eq M hPA k, hk]
+  rw [hconj, OddStandard.SmallF3.Omega.autModel_phi_conj M hPA k, hk]
   simp
 
 end Realize
@@ -82,9 +71,9 @@ theorem smallSimpleLeaf_of_concrete {K G : Type} [Group K] [Group G] (M : AutMod
     (hPA : M.P ≤ M.A) (hC : ConcreteLeaf G M.P M.A) :
     SmallSimpleLeaf fun F _ => Nonempty (F ≃* K) := by
   intro Y _ _ _ _ hnab _ ⟨eK⟩ R S t hd hc hE2
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hinj := realize_injective (genFittingFStar Y) eK M
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab)
+    (centralizer_genFittingFStar_eq_bot hnab)
   exact tightExOrGood_of_map_equiv (MonoidHom.ofInjective hinj) hd hc hE2
     fun S' hd' hc' hE2' => hC _ (le_realize_range _ eK M hPA)
       (realize_range_le _ eK M) _ S' _ hd' hc' hE2'

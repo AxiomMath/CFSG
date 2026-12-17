@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -150,19 +151,10 @@ variable {G : Type} [Group G]
     · refine Or.inr ⟨(u⁻¹ * m⁻¹ * u) * (u * u)⁻¹, W.mul_mem (hn' _ (W.inv_mem hm)) (W.inv_mem hs), ?_⟩
       group
 
-theorem t2S_mem_sup_zpowers {W : Subgroup G} {u : G} (hn : ∀ w ∈ W, u * w * u⁻¹ ∈ W)
-    (hn' : ∀ w ∈ W, u⁻¹ * w * u ∈ W) (hs : u * u ∈ W) {x : G} (hx : x ∈ W ⊔ Subgroup.zpowers u) :
-    x ∈ W ∨ ∃ m ∈ W, x = m * u := by
-  have hle : W ⊔ Subgroup.zpowers u ≤ t2S_sqExtN W u hn hn' hs := by
-    refine sup_le (fun m hm => Or.inl hm) ?_
-    rw [Subgroup.zpowers_le]
-    exact Or.inr ⟨1, W.one_mem, by rw [one_mul]⟩
-  exact hle hx
-
 theorem t2S_pow_of_ext {W : Subgroup G} {u : G} (hn : ∀ w ∈ W, u * w * u⁻¹ ∈ W)
     (hn' : ∀ w ∈ W, u⁻¹ * w * u ∈ W) (hs : u * u ∈ W) {n : ℕ} (hW : ∀ w ∈ W, w ^ n = 1)
     {x : G} (hx : x ∈ W ⊔ Subgroup.zpowers u) : x ^ (2 * n) = 1 := by
-  rcases t2S_mem_sup_zpowers hn hn' hs hx with hx | ⟨m, hm, rfl⟩
+  rcases mem_or_eq_mul_of_mem_sup_zpowers_sq hn hn' hs hx with hx | ⟨m, hm, rfl⟩
   · rw [pow_mul', hW x hx, one_pow]
   · have h2 : (m * u) ^ 2 = (m * (u * m * u⁻¹)) * (u * u) := by rw [pow_two]; group
     have hmem : (m * u) ^ 2 ∈ W := by

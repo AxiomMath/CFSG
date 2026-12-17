@@ -12,14 +12,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
-theorem pow_three_eq_one_of_rank_two {X : Type*} [Group X] (h : IsElemAbelianOfRank 3 2 X)
-    (x : X) : x ^ 3 = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  have key : ∀ f : Multiplicative (Fin 2 → ZMod 3), f ^ 3 = 1 := by decide
-  exact key _
-
 theorem card_mulAut_dvd_six_of_card_four {F : Type*} [Group F] (h : Nat.card F = 4) :
     Nat.card (MulAut F) ∣ 6 := by
   classical
@@ -85,13 +77,13 @@ theorem commutator_VZ_YF (c : Ctx153 G T Mc M V₁ V₂ t) (r66 : Res15366B T Mc
     (gl : GoldLine153 T V₁ E s) : ⁅VZ T M, YF153 Mc M E s⁆ = VZ T M := by
   have hs : s ∈ Subgroup.normalizer (VZ T M : Set G) :=
     c.hyp.le_normalizer (c.hyp.T_le gl.s_mem.1)
-  have h1 := C5.conjSubgroup_commutator (VZ T M) (YE153 Mc M E) s
+  have h1 := E3.conjSubgroup_commutator (VZ T M) (YE153 Mc M E) s
   rw [r66.V_comm, C5.conjSubgroup_eq_self hs] at h1
   exact h1.symm
 
 theorem oTwoUpper_YF (Mc M E : Subgroup G) (s : G) :
     oTwoUpper (YF153 Mc M E s) = YF153 Mc M E s := by
-  have hYE : oTwoUpper (YE153 Mc M E) = YE153 Mc M E := oTwoUpper_oTwoUpper _
+  have hYE : oTwoUpper (YE153 Mc M E) = YE153 Mc M E := S15221.oTwoUpper_idem_eq _
   have h := oTwoUpper_map (MulAut.conj s⁻¹).toMonoidHom (YE153 Mc M E)
   rw [hYE] at h
   exact h

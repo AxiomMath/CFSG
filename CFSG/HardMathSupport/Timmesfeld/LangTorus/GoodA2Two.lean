@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodA2Char
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OrderSevenPair
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRankOne
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialSet
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,18 +39,18 @@ theorem rootSpan_le_adjointGroup_aux (T : Set (Fin τ.rank → ℤ)) :
 theorem two_lt_ncard_A2roots (hsl : ∀ i, τ.symmetrizer i i = 1) {β β' : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (hβ' : IsRoot τ β') (hab : iform β β' = -1) :
     2 < (A2roots β β').ncard := by
-  have h11 := SimplyLacedCover.iform_self_eq_two hsl hβ
-  have h22 := SimplyLacedCover.iform_self_eq_two hsl hβ'
+  have h11 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ
+  have h22 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ'
   have hne1 : β ≠ -β := fun h => by
     have := congrArg (iform β) h
-    rw [SimplyLacedCover.iform_neg_right, h11] at this
+    rw [CrossChar.iform_neg_snd, h11] at this
     omega
   have hne2 : β ≠ β' := fun h => by
     rw [← h, h11] at hab
     omega
   have hne3 : -β ≠ β' := fun h => by
     have := congrArg (iform β) h
-    rw [SimplyLacedCover.iform_neg_right, h11, hab] at this
+    rw [CrossChar.iform_neg_snd, h11, hab] at this
     omega
   have hsub : ({β, -β, β'} : Set (Fin τ.rank → ℤ)) ⊆ A2roots β β' := by
     intro x hx
@@ -71,7 +72,7 @@ theorem isGoodRoot_of_A2orbit_two (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (hq
   classical
   obtain ⟨β', hβ'def⟩ : ∃ β', β' = S.ρ β := ⟨_, rfl⟩
   rw [← hβ'def] at hβ' hab h2 h3
-  have hsl := symmetrizer_diag_one hτ
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
   have h2L : (2 : L) = 0 := by
     have h := S.hqpow.2
     rw [hq] at h

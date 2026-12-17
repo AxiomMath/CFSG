@@ -10,25 +10,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 
-private lemma l02qq2spr_conj_injective_of_center_eq_bot {G : Type} [Group G]
-    (h : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  apply le_antisymm _ bot_le
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  rw [Subgroup.mem_bot]
-  have hxcenter : x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hh := congrArg (fun f : MulAut G => f y) hx
-    rw [MulAut.conj_apply, MulAut.one_apply] at hh
-    have hxy : x * y = y * x := by
-      calc x * y = x * y * x⁻¹ * x := by group
-        _ = y * x := by rw [hh]
-    exact hxy.symm
-  rw [h, Subgroup.mem_bot] at hxcenter
-  exact hxcenter
-
 theorem q2RToral_sp {d p : ℕ} (hd : 3 ≤ d) (hp : p.Prime) (hp2 : p ≠ 2)
     {K : Type} [Field K] [Finite K] [CharP K 2]
     {A : Subgroup (MulAut (LargeEvenProj (LargeEvenSpGroup K d)))} (hA : IsElemAbelian p A)
@@ -68,7 +49,7 @@ theorem q2RToral_sp {d p : ℕ} (hd : 3 ≤ d) (hp : p.Prime) (hp2 : p ≠ 2)
   have hconjinj : Function.Injective
       (MulAut.conj :
         LargeEvenProj (LargeEvenSpGroup K d) →* MulAut (LargeEvenProj (LargeEvenSpGroup K d))) :=
-    l02qq2spr_conj_injective_of_center_eq_bot hcenterR
+    conj_inj_of_center_bot hcenterR
   have hφinj : Function.Injective φ := hconjinj.comp hπinj
   obtain ⟨b, hb_eq⟩ := hinner u hu
   have hu_ne1 : u ≠ 1 := by

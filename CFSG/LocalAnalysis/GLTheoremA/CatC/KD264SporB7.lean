@@ -78,7 +78,7 @@ theorem glaPLayer_ne_bot_of_five {X : Type} [Group X] [Finite X] {y : X} (hy : o
 theorem exists_glaPComponent_of_top {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (C : Subgroup G) (h : GLAPLayer p (⊤ : Subgroup ↥C) ≠ ⊥) :
     ∃ J : Subgroup G, GLAPComponent p C J := by
-  obtain ⟨J, hJ⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_glaPComponent_of_layer_ne_bot h
+  obtain ⟨J, hJ⟩ := MovingAround.Inputs2711.exists_glaPComponent_of_ne_bot h
   have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup C) ⊓ C.subtype.ker)) := by
     have : (⊤ : Subgroup C) ⊓ C.subtype.ker = ⊥ := by simp
     rw [this, Subgroup.card_bot]
@@ -90,18 +90,11 @@ theorem exists_glaPComponent_of_top {G : Type} [Group G] [Finite G] {p : ℕ} (h
   exact ⟨_, h1⟩
 
 
-theorem card_carrier_B
-    : Nat.card (Carrier .B) = 4154781481226426191177580544000000 := by
-  obtain ⟨-, -, ⟨b⟩, -⟩ := CFSG.HardMathSupport.Dickson.BMRows.model_B
-  rw [Nat.card_congr b.toEquiv,
-    CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds .B]
-  rfl
-
 theorem factorization_card_B_seven
     : (Nat.card (Carrier .B)).factorization 7 = 2 := by
-  rw [card_carrier_B, show (4154781481226426191177580544000000 : ℕ) =
+  rw [CFSG.AGLEmbedding.card_B_carrier, show (4154781481226426191177580544000000 : ℕ) =
       7 ^ 2 * 84791458800539310024032256000000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -138,7 +131,7 @@ theorem exists_component_B_seven
   have h343 : ¬ 7 ^ 3 ∣ Nat.card ↥C := by
     intro h
     have h2 := h.trans (Subgroup.card_subgroup_dvd_card C)
-    rw [card_carrier_B] at h2
+    rw [CFSG.AGLEmbedding.card_B_carrier] at h2
     norm_num at h2
   exact exists_glaPComponent_of_top (by norm_num) C (glaPLayer_ne_bot_of_five hyo hyc h343)
 

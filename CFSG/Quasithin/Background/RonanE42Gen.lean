@@ -53,7 +53,7 @@ theorem eq_bot_of_normalized {Q : Type} [Group Q] [Finite Q] (hO2 : CFSG.pCore 2
         refine ⟨?_, ?_⟩
         · simpa using hRn g g.2 n hn.1
         · simpa using F.mul_mem (F.mul_mem g.2 hn.2) (F.inv_mem g.2)
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ'
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ'
         ((R ⊓ F).subgroupOf F) with hc | ht
       ·
         set n := Nat.card Q
@@ -168,7 +168,7 @@ theorem fstar_le_of_normalized {Q : Type} [Group Q] [Finite Q] (hO2 : CFSG.pCore
   rcases hF with hQ | ⟨p, hp, hcard⟩
   · have : Group.IsPerfect ↥F := hQ.1
     have hQ' : CFSG.Open.IsQuasisimple ↥F := ⟨Group.IsPerfect.commutator_eq_top, hQ.2.1⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ'
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ'
       ((Y ⊓ F).subgroupOf F) with hc | ht
     · exfalso
       apply hcen
@@ -219,7 +219,7 @@ theorem xt_good {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H)
       exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).comap_of_injective ι
         (Subgroup.inclusion_injective hXH)
     exact (le_sSup ⟨φ.normal_ker, hp⟩ : φ.ker ≤ CFSG.pCore 2 ↥(xt T H))
-  obtain ⟨b, hbYT, hb⟩ := IsConcreteLE.not_le_iff_exists.mp hYT
+  obtain ⟨b, hbYT, hb⟩ := not_le_iff_exists_mem_notMem.mp hYT
   obtain ⟨hbY, hbT⟩ := Subgroup.mem_inf.mp hbYT
   let b' : ↥(xt T H) := ⟨b, hY hbY⟩
   have hb'ne : φ b' ≠ 1 := by

@@ -97,7 +97,7 @@ private theorem kg7base_baseChangeGL_mem_twInndiag
     · change baseChangeGL (τ := TwistTag.E6.tag) τ.toRingHom
           (rootDiagUnit TwistTag.E6.tag b) ∈
         RecipeExcLang.twInndiagGroup K σK
-      rw [baseChangeGL_rootDiagUnit (τ := TwistTag.E6.tag)]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := TwistTag.E6.tag)]
       exact RecipeExcLang.rootDiagUnit_mem_twInndiag
         (kg7base_isCompatE6_map τ σk σK hτ hb)
   exact hle hw

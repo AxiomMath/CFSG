@@ -21,7 +21,7 @@ theorem modO2_parabolic {j : ℕ} (hj : 1 ≤ j) (hjn : j < n) :
   obtain ⟨U₀, hU₀⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) (by omega)
   have hU2 : IsPGroup 2 (unitriangular n (ZMod 2)) := hU₀ ▸ U₀.isPGroup
   refine KG1291S.modO2_perm3_of_index_three
-    (BinaryParabolic.unitriangular_le_flagStabilizer _) hU2
+    (KG1297.unitriangular_le_flag _) hU2
     (BinaryParabolic.relIndex_parabolic hj hjn) fun hle => ?_
   have hr := hle (BinaryParabolic.reflection_mem_parabolic hj hjn)
   rw [normalizer_unitriangular, BinaryParabolic.upperTriangular_eq_unitriangular] at hr
@@ -33,12 +33,12 @@ theorem exists_parabolic_not_le {Y : Subgroup (SpecialLinearGroup (Fin n) (ZMod 
       ¬ H ≤ Y ∧ Nonempty (ModO2 H ≃* Equiv.Perm (Fin 3)) := by
   obtain ⟨J, hJ, rfl⟩ := KG1297.exists_eq_flagStabilizer hUY
   obtain ⟨j, hjJ⟩ : J.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     exact hY (flagStabilizer_empty n (ZMod 2))
   obtain ⟨hj, hjn⟩ := hJ j hjJ
   refine ⟨flagStabilizer n (ZMod 2) (Set.Icc 1 (n - 1) \ {j}),
-    BinaryParabolic.unitriangular_le_flagStabilizer _, fun hle => ?_, modO2_parabolic hj hjn⟩
+    KG1297.unitriangular_le_flag _, fun hle => ?_, modO2_parabolic hj hjn⟩
   have hsub := KG1297.subset_of_flagStabilizer_le hJ hle
   exact (hsub hjJ).2 rfl
 

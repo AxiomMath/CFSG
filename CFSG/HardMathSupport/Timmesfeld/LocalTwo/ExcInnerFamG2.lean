@@ -6,6 +6,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldOrders
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousG2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuousTriality
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,7 +21,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.TauCetiBridge CFSG.Timmesfeld.ExceptionalOrders CFSG.LieType.Ree
   CFSG.RankThree.Chevalley CFSG.RankThree.Chevalley.SteinbergBT
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic)
 
 set_option linter.unusedSectionVars false
@@ -40,7 +44,7 @@ theorem not_dvd_card_adjointG2 (k : Type) [Field k] [Finite k] {p : ℕ} (hp : p
   rintro ((h | h) | h)
   · exact hpk (hp.dvd_of_dvd_pow h)
   · exact hd h
-  · exact hd (h.trans (sq_sub_one_dvd_pow_six_sub_one _))
+  · exact hd (h.trans (sq_sub_one_dvd_sixth _))
 
 theorem fieldCoreAt_entrywise_G2_two {f p : ℕ} (hf : 2 ≤ f) {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (hp6048 : p ∣ 6048) {σ : K ≃+* K}
@@ -111,7 +115,7 @@ theorem fieldCoreAt_entrywise_G2_two {f p : ℕ} (hf : 2 ≤ f) {K : Type} [Fiel
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨j, hj, rfl⟩
       rw [← hJ₀] at hj
-      have h1 := mul_conj_mul_inv g j
+      have h1 := Fischer.mul_conj_mul_inv g j
       rw [hfixJ j hj] at h1
       change MulAut.conj j * g = g * MulAut.conj j
       calc MulAut.conj j * g = (g * MulAut.conj j * g⁻¹) * g := by rw [h1]

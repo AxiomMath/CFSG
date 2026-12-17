@@ -4,6 +4,8 @@ public import Certificates.Data.J4M2.Orbit
 public import Certificates.Kernel.J4M2.Base
 import Certificates.Kernel.J4NP7850.SoundBase
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Sporadic.J4.F2Spec
 
 public section
 
@@ -17,41 +19,23 @@ open CFSG.KC.Loop CFSG.KC.J4Q CFSG.KD.J4Q CFSG.Sporadic.J4.Native CFSG.Sporadic.
 
 @[expose] noncomputable def gL : List Nat := smapK gmK (rangeK 32)
 
-theorem getN_eq_getD (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
-  | [], i => by cases i <;> rfl
-  | x :: l, 0 => rfl
-  | x :: l, i + 1 => getN_eq_getD d l i
-
 theorem getN_map_range (f : Nat → Nat) {n i : Nat} (hi : i < n) (d : Nat) :
     getN d ((List.range n).map f) i = f i := by
-  rw [getN_eq_getD, List.getD_eq_getElem _ _ (by simpa using hi)]
+  rw [KernelJ4NP7850.getN_eq7850, List.getD_eq_getElem _ _ (by simpa using hi)]
   simp
 
 theorem gL_get {g : Nat} (hg : g < 32) : getN one gL g = gmK g := by
   rw [gL, smapK_eq, rangeK_eq, getN_map_range gmK hg]
 
-private theorem v2N_eq_toNat' (a : V2) : v2N a = a.toNat := by
-  unfold v2N V2.toNat
-  rw [Nat.lor_eq, Nat.shiftLeft_eq', Nat.or_comm,
-    ← Nat.shiftLeft_add_eq_or_of_lt (UInt64.toNat_lt a.lo) a.hi.toNat,
-    Nat.shiftLeft_eq]
-  omega
-
-private theorem natToV2_toNat' (n : Nat) : (natToV2 n).toNat = n % 2 ^ 128 := by
-  unfold natToV2 V2.toNat
-  simp only [UInt64.toNat_ofNat']
-  have h : 2 ^ 128 = 2 ^ 64 * 2 ^ 64 := by norm_num
-  rw [h, Nat.mod_mul, Nat.mod_mod]
-
 theorem v2N_natToV2 {n : Nat} (hn : n < 2 ^ 112) : v2N (natToV2 n) = n := by
-  rw [v2N_eq_toNat', natToV2_toNat']
+  rw [CFSG.KC.J4Q.v2N_eq_toNat, CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.EncBridge.natToV2_toNat]
   exact Nat.mod_eq_of_lt (lt_trans hn (by norm_num))
 
 @[expose] noncomputable def vd (i : Nat) : Nat := getN 0 vecData i
 
 theorem vecs_get (m : Nat) : vecs[m]! = natToV2 (vd m) := by
   unfold vecs vd
-  rw [getN_eq_getD]
+  rw [KernelJ4NP7850.getN_eq7850]
   by_cases hm : m < vecData.length
   · rw [getElem!_pos _ m (by simpa using hm), List.getD_eq_getElem _ _ hm]
     simp
@@ -61,7 +45,7 @@ theorem vecs_get (m : Nat) : vecs[m]! = natToV2 (vd m) := by
 theorem vd_chk : (List.range 77).all (fun i => Nat.blt (vd i) (2 ^ 112)) = true := by quickRfl
 
 theorem vd_lt {i : Nat} (hi : i < 77) : vd i < 2 ^ 112 :=
-  lt_of_blt (List.all_eq_true.1 vd_chk i (List.mem_range.2 hi))
+  CFSG.lt_of_blt (List.all_eq_true.1 vd_chk i (List.mem_range.2 hi))
 
 theorem vecs_wf {i : Nat} (hi : i < 77) : (vecs[i]!).wf = true ∧ v2N vecs[i]! = vd i := by
   rw [vecs_get]
@@ -176,9 +160,6 @@ theorem cc_ok : chkC = true := by
   (List.range 77).foldl (fun acc i => strictL (if i == 0 then one
     else mulJ c rm (getN one G genData[i]!) (getN one acc parData[i]!)) fun v => acc ++ [v]) []
 
-theorem strictL_eq' {α : Type} (y : Nat) (k : Nat → List α) : strictL y k = k y := by
-  cases y <;> rfl
-
 theorem push_get! {a : Array (Array V2)} {x : Array V2} {i : Nat} (hi : i < a.size) :
     (a.push x)[i]! = a[i]! := by
   rw [getElem!_pos _ i (by simp; omega), getElem!_pos _ i hi, Array.getElem_push_lt]
@@ -217,7 +198,7 @@ theorem tMats_enc : ∀ i < 77, WfA tMats[i]! ∧ encR tMats[i]! = getN one (tOf
           have hp : parData[k]! < k := hpk.resolve_left h0
           rw [mulT_frTable, gL_get hgk]
           exact mul_enc hK (gm_enc hgk) (hm _ hp)
-      simp only [f, g, strictL_eq']
+      simp only [f, g, CFSG.KC.J4Q.strictL_eq]
       refine ⟨by simp [hs], by simp [hl], fun i hi => ?_⟩
       rw [getN_append, hl]
       by_cases hik : i < k
@@ -276,7 +257,7 @@ theorem idxF_lt (v : Nat) : ∀ (l : List Nat) (k : Nat), v ∈ l → idxF v l k
           simp at hb
         · exact e
       change strictN (Nat.succ k) (idxF v l) < _
-      rw [CFSG.KC.J4Q.strictN_eq, Nat.succ_eq_add_one]
+      rw [CFSG.KS.Ord.strictN_eqO, Nat.succ_eq_add_one]
       have := idxF_lt v l (k + 1) hv
       simp only [List.length_cons]
       omega
@@ -294,14 +275,14 @@ theorem evL_length : evL.length = 2048 := by rw [evL_eq]; simp
 theorem memK_false {ev : List Nat} {x : Nat} (h : memK ev x false = true) :
     Nat.beq (idxF (vecJ rm wv x) ev 0) 2048 = true := by
   unfold memK at h
-  rw [strictB_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq] at h
   exact h
 
 theorem memK_true {ev : List Nat} {x : Nat} (h : memK ev x true = true) :
     andB (Nat.blt (idxF (vecJ rm wv x) ev 0) 2048)
       (Nat.beq (etaK c rm one Us (idxF (vecJ rm wv x) ev 0)) x) = true := by
   unfold memK at h
-  rw [strictB_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq] at h
   exact h
 
 theorem memK_sound {ev : List Nat} (hev : ev = (List.range 2048).map fun e => vecJ rm wv (etaK c rm one Us e))
@@ -324,7 +305,7 @@ theorem memK_sound {ev : List Nat} (hev : ev = (List.range 2048).map fun e => ve
   · have h' := memK_true h
     rw [andB_eq, Bool.and_eq_true] at h'
     rw [List.any_eq_true]
-    refine ⟨idxF (vecJ rm wv x) ev 0, List.mem_range.2 (lt_of_blt h'.1), ?_⟩
+    refine ⟨idxF (vecJ rm wv x) ev 0, List.mem_range.2 (CFSG.lt_of_blt h'.1), ?_⟩
     rw [beq_iff_eq]
     refine (CFSG.Sporadic.J4.eqRows_iff).1 ?_
     rw [eqRows_of (etaM_enc _) hX]
@@ -348,8 +329,6 @@ theorem memK_sound {ev : List Nat} (hev : ev = (List.range 2048).map fun e => ve
       (strictN (vecJ rm v T) (ih (Nat.succ j)))
       (Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j)))) Ts
 
-theorem strictN_eq4200 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem vecJ_etaFrom (v : Nat) : ∀ (Ts : List Nat) (m j acc : Nat),
     vecJ rm v (etaFrom c rm Ts m j acc) = vecFrom Ts m j (vecJ rm v acc)
   | [], _, _, _ => rfl
@@ -362,7 +341,7 @@ theorem vecJ_etaFrom (v : Nat) : ∀ (Ts : List Nat) (m j acc : Nat),
         (Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j)))
     cases Nat.blt (nat_lit 0) (Nat.land m (Nat.shiftLeft (nat_lit 1) j))
     · exact vecJ_etaFrom v Ts m (Nat.succ j) acc
-    · simp only [strictN_eq4200]
+    · simp only [CFSG.KS.Ord.strictN_eqO]
       rw [vecJ_etaFrom v Ts m (Nat.succ j), CertificateChecks.KernelJ4NP7850.vecJ_mulJ_any]
 
 theorem evL_vecFrom : evL = smapK (fun e => vecFrom Us e (nat_lit 0) (vecJ rm wv one)) (rangeK 2048) := by
@@ -373,8 +352,6 @@ theorem v0_chk : (List.range 77).all (v0K evL (tOf gL) (tiOf (smapK giK (rangeK 
   rw [evL_vecFrom]
   quickRfl
 
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem v0_ok : chkV0 = true := by
   unfold chkV0
   rw [List.all_eq_true]
@@ -382,7 +359,7 @@ theorem v0_ok : chkV0 = true := by
   have hi' := List.mem_range.1 hi
   have h := List.all_eq_true.1 v0_chk i hi
   unfold v0K at h
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨hc, hm⟩, hb⟩ := h
   have hT := tMats_enc i hi'
   have hTi := invRows_enc hK hT.1 hc (by rw [hT.2]; exact hm)
@@ -406,7 +383,7 @@ theorem v0_ok : chkV0 = true := by
     cases hcon : i5List.contains i
     · rw [hcon] at hb
       change orB _ (orB _ _) = true at hb
-      rw [orB_eq, orB_eq, Bool.or_eq_true, Bool.or_eq_true] at hb
+      rw [KernelJ4Q.orB_eq'', KernelJ4Q.orB_eq'', Bool.or_eq_true, Bool.or_eq_true] at hb
       rcases hb with hb | hb | hb
       · rw [memK_sound evL_eq (hconj h422) hb]
         simp

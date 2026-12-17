@@ -9,6 +9,10 @@ import CFSG.FeitThompson.Local.ConjugationUniqueMaximalOvergroup
 import CFSG.FeitThompson.Foundations.NonabelianPGroupInvariantCentralDerived
 import CFSG.FeitThompson.Foundations.PGroupNontrivialCenter
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -37,14 +41,6 @@ theorem smul_inf_centralizer_of_mem_normalizer {u : G} {S : Subgroup G}
   have hS : MulAut.conj u • S = S := by
     rw [Subgroup.pointwise_smul_def]; exact Subgroup.mem_normalizer_iff_map_conj_eq.1 hu
   rw [Subgroup.smul_inf, smul_centralizer_coe, hS]
-
-theorem mem_normalizer_of_smul_eq {u : G} {S : Subgroup G} (h : MulAut.conj u • S = S) :
-    u ∈ normalizer (S : Set G) := by
-  rw [Subgroup.pointwise_smul_def] at h
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 h
-
-theorem orderOf_conj (u x : G) : orderOf (u * x * u⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj u : G →* G) (MulAut.conj u).injective x
 
 theorem center_eq_bot_of_isSimpleGroup [IsSimpleGroup G] (hna : ¬ IsMulCommutative G) :
     center G = ⊥ :=
@@ -75,7 +71,7 @@ theorem exists_mem_inf_centralizer_orderOf_eq_of_notMem_sigmaPrimes
   set Z : Subgroup G := Q ⊓ centralizer (Q : Set G) with hZdef
   obtain ⟨z, hzc, hzo⟩ := exists_mem_center_orderOf_eq hq hQcard he
   have hzZ : ((z : G)) ∈ Z := by
-    rw [hZdef, ← map_subtype_center_eq_inf_centralizer]
+    rw [hZdef, ← center_map_subtype_eq_inf_centralizer]
     exact ⟨z, hzc, rfl⟩
   have hzo' : orderOf ((z : G)) = q := by rw [Subgroup.orderOf_coe]; exact hzo
   have hkey : ∃ x ∈ Z, orderOf x = q ∧
@@ -91,7 +87,7 @@ theorem exists_mem_inf_centralizer_orderOf_eq_of_notMem_sigmaPrimes
       have h := Subgroup.smul_mem_pointwise_smul ((z : G)) (MulAut.conj u) Z hzZ
       rwa [hZu, MulAut.smul_def, MulAut.conj_apply] at h
     have h1 := hgood' _ hzZ hzo'
-    have h2 := hgood' _ hconjZ (by rw [orderOf_conj]; exact hzo')
+    have h2 := hgood' _ hconjZ (by rw [Monster.GMS.orderOf_conj_aux]; exact hzo')
     have h3 : IsUniqueMaximalOvergroup (centralizer ({u * (z : G) * u⁻¹} : Set G))
         (MulAut.conj u • M) := by
       have h := h1.smul u

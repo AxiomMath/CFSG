@@ -128,12 +128,6 @@ theorem inv_of_involution_P1 (F : Frame L1 L2 S D X) {a : G} (ha : a ∈ P1 L1 L
     group
 
 omit [Finite G] in
-theorem mem_conjSub_of_mem' {h n : G} {V : Subgroup G} (hn : n ∈ V) : h * n * h⁻¹ ∈ conjSub h V := by
-  rw [mem_conjSub]
-  have e : h⁻¹ * (h * n * h⁻¹) * h = n := by group
-  rwa [e]
-
-omit [Finite G] in
 theorem mem_normalizer_conjSub {h n : G} {V : Subgroup G} (hn : n ∈ Subgroup.normalizer (V : Set G)) :
     h * n * h⁻¹ ∈ Subgroup.normalizer ((conjSub h V : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -149,7 +143,7 @@ theorem exists_conj_stab_false_X (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) 
     ∃ h : G, conjSub h (stab δ) = P1 L1 L2 S ∧ conjSub h (Qv δ) = Q1 L1 L2 S ∧ h * x * h⁻¹ ∈ X := by
   obtain ⟨g, hg1, hg2⟩ := exists_conj_stab_false (L1 := L1) (L2 := L2) (S := S) hδ
   have hxP : g * x * g⁻¹ ∈ P1 L1 L2 S := by
-    rw [← hg1]; exact mem_conjSub_of_mem' hx
+    rw [← hg1]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hx
   have hx5' : (g * x * g⁻¹) ^ 5 = 1 := by
     have := conj_pow (a := g) (b := x) (i := 5)
     rw [this, hx5]; group
@@ -159,8 +153,8 @@ theorem exists_conj_stab_false_X (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) 
   have hpQ : p⁻¹ ∈ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
     P1_le_normalizer_Q1 L1 L2 S ((P1 L1 L2 S).inv_mem hp)
   refine ⟨p⁻¹ * g, ?_, ?_, ?_⟩
-  · rw [conjSub_mul, hg1]; exact conjSub_eq_of_mem_normalizer hpn
-  · rw [conjSub_mul, hg2]; exact conjSub_eq_of_mem_normalizer hpQ
+  · rw [conjSub_mul, hg1]; exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hpn
+  · rw [conjSub_mul, hg2]; exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' hpQ
   · have : p⁻¹ * g * x * (p⁻¹ * g)⁻¹ = p⁻¹ * (g * x * g⁻¹) * p := by group
     rw [this]
     simpa using hpx
@@ -175,7 +169,7 @@ theorem five_centralizes_of_transvection (F : Frame L1 L2 S D X)
   set V' := conjSub h V with hV'
   set a' := h * a * h⁻¹ with ha'
   set x' := h * x * h⁻¹ with hx'
-  have ha'P : a' ∈ P1 L1 L2 S := by rw [← hh1]; exact mem_conjSub_of_mem' ha
+  have ha'P : a' ∈ P1 L1 L2 S := by rw [← hh1]; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ha
   have hsq : ∀ e ∈ V, e ^ 2 = 1 := hV.2
   have hV2 : ∀ e ∈ V', e * e = 1 := by
     intro e he
@@ -200,7 +194,7 @@ theorem five_centralizes_of_transvection (F : Frame L1 L2 S D X)
     rw [← hh2]
     have e : a' * a' = h * a ^ 2 * h⁻¹ := by rw [ha', pow_two]; group
     rw [e]
-    exact mem_conjSub_of_mem' ha2
+    exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ha2
   obtain ⟨q, hq, hinv⟩ := inv_of_involution_P1 F ha'P ha'2 ha'Q hhx
   have hx5' : x' ^ 5 = 1 := by
     have := conj_pow (a := h) (b := x) (i := 5)
@@ -219,7 +213,7 @@ theorem five_centralizes_of_transvection (F : Frame L1 L2 S D X)
         calc (h⁻¹ * y * h) * a = h⁻¹ * (y * (h * a * h⁻¹)) * h := by group
           _ = h⁻¹ * ((h * a * h⁻¹) * y) * h := by rw [hy]
           _ = a * (h⁻¹ * y * h) := by group
-    rw [← hc, hV', ← conjSub_inf, relIndex_conjSub]
+    rw [← hc, hV', ← conjSub_inf, S152Fin.relIndex_conjSub]
     exact hidx
   have hz2 : a' * a' ∈ Subgroup.centralizer (V' : Set G) := hQc ha'2
   have hqc : q ∈ Subgroup.centralizer (V' : Set G) := hQc hq

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSlDvdRootGenAsm
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeADvd
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylNSRootGen
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -27,7 +28,7 @@ private theorem recipeLinear_rootGenAvoidKG_tableB_dvd {d N p : ℕ} (hp : p.Pri
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (TypeA.recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     TypeA.congr_recipeEquiv_mem hφ
@@ -35,7 +36,7 @@ private theorem recipeLinear_rootGenAvoidKG_tableB_dvd {d N p : ℕ} (hp : p.Pri
   · subst h2
     exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpd) hp2
   · subst h3
-    exact ⟨0, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+    exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num))),
       ggTorusRootGenAvoidKG_of_mulEquiv (TypeA.recipeEquiv 3 K) hI
         (ggTorusRootGenAvoidKG_linearDvd hp hpK (by norm_num) hpd (r := 0) (by norm_num))⟩
@@ -46,7 +47,7 @@ private theorem recipeLinear_rootGenAvoidKG_tableB_dvd {d N p : ℕ} (hp : p.Pri
     exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
       (hp.dvd_of_dvd_pow h1)) hp2
   · have hsec : TypeA.SLHasSections d K := TypeA.slHasSections_of_five_le h5
-    exact ⟨d - 2, TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
+    exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K)
         (TypeA.ggTorusLift_sub_two hp hpK hd hsec),
       ggTorusRootGenAvoidKG_of_mulEquiv (TypeA.recipeEquiv d K) hI
         (ggTorusRootGenAvoidKG_linearDvd hp hpK (by omega) hpd (r := d - 2)

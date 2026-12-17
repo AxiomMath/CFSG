@@ -2,17 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndDefs
 public import CFSG.CharacterTheory.SteinbergBYNortonCriterion
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.Quasithin.B45Mat.Ind
 
 open CFSG.QuasithinUnique.Setup.X3E CFSG.Quasithin.H.Mathieu CFSG.CharacterTheory.SteinbergBY
-
-theorem getD_map_range {α : Type*} (f : ℕ → α) (d : α) {n k : ℕ} (hk : k < n) :
-    ((List.range n).map f).getD k d = f k := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk]
-  rfl
 
 theorem lin_eq_of_toVec {N : ℕ} {cols : List ℕ} {f : Vec N →ₗ[ZMod 2] Vec N}
     (h : ∀ k : Fin N, toVec N (cols.getD k.val 0) = f (Pi.single k 1)) : lin N cols = f :=
@@ -224,7 +220,7 @@ theorem lin_packCols {n : ℕ} (t : Vector (Vector (ZMod 2) n) n) :
         ofBits n fun i => if h : i < n then t[i][k] == 1 else false := by
       simp [packCols]
     rw [h1, toVec_ofBits]
-    simp only [i.isLt, ↓reduceDIte, Matrix.toLin'_apply, Matrix.mulVec_single_one]
+    simp only [i.isLt, ↓reduceDIte, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
     have h2 : ∀ c : ZMod 2, (if (c == 1) = true then (1 : ZMod 2) else 0) = c := by decide
     exact h2 _
 

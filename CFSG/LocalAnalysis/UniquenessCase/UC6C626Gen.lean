@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6AutLbar
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C626Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,9 +49,9 @@ theorem OL_le_M_of_E (h620 : m.C620) : m.OL ≤ m.M := by
   have hzp : zpowers a ≤ m.E := Subgroup.zpowers_le.2 haE
   have hzne : zpowers a ≠ ⊥ := fun h => ha1 (Subgroup.zpowers_eq_bot.1 h)
   have hxN : x ∈ normalizer ((zpowers a : Subgroup G) : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers a hx.2
+    ggCentralizer_le_normalizer_zpowers a hx.2
   exact m.d.E_gamma (CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 m.r m.E (zpowers a) hzp
-    (one_le_pRank_of_ne_bot m.hr ((IsElemAbelian.isPGroup m.d.E_el).to_le hzp) hzne) hxN)
+    (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr ((IsElemAbelian.isPGroup m.d.E_el).to_le hzp) hzne) hxN)
 
 theorem OL_le_gammaL_E (h620 : m.C620) : m.OL ≤ gammaL m.L m.r m.E := by
   have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity m.hr
@@ -62,9 +63,9 @@ theorem OL_le_gammaL_E (h620 : m.C620) : m.OL ≤ gammaL m.L m.r m.E := by
   have hzp : zpowers a ≤ m.E := Subgroup.zpowers_le.2 haE
   have hzne : zpowers a ≠ ⊥ := fun h => ha1 (Subgroup.zpowers_eq_bot.1 h)
   have hxN : x ∈ normalizer ((zpowers a : Subgroup G) : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers a hx.2
+    ggCentralizer_le_normalizer_zpowers a hx.2
   have hpr : 1 ≤ CFSG.Open.pRank m.r (zpowers a) :=
-    one_le_pRank_of_ne_bot m.hr ((IsElemAbelian.isPGroup m.d.E_el).to_le hzp) hzne
+    RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr ((IsElemAbelian.isPGroup m.d.E_el).to_le hzp) hzne
   exact Subgroup.mem_iSup_of_mem (zpowers a) (Subgroup.mem_iSup_of_mem hzp
     (Subgroup.mem_iSup_of_mem hpr
       (show x ∈ m.L ⊓ normalizer ((zpowers a : Subgroup G) : Set G) from ⟨m.OL_le_L hx.1, hxN⟩)))

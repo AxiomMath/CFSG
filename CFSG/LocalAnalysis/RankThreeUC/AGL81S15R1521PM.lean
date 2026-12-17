@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521Defs
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521PG
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.L5AtlasProved
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -19,33 +20,13 @@ theorem normal_big_of_not_L3_aux_lthree {S S' : Type} [Group S] [Group S'] (e : 
   · exact Or.inl ⟨h1, d, q, hq, hd, ⟨e.trans e'⟩⟩
   · exact Or.inr ⟨h2, d, Q, hQ, hQe, hd, ⟨e.trans e'⟩⟩
 
-theorem normal_big_of_not_L3_aux_cover {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (h : IsAltSixCoverThree S') : IsAltSixCoverThree S := by
-  obtain ⟨hq, hc, ⟨f⟩⟩ := h
-  refine ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e hq, ?_, ⟨?_⟩⟩
-  · rw [← hc, ← Subgroup.map_center_eq e]
-    exact (Subgroup.card_map_of_injective e.injective).symm
-  · exact (QuotientGroup.congr (Subgroup.center S) (Subgroup.center S') e
-      (Subgroup.map_center_eq e)).trans f
-
-theorem normal_big_of_not_L3_aux_comp {Y : Type} [Group Y] {Ls Js : Subgroup Y}
-    (hLs : CFSG.Open.IsComponentOf Ls ⊤) (hle : Ls ≤ Js) :
-    CFSG.Open.IsComponentOf (Ls.subgroupOf Js) (⊤ : Subgroup ↥Js) := by
-  obtain ⟨-, hsub, hqs⟩ := hLs
-  refine ⟨le_top, ?_, ?_⟩
-  · have hJ : CFSG.Open.IsSubnormal Ls Js := by
-      have h := hsub.inf_of_le (le_top : Js ≤ ⊤)
-      rwa [inf_eq_left.2 hle] at h
-    exact CFSG.Open.IsSubnormal.of_mathlib hJ.subgroupOf
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) hqs
-
 theorem normal_big_of_not_L3_aux_eq {Y : Type} [Group Y] {Ls Js : Subgroup Y}
     (hLs : CFSG.Open.IsComponentOf Ls ⊤) (hle : Ls ≤ Js) (hJ : IsSimpleGroup ↥Js) : Ls = Js := by
   have hJs : CFSG.Open.IsSubnormal Ls Js := by
     have h := hLs.2.1.inf_of_le (le_top : Js ≤ ⊤)
     rwa [inf_eq_left.2 hle] at h
   rcases CFSG.Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hJs hJ with h | h
-  · exact absurd h (liftOf_unique_aux2 hLs)
+  · exact absurd h (AGLEmbedding.ne_bot_of_component hLs)
   · exact h
 
 theorem normal_big_of_not_L3_aux_gen {W : Type} [Group W] [Finite W] {C : Subgroup W}
@@ -108,7 +89,7 @@ theorem normal_big_of_not_L3_aux_two {W P : Type} [Group W] [Finite W] [Group P]
       intro w _
       obtain ⟨n₁, n₂, hn₁, hn₂, rfl⟩ := hfac w
       exact Subgroup.mul_mem_sup (MonoidHom.mem_ker.2 hn₁) (MonoidHom.mem_ker.2 hn₂))
-  have hbot := liftOf_unique_aux2 hC
+  have hbot := AGLEmbedding.ne_bot_of_component hC
   rcases hN with rfl | hN
   · exact normal_big_of_not_L3_aux_proj hC.2.1 hbot π₁ h₁
       (fun c hc h => hinj c h (MonoidHom.mem_ker.1 (hCN hc)))
@@ -140,7 +121,7 @@ theorem normal_big_of_not_L3_aux_three {W P : Type} [Group W] [Finite W] [Group 
         (Subgroup.mul_mem_sup
           (Subgroup.mem_inf.2 ⟨MonoidHom.mem_ker.2 h21, MonoidHom.mem_ker.2 h23⟩)
           (Subgroup.mem_inf.2 ⟨MonoidHom.mem_ker.2 h31, MonoidHom.mem_ker.2 h32⟩)))
-  have hbot := liftOf_unique_aux2 hC
+  have hbot := AGLEmbedding.ne_bot_of_component hC
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hN
   rcases hN with rfl | rfl | rfl
   · exact normal_big_of_not_L3_aux_proj hC.2.1 hbot π₁ h₁ (fun c hc h =>
@@ -224,11 +205,11 @@ theorem normal_big_of_not_L3_aux_cp {W : Type} [Group W] [Finite W] {C K₁ K₂
         exact hK₂)
     (by rw [sSup_pair]; exact hsup)
   rcases hN with rfl | hN
-  · exact normal_big_of_not_L3_aux_cover (MulEquiv.subgroupCongr
+  · exact isAltSixCoverThree_of_mulEquiv (MulEquiv.subgroupCongr
       (normal_big_of_not_L3_aux_le_eq hC (hcomp hK₁ h1) hCN)) h1
   · rw [Set.mem_singleton_iff] at hN
     subst hN
-    exact normal_big_of_not_L3_aux_cover (MulEquiv.subgroupCongr
+    exact isAltSixCoverThree_of_mulEquiv (MulEquiv.subgroupCongr
       (normal_big_of_not_L3_aux_le_eq hC (hcomp hK₂ h2) hCN)) h2
 
 theorem normal_big_of_not_L3_gen {G : Type} [Group G] [Finite G] {M T : Subgroup G}
@@ -280,7 +261,7 @@ theorem normal_big_of_not_L3_gen {G : Type} [Group G] [Finite G] {M T : Subgroup
   ·
     exfalso
     obtain ⟨K₁, K₂, h1, h2, hsup, hcent, -, -⟩ := hcp
-    exact h24 Ls L hLs hL (normal_big_of_not_L3_aux_cover (Subgroup.subgroupOfEquivOfLe hLJ).symm
+    exact h24 Ls L hLs hL (isAltSixCoverThree_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLJ).symm
       (normal_big_of_not_L3_aux_cp hC h1 h2 hsup hcent))
 
 theorem exists_E9_of_order_three_aux_pair {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
@@ -348,18 +329,6 @@ theorem exists_E9_of_order_three_aux_pair {Y : Type} [Group Y] [Finite Y] {p : �
   · rw [hA, hW, hinf1] at hcard
     simpa [sq] using hcard
 
-theorem exists_E9_of_order_three_aux_conj {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    {E₀ : Subgroup Y} (hE₀ : IsPGroup p E₀) (S : Sylow p Y) :
-    ∃ g : Y, ∀ x ∈ E₀, g * x * g⁻¹ ∈ (S : Subgroup Y) := by
-  obtain ⟨S₀, hS₀⟩ := hE₀.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S₀ S
-  refine ⟨g, fun x hx => ?_⟩
-  have h1 : g * x * g⁻¹ ∈ ((g • S₀ : Sylow p Y) : Subgroup Y) := by
-    rw [Sylow.coe_subgroup_smul]
-    have := Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) (S₀ : Subgroup Y) (hS₀ hx)
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  rwa [hg] at h1
-
 theorem exists_E9_of_order_three_aux_w {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
     {E₀ : Subgroup Y} (hE₀ : IsElemAbelian p E₀) (hcard : p < Nat.card E₀) {a : Y}
     (ha : orderOf a = p) :
@@ -369,7 +338,7 @@ theorem exists_E9_of_order_three_aux_w {Y : Type} [Group Y] [Finite Y] {p : ℕ}
   have hA : Nat.card (Subgroup.zpowers a) = p := by rw [Nat.card_zpowers, ha]
   have hza : IsPGroup p (Subgroup.zpowers a) := IsPGroup.of_card (n := 1) (by rw [hA, pow_one])
   obtain ⟨S, hS⟩ := hza.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_E9_of_order_three_aux_conj hE₀p S
+  obtain ⟨g, hg⟩ := exists_conj_mem_of_isPGroup hE₀p S
   have haS : a ∈ (S : Subgroup Y) := hS (Subgroup.mem_zpowers a)
   have ha1 : a ≠ 1 := fun h => by rw [h, orderOf_one] at ha; exact hp.one_lt.ne ha
   by_cases hz : ∀ s ∈ (S : Subgroup Y), a * s = s * a
@@ -446,15 +415,6 @@ theorem exists_E9_of_order_three_aux_perm {α : Type} [Fintype α] [DecidableEq 
   rw [MulAction.mem_stabilizer_iff] at this
   exact hwx this
 
-theorem exists_E9_of_order_three_aux_alt6 :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin 6))) := by
-  rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-  exact exists_E9_of_order_three_aux_perm
-    (a := Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) (w := Equiv.swap 3 4 * Equiv.swap 4 5)
-    (by rw [Equiv.Perm.mem_alternatingGroup]; decide)
-    (by rw [Equiv.Perm.mem_alternatingGroup]; decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) ⟨3, by decide⟩
-
 theorem exists_E9_of_order_three_aux_alt8 :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin 8))) := by
   rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
@@ -463,22 +423,6 @@ theorem exists_E9_of_order_three_aux_alt8 :
     (by rw [Equiv.Perm.mem_alternatingGroup]; decide)
     (by rw [Equiv.Perm.mem_alternatingGroup]; decide)
     (by decide) (by decide) (by decide) (by decide) (by decide) ⟨3, by decide⟩
-
-theorem exists_E9_of_order_three_aux_zpowers {Y : Type} [Group Y] {a : Y} (ha : a ^ 3 = 1) {w : Y}
-    (hw : w ∈ Subgroup.zpowers a) : w = 1 ∨ w = a ∨ w = a * a := by
-  obtain ⟨k, rfl⟩ := hw
-  show a ^ k = 1 ∨ a ^ k = a ∨ a ^ k = a * a
-  have hk : k = k % 3 + 3 * (k / 3) := (Int.emod_add_mul_ediv k 3).symm
-  have h3 : a ^ k = a ^ (k % 3) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, ha, one_zpow,
-      mul_one]
-  rw [h3]
-  have : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h | h | h <;> rw [h]
-  · left; exact zpow_zero a
-  · right; left; exact zpow_one a
-  · right; right; rw [zpow_two]
 
 private def gl5a : GL (Fin 5) (ZMod 2) :=
   ⟨!![0, 1, 0, 0, 0; 1, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1],
@@ -508,7 +452,7 @@ theorem exists_E9_of_order_three_aux_big {S : Type} [Group S] [Finite S] (h : Bi
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup S) := by
   rcases h with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | h | h
   · rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
-    exact exists_E9_of_order_three_aux_alt6
+    exact CFSG.AGLEmbeddingD2.McLaughlin.two_le_pRank_alternatingGroup_six
   · rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
     exact exists_E9_of_order_three_aux_alt8
   · obtain ⟨e⟩ := CFSG.AGLEmbeddingD2.McLaughlin.nonempty_equiv_G52_of_isL5Two

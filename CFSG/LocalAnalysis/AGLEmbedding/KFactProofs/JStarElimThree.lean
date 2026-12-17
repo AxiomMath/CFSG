@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 import CFSG.Sporadic.J3
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 

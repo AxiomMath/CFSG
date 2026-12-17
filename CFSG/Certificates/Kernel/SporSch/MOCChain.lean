@@ -38,17 +38,13 @@ theorem binds_of (hQ : ChainK n w gens words bv PS PSI LR TR TRI kS BP NS CH) :
     rw [strongArr, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn], by simp [baseArr],
     fun t ht => by rw [baseArr, getElem!_pos _ t (by simpa using ht), Array.getElem_ofFn]⟩
 
-theorem lenW_eq : ∀ D : List (List Int), CFSG.KS.Mathieu.lenW D = D.length
-  | [] => rfl
-  | _ :: D => congrArg Nat.succ (lenW_eq D)
-
 theorem kS_eq (hQ : ChainK n w gens words bv PS PSI LR TR TRI kS BP NS CH) :
     kS = gens.length + words.length := by
   have hh := hQ.2.2.2.2.2.1
   unfold headK at hh
   simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh
   have := Nat.eq_of_beq_eq_true hh.2.2.2.1
-  rw [Nat.add_eq, lenW_eq] at this
+  rw [Nat.add_eq, KC.O8.lenW_eq'] at this
   omega
 
 theorem rep_of_imageList {t : Array Nat} {g : Equiv.Perm (Fin n)} (h : imageList g = t.toList) :
@@ -123,3 +119,43 @@ theorem chainK_sift (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
 end CFSG.KS.SporSch.MOC
 
 end
+
+namespace CFSG.KC.Child3
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.Monster.B.Mathieu
+variable {n : Nat} {w : Nat}
+
+public theorem pg_of_img {y : Equiv.Perm (Fin n)} {Y : Nat} (hy : imageList y = (unpack n w Y).toList)
+    (i : Fin n) : ((y i : Fin n) : Nat) = pg w (mask w) Y i := by
+  have hl : i.val < (imageList y).length := by simp [imageList]
+  have e := List.getElem_of_eq hy hl
+  simpa [imageList, unpack] using e
+
+end CFSG.KC.Child3
+
+namespace CertificateChecks.KernelSporSch.M23H1
+open CFSG.Monster.B.Mathieu
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem one23 : imageList (1 : Equiv.Perm (Fin 23)) = (unpack 23 5 (pidn 23 5)).toList := by
+  decide
+
+end CertificateChecks.KernelSporSch.M23H1
+
+namespace CertificateChecks.KernelLC.M12Cent
+open CFSG
+open CFSG.Monster.B.Mathieu
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem one24 : imageList (1 : Equiv.Perm (Fin 24)) = (unpack 24 5 (pidn 24 5)).toList := by
+  decide
+
+end CertificateChecks.KernelLC.M12Cent

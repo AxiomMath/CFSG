@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OddLieEdge
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabEdge
 public import CFSG.ClassicalInvolution.ModelFacts.TG3Common
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,19 +23,6 @@ theorem exists_conj_commutes_triple {K : Type} [Group K] {𝓕 : Set (Subgroup K
   obtain ⟨c, rfl⟩ := hsingle A hA C hC
   refine ⟨a, a * b * a⁻¹, a * c * a⁻¹, rfl, ?_, ?_⟩ <;>
     rw [← conjSub_mul, ← conjSub_mul, inv_mul_cancel_right]
-
-theorem isUniqueInvolution_map_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    {R : Subgroup G} {r : G} (h : IsUniqueInvolution R r) :
-    IsUniqueInvolution (R.map e.toMonoidHom) (e r) where
-  mem := Subgroup.mem_map_of_mem _ h.mem
-  ne_one := fun h1 => h.ne_one (e.injective (h1.trans (map_one e).symm))
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    rintro _ ⟨s, hs, rfl⟩ hy
-    have hss : s * s = 1 := e.injective (by rw [map_mul, ← MulEquiv.coe_toMonoidHom, hy, map_one])
-    rcases h.unique s hs hss with h1 | h1
-    · exact Or.inl (by rw [h1, map_one])
-    · exact Or.inr (by rw [h1]; rfl)
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
 
@@ -129,7 +117,7 @@ theorem twoNbrs_psl5 (hR : TypeRFam 3 Φ) (hgen : omegaGen Φ = ⊤)
     ∃ L ∈ Φ, ∃ M ∈ omegaNbr Φ L, ∃ M' ∈ omegaNbr Φ L, M ≠ M' := by
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL 5 3 1 :=
     ⟨Nat.prime_three, le_rfl, by norm_num, by decide, by decide⟩
-  have h2 := ModelFacts.TG3.two_ne_zero_three
+  have h2 := two_ne_zero_gf3
   have hn : 2 ≤ 4 + 1 := by norm_num
   have hfeq : (CompData.model .PSL 5).fund = Models.longRootSet (K := GaloisField 3 1) hn :=
     RouteD.Exotic.fundamentalSubgroups_psl_eq (p := 3) (f := 1) (m := 4) (by norm_num)
@@ -172,19 +160,19 @@ theorem twoNbrs_psu5 (hR : TypeRFam 3 Φ) (hgen : omegaGen Φ = ⊤)
   obtain ⟨e, he⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) (by norm_num) hadm
   have hK := CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
   have h2 : (2 : GaloisField 3 (2 * 1)) ≠ 0 :=
-    Models.two_ne_zero_of_charP_ne_two (p := 3) (by norm_num)
+    RankThree.PartOne.Census3.two_ne_zero_of_charP (p := 3) (by norm_num)
   have hn : 2 ≤ 5 := by norm_num
   have hmem : ∀ T : Models.Pair 5, (Models.LcU (GaloisField 3 (2 * 1)) 3 1 T).map
       e.symm.toMonoidHom ∈ (CompData.model .PSU 5).fund := fun T =>
-    (he _).mpr (by rw [Asc77.muTab_map_equiv_symm_map]; exact Models.LcU_mem_longRootSetU h2 hn T)
+    (he _).mpr (by rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]; exact Models.LcU_mem_longRootSetU h2 hn T)
   have hinv : ∀ T : Models.Pair 5, IsUniqueInvolution
       ((Models.LcU (GaloisField 3 (2 * 1)) 3 1 T).map e.symm.toMonoidHom)
       (e.symm (Models.zEltU (GaloisField 3 (2 * 1)) 3 1 T)) := fun T =>
-    isUniqueInvolution_map_mulEquiv e.symm (Models.isUniqueInvolution_LcU hK (by norm_num) hn T)
+    Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv e.symm (Models.isUniqueInvolution_LcU hK (by norm_num) hn T)
   have hcomm : ∀ {T T' : Models.Pair 5}, Disjoint T.1 T'.1 →
       Commutes ((Models.LcU (GaloisField 3 (2 * 1)) 3 1 T).map e.symm.toMonoidHom)
         ((Models.LcU (GaloisField 3 (2 * 1)) 3 1 T').map e.symm.toMonoidHom) := fun hd =>
-    ih8_commutes_map e.symm.toMonoidHom (Models.commutes_LcU_of_disjoint h2 hd)
+    RouteD.commutes_map e.symm.toMonoidHom (Models.commutes_LcU_of_disjoint h2 hd)
   have hZ : ∀ R ∈ (CompData.model .PSU 5).fund, ∀ x ∈ R, ψ x = 1 → x = 1 := fun R hR' x hx h1 =>
     ModelFacts.eq_one_of_mem_center_PSU (p := 3) 5 1 trivial hadm R hR' x hx
       (hker (MonoidHom.mem_ker.mpr h1))

@@ -124,10 +124,6 @@ theorem hs_word_orders :
   obtain ⟨o3', o4'⟩ := (patRel_comm_iff o1 o2 (by norm_num) 11 5).1 hrel
   exact ⟨o1, o2, o3', o4'⟩
 
-theorem card_hs :
-    Nat.card Blueprint.NativeSporadic.HS = 44352000 := by
-  rw [Nat.card_congr hsPermEquiv.toEquiv, card_hsP]
-
 theorem orderOf_hsSeed
     (u : Blueprint.NativeSporadic.HS) :
     orderOf u = orderOf (hsPermEquiv u : Equiv.Perm (Fin 3850)) := by
@@ -143,7 +139,7 @@ theorem FAM_HS_order :
       orderOf hsSeedA = 2 ∧ orderOf hsSeedB = 5 ∧ orderOf (hsSeedA * hsSeedB) = 11 := by
   obtain ⟨o1, o2, o3, -⟩ := hs_word_orders
   refine ⟨hsChain_valid.1, hsChain_base, hsChain_orbitSizes, card_hsP, hsP_transitive,
-    card_hsP_stabilizer, o1, o2, o3, card_hs, ?_, ?_, ?_⟩
+    card_hsP_stabilizer, o1, o2, o3, CFSG.Sporadic.HS.card_HS, ?_, ?_, ?_⟩
   · rw [orderOf_hsSeed, hsPermEquiv_seedA, o1]
   · rw [orderOf_hsSeed, hsPermEquiv_seedB, o2]
   · rw [orderOf_hsSeed, map_mul, Subgroup.coe_mul, hsPermEquiv_seedA, hsPermEquiv_seedB, o3]

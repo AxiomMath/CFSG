@@ -87,3 +87,52 @@ in increasing prime order. -/
               ↥(P : Subgroup G)))
 
 end Main
+
+namespace CFSG
+
+public theorem card_sl_five {F : Type} [Field F] [Finite F] (h : Nat.card F = 2) :
+    Nat.card (Matrix.SpecialLinearGroup (Fin 5) F) = 9999360 := by
+  have : Fintype F := Fintype.ofFinite _
+  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, h]
+  decide
+
+end CFSG
+
+section
+
+public theorem CFSG.chiefFactor_isPFactor_of_solvable
+    {G : Type*} [Group G] [Finite G] (hsolv : Group.IsSolvable G) (cf : ChiefFactor G) :
+    ∃ p : ℕ, p.Prime ∧ cf.IsPFactor p := by
+  classical
+  have : Group.IsSolvable G := hsolv
+  have : cf.V.Normal := cf.isChief.normal_K
+  let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
+  let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
+  have hmin := chiefFactor_quotient_minimal (G := G) cf
+  have hUq_min :
+      Uq.Normal ∧ Uq ≠ ⊥ ∧
+        (∀ K : Subgroup (G ⧸ cf.V), K.Normal → K ≤ Uq → K ≠ ⊥ → K = Uq) := by
+    simpa [π, Uq] using hmin
+  have : Uq.Normal := hUq_min.1
+  have : IsMinimalNormal Uq := {
+    minimal := by
+      intro K _ hKU
+      by_cases hK : K = ⊥
+      · exact Or.inl hK
+      · exact Or.inr (hUq_min.2.2 K inferInstance hKU hK)
+  }
+  have : Group.IsSolvable (G ⧸ cf.V) := by infer_instance
+  have : Group.IsSolvable Uq := by infer_instance
+  obtain ⟨p, hp, hUq_elem⟩ :=
+    minimalNormal_solvable_exists_isElementaryAbelian (G := G ⧸ cf.V) (M := Uq)
+  have : Fact p.Prime := ⟨hp⟩
+  have hUq_p : IsPGroup p Uq := by
+    let : IsElementaryAbelian p Uq := hUq_elem
+    exact IsElementaryAbelian.isPGroup p Uq
+  let : (cf.V.subgroupOf cf.U).Normal :=
+    Subgroup.Normal.subgroupOf (G := G) (hH := cf.isChief.normal_K) cf.U
+  let e : cf.U ⧸ cf.V.subgroupOf cf.U ≃* Uq :=
+    quotientSubgroupRangeEquiv cf.U cf.V
+  exact ⟨p, hp, hUq_p.of_equiv e.symm⟩
+
+end

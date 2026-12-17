@@ -145,7 +145,7 @@ theorem exists_mem_normalizer_not_mem_of_isPGroup {f : ℕ} [Fact f.Prime] {F S 
     have : (⟨s, hs⟩ : S) ∈ F.subgroupOf S := h ▸ mem_top _
     exact this
   obtain ⟨s, hs, hsF⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine ⟨s, s.2, mem_normalizer_iff.mpr fun h => ⟨fun hh => ?_, fun hh => ?_⟩,
     fun h => hsF (mem_subgroupOf.mpr h)⟩
   · exact mem_subgroupOf.mp ((mem_normalizer_iff.mp hs ⟨h, hFS hh⟩).mp (mem_subgroupOf.mpr hh))
@@ -158,18 +158,6 @@ end Elementary
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
 
-theorem isSylowOf_of_sylow_le_of_le [Fact p.Prime] (Q : Sylow p G) {K : Subgroup G}
-    (hQK : (Q : Subgroup G) ≤ K) : IsSylowOf p (Q : Subgroup G) K :=
-  isSylowOf_iff.mpr ⟨hQK, Q.isPGroup, fun h =>
-    Q.not_dvd_index (h.trans (relIndex_dvd_index_of_le hQK))⟩
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge_of_le {Q K : Subgroup G} (hQK : Q ≤ K) (hQ : IsPGroup p Q) :
-    ∃ S : Subgroup G, IsSylowOf p S K ∧ Q ≤ S := by
-  obtain ⟨S, hS⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun q hq =>
-    Subgroup.mem_map.mpr ⟨⟨q, hQK hq⟩, hS hq, rfl⟩⟩
-
 theorem gen5_dichotomy_N (hG : Gen5Global G) (hl : Gen5Local G p P M x) {N : Subgroup G}
     (hUN : gen5U (P : Subgroup G) x ≤ N) :
     IsSylowOf p (gen5U (P : Subgroup G) x) N ∨
@@ -178,19 +166,19 @@ theorem gen5_dichotomy_N (hG : Gen5Global G) (hl : Gen5Local G p P M x) {N : Sub
   set U := gen5U (P : Subgroup G) x
   set Z := centralizer ((gen5L x : Subgroup G) : Set G)
   have hUP : U ≤ P := inf_le_left
-  obtain ⟨Q, hQN, hUQ⟩ := exists_isSylowOf_ge_of_le hUN (P.isPGroup.to_le hUP)
+  obtain ⟨Q, hQN, hUQ⟩ := exists_isSylowOf_ge hUN (P.isPGroup.to_le hUP)
   by_cases hQU : Q = U
   · exact Or.inl (hQU ▸ hQN)
   right
-  obtain ⟨q, hqQ, hqU⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hUQ (Ne.symm hQU))
+  obtain ⟨q, hqQ, hqU⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hUQ (Ne.symm hQU))
   obtain ⟨-, hPab⟩ := gen5_P_abelian hG hl
   have hQab : IsMulCommutative Q := (gen5_pgroup hG hl hQN.isPGroup).1
   have hPC : (P : Subgroup G) ≤ centralizer (U : Set G) := fun g hg => mem_centralizer_iff.mpr
     fun u hu => congrArg Subtype.val (hPab.is_comm.comm ⟨u, hUP hu⟩ ⟨g, hg⟩)
   have hQC : Q ≤ centralizer (U : Set G) := fun g hg => mem_centralizer_iff.mpr
     fun u hu => congrArg Subtype.val (hQab.is_comm.comm ⟨u, hUQ hu⟩ ⟨g, hg⟩)
-  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge_of_le hQC hQN.isPGroup
-  obtain ⟨k, hk, hkS⟩ := (isSylowOf_of_sylow_le_of_le P hPC).exists_mem_conj hS
+  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge hQC hQN.isPGroup
+  obtain ⟨k, hk, hkS⟩ := (RankFourTheoremC.PPointFrobenius.pt_isSylowOf_of_le P hPC).exists_mem_conj hS
   obtain ⟨hdec, -, -, hgen⟩ := gen5_P_decomp hG hl
   have hUnorm : U ≤ normalizer (((P : Subgroup G) ⊓ Z : Subgroup G) : Set G) := fun u hu =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun z hz =>

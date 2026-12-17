@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95LinBlocks
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95LinGlue
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95LinCore
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95Z
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.LU.Local CFSG.Blueprint
 open CFSG.ComponentClassification.CatalogueBGeneralLinear (specialLinear_quasisimple specialLinear_perfect
   generalLinear_small_solvable)
-open CFSG.LocalAnalysis.ComponentInitial (finite_odd_field_two_squares sl2_exists_anticommuting_pair)
+open CFSG.LocalAnalysis.ComponentInitial (sl2_exists_anticommuting_pair)
 open scoped MatrixGroups commutatorElement Matrix
 
 section Contradictions
@@ -65,7 +67,7 @@ theorem ivk95l_false_pair [Finite k] (hπ : IsCentralQuot π) {g : SL(m, k)}
   have hπ2 : ∀ y, π (ξ₂ y) = 1 → y = 1 := fun y hy => h2'.2.2 y ((hπ.ker_eq _).1 hy)
   have hE1 := hπ.range_le_Ez hqs ξ₁ h1.1 h1.2.1 ⟨w, fun h => hw1 (hπ1 w h)⟩
   have hE2 := hπ.range_le_Ez hqs ξ₂ h2'.1 h2'.2.1 ⟨w, fun h => hw1 (hπ2 w h)⟩
-  have hm1 : (-1 : SL(2, k)) ≠ 1 := ivk95l_neg_one_ne_one h2
+  have hm1 : (-1 : SL(2, k)) ≠ 1 := neg_one_ne_one_sl2 h2
   have hwinv : w⁻¹ * w⁻¹ = -1 := by
     have : (-1 : SL(2, k)) * (-1) = 1 := by
       apply Subtype.ext
@@ -145,7 +147,7 @@ theorem ivk95l_false_quad [Finite k] {E : Type} [Field E] [Algebra k E] [Finite 
     exact CharTwo.two_eq_zero
   obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hrc (-1 : E)
   obtain ⟨x₁, y₁, -, -, hx2, hy2, hxy⟩ := sl2_exists_anticommuting_pair hab
-  have hm1 : (-1 : SL(2, E)) ≠ 1 := ivk95l_neg_one_ne_one h2E
+  have hm1 : (-1 : SL(2, E)) ≠ 1 := neg_one_ne_one_sl2 h2E
   have hnc : x₁ * y₁ ≠ y₁ * x₁ := by
     intro h
     rw [h] at hxy
@@ -244,7 +246,7 @@ theorem ivk95l_main [Finite k] (hm : m = 4 ∨ m = 5) (hkodd : Odd (Nat.card k))
         ivk95l_block_pair ha hb Θ hΘ hp2 hp2 hm0
       exact ivk95l_false_pair hπ hU h2 hk4 ξ₁ ξ₂ h1 h2' hcomm hscal hind
     · have hk3' : Nat.card k = 3 := by omega
-      exact ivk95l_false_solvable hπ (Ez_le_centralizer (π g)) hKperf hKne
+      exact ivk95l_false_solvable hπ (Lifted.Ez_le_centralizer (π g)) hKperf hKne
         (ivk95l_centralizer_solvable hk3' rfl rfl Θ)
   · have : Fact (¬ IsSquare (μ : k)) := ⟨hsq⟩
     obtain ⟨E, hEf, hEfin, hEalg, d, hmd, hcard, Θ, hΘ⟩ := ivk95l_quad hsq hT2

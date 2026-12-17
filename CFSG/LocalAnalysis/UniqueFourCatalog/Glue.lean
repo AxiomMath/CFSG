@@ -4,6 +4,8 @@ public import CFSG.Yardstones.Mf4cdcdf2e013.Definitions
 public import CFSG.LocalAnalysis.RankThreeUC.CatalogClosure
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.Helpers
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -14,19 +16,6 @@ open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
 open CFSG.LocalAnalysis.RankThreeUC (twoLocalClosure)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem groupPRank_eq_pRank (p : ℕ) (E : Subgroup G) :
-    CFSG.pRank p E = CFSG.Open.pRank p E := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-
-theorem exists_maxLocal_mem_sigma {p : ℕ} (hp : p ∈ uniqueFourBeta G) :
-    ∃ M : Subgroup G, uniqueFourIsMaxTwoLocal M ∧ p ∈ uniqueFourSigma M := by
-  obtain ⟨B, hB⟩ := CFSG.PreuniquenessRankFour.Helpers.betaFour_has_bmax (G := G) hp
-  obtain ⟨U, hU1, hU2, hBU⟩ := hB.2.2
-  obtain ⟨M, hNM, hM⟩ := CFSG.PreuniquenessRankFour.Helpers.exists_maximal_twoLocal (G := G)
-    (H := Subgroup.normalizer (U : Set G)) ⟨U, hU1, hU2, rfl⟩
-  refine ⟨M, hM, ?_⟩
-  exact ⟨hp, B, hB, hBU.trans hNM⟩
 
 theorem ne_top_of_uniqueFourIsMaxTwoLocal (hS : Standing4 G) {M : Subgroup G}
     (hM : uniqueFourIsMaxTwoLocal M) : M ≠ ⊤ := by
@@ -65,12 +54,6 @@ theorem not_uniqueFour_of_closure (hS : Standing4 G)
   rw [hBtop] at hle
   exact ne_top_of_uniqueFourIsMaxTwoLocal hS hM (top_le_iff.mp hle)
 
-theorem exists_sylow_le_of_uniqueFour (hU : uniqueFourUnique G) {M : Subgroup G}
-    (hM : uniqueFourIsMaxTwoLocal M) {p : ℕ} (hp : p ∈ uniqueFourSigma M) :
-    ∃ P : Sylow p G, (P : Subgroup G) ≤ M ∧ uniqueFourGamma p (P : Subgroup G) ≤ M := by
-  obtain ⟨_, _, _, P, hPM, hG, _⟩ := (hU M hM ⟨p, hp⟩).1 p hp
-  exact ⟨P, hPM, hG⟩
-
 theorem openPRank_map_aut (p : ℕ) (H : Subgroup G) (e : G ≃* G) :
     CFSG.Open.pRank p (H.map e.toMonoidHom) = CFSG.Open.pRank p H := by
   have step : ∀ (K : Subgroup G) (f : G ≃* G) (k : ℕ),
@@ -95,21 +78,6 @@ theorem openPRank_map_aut (p : ℕ) (H : Subgroup G) (e : G ≃* G) :
   · intro hk
     exact step H e k hk
 
-theorem glbCore_le_of {p k : ℕ} {P X : Subgroup G}
-    (h : ∀ Q : Subgroup G, Q ≤ P → k ≤ CFSG.Open.pRank p Q →
-      Subgroup.normalizer (Q : Set G) ≤ X) :
-    GLBCore p k P ≤ X := by
-  unfold GLBCore
-  apply sSup_le
-  rintro N ⟨Q, hQ, hk, rfl⟩
-  exact h Q hQ hk
-
-theorem normalizer_le_glbCore {p k : ℕ} {P Q : Subgroup G} (hQ : Q ≤ P)
-    (hk : k ≤ CFSG.Open.pRank p Q) :
-    Subgroup.normalizer (Q : Set G) ≤ GLBCore p k P := by
-  unfold GLBCore
-  exact le_sSup ⟨Q, hQ, hk, rfl⟩
-
 theorem glbCore_map_aut (p k : ℕ) (P : Subgroup G) (e : G ≃* G) :
     GLBCore p k (P.map e.toMonoidHom) = (GLBCore p k P).map e.toMonoidHom := by
   apply le_antisymm
@@ -133,13 +101,13 @@ theorem glbCore_map_aut (p k : ℕ) (P : Subgroup G) (e : G ≃* G) :
           e.toMonoidHom := by
       rw [Subgroup.map_equiv_normalizer_eq, hQe]
     rw [hN]
-    exact Subgroup.map_mono (normalizer_le_glbCore hQ0 hk0)
+    exact Subgroup.map_mono (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQ0 hk0)
   · rw [Subgroup.map_le_iff_le_comap]
     apply glbCore_le_of
     intro Q hQ hk
     rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_equiv_normalizer_eq]
     have hQ' : Q.map e.toMonoidHom ≤ P.map e.toMonoidHom := Subgroup.map_mono hQ
-    exact normalizer_le_glbCore hQ' (by rw [openPRank_map_aut]; exact hk)
+    exact GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQ' (by rw [openPRank_map_aut]; exact hk)
 
 theorem uniqueFourGamma_map_conj (p : ℕ) (P : Subgroup G) (g : G) :
     uniqueFourGamma p (P.map (MulAut.conj g).toMonoidHom) =
@@ -153,7 +121,7 @@ theorem not_uniqueFour_of_gamma_eq_top (hS : Standing4 G) {p : ℕ} (hp : p ∈ 
   have hpp : p.Prime := hp.1
   have : Fact p.Prime := ⟨hpp⟩
   obtain ⟨M, hM, hpM⟩ := exists_maxLocal_mem_sigma hp
-  obtain ⟨P', -, hΓP'⟩ := exists_sylow_le_of_uniqueFour hU hM hpM
+  obtain ⟨P', -, hΓP'⟩ := UniquenessCase.UC6.exists_sylow_le_of_sigma hU hM hpM
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P P'
   have hP'eq : (P' : Subgroup G) = (P : Subgroup G).map (MulAut.conj g : G ≃* G).toMonoidHom := by
     rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]

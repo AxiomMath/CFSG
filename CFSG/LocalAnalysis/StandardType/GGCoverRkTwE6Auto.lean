@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWPlusE6Auto
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelHoldsT
 public import CFSG.LocalAnalysis.StandardType.GGRawAutRestTwE6
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkTwE6Frame
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB
 open CFSG.StandardType.E6ThreeModel TableBExc.E6Three
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-private lemma conj_apply_apply {R : Type*} [Group R] (f : MulAut R) (r : R) :
-    MulAut.conj (f r) = f * MulAut.conj r * f⁻¹ := by
-  ext x
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
 
 private def conjHom {G : Type*} [Group G] (γ : G) : G →* G where
   toFun z := γ * z * γ⁻¹
@@ -57,20 +52,6 @@ private lemma card_ad_range {R : Type} [Group R] (D : FrameData R) (hD : D.Good)
     Nat.card D.diag.range = 3 ^ 6 := by
   rw [← Subgroup.map_top D.diag, Subgroup.card_map_of_injective hD.faithful,
     Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, TableBExc.E6Three.card_top]
-
-private lemma ad_injective {R : Type} [Group R] (D : FrameData R) (hD : D.Good) :
-    Function.Injective D.ad := by
-  intro x y h
-  have h' : Multiplicative.ofAdd x = Multiplicative.ofAdd y := hD.faithful h
-  exact Multiplicative.ofAdd.injective h'
-
-private lemma zmod3_pow_three_pow (c : ZMod 3) (k : ℕ) : c ^ (3 ^ k) = c := by
-  have h := FiniteField.pow_card_pow (K := ZMod 3) k c
-  simp
-
-private lemma zmod3_sq_eq_one_of_ne_zero {c : ZMod 3} (hc : c ≠ 0) : c * c = 1 := by
-  have h := FiniteField.pow_card_sub_one_eq_one (K := ZMod 3) c hc
-  simpa [ZMod.card, pow_two] using h
 
 private lemma smul_adAct_iterate (c : ZMod 3) (u : WeylGroup .E6) (m : ℕ) :
     (fun x : Fin Tag.E6.rank → ZMod 3 => c • adAct .E6 3 u x)^[m] =
@@ -130,8 +111,8 @@ private theorem action_of_pElt
   have hiter_formula : φ^[3 ^ k] =
       fun x => c ^ (3 ^ k) • adAct .E6 3 (u ^ (3 ^ k)) x :=
     smul_adAct_iterate c u (3 ^ k)
-  have hpow : c ^ (3 ^ k) = c := zmod3_pow_three_pow c k
-  have hcc : c * c = 1 := zmod3_sq_eq_one_of_ne_zero hc
+  have hpow : c ^ (3 ^ k) = c := zmod_three_pow_pow c k
+  have hcc : c * c = 1 := sign_sq hc
   have hadAct : ∀ x ∈ S, adAct .E6 3 (u ^ (3 ^ k)) x = c • x := by
     intro x hx
     have h1 : c ^ (3 ^ k) • adAct .E6 3 (u ^ (3 ^ k)) x = x := by
@@ -242,7 +223,7 @@ theorem exists_rho_commute_of_normalizes_twE6
   let ρg : TwE6Delta.RecipeR K n := (γ⁻¹ : MulAut (TwE6Delta.RecipeR K n)) ρ'
   have hρg : MulAut.conj ρg = γ⁻¹ * MulAut.conj ρ' * γ := by
     show MulAut.conj ((γ⁻¹ : MulAut (TwE6Delta.RecipeR K n)) ρ') = _
-    rw [conj_apply_apply (γ⁻¹) ρ', inv_inv]
+    rw [conj_apply_eq (γ⁻¹) ρ', inv_inv]
   refine ⟨ρg, ?_⟩
   intro x hx
   have hz : γ * x * γ⁻¹ ∈ conjSub γ A := (mem_conjSub γ A).mpr ⟨x, hx, rfl⟩

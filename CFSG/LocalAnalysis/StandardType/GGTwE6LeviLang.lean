@@ -18,13 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.Chevalley
 
 
-theorem w0_smul_permLattice (x : Fin TwistTag.E6.tag.rank → ℤ) :
-    e6HRReflProd • permLattice TwistTag.E6.perm x = -x := by
-  rw [e6HRReflProd_smul]
-  have h := permLattice_permLattice_symm TwistTag.E6.perm x
-  rw [show TwistTag.E6.perm.symm = TwistTag.E6.perm by decide] at h
-  rw [h]
-
 theorem image_w0_familyKernel {L : Type} [Field L] {ι : Type}
     (a : ι → Fin TwistTag.E6.tag.rank → Lˣ) :
     (fun α => e6HRReflProd • permLattice TwistTag.E6.perm α) '' familyKernel a =

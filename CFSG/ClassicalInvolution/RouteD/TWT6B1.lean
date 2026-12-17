@@ -51,6 +51,9 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -71,16 +74,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.ClassicalInvolution.RouteD.TWT6
 
 section Generic
-
-theorem hom_eq_one_of_perfect_of_solvable {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    [Group.IsSolvable H] (φ : G →* H) : φ = 1 := by
-  have : Group.IsPerfect ↥φ.range := Group.IsPerfect.ofSurjective φ.rangeRestrict_surjective
-  have hr : φ.range = ⊥ := by
-    by_contra hne
-    have : Nontrivial ↥φ.range := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-    have h1 := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥φ.range
-    exact (ne_of_lt h1) (Group.IsPerfect.commutator_eq_top (G := ↥φ.range))
-  exact MonoidHom.range_eq_bot_iff.mp hr
 
 theorem commutes_of_commutator_mem_oddCore {G : Type} [Group G] [Finite G] {O : Subgroup G}
     (hOodd : Odd (Nat.card O)) {M N : Subgroup G} (hNperf : Group.IsPerfect ↥N)
@@ -104,7 +97,7 @@ theorem commutes_of_commutator_mem_oddCore {G : Type} [Group G] [Finite G] {O : 
           _ = (a * b * a⁻¹ * (b : G)⁻¹) * (a * b' * a⁻¹ * (b' : G)⁻¹) := by
               rw [hc]
               group }
-  have h0 : φ = 1 := hom_eq_one_of_perfect_of_solvable φ
+  have h0 : φ = 1 := hom_eq_one φ
   intro b hb
   have h1 : φ ⟨b, hb⟩ = 1 := by rw [h0]; rfl
   have h2 : a * b * a⁻¹ * b⁻¹ = 1 := congrArg Subtype.val h1
@@ -127,7 +120,7 @@ theorem members_centralize_oddCore (hΩall : HypOmegaModAll p f)
     (hT : IsTwinAt (𝒞 K) K T z) (clsT : IsClassicalMember p f T z) (e : TwinElt K T z)
     {N : Subgroup G} (hN : N ∈ centralizingMembers (𝒞 K) {z}) (hNK : N ≠ K) (hNT : N ≠ T) :
     ∀ d ∈ oddCoreIn (centLayer (𝒞 K) e.u), ∀ k ∈ N, d * k = k * d := by
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : HypOmegaMod p f (𝒞 K) := hΩall G hnab S.odd S.five K z S.cls S.below
   have hA : ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M := hAT G hnab K z S tY nY hrow hP hshape
   have h7 : Thm7TypedBelow p f (Nat.card G) := thm7TypedBelow_of hP4 S.below

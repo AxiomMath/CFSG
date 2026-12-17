@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate899109
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62Check
+import Certificates.Kernel.Misc.Sp6SR.Final
+public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6SRFacts
 
 public section
 
@@ -11,13 +12,11 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII CFSG.RankThree.PartTwo.Sec21.FF81.Sp6Transv
 
-theorem cert899109_facts : Sp6SRFacts := Certificates.certificate899109
+noncomputable def sH : H6 := Classical.choose CertificateChecks.KernelMisc.Sp6SR.Facts.sp6SRFacts_kernel.1
 
-noncomputable def sH : H6 := Classical.choose cert899109_facts.1
+theorem mat6_sH : mat6 sH = dec6 srC := Classical.choose_spec CertificateChecks.KernelMisc.Sp6SR.Facts.sp6SRFacts_kernel.1
 
-theorem mat6_sH : mat6 sH = dec6 srC := Classical.choose_spec cert899109_facts.1
-
-theorem sH_at : Sp6SRAt zH sH := cert899109_facts.2 zH sH mat6_zH mat6_sH
+theorem sH_at : Sp6SRAt zH sH := CertificateChecks.KernelMisc.Sp6SR.Facts.sp6SRFacts_kernel.2 zH sH mat6_zH mat6_sH
 
 theorem sH_comm_z0 : sH * zH 0 = zH 0 * sH := sH_at.1.2.2.1
 

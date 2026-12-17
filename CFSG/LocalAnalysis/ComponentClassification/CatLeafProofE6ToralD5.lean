@@ -81,7 +81,7 @@ theorem e6_toral_D5_component
   have hq := LocalCores.isQuasisimple_of_mulEquiv (e₂.trans e₁).symm hqs
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* subsystemGroup .E6 K e6LeviD5 := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁)
-  exact ⟨.POmegaPlus, 5, f, hadm, lieModel_of_mulEquiv
+  exact ⟨.POmegaPlus, 5, f, hadm, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

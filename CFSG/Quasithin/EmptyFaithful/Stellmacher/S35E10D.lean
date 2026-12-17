@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35E10B
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,10 +104,10 @@ theorem final_contra (hS : Sit H M S) (hT : ClaimT H M)
     (hWQ : Wl α ≤ Qv γ') {x : G} (hx : x ∈ stab α) (hxQ : x ∉ Qv α)
     (hcomm : ∀ e ∈ Wl α ⊓ stab α', x * e * x⁻¹ * e⁻¹ ∈ Zv α' ⊔ Zv β) : False := by
   obtain ⟨hvm, hvγ, hd3, hd2, hne, hdγα⟩ := back_facts hS hp hb
-  have hvα : vtype α = true := vtype_nbr_S5 hp.vδ hα
+  have hvα : vtype α = true := S34.cii_vtype_true hp.vδ hα
   have hαβ : β ∈ nbrs α := mem_nbrs_symm.mp hα
   have hZβα : Zv β ≤ Zv α := Zv_le_Zv_of_nbr hS hp.vδ hα
-  have hZW : Zv α ≤ Wl α := (Zv_le_Vn hα).trans (Vn_le_Wl hαβ)
+  have hZW : Zv α ≤ Wl α := (S34.Zv_le_Vn_nbr hα).trans (Vn_le_Wl hαβ)
   have hWc := Wl_comm hS α
   have hconj : ∀ w ∈ Wl α, ∀ z ∈ Wl α, w * z * w⁻¹ = z := fun w hw z hz => by
     rw [hWc w hw z hz]; group

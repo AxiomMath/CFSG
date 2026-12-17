@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.PU3Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -36,7 +42,7 @@ theorem isElementaryAbelian_sup_card {A B : Subgroup X} (hA : CFSG.IsElementaryA
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     exact (hcomm a ha b hb).symm
-  have h := Th2.HY.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hnorm
   rw [hAB, Subgroup.card_bot, mul_one] at h
   exact h
 
@@ -82,7 +88,7 @@ theorem five_le_pRank {A₁ A₂ F₁ F₂ : Subgroup X} (hA₁ : Pack.NonabSimp
   obtain ⟨hE, hcard⟩ := isElementaryAbelian_sup_card hE₁ hE₂ hcomm' hdisj
   refine succ_le_pRank (k := 4) hE hc ?_ ?_ ?_
   · intro hcF
-    obtain ⟨a, ha, b, hb, hab⟩ := Pack.exists_mul_of_mem_sup hcomm' hcF
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' hcF
     have ha1 : a = 1 := by
       refine hA₁.eq_one_of_central (hF₁ ha) fun x hx => ?_
       have h1 : x * c = c * x := hc₁ x hx
@@ -103,7 +109,7 @@ theorem five_le_pRank {A₁ A₂ F₁ F₂ : Subgroup X} (hA₁ : Pack.NonabSimp
     rw [hab, ha1, hb1, mul_one] at hc
     simp at hc
   · intro e he
-    obtain ⟨a, ha, b, hb, rfl⟩ := Pack.exists_mul_of_mem_sup hcomm' he
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' he
     have h1 := hc₁ a (hF₁ ha)
     have h2 := hc₂ b (hF₂ hb)
     calc a * b * c = a * (b * c) := by rw [mul_assoc]
@@ -114,12 +120,6 @@ theorem five_le_pRank {A₁ A₂ F₁ F₂ : Subgroup X} (hA₁ : Pack.NonabSimp
   · rw [hcard]
     calc 2 ^ 4 = 2 ^ 2 * 2 ^ 2 := by norm_num
       _ ≤ Nat.card ↥F₁ * Nat.card ↥F₂ := Nat.mul_le_mul h₁ h₂
-
-theorem exists_involution_of_two_dvd {K : Subgroup X} (h : 2 ∣ Nat.card ↥K) :
-    ∃ c ∈ K, orderOf c = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 h
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
 
 end Rank
 
@@ -168,7 +168,7 @@ theorem only_of_good_of_noCentral {M L₁ L₂ : Subgroup G}
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hn₁, hn₂⟩ := hcon
-  obtain ⟨j, hjL, hj2⟩ := exists_involution_of_two_dvd (two_dvd_card_of_comp hL')
+  obtain ⟨j, hjL, hj2⟩ := gamma_exists_inv_of_two_dvd (two_dvd_card_of_comp hL')
   have hjM : j ∈ M := hL'.1 hjL
   have hc2 : orderOf (barMk ↥M ⟨j, hjM⟩) = 2 :=
     TwoThin.orderOf_barMk (by rw [Subgroup.orderOf_mk]; exact hj2)
@@ -203,7 +203,7 @@ theorem map_conj_imgM {M : Subgroup G} (m : ↥M) (L : Subgroup G) :
 theorem isPCompIn_cj_of_mem {M L : Subgroup G} (h : IsPCompIn 2 M L) {m : G} (hm : m ∈ M) :
     IsPCompIn 2 M (cj m L) := by
   have := Stage1.Thm2.Recip.isPCompIn_map_conj h m
-  rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hm] at this
+  rwa [ggRCS_map_conj_eq_of_mem hm] at this
 
 theorem perf_of_good_of_noCentral {M L₁ L₂ : Subgroup G}
     (hno : NoCentralizingInvolution M L₁ L₂) (h₁ : Good M L₁) (h₂ : Good M L₂)
@@ -263,14 +263,14 @@ theorem perf_of_good_of_noCentral {M L₁ L₂ : Subgroup G}
     have hCodd : Odd (Nat.card C) := by
       by_contra hev
       rw [Nat.not_odd_iff_even] at hev
-      obtain ⟨c, hcC, hc2⟩ := exists_involution_of_two_dvd hev.two_dvd
+      obtain ⟨c, hcC, hc2⟩ := gamma_exists_inv_of_two_dvd hev.two_dvd
       exact hno _ hc2
         (fun a ha => Subgroup.mem_centralizer_iff.1 hcC a (Subgroup.mem_sup_left ha))
         (fun b hb => Subgroup.mem_centralizer_iff.1 hcC b (Subgroup.mem_sup_right hb))
     have hCbot : C = ⊥ := by
       have hle : C ≤ pPrimeCore 2 (Mb M) :=
-        CFSG.GroupTheory.le_pPrimeCore_of_normal hCnormal (Nat.coprime_two_left.2 hCodd)
-      rw [pPrimeCore_quotient_eq_bot ↥M] at hle
+        LocalAnalysis.ComponentInitial.le_pPrimeCore hCnormal (Nat.coprime_two_left.2 hCodd)
+      rw [Uniqueness.pPrimeCore_quotient_pPrimeCore ↥M] at hle
       exact le_bot_iff.1 hle
     have hxC : x ∈ C := by
       rw [hC, Subgroup.mem_centralizer_iff]
@@ -292,7 +292,7 @@ theorem perf_of_good_of_noCentral {M L₁ L₂ : Subgroup G}
   intro Y hYM hY
   have hYperf : ⁅imgM M Y, imgM M Y⁆ = imgM M Y := by
     unfold imgM
-    rw [← Subgroup.map_commutator, commutator_subgroupOf_eq hYM hY]
+    rw [← Subgroup.map_commutator, subgroupOf_perfect hYM hY]
   have hle := Pack.perfect_le_sup hA hB hcomm hperm hcent hOA hOB hYperf
   rw [← imgM_sup h₁.comp.1 h₂.comp.1] at hle
   intro y hy

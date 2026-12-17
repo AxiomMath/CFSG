@@ -110,23 +110,15 @@ theorem Coord5.planeOf_cj
     rw [Coord5.rhoG_spec]
     exact mem_cj_self ((Coord5.mem_planeOf).1 hj)
 
-theorem el16_Qm_iff_chk : (List.finRange 16).all
-    (fun i => decide (el16 i ∈ Qml ↔ i ∈ QplG)) = true :=
-  Certificates.certificate5052.1
-
-theorem el16_Pm_iff_chk : (List.finRange 16).all
-    (fun i => decide (el16 i ∈ Pml ↔ i ∈ PplG)) = true :=
-  Certificates.certificate5052.2
-
 theorem el16_Qm_iff
     (i : Fin 16) : el16 i ∈ Qm ↔ i ∈ QplG := by
-  have h := el16_Qm_iff_chk
+  have h := CertificateChecks.Batch5052.el16_Qm_iff_chk_0
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h i trivial
 
 theorem el16_Pm_iff
     (i : Fin 16) : el16 i ∈ Pm ↔ i ∈ PplG := by
-  have h := el16_Pm_iff_chk
+  have h := CertificateChecks.Batch5052.el16_Pm_iff_chk_1
   simp only [List.all_eq_true, List.mem_finRange, decide_eq_true_eq] at h
   exact h i trivial
 

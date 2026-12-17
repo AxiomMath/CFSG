@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2SpStatements
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksIdem
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoAdj
 import CFSG.Open.StatedAPI
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 

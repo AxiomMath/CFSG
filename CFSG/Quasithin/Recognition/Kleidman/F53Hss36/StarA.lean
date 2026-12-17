@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,7 +43,7 @@ theorem star_normal {δ l : Geo H M} (hl : l ∈ nbrs δ)
     exact (Qv l).mul_mem hc hn.2
   have hB : ∀ h ∈ stab δ ⊓ stab l, ∀ n ∈ Qv δ ⊓ Qv l, h * n * h⁻¹ ∈ Qv δ ⊓ Qv l := by
     intro h hh n hn
-    have := mem_normalizer_inf' (hQN h hh.1) (hlN h hh.2)
+    have := mem_normalizer_inf_of_mem (hQN h hh.1) (hlN h hh.2)
     exact (Subgroup.mem_normalizer_iff.mp this n).mp hn
   intro g hg n hn
   set g' : ↥(H ⊔ M) := ⟨g, stab_le δ hg⟩ with hg'
@@ -92,7 +93,7 @@ theorem star_centralizes {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ n
     have hnμ : n ∈ Qv μ := by
       have : n ∈ Qv δ ⊓ Qv μ := by rw [C.star_inf_eq hl hQL hμ]; exact hn
       exact this.2
-    have hvμ := vtype_true_of_mem_nbrs_false hμ hδ
+    have hvμ := Stellmacher.tabE_vtype_of_adj_false hμ hδ
     have h1 := C.Qv_centralizes_Zv hvμ hnμ hz
     rw [Subgroup.mem_centralizer_singleton_iff]
     rw [mul_inv_eq_iff_eq_mul] at h1

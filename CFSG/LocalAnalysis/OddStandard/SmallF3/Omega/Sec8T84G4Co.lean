@@ -62,19 +62,6 @@ theorem sec8t84g4_conj_cent {γ : G} (hγt : γ * t = t * γ) {a : G}
     ((hct.symm.mul_left hca).mul_left hct.symm.inv_left)
 
 omit [Finite G] in
-theorem sec8t84g4_mem_normalizer_of_involution {U : Subgroup G} (ht : t * t = 1)
-    (h : ∀ x ∈ U, t * x * t⁻¹ ∈ U) : t ∈ normalizer (U : Set G) := by
-  have hti : t⁻¹ * t⁻¹ = 1 := by rw [← mul_inv_rev, ht, inv_one]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h2 := h _ hx
-  have e : t * (t * x * t⁻¹) * t⁻¹ = x := by
-    calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t⁻¹ * t⁻¹) := by group
-      _ = x := by rw [ht, hti]; group
-  rwa [e] at h2
-
-omit [Finite G] in
 theorem sec8t84g4_card_swap (ht : t * t = 1) {H K : Subgroup G}
     (h1 : ∀ a ∈ H, t * a * t⁻¹ ∈ K) (h2 : ∀ b ∈ K, t * b * t⁻¹ ∈ H) :
     Nat.card ↥K = Nat.card ↥H := by

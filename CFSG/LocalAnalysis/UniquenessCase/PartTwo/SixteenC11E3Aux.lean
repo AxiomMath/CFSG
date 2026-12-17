@@ -11,9 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s1611e3_finite_mulAut {W : Type} [Group W] [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun e : MulAut W => (e : W → W)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 private theorem s1611e3_gen_of_normal_seven {D : Data G} (h : S1611e3Std D) {V₀ V : Subgroup G}
     (h125 : Hyp125 D V₀ V) {X : Subgroup (MulAut (Vtil V₀ V h125.isElemAbelian))}
     (hXM : X ≤ Mbar D.M V₀ V h125.isElemAbelian) (hXcard : Nat.card X = 7)
@@ -45,7 +42,7 @@ private theorem s1611e3_gen_of_normal_seven {D : Data G} (h : S1611e3Std D) {V�
   refine ⟨(z : MulAut (Vtil V₀ V h125.isElemAbelian)), hz, ?_, hXeq⟩
   intro v hv
   have hv' : v ∈ fixV (Subgroup.zpowers (z : MulAut (Vtil V₀ V h125.isElemAbelian))) :=
-    (mem_fixV_zpowers _ v).2 hv
+    (ASVolI.ChH.mem_fixV_zpowers _ v).2 hv
   rw [← hXeq, hfixX] at hv'
   exact Subgroup.mem_bot.1 hv'
 
@@ -62,7 +59,7 @@ theorem s1611e3_three_le_mBar_of_normal_seven {D : Data G} (h : S1611e3Std D) {V
     have hne : ({n : ℕ | ∃ t ∈ Mbar D.M V₀ V h125.isElemAbelian, orderOf t = 2 ∧
         n = rkIdx (fixV (Subgroup.zpowers t))} : Set ℕ).Nonempty := by
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      have : Finite (MulAut (Vtil V₀ V h125.isElemAbelian)) := s1611e3_finite_mulAut
+      have : Finite (MulAut (Vtil V₀ V h125.isElemAbelian)) := ggIE_finite_mulAut
       have hdvd : 2 ∣ Nat.card (Mbar D.M V₀ V h125.isElemAbelian) :=
         even_iff_two_dvd.mp hEven
       obtain ⟨t, ht⟩ :=
@@ -75,7 +72,7 @@ theorem s1611e3_three_le_mBar_of_normal_seven {D : Data G} (h : S1611e3Std D) {V
     have hn : t * z * t⁻¹ ∈ Subgroup.zpowers z := by
       have h1 := hXnorm t htM z hzX
       rwa [hXeq] at h1
-    exact s1611e3_three_le_rkIdx_of_normalizes (s15_Infra_vtil_sq_eq_one V₀ V h125.isElemAbelian)
+    exact s1611e3_three_le_rkIdx_of_normalizes (s15_LP_vtil_sq_eq_one V₀ V h125.isElemAbelian)
       hrk hz hzfix ht2 hn
   · rw [ite_eq_right hEven]
     omega
@@ -93,7 +90,7 @@ theorem s1611e3_cent_of_normal_seven {D : Data G} (h : S1611e3Std D) {V₀ V : S
     have h1 := hXnorm t htM z hzX
     rwa [hXeq] at h1
   have htz : t * z = z * t :=
-    s1611e3_comm_of_normalizes_of_odd (s15_Infra_vtil_sq_eq_one V₀ V h125.isElemAbelian)
+    s1611e3_comm_of_normalizes_of_odd (s15_LP_vtil_sq_eq_one V₀ V h125.isElemAbelian)
       hodd hz hzfix ht2 hn
   have hxzp : x ∈ Subgroup.zpowers z := hXeq ▸ hxX
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxzp

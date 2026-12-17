@@ -54,9 +54,9 @@ theorem langRatRouteC_localNorm_of_type
     by_cases hinner : twistInner (componentRoots (rootCharHom b) i)
         ((S.ρ : (Fin τ.rank → ℤ) → _)^[componentOrbitLength S.ρ
           (componentRoots (rootCharHom b) i)])
-    · exact langRatRouteC_modelPerfect_innerD S hb i e (fun β γ => by
-        rw [he', TauCeti.DynkinType.cartanMatrix_D,
-          ← CFSG.LieType.Universal.Spin.cartanD_eq]
+    · exact langRatRouteC_modelPerfect_innerD S hb i (e.trans Fin.revPerm) (fun β γ => by
+        rw [he', TauCeti.DynkinType.cartanMatrix_D, CFSG.LieType.Universal.Spin.cartanD_eq]
+        simp only [Matrix.submatrix_apply, Equiv.trans_apply, Fin.revPerm_apply, Fin.rev_rev]
         rfl) hn5 hinner
     · have hkind : twistKind S.ρ (rootCharHom b) i = .twoD := by
         unfold twistKind

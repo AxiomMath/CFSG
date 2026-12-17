@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -19,13 +21,13 @@ theorem exists_involution_swap {X X' : Subgroup G} (hcomm : ∀ c ∈ X, ∀ d �
     ∃ c₁ ∈ X, (c₁⁻¹ * s) * (c₁⁻¹ * s) = 1 ∧
       (∀ c ∈ X, (c₁⁻¹ * s) * c * (c₁⁻¹ * s) ∈ X') ∧
       ∀ c ∈ X', (c₁⁻¹ * s) * c * (c₁⁻¹ * s) ∈ X := by
-  obtain ⟨c₁, hc₁, c₂, hc₂, hs⟩ := exists_mul_of_mem_sup_commute hcomm hs2
+  obtain ⟨c₁, hc₁, c₂, hc₂, hs⟩ := exists_mul_of_mem_sup_of_comm hcomm hs2
   have h1 : s⁻¹ * c₂ * s * (s⁻¹ * c₁ * s) = c₁ * c₂ := by
     calc s⁻¹ * c₂ * s * (s⁻¹ * c₁ * s) = s⁻¹ * c₁ * s * (s⁻¹ * c₂ * s) :=
           hcomm _ (hsX' c₂ hc₂) _ (hsX c₁ hc₁)
       _ = s⁻¹ * (c₁ * c₂) * s := by group
       _ = c₁ * c₂ := by rw [← hs]; group
-  obtain ⟨e₁, -⟩ := eq_of_mul_eq_mul_of_disjoint hbot (hsX' c₂ hc₂) hc₁ (hsX c₁ hc₁) hc₂ h1
+  obtain ⟨e₁, -⟩ := eq_of_mul_eq_of_inf_eq_bot hbot (hsX' c₂ hc₂) hc₁ (hsX c₁ hc₁) hc₂ h1
   have e₂ : s * c₁ * s⁻¹ = c₂ := by rw [← e₁]; group
   have hinv : (c₁⁻¹ * s) * (c₁⁻¹ * s) = 1 := by
     calc (c₁⁻¹ * s) * (c₁⁻¹ * s) = c₁⁻¹ * (s * c₁ * s⁻¹)⁻¹ * (s * s) := by group
@@ -89,14 +91,14 @@ theorem eq_of_commute_s_diag [Finite G] {w : G} (hw : w ∈ X ⊔ X') (hws : w *
     (hwr : w * (a * (s * a * s)) = a * (s * a * s) * w) :
     w = x * (s * x * s) * (a * (s * a * s)) ∨ w = x * (s * x * s) ∨
       w = a * (s * a * s) ∨ w = 1 := by
-  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := exists_mul_of_mem_sup_commute h.comm hw
+  obtain ⟨q₁, hq₁, q₂, hq₂, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hw
   have h1 : s * q₂ * s * (s * q₁ * s) = q₁ * q₂ := by
     calc s * q₂ * s * (s * q₁ * s) = s * q₁ * s * (s * q₂ * s) :=
           h.comm _ (h.sX' q₂ hq₂) _ (h.sX q₁ hq₁)
       _ = s * q₁ * (s * s) * q₂ * s := by group
       _ = s * (q₁ * q₂) * s := by rw [h.s2]; group
       _ = q₁ * q₂ := by rw [← hws, mul_assoc (q₁ * q₂), h.s2, mul_one]
-  obtain ⟨-, e₂⟩ := eq_of_mul_eq_mul_of_disjoint h.bot (h.sX' q₂ hq₂) hq₁ (h.sX q₁ hq₁) hq₂ h1
+  obtain ⟨-, e₂⟩ := eq_of_mul_eq_of_inf_eq_bot h.bot (h.sX' q₂ hq₂) hq₁ (h.sX q₁ hq₁) hq₂ h1
   have ha'X' := h.sX a h.aX
   have h2 : q₁ * a * (q₂ * (s * a * s)) = a * q₁ * ((s * a * s) * q₂) := by
     calc q₁ * a * (q₂ * (s * a * s)) = q₁ * (a * q₂) * (s * a * s) := by group
@@ -106,7 +108,7 @@ theorem eq_of_commute_s_diag [Finite G] {w : G} (hw : w ∈ X ⊔ X') (hws : w *
       _ = a * ((s * a * s) * q₁) * q₂ := by group
       _ = a * (q₁ * (s * a * s)) * q₂ := by rw [h.comm q₁ hq₁ _ ha'X']
       _ = a * q₁ * ((s * a * s) * q₂) := by group
-  obtain ⟨e₃, -⟩ := eq_of_mul_eq_mul_of_disjoint h.bot (mul_mem hq₁ h.aX) (mul_mem h.aX hq₁)
+  obtain ⟨e₃, -⟩ := eq_of_mul_eq_of_inf_eq_bot h.bot (mul_mem hq₁ h.aX) (mul_mem h.aX hq₁)
     (mul_mem hq₂ ha'X') (mul_mem ha'X' hq₂) h2
   rw [← e₂]
   have hxa : x * a = a * x := (h.xZ a h.aX).symm

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Inputs96
 public import CFSG.LargeExtraspecial.Transport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -116,42 +117,6 @@ theorem isElemAbelian_range {A M : Type*} [CommGroup A] [Group M] {p : ℕ} (φ 
   · obtain ⟨a, rfl⟩ := MonoidHom.mem_range.1 hx
     rw [← map_pow, hp a, map_one]
 
-theorem card_range_eq_of_injective {A M : Type*} [Group A] [Group M] (φ : A →* M)
-    (hφ : Function.Injective φ) : Nat.card φ.range = Nat.card A :=
-  (Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv).symm
-
-theorem mem_normalizer_zpowers_of_commute {M : Type*} [Group M] {y s : M} (h : Commute y s) :
-    y ∈ Subgroup.normalizer (Subgroup.zpowers s : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have hc : y * s ^ k = s ^ k * y := (Commute.zpow_right h k).eq
-    rw [hc, mul_assoc, mul_inv_cancel, mul_one]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers s) k
-  · intro hx
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have hc : y * s ^ k = s ^ k * y := (Commute.zpow_right h k).eq
-    have h1 : y⁻¹ * (y * x * y⁻¹) * y = x := by group
-    rw [← hk] at h1
-    have h2 : y⁻¹ * s ^ k * y = s ^ k := by
-      calc y⁻¹ * s ^ k * y = y⁻¹ * (s ^ k * y) := by rw [mul_assoc]
-        _ = y⁻¹ * (y * s ^ k) := by rw [hc]
-        _ = s ^ k := by group
-    rw [h2] at h1
-    rw [← h1]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers s) k
-
-theorem isPGroup_zpowers_of_pow_eq_one {H : Type*} [Group H] {q : ℕ} {z : H} (hz : z ^ q = 1) :
-    IsPGroup q (Subgroup.zpowers z) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-    zpow_natCast, hz, one_zpow]
-  rfl
-
 theorem exists_mem_centralizer_lift {H M : Type*} [Group H] [Finite H] [Group M] {q : ℕ}
     (hq : q.Prime) (π : H →* M) (hker : ¬ q ∣ Nat.card π.ker) {z : H} (hz : z ^ q = 1) {m : M}
     (hm : m ∈ π.range) (hc : m * π z = π z * m) :
@@ -159,7 +124,7 @@ theorem exists_mem_centralizer_lift {H M : Type*} [Group H] [Finite H] [Group M]
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨h₀, hh₀⟩ := hm
   let P : Subgroup H := Subgroup.zpowers z
-  have hP : IsPGroup q P := isPGroup_zpowers_of_pow_eq_one hz
+  have hP : IsPGroup q P := isPGroup_zpowers_four hz
   have hcomm : ∀ g ∈ P, π g * m = m * π g := by
     intro g hg
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
@@ -226,7 +191,7 @@ theorem exists_pow_lift {H M : Type*} [Group H] [Finite H] [Group M] {q : ℕ} (
     (π : H →* M) (hkq : ¬ q ∣ Nat.card π.ker) {s : M} (hs : s ∈ π.range) (hsq : s ^ q = 1) :
     ∃ z : H, z ^ q = 1 ∧ π z = s := by
   obtain ⟨W, hWp, hWmap, hWinj⟩ := exists_pSubgroup_lift hq π hkq
-    (isPGroup_zpowers_of_pow_eq_one hsq) (Subgroup.zpowers_le.2 hs)
+    (isPGroup_zpowers_four hsq) (Subgroup.zpowers_le.2 hs)
   have hsW : s ∈ W.map π := hWmap ▸ Subgroup.mem_zpowers s
   obtain ⟨z, hzW, hzs⟩ := hsW
   refine ⟨z, ?_, hzs⟩
@@ -257,7 +222,7 @@ theorem lift_extraspecial_four {G : Type} [Group G] [Finite G] {J : Subgroup G} 
   let eWT : W ≃* Tb := (mulEquivMap π hWinj).trans (MulEquiv.subgroupCongr hWmap)
   let eTW : (W.map J.subtype) ≃* W := (W.equivMapOfInjective J.subtype J.subtype_injective).symm
   have hext : CFSG.IsExtraspecialPGroup 2 ↥(W.map J.subtype) :=
-    CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv (eWT.symm.trans eTW.symm) hT
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (eWT.symm.trans eTW.symm) hT
   refine ⟨W.map J.subtype, Subgroup.map_subtype_le _, ⟨hext, ?_⟩, ?_⟩
   · rw [Subgroup.card_map_of_injective J.subtype_injective, card_eq_of_injective_comp_subtype π hWinj,
       hWmap, hTc]
@@ -328,7 +293,7 @@ theorem mem_sup_zpowers_iff {M : Type*} [Group M] {K : Subgroup M} {y : M}
           have := hzK z⁻¹ (inv_mem hz) k⁻¹ (inv_mem hk)
           exact this
   · rintro ⟨k, hk, z, hz, rfl⟩
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hz)
 
 
 theorem kb_conj_mem {M : Type*} [Group M] {Kb : Subgroup M} {yb : M}
@@ -346,16 +311,6 @@ theorem kb_conj_mem {M : Type*} [Group M] {Kb : Subgroup M} {yb : M}
       _ = k₀ * k * k₀⁻¹ := by group
   rw [this]
   exact mul_mem (mul_mem hk₀ hk) (inv_mem hk₀)
-
-theorem center_eq_bot_of_simple {K : Type*} [Group K] [IsSimpleGroup K] (hn : ¬ IsMulCommutative K) :
-    Subgroup.center K = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    apply hn
-    refine ⟨⟨fun a b => ?_⟩⟩
-    have ha : a ∈ Subgroup.center K := by rw [h]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem normal_threePrime_eq_bot {M : Type*} [Group M] [Finite M] {Kb : Subgroup M} {yb : M}
     {N : Subgroup M} (hy3 : yb ^ 3 = 1) (hKs : IsSimpleGroup ↥Kb) (hKn : ¬ IsMulCommutative ↥Kb)
@@ -417,7 +372,7 @@ theorem normal_threePrime_eq_bot {M : Type*} [Group M] [Finite M] {Kb : Subgroup
     have := mul_right_cancel h3
     exact this.symm
   have hk₀1 : k₀ = 1 := by
-    rw [center_eq_bot_of_simple hKn] at hk₀c
+    rw [TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hKn] at hk₀c
     exact congrArg Subtype.val (Subgroup.mem_bot.1 hk₀c)
   rw [hk₀1, one_mul] at hn ⊢
   have hz3 : z ^ 3 = 1 := by
@@ -430,25 +385,6 @@ theorem normal_threePrime_eq_bot {M : Type*} [Group M] [Finite M] {Kb : Subgroup
   have := orderOf_dvd_natCard (⟨z, hn⟩ : ↥N)
   rwa [Subgroup.orderOf_mk, hord] at this
 
-
-open scoped commutatorElement in
-theorem isQuasisimple_of_simple_nonabelian {K : Type*} [Group K] [IsSimpleGroup K]
-    (hn : ¬ IsMulCommutative K) : CFSG.Open.IsQuasisimple K := by
-  refine ⟨?_, ?_⟩
-  · rcases Subgroup.Normal.eq_bot_or_eq_top (commutator K) with h | h
-    · exfalso
-      apply hn
-      refine ⟨⟨fun a b => ?_⟩⟩
-      have : ⁅a, b⁆ ∈ commutator K := by
-        rw [_root_.commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at this
-      exact (commutatorElement_eq_one_iff_mul_comm.1 this)
-    · exact h
-  · have e : K ⧸ Subgroup.center K ≃* K :=
-      (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hn)).trans
-        QuotientGroup.quotientBot
-    exact e.isSimpleGroup
 
 
 
@@ -507,7 +443,7 @@ theorem odd_card_ker (J : Subgroup G) {k : ℕ}
     (hk : k = Nat.card (GLAPPrimeCoreOf 3 J) * Nat.card (Subgroup.center (PQuot 3 J)))
     (hO : Odd (Nat.card (GLAPPrimeCoreOf 3 J))) : ¬ 2 ∣ k := by
   have hZ : IsPGroup 3 (Subgroup.center (PQuot 3 J)) :=
-    CFSG.LocalAnalysis.GLTheoremA.I2611.isPGroup_center_pQuot' Nat.prime_three J
+    l227_isPGroup_center_pQuot Nat.prime_three J
   obtain ⟨n, hn⟩ := hZ.exists_card_eq
   have hodd : Odd (Nat.card (Subgroup.center (PQuot 3 J))) := by
     rw [hn]

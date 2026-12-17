@@ -4,6 +4,15 @@ public import CFSG.Sporadic.Co1.Module.U6OddLitInputs
 public import CFSG.Sporadic.Co1.Module.U6OddForest
 public import CFSG.Sporadic.Co1.Module.U6OddProg
 public import CFSG.Sporadic.Co1.Module.U6OddTuple
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Certificates.Kernel.Co1M.OrbitSizesBase
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -21,11 +30,6 @@ theorem lenLL_eq : ∀ L : List (List ℕ), lenLL L = L.length
   | [] => rfl
   | _ :: L => congrArg Nat.succ (lenLL_eq L)
 
-theorem beq_false_of_ne {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem getL_map (f : ℕ → ℕ) : ∀ (L : List ℕ) (l : ℕ), l < L.length →
     getL 0 (L.map f) l = f (getL 0 L l)
   | [], _, h => absurd h (Nat.not_lt_zero _)
@@ -42,7 +46,7 @@ theorem xcK_eq : ∀ (c : List ℕ) (m : ℕ), xcK c m = xcN c m
     by_cases h : m % 2 = 1
     · simp only [h, ↓reduceIte]
       rfl
-    · simp only [h, ↓reduceIte, beq_false_of_ne h]
+    · simp only [h, ↓reduceIte, nbeqF h]
 
 theorem xcN_take : ∀ (c : List ℕ) (n m : ℕ), m < 2 ^ n → xcN (c.take n) m = xcN c m
   | [], n, m, _ => by simp
@@ -116,8 +120,8 @@ theorem mem_tupsK {L : ℕ → ℕ} {W b : List ℕ} {u₁ u₂ : ℕ} {c : List
     unfold newOK
     rw [allN_iff]
     intro j hj
-    rw [pw2_eq] at hj ⊢
-    refine beq_iff.2 ?_
+    rw [KS.SporSch.PF2.pw2_eq] at hj ⊢
+    refine beq_eq_true.2 ?_
     have hm : 2 ^ k + j < 2 ^ (k + 1) := by rw [pow_succ]; omega
     have hm' : 2 ^ k + j < 2 ^ b.length :=
       lt_of_lt_of_le hm (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -137,9 +141,9 @@ theorem mem_tupsK {L : ℕ → ℕ} {W b : List ℕ} {u₁ u₂ : ℕ} {c : List
       have e : k + (n + 1) = (k + 1) + n := by omega
       rw [tupIter_succ, e]
       exact ih (k + 1) _ (by omega) (by omega) (step k hk (by omega) ps hps)
-  have h := key (lenL b - 2) 2 [[u₁, u₂]] (by rw [InvFam.lenL_eq]; omega) le_rfl (by rw [h01]; simp)
+  have h := key (lenL b - 2) 2 [[u₁, u₂]] (by rw [KC.Co1Sub.lenL_eq_length]; omega) le_rfl (by rw [h01]; simp)
   have e : 2 + (lenL b - 2) = c.length := by
-    rw [InvFam.lenL_eq]
+    rw [KC.Co1Sub.lenL_eq_length]
     omega
   rw [e, List.take_length] at h
   exact h
@@ -175,8 +179,8 @@ theorem lit_pm (hW : U6OK W) {i : ℕ} (hi : i < 67) : PM (regG i) (W.reg i) := 
   exact mat_reg i
 
 theorem lit_tr (hW : U6OK W) {i : ℕ} (hi : i < 67) : trK 24 (W.reg i) = W.regT i := by
-  have h := (allN_iff _ _).1 hW.tr i (by rw [InvFam.lenL_eq, lit_len hW]; exact hi)
-  exact beq_iff.1 h
+  have h := (allN_iff _ _).1 hW.tr i (by rw [KC.Co1Sub.lenL_eq_length, lit_len hW]; exact hi)
+  exact beq_eq_true.1 h
 
 theorem lit_act (hW : U6OK W) {i : ℕ} (hi : i < 67) (v : ℕ) :
     co1Act (regG i) (toVecD 24 v) = toVecD 24 (vmF 24 (W.regT i) v) :=
@@ -185,39 +189,23 @@ theorem lit_act (hW : U6OK W) {i : ℕ} (hi : i < 67) (v : ℕ) :
 theorem lit_idx (hW : U6OK W) {L : List ℕ} (h : bndK (lenL W.R) L = true) : ∀ i ∈ L, i < 67 := by
   intro i hi
   have := InvFam.bnd_spec h i hi
-  rwa [InvFam.lenL_eq, lit_len hW] at this
+  rwa [KC.Co1Sub.lenL_eq_length, lit_len hW] at this
 
 theorem lit_fix (hW : U6OK W) {I vs : List ℕ} (hI : ∀ i ∈ I, i < 67) (h : fixAllK W.RT I vs = true) :
     ∀ i ∈ I, ∀ v ∈ vs, co1Act (regG i) (toVecD 24 v) = toVecD 24 v := by
   intro i hi v hv
   rw [lit_act hW (hI i hi), U6W.regT, InvFam.fixAll_spec h i hi v hv]
 
-theorem getD_mem_of_lt {α : Type*} {L : List α} {i : ℕ} (d : α) (hi : i < L.length) :
-    L.getD i d ∈ L := by
-  rw [List.getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
-theorem le_ncard_of_inj {α : Type*} {s : Set α} {n : ℕ} (f : ℕ → α) (hf : ∀ i < n, f i ∈ s)
-    (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) (hs : s.Finite) : n ≤ s.ncard := by
-  have hsub : f '' Set.Iio n ⊆ s := by
-    rintro _ ⟨i, hi, rfl⟩
-    exact hf i hi
-  have hinj' : Set.InjOn f (Set.Iio n) := fun i hi j hj e => hinj i hi j hj e
-  have hc : (f '' Set.Iio n).ncard = n := by
-    rw [hinj'.ncard_image, Set.ncard_Iio_nat]
-  calc n = (f '' Set.Iio n).ncard := hc.symm
-    _ ≤ s.ncard := Set.ncard_le_ncard hsub hs
-
 theorem le_card_of_inj {K : Subgroup NativeSporadic.Co1} {n : ℕ} (f : ℕ → NativeSporadic.Co1)
     (hf : ∀ i < n, f i ∈ K) (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) : n ≤ Nat.card K := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have e : Nat.card K = (K : Set NativeSporadic.Co1).ncard := Nat.card_coe_set_eq _
   rw [e]
   exact le_ncard_of_inj f hf hinj (Set.toFinite _)
 
 theorem lit_lv_mem {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) {n : ℕ} (hn : n < pd.base.length) :
     pd.lv.getD n [] ∈ pd.lv :=
-  getD_mem_of_lt [] (by rw [hP.lenLv]; exact hn)
+  getD_mem' [] (by rw [hP.lenLv]; exact hn)
 
 theorem lit_lv_idx (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) {n : ℕ}
     (hn : n < pd.base.length) : ∀ i ∈ pd.lv.getD n [], i < 67 := fun i hi =>
@@ -226,18 +214,10 @@ theorem lit_lv_idx (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W p
 theorem lit_g_idx (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) : pd.g < 67 :=
   lit_idx hW hP.idx pd.g List.mem_cons_self
 
-theorem take_mem {base : List ℕ} {j n : ℕ} (hj : j < n) (hn : n ≤ base.length) :
-    base.getD j 0 ∈ base.take n := by
-  have hjt : j < (base.take n).length := by rw [List.length_take]; omega
-  have e : (base.take n)[j] = base.getD j 0 := by
-    rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-  rw [← e]
-  exact List.getElem_mem hjt
-
 theorem lit_chain_card (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) :
     ((List.range pd.base.length).map fun i => pd.sz.getD i 0).prod *
       Nat.card (chainGrp u1 u2 pd.base pd.base.length) ≤ Nat.card (chainGrp u1 u2 pd.base 0) := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hcs := @card_step NativeSporadic.Co1 Vec24 _ co1Act hfin Odd.co1Act_mul' Odd.co1Act_one'
   have hbase := InvFam.bnd_spec hP.base
   have key : ∀ n, n ≤ pd.base.length →
@@ -256,9 +236,9 @@ theorem lit_chain_card (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK
         intro l hl
         rw [mem_chainGrp]
         refine ⟨hfix l hl u1 (by simp), hfix l hl u2 (by simp), fun j hj => hfix l hl _ ?_⟩
-        exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (take_mem hj hn'.le))
+        exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (KC.LQT.FU.mem_take_getD hj hn'.le))
       obtain ⟨t, ht, hinj⟩ := InvFam.vec_family (chainGrp u1 u2 pd.base n) (hP.tree n hn')
-        (hbase _ (getD_mem_of_lt 0 hn')) (fun l => regG (getL 0 (pd.lv.getD n []) l))
+        (hbase _ (getD_mem' 0 hn')) (fun l => regG (getL 0 (pd.lv.getD n []) l))
         (fun l hl => hmem _ (InvFam.getL_mem hl))
         (fun l hl v => by rw [lit_act hW (hIr _ (InvFam.getL_mem hl))]; rfl)
       have horb : pd.sz.getD n 0 ≤
@@ -313,7 +293,7 @@ theorem lit_g (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) 
     List.mem_cons_self
   rw [mem_chainGrp]
   exact ⟨hfix u1 (by simp), hfix u2 (by simp), fun j hj => hfix _
-    (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (getD_mem_of_lt 0 hj)))⟩
+    (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (getD_mem' 0 hj)))⟩
 
 theorem lit_W (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) {x : ℕ}
     (hx : x < 2 ^ 24) (hfx : co1Act (regG pd.g) (toVecD 24 x) = toVecD 24 x) : x ∈ P.W := by
@@ -340,7 +320,7 @@ theorem lit_W_lt {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) {x : ℕ} (
 
 theorem lit_lab {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) {w : ℕ} (hw : w ∈ P.W) :
     labC P.PV P.LB w = labU6 w :=
-  beq_iff.1 (InvFam.allL_iff.1 hP.labT w hw)
+  beq_eq_true.1 (InvFam.allL_iff.1 hP.labT w hw)
 
 theorem lit_W_xor (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) {x y : ℕ}
     (hx : x ∈ P.W) (hy : y ∈ P.W) : (x ^^^ y) ∈ P.W := by
@@ -353,7 +333,7 @@ theorem lit_W_xor (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd
     unfold CFSG.KC.Co1Fix.fixListK at h2
     simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq] at h2
     rw [lit_act hW hg, (h2.1.2 z hz).1.2]
-  rw [toVecD_xor, co1Act_add, hfx x hx, hfx y hy]
+  rw [toVecD_xor, KC.Co1Orb.co1Act_add', hfx x hx, hfx y hy]
 
 theorem lit_W_zero (hW : U6OK W) {pd : PrimeData} {P : PrimeW} (hP : PrimeOK W pd P) : 0 ∈ P.W :=
   lit_W hW hP (by norm_num) (by rw [toVecD_zero, co1Act_zero])
@@ -401,7 +381,7 @@ theorem lit_tuple_mem (hW : U6OK W) (hL : LSpec labU6) {pd : PrimeData} {P : Pri
     · change codeOf (co1Act n (toVecD 24 u2)) = u2
       rw [hnu.2, codeOf_toVecD hu₂]
   · intro i hi _
-    exact hc _ (getD_mem_of_lt 0 hi)
+    exact hc _ (getD_mem' 0 hi)
   · intro m _
     rw [xcK_eq, xcK_eq, lit_lab hP (hxW _ hc m), lit_lab hP (hxW _ hbW m)]
     have hc' : ∀ v ∈ pd.b.map f, v < 2 ^ 24 := fun v hv => lit_W_lt hP (hc v hv)
@@ -416,13 +396,13 @@ theorem lit_card_le_t_inf (hW : U6OK W) (hL : LSpec labU6) {pd : PrimeData} {P :
     (hNu : ∀ n ∈ N, co1Act n (toVecD 24 u1) = toVecD 24 u1 ∧
       co1Act n (toVecD 24 u2) = toVecD 24 u2) :
     Nat.card N ≤ pd.t * Nat.card ↥(N ⊓ chainGrp u1 u2 pd.base pd.base.length) := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have htake := hP.shape
   have htl : (tupsK (labC P.PV P.LB) P.W pd.b u1 u2).length ≤ pd.t := by
-    have h := ble_iff.1 hP.tup
+    have h := ble_gl.1 hP.tup
     rwa [lenLL_eq] at h
   let bvec : Fin pd.b.length → Vec24 := fun i => toVecD 24 (pd.b.getD i 0)
-  have horbit := CFSG.Sporadic.Co1.Module.Pairs.ncard_orbit_mul_card_inf_stabilizer N bvec
+  have horbit := ncard_orbit_mul_card_inf N bvec
   have horb_le : (MulAction.orbit N bvec).ncard ≤ pd.t := by
     let T : Set (List ℕ) := {l | l ∈ tupsK (labC P.PV P.LB) P.W pd.b u1 u2}
     have hsub : MulAction.orbit N bvec ⊆
@@ -494,19 +474,9 @@ theorem lit_card_le_tk (hW : U6OK W) (hL : LSpec labU6) {pd : PrimeData} {P : Pr
     (hNu : ∀ n ∈ N, co1Act n (toVecD 24 u1) = toVecD 24 u1 ∧
       co1Act n (toVecD 24 u2) = toVecD 24 u2) :
     Nat.card N ≤ pd.t * pd.k := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   refine (lit_card_le_t_inf hW hL hP N hNW hNu).trans (Nat.mul_le_mul_left _ ?_)
   exact (Subgroup.card_le_of_le inf_le_right).trans (lit_chain_le_k hW hP hU)
-
-theorem enc_inj {x y : ℕ} (hx : Canon x) (hy : Canon y)
-    (e : rowsMatrix 24 (unpackR 24 x) = rowsMatrix 24 (unpackR 24 y)) : x = y :=
-  eq_of_unpackR hx hy (rowsMatrix_injective_of_valid (validRows_unpackR x) (validRows_unpackR y) e)
-
-theorem pm_inv_of {x : NativeSporadic.Co1} {A B : ℕ} (hx : PM x A) (h : mulF 24 A B = idF 24) :
-    PM x⁻¹ B := by
-  unfold PM at *
-  refine matHom_inv_eq ?_
-  rw [hx, rM_mul, h, unpackR_idF, rowsMatrix_idRows]
 
 theorem right_family (C : Subgroup NativeSporadic.Co1) {U : List ℕ} {ng n : ℕ} {T : STree}
     (hT : T.OK (actR U) ng (idF 24) 576 n) (gen : ℕ → NativeSporadic.Co1)
@@ -521,7 +491,7 @@ theorem right_family (C : Subgroup NativeSporadic.Co1) {U : List ℕ} {ng n : �
     (fun l _ y _ => by unfold actR; rw [CFSG.KC.F2W.mulW_eq]; exact canon_mulF _ _)
     (fun l hl y _ => by
       unfold actR
-      rw [CFSG.KC.F2W.mulW_eq, ← rM_mul, inv_inv, ← hU l hl])
+      rw [CFSG.KC.F2W.mulW_eq, ← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, inv_inv, ← hU l hl])
     (fun x y hx hy e => enc_inj hx hy e)
   have hone : rowsMatrix 24 (unpackR 24 (idF 24)) = 1 := by rw [unpackR_idF, rowsMatrix_idRows]
   refine ⟨fun i => (t i)⁻¹, fun i hi => ⟨C.inv_mem (ht i hi).1, ?_⟩, fun i hi j hj e => hd i hi j hj ?_⟩
@@ -534,7 +504,7 @@ theorem lit_class (hW : U6OK W) :
     60 * Nat.card ↥(chainGrp u1 u2 data11.base data11.base.length ⊓
       Subgroup.centralizer ({regG data11.g} : Set NativeSporadic.Co1)) ≤
       Nat.card (chainGrp u1 u2 data11.base data11.base.length) := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   set K := chainGrp u1 u2 data11.base data11.base.length with hK
   have hcl : ∀ i ∈ cls11, i < 67 := lit_idx hW hW.clIdx
   have hfix := lit_fix hW hcl hW.clFix
@@ -543,11 +513,11 @@ theorem lit_class (hW : U6OK W) :
     have hm : getL 0 cls11 l ∈ cls11 := InvFam.getL_mem (by rw [hW.clLen]; exact hl)
     rw [hK, mem_chainGrp]
     refine ⟨hfix _ hm u1 (by simp), hfix _ hm u2 (by simp), fun j hj => hfix _ hm _ ?_⟩
-    exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (getD_mem_of_lt 0 hj))
+    exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (getD_mem' 0 hj))
   have hpm : ∀ l < 2, PM (regG (getL 0 cls11 l)) (W.reg (getL 0 cls11 l)) := fun l hl =>
     lit_pm hW (hcl _ (InvFam.getL_mem (by rw [hW.clLen]; exact hl)))
   have hinv : ∀ l < 2, PM (regG (getL 0 cls11 l))⁻¹ (getL 0 W.X l) := fun l hl =>
-    pm_inv_of (hpm l hl) (beq_iff.1 ((allN_iff _ _).1 hW.clInv l hl))
+    pm_inv_of (hpm l hl) (beq_eq_true.1 ((allN_iff _ _).1 hW.clInv l hl))
   have hg11 : data11.g < 67 := by decide
   have hg := lit_pm hW hg11
   obtain ⟨t, ht, hd⟩ := InvFam.sort_family K (fun g M => matHom g * M * matHom g⁻¹)
@@ -558,8 +528,8 @@ theorem lit_class (hW : U6OK W) :
     (fun l _ y _ => by unfold actH; rw [CFSG.KC.F2W.mulW_eq]; exact canon_mulF _ _)
     (fun l hl y _ => by
       unfold actH
-      have hl' : l < cls11.length := by rw [← InvFam.lenL_eq, hW.clLen]; exact hl
-      rw [CFSG.KC.F2W.mulW_eq, CFSG.KC.F2W.mulW_eq, ← rM_mul, ← rM_mul, getL_map _ _ l hl',
+      have hl' : l < cls11.length := by rw [← KC.Co1Sub.lenL_eq_length, hW.clLen]; exact hl
+      rw [CFSG.KC.F2W.mulW_eq, CFSG.KC.F2W.mulW_eq, ← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, ← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, getL_map _ _ l hl',
         ← hpm l hl, ← hinv l hl])
     (fun x y hx hy e => enc_inj hx hy e)
   have hroot : rowsMatrix 24 (unpackR 24 (W.reg data11.g)) = matHom (regG data11.g) := hg.symm
@@ -585,13 +555,13 @@ theorem normK_spec {x g : NativeSporadic.Co1} {X G p : ℕ} (hx : PM x X) (hg : 
   have h1 := pm_mul hx hg
   have h2 := pm_mul (pm_pow hg (j + 1)) hx
   unfold PM at h1 h2
-  rw [h1, h2, beq_iff.1 hj]
+  rw [h1, h2, beq_eq_true.1 hj]
 
 theorem lit_norm (hW : U6OK W) :
     71 ≤ Nat.card ↥(Subgroup.normalizer ((Subgroup.zpowers (regG data5.g) :
       Subgroup NativeSporadic.Co1) : Set NativeSporadic.Co1) ⊓
         (vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2))) := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hn : ∀ i ∈ nrm5, i < 67 := lit_idx hW hW.nIdx
   have hfix := lit_fix hW hn hW.nFix
   have hg5 : data5.g < 67 := by decide
@@ -602,11 +572,11 @@ theorem lit_norm (hW : U6OK W) :
     intro l hl
     have hm : getL 0 nrm5 l ∈ nrm5 := InvFam.getL_mem (by rw [hW.nLen]; exact hl)
     obtain ⟨j, hj⟩ := normK_spec (lit_pm hW (hn _ hm)) hg (InvFam.allL_iff.1 hW.nNorm _ hm)
-    exact Subgroup.mem_inf.2 ⟨mem_normalizer_zpowers hj,
+    exact Subgroup.mem_inf.2 ⟨mem_normalizer_zpowers_of_mul_eq hj,
       Subgroup.mem_inf.2 ⟨hfix _ hm u1 (by simp), hfix _ hm u2 (by simp)⟩⟩
   obtain ⟨x, hx, hd⟩ := right_family _ hW.nT (fun l => regG (getL 0 nrm5 l)) hgen
     (fun l hl => by
-      rw [getL_map _ _ l (by rw [← InvFam.lenL_eq, hW.nLen]; exact hl)]
+      rw [getL_map _ _ l (by rw [← KC.Co1Sub.lenL_eq_length, hW.nLen]; exact hl)]
       exact lit_pm hW (hn _ (InvFam.getL_mem (by rw [hW.nLen]; exact hl))))
   have h120 : (71 : ℕ) ≤ 120 := by norm_num
   exact h120.trans (le_card_of_inj x (fun i hi => (hx i hi).1) hd)
@@ -636,7 +606,7 @@ theorem lit_s0 (hW : U6OK W) :
       S ≤ vstab (toVecD 24 u1) ⊓ vstab (toVecD 24 u2) ∧
       ∀ A : Subgroup NativeSporadic.Co1, A ≤ S → (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) →
         Nat.card A < 243 := by
-  have hfin := finite_co1
+  have hfin := CFSG.Sporadic.Co1.Module.finite_co1
   have hs : ∀ i ∈ s0gens, i < 67 := lit_idx hW hW.sIdx
   have hfix := lit_fix hW hs hW.sFix
   have hlen : ∀ l < 3, getL 0 s0gens l ∈ s0gens := fun l hl =>
@@ -644,7 +614,7 @@ theorem lit_s0 (hW : U6OK W) :
   set gen : ℕ → NativeSporadic.Co1 := fun l => regG (getL 0 s0gens l) with hgdef
   set S := Subgroup.closure (Set.range fun l : Fin 3 => gen l) with hS
   have hgS : ∀ l < 3, gen l ∈ S := fun l hl => Subgroup.subset_closure ⟨⟨l, hl⟩, rfl⟩
-  have hl3 : ∀ l < 3, l < s0gens.length := fun l hl => by rw [← InvFam.lenL_eq, hW.sLen]; exact hl
+  have hl3 : ∀ l < 3, l < s0gens.length := fun l hl => by rw [← KC.Co1Sub.lenL_eq_length, hW.sLen]; exact hl
   have hpmg : ∀ l < 3, PM (gen l) (getL 0 (s0gens.map W.reg) l) := fun l hl => by
     rw [getL_map _ _ l (hl3 l hl)]
     exact lit_pm hW (hs _ (hlen l hl))
@@ -658,7 +628,7 @@ theorem lit_s0 (hW : U6OK W) :
     apply matHom_injective
     have h := pm_pow (hpmg l hl) (getL 0 s0ord l)
     unfold PM at h
-    rw [h, getL_map _ _ l (hl3 l hl), beq_iff.1 ((allN_iff _ _).1 hW.sOrd l hl), map_one, unpackR_idF,
+    rw [h, getL_map _ _ l (hl3 l hl), beq_eq_true.1 ((allN_iff _ _).1 hW.sOrd l hl), map_one, unpackR_idF,
       rowsMatrix_idRows]
   have hmulr : ∀ y, (∃ i < 729, PM y (valF 576 (W.s0.tab i))) → ∀ l < 3,
       ∃ i < 729, PM (y * gen l) (valF 576 (W.s0.tab i)) := by
@@ -716,7 +686,7 @@ theorem lit_s0 (hW : U6OK W) :
     intro i hi hne
     have hw := (allN_iff _ _).1 hW.sW i hi
     unfold witK at hw
-    have hw0 : Nat.beq (W.c0 i) 0 = false := beq_false_of_ne hne
+    have hw0 : Nat.beq (W.c0 i) 0 = false := nbeqF hne
     rw [hw0] at hw
     change andB _ _ = true at hw
     obtain ⟨hw1, hw2⟩ := andB_true_iff.1 hw
@@ -728,14 +698,14 @@ theorem lit_s0 (hW : U6OK W) :
       have h := (allN_iff _ _).1 hw1 t ht
       obtain ⟨h1, h2⟩ := andB_true_iff.1 h
       obtain ⟨h2, h3⟩ := andB_true_iff.1 h2
-      have hj := blt_iff.1 h1
-      have hk := blt_iff.1 h2
+      have hj := blt_eq_true.1 h1
+      have hk := blt_eq_true.1 h2
       refine ⟨hj, hk, matHom_injective ?_⟩
       have e1 := pm_mul (hx _ hj).2 (hx i hi).2
       have e2 := pm_mul (hx _ hk).2 (hx _ hj).2
       unfold PM at e1 e2
       rw [e1, e2, ← CFSG.KC.F2W.mulW_eq, ← CFSG.KC.F2W.mulW_eq]
-      exact congrArg _ (congrArg _ (beq_iff.1 h3))
+      exact congrArg _ (congrArg _ (beq_eq_true.1 h3))
     have hdist := hw2
     simp only [andB_true_iff] at hdist
     obtain ⟨d01, d02, d12, d0i, d1i, d2i⟩ := hdist

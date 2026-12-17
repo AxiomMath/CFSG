@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticTorusDefs
 public import CFSG.RankThree.PartOne.KC.OrthogonalCommutatorBlock
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -58,7 +59,7 @@ theorem spFmap_comm {p : ℕ} (hr : 1 ≤ r) (hp : Odd p) {x : StatedSp r K} (hx
           rw [Matrix.mul_assoc _ Mi M, hMinv, Matrix.mul_one]
       _ = X * M := by rw [h2']
   rw [spFmap_apply, spFmap_apply, spEquiv_apply, spEquiv_apply, ← hX, ← hM,
-    SteinbergBY.map_mulVec_ringEquiv', Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, h3]
+    coord_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, h3]
 
 end Comm
 
@@ -128,7 +129,7 @@ theorem spFmap_mulVec_symm (g : SemiGSp r K)
     (((g.left : GL (Fin r ⊕ Fin r) K)⁻¹ : GL (Fin r ⊕ Fin r) K) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hMi
   have h1 : (spFmap g).symm v = fun i => g.right.symm ((Mi *ᵥ v) i) := rfl
-  rw [spFmap_apply, h1, SteinbergBY.map_mulVec_ringEquiv']
+  rw [spFmap_apply, h1, coord_mulVec]
   have h2 : (fun i => g.right (g.right.symm ((Mi *ᵥ v) i))) = Mi *ᵥ v :=
     funext fun i => RingEquiv.apply_symm_apply _ _
   rw [h2, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]

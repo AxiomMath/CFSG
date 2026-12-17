@@ -8,6 +8,9 @@ public import Mathlib.Algebra.Field.ZMod
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_5
 
 public section
 
@@ -142,22 +145,6 @@ theorem conjLinear_eq_one_iff (hC : Subgroup.centralizer (V : Set G) ≤ V) (g :
 
 end ConjLinear
 
-theorem card_linearEquiv_eq {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
-    [FiniteDimensional (ZMod 2) E] {n : ℕ} (hn : finrank (ZMod 2) E = n) :
-    Nat.card (E ≃ₗ[ZMod 2] E) = Nat.card (GL (Fin n) (ZMod 2)) := by
-  let b := (Module.finBasisOfFinrankEq (ZMod 2) E hn).equivFun
-  let e₁ : (E ≃ₗ[ZMod 2] E) ≃ ((Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :=
-    { toFun := fun f => b.symm.trans (f.trans b)
-      invFun := fun g => b.trans (g.trans b.symm)
-      left_inv := fun f => by ext x; simp
-      right_inv := fun g => by ext x; simp }
-  rw [Nat.card_congr e₁]
-  exact Nat.card_congr ((Matrix.GeneralLinearGroup.toLin.trans
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv _ _)).symm.toEquiv)
-
-theorem card_GL_three_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
 theorem card_V3 : Nat.card (Multiplicative V3) = 8 := by
   rw [Nat.card_eq_fintype_card]
   decide
@@ -248,7 +235,7 @@ theorem card_dvd [Finite K] : Nat.card K ∣ 1344 := by
     have h2 : 2 ^ finrank (ZMod 2) (Additive ε.range) = 2 ^ 3 := h1.symm.trans (by norm_num)
     exact Nat.pow_right_injective le_rfl h2
   have hGL : Nat.card (Additive ε.range ≃ₗ[ZMod 2] Additive ε.range) = 168 := by
-    rw [card_linearEquiv_eq hrank, card_GL_three_two]
+    rw [card_linearEquiv hrank, card_GL_three_two]
   have hker : (conjLinear ε.range).ker = ε.range := by
     ext g
     rw [MonoidHom.mem_ker, conjLinear_eq_one_iff _ h.centralizer_le]
@@ -272,13 +259,10 @@ end AffHyp
 
 @[expose] def powZ4 (ρ : K) (i : ZMod 4) : K := ρ ^ i.val
 
-theorem pow_mod4 {ρ : K} (hρ : ρ ^ 4 = 1) (n : ℕ) : ρ ^ (n % 4) = ρ ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 4, pow_add, pow_mul, hρ, one_pow, mul_one]
-
 theorem powZ4_add {ρ : K} (hρ : ρ ^ 4 = 1) (i j : ZMod 4) :
     powZ4 ρ (i + j) = powZ4 ρ i * powZ4 ρ j := by
   unfold powZ4
-  rw [ZMod.val_add, pow_mod4 hρ, pow_add]
+  rw [ZMod.val_add, pow_mod_four hρ, pow_add]
 
 theorem powZ4_zero (ρ : K) : powZ4 ρ 0 = 1 := by simp [powZ4]
 
@@ -623,5 +607,22 @@ theorem rels_of_finCheck {ε : Multiplicative V3 →* K} {a : Fin 3 → K}
   · rw [← hπ, ← hπ, hrel r hr]
   · rw [← hπ, hEw j]
     exact congrArg vecEquiv.permCongrHom (c.piHom_eps _)
+
+end CFSG.CGT.T75JM
+
+end
+
+namespace CFSG.CGT.T75JM
+
+public theorem evalWord3_cons {H : Type*} [Group H] (x : Fin 3 → H) (p : Fin 3 × Bool)
+    (w : List (Fin 3 × Bool)) :
+    evalWord3 x (p :: w) = (if p.2 then x p.1 else (x p.1)⁻¹) * evalWord3 x w := by
+  simp [evalWord3]
+
+end CFSG.CGT.T75JM
+
+namespace CFSG.CGT.T75JM
+
+public theorem evalWord3_nil {H : Type*} [Group H] (x : Fin 3 → H) : evalWord3 x [] = 1 := rfl
 
 end CFSG.CGT.T75JM

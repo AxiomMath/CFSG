@@ -162,7 +162,7 @@ theorem seitzBridgeRest : SeitzBridgeRest := by
             CFSG.TauCetiBridge.Twisted.twistedBridge_trialityD4 q hv hq (by decide) e⟩
   | suzuki m =>
     have hm : 1 ≤ m := (LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1
-    exact bridgeTuple_of_suzuki hm (CFSG.SectionRank.suzukiModel_of_mulEquiv e
+    exact bridgeTuple_of_suzuki hm (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv))
   | reeG2 a =>
     have ha : 1 ≤ a := by

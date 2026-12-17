@@ -3,8 +3,8 @@ module
 public import Certificates.Kernel.MonsterB.Short3014Orbit
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Monster.B.Short.AxisAction
-public import CFSG.Monster.B.Short.OrbitCertBase
 public import CFSG.Monster.B.Short.OrbitSpec
+public meta import Certificates.Data.CFSGNative.MonsterB.Short
 
 public section
 

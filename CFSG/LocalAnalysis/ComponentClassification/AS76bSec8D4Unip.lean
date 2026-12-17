@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Comm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -16,43 +20,27 @@ section Basic
 
 variable [CharP K 2] (σ : K ≃+* K)
 
-theorem add_self_d4 (c : K) : c + c = 0 :=
-  CharTwo.add_self_eq_zero c
-
-theorem mul_eq_comm_mul_d4 {G : Type*} [Group G] (x y : G) : x * y = ⁅x, y⁆ * y * x := by
-  simp only [commutatorElement_def]
-  group
-
-theorem mul_mul_of_commute_d4 {G : Type*} [Group G] {x y : G} (h : Commute x y) (r : G) :
-    x * (y * r) = y * (x * r) := by
-  rw [← mul_assoc, h.eq, mul_assoc]
-
-theorem mul_mul_of_eq_d4 {G : Type*} [Group G] {x y z : G} (h : x * y = y * x * z) (r : G) :
-    x * (y * r) = y * (x * (z * r)) := by
-  rw [← mul_assoc, h]
-  group
-
 theorem d4x₁_mul_self
     (c : K) : d4x₁ K σ c * d4x₁ K σ c = 1 := by
-  rw [← d4x₁_add, add_self_d4, d4x₁_zero]
+  rw [← d4x₁_add, add_self_K, d4x₁_zero]
 
 theorem d4x₃_mul_self
     (c : K) : d4x₃ K σ c * d4x₃ K σ c = 1 := by
-  rw [← d4x₃_add, add_self_d4, d4x₃_zero]
+  rw [← d4x₃_add, add_self_K, d4x₃_zero]
 
 theorem d4x₄_mul_self
     (c : K) : d4x₄ K σ c * d4x₄ K σ c = 1 := by
-  rw [← d4x₄_add, add_self_d4, d4x₄_zero]
+  rw [← d4x₄_add, add_self_K, d4x₄_zero]
 
 variable (K) in
 theorem d4x₂_mul_self
     (c : K) : d4x₂ K c * d4x₂ K c = 1 := by
-  rw [← d4x₂_add, add_self_d4, d4x₂, pinnedX_zero]
+  rw [← d4x₂_add, add_self_K, d4x₂, pinnedX_zero]
 
 variable (K) in
 theorem d4x₆_mul_self
     (c : K) : d4x₆ K c * d4x₆ K c = 1 := by
-  rw [← d4x₆_add, add_self_d4, d4x₆, pinnedX_zero]
+  rw [← d4x₆_add, add_self_K, d4x₆, pinnedX_zero]
 
 omit [CharP K 2] in
 variable (K) in
@@ -95,7 +83,7 @@ variable [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
 theorem d4x₅_mul_d4x₂
     (e b : K) :
     d4x₅ K e * d4x₂ K b = d4x₂ K b * d4x₅ K e * d4x₆ K (e * b) := by
-  rw [mul_eq_comm_mul_d4, comm_d4x₅_d4x₂, (commute_d4x₆_d4x₂ K (e * b) b).eq, mul_assoc,
+  rw [mul_eq_commutatorElement_mul, comm_d4x₅_d4x₂, (commute_d4x₆_d4x₂ K (e * b) b).eq, mul_assoc,
     (commute_d4x₅_d4x₆ K e (e * b)).symm.eq, ← mul_assoc]
 
 include hσ in
@@ -103,7 +91,7 @@ theorem d4x₄_mul_d4x₃
     (d c : K) :
     d4x₄ K σ d * d4x₃ K σ c =
       d4x₃ K σ c * d4x₄ K σ d * d4x₆ K (d * c + σ (d * c) + σ (σ (d * c))) := by
-  rw [mul_eq_comm_mul_d4, comm_d4x₄_d4x₃ σ hσ,
+  rw [mul_eq_commutatorElement_mul, comm_d4x₄_d4x₃ σ hσ,
     (commute_d4x₆_d4x₃ σ (d * c + σ (d * c) + σ (σ (d * c))) c).eq, mul_assoc,
     (commute_d4x₄_d4x₆ σ d (d * c + σ (d * c) + σ (σ (d * c)))).symm.eq, ← mul_assoc]
 
@@ -150,7 +138,7 @@ theorem d4v_mul_d4x₄
     (b c d e f d' : K) :
     d4v K σ b c d e f * d4x₄ K σ d' = d4v K σ b c (d + d') e f := by
   simp only [d4v, mul_assoc]
-  rw [(commute_d4x₄_d4x₆ σ d' f).symm.eq, mul_mul_of_commute_d4 (commute_d4x₅_d4x₄ σ e d'),
+  rw [(commute_d4x₄_d4x₆ σ d' f).symm.eq, swap_of_commute (commute_d4x₅_d4x₄ σ e d'),
     (d4x_merge σ d d' _).2.2.1]
 
 include hσ in
@@ -159,17 +147,17 @@ theorem d4v_mul_d4x₃
     d4v K σ b c d e f * d4x₃ K σ c' =
       d4v K σ b (c + c') d e ((d * c' + σ (d * c') + σ (σ (d * c'))) + f) := by
   simp only [d4v, mul_assoc]
-  rw [(commute_d4x₆_d4x₃ σ f c').eq, mul_mul_of_commute_d4 (commute_d4x₅_d4x₃ σ e c'),
-    mul_mul_of_eq_d4 (d4x₄_mul_d4x₃ σ hσ d c'), (d4x_merge σ c c' _).2.1,
-    mul_mul_of_commute_d4 (commute_d4x₅_d4x₆ K e _).symm, (d4x_merge σ _ f 1).2.2.2.2.2]
+  rw [(commute_d4x₆_d4x₃ σ f c').eq, swap_of_commute (commute_d4x₅_d4x₃ σ e c'),
+    swap_of_rel (d4x₄_mul_d4x₃ σ hσ d c'), (d4x_merge σ c c' _).2.1,
+    swap_of_commute (commute_d4x₅_d4x₆ K e _).symm, (d4x_merge σ _ f 1).2.2.2.2.2]
 
 theorem d4v_mul_d4x₂
     (b c d e f b' : K) :
     d4v K σ b c d e f * d4x₂ K b' = d4v K σ (b + b') c d e (e * b' + f) := by
   simp only [d4v, mul_assoc]
-  rw [(commute_d4x₆_d4x₂ K f b').eq, mul_mul_of_eq_d4 (d4x₅_mul_d4x₂ e b'),
-    mul_mul_of_commute_d4 (commute_d4x₄_d4x₂ σ d b'),
-    mul_mul_of_commute_d4 (commute_d4x₃_d4x₂ σ c b'), (d4x_merge σ b b' _).1,
+  rw [(commute_d4x₆_d4x₂ K f b').eq, swap_of_rel (d4x₅_mul_d4x₂ e b'),
+    swap_of_commute (commute_d4x₄_d4x₂ σ d b'),
+    swap_of_commute (commute_d4x₃_d4x₂ σ c b'), (d4x_merge σ b b' _).1,
     (d4x_merge σ _ f 1).2.2.2.2.2]
 
 include hσ in
@@ -203,8 +191,8 @@ theorem d4v_mul_self
     d4v K σ b c d e f * d4v K σ b c d e f =
       d4x₆ K (b * e + (c * d + σ (c * d) + σ (σ (c * d)))) := by
   rw [d4v_mul σ hσ, ← (d4v_single σ _).2.2.2.2]
-  refine d4v_congr σ (add_self_d4 b) (add_self_d4 c) (add_self_d4 d) (add_self_d4 e) ?_
-  have hf : f + f = 0 := add_self_d4 f
+  refine d4v_congr σ (add_self_K b) (add_self_K c) (add_self_K d) (add_self_K e) ?_
+  have hf : f + f = 0 := add_self_K f
   rw [mul_comm d c]
   linear_combination (mul_comm e b + hf)
 
@@ -214,7 +202,7 @@ theorem d4x₂_conj_d4v
     d4x₂ K β * d4v K σ b c d e f * (d4x₂ K β)⁻¹ = d4v K σ b c d e (e * β + f) := by
   rw [d4x₂_inv, ← (d4v_single σ β).1, d4v_mul σ hσ, d4v_mul σ hσ]
   refine d4v_congr σ ?_ (by ring) (by ring) (by ring) ?_
-  · linear_combination add_self_d4 β
+  · linear_combination add_self_K β
   · simp only [mul_zero, zero_mul, map_zero, add_zero, zero_add]
 
 include hσ in
@@ -224,7 +212,7 @@ theorem d4x₃_conj_d4v
       d4v K σ b c d e (d * γ + σ (d * γ) + σ (σ (d * γ)) + f) := by
   rw [d4x₃_inv, ← (d4v_single σ γ).2.1, d4v_mul σ hσ, d4v_mul σ hσ]
   refine d4v_congr σ (by ring) ?_ (by ring) (by ring) ?_
-  · linear_combination add_self_d4 γ
+  · linear_combination add_self_K γ
   · simp only [mul_zero, zero_mul, map_zero, add_zero, zero_add]
 
 include hσ in
@@ -291,7 +279,7 @@ theorem d4v_inv
     (d4v K σ b c d e f)⁻¹ = d4v K σ b c d e (b * e + (c * d + σ (c * d) + σ (σ (c * d))) + f) := by
   refine inv_eq_of_mul_eq_one_right ?_
   rw [d4v_mul σ hσ, ← d4v_zero σ]
-  refine d4v_congr σ (add_self_d4 b) (add_self_d4 c) (add_self_d4 d) (add_self_d4 e) ?_
+  refine d4v_congr σ (add_self_K b) (add_self_K c) (add_self_K d) (add_self_K e) ?_
   rw [mul_comm d c, mul_comm e b]
   linear_combination ((c * d + σ (c * d) + σ (σ (c * d))) + b * e + f) * (CharTwo.two_eq_zero : (2
       : K) = 0)

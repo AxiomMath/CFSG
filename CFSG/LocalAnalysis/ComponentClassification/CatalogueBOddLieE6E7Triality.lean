@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.OddE6AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddTrialityAllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem odd_E6_index_two_B_under_proper_subgroup_B
       TwoComponents.badSubgroup (Subgroup.normalizer (S : Set G)) = ⊥) ∧
     CentralTwoBInclusion.Property G := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hmodel.2
-  have hKodd := odd_card_of_card_eq_odd_prime_pow hmodel.1.1 hp2 hK
+  have hKodd := odd_card hmodel.1.1 hp2 hK
   have hbad : ∀ S : Subgroup G, S ≠ ⊥ → IsPGroup 2 S →
       TwoComponents.badSubgroup (Subgroup.normalizer (S : Set G)) = ⊥ :=
     fun S hne htwo => CatalogueBOrthogonalIndexTwoB.local_bad_eq_bot_of_coordinate_model hnonab
@@ -42,7 +43,7 @@ theorem odd_E7_index_two_B_under_proper_subgroup_B
       TwoComponents.badSubgroup (Subgroup.normalizer (S : Set G)) = ⊥) ∧
     CentralTwoBInclusion.Property G := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E7 hmodel.2
-  have hKodd := odd_card_of_card_eq_odd_prime_pow hmodel.1.1 hp2 hK
+  have hKodd := odd_card hmodel.1.1 hp2 hK
   have hbad : ∀ S : Subgroup G, S ≠ ⊥ → IsPGroup 2 S →
       TwoComponents.badSubgroup (Subgroup.normalizer (S : Set G)) = ⊥ :=
     fun S hne htwo => CatalogueBOrthogonalIndexTwoB.local_bad_eq_bot_of_coordinate_model hnonab

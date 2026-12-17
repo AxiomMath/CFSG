@@ -20,15 +20,15 @@ theorem rootE_mul_self
     (a : Bool × Fin 4) : rootE a * rootE a = 1 := by
   obtain ⟨b, s⟩ := a
   cases b
-  · exact yE_mul_self s
-  · exact xE_mul_self s
+  · exact CertificateChecks.Batch17000.yE_mul_self_1 s
+  · exact CertificateChecks.Batch17000.xE_mul_self_0 s
 
 theorem rootE_coe (a : Bool × Fin 4) :
     (rootE a : Matrix (Fin 5) (Fin 5) (ZMod 2)) = toMat (rootB a) := by
   obtain ⟨b, s⟩ := a
   cases b
-  · exact yM_eq_toMat s
-  · exact xM_eq_toMat s
+  · exact CertificateChecks.Batch17026.yM_eq_toMat_2 s
+  · exact CertificateChecks.Batch17026.xM_eq_toMat_1 s
 
 theorem rootProd_cons (a : Bool × Fin 4) (l : List (Bool × Fin 4)) :
     rootProd (a :: l) = rootE a * rootProd l := rfl
@@ -95,9 +95,6 @@ theorem act_eq_of_words
   rw [e, ← rootProd_append]
   exact rootProd_mem_Ugrp h
 
-theorem add_self_zmod2 (x : V) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 @[expose] def Th (s : Fin 4) : V →ₗ[ZMod 2] V := ρ (yE s) + ρ (xE s * yE s)
 
 theorem Th_apply (s : Fin 4) (x : V) : Th ρ s x = ρ (yE s) x + ρ (xE s * yE s) x := rfl
@@ -140,23 +137,14 @@ theorem Th_mem_fixU
   rcases decomp_up (s := s) (show IsUpU (u : Matrix (Fin 5) (Fin 5) (ZMod 2)) from hu) with h | h
   · exact fix_of_Qs ρ hx h
   · have hq := fix_of_Qs ρ hx (q := xE s * u) h
-    have e : u = xE s * (xE s * u) := by rw [← mul_assoc, xE_mul_self, one_mul]
+    have e : u = xE s * (xE s * u) := by rw [← mul_assoc, CertificateChecks.Batch17000.xE_mul_self_0, one_mul]
     rw [e, ← act_act, hq]
     change ρ (xE s) (ρ (yE s) x + ρ (xE s * yE s) x) = ρ (yE s) x + ρ (xE s * yE s) x
-    rw [map_add, act_act, act_act, ← mul_assoc, xE_mul_self, one_mul, add_comm]
-
-theorem Th_Th_checks : ∀ s : Fin 4,
-    IsUpU (toMat (rootBM ([(true, s), (false, s)].reverse ++
-      [(false, s), (true, s), (false, s)]))) ∧
-    IsUpU (toMat (rootBM ([(false, s)].reverse ++ [(true, s), (false, s), (true, s), (false, s)])))
-    ∧ IsUpU (toMat (rootBM (([] : List (Bool × Fin 4)).reverse ++ [(false, s), (false, s)]))) ∧
-    IsUpU (toMat (rootBM (([] : List (Bool × Fin 4)).reverse ++
-      [(true, s), (false, s), (false, s)]))) :=
-  Certificates.certificate17022.1
+    rw [map_add, act_act, act_act, ← mul_assoc, CertificateChecks.Batch17000.xE_mul_self_0, one_mul, add_comm]
 
 theorem Th_Th
     (s : Fin 4) {x : V} (hx : x ∈ fixU ρ) : Th ρ s (Th ρ s x) = Th ρ s x := by
-  obtain ⟨h1, h2, h3, h4⟩ := Th_Th_checks s
+  obtain ⟨h1, h2, h3, h4⟩ := CertificateChecks.Batch17022.Th_Th_checks_0 s
   have hx0 : ρ (rootProd []) x = x := by
     rw [show rootProd [] = (1 : G5) from rfl, map_one]
     rfl
@@ -170,18 +158,10 @@ theorem rootProd_eq_of_bits {l l' : List (Bool × Fin 4)}
     rootProd l = rootProd l' :=
   Subtype.ext (by rw [rootProd_coe, rootProd_coe, h])
 
-theorem comm_checks : ∀ s t : Fin 4, (s.val + 2 ≤ t.val ∨ t.val + 2 ≤ s.val) →
-    rootBM [(false, s), (false, t)] = rootBM [(false, t), (false, s)] ∧
-    rootBM [(true, s), (false, s), (false, t)] = rootBM [(false, t), (true, s), (false, s)] ∧
-    rootBM [(false, s), (true, t), (false, t)] = rootBM [(true, t), (false, t), (false, s)] ∧
-    rootBM [(true, s), (false, s), (true, t), (false, t)] =
-      rootBM [(true, t), (false, t), (true, s), (false, s)] :=
-  Certificates.certificate17022.2.1
-
 theorem Th_comm
     {s t : Fin 4} (hst : s.val + 2 ≤ t.val ∨ t.val + 2 ≤ s.val) (x : V) :
     Th ρ s (Th ρ t x) = Th ρ t (Th ρ s x) := by
-  obtain ⟨h1, h2, h3, h4⟩ := comm_checks s t hst
+  obtain ⟨h1, h2, h3, h4⟩ := CertificateChecks.Batch17022.comm_checks_1 s t hst
   have hx0 : ρ (rootProd []) x = x := by
     rw [show rootProd [] = (1 : G5) from rfl, map_one]
     rfl
@@ -190,48 +170,11 @@ theorem Th_comm
     rootProd_eq_of_bits h4]
   abel
 
-theorem braid_checks : ∀ s : Fin 3,
-    IsUpU (toMat (rootBM (
-      [(true, s.succ), (false, s.succ), (false, s.castSucc), (true, s.succ),
-        (false, s.succ)].reverse ++
-      [(false, s.castSucc), (false, s.succ), (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(false, s.succ), (true, s.castSucc), (false, s.castSucc), (false, s.succ)].reverse ++
-      [(false, s.castSucc), (false, s.succ), (true, s.castSucc),
-        (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(false, s.succ), (false, s.castSucc), (true, s.succ), (false, s.succ)].reverse ++
-      [(false, s.castSucc), (true, s.succ), (false, s.succ), (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(true, s.succ), (false, s.succ), (true, s.castSucc), (false, s.castSucc),
-        (false, s.succ)].reverse ++
-      [(false, s.castSucc), (true, s.succ), (false, s.succ), (true, s.castSucc),
-        (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(true, s.succ), (false, s.succ), (false, s.castSucc), (false, s.succ)].reverse ++
-      [(true, s.castSucc), (false, s.castSucc), (false, s.succ),
-        (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(false, s.succ), (false, s.castSucc), (false, s.succ)].reverse ++
-      [(true, s.castSucc), (false, s.castSucc), (false, s.succ),
-        (true, s.castSucc), (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(false, s.succ), (true, s.castSucc), (false, s.castSucc), (true, s.succ),
-        (false, s.succ)].reverse ++
-      [(true, s.castSucc), (false, s.castSucc), (true, s.succ), (false, s.succ),
-        (false, s.castSucc)]))) ∧
-    IsUpU (toMat (rootBM (
-      [(true, s.succ), (false, s.succ), (true, s.castSucc), (false, s.castSucc),
-        (true, s.succ), (false, s.succ)].reverse ++
-      [(true, s.castSucc), (false, s.castSucc), (true, s.succ), (false, s.succ),
-        (true, s.castSucc), (false, s.castSucc)]))) :=
-  Certificates.certificate17022.2.2.1
-
 theorem Th_braid
     (s : Fin 3) {x : V} (hx : x ∈ fixU ρ) :
     Th ρ s.castSucc (Th ρ s.succ (Th ρ s.castSucc x)) =
       Th ρ s.succ (Th ρ s.castSucc (Th ρ s.succ x)) := by
-  obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := braid_checks s
+  obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩ := CertificateChecks.Batch17022.braid_checks_2 s
   have hx0 : ρ (rootProd []) x = x := by
     rw [show rootProd [] = (1 : G5) from rfl, map_one]
     rfl
@@ -242,15 +185,10 @@ theorem Th_braid
     act_eq_of_words ρ c7 hx, act_eq_of_words ρ c8 hx]
   abel
 
-theorem order_three_checks : ∀ s : Fin 4,
-    (xE s * yE s) * (xE s * yE s) * (xE s * yE s) = 1 ∧ yE s = xE s * sE s * xE s ∧
-      xE s * yE s = sE s * xE s :=
-  Certificates.certificate17022.2.2.2
-
 theorem Th_eq_zero_iff
     (s : Fin 4) {x : V} (hx : x ∈ fixU ρ) :
     Th ρ s x = 0 ↔ ρ (sE s) x = x := by
-  obtain ⟨h3, hy, hxy⟩ := order_three_checks s
+  obtain ⟨h3, hy, hxy⟩ := CertificateChecks.Batch17022.order_three_checks_3 s
   have hxx : ρ (xE s) x = x := hx _ (xE_mem s)
   change ρ (yE s) x + ρ (xE s * yE s) x = 0 ↔ _
   constructor
@@ -260,7 +198,7 @@ theorem Th_eq_zero_iff
       simp only [add_assoc, add_self_zmod2, add_zero, zero_add] at this
       exact this.symm
     have e2 : ρ (xE s * yE s) (ρ (yE s) x) = x := by
-      rw [act_act, mul_assoc, yE_mul_self, mul_one, hxx]
+      rw [act_act, mul_assoc, CertificateChecks.Batch17000.yE_mul_self_1, mul_one, hxx]
     have e4 : ρ (xE s * yE s) (ρ (xE s * yE s) x) = x := by rw [e1, e2]
     have e5 : ρ (xE s * yE s) x = x := by
       have h' := congrArg (ρ (xE s * yE s)) e4

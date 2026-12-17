@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.F6NQIdentify
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -19,22 +22,6 @@ structure F617L2 {D : Type} [Group D] [Finite D] (G₁ G₂ K : Subgroup D) (F :
   mod_eight : p % 8 = 3 ∨ p % 8 = 5
   card_field : Nat.card F = p
 
-theorem normal_centralizer_of_normal {D : Type*} [Group D] {K : Subgroup D} (hKn : K.Normal) :
-    (Subgroup.centralizer (K : Set D)).Normal := by
-  refine ⟨fun z hz g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hz ⊢
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := by simpa using hKn.conj_mem k hk g⁻¹
-  have hc := hz _ hk'
-  calc k * (g * z * g⁻¹) = g * ((g⁻¹ * k * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * k * g)) * g⁻¹ := by rw [hc]
-    _ = g * z * g⁻¹ * k := by group
-
-theorem IsElemAbelian.mono {D : Type*} [Group D] {P P' : Subgroup D} (h : IsElemAbelian 2 P)
-    (hle : P' ≤ P) : IsElemAbelian 2 P' :=
-  ⟨⟨⟨fun a b => Subtype.ext (congrArg (Subtype.val : ↥P → D)
-    (h.1.is_comm.comm ⟨a, hle a.2⟩ ⟨b, hle b.2⟩))⟩⟩, fun x hx => h.2 x (hle hx)⟩
-
 namespace F617Setting
 
 variable {D : Type} [Group D] [Finite D] {G₁ G₂ K : Subgroup D}
@@ -43,14 +30,14 @@ theorem pCoreOf_inf_centralizer (hS : F617Setting G₁ G₂ K) :
     pCoreOf 2 G₂ ⊓ Subgroup.centralizer (K : Set D) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := hS.triple
-  have hCn := normal_centralizer_of_normal hS.normal
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hS.normal
   set M := pCoreOf 2 G₂ ⊓ Subgroup.centralizer (K : Set D) with hM
   have hG₂ : G₂ ≤ Subgroup.normalizer (M : Set D) := fun g hg =>
-    mem_normalizer_of_forall_conj_mem fun m hm =>
+    mem_normalizer_of_forall fun m hm =>
       ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₂ hg) m).mp hm.1,
         hCn.conj_mem m hm.2 g⟩
   have hL₁ : twoResidual G₁ ≤ Subgroup.normalizer (M : Set D) := fun l hl =>
-    mem_normalizer_of_forall_conj_mem fun m hm => by
+    mem_normalizer_of_forall fun m hm => by
       have hc := Subgroup.mem_centralizer_iff.mp hm.2 l (hS.le_left hl)
       rw [hc, mul_assoc, mul_inv_cancel, mul_one]
       exact hm
@@ -69,7 +56,7 @@ theorem inf_centralizer_eq_bot (hS : F617Setting G₁ G₂ K) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h := hS.triple
-  have hCn := normal_centralizer_of_normal hS.normal
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hS.normal
   set N := G₂ ⊓ Subgroup.centralizer (K : Set D) with hN
   set Q₂ := pCoreOf 2 G₂ with hQ₂
   set L₁ := twoResidual G₁ with hL₁
@@ -96,7 +83,7 @@ theorem inf_centralizer_eq_bot (hS : F617Setting G₁ G₂ K) :
   obtain ⟨x, hxL, hxo, -, hxn⟩ := hS.exists_generator
   have hx1 : x ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hxo; norm_num at hxo
   obtain ⟨e, heQK, he1, hex⟩ := exists_ne_one_commute (P := Q₂ ⊓ K)
-    (IsElemAbelian.mono hS.elemAbelian.1 inf_le_left) hS.four_le_card_inf fun q hq => hxn q hq.1
+    (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hS.elemAbelian.1 inf_le_left) hS.four_le_card_inf fun q hq => hxn q hq.1
   set S := Q₂ ⊓ K ⊓ Subgroup.centralizer (L₁ : Set D) with hSdef
   have heS : e ∈ S := by
     refine ⟨heQK, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -107,13 +94,13 @@ theorem inf_centralizer_eq_bot (hS : F617Setting G₁ G₂ K) :
         _ = x⁻¹ * (x * e) * x⁻¹ := by rw [hex]
         _ = e * x⁻¹ := by group
   have hSD : D₂ ≤ Subgroup.normalizer (S : Set D) := fun d hd =>
-    mem_normalizer_of_forall_conj_mem fun s hs => by
+    mem_normalizer_of_forall fun s hs => by
       have hc := Subgroup.mem_centralizer_iff.mp (hD₂C hd) s hs.1.2
       rw [← hc, mul_assoc, mul_inv_cancel, mul_one]
       exact hs
   have hSn : Q₂ ⊔ L₁ ≤ Subgroup.normalizer (S : Set D) := by
-    refine sup_le (fun q hq => mem_normalizer_of_forall_conj_mem fun s hs => ?_)
-      (fun l hl => mem_normalizer_of_forall_conj_mem fun s hs => ?_)
+    refine sup_le (fun q hq => mem_normalizer_of_forall fun s hs => ?_)
+      (fun l hl => mem_normalizer_of_forall fun s hs => ?_)
     · refine ⟨⟨Q₂.mul_mem (Q₂.mul_mem hq hs.1.1) (Q₂.inv_mem hq),
         hS.normal.conj_mem s hs.1.2 q⟩, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
       have hqT : q ∈ G₁ ⊓ G₂ := pCoreOf_le_inf_right h hq
@@ -139,7 +126,7 @@ theorem odd_card_centralizer (hS : F617Setting G₁ G₂ K) :
     Odd (Nat.card (Subgroup.centralizer (K : Set D))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := hS.triple
-  have hCn := normal_centralizer_of_normal hS.normal
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hS.normal
   set C := Subgroup.centralizer (K : Set D) with hC
   have hsyl := isSylowIn_inf_of_isSubnormal (X := C) isSubnormal_top_of_normal
     (isSylowTwoOf_inf_top h)
@@ -175,15 +162,6 @@ theorem exists_inv_mod_pCoreOf (h : IsGoldschmidtTriple G₁ G₂) {w : D} (hw :
   exact ⟨t, t.2, ⟨_, h2, rfl⟩⟩
 
 end F617Setting
-
-theorem isKleinFour_of_card_four_of_mul_self {V : Type*} [Group V] [Finite V]
-    (h4 : Nat.card V = 4) (hsq : ∀ x : V, x * x = 1) : IsKleinFour V := by
-  refine isKleinFour_of_card_four h4 fun hc => ?_
-  obtain ⟨g, hg⟩ := hc.exists_generator
-  have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq g)
-  have h4' : orderOf g = 4 := (orderOf_eq_card_of_forall_mem_zpowers hg).trans h4
-  rw [h4'] at h2
-  norm_num at h2
 
 namespace F617L2
 
@@ -294,7 +272,7 @@ theorem sup_centralizer (hT : F617L2 G₁ G₂ K F p) (eK : ↥K ≃* PSL2 F) :
     K ⊔ Subgroup.centralizer (K : Set D) = twoResidual ⊤ := by
   refine le_antisymm (sup_le (le_twoResidual_of_isComponent hT.component)
     hT.centralizer_le_twoResidual) ?_
-  rw [twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge]
   exact (Subgroup.closure_le _).mpr fun d hd => hT.mem_sup_of_odd eK hd.2
 
 theorem card_centralizer (hT : F617L2 G₁ G₂ K F p) (eK : ↥K ≃* PSL2 F) :
@@ -309,7 +287,7 @@ theorem card_centralizer (hT : F617L2 G₁ G₂ K F p) (eK : ↥K ≃* PSL2 F) :
         (inf_centralizer_self_eq_bot eK)) |>.symm), Subgroup.index_bot]
   have hL₂ : K ⊔ twoResidual G₂ = twoResidual ⊤ := by
     refine le_antisymm (sup_le (le_twoResidual_of_isComponent hT.component)
-      (twoResidual_mono le_top)) ?_
+      (E1.twoResidual_mono le_top)) ?_
     rw [twoResidual_top_eq h]
     exact sup_le (hT.le_left.trans le_sup_left) le_sup_right
   have h2 : K.relIndex (twoResidual ⊤) ∣ Nat.card ↥(twoResidual G₂) := by
@@ -330,7 +308,7 @@ theorem card_centralizer (hT : F617L2 G₁ G₂ K F p) (eK : ↥K ≃* PSL2 F) :
     have hCb : Subgroup.centralizer (K : Set D) = ⊥ := Subgroup.eq_bot_of_card_eq _ h6
     rw [hCb, sup_bot_eq] at hL
     rw [hL]
-    exact twoResidual_mono le_top
+    exact E1.twoResidual_mono le_top
   · exact h6
 
 
@@ -378,7 +356,7 @@ theorem mem_inf_of_commute
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Q₂ ⊓ K ≤ K)).toEquiv]
     exact hT.card_inf eK
   have hVK : IsKleinFour ↥(V.map ρK) := by
-    refine isKleinFour_of_card_four_of_mul_self hVcard fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hVcard fun ⟨_, v, hv, rfl⟩ => Subtype.ext ?_
     rw [Subgroup.coe_mul, ← map_mul, Subgroup.coe_one]
     have hv2 : v * v = 1 := Subtype.ext (by
       rw [Subgroup.coe_mul, ← pow_two]
@@ -452,14 +430,14 @@ theorem exists_inv_centralizer
     ∃ τ ∈ G₁ ⊓ G₂, ∀ c ∈ Subgroup.centralizer (K : Set D), τ * c * τ⁻¹ = c⁻¹ := by
   have h := hT.triple
   have hKn := hT.normal
-  have hCn := normal_centralizer_of_normal hKn
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hKn
   have hC3 := hT.card_centralizer eK
   set C := Subgroup.centralizer (K : Set D) with hC
   obtain ⟨w, hwG, hwo, hwK⟩ : ∃ w ∈ G₂, Odd (orderOf w) ∧ w ∉ K := by
     by_contra hne
     push Not at hne
     apply hT.not_le_right
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     exact (Subgroup.closure_le _).mpr fun x hx => hne x hx.1 hx.2
   have hw3 : w ^ 3 = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (orderOf_dvd_three_of_odd h.symm hwG hwo)
@@ -492,7 +470,7 @@ theorem exists_inv_centralizer
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _
     (inf_le_right.trans (le_normalizer_twoResidual G₂))] at ht₀'
   obtain ⟨τ, hτ, l, hl, hτl⟩ := ht₀'
-  have hlc : l * c = c * l := hT.commute_of_mem_twoResidual eK (twoResidual_mono le_top hl) hc
+  have hlc : l * c = c * l := hT.commute_of_mem_twoResidual eK (E1.twoResidual_mono le_top hl) hc
   have hτc : τ * c * τ⁻¹ = c⁻¹ := by
     rw [← hcc]
     simp only at hτl
@@ -514,7 +492,7 @@ theorem inducesOuterAut
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := hT.triple
   have hKn := hT.normal
-  have hCn := normal_centralizer_of_normal hKn
+  have hCn := LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hKn
   have hC3 := hT.card_centralizer eK
   set C := Subgroup.centralizer (K : Set D) with hC
   refine ⟨⟨Subgroup.normalizer_eq_top_iff.mpr hKn ▸ Subgroup.mem_top t, fun k hk => ?_⟩,

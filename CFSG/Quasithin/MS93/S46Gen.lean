@@ -21,7 +21,7 @@ theorem commutator_le_of_perfect {L A B N : Subgroup G} (hL : ⁅L, L⁆ = L) (h
     (hBN : ⁅B, L⁆ ≤ N) (hLN : L ≤ Subgroup.normalizer (N : Set G))
     (hAN : A ≤ Subgroup.normalizer (N : Set G)) : ⁅A, L⁆ ≤ N := by
   have h1 : ⁅⁅A, L⁆, L⁆ ≤ N := (Subgroup.commutator_mono hAB le_rfl).trans hBN
-  have h3 := three_subgroups_le (N := N) (H₁ := L) (H₂ := L) (H₃ := A) hLN hLN hAN
+  have h3 := covtwoc_three_subgroups_le (N := N) (H₁ := L) (H₂ := L) (H₃ := A) hLN hLN hAN
     (show ⁅⁅L, A⁆, L⁆ ≤ N by rw [Subgroup.commutator_comm L A]; exact h1) h1
   rw [hL, Subgroup.commutator_comm] at h3
   exact h3
@@ -57,7 +57,7 @@ theorem ltil_le_of_normal {δ ρ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)
       ((Subgroup.commutator_mono hCL le_rfl).trans hO).trans (pCoreLtil_le_qv h hδ)
     have hperf := ltil_perfect h hδ
     have h3 : ⁅C, Ltil h.le L δ⁆ ≤ Qv _ δ := by
-      have h4 := three_subgroups_le (N := Qv (puAmalgam h.le) δ) (H₁ := Ltil h.le L δ)
+      have h4 := covtwoc_three_subgroups_le (N := Qv (puAmalgam h.le) δ) (H₁ := Ltil h.le L δ)
         (H₂ := Ltil h.le L δ) (H₃ := C) (hLs.trans hQn) (hLs.trans hQn) (hCs.trans hQn)
         (by rw [Subgroup.commutator_comm (Ltil h.le L δ) C]; exact h2) h2
       rw [hperf, Subgroup.commutator_comm] at h4
@@ -278,11 +278,11 @@ theorem commutator_vv_le_of_ltil (hb : 2 < critDist (puAmalgam h.le))
         rw [← hgρ]; exact (adj_smul _ g _ _).mpr hρμ
       have hle : ZM (puAmalgam h.le) μ ≤ Vv _ ρ ⊔ Ut := by
         have h1 : ZM (puAmalgam h.le) μ ≤ W.map (MulAut.conj g).toMonoidHom := by
-          rw [map_conj_eq_of_mem_normalizer (hWn hg)]
+          rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWn hg)]
           exact le_sup_left
         refine h1.trans ?_
-        rw [hW, Subgroup.map_sup, ← zm_smul, map_conj_eq_of_mem_normalizer (hUtn hg)]
-        have hgμM : IsMVtx (puAmalgam h.le) (g • μ) := (isMVtx_smul _ g μ).mpr hμM
+        rw [hW, Subgroup.map_sup, ← zm_smul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hUtn hg)]
+        have hgμM : IsMVtx (puAmalgam h.le) (g • μ) := (PU.isMVtx_smul _ g μ).mpr hμM
         exact sup_le_sup_right (zm_le_vv_of_adj hgμ hgμM) _
       have hVρab := vv_le_centralizer_of_not_isMVtx h20 hb (ρ := ρ)
         (by have := isMVtx_iff_of_adj _ hρ; tauto)
@@ -323,3 +323,20 @@ theorem commutator_vv_le_of_ltil (hb : 2 < critDist (puAmalgam h.le))
 end CommCrit
 
 end CFSG.Quasithin.MS93.S46
+
+end
+
+namespace CFSG.Quasithin.MS93.S46.I467
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped Matrix commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} (h : PUHyp M T L)
+
+public theorem vv_adj_le_vv {x ρ : Vtx (puAmalgam h.le)} (hx : IsMVtx _ x)
+    (hxρ : (puAmalgam h.le).treeGraph.Adj x ρ) : Vv (puAmalgam h.le) ρ ≤ Vv _ x := by
+  rw [vv_eq_iSup_vv hx]
+  exact le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ (puAmalgam h.le).treeGraph.neighborSet x) =>
+    Vv (puAmalgam h.le) ρ) ρ hxρ le_rfl
+
+end CFSG.Quasithin.MS93.S46.I467

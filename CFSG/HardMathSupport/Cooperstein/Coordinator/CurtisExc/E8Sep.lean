@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.Weights
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8AdjOps
+import CFSG.Mathlib.RingTheory.Coprime.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -14,45 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CoxeterSystem
 section Lin
 
 variable {τ : Tag}
-
-theorem reflect_comb (i : Fin τ.rank) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
-    reflect τ i (a • x - b • y) = a • reflect τ i x - b • reflect τ i y := by
-  have hs : ∑ j, τ.cartan i j * (a • x - b • y) j =
-      a * ∑ j, τ.cartan i j * x j - b * ∑ j, τ.cartan i j * y j := by
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  unfold reflect
-  rw [hs]
-  ext c
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  ring
-
-theorem weyl_smul_comb
-    (w : WeylGroup τ) (a b : ℤ) (x y : Fin τ.rank → ℤ) :
-    w • (a • x - b • y) = a • (w • x) - b • (w • y) := by
-  obtain ⟨l, -, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  simp only [wordProd_smul']
-  induction l with
-  | nil => rfl
-  | cons i l ih => rw [List.foldr_cons, List.foldr_cons, List.foldr_cons, ih, reflect_comb]
-
-theorem reflect_dvd (i : Fin τ.rank) (d : ℤ) (x : Fin τ.rank → ℤ) (h : ∀ c, d ∣ x c) :
-    ∀ c, d ∣ reflect τ i x c := by
-  intro c
-  unfold reflect
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  exact dvd_sub (h c) (dvd_mul_of_dvd_left
-    (Finset.dvd_sum fun j _ => dvd_mul_of_dvd_right (h j) _) _)
-
-theorem weyl_dvd
-    (w : WeylGroup τ) (d : ℤ) (x : Fin τ.rank → ℤ) (h : ∀ c, d ∣ x c) :
-    ∀ c, d ∣ (w • x) c := by
-  obtain ⟨l, -, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  simp only [wordProd_smul']
-  induction l with
-  | nil => exact h
-  | cons i l ih => rw [List.foldr_cons]; exact reflect_dvd i d _ ih
 
 theorem weyl_dvd_iff
     (w : WeylGroup τ) (d : ℤ) (x : Fin τ.rank → ℤ) : (∀ c, d ∣ (w • x) c) ↔ ∀ c, d ∣ x c := by
@@ -77,11 +39,6 @@ theorem dvd_of_dvd_mExp (m : ℤ) (δ : Fin Tag.E8.rank → ℤ) (h : ∀ c, m �
     simp
   rw [h1]
   exact Finset.dvd_sum fun c _ => dvd_mul_of_dvd_right (h c) _
-
-theorem odd_coprime_two_pow {g : ℕ} (hg : Odd g) (b : ℕ) : IsCoprime (g : ℤ) ((2 : ℤ) ^ b) := by
-  refine IsCoprime.pow_right ?_
-  obtain ⟨k, rfl⟩ := hg
-  exact ⟨1, -(k : ℤ), by push_cast; ring⟩
 
 theorem R1_sep (m a b : ℕ) (hm : Odd m) (hh : 3 ≤ Nat.gcd a m) (hnd : ¬ m ∣ a)
     (β : Fin 240 → Fin Tag.E8.rank → ℤ) (X : Fin 240 → Fin 56 → Fin Tag.E8.rank → ℤ)

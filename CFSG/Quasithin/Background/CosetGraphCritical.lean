@@ -4,6 +4,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Algebra.Group.Action.Sum
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -211,17 +212,10 @@ theorem mem_normalizer_coreInf {A B : Subgroup G} {y : G}
   have := key y⁻¹ ((Subgroup.normalizer _).inv_mem hS) ((Subgroup.normalizer _).inv_mem hI) _ hg
   simpa [mul_assoc] using this
 
-theorem mem_normalizer_sup {A B : Subgroup G} {y : G}
-    (hA : y ∈ Subgroup.normalizer (A : Set G)) (hB : y ∈ Subgroup.normalizer (B : Set G)) :
-    y ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp hA,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hB]
-
 theorem mem_normalizer_coreInf_of_mem {A B : Subgroup G} {y : G}
     (hA : y ∈ Subgroup.normalizer (A : Set G)) (hB : y ∈ Subgroup.normalizer (B : Set G)) :
     y ∈ Subgroup.normalizer (coreInf A B : Set G) :=
-  mem_normalizer_coreInf (mem_normalizer_sup hA hB)
+  mem_normalizer_coreInf (mem_normalizer_sup' hA hB)
     (Subgroup.inf_normalizer_le_normalizer_inf ⟨hA, hB⟩)
 
 theorem le_coreInf_of_forall_reachable_le_kernelAt {Z : Subgroup G}

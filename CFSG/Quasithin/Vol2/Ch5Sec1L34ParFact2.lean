@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs518D5
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ParFact
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518DLO
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -79,7 +80,7 @@ include hk
 
 theorem exists_primitive_cube_root : ∃ ω : k, ω ^ 3 = 1 ∧ ω ^ 2 + ω + 1 = 0 := by
   obtain ⟨ω, hω0, hω1⟩ := LinearFieldFour.exists_ne_zero_ne_one hk
-  have hω3 : ω ^ 3 = 1 := pow_three_eq_one_of_ne_zero hk hω0
+  have hω3 : ω ^ 3 = 1 := pow_three_eq_one_of_card_four hk hω0
   refine ⟨ω, hω3, ?_⟩
   have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω3
   rcases mul_eq_zero.mp h with h | h
@@ -250,13 +251,13 @@ theorem map_radP_mem {α : MulAut (projectiveSL 3 k)}
     have h0 := map_projStabilizer_one_alpha0 hk
     have hβ : (projStabilizer (flagSpace 3 k 1)).map (α₀⁻¹ * α).toMonoidHom =
         projStabilizer (flagSpace 3 k 1) := by
-      rw [← map_map_mulAut, h, ← h0, map_map_mulAut, inv_mul_cancel]
+      rw [← CFSG.Quasithin.H13.KGL34P.map_map_mulAut, h, ← h0, CFSG.Quasithin.H13.KGL34P.map_map_mulAut, inv_mul_cancel]
       exact Subgroup.map_id _
     have hR := map_radP_of_map_projStabilizer hk hβ
-    rw [← map_map_mulAut] at hR
+    rw [← CFSG.Quasithin.H13.KGL34P.map_map_mulAut] at hR
     calc (radP (k := k)).map α.toMonoidHom
         = (((radP (k := k)).map α.toMonoidHom).map α₀⁻¹.toMonoidHom).map α₀.toMonoidHom := by
-          rw [map_map_mulAut, map_map_mulAut, mul_inv_cancel, one_mul]
+          rw [CFSG.Quasithin.H13.KGL34P.map_map_mulAut, CFSG.Quasithin.H13.KGL34P.map_map_mulAut, mul_inv_cancel, one_mul]
       _ = (radP (k := k)).map α₀.toMonoidHom := by rw [hR]
 
 end CFSG.Quasithin.H13.KGL34P
@@ -311,7 +312,7 @@ theorem congr_congr_symm {X Y : Type} [Group X] [Group Y] (e : Y ≃* X) (α : M
 theorem map_congr_symm_eq {X Y : Type} [Group X] [Group Y] (e : Y ≃* X) {S₀ : Subgroup Y}
     {α : MulAut X} (hα : (S₀.map e.toMonoidHom).map α.toMonoidHom = S₀.map e.toMonoidHom) :
     S₀.map (MulAut.congr e.symm α).toMonoidHom = S₀ := by
-  have h := map_map_congr e.symm α (S₀.map e.toMonoidHom)
+  have h := StandardType.RCKRP.irgOP_map_map_congr e.symm α (S₀.map e.toMonoidHom)
   rw [hα, Subgroup.map_map] at h
   have h1 : (e.symm.toMonoidHom.comp e.toMonoidHom) = MonoidHom.id Y := by
     ext y
@@ -323,7 +324,7 @@ theorem map_map_eq_congr_symm {X Y : Type} [Group X] [Group Y] (e : Y ≃* X) (�
     (R : Subgroup Y) :
     (R.map e.toMonoidHom).map α.toMonoidHom =
       (R.map (MulAut.congr e.symm α).toMonoidHom).map e.toMonoidHom := by
-  rw [map_map_congr e (MulAut.congr e.symm α) R, congr_congr_symm]
+  rw [StandardType.RCKRP.irgOP_map_map_congr e (MulAut.congr e.symm α) R, congr_congr_symm]
 
 theorem TwoParRad.map {X Y : Type} [Group X] [Group Y] [Finite Y] (e : Y ≃* X)
     {S₀ R : Subgroup Y} (h : TwoParRad Y S₀ R) :

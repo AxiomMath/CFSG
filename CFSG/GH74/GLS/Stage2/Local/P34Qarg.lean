@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P34Kind
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -84,24 +87,11 @@ end Proj
 
 section QArg
 
-theorem odd_card_of_forall_odd {M : Type*} [Group M] [Finite M] (h : ∀ x : M, Odd (orderOf x)) :
-    Odd (Nat.card M) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hne
-  have h2 : 2 ∣ Nat.card M := by
-    rcases Nat.even_or_odd (Nat.card M) with he | ho
-    · exact even_iff_two_dvd.1 he
-    · exact absurd ho hne
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := M) 2 h2
-  have := h x
-  rw [hx] at this
-  exact absurd this (by decide)
-
 variable {Y : Type} [Group Y] [Finite Y]
 
 theorem odd_card_ker {P Q : Type*} [Group P] [Finite P] [Group Q] (f : P →* Q)
     (hodd : ∀ p : P, f p = 1 → Odd (orderOf p)) : ¬ 2 ∣ Nat.card f.ker := by
-  have h := odd_card_of_forall_odd (M := ↥f.ker) (fun x => by
+  have h := odd_card_of_forall_odd_orderOf (H := ↥f.ker) (fun x => by
     rw [← Subgroup.orderOf_coe]
     exact hodd x.1 x.2)
   intro hd
@@ -136,7 +126,7 @@ theorem normal_subgroupOf_left {A B : Subgroup Y} (hcomm : ∀ a ∈ A, ∀ b �
     {P : Subgroup Y} (hP : P ≤ A ⊔ B) : (A.subgroupOf P).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
-  obtain ⟨a, ha, b, hb, hg⟩ := exists_mul_of_mem_sup_of_commute' hcomm (hP g.2)
+  obtain ⟨a, ha, b, hb, hg⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hP g.2)
   have hnb : (n : Y) * b = b * n := hcomm n hn b hb
   have : ((g * n * g⁻¹ : ↥P) : Y) = a * (n : Y) * a⁻¹ := by
     have h1 : ((g * n * g⁻¹ : ↥P) : Y) = (g : Y) * n * (g : Y)⁻¹ := rfl

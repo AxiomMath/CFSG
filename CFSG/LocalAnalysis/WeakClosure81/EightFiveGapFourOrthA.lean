@@ -45,34 +45,6 @@ theorem w85g_exists_polar_sq_eq {Q : QuadraticForm K V}
   rw [polar_comm Q x, ← polarBilin_apply_apply, h1]
   exact hρ _
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem w85g_apply_eq_of_polar_sq_eq {Q : QuadraticForm K V}
-    (hQ : Q.polarBilin.Nondegenerate) {g : V ≃ₗ[K] V} {u : V}
-    (hu : ∀ x : V, (polar Q x u) ^ 2 = Q (g x - x)) {h : V ≃ₗ[K] V}
-    (hh : h ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hhg : h * g = g * h) : h u = u := by
-  have key : ∀ y : V, polar Q (h y) u = polar Q y u := by
-    intro y
-    apply CharTwo.sq_inj.mp
-    rw [hu (h y), hu y]
-    have hcomm : g (h y) = h (g y) := by
-      have h1 := congrArg (fun e : V ≃ₗ[K] V => e y) hhg
-      simpa [mul_apply_eq_comp] using h1.symm
-    have h2 : h (g y) - h y = h (g y - y) := by rw [map_sub]
-    rw [hcomm, h2, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hh]
-  have key2 : ∀ x : V, polar Q x (h u) = polar Q x u := by
-    intro x
-    calc polar Q x (h u)
-        = polar Q (h (h.symm x)) (h u) := by rw [LinearEquiv.apply_symm_apply h x]
-      _ = polar Q (h.symm x) u :=
-          TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hh _ _
-      _ = polar Q (h (h.symm x)) u := (key (h.symm x)).symm
-      _ = polar Q x u := by rw [LinearEquiv.apply_symm_apply h x]
-  have hzero : h u - u = 0 := by
-    refine hQ.1 _ fun x => ?_
-    rw [polarBilin_apply_apply, QuadraticMap.polar_sub_left, polar_comm Q (h u) x,
-      polar_comm Q u x, key2, sub_self]
-  exact sub_eq_zero.mp hzero
-
 end Orth
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -2,7 +2,11 @@ module
 
 public import CFSG.RankThree.PartOne.K159.AutTits
 public import CFSG.RankThree.PartOne.KLR.CoreGroup
-public import Certificates.Certificate14978
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import Certificates.Kernel.TitsW.P14973
+public import CFSG.RankThree.PartOne.S12.Sec1511AutTitsInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -36,22 +40,6 @@ theorem conj_pair_pow {a b x : G} (hab : a * b = b * a) {i j k l : ℕ}
     _ = a ^ (i * s) * (a ^ (k * t) * b ^ (j * s)) * b ^ (l * t) := by rw [hc2.eq]
     _ = a ^ (i * s + k * t) * b ^ (j * s + l * t) := by
         rw [pow_add, pow_add]; simp only [mul_assoc]
-
-theorem pair_mul {a b : G} (hab : a * b = b * a) (i j k l : ℕ) :
-    (a ^ i * b ^ j) * (a ^ k * b ^ l) = a ^ (i + k) * b ^ (j + l) := by
-  have hc2 : Commute (b ^ j) (a ^ k) := Commute.pow_pow (show Commute b a from hab.symm) _ _
-  calc a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ i * (b ^ j * a ^ k) * b ^ l := by
-        simp only [mul_assoc]
-    _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [hc2.eq]
-    _ = a ^ (i + k) * b ^ (j + l) := by rw [pow_add, pow_add]; simp only [mul_assoc]
-
-theorem exists_orderOf_two_pow {g : G} {k : ℕ} (h : g ^ (2 ^ k) = 1) :
-    ∃ j : ℕ, orderOf g = 2 ^ j := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact ⟨j, hj⟩
-
-theorem conj_inv_pow (c t : G) (n : ℕ) : (c⁻¹ * t * c) ^ n = c⁻¹ * t ^ n * c := by
-  simpa using conj_pow (a := c⁻¹) (b := t) (i := n)
 
 theorem exists_two_part [Finite G] (x : G) :
     ∃ y : G, (∃ k : ℕ, y ^ (2 ^ k) = 1) ∧
@@ -197,7 +185,7 @@ theorem two_pair_core {a b X : G} (ha : a ^ 5 = 1) (hb : b ^ 5 = 1) (hab : a * b
   set z : G := a ^ s' * b ^ t' with hzdef
   have hyz : y * z * y⁻¹ = z⁻¹ := by
     apply eq_inv_of_mul_eq_one_left
-    rw [hzdef, conj_pair_pow hab hya hyb, pair_mul hab, pow_eq_pow_mod (i * s' + k * t' + s') ha,
+    rw [hzdef, conj_pair_pow hab hya hyb, pw_mul hab, pow_eq_pow_mod (i * s' + k * t' + s') ha,
       pow_eq_pow_mod (j * s' + l * t' + t') hb]
     simp only [] at he1 he2
     rw [he1, he2]
@@ -279,8 +267,8 @@ theorem exists_two_pair_of_family (hSyl : 5 ^ (Nat.card G).factorization 5 ∣ 2
       hrefl
   rw [← hst'] at hc1 hc2
   refine ⟨c⁻¹ * t₁ * c, c⁻¹ * t₂ * c, ?_, ?_, ?_, ?_, ?_⟩
-  · exact exists_orderOf_two_pow (k := k₁) (by rw [conj_inv_pow, h₁]; simp)
-  · exact exists_orderOf_two_pow (k := k₂) (by rw [conj_inv_pow, h₂]; simp)
+  · exact exists_orderOf_two_pow (k := k₁) (by rw [Wreathed.BrauerWong.inv_conj_pow, h₁]; simp)
+  · exact exists_orderOf_two_pow (k := k₂) (by rw [Wreathed.BrauerWong.inv_conj_pow, h₂]; simp)
   · calc c⁻¹ * t₁ * c * g = c⁻¹ * (t₁ * (c * g * c⁻¹)) * c := by group
       _ = c⁻¹ * ((c * g * c⁻¹) * t₁) * c := by rw [hc1]
       _ = g * (c⁻¹ * t₁ * c) := by group
@@ -300,7 +288,7 @@ theorem five_pow_factorization_titsD :
   rw [card_titsD]
   have h : (17971200 : ℕ) = 5 ^ 2 * 718848 := by norm_num
   have hf : (17971200 : ℕ).factorization 5 = 2 := by
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [hf]
@@ -310,8 +298,8 @@ theorem tits_two_pair :
     ∀ g : ↥titsD, orderOf g = 5 → ∃ t₁ t₂ : ↥titsD, (∃ k : ℕ, orderOf t₁ = 2 ^ k) ∧
       (∃ k : ℕ, orderOf t₂ = 2 ^ k) ∧ t₁ * g = g * t₁ ∧ t₂ * g = g * t₂ ∧
       t₁ * t₂ ≠ t₂ * t₁ := by
-  obtain ⟨hlA, hlB, -, hA5, hB5, hAB, hdist, -, -, -⟩ := Certificates.certificate14973
-  obtain ⟨hlen, hnodup, hall⟩ := Certificates.certificate14978
+  obtain ⟨hlA, hlB, -, hA5, hB5, hAB, hdist, -, -, -⟩ := CertificateChecks.KernelTitsW.P14973.autCheck
+  obtain ⟨hlen, hnodup, hall⟩ := CertificateChecks.KernelTitsW.P14973.bigCheck
   have rA := rep_wordArr_titsT hlA
   have rB := rep_wordArr_titsT hlB
   set a := wordIn 13 titsT titsAWord with ha_def

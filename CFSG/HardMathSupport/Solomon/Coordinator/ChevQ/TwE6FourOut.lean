@@ -68,10 +68,10 @@ theorem rootDiagUnit_compatDiag_mem_C0 {K : Type} [Field K] [Finite K] [CharP K 
   have hDT : baseChangeGL (τ := TwistTag.E6.tag) (algebraMap K (AlgebraicClosure K))
       (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ u)) ∈
       graphFixedTorus TwistTag.E6 (AlgebraicClosure K) Fr := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     refine Subgroup.mem_inf.2 ⟨rootDiagUnit_mem_torusGroup _, ?_⟩
     rw [mem_twistedFixedGroup_iff_twistHom]
-    refine ⟨torusGroup_le_adjointGroup_of_field (rootDiagUnit_mem_torusGroup _), ?_⟩
+    refine ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _), ?_⟩
     apply twistHom_rootDiagUnit
     intro i
     apply Units.ext
@@ -111,23 +111,6 @@ theorem mulAut_pow_three_mem_range {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [hcoeU u x]
     simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
   rw [map_mul, ← hΔ, hβe, hδ, fieldActor_one, mul_one]
-
-theorem transport_mem_range {S C : Type} [Group S] [Group C] (e : S ≃* C)
-    (H : ∀ β : MulAut C, β ^ 3 = 1 → β ∈ (MulAut.conj : C →* MulAut C).range)
-    (E : Subgroup (MulAut S)) (hE : ∀ x ∈ E, x ^ 3 = 1) :
-    E ≤ (MulAut.conj : S →* MulAut S).range := by
-  intro α hα
-  have h3 : MulAut.congr e α ^ 3 = 1 := by
-    rw [← map_pow, hE α hα, map_one]
-  obtain ⟨c, hc⟩ := H _ h3
-  refine ⟨e.symm c, MulEquiv.ext fun s => ?_⟩
-  have hx := congrArg (fun φ : MulAut C => φ (e s)) hc
-  simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply] at hx
-  have hy : e.symm (c * e s * c⁻¹) = α s := by
-    rw [hx, MulEquiv.symm_apply_apply]
-  rw [← hy]
-  simp only [map_mul, map_inv, MulEquiv.symm_apply_apply, MulAut.conj_apply]
 
 theorem twistedE6_case (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid)
     (hq : IsTwoPow q 2) {S : Type} [Group S]

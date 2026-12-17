@@ -129,10 +129,8 @@ theorem jR_xJ : jR xJ = xFr := by
 
 section Parts
 
-theorem frame_parts : FreeFrameFacts := Certificates.certificate17568
-
 theorem frame_facts : FrameFacts := by
-  have hF := frame_parts
+  have hF := Certificates.certificate17568
   refine ⟨hF.nc_01, hF.nc_AB, hF.c_0A, hF.c_0B, hF.c_1A, hF.c_1B, hF.disj_A, hF.disj_B,
     hF.disj_M, ?_, hF.eps_fix, hF.eps_rel, hF.eps_ne⟩
   apply CFSG.Sporadic.Fi24.jR_injective

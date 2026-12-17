@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3BridgeA
 public import CFSG.LocalAnalysis.StandardType.GGTWReflConj
 public import CFSG.LocalAnalysis.StandardType.GGResIICell
 public import CFSG.Permutation.SupportedAdjacent
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -18,70 +19,6 @@ namespace TypeBDatum
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem tbT_mem_closure_singleton_eq {E : Type} [Group E] {g t : E}
-    (hg : g * g = 1) (ht : t ∈ Subgroup.closure ({g} : Set E)) : t = 1 ∨ t = g := by
-  refine Subgroup.closure_induction (p := fun (t : E) (_ : t ∈ Subgroup.closure ({g} : Set E)) =>
-    t = 1 ∨ t = g) ?_ ?_ ?_ ?_ ht
-  · intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    exact Or.inr hx
-  · exact Or.inl rfl
-  · intro x y hx hy ihx ihy
-    rcases ihx with hx1 | hxg <;> rcases ihy with hy1 | hyg
-    · exact Or.inl (by simp [hx1, hy1])
-    · exact Or.inr (by simp [hx1, hyg])
-    · exact Or.inr (by simp [hxg, hy1])
-    · exact Or.inl (by rw [hxg, hyg]; exact hg)
-  · intro x hx ih
-    rcases ih with hx1 | hxg
-    · exact Or.inl (by rw [hx1]; exact inv_one)
-    · exact Or.inr (by rw [hxg]; exact inv_eq_of_mul_eq_one_right hg)
-
-private theorem tbT_refl_ne_one {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {φ : MulAut ↥Bs} (hr : GGIsReflection p φ) : φ ≠ 1 := by
-  have : Finite ↥Bs := Finite.of_injective (Subtype.val : ↥Bs → G) Subtype.val_injective
-  have : Nonempty ↥Bs := ⟨(1 : ↥Bs)⟩
-  rintro rfl
-  obtain ⟨-, hc⟩ := hr
-  simp only [MulAut.one_apply] at hc
-  have hc' : Nat.card {b : ↥Bs // True} * p = Nat.card ↥Bs := by simpa using hc
-  rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun _ => trivial)] at hc'
-  have hpos : 0 < Nat.card ↥Bs := Nat.card_pos
-  have hp2 : 2 ≤ p := (Fact.out : p.Prime).two_le
-  nlinarith
-
-private theorem tbT_reflConjSimple_subsingleton {G : Type} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {Λ : Type} [Nonempty Λ]
-    (φ : Λ → MulAut ↥Bs) (hA : A = Subgroup.closure (Set.range φ))
-    (hrefl : ∀ i, GGIsReflection p (φ i)) (hsub : Subsingleton Λ) :
-    GGReflConjSimple p A φ := by
-  let i₀ : Λ := Classical.arbitrary Λ
-  intro t ht hr
-  rw [hA] at ht
-  have hrange : Set.range φ = {φ i₀} := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact Set.mem_singleton_iff.mpr (congrArg φ (hsub.allEq i i₀))
-    · rintro rfl
-      exact ⟨i₀, rfl⟩
-  rw [hrange] at ht
-  have hg : φ i₀ * φ i₀ = 1 := by
-    have h := (hrefl i₀).1
-    simpa [pow_two] using h
-  have ht' : t = 1 ∨ t = φ i₀ := tbT_mem_closure_singleton_eq hg ht
-  rcases ht' with h | h
-  · exact absurd h (tbT_refl_ne_one hr)
-  · exact ⟨1, Subgroup.one_mem _, i₀, by rw [h]; group⟩
-
-private lemma tbT_A_apply {n : ℕ} (i j : Fin n) :
-    (CoxeterMatrix.A n) i j =
-      (if i = j then 1
-        else if (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) then 3 else 2) := by
-  rw [CoxeterMatrix.A]
-  simp only [Matrix.of_apply]
-  split_ifs <;> omega
-
 private lemma tbT_B_apply {n : ℕ} (i j : Fin n) :
     (CoxeterMatrix.B n) i j =
       (if i = j then 1
@@ -91,10 +28,6 @@ private lemma tbT_B_apply {n : ℕ} (i j : Fin n) :
   rw [CoxeterMatrix.B]
   simp only [Matrix.of_apply]
   split_ifs <;> omega
-
-private theorem tbT_isWeyl_B (m : ℕ) (hm : 2 ≤ m) : GGIsWeylMatrix (CoxeterMatrix.B m) :=
-  Or.inl ⟨m, Equiv.refl _, by omega, Or.inr (Or.inl ⟨hm, by
-    ext i j; simp [CoxeterMatrix.reindex_apply]⟩)⟩
 
 private theorem tbT_permSupportedAut_Hd_eq_adjacent {m p b : ℕ} (hb : 2 ≤ b) (hbm : b ≤ m) :
     permSupportedAut m p (Finset.univ.image (Fin.castLE hbm)) =
@@ -254,7 +187,7 @@ private theorem tbT_parabolicRestricted
         have ha := (eJ a).isLt
         have hb := (eJ b).isLt
         omega))⟩
-      exact tbT_reflConjSimple_subsingleton (fun j : Jset => φ j) hALJ
+      exact cI_reflConjSimple_subsingleton (fun j : Jset => φ j) hALJ
         (fun j => hrefl j.val) hsub
     · have h2 : 2 ≤ k := by omega
       intro s hs hr
@@ -421,7 +354,7 @@ theorem ggTBJTypeB_sideDatum_twistedPerm {G : Type} [Group G] [Finite G] {p m : 
   have hWM : GGIsWeylMatrix (CoxeterMatrix.B m) := tbT_isWeyl_B m hm
   have hWMJ : GGIsWeylMatrix (parMatrix (CoxeterMatrix.B m) Jset) := by
     rw [hMJ_eq]
-    exact l05nBL_weyl_reindex (ggResII_isWeyl_A (by omega : 1 ≤ b - 1)) eJ.symm
+    exact l05nTn_weyl_reindex (ggResII_isWeyl_A (by omega : 1 ≤ b - 1)) eJ.symm
   obtain ⟨⟨fJ, hfJ⟩, hALJ, hconjJ⟩ :=
     tbT_parabolicRestricted (p := p) (X := X) (J := J) (f := f) (M := CoxeterMatrix.B m)
       hp2 (by omega : 1 ≤ b - 1) (by omega : b - 1 ≤ m) hf hJ_fin hrefl hBs

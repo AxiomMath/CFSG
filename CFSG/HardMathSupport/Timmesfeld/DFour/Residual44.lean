@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -23,7 +25,6 @@ open CFSG.ComponentClassification.CatalogueBStabilizerFamily
 open CFSG.ComponentClassification.HarrisLit.T1.S8
 open CFSG.HardMathSupport.Timmesfeld.DefChar CFSG.HardMathSupport.Timmesfeld.DefChar.Orth
 open CFSG.LocalAnalysis.ComponentInitial (orthogonal_model_isometry_abelianization_order_bound)
-open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration (exists_nonzero_value)
 open scoped Pointwise
 
 section Abstract
@@ -127,13 +128,6 @@ theorem exists_one_add_mem (hp2 : p ≠ 2) (h2 : (2 : K) ≠ 0)
   exact ⟨⟨A, mem_matrixDerived_of_pow_eq_one hp2 hab hiso hpow⟩, hAE⟩
 
 end Unipotent
-
-theorem pow_apply_of_eq_smul {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {f : Module.End K V} {x : V} {μ : K} (hx : f x = μ • x) (n : ℕ) :
-    (f ^ n) x = μ ^ n • x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hx, smul_smul, pow_succ]
 
 section Residual
 

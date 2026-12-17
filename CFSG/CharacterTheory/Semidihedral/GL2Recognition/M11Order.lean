@@ -3,7 +3,6 @@ module
 public import CFSG.Sporadic.Bridge.M11
 public import CFSG.Open.StatedDefs
 public import CFSG.Assembly.LowTwoRankDefs
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 
 public section
 
@@ -21,16 +20,21 @@ theorem statedM11_eq_nativeM11 :
   unfold CFSG.Open.StatedM11 CFSG.Blueprint.NativeSporadic.M11
   congr 1
 
-theorem lowTwoRankStatedM11_eq_nativeM11 :
-    CFSG.Assembly.LowTwoRank.StatedM11 = CFSG.Blueprint.NativeSporadic.M11 :=
-  statedM11_eq_nativeM11
-
 theorem card_statedM11 : Nat.card CFSG.Open.StatedM11 = 7920 := by
   rw [statedM11_eq_nativeM11]
   exact card_nativeM11
 
-theorem card_lowTwoRankStatedM11 :
-    Nat.card CFSG.Assembly.LowTwoRank.StatedM11 = 7920 :=
-  card_statedM11
-
 end CFSG.Semidihedral.GL2Recognition
+
+end
+
+namespace CFSG.GF2Type.Aschbacher1976Full.LeafQ8
+open CFSG
+open CFSG.Blueprint
+
+public theorem isSporadic_M11 {X : Type} [Group X] (e : X ≃* Assembly.LowTwoRank.StatedM11) :
+    NativeSporadic.IsSporadic X .M11 :=
+  ⟨e.trans (MulEquiv.subgroupCongr
+    Semidihedral.GL2Recognition.statedM11_eq_nativeM11)⟩
+
+end CFSG.GF2Type.Aschbacher1976Full.LeafQ8

@@ -8,7 +8,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthogonal QuadraticMap
 open CFSG.ClassicalInvolution.Generic (Commutes)
-open CFSG.ClassicalInvolution.RouteD.Exotic (span_le_perp_of_negSpace)
 
 namespace T8ZZ
 
@@ -22,9 +21,9 @@ theorem La_neg_one_mul_eq_neg_of_orth (hodd : Odd (Nat.card K)) (hdim : Module.f
     (h : ∀ x ∈ negSpace (F₁.La (-1)), ∀ y ∈ negSpace (F₂.La (-1)), polar Q x y = 0) (v : V) :
     (F₁.La (-1) * F₂.La (-1)) v = (-1 : K) • v := by
   have h2 : (2 : K) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
-  have h12 : F₂.span ≤ F₁.perp := span_le_perp_of_negSpace hodd h
+  have h12 : F₂.span ≤ F₁.perp := RouteD.Gaps.span_le_perp_of_orth hodd h
   have h21 : F₁.span ≤ F₂.perp :=
-    span_le_perp_of_negSpace hodd (fun x hx y hy => by rw [polar_comm]; exact h y hy x hx)
+    RouteD.Gaps.span_le_perp_of_orth hodd (fun x hx y hy => by rw [polar_comm]; exact h y hy x hx)
   have d1 : Module.finrank K F₁.perp = 4 := by
     have := ModelFacts.finrank_perp_add_four F₁
     omega

@@ -29,16 +29,6 @@ theorem le_pPrimeCoreOf_of_normal {H A : Subgroup G} (hAH : A ≤ H)
   have hle : A.subgroupOf H ≤ pPrimeCore 2 ↥H := le_sSup ⟨hAn, hcop⟩
   exact ⟨⟨y, hAH hy⟩, hle hmem, rfl⟩
 
-theorem odd_orderOf_of_mem_pPrimeCoreOf {H : Subgroup G} {u : G} (hu : u ∈ pPrimeCoreOf 2 H) :
-    Odd (orderOf u) :=
-  Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd H) (Subgroup.orderOf_dvd_natCard _ hu)
-
-omit [Finite G] in
-theorem card_map_conj (H : Subgroup G) (a : G) :
-    Nat.card ↥(H.map (MulAut.conj a).toMonoidHom) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj a).toMonoidHom)
-    (fun _ _ hxy => (MulAut.conj a).injective hxy)
-
 end Core
 
 section Burnside
@@ -94,7 +84,7 @@ namespace IsAConfigW
 
 omit [Finite G] in
 theorem W_le_C : pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤ centralizer ({x} : Set G) :=
-  TwoThin.pPrimeCoreOf_le _
+  Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
 
 omit [Finite G] in
 theorem W_normal {c w : G} (hc : c ∈ centralizer ({x} : Set G))
@@ -122,7 +112,7 @@ theorem W_centralizes_K (h : IsAConfigW n x K T Q S a) {w k : G}
       Subgroup.card_dvd_of_le hKW
     have h2 : 2 ∣ Nat.card ↥(pPrimeCoreOf 2 (centralizer ({x} : Set G))) :=
       (h.terminal.2.2.1).trans h1
-    exact (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd (centralizer ({x} : Set G))))
+    exact (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({x} : Set G))))
       (even_iff_two_dvd.2 h2)
   · have hmem : ⁅(⟨k, hKC hk⟩ : ↥(centralizer ({x} : Set G))),
         (⟨w, W_le_C hw⟩ : ↥(centralizer ({x} : Set G)))⁆ ∈
@@ -138,7 +128,7 @@ theorem W_le_CxK (h : IsAConfigW n x K T Q S a) :
     pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤ CxK x K := by
   intro w hw
   refine ⟨W_le_C hw, C3.Layer1.Back.mem_centralizerSection_of_centralizes
-    (fun k hk => (h.W_centralizes_K hw hk).symm) (TwoThin.pPrimeCoreOf_le K)⟩
+    (fun k hk => (h.W_centralizes_K hw hk).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)⟩
 
 theorem CxK_normal (h : IsAConfigW n x K T Q S a) {c y : G} (hc : c ∈ centralizer ({x} : Set G))
     (hy : y ∈ CxK x K) : c * y * c⁻¹ ∈ CxK x K := by

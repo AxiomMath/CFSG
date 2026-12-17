@@ -84,3 +84,50 @@ theorem minusCoeffs_irr (p f : ℕ) [Fact p.Prime] :
   | _, _ => trivialUniversal
 
 end CFSG.LieType.Universal
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open scoped commutatorElement
+
+public theorem false_of_mem_roots_trivialUniversal (L : LieUniversal) (hL : L = trivialUniversal)
+    {β : Fin L.D.rank → ℤ} (hβ : β ∈ L.D.roots) : False := by
+  subst hL
+  rcases hβ with ⟨w, i, -⟩ | ⟨w, i, -, -⟩ <;> exact i.elim0
+
+end CFSG.StandardType.LieKnownR2.Short
+
+namespace CFSG.ClassicalInvolution.Uniform
+open CFSG.LieType.Universal
+
+public theorem cartan_congr {Y X : LieUniversal} (h : Y = X) (i j : Fin Y.D.rank)
+    (i' j' : Fin X.D.rank) (hi : i.val = i'.val) (hj : j.val = j'.val) :
+    Y.D.cartan i j = X.D.cartan i' j' := by
+  subst h
+  rw [Fin.ext hi, Fin.ext hj]
+
+end CFSG.ClassicalInvolution.Uniform
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+
+public lemma bmstm_minusCoeffs_fst_ne_zero (f : ℕ) : (minusCoeffs 2 f).1 ≠ 0 := by
+  intro hβ
+  obtain ⟨s, hs⟩ := isSquare_of_charTwo' (minusCoeffs 2 f).2
+  apply minusCoeffs_irr 2 f s
+  rw [hβ]
+  rw [hs]
+  ring_nf
+  simp [CharTwo.two_eq_zero]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+
+public theorem excU7Cover_card_field (f : ℕ) (hf : 1 ≤ f) :
+    Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
+  CFSG.LieType.Universal.card_galoisField_two_mul 2 f hf
+
+end CFSG.StandardType.LieKnownR2.ExcPos

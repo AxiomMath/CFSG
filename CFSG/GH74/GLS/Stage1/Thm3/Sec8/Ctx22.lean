@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx19
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -30,7 +33,7 @@ theorem V₁_inf_V₂_sq (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W�
   intro g hg
   have hgP : g ∈ Pof S K₁ ⊓ Pof S K₂ := Subgroup.mem_inf.2 ⟨hg.1.2, hg.2.2⟩
   rw [hs.P_inf hII] at hgP
-  rcases (M.mem_zpowers_of_sq hs.z_sq).1 hgP with h0 | hz
+  rcases (mem_zpowers_iff_of_mul_self hs.z_sq).1 hgP with h0 | hz
   · rw [h0, one_mul]
   · rw [hz]; exact hs.z_sq
 
@@ -55,7 +58,7 @@ theorem A_inv_mem_U (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipr
   have ha₁sq : a₁ * a₁ = 1 := hsq₁
   have ha₂sq : a₂ * a₂ = 1 := by rw [ha₁sq, one_mul] at h1; exact h1
   have hz1 : a₁ = 1 ∨ a₁ = z := (hs.gq_P hII hq (Or.inl rfl)).uniq a₁ ha₁.2 ha₁sq
-  have hv : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 ha₂
+  have hv : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha₂
   have hv2 : (h * a₂ * h⁻¹) * (h * a₂ * h⁻¹) = 1 := by
     calc (h * a₂ * h⁻¹) * (h * a₂ * h⁻¹) = h * (a₂ * a₂) * h⁻¹ := by group
       _ = 1 := by rw [ha₂sq]; group
@@ -97,7 +100,7 @@ theorem psi_fixed_U (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W�
     group
   have hnot : h⁻¹ * z * h ∉ zpowers z := by
     intro hmem
-    rcases (M.mem_zpowers_of_sq hs.z_sq).1 hmem with h' | h'
+    rcases (mem_zpowers_iff_of_mul_self hs.z_sq).1 hmem with h' | h'
     · exact hz₁1 h'
     · exact hz₁z h'
   have hU4 := Basic.four_elems hs.z_sq hs.U_four.2 hs.z_mem hz₁U hs.z_ne hnot
@@ -213,7 +216,7 @@ theorem gen_V₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K�
     have := hs.four_le_V₁ hII hq
     rw [hk, hm0] at this
     norm_num at this
-  obtain ⟨x, hxV, hVx⟩ := Basic.exists_generator_of_cyclic hs.V₁_cyclic
+  obtain ⟨x, hxV, hVx⟩ := exists_eq_zpowers_of_isCyclic hs.V₁_cyclic
   have hxo : orderOf x = 2 ^ (m + 1) := by rw [← Nat.card_zpowers, ← hVx]; exact hk
   have hx2m : x ^ (2 ^ (m + 1)) = 1 := hxo ▸ pow_orderOf_eq_one x
   have hxsq : x ^ (2 ^ m) * x ^ (2 ^ m) = 1 := by
@@ -229,7 +232,7 @@ theorem gen_V₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K�
       have h3 := Nat.le_of_dvd (by positivity) h2
       have h4 : 2 ^ m < 2 ^ (m + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
       omega
-    exact Basic.cyc_inv_unique hs.V₁_cyclic h1 hzV hxsq hs.z_sq hne hs.z_ne
+    exact cyc_inv_unique hs.V₁_cyclic h1 hzV hxsq hs.z_sq hne hs.z_ne
   exact ⟨x, by rw [hVx]; exact Subgroup.mem_zpowers x, hVx, hxo, hz⟩
 
 end Setup8

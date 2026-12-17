@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83Rq412
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqArcRoot
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

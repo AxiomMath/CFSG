@@ -19,12 +19,6 @@ section Ident
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
   {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))}
 
-theorem T_le_normalizer_YU (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    T ≤ Subgroup.normalizer ((Y153 Mc M ⊔ UH153 T M V₁ Mc : Subgroup G) : Set G) := fun _ hx =>
-  Subgroup.inf_normalizer_le_normalizer_sup (Y153 Mc M) (UH153 T M V₁ Mc)
-    (Subgroup.mem_inf.2 ⟨(T_le_M cx).trans (le_normalizer_Y153 Mc M) hx,
-      T_le_normalizer_U cx hx⟩)
-
 theorem pCoreOf_YU_eq (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t)
     (c : Chain15353 cx N₁ N₂) :
     pCoreOf 2 (Y153 Mc M ⊔ UH153 T M V₁ Mc) =
@@ -46,7 +40,7 @@ theorem pCoreOf_YU_eq (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V₁ V₂ t
       exact mem_T_of_alpha_eq_one h113 cx S hx.1 ((S.ker ⟨x, hx.1⟩).2 hx.2)
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left
       (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hx, B2F.le_normalizer_centralizer (YU_le_normalizer cx) hx⟩)
+        ⟨Subgroup.le_normalizer hx, B6.le_normalizer_centralizer (YU_le_normalizer cx) hx⟩)
       (cx.hF.sylow_H.2.1.to_le hNT)
 
 omit [Finite G] in

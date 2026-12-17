@@ -68,35 +68,11 @@ inductive GGQ2ShapeTag
   ∀ (t : LargeEvenLieTag) (r : ℕ) (s : GGQ2ShapeTag),
     (t, r, s) ∈ ggQ2S08CellList → GGQ2S08Cell t r s
 
-private lemma ggQ2S08_cardV {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) :
-    Nat.card ↥Bs = 3 ^ Module.finrank (ZMod 3) M.V := by
-  have : Finite M.V := Finite.of_equiv (Additive ↥Bs) M.model.toEquiv
-  calc Nat.card ↥Bs = Nat.card (Additive ↥Bs) := rfl
-    _ = Nat.card M.V := Nat.card_congr M.model.toEquiv
-    _ = 3 ^ Module.finrank (ZMod 3) M.V :=
-      (FiniteField.pow_finrank_eq_natCard 3 M.V).symm
-
 private lemma ggQ2S08_finrank_le_nine {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (hcard : Nat.card ↥Bs ≤ 3 ^ 9) :
     Module.finrank (ZMod 3) M.V ≤ 9 := by
-  rw [ggQ2S08_cardV M] at hcard
+  rw [ggNG_card_Bs M] at hcard
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp hcard
-
-private lemma ggQ2S08_fixed_iff {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
-    (M : GGQ2LDatum 3 Bs L x) (v : M.V) :
-    (∀ g ∈ M.toWDatum.weyl, g v = v) ↔ v ∈ Submodule.span (ZMod 3) {M.xV} := by
-  have hfixed : v ∈ ggFixedSubmodule (p := 3) M.model (ggAutomizer L Bs) ↔
-      ∀ g ∈ M.toWDatum.weyl, g v = v := by
-    rw [M.weyl_eq_map, mem_ggFixedSubmodule_iff]
-    constructor
-    · rintro h g hg
-      obtain ⟨φ, hφ, rfl⟩ := Subgroup.mem_map.mp hg
-      exact h φ hφ
-    · intro h φ hφ
-      exact h (ggLin (p := 3) M.model φ) (Subgroup.mem_map_of_mem _ hφ)
-  rw [← hfixed, M.fixed_x]
-  rfl
 
 private lemma ggQ2S08_mem_span_of_simple_fixed {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (v : M.V)
@@ -163,7 +139,7 @@ private lemma ggQ2S08_shapeFull_of_det {G : Type} [Group G] {Bs L : Subgroup G} 
     intro hxspan
     have hroot0 : ∀ i : M.Λ, M.root i M.xV = 0 := by
       intro i
-      have hfixi := (ggQ2S08_fixed_iff M M.xV).mpr (Submodule.mem_span_singleton_self M.xV)
+      have hfixi := (ggPmD_fix M M.xV).mpr (Submodule.mem_span_singleton_self M.xV)
         (M.toWDatum.simpleRefl i) (M.toWDatum.simpleRefl_mem_weyl i)
       have h2 := GGQ2WDatum.simpleRefl_apply M.toWDatum i M.xV
       rw [h2] at hfixi
@@ -265,10 +241,14 @@ private lemma ggQ2S08_det_C (r : ℕ) (hr : 0 < r) :
   norm_num
 
 private lemma ggQ2S08_det_D (r : ℕ) (hr : 2 ≤ r) :
-    ((CartanMatrix.D r).map (Int.castRingHom (ZMod 3))).det = (4 : ZMod 3) := by
-  rw [show (CartanMatrix.D r).map (Int.castRingHom (ZMod 3)) =
-      (Int.castRingHom (ZMod 3)).mapMatrix (CartanMatrix.D r) from rfl,
-    ← RingHom.map_det (Int.castRingHom (ZMod 3)) (CartanMatrix.D r), CartanMatrix.D_det hr]
+    (((CartanMatrix.D r).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))).det =
+      (4 : ZMod 3) := by
+  rw [show ((CartanMatrix.D r).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3)) =
+      (Int.castRingHom (ZMod 3)).mapMatrix ((CartanMatrix.D r).submatrix Fin.rev Fin.rev) from rfl,
+    ← RingHom.map_det (Int.castRingHom (ZMod 3)) ((CartanMatrix.D r).submatrix Fin.rev Fin.rev),
+    show (CartanMatrix.D r).submatrix Fin.rev Fin.rev =
+      (CartanMatrix.D r).submatrix Fin.revPerm Fin.revPerm from rfl,
+    Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hr]
   norm_num
 
 private lemma ggQ2S08_det_E6 :
@@ -318,7 +298,7 @@ private lemma ggQ2S08_isUnit_det_C (r : ℕ) (hr : 0 < r) :
   rw [ggQ2S08_det_C r hr]; decide
 
 private lemma ggQ2S08_isUnit_det_D (r : ℕ) (hr : 2 ≤ r) :
-    IsUnit ((CartanMatrix.D r).map (Int.castRingHom (ZMod 3))).det := by
+    IsUnit (((CartanMatrix.D r).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))).det := by
   rw [ggQ2S08_det_D r hr]; decide
 
 private lemma ggQ2S08_isUnit_det_E7 :
@@ -477,10 +457,11 @@ private theorem ggQ2S08_exists_cell {G : Type} [Group G] [Finite G] {B Bs : Subg
       simpa only [GGQ2LabelWeyl, htag] using hLW
     obtain ⟨e, he⟩ := hLW'
     have hcardΛ : Fintype.card M.Λ = labL.rank := by rw [hΛ, GGQ2LieRank, htag]
-    have hC : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D labL.rank i j :=
+    have hC : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D labL.rank).submatrix Fin.rev
+        Fin.rev i j :=
       ggQ2_cartan_D e he M.isCartan
     have hunitM : IsUnit (M.cartan.map (Int.castRingHom (ZMod 3))).det :=
-      isUnit_cartan_det_of_reindex M e (CartanMatrix.D labL.rank) hC
+      isUnit_cartan_det_of_reindex M e ((CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev) hC
         (ggQ2S08_isUnit_det_D labL.rank (by omega))
     have hFull : M.ShapeFull := shapeFull_of_unit hunitM
     have hdim : Module.finrank (ZMod 3) M.V = Fintype.card M.Λ + 1 :=
@@ -495,10 +476,11 @@ private theorem ggQ2S08_exists_cell {G : Type} [Group G] [Finite G] {B Bs : Subg
       simpa only [GGQ2LabelWeyl, htag] using hLW
     obtain ⟨e, he⟩ := hLW'
     have hcardΛ : Fintype.card M.Λ = labL.rank := by rw [hΛ, GGQ2LieRank, htag]
-    have hC : ∀ i j, M.cartan (e i) (e j) = CartanMatrix.D labL.rank i j :=
+    have hC : ∀ i j, M.cartan (e i) (e j) = (CartanMatrix.D labL.rank).submatrix Fin.rev
+        Fin.rev i j :=
       ggQ2_cartan_D e he M.isCartan
     have hunitM : IsUnit (M.cartan.map (Int.castRingHom (ZMod 3))).det :=
-      isUnit_cartan_det_of_reindex M e (CartanMatrix.D labL.rank) hC
+      isUnit_cartan_det_of_reindex M e ((CartanMatrix.D labL.rank).submatrix Fin.rev Fin.rev) hC
         (ggQ2S08_isUnit_det_D labL.rank (by omega))
     have hFull : M.ShapeFull := shapeFull_of_unit hunitM
     have hdim : Module.finrank (ZMod 3) M.V = Fintype.card M.Λ + 1 :=

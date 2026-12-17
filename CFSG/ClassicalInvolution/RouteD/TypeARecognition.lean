@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.ConsistencyA
 public import CFSG.ClassicalInvolution.RouteD.GenerationA
 public import CFSG.ClassicalInvolution.Generic.TypeA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -14,20 +16,6 @@ open scoped MatrixGroups
 section Recognition
 
 variable {K : Type} [Field K]
-
-theorem linearBlockStandardPair_le_sup {X : Type} [Group X] {W U V : Subgroup X}
-    (h : LinearBlockStandardPair K W U V) : W ≤ U ⊔ V := by
-  obtain ⟨θ, c, hrange, -, hcases⟩ := h
-  have hB : (B12 K).map (MulAut.conj c⁻¹).toMonoidHom ⊔ (B23 K).map (MulAut.conj c⁻¹).toMonoidHom =
-      ⊤ := by
-    rw [← Subgroup.map_sup, WeakCT.B12_sup_B23]
-    exact Subgroup.map_top_of_surjective _ (MulEquiv.surjective _)
-  have hW : W = ((B12 K).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
-      ((B23 K).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
-    rw [← hrange, MonoidHom.range_eq_map, ← hB, Subgroup.map_sup]
-  rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [hW, h1, h2]
-  · rw [hW, h1, h2, sup_comm]
 
 theorem weakCT_recognition_blocks [Finite K] (p f : ℕ) (hp : p.Prime) (hK : Nat.card K = p ^ f)
     (hq : 4 ≤ p ^ f) {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X] {U : Fin n → Subgroup X}
@@ -80,7 +68,7 @@ theorem exists_psi_of_chain (hq : 4 ≤ p ^ f) {m : ℕ} (hm : 1 ≤ m) {U : Fin
     (fun i j hj => by
       obtain ⟨W, hW⟩ := hpair i j hj
       exact ⟨W.subgroupOf Gs, linearBlockStandardPair_subgroupOf
-        ((linearBlockStandardPair_le_sup hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
+        ((linearBlockStandardPair_le_sup' hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
     (iSup_subgroupOf_self U)
   refine ⟨Gs.subtype.comp ψ', ?_, ?_, ?_⟩
   · intro x hx
@@ -117,7 +105,7 @@ theorem typeA_closure [Finite G] {m : ℕ} (hm : 1 ≤ m) {Ω : Set (Subgroup G)
   have hN₀Ω : (rootSL2 F hn).map ψ ∈ Ω := hΩψ _ ⟨_, isLongRootSL2_standard hn⟩
   obtain ⟨g₀, hg₀⟩ := hsingle _ hN₀Ω
   have hNeq : ((rootSL2 F hn).map (MulAut.conj g₁).toMonoidHom).map ψ =
-      conjSub (ψ g₁) ((rootSL2 F hn).map ψ) := map_map_conj ψ g₁ _
+      conjSub (ψ g₁) ((rootSL2 F hn).map ψ) := map_map_conj_comm ψ g₁ _
   rw [hNeq] at hLN hcomm
   set L' := conjSub (ψ g₁)⁻¹ L with hL'
   have hL'Ω : L' ∈ Ω := hΩ.conjInvariant _ L hL
@@ -137,7 +125,7 @@ theorem typeA_closure [Finite G] {m : ℕ} (hm : 1 ≤ m) {Ω : Set (Subgroup G)
     · exact longRootSet_conjInvariant hn g₁ _ (map_tailBlock_mem_longRootSet h2 hk hR')
     · have hRL'' : (R'.map (tailBlock F (m + 1))).map ψ = L' := by
         rw [Subgroup.map_map]; exact hRL'
-      rw [map_map_conj, hRL'']
+      rw [map_map_conj_comm, hRL'']
       exact hLL'
 
 end Closure
@@ -189,11 +177,6 @@ section Main
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
 
-theorem two_ne_zero_galoisField (hp2 : p ≠ 2) : (2 : GaloisField p f) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField p f) p 2).1 (by exact_mod_cast h0)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 hdvd)
-
 theorem routeD_typeA_of_chain [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ} (hm : 1 ≤ m)
     {Ω : Set (Subgroup G)} (hΩ : InClass p f Ω) {K : Subgroup G} (hK : K ∈ Ω)
     (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K) (hconn : DeltaConnected Ω) {z : G}
@@ -204,14 +187,14 @@ theorem routeD_typeA_of_chain [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m :
       ∃ W, LinearBlockStandardPair (GaloisField p f) W (U i) (U j)) :
     ∃ D : LieSystemData p f G Ω, D.card = 1 ∧ ∃ i, D.tag i = .PSL ∧ D.rank i = m + 3 := by
   have hn : 2 ≤ m + 1 + 2 := by omega
-  have h2 : (2 : GaloisField p f) ≠ 0 := two_ne_zero_galoisField hp2
+  have h2 : (2 : GaloisField p f) ≠ 0 := Q3.two_ne_zero_of_ne_two hp2
   obtain ⟨ψ, hker, hrange, hblk⟩ := exists_psi_of_chain (p := p) (f := f) (by omega) hm hcomm hpair
   set F := GaloisField p f
   have hU0 : (rootSL2 F hn).map ψ = U ⟨0, by omega⟩ := hblk ⟨0, by omega⟩
   have hΩψ : ∀ R ∈ longRootSet (K := F) hn, R.map ψ ∈ Ω := by
     intro R hR
     obtain ⟨g, rfl⟩ := (mem_longRootSet_iff hn).mp hR
-    rw [map_map_conj, hU0]
+    rw [map_map_conj_comm, hU0]
     exact hΩ.conjInvariant _ _ (hUΩ _)
   set 𝔖 : Set (Subgroup G) := {L | ∃ R ∈ longRootSet (K := F) hn, L = R.map ψ} with h𝔖
   have hsub : 𝔖 ⊆ Ω := by

@@ -182,7 +182,7 @@ theorem commSpace_glToLin (X : GL ι K) :
 omit [CharP K 2] in
 theorem finrank_commSpace_glToLin (X : GL ι K) :
     finrank K (commSpace (glToLin X)) = commRank X := by
-  rw [commRank, Matrix.rank, ← commSpace_glToLin]
+  rw [commRank, ← Matrix.finrank_range_mulVecLin, ← commSpace_glToLin]
 
 omit [CharP K 2] in
 theorem glToLin_mem_orthogonalGroup {X : GL ι K} (hX : ∀ v, Q ((X : Matrix ι ι K) *ᵥ v) = Q v) :
@@ -256,7 +256,7 @@ theorem quad_eq_zero_of_sqrt_vector (hQ : Q.polarBilin.Nondegenerate) {M : GL ι
     finrank_commSpace_glToLin] at hdick
   rw [finrank_commSpace_glToLin] at heven
   have hrk : commRank r = 1 := by
-    rw [hr, commRank_sqZeroGL, Matrix.rank]
+    rw [hr, commRank_sqZeroGL, ← Matrix.finrank_range_mulVecLin]
     have hle : LinearMap.range Z.mulVecLin ≤ Submodule.span K {z} := by
       rintro _ ⟨v, rfl⟩
       rw [Matrix.mulVecLin_apply, hZv]
@@ -413,7 +413,7 @@ theorem rank_betaT {z' : ι → K} (hz' : N *ᵥ z' = z) (hQz : Q z = 0) {d : K}
     exact betaT_mulVec_eq_zero_iff hN hiso hz hz' hQz hd v
   have h1 := LinearMap.finrank_range_add_finrank_ker (betaT Q.polarBilin N z d).mulVecLin
   have h2 := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
-  rw [Matrix.rank, Matrix.rank]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin]
   rw [hker] at h1
   omega
 

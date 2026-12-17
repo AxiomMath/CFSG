@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Out
 public import CFSG.RankThree.GF2n.Stroth80.Conclusion
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
-
-private theorem center_sl2_eq_bot_of_char_two {K : Type*} [Field K] [CharP K 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have hc1 : c = 1 := CharTwo.sq_injective (by simpa using hc)
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcA, hc1]
-  simp [Matrix.one_apply]
 
 private theorem nonempty_mulEquiv_psl2Model_of_isSLModel {Y : Type} [Group Y] {r : ℕ}
     (hr : 1 ≤ r) (h : IsSLModel 2 (2 ^ r) Y) :
@@ -40,7 +30,7 @@ private theorem nonempty_mulEquiv_psl2Model_of_isSLModel {Y : Type} [Group Y] {r
   let eP : Matrix.SpecialLinearGroup (Fin 2) K ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
     QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq center_sl2_eq_bot_of_char_two.symm)
+      (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot.symm)
   exact ⟨e.trans ((specialLinearGroupEquivStatedSL 2 K).symm.trans
     (eP.trans (CFSG.GorensteinWalter.psl2RingEquiv iso)))⟩
 

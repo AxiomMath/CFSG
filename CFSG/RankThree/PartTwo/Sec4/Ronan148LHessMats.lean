@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BHessDefs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -103,7 +104,7 @@ theorem hessPhiMat_map_bar (h : UnitaryFieldData p f K) (hq : ModThree false (p 
     (hessPhiMat ω).map h.bar = hessPhiInvMat ω := by
   have hbar : h.bar ω = ω ^ 2 := by
     rw [h.bar_apply]
-    exact pow_eq_sq_of_modThree hq (pow_three_eq_one_of_hess hω)
+    exact pow_eq_sq_of_modThree hq (cube_eq_one_of_sq_add hω)
   ext i j
   simp only [Matrix.map_apply, hessPhiMat, hessPhiInvMat, map_div₀, map_pow, map_add, map_mul,
     map_one, map_ofNat, hbar, ← pow_mul]

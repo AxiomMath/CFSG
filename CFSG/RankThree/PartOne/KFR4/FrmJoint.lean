@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K159.RowFourType
 public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOnePlanes
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedRestrict
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -35,17 +37,14 @@ theorem Hyp.ne_two (H : Hyp Q p E₀) : p ≠ 2 := by
 
 theorem sOp_apply (g : V ≃ₗ[K] V) (v : V) : sOp g v = g v + g.symm v := rfl
 
-theorem apply_comm {g h : V ≃ₗ[K] V} (hgh : g * h = h * g) (v : V) : g (h v) = h (g v) :=
-  congrArg (fun f : V ≃ₗ[K] V => f v) hgh
-
 theorem symm_apply_comm {g h : V ≃ₗ[K] V} (hgh : g * h = h * g) (v : V) :
     g.symm (h v) = h (g.symm v) := by
   apply g.injective
-  rw [LinearEquiv.apply_symm_apply, apply_comm hgh, LinearEquiv.apply_symm_apply]
+  rw [LinearEquiv.apply_symm_apply, LocalAnalysis.GLTheoremA.D4YB.comm_apply hgh, LinearEquiv.apply_symm_apply]
 
 theorem sOp_apply_comm {g h : V ≃ₗ[K] V} (hgh : g * h = h * g) (v : V) :
     sOp g (h v) = h (sOp g v) := by
-  rw [sOp_apply, sOp_apply, map_add, apply_comm hgh, symm_apply_comm hgh]
+  rw [sOp_apply, sOp_apply, map_add, LocalAnalysis.GLTheoremA.D4YB.comm_apply hgh, symm_apply_comm hgh]
 
 theorem sOp_commute {g h : V ≃ₗ[K] V} (hgh : g * h = h * g) : Commute (sOp g) (sOp h) := by
   have hgh' : g * h⁻¹ = h⁻¹ * g := Commute.inv_right hgh
@@ -234,14 +233,14 @@ theorem exists_scalar_primary {g : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p g) 
       rw [pow_two, mul_apply_eq_comp]
       rfl
     rw [h2] at h1
-    simp only [LinearEquiv.coe_coe] at h1
+    simp only [LinearEquiv.coe_toLinearMap] at h1
     have h3 := congrArg g.symm h1
     rw [map_add, map_add, map_smul, g.symm_apply_apply, g.symm_apply_apply, map_zero] at h3
     rw [sOp_apply]
     have h4 : g v + g.symm v = -(h.coeff 1 • v) := by
       rw [eq_neg_iff_add_eq_zero, ← h3]
       abel
-    rw [h4, neg_eq_self_vec K]
+    rw [h4, vec_neg_eq K]
 
 theorem iSup_eigenspace_sOp {g : V ≃ₗ[K] V} (hx : OddOrderIsometry Q p g) (hp : p.Prime)
     (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1) : ⨆ μ, (sOp g).eigenspace μ = ⊤ := by
@@ -305,7 +304,7 @@ theorem Hyp.exists_combo (H : Hyp Q p E₀) {χ : E₀ → K} {g₀ : E₀} (hg�
     have hcc : c' = χ g₀ := sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hgv0)
     rw [← hcc]
     exact hroot
-  exact combo_aux g₀.1.toLinearMap h.1.toLinearMap (apply_comm (H.comm g₀.1 g₀.2 h.1 h.2))
+  exact combo_aux g₀.1.toLinearMap h.1.toLinearMap (LocalAnalysis.GLTheoremA.D4YB.comm_apply (H.comm g₀.1 g₀.2 h.1 h.2))
     (fun u hu => H.apply_mem_W h.2 hu) hroot hd
     (fun u hu => apply_apply_of_mem_eigenspace (mem_eigenspace_of_mem_W hu g₀))
     (fun u hu => apply_apply_of_mem_eigenspace (mem_eigenspace_of_mem_W hu h))

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7Z15
 public import CFSG.RankThree.PartOne.S11c.Sec68
 import CFSG.Foundations.SteinbergCADefinitionNodes
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -17,7 +18,7 @@ theorem oddCenterClassical_of_griess
     OddCenterClassical := by
   intro L _ _ hL t n p f hp hp2 hq ht hmodel N hN hNodd
   have hQ : CFSG.IsQuasisimple L := ((CFSG.Foundations.SteinbergCA.quasisimple_iff L).2.2.1).mpr hL
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hQ hmodel
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hQ hmodel
   have hexc : exceptionalOrders t n p f = (1, 1) := by
     rcases ht with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     · unfold exceptionalOrders

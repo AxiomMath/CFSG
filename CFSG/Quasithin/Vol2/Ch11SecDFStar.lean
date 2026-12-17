@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch11SecABasicV
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +20,7 @@ theorem pCore_two_quotient_eq_bot (H : Type*) [Group H] [Finite H] :
     (CFSG.pCore_isPGroup (p := 2) (G := H ⧸ N)).comap_of_ker_isPGroup _
       (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup (p := 2) (G := H))
   have hMn : M.Normal := (CFSG.pCore_normal (p := 2) (G := H ⧸ N)).comap _
-  have hMN : M ≤ N := (CFSG.LieType.BorelTits.le_pCore 2 hMn hMp).trans_eq (SecA.open_pCore_eq 2 H)
+  have hMN : M ≤ N := (CFSG.LieType.BorelTits.le_pCore 2 hMn hMp).trans_eq (Open.pCore_eq_pCore 2 H)
   rw [eq_bot_iff]
   intro q hq
   induction q using QuotientGroup.induction_on with
@@ -56,7 +58,7 @@ theorem odd_card_of_isNilpotent_of_normal {H : Type*} [Group H] [Finite H]
   have hmapn := normal_map_of_characteristic hN hPc
   have hmap2 : IsPGroup 2 ((P : Subgroup ↥N).map N.subtype) := P.isPGroup.map _
   have hle : (P : Subgroup ↥N).map N.subtype ≤ CFSG.pCore 2 H :=
-    (CFSG.LieType.BorelTits.le_pCore 2 hmapn hmap2).trans_eq (SecA.open_pCore_eq 2 H)
+    (CFSG.LieType.BorelTits.le_pCore 2 hmapn hmap2).trans_eq (Open.pCore_eq_pCore 2 H)
   rw [hO2, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective] at hle
   exact P.ne_bot_of_dvd_card h2 hle
 
@@ -76,7 +78,7 @@ theorem mulAut_eq_one_of_fixes_generalizedFitting {H : Type*} [Group H] [Finite 
       exact Subgroup.mem_centralizer_iff.mp b.2.2 a a.2.1)⟩⟩
     infer_instance
   have hZodd := odd_card_of_isNilpotent_of_normal hO2 hZn hZab
-  apply CFSG.ComponentClassification.CoprimeAutomorphisms.eq_one_of_fixed_displacement Z φ
+  apply eq_one_of_fixed_displacement Z φ
     (2 ^ k) hk (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hZodd))
     (fun z hz => hfix z hz.1)
   intro x

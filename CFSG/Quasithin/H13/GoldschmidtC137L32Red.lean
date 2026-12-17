@@ -4,6 +4,13 @@ public import CFSG.Quasithin.H13.GoldschmidtC137L3Mod
 public import CFSG.Quasithin.H13.GoldschmidtC137Concl
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -13,16 +20,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPerfect_of_commutator_eq_gc {L : Subgroup G} (h : ⁅L, L⁆ = L) : Group.IsPerfect ↥L := by
-  rw [Group.isPerfect_def]
-  have e := Subgroup.map_commutator (⊤ : Subgroup ↥L) (⊤ : Subgroup ↥L) L.subtype
-  have e2 : (⊤ : Subgroup ↥L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [e2, h] at e
-  rw [commutator_def]
-  exact Subgroup.map_injective L.subtype_injective (e.trans e2.symm)
 
 omit [Finite G] in
 theorem subsingleton_of_perfect_of_isPGroup {H : Type} [Group H] [Finite H]
@@ -41,13 +38,13 @@ theorem autI_L_eq_top {X L W : Subgroup G} (hL : L ∈ cComp X)
   have hLX : L ≤ X := le_of_mem_cComp hL
   have hLN : L ≤ normalizer (W : Set G) := hLX.trans hXN
   have hM8 : Nat.card (IntMod W hWe) = 8 := hW8
-  obtain ⟨φ⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one
-    (fun m : IntMod W hWe => IntMod.sq_eq_one m) (d := 3) (by rw [hM8]; norm_num)
+  obtain ⟨φ⟩ := nonempty_mulEquiv_vec
+    (fun m : IntMod W hWe => IntMod.sq_eq_one m) (n := 3) (by rw [hM8]; norm_num)
   have hA : Nat.card (MulAut (IntMod W hWe)) = 168 := card_mulAut φ
   have hsimp : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
-    obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlie
-    exact (MulEquiv.isSimpleGroup_congr e).mpr HSType.isSimpleGroup_SL_three_two
-  have hperf : Group.IsPerfect ↥L := isPerfect_of_commutator_eq_gc (perfect_of_mem_cComp hL)
+    obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlie
+    exact (MulEquiv.isSimpleGroup_congr e).mpr ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
+  have hperf : Group.IsPerfect ↥L := isPerfect_of_comm_eq_self (perfect_of_mem_cComp hL)
   set ρ : ↥L →* MulAut (IntMod W hWe) := convHom hWe L hLN with hρ
   have hrange : ρ.range = autI hWe L := range_convHom hWe L hLN
   have hW1 : W ≠ ⊥ := by
@@ -60,7 +57,7 @@ theorem autI_L_eq_top {X L W : Subgroup G} (hL : L ∈ cComp X)
       refine ⟨fun n hn g => ?_⟩
       rw [hD', Subgroup.mem_subgroupOf] at hn ⊢
       refine ⟨L.mul_mem (L.mul_mem g.2 hn.1) (L.inv_mem g.2), ?_⟩
-      exact C124.conj_mem_centralizer_of_le hLN g.2 hn.2
+      exact conj_mem_centralizer_of_le hLN g.2 hn.2
     set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
     have hN1 : (D'.map π).Normal := Subgroup.Normal.map hD'n π (QuotientGroup.mk'_surjective _)
     have : (D'.map π).Normal := hN1
@@ -69,7 +66,7 @@ theorem autI_L_eq_top {X L W : Subgroup G} (hL : L ∈ cComp X)
       have hd' : (⟨d, hd.1⟩ : ↥L) ∈ D' := Subgroup.mem_subgroupOf.2 hd
       have h1 : π ⟨d, hd.1⟩ ∈ D'.map π := ⟨_, hd', rfl⟩
       rw [h, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-      rw [C124.pCoreOf_eq_map_pCore]
+      rw [C2A3Orbits.pCoreOf_eq_map_pCore]
       exact ⟨_, h1, rfl⟩
     · exfalso
       have hp2 : IsPGroup 2 ↥ρ.range := by
@@ -101,7 +98,7 @@ theorem autI_L_eq_top {X L W : Subgroup G} (hL : L ∈ cComp X)
         Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.le_centralizer_iff.mp hLC)
       exact hW1 (hWL.symm.trans hcomm)
   have hP : Nat.card (pCoreOf 2 L) = Nat.card (CFSG.pCore 2 ↥L) := by
-    rw [C124.pCoreOf_eq_map_pCore]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact (Nat.card_congr ((CFSG.pCore 2 ↥L).equivMapOfInjective L.subtype
       L.subtype_injective).toEquiv).symm
   have hcardL : Nat.card ↥L = 168 * Nat.card (pCoreOf 2 L) := by
@@ -174,16 +171,16 @@ theorem l32_reduce {X L V : Subgroup G} (hL : L ∈ cComp X)
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hLX.trans hVN)
   have hWX : ⁅V, L⁆ ≤ X := hWV.trans hred.1
   have hXW : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hVN hg) (hn hg)
-  have hWe : IsElemAbelian 2 ⁅V, L⁆ := B2F.isElemAbelian_mono hWV hV
+    mem_normalizer_commutator_of_mem (hVN hg) (hn hg)
+  have hWe : IsElemAbelian 2 ⁅V, L⁆ := Fan86.Sigma3.elem_mono hWV hV
   have hWW : ⁅⁅V, L⁆, L⁆ = ⁅V, L⁆ :=
     SBd5.commutator_commutator_eq_self (perfect_of_mem_cComp hL) (hLX.trans hVN)
-      (fun x hx y hy => B2F.isElemAbelian_comm hV hx hy)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy)
   have hLWN : L ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := hLX.trans hXW
   obtain ⟨htop, -⟩ := autI_L_eq_top hL hlie hXW hWe hWW h8
   have hM8 : Nat.card (IntMod ⁅V, L⁆ hWe) = 8 := h8
-  obtain ⟨φ⟩ := S153E58.nonempty_mulEquiv_pi_of_sq_eq_one
-    (fun m : IntMod ⁅V, L⁆ hWe => IntMod.sq_eq_one m) (d := 3) (by rw [hM8]; norm_num)
+  obtain ⟨φ⟩ := nonempty_mulEquiv_vec
+    (fun m : IntMod ⁅V, L⁆ hWe => IntMod.sq_eq_one m) (n := 3) (by rw [hM8]; norm_num)
   have hnp : ¬ IsPGroup 2 (MulAut (IntMod ⁅V, L⁆ hWe)) := by
     intro hp
     obtain ⟨k, hk⟩ := hp.exists_card_eq
@@ -204,9 +201,9 @@ omit [Finite G] in
 theorem isQuasisimple_L32 {L : Subgroup G}
     (hlie : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := by
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlie
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlie
   have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    (MulEquiv.isSimpleGroup_congr e).mpr HSType.isSimpleGroup_SL_three_two
+    (MulEquiv.isSimpleGroup_congr e).mpr ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hnp : ¬ (Nat.card (↥L ⧸ CFSG.pCore 2 ↥L)).Prime := by
     rw [card_of_psl32 hlie]
     norm_num

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.InvolutionFusion
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankOne
 public import CFSG.LocalAnalysis.ComponentClassification.TwoRankSylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public noncomputable section
 
@@ -14,22 +16,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 universe u
 
 variable {G : Type u} [Group G] [Finite G]
-
-theorem sylow_two_rank_eq (S : Sylow 2 G) :
-    pRank 2 (S : Subgroup G) = twoRank G := by
-  rw [pRank_subgroup_eq_internal_top 2 (by decide)]
-  exact CFSG.ComponentClassification.TwoRankSylow.invariant S
-
-theorem sylow_image_two_rank_eq (D : Subgroup G) (T : Sylow 2 D) :
-    pRank 2 ((T : Subgroup D).map D.subtype) = pRank 2 D := by
-  have hequiv := (T : Subgroup D).equivMapOfInjective D.subtype D.subtype_injective
-  calc
-    _ = twoRank ((T : Subgroup D).map D.subtype) :=
-      pRank_subgroup_eq_internal_top 2 (by decide) _
-    _ = twoRank (T : Subgroup D) :=
-      (pRank_top_eq_of_equiv 2 (by decide) hequiv).symm
-    _ = twoRank D := CFSG.ComponentClassification.TwoRankSylow.invariant T
-    _ = pRank 2 D := (pRank_subgroup_eq_internal_top 2 (by decide) D).symm
 
 theorem sylow_involution_centralizer_rank
     (S : Sylow 2 G) (hrank : 2 ≤ pRank 2 (S : Subgroup G))
@@ -107,7 +93,7 @@ theorem full_core_involution_centralizer_sylow
   have hRC : R ≤ C := hRD.trans inf_le_right
   have hRrank : 2 ≤ pRank 2 R := by
     change 2 ≤ pRank 2 ((T : Subgroup D).map D.subtype)
-    rwa [sylow_image_two_rank_eq]
+    rwa [ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq]
   obtain ⟨U, hRU⟩ := (hRtwo.comap_subtype (K := C)).exists_le_sylow
   let P := (U : Subgroup C).map C.subtype
   have hRP : R ≤ P := by

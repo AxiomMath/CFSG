@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporRows
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.B3S3.HSFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Open.GLADefs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -36,7 +41,7 @@ theorem three_mul_card_pSimple_dvd_cent {S : Type} [Group S] [Finite S] {k : S}
       have hmem : k' ∈ GLAPPrimeCore 3 ↥J := (QuotientGroup.eq_one_iff k').1 h
       have h3 := Subgroup.orderOf_dvd_natCard _ hmem
       rw [hk'3] at h3
-      have hcop := GL83.PiGen.coprime_card_glaPPrimeCore Nat.prime_three ↥J
+      have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore Nat.prime_three ↥J
       exact absurd (Nat.Coprime.coprime_dvd_right h3 hcop) (by norm_num)
     have hkb3 : orderOf kb = 3 := by
       refine orderOf_eq_prime ?_ hkb1
@@ -78,9 +83,9 @@ theorem three_mul_card_pSimple_dvd_cent {S : Type} [Group S] [Finite S] {k : S}
         have heq : Subgroup.zpowers k ⊓ J = Subgroup.zpowers k :=
           Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [Nat.card_zpowers, hk, h])
         exact hkJ ((heq ▸ inf_le_right : Subgroup.zpowers k ≤ J) (Subgroup.mem_zpowers k))
-    have hc := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.card_sup_of_inf_bot hN hb
+    have hc := card_sup_mul hN hb
     rw [Nat.card_zpowers, hk] at hc
-    calc 3 * Nat.card (PSimple 3 J) ∣ 3 * Nat.card J := Nat.mul_dvd_mul_left 3 (KDL227Rows.card_pSimple_dvd 3 J)
+    calc 3 * Nat.card (PSimple 3 J) ∣ 3 * Nat.card J := Nat.mul_dvd_mul_left 3 (H1420.card_pSimple_dvd_card 3 J)
       _ = Nat.card ↥(Subgroup.zpowers k ⊔ J) := hc.symm
       _ ∣ Nat.card (Subgroup.centralizer ({k} : Set S)) :=
         Subgroup.card_dvd_of_le (sup_le (Subgroup.zpowers_le.2
@@ -90,14 +95,14 @@ theorem compOK_three_of_card_dvd_360 {Q : Type} [Group Q]
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 360) : CompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 360 :=
     (three_mul_card_pSimple_dvd_cent hk3 hI.1).trans hk
   have hd : Nat.card (PSimple 3 I) ∣ 3000 :=
     (Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 3) (h3.trans (by norm_num : 360 ∣ 3 * 120))).trans
       (by norm_num)
-  obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+  obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (KDSpor.card_eq_sixty_of_dvd_3000 hnab hd)
   exact typeOK_A5 (Or.inl rfl) fA
 
@@ -113,7 +118,7 @@ theorem row_three_of_check {s : TauCeti.SporadicName}
   obtain ⟨hcardP, hcls⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_order_sound D hA hB hD
   refine row_of_model hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcardP]; exact hpr))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcardP]; exact hpr))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin D.n)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx
   obtain ⟨c, hc, hcc⟩ := hcls x x.2 hx3
@@ -141,7 +146,7 @@ theorem row_HS_three
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     I1416SporRow .HS 3 := by
-  have h := Certificates.certificate13514
+  have h := CertificateChecks.KernelB3S3.HS.hs_ok
   obtain ⟨hvA, hvB⟩ := check_valid h
   have e : CFSG.Blueprint.NativeSporadic.HS ≃* ↥CFSG.Sporadic.Schreier.hsP :=
     CFSG.Sporadic.Schreier.hsPermEquiv

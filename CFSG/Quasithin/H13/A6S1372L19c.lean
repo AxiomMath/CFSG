@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A6S1372L19b
 public import CFSG.Quasithin.H13.A6S1372L24c
 public import CFSG.Quasithin.H13.U3C137
 public import CFSG.Quasithin.H13.A6Set14
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,22 +27,6 @@ theorem eq_one_of_pow_three {M : Type*} [Group M] {g : M} (h3 : g ^ 3 = 1) {m : 
   rw [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
   exact h1
 
-theorem eq_one_of_odd_of_two {M : Type*} [Group M] {g : M} {m k : ℕ} (hm : Odd m)
-    (hgm : g ^ m = 1) (hk : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 : orderOf g ∣ Nat.gcd m (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hgm) (orderOf_dvd_of_pow_eq_one hk)
-  have h2 : Nat.gcd m (2 ^ k) = 1 :=
-    Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hm)
-  rw [h2, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
-
-theorem sign_eq_one_of_cube {g : Perm (Fin 6)} (hg : g ^ 3 = 1) : Perm.sign g = 1 := by
-  have h1 : Perm.sign g ^ 3 = 1 := by rw [← map_pow, hg, map_one]
-  rcases Int.units_eq_one_or (Perm.sign g) with h | h
-  · exact h
-  · rw [h] at h1
-    exact absurd h1 (by decide)
-
 theorem K4L_cube : ∀ κ ∈ K4L, κ ^ 3 = 1 → κ = 1 := by decide +kernel
 
 end A6L19
@@ -54,14 +42,14 @@ theorem normalizer_R1_le_M (hC : U3.CharNormal (baum (pCoreOf 2 (S.L1 ⊔ T))) (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨C₀, hCB, hC1, hchar, hLT⟩ := hC
   have hC2 : IsPGroup 2 C₀ := (pCoreOf_isPGroup 2 _).to_le (hCB.trans inf_le_left)
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨C₀, hC1, hC2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (C₀ : Set G)))
   have hM := S.uniqueM.2 M' ⟨hM', hLT.trans hM'le⟩
   intro g hg
   have hgB := normalizer_le_normalizer_baum (pCoreOf 2 (S.L1 ⊔ T)) hg
   have hgC : g ∈ Subgroup.normalizer (C₀ : Set G) := by
     have := hchar
-    have h1 := normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C₀.subgroupOf (baum (pCoreOf 2 (S.L1 ⊔ T)))) hgB
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hCB] at h1
   rw [← hM]
@@ -91,7 +79,7 @@ theorem L1_le_K_of_mem (hhat : ¬ IsHatA6 L) {H K : Subgroup G}
   refine (Subgroup.closure_le _).2 fun w hw => ?_
   have hwL : w ∈ S.L1 := Subgroup.subset_closure hw
   obtain ⟨-, m, hm, hwm⟩ := hw
-  obtain ⟨k, hk, p, hp, rfl⟩ := (A6L19.mem_sup_iff hKP).1 (hL1N hwL)
+  obtain ⟨k, hk, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hKP).1 (hL1N hwL)
   have hpH : p ∈ H := pCoreOf_le 2 H hp
   set π := QuotientGroup.mk' (K.subgroupOf H) with hπ
   have hπk : π ⟨k, hKH hk⟩ = 1 := by
@@ -103,7 +91,7 @@ theorem L1_le_K_of_mem (hhat : ¬ IsHatA6 L) {H K : Subgroup G}
   obtain ⟨b, hb⟩ := pCoreOf_isPGroup 2 H ⟨p, hp⟩
   have hpb : (⟨p, hpH⟩ : ↥H) ^ 2 ^ b = 1 := Subtype.ext (by simpa using congrArg Subtype.val hb)
   have hwm' : w' ^ m = 1 := Subtype.ext (by simpa using hwm)
-  have h1 : π w' = 1 := A6L19.eq_one_of_odd_of_two hm (by rw [← map_pow, hwm', map_one])
+  have h1 : π w' = 1 := eq_one_of_odd_of_two hm (by rw [← map_pow, hwm', map_one])
     (by rw [hπw, ← map_pow, hpb, map_one])
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
   exact h1
@@ -252,7 +240,7 @@ theorem lem13719L1K_of (h13315 : Stmt13_3_15)
   have h45 : S.frame.ρ dn ^ 45 = 1 := by
     rw [show (45 : ℕ) = 3 * 15 by norm_num, pow_mul, hρ3, one_pow]
   obtain ⟨h4, h5⟩ := fix45_of_odd _ hfix h45
-  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (A6L19.sign_eq_one_of_cube hρ3) h4 h5 hρ3
+  obtain ⟨x, hxL, hρx⟩ := S.exists_L1_rho hhat (sign_of_pow_three hρ3) h4 h5 hρ3
   have hy : ((x⁻¹ * dn : ↥(Subgroup.normalizer (V : Set G))) : G) ∈
       Subgroup.centralizer (V : Set G) :=
     (S.rho_eq_one_iff _).1 (by rw [map_mul, map_inv, hρx, inv_mul_cancel])
@@ -268,8 +256,8 @@ theorem lem13719L1K_of (h13315 : Stmt13_3_15)
   have hNH : N ≤ H := sup_le hKH (pCoreOf_le 2 H)
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := by
     intro h hh
-    refine A6L19.mem_normalizer_of_conj fun y hy => ?_
-    obtain ⟨k, hk, p, hp, rfl⟩ := (A6L19.mem_sup_iff hKP).1 hy
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+    obtain ⟨k, hk, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hKP).1 hy
     have e : h * (k * p) * h⁻¹ = (h * k * h⁻¹) * (h * p * h⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _

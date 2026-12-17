@@ -11,6 +11,12 @@ import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCent
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -32,23 +38,6 @@ open Matrix
 namespace ProofKSL3Two
 
 open ProofHess
-
-theorem mem_of_pow_mem_of_coprime {M : Type*} [Group M] (H : Subgroup M) {x : M} {a b : ℕ}
-    (hab : Nat.Coprime a b) (ha : x ^ a ∈ H) (hb : x ^ b ∈ H) : x ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab, Nat.cast_one] at h
-  have hx : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← _root_.zpow_mul, ← _root_.zpow_mul, ← _root_.zpow_add,
-      ← h, zpow_one]
-  rw [hx]
-  exact mul_mem (zpow_mem ha _) (zpow_mem hb _)
-
-theorem eq_one_of_pow_two_pow_of_odd {M : Type*} [Group M] [Finite M] (hM : Odd (Nat.card M))
-    {a : M} {k : ℕ} (ha : a ^ 2 ^ k = 1) : a = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card M) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hM)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one ha)
-    (orderOf_dvd_natCard a))
 
 theorem false_of_elemAbelian_section {G Q : Type*} [Group G] [Group Q] [Finite G]
     {U E N : Subgroup G} (Ψ : ↥U →* Q) (hΨ : Function.Injective Ψ) (F : Subgroup Q) [F.Normal]
@@ -132,8 +121,8 @@ theorem eq_one_of_commute_two_pow_model (hK : PiField π p f K) (hq : ModThree �
     rw [map_pow, hab, hconj, hsk]
     group
   have hab1 : ((a : Kˣ), (b : Kˣ)) ^ 2 ^ k = 1 := torusHom_injective (by rw [hab', map_one])
-  have ha1 : (a : Kˣ) = 1 := eq_one_of_pow_two_pow_of_odd hodd (congrArg Prod.fst hab1)
-  have hb1 : (b : Kˣ) = 1 := eq_one_of_pow_two_pow_of_odd hodd (congrArg Prod.snd hab1)
+  have ha1 : (a : Kˣ) = 1 := Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hodd (congrArg Prod.fst hab1)
+  have hb1 : (b : Kˣ) = 1 := Stage1.Thm4.eq_one_of_pow_two_pow_of_odd hodd (congrArg Prod.snd hab1)
   have hs1 : g⁻¹ * s * g = 1 := by
     rw [← hab, ha1, hb1]
     exact map_one torusHom
@@ -158,7 +147,7 @@ theorem odd_card_units_of_piField (hK : PiField π 2 f K) : Odd (Nat.card Kˣ) :
 theorem eq_one_of_commute_two_pow {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
     (hn3 : ¬ 3 ∣ n) (hX : Sec4.IsoLThreePi X 2 n) {d x : X} (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1)
     (hxd : x * d = d * x) {k : ℕ} (hxk : x ^ 2 ^ k = 1) : x = 1 := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := exists_projImage_model hn hX
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hX
   have h9K := not_nine_dvd_card_sub_one hK (not_two_pow_mod_nine hn3)
   set ψ : X →* ProjGenLinGroup (Fin 3) K :=
     (projImage (slPi π 3 (2 ^ n) K)).subtype.comp φ.toMonoidHom with hψ
@@ -261,8 +250,8 @@ theorem kS1619CUL : KS1619CUL := by
       norm_num at hp
   have hq2 : 2 < 2 ^ n := lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2)
   have hZ : Subgroup.center ↥L = ⊥ := by
-    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := exists_projImage_model hn hX
-    exact Sec13.center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
+    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hX
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
   set ρ : ↥U →* MulAut ↥L := L.normalizerMonoidHom.comp (Subgroup.inclusion hUN) with hρ
   have hρapp : ∀ (u : ↥U) (l : ↥L), ((ρ u l : ↥L) : G) = (u : G) * l * (u : G)⁻¹ :=
     fun u l => rfl

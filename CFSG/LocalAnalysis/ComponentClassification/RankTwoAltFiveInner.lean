@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,41 +19,11 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem le_normalizer_centralizer (A : Subgroup G) :
-    A ≤ normalizer (centralizer (A : Set G) : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    rw [mem_centralizer_iff] at hk ⊢
-    intro b hb
-    have h1 := hk _ (mul_mem (mul_mem (inv_mem ha) hb) ha)
-    calc b * (a * k * a⁻¹) = a * ((a⁻¹ * b * a) * k) * a⁻¹ := by group
-      _ = a * (k * (a⁻¹ * b * a)) * a⁻¹ := by rw [h1]
-      _ = a * k * a⁻¹ * b := by group
-  · intro hk
-    rw [mem_centralizer_iff] at hk ⊢
-    intro b hb
-    have h1 := hk _ (mul_mem (mul_mem ha hb) (inv_mem ha))
-    calc b * k = a⁻¹ * ((a * b * a⁻¹) * (a * k * a⁻¹)) * a := by group
-      _ = a⁻¹ * ((a * k * a⁻¹) * (a * b * a⁻¹)) * a := by rw [h1]
-      _ = k * b := by group
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {A : Subgroup G} {w : G} (hw : w ∈ A ⊔ centralizer (A : Set G)) :
-    ∃ a ∈ A, ∃ k ∈ centralizer (A : Set G), a * k = w := by
-  have h1 : w ∈ ((A ⊔ centralizer (A : Set G) : Subgroup G) : Set G) := hw
-  rw [coe_mul_of_left_le_normalizer_right _ _ (le_normalizer_centralizer A)] at h1
-  obtain ⟨a, ha, k, hk, rfl⟩ := h1
-  exact ⟨a, ha, k, hk, rfl⟩
-
-omit [Finite G] in
 theorem mem_sup_iff_sign {A : Subgroup G} (e : ↥A ≃* A5) (x : ↥(normalizer (A : Set G))) :
     (x : G) ∈ A ⊔ centralizer (A : Set G) ↔ Perm.sign (autPerm e x) = 1 := by
   constructor
   · intro hx
-    obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_of_mem_sup hx
+    obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer hx
     have hkN : k ∈ normalizer (A : Set G) := centralizer_le_normalizer _ hk
     have hxe : x = ⟨a, le_normalizer ha⟩ * ⟨k, hkN⟩ := Subtype.ext hak.symm
     rw [hxe, map_mul, (autPerm_eq_one_iff e ⟨k, hkN⟩).mpr hk, mul_one, autPerm_of_mem e ha]
@@ -66,7 +40,7 @@ theorem mem_sup_iff_sign {A : Subgroup G} (e : ↥A ≃* A5) (x : ↥(normalizer
     have h3 := (autPerm_eq_one_iff e _).mp h2
     have : (x : G) = (a : G) * ((a : G)⁻¹ * x) := by group
     rw [this]
-    exact mul_mem (mem_sup_left a.2) (mem_sup_right h3)
+    exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right h3)
 
 omit [Finite G] in
 theorem mem_sup_of_centralizer_four {A W : Subgroup G} (e : ↥A ≃* A5) (hWA : W ≤ A)
@@ -115,7 +89,7 @@ theorem mem_sup_of_centralizer_four {A W : Subgroup G} (e : ↥A ≃* A5) (hWA :
     exact (autPerm_eq_one_iff e' _).mp h1
   have : x = (x * w₀⁻¹) * w₀ := by group
   rw [this, sup_comm]
-  exact mul_mem (mem_sup_left hxw) (mem_sup_right hw₀W)
+  exact mul_mem (Subgroup.mem_sup_left hxw) (Subgroup.mem_sup_right hw₀W)
 
 namespace Setting310
 
@@ -147,7 +121,7 @@ theorem normalizer_le_sup_of_eps_one {P : Subgroup G}
   have ht₂R : t₂ ∈ normalizer (R : Set G) := mul_mem haR hkt
   have ht₂V : t₂ ∈ normalizer ((R ⊔ T : Subgroup G) : Set G) := by
     rw [← h.sup_R_V₀]
-    exact mem_normalizer_sup ht₂R hat
+    exact mem_normalizer_sup_of_mem ht₂R hat
   have hsign₂ : Perm.sign (autPerm eA ⟨t₂, ht₂A⟩) = -1 := by
     have he : (⟨t₂, ht₂A⟩ : ↥(normalizer (A : Set G))) =
         ⟨a, le_normalizer ha⟩ * (⟨k, hkN⟩ * ⟨t, ht⟩) := rfl
@@ -188,7 +162,7 @@ theorem normalizer_le_sup_of_eps_one {P : Subgroup G}
   have hodd := (isSylowOf_iff.mp hPH).2.2
   have hmul := Subgroup.relIndex_mul_relIndex P P₀ H hP.le le_sup_right
   have h1 : Nat.card H * Nat.card (Z ⊓ P₀ : Subgroup G) = Nat.card Z * Nat.card P₀ :=
-    card_sup_mul_card_inf_of_le hZN
+    nfCard_sup_mul_card_inf hZN
   have h2 := Subgroup.relIndex_mul_card P₀ H
   rw [inf_eq_left.mpr (le_sup_right : P₀ ≤ H)] at h2
   have h3 := Subgroup.relIndex_mul_card (Z ⊓ P₀) Z
@@ -264,7 +238,7 @@ theorem mem_of_isConj_of_commute {z₀ : G} (hz₀ : z₀ ∈ V₀) (hz₀1 : z�
   have hmem := h.centralizer_le_sup_conj hNA 1 (by rw [rightConjugate_one]; exact hr'K) hr'1 hr'2
     hw'r
   rw [rightConjugate_one] at hmem
-  obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_of_mem_sup hmem
+  obtain ⟨a, ha, k, hk, hak⟩ := exists_mul_eq_of_mem_sup_centralizer hmem
   rw [← hak] at hw'z hw'2 ⊢
   have hka : k * a = a * k := (mem_centralizer_iff.mp hk a ha).symm
   have hsq : a * a * (k * k) = 1 := by
@@ -284,7 +258,7 @@ theorem mem_of_isConj_of_commute {z₀ : G} (hz₀ : z₀ ∈ V₀) (hz₀1 : z�
   · rw [hk1, mul_one]
     exact ha
   exfalso
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   obtain ⟨κ, hκ, hκk⟩ := exists_conj_mem_of_isSylowOf h.sylowR hk (n := 1)
     (by rw [pow_one, sq]; exact hkk)
   have hκk1 : κ * k * κ⁻¹ ≠ 1 := fun he => hk1 (by
@@ -311,7 +285,7 @@ theorem mem_of_isConj_of_commute {z₀ : G} (hz₀ : z₀ ∈ V₀) (hz₀1 : z�
       _ = α * a * (α⁻¹ * (κ * k * κ⁻¹)) := by rw [h2]
       _ = α * a * α⁻¹ * (κ * k * κ⁻¹) := by group
   have hvV : α * a * α⁻¹ * (κ * k * κ⁻¹) ∈ R ⊔ T :=
-    mul_mem (h.V₀_le hαa) (mem_sup_left hκk)
+    mul_mem (h.V₀_le hαa) (Subgroup.mem_sup_left hκk)
   have hv0 : α * a * α⁻¹ * (κ * k * κ⁻¹) ∉ V₀ := by
     intro hv
     have h1 : κ * k * κ⁻¹ ∈ R ⊓ V₀ := by

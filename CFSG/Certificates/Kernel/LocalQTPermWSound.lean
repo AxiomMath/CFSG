@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalQTPairsHSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ2CheckInputs
 import CFSG.Certificates.Kernel.LocalQTPermWSnd.Tree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -194,16 +196,13 @@ theorem testBit_maskF (S : Finset (Fin 315)) (i : Fin 315) :
   simp only [indS, i.isLt, dite_true, Fin.eta]
   split_ifs with hi <;> simp [hi]
 
-theorem boolRec_eq (b : Bool) : Bool.rec (motive := fun _ => ℕ) 0 1 b = if b = true then 1 else 0 := by
-  cases b <;> rfl
-
 theorem fix_mask (L : List XJ) {LC : List ℕ} (hL : (L.map cJ).Perm LC) :
     maskF (fixSetL L) = fixMaskW 315 9 LC := by
   apply eq_of_imgW (w := 1) (by norm_num)
   intro k
   rw [imgW_maskF, fixMaskW_eq]
   by_cases hk : k < 315
-  · rw [imgW_orW_of (fun i _ => boolRec_lt _) (fun i _ j _ h => h) hk rfl, boolRec_eq]
+  · rw [imgW_orW_of (fun i _ => boolNat_lt _) (fun i _ j _ h => h) hk rfl, U6.Pk.nIf_one]
     have key : CFSG.KC.LQT.P.allL LC (fun a => Nat.beq (imgW 9 a k) k) = true ↔
         (⟨k, hk⟩ : Fin 315) ∈ fixSetL L := by
       rw [CFSG.KC.LQT.P.allL_iff, mem_fixSetL]
@@ -220,7 +219,7 @@ theorem fix_mask (L : List XJ) {LC : List ℕ} (hL : (L.map cJ).Perm LC) :
     by_cases hm : (⟨k, hk⟩ : Fin 315) ∈ fixSetL L
     · rw [ite_eq_left hm, ite_eq_left (key.2 hm)]
     · rw [ite_eq_right hm, ite_eq_right (fun h => hm (key.1 h))]
-  · rw [imgW_orW_none (fun i _ => boolRec_lt _) (fun i hi h => hk (by omega))]
+  · rw [imgW_orW_none (fun i _ => boolNat_lt _) (fun i hi h => hk (by omega))]
     simp [indS, hk]
 
 theorem smul_mask (x : XJ) (S : Finset (Fin 315))
@@ -234,8 +233,8 @@ theorem smul_mask (x : XJ) (S : Finset (Fin 315))
     set i : Fin 315 := (x : Perm (Fin 315))⁻¹ k with hi
     have hpk : imgW 9 (cJ x) i = k := by rw [imgW_cJ_fin, hi, pAI]
     have e := congrArg (fun c => imgW 1 c k) h
-    rw [imgMaskW_eq, imgW_orW_of (fun j _ => boolRec_lt _) hp i.isLt hpk, imgW_maskF] at e
-    simp only [boolRec_eq, testBit_maskF, indS, k.isLt, dite_true, Fin.eta] at e
+    rw [imgMaskW_eq, imgW_orW_of (fun j _ => boolNat_lt _) hp i.isLt hpk, imgW_maskF] at e
+    simp only [U6.Pk.nIf_one, testBit_maskF, indS, k.isLt, dite_true, Fin.eta] at e
     by_cases h1 : k ∈ S <;> by_cases h2 : i ∈ S <;> simp [h1, h2] at e ⊢
   ext k
   rw [Finset.mem_smul_finset]
@@ -279,14 +278,14 @@ private theorem imgMaskW_cJ_maskF (g : XJ) (T : Finset (Fin 315)) :
   by_cases hk : k < 315
   · have hpk : imgW 9 (cJ g) (((g : Perm (Fin 315))⁻¹ ⟨k, hk⟩ : Fin 315) : ℕ) = k := by
       rw [imgW_cJ_fin, pAI]
-    rw [imgW_orW_of (fun i _ => boolRec_lt ((maskF T).testBit i)) hp
+    rw [imgW_orW_of (fun i _ => boolNat_lt ((maskF T).testBit i)) hp
       ((g : Perm (Fin 315))⁻¹ ⟨k, hk⟩).isLt hpk]
-    simp only [boolRec_eq, testBit_maskF, indS, hk, dite_true, decide_eq_true_eq,
+    simp only [U6.Pk.nIf_one, testBit_maskF, indS, hk, dite_true, decide_eq_true_eq,
       mem_smul_iff_inv]
   · have hnone : ∀ i < 315, imgW 9 (cJ g) i ≠ k := fun i hi h => by
       have := hlt i hi
       omega
-    rw [imgW_orW_none (fun i _ => boolRec_lt ((maskF T).testBit i)) hnone]
+    rw [imgW_orW_none (fun i _ => boolNat_lt ((maskF T).testBit i)) hnone]
     simp [indS, hk]
 
 private theorem maskF_inj_J2 : Function.Injective maskF := fun _ _ h => sum_two_pow_inj h
@@ -296,17 +295,6 @@ private theorem hkey_eq_hkW (x : XJ) : hkey x = hkW 315 9 (cJ x) := by
   rw [enc_cJ]
   generalize encW 315 9 (cJ x) = n
   rfl
-
-open CFSG.KC.LQT.Syl in
-private theorem mem_dropLt {x y : ℕ} : ∀ {ys : List ℕ}, y ∈ dropLt x ys → y ∈ ys
-  | [], h => h
-  | z :: ys, h => by
-    change y ∈ Bool.rec (motive := fun _ => List ℕ) (List.cons z ys) (dropLt x ys)
-      (Nat.blt z x) at h
-    revert h
-    cases Nat.blt z x
-    · exact id
-    · exact fun h => List.mem_cons_of_mem _ (mem_dropLt h)
 
 open CFSG.KC.LQT.Syl in
 private theorem diffS_mem : ∀ (xs ys : List ℕ) {x : ℕ}, x ∈ xs → x ∉ diffS xs ys → x ∈ ys
@@ -332,7 +320,7 @@ private theorem diffS_mem : ∀ (xs ys : List ℕ) {x : ℕ}, x ∈ xs → x ∉
           exact absurd List.mem_cons_self hz
         · have : y ∈ dropLt z ys := by rw [hd]; exact List.mem_cons_self
           rw [Nat.eq_of_beq_eq_true hb] at this
-          exact mem_dropLt this
+          exact J4Q.VOrbTree.mem_dropLt this
     rcases List.mem_cons.1 hx with rfl | hx'
     · exact hz hn
     · have hn' : x ∉ diffS xs (dropLt z ys) := by
@@ -341,7 +329,7 @@ private theorem diffS_mem : ∀ (xs ys : List ℕ) {x : ℕ}, x ∈ xs → x ∉
         cases List.rec (motive := fun _ => Bool) false (fun y _ _ => Nat.beq y z) (dropLt z ys)
         · exact List.mem_cons_of_mem _ h
         · exact h
-      exact mem_dropLt (diffS_mem xs (dropLt z ys) hx' hn')
+      exact J4Q.VOrbTree.mem_dropLt (diffS_mem xs (dropLt z ys) hx' hn')
 
 private theorem nilK_nil {l : List ℕ} (h : nilK l = true) : l = [] := by
   cases l with
@@ -381,14 +369,6 @@ private theorem closedM_sound {G E : List ℕ} (h : closedM G E = true) :
       (List.mem_flatten.2 ⟨_, List.mem_map_of_mem hm, List.mem_map_of_mem hg⟩)
   have := diffS_mem _ _ hmem (by rw [hnil]; exact List.not_mem_nil)
   exact (CFSG.KC.LQT.PH.sortN_perm E).mem_iff.1 this
-
-private theorem lenA_eq_length {α : Type} (l : List α) : CFSG.KC.LQT.L.lenA l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x t ih =>
-    have e : CFSG.KC.LQT.L.lenA (x :: t) = CFSG.KC.LQT.L.lenA t + 1 := rfl
-    rw [e, ih]
-    rfl
 
 theorem grp_sound (gens : List XJ) {G : List ℕ} (hG : gens.map cJ = G) (P : List ℕ) (fuel : ℕ)
     (h1 : CFSG.KC.LQT.T2.monoK (CFSG.KC.LQT.Syl.pairUpK P) = true)
@@ -483,7 +463,7 @@ theorem orb_sound (S : Finset (Fin 315)) (fuel : ℕ) {G : List ℕ} (hG : gensA
   have hlt : ∀ q ∈ par, q.2 < gensA.length := by
     intro q hq
     have := (CFSG.KC.LQT.L.allA_eq_true _ _).1 hl q hq
-    rw [lenA_eq_length, List.length_map, Nat.blt_eq] at this
+    rw [BW.Pf.lenA_eq, List.length_map, Nat.blt_eq] at this
     exact this
   have hdef : ∀ q ∈ par, (gensA.map cJ).getD q.2 0 = cJ (gensA.getD q.2 1) := by
     intro q hq
@@ -518,7 +498,7 @@ theorem orb_sound (S : Finset (Fin 315)) (fuel : ℕ) {G : List ℕ} (hG : gensA
     fun y hy S' h0' hcl' => CFSG.KC.LQT.PWSnd.bfsT_reach gensA S par S' h0' hcl' y hy
   have hf' : Tr.length ≤ fuel := by
     have := hf
-    rw [CFSG.KC.LQT.PH.lenL_eq, hE, List.length_map] at this
+    rw [Misc.M12Hyp.lenL_eq, hE, List.length_map] at this
     exact this
   have key := CFSG.KC.LQT.PWSnd.bfsOrbit_spec id (fun _ => rfl) maskF maskF_inj_J2 gensA S fuel Tr
     hTrnd h0 hcl hreach hf'

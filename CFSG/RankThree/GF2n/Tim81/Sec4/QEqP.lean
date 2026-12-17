@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Setting
 public import CFSG.RankThree.GF2n.Tim81.ConjugatesInM
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,29 +18,13 @@ variable {G : Type} [Group G] [Finite G] {M V : Subgroup G}
 
 namespace RootHyp
 
-private theorem inf_centralizer_inSubgroup_generalizedFitting_le (M : Subgroup G) :
-    M ⊓ Subgroup.centralizer (inSubgroup generalizedFitting M : Set G) ≤
-      inSubgroup generalizedFitting M := by
-  intro x hx
-  obtain ⟨hxM, hxC⟩ := Subgroup.mem_inf.mp hx
-  have hx' : (⟨x, hxM⟩ : ↥M) ∈
-      Subgroup.centralizer (generalizedFitting ↥M : Set ↥M) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hxC (y : G)
-      (Subgroup.mem_map_of_mem M.subtype hy)
-  have hxgen : (⟨x, hxM⟩ : ↥M) ∈ generalizedFitting ↥M :=
-    centralizer_generalizedFitting_le (G := ↥M) hx'
-  exact Subgroup.mem_map.mpr ⟨⟨x, hxM⟩, hxgen, rfl⟩
-
 private theorem inf_centralizer_pCore_le (h : Hyp M V) :
     M ⊓ Subgroup.centralizer (inSubgroup (pCore 2) M : Set G) ≤
       inSubgroup (pCore 2) M := by
   have hfit : inSubgroup (pCore 2) M = inSubgroup generalizedFitting M := by
     simp only [inSubgroup, h.fitting]
   rw [hfit]
-  exact inf_centralizer_inSubgroup_generalizedFitting_le M
+  exact Stroth80.inf_centralizer_inSubgroup_gF_le M
 
 private theorem inf_centralizer_pCore_ne_bot (h : Hyp M V) :
     V ⊓ Subgroup.centralizer (inSubgroup (pCore 2) M : Set G) ≠ ⊥ := by
@@ -73,7 +58,7 @@ private theorem inf_centralizer_pCore_ne_bot (h : Hyp M V) :
   have hwQ1 : (w : ↥Q) = 1 := Subtype.ext (by simpa using hwG1)
   exact hw1 (Subtype.ext hwQ1)
 
-private theorem pCore_eq_Pc_of_minimal (h : RootHyp M V)
+public theorem pCore_eq_Pc_of_minimal (h : RootHyp M V)
     (hmin : MinimalInvariant M V) :
     inSubgroup (pCore 2) M = Pc M V := by
   set Q : Subgroup G := inSubgroup (pCore 2) M with hQ
@@ -86,7 +71,7 @@ private theorem pCore_eq_Pc_of_minimal (h : RootHyp M V)
   have hCV_normal : M ≤ Subgroup.normalizer
       ((V ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := by
     intro m hm
-    exact mem_normalizer_inf (h.toHyp.le_normalizer hm)
+    exact ABGLocalTools.mem_normalizer_inf (h.toHyp.le_normalizer hm)
       (mem_normalizer_centralizer (hQ.symm ▸ (inSubgroup_pCore_two M).2.2 hm))
   have hCV_eq : V ⊓ Subgroup.centralizer (Q : Set G) = V :=
     (hmin _ inf_le_left hCV_normal).resolve_left hCV_ne
@@ -161,7 +146,7 @@ private theorem weaklyClosed_of_pCore_eq_V (h : RootHyp M V)
   have hU_le_Q : U ≤ inSubgroup (pCore 2) M := (le_inf hUM hUcentQ).trans hCMQ
   have hU_le_V : U ≤ V := by rw [hQV] at hU_le_Q; exact hU_le_Q
   exact Subgroup.eq_of_le_of_card_ge hU_le_V
-    (by rw [hU]; exact le_of_eq (card_conjSubgroup g V).symm)
+    (by rw [hU]; exact le_of_eq (Stroth80.natCard_conjSubgroup g V).symm)
 
 private theorem frattini_eq_and_commutator_eq_of_minimal (h : RootHyp M V)
     (hmin : MinimalInvariant M V) :
@@ -182,21 +167,16 @@ private theorem frattini_eq_and_commutator_eq_of_minimal (h : RootHyp M V)
     exact Subgroup.map_mono (commutator_le_frattini_of_isPGroup (R := ↥Q) (p := 2))
   have hComm_le_V : inSubgroup commutator Q ≤ V := hComm_le_Phi.trans hPhi_le_V
   have hComm_normal : M ≤ Subgroup.normalizer (inSubgroup commutator Q : Set G) :=
-    hQnorm.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Q) (commutator ↥Q))
+    hQnorm.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := Q) (commutator ↥Q))
   have hPhi_normal : M ≤ Subgroup.normalizer (inSubgroup frattini Q : Set G) :=
-    hQnorm.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := Q) (frattini ↥Q))
+    hQnorm.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := Q) (frattini ↥Q))
   rcases hmin (inSubgroup commutator Q) hComm_le_V hComm_normal with hCbot | hCtop
   · exfalso
     have hQV : Q = V := pCore_eq_V_of_commutator_eq_bot h hZQ (hQ ▸ hCbot)
     exact h.not_weaklyClosed (weaklyClosed_of_pCore_eq_V h (hQ ▸ hQV))
   · exact ⟨le_antisymm hPhi_le_V (hCtop ▸ hComm_le_Phi), hCtop⟩
-
-theorem pCore_eq_Pc (h : RootHyp M V)
-    (hmin : MinimalInvariant M V) :
-    inSubgroup (pCore 2) M = Pc M V :=
-  pCore_eq_Pc_of_minimal h hmin
 
 theorem center_pCore_eq (h : RootHyp M V)
     (hmin : MinimalInvariant M V) :
@@ -219,7 +199,7 @@ theorem pCore_eq_Pc_and (h : RootHyp M V)
       inSubgroup Subgroup.center (inSubgroup (pCore 2) M) = V ∧
       inSubgroup frattini (inSubgroup (pCore 2) M) = V ∧
       inSubgroup commutator (inSubgroup (pCore 2) M) = V :=
-  ⟨pCore_eq_Pc h hmin, center_pCore_eq h hmin, frattini_pCore_eq h hmin,
+  ⟨pCore_eq_Pc_of_minimal h hmin, center_pCore_eq h hmin, frattini_pCore_eq h hmin,
     commutator_pCore_eq h hmin⟩
 
 end RootHyp

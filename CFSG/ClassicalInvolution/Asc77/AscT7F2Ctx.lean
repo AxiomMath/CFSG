@@ -34,26 +34,6 @@ theorem mem_Csub {S : Sylow 2 G} {R : Subgroup G} {x : G} :
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   exact Iff.rfl
 
-theorem conjSub_eq_of_centralizes {R : Subgroup G} {x : G} (hx : ∀ r ∈ R, r * x = x * r) :
-    conjSub x R = R := by
-  ext y
-  rw [mem_conjSub_iff]
-  constructor
-  · intro hy
-    have h1 : x * (x⁻¹ * y * x) = (x⁻¹ * y * x) * x := (hx _ hy).symm
-    have : y = x⁻¹ * y * x := by
-      calc y = x * (x⁻¹ * y * x) * x⁻¹ := by group
-        _ = (x⁻¹ * y * x) * x * x⁻¹ := by rw [h1]
-        _ = x⁻¹ * y * x := by group
-    rw [this]; exact hy
-  · intro hy
-    have h1 := hx y hy
-    have : x⁻¹ * y * x = y := by
-      calc x⁻¹ * y * x = x⁻¹ * (y * x) := by group
-        _ = x⁻¹ * (x * y) := by rw [← h1]
-        _ = y := by group
-    rw [this]; exact hy
-
 theorem conjSub_inf_centralizer (g : G) (A X : Subgroup G) :
     conjSub g (A ⊓ Subgroup.centralizer (X : Set G)) =
       conjSub g A ⊓ Subgroup.centralizer ((conjSub g X : Subgroup G) : Set G) := by
@@ -69,10 +49,6 @@ theorem conjSub_inf_centralizer (g : G) (A X : Subgroup G) :
     calc x * (g⁻¹ * y * g) = g⁻¹ * ((g * x * g⁻¹) * y) * g := by group
       _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [this]
       _ = (g⁻¹ * y * g) * x := by group
-
-theorem conjSub_sup' (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B :=
-  Subgroup.map_sup _ _ _
 
 end Basic
 
@@ -165,7 +141,7 @@ theorem ht'R' : conjSub t' R' = R := by
 theorem ht'inv : t'⁻¹ = t' := inv_eq_of_mul_eq_one_right h.ht'2
 
 theorem card_R_eq : Nat.card R = Nat.card R' := by
-  rw [← h.ht'R, AscL62.natCard_conjSub]
+  rw [← h.ht'R, NDB.NDBG.card_conjSub]
 
 theorem conj_R'_of_mem_N {n : G} (hn : n ∈ Nsub S R) : conjSub n R' = R' := by
   obtain ⟨hnS, hnR⟩ := mem_Nsub.mp hn
@@ -202,10 +178,10 @@ theorem N_conj {n : G} (hn : n ∈ Nsub S R) : t' * n * t'⁻¹ ∈ Nsub S R := 
   rw [conjSub_mul, conjSub_mul, h.ht'inv, h.ht'R, h.conj_R'_of_mem_N hn, h.ht'R']
 
 theorem C_le_N : Csub S R ≤ Nsub S R := fun _ hx =>
-  mem_Nsub.mpr ⟨(mem_Csub.mp hx).1, conjSub_eq_of_centralizes (mem_Csub.mp hx).2⟩
+  mem_Nsub.mpr ⟨(mem_Csub.mp hx).1, conjSub_eq_of_forall_commute (mem_Csub.mp hx).2⟩
 
 theorem C'_le_N : Csub S R' ≤ Nsub S R := fun _ hx =>
-  h.mem_N_of_conj_R' (mem_Csub.mp hx).1 (conjSub_eq_of_centralizes (mem_Csub.mp hx).2)
+  h.mem_N_of_conj_R' (mem_Csub.mp hx).1 (conjSub_eq_of_forall_commute (mem_Csub.mp hx).2)
 
 theorem R_le_N : R ≤ Nsub S R := fun _ hr =>
   mem_Nsub.mpr ⟨h.hRS hr, conjSub_eq_self_of_mem hr⟩
@@ -227,7 +203,7 @@ theorem conj_C' : conjSub t' (Csub S R') = Csub S R := by
 
 theorem conj_P' : conjSub t' (Psub S R') = Psub S R := by
   unfold Psub
-  rw [conjSub_sup', h.ht'R', h.conj_C']
+  rw [AschTight.Sec7.conjSub_sup_eq, h.ht'R', h.conj_C']
 
 theorem P_le_N : Psub S R ≤ Nsub S R := sup_le h.R_le_N h.C_le_N
 

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.GapsK
 public import CFSG.Certificates.Kernel.S97RYKSound
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Gaps.Sound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -189,7 +191,7 @@ theorem encK_of_rep (hn : n < 2 ^ 32) {t : Table} {x : M} (ht : Rep n t x) (hs :
 
 theorem cdM_mul (h32 : n < 32) (x y : M) : cdM (x * y) = mulK n (cdM x) (cdM y) := by
   have hn : n < 2 ^ 32 := by omega
-  rw [← encK_of_rep hn (Rep.compT (rep_tabP hn x) (rep_tabP hn y)) (size_compT' _ _)]
+  rw [← encK_of_rep hn (Rep.compT (rep_tabP hn x) (rep_tabP hn y)) (RankThree.Asc83Table.size_compT _ _)]
   exact encK_compT h32 (validT_tabP hn y)
 
 theorem cdM_one (hn : n < 2 ^ 32) : cdM (1 : M) = encK n (idT n) :=
@@ -231,10 +233,6 @@ theorem testBit_imgMK (x : Nat) (B : List Nat) (j : Nat) :
     rw [Nat.testBit_lor, Bool.or_eq_true, ih, Nat.one_shiftLeft, Nat.testBit_two_pow,
       decide_eq_true_eq]
     simp
-
-theorem finOfNat_lt {n : Nat} [NeZero n] {b : Nat} (hb : b < n) :
-    Fin.ofNat n b = (⟨b, hb⟩ : Fin n) :=
-  Fin.ext (by simp [Nat.mod_eq_of_lt hb])
 
 theorem imgMK_eq_iff {n : Nat} [NeZero n] {M : Subgroup (Equiv.Perm (Fin n))} (h32 : n < 32)
     (x : M) {B B' : List Nat} (hB : ∀ i ∈ B, i < n) (hB' : ∀ j ∈ B', j < n) :

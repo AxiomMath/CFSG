@@ -22,7 +22,7 @@ theorem exists_vecMulVec_of_rank_le_one {K : Type*} [Field K] {n : ℕ}
     ∃ l c : Fin n → K, l ≠ 0 ∧ c ≠ 0 ∧ R = Matrix.vecMulVec l c := by
   classical
   have hfin : Module.finrank K (LinearMap.range R.mulVecLin) ≤ 1 := by
-    simpa only [Matrix.rank] using hrank
+    rw [Matrix.finrank_range_mulVecLin]; exact hrank
   obtain ⟨v, hv⟩ := (finrank_le_one_iff (K := K) (V := LinearMap.range R.mulVecLin)).mp hfin
   have hcol_mem : ∀ j : Fin n, R.col j ∈ LinearMap.range R.mulVecLin := fun j =>
     ⟨Pi.single j (1 : K), by rw [Matrix.mulVecLin_apply, Matrix.mulVec_single_one]⟩
@@ -160,7 +160,7 @@ theorem rank_add_one_le_one_of_card_eigenspace {K : Type*} [Field K] [Fintype K]
     rw [← Matrix.rank_transpose (N + 1)]
     have htrans : Nᵀ + 1 = (N + 1)ᵀ := by rw [Matrix.transpose_add, Matrix.transpose_one]
     rw [← htrans]
-    rfl
+    exact (Matrix.finrank_range_mulVecLin _).symm
   rw [hrank_eq]
   have hrn := LinearMap.finrank_range_add_finrank_ker g
   rw [hdim] at hrn

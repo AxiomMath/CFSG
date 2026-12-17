@@ -14,12 +14,6 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 public import CFSG.LieType.Ree.LargeReeSylowOpposition
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -40,6 +34,11 @@ public import CFSG.RankThree.PartOne.KGD.D4Frame
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public noncomputable section
 
@@ -65,13 +64,13 @@ theorem torusGroup_le_rootPair_sup_centralizer {τ : Tag} {L : Type} [Field L] [
   let a : ModGL τ L := rootSL2 τ L γ P'
   have ha : a ∈ H := by
     change a ∈ rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ)
-    rw [← range_rootSL2_of_isRoot hγ]
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
     exact ⟨P', rfl⟩
   have hc : a⁻¹ * t ∈ Subgroup.centralizer (H : Set (ModGL τ L)) := by
     refine Subgroup.mem_centralizer_iff.mpr ?_
     intro x hx
     have hx' : x ∈ (rootSL2 τ L γ).range := by
-      rw [range_rootSL2_of_isRoot hγ]
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
       exact hx
     obtain ⟨A, rfl⟩ := hx'
     have heq : t * rootSL2 τ L γ A * t⁻¹ = a * rootSL2 τ L γ A * a⁻¹ := by
@@ -117,11 +116,11 @@ theorem exists_rootSL2_inner_hom {τ : Tag} {L : Type} [Field L] [CharP L 2]
   let e : SL(2, L) ≃* H := MonoidHom.ofInjective (rootSL2_injective_of_field γ)
   have hspan : rootSpan τ L {γ, -γ} = H :=
     (CFSG.LieType.HighestRoot.rootSpan_pair_eq γ).trans
-      (range_rootSL2_of_isRoot hγ).symm
+      (ComponentClassification.ExcSelector.range_rootSL2_eq hγ).symm
   have hνH : ∀ b : B, ν b ∈ H ⊔ Subgroup.centralizer (H : Set (ModGL τ L)) := by
     simpa only [hspan] using hν
   have hSL : Subgroup.center SL(2, L) = ⊥ :=
-    CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot_of_two_eq_zero CharTwo.two_eq_zero
+    center_sl2_eq_bot_of_two_eq_zero CharTwo.two_eq_zero
   have hZH : Subgroup.center H = ⊥ := by
     rw [← Subgroup.map_center_eq e, hSL, Subgroup.map_bot]
   have hN : ∀ b : B, ν b ∈ Subgroup.normalizer (H : Set (ModGL τ L)) := fun b =>
@@ -143,7 +142,7 @@ theorem exists_rootSL2_inner_hom {τ : Tag} {L : Type} [Field L] [CharP L 2]
     calc h * (u : ModGL τ L) * h⁻¹ = h * (c * u * c⁻¹) * h⁻¹ := by rw [hcu]; group
       _ = (h * c) * u * (h * c)⁻¹ := by group
   let ec : H ≃* (MulAut.conj : H →* MulAut H).range :=
-    MonoidHom.ofInjective (CFSG.mulAut_conj_injective hZH)
+    MonoidHom.ofInjective (conj_injective_of_center_bot hZH)
   let μ : B →* H := ec.symm.toMonoidHom.comp
     (β.codRestrict (MulAut.conj : H →* MulAut H).range hβ)
   have hμ : ∀ b : B, MulAut.conj (μ b) = β b := fun b =>

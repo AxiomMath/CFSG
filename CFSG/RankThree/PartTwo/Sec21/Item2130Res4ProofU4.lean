@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec9.Item95
 public import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res4ProofU4Wt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -21,22 +24,6 @@ namespace Item2130Res4Proof
 section Transport
 
 variable {G : Type} [Group G]
-
-theorem map_conj_centralizer_singleton (P a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj P).toMonoidHom =
-      Subgroup.centralizer ({P * a * P⁻¹} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro hy
-    calc y * (P * a * P⁻¹) = P * ((P⁻¹ * y * P) * a) * P⁻¹ := by group
-      _ = P * (a * (P⁻¹ * y * P)) * P⁻¹ := by rw [hy]
-      _ = P * a * P⁻¹ * y := by group
-  · intro hy
-    calc P⁻¹ * y * P * a = P⁻¹ * (y * (P * a * P⁻¹)) * P := by group
-      _ = P⁻¹ * (P * a * P⁻¹ * y) * P := by rw [hy]
-      _ = a * (P⁻¹ * y * P) := by group
 
 theorem perfectResidual_centralizer_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X]
     [Finite Y] (e : X ≃* Y) (x : X) {q : ℕ}
@@ -62,7 +49,7 @@ theorem perfectResidual_centralizer_of_mulEquiv {X Y : Type} [Group X] [Group Y]
   · rw [← hR] at h1
     obtain ⟨z, hz, hzx⟩ := h1
     rwa [show z = x from e.injective hzx] at hz
-  · exact Sec9.isSLThreePiAt_of_mulEquiv
+  · exact Sec12.isSLThreePiAt_congr
       (((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
         (MulEquiv.subgroupCongr hR)).symm) h2
 
@@ -75,12 +62,12 @@ theorem perfectResidual_centralizer_of_subtype [Finite G] (S : Subgroup G) (x : 
   have hR : (inSubgroup perfectResidual (Subgroup.centralizer ({x} : Set S))).map S.subtype =
       inSubgroup perfectResidual (S ⊓ Subgroup.centralizer ({(x : G)} : Set G)) := by
     rw [GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective _
-      S.subtype_injective, GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+      S.subtype_injective, map_subtype_centralizer]
   refine ⟨?_, ?_⟩
   · rw [← hR] at h1
     obtain ⟨z, hz, hzx⟩ := h1
     rwa [show z = x from S.subtype_injective hzx] at hz
-  · exact Sec9.isSLThreePiAt_of_mulEquiv
+  · exact Sec12.isSLThreePiAt_congr
       (((Subgroup.equivMapOfInjective _ S.subtype S.subtype_injective).trans
         (MulEquiv.subgroupCongr hR)).symm) h2
 
@@ -146,7 +133,7 @@ theorem conj_mem_uS_iff {P : GL (Fin 4) K} (hP : P ∈ uU h 4) (g : GL (Fin 4) K
 omit [Finite K] [Fact (Nat.Prime 2)] [CharP K 2] in
 theorem map_conj_uS {P : GL (Fin 4) K} (hP : P ∈ uU h 4) :
     (uS h 4).map (MulAut.conj P).toMonoidHom = uS h 4 := by
-  apply GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+  apply map_conj_eq_of_mem_normalizer'
   rw [Subgroup.mem_normalizer_iff]
   intro g
   rw [conj_mem_uS_iff h hP g]
@@ -167,7 +154,7 @@ theorem nonempty_projSU_mulEquiv_uS (n : ℕ) (hn : 0 < n)
       (by norm_num)).2.2]
     have hodd : Odd (2 ^ n + 1) := (Nat.even_pow.mpr ⟨even_two, hn.ne'⟩).add_one
     exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
-  exact ⟨(MulEquiv.subgroupCongr (Census.projImage_statedSU 4 2 n).symm).trans
+  exact ⟨(MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 n).symm).trans
     ((Census.statedProjEquivProjImage _).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq hbot).trans
         (QuotientGroup.quotientBot.trans (MulEquiv.subgroupCongr (statedSU_eq_uS h 4)))))⟩

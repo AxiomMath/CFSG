@@ -24,7 +24,7 @@ theorem mulEquiv_of_three_cover_core {K : Type} [Field K] [Finite K]
     (hM : (Nat.card (hopfMultiplier (StatedProj H))).factorization 3 ≤ 1) :
     Nonempty (L ≃* ↥H) := by
   set D := (StatedScalars (Fin 3) K).subgroupOf H with hD
-  have hDc : D ≤ Subgroup.center H := scalars_le_center H
+  have hDc : D ≤ Subgroup.center H := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H
   have hD3 : Nat.card D = 3 := by
     refine Nat.dvd_antisymm ?_ h3D
     refine CFSG.SectionRank.OddCover.card_scalars_dvd (by norm_num) H fun x c hc => ?_
@@ -53,10 +53,6 @@ theorem mulEquiv_of_three_cover_core {K : Type} [Field K] [Finite K]
   have hbij : Function.Bijective φ :=
     (Nat.bijective_iff_surjective_and_card φ).2 ⟨hφs, hcardH.trans hcardL.symm⟩
   exact ⟨(MulEquiv.ofBijective φ hbij).symm⟩
-
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {A : GL (Fin n) K}
-    (hA : A ∈ StatedSL n K) : (A : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
 
 theorem statedSU_le_statedSL {n q : ℕ} {K : Type} [Field K] : StatedSU n q K ≤ StatedSL n K :=
   CFSG.Open.StatedAPI.statedSU_le_statedSL n q K
@@ -93,19 +89,19 @@ theorem mulEquiv_statedSL_of_three_cover (hGA : GriessAllModelsStatement)
   have hadm : StatedLieAdmissible .PSL 3 p f :=
     ⟨hp, hf, by norm_num, by simp [hq2], by simp⟩
   have hm : LieModel (StatedProj (StatedSL 3 K)) .PSL 3 p f :=
-    lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+    Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hm
   have h3a : 3 ∣ (genericOrders .PSL 3 p f).1 := Nat.dvd_gcd dvd_rfl h3
   have ha : (genericOrders .PSL 3 p f).1 = 3 :=
     Nat.dvd_antisymm (Nat.gcd_dvd_left _ _) h3a
   have := hfin
   have hHperf : Group.IsPerfect (StatedSL 3 K) := by
-    have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3)
+    have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3)
       (by norm_num)
     exact Group.IsPerfect.ofSurjective
       (f := (specialLinearGroupEquivStatedSL 3 K).toMonoidHom)
       (specialLinearGroupEquivStatedSL 3 K).surjective
-  refine mulEquiv_of_three_cover_core (fun A hA => det_eq_one_of_mem_statedSL hA) hHperf ?_
+  refine mulEquiv_of_three_cover_core (fun A hA => Open.StatedAPI.det_of_mem_statedSL hA) hHperf ?_
     hLperf hZ θ (factorization_three_hopf_le hadm ha hcard)
   exact dvd_card_scalars (q := p ^ f) (by norm_num) hq0 (Or.inl ⟨hK, rfl, dvd_rfl, h3⟩)
 
@@ -120,7 +116,7 @@ theorem mulEquiv_statedSU_of_three_cover (hGA : GriessAllModelsStatement)
   have hadm : StatedLieAdmissible .PSU 3 p f :=
     ⟨hp, hf, le_rfl, by simp [hq2]⟩
   have hm : LieModel (StatedProj (StatedSU 3 (p ^ f) K)) .PSU 3 p f :=
-    lieModel_of_classical ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
+    Quasithin.B69K.OddCovers.lieModel_of_stated ⟨hadm, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ := finite_and_card_hopf hGA hm
   have h3a : 3 ∣ (genericOrders .PSU 3 p f).1 := Nat.dvd_gcd dvd_rfl h3
   have ha : (genericOrders .PSU 3 p f).1 = 3 :=
@@ -130,7 +126,7 @@ theorem mulEquiv_statedSU_of_three_cover (hGA : GriessAllModelsStatement)
   have hHperf : Group.IsPerfect (StatedSU 3 (p ^ f) K) :=
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK (by norm_num) (fun h => hq2 (congrArg Prod.snd h))
   refine mulEquiv_of_three_cover_core
-    (fun A hA => det_eq_one_of_mem_statedSL (statedSU_le_statedSL hA)) hHperf ?_
+    (fun A hA => Open.StatedAPI.det_of_mem_statedSL (statedSU_le_statedSL hA)) hHperf ?_
     hLperf hZ θ (factorization_three_hopf_le hadm ha hcard)
   exact dvd_card_scalars (q := p ^ f) (by norm_num) hq0 (Or.inr ⟨hK, rfl, dvd_rfl, h3⟩)
 

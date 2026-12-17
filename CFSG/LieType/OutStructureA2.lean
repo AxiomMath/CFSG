@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I713.UnitaryDiag
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBULinearUnitaryOuterExtraspecial
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OuterSylowGlue
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

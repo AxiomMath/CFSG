@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1Fusion
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1SigmaR
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentUDelta
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -63,12 +64,12 @@ theorem perm5_swap_mul : ∀ t : Perm (Fin 5), ∀ j₁ j : Fin 5, t * t = 1 →
 theorem cycleType_of_existsUnique_fixed {π : Perm (Fin 9)} (hπ : π * π = 1)
     (h1 : ∃! i, π i = i) : π.cycleType = {2, 2, 2, 2} ∧ sign π = 1 := by
   obtain ⟨i₀, hi₀, huniq⟩ := h1
-  have hsupp : π.support = Finset.univ.erase i₀ := by
+  have hsupp : π.supportFinset = Finset.univ.erase i₀ := by
     ext i
-    rw [mem_support, Finset.mem_erase]
+    rw [mem_supportFinset_iff, Finset.mem_erase]
     exact ⟨fun h => ⟨fun h' => h (h' ▸ hi₀), Finset.mem_univ _⟩,
       fun h h' => h.1 (huniq i h')⟩
-  have hcard : π.support.card = 8 := by
+  have hcard : π.supportFinset.card = 8 := by
     rw [hsupp, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
   have hct : π.cycleType = {2, 2, 2, 2} := by
     rw [cycleType_eq_replicate hπ, hcard]
@@ -86,8 +87,8 @@ theorem cycleType_of_two_fixed {π : Perm (Fin 9)} (hπ : π * π = 1) (hπ1 : �
   · exfalso
     have hsum := sum_cycleType π
     rw [h] at hsum
-    have hle : π.support ⊆ (Finset.univ.erase i).erase j := fun k hk => by
-      rw [mem_support] at hk
+    have hle : π.supportFinset ⊆ (Finset.univ.erase i).erase j := fun k hk => by
+      rw [mem_supportFinset_iff] at hk
       rw [Finset.mem_erase, Finset.mem_erase]
       exact ⟨fun h' => hk (h' ▸ hj), fun h' => hk (h' ▸ hi), Finset.mem_univ _⟩
     have hcard := Finset.card_le_card hle

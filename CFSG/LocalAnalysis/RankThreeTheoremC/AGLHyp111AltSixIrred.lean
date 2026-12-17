@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -85,16 +87,12 @@ theorem card_sylowZero : Nat.card sylowZero = 9 := by
   rw [sylowZero, Nat.card_congr (Subgroup.subgroupOfEquivOfLe sylowPerm_le).toEquiv,
     card_sylowPerm]
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem isPGroup_sylowZero : IsPGroup 3 sylowZero :=
   IsPGroup.of_card (n := 2) (by rw [card_sylowZero]; norm_num)
 
 theorem not_dvd_index_sylowZero : ¬ 3 ∣ sylowZero.index := by
   have h := Subgroup.card_mul_index sylowZero
-  rw [card_sylowZero, card_alternatingGroup_six] at h
+  rw [card_sylowZero, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   omega
 
 def sylowZeroSylow : Sylow 3 (alternatingGroup (Fin 6)) :=
@@ -139,11 +137,6 @@ theorem normIrred_sylow_of_isAltTwoP {K : Type} [Group K] [Finite K] (hK : IsAlt
 
 open scoped Pointwise
 
-theorem inf_eq_bot_of_isPGroup_of_coprime {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {A N : Subgroup X} (hA : IsPGroup p A) (hN : p.Coprime (Nat.card N)) : A ⊓ N = ⊥ := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hA
-  exact (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard (by rw [hn]; exact hN.pow_left n)))
-
 theorem card_sup_of_inf_eq_bot {X : Type*} [Group X] {A N : Subgroup X} [N.Normal]
     (h : A ⊓ N = ⊥) : Nat.card ↥(A ⊔ N) = Nat.card A * Nat.card N := by
   have h1 := Subgroup.relIndex_mul_relIndex (⊥ : Subgroup X) N (A ⊔ N) bot_le le_sup_right
@@ -168,7 +161,7 @@ theorem normalizer_map_le_map_normalizer {X Y : Type*} [Group X] [Finite X] [Gro
     have := (Subgroup.mem_normalizer_iff.mp hy (f a)).mp (Subgroup.mem_map_of_mem f ha)
     simpa [MulAut.smul_def, MulAut.conj_apply] using this
   have hcardB : Nat.card B = Nat.card A * Nat.card f.ker :=
-    card_sup_of_inf_eq_bot (inf_eq_bot_of_isPGroup_of_coprime hA hker)
+    card_sup_of_inf_eq_bot (inf_eq_bot_of_isPGroup_and_coprime_card hA hker)
   have hSyl : ∀ T : Subgroup X, T ≤ B → IsPGroup p T → Nat.card T = Nat.card A →
       ∃ S : Sylow p B, (S : Subgroup B) = T.subgroupOf B := by
     intro T hTB hT hTcard
@@ -207,7 +200,7 @@ theorem eq_of_le_of_normIrred {X Y : Type*} [Group X] [Finite X] [Group Y] {p : 
     {K : Subgroup Y} {S : Subgroup K} (hS : NormIrred S) {A V : Subgroup X} (hA : IsPGroup p A)
     (hSA : S.map K.subtype = A.map f) (hVA : V ≤ A) (hV1 : V ≠ ⊥)
     (hVn : Subgroup.normalizer (A : Set X) ≤ Subgroup.normalizer (V : Set X)) : V = A := by
-  have hAker : A ⊓ f.ker = ⊥ := inf_eq_bot_of_isPGroup_of_coprime hA hker
+  have hAker : A ⊓ f.ker = ⊥ := inf_eq_bot_of_isPGroup_and_coprime_card hA hker
   have hinj : ∀ a ∈ A, f a = 1 → a = 1 := fun a ha h1 => by
     have hmem : a ∈ A ⊓ f.ker := ⟨ha, h1⟩
     rwa [hAker, Subgroup.mem_bot] at hmem

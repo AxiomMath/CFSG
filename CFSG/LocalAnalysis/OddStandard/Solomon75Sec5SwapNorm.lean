@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Cent
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneZ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -89,7 +93,7 @@ theorem exists_mirror_comp {s : X} {Zs : Subgroup X} {S₁ : Sylow 2 ↥(normali
   refine ⟨⟨⟨u, h1⟩, h2⟩, hEB, ?_⟩
   intro c hc
   have hc' : c ∈ pPrimeCoreOf 2 B ⊔ oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) := h3 hc
-  obtain ⟨o, ho, a, ha, hoa⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+  obtain ⟨o, ho, a, ha, hoa⟩ := (mem_sup_of_normalizing
     (pPrimeCoreOf 2 B) (oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)))
     (fun x hx => le_normalizer_oddCoreOf B (hEB hx)) c).1 hc'
   refine ⟨a, ha, a⁻¹ * o * a, ?_, ?_⟩
@@ -109,13 +113,13 @@ theorem normalizes_comps_of_mem_Z (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
   classical
   intro B hB
   have hw2 : w * w = 1 := h.Z_sq_eq_one hwZ
-  have hsA : s ∈ normalizer (A : Set X) := mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs A hA)
+  have hsA : s ∈ normalizer (A : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs A hA)
   have hws : w * s = s * w := comm_of_mem_Z_of_norm h hs hA hsA hwZ hwA hw1
   have ha' := sec5_a_prime hF hN h hk hs hA hwA hw1 hw2 hws
   have hwC : w ∈ centralizer ({s} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hws
   have hBK : B ≤ K0 X n (centralizer ({s} : Set X)) := le_sSup hB
   obtain ⟨Zs, hZs, hwZs, -⟩ := exists_mirror_sylow_normalized X n (s := s)
-    (B := Subgroup.zpowers w) (isPGroup_zpowers_of_mul_self hw2)
+    (B := Subgroup.zpowers w) (isPGroup_two_zpowers_of_mul_self hw2)
     (Subgroup.zpowers_le.2 hwC)
   have hwn : w ∈ normalizer (Zs : Set X) := hwZs (Subgroup.mem_zpowers w)
   obtain ⟨g, S₁, hZsg, -, -, hS₁⟩ := h.exists_mirror_of_sylow hs hZs
@@ -125,7 +129,7 @@ theorem normalizes_comps_of_mem_Z (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
     have hBK' : IsPCompIn 2 (K0 X n (centralizer ({s} : Set X))) B :=
       ⟨hBK, isPComponent_subgroupOf_mono hBK (K0_le n _) hB.isPCompIn.2⟩
     have hwK : w ∈ normalizer ((K0 X n (centralizer ({s} : Set X)) : Subgroup X) : Set X) :=
-      mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hwC))
+      Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hwC))
     have hsc : w ∈ centralizerSection B (pPrimeCoreOf 2 B) :=
       normalizes_isPCompIn_of_comm_mem (D := K0 X n (centralizer ({s} : Set X))) hBK' hwK
         (fun b hb => hzs.2.2.2 b (hBK hb))
@@ -143,7 +147,7 @@ theorem normalizes_comps_of_mem_Z (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
   obtain ⟨hEc, hEB, hcov⟩ := exists_mirror_comp hS₁ hB
   set E : Subgroup X := oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) with hE
   have hwE : w ∈ normalizer (E : Set X) :=
-    mem_normalizer_of_map_conj_eq (hN X n s Zs S₁ hS₁ w hinv _ hEc)
+    Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n s Zs S₁ hS₁ w hinv _ hEc)
   have hEN : E ≤ normalizer (Zs : Set X) := hEc.isPCompIn.1
   have hEq : IsTwoGenQuasi ↥E :=
     (isTwoGenQuasi_subgroupOf_iff hEN).1 (isPComponent_two_iff.1 hEc.isPCompIn.2).2
@@ -155,7 +159,7 @@ theorem normalizes_comps_of_mem_Z (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
       have := (mem_normalizer_iff.1 ((normalizer (E : Set X)).inv_mem hwE) e).1 he
       simpa using this
     exact ⟨w⁻¹ * e * w, hEB h1, by simp [MulAut.conj_apply, mul_assoc]⟩
-  exact mem_normalizer_of_map_conj_eq
+  exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
     (eq_of_isPCompIn_of_le hB'.isPCompIn hB.isPCompIn hEB' hEB hEq)
 
 theorem le_LPlusIn_of_isPCompIn_inf {s r : X} (hs2 : s ^ 2 = 1) (hsr : s * r = r * s)
@@ -168,7 +172,7 @@ theorem le_LPlusIn_of_isPCompIn_inf {s r : X} (hs2 : s ^ 2 = 1) (hsr : s * r = r
   have hΔD : Δ ≤ D := hΔ.1.trans inf_le_right
   have huD : s ∈ D := Subgroup.mem_centralizer_singleton_iff.2 hsr
   set uD : ↥D := ⟨s, huD⟩ with huDdef
-  have hcen : centralizer ({uD} : Set ↥D) = Cu.subgroupOf D := centralizer_singleton_subgroup huD
+  have hcen : centralizer ({uD} : Set ↥D) = Cu.subgroupOf D := StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huD
   have hEC_D : Δ.subgroupOf D ≤ centralizer ({uD} : Set ↥D) := by
     rw [hcen]
     exact Subgroup.subgroupOf_mono D hΔCu
@@ -207,7 +211,7 @@ theorem Z_le_centralizer_of_noSwap (hN : Solomon75NoSwap) (h : Sec5Data X n z Z 
   obtain ⟨h1, h2, -⟩ := h.pair.isIntrinsicIn_normalizer huZ hL hLn
   have hE : Sec5Comp X n (normalizer (Z : Set X)) (oTwoPrimeOf (L ⊓ centralizer (Z : Set X))) :=
     ⟨⟨u, h1⟩, h2⟩
-  have hsE := mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs _ hE)
+  have hsE := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs _ hE)
   have hu1 : u ≠ 1 := by
     intro hu
     have := h1.1
@@ -250,7 +254,7 @@ theorem normalizes_comps_of_swap_diag (hF : Solomon75Frac53) (hN : Solomon75NoSw
   have hs2 : s ^ 2 = 1 := by rw [sq]; exact hs.sq
   have hr2' : r ^ 2 = 1 := by rw [sq]; exact hr2
   have hr2o : orderOf r = 2 := orderOf_eq_prime hr2' hr1
-  have hsA : s ∈ normalizer (A : Set X) := mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs A hA)
+  have hsA : s ∈ normalizer (A : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs A hA)
   have hrN : r ∈ normalizer (Z : Set X) := hA.isPCompIn.1 hrA
   have hrK0 : r ∈ K0 X n (normalizer (Z : Set X)) :=
     (le_sSup hA : A ≤ K0 X n (normalizer (Z : Set X))) hrA
@@ -273,7 +277,7 @@ theorem normalizes_comps_of_swap_diag (hF : Solomon75Frac53) (hN : Solomon75NoSw
     have hc : Nat.card (center (↥B ⧸ pPrimeCore 2 ↥B)) = 2 := hB.2.2.1
     have h0 : IsPGroup 2 ↥(center (↥B ⧸ pPrimeCore 2 ↥B)) :=
       IsPGroup.of_card (n := 1) (by rw [hc, pow_one])
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hBCs)
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hBCs)
     exact h0.of_equiv (centerCongr f).symm
   set trc : ↥Cs := ⟨r, hrC⟩ with htrc
   set twc : ↥Cs := ⟨w, hwC⟩ with htwc
@@ -287,7 +291,7 @@ theorem normalizes_comps_of_swap_diag (hF : Solomon75Frac53) (hN : Solomon75NoSw
       have h1 := heq
       rw [Subgroup.subgroupOf_inj, inf_of_le_left hB'Cs, inf_of_le_left hBCs] at h1
       exact h1
-    exact mem_normalizer_of_map_conj_eq this
+    exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq this
   have htw : ∀ b ∈ B.subgroupOf Cs, twc * b * twc⁻¹ ∈ B.subgroupOf Cs := by
     intro b hb
     exact (Subgroup.mem_normalizer_iff.1 hwB (b : X)).1 hb
@@ -300,7 +304,7 @@ theorem normalizes_comps_of_swap_diag (hF : Solomon75Frac53) (hN : Solomon75NoSw
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
   have hcenmap : (centralizer ({trc} : Set ↥Cs)).map Cs.subtype =
       Cs ⊓ centralizer ({r} : Set X) := by
-    rw [centralizer_singleton_subgroup hrC, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hrC, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hΔXpc : IsPCompIn 2 (Cs ⊓ centralizer ({r} : Set X)) ΔX := by
     refine ⟨le_inf hΔXs hΔXr, ?_⟩
     have h1 := (isPComponent_subgroupOf_map_iff 2 Cs.subtype Cs.subtype_injective hΔC).2 hΔpc
@@ -325,7 +329,7 @@ theorem normalizes_comps_of_swap_diag (hF : Solomon75Frac53) (hN : Solomon75NoSw
   set W₂ : Subgroup X := Z ⊓ centralizer ({r} : Set X) with hW₂
   have hZs : Z ≤ Cs := Z_le_centralizer_of_noSwap hN h hs
   have hCn : centralizer ({r} : Set X) ≤ normalizer (OO : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hOOodd : Odd (Nat.card OO) := odd_card_oddCoreOf _
   have hW₂p : IsPGroup 2 ↥W₂ := h.isPGroup_Z.to_le inf_le_left
   set OOc : Subgroup ↥Cs := OO.comap Cs.subtype with hOOc

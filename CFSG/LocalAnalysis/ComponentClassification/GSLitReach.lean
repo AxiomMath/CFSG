@@ -14,18 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type*} [Group G]
 
-theorem map_centralizer_singleton (φ : G ≃* G) (c : G) :
-    (centralizer ({c} : Set G)).map φ.toMonoidHom = centralizer ({φ c} : Set G) := by
-  ext z
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hz
-    have h1 := congrArg φ hz
-    rwa [map_mul, map_mul, φ.apply_symm_apply] at h1
-  · intro hz
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply, hz]
-
 theorem map_map_pPrimeCore (φ : G ≃* G) (J : Subgroup G) :
     ((pPrimeCore 2 J).map J.subtype).map φ.toMonoidHom =
       (pPrimeCore 2 (J.map φ.toMonoidHom)).map (J.map φ.toMonoidHom).subtype := by
@@ -41,7 +29,7 @@ theorem isPComponent_map_centralizer (φ : G ≃* G) {c : G} {J : Subgroup G}
     (hJ : IsPComponent 2 (J.subgroupOf (centralizer ({c} : Set G)))) :
     J.map φ.toMonoidHom ≤ centralizer ({φ c} : Set G) ∧
       IsPComponent 2 ((J.map φ.toMonoidHom).subgroupOf (centralizer ({φ c} : Set G))) := by
-  have hC := map_centralizer_singleton φ c
+  have hC := Wreathed.ReducedInvolution.centralizer_map_mulEquiv φ c
   refine ⟨hC ▸ map_mono hJc, ?_⟩
   let ψ : centralizer ({c} : Set G) ≃* centralizer ({φ c} : Set G) :=
     ((centralizer ({c} : Set G)).equivMapOfInjective φ.toMonoidHom φ.injective).trans
@@ -63,7 +51,7 @@ theorem map_gsFixedLayer (φ : G ≃* G) (Y : Subgroup G) (t : G) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hY : (Y ⊓ centralizer ({t} : Set G)).map φ.toMonoidHom =
       Y.map φ.toMonoidHom ⊓ centralizer ({φ t} : Set G) := by
-    rw [map_inf _ _ _ φ.injective, map_centralizer_singleton]
+    rw [map_inf _ _ _ φ.injective, Wreathed.ReducedInvolution.centralizer_map_mulEquiv]
   let ψ : ↥(Y ⊓ centralizer ({t} : Set G)) ≃*
       ↥(Y.map φ.toMonoidHom ⊓ centralizer ({φ t} : Set G)) :=
     ((Y ⊓ centralizer ({t} : Set G)).equivMapOfInjective φ.toMonoidHom φ.injective).trans
@@ -91,7 +79,7 @@ theorem gsCorr_map (φ : G ≃* G) {c b : G} {J L : Subgroup G} (h : GSCorr c J 
     rw [← map_map_pPrimeCore]
     refine ⟨j'⁻¹ * b⁻¹ * j' * b, hJb j' hj', ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, map_mul, map_inv]
-  · rw [← map_gsFixedLayer, hfix, map_gsFixedLayer, Subgroup.map_sup, map_conjugate]
+  · rw [← map_gsFixedLayer, hfix, map_gsFixedLayer, Subgroup.map_sup, Quasithin.H13.NQRigid.map_conjugate_hom]
     rfl
 
 theorem gsCorr_conjugate {c b : G} {J L : Subgroup G} (h : GSCorr c J b L) (g : G) :
@@ -171,7 +159,7 @@ private theorem conjugate_eq_self_of_le_centralizer {b : G} {K : Subgroup G}
     have hc := mem_centralizer_singleton_iff.mp (hKb hy)
     rw [← hc, mul_inv_cancel_right]
   ext y
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   constructor
   · intro hy
     have h1 := hcomm _ hy
@@ -225,7 +213,7 @@ theorem reach_conjugate_of_cyclic_kernel {b : G} {L : Subgroup G} (hb : orderOf 
     {M : Subgroup G} (hM : GSReach L M) : ∃ g : G, M = conjugate L g := by
   obtain ⟨-, hR⟩ := hM
   induction hR with
-  | refl => exact ⟨1, (conjugate_one L).symm⟩
+  | refl => exact ⟨1, (LiteratureLocal.conjugate_one' L).symm⟩
   | @tail M N _ hst ih =>
     obtain ⟨g, rfl⟩ := ih
     obtain ⟨s, t, hC⟩ := hst
@@ -242,7 +230,7 @@ theorem reach_conjugate_of_cyclic_kernel {b : G} {L : Subgroup G} (hb : orderOf 
     have hC'' := gsCorr_conjugate hC' n
     have hLn : conjugate L n = L := by
       ext y
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       exact ((mem_normalizer_iff.mp hnK.1) y).symm
     rw [hLn] at hC''
     have hinv : ∀ u : G, orderOf u = 2 → u ∈ zpowers b → u = b := fun u hu hub => by
@@ -251,15 +239,15 @@ theorem reach_conjugate_of_cyclic_kernel {b : G} {L : Subgroup G} (hb : orderOf 
         exact absurd hu (by norm_num)
       · rfl
     have hs1 : n⁻¹ * s' * n = b := hinv _ hC''.1
-      (hEn (conj_mem_conjugate (mem_sup_right (mem_zpowers s')) n))
+      (hEn (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_sup_right (mem_zpowers s')) n))
     have ht1 : n⁻¹ * t' * n = b := hinv _ hC''.2.1
-      (hEn (conj_mem_conjugate (mem_sup_left (mem_zpowers t')) n))
+      (hEn (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (Subgroup.mem_sup_left (mem_zpowers t')) n))
     rw [hs1, ht1] at hC''
     have hN := GSCorr.eq_of_eq_involution hC''
     refine ⟨n⁻¹ * g, ?_⟩
-    rw [← hN, conjugate_conjugate, conjugate_conjugate]
+    rw [← hN, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have hgn : g⁻¹ * (n * (n⁻¹ * g)) = 1 := by group
-    rw [hgn, conjugate_one]
+    rw [hgn, LiteratureLocal.conjugate_one']
 
 theorem gsMaximalComponent_of_cyclic_kernel {b : G} {L : Subgroup G} (hb : orderOf b = 2)
     (hLb : L ≤ centralizer ({b} : Set G))

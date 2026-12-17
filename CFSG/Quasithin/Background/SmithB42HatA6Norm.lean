@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42HatA6Model
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitHatA6
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -466,7 +469,7 @@ theorem range_ptPerm :
   apply Equiv.Perm.eq_alternatingGroup_of_index_eq_two
   have hinj := altPerm_injective hb hzz hLz hO hirr hV hzL hcen e hOcard h1O
   have hcr : Nat.card (altPerm hb hzz hLz hO hzL hcen e).range = 360 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, H13.Orbit.card_alt6_eq]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hcP : Nat.card (Equiv.Perm ↥(pts hb O)) = 720 := by
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_coe,
       card_pts_eq hb hzz hO hzL hOcard h1O]
@@ -518,11 +521,6 @@ theorem pair_indep {c d : Fin 3 → FieldFour} (hc : c ≠ 0) (hd : d ≠ 0)
       exact (Submodule.span_singleton_smul_eq
         (Units.mk0 _ (neg_ne_zero.2 (div_ne_zero hs ht))).isUnit c).symm
 
-
-omit [Finite V] in
-theorem vec3_eq_snoc {M : Type*} (a b c : M) : ![a, b, c] = Fin.snoc ![a, b] c := by
-  funext i
-  fin_cases i <;> rfl
 
 include hirr hO in
 omit [Finite V] in

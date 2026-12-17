@@ -15,7 +15,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LieType.Universal.SpinOmega.Range
@@ -64,12 +63,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -81,6 +77,10 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Solvable
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -99,7 +99,7 @@ theorem fixedSubgroup_eq_of_conj {g : Y} {c : MulAut L}
     (hc : ∀ x : L, ((c x : L) : Y) = g * x * g⁻¹) :
     fixedSubgroup c = (L ⊓ centralizer ({g} : Set Y)).subgroupOf L := by
   ext x
-  rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+  rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
     mem_centralizer_singleton_iff]
   constructor
   · intro hx
@@ -188,7 +188,7 @@ theorem cf516PumpUpInv_of_leaf (hLeaf : CF516PumpLeaf) : CF516PumpUpInv := by
   have hKq : IsQuasisimple (K ⧸ pPrimeCore 2 K) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K _ hKC).mp hK).2.2
   obtain ⟨hPσ, hP, ⟨eP⟩, hKk⟩ :=
-    image_data hker hπ hc hcc hσ hKC hK (center_eq_bot_of_isQuasisimple hKq)
+    image_data hker hπ hc hcc hσ hKC hK (Quasithin.SmithD37.center_eq_bot_b hKq)
   have hPtop : (K.subgroupOf L).map π ≠ ⊤ := by
     intro hPt
     apply hKL
@@ -197,7 +197,7 @@ theorem cf516PumpUpInv_of_leaf (hLeaf : CF516PumpLeaf) : CF516PumpUpInv := by
       rw [hPt, comap_top, hkerπ] at h2
       exact h2.symm
     have h3 := map_subgroupOf_eq_of_le hKL'
-    rw [GrSLit.eq_top_of_sup_center_eq_top hperf h1, ← MonoidHom.range_eq_map,
+    rw [eq_top_of_sup_center hperf h1, ← MonoidHom.range_eq_map,
       range_subtype] at h3
     exact h3.symm
   let t₀ : L := ⟨t, hKL' htK⟩
@@ -226,10 +226,10 @@ theorem cf516PumpUpInv_of_leaf (hLeaf : CF516PumpLeaf) : CF516PumpUpInv := by
     simp only [MulAut.conj_apply, map_mul, map_inv]
   have hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J _ hJC).mp hJ).2.2
-  have hJs : IsSimpleGroup (J ⧸ pPrimeCore 2 J) := isSimpleGroup_of_lieModel_psl (by norm_num) hJmod
+  have hJs : IsSimpleGroup (J ⧸ pPrimeCore 2 J) := CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) hJmod
   obtain ⟨hJα, hJp, ⟨eJ⟩, -⟩ :=
-    image_data hker hπ ha haa hacomm hJC hJ (center_eq_bot_of_isQuasisimple hJq)
-  rw [fixedSubgroup_conj] at hJα hJp
+    image_data hker hπ ha haa hacomm hJC hJ (Quasithin.SmithD37.center_eq_bot_b hJq)
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hJα hJp
   have hOJ := map_oddCoreIn_subgroupOf hJL
   have hβN : β ∈ normalizer (J : Set Y) := (mem_coreActionKernel.mp hβJ).1
   have hσJ : ∀ j ∈ (J.subgroupOf L).map π, σ j ∈ (J.subgroupOf L).map π := by
@@ -275,6 +275,6 @@ theorem cf516PumpUpInv_of_leaf (hLeaf : CF516PumpLeaf) : CF516PumpUpInv := by
   exact hLeaf _ hsimple hnab (hY L (center L) hsimple) ((hY.subgroup L).quotient (center L)) σ _
     ⟨hσσ, hPσ, hP, hPtop⟩ p f hp hp2 hf
     ((hKform.of_mulEquiv eP.symm).lieModel hp hf) (π t₀) (mem_map_of_mem π ht₀) hπt _ hJα hJp
-    (OddQuot.lieModel_of_equiv eJ hJmod) hσJ hσO _ hJBb hJBpb hJsupb
+    (Blueprint.LieModel.of_mulEquiv eJ hJmod) hσJ hσO _ hJBb hJBpb hJsupb
 
 end CFSG.ComponentClassification.GSThmB

@@ -5,6 +5,9 @@ public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.Hyperplane
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 public import CFSG.Quasithin.Background.E3Basic
 public import CFSG.Quasithin.Background.E1Sec6
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -156,7 +159,7 @@ theorem commutator_le_centralizer_of_inf_centralizer_eq {E A Q : Subgroup G}
     exact E.mul_mem he hmem
   have hP2 : IsPGroup 2 ↥(⁅E, Q1⁆) := hE.isPGroup.to_le hPE
   have hAQ1 : A ≤ Subgroup.normalizer (Q1 : Set G) :=
-    CFSG.Quasithin.E1.le_normalizer_commutator_right hAQ
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hAQ
   have hAP : A ≤ Subgroup.normalizer ((⁅E, Q1⁆ : Subgroup G) : Set G) := by
     intro a ha
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator]
@@ -263,24 +266,6 @@ theorem map_conjSubgroup_subgroupOf {A H : Subgroup G} (hAH : A ≤ H) {x : G} (
     rw [CFSG.Quasithin.mem_conjSubgroup_iff, Subgroup.mem_subgroupOf]
     simpa using hy
 
-omit [Finite G] in
-private theorem map_subtype_injective' {H : Subgroup G} {A B : Subgroup ↥H}
-    (h : A.map H.subtype = B.map H.subtype) : A = B := by
-  ext x
-  constructor
-  · intro hx
-    have hx' : H.subtype x ∈ A.map H.subtype := ⟨x, hx, rfl⟩
-    rw [h] at hx'
-    obtain ⟨y, hy, hxy⟩ := hx'
-    have : y = x := Subtype.ext hxy
-    rwa [this] at hy
-  · intro hx
-    have hx' : H.subtype x ∈ B.map H.subtype := ⟨x, hx, rfl⟩
-    rw [← h] at hx'
-    obtain ⟨y, hy, hxy⟩ := hx'
-    have : y = x := Subtype.ext hxy
-    rwa [this] at hy
-
 private theorem iSup_conjSubgroup_isWeaklyClosedIn (V X : Subgroup G) :
     IsWeaklyClosedIn (⨆ (g : G) (_ : conjSubgroup V g ≤ X), conjSubgroup V g) X := by
   intro x hx
@@ -342,7 +327,7 @@ theorem exists_conjSubgroup_eq_of_weaklyClosedIn {V W T H : Subgroup G}
     have hmap : (conjSubgroup WJ x).map H.subtype = WJ.map H.subtype := by
       rw [hWJdef]
       rw [map_conjSubgroup_subgroupOf hWH hxG, heqW, Subgroup.map_subgroupOf_eq_of_le hWH]
-    exact map_subtype_injective' hmap
+    exact eq_of_map_subtype_eq hmap
   have hWTJ : WJ ≤ (hT.toSylow : Subgroup ↥H) := by
     rw [hWJdef, IsSylowIn.coe_toSylow]
     intro x hx
@@ -372,7 +357,7 @@ theorem exists_conjSubgroup_eq_of_weaklyClosedIn {V W T H : Subgroup G}
   have hgeq : conjSet (VJ : Set ↥H) ⟨h, hh⟩ = (BJ : Set ↥H) := by
     rw [hVJdef, hBJdef, ← coe_conjSubgroup_of_conjSet (X := ↥H) (A := V.subgroupOf H) ⟨h, hh⟩]
     have hsub : conjSubgroup (V.subgroupOf H) ⟨h, hh⟩ = (conjSubgroup V h).subgroupOf H := by
-      apply map_subtype_injective'
+      apply eq_of_map_subtype_eq
       rw [map_conjSubgroup_subgroupOf hVH hh,
         Subgroup.map_subgroupOf_eq_of_le (conjSubgroup_le_of_le hVH hh)]
     exact congrArg (fun K : Subgroup ↥H => (K : Set ↥H)) hsub

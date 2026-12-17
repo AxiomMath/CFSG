@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13Cls
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13E
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -53,7 +58,7 @@ theorem exists_kap_eq [Finite G] (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V�
     {c : G} (hc : c ∈ d.A₁ ⊓ d.A₂) : ∃ z ∈ d.D₁ ⊓ d.D₂, kap d z = c := by
   set X := d.D₁ ⊓ d.D₂
   have htX : d.t ∈ normalizer (X : Set G) :=
-    Hyp.mem_normalizer_inf h.t_mem_normalizer_D₁ h.t_mem_normalizer_D₂
+    mem_normalizer_inf_of_mem h.t_mem_normalizer_D₁ h.t_mem_normalizer_D₂
   set κ := kapHom h hB X inf_le_right htX
   set R := κ.range.map X.subtype
   have hRB : R ≤ d.A₁ ⊓ d.A₂ := by
@@ -76,7 +81,7 @@ theorem exists_kap_eq [Finite G] (h : Hyp d) (hB : HypB d) (hV : ∀ v ∈ d.V�
       exact Subtype.ext (Subtype.ext h1)
   have hR : R = d.A₁ ⊓ d.A₂ := by
     refine Subgroup.eq_of_le_of_card_ge hRB ?_
-    have h1 := card_eq_card_ker_mul_card_range κ
+    have h1 := orth_card_eq_ker_mul_range κ
     rw [show Nat.card X = 2 ^ 10 from h.card_D₁_inf_D₂ hB hV] at h1
     rw [show Nat.card R = Nat.card κ.range from card_map_of_injective (subtype_injective _)]
     rw [h416.card_A₁A₂] at hker ⊢
@@ -95,7 +100,7 @@ theorem kap_inv [Finite G] (h : Hyp d) (hB : HypB d) {z : G} (hz : z ∈ d.D₂)
 
 
 theorem D₂_le_normalizer_V₁ [Finite G] (h : Hyp d) (hB : HypB d) : d.D₂ ≤ normalizer (d.V₁ : Set G) :=
-  fun x hx => YamadaPar.mem_normalizer_of_conj_eq fun v hv => by
+  fun x hx => mem_normalizer_of_forall_conj_eq fun v hv => by
     rw [h.D₂_comm hB hx (h.V₁_le_D₂ hv), mul_inv_cancel_right]
 
 section E
@@ -142,7 +147,7 @@ theorem A₂_eq_sup (h : Hyp d) (h416 : Hyp416 d)
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   have hcomm : ∀ a ∈ eG θ, ∀ b ∈ d.A₁ ⊓ d.A₂, a * b = b * a :=
     fun a ha b hb => h.A₂_comm a (eG_le_A₂ hc ha) b (mem_inf.mp hb).2
-  have h1 := card_sup_mul_card_inf_of_commute hcomm
+  have h1 := card_sup_mul_card_inf_of_forall_commute hcomm
   have hbot : eG θ ⊓ (d.A₁ ⊓ d.A₂) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

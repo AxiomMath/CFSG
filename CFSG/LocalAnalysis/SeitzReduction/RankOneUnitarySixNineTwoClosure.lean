@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +62,7 @@ theorem mul_outer_of_card_sylow (h : U3Start G L f t T)
         _ = t * (t * v) * v := by rw [hvt]
         _ = (t * t) * (v * v) := by group
     rw [sq, e, ← sq, ← sq, h.sq_eq_one, hv2, one_mul]
-  · have := mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm
+  · have := mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm
     rwa [inv_mul_cancel_left] at this
 
 end U3Start
@@ -72,7 +73,7 @@ theorem mem_normalizer_szA_of_conj_mem {G : Type} [Group G] [Finite G] {L T : Su
   have hle : szA L T t ≤ (szA L T t).comap (MulAut.conj b).toMonoidHom := by
     refine sup_le (fun a ha => ?_) (zpowers_le.mpr ?_)
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left ((mem_normalizer_iff.mp hbA a).mp ha)
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hbA a).mp ha)
     · simp only [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact hbt
   refine mem_normalizer_of_forall_inv_mul_mul_mem (d := b⁻¹) (fun x hx => ?_) |> fun h1 => by
@@ -106,9 +107,9 @@ theorem mem_of_conj_mem_sup_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (h
     (sup_le le_sup_right ((le_sup_right.trans hU.le).trans le_sup_left) : T ⊔ R₂ ≤ U₁ ⊔ T) hx
   by_cases hyU : x⁻¹ * r * x ∈ U₁
   · rw [sup_comm] at hx
-    obtain ⟨r', hr', s, hs, hrs⟩ := exists_mul_eq_of_mem_sup_of_le_normalizer hTR hx
+    obtain ⟨r', hr', s, hs, hrs⟩ := linodd_mem_sup_decomp hTR hx
     have hsU : s ∈ U₁ := by
-      have := mul_mem (inv_mem (hU.le (mem_sup_right hr'))) hyU
+      have := mul_mem (inv_mem (hU.le (Subgroup.mem_sup_right hr'))) hyU
       rwa [← hrs, inv_mul_cancel_left] at this
     have hsT₁ : s ∈ szT₁ L T := by rw [← hU.inf_eq h hR]; exact mem_inf.mpr ⟨hsU, hs⟩
     have hs2 : s ^ 2 = 1 := by
@@ -123,18 +124,18 @@ theorem mem_of_conj_mem_sup_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁) (h
     · apply hU.conj_not_mem (x * w)
       rw [show x * w * t * (x * w)⁻¹ = x * (w * t * w⁻¹) * x⁻¹ by group, h1,
         show x * (x⁻¹ * r * x) * x⁻¹ = r by group]
-      exact hU.le (mem_sup_right hr)
+      exact hU.le (Subgroup.mem_sup_right hr)
     · obtain ⟨c, hc⟩ := hfus v hvT hv2 hvS
       apply hU.conj_not_mem (x * w * c⁻¹)
       rw [show x * w * c⁻¹ * t * (x * w * c⁻¹)⁻¹ = x * (w * (c⁻¹ * t * c) * w⁻¹) * x⁻¹ by group,
         hc, h1, show x * (x⁻¹ * r * x) * x⁻¹ = r by group]
-      exact hU.le (mem_sup_right hr)
+      exact hU.le (Subgroup.mem_sup_right hr)
     · obtain ⟨htvT, htv2, htvS⟩ := h.mul_outer_of_card_sylow hS2 hvT hv2 hvS
       obtain ⟨c, hc⟩ := hfus (t * v) htvT htv2 htvS
       apply hU.conj_not_mem (x * w * c⁻¹)
       rw [show x * w * c⁻¹ * t * (x * w * c⁻¹)⁻¹ = x * (w * (c⁻¹ * t * c) * w⁻¹) * x⁻¹ by group,
         hc, h1, show x * (x⁻¹ * r * x) * x⁻¹ = r by group]
-      exact hU.le (mem_sup_right hr)
+      exact hU.le (Subgroup.mem_sup_right hr)
 
 theorem mem_normalizer_of_conj_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁)
     (h : U3Start G L f t T) (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2)
@@ -164,10 +165,10 @@ theorem mem_normalizer_of_conj_of_card_sylow (hU : U3U1Data G L f t T R₂ U₁)
         (g * (r * v' * r⁻¹ * v'⁻¹) * g⁻¹) * (g * v' * g⁻¹) := by
       rw [← hgt]; group
     rw [e, hgt]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp hgA _).mp hc))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hgA _).mp hc))
+      (Subgroup.mem_sup_right (mem_zpowers t))
   have hR2 : IsPGroup 2 R₂ := IsPGroup.of_card (n := 2 * f) (by rw [hR.card, ← pow_mul, mul_comm])
-  obtain ⟨a, haN, ha⟩ := exists_conj_mem_of_isSylowOf hSyl hP (hR2.map _)
+  obtain ⟨a, haN, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hSyl hP (hR2.map _)
   have hcl : ∀ r ∈ R₂, (g⁻¹ * a)⁻¹ * r * (g⁻¹ * a) ∈ R₂ := by
     intro r hr
     refine hU.mem_of_conj_mem_sup_of_card_sylow h hS2 hR hvT hv2 hvS hC hfus hr ?_

@@ -63,7 +63,7 @@ theorem genProp_psl3_nine_of_rank3 {J : Type} [Group J] {p f : ℕ}
     (h9 : p ^ f = 9)
     (h3 : ∀ (F : Type) [Field F] [Finite F], Nat.card F = 9 → GenLocL3Nine.Rank3 F)
     (hJ : LieModel J .PSL 3 p f) : GenProp J := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4.T4OutCore.stated_PSL hJ
   let ψ : J ≃* LinearFlag.projectiveSL 3 F :=
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL

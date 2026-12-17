@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3NCPWide
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -23,9 +25,9 @@ theorem cj_eq_conjugate_of_sq {x : G} (hx : x * x = 1) (M : Subgroup G) :
   unfold cj CFSG.conjugate
   rw [hxinv]
 
-theorem SwapCfg.x_sq (h : SwapCfg B x y M) : x * x = 1 := mul_self_eq_one_of_orderOf h.x_ord
+theorem SwapCfg.x_sq (h : SwapCfg B x y M) : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two h.x_ord
 
-theorem SwapCfg.y_sq (h : SwapCfg B x y M) : y * y = 1 := mul_self_eq_one_of_orderOf h.y_ord
+theorem SwapCfg.y_sq (h : SwapCfg B x y M) : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two h.y_ord
 
 theorem SwapCfg.ne' (h : SwapCfg B x y M) : cj x M ≠ M := by
   rw [cj_eq_conjugate_of_sq h.x_sq]
@@ -54,14 +56,14 @@ theorem SwapCfg.le_sup [Finite G] (h : SwapCfg B x y M) : B ≤ M ⊔ cj x M := 
 theorem SwapCfg.not_centralizes_left [Finite G] (h : SwapCfg B x y M) :
     ¬ ∀ b ∈ B, ∀ m ∈ M, b * m = m * b := by
   intro hc
-  apply diag_not_centralize_left h.x_sq h.diagComm (IsCompIn.not_commute h.comp)
+  apply diag_not_centralize_left h.x_sq h.diagComm (EvenSporadicStandard.Solomon78.IsCompIn.not_commute h.comp)
   intro m hm n hn
   exact hc (diag x m) ((h.mem_iff' _).2 ⟨m, hm, rfl⟩) n hn
 
 theorem SwapCfg.not_centralizes_right [Finite G] (h : SwapCfg B x y M) :
     ¬ ∀ b ∈ B, ∀ m ∈ cj x M, b * m = m * b := by
   intro hc
-  apply diag_not_centralize_right h.x_sq h.diagComm (IsCompIn.not_commute h.comp)
+  apply diag_not_centralize_right h.x_sq h.diagComm (EvenSporadicStandard.Solomon78.IsCompIn.not_commute h.comp)
   intro m hm n hn
   exact hc (diag x m) ((h.mem_iff' _).2 ⟨m, hm, rfl⟩) (x * n * x⁻¹) (conj_mem_cj hn)
 

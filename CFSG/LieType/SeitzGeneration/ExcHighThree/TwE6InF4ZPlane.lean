@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZWeyl
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZSL2
 public import CFSG.Blueprint.ChevalleyRootArtifact
 public import CFSG.LieType.Chevalley.LangStronglyOrthogonalCommute
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -133,17 +134,10 @@ theorem baseChangeGL_f4Z {k Ω : Type} [Field k] [Field Ω] (f : k →+* Ω) :
     rw [f4Phi_zA, f4Phi_zA, map_mul, map_mul, map_inv, baseChangeGL_weylWord, hS]
   rw [f4Z_eq, f4Z_eq, map_mul, map_mul, hP, hP, hP]
 
-theorem prod_zpow_eq_zpow_sum_f4 {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 theorem rootChar_zpow_tuple {τ : Tag} {Ω : Type} [Field Ω] (ω : Ωˣ) (c v : Fin τ.rank → ℤ) :
     rootChar (fun l => ω ^ c l) v = ω ^ (∑ l, v l * c l) := by
   simp only [rootChar, ← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum_f4]
+  rw [prodZpowSum]
   exact congrArg _ (Finset.sum_congr rfl fun l _ => mul_comm _ _)
 
 theorem weylAct_zpow_tuple {τ : Tag} {Ω : Type} [Field Ω] (w : WeylGroup τ) (ω : Ωˣ)

@@ -2,8 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorel
-public import Certificates.Certificate33001
-public import Certificates.Certificate33002
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import Certificates.Kernel.LocalComp.L34CentUni
+import Certificates.Kernel.LocalComp.L34E16F
+public import Certificates.Data.CFSGNative.PSL3Four.L34RLev
 
 public section
 
@@ -12,47 +14,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Tw
 open CFSG Subgroup CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
 
 namespace RLev
-
-theorem ncard_conj_orbit_mul_card {G : Type*} [Group G] (K : Subgroup G) (g : G) :
-    {y : G | ∃ k ∈ K, y = k * g * k⁻¹}.ncard * Nat.card ↥(centralizer ({g} : Set G) ⊓ K) =
-      Nat.card K := by
-  have horb : MulAction.orbit (K.map (MulAut.conj (G := G))) g =
-      {y | ∃ k ∈ K, y = k * g * k⁻¹} := by
-    ext y
-    simp only [MulAction.mem_orbit_iff, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨⟨a, ha⟩, rfl⟩
-      obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 ha
-      exact ⟨k, hk, by simp [Subgroup.smul_def]⟩
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨MulAut.conj k, Subgroup.mem_map_of_mem _ hk⟩, by simp [Subgroup.smul_def]⟩
-  have hidx : (centralizer ({g} : Set G)).relIndex K =
-      (MulAction.stabilizer (K.map (MulAut.conj (G := G))) g).index := by
-    rw [← MulAction.stabilizer_comap_conj_eq_centralizer_singleton, Subgroup.relIndex_comap,
-      Subgroup.relIndex, MulAction.stabilizer_subgroupOf]
-  rw [← horb, ← MulAction.index_stabilizer, ← hidx]
-  exact Subgroup.relIndex_mul_card _ _
-
-theorem ncard_conj_orbit_R (x : R) :
-    {y : Equiv.Perm (Fin 42) | ∃ k ∈ R, y = k * (x : Equiv.Perm (Fin 42)) * k⁻¹}.ncard =
-      Nat.card (ConjClasses.mk x).carrier := by
-  have h : {y : Equiv.Perm (Fin 42) | ∃ k ∈ R, y = k * (x : Equiv.Perm (Fin 42)) * k⁻¹} =
-      Subtype.val '' (ConjClasses.mk x).carrier := by
-    ext y
-    simp only [Set.mem_ofPred_eq, Set.mem_image, ConjClasses.mem_carrier_iff_mk_eq,
-      ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
-    constructor
-    · rintro ⟨k, hk, rfl⟩
-      refine ⟨⟨k * x * k⁻¹, R.mul_mem (R.mul_mem hk x.2) (R.inv_mem hk)⟩,
-        ⟨⟨k⁻¹, R.inv_mem hk⟩, Subtype.ext ?_⟩, rfl⟩
-      simp [mul_assoc]
-    · rintro ⟨z, ⟨c, hc⟩, rfl⟩
-      refine ⟨(c : Equiv.Perm (Fin 42))⁻¹, R.inv_mem c.2, ?_⟩
-      have := congrArg (fun w : R => (w : Equiv.Perm (Fin 42))) hc
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv] at this
-      rw [← this]
-      group
-  rw [h, Set.ncard_image_of_injective _ Subtype.val_injective, Nat.card_coe_set_eq]
 
 theorem orbit_S_eq_orbit_R {x : R} {n : ℕ}
     (hS : Nat.card S = n * Nat.card ↥(centralizer ({(x : Equiv.Perm (Fin 42))} :
@@ -63,8 +24,8 @@ theorem orbit_S_eq_orbit_R {x : R} {n : ℕ}
   refine Set.eq_of_subset_of_ncard_le ?_ ?_
   · rintro y ⟨k, hk, rfl⟩
     exact ⟨k, S_le_R hk, rfl⟩
-  · rw [ncard_conj_orbit_R, hR]
-    have h1 := ncard_conj_orbit_mul_card S (x : Equiv.Perm (Fin 42))
+  · rw [CertificateChecks.KernelLC.L34CentUni.ncard_conj_R, hR]
+    have h1 := ncard_conj_mul_card S (x : Equiv.Perm (Fin 42))
     rw [hS] at h1
     have hpos : 0 < Nat.card ↥(centralizer ({(x : Equiv.Perm (Fin 42))} :
       Set (Equiv.Perm (Fin 42))) ⊓ S) := Nat.card_pos
@@ -153,8 +114,8 @@ theorem exists_uni_commuting_inner {s : Equiv.Perm (Fin 42)}
 
 theorem exists_E16_T0 :
     ∃ E : Subgroup (Equiv.Perm (Fin 42)), E ≤ L34Facts.T0 ∧ IsElemTwo E ∧ Nat.card E = 16 := by
-  have h := Certificates.certificate33001
-  simp only [l34E16Check, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, and_assoc] at h
+  have h := CertificateChecks.KernelLC.L34E16.e16_true
+  simp only [l34E16Check, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, and_assoc] at h
   obtain ⟨hT, hfound, hE, hsize, hel⟩ := h
   have hT0 : Enumerates L34Facts.T0 (enumBFS 42 (L34Facts.wordTabs L34Facts.wT₀) 64).tabs.toList :=
     L34Facts.enumerates_wordClosure hT
@@ -209,7 +170,7 @@ namespace RLev
 
 theorem solvable_cent_r₄ :
     Group.IsSolvable ↥(centralizer ({r₄} : Set (Equiv.Perm (Fin 42))) ⊓ R) :=
-  Certificates.certificate33002.2
+  CertificateChecks.KernelLC.L34CentUni.cent_r₄_facts.2
 
 end RLev
 

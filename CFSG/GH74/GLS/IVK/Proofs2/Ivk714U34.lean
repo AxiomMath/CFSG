@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Orth
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Lin
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClU4Single
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,7 +66,7 @@ theorem su_linear_false_alt7 (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn3 : 
       obtain ⟨-, hsepP, hsepM, e, he⟩ := hsplit hN
       have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
         ⟨fun x y => hB.eq (x : V) (y : V)⟩
-      rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+      rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
         h2 | h1
       · have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),
             (e x).2 = 1 := fun x hx => h2 _ (mem_map_of_mem _ hx)
@@ -120,7 +124,7 @@ theorem su_field_false_alt7 (h : UnitaryFieldData p f E) (hp : p ≠ 2) (hn3 : 3
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
@@ -167,7 +171,7 @@ theorem su_socle_alt7 {A : Type} [Group A] {W : Subgroup A} [W.Normal]
     obtain ⟨x, y, hxy⟩ := hWnab
     refine ⟨θ x, θ y, fun h => hxy (θ.injective ?_)⟩
     rw [map_mul, map_mul, h]
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   obtain ⟨ρ, X, hinj, -, hX, -, ⟨eLX⟩⟩ := fixed_component_of_socle hCW θ hZ hLCW
   have hsX : SmallSource X := smallSource_of_mulEquiv eLX hs
   have hβ : orderOf (ρ a) = 2 := (orderOf_injective ρ hinj a).trans ha
@@ -203,7 +207,7 @@ theorem su_socle_alt7 {A : Type} [Group A] {W : Subgroup A} [W.Normal]
         apply hι
         rw [he, hyz]
         exact hzψ
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
     rw [hmap] at h1
     refine isComponentOf_of_normal_le h1 inf_le_right ?_
     constructor
@@ -248,7 +252,7 @@ theorem su_socle_alt7 {A : Type} [Group A] {W : Subgroup A} [W.Normal]
       calc T * (T * g * T⁻¹) * T⁻¹ = (T * T) * g * (T * T)⁻¹ := by group
         _ = g := by rw [← h1, mul_inv_cancel_right]
     obtain ⟨Y, hY, ⟨σY, hσYs, hσYk, hσYv⟩, -⟩ := central_lift _ hZc _ hφZ hφφ hX₂
-    rw [fixedSubgroup_conj] at hY
+    rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
     refine su_linear_false_alt7 hud hp2 (by rw [hdim]; omega) (by rw [hdim]; omega)
       (hypForm_isSymm hud) (hypForm_separatingLeft hud) hT hY σY hσYs hσYk (fun y hy => ?_)
       hsX₂ hsrcX₂
@@ -281,7 +285,7 @@ theorem su_family_false_alt7 {A : Type} [Group A] [Finite A] {W : Subgroup A} [W
     (hsrc : Nonempty (L ⧸ center L ≃* alternatingGroup (Fin 7)))
     (hodd7 : Odd (Nat.card (center L))) {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     {n : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) (hM : LieModel W .PSU n p f) : False := by
-  have hLCW := LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1)
+  have hLCW := Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1)
     inf_le_right
   have h := statedClassicalModel_of_lieModel hM (by simp [chevalleyExceptionalTags])
     (by simp [reeTitsTags]) (by decide)
@@ -300,10 +304,10 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 theorem ivk714_psu_three_four {n p f : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) : Ivk714Empty (fun X _ => LieModel X .PSU n p f) := by
   intro K _ _ hs hK z hz h
-  have hZ : center K = ⊥ := center_eq_bot_of_simple_of_nonab hs h.nonabelian
+  have hZ : center K = ⊥ := center_eq_bot_of_simple' hs h.nonabelian
   obtain ⟨L, hLW, hL, hq, hodd⟩ := h.exists_inner_component hZ
-  have hCW := centralizer_inner_eq_bot_of_center_eq_bot hZ
-  let e : K ≃* ↥(inner K) := MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)
+  have hCW := Generic.S45.centralizer_inner_bot hZ
+  let e : K ≃* ↥(inner K) := MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
   have hWs : IsSimpleGroup ↥(inner K) := e.symm.isSimpleGroup
   have hWnab : ∃ x y : ↥(inner K), x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := h.nonabelian
@@ -312,7 +316,7 @@ theorem ivk714_psu_three_four {n p f : ℕ} (hn3 : 3 ≤ n) (hn4 : n ≤ 4) (hp 
     exact h'
   exact CFSG.ComponentClassification.OddClassSelector.su_family_false_alt7 (A := MulAut K)
     (W := inner K) hWs hWnab hCW hz hLW hL hq hodd hp hp2 hf hn3 hn4
-    (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hK)
+    (LieModel.of_mulEquiv e hK)
 
 theorem ivk714_u3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk714Empty (fun X _ => LieModel X .PSU 3 p f) :=

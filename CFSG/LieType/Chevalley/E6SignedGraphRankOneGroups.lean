@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.E6SignedGraphRankOne
 public import CFSG.LieType.Chevalley.E6RootInvolutionNoInverted
 public import CFSG.LieType.Chevalley.E6SignedGraphWeyl
 public import CFSG.LieType.Chevalley.SignKernelComponentPerfect
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -385,7 +386,7 @@ theorem rho_orbitSum
   have hadd : ∀ x y : E6Vec, rho (x + y) = rho x + rho y := fun x y => rfl
   rcases orbit_pair_or_single a with ⟨h, ho, -⟩ | ⟨h, ho, -⟩
   · rw [orbitImage_pair ho, Finset.sum_pair (smul_single_ne h w), hadd,
-      ← smul_single_perm_eq_rho hw, ← smul_single_perm_eq_rho hw, perm_perm, add_comm]
+      ← smul_single_perm_eq_rho hw, ← smul_single_perm_eq_rho hw, SeitzReduction.twistedE6_perm_perm, add_comm]
   · rw [orbitImage_single ho, Finset.sum_singleton, ← smul_single_perm_eq_rho hw, h]
 
 theorem iform_orbitSum_perm
@@ -495,7 +496,7 @@ theorem orbitTorus_conj_orbitSL2_uSL
         (w' • (Pi.single (TwistTag.E6.orbitMin a') 1 : E6Vec)) : Kˣ) : K) * c)) := by
   rcases orbit_pair_or_single a' with ⟨h, -, -⟩ | ⟨h, -, -⟩
   · rw [orbitSL2_uSL_pair w' h, orbitSL2_uSL_pair w' h, conj_conj_mul, orbitTorus_conj,
-      orbitTorus_conj, iform_orbitSum_perm hw hw', ← conj_mul, mul_left_comm]
+      orbitTorus_conj, iform_orbitSum_perm hw hw', ← aux_conj_mul, mul_left_comm]
   · rw [orbitSL2_uSL_single w' h, orbitSL2_uSL_single w' h, orbitTorus_conj]
 
 end CFSG.LieType.Chevalley.E6SignedGraph

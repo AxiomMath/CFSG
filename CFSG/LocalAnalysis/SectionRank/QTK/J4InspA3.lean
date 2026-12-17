@@ -18,7 +18,6 @@ public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.Bridge.J4Surj
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
-public import CFSG.Sporadic.M23.M23Group
 
 public section
 

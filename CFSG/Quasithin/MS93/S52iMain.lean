@@ -7,6 +7,9 @@ public import CFSG.Quasithin.MS93.S5Q2Hat
 public import CFSG.Quasithin.MS93.S5A52Stmt
 public import CFSG.Quasithin.MS93.S52i33
 public import CFSG.Quasithin.MS93.S52iCount
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -190,7 +193,7 @@ theorem s52i_of
     obtain ⟨δ, hδ, hδB⟩ := S5B.exists_uSub_not_le_bSub h hb
     apply hδB
     have hδM : IsMVtx _ δ := by
-      have := (isMVtx_iff_of_adj _ hδ).not.mp (not_isMVtx_baseB _)
+      have := (isMVtx_iff_of_adj _ hδ).not.mp (PU.not_isMVtx_baseB _)
       simpa using this
     have hdδ : (puAmalgam h.le).treeGraph.dist (baseA _) δ ≤ 2 := by
       have h1 := dist_triangle (puAmalgam h.le) (baseA _) (baseB _) δ
@@ -237,7 +240,7 @@ theorem s52i_of
   have hZhZ : S5.zHat (puAmalgam h.le) (baseA _) α' ≤ ZM _ α' := inf_le_left
   have hEab : ∀ x ∈ Ep, ∀ y ∈ Ep, x * y = y * x :=
     pre_comm h.le fun x hx y hy =>
-      (isMulCommutative_subgroup_iff.mp hEA.1) x (hZhZ hx) y (hZhZ hy)
+      (wsup_isMulCommutative_iff.mp hEA.1) x (hZhZ hx) y (hZhZ hy)
   have hE2 : ∀ x ∈ Ep, x ^ 2 = 1 := pre_sq h.le fun x hx => hEA.2 x (hZhZ hx)
   have hYE : ∀ y ∈ Yp, ∀ e ∈ Ep, e * y * e⁻¹ * y⁻¹ ∈ Zp := by
     intro y hy e he
@@ -260,7 +263,7 @@ theorem s52i_of
   have hcomm : ∀ {P Q : Subgroup (puAmalgam h.le).Universal}, P ≤ imM h.le M →
       Q ≤ imM h.le M → (⁅pre h.le Q, L⁆ ≤ pre h.le P ↔ ⁅Q, puTrans h.le L (baseA _)⁆ ≤ P) := by
     intro P Q hP hQ
-    rw [← imM_le_imM_iff h.le (commutator_le_of_le (pre_le h.le _) h.L_le),
+    rw [← imM_le_imM_iff h.le (commutator_le_M (pre_le h.le _) h.L_le),
       imM_commutator h.le (pre_le h.le _) h.L_le, imM_pre h.le hQ, imM_pre h.le hP, hLt]
   have hres := le_or_le_of_count h.L_le h.perfect (V := Vp) (Y := Yp) (Z := Zp)
     (pre_le h.le _) (le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hk1)) hYV

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec16.Item162Res6ProofHJ
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2InvolNine
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,28 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec16
 namespace Res162Seven
 
 variable {X : Type} [Group X]
-
-theorem mul_conj_mul_inv (σ : MulAut X) (x : X) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem conj_injective_of_center (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro l hl
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro y
-  have h1 := DFunLike.congr_fun (MonoidHom.mem_ker.mp hl) y
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * l = l * y * l⁻¹ * l := by rw [h1]
-    _ = l * y := by group
-
-theorem eq_of_commute_conj (hZ : Subgroup.center X = ⊥) {σ : MulAut X} {e : X}
-    (h : σ * MulAut.conj e = MulAut.conj e * σ) : σ e = e := by
-  apply conj_injective_of_center hZ
-  rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
 
 theorem eq_one_of_commute_conj
     [Finite X]
@@ -56,7 +36,7 @@ theorem eq_one_of_commute_conj
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp τ.2
   have hfix : ∀ e ∈ E, (τ : MulAut X) e = e := by
     intro e he
-    refine eq_of_commute_conj hZ ?_
+    refine apply_eq_of_commute_conj hZ ?_
     have hc : Commute y (MulAut.conj e) := hEy e he
     rw [← hj]
     exact (hc.zpow_left j).eq

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrOrthMinusSec
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrPow
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrOrthMinusPlane
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrOrthMinusUnip
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -112,6 +113,6 @@ theorem forall_fl_eq_one {A : Type} [Group A] [Finite A] {B N : Subgroup A} {p :
     (trivRes_of_irred hp hp2 hirr hB hcyc hirrN hNB hd fl hfl hN x)
   obtain ⟨j, hj⟩ := hB x
   have hj' : fl x ^ p ^ j = 1 := by rw [← map_pow, hj, map_one]
-  exact eq_one_of_pow_two_pow hp hp2 hj' hu
+  exact t263_eq_one_of_pow_pow hp hp2 hj' hu
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabIrr.OrthMinus

@@ -57,24 +57,6 @@ open CFSG.LieType.Steinberg.Isogeny CFSG.LieType.Steinberg.Minuscule
   CFSG.StandardType CFSG.StandardType.LieCore
 open CFSG.Open (StatedLieTag)
 
-private theorem m6c_minEndBC_injective {d : ℕ} {k k' : Type*} [Field k] [Field k']
-    (ι : k →+* k') : Function.Injective (minEndBC (d := d) ι) := by
-  intro A B h
-  refine minEnd_ext fun b => Finsupp.ext fun c => ?_
-  have h1 := congrArg (fun f : Module.End k' (Fin d →₀ k') => f (Finsupp.single b 1) c) h
-  simp only [minEndBC_single, Finsupp.mapRange_apply] at h1
-  exact ι.injective h1
-
-private theorem m6c_minBC_injective
-    {τ : Tag} {D : MinData τ} (hV : D.Valid) {k k' : Type*}
-    [Field k] [Field k'] (ι : k →+* k') : Function.Injective (minBC hV ι) := by
-  intro g h e
-  apply Subtype.ext
-  apply Units.ext
-  apply m6c_minEndBC_injective ι
-  exact congrArg (fun x : hV.minGroup k' => ((x : (Module.End k' (Fin D.d →₀ k'))ˣ) :
-    Module.End k' (Fin D.d →₀ k'))) e
-
 theorem abelianPreimage_map_conj
     {A : Subgroup (ModGL Tag.E6 GGL)} (hA : GGLieAbelianPreimageE6 A)
     {g : ModGL Tag.E6 GGL} (hg : g ∈ adjointGroup Tag.E6 GGL) :
@@ -137,6 +119,6 @@ theorem abelianPreimage_map_conj
   have hxy : minBC e6Data_valid κ (x * y) = minBC e6Data_valid κ (y * x) := by
     rw [map_mul, map_mul]
     exact hxy'
-  exact (m6c_minBC_injective e6Data_valid κ) hxy
+  exact (HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Heis.PairAux.minBC_injective e6Data_valid κ) hxy
 
 end CFSG.StandardType.LieCore.M6c

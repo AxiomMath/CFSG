@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.SmithD6.MeetK
 public import CFSG.Certificates.Kernel.SmithD6KcSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,20 +22,6 @@ theorem nthB_eq : ∀ (l : List (Array Nat)) (k : Nat), nthB l k = l.getD k #[]
     rw [List.getD_cons_succ]
     exact nthB_eq l k
 
-theorem xor_eq_zero_iff' {a b : Nat} : a ^^^ b = 0 ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg (· ^^^ b) h
-    simpa [Nat.xor_assoc] using this
-  · rintro rfl
-    exact Nat.xor_self a
-
-theorem xor_left_comm' (a b c : Nat) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
-
-theorem xor_cancel_left' (a c : Nat) : a ^^^ (a ^^^ c) = c := by
-  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
 theorem selF_xor : ∀ (bs : List Nat) (g h : Nat → Bool),
     selF (fun m => g m ^^ h m) bs = selF g bs ^^^ selF h bs
   | [], _, _ => by simp [selF]
@@ -39,7 +29,7 @@ theorem selF_xor : ∀ (bs : List Nat) (g h : Nat → Bool),
     simp only [selF]
     rw [selF_xor bs (fun m => g (m + 1)) (fun m => h (m + 1))]
     cases g 0 <;> cases h 0 <;>
-      simp [Nat.xor_assoc, xor_left_comm', xor_cancel_left']
+      simp [Nat.xor_assoc, ck_xlc]
 
 theorem selF_false : ∀ (bs : List Nat), selF (fun _ => false) bs = 0
   | [] => rfl
@@ -59,7 +49,7 @@ theorem kcRed_xor {bs ps : List Nat} (h : bs.length = ps.length) (x y : Nat) :
     funext m
     rw [Nat.testBit_xor]
   rw [e, selF_xor]
-  simp only [Nat.xor_assoc, xor_left_comm']
+  simp only [Nat.xor_assoc, ck_xlc]
 
 theorem kcRed_zero {bs ps : List Nat} (h : bs.length = ps.length) : kcRed bs ps 0 = 0 := by
   rw [kcRed_def, kcPick_eq _ bs ps h]
@@ -91,16 +81,6 @@ theorem countP_range_two_mul (p : Nat → Bool) : ∀ N, (List.range (2 * N)).co
     simp only [List.countP_singleton]
     omega
 
-theorem testBit_two_mul_succ (d m : Nat) : (2 * d).testBit (m + 1) = d.testBit m := by
-  rw [Nat.testBit_add_one]
-  congr 1
-  omega
-
-theorem testBit_two_mul_add_one_succ (d m : Nat) : (2 * d + 1).testBit (m + 1) = d.testBit m := by
-  rw [Nat.testBit_add_one]
-  congr 1
-  omega
-
 theorem kcZc_eq : ∀ (rs : List Nat) (acc : Nat), kcZc rs acc =
     (List.range (2 ^ rs.length)).countP fun d => acc ^^^ selF d.testBit rs == 0
   | [], acc => by
@@ -119,7 +99,7 @@ theorem kcZc_eq : ∀ (rs : List Nat) (acc : Nat), kcZc rs acc =
       funext d
       simp only [selF]
       have h0 : (2 * d).testBit 0 = false := by simp [Nat.testBit_zero]
-      rw [h0, selF_congr rs (g' := d.testBit) fun m _ => testBit_two_mul_succ d m]
+      rw [h0, selF_congr rs (g' := d.testBit) fun m _ => two_mul_bit_succ d m]
       simp
     have e2 : (fun d => acc ^^^ selF (2 * d + 1).testBit (r :: rs) == 0) =
         fun d => Nat.xor acc r ^^^ selF d.testBit rs == 0 := by
@@ -138,7 +118,7 @@ theorem kcMem_eq_red (bs ps : List Nat) (x : Nat) : kcMem bs ps x = (kcRed bs ps
   rw [kcRed_def]
   cases h : Nat.beq (kcPick x bs ps) x
   · have h1 := Nat.ne_of_beq_eq_false h
-    have h2 : ¬ x ^^^ kcPick x bs ps = 0 := fun e => h1 (xor_eq_zero_iff'.1 e).symm
+    have h2 : ¬ x ^^^ kcPick x bs ps = 0 := fun e => h1 (Nat.xor_eq_zero_iff.1 e).symm
     simp [h2]
   · have h1 := Nat.eq_of_beq_eq_true h
     rw [h1]

@@ -5,6 +5,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,19 +35,13 @@ theorem pCore_le [Group.IsPerfect G] [Finite G] {K : Subgroup G} [K.Normal]
   haveI : Group.IsNilpotent (pCore p G) := pCore_isPGroup.isNilpotent
   le_of_isSolvable_of_normal pCore_normal inferInstance
 
-theorem eq_top_of_isSolvable_quotient [Group.IsPerfect G] {C : Subgroup G} [C.Normal]
-    (h : Group.IsSolvable (G ⧸ C)) : C = ⊤ := by
-  by_contra hC
-  have : Nontrivial (G ⧸ C) := QuotientGroup.nontrivial_iff.mpr hC
-  exact Group.IsPerfect.not_isSolvable (G ⧸ C) h
-
 theorem eq_top_of_not_le [Group.IsPerfect G] {K : Subgroup G} [K.Normal] [IsSimpleGroup (G ⧸ K)]
     (hK : Group.IsSolvable K) {C : Subgroup G} [hC : C.Normal] (hCK : ¬ C ≤ K) : C = ⊤ := by
   have hM : (C.map (QuotientGroup.mk' K)).Normal := hC.map _ (QuotientGroup.mk'_surjective K)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (C.map (QuotientGroup.mk' K)) with h | h
   · exact absurd (by rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h) hCK
   ·
-    refine eq_top_of_isSolvable_quotient ?_
+    refine eq_top_of_solvable_quotient ?_
     have hsurj : Function.Surjective ((QuotientGroup.mk' C).comp K.subtype) := by
       intro x
       induction x using QuotientGroup.induction_on with

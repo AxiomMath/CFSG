@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.Generation
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Comm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,30 +54,16 @@ theorem shortFun_one (x : quasithinZorn F) : shortFun 1 x = x := by
     rw [zorn_eta x, zmk_smul, shortFun_zmk, shortFun_zmk, RingHom.id_apply, zmk_smul]
     apply zmk_congr <;> ring
 
-theorem sl2_mul_inv_coe (A : SpecialLinearGroup (Fin 2) F) :
-    (A : Matrix (Fin 2) (Fin 2) F) * ((A⁻¹ : SpecialLinearGroup (Fin 2) F) :
-      Matrix (Fin 2) (Fin 2) F) = 1 := by
-  change ((A * A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-    ((1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-  rw [mul_inv_cancel]
-
-theorem sl2_inv_mul_coe (A : SpecialLinearGroup (Fin 2) F) :
-    ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *
-      (A : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  change ((A⁻¹ * A : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-    ((1 : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
-  rw [inv_mul_cancel]
-
 @[expose] def shortEquiv (A : SpecialLinearGroup (Fin 2) F) :
     quasithinZorn F ≃ₗ[F] quasithinZorn F :=
   { shortLin (A : Matrix (Fin 2) (Fin 2) F) with
     invFun := shortFun ((A⁻¹ : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
     left_inv := fun x => by
       change shortFun _ (shortFun _ x) = x
-      rw [← shortFun_mul, sl2_inv_mul_coe, shortFun_one]
+      rw [← shortFun_mul, coe_inv_mul_SL, shortFun_one]
     right_inv := fun x => by
       change shortFun _ (shortFun _ x) = x
-      rw [← shortFun_mul, sl2_mul_inv_coe, shortFun_one] }
+      rw [← shortFun_mul, coe_mul_inv_SL, shortFun_one] }
 
 @[expose] def shortHomL : SpecialLinearGroup (Fin 2) F →* (quasithinZorn F ≃ₗ[F] quasithinZorn F)
     where

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC40e
 public import CFSG.Quasithin.H13.L32A5Props
 public import CFSG.Quasithin.H13.L32AC40d
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -58,11 +59,11 @@ theorem false_of_two_factors (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     calc (pCoreOf 2 H).relIndex Uγ
         = (pCoreOf 2 H).relIndex (CFSG.Quasithin.conjSub (hh : G) Uγ) := by
           conv_rhs => rw [← hQ]
-          rw [F9.relIndex_conjSub]
+          rw [F6.GoldAmLab6.relIndex_conjSub_eq]
       _ ≤ (pCoreOf 2 H).relIndex (pCoreOf 2 (l1 T L V ⊔ T)) :=
           Subgroup.relIndex_le_of_le_right hUα (by exact Subgroup.index_ne_zero_of_finite)
       _ = 4 := hR4
-  obtain ⟨x, hxU, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hUQ
+  obtain ⟨x, hxU, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hUQ
   have hxH : x ∈ H := hUH hxU
   have hxR : (hh : G) * x * (hh : G)⁻¹ ∈ pCoreOf 2 (l1 T L V ⊔ T) :=
     hUα ⟨x, hxU, by simp [MulAut.conj_apply]⟩
@@ -105,8 +106,8 @@ theorem false_of_two_factors (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   have hc16 : (centralizerMod (fsuV1 T V) (conjClosure V H) Uγ).relIndex (conjClosure V H) =
       16 := by nlinarith
   have ha4' : (pCoreOf 2 H).relIndex Uγ = 4 := by nlinarith
-  have hUp : IsPGroup 2 Uγ := isPGroup_of_isElemAbelian hUab
-  have hUHp : IsPGroup 2 (conjClosure V H) := isPGroup_of_isElemAbelian hF98.F911_3
+  have hUp : IsPGroup 2 Uγ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have hUHp : IsPGroup 2 (conjClosure V H) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF98.F911_3
   have hm1 : mIdx Uγ (F8.Dγ V (fsuV1 T V) H (gk : G)) = 2 := by
     have h1 := HypF98.relIndex_eq_two_pow_mIdx (Y := F8.Dγ V (fsuV1 T V) H (gk : G)) hUp
     rw [hF98.Dγ_eq_inf_pCoreOf N.setup] at h1 ⊢

@@ -1,9 +1,10 @@
 module
 
-public import CFSG.GH74.Filter.Lie.ZModTwo
 public import CFSG.GH74.Filter.Statements
 public import CFSG.GH74.Filter.Witness
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
 
 public section
 
@@ -106,17 +107,17 @@ theorem le_pRank_commutator_twistFixed_D4_five
     match j with
     | 0 =>
       change ((coxeterSystem τ).wordProd d4S2Word • simpleRoot τ d4i0).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
     | 1 =>
       change ((coxeterSystem τ).wordProd d4S2Word • simpleRoot τ d4i1).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
     | 2 =>
       change ((coxeterSystem τ).wordProd d4S2Word • simpleRoot τ d4i3).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
     | 3 => rfl
     | 4 =>
       change ((coxeterSystem τ).wordProd d4ThetaWord • simpleRoot τ d4i0).1 = _
-      rw [coe_smul_root, wordProd_smul]; rfl
+      rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; rfl
   have hpc : ∀ i j, i ≠ j → pairCheck τ (α i).1 (α j).1 = true := fun i j hij => by
     rw [hαv, hαv]; exact d4_pair_check5 i j hij
   have hposα : ∀ j, 0 < height (α j).1 := fun j => by
@@ -126,8 +127,8 @@ theorem le_pRank_commutator_twistFixed_D4_five
   have hind : iSupIndep fun j => (nativeRootSubgroups τ K).X (α j) :=
     iSupIndep_X_of_separated (K := K) α hposα
       (fun j => (coxeterSystem τ).wordProd (d4SepWords5 j))
-      (fun j => by rw [wordProd_smul, hαv]; exact (d4_sep_check5 j).1)
-      (fun i j hij => by rw [wordProd_smul, hαv]; exact (d4_sep_check5 i).2 j hij)
+      (fun j => by rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hαv]; exact (d4_sep_check5 j).1)
+      (fun i j hij => by rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hαv]; exact (d4_sep_check5 i).2 j hij)
   have hcX : ∀ i j, i ≠ j → ∀ x ∈ (nativeRootSubgroups τ K).X (α i),
       ∀ y ∈ (nativeRootSubgroups τ K).X (α j), Commute x y := fun i j hij x hx y hy =>
     commute_of_mem_X_of_pairCheck (hpc i j hij) hx hy
@@ -280,7 +281,7 @@ theorem le_pRank_commutator_twistFixed_D4_five
       (ZMod.castHom (dvd_refl 2) K z)) = (rootOperatorFamily τ).eltElement (α 4)
       (ZMod.castHom (dvd_refl 2) K z) := by
     intro z
-    rcases zmod_two_eq_zero_or_one z with rfl | rfl
+    rcases zmod2_cases z with rfl | rfl
     · rw [map_zero, RootOperatorFamily.eltElement_zero, map_one]
     · rw [map_one]
       exact twistC_eltElement_one_charTwo σ hθfix

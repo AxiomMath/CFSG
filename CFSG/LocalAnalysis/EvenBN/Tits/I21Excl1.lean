@@ -4,21 +4,14 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21Defs
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
 public import CFSG.Milestones.LR_Brauer_Suzuki_central_involution
 public import CFSG.Holt.TwoGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.Tits.I21.Excl
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits
-
-theorem exists_sylow {G : Type} [Group G] {M L : Subgroup G} (h : fusionIsSylowIn 2 M L) :
-    ∃ P : Sylow 2 L, (P : Subgroup L) = M.subgroupOf L := by
-  obtain ⟨hML, hM, hmax⟩ := h
-  refine ⟨⟨M.subgroupOf L, hM.comap_subtype, fun {Q} hQ hMQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map L.subtype) (Subgroup.map_subtype_le Q) (hQ.map L.subtype)
-    fun s hs => ⟨⟨s, hML hs⟩, hMQ (show (⟨s, hML hs⟩ : L) ∈ M.subgroupOf L from hs), rfl⟩
-  rw [← h1]
-  exact le_of_eq (Subgroup.comap_map_eq_self_of_injective L.subtype_injective Q).symm
 
 theorem uniqueInv_subgroupOf {G : Type} [Group G] {M L : Subgroup G}
     (h : Sec622UniqueInv M) : Sec622UniqueInv (M.subgroupOf L) := by
@@ -37,11 +30,6 @@ theorem centralInv_subgroupOf {G : Type} [Group G] {M L : Subgroup G} (hML : M �
     · exact Or.inl (Subtype.ext h)
     · exact Or.inr (Subtype.ext h)
   · exact Subtype.ext hm₀z
-
-theorem orderOf_conj_inv {K : Type*} [Group K] (g z : K) :
-    orderOf (g⁻¹ * z * g) = orderOf z := by
-  have h : SemiconjBy g⁻¹ z (g⁻¹ * z * g) := by unfold SemiconjBy; group
-  exact h.orderOf_eq.symm
 
 variable {L : Type} [Group L] [Finite L]
 
@@ -77,30 +65,12 @@ theorem false_of_central_mod_oddCore [IsSimpleGroup L] (hnab : ∃ a b : L, a * 
   rw [hz1, orderOf_one] at hz
   omega
 
-theorem exists_conj_mem_ne [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a)
-    (S : Sylow 2 L) {z : L} (hzS : z ∈ (S : Subgroup L))
-    (hzc : ∀ m ∈ (S : Subgroup L), m * z = z * m) (hz : orderOf z = 2) :
-    ∃ g : L, g⁻¹ * z * g ∈ (S : Subgroup L) ∧ g⁻¹ * z * g ≠ z := by
-  by_contra hcon
-  push Not at hcon
-  have hZ : (⟨z, hzS⟩ : (S : Subgroup L)) ∈ Subgroup.center (S : Subgroup L) :=
-    Subgroup.mem_center_iff.mpr fun m => Subtype.ext (hzc m m.2)
-  have key := CFSG.Milestones.glauberman_zStar_central_sylow_involution S ⟨z, hzS⟩ hZ
-    (by rw [Subgroup.orderOf_mk]; exact hz) hcon
-  exact false_of_central_mod_oddCore hnab hz key.2
-
 theorem exists_normalizer_conj (S : Sylow 2 L) {x g : L}
     (hx : ∀ m ∈ (S : Subgroup L), m * x = x * m)
     (hy : ∀ m ∈ (S : Subgroup L), m * (g⁻¹ * x * g) = g⁻¹ * x * g * m) :
     ∃ n ∈ normalizer (S : Subgroup L), g⁻¹ * x * g = n⁻¹ * x * n :=
   S.conj_eq_normalizer_conj_of_mem_centralizer x g (Subgroup.mem_centralizer_iff.mpr hx)
     (Subgroup.mem_centralizer_iff.mpr hy)
-
-omit [Finite L] in
-theorem conj_mem_of_mem_normalizer {H : Subgroup L} {n x : L} (hn : n ∈ normalizer H)
-    (hx : x ∈ H) : n⁻¹ * x * n ∈ H := by
-  have := (mem_normalizer_iff.mp (inv_mem hn) x).mp hx
-  simpa using this
 
 theorem uniqueInv_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) (P : Sylow 2 L)
     (hinv : ∃ e ∈ (P : Subgroup L), orderOf e = 2) (huniq : Sec622UniqueInv (P : Subgroup L)) :
@@ -119,7 +89,7 @@ theorem uniqueInv_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) 
     exact CFSG.TwoRankLowerBound.Helpers.sylow_two_not_isCyclic_of_nonabelian_simple L hnab heven
       P h
   · exact false_of_central_mod_oddCore hnab he
-      (CFSG.Milestones.brauer_suzuki n hn P hq e heP he)
+      (BrauerSuzuki.brauer_suzuki n hn P hq e heP he)
 
 theorem centralInv_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a) (P : Sylow 2 L)
     (hc : Sec622CentralInv (P : Subgroup L)) : False := by
@@ -134,7 +104,7 @@ theorem centralInv_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a)
       have := conj_pow (a := n⁻¹) (b := m₀) (i := 2)
       rw [inv_inv] at this
       rw [this, hm₀z]
-    have hmem := conj_mem_of_mem_normalizer hn hm₀
+    have hmem := conj_inv_mem_of_mem_normalizer hn hm₀
     have hne : n⁻¹ * z₀ * n ≠ 1 := fun h1 => by
       have := orderOf_conj_inv n z₀
       rw [h1, orderOf_one, hz₀] at this
@@ -142,7 +112,7 @@ theorem centralInv_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * a)
     rcases hsq _ hmem with h | h
     · exact absurd (hsq'.trans h) hne
     · exact hsq'.trans h
-  obtain ⟨g, hgP, hgne⟩ := exists_conj_mem_ne hnab P hz₀P hz₀c hz₀
+  obtain ⟨g, hgP, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne hnab P hz₀P hz₀c hz₀
   have hysq : (g⁻¹ * z₀ * g) ^ 2 = 1 := by
     have := conj_pow (a := g⁻¹) (b := z₀) (i := 2)
     rw [inv_inv] at this

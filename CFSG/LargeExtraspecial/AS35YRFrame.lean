@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -16,22 +19,9 @@ namespace AS35YR
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
 
-theorem add_self_YR (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem neg_YR (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, add_self_YR]
-
-theorem sub_YR (u v : V) : u - v = u + v := by
-  rw [sub_eq_add_neg, neg_YR]
-
 theorem siegel_apply {u w : V} (hu : q u = 0) (hw : q w = 0) (huw : polar q u w = 0) (x : V) :
     eichler q u w x = x + polar q x u • w + polar q x w • u := by
-  rw [eichler_apply hu huw, hw, zero_mul, add_zero, sub_YR]
-
-theorem siegel_mul_self {u w : V} (huw : polar q u w = 0) :
-    eichler q u w * eichler q u w = 1 := by
-  rw [eichler_mul huw huw, add_self_YR, eichler_zero_right]
+  rw [eichler_apply hu huw, hw, zero_mul, add_zero, e_sub]
 
 structure Frame (q : QuadraticForm (ZMod 2) V) where
   a : V

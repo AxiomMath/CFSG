@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableL3Group
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -18,7 +19,7 @@ variable {F : Type} [Field F] [CharP F 2] [Finite F]
 
 omit [CharP F 2] [Finite F] in
 theorem k32_center_projectiveSL_three : Subgroup.center (LinearFlag.projectiveSL 3 F) = ⊥ :=
-  CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := F) le_rfl
+  SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := F) le_rfl
 
 omit [CharP F 2] [Finite F] in
 theorem k32_l3_lift_order_three {g : LinearFlag.projectiveSL 3 F} (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) :

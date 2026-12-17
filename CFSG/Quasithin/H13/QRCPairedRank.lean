@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.QRCPairedCoord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,7 +23,7 @@ include hc
 
 theorem exists_proj_mul {E : Subgroup A} (hEK : E ≤ K₁ ⊔ K₂) {e : A} (he : e ∈ E) :
     ∃ e₁ ∈ (E ⊔ K₂) ⊓ K₁, ∃ e₂ ∈ (E ⊔ K₁) ⊓ K₂, e₁ * e₂ = e := by
-  obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc (hEK he)
+  obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := mem_sup_of_comm hc (hEK he)
   refine ⟨e₁, ⟨?_, he₁⟩, e₂, ⟨?_, he₂⟩, rfl⟩
   · have := mul_mem_sup (S := E) (T := K₂) he (K₂.inv_mem he₂)
     rwa [mul_inv_cancel_right] at this
@@ -30,7 +35,7 @@ theorem exists_mul_mem_of_mem_proj {E : Subgroup A} (hEK : E ≤ K₁ ⊔ K₂) 
   obtain ⟨h1, h2⟩ := mem_inf.1 he₁
   have hc' : ∀ a ∈ K₂, ∀ b ∈ K₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
   have hEN : E ≤ normalizer (K₂ : Set A) :=
-    hEK.trans (sup_le (le_normalizer_of_commute hc') le_normalizer)
+    hEK.trans (sup_le (le_normalizer_of_elementwise_commute hc') le_normalizer)
   rw [sup_comm, ← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left K₂ E hEN] at h1
   obtain ⟨k, hk, e, he, rfl⟩ := h1
   refine ⟨k⁻¹, ⟨?_, K₂.inv_mem hk⟩, ?_⟩

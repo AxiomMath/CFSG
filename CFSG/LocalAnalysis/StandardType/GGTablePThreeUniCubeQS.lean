@@ -7,6 +7,7 @@ import CFSG.GroupTheory.ConjQuot
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GUniMat
 import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryFlag
+import CFSG.Shared.LocalAnalysis.SectionRank.OddCover.DegreeThree
 
 public section
 
@@ -72,17 +73,6 @@ private theorem isSolvable_largeEvenProj_su_two_two {K : Type} [Field K] [Finite
   have : Group.IsSolvable ↥(LargeEvenSUGroup (Fin 2) K 2) :=
     CFSG.Quasithin.isSolvable_of_card_six hcard
   exact Group.isSolvable_of_surjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-
-private theorem isSolvable_largeEvenProj_su_three_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 4) :
-    Group.IsSolvable (LargeEvenProj (LargeEvenSUGroup (Fin 3) K 2)) := by
-  have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 1 K :=
-    CFSG.AGLEmbedding.ToralCensus.unitaryFieldData_of_card_eq_sq (by rw [hK]; norm_num)
-      (by norm_num)
-  have h := CFSG.HardMathSupport.Solomon.Coordinator.isSolvable_statedProj_of_pow_eq_two hU
-    (by norm_num : (2 : ℕ) ^ 1 = 2)
-  rw [CFSG.Assembly.largeEvenSUGroup_eq_statedSU]
-  simpa using h
 
 end UniCubeQS
 
@@ -154,10 +144,10 @@ theorem uni_cube_eigBlock_quasisimple_iff {K : Type} [Field K] [Finite K] [CharP
           (Fin (Module.finrank K (cubeEigen d μ))) K q)) := by
         rcases hk23 with hk | hk
         · rw [hk, hq2]; exact isSolvable_largeEvenProj_su_two_two hK4
-        · rw [hk, hq2]; exact isSolvable_largeEvenProj_su_three_two hK4
+        · rw [hk, hq2]; exact largeEvenProj_su_three_two_isSolvable hK4
       exact not_isQuasisimple_of_isSolvable_centerQuot e hsolv hqs
   · intro hcb
-    exact (uni_cube_eigBlock_isComponent hK hq3 hn hd hd3 hδ hμ hcb).2.2
+    exact (uni_cube_eigBlock_isComponent_aux hK hq3 hn hd hd3 hδ hμ hcb).2.2
 
 end CFSG.StandardType.TablePThreeKG
 

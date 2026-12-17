@@ -178,15 +178,6 @@ theorem stab_checks {R : List (List Nat) × List (Nat × List (Nat × Nat × Nat
 
 open CFSG.Sporadic.Schreier.PairF2
 
-theorem tri_succ (i : Nat) : (i + 1) * (i + 1 - 1) / 2 = i * (i - 1) / 2 + i := by
-  cases i with
-  | zero => rfl
-  | succ k =>
-    have e : (k + 1 + 1) * (k + 1 + 1 - 1) = (k + 1) * (k + 1 - 1) + 2 * (k + 1) := by
-      simp only [Nat.add_sub_cancel]
-      ring
-    rw [e, Nat.add_mul_div_left _ _ (by norm_num)]
-
 theorem flat_len (d : Nat) : ∀ i, i ≤ d →
     ((List.range i).flatMap fun a => (List.range (d - a)).map fun k => (a, a + k)).length +
       i * (i - 1) / 2 = d * i := by
@@ -197,7 +188,7 @@ theorem flat_len (d : Nat) : ∀ i, i ≤ d →
     intro hi
     have h := ih (by omega)
     rw [List.range_succ, List.flatMap_append, List.length_append, List.flatMap_cons,
-      List.flatMap_nil, List.append_nil, List.length_map, List.length_range, tri_succ,
+      List.flatMap_nil, List.append_nil, List.length_map, List.length_range, Nat.triangle_succ,
       Nat.mul_succ]
     generalize d * i = D at h ⊢
     generalize i * (i - 1) / 2 = T at h ⊢

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F8Basic
 public import CFSG.Quasithin.Background.D14Chief
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -19,9 +21,6 @@ theorem isNormalIn_bot (H U : Subgroup G) : IsNormalIn H U ⊥ :=
     rw [hx, mul_one, mul_inv_cancel]⟩
 
 variable [Finite G]
-
-theorem relIndex_ne_zero (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
 
 theorem exists_isChiefSeriesFrom {H U : Subgroup G} :
     ∀ N : Subgroup G, IsNormalIn H U N → ∃ n, IsChiefSeriesFrom H U N n := by
@@ -56,7 +55,7 @@ theorem isCentralStep_of_commutator_le {H T U L N : Subgroup G} (hT : IsSylowTwo
   set P := oTwoUpper H with hPdef
   have hPH : P ≤ H := oTwoUpper_le H
   have hTP : T ⊔ P = H := by
-    rw [hPdef, ← F6.twoResidual_eq_oTwoUpper]
+    rw [hPdef, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hT
   have hPN : ∀ p ∈ P, ∀ x ∈ N, p * x * p⁻¹ * x⁻¹ ∈ L := by
     intro p hp x hx
@@ -93,8 +92,8 @@ theorem isCentralStep_of_commutator_le {H T U L N : Subgroup G} (hT : IsSylowTwo
     exact K.mul_mem (hLK (hPN p hp y (hKN hy))) hy
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := by
     rw [← hTP]
-    refine sup_le (fun t ht => B6.mem_normalizer_of_forall_mem (hTK t ht) fun y hy => ?_)
-      (fun p hp => B6.mem_normalizer_of_forall_mem (hPK p hp) fun y hy => ?_)
+    refine sup_le (fun t ht => r5e_mem_normalizer_of_conj (hTK t ht) fun y hy => ?_)
+      (fun p hp => r5e_mem_normalizer_of_conj (hPK p hp) fun y hy => ?_)
     · simpa using hTK t⁻¹ (T.inv_mem ht) y hy
     · simpa using hPK p⁻¹ (P.inv_mem hp) y hy
   have hKnorm : IsNormalIn H U K :=
@@ -126,7 +125,7 @@ theorem pow_le_relIndex {H U A : Subgroup G} (hUH : U ≤ H) (hAH : A ≤ H) {k 
   induction h with
   | bot => simp
   | @central N L n hstep _ _ ih =>
-    exact ih.trans (Subgroup.relIndex_le_of_le_right hstep.2.2.1.le (relIndex_ne_zero _ _))
+    exact ih.trans (Subgroup.relIndex_le_of_le_right hstep.2.2.1.le (relIndex_ne_zero_of_finite' _ _))
   | @noncentral N L n hstep hnc _ ih =>
     set C := Subgroup.centralizer (A : Set G) with hCdef
     set D := centralizerMod L N A with hDdef
@@ -160,10 +159,21 @@ theorem pow_le_relIndex {H U A : Subgroup G} (hUH : U ≤ H) (hAH : A ≤ H) {k 
       rw [inf_eq_left.mpr hDN, e3] at this
       exact this.symm
     have h1 : C.relIndex L ≤ C.relIndex D :=
-      Subgroup.relIndex_le_of_le_right hLD (relIndex_ne_zero _ _)
+      Subgroup.relIndex_le_of_le_right hLD (relIndex_ne_zero_of_finite' _ _)
     calc k ^ (n + 1) = k ^ n * k := pow_succ k n
       _ ≤ C.relIndex L * D.relIndex N := Nat.mul_le_mul ih (hk L N hstep hnc)
       _ ≤ C.relIndex D * D.relIndex N := Nat.mul_le_mul_right _ h1
       _ = C.relIndex N := e1.symm
 
 end CFSG.Quasithin.D15Proof
+
+end
+
+namespace CFSG.Quasithin.F53B3.NoE
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem oTwoUpper_le_oTwoRes (H : Subgroup G) : oTwoUpper H ≤ oTwoRes H :=
+  Subgroup.closure_mono fun x hx => ⟨hx.1, orderOf x, hx.2, pow_orderOf_eq_one x⟩
+
+end CFSG.Quasithin.F53B3.NoE

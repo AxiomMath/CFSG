@@ -164,7 +164,7 @@ theorem coe_negOuterGL3 :
 
 theorem negOuterGL3_mem_SU : negOuterGL3 K ∈ SU σ 3 := by
   refine ⟨by simp [coe_negOuterGL3, det_diagonal, Fin.prod_univ_three], ?_⟩
-  rw [coe_negOuterGL3, antidiag_three]
+  rw [coe_negOuterGL3, QuasithinUnique.Setup.Family.antidiag_three']
   ext i j
   fin_cases i <;> fin_cases j <;> simp [conjTr, Matrix.mul_apply, Fin.sum_univ_three, diagonal]
 

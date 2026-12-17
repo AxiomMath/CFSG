@@ -68,10 +68,6 @@ theorem colsOf_evalG (c : Coords T) (g h : Subgroup.normalizer (T : Set G)) (w :
     simp only [evalG, evalC, colsOf_mul, ih]
     by_cases hl : l = 0 <;> simp [hl]
 
-theorem colsOf_lt' (c : Coords T) (g : Subgroup.normalizer (T : Set G)) (i : Fin 4) :
-    (colsOf c g).col i < 16 := by
-  fin_cases i <;> exact c.lt _
-
 theorem branch_data7 (c : Coords T) (hC : Subgroup.centralizer (T : Set G) = T)
     (φ : NQ T ≃* alternatingGroup (Fin 7))
     (D : Subgroup (Subgroup.normalizer (T : Set G)))
@@ -174,7 +170,7 @@ theorem branch_data7 (c : Coords T) (hC : Subgroup.centralizer (T : Set G) = T)
       simpa only [colsOf_pow, colsOf_mul, colsOf_one] using this
     · have := congrArg (colsOf c) h5
       simpa only [colsOf_pow, colsOf_mul, colsOf_one] using this
-  rcases hmod _ _ (colsOf_lt' c x) (colsOf_lt' c y) hrel with hA | hB
+  rcases hmod _ _ (T75JM.colsOf_lt c x) (T75JM.colsOf_lt c y) hrel with hA | hB
   · exact ⟨x, y, hrel1, hclos1, hA⟩
   ·
     set z : ↥(Subgroup.normalizer (T : Set G)) := ψ qt with hz

@@ -23,7 +23,7 @@ theorem commutator_eq_iSup_hyperplanes [Finite G] {p : ℕ} (hp : p.Prime) {A X 
   have : Fact p.Prime := ⟨hp⟩
   have := hA.1
   obtain ⟨r, hr⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA).exists_card_eq
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA).exists_card_eq
   have hr1 : r ≠ 0 := by
     rintro rfl
     rw [hr] at hA2
@@ -40,7 +40,7 @@ theorem commutator_eq_iSup_hyperplanes [Finite G] {p : ℕ} (hp : p.Prime) {A X 
   rw [hset]
   refine CFSG.SignalizerFunctor.Helpers.solvable_normalized_order_fixed_commutator_generation p s p
     hp hp A (Subgroup.zpowers t) X hA (by rw [hr, pow_succ]) ?_ hX hAX (hzA.trans hAX) ?_ hcop hcop
-  · exact CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p _
+  · exact RankThreeCoreUniqueness.Helpers.elementary_isPGroup p _
       (CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le p hA hzA)
   · intro a ha
     rw [Subgroup.mem_centralizer_iff]

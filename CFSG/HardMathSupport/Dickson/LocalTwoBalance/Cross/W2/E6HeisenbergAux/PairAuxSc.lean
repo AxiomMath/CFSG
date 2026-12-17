@@ -128,23 +128,6 @@ theorem e6Sc_commute_of_shift_eq_one {k : Type} [Field k] [Finite k]
     _ = (T' * N) * (T * z₂) * z₁ := by group
     _ = T' * N * z₂ * (T * z₁) := by rw [hz2 T]; group
 
-theorem minEndBC_injective {d : ℕ} {k k' : Type*} [Field k] [Field k'] (ι : k →+* k') :
-    Function.Injective (minEndBC (d := d) ι) := by
-  intro A B h
-  refine minEnd_ext fun b => Finsupp.ext fun c => ?_
-  have h1 := congrArg (fun f : Module.End k' (Fin d →₀ k') => f (Finsupp.single b 1) c) h
-  simp only [minEndBC_single, Finsupp.mapRange_apply] at h1
-  exact ι.injective h1
-
-theorem minBC_injective {τ : Tag} {D : MinData τ} (hV : D.Valid) {k k' : Type*} [Field k]
-    [Field k'] (ι : k →+* k') : Function.Injective (minBC hV ι) := by
-  intro g h e
-  apply Subtype.ext
-  apply Units.ext
-  apply minEndBC_injective ι
-  exact congrArg (fun x : hV.minGroup k' => ((x : (Module.End k' (Fin D.d →₀ k'))ˣ) :
-    Module.End k' (Fin D.d →₀ k'))) e
-
 theorem commute_of_rootChar_e6Shift_eq_one {K : Type} [Field K] [Finite K] {K₁ : Type}
     [Field K₁] [Finite K₁] (ι : K₁ →+* AlgebraicClosure K) {s t : e6Data_valid.minGroup K₁}
     {c : ModGL Tag.E6 (AlgebraicClosure K)} (hc : c ∈ adjointGroup Tag.E6 (AlgebraicClosure K))
@@ -204,9 +187,9 @@ theorem commute_of_rootChar_e6Shift_eq_one {K : Type} [Field K] [Finite K] {K₁
     apply units_map_subtype_injective K₃
     rw [hpar u'₃ u' hu'₃ j, hu', ← congrFun hb₃ j]
   have hda : bc (rootDiagUnit Tag.E6 a₃) = rootDiagUnit Tag.E6 a := by
-    rw [hbc, baseChangeGL_rootDiagUnit, ha₃]
+    rw [hbc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha₃]
   have hdb : bc (rootDiagUnit Tag.E6 b₃) = rootDiagUnit Tag.E6 b := by
-    rw [hbc, baseChangeGL_rootDiagUnit, hb₃]
+    rw [hbc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hb₃]
   have hdw : bc (canonicalRep (coxeterSystem Tag.E6) K₃ w) =
       canonicalRep (coxeterSystem Tag.E6) (AlgebraicClosure K) w := by
     rw [hbc, baseChangeGL_canonicalRep]

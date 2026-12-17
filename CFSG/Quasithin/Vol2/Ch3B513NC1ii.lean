@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3B513NC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -9,54 +11,6 @@ namespace CFSG.Quasithin.B513N
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem card_sup_of_inf_eq_bot {A B : Subgroup W} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hbij : Function.Bijective (fun p : ↥A × ↥B =>
-      (⟨(p.1 : W) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) := by
-    refine ⟨fun p q hpq => ?_, fun x => ?_⟩
-    · have h1 : (p.1 : W) * p.2 = q.1 * q.2 := congrArg Subtype.val hpq
-      have h2 : (q.1 : W)⁻¹ * p.1 ∈ A ⊓ B := by
-        refine ⟨A.mul_mem (A.inv_mem q.1.2) p.1.2, ?_⟩
-        have : (q.1 : W)⁻¹ * p.1 = q.2 * (p.2 : W)⁻¹ :=
-          calc (q.1 : W)⁻¹ * p.1 = (q.1 : W)⁻¹ * (p.1 * p.2) * (p.2 : W)⁻¹ := by group
-            _ = (q.1 : W)⁻¹ * (q.1 * q.2) * (p.2 : W)⁻¹ := by rw [h1]
-            _ = q.2 * (p.2 : W)⁻¹ := by group
-        rw [this]
-        exact B.mul_mem q.2.2 (B.inv_mem p.2.2)
-      rw [h, Subgroup.mem_bot, inv_mul_eq_one] at h2
-      have h3 : (p.2 : W) = q.2 := by
-        rw [← h2] at h1
-        exact mul_left_cancel h1
-      exact Prod.ext (Subtype.ext h2.symm) (Subtype.ext h3)
-    · obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup.1 x.2
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective _ hbij)).symm
-
-omit [Finite W] in
-theorem fixV_inf_sup_le {D : Subgroup (MulAut W)} {A B : Subgroup W} (h : A ⊓ B = ⊥)
-    (hA : ∀ d ∈ D, ∀ a ∈ A, d a ∈ A) (hB : ∀ d ∈ D, ∀ b ∈ B, d b ∈ B) :
-    fixV D ⊓ (A ⊔ B) ≤ (fixV D ⊓ A) ⊔ (fixV D ⊓ B) := by
-  rintro u ⟨hu, huAB⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.1 huAB
-  have key : ∀ d ∈ D, d a = a ∧ d b = b := by
-    intro d hd
-    have h1 : d a * d b = a * b := by rw [← map_mul]; exact hu d hd
-    have h2 : (d a)⁻¹ * a ∈ A ⊓ B := by
-      refine ⟨A.mul_mem (A.inv_mem (hA d hd a ha)) ha, ?_⟩
-      have : (d a)⁻¹ * a = d b * b⁻¹ :=
-        calc (d a)⁻¹ * a = (d a)⁻¹ * (a * b) * b⁻¹ := by group
-          _ = (d a)⁻¹ * (d a * d b) * b⁻¹ := by rw [h1]
-          _ = d b * b⁻¹ := by group
-      rw [this]
-      exact B.mul_mem (hB d hd b hb) (B.inv_mem hb)
-    rw [h, Subgroup.mem_bot, inv_mul_eq_one] at h2
-    refine ⟨h2, ?_⟩
-    rw [h2] at h1
-    exact mul_left_cancel h1
-  exact Subgroup.mul_mem_sup ⟨fun d hd => (key d hd).1, ha⟩ ⟨fun d hd => (key d hd).2, hb⟩
 
 omit [Finite W] in
 theorem card_fixV_inf_le_of_nat {L D : Subgroup (MulAut W)} {d : ℕ} {K : Type} [Field K]
@@ -88,18 +42,12 @@ theorem card_fixV_inf_le_of_nat {L D : Subgroup (MulAut W)} {d : ℕ} {K : Type}
       congrArg (fun t : {y : Multiplicative (Fin d → K) // natAct Γ γ y = y} => t.1) hxy
     exact hinj h1
 
-theorem relIndex_fixV_le_index (D : Subgroup (MulAut W)) (U : Subgroup W) :
-    (fixV D).relIndex U ≤ (fixV D).index := by
-  have := Subgroup.relIndex_le_of_le_right (H := fixV D) (le_top : U ≤ ⊤)
-    (by rw [Subgroup.relIndex_top_right]; exact Subgroup.index_ne_zero_of_finite)
-  rwa [Subgroup.relIndex_top_right] at this
-
 theorem c1ii_holds : C1ii := by
   intro W _ _ hW G hne hB53 h1 hii
   generalize quasithinGenFitting G = L at hii
   obtain ⟨hGL, n, K, _, _, hK, I, π, hind, hsup, hreal, -, -⟩ := hii
   have hJ : G = ffJ G := hB53.2.1
-  obtain ⟨D, hD⟩ := exists_isFFStarMin hne hJ
+  obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hJ
   have hDL : D ≤ L := hD.1.1.trans hGL.le
   obtain ⟨d₀, hd₀, hd₀1⟩ : ∃ x ∈ D, x ≠ 1 := by
     by_contra h
@@ -131,7 +79,7 @@ theorem c1ii_holds : C1ii := by
     rw [← hU2]
     calc Nat.card ↥(fixV D ⊓ (I 0 ⊔ I 1))
         ≤ Nat.card ↥((fixV D ⊓ I 0) ⊔ (fixV D ⊓ I 1)) :=
-          Subgroup.card_le_of_le (fixV_inf_sup_le hdisj (hinv 0) (hinv 1))
+          Subgroup.card_le_of_le (B51Sum.fixV_inf_sup_le hdisj (hinv 0) (hinv 1))
       _ ≤ Nat.card ↥(fixV D ⊓ I 0) * Nat.card ↥(fixV D ⊓ I 1) := card_sup_le _ _
       _ ≤ Nat.card K ^ 2 * Nat.card K ^ 2 := by
           refine Nat.mul_le_mul ?_ ?_
@@ -140,10 +88,10 @@ theorem c1ii_holds : C1ii := by
   have hIcard : ∀ i, Nat.card (I i) = Nat.card K ^ 3 := fun i => by
     rw [card_commV_of_nat (hreal i), Subgroup.card_bot, one_mul]
   have hUcard : Nat.card (commV L) = Nat.card K ^ 3 * Nat.card K ^ 3 := by
-    rw [← hU2, card_sup_of_inf_eq_bot hdisj, hIcard, hIcard]
+    rw [← hU2, cbs_card_sup_of_inf_eq_bot hdisj, hIcard, hIcard]
   have hDK : Nat.card K ^ 2 ≤ Nat.card D := by
     have h1 := Subgroup.relIndex_mul_card (fixV D) (commV L)
-    have h2 := (relIndex_fixV_le_index D (commV L)).trans (index_fixV_le_card hD.1)
+    have h2 := (relIndex_fixV_le_index D (commV L)).trans (B42A57.index_fixV_le hD.1)
     have hpos : 0 < Nat.card K ^ 2 * Nat.card K ^ 2 :=
       Nat.mul_pos (pow_pos Nat.card_pos _) (pow_pos Nat.card_pos _)
     have h4 : Nat.card K ^ 3 * Nat.card K ^ 3 ≤
@@ -156,7 +104,7 @@ theorem c1ii_holds : C1ii := by
           = Nat.card K ^ 3 * Nat.card K ^ 3 := by ring
         _ ≤ _ := h4
     exact (Nat.le_of_mul_le_mul_right h5 hpos).trans h2
-  refine hasGood_of_offender_le hW hD (commV_mono hDL) ?_
+  refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hDL) ?_
   calc Nat.card ↥(fixV D ⊓ commV L) ≤ Nat.card K ^ 2 * Nat.card K ^ 2 := hF
     _ = (Nat.card K ^ 2) ^ 2 := by ring
     _ ≤ Nat.card D ^ 2 := Nat.pow_le_pow_left hDK 2

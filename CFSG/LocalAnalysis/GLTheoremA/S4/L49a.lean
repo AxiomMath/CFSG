@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4.StepTools
 public import CFSG.LocalAnalysis.GLTheoremA.S4.PGroupCover
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -21,13 +22,13 @@ theorem glaPLayer_closureIn_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (h18
   set K := closureIn L B with hKdef
   set H := closureIn L A with hHdef
   set F : Subgroup G := E ⊓ A with hFdef
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hB hEB
-  have hEp : IsPGroup p E := isPGroup_of_isElemAbelian hEel
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hB hEB
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
   have hFB : F ≤ B := inf_le_right.trans hAB
-  have hFel : IsElemAbelian p F := isElemAbelian_mono hB hFB
+  have hFel : IsElemAbelian p F := MovingAround.l1110_isElemAbelian_of_le hB hFB
   have hFC : F ≤ C := (inf_le_left.trans hEB).trans hBC
   have hBF : B ≤ Subgroup.centralizer (F : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.2 fun f hf => isElemAbelian_commute hB (hFB hf) hb
+    Subgroup.mem_centralizer_iff.2 fun f hf => RankThreeUC.S15.tiPair_comm hB (hFB hf) hb
   have hEF : E ≤ Subgroup.centralizer (F : Set G) := hEB.trans hBF
   have hKC : K ≤ C := by
     rw [hKdef, closureIn_eq_iSup_gLBConj]
@@ -38,7 +39,7 @@ theorem glaPLayer_closureIn_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (h18
   have hHK : H ≤ K := by
     rw [hHdef, hKdef, closureIn_eq_iSup_gLBConj L A, closureIn_eq_iSup_gLBConj L B]
     exact iSup₂_le fun a ha => le_biSup (fun g => GLBConj g L) (hAB ha)
-  have hEK : E ≤ Subgroup.normalizer (K : Set G) := hEB.trans (le_normalizer_closureIn L B)
+  have hEK : E ≤ Subgroup.normalizer (K : Set G) := hEB.trans (le_normalizer_closureIn_S4S L B)
   have hPX : E ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (F : Set G) : Subgroup G) : Set G) := by
     intro e he
     rw [mem_normalizer_iff_gLBConj_eq, gLBConj_inf, mem_normalizer_iff_gLBConj_eq.1 (hEK he),
@@ -97,7 +98,7 @@ theorem glaPLayer_closureIn_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (h18
     rw [← hsup]
     refine sSup_le fun Y hY => ?_
     intro y hy
-    refine mem_normalizer_sSup fun X hX => ?_
+    refine sk_mem_normalizer_sSup fun X hX => ?_
     by_cases hXY : X = Y
     · subst hXY
       exact Subgroup.le_normalizer hy
@@ -129,7 +130,7 @@ theorem glaPLayer_closureIn_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (h18
     · exact h0
   obtain ⟨L₁, hL₁⟩ := hne𝒞
   obtain ⟨b, hb, hbL⟩ := (hmem L₁).1 (h𝒞𝓛 L₁ hL₁)
-  have hcomm : ∀ a ∈ A, a * b = b * a := fun a ha => isElemAbelian_commute hB (hAB ha) hb
+  have hcomm : ∀ a ∈ A, a * b = b * a := fun a ha => RankThreeUC.S15.tiPair_comm hB (hAB ha) hb
   have hWH : W ≤ closureIn L₁ A := by
     refine hWsub.trans (iSup₂_le fun L' hL' => ?_)
     obtain ⟨e, he, rfl⟩ := h𝒞tr L₁ hL₁ L' hL'
@@ -138,7 +139,7 @@ theorem glaPLayer_closureIn_inf_centralizer_ne_bot {p : ℕ} (hp : p.Prime) (h18
   have hL₁eq : closureIn L₁ A = GLBConj b H := by
     rw [hHdef, ← hbL, gLBConj_closureIn_of_commute hcomm]
   have hbK : GLBConj b H ≤ K :=
-    (gLBConj_mono (g := b) hHK).trans (mem_normalizer_iff_gLBConj_eq.1 (le_normalizer_closureIn L B hb)).le
+    (gLBConj_mono (g := b) hHK).trans (mem_normalizer_iff_gLBConj_eq.1 (le_normalizer_closureIn_S4S L B hb)).le
   have hHC : GLBConj b H ⊓ Subgroup.centralizer (F : Set G) ≤ C ⊓ Subgroup.centralizer (F : Set G) :=
     inf_le_inf_right _ (hbK.trans hKC)
   have hW3 : W ≤ GLBConj b H ⊓ Subgroup.centralizer (F : Set G) :=

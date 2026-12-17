@@ -82,7 +82,7 @@ theorem le_sup_pPrimeCore_of_isSylowOf_normalizer_le_centralizer {Q P : Subgroup
     rw [hcard]
     exact ((Fact.out : Nat.Prime p).coprime_iff_not_dvd).mpr hKp
   have hK₀le : K₀ ≤ CFSG.pPrimeCore p X :=
-    CFSG.le_pPrimeCore_of_normal_coprime hK₀normal hcop
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hK₀normal hcop
   have hsup : K₀ ⊔ P = Q := by
     have hmap : (P' : Subgroup ↥Q).map Q.subtype = P := by
       rw [hP', Subgroup.map_subgroupOf_eq_of_le hP.le]

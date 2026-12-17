@@ -51,7 +51,7 @@ theorem not_tightEdgeless_top {K₀ : Subgroup X} (hΩ : HypOmegaGen Φ)
   rw [hc] at hE
   have hMΦ := hM
   have hNΦ := hN.1
-  have h1 := TwinThmE.omegaNbr_subgroupOf hΩ (le_top : M ≤ ⊤) (le_top : N ≤ ⊤) hNΦ hN
+  have h1 := C25J.omegaNbr_subgroupOf_gen hΩ (le_top : M ≤ ⊤) (le_top : N ≤ ⊤) hNΦ hN
   rw [hfam] at h1
   have hM' : M.subgroupOf (⊤ : Subgroup X) ∈
       CoreAssembly.conjClass (K₀.subgroupOf (⊤ : Subgroup X)) := by

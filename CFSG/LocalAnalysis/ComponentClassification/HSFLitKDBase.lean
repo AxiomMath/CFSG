@@ -218,3 +218,78 @@ theorem fritzKDSylow_of_parts (hF : FritzL2KDFacts) (h4 : FritzKDSection4)
     · exact (h8ab hH X hnonab hnot t L A C' S T₁ h4T D₁ D₂ hD₁ hD₂ hc).elim
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem x_pow_four : S.x ^ 4 = 1 := by
+  rw [← S.orderOf_x]
+  exact pow_orderOf_eq_one _
+
+end CFSG.ComponentClassification.HSFLit.KD46
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem z_ne_one : S.z ≠ 1 := by
+  intro h
+  have : orderOf S.x ∣ 2 := orderOf_dvd_of_pow_eq_one h
+  rw [S.orderOf_x] at this
+  norm_num at this
+
+end CFSG.ComponentClassification.HSFLit.KD7
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem TE_le_T : S.TE ≤ A.T := inf_le_left
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem comm_B_TE {b g : X} (hb : b ∈ S.B) (hg : g ∈ S.TE) : b * g = g * b :=
+  mem_centralizer_iff.mp (mem_inf.mp hg).2 b hb
+
+end CFSG.ComponentClassification.HSFLit.KD46
+
+namespace CFSG.ComponentClassification.HSFLit.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem y_mem_T : S.y ∈ A.T := S.y_mem.1
+
+end CFSG.ComponentClassification.HSFLit.KD46
+
+namespace CFSG.ComponentClassification.HSFLit.KD46
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem x_mem_T : S.x ∈ A.T := S.x_mem.1
+
+end CFSG.ComponentClassification.HSFLit.KD46
+
+namespace CFSG.ComponentClassification.HSFLit.KD7
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : L2Data t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem z_sq : S.z ^ 2 = 1 := by
+  show (S.x ^ 2) ^ 2 = 1
+  rw [← pow_mul]
+  exact (KD46.x_pow_four S)
+
+end CFSG.ComponentClassification.HSFLit.KD7

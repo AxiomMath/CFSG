@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec15.Sylow155KA6P
 import CFSG.RankThree.PartTwo.Sec15.Sylow155NODeg
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21GenA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -80,61 +83,6 @@ private theorem commute_of_commutator_mem_center {X : Type*} [Group X]
     _ = (r * s * r) * r := by group
     _ = s * r := by rw [h6]
 
-private theorem isPGroup_closure_of_comm_sq {X : Type*} [Group X] {S : Set X}
-    (h2 : ∀ x ∈ S, x * x = 1) (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
-    IsPGroup 2 (Subgroup.closure S) := by
-  have h1 : ∀ x ∈ S, ∀ w ∈ Subgroup.closure S, x * w = w * x := by
-    intro x hx w hw
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({x} : Set X) := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      exact Subgroup.mem_centralizer_iff.mpr (fun z hz => by
-        rw [Set.mem_singleton_iff.mp hz]
-        exact hc x hx y hy)
-    exact (Subgroup.mem_centralizer_iff.mp (hle hw)) x rfl
-  have hcomm : ∀ v ∈ Subgroup.closure S, ∀ w ∈ Subgroup.closure S, v * w = w * v := by
-    intro v hv w hw
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({v} : Set X) := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      exact Subgroup.mem_centralizer_iff.mpr (fun z hz => by
-        rw [Set.mem_singleton_iff.mp hz]
-        exact (h1 y hy v hv).symm)
-    exact (Subgroup.mem_centralizer_iff.mp (hle hw)) v rfl
-  have hsq : ∀ v ∈ Subgroup.closure S, v * v = 1 := by
-    intro v hv
-    induction hv using Subgroup.closure_induction with
-    | mem x hx => exact h2 x hx
-    | one => exact mul_one 1
-    | mul x y hx hy hx2 hy2 =>
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hcomm y hy x hx]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hx2, hy2, one_mul]
-    | inv x _ hx2 =>
-      calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        _ = 1 := by rw [hx2, inv_one]
-  intro g
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  have := hsq g.1 g.2
-  simpa [pow_two] using this
-
-private theorem conj_mem_closure_of {X : Type*} [Group X] {S : Set X} {g : X}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) {v : X} (hv : v ∈ Subgroup.closure S) :
-    g * v * g⁻¹ ∈ Subgroup.closure S := by
-  have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj g).toMonoidHom :=
-    (Subgroup.closure_le _).mpr fun x hx => by simpa [MulAut.conj_apply] using h x hx
-  simpa [MulAut.conj_apply] using hle hv
-
-private theorem mem_normalizer_closure {X : Type*} [Group X] {S : Set X} {y : X}
-    (h : ∀ x ∈ S, y * x * y⁻¹ ∈ Subgroup.closure S)
-    (h' : ∀ x ∈ S, y⁻¹ * x * y ∈ Subgroup.closure S) :
-    y ∈ Subgroup.normalizer (Subgroup.closure S : Set X) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun v => ⟨conj_mem_closure_of h, fun hv => ?_⟩
-  have := conj_mem_closure_of (g := y⁻¹) (by simpa using h') hv
-  simpa [mul_assoc] using this
-
 private theorem exists_involution_lift {X : Type*} [Group X]
     (hZ3 : ∀ z ∈ Subgroup.center X, z ^ 3 = 1) {ρ : X ⧸ Subgroup.center X} (hρ : ρ * ρ = 1) :
     ∃ r : X, r * r = 1 ∧ (QuotientGroup.mk r : X ⧸ Subgroup.center X) = ρ := by
@@ -196,8 +144,8 @@ private theorem exists_isPGroup_normalized {X : Type*} [Group X]
     Subgroup.subset_closure (by simp)
   have hc₂V : c₂ ∈ Subgroup.closure ({r, c₁, c₂} : Set X) :=
     Subgroup.subset_closure (by simp)
-  refine ⟨Subgroup.closure {r, c₁, c₂}, isPGroup_closure_of_comm_sq ?_ ?_, ?_,
-    mem_normalizer_closure ?_ ?_⟩
+  refine ⟨Subgroup.closure {r, c₁, c₂}, isPGroup_two_closure ?_ ?_, ?_,
+    mem_normalizer_closure_of_conj ?_ ?_⟩
   · intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with h | h | h <;> rw [h]

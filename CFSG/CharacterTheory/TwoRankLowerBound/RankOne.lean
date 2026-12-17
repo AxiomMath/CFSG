@@ -2,28 +2,13 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.CommutingInvolutions
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankTransport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 open CFSG.Open
 
 namespace CFSG.TwoRankLowerBound.Helpers
-
-theorem exists_central_involution_of_two_group (G : Type*) [Group G] [Finite G]
-    [Nontrivial G] (htwogroup : IsPGroup 2 G) :
-    ∃ involution : G, orderOf involution = 2 ∧ involution ∈ Subgroup.center G := by
-  have := htwogroup.center_nontrivial
-  have hcenter : IsPGroup 2 (Subgroup.center G) := htwogroup.to_subgroup _
-  have hcardne : Nat.card (Subgroup.center G) ≠ 1 := by
-    intro hone
-    have hsubsingleton := (Nat.card_eq_one_iff_unique.mp hone).1
-    obtain ⟨first, second, hne⟩ := exists_pair_ne (Subgroup.center G)
-    exact hne (hsubsingleton.elim first second)
-  obtain hcard | hdivides := hcenter.card_eq_or_dvd
-  · exact False.elim (hcardne hcard)
-  · obtain ⟨involution, horder⟩ := exists_prime_orderOf_dvd_card' 2 hdivides
-    exact ⟨involution, (Subgroup.orderOf_coe involution).trans horder,
-      involution.property⟩
 
 theorem exists_unique_involution_of_rank_one_two_group (G : Type*) [Group G] [Finite G]
     [Nontrivial G] (htwogroup : IsPGroup 2 G) (hrank : twoRank G ≤ 1) :
@@ -53,3 +38,15 @@ theorem exists_unique_involution_of_rank_one_sylow (G : Type*) [Group G] [Finite
   exact congrArg Subtype.val hequal
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2
+
+public theorem res1L2B_isTwoLocal_map_mulEquiv {G H : Type*} [Group G] [Group H] {K : Subgroup G}
+    (hK : CFSG.Open.IsTwoLocal K) (e : G ≃* H) : CFSG.Open.IsTwoLocal (K.map e.toMonoidHom) := by
+  obtain ⟨P, hP, hP2, rfl⟩ := hK
+  refine ⟨P.map e.toMonoidHom, ?_, hP2.map _, Subgroup.map_equiv_normalizer_eq P e⟩
+  rwa [Ne, Subgroup.map_eq_bot_iff_of_injective P e.injective]
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L2

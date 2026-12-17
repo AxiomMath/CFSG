@@ -11,6 +11,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Zify
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -23,19 +25,6 @@ variable {G : Type*} [Group G]
 section Comb
 
 variable {g h : G}
-
-theorem comb_mul (hgh : g * h = h * g) (i j i' j' : ℤ) :
-    (g ^ i * h ^ j) * (g ^ i' * h ^ j') = g ^ (i + i') * h ^ (j + j') := by
-  have hc : Commute (h ^ j) (g ^ i') := Commute.zpow_zpow (show Commute h g from hgh.symm) j i'
-  calc (g ^ i * h ^ j) * (g ^ i' * h ^ j') = g ^ i * ((h ^ j * g ^ i') * h ^ j') := by
-        simp only [mul_assoc]
-    _ = g ^ i * ((g ^ i' * h ^ j) * h ^ j') := by rw [hc.eq]
-    _ = g ^ (i + i') * h ^ (j + j') := by rw [zpow_add, zpow_add]; simp only [mul_assoc]
-
-theorem comb_zpow (hgh : g * h = h * g) (i j k : ℤ) :
-    (g ^ i * h ^ j) ^ k = g ^ (i * k) * h ^ (j * k) := by
-  have hc : Commute (g ^ i) (h ^ j) := Commute.zpow_zpow (show Commute g h from hgh) i j
-  rw [hc.mul_zpow, ← zpow_mul, ← zpow_mul]
 
 theorem comb_inv (hgh : g * h = h * g) (i j : ℤ) : (g ^ i * h ^ j)⁻¹ = g ^ (-i) * h ^ (-j) := by
   have := comb_zpow hgh i j (-1)
@@ -114,11 +103,6 @@ structure Setup (p e : ℕ) (P B : Subgroup G) (c x y βK βb : G) : Prop where
   βK_p : βK ^ p = 1
   βb_p : βb ^ p = 1
   indep : ∀ i j : ℤ, βK ^ i * βb ^ j = 1 → (p : ℤ) ∣ i ∧ (p : ℤ) ∣ j
-
-theorem zpow_eq_one_of_dvd {p : ℕ} {g : G} (hg : g ^ p = 1) {i : ℤ} (hi : (p : ℤ) ∣ i) :
-    g ^ i = 1 := by
-  obtain ⟨k, rfl⟩ := hi
-  rw [zpow_mul, zpow_natCast, hg, one_zpow]
 
 namespace Setup
 

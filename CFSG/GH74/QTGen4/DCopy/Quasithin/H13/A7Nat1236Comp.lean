@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A7Nat1236Comp
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Background.C2Seven
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem12Stmt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -79,7 +81,7 @@ theorem A7Le_comp_six_F4
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)) ?_
         (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, he2, pow_one]))
-      rw [normalizer_zpowers_eq_centralizer' he2]
+      rw [normalizer_zpowers_eq he2]
     intro hbot
     apply he1
     have := hle (mem_zpowers (e : G))
@@ -111,7 +113,7 @@ theorem A7Le_comp_six_F4
   have hHchar : QuasithinUnique.CharTwo (hyp.Gv e) := by
     obtain ⟨Ts, hTs⟩ : ∃ Ts : Sylow 2 G, (Ts : Subgroup G) = T :=
       ⟨_, IsPGroup.toSylow_coe hyp.sylow.1 hyp.sylow.2⟩
-    exact hyp.qtke.2.1 _ (isTwoLocal_centralizer' he2) ⟨Ts, hTs ▸ hTe⟩
+    exact hyp.qtke.2.1 _ (LocalAnalysis.GLTheoremA.Timm.isTwoLocal_centralizer he2) ⟨Ts, hTs ▸ hTe⟩
   have hKchar : QuasithinUnique.CharTwo K := A4.charTwo_of_subnormal (subnormal_of_mem_cComp hK)
     hHchar
 

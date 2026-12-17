@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticDescent
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticRankTwoCounts
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,7 +20,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {σ : K ≃+* K}
 theorem exists_fixed_sq_eq [Finite K] [CharP K 2] {x : K} (hx : σ x = x) :
     ∃ b : K, σ b = b ∧ b ^ 2 = x := by
   obtain ⟨b, hb⟩ := exists_sq_eq_charTwo x
-  refine ⟨b, eq_of_sq_eq_sq_charTwo ?_, hb⟩
+  refine ⟨b, sq_eq_sq_char_two ?_, hb⟩
   rw [← map_pow, hb, hx]
 
 theorem exists_fixed_orthonormal_pair [Finite K] [CharP K 2] [FiniteDimensional K V]
@@ -56,7 +59,7 @@ theorem exists_fixed_orthonormal_pair [Finite K] [CharP K 2] [FiniteDimensional 
   obtain ⟨a, haσ, ha⟩ := exists_fixed_sq_eq hσw
   set u := a • w with hudef
   have huT : T u = u := by
-    rw [hudef, map_smulₛₗ, RingEquiv.coe_toRingHom, haσ, hwT]
+    rw [hudef, map_smulₛₗ, RingHom.coe_coe, haσ, hwT]
   have hu : Q u = 1 := by
     rw [hudef, QuadraticMap.map_smul, smul_eq_mul, ← pow_two, ha, inv_mul_cancel₀ hw0]
   have hu0 : u ≠ 0 := by
@@ -92,11 +95,11 @@ theorem exists_fixed_orthonormal_pair [Finite K] [CharP K 2] [FiniteDimensional 
   have hσw' : σ (1 + Q w') = 1 + Q w' := by rw [map_add, map_one, ← hTQ, hw'T]
   obtain ⟨a', ha'σ, ha'⟩ := exists_fixed_sq_eq hσw'
   refine ⟨u, w' + a' • u, huT, ?_, hu, ?_, ?_, ?_⟩
-  · rw [map_add, map_smulₛₗ, RingEquiv.coe_toRingHom, ha'σ, huT, hw'T]
+  · rw [map_add, map_smulₛₗ, RingHom.coe_coe, ha'σ, huT, hw'T]
   · rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, smul_eq_mul, hu, polar_smul_right_eq,
       polar_comm, hw'u, mul_zero, add_zero, mul_one, ← pow_two, ha']
     linear_combination (Q w') * (CharTwo.two_eq_zero : (2 : K) = 0)
-  · rw [polar_add_right, polar_smul_right_eq, polar_self_charTwo, hw'u, mul_zero, add_zero]
+  · rw [polar_add_right, polar_smul_right_eq, polar_self_char_two, hw'u, mul_zero, add_zero]
   · rw [LinearIndependent.pair_iff' hu0]
     intro b hb
     apply hw'K (b - a')
@@ -128,7 +131,7 @@ theorem even_split_eight_field_involution_centralizer_count_witness {K : Type*} 
   obtain ⟨-, -, -, hgE, hgg, hg1, hg, hL, hM, hmax⟩ :=
     even_split_eight_rank_two_elementary_fixed_counts huv hu hv hB
   refine ⟨eichler (quadPlus 4 K) (u + v) u, hgE, hgg, hg1, fun x => ?_, hL, hM, hmax⟩
-  rw [hg, hg, map_add, map_add, map_smulₛₗ, map_smulₛₗ, RingEquiv.coe_toRingHom,
+  rw [hg, hg, map_add, map_add, map_smulₛₗ, map_smulₛₗ, RingHom.coe_coe,
     ← polar_semilinear hTQ, ← polar_semilinear hTQ, huT, hvT]
 
 end CFSG.ComponentClassification.UnbalancedCatalog

@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,19 +19,6 @@ namespace Proof152ConfA
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem eq_one_of_mem_of_pow_two_pow {F : Subgroup Q} (hF : Odd (Nat.card F)) {x : Q}
-    (hx : x ∈ F) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card F := by
-    have := orderOf_dvd_natCard (⟨x, hx⟩ : F)
-    rwa [Subgroup.orderOf_mk] at this
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card F) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hF)
-  have h3 := Nat.dvd_gcd h2 h1
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
-
 theorem exists_pow_sq_eq_one_mk {F : Subgroup Q} [F.Normal] (hF : Odd (Nat.card F)) (y : Q)
     (hz : (QuotientGroup.mk' F y) ^ 2 = 1) :
     ∃ k : ℕ, (y ^ k) ^ 2 = 1 ∧ QuotientGroup.mk' F (y ^ k) = QuotientGroup.mk' F y := by
@@ -40,7 +28,7 @@ theorem exists_pow_sq_eq_one_mk {F : Subgroup Q} [F.Normal] (hF : Odd (Nat.card 
       rw [← QuotientGroup.eq_one_iff (N := F)]
       change QuotientGroup.mk' F ((y ^ b) ^ 2) = 1
       rw [map_pow, map_pow, ← pow_mul, mul_comm, pow_mul, hz, one_pow]
-    refine eq_one_of_mem_of_pow_two_pow hF hmem (k := a) ?_
+    refine eq_one_of_mem_odd_of_pow hF hmem (n := a) ?_
     rw [← pow_mul, ← pow_mul, show b * (2 * 2 ^ a) = (2 ^ a * b) * 2 by ring, pow_mul, ← hab,
       pow_orderOf_eq_one, one_pow]
   · obtain ⟨m, rfl⟩ := hb
@@ -52,7 +40,7 @@ theorem exists_involution_mem_normal (e : Q ⧸ CFSG.oddCore Q ≃* SL(2, ZMod 5
       ∀ N : Subgroup Q, N.Normal → ¬ N ≤ CFSG.oddCore Q → t ∈ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set F := CFSG.oddCore Q with hFdef
-  have hFodd : Odd (Nat.card F) := Sec10.odd_card_oddCore
+  have hFodd : Odd (Nat.card F) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   set π := QuotientGroup.mk' F with hπ
   have hZ2 : Nat.card (Subgroup.center (Q ⧸ F)) = 2 :=
     CFSG.GH74.GLS.LU.Local.Five.sl2_five_center_card e.symm
@@ -98,7 +86,7 @@ theorem exists_involution_mem_normal (e : Q ⧸ CFSG.oddCore Q ≃* SL(2, ZMod 5
     rw [SetLike.coe_sort_coe, Nat.card_zpowers, hzo] at h
     exact h
   have hfac : (Nat.card K).factorization 2 = 1 := by
-    rw [hKcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+    rw [hKcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => by
         obtain ⟨m, hm⟩ := hFodd
         omega), Nat.Prime.factorization_self Nat.prime_two]
@@ -130,7 +118,7 @@ theorem centralizer_oddCore_le (hO2 : CFSG.pCore 2 Q = ⊥)
     (e : Q ⧸ CFSG.oddCore Q ≃* SL(2, ZMod 5)) :
     Subgroup.centralizer (CFSG.oddCore Q : Set Q) ≤ CFSG.oddCore Q := by
   obtain ⟨t, ht2, htF, htc, ht⟩ := exists_involution_mem_normal e
-  have hFodd : Odd (Nat.card (CFSG.oddCore Q)) := Sec10.odd_card_oddCore
+  have hFodd : Odd (Nat.card (CFSG.oddCore Q)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
   by_contra hC
   have hCn : (Subgroup.centralizer (CFSG.oddCore Q : Set Q)).Normal := inferInstance
   have htC : t ∈ Subgroup.centralizer (CFSG.oddCore Q : Set Q) := ht _ hCn hC
@@ -156,7 +144,7 @@ theorem centralizer_oddCore_le (hO2 : CFSG.pCore 2 Q = ⊥)
     have hf2 : (x * t⁻¹) ^ 2 = 1 := by
       have hc : Commute x t⁻¹ := (Commute.inv_right (show Commute x t from hxt))
       rw [hc.mul_pow, hx2, inv_pow, ht2, one_mul, inv_one]
-    have hf1 := eq_one_of_mem_of_pow_two_pow hFodd hxF (k := 1) (by simpa using hf2)
+    have hf1 := eq_one_of_mem_odd_of_pow hFodd hxF (n := 1) (by simpa using hf2)
     exact mul_inv_eq_one.mp hf1
   have hTn : (Subgroup.zpowers t).Normal := by
     constructor

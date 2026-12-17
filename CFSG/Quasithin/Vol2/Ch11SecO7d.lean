@@ -69,9 +69,6 @@ theorem nontrivial_of_isPSL321 {Q : Type} [Group Q] (h : IsPSL 3 2 1 Q) : Nontri
 theorem card_of_isPSL421 {Q : Type} [Group Q] (h : IsPSL 4 2 1 Q) : Nat.card Q = 20160 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h
 
-theorem card_of_isPSL322 {Q : Type} [Group Q] (h : IsPSL 3 2 2 Q) : Nat.card Q = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
-
 theorem nontrivial_of_isPSL421 {Q : Type} [Group Q] (h : IsPSL 4 2 1 Q) : Nontrivial Q :=
   nontrivial_of_card (card_of_isPSL421 h) (by norm_num)
 

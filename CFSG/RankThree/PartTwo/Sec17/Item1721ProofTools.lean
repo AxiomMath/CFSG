@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -27,6 +26,8 @@ public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate8169
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -118,7 +119,7 @@ theorem false_of_inf_centralizer_ne_bot {p : ℕ} [hp : Fact p.Prime] (hp3 : p �
     exact le_inf inf_le_left (le_inf (inf_le_left.trans hWV) inf_le_right)
   have htW : t ∈ Subgroup.normalizer (W : Set G) := by
     refine mem_normalizer_of_map_conj_eq' ?_
-    rw [hW, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer htV, hE,
+    rw [hW, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 htV, hE,
       MonoidHom.map_zpowers]
     change ⁅V, Subgroup.zpowers (t * e * t⁻¹)⁆ = _
     rw [hte, Subgroup.zpowers_inv]
@@ -269,7 +270,7 @@ theorem le_centralizer_of_inverts_two {p : ℕ} [hp : Fact p.Prime] (hp3 : p ≠
     have hℓe : CFSG.Assembly.IsElemAbelian p ℓ := ⟨⟨⟨fun a b => Subtype.ext
       (hVc a a.2.1 b b.2.1)⟩⟩, fun x hx => hVe.2 x hx.1⟩
     have heℓ : e ∈ Subgroup.normalizer (ℓ : Set G) :=
-      mem_normalizer_inf_centralizer (hFV he) (hcCe e he)
+      h1b_mem_normalizer_inf_centralizer (hFV he) (hcCe e he)
     have hℓfix : ℓ ⊓ Subgroup.centralizer ({e} : Set G) = ⊥ :=
       le_bot_iff.mp ((inf_le_inf_right _ inf_le_left).trans (hfpf e he heC).le)
     have htℓ : t ∈ Subgroup.normalizer (ℓ : Set G) :=

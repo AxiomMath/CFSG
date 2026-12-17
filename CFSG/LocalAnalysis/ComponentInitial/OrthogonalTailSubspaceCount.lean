@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSubspaceCount
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWittFlags
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -365,7 +367,7 @@ theorem card_singularOrthOutside_map₂ {V₁ V₂ : Type*} [AddCommGroup V₁] 
     · rintro ⟨h1, h2, h3⟩
       refine ⟨by rwa [hmem], by rw [hφ]; exact h2, ?_⟩
       rintro _ ⟨w, hw, rfl⟩
-      rw [LinearEquiv.coe_coe, hpolar]
+      rw [LinearEquiv.coe_toLinearMap, hpolar]
       exact h3 w hw
     · rintro ⟨h1, h2, h3⟩
       refine ⟨by rwa [hmem] at h1, by rwa [hφ] at h2, fun w hw => ?_⟩
@@ -430,7 +432,7 @@ theorem card_extensionsWith_singular_tail [Finite K] {j : ℕ} (hj : j ≤ r)
     (S := singularOrthOutside (quadTail r qA) U) (fun x hx => hx.1) fun c w x hc hw hx => by
       refine ⟨fun h => hx.1 ?_, ?_, fun w' hw' => ?_⟩
       · simpa [smul_smul, inv_mul_cancel₀ hc] using U.smul_mem c⁻¹ (U.sub_mem h hw)
-      · rw [QuadraticMap.map_add (quadTail r qA), map_smul_eq_sq, hx.2.1, hUs w hw,
+      · rw [QuadraticMap.map_add (quadTail r qA), ClassicalGroups.Orthogonal.map_smul_eq_sq, hx.2.1, hUs w hw,
           polar_smul_left_eq, hx.2.2 w hw]
         ring
       · rw [polar_add_left, polar_smul_left_eq, hx.2.2 w' hw',

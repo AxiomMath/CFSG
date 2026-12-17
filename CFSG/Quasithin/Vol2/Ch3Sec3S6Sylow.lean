@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -115,16 +116,12 @@ theorem mem_center_iff (x : Equiv.Perm (Fin 6)) :
 
 theorem aBar2_le_sylowS6 : aBar2 ≤ sylowS6 := fun x hx => ((mem_center_iff x).mpr hx).1
 
-theorem card_perm_six : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem exists_conj_eq_sylowS6 {P : Subgroup (Equiv.Perm (Fin 6))} (hP : Nat.card P = 16) :
     ∃ g : Equiv.Perm (Fin 6), P = sylowS6.map (MulAut.conj g).toMonoidHom := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card (Equiv.Perm (Fin 6))).factorization 2 = 4 := by
     have hprod : (720 : ℕ) = 2 ^ 4 * 45 := by norm_num
-    rw [card_perm_six, hprod, Nat.factorization_mul (by decide) (by decide), Finsupp.add_apply,
+    rw [card_perm_six, hprod, Nat.factorization_mul (by decide) (by decide), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬2 ∣ 45)]
   let S₁ : Sylow 2 (Equiv.Perm (Fin 6)) :=

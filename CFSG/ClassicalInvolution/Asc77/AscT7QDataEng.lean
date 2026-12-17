@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Bsub
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Data
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -192,8 +194,8 @@ theorem sq_form_gen (h : Frame S R R' z t') {s : G} (hsN : s ∈ Nsub S R) (hst'
   obtain ⟨hC', hC, hP', hP, hidx⟩ := h.struct
   obtain ⟨hsS, hsR⟩ := mem_Nsub.mp hsN
   have hza := z_eq_pow_gen h.hzR c
-  have hs2mem : s * s ∈ R ⊔ R' := (mul_mem_iff_of_relIndex_two hidx hsN hsN).mpr Iff.rfl
-  obtain ⟨ρ, hρ, ρ', hρ', hss⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute h.hcomm hs2mem
+  have hs2mem : s * s ∈ R ⊔ R' := (mul_mem_iff_relIndex_two hidx hsN hsN).mpr Iff.rfl
+  obtain ⟨ρ, hρ, ρ', hρ', hss⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hs2mem
   have hρ'1 : s * ρ' * s⁻¹ ∈ R' := by
     have := conj_mem_conjSub (n := s) hρ'
     rwa [h.conj_R'_of_mem_N hsN] at this
@@ -348,7 +350,7 @@ theorem closure_eq_S_gen (h : Frame S R R' z t') {s : G} (hsN : s ∈ Nsub S R) 
       · exact hRRT hyR
       · have hs1 : s⁻¹ ∉ R ⊔ R' := fun h1 => hsn (by simpa using (R ⊔ R').inv_mem h1)
         have hmem : s⁻¹ * y ∈ R ⊔ R' :=
-          (mul_mem_iff_of_relIndex_two hidx ((Nsub S R).inv_mem hsN) hy).mpr
+          (mul_mem_iff_relIndex_two hidx ((Nsub S R).inv_mem hsN) hy).mpr
             (iff_of_false hs1 hyR)
         have e : y = s * (s⁻¹ * y) := by group
         rw [e]

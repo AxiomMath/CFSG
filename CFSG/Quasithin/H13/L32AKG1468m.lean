@@ -47,14 +47,14 @@ theorem eq_one_of_two_group_seven {N : Subgroup (Equiv.Perm (Fin 7))} (hN : IsPG
   obtain ⟨hcx, hcy⟩ := SBc17.fix_of_commute_swap hxy hcσ hc5
   have hct : c.cycleType = {5} := SBc17.cycleType_eq_five (by norm_num) hc5 hc1
   have hcyc : c.IsCycle := Equiv.Perm.card_cycleType_eq_one.mp (by rw [hct]; rfl)
-  have hsupp : c.support.card = 5 := by rw [← Equiv.Perm.sum_cycleType, hct]; rfl
-  have hxs : x ∉ c.support := Equiv.Perm.notMem_support.mpr hcx
-  have hys : y ∉ c.support := Equiv.Perm.notMem_support.mpr hcy
-  have hpts : ∀ w, w ∈ c.support ∨ w = x ∨ w = y := by
+  have hsupp : c.supportFinset.card = 5 := by rw [← Equiv.Perm.sum_cycleType, hct]; rfl
+  have hxs : x ∉ c.supportFinset := Equiv.Perm.notMem_supportFinset_iff.mpr hcx
+  have hys : y ∉ c.supportFinset := Equiv.Perm.notMem_supportFinset_iff.mpr hcy
+  have hpts : ∀ w, w ∈ c.supportFinset ∨ w = x ∨ w = y := by
     intro w
     by_contra h
     push Not at h
-    have hc := Finset.card_le_card (Finset.subset_univ (insert w (insert x (insert y c.support))))
+    have hc := Finset.card_le_card (Finset.subset_univ (insert w (insert x (insert y c.supportFinset))))
     rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
       hsupp, Finset.card_univ, Fintype.card_fin] at hc
     · omega
@@ -80,7 +80,7 @@ theorem eq_one_of_two_group_seven {N : Subgroup (Equiv.Perm (Fin 7))} (hN : IsPG
     · intro h ν hν
       have := hswap ν hν y
       rwa [Equiv.swap_apply_right, h ν hν, Equiv.swap_apply_right] at this
-  obtain ⟨z, hzF, hzs⟩ : ∃ z ∈ F, z ∈ c.support := by
+  obtain ⟨z, hzF, hzs⟩ : ∃ z ∈ F, z ∈ c.supportFinset := by
     by_contra hno
     push Not at hno
     have hsub : F ⊆ {x, y} := fun w hw => by
@@ -122,14 +122,14 @@ theorem eq_one_of_two_group_seven {N : Subgroup (Equiv.Perm (Fin 7))} (hN : IsPG
     | succ k ih =>
       rw [pow_succ', Equiv.Perm.mul_apply]
       exact hcF _ ih
-  have hsF : ∀ w ∈ c.support, w ∈ F := by
+  have hsF : ∀ w ∈ c.supportFinset, w ∈ F := by
     intro w hw
-    obtain ⟨i, hi⟩ := hcyc.exists_pow_eq (Equiv.Perm.mem_support.mp hzs)
-      (Equiv.Perm.mem_support.mp hw)
+    obtain ⟨i, hi⟩ := hcyc.exists_pow_eq (Equiv.Perm.mem_supportFinset_iff.mp hzs)
+      (Equiv.Perm.mem_supportFinset_iff.mp hw)
     rw [← hi]
     exact hpowF i
   intro ν hν
-  have hfixs : ∀ w ∈ c.support, ν w = w := fun w hw => (hmem w).mp (hsF w hw) ν hν
+  have hfixs : ∀ w ∈ c.supportFinset, ν w = w := fun w hw => (hmem w).mp (hsF w hw) ν hν
   have hνx : ν x = x ∨ ν x = y := by
     rcases hpts (ν x) with h | h | h
     · exfalso
@@ -178,10 +178,10 @@ theorem alt_commute_of_mem {J R M V : Subgroup G} (hR : R ≤ Subgroup.normalize
       σ * ((α ⟨a, haM.2⟩ : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) := by
   have haJ : a ∈ J := haM.2
   have haV : a ∈ Subgroup.normalizer (V : Set G) := hJV haJ
-  have hmem : conjAct V ⟨a, haV⟩ ∈ autOn (M ⊓ J) V := SBc17.mem_autOn_iff.mpr ⟨a, haV, haM, rfl⟩
+  have hmem : conjAct V ⟨a, haV⟩ ∈ autOn (M ⊓ J) V := FLc.mem_autOn_iff.mpr ⟨a, haV, haM, rfl⟩
   rw [hMK] at hmem
   have hcomm : conjAct V ⟨t, htV⟩ * conjAct V ⟨a, haV⟩ = conjAct V ⟨a, haV⟩ * conjAct V ⟨t, htV⟩ :=
-    Subgroup.mem_centralizer_iff.mp hmem.2 _ (SBc17.mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩)
+    Subgroup.mem_centralizer_iff.mp hmem.2 _ (FLc.mem_autOn_iff.mpr ⟨t, htV, htR, rfl⟩)
   have hta : t * a⁻¹ * t⁻¹ ∈ J :=
     (Subgroup.mem_normalizer_iff.mp (hR htR) a⁻¹).mp (J.inv_mem haJ)
   have hw : a * (t * a⁻¹ * t⁻¹) ∈ J := J.mul_mem haJ hta

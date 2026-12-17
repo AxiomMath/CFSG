@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 public import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -27,20 +30,6 @@ private theorem card_lieModel_PSU_3_3 {Q : Type} [Group Q] (h : LieModel Q .PSU 
   rw [hc]
   decide +kernel
 
-private theorem card_lieModel_PSp_2_3 {Q : Type} [Group Q] (h : LieModel Q .PSp 2 3 1) :
-    Nat.card Q = 25920 := by
-  have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q)
-      (show (3 : ℕ) ≠ 2 by norm_num) (h.statedClassicalModel_of_ne_zero (by norm_num))).2.2.1 rfl
-  rw [hc]
-  decide +kernel
-
-private theorem card_lieModel_PSL_4_3 {Q : Type} [Group Q] (h : LieModel Q .PSL 4 3 1) :
-    Nat.card Q = 6065280 := by
-  have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q)
-      (show (3 : ℕ) ≠ 2 by norm_num) (h.statedClassicalModel_of_ne_zero (by norm_num))).1 rfl
-  rw [hc]
-  decide +kernel
-
 private theorem card_lieModel_PSU_4_3 {Q : Type} [Group Q] (h : LieModel Q .PSU 4 3 1) :
     Nat.card Q = 3265920 := by
   have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q)
@@ -52,13 +41,6 @@ private theorem card_lieModel_POmegaOdd_3_3 {Q : Type} [Group Q]
     (h : LieModel Q .POmegaOdd 3 3 1) : Nat.card Q = 4585351680 := by
   have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q)
       (show (3 : ℕ) ≠ 2 by norm_num) (h.statedClassicalModel_of_ne_zero (by norm_num))).2.2.2.1 rfl
-  rw [hc]
-  decide +kernel
-
-private theorem card_lieModel_POmegaPlus_4_3 {Q : Type} [Group Q]
-    (h : LieModel Q .POmegaPlus 4 3 1) : Nat.card Q = 4952179814400 := by
-  have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q)
-      (show (3 : ℕ) ≠ 2 by norm_num) (h.statedClassicalModel_of_ne_zero (by norm_num))).2.2.2.2.1 rfl
   rw [hc]
   decide +kernel
 
@@ -76,7 +58,7 @@ theorem card_mem_smallF3Orders {Q : Type} [Group Q] (hQ : SmallF3LieQuotient Q) 
   · rw [card_lieModel_PSL_3_3 h]; simp [smallF3Orders]
   · rw [card_lieModel_PSU_3_3 h]; simp [smallF3Orders]
   · rw [card_lieModel_PSp_2_3 h]; simp [smallF3Orders]
-  · rw [card_lieModel_PSL_4_3 h]; simp [smallF3Orders]
+  · rw [ComponentClassification.GSThmB.QPUJ6Cl3.card_of_lieModel_psl_four_three h]; simp [smallF3Orders]
   · rw [card_lieModel_PSU_4_3 h]; simp [smallF3Orders]
   · rw [card_lieModel_POmegaOdd_3_3 h]; simp [smallF3Orders]
   · rw [card_lieModel_POmegaPlus_4_3 h]; simp [smallF3Orders]
@@ -94,11 +76,6 @@ theorem oddLieType {Q : Type} [Group Q] (hQ : SmallF3LieQuotient Q) : OddLieType
   · exact ⟨.POmegaPlus, 4, 3, 1, Nat.prime_three, by norm_num, h.admissible, h⟩
   · exact ⟨.POmegaMinus, 4, 3, 1, Nat.prime_three, by norm_num, h.admissible, h⟩
 
-private theorem nat_card_alternatingGroup_fin (m : ℕ) (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = Nat.factorial m / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-
 theorem not_nonempty_mulEquiv_alternatingGroup {Q : Type} [Group Q]
     (hQ : SmallF3LieQuotient Q) (m : ℕ) : ¬ Nonempty (Q ≃* alternatingGroup (Fin m)) := by
   rintro ⟨e⟩
@@ -113,7 +90,7 @@ theorem not_nonempty_mulEquiv_alternatingGroup {Q : Type} [Group Q]
     exact absurd hcard (by decide)
   · push Not at hm1
     have hm2 : 2 ≤ m := by omega
-    rw [nat_card_alternatingGroup_fin m hm2] at hcard
+    rw [Quasithin.Vol2.Ch10.SecA.card_alt m hm2] at hcard
     by_cases hm15 : m ≤ 15
     · interval_cases m <;> exact absurd hcard (by decide)
     · push Not at hm15

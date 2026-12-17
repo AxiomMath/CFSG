@@ -43,39 +43,14 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
-
-private lemma two_dvd_two_pow {m : ℕ} (hm : 1 ≤ m) : 2 ∣ 2 ^ m := by
-  simpa only [pow_one] using pow_dvd_pow 2 hm
-
-private lemma two_ne_zero_zmod_two_pow {m : ℕ} (hm : 2 ≤ m) :
-    (2 : ZMod (2 ^ m)) ≠ 0 := by
-  intro h
-  have hdvd : 2 ^ m ∣ 2 := (ZMod.natCast_eq_zero_iff 2 (2 ^ m)).mp h
-  have hle : 2 ^ m ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have h4 : 4 ≤ 2 ^ m := by
-    have h := Nat.pow_le_pow_right (n := 2) (by norm_num : 0 < 2) hm
-    norm_num at h
-    exact h
-  omega
-
-private lemma zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  have hx : x = (x.val : ZMod 2) := (ZMod.natCast_zmod_val x).symm
-  have hv : x.val = 0 ∨ x.val = 1 := by
-    have := ZMod.val_lt x
-    omega
-  rcases hv with h0 | h1
-  · left; rw [hx, h0]; simp
-  · right; rw [hx, h1]; simp
-
-private lemma zmod_two_ne_zero {x : ZMod 2} (h : x ≠ 0) : x = 1 :=
-  (zmod_two_eq_zero_or_one x).resolve_left h
-
-private lemma zmod_two_ne_one {x : ZMod 2} (h : x ≠ 1) : x = 0 :=
-  (zmod_two_eq_zero_or_one x).resolve_right h
 
 private lemma eq_half_of_two_mul_eq_zero {m : ℕ} (hm : 2 ≤ m) {i : ZMod (2 ^ m)}
     (h : (2 : ZMod (2 ^ m)) * i = 0) (hi : i ≠ 0) : i = (2 ^ m / 2 : ℕ) := by
@@ -173,7 +148,7 @@ private lemma central_invol_is_rotation {m : ℕ} (hm : 2 ≤ m) {z : DihedralGr
         rw [add_eq_zero_iff_eq_neg]
         exact h1
       simpa [one_add_one_eq_two] using h2'
-    exact two_ne_zero_zmod_two_pow hm htwo
+    exact two_ne_zero_zmod_pow hm htwo
 
 private abbrev evenSub {m : ℕ} (hm : 1 ≤ m) : Subgroup (DihedralGroup (2 ^ m)) where
   carrier := {x | match x with
@@ -283,7 +258,7 @@ theorem sec11_dihedral_invol_mem_aux {m : ℕ} (hm : 2 ≤ m) {Θ : Set (Dihedra
       intro s hs
       obtain ⟨i, rfl⟩ := hΘ_refl s hs
       change ZMod.castHom (two_dvd_two_pow hm1) (ZMod 2) i = 1
-      exact zmod_two_ne_zero (h i hs)
+      exact zmod_two_eq_one (h i hs)
     have htop : (⊤ : Subgroup (DihedralGroup (2 ^ m))) ≤ oddSub hm1 := by
       rw [← hgen]
       exact (Subgroup.closure_le (oddSub hm1)).mpr hsub
@@ -301,7 +276,7 @@ theorem sec11_dihedral_invol_mem_aux {m : ℕ} (hm : 2 ≤ m) {Θ : Set (Dihedra
       intro s hs
       obtain ⟨i, rfl⟩ := hΘ_refl s hs
       change ZMod.castHom (two_dvd_two_pow hm1) (ZMod 2) i = 0
-      exact zmod_two_ne_one (h i hs)
+      exact eq_zero_of_ne_one (h i hs)
     have htop : (⊤ : Subgroup (DihedralGroup (2 ^ m))) ≤ evenSub hm1 := by
       rw [← hgen]
       exact (Subgroup.closure_le (evenSub hm1)).mpr hsub
@@ -319,7 +294,7 @@ theorem sec11_dihedral_invol_mem_aux {m : ℕ} (hm : 2 ≤ m) {Θ : Set (Dihedra
       rw [hzj]
       exact r_invol_unique hm hd2 hzj2
     exact hdz hiz
-  · rcases zmod_two_eq_zero_or_one
+  · rcases zmod2_cases
         (ZMod.castHom (two_dvd_two_pow hm1) (ZMod 2) i) with hc | hc
     · obtain ⟨k, hk⟩ := conj_sr_eq (a := a) (c := i) hm1 (by rw [hapar, hc])
       rw [← hk]

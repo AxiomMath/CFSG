@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeABridgeStab
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -100,8 +102,8 @@ theorem ggGamma_conj_normalizer (L : Subgroup G) {B : Subgroup G}
     L.normalizerMonoidHom g * ggGamma L hBN b * (L.normalizerMonoidHom g)⁻¹ =
       ggGamma L hBN ⟨(g : G) * b * (g : G)⁻¹, hgb⟩ := by
   ext l
-  rw [← map_inv, MulAut.mul_apply, MulAut.mul_apply, normalizerMonoidHom_coe, ggGamma_coe,
-    normalizerMonoidHom_coe, ggGamma_coe]
+  rw [← map_inv, MulAut.mul_apply, MulAut.mul_apply, nmh_coe, ggGamma_coe,
+    nmh_coe, ggGamma_coe]
   push_cast
   group
 

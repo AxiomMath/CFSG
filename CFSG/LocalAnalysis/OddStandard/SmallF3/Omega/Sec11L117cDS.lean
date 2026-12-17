@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -38,17 +39,6 @@ private theorem exists_cyclic_relIndex_two_pow_four {D : Subgroup G} {P₀ : Typ
       apply e.injective
       rw [map_pow, map_one, h4 (e ⟨u, hu⟩) he]
     simpa using congrArg Subtype.val hpow
-
-private theorem dihedral_rotation_cyclic_index_two (m : ℕ) (_hm : 1 ≤ m) :
-    IsCyclic (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m))) ∧
-      (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m))).index = 2 := by
-  refine ⟨Subgroup.isCyclic_zpowers _, ?_⟩
-  have hcard :=
-    (Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup (2 ^ m))).card_mul_index
-  rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one, DihedralGroup.nat_card] at hcard
-  have hpos : 0 < 2 ^ m := Nat.pow_pos (by norm_num)
-  rw [show 2 * 2 ^ m = 2 ^ m * 2 from Nat.mul_comm 2 (2 ^ m)] at hcard
-  exact Nat.mul_left_cancel hpos hcard
 
 private theorem dihedral_outside_pow_four (m : ℕ) (_hm : 1 ≤ m) :
     ∀ g : DihedralGroup (2 ^ m),

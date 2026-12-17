@@ -184,3 +184,88 @@ theorem yElt_of_perm (hn : 5 ≤ n) {α : Finset (Fin n)} (h : α.card = 4)
       _ = k * ofPerm c := by rw [h3]
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+variable {n : ℕ}
+
+public theorem conj_perm_embed (σ : Equiv.Perm (Fin n)) (ι : Fin 4 ↪ Fin n) (a : Wr 4) :
+    ofPerm σ * embed ι a * (ofPerm σ)⁻¹ = embed (ι.trans σ.toEmbedding) a := by
+  classical
+  refine Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
+  · rw [ofPerm_conj_vec, embed_vec, embed_vec]
+    by_cases hx : σ.symm x ∈ Set.range ι
+    · obtain ⟨i, hi⟩ := hx
+      have hx' : x = (ι.trans σ.toEmbedding) i := by
+        show x = σ (ι i)
+        rw [hi, Equiv.apply_symm_apply]
+      rw [← hi, embedVec_apply, hx', embedVec_apply]
+    · have hx' : x ∉ Set.range (ι.trans σ.toEmbedding) := by
+        rintro ⟨i, rfl⟩
+        apply hx
+        exact ⟨i, by show ι i = σ.symm (σ (ι i)); simp⟩
+      rw [embedVec_of_not_mem _ _ hx, embedVec_of_not_mem _ _ hx']
+  · rw [ofPerm_conj_perm]
+    show σ ((embed ι a).perm (σ⁻¹ x)) = (embed (ι.trans σ.toEmbedding) a).perm x
+    rw [embed_perm, embed_perm, Equiv.Perm.inv_def]
+    by_cases hx : σ.symm x ∈ Set.range ι
+    · obtain ⟨i, hi⟩ := hx
+      have hx' : x = (ι.trans σ.toEmbedding) i := by
+        show x = σ (ι i)
+        rw [hi, Equiv.apply_symm_apply]
+      rw [← hi, embedPerm_apply, hx', embedPerm_apply]
+      rfl
+    · have hx' : x ∉ Set.range (ι.trans σ.toEmbedding) := by
+        rintro ⟨i, rfl⟩
+        apply hx
+        exact ⟨i, by show ι i = σ.symm (σ (ι i)); simp⟩
+      rw [embedPerm_of_not_mem _ _ hx, embedPerm_of_not_mem _ _ hx', Equiv.apply_symm_apply]
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+
+public theorem ofPerm_inv (σ : Equiv.Perm (Fin 8)) : (ofPerm σ)⁻¹ = ofPerm σ⁻¹ :=
+  inv_eq_of_mul_eq_one_right (by rw [ofPerm_mul, mul_inv_cancel, ofPerm_one])
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1
+
+namespace CFSG.ClassicalInvolution.Q3.AE
+open Wr
+variable {n : ℕ}
+
+public theorem embed_perm_trans (ρ : Equiv.Perm (Fin 4)) (ι : Fin 4 ↪ Fin n) (a : Wr 4) :
+    embed (ρ.toEmbedding.trans ι) a = embed ι (ofPerm ρ * a * (ofPerm ρ)⁻¹) := by
+  classical
+  have hr : Set.range (ρ.toEmbedding.trans ι) = Set.range ι := by
+    ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact ⟨ρ i, rfl⟩
+    · rintro ⟨i, rfl⟩
+      exact ⟨ρ.symm i, by
+        rw [Function.Embedding.trans_apply]
+        exact congrArg ι (ρ.apply_symm_apply i)⟩
+  have hj : ∀ j, ι j = (ρ.toEmbedding.trans ι) (ρ.symm j) := fun j => by
+    rw [Function.Embedding.trans_apply]
+    exact congrArg ι (ρ.apply_symm_apply j).symm
+  refine Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
+  · rw [embed_vec, embed_vec]
+    by_cases hx : x ∈ Set.range ι
+    · obtain ⟨j, rfl⟩ := hx
+      rw [embedVec_apply, ofPerm_conj_vec, hj, embedVec_apply]
+    · rw [embedVec_of_not_mem ι _ hx, embedVec_of_not_mem _ _ (by rwa [hr])]
+  · rw [embed_perm, embed_perm]
+    by_cases hx : x ∈ Set.range ι
+    · obtain ⟨j, rfl⟩ := hx
+      rw [embedPerm_apply, ofPerm_conj_perm, hj, embedPerm_apply, Function.Embedding.trans_apply]
+      rfl
+    · rw [embedPerm_of_not_mem ι _ hx, embedPerm_of_not_mem _ _ (by rwa [hr])]
+
+end CFSG.ClassicalInvolution.Q3.AE

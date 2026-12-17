@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -64,10 +65,6 @@ theorem two_mul_dvd_of_dvd_two_pow_sub_one {n i : ℕ} (hn : 1 ≤ n)
   have hb : i % (2 * n) < 2 * n := Nat.mod_lt _ (by omega)
   exact Nat.dvd_of_mod_eq_zero (pow_eq_zero_of_lt_two_mul hn hb hsplit)
 
-theorem sq_sub_one_eq_mul (Q : ℕ) (hQ : 1 ≤ Q) : Q ^ 2 - 1 = (Q - 1) * (Q + 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, Q = m + 1 := ⟨Q - 1, by omega⟩
-  rw [Nat.add_sub_cancel, Nat.sub_eq_of_eq_add (by ring : (m + 1) ^ 2 = m * (m + 1 + 1) + 1)]
-
 theorem exists_orderOf_eq_succ {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) : ∃ ω : Kˣ, orderOf ω = 2 ^ n + 1 := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
@@ -78,11 +75,11 @@ theorem exists_orderOf_eq_succ {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1
     have := Nat.pow_le_pow_right (by norm_num : 0 < 2) hn
     simpa using this
   have hdvd : 2 ^ n - 1 ∣ (2 ^ n) ^ 2 - 1 := by
-    rw [sq_sub_one_eq_mul _ (by omega)]
+    rw [sq_sub_one _ (by omega)]
     exact Dvd.intro _ rfl
   have hne : 2 ^ n - 1 ≠ 0 := by omega
   refine ⟨g ^ (2 ^ n - 1), ?_⟩
-  rw [orderOf_pow' _ hne, hord, hcard, Nat.gcd_eq_right hdvd, sq_sub_one_eq_mul _ (by omega),
+  rw [orderOf_pow' _ hne, hord, hcard, Nat.gcd_eq_right hdvd, sq_sub_one _ (by omega),
     Nat.mul_div_cancel_left _ (by omega)]
 
 theorem fieldAut_eq_id_of_fix {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
@@ -94,7 +91,7 @@ theorem fieldAut_eq_id_of_fix {K : Type} [Field K] [Finite K] [CharP K 2] {n : �
     have h := RingHom.ext_zmod ((τ : K →+* K).comp (algebraMap (ZMod 2) K))
       (algebraMap (ZMod 2) K)
     exact congrArg (fun f : ZMod 2 →+* K => f x) h
-  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofRingEquiv (f := τ) hcomm
+  let g : K ≃ₐ[ZMod 2] K := AlgEquiv.ofCommutes (e := τ) hcomm
   obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K g
   have hi' : ∀ x : K, τ x = x ^ 2 ^ i := by
     intro x

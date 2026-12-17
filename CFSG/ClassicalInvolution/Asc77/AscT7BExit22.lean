@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7BThmE
 public import CFSG.ClassicalInvolution.Asc77.AscT7BChain
 public import CFSG.ClassicalInvolution.Asc77.AscT7BHyp51
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SzG11B49Lines
 public import CFSG.Quasithin.Background.SzG11B49Quad
 public import CFSG.Quasithin.Background.G10FourInputs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_complement [Finite V] (hQ : ∀ z ∈ U, z ≠ 0 → B49Quad B H 
         exact ⟨v + v', hadd hv hv'⟩
       zero_mem' := ⟨0, hy.isCenter_zero⟩
       smul_mem' := fun c x hx => by
-        rcases zmod_two_eq_zero_or_one c with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
         · rw [zero_smul]
           exact ⟨0, hy.isCenter_zero⟩
         · rw [one_smul]

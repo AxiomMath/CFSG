@@ -141,10 +141,10 @@ theorem comm4 {a b c' d : V} (hac : polar Q a c' = 0) (had : polar Q a d = 0)
     (hbc : polar Q b c' = 0) (hbd : polar Q b d = 0) :
     (reflect Q a * reflect Q b) * (reflect Q c' * reflect Q d) =
       (reflect Q c' * reflect Q d) * (reflect Q a * reflect Q b) :=
-  ((Commute.mul_right (OddClassSelector.reflect_comm_of_polar_eq_zero hac)
-    (OddClassSelector.reflect_comm_of_polar_eq_zero had)).mul_left
-    (Commute.mul_right (OddClassSelector.reflect_comm_of_polar_eq_zero hbc)
-      (OddClassSelector.reflect_comm_of_polar_eq_zero hbd))).eq
+  ((Commute.mul_right (GSThmB.Cent516.reflect_comm' hac)
+    (GSThmB.Cent516.reflect_comm' had)).mul_left
+    (Commute.mul_right (GSThmB.Cent516.reflect_comm' hbc)
+      (GSThmB.Cent516.reflect_comm' hbd))).eq
 
 theorem exists_planes [FiniteDimensional K V] (h2 : (2 : K) ≠ 0)
     (hQ : (polarBilin Q).Nondegenerate) (hA2 : ∀ x, A (A x) = c • x)
@@ -241,7 +241,7 @@ theorem exists_elemTwo_ext [Finite K] [FiniteDimensional K V] (h2 : (2 : K) ≠ 
       exact comm4 h1 h2' h3 h4
   have hsq : ∀ i, x i * x i = 1 := by
     intro i
-    have hab := OddClassSelector.reflect_comm_of_polar_eq_zero (hf i).2.2.1
+    have hab := GSThmB.Cent516.reflect_comm' (hf i).2.2.1
     change (reflect Q (f i).1 * reflect Q (f i).2) * (reflect Q (f i).1 * reflect Q (f i).2) = 1
     rw [mul_assoc, ← mul_assoc (reflect Q (f i).2), ← hab, mul_assoc, reflect_mul_self,
       mul_one, reflect_mul_self]

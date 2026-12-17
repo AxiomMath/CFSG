@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SubgroupProductCardinality
 public import CFSG.LocalAnalysis.SignalizerFunctor.AbelianReplacementControl
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

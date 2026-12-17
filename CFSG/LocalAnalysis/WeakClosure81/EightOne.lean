@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Background.B2FactorizationBaumannAux
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -25,38 +27,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def eSub (V H T : Subgroup G) : Subgroup G :=
   conjClosure (V ⊓ Subgroup.centralizer (T : Set G)) H
-
-private theorem pCoreOf_isPGroup_two (H : Subgroup G) : IsPGroup 2 (pCoreOf 2 H) := by
-  rw [CFSG.openPCoreOf_eq_map_pCore]
-  exact (CFSG.pCore_isPGroup (G := ↥H) (p := 2)).map H.subtype
-
-theorem isTI_conjSubgroup {V : Subgroup G} (hTI : CFSG.CGT.Timmesfeld75.IsTI V) (g : G) :
-    CFSG.CGT.Timmesfeld75.IsTI (CFSG.CGT.Timmesfeld75.conjSubgroup g V) := by
-  intro x
-  have hinf : CFSG.CGT.Timmesfeld75.conjSubgroup g V ⊓
-        CFSG.CGT.Timmesfeld75.conjSubgroup x (CFSG.CGT.Timmesfeld75.conjSubgroup g V) =
-      CFSG.CGT.Timmesfeld75.conjSubgroup g
-        (V ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup (g⁻¹ * x * g) V) := by
-    rw [CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
-    rw [show CFSG.CGT.Timmesfeld75.conjSubgroup (x * g) V =
-        CFSG.CGT.Timmesfeld75.conjSubgroup g
-          (CFSG.CGT.Timmesfeld75.conjSubgroup (g⁻¹ * x * g) V) by
-      rw [CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
-      congr 1
-      group]
-    exact (Subgroup.map_inf V (CFSG.CGT.Timmesfeld75.conjSubgroup (g⁻¹ * x * g) V)
-      (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
-  rcases hTI (g⁻¹ * x * g) with h | h
-  · left
-    rw [hinf, h]
-    exact Subgroup.map_bot _
-  · right
-    rw [hinf, h]
-
-theorem isTI_conjSubgroup_quasithin {V : Subgroup G} (hTI : CFSG.CGT.Timmesfeld75.IsTI V) (g : G) :
-    CFSG.CGT.Timmesfeld75.IsTI (CFSG.Quasithin.conjSubgroup V g) := by
-  simpa only [CFSG.Quasithin.conjSubgroup, CFSG.CGT.Timmesfeld75.conjSubgroup] using
-    isTI_conjSubgroup hTI g⁻¹
 
 theorem isSylowIn_of_isCalH {V H T : Subgroup G} (hH : IsCalH V H)
     (hT : IsSylowIn 2 T (H ⊓ Subgroup.normalizer (V : Set G))) :
@@ -80,33 +50,9 @@ theorem pCoreOf_le_of_isCalH {V H T : Subgroup G} (hH : IsCalH V H)
     (hT : IsSylowIn 2 T (H ⊓ Subgroup.normalizer (V : Set G))) :
     pCoreOf 2 H ≤ T := by
   have hSyl : IsSylowIn 2 T H := isSylowIn_of_isCalH hH hT
-  refine IsSylowIn.le_of_normal hSyl (CFSG.openPCoreOf_le 2 H) ?_ (pCoreOf_isPGroup_two H)
+  refine IsSylowIn.le_of_normal hSyl (CFSG.openPCoreOf_le 2 H) ?_ (ASVolI.burnsideI23x_pCoreOf_isPGroup H)
   rw [CFSG.openPCoreOf_subgroupOf]
   exact CFSG.pCore_normal
-
-private theorem inf_centralizer_ne_bot_of_le_normalizer [Finite G] {V T : Subgroup G}
-    (hVT : V ≤ T) (hTV : T ≤ Subgroup.normalizer (V : Set G))
-    (hT2 : IsPGroup 2 T) (hVne : V ≠ ⊥) :
-    V ⊓ Subgroup.centralizer (T : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent ↥T := hT2.isNilpotent
-  have : (V.subgroupOf T).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hVT).mpr hTV
-  have hVsubne : V.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hVne
-    rw [← Subgroup.map_subgroupOf_eq_of_le hVT, h, Subgroup.map_bot]
-  have hZ : V.subgroupOf T ⊓ Subgroup.center ↥T ≠ ⊥ :=
-    Group.IsNilpotent.inf_center_ne_bot_of_normal hVsubne
-  have hZmap : ((V.subgroupOf T) ⊓ Subgroup.center ↥T).map T.subtype ≠ ⊥ :=
-    fun h => hZ ((Subgroup.map_eq_bot_iff_of_injective
-      ((V.subgroupOf T) ⊓ Subgroup.center ↥T) T.subtype_injective).1 h)
-  refine ne_bot_of_le_ne_bot hZmap ?_
-  refine (Subgroup.map_inf_le (V.subgroupOf T) (Subgroup.center ↥T) T.subtype).trans
-    (inf_le_inf ?_ ?_)
-  · exact (Subgroup.map_subgroupOf_eq_of_le hVT).le
-  · rintro y ⟨x, hx, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mpr fun q hq =>
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hx ⟨q, hq⟩)
 
 theorem inf_centralizer_ne_bot [Finite G] {V H T : Subgroup G} (hV : IsElemAbelian 2 V)
     (hVne : V ≠ ⊥) (hH : IsCalH V H)
@@ -126,7 +72,7 @@ theorem isCalH_of_le {V H T X : Subgroup G} (hV : IsElemAbelian 2 V) (hH : IsCal
       hXH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2) H)
     have hO2Hle : pCoreOf 2 H ≤ pCoreOf 2 X :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hO2HX hO2Hnorm
-        (pCoreOf_isPGroup_two H)
+        (ASVolI.burnsideI23x_pCoreOf_isPGroup H)
     intro x hx
     obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.mp hx
     have hxC' : x ∈ Subgroup.centralizer (pCoreOf 2 H : Set G) :=
@@ -169,13 +115,13 @@ theorem eSub_le_omegaOneCenter {V H T : Subgroup G} (hV : IsElemAbelian 2 V) (hH
 theorem eSub_isElemAbelian {V H T : Subgroup G} (hV : IsElemAbelian 2 V) (hH : IsCalH V H)
     (hT : IsSylowIn 2 T (H ⊓ Subgroup.normalizer (V : Set G))) :
     IsElemAbelian 2 (eSub V H T) :=
-  CFSG.Open.IsElemAbelian.mono (B2F.isElemAbelian_omegaOneCenterOf (pCoreOf 2 H))
+  CFSG.Open.IsElemAbelian.mono (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 H))
     (eSub_le_omegaOneCenter hV hH hT)
 
 theorem eSub_le_pCoreOf {V H T : Subgroup G} (hV : IsElemAbelian 2 V) (hH : IsCalH V H)
     (hT : IsSylowIn 2 T (H ⊓ Subgroup.normalizer (V : Set G))) :
     eSub V H T ≤ pCoreOf 2 H :=
-  (eSub_le_omegaOneCenter hV hH hT).trans (omegaOneCenterOf_le (pCoreOf 2 H))
+  (eSub_le_omegaOneCenter hV hH hT).trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (pCoreOf 2 H))
 
 theorem eSub_centralizes_pCoreOf {V H T : Subgroup G} (hV : IsElemAbelian 2 V) (hH : IsCalH V H)
     (hT : IsSylowIn 2 T (H ⊓ Subgroup.normalizer (V : Set G))) :

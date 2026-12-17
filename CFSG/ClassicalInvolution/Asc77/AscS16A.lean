@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.ClassicalInvolution.Asc77.AscT7JHyp51u
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -19,17 +21,6 @@ section Quaternion
 
 open QuaternionGroup
 
-theorem inv_a' {n : ℕ} (i : ZMod (2 * n)) : (a i : QuaternionGroup n)⁻¹ = a (-i) :=
-  inv_eq_of_mul_eq_one_right (by rw [a_mul_a, add_neg_cancel, a_zero])
-
-theorem inv_xa' {n : ℕ} (i : ZMod (2 * n)) :
-    (xa i : QuaternionGroup n)⁻¹ = xa ((n : ZMod (2 * n)) + i) :=
-  inv_eq_of_mul_eq_one_right (by
-    rw [xa_mul_xa]
-    have : (n : ZMod (2 * n)) + ((n : ZMod (2 * n)) + i) - i = (2 * n : ℕ) := by
-      push_cast; ring
-    rw [this, ZMod.natCast_self, a_zero])
-
 theorem exists_inv_of_quaternion (n m : ℕ) (hm : n = 2 * m) (x : QuaternionGroup n) :
     ∃ j : QuaternionGroup n, j * x * j⁻¹ = x⁻¹ ∧ j * j = a (n : ZMod (2 * n)) := by
   have h2m : ((n : ℕ) : ZMod (2 * n)) + ((n : ℕ) : ZMod (2 * n)) = 0 := by
@@ -42,7 +33,7 @@ theorem exists_inv_of_quaternion (n m : ℕ) (hm : n = 2 * m) (x : QuaternionGro
   cases x with
   | a i =>
     refine ⟨xa 0, ?_, ?_⟩
-    · rw [xa_mul_a, inv_xa', xa_mul_xa, inv_a']
+    · rw [xa_mul_a, inv_xa, xa_mul_xa, CGT.PushingUpLit.SolKNA.R4.quaternionGroup_a_inv]
       congr 1
       linear_combination h2m
     · rw [xa_mul_xa]
@@ -50,7 +41,7 @@ theorem exists_inv_of_quaternion (n m : ℕ) (hm : n = 2 * m) (x : QuaternionGro
       ring
   | xa i =>
     refine ⟨a (m : ZMod (2 * n)), ?_, ?_⟩
-    · rw [a_mul_xa, inv_a', xa_mul_a, inv_xa']
+    · rw [a_mul_xa, CGT.PushingUpLit.SolKNA.R4.quaternionGroup_a_inv, xa_mul_a, inv_xa]
       congr 1
       rw [hnm] at h2m ⊢
       linear_combination -h2m
@@ -58,18 +49,6 @@ theorem exists_inv_of_quaternion (n m : ℕ) (hm : n = 2 * m) (x : QuaternionGro
       congr 1
       rw [hnm]
       ring
-
-theorem a_n_ne_one {n : ℕ} (hn : n ≠ 0) : (a (n : ZMod (2 * n)) : QuaternionGroup n) ≠ 1 := by
-  intro h
-  rw [one_def] at h
-  have h1 : (n : ZMod (2 * n)) = 0 := a.inj h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  have := Nat.le_of_dvd (Nat.pos_of_ne_zero hn) h1
-  omega
-
-theorem a_n_mul_self {n : ℕ} : (a (n : ZMod (2 * n)) : QuaternionGroup n) *
-    a (n : ZMod (2 * n)) = 1 := by
-  rw [a_mul_a, ← Nat.cast_add, show n + n = 2 * n by ring, ZMod.natCast_self, a_zero]
 
 end Quaternion
 
@@ -95,7 +74,7 @@ theorem isQuatSub_exists_inv {R : Subgroup G} (h : IsQuatSub R) {u : G} (hu : u 
     have : (QuaternionGroup.a ((2 ^ (k' + 1) : ℕ) : ZMod (2 * 2 ^ (k' + 1))) :
           QuaternionGroup (2 ^ (k' + 1))) =
         1 := e.symm.injective (by rw [h2, map_one])
-    exact a_n_ne_one (by positivity) this
+    exact quaternion_center_ne_one (by positivity) this
   · have h2 : (e.symm j * e.symm j) * (e.symm j * e.symm j) = 1 := by
       rw [← map_mul, hj2, ← map_mul, a_n_mul_self, map_one]
     have := congrArg (fun t : ↥R => (t : G)) h2

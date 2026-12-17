@@ -11,6 +11,10 @@ import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 import CFSG.FeitThompson.Local.FittingSplitsNormalHall
 import CFSG.FeitThompson.Local.AbelianSylowNormalPrimeCentralizerFitting
 import CFSG.FeitThompson.OddOrder.SemidirectReassociation
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -25,13 +29,6 @@ open scoped commutatorElement
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem le_normalizer_commutator_of_le_normalizer₂ {A B C : Subgroup G}
-    (hA : C ≤ normalizer (A : Set G)) (hB : C ≤ normalizer (B : Set G)) :
-    C ≤ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := fun g hg => by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hB hg)]
 
 variable [Finite G]
 
@@ -49,9 +46,9 @@ theorem commutator_commutator_eq_of_le_normalizer [Group.IsSolvable G] {K P : Su
       (commutator_normalizer_le _)).trans hDL
   have _iKn : (K.subgroupOf L).Normal := normal_subgroupOf_sup hPK
   have hcop' : (Nat.card ↥(P.subgroupOf L)).Coprime (Nat.card ↥(K.subgroupOf L)) := by
-    rw [natCard_subgroupOf_of_le hPL, natCard_subgroupOf_of_le hKL]; exact hcop
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPL, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKL]; exact hcop
   have h := commutator_commutator_eq_commutator (K.subgroupOf L) (P.subgroupOf L) hcop'
-  rw [commutator_subgroupOf hKL hPL, commutator_subgroupOf hDL hPL] at h
+  rw [rcs_commutator_subgroupOf hKL hPL, rcs_commutator_subgroupOf hDL hPL] at h
   have h2 := congrArg (Subgroup.map L.subtype) h
   rwa [Subgroup.map_subgroupOf_eq_of_le hDDL, Subgroup.map_subgroupOf_eq_of_le hDL] at h2
 
@@ -125,14 +122,14 @@ theorem natCard_sup_V_X_P_R0 {X : Subgroup G} (hX : X ≤ K) (hXP : P ≤ normal
       = Nat.card ↥V * Nat.card ↥X * Nat.card ↥P * Nat.card ↥R0 := by
   have hVn := hc.normal_V
   have hXP' : Nat.card ↥(X ⊔ P) = Nat.card ↥X * Nat.card ↥P :=
-    natCard_sup_eq_mul_of_le_normalizer hXP
+    inv_card_sup hXP
       (le_bot_iff.1 ((inf_le_inf hX le_rfl).trans hc.inf_K_P.le))
   have hXPN : X ⊔ P ≤ N := sup_le (hX.trans hc.K_le_N) hc.P_le_N
   have hV1 : Nat.card ↥(V ⊔ (X ⊔ P)) = Nat.card ↥V * Nat.card ↥(X ⊔ P) :=
-    natCard_sup_eq_mul_of_le_normalizer (fun _ hg => Subgroup.le_normalizer_of_normal hg)
+    inv_card_sup (fun _ hg => Subgroup.le_normalizer_of_normal hg)
       (le_bot_iff.1 ((inf_le_inf le_rfl hXPN).trans hc.inf_V_N.le))
   have hR0 : Nat.card ↥(V ⊔ X ⊔ P ⊔ R0) = Nat.card ↥(V ⊔ X ⊔ P) * Nat.card ↥R0 :=
-    natCard_sup_eq_mul_of_le_normalizer (hc.R0_le_normalizer_sup hXR0)
+    inv_card_sup (hc.R0_le_normalizer_sup hXR0)
       (le_bot_iff.1 ((inf_le_inf (hc.sup_V_X_P_le_H hX) hc.admissible.le).trans
         hc.admissible.inf_eq_bot.le))
   rw [hR0, sup_assoc, hV1, hXP']
@@ -153,11 +150,11 @@ private theorem natCard_key :
   have hVn := hc.normal_V
   have hH : Nat.card ↥V * Nat.card ↥N = Nat.card ↥H := by
     rw [← hc.sup_V_N]
-    exact (natCard_sup_eq_mul_of_le_normalizer
+    exact (inv_card_sup
       (fun _ hg => Subgroup.le_normalizer_of_normal hg) hc.inf_V_N).symm
   have hG : Nat.card ↥H * Nat.card ↥R = Nat.card G := hc.admissible.card_mul_card
   have hKP : Nat.card ↥(K ⊔ P) = Nat.card ↥K * Nat.card ↥P :=
-    natCard_sup_eq_mul_of_le_normalizer hc.P_le_normalizer_K hc.inf_K_P
+    inv_card_sup hc.P_le_normalizer_K hc.inf_K_P
   have hle : Nat.card ↥K * Nat.card ↥P ≤ Nat.card ↥N :=
     hKP ▸ Subgroup.card_le_of_le (sup_le hc.K_le_N hc.P_le_N)
   have hler : Nat.card ↥R0 ≤ Nat.card ↥R := Subgroup.card_le_of_le hc.admissible.le
@@ -182,7 +179,7 @@ theorem R_eq_R0 : R = R0 :=
 theorem sup_K_P_eq_N : K ⊔ P = N :=
   Subgroup.eq_of_le_of_card_ge (sup_le hc.K_le_N hc.P_le_N)
     (le_of_eq (by
-      rw [natCard_sup_eq_mul_of_le_normalizer hc.P_le_normalizer_K hc.inf_K_P]
+      rw [inv_card_sup hc.P_le_normalizer_K hc.inf_K_P]
       exact hc.natCard_key.2.symm))
 
 theorem sup_V_K_P : V ⊔ K ⊔ P = H := by

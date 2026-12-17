@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,22 +25,10 @@ section CentralKernel
 
 variable {M S : Type*} [Group M] [Group S]
 
-theorem ker_eq_center_of_central_ker (q : M →* S) (hq : Function.Surjective q)
-    (hker : q.ker ≤ Subgroup.center M) (hS : Subgroup.center S = ⊥) :
-    q.ker = Subgroup.center M := by
-  refine le_antisymm hker fun z hz => ?_
-  rw [MonoidHom.mem_ker]
-  have hqz : q z ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro s
-    obtain ⟨m, rfl⟩ := hq s
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) m]
-  rwa [hS, Subgroup.mem_bot] at hqz
-
 @[expose] noncomputable def centerQuotMulEquivOfCentralKer (q : M →* S)
     (hq : Function.Surjective q) (hker : q.ker ≤ Subgroup.center M)
     (hS : Subgroup.center S = ⊥) : M ⧸ Subgroup.center M ≃* S :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_eq_center_of_central_ker q hq hker hS).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (ker_eq_center_of_surjective q hq hker hS).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective q hq)
 
 end CentralKernel

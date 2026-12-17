@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -26,7 +27,7 @@ theorem uc22p22q_pRank_le_sylow {p : ℕ} [Fact p.Prime] {M P : Subgroup G} (hP 
   · rw [h0]
     exact Nat.zero_le _
   obtain ⟨E, hEM, hE, hcard⟩ := pRank_attained p M hpos
-  obtain ⟨k, -, hk⟩ := UC6.exists_conj_le_of_isSylowOf hP hEM (elementary_isPGroup p E hE)
+  obtain ⟨k, -, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP hEM (elementary_isPGroup p E hE)
   let f : G →* G := (MulAut.conj k⁻¹).toMonoidHom
   have hf : Function.Injective f := (MulAut.conj k⁻¹).injective
   have hEP : E.map f ≤ P := by
@@ -38,26 +39,11 @@ theorem uc22p22q_pRank_le_sylow {p : ℕ} [Fact p.Prime] {M P : Subgroup G} (hP 
   rw [Subgroup.card_map_of_injective hf]
   exact hcard
 
-theorem uc22p22q_isSylowOf_top_of_normalizer {p : ℕ} [Fact p.Prime] {M P : Subgroup G}
-    (hP : IsSylowOf p P M) (hN : normalizer (P : Set G) ≤ M) : IsSylowOf p P ⊤ := by
-  obtain ⟨S, hPS⟩ := hP.isPGroup.exists_le_sylow
-  have hPS' : P ≤ (S : Subgroup G) := hPS
-  have hEq : P = (S : Subgroup G) := by
-    by_contra hne
-    have hlt := CFSG.Goldschmidt.G310.lt_inf_normalizer S.isPGroup hPS' hne
-    have hle : (S : Subgroup G) ⊓ normalizer (P : Set G) ≤ M := inf_le_right.trans hN
-    have hpg : IsPGroup p ↥((S : Subgroup G) ⊓ normalizer (P : Set G)) := S.isPGroup.to_inf_left
-    exact hlt.ne (hP.eq_of_le hlt.le hle hpg).symm
-  rw [isSylowOf_iff]
-  refine ⟨le_top, hP.isPGroup, ?_⟩
-  rw [hEq]
-  simpa [Subgroup.relIndex_top_right] using S.not_dvd_index
-
 theorem uc22p22q_isSylowOf_top (D : Data G) (hstd : Sigma23Std D) {p : ℕ} (hp : p ∈ D.sig)
     {P : Subgroup G} (hP : IsSylowOf p P D.M) : IsSylowOf p P ⊤ := by
   have : Fact p.Prime := ⟨(D.sig_prime p hp).1⟩
   have h2 : 2 ≤ CFSG.Open.pRank p P := (D.sig_rank p hp).trans (uc22p22q_pRank_le_sylow hP)
-  exact uc22p22q_isSylowOf_top_of_normalizer hP
+  exact RankThreeUC.isSylowOf_top_of_normalizer_le hP
     ((gamma_normalizer_le 2 p P P le_rfl h2).trans (hstd.gamma_two p hp P hP))
 
 theorem uc22p22q_gamma_two_of_exists {p : ℕ} [Fact p.Prime] {M Q P : Subgroup G} (hQ : IsSylowOf p Q M)

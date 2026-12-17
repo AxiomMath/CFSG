@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIExact
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIInv
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateHexC
+import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfgEng
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -102,7 +104,7 @@ theorem lam_of_adj (hex : ExactMembers (CoreAssembly.conjClass K)) {a₀ : G}
   have hΩ := d.hyp
   obtain ⟨e⟩ := exists_equiv_sl2_of_exact hΩ hex d.late_mem_K
   obtain ⟨e'⟩ := exists_equiv_sl2_of_exact hΩ hex d.late_mem_K'
-  have hodd := odd_natCard_galoisField (p := p) (f := f) hp hq
+  have hodd := odd_card_galoisField (p := p) (f := f) hp hq
   have hcomm := commute_of_twin_exact hp hq hΩ hex d.late_mem_K d.late_mem_K' d.ne d.viol.hzK
     d.late_hzK'
   have key : ∀ {L₂ : Subgroup G} {t₂ : G},
@@ -221,7 +223,7 @@ theorem oddCoreOf_inf_le {L H : Subgroup G} (hHL : H ≤ L) : oddCoreOf L ⊓ H 
       mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hHL hg))
     have hgM : g ∈ Subgroup.normalizer (H : Set G) := Subgroup.le_normalizer hg
     rw [mem_normalizer_iff_conjSub_eq] at hgL hgM ⊢
-    rw [late_conjSub_inf, hgL, hgM]
+    rw [late_conjSub_infE, hgL, hgM]
   · exact (oddCoreOf_odd_natCard L).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
 
 namespace Std20

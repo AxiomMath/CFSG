@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32ASk4
 public import CFSG.Quasithin.H13.L32AC50d
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem a_sub_s : (∀ a ∈ raAList, a ∈ raSList) ∧ (∀ a ∈ rbAList, a �
       rbAList.all (fun a => decide (a ∈ rbSList)) = true ∧
       rcAList.all (fun a => decide (a ∈ rcSList)) = true := by
     decide +kernel
-  exact ⟨of_all h.1, of_all h.2.1, of_all h.2.2⟩
+  exact ⟨forall_mem_of_all h.1, forall_mem_of_all h.2.1, forall_mem_of_all h.2.2⟩
 
 end Alt7
 

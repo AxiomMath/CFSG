@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.NoM125Fusion1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,18 +25,6 @@ private theorem mem_Zc {S : Subgroup G} {x : G} :
 omit [Finite G] [Fact (Nat.Prime p)] in
 private theorem card_Zc {R : Subgroup G} (hR : IsM125 p R) : Nat.card (Zc R) = p :=
   card_Z hR
-
-omit [Finite G] in
-private theorem conj_comm_aux {g x y : G} (hxy : x * y = y * x) :
-    (g * x * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * x * g⁻¹) := by
-  calc (g * x * g⁻¹) * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-    _ = g * (y * x) * g⁻¹ := by rw [hxy]
-    _ = (g * y * g⁻¹) * (g * x * g⁻¹) := by group
-
-omit [Finite G] [Fact (Nat.Prime p)] in
-private theorem pow_eq_pow_mod' {w : G} (hw : w ^ p = 1) (n : ℕ) : w ^ n = w ^ (n % p) := by
-  conv_lhs => rw [← Nat.mod_add_div n p]
-  rw [pow_add, pow_mul, hw, one_pow, mul_one]
 
 omit [Finite G] in
 private theorem exists_nat_pow_of_mem_zpowers {w x : G} (hw : w ^ p = 1) (hw1 : w ≠ 1)
@@ -378,7 +367,7 @@ theorem conj_mem_Z_of_mem_E {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {z :
     intro w hw
     rw [Set.mem_singleton_iff] at hw
     rw [hw, hbdef]
-    exact conj_comm_aux (hzc s hs).symm
+    exact rt_conj_comm (hzc s hs).symm
   have hECb : h.E ≤ centralizer ({b} : Set G) := by
     intro e he
     rw [Subgroup.mem_centralizer_iff]
@@ -416,7 +405,7 @@ theorem conj_mem_Z_of_mem_E {S : Sylow p G} (h : IsM125 p (S : Subgroup G)) {z :
     refine mem_Zc.2 ⟨hERle hbE, fun t ht => ?_⟩
     obtain ⟨s, hs, rfl⟩ := (hRmem t).1 ht
     have hub : (g * s * g⁻¹) * b = b * (g * s * g⁻¹) := by
-      rw [hbdef]; exact (conj_comm_aux (hzc s hs).symm).symm
+      rw [hbdef]; exact (rt_conj_comm (hzc s hs).symm).symm
     calc c⁻¹ * g * s * (c⁻¹ * g)⁻¹ * b = c⁻¹ * (g * s * g⁻¹) * (c * b) := by group
       _ = c⁻¹ * (g * s * g⁻¹) * (b * c) := by rw [hbc]
       _ = c⁻¹ * ((g * s * g⁻¹) * b) * c := by group
@@ -532,7 +521,7 @@ theorem conj_mul_inv_mem_Z_of_mem_E {S : Sylow p G} (h : IsM125 p (S : Subgroup 
     intro q hq
     rw [Set.mem_singleton_iff] at hq
     rw [hq, hydef]
-    exact conj_comm_aux (E_comm h hx he)
+    exact rt_conj_comm (E_comm h hx he)
   have hEp : IsPGroup p h.E := IsPGroup.of_card (card_E h)
   have hE'p : IsPGroup p E' := by
     rw [hE']; exact hEp.map _

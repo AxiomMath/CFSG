@@ -10,6 +10,8 @@ import CFSG.Sporadic.Bridge.J2
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 import CFSG.GH74.EvenRank
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.Blueprint.LieModelAPI
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -94,19 +96,6 @@ theorem inCatalog_of_chevalleyExceptionalModel_G2_three {G : Type} [Group G]
   obtain ⟨b⟩ := CFSG.TauCetiBridge.untwistedBridge_G2 q hv (by decide) K (by rw [hK, hq]; rfl)
   exact ⟨.lie ⟨_, hv⟩, ⟨e.trans b⟩⟩
 
-theorem statedClassicalModel_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t ∈ classicalTags) (h : LieModel G t n p f) : StatedClassicalModel G t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
-theorem chevalleyExceptionalModel_of_lieModel {G : Type} [Group G] {t : StatedLieTag}
-    {p f : ℕ} (ht : t ∈ chevalleyExceptionalTags) (h : LieModel G t 0 p f) :
-    ChevalleyExceptionalModel G t p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h ht
-
-theorem suzukiModel_of_lieModel {G : Type} [Group G] {p f : ℕ}
-    (h : LieModel G .twistedB2 0 p f) : SuzukiModel G p f :=
-  (CFSG.Blueprint.LieModel.suzukiModel h).2
-
 namespace Item310Bridges
 
 variable (hb : Item310Bridges)
@@ -128,7 +117,7 @@ theorem inCatalog_of_lieModel_even {G : Type} [Group G] {s : StatedLieTag} {f : 
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
   have hs' : s ∈ chevalleyExceptionalTags := by
     rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-  have hm := chevalleyExceptionalModel_of_lieModel hs' h
+  have hm := ComponentClassification.ExcSelector.chevalleyExceptionalModel_of_lieModel_tag hs' h
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl
   exacts [hb.g2 G f hm, hb.trialityD4 G f hm, hb.twistedE6 G f hm, hb.e6 G f hm, hb.e7 G f hm,
     hb.e8 G f hm]
@@ -138,36 +127,36 @@ theorem inCatalog_of_lieModel_omega {G : Type} [Group G] {s : StatedLieTag} {n p
     (h : LieModel G s n p f) : InCatalog G := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
   rcases hs with rfl | rfl
-  · exact hb.omegaPlus G n p f hn (statedClassicalModel_of_lieModel (by decide) h)
-  · exact hb.omegaMinus G n p f hn (statedClassicalModel_of_lieModel (by decide) h)
+  · exact hb.omegaPlus G n p f hn (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
+  · exact hb.omegaMinus G n p f hn (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
 
 theorem inCatalog_of_gf2TypeList {G : Type} [Group G] (h : GF2TypeList G) : InCatalog G := by
   rcases h with ⟨n, -, h⟩ | ⟨n, -, h⟩ | ⟨s, n, hs, hn, h⟩ | ⟨s, hs, h⟩ |
     ⟨p, f, m, -, -, -, -, -, h⟩ | ⟨s, n, hs, h⟩ | ⟨k, hk, ⟨e⟩⟩ | ⟨s, hs, h⟩
   · exact ClassicalModels.statedClassicalModel_PSL_inCatalog_all G n 2 1
-      (statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact ClassicalModels.statedClassicalModel_PSU_inCatalog G n 2 1
-      (statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact hb.inCatalog_of_lieModel_omega hs hn h
   · have hs' : s ∈ ({.G2, .trialityD4, .twistedE6, .E6, .E7, .E8} : Set StatedLieTag) := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ⊢
       rcases hs with rfl | rfl | rfl | rfl | rfl <;> simp
     exact hb.inCatalog_of_lieModel_even hs' h
   · exact ClassicalModels.statedClassicalModel_PSL_inCatalog_all G 2 p f
-      (statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq] at hs
     rcases hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ClassicalModels.statedClassicalModel_PSL_inCatalog_all G 3 3 1
-        (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact ClassicalModels.statedClassicalModel_PSU_inCatalog G 3 3 1
-        (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact ClassicalModels.statedClassicalModel_PSL_inCatalog_all G 4 3 1
-        (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact ClassicalModels.statedClassicalModel_PSU_inCatalog G 4 3 1
-        (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     · exact inCatalog_of_chevalleyExceptionalModel_G2_three
-        (chevalleyExceptionalModel_of_lieModel (by decide) h)
-    · exact hb.omegaPlus G 4 3 1 le_rfl (statedClassicalModel_of_lieModel (by decide) h)
+        (ComponentClassification.ExcSelector.chevalleyExceptionalModel_of_lieModel_tag (by decide) h)
+    · exact hb.omegaPlus G 4 3 1 le_rfl (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · have hk5 : 5 ≤ k := by
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hk
       rcases hk with rfl | rfl | rfl <;> norm_num
@@ -191,7 +180,7 @@ theorem inCatalog_of_strothSmithList {G : Type} [Group G] {f : ℕ} (h : StrothS
     InCatalog G := by
   rcases h with h | ⟨s, m, hs, hm, h⟩ | ⟨s, hs, h⟩
   · exact ClassicalModels.statedClassicalModel_PSU_inCatalog G 4 2 f
-      (statedClassicalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   · exact hb.inCatalog_of_lieModel_omega hs hm h
   · exact hb.inCatalog_of_lieModel_even hs h
 
@@ -213,8 +202,8 @@ theorem item3_10_of_gf2nType (hGF2n : GF2nTypeStatement) (hb : Item310Bridges) :
     PartTwo.Sec6.Item3_10 := by
   intro G _ _ hsimple hnonab hK hchar M hM V hV hTI
   have := hsimple
-  have hK' : IsKProper G := ComponentClassification.CatalogueKProper.isKProper_of_kProper hK
-  have hchar' : IsCharacteristicPType G 2 := (GH74.isCharTwoType_iff).mp hchar
+  have hK' : IsKProper G := LocalAnalysis.ComponentInitial.isKProper_of_kProper hK
+  have hchar' : IsCharacteristicPType G 2 := (Assembly.isCharTwoType_iff_isCharacteristicPType).mp hchar
   exact hb.inCatalog_of_gf2nTypeConclusion
     (hGF2n G hnonab hK' hchar' M hM V hV (isTI_of_forall hTI)).1
 

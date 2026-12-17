@@ -3,6 +3,7 @@ module
 
 public import Certificates.Data.Kernel.ON8138.Defs
 public import CFSG.RankThree.Native.ONTripleAutSpBase
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -63,14 +64,6 @@ theorem bitK_eq (m d : Nat) : bitK m d = m.testBit d := by
 theorem bitK_land (m m' d : Nat) : bitK (Nat.land m m') d = (bitK m d && bitK m' d) := by
   rw [bitK_eq, bitK_eq, bitK_eq]
   exact Nat.testBit_land m m' d
-
-theorem nadd (a b : ℕ) : Nat.add a b = a + b := rfl
-
-theorem nmul (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-theorem ndiv (a b : ℕ) : Nat.div a b = a / b := rfl
-
-theorem nmod (a b : ℕ) : Nat.mod a b = a % b := rfl
 
 theorem dg_eq (c k : Nat) : dg c k = c / 3 ^ k % 3 := rfl
 
@@ -143,7 +136,7 @@ theorem ent_eq (a b : ℕ) (i j : Fin 4) :
   have h1 : (4 * i.val + j.val) / 4 = i.val := by omega
   have h2 : (4 * i.val + j.val) % 4 = j.val := by omega
   unfold ent
-  simp only [nadd, nmul, ndiv, nmod, h1, h2]
+  simp only [CFSG.r_add, CFSG.r_mul, CFSG.ndiv_eq, CFSG.nmod_eq, h1, h2]
 
 theorem decK_mulK (a b : ℕ) : decK (mulK a b) = decK a * decK b := by
   ext i j
@@ -251,7 +244,7 @@ theorem dg_codeK {a b c d : ℕ} (ha : a < 81) (hb : b < 81) (hc : c < 81) (_hd 
     (i j : Fin 4) :
     dg (codeK a b c d) (4 * i.val + j.val) = (![a, b, c, d] i) / 3 ^ j.val % 3 := by
   rw [dg_eq]
-  simp only [codeK, nadd, nmul]
+  simp only [codeK, CFSG.r_add, CFSG.r_mul]
   fin_cases i <;> fin_cases j <;> simp <;> omega
 
 theorem decK_codeK {a b c d : ℕ} (ha : a < 81) (hb : b < 81) (hc : c < 81) (hd : d < 81) :
@@ -291,7 +284,7 @@ theorem pairK_eq (x y : ℕ) : pairK x y = (ThreeQRel.threePair omegaZ (vdec x) 
   obtain ⟨x0, x1, x2, x3⟩ := hv x
   obtain ⟨y0, y1, y2, y3⟩ := hv y
   rw [x0, x1, x2, x3, y0, y1, y2, y3]
-  simp only [pairK, nadd, nmul, nmod]
+  simp only [pairK, CFSG.r_add, CFSG.r_mul, CFSG.nmod_eq]
   rw [← ZMod.val_natCast]
   congr 1
   push_cast

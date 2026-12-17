@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelUTorus
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
 import CFSG.Quasithin.Background.HSecQuot
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixIn
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,36 +20,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open CFSG.Quasithin.H.SecQ
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
-
-private theorem borel86_data_congr_apply_apply {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (γ : MulAut S) (x : S) :
-    MulAut.congr e γ (e x) = e (γ x) := by
-  simp [MulAut.congr_apply]
-
-private theorem borel86_data_congr_conj {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext x
-  conv_lhs => rw [← e.apply_symm_apply x]
-  rw [borel86_data_congr_apply_apply]
-  simp [MulAut.conj_apply]
-
-private theorem borel86_data_congr_mem_range {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (γ : MulAut S) :
-    MulAut.congr e γ ∈ (MulAut.conj : S' →* MulAut S').range ↔
-      γ ∈ (MulAut.conj : S →* MulAut S).range := by
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨e.symm y, ?_⟩
-    ext x
-    apply e.injective
-    have hx := congrArg (fun f : MulAut S' => f (e x)) hy
-    rw [MulAut.conj_apply, borel86_data_congr_apply_apply] at hx
-    rw [MulAut.conj_apply]
-    simp only [map_mul, map_inv, MulEquiv.apply_symm_apply]
-    exact hx
-  · rintro ⟨s, rfl⟩
-    exact ⟨e s, (borel86_data_congr_conj e s).symm⟩
 
 theorem BorelLieFacts.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {t : S}
     (h : BorelLieFacts S' (e t)) : BorelLieFacts S t where
@@ -66,21 +37,21 @@ theorem BorelLieFacts.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃*
   out α β hαt hβt hα hβ hαβ hαo hβo := by
     set α' := MulAut.congr e α with hα'
     set β' := MulAut.congr e β with hβ'
-    have hαt' : α' (e t) = e t := by rw [hα', borel86_data_congr_apply_apply, hαt]
-    have hβt' : β' (e t) = e t := by rw [hβ', borel86_data_congr_apply_apply, hβt]
+    have hαt' : α' (e t) = e t := by rw [hα', congr_apply_mk, hαt]
+    have hβt' : β' (e t) = e t := by rw [hβ', congr_apply_mk, hβt]
     have hα2 : α' * α' = 1 := by rw [hα', ← map_mul, hα, map_one]
     have hβ2 : β' * β' = 1 := by rw [hβ', ← map_mul, hβ, map_one]
     have hαβ' : α' * β' = β' * α' := by rw [hα', hβ', ← map_mul, ← map_mul, hαβ]
     have hαo' : α' ∉ (MulAut.conj : S' →* MulAut S').range := fun hh =>
-      hαo ((borel86_data_congr_mem_range e α).mp (by simpa only [hα'] using hh))
+      hαo ((congr_mem_range_iff e α).mp (by simpa only [hα'] using hh))
     have hβo' : β' ∉ (MulAut.conj : S' →* MulAut S').range := fun hh =>
-      hβo ((borel86_data_congr_mem_range e β).mp (by simpa only [hβ'] using hh))
+      hβo ((congr_mem_range_iff e β).mp (by simpa only [hβ'] using hh))
     have hres := h.out α' β' hαt' hβt' hα2 hβ2 hαβ' hαo' hβo'
-    refine (borel86_data_congr_mem_range e (α * β)).mp ?_
+    refine (congr_mem_range_iff e (α * β)).mp ?_
     simpa only [hα', hβ', map_mul] using hres
   fix α g hα2 hg hαt hfix := by
     set α' := MulAut.congr e α with hα'
-    have hαt' : α' (e t) = e t := by rw [hα', borel86_data_congr_apply_apply, hαt]
+    have hαt' : α' (e t) = e t := by rw [hα', congr_apply_mk, hαt]
     have hα2' : α' * α' = 1 := by rw [hα', ← map_mul, hα2, map_one]
     have hg' : e g * e g = 1 := by rw [← map_mul, hg, map_one]
     have hfix' : ∀ s' : S', α' (s' * e t * s'⁻¹) = s' * e t * s'⁻¹ ↔
@@ -88,7 +59,7 @@ theorem BorelLieFacts.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃*
       intro s'
       set u := e.symm s' * t * (e.symm s')⁻¹ with hu
       have hw : s' * e t * s'⁻¹ = e u := by rw [hu]; simp [mul_assoc]
-      rw [hα', hw, borel86_data_congr_apply_apply]
+      rw [hα', hw, congr_apply_mk]
       have h1 := hfix (e.symm s')
       constructor
       · intro hh
@@ -98,7 +69,7 @@ theorem BorelLieFacts.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃*
         have hh' : g * u = u * g := e.injective (by simpa only [map_mul] using hh)
         exact congrArg e (h1.mpr hh')
     have hres := h.fix α' (e g) hα2' hg' hαt' hfix'
-    exact (borel86_data_congr_mem_range e α).mp (by simpa only [hα'] using hres)
+    exact (congr_mem_range_iff e α).mp (by simpa only [hα'] using hres)
   borel P hP := by
     let P' : Sylow 2 S' :=
       P.comapOfInjective e.symm.toMonoidHom e.symm.injective

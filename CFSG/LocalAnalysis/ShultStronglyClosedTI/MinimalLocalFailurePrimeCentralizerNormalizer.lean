@@ -58,7 +58,7 @@ theorem pSubgroup_maximal_of_fixed_pair {G Ω : Type*} [Group G] [Finite G]
   have hlt : P.subgroupOf P' < ⊤ :=
     lt_top_iff_ne_top.2 fun htop => hne (le_antisymm (subgroupOf_eq_top.1 htop) hPP')
   have := hP'.isNilpotent
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   rw [← subgroupOf_normalizer_eq hPP', mem_subgroupOf] at hyN
   rw [mem_subgroupOf] at hyP
   have hyN' : zpowers (y : G) ≤ normalizer (P : Set G) := zpowers_le.2 hyN

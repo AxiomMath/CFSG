@@ -33,7 +33,7 @@ theorem conjB_le_QB_of_L2 (h34 : Stroth34Statement) (h311a : Stroth311aStatement
   have hs : Sec5Hyp hc n x := ⟨cfg.hs.toSec5.width, cfg.hs.toSec5.n_gt, cfg.hs.toSec5.noA2,
     cfg.hs.toSec5.gen, hxL, hxQ⟩
   by_cases hSL : SLNat hc x
-  · exact (sec39_conjB_le_Vt cfg.hh hxLh).trans (stroth310SL_of_34 h34 G M Q Z B hc n x hs hSL)
+  · exact (aux_le_Vt cfg.hh hxLh).trans (stroth310SL_of_34 h34 G M Q Z B hc n x hs hSL)
   rcases conj_le_QB_or_eq_Rt h34 hX h311a hs hSL (m₁ := 1) (m₂ := h) M.one_mem cfg.hh
     (by rw [conjSubgroup_one]; exact hxL) hxLh (by rw [conjSubgroup_one]; exact cfg.hne) with
     h1 | ⟨hR, hcount⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL33Gen
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,9 +13,6 @@ open Subgroup CFSG.GH74 CFSG.GH74.E2 CFSG.Open CFSG.ABGLocalTools
   CFSG.ComponentClassification.AschbacherTightEmbedding
 
 variable {H : Type} [Group H]
-
-theorem normalizerMonoidHom_apply_coe {B : Subgroup H} (g : normalizer (B : Set H)) (b : B) :
-    ((B.normalizerMonoidHom g b : B) : H) = (g : H) * b * (g : H)⁻¹ := rfl
 
 theorem le_sup_inf_centralizer {B : Subgroup H} (hB : ShapeL33 ↥B) {u v : H}
     (hu : u ∈ normalizer (B : Set H)) (hv : v ∈ normalizer (B : Set H)) (hu2 : u ^ 2 = 1)
@@ -31,7 +29,7 @@ theorem le_sup_inf_centralizer {B : Subgroup H} (hB : ShapeL33 ↥B) {u v : H}
     intro b hb
     have h := congrArg (fun φ : MulAut B => ((φ ⟨b, hb⟩ : B) : H)) hg
     simp only [MulAut.one_apply] at h
-    rw [normalizerMonoidHom_apply_coe] at h
+    rw [normalizerMonoidHom_val] at h
     calc b * (g : H) = (g : H) * b * (g : H)⁻¹ * (g : H) := by rw [h]
       _ = (g : H) * b := by group
   have hU2 : f U ^ 2 = 1 := by
@@ -60,7 +58,7 @@ theorem le_sup_inf_centralizer {B : Subgroup H} (hB : ShapeL33 ↥B) {u v : H}
     rintro g _ ⟨b, hb, rfl⟩
     refine ⟨b.2, mem_centralizer_singleton_iff.2 ?_⟩
     have h := congrArg (fun x : B => (x : H)) (mem_fixSubgroup.1 hb)
-    rw [normalizerMonoidHom_apply_coe] at h
+    rw [normalizerMonoidHom_val] at h
     calc (b : H) * (g : H) = (g : H) * b * (g : H)⁻¹ * (g : H) := by rw [h]
       _ = (g : H) * b := by group
   intro x hx
@@ -85,9 +83,6 @@ theorem exists_two_ne_one {T : Subgroup H} (hT : 4 ≤ Nat.card T) :
   rw [Finset.mem_erase] at ha hb
   refine ⟨a, a.2, b, b.2, fun h => ha.1 (Subtype.ext h), fun h => hb.1 (Subtype.ext h),
     fun h => hab (Subtype.ext h)⟩
-
-theorem commute_of_elemAbelian {T : Subgroup H} (hT : IsElemAbelian 2 T) {u v : H} (hu : u ∈ T)
-    (hv : v ∈ T) : u * v = v * u := CFSG.Open.IsElemAbelian.comm hT hu hv
 
 theorem shapeL33_simple {B : Type} [Group B] (hB : ShapeL33 B) :
     IsSimpleGroup B ∧ Nat.card B = 5616 := by
@@ -125,7 +120,7 @@ theorem not_le_of_isTwoNilpotent {B X : Subgroup H} (hB : ShapeL33 ↥B)
 theorem l33_hypII (A : Type) [Group A] (hA : ShapeL33 A) : AS76b.HypII A := by
   intro H _ _ B T ⟨eB⟩ hNF hST
   exfalso
-  have hB : ShapeL33 ↥B := lieModel_of_mulEquiv eB.symm hA
+  have hB : ShapeL33 ↥B := Blueprint.LieModel.of_mulEquiv eB.symm hA
   obtain ⟨hsimple, hcard⟩ := shapeL33_simple hB
   obtain ⟨hTel, hT4, hTN, hTC⟩ := hNF
   obtain ⟨X, hXle, hTX, hX2, hXt⟩ := hST
@@ -184,7 +179,7 @@ theorem l33_hypII (A : Type) [Group A] (hA : ShapeL33 A) : AS76b.HypII A := by
         simpa using hx)
       exact mem_subgroupOf.1 this
   have hgen := le_sup_inf_centralizer hB (hTN hu) (hTN hv) (hTel.2 u hu) (hTel.2 v hv)
-    (commute_of_elemAbelian hTel hu hv) (hfaith u hu hu1) (hfaith v hv hv1)
+    (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hTel hu hv) (hfaith u hu hu1) (hfaith v hv hv1)
     (hfaith (u * v) (mul_mem hu hv) huv1)
   have hBN : B ≤ normalizer (X : Set H) := hgen.trans (sup_le (sup_le (hCN u hu hu1)
     (hCN v hv hv1)) (hCN (u * v) (mul_mem hu hv) huv1))

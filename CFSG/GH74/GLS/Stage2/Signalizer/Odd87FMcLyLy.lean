@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87QuotFaith
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,7 +21,7 @@ theorem noQuotCfg_Ly
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
   have hcard : Nat.card Y = 51765179004000000 := by
-    rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.Ly.card_Ly
+    rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.Ly.card_Ly'
   have hinner : ∀ φ : MulAut NativeSporadic.Ly, ∃ g : NativeSporadic.Ly, φ = MulAut.conj g := fun φ => by
     obtain ⟨g, hg⟩ := (Subgroup.eq_top_iff' _).mp
       CFSG.ComponentClassification.RestrictedStd.Spor.lyOuterTrivialInput φ

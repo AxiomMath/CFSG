@@ -105,30 +105,6 @@ private theorem s16e_d3_rho_surjective {A : Subgroup (MulAut W)} {ι : Type} [Fi
   apply hinj
   exact (s16e_d3_rho_spec hinj hperm ⟨g, hg⟩ i).symm.trans (hgπ i)
 
-private lemma s16e_d3_stab_of_map_eq {U : Subgroup W} {φ : MulAut W}
-    (h : U.map φ.toMonoidHom = U) : φ ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
-
-private lemma s16e_d3_map_eq_of_mem_stab {U : Subgroup W} {φ : MulAut W}
-    (h : φ ∈ stabSub U) : U.map φ.toMonoidHom = U := by
-  apply le_antisymm
-  · rintro _ ⟨u, hu, rfl⟩
-    exact (mem_stabSub.mp h u).2 hu
-  · intro u hu
-    refine Subgroup.mem_map.2 ⟨φ.symm u, ?_, by simp⟩
-    exact (mem_stabSub.mp h (φ.symm u)).mp (by simpa using hu)
-
 theorem s16e_d3_cfg_of_symSumOfConj [Finite W] {A : Subgroup (MulAut W)} {r m : ℕ}
     (h : SymSumOfConj A (⊤ : Subgroup W) r m) :
     ∃ (Δ : Fin (r + 1) → Subgroup W) (σ : ↥A →* Equiv.Perm (Fin (r + 1))),
@@ -168,14 +144,14 @@ theorem s16e_d3_mem_ker_iff [Finite W] {A : Subgroup (MulAut W)} {r m : ℕ}
     obtain ⟨hgA, hgstab⟩ := hg
     refine ⟨hgA, Equiv.ext fun i => ?_⟩
     have hmap : (Δ i).map (⟨g, hgA⟩ : ↥A).1.toMonoidHom = Δ i :=
-      s16e_d3_map_eq_of_mem_stab (hgstab i)
+      Quasithin.n7_map_eq_of_mem_stabSub (hgstab i)
     have h2 := h.map_eq ⟨g, hgA⟩ i
     rw [hmap] at h2
     exact h.inj h2.symm
   · rintro ⟨hgA, hσ⟩
     rw [s16e_d3_ker, Subgroup.mem_inf, Subgroup.mem_iInf]
     refine ⟨hgA, fun i => ?_⟩
-    apply s16e_d3_stab_of_map_eq
+    apply s16e_twoO_mem_stabSub
     rw [h.map_eq ⟨g, hgA⟩ i, hσ]
     rfl
 

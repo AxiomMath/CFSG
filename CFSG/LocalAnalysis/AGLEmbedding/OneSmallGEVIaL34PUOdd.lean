@@ -75,10 +75,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M H R : Subg
   {Rbar : Sylow p (H ⧸ primeComplementCore (G := H) p)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
 
-omit [Finite G] in
-theorem mem_pCore_two_iff_mem_pCoreOf {H : Subgroup G} (x : H) :
-    x ∈ CFSG.pCore 2 ↥H ↔ (x : G) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff x).symm
-
 theorem glbPrimeCore_subgroupOf_eq (p : ℕ) (H : Subgroup G) :
     (GLBPrimeCore p H).subgroupOf H = primeComplementCore (G := H) p := by
   ext x
@@ -124,7 +120,7 @@ theorem commutator_mem_twoCore_of_primeCore_le (hN : GLBPrimeCore p H ≤ M) {w 
     refine pCoreOf_le_of_normal_subgroupOf 2 W H (glbPrimeCore_le p H) ?_
     rw [glbPrimeCore_subgroupOf_eq]
     infer_instance
-  exact (mem_pCore_two_iff_mem_pCoreOf _).mpr (hWH (hD ⟨hcW, hcU⟩))
+  exact (Quasithin.szN4_mem_pCore_iff _).mpr (hWH (hD ⟨hcW, hcU⟩))
 
 theorem pCore_two_le_primeComplementCore {H : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     CFSG.pCore 2 ↥H ≤ primeComplementCore (G := H) p := by
@@ -330,7 +326,7 @@ theorem exists_weakBlock_twoCore_inf_of_primeCore_le (hHM : pCoreOf 2 H ≤ M)
     refine le_antisymm (fun u hu => ?_) (twoCore_le_twoCore_inf_of_le hHM)
     have huH : u ∈ H := (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (H ⊓ M)).trans
       inf_le_left hu
-    exact (mem_pCore_two_iff_mem_pCoreOf ⟨u, huH⟩).mp
+    exact (Quasithin.szN4_mem_pCore_iff ⟨u, huH⟩).mp
       (hle (Subgroup.mem_subgroupOf.mpr hu))
   rcases exists_component_not_le_normalizer_or_not_le_centralizer hU2 hUQ with
     ⟨Lb, hLb, hnot⟩ | hodd

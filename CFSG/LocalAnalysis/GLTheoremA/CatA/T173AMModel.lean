@@ -5,6 +5,7 @@ import CFSG.Adapters.StatedSLPerfect
 import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearMat
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,14 +18,6 @@ open scoped commutatorElement MatrixGroups Matrix
 private theorem largeEvenScalars_eq_center {d : ℕ} {F : Type} [Field F] :
     LargeEvenScalars (Fin d) F = Subgroup.center (GL (Fin d) F) := by
   rw [largeEvenScalars_def, ← Matrix.GeneralLinearGroup.center_eq_range_scalar]
-
-private theorem odd_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  refine ⟨2 ^ (m - 1) - 1, ?_⟩
-  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by
-    conv_lhs => rw [← Nat.sub_add_cancel hm]
-    rw [pow_add, pow_one, mul_comm]
-  have hpos : 1 ≤ 2 ^ (m - 1) := Nat.one_le_pow _ _ (by norm_num)
-  omega
 
 private theorem card_scalars_subgroupOf_dvd {d : ℕ} {F : Type} [Field F] [Finite F]
     (H : Subgroup (GL (Fin d) F)) :
@@ -276,7 +269,7 @@ theorem lin_model_facts {d n : ℕ} {F : Type} [Field F] [Finite F] (hF : Nat.ca
   · exact center_proj_eq_bot _ hb
   · have hodd : Odd (Nat.card F - 1) := by
       rw [hF]
-      exact odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     exact odd_card_proj_ker _ hodd
 
 theorem uni_model_facts {d n : ℕ} {F : Type} [Field F] [Finite F] (hF : Nat.card F = (2 ^ n) ^ 2)
@@ -321,7 +314,7 @@ theorem uni_model_facts {d n : ℕ} {F : Type} [Field F] [Finite F] (hF : Nat.ca
   · exact center_proj_eq_bot _ hb
   · have hodd : Odd (Nat.card F - 1) := by
       rw [hF, ← pow_mul]
-      exact odd_two_pow_sub_one (by omega)
+      exact odd_two_pow_sub_one' (by omega)
     exact odd_card_proj_ker _ hodd
 
 end CFSG.LocalAnalysis.GLTheoremA.T173A

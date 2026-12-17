@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44End
 import CFSG.RankThree.SubgroupLists.SL2Perfect
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.LocalAnalysis.SectionRank.Ccomm.Centralization
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG Matrix CFSG.OrderReductions.FrattiniAutomorphisms
 open scoped MatrixGroups commutatorElement
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem GL_comm_of_le_one {R : Type*} [CommRing R] {d : ℕ} (hd : d ≤ 1) (a b : GL (Fin d) R) :
-    a * b = b * a :=
-  CFSG.SectionRank.Ccomm.GL_comm_of_le_one hd a b
 
 omit [Finite X] in
 theorem CriticalAt.commutator_le_center {p : ℕ} {D : Subgroup X} (h : CriticalAt p D) :
@@ -52,8 +50,8 @@ theorem linearOutcome_of_criticalAt (hK : Group.IsSolvable K) {p : ℕ} [hp : Fa
       exact hd
     rwa [CFSG.RankThree.PartTwo.pRank_eq_of_isMulCommutative hp.out
       (CFSG.RankThree.PartTwo.quotient_pow_eq_one hexp _)
-      CFSG.RankThree.PartTwo.isMulCommutative_quotient_commutator hd'] at h1
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := V)
+      instIsMulCommutativeQuotientSubgroupCommutator hd'] at h1
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := V)
     (fun a b => hcomm.is_comm.comm a b) hpow hd
   set ρ : X →* GL (Fin d) (ZMod p) :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp h.frattiniAct
@@ -85,7 +83,7 @@ theorem linearOutcome_of_criticalAt (hK : Group.IsSolvable K) {p : ℕ} [hp : Fa
       by_contra hd2'
       apply hne
       have hcomm' : ∀ a b : ρ.range, a * b = b * a := fun a b =>
-        Subtype.ext (GL_comm_of_le_one (by omega) _ _)
+        Subtype.ext (gl_comm_of_le_one (by omega) _ _)
       have : IsMulCommutative ρ.range := ⟨⟨hcomm'⟩⟩
       have : Subsingleton ρ.range := Group.IsPerfect.subsingleton_of_isMulCommutative
       rw [eq_bot_iff]

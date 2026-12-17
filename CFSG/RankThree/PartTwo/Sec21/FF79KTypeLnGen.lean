@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214Lin2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -106,27 +108,6 @@ theorem E9Data.b_ne_b2 (h : E9Data a b) : b ≠ b ^ 2 := by
   have := h.dist 0 1 0 2 (by simpa using hab)
   exact absurd this.2 (by decide)
 
-theorem mem_normalizer_of_forall_conj_mem [Finite H] {K : Subgroup H} {j : H}
-    (h : ∀ x ∈ K, j * x * j⁻¹ ∈ K) : j ∈ Subgroup.normalizer (K : Set H) := by
-  have hle : K.map (MulAut.conj j).toMonoidHom ≤ K := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card (K.map (MulAut.conj j).toMonoidHom) = Nat.card K :=
-    Subgroup.card_map_of_injective (MulAut.conj j).injective
-  have heq : K.map (MulAut.conj j).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h x hx
-  · intro hx
-    have hx' : j * x * j⁻¹ ∈ K.map (MulAut.conj j).toMonoidHom := by rw [heq]; exact hx
-    obtain ⟨y, hy, hyx⟩ := hx'
-    have : y = x := (MulAut.conj j).injective hyx
-    rw [← this]
-    exact hy
-
 theorem conj_eq_of {j y z : H} (h : j * y = z * j) : MulAut.conj j y = z := by
   rw [MulAut.conj_apply, h, mul_assoc, mul_inv_cancel, mul_one]
 
@@ -190,13 +171,7 @@ theorem NormData.jk_mem (D : NormData a b r₁ r₂ w) (k : Fin 8) :
         D.toE9Data.b2_mem]
     intro x hx
     exact conj_mem_of_gens hA.1 hA.2 x hx
-  exact mem_normalizer_of_forall_conj_mem hq
-
-omit [Finite H] in
-theorem pow_two_sq_of_pow_three {x : H} (hx3 : x ^ 3 = 1) : (x ^ 2) ^ 2 = x := by
-  rw [← pow_mul]
-  conv_rhs => rw [← mul_one x, ← hx3]
-  group
+  exact mem_normalizer_of_forall hq
 
 omit [Finite H] in
 theorem bad_pair {a b x : H} {c : H ≃* H} (hx3 : x ^ 3 = 1) (hab : b ≠ a) (hab2 : b ≠ a ^ 2)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,21 +12,12 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10P34
 open CFSG.Open CFSG.Quasithin
 open scoped MatrixGroups
 
-theorem odd_mem_of_index_two {X : Type*} [Group X] {H : Subgroup X} (hH : H.index = 2) {x : X}
-    (hx : Odd (orderOf x)) : x ∈ H := by
-  obtain ⟨k, hk⟩ := hx
-  have h1 : x = (x ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [h1]
-  exact H.pow_mem (Subgroup.sq_mem_of_index_two hH x) _
-
 theorem oTwoUpper_ne_of_index_two {A : Type*} [Group A] {Y : Subgroup A} {N : Subgroup ↥Y}
     (hN : N.index = 2) : oTwoUpper Y ≠ Y := by
   intro h
   have hle : oTwoUpper Y ≤ N.map Y.subtype := by
     refine (Subgroup.closure_le _).mpr fun y hy => ?_
-    refine ⟨⟨y, hy.1⟩, odd_mem_of_index_two hN ?_, rfl⟩
+    refine ⟨⟨y, hy.1⟩, mem_of_odd_of_index_two hN ?_, rfl⟩
     rw [Subgroup.orderOf_mk]
     exact hy.2
   rw [h] at hle

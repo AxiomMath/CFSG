@@ -2,7 +2,7 @@ module
 
 public import Certificates.Kernel.OmegaEight.Bridge3009
 public import Certificates.Kernel.OmegaEight.Om0Gen118003K
-public import Certificates.Certificate3119
+public import Certificates.Data.CFSGNative.J1.Certificate
 
 public section
 
@@ -61,8 +61,5 @@ end CertificateChecks.KernelO8
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate118003 : CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om0Check.om0GenCheck () = true :=
-  KernelO8.om0Gen_k
 
 end Certificates

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.CarterFS79Setup
 public import CFSG.GroupTheory.PGroupCommutingConjugate
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -12,26 +13,6 @@ open scoped Pointwise
 
 variable {H : Type} [Group H] [Finite H]
 variable {b t b₁ b₂ : H} {J : Subgroup H}
-
-omit [Finite H] in
-private theorem conjBy_zpowers (g b : H) :
-    conjBy g (Subgroup.zpowers b) = Subgroup.zpowers (g * b * g⁻¹) :=
-  MonoidHom.map_zpowers _ _
-
-omit [Finite H] in
-private theorem eq_or_eq_inv_of_mem_zpowers {b : H} (hb : orderOf b = 3) {x : H}
-    (hx : x ∈ Subgroup.zpowers b) (hx1 : x ≠ 1) : x = b ∨ x = b⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hb] at hx1 ⊢
-  have hk : (k % ((3 : ℕ) : ℤ)) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨
-      k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with h0 | h0 | h0 <;> rw [h0] at hx1 ⊢
-  · exact absurd (zpow_zero b) hx1
-  · left; exact zpow_one b
-  · right
-    have hb3 : b ^ 3 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hb3])
 
 theorem FS79Hyp.weaklyClosed_sylow (h : FS79Hyp b t b₁ b₂ J)
     {M : Subgroup H} (_hbM : Subgroup.zpowers b ≤ M) (P : Sylow 3 M)
@@ -67,7 +48,7 @@ theorem FS79Hyp.weaklyClosed_sylow (h : FS79Hyp b t b₁ b₂ J)
       simpa [y, gH, x] using hh
     have hyCen : y ∈ Cen b := Subgroup.mem_centralizer_singleton_iff.mpr hgcommH
     have hy_le : Subgroup.zpowers y ≤ Cen b := Subgroup.zpowers_le.mpr hyCen
-    have hconj : conjBy gH (Subgroup.zpowers b) = Subgroup.zpowers y := conjBy_zpowers gH b
+    have hconj : conjBy gH (Subgroup.zpowers b) = Subgroup.zpowers y := S36.conjBy_zp gH b
     have hleNor : conjBy gH (Subgroup.zpowers b) ≤ Nor (Subgroup.zpowers b) := by
       rw [hconj]
       exact hy_le.trans h.cen_le_nor
@@ -89,7 +70,7 @@ theorem FS79Hyp.weaklyClosed_sylow (h : FS79Hyp b t b₁ b₂ J)
       calc b = gH⁻¹ * (gH * b * gH⁻¹) * gH := by group
         _ = gH⁻¹ * (1 : H) * gH := by rw [hy1']
         _ = 1 := by group
-    rcases eq_or_eq_inv_of_mem_zpowers hordb hy_mem hy_ne_one with hyb | hybinv
+    rcases eq_or_eq_inv_of_mem_zpowers' hordb hy_mem hy_ne_one with hyb | hybinv
     · exact hgneH hyb
     ·
       obtain ⟨k, hk⟩ := hP'p.exists_pow_pow_eq_one g

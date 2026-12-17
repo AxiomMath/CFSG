@@ -55,9 +55,6 @@ theorem exists_comap_socle (T : Subgroup A) [T.Normal] (hTs : IsSimpleGroup ↥T
 section Thm6Step
 
 
-theorem cit3Below_mono_R {m n : ℕ} (h : m ≤ n) (hn : CIT3Below n) : CIT3Below m :=
-  fun Y _ _ hY Λ hΛ => hn Y (lt_of_lt_of_le hY h) Λ hΛ
-
 omit [Finite A] in
 theorem twoSubgroupsFourGenerated_socle {r n : ℕ} (hr : 4 ≤ r) (hA : CIT3Below n)
     (hB : TightBelowR r n) (h6 : ∀ m, TightLargeEdgeSR r m) (T : Subgroup A) [T.Normal]
@@ -84,7 +81,7 @@ theorem twoSubgroupsFourGenerated_socle {r n : ℕ} (hr : 4 ≤ r) (hA : CIT3Bel
       simpa using congrArg (fun x => e (hF' x)) h)⟩
   have hne' : ¬ TwoSubgroupsFourGenerated ↥(genFittingFStar Y) := fun h =>
     hne (twoSubgroupsFourGenerated_of_mulEquiv e (twoSubgroupsFourGenerated_of_mulEquiv hF' h))
-  exact h6 (Nat.card Y) (cit3Below_mono_R hY.le hA)
+  exact h6 (Nat.card Y) (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hY.le hA)
     (fun Z _ _ hZ => hB Z (lt_of_lt_of_le hZ hY.le)) Y rfl hnab R S t hd hc hnO hne' hE
 
 end Thm6Step

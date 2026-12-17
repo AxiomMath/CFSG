@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AHS29A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AM13B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -108,17 +109,6 @@ theorem m11_fourGrp_sq (h : Ctx0 t L S x₁ x₂ lam rho) {g : G} (hg : g ∈ fo
   have := h.wreath.fourGrp_eq_omega.2.1.2 g hg
   rwa [pow_two] at this
 
-omit [Finite G] in
-theorem m11_fourGrp_le_B (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  have hx₁ : x₁ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  have hx₂ : x₂ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  refine (Subgroup.closure_le _).mpr ?_
-  intro g hg
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-  rcases hg with rfl | rfl
-  · exact Subgroup.pow_mem _ hx₁ 2
-  · exact Subgroup.pow_mem _ (Subgroup.mul_mem _ hx₁ hx₂) 2
-
 theorem m11_fourGrp_le_Y (h : L41GPh10 t L S x₁ x₂ lam rho) :
     fourGrp x₁ x₂ ≤ l41Y t x₁ x₂ rho := fun _g hg =>
   (m11_mem_Y_iff h).mpr ⟨h.rfacts.fourGrp_le hg, m11_fourGrp_sq h.toCtx0 hg⟩
@@ -144,51 +134,11 @@ theorem m11_Y_inf_cent_t (h : L41GPh10 t L S x₁ x₂ lam rho) :
   · intro g hg
     refine Subgroup.mem_inf.mpr ⟨m11_fourGrp_le_Y h hg, ?_⟩
     rw [mem_invCent_iff]
-    exact (m13_t_comm_base h.toL41GPh5 (m11_fourGrp_le_B x₁ x₂ hg)).symm
-
-omit [Finite G] in
-theorem m11_mem_closure_pair_iff {a b k : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : k ∈ closure ({a, b} : Set G) ↔ k = 1 ∨ k = a ∨ k = b ∨ k = a * b := by
-  have ha1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb1 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have e1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have e2 : b * a = a * b := hab.symm
-  have e3 : b * (a * b) = a := by rw [hab, ← mul_assoc, hb, one_mul]
-  have e4 : a * b * a = b := by rw [hab, mul_assoc, ha, mul_one]
-  have e5 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have e6 : a * b * (a * b) = 1 := by rw [mul_assoc, e3, ha]
-  constructor
-  · intro hk
-    induction hk using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with hx | hx
-      · exact Or.inr (Or.inl hx)
-      · exact Or.inr (Or.inr (Or.inl hx))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-        simp only [one_mul, mul_one, ha, hb, e1, e2, e3, e4, e5, e6, true_or,
-          or_true]
-    | inv x _ hx =>
-      rcases hx with hx | hx | hx | hx <;> rw [hx]
-      · simp
-      · rw [ha1]
-        simp
-      · rw [hb1]
-        simp
-      · rw [mul_inv_rev, hb1, ha1, e2]
-        simp
-  · rintro (hk | hk | hk | hk) <;> rw [hk]
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
+    exact (m13_t_comm_base h.toL41GPh5 (pt_four_le_base x₁ x₂ hg)).symm
 
 theorem m11_mem_K_iff (h : L41GPh5 t L S x₁ x₂ lam rho) {k : G} :
     k ∈ closure ({t, lam} : Set G) ↔ k = 1 ∨ k = t ∨ k = lam ∨ k = t * lam :=
-  m11_mem_closure_pair_iff (t_mul_self h.hyp) (n4_lam_sq h.toCtx0)
+  m11_mem_closure_pair_iff (S4B.p12a_hyp_t_sq h.hyp) (n4_lam_sq h.toCtx0)
     (m13_t_comm_L h (generators_mem_L h.toCtx0).2.2)
 
 theorem m11_K_le_nR (h : L41GPh8 t L S x₁ x₂ lam rho) :
@@ -250,7 +200,7 @@ theorem m11_conj_Y (h : L41GPh10 t L S x₁ x₂ lam rho) {g : G}
 theorem m11_mem_normalizer_Y (h : L41GPh10 t L S x₁ x₂ lam rho) {g : G}
     (hg : g ∈ normalizer ((l41R t x₁ x₂ rho : Subgroup G) : Set G)) :
     g ∈ normalizer ((l41Y t x₁ x₂ rho : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _u hu => m11_conj_Y h hg hu
+  HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun _u hu => m11_conj_Y h hg hu
 
 end Y11A
 

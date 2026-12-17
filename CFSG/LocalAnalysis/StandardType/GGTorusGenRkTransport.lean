@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModelCoprime
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnit63Main
 public import CFSG.LocalAnalysis.StandardType.GGTBJTwoNodeUnitaryDatum
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenCore
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -375,7 +376,7 @@ theorem GGResHyp.prime_dvd_J_of_unitary_K_exactThree
   have hWK : GGWeylTypeData r (Nat.card ↥(ggAutomizer K Bs))
       (Nat.card ↥(Subgroup.center ↥(ggAutomizer K Bs))) := by
     have h0 := ggWeylTypeData_of_isWeylMatrix
-      (ggHLT_weyl_A (n := r) (by omega))
+      (ggResII_isWeyl_A (m := r) (by omega))
     have hc := Nat.card_congr eK.toEquiv
     have hz := Nat.card_congr (Subgroup.centerCongr eK).toEquiv
     simpa [hc, hz] using h0
@@ -439,7 +440,7 @@ theorem exists_root_kernel_of_centralizing
       rw [hgen]
       exact Subgroup.subset_closure ⟨i, rfl⟩
     have hfix : φ i ⟨g, hgBs⟩ = ⟨g, hgBs⟩ :=
-      ggResI_automizer_fix hgBs hgX (φ i) hmem
+      ggResII_automizer_fix hgBs hgX (φ i) hmem
     have hfixlin : ggLin (p := p) ι (φ i) v = v := by
       dsimp only [v]
       exact (ggLin_fix_iff (p := p) ι (φ i) ⟨g, hgBs⟩).mp hfix

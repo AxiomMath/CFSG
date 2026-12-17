@@ -173,7 +173,7 @@ private theorem actW'End_mul (H : Subgroup (GL (Fin 3) F))
   apply Subtype.ext
   simp only [actW'End, LinearMap.coe_restrict_apply, mul_apply_eq_comp, LinearMap.comp_apply,
     map_mul, Units.val_mul]
-  rw [Matrix.toLin'_mul, LinearMap.comp_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply]
   have hzero : (W'.projection W hcompl.symm)
       ((actEnd H g : Module.End F (Fin 3 → F))
         ((actEnd H h : Module.End F (Fin 3 → F)) w -

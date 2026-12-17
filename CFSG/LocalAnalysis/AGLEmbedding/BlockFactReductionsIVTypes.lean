@@ -117,7 +117,7 @@ theorem pow_three_eq_one_of_mulEquiv_alt_seven {Y : Type*} [Group Y]
     obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1
       ((Equiv.Perm.dvd_of_mem_cycleType hc).trans hdvd)
     have h2 := Equiv.Perm.two_le_of_mem_cycleType hc
-    have h7 : 3 ^ i ≤ 7 := (Equiv.Perm.le_card_support_of_mem_cycleType hc).trans
+    have h7 : 3 ^ i ≤ 7 := (Equiv.Perm.le_card_supportFinset_of_mem_cycleType hc).trans
       ((Finset.card_le_univ _).trans (by simp))
     rcases i with _ | _ | i
     · simp at h2
@@ -194,7 +194,7 @@ theorem pow_three_eq_one_of_blockPL_rest (hTPL : CitedBlockTransvectionPL) {M S 
   rcases h with h3 | ⟨-, hZ, he, -⟩ | ⟨-, ⟨e⟩, -⟩ | h6 | h7 | h8
   · exact pow_three_eq_one_of_not_nine_dvd
       (not_nine_dvd_card_blockPL_of_rest hTPL hK hA hL hX hS (Or.inl h3) hperf) hx hx3
-  · exact (kFactBlockThreeASix_holds G M L hL.toIsTwoPrimeComponent hZ he).2.1 x (hPL hx) hx3
+  · exact (CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp G M L hL.toIsTwoPrimeComponent hZ he).2.1 x (hPL hx) hx3
   · have h1 := pow_three_eq_one_of_mulEquiv_alt_seven e (x := ⟨x, hPL hx⟩)
       (by obtain ⟨k, hk⟩ := hx3; exact ⟨k, Subtype.ext (by simpa using hk)⟩)
     simpa using congrArg Subtype.val h1

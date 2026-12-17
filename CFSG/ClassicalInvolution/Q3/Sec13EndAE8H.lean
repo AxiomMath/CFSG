@@ -53,44 +53,6 @@ private theorem e8h_conj_cyc (M : Subgroup G) (n : G) (hc : IsCyclic ↥M) :
   let e := Subgroup.equivMapOfInjective M (MulAut.conj n).toMonoidHom (MulAut.conj n).injective
   exact ⟨(MulEquiv.isCyclic e).mp hc, (Nat.card_congr e.toEquiv).symm⟩
 
-private theorem e8h_conjSub_eq_self {Q : Type*} [Group Q] {M : Subgroup Q} {q : Q}
-    (hq : q⁻¹ = q) (hM : ∀ x ∈ M, q * x * q⁻¹ ∈ M) : conjSub q M = M := by
-  have hqq : q * q = 1 := by
-    have := mul_inv_cancel q
-    rwa [hq] at this
-  ext m
-  rw [mem_conjSub_iff, hq]
-  constructor
-  · intro hm
-    have h1 := hM _ hm
-    rw [hq, show q * (q * m * q) * q = m by
-      rw [show q * (q * m * q) * q = (q * q) * m * (q * q) by group, hqq, one_mul, mul_one]] at h1
-    exact h1
-  · intro hm
-    have h1 := hM m hm
-    rwa [hq] at h1
-
-private theorem e8h_map_conjSub' {X Q : Type*} [Group X] [Group Q] (φ : X →* Q) (x : X)
-    (M : Subgroup X) : (conjSub x M).map φ = conjSub (φ x) (M.map φ) := by
-  ext q
-  simp only [Subgroup.mem_map, mem_conjSub_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨x⁻¹ * y * x, hy, by simp only [map_mul, map_inv]⟩
-  · rintro ⟨m, hm, hmq⟩
-    refine ⟨x * m * x⁻¹, ?_, ?_⟩
-    · rw [show x⁻¹ * (x * m * x⁻¹) * x = m by group]
-      exact hm
-    · rw [map_mul, map_mul, map_inv, hmq]
-      group
-
-omit [Finite G] in
-private theorem e8h_map_conjSub {X : Subgroup G} {L : Subgroup G} {n : ℕ}
-    (φ : ↥X →* AE.AEQ n) (x : ↥X) :
-    ((conjSub (x : G) L).subgroupOf X).map φ = conjSub (φ x) ((L.subgroupOf X).map φ) := by
-  rw [← conjSub_subgroupOf X x L]
-  exact e8h_map_conjSub' φ x (L.subgroupOf X)
-
 private theorem e8h_zBar_normalizes {n : ℕ} (hn : 5 ≤ n) {α β : Finset (Fin n)}
     (hα : α.card = 4) (hβ : β.card = 4) (hev : Even (α ∩ β).card) (b : Bool) :
     ∀ x ∈ AE.memBar α hα b, AE.zBar β hβ * x * (AE.zBar β hβ)⁻¹ ∈ AE.memBar α hα b := by

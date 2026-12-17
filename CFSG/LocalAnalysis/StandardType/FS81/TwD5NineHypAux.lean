@@ -16,6 +16,11 @@ public import CFSG.LocalAnalysis.RankThreeUC.WeakModules
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -1189,7 +1194,7 @@ theorem exists_diagonal_fusing {G : Type} [Group G] [Finite G] {B : Basis3 G (5 
       _ = (B.vec e06)⁻¹ := B.vec_neg _
       _ = b₀⁻¹ := by rw [e06, B.vec_single, hB.2.1]
   have hUzp : h * t * g ∈ Subgroup.normalizer (Subgroup.zpowers b₀ : Set G) := by
-    refine Basis3.mem_normalizer_zpowers_of_conj ?_
+    refine CFSG.mem_normalizer_zpowers_of_conj_mem ?_
     rw [hUb0]
     exact (Subgroup.zpowers b₀).inv_mem (Subgroup.mem_zpowers b₀)
   have huEven : u ∈ evenAll0 5 := by

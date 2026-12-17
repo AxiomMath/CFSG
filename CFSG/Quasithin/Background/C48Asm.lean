@@ -8,6 +8,11 @@ public import CFSG.Quasithin.Background.C48SumBound
 public import CFSG.Quasithin.Background.C48AsmLine
 import CFSG.Open.StatedZModTwo
 public import CFSG.Quasithin.Background.C2Thirteen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -18,13 +23,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 section Transfer
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {L R : Subgroup G} (hLR : L ≤ Subgroup.normalizer (R : Set G))
-    {x : G} (hx : x ∈ L ⊔ R) : ∃ l ∈ L, ∃ r ∈ R, l * r = x := by
-  have hx' : x ∈ (↑(L ⊔ R) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right L R hLR] at hx'
-  obtain ⟨l, hl, r, hr, hlr⟩ := hx'
-  exact ⟨l, hl, r, hr, hlr⟩
 
 theorem exists_hom_sup {Γ : Type*} [Group Γ] {L R : Subgroup G} (α₀ : ↥L →* Γ)
     (hα₀ : Function.Surjective α₀) (hLR : L ≤ Subgroup.normalizer (R : Set G))
@@ -44,7 +42,7 @@ theorem exists_hom_sup {Γ : Type*} [Group Γ] {L R : Subgroup G} (α₀ : ↥L 
   have hφs : Function.Surjective φ := by
     intro y
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective N y
-    obtain ⟨l, hl, r, hr, rfl⟩ := exists_mul_of_mem_sup hLR hx
+    obtain ⟨l, hl, r, hr, rfl⟩ := mem_sup_prod hLR hx
     refine ⟨⟨l, hl⟩, ?_⟩
     simp only [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq]
@@ -85,24 +83,6 @@ theorem exists_hom_sup {Γ : Type*} [Group Γ] {L R : Subgroup G} (α₀ : ↥L 
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, h1]
     rfl
 
-theorem le_normalizer_of_le_centralizer {R V : Subgroup G}
-    (hRV : R ≤ Subgroup.centralizer (V : Set G)) : R ≤ Subgroup.normalizer (V : Set G) := by
-  intro r hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  have h := Subgroup.mem_centralizer_iff.mp (hRV hr)
-  constructor
-  · intro hn
-    rw [show r * n * r⁻¹ = n by rw [← h n hn]; group]
-    exact hn
-  · intro hn
-    have hn' : r⁻¹ * (r * n * r⁻¹) * r ∈ V := by
-      have hc := Subgroup.mem_centralizer_iff.mp (Subgroup.inv_mem _ (hRV hr))
-      rw [show r⁻¹ * (r * n * r⁻¹) * r = r * n * r⁻¹ by
-        rw [← hc _ hn]; group]
-      exact hn
-    simpa [mul_assoc] using hn'
-
 theorem conj_mul_eq_of_mem_centralizer {R V : Subgroup G}
     (hRV : R ≤ Subgroup.centralizer (V : Set G)) {l r u : G} (hr : r ∈ R) (hu : u ∈ V) :
     (l * r) * u * (l * r)⁻¹ = l * u * l⁻¹ := by
@@ -129,9 +109,9 @@ theorem isNaturalSection_sup {L R V Z : Subgroup G} {ι : Type} [Fintype ι] [De
     IsNaturalSection (L ⊔ R) V Z (R.subgroupOf (L ⊔ R)) Γ := by
   obtain ⟨hLV, α₀, hα₀, hker, β, hβ, hβker, hβeq⟩ := h
   obtain ⟨α, hα, hαker, hαl⟩ := exists_hom_sup α₀ hα₀ hLR hker
-  refine ⟨sup_le hLV (le_normalizer_of_le_centralizer hRV), α, hα, hαker, β, hβ, hβker, ?_⟩
+  refine ⟨sup_le hLV (le_normalizer_of_le_centralizer_ch615 hRV), α, hα, hαker, β, hβ, hβker, ?_⟩
   intro a u v huv
-  obtain ⟨l, hl, r, hr, hlr⟩ := exists_mul_of_mem_sup hLR a.2
+  obtain ⟨l, hl, r, hr, hlr⟩ := mem_sup_prod hLR a.2
   rw [hom_sup_apply hαker hαl hl hr hlr]
   refine hβeq ⟨l, hl⟩ u v ?_
   rw [huv, Subgroup.coe_inv, ← hlr]
@@ -144,9 +124,9 @@ theorem isSumOfNaturalModules_sup {L R V Z : Subgroup G} {ι : Type} [Fintype ι
     IsSumOfNaturalModules (L ⊔ R) V Z (R.subgroupOf (L ⊔ R)) Γ dual k := by
   obtain ⟨α₀, hα₀, hker, hLV, hZV, β, hβ, hβker, hβeq⟩ := h
   obtain ⟨α, hα, hαker, hαl⟩ := exists_hom_sup α₀ hα₀ hLR hker
-  refine ⟨α, hα, hαker, sup_le hLV (le_normalizer_of_le_centralizer hRV), hZV, β, hβ, hβker, ?_⟩
+  refine ⟨α, hα, hαker, sup_le hLV (le_normalizer_of_le_centralizer_ch615 hRV), hZV, β, hβ, hβker, ?_⟩
   intro a u v huv i
-  obtain ⟨l, hl, r, hr, hlr⟩ := exists_mul_of_mem_sup hLR a.2
+  obtain ⟨l, hl, r, hr, hlr⟩ := mem_sup_prod hLR a.2
   rw [hom_sup_apply hαker hαl hl hr hlr]
   refine hβeq ⟨l, hl⟩ u v ?_ i
   rw [huv, Subgroup.coe_inv, ← hlr]
@@ -158,9 +138,9 @@ theorem isAltNaturalSection_sup {L R V Z : Subgroup G} {m : ℕ}
     IsAltNaturalSection (L ⊔ R) V Z (R.subgroupOf (L ⊔ R)) m := by
   obtain ⟨hLV, α₀, hα₀, hker, β, hβ, hβker, hβeq⟩ := h
   obtain ⟨α, hα, hαker, hαl⟩ := exists_hom_sup α₀ hα₀ hLR hker
-  refine ⟨sup_le hLV (le_normalizer_of_le_centralizer hRV), α, hα, hαker, β, hβ, hβker, ?_⟩
+  refine ⟨sup_le hLV (le_normalizer_of_le_centralizer_ch615 hRV), α, hα, hαker, β, hβ, hβker, ?_⟩
   intro a u v huv x hx
-  obtain ⟨l, hl, r, hr, hlr⟩ := exists_mul_of_mem_sup hLR a.2
+  obtain ⟨l, hl, r, hr, hlr⟩ := mem_sup_prod hLR a.2
   rw [hom_sup_apply hαker hαl hl hr hlr]
   refine hβeq ⟨l, hl⟩ u v ?_ x hx
   rw [huv, Subgroup.coe_inv, ← hlr]
@@ -182,18 +162,6 @@ theorem pCoreOf_conjClosure_le (h : HypC28 H R M L V) : pCoreOf 2 (conjClosure L
   have hP : IsPGroup 2 ↥(pCoreOf 2 (conjClosure L M) ⊔ R) :=
     IsPGroup.to_sup_of_normal_left' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) h.pgroup hRN
   exact le_sup_left.trans (hmax _ (sup_le hPC h.sylow.1) hP le_sup_right)
-
-theorem le_centralizer_V (h : HypC28 H R M L V) : R ≤ Subgroup.centralizer (V : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hM0R := (c2_9_two h).1
-  have hRP : R ≤ pCoreOf 2 (conjClosure L M ⊔ R) :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right
-      (sup_le hM0R Subgroup.le_normalizer) h.pgroup
-  intro r hr
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hvZ := h.V_center hv
-  exact ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hvZ).2) r (hRP hr)).symm
 
 theorem inf_conjClosure_eq (h : HypC28 H R M L V) :
     R ⊓ conjClosure L M = pCoreOf 2 (conjClosure L M) := by
@@ -273,10 +241,6 @@ theorem inf_centralizer_eq_bot_of_isNaturalSection {A V : Subgroup G} {N : Subgr
 
 end SL2
 
-theorem isPSL_of_mulEquiv_statedSL {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
-    (e : X ≃* ↥(StatedSL n (ZMod 2))) : IsPSL n 2 1 X :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_of_mulEquiv_statedSL_zmod_two hn e
-
 theorem modO2_mulEquiv_of_surj {G : Type} [Group G] {A : Subgroup G} {Γ : Type*} [Group Γ]
     (α : ↥A →* Γ) (hα : Function.Surjective α) (hk : α.ker = CFSG.pCore 2 ↥A) :
     Nonempty (ModO2 A ≃* Γ) :=
@@ -326,7 +290,7 @@ theorem c48Case2_of_c31Case2 (h : HypC28 H R M L V) (hL0 : L = conjClosure L M)
     have hpsl : IsPSL m 2 1 (ModO2 (conjClosure L M)) := by
       obtain ⟨-, α, hα, hk, -⟩ := hNS
       obtain ⟨e⟩ := modO2_mulEquiv_of_surj α hα hk
-      exact isPSL_of_mulEquiv_statedSL (by omega) e
+      exact R3c2.isPSL_two_of_statedSL (by omega) e
     rw [← subgroupOf_conjClosure_eq h] at hNS
     have hS := isSumOfNaturalModules_sup
       ((isNaturalSection_iff_isSumOfNaturalModules_one _ _ bot_le).mp hNS) hLR hRV
@@ -339,9 +303,6 @@ theorem c48Case2_of_c31Case2 (h : HypC28 H R M L V) (hL0 : L = conjClosure L M)
 end C31
 
 section SL32
-
-theorem card_statedSL_three_two : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
 
 @[expose] def firstColumn (w : Fin 3 → ZMod 2) : Matrix (Fin 3) (Fin 3) (ZMod 2) :=
   if w 0 = 1 then !![1, 0, 0; w 1, 1, 0; w 2, 0, 1]
@@ -442,38 +403,13 @@ section B48
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_top_of_isPGroup_quotient {A : Subgroup G} (hperf : ⁅A, A⁆ = A) (N : Subgroup ↥A)
-    [N.Normal] (hN : IsPGroup 2 (↥A ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf
-  have hQ : Group.IsPerfect (↥A ⧸ N) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective N)
-  have hnil : Group.IsNilpotent (↥A ⧸ N) := hN.isNilpotent
-  have hsolv : Group.IsSolvable (↥A ⧸ N) := inferInstance
-  have hall : ∀ n, Subgroup.derivedSeries (↥A ⧸ N) n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact Group.isPerfect_def.mp hQ
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def _).mp hsolv
-  have htriv : (⊤ : Subgroup (↥A ⧸ N)) = ⊥ := (hall n).symm.trans hn
-  rw [eq_top_iff]
-  intro x _
-  have hx : (x : ↥A ⧸ N) = 1 := by
-    have := Subgroup.mem_top (x : ↥A ⧸ N)
-    rw [htriv] at this
-    exact this
-  exact (QuotientGroup.eq_one_iff x).mp hx
-
 theorem isLnBlock_of_isB48TwoModule {A V : Subgroup G} (hperf : ⁅A, A⁆ = A)
     (hVA : ⁅V, A⁆ = V) (hB : IsB48TwoModule A V) : IsLnBlock A 3 ∧ IsE2 4 ↥V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hVle, hVe, hcard, hCV, -, hNS⟩ := hB
   have hNS' := hNS
   obtain ⟨hAV, α, hα, hker, β, hβ, hβker, hβeq⟩ := hNS'
-  have hVp : IsPGroup 2 ↥V := C2Nine.isPGroup_two_of_isElemAbelian hVe
+  have hVp : IsPGroup 2 ↥V := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hVe
   have hQ : pCoreOf 2 A = V := by
     refine le_antisymm ?_ (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVle hAV hVp)
     have hsimp : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) :=
@@ -494,7 +430,7 @@ theorem isLnBlock_of_isB48TwoModule {A V : Subgroup G} (hperf : ⁅A, A⁆ = A)
       have hp' : IsPGroup 2 ↥(StatedSL 3 (ZMod 2)) :=
         hp.of_equiv Subgroup.topEquiv
       obtain ⟨k, hk⟩ := hp'.exists_card_eq
-      rw [card_statedSL_three_two] at hk
+      rw [StatedAPI.card_statedSL_three_zmod_two] at hk
       have h7 : 7 ∣ 2 ^ k := hk ▸ (by norm_num : 7 ∣ 168)
       have := (Nat.prime_dvd_prime_iff_eq (by norm_num) Nat.prime_two).mp
         ((Nat.Prime.dvd_of_dvd_pow (by norm_num) h7))
@@ -527,7 +463,7 @@ theorem isLnBlock_of_isB48TwoModule {A V : Subgroup G} (hperf : ⁅A, A⁆ = A)
     rw [map_mul, map_mul]
     exact hc
   have hshort : IsShort2 A := by
-    refine ⟨fun N _ hN => eq_top_of_isPGroup_quotient hperf N hN, ?_, ⟨?_, ?_⟩, Or.inl hq, ?_,
+    refine ⟨fun N _ hN => noTwoQuotient_of_perfect hperf N hN, ?_, ⟨?_, ?_⟩, Or.inl hq, ?_,
       ?_⟩
     · show A ⊓ Subgroup.centralizer (pCoreOf 2 A : Set G) ≤ pCoreOf 2 A
       rw [hQ, hCV]
@@ -592,7 +528,7 @@ theorem isLnBlock_of_isB48TwoModule {A V : Subgroup G} (hperf : ⁅A, A⁆ = A)
       rw [e]
       exact W.mul_mem huW hZv
   refine ⟨⟨hshort, hMB⟩, ?_⟩
-  exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := ↥V)
+  exact nonempty_mulEquiv_of_elementary (p := 2) (W := ↥V)
     (fun a b => Subtype.ext (hcomm a a.2 b b.2))
     (fun a => Subtype.ext (by simpa using hVe.2 a a.2)) hcard
 
@@ -610,11 +546,6 @@ theorem c48Case9_of_c31Case10 (h : HypC28 H R M L V) (hL0 : L = conjClosure L M)
   rw [← hL0] at hblk
   exact ⟨hK2, hblk, hE⟩
 
-omit [Finite G] in
-theorem le_normalizer_blockU (L : Subgroup G) :
-    L ≤ Subgroup.normalizer (blockU L : Set G) :=
-  le_sup_right.trans (A3.sup_le_normalizer_commutator (blockQ L) L)
-
 theorem c48_of_c41Case1 (h : HypC28 H R M L V)
     (hL0 : L = conjClosure L M) (h1 : C41Case1 H R M L V K) :
     C48Case1 H R M L V K ∨ C48Case8 H R M L V K := by
@@ -625,7 +556,7 @@ theorem c48_of_c41Case1 (h : HypC28 H R M L V)
   · left
     obtain ⟨-, α, hα⟩ := hblk
     have hAlt := (exists_isAltBlockTypeWith_iff_isAltNaturalSection L 5
-      (le_normalizer_blockU L)).mp ⟨α, hα⟩
+      (C1GN.le_normalizer_blockU' L)).mp ⟨α, hα⟩
     rw [← hV, ← hN] at hAlt
     have hZ : blockZ L = V ⊓ Subgroup.centralizer (L : Set G) := by
       unfold blockZ

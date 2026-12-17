@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadS3Lift
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadShape
 public import CFSG.ClassicalInvolution.Q3.Q3T8B05
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_s4Axis [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J K' : Subgro
   have hN' : conjSub p N ∈ omegaNbr Ω K := conjSub_mem_omegaNbr_of_conjSub_eq hΩ hpK hN
   have hcore : exactCore3 z (conjSub p N) = conjSub p (exactCore3 z N) := by
     have h1 := exactCore3_conjSub p z N
-    rwa [conj_eq_of_mem_centralizer_singleton hpC] at h1
+    rwa [t_conj_of_mem_C hpC] at h1
   have hu' : p * u * p⁻¹ ∈ exactCore3 z (conjSub p N) := by
     rw [hcore]
     exact Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
@@ -137,7 +138,7 @@ theorem exists_s4Axis [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J K' : Subgro
       _ = ((p * u * p⁻¹) * (p * u * p⁻¹)) * t := by group
   have hind : s ∉ Subgroup.closure ({z, t} : Set G) := by
     intro hmem
-    rcases Thompson.eq_of_mem_closure_pair hz2 ht2 hzt hmem with h1 | h1 | h1 | h1
+    rcases fzfus_mem_four hz2 ht2 hzt hmem with h1 | h1 | h1 | h1
     · exact hne1 h1
     · have : IsUniqueInvolution (conjSub p N) z := by
         rw [← h1]
@@ -183,7 +184,7 @@ theorem exists_s4Axis [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J K' : Subgro
         ⟨conjSub p N, hN'.1, P, rfl⟩
       have hRsyl : IsSylow2In (Subgroup.map (conjSub p N).subtype (P : Subgroup ↥(conjSub p N)))
           (conjSub p N) :=
-        Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN'.1 hR (Subgroup.map_subtype_le _)
+        AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN'.1 hR (Subgroup.map_subtype_le _)
       have hu'R : p * u * p⁻¹ ∈
           Subgroup.map (conjSub p N).subtype (P : Subgroup ↥(conjSub p N)) :=
         ⟨⟨p * u * p⁻¹, hu'N'⟩, hP (Subgroup.mem_zpowers _), rfl⟩

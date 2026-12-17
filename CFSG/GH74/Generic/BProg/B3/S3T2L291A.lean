@@ -57,9 +57,6 @@ theorem cmap_oPrimeResidualOf (c : G) (H : Subgroup G) :
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 
-theorem cmap_inf (c : G) (A B : Subgroup G) : cmap c (A ⊓ B) = cmap c A ⊓ cmap c B :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective
-
 theorem pre_cmap {x c : G} (hc : c ∈ centralizer ({x} : Set G)) (Lb : Subgroup (CentralizerBar x)) :
     cmap c ((Lb.comap (proj x)).map (centralizer ({x} : Set G)).subtype) =
       ((cmap (proj x ⟨c, hc⟩) Lb).comap (proj x)).map (centralizer ({x} : Set G)).subtype := by

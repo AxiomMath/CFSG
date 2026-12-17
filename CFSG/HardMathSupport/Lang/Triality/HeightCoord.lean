@@ -91,7 +91,7 @@ theorem rootCoord_twistHom (t : TwistTag) (σ : K →+* K) {α : Fin t.tag.rank 
   obtain ⟨ε, -, hε⟩ := diagramMap_conj_pinnedX (K := K) t hα.1
   refine ⟨ε, fun g hg => ?_⟩
   refine rootCoord_map (twistHom t K σ) (permLattice t.perm)
-    (fun γ hγ => hγ.permLattice t.cartan_perm) (fun γ => height_permLattice _ _)
+    (fun γ hγ => hγ.permLattice t.cartan_perm) (fun γ => ToralSign.height_permLattice _ _)
     (fun γ γ' _ _ h => ?_) hF σ.toAddMonoidHom hα hα' ε (fun c => ?_) hg
   · have h' : γ ∘ ⇑(Equiv.symm t.perm) = γ' ∘ ⇑(Equiv.symm t.perm) := h
     funext x

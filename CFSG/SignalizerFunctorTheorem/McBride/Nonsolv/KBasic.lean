@@ -56,9 +56,6 @@ theorem le_normalizer_kOf_of_le_normalizer {B X : Subgroup G}
     (h : B ≤ Subgroup.normalizer (X : Set G)) : B ≤ Subgroup.normalizer (kOf X : Set G) :=
   fun _ hg => mem_normalizer_kOf_of_mem_normalizer (h hg)
 
-theorem le_normalizer_kOf (X : Subgroup G) : X ≤ Subgroup.normalizer (kOf X : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (kOf_le X)).mp (normal_kOf_subgroupOf X)
-
 theorem kOf_eq_bot_iff (X : Subgroup G) : kOf X = ⊥ ↔ X = ⊥ := by
   constructor
   · intro h

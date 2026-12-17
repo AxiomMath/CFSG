@@ -75,7 +75,7 @@ theorem gmv_xor (g : Γ12) (a b : ℕ) : gmv g (a ^^^ b) = gmv g a ^^^ gmv g b :
 theorem gmv_tU (w : List ℕ) (c : ℕ) : gmv (tU w) c = mvN (tW w) c := by
   rw [gmv, colsN_tU]
 
-private theorem gmv_gU (i c : ℕ) : gmv (gU i) c = mvN (gG.getD i one12) c := by
+public theorem gmv_gU (i c : ℕ) : gmv (gU i) c = mvN (gG.getD i one12) c := by
   rw [gmv, gU_val, colsN_decN (validN_getD validN_gG i)]
 
 theorem closed_of_gen {S : ℕ → Prop} (h : ∀ i < 2, ∀ c, S c → S (mvN (gG.getD i one12) c)) {g : Γ12}
@@ -286,7 +286,7 @@ private theorem cd_mul (u v : Vec12) : cd (u * v) = cd u ^^^ cd v := by
   conv_lhs => rw [← dc_cd u, ← dc_cd v, ← dc_xor]
   rw [cd_dc (Nat.xor_lt_two_pow (n := 12) (cd_lt u) (cd_lt v))]
 
-private theorem inv_eq_self_vec12 (x : Vec12) : x⁻¹ = x := by
+public theorem inv_eq_self_vec12 (x : Vec12) : x⁻¹ = x := by
   rw [← dc_cd x]
   apply inv_eq_of_mul_eq_one_right
   show dc (cd x) * dc (cd x) = 1
@@ -632,7 +632,7 @@ theorem center_G0 (hZ : Nat.card ↥(Subgroup.center ↥G0) = 3) :
     rw [Nat.card_zpowers, orderOf_zU]
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard2, hcard])).symm
 
-private theorem gmv_zU (x : ℕ) : gmv zU x = mvN z12 x := by
+public theorem gmv_zU (x : ℕ) : gmv zU x = mvN z12 x := by
   rw [gmv, zU_val, colsN_decN validN_z12]
 
 private theorem gmv_zU_inv_zU (x : ℕ) (hx : x < 4096) : gmv zU⁻¹ (gmv zU x) = x := by
@@ -823,5 +823,20 @@ theorem card_mul_le_of_orbit {H : Subgroup Γ12} (P : Subgroup Vec12) (l : List 
         rw [hKcard]
         have h := Subgroup.relIndex_mul_card K H
         rwa [inf_eq_left.mpr hKH] at h
+
+end CFSG.Quasithin.AppendixH.H12.Model
+
+end
+
+namespace CFSG.Quasithin.AppendixH.H12.Model
+open CFSG.Quasithin
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Quasithin.H.Mathieu.H12Cert
+open CFSG.Quasithin.H13.MatNCert
+
+public theorem tW_append (w w' : List ℕ) : tW (w ++ w') = mulN (tW w) (tW w') := by
+  have h := congrArg (fun u : Γ12 =>
+    colsN ((u : Matrix (Fin 12) (Fin 12) (ZMod 2)))) (tU_append w w')
+  simpa only [colsN_tU, Units.val_mul, colsN_mul] using h
 
 end CFSG.Quasithin.AppendixH.H12.Model

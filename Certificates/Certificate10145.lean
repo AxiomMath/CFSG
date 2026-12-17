@@ -10,8 +10,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate10145 : Timmesfeld.Co1FiveComp.compOK CFSG.Sporadic.Co1Schreier.Native.aR
-    CFSG.Sporadic.Co1Schreier.Native.bR = true :=
-  KernelCo1FiveComp.compOK_eq_true
-
 end Certificates

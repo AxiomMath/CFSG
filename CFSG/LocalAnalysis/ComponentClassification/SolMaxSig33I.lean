@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33H
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32H
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33C
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem commutator_le_core_of_pump (hbal : Sol78.BalanceTwoComponentInput) [Fini
     (htt : t * t = 1)
     (hj : ∃ (j : X) (hjJ : j ∈ Jc), a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel Jc ∧
       ((χ ((⟨j, hjJ⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup β) :
-        Perm β).support.card ≤ 4) :
+        Perm β).supportFinset.card ≤ 4) :
     ⁅M, (pPrimeCore 2 ↥(centralizer ({a} : Set X))).map (centralizer ({a} : Set X)).subtype ⊓
         centralizer ({c} : Set X)⁆ ≤
       (pPrimeCore 2 ↥(centralizer ({c} : Set X))).map (centralizer ({c} : Set X)).subtype := by
@@ -41,20 +42,20 @@ theorem commutator_le_core_of_pump (hbal : Sol78.BalanceTwoComponentInput) [Fini
   have hS : zpowers a ≠ ⊥ := fun h => ha1 (zpowers_eq_bot.mp h)
   have hT : zpowers c ≠ ⊥ := fun h => hc1 (zpowers_eq_bot.mp h)
   have hST : zpowers a ≤ centralizer ((zpowers c : Subgroup X) : Set X) := by
-    rw [centralizer_zpowers_eq', zpowers_le, mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', zpowers_le, mem_centralizer_singleton_iff]
     exact hac
   obtain ⟨-, hbc, -⟩ := hbal X (zpowers a) (zpowers c) hS hT
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact ha2))
     (IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact hc2)) hST
-  have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers_eq' c
-  have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers_eq' a
+  have hCc' : centralizer ((zpowers c : Subgroup X) : Set X) = Cc := centralizer_zpowers' c
+  have hCa' : centralizer ((zpowers a : Subgroup X) : Set X) = Ca := centralizer_zpowers' a
   rw [hCc', hCa'] at hbc
   obtain ⟨hXN, hcc⟩ := hbc M ⟨hMC, hMpc⟩
   obtain ⟨haN', -, -⟩ := hcc hMX
   have haM : a ∈ normalizer (M : Set X) := by
     obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp haN'
     obtain ⟨hga, hgN⟩ := mem_inf.mp hg
-    rcases eq_one_or_eq_of_mem_zpowers ha2 hga with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hga with h | h
     · exact absurd (Subtype.ext h) hg1
     · exact h ▸ hgN
   have hXNM : (pPrimeCore 2 ↥Ca).map Ca.subtype ⊓ Cc ≤ normalizer (M : Set X) :=

@@ -27,7 +27,7 @@ theorem hasLabel_statedSp_symplectic {F : Type} [Field F] [Finite F] [CharP F 2]
     CFSG.LieType.Universal.Symplectic.isQuasisimple N F (by omega) (Or.inl (Or.inr hF4))
   have hbot : (StatedScalars (Fin N ⊕ Fin N) F).subgroupOf (StatedSp N F) = ⊥ :=
     CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
-  have hZ : Subgroup.center (StatedSp N F) = ⊥ := center_statedSp_eq_bot N
+  have hZ : Subgroup.center (StatedSp N F) = ⊥ := RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot N
   have hbase : StatedClassicalModel (StatedProj (StatedSp N F)) .PSp N 2 n :=
     CFSG.StandardType.statedClassicalModel_symplectic N n hcard
       ⟨Nat.prime_two, by omega, hN, by
@@ -183,7 +183,7 @@ theorem concl166S_statedSp {F : Type} [Field F] [Finite F] [CharP F 2]
         ∀ k : StatedSp (m + 1) F, k * rootTorusHom F (m + 1) 0 ζ =
           rootTorusHom F (m + 1) 0 ζ * k := by
     intro h3
-    rw [center_statedSp_eq_bot (m + 1)] at h3
+    rw [RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (m + 1)] at h3
     simp at h3
   have hBJS : symplecticQTorus (F := F) (ℓ := m + 1) q ⊓ complSp F (0 : Fin (m + 1)) ⊓
       Subgroup.centralizer (complSpSiegel (F := F) m : Set _) ≤

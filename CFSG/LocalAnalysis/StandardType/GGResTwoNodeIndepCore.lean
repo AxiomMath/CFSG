@@ -52,7 +52,7 @@ theorem ggIndep_absIrred_of_restrict_top {p : ℕ} {V : Type} [AddCommGroup V] [
       intro u
       apply Subtype.ext
       have h1 := congrArg (fun f : Module.End (ZMod p) V => f u.1) (hT g g.2)
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at h1 ⊢
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at h1 ⊢
       show T ((res g u : ↥U) : V) = ((res g (T' u) : ↥U) : V)
       rw [he g u, he g (T' u)]
       exact h1)

@@ -239,17 +239,6 @@ section Tim77Gen
 variable {H : Type} [Group H] {Q : Subgroup H} {h : H}
 
 omit [Group H] in
-theorem tim77D_le_normalizer_B [Group H] (Q : Subgroup H) (h : H) :
-    tim77D Q h ≤ normalizer (tim77B Q h : Set H) := by
-  intro d hd
-  have h1 : d ∈ normalizer (Q : Set H) := hd.2
-  have h2 : d ∈ normalizer (normalizer (rightConjugate Q h : Set H) : Set H) :=
-    le_normalizer (le_normalizer hd.1)
-  rw [mem_normalizer_iff] at h1 h2 ⊢
-  intro x
-  exact ⟨fun hx => ⟨(h1 x).mp hx.1, (h2 x).mp hx.2⟩, fun hx => ⟨(h1 x).mpr hx.1, (h2 x).mpr hx.2⟩⟩
-
-omit [Group H] in
 theorem inf_tim77M [Group H] (Q : Subgroup H) (h : H) : Q ⊓ tim77M Q h = tim77B Q h := by
   refine le_antisymm (fun m hm => ?_) (le_inf inf_le_left le_sup_left)
   obtain ⟨hmQ, hmM⟩ := hm

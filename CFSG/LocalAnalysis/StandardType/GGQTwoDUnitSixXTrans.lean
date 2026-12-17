@@ -18,6 +18,8 @@ import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitSixNbr
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosBlockAux
 import CFSG.LocalAnalysis.StandardType.GGLinearFusionSLCent
 import CFSG.ClassicalGroups.Unitary.SUThreeTwoDiagHom
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Init.Core
 
 public section
 
@@ -113,7 +115,7 @@ theorem ggQTwoDUnitSix_perm_mem {B L Bs : Subgroup G} {x : G} {Q : Type} [Group 
     have hcr : MulAut.congr hD.tau r = ((ε σ : ↥(ggAutomizer _ _)) : MulAut _) :=
       MulEquiv.apply_symm_apply _ _
     have h1 : hD.tau (r s) = ((ε σ : ↥(ggAutomizer _ _)) : MulAut _) (hD.tau s) := by
-      rw [← hcr, congr_apply_tau]
+      rw [← hcr, CFSG.mulAut_congr_apply_apply]
     have h2 := congrArg Subtype.val h1
     rw [hD.tau_apply, hbase.perm σ (hD.tau s), hD.tau_apply] at h2
     exact hpermβ σ s (r s) (hD.BsN s.2) (hD.BsN (r s).2) h2
@@ -162,7 +164,7 @@ theorem ggQTwoDUnitSix_X_le_centralizer {Bs J₁ : Subgroup G} {βL : Additive �
       ≤ (Subgroup.centralizer ({(b' : G)} : Set G)).map (MulAut.conj g).toMonoidHom :=
         Subgroup.map_mono hJ₁c
     _ = Subgroup.centralizer ({(b' : G)} : Set G) := by
-        rw [ggQTwoDUnitSix_map_centralizer_conj, hgb, ggQTwoDUnitSix_centralizer_inv]
+        rw [CFSG.map_centralizer_conj, hgb, centralizer_inv_eq]
 
 omit [Finite G] in
 theorem ggQTwoDUnitSix_fixes_b' {X Bs : Subgroup G} {b' : ↥Bs}
@@ -173,25 +175,6 @@ theorem ggQTwoDUnitSix_fixes_b' {X Bs : Subgroup G} {b' : ↥Bs}
   apply Subtype.ext
   rw [hna b', hcomm]
   group
-
-omit [Finite G] in
-private theorem map_conj_self {X : Subgroup G} {n : G} (hn : n ∈ X) :
-    X.map (MulAut.conj n).toMonoidHom = X := by
-  apply le_antisymm
-  · rintro y ⟨z, hz, rfl⟩
-    exact X.mul_mem (X.mul_mem hn hz) (X.inv_mem hn)
-  · intro y hy
-    refine ⟨n⁻¹ * y * n, X.mul_mem (X.mul_mem (X.inv_mem hn) hy) hn, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-private theorem exists_ne_ne (u v : Fin 6) : ∃ k : Fin 6, k ≠ u ∧ k ≠ v := by
-  revert u v
-  decide
-
-private theorem exists_ne_ne_ne (u v w : Fin 6) : ∃ k : Fin 6, k ≠ u ∧ k ≠ v ∧ k ≠ w := by
-  revert u v w
-  decide
 
 private theorem dPerm_single_of_fix {σ : Equiv.Perm (Fin 6)} {k : Fin 6} (hk : σ k = k) :
     dPerm 6 σ (Pi.single k 1) = Pi.single k 1 := by
@@ -304,7 +287,7 @@ theorem ggQTwoDUnitSix_rankOneIn_le {B L Bs : Subgroup G} {x : G} {Q : Type} [Gr
   obtain ⟨-, hr₀act⟩ := ggQTwoDUnitSix_perm_mem hD hbase hpermβ (Equiv.swap u v)
   set r₀ := (MulAut.congr hD.tau).symm
     ((ε (Equiv.swap u v) : ↥(ggAutomizer _ _)) : MulAut _)
-  obtain ⟨k, hku, hkv⟩ := exists_ne_ne u v
+  obtain ⟨k, hku, hkv⟩ := exists_ne_ne_fin_six u v
   set t : ↥Bs := Additive.toMul (βL.symm (Pi.single k 1)) with htdef
   have ht : βL (Additive.ofMul t) = Pi.single k 1 := by
     rw [htdef, ofMul_toMul, AddEquiv.apply_symm_apply]
@@ -521,7 +504,7 @@ theorem ggQTwoDUnitSix_X_rankOne (hL1 : GGQTwoL1InputOn fun m => m = 6)
     refine MulEquiv.ext fun s => ?_
     apply Additive.ofMul.injective
     apply βL.injective
-    rw [hr₀_act s, he₀act s, qtwoDB20_dTau_false]
+    rw [hr₀_act s, he₀act s, plh_dTau_false]
   have hr₀L : r₀ ∈ ggAutomizer L Bs := by
     rw [hr₀_eq]
     exact he₀L
@@ -557,7 +540,7 @@ theorem ggQTwoDUnitSix_X_rankOne (hL1 : GGQTwoL1InputOn fun m => m = 6)
     group
   have hmap := congrArg (Subgroup.map (MulAut.conj n⁻¹).toMonoidHom) hEq₀
   rw [ggRankOne_map_conj hnact_inv r₀, ggRankOneIn_map_conj hnact_inv r₀,
-    map_conj_self hnX_inv] at hmap
+    ggRCS_map_conj_eq_of_mem hnX_inv] at hmap
   have hr_eq : a₀⁻¹ * r₀ * a₀ = r := by
     rw [show r₀ = a₀ * r * a₀⁻¹ from rfl]
     group
@@ -682,7 +665,7 @@ theorem ggQTwoDUnitSix_X_rankTwo (hEA : GGQTwoEdgeAmbientInputOn fun m => m = 6)
     have h1 : βL (Additive.ofMul ((a₀ * r * a₀⁻¹) s)) =
         V' (dTau 6 sgn i j (V'⁻¹ (βL (Additive.ofMul s)))) := by
       rw [MulAut.mul_apply, MulAut.mul_apply, ha₀V', hact, hainv s]
-    rw [h1, he₁act s, ← qtwoDB20_dTau_false]
+    rw [h1, he₁act s, ← plh_dTau_false]
     simpa only [mul_apply_eq_comp] using hcomp
   have heq2 : a₀ * r' * a₀⁻¹ = e₂ := by
     refine MulEquiv.ext fun s => ?_
@@ -693,14 +676,14 @@ theorem ggQTwoDUnitSix_X_rankTwo (hEA : GGQTwoEdgeAmbientInputOn fun m => m = 6)
     have h1 : βL (Additive.ofMul ((a₀ * r' * a₀⁻¹) s)) =
         V' (dTau 6 sgn' i' j' (V'⁻¹ (βL (Additive.ofMul s)))) := by
       rw [MulAut.mul_apply, MulAut.mul_apply, ha₀V', hact', hainv s]
-    rw [h1, he₂act s, ← qtwoDB20_dTau_false]
+    rw [h1, he₂act s, ← plh_dTau_false]
     simpa only [mul_apply_eq_comp] using hcomp
   have heC₁ : e₁ ∈ ggCoxRefl M e :=
     hcox false p₀ p₁ hp0p1 e₁ (ggAutomizer_le_ggAutomizerJoin (Or.inl rfl) heA₁)
-      (fun s => by rw [he₁act s, qtwoDB20_dTau_false])
+      (fun s => by rw [he₁act s, plh_dTau_false])
   have heC₂ : e₂ ∈ ggCoxRefl M e :=
     hcox false p₁ p₂ hp1p2 e₂ (ggAutomizer_le_ggAutomizerJoin (Or.inl rfl) heA₂)
-      (fun s => by rw [he₂act s, qtwoDB20_dTau_false])
+      (fun s => by rw [he₂act s, plh_dTau_false])
   have henc : e₁ * e₂ ≠ e₂ * e₁ := by
     intro h
     apply hnc
@@ -745,7 +728,7 @@ theorem ggQTwoDUnitSix_X_rankTwo (hEA : GGQTwoEdgeAmbientInputOn fun m => m = 6)
     group
   have hmap := congrArg (Subgroup.map (MulAut.conj n⁻¹).toMonoidHom) hEq₀
   rw [ggRankTwo_map_conj hnact_inv e₁ e₂, ggRankTwoIn_map_conj hnact_inv e₁ e₂,
-    map_conj_self hnX_inv] at hmap
+    ggRCS_map_conj_eq_of_mem hnX_inv] at hmap
   have he₁r : a₀⁻¹ * e₁ * a₀ = r := by rw [← heq1]; group
   have he₂r : a₀⁻¹ * e₂ * a₀ = r' := by rw [← heq2]; group
   rw [inv_inv] at hmap

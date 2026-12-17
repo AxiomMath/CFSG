@@ -61,7 +61,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -75,6 +74,8 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Sec15.Item153PushProofTools
 public import CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -178,7 +179,7 @@ private theorem conjSub_Lst_of {t : G} (ht : t ∈ Subgroup.normalizer (X.QT : S
   rw [conjSub_oTwoPrime, X.conjSub_normGi_of_mem_normalizer ht h]
 
 private theorem isPGroup_skP (U : Subgroup G) : IsPGroup 2 (X.skP U) :=
-  (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+  (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
 
 private theorem Ztau_le_Etau (hZ : X.ZM ≤ X.E X.QT 0) (j : ℤ) :
     X.Ztau j ≤ X.Etau j := conjSub_mono _ hZ
@@ -191,7 +192,7 @@ private theorem K_le_normalizer_E_QT : X.K ≤ Subgroup.normalizer (X.E X.QT 0 :
 
 private theorem isSylowTwoOf_QT_GT : IsSylowTwoOf X.QT X.GT := by
   have hdisj : X.K ⊓ X.QT = ⊥ :=
-    inf_eq_bot_of_odd_of_isPGroup X.odd_card_K (pCoreOf_isPGroup' X.GT)
+    inf_eq_bot_of_odd_of_isPGroup X.odd_card_K (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
   have hcard : Nat.card ↥X.GT = Nat.card ↥X.K * Nat.card ↥X.QT := by
     have h := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
       (A := X.QT) (B := X.K) X.K_le_normalizer_QT
@@ -205,7 +206,7 @@ private theorem isSylowTwoOf_QT_GT : IsSylowTwoOf X.QT X.GT := by
     have hmul := Subgroup.relIndex_mul_card (H := X.QT) (K := X.GT)
     rw [inf_eq_left.mpr X.QT_le_GT, hcard] at hmul
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hmul
-  refine F7.isSylowTwoOf_of_relIndex X.QT_le_GT (pCoreOf_isPGroup' X.GT) ?_
+  refine F7.isSylowTwoOf_of_relIndex X.QT_le_GT (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT) ?_
   rw [hidx]
   simpa [even_iff_two_dvd] using (Nat.not_even_iff_odd.mpr X.odd_card_K)
 
@@ -252,7 +253,7 @@ private theorem relIndex_arcStab_inf_Gi_neg_one {m : ℕ}
       obtain ⟨h, hhH, hh⟩ := hreg.2.1 (X.vert (-1)) z hAdj0 hne' hadj hne
       exact ⟨⟨h, hhH⟩, hh⟩
   rw [Subgroup.inf_relIndex_left,
-    FanTree.relIndex_stabilizer_eq_ncard_orbit H (X.vert (-1)), hHtr]
+    relIndex_stab_eq_ncard H (X.vert (-1)), hHtr]
   simpa using ncard_neighborSet_diff X.hyp (X.adj 0)
 
 private theorem le_Q_zero_of_isPGroup (hSK : X.IsSK X.QT)
@@ -324,7 +325,7 @@ theorem not_skP_QT_le_Q_zero (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ
     have hn0pos : 1 ≤ X.n 0 := (X.hyp.valency (X.vert 0)).1
     exact (Nat.not_even_iff_odd.mpr hodd_o)
       (even_iff_two_dvd.mpr ((dvd_pow_self 2 (by omega)).trans hdvd))
-  obtain ⟨g, hgS, hgm⟩ := IsConcreteLE.not_le_iff_exists.mp hSA
+  obtain ⟨g, hgS, hgm⟩ := not_le_iff_exists_mem_notMem.mp hSA
   have hSK : X.IsSK X.QT := X.isSK_QT hGT hs hodd h5 hX
   have hSM : S ≤ X.normGi X.QT 0 := hSH.trans hHle
   have hSQ0 : S ≤ X.Q 0 := X.le_Q_zero_of_isPGroup hSK hPle hSp hSM
@@ -506,7 +507,7 @@ theorem card_skP {m : ℕ} (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G
       exact ⟨⟨g, hgM⟩, hg⟩
   have hA1rel : (A 1).relIndex M = 2 ^ X.n 0 + 1 := by
     rw [hA1, Subgroup.inf_relIndex_left,
-      FanTree.relIndex_stabilizer_eq_ncard_orbit M (X.vert 1), hMtr,
+      relIndex_stab_eq_ncard M (X.vert 1), hMtr,
       ← Nat.card_coe_set_eq, (X.hyp.valency (X.vert 0)).2]
   have hApair : ∀ j : ℤ, 1 ≤ j → A (2 * j + 1) = A (2 * j + 2) := by
     intro j hj
@@ -604,7 +605,7 @@ theorem card_skP {m : ℕ} (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G
     have hrel : (A (2 * j + 1)).relIndex (A (2 * j)) =
         (MulAction.orbit ↥(A (2 * j)) (X.vert (2 * j + 1))).ncard := by
       rw [← hstab, Subgroup.inf_relIndex_left,
-        FanTree.relIndex_stabilizer_eq_ncard_orbit (A (2 * j)) (X.vert (2 * j + 1))]
+        relIndex_stab_eq_ncard (A (2 * j)) (X.vert (2 * j + 1))]
     have htrans : ∀ a b : V, Γ.Adj (X.vert (2 * j)) a → a ≠ X.vert (2 * j - 1) →
         Γ.Adj (X.vert (2 * j)) b → b ≠ X.vert (2 * j - 1) →
         ∃ g ∈ A (2 * j), g • a = b := by
@@ -752,7 +753,7 @@ theorem card_skP {m : ℕ} (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G
     finite_of_le_stabilizer X.hyp (H := P) (hPsyl.1.trans hM0)
   have := X.finite_QT
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card (p := 2) (G := ↥P)).mp hPsyl.2.1
-  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2) (G := ↥X.QT)).mp (pCoreOf_isPGroup' X.GT)
+  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2) (G := ↥X.QT)).mp (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
   have hPrelOdd : Odd (P.relIndex M) := by
     refine Nat.not_even_iff_odd.mp ?_
     rw [even_iff_two_dvd]
@@ -948,7 +949,7 @@ theorem eq_QT_of_normal {D : Subgroup G} (hQD : X.QT ≤ D)
     · rw [hj]; exact hfixOdd j
   have hDGT : D ≤ X.GT := X.le_GT_of_fixSet_eq_univ hfixAll
   have hDQ0 : D ≤ X.Q 0 := (hDE.trans inf_le_left).trans inf_le_left
-  have hDp : IsPGroup 2 D := (pCoreOf_isPGroup' (X.Gi 0)).to_le hDQ0
+  have hDp : IsPGroup 2 D := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hDQ0
   have : Finite ↥X.GT := finite_of_le_stabilizer X.hyp (H := X.GT) (X.GT_le_Gi 0)
   have hnorm : (X.QT.subgroupOf X.GT).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
@@ -1313,14 +1314,14 @@ private theorem commutator_QT_zpowers_eq_bot {y : G} (hyY : y ∈ X.Yst X.QT 0)
   have hQtcard : ∃ k : ℕ, Nat.card ↥X.QT = 2 ^ k := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := X.finite_QT
-    exact (IsPGroup.iff_card (p := 2) (G := ↥X.QT)).mp (pCoreOf_isPGroup' X.GT)
+    exact (IsPGroup.iff_card (p := 2) (G := ↥X.QT)).mp (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
   have hcopH : Nat.Coprime (Nat.card ↥((Subgroup.zpowers y).subgroupOf (X.Gi 0)))
       (Nat.card ↥(X.QT.subgroupOf (X.Gi 0))) := by
     rw [hcardA, hcardQ, Nat.card_zpowers]
     obtain ⟨k, hk⟩ := hQtcard
     rw [hk]
     exact (Nat.coprime_two_left.mpr hodd).symm.pow_right k
-  have hcommH := CFSG.Quasithin.Vol2.Ch11.SecD.commutator_commutator_eq
+  have hcommH := H13.coprime_commutator_commutator_eq
     (G := ↥(X.Gi 0)) (P := X.QT.subgroupOf (X.Gi 0))
     (X := (Subgroup.zpowers y).subgroupOf (X.Gi 0)) hAHN hcopH
   have hQmap : Subgroup.map (X.Gi 0).subtype (X.QT.subgroupOf (X.Gi 0)) = X.QT :=
@@ -1455,7 +1456,7 @@ theorem QT_le_centerOf_Lst (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G
         (by rw [Subgroup.orderOf_mk]; exact hy0odd.coprime_two_right), rfl⟩
   have hy0E : y0 ∉ E := fun hy0E' =>
     hy0ne (by
-      have h2 : IsPGroup 2 E := (pCoreOf_isPGroup' (X.Gi 0)).to_le (by
+      have h2 : IsPGroup 2 E := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (by
         rw [hEdef]; exact inf_le_left)
       have hc := h2.orderOf_coprime (Nat.coprime_two_left.mpr hy0odd) ⟨y0, hy0E'⟩
       rw [Subgroup.orderOf_mk, Nat.coprime_self] at hc
@@ -1533,7 +1534,7 @@ private theorem K_le_normalizer_Ztau_one (hSK : X.IsSK X.QT) :
     le_normalizer_oTwoPrime (X.normGi X.QT 2) hkM2
   rw [X.Ztau_eq 1, Subgroup.mem_normalizer_iff_map_conj_eq]
   change conjSub k (centerOf (X.Lst X.QT 2)) = centerOf (X.Lst X.QT 2)
-  exact CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer'
     (CFSG.Quasithin.normalizer_le_normalizer_centerOf _ hkN)
 
 private theorem K_le_normalizer_Etau_one (hGT : Even (Nat.card X.GT))
@@ -1600,7 +1601,7 @@ private theorem commutator_Etau_one_skP_eq_bot_of_not_le (hGT : Even (Nat.card X
     intro e he
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change conjSub e (centerOf (X.Lst X.QT 2)) = centerOf (X.Lst X.QT 2)
-    exact CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (CFSG.Quasithin.normalizer_le_normalizer_centerOf _
         (Subgroup.le_normalizer (hE_le_Lst2 he)))
   have hsupP : X.Ztau 1 ⊔ X.E X.QT 0 = X.skP X.QT := by
@@ -1721,10 +1722,6 @@ private theorem Ztau_one_le_E (hGT : Even (Nat.card X.GT))
     (X.commutator_E_skP_eq_bot_of_Etau hGT hs hodd h5 hX
       (X.commutator_Etau_one_skP_eq_bot_of_not_le hGT hs hodd h5 hX hZ))
 
-private theorem centerOf_conjSub_general (g : G) (H : Subgroup G) :
-    centerOf (conjSub g H) = conjSub g (centerOf H) :=
-  (CFSG.Quasithin.centerOf_map_mulEquiv (MulAut.conj g) H).symm
-
 theorem ZM_le_Etau_one (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G s)
     (hodd : Odd s) (h5 : 5 ≤ s) (hX : ¬ RightTransitive Γ G (X.line.arc 0 s).vert 0 s) :
     X.ZM ≤ X.Etau 1 := by
@@ -1735,7 +1732,7 @@ theorem ZM_le_Etau_one (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G s)
     simp
   have hL2 : conjSub t (X.Lst X.QT 2) = X.Lst X.QT 0 := X.conjSub_Lst_of ht.1 ht20
   have hZt : conjSub t (X.Ztau 1) = X.ZM := by
-    rw [hZtau_eq, ← centerOf_conjSub_general, hL2]
+    rw [hZtau_eq, ← H13.F431.L3.centerOf_conjSub, hL2]
     rfl
   have hEt : conjSub t (X.E X.QT 0) = X.Etau 1 := by
     rw [X.Etau_eq, show (2 : ℤ) * 1 = 2 by norm_num]
@@ -1754,7 +1751,7 @@ private theorem Etau_one_not_le_E (hGT : Even (Nat.card X.GT)) (hs : IsSingulari
     rwa [X.Etau_eq, show (2 : ℤ) * 1 = 2 by norm_num] at hle
   have hcardE2 : Nat.card ↥(X.E X.QT 2) = Nat.card ↥(X.E X.QT 0) := by
     rw [X.E_two_eq]
-    exact card_conjSub X.τ (X.E X.QT 0)
+    exact Loc442Q.card_conjSub_eq X.τ (X.E X.QT 0)
   have hNQ := X.natQuot_M hGT hs hodd h5 hX
   have : Finite ↥(X.E X.QT 0) :=
     finite_of_le_stabilizer X.hyp (H := X.E X.QT 0)
@@ -1828,7 +1825,7 @@ private theorem K_le_normalizer_ZM (hSK : X.IsSK X.QT) :
   show k ∈ Subgroup.normalizer (centerOf (X.Lst X.QT 0) : Set G)
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change conjSub k (centerOf (X.Lst X.QT 0)) = centerOf (X.Lst X.QT 0)
-  exact CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer'
     (CFSG.Quasithin.normalizer_le_normalizer_centerOf _ hkN)
 
 private theorem ZM_inf_Ztau_one_eq_QT (hGT : Even (Nat.card X.GT))
@@ -1869,11 +1866,11 @@ private theorem ZM_inf_Ztau_one_eq_QT (hGT : Even (Nat.card X.GT))
   have hZt' : conjSub t X.ZM = X.Ztau 1 := by
     rw [X.Ztau_eq 1]
     show conjSub t (centerOf (X.Lst X.QT 0)) = centerOf (X.Lst X.QT 2)
-    rw [← centerOf_conjSub_general, hL2]
+    rw [← H13.F431.L3.centerOf_conjSub, hL2]
   have hZt : conjSub t (X.Ztau 1) = X.ZM := by
     rw [X.Ztau_eq 1]
     show conjSub t (centerOf (X.Lst X.QT 2)) = centerOf (X.Lst X.QT 0)
-    rw [← centerOf_conjSub_general, hL0]
+    rw [← H13.F431.L3.centerOf_conjSub, hL0]
   have htD : t ∈ Subgroup.normalizer ((X.ZM ⊓ X.Ztau 1 : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change conjSub t (X.ZM ⊓ X.Ztau 1) = X.ZM ⊓ X.Ztau 1
@@ -1882,7 +1879,7 @@ private theorem ZM_inf_Ztau_one_eq_QT (hGT : Even (Nat.card X.GT))
     (le_inf hQt_ZM hQt_Ztau) hDE hM0D ht ht02 htD
 
 private theorem card_Ztau_one : Nat.card ↥(X.Ztau 1) = Nat.card ↥X.ZM :=
-  card_conjSub (X.τ ^ (1 : ℤ)) X.ZM
+  Loc442Q.card_conjSub_eq (X.τ ^ (1 : ℤ)) X.ZM
 
 private theorem E_inf_Etau_one_card (hGT : Even (Nat.card X.GT))
     (hs : IsSingularity Γ G s) (hodd : Odd s) (h5 : 5 ≤ s)
@@ -1912,7 +1909,7 @@ private theorem E_inf_Etau_one_card (hGT : Even (Nat.card X.GT))
       (X.E X.QT 0) (X.Etau 1) hnorm
   have hcardEt : Nat.card ↥(X.Etau 1) = Nat.card ↥(X.E X.QT 0) := by
     rw [X.Etau_eq, show (2 : ℤ) * 1 = 2 by norm_num, X.E_two_eq]
-    exact card_conjSub X.τ (X.E X.QT 0)
+    exact Loc442Q.card_conjSub_eq X.τ (X.E X.QT 0)
   rw [hsup, hcardP, hcardE, hcardEt, hcardE] at hprod
   have hpos : 0 < 2 ^ (X.n 0 * m) * Nat.card ↥X.QT :=
     Nat.mul_pos (Nat.pow_pos (by norm_num)) Nat.card_pos
@@ -2105,7 +2102,7 @@ private theorem conjSub_tau_inv_skP_le_normalizer :
       Subgroup.normalizer (X.QT : Set G) := by
     rw [← conjSub_normalizer,
       show conjSub X.τ⁻¹ X.QT = X.QT from
-        CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer'
           (inv_mem X.tau_mem_normalizer_QT)]
   exact (conjSub_mono X.τ⁻¹ hPN).trans_eq hN
 
@@ -2211,7 +2208,7 @@ theorem E_minus_inf_E_inf_E_two {m : ℕ} (hGT : Even (Nat.card X.GT))
     rw [← X.Ztau_zero, X.conjSub_tau_Ztau, zero_add]
   have hcardSup : Nat.card ↥(X.Ztau (-1) ⊔ X.ZM) =
       Nat.card ↥(X.ZM ⊔ X.Ztau 1) := by
-    rw [← card_conjSub X.τ (X.Ztau (-1) ⊔ X.ZM)]
+    rw [← Loc442Q.card_conjSub_eq X.τ (X.Ztau (-1) ⊔ X.ZM)]
     congr 1
     rw [conjSub_sup, hZtauM, hZtau1]
   have hthreeCard : Nat.card ↥(X.Etau (-1) ⊓ X.E X.QT 0) =

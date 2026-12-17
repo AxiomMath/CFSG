@@ -21,6 +21,8 @@ public import CFSG.RankThree.GF2n.Parrott.Parrott77Lemma6
 public import CFSG.RankThree.GF2n.Parrott.Section1Fusion
 public import CFSG.RankThree.GF2n.Parrott.Section2Cases
 public import CFSG.RankThree.GF2n.Parrott.Section2J0NormalFinal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -184,7 +186,7 @@ private theorem card_centralizer_w :
     Nat.card (Subgroup.centralizer ({a1A * a2A} : Set A45)) = 192 := by
   have hconj : IsConj (uA * tA) (a1A * a2A) := isConj_iff.mpr ⟨gA⁻¹, by
     rw [mul_assoc, inv_inv, mul_gA, ← mul_assoc, inv_mul_cancel, one_mul]⟩
-  rw [← CFSG.GroupTheory.card_centralizer_singleton_congr_of_isConj hconj]
+  rw [← natCard_centralizer_eq_of_isConj hconj]
   exact qa45_involution_centralizers.2.1
 
 private theorem mem_inf_centralizer_w_iff (x : A45) :
@@ -244,7 +246,7 @@ private theorem isSylowOf_inf_centralizer_w :
   refine isSylowOf_of_card inf_le_right ?_
   rw [card_inf_centralizer_w, card_centralizer_w]
   have h : (192 : ℕ) = 2 ^ 6 * 3 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
   norm_num

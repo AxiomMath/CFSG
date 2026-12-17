@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixSJ
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixSUni
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -100,7 +103,7 @@ theorem exists_sOneSwapData_six
   set W₀ : Subgroup G := W₁ ⊓ centralizer ({xG} : Set G) with hW₀
   have hW₀2 : ∀ w ∈ W₀, w * w = 1 := fun w hw => hW₁2 w hw.1
   have hxt : xG * t = t * xG := hLt _ (e.symm _).2
-  have htW₀ : t ∈ normalizer (W₀ : Set G) := mem_normalizer_inf_centralizer htW₁ hxt.symm
+  have htW₀ : t ∈ normalizer (W₀ : Set G) := h1b_mem_normalizer_inf_centralizer htW₁ hxt.symm
   rw [hEX] at hW₀E hDE
   set D : Subgroup G := modelToG e (blockSL (K := K) (({a, b} : Finset (Fin 6))ᶜ)) with hD
   have hDt : D ≤ centralizer ({t} : Set G) := fun d hd =>
@@ -142,7 +145,7 @@ theorem exists_sOneSwapData_six
     have hxW : ((e.symm x : L) : G) ∈ normalizer (W₁ : Set G) :=
       hLW (symm_mem_modelToG e (blockSL_mono hSc hx))
     have hcomm := (commute_blockSL_of_disjoint hdisj x hx _ hy0B).eq
-    exact mem_normalizer_inf_centralizer hxW ((symm_commute_iff_sixS e _ _).2 hcomm)
+    exact h1b_mem_normalizer_inf_centralizer hxW ((symm_commute_iff_sixS e _ _).2 hcomm)
   have hT₀ : insert d₁ ({d₂, d₃} : Finset (Fin 6)) = S := rfl
   set F₀ : Subgroup G := modelToG e (pointRadOn (K := K) d₁ {d₂, d₃}) with hF₀
   have hF₀S : pointRadOn (K := K) d₁ {d₂, d₃} ≤ blockSL S := hT₀ ▸ pointRadOn_le_blockSL d₁ _
@@ -234,7 +237,7 @@ theorem exists_sOneSwapData_six
     exact sup_le hJ1 hJ2
   have hWV₁ : W₁ ≤ centralizer ((W₁ ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) :=
     fun w hw => mem_centralizer_iff.2 fun v hv =>
-      mul_comm_of_forall_mul_self_eq_one hW₁2 hv.1 hw
+      comm_of_sq hW₁2 hv.1 hw
   have hS₀card : Nat.card S₀ = 2 ^ 10 * 2 ^ 7 := by
     have hN : modelToG e Q₁ ≤ normalizer (W₁ : Set G) :=
       (modelToG_mono e (le_sup_left : Q₁ ≤ Q₁ ⊔ Q₂)).trans hCW
@@ -244,7 +247,7 @@ theorem exists_sOneSwapData_six
       have h1 : z ∈ C ⊓ centralizer ((W₁ ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) :=
         ⟨modelToG_mono e (le_sup_left : Q₁ ≤ Q₁ ⊔ Q₂) hz.2, hWV₁ hz.1⟩
       rwa [hCV] at h1
-    rw [hS₀, card_sup_eq_mul_of_le_normalizer_sixS hN hinf', hW₁c, natCard_modelToG_eq, hQ₁,
+    rw [hS₀, inv_card_sup hN hinf', hW₁c, natCard_modelToG_eq, hQ₁,
       card_jGroup_sixS hK hab haS hbS, hScard]
     norm_num
   refine ⟨C, S₀, F, W₀, A, X, 16, hCc, IsPGroup.of_card hCc, hCW, hCt, hCV, le_sup_left,
@@ -252,7 +255,7 @@ theorem exists_sOneSwapData_six
     hX2, hXA, hXW₀, hXE, by rw [hXc4]; norm_num, fun x hx hx2 =>
       key_sixS hset hK e ht htC hW₁c hW₁2 hW₁t htW₁ hLW hall (hCL₁ hx) hx2⟩
   · exact sup_le (fun w hw => mem_centralizer_iff.2 fun v hv =>
-      mul_comm_of_forall_mul_self_eq_one hW₁2 hv.1 hw) hQ₁G
+      comm_of_sq hW₁2 hv.1 hw) hQ₁G
   · rw [hC, modelToG, Subgroup.map_sup, Subgroup.map_sup]
     exact sup_le (le_sup_right.trans le_sup_left)
       ((Subgroup.map_mono (Subgroup.map_mono hQ₂S)).trans le_sup_right)

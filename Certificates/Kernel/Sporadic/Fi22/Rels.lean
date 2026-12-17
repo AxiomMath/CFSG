@@ -43,8 +43,8 @@ noncomputable abbrev Y (M : Nat) : Matrix (Fin 77) (Fin 77) (ZMod 3) := ordMat 3
 
 theorem hAB' : CFSG.KD.OrdFi22.RH 1 = CFSG.KD.OrdFi22.RW 1 ∧
     CFSG.KD.OrdFi22.RH 2 = CFSG.KD.OrdFi22.RW 2 := by
-  have h := (andB_iff _ _).1 CFSG.KD.OrdFi22.hAB
-  have h2 := (andB_iff _ _).1 h.2
+  have h := (CFSG.KC.SlpM.andB_iff _ _).1 CFSG.KD.OrdFi22.hAB
+  have h2 := (CFSG.KC.SlpM.andB_iff _ _).1 h.2
   exact ⟨Nat.eq_of_beq_eq_true h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem mA_eq : mA = X 1 := by

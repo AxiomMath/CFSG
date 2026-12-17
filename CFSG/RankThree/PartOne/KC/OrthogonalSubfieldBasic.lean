@@ -160,3 +160,42 @@ theorem incl_injective (hext : IsExtension k Q₀ Q) (hd : 0 < d) :
 end Incl
 
 end CFSG.RankThree.PartOne.KCOrthogonalSubfield
+
+end
+
+namespace CFSG.RankThree.PartOne.KCOrthogonalSubfield
+variable {K : Type} [Field K] (k : Subfield K) {d : ℕ}
+
+public theorem _root_.CFSG.SignalizerFunctorTheorem.NonLocal.Orth.linearEquiv_ext_vecIncl' {f g : (Fin d → K) ≃ₗ[K] (Fin d → K)}
+    (h : ∀ w : Fin d → k, f (vecIncl k w) = g (vecIncl k w)) : f = g := by
+  apply LinearEquiv.toLinearMap_injective
+  apply (Pi.basisFun K (Fin d)).ext
+  intro i
+  have := h (Pi.single i 1)
+  rw [vecIncl_single] at this
+  simpa using this
+
+end CFSG.RankThree.PartOne.KCOrthogonalSubfield
+
+namespace CFSG.RankThree.PartOne.KCOrthogonalSubfield
+open QuadraticMap
+variable {K : Type} [Field K] (k : Subfield K) {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)} {Q : QuadraticForm K (Fin d → K)}
+
+public theorem polar_vecIncl (hext : IsExtension k Q₀ Q) (v w : Fin d → k) :
+    polar Q (vecIncl k v) (vecIncl k w) = ((polar Q₀ v w : k) : K) := by
+  unfold QuadraticMap.polar
+  rw [← vecIncl_add, hext, hext, hext]
+  push_cast
+  rfl
+
+end CFSG.RankThree.PartOne.KCOrthogonalSubfield
+
+namespace CFSG.RankThree.PartOne.SEITZ2
+open CFSG.RankThree.PartOne.KCOrthogonalSubfield
+variable {K : Type} [Field K] (k : Subfield K) {d : ℕ}
+
+public theorem _root_.CFSG.SignalizerFunctorTheorem.NonLocal.Orth.vecIncl_smul' (a : k) (v : Fin d → k) : vecIncl k (a • v) = (a : K) • vecIncl k v := by
+  funext i
+  simp [vecIncl]
+
+end CFSG.RankThree.PartOne.SEITZ2

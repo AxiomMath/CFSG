@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S97RQuasi
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CGT.Timmesfeld75.Form2
 public import CFSG.LargeExtraspecial.S97RZStar
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -35,10 +37,6 @@ theorem isTI_subgroupOf {T N : Subgroup K}
       exact mem_subgroupOf.mp hx
     exact hx'.2
 
-omit [Finite K] in
-theorem isElemAbelian_subgroupOf {T N : Subgroup K} (hT : IsElemAbelian 2 T) :
-    IsElemAbelian 2 (T.subgroupOf N) := CFSG.Open.IsElemAbelian.subgroupOf hT N
-
 theorem quasisimple_normalClosure (hS : SimpleCaseStmt) (h215 : Lemma215Stmt)
     (hI : ListWCIdentification) {T : Subgroup K} (hT : IsWC T) (h4 : 4 ≤ Nat.card T)
     (hTI : ∀ g : K, T ⊓ conjSubgroup g T = ⊥ ∨ T ⊓ conjSubgroup g T = T)
@@ -50,7 +48,7 @@ theorem quasisimple_normalClosure (hS : SimpleCaseStmt) (h215 : Lemma215Stmt)
     fun P hP hP2 => eq_bot_of_normal_subgroup hO2 P hP hP2
   rcases form2_core_of_simpleCase hS h215 hI (isWC_subgroupOf_normalClosure hT)
     (normalClosure_subgroupOf_eq_top hT) hO2N with hZ | ⟨-, hcomm, -, hsimp, -⟩
-  · refine absurd hZ (not_zStarCase (isElemAbelian_subgroupOf hT.1) ?_ (isTI_subgroupOf hTI)
+  · refine absurd hZ (not_zStarCase (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf hT.1) ?_ (isTI_subgroupOf hTI)
       hO2N)
     rw [Nat.card_congr (subgroupOfEquivOfLe hTN).toEquiv]
     exact h4
@@ -68,12 +66,6 @@ theorem forall_comm_of_quasisimple {N Nb : Subgroup K} [N.Normal] [Nb.Normal]
   intro m hm y hy
   have := mem_center_iff.mp (hcen (mem_subgroupOf.mpr hm : (⟨m, hm.2⟩ : Nb) ∈ _)) ⟨y, hy⟩
   exact (congrArg Subtype.val this).symm
-
-omit [Finite K] in
-theorem commutator_self_eq_of_perfect {N : Subgroup K} (hc : commutator N = ⊤) : ⁅N, N⁆ = N := by
-  have h := congrArg (Subgroup.map N.subtype) hc
-  rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h
-  exact h
 
 theorem normalClosure_eq_top_of_pair (hS : SimpleCaseStmt) (h215 : Lemma215Stmt)
     (hI : ListWCIdentification) {T Tb : Subgroup K} (hsup : T ⊔ Tb = ⊤) (hT : IsWC T)

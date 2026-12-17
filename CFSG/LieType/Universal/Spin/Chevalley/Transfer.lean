@@ -107,3 +107,13 @@ theorem longWeyl_braid' {i j l : Fin n} (hij : i ≠ j) (hjl : j ≠ l) (hil : i
 end HypFrame
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.OrthAut
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+open scoped Matrix MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} {m : ℕ} (Fr : HypFrame Q m)
+
+end CFSG.ClassicalInvolution.ModelFacts.OrthAut

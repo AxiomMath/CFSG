@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscFusionS7
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS4
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR12
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR2
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -170,7 +171,7 @@ theorem eq_one_or_eq_of_twin_conj (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgro
         rw [mul_inv_eq_iff_eq_mul]
         exact hxt
       rwa [e] at this
-    have hJne : conjSub x J ≠ J := fun h => hxJ (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+    have hJne : conjSub x J ≠ J := fun h => hxJ (ih8_mem_normalizer_of_conjSub_eq h)
     obtain ⟨-, -, hcomm⟩ := twin_facts_general hq hp2 hKm hJ₂ hJ hJ₂t hJt hJne
     have hw : x * v * x⁻¹ ∈ conjSub x J := conj_mem_conjSub hvJ
     have hcw : ⁅x * v * x⁻¹, v⁆ ∈ oddCoreOf (conjSub x J) ⊓ oddCoreOf J :=
@@ -304,7 +305,7 @@ theorem big_order_contradiction (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup
   have ht2 : t * t = 1 := hJt.sq
   have hvK : conjSub v⁻¹ K ≠ K := fun h => by
     have := (Subgroup.normalizer (K : Set G)).inv_mem
-      (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+      (ih8_mem_normalizer_of_conjSub_eq h)
     exact hv (by simpa using this)
   have hK'mem : conjSub v⁻¹ K ∈ CoreAssembly.conjClass K := conjSub_mem_conjClass hKc v⁻¹
   have hvz' : v⁻¹ * z * v = z := by

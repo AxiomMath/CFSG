@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C126A5Lift2
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.Background.C1PackSubnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 set_option linter.unusedSectionVars false
 
@@ -95,8 +96,8 @@ theorem Khat_subgroupOf_isSubnormal : ((Khat s d x).subgroupOf H).IsSubnormal :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer A₁_le_Jt).2 Jt_normalizes_A₁).isSubnormal
   have h3 : ((Jt s).subgroupOf H).IsSubnormal :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer Jt_le_H).2 H_normalizes_Jt).isSubnormal
-  exact C1Pack.isSubnormal_subgroupOf_trans' (hx.Khat_le_A₁.trans A₁_le_Jt) Jt_le_H
-    (C1Pack.isSubnormal_subgroupOf_trans' hx.Khat_le_A₁ A₁_le_Jt h1 h2) h3
+  exact isSubnormal_subgroupOf_trans' (hx.Khat_le_A₁.trans A₁_le_Jt) Jt_le_H
+    (isSubnormal_subgroupOf_trans' hx.Khat_le_A₁ A₁_le_Jt h1 h2) h3
 
 theorem charTwo_Khat : CharTwo (Khat s d x) :=
   A4.charTwo_of_subnormal hx.Khat_isSubnormal s.charTwo

@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KI2320Fix
 public import CFSG.RankThree.PartTwo.KFacts.L34TwoElements
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ParModel
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -65,12 +66,6 @@ theorem coe_sl2x (c : k) : ((sl2x c : SpecialLinearGroup (Fin 2) k) : Matrix (Fi
 theorem coe_sl2y (c : k) : ((sl2y c : SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
     !![1, 0; c, 1] := rfl
 
-theorem sl2_noncomm : ∃ a b : SpecialLinearGroup (Fin 2) k, a * b ≠ b * a := by
-  refine ⟨sl2x 1, sl2y 1, fun h => ?_⟩
-  have := congrArg (fun g : SpecialLinearGroup (Fin 2) k => (g : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2x, coe_sl2y] at this
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at this
-
 theorem a5_piece (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
     NormalSimple (c25Fix (Subgroup.zpowers (xDiag u))) (a5Sub (k := k)) := by
   have hω0 : (u : k) ≠ 0 := u.ne_zero
@@ -78,13 +73,13 @@ theorem a5_piece (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
   obtain ⟨e⟩ := a5Sub_mul_equiv (k := k)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨h, rfl⟩
-    rw [mem_c25Fix_zpowers_iff]
+    rw [GenL3.mem_c25Fix_zpowers]
     exact conjAut_proj_eq_of_comm (diagGL u) (iota h) (by rw [coe_diagGL_eq]; exact Dm_comm_iota _ h)
   · intro x hx n hn
     obtain ⟨g, rfl⟩ := proj_surjective 3 k x
     obtain ⟨h, rfl⟩ := hn
     have hfix : conjAut' 3 k (diagGL u) (proj 3 k g) = proj 3 k g :=
-      (mem_c25Fix_zpowers_iff _ _).1 hx
+      (GenL3.mem_c25Fix_zpowers _ _).1 hx
     obtain ⟨c, hc⟩ := exists_smul_of_conjAut_fix (diagGL u) g hfix
     rw [coe_diagGL_eq] at hc
     obtain ⟨-, hblock⟩ := block_of_comm hω0 hω1 hc
@@ -93,7 +88,7 @@ theorem a5_piece (hk : Nat.card k = 4) {u : kˣ} (hu : u ≠ 1) :
     simp only [MonoidHom.comp_apply] at hh' ⊢
     rw [hh', map_mul, map_mul, map_inv]
   · exact (MulEquiv.isSimpleGroup_congr e).2 (CFSG.Quasithin.H13.KGL34P.isSimpleGroup_sl_two hk)
-  · obtain ⟨a, b, hab⟩ := sl2_noncomm (k := k)
+  · obtain ⟨a, b, hab⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := k)
     refine ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective ?_)⟩
     rw [map_mul, map_mul]
     exact h

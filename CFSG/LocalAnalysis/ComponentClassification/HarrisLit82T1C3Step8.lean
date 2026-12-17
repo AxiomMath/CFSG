@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step7Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -28,22 +31,11 @@ theorem mem_of_mem_sup_of_two_pow {H L : Subgroup G} (hLH : L ≤ H) [(L.subgrou
     rw [Subgroup.map_sup, hL1, sup_bot_eq]
   have hy' : φ y ∈ (pPrimeCore 2 ↥H).map φ := hφ ▸ mem_map_of_mem φ hy
   have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥H).map φ)) :=
-    (odd_card_pPrimeCore_two ↥H).of_dvd_nat (Subgroup.card_map_dvd _ _)
+    (OddStandard.ThmC.O2.A8.oc_odd_card ↥H).of_dvd_nat (Subgroup.card_map_dvd _ _)
   have hyn : φ y ^ 2 ^ n = 1 := by
     have h1 : y ^ 2 ^ n = 1 := Subtype.ext (by simpa using hxn)
     rw [← map_pow, h1, map_one]
-  exact (QuotientGroup.eq_one_iff y).mp (eq_one_of_two_pow_of_odd hodd hy' hyn)
-
-omit [Finite G] in
-theorem map_conj_eq_of_conj_mem {Q : Subgroup G} {m : G} (h1 : ∀ q ∈ Q, m * q * m⁻¹ ∈ Q)
-    (h2 : ∀ q ∈ Q, m⁻¹ * q * m ∈ Q) : Q.map (MulAut.conj m).toMonoidHom = Q := by
-  ext x
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · intro hx
-    have h3 := h1 _ hx
-    rwa [show m * (m⁻¹ * x * m) * m⁻¹ = x by group] at h3
-  · exact h2 x
+  exact (QuotientGroup.eq_one_iff y).mp (eq_one_of_mem_odd hodd hy' hyn)
 
 theorem C3Config.mem_Q (h : C3Config G z L p f) :
     z ∈ centralizer ({z} : Set G) ⊓ coreActionKernel L := by
@@ -78,7 +70,7 @@ theorem C3Config.pPrimeCore_le_Q (hI : C3Inputs) (h : C3Config G z L p f) :
     rw [inv_inv] at h1
     exact mul_mem h1 ho
   exact ⟨⟨_, hcL⟩, mem_pPrimeCore_of_normal (fun m hm n hn => conj_mem_pPrimeCore_map
-    (h.hL.1 hm) hn) (odd_card_pPrimeCore_map _) hcL hcO, rfl⟩
+    (h.hL.1 hm) hn) (SolMax.SwapP2.ya_odd_card_core _) hcL hcO, rfl⟩
 
 theorem C3Config.conj_mem_Q' (hI : C3Inputs) (h : C3Config G z L p f) {x : G}
     (hx : x ∈ centralizer ({z} : Set G)) {q : G}
@@ -127,7 +119,7 @@ theorem C3Config.Q_eq (hI : C3Inputs) (h : C3Config G z L p f) :
         (fun q hq => by
           have h1 := hQn m⁻¹ (inv_mem hm) q hq
           rwa [inv_inv] at h1)) hn
-    exact ⟨⟨k, hkH⟩, mem_pPrimeCore_of_normal hnorm (odd_card_pPrimeCore_map Q) hkH hk, rfl⟩
+    exact ⟨⟨k, hkH⟩, mem_pPrimeCore_of_normal hnorm (SolMax.SwapP2.ya_odd_card_core Q) hkH hk, rfl⟩
   intro q hq
   have hu : (⟨q, hq⟩ : ↥Q) ∈ (pPrimeCore 2 ↥Q : Set ↥Q) * (P : Set ↥Q) := by
     rw [hmul]
@@ -139,7 +131,7 @@ theorem C3Config.Q_eq (hI : C3Inputs) (h : C3Config G z L p f) :
     have h1 : (s : G) ∈ (P : Subgroup ↥Q).map Q.subtype := ⟨s, hs, rfl⟩
     rwa [hP, subgroupOf_map_subtype, inf_eq_left.mpr inf_le_right] at h1
   rw [← hqks]
-  exact mul_mem (mem_sup_left (hOQ _ ⟨k, hk, rfl⟩)) (mem_sup_right hsz)
+  exact mul_mem (Subgroup.mem_sup_left (hOQ _ ⟨k, hk, rfl⟩)) (Subgroup.mem_sup_right hsz)
 
 theorem C3Config.commutator_le (hI : C3Inputs) (h : C3Config G z L p f) :
     ⁅centralizer ({z} : Set G), centralizer ({z} : Set G)⁆ ≤
@@ -177,7 +169,7 @@ theorem C3Config.commutator_le (hI : C3Inputs) (h : C3Config G z L p f) :
   have hle : (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔
       zpowers z ≤ (pPrimeCore 2 ↥(centralizer ({z} : Set G))).map (centralizer {z}).subtype ⊔ L :=
     sup_le_sup_left (zpowers_le.mpr h.hzL) _
-  have h4 := mul_mem (hle hcQ) (mem_sup_right hl)
+  have h4 := mul_mem (hle hcQ) (Subgroup.mem_sup_right hl)
   rwa [inv_mul_cancel_right] at h4
 
 theorem C3Config.inv_mul_conj_mem (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgroup G}

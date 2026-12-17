@@ -22,7 +22,7 @@ theorem mem_map_oddOrderSubgroup {G K : Type*} [Group G] [Group K] [Finite G] (�
     rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) hdvd, hab,
       Nat.mul_div_cancel_left _ (pow_pos two_pos a)]
     exact hb
-  exact mem_of_odd_orderOf_of_pow_mem (k := a) hodd ⟨x ^ 2 ^ a, hy, map_pow _ _ _⟩
+  exact mem_of_pow_two_mem (n := a) hodd ⟨x ^ 2 ^ a, hy, map_pow _ _ _⟩
 
 section Finite
 

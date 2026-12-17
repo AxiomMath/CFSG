@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusTabs
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtExcRootFacts
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtFrameAut
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -14,44 +16,16 @@ noncomputable section
 
 variable {m : Fin 6} {T : Chk.Tabs}
 
-private theorem nat_all_iff_r {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ i (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h x _
-    exact h x.val x.isLt
-
 private theorem tabsOK_rtEq (hT : Chk.tabsOK m T = true) (u t : Root m) :
     Chk.rtEq T (dim m) ((T.rt[u.val]!)[t.val]!) u t 1 = true ∨
       Chk.rtEq T (dim m) ((T.rt[u.val]!)[t.val]!) u t (-1) = true := by
   have h := hT
   simp only [Chk.tabsOK, Bool.and_eq_true] at h
-  have hrt := nat_all_iff_r.mp (nat_all_iff_r.mp h.2 u.val u.isLt) t.val t.isLt
+  have hrt := nat_all_iff.mp (nat_all_iff.mp h.2 u.val u.isLt) t.val t.isLt
   exact (Bool.or_eq_true _ _).mp ((Bool.and_eq_true _ _).mp hrt).2
 
 @[expose] def rtR (hT : Chk.tabsOK m T = true) (u t : Root m) : Root m :=
   ⟨(T.rt[u.val]!)[t.val]!, tabsOK_rt_lt hT u t⟩
-
-private theorem reflection_reflection (u : Root m) (v : V m) : reflection m u (reflection m u v) = v :=
-  Module.involutive_reflection (root_coroot m u) v
-
-private theorem sum_eps_sub_distrib_r {ι : Type*} [Fintype ι] (a b v : ι → ZMod 3)
-    (ε p : ZMod 3) :
-    (∑ k, (ε * (a k - p * b k)) * v k) = ε * ((∑ k, a k * v k) - p * ∑ k, b k * v k) := by
-  have h1 : (∑ k, (ε * (a k - p * b k)) * v k)
-      = ∑ k, (ε * (a k * v k) - (ε * p) * (b k * v k)) :=
-    Finset.sum_congr rfl fun k _ => by ring
-  have h2 : (∑ k, (ε * (a k * v k) - (ε * p) * (b k * v k)))
-      = ∑ k, ε * (a k * v k) - ∑ k, (ε * p) * (b k * v k) :=
-    Finset.sum_sub_distrib (s := Finset.univ) _ _
-  have h3 : (∑ k, ε * (a k * v k)) = ε * ∑ k, a k * v k :=
-    (Finset.mul_sum (s := Finset.univ) (fun k => a k * v k) ε).symm
-  have h4 : (∑ k, (ε * p) * (b k * v k)) = (ε * p) * ∑ k, b k * v k :=
-    (Finset.mul_sum (s := Finset.univ) (fun k => b k * v k) (ε * p)).symm
-  rw [h1, h2, h3, h4]
-  ring
 
 private theorem rtEq_spec (hT : Chk.tabsOK m T = true) (u t : Root m) {ε : ℤ}
     (h : Chk.rtEq T (dim m) ((T.rt[u.val]!)[t.val]!) u t ε = true) :
@@ -63,7 +37,7 @@ private theorem rtEq_spec (hT : Chk.tabsOK m T = true) (u t : Root m) {ε : ℤ}
       ((H m (rtR hT u t) k : ZMod 3) = (ε : ZMod 3) * ((H m t k : ZMod 3) -
         (pairing m u t : ZMod 3) * (H m u k : ZMod 3))) := by
     intro k
-    have hb := (Bool.and_eq_true _ _).mp (nat_all_iff_r.mp h k.val k.isLt)
+    have hb := (Bool.and_eq_true _ _).mp (nat_all_iff.mp h k.val k.isLt)
     rw [beq_iff_eq, beq_iff_eq, RootFacts.int_emod_three_eq_zero_iff,
       RootFacts.int_emod_three_eq_zero_iff] at hb
     rw [← tabsOK_f hT (rtR hT u t) k, ← tabsOK_f hT t k, ← tabsOK_f hT u k,
@@ -73,8 +47,8 @@ private theorem rtEq_spec (hT : Chk.tabsOK m T = true) (u t : Root m) {ε : ℤ}
     push_cast at h1 h2
     exact ⟨sub_eq_zero.mp h1, sub_eq_zero.mp h2⟩
   refine ⟨fun v => ?_, ?_⟩
-  · rw [root_reflection_apply, root_apply, root_apply, root_apply,
-      ← sum_eps_sub_distrib_r (fun k : Fin (dim m) => (F m t k : ZMod 3))
+  · rw [root_reflection, root_apply, root_apply, root_apply,
+      ← sum_eps_sub_distrib (fun k : Fin (dim m) => (F m t k : ZMod 3))
         (fun k => (F m u k : ZMod 3)) v (ε : ZMod 3) (pairing m t u)]
     exact Finset.sum_congr rfl fun k _ => by rw [(hk k).1]
   · funext k
@@ -96,24 +70,20 @@ theorem rtR_spec (hT : Chk.tabsOK m T = true) (u t : Root m) :
 private theorem sign_sq {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : (ε : ZMod 3) * (ε : ZMod 3) = 1 := by
   rcases hε with rfl | rfl <;> norm_num
 
-private theorem sign_mul {ε δ : ℤ} (hε : ε = 1 ∨ ε = -1) (hδ : δ = 1 ∨ δ = -1) :
-    ε * δ = 1 ∨ ε * δ = -1 := by
-  rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl <;> norm_num
-
 private theorem sign_ne_zero {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : (ε : ZMod 3) ≠ 0 := by
   rcases hε with rfl | rfl <;> decide
 
 private theorem root_rtR_refl (hT : Chk.tabsOK m T = true) {u t : Root m} {ε : ℤ}
     (h : ∀ v, root m (rtR hT u t) v = (ε : ZMod 3) * root m t (reflection m u v)) (w : V m) :
     root m (rtR hT u t) (reflection m u w) = (ε : ZMod 3) * root m t w := by
-  rw [h, reflection_reflection]
+  rw [h, ExcExtK.ls_refl_refl]
 
 theorem rtR_injective (hT : Chk.tabsOK m T = true) (u : Root m) :
     Function.Injective (rtR hT u) := by
   intro a b hab
   obtain ⟨εa, hεa, ha, -⟩ := rtR_spec hT u a
   obtain ⟨εb, hεb, hb, -⟩ := rtR_spec hT u b
-  refine eq_of_root_eq_sign (sign_mul hεa hεb) fun w => ?_
+  refine eq_of_root_eq_sign (CFSG.sign_mul_sign hεa hεb) fun w => ?_
   have h1 : (εa : ZMod 3) * root m a w = (εb : ZMod 3) * root m b w := by
     rw [← root_rtR_refl hT ha w, hab, root_rtR_refl hT hb w]
   calc root m a w = ((εa : ZMod 3) * (εa : ZMod 3)) * root m a w := by
@@ -225,23 +195,19 @@ private theorem map_map_reflection (u : Root m) (U : Submodule (ZMod 3) (V m)) :
       U := by
   rw [← Submodule.map_comp]
   have h : (reflection m u : V m →ₗ[ZMod 3] V m) ∘ₗ (reflection m u : V m →ₗ[ZMod 3] V m) =
-      LinearMap.id := LinearMap.ext fun v => reflection_reflection u v
+      LinearMap.id := LinearMap.ext fun v => ExcExtK.ls_refl_refl u v
   rw [h, Submodule.map_id]
-
-private theorem mem_cent_iff' {c : Finset (Root m)} {v : V m} :
-    v ∈ cent m c ↔ ∀ i ∈ c, root m i v = 0 := by
-  simp [cent, Submodule.mem_iInf]
 
 theorem cent_reflCode (hT : Chk.tabsOK m T = true) (u : Root m) (c : Finset (Root m)) :
     cent m (reflCode hT u c) = (cent m c).map (reflection m u : V m →ₗ[ZMod 3] V m) := by
   ext v
-  have hv : v = reflection m u (reflection m u v) := (reflection_reflection u v).symm
+  have hv : v = reflection m u (reflection m u v) := (ExcExtK.ls_refl_refl u v).symm
   constructor
   · intro h
     rw [hv]
-    refine Submodule.mem_map_of_mem (mem_cent_iff'.mpr fun t ht => ?_)
+    refine Submodule.mem_map_of_mem (mem_cent_iff.mpr fun t ht => ?_)
     obtain ⟨ε, hε, hr, -⟩ := rtR_spec hT u t
-    have h0 := mem_cent_iff'.mp h (rtR hT u t) (by
+    have h0 := mem_cent_iff.mp h (rtR hT u t) (by
       rw [reflCode_apply, Finset.mem_map_equiv]
       change (rtE hT u).symm (rtE hT u t) ∈ c
       rw [Equiv.symm_apply_apply]
@@ -250,13 +216,13 @@ theorem cent_reflCode (hT : Chk.tabsOK m T = true) (u : Root m) (c : Finset (Roo
     exact (mul_eq_zero.mp h0).resolve_left (sign_ne_zero hε)
   · intro h
     obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.mp h
-    refine mem_cent_iff'.mpr fun i hi => ?_
+    refine mem_cent_iff.mpr fun i hi => ?_
     rw [reflCode_apply, Finset.mem_map_equiv] at hi
     have hi' : rtR hT u ((rtE hT u).symm i) = i := (rtE hT u).apply_symm_apply i
     obtain ⟨ε, hε, hr, -⟩ := rtR_spec hT u ((rtE hT u).symm i)
     rw [← hi']
     change root m (rtR hT u _) (reflection m u y) = 0
-    rw [root_rtR_refl hT hr, mem_cent_iff'.mp hy _ hi, mul_zero]
+    rw [root_rtR_refl hT hr, mem_cent_iff.mp hy _ hi, mul_zero]
 
 theorem inside_reflCode (hT : Chk.tabsOK m T = true) (u : Root m) (c : Finset (Root m)) :
     inside m (reflCode hT u c) = (inside m c).map (reflection m u : V m →ₗ[ZMod 3] V m) := by
@@ -279,9 +245,9 @@ theorem inside_reflCode (hT : Chk.tabsOK m T = true) (u : Root m) (c : Finset (R
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨rtR hT u t, ⟨t, ht, rfl⟩, rfl⟩)
 
 private theorem reflection_mul_self (u : Root m) : reflection m u * reflection m u = 1 :=
-  LinearEquiv.ext fun v => reflection_reflection u v
+  LinearEquiv.ext fun v => ExcExtK.ls_refl_refl u v
 
-private theorem reflection_inv (u : Root m) : (reflection m u)⁻¹ = reflection m u :=
+public theorem reflection_inv (u : Root m) : (reflection m u)⁻¹ = reflection m u :=
   inv_eq_of_mul_eq_one_right (reflection_mul_self u)
 
 theorem weyl_reflCode (hT : Chk.tabsOK m T = true) (u : Root m) (c : Finset (Root m)) :

@@ -179,7 +179,7 @@ theorem nrmN_get {k : Nat} (hk : k < 2) : nrmN[k]! = tabT (unpack 275 9 (NT.F (1
 
 theorem pg_get {j : Nat} (hj : j < 2) :
     mclPGTbls[j]! = tabT (unpack 275 9 (CertificateChecks.KernelCensus.McLS.F j)) := by
-  rw [← mclStrongArrs_get j (by omega)]
+  rw [← KernelThFamC.K19766.strong_eq j (by omega)]
   interval_cases j <;> rfl
 
 theorem tabs_pg : TabsOK 275 9 2 R3A.G mclPGTbls := by
@@ -228,11 +228,11 @@ theorem r3_canon {q : Nat} (hq : q < R3A.cnt) : Cn (R3A.T q) := penumPt_canon (r
 
 theorem a3_sort : ∀ i < A3.cnt, r32 A3.SRT i < A3.cnt ∧ r32 A3.SRI (r32 A3.SRT i) = i ∧
     (i + 1 < A3.cnt → A3.T (r32 A3.SRT i) < A3.T (r32 A3.SRT (i + 1))) :=
-  fun i hi => (penumPt_specH (a3_spec.1 i hi)).2.2.2
+  fun i hi => (PEnum.penumPt_spec (a3_spec.1 i hi)).2.2.2
 
 theorem r3_sort : ∀ i < R3A.cnt, r32 R3A.SRT i < R3A.cnt ∧ r32 R3A.SRI (r32 R3A.SRT i) = i ∧
     (i + 1 < R3A.cnt → R3A.T (r32 R3A.SRT i) < R3A.T (r32 R3A.SRT (i + 1))) :=
-  fun i hi => (penumPt_specH (r3_spec.1 i hi)).2.2.2
+  fun i hi => (PEnum.penumPt_spec (r3_spec.1 i hi)).2.2.2
 
 theorem enumA3_eq : enumA3 = hRec 275 9 A3.cnt A3.T A3.PL :=
   (mulH_sound (k := 4) hn (fun j hj => (fa.1 j hj).1) tabs_ag fa.2.1 a3_spec.1 a3_spec.2).1
@@ -248,9 +248,6 @@ theorem memT_at {cnt : Nat} {T PL POS : Nat → Nat} {i X : Nat} (hX : Cn X)
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have hT : T (r32 POS i) = X := Nat.eq_of_beq_eq_true h2
   exact memT_of (T := T) (Nat.le_of_ble_eq_true h1) (by rw [hT]; exact tblEq_self hX)
-
-theorem tab_at {cnt q : Nat} {T PL : Nat → Nat} (hq : q < cnt) :
-    (hRec 275 9 cnt T PL).1[q]! = tabT (unpack 275 9 (T q)) := hRec_get hq
 
 theorem nrmY_ok : (tblEq 275 nrmY[0]! (threeTbl 0) && nrmY.all (fun y => permOK 275 y &&
       invOK 275 y (invT 275 y) && memT 275 enumA3.1 y && memT 275 enumClass.1 y)) = true := by
@@ -283,7 +280,7 @@ theorem nrmY_pairs : (List.range 10).all (fun i => (List.range 10).all fun j =>
 theorem enumA3_ok : enumA3.1.all (fun z => !memT 275 enumClass.1 z ||
     nrmY.any fun y => tblEq 275 z y || tblEq 275 z (invT 275 y)) = true := by
   rw [enumA3_eq, enumClass_eq]
-  refine all_hRec fun q hq => ?_
+  refine KernelSpor.McLTK.all_rec fun q hq => ?_
   have hz := slK_spec fc.2.2.2.1 q (Nat.zero_le _) (by
     have := fa.2.1
     unfold penumHdK at this
@@ -291,7 +288,7 @@ theorem enumA3_ok : enumA3.1.all (fun z => !memT 275 enumClass.1 z ||
     omega) hq
   have hc := a3_canon hq
   unfold zK at hz
-  rw [PEnum.strictB_app'] at hz
+  rw [CFSG.KC.C690.gcSB] at hz
   cases e : atK R3A.cnt R3A.T AIn3A q (A3.T q) with
   | true =>
     rw [e] at hz
@@ -371,7 +368,7 @@ theorem nrmAct_of {N NI W : Nat} (hN : Cn N) (hNI : Cn NI)
   · rw [hsz, Array.size_ofFn]
   · intro i h1 h2
     have hi : i < 10 := by simpa using h1
-    rw [Array.getElem_ofFn, ← getElem!_pos _ i h2, tabT_get, CFSG.KS.Raw.Orb.unpack_get hi]
+    rw [Array.getElem_ofFn, ← getElem!_pos _ i h2, tabT_get, SporSch.unpack_getT hi]
     exact congrArg UInt32.ofNat (hpt i hi)
 
 theorem nrmAct_eq {k : Nat} (hk : k < 2) :
@@ -415,7 +412,7 @@ theorem trip_of {a b c : Nat} (ha : a < 10) (hb : b < 10) (hc : c < 10) (hab : a
   have h' : strictB (r32 Trip (100 * a + 10 * b + c)) (fun q => bAnd(Nat.blt q NW.cnt,
       bAnd(Nat.beq (pg 4 (mask 4) (NW.T q) 0) a, bAnd(Nat.beq (pg 4 (mask 4) (NW.T q) 1) b,
         Nat.beq (pg 4 (mask 4) (NW.T q) 2) c)))) = true := h
-  rw [PEnum.strictB_app'] at h'
+  rw [CFSG.KC.C690.gcSB] at h'
   simp only [bAnd_iff, Nat.beq_eq] at h'
   exact ⟨_, Nat.blt_eq.mp h'.1, h'.2⟩
 
@@ -440,8 +437,8 @@ theorem nrmTransCheck_true : nrmTransCheck = true := by
       ap e 2 == c) = true := by
     refine any_of_get (hRec_size 10 4 NW.cnt NW.T NW.PL) (fun k hk => hRec_get hk) hq ?_
     rw [ap_tabT _ (unpack_lt hcq), ap_tabT _ (unpack_lt hcq), ap_tabT _ (unpack_lt hcq),
-      CFSG.KS.Raw.Orb.unpack_get (by norm_num), CFSG.KS.Raw.Orb.unpack_get (by norm_num),
-      CFSG.KS.Raw.Orb.unpack_get (by norm_num), h0, h1, h2]
+      SporSch.unpack_getT (by norm_num), SporSch.unpack_getT (by norm_num),
+      SporSch.unpack_getT (by norm_num), h0, h1, h2]
     simp
   rw [hany]
   simp
@@ -463,7 +460,7 @@ theorem cw_of {i j : Nat} (hi : i < 10) (hj : j < 10) (hij : i ≠ j) :
   rw [e1, e2, Bool.eq_false_iff.2 (fun h => hij (Nat.eq_of_beq_eq_true h))] at h
   have h' : strictB (r32 CW (10 * i + j)) (fun w => bAnd(Nat.blt (Nat.mod w 4) 4,
       brK A3.cnt A3.T A3.SRT (cImg i j (Nat.mod w 4)) (Nat.div w 4))) = true := h
-  rw [PEnum.strictB_app'] at h'
+  rw [CFSG.KC.C690.gcSB] at h'
   obtain ⟨a1, a2⟩ := (bAnd_iff _ _).1 h'
   exact ⟨_, Nat.blt_eq.mp a1, _, a2⟩
 

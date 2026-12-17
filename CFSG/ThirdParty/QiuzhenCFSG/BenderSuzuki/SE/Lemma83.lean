@@ -233,7 +233,7 @@ public theorem lemma_8_3_a_exists_inf_centralizer_eq
     have htBase : t • baseCoset = baseCoset := by simpa [h] using htGamma
     have htStab : t ∈ MulAction.stabilizer X baseCoset :=
       MulAction.mem_stabilizer_iff.mpr htBase
-    simpa [baseCoset, baseCoset_stabilizer M] using htStab
+    simpa [baseCoset, MulAction.stabilizer_quotient M] using htStab
   have htBetaBase : t • betaCoset = baseCoset := by
     have htt : t * t = 1 := by simpa [pow_two] using ht.sq_eq_one
     simp [betaCoset, baseCoset, MulAction.Quotient.smul_mk, htt]

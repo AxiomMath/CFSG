@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.MB3.LnSevenMat
 public import CFSG.RankThree.PartOne.MB3.CompSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -110,19 +112,6 @@ theorem ι₁_mem_T₁ (S : SpecialLinearGroup J (ZMod 2)) :
 theorem β₁_mem_T₁ : (β₁ : SpecialLinearGroup (Fin 3 ⊕ J) (ZMod 2)) ∈ T₁ :=
   mem_T₁.mpr rfl
 
-omit [Fintype J] [DecidableEq J] in
-theorem commutatorElement_mul_central {Y : Type*} [Group Y] {x y c : Y}
-    (hc : c ∈ Subgroup.center Y) : ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  have hcy : c * y = y * c := (Subgroup.mem_center_iff.mp hc y).symm
-  calc ⁅x * c, y⁆ = x * (c * y) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [commutatorElement_def]; group
-    _ = x * (y * c) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [hcy]
-    _ = ⁅x, y⁆ := by rw [commutatorElement_def]; group
-
-omit [Fintype J] [DecidableEq J] in
-theorem commutatorElement_mul_central' {Y : Type*} [Group Y] {x y c : Y}
-    (hc : c ∈ Subgroup.center Y) : ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_central hc, commutatorElement_inv]
-
 @[expose] def ι₁' : SpecialLinearGroup J (ZMod 2) →*
     ↥(T₁ : Subgroup (SpecialLinearGroup (Fin 3 ⊕ J) (ZMod 2))) :=
   (ι₁ (J := J)).codRestrict _ ι₁_mem_T₁
@@ -157,7 +146,7 @@ theorem commutator_eq_ι₁'
   obtain ⟨S, i, rfl⟩ := hx x
   obtain ⟨S', k, rfl⟩ := hx y
   refine ⟨⁅S, S'⁆, ?_⟩
-  rw [commutatorElement_mul_central (hz i), commutatorElement_mul_central' (hz k),
+  rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hz i), StandardType.TwoLocalAt.commutatorElement_mul_center_right (hz k),
     map_commutatorElement]
 
 theorem eq_range_ι₁_of_isComponent (hJ : IsSimpleGroup (SpecialLinearGroup J (ZMod 2)))

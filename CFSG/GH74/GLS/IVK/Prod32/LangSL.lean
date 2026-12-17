@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.IVK.L2.SLAut
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
 public import CFSG.GH74.GLS.IVK.Defs2
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,13 +33,6 @@ namespace LangC
 section Basic
 
 variable {F : Type} [Field F]
-
-theorem mem_sl_iff {g : GL (Fin 2) F} :
-    g ∈ StatedSL 2 F ↔ (g : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-theorem det_sl (g : SL2 F) : ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  mem_sl_iff.1 g.2
 
 theorem sl_ext {g h : SL2 F}
     (e : ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
@@ -76,11 +73,6 @@ theorem slDiag_mat (l : F) (hl : l ≠ 0) :
     (((slDiag l hl : SL2 F) : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       !![l, 0; 0, l⁻¹] := rfl
 
-theorem apply_apply_of_orderOf (σ : F ≃+* F) (hσ : orderOf σ = 2) (x : F) : σ (σ x) = x := by
-  have h1 : σ ^ 2 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  have := congrArg (fun τ : F ≃+* F => τ x) h1
-  simpa [pow_two] using this
-
 theorem scalar_of_commute_slσ (σ : F ≃+* F) (m : GL (Fin 2) F)
     (hm : ∀ x : SL2 F, m * ((slσ σ x : SL2 F) : GL (Fin 2) F) =
       ((slσ σ x : SL2 F) : GL (Fin 2) F) * m) :
@@ -120,17 +112,6 @@ theorem glScal_central (l : F) (hl : l ≠ 0) (x : GL (Fin 2) F) :
 
 theorem glDiag_coe (a : F) (ha : a ≠ 0) :
     ((glDiag a ha : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = !![a, 0; 0, 1] := rfl
-
-theorem det_inv_gl (B : GL (Fin 2) F) :
-    ((B⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
-      ((B : Matrix (Fin 2) (Fin 2) F).det)⁻¹ := by
-  have h : ((B : Matrix (Fin 2) (Fin 2) F).det) *
-      ((B⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-    rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
-  exact eq_inv_of_mul_eq_one_right h
-
-theorem det_ne_zero_gl (B : GL (Fin 2) F) : (B : Matrix (Fin 2) (Fin 2) F).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).1 B.isUnit).ne_zero
 
 theorem det_glAut (σ : F ≃+* F) (B : GL (Fin 2) F) :
     ((glAut σ B : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
@@ -211,7 +192,7 @@ theorem exists_cocycle_neg (hodd : Odd (Nat.card F)) (σ : F ≃+* F) (hσ : ord
   have _ := hodd
   have hfix : σ (-1 : F) = -1 := by simp
   have hne : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-  obtain ⟨l, hl0, hl⟩ := CFSG.GH74.GLS.IVK.H90.exists_prod_pow_eq σ (-1) hfix hne
+  obtain ⟨l, hl0, hl⟩ := HardMathSupport.Foote.ModuleExclusions.exists_prod_pow_eq σ (-1) hfix hne
   rw [hσ] at hl
   simp only [Finset.prod_range_succ, Finset.range_zero, Finset.prod_empty, one_mul, pow_zero,
     pow_one] at hl
@@ -239,7 +220,7 @@ theorem cocycle_orbit (hodd : Odd (Nat.card F)) (σ : F ≃+* F) (hσ : orderOf 
   have he0 : e ≠ 0 := by
     rintro rfl
     simp at he1
-  obtain ⟨l, hl0, hl⟩ := CFSG.GH74.GLS.IVK.H90.exists_prod_pow_eq σ e he he0
+  obtain ⟨l, hl0, hl⟩ := HardMathSupport.Foote.ModuleExclusions.exists_prod_pow_eq σ e he he0
   rw [hσ] at hl
   simp only [Finset.prod_range_succ, Finset.range_zero, Finset.prod_empty, one_mul, pow_zero,
     pow_one] at hl
@@ -289,8 +270,8 @@ theorem cocycle_orbit (hodd : Odd (Nat.card F)) (σ : F ≃+* F) (hσ : orderOf 
 theorem exists_twist_neg_one (hodd : Odd (Nat.card F)) (σ : F ≃+* F) (hσ : orderOf σ = 2) :
     ∃ h : SL2 F, h * (slσ σ h)⁻¹ = slNegOne F := by
   have _ := hodd
-  have _hfin : Finite (F ≃+* F) := CFSG.GH74.GLS.IVK.finite_ringEquiv F
-  have hσ2 : ∀ x : F, σ (σ x) = x := apply_apply_of_orderOf σ hσ
+  have _hfin : Finite (F ≃+* F) := CFSG.instFiniteRingEquiv F
+  have hσ2 : ∀ x : F, σ (σ x) = x := sigma_sigma σ hσ
   have hne1 : σ ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hσ
@@ -314,8 +295,8 @@ theorem sign_lemma_cocycle (hodd : Odd (Nat.card F)) (σ : F ≃+* F) (hσ : ord
         (c : GL (Fin 2) F)⁻¹) :
     c * slσ σ c = slNegOne F := by
   have hF2 : (2 : F) ≠ 0 :=
-    Ring.two_ne_zero (CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd)
-  have hσ2 : ∀ x : F, σ (σ x) = x := apply_apply_of_orderOf σ hσ
+    Ring.two_ne_zero (ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd)
+  have hσ2 : ∀ x : F, σ (σ x) = x := sigma_sigma σ hσ
   set p : GL (Fin 2) F := (c : GL (Fin 2) F) * glAut σ d with hp
   have hcomm : ∀ x : SL2 F, (p⁻¹ * d) * ((slσ σ x : SL2 F) : GL (Fin 2) F) =
       ((slσ σ x : SL2 F) : GL (Fin 2) F) * (p⁻¹ * d) := by

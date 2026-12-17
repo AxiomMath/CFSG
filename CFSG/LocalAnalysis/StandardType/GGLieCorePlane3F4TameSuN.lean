@@ -20,7 +20,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.StandardType.TableCRes
 open CFSG.Open (StatedLieTag)
 open CFSG.HardMathSupport.Dickson.Sec6 (ssTw_exists_f)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (rootDiagUnit_pow_eq_one_of_forall)
 
 private theorem l10lF3c_su3_derived {G : Type} [Group G] {f : ℕ} (hf1 : 1 ≤ f)
     (h : GGLieSU3Model G f) :
@@ -88,16 +87,6 @@ private theorem l10lF3c_su3_derived_sub {G : Type} [Group G] (H : Subgroup G) {f
   · exact Or.inl (l10lF3c_transfer_quasi H hq)
   · exact Or.inr (l10lF3c_transfer_solv H hs)
 
-private theorem l10lF3c_suN_rank_ncardM {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {i : KernelComponent χ} (h : twistKindM ρ χ i = .suN) :
-    2 ≤ compRank (componentRoots χ i) ∧
-      (componentRoots χ i).ncard =
-        compRank (componentRoots χ i) * (compRank (componentRoots χ i) + 1) := by
-  unfold twistKindM at h
-  split_ifs at h with h1 h2 h3 h4
-  exact h4
-
 theorem langFamTame_suN_F4
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.F4 L p₀)
     {a₁ a₂ : Fin Tag.F4.rank → Lˣ}
@@ -119,8 +108,8 @@ theorem langFamTame_suN_F4
       hq := ⟨f, hf, hqf⟩
       mem₁ := hT₁
       mem₂ := hT₂
-      pow₁ := rootDiagUnit_pow_eq_one_of_forall hap₁
-      pow₂ := rootDiagUnit_pow_eq_one_of_forall hap₂
+      pow₁ := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap₁
+      pow₂ := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap₂
       card := hcard }
   obtain ⟨i', hi'⟩ := exists_jointComponent_of_famCharHom a₁ a₂ i
   set Ψ : Set (Fin Tag.F4.rank → ℤ) := componentRoots (jointChar a₁ a₂) i' with hΨ
@@ -128,7 +117,7 @@ theorem langFamTame_suN_F4
     rw [← twistKindM_eq_of_componentRoots_eq S.ρ hi']
     exact hk
   have hshape : compRank Ψ = 2 ∧ Ψ.ncard = 6 := by
-    obtain ⟨h2, hn⟩ := l10lF3c_suN_rank_ncardM S.ρ hkM'
+    obtain ⟨h2, hn⟩ := TableCRes.twistKindM_suN_rank_ncard S.ρ hkM'
     rw [← hΨ] at h2 hn
     have h0 := ggLieF4Plane_shape hH i'
     rw [← hΨ] at h0

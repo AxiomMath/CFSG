@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.PSL2Table.Basic
 import CFSG.Quasithin.Background.F7TwoInvL2OddUnip
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.FixedFieldCard
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofL2
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -65,6 +66,6 @@ theorem exists_fixed_E27 {F : Type} [Field F] [Finite F] [CharP F 3] (hcard : Na
     norm_num
   · rintro _ ⟨y, rfl⟩
     rw [MulAut.mul_apply, MulAut.mul_apply, hfapp, MulAut.inv_apply_self, hΦ,
-      Quasithin.F7Two.psl2FieldAut_mk_unip, hmem]
+      GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, hmem]
 
 end CFSG.RankThree.PartTwo.Sec8.Hering611

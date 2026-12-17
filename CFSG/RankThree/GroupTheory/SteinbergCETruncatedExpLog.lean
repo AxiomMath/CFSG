@@ -62,12 +62,12 @@ variable {K : Type*} [Field K]
 theorem coeff_expPoly (d n : ℕ) :
     (expPoly K d).coeff n = if n < d then ((n.factorial : K)⁻¹) else 0 := by
   simp [expPoly, AddMonoidAlgebra.coeff_sum, coeff_monomial, Finsupp.single_apply,
-    Finset.mem_range, eq_comm]
+    Finset.mem_range]
 
 theorem coeff_logPoly (d n : ℕ) :
     (logPoly K d).coeff n = if 1 ≤ n ∧ n < d then (-1 : K) ^ (n + 1) * (n : K)⁻¹ else 0 := by
   simp [logPoly, AddMonoidAlgebra.coeff_sum, coeff_monomial, Finsupp.single_apply,
-    Finset.mem_Ico, eq_comm, and_comm]
+    Finset.mem_Ico, and_comm]
 
 theorem expPoly_coeff_zero {d : ℕ} (hd : 1 ≤ d) : (expPoly K d).coeff 0 = 1 := by
   rw [coeff_expPoly]

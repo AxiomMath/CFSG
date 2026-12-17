@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitTwoGroupCentralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -8,10 +9,6 @@ namespace CFSG.ComponentClassification.AschbacherTheorem5.SevenFour
 
 open CFSG.Open AschbacherToolkit
 open scoped commutatorElement
-
-theorem exists_pow_eq_of_mem_zpowers {P : Type*} [Group P] [Finite P] {a x : P}
-    (h : x ∈ Subgroup.zpowers a) : ∃ k : ℕ, a ^ k = x :=
-  (Submonoid.mem_powers_iff x a).mp (mem_powers_iff_mem_zpowers.mpr h)
 
 theorem conj_eq_or_of_sq_central {P : Type*} [Group P] {a x : P} {m : ℕ} (hm : 1 ≤ m)
     (ham : orderOf a = 2 ^ m) (ha2 : a ^ 2 ∈ Subgroup.center P)
@@ -105,7 +102,7 @@ theorem quotient_dihedral_or_semidihedral {P : Type*} [Group P] [Finite P] (hP :
     have : IsCyclic P := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨a, h⟩
     exact hinv atMostOneInvolution_of_isCyclic
   have : Group.IsNilpotent P := hP.isNilpotent
-  obtain ⟨x₀, hx₀N, hx₀a⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x₀, hx₀N, hx₀a⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ (lt_top_iff_ne_top.mpr hatop))
   have hx₀c : x₀ * a * x₀⁻¹ = a * c :=
     (hact x₀ ((Subgroup.mem_normalizer_iff.mp hx₀N a).mp (Subgroup.mem_zpowers a))).resolve_left

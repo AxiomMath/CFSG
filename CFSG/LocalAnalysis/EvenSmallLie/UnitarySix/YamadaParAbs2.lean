@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParAbs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParF2
 
 public section
 
@@ -76,26 +78,13 @@ theorem toVec_bitsOf (n : ℕ) (w : Fin n → ZMod 2) :
   rw [toVec, testBit_bitsOf]
   simp only [j.isLt, decide_true, Bool.true_and, dite_true, Fin.eta, bz_beq_one]
 
-theorem eq_zero_of_toVec_eq_zero {n v : ℕ} (hv : v < 2 ^ n) (h : toVec n v = 0) : v = 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.zero_testBit]
-  by_cases hi : i < n
-  · have := congrFun h ⟨i, hi⟩
-    simp only [toVec, Pi.zero_apply] at this
-    cases hb : v.testBit i
-    · rfl
-    · rw [hb] at this; exact absurd this (by decide)
-  · exact Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num)
-      (not_lt.mp hi)))
-
 theorem bmulVec_lt (n m : ℕ) (A : Array ℕ) (v : ℕ) : bmulVec n m A v < 2 ^ n := bitsOf_lt n _
 
 theorem eq_zero_of_aM_mulVec {w : Fin 8 → ZMod 2} (h : ∀ m < 4, aM m *ᵥ w = 0) : w = 0 := by
   set v := bitsOf 8 fun j => if h : j < 8 then w ⟨j, h⟩ == 1 else false with hv
   have hw : toVec 8 v = w := toVec_bitsOf 8 w
   have hlt : v < 2 ^ 8 := bitsOf_lt 8 _
-  have hc := aKerCheck_eq_true
+  have hc := CertificateChecks.Batch3194.aKerCheck_eq_true_2
   simp only [aKerCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     List.any_eq_true, bne_iff_ne, ne_eq] at hc
   rcases hc v hlt with h0 | ⟨m, hm, hne⟩
@@ -190,7 +179,7 @@ theorem eq_one_add_embedM (e : W ≃ₗ[ZMod 2] (Fin 16 → ZMod 2)) (f : W →�
         subst hcc
         exact absurd ⟨hc, hc'⟩ (not_inW0_and_inW1 c')
       have := hNv (Pi.single c 1)
-      rw [hW0 _ (by rwa [LinearEquiv.apply_symm_apply]), add_self_W, map_zero,
+      rw [hW0 _ (by rwa [LinearEquiv.apply_symm_apply]), f2_add_self, map_zero,
         mulVec_single_one] at this
       exact congrFun this r
     · intro r c hr
@@ -243,7 +232,7 @@ theorem r3_blocks (π : Γ →* (W →ₗ[ZMod 2] W)) (K : Subgroup Γ) (θ : K 
     · intro h; rw [h, add_zero]
     · intro h
       have := congrArg (· + e x) h
-      simpa [add_comm, ← add_assoc, add_self_W] using this
+      simpa [add_comm, ← add_assoc, f2_add_self] using this
   have hblk : ∀ d ∈ D, matOf e (π d) = 1 + embedM (blockOf (matOf e (π d) + 1)) := fun d hd =>
     eq_one_add_embedM e (π d) (fun x hx => hW0 d hd x ((hW0e x).mp hx))
       (fun x => (hW0e _).mpr (hW1 d hd x))
@@ -309,17 +298,17 @@ theorem r3_blocks (π : Γ →* (W →ₗ[ZMod 2] W)) (K : Subgroup Γ) (θ : K 
     rw [hBt, matOf, ← LinearMap.toMatrix₂'_compl₁₂]
     congr 1
     ext u v
-    simp only [hB', LinearMap.compl₁₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [hB', LinearMap.compl₁₂_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
     exact hg _ _
   have hBt_symm : Btᵀ = Bt := by
     ext r c
     rw [transpose_apply, hBt, LinearMap.toMatrix₂'_apply, LinearMap.toMatrix₂'_apply]
-    simp only [hB', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [hB', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     exact alt_symm B hBalt _ _
   have hBt_diag : ∀ r, Bt r r = 0 := fun r => by
     rw [hBt, LinearMap.toMatrix₂'_apply]
-    simp only [hB', LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [hB', LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     exact hBalt _
   have hBt0 : Bt ≠ 0 := by
     intro h

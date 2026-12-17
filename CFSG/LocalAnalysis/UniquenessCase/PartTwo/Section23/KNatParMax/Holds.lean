@@ -26,7 +26,7 @@ private theorem natParMax_of_natSpn_M10 {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero (N / 2) := ⟨by omega⟩
   exact NatParMax.natParMax_of_realizes hR
     (KTabD.sylowFixedLine_statedSp (K := K) (N / 2))
@@ -39,7 +39,7 @@ private theorem natParMax_of_binaryNaturalSL_M10 {W : Type} [CommGroup W] [Finit
   obtain ⟨K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero d := ⟨by omega⟩
   exact NatParMax.natParMax_of_realizes hR
     (KTabD.sylowFixedLine_statedSL (K := K) hd)
@@ -52,7 +52,7 @@ private theorem natParMax_of_natOmegaMinus_M10 {W : Type} [CommGroup W] [Finite 
   obtain ⟨-, K, hField, hFinite, b, c, hK, hirr, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact NatParMax.natParMax_of_realizes hR
     (KTabD.sylowFixedLine_omegaMinus (K := K) (m := N / 2) (by omega) hirr)
     (NatParMax.lineStab_maximal_statedOmegaMinus (m := N / 2) hm hirr) hS hXge hXlt
@@ -64,7 +64,7 @@ private theorem natParMax_of_natOmegaPlusSix_M10 {W : Type} [CommGroup W] [Finit
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show 6 / 2 = 3 by norm_num] at hR
   exact NatParMax.natParMax_of_realizes hR
     (KGenO6pProof.sylowFixedLine_omegaPlusSix K)
@@ -78,7 +78,7 @@ private theorem natParMax_of_natSUn_M10 {W : Type} [CommGroup W] [Finite W]
   let : Finite K := hFinite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans (pow_mul 2 a 2).symm)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans (pow_mul 2 a 2).symm)
   exact NatParMax.natParMax_of_realizes hR
     (KGenProof.sylowFixedLine_statedSU_four (K := K) hK)
     (NatParMax.lineStab_maximal_statedSU_four (a := a) (K := K) hK) hS hXge hXlt

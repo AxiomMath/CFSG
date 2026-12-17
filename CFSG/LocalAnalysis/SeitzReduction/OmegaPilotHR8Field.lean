@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Tori
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatEvenOuterOmega
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR8Instances
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -128,7 +132,7 @@ theorem spFixedOrUnique_of_not_inner (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (h
     exact (orderOf_injective (MulAut.congr β⁻¹).toMonoidHom (MulAut.congr β⁻¹).injective
       α).trans hα
   have hγo : β⁻¹ * α * β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   refine spFixedOrUnique_of_mulEquiv ((fixedSubgroupCongrEquiv β⁻¹ α).trans
     (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))) ?_
@@ -154,7 +158,7 @@ theorem spFixedOrUnique_of_not_inner (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (h
       (MulEquiv.subgroupCongr (congrArg fixedSubgroup hs'.symm)) ?_
     rcases F4Pilot.omega_linear_fixed hf hK hn hQ hT hE s hs2 hso with hΦ | hch
     · exact Or.inl (Or.inl ⟨K, inferInstance, inferInstance, n - 1, hK, by omega, hΦ⟩)
-    · exact Or.inl (Or.inr (CatLeafProof.not_isPComponent_of_isCharacteristicP hch))
+    · exact Or.inl (Or.inr (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch))
   · exact Or.inr (pComponentUnique_field hf hK hn hQ hT hE hβ hγ2 hγo hS hSγ hσ)
 
 omit [Finite K] in
@@ -163,7 +167,7 @@ theorem spFixedOrUnique_of_lieModel_POmegaPlus {J : Type} [Group J] {e : ℕ}
     (α : MulAut J) (hα : orderOf α = 2) (hαo : α ∉ (MulAut.conj : J →* MulAut J).range) :
     SpFixedOrNoPComponent (fixedSubgroup α) e ∨ PComponentUnique (fixedSubgroup α) := by
   have hC : StatedClassicalModel J .POmegaPlus n 2 e :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   have hf : 1 ≤ e := hadm.2.1
   have hn : 4 ≤ n := hadm.2.2
   obtain ⟨K, _, _, Q, hK, hQ, hT, hE, hconj, ⟨eJ⟩⟩ :=
@@ -171,7 +175,7 @@ theorem spFixedOrUnique_of_lieModel_POmegaPlus {J : Type} [Group J] {e : ℕ}
   have hβ : orderOf (MulAut.congr eJ α) = 2 :=
     (orderOf_injective (MulAut.congr eJ).toMonoidHom (MulAut.congr eJ).injective α).trans hα
   have hβo : MulAut.congr eJ α ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact spFixedOrUnique_of_mulEquiv (fixedSubgroupCongrEquiv eJ α)
     (spFixedOrUnique_of_not_inner hf hK hn hQ hT hE hconj _ hβ hβo)
@@ -186,13 +190,13 @@ theorem forall_isPComponent_eq_of_not_inner {m : ℕ} (hdet : OmegaEvenTypeDetAt
       ∀ P : Subgroup (fixedSubgroup σ), IsPComponent 2 P → P = D := by
   have hadm : StatedLieAdmissible .POmegaPlus m 2 (2 * f) :=
     statedLieAdmissible_of_lieModel_POmega (Or.inl rfl) hS
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases omega_plus_fixed_exact hadm hS σ hσ hout with h | ⟨-, hF⟩
   · exact (false_of_spFixedOrNoPComponent_omega hdet htag h hD hDm).elim
   obtain ⟨t', ht', -, hmD⟩ := hF D hDp
-  have hZ : center D = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hD.1
+  have hZ : center D = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hD.1
     (LinearPilot.isSimpleGroup_of_lieModel_POmega ht' hmD)
-  refine ⟨hZ, LieType.CurtisTits.lieModel_of_mulEquiv
+  refine ⟨hZ, LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hDm, ?_⟩
   rcases spFixedOrUnique_of_lieModel_POmegaPlus hadm hS σ hσ hout with h | hU
   · exact (false_of_spFixedOrNoPComponent_omega hdet htag h hD hDm).elim
@@ -311,7 +315,7 @@ theorem omegaHR8FieldAt_of_seitzSetting (hset : SeitzSetting G L) {m f : ℕ}
   have hsec : ∀ Kc : Subgroup (centralizer (X : Set G) ⧸ oddCore (centralizer (X : Set G))),
       IsComponent Kc → Catalog (Kc ⧸ center Kc) := fun Kc hKc =>
     F4Pilot.catalog_center_quotient_of_kProper hset.standardSetting.kProper
-      (F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple
+      (centralizer_ne_top_of_ne_bot hset.standardSetting.simple
         hset.standardSetting.nonab hX) hKc.1
   have ht' : orderOf (⟨t, htX⟩ : centralizer (X : Set G)) = 2 := by
     rw [orderOf_mk]
@@ -340,7 +344,7 @@ theorem omegaHR8FieldAt_pairTorus_of_not_normal (hset : SeitzSetting G L) {n f :
     (hnn : ¬ ((D.subgroupOf (centralizer (X : Set G))).map
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal) :
     OmegaHR8FieldAt t (n - 1) f .POmegaPlus X D := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, htX, -, hcard, -, -, hDC, hDq, hZ, hLie, -⟩ :=
     neighbour_data_pairTorus hKc hq hn k e htC hX hDe
@@ -362,7 +366,7 @@ theorem omegaHR8FieldAt_minusPairTorus (hset : SeitzSetting G L) {n f : ℕ}
     (hnn : ¬ ((D.subgroupOf (centralizer (X : Set G))).map
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal) :
     OmegaHR8FieldAt t (n - 1) f .POmegaMinus X D := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, htX, -, hcard, -, -, hDC, hDq, hZ, hLie, -⟩ :=
     neighbour_data_minusPairTorus hKc hq hn hirr k e htC hX hDe

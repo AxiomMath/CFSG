@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideBlocksThreeAux
 import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeBlockRank
 import CFSG.LocalAnalysis.AGLEmbedding.RankRefinedBlocks
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ConjPowInjective
 
 public section
 
@@ -79,7 +80,7 @@ theorem D1OneLieMData.le_blockClosure_map_conj_pow (h : D1OneLieMData p n e P M 
     have h1 : (L.map (MulAut.conj (t ^ i)).toMonoidHom).map (MulAut.conj t).toMonoidHom =
         L.map (MulAut.conj (t ^ i)).toMonoidHom :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hK htK)
-    rw [← map_conj_mul_eq, ← pow_succ', pow_succ, map_conj_mul_eq] at h1
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, ← pow_succ', pow_succ, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at h1
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr
       (Subgroup.map_injective (MulAut.conj (t ^ i)).injective h1)
 

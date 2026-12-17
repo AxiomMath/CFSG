@@ -2,7 +2,9 @@ module
 
 public import CFSG.Sporadic.Co2Jc.Omega
 public import CFSG.Sporadic.Co2Jc.Linear
-public import Certificates.Certificate719010
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Co2Jc.Derived
+public import CFSG.Sporadic.Co2Jc.Native.Derived
 
 public section
 
@@ -10,8 +12,6 @@ namespace CFSG.Sporadic.Co2Jc
 
 open CFSG.Sporadic.Co2Smith Subgroup
 open scoped commutatorElement
-
-theorem derived_check : Native.derivedOK = true := Certificates.certificate719010
 
 theorem sameOnBasis_spec {w w' : List ℕ} (h : Native.sameOnBasis w w' = true) :
     ∀ i < 10, wordAct w (2 ^ i) = wordAct w' (2 ^ i) := by
@@ -24,42 +24,12 @@ theorem wordOK_spec {w w' : List ℕ} (h : Native.wordOK w w' = true) :
   simp only [Native.wordOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨sameOnBasis_spec h.1.1, h.1.2, h.2⟩
 
-theorem order_check : Native.orderOK = true := by
-  have h := derived_check
-  simp only [Native.derivedOK, Bool.and_eq_true] at h
-  exact h.1.1.1.1.1
-
-theorem conj_check : Native.conjOK = true := by
-  have h := derived_check
-  simp only [Native.derivedOK, Bool.and_eq_true] at h
-  exact h.1.1.1.1.2
-
-theorem elem_check : Native.elemOK = true := by
-  have h := derived_check
-  simp only [Native.derivedOK, Bool.and_eq_true] at h
-  exact h.1.1.1.2
-
-theorem pull_check : Native.pullOK = true := by
-  have h := derived_check
-  simp only [Native.derivedOK, Bool.and_eq_true] at h
-  exact h.1.1.2
-
-theorem sign_check : Native.signOK = true := by
-  have h := derived_check
-  simp only [Native.derivedOK, Bool.and_eq_true] at h
-  exact h.1.2
-
-theorem mask_check : Native.maskOK = true := by
-  have h := derived_check
-  simp only [Native.derivedOK, Bool.and_eq_true] at h
-  exact h.2
-
 theorem conj_spec {k i : ℕ} (hk : k < 3) (hi : i < 2) :
     (∀ j < 10, wordAct ([k] ++ Native.gwList[i]! ++ Native.invW[k]!) (2 ^ j) =
       wordAct (dWord ((Data.conjD[k]!)[i]!)) (2 ^ j)) ∧
       (∀ l ∈ [k] ++ Native.gwList[i]! ++ Native.invW[k]!, l < 3) ∧
       ∀ l ∈ dWord ((Data.conjD[k]!)[i]!), l < 3 := by
-  have h := conj_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_conjOK
   simp only [Native.conjOK, List.all_eq_true, List.mem_range] at h
   exact wordOK_spec (h k hk i hi)
 
@@ -68,7 +38,7 @@ theorem pullK_spec {k i : ℕ} (hk : k < 3) (hi : i < 22) :
       Co2Smith.Native.glNJT k (2 ^ j) < 1024 ∧
         Native.phi (Data.d22[(Native.pullList[k]!)[i]!]!) (2 ^ j) =
           Native.phi (Data.d22[i]!) (Co2Smith.Native.glNJT k (2 ^ j)) := by
-  have h := pull_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_pullOK
   simp only [Native.pullOK, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   have h2 := h.2 k hk i hi
   simp only [Native.pullK, Bool.and_eq_true, List.all_eq_true, List.mem_range,
@@ -79,7 +49,7 @@ theorem sign_spec :
     Data.swapsA.length = 19 ∧
       (∀ p ∈ Data.swapsA, p.length = 2 ∧ (∀ l ∈ p, l < 22) ∧ p[0]! ≠ p[1]!) ∧
       ∀ i < 22, Native.prodSwaps Data.swapsA i = Data.pullA[i]! := by
-  have h := sign_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_signOK
   simp only [Native.signOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     decide_eq_true_eq, bne_iff_ne] at h
   exact ⟨h.1.1, fun p hp => ⟨(h.1.2 p hp).1.1, (h.1.2 p hp).1.2, (h.1.2 p hp).2⟩, h.2⟩
@@ -97,7 +67,7 @@ theorem qWord_replicate (n k : ℕ) : qWord (List.replicate n k) = (qA k) ^ n :=
   rw [qWord, List.map_replicate, List.prod_replicate]
 
 theorem qA_zero_pow_twelve : (qA 0) ^ 12 = 1 := by
-  have h := order_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_orderOK
   simp only [Native.orderOK, Bool.and_eq_true] at h
   have h0 : ∀ i < 10, wordAct (List.replicate 12 0) (2 ^ i) = wordAct [] (2 ^ i) :=
     sameOnBasis_spec h.1.1
@@ -107,7 +77,7 @@ theorem qA_zero_pow_twelve : (qA 0) ^ 12 = 1 := by
     omega) (by simp) h0
 
 theorem qA_one_pow_three : (qA 1) ^ 3 = 1 := by
-  have h := order_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_orderOK
   simp only [Native.orderOK, Bool.and_eq_true] at h
   have h0 : ∀ i < 10, wordAct (List.replicate 3 1) (2 ^ i) = wordAct [] (2 ^ i) :=
     sameOnBasis_spec h.1.2
@@ -117,7 +87,7 @@ theorem qA_one_pow_three : (qA 1) ^ 3 = 1 := by
     omega) (by simp) h0
 
 theorem qA_two_pow_two : (qA 2) ^ 2 = 1 := by
-  have h := order_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_orderOK
   simp only [Native.orderOK, Bool.and_eq_true] at h
   have h0 : ∀ i < 10, wordAct (List.replicate 2 2) (2 ^ i) = wordAct [] (2 ^ i) :=
     sameOnBasis_spec h.2
@@ -153,12 +123,6 @@ theorem qWord_invW (k : ℕ) (hk : k < 3) : qWord (Native.invW[k]!) = (qA k)⁻�
 
 @[expose] noncomputable def dVal (w : List ℕ) : MulAut ↥Jc :=
   (w.map fun l => if l = 0 then qWord g1w else qWord g2w).prod
-
-theorem qWord_flatMap (w : List ℕ) (f : ℕ → List ℕ) :
-    qWord (w.flatMap f) = (w.map fun l => qWord (f l)).prod := by
-  induction w with
-  | nil => simp [qWord_nil]
-  | cons a t ih => simp [List.flatMap_cons, qWord_append, ih]
 
 theorem qWord_dWord (w : List ℕ) : qWord (dWord w) = dVal w := by
   rw [dWord, qWord_flatMap, dVal]
@@ -272,7 +236,7 @@ instance subgroupOf_Dg_normal : (Dg.subgroupOf Qj).Normal :=
     exact conj_mem_Dg g.2 n.1 hn⟩
 
 theorem qA_one_mem_Dg : qA 1 ∈ Dg := by
-  have h := elem_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_elemOK
   simp only [Native.elemOK, Bool.and_eq_true] at h
   obtain ⟨hb, hletters, hletters'⟩ := wordOK_spec h.1.1
   have hw : qWord [1] = qWord (dWord Data.bD) := qWord_eq_qWord hletters hletters' hb
@@ -281,7 +245,7 @@ theorem qA_one_mem_Dg : qA 1 ∈ Dg := by
   exact dVal_mem _
 
 theorem ca_inv_mem_Dg : qA 2 * (qA 0)⁻¹ ∈ Dg := by
-  have h := elem_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_elemOK
   simp only [Native.elemOK, Bool.and_eq_true] at h
   obtain ⟨hc, hletters, hletters'⟩ := wordOK_spec h.1.2
   have hw : qWord ([2] ++ List.replicate 11 0) = qWord (dWord Data.caD) :=
@@ -291,7 +255,7 @@ theorem ca_inv_mem_Dg : qA 2 * (qA 0)⁻¹ ∈ Dg := by
   exact dVal_mem _
 
 theorem qA_zero_sq_mem_Dg : qA 0 * qA 0 ∈ Dg := by
-  have h := elem_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_elemOK
   simp only [Native.elemOK, Bool.and_eq_true] at h
   obtain ⟨ha, hletters, hletters'⟩ := wordOK_spec h.2
   have hw : qWord [0, 0] = qWord (dWord Data.a2D) := qWord_eq_qWord hletters hletters' ha
@@ -417,7 +381,7 @@ theorem quotient_card (hna : qA 0 ∉ Dg) : Nat.card (Qj ⧸ Dj) = 2 := by
 
 theorem maskOK_spec : (∀ i : Fin 22, Data.d22[i.val]! < 1024) ∧
     ∀ i j : Fin 22, Data.d22[i.val]! = Data.d22[j.val]! → i = j := by
-  have h := mask_check
+  have h := CertificateChecks.KernelCo2Jc.derived_check_maskOK
   simp only [Native.maskOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq,
     bne_iff_ne, decide_eq_true_eq, Bool.or_eq_true] at h
   refine ⟨fun i => h.1.2 _ ?_, fun i j hij => ?_⟩
@@ -591,16 +555,12 @@ theorem swapsPerm_length : swapsPerm.length = 19 := by
   rw [swapsPerm, List.length_map]
   exact sign_spec.1
 
-theorem getElem!_mem {l : List ℕ} {k : ℕ} (hk : k < l.length) : l[k]! ∈ l := by
-  rw [getElem!_pos l k hk]
-  exact List.getElem_mem hk
-
 theorem swapsPerm_isSwap : ∀ g ∈ swapsPerm, Equiv.Perm.IsSwap g := by
   intro g hg
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hg
   obtain ⟨hlen, hlt, hne⟩ := sign_spec.2.1 p hp
-  have h0 : p[0]! < 22 := hlt p[0]! (getElem!_mem (by rw [hlen]; omega))
-  have h1 : p[1]! < 22 := hlt p[1]! (getElem!_mem (by rw [hlen]; omega))
+  have h0 : p[0]! < 22 := hlt p[0]! (list_getElem!_mem (by rw [hlen]; omega))
+  have h1 : p[1]! < 22 := hlt p[1]! (list_getElem!_mem (by rw [hlen]; omega))
   refine ⟨_, _, ?_, rfl⟩
   intro heq
   apply hne
@@ -641,33 +601,19 @@ theorem theta_qA_zero : thetaHom ⟨qA 0, qA_mem (by norm_num)⟩ = -1 := by
   rw [sigmaEquiv_qA_zero]
   exact sign_permA
 
-theorem g1w_letters : ∀ k ∈ g1w, k < 3 := by
-  intro k hk
-  rw [g1w] at hk
-  simp only [List.mem_append, List.mem_cons, List.mem_replicate,
-    List.not_mem_nil, or_false] at hk
-  omega
-
-theorem g2w_letters : ∀ k ∈ g2w, k < 3 := by
-  intro k hk
-  rw [g2w] at hk
-  simp only [List.mem_append, List.mem_cons, List.mem_replicate,
-    List.not_mem_nil, or_false] at hk
-  omega
-
 theorem theta_commutator_eq_one (x y : Qj) : thetaHom ⁅x, y⁆ = 1 := by
   rw [map_commutatorElement]
   exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)
 
-theorem theta_qWord_g1w : thetaHom (⟨qWord g1w, qWord_mem g1w_letters⟩ : Qj) = 1 := by
-  have h : (⟨qWord g1w, qWord_mem g1w_letters⟩ : Qj) =
+theorem theta_qWord_g1w : thetaHom (⟨qWord g1w, qWord_mem g1w_lt⟩ : Qj) = 1 := by
+  have h : (⟨qWord g1w, qWord_mem g1w_lt⟩ : Qj) =
       ⁅(⟨qA 0, qA_mem (by norm_num)⟩ : Qj), (⟨qA 1, qA_mem (by norm_num)⟩ : Qj)⁆ :=
     Subtype.ext qWord_g1w_eq
   rw [h]
   exact theta_commutator_eq_one _ _
 
-theorem theta_qWord_g2w : thetaHom (⟨qWord g2w, qWord_mem g2w_letters⟩ : Qj) = 1 := by
-  have h : (⟨qWord g2w, qWord_mem g2w_letters⟩ : Qj) =
+theorem theta_qWord_g2w : thetaHom (⟨qWord g2w, qWord_mem g2w_lt⟩ : Qj) = 1 := by
+  have h : (⟨qWord g2w, qWord_mem g2w_lt⟩ : Qj) =
       ⁅(⟨qA 0 * qA 0, Qj.mul_mem (qA_mem (by norm_num)) (qA_mem (by norm_num))⟩ : Qj),
         (⟨qA 2, qA_mem (by norm_num)⟩ : Qj)⁆ :=
     Subtype.ext qWord_g2w_eq
@@ -680,9 +626,9 @@ theorem theta_eq_one_of_mem_Dg {y : MulAut ↥Jc} :
     (k := ({qWord g1w, qWord g2w} : Set (MulAut ↥Jc)))
     (p := fun y _ => ∀ (h : y ∈ Qj), thetaHom ⟨y, h⟩ = 1) ?_ ?_ ?_ ?_
   · rintro x (rfl | rfl) h
-    · rw [show (⟨qWord g1w, h⟩ : Qj) = ⟨qWord g1w, qWord_mem g1w_letters⟩ from Subtype.ext rfl]
+    · rw [show (⟨qWord g1w, h⟩ : Qj) = ⟨qWord g1w, qWord_mem g1w_lt⟩ from Subtype.ext rfl]
       exact theta_qWord_g1w
-    · rw [show (⟨qWord g2w, h⟩ : Qj) = ⟨qWord g2w, qWord_mem g2w_letters⟩ from Subtype.ext rfl]
+    · rw [show (⟨qWord g2w, h⟩ : Qj) = ⟨qWord g2w, qWord_mem g2w_lt⟩ from Subtype.ext rfl]
       exact theta_qWord_g2w
   · intro h
     rw [show (⟨1, h⟩ : Qj) = 1 from Subtype.ext rfl, map_one]

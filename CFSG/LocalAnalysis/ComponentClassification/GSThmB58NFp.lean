@@ -163,31 +163,6 @@ theorem fixes_of_commute {n : ℕ} {Q : Subgroup (Perm (Fin n))}
   rw [Perm.ofSubtype_apply_of_mem _ hx, hfx, Perm.ofSubtype_apply_of_mem _ (hpres x hx), hfq] at h1
   exact hrq (Subtype.ext h1.symm)
 
-theorem mem_coreActionKernel_of_commute {X : Type*} [Group X] {M : Subgroup X} {g : X}
-    (hg : ∀ m ∈ M, m * g = g * m) : g ∈ coreActionKernel M := by
-  have hconj : ∀ m ∈ M, g * m * g⁻¹ = m := fun m hm => by rw [← hg m hm]; group
-  refine mem_coreActionKernel.mpr ⟨?_, fun j hj => ?_⟩
-  · rw [mem_normalizer_iff]
-    intro m
-    constructor
-    · intro hm
-      rw [hconj m hm]
-      exact hm
-    · intro hm
-      have h1 : m = g⁻¹ * (g * m * g⁻¹) * g := by group
-      have h2 : g⁻¹ * (g * m * g⁻¹) * g = g * m * g⁻¹ := by
-        calc g⁻¹ * (g * m * g⁻¹) * g = g⁻¹ * ((g * m * g⁻¹) * g) := by group
-          _ = g⁻¹ * (g * (g * m * g⁻¹)) := by rw [hg _ hm]
-          _ = g * m * g⁻¹ := by group
-      rw [h1, h2]
-      exact hm
-  · have h1 : g⁻¹ * j * g = j := by
-      calc g⁻¹ * j * g = g⁻¹ * (j * g) := by group
-        _ = g⁻¹ * (g * j) := by rw [hg j hj]
-        _ = j := by group
-    rw [show j⁻¹ * g⁻¹ * j * g = j⁻¹ * (g⁻¹ * j * g) by group, h1, inv_mul_cancel]
-    exact one_mem _
-
 end NFAlt
 
 namespace Hyp52
@@ -223,16 +198,16 @@ theorem noFusion_of_alternating (h : Hyp52 X) {y : X} (hc : h.SecCond y)
   have hBS : h.B ≤ S₀ := (Hyp52.SecCond.B_le_secP0 hc).trans hP0S
   have hyS : y ∈ S₀ := hP0S (Hyp52.SecCond.y_mem_secP0 hc)
   have haS : h.a ∈ S₀ := hP0S (Hyp52.SecCond.a_mem_secP0 hc)
-  have haN : h.a ∈ normalizer (M : Set X) := hRN (mem_sup_left haS)
+  have haN : h.a ∈ normalizer (M : Set X) := hRN (Subgroup.mem_sup_left haS)
   have ha2 : h.a * h.a = 1 := by rw [← sq, ← h.orderOf_a, pow_orderOf_eq_one]
   have hMG : M ≤ G₀ := hMB0.trans (centralizer_le_normalizer _)
   have hB0K : h.secB0 y ≤ coreActionKernel M := fun b hb =>
-    NFAlt.mem_coreActionKernel_of_commute fun m hm => (mem_centralizer_iff.mp (hMB0 hm) b hb).symm
+    SolMax.mem_coreActionKernel_of_forall_commute fun m hm => (mem_centralizer_iff.mp (hMB0 hm) b hb).symm
   obtain ⟨ρ, hρ⟩ := SolMax.exists_isPermAction (M := M) (by omega) (by omega) θ
   have hρ1 : ∀ (x : X) (hx : x ∈ normalizer (M : Set X)), ρ ⟨x, hx⟩ = 1 →
       x ∈ coreActionKernel M := fun x hx h1 => hρ.mem_coreActionKernel hx h1
   have hU : R ⊓ coreActionKernel M ≤ h.secB0 y :=
-    h.inf_coreActionKernel_le_secB0 hR2 (hBS.trans le_sup_left) (mem_sup_left hyS) hRN hVM
+    h.inf_coreActionKernel_le_secB0 hR2 (hBS.trans le_sup_left) (Subgroup.mem_sup_left hyS) hRN hVM
   let F : Subgroup X :=
     { carrier := {t | t ∈ normalizer (h.secB0 y : Set X) ∧ t * h.a * t⁻¹ * h.a⁻¹ ∈ h.secB0 y}
       one_mem' := ⟨one_mem _, by simp⟩
@@ -356,7 +331,7 @@ theorem noFusion_of_alternating (h : Hyp52 X) {y : X} (hc : h.SecCond y)
   have hVH : V ≤ H' := by
     rintro _ ⟨z, hz, rfl⟩
     have hzS : (z : X) ∈ S₀ := (mem_inf.mp (mem_subgroupOf.mp hz)).1
-    exact ⟨⟨z, mem_sup_left hzS⟩, mem_subgroupOf.mpr hzS, rfl⟩
+    exact ⟨⟨z, Subgroup.mem_sup_left hzS⟩, mem_subgroupOf.mpr hzS, rfl⟩
   have hσ2 : orderOf σ = 2 := by
     apply orderOf_eq_prime
     · rw [sq, hσdef, ← map_mul]
@@ -364,7 +339,7 @@ theorem noFusion_of_alternating (h : Hyp52 X) {y : X} (hc : h.SecCond y)
       rw [h1, map_one]
     · intro hσ1
       have haK : h.a ∈ coreActionKernel M := hρ1 h.a haN hσ1
-      have haB0 := hU (mem_inf.mpr ⟨mem_sup_left haS, haK⟩)
+      have haB0 := hU (mem_inf.mpr ⟨Subgroup.mem_sup_left haS, haK⟩)
       exact B5a.a_not_mem_B h (h.secB0_le_B y haB0)
   set Fx := fixedSubgroup (MulAut.conjNormal (H := alternatingGroup (Fin n)) σ) with hFxdef
   have hmemFx : ∀ x : alternatingGroup (Fin n), x ∈ Fx ↔ (x : Perm (Fin n)) ∈ C := by
@@ -396,7 +371,7 @@ theorem noFusion_of_alternating (h : Hyp52 X) {y : X} (hc : h.SecCond y)
     rw [hφF, hz]
   have hJ0Z : h.secJ0 y ≤ Z := le_inf hJM ((h.secJ0_le y).trans inf_le_left)
   have hJ0pc : IsPComponent 2 ((h.secJ0 y).subgroupOf Z) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Z
+    B5a.isPComponent_subgroupOf_of_le hJ0Z
       (le_inf inf_le_right (hZM.trans hMB0)) (Hyp52.isPComponent_secJ0 (h := h) (y := y))
   have hJ0ker : ¬ (h.secJ0 y).subgroupOf Z ≤ φF.ker := by
     intro hle
@@ -565,7 +540,7 @@ theorem noFusion_of_alternating (h : Hyp52 X) {y : X} (hc : h.SecCond y)
       hx₂ ⟨σ, mem_zpowers σ⟩⟩
   have hGH := NFAlt.eq_of_maximal_alternating hG'2 hH'G hVH hG'σ (hVC.trans inf_le_right)
     hVmax hEF hF2 hN
-  have hgR : g ∈ R := mem_sup_right (mem_zpowers g)
+  have hgR : g ∈ R := Subgroup.mem_sup_right (mem_zpowers g)
   have hgH : ρR ⟨g, hgR⟩ ∈ H' := hGH ▸ ⟨⟨g, hgR⟩, rfl⟩
   obtain ⟨s, hs, hsg⟩ := hgH
   have h1 : ρR (s⁻¹ * ⟨g, hgR⟩) = 1 := by rw [map_mul, map_inv, hsg, inv_mul_cancel]

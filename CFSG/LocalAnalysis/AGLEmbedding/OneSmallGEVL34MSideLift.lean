@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIaThreeDiag
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -65,15 +66,15 @@ theorem L34MSide.mem_normalizer_of_perfect_centralizer_not_dvd (n : ℕ)
     u ∈ Subgroup.normalizer (L : Set Y) := by
   by_contra hnot
   obtain ⟨h01', h02', h12'⟩ := map_conj_ne_of_not_mem_normalizer hu hnot
-  have hc₁ := isComponentOf_map_conj hL u
-  have hc₂ := isComponentOf_map_conj hL (u ^ 2)
+  have hc₁ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL u
+  have hc₂ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL (u ^ 2)
   have c01 : ∀ a ∈ L, ∀ b ∈ L.map (MulAut.conj u).toMonoidHom, a * b = b * a :=
-    fun a ha b hb => commute_of_mem_ne hL hc₁ h01' ha hb
+    fun a ha b hb => LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc₁ h01' ha hb
   have c02 : ∀ a ∈ L, ∀ b ∈ L.map (MulAut.conj (u ^ 2)).toMonoidHom, a * b = b * a :=
-    fun a ha b hb => commute_of_mem_ne hL hc₂ h02' ha hb
+    fun a ha b hb => LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc₂ h02' ha hb
   have c12 : ∀ a ∈ L.map (MulAut.conj u).toMonoidHom,
       ∀ b ∈ L.map (MulAut.conj (u ^ 2)).toMonoidHom, a * b = b * a :=
-    fun a ha b hb => commute_of_mem_ne hc₁ hc₂ h12' ha hb
+    fun a ha b hb => LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12' ha hb
   set f := conjDiag L u c01 c02 c12 with hf
   have hLperf : ⁅(⊤ : Subgroup L), ⊤⁆ = ⊤ := hL.2.2.1
   have hDperf : ⁅f.range, f.range⁆ = f.range := by
@@ -158,17 +159,13 @@ theorem L34MSide.not_dvd_card_of_perfect_le_centralizer_mk (n : ℕ) {x : X}
     exact Subgroup.card_map_dvd _ _
   exact fun h => hcop (h.trans hdvd)
 
-theorem L34MSide.not_three_dvd_core : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) :=
-  fun h => (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-    (primeComplementCore_coprime (G := X) 3) h
-
 theorem L34MSide.mk_eq_of_pGroup {Q : Subgroup X} (hQ : IsPGroup 3 Q) {a b : X} (ha : a ∈ Q)
     (hb : b ∈ Q)
     (h : QuotientGroup.mk' (primeComplementCore (G := X) 3) a =
       QuotientGroup.mk' (primeComplementCore (G := X) 3) b) : a = b := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinj := CFSG.GroupTheory.SteinbergBS.injective_mk'_comp_subtype
-    (L34MSide.not_three_dvd_core (X := X)) hQ
+    (LocalAnalysis.RankThreeTheoremC.GL83P3L28Red.not_dvd_core (X := X)) hQ
   have := hinj (a₁ := ⟨a, ha⟩) (a₂ := ⟨b, hb⟩) h
   exact congrArg Subtype.val this
 
@@ -176,7 +173,7 @@ theorem L34MSide.card_map_mk_of_pGroup {Q : Subgroup X} (hQ : IsPGroup 3 Q) :
     Nat.card (Q.map (QuotientGroup.mk' (primeComplementCore (G := X) 3))) = Nat.card Q := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hinj := CFSG.GroupTheory.SteinbergBS.injective_mk'_comp_subtype
-    (L34MSide.not_three_dvd_core (X := X)) hQ
+    (LocalAnalysis.RankThreeTheoremC.GL83P3L28Red.not_dvd_core (X := X)) hQ
   have e : Q.map (QuotientGroup.mk' (primeComplementCore (G := X) 3)) =
       ((QuotientGroup.mk' (primeComplementCore (G := X) 3)).comp Q.subtype).range := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]

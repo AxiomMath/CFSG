@@ -35,11 +35,9 @@ public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.E2Three
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -74,9 +72,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma8
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -92,6 +87,12 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -118,7 +119,7 @@ theorem image_facts {H K : Subgroup G} (hK : K ∈ cComp H) (hS : IsSimpleGroup 
     intro hc
     apply not_isMulCommutative_kbar hK
     exact ⟨⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact mul_comm' _ _)⟩⟩
-  have hcenter : Subgroup.center ↥((K.subgroupOf H).map ρ) = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hcenter : Subgroup.center ↥((K.subgroupOf H).map ρ) = ⊥ := TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc
   have hZ : Centerless ((K.subgroupOf H).map ρ) := by
     intro x hx hxc
     have : (⟨x, hx⟩ : ↥((K.subgroupOf H).map ρ)) ∈ Subgroup.center ↥((K.subgroupOf H).map ρ) :=
@@ -140,7 +141,7 @@ theorem centerless_sup {X : Type*} [Group X] {L₁ L₂ : Subgroup X}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (h₁ : Centerless L₁) (h₂ : Centerless L₂) :
     Centerless (L₁ ⊔ L₂) := by
   intro x hx hxc
-  obtain ⟨a, ha, b, hb, rfl⟩ := LRed4.exists_mul_of_mem_sup_comm hc hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hc hx
   have ha1 : a = 1 := h₁ a ha fun y hy => by
     have h := hxc y (Subgroup.mem_sup_left hy)
     have e1 : a * b * y = a * y * b := by rw [mul_assoc, ← hc y hy b hb, mul_assoc]
@@ -162,7 +163,7 @@ theorem card_eq_mul_two_pow {Γ L T₀ : Subgroup G} (hLΓ : L ≤ Γ) (hn : (L.
     rw [← Subgroup.subgroupOf_sup hLΓ hT₀Γ, ← hΓ]
     exact Subgroup.subgroupOf_self _
   have hT₀' : IsPGroup 2 (T₀.subgroupOf Γ) := hT₀.of_equiv (Subgroup.subgroupOfEquivOfLe hT₀Γ).symm
-  have hQ := isPGroup_quotient_of_sup hsup hT₀'
+  have hQ := RankThree.PartTwo.Sec18.isPGroup_quotient_of_sup_eq_top189 hsup hT₀'
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hQ
   refine ⟨k, ?_⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (L.subgroupOf Γ), hk,
@@ -208,7 +209,7 @@ theorem noFaithfulFFPair_of_b56 (h56 : AsB56) : NoFaithfulFFPair := by
   intro W _ _ hW ρ hker hff
   set K₂ := conjSub t K with hK₂def
   have hK₂ : K₂ ∈ cComp (mcOf T) := map_conj_mem_cComp hK (hTH htT)
-  have hne : K₂ ≠ K := fun h => htK (A38.map_conj_eq_iff.mp h)
+  have hne : K₂ ≠ K := fun h => htK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   have hcomps : ∀ L ∈ cComp (mcOf T), L = K ∨ L = K₂ := fun L hL =>
     cComp_eq_of_le_sup hL hK hK₂
       (hper ▸ le_perfectCore_of_perfect (le_of_mem_cComp hL) (perfect_of_mem_cComp hL))
@@ -225,7 +226,7 @@ theorem noFaithfulFFPair_of_b56 (h56 : AsB56) : NoFaithfulFFPair := by
     rw [← Nat.card_congr e₁.toEquiv]
     obtain ⟨e3⟩ := hL32
     rw [Nat.card_congr e3.toEquiv]
-    exact card_sl3_zmod
+    exact E9P2.FinL3.card_sl3
   have hswap₁ : ∀ x ∈ L₁, ρ t' * x * (ρ t')⁻¹ ∈ L₂ := by
     intro x hx
     obtain ⟨k, hkK, rfl⟩ := exists_of_mem_map ρ hx
@@ -254,7 +255,7 @@ theorem noFaithfulFFPair_of_b56 (h56 : AsB56) : NoFaithfulFFPair := by
           exact Subtype.ext (by simpa using congrArg Subtype.val h))
     omega
   have hcomm₀ : ⁅K, K₂⁆ ≤ pCoreOf 2 (mcOf T) :=
-    (cComp_ne_commutator_le_solvRad hK hK₂ hne.symm).trans
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20e_comm_le_solvRad hK hK₂ hne.symm).trans
       (solvRad_le_pCoreOf_of_oddCore (hB _ hHTM))
   have hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a := by
     intro a ha b hb
@@ -297,7 +298,7 @@ theorem noFaithfulFFPair_of_b56 (h56 : AsB56) : NoFaithfulFFPair := by
     · exfalso
       obtain ⟨e6⟩ := he6
       have h1 : Nat.card (KBar K) = 168 := by rw [Nat.card_congr e₁.toEquiv]; exact hcard₁
-      rw [Nat.card_congr e6.toEquiv, card_alternatingGroup1527d 6 (by norm_num)] at h1
+      rw [Nat.card_congr e6.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
       norm_num [Nat.factorial] at h1
   have hout' := outer_transfer hK ρ hker (s := s') hsK hout
   have hs₁ : ∀ x ∈ L₁, ρ s' * x * (ρ s')⁻¹ ∈ L₁ := by

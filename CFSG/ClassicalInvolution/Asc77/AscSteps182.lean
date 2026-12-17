@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscSteps181
 public import CFSG.ClassicalInvolution.Asc77.AscSteps183
 public import CFSG.ClassicalInvolution.Asc77.AscSix611
 public import CFSG.ClassicalInvolution.Asc77.AscSixAEmpty
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-private theorem orderOf_conj_mul_inv (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) u
-  simpa [MulAut.conj_apply] using this
 
 theorem HypOmegaMod.isSylow2In_of_mem_RSet_of_le [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     {K R : Subgroup G} (hK : K ∈ Ω) (hR : R ∈ RSet Ω) (hRK : R ≤ K) : IsSylow2In R K := by
@@ -67,7 +65,7 @@ theorem exists_conj_mem_of_sylow_le [Finite G] {S : Sylow 2 G} {H : Subgroup G}
     ∃ h ∈ H, h⁻¹ * v * h ∈ (S : Subgroup G) := by
   have hP : IsPGroup 2 ((Subgroup.zpowers v).subgroupOf H) := hv.comap_subtype
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hP
-  obtain ⟨h, hh⟩ := exists_conjSub_eq_of_sylow (G := ↥H) (S.subtype hSH) Q
+  obtain ⟨h, hh⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥H) (S.subtype hSH) Q
   refine ⟨h, h.2, ?_⟩
   have hvQ : (⟨v, hvH⟩ : ↥H) ∈ (Q : Subgroup ↥H) :=
     hQ (by simp [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers])
@@ -156,7 +154,7 @@ theorem E187C.mem_of_conj_mem_of {G : Type} [Group G] [Finite G] {Ω : Set (Subg
     {u : G} (hu : u ∈ K) (hu4 : orderOf u = 4) {g : G} (hg : g * u * g⁻¹ ∈ H) :
     g ∈ H := by
   obtain ⟨η, hη, hWη, hηU, habel, V₀, hV₀η, hV₀K⟩ := heta
-  have hv4 : orderOf (g * u * g⁻¹) = 4 := by rw [orderOf_conj_mul_inv, hu4]
+  have hv4 : orderOf (g * u * g⁻¹) = 4 := by rw [orderOf_conj_mul_inv_eq, hu4]
   have hv2 : IsPGroup 2 (Subgroup.zpowers (g * u * g⁻¹)) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hv4]; norm_num)
   obtain ⟨h, hhH, hh⟩ := exists_conj_mem_of_sylow_le hSH hg hv2
@@ -170,7 +168,7 @@ theorem E187C.mem_of_conj_mem_of {G : Type} [Group G] [Finite G] {Ω : Set (Subg
         conjSub (h⁻¹ * g) K ⊓ (S : Subgroup G) :=
       Subgroup.zpowers_le.mpr ⟨conj_mem_conjSub hu, hxu⟩
     have h4 := Subgroup.card_le_of_le hle
-    rw [Nat.card_zpowers, orderOf_conj_mul_inv, hu4] at h4
+    rw [Nat.card_zpowers, orderOf_conj_mul_inv_eq, hu4] at h4
     omega
   have hmem := hM S η hη (fun V hV => (hηU V hV).2) _ hK₁ h2
   rw [← hWη] at hmem

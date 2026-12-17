@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A6S13828j
 public import CFSG.Quasithin.Vol2.GoldschmidtKGHatA6Six
 public import CFSG.Quasithin.EmptyFaithful.S1422LocTitsAct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -70,7 +73,7 @@ theorem relIndex_eq_four_pow_of_hat {G : Type} [Group G] [Finite G] {L U W : Sub
       by group]
     exact h1
   have hker : CFSG.pCore 2 ↥L ≤ ρ₁.ker := fun l hl =>
-    (MonoidHom.mem_ker).2 (htriv l ((mem_pCore_iff l).1 hl))
+    (MonoidHom.mem_ker).2 (htriv l ((szN4_mem_pCore_iff l).1 hl))
   set α := QuotientGroup.lift (CFSG.pCore 2 ↥L) ρ₁ hker with hα
   have hαmk : ∀ l : ↥L, α (QuotientGroup.mk l) = ρ₁ l := fun l => QuotientGroup.lift_mk _ _ _
   obtain ⟨c, hcl0, u₀, hu₀U, hcu₀⟩ := hc
@@ -134,10 +137,10 @@ theorem relIndex_eq_four_pow_of_hat {G : Type} [Group G] [Finite G] {L U W : Sub
     have e3 : (w₁ + z (z w₁)) + (z (z w₁) + z w₁) + (z w₁ + w₁) =
         (w₁ + w₁) + (z (z w₁) + z (z w₁)) + (z w₁ + z w₁) := by abel
     rw [e3]
-    simp [add_self_zmod2]
+    simp [add_self_V]
   have hu0 : z w₁ + w₁ ≠ 0 := fun h => by
     have h' : z w₁ = -w₁ := eq_neg_of_add_eq_zero_left h
-    exact hw₁ (by rw [h', neg_eq_self_zmod2])
+    exact hw₁ (by rw [h', neg_V])
   let W' : Subgroup G :=
     { carrier := {g | ∃ hg : g ∈ U,
         Additive.ofMul (QuotientGroup.mk (⟨g, hg⟩ : ↥U) : ↥U ⧸ N) ∈ W₀}
@@ -200,7 +203,7 @@ theorem relIndex_eq_four_pow_of_hat {G : Type} [Group G] [Finite G] {L U W : Sub
     intro w
     have h := (hmemW₀ w).1 (hall w)
     have h' : z (z w) = -(z w + w) := eq_neg_of_add_eq_zero_left (by rw [← add_assoc]; exact h)
-    rw [h', neg_eq_self_zmod2]
+    rw [h', neg_V]
   have h3 := three_dvd_finrank z hz hhat.1 α hαz z₀ (fun x => rfl)
   exact ⟨_, h3, (natCard_F4Space z hz).symm.trans rfl |>.symm⟩
 

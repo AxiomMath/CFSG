@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.PowMemSupOfPGroup
 public import CFSG.GH74.SmallRanks.Basic
 public import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.QuadraticForm
 public import TauCeti.RingTheory.RootsOfUnity.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -294,7 +295,7 @@ theorem natCard_Wplus_orthogonal (F : FrameData Q) (hodd : Odd (Nat.card K)) :
     (Nat.card_congr (CFSG.ComponentClassification.CatalogueBOrthogonal.traceZeroProjectiveEquiv
       (K := K) F.two_ne_zero).toEquiv).symm
   rw [h1, h2, Nat.card_prod, CFSG.GorensteinWalter.pgl2_card_formula K,
-    TauCeti.card_rootsOfUnity_two F.two_ne_zero]
+    TauCeti.card_rootsOfUnity_two_eq_two_iff.mpr F.two_ne_zero]
   ring
 
 private def C0Equiv (F : FrameData Q) :
@@ -351,7 +352,7 @@ theorem detC0_range (F : FrameData Q) :
       have hval : (-1 : K) = 1 := congrArg Units.val h
       exact F.two_ne_zero (by rw [show (2 : K) = 1 - (-1 : K) by ring, hval]; ring)
   have hrootscard : Nat.card (rootsOfUnity 2 K) = 2 :=
-    TauCeti.card_rootsOfUnity_two F.two_ne_zero
+    TauCeti.card_rootsOfUnity_two_eq_two_iff.mpr F.two_ne_zero
   have hzproots : Subgroup.zpowers (-1 : Kˣ) ≤ rootsOfUnity 2 K := by
     rw [Subgroup.zpowers_le, mem_rootsOfUnity]
     rw [pow_two]; simp
@@ -363,7 +364,7 @@ theorem detC0_range (F : FrameData Q) :
 omit [Finite K] in
 theorem detC0_ker_index (F : FrameData Q) : (detC0 F).ker.index = 2 := by
   rw [Subgroup.index_ker, detC0_range F]
-  exact TauCeti.card_rootsOfUnity_two F.two_ne_zero
+  exact TauCeti.card_rootsOfUnity_two_eq_two_iff.mpr F.two_ne_zero
 
 theorem natCard_CSO (F : FrameData Q) (hodd : Odd (Nat.card K))
     {ε : ℤ} {m : ℕ} (hε : ε = 1 ∨ ε = -1)
@@ -598,7 +599,7 @@ theorem isSylowOf_betaBaseO (F : FrameData Q) (hodd : Odd (Nat.card K))
   have hfact : (Nat.card (FiveDimensionalTPositive.CSO F)).factorization 2 =
       2 * W.r + 2 := by
     rw [hcard]
-    exact CFSG.GH74.SmallRanks.factorization_two_pow_mul_odd hodd_u
+    exact factorization_two_pow_mul_odd hodd_u
   exact CFSG.ABGLocalTools.isSylowOf_of_card hle (by rw [hBcard, hfact])
 
 omit [Finite K] [FiniteDimensional K V] in

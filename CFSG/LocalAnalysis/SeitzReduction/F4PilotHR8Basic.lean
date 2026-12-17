@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatStatement
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrders
+import CFSG.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -127,14 +129,6 @@ section TwoFree
 
 variable {Y : Type} [Group Y] [Finite Y]
 
-private theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two' {s y : Y} (hs : orderOf s = 2)
-    (hy : y ∈ zpowers s) : y = 1 ∨ y = s := by
-  obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hy)
-  rw [← pow_mod_orderOf, hs]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> rw [h]
-  · exact Or.inl (pow_zero s)
-  · exact Or.inr (pow_one s)
-
 theorem fixedCentralizerTwoFree_of_card_le_two {K D : Subgroup Y} {s : Y}
     (hsN : s ∈ normalizer (K : Set Y)) (hs : orderOf s = 2) (hsK : s ∉ K)
     (hDs : D ≤ centralizer ({s} : Set Y)) (hDK : D ≤ K)
@@ -175,8 +169,8 @@ theorem fixedCentralizerTwoFree_of_card_le_two {K D : Subgroup Y} {s : Y}
     eq_of_le_of_card_ge le_sup_right (by rw [Nat.card_zpowers, hs]; exact hV2)
   rw [eq_bot_iff]
   intro u hu
-  have hu' : (u : Y) ∈ zpowers s := hVeq ▸ mem_sup_left ⟨u, hu, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two' hs hu' with h | h
+  have hu' : (u : Y) ∈ zpowers s := hVeq ▸ Subgroup.mem_sup_left ⟨u, hu, rfl⟩
+  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf hs hu' with h | h
   · exact (mem_bot).mpr (Subtype.ext h)
   · exact absurd (h ▸ u.2) hsK
 
@@ -208,7 +202,7 @@ theorem catalog_center_quotient_of_kProper {G : Type} [Group G]
     change QuotientGroup.mk' (center Kc) (ψ _) = QuotientGroup.mk' (center Kc) k
     congr 1
     exact Subtype.ext hh
-  exact EvenSmallLie.CatalogOrders.catalog_of_kProper_of_surjective hKP M hMtop _ hKc.2.2 φ hφ
+  exact EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hKP M hMtop _ hKc.2.2 φ hφ
 
 theorem nonempty_mulEquiv_map_of_isSimpleGroup {A B : Type*} [Group A] [Group B] (φ : A →* B)
     {D : Subgroup A} (hD : IsSimpleGroup D) (hne : D.map φ ≠ ⊥) : Nonempty (D ≃* D.map φ) := by

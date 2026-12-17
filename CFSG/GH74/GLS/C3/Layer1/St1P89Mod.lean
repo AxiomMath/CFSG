@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -50,16 +51,13 @@ def elt (u f z s : G) (c : ℕ) : G :=
 def Acts (u f z s x : G) (L : ℕ → ℕ) : Prop :=
   ∀ c < 16, L c < 16 ∧ x * elt u f z s c * x⁻¹ = elt u f z s (L c)
 
-theorem xor_lt {a b : ℕ} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 :=
-  (by decide : ∀ a < 16, ∀ b < 16, a ^^^ b < 16) a ha b hb
-
 theorem bsel_lt {b d : ℕ} (hd : d < 16) : bsel b d < 16 := by
   unfold bsel
   split_ifs <;> omega
 
 theorem lin_lt {cu cf cz cs : ℕ} (hu : cu < 16) (hf : cf < 16) (hz : cz < 16) (hs : cs < 16)
     (c : ℕ) : lin cu cf cz cs c < 16 :=
-  xor_lt (bsel_lt hu) (xor_lt (bsel_lt hf) (xor_lt (bsel_lt hz) (bsel_lt hs)))
+  xor_lt_sixteen (bsel_lt hu) (xor_lt_sixteen (bsel_lt hf) (xor_lt_sixteen (bsel_lt hz) (bsel_lt hs)))
 
 theorem xor_bits : ∀ a < 16, ∀ b < 16,
     (a ^^^ b) % 2 = (a % 2 + b % 2) % 2 ∧ (a ^^^ b) / 2 % 2 = (a / 2 % 2 + b / 2 % 2) % 2 ∧
@@ -171,8 +169,8 @@ theorem acts_lin (h : E16 A u f z s) {x : G} {cu cf cz cs : ℕ} (hcu : cu < 16)
     pow_bsel (Nat.mod_lt _ two_pos), pow_bsel (Nat.mod_lt _ two_pos)]
   unfold lin
   rw [h.elt_mul (bsel_lt hcz) (bsel_lt hcs),
-    h.elt_mul (bsel_lt hcf) (xor_lt (bsel_lt hcz) (bsel_lt hcs)),
-    h.elt_mul (bsel_lt hcu) (xor_lt (bsel_lt hcf) (xor_lt (bsel_lt hcz) (bsel_lt hcs)))]
+    h.elt_mul (bsel_lt hcf) (xor_lt_sixteen (bsel_lt hcz) (bsel_lt hcs)),
+    h.elt_mul (bsel_lt hcu) (xor_lt_sixteen (bsel_lt hcf) (xor_lt_sixteen (bsel_lt hcz) (bsel_lt hcs)))]
 
 theorem mem_normalizer (h : E16 A u f z s) {x : G} {L : ℕ → ℕ} (hx : Acts u f z s x L) :
     x ∈ normalizer (A : Set G) := by

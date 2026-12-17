@@ -22,10 +22,10 @@ theorem isInGMinusOne_of_hyperplane_ext (h2316 : Input23_16At3Ext) (h224 : Input
       IsExtremalType (barOf 3 L ⧸ Subgroup.center (barOf 3 L))) : IsInGMinusOne 3 B L := by
   set N : Subgroup G' := B ⊓ Subgroup.normalizer (L : Set G') with hNdef
   have hNL : N ≤ Subgroup.normalizer (L : Set G') := inf_le_right
-  have hN : IsElemAbelian 3 N := isElemAbelian_of_le' hBel inf_le_left
-  obtain ⟨j, hj⟩ := exists_card_eq_pow Nat.prime_three hN
-  have hHel : IsElemAbelian 3 H := isElemAbelian_of_le' hN hH
-  obtain ⟨k, hk⟩ := exists_card_eq_pow Nat.prime_three hHel
+  have hN : IsElemAbelian 3 N := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel inf_le_left
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hN
+  have hHel : IsElemAbelian 3 H := RankThree.PartTwo.Sec5.isElemAbelian_of_le hN hH
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hHel
   have hkj : k + 1 = j := by
     have h3 : 3 ^ (k + 1) = 3 ^ j := by rw [pow_succ, mul_comm, ← hk, ← hHcard, hj]
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h3
@@ -36,7 +36,7 @@ theorem isInGMinusOne_of_hyperplane_ext (h2316 : Input23_16At3Ext) (h224 : Input
   have hH'card : Nat.card ↥H' = Nat.card ↥H :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv
   have hH'el : IsElemAbelian 3 H' :=
-    isElemAbelian_of_le' (isElemAbelian_top_subgroup hN) le_top
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN) le_top
   have hrkH' : CFSG.Open.pRank 3 (⊤ : Subgroup ↥N) - 1 ≤ CFSG.Open.pRank 3 H' := by
     rw [pRank_top_eq hN, pRank_eq_of_card Nat.prime_three hN hj,
       pRank_eq_of_card Nat.prime_three hH'el (hH'card.trans hk)]
@@ -55,7 +55,7 @@ theorem isInGMinusOne_of_hyperplane_ext (h2316 : Input23_16At3Ext) (h224 : Input
       have hT : IsThreeType (barOf 3 L) := IsThreeType.of_isFieldAutThree hfa hρ0
       have hq : CFSG.Open.IsQuasisimple (barOf 3 L) := isQuasisimple_quotient_of_glaPComponent hcomp
       exact h2316 (barOf 3 L) hq (hext hT) ↥N ρ
-        (isElemAbelian_top_subgroup hN)
+        (LocalAnalysis.UniquenessCase.PartTwo.s16h_isElemAbelian_top hN)
         ⟨H', by rw [hH'card, ← hHcard], fun h hh => by
           obtain ⟨_, hf⟩ := hHfield h.1 (Subgroup.mem_subgroupOf.1 hh)
           exact hf⟩
@@ -74,12 +74,12 @@ theorem lemma54_of_inputs_ext (h2316 : Input23_16At3Ext) (hU : UpsilonExtremal)
     have := hB.1.2.1
     rwa [hC.2.1] at this
   have hBrank : CFSG.Open.pRank 3 B = 4 := pRank_eq_of_card Nat.prime_three hBel hBcard
-  have hAel : IsElemAbelian 3 A := Lemma54Ns.isElemAbelian_of_le' hBel hAB
-  obtain ⟨k, hk⟩ := Lemma54Ns.exists_card_eq_pow Nat.prime_three hAel
+  have hAel : IsElemAbelian 3 A := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBel hAB
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hAel
   have hk3 : 3 ≤ k := (pRank_eq_of_card Nat.prime_three hAel hk) ▸ hrk3
   have hcomp := hL.1
   have hAN : ∀ a ∈ A, a ∈ Subgroup.normalizer (L : Set G) := fun a ha => (hA a ha).1
-  have hbC : B ≤ Subgroup.centralizer ({b} : Set G) := le_centralizer_of_mem hBel hb
+  have hbC : B ≤ Subgroup.centralizer ({b} : Set G) := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb
   rcases hL.2 with ⟨hlam, hpsi⟩ | ⟨D, hD, hnot⟩
   ·
     have hnotslob := Lemma54Ns.not_slob_of_le_lambdaOf hcomp hlam

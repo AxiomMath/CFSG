@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec5PtsCore
 public import CFSG.RankThree.GF2n.Stroth80.AddAutDescent
 public import CFSG.RankThree.GF2n.Stroth80.Sec83UpperModule
 public import CFSG.RankThree.GF2n.Stroth80.Sp4ModTrans
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -36,7 +37,7 @@ theorem Ctx.exists_hypPlane_of_spMNat (h34 : Stroth34Statement)
   have hperp := stroth310Perp_of_34 h34 G M Q Z B hc n t hs hnotQB
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   let D := hc.natCommData ht hchi.1 hchi.2
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ :=
@@ -100,7 +101,7 @@ theorem sec8Inv_of_sec8Pts (h53 : Stroth53Statement)
   obtain ⟨hVA1, hA1W, -, -, -, -, -, -, -, -⟩ := hcd
   have hVW : Sec8V1 M Q Z B t r ≤ Sec8W1 M Q Z B t r := hVA1.trans hA1W
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt hs.mem
   have hV1V : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r :=
     le_inf le_sup_right le_sup_right
@@ -109,18 +110,18 @@ theorem sec8Inv_of_sec8Pts (h53 : Stroth53Statement)
   have hRV : Rt M (LB M Q B) t ≤
       Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) := hc.Rt_normalizes_Vt hs.mem
   have hQN : Q ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hc' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hV1Q hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
-    exact (Sec8V1 M Q Z B t r).mul_mem (hV1V (sec39_Z_le_Vt hc')) hy
+    exact (Sec8V1 M Q Z B t r).mul_mem (hV1V (aux_Z_le_Vt hc')) hy
   have hBN : QB B ⊓ M ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun g hg y hy => ?_
+    refine le_normalizer_of_conj fun g hg y hy => ?_
     have hgR : g ∈ Rt M (LB M Q B) t :=
       le_Rt (LB M Q B) hs.mem (Subgroup.mem_sup_right hg)
     exact sec8_conj_mem_of_QB hc hBV hVQ hZV hV1V hg.1 (hRV hgR) hy.1 hy
   have hCN : QB (conjSubgroup r B) ⊓ M ≤
       Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun g hg y hy => ?_
+    refine le_normalizer_of_conj fun g hg y hy => ?_
     have hgR : g ∈ Rt M (LB M Q B) t :=
       hc.LB_conj_le_Rt_of_mem hs.mem hrR (Subgroup.mem_sup_right hg)
     have hCV : conjSubgroup r B ≤ Vt M (LB M Q B) B Z t := by
@@ -135,7 +136,7 @@ theorem sec8Inv_of_sec8Pts (h53 : Stroth53Statement)
   have hLC : LB M Q (conjSubgroup r B) ≤
       Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := sup_le hQN hCN
   have hNN : hc.CN t ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hxy : ⁅x, y⁆ ∈ Sec8V1 M Q Z B t r := hb.2 x hx y (hVW hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
     exact (Sec8V1 M Q Z B t r).mul_mem hxy hy
@@ -159,21 +160,21 @@ theorem sec8Inv_of_sec8Pts (h53 : Stroth53Statement)
   have hNNQ : hc.CN t ≤ Subgroup.normalizer (Q : Set G) :=
     fun x hx => hc.hyp.Q_normal.2 (hc.Rt_le_M t (Ctx.mem_CN.mp hx).1)
   have hQW : Q ≤ Subgroup.normalizer (Sec8W1 M Q Z B t r : Set G) :=
-    sec8_le_normalizer_of_conj fun x hx y hy =>
+    le_normalizer_of_conj fun x hx y hy =>
       (Subgroup.mem_normalizer_iff.mp (sec8_Wt_mem_normalizer (hQNQ hx) (hQN hx)) y).mp hy
   have hBW : QB B ⊓ M ≤ Subgroup.normalizer (Sec8W1 M Q Z B t r : Set G) :=
-    sec8_le_normalizer_of_conj fun x hx y hy =>
+    le_normalizer_of_conj fun x hx y hy =>
       (Subgroup.mem_normalizer_iff.mp
         (sec8_Wt_mem_normalizer (hLBNQ (Subgroup.mem_sup_right hx))
           (hLB (Subgroup.mem_sup_right hx))) y).mp hy
   have hCW : QB (conjSubgroup r B) ⊓ M ≤
       Subgroup.normalizer (Sec8W1 M Q Z B t r : Set G) :=
-    sec8_le_normalizer_of_conj fun x hx y hy =>
+    le_normalizer_of_conj fun x hx y hy =>
       (Subgroup.mem_normalizer_iff.mp
         (sec8_Wt_mem_normalizer (hLCNQ (Subgroup.mem_sup_right hx))
           (hLC (Subgroup.mem_sup_right hx))) y).mp hy
   have hNW : hc.CN t ≤ Subgroup.normalizer (Sec8W1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hxy : ⁅x, y⁆ ∈ Sec8V1 M Q Z B t r := hb.2 x hx y hy
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
     exact (Sec8W1 M Q Z B t r).mul_mem (hVW hxy) hy
@@ -223,7 +224,7 @@ theorem sec83_count_A_of_sec8Pts (h53 : Stroth53Statement)
   obtain ⟨-, hN, -⟩ := hpts.act
   have := hN
   have hchi := card_mul_card_of_isChiIso he (inf_le_left : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q)
-    (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t)
+    (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t)
   have hLeR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
   have hL'eR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t :=
     hc.LB_conj_le_Rt_of_mem hs.mem hrR
@@ -359,10 +360,10 @@ theorem sec83seven_main_of_sec8Pts (h34 : Stroth34Statement)
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hV1V : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r := le_inf le_sup_right le_sup_right
   have hQV : Q ≤ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hc' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hVQ hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
-    exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hc') hy
+    exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hc') hy
   have hcommV1 : ∀ x ∈ Sec8W1 M Q Z B t r, ∀ y ∈ Sec8V1 M Q Z B t r, x * y = y * x :=
     fun x hx y hy => (Subgroup.mem_centralizer_iff.mp hx.2 y hy).symm
   have hV1sq : ∀ v ∈ Sec8V1 M Q Z B t r, v ^ 2 = 1 := by
@@ -383,7 +384,7 @@ theorem sec83seven_main_of_sec8Pts (h34 : Stroth34Statement)
     intro x hx
     obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
       (H := QB B ⊓ Sec8W1 M Q Z B t r) (K := Sec8V1 M Q Z B t r)
-      (sec8_le_normalizer_of_conj (S := QB B ⊓ Sec8W1 M Q Z B t r) fun y hy w hw => by
+      (le_normalizer_of_conj (T := QB B ⊓ Sec8W1 M Q Z B t r) fun y hy w hw => by
         rw [hcommV1 y hy.2 w hw, mul_inv_cancel_right]
         exact hw) hx
     have h1 : a ^ 2 = 1 := hc.inf_QB_elemAbelian.2 a ⟨hW₁Q ha.2, ha.1⟩
@@ -394,7 +395,7 @@ theorem sec83seven_main_of_sec8Pts (h34 : Stroth34Statement)
     intro x hx
     obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
       (H := QB (conjSubgroup r B) ⊓ Sec8W1 M Q Z B t r) (K := Sec8V1 M Q Z B t r)
-      (sec8_le_normalizer_of_conj (S := QB (conjSubgroup r B) ⊓ Sec8W1 M Q Z B t r)
+      (le_normalizer_of_conj (T := QB (conjSubgroup r B) ⊓ Sec8W1 M Q Z B t r)
         fun y hy w hw => by
           rw [hcommV1 y hy.2 w hw, mul_inv_cancel_right]
           exact hw) hx

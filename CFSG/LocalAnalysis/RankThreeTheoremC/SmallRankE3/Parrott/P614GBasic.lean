@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank619Group
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -79,7 +81,7 @@ theorem Ctx.of_hyp {P : Sylow 3 G} {M : Subgroup G} {x z : G} {H S K : Subgroup 
         hyp.situation.mem_sigmaA hyp.situation.isCoreMaxLocal
         hyp.situation.largeObstruction_empty hyp.central.mem hyp.central.centralizes
         hyp.central.ne_one hyp.central.pow_eq_one
-      z_mem_B := mem_sup_right (mem_zpowers z)
+      z_mem_B := Subgroup.mem_sup_right (mem_zpowers z)
       z_order := hzo
       chevAlt := st.chevAlt }
 
@@ -403,7 +405,7 @@ theorem isPGroup_dSub (c : Ctx M B H S K z) : IsPGroup 2 c.dSub := by
   exact hr'
 
 theorem core_le_dSub (c : Ctx M B H S K z) : pCoreOf 2 H ≤ c.dSub :=
-  fun _o ho => ⟨c.mem_centK.2 ⟨_, c.rho_eq_one_of_mem_core ho⟩, mem_sup_right (c.core_le ho)⟩
+  fun _o ho => ⟨c.mem_centK.2 ⟨_, c.rho_eq_one_of_mem_core ho⟩, Subgroup.mem_sup_right (c.core_le ho)⟩
 
 theorem mem_normalizer_dSub (c : Ctx M B H S K z) {g : G} (hg : g ∈ H)
     (hg' : g ∈ normalizer ((K ⊔ S : Subgroup G) : Set G)) :
@@ -411,10 +413,10 @@ theorem mem_normalizer_dSub (c : Ctx M B H S K z) {g : G} (hg : g ∈ H)
   inf_normalizer_le_normalizer_inf ⟨c.H_le_normalizer_centK hg, hg'⟩
 
 theorem S_le_normalizer_dSub (c : Ctx M B H S K z) : S ≤ normalizer (c.dSub : Set G) :=
-  fun _ hs => c.mem_normalizer_dSub (c.S_le hs) ((K ⊔ S).le_normalizer (mem_sup_right hs))
+  fun _ hs => c.mem_normalizer_dSub (c.S_le hs) ((K ⊔ S).le_normalizer (Subgroup.mem_sup_right hs))
 
 theorem K_le_normalizer_dSub (c : Ctx M B H S K z) : K ≤ normalizer (c.dSub : Set G) :=
-  fun _ hk => c.mem_normalizer_dSub (c.K_le hk) ((K ⊔ S).le_normalizer (mem_sup_left hk))
+  fun _ hk => c.mem_normalizer_dSub (c.K_le hk) ((K ⊔ S).le_normalizer (Subgroup.mem_sup_left hk))
 
 theorem B_le_normalizer_dSub (c : Ctx M B H S K z) : B ≤ normalizer (c.dSub : Set G) :=
   fun _ hb => c.mem_normalizer_dSub (c.B_le hb)
@@ -450,20 +452,10 @@ theorem mem_sup_of_inner (c : Ctx M B H S K z) {s : G} (hs : s ∈ S)
         (⟨(k₀ : G), c.K_le k₀.2⟩ : ↥H)⁻¹ * ⟨s, c.S_le hs⟩ := rfl
     rw [e, map_mul, map_inv, ← hq, c.rho_of_mem_K k₀.2]
     exact inv_mul_cancel _
-  have hyKS : (k₀ : G)⁻¹ * s ∈ K ⊔ S := mul_mem (mem_sup_left (inv_mem k₀.2)) (mem_sup_right hs)
+  have hyKS : (k₀ : G)⁻¹ * s ∈ K ⊔ S := mul_mem (Subgroup.mem_sup_left (inv_mem k₀.2)) (Subgroup.mem_sup_right hs)
   have e : s = (k₀ : G) * ((k₀ : G)⁻¹ * s) := by group
   rw [e]
-  exact mul_mem (mem_sup_left k₀.2) (mem_sup_right (c.mem_core_of_trivial hyH hy hyKS))
-
-omit [Finite G] in
-theorem le_normalizer_of_conj {X Y : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ Y, x * y * x⁻¹ ∈ Y) :
-    X ≤ normalizer (Y : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h x hx y, fun hy => ?_⟩
-  have h1 := h x⁻¹ (X.inv_mem hx) _ hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at h1
+  exact mul_mem (Subgroup.mem_sup_left k₀.2) (Subgroup.mem_sup_right (c.mem_core_of_trivial hyH hy hyKS))
 
 @[expose] noncomputable def pre (K : Subgroup G) (U : Subgroup (Kbar K)) : Subgroup G :=
   (U.comap (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥K))).map K.subtype

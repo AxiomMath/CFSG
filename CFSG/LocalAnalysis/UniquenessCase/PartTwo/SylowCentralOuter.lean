@@ -35,7 +35,7 @@ theorem exists_sylow_le_centralizer_of_isMulCommutative {M X E : Subgroup G} {r 
   let C : Subgroup G := F08.CentOverO2 M X
   let N : Subgroup G := X ⊔ C
   let ρ : ↥M →* MulAut (Bar2 X) := (rhoL X).comp (Subgroup.inclusion hMN)
-  have hCM : C ≤ M := fun x hx => (mem_centOverO2_iff.mp hx).1
+  have hCM : C ≤ M := fun x hx => (UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hker : C.subgroupOf M = ρ.ker := by
     change (F08.CentOverO2 M X).subgroupOf M = ρ.ker
     rw [← Subgroup.comap_subtype, centOverO2_eq_ker_map hMN]
@@ -49,10 +49,10 @@ theorem exists_sylow_le_centralizer_of_isMulCommutative {M X E : Subgroup G} {r 
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hNle
   have := hNnorm
   obtain ⟨R, hR, hER⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_isSylowOf_ge (K := M) (Q := E)
+    RankThreeTheoremC.zje_exists_isSylowOf_ge (K := M) (Q := E)
       (hEX.trans hXM) hEr
   have hRN : R ≤ N :=
-    le_of_isPGroup_of_not_dvd_relIndex hR.isPGroup hR.le hNM hNle (by simpa [N] using hout)
+    CFSG.ABGLocalTools.le_of_isPGroup_of_not_dvd_relIndex hR.isPGroup hR.le hNM hNle (by simpa [N] using hout)
   have hRxsyl : IsSylowOf r (R ⊓ X) X := hR.inf_of_le_normalizer hXM hMN
   obtain ⟨Q, hQ⟩ := hRxsyl.exists_sylow_eq_subgroupOf
   let Qbar : Sylow r (Bar2 X) :=
@@ -105,7 +105,7 @@ theorem exists_sylow_le_centralizer_of_isMulCommutative {M X E : Subgroup G} {r 
             QuotientGroup.mk (⟨g * (x0 : G) * g⁻¹, hconjmem.2⟩ : ↥X) := by
           rw [show ρ ⟨g, hgM⟩ = rhoL X ⟨g, hMN hgM⟩ from rfl, rhoL_mk]
           exact congrArg (QuotientGroup.mk (s := CFSG.pCore 2 ↥X))
-            (Subtype.ext (rhoL_mk_coe X ⟨g, hMN hgM⟩ x0))
+            (Subtype.ext (actN_mk_coe X ⟨g, hMN hgM⟩ x0))
         change ρ ⟨g, hgM⟩ (QuotientGroup.mk x0) ∈
           Subgroup.map (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) (Q : Subgroup ↥X)
         rw [heq]

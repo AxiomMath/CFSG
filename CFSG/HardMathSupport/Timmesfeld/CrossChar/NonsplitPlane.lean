@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.NonsplitGen
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.DiagSplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -130,7 +132,7 @@ theorem exists_ne_mem_primaryFactors (hn : 0 < n) {p : ℕ} (hp : p ≠ 0) (hpF 
   by_contra hall
   push Not at hall
   obtain ⟨a₀, ha₀⟩ : (primaryFactors xS).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hempty
     rw [hempty, Finset.sum_empty] at hsum
     have h2 := congrFun (LinearMap.congr_fun hsum (Pi.single ⟨0, hn⟩ 1)) ⟨0, hn⟩
@@ -185,8 +187,8 @@ theorem localDeltaIn_eq_bot_of_nonsplit_pair (hn : 3 ≤ n) {p : ℕ} (hp : p.Pr
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpF
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpF'
-  obtain ⟨ω, hω⟩ := CFSG.RankThree.PartOne.CTP.exists_primitiveRoot_of_dvd hp hpF
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF'
+  obtain ⟨ω, hω⟩ := exists_primitiveRoot_of_dvd hp hpF
   have hirr : Irreducible (X ^ p - C (c : F)) := by
     refine irreducible_X_pow_sub_C_of_prime hp fun b hb => ?_
     have hb0 : b ≠ 0 := by
@@ -199,7 +201,7 @@ theorem localDeltaIn_eq_bot_of_nonsplit_pair (hn : 3 ≤ n) {p : ℕ} (hp : p.Pr
     obtain ⟨d, hd⟩ := (eq_one_of_conjAut_mul_fieldAut_eq_one hn R 1
       (by rw [map_one, mul_one, h1])).2
     apply hc d
-    apply glScalar_injective hn0
+    apply scalar_injective_fin hn0
     rw [map_pow, hd, hR]
   set xR := Matrix.toLin' (R : Matrix (Fin n) (Fin n) F) with hxR
   set xS := Matrix.toLin' (S : Matrix (Fin n) (Fin n) F) with hxS
@@ -214,7 +216,7 @@ theorem localDeltaIn_eq_bot_of_nonsplit_pair (hn : 3 ≤ n) {p : ℕ} (hp : p.Pr
     have hh' : (h : F[X]) = X ^ p - C (c : F) := by
       have hirr' := irreducible_of_mem_primaryFactors h.2
       have hdvd : (h : F[X]) ∣ X ^ p - C (c : F) := (mem_primaryFactors.mp h.2).2.2.trans
-        (minpoly.dvd F _ (aeval_X_pow_sub_C_eq_zero hR))
+        (minpoly.dvd F _ (aeval_pow_sub_C_eq_zero hR))
       exact eq_of_monic_of_associated (monic_of_mem_primaryFactors h.2)
         (monic_X_pow_sub_C _ hp0)
         (associated_of_dvd_dvd hdvd (hirr'.dvd_symm hirr hdvd))

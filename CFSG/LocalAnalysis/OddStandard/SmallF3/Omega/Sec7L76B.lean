@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Fink5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74BT
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Symm
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -16,9 +18,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem layerCent_le (L : Subgroup G) (s : G) : layerCent L s ≤ L :=
-  (Subgroup.map_subtype_le (CFSG.layer ↥(L ⊓ centralizer ({s} : Set G)))).trans inf_le_left
 
 theorem sec76_layer_eq [Finite G] (h36 : Asc82Lemma36) (h72 : Asc82Lemma72) (hP : Asc82Tab6P)
     (hO : Asc82Outside) {t : G} {L S : Subgroup G} {z g : G} (hA : Sec74Ass G t L S z g)

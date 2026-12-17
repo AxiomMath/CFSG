@@ -15,15 +15,6 @@ section Trace
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem trace_eq_sum_coord (f : Module.End K (RootModule τ K)) :
-    LinearMap.trace K (RootModule τ K) f = ∑ l : Label τ, f (Finsupp.single l 1) l := by
-  classical
-  rw [LinearMap.trace_eq_matrix_trace K (Finsupp.basisSingleOne (R := K) (ι := Label τ))]
-  unfold Matrix.trace
-  refine Finset.sum_congr rfl fun l _ => ?_
-  rw [Matrix.diag_apply, LinearMap.toMatrix_apply]
-  simp only [Finsupp.coe_basisSingleOne, Finsupp.basisSingleOne_repr, LinearEquiv.refl_apply]
-
 theorem trace_conj (g x : ModGL τ K) :
     LinearMap.trace K (RootModule τ K)
         ((g * x * g⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) =
@@ -45,7 +36,7 @@ theorem trace_rootDiagUnit (b : Fin τ.rank → Kˣ) :
     simp only [h, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
   · refine Finset.sum_congr rfl fun α _ => ?_
     change rootDiag b _ _ = _
-    rw [rootDiag_single_inr, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+    rw [rootDiag_single_inr, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one]
     rfl
 
 theorem prod_weylElt_rootVec_exists (ω : List (Fin τ.rank)) {β : Fin τ.rank → ℤ}
@@ -77,9 +68,9 @@ theorem canonicalRep_rootVec_exists (w : WeylGroup τ) {β : Fin τ.rank → ℤ
 theorem hVecSum_apply_inl (c : Fin τ.rank → ℤ) (j : Fin τ.rank) :
     RootWalk.hVecSum K c (Sum.inl j) = (c j : K) := by
   classical
-  simp only [RootWalk.hVecSum, hVec, _root_.Finsupp.finsetSum_apply, Finsupp.smul_apply,
+  simp only [RootWalk.hVecSum, hVec, sum_apply, smul_apply,
     Finsupp.single_apply, Sum.inl.injEq, smul_eq_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem rootDiag_hVecSum (b : Fin τ.rank → Kˣ) (c : Fin τ.rank → ℤ) :
     rootDiag b (RootWalk.hVecSum K c) = RootWalk.hVecSum K c := by
@@ -93,10 +84,10 @@ theorem rootDiag_canonicalRep_coord_inr_of_ne (b : Fin τ.rank → Kˣ) (w : Wey
   obtain ⟨ε, hε⟩ := canonicalRep_rootVec_exists (K := K) w α.2
   rw [← FourGroupChevalley.rootVec_eq_single α.2, hε, map_smul,
     FourGroupChevalley.rootVec_eq_single (IsRoot.smul α.2 w), rootDiag_single_inr,
-    Finsupp.smul_apply, Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right]
+    smul_apply, smul_apply, Finsupp.single_apply, ite_eq_right]
   · simp
   · intro h
-    exact hw (congrArg Subtype.val (Sum.inr_injective h))
+    exact hw (congrArg Subtype.val (Sum.inr_injective h)).symm
 
 end Trace
 
@@ -147,12 +138,6 @@ theorem foldr_hStep_eq_E8 (ω : List (Fin Tag.E8.rank)) (c : Fin Tag.E8.rank →
   rw [← hc] at h
   exact h
 
-theorem wordProd_smul_eq_foldr (ω : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem Tag.E8).wordProd ω • v = ω.foldr (reflect Tag.E8) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem canonicalRep_hVec_inl_E8 (w : WeylGroup Tag.E8) (j : Fin Tag.E8.rank) :
     (canonicalRep (coxeterSystem Tag.E8) K w : Module.End K (RootModule Tag.E8 K))
         (hVec Tag.E8 K j) (Sum.inl j) =
@@ -161,7 +146,7 @@ theorem canonicalRep_hVec_inl_E8 (w : WeylGroup Tag.E8) (j : Fin Tag.E8.rank) :
   rw [canonicalRep_wordProd hω, ← RootWalk.hVecSum_single, RootWalk.prod_weylElt_hVecSum,
     hVecSum_apply_inl]
   congr 1
-  rw [foldr_hStep_eq_E8, ← wordProd_smul_eq_foldr]
+  rw [foldr_hStep_eq_E8, ← Timmesfeld.CrossChar.wordProd_smul_E8]
   show e8Sign j * _ = _
   rcases e8Sign_eq j with h | h
   · have hs : (fun l => e8Sign l * (Pi.single j 1 : Fin Tag.E8.rank → ℤ) l) = Pi.single j 1 := by

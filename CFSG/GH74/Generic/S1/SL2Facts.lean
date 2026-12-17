@@ -24,7 +24,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -35,7 +34,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -52,27 +50,15 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate116
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -96,6 +82,18 @@ public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddHigherLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherScalarSquareSplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -130,7 +128,7 @@ theorem sl2_involution_facts (hq : Odd q) (hV : CFSG.GH74.GLS.HasSL2Model ↥V (
     have : CharP F 2 := h ▸ ringChar.charP F
     exact CharTwo.two_eq_zero
   have hneg : (-1 : SL(2, F)) * (-1) = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
-  have hne : (-1 : SL(2, F)) ≠ 1 := CFSG.GH74.KGroups.L3Eps.neg_one_ne_one h2F
+  have hne : (-1 : SL(2, F)) ≠ 1 := neg_one_ne_one_sl2 h2F
   refine ⟨(e' (-1) : X), (e' (-1)).2, ?_, ?_, ?_⟩
   · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq e']
     exact orderOf_eq_prime (by rw [sq]; exact hneg) hne
@@ -139,7 +137,7 @@ theorem sl2_involution_facts (hq : Odd q) (hV : CFSG.GH74.GLS.HasSL2Model ↥V (
       rw [← map_mul]
       have : (⟨v, hv⟩ : ↥V) * ⟨v, hv⟩ = 1 := Subtype.ext hv2
       rw [this, map_one]
-    rcases CFSG.GH74.KGroups.L3Eps.sl2c_sq_eq_one hF2 hw with h | h
+    rcases S3.sl2_sq_eq_one hF2 hw with h | h
     · left
       have : (⟨v, hv⟩ : ↥V) = 1 := by simpa using congrArg e' h
       exact congrArg Subtype.val this
@@ -154,7 +152,7 @@ theorem sl2_involution_facts (hq : Odd q) (hV : CFSG.GH74.GLS.HasSL2Model ↥V (
       rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
       apply Subtype.ext
       exact (hzc (e' x : X) (e' x).2).symm
-    rcases CFSG.GH74.KGroups.L3Eps.sl2c_center_eq hw with h | h
+    rcases GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hw with h | h
     · left
       have : (⟨z, hz⟩ : ↥V) = 1 := by simpa using congrArg e' h
       exact congrArg Subtype.val this

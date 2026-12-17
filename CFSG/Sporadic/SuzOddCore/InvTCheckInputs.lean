@@ -1,10 +1,10 @@
 
 module
+public import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
+public import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
 
-public import CFSG.Sporadic.SuzOddCore.InvGraphCheckBase
-public import CFSG.Sporadic.SuzOddCore.SmallChainCheck
-public meta import CFSG.Sporadic.SuzOddCore.InvGraphCheckBase
-public meta import CFSG.Sporadic.SuzOddCore.SmallChainCheck
 
 public section
 

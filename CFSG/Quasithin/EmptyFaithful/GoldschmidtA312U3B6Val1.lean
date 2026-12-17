@@ -6,6 +6,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.SubgroupLists2.SpectralBounds
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -78,20 +80,6 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem charP_three_of_card_nine (hF : Nat.card F = 9) : CharP F 3 :=
-  CFSG.ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow (n := 2) Nat.prime_three
-    (by rw [hF]; norm_num)
-
-theorem exists_sq_neg_one_card_nine (hF : Nat.card F = 9) : ∃ i : F, i * i = -1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 9 := by rw [← Nat.card_eq_fintype_card, hF]
-  have := charP_three_of_card_nine hF
-  have hchar : ringChar F ≠ 2 := by rw [ringChar.eq F 3]; norm_num
-  have h1 : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-  obtain ⟨i, hi⟩ := (FiniteField.isSquare_iff hchar h1).mpr (by rw [hcard]; norm_num)
-  exact ⟨i, hi.symm⟩
-
 theorem sq_add_sub_one_eq_zero (hF : Nat.card F = 9) {i : F} (hi : i * i = -1) :
     (1 - i) ^ 2 + (1 - i) - 1 = 0 := by
   have h3 : (3 : F) = 0 := by exact_mod_cast (charP_three_of_card_nine hF).cast_eq_zero
@@ -120,7 +108,7 @@ theorem aut_apply_of_ne_one (hF : Nat.card F = 9) {l : F} (hl : l ^ 2 + l - 1 = 
     intro h
     have h2 : frobeniusEquiv F 3 l = l := by rw [h]; rfl
     exact hne (h1 ▸ h2)
-  rw [eq_of_ne_one_of_card_le_two' hcard.le hσ hφ]
+  rw [eq_of_ne_one_of_card_le_two hcard.le hσ hφ]
   exact h1
 
 theorem aut_sq_ne (hF : Nat.card F = 9) {l : F} (hl : l ^ 2 + l - 1 = 0) {σ : F ≃+* F}

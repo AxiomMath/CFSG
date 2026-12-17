@@ -64,7 +64,7 @@ theorem false_of_fix {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
     omega
   set Hb := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hHb
   have hCb : Subgroup.centralizer ({b} : Set G) ≤ Hb :=
-    centralizer_singleton_le_normalizer_zpowers b
+    ggCentralizer_le_normalizer_zpowers b
   have hLbC : Lb ≤ Subgroup.centralizer ({b} : Set G) := hb'.toSec13Data.le_centralizer
   have hHbL : Hb ≤ Subgroup.normalizer (Lb : Set G) :=
     normalizer_zpowers_le_normalizer_L hb' (three_dvd_card_of_mem_lA h hb hLb)
@@ -87,7 +87,7 @@ theorem false_of_fix {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
   have hAY₂ : A ≤ Subgroup.normalizer (Y₂ : Set G) := hY₂.prop.1.1.2
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hmax.1.s₂.prop.1.1.1.2.2
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
-    (le_normalizer_sup hAY₂ hAS).trans
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAY₂ hAS).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
     (le_inf hAR ((hAb.trans hCb).trans Subgroup.le_normalizer)).trans
@@ -119,7 +119,7 @@ theorem false_of_fix {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
     Proof1515Res.le_oRes3_sup hY₂4.2.1 inf_le_left (CFSG.LieType.BorelTits.pCoreOf_le 2 Y₂)
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₂) hcovY₂.le
   have hAE : A ≤ Subgroup.normalizer (E : Set G) :=
-    Proof1515Res.le_normalizer_oRes3 (Late.le_normalizer_inf hAY₂ hLb.2.1)
+    Proof1515Res.le_normalizer_oRes3 (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAY₂ hLb.2.1)
   have hmemE : ∀ R' : Subgroup G, R' ≤ E → ¬ 3 ∣ Nat.card R' →
       A ≤ Subgroup.normalizer (R' : Set G) → R' ∈ scriptQ A (lB A) := fun R' hR'E hR'3 hAR' =>
     mem_scriptQ_of_concl142 h142 hb ⟨(hR'E.trans (hELb.trans hLbC)).trans hCb,
@@ -133,7 +133,7 @@ theorem false_of_fix {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
     sSup_le fun Q₀ hQ₀ => le_centralizer_of_le_normalizer_zpowers h.toSec14Std.isE27 hbA hQ₀.1
       hQ₀.2
   have hDlY : Dl ∈ scriptY A :=
-    ⟨fun htop => Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hb1
+    ⟨fun htop => Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hb1
       (top_le_iff.mp (htop ▸ hDlC)), le_normalizer_sSup fun Q₀ hQ₀ => hQ₀.1.1.2.2⟩
   have hDlΔ : Dl = delta A (lB A) Dl := (delta_delta _).symm
   have hDlsol : ¬ Group.IsSolvable ↥Dl := fun hs => by
@@ -158,7 +158,7 @@ theorem false_of_fix {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
     rw [hxQ', Late.map_conj_map_conj]
     exact Subgroup.map_mono inf_le_left
   have hLw : L.map (MulAut.conj w).toMonoidHom = Lb := by
-    rw [hw, ← Late.map_conj_map_conj, hLg, Late.map_conj_eq_of_mem_normalizer (hHbL hxHb)]
+    rw [hw, ← Late.map_conj_map_conj, hLg, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hHbL hxHb)]
   set Y₁w := Y₁.map (MulAut.conj w).toMonoidHom with hY₁wdef
   have hY₁w : Y₁w ∈ scriptY0Star A (lB A) := map_conj_mem_scriptY0Star hwW hY₁
   have hLbY₁w : Lb ≤ Y₁w := hLw ▸ Subgroup.map_mono hLY₁
@@ -186,8 +186,8 @@ theorem false_of_fix {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c
     sup_le (hELb.trans hLbC)
       (le_centralizer_of_le_normalizer_zpowers h.toSec14Std.isE27 hbA hQQ inf_le_right)
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hb1 (top_le_iff.mp (htop ▸ hY'c))
-  have hY'3 : Y' ∈ scriptY3 A (lB A) := ⟨⟨⟨hY'top, le_normalizer_sup hAE hAQ⟩, hO2⟩, hY'Δ⟩
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hb1 (top_le_iff.mp (htop ▸ hY'c))
+  have hY'3 : Y' ∈ scriptY3 A (lB A) := ⟨⟨⟨hY'top, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAE hAQ⟩, hO2⟩, hY'Δ⟩
   have hres : oPrimeResidualOf 3 Y' = E :=
     ((oPrimeResidualOf_eq_of_le le_sup_left fun z hz k hk =>
       mem_of_pow_three_of_mem_sup hQE hQ2 hz hk).symm.trans hE4.2.1.symm)

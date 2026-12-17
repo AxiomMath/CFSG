@@ -16,10 +16,6 @@ section Model
 variable {G : Type} [Group G] {Q Z : Subgroup G} {K : Type} [Field K] {γ : G → K}
   {M₀ : Tim79.QuadModel Q Z K γ}
 
-private theorem quadModel_nondegenerate (M₀ : Tim79.QuadModel Q Z K γ) : M₀.B.Nondegenerate :=
-  ⟨fun x hx => M₀.nondeg x hx, fun y hy => M₀.nondeg y fun f => by
-    rw [Tim79.QuadModel.B_comm, hy f, neg_zero]⟩
-
 private theorem apply_apply_of_sq_eq_one {R E : Type*} [Semiring R] [AddCommMonoid E]
     [Module R E] {τ : E ≃ₗ[R] E} (h : τ ^ 2 = 1) (e : E) : τ (τ e) = e := by
   have h2 := congrArg (fun f : E ≃ₗ[R] E => f e) h
@@ -59,7 +55,7 @@ theorem Ctx.Qf_sub_eq_zero (hc : Ctx M Q Z B)
     (hline : ∀ w : M₀.E, ∃ v ∈ M₀.img (Vt M (LB M Q B) B Z t), v ∉ Submodule.span K {w}) :
     ∀ e, M₀.Qf (τ e - e) = 0 := by
   classical
-  have hnd := quadModel_nondegenerate M₀
+  have hnd := modelB_nondegenerate M₀
   have hτB : ∀ e f, M₀.B (τ e) (τ f) = M₀.B e f := B_map_eq_of_Qf τ hτQ
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hneg : ∀ e : M₀.E, -e = e := fun e => by

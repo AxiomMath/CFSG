@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.LayerLink
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,11 +115,6 @@ end Perm
 section TLevel
 
 variable {α : Type} [Fintype α] [DecidableEq α]
-
-omit [Fintype α] [DecidableEq α] in
-theorem zpow_comm_apply {σ g : Perm α} (h : g * σ = σ * g) (a : ℤ) (i : α) :
-    g ((σ ^ a) i) = (σ ^ a) (g i) :=
-  congrArg (fun f : Perm α => f i) (((show Commute g σ from h).zpow_right a).eq)
 
 theorem coe_comm_of_mem_centralizer {b g : alternatingGroup α}
     (hg : g ∈ Subgroup.centralizer ({b} : Set (alternatingGroup α))) :

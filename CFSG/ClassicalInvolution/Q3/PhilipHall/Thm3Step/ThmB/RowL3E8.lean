@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.ThmB.RowL3E8Act
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,7 +45,7 @@ theorem index_centralizer (d : LJ Ω K J K' z j u v)
     · rintro ⟨hxE, hx1⟩
       obtain ⟨g, hg⟩ := h.exists_conj_of_mem_eGrp d hs hxE hx1
       exact ⟨g⁻¹, by rw [← hg]; group⟩
-  have h1 := CFSG.GorensteinWalter.card_conjClass_eq_centralizer_index_local z
+  have h1 := card_conjClass_eq_index z
   have hsub1 : ({1} : Set G) ⊆ eGrp Ω z K := by
     intro x hx
     rw [Set.mem_singleton_iff] at hx
@@ -98,7 +101,7 @@ theorem surjective_action (d : LJ Ω K J K' z j u v)
     exact Subgroup.card_dvd_of_le (Subgroup.map_le_range Θ _)
   have hd168 : 168 ∣ Nat.card Θ.range :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 7 24) hd7' hd24
-  have hle : Nat.card Θ.range ≤ 168 := l3Two_card' ▸ Subgroup.card_le_card_group _
+  have hle : Nat.card Θ.range ≤ 168 := Frame.FrameAEmptyPf.l3Two_card ▸ Subgroup.card_le_card_group _
   have hpos : 0 < Nat.card Θ.range := Nat.card_pos
   have heq : Nat.card Θ.range = 168 := by
     obtain ⟨c, hc⟩ := hd168
@@ -106,7 +109,7 @@ theorem surjective_action (d : LJ Ω K J K' z j u v)
     · omega
     · omega
     · omega
-  exact MonoidHom.range_eq_top.mp (Subgroup.eq_top_of_card_eq _ (heq.trans l3Two_card'.symm))
+  exact MonoidHom.range_eq_top.mp (Subgroup.eq_top_of_card_eq _ (heq.trans Frame.FrameAEmptyPf.l3Two_card.symm))
 
 theorem action_ne_one (d : LJ Ω K J K' z j u v)
     (hs : (∃ g : G, g * z * g⁻¹ = s) ∧ (∃ L ∈ twinSet Ω K, s ∈ L ⊔ K) ∧
@@ -159,7 +162,7 @@ theorem exists_three (d : LJ Ω K J K' z j u v)
     ext x
     exact hΘ x
   have h1 := Subgroup.card_mul_index Θ.ker
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, l3Two_card',
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, Frame.FrameAEmptyPf.l3Two_card,
     hker] at h1
   have h7 := Subgroup.card_mul_index (Subgroup.centralizer ({z} : Set G))
   rw [h.index_centralizer d hs] at h7
@@ -252,7 +255,7 @@ theorem centralizer_le_eGrp (d : LJ Ω K J K' z j u v)
     exact hΘ x
   have hG : Nat.card A * 168 = Nat.card G := by
     have h1 := Subgroup.card_mul_index Θ.ker
-    rwa [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, l3Two_card',
+    rwa [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top, Frame.FrameAEmptyPf.l3Two_card,
       hker] at h1
   have hEA : E ≤ A := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun e he => h.eGrp_comm K e he x hx
@@ -264,7 +267,7 @@ theorem centralizer_le_eGrp (d : LJ Ω K J K' z j u v)
   have hT64 := h.card_sylow_Y d hT
   have hTA : T ⊓ A = E := le_antisymm ((inf_le_inf_right A hT.1).trans hYA) (le_inf hET hEA)
   have hH₀ : Nat.card ↥(T ⊔ A) * Nat.card E = Nat.card T * Nat.card A := by
-    have h1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := T) (B := A)
+    have h1 := nfCard_sup_mul_card_inf (A := T) (B := A)
       (Subgroup.le_normalizer_of_normal (H := A))
     rwa [hTA] at h1
   have hidx : (T ⊔ A).index = 21 := by
@@ -316,7 +319,7 @@ theorem centralizer_le_eGrp (d : LJ Ω K J K' z j u v)
     obtain ⟨b₂, hb₂, c₂, hc₂, he₂⟩ := Subgroup.mem_sup_of_normal_right.mp h₂.2
     have : ((⁅h₁, h₂⁆ : ↥H) : G ⧸ E) = ⁅(h₁ : G ⧸ E), (h₂ : G ⧸ E)⁆ := by
       simp [commutatorElement_def]
-    rw [this, ← he₁, ← he₂, TC.Thin.commutatorElement_mul_central (hZc hc₁) (hZc hc₂),
+    rw [this, ← he₁, ← he₂, sd_commutator_mul_central (hZc hc₁) (hZc hc₂),
       commutatorElement_def]
     exact B.mul_mem (B.mul_mem (B.mul_mem hb₁ hb₂) (B.inv_mem hb₁)) (B.inv_mem hb₂)
   have hZ2 : IsPGroup 2 Zb := hA2.map π

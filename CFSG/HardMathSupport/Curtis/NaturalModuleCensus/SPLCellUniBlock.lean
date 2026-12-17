@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.FOC.PSUSetup
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusAut
 public import CFSG.RankThree.PartOne.FOC.ComponentFact
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodSpecial
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,14 +17,6 @@ open scoped commutatorElement
 namespace CFSG.HardMathSupport.Curtis.Coordinator.SPLCell.Uni
 
 variable {ℓ f n : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
-
-theorem two_le_pow (h : UnitaryFieldData ℓ f K) : 2 ≤ ℓ ^ f :=
-  h.prime.two_le.trans (Nat.le_self_pow (by have := h.one_le; omega) ℓ)
-
-theorem not_isSolvable_of_perfect_ne_bot {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) (hne : H ≠ ⊥) : ¬ Group.IsSolvable H := by
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hne
-  exact Group.IsPerfect.not_isSolvable H
 
 theorem not_isSolvable_autFix_of_quasisimple (y : primeFormUnitary h (idGram K n))
     (Q : Subgroup (LinearMap.GeneralLinearGroup K (Fin n → K)))
@@ -73,7 +66,7 @@ theorem not_isSolvable_autFix_of_quasisimple (y : primeFormUnitary h (idGram K n
     change (y : GL (Fin n) K) * g * (y : GL (Fin n) K)⁻¹ = g
     rw [hc, mul_inv_cancel_right]
   have hperf : Group.IsPerfect R := by
-    have h1 : ⁅Bq, Bq⁆ = Bq := commutator_eq_of_isPerfect hBqq.1
+    have h1 : ⁅Bq, Bq⁆ = Bq := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hBqq.1
     have h2 : ⁅R, R⁆ = R := by rw [hR, ← Subgroup.map_commutator, h1]
     exact Subgroup.isPerfect_iff.2 h2
   have hne : R ≠ ⊥ := by
@@ -83,7 +76,7 @@ theorem not_isSolvable_autFix_of_quasisimple (y : primeFormUnitary h (idGram K n
       have : π g ∈ R := ⟨g, hg, rfl⟩
       rw [hR0] at this
       exact this
-    exact not_le_center_of_isQuasisimple hBqq (hle.trans hker)
+    exact RankThree.PartOne.not_le_center_of_isQuasisimple' hBqq (hle.trans hker)
   intro hs
   have hs' : Group.IsSolvable R :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hfix)
@@ -120,7 +113,7 @@ theorem not_isSolvable_autFix_of_good_block
     (ha : IsGoodBlock h (toLinU h n y) a) :
     ¬ Group.IsSolvable (autFix (primeFormConjHom h (idGram K n) y)) := by
   have HU := primaryData_toLinU y hx
-  have hF := specialBlockFacts_of_good HU (two_le_pow h) a ha
+  have hF := specialBlockFacts_of_good HU (UnitaryHigher.two_le_q h) a ha
   exact not_isSolvable_autFix_of_quasisimple y
     (specialBlock (idForm h n) (toLinU h n y) (a : K[X])) specialBlock_le_unitaryCentralizer
     hF.detK (hF.quasisimple ha.1)

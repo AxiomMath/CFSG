@@ -69,7 +69,7 @@ theorem odd_card_familyStabilizerSubgroup_of_familyKernel_empty
     intro s
     calc rootChar (a s) β = rootChar (a s) (-β) := hχ s
       _ = (rootChar (a s) β)⁻¹ := by
-        rw [show -β = (-1 : ℤ) • β by simp, rootChar_zsmul, zpow_neg_one]
+        rw [show -β = (-1 : ℤ) • β by simp, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one]
   have hχsq : ∀ s, rootChar (a s) β ^ 2 = 1 := by
     intro s
     have h := congrArg (fun u : Lˣ => u * rootChar (a s) β) (hχinv s)
@@ -348,10 +348,10 @@ theorem e6TwoSeven_phi3_family_lang_conjugate
     rw [rootDiagUnit_pow, ha7, rootDiagUnit_one]
   have hP0elem : IsElemAbelian 7 P0 := isElemAbelian_closure_of_comm hFcomm hFpow
   have hPelem : IsElemAbelian 7 P := by
-    refine ⟨isMulCommutative_map cg hP0elem.1, ?_⟩
+    refine ⟨isMulCommutative_map_of_hom cg hP0elem.1, ?_⟩
     rintro _ ⟨p, hp, rfl⟩
     rw [← map_pow, hP0elem.2 p hp, map_one]
-  have hPp : IsPGroup 7 P := isPGroup_of_isElemAbelian hPelem
+  have hPp : IsPGroup 7 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPelem
   have hPleK : P ≤ (adjointGroup Tag.E6 K).map
       (baseChangeGL (algebraMap K L)) := by
     refine (finite_fixed_subgroup_rational (τ := Tag.E6) (K := K) (L := L) 3
@@ -417,7 +417,7 @@ theorem e6TwoSeven_family_finite_centralizer_solvable
     rw [rootDiagUnit_pow, ha7, rootDiagUnit_one]
   have hP0elem : IsElemAbelian 7 P0 := isElemAbelian_closure_of_comm hFcomm hFpow
   have hPelem : IsElemAbelian 7 P := by
-    refine ⟨isMulCommutative_map cg hP0elem.1, ?_⟩
+    refine ⟨isMulCommutative_map_of_hom cg hP0elem.1, ?_⟩
     rintro _ ⟨p, hp, rfl⟩
     rw [← map_pow, hP0elem.2 p hp, map_one]
   have hPle : P ≤ ι.range := by
@@ -428,7 +428,7 @@ theorem e6TwoSeven_family_finite_centralizer_solvable
   let Pfin : Subgroup (adjointGroup Tag.E6 K) := P.comap ι
   have hPfin_map : Pfin.map ι = P := Subgroup.map_comap_eq_self hPle
   have hPfin_elem : IsElemAbelian 7 Pfin :=
-    isElemAbelian_comap_of_injective ι hι_inj hPelem
+    StandardType.ExcFrames.isElemAbelian_comap_frame ι hι_inj hPelem
   refine ⟨Pfin, hPfin_elem, ?_⟩
   let ψ : ↥(Subgroup.centralizer (Pfin : Set (adjointGroup Tag.E6 K))) →*
       ↥(familyCentralizer Tag.E6 L (e6ThreeFamily (L := L) ζ)) :=
@@ -546,7 +546,7 @@ theorem e6_two_seven_full_centralizer_solvable
   obtain ⟨T, E0, -, hconj, -, hE0tors, -, hE0card⟩ :=
     (sylowTorus_adjoint_E6_two_seven hK).exists_torus
   have : Finite E0 := Nat.finite_of_card_ne_zero (by rw [hE0card]; norm_num)
-  obtain ⟨g, hg⟩ := hconj Pfin (isPGroup_of_isElemAbelian hPfinElem)
+  obtain ⟨g, hg⟩ := hconj Pfin (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPfinElem)
   have hPE0 : Pfin.map (MulAut.conj g⁻¹).toMonoidHom ≤ E0 := by
     intro x hx
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.1 hx
@@ -585,7 +585,7 @@ theorem e6_two_seven_full_centralizer_solvable
     apply le_antisymm
     · exact (sylowTorus_adjoint_E6_two_seven hK).rank_le Nat.prime_seven hE
     · exact hcard
-  obtain ⟨gE, hgE⟩ := hconj E (isPGroup_of_isElemAbelian hE)
+  obtain ⟨gE, hgE⟩ := hconj E (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hEsub : E.map (MulAut.conj gE⁻¹).toMonoidHom ≤ E0 := by
     intro x hx
     obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.1 hx

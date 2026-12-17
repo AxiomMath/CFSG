@@ -4,6 +4,7 @@ public import CFSG.Permutation.FiveTransitive.ThreePrimeFourPGroup
 public import CFSG.Permutation.FiveTransitive.ThreePrimeFourCycleObstruction
 public import CFSG.Permutation.FiveTransitive.SylowFixedActionPrimeFree
 public import CFSG.Permutation.FiveTransitive.FixedActionGoursat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 

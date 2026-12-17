@@ -34,7 +34,7 @@ theorem ne_three_of_not_isSolvable_gl2 {F : Type} [Field F] [Finite F]
     p ≠ 3 := by
   rintro rfl
   let e : GL (Fin 2) F ≃* GL (Fin 2) (ZMod 3) := glCongr (fieldEquivZMod hF)
-  have : Group.IsSolvable (GL (Fin 2) (ZMod 3)) := isSolvable_gl2_zmod_three
+  have : Group.IsSolvable (GL (Fin 2) (ZMod 3)) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc.Res.isSolvable_gl_two_three
   have : Group.IsSolvable (GL (Fin 2) F) :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   exact hns inferInstance

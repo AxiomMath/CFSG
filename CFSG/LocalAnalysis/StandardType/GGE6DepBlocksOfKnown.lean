@@ -63,7 +63,7 @@ theorem ggE6DepBlockCfg_of_known (hRig : GGLabelRigidInput) (hKG : GGE6DepBlockK
       P ≤ J := by
     intro P hP hPP
     have hc : GGCorootPt 3 (ggAutomizer L Bs) ⟨y, hy⟩ :=
-      ggCorootPt_of_orth_left Nat.prime_three horth2
+      ggTP_corootPt_of_orth_left Nat.prime_three horth2
     rw [hJ]
     exact ggE6Dep_perfect_le_layer hBs hBsN hker hZ hBsL hnt hTB hcard hBl hyL hc hP hPP
   exact ggE6DepBlockCfg_of_pairBlocks hBs hxBs hL hconj hpb hlayer

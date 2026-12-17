@@ -8,6 +8,9 @@ public import CFSG.Quasithin.EmptyFaithful.SBc17Ent3
 public import CFSG.Quasithin.H13.U3U33Fixed
 public import CFSG.Quasithin.Recognition.CertTitsTwoLocal
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
 
 public section
 
@@ -48,12 +51,12 @@ theorem leviSubAt_alt6 : LeviSubAt ↥(alternatingGroup (Fin 6)) := by
   refine leviSubAt_of_overgroup_orders {8, 24} ?_ ?_
   · intro T P hP hTP
     have hT : CFSG.QuasithinUnique.IsSylowTwoOf (T : Subgroup ↥(alternatingGroup (Fin 6))) ⊤ :=
-      CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow T
+      Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow T
     rcases CFSG.Quasithin.SmithC27.card_eq_of_sylow_le_alt6 hT hTP with h | h | h
     · simp [h]
     · simp [h]
     · exact absurd (Subgroup.eq_top_of_card_eq P
-        (by rw [h, CFSG.QuasithinUnique.Setup.X3.card_alt6])) hP
+        (by rw [h, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])) hP
   · intro p hp h5 _ n hn
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hn
     rcases hn with rfl | rfl

@@ -13,13 +13,6 @@ open Equiv Equiv.Perm
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem exists_commuting_odd_check : ∀ (d : Perm (Fin 4)), (∀ i, (d * d) i ≠ i) →
-    ∀ (ε : ℤˣ), ∃ u : Perm (Fin 4), sign u = ε ∧ u * (d * d) = (d * d) * u ∧
-      (d * (u * d * u⁻¹)) * (d * (u * d * u⁻¹)) = 1 := by
-  decide +kernel
-
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem exists_conj_involution_four : ∀ (r : Perm (Fin 4)), r * r = 1 → r ≠ 1 →
     ∃ v : Perm (Fin 4), (r * (v * r * v⁻¹)) * (r * (v * r * v⁻¹)) = 1 ∧ r * (v * r * v⁻¹) ≠ 1 := by
   decide +kernel

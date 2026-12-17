@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.K159.KleinModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -68,11 +69,6 @@ theorem twoPtEntry_eq_twoPtWt (t : TwoPt K) (k : Fin 4) :
       simp [hkx, Ne.symm hkx]
     · simp [hkx, hky, Ne.symm hkx, Ne.symm hky]
 
-private theorem eq_one_of_sq_eq_one' [CharP K 2] {a : K} (h : a ^ 2 = 1) : a = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - 1) ^ 2 = 0 := by linear_combination h - (a - 1) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-
 @[expose] def HasGap (ν : Fin 4 → ℤ) (S : Finset (Fin 4)) : Prop :=
   ∃ x ∈ S, ∃ y ∈ S, x ≠ y ∧ (ν x - ν y = 1 ∨ ν x - ν y = -1 ∨ ν x - ν y = 2 ∨ ν x - ν y = -2)
 
@@ -113,8 +109,8 @@ theorem exists_twoPtWt_ne [CharP K 2] [Finite K] (hK : 4 ≤ Nat.card K) {ν μ 
     rcases hgap with h | h | h | h <;> rw [h] at h2
     · exact hu' (by simpa using h2)
     · exact hu' (by simpa using h2)
-    · exact hu' (eq_one_of_sq_eq_one' (by simpa using h2))
-    · refine hu' (eq_one_of_sq_eq_one' ?_)
+    · exact hu' (eq_one_of_sq_eq_one (by simpa using h2))
+    · refine hu' (eq_one_of_sq_eq_one ?_)
       have : ((u : K) ^ 2)⁻¹ = 1 := by simpa using h2
       simpa using this
 

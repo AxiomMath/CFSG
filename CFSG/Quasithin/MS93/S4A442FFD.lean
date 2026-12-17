@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Background.HConj
 public import CFSG.Quasithin.Background.SmithB51SL3A
 public import CFSG.Quasithin.MS93.S4A431G
 public import CFSG.Quasithin.MS93.S4AFcMain
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -55,27 +56,20 @@ private theorem commutator_sup_le_of' {A B Y N : Subgroup G}
   intro v hv y hy
   exact (hK hv).2 y hy
 
-private theorem le_normalizer_commutator'' {Z A B : Subgroup G}
-    (hA : Z ≤ Subgroup.normalizer (A : Set G)) (hB : Z ≤ Subgroup.normalizer (B : Set G)) :
-    Z ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hA hz),
-    map_conj_eq_of_mem_normalizer (hB hz)]
-
 theorem commutator_eq_commutator_commutator {A L : Subgroup G} (hLp : ⁅L, L⁆ = L)
     (hLA : L ≤ Subgroup.normalizer (A : Set G)) (hA : ⁅A, A⁆ = ⊥) :
     ⁅A, L⁆ = ⁅⁅A, L⁆, L⁆ := by
   have hAL : ⁅A, L⁆ ≤ A := Subgroup.le_normalizer_iff_commutator_le_left.mp hLA
   have hLAL : L ≤ Subgroup.normalizer ((⁅A, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator'' hLA Subgroup.le_normalizer
+    le_normalizer_commutator_of hLA Subgroup.le_normalizer
   have hle : ⁅⁅A, L⁆, L⁆ ≤ ⁅A, L⁆ := Subgroup.le_normalizer_iff_commutator_le_left.mp hLAL
   refine le_antisymm ?_ hle
   have hLN : L ≤ Subgroup.normalizer ((⁅⁅A, L⁆, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator'' hLAL Subgroup.le_normalizer
+    le_normalizer_commutator_of hLAL Subgroup.le_normalizer
   have hAc : A ≤ Subgroup.centralizer (A : Set G) :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hA
   have hAN : A ≤ Subgroup.normalizer ((⁅⁅A, L⁆, L⁆ : Subgroup G) : Set G) := by
-    refine le_normalizer_of_map_conj_le fun a ha => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun a ha => ?_
     rintro _ ⟨x, hx, rfl⟩
     have hxA : x ∈ A := hAL (hle hx)
     have e : (MulAut.conj a).toMonoidHom x = x := by
@@ -84,7 +78,7 @@ theorem commutator_eq_commutator_commutator {A L : Subgroup G} (hLp : ⁅L, L⁆
     rw [e]
     exact hx
   have h1 : ⁅⁅L, A⁆, L⁆ ≤ ⁅⁅A, L⁆, L⁆ := by rw [Subgroup.commutator_comm L A]
-  have key : ⁅⁅L, L⁆, A⁆ ≤ ⁅⁅A, L⁆, L⁆ := three_subgroups_le hLN hLN hAN h1 le_rfl
+  have key : ⁅⁅L, L⁆, A⁆ ≤ ⁅⁅A, L⁆, L⁆ := covtwoc_three_subgroups_le hLN hLN hAN h1 le_rfl
   rwa [hLp, Subgroup.commutator_comm L A] at key
 
 end Grp
@@ -187,7 +181,7 @@ theorem not_commutator_le_of_conf (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp 
   have hNY : ⁅(Vv 𝔛 δ ⊓ Qv 𝔛 α) ⊔ B, ZM 𝔛 γ⁆ ≤ B :=
     commutator_sup_le_of' ((inf_le_left.trans hVs).trans hBn) (hBs.trans hBn) hR'
       (Subgroup.le_normalizer_iff_commutator_le_left.mp (hYs.trans hBn))
-  have : Finite ↥(stab 𝔛 δ) := finite_stab h hδ
+  have : Finite ↥(stab 𝔛 δ) := S310.finite_stab_of_isMVtx h hδ
   have : Finite ↥(Vv 𝔛 δ) := Finite.of_injective _ (Subgroup.inclusion_injective hVs)
   have hNidx : ((Vv 𝔛 δ ⊓ Qv 𝔛 α) ⊔ B).relIndex (Vv 𝔛 δ) ≤ Fintype.card F := by
     have hne : ∀ H' : Subgroup 𝔘, H'.relIndex (Vv 𝔛 δ) ≠ 0 :=
@@ -198,7 +192,7 @@ theorem not_commutator_le_of_conf (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp 
       _ = (Qv 𝔛 α).relIndex (Vv 𝔛 δ) := by rw [inf_comm, Subgroup.inf_relIndex_right]
       _ ≤ Fintype.card F := hidx
   have hVQn : stab 𝔛 δ ≤ Subgroup.normalizer ((⁅Vv 𝔛 δ, Qv 𝔛 δ⁆ : Subgroup 𝔘) : Set 𝔘) :=
-    le_normalizer_commutator'' hVn hQn
+    le_normalizer_commutator_of hVn hQn
   have hVQV : ⁅Vv 𝔛 δ, Qv 𝔛 δ⁆ ≤ Vv 𝔛 δ :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hQs.trans hVn)
   have hnt : ¬ ⁅Vv 𝔛 δ, Ltil h.le L δ⁆ ≤ ⁅Vv 𝔛 δ, Qv 𝔛 δ⁆ ⊔ B := by
@@ -231,7 +225,7 @@ theorem not_commutator_le_of_conf (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp 
   have hK'n : stab 𝔛 δ ≤ Subgroup.normalizer (K' : Set 𝔘) :=
     (le_inf hVQn hBn).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hP'n : stab 𝔛 δ ≤ Subgroup.normalizer (P' : Set 𝔘) :=
-    (le_inf (le_normalizer_commutator'' hVn Subgroup.le_normalizer) hBn).trans
+    (le_inf (le_normalizer_commutator_of hVn Subgroup.le_normalizer) hBn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hKP : K' ≤ P' := sup_le_sup_right (Subgroup.commutator_mono le_rfl hQs) _
   have hVQL : ⁅⁅Vv 𝔛 δ, Qv 𝔛 δ⁆, Ltil h.le L δ⁆ ≤ ZM 𝔛 δ := by
@@ -257,7 +251,7 @@ theorem not_commutator_le_of_conf (h14 : MS14AS) (hSQ : SQTKQuot) (hC : CentHyp 
   have hZgV : ZM 𝔛 (geo 𝔛 δ (k • α') 2) ≤ Vv 𝔛 δ := by
     have := zv_le_vv h (α := δ) (ρ := geo 𝔛 δ (k • α') 2) hdδ2.le
     rwa [zv_of_isMVtx _ hgM] at this
-  have hN'V : N' ≤ Vv 𝔛 δ := conjCl_le_of_le_normalizer hZgV hVn
+  have hN'V : N' ≤ Vv 𝔛 δ := L441.conjCl_le_of_le_normalizer' hZgV hVn
   have hN'n : stab 𝔛 δ ≤ Subgroup.normalizer (N' : Set 𝔘) := le_normalizer_conjCl _ _
   have hZN' : ZM 𝔛 δ ≤ N' := zm_le_conjCl_zm h hdδ2
   have hN'ab : ⁅N', N'⁆ = ⊥ := le_bot_iff.mp (hVab ▸ Subgroup.commutator_mono hN'V hN'V)

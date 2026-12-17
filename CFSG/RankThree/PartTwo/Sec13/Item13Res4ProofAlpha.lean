@@ -77,7 +77,7 @@ theorem exists_mem_of_invariant (hD : Sec13Data G A c L)
   have hz3 : (z : G) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, ← hz, pow_orderOf_eq_one, Subgroup.coe_one]
   have hzo : orderOf (z : G) = 3 := by rw [Subgroup.orderOf_coe, hz]
-  have hsup := isElemAbelian_sup hAe (isElemAbelian_zpowers hz3) (by
+  have hsup := isElemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz3) (by
     intro x hx y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_right (hzA' x hx) k).eq)
@@ -108,7 +108,7 @@ theorem mem_map_of_fixed (hD : Sec13Data G A c L) {x : L ⧸ aschbacherSolvableC
   have hzb1 : zb ≠ 1 := by
     intro h1
     rw [hzb, QuotientGroup.eq_one_iff] at h1
-    have hz1 : z = 1 := eq_one_of_mem_inSubgroup_theta_of_pow_three ⟨_, h1, rfl⟩ hz3
+    have hz1 : z = 1 := Sec11.eq_one_of_mem_inSubgroup_theta ⟨_, h1, rfl⟩ hz3
     rw [hz1, orderOf_one] at hzo
     omega
   have hzb3 : zb ^ 3 = 1 := by

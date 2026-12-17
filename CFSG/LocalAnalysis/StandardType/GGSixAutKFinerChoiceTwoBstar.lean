@@ -34,10 +34,10 @@ theorem exists_frame (hK : Nat.card K = 2) {g : K[X]} [Fact (Irreducible g)]
   have hSc : ∀ x ∈ S, ∀ x' ∈ S, Commute x x' := by
     rintro _ ⟨Y, hY, rfl⟩ _ ⟨Y', hY', rfl⟩
     change spEnd Y * spEnd Y' = spEnd Y' * spEnd Y
-    rw [← spEnd_mul, ← spEnd_mul, hEc Y hY Y' hY']
+    rw [← RankThree.PartOne.TCP.spEnd_mul', ← RankThree.PartOne.TCP.spEnd_mul', hEc Y hY Y' hY']
   have hSp : ∀ x ∈ S, x ^ 3 = 1 := by
     rintro _ ⟨Y, hY, rfl⟩
-    rw [← spEnd_pow, hE3 Y hY, spEnd_one]
+    rw [← WitSpNs.spEnd_pow, hE3 Y hY, spEnd_one]
   have hSB : ∀ x ∈ S, ∀ u w, spForm n K (x u) (x w) = spForm n K u w := by
     rintro _ ⟨Y, -, rfl⟩ u w
     exact mem_sesqUnitaryGroup.mp (spLin_mem Y) u w

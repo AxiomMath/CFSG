@@ -179,7 +179,7 @@ theorem liftO_mk_apply : ∀ (u : List (Fin (subsetOf 4 [0, 1, 2]).length × Boo
     rw [e, map_mul, MulOpposite.unop_mul, Equiv.Perm.mul_apply, liftO_mk_apply u, List.map_cons,
       List.map_cons, foldO_cons]
     congr 1
-    have hl : l.1.val < 3 := Nat.lt_of_lt_of_eq l.1.isLt onS_length
+    have hl : l.1.val < 3 := Nat.lt_of_lt_of_eq l.1.isLt ONCoverDce3.onS_length
     rw [FreeGroup.lift_mk]
     rcases l with ⟨j, _ | _⟩
     · simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, Bool.cond_false]
@@ -232,12 +232,12 @@ theorem onPtO_mul (a b : onQ) (p : ℕ) : onPtO (a * b) p = onPtO b (onPtO a p) 
 theorem ptO_of (j : Fin (subsetOf 4 [0, 1, 2]).length) {p : ℕ} (hp : p < 11172) :
     onPtO (PresentedGroup.of j) p = fieldAt 14 (FO (onSw (2 * j.val))) p := by
   rw [onPtO_of_lt _ hp, onRhoO, PresentedGroup.toGroup.of]
-  exact genO_apply (Nat.lt_of_lt_of_eq j.isLt onS_length) ⟨p, hp⟩
+  exact genO_apply (Nat.lt_of_lt_of_eq j.isLt ONCoverDce3.onS_length) ⟨p, hp⟩
 
 theorem ptO_of_inv (j : Fin (subsetOf 4 [0, 1, 2]).length) {p : ℕ} (hp : p < 11172) :
     onPtO (PresentedGroup.of j)⁻¹ p = fieldAt 14 (FO (onSw (2 * j.val + 1))) p := by
   rw [onPtO_of_lt _ hp, map_inv, onRhoO, PresentedGroup.toGroup.of]
-  exact genO_inv_apply (Nat.lt_of_lt_of_eq j.isLt onS_length) ⟨p, hp⟩
+  exact genO_inv_apply (Nat.lt_of_lt_of_eq j.isLt ONCoverDce3.onS_length) ⟨p, hp⟩
 
 theorem hxO : ∀ c < 12, ∀ p < 11172, fieldAt 14 (FO c) p = onPtO (xD c) p := by
   intro c hc p hp
@@ -345,7 +345,7 @@ theorem xD_ivL {c : ℕ} (hc : c < 12) : xD (ivL INVM c) = (xD c)⁻¹ := by
 theorem isStabOf_sound {n k g : ℕ} (h : isStabOf RD n k g = true) :
     g < n ∧ 3 ≤ dKind (RD g) ∧ dKind (RD g) < 5 ∧ dN1 (RD g) = k ∧ dN2 (RD g) = k := by
   unfold isStabOf isEq at h
-  simp only [CFSG.Certificates.TwDce2.Words.kandB_iff, Nat.blt_eq, Nat.ble_eq, CFSG.Certificates.TwDce.Words.sB_eq] at h
+  simp only [KC.KDenseP.rpAnd, Nat.blt_eq, Nat.ble_eq, CFSG.Certificates.TwDce.Words.sB_eq] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4, h5⟩ := h
   exact ⟨h1, h2, h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
 
@@ -354,7 +354,7 @@ theorem allStab_sound {k : ℕ} : ∀ {L : List ℕ}, (List.rec (motive := fun _
     ∀ c ∈ L, isStabOf RD 4625 k (c / 2) = true
   | [], _, _, hc => absurd hc List.not_mem_nil
   | c :: L, h, d, hd => by
-    have h' := CFSG.Certificates.TwDce2.Words.kandB_iff.1 h
+    have h' := KC.KDenseP.rpAnd.1 h
     rcases List.mem_cons.1 hd with rfl | hd
     · have e0 : Nat.shiftRight d 1 = d >>> 1 := rfl
       have e : Nat.shiftRight d 1 = d / 2 := by
@@ -403,7 +403,7 @@ theorem factsP : ∃ X : ℕ → onPC, X 0 = 1 ∧ ∀ r < 4625, dKind (RD r) < 
 theorem of_eq_xD : ∀ j : Fin (subsetOf 4 [0, 1, 2]).length,
     (PresentedGroup.of j : onQ) = xD (2 * [0, 2, 1].getD j.val 0) := by
   rintro ⟨j, hj⟩
-  have hj3 : j < 3 := Nat.lt_of_lt_of_eq hj onS_length
+  have hj3 : j < 3 := Nat.lt_of_lt_of_eq hj ONCoverDce3.onS_length
   have hj' : j = 0 ∨ j = 1 ∨ j = 2 := by omega
   rcases hj' with rfl | rfl | rfl <;> simp [xD, onQGen]
 
@@ -501,13 +501,13 @@ theorem onK_le_onSt {i : ℕ} (hi : i < 7) : onK i ≤ onSt (CFSG.KC.LaneChain.g
   rw [onK, Subgroup.closure_le]
   rintro _ ⟨c, hc, rfl⟩
   exact Subgroup.subset_closure
-    ⟨c, allStab_sound (CFSG.Certificates.TwDce2.Words.kandB_iff.1 (stab_i hi)).1 c hc, rfl⟩
+    ⟨c, allStab_sound (KC.KDenseP.rpAnd.1 (stab_i hi)).1 c hc, rfl⟩
 
 theorem card_onK_ge {i : ℕ} (hi : i < 7) :
     CFSG.KC.LaneChain.getN CN i ≤ Nat.card (onK i) := by
   have hs := chainB_sound (G := onQ) xD onPt onPt_one onPt_mul lt_ok hxD (onK i)
     (fun c hc => ⟨gens_all i hi c hc, Subgroup.subset_closure ⟨c, hc, rfl⟩⟩)
-    (lens_all i hi) (CFSG.Certificates.TwDce2.Words.kandB_iff.1 (stab_i hi)).2
+    (lens_all i hi) (KC.KDenseP.rpAnd.1 (stab_i hi)).2
   have : Finite {g : onQ // g ∈ onK i ∧ ∀ b ∈ getLL CB i,
       onPt g (CFSG.KC.LaneChain.colDat 11 b / 2) = CFSG.KC.LaneChain.colDat 11 b / 2} :=
     Subtype.finite

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Moving
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -196,7 +198,7 @@ theorem ggL45_conj_V_mem_of_moving (hraw : GGRawInnFieldInput) (hiso : GGRawInnd
   by_cases hnd : n ∈ Subgroup.normalizer (Subgroup.zpowers d : Set G)
   · have hnK := ggL45_normalizer_le_of_canonical hcfg.1 hcfg.2.2.2.2.2.1 ⟨hn.2, hnd⟩
     refine hVU₁ ⟨(Subgroup.mem_normalizer_iff.mp hn.1 v).mp hv.1, ?_⟩
-    exact (Subgroup.mem_normalizer_iff.mp (ggNormalizer_le_normalizer_centralizer K hnK) v).mp
+    exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer K hnK) v).mp
       hv.2
   · exact hmov n hn hnd v hv
 

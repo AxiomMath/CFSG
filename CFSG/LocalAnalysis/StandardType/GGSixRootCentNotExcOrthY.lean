@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNotExcRows
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,17 +35,6 @@ theorem ggRCS_solvable_normal_le_center {Q : Type} [Group Q]
     exact Group.IsPerfect.not_isSolvable Q hsol
   · exact hcen
 
-theorem ggRCS_isComponentOf_map_mulAut {A : Type} [Group A] (α : MulAut A) {C : Subgroup A}
-    (hC : CFSG.Open.IsComponentOf C ⊤) :
-    CFSG.Open.IsComponentOf (C.map α.toMonoidHom) ⊤ := by
-  have hsub : CFSG.Open.IsSubnormal (C.map α.toMonoidHom) ⊤ := by
-    have h := hC.2.1.map α.toMonoidHom
-    rwa [Subgroup.map_top_of_surjective α.toMonoidHom α.surjective] at h
-  have hq : CFSG.Open.IsQuasisimple ↥(C.map α.toMonoidHom) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
-      (C.equivMapOfInjective α.toMonoidHom α.injective).symm hC.2.2
-  exact ⟨le_top, hsub, hq⟩
-
 theorem ggRCS_isSolvable_map_of_comm {A B : Type} [Group A] [Group B] (f : A →* B)
     {H : Subgroup A} (hH : ∀ a b : H, a * b = b * a) :
     Group.IsSolvable ↥(H.map f) := by
@@ -61,17 +53,6 @@ theorem ggRCS_commute_of_mem_map {A B : Type} [Group A] [Group B] (f : A →* B)
   have hc : Commute a₀ b₀ :=
     congrArg (fun z : ↥H => (z : A)) (hH ⟨a₀, ha₀⟩ ⟨b₀, hb₀⟩)
   exact Commute.map hc f
-
-theorem ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect {Q : Type} [Group Q]
-    [IsSimpleGroup Q] (hQ : Group.IsPerfect Q) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
-    have : Group.IsSolvable Q := Group.isSolvable_of_comm hcomm
-    have : Group.IsPerfect Q := hQ
-    exact Group.IsPerfect.not_isSolvable Q inferInstance
 
 theorem ggRCSImg_conj_eq {A : Type} [Group A] {H N : Subgroup A} {g : A}
     (hgN : g ∈ N) (hgH : g ∈ Subgroup.normalizer (H : Set A)) :
@@ -111,33 +92,6 @@ theorem ggRCSImg_conj_eq {A : Type} [Group A] {H N : Subgroup A} {g : A}
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv]
     change π gb * ((π gb)⁻¹ * π a * π gb) * (π gb)⁻¹ = π a
     group
-
-theorem ggRCS_map_conj_eq_of_mem {A : Type} [Group A] {H : Subgroup A} {g : A} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply] using H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    change (MulAut.conj g) (g⁻¹ * x * g) = x
-    rw [MulAut.conj_apply]
-    group
-
-theorem ggRCS_map_conj_eq_of_mem_normalizer {A : Type} [Group A] {H : Subgroup A} {g : A}
-    (hg : g ∈ Subgroup.normalizer (H : Set A)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.mp hg h).mp hh
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr ?_, ?_⟩
-    · simpa only [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] using hx
-    · change (MulAut.conj g) (g⁻¹ * x * g) = x
-      rw [MulAut.conj_apply]
-      group
 
 noncomputable def ggRCSconjAut {A : Type} [Group A] {H : Subgroup A} {g : A}
     (hm : H.map (MulAut.conj g).toMonoidHom = H) : MulAut ↥H :=
@@ -270,7 +224,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
     hyM (by rw [Subgroup.mem_centralizer_singleton_iff])
   have hyN : y ∈ N := hyr
   have hA₀conj : A₀.map (MulAut.conj y).toMonoidHom = A₀ :=
-    ggRCS_map_conj_eq_of_mem_normalizer (by
+    map_conj_eq_self (by
       rw [Subgroup.mem_normalizer_iff]
       intro h
       rw [Subgroup.mem_inf, Subgroup.mem_inf]
@@ -422,7 +376,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
   have hconjD' : D'.map (MulAut.conj ybar).toMonoidHom = D' :=
     le_antisymm hconjD'_le hconjD'_ge
   have hD'q : CFSG.Open.IsQuasisimple ↥D' :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hD'V).symm hD'compV.2.2
   let βD : MulAut ↥D' := ggRCSconjAut hconjD'
   let σD : ↥D' →* Xbar := σ.comp (Subgroup.inclusion hD'Y)
@@ -475,7 +429,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
     exact hconjmem
   have : Group.IsPerfect ↥D' := ⟨hD'q.1⟩
   have hβD : βD = 1 :=
-    CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center βD hstep3aux
+    RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central βD hstep3aux
   have hstep3 : ∀ d ∈ D', ybar * d * ybar⁻¹ = d := by
     intro d hd
     have hβ : βD ⟨d, hd⟩ = ⟨d, hd⟩ := by rw [hβD]; rfl
@@ -510,7 +464,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
     have : Group.IsPerfect ↥D' := ⟨hD'q.1⟩
     have hD'perf : ⁅D', D'⁆ = D' := Subgroup.isPerfect_iff.mp inferInstance
     rw [hD'perf] at hself
-    have : Nontrivial ↥D' := nontrivial_of_open_isQuasisimple hD'q
+    have : Nontrivial ↥D' := ComponentClassification.Quasisimple.nontrivial hD'q
     exact ((Subgroup.nontrivial_iff_ne_bot D').mp inferInstance) hself
   have hstep5 : K ≤ Subgroup.centralizer ({ybar} : Set (GGRCSNbar r)) := by
     have hKperfect : Group.IsPerfect ↥K := hKcomp.1.1
@@ -702,7 +656,7 @@ theorem ggRCSSix_false_of_y {G : Type} [Group G] [Finite G] {p : ℕ}
       have hcalc : k⁻¹ * (β k * k⁻¹) * k = k⁻¹ * β k := by group
       rwa [hcalc] at hconj
     have hβ1 : β = 1 :=
-      CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center β hcenterK
+      RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central β hcenterK
     intro k hk
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hβk : β ⟨k, hk⟩ = ⟨k, hk⟩ := by rw [hβ1]; rfl

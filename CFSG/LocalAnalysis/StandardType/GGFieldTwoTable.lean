@@ -345,10 +345,6 @@ private theorem ftt_D {r : ℕ} {tw : Bool} {D : GGKacDatum} {o : GGKacOrbit}
     obtain ⟨hn1, hne⟩ := ftt_orbJ_blockA hoJ'
     exact (ftt_n_one_false hJ hJ2 hn1 hne).elim
 
-private theorem ftt_some_eq {T T' : GGKacTypeCl} {tw tw' : Bool} {m m' : ℕ}
-    (h : some (T', tw', m') = some (T, tw, m)) : T' = T ∧ tw' = tw ∧ m' = m := by
-  simpa using h
-
 private theorem ftt_twD_false {n k : ℕ} {T : GGKacTypeCl} {tw : Bool} {nf : ℕ}
     {D : GGKacDatum} {o : GGKacOrbit} {f : ℕ} (hn1 : n = 1)
     (htype : ggKacTypeClOfLabel ⟨.twD, k, n⟩ = some (T, tw, nf))
@@ -360,19 +356,19 @@ private theorem ftt_twD_false {n k : ℕ} {T : GGKacTypeCl} {tw : Bool} {nf : �
   simp only [ggKacTypeClOfLabel] at htype
   by_cases hk4 : 4 ≤ k
   · rw [ite_eq_left hk4] at htype
-    obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+    obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
     rw [hn1] at hmem
     exact absurd (ftt_D hmem ho (Or.inl rfl) hJ2) hnot
   · rw [ite_eq_right hk4] at htype
     by_cases hk3 : k = 3
     · rw [ite_eq_left hk3] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1] at hmem
       exact (ftt_A_true_one_false hmem ho (Or.inl rfl) hJ2).elim
     · rw [ite_eq_right hk3] at htype
       by_cases hk2 : k = 2
       · rw [ite_eq_left hk2] at htype
-        obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+        obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
         have h2n : 2 * n = 2 := by omega
         rw [h2n] at hmem
         exact absurd (ftt_A_false_two hmem ho) hnot
@@ -394,28 +390,28 @@ theorem ggFieldTwoTable_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGK
     cases tag with
     | A =>
       simp only [ggKacTypeClOfLabel] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1'] at hmem
       rcases ftt_A_false_one hmem ho hJ hJ2 with h | h
       · exact Or.inl h
       · exact Or.inr ⟨rfl, h⟩
     | twA =>
       simp only [ggKacTypeClOfLabel] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1'] at hmem
       exact (ftt_A_true_one_false hmem ho hJ hJ2).elim
     | B =>
       simp only [ggKacTypeClOfLabel] at htype
       have hk : 2 ≤ k := hlab'.1
       rw [ite_eq_left hk] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1'] at hmem
       exact (ftt_C_false hmem ho hJ hJ2).elim
     | C =>
       simp only [ggKacTypeClOfLabel] at htype
       have hk : 2 ≤ k := hlab'.1
       rw [ite_eq_left hk] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1'] at hmem
       exact (ftt_C_false hmem ho hJ hJ2).elim
     | D =>
@@ -423,13 +419,13 @@ theorem ggFieldTwoTable_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGK
       have hk : 3 ≤ k := hlab'
       by_cases hk4 : 4 ≤ k
       · rw [ite_eq_left hk4] at htype
-        obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+        obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
         rw [hn1'] at hmem
         exact Or.inl (ftt_D hmem ho hJ hJ2)
       · rw [ite_eq_right hk4] at htype
         have hk3 : k = 3 := by omega
         rw [ite_eq_left hk3] at htype
-        obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+        obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
         rw [hn1'] at hmem
         rcases ftt_A_false_one hmem ho hJ hJ2 with h | h
         · exact Or.inl h
@@ -439,19 +435,19 @@ theorem ggFieldTwoTable_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGK
       have hk : 2 ≤ k := hlab'
       by_cases hk4 : 4 ≤ k
       · rw [ite_eq_left hk4] at htype
-        obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+        obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
         rw [hn1'] at hmem
         exact Or.inl (ftt_D hmem ho hJ hJ2)
       · rw [ite_eq_right hk4] at htype
         by_cases hk3 : k = 3
         · rw [ite_eq_left hk3] at htype
-          obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+          obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
           rw [hn1'] at hmem
           exact (ftt_A_true_one_false hmem ho hJ hJ2).elim
         · rw [ite_eq_right hk3] at htype
           by_cases hk2 : k = 2
           · rw [ite_eq_left hk2] at htype
-            obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+            obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
             have h2n : 2 * n = 2 := by omega
             rw [h2n] at hmem
             exact Or.inl (ftt_A_false_two hmem ho)
@@ -471,7 +467,7 @@ theorem ggFieldTwoTable_outcome {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGK
     | twF4der => simp only [ggKacTypeClOfLabel] at htype; simp at htype
   · obtain ⟨rfl, rfl, rfl⟩ := hA12
     simp only [ggKacTypeClOfLabel] at htype
-    obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+    obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
     exact Or.inl (ftt_A_false_two hmem ho)
 
 theorem ggFieldTwoTable_rankThree {lab : LargeEvenLabel} {D : GGKacDatum} {o : GGKacOrbit}
@@ -488,38 +484,38 @@ theorem ggFieldTwoTable_rankThree {lab : LargeEvenLabel} {D : GGKacDatum} {o : G
   cases tag with
   | A =>
     simp only [ggKacTypeClOfLabel] at htype
-    obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+    obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
     rw [hn1] at hmem
     exact ⟨rfl, ftt_A_false_rankThree hmem ho hf hoA⟩
   | twA =>
     simp only [ggKacTypeClOfLabel] at htype
-    obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+    obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
     rw [hn1] at hmem
     exact (ftt_A_true_one_false hmem ho (Or.inl rfl) hJ2).elim
   | B =>
     simp only [ggKacTypeClOfLabel] at htype
     rw [ite_eq_left hlab'.1] at htype
-    obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+    obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
     rw [hn1] at hmem
     exact (ftt_C_false hmem ho (Or.inl rfl) hJ2).elim
   | C =>
     simp only [ggKacTypeClOfLabel] at htype
     rw [ite_eq_left hlab'.1] at htype
-    obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+    obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
     rw [hn1] at hmem
     exact (ftt_C_false hmem ho (Or.inl rfl) hJ2).elim
   | D =>
     simp only [ggKacTypeClOfLabel] at htype
     by_cases hk4 : 4 ≤ k
     · rw [ite_eq_left hk4] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1] at hmem
       exact absurd (ftt_D hmem ho (Or.inl rfl) hJ2) hnot
     · rw [ite_eq_right hk4] at htype
       have hk : 3 ≤ k := by simpa using hlab'
       have hk3 : k = 3 := by omega
       rw [ite_eq_left hk3] at htype
-      obtain ⟨rfl, rfl, rfl⟩ := ftt_some_eq htype
+      obtain ⟨rfl, rfl, rfl⟩ := ggTUClAsm_some_eq htype
       rw [hn1] at hmem
       have h7 := ftt_A_false_rankThree hmem ho hf hoA
       exact absurd h7 (by omega)

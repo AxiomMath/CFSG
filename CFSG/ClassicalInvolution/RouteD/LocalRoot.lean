@@ -58,11 +58,6 @@ end Involutions
 
 section Commutes
 
-theorem commutes_map_of_commutes {X Y : Type*} [Group X] [Group Y] (φ : X →* Y)
-    {A B : Subgroup X} (h : Commutes A B) : Commutes (A.map φ) (B.map φ) := by
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-  rw [← map_mul, ← map_mul, h x hx y hy]
-
 end Commutes
 
 
@@ -186,7 +181,7 @@ theorem commutes_iff_root {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω
   · intro h
     refine commutes_of_commutes_locImg c.hΩ c.hP1 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact commutes_map_hom _ h
 
 theorem rel_dichotomy {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hL' : L' ∈ centralizingMembers Ω {z}) (hLK : L ≠ K) (hL'K : L' ≠ K) (hne : L ≠ L')
@@ -284,3 +279,30 @@ theorem conjSub_inv_mem_centralizingMembers {Ω : Set (Subgroup G)} (hΩ : ConjI
 end Conj
 
 end CFSG.ClassicalInvolution.RouteD
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3V.F4S
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible StatedSp
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem locElt_central_of_eq {x y : G} (hy : y ∈ locLayer Ω x) (hyx : y = x) :
+    ∀ v : locQuot Ω x, v * locElt Ω x y hy = locElt Ω x y hy * v := by
+  intro v
+  obtain ⟨v', rfl⟩ := QuotientGroup.mk'_surjective _ v
+  unfold locElt
+  rw [← map_mul, ← map_mul]
+  congr 1
+  apply Subtype.ext
+  have := Subgroup.mem_centralizer_singleton_iff.mp
+    (centralizingLayer_le_centralizer Ω {x} v'.2)
+  show (v' : G) * y = y * v'
+  rw [hyx]
+  exact this
+
+end CFSG.ClassicalInvolution.Q3.Q3V.F4S

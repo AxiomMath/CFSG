@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.Loops
 public import Mathlib.Algebra.Order.Group.Nat
 public import Mathlib.Algebra.Order.Sub.Unbundled.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem join_ofNat {p : Nat} (hp : p < 2 ^ 256) :
 
 theorem vP_lt (X : Nat) : vP X < 2 ^ 256 := by
   change X &&& mask 256 < 2 ^ 256
-  rw [PackFld.mask_eq]
+  rw [Raw.Orb.mask_eq']
   exact Nat.lt_of_le_of_lt Nat.and_le_right (Nat.sub_lt (Nat.two_pow_pos 256) Nat.one_pos)
 
 theorem toV_wOfK {X : Nat} (h : canon X = true) : (wOfK X).toV = vOf X := by
@@ -87,21 +89,6 @@ theorem lead1_spec {X L : Nat} (h : lead1 X L = true) :
     Nat.zero_testBit] at e
   simp only [hi, decide_true, Bool.and_true, Bool.or_eq_false_iff] at e
   exact e
-
-theorem find_range {P : Nat → Bool} {L : Nat} (hP : P L = true) (hl : ∀ i < L, P i = false) :
-    ∀ n, L < n → (List.range n).find? P = some L
-  | 0, h => absurd h (Nat.not_lt_zero _)
-  | n + 1, h => by
-    rw [List.range_succ, List.find?_append]
-    rcases Nat.lt_or_ge L n with h' | h'
-    · rw [find_range hP hl n h']
-      rfl
-    · have e : L = n := by omega
-      subst e
-      have h0 : (List.range L).find? P = none :=
-        List.find?_eq_none.2 fun x hx => by simp [hl x (List.mem_range.1 hx)]
-      rw [h0]
-      simp [hP]
 
 theorem find_lead {p m L : Nat} (hL : L < 154) (hb : (p.testBit L || m.testBit L) = true)
     (hlo : ∀ i < L, p.testBit i = false ∧ m.testBit i = false) :
@@ -197,21 +184,6 @@ theorem wOfK_ne_zero {K L : Nat} (hc : canon K = true) (hl : lead1 K L = true) :
   rw [z, Nat.zero_testBit] at hp
   exact absurd hp Bool.false_ne_true
 
-theorem parAll_of {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    CFSG.Sporadic.Th.Native.parAll n chunks p = true := by
-  unfold CFSG.Sporadic.Th.Native.parAll
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨j, -, rfl⟩ := List.mem_map.1 hx
-  change CFSG.Sporadic.Th.Native.allStep j (chunks + 1) n p = true
-  unfold CFSG.Sporadic.Th.Native.allStep
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro ⟨k, hk⟩ _
-  have hc : 0 < chunks + 1 := Nat.succ_pos _
-  have h1 := (Nat.le_div_iff_mul_le hc).1 (Nat.succ_le_of_lt hk)
-  rw [Nat.succ_mul, Nat.mul_comm] at h1
-  exact h _ (by omega)
-
 theorem ap_of {t : Table} {T : Nat → Nat} {n : Nat}
     (e : natTab t = Array.ofFn (n := n) fun i => tab T i.val) {i : Nat} (hi : i < n) :
     CFSG.Sporadic.Th.Native.ap t i = tab T i := by
@@ -227,45 +199,12 @@ theorem size_of_natTab {t : Table} {T : Nat → Nat} {n : Nat}
     (e : natTab t = Array.ofFn (n := n) fun i => tab T i.val) : t.size = n := by
   simpa [natTab] using congrArg Array.size e
 
-theorem ofFnGet {n x : Nat} {f : Nat → Nat} (hx : x < n) :
-    (Array.ofFn (n := n) fun i => f i.val)[x]! = f x := by
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn]
-
 theorem allIn0_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
     CFSG.Sporadic.Th.Native.allIn 0 n p = true := by
   unfold CFSG.Sporadic.Th.Native.allIn
   rw [Nat.all_eq_finRange_all, List.all_eq_true]
   intro ⟨k, hk⟩ _
   exact h _ (by omega)
-
-theorem slice_pt {F : Nat → Bool} {SL NS : Nat}
-    (h : ∀ s < NS, allBlk (Nat.mul s SL) F SL = true) : ∀ i < NS * SL, F i = true := by
-  intro i hi
-  have hSL : 0 < SL := by
-    rcases Nat.eq_zero_or_pos SL with e | e
-    · rw [e, Nat.mul_zero] at hi
-      exact absurd hi (Nat.not_lt_zero _)
-    · exact e
-  have hs : i / SL < NS := by
-    rw [Nat.div_lt_iff_lt_mul hSL]
-    exact hi
-  have := allBlk_spec (h (i / SL) hs) (i % SL) (Nat.mod_lt i hSL)
-  have e : Nat.add (Nat.mul (i / SL) SL) (i % SL) = i := by
-    change i / SL * SL + i % SL = i
-    rw [Nat.mul_comm]
-    exact Nat.div_add_mod i SL
-  rw [e] at this
-  exact this
-
-theorem getSet {par : Array Nat} {j i v : Nat} (hj : j < par.size) :
-    (par.set! j v)[i]! = if j = i then v else par[i]! := by
-  by_cases hi : i < par.size
-  · rw [getElem!_pos _ i (by simpa using hi), getElem!_pos par i hi]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds hi]
-  · have e : ¬ j = i := by omega
-    rw [getElem!_neg _ i (by simpa using hi), getElem!_neg par i hi]
-    simp [e]
 
 theorem piPre_eq (n : Nat) (pi : Array Nat) : piPre n pi =
     (List.range' 0 nPts).foldl (fun pre i => pre.set! pi[i]! i) (Array.replicate n 0) := by
@@ -287,7 +226,7 @@ theorem preInv_fold {n : Nat} {pi : Array Nat} (hlt : ∀ i < nPts, pi[i]! < n) 
     refine preInv_fold hlt r (I + 1) _ (by omega) ⟨?_, fun j hj hex => ?_⟩
     · simp [hs]
     · have hI : pi[I]! < pre.size := by rw [hs]; exact hlt I (by omega)
-      rw [getSet hI]
+      rw [get_set! hI]
       by_cases e : pi[I]! = j
       · rw [ite_eq_left e]
         exact ⟨by omega, e⟩

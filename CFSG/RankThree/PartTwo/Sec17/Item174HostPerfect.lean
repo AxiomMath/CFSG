@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1411Strong
 public import CFSG.RankThree.PartTwo.Sec16.Item167ProofCrit
 public import CFSG.RankThree.PartTwo.Sec16.Notation
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofFour
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,28 +21,13 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec17 CFSG.RankThree.PartTwo.Late CFSG.RankThree.LocalRank CFSG.GH74.GLS
 open scoped commutatorElement
 
-theorem eq_top_of_isSolvable_quotient {T : Type*} [Group T] [Group.IsPerfect T]
-    (N : Subgroup T) [N.Normal] (hs : Group.IsSolvable (T ⧸ N)) : N = ⊤ := by
-  have := hs
-  have : Group.IsPerfect (T ⧸ N) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
-  by_contra hne
-  have : Nontrivial (T ⧸ N) := by
-    obtain ⟨x, hx⟩ : ∃ x, x ∉ N := by
-      by_contra h
-      push Not at h
-      exact hne (eq_top_iff.mpr fun x _ => h x)
-    exact ⟨⟨(x : T ⧸ N), 1, fun h => hx ((QuotientGroup.eq_one_iff x).mp h)⟩⟩
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := T ⧸ N)).ne
-    (Group.isPerfect_def.mp inferInstance)
-
 theorem subsingleton_of_hasNormalPComplement_two {T : Type*} [Group T] [Finite T]
     [Group.IsPerfect T] (h : CFSG.HasNormalPComplement 2 T) : Subsingleton T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨N, hN, hNodd, hq⟩ := h
   have hNtop : N = ⊤ := by
     have := hq.isNilpotent
-    exact eq_top_of_isSolvable_quotient N inferInstance
+    exact eq_top_of_isPerfect_of_isSolvable_quotient N inferInstance
   subst hNtop
   rw [Subgroup.card_top] at hNodd
   have : Group.IsSolvable T := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.mp hNodd)
@@ -86,7 +72,7 @@ theorem le_centralizer_of_isPerfect {Γ : Type*} [Group Γ] [Finite Γ]
       rw [Subgroup.coe_pow, map_pow, hψ x, one_pow]
   have hCtop : C = ⊤ := by
     have := hq.isNilpotent
-    exact eq_top_of_isSolvable_quotient C inferInstance
+    exact eq_top_of_isPerfect_of_isSolvable_quotient C inferInstance
   intro x hx
   have : (⟨x, hx⟩ : K) ∈ C := hCtop ▸ Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp this

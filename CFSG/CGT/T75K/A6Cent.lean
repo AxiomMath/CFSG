@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75K.ExoticData
 public import CFSG.CGT.T75K.A6Comm
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -14,29 +16,10 @@ section F2
 
 variable {F : Type*} [Field F]
 
-theorem one_add_one_of_two (hF2 : ∀ a : F, a = 0 ∨ a = 1) : (1 : F) + 1 = 0 := by
-  rcases hF2 (1 + 1) with h | h
-  · exact h
-  · exfalso
-    have h' : (1 : F) = 0 := by
-      calc (1 : F) = 1 + 1 - 1 := by ring
-        _ = 1 - 1 := by rw [h]
-        _ = 0 := sub_self 1
-    exact one_ne_zero h'
-
 theorem add_self_of_two (hF2 : ∀ a : F, a = 0 ∨ a = 1) (a : F) : a + a = 0 := by
   rcases hF2 a with rfl | rfl
   · exact add_zero 0
   · exact one_add_one_of_two hF2
-
-theorem eq_zero_or_one_of_card_two (hF : Nat.card F = 2) (a : F) : a = 0 ∨ a = 1 := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-  by_cases ha : a = 0
-  · exact Or.inl ha
-  · right
-    have h1 : a = y := huniq a ha
-    have h2 : (1 : F) = y := huniq 1 one_ne_zero
-    rw [h1, h2]
 
 end F2
 
@@ -136,7 +119,7 @@ theorem lift_comm_T (D : LinData T H n m) (hF2 : ∀ a : GaloisField 2 m, a = 0 
 theorem comm_mem_cent (hT : IsElemAbelian 2 T) {u : G} (hu2 : u * u = 1) {h : G}
     (hs : h * u * h⁻¹ * u⁻¹ ∈ T) :
     h * u * h⁻¹ * u⁻¹ ∈ Subgroup.centralizer ({u} : Set G) := by
-  have hss : (h * u * h⁻¹ * u⁻¹) * (h * u * h⁻¹ * u⁻¹) = 1 := elemAbelian_mul_self hT hs
+  have hss : (h * u * h⁻¹ * u⁻¹) * (h * u * h⁻¹ * u⁻¹) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hs
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have h1 : ((h * u * h⁻¹ * u⁻¹) * u) * ((h * u * h⁻¹ * u⁻¹) * u) = 1 := by
     have e : (h * u * h⁻¹ * u⁻¹) * u = h * u * h⁻¹ := by group
@@ -193,7 +176,7 @@ theorem exists_centralizing [Finite G] (D : LinData T H n m)
       a₀ ∈ T ⊓ Subgroup.centralizer ({u} : Set G) ∧ ¬ Lm a₀ ∧ g ∈ H ∧ g * u * g⁻¹ = u ∧
       (∀ t ∈ T, Lm t → g * t * g⁻¹ = t) ∧ (∀ t ∈ T, ¬ Lm t → g * t * g⁻¹ = t * p) := by
   classical
-  have hF2 : ∀ a : GaloisField 2 m, a = 0 ∨ a = 1 := eq_zero_or_one_of_card_two hFc
+  have hF2 : ∀ a : GaloisField 2 m, a = 0 ∨ a = 1 := eq_zero_or_eq_one_of_card_eq_two hFc
   have hF11 : (1 : GaloisField 2 m) + 1 = 0 := one_add_one_of_two hF2
   set A : Subgroup G := T ⊓ Subgroup.centralizer ({u} : Set G) with hA
   have hAT : A ≤ T := inf_le_left

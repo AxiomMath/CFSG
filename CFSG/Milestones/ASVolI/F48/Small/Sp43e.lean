@@ -6,6 +6,7 @@ public import CFSG.Milestones.ASVolI.F48.Small.AutChart
 public import CFSG.Milestones.ASVolI.F48.Small.Rel
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -21,10 +22,10 @@ theorem burnsideF48s_small_Sp4_three_ext (h45 : F_4_5) (h46 : F_4_6) {E : Type} 
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨θ, hBθ, hor⟩ :=
     burnsideF48s_autc_sp43_chart burnsideF48s_sp43c_isLieParabolics hyp hGp
-  have hcardE : Nat.card E = 51840 := by rw [← Nat.card_congr θ.toEquiv]; exact card_A
+  have hcardE : Nat.card E = 51840 := by rw [← Nat.card_congr θ.toEquiv]; exact RankThree.GF2n.Parrott.card_QA45
   have hcGp : Nat.card ↥Gp = 25920 := by
     obtain ⟨e⟩ := burnsideF48s_sp43c_equiv_Y hyp.model
     rw [← Nat.card_congr e.toEquiv]

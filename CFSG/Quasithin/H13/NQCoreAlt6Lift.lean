@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreA6EOne
 public import CFSG.Quasithin.Background.E1Sec7Two
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -141,10 +142,10 @@ theorem inEFor_one_of_alt6_quotient {Q : Type} [Group Q]
   set W := weakClosure T Ω with hW
   set M := eGen 1 ⊤ T Ω ⊔ ((⊤ : Subgroup Q) ⊓ normalizer (W : Set Q)) with hM
   have hTM : T ≤ M := (le_normalizer_weakClosure hΩ).trans fun x hx =>
-    mem_sup_right (mem_inf.mpr ⟨mem_top x, hx⟩)
+    Subgroup.mem_sup_right (mem_inf.mpr ⟨mem_top x, hx⟩)
   have hRM : CFSG.Open.pCore 2 Q ≤ M := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [← pCoreOf_top_eq]
+    rw [← B6.pCoreOf_top]
     exact (pCoreOf_le_of_isSylowIn hT).trans hTM
   have hYn : (Y.map π).Normal := Subgroup.Normal.map ‹_› π hπs
   obtain ⟨F, hF, hgen⟩ := stmtA6AutEOneWitnessesAll (Q ⧸ J) (Y.map π) he hC (T.map π)
@@ -156,7 +157,7 @@ theorem inEFor_one_of_alt6_quotient {Q : Type} [Group Q]
     · obtain ⟨hAΩ, hAT, hTO⟩ := hF AK hAK
       obtain ⟨A₀, hA₀, hA₀eq⟩ := hAΩ
       obtain ⟨n, hnJ, hn⟩ := exists_mem_conj_le_of_map_le hT
-        (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) (hA₀eq ▸ hAT)
+        (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) (hA₀eq ▸ hAT)
       have hA : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (mem_top n)
       have hAT' : conjSub n A₀ ≤ T := by
         rintro _ ⟨a, ha, rfl⟩
@@ -182,7 +183,7 @@ theorem inEFor_one_of_alt6_quotient {Q : Type} [Group Q]
       intro b hb
       obtain ⟨g, rfl⟩ := hπs b
       obtain ⟨g', hg', hgg'⟩ := exists_mem_normalizer_of_mem_normalizer_map hT hΩ hb
-      exact ⟨g', mem_sup_right (mem_inf.mpr ⟨mem_top g', hg'⟩), hgg'⟩
+      exact ⟨g', Subgroup.mem_sup_right (mem_inf.mpr ⟨mem_top g', hg'⟩), hgg'⟩
   have hMJ : M ⊔ J = ⊤ := by
     rw [eq_top_iff]
     intro x _

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.NQS1312Z
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS3b
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPZ2b
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPK3H
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

@@ -5,7 +5,9 @@ public import CFSG.Quasithin.Background.Harris.R1.D4VertModel
 public import CFSG.Quasithin.Background.Harris.R1.D4VertPres
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4OverB
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4LocV
-public import Certificates.Certificate300207
+import Certificates.Kernel.D4QK.C300207
+public import CFSG.Quasithin.Background.Harris.R1.D4ModelCheck
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -67,24 +69,24 @@ theorem not_mem_d4H_of_movePt {w : List ℕ} (hw : ∀ k ∈ w, k < 8)
   exact h1
 
 theorem s0D_mem_N : s0D ∈ d4N := by
-  obtain ⟨h, -⟩ := Certificates.certificate300207
+  obtain ⟨h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   exact mem_d4N_of_fixLine (nWords_lt_nat (by norm_num)) h
 
 theorem s0D_not_mem_H :
     s0D ∉ d4H := by
-  obtain ⟨-, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   exact not_mem_d4H_of_movePt (nWords_lt_nat (by norm_num)) h
 
 theorem aD_mem_H : aD ∈ d4H := by
-  obtain ⟨-, -, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   exact mem_d4H_of_fixPt (hWords_lt_nat (by norm_num)) h
 
 theorem bD_mem_H : bD ∈ d4H := by
-  obtain ⟨-, -, -, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   exact mem_d4H_of_fixPt (hWords_lt_nat (by norm_num)) h
 
 theorem x0D_eq_vB : x0D = vB := by
-  obtain ⟨-, -, -, -, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   simp only [x0IsVB, beq_iff_eq] at h
   rw [← cz_eq] at h
   exact (Gd.eq_iff gd_x0 ⟨repE_vB, validR_vB⟩).1 h
@@ -99,7 +101,7 @@ theorem card_d4H :
     rw [MulAction.mem_stabilizer_iff, mem_d4H_iff]
   rw [horb, Set.ncard_univ, hst, Nat.card_eq_fintype_card, Fintype.card_fin] at h1
   have h2 := Subgroup.card_mul_index d4H
-  rw [h1, card_trialityGroup8] at h2
+  rw [h1, CertificateChecks.KernelD4.card8078] at h2
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 819) (h2.trans (by norm_num))
 
 theorem card_d4N :
@@ -116,7 +118,7 @@ theorem card_d4N :
     rw [MulAction.mem_stabilizer_iff, mem_d4N_iff, smul_line_zero_iff]
   rw [horb, Set.ncard_univ, hst, Nat.card_eq_fintype_card, Fintype.card_fin] at h1
   have h2 := Subgroup.card_mul_index d4N
-  rw [h1, card_trialityGroup8] at h2
+  rw [h1, CertificateChecks.KernelD4.card8078] at h2
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 2457) (h2.trans (by norm_num))
 
 theorem card_closure_of_tab {S : Set D} {gs gi : Array (Array ℕ)} {pl : List (ℕ × ℕ)} {N : ℕ}
@@ -130,7 +132,7 @@ theorem card_closure_of_tab {S : Set D} {gs gi : Array (Array ℕ)} {pl : List (
 
 theorem zeD_conj_mem_U {u : D} (hu : u ∈ d4U) :
     zeD * u * zeD⁻¹ ∈ d4U := by
-  obtain ⟨-, -, -, -, -, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   simp only [zetaConjOK, List.all_eq_true, beq_iff_eq, List.mem_cons, List.mem_nil_iff, or_false,
     forall_eq_or_imp, forall_eq] at h
   obtain ⟨h0, h1, h2, h6⟩ := h
@@ -186,7 +188,7 @@ theorem mem_qGensA (i : Fin 14) : qGensA[i.val]! ∈ qGensA := by
 
 theorem gQ_comm_vCert (i : Fin 14) :
     gQ i * d4z = d4z * gQ i ∧ gQ i * x0D = x0D * gQ i := by
-  obtain ⟨-, -, -, -, -, -, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   simp only [vCommOK, Array.all_eq_true', Bool.and_eq_true, beq_iff_eq] at h
   have h1 := h _ (mem_qGensA i)
   exact ⟨(Gd.eq_iff ((gd_qGens i).mul gd_z0) (gd_z0.mul (gd_qGens i))).1 h1.1,
@@ -214,7 +216,7 @@ theorem Q2_le_centralizer_d4V :
       _ = gQ i * (d4z * vB) := mul_assoc _ _ _
 
 theorem r0D_not_comm_vB : ¬ r0D * vB = vB * r0D := by
-  obtain ⟨-, -, -, -, -, -, -, h, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, -, -, h, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   intro hc
   rw [← x0D_eq_vB] at hc
   simp only [r0NotComm, Bool.not_eq_true', beq_eq_false_iff_ne, ne_eq] at h
@@ -277,7 +279,7 @@ theorem kcCheck_mem {T : Array (Array ℕ)} (h : kcCheck T = true) {x : Array �
 
 theorem center_Q2_le :
     ∀ q ∈ Q2, (∀ q' ∈ Q2, q * q' = q' * q) → q ∈ d4V := by
-  obtain ⟨-, -, -, -, -, -, -, -, hc, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, -, -, -, hc, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   intro q hq hcomm
   obtain ⟨x, hx, hxq⟩ := tQ_complete hq
   rw [mem_d4V_iff]
@@ -290,7 +292,7 @@ theorem center_Q2_le :
 
 theorem Kc_inf_centralizer_Q2 :
     ∀ k ∈ Kc, (∀ q ∈ Q2, k * q = q * k) → k = 1 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hc, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, -, -, -, -, hc, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   intro k hk hcomm
   obtain ⟨x, hx, hxk⟩ := tK_complete hk
   exact (Gd.eq_iff hxk gd_one).1 (kcCheck_mem hc hx (qGens_all_comm hxk hcomm))
@@ -299,7 +301,7 @@ end CertQ2
 
 theorem closure_B_gens :
     Subgroup.closure ({y1D, y2D, zeD, r0D} : Set D) = d4B := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hB, -⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hB, -⟩ := CertificateChecks.KernelD4Q.C300207.cert
   have hle : Subgroup.closure ({y1D, y2D, zeD, r0D} : Set D) ≤ d4B := by
     refine (Subgroup.closure_le _).2 ?_
     intro x hx
@@ -325,10 +327,6 @@ theorem closure_B_gens :
       · exact ⟨2, by simp [bGens], gd_z.1⟩
       · exact ⟨3, by simp [bGens], gd_r0.1⟩
   rw [card_d4B, hcard]
-
-theorem B_le_N : d4B ≤ d4N := inf_le_right
-
-theorem B_le_H : d4B ≤ d4H := inf_le_left
 
 theorem range_nModel_eq_closure :
     nModel.range = Subgroup.closure ({y1D, y2D, zeD, r0D, s0D} : Set D) := by
@@ -396,7 +394,7 @@ theorem nModel_injective :
 section CertS
 
 theorem closure_phi_commutators : Subgroup.closure (Set.range (phi cm1D cm2D)) = Q2 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hin, hS⟩ := Certificates.certificate300207
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hin, hS⟩ := CertificateChecks.KernelD4Q.C300207.cert
   have hz := zeD_pow_seven
   have gd1 : Gd (cmA y1A y1iA) cm1D := (gd_y1.mul gd_s0).mul (gd_y1i.mul gd_s0i)
   have gd2 : Gd (cmA y2A y2A) cm2D := (gd_y2.mul gd_s0).mul (gd_y2i.mul gd_s0i)

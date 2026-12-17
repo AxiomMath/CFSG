@@ -12,22 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem le_normalizer_of_le_centerOf {C X : Subgroup G} (h : C ≤ centerOf X) :
-    X ≤ Subgroup.normalizer (C : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (h hc)).2 x hx,
-      mul_inv_cancel_right]
-    exact hc
-  · intro hc
-    have e := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (h hc)).2 x hx
-    rw [show x * c * x⁻¹ * x = x * c by group] at e
-    rwa [← mul_left_cancel e]
-
 theorem isSylowTwoOf_of_inf_normalizer_le {S Y X : Subgroup G} (hS : IsSylowTwoOf S Y)
     (hYX : Y ≤ X) (hN : X ⊓ Subgroup.normalizer (S : Set G) ≤ Y) : IsSylowTwoOf S X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -77,17 +61,17 @@ theorem isSylowTwoOf_tU_centralizer (h13314 : A6.Stmt13_3_14) (h674 : Lemma14_7_
   obtain ⟨Cs, hCs1, hCsT, hCsY, hCsN⟩ : ∃ Cs : Subgroup G, Cs ≠ ⊥ ∧ Cs ≤ tU T u ∧
       yU T V u ≤ Subgroup.normalizer (Cs : Set G) ∧
       Subgroup.normalizer (tU T u : Set G) ≤ Subgroup.normalizer (Cs : Set G) := by
-    have hC1T : C₁ (tU T u) ≤ tU T u := hC1Z.trans (C1GN.omegaOneCenterOf_le_self _)
+    have hC1T : C₁ (tU T u) ≤ tU T u := hC1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
     have hC2T : C₂ (tU T u) ≤ tU T u := hC2B.trans (C1GN.baum_le _)
     rcases hc with h1 | h2 | ⟨r, Kb, hr, hb, hcomm, hsup, -, -⟩
-    · refine ⟨C₁ (tU T u), hC1, hC1T, le_normalizer_of_le_centerOf h1, ?_⟩
-      have := normalizer_le_normalizer_map_of_characteristic ((C₁ (tU T u)).subgroupOf (tU T u))
+    · refine ⟨C₁ (tU T u), hC1, hC1T, F53.Stellmacher.le_normalizer_of_le_centerOf h1, ?_⟩
+      have := Holt.General.NoRelevant.normalizer_le_normalizer_map ((C₁ (tU T u)).subgroupOf (tU T u))
       rwa [Subgroup.map_subgroupOf_eq_of_le hC1T] at this
     · refine ⟨C₂ (tU T u), hC2, hC2T, h2, ?_⟩
       have hch : ((C₂ (tU T u)).subgroupOf (tU T u)).Characteristic :=
         C1GN.characteristic_subgroupOf_trans (C1GN.baum_le _) hC2B (C1GN.characteristic_baum _)
           hC2c
-      have := normalizer_le_normalizer_map_of_characteristic ((C₂ (tU T u)).subgroupOf (tU T u))
+      have := Holt.General.NoRelevant.normalizer_le_normalizer_map ((C₂ (tU T u)).subgroupOf (tU T u))
       rwa [Subgroup.map_subgroupOf_eq_of_le hC2T] at this
     · exact (C.false_of_blocks h13314 hr (fun i => (hb i).1) hcomm hsup).elim
   have hHC : hz T V ≤ Subgroup.normalizer (Cs : Set G) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25L
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma3K1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -51,7 +52,7 @@ theorem yn_data
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstar := lem12225Star_of h331 h1222 h323 h1216 h1220 G T L V H P U I h n p hH hNE hC
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h13⟩ := hstar
-  refine ⟨isSylowTwoOf_of_quasithinIsSylowTwo hH.sylow (le_normalizer_R hC), fun hb => ?_,
+  refine ⟨isSylowTwoOf_of_isSylowTwo hH.sylow (le_normalizer_R hC), fun hb => ?_,
     le_sup_left.trans h13, Y_mem_lFamily h1222 h1220 hH hNE hC hn3, le_normalizer_Y h1222 hH hC⟩
   have hR2 : IsPGroup 2 (RR T U) := hH.sylow.1.to_le inf_le_left
   have h1 := LieType.BorelTits.le_pCoreOf_normalizer 2 (RR T U) hR2
@@ -104,8 +105,8 @@ theorem cases_K
     heq | hcase | hnq
   · left
     refine L1293.eq_of_modO2Image_eq hYK hKN (perfect_of_mem_cComp hK) ?_ heq
-    have hP : pCoreOf 2 (NR T U) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hS
-    exact L1295.oTwoUpper_le_of_normal_sup le_sup_left
+    have hP : pCoreOf 2 (NR T U) ≤ T := F53Push.pCoreOf_le_of_sylow hS
+    exact oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer (hP.trans hTY)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl
@@ -172,7 +173,7 @@ theorem card_pCore_Ybar_le
     exact (QuotientGroup.eq_one_iff _).mpr hy'
   have hRVimg : ∀ x (hx : x ∈ N), x ∈ RR T U ⊔ V → π ⟨x, hx⟩ = 1 ∨ π ⟨x, hx⟩ = z₀ := by
     intro x hx hxRV
-    obtain ⟨r, hr, v, hv, rfl⟩ := Lem24.exists_mul_of_mem_sup_normal
+    obtain ⟨r, hr, v, hv, rfl⟩ := sixK_mem_sup_factor
       (fun v hv => (le_normalizer_R hC) (S125.le_of_hyp1223 hH hv)) hxRV
     have e1 : (⟨r * v, hx⟩ : ↥N) = ⟨r, hRN hr⟩ * ⟨v, hVN hv⟩ := rfl
     rw [e1, map_mul, hπO ⟨r, hRN hr⟩ (hRO hr), one_mul]

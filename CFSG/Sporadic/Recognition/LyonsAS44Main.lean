@@ -65,7 +65,7 @@ theorem lemma45_TG {R T A : Subgroup (CentQuot (x₁ : G))} {Y : Fin 10 → Cent
     exact D.mem_RG_or_AG_of_orderOf_three S F hg hg3
   · intro h
     have h' : (x₂ : G) ∈ zpowers (x₁ : G) := h ▸ mem_zpowers _
-    rcases (zpowers_eq_iff (x₁_pow_three S) (x₁_ne_one S)).1 h.symm with h1 | h1
+    rcases (zpowers_eq_iff (Ly0.x₁_pow_three S) (Ly0.x₁_ne_one S)).1 h.symm with h1 | h1
     · exact (D.six_ne S).1 h1
     · exact (D.six_ne S).2.1 h1
 

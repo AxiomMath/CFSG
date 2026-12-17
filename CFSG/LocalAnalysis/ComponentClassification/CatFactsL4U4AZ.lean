@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Fusion
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallS10W
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82L2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,11 +15,6 @@ namespace AZ
 
 open CFSG Subgroup CFSG.ComponentClassification.GSThmB CFSG.Assembly.LowTwoRank Equiv
 open scoped commutatorElement
-
-theorem subgroupOf_perfect {G : Type*} [Group G] {J L : Subgroup G} (hJL : J ≤ L)
-    (hJp : ⁅J, J⁆ = J) : ⁅J.subgroupOf L, J.subgroupOf L⁆ = J.subgroupOf L := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le hJL, hJp]
 
 theorem exists_conj_of_equiv {H : Type*} [Group H] {L : Subgroup H} {M : Type*} [Group M]
     (e : L ≃* M) {ι z : H} (hι : ι ∈ L) (hz : z ∈ L) {w : M}
@@ -60,7 +56,7 @@ theorem exists_conj_of_oracle {H : Type*} [Group H] {L : Subgroup H} {M : Type*}
       Commute.of_map (f := L.subtype) L.subtype_injective
         (mem_centralizer_singleton_iff.mp (hJC (mem_subgroupOf.mp hx)))
     exact mem_centralizer_singleton_iff.mpr (hcx.map e.toMonoidHom)
-  have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, subgroupOf_perfect hJL hJp]
+  have hJp' : ⁅J', J'⁆ = J' := by rw [hJ', ← map_commutator, perfect_subgroupOf hJL hJp]
   have hmem : ∀ x (hx : x ∈ J₁), e ⟨x, hJL hx⟩ ∈ J' := fun x hx =>
     ⟨⟨x, hJL hx⟩, mem_subgroupOf.mpr hx, rfl⟩
   have hys : orderOf (e ⟨v, hJL hv⟩) = s := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hvs]
@@ -69,13 +65,13 @@ theorem exists_conj_of_oracle {H : Type*} [Group H] {L : Subgroup H} {M : Type*}
   exact exists_conj_of_equiv e hι (hJL hz) hw
 
 theorem support_card_of_alt_involution {σ : Perm (Fin 10)} (hA : σ ∈ alternatingGroup (Fin 10))
-    (h2 : σ * σ = 1) (h1 : σ ≠ 1) : σ.support.card = 4 ∨ σ.support.card = 8 := by
+    (h2 : σ * σ = 1) (h1 : σ ≠ 1) : σ.supportFinset.card = 4 ∨ σ.supportFinset.card = 8 := by
   obtain ⟨hc, hpar, hpos⟩ := CatFactsSmall.cycleType_of_involution h2 h1
-  have hle : σ.support.card ≤ 10 := by simpa using Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ 10 := by simpa using Finset.card_le_univ σ.supportFinset
   have hsign := Perm.sign_of_cycleType σ
   rw [hc, Multiset.sum_replicate, Multiset.card_replicate,
     Equiv.Perm.mem_alternatingGroup.1 hA] at hsign
-  set k := σ.support.card / 2 with hk
+  set k := σ.supportFinset.card / 2 with hk
   have hev : Even k := by
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd
@@ -107,7 +103,7 @@ theorem exists_conj_A10 {H : Type*} [Group H] {L : Subgroup H}
   have hτ1 : τ ≠ 1 := fun h => hι1 (hφinj (by rw [← hτ, h, map_one]))
   have hσ1 : σ ≠ 1 := fun h => hz1 (hφinj (by rw [← hσ, h, map_one]))
   set J'' := (J₁.subgroupOf L).map φ with hJ''
-  have hperf : ⁅J'', J''⁆ = J'' := by rw [hJ'', ← map_commutator, subgroupOf_perfect hJL hJp]
+  have hperf : ⁅J'', J''⁆ = J'' := by rw [hJ'', ← map_commutator, perfect_subgroupOf hJL hJp]
   have hc : ∀ l ∈ J'', l * τ = τ * l := by
     rintro _ ⟨x, hx, rfl⟩
     rw [hτ]
@@ -116,9 +112,9 @@ theorem exists_conj_A10 {H : Type*} [Group H] {L : Subgroup H}
   have hσJ : σ ∈ J'' := ⟨⟨z, hJL hz⟩, mem_subgroupOf.mpr hz, rfl⟩
   rcases support_card_of_alt_involution hτA hτ2 hτ1 with h4 | h8
   · have hfix := CatFactsSmall.fix_support_of_perfect hτ2 h4.le hperf hc
-    have hσS : ∀ x ∉ τ.supportᶜ, σ x = x := fun x hx =>
+    have hσS : ∀ x ∉ τ.supportFinsetᶜ, σ x = x := fun x hx =>
       hfix σ hσJ x (by simpa using hx)
-    have hcompl : τ.supportᶜ.card = 6 := by rw [Finset.card_compl, h4, Fintype.card_fin]
+    have hcompl : τ.supportFinsetᶜ.card = 6 := by rw [Finset.card_compl, h4, Fintype.card_fin]
     have hσ4 := CatFactsSmall.support_card_eq_four hσA hσ2 hσ1 hσS (by omega)
     obtain ⟨π, hπA, hπ⟩ := CatFactsSmall.exists_alt_conj_of_support_four hτ2 hτ1 hσ2 hσ1 h4 hσ4
     refine exists_conj_of_equiv e hι (hJL hz) (w := ⟨π, hπA⟩) (Subtype.ext ?_)
@@ -149,7 +145,7 @@ theorem cf82AZ : CF82AZ := by
   rw [Subgroup.orderOf_mk] at hvs
   rcases htype with hL | hU | hA
   · have hq := hL4 hL
-    obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hL
+    obtain ⟨-, F, _, _, hF, ⟨eL⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
     let : Fintype F := Fintype.ofFinite F
     have hFq : Fintype.card F = p ^ f := by rw [Fintype.card_eq_nat_card, hF]
     set e' : ↥(generalizedFitting H) ≃*
@@ -166,7 +162,7 @@ theorem cf82AZ : CF82AZ := by
         hu1 hu2 hJ' hJp' hy hys hz' hzz hz1)
       hιL hι2 hJL hJC hJp hv hvs hz hz2
   · have hq := hU4 hU
-    obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := statedClassicalModel_of_lieModel_ne_zero (by norm_num) hU
+    obtain ⟨-, K', _, _, hK', ⟨eU⟩⟩ := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU
     have hUF : LocalAnalysis.ComponentInitial.UnitaryFieldData p f K' :=
       ⟨hp, hf, by rw [hK', ← pow_mul, mul_comm]⟩
     have hJL := le_of_perfect _ hC (fun u v => commutator_mem_range_conj_of_mulEquiv eU

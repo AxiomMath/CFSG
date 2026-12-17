@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,11 +29,6 @@ structure FusionData (G : Type) [Group G] (p n : ℕ) (F : Type) [Field F] (f : 
       ∃ g : G, L = (zpowers x).map (MulAut.conj g).toMonoidHom
   trans : ∀ g : G, g * x * g⁻¹ ∈ W →
     ∃ m ∈ normalizer (W : Set G), m * x * m⁻¹ = g * x * g⁻¹
-
-theorem map_conj_zpowers' {G : Type*} [Group G] (y g : G) :
-    (zpowers y).map (MulAut.conj g).toMonoidHom = zpowers (g * y * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  rfl
 
 theorem intCast_eq_natCast_emod {F : Type*} [Field F] {p : ℕ} [CharP F p] [hp : Fact p.Prime]
     (j : ℤ) : (j : F) = (((j % p).toNat : ℕ) : F) := by
@@ -222,7 +218,7 @@ theorem conj_torus {k : F} {e : ℕ}
   refine ⟨g * g₀, ?_⟩
   have h1 : zpowers (f (a ^ 2 * k) * x ^ e) =
       (zpowers (f k * x ^ e)).map (MulAut.conj g).toMonoidHom := by
-    rw [map_conj_zpowers']
+    rw [a10yK_map_conj_zpowers]
     congr 1
     have := hgf k
     simp only [Units.val_mk0] at this

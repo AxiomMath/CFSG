@@ -21,7 +21,7 @@ theorem a10y_pumpup_one (hSch : CFSG.ComponentClassification.CatalogueRelativeB.
   have hx5 : x ^ 5 = 1 := by
     have h1 := pow_orderOf_eq_one x
     rwa [h.x_ord] at h1
-  have hE : IsElemAbelian 5 (zpowers x) := CFSG.Open.isElemAbelian_zpowers hx5
+  have hE : IsElemAbelian 5 (zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5
   have hcent : (⊤ : Subgroup Y) ⊓ Subgroup.centralizer ((zpowers x : Subgroup Y) : Set Y) =
       Subgroup.centralizer ({x} : Set Y) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, top_inf_eq]

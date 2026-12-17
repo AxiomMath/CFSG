@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeAct
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesCore
 public import CFSG.LocalAnalysis.StandardType.GGTBRowF4CoreAux
+import CFSG.Mathlib.Data.Sym.NatCard
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian_3
 
 public section
 
@@ -51,24 +53,6 @@ theorem ggWeyl_smul_sum_frame
     · intro hi
       exact absurd (Finset.mem_univ i) hi
 
-theorem f4_torusAct_simple {p : ℕ} [NeZero p] (k : Fin Tag.F4.rank)
-    (s : Fin Tag.F4.rank → ZMod p) :
-    TableBExc.torusAct .F4 p (simple .F4 k) s =
-      s - (∑ j, ((Tag.cartan .F4 k j : ℤ) : ZMod p) * s j) • Pi.single k 1 := by
-  rw [TableBExc.torusAct, simple_smul]
-  funext i
-  simp only [TableBExc.redMod, TableBExc.liftMod, reflect, Pi.sub_apply, Pi.smul_apply,
-    smul_eq_mul]
-  push_cast
-  rw [ZMod.natCast_zmod_val]
-  congr 2
-  · refine Finset.sum_congr rfl fun j _ => ?_
-    rw [ZMod.natCast_zmod_val]
-  · by_cases hi : i = k
-    · subst hi
-      simp
-    · simp [hi]
-
 private theorem f4fr_eq_of_mem_X_of_eps_eq {G H : Type} [Group G] [Group H] {p : ℕ}
     {Bs X : Subgroup G} (hBs : IsElemAbelian p Bs)
     (hZp : ∀ z ∈ Subgroup.center ↥X, z ^ p = 1 → z = 1) (ε : ↥Bs →* H)
@@ -93,34 +77,7 @@ private theorem f4fr_eq_of_mem_X_of_eps_eq {G H : Type} [Group G] [Group H] {p :
   calc b₁ = b₁ * b₂⁻¹ * b₂ := by group
     _ = b₂ := by rw [hmem]; simp
 
-private theorem f4fr_sum_single (n : ℕ) {p : ℕ} (c : Fin n → ZMod p) :
-    (∑ j, c j • (Pi.single j 1 : Fin n → ZMod p)) = c := by
-  funext i
-  rw [Finset.sum_apply, Finset.sum_eq_single i]
-  · simp
-  · intro b _ hbi
-    have h0 : (Pi.single b (1 : ZMod p) : Fin n → ZMod p) i = 0 := by
-      rw [Pi.single_apply, ite_eq_right (Ne.symm hbi)]
-    rw [Pi.smul_apply, h0, smul_zero]
-  · intro h
-    exact absurd (Finset.mem_univ i) h
-
-private theorem f4fr_eps_sum {G H : Type} [Group G] [Group H] {n : ℕ} {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (ε : ↥Bs →* H)
-    {ι₀ : Multiplicative (Fin n → ZMod p) →* H}
-    (coordL : Additive ↥Bs →ₗ[ZMod p] (Fin n → ZMod p))
-    (hcoord : ∀ v, ι₀ (Multiplicative.ofAdd (coordL v)) = ε (Additive.toMul v))
-    (bk : Fin n → ↥Bs) (hbk : ∀ j, coordL (Additive.ofMul (bk j)) = Pi.single j 1)
-    (c : Fin n → ZMod p) :
-    ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) =
-      ι₀ (Multiplicative.ofAdd c) := by
-  have h1 : coordL (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) = c := by
-    rw [map_sum]
-    simp only [map_smul, hbk]
-    exact f4fr_sum_single n c
-  rw [← hcoord, h1]
-
-private theorem f4fr_toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.Prime]
+public theorem f4fr_toMul_sum_mem {G : Type} [Group G] {n : ℕ} {p : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} [CFSG.IsElementaryAbelian p ↥Bs] (bk : Fin n → ↥Bs)
     (hbkX : ∀ k, (bk k : G) ∈ X) (c : Fin n → ZMod p) :
     ((Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) : ↥Bs) : G) ∈ X := by
@@ -151,32 +108,12 @@ private theorem f4fr_ofMul_eq_sum_of_coord {G H : Type} [Group G] [Group H] {n :
     Additive.ofMul x = ∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs) := by
   have hεx : ε x = ι₀ (Multiplicative.ofAdd c) := by rw [← hc, hcoord, toMul_ofMul]
   have heps : ε (Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs))) = ε x := by
-    rw [f4fr_eps_sum ε coordL hcoord bk hbk c, hεx]
+    rw [eps_sum ε coordL hcoord bk hbk c, hεx]
   have hmem := f4fr_toMul_sum_mem bk hbkX c
   have hxeq : x = Additive.toMul (∑ j, c j • (Additive.ofMul (bk j) : Additive ↥Bs)) :=
     f4fr_eq_of_mem_X_of_eps_eq hBs hZp ε hker hx hmem heps.symm
   rw [hxeq]
   simp
-
-private theorem f4fr_ggAutomizer_apply_of_mem_centralizer {G : Type} [Group G]
-    {Bs X : Subgroup G} {b : ↥Bs} (hb : (b : G) ∈ Subgroup.centralizer (X : Set G))
-    (ψ : MulAut ↥Bs) (hψ : ψ ∈ ggAutomizer X Bs) : ψ b = b := by
-  have hfix : ∀ ψ ∈ Subgroup.closure (ggInduced X Bs), ψ b = b := by
-    intro ψ hψ
-    induction hψ using Subgroup.closure_induction with
-    | mem ψ hψ =>
-        obtain ⟨g, hgX, -, hgψ⟩ := hψ
-        apply Subtype.ext
-        rw [hgψ b, (Subgroup.mem_centralizer_iff.mp hb) g hgX, mul_inv_cancel_right]
-    | one => rfl
-    | mul x y hx hy ihx ihy => rw [MulAut.mul_apply, ihy, ihx]
-    | inv x hx ih =>
-        have h1 : x⁻¹ (x b) = x⁻¹ b := congrArg (fun y => x⁻¹ y) ih
-        rw [show x⁻¹ (x b) = b by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]] at h1
-        exact h1.symm
-  rw [ggAutomizer] at hψ
-  exact hfix ψ hψ
 
 theorem f4Levi_datum
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] [NeZero p] (hp2 : p ≠ 2)
@@ -319,7 +256,7 @@ theorem f4Levi_datum
         ι₀ (Multiplicative.ofAdd (TableBExc.torusAct .F4 p (simple .F4 i) (coord b))) := by
       rw [map_mul, map_inv, map_pow, hxeps, hbk_eps, ← hcoord b, hexp,
         ← Nat.cast_smul_eq_nsmul (ZMod p), ZMod.natCast_zmod_val,
-        f4_torusAct_simple i (coord b), sub_eq_add_neg, ofAdd_add, ofAdd_neg, map_mul, map_inv]
+        TwE6SplitRootGen.torusAct_simple_eq i (coord b), sub_eq_add_neg, ofAdd_add, ofAdd_neg, map_mul, map_inv]
     have hφx : φ i x = x * (bk i ^ (∑ j, ((Tag.cartan .F4 i j : ℤ) : ZMod p) * coord b j).val)⁻¹ :=
       f4fr_eq_of_mem_X_of_eps_eq hBs hZp ε hεker hφxX
         (X.mul_mem hxX (X.inv_mem (X.pow_mem (hbkX i) _))) (hεφx.trans hεy.symm)
@@ -330,7 +267,7 @@ theorem f4Levi_datum
           group
       _ = φ i (b * x⁻¹) * φ i x := map_mul _ _ _
       _ = (b * x⁻¹) * φ i x := by
-            rw [f4fr_ggAutomizer_apply_of_mem_centralizer hc_mem (φ i) hφmem]
+            rw [ggAutomizer_fix_of_mem_centralizer hc_mem (φ i) hφmem]
       _ = (b * x⁻¹) * (x * (bk i ^
             (∑ j, ((Tag.cartan .F4 i j : ℤ) : ZMod p) * coord b j).val)⁻¹) := by
             rw [hφx]
@@ -453,14 +390,14 @@ theorem f4Levi_datum
     have hεx : ε ((f (κ u) : MulAut ↥Bs) x) =
         ι₀ (Multiplicative.ofAdd (TableBExc.torusAct .F4 p u (coord b))) := by
       have h := congrArg (fun a : Additive ↥Bs => ε (Additive.toMul a)) hval
-      rw [f4fr_eps_sum ε coordL hcoordL bk hcoordL_bk
+      rw [eps_sum ε coordL hcoordL bk hcoordL_bk
         (fun j => ((u • TableBExc.liftMod .F4 p (coord b)) j : ZMod p))] at h
       have hred : (fun j => ((u • TableBExc.liftMod .F4 p (coord b)) j : ZMod p)) =
           TableBExc.torusAct .F4 p u (coord b) := rfl
       rw [hred] at h
       simpa [toMul_ofMul] using h
     have hfixR : (f (κ u) : MulAut ↥Bs) (b * x⁻¹) = b * x⁻¹ :=
-      f4fr_ggAutomizer_apply_of_mem_centralizer hc_mem _ (f (κ u)).2
+      ggAutomizer_fix_of_mem_centralizer hc_mem _ (f (κ u)).2
     have hεc : ε (b * x⁻¹) = 1 := by rw [map_mul, map_inv, hxeps, mul_inv_cancel]
     have hb_eq : b = (b * x⁻¹) * x := by group
     calc ε ((f (κ u) : MulAut ↥Bs) b)
@@ -527,7 +464,7 @@ theorem f4Levi_datum
           (f (κ v) : MulAut ↥Bs) x, hsumx]
         exact hκcoord v (TableBExc.liftMod .F4 p (coord b))
       have h := congrArg (fun a : Additive ↥Bs => ε (Additive.toMul a)) hval
-      rw [f4fr_eps_sum ε coordL hcoordL bk hcoordL_bk
+      rw [eps_sum ε coordL hcoordL bk hcoordL_bk
         (fun j => ((v • TableBExc.liftMod .F4 p (coord b)) j : ZMod p))] at h
       have hred : (fun j => ((v • TableBExc.liftMod .F4 p (coord b)) j : ZMod p)) =
           TableBExc.torusAct .F4 p v (coord b) := rfl
@@ -541,7 +478,7 @@ theorem f4Levi_datum
       rw [ggTDρB_apply, (Subgroup.mem_centralizer_iff.mp hc_mem) (g : G) g.2.1,
         mul_inv_cancel_right]
     have hfixR : (f (κ v) : MulAut ↥Bs) (b * x⁻¹) = b * x⁻¹ :=
-      f4fr_ggAutomizer_apply_of_mem_centralizer hc_mem _ (f (κ v)).2
+      ggAutomizer_fix_of_mem_centralizer hc_mem _ (f (κ v)).2
     calc ggTDρB X Bs g b
         = ggTDρB X Bs g ((b * x⁻¹) * x) := congrArg _ hb_eq
       _ = ggTDρB X Bs g (b * x⁻¹) * ggTDρB X Bs g x := map_mul _ _ _

@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction629.TwoGroups
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -85,16 +87,6 @@ open Subgroup CFSG.LocalAnalysis.RankThreeTheoremC CFSG.Open
 open scoped commutatorElement
 
 variable {K : Type} [Group K] [Finite K]
-
-theorem smallSub_mem_zpowers_sub {G : Type} [Group G] {H : Subgroup G} (a g : H) :
-    g ∈ zpowers a ↔ (g : G) ∈ zpowers (a : G) := by
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
-    exact mem_zpowers_iff.mpr ⟨k, by rw [← hk]; simp⟩
-  · intro h
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
-    exact mem_zpowers_iff.mpr ⟨k, Subtype.ext (by simpa using hk)⟩
 
 theorem smallSub_cover_sub {G : Type} [Group G] {H : Subgroup G} (a y : H)
     (hcover : ∀ g ∈ H, (g ∈ zpowers (a : G)) ∨ (y : G)⁻¹ * g ∈ zpowers (a : G)) :
@@ -201,7 +193,7 @@ theorem smallSub_Q8_center {G : Type} [Group G] {a b t g : G} (ha : a ^ 2 = t) (
     g ∈ zpowers t := by
   rcases hg with hg | hg
   · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-    have h1 : b * a ^ k * b⁻¹ = a ^ (-k) := quatEquiv_conj_zpow hbab k
+    have h1 : b * a ^ k * b⁻¹ = a ^ (-k) := conj_zpow_of_inv hbab k
     have h2 : b * a ^ k * b⁻¹ = a ^ k := by
       rw [← hgb]
       group

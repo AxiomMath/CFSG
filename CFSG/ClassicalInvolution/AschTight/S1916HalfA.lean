@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S1916Dich
 public import CFSG.ClassicalInvolution.AschTight.Sec19L98
 public import CFSG.ClassicalInvolution.AschTight.S1916InA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -80,7 +83,7 @@ theorem Ctx12.mem_R_of_centralizes_t [IsSimpleGroup G] (c : Ctx12 p f K z S W L 
     Subgroup.centralizer ({t} : Set G) with hXg
   have hXgS : Xg ≤ (S : Subgroup G) := inf_le_left.trans inf_le_left
   have hMsyl := (inf_sup_eq_and_isSylow2In S hd.hSz (sup_le hY.le (sd_le_centralizer_K hd))
-    inf_le_right (fun y hy => mem_normalizer_sup (hY.normal hy) (hNK hy)) c.isSylow2In_V
+    inf_le_right (fun y hy => mem_normalizer_sup_of_mem (hY.normal hy) (hNK hy)) c.isSylow2In_V
     (inf_le_right.trans hd.hWS)).2
   obtain ⟨W', hW', hW'S⟩ := exists_mem_WSet_omegaPrime_le ht hY c.quat S
   have hPinv : ∀ y ∈ Xg, conjSub y ((S : Subgroup G) ⊓ ((Y' ⊔ K) ⊔ (L ⊓ C))) =
@@ -89,9 +92,9 @@ theorem Ctx12.mem_R_of_centralizes_t [IsSimpleGroup G] (c : Ctx12 p f K z S W L 
     have hyC : y ∈ C := hd.hSz hy.1.1
     have hyL : y ∈ Subgroup.normalizer (L : Set G) := c.centralizer_le_normalizer_L hy.2
     refine mem_normalizer_iff_conjSub_eq.mp
-      (mem_normalizer_inf (Subgroup.le_normalizer hy.1.1) ?_)
-    exact mem_normalizer_sup (mem_normalizer_sup (hY.normal hyC) (hNK hyC))
-      (mem_normalizer_inf hyL (Subgroup.le_normalizer hyC))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy.1.1) ?_)
+    exact mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem (hY.normal hyC) (hNK hyC))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyL (Subgroup.le_normalizer hyC))
   have hXgC : Xg ≤ Subgroup.centralizer ({z, t} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
@@ -108,7 +111,7 @@ theorem Ctx12.mem_R_of_centralizes_t [IsSimpleGroup G] (c : Ctx12 p f K z S W L 
   have hB1 : W' ⊓ L ≤ sec19X K z :=
     c.le_X_of_le_inf (S.isPGroup.to_le (inf_le_left.trans hW'S))
       (le_inf inf_le_right (inf_le_left.trans (hW'S.trans hd.hSz)))
-  have hB2 : W' ⊓ Y' ≤ sec19X K z := inf_le_right.trans (hY'Y.trans (sec19Y_le_sec19X K z))
+  have hB2 : W' ⊓ Y' ≤ sec19X K z := inf_le_right.trans (hY'Y.trans (Hall196.sec19Y_le_sec19X K z))
   have hBS : (W' ⊓ L) ⊔ (W' ⊓ Y') ≤ (S : Subgroup G) :=
     sup_le (inf_le_left.trans hW'S) (inf_le_left.trans hW'S)
   have hAS : A ≤ (S : Subgroup G) := by
@@ -123,7 +126,7 @@ theorem Ctx12.mem_R_of_centralizes_t [IsSimpleGroup G] (c : Ctx12 p f K z S W L 
     have hav : ∀ v ∈ L ⊓ W, a * v = v * a := fun v hv =>
       commute_of_mem_centralizerModOdd ha2 (inf_le_left : L ⊓ (S : Subgroup G) ≤ L)
         (S.isPGroup.to_le inf_le_right)
-        (mem_normalizer_inf ha2.2.1 (Subgroup.le_normalizer haS)) ⟨hv.1, hd.hWS hv.2⟩
+        (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ha2.2.1 (Subgroup.le_normalizer haS)) ⟨hv.1, hd.hWS hv.2⟩
     exact c.W_le_X (h11 G K z S W hd ⟨haS, c.mem_cStar_X hY hY'Y haS (hA1 ha) hav⟩)
   have hxXg : x ∈ Xg := ⟨⟨hxS, Subgroup.mem_centralizer_iff.mpr fun q hq => (hxQ q hq).symm⟩,
     Subgroup.mem_centralizer_singleton_iff.mpr hxt⟩

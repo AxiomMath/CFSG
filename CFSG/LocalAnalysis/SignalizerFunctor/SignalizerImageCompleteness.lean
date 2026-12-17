@@ -38,7 +38,7 @@ theorem signalizer_image_completion_compatible_iff
   have kernel_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
     rank_large values coprime homomorphism.ker kernel_compatible.1 kernel_compatible.2
   have injective := actor_image_injective_of_coprime_kernel prime prime_prime homomorphism actor
-    (elementary_abelian_isPGroup prime actor elementary) kernel_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) kernel_coprime
   have kernel_contained := signalizer_maximality prime rank prime_prime actor elementary large
     values coprime homomorphism.ker kernel_compatible.1 kernel_compatible.2
   rw [signalizer_image_completion prime rank homomorphism actor injective values]
@@ -74,7 +74,7 @@ theorem signalizer_image_completion_bounds_iff
   have kernel_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
     rank_large values coprime homomorphism.ker kernel_compatible.1 kernel_compatible.2
   have injective := actor_image_injective_of_coprime_kernel prime prime_prime homomorphism actor
-    (elementary_abelian_isPGroup prime actor elementary) kernel_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) kernel_coprime
   have downstairs_normalized :=
     normalizer_image_le homomorphism actor _ upstairs_normalized
   rw [← signalizer_image_completion prime rank homomorphism actor injective values]
@@ -101,7 +101,7 @@ theorem signalizer_image_completion_comap
   have kernel_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
     rank_large values coprime homomorphism.ker kernel_compatible.1 kernel_compatible.2
   have injective := actor_image_injective_of_coprime_kernel prime prime_prime homomorphism actor
-    (elementary_abelian_isPGroup prime actor elementary) kernel_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) kernel_coprime
   rw [signalizer_image_completion prime rank homomorphism actor injective values]
   exact Subgroup.comap_map_eq_self (signalizer_maximality prime rank prime_prime actor elementary
     large values coprime homomorphism.ker kernel_compatible.1 kernel_compatible.2)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc15R3W
 public import CFSG.Quasithin.EmptyFaithful.SBc15C2Dec
 public import CFSG.Quasithin.Background.GoldschmidtS146PMain
 public import CFSG.Quasithin.EmptyFaithful.SBc15Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -19,34 +20,6 @@ namespace R3
 section Hom
 
 variable {Γ Ŵ : Type} [Group Γ] [Group Ŵ]
-
-theorem map_inf_of_ker_le (ψ : Γ →* Ŵ) {A B : Subgroup Γ} (h : ψ.ker ≤ A) :
-    (A ⊓ B).map ψ = A.map ψ ⊓ B.map ψ := by
-  refine le_antisymm (Subgroup.map_inf_le A B ψ) ?_
-  rintro _ ⟨⟨a, ha, rfl⟩, ⟨b, hb, hab⟩⟩
-  have hz : a⁻¹ * b ∈ ψ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hab, inv_mul_cancel]
-  have hbA : b ∈ A := by
-    have : b = a * (a⁻¹ * b) := by group
-    rw [this]
-    exact A.mul_mem ha (h hz)
-  exact ⟨b, ⟨hbA, hb⟩, hab⟩
-
-theorem isSylowTwoOf_map_top (ψ : Γ →* Ŵ) (hψ : Function.Surjective ψ) {T : Subgroup Γ}
-    (hT : IsSylowTwoOf T ⊤) : IsSylowTwoOf (T.map ψ) ⊤ := by
-  refine ⟨le_top, hT.2.1.map ψ, ?_⟩
-  have h1 : ((T.map ψ).subgroupOf ⊤).index = (T.map ψ).index := Subgroup.relIndex_top_right _
-  have h2 : (T.subgroupOf ⊤).index = T.index := Subgroup.relIndex_top_right _
-  rw [h1]
-  exact fun hd => hT.2.2 (h2 ▸ hd.trans (Subgroup.index_map_dvd T hψ))
-
-theorem isSylowTwoOf_subgroupOf_top {G : Type} [Group G] {T G₁ : Subgroup G}
-    (h : IsSylowTwoOf T G₁) : IsSylowTwoOf (T.subgroupOf G₁) ⊤ := by
-  refine ⟨le_top, A4.isPGroup_subgroupOf_of_le h.1 h.2.1, ?_⟩
-  have h1 : ((T.subgroupOf G₁).subgroupOf ⊤).index = (T.subgroupOf G₁).index :=
-    Subgroup.relIndex_top_right _
-  rw [h1]
-  exact h.2.2
 
 theorem exists_card_map [Finite Γ] (ψ : Γ →* Ŵ) (hker : IsPGroup 2 ψ.ker) {X : Subgroup Γ}
     {m : ℕ} (hX : Nat.card X = 9 * 2 ^ m) : ∃ a : ℕ, Nat.card (X.map ψ) = 9 * 2 ^ a := by
@@ -86,7 +59,7 @@ theorem parabolicWeak_top_of_wreath (D' : Subgroup D) [D'.Normal] [IsSimpleGroup
       have : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot K).mpr hKne
       have : Group.IsNilpotent K := hK2.isNilpotent
       exact Group.IsPerfect.not_isSolvable K inferInstance
-  have hTmap : IsSylowTwoOf (T.map ψ) ⊤ := isSylowTwoOf_map_top ψ hψ hT
+  have hTmap : IsSylowTwoOf (T.map ψ) ⊤ := SBc5.isSylowTwoOf_map_surjective ψ hψ hT
   have hinf : (T ⊓ K).map ψ = T.map ψ ⊓ wrPerf D' := by
     rw [map_inf_of_ker_le ψ hkerT, hKmap]
   have hXP : X.map ψ ≤ wrPerf D' := hKmap ▸ Subgroup.map_mono hXK
@@ -166,7 +139,7 @@ theorem parabolicWeak_of_wreath (S : Setting146 G T M) (hred : IsRedCE T M H PQ 
     rw [← Subgroup.subgroupOf_normalizer_eq hXG]
     exact Subgroup.comap_mono (hTH.trans (le_normalizer_oTwoUpper H))
   have hXO : oTwoUpper ((oTwoUpper H).subgroupOf (mcOf T)) = (oTwoUpper H).subgroupOf (mcOf T) := by
-    rw [A4.oTwoUpper_subgroupOf hXG, oTwoUpper_idem_P]
+    rw [A4.oTwoUpper_subgroupOf hXG, S15221.oTwoUpper_idem_eq]
   have h9 : ∃ m : ℕ, Nat.card ((oTwoUpper H).subgroupOf (mcOf T)) = 9 * 2 ^ m := by
     have hrel := relIndex_pCoreOf_oTwoUpper_eq_nine S hred hp hdec
     have hcard := Subgroup.relIndex_mul_card (H := pCoreOf 2 (oTwoUpper H)) (K := oTwoUpper H)
@@ -174,7 +147,7 @@ theorem parabolicWeak_of_wreath (S : Setting146 G T M) (hred : IsRedCE T M H PQ 
     obtain ⟨m, hm⟩ := (IsPGroup.iff_card).mp (pCoreOf_isPGroup 2 (oTwoUpper H))
     refine ⟨m, ?_⟩
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXG).toEquiv, ← hcard, hm]
-  exact parabolicWeak_top_of_wreath D' hnc hW ψ hψ hker (isSylowTwoOf_subgroupOf_top hsyl) hKn hKp
+  exact parabolicWeak_top_of_wreath D' hnc hW ψ hψ hker (isSylowTwoOf_top_subgroupOf hsyl) hKn hKp
     hKne hXK hTX hXO h9
 
 end Gctx

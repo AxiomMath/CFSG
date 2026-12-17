@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.MS93.S512TStmt
 public import CFSG.Quasithin.MS93.S512TThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem zm_le_normalizer_smul (h : PUHyp M T L) {w : (puAmalgam h.le).Universal}
         (MulAut.conj w).toMonoidHom := by
     rw [Subgroup.map_sup, Subgroup.map_inf _ _ _ (MulAut.conj w).injective, ← hX,
       S5B.uSub_smul h.le hLn, qv_smul]
-  rw [e, normalizer_map_conj, zm_smul]
+  rw [e, burnsideJ4NP_normalizer_map_conj, zm_smul]
   exact Subgroup.map_mono hZ
 
 theorem commutator_zm_smul_le_stabCenter (h : PUHyp M T L) {w : (puAmalgam h.le).Universal}

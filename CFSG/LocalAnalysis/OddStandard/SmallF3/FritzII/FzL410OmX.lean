@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL410Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.OddStandard.SmallF3.FritzII
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem fz410x_om_eq_one_or_eq_of_mem_zpowers {W : Type*} [Group W] {a b : W}
-    (ha : a ^ 2 = 1) (hb : b ∈ Subgroup.zpowers a) : b = 1 ∨ b = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : a ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact ha
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
-
-theorem fz410x_om_card_comap {Q : Type*} [Group Q] (N : Subgroup Q) [N.Normal]
-    (H : Subgroup (Q ⧸ N)) :
-    Nat.card (H.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card H := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (QuotientGroup.preimageMkEquivSubgroupProdSet N (H : Set (Q ⧸ N)))
 
 private theorem fz410x_om_eq_zpowers_of_card_two {W : Type*} [Group W] [Finite W]
     {X : Subgroup W} (hX : Nat.card X = 2) {x : W} (hx : x ∈ X) (hx2 : x ^ 2 = 1)
@@ -41,7 +24,7 @@ private theorem fz410x_om_eq_of_card_two {W : Type*} [Group W] [Finite W]
     (hx2 : x ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
   have hXz : X = Subgroup.zpowers x := fz410x_om_eq_zpowers_of_card_two hX hx hx2 hx1
   rw [hXz] at hy
-  rcases fz410x_om_eq_one_or_eq_of_mem_zpowers hx2 hy with h | h
+  rcases mem_zpowers_of_sq hx2 hy with h | h
   · exact absurd h hy1
   · exact h.symm
 

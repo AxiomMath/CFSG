@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesForms
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Radical
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,25 +30,14 @@ abbrev fixSp (t : OGroup Q) : Submodule (ZMod 3) V :=
   fixSpace (t : V ≃ₗ[ZMod 3] V)
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem aux_coe_mul_self {t : OGroup Q} (htt : t * t = 1) :
+public theorem aux_coe_mul_self {t : OGroup Q} (htt : t * t = 1) :
     (t : V ≃ₗ[ZMod 3] V) * (t : V ≃ₗ[ZMod 3] V) = 1 := by
   simpa using congrArg (fun e : OGroup Q => (e : V ≃ₗ[ZMod 3] V)) htt
 
 omit [FiniteDimensional (ZMod 3) V] in
-private theorem aux_apply_apply {t : OGroup Q} (htt : t * t = 1) (v : V) :
+public theorem aux_apply_apply {t : OGroup Q} (htt : t * t = 1) (v : V) :
     (t : V ≃ₗ[ZMod 3] V) ((t : V ≃ₗ[ZMod 3] V) v) = v := by
   rw [← mul_apply_eq_comp, aux_coe_mul_self htt, FunLike.coe_one_eq_id, id]
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem aux_radical_restrict_polar {W : Submodule (ZMod 3) V} {x : W}
-    (hx : x ∈ (Q.restrict W).radical) (y : W) :
-    QuadraticMap.polar Q (x : V) (y : V) = 0 := by
-  have hx1 : Q (x : V) = 0 := (QuadraticMap.mem_radical_iff'.mp hx).1
-  have hkey : Q ((x : V) + (y : V)) = Q (y : V) := (QuadraticMap.mem_radical_iff'.mp hx).2 y
-  rw [map_add_eq Q (x : V) (y : V), hx1, zero_add] at hkey
-  have h : Q (y : V) + QuadraticMap.polar Q (x : V) (y : V) = Q (y : V) + 0 := by
-    rw [hkey, add_zero]
-  exact add_left_cancel h
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem mem_commSp_iff {t : OGroup Q} (htt : t * t = 1) {v : V} :
@@ -381,5 +372,39 @@ theorem commSp_eq_bot_iff {t : OGroup Q} (_htt : t * t = 1) : commSp t = ⊥ ↔
     rw [LinearMap.mem_range] at hx
     obtain ⟨y, hy⟩ := hx
     simpa using hy.symm
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open TauCeti
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
+
+omit [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] in
+public lemma aux_list_prod_pair (l : List V) (f : V → (ZMod 3)ˣ) :
+    (l.map (fun v => ((-1 : (ZMod 3)ˣ), squareClassHom (f v)))).prod =
+      (((-1 : (ZMod 3)ˣ) ^ l.length, squareClassHom ((l.map f).prod))) := by
+  induction l with
+  | nil =>
+    simp only [List.map_nil, List.prod_nil, List.length_nil, pow_zero, map_one]
+    rfl
+  | cons a l ih =>
+    simp only [List.map_cons, List.prod_cons, List.length_cons, ih, pow_succ, map_mul]
+    exact Prod.ext (mul_comm _ _) rfl
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open CFSG.RankThree.OrthogonalInvolutions (mem_fixSpace mem_commSpace)
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem fx_map_mem_fixSp {t u : OGroup Q} (htu : t * u = u * t) {w : V} (hw : w ∈ fixSp t) :
+    (u : V ≃ₗ[ZMod 3] V) w ∈ fixSp t := by
+  rw [mem_fixSpace] at hw ⊢
+  have h := LinearEquiv.congr_fun (congrArg (fun z : OGroup Q => (z : V ≃ₗ[ZMod 3] V)) htu) w
+  simp only [Subgroup.coe_mul, mul_apply_eq_comp] at h
+  rw [h, hw]
 
 end CFSG.OddStandard.SmallF3.Omega

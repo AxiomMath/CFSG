@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem15A
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,62 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
   CFSG.LieType.BorelTits CFSG.Quasithin.ASInputs
 open scoped commutatorElement
-
-theorem mem_closure_pair_involutions_ch615 {X : Type*} [Group X] {u w : X} (hu : u * u = 1)
-    (hw : w * w = 1) {x : X} (hx : x ∈ Subgroup.closure ({u, w} : Set X)) :
-    ∃ k : ℤ, x = (u * w) ^ k ∨ x = (u * w) ^ k * u := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_left hw
-  have hconj : ∀ b : ℤ, u * (u * w) ^ b = (u * w) ^ (-b) * u := by
-    intro b
-    have h1 : u * (u * w) * u⁻¹ = (u * w)⁻¹ := by
-      rw [huinv, mul_inv_rev, huinv, hwinv, ← mul_assoc, hu, one_mul]
-    have h2 : u * (u * w) ^ b * u⁻¹ = (u * w) ^ (-b) := by
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h1, inv_zpow']
-    calc u * (u * w) ^ b = u * (u * w) ^ b * u⁻¹ * u := by group
-      _ = (u * w) ^ (-b) * u := by rw [h2]
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ⟨0, Or.inr (by simp)⟩
-    · refine ⟨-1, Or.inr ?_⟩
-      rw [zpow_neg_one, mul_inv_rev, huinv, hwinv, mul_assoc, hu, mul_one]
-  | one => exact ⟨0, Or.inl (by simp)⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha | ha⟩ := hy <;> obtain ⟨b, hb | hb⟩ := hz <;> subst ha <;> subst hb
-    · exact ⟨a + b, Or.inl (zpow_add _ _ _).symm⟩
-    · exact ⟨a + b, Or.inr (by rw [zpow_add, mul_assoc])⟩
-    · refine ⟨a - b, Or.inr ?_⟩
-      rw [mul_assoc, hconj, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
-    · refine ⟨a - b, Or.inl ?_⟩
-      rw [mul_assoc, ← mul_assoc u, hconj, mul_assoc, hu, mul_one, ← zpow_add, sub_eq_add_neg]
-  | inv y _ hy =>
-    obtain ⟨a, ha | ha⟩ := hy <;> subst ha
-    · exact ⟨-a, Or.inl (zpow_neg _ _).symm⟩
-    · refine ⟨a, Or.inr ?_⟩
-      rw [mul_inv_rev, huinv, ← zpow_neg, hconj, neg_neg]
-
-theorem isPGroup_closure_pair_involutions_ch615 {X : Type*} [Group X] {u w : X} (hu : u * u = 1)
-    (hw : w * w = 1) {n : ℕ} (huw : (u * w) ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.closure ({u, w} : Set X)) := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hwinv : w⁻¹ = w := inv_eq_of_mul_eq_one_left hw
-  intro x
-  refine ⟨n + 1, Subtype.ext ?_⟩
-  obtain ⟨k, hk | hk⟩ := mem_closure_pair_involutions_ch615 hu hw x.2
-  · simp only [Subgroup.coe_pow, hk, Subgroup.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_succ, pow_mul, huw,
-      one_pow, one_zpow]
-  · simp only [Subgroup.coe_pow, hk, Subgroup.coe_one]
-    have h2 : ((u * w) ^ k * u) ^ 2 = 1 := by
-      have h1 : u * (u * w) * u⁻¹ = (u * w)⁻¹ := by
-        rw [huinv, mul_inv_rev, huinv, hwinv, ← mul_assoc, hu, one_mul]
-      have h3 : u * (u * w) ^ k * u⁻¹ = (u * w) ^ (-k) := by
-        rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h1, inv_zpow']
-      calc ((u * w) ^ k * u) ^ 2 = (u * w) ^ k * (u * (u * w) ^ k * u⁻¹) := by
-            rw [sq, huinv]; group
-        _ = 1 := by rw [h3, ← zpow_add, add_neg_cancel, zpow_zero]
-    rw [pow_succ', pow_mul, h2, one_pow]
 
 theorem perm3_three_ch615 : ∀ σ σ' : Equiv.Perm (Fin 3), σ * σ = 1 → σ' * σ' = 1 →
     σ ≠ 1 → σ' ≠ 1 → σ ≠ σ' → (σ * σ') ^ 3 = 1 ∧ ∀ k : ℕ, k < 4 → (σ * σ') ^ 2 ^ k ≠ 1 := by
@@ -76,26 +25,6 @@ theorem perm3_two_ch615 : ∀ σ : Equiv.Perm (Fin 3), (∃ k : ℕ, k < 4 ∧ �
 theorem perm3_conj_ch615 : ∀ σ : Equiv.Perm (Fin 3), σ * σ = 1 → σ ≠ 1 →
     ∃ ρ : Equiv.Perm (Fin 3), ρ * σ * ρ⁻¹ ≠ σ := by decide +kernel
 
-theorem card_perm3_ch615 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem perm3_sq_of_pow_ch615 {σ : Equiv.Perm (Fin 3)} {k : ℕ} (h : σ ^ 2 ^ k = 1) :
-    σ * σ = 1 := by
-  have hdvd : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h6 : orderOf σ ∣ 6 := card_perm3_ch615 ▸ orderOf_dvd_natCard σ
-  obtain ⟨j, hj, hjk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hj1 : j ≤ 1 := by
-    by_contra hcon
-    have : 2 ^ 2 ∣ 6 := by
-      rw [hjk] at h6
-      exact (pow_dvd_pow 2 (by omega)).trans h6
-    norm_num at this
-  apply perm3_two_ch615 σ
-  refine ⟨1, by norm_num, ?_⟩
-  rw [← orderOf_dvd_iff_pow_eq_one, hjk]
-  exact pow_dvd_pow 2 hj1
-
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
 
 theorem perm3_normal_two_eq_bot_ch615 {N : Subgroup (Equiv.Perm (Fin 3))} (hN : N.Normal)
@@ -106,7 +35,7 @@ theorem perm3_normal_two_eq_bot_ch615 {N : Subgroup (Equiv.Perm (Fin 3))} (hN : 
   by_contra hσ1
   obtain ⟨k, hk⟩ := h2 ⟨σ, hσ⟩
   have hk' : σ ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hσ2 := perm3_sq_of_pow_ch615 hk'
+  have hσ2 := perm3_sq_of_pow hk'
   obtain ⟨ρ, hρ⟩ := perm3_conj_ch615 σ hσ2 hσ1
   set σ' := ρ * σ * ρ⁻¹ with hσ'
   have hσ'N : σ' ∈ N := hN.conj_mem σ hσ ρ
@@ -182,7 +111,7 @@ theorem exists_not_two_ch615 (h6210 : Stmt6_2_10) {v : G} (hv : v ∈ V)
       calc π g * x * (π g)⁻¹ * (π g * x * (π g)⁻¹) = π g * (x * x) * (π g)⁻¹ := by group
         _ = 1 := by rw [hx2, mul_one, mul_inv_cancel]
     obtain ⟨k, hk⟩ := hall ((g⁻¹ : ↥H) : G) (g⁻¹ : ↥H).2
-    refine isPGroup_closure_pair_involutions_ch615 hx2 hy2 (n := k) ?_
+    refine isPGroup_closure_pair_involutions hx2 hy2 (k := k) ?_
     have e : x * (π g * x * (π g)⁻¹) = π (⟨v, hvH⟩ * (g * ⟨v, hvH⟩ * g⁻¹)) := by
       simp [hx, map_mul, map_inv]
     rw [e, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
@@ -256,7 +185,7 @@ theorem two_six_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
   set VUg := conjSubgroup VU g with hVUg
   set X := V ⊔ Vg with hX
   have hV := h.toHyp611.isElemAbelian
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV ha hb
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hV16 : Nat.card V = 16 := by rw [h.natural.card_eq]; norm_num
   have hVU8 : Nat.card VU = 8 := by
     have := (stmt6_2_14_of h6210 h6211 h6212 G T M L V h hlt).2
@@ -299,19 +228,19 @@ theorem two_six_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     simpa using this
   have hN1 : VU ≤ Subgroup.normalizer (Vg : Set G) := by
     intro x hx
-    refine mem_normalizer_of_forall_conj_mem_of_le fun y hy => ?_
+    refine od_mem_normalizer_of_conj_subset fun y hy => ?_
     have h1 := hcommVUg y hy x hx.2
     have h2 : x * y * x⁻¹ = (y * x * y⁻¹ * x⁻¹)⁻¹ * y := by group
     rw [h2]
     exact Vg.mul_mem (Vg.inv_mem (hVUgVg h1)) hy
   have hN2 : VUg ≤ Subgroup.normalizer (V : Set G) := by
     intro y hy
-    refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+    refine od_mem_normalizer_of_conj_subset fun x hx => ?_
     have h1 := hcommVU x hx y (hVUgU hy)
     have h2 : y * x * y⁻¹ = (x * y * x⁻¹ * y⁻¹)⁻¹ * x := by group
     rw [h2]
     exact V.mul_mem (V.inv_mem h1.1) hx
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hVg2 : IsPGroup 2 Vg := by
     rw [hVg]
     exact hV2.map _
@@ -323,8 +252,8 @@ theorem two_six_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     have : (v * (g⁻¹ * v * g)) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [this]
     exact C.one_mem
-  have hVgcard : Nat.card Vg = 16 := by rw [hVg, card_conjSubgroup, hV16]
-  have hVUgcard : Nat.card VUg = 8 := by rw [hVUg, card_conjSubgroup, hVU8]
+  have hVgcard : Nat.card Vg = 16 := by rw [hVg, S153E.card_conjSubgroup153, hV16]
+  have hVUgcard : Nat.card VUg = 8 := by rw [hVUg, S153E.card_conjSubgroup153, hVU8]
   have hU' : V ⊓ Subgroup.normalizer (Vg : Set G) = VU := by
     symm
     apply Subgroup.eq_of_le_of_card_ge (le_inf inf_le_left hN1)
@@ -379,8 +308,8 @@ theorem two_six_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
   have hUT : U ≤ T := h.uCh611_le_T h331 h432 h512 h614 h615
   have hW2 : IsPGroup 2 W := h.sylow.1.to_le (hWU.trans hUT)
   have hXW : X ≤ Subgroup.normalizer (W : Set G) := by
-    refine sup_le (fun x hx => mem_normalizer_of_forall_conj_mem_of_le fun w hw => ?_)
-      (fun y hy => mem_normalizer_of_forall_conj_mem_of_le fun w hw => ?_)
+    refine sup_le (fun x hx => od_mem_normalizer_of_conj_subset fun w hw => ?_)
+      (fun y hy => od_mem_normalizer_of_conj_subset fun w hw => ?_)
     · have hconj : W.map (MulAut.conj x).toMonoidHom ≤ W := by
         rw [hW, Subgroup.map_sup]
         refine sup_le ?_ ?_
@@ -424,10 +353,10 @@ theorem two_six_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
   have hWcard : 32 ≤ Nat.card W := by
     have hnorm : VUg ≤ Subgroup.normalizer (VU : Set G) := by
       intro y hy
-      refine mem_normalizer_of_forall_conj_mem_of_le fun a ha => ⟨?_, ?_⟩
+      refine od_mem_normalizer_of_conj_subset fun a ha => ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hN2 hy) a).mp ha.1
       · exact U.mul_mem (U.mul_mem (hVUgU hy) ha.2) (U.inv_mem (hVUgU hy))
-    have h1 := relIndex_sup_ch611 hnorm
+    have h1 := relIndex_sup_right_of_le_normalizer hnorm
     have h2 : Nat.card ↥(VU ⊓ VUg) ≤ 2 := by
       have : VU ⊓ VUg ≤ V ⊓ Vg := inf_le_inf inf_le_left hVUgVg
       exact hcard2 ▸ Subgroup.card_le_of_le this

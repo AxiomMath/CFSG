@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 import CFSG.HardMathSupport.Cooperstein.Coordinator.TripleA7
 import CFSG.Alternating.Multipliers.Small
 public import CFSG.RankThree.PerfectCover.HopfCover
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem false_of_ffStarOffender_tripleA7 (hV : ∀ v : V, v ^ 2 = 1) {H L A : Su
     have hnle : ¬ L ≤ P := fun hle =>
       Group.IsPerfect.not_isNilpotent ↥L (hP2.to_le hle).isNilpotent
     intro x hx y hy
-    exact (B1Red.commute_of_normal_not_le (B1Red.isQuasisimple_to_open hq)
+    exact (B1Red.commute_of_normal_not_le (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
       (fun p hp l hl => hLn p (hPH hp) l hl)
       (fun l hl p hp => B1Red.conj_mem_pCoreOf (hLH hl) hp) hnle y hy x hx).symm
   have hLP1 : L ⊓ P = ⊥ := by
@@ -86,7 +87,7 @@ theorem false_of_ffStarOffender_tripleA7 (hV : ∀ v : V, v ^ 2 = 1) {H L A : Su
     exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one h3)
       (orderOf_dvd_of_pow_eq_one h2k))
   have hAn : A ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha l hl => hLn a (hAH ha) l hl
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => hLn a (hAH ha) l hl
   have hsq : ∀ x ∈ H, x ^ 2 ∈ L := fun x hx => B1Red.sq_mem_of_mem_sup hAn hA2 x (hHA hx)
   have hD : ∀ x ∈ H, Odd (orderOf x) → x ∈ L := fun x hx ho =>
     B1Red.mem_of_sq_mem_of_odd (hsq x hx) ho
@@ -123,7 +124,7 @@ theorem false_of_ffStarOffender_tripleA7 (hV : ∀ v : V, v ^ 2 = 1) {H L A : Su
     simp [map_pow]
   have hFstar : quasithinGenFitting (autSub H W) = autSub L W :=
     C124.quasithinGenFitting_eq_of_two_group_quot (autSub_mono hLH W) hconj
-      (Or.inl (B1Red.isQuasisimple_to_open hqb)) h2 hO2
+      (Or.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqb)) h2 hO2
   have hWA : commSub W A ≠ ⊥ := by
     intro h
     rw [commSub_eq_bot_iff] at h
@@ -176,7 +177,7 @@ theorem center_eq_bot_of_alt_seven (hX : GNSetting X T)
     rintro _ ⟨q, hq, rfl⟩ _ ⟨l, hl, rfl⟩
     have := (Subgroup.mem_normalizer_iff.mp (hAN hq) l).mp hl
     exact ⟨_, this, by simp⟩
-  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := le_normalizer_of_conj hA1n
+  have hA1N : A1 ≤ Subgroup.normalizer (L1 : Set _) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hA1n
   have hHN : H ≤ Subgroup.normalizer (L1 : Set _) := sup_le Subgroup.le_normalizer hA1N
   have hLn : ∀ h ∈ H, ∀ l ∈ L1, h * l * h⁻¹ ∈ L1 :=
     fun h hh l hl => (Subgroup.mem_normalizer_iff.mp (hHN hh) l).mp hl

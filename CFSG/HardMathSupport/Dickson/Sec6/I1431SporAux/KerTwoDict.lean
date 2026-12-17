@@ -140,7 +140,7 @@ theorem KerTwo.ncard_le_two_mul (hπ : KerTwo u π) {N : Set G}
     intro b hb
     by_cases hemp : (hNfin.toFinset.filter fun a => f a = b) = ∅
     · rw [hemp]; simp
-    · obtain ⟨a₀, ha₀⟩ := Finset.nonempty_iff_ne_empty.2 hemp
+    · obtain ⟨a₀, ha₀⟩ := Finset.ne_empty_iff_nonempty.1 hemp
       rw [Finset.mem_filter, Set.Finite.mem_toFinset] at ha₀
       calc (hNfin.toFinset.filter fun a => f a = b).card ≤ ({a₀, u * a₀} : Finset G).card := by
             apply Finset.card_le_card

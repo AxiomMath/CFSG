@@ -32,24 +32,6 @@ theorem core_hyp4 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K =
     exact not_five_dvd_of_le_isoStab_point h W hWiso hk X hX h5
   · exact no_surj_line hWiso hk hK X hX T hT hT3
 
-theorem smul_eq_self_of_mulVec_stable4 {K : Type} [Field K] {n : ℕ} (x : GL (Fin n) K)
-    (W : Submodule K (Fin n → K))
-    (hx : ∀ w ∈ W, (x : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W)
-    (hx' : ∀ w ∈ W, ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W) :
-    x • W = W := by
-  rw [smul_eq_map]
-  apply le_antisymm
-  · rintro _ ⟨w, hw, rfl⟩
-    rw [Matrix.mulVecLin_apply]
-    exact hx w hw
-  · intro w hw
-    refine ⟨((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w, hx' w hw, ?_⟩
-    rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
-    have hinv : (x : Matrix (Fin n) (Fin n) K) *
-        ((x⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    rw [hinv, Matrix.one_mulVec]
-
 theorem core_stated4 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 64)
     (W : Submodule K (Fin 4 → K)) (hW0 : W ≠ ⊥) (hWiso : CFSG.AGLEmbedding.IsTotallyIsotropicSU 8 W)
     (X : Subgroup (StatedSU 4 8 K))
@@ -82,7 +64,7 @@ theorem core_stated4 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card 
     rw [transportSubspace_smul hR, hTW]
     have hxΨ : hypTransport h hR (Ψ x) = x := (hypTransport h hR).apply_symm_apply x
     rw [MulEquiv.coe_toMonoidHom, hxΨ]
-    exact smul_eq_self_of_mulVec_stable4 (x : GL (Fin 4) K) W
+    exact LieType.BorelTits.smul_eq_self_of_mulVec_stable (x : GL (Fin 4) K) W
       (fun w hw => hXW x hx w hw)
       (fun w hw => hXW _ (inv_mem hx) w hw)
   let φ' : X₁.map Ψ.toMonoidHom →* T := φ.comp (MulEquiv.subgroupMap Ψ X₁).symm.toMonoidHom

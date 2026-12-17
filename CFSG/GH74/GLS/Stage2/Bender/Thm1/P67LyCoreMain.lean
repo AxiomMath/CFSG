@@ -30,7 +30,7 @@ theorem lyCentralizerCore_of_three_five (h3 : LyCoreAt 3)
   obtain ⟨eT⟩ := hLy
   have hcard : Nat.card Y = 51765179004000000 := by
     rw [Nat.card_congr eT.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have hr2 : r ≠ 2 := by
     rintro rfl
     exact absurd hodd (by decide)

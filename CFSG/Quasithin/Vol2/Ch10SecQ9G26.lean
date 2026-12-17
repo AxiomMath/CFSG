@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecC9Ctx
 public import CFSG.Quasithin.Vol2.Ch10SecC9Irr
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4b
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G17
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_inner_of_aut {J L : Subgroup G} {S : Type*} [Group S]
     rfl
   have hσl : ∀ l : ↥L, σ ⟨(l : G), hLJ l.2⟩ =
       ⟨s * l * s⁻¹, hLJ ((Subgroup.mem_normalizer_iff.mp hsL l).mp l.2)⟩ :=
-    fun l => Subtype.ext (coe_conjAct_apply J ⟨s, hsJ⟩ ⟨(l : G), hLJ l.2⟩)
+    fun l => Subtype.ext (M22F.conjAct_apply_m22f J ⟨s, hsJ⟩ ⟨(l : G), hLJ l.2⟩)
   have hαX : ∀ x ∈ (piL π hLJ).range, α x ∈ (piL π hLJ).range := by
     rintro _ ⟨l, rfl⟩
     refine ⟨⟨s * l * s⁻¹, (Subgroup.mem_normalizer_iff.mp hsL l).mp l.2⟩, ?_⟩
@@ -75,7 +76,7 @@ theorem exists_inner_of_aut {J L : Subgroup G} {S : Type*} [Group S]
     exact L.mul_mem h3 (L.inv_mem (L.mul_mem (L.mul_mem l₀.2 hl) (L.inv_mem l₀.2)))
   have hLO : L ⊓ pCoreOf 2 J ≤ pCoreOf 2 L := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun x hx => mem_normalizer_inf' (Subgroup.le_normalizer hx)
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
         ((CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J) (Subgroup.le_normalizer
           (hLJ hx)))) ?_
     exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J).to_le inf_le_right
@@ -91,7 +92,7 @@ theorem Conf.Tw_eq_T1_of_flag {T L I J : Subgroup G} {t w : G} (c : Conf T L I t
   set P := CFSG.conjugate (T1 T L) x with hP
   have hPC : P ≤ Subgroup.centralizer ({w} : Set G) := by
     intro p hp
-    rw [hP, SecA.mem_conjugate_iff] at hp
+    rw [hP, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hp
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (hT1 hp)
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
     have h2 : x * (p * w) * x⁻¹ = x * (w * p) * x⁻¹ := by

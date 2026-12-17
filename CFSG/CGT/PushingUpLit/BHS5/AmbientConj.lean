@@ -79,13 +79,13 @@ theorem mem_fixV_autOn_iff (hV : IsElemAbelian 2 V) {E : Subgroup Γ}
     refine Subgroup.mem_centralizer_iff.2 fun g hg => ?_
     have h1 := congrArg (fun w : ↥V => (w : Γ)) (h (conjAct V ⟨g, hE hg⟩)
       (mem_autOn_iff.2 ⟨⟨g, hE hg⟩, hg, rfl⟩))
-    simp only [conjAct_apply'] at h1
+    simp only [AutOn.coe_conjAct_apply] at h1
     calc g * u = (g * u * g⁻¹) * g := by group
       _ = u * g := by rw [h1]
   · intro h σ hσ
     obtain ⟨a, haE, rfl⟩ := mem_autOn_iff.1 hσ
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     have := Subgroup.mem_centralizer_iff.1 h a haE
     calc (a : Γ) * u * (a : Γ)⁻¹ = u * (a : Γ) * (a : Γ)⁻¹ := by rw [this]
       _ = u := by group
@@ -100,7 +100,7 @@ theorem map_commV_autOn (hV : IsElemAbelian 2 V) {E : Subgroup Γ}
     obtain ⟨g, hgL, rfl⟩ := mem_autOn_iff.1 hσ
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     show ((conjAct V g v * v⁻¹ : ↥V) : Γ) ∈ ⁅V, E⁆
-    rw [Subgroup.coe_mul, conjAct_apply', Subgroup.coe_inv]
+    rw [Subgroup.coe_mul, AutOn.coe_conjAct_apply, Subgroup.coe_inv]
     have e : (g : Γ) * v * (g : Γ)⁻¹ * (v : Γ)⁻¹ = ⁅(v : Γ), (g : Γ)⁆⁻¹ := by
       rw [commutatorElement_def]
       group
@@ -113,7 +113,7 @@ theorem map_commV_autOn (hV : IsElemAbelian 2 V) {E : Subgroup Γ}
       Subgroup.subset_closure ⟨_, mem_autOn_iff.2 ⟨⟨l, hE hl⟩, hl, rfl⟩, ⟨w, hw⟩, rfl⟩
     refine ⟨(conjAct V ⟨l, hE hl⟩ ⟨w, hw⟩ * (⟨w, hw⟩ : ↥V)⁻¹)⁻¹,
       Subgroup.inv_mem _ hmem, ?_⟩
-    simp only [Subgroup.coe_subtype, Subgroup.coe_inv, Subgroup.coe_mul, conjAct_apply']
+    simp only [Subgroup.coe_subtype, Subgroup.coe_inv, Subgroup.coe_mul, AutOn.coe_conjAct_apply]
     rw [commutatorElement_def]
     group
 

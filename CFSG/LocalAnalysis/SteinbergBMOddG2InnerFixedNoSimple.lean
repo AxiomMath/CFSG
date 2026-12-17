@@ -6,22 +6,26 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
 import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 import CFSG.RankThree.GroupTheory.SteinbergBMVanishingFullPerfectSupplement
 import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
 namespace CFSG.LocalAnalysis.SteinbergBM
 
-open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog (map_eq_one_of_commutator_eq_top)
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.GroupTheory.SteinbergBM (center_eq_bot_of_isSimpleGroup
-  isPerfect_of_isSimpleGroup_of_noncomm)
 
 theorem not_le_of_isQuasisimple_of_center_ne_bot {X : Type*} [Group X] {S Q : Subgroup X}
     (hSn : S.Normal) (hSs : IsSimpleGroup S) (hSnab : ∃ a b : S, a * b ≠ b * a)
     (hq : CFSG.IsQuasisimple Q) (hz : center Q ≠ ⊥) : ¬ S ≤ Q := by
   intro hSQ
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
+  rcases LocalCores.quasisimple_normal_subgroups hq
     (hSn.subgroupOf Q) with h | h
   ·
     have hQS : Q ≤ S := fun x hx => by
@@ -33,7 +37,7 @@ theorem not_le_of_isQuasisimple_of_center_ne_bot {X : Type*} [Group X] {S Q : Su
       have hc := mem_center_iff.mp z.2 ⟨s, hSQ s.2⟩
       have hc' : (s : X) * ((z : Q) : X) = ((z : Q) : X) * (s : X) := congrArg Subtype.val hc
       exact hc'
-    rw [center_eq_bot_of_isSimpleGroup hSnab, mem_bot] at hzS
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hSnab, mem_bot] at hzS
     apply hz1
     have h1 : ((z : Q) : X) = 1 := congrArg Subtype.val hzS
     exact Subtype.ext (Subtype.ext h1)
@@ -49,7 +53,7 @@ theorem not_normal_simple_of_central_product {X : Type*} [Group X] {R Q₁ Q₂ 
     (hq₁ : CFSG.IsQuasisimple Q₁) (hq₂ : CFSG.IsQuasisimple Q₂) (hz₁ : center Q₁ ≠ ⊥)
     (hz₂ : center Q₂ ≠ ⊥) (S : Subgroup X) (hSn : S.Normal) (hSs : IsSimpleGroup S)
     (hSnab : ∃ a b : S, a * b ≠ b * a) : False := by
-  have : Group.IsPerfect S := isPerfect_of_isSimpleGroup_of_noncomm hSnab
+  have : Group.IsPerfect S := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hSnab
   have hSR : S ≤ R := fun x hx => by
     have h := map_eq_one_of_commutator_eq_top
       Group.IsPerfect.commutator_eq_top ((QuotientGroup.mk' R).comp S.subtype) ⟨x, hx⟩
@@ -111,25 +115,6 @@ theorem center_SL_two_ne_bot {F : Type*} [Field F] (hF : ringChar F ≠ 2) :
     exact Ring.neg_one_ne_one_of_char_ne_two hF h00
   exact (ne_bot_iff_exists_ne_one).mpr ⟨⟨z, hz⟩, fun h => hz1 (congrArg Subtype.val h)⟩
 
-theorem center_ne_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center A ≠ ⊥) : center B ≠ ⊥ := by
-  obtain ⟨z, hz⟩ := (ne_bot_iff_exists_ne_one).mp h
-  refine (ne_bot_iff_exists_ne_one).mpr ⟨⟨e z, mem_center_iff.mpr fun b => ?_⟩, fun h' => ?_⟩
-  · obtain ⟨a, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, mem_center_iff.mp z.2 a]
-  · apply hz
-    apply Subtype.ext
-    apply e.injective
-    have h1 : e (z : A) = 1 := congrArg Subtype.val h'
-    rw [h1, Subgroup.coe_one, map_one]
-
-theorem exists_finset_card_four_of_le {F : Type*} [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hF)
-  exact ⟨t, ht⟩
-
 theorem not_normal_simple_of_SL_two_pair {F : Type} [Field F] (hF2 : ringChar F ≠ 2)
     (h4 : ∃ s : Finset F, s.card = 4) {X Rs Qa Qb : Subgroup (ModGL .G2 F)}
     (hRs : Rs = Qa ⊔ Qb) (hcomm : ⁅Qa, Qb⁆ = ⊥) (ea : SL2 F ≃* Qa) (eb : SL2 F ≃* Qb)
@@ -175,7 +160,7 @@ theorem not_normal_simple_toralCentralizer
     have h1 : 1 < Nat.card F := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
     obtain ⟨k, hk⟩ := hF
     omega
-  have h4 := exists_finset_card_four_of_le (F := F) (by omega)
+  have h4 := exists_finset_card_four_of_le (k := F) (by omega)
   have key : ∀ α β : Fin Tag.G2.rank → ℤ,
       ((b = ![-1, 1] ∧ α = ![0, 1] ∧ β = ![2, 3]) ∨ (b = ![1, -1] ∧ α = ![1, 0] ∧ β = ![1, 2]) ∨
         (b = ![-1, -1] ∧ α = ![1, 1] ∧ β = ![1, 3])) → False := by
@@ -220,7 +205,7 @@ theorem exists_mulEquiv_toralCentralizer_of_inner
   have hxG : x ∈ adjointGroup .G2 L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift .G2 L bL).1
   have hdb : baseChangeGL ι (rootDiagUnit .G2 a) = rootDiagUnit .G2 bL :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup .G2 F,
       x * baseChangeGL ι (h : ModGL .G2 F) * x⁻¹ = baseChangeGL ι (α h : ModGL .G2 F) := by
     intro h

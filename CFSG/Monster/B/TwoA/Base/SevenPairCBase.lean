@@ -216,14 +216,6 @@ theorem coe_unitW3 {k : ℕ} (hk : k < 5) :
     ((unitW3 k : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) = matW3 k := by
   rw [unitW3, dite_eq_left hk]
 
-theorem natCard_GL_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_two]
-  rfl
-
-theorem natCard_GL_three' : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_three]
-  rfl
-
 def witF2 (k : ℕ) : FA2 :=
   if k = 0 then ⟨⟨wit1, wit1_mem⟩, mem_FA2_of rfl rfl (by decide)⟩
   else ⟨⟨wit2, wit2_mem⟩, mem_FA2_of rfl rfl (by decide)⟩

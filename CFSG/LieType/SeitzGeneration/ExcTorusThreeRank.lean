@@ -9,6 +9,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusE7One
 public import CFSG.LieType.SeitzGeneration.ExcTorusE7Two
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8One
 public import CFSG.LieType.SeitzGeneration.ExcTorusE8Two
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,21 +17,6 @@ namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.PartOne.KE
-
-theorem orderOf_natCast_three {q : ℕ} (hq : ¬ 3 ∣ q) :
-    orderOf (q : ZMod 3) = 1 ∨ orderOf (q : ZMod 3) = 2 := by
-  have h0 : (q : ZMod 3) ≠ 0 := fun h => hq ((ZMod.natCast_eq_zero_iff q 3).1 h)
-  have h12 : (q : ZMod 3) = 1 ∨ (q : ZMod 3) = 2 := by
-    generalize (q : ZMod 3) = x at h0 ⊢
-    revert x
-    decide
-  rcases h12 with h | h
-  · left
-    rw [h]
-    exact orderOf_one
-  · right
-    rw [h]
-    exact orderOf_eq_prime (by decide) (by decide)
 
 theorem not_rankLE2_three_of_ge {G : Type*} [Group G] {m d : ℕ} (hm : 4 ≤ m) (hd : d ≤ 3)
     {E : Subgroup G} (hE : IsElemAbelian 3 E) (hle : 3 ^ m ≤ d * Nat.card E) :

@@ -87,7 +87,7 @@ theorem pieceCore_eq_map_perfectCore_centralizer (e : L ≃* StatedSp 3 K) (hK :
     (X := modelToG e (rootTorusSp K k)) (Y := YG) (centralizerPerfectCore_le_centralizer _)
     (UnitaryPilot.modelToG_mono e hT₄)
     (by rw [← UnitaryPilot.modelToG_sup]; exact UnitaryPilot.modelToG_mono e hfact),
-    perfectCore_inf_centralizer_eq_map hYE]
+    F4Pilot.perfectCore_inf_centralizer_eq_map hYE]
   have hcore : perfectCore (centralizer ((YG.subgroupOf (neighbourCore e k) :
       Subgroup (neighbourCore e k)) : Set (neighbourCore e k))) =
         (perfectCore (centralizer (Y : Set S))).map Φ' := by

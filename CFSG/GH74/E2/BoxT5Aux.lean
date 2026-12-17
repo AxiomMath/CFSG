@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.E2.BoxT5Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -61,7 +63,7 @@ theorem CommPair.odd_normal_bot (S : Setup K) (h : CommPair K A B) (N : Subgroup
   rw [eq_bot_iff]
   intro n hn
   rw [Subgroup.mem_bot]
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute h.commute n.2
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.commute n.2
   have hn' : ∀ (g : ↥(A ⊔ B)), g * n * g⁻¹ ∈ N := fun g => hN.conj_mem n hn g
   have ha1 : a = 1 := by
     refine S.centerFree_of h.convA a ha fun k hk => ?_
@@ -134,7 +136,7 @@ theorem CommPair.normalizer_ne_top (S : Setup K) (h : CommPair K A B) :
   · have hAn : A.Normal := by
       refine ⟨fun x hx g => ?_⟩
       have hg : g ∈ A ⊔ B := by rw [ht]; exact Subgroup.mem_top g
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute h.commute hg
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.commute hg
       have hbx := h.commute x hx b hb
       have : a * b * x * (a * b)⁻¹ = a * x * a⁻¹ := by
         calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
@@ -165,7 +167,7 @@ theorem CommPair.conj_normalizer (S : Setup K) (h : CommPair K A B) {n : G}
     · exact h.isCompIn_left S
     · exact h.isCompIn_right S
   have h1 := AS16.isCompIn_conj hM' n
-  have h2 : conjugate (A ⊔ B) n = A ⊔ B := (AS16.conjugate_eq_self_iff _ _).2 hn
+  have h2 : conjugate (A ⊔ B) n = A ⊔ B := (ASVolI.burnsideI8h_conjugate_eq_iff _ _).2 hn
   rw [h2] at h1
   exact h.comps_of_D S h1
 

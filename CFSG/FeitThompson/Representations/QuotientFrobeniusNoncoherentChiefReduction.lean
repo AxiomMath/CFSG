@@ -14,6 +14,10 @@ import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIndexDegr
 import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -28,8 +32,7 @@ open NormalInducedFamily NilpotentSectionCoherence CentralSectionCoherence Weigh
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 open FrobeniusQuotientLayer (FixesOnlyCommutatorCoset fixedPointFree_conjAbelianizationAut
-  conjAbelianizationAut_of_eq_self_iff abelianization_of_eq_one_iff
-  isCoherent_kerLayerIndFam_commutator)
+  conjAbelianizationAut_of_eq_self_iff isCoherent_kerLayerIndFam_commutator)
 open NormalLinearInduced (coe_mem_commutator_iff)
 open Subgroup QuotientGroup
 open scoped Pointwise
@@ -42,7 +45,7 @@ theorem mem_commutator_of_fixesOnlyCommutatorCoset [K.Normal]
     k ∈ (⁅K, K⁆ : Subgroup L) := by
   have h := fixedPointFree_conjAbelianizationAut hfree hu hu1 (Group.Abelianization.of ⟨k, hk⟩)
     ((conjAbelianizationAut_of_eq_self_iff u hk).2 hmem)
-  rw [abelianization_of_eq_one_iff] at h
+  rw [Quasithin.H13.A5.abel_of_eq_one_iff] at h
   simpa using (coe_mem_commutator_iff (K := K)).2 h
 
 theorem inf_centralizer_quotientFactor_eq_bot [K.Normal] (hfree : FixesOnlyCommutatorCoset K E)
@@ -170,15 +173,15 @@ theorem cfInner_subTauHom (hc : IsSubcoherent S tau R) {U : Set (L → ℂ)}
     (hUS : U ⊆ (S : Set (L → ℂ))) (f g : charSpanZero U) :
     cfInner (subTauHom hc hUS f : G → ℂ) (subTauHom hc hUS g : G → ℂ)
       = cfInner (f : L → ℂ) (g : L → ℂ) := by
-  rw [subTauHom_apply, subTauHom_apply, ← charInner_eq_cfInner, ← charInner_eq_cfInner]
-  exact hc.charInner_tau_tau _ (mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2) _
-    (mem_intSpanZeroAtOne_of_mem_charSpanZero hUS g.2)
+  rw [subTauHom_apply, subTauHom_apply, ← CoherentAntirealBlock.charInner_eq_cfInner, ← CoherentAntirealBlock.charInner_eq_cfInner]
+  exact hc.charInner_tau_tau _ (WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2) _
+    (WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero hUS g.2)
 
 theorem subTauHom_apply_one (hc : IsSubcoherent S tau R) {U : Set (L → ℂ)}
     (hUS : U ⊆ (S : Set (L → ℂ))) (f : charSpanZero U) :
     (subTauHom hc hUS f : G → ℂ) 1 = 0 := by
   rw [subTauHom_apply]
-  exact hc.tau_apply_one _ (mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2)
+  exact hc.tau_apply_one _ (WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2)
 
 end Baseline
 
@@ -231,7 +234,7 @@ include hinf
 theorem relIndex_commutator_self_le_of_not_isCoherent :
     (⁅K, K⁆ : Subgroup L).relIndex K ≤ 4 * Nat.card ↥E ^ 2 + 1 := by
   have h := relIndex_commutator_self_le_index_sq_of_not_isCoherent (E := E) hc hS hmul hfree hnc
-  rwa [index_eq_natCard_of_isComplement'
+  rwa [index_eq_card_of_isComplement'
     (isComplement'_of_mul_eq_univ_of_inf_eq_bot hmul hinf)] at h
 
 include hodd hK

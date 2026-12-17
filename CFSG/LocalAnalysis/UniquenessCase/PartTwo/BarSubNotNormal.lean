@@ -59,10 +59,10 @@ theorem uniqueMax_conjClosure_of_case34 (D : Data G) (h61 : UC6.R6_1 D)
       rcases hdata with ⟨hL2, -⟩ | ⟨hSz, -⟩
       · have : IsSimpleGroup (Bar2 (L 0)) :=
           S17.isSimpleGroup_bar2_of_isL2_or_isSz (Or.inl hL2)
-        exact uc22p21k_center_eq_bot hL0.2.2
+        exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL0.2.2
       · have : IsSimpleGroup (Bar2 (L 0)) :=
           S17.isSimpleGroup_bar2_of_isL2_or_isSz (Or.inr hSz)
-        exact uc22p21k_center_eq_bot hL0.2.2
+        exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL0.2.2
     have hbd : p ∣ Nat.card (Bar2 (L 0)) := by
       rcases hdata with ⟨hL2, rfl⟩ | ⟨hSz, rfl⟩
       · exact S17.dvd_card_bar2_of_isL2 hL2 (by norm_num)

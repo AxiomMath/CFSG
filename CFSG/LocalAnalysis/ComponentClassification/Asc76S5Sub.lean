@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Chain
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem1
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,51 +18,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 
 variable {G : Type} [Group G]
 
-theorem card_subgroupOf {X H : Subgroup G} (hXH : X ≤ H) :
-    Nat.card (X.subgroupOf H) = Nat.card X :=
-  Nat.card_congr (subgroupOfEquivOfLe hXH).toEquiv
-
-theorem subgroupOf_inf_subgroupOf (X Y H : Subgroup G) :
-    X.subgroupOf H ⊓ Y.subgroupOf H = (X ⊓ Y).subgroupOf H := by
-  ext x
-  simp [mem_subgroupOf]
-
-theorem rightConjugate_subgroupOf (X H : Subgroup G) (h : H) :
-    rightConjugate (X.subgroupOf H) h = (rightConjugate X h).subgroupOf H := by
-  ext y
-  rw [mem_rightConjugate_iff, mem_subgroupOf, mem_subgroupOf, mem_rightConjugate_iff]
-  simp
-
-theorem mem_normalizer_subgroupOf_iff {X H : Subgroup G} (hXH : X ≤ H) (h : H) :
-    h ∈ normalizer ((X.subgroupOf H : Subgroup H) : Set H) ↔
-      (h : G) ∈ normalizer (X : Set G) := by
-  constructor
-  · intro hh
-    rw [mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have := (mem_normalizer_iff.mp hh ⟨x, hXH hx⟩).mp (show (⟨x, hXH hx⟩ : H) ∈ X.subgroupOf H
-        from hx)
-      exact this
-    · intro hx
-      have hxH : x ∈ H := by
-        have h1 := H.mul_mem (H.mul_mem (H.inv_mem h.2) (hXH hx)) h.2
-        simpa [mul_assoc] using h1
-      have := (mem_normalizer_iff.mp hh ⟨x, hxH⟩).mpr (show h * ⟨x, hxH⟩ * h⁻¹ ∈ X.subgroupOf H
-        from hx)
-      exact this
-  · intro hh
-    rw [mem_normalizer_iff]
-    intro y
-    rw [mem_subgroupOf, mem_subgroupOf]
-    exact mem_normalizer_iff.mp hh y
-
-theorem normalizer_subgroupOf {X H : Subgroup G} (hXH : X ≤ H) :
-    normalizer ((X.subgroupOf H : Subgroup H) : Set H) = (normalizer (X : Set G)).subgroupOf H := by
-  ext h
-  rw [mem_normalizer_subgroupOf_iff hXH, mem_subgroupOf]
-
 theorem isSylowOf_subgroupOf_iff [Finite G] {P X H : Subgroup G} (hPH : P ≤ H) (hXH : X ≤ H) :
     IsSylowOf 2 (P.subgroupOf H) (X.subgroupOf H) ↔ IsSylowOf 2 P X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -67,7 +27,7 @@ theorem isSylowOf_subgroupOf_iff [Finite G] {P X H : Subgroup G} (hPH : P ≤ H)
 theorem oUpperTwoPrime_subgroupOf {X H : Subgroup G} (hXH : X ≤ H) :
     oUpperTwoPrime (X.subgroupOf H) = (oUpperTwoPrime X).subgroupOf H := by
   apply map_injective H.subtype_injective
-  rw [subgroupOf_map_subtype, inf_eq_left.mpr ((oUpperTwoPrime_le X).trans hXH), oUpperTwoPrime,
+  rw [subgroupOf_map_subtype, inf_eq_left.mpr ((AS81.oUpper_le' X).trans hXH), oUpperTwoPrime,
     oUpperTwoPrime, MonoidHom.map_closure]
   congr 1
   ext x
@@ -77,10 +37,6 @@ theorem oUpperTwoPrime_subgroupOf {X H : Subgroup G} (hXH : X ≤ H) :
     exact ⟨hy, k, by simpa using congrArg Subtype.val hk⟩
   · rintro ⟨hx, k, hk⟩
     exact ⟨⟨x, hXH hx⟩, ⟨hx, k, Subtype.ext (by simpa using hk)⟩, rfl⟩
-
-theorem tightlyEmbedded_subgroupOf {K₀ H : Subgroup G} (hK : TightlyEmbedded K₀)
-    (hKH : K₀ ≤ H) : TightlyEmbedded (K₀.subgroupOf H) :=
-  StandardSubgroupAPI.tightlyEmbedded_subgroupOf hKH hK
 
 theorem normalClosure_subgroupOf_eq_top {K₀ H : Subgroup G} (hKH : K₀ ≤ H)
     (hst : ncIn K₀ H = H) : normalClosure ((K₀.subgroupOf H : Subgroup H) : Set H) = ⊤ := by
@@ -102,12 +58,6 @@ theorem normalClosure_subgroupOf_eq_top {K₀ H : Subgroup G} (hKH : K₀ ≤ H)
   rw [← this]
   exact hy
 
-theorem isSzOrU3_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h : IsSzOrU3 Y) :
-    IsSzOrU3 X := by
-  rcases h with ⟨a, ha, ⟨f⟩⟩ | ⟨b, hb, ⟨f⟩⟩
-  · exact Or.inl ⟨a, ha, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨b, hb, ⟨e.trans f⟩⟩
-
 variable [Finite G]
 
 theorem standardComponentOddCore_eq_bot_of {H : Subgroup G}
@@ -117,7 +67,7 @@ theorem standardComponentOddCore_eq_bot_of {H : Subgroup G}
   rintro M ⟨hM, hodd⟩
   have hNH : H ≤ normalizer ((M.map H.subtype : Subgroup G) : Set G) := by
     intro h hh
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨_, ⟨m, hm, rfl⟩, rfl⟩
     refine ⟨⟨h, hh⟩ * m * (⟨h, hh⟩ : H)⁻¹, hM.conj_mem m hm _, ?_⟩
     simp [MulAut.conj_apply]
@@ -139,13 +89,13 @@ theorem normal_or_isSzOrU3_of_theorem4 (h4 : Asc76Theorem4) {K₀ H : Subgroup G
   have hRH : R ≤ H := hR.le.trans hKH
   have hR' : IsSylowOf 2 (R.subgroupOf H) K' := (isSylowOf_subgroupOf_iff hRH hKH).mpr hR
   have hm' : 1 < Open.pRank 2 (R.subgroupOf H) := by
-    obtain ⟨E, hER, hE, hE4⟩ := Asc76X.exists_fourGroup_le hm
+    obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four hm
     refine Asc76X.one_lt_pRank_of_fourGroup (E := E.subgroupOf H) (fun x hx => hER hx) ?_ ?_
     · exact Asc76X.isElemAbelian_of_mulEquiv (subgroupOfEquivOfLe (hER.trans hRH)).symm hE
-    · rw [card_subgroupOf (hER.trans hRH), hE4]
+    · rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hER.trans hRH), hE4]
   have hΦ' : ¬ IsElemAbelian 2 (R.subgroupOf H) := fun h =>
     hΦ (Asc76X.isElemAbelian_of_mulEquiv (subgroupOfEquivOfLe hRH) h)
-  have hK' : TightlyEmbedded K' := tightlyEmbedded_subgroupOf hK hKH
+  have hK' : TightlyEmbedded K' := Sec4.tightlyEmbedded_subgroupOf hK hKH
   have hG' : normalClosure (K' : Set H) = ⊤ := normalClosure_subgroupOf_eq_top hKH hst
   have hK2' : oUpperTwoPrime K' = K' := by rw [hK'def, oUpperTwoPrime_subgroupOf hKH, hK2]
   have hO' : standardComponentOddCore H = ⊥ := standardComponentOddCore_eq_bot_of hO
@@ -153,18 +103,18 @@ theorem normal_or_isSzOrU3_of_theorem4 (h4 : Asc76Theorem4) {K₀ H : Subgroup G
       Subgroup H)) → SylowNormalizes (rightConjugate K' g) K' := by
     intro g heven
     have hKgH : rightConjugate K₀ g ≤ H := AschbacherTheorem3.rightConjugate_le_of_mem hKH g.2
-    rw [hK'def, rightConjugate_subgroupOf, normalizer_subgroupOf hKH, subgroupOf_inf_subgroupOf,
-      card_subgroupOf (inf_le_left.trans hKgH)] at heven
+    rw [hK'def, CGT.PushingUpLit.LIT.Foote.rightConjugate_subgroupOf', normalizer_subgroupOf hKH, subgroupOf_inf_subgroupOf,
+      LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hKgH)] at heven
     obtain ⟨S, hS, hSN⟩ := hstar g g.2 heven
-    refine ⟨S.subgroupOf H, ?_, fun x hx => (mem_normalizer_subgroupOf_iff hKH x).mpr (hSN hx)⟩
-    rw [hK'def, rightConjugate_subgroupOf]
+    refine ⟨S.subgroupOf H, ?_, fun x hx => (mem_normalizer_subgroupOf_iff' hKH x).mpr (hSN hx)⟩
+    rw [hK'def, CGT.PushingUpLit.LIT.Foote.rightConjugate_subgroupOf']
     exact (isSylowOf_subgroupOf_iff (hS.le.trans hKgH) hKgH).mpr hS
   have hset := Asc76X.sec3Setting_of_tightlyEmbedded hK' hG' hK2' hO' hstar' hR' hm' hΦ'
   obtain ⟨-, h2⟩ := h4 H _ hset K' ⟨1, rightConjugate_one K'⟩
   rcases h2 with hn | ⟨hsz, hsyl⟩
   · left
     intro h hh
-    refine (mem_normalizer_subgroupOf_iff hKH ⟨h, hh⟩).mp ?_
+    refine (mem_normalizer_subgroupOf_iff' hKH ⟨h, hh⟩).mp ?_
     rw [mem_normalizer_iff]
     intro y
     constructor
@@ -175,7 +125,7 @@ theorem normal_or_isSzOrU3_of_theorem4 (h4 : Asc76Theorem4) {K₀ H : Subgroup G
       simpa [mul_assoc] using this
   · right
     have hsz' : IsSzOrU3 (⊤ : Subgroup H) := hG' ▸ hsz
-    refine ⟨isSzOrU3_of_mulEquiv (Subgroup.topEquiv (G := H)).symm hsz', ?_⟩
+    refine ⟨Asc76X.isSzOrU3_of_mulEquiv (Subgroup.topEquiv (G := H)).symm hsz', ?_⟩
     have h' : IsSylowOf 2 (R.subgroupOf H) (H.subgroupOf H) := by
       rw [subgroupOf_self]
       exact hG' ▸ hsyl _ hR'

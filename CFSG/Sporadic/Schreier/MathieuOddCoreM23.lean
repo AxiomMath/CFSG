@@ -1,8 +1,18 @@
 module
 
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
 public import CFSG.Sporadic.Schreier.M23Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+public import CFSG.Sporadic.Mathieu.Simple
+public import CFSG.Sporadic.Schreier.M23Base
+public meta import CFSG.Sporadic.Schreier.M23Base
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public meta import CFSG.Sporadic.Schreier.Outer
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 
@@ -30,8 +40,8 @@ theorem m23_rep_data1 :
       Nat.card m23CentQ1.originalSubgroup = 2688 ∧
       OddWitness m23CentQ1.originalSubgroup 21 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m23_oddcore_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m23_oddcore_cent1
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M23OC.cover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M23OC.cent1
   refine ⟨evalCodes_mem _ m23_gens_mem _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m23InvReps_eq]; simp))
@@ -47,7 +57,7 @@ theorem m23_involution_centralizer_witness :
       OddWitness (centralizerIn NativeSporadic.M23 u) mu := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, hKw1⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -77,7 +87,7 @@ theorem m23_inner_oddCore
 theorem m23_gens_not_comm :
     m23GenA * m23GenB ≠ m23GenB * m23GenA := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hoa, hob, hws, -⟩ := m23_oddcore_aut
+  obtain ⟨hoa, hob, hws, -⟩ := CertificateChecks.KernelSporSch.M23OC.aut
   have ha' : orderOf m23PermA = 2 :=
     (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hoa
   have hb' : orderOf m23PermB = 4 :=
@@ -90,16 +100,12 @@ theorem m23_gens_not_comm :
   rw [evalW_commutator] at hc
   exact mul_ne_mul_of_orderOf_commutator hc (by norm_num)
 
-theorem m23_center_eq_bot' :
-    Subgroup.center NativeSporadic.M23 = ⊥ :=
-  center_eq_bot_of_simple fam_m23_simplicity.2.2 m23_gens_not_comm
-
 theorem m23_mulAut_card :
     Nat.card (MulAut NativeSporadic.M23) ≤ Nat.card NativeSporadic.M23 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, -, -⟩ := m23_oddcore_cover
-  obtain ⟨hoa, hob, hws, htot⟩ := m23_oddcore_aut
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
+  obtain ⟨hoa, hob, hws, htot⟩ := CertificateChecks.KernelSporSch.M23OC.aut
   rw [m23InvReps_eq] at hok htot
   obtain ⟨hr1, hro1, -, -, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -112,7 +118,7 @@ theorem m23_mulAut_card :
   have hwr : WordsRel m23AutWords m23PermA m23PermB :=
     (wordsTest_iff perm_faithful (rep_toTable hn _) (rep_toTable hn _) ha' hb' (by norm_num)
       (by norm_num) hpos).1 hws
-  have hbound := card_mulAut_le_wordPairs m23GenA m23GenB (closure_pair_eq_top m23_eq_closure _ _)
+  have hbound := card_mulAut_le_wordPairs m23GenA m23GenB (closure_pair_top m23_eq_closure _ _)
     m23AutWords ((wordsRel_coe (H := NativeSporadic.M23) m23AutWords m23GenA m23GenB).1 hwr)
   have hoa' : orderOf m23GenA = 2 := by rw [← Subgroup.orderOf_coe]; exact ha'
   have hob' : orderOf m23GenB = 4 := by rw [← Subgroup.orderOf_coe]; exact hb'
@@ -132,6 +138,6 @@ theorem m23_mulAut_card :
 theorem m23_outer_oddCore
     (α : MulAut NativeSporadic.M23) (_hα2 : α * α = 1)
     (hα : α ∉ inner NativeSporadic.M23) : CFSG.oddCore (fixSub α) = ⊥ :=
-  (outer_vacuous_of_card_le m23_center_eq_bot' m23_mulAut_card α hα).elim
+  (outer_vacuous_of_card_le ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card α hα).elim
 
 end CFSG.Sporadic.Schreier

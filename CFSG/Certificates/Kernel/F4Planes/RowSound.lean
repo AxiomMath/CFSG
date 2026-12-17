@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.F4Syl3.RelSound
 public import CFSG.RankThree.PartOne.SEITZX.F4Two
 import all CFSG.Certificates.Kernel.F4SaltSound
 import all CFSG.LieType.Simplicity.TitsBits
+import CFSG.Shared.LieType.Ree.EndoRoots
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -214,14 +216,14 @@ theorem rowG_sound (hK : Nat.card K = 2) {s : Fin 4 → adjointGroup ReeTag.F4.t
       exact htok k (hidx k hk)
   rw [eq_top_iff, ← closure_xElement_yElement (τ := ReeTag.F4.tag) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c', rfl | rfl⟩
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have hi : i.val < 4 := i.2
       have := htarg i.val (by omega)
       rwa [show targetWord i.val = targetWord (⟨i.val, hi⟩ : Fin 4).val from rfl,
         evalG_targetWord_x (K := K) ⟨i.val, hi⟩] at this
-  · rcases eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
+  · rcases eq_zero_or_one_of_card_two hK c' with rfl | rfl
     · rw [show yElement (τ := ReeTag.F4.tag) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact one_mem _
@@ -229,7 +231,7 @@ theorem rowG_sound (hK : Nat.card K = 2) {s : Fin 4 → adjointGroup ReeTag.F4.t
       have := htarg (i.val + 4) (by omega)
       rw [show targetWord (i.val + 4) = targetWord ((⟨i.val, hi⟩ : Fin 4).val + 4) from rfl,
         evalG_targetWord_y (K := K) ⟨i.val, hi⟩] at this
-      rw [yElement_one_eq]
+      rw [AGLEmbedding.yElement_one_eq]
       exact this
 
 theorem rowP_sound (hK : Nat.card K = 2) {s : Fin 4 → adjointGroup ReeTag.F4.tag K}

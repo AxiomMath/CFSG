@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpCases
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoDescentField
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpHeis_2
 
 public section
 
@@ -14,28 +17,11 @@ open CFSG.ComponentClassification.CatalogueBLinearTwoDescent (exists_norm_unit)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-private lemma spForm_add_right (y z w : Fin r ⊕ Fin r → K) :
-    spForm y (z + w) = spForm y z + spForm y w := by
-  unfold spForm
-  rw [Matrix.mulVec_add, dotProduct_add]
-
-private lemma spForm_smul_right (c : K) (y z : Fin r ⊕ Fin r → K) :
-    spForm y (c • z) = c * spForm y z := by
-  unfold spForm
-  rw [Matrix.mulVec_smul, dotProduct_smul]
-  rfl
-
-private lemma map_vec_sigma (σ : K ≃+* K) (M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
-    (y : Fin r ⊕ Fin r → K) :
-    (fun i => σ ((M *ᵥ y) i)) = M.map σ *ᵥ (fun i => σ (y i)) := by
-  funext i
-  exact RingHom.map_mulVec σ.toRingHom M y i
-
 private lemma spForm_map (σ : K ≃+* K) (y z : Fin r ⊕ Fin r → K) :
     spForm (fun i => σ (y i)) (fun i => σ (z i)) = σ (spForm y z) := by
   have h1 : (fun i => σ ((formJ r K *ᵥ z) i)) =
       formJ r K *ᵥ (fun i => σ (z i)) := by
-    rw [map_vec_sigma, formJ_map]
+    rw [coord_mulVec, formJ_map]
   unfold spForm
   rw [← h1]
   exact (RingHom.map_dotProduct σ.toRingHom y (formJ r K *ᵥ z)).symm
@@ -59,28 +45,14 @@ private lemma spT_smul_right (c : K) (d a : Fin r ⊕ Fin r → K) :
   unfold spT
   rw [vecMulVec_smul_left]
 
-private lemma spT_smul_left (c : K) (d a : Fin r ⊕ Fin r → K) :
-    spT (c • d) a = c • spT d a := by
-  unfold spT
-  rw [Matrix.mulVec_smul, vecMulVec_smul_right]
-
 private lemma spN_smul_left (c : K) (a d : Fin r ⊕ Fin r → K) :
     spN (c • a) d = c • spN a d := by
   unfold spN
   rw [spT_smul_right, spT_smul_left, smul_add]
 
-private lemma spN_smul_right (c : K) (a d : Fin r ⊕ Fin r → K) :
-    spN a (c • d) = c • spN a d := by
-  rw [spN_comm a (c • d), spN_smul_left, spN_comm d a]
-
 private lemma spN_smul_smul (c c' : K) (a d : Fin r ⊕ Fin r → K) :
     spN (c • a) (c' • d) = (c * c') • spN a d := by
   rw [spN_smul_left, spN_smul_right, smul_smul]
-
-private lemma apply_apply_eq_of_sq_eq_one {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (x : K) :
-    σ (σ x) = x := by
-  have h := congrArg (fun e : K ≃+* K => e x) hσ2
-  simpa [pow_two] using h
 
 private lemma exists_fixed_of_semilinear
     {σ : K ≃+* K} (hσ : σ ≠ 1) (hσ2 : σ ^ 2 = 1)
@@ -102,7 +74,7 @@ private lemma exists_fixed_of_semilinear
     intro h
     exact ht (sub_eq_zero.mp h).symm
   have hσθ : σ (t - σ t) = -(t - σ t) := by
-    rw [map_sub, apply_apply_eq_of_sq_eq_one hσ2, neg_sub]
+    rw [map_sub, sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2, neg_sub]
   by_cases hzy : y + k y = 0
   · have hky : k y = -y := eq_neg_of_add_eq_zero_right hzy
     refine ⟨(t - σ t) • y, hP_smul _ y hy, smul_ne_zero hθ0 hy0, ?_⟩
@@ -131,7 +103,7 @@ private lemma semilinear_smul (σ : K ≃+* K) (B : Matrix (Fin r ⊕ Fin r) (Fi
 private lemma semilinear_involutive (σ : K ≃+* K) (B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
     (hB : B * B.map σ = 1) (hσσ : ∀ x, σ (σ x) = x) (y : Fin r ⊕ Fin r → K) :
     B *ᵥ (fun i => σ ((B *ᵥ (fun i => σ (y i))) i)) = y := by
-  rw [map_vec_sigma]
+  rw [coord_mulVec]
   have h1 : (fun i => σ (σ (y i))) = y := funext fun i => hσσ (y i)
   rw [h1, Matrix.mulVec_mulVec, hB, Matrix.one_mulVec]
 
@@ -154,7 +126,7 @@ theorem exists_spN_inv_field [Finite K] (hr : 1 ≤ r) (A : GL (Fin r ⊕ Fin r)
   classical
   have : Nonempty (Fin r ⊕ Fin r) := ⟨Sum.inl ⟨0, by omega⟩⟩
   have : NeZero r := ⟨by omega⟩
-  have hσσ : ∀ x : K, σ (σ x) = x := fun x => apply_apply_eq_of_sq_eq_one hσ2 x
+  have hσσ : ∀ x : K, σ (σ x) = x := fun x => sigma_apply_apply_of_sq_eq_one_twistedE6 hσ2 x
   have hAinv_mul : ((A⁻¹ : GL (Fin r ⊕ Fin r) K) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) * (A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) =
       1 := by

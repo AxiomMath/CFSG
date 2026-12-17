@@ -26,20 +26,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggLabelIso_twA3_cases {m : ℕ} {lab : LargeEvenLabel}
-    (h : GGLabelIso ⟨.twA, 3, m⟩ lab) : lab = ⟨.twA, 3, m⟩ ∨ lab = ⟨.twD, 3, m⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  unfold GGLabelIso at h
-  rcases h with h | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h⟩ | ⟨h, -⟩ | ⟨-, h⟩
-  · exact Or.inl h.symm
-  · rcases h with h | h <;> cases h
-  · cases h
-  · cases h
-  · cases h
-  · exact Or.inr h
-  · cases h
-  · cases h
-
 theorem ggQ2TablePAtLTwA3_of_known (hRig : GGLabelRigidInput)
     (hKn : GGTablePKnownRK GGRegimeLine) (h1 : GGB36StepOne)
     (hQ : GGPCompCentQuasisimple fun _ => True) (hP : GGStdSubPrimeInput) :
@@ -58,7 +44,7 @@ theorem ggQ2TablePAtLTwA3_of_known (hRig : GGLabelRigidInput)
   obtain ⟨labJ', labL', hΛJ', hΛL', hrow, hhJ', hhL'⟩ :=
     ggTPNRow_atL_line hRig hKn hQ hc hL2 hpJ hn.2.1 hI1' hcard hΛJ hTJ hhJ
   have hisoJ := hRig _ labJ' _ hΛJ hΛJ' hhJ hhJ'
-  have hJ' := ggLabelIso_twA3_cases hisoJ
+  have hJ' := ggLabelIso_twA3_left hisoJ
   obtain ⟨labL, hΛL, hhL, -, -, -, -, -, hqL, -⟩ := largeEvenMarking_exists_hasLabel hL2
   have hnL : labL.n = 1 := by
     have h1' : 1 ≤ labL.n := hΛL.1
@@ -100,7 +86,7 @@ theorem ggQ2TablePAtLTwA3_of_known (hRig : GGLabelRigidInput)
       exfalso
       obtain ⟨labJ'', hB36, hΛJ'', hhJ''⟩ :=
         h1 G 3 B Bs x L D J hc hInn rfl labL' hΛL' (Or.inr htw) hhL'
-      rcases ggLabelIso_twA3_cases (hRig _ labJ'' _ hΛJ hΛJ'' hhJ hhJ'') with h | h <;>
+      rcases ggLabelIso_twA3_left (hRig _ labJ'' _ hΛJ hΛJ'' hhJ hhJ'') with h | h <;>
       · rw [h] at hB36
         simp [GGB36JLabel, htw] at hB36
   · have hn1 : labJ'.n = 1 := by

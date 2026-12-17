@@ -33,12 +33,9 @@ theorem N_conj_oddCoreImage (ht : t ∈ N) :
 
 end Local
 
-theorem η_mul_self
-    (a : ℕ) : η a * η a = 1 := by rw [← η_xor, Nat.xor_self, η_zero]
-
 theorem orderOf_η
     {a : ℕ} (ha : a < 2048) (ha0 : a ≠ 0) : orderOf (η a) = 2 := by
-  refine orderOf_eq_prime (by rw [sq, η_mul_self]) fun h => ha0 ?_
+  refine orderOf_eq_prime (by rw [sq, Quasithin.H13.J4Classes.η_mul_self]) fun h => ha0 ?_
   exact η_injOn ha (by norm_num) (h.trans η_zero.symm)
 
 end CFSG.Sporadic.J4Schreier

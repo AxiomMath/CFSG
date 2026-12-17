@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiCentralCover
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankTransport
 public import CFSG.StronglyEmbedded.BenderBorelTransport
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureBasic
+import CFSG.Mathlib.Algebra.Group.Action.Faithful
+import CFSG.Mathlib.Algebra.Group.Action.Prod
 
 public noncomputable section
 
@@ -183,10 +185,6 @@ theorem of_equiv {Y : Type*} [MulAction G Y] (h : SuzukiPointAction G X q α β 
   · rw [hsmul, Equiv.symm_apply_apply] at h₁ h₂
     exact h.swap w h₁ h₂
 
-theorem faithfulSMul_of_equiv {Y : Type*} [MulAction G Y] [FaithfulSMul G X] (f : X ≃ Y)
-    (hf : ∀ (g : G) (x : X), f (g • x) = g • f x) : FaithfulSMul G Y :=
-  ⟨fun {g₁ g₂} hg => eq_of_smul_eq_smul fun x => f.injective (by rw [hf, hf, hg])⟩
-
 theorem map {G' Y : Type*} [Group G'] [MulAction G' Y] [Finite G]
     (h : SuzukiPointAction G X q α β U T) (e : G ≃* G') (f : X ≃ Y)
     (hf : ∀ (g : G) (x : X), f (g • x) = e g • f x) :
@@ -287,10 +285,6 @@ theorem conj [Finite G] (h : SuzukiPointAction G X q α β U T) (g : G) :
     rw [MulAction.toPerm_apply, MulAction.toPerm_apply, MulAut.conj_apply, smul_smul, smul_smul,
       inv_mul_cancel_right]
 
-theorem faithfulSMul_of_mulEquiv {H : Type*} [Group H] [MulAction H X] [FaithfulSMul H X]
-    (e : H ≃* G) (he : ∀ (g : G) (x : X), g • x = e.symm g • x) : FaithfulSMul G X :=
-  ⟨fun {g₁ g₂} hg => e.symm.injective (eq_of_smul_eq_smul fun x => by rw [← he, ← he, hg])⟩
-
 theorem exists_equiv_quotient (h : SuzukiPointAction G X q α β U T) :
     ∃ f : X ≃ G ⧸ MulAction.stabilizer G α,
       (∀ (g : G) (x : X), f (g • x) = g • f x) ∧ f α = QuotientGroup.mk 1 := by
@@ -354,7 +348,7 @@ theorem suzukiPointAction_cosets_of_mulEquiv {G : Type*} [Group G]
   have h := (suzukiPointAction_suzukiGroup hK).of_mulEquiv e.symm he
   have hfaith : 1 ≤ a → FaithfulSMul G (suzukiOmegaSub hK) := fun ha => by
     have := faithfulSMul_suzukiOmegaSub ha hK
-    exact SuzukiPointAction.faithfulSMul_of_mulEquiv e.symm he
+    exact faithfulSMul_of_mulEquiv e.symm he
   obtain ⟨P, hP⟩ := h.exists_sylow
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G P Q
   have hU : ((suzukiU a K).map e.symm.toMonoidHom).map (MulAut.conj g).toMonoidHom =

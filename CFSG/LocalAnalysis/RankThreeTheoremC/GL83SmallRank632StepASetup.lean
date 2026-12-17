@@ -31,17 +31,11 @@ private theorem stepASetup_exists_minimal_normal {Y : Type*} [Group Y] [Finite Y
   · exact Or.inl h
   · exact Or.inr (le_antisymm hle (hmin ⟨hM', hle.trans hND, h⟩ hle))
 
-private theorem stepASetup_le_comap {M : Type*} [Group M] (R : Subgroup M) [R.Normal]
-    (N : Subgroup (M ⧸ R)) : R ≤ N.comap (QuotientGroup.mk' R) := fun x hx => by
-  change QuotientGroup.mk' R x ∈ N
-  rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr hx]
-  exact N.one_mem
-
 private theorem stepASetup_isSolvable_comap {M : Type*} [Group M] (R : Subgroup M) [R.Normal]
     [Group.IsSolvable R] (N : Subgroup (M ⧸ R)) (hN : ∀ a b : N, a * b = b * a) :
     Group.IsSolvable (N.comap (QuotientGroup.mk' R)) := by
   have : Group.IsSolvable N := Group.isSolvable_of_comm hN
-  refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion (stepASetup_le_comap R N))
+  refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion (QuotientGroup.le_comap_mk' R N))
     ((QuotientGroup.mk' R).subgroupComap N) fun x hx => ?_
   have hx1 : QuotientGroup.mk' R x.1 = 1 := congrArg Subtype.val hx
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx1
@@ -65,7 +59,7 @@ private theorem stepASetup_nonabelian {M : Type*} [Group M] {D R : Subgroup M} [
     have hx' : x = d * (d⁻¹ * x) := by group
     rw [hx']
     exact mul_mem hdD (hRD hdx)
-  have hPR := hmax _ (Subgroup.Normal.comap inferInstance _) hPD hsolv (stepASetup_le_comap R N)
+  have hPR := hmax _ (Subgroup.Normal.comap inferInstance _) hPD hsolv (QuotientGroup.le_comap_mk' R N)
   refine hN1 (eq_bot_iff.mpr fun y hy => ?_)
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective R y
   have hxR : x ∈ R := hPR hy

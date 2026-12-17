@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.S1549EA
 public import CFSG.Quasithin.Background.FLcLn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,13 +15,13 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 theorem lnInvariantParabolic_holds : LnInvariantParabolic := by
   intro A _ _ L X S P₀ P hiso hLX hLn hS hXLS hne hO2 hpar hP₀n hSP hPL hPn hcard
-  have hXn : X ≤ Subgroup.normalizer (L : Set A) := FLc.le_normalizer_of_conj_mem hLn
+  have hXn : X ≤ Subgroup.normalizer (L : Set A) := CFSG.le_normalizer_of_conj hLn
   have hBL : IsSylowTwoOf (S ⊓ L) L := B6.isSylowTwoOf_inf_normal hS hLX hXn
   obtain ⟨iso⟩ := hiso
   obtain ⟨D⟩ := FLc.exists_borelIso (n := 4) (by norm_num) hBL
     (iso.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 (ZMod 2)).symm)
   have hBN₀ : S ⊓ L ≤ Subgroup.normalizer (P₀ : Set A) :=
-    inf_le_left.trans (FLc.le_normalizer_of_conj_mem' hP₀n)
+    inf_le_left.trans (CFSG.le_normalizer_of_conj hP₀n)
   obtain ⟨hBP₀, hP₀L, hunique⟩ := FLc.minParabolic_transfer hpar hBL hBN₀
   obtain ⟨x₀, hx₀, hx₀P, hx₀u⟩ :=
     D.exists_unique_node_of_unique_max hBL.1 hBP₀ hP₀L hunique

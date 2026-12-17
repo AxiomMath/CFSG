@@ -11,17 +11,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Torality
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem torusGroup_le_adjointGroup_aux
-    {τ : Tag} {K : Type} [Field K] :
-    torusGroup τ K ≤ adjointGroup τ K :=
-  (Subgroup.closure_le _).2 fun _ ⟨p, hp⟩ => hp ▸ torusElt_mem_adjointGroup p.1 p.2
-
-private theorem torusGroup_mul_comm_aux
-    {τ : Tag} {K : Type} [Field K] {h h' : ModGL τ K}
-    (hh : h ∈ torusGroup τ K) (hh' : h' ∈ torusGroup τ K) : h * h' = h' * h := by
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
-  exact rootDiagUnit_mul_comm_of_mem_torusGroup b hh'
-
 private theorem monoidHom_eq_one_of_pow_surjective
     {A Q : Type*} [Group A] [Group Q] [Finite Q]
     (hroot : ∀ a : A, ∀ n : ℕ, 0 < n → ∃ b : A, b ^ n = a)
@@ -89,7 +78,7 @@ theorem mem_familyGroup_of_conj_mem_torusGroup
   let S : Subgroup (ModGL τ L) := T.comap (MulAut.conj g).toMonoidHom
   let M : Subgroup (ModGL τ L) := familyGroup (fun _ : Unit => a)
   let C : Subgroup (ModGL τ L) := familyCentralizer τ L (fun _ : Unit => a)
-  have hT_le_adj : T ≤ adjointGroup τ L := torusGroup_le_adjointGroup_aux
+  have hT_le_adj : T ≤ adjointGroup τ L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
   have hdS : rootDiagUnit τ a ∈ S := by
     rw [Subgroup.mem_comap]
     simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hx
@@ -107,7 +96,7 @@ theorem mem_familyGroup_of_conj_mem_torusGroup
     convert hmem using 1
     group
   have hT_comm : ∀ h ∈ T, ∀ h' ∈ T, h * h' = h' * h := fun h hh h' hh' =>
-    torusGroup_mul_comm_aux hh hh'
+    RankThree.Chevalley.commute_of_mem_torusGroup hh hh'
   have hS_comm : ∀ s ∈ S, ∀ s' ∈ S, s * s' = s' * s := by
     intro s hs s' hs'
     have hsT : g * s * g⁻¹ ∈ T := by

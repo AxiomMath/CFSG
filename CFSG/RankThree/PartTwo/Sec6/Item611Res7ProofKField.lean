@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Notation
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,20 +24,6 @@ open CFSG.GorensteinWalter (PSL2)
 namespace Res611Res7
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem theta_inf_le_theta {P K : Subgroup G} (hPK : P ≤ K) :
-    inSubgroup (aschbacherSolvableCore 3) K ⊓ P ≤ inSubgroup (aschbacherSolvableCore 3) P := by
-  obtain ⟨hθs, hθ3⟩ := theta_solvable_and_not_dvd K
-  set N := inSubgroup (aschbacherSolvableCore 3) K ⊓ P with hN
-  have hPN : P ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-    Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_theta K (hPK hx), Subgroup.le_normalizer hx⟩
-  have hNsol : Group.IsSolvable N :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := Subgroup.inclusion (inf_le_left : N ≤ inSubgroup (aschbacherSolvableCore 3) K))
-      (Subgroup.inclusion_injective _)
-  have hN3 : ¬ 3 ∣ Nat.card N := fun h => hθ3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
-  exact le_theta_of_normal inf_le_right hPN hNsol hN3
 
 theorem card_quotient_dvd_card_map {P K : Subgroup G} (hPK : P ≤ K) :
     Nat.card (P ⧸ aschbacherSolvableCore 3 P) ∣
@@ -59,7 +46,7 @@ theorem card_quotient_dvd_card_map {P K : Subgroup G} (hPK : P ≤ K) :
       exact hp
     have h2 : (p : G) ∈ inSubgroup (aschbacherSolvableCore 3) K ⊓ P :=
       ⟨⟨_, h1, rfl⟩, p.2⟩
-    obtain ⟨y, hy, hyp⟩ := theta_inf_le_theta hPK h2
+    obtain ⟨y, hy, hyp⟩ := Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le hPK h2
     rwa [show y = p from Subtype.ext hyp] at hy
   have hP1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hrange] at hP1
@@ -132,15 +119,6 @@ theorem le_sec11K_of_isPGroup_two {L : Subgroup G} {d : G}
     QuotientGroup.eq_one_iff] at hdvd
   exact ⟨t', hdvd, rfl⟩
 
-theorem not_forall_commute_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ ∀ x y : Q, x * y = y * x := by
-  intro h
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h x y]
-
 end Res611Res7
 
 open Res611Res7
@@ -184,7 +162,7 @@ theorem Res611Res7.exists_sec11K_quotient_psl2 {G : Type} [Group G] [Finite G]
     rw [CharP.cast_eq_zero_iff (GaloisField 3 (3 * m)) 3] at h2
     norm_num at h2
   obtain ⟨e1⟩ := Sec11.nonempty_sec11K_quotient_mulEquiv hdN hd3 hQ hZ
-  obtain ⟨e2⟩ := Sec11.fieldCent_nonempty_eqLocus_congr ψ α
+  obtain ⟨e2⟩ := nonempty_eqLocus_congr ψ α
   exact ⟨GH74.GLS.IVK.fixedField σ, inferInstance, inferInstance, hσcard, hneg,
     ⟨e1.trans (e2.trans e)⟩⟩
 

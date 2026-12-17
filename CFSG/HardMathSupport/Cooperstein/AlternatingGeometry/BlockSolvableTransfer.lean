@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFourAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,13 +13,6 @@ open CFSG.AGLEmbedding (Asc81bHyp)
 variable {G : Type} [Group G]
 
 
-theorem exists_mul_of_mem_sup {B S : Subgroup G} (hSB : S ≤ normalizer (B : Set G)) {y : G}
-    (hy : y ∈ B ⊔ S) : ∃ s ∈ S, ∃ b ∈ B, y = s * b := by
-  have h : y ∈ ((S ⊔ B : Subgroup G) : Set G) := by rw [sup_comm]; exact hy
-  rw [coe_mul_of_left_le_normalizer_right S B hSB] at h
-  obtain ⟨s, hs, b, hb, rfl⟩ := h
-  exact ⟨s, hs, b, hb, rfl⟩
-
 theorem solvable_sup_of_normalizes [Finite G] {B S : Subgroup G} (hSB : S ≤ normalizer (B : Set G))
     (hB : Group.IsSolvable ↥B) (hS : IsPGroup 2 S) : Group.IsSolvable ↥(B ⊔ S) := by
   set Y := B ⊔ S with hY
@@ -29,7 +23,7 @@ theorem solvable_sup_of_normalizes [Finite G] {B S : Subgroup G} (hSB : S ≤ no
   have hq : IsPGroup 2 (↥Y ⧸ B.subgroupOf Y) := by
     intro x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨s, hs, b, hb, hsb⟩ := exists_mul_of_mem_sup hSB y.2
+    obtain ⟨s, hs, b, hb, hsb⟩ := chevTools_mem_sup_eq_mul hSB y.2
     obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
     refine ⟨k, ?_⟩
     have hmk : (QuotientGroup.mk y : ↥Y ⧸ B.subgroupOf Y) = QuotientGroup.mk ⟨s, hSY hs⟩ := by
@@ -74,7 +68,7 @@ theorem index_sup_eq [Finite G] {B S : Subgroup G} (hSB : S ≤ normalizer (B : 
     intro x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
     have hy : (y : G)⁻¹ ∈ B ⊔ S := Y.inv_mem y.2
-    obtain ⟨s, hs, b, hb, hsb⟩ := exists_mul_of_mem_sup hSB hy
+    obtain ⟨s, hs, b, hb, hsb⟩ := chevTools_mem_sup_eq_mul hSB hy
     refine ⟨QuotientGroup.mk ⟨b⁻¹, B.inv_mem hb⟩, ?_⟩
     show (QuotientGroup.mk (⟨b⁻¹, hBY (B.inv_mem hb)⟩ : ↥Y) : ↥Y ⧸ S.subgroupOf Y) = _
     rw [QuotientGroup.eq]
@@ -102,7 +96,7 @@ theorem mem_mul_of_three_pow [Finite G] {Q B S R : Subgroup G}
   have hSY : S ≤ Y := le_sup_right
   have hYN : Y ≤ normalizer (B : Set G) := sup_le le_normalizer hSB
   have hN : (B.subgroupOf Y).Normal := (normal_subgroupOf_iff_le_normalizer hBY).2 hYN
-  obtain ⟨s, hs, b, hb, hsb⟩ := exists_mul_of_mem_sup hSB (hRY hr)
+  obtain ⟨s, hs, b, hb, hsb⟩ := chevTools_mem_sup_eq_mul hSB (hRY hr)
   obtain ⟨a, ha⟩ := hS ⟨s, hs⟩
   set y : ↥Y := ⟨r, hRY hr⟩ with hy
   have hmk : (QuotientGroup.mk y : ↥Y ⧸ B.subgroupOf Y) = QuotientGroup.mk ⟨s, hSY hs⟩ := by

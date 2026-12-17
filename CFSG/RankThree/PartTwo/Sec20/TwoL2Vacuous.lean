@@ -10,6 +10,7 @@ import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 import CFSG.GroupTheory.TwoElementSquare
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,20 +32,20 @@ private theorem inf_pPrimeCore_le_of_simple {K H : Subgroup G} {c : G}
   set W : Subgroup ↥K := (K ⊓ K₀).subgroupOf K
   have hWn : W.Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk => ?_
-    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk)
-      (Res6.le_normalizer_inSubgroup_pPrimeCore 3 H (hKH hk))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk)
+      (Late.le_normalizer_inSubgroup_pPrimeCore 3 H (hKH hk))
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hWπ : (W.map π).Normal := hWn.map π (QuotientGroup.mk'_surjective _)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (W.map π) with h | h
   · rintro x ⟨hxK, hxK₀⟩
     have hx : π ⟨x, hxK⟩ ∈ W.map π := ⟨⟨x, hxK⟩, Subgroup.mem_subgroupOf.mpr ⟨hxK, hxK₀⟩, rfl⟩
     rw [h, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-    exact (CFSG.mem_openPCoreOf_iff _).mpr hx
+    exact (Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hx
   · exfalso
     have hcO : (⟨c, hcK⟩ : ↥K) ∉ CFSG.pCore 2 ↥K := by
       intro hc
-      exact Res6.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc3
-        ((CFSG.mem_openPCoreOf_iff _).mpr hc)
+      exact Late.not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hc3
+        ((Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hc)
     have hord : orderOf (π ⟨c, hcK⟩) = 3 := by
       have h1 : π ⟨c, hcK⟩ ^ 3 = 1 := by
         rw [← map_pow, show (⟨c, hcK⟩ : ↥K) ^ 3 = 1 from Subtype.ext (by

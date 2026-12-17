@@ -14,6 +14,10 @@ public import CFSG.LieType.Chevalley.EvenTrialityOuterInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -99,14 +103,14 @@ theorem borelTits_normalized (h : Std e K σ) (T : Subgroup ↥𝐂) (hT : T ≠
     refine hNS ?_
     rw [Subgroup.mem_normalizer_iff]
     intro s
-    rw [hS, mem_map_conj_iff, mem_map_conj_iff]
+    rw [hS, ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
     have := hBN b hb (g⁻¹ * s * g)
     have e : g⁻¹ * (g * b * g⁻¹ * s * (g * b * g⁻¹)⁻¹) * g = b * (g⁻¹ * s * g) * b⁻¹ := by group
     rw [e]
     exact this
   set P' : Subgroup ↥𝐂 := P.map (MulAut.conj g⁻¹).toMonoidHom with hP'
   have hmemP' : ∀ y, y ∈ P' ↔ g * y * g⁻¹ ∈ P := fun y => by
-    rw [hP', mem_map_conj_iff, inv_inv]
+    rw [hP', ffTorus_mem_map_conj_iff, inv_inv]
   have hBP' : Bx ≤ P' := fun b hb => (hmemP' b).2 (hgB b hb)
   have hP'top : P' ≠ ⊤ := by
     intro htop
@@ -131,13 +135,13 @@ theorem borelTits_normalized (h : Std e K σ) (T : Subgroup ↥𝐂) (hT : T ≠
     exact Subgroup.subgroupOf_self _
   refine ⟨g⁻¹, J, hJuniv, (pCoreOf 2 P).map (MulAut.conj g⁻¹).toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← hP'J]
-    exact Subgroup.map_mono (pCoreOf_le_self 2 P)
+    exact Subgroup.map_mono (openPCoreOf_le 2 P)
   · exact (isPGroup_pCoreOf 2 P).map _
   · intro x hx y hy
     rw [← hP'J] at hx
     have hx' := (hmemP' x).1 hx
-    have hy' := (mem_map_conj_iff _ _ _).1 hy
-    rw [mem_map_conj_iff]
+    have hy' := (ffTorus_mem_map_conj_iff _ _ _).1 hy
+    rw [ffTorus_mem_map_conj_iff]
     have := conj_mem_pCoreOf 2 P _ hx' _ hy'
     have e : g⁻¹⁻¹ * (x * y * x⁻¹) * g⁻¹ = g * x * g⁻¹ * (g⁻¹⁻¹ * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by
       group
@@ -184,7 +188,7 @@ theorem relIndex_torus_borel (_h : Std e K σ) :
   have hinf : U ⊓ H = ⊥ := by
     rw [inf_comm]
     exact graphFixedRootTorus_inf_graphFixedPosUnipotent
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hsup, hinf, Subgroup.card_bot, mul_one] at h1
   have h2 := Subgroup.relIndex_mul_card (H := H) (K := B)
   rw [inf_eq_left.2 hHB] at h2

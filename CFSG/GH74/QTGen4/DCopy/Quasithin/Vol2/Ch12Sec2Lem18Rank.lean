@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem18Rank
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem18Stmts
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem7One
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -31,7 +32,7 @@ theorem lem12218TwoRank_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
       CFSG.SectionRank.isStronglyQuasithin_iff.mp
         (isStronglyQuasithin_of_pCoreOf_ne_bot_of_evenRank hH.qtke.2.2 hHs.1.2) p hp hp2
     have hrank : ∀ S : Subgroup ↥H, IsElemAbelian p S → ∀ d, Nat.card S = p ^ d → d ≤ 2 :=
-      fun S hS d hd => (CFSG.Quasithin.le_pRank hp le_top hS hd).trans hrk
+      fun S hS d hd => (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp le_top hS hd).trans hrk
     set E' := E.subgroupOf H with hE'
     have hE'c : Nat.card E' = Nat.card E :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv

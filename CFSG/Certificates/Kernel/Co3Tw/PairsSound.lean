@@ -9,12 +9,6 @@ namespace CFSG.KC.Co3Tw
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
 
-theorem sB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bA_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bI_eq (c t e : Bool) : bIf(c, t, e) = (if c = true then t else e) := by cases c <;> rfl
-
 section Base
 
 variable {n w BP nb : Nat} {H : Subgroup (Equiv.Perm (Fin n))}
@@ -39,7 +33,7 @@ theorem prep_at {P b : Nat} {g : Equiv.Perm (Fin n)} (hP : Orb.PRep n w P g) (hb
 theorem baseT {f : Nat → Bool} (h : allN nb (fun t => strictB (pg w (mask w) BP t) f) = true)
     {t : Nat} (ht : t < nb) : f (pg w (mask w) BP t) = true := by
   have e := Orb.allN_iff.1 h t ht
-  rwa [sB_eq] at e
+  rwa [CFSG.KS.PF.strictB_eqP] at e
 
 theorem eqB_sound (hS : SepB n w BP nb H) {p q r s : Nat} {P Q R S : Equiv.Perm (Fin n)}
     (hp : Orb.PRep n w p P) (hq : Orb.PRep n w q Q) (hr : Orb.PRep n w r R)
@@ -76,7 +70,7 @@ theorem sqB_sound (hS : SepB n w BP nb H) {p q : Nat} {P Q : Equiv.Perm (Fin n)}
 theorem cubeB_of_pow (hb : ∀ t < nb, pg w (mask w) BP t < n) {p : Nat} {P : Equiv.Perm (Fin n)}
     (hp : Orb.PRep n w p P) (h3 : P ^ 3 = 1) : cubeB w (mask w) BP nb p = true := by
   refine Orb.allN_iff.2 fun t ht => ?_
-  rw [sB_eq, Nat.beq_eq]
+  rw [CFSG.KS.PF.strictB_eqP, Nat.beq_eq]
   have hbt := hb t ht
   rw [prep_at hp hbt, hp, hp]
   have e := congrArg (fun g : Equiv.Perm (Fin n) => ((g ⟨_, hbt⟩ : Fin n) : Nat)) h3
@@ -99,7 +93,7 @@ end Base
 theorem crChk_cons (w m BP nb N NR RP : Nat) (T : Nat → Nat) (d : Nat) (L : List Nat) (lo : Nat) :
     crChk w m BP nb N NR RP T (d :: L) lo =
       (crOK w m BP nb N NR RP T lo d && crChk w m BP nb N NR RP T L (Nat.succ (jOf d))) := by
-  rw [← bA_eq]
+  rw [← Orb.bAnd_eq]
   rfl
 
 theorem pairwise_of_lo {L : List Nat} {d : Nat} (h : ∀ e ∈ L, Nat.succ (jOf d) ≤ jOf e)
@@ -125,7 +119,7 @@ theorem crChk_sound (hS : SepB n w BP nb H) {N NR RP : Nat} {T : Nat → Nat}
     obtain ⟨hd, hL⟩ := h
     obtain ⟨ihp, ihm⟩ := crChk_sound hS hT hRP L _ hL
     unfold crOK at hd
-    simp only [sB_eq, bA_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hd
+    simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hd
     obtain ⟨⟨hlo, hjN⟩, ⟨hr, htN⟩, he⟩ := hd
     have hdd : lo ≤ jOf d ∧ jOf d < N ∧ fld(d, 12, 4095) < NR ∧ Nat.shiftRight d 24 < N ∧
         Tp (Nat.shiftRight d 24) * Tp (jOf d) =
@@ -143,7 +137,7 @@ theorem prChk_cons (n w m BP nb N NC CC : Nat) (DPk T : Nat → Nat) (x e : Nat)
     prChk n w m BP nb N NC CC DPk T x (e :: L) lo =
       (prOK n w m BP nb N NC CC DPk T x lo e && prChk n w m BP nb N NC CC DPk T x L
         (Nat.succ (jOf e))) := by
-  rw [← bA_eq]
+  rw [← Orb.bAnd_eq]
   rfl
 
 @[expose] noncomputable def fNW (n w P i : Nat) : Nat := fld(P, Nat.mul (Nat.mul n w) i, mask (Nat.mul n w))
@@ -179,7 +173,7 @@ theorem prChk_sound (hS : SepB n w BP nb H) {N NC CC : Nat} {DPk T : Nat → Nat
     obtain ⟨ihp, ihm⟩ := prChk_sound hS hT hC hD hx hX L _ hL
     have hee : lo ≤ jOf e ∧ jOf e < N ∧ PairFact Tp CG Dk NC N X (Tp (jOf e)) := by
       unfold prOK at he
-      simp only [sB_eq, bA_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at he
+      simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at he
       obtain ⟨⟨hlo, hjN⟩, hxy, hk⟩ := he
       obtain ⟨hy, hY⟩ := hT _ hjN
       refine ⟨hlo, hjN, eqB_sound hS hx hy hy hx hX hY hY hX hxy, ?_⟩

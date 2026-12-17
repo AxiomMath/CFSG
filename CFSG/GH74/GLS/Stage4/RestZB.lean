@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage4.RestZA
 public import CFSG.GH74.GLS.Stage4.RestPre
 public import CFSG.GH74.GLS.Stage4.RestSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,7 +22,7 @@ variable {K : Subgroup G} {F : Type} [Field F] [Finite F]
 
 theorem phi_z (hF : Odd (Nat.card F)) (φ : ↥K ≃* SL2 F) {z : G} (hzK : z ∈ K) (hz2 : z * z = 1)
     (hz1 : z ≠ 1) : φ ⟨z, hzK⟩ = negOne F := by
-  have h2 := two_ne_zero_of_card_odd hF
+  have h2 := two_ne_zero_of_odd_card' hF
   apply eq_negOne_of_involution h2
   · rw [← map_mul]
     have : (⟨z, hzK⟩ : ↥K) * ⟨z, hzK⟩ = 1 := Subtype.ext hz2
@@ -33,7 +35,7 @@ theorem phi_z (hF : Odd (Nat.card F)) (φ : ↥K ≃* SL2 F) {z : G} (hzK : z �
 theorem inv_eq_one_or_z (hF : Odd (Nat.card F)) (φ : ↥K ≃* SL2 F) {z : G} (hzK : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) {x : G} (hxK : x ∈ K) (hx : x * x = 1) : x = 1 ∨ x = z := by
   have hφz := phi_z hF φ hzK hz2 hz1
-  have h2 := two_ne_zero_of_card_odd hF
+  have h2 := two_ne_zero_of_odd_card' hF
   by_cases hx1 : x = 1
   · exact Or.inl hx1
   · right
@@ -53,7 +55,7 @@ theorem center_eq_one_or_z (hF : Odd (Nat.card F)) (φ : ↥K ≃* SL2 F) {z : G
     (hz2 : z * z = 1) (hz1 : z ≠ 1) {c : G} (hcK : c ∈ K) (hc : ∀ k ∈ K, c * k = k * c) :
     c = 1 ∨ c = z := by
   have hφz := phi_z hF φ hzK hz2 hz1
-  have h2 := two_ne_zero_of_card_odd hF
+  have h2 := two_ne_zero_of_odd_card' hF
   have hcent : φ ⟨c, hcK⟩ ∈ Subgroup.center (SL2 F) := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -144,7 +146,7 @@ theorem Ch6Basics.sl2Facts₂ (h : Ch6Basics D) : SL2Facts D.K₂ D.z := by
 theorem Ch6Basics.involution_of_K (h : Ch6Basics D) {t : G} (htK : t ∈ D.K₁ ⊔ D.K₂)
     (ht : orderOf t = 2) :
     t = D.z ∨ ∃ x y : G, x ∈ D.K₁ ∧ y ∈ D.K₂ ∧ x * x = D.z ∧ y * y = D.z ∧ t = x * y := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm h.K_comm t).1 htK
+  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm' h.K_comm t).1 htK
   have hyx : y * x = x * y := (h.K_comm x hx y hy).symm
   have htt : x * y * (x * y) = 1 := by
     have := pow_orderOf_eq_one (x * y)

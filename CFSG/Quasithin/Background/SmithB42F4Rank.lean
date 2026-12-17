@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42F4Base
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem card_lt_of_le_U (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
       have h2 : sylowV m K 0 0 0 1 0 0 0 0 0 0 0 0 ^ 2 = 1 := by
         change sylowVec m K ![0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] ^ 2 = 1
         rw [← he']
-        exact conj_sq_eq_one (hsq e he)
+        exact ct_rt_conj_pow_two (hsq e he)
       exact one_ne_zero (sq_eq_one_d h2)
     have hlt : E' < F4.reeFixedPosUnipotent K m ⊓ Subgroup.centralizer {sylowA m K 1} :=
       lt_of_le_of_ne hE'C (fun h => hdE (h ▸ hdC))
@@ -86,7 +87,7 @@ theorem card_lt_of_le_U (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
     have hE'sq : ∀ y ∈ E', y ^ 2 = 1 := by
       intro y hy
       obtain ⟨e, he, rfl⟩ := mem_map_conj.1 hy
-      exact conj_sq_eq_one (hsq e he)
+      exact ct_rt_conj_pow_two (hsq e he)
     have hE'C : ∀ y ∈ E', y * sylowB m K 0 1 = sylowB m K 0 1 * y := by
       intro y hy
       obtain ⟨e, he, rfl⟩ := mem_map_conj.1 hy
@@ -194,6 +195,6 @@ theorem card_lt_of_isElem2 (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1))
       _ = y * e' * y⁻¹ * (y * e * y⁻¹) := by group
   · intro a ha
     obtain ⟨e, he, rfl⟩ := hmem a ha
-    rw [← Subgroup.coe_pow, conj_sq_eq_one (hsq e he), Subgroup.coe_one]
+    rw [← Subgroup.coe_pow, ct_rt_conj_pow_two (hsq e he), Subgroup.coe_one]
 
 end CFSG.Quasithin.B42F4

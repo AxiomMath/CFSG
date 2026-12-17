@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A02
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2207
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -147,7 +150,7 @@ theorem alpha_eq_of_datum
   have hαg : alphaOf (Subgroup.closure ({(g * x₁ * g⁻¹) * (g * x₂ * g⁻¹), z} : Set G)) =
       alphaOf (Subgroup.closure ({x₁ * x₂, z} : Set G)) := by
     have e : (g * x₁ * g⁻¹) * (g * x₂ * g⁻¹) = g * (x₁ * x₂) * g⁻¹ := by group
-    have e2 := T7A.conjSub_closure_pair g (x₁ * x₂) z
+    have e2 := Asc77.conjSub_closure_pair g (x₁ * x₂) z
     rw [hgz] at e2
     rw [e, ← e2, alphaOf_conjSub]
     exact mem_normalizer_iff_conjSub_eq.mp (hXα' hgX)
@@ -205,8 +208,8 @@ theorem alpha_eq_of_datum
   have hconj₂ : g * x₂ * g⁻¹ ∈ Q ⊓ L' := (hSylL hL'V hS' hSL').2 (conj_mem_conjSub k₂)
   have hu₁ : u₁ ∈ Q ⊓ K := ⟨hRK h₁, hR.1 h₁⟩
   have hu₂ : u₂ ∈ Q ⊓ K' := ⟨hRK' h₂, hR'.1 h₂⟩
-  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₁.2
-  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [T7B.orderOf_conj']; exact h'.hu₂.2
+  have ho₁ : orderOf (g * x₁ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₁.2
+  have ho₂ : orderOf (g * x₂ * g⁻¹) = 4 := by rw [Asc77.orderOf_conj_mul_inv_eq]; exact h'.hu₂.2
   have hmain := Q3T8.Asc77.S22.const_on_family h2 h hb hM₀V
     (by simp [hM₀]) (by simp [hM₀]) (by simp [hM₀]) hQ2 hSyl K (by simp [hM₀]) K'
     (by simp [hM₀]) L (by simp [hM₀]) L' (by simp [hM₀]) h.hne.symm h'.hne.symm u₁ hu₁
@@ -226,7 +229,7 @@ theorem centralizer_le_normalizer_alpha
   have hd := Q3T8.Asc77.S22.conj h hcz
   have heq := (Q3T8.Asc77.S22.alpha_eq_of_datum h2 h hd hb).symm
   have e : (c * u₁ * c⁻¹) * (c * u₂ * c⁻¹) = c * (u₁ * u₂) * c⁻¹ := by group
-  have e2 := T7A.conjSub_closure_pair c (u₁ * u₂) z
+  have e2 := Asc77.conjSub_closure_pair c (u₁ * u₂) z
   rw [hcz] at e2
   rw [e, ← e2, alphaOf_conjSub] at heq
   exact mem_normalizer_iff_conjSub_eq.mpr heq
@@ -293,7 +296,7 @@ theorem not_mem_tqMembers_of_mul
     exact Subgroup.mul_mem _ hcK (Subgroup.inv_mem _ hv)
   have hcomm : ∀ y ∈ K, ⁅u, y⁆ ∈ oddCoreOf K := fun y hy =>
     (mem_trivialOnQuot_iff.mp hu).2 y hy
-  have hu2 : IsPGroup 2 (Subgroup.zpowers u) := T7A.isPGroup_zpowers_of_orderOf_four hu4
+  have hu2 : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_zpowers_of_orderOf_four hu4
   rcases hΩ.center_two hK hz u huK hu2 hcomm with h | h
   · rw [h, orderOf_one] at hu4
     omega
@@ -371,7 +374,7 @@ theorem c22_8X_layer_of_inputs
   have hMz : Q3T8.Generic.IsClassicalMember K₃ z := Q3T8.Asc77.isClassicalMember_of_twin hΩ hK₃Ω
       hzK₃
   have hnc : ¬ ({u₁ * u₂} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hc1
+    not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hc1
   have hL : conjSub y K₃ ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (u₁ * u₂) :=
     Q3T8.Asc77.ExactLayer.conjSub_mem_tqMembers hΩ.conjInvariant hyc hK₃t
   have htL : IsUniqueInvolution (conjSub y K₃) (b * b' * (u₁ * u₂)) := by
@@ -550,7 +553,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.Q3CL.Thompson.Ctx.fuse_frame
   classical
   obtain ⟨σ, t, g, ht, hfar, hg, hrel⟩ := c.exists_relation hclC hnc ρ hne hnbr
   have hgsq : ∀ i, g i * g i = z := fun i =>
-    sq_eq_involution_of_orderOf_four (hz i) (hg i).1.1 (hg i).2
+    Uniform.U4.mul_self_eq_of_orderOf_four (hz i) (hg i).1.1 (hg i).2
   have hgW : ∀ i, g i ∈ W := fun i => (hg i).1.2
   have hz2 : z * z = 1 := (hz 0).sq
   have hzW : z ∈ W := c.mem_W_of_isUniqueInvolution (ρ 0) (hz 0)
@@ -718,7 +721,7 @@ theorem comm_sq
     σ.r * g * σ.r⁻¹ * g⁻¹ ∈ σ.K ⊓ W ∧
       (σ.r * g * σ.r⁻¹ * g⁻¹) * (σ.r * g * σ.r⁻¹ * g⁻¹) = t := by
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy => c.comm_W x hx y hy
-  have hgsq : g * g = z := sq_eq_involution_of_orderOf_four hz hg.1 hg4
+  have hgsq : g * g = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hg.1 hg4
   have hgW : g ∈ W := hg.2
   have hz2 : z * z = 1 := hz.sq
   have hxW : σ.r * g * σ.r⁻¹ ∈ W :=

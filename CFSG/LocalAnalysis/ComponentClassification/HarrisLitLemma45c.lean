@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -15,9 +19,9 @@ theorem commutator_zpowers_eq {K : Subgroup X} (hK : Group.IsPerfect ↥K)
     (hsimp : IsSimpleGroup (Bar K)) (hnonab : ∃ a b : Bar K, a * b ≠ b * a) {x : X}
     (hxK : x ∈ K) (hx : x ∉ (pPrimeCore 2 ↥K).map K.subtype) : ⁅K, zpowers x⁆ = K := by
   have hxN : zpowers x ≤ normalizer (K : Set X) := zpowers_le.mpr (le_normalizer hxK)
-  have hNK : ⁅K, zpowers x⁆ ≤ K := FooteLit.commutator_le_self_of_le_normalizer hxN
+  have hNK : ⁅K, zpowers x⁆ ≤ K := comm_le_of_le_normalizer hxN
   have hKN : K ≤ normalizer ((⁅K, zpowers x⁆ : Subgroup X) : Set X) :=
-    FooteLit.le_normalizer_commutator_self K (zpowers x)
+    Subgroup.normalizer_commutator_ge_left K (zpowers x)
   have hN' : ((⁅K, zpowers x⁆ : Subgroup X).subgroupOf K).Normal :=
     (normal_subgroupOf_iff_le_normalizer hNK).mpr hKN
   have hπs : Function.Surjective (QuotientGroup.mk' (pPrimeCore 2 ↥K)) :=
@@ -127,8 +131,8 @@ theorem commutator_K_z (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centra
     ⁅centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j), zpowers z⁆ =
       centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) := by
   have hL := hσ.lieModel_bar_K hFC hKC i j
-  refine commutator_zpowers_eq (isPerfect_perfectResidual_map _)
-    (isSimpleGroup_of_lieModel_psl2 hL) (nonabelian_of_lieModel_psl2 hL)
+  refine commutator_zpowers_eq (SignalizerFunctorTheorem.Nonsolvable.isPerfect_perfectResidual_map _)
+    (Blueprint.LieModel.isSimpleGroup_psl_two hL) (nonabelian_of_lieModel_psl2 hL)
     (hσ.z_mem_Dstar hFC hKC i j).2 fun hz => ?_
   have hdvd := Subgroup.orderOf_dvd_natCard _ hz
   rw [hσ.z_order] at hdvd
@@ -144,7 +148,7 @@ theorem commutator_K_mul_z (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Ce
     rintro g (rfl | rfl)
     · exact subset_closure (by simp)
     · exact beta_mem_X i j
-  have hzT : z ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := mem_sup_left (mem_sup_right hσ.z_mem)
+  have hzT : z ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := Subgroup.mem_sup_left (Subgroup.mem_sup_right hσ.z_mem)
   have hyz : Commute y z := (mem_centralizer_iff.mp (hσ.X_le_center_T hyX).2 z hzT).symm
   rw [commutator_zpowers_mul_eq (h.closure_le_centralizer_K _ hy)
     (hσ.z_mem_Dstar hFC hKC i j).2 hyz]

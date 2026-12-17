@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2Dihedral
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -113,8 +114,8 @@ theorem qhatOf_lt_two_of_cubic {X A : Subgroup G} (hAX : A ≤ X)
   refine kq_lt_iff.2 ⟨autI hV A, ⟨autI_mono hV hAX, (autI_eq_bot_iff hV hAN).not.2 hAV,
     isElemAbelian2_autI hV hAel hAN⟩, commSeries_autI_eq_bot_of_cubic hcub, ?_⟩
   rw [rAV_autI hAN]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hV)
-  obtain ⟨l, hl⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hAel)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV)
+  obtain ⟨l, hl⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel)
   have hy1 : 1 < (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A := by
     have h0 : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A ≠ 0 := by
       intro h0
@@ -137,8 +138,8 @@ theorem qhatOf_le_two_of_cubic {X A : Subgroup G} (hAX : A ≤ X)
   refine kq_le_iff.2 ⟨autI hV A, ⟨autI_mono hV hAX, (autI_eq_bot_iff hV hAN).not.2 hAV,
     isElemAbelian2_autI hV hAel hAN⟩, commSeries_autI_eq_bot_of_cubic hcub, ?_⟩
   rw [rAV_autI hAN]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hV)
-  obtain ⟨l, hl⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hAel)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hV)
+  obtain ⟨l, hl⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel)
   have hy1 : 1 < (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A := by
     have h0 : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A ≠ 0 := by
       intro h0
@@ -189,7 +190,7 @@ theorem E2_15_of_isSolvable {G : Type*} [Group G] [Finite G] {H T M V : Subgroup
   obtain ⟨U, hUV, hVQU, x, hxV, hxU, hU2, z, hzH, hzo, hz1, hxz, hzU⟩ :=
     exists_dihedral_pair h hsolv hVT hTV hV hVQ
   obtain ⟨A, hAT, -, hAel, hcub, hAV, -, hlt, -⟩ := exists_cubic_of_dihedral_pair hT.2.1 hT.1
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT) hchar hVT hTV hV hUV hVQU hxV hxU hU2 hzH hzo hz1 hxz
+    (pCoreOf_le_of_isSylowTwoOf hT) hchar hVT hTV hV hUV hVQU hxV hxU hU2 hzH hzo hz1 hxz
     hzU
   exact qhatOf_lt_two_of_cubic (hAT.trans hT.1) (hAT.trans hTV) hAel hcub hAV hlt
 

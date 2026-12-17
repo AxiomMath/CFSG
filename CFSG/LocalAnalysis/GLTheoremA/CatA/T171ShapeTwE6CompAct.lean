@@ -64,13 +64,13 @@ theorem twE6_langSetup_and_component {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hp2' : p = 2 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1
       ((CharP.cast_eq_zero_iff (AlgebraicClosure K) 2 p).1 h0)).symm
     exact hp2 hp2'
-  have hTame := langSetup_hTame_of_prime S hp hpL (fun h => by cases h) hT hap h1
+  have hTame := LieSemisimple.langSetup_tame_of_prime S hp hpL (fun h => by cases h) hT hap h1
   have hKc' : CFSG.Open.IsComponentOf Kc (fixSubgroup (MulAut.conj x)) :=
     CFSG.Assembly.isComponentOf_iff_open.1 hKc
   obtain ⟨i, hqs, hKR⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S hp ι hinj hrange
       (MulAut.conj x) hconj hT hap h1 hTame hKc'
-  exact ⟨S, a, ι, i, hSq, huntw, hT, hap, rootDiagUnit_pow_eq_one_of_forall hap, h1, hinj,
+  exact ⟨S, a, ι, i, hSq, huntw, hT, hap, HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap, h1, hinj,
     hrange, hconj, hqs, hKR⟩
 
 theorem twE6_mem_torusGroup_sup_rootSpan {K : Type} [Field K]

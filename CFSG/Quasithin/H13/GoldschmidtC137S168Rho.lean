@@ -7,6 +7,7 @@ public import CFSG.Open.Defs
 public import CFSG.Quasithin.H13.GoldschmidtC137SQFrat
 public import CFSG.Quasithin.H13.GoldschmidtC137SQKg
 public import CFSG.Quasithin.H13.GoldschmidtC137SQSyl7
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -119,7 +120,7 @@ theorem rho_isAffine (hcard : Nat.card S = 168) {g : S}
         have := Subgroup.orderOf_dvd_natCard (Subgroup.normalizer (F.P : Set S)) hg
         rwa [card_normalizer hcard F.P] at this
       exact orderOf_dvd_iff_pow_eq_one.1 hdvd
-    have h21 := conj_pow_nat hm 21
+    have h21 := conj_npow hm 21
     rw [hg21, one_mul, inv_one, mul_one] at h21
     have h1 : F.x ^ 1 = F.x ^ (m ^ 21) := by rw [pow_one]; exact h21
     have h2 := (pow_eq_pow_iff_modEq).1 h1

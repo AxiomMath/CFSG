@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7LayerAEQ
 public import CFSG.ClassicalInvolution.Q3.Q3T7F25M7
 public import CFSG.ClassicalInvolution.Q3.Q3T7F25M6
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25A03
+import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent2Quot
 
 public section
 
@@ -64,7 +65,7 @@ theorem omegaNbr_subset_kPerp_of_twin (hΩ : HypOmegaModT Ω)
   · refine Set.mem_insert_iff.mpr (Or.inr ⟨hJ, hJL, R, hR, hRJ, ?_⟩)
     obtain ⟨J', -, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
     exact hΩ.le_normalizer_of_le_centralizer hL hJ (Ne.symm hJL) hzL hRJ hRJ'.2.1
-      (by have := hΩ.eight_le_of_mem_RSet hR; omega) (le_centralizer_of_le_normalizer hzK hRN)
+      (by have := hΩ.eight_le_of_mem_RSet hR; omega) (T3.le_centralizer_of_le_normalizer' hzK hRN)
 
 theorem omegaStarDiff_subset_of_twin (hΩ : HypOmegaModT Ω)
     {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω) {z : G} (hzK : IsUniqueInvolution K z)
@@ -82,7 +83,7 @@ theorem omegaStarDiff_subset_of_twin (hΩ : HypOmegaModT Ω)
   · have h4 := (hΩ.exists_data_of_mem_USet hU)
     obtain ⟨R, -, J', -, hRJ', hUR, -, -, h4⟩ := h4
     exact hΩ.le_normalizer_of_le_centralizer hL hJ (Ne.symm hJL) hzL hUJ
-      (hRJ'.2.1.to_le hUR) (by omega) (le_centralizer_of_le_normalizer hzK hUN)
+      (hRJ'.2.1.to_le hUR) (by omega) (T3.le_centralizer_of_le_normalizer' hzK hUN)
   · have := omegaNbr_subset_kPerp_of_twin hΩ hK hzL hzK h
     exact hJnot ((Set.mem_insert_iff.mp this).resolve_left hJK)
 
@@ -242,7 +243,7 @@ theorem exists_conj_omegaNbr (hΩ : HypOmegaModT Ω)
     rw [AscQuot.map_conjSub, hx]
     exact hconj
   have hR2 : IsPGroup 2 (conjSub x R₀) := isPGroup_conjSub x hR₀J.2.1
-  obtain ⟨n, hn, hRn⟩ := Q3T7.exists_conj_normalizer3 hΩ hN hK hR2 (fun u hu =>
+  obtain ⟨n, hn, hRn⟩ := PhilipHall.Frame.TwinADescent2.exists_conj_normalizer_gen hΩ hN hK hR2 (fun u hu =>
     hRbN (hRmap ▸ Subgroup.mem_map_of_mem _ hu))
   refine ⟨n, hn, hJ, ?_, conjSub x R₀, hRΩ, hRJ, hRn⟩
   intro hJK
@@ -428,12 +429,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
     CFSG.ClassicalInvolution.Asc77.AscE184Sect
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
 
-theorem isUniqueInvolution_exactCore (hΩ : HypOmegaModT Ω)
-    (hcpg : IsPGroup 2 (Subgroup.zpowers c)) {K : Subgroup G} (hK : K ∈ ExactLayer.tqMembers Ω c)
-        {z : G}
-    (hz : IsUniqueInvolution K z) : IsUniqueInvolution (ExactLayer.exactCore c K) z :=
-  ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK hz
-
 @[expose] noncomputable def toBar (Ω : Set (Subgroup G)) (c x : G) (hx : x ∈ ExactLayer.exactLayer
     Ω c) :
     ↥(ExactLayer.exactLayer Ω c) ⧸ classicalInvolutionOddCore ↥(ExactLayer.exactLayer Ω c) :=
@@ -448,7 +443,7 @@ theorem exactImg_isUnique (hΩ : HypOmegaModT Ω)
         {z : G}
     (hz : IsUniqueInvolution K z) (hzE : z ∈ ExactLayer.exactLayer Ω c) :
     IsUniqueInvolution (exactImg Ω c K) (toBar Ω c z hzE) := by
-  have hz' := isUniqueInvolution_exactCore hΩ hcpg hK hz
+  have hz' := ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK hz
   have h1 := isUniqueInvolution_subgroupOf hz' (ExactLayer.exactCore_le_exactLayer hK)
   exact isUniqueInvolution_map_mk_of_odd
     (odd_natCard_inf (CFSG.ComponentClassification.OddCore.odd_card ↥(ExactLayer.exactLayer Ω c))
@@ -544,7 +539,7 @@ theorem perm_R_of_hyp (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {s : G}
 theorem conjSub_sup_of_hyp (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {s : G}
     (hs : s ∈ (S : Subgroup G)) : conjSub s (R ⊔ R') = R ⊔ R' := by
   have hne : R ≠ R' := T7ER.ne_of_hyp25 hyp
-  rw [T7F2.conjSub_sup']
+  rw [AschTight.Sec7.conjSub_sup_eq]
   rcases perm_R_of_hyp hyp hs (Or.inl rfl : R = R ∨ R = R') with h | h
   · have h' : conjSub s R' = R' := by
       rcases perm_R_of_hyp hyp hs (Or.inr rfl : R' = R ∨ R' = R') with h' | h'
@@ -579,8 +574,8 @@ theorem z_mem_centralizer_of_hyp (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) :
   have hzR : z ∈ R := mem_of_isUniqueInvolution_of_isPGroup hz hyp.hR.2.1 hRsyl.2.1 (by omega)
   have hzR' : z ∈ R' := mem_of_isUniqueInvolution_of_isPGroup hz' hyp.hR'.2.1 hR'syl.2.1 (by omega)
   have hle : R ⊔ R' ≤ Subgroup.centralizer ({z} : Set G) :=
-    sup_le (hyp.hR.2.1.trans (AscP1Nine3.le_centralizer_of_uniqueInvolution hz))
-      (hyp.hR'.2.1.trans (AscP1Nine3.le_centralizer_of_uniqueInvolution hz'))
+    sup_le (hyp.hR.2.1.trans (PhilipHall.Frame.le_centralizer_of_unique hz))
+      (hyp.hR'.2.1.trans (PhilipHall.Frame.le_centralizer_of_unique hz'))
   refine ⟨hyp.hR.2.2 hzR, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
   have := Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
   exact this
@@ -649,7 +644,7 @@ theorem layer_a_frame {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
   have hΛ : HypOmegaModT (ExactLayer.exactPair Ω a) := ExactLayer.hypOmegaMod_exactPair hΩ hcpg
   have hΦ : HypOmegaModT (oddQuotientFamily (ExactLayer.exactPair Ω a)) :=
     T3CII.hypOmegaModU_oddQuotientFamily hΛ
-  have hzc : z ∈ ExactLayer.exactCore a K := (T7H.isUniqueInvolution_exactCore hΩ hcpg hK₂ hzK).mem
+  have hzc : z ∈ ExactLayer.exactCore a K := (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hK₂ hzK).mem
   have hzY : z ∈ Y := ExactLayer.exactCore_le_exactLayer hK₂ hzc
   have hu₁c : u₁ ∈ ExactLayer.exactCore a K := hS₂.1 hu₁R
   have hu₂c : u₂ ∈ ExactLayer.exactCore a K' := hS₂'.1 hu₂R'
@@ -697,13 +692,13 @@ theorem layer_a_frame {S : Sylow 2 G} {R R' : Subgroup G} {t u₁ u₂ : G}
     exact h0
   have hAΦ : ∀ L ∈ oddQuotientFamily (ExactLayer.exactPair Ω a),
       AEmpty (oddQuotientFamily (ExactLayer.exactPair Ω a)) L :=
-    Q3T7.aEmpty_quotFamily3 hΛ (Q3T7P25.hyp_of_modU hΦ) hN₀odd hAΛ
+    PhilipHall.Frame.TwinADescent2.aEmpty_quotFamily_gen hΛ (Q3T7P25.hyp_of_modU hΦ) hN₀odd hAΛ
   have hnc : ¬ ({a} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     obtain ⟨z₀, hz₀⟩ := hΩ.classical K hKΩ
     obtain ⟨x, -, y, -, hxy⟩ := ih8_exists_noncomm hz₀
     have hacen : a ∈ Subgroup.center G := hsub (Set.mem_singleton a)
-    exact ha1 (T7B.eq_one_of_central ⟨x, y, hxy⟩
+    exact ha1 (T7A.eq_one_of_central ⟨x, y, hxy⟩
       (fun g' => Subgroup.mem_center_iff.mp hacen g'))
   have hlt : Nat.card (↥Y ⧸ N₀) < Nat.card G := by
     have h1 : Nat.card (↥Y ⧸ N₀) ≤ Nat.card ↥Y :=

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.L32A72f
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -32,7 +36,7 @@ theorem eq_of_le_of_ne_bot {T L V : Subgroup G} (h : Hyp1281One G T L V 3) {W : 
 omit [Finite G] in
 theorem le_normalizer_centerOf {T L V : Subgroup G} :
     L ≤ Subgroup.normalizer (centerOf (sL T L V) : Set G) := by
-  refine le_normalizer_of_conj_mem' fun l hl z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
+  refine le_normalizer_of_conj fun l hl z hz => Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure _ _ hl) z).mp
       (Subgroup.mem_inf.mp hz).1
   · rw [Subgroup.mem_centralizer_iff]
@@ -44,14 +48,6 @@ theorem le_normalizer_centerOf {T L V : Subgroup G} :
     calc s * (l * z * l⁻¹) = l * ((l⁻¹ * s * l) * z) * l⁻¹ := by group
       _ = l * (z * (l⁻¹ * s * l)) * l⁻¹ := by rw [h1]
       _ = l * z * l⁻¹ * s := by group
-
-omit [Finite G] in
-theorem le_normalizer_commutator {L X Y : Subgroup G} (hX : L ≤ Subgroup.normalizer (X : Set G))
-    (hY : L ≤ Subgroup.normalizer (Y : Set G)) :
-    L ≤ Subgroup.normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := fun l hl => by
-  rw [← conjSub_eq_self_iff, conjSub, Subgroup.map_commutator,
-    show X.map (MulAut.conj l).toMonoidHom = X from conjSub_eq_self_iff.mpr (hX hl),
-    show Y.map (MulAut.conj l).toMonoidHom = Y from conjSub_eq_self_iff.mpr (hY hl)]
 
 namespace Ctx72
 
@@ -132,7 +128,7 @@ theorem centerOf_eq (hu0 : u0 T V = fsuV1 T V) (h63 : H6.VolI_H_6_3) (h65 : H6.V
 theorem commutator_eq_v (hu0 : u0 T V = fsuV1 T V) : ⁅sL T L V, sL T L V⁆ = V := by
   obtain ⟨-, -, hLTV, -, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
   refine eq_of_le_of_ne_bot (C.hyp.hyp1281One C.h13322 C.hMod) (C.commutator_le_v hu0)
-    (fun l hl w hw => (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator
+    (fun l hl w hw => (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator_of
       (le_normalizer_conjClosure _ _) (le_normalizer_conjClosure _ _) hl) w).mp hw) ?_
   intro hbot
   apply C.not_comm
@@ -157,7 +153,7 @@ theorem commutator_sL_eq (hu0 : u0 T V = fsuV1 T V) (h63 : H6.VolI_H_6_3)
   have hVL : ⁅V, L⁆ = V := by
     refine eq_of_le_of_ne_bot (C.hyp.hyp1281One C.h13322 C.hMod) ?_
       (fun l hl w hw => (Subgroup.mem_normalizer_iff.mp
-        (le_normalizer_commutator hLV hLL hl) w).mp hw) ?_
+        (le_normalizer_commutator_of hLV hLL hl) w).mp hw) ?_
     · rw [Subgroup.commutator_le]
       intro v hv l hl
       rw [commutatorElement_def, show v * l * v⁻¹ * l⁻¹ = v * (l * v⁻¹ * l⁻¹) by group]
@@ -171,10 +167,10 @@ theorem commutator_sL_eq (hu0 : u0 T V = fsuV1 T V) (h63 : H6.VolI_H_6_3)
       intro v hv
       exact (Subgroup.mem_centralizer_iff.mp (this hv) x hxL).symm
   have hVS : V ≤ ⁅sL T L V, L⁆ :=
-    hVL.symm.le.trans (Subgroup.commutator_mono (v_le_fsuU.trans (le_conjClosure _ _)) le_rfl)
+    hVL.symm.le.trans (Subgroup.commutator_mono (L1447.V_le_U.trans (le_conjClosure _ _)) le_rfl)
   by_contra hne
   apply hne
-  refine C.eq_sL_of hu0 h63 h65 h71 hVS hle (le_normalizer_commutator hLS hLL) ?_
+  refine C.eq_sL_of hu0 h63 h65 h71 hVS hle (le_normalizer_commutator_of hLS hLL) ?_
   intro heq
   obtain ⟨x, hxL1, hx3, hx1, -⟩ := C.exists_x3
   have hxL : x ∈ L := (L32NSet14.Setting.L1_le.trans inf_le_left) hxL1
@@ -193,7 +189,7 @@ theorem isSteinbergSection (hu0 : u0 T V = fsuV1 T V) (h63 : H6.VolI_H_6_3)
   have hk1 : θ₁.ker = (Subgroup.centralizer (V : Set G)).subgroupOf L := by
     ext l
     rw [MonoidHom.mem_ker, hθ1₁, Subgroup.mem_subgroupOf]
-  have hcard168 : Nat.card H6.Γ = 168 := card_SL_three_two'
+  have hcard168 : Nat.card H6.Γ = 168 := E9P2.FinL3.card_sl3
   have hle : θ.ker ≤ θ₁.ker := by
     rw [hθk, hk1]
     intro l hl

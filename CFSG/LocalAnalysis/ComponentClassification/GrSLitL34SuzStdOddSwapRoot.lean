@@ -15,11 +15,6 @@ open CFSG Subgroup
 variable {G : Type} [Group G] [Finite G] {A V K : Subgroup G} {t y : G}
 
 omit [Finite G] in
-private theorem le_A_of_l34SuzOdd (hD : L34SuzOddData A V K y) : K ≤ A := by
-  rw [hD.K_eq]
-  exact (Subgroup.commutator_le_self _).trans inf_le_left
-
-omit [Finite G] in
 private theorem centralizes_V_of_l34SuzOdd (hD : L34SuzOddData A V K y) :
     K ≤ centralizer (V : Set G) := by
   rw [hD.K_eq]
@@ -53,7 +48,7 @@ theorem exists_root_involution_of_l34SuzOdd
   push Not at hcon
   have huV : u ∈ V := hu
   have hu_ne : u ≠ 1 := hu1
-  have hKA : K ≤ A := le_A_of_l34SuzOdd hD
+  have hKA : K ≤ A := le_A_of_l34SuzOddData hD
   have hPQ : CFSG.IsQuasisimple ↥P := isQuasisimple_of_isComponent_of_l34SuzOdd hPu hcomp
   have ht2 : t ^ 2 = 1 := by
     have h := pow_orderOf_eq_one t
@@ -78,7 +73,7 @@ theorem exists_root_involution_of_l34SuzOdd
   let eZ : (↥P ⧸ Open.fusionZStar ↥P) ≃* (↥P ⧸ center ↥P) :=
     QuotientGroup.quotientMulEquivOfEq hZstar
   have hL34 : IsL34Type (↥P ⧸ Open.fusionZStar ↥P) :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (e.symm.trans eZ.symm) hD.l34
+    Blueprint.LieModel.of_mulEquiv (e.symm.trans eZ.symm) hD.l34
   have h3 : 3 ≤ pRank 2 ↥P :=
     CFSG.ComponentClassification.GrSLit.GrS5.three_le_pRank_of_l34 hL34
   have h3top : 3 ≤ CFSG.pRank 2 ↥(⊤ : Subgroup ↥P) := by
@@ -273,7 +268,7 @@ theorem conj_eq_or_eq_mul_of_l34SuzOdd
     (haP : a ∈ P) (ha : a * a = 1) {r : G} (hrK : r ∈ K)
     (hrd : r * (a * (t * a * t⁻¹)) = a * (t * a * t⁻¹) * r) (hra : a * r * a⁻¹ ∈ A) :
     a * r * a⁻¹ = r ∨ a * r * a⁻¹ = u * r := by
-  have hKA : K ≤ A := le_A_of_l34SuzOdd hD
+  have hKA : K ≤ A := le_A_of_l34SuzOddData hD
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   have hrR : r ∈ (HarrisLit.swapDiag P t hc).range := hK ▸ hrK
   obtain ⟨p, hpr⟩ := MonoidHom.mem_range.mp hrR

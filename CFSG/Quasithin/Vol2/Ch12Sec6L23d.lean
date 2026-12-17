@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19b
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -100,9 +103,6 @@ theorem fixD_chk : ∀ x : Fin 8 → ZMod 2,
     (∀ i, x i = x 0) ∨ ∀ i, x i = x 0 + (if i.val < 4 then 0 else 1) := by
   decide +kernel
 
-theorem zmod2_cases' : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by
-  decide
-
 theorem fix_of_dAct {σ : Perm (Fin 8)} {m : ↥(coreMod 8)}
     (h : dAct σ (QuotientGroup.mk m) = QuotientGroup.mk m) :
     (∀ i, Multiplicative.toAdd (m : PermMod 8) (σ⁻¹ i) = Multiplicative.toAdd (m : PermMod 8) i) ∨
@@ -180,7 +180,7 @@ theorem mem_W1_of_fix {y : D8} (h : ∀ σ ∈ S126L1c.Q8, dAct σ y = y) : y �
   rcases fixD_chk x (conv 1 0 h1) (conv 2 0 h2) (conv 0 1 h3) (conv 0 2 h4) hb with c | c
   ·
     have hm : m = 1 ∨ m = S126FE.eOm := by
-      rcases zmod2_cases' (x 0) with h0 | h0
+      rcases zmod2_cases (x 0) with h0 | h0
       · left
         apply Subtype.ext
         apply Multiplicative.toAdd.injective
@@ -197,7 +197,7 @@ theorem mem_W1_of_fix {y : D8} (h : ∀ σ ∈ S126L1c.Q8, dAct σ y = y) : y �
     exact W1.one_mem
   · rw [mk_eq_e0123 ?_]
     · exact S126L19a.e0123_mem_W1
-    rcases zmod2_cases' (x 0) with h0 | h0
+    rcases zmod2_cases (x 0) with h0 | h0
     · right
       intro i
       rw [← hx, c i, h0, zero_add]
@@ -226,11 +226,11 @@ theorem fix_T_mem_V1 (F : Frame126 T L V) (hH : Hyp126 G T L V) {v : G}
       exact ⟨σ, by simp [f, hσ]⟩
   have hsylTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
       (sup_le Subgroup.le_normalizer hTL)
-  have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hsylTL hLV
+  have hS := AutOn.isSylowTwoOf_autOn hsylTL hLV
   have hS64 : Nat.card ↥(autOn (T ⊓ L) V) = 2 ^ 6 :=
-    S126L1c.card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_A8]; norm_num) (by decide)
+    S126L1c.card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_alt8]; norm_num) (by decide)
   let P₀ : Subgroup ↥(alternatingGroup (Fin 8)) := (autOn (T ⊓ L) V).comap f
   have hP₀ : Nat.card P₀ = 64 := by
     have h1 : P₀.map f = autOn (T ⊓ L) V := by
@@ -246,7 +246,7 @@ theorem fix_T_mem_V1 (F : Frame126 T L V) (hH : Hyp126 G T L V) {v : G}
     exact Nat.card_congr (Subgroup.equivMapOfInjective P₀ _ Subtype.val_injective).toEquiv.symm
   have hact : ∀ σ ∈ P₀, ∃ t ∈ T ⊓ L, ActsAs F t σ := by
     intro σ hσ
-    obtain ⟨t, ht, htTL, hta⟩ := mem_autOn_iff_exists.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
+    obtain ⟨t, ht, htTL, hta⟩ := FLc.mem_autOn_iff.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
     exact ⟨t, htTL, actsAs_of_pi F ht σ hta⟩
   have hPQ : P ≤ S126L1c.Q8 := by
     rintro _ ⟨σ, hσ, rfl⟩
@@ -272,13 +272,6 @@ theorem fix_T_mem_V1 (F : Frame126 T L V) (hH : Hyp126 G T L V) {v : G}
   refine Subgroup.mem_map.2 ⟨⟨v, hv⟩, ?_, rfl⟩
   rw [Subgroup.mem_comap]
   exact mem_W1_of_fix hfix
-
-omit [IsMulCommutative ↥V] in
-theorem eq_of_card_two {K : Subgroup G} (hK : Nat.card K = 2) {x y : G} (hx : x ∈ K) (hy : y ∈ K)
-    (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  by_contra hne
-  have := S126L1c.card_ge_three hx hy hx1 hy1 hne
-  omega
 
 theorem card_W1 : Nat.card W1 = 2 := by
   classical
@@ -331,7 +324,7 @@ theorem part2 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     have hwt1 : t * (w : G) * t⁻¹ ≠ 1 := fun h => hw1 (by
       calc (w : G) = t⁻¹ * (t * w * t⁻¹) * t := by group
         _ = 1 := by rw [h]; group)
-    have e := eq_of_card_two hcard hxt hx hwt1 hw1
+    have e := eq_of_card_two_subgroup hcard hxt hx hwt1 hw1
     calc t * (w : G) = t * w * t⁻¹ * t := by group
       _ = w * t := by rw [e]; rfl
 

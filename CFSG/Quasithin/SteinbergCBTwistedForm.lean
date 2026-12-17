@@ -194,7 +194,7 @@ theorem liftBaseChange_twistRep (hinv : ∀ x, σ (σ x) = x) (g : Matrix.Specia
   induction t using TensorProduct.inductionOn with
   | tmul c X =>
     rw [LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul, LinearMap.liftBaseChange_tmul,
-      Submodule.subtype_apply, Submodule.subtype_apply, LinearEquiv.coe_coe, twistRep_apply,
+      Submodule.subtype_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap, twistRep_apply,
       Matrix.mul_smul, Matrix.smul_mul]
   | add x y hx hy =>
     rw [map_add, map_add, hx, hy, map_add, Matrix.mul_add, Matrix.add_mul]

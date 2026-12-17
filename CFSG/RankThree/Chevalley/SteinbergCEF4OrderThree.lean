@@ -25,7 +25,7 @@ theorem exists_A2_of_conj_preserves {S : Set (Fin Tag.F4.rank → ℤ)} (hS : S 
   have hJf : (Jf : Set (Fin Tag.F4.rank)) = J := Set.coe_toFinset J
   rw [← hJf] at hw'J hu hJ
   have hJne : Jf.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     rw [h, Finset.coe_empty, parabolicRoots_empty, Set.image_eq_empty] at hu
     exact hS hu

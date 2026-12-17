@@ -5,6 +5,11 @@ public import CFSG.GH74.Generic.BProg.B3.S3Rk2Conj
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29BNTrans
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.BProg.B3.S3Rk1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -18,15 +23,6 @@ open scoped commutatorElement
 namespace S3T3
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_mul (H : Subgroup G) (g k : G) :
-    H.map (MulAut.conj (g * k)).toMonoidHom =
-      (H.map (MulAut.conj k).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext h
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
 theorem mem_map_conj_self {H : Subgroup G} {k h : G} (hk : k * h = h * k) (hh : h ∈ H) :
@@ -71,14 +67,14 @@ theorem lemma2912_proved (G : Type) [Group G] [Finite G] : Lemma2912 G := by
   have hAK : A ⊓ K = E := S3T3.inf_eq_of_exists_E hKx hx2 hxK hEK hAE
   have hB0C : Bs ⊓ cSec K ≤ CxK x K := le_inf (inf_le_left.trans hBsx) inf_le_right
   have hB0el : CFSG.IsElementaryAbelian 2 ↥(Bs ⊓ cSec K) :=
-    Th2Sig6.isElementaryAbelian_of_le hBsel inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBsel inf_le_left
   have hB04 : Nat.card ↥(Bs ⊓ cSec K) = 4 := by
     have h1 := C3.Layer1.Back.card_eq_two_pow_pRank hB0el
     have h2 := (C3.Layer1.Back.pRank_mono' hB0C).trans hB.C_rank.le
     have h3 : 2 ^ pRank 2 ↥(Bs ⊓ cSec K) ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h2
     omega
   set E' : Subgroup G := Bs ⊓ K with hE'
-  have hE'el : CFSG.IsElementaryAbelian 2 ↥E' := Th2Sig6.isElementaryAbelian_of_le hBsel inf_le_left
+  have hE'el : CFSG.IsElementaryAbelian 2 ↥E' := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBsel inf_le_left
   have hE'4 : Nat.card ↥E' = 4 := by
     have h1 : Nat.card ↥Bs ≤ 4 * Nat.card ↥E' :=
       S3T3.card_le_four_mul_inf hZ hB.C_rank.le hBsel hBsKC
@@ -93,7 +89,7 @@ theorem lemma2912_proved (G : Type) [Group G] [Finite G] : Lemma2912 G := by
       (CFSG.IsElementaryAbelian.isPGroup 2 ↥E') hgE (Subgroup.mem_inf.1 hgC).2)
   have hBsdec : Bs = E' ⊔ (Bs ⊓ cSec K) := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_).symm
-    rw [S3Theta52.card_sup_of_commute (fun a ha c hc => hBsc a (Subgroup.mem_inf.1 ha).1 c
+    rw [card_sup_eq_mul (fun a ha c hc => hBsc a (Subgroup.mem_inf.1 ha).1 c
       (Subgroup.mem_inf.1 hc).1) hEB0, hE'4, hB04, hBs16]
   obtain ⟨k₁, hk₁K, hk₁⟩ := S3Rk2Conj.exists_conj_four h3 hEK (inf_le_right : E' ≤ K) hEel hE4
     hE'el hE'4
@@ -128,7 +124,7 @@ theorem lemma2912_proved (G : Type) [Group G] [Finite G] : Lemma2912 G := by
         K.mul_mem (K.mul_mem hgK (hEK hf)) (K.inv_mem hgK)⟩
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
   have hkE : E'.map (MulAut.conj k).toMonoidHom = E := by
-    rw [hkdef, S3T3.map_conj_mul, hk₁, hgE]
+    rw [hkdef, conj_map_mul, hk₁, hgE]
   have hkC : k ∈ centralizer ({y} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hkyc
   have hkJ : k ∈ normalizer (J : Set G) := by
     have hX : (centralizer ({y} : Set G)).map (MulAut.conj k).toMonoidHom =
@@ -182,9 +178,9 @@ theorem lemma2912_proved (G : Type) [Group G] [Finite G] : Lemma2912 G := by
     intro a ha
     exact hBssc a (hAB ha) b hbB
   have hBss0el : CFSG.IsElementaryAbelian 2 ↥(Bss ⊓ cSec K) :=
-    Th2Sig6.isElementaryAbelian_of_le hBssel inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBssel inf_le_left
   have hB0p : IsPGroup 2 ↥(Bss ⊓ cSec K) := CFSG.IsElementaryAbelian.isPGroup 2 ↥(Bss ⊓ cSec K)
-  obtain ⟨Q', hQ'D, hB0Q'⟩ := S3Theta52.exists_isSylowOf_ge hB0D hB0p
+  obtain ⟨Q', hQ'D, hB0Q'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hB0D hB0p
   have hQ'C : IsSylowOf 2 Q' (CxK x K) :=
     S3T3.isSylowOf_of_le_of_isSylowOf inf_le_left (le_inf hB.Q_syl.le hB.Q_cent) hB.Q_syl hQ'D
   have h29 : H29 G x K A Bss Q' y :=

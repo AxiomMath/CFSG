@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153LStar
 public import CFSG.Quasithin.EmptyFaithful.S153LNs
 public import CFSG.Quasithin.Background.S1549CN3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem normalizes_of_star (h : HypF91 T V L V₁ Vp H)
       · rw [map_mul, map_mul, map_inv, hkz]
         simp [hg, mul_assoc]
   have hmap := starOfSub_injOn h hA hK' hK heq
-  exact comp_mem_normalizer_of_map_eq hmap
+  exact mem_normalizer_of_map_conj_eq_self hmap
 
 theorem eq_commutator_of_star (h : HypF91 T V L V₁ Vp H)
     {A : Subgroup (MulAut ↥(tildeOf V₁ (conjClosure Vp H)))} (hA : A ≤ starOfSub h H)
@@ -83,7 +84,7 @@ theorem eq_commutator_of_star (h : HypF91 T V L V₁ Vp H)
     have e : k * y * k⁻¹ * y⁻¹ = k * (y * k⁻¹ * y⁻¹) := by group
     rw [e]
     exact K.mul_mem hk this
-  have hKX : K ≤ Subgroup.normalizer ((⁅K, Y⁆ : Subgroup G) : Set G) := A3.le_normalizer_commutator_left K Y
+  have hKX : K ≤ Subgroup.normalizer ((⁅K, Y⁆ : Subgroup G) : Set G) := Subgroup.normalizer_commutator_ge_left K Y
   have hstar : starOfSub h K ≤ starOfSub h ⁅K, Y⁆ := by
     calc starOfSub h K = ⁅starOfSub h K, starOfSub h Y⁆ := hcomm.symm
       _ ≤ starOfSub h ⁅K, Y⁆ := by

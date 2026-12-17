@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE.Endpoint
 public import CFSG.RankThree.PartOne.KE.EndpointStatements
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6Noninner
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem twistedE6_outer_commutator_odd {K : Type} [Field K] [Finite K] {ℓ f : 
     omega
   have hab : ∀ a b : RingAut K, a * b = b * a := fun a b =>
     (IsCyclic.isMulCommutative (α := RingAut K)).is_comm.comm a b
-  have hc : commutator (Outer (twistedE6RootGroup K σ)) ≤ Φ.ker := commutator_le_ker_of_comm Φ hab
+  have hc : commutator (Outer (twistedE6RootGroup K σ)) ≤ Φ.ker := excres_commutator_le_ker Φ hab
   have hdvd := Subgroup.card_dvd_of_le hc
   intro h2
   exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2.trans hdvd))

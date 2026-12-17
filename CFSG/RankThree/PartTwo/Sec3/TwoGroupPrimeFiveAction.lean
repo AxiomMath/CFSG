@@ -11,6 +11,10 @@ import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -56,7 +60,7 @@ theorem false_of_elemAbelian_action {p q : ℕ} [hp : Fact p.Prime] (hp2 : p ≠
             obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
             change (ρ (a ^ k)) x = x
             rw [map_zpow]
-            exact zpow_apply_eq_self_of_apply_eq_self h k
+            exact zpow_apply_eq_self h k
         rw [heq]
         exact hfix a ha)).1
     omega
@@ -221,7 +225,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 theorem mem_normalizer_centralizer {D : Subgroup G} {x : G} (hx : x ∈ normalizer (D : Set G)) :
     x ∈ normalizer (centralizer (D : Set G) : Set G) := by
-  apply mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   intro c hc
   rw [mem_centralizer_iff] at hc ⊢
   intro d hd
@@ -255,19 +259,6 @@ theorem mem_normalizer_centralizer {D : Subgroup G} {x : G} (hx : x ∈ normaliz
         exact (mem_normalizer_iff.mp hx' _).mp hu'
       · show (U.normalizerMonoidHom ⟨x, hxU⟩) ((U.normalizerMonoidHom ⟨x, hxU⟩)⁻¹ u) = u
         exact MulAut.apply_inv_self _ _ _)
-
-omit [Finite G] in
-theorem commutator_le_center_of_forall {D : Subgroup G}
-    (hDcl : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, ⁅a, b⁆ * c = c * ⁅a, b⁆) :
-    commutator D ≤ Subgroup.center D := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  rw [Subgroup.mem_center_iff]
-  intro c
-  apply Subtype.ext
-  have hcoe : ((⁅a, b⁆ : D) : G) = ⁅(a : G), (b : G)⁆ := by simp [commutatorElement_def]
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, hcoe]
-  exact (hDcl a a.2 b b.2 c c.2).symm
 
 theorem conjQuot_pow_mk {D U : Subgroup G} (h : U ≤ normalizer (D : Set G)) {x : G}
     (hxD : x ∈ normalizer (D : Set G)) (hxU : x ∈ normalizer (U : Set G)) (k : ℕ) (u : U) :
@@ -542,14 +533,9 @@ theorem eq_five_of_extraspecial_section {p q : ℕ} [hp : Fact p.Prime] (hp2 : p
   exact eq_five_of_extraspecial_action hp2 hq hq3 hDp hDexp' (commutator_le_center_of_forall hDcl)
     hSx hn hn1 hz ρ hρ hfixS γ (conjQuot_pow_eq_one hUD hxD hxU hxq) hγfix
 
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  mem_normalizer_of_forall_conj_mem fun _ hc =>
-    ⟨(mem_normalizer_iff.mp hA _).mp hc.1, (mem_normalizer_iff.mp hB _).mp hc.2⟩
-
 theorem mem_normalizer_of_forall_commute {B : Subgroup G} {g : G}
     (h : ∀ b ∈ B, g * b = b * g) : g ∈ normalizer (B : Set G) :=
-  mem_normalizer_of_forall_conj_mem fun b hb => by rw [h b hb, mul_inv_cancel_right]; exact hb
+  mem_normalizer_of_forall fun b hb => by rw [h b hb, mul_inv_cancel_right]; exact hb
 
 theorem exists_critical_subgroup {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {P U : Subgroup G}
     (hP : IsPGroup p P) (hU : IsPGroup 2 U) (hUP : U ≤ normalizer (P : Set G))
@@ -572,7 +558,7 @@ theorem exists_critical_subgroup {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {
     CFSG.SectionRank.Ccomm.odd_critical_exponent_subgroup hp2 hP
   refine ⟨D'.map P.subtype, map_subtype_le D', ?_, ?_, ?_, ?_⟩
   · intro g hg
-    apply mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨d, hd, rfl⟩
     have h := Subgroup.characteristic_iff_map_eq.mp hD'char (P.normalizerMonoidHom ⟨g, hg⟩)
     have hσd : P.normalizerMonoidHom ⟨g, hg⟩ d ∈ D' := by
@@ -751,10 +737,10 @@ theorem rank3II_3_6 {G : Type*} [Group G] [Finite G] {p q : ℕ} (hp : p.Prime) 
     set D₀ := D ⊓ centralizer (Z₀ : Set G) with hD₀
     have hD₀P : D₀ ≤ P := inf_le_left.trans hDP
     have hU₀D₀ : U₀ ≤ normalizer (D₀ : Set G) := fun u hu =>
-      mem_normalizer_inf (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hU₀D hu) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => (hZc z (hZ₀Z hz) u hu).symm))
     have hxD₀ : x ∈ normalizer (D₀ : Set G) :=
-      mem_normalizer_inf hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
+      LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hxD (mem_normalizer_centralizer (mem_normalizer_of_forall_commute
         fun z hz => by
           have := hxZ z (hZ₀Z hz)
           calc x * z = x * z * x⁻¹ * x := by group
@@ -767,7 +753,7 @@ theorem rank3II_3_6 {G : Type*} [Group G] [Finite G] {p q : ℕ} (hp : p.Prime) 
         have := conj_eq_of_mem_squares hq hq2 hX hU₀2 hXU₀ hU₀1 hmin hy (hZ₀Z hz)
         calc y * z = y * z * y⁻¹ * y := by group
           _ = z * y := by rw [this]
-      exact mem_normalizer_inf (hXU₀ hy) (mem_normalizer_centralizer (mem_normalizer_inf
+      exact LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 (hXU₀ hy) (mem_normalizer_centralizer (LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4
         (hND (hXP hy)) (mem_normalizer_centralizer (mem_normalizer_of_forall_commute hyZ₀))))
     have hKX := commutator_eq_bot_of_ne hq hq2 hX hU₀2 hmin inf_le_left hXK hKne
     have hKZ : K ≤ Z := fun k hk => hfpf k hk.1 (by

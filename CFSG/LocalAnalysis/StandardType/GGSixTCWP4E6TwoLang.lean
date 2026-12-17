@@ -18,8 +18,7 @@ public section
 
 namespace CFSG.StandardType.TableCRes
 
-open CFSG.StandardType.KGCentE6 (iform_comm_E6 iform_add_left_E6 iform_smul_left_E6
-  iform_sub_left_E6 iform_right_neg_E6)
+open CFSG.StandardType.KGCentE6 (iform_add_left_E6 iform_sub_left_E6)
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
@@ -69,21 +68,6 @@ theorem rootSpan_famOrbit_le_centralizer_group
   rw [h3]
   exact h2
 
-theorem not_abelian_of_isComponentOf {G : Type*} [Group G] {J K : Subgroup G}
-    (hJ : IsComponentOf J K) (h : ∀ y ∈ J, ∀ z ∈ J, y * z = z * y) : False := by
-  obtain ⟨-, -, -, hsimp⟩ := hJ
-  have := hsimp
-  have hc : Subgroup.center ↥J = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (h y y.2 x x.2)
-  have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := by
-    rw [hc]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton (↥J ⧸ Subgroup.center ↥J) inferInstance
-
 theorem componentLabel_chainSet
     {δ : Fin 5 → (Fin Tag.E6.rank → ℤ)} (hδ : A5Chain δ) {ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)}
     (hst : (ρ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ)) '' tcChainSet δ = tcChainSet δ)
@@ -111,18 +95,18 @@ theorem frame_m_orth {α β α₂ β₂ α₃ β₃ : Fin Tag.E6.rank → ℤ}
       iform (![α, β, α₂, β₂, α₃, β₃] i) (![α, β, α₂, β₂, α₃, β₃] j) = 0) := by
   obtain ⟨f1, f2, f3, f4⟩ := fr.orth₁
   obtain ⟨g1, g2, g3, g4⟩ := fr.orth₂
-  have s1 : iform α₂ α = 0 := by rw [iform_comm_E6]; exact o1
-  have s2 : iform β₂ α = 0 := by rw [iform_comm_E6]; exact o2
-  have s3 : iform α₂ β = 0 := by rw [iform_comm_E6]; exact o3
-  have s4 : iform β₂ β = 0 := by rw [iform_comm_E6]; exact o4
-  have t1 : iform α₃ α = 0 := by rw [iform_comm_E6]; exact f1
-  have t2 : iform β₃ α = 0 := by rw [iform_comm_E6]; exact f2
-  have t3 : iform α₃ β = 0 := by rw [iform_comm_E6]; exact f3
-  have t4 : iform β₃ β = 0 := by rw [iform_comm_E6]; exact f4
-  have u1 : iform α₃ α₂ = 0 := by rw [iform_comm_E6]; exact g1
-  have u2 : iform β₃ α₂ = 0 := by rw [iform_comm_E6]; exact g2
-  have u3 : iform α₃ β₂ = 0 := by rw [iform_comm_E6]; exact g3
-  have u4 : iform β₃ β₂ = 0 := by rw [iform_comm_E6]; exact g4
+  have s1 : iform α₂ α = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact o1
+  have s2 : iform β₂ α = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact o2
+  have s3 : iform α₂ β = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact o3
+  have s4 : iform β₂ β = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact o4
+  have t1 : iform α₃ α = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact f1
+  have t2 : iform β₃ α = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact f2
+  have t3 : iform α₃ β = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact f3
+  have t4 : iform β₃ β = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact f4
+  have u1 : iform α₃ α₂ = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact g1
+  have u2 : iform β₃ α₂ = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact g2
+  have u3 : iform α₃ β₂ = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact g3
+  have u4 : iform β₃ β₂ = 0 := by rw [TablePThreeKG.lib_iform_comm]; exact g4
   constructor
   · intro k
     fin_cases k
@@ -304,7 +288,7 @@ theorem e6two_prep
     intro x hx y hy
     simp only [tcA2Set, Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
     rcases hx with h | h | h | h | h | h <;> rcases hy with h' | h' | h' | h' | h' | h' <;>
-      simp [h, h', iform_add_left_E6, iform_add_right_E6, iform_neg_left_E6, iform_right_neg_E6,
+      simp [h, h', iform_add_left_E6, iform_add_right_E6, iform_neg_left_E6, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6,
         o1, o2, o3, o4]
   have hdisj : Disjoint (tcA2Set α β) (tcA2Set (S.ρ α) (S.ρ β)) := by
     rw [Set.disjoint_left]
@@ -437,7 +421,7 @@ theorem e6two_caseI
       exact hiter k δ (Or.inl (by rw [← C.hΨeq]; exact hδ))
     have hJX : Jg ≤ rootSpan .E6 Lf (tcA2Set C.α C.β ∪ tcA2Set (S.ρ C.α) (S.ρ C.β)) :=
       hJspan.trans (iSup₂_le fun γ hγ => le_iSup₂_of_le γ (hfam hγ) le_rfl)
-    exact not_abelian_of_isComponentOf hJc fun y hy z hz =>
+    exact notAbel_of_comp hJc fun y hy z hz =>
       (hcomm z (hspan' (hJL hz)) y (hJX hy)).symm
 
 theorem e6two_caseII

@@ -4,6 +4,8 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.WeirSylow.CrossRankLinear
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.GroupTheory.WeirSylow.CrossRankForms
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,14 +16,6 @@ open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus
   nondegenerate_polarBilin_quadMinus_of_finite)
 
 variable {K : Type} [Field K] [Finite K]
-
-private theorem s16k_card_le_pow_of_pRank {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {H F : Subgroup G} (hFH : F ≤ H) (hF : IsElemAbelian p F) {r : ℕ}
-    (hr : Open.pRank p H ≤ r) : Nat.card F ≤ p ^ r := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := hF.isPGroup.exists_card_eq
-  rw [hk]
-  exact Nat.pow_le_pow_right hp.pos ((CFSG.SectionRank.le_pRank hp.one_lt hFH hF hk).trans hr)
 
 private instance s16k_finite_orthogonalGroup {ι : Type} [Fintype ι]
     (Q : QuadraticForm K (ι → K)) :
@@ -53,19 +47,6 @@ private theorem s16k_isMinusType_quadMinus {n : ℕ} (hn : 1 ≤ n) {b c : K}
     rw [CFSG.LieType.Universal.Spin.quadMinus_apply]
     simp [s16kMinusHalf]
 
-private theorem s16k_pRank_top_eq_of_sylow {p : ℕ} [hp : Fact p.Prime] {G G' : Type}
-    [Group G] [Finite G] [Group G'] [Finite G'] (P : Sylow p G) (P' : Sylow p G')
-    (φ : P ≃* P') : Open.pRank p (⊤ : Subgroup G) = Open.pRank p (⊤ : Subgroup G') := by
-  calc Open.pRank p (⊤ : Subgroup G) = Open.pRank p (P : Subgroup G) :=
-        ((CFSG.SectionRank.pRank_sylow P).1).symm
-    _ = Open.pRank p (⊤ : Subgroup P) :=
-        CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P : Subgroup G)
-    _ = Open.pRank p (⊤ : Subgroup P') :=
-        CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.out.one_lt φ
-    _ = Open.pRank p (P' : Subgroup G') :=
-        (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P' : Subgroup G')).symm
-    _ = Open.pRank p (⊤ : Subgroup G') := (CFSG.SectionRank.pRank_sylow P').1
-
 private theorem s16k_pRank_orthMinus_le {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     (hpK : ¬ p ∣ Nat.card K) {n : ℕ} (hn : 1 ≤ n) {r : ℕ}
@@ -95,11 +76,11 @@ private theorem s16k_pRank_orthMinus_le {b c : K}
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · obtain ⟨P'⟩ : Nonempty (Sylow p (StatedSp n K)) := inferInstance
     obtain ⟨φ⟩ := c1 (by rwa [hcard]) P'
-    rw [s16k_pRank_top_eq_of_sylow P P' φ]
+    rw [RankFourTheoremC.pRank_top_eq_of_sylow_mulEquiv P P' φ]
     exact h2
   · obtain ⟨P'⟩ : Nonempty (Sylow p (StatedSp (n - 1) K)) := inferInstance
     obtain ⟨φ⟩ := c2 (by rwa [hcard]) P'
-    rw [s16k_pRank_top_eq_of_sylow P P' φ]
+    rw [RankFourTheoremC.pRank_top_eq_of_sylow_mulEquiv P P' φ]
     exact h2
 
 private theorem s16k_card_le_isometries {m : ℕ} {b c : K}
@@ -125,53 +106,9 @@ private theorem s16k_card_le_isometries {m : ℕ} {b c : K}
         (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K))) ≤ r := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
     exact hr
-  have h := s16k_card_le_pow_of_pRank hp hle (hF.map _) hr'
+  have h := s16g_card_le_pow_of_pRank hp hle (hF.map _) hr'
   rwa [Subgroup.card_map_of_injective
     (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).injective] at h
-
-omit [Finite K] in
-private theorem s16k_card_dvd_orthogonal {m : ℕ} {b c : K}
-    {F : Subgroup (GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K)}
-    (hFQ : ∀ x ∈ F, ∀ v : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K,
-      StatedQuadMinus m K b c ((x : Matrix _ _ K) *ᵥ v) = StatedQuadMinus m K b c v) :
-    Nat.card F ∣ Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus m K b c)) := by
-  have hQ : ⇑(quadMinus m K b c) = StatedQuadMinus m K b c := coe_quadMinus m K b c
-  have hle : F.map (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).toMonoidHom ≤
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus m K b c) := by
-    rintro _ ⟨x, hx, rfl⟩
-    refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
-    rw [MulEquiv.coe_toMonoidHom, toLinEquiv_apply, hQ]
-    exact hFQ x hx v
-  have h := Subgroup.card_dvd_of_le hle
-  rwa [Subgroup.card_map_of_injective
-    (toLinEquiv (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K).injective] at h
-
-private theorem s16k_not_dvd_of_dvd_sq_sub_one {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q ^ 2 - 1)
-    (hp1 : p ≠ 1) : ¬ p ∣ q := by
-  intro hd
-  have h2 : p ∣ q ^ 2 := hd.trans (dvd_pow_self q two_ne_zero)
-  have h3 : p ∣ q ^ 2 - (q ^ 2 - 1) := Nat.dvd_sub h2 h
-  have hq2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have : q ^ 2 - (q ^ 2 - 1) = 1 := by omega
-  rw [this] at h3
-  exact hp1 (Nat.dvd_one.1 h3)
-
-private theorem s16k_not_sq_dvd_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ^ 2 ∣ 120 := by
-  intro h
-  have hcop : Nat.Coprime (p ^ 2) (2 ^ 3) :=
-    Nat.Coprime.pow_right 3 (Nat.Coprime.pow_left 2
-      ((Nat.coprime_primes hp Nat.prime_two).2 hp2))
-  have h' : p ^ 2 ∣ 2 ^ 3 * 15 := by
-    rw [show 2 ^ 3 * 15 = 120 by norm_num]
-    exact h
-  have h15 : p ^ 2 ∣ 15 := hcop.dvd_of_dvd_mul_left h'
-  have hle : p ^ 2 ≤ 15 := Nat.le_of_dvd (by norm_num) h15
-  have hp2lt : 2 < p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
-  have hp3 : 3 ≤ p := by omega
-  have hp4 : p ≤ 3 := by nlinarith
-  interval_cases p
-  norm_num at h15
 
 private theorem s16k_not_sq_dvd_8160 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     ¬ p ^ 2 ∣ 8160 := by
@@ -207,7 +144,7 @@ theorem s16k_card_le_gl_of_dvd {ι : Type} [Fintype ι] [DecidableEq ι] {p : �
     rw [show Nat.card K = (Nat.card K - 1) + 1 by omega, Nat.cast_add, Nat.cast_one, hzero,
       zero_add]
   have hord : orderOf (((Nat.card K : ℕ) : ZMod p)) = 1 := orderOf_eq_one_iff.2 hmod
-  refine s16k_card_le_pow_of_pRank hp (le_top : F ≤ ⊤) hF ?_
+  refine s16g_card_le_pow_of_pRank hp (le_top : F ≤ ⊤) hF ?_
   rw [pRank_top_gl_eq hpodd hnot, hord, Nat.div_one]
 
 theorem s16k_card_le_sp_of_dvd {m : ℕ} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -215,7 +152,7 @@ theorem s16k_card_le_sp_of_dvd {m : ℕ} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     (hFS : F ≤ StatedSp m K) (hF : IsElemAbelian p F) : Nat.card F ≤ p ^ m := by
   have : Fact p.Prime := ⟨hp⟩
   have hodd : Odd p := hp.odd_of_ne_two hp2
-  refine s16k_card_le_pow_of_pRank hp hFS hF ?_
+  refine s16g_card_le_pow_of_pRank hp hFS hF ?_
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup, pRank_top_statedSp_eq_of_dvd hodd hpK m]
 
 theorem s16k_card_le_orthMinus_two {b c : K} (hK : Nat.card K = 2 ∨ Nat.card K = 4)
@@ -228,7 +165,7 @@ theorem s16k_card_le_orthMinus_two {b c : K} (hK : Nat.card K = 2 ∨ Nat.card K
   subst hm
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨k, hk⟩ := hF.isPGroup.exists_card_eq
-  have hdvd := s16k_card_dvd_orthogonal (m := 2) (b := b) (c := c) (F := F) hFQ
+  have hdvd := s16g_card_dvd_orthogonal (m := 2) (b := b) (c := c) (F := F) hFQ
   have hk1 : k ≤ 1 := by
     rcases hK with h2 | h4
     · have hO : Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c)) = 120 := by
@@ -245,7 +182,7 @@ theorem s16k_card_le_orthMinus_two {b c : K} (hK : Nat.card K = 2 ∨ Nat.card K
       rw [hk, hO] at hdvd
       by_contra hk
       have hk2 : 2 ≤ k := by omega
-      exact s16k_not_sq_dvd_120 hp hp2 ((pow_dvd_pow p hk2).trans hdvd)
+      exact not_sq_dvd_120 hp hp2 ((pow_dvd_pow p hk2).trans hdvd)
     · have hO : Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c)) = 8160 := by
         have h : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 2 K b c)) : ℤ) =
             2 * (Nat.card K : ℤ) ^ (1 * (1 + 1)) *
@@ -275,7 +212,7 @@ theorem s16k_card_le_orthMinus_three_six {b c : K} (hirr : ∀ s : K, s ^ 2 + b 
   subst hm
   have : Fact p.Prime := ⟨hp⟩
   have hpKn : ¬ p ∣ Nat.card K :=
-    s16k_not_dvd_of_dvd_sq_sub_one Nat.card_pos hpK hp.ne_one
+    not_dvd_of_dvd_sq_sub_one Nat.card_pos hpK hp.ne_one
   have h1' : ¬ (p : ℤ) ∣ (Nat.card K : ℤ) ^ 3 + (-1) := by
     intro hd
     apply h1
@@ -299,7 +236,7 @@ theorem s16k_card_le_orthMinus_three_four {b c : K} (hirr : ∀ s : K, s ^ 2 + b
   subst hm
   have : Fact p.Prime := ⟨hp⟩
   have hpKn : ¬ p ∣ Nat.card K :=
-    s16k_not_dvd_of_dvd_sq_sub_one Nat.card_pos hpK hp.ne_one
+    not_dvd_of_dvd_sq_sub_one Nat.card_pos hpK hp.ne_one
   have h1' : ¬ (p : ℤ) ∣ (Nat.card K : ℤ) ^ 3 - (-1) := by
     intro hd
     apply h1

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelTorus
 public import CFSG.LieType.Ree.LargeReeInvolutionIntermediateOddCore
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.FusionModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -280,7 +281,7 @@ theorem fieldFactor_eq_one_of_V2 (x : h.C) (hxP : ∀ p ∈ h.P, (x : G) * p * (
     have hle : P₀.map (MulAut.conj y).toMonoidHom ≤ P₀ := by
       rintro _ ⟨z, hz, rfl⟩
       exact hyP z hz
-    refine mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
+    refine mem_normalizer_of_map_conj_eq' (Subgroup.eq_of_le_of_card_ge hle ?_)
     rw [card_map_of_injective (MulAut.conj y).injective]
   have hyB : y ∈ (F4.reeFixedBorel h.K h.a : Set (ModGL F4.tag h.K)) := by
     rw [← reeGamma_inf_normalizer_reeFixedPosUnipotent]

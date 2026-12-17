@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitBasis
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,16 +123,11 @@ def pointEntry (n : ℕ) [NeZero n] (K : Type*) [Field K] :
     rw [Finset.sum_eq_single 0 (fun k _ hk => by
       rw [apply_zero_eq_zero_of_mem_stabilizer_one h.2 hk, mul_zero]) (by simp)]
 
-theorem map_commutatorElement_eq_one {G M : Type*} [Group G] [CommMonoid M] (f : G →* M)
-    (a b : G) : f ⁅a, b⁆ = 1 := by
-  rw [commutatorElement_def, map_mul, map_mul, map_mul, mul_assoc (f a * f b),
-    mul_mul_mul_comm, ← map_mul, ← map_mul, mul_inv_cancel, mul_inv_cancel, map_one, one_mul]
-
 theorem commutator_le_map_ker {G M : Type*} [Group G] [CommMonoid M] {H : Subgroup G}
     (f : H →* M) : ⁅H, H⁆ ≤ f.ker.map H.subtype := by
   rw [Subgroup.commutator_le]
   intro a ha b hb
-  exact ⟨⁅⟨a, ha⟩, ⟨b, hb⟩⁆, map_commutatorElement_eq_one f _ _, rfl⟩
+  exact ⟨⁅⟨a, ha⟩, ⟨b, hb⟩⁆, map_commutator_eq_one f _ _, rfl⟩
 
 theorem mulVec_single_zero_of_mem_commutator {n : ℕ} [NeZero n]
     {g : SpecialLinearGroup (Fin n) K}

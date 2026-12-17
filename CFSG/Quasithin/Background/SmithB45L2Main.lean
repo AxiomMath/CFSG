@@ -20,13 +20,6 @@ variable {V : Type} [CommGroup V] [Finite V] {W : Type} [AddCommGroup W] [Module
   [Finite W] {F : Type} [Field F] [Fintype F] [CharP F 2] {L : Subgroup (MulAut V)}
 
 omit [Finite V] [Finite W] [Fintype F] [CharP F 2] in
-theorem repOf_nontrivial (θ : V ≃* Multiplicative W) (θL : ↥L ≃* SL(2, F)) :
-    ∃ g, repOf θ θL g ≠ 1 := by
-  have hne : (uElt (1 : F) : SL(2, F)) ≠ 1 := fun h =>
-    one_ne_zero (uElt_injective (h.trans uElt_zero.symm))
-  exact ⟨uElt 1, fun h => hne (repOf_injective θ θL (h.trans (map_one _).symm))⟩
-
-omit [Finite V] [Finite W] [Fintype F] [CharP F 2] in
 theorem toAdd_act (θ : V ≃* Multiplicative W) (θL : ↥L ≃* SL(2, F)) (l : ↥L) (v : V) :
     Multiplicative.toAdd (θ ((l : MulAut V) v)) =
       repOf θ θL (θL l) (Multiplicative.toAdd (θ v)) := by
@@ -41,7 +34,7 @@ theorem qhat_le_one_of_natural (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 1 ≤
     qhatOf G ≤ ((1 : ℚ) : WithTop ℚ) := by
   have : Finite W := Finite.of_equiv V (θ.toEquiv.trans Multiplicative.toAdd)
   have : Fact (repOf θ θL).IsIrreducible := ⟨repOf_isIrreducible θ θL hirr⟩
-  obtain ⟨φ, hφ⟩ := exists_natural_iso hn hF (repOf θ θL) (repOf_nontrivial θ θL) hD hdim
+  obtain ⟨φ, hφ⟩ := exists_natural_iso hn hF (repOf θ θL) (SmithD37.repOf_ne_one θ θL) hD hdim
   refine natural_qhat_le_one hV hn hF hLG θL (θ.trans (AddEquiv.toMultiplicative φ))
     fun l v => ?_
   show φ (Multiplicative.toAdd (θ ((l : MulAut V) v))) = _
@@ -58,7 +51,7 @@ theorem orthRow_of_orthogonal (hV : ∀ v : V, v ^ 2 = 1) {s : ℕ} (hs : 1 ≤ 
       qhatOf G ≤ ((3 / 2 : ℚ) : WithTop ℚ) := by
   have : Finite W := Finite.of_equiv V (θ.toEquiv.trans Multiplicative.toAdd)
   have : Fact (repOf θ θL).IsIrreducible := ⟨repOf_isIrreducible θ θL hirr⟩
-  obtain ⟨j, β, hβ⟩ := orth_iso hs hF (repOf θ θL) (repOf_nontrivial θ θL) hD hdim
+  obtain ⟨j, β, hβ⟩ := orth_iso hs hF (repOf θ θL) (SmithD37.repOf_ne_one θ θL) hD hdim
   refine orth_row hV hs hF hLG (θL.trans (fieldAutEquiv j))
     (θ.trans (AddEquiv.toMultiplicative β)) fun l v => ?_
   show β (Multiplicative.toAdd (θ ((l : MulAut V) v))) = _
@@ -105,7 +98,7 @@ theorem asB45Alt5_holds : AsB45Alt5 := by
   set ρ := repOf θ θL with hρ
   have hirr : ρ.IsIrreducible := repOf_isIrreducible θ θL hHyp.2.2.2
   have : Fact ρ.IsIrreducible := ⟨hirr⟩
-  have hnt := B45L2.repOf_nontrivial θ θL
+  have hnt := SmithD37.repOf_ne_one θ θL
   let _ : Fintype (Projectivization F (Fin 2 → F)) := Fintype.ofFinite _
   have hW16 : Nat.card W = 16 := by
     obtain ⟨hcases, -, -, -, -, h16a, h16b⟩ :=

@@ -3,6 +3,14 @@ module
 public import CFSG.GroupTheory.ABGDGroups.LinearSignalizers
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -17,28 +25,9 @@ section General
 
 variable {M : Type*} [Group M]
 
-theorem mem_of_index_eq_two_of_odd_orderOf {H : Subgroup M} (hH : H.index = 2) {x : M}
-    (hx : Odd (orderOf x)) : x ∈ H := by
-  obtain ⟨k, hk⟩ := hx
-  have h : x = (x ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [h]
-  exact H.pow_mem (Subgroup.sq_mem_of_index_two hH x) _
-
 theorem le_of_index_eq_two_of_odd [Finite M] {H K : Subgroup M} (hH : H.index = 2)
     (hK : Odd (Nat.card K)) : K ≤ H := fun _x hx =>
-  mem_of_index_eq_two_of_odd_orderOf hH (hK.of_dvd_nat (Subgroup.orderOf_dvd_natCard K hx))
-
-theorem odd_orderOf_of_mem_isPGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgroup M}
-    (hQ : IsPGroup p Q) {x : M} (hx : x ∈ Q) : Odd (orderOf x) := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have hdvd : orderOf x ∣ p ^ k := by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-  rw [hj]
-  exact (hp.odd_of_ne_two hp2).pow
+  mem_of_odd_of_index_two hH (hK.of_dvd_nat (Subgroup.orderOf_dvd_natCard K hx))
 
 theorem exists_isSylowOf_forall_le_of_odd_mem [Finite M] {C R : Subgroup M} (_hRC : R ≤ C)
     (hR : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x) (hodd : ∀ x ∈ C, Odd (orderOf x) → x ∈ R) {p : ℕ}
@@ -81,22 +70,6 @@ theorem exists_isCyclic_forall_odd_mem_of_mulEquiv_dihedralGroup {D : Subgroup M
     · rw [h, DihedralGroup.orderOf_sr] at hord
       exact absurd hord (by decide)
 
-theorem sq_eq_one_of_mem_kleinFour {Z : Subgroup M} (hZ : IsKleinFour Z) {a : M} (ha : a ∈ Z) :
-    a ^ 2 = 1 := by
-  have h := Monoid.pow_exponent_eq_one (⟨a, ha⟩ : Z)
-  rw [hZ.exponent_two] at h
-  simpa using congrArg Subtype.val h
-
-theorem mul_comm_of_mem_kleinFour {Z : Subgroup M} (hZ : IsKleinFour Z) {a b : M} (ha : a ∈ Z)
-    (hb : b ∈ Z) : a * b = b * a := by
-  have h1 := sq_eq_one_of_mem_kleinFour hZ (Z.mul_mem ha hb)
-  have h2 := sq_eq_one_of_mem_kleinFour hZ ha
-  have h3 := sq_eq_one_of_mem_kleinFour hZ hb
-  rw [sq] at h1 h2 h3
-  calc a * b = a * (a * b * (a * b)) * b := by rw [h1, mul_one]
-    _ = (a * a) * b * a * (b * b) := by group
-    _ = b * a := by rw [h2, h3, one_mul, mul_one]
-
 theorem mem_kleinFour_cases {Z : Subgroup M} (hZ : IsKleinFour Z) {a c : M} (ha : a ∈ Z)
     (hc : c ∈ Z) (ha1 : a ≠ 1) (hc1 : c ≠ 1) (hac : a ≠ c) {z : M} (hz : z ∈ Z) :
     z = 1 ∨ z = a ∨ z = c ∨ z = a * c := by
@@ -123,36 +96,24 @@ theorem exists_mem_kleinFour_ne {Z : Subgroup M} (hZ : IsKleinFour Z) {a : M} (_
   have := hZ
   exact IsKleinFour.not_isCyclic (Subgroup.isCyclic_of_le hle)
 
-theorem sq_conj_eq (g z : M) : g ^ 2 * z * (g ^ 2)⁻¹ = g * (g * z * g⁻¹) * g⁻¹ := by
-  rw [sq, mul_inv_rev]
-  simp only [mul_assoc]
-
-theorem mul_comm_of_conj_eq {x z : M} (h : x * z * x⁻¹ = z) : z * x = x * z := by
-  calc z * x = x * z * x⁻¹ * x := by rw [h]
-    _ = x * z := inv_mul_cancel_right _ _
-
-theorem eq_of_conj_eq_conj {g a b : M} (h : g * a * g⁻¹ = g * b * g⁻¹) : a = b := by
-  have := congrArg (fun z => g⁻¹ * z * g) h
-  simpa [mul_assoc] using this
-
 theorem conj_ne_of_sq_not_mem_centralizer {Z : Subgroup M} (hZ : IsKleinFour Z) {g : M}
     (hg : g ∈ normalizer (Z : Set M)) (hg2 : g ^ 2 ∉ centralizer (Z : Set M)) {a : M}
     (ha : a ∈ Z) (ha1 : a ≠ 1) : g * a * g⁻¹ ≠ a := by
   intro hga
   obtain ⟨c, hc, hc1, hca⟩ := exists_mem_kleinFour_ne hZ ha
   have hgc : g * c * g⁻¹ ∈ Z := (mem_normalizer_iff.mp hg c).mp hc
-  have hgc1 : g * c * g⁻¹ ≠ 1 := fun h => hc1 (eq_of_conj_eq_conj (g := g) (by rw [h]; group))
-  have hgca : g * c * g⁻¹ ≠ a := fun h => hca (eq_of_conj_eq_conj (g := g) (by rw [h, hga]))
-  have ha2 : a * a = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hZ ha
+  have hgc1 : g * c * g⁻¹ ≠ 1 := fun h => hc1 (qdd_conj_injective (g := g) (by rw [h]; group))
+  have hgca : g * c * g⁻¹ ≠ a := fun h => hca (qdd_conj_injective (g := g) (by rw [h, hga]))
+  have ha2 : a * a = 1 := by rw [← sq]; exact kleinFour_sq hZ ha
   suffices hfix : g ^ 2 * a * (g ^ 2)⁻¹ = a ∧ g ^ 2 * c * (g ^ 2)⁻¹ = c by
     apply hg2
     rw [mem_centralizer_iff]
     intro z hz
     rcases mem_kleinFour_cases hZ ha hc ha1 hc1 (Ne.symm hca) hz with rfl | rfl | rfl | rfl
     · simp
-    · exact mul_comm_of_conj_eq hfix.1
-    · exact mul_comm_of_conj_eq hfix.2
-    · apply mul_comm_of_conj_eq
+    · exact eq_of_conj_eq hfix.1
+    · exact eq_of_conj_eq hfix.2
+    · apply eq_of_conj_eq
       calc g ^ 2 * (a * c) * (g ^ 2)⁻¹ = (g ^ 2 * a * (g ^ 2)⁻¹) * (g ^ 2 * c * (g ^ 2)⁻¹) := by
             group
         _ = a * c := by rw [hfix.1, hfix.2]
@@ -173,23 +134,23 @@ theorem conj_conj_eq_mul_of_sq_not_mem_centralizer {Z : Subgroup M} (hZ : IsKlei
   obtain ⟨a₁, ha₁def⟩ : ∃ x : M, x = g * a * g⁻¹ := ⟨_, rfl⟩
   rw [← ha₁def]
   have ha₁ : a₁ ∈ Z := ha₁def ▸ (mem_normalizer_iff.mp hg a).mp ha
-  have ha₁1 : a₁ ≠ 1 := fun h => ha1 (eq_of_conj_eq_conj (g := g) (by rw [← ha₁def, h]; group))
+  have ha₁1 : a₁ ≠ 1 := fun h => ha1 (qdd_conj_injective (g := g) (by rw [← ha₁def, h]; group))
   have ha₁a : a₁ ≠ a := ha₁def ▸ conj_ne_of_sq_not_mem_centralizer hZ hg hg2 ha ha1
   have ha₂ : g * a₁ * g⁻¹ ∈ Z := (mem_normalizer_iff.mp hg a₁).mp ha₁
-  have ha₂1 : g * a₁ * g⁻¹ ≠ 1 := fun h => ha₁1 (eq_of_conj_eq_conj (g := g) (by rw [h]; group))
+  have ha₂1 : g * a₁ * g⁻¹ ≠ 1 := fun h => ha₁1 (qdd_conj_injective (g := g) (by rw [h]; group))
   have ha₂a₁ : g * a₁ * g⁻¹ ≠ a₁ := conj_ne_of_sq_not_mem_centralizer hZ hg hg2 ha₁ ha₁1
   rcases mem_kleinFour_cases hZ ha ha₁ ha1 ha₁1 (Ne.symm ha₁a) ha₂ with h | h | h | h
   · exact absurd h ha₂1
   ·
     exfalso
-    have ha2 : a * a = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hZ ha
+    have ha2 : a * a = 1 := by rw [← sq]; exact kleinFour_sq hZ ha
     have hc1 : a * a₁ ≠ 1 := fun h' => ha₁a (by
       calc a₁ = a * a * a₁ := by rw [ha2, one_mul]
         _ = a := by rw [mul_assoc, h', mul_one])
     apply conj_ne_of_sq_not_mem_centralizer hZ hg hg2 (Z.mul_mem ha ha₁) hc1
     calc g * (a * a₁) * g⁻¹ = (g * a * g⁻¹) * (g * a₁ * g⁻¹) := by group
       _ = a₁ * a := by rw [← ha₁def, h]
-      _ = a * a₁ := mul_comm_of_mem_kleinFour hZ ha₁ ha
+      _ = a * a₁ := kleinFour_mul_comm hZ ha₁ ha
   · exact absurd h ha₂a₁
   · exact h
 
@@ -201,7 +162,7 @@ theorem exists_pow_conj_eq_of_sq_not_mem_centralizer {Z : Subgroup M} (hZ : IsKl
   obtain ⟨a₁, ha₁def⟩ : ∃ x : M, x = g * a * g⁻¹ := ⟨_, rfl⟩
   rw [← ha₁def] at h2
   have ha₁ : a₁ ∈ Z := ha₁def ▸ (mem_normalizer_iff.mp hg a).mp ha
-  have ha₁1 : a₁ ≠ 1 := fun h => ha1 (eq_of_conj_eq_conj (g := g) (by rw [← ha₁def, h]; group))
+  have ha₁1 : a₁ ≠ 1 := fun h => ha1 (qdd_conj_injective (g := g) (by rw [← ha₁def, h]; group))
   have ha₁a : a₁ ≠ a := ha₁def ▸ conj_ne_of_sq_not_mem_centralizer hZ hg hg2 ha ha1
   rcases mem_kleinFour_cases hZ ha ha₁ ha1 ha₁1 (Ne.symm ha₁a) hb with rfl | rfl | rfl | rfl
   · exact absurd rfl hb1
@@ -217,12 +178,12 @@ theorem pow_three_mem_centralizer_of_sq_not_mem_centralizer {Z : Subgroup M} (hZ
   have ha : a ∈ Z := ha'
   by_cases ha1 : a = 1
   · rw [ha1, one_mul, mul_one]
-  apply mul_comm_of_conj_eq
+  apply eq_of_conj_eq
   have h2 := conj_conj_eq_mul_of_sq_not_mem_centralizer hZ hg hg2 ha ha1
   obtain ⟨a₁, ha₁def⟩ : ∃ x : M, x = g * a * g⁻¹ := ⟨_, rfl⟩
   rw [← ha₁def] at h2
   have ha₁ : a₁ ∈ Z := ha₁def ▸ (mem_normalizer_iff.mp hg a).mp ha
-  have ha₁2 : a₁ * a₁ = 1 := by rw [← sq]; exact sq_eq_one_of_mem_kleinFour hZ ha₁
+  have ha₁2 : a₁ * a₁ = 1 := by rw [← sq]; exact kleinFour_sq hZ ha₁
   have h3 : g ^ 3 * a * (g ^ 3)⁻¹ = g * (g * (g * a * g⁻¹) * g⁻¹) * g⁻¹ := by
     rw [pow_succ, sq, mul_inv_rev, mul_inv_rev]
     simp only [mul_assoc]
@@ -230,7 +191,7 @@ theorem pow_three_mem_centralizer_of_sq_not_mem_centralizer {Z : Subgroup M} (hZ
   calc g * (a * a₁) * g⁻¹ = (g * a * g⁻¹) * (g * a₁ * g⁻¹) := by group
     _ = a₁ * (a * a₁) := by rw [← ha₁def, h2]
     _ = a * (a₁ * a₁) := by
-        rw [← mul_assoc, mul_comm_of_mem_kleinFour hZ ha₁ ha, mul_assoc]
+        rw [← mul_assoc, kleinFour_mul_comm hZ ha₁ ha, mul_assoc]
     _ = a := by rw [ha₁2, mul_one]
 
 theorem exists_pow_three_element_of_sq_not_mem_centralizer [Finite M] {Z : Subgroup M}
@@ -269,7 +230,7 @@ theorem exists_pow_three_element_of_sq_not_mem_centralizer [Finite M] {Z : Subgr
       intro h'
       apply ha1
       have h1 : g * a * g⁻¹ = 1 := mul_left_cancel (a := a) (h'.trans (mul_one a).symm)
-      exact eq_of_conj_eq_conj (g := g) (by rw [h1]; group)
+      exact qdd_conj_injective (g := g) (by rw [h1]; group)
 
 theorem gw_lemma_2_1_of_isSimpleGroup [Finite M] [IsSimpleGroup M] (h4 : 4 < Nat.card M)
     (hD : HasDihedralSylowTwo M) :
@@ -293,28 +254,10 @@ theorem gw_lemma_2_1_of_isSimpleGroup [Finite M] [IsSimpleGroup M] (h4 : 4 < Nat
 theorem exists_mem_normalizer_sq_not_mem_centralizer [Finite M] [IsSimpleGroup M]
     (h4 : 4 < Nat.card M) (hD : HasDihedralSylowTwo M) {Z : Subgroup M} (hZ : IsKleinFour Z) :
     ∃ g ∈ normalizer (Z : Set M), g ^ 2 ∉ centralizer (Z : Set M) := by
-  obtain ⟨S, hZS⟩ := (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hZ).exists_le_sylow
+  obtain ⟨S, hZS⟩ := (isPGroup_two hZ).exists_le_sylow
   obtain ⟨g, hg, hgc⟩ :=
     Set.exists_of_ssubset ((gw_lemma_2_1_of_isSimpleGroup h4 hD).2 S Z hZS hZ)
   exact ⟨g, hg, fun h => hgc ⟨hg, h⟩⟩
-
-theorem exists_mem_normalizer_not_mem_of_lt [Finite M] {p : ℕ} [Fact p.Prime] {P P' : Subgroup M}
-    (hP' : IsPGroup p P') (hlt : P < P') : ∃ x ∈ P', x ∈ normalizer (P : Set M) ∧ x ∉ P := by
-  have : Group.IsNilpotent P' := hP'.isNilpotent
-  have hH : P.subgroupOf P' < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    apply hlt.not_ge
-    intro x hx
-    have : (⟨x, hx⟩ : P') ∈ P.subgroupOf P' := h ▸ mem_top _
-    exact this
-  obtain ⟨y, hy, hyH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hH)
-  refine ⟨y, y.2, ?_, hyH⟩
-  apply Subgroup.mem_normalizer_fintype
-  intro n hn
-  have hn' : (⟨n, hlt.le hn⟩ : P') ∈ P.subgroupOf P' := hn
-  have := (mem_normalizer_iff.mp hy _).mp hn'
-  exact this
 
 theorem exists_isCyclic_forall_odd_mem_map {N : Type*} [Group N] (f : M →* N)
     (hf : Function.Injective f) {t : M} {R : Subgroup M} (hR : R ≤ centralizer ({t} : Set M))
@@ -379,33 +322,15 @@ theorem exists_modEq_four_of_odd {q : ℕ} (hq : Odd q) :
     push_cast
     omega
 
-theorem odd_of_isOddPrimePower {q : ℕ} (h : IsOddPrimePower q) : Odd q := by
-  obtain ⟨p, n, -, hp, -, rfl⟩ := h
-  exact hp.pow
-
-theorem three_le_of_isOddPrimePower {q : ℕ} (h : IsOddPrimePower q) : 3 ≤ q := by
-  obtain ⟨p, n, hp, hpodd, hn, rfl⟩ := h
-  have h3 : 3 ≤ p := by
-    have := hp.two_le
-    obtain ⟨k, hk⟩ := hpodd
-    omega
-  calc 3 ≤ p := h3
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ n := Nat.pow_le_pow_right hp.pos hn
-
 theorem psl2_exists_isCyclic_forall_odd_mem (hF : IsOddPrimePower (Nat.card F)) {t : PSL2 F}
     (ht : orderOf t = 2) :
     ∃ R : Subgroup (PSL2 F), R ≤ centralizer ({t} : Set (PSL2 F)) ∧ IsCyclic R ∧
       ∀ x ∈ centralizer ({t} : Set (PSL2 F)), Odd (orderOf x) → x ∈ R := by
-  obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (odd_of_isOddPrimePower hF)
+  obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (GH74.GLS.IVK.odd_of_isOddPrimePower hF)
   obtain ⟨m, hm, ⟨e⟩⟩ := CFSG.ABGDGroups.psl2_centralizer_involution_dihedral hF hε hε1 ht
-  have h3 := three_le_of_isOddPrimePower hF
+  have h3 := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF
   have : NeZero m := ⟨by rintro rfl; rcases hε1 with rfl | rfl <;> omega⟩
   exact exists_isCyclic_forall_odd_mem_of_mulEquiv_dihedralGroup e
-
-theorem pgl2_index_range_toPGL (hF : IsOddPrimePower (Nat.card F)) :
-    (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range.index = 2 :=
-  CFSG.GorensteinWalter.pgl2_psl2Range_index_eq_two F hF
 
 theorem pgl2_exists_isCyclic_forall_odd_mem (hF : IsOddPrimePower (Nat.card F)) {g : PGL2 F}
     (hg : orderOf g = 2) :
@@ -420,15 +345,15 @@ theorem pgl2_exists_isCyclic_forall_odd_mem (hF : IsOddPrimePower (Nat.card F)) 
     obtain ⟨R, hR, hRc, hodd⟩ := psl2_exists_isCyclic_forall_odd_mem hF ht
     obtain ⟨h1, h2, h3⟩ := exists_isCyclic_forall_odd_mem_map toPGL hinj hR hRc hodd
     exact ⟨R.map toPGL, h1.trans inf_le_right, h2, fun x hx hxo =>
-      h3 x ⟨mem_of_index_eq_two_of_odd_orderOf hJ hxo, hx⟩ hxo⟩
-  · obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (odd_of_isOddPrimePower hF)
+      h3 x ⟨mem_of_odd_of_index_two hJ hxo, hx⟩ hxo⟩
+  · obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (GH74.GLS.IVK.odd_of_isOddPrimePower hF)
     obtain ⟨m, hm, ⟨e⟩⟩ :=
       CFSG.ABGDGroups.pgl2_inf_centralizer_outer_involution_dihedral hF hε hε1 hg hgJ
-    have h3 := three_le_of_isOddPrimePower hF
+    have h3 := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF
     have : NeZero m := ⟨by rintro rfl; rcases hε1 with rfl | rfl <;> omega⟩
     obtain ⟨R, hRD, hRc, hodd⟩ := exists_isCyclic_forall_odd_mem_of_mulEquiv_dihedralGroup e
     exact ⟨R, hRD.trans inf_le_right, hRc, fun x hx hxo =>
-      hodd x ⟨mem_of_index_eq_two_of_odd_orderOf hJ hxo, hx⟩ hxo⟩
+      hodd x ⟨mem_of_odd_of_index_two hJ hxo, hx⟩ hxo⟩
 
 theorem pgl2_card_inf_centralizer_of_mem (hF : IsOddPrimePower (Nat.card F)) {ε : ℤ}
     (hε : (Nat.card F : ℤ) ≡ ε [ZMOD 4]) (hε1 : ε = 1 ∨ ε = -1) {g : PGL2 F}
@@ -441,9 +366,9 @@ theorem pgl2_card_inf_centralizer_of_mem (hF : IsOddPrimePower (Nat.card F)) {ε
   obtain ⟨t, rfl⟩ := hgJ
   have ht : orderOf t = 2 := by rwa [orderOf_injective toPGL hinj] at hg
   obtain ⟨m, hm, ⟨e⟩⟩ := CFSG.ABGDGroups.psl2_centralizer_involution_dihedral hF hε hε1 ht
-  have h3 := three_le_of_isOddPrimePower hF
+  have h3 := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF
   have : NeZero m := ⟨by rintro rfl; rcases hε1 with rfl | rfl <;> omega⟩
-  have hmap := CFSG.ABGDGroups.map_inf_centralizer_of_injective toPGL hinj ⊤ t
+  have hmap := map_inf_centralizer_singleton toPGL hinj ⊤ t
   rw [top_inf_eq, ← MonoidHom.range_eq_map] at hmap
   rw [← hmap, card_map_of_injective hinj, Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   push_cast
@@ -457,7 +382,7 @@ theorem pgl2_card_inf_centralizer_of_not_mem (hF : IsOddPrimePower (Nat.card F))
       centralizer ({g} : Set (PGL2 F))) : ℤ) = Nat.card F + ε := by
   obtain ⟨m, hm, ⟨e⟩⟩ :=
     CFSG.ABGDGroups.pgl2_inf_centralizer_outer_involution_dihedral hF hε hε1 hg hgJ
-  have h3 := three_le_of_isOddPrimePower hF
+  have h3 := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF
   have : NeZero m := ⟨by rintro rfl; rcases hε1 with rfl | rfl <;> omega⟩
   rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
   push_cast
@@ -496,14 +421,14 @@ theorem pgl2_exists_mem_normalizer_conj_eq_mul
   have hJ : J.index = 2 := pgl2_index_range_toPGL hF
   have hJn : J.Normal := normal_of_index_eq_two hJ
   have hCV := pgl2_centralizer_kleinFour hF hV
-  have hu2 : orderOf u = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV hu) hu1
-  have ha2 : orderOf a = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV ha) ha1
+  have hu2 : orderOf u = 2 := orderOf_eq_prime (kleinFour_sq hV hu) hu1
+  have ha2 : orderOf a = 2 := orderOf_eq_prime (kleinFour_sq hV ha) ha1
   have hua : u ≠ a := fun h => haJ (h ▸ huJ)
   set Cu := centralizer ({u} : Set (PGL2 F)) with hCudef
   have hVCu : V ≤ Cu := fun v hv => mem_centralizer_singleton_iff.mpr
-    (mul_comm_of_mem_kleinFour hV hv hu)
+    (kleinFour_mul_comm hV hv hu)
   have h8 : 2 ^ 3 ∣ Nat.card Cu := by
-    obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (odd_of_isOddPrimePower hF)
+    obtain ⟨ε, hε, hε1⟩ := exists_modEq_four_of_odd (GH74.GLS.IVK.odd_of_isOddPrimePower hF)
     set D := J ⊓ Cu with hDdef
     have hD := pgl2_card_inf_centralizer_of_mem hF hε hε1 hu2 huJ
     have h4 : 4 ∣ Nat.card D := by
@@ -535,7 +460,7 @@ theorem pgl2_exists_mem_normalizer_conj_eq_mul
     rw [hk] at hdvd
     exact dvd_trans ⟨k, by ring⟩ hdvd
   have hV2 : IsPGroup 2 (V.subgroupOf Cu) :=
-    (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hV).comap_subtype
+    (isPGroup_two hV).comap_subtype
   obtain ⟨S, hS⟩ := hV2.exists_le_sylow
   set T := (S : Subgroup Cu).map Cu.subtype with hTdef
   have hT2 : IsPGroup 2 T := S.isPGroup.map _
@@ -547,7 +472,7 @@ theorem pgl2_exists_mem_normalizer_conj_eq_mul
     refine lt_of_le_of_ne hVT fun h => ?_
     rw [← h, hV.card_four] at hTcard
     norm_num at hTcard
-  obtain ⟨g, hgT, hgN, hgV⟩ := exists_mem_normalizer_not_mem_of_lt hT2 hVT'
+  obtain ⟨g, hgT, hgN, hgV⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hT2 hVT'
   have hgCu : g ∈ Cu := by
     obtain ⟨y, -, rfl⟩ := hgT
     exact y.2
@@ -556,8 +481,8 @@ theorem pgl2_exists_mem_normalizer_conj_eq_mul
     rw [mem_centralizer_singleton_iff.mp hgCu, mul_inv_cancel_right]
   have hga : g * a * g⁻¹ ∈ V := (mem_normalizer_iff.mp hgN a).mp ha
   rcases mem_kleinFour_cases hV hu ha hu1 ha1 hua hga with h | h | h | h
-  · exact absurd (eq_of_conj_eq_conj (g := g) (by rw [h]; group)) ha1
-  · exact absurd (eq_of_conj_eq_conj (g := g) (by rw [h, hgu])) (Ne.symm hua)
+  · exact absurd (qdd_conj_injective (g := g) (by rw [h]; group)) ha1
+  · exact absurd (qdd_conj_injective (g := g) (by rw [h, hgu])) (Ne.symm hua)
   · exfalso
     apply hgV
     rw [← hCV, mem_centralizer_iff]
@@ -565,11 +490,11 @@ theorem pgl2_exists_mem_normalizer_conj_eq_mul
     rcases mem_kleinFour_cases hV hu ha hu1 ha1 hua hz with hz' | hz' | hz' | hz'
     · rw [hz', one_mul, mul_one]
     · rw [hz']
-      exact mul_comm_of_conj_eq hgu
+      exact eq_of_conj_eq hgu
     · rw [hz']
-      exact mul_comm_of_conj_eq h
+      exact eq_of_conj_eq h
     · rw [hz']
-      apply mul_comm_of_conj_eq
+      apply eq_of_conj_eq
       calc g * (u * a) * g⁻¹ = (g * u * g⁻¹) * (g * a * g⁻¹) := by group
         _ = u * a := by rw [hgu, h]
   · exact h

@@ -2,6 +2,14 @@ module
 
 public import CFSG.GH74.AS16.Chain
 public import CFSG.GH74.AS16.TightEmb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -27,40 +35,25 @@ theorem mem_normalizer_rightConjugate (K : Subgroup G) (g x : G) :
   · intro h
     have h1 : rightConjugate (rightConjugate K (g * x)) g⁻¹ =
         rightConjugate (rightConjugate K g) g⁻¹ := by rw [h]
-    rwa [rightConjugate_mul, rightConjugate_rightConjugate_inv] at h1
+    rwa [rightConjugate_mul, ComponentClassification.AschbacherTightEmbedding.rightConjugate_inv_cancel] at h1
   · intro h
     have h1 : rightConjugate (rightConjugate K (g * x * g⁻¹)) g = rightConjugate K g := by rw [h]
     rwa [rightConjugate_mul, show g * x * g⁻¹ * g = g * x by group] at h1
 
-theorem le_normalizer_inf {R A B : Subgroup G} (hA : R ≤ normalizer (A : Set G))
-    (hB : R ≤ normalizer (B : Set G)) : R ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro r hr
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨hyA, hyB⟩
-    exact ⟨(mem_normalizer_iff.mp (hA hr) y).mp hyA, (mem_normalizer_iff.mp (hB hr) y).mp hyB⟩
-  · rintro ⟨hyA, hyB⟩
-    exact ⟨(mem_normalizer_iff.mp (hA hr) y).mpr hyA, (mem_normalizer_iff.mp (hB hr) y).mpr hyB⟩
-
 variable [Finite G]
-
-theorem card_sup_eq_mul {N R : Subgroup G} (hRN : R ≤ normalizer (N : Set G)) (hNR : N ⊓ R = ⊥) :
-    Nat.card ↥(N ⊔ R) = Nat.card N * Nat.card R :=
-  le_antisymm (card_sup_le_of_le_normalizer hRN) (card_mul_le_card_sup hNR le_sup_left le_sup_right)
 
 theorem isSylowOf_sup_of_normalizes {N X R : Subgroup G} (hX : IsSylowOf 2 X N)
     (hR2 : IsPGroup 2 R) (hRN : R ≤ normalizer (N : Set G)) (hRX : R ≤ normalizer (X : Set G))
     (hNR : N ⊓ R = ⊥) : IsSylowOf 2 (X ⊔ R) (N ⊔ R) := by
   have hXN : X ≤ N := hX.le
   have hXR : X ⊓ R = ⊥ := eq_bot_iff.mpr ((inf_le_inf_right R hXN).trans hNR.le)
-  have h1 := card_sup_eq_mul hRN hNR
-  have h2 := card_sup_eq_mul hRX hXR
+  have h1 := LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hRN hNR
+  have h2 := LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hRX hXR
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hR2
   have hN0 : Nat.card N ≠ 0 := Nat.card_pos.ne'
   have hR0 : Nat.card R ≠ 0 := Nat.card_pos.ne'
   refine isSylowOf_of_card (sup_le_sup_right hXN R) ?_
-  rw [h2, h1, Nat.factorization_mul hN0 hR0, Finsupp.add_apply, hX.card_eq, ha,
+  rw [h2, h1, Nat.factorization_mul hN0 hR0, add_apply, hX.card_eq, ha,
     Nat.prime_two.factorization_pow, Finsupp.single_eq_same, pow_add]
 
 end Aux
@@ -72,10 +65,6 @@ variable {G : Type} [Group G]
 theorem standard_tight {L : Subgroup G} (hS : IsStandardSubgroup L) :
     TightlyEmbedded (centralizer (L : Set G)) :=
   ⟨hS.2.1, hS.2.2.1⟩
-
-theorem centralizer_le_normalizer' (L : Subgroup G) :
-    centralizer (L : Set G) ≤ normalizer (L : Set G) :=
-  le_normalizer_of_forall_comm (fun _ hk u hu => ((mem_centralizer_iff.mp hk) u hu).symm)
 
 end Standard
 
@@ -92,7 +81,7 @@ omit [Finite G] in
 theorem LNormal.centralizer_le_normalizer (hN : LNormal z L) (hL : L ≤ centralizer ({z} : Set G)) :
     centralizer ({z} : Set G) ≤ normalizer (L : Set G) := by
   have hnorm := (Subgroup.normal_subgroupOf_iff hL).mp hN
-  exact le_normalizer_of_conj_mem (fun c hc l hl => hnorm l c hl hc)
+  exact le_normalizer_of_forall_conj (fun c hc l hl => hnorm l c hl hc)
 
 omit [Finite G] in
 theorem Pair.le_normalizer (hp : Pair T z L) (hN : LNormal z L) :
@@ -108,7 +97,7 @@ theorem Pair.isSylowOf_normalizer (hp : Pair T z L) (hN : LNormal z L) :
 
 theorem Pair.isSylowOf_TC (hp : Pair T z L) (hN : LNormal z L) (hS : IsStandardSubgroup L) :
     IsSylowOf 2 ((T : Subgroup G) ⊓ centralizer (L : Set G)) (centralizer (L : Set G)) :=
-  (hp.isSylowOf_normalizer hN).inf_of_le_normalizer (centralizer_le_normalizer' L)
+  (hp.isSylowOf_normalizer hN).inf_of_le_normalizer (centralizer_le_normalizer_self L)
     hS.2.2.2.1.ge
 
 end TSide
@@ -143,17 +132,17 @@ theorem lemma1642_one (hp : Pair T z L) (hN : LNormal z L) (hS : IsStandardSubgr
   have hRne : R ≠ ⊥ := ne_bot_of_isSylowOf_even hR hev
   have htightK' : TightlyEmbedded K' := by
     rw [hK'conj]
-    exact tightlyEmbedded_rightConjugate (standard_tight hS) _
+    exact StandardSubgroupAPI.tightlyEmbedded_rightConjugate (standard_tight hS) _
   have hg : g₀⁻¹ ∉ normalizer (C : Set G) := fun hgn =>
     hne (by rw [hK'conj]; exact (rightConjugate_eq_self_iff C _).mpr hgn)
   have hodd : Odd (Nat.card ↥(C ⊓ K')) := by
     rw [hK'conj]
     exact (standard_tight hS).2 _ hg
   have hCR : C ⊓ R = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ _ (hR2.to_le inf_le_right) hodd (inf_le_inf_left C hRK')
+    two_in_odd_eq_bot _ _ (hR2.to_le inf_le_right) hodd (inf_le_inf_left C hRK')
   have hTC := hp.isSylowOf_TC hN hS
   have hRTC : R ≤ normalizer (((T : Subgroup G) ⊓ C : Subgroup G) : Set G) :=
-    le_normalizer_inf (hRT.trans le_normalizer) hRN
+    le_normalizer_inf_of_le (hRT.trans le_normalizer) hRN
   have hsylS : IsSylowOf 2 (((T : Subgroup G) ⊓ C) ⊔ R) (C ⊔ R) :=
     isSylowOf_sup_of_normalizes hTC hR2 hRN hRTC hCR
   have hdata : Data77 K' C R (((T : Subgroup G) ⊓ C) ⊔ R) :=
@@ -212,7 +201,7 @@ theorem InDelta.tight {L : Subgroup G} (hS : IsStandardSubgroup L)
     (hK' : InDelta (centralizer (L : Set G)) K') : TightlyEmbedded K' := by
   obtain ⟨⟨g₀, hg₀⟩, -, -⟩ := hK'
   rw [hg₀, map_conj_eq_rightConjugate]
-  exact tightlyEmbedded_rightConjugate (standard_tight hS) _
+  exact StandardSubgroupAPI.tightlyEmbedded_rightConjugate (standard_tight hS) _
 
 theorem lemma1642_three (hp : Pair T z L) (hN : LNormal z L) (hS : IsStandardSubgroup L)
     (hR : IsSylowOf 2 R (K' ⊓ normalizer (centralizer (L : Set G) : Set G)))
@@ -243,8 +232,8 @@ theorem lemma1642_four (hp : Pair T z L) (hN : LNormal z L) (hS : IsStandardSubg
     isSylowOf_of_card le_top (by rw [rightConjugate_card, hTtop.card_eq])
   have hTgK' : IsSylowOf 2 (rightConjugate (T : Subgroup G) g₁) (normalizer (K' : Set G)) :=
     hTgtop.of_le hTg le_top
-  obtain ⟨T', hT', hNT'⟩ := exists_isSylowOf_ge (N := normalizer (K' : Set G))
-    (X := (T : Subgroup G) ⊓ normalizer (K' : Set G)) inf_le_right
+  obtain ⟨T', hT', hNT'⟩ := EvenSporTransfer.exists_isSylowOf_ge (K := normalizer (K' : Set G))
+    (B := (T : Subgroup G) ⊓ normalizer (K' : Set G)) inf_le_right
     (T.isPGroup.to_le inf_le_left)
   obtain ⟨k, hk, hkconj⟩ := hTgK'.exists_mem_conj hT'
   have hT'eq : T' = rightConjugate (T : Subgroup G) (g₁ * k⁻¹) := by
@@ -295,7 +284,7 @@ theorem lemma1652_one (hS : IsStandardSubgroup L) (hK' : InDelta (centralizer (L
   have hTN : (T : Subgroup G) ≤ normalizer (K' : Set G) := by
     intro t ht
     have hxN : t ∈ normalizer ((zpowers x : Subgroup G) : Set G) :=
-      mem_normalizer_zpowers_of_commute (hxc t ht)
+      normalizer_zpowers_of_commute (hxc t ht)
     exact lemma1642_five hS hK' hR.isPGroup hRK' (X := zpowers x) (zpowers_le.mpr hxR)
       (zpowers_ne_bot_of_ne_one hx1) hxN
   have hle : (T : Subgroup G) ≤ rightConjugate (T : Subgroup G) g :=

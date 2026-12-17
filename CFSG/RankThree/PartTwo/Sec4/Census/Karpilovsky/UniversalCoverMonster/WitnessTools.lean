@@ -29,7 +29,7 @@ theorem card_closure_pair_eq_sq {x y : X} (hxp : x ^ p = 1) (hyp : y ^ p = 1)
     (hxy : x * y = y * x) (hx1 : x ≠ 1) (hy : y ∉ Subgroup.zpowers x) :
     Nat.card (Subgroup.closure ({x, y} : Set X)) = p ^ 2 := by
   set P := Subgroup.closure ({x, y} : Set X) with hP
-  have hel := isElemAbelian_closure_pair hxp hyp hxy
+  have hel := CoreD2.isElemAbelian_closure_pair hxp hyp hxy
   have hPg : IsPGroup p P := fun g => ⟨1, Subtype.ext (by simpa using hel.2 g g.2)⟩
   obtain ⟨m, hm⟩ := hPg.exists_card_eq
   have hxP : x ∈ P := Subgroup.subset_closure (by simp)

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Lin
 public import CFSG.Certificates.NativeSchreierCard
 public import Mathlib.Algebra.CharP.Pi
 public import Mathlib.GroupTheory.Nilpotent
+import Certificates.Kernel.OmegaEight.C3850Chain
+import Certificates.Kernel.OmegaEight.C3850Gen
+import Certificates.Kernel.OmegaEight.Coset3850
 
 public section
 
@@ -52,7 +55,7 @@ section Cert
 theorem genFacts (ε : Eps) {i v w : ℕ} (hi : i < 7) (hv : v < 64) (hw : w < 64) :
     qfB ε (genCode ε i v) = qfB ε v ∧
       genCode ε i (v ^^^ w) = genCode ε i v ^^^ genCode ε i w ^^^ genCode ε i 0 := by
-  have h : nsGenCheck ε = true := by cases ε; exact nsGenCheck_plus; exact nsGenCheck_minus
+  have h : nsGenCheck ε = true := by cases ε; exact CertificateChecks.KernelO8.C3850.gen_plus; exact CertificateChecks.KernelO8.C3850.gen_minus
   simp only [nsGenCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   exact ⟨(h i hi v hv).1.2, (h i hi v hv).2 w hw⟩
@@ -64,7 +67,7 @@ theorem sFun_add (ε : Eps) {i : ℕ} (hi : i < 7) (v w : V6) :
     sFun ε i (v + w) = sFun ε i v + sFun ε i w + sFun ε i 0 := by
   have h := (genFacts ε hi (vecBits_lt v) (vecBits_lt w)).2
   rw [← vecBits_add] at h
-  simp only [sFun, h, toVec_xor, vecBits_zero]
+  simp only [sFun, h, KC.O8.DickPf.dtoVec_xor, vecBits_zero]
 
 theorem sPerm_mem (ε : Eps) (i : Fin 7) : sPerm ε i ∈ affGroup ε := by
   refine ⟨fun v => qfV_sFun ε i.2 v, fun a b c => ?_⟩
@@ -84,38 +87,11 @@ section Pres
 open CFSG.CosetTable
 
 
-theorem finite_card_PG_le : Finite (PG 7 relPG) ∧ Nat.card (PG 7 relPG) ≤ 1451520 :=
-  nsCosetCheck_true
-
 end Pres
 
 section Chain
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
-
-theorem card_closure_permOfArr {n : ℕ} (hn : 1 ≤ n) {O S : Array (Array ℕ)}
-    {W : Array (List ℤ)} {base : List (Fin n)} (hb : base.Nodup) {chunks : ℕ} (hc : 0 < chunks)
-    (hOS : O.size ≤ S.size) (hSO : ∀ i < O.size, S[i]! = O[i]!)
-    (h : rawChainOK n (S.extract 0 O.size) S (base.map Fin.val).toArray W chunks = true) :
-    Nat.card (Subgroup.closure {g | ∃ k < O.size, permOfArr n O[k]! = g} :
-      Subgroup (Equiv.Perm (Fin n))) = (rawOrbitSizes n S (base.map Fin.val).toArray).prod := by
-  have hF := chainCheckFacts h
-  have hA := chainArrays_ofArrays (hn := hn) (k := O.size) (hk := hOS) (hb := hb) (W := W)
-    hF.strong_inv
-  have hcard := card_originalSubgroup_of_chainOK hA hc h
-  have hQ : (RawSchreierDatum.ofArrays n hn S O.size hOS base hb W).originalSubgroup =
-      Subgroup.closure {g | ∃ k < O.size, permOfArr n O[k]! = g} := by
-    unfold RawSchreierDatum.originalSubgroup
-    congr 1
-    ext g
-    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, RawSchreierDatum.mem_ofArrays_original]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨i, hi, by rw [hSO i hi]⟩
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨i, hi, by rw [hSO i hi]⟩
-  rw [← hQ]
-  exact hcard
 
 @[expose] def e64 : V6 ≃ Fin 64 where
   toFun v := ⟨vecBits v, vecBits_lt v⟩
@@ -166,7 +142,7 @@ theorem chainBaseF_nodup (ε : Eps) : (chainBaseF ε).Nodup := by
 theorem card_closure_sPerm (ε : Eps) :
     Nat.card (Subgroup.closure (Set.range (sPerm ε))) = 1451520 := by
   have h : nsChainCheck ε = true := by
-    cases ε; exact nsChainCheck_plus; exact nsChainCheck_minus
+    cases ε; exact CertificateChecks.KernelO8.C3850.chain_plus; exact CertificateChecks.KernelO8.C3850.chain_minus
   simp only [nsChainCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨hc, hprod⟩ := h
   have hsz : (genArrs ε).size = 7 := genArrs_size ε
@@ -281,7 +257,7 @@ theorem wordProd_sPerm (ε : Eps) {w : List (Fin 7)} (hw : w ∈ rels7) :
     wordProd (sPerm ε) w = 1 := by
   obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hw
   have hc : nsRelCheck ε = true := by
-    cases ε; exact nsRelCheck_plus; exact nsRelCheck_minus
+    cases ε; exact CertificateChecks.KernelO8.C3850.rel_plus; exact CertificateChecks.KernelO8.C3850.rel_minus
   simp only [nsRelCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at hc
   ext1 v
   rw [wordProd_sPerm_apply ε (relWords_lt u hu), hc u hu _ (vecBits_lt v), toVec_vecBits]
@@ -303,7 +279,7 @@ theorem wordProd_sGen (ε : Eps) {w : List (Fin 7)} (hw : w ∈ rels7) : wordPro
 
 
 theorem pgHom_bijective (ε : Eps) : Function.Bijective (pgHom ε) := by
-  obtain ⟨hfin, hcard⟩ := finite_card_PG_le
+  obtain ⟨hfin, hcard⟩ := CertificateChecks.KernelO8.C3850.cosetCard3850
   have hsurj : Function.Surjective (pgHom ε) := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← closure_sGen, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩

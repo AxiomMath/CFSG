@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Background.SimsG4Core
 import CFSG.Quasithin.Background.SimsG4OrthURefl
 import CFSG.GH74.Uniqueness.Bender.Dickson
 import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -188,25 +193,13 @@ theorem eq_bot_of_isPGroup {L P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)
   exact (Subgroup.map_eq_bot_iff_of_injective _ Matrix.SpecialLinearGroup.toLin'_injective).mp h
 
 omit [CharP K 2] in
-theorem card_SL2 :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Nat.card_eq_fintype_card (α := K)]
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  obtain ⟨k, hk⟩ : ∃ k, Fintype.card K = k + 2 := ⟨Fintype.card K - 2, by omega⟩
-  rw [Fin.prod_univ_two, hk]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have e1 : (k + 2) ^ 2 - (k + 2) = (k + 2) * (k + 1) := Nat.sub_eq_of_eq_add (by ring)
-  rw [e1, show k + 2 - 1 = k + 1 by omega, ← mul_assoc, Nat.mul_div_cancel _ (by omega), mul_comm]
-
-omit [CharP K 2] in
 theorem odd_data_of_card_two (hK : Nat.card K = 2)
     (L : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) :
     ∃ T : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K), (∀ a ∈ T, ∀ b ∈ T, a * b = b * a) ∧
       (∃ m, Odd m ∧ ∀ t ∈ T, t ^ m = 1) ∧ (∀ x ∈ L, ∀ t ∈ T, x * t * x⁻¹ ∈ T) ∧
         ∀ x ∈ L, x * x ∈ T := by
   have h6 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 6 := by
-    rw [card_SL2, hK]
+    rw [card_specialLinearGroup_two, hK]
     norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := Matrix.SpecialLinearGroup (Fin 2) K) 3
@@ -300,10 +293,6 @@ private theorem trace_mem_of_witness {m : ℕ}
   rw [← htr, Matrix.trace_fin_two]
   exact W.K.mul_mem (W.K.add_mem (hB 0 0) (hB 1 1)) huK
 
-private theorem alternating_five_pow_cases : ∀ σ : alternatingGroup (Fin 5),
-    σ = 1 ∨ σ ^ 2 = 1 ∨ σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
-  decide +kernel
-
 end SL2
 
 section Main
@@ -316,7 +305,7 @@ private noncomputable def toPSL :
     ⟨fun x y hxy => by
       have h : x⁻¹ * y ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) :=
         QuotientGroup.eq.mp hxy
-      rw [CFSG.Timmesfeld.RankOne.center_SL2_eq_bot K, Subgroup.mem_bot] at h
+      rw [center_sl_eq_bot K, Subgroup.mem_bot] at h
       exact inv_mul_eq_one.mp h, QuotientGroup.mk'_surjective _⟩
 
 omit [Finite K] in
@@ -371,7 +360,7 @@ theorem sl2_trace_field_cases
       exact Nat.card_congr Subfield.topEquiv.toEquiv
     rw [W.card_eq, hcard] at h1
     exact Nat.pow_right_injective le_rfl h1
-  have hodd1 := CFSG.GH74.Uniqueness.Bender.odd_two_pow_sub_one n hn1
+  have hodd1 := k328dpl2_odd_two_pow_sub_one n hn1
   have hodd2 := CFSG.GH74.Uniqueness.Bender.odd_two_pow_add_one n hn1
   have hg : Nat.gcd (2 ^ (n : ℕ) - 1) 2 = 1 :=
     Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd1.not_two_dvd_nat)
@@ -424,10 +413,10 @@ theorem sl2_trace_field_cases
         rw [← map_mul, show (⟨x, hx⟩ : L) * ⟨x, hx⟩ = 1 from Subtype.ext hx2, map_one]
       have h2 : e ⟨y, hy⟩ * e ⟨y, hy⟩ = 1 := by
         rw [← map_mul, show (⟨y, hy⟩ : L) * ⟨y, hy⟩ = 1 from Subtype.ext hy2, map_one]
-      have h3 := CFSG.GH74.Uniqueness.Bender.A4_involutions_commute _ _ h1 h2
+      have h3 := commute_altFour _ _ h1 h2
       have h4 : e (⟨x, hx⟩ * ⟨y, hy⟩) = e (⟨y, hy⟩ * ⟨x, hx⟩) := by rw [map_mul, map_mul, h3]
       exact congrArg Subtype.val (e.injective h4)
-    obtain ⟨a, ha, ha1⟩ := CFSG.GH74.Uniqueness.Bender.A4_exists_involution
+    obtain ⟨a, ha, ha1⟩ := A4_exists_involution
     have hu : ((e.symm a : L) : Matrix.SpecialLinearGroup (Fin 2) K) *
         (e.symm a : L) = 1 := by
       rw [← Subgroup.coe_mul, ← map_mul, ha, map_one, Subgroup.coe_one]
@@ -445,7 +434,7 @@ theorem sl2_trace_field_cases
     let e := eLM.trans eA5
     have horder : ∀ x ∈ L, x = 1 ∨ x ^ 2 = 1 ∨ x ^ 3 = 1 ∨ x ^ 5 = 1 := by
       intro x hx
-      rcases alternating_five_pow_cases (e ⟨x, hx⟩) with h | h | h | h
+      rcases pow_eq_one_cases (e ⟨x, hx⟩) with h | h | h | h
       · left
         have h1 : e ⟨x, hx⟩ = e 1 := by rw [h, map_one]
         exact congrArg Subtype.val (e.injective h1)
@@ -463,7 +452,7 @@ theorem sl2_trace_field_cases
       exact hy
     have hK4 : Nat.card K = 4 := le_antisymm (card_le_four hall) h4
     refine ⟨Subgroup.eq_top_of_card_eq L ?_, h4⟩
-    rw [hcardLM, Nat.card_congr eA5.toEquiv, nat_card_alternatingGroup, card_SL2, hK4]
+    rw [hcardLM, Nat.card_congr eA5.toEquiv, nat_card_alternatingGroup, card_specialLinearGroup_two, hK4]
     simp [Nat.factorial]
   ·
     rw [hg, Nat.div_one] at ht
@@ -488,7 +477,7 @@ theorem sl2_trace_field_cases
     subst hmn
     refine ⟨Subgroup.eq_top_of_card_eq L ?_, h4⟩
     rw [hcardLM, Nat.card_congr eP.toEquiv, CFSG.GH74.Uniqueness.Bender.card_psl2_even _ hn1,
-      card_SL2, hcard]
+      card_specialLinearGroup_two, hcard]
   ·
     exfalso
     have hmn' := htop W

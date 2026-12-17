@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.Co3Inv
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +41,7 @@ theorem kd_false_of_co3 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     {Dbar : Subgroup S} (hle : Dbar ≤ fixedSubgroup σ) (hcard : Nat.card ↥Dbar = 1451520) :
     False := by
   obtain ⟨u, hu⟩ := hinn
-  have hκ := CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hna
+  have hκ := conj_injective_of_simple hna
   have hu2 : orderOf u = 2 := by
     rw [← orderOf_injective _ hκ u, hu]
     exact hσ

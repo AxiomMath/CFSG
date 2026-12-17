@@ -15,16 +15,12 @@ set_option maxRecDepth 100000
 
 theorem tAddI_eq : tAddI = (tSq * tAdd * tSq⁻¹)⁻¹ := by decide +kernel
 
-theorem tAdd_mem : tAdd ∈ autA6 := Subgroup.subset_closure (by simp)
-
-theorem tSq_mem : tSq ∈ autA6 := Subgroup.subset_closure (by simp)
-
 theorem tAddI_mem : tAddI ∈ autA6 := by
   rw [tAddI_eq]
-  exact autA6.inv_mem (autA6.mul_mem (autA6.mul_mem tSq_mem tAdd_mem) (autA6.inv_mem tSq_mem))
+  exact autA6.inv_mem (autA6.mul_mem (autA6.mul_mem A6Fusion.tSq_memA A6Fusion.tAdd_memA) (autA6.inv_mem A6Fusion.tSq_memA))
 
 theorem tau_mem (ab : Fin 3 × Fin 3) : tau ab ∈ autA6 :=
-  autA6.mul_mem (autA6.pow_mem tAdd_mem _) (autA6.pow_mem tAddI_mem _)
+  autA6.mul_mem (autA6.pow_mem A6Fusion.tAdd_memA _) (autA6.pow_mem tAddI_mem _)
 
 @[expose] def transAut : Subgroup ↥autA6 where
   carrier := {x | ∃ ab, (x : Perm (Fin 10)) = tau ab}
@@ -85,7 +81,7 @@ theorem central_aut {D : Subgroup ↥autA6} (hD : Nat.card D = 9) {y : ↥autA6}
     calc g⁻¹ * y * g * p = g⁻¹ * (y * (g * p * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * p * g⁻¹) * y) * g := by rw [h]
       _ = p * (g⁻¹ * y * g) := by group
-  have hA : (⟨tAdd, tAdd_mem⟩ : ↥autA6) ∈ transAut := ⟨(1, 0), tAdd_eq_tau⟩
+  have hA : (⟨tAdd, A6Fusion.tAdd_memA⟩ : ↥autA6) ∈ transAut := ⟨(1, 0), tAdd_eq_tau⟩
   have hB : (⟨tAddI, tAddI_mem⟩ : ↥autA6) ∈ transAut := ⟨(0, 1), tAddI_eq_tau⟩
   have hc1 : Commute (((g⁻¹ * y * g : ↥autA6)) : Perm (Fin 10)) tAdd :=
     congrArg Subtype.val (hcomm _ hA)
@@ -107,24 +103,5 @@ theorem central_aut {D : Subgroup ↥autA6} (hD : Nat.card D = 9) {y : ↥autA6}
     simpa using this
   have := Nat.Coprime.eq_one_of_dvd (hcop.symm.pow_right 2) hdvd
   exact orderOf_eq_one_iff.mp this
-
-theorem isLocallyBalancedAbs_A6 :
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.IsLocallyBalancedAbs 3 2
-      (alternatingGroup (Fin 6)) := by
-  refine isLocallyBalancedAbs_three_two_of_central ?_
-  intro D _ hD y hy hcop
-  have hD' : Nat.card (D.map thetaEquiv.symm.toMonoidHom) = 9 := by
-    rw [← hD]
-    exact Subgroup.card_map_of_injective thetaEquiv.symm.injective
-  have hy' : thetaEquiv.symm y ∈ Subgroup.centralizer
-      ((D.map thetaEquiv.symm.toMonoidHom : Subgroup ↥autA6) : Set ↥autA6) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨d, hd, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hy d hd
-    simpa only [MulEquiv.coe_toMonoidHom, map_mul] using congrArg thetaEquiv.symm this
-  have hcop' : Nat.Coprime 3 (orderOf (thetaEquiv.symm y)) := by
-    rwa [MulEquiv.orderOf_eq]
-  have h1 := central_aut hD' hy' hcop'
-  simpa using h1
 
 end CFSG.HardMathSupport.Solomon.Coordinator

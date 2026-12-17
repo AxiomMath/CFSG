@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7F0
 public import CFSG.ClassicalInvolution.SmallCases.A7Q1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem frameData_conj [Finite G] (hΩ : ConjInvariant Ω) {K K' J : Subgroup G}
   refine ⟨hΩ g K h.mem, h.hz.conj g, hK'c, fun e => h.hne (conjSub_injective g e), ?_, ?_, ?_,
     fun e => h.huz (hinj _ _ e), ?_, h.ht.conj g, ?_⟩
   · have := conj_mem_conjSub (n := g) h.hu
-    rwa [T7A.conjSub_sup_eq] at this
+    rwa [Sec7.conjSub_sup_eq] at this
   · calc (g * u * g⁻¹) * (g * u * g⁻¹) = g * (u * u) * g⁻¹ := by group
       _ = 1 := by rw [h.hu2]; group
   · intro e
@@ -46,13 +47,6 @@ theorem frameData_conj [Finite G] (hΩ : ConjInvariant Ω) {K K' J : Subgroup G}
   · calc (g * t * g⁻¹) * (g * u * g⁻¹) = g * (t * u) * g⁻¹ := by group
       _ = g * (u * t) * g⁻¹ := by rw [h.htu]
       _ = (g * u * g⁻¹) * (g * t * g⁻¹) := by group
-
-theorem map_conj_closure_three (g a b c : G) :
-    (Subgroup.closure ({a, b, c} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹, g * c * g⁻¹} : Set G) := by
-  rw [MonoidHom.map_closure]
-  congr 1
-  simp [Set.image_insert_eq, Set.image_singleton]
 
 theorem frameSet_conj [Finite G] (hΩ : ConjInvariant Ω) {B : Subgroup G} (hB : B ∈ frameSet Ω)
     (g : G) : B.map (MulAut.conj g).toMonoidHom ∈ frameSet Ω := by

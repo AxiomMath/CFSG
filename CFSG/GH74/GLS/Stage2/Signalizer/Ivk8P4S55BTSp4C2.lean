@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFCfg
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4F
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4L3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4P2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +107,7 @@ theorem not_btConfig_psp4 {k : Kind} (hk : IsClassicalKind k) {p f : ℕ} (hp : 
   have := Fintype.ofFinite F
   have : CharP F p := charP_of_card_eq_prime_pow (f := f)
     (by rw [← Nat.card_eq_fintype_card, hcard])
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card_psp4 hp hp2 hcard)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2 hcard)
   obtain ⟨N, hN0, hNiso, hN⟩ := exists_isotropic_subspace hp2 hW hWp
   obtain ⟨d, g, hd1, hd2, hg⟩ := exists_map_flag_eq_of_isTotallyIsotropic hN0 hNiso
   interval_cases d

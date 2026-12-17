@@ -27,7 +27,7 @@ private theorem blockHasThree_of_mem_weakBlockSet
     BlockHasThree M (pCoreOf 2 H) L := by
   have : IsSimpleGroup G := h.cstar.simple
   have hphase : CFSG.AGLEmbedding.TwoLocalPhaseThree M H := h.twoLocalPhaseThree
-  have hMtop : M ≠ ⊤ := twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+  have hMtop : M ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper hMtop
   have hBHS : CFSG.CGT.PushingUpLit.BHS.BHSLocalCStar :=
@@ -36,7 +36,7 @@ private theorem blockHasThree_of_mem_weakBlockSet
     CFSG.AGLEmbedding.asc81bEightFive_of_factorization
       (CFSG.CGT.PushingUpLit.Glue.aschbacherLocalFactorization_of_bhs hBHS)
   have h86 : CFSG.AGLEmbedding.Asc81bEightSix :=
-    CFSG.AGLEmbedding.asc81bEightSix_of_bhs hBHS
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree hBHS
   have h93 : CFSG.AGLEmbedding.Asc81bNineThree :=
     CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.asc81bNineThree_holds
   have hD2 : NoXBlockFor G :=
@@ -150,7 +150,7 @@ theorem one_le_pRank_three_barM
     exact pow_orderOf_eq_one t
   refine CFSG.SectionRank.le_pRank (p := 3) (k := 1) (by norm_num)
     (H := barM M L) (E := Subgroup.zpowers t)
-    (Subgroup.zpowers_le.mpr htmem) (CFSG.Open.isElemAbelian_zpowers ht3) ?_
+    (Subgroup.zpowers_le.mpr htmem) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht3) ?_
   rw [Nat.card_zpowers, htord, pow_one]
 
 end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

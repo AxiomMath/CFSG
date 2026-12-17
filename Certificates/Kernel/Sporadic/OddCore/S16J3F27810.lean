@@ -6,7 +6,6 @@ public import Certificates.Kernel.Sporadic.OddCore.J3BetaA5F
 public import Certificates.Kernel.Sporadic.OddCore.J3PGGlue
 public import Certificates.Kernel.Sporadic.OddCore.J2CnF
 public import Certificates.Kernel.Sporadic.OddCore.CentGlue
-public import CFSG.Certificates.Kernel.Spor.JoinSound
 public import CFSG.Certificates.Kernel.Spor.MulHInvSound
 public import CFSG.Certificates.Kernel.Spor.MulHFSound
 public import CFSG.Certificates.Kernel.Common.ForallChunks
@@ -15,6 +14,11 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
+import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.CentGlue
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -33,15 +37,9 @@ local notation "⟪" x "⟫" => tabT (unpack 6156 13 x)
 
 #kc_forall_chunks s16j3qA (fun i => s16j3q i = true) 32 CertificateChecks.KernelSpor.S16J3.s16j3q 1
 
-theorem hn : szOK 6156 13 = true := OddCore.J3W.cn.1
-
 theorem hidc : cK idK = true := OddCore.J3W.cn.2.2.2.2
 
 theorem hid : idT 6156 = ⟪idK⟫ := OddCore.J3W.idT_eq
-
-theorem s16j3hsF_eq (cnt : Nat) (T HS HSI : Nat → Nat) :
-    hsortPtKF 6156 13 (mask 13) cnt T HS HSI = hsortPtK 6156 13 (mask 13) cnt T HS HSI :=
-  funext (hsortPtKF_eq 6156 13 cnt T HS HSI)
 
 theorem rH : slK S16J3R.cnt (hsortPtK 6156 13 (mask 13) S16J3R.cnt S16J3R.T S16J3R.HS S16J3R.HSI)
     0 S16J3R.cnt = true := by
@@ -68,17 +66,12 @@ theorem tabC {k : Nat} (hk : k < 31) : j3CentTbl k = ⟪J3CentP k⟫ := by
 
 theorem tsTb {k : Nat} (hk : k < 13) : j3Tb k = ⟪S k⟫ := by
   have h : natArr (j3Tb k) = unpack 6156 13 (TS16J3P k) := by
-    have h := CFSG.KS.Join.hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 13)
+    have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 13)
       TS16J3T.all ts16_join (by norm_num) k hk
     rw [← TS16J3T.eq] at h
     exact h
   rw [← tabT_natArr (j3Tb k), h]
   rfl
-
-theorem not_of_bIf {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
 
 theorem allRec_iff {cnt : Nat} {T PL : Nat → Nat} {p : Table → Bool} :
     (hRec 6156 13 cnt T PL).1.all p = true ↔ ∀ i < cnt, p ⟪T i⟫ = true := by
@@ -105,7 +98,7 @@ theorem rec_eq {k cnt : Nat} {G GI T PL POS SRT SRI HS HSI : Nat → Nat} {gs : 
     (hE : penumSlK 6156 13 (mask 13) (6156 * 13) true G GI k cnt T PL POS SRT SRI 0 cnt = true)
     (hH : slK cnt (hsortPtK 6156 13 (mask 13) cnt T HS HSI) 0 cnt = true) :
     mulClosureH 6156 gs.toArray 40 = hRec 6156 13 cnt T PL :=
-  (mulH_sound hn hG hg hh
+  (mulH_sound CertificateChecks.KernelSporSch.J3KT.szOK' hG hg hh
     (fun i hi => penumSl_spec (i := i) hE (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
     (fun i hi => slK_spec hH i (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)).1
 
@@ -120,12 +113,12 @@ theorem s16pos_of {k cnt i j : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     r32 POS (i * k + j) < cnt ∧
       T (r32 POS (i * k + j)) = stepK 6156 13 (mask 13) true G GI j (T i) := by
   unfold penumPtK at h
-  rw [strictB_eq''] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h3⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨hpos, -⟩ := (bAnd_iff _ _).1 h3
   have hq := allN_spec hpos j hj
-  simp only [strictB_eq''] at hq
+  simp only [PackFld.strictB_eqP] at hq
   obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 hq
   obtain ⟨h6, -⟩ := (bAnd_iff _ _).1 h5
   exact ⟨Nat.le_of_ble_eq_true h4, Nat.eq_of_beq_eq_true h6⟩
@@ -187,7 +180,7 @@ theorem enum_of {k cnt m : Nat} {G GI GJ T PL POS SRT SRI HS HSI CL : Nat → Na
     fun i hi => penumSl_spec (i := i) hE (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi
   have hs : ∀ i < cnt, hsortPtK 6156 13 (mask 13) cnt T HS HSI i = true :=
     fun i hi => slK_spec hH i (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi
-  obtain ⟨e, ht, hd⟩ := mulH_sound hn hG hg hh hp hs
+  obtain ⟨e, ht, hd⟩ := mulH_sound CertificateChecks.KernelSporSch.J3KT.szOK' hG hg hh hp hs
   unfold CFSG.Sporadic.SmallOddCore.enumOK
   simp only [Bool.and_eq_true]
   rw [e]
@@ -255,12 +248,8 @@ theorem invOK_of {a ai : Nat} (ha : cK a = true) (hai : cK ai = true) (h : iK a 
 
 theorem ne_of {a d : Nat} (ha : cK a = true) (hd : cK d = true)
     (h : bIf(Nat.beq a d, false, true) = true) : (!tblEq 6156 ⟪a⟫ ⟪d⟫) = true := by
-  rw [tblEq_unpack ha hd, not_of_bIf h]
+  rw [tblEq_unpack ha hd, MaxD2.bnot_e h]
   rfl
-
-theorem all4 {p : Table → Bool} {a b c d : Table} (ha : p a = true) (hb : p b = true)
-    (hc : p c = true) (hd : p d = true) : [a, b, c, d].all p = true := by
-  simp [ha, hb, hc, hd]
 
 theorem quadIn_eq {Y : Nat} (ct : cK tK = true) (cx : cK xK = true) (hY : cK Y = true) :
     quadIn 6156 ⟪tK⟫ ⟪xK⟫ ⟪Y⟫ = quadK Y := by
@@ -298,7 +287,7 @@ theorem s16invR {a a' : Nat} (ha : cK a = true) (h : iK a a' = true) :
     ∀ j < 6156, pg 13 (mask 13) a (pg 13 (mask 13) a' j) = j := by
   have hl := s16invL h
   intro j hj
-  obtain ⟨i, hi, rfl⟩ := CFSG.KS.PK.surj_of_inj (s16pgLt ha)
+  obtain ⟨i, hi, rfl⟩ := CFSG.surj_of_inj (s16pgLt ha)
     (fun i hi k hk e => by rw [← hl i hi, ← hl k hk, e]) j hj
   rw [hl i hi]
 
@@ -479,23 +468,23 @@ theorem j3 : j3S16OK = true := by
   have g5 : permOK 6156 ⟪vK⟫ = true := permOK_unpack cv iv
   have g6 : permOK 6156 ⟪xK⟫ = true := permOK_unpack cx ixx
   have g7 : [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫].all (permOK 6156) = true :=
-    all4 (permOK_unpack (rS 0 (by norm_num)).1 (rS 0 (by norm_num)).2)
+    S16J2.all4 (permOK_unpack (rS 0 (by norm_num)).1 (rS 0 (by norm_num)).2)
       (permOK_unpack (rS 1 (by norm_num)).1 (rS 1 (by norm_num)).2)
       (permOK_unpack (rS 2 (by norm_num)).1 (rS 2 (by norm_num)).2)
       (permOK_unpack (rS 3 (by norm_num)).1 (rS 3 (by norm_num)).2)
   have g8 : [⟪S 7⟫, ⟪S 8⟫, ⟪S 9⟫, ⟪S 10⟫].all (permOK 6156) = true :=
-    all4 (permOK_unpack c7 i7) (permOK_unpack c8 i8) (permOK_unpack c9 i9) (permOK_unpack c10 i10)
+    S16J2.all4 (permOK_unpack c7 i7) (permOK_unpack c8 i8) (permOK_unpack c9 i9) (permOK_unpack c10 i10)
   have g9 : j3Sift ⟪tK⟫ = true := sift_of ct s1
   have g10 : j3Sift ⟪bK⟫ = true := sift_of cb s2
   have g11 : j3Sift ⟪vK⟫ = true := sift_of cv s3
   have g12 : j3Sift ⟪xK⟫ = true := sift_of cx s4
   have g13 : [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫].all j3Sift = true :=
-    all4 (sift_of (rS 0 (by norm_num)).1 (allN_spec s5 0 (by norm_num)))
+    S16J2.all4 (sift_of (rS 0 (by norm_num)).1 (allN_spec s5 0 (by norm_num)))
       (sift_of (rS 1 (by norm_num)).1 (allN_spec s5 1 (by norm_num)))
       (sift_of (rS 2 (by norm_num)).1 (allN_spec s5 2 (by norm_num)))
       (sift_of (rS 3 (by norm_num)).1 (allN_spec s5 3 (by norm_num)))
   have g14 : [⟪S 7⟫, ⟪S 8⟫, ⟪S 9⟫, ⟪S 10⟫].all j3Sift = true :=
-    all4 (sift_of c7 (allN_spec s5 4 (by norm_num))) (sift_of c8 (allN_spec s5 5 (by norm_num)))
+    S16J2.all4 (sift_of c7 (allN_spec s5 4 (by norm_num))) (sift_of c8 (allN_spec s5 5 (by norm_num)))
       (sift_of c9 (allN_spec s5 6 (by norm_num))) (sift_of c10 (allN_spec s5 7 (by norm_num)))
   have g15 : j3Sift ⟪pcomp 6156 13 (mask 13) rK uK⟫ = true := sift_of (canonK_pcomp cr cu) s6
   have g16 : (!j3Sift ⟪rK⟫) = true := by
@@ -510,8 +499,8 @@ theorem j3 : j3S16OK = true := by
     exact conj_eq cr cb cr cbI f2
   have g21 : commTT 6156 ⟪vK⟫ ⟪tK⟫ = true := comm_of cv ct f3
   have g22 : commTT 6156 ⟪xK⟫ ⟪tK⟫ = true := comm_of cx ct f4
-  have pw := powT_unpack (OddCore.J3W.pows vK) hid hidc cv
-  have pwc := pows_canon (OddCore.J3W.pows vK) hidc cv
+  have pw := powT_unpack (B24603.pows vK) hid hidc cv
+  have pwc := pows_canon (B24603.pows vK) hidc cv
   have g23 : tblEq 6156 (powT 6156 4 ⟪vK⟫) ⟪tK⟫ = true := by
     rw [pw 4, tblEq_unpack (pwc 4) ct]
     exact f5
@@ -549,13 +538,13 @@ theorem j3 : j3S16OK = true := by
       exact allN_spec f15 j hj
   have g34 : [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫].all (fun z => tblEq 6156 (compT 6156 z z) ⟪tK⟫) =
       true :=
-    all4 (sq 0 (by norm_num)) (sq 1 (by norm_num)) (sq 2 (by norm_num)) (sq 3 (by norm_num))
+    S16J2.all4 (sq 0 (by norm_num)) (sq 1 (by norm_num)) (sq 2 (by norm_num)) (sq 3 (by norm_num))
   have gjR : ∀ j < 4, iK (S16J3R.GI j) (S16J3RI j) = true ∧ cK (S16J3RI j) = true :=
     fun j hj => ⟨(gen1 bR hj).2.2.2.2, (gen1 bR hj).2.2.2.1⟩
   have g35 : enumOK 6156 40 32 [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫] = true :=
     enum_of (fun j hj => (gen1 bR hj).2.1) tR gjR hR rE rH rCl (Nat.eq_of_beq_eq_true nR)
   have g36 : (centCount 6156 40 [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫] [⟪rK⟫] == 8) = true := by
-    rw [centCount_eq (hi := 1) hn (fun j hj => (gen1 bR hj).2.1) tR hR
+    rw [centCount_eq (hi := 1) CertificateChecks.KernelSporSch.J3KT.szOK' (fun j hj => (gen1 bR hj).2.1) tR hR
       (fun i hi => penumSl_spec (i := i) rE (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
       (fun i hi => slK_spec rH i (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
       (by rw [Nat.eq_of_beq_eq_true nR]; norm_num)
@@ -586,7 +575,7 @@ theorem j3 : j3S16OK = true := by
       (fun j hj => ⟨(gen2 bW hj).2.2.2, (gen2 bW hj).2.2.1⟩) hW wE wH wCl
       (Nat.eq_of_beq_eq_true nW)
   have g45 : [⟪S 7⟫, ⟪S 8⟫, ⟪S 9⟫, ⟪S 10⟫].all (fun e => commTT 6156 e ⟪tK⟫) = true :=
-    all4 (comm_of c7 ct (allN_spec f21 0 (by norm_num)))
+    S16J2.all4 (comm_of c7 ct (allN_spec f21 0 (by norm_num)))
       (comm_of c8 ct (allN_spec f21 1 (by norm_num)))
       (comm_of c9 ct (allN_spec f21 2 (by norm_num)))
       (comm_of c10 ct (allN_spec f21 3 (by norm_num)))
@@ -604,7 +593,7 @@ theorem j3 : j3S16OK = true := by
     rw [e1] at a1
     rw [e2] at a2
     rw [e3] at a3
-    exact all4 a0 a1 a2 a3
+    exact S16J2.all4 a0 a1 a2 a3
   have g47 : enumOK 6156 40 32 [⟪pcomp 6156 13 (mask 13) (S 7) rK⟫, ⟪S 8⟫, ⟪S 9⟫,
       ⟪pcomp 6156 13 (mask 13) (S 10) rK⟫] = true :=
     enum_of (fun j hj => (gen2 bC hj).1) tC
@@ -619,7 +608,7 @@ theorem j3 : j3S16OK = true := by
     rw [e1] at a1
     rw [e2] at a2
     rw [e3] at a3
-    exact all4 a0 a1 a2 a3
+    exact S16J2.all4 a0 a1 a2 a3
   have g49 : memT 6156 (mulClosureH 6156 [⟪pcomp 6156 13 (mask 13) (S 7) rK⟫, ⟪S 8⟫, ⟪S 9⟫,
       ⟪pcomp 6156 13 (mask 13) (S 10) rK⟫].toArray 40).1 ⟪tK⟫ = true := by
     rw [eC]

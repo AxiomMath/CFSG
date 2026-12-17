@@ -187,19 +187,6 @@ public theorem firstCase_edgeStarClass_fiber_card_twenty
     _ = 20 := outsideDarts_card_twenty
       hmin c hfirst d S.1 hSindep hScard
 
-private theorem commutingGraph_degree_eq_four
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c)
-    (d : FirstCaseCountData c)
-    [Fintype (UConjugates c)]
-    [DecidableRel (commutingGraph c).Adj]
-    (v : UConjugates c) :
-    (commutingGraph c).degree v = 4 := by
-  rw [← (commutingGraph c).card_neighborSet_eq_degree]
-  rw [← Nat.card_eq_fintype_card]
-  exact firstCase_commutingGraph_degree_four hmin c hfirst d v
-
 private theorem commutingGraph_dart_card_oneForty
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
@@ -212,7 +199,7 @@ private theorem commutingGraph_dart_card_oneForty
     rw [← Nat.card_eq_fintype_card]
     exact firstCase_UConjugates_card hmin c hfirst d
   rw [Nat.card_eq_fintype_card, (commutingGraph c).dart_card_eq_sum_degrees]
-  simp_rw [commutingGraph_degree_eq_four hmin c hfirst d]
+  simp_rw [firstCase_commutingGraph_degree_eq_four hmin c hfirst d]
   simp [hV]
 
 public theorem firstCase_edgeStarClass_card_seven

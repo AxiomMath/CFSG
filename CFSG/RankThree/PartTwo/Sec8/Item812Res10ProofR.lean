@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res10ProofSp48
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofCenter
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.RankThree.PartTwo.Sec11.RFacts
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -21,16 +26,8 @@ namespace Item812Res10
 theorem pow_nine_zmod9 : ∀ z : Multiplicative (ZMod 9), z ^ 9 = 1 := by
   decide
 
-theorem pow_nine_zmod9sq : ∀ z : Multiplicative (ZMod 9 × ZMod 9), z ^ 9 = 1 := by
-  decide
-
 theorem card_cube_zmod9 :
     Nat.card {z : Multiplicative (ZMod 9) // z ^ 3 = 1} = 3 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem card_cube_zmod9sq :
-    Nat.card {z : Multiplicative (ZMod 9 × ZMod 9) // z ^ 3 = 1} = 9 := by
   rw [Nat.card_eq_fintype_card]
   decide
 
@@ -41,23 +38,6 @@ theorem card_cube_congr {H M : Type*} [Group H] [Group M] (e : H ≃* M) :
     rw [← map_pow, MulEquiv.map_eq_one_iff])
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem eq_one_of_mem_theta {Q X : Subgroup G} (hQ : IsPGroup 3 Q) {x : G} (hxQ : x ∈ Q)
-    (hxθ : x ∈ inSubgroup (aschbacherSolvableCore 3) X) : x = 1 := by
-  obtain ⟨-, -, h3, -⟩ := solvable_prime_complement_core_characterization
-    (H := X) Nat.prime_three
-  obtain ⟨k, hk⟩ := hQ ⟨x, hxQ⟩
-  have hxk : x ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨y, hy, rfl⟩ := hxθ
-  have h1 : orderOf ((y : X) : G) ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hxk
-  have h2 : orderOf ((y : X) : G) ∣ Nat.card (aschbacherSolvableCore 3 X) := by
-    rw [Subgroup.orderOf_coe]
-    exact Subgroup.orderOf_dvd_natCard _ hy
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card (aschbacherSolvableCore 3 X)) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3)
-  have h1' : orderOf ((y : X) : G) = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
-  exact orderOf_eq_one_iff.mp h1'
 
 theorem mem_theta_of_mem_thetaQuotCentralizer {X : Subgroup G}
     (hZ : Subgroup.center (X ⧸ aschbacherSolvableCore 3 X) = ⊥) {x : G} (hxX : x ∈ X)
@@ -97,7 +77,7 @@ theorem commute_of_mem {Q X : Subgroup G} (hQ : IsPGroup 3 Q) {u v : G}
   have hθ := hl v hv.2
   have hQ' : v⁻¹ * (u * v * u⁻¹) ∈ Q :=
     Q.mul_mem (Q.inv_mem hv.1) (Q.mul_mem (Q.mul_mem hu.1 hv.1) (Q.inv_mem hu.1))
-  have h1 := eq_one_of_mem_theta hQ hQ' hθ
+  have h1 := Sec11.eq_one_of_mem_R_of_mem_theta hQ hQ' hθ
   have h2 : u * v * u⁻¹ = v := by
     calc u * v * u⁻¹ = v * (v⁻¹ * (u * v * u⁻¹)) := by group
       _ = v := by rw [h1, mul_one]
@@ -110,7 +90,7 @@ theorem inf_eq_bot {Q X : Subgroup G} (hQ : IsPGroup 3 Q)
   rw [eq_bot_iff]
   rintro x ⟨⟨hxQ, hxC⟩, -, hxX⟩
   rw [Subgroup.mem_bot]
-  exact eq_one_of_mem_theta hQ hxQ (mem_theta_of_mem_thetaQuotCentralizer hZ hxX hxC)
+  exact Sec11.eq_one_of_mem_R_of_mem_theta hQ hxQ (mem_theta_of_mem_thetaQuotCentralizer hZ hxX hxC)
 
 theorem sup_le_normalizer (X : Subgroup G) :
     X ⊔ Sec4.thetaQuotCentralizer X ≤ Subgroup.normalizer (X : Set G) :=
@@ -203,7 +183,7 @@ theorem center_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G} {X Y :
       (by norm_num) hK
   set e : X ⧸ aschbacherSolvableCore 3 X ≃* StatedProj (StatedSp 2 F) :=
     h.item89_X.some.trans (Sec4.projSpEquivStatedProj 2 F) with he
-  have hZ : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ := Item812Res2.center_statedProj_eq_bot
+  have hZ : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ := Sec6.BThreeCensus.center_statedProj_sp4_eq_bot
   rw [eq_bot_iff]
   intro z hz
   have hz' : e z ∈ Subgroup.center (StatedProj (StatedSp 2 F)) := by
@@ -218,7 +198,7 @@ theorem center_eq_bot {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G} {X Y :
 theorem not_dvd_card {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G} {X Y : Subgroup G}
     {n : ℕ} (h : Sec8Final G A c L a b X Y n) :
     ¬ 3 ^ 5 ∣ Nat.card (X ⧸ aschbacherSolvableCore 3 X) := by
-  rw [Nat.card_congr h.item89_X.some.toEquiv, Item812Res2.card_projSp_two_three]
+  rw [Nat.card_congr h.item89_X.some.toEquiv, PGLModel.card_projSp_two_eight]
   norm_num
 
 theorem sec8R_eq_sup {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G} {X Y : Subgroup G}
@@ -271,15 +251,12 @@ theorem fin812Q2Iso_of (hC : Fin812Q2Card) : Fin812Q2Iso := by
       simpa [hφ] using this
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h2 : ((x : G)) = 1 :=
-      eq_one_of_mem_theta hQ.2.1 x.2.1 ⟨_, h1, rfl⟩
+      Sec11.eq_one_of_mem_R_of_mem_theta hQ.2.1 x.2.1 ⟨_, h1, rfl⟩
     exact Subtype.ext h2
   have hcard : Nat.card φ.range = 81 := by
     rw [← hQ2, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
   obtain ⟨ψ⟩ := hK φ.range hcard
   exact ⟨(MonoidHom.ofInjective hinj).trans ψ⟩
-
-theorem fin812Q2Iso_of_card (hC : Fin812Q2Card) : Fin812Q2Iso :=
-  fin812Q2Iso_of hC
 
 theorem fin812RStruct_of_q (hQ2 : Fin812Q2Iso) (hQ1 : Fin812Q1Cyclic) : Fin812RStruct := by
   intro G _ _ A c L a b X Y n h Pa Q hPa hAPa hpaeq hBeq hQ hPaQ
@@ -364,7 +341,7 @@ theorem fin812ROmega_of_q (hQ2 : Fin812Q2Iso) (hQ1 : Fin812Q1Cyclic) : Fin812ROm
     Subgroup.mem_centralizer_iff.mpr fun z hz =>
       congrArg Subtype.val (hAab.1.is_comm.comm ⟨z, Item812Res4.b_le_a hz⟩ ⟨y, hy⟩)
   have hQA := hQ.2.2 _ (Item812Res4.isPGroup_sup hQ.2.1
-    (Item812Res4.isPGroup_of_isElemAbelian hAab) (hAPa.trans hPaQ)) le_sup_left (sup_le hQ.1 hAB)
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hAab) (hAPa.trans hPaQ)) le_sup_left (sup_le hQ.1 hAB)
   have hAQ : A ≤ Q := hQA ▸ le_sup_right
   have hBΩ : sec8B A X ≤ Ω := fun y hy =>
     ⟨⟨hAQ (Item812Res4.b_le_a hy), hy.2⟩, hAab.2 y (Item812Res4.b_le_a hy)⟩
@@ -415,7 +392,7 @@ theorem fin812ROmega_of_q (hQ2 : Fin812Q2Iso) (hQ1 : Fin812Q1Cyclic) : Fin812ROm
 
 theorem fin812QR_of_res10 (h45 : Sec4.Item4_5) (h84 : Pair84A)
     (hC : Fin812Q2Card) (hQ1 : Fin812Q1Cyclic) : Fin812QR :=
-  fin812QR_of_res9 h45 h84 (fin812RStruct_of_q (fin812Q2Iso_of_card hC) hQ1)
-    (fin812ROmega_of_q (fin812Q2Iso_of_card hC) hQ1)
+  fin812QR_of_res9 h45 h84 (fin812RStruct_of_q (CFSG.RankThree.PartTwo.Sec8.fin812Q2Iso_of hC) hQ1)
+    (fin812ROmega_of_q (CFSG.RankThree.PartTwo.Sec8.fin812Q2Iso_of hC) hQ1)
 
 end CFSG.RankThree.PartTwo.Sec8

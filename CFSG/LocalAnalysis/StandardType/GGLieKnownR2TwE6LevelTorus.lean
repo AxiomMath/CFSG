@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Torus
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NDefs
 public import CFSG.LieType.TitsSimplicity.LeviSteinberg
 public import CFSG.LieType.Steinberg.Collection
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -29,18 +30,6 @@ private theorem l10se2b1_level_eq :
     ∀ γ ∈ rootFinset Tag.F4,
       γ twE6Last = ∑ i, (twE6LevelNu i : ℤ) * toWeight γ i := by
   decide +kernel
-
-private theorem l10se2b1_level_le_two :
-    ∀ γ ∈ rootFinset Tag.F4, γ twE6Last ≤ 2 := by
-  decide +kernel
-
-private theorem l10se2b1_prod_zpow {G : Type*} [CommGroup G] {ι : Type*} (t : Finset ι)
-    (y : G) (e : ι → ℤ) : (∏ i ∈ t, y ^ e i) = y ^ (∑ i ∈ t, e i) := by
-  classical
-  refine Finset.induction_on t ?_ ?_
-  · simp
-  · intro a t ha ih
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
 
 private theorem l10se2b1_torS_mem_rootGroup
     {k : Type} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c)
@@ -98,7 +87,7 @@ private theorem l10se2b1_chiS_eq
         rw [show (fun i => μ ^ twE6LevelNu i) i = μ ^ ((twE6LevelNu i : ℤ)) by simp,
           ← zpow_mul]
     _ = μ ^ (∑ i, (twE6LevelNu i : ℤ) * toWeight γ' i) :=
-        l10se2b1_prod_zpow Finset.univ μ _
+        prod_zpow_eq_zpow_finsetSum Finset.univ μ _
     _ = μ ^ (γ twE6Last) := by
         rw [show γ twE6Last = ∑ i, (twE6LevelNu i : ℤ) * toWeight γ' i from
           l10se2b1_level_eq γ' hγF]
@@ -132,7 +121,7 @@ private theorem l10se2b1_rootGroup_eq_one_of_fixed
     y = 1 := by
   have hγF : γ ∈ rootFinset Tag.F4 :=
     mem_rootFinset.mpr (isRoot_of_mem_twistedDatum_roots θ hγ)
-  have hlevel_le : γ twE6Last ≤ 2 := l10se2b1_level_le_two γ hγF
+  have hlevel_le : γ twE6Last ≤ 2 := Short.teRad_f4_level_le_two γ hγF
   obtain ⟨α, hα, hp⟩ := exists_proj_eq (isRoot_of_mem_twistedDatum_roots θ hγ)
   have hchi_proj : chiS θ (fun i => μ ^ twE6LevelNu i) (proj α) = μ ^ (γ twE6Last) := by
     rw [hp]

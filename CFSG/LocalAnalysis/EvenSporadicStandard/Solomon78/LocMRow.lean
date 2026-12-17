@@ -28,7 +28,7 @@ theorem monsterFacts_of_isSporadic {Y : Type} [Group Y] (h : NativeSporadic.IsSp
   obtain ⟨ε⟩ : Nonempty (Y ≃* CFSG.Monster.Generated.Gmat) :=
     CFSG.Blueprint.NativeSporadic.MonsterModel.nonempty_mulEquiv_gmat_of_isSimpleGroup e
   have hGA : CFSG.Monster.Generated.Gmat = CFSG.Monster.Griess.AutO :=
-    CFSG.Blueprint.NativeSporadic.MonsterModel.gmat_eq_griess
+    CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   let φ : Y ≃* MGriess := ε.trans (griessEquivGmat hGA).symm
   have hE : MonsterExistenceStatement MGriess :=
     CFSG.Milestones.cl_lit_monster_existence_griess_conway

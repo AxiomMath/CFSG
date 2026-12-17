@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38M3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.ClassicalInvolution.Q3.Q3TLTShapeAb
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
+import CFSG.Shared.Quasithin.Background.A1bPGroups_4
 
 public section
 
@@ -18,7 +19,7 @@ theorem r1613g_card_le_nine_of_elemAbelian {H : Type} [Group H] [Finite H] {F : 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := hE3.1
   have hFcard : Nat.card F = 9 := by
-    rw [s16c167_card_isElemAbelianOfRank hE]
+    rw [s1614e3_card_ieor hE]
     norm_num
   have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥E) ⟨y, hy⟩)
@@ -88,7 +89,7 @@ theorem r1613g_pRank_Mbar_le_two_of_case168_8 (D : Data G) {V₀ V : Subgroup G}
   have : Finite ↥Mb := Subtype.finite
   have hnorm : F₀.Normal := CFSG.ClassicalInvolution.Q3.genFittingFStar_isNormal
   have hself : centralizer (F₀ : Set ↥Mb) ≤ F₀ :=
-    CFSG.Open.Thm.generalized_fitting_self_centralizing ↥Mb
+    Adapters.generalized_fitting_self_centralizing ↥Mb
   obtain ⟨e'⟩ := h8.1
   let e₀ : ↥F₀ ≃* Multiplicative (Fin 2 → ZMod 3) :=
     (Subgroup.equivMapOfInjective F₀ Mb.subtype Mb.subtype_injective).trans e'

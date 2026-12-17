@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesPackage
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
-public import Certificates.Certificate2198
-public import Certificates.Certificate2205
 public import Certificates.Certificate3046
 import Certificates.Kernel.Fi24Pkg.Checks
 import CFSG.Certificates.Kernel.M24QSpan
@@ -22,11 +20,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Hyp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesCover
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
@@ -38,7 +34,6 @@ public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutBase
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
 public import CFSG.Quasithin.EmptyFaithful.S153Baum
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
@@ -55,6 +50,10 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M12
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M23
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.JRFacts
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 set_option maxRecDepth 100000
 

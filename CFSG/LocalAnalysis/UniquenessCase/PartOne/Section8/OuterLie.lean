@@ -20,12 +20,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.OuterInnerThree
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.C1GNA7
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F420Orders
@@ -80,13 +78,10 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.Sporadic.Schreier.M11
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
 public import Certificates.Certificate5006
 public import Certificates.Certificate5007
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -99,7 +94,7 @@ theorem not_three_dvd_card_outer_of_lieModel_psu3
     (h : CFSG.Blueprint.LieModel X .PSU 3 3 1) :
     ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer X) := by
   obtain ⟨e⟩ := CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel h
-  rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+  rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
   exact not_three_dvd_card_outer_psu3
 
 theorem not_three_dvd_card_outer_of_lieModel_psl3

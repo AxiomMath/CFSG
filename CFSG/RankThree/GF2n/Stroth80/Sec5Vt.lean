@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Action
 public import CFSG.RankThree.GF2n.Stroth80.Sec39Rt
+import CFSG.Mathlib.Algebra.Module.Torsion.Basic
 
 public section
 
@@ -170,7 +171,7 @@ theorem StrothHyp.mem_img_Tt_iff (H : StrothHyp M Q Z) (φ : ↥(H0 M Z) →* (M
           M₀.pi_mem_img (Subgroup.inv_mem _ hw) (Q.inv_mem hwQ), ?_⟩
         show ((φ t : M₀.E →ₗ[K] M₀.E) - 1) (M₀.π w⁻¹) = _
         rw [M₀.pi_inv hwQ]
-        simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_neg]
+        simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_neg]
         abel
     exact AddSubgroup.mem_map.mp (hle hxT).2
   · rintro ⟨_, ⟨x, hxW, hxQ, rfl⟩, rfl⟩
@@ -182,7 +183,7 @@ theorem StrothHyp.mem_img_Tt_iff (H : StrothHyp M Q Z) (φ : ↥(H0 M Z) →* (M
         (Subgroup.commutator_mem_commutator hxW (Subgroup.mem_zpowers _)),
         by rw [hcomm]; exact Q.mul_mem hxQ htx, ?_⟩
       rw [hcomm, M₀.π_mul _ hxQ _ htx, hφπ t x⁻¹ (Q.inv_mem hxQ), M₀.pi_inv hxQ, map_neg]
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
       abel
     simpa using (M₀.img (Tt Q Z V t)).neg_mem hmem
 
@@ -211,7 +212,7 @@ theorem StrothHyp.mem_img_Tt_of_comm (H : StrothHyp M Q Z)
     exact M₀.pi_mem_img (conj_mem_Wt (H.Q_normal.2 hlM) hlV hxW)
       ((Subgroup.mem_normalizer_iff.mp (H.Q_normal.2 hlM) x).mp hxQ)
   · have hc := H.comm_action hlM t.2.1 hlt hS (fun x hx => hφπ t x hx) w
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, map_sub]
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, map_sub]
     rw [hc]
 
 end Model
@@ -228,7 +229,7 @@ theorem Ctx.img_Vt_le_of_invariant (hc : Ctx M Q Z B)
   have : Finite M₀.E := Module.finite_of_finite K
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hle : Vt M (LB M Q B) B Z t ≤ M₀.lift Sp.toAddSubgroup := by
-    refine sec39_Vt_le (fun z hz => ⟨hZQ hz, by
+    refine aux_Vt_le (fun z hz => ⟨hZQ hz, by
       rw [(M₀.π_ker z (hZQ hz)).mpr hz]; exact AddSubgroup.zero_mem _⟩) fun m hm htm => ?_
     have hcC : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
     have hLCR := hc.LB_conj_le_Rt hm htm
@@ -289,7 +290,7 @@ theorem Ctx.Tt_le_Z_or_Vt_le_Tt (hc : Ctx M Q Z B)
   let Sp : Submodule (GaloisField 2 n) M₀.E := imgSub M₀ (Tt Q Z V t)
     (fun c _ he => hc.hyp.smul_mem_img_Tt h.reg φ hφπ hVQ ⟨t, htH⟩ hT2 c he)
   have hSp0 : Sp ≠ ⊥ := by
-    obtain ⟨x, hxT, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hTZ
+    obtain ⟨x, hxT, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hTZ
     intro hbot
     have h0 : M₀.π x ∈ Sp := mem_imgSub.mpr (M₀.pi_mem_img hxT (hTQ hxT))
     rw [hbot, Submodule.mem_bot] at h0
@@ -299,5 +300,45 @@ theorem Ctx.Tt_le_Z_or_Vt_le_Tt (hc : Ctx M Q Z B)
       (hc.Rt_normalizes_Vt ht hl) (hc.Rt_comm_mem_Q hl) S.toAddMonoidHom hS (mem_imgSub.mp hv))
   intro x hxV
   exact (M₀.mem_img_iff hZT (hVQ hxV)).mp (mem_imgSub.mp (hinv _ (M₀.pi_mem_img hxV (hVQ hxV))))
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem addEquiv_imgSub_smul {ι G Kg K' : Type} [Group G] [Field Kg] [Field K']
+    {Q Z V : Subgroup G} {γ : G → Kg} (M₀ : Tim79.QuadModel Q Z Kg γ) (_hVQ : V ≤ Q)
+    (hS : ∀ (c : Kg) (e : M₀.E), e ∈ M₀.img V → c • e ∈ M₀.img V)
+    [(Z.subgroupOf V).Normal] (ψ : ↥V ⧸ Z.subgroupOf V ≃* Multiplicative (ι → K'))
+    (θ : Kg ≃+* K')
+    (hθ : ∀ (c : Kg) (v w : ↥V), M₀.π w = c • M₀.π v →
+      Multiplicative.toAdd (ψ (QuotientGroup.mk w)) =
+        θ c • Multiplicative.toAdd (ψ (QuotientGroup.mk v)))
+    (Ψ : ↥(imgSub M₀ V hS) ≃+ (ι → K'))
+    (hΨ : ∀ (v : ↥V) (h : M₀.π v ∈ imgSub M₀ V hS),
+      Ψ ⟨M₀.π v, h⟩ = Multiplicative.toAdd (ψ (QuotientGroup.mk v))) :
+    ∀ (c : Kg) (e : ↥(imgSub M₀ V hS)), Ψ (c • e) = θ c • Ψ e := by
+  intro c e
+  obtain ⟨v, hvV, hvQ, hv⟩ := M₀.mem_img.mp ((mem_imgSub (M₀ := M₀) (hS := hS)).mp e.2)
+  obtain ⟨v', hv'V, hv'Q, hv'⟩ :=
+    M₀.mem_img.mp (hS c _ ((mem_imgSub (M₀ := M₀) (hS := hS)).mpr (M₀.pi_mem_img hvV hvQ)))
+  have hve : (e : M₀.E) = M₀.π v := hv.symm
+  have hv'm : M₀.π v' = c • M₀.π v := by rw [hv']
+  have hce : c • e = ⟨M₀.π v', (mem_imgSub (M₀ := M₀)).mpr
+      (M₀.pi_mem_img hv'V hv'Q)⟩ := Subtype.ext (by
+    show c • (e : M₀.E) = M₀.π v'
+    rw [hve, ← hv'])
+  have he : e = ⟨M₀.π v, (mem_imgSub (M₀ := M₀)).mpr
+      (M₀.pi_mem_img hvV hvQ)⟩ := Subtype.ext hve
+  calc
+    Ψ (c • e) = Multiplicative.toAdd (ψ (QuotientGroup.mk ⟨v', hv'V⟩)) := by
+      rw [hce]
+      exact hΨ ⟨v', hv'V⟩ _
+    _ = θ c • Multiplicative.toAdd (ψ (QuotientGroup.mk ⟨v, hvV⟩)) :=
+      hθ c ⟨v, hvV⟩ ⟨v', hv'V⟩ hv'm
+    _ = θ c • Ψ e := by
+      rw [he]
+      exact congrArg (θ c • ·) (hΨ ⟨v, hvV⟩ _).symm
 
 end CFSG.RankThree.GF2n.Stroth80

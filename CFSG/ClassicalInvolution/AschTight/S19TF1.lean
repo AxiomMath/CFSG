@@ -10,6 +10,9 @@ public import CFSG.ClassicalInvolution.AschTight.S19FFactM1
 public import CFSG.ClassicalInvolution.Asc77.AscIH8Small
 public import CFSG.ClassicalInvolution.AschTight.S1911Case2c
 public import CFSG.ClassicalInvolution.AschTight.S1916Coh2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,21 +23,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Disconnected.AschTight.S19Q (secY secE secFam secK)
 
 section Gen
-
-theorem mul_conj_mul_inv {E : Type} [Group E] (φ : MulAut E) (e : E) :
-    φ * MulAut.conj e * φ⁻¹ = MulAut.conj (φ e) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply]
-
-theorem orderOf_eq_four {E : Type} [Group E] {w s : E} (hww : w * w = s) (hs1 : s ≠ 1)
-    (hs2 : s * s = 1) : orderOf w = 4 := by
-  have h1 : ¬ w ^ 2 ^ 1 = 1 := by
-    rw [pow_one, sq, hww]
-    exact hs1
-  have h2 : w ^ 2 ^ (1 + 1) = 1 := by
-    rw [show 2 ^ (1 + 1) = 2 * 2 by norm_num, pow_mul, pow_two w, hww, pow_two s, hs2]
-  rw [orderOf_eq_prime_pow h1 h2]
-  norm_num
 
 variable {Y₀ : Type} [Group Y₀] {Y₁ : Subgroup Y₀} [Y₁.Normal]
 
@@ -48,7 +36,7 @@ theorem residual_of_secAct_eq_conj {s : Y₀} {y : ↥Y₁}
       QuotientGroup.mk ⟨w, hw⟩ := by
     rw [h1]
     rfl
-  have h3 := S19Q.conj_mem_oddCoreOf hw (S1911.mem_oddCoreOf_of_secAct hw h2)
+  have h3 := Q3.PhilipHall.Frame.conj_mem_oddCoreOf hw (S1911.mem_oddCoreOf_of_secAct hw h2)
   convert h3 using 1
   group
 
@@ -202,7 +190,7 @@ theorem exists_conj_of_mem_S (hFL : FactFL) (hd : Sec19DataT p f K z S W L t V) 
       calc u * (s : G) = (s : G) * u * (s : G)⁻¹ * (s : G) := by rw [h']
         _ = (s : G) * u := by group
     rw [hsg] at hsx hsne hus ⊢
-    exact exists_conj_eq_of_comm_u hd hx hsx hsne huU.1 (orderOf_eq_four huu hI.ne_one hI.sq) hus
+    exact exists_conj_eq_of_comm_u hd hx hsx hsne huU.1 (late_orderOf_four huu hI.ne_one hI.sq) hus
   have hux : u * x = x * u := Subgroup.mem_centralizer_iff.mp hxW u huU.2
   have htx : t * x = x * t := Subgroup.mem_centralizer_iff.mp hxW t htW
   have hut : u * t = t * u := hcomm u huU.2 t htW

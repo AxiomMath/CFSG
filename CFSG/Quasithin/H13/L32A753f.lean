@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A753e
 public import CFSG.Quasithin.EmptyFaithful.S152He9C
 public import CFSG.Quasithin.Background.SmithB42U33
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -24,7 +25,7 @@ omit [Finite V] in
 theorem perfect_of_b42 {K : Subgroup (MulAut V)} (hP : B42TypeU33 ↥K) : ⁅K, K⁆ = K := by
   have hs : IsSimpleGroup ↥K := isSimpleGroup_of_b42 hP
   have hZ := hP.1
-  refine He9.W5.perfect_of_simple hs ?_
+  refine perfect_of_simple hs ?_
   by_contra hab
   push Not at hab
   have hc : Subgroup.center ↥K = ⊤ := by
@@ -103,7 +104,7 @@ theorem card_le_index_of_equiv
       rw [← map_pow, hBe.2 b hb, map_one]
   have hcardB : Nat.card B' = Nat.card B := Subgroup.card_map_of_injective hφinj
   have hfix : Nat.card (fixV B') = Nat.card (fixV B) := by
-    rw [hB', B1Red.fixV_map_congr', Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
+    rw [hB', fixV_map_congr_equiv, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   have hW : Nat.card W = Nat.card ModQ := Nat.card_congr e.toEquiv
   have hidx := (fixV B).card_mul_index
   have hpos : 0 < Nat.card (fixV B) := Nat.card_pos

@@ -23,7 +23,7 @@ theorem co1G24Centre_holds : Co1G24Centre := by
     ⟨hσ, hQF, hQ, hQne⟩
   obtain ⟨ht2, hQC, hcomp⟩ := inner_data hna hPF hZ rfl
   have hbot : center Q = ⊥ := center_eq_bot_of_component_co1 e ht2 hQC hcomp
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot) hL
 
 end CFSG.EvenSporadicStandard.Induction

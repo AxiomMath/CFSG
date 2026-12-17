@@ -65,7 +65,7 @@ theorem core3QuasiSmallLe_of_parts (hF : A318Facts) (h36 : A36ForSQTK) (h37 : A3
       exact h2
     · intro h0
       apply hpcM
-      have hO2S : pCoreOf 2 M₁' ≤ S1421.sOf T K1 := pCoreOf_two_le_of_isSylowTwoOf hS
+      have hO2S : pCoreOf 2 M₁' ≤ S1421.sOf T K1 := F53Push.pCoreOf_le_of_sylow hS
       have h3 : pCoreOf 2 M₁' ≤ pCoreOf 2 (L' ⊔ S1421.sOf T K1) :=
         le_pCoreOf_of_le_normalizer 2 (hO2S.trans le_sup_right)
           (hle.trans (le_normalizer_pCoreOf 2 M₁')) (pCoreOf_isPGroup 2 M₁')

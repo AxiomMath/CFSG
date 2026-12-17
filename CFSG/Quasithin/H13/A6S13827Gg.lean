@@ -69,21 +69,6 @@ theorem exists_derived_apply_eq_x₀
       ((g2Derived (ZMod 2)).inv_mem (wordGG_mem_derived _)), ?_⟩
   rw [hcc', ← he, map_mul, MulAut.mul_apply, map_inv, MulAut.inv_apply_self, hg8]
 
-theorem exists_conj_le_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p G) {N B : Subgroup G} (hPN : (P : Subgroup G) ≤ N) (hBN : B ≤ N)
-    (hB : IsPGroup p ↥B) : ∃ n ∈ N, B.map (MulAut.conj n).toMonoidHom ≤ P := by
-  let P' : Sylow p ↥N := P.subtype hPN
-  have hB' : IsPGroup p ↥(B.subgroupOf N) := hB.of_equiv (Subgroup.subgroupOfEquivOfLe hBN).symm
-  obtain ⟨Q, hQ⟩ := hB'.exists_le_sylow
-  obtain ⟨n, hn⟩ := MulAction.exists_smul_eq ↥N Q P'
-  refine ⟨n, n.2, ?_⟩
-  rintro _ ⟨b, hb, rfl⟩
-  have hbQ : (⟨b, hBN hb⟩ : ↥N) ∈ (Q : Subgroup ↥N) := hQ (Subgroup.mem_subgroupOf.2 hb)
-  have h1 : MulAut.conj n • (⟨b, hBN hb⟩ : ↥N) ∈ MulAut.conj n • (Q : Subgroup ↥N) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ hbQ
-  rw [← Sylow.coe_subgroup_smul, hn, Sylow.coe_subtype, Subgroup.mem_subgroupOf] at h1
-  exact h1
-
 theorem exists_conj_le_sSubG
     {x : ModQ} (hx : x ≠ 1)
     {B : Subgroup ↥(quasithinG2 (ZMod 2))} (hB2 : IsPGroup 2 ↥B) (hBx : B ≤ stabQ x) :
@@ -103,7 +88,7 @@ theorem exists_conj_le_sSubG
     rw [coe_sylowSub]
     exact sSubG_le_stabQ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn, hle⟩ := exists_conj_le_sylow sylowSub hS hB₁x hB₁2
+  obtain ⟨n, hn, hle⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.RankTwoUniq.K1Red.exists_conj_le_sylow sylowSub hS hB₁x hB₁2
   refine ⟨n * g, ?_, ?_⟩
   · rw [map_mul, MulAut.mul_apply, hg]
     exact hn

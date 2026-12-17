@@ -69,3 +69,68 @@ theorem specialLinear_isPerfect_two_of_four_le_card
   exact ⟨Matrix.SL2.commutator_eq_top ha hs⟩
 
 end CFSG.ClassicalModels
+
+end
+
+namespace CFSG
+
+open scoped MatrixGroups commutatorElement in
+public theorem toGL_surjective_three :
+    Function.Surjective (Matrix.SpecialLinearGroup.toGL : SL(3, ZMod 2) → GL (Fin 3) (ZMod 2)) :=
+  fun A => by
+  refine ⟨⟨A, ?_⟩, Units.ext rfl⟩
+  have h : Matrix.GeneralLinearGroup.det A = 1 := Subsingleton.elim _ _
+  have := congrArg Units.val h
+  rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at this
+
+end CFSG
+
+namespace CFSG.LocalAnalysis.WeakClosure81.KernSetting
+open Subgroup
+open scoped commutatorElement
+variable {Y : Type*} [Group Y] [Finite Y]
+
+public theorem kern_eq_of_perfect_of_pow_mem {X N : Subgroup Y} (hX : ⁅X, X⁆ = X) (hNX : N ≤ X)
+    (hN : (N.subgroupOf X).Normal) (hpow : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k ∈ N) : N = X := by
+  have : Group.IsPerfect X := Subgroup.isPerfect_iff.mpr hX
+  have := hN
+  have hp : IsPGroup 2 (↥X ⧸ N.subgroupOf X) := by
+    intro q
+    induction q using QuotientGroup.induction_on with
+    | H x =>
+      obtain ⟨k, hk⟩ := hpow x x.2
+      refine ⟨k, ?_⟩
+      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
+      exact hk
+  have : Group.IsNilpotent (↥X ⧸ N.subgroupOf X) := hp.isNilpotent
+  have hsub : Subsingleton (↥X ⧸ N.subgroupOf X) := by
+    by_contra hns
+    have : Nontrivial (↥X ⧸ N.subgroupOf X) := not_subsingleton_iff_nontrivial.mp hns
+    exact Group.IsPerfect.not_isNilpotent (↥X ⧸ N.subgroupOf X) inferInstance
+  refine le_antisymm hNX fun x hx => ?_
+  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : X) : ↥X ⧸ N.subgroupOf X) = QuotientGroup.mk 1 :=
+    Subsingleton.elim _ _
+  rw [QuotientGroup.eq] at h1
+  simpa [Subgroup.mem_subgroupOf] using h1
+
+end CFSG.LocalAnalysis.WeakClosure81.KernSetting
+
+namespace CFSG.ComponentClassification.GSThmB.Cent516
+open CFSG
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem perfect_SL3 : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
+  ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
+
+end CFSG.ComponentClassification.GSThmB.Cent516
+
+namespace CFSG.ComponentClassification.GSThmB.Cent516
+
+public theorem isPerfect_prod {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Group.IsPerfect G₁]
+    [Group.IsPerfect G₂] : Group.IsPerfect (G₁ × G₂) := by
+  rw [Group.isPerfect_def, commutator_def, ← Subgroup.top_prod_top, Subgroup.commutator_prod_prod,
+    ← commutator_def, ← commutator_def, Group.IsPerfect.commutator_eq_top,
+    Group.IsPerfect.commutator_eq_top]
+
+end CFSG.ComponentClassification.GSThmB.Cent516

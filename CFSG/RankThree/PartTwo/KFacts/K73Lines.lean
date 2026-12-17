@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec12.Item123
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -22,20 +24,10 @@ theorem conj_pow_eq_mul_pow {c d x : G} (hx : x * c * x⁻¹ = c * d) (hxd : x *
     have e2 : x * (c * d ^ k) * x⁻¹ = (x * c * x⁻¹) * (x * d ^ k * x⁻¹) := by group
     rw [e2, hx, (hxd'.pow_right k).eq, mul_inv_cancel_right, mul_assoc, ← pow_succ']
 
-theorem zpowers_sq_eq {f : G} (hf : f ^ 3 = 1) : Subgroup.zpowers (f ^ 2) = Subgroup.zpowers f := by
-  apply le_antisymm
-  · exact Subgroup.zpowers_le.mpr ((Subgroup.zpowers f).pow_mem (Subgroup.mem_zpowers f) 2)
-  · rw [Subgroup.zpowers_le]
-    have h : (f ^ 2) ^ 2 = f := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_add, hf, one_mul, pow_one]
-    have h2 : (f ^ 2) ^ 2 ∈ Subgroup.zpowers (f ^ 2) :=
-      (Subgroup.zpowers (f ^ 2)).pow_mem (Subgroup.mem_zpowers _) 2
-    rwa [h] at h2
-
 theorem exists_pow_mul_pow_of_mem_closure_pair {c d z : G} (hcd : c * d = d * c)
     (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1) (hz : z ∈ Subgroup.closure ({c, d} : Set G)) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ z = c ^ i * d ^ j := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hz
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hcd hz
   have hc3' : c ^ (3 : ℤ) = 1 := by
     rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hc3]
   have hd3' : d ^ (3 : ℤ) = 1 := by

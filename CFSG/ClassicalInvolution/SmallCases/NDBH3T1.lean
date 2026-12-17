@@ -3,8 +3,6 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDBE9Final
 import CFSG.ClassicalInvolution.SmallCases.NDBG3Proved
 import CFSG.ClassicalInvolution.Asc77.AscBSE8
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5

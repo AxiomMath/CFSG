@@ -14,14 +14,14 @@ open CFSG.KC.Orb14 CFSG.KC.U6Orb CFSG.KLie.CT CFSG.KC.Bfs CertificateChecks.Tau1
 
 theorem sing_spec : b6SingArr.size = 693 ∧ ∀ j < 693, b6SingArr[j]! < 4096 ∧
     fget SGL j 12 = b6SingArr[j]! :=
-  bindL_spec (by decide) (andB_eq_true.1 kSing).1
+  bindL_spec (by decide) (CFSG.KC.SortTree.andB_true_iff.1 kSing).1
 
 theorem sing_inc : (∀ t < 693, fget SGL t 12 < 4096) ∧
     ∀ a < 693, ∀ b < 693, a < b → fget SGL a 12 < fget SGL b 12 :=
-  incOK_spec (andB_eq_true.1 (andB_eq_true.1 kSing).2).1
+  incOK_spec (CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KC.SortTree.andB_true_iff.1 kSing).2).1
 
 theorem sing_pos : 0 < fget SGL 0 12 := by
-  have := (andB_eq_true.1 (andB_eq_true.1 kSing).2).2
+  have := (CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KC.SortTree.andB_true_iff.1 kSing).2).2
   rwa [Nat.blt_eq] at this
 
 

@@ -3,9 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZCase
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldBasic
 public import CFSG.Sporadic.He.Simple
-public import Certificates.Certificate2022
-public import Certificates.Certificate3168
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -72,18 +72,6 @@ theorem eq_of_le_normalizer {L L' : Subgroup X}
         (by rw [Nat.card_congr e.toEquiv, Nat.card_congr e'.toEquiv])
       exact this.ge)
 
-omit [Finite X] in
-theorem mem_map_conj_iff {L : Subgroup X} {g x : X} :
-    x ∈ L.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rwa [show g⁻¹ * (g * l * g⁻¹) * g = l by group]
-  · intro hx
-    refine ⟨g⁻¹ * x * g, hx, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem key
     (hOutS : HeldOuterSolvableFact) (hInv : HeldInvolAutFact) (hAK : HeldTwoAKFact)
     (hB2 : HeldTwoBFact) (hSyl : HeldSylowFourFact) (hLay : HeldTwoALayerFact)
@@ -108,7 +96,7 @@ theorem key
   have ht₁1 : t₁ ≠ 1 := fun h => ha1 (by
     calc a = g⁻¹ * t₁ * g := by rw [ht₁def]; group
       _ = 1 := by rw [h]; group)
-  have hCa := centralizer_le_normalizer hstd haC ha
+  have hCa := HeKN.centralizer_le_normalizer hstd haC ha
   have ht₁N : t₁ ∈ normalizer (L : Set X) := hCa (mem_centralizer_singleton_iff.mpr hga)
   have ht₁C : t₁ ∉ centralizer (L : Set X) := fun h =>
     false_of_pair hrank haC h haa ht₁t₁ ha1 ht₁1 (fun h' => hne h'.symm) hga.symm
@@ -119,7 +107,7 @@ theorem key
   have ht₁L₁ : t₁ ∈ centralizer (L₁ : Set X) := by
     rw [mem_centralizer_iff]
     intro x hx
-    have hx' := mem_map_conj_iff.mp hx
+    have hx' := mem_conj_map.mp hx
     have hal := mem_centralizer_iff.mp haC _ hx'
     calc x * t₁ = g * ((g⁻¹ * x * g) * a) * g⁻¹ := by rw [ht₁def]; group
       _ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by rw [hal]
@@ -135,7 +123,7 @@ theorem key
     have hyN := hCa hy'
     rw [mem_normalizer_iff]
     intro x
-    rw [mem_map_conj_iff, mem_map_conj_iff, mem_normalizer_iff.mp hyN]
+    rw [mem_conj_map, mem_conj_map, mem_normalizer_iff.mp hyN]
     rw [show g⁻¹ * y * g * (g⁻¹ * x * g) * (g⁻¹ * y * g)⁻¹ = g⁻¹ * (y * x * y⁻¹) * g by group]
   have hu₁N₁ : u₁ ∈ normalizer (L₁ : Set X) := hN₁ (mem_centralizer_singleton_iff.mpr hcomm.symm)
   obtain ⟨z₁, hz₁, z₂, hz₂, hzz₁, hzz₂, hz₁1, hz₂1, hz12, hzc⟩ := hFour X L ⟨eL⟩ u₁ hu₁
@@ -163,7 +151,7 @@ theorem key
     intro h
     have heq := eq_of_le_normalizer eL hOut hrank h eL₁ hL₁p hfour₁
     have hgN : g ∈ normalizer (L : Set X) := mem_normalizer_iff_map_conj_eq.mpr heq
-    exact ht₁C ((mem_normalizer_iff.mp (HeEnd.normalizer_le_normalizer_centralizer L hgN) a).mp
+    exact ht₁C ((mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer L hgN) a).mp
       haC)
   have hu₁M := h37 u₁ hu₁
   obtain ⟨hKp, hKt⟩ := hLay X L ⟨eL⟩ u₁ hu₁

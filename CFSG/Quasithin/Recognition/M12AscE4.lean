@@ -20,10 +20,10 @@ theorem Q8
     ∃ l₀ ∈ h.L, l₀ ∉ h.K ∧ ∃ H : Subgroup G,
       (∀ g, g ∈ H ↔ g ∈ h.K ∧ l₀⁻¹ * g * l₀ ∈ h.K) ∧ Nonempty (↥H ≃* QuaternionGroup 2) := by
   classical
-  refine ⟨c.ρ pa, (h.rho_mem_L pa).2 sign_pa, ?_, ?_⟩
+  refine ⟨c.ρ pa, (h.rho_mem_L pa).2 CertificateChecks.Batch17009.sign_pa_0, ?_, ?_⟩
   · intro hK
     have := ((h.rho_mem_K pa).1 hK).2
-    rw [pa_not_norm] at this
+    rw [CertificateChecks.Batch17009.pa_not_norm_2] at this
     exact absurd this (by decide)
   let H : Subgroup G := h.K ⊓ h.K.comap (MulAut.conj (c.ρ pa)⁻¹).toMonoidHom
   have hH : ∀ g, g ∈ H ↔ g ∈ h.K ∧ (c.ρ pa)⁻¹ * g * c.ρ pa ∈ h.K := by
@@ -45,7 +45,7 @@ theorem Q8
     rw [hH, h.rhoy_mem_K τ, h.conj_rho_rhoy pa τ, outerAlpha_pa, h.rhoy_mem_K (pa⁻¹ * τ * (TA 2 * TA 4))]
     have : Equiv.Perm.sign (pa⁻¹ * τ * (TA 2 * TA 4)) = Equiv.Perm.sign τ := by
       rw [← outerAlpha_pa]
-      simp [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, sign_pa, sign_outerAlpha]
+      simp [Equiv.Perm.sign_mul, Equiv.Perm.sign_inv, CertificateChecks.Batch17009.sign_pa_0, sign_outerAlpha]
     rw [this]
     constructor
     · rintro ⟨⟨h1, h2⟩, -, h3⟩
@@ -75,7 +75,7 @@ theorem Q8
         obtain ⟨σ, hσ, rfl | rfl⟩ := hgL
         · exact ⟨Sum.inl ⟨σ, (hmemD σ).1 hg⟩, rfl⟩
         · exact ⟨Sum.inr ⟨σ, (hmemE σ).1 hg⟩, rfl⟩
-    rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, card_H_D, card_H_E]
+    rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_sum, CertificateChecks.Batch17009.card_H_D_7, CertificateChecks.Batch17009.card_H_E_8]
   have hi_mem : c.ρ taui ∈ H := (hmemD taui).2 taui_facts
   have hj_mem : c.ρ tauj * y ∈ H := (hmemE tauj).2 tauj_facts
   let i : ↥H := ⟨c.ρ taui, hi_mem⟩

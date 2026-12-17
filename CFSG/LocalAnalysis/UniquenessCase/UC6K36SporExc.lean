@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporPlane
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,21 +34,6 @@ theorem inv_mem_centSet {A : Subgroup K} {k : K} (hk : k ∈ centSet A) : k⁻¹
     _ = k⁻¹ * (a * k) * k⁻¹ := by rw [hak]
     _ = k⁻¹ * a := by group
 
-theorem eq_one_of_isPGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {N A : Subgroup K} (hN : IsPGroup 2 N)
-    (hA : IsPGroup p A) {x : K} (hxN : x ∈ N) (hxA : x ∈ A) : x = 1 := by
-  obtain ⟨m, hm⟩ := hN ⟨x, hxN⟩
-  obtain ⟨k, hk⟩ := hA ⟨x, hxA⟩
-  have hm' : x ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  have hk' : x ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (2 ^ m) (p ^ k) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
-  have h1 := orderOf_dvd_of_pow_eq_one hm'
-  have h2 := orderOf_dvd_of_pow_eq_one hk'
-  have h3 : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
-
 theorem eq_bot_of_le_closure_centSet {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup K}
     (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hAp : IsPGroup p A)
     (hnorm : ∀ k ∈ centSet A, ∀ x ∈ A, k * x * k⁻¹ ∈ A)
@@ -75,11 +61,11 @@ theorem eq_bot_of_le_closure_centSet {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A
       have h1 : x * n⁻¹ * x⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.1 (hHN (hAH hx)) n⁻¹).1 (N.inv_mem hn)
       have h2 := N.mul_mem hn h1
       simpa [mul_assoc] using h2
-    have h1 := eq_one_of_isPGroup_two hp hp2 hN2 hAp hcN hcA
+    have h1 := eq_one_of_mem_two_p hp hp2 hN2 hAp hcN hcA
     calc n * x = (n * x * n⁻¹ * x⁻¹) * x * n := by group
       _ = x * n := by rw [h1, one_mul]
   have hnA := hcent n hcomm
-  exact Subgroup.mem_bot.2 (eq_one_of_isPGroup_two hp hp2 hN2 hAp hn hnA)
+  exact Subgroup.mem_bot.2 (eq_one_of_mem_two_p hp hp2 hN2 hAp hn hnA)
 
 theorem eq_one_of_fix {A : Subgroup K} {C : Set K} (hC : C ⊆ centSet A) {y f₀ f₁ f₀' f₁' : K}
     (hf₀ : f₀ ∈ Subgroup.closure C) (hf₁ : f₁ ∈ Subgroup.closure C) (hf₀' : f₀' ∈ Subgroup.closure C)

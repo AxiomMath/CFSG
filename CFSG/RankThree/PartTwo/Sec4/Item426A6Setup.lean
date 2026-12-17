@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -132,17 +133,6 @@ theorem fixSub_thetaAut_eq_map (L : Subgroup G) {c : G}
     rw [coe_compAction_apply]
     have h := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hl)
     rw [← h, mul_inv_cancel_right]
-
-omit [Finite G] in
-theorem ker_facts_of_injective {Y Q W : Type*} [Group Y] [Group Q] [Group W] (f : Y →* Q)
-    (g : Y →* W) (hg : Function.Injective g) (N : Subgroup W) (hfg : ∀ y, f y = 1 → g y ∈ N)
-    (hNs : Group.IsSolvable N) (hN3 : ¬ 3 ∣ Nat.card N) :
-    Group.IsSolvable f.ker ∧ ¬ 3 ∣ Nat.card f.ker := by
-  let φ : f.ker →* N := (g.comp f.ker.subtype).codRestrict N fun y => hfg y y.2
-  have hφ : Function.Injective φ := fun a b hab => Subtype.ext (hg (congrArg Subtype.val hab))
-  refine ⟨?_, fun h3 => hN3 (h3.trans (Subgroup.card_dvd_of_injective φ hφ))⟩
-  have := hNs
-  exact Group.isSolvable_of_isSolvable_injective hφ
 
 omit [Finite G] in
 theorem nonempty_quotTheta_equiv_of_surjective {Y Z : Type*} [Group Y] [Group Z] [Finite Y]
@@ -423,14 +413,6 @@ theorem exists_commutator_mem {K : Subgroup G}
     simpa [hw] using h
 
 omit [Finite G] in
-theorem isTripleCover_of_mulEquiv {X X' Y : Type*} [Group X] [Group X'] [Group Y]
-    (e : X ≃* X') (h : IsTripleCover X Y) : IsTripleCover X' Y := by
-  obtain ⟨hcard, ⟨φ⟩⟩ := h
-  have hc : (Subgroup.center X).map (e : X →* X') = Subgroup.center X' := Subgroup.map_center_eq e
-  refine ⟨by rw [← hc, Subgroup.card_map_of_injective e.injective, hcard], ⟨?_⟩⟩
-  exact (QuotientGroup.congr _ _ e hc).symm.trans φ
-
-omit [Finite G] in
 noncomputable def quotThetaEquiv {A B : Type*} [Group A] [Group B] [Finite A] (e : A ≃* B) :
     A ⧸ aschbacherSolvableCore 3 A ≃* B ⧸ aschbacherSolvableCore 3 B :=
   QuotientGroup.congr _ _ e (aschbacherSolvableCore_map_mulEquiv Nat.prime_three e)
@@ -442,38 +424,6 @@ theorem isQuasisimple_of_mem_thetaComponentsIn {H K : Subgroup G} [Finite H]
   have : Finite K₀ := inferInstance
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (quotThetaEquiv (K₀.equivMapOfInjective H.subtype H.subtype_injective)) hK₀.2.2
-
-theorem eq_top_of_isPerfect_of_isSubnormal {X : Type*} [Group X] [Finite X]
-    (hX : IsQuasisimple X) {P : Subgroup X} (hP : Group.IsPerfect P) (hPs : P.IsSubnormal)
-    (hP1 : P ≠ ⊥) : P = ⊤ := by
-  have hcomp : IsComponent (⊤ : Subgroup X) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hX,
-      Subgroup.IsSubnormal.top⟩
-  rcases CFSG.LocalCores.component_subnormal_subgroup hcomp hPs with h | h
-  · exact top_le_iff.mp h
-  · exfalso
-    apply hP1
-    have hle : (⊤ : Subgroup X) ≤ Subgroup.centralizer (P : Set X) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    have hcen : P ≤ Subgroup.center X := by
-      intro x hx
-      rw [Subgroup.mem_center_iff]
-      intro g
-      exact (Subgroup.mem_centralizer_iff.mp (hle (Subgroup.mem_top g)) x hx).symm
-    have hab : ∀ a b : P, a * b = b * a := fun a b =>
-      Subtype.ext ((Subgroup.mem_center_iff.mp (hcen a.2)) b).symm
-    have htop : commutator P = ⊤ := hP.commutator_eq_top
-    have hbot : commutator P = ⊥ := by
-      rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      exact hab b a
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hx⟩ : P) ∈ commutator P := htop ▸ Subgroup.mem_top _
-    rw [hbot, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
 
 structure Config426 (X : Type) [Group X] [Finite X] (α : MulAut X) (P : Subgroup X) : Prop where
   quasisimple : IsQuasisimple X
@@ -557,7 +507,7 @@ theorem config426_of {L : Subgroup G} (hL : L ∈ thetaComponents 3 G) {c : G}
   refine ⟨h3G, hKL, hcN, hL.2.2, thetaAut_pow_eq_one L hcN hc3',
     map_mem_thetaComponentsIn_fixSub L hcN hc3' hK, ?_, ?_⟩
   · obtain ⟨e⟩ := nonempty_quotTheta_map_equiv L hKL
-    exact isTripleCover_of_mulEquiv e hA6
+    exact KFacts.KS14.isTripleCover_congr e hA6
   · set N := aschbacherSolvableCore 3 L with hN
     set π := QuotientGroup.mk' N with hπ
     have hwL : w ∈ L := mul_mem (mul_mem (mul_mem (hKL haK) (hKL hbK)) (inv_mem (hKL haK)))

@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.AutOnFixV
 public import CFSG.Quasithin.Vol2.Ch3zCmp
 public import CFSG.Quasithin.Vol2.Ch3yChain
 public import CFSG.GroupTheory.CentralizerSup
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -65,7 +70,7 @@ theorem false_of_d15Four {G : Type*} [Group G] [Finite G] {G₁ G₂ T V M₂ : 
   set U := conjClosure V G₂ with hUdef
   have hTG₁ : T ≤ G₁ := h.sylow₁.1
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
@@ -84,9 +89,9 @@ theorem false_of_d15Four {G : Type*} [Group G] [Finite G] {G₁ G₂ T V M₂ : 
     D15Proof.inf_centralizer_le_pCoreOf hmp hG₂U hUP hAT
   set B := R₂ ⊓ A with hBdef
   have hBA : B ≤ A := inf_le_right
-  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _)
+  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hb0 : 0 < (Subgroup.centralizer (U : Set G)).relIndex B :=
-    Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _)
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hab : (Subgroup.centralizer (U : Set G)).relIndex A =
       (Subgroup.centralizer (U : Set G)).relIndex B * R₂.relIndex A := by
     have := Subgroup.relIndex_inf_mul_relIndex (Subgroup.centralizer (U : Set G)) R₂ A
@@ -130,12 +135,12 @@ theorem false_of_d15Four {G : Type*} [Group G] [Finite G] {G₁ G₂ T V M₂ : 
     have hEA : E ≤ A := hEB.trans hBA
     exact relIndex_conj_le_of_le (V := V) (R₂ := R₂)
       (fun E₀ hE₀R₂ hE₀e hnc₀ => hV E₀ hE₀R₂ hE₀e hnc₀)
-      (hG₂R₂ hk) (hEB.trans inf_le_left) (isElemAbelian_mono hEA hAe) hnc
+      (hG₂R₂ hk) (hEB.trans inf_le_left) (Fan86.Sigma3.elem_mono hEA hAe) hnc
   have hiii := Ch3y.sq_relIndex_le_nonstrict (V := V) (H := G₂) (B := B) hQ B le_rfl
   have hiv : (Subgroup.centralizer (B : Set G)).relIndex U ≤
       (Subgroup.centralizer (A : Set G)).relIndex U :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le fun x hx => hBA hx)
-      (D15Proof.relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   have hb_le_a : (Subgroup.centralizer (U : Set G)).relIndex B ≤ R₂.relIndex A := by
     have h1 : (Subgroup.centralizer (U : Set G)).relIndex B ^ 2 ≤
         (Subgroup.centralizer (U : Set G)).relIndex B * R₂.relIndex A :=
@@ -237,12 +242,12 @@ theorem false_of_d15Five {G : Type*} [Group G] [Finite G] {G₁ G₂ T V M₂ : 
   have hI_le_U : I ≤ U := by
     rw [hIdef]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp hPU
-  have hIe : IsElemAbelian 2 I := isElemAbelian_mono hI_le_U hU
+  have hIe : IsElemAbelian 2 I := Fan86.Sigma3.elem_mono hI_le_U hU
   have hG₂I : G₂ ≤ Subgroup.normalizer (I : Set G) := by
     rw [hIdef]
-    exact D14.le_normalizer_commutator hG₂U hG₂P
+    exact LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hG₂U hG₂P
   have h5' : I ≤ centerOf R₂ := by
-    rw [hIdef, hUdef, hPdef, ← F6.twoResidual_eq_oTwoUpper]
+    rw [hIdef, hUdef, hPdef, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact h5
   have hI_le_R₂ : I ≤ R₂ := h5'.trans inf_le_left
   have hR₂_le_C : R₂ ≤ Subgroup.centralizer (I : Set G) := by
@@ -266,7 +271,7 @@ theorem false_of_d15Five {G : Type*} [Group G] [Finite G] {G₁ G₂ T V M₂ : 
   have hAT : A ≤ T := hAmax.1
   have hAe : IsElemAbelian 2 A := hAmax.2.1
   have hkey := hsub I hG₂I hIe hR₂_le_C hG₂nc A hAT hAe hAR₂
-  have hI_le_T : I ≤ T := hI_le_R₂.trans (B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂)
+  have hI_le_T : I ≤ T := hI_le_R₂.trans (pCoreOf_le_of_isSylowTwoOf h.sylow₂)
   have hmax := card_le_relIndex_mul_card hIe hI_le_T hAmax
   have hpos : 0 < Nat.card (I ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) := Nat.card_pos
   have hrm : (I ⊓ Subgroup.centralizer (A : Set G)).relIndex I *
@@ -284,7 +289,7 @@ theorem false_of_d15Five {G : Type*} [Group G] [Finite G] {G₁ G₂ T V M₂ : 
       inf_le_inf_left A hR₂_le_C
     have h : (A ⊓ Subgroup.centralizer (I : Set G)).relIndex A ≤
         (A ⊓ R₂).relIndex A :=
-      Subgroup.relIndex_le_of_le_left hsub' (D15Proof.relIndex_ne_zero _ _)
+      Subgroup.relIndex_le_of_le_left hsub' (relIndex_ne_zero_of_finite' _ _)
     calc (A ⊓ Subgroup.centralizer (I : Set G)).relIndex A
         ≤ (A ⊓ R₂).relIndex A := h
       _ = R₂.relIndex A := Subgroup.inf_relIndex_left A R₂
@@ -750,7 +755,7 @@ theorem d15_false_or_not_le' {G : Type} [Group G] [Finite G] {G₁ G₂ T V M₂
       Subgroup.normal_in_normalizer
     have hE : IsElemAbelian 2 (Ch3z.chiefMod L N) :=
       isElemAbelian_secImg (A := Subgroup.normalizer (L : Set G)) (K := L) (X := N)
-        (B2F.isElemAbelian_mono hstep.1.1 hUe)
+        (Fan86.Sigma3.elem_mono hstep.1.1 hUe)
     have hR₂C : R₂ ≤ centralizerMod L G₂ N := Ch3z.pCoreOf_le_centralizerMod hUG₂ hstep hE
     by_cases hAR₂ : A ≤ R₂
     · have hA_le : A ≤ centralizerMod L A N := by
@@ -758,10 +763,10 @@ theorem d15_false_or_not_le' {G : Type} [Group G] [Finite G] {G₁ G₂ T V M₂
         have hx' : x ∈ centralizerMod L G₂ N := hR₂C (hAR₂ hx)
         exact ⟨hx, hx'.2.1, hx'.2.2⟩
       rw [Subgroup.relIndex_eq_one.mpr hA_le]
-      exact Nat.one_le_iff_ne_zero.mpr (D15Proof.relIndex_ne_zero _ _)
+      exact Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)
     · have hsecA := hsec L N hstep hnc A hAT hAe hAR₂
       have hleft : (centralizerMod L A N).relIndex A ≤ (A ⊓ R₂).relIndex A := by
-        refine Subgroup.relIndex_le_of_le_left ?_ (D15Proof.relIndex_ne_zero _ _)
+        refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero_of_finite' _ _)
         intro x hx
         exact ⟨hx.1, (hR₂C hx.2).2.1, (hR₂C hx.2).2.2⟩
       have hAq : (A ⊓ R₂).relIndex A ≤ q := hA A hAT hAe

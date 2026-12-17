@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.Quasithin.Vol2.GoldschmidtTDOutAbs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,20 +15,12 @@ open CFSG.Quasithin.H13.Ch838 (TwoNilpotent)
 open CFSG.LocalAnalysis.ComponentInitial.OuterDerived
   (linear_unitary_perfect_cover_outer_derived_diagonal_bound)
 
-theorem statedClassicalModel_psl_of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    {n p f : ℕ} (h : StatedClassicalModel H .PSL n p f) : StatedClassicalModel G .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
-theorem statedClassicalModel_psu_of_equiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    {n p f : ℕ} (h : StatedClassicalModel H .PSU n p f) : StatedClassicalModel G .PSU n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
 variable {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
 
 theorem twoNilpotent_outer_of_psl_two (hnab : ∃ a b : S, a * b ≠ b * a) {p f : ℕ}
     (h : StatedClassicalModel S .PSL 2 p f) : TwoNilpotent (Outer S) := by
-  have := isPerfect_of_simple hnab
-  have hm := statedClassicalModel_psl_of_equiv (centerQuotientEquiv hnab) h
+  have := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
+  have hm := QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv (centerQuotientEquiv hnab) h
   obtain ⟨-, -, -, h2⟩ := linear_unitary_perfect_cover_outer_derived_diagonal_bound S .PSL 2 p f 1
     (Or.inl ⟨rfl, rfl⟩) hm
   exact twoNilpotent_of_comm (h2 rfl rfl)
@@ -35,11 +29,11 @@ theorem twoNilpotent_outer_of_odd_diagonal (hnab : ∃ a b : S, a * b ≠ b * a)
     {t : StatedLieTag} {n p f : ℕ} {ε : ℤ} (hε : t = .PSL ∧ ε = 1 ∨ t = .PSU ∧ ε = -1)
     (h : StatedClassicalModel S t n p f) (hodd : Odd (Int.gcd n ((p : ℤ) ^ f - ε))) :
     TwoNilpotent (Outer S) := by
-  have := isPerfect_of_simple hnab
+  have := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hm : StatedClassicalModel (S ⧸ Subgroup.center S) t n p f := by
     rcases hε with ⟨rfl, -⟩ | ⟨rfl, -⟩
-    · exact statedClassicalModel_psl_of_equiv (centerQuotientEquiv hnab) h
-    · exact statedClassicalModel_psu_of_equiv (centerQuotientEquiv hnab) h
+    · exact QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv (centerQuotientEquiv hnab) h
+    · exact LocalAnalysis.AGL81I.Section3.SporCent.statedClassicalModel_psu_of_mulEquiv (centerQuotientEquiv hnab) h
   obtain ⟨-, -, ⟨N, hN, -, hNd, hc⟩, -⟩ :=
     linear_unitary_perfect_cover_outer_derived_diagonal_bound S t n p f ε hε hm
   exact TwoNilpotent.of_normal_odd N (Odd.of_dvd_nat hodd hNd) hc

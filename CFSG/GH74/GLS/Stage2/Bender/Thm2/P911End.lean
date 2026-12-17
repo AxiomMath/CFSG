@@ -9,6 +9,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911ConclL34
 public import CFSG.GH74.GLS.Stage2.Signalizer.L64Sub
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -25,33 +27,11 @@ section Transport
 
 variable {G : Type} [Group G]
 
-theorem map_center_eq_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  ext b
-  rw [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨a, ha, rfl⟩ g
-    obtain ⟨a', rfl⟩ := e.surjective g
-    have := Subgroup.mem_center_iff.mp ha a'
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, this]
-  · intro hb
-    refine ⟨e.symm b, Subgroup.mem_center_iff.mpr fun g => ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hb (e g)
-
-theorem lieModel_quot_center_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel (A ⧸ Subgroup.center A) t n p f) :
-    LieModel (B ⧸ Subgroup.center B) t n p f :=
-  CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
-    (QuotientGroup.congr _ _ e (map_center_eq_of_equiv e)) h
-
 theorem isPGroup_center_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {p : ℕ}
     (h : IsPGroup p ↥(Subgroup.center A)) : IsPGroup p ↥(Subgroup.center B) := by
   have hm : IsPGroup p ↥((Subgroup.center A).map e.toMonoidHom) :=
     h.of_equiv ((Subgroup.center A).equivMapOfInjective e.toMonoidHom e.injective)
-  rw [map_center_eq_of_equiv] at hm
+  rw [center_map_mulEquiv] at hm
   exact hm
 
 theorem isComponent_conj (c : G) (N : Subgroup G) {J : Subgroup ↥N} (hJ : IsComponent J) :
@@ -71,15 +51,10 @@ theorem isComponent_conj (c : G) (N : Subgroup G) {J : Subgroup ↥N} (hJ : IsCo
   rw [heq]
   exact h
 
-theorem layer_eq_top_of_qs {Q : Type*} [Group Q] (hq : IsQuasisimple Q) : layer Q = ⊤ :=
-  top_le_iff.mp (le_sSup (show IsComponent (⊤ : Subgroup Q) from
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hq,
-      Subgroup.IsSubnormal.top⟩))
-
 theorem commutator_Em_ne_bot_of_qs {J₁ W₁ : Subgroup G} {z : G} (hq : IsQuasisimple ↥J₁)
     (hz : z ∈ J₁) (hW0 : W₁ ≠ ⊥) (hWz : ⁅W₁, zpowers z⁆ = W₁) : ⁅Em J₁, W₁⁆ ≠ ⊥ := by
   have hEm : Em J₁ = J₁ := by
-    rw [Em_def, layer_eq_top_of_qs hq, Subgroup.map_top, Subgroup.range_subtype]
+    rw [Final.Thm4.Em_eq, WholeGroup.layer_eq_top_of_isQuasisimple hq, Subgroup.map_top, Subgroup.range_subtype]
   rw [hEm]
   intro hbot
   apply hW0
@@ -132,7 +107,7 @@ theorem end911_of (h43E : Prop4_3E) : End911 := by
     (H.ctx.P_pgroup.to_le H.hXP).of_equiv (X.equivMapOfInjective φ hφinj)
   have hX₂0 : X₂ ≠ ⊥ := fun h => H.hX0 ((Subgroup.map_eq_bot_iff_of_injective X hφinj).mp h)
   have hJ'Em : J' ≤ Em N := by
-    rw [Em_def]
+    rw [Final.Thm4.Em_eq]
     exact Subgroup.map_mono (le_sSup hJ)
   have hX₂J : X₂ ≤ centralizer (J₁ : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
@@ -154,7 +129,7 @@ theorem end911_of (h43E : Prop4_3E) : End911 := by
     ((MulAut.conj g⁻¹).subgroupMap J')
   have hJqs : IsQuasisimple ↥J₁ := CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ hJ.1
   have hL₁ : LieModel (↥J₁ ⧸ Subgroup.center ↥J₁) .PSL 3 2 2 :=
-    lieModel_quot_center_of_equiv eJ hL
+    SeitzReduction.LinearPilot.lieModel_quotient_center_congr eJ hL
   have hZp₁ : IsPGroup p ↥(Subgroup.center ↥J₁) := isPGroup_center_of_equiv eJ hZp
   have hE : ⁅Em J₁, W₁⁆ ≠ ⊥ := commutator_Em_ne_bot_of_qs hJqs hzJ₁ hW0 hWz
   have hconc := L64.prop4_3Esub_of h43E H.ctx.ctx hSig hE

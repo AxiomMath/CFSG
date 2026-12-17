@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Layer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21Gl8
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResFinal
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_cover_of_eData (hG : Nat.card G ∣ gl8)
     have hd : Nat.card q.ker ∣ Nat.card (fusionOddCore G) := by
       rw [← Subgroup.card_map_of_injective U.subtype_injective (K := q.ker)]
       exact Subgroup.card_dvd_of_le hle
-    exact Odd.of_dvd_nat (natCard_fusionOddCore_odd G) hd
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore G) hd
   have hUcard : Nat.card U ∣ gl12 :=
     (Subgroup.card_subgroup_dvd_card U).trans (hG.trans gl8_dvd_gl12)
   have hk := card_ker_eq_one_of_chiefData oddSolv elemAbH1 elemAbH2 hUperf q hq hodd hUcard

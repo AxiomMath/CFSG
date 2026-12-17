@@ -46,7 +46,6 @@ section Data
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.Classical CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.LieType.Chevalley CFSG.RankThree.PartOne.CTP
-open CFSG.RankThree.PartOne.Sec66T (center_eq_bot_of_simple')
 
 variable {n : ℕ}
 

@@ -117,52 +117,6 @@ private theorem firstCase_cyclic_centralizer_t1_eq_B_sup_P0_of_a7_of_le_M
     simpa [sup_comm] using hxP0B
   · exact hCsup
 
-/-- In the cyclic first case, the selected odd core `P = O_p(U)` is disjoint
-from `B = C_U(S)`: `t₂` inverts `P` and fixes `B`, and `B` has odd order. -/
-public theorem firstCase_cyclic_primeCore_inf_B_eq_bot
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    (od : FirstCaseOrientedPrimeData c)
-    (hU : od.d.bg.U = fittingSubgroupOf od.d.bg.U ⊔ od.d.bg.B) :
-    qCoreOf od.d.bg.U od.p ⊓ od.d.bg.B = ⊥ := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let P : Subgroup G := qCoreOf od.d.bg.U od.p
-  apply le_bot_iff.mp
-  intro x hx
-  have hxP : x ∈ P := (Subgroup.mem_inf.mp hx).1
-  have hxB : x ∈ od.d.bg.B := (Subgroup.mem_inf.mp hx).2
-  have hfix : od.d.bg.t2 * x * od.d.bg.t2⁻¹ = x := by
-    have ht2S : od.d.bg.t2 ∈ (od.d.bg.S : Subgroup G) := od.d.bg.t2_mem_S
-    have hScentB : od.d.bg.t2 ∈ Subgroup.centralizer
-        ((od.d.bg.B : Subgroup G) : Set G) :=
-      S_centralizes_B od.d.bg ht2S
-    have hcomm := (Subgroup.mem_centralizer_iff.mp hScentB) x hxB
-    calc
-      od.d.bg.t2 * x * od.d.bg.t2⁻¹ = (x * od.d.bg.t2) * od.d.bg.t2⁻¹ := by rw [hcomm]
-      _ = x := by group
-  have hinv : od.d.bg.t2 * x * od.d.bg.t2⁻¹ = x⁻¹ :=
-    firstCase_t2_inverts_primeCore c od x hxP
-  have hxinv : x⁻¹ = x := hinv.symm.trans hfix
-  have hx2 : x * x = 1 := by
-    calc
-      x * x = x⁻¹ * x := congrArg (fun z : G => z * x) hxinv.symm
-      _ = 1 := by simp
-  have hord2 : orderOf x ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (by simpa [pow_two] using hx2)
-  have hordB : orderOf x ∣ Nat.card (↥od.d.bg.B) :=
-    Subgroup.orderOf_dvd_natCard od.d.bg.B hxB
-  have hBodd : Odd (Nat.card (↥od.d.bg.B)) :=
-    firstCase_cyclic_B_odd c od hU
-  have hordOdd : Odd (orderOf x) := Odd.of_dvd_nat hBodd hordB
-  have hord1 : orderOf x = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hord2 with h | h
-    · exact h
-    · exfalso
-      exact hordOdd.not_two_dvd_nat (by rw [h])
-  rw [Subgroup.mem_bot]
-  exact orderOf_eq_one_iff.mp hord1
-
 /-- In the cyclic first case, `P = O_p(U)` normalizes its intersection with
 the maximal overgroup `M` (because `P` is abelian). -/
 public theorem firstCase_cyclic_primeCore_le_normalizer_P0
@@ -264,7 +218,7 @@ public theorem firstCase_cyclic_S_not_centralizes_nontrivial_qCore
       (K := pCore q (↥od.d.bg.U)) (hKchar := by infer_instance)
       (hHnormal := bg_U_normal_in_H od.d.bg)
   have hHleNQ : od.d.bg.H ≤ Subgroup.normalizer (Qq : Set G) :=
-    le_normalizer_of_isNormalIn hQnormalH
+    le_normalizer_of_isNormalIn_local hQnormalH
   have hEeq := firstCase_cyclic_componentLayer_normalizer_eq_of_a7
     hmin c od hfirst hHhat M hMmax hSM fd hV2 hA7 Qq hq hQleBM
   have hNQleM := firstCase_cyclic_normalizer_le_M_of_le_B_inter_M_of_componentLayer_eq

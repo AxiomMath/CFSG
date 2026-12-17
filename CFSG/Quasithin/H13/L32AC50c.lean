@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.L32AC49e
 public import CFSG.Quasithin.H13.L32AC50b
 public import CFSG.Quasithin.H13.L32ACSk4
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -88,7 +92,7 @@ theorem exists_pi_a7 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h28 : Lemma14_7_28)
     congr 1
   have hInn : ∀ y : ↥H, β y ∈ MonoidHom.range cS7 := fun y => Alt7.conjNormal_surjective _
   have hZ : Subgroup.center (cStar K) = ⊥ := by
-    have hc := card_center_eq_of_mulEquiv φ
+    have hc := card_center_congr φ
     rw [alternatingGroup.center_eq_bot (by simp), Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc
   obtain ⟨ψ, hψ, hψker⟩ := quotIso_of_range π₀ hπ₀ hker₀ hKH hKn hHN cS7
@@ -104,28 +108,20 @@ theorem exists_pi_a7 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h28 : Lemma14_7_28)
 theorem Alt7.tsSub_isPGroup : IsPGroup 2 Alt7.tsSub :=
   IsPGroup.of_card (n := 4) (Alt7.card_tsSub.trans (by norm_num))
 
-theorem Alt7.card_perm7 : Nat.card (Equiv.Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem Alt7.card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem Alt7.eq_top_or_eq_alt {R : Subgroup (Equiv.Perm (Fin 7))}
     (hA7 : alternatingGroup (Fin 7) ≤ R) : R = ⊤ ∨ R = alternatingGroup (Fin 7) := by
   obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hA7
-  rw [Alt7.card_alt7] at hm
+  rw [card_alt7] at hm
   obtain ⟨n, hn⟩ := Subgroup.card_subgroup_dvd_card R
-  rw [Alt7.card_perm7, hm] at hn
+  rw [card_perm_seven, hm] at hn
   have hmn : m * n = 2 := by
     have : 2520 * (m * n) = 2520 * 2 := by rw [← mul_assoc, ← hn]
     exact Nat.eq_of_mul_eq_mul_left (by norm_num) this
   rcases (Nat.dvd_prime Nat.prime_two).1 ⟨n, hmn.symm⟩ with rfl | rfl
   · right
-    exact (Subgroup.eq_of_le_of_card_ge hA7 (by rw [hm, Alt7.card_alt7])).symm
+    exact (Subgroup.eq_of_le_of_card_ge hA7 (by rw [hm, card_alt7])).symm
   · left
-    exact Subgroup.eq_top_of_card_eq R (by rw [hm, Alt7.card_perm7])
+    exact Subgroup.eq_top_of_card_eq R (by rw [hm, card_perm_seven])
 
 theorem exists_pi_a7_ts (S : Setting147 G T L V H) (π : ↥H →* Equiv.Perm (Fin 7))
     (hker : π.ker = CFSG.Open.pCore 2 ↥H) (hA7 : alternatingGroup (Fin 7) ≤ π.range) :
@@ -135,7 +131,7 @@ theorem exists_pi_a7_ts (S : Setting147 G T L V H) (π : ↥H →* Equiv.Perm (F
         (π'.range = alternatingGroup (Fin 7) ∧ (T.subgroupOf H).map π' = Alt7.taSub)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hS2 : IsPGroup 2 (T.subgroupOf H) :=
     hTsyl.2.1.comap_of_injective H.subtype H.subtype_injective
   set ρ := π.rangeRestrict with hρdef
@@ -191,7 +187,7 @@ theorem exists_pi_a7_ts (S : Setting147 G T L V H) (π : ↥H →* Equiv.Perm (F
       have h1 := (Alt7.tsSub.subgroupOf π.range).card_mul_index
       have h2 : Nat.card (Alt7.tsSub.subgroupOf π.range) = 16 := by
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDR).toEquiv, Alt7.card_tsSub]
-      have h3 : Nat.card π.range = 5040 := by rw [hR, Subgroup.card_top, Alt7.card_perm7]
+      have h3 : Nat.card π.range = 5040 := by rw [hR, Subgroup.card_top, card_perm_seven]
       rw [h2, h3] at h1
       rintro ⟨m, hm⟩
       omega
@@ -208,7 +204,7 @@ theorem exists_pi_a7_ts (S : Setting147 G T L V H) (π : ↥H →* Equiv.Perm (F
       have h1 := (Alt7.taSub.subgroupOf π.range).card_mul_index
       have h2 : Nat.card (Alt7.taSub.subgroupOf π.range) = 8 := by
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDR).toEquiv, Alt7.card_taSub]
-      have h3 : Nat.card π.range = 2520 := by rw [hR, Alt7.card_alt7]
+      have h3 : Nat.card π.range = 2520 := by rw [hR, card_alt7]
       rw [h2, h3] at h1
       rintro ⟨m, hm⟩
       omega

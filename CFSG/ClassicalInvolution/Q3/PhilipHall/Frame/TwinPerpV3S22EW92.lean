@@ -77,7 +77,7 @@ theorem v3W92u_of_dstarConnXu (hconn : V3DStarConnXu n) : V3W92u n := by
     obtain ⟨g, rfl⟩ := htr L hL
     have hug : g * t * g⁻¹ = u := (hd.hz.conj g).eq hu
     subst hug
-    have hU₀ : conjSub g⁻¹ U ∈ USet Ω := S19B.conjSub_mem_USet hΩ.conjInvariant hU g⁻¹
+    have hU₀ : conjSub g⁻¹ U ∈ USet Ω := USet.conj hΩ.conjInvariant hU g⁻¹
     have hU₀C : conjSub g⁻¹ U ≤ Subgroup.centralizer ({t} : Set Y) := by
       intro x hx
       rw [mem_conjSub_iff] at hx

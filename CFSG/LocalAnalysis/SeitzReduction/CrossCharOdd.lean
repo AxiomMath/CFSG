@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieOddClassical
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieOddExceptional
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem ordProj_cube_le_of_twoPartBound {q N C L B G D M : ℕ} (hqodd : Odd q)
   have h1 : ordProj[2] M ≤ B := by
     have hmul : ordProj[2] (M * D) = ordProj[2] M * ordProj[2] D := Nat.ordProj_mul 2 hM0 hD.ne'
     have h2 : ordProj[2] (q ^ N * C) = ordProj[2] C := by
-      rw [Nat.ordProj_mul 2 hqN hb.ne_zero, ordProj_two_of_odd hqodd.pow, one_mul]
+      rw [Nat.ordProj_mul 2 hqN hb.ne_zero, CFSG.ordProj_two_of_odd hqodd.pow, one_mul]
     have h3 : 1 ≤ ordProj[2] D := Nat.one_le_pow _ _ two_pos
     calc ordProj[2] M ≤ ordProj[2] M * ordProj[2] D := Nat.le_mul_of_pos_right _ h3
       _ = ordProj[2] C := by rw [← hmul, hM, h2]

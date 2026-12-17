@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsM12
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalFactor
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

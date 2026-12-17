@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.RankOneA1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,7 +22,7 @@ theorem psl2GF_index_normalizer {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn :
     rfl
   have hN : Subgroup.normalizer ((T : Subgroup (PSL2GF p n)) : Set (PSL2GF p n)) =
       (borel (GaloisField p n)).map (MulAut.conj g).toMonoidHom := by
-    rw [hT, normalizer_map_conj, normalizer_unipotent_eq_borel hF]
+    rw [hT, AGLEmbeddingD2.normalizer_map_conj, normalizer_unipotent_eq_borel hF]
   let : Fintype (GaloisField p n) := Fintype.ofFinite _
   have hq : Fintype.card (GaloisField p n) = p ^ n := by
     rw [← Nat.card_eq_fintype_card]; exact GaloisField.card p n (by omega)

@@ -79,7 +79,7 @@ theorem exists_klein_members (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨u, hu'⟩) :=
     (hu.subgroupOf hNY).map_oddQuotient
   have hsqw : ∀ {M : Subgroup G} {w : G}, IsClassicalMember3 M w → w * w = 1 := fun hw =>
-    Q3NT.mul_self_eq_one_of_orderOf_eq_two hw.orderOf_eq_two
+    Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hw.orderOf_eq_two
   have himg : ∀ {M : Subgroup G} {w : G} (hM : M ∈ centralizingMembers Ω {x})
       (hw : IsClassicalMember3 M w) (R' : Subgroup (D.kind i).G) (r' : (D.kind i).G),
       locImg Ω x M = R'.map (D.hom i) → R' ∈ (D.kind i).fund → r' ∈ R' → r' * r' = 1 →
@@ -204,14 +204,14 @@ theorem kleinAt_of_kleinData (hR : RouteD3Setup K z) (h : EdgeData K K₁ K₂ z
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   have hOY : classicalInvolutionOddCore ↥(locLayer (conjClass3 K) z₁) = ⊥ := by
     have h1 := oddCoreIn_centralizingLayer_le hΩ.conjInvariant z₁
     rw [Q3OF.involutionOddCore_eq_bot_of_member hR h.mem₁ h.cls₁, le_bot_iff] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _
       (centralizingLayer (conjClass3 K) {z₁}).subtype_injective).mp h1
-  obtain ⟨i₁, hi₁⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
+  obtain ⟨i₁, hi₁⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hA1 : D.kind i₁ = CompData.sl23 :=
     kind_eq_sl23_of_ubar_central D hK₁ h.cls₁ hu₁' (ubar_mem_center_at_self hu₁') i₁ hi₁

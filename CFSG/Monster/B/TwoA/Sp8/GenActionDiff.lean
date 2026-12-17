@@ -30,18 +30,14 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 
 theorem slPair_mul_rhoPair (r : Q) : slPair * rhoPair r = rhoPair
     (conjQ slPair r) * slPair :=
-  mul_eq_of_inv_mul_mul slPair_mul_self (Census.inv_mul_rhoPair_mul slPair r)
-
-theorem pauliDiff_check : ∀ k < 23,
-    Model.conjYN 3 (pauliGen k) = Model.Pauli.mul (pauliGen k) (gDiff k) :=
-  Certificates.certificate3073.1
+  mul_eq_of_inv_mul_mul slPair_mul_self (CFSG.Monster.B.Short.inv_mul_rhoPair_mul slPair r)
 
 theorem slPair_mul_pauli {k : ℕ}
     (hk : k < 23) :
     slPair * rhoPair (pauliQ (pauliGen k)) =
       rhoPair (pauliQ (pauliGen k)) * rhoPair (pauliQ (gDiff k)) * slPair := by
   have e1 : conjQ slPair (pauliQ (pauliGen k)) = pauliQ (pauliGen k) * pauliQ (gDiff k) :=
-    (conjQ_slPair_pauliQ _).trans ((congrArg pauliQ (pauliDiff_check k hk)).trans (pauliQ_mul _ _))
+    (conjQ_slPair_pauliQ _).trans ((congrArg pauliQ (CertificateChecks.Batch3073.pauliDiff_check_0 k hk)).trans (pauliQ_mul _ _))
   calc slPair * rhoPair (pauliQ (pauliGen k))
       = rhoPair (conjQ slPair (pauliQ (pauliGen k))) * slPair := slPair_mul_rhoPair _
     _ = rhoPair (pauliQ (pauliGen k) * pauliQ (gDiff k)) * slPair :=
@@ -49,17 +45,11 @@ theorem slPair_mul_pauli {k : ℕ}
     _ = rhoPair (pauliQ (pauliGen k)) * rhoPair (pauliQ (gDiff k)) * slPair :=
         congrArg (· * slPair) (map_mul rhoPair _ _)
 
-theorem permRows_native : ∀ j < 9,
-    Native.Sp8.rowChainEq (Native.eYN 3 :: permFs Native.ePermN Native.ePauliN Native.kappaN j)
-      (permFs Native.ePermN Native.ePauliN Native.kappaN j ++
-        [Native.ePauliN (gDiff (23 + j)), Native.eYN 3]) = true :=
-  Certificates.certificate3073.2.1
-
 theorem permRows_model {j : ℕ} (hj : j < 9) :
     Native.Sp8.rowChainEq (Model.eYN 3 :: permFs Model.ePermN Model.ePauliN Model.kappaN j)
       (permFs Model.ePermN Model.ePauliN Model.kappaN j ++
         [Model.ePauliN (gDiff (23 + j)), Model.eYN 3]) = true := by
-  have h := permRows_native j hj
+  have h := CertificateChecks.Batch3073.permRows_1 j hj
   rwa [native_eYN, native_ePermN, native_ePauliN, native_kappaN] at h
 
 theorem gO_comm_PO (j : Fin 9) :
@@ -87,15 +77,10 @@ theorem slPair_mul_gPair (j : Fin 9)
   rw [gPair_fAut_snd]
   exact gO_comm_PO j
 
-theorem signRows_native : ∀ j < 11,
-    Native.Sp8.rowChainEq (Native.eYN 3 :: signFs Native.eYN j)
-      (signFs Native.eYN j ++ [Native.ePauliN (gDiff (32 + j)), Native.eYN 3]) = true :=
-  Certificates.certificate3073.2.2.1
-
 theorem signRows_model {j : ℕ} (hj : j < 11) :
     Native.Sp8.rowChainEq (Model.eYN 3 :: signFs Model.eYN j)
       (signFs Model.eYN j ++ [Model.ePauliN (gDiff (32 + j)), Model.eYN 3]) = true := by
-  have h := signRows_native j hj
+  have h := CertificateChecks.Batch3073.signRows_2 j hj
   rwa [native_eYN, native_ePauliN] at h
 
 theorem slPair_mul_signProd {j : ℕ} (hj : j < 11) :
@@ -104,10 +89,6 @@ theorem slPair_mul_signProd {j : ℕ} (hj : j < 11) :
   refine slPair_mul_eq_of_rows (signProd_fst _) (forall₂_signFs j) _ (signRows_model hj) ?_
   rw [signProd_snd]
   exact gO_comm _ _
-
-theorem xiKeyCheck_native :
-    Native.Sp8.xiKeyCheck (gDiff 43) = true :=
-  Certificates.certificate3073.2.2.2
 
 theorem xiKeyRow_model {η : Bool} {c : ℕ} (hc : c < 4096) :
     (Model.actVec (Model.keyActSign 3) [(Model.Key.W η c, 1)]).all
@@ -118,7 +99,7 @@ theorem xiKeyRow_model {η : Bool} {c : ℕ} (hc : c < 4096) :
           (Model.actVec (Model.keyActSign 3) [(Model.Key.W η c, 1)])) 262144
         (Model.actVec (Model.keyActSign 3) (Model.actVec (Model.keyActPauli (gDiff 43))
           (Model.actVec Model.keyActXi [(Model.Key.W η c, 1)]))) = true := by
-  have h := xiKeyCheck_native
+  have h := CertificateChecks.Batch3073.xiKeyCheck_3
   simp only [Native.Sp8.xiKeyCheck, List.all_eq_true, List.mem_range, List.mem_cons,
     List.not_mem_nil, or_false] at h
   have h1 := h c hc η (by cases η <;> simp)

@@ -17,15 +17,6 @@ namespace S126T2
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
-omit [IsMulCommutative ↥V] in
-private theorem T_le_normalizer_V' (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) :
-    T ≤ Subgroup.normalizer (V : Set G) := by
-  have hyp := hH.hyp
-  rcases h1222 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow with hAlt | h3
-  · exact absurd hAlt hyp.notAlt
-  obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
-  exact (hall V hyp.irrPlus).1.2.1
-
 theorem ne_one_of_hasWt_four {y : D8} (h : HasWt 4 y) : y ≠ 1 := by
   rintro rfl
   obtain ⟨m, hm, hw⟩ := h
@@ -40,7 +31,7 @@ theorem charTwo_centralizer_singular (h1222 : Stmt12_2_2) {F : Frame126 T L V}
     CharTwo (Subgroup.centralizer ({u} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hyp := hH.hyp
-  obtain ⟨S, hS, hSu⟩ := S126L19.central_of_wt4 F hH (T_le_normalizer_V' h1222 hH) hZ
+  obtain ⟨S, hS, hSu⟩ := S126L19.central_of_wt4 F hH (S126L19b.T_le_normalizer_V h1222 hH) hZ
     (u := ⟨u, hu⟩) hs
   obtain ⟨-, hVe⟩ := V_facts h1222 hH
   have hu1 : u ≠ 1 := by

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S10.Defs
 import CFSG.RankThree.GroupTheory.SteinbergCDCentralizedSylowTwo
 import CFSG.RankThree.GroupTheory.SteinbergBMTwoCommutatorLift
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,20 +18,11 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem mem_image_map_subtype_iff_of_le {H L : Subgroup G} {S : Set (Subgroup H)} :
-    L ∈ (fun L' : Subgroup H => L'.map H.subtype) '' S ↔ L ≤ H ∧ L.subgroupOf H ∈ S := by
-  constructor
-  · rintro ⟨L', hL', rfl⟩
-    refine ⟨Subgroup.map_subtype_le L', ?_⟩
-    rwa [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  · rintro ⟨hLH, hL⟩
-    exact ⟨_, hL, Subgroup.map_subgroupOf_eq_of_le hLH⟩
-
 theorem mem_thetaComponentsAt_iff {p : ℕ} {a : G} {L : Subgroup G} :
     L ∈ thetaComponentsAt p a ↔ L ≤ Subgroup.centralizer ({a} : Set G) ∧
       L.subgroupOf (Subgroup.centralizer ({a} : Set G)) ∈
         thetaComponents p (Subgroup.centralizer ({a} : Set G)) :=
-  mem_image_map_subtype_iff_of_le
+  mem_image_map_subtype_iff
 
 theorem mem_thetaComponentFamily_iff {p : ℕ} {A L : Subgroup G} :
     L ∈ thetaComponentFamily p A ↔ ∃ a ∈ A, a ≠ 1 ∧ L ∈ thetaComponentsAt p a := by
@@ -146,25 +138,6 @@ theorem vanishing_centralizes_invariant_two_subgroups [Finite G] {p : ℕ} (hp :
   calc b * u = b * u * (b : G)⁻¹ * b := by group
     _ = u * b := by simp only at h'; rw [h']
 
-theorem le_normalizer_of_conj_mem_forall {A M : Subgroup G}
-    (h : ∀ a ∈ A, ∀ x ∈ M, a * x * a⁻¹ ∈ M) : A ≤ normalizer (M : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h a ha x, fun hx => ?_⟩
-  have h2 := h a⁻¹ (A.inv_mem ha) _ hx
-  have e : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x := by group
-  rwa [e] at h2
-
-theorem le_normalizer_inf_of_le_normalizer {A R N : Subgroup G}
-    (hR : A ≤ normalizer (R : Set G)) (hN : A ≤ normalizer (N : Set G)) :
-    A ≤ normalizer ((R ⊓ N : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hR ha) g, Subgroup.mem_normalizer_iff.mp (hN ha) g]
-
 theorem theta_le_and_normal (p : ℕ) (L : Subgroup G) :
     inSubgroup (aschbacherSolvableCore p) L ≤ L ∧
       ((inSubgroup (aschbacherSolvableCore p) L).subgroupOf L).Normal := by
@@ -261,15 +234,9 @@ theorem ambient_two_commutator_lift [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p
     rwa [e] at h2
   · rw [← SteinbergBM.map_actionCommutator_conj hAL T', hT'A]
 
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] : oddCore X = pPrimeCore 2 X := by
-  unfold oddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem inSubgroup_oddCore_eq {X : Type*} [Group X] (H : Subgroup X) :
     inSubgroup oddCore H = inSubgroup (pPrimeCore 2) H := by
-  rw [inSubgroup, inSubgroup, oddCore_eq_pPrimeCore_two]
+  rw [inSubgroup, inSubgroup, ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
 
 theorem map_inSubgroup_pPrimeCore_of_injective {X Y : Type*} [Group X] [Group Y] (q : ℕ)
     (f : X →* Y) (hf : Function.Injective f) (K : Subgroup X) :

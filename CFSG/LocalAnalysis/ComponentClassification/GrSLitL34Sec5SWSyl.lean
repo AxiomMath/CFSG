@@ -14,7 +14,7 @@ theorem exists_eight_not_isolated {G : Type} [Group G] [Finite G] {a x : G} {J S
       ∃ s ∈ S ⊓ withKernel J, s * s = 1 ∧ (∀ e ∈ F, s * e = e * s) ∧ s ∉ F := by
   obtain ⟨-, hU3, hL34, -, hSyl, -, -⟩ := id hset
   obtain ⟨-, -, -, hJa, hJc, -, -⟩ := hU3
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hSyl
   obtain ⟨D⟩ := exists_wStd hJper hL34 (GrS4.isSylowTwoIn_inf hSyl) hSyl.1
   obtain ⟨F₁, F₂, hF₁S, hF₂S, hF₁, hF₂, hne⟩ := D.exists_two_eights hS2

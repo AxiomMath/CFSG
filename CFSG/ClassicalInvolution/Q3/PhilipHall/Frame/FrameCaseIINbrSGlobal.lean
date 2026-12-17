@@ -86,7 +86,7 @@ theorem mem_normalizer_of_aviol_conjSub {u x : G}
     (hΩ : HypOmegaGen (CoreAssembly.conjClass K)) (hz : IsUniqueInvolution K z)
     (hα : AlphaConstAt K z α) (hv : AViol (CoreAssembly.conjClass K) K (conjSub x K) z u) :
     x ∈ Subgroup.normalizer (α : Set G) := by
-  have hsym := aviol_symm_of_hypOmegaGen hΩ (CoreAssembly.mem_conjClass_self K) hv
+  have hsym := Thm3Step.S5.aViol_symm hΩ (CoreAssembly.mem_conjClass_self K) hv
   obtain ⟨-, hv'⟩ := aviol_of_aviol_conjSub hΩ.conjInvariant hz x hsym
   have h1 := alphaOf_eq_conjSub_of_aviol hΩ.conjInvariant hz x hsym
   rw [hα _ _ hv', Set.pair_comm, hα _ _ hv] at h1
@@ -148,7 +148,7 @@ theorem FrameIIHyp.exists_mem_normalizer_conjSub (h : FrameIIHyp K J z t a g)
         exact exists_mem_normalizer_conjSub_of_aviol hΩ hz hα hy hv
       · obtain ⟨zC, zB, hv⟩ := hA
         exact exists_mem_normalizer_conjSub_of_aviol hΩ hz hα hy
-          (aviol_symm_of_hypOmegaGen hΩ hCΩ hv)
+          (Thm3Step.S5.aViol_symm hΩ hCΩ hv)
       · have hT' := twinSet_conj hΩ.conjInvariant hT y⁻¹
         rw [conjSub_inv_conjSub, h.twinSet_eq] at hT'
         have hne' : conjSub y⁻¹ C ≠ K := fun e => hne (by

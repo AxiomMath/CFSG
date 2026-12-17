@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem Pθ_le_normalizer_Uθ :
   refine sup_le (borelGroup_le_normalizer_rootSubgroup (isMaxHeight_highRoot τ))
     ((Subgroup.closure_le _).2 ?_)
   rintro _ ⟨j, hj, rfl⟩
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [map_conj_weylElt_rootSubgroup K j (isRoot_highRoot τ),
     reflect_highRoot_of_ne τ j hj]
 
@@ -93,3 +94,21 @@ theorem Pθ_eq_inf_normalizer :
     fun _ hg => normalizer_Uθ_le_Pθ τ K hg.1 hg.2
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {F : Type} [Field F]
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Lθ_conj_mem_Uθ {l u : ModGL τ F} (hl : l ∈ Lθ τ F) (hu : u ∈ Uθ τ F) :
+    l * u * l⁻¹ ∈ Uθ τ F :=
+  (Subgroup.mem_normalizer_iff.1 (Pθ_le_normalizer_Uθ τ F
+    (parabolicLevi_le_parabolicSubgroup (Jθ τ) hl)) u).1 hu
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrE8.HeisActAux

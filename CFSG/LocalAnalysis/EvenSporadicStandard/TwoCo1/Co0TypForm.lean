@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Co0TypPCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -18,41 +21,6 @@ theorem pCoreOf_centralizer_dod₂ (hcls : Co0ClassData) :
   exact le_antisymm pCoreOf_monoSub_le
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (monoSub_mono bot_le)
       (le_normalizer_signSub (monoSub_mono le_top)) isPGroup_signSub)
-
-theorem centralizer_conj_singleton {G : Type*} [Group G] (c x : G) :
-    Subgroup.centralizer ({c * x * c⁻¹} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨c⁻¹ * g * c, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc c⁻¹ * g * c * x = c⁻¹ * (g * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * g) * c := by rw [h]
-      _ = x * (c⁻¹ * g * c) := by group
-  · rintro ⟨k, hk, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hk
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc c * k * c⁻¹ * (c * x * c⁻¹) = c * (k * x) * c⁻¹ := by group
-      _ = c * (x * k) * c⁻¹ := by rw [hk]
-      _ = c * x * c⁻¹ * (c * k * c⁻¹) := by group
-
-theorem card_centralizer_conj_singleton {G : Type*} [Group G] (c x : G) :
-    Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  rw [centralizer_conj_singleton]
-  exact Subgroup.card_map_of_injective (MulAut.conj c).injective
-
-theorem centralizer_negOneO_mul_typ (z : latticeO) :
-    Subgroup.centralizer ({negOneO * z} : Set latticeO) =
-      Subgroup.centralizer ({z} : Set latticeO) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have h1 : g * (negOneO * z) = negOneO * (g * z) := by
-    rw [← mul_assoc, ← negOneO_mul_comm g, mul_assoc]
-  show g * (negOneO * z) = negOneO * z * g ↔ g * z = z * g
-  rw [h1, mul_assoc, mul_right_inj]
 
 theorem negOneO_mul_conj (c g : latticeO) :
     negOneO * (c * g * c⁻¹) = c * (negOneO * g) * c⁻¹ := by
@@ -75,10 +43,10 @@ theorem typeC_form (hcls : Co0ClassData) {y : latticeO}
     · exact ⟨ΩC + d, Or.inr rfl, by rw [h, gO_add, gO_ΩC, negOneO_mul_conj]⟩
   have hcent : Nat.card (Subgroup.centralizer ({y} : Set latticeO)) =
       Nat.card (Subgroup.centralizer ({gO d} : Set latticeO)) := by
-    rw [hyc, card_centralizer_conj_singleton]
+    rw [hyc, natCard_centralizer_conj]
     rcases hd₁ with rfl | rfl
     · rfl
-    · rw [gO_add, gO_ΩC, centralizer_negOneO_mul_typ]
+    · rw [gO_add, gO_ΩC, Co0Cls.centralizer_negOneO_mul]
   rcases hd' with rfl | rfl
   · exfalso
     rw [centIn, top_inf_eq, hcent, hcls.card_cent_oct] at hcard
@@ -90,10 +58,10 @@ theorem pCoreOf_centIn_eq (hcls : Co0ClassData) {y c : latticeO}
     pCoreOf 2 (centIn (⊤ : Subgroup latticeO) y) = signSub.map (MulAut.conj c).toMonoidHom := by
   have h1 : centIn (⊤ : Subgroup latticeO) y =
       (Subgroup.centralizer {gO dod₂}).map (MulAut.conj c).toMonoidHom := by
-    rw [centIn, top_inf_eq, hyc, centralizer_conj_singleton]
+    rw [centIn, top_inf_eq, hyc, Assembly.Dichotomy.centralizer_conj_eq]
     rcases hd₁ with rfl | rfl
     · rfl
-    · rw [gO_add, gO_ΩC, centralizer_negOneO_mul_typ]
+    · rw [gO_add, gO_ΩC, Co0Cls.centralizer_negOneO_mul]
   rw [h1, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj c),
     pCoreOf_centralizer_dod₂ hcls]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65X0Card
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem psi_mk'_eq_self_of_commutator_eq_bot {L E Q : Subgroup G}
     Subgroup.mem_centralizer_iff.mp (hQcent hy) (e : G) e.2
   have hcoe : ((Subgroup.normalizerMonoidHom L (Subgroup.inclusion hE e) y : ↥L) : G) =
       (y : G) := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk_coe, Subgroup.coe_inclusion,
+    rw [actN_mk_coe, Subgroup.coe_inclusion,
       hcomm, mul_assoc, mul_inv_cancel, mul_one]
   rw [psi_apply, QuotientGroup.mk'_apply,
     CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk]
@@ -83,7 +84,7 @@ theorem card_range_eq_three_of_conj_mem {L X Z : Subgroup G}
             (Subgroup.card_map_dvd (H := C) (f := MulAut.conj))
       _ = 3 := hCcard
   have hne3 : Nat.card (psi hEnorm).range ≠ 1 := by
-    obtain ⟨z, hzZ, hznot⟩ := IsConcreteLE.not_le_iff_exists.mp hZnotle
+    obtain ⟨z, hzZ, hznot⟩ := not_le_iff_exists_mem_notMem.mp hZnotle
     have hzE : z ∈ X ⊔ Z := Subgroup.mem_sup_right hzZ
     have hzne : psi hEnorm (⟨z, hzE⟩ : ↥(X ⊔ Z)) ≠ 1 := by
       intro h1

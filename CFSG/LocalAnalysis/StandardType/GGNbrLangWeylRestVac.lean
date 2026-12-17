@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRawAutRest
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerRestVac
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNine
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -150,7 +151,7 @@ theorem ggAutRankLeTwo_of_pCyclic {R : Type} [Group R] [Finite R] {I F : Set (Mu
     rw [← hJ]
     exact ha'
   have hker : Nat.card χ.ker ≤ p :=
-    hE₀card ▸ hI hs hna E₀ (NbrLangRest.isElemAbelian_of_le' hE hE₀E) hE₀I
+    hE₀card ▸ hI hs hna E₀ (Open.IsElemAbelian.mono hE hE₀E) hE₀I
   have h1 := Subgroup.card_ker_mul_card_range χ
   calc Nat.card E = Nat.card χ.ker * Nat.card χ.range := h1.symm
     _ ≤ p * p := Nat.mul_le_mul hker hrange
@@ -193,9 +194,9 @@ theorem ggAutRankLeTwo_suzuki {a : ℕ}
       IsSimpleGroup (LargeEvenCenterQuot H) → (∃ a b : LargeEvenCenterQuot H, a * b ≠ b * a) →
       ∀ E₀ : Subgroup (MulAut (LargeEvenCenterQuot H)), IsElemAbelian p E₀ →
         (∀ φ ∈ E₀, φ ∈ LargeEvenInnSet (LargeEvenCenterQuot H)) → Nat.card E₀ ≤ p from
-    key _ (largeEvenSzGroup_eq a K)
+    key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   rintro H rfl hs hna E₀ hE hEI
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have e : LargeEvenCenterQuot (suzukiGroup a K) ≃* CFSG.Open.GLASzGroup a K :=
     (centerQuotEquivOfBot hZ).trans
       (MulEquiv.subgroupCongr (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K))

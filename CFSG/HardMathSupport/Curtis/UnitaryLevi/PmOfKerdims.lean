@@ -8,6 +8,8 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -70,7 +72,7 @@ theorem pm_of_kerdims (hK : Nat.card K = 4)
     apply key
     intro i
     apply Units.ext
-    have h3 := units_pow_three_eq_one_of_card_four hK (χ i e)
+    have h3 := units_pow_three_of_card_four hK (χ i e)
     rw [hiff i, ringEquiv_apply_eq_sq_of_card_four hK hφ, map_inv, Units.val_inv_eq_inv_val]
     have : (χ i e : Kˣ) ^ 2 = (χ i e)⁻¹ := by
       rw [eq_inv_iff_mul_eq_one, ← pow_succ, h3]

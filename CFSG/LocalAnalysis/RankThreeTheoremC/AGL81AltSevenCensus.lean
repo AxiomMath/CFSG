@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Census194.AltTen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -8,10 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.AltSevenCensus
 
 open CFSG.Open CFSG.EvenSmallLie.CatalogOrders CFSG.AGLEmbedding
 open CFSG.RankThree.PartTwo.Sec19.Census194
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem exp_le_three_of_two_pow_dvd {k : ℕ} (h : 2 ^ k ∣ 2520) : k ≤ 3 := by
   by_contra hk
@@ -114,7 +113,7 @@ theorem alt7_false_of_classical_index
   cases idx
   case A r q =>
     have hp : q.p = 2 := hd
-    exact alt7_false_PSL hp (CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e) hG
+    exact alt7_false_PSL hp (HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e) hG
   case twistedA r q =>
     have hp : q.p = 2 := hd
     exact alt7_false_PSU hp (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e) hG
@@ -148,7 +147,7 @@ theorem alt_card_ne_alt7 {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8) :
 theorem alt7_false_A17 {Y : Type} [Group Y] (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) (hq : q.card = 7)
     (e : Y ≃* (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group) (hG : Nat.card Y = 2520) : False := by
-  have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   have hord : lieOrd .PSL (1 + 1) (q.p ^ q.exponent) = 2520 :=
     (card_eq_lieOrd_of_classical hm).symm.trans hG
   rw [← TauCeti.PrimePower.card_def, hq] at hord
@@ -189,9 +188,9 @@ theorem not_isClassicalTwoOrG2_alt_seven_of_G2_formula
     have hq : q.card = 2 ^ q.exponent := by rw [TauCeti.PrimePower.card_def, hp]
     have h4 : 4 ≤ q.card := by
       rw [hq]
-      exact four_le_of_two_pow (by rw [← hq]; exact h3)
+      exact four_le_of_three_le_two_pow (by rw [← hq]; exact h3)
     exact ordG2_ne_alt7 h4
-  have hY := card_alternatingGroup_seven
+  have hY := card_alt7
   rintro (⟨⟨idx, hv⟩, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨⟨idx, hv⟩, hd, ⟨e⟩⟩)
   · exact alt7_false_of_classical_index hG2 idx hv hd e hY
   · exact alt_card_ne_alt7 hn ((Nat.card_congr e.toEquiv).symm.trans hY)
@@ -201,7 +200,7 @@ theorem not_isClassicalTwoOrG2_alt_seven_of_G2_formula
     · exact alt7_false_U23 q hv hq e hY
 
 theorem not_isOrthogonalTwo_alt_seven : ¬ IsOrthogonalTwo (alternatingGroup (Fin 7)) := by
-  have hY := card_alternatingGroup_seven
+  have hY := card_alt7
   rintro (⟨⟨idx, hv⟩, ⟨m, q, hq, hd⟩, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩)
   · have hp : q.p = 2 := by
       have hdvd : q.p ∣ 2 := by

@@ -135,7 +135,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
@@ -145,6 +144,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2More
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -252,11 +252,11 @@ theorem exists_commuting_sylows (hΩ : HypOmegaGen Ω) {J J' J₀ : Subgroup G} 
   obtain ⟨T₁, hT₁R, hT₁J, hT₁N⟩ := h1.2.2
   obtain ⟨T₂, hT₂R, hT₂J', hT₂N⟩ := h2.2.2
   obtain ⟨T₃, hT₃R, hT₃J₀, hT₃N⟩ := hJ₀J.2.2
-  have sT₁ : IsSylow2In T₁ J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT₁R hT₁J
-  have sT₂ : IsSylow2In T₂ J' := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ'Ω hT₂R hT₂J'
-  have sT₃ : IsSylow2In T₃ J₀ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ₀Ω hT₃R hT₃J₀
+  have sT₁ : IsSylow2In T₁ J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT₁R hT₁J
+  have sT₂ : IsSylow2In T₂ J' := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ'Ω hT₂R hT₂J'
+  have sT₃ : IsSylow2In T₃ J₀ := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ₀Ω hT₃R hT₃J₀
   have hT₃t : T₃ ≤ Subgroup.centralizer ({t} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' ht hT₃N
+    T3.le_centralizer_of_le_normalizer' ht hT₃N
   have hT₃N' : T₃ ≤ Subgroup.normalizer (J' : Set G) :=
     Hat2A7S.le_normalizer_of_sylow_centralizes hΩ hJ₀Ω hJ'Ω (fun h => hJ₀J' h.symm) ht' sT₃
       (fun x hx => (Subgroup.mem_centralizer_singleton_iff.mp (hT₃t hx)).symm)
@@ -495,8 +495,8 @@ theorem discUConnPerpYW_core (n : ℕ) :
   have hza : IsUniqueInvolution ρa.K z := by rw [hKa]; exact hf.hz
   have hwa : w ∈ ρa.K ⊓ W' := by rw [hKa]; exact hw
   have hvb : v ∈ ρb.K ⊓ W' := by rw [hKb]; exact hv
-  have hw4 : orderOf w = 4 := TwinMu.orderOf_four_of_sq hw2 hza.sq hza.ne_one
-  have hv4 : orderOf v = 4 := TwinMu.orderOf_four_of_sq hv2 hza.sq hza.ne_one
+  have hw4 : orderOf w = 4 := l515S_orderOf_eq_four hw2 hza.sq hza.ne_one
+  have hv4 : orderOf v = 4 := l515S_orderOf_eq_four hv2 hza.sq hza.ne_one
   have hwR : w ∈ ρa.R ⊓ W' := by
     rw [(Q3CL.Thompson.inf_W_of_mem_D hΩ hW' ρa.hR ρa.hK ρa.hRK).1]; exact hwa
   have hvR : v ∈ ρb.R ⊓ W' := by

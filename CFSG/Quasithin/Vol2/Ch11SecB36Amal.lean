@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB36F7
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.Quasithin.Vol2.Ch11SecB36Setup
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,7 +28,7 @@ theorem isSylowTwoOf_QM (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n) :
   have hN : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer
       ((Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer (VM T L I : Set G) :
         Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hR.2.1)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hR.2.1)
   have h := QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hTS hsub
     (Subgroup.Normal.isSubnormal ((Subgroup.normal_subgroupOf_iff_le_normalizer hsub).mpr hN))
   rwa [← inf_assoc, inf_eq_left.mpr hyp.normal] at h
@@ -39,9 +44,9 @@ theorem isTwoReducedIn_NQ (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n) :
   have hWT := VM_le_T h1103 hyp
   have hTW : T ≤ Subgroup.normalizer (W : Set G) := hyp.normal.trans hR.2.1
   have hTQ : T ≤ Subgroup.normalizer (Q : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hTW)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hTW)
   have hMC : M ≤ Subgroup.normalizer (C : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hR.2.1)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hR.2.1)
   have hQ := isSylowTwoOf_QM h1103 hyp
   refine ⟨le_inf hR.1 (hWT.trans hTQ), inf_le_left.trans hR.2.1, hR.2.2.1,
     fun D hD hDN hD2 => ?_⟩
@@ -51,7 +56,7 @@ theorem isTwoReducedIn_NQ (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n) :
   have hcN : ∀ c ∈ C, c ∈ Subgroup.normalizer ((D ⊔ C : Subgroup G) : Set G) := by
     intro c hc
     refine mem_normalizer_of_map_le ?_
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hMC hc.1)]
+    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' (hMC hc.1)]
     refine sup_le ?_ le_sup_right
     rintro _ ⟨d, hd, rfl⟩
     have h1 : c * d * c⁻¹ * d⁻¹ ∈ C := by
@@ -68,7 +73,7 @@ theorem isTwoReducedIn_NQ (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n) :
     intro m hm
     obtain ⟨c, hc, x, hx, rfl⟩ := exists_mul_of_frattini inf_le_left hMC hQ hm
     exact Subgroup.mul_mem _ (hcN c hc)
-      (mem_normalizer_sup (hDN hx) (hMC hx.1))
+      (mem_normalizer_sup_of (hDN hx) (hMC hx.1))
   have hE2 : ∀ e ∈ D ⊔ C, ∃ k : ℕ, e ^ (2 ^ k) ∈ Subgroup.centralizer (W : Set G) := by
     intro e he
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right D C hDC] at he
@@ -120,7 +125,7 @@ theorem amalgamHypV_VM (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0
   have hQ2 : IsPGroup 2 ↥Q := hyp.fsu.sylow.1.to_le inf_le_left
   have hQG : Q ≤ G₁ := inf_le_left.trans hTG
   have hWQ : W ≤ Q := le_inf hWT fun w hw => Subgroup.mem_centralizer_iff.mpr fun v hv =>
-    B2F.isElemAbelian_comm hR.2.2.1 hv hw
+    LocalAnalysis.RankThreeTheoremC.parity_comm hR.2.2.1 hv hw
   have hQO : Q ≤ pCoreOf 2 G₁ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQG inf_le_right hQ2
   have hO1 : pCoreOf 2 G₁ ≠ ⊥ := fun h => VM_ne_bot hyp (le_bot_iff.mp (h ▸ hWQ.trans hQO))
@@ -136,7 +141,7 @@ theorem amalgamHypV_VM (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0
   · have hQS : QuasithinUnique.IsSylowTwoOf Q (G₁ ⊓ Subgroup.centralizer (W : Set G)) :=
       F7.isSylowTwoOf_mono_right (isSylowTwoOf_QM h1103 hyp) (le_inf hQG inf_le_right)
         (inf_le_inf_right _ inf_le_left)
-    refine le_antisymm ?_ (B6.pCoreOf_two_le_of_isSylowTwoOf hQS)
+    refine le_antisymm ?_ (pCoreOf_le_of_isSylowTwoOf hQS)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (le_inf hQG inf_le_right)
       (inf_le_left.trans inf_le_right) hQ2
 

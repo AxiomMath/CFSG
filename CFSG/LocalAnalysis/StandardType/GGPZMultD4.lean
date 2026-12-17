@@ -11,14 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 
-private theorem pzmd_model {R : Type} [Group R] {n : ℕ} (hn : 1 ≤ n)
-    (h : GGHasLabel ⟨.D, 4, n⟩ R) : CFSG.Open.StatedClassicalModel R .POmegaPlus 4 2 n := by
-  unfold GGHasLabel at h
-  dsimp only [CFSG.StandardType.LargeEvenRawDatum] at h
-  unfold LargeEvenRecipeOmegaPlus at h
-  obtain ⟨K, hK, hKfin, hKcard, ⟨e⟩⟩ := h
-  exact ⟨⟨Nat.prime_two, hn, le_rfl⟩, K, hK, hKfin, hKcard, ⟨e⟩⟩
-
 theorem ggPZMult_D4
     {Y : Type} [Group Y] {n : ℕ} (hΛ : LargeEvenInLambda2 ⟨.D, 4, n⟩) (hperf : commutator Y = ⊤)
     (hlab : GGHasLabel ⟨.D, 4, n⟩ (Y ⧸ Subgroup.center Y)) :

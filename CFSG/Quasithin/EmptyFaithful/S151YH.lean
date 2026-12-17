@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151YG
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,29 +113,6 @@ theorem ya7_centralizer_le [Finite G] {L : Subgroup G} {α : ↥L →* alternati
   have hα1 : α ⟨c, hcL⟩ = 1 := Subtype.ext hσ
   exact (mem_pCoreOf_iff_ker hker).mpr ⟨hcL, hα1⟩
 
-theorem ya7_centralizer_normalizer {R : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (R : Set G)) :
-    h ∈ Subgroup.normalizer ((Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (R : Set G), ∀ c ∈ Subgroup.centralizer (R : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (R : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro r hr
-    have hr' : g⁻¹ * r * g ∈ R := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) r).mp hr
-      simpa using this
-    have hcomm : (g⁻¹ * r * g) * c = c * (g⁻¹ * r * g) := Subgroup.mem_centralizer_iff.mp hc _ hr'
-    calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * r * g)) * g⁻¹ := by rw [hcomm]
-      _ = (g * c * g⁻¹) * r := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key h hh c
-  · intro hc
-    have := key h⁻¹ (inv_mem hh) _ hc
-    simpa [mul_assoc] using this
-
 variable {L S : Subgroup G} {α : ↥L →* alternatingGroup (Fin 7)} {P : Finset (Finset (Fin 7))}
 
 theorem Ya7Core.charTwo [Finite G] (hc : Ya7Core L S α P)
@@ -152,7 +130,7 @@ theorem Ya7Core.charTwo [Finite G] (hc : Ya7Core L S α P)
   have hXH : X ≤ ya7Pre L α P ⊔ S := inf_le_left
   have hHX : ya7Pre L α P ⊔ S ≤ Subgroup.normalizer (X : Set G) := fun h hh =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hh, ya7_centralizer_normalizer (hHR hh)⟩
+      ⟨Subgroup.le_normalizer hh, mem_normalizer_centralizer_of_mem_normalizer (hHR hh)⟩
   have hXp : IsPGroup 2 ↥X := by
     intro x
     obtain ⟨k, hk⟩ := hc.two_pow (x : G) (hXH x.2)
@@ -171,12 +149,6 @@ theorem Ya7Core.charTwo [Finite G] (hc : Ya7Core L S α P)
   intro x ⟨hxH, hxC⟩
   exact hXO ⟨hxH, Subgroup.centralizer_le hRO hxC⟩
 
-theorem ya7_isSolvable_of_card {Y : Type*} [Group Y] [Finite Y] {n : ℕ}
-    (h : Nat.card Y = 2 ^ n * 3) : Group.IsSolvable Y := by
-  let _ : Fintype Y := Fintype.ofFinite Y
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := n) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h, pow_one])
-
 theorem Ya7Core.isSolvable_pre [Finite G] (hc : Ya7Core L S α P) :
     Group.IsSolvable ↥(ya7Pre L α P) := by
   obtain ⟨-, hcard, -⟩ := ya7_data (ya7D L S α) hc.sylowD hc.part hc.stabD
@@ -184,7 +156,7 @@ theorem Ya7Core.isSolvable_pre [Finite G] (hc : Ya7Core L S α P) :
   have hnil : Group.IsNilpotent ↥(pCoreOf 2 L) := hRp.isNilpotent
   have : Group.IsSolvable ↥(pCoreOf 2 L) := inferInstance
   have : Group.IsSolvable ↥(ya7PartStab P) :=
-    ya7_isSolvable_of_card (n := 3) (by rw [hcard]; norm_num)
+    zb_isSolvable_of_card (n := 3) (by rw [hcard]; norm_num)
   let f : ↥(pCoreOf 2 L) →* ↥(ya7Pre L α P) := Subgroup.inclusion hc.pCoreOf_le_pre
   let g : ↥(ya7Pre L α P) →* ↥(ya7PartStab P) :=
     (α.comp (Subgroup.inclusion (ya7Pre_le L α P))).codRestrict (ya7PartStab P)

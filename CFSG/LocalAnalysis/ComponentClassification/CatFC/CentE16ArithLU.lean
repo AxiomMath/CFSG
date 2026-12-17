@@ -15,12 +15,6 @@ theorem e16_four_dvd_pow_sub_one {q : ℕ} (hq : q % 4 = 1) (i : ℕ) : 4 ∣ q 
   have h2 : 4 ∣ q - 1 := by omega
   exact h2.trans h1
 
-theorem e16_eight_dvd_sq_sub_one {q : ℕ} (hq : q % 4 = 1) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, q = 4 * k + 1 := ⟨q / 4, by omega⟩
-  refine ⟨2 * k ^ 2 + k, ?_⟩
-  have h : (4 * k + 1) ^ 2 = 8 * (2 * k ^ 2 + k) + 1 := by ring
-  omega
-
 theorem e16_two_dvd_pow_add_one {q : ℕ} (hq : q % 4 = 1) (i : ℕ) : 2 ∣ q ^ i + 1 := by
   obtain ⟨k, hk⟩ := (Odd.pow (Nat.odd_iff.mpr (by omega : q % 2 = 1)) : Odd (q ^ i))
   exact ⟨k + 1, by omega⟩
@@ -36,7 +30,7 @@ theorem e16_two_pow_dvd_prod_sub_one {q : ℕ} (hq : q % 4 = 1) (m : ℕ) :
     2 ^ (2 * m + 3) ∣ ∏ i ∈ Finset.Icc 2 (m + 2), (q ^ i - 1) := by
   induction m with
   | zero =>
-    have h8 := e16_eight_dvd_sq_sub_one hq
+    have h8 := e16_arith_eight_dvd_two hq
     norm_num [Finset.Icc_self]
     exact h8
   | succ m ih =>
@@ -60,7 +54,7 @@ theorem e16_two_pow_six_dvd_psu_prod {q : ℕ} (hq : q % 4 = 1) {n : ℕ} (hn : 
     have e4 : (if Even (4 : ℕ) then q ^ 4 - 1 else q ^ 4 + 1) = q ^ 4 - 1 :=
       ite_eq_left (by decide)
     rw [e2, e3, e4]
-    have h8 := e16_eight_dvd_sq_sub_one hq
+    have h8 := e16_arith_eight_dvd_two hq
     have h2' := e16_two_dvd_pow_add_one hq 3
     have h4 := e16_four_dvd_pow_sub_one hq 4
     have e64 : (2 : ℕ) ^ 6 = 8 * (2 * 4) := by norm_num
@@ -148,7 +142,7 @@ theorem e16_arith_psu_three {q : ℕ} (hq : q % 4 = 1) :
     have h := Odd.nat_add_dvd_pow_add_pow q 1 (by decide : Odd 3)
     rwa [one_pow] at h
   have h16 : 2 ^ 4 ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
-    have h8 := e16_eight_dvd_sq_sub_one hq
+    have h8 := e16_arith_eight_dvd_two hq
     have h2 := e16_two_dvd_pow_add_one hq 3
     have e16 : (2 : ℕ) ^ 4 = 8 * 2 := by norm_num
     rw [e16]

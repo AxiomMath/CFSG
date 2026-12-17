@@ -3,6 +3,8 @@ module
 public import Certificates.Data.K426J3
 import Certificates.Kernel.SporSch.J3K426.Glue
 import Certificates.Kernel.SporSch.J3K426.C142200
+import CFSG.Certificates.Kernel.Enum.ZCSound
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -28,12 +30,12 @@ theorem certificate142200 :
   · rw [hU.1, (pow_eq hU.2 3).1, idA_eq szOK', eqA_PP (pow_eq hU.2 3).2 (PP.id szOK')]
     exact u3
   · rw [hU.1, idA_eq szOK', eqA_PP hU.2 (PP.id szOK')]
-    exact not_of_bIf uNe142200
+    exact CFSG.KS.MaxD2.bnot_e uNe142200
   · rw [hV.1, idA_eq szOK', eqA_PP hV.2 (PP.id szOK')]
-    exact not_of_bIf vNe142200
+    exact CFSG.KS.MaxD2.bnot_e vNe142200
   · rw [hV.1, hU.1, eqA_PP hV.2 hU.2]
-    exact not_of_bIf vu142200
+    exact CFSG.KS.MaxD2.bnot_e vu142200
   · rw [hV.1, hU.1, (pow_eq hU.2 2).1, eqA_PP hV.2 (pow_eq hU.2 2).2]
-    exact not_of_bIf vu2142200
+    exact CFSG.KS.MaxD2.bnot_e vu2142200
 
 end Certificates

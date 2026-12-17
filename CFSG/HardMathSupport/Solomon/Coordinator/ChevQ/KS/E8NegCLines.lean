@@ -341,12 +341,12 @@ theorem e8nc_line_le_hyperClosure (hT : QuasiHigh5E6Cover.TwE6ThreeOpenDiag) {K 
   have ha'3 : ∀ i, a' i ^ 3 = 1 := fun i => CTTorus.rootChar_pow_eq_one h3 _
   have hdiagψ : ∀ x : E₀, ∃ b, rootDiagUnit Tag.E8 b = (ψ.comp E₀.subtype) x := by
     intro x
-    obtain ⟨b, hb⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D x.2)
+    obtain ⟨b, hb⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D x.2)
     exact ⟨weylTuple v⁻¹ b, (hψd x b hb).symm⟩
-  obtain ⟨χ, hχ⟩ := exists_rootCharHom' (ψ.comp E₀.subtype) hdiagψ (Pi.single 7 1)
+  obtain ⟨χ, hχ⟩ := Curtis.Coordinator.AnisoE7.exists_rootCharHom (ψ.comp E₀.subtype) hdiagψ (Pi.single 7 1)
   obtain ⟨⟨z, hzE⟩, hzy, hχz⟩ :=
     CFSG.HardMathSupport.Lang.TwE6Step3.exists_mem_ker_not_mem_zpowers hE₀ hc χ hy
-  obtain ⟨bz, hbz⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hzE)
+  obtain ⟨bz, hbz⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hzE)
   have hψz : ψ z = rootDiagUnit Tag.E8 (weylTuple v⁻¹ bz) := hψd z bz hbz
   have hbz7 : rootChar (weylTuple v⁻¹ bz) (Pi.single 7 1) = 1 := by
     rw [← hχ ⟨z, hzE⟩ (weylTuple v⁻¹ bz) hψz.symm]

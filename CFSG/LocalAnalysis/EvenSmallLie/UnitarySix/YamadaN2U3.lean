@@ -31,8 +31,6 @@ theorem uEl_zero : uEl 0 0 0 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [uMat]
 
-theorem add_self_F4 (x : F4) : x + x = 0 := CharTwo.add_self_eq_zero x
-
 theorem uEl_mul_inv (a b c : F4) : uEl a b c * uEl a (a * c + b) c = 1 := by
   rw [uEl_mul, add_self_F4, add_self_F4, ← uEl_zero]
   congr 1

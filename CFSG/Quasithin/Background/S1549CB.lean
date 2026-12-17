@@ -20,7 +20,7 @@ theorem claim_b (h11 : StageLemma14111) (h113 : StageLemma14113) (h : Hyp153 G T
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr fun x hx => ?_
     have hxK : x ∈ Y153 Mc M ⊓ Subgroup.centralizer (VZ T M : Set G) := hx.1
-    have hx3 : x ^ 3 = 1 := pow_three_eq_one_of_odd h113 h hxK.1 hx.2
+    have hx3 : x ^ 3 = 1 := S153D.Y153_pow_three_of_odd h113 h hxK.1 hx.2
     have hxH : x ∈ H := inf_le_of_adm h113 h hH hxK
     by_cases hx1 : x = 1
     · rw [hx1]; exact Subgroup.one_mem _

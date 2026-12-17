@@ -9,6 +9,11 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
 
 public section
 
@@ -16,22 +21,6 @@ namespace CFSG.Certificates.Co1D
 
 open CFSG.KC CFSG.KC.DceS CFSG.KC.Loop CFSG.KS.P16
 open scoped Pointwise
-
-theorem andB_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem orB_iff (a b : Bool) : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by
-  cases v <;> rfl
-
-theorem strictN_eq (v : ℕ) (k : ℕ → ℕ) : strictN v k = k v := by
-  cases v <;> rfl
-
-theorem brec_eq {α : Sort*} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by
-  cases c <;> rfl
 
 theorem allRec_iff (f : ℕ → Bool) : ∀ n,
     Nat.rec (motive := fun _ => Bool) true (fun q acc => andB acc (f q)) n = true ↔
@@ -143,49 +132,9 @@ theorem bitAt_iff (A d : ℕ) : bitAt A d = true ↔ A.testBit d = true := by
       simp
     exact Nat.pos_of_ne_zero fun h0 => by simp [h0] at this
 
-theorem two_pow_eight_mul (k : ℕ) : 2 ^ (8 * k) = 256 ^ k := by
-  rw [pow_mul]
-  norm_num
-
-theorem wLet_eq (W i : ℕ) : wLet W i = W / 256 ^ i % 256 := by
-  change W >>> (8 * i) &&& 255 = _
-  have h : (255 : ℕ) = 2 ^ 8 - 1 := by norm_num
-  rw [h, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, two_pow_eight_mul]
-
 theorem wLet_lt (W i : ℕ) : wLet W i < 256 := by
   rw [wLet_eq]
   exact Nat.mod_lt _ (by norm_num)
-
-theorem byte_add_high {W B i n : ℕ} (hi : i < n) :
-    (W + B * 256 ^ n) / 256 ^ i % 256 = W / 256 ^ i % 256 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hi
-  have e : B * 256 ^ (i + d + 1) = 256 ^ i * (256 * (B * 256 ^ d)) := by ring
-  rw [e, Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_mod_self_left]
-
-theorem byte_concat {A B p i : ℕ} (hA : A < 256 ^ p) :
-    (A + B * 256 ^ p) / 256 ^ i % 256 =
-      if i < p then A / 256 ^ i % 256 else B / 256 ^ (i - p) % 256 := by
-  split_ifs with hi
-  · exact byte_add_high hi
-  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt hi)
-    have e : (A + B * 256 ^ p) / 256 ^ (p + j) = B / 256 ^ j := by
-      rw [pow_add, ← Nat.div_div_eq_div_mul, Nat.mul_comm B,
-        Nat.add_mul_div_left _ _ (by positivity), Nat.div_eq_of_lt hA, Nat.zero_add]
-    rw [e, Nat.add_sub_cancel_left]
-
-theorem land_mask (x k : ℕ) : Nat.land x (Nat.sub (Nat.shiftLeft 1 k) 1) = x % 2 ^ k := by
-  change x &&& ((1 <<< k) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem shr_eq (x k : ℕ) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-
-theorem lor_shl {a b k : ℕ} (ha : a < 2 ^ k) : Nat.lor a (Nat.shiftLeft b k) = a + b * 2 ^ k := by
-  change a ||| b <<< k = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.shiftLeft_eq, Nat.add_comm]
-
-theorem land_lit (x k m : ℕ) (hm : m = 2 ^ k - 1) : Nat.land x m = x % 2 ^ k := by
-  subst hm
-  exact Nat.and_two_pow_sub_one_eq_mod x k
 
 theorem testBit_fld16 (x l k : ℕ) :
     (fld16 x l).testBit k = (decide (k < 16) && x.testBit (16 * l + k)) := by
@@ -373,16 +322,6 @@ theorem allIn_sys {NB BB PB OM OMb P : ℕ} (hbb : bbOK NB BB OMb = true) (hP : 
     (perm16 P)⁻¹ • sysOf NB OM = sysOf NB OMb :=
   sys_img hP hsys hc hcb (allMemb_of_allIn hbb h)
 
-theorem strictMono_of_succ {a : ℕ → ℕ} {n : ℕ} (h : ∀ l, l + 1 < n → a l < a (l + 1)) :
-    ∀ l l', l < l' → l' < n → a l < a l' := by
-  intro l l' hll' hl'
-  induction l' with
-  | zero => omega
-  | succ k ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hll' with h1 | rfl
-    · exact Nat.lt_trans (ih h1 (by omega)) (h k hl')
-    · exact h l hl'
-
 theorem sysOf_card {NB OM : ℕ} (hs : ∀ l, l + 1 < NB → fld16 OM l < fld16 OM (l + 1)) :
     (sysOf NB OM).card = NB := by
   rw [sysOf, Finset.card_image_of_injOn, Finset.card_range]
@@ -391,8 +330,8 @@ theorem sysOf_card {NB OM : ℕ} (hs : ∀ l, l + 1 < NB → fld16 OM l < fld16 
   simp only [Finset.coe_range, Set.mem_Iio] at hl hl'
   by_contra hne
   rcases Nat.lt_or_gt_of_ne hne with h | h
-  · exact absurd e' (Nat.ne_of_lt (strictMono_of_succ hs l l' h hl'))
-  · exact absurd e' (Nat.ne_of_gt (strictMono_of_succ hs l' l h hl))
+  · exact absurd e' (Nat.ne_of_lt (inc_of_succ hs l l' h hl'))
+  · exact absurd e' (Nat.ne_of_gt (inc_of_succ hs l' l h hl))
 
 theorem pbOK_spec {NB ID PB OM : ℕ} (h : pbOK NB ID PB OM = true) :
     pbTag PB = omTag OM ∧ allMemb NB OM (imgMasks ID PB) = true ∧
@@ -414,7 +353,7 @@ theorem omOK_parts {PBT OMT GT HT : ℕ → ℕ} {NB NH PB0 j : ℕ}
       allMemb NB (OMT j) (imgMasks (hP (HT (GT j))) PB0) = true ∧
       (j ≠ 0 → Nat.land (OMT (j - 1)) m112 < Nat.land (OMT j) m112) := by
   unfold omOK at h
-  rw [letB_eq, letB_eq] at h
+  rw [KS.P16.letB_eq, KS.P16.letB_eq] at h
   simp only [andB_iff, orB_iff, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hpb, -, -, h0, hm, hg, hgo, hj⟩ := h
   obtain ⟨-, hpb2, hpb3⟩ := pbOK_spec hpb
@@ -434,7 +373,7 @@ theorem omOK_sys {PBT OMT GT HT : ℕ → ℕ} {NB NH PB0 j : ℕ}
   have hpos : ∀ l < NB, 0 < fld16 (OMT j) l := fun l hl => by
     rcases Nat.eq_zero_or_pos l with rfl | hl0
     · exact h0
-    · exact Nat.lt_trans h0 (strictMono_of_succ hs 0 l hl0 hl)
+    · exact Nat.lt_trans h0 (inc_of_succ hs 0 l hl0 hl)
   apply Finset.eq_of_subset_of_card_le
   · intro s hs'
     obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hs'
@@ -473,11 +412,11 @@ theorem sorted_eq {n : ℕ} {a b : ℕ → ℕ} (ha : ∀ l, l + 1 < n → a l <
       simp only [Finset.coe_range, Set.mem_Iio] at hl hl'
       by_contra hne
       rcases Nat.lt_or_gt_of_ne hne with h1 | h1
-      · exact absurd e (Nat.ne_of_lt (strictMono_of_succ hc l l' h1 hl'))
-      · exact absurd e (Nat.ne_of_gt (strictMono_of_succ hc l' l h1 hl))
+      · exact absurd e (Nat.ne_of_lt (inc_of_succ hc l l' h1 hl'))
+      · exact absurd e (Nat.ne_of_gt (inc_of_succ hc l' l h1 hl))
   have mono : ∀ c : ℕ → ℕ, (∀ l, l + 1 < n → c l < c (l + 1)) →
       StrictMono (fun l : Fin n => c l.val) := fun c hc l l' hll' =>
-    strictMono_of_succ hc l.val l'.val hll' l'.isLt
+    inc_of_succ hc l.val l'.val hll' l'.isLt
   have ea := Finset.orderEmbOfFin_unique (hinj a ha) (f := fun l : Fin n => a l.val)
     (fun l => Finset.mem_image.2 ⟨l.val, Finset.mem_range.2 l.isLt, rfl⟩) (mono a ha)
   have eb := Finset.orderEmbOfFin_unique (hinj a ha) (f := fun l : Fin n => b l.val)
@@ -536,8 +475,8 @@ theorem omOK_inj {PBT OMT GT HT : ℕ → ℕ} {NB NH PB0 NO : ℕ} (hNB : NB �
       exact ⟨l', Finset.mem_range.1 hl', msk_inj (fld16_lt _ _) (fld16_lt _ _) e'⟩
   by_contra hne
   rcases Nat.lt_or_gt_of_ne hne with h1 | h1
-  · exact absurd key (Nat.ne_of_lt (strictMono_of_succ hmono i i' h1 hi'))
-  · exact absurd key (Nat.ne_of_gt (strictMono_of_succ hmono i' i h1 hi))
+  · exact absurd key (Nat.ne_of_lt (inc_of_succ hmono i i' h1 hi'))
+  · exact absurd key (Nat.ne_of_gt (inc_of_succ hmono i' i h1 hi))
 
 theorem nLetter_index {NL TL c : ℕ} (hTL : TL < NL) (hc : c < NL) (hcT : c ≠ TL) :
     ∃ k < NL - 1, Bool.rec (motive := fun _ => ℕ) (Nat.succ k) k (Nat.blt k TL) = c := by
@@ -563,7 +502,7 @@ theorem omClosOK_spec {LT PBT OMT OHT : ℕ → ℕ} {NL TL NB NO j : ℕ}
       allMemb NB (OMT h') (imgMasks (Nat.land (LT c) m64) (PBT j)) = true := by
   intro c hc hcT
   unfold CFSG.KC.Co1M.omClosOK at h
-  rw [letB_eq] at h
+  rw [KS.P16.letB_eq] at h
   obtain ⟨k, hk, e⟩ := nLetter_index hTL hc hcT
   have := (allRec_iff _ _).1 h k hk
   rw [andB_iff, Nat.blt_eq] at this
@@ -602,7 +541,7 @@ theorem constOK_spec {OMT : ℕ → ℕ} {NB NO I0 BB BASEM NL TL ND ALIVE : ℕ
 theorem letOK_spec {LT : ℕ → ℕ} {TL c : ℕ} (h : letOK LT TL c = true) :
     (c = TL → ltN (LT c) = false) ∧ (c ≠ TL → ltN (LT c) = true ∧ IsP (Nat.land (LT c) m64)) := by
   unfold letOK at h
-  rw [letB_eq, brec_eq] at h
+  rw [KS.P16.letB_eq, bool_rec_eq] at h
   split_ifs at h with h1
   · rw [Nat.beq_eq] at h1
     refine ⟨fun _ => ?_, fun h2 => absurd h1 h2⟩
@@ -656,7 +595,7 @@ theorem hdrOK_spec {HT LT : ℕ → ℕ} {NL h : ℕ} (hh : hdrOK HT LT NL h = t
       (hA (HT h) < h ∧ hB (HT h) < h ∧
         hP (HT h) = pmul (hP (HT (hA (HT h)))) (hP (HT (hB (HT h))))) := by
   unfold hdrOK at hh
-  simp only [letB_eq, brec_eq] at hh
+  simp only [KS.P16.letB_eq, bool_rec_eq] at hh
   split_ifs at hh with h0 h1
   · left
     simpa using hh
@@ -748,7 +687,7 @@ theorem invRelOK_spec {RT : ℕ → ℕ} {NL NR IH : ℕ} (h : invRelOK RT NL NR
     rfl
   have e2 : rW (2 + (c + 256 * c) * 2 ^ 8) = c + 256 * c := by
     unfold rW
-    rw [shr_eq, Nat.add_mul_div_right _ _ (by norm_num), Nat.div_eq_of_lt (by norm_num),
+    rw [sh_div, Nat.add_mul_div_right _ _ (by norm_num), Nat.div_eq_of_lt (by norm_num),
       Nat.zero_add]
   have hc256 : c < 256 := by omega
   rw [e1, e2, wLet_eq, wLet_eq, pow_zero, Nat.div_one, pow_one,
@@ -769,7 +708,7 @@ theorem refCount_succ (TL W q : ℕ) : refCount TL W (q + 1) =
     if wLet W q = 255 ∨ wLet W q = TL then refCount TL W q + 1 else refCount TL W q := by
   change Bool.rec (motive := fun _ => ℕ) (refCount TL W q) (Nat.succ (refCount TL W q))
     (orB (Nat.beq (wLet W q) 255) (Nat.beq (wLet W q) TL)) = _
-  simp only [brec_eq, orB_iff, Nat.beq_eq, Nat.succ_eq_add_one]
+  simp only [bool_rec_eq, orB_iff, Nat.beq_eq, Nat.succ_eq_add_one]
 
 theorem refCount_le (TL W : ℕ) : ∀ q, refCount TL W q ≤ q
   | 0 => le_refl _
@@ -794,13 +733,13 @@ theorem evalN_succ (LT : ℕ → ℕ) (NL W q : ℕ) : evalN LT NL W (q + 1) =
       pmul (evalN LT NL W q) (Nat.land (LT (wLet W q)) m64) else 0 := by
   change Bool.rec (motive := fun _ => ℕ) 0 (pmul (evalN LT NL W q) (Nat.land (LT (wLet W q)) m64))
     (andB (Nat.blt (wLet W q) NL) (ltN (LT (wLet W q)))) = _
-  simp only [brec_eq, andB_iff, Nat.blt_eq]
+  simp only [bool_rec_eq, andB_iff, Nat.blt_eq]
 
 theorem relOK_spec {RT LT : ℕ → ℕ} {NL TL r : ℕ} (h : relOK RT LT NL TL r = true) :
     rW (RT r) < 2 ^ (8 * rN (RT r)) ∧ (∀ q < rN (RT r), wLet (rW (RT r)) q < NL) ∧
       (0 < refCount TL (rW (RT r)) (rN (RT r)) ∨ evalN LT NL (rW (RT r)) (rN (RT r)) = idP) := by
   unfold relOK at h
-  rw [letB_eq] at h
+  rw [KS.P16.letB_eq] at h
   simp only [andB_iff, orB_iff, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨?_, fun q hq => ?_, h3⟩
@@ -866,7 +805,7 @@ theorem invSelfOK_spec {INV INV8 NL : ℕ} (h : invSelfOK INV INV8 NL = true) :
         (Nat.beq c (nat_lit 255)))
       (andB (Nat.beq (inv16 INV c) c) (Nat.beq (wLet INV8 c) c))
       (Nat.blt c NL)) (nat_lit 256)).1 hloop c hc
-  rw [brec_eq, brec_eq] at hc'
+  rw [bool_rec_eq, bool_rec_eq] at hc'
   refine ⟨fun hcL => ?_, fun hcL hc255 => ?_, fun hcL hc255 => ?_⟩
   · rw [ite_eq_left (by simpa using hcL)] at hc'
     simp only [andB_iff, Nat.beq_eq] at hc'
@@ -917,7 +856,7 @@ theorem freeRed_spec (f : ℕ → G) (hf : f 255 = 1) {INV INV8 NL W n : ℕ}
         (andB (Nat.blt 0 (freeRed INV8 W i))
           (Nat.beq (Nat.land (freeRed INV8 W i) 255) (Nat.succ (wLet INV8 (wLet W i))))))
       (freeRed INV8 W i) (Nat.beq (wLet W i) 255) := rfl
-    rw [e, brec_eq, bvF_succ, ← hlv, hl]
+    rw [e, bool_rec_eq, bvF_succ, ← hlv, hl]
     split_ifs with h255
     · rw [Nat.beq_eq] at h255
       rw [h255, hf, mul_one]
@@ -925,7 +864,7 @@ theorem freeRed_spec (f : ℕ → G) (hf : f 255 = 1) {INV INV8 NL W n : ℕ}
     · rw [Nat.beq_eq] at h255
       have hxL : wLet W i < NL := hxi.resolve_right h255
       obtain ⟨-, h8⟩ := (hc _ (wLet_lt W i)).1 hxL
-      rw [h8, brec_eq]
+      rw [h8, bool_rec_eq]
       have hpush : ∃ l' : List ℕ, Nat.add (Nat.mul (enc l) 256) (Nat.succ (wLet W i)) = enc l' ∧
           (∀ y ∈ l', y < NL) ∧ lval f l' = lval f l * f (wLet W i) := by
         refine ⟨wLet W i :: l, rfl, ?_, lval_cons f _ _⟩
@@ -973,7 +912,7 @@ theorem strip_spec (f : ℕ → G) (hf : f 255 = 1) (W : ℕ) : ∀ i,
         (Nat.lor (strip W i).1 (Nat.shiftLeft (wLet W i) (Nat.mul 8 (strip W i).2)),
           Nat.succ (strip W i).2)
         ((strip W i).1, (strip W i).2) (Nat.beq (wLet W i) 255) := rfl
-    rw [e, brec_eq, bvF_succ, ← h2]
+    rw [e, bool_rec_eq, bvF_succ, ← h2]
     split_ifs with h255
     · rw [Nat.beq_eq] at h255
       rw [h255, hf, mul_one]
@@ -997,7 +936,7 @@ theorem strip_spec (f : ℕ → G) (hf : f 255 = 1) (W : ℕ) : ∀ i,
 theorem rot_eq {r n s : ℕ} (hr : r < 256 ^ n) (hs : s ≤ n) :
     rot r n s = r / 256 ^ s + r % 256 ^ s * 256 ^ (n - s) := by
   unfold rot
-  rw [land_mask, shr_eq]
+  rw [land_mask, sh_div]
   change r / 2 ^ (8 * s) ||| (r % 2 ^ (8 * s)) <<< (8 * (n - s)) = _
   have hA : r / 2 ^ (8 * s) < 2 ^ (8 * (n - s)) := by
     rw [two_pow_eight_mul, two_pow_eight_mul, Nat.div_lt_iff_lt_mul (by positivity), ← pow_add,
@@ -1087,7 +1026,7 @@ theorem low39 {R : ℕ} (h : Nat.land R 549755813887 = 0) : dD R = 0 ∧ dJ R = 
   rw [land_lit R 39 549755813887 rfl] at h
   obtain ⟨m, rfl⟩ := Nat.dvd_of_mod_eq_zero h
   unfold dD dJ dDp
-  rw [land_lit _ 14 16383 rfl, land_lit _ 11 2047 rfl, land_lit _ 14 16383 rfl, shr_eq, shr_eq]
+  rw [land_lit _ 14 16383 rfl, land_lit _ 11 2047 rfl, land_lit _ 14 16383 rfl, sh_div, sh_div]
   have e1 : 2 ^ 39 * m = 2 ^ 14 * (2 ^ 25 * m) := by ring
   have e2 : 2 ^ 39 * m = 2 ^ 14 * (2 ^ 11 * (2 ^ 14 * m)) := by ring
   have e3 : 2 ^ 39 * m = 2 ^ 25 * (2 ^ 14 * m) := by ring
@@ -1140,11 +1079,11 @@ theorem mkW_dec {D P ri own : ℕ} (hD : D < 2 ^ 14) (hP : P < 2 ^ 64) (hr : ri 
     rw [Nat.div_div_eq_div_mul, Nat.div_div_eq_div_mul, ← pow_add, ← pow_add]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [sD_eq, land_lit _ 14 16383 rfl, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hD]
-  · rw [sP_eq, land_lit _ 64 m64 rfl, shr_eq, h14, Nat.add_mul_mod_self_right,
+  · rw [sP_eq, land_lit _ 64 m64 rfl, sh_div, h14, Nat.add_mul_mod_self_right,
       Nat.mod_eq_of_lt hP]
-  · rw [sRi_eq, land_lit _ 8 255 rfl, shr_eq, h78, h14, h64, Nat.add_mul_mod_self_right,
+  · rw [sRi_eq, land_lit _ 8 255 rfl, sh_div, h78, h14, h64, Nat.add_mul_mod_self_right,
       Nat.mod_eq_of_lt hr]
-  · rw [sOwn_eq, shr_eq, h86, h14, h64, h8]
+  · rw [sOwn_eq, sh_div, h86, h14, h64, h8]
 
 theorem mkS_eq {i : ℕ} (nx : ℕ) (hi : i < 2 ^ 32) : mkS i nx = i + nx * 2 ^ 32 := lor_shl hi
 
@@ -1152,7 +1091,7 @@ theorem mkS_dec {i : ℕ} (nx : ℕ) (hi : i < 2 ^ 32) : sI (mkS i nx) = i ∧ s
   rw [mkS_eq nx hi]
   refine ⟨?_, ?_⟩
   · rw [sI_eq, land_lit _ 32 m32 rfl, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hi]
-  · rw [sN_eq, shr_eq, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hi, Nat.zero_add]
+  · rw [sN_eq, sh_div, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hi, Nat.zero_add]
 
 theorem mkS_wrap (nx : ℕ) : mkS (2 ^ 32) nx = mkS 0 (Nat.lor 1 nx) := by
   unfold mkS
@@ -1180,7 +1119,7 @@ theorem refApply_spec {PBT : ℕ → ℕ} {NB BB c R dir own D P ri o : ℕ} (hD
   obtain ⟨eD, eP, eR, -⟩ := mkW_dec (own := o) hD hP hr
   unfold refApply at hne ⊢
   rw [eD, eP, eR] at hne ⊢
-  simp only [strictN_eq, brec_eq, andB_iff, Nat.beq_eq, Nat.blt_eq] at hne ⊢
+  simp only [KS.Ord.strictN_eqO, bool_rec_eq, andB_iff, Nat.beq_eq, Nat.blt_eq] at hne ⊢
   by_cases hc : c = 255
   · by_cases hd : dir = 1
     · simp only [hc, hd, ↓reduceIte] at hne ⊢
@@ -1227,7 +1166,7 @@ theorem wStep_spec {blk LT PBT : ℕ → ℕ} {NL TL NB BB i Ri ft fd J c D P ri
         (if c < NL ∧ ltN (LT c) = true then mkW D (pmul P (Nat.land (LT c) m64)) ri o else 0) := by
     unfold wStep
     rw [eD, eP, eR, eO]
-    simp only [strictN_eq, brec_eq, orB_iff, andB_iff, Nat.beq_eq, Nat.blt_eq]
+    simp only [KS.Ord.strictN_eqO, bool_rec_eq, orB_iff, andB_iff, Nat.beq_eq, Nat.blt_eq]
     rfl
   rw [key] at hne
   refine ⟨fun hc => ?_, fun hc hft => ?_, fun hc hft => ?_⟩
@@ -1270,7 +1209,7 @@ theorem walkRun_wSeq (blk LT PBT : ℕ → ℕ) (NL TL NB BB i Ri ft fd J W n st
     subst hq
     exact ⟨fun q' h1 h2 => absurd h2 (by omega), rfl⟩
   | k + 1, q, hq, hne => by
-    rw [walkRun_succ, strictN_eq] at hne ⊢
+    rw [walkRun_succ, KS.Ord.strictN_eqO] at hne ⊢
     have e : Nat.sub n (Nat.succ k) = q := by
       change n - (k + 1) = q
       omega
@@ -1367,7 +1306,7 @@ theorem walkOK_spec {blk LT HT PBT : ℕ → ℕ} {NL TL NB BB NH ND i R J w : �
     ∃ a < NH, ∃ b < NH, ∃ D0 < ND,
       WalkOn blk LT PBT NL TL NB BB i R (wW w) (wN w) D0 (hQuot HT a b) := by
   unfold walkOK at h
-  simp only [andB_iff, Nat.blt_eq, letB_eq, Nat.beq_eq] at h
+  simp only [andB_iff, Nat.blt_eq, KS.P16.letB_eq, Nat.beq_eq] at h
   obtain ⟨ha, hb, hd, hw⟩ := h
   refine ⟨_, ha, _, hb, _, hd, ?_⟩
   have hP0 : hQuot HT (Nat.land (Nat.shiftRight J 10) 65535)
@@ -1487,7 +1426,7 @@ theorem factStep_inv {blk LT HT PBT WT : ℕ → ℕ} {NL TL NB BB NH ND NO J S 
       FactRaw blk LT HT PBT WT NL TL NB BB NH ND NO i nx nx' := by
     unfold factStep at hz ⊢
     rw [eI, eN] at hz ⊢
-    simp only [brec_eq, andB_iff, Nat.blt_eq, Nat.beq_eq] at hz ⊢
+    simp only [bool_rec_eq, andB_iff, Nat.blt_eq, Nat.beq_eq] at hz ⊢
     split_ifs at hz ⊢ with c1 c2 c3 c4 c5 c6 c7
     all_goals try exact absurd rfl hz
     · exact ⟨_, rfl, c2, Or.inl ⟨rfl, c4⟩⟩
@@ -1528,7 +1467,7 @@ theorem runChunk_inv {blk LT HT PBT WT : ℕ → ℕ} {NL TL NB BB NH ND NO C S 
       (runChunk blk LT HT PBT WT NL TL NB BB NH ND NO C S) := by
   unfold runChunk
   exact rec_inv _ (fun _ _ hih J S hS => by
-    simp only [strictN_eq]
+    simp only [KS.Ord.strictN_eqO]
     exact hih _ _ (factStep_inv hS)) _ _ _ h
 
 theorem runFacts_inv {blk LT HT PBT WT : ℕ → ℕ} {NL TL NB BB NH ND NO : ℕ} :
@@ -1540,7 +1479,7 @@ theorem runFacts_inv {blk LT HT PBT WT : ℕ → ℕ} {NL TL NB BB NH ND NO : �
     change FInv blk LT HT PBT WT NL TL NB BB NH ND NO
       (strictN (runChunk blk LT HT PBT WT NL TL NB BB NH ND NO C S)
         (runFacts blk LT HT PBT WT NL TL NB BB NH ND NO Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact runFacts_inv Cs _ (runChunk_inv h)
 
 @[expose] def WalkSem (blk LT HT PBT WT : ℕ → ℕ) (NL TL NB BB NH ND NW i : ℕ) : Prop :=

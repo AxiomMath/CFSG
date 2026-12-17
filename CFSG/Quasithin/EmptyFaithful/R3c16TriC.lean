@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieD4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualTriality
 public import CFSG.Quasithin.EmptyFaithful.R3c16Cl
 public import CFSG.Quasithin.EmptyFaithful.R3c11Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -217,7 +221,7 @@ theorem not_elData_of_zeta_route {T V H : Subgroup G} {ζ : MulAut G} (hT : IsSy
     have h4 := h.V4
     rw [hb0, Subgroup.card_bot] at h4
     omega
-  obtain ⟨v, hvV, hv1, hvc⟩ := exists_central_of_normal hp h.VT hV0 h.TV
+  obtain ⟨v, hvV, hv1, hvc⟩ := exists_ne_one_mem_center hp h.VT hV0 h.TV
   have hvx : v = x := hU v (h.VT hvV) x hxTT hv1 hx1 hvc hxT
   refine hv1 (h.fix v hvV fun k hk => ?_)
   have hk' := h.fixH k hk
@@ -235,8 +239,8 @@ theorem false_of_unique_central {T V₁ V₂ : Subgroup G} (hT : IsPGroup 2 ↥T
   have hne : ∀ V : Subgroup G, Nat.card V = 4 → V ≠ ⊥ := fun V h4 hb => by
     rw [hb, Subgroup.card_bot] at h4
     omega
-  obtain ⟨v₁, hv₁, hv₁1, hv₁c⟩ := exists_central_of_normal hT hV₁T (hne V₁ h4₁) hN₁
-  obtain ⟨v₂, hv₂, hv₂1, hv₂c⟩ := exists_central_of_normal hT hV₂T (hne V₂ h4₂) hN₂
+  obtain ⟨v₁, hv₁, hv₁1, hv₁c⟩ := exists_ne_one_mem_center hT hV₁T (hne V₁ h4₁) hN₁
+  obtain ⟨v₂, hv₂, hv₂1, hv₂c⟩ := exists_ne_one_mem_center hT hV₂T (hne V₂ h4₂) hN₂
   have hvv : v₁ = v₂ := hU v₁ (hV₁T hv₁) v₂ (hV₂T hv₂) hv₁1 hv₂1 hv₁c hv₂c
   have hmem : v₁ ∈ V₁ ⊓ V₂ := ⟨hv₁, hvv ▸ hv₂⟩
   rw [hinf, Subgroup.mem_bot] at hmem
@@ -315,7 +319,7 @@ theorem noTwoKlein_of_triality_one
     · rw [← hV4]
       exact (Nat.card_congr (V.equivMapOfInjective φ.toMonoidHom φ.injective).toEquiv).symm
     · rintro _ ⟨t₀, ht₀, rfl⟩
-      exact (R3c11.mem_normalizer_map_equiv_iff φ V t₀).mpr (hNV ht₀)
+      exact (mem_normalizer_map_mulEquiv φ V t₀).mpr (hNV ht₀)
   obtain ⟨k₁, k₂, k₃⟩ := key V₁ hV₁T h4₁ hN₁
   obtain ⟨l₁, l₂, l₃⟩ := key V₂ hV₂T h4₂ hN₂
   refine false_of_unique_central (K1.isSylowTwoOf_top_iff.mp hT').1 k₁ l₁ k₂ l₂ k₃ l₃ ?_ hU

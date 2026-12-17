@@ -9,6 +9,7 @@ import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 public import CFSG.Sporadic.He
+import Certificates.Kernel.LocalQT.Base.C4141H
 
 public section
 
@@ -21,8 +22,8 @@ theorem he_center_data :
     ∃ (Q : Subgroup J) (zJ : J), IsSylowTwoOf Q ⊤ ∧
       ∀ c ∈ Q, (∀ q ∈ Q, c * q = q * c) → c = 1 ∨ c = zJ := by
   have h := center_closure_of_baseCertS (n := 8330) heB he_base_lt he_base_property
-    (a : J) (b : J) heProg he_valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10
-    3935925 he_card (by decide) he_cert'
+    (a : J) (b : J) heProg KD.LQT.C4141.valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10
+    3935925 KD.HeDc.he_card (by decide) he_cert'
   exact ⟨_, _, h.1, h.2⟩
 
 theorem he_normalizer_sylow
@@ -39,7 +40,7 @@ theorem he_normalizer_sylow
   have hTp : IsPGroup 2 T := (K1.isSylowTwoOf_top_iff.1 hT).1
   have hTK : T ≤ Subgroup.normalizer (T : Set X) := Subgroup.le_normalizer
   have hle : T ≤ pCoreOf 2 (Subgroup.normalizer (T : Set X)) :=
-    le_pCoreOf_of_normalizes hTK le_rfl hTp
+    GroupTheory.le_pCoreOf_of_le_normalizer' hTK le_rfl hTp
   rcases he_overgroups (hHe := inferInstance) ⟨e⟩ hT hTK with htop | ⟨m, hm, hord, ho2, -⟩
   · exfalso
     have hnorm : T.Normal := Subgroup.normalizer_eq_top_iff.1 htop

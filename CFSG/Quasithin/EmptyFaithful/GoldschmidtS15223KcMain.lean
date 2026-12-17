@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223KcLocal
 public import CFSG.Quasithin.EmptyFaithful.S152He12E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -26,7 +29,7 @@ theorem input1210Kc_of (h11 : StageLemma15211) (h12 : He12.StageLemma15212W) (h1
   have hBT : B ≤ T := by
     obtain ⟨⟨A, -, hAB⟩, -⟩ := hB
     rw [hAB]
-    exact inf_le_right.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    exact inf_le_right.trans (pCoreOf_le_of_isSylowTwoOf hT)
   have hZT : ⁅V154 T Mc M, B⁆ ≤ T := by
     refine Subgroup.commutator_le.mpr fun v hv b hb => ?_
     have hVT := S152N.V154_le_T hs hv
@@ -78,7 +81,7 @@ theorem input1210Kc_of (h11 : StageLemma15211) (h12 : He12.StageLemma15212W) (h1
     have hKH : K ≤ L ⊔ T := le_sup_left.trans hKT.le
     have hQ2 : IsPGroup 2 (pCoreOf 2 (L ⊔ T)) := pCoreOf_isPGroup 2 _
     have hSyl : IsSylowTwoOf T (L ⊔ T) := ⟨le_sup_right, hloc.1, hloc.2.2.1⟩
-    have hQT : pCoreOf 2 (L ⊔ T) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hSyl
+    have hQT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_le_of_isSylowTwoOf hSyl
     have hQn : L ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
       le_normalizer_pCoreOf 2 _
     have hLQ : ∀ q ∈ pCoreOf 2 (L ⊔ T), q ∈ Subgroup.normalizer (L : Set G) := by
@@ -97,7 +100,7 @@ theorem input1210Kc_of (h11 : StageLemma15211) (h12 : He12.StageLemma15212W) (h1
       have h2 : q * l * q⁻¹ * l⁻¹ ∈ K := K.mul_mem hqK (K.inv_mem hlK)
       have hinf : pCoreOf 2 (L ⊔ T) ⊓ K ≤ pCoreOf 2 K :=
         le_pCoreOf_of_le_normalizer 2 inf_le_right
-          (le_normalizer_inf_of_both (hKH.trans hQn) Subgroup.le_normalizer) (hQ2.to_inf_left)
+          (le_normalizer_inf_of (hKH.trans hQn) Subgroup.le_normalizer) (hQ2.to_inf_left)
       have hKnorm : (K.subgroupOf Mc).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hKMc).mpr hKn
       exact CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 K Mc hKMc

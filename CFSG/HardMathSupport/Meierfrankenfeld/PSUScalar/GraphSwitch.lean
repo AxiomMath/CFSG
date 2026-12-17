@@ -70,7 +70,7 @@ theorem finrank_matFix_submatrix {k I I' : Type*} [Field k] [Fintype I] [Decidab
     have hcomp : ∀ u : I' → k, (u ∘ e) ∘ e.symm = u := fun u => funext fun b => by simp
     constructor
     · rintro ⟨v, hv, rfl⟩ i
-      rw [LinearEquiv.coe_coe, hL, submatrix_mulVec_equiv, hcomp, (mem_matFix T v).mp hv i]
+      rw [LinearEquiv.coe_toLinearMap, hL, submatrix_mulVec_equiv, hcomp, (mem_matFix T v).mp hv i]
     · intro h
       refine ⟨w ∘ e.symm, (mem_matFix T _).mpr fun i => ?_, ?_⟩
       · have h' := h i
@@ -78,7 +78,7 @@ theorem finrank_matFix_submatrix {k I I' : Type*} [Field k] [Fintype I] [Decidab
         funext b
         have := congrFun h' (e.symm b)
         simpa using this
-      · rw [LinearEquiv.coe_coe, hL]
+      · rw [LinearEquiv.coe_toLinearMap, hL]
         funext a
         simp
   rw [← hmap, LinearEquiv.finrank_map_eq]

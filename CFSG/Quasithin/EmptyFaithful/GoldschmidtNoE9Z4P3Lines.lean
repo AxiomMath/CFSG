@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,47 +13,6 @@ namespace E9P2.Lines
 variable {Y : Type*} [Group Y]
 
 @[expose] def lines (K : Subgroup Y) : Set (Subgroup Y) := {A | A ≤ K ∧ Nat.card A = 3}
-
-theorem eq_one_or_eq_or_eq_inv {A : Subgroup Y} (hA : Nat.card A = 3) {a x : Y} (ha : a ∈ A)
-    (ha1 : a ≠ 1) (hx : x ∈ A) : x = 1 ∨ x = a ∨ x = a⁻¹ := by
-  have hord : orderOf a = 3 := by
-    have h1 : orderOf a ∣ 3 := hA ▸ Subgroup.orderOf_dvd_natCard A ha
-    rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) ha1
-    · exact h
-  have hfin : Finite A := Nat.finite_of_card_ne_zero (by omega)
-  have hz : Subgroup.zpowers a = A :=
-    Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ha) (by rw [Nat.card_zpowers, hord, hA])
-  rw [← hz] at hx
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ha3 : a ^ 3 = 1 := hord ▸ pow_orderOf_eq_one a
-  have hmod : a ^ n = a ^ (n % 3) := by
-    have := zpow_mod_orderOf a n
-    rw [hord, Nat.cast_ofNat] at this
-    exact this.symm
-  rw [hmod]
-  have hcases : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases hcases with h | h | h
-  · left; rw [h, zpow_zero]
-  · right; left; rw [h, zpow_one]
-  · right; right; rw [h]
-    refine eq_inv_of_mul_eq_one_left ?_
-    rw [← zpow_add_one]
-    simpa using ha3
-
-theorem exists_ne_one_of_card_eq_three {A : Subgroup Y} (hA : Nat.card A = 3) :
-    ∃ a ∈ A, a ≠ 1 := by
-  by_contra h
-  have h1 : ∀ a ∈ A, a = 1 := fun a ha => by_contra fun h1 => h ⟨a, ha, h1⟩
-  rw [(Subgroup.eq_bot_iff_forall A).mpr h1, Subgroup.card_bot] at hA
-  omega
-
-theorem eq_one_of_eq_inv {k : Y} (hk3 : k ^ 3 = 1) (h : k = k⁻¹) : k = 1 := by
-  have h2 : k ^ 2 = 1 := by
-    rw [pow_two]
-    exact mul_eq_one_iff_eq_inv.mpr h
-  calc k = k ^ 3 * (k ^ 2)⁻¹ := by group
-    _ = 1 := by rw [hk3, h2]; simp
 
 theorem zpowers_mem_lines {K : Subgroup Y} {k : Y} (hk : k ∈ K) (hk3 : k ^ 3 = 1) (hk1 : k ≠ 1) :
     Subgroup.zpowers k ∈ lines K :=
@@ -74,7 +35,7 @@ theorem card_lines {K : Subgroup Y} (h9 : Nat.card K = 9) (hexp : ∀ k ∈ K, k
     ext A
     constructor
     · intro hA
-      obtain ⟨a, haA, ha1⟩ := exists_ne_one_of_card_eq_three hA.2
+      obtain ⟨a, haA, ha1⟩ := exists_ne_one_of_card_three hA.2
       refine Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨⟨a, hA.1 haA⟩, (hmemS _).mpr ha1, ?_⟩)
       have hfin : Finite A := Nat.finite_of_card_ne_zero (by rw [hA.2]; omega)
       refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr haA) ?_
@@ -87,7 +48,7 @@ theorem card_lines {K : Subgroup Y} (h9 : Nat.card K = 9) (hexp : ∀ k ∈ K, k
     obtain ⟨a, haS, rfl⟩ := Finset.mem_image.mp hA
     have ha1 : (a : Y) ≠ 1 := (hmemS a).mp haS
     have hline := zpowers_mem_lines a.2 (hexp a a.2) ha1
-    have hinv : a⁻¹ ≠ a := fun h => ha1 (eq_one_of_eq_inv (hexp a a.2) (by
+    have hinv : a⁻¹ ≠ a := fun h => ha1 (eq_one_of_eq_inv_of_pow_three (hexp a a.2) (by
       have := congrArg Subtype.val h
       exact this.symm))
     have hfil : S.filter (fun k => f k = f a) = {a, a⁻¹} := by
@@ -97,7 +58,7 @@ theorem card_lines {K : Subgroup Y} (h9 : Nat.card K = 9) (hexp : ∀ k ∈ K, k
       · rintro ⟨hk, hfk⟩
         have hfk' : Subgroup.zpowers (k : Y) = Subgroup.zpowers (a : Y) := hfk
         have hmem : (k : Y) ∈ Subgroup.zpowers (a : Y) := hfk' ▸ Subgroup.mem_zpowers (k : Y)
-        rcases eq_one_or_eq_or_eq_inv hline.2 (Subgroup.mem_zpowers _) ha1 hmem with h | h | h
+        rcases eq_of_mem_card_three hline.2 (Subgroup.mem_zpowers _) ha1 hmem with h | h | h
         · exact absurd h ((hmemS k).mp hk)
         · exact Or.inl (Subtype.ext h)
         · exact Or.inr (Subtype.ext h)
@@ -120,11 +81,11 @@ theorem moves_line_of_sq_inverts {K : Subgroup Y} (hexp : ∀ k ∈ K, k ^ 3 = 1
     (hσ2 : ∀ k ∈ K, σ ^ 2 * k * σ⁻¹ ^ 2 = k⁻¹) {A : Subgroup Y} (hA : A ∈ lines K) :
     conjSub σ A ≠ A := by
   intro hfix
-  obtain ⟨a, haA, ha1⟩ := exists_ne_one_of_card_eq_three hA.2
+  obtain ⟨a, haA, ha1⟩ := exists_ne_one_of_card_three hA.2
   have haK : a ∈ K := hA.1 haA
   have hconj : σ * a * σ⁻¹ ∈ A := hfix ▸ mul_mem_conjSub haA
   have hs2 : σ ^ 2 * a * σ⁻¹ ^ 2 = a := by
-    rcases eq_one_or_eq_or_eq_inv hA.2 haA ha1 hconj with h | h | h
+    rcases eq_of_mem_card_three hA.2 haA ha1 hconj with h | h | h
     · exact absurd (by simpa using h) ha1
     · calc σ ^ 2 * a * σ⁻¹ ^ 2 = σ * (σ * a * σ⁻¹) * σ⁻¹ := by simp only [pow_two, mul_assoc]
         _ = a := by rw [h]; exact h
@@ -132,7 +93,7 @@ theorem moves_line_of_sq_inverts {K : Subgroup Y} (hexp : ∀ k ∈ K, k ^ 3 = 1
         _ = σ * a⁻¹ * σ⁻¹ := by rw [h]
         _ = (σ * a * σ⁻¹)⁻¹ := by group
         _ = a := by rw [h, inv_inv]
-  exact ha1 (eq_one_of_eq_inv (hexp a haK) (hs2.symm.trans (hσ2 a haK)))
+  exact ha1 (eq_one_of_eq_inv_of_pow_three (hexp a haK) (hs2.symm.trans (hσ2 a haK)))
 
 theorem centralizes_of_fixes_lines {K : Subgroup Y} (hexp : ∀ k ∈ K, k ^ 3 = 1) {g : Y}
     (hodd : ¬ 2 ∣ orderOf g) (hfix : ∀ A ∈ lines K, conjSub g A = A) :
@@ -146,7 +107,7 @@ theorem centralizes_of_fixes_lines {K : Subgroup Y} (hexp : ∀ k ∈ K, k ^ 3 =
   have hmem : g * k * g⁻¹ ∈ Subgroup.zpowers k :=
     hfix _ hline ▸ mul_mem_conjSub (Subgroup.mem_zpowers k)
   have hinv : g * k * g⁻¹ = k⁻¹ := by
-    rcases eq_one_or_eq_or_eq_inv hline.2 (Subgroup.mem_zpowers k) hk1 hmem with h | h | h
+    rcases eq_of_mem_card_three hline.2 (Subgroup.mem_zpowers k) hk1 hmem with h | h | h
     · exact absurd (by simpa using h) hk1
     · exact absurd h hne
     · exact h
@@ -172,7 +133,7 @@ theorem centralizes_of_fixes_lines {K : Subgroup Y} (hexp : ∀ k ∈ K, k ^ 3 =
       _ = g ^ (2 * m) * k⁻¹ * (g ^ (2 * m))⁻¹ := by rw [hinv]
       _ = (g ^ (2 * m) * k * (g ^ (2 * m))⁻¹)⁻¹ := by group
       _ = k⁻¹ := by rw [heven m]
-  exact hk1 (eq_one_of_eq_inv (hexp k hk) hkk)
+  exact hk1 (eq_one_of_eq_inv_of_pow_three (hexp k hk) hkk)
 
 section Action
 

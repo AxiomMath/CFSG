@@ -20,6 +20,7 @@ import CFSG.Models.PGLSimple
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.RankThree.PartTwo.Sec15.Item1424ProofFive
 import CFSG.RankThree.PartTwo.Sec15.Item1424ProofNotHJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -100,7 +101,7 @@ theorem diamondCharR_of_kf (hY4 : Y4LThreePiNHJR) (h152 : Item152R) (h153 : Item
     hRJ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J)
   have hXR : X ≤ Subgroup.normalizer (R : Set G) :=
     hXY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
-  have hMchar : CFSG.QuasithinUnique.CharTwo M := inf_centralizer_le_pCoreOf_of_fitting hF
+  have hMchar : CFSG.QuasithinUnique.CharTwo M := Sec19.SolSeven.inf_centralizer_le_of_fitting hF
   have hJsn : (J.subgroupOf M).IsSubnormal := ((mem_thetaComponentsIn_iff.mp hJM).2).2.1
   have hCV : J ⊓ Subgroup.centralizer (V : Set G) ≤ V :=
     CFSG.QuasithinUnique.CharTwo.of_isSubnormal hMchar (le_of_mem_thetaComponentsIn hJM) hJsn
@@ -134,7 +135,7 @@ theorem diamondCharR_of_kf (hY4 : Y4LThreePiNHJR) (h152 : Item152R) (h153 : Item
   have hO2V : CFSG.Open.pCoreOf 2 X ≤ V := by
     intro x hx
     have hxX : x ∈ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X hx
-    have hx' : (⟨x, hxX⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := (CFSG.mem_openPCoreOf_iff _).mp hx
+    have hx' : (⟨x, hxX⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := (Sec17.PropU.pu_mem_pCoreOf_iff _).mp hx
     have h1 : g ⟨x, hxX⟩ ∈ (CFSG.pCore 2 ↥X).map g := Subgroup.mem_map_of_mem g hx'
     rw [hNbot, Subgroup.mem_bot] at h1
     exact (mem_ker_secHom hXJ φ' ⟨x, hxX⟩).mp h1

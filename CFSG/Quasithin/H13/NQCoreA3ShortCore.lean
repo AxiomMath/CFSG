@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCoreA3Endpoint
 public import CFSG.Quasithin.SteinbergCDOddPlaneTools
 public import CFSG.LieType.Steinberg.Collection
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

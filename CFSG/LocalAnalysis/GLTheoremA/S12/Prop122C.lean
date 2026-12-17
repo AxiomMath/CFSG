@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop122B
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -31,11 +32,11 @@ theorem chev2_J (h : NbrCfg G m p B x L D K y J) (hin : Inputs122 G p) : IsChevS
       h.cfg.tri.bmax.1 (std_inner h.cfg hcom) (h.two_le_index hcom) with hch | ⟨hp3, hcat⟩
   · exact hnc hch
   · subst hp3
-    rcases catalogIs_or hcat with hA6 | hcat
+    rcases KSubT.catalogIs_or hcat with hA6 | hcat
     · exact not_A6 h.cfg hin.l121 hin.disj hA6
-    rcases catalogIs_or hcat with hA8 | hcat
+    rcases KSubT.catalogIs_or hcat with hA8 | hcat
     · exact hnc (chev2_of_A8 h hin rfl hA8)
-    rcases catalogIs_or hcat with hG2 | hU42
+    rcases KSubT.catalogIs_or hcat with hG2 | hU42
     ·
       have hyL : y ∈ Subgroup.normalizer (L : Set G) := h.cfg.tri.norm h.yB
       have hnc3 : ¬ CentMod 3 L y := fun hc => h.y_not_mem ((h.cfg.tri.cent h.cfg.ctx y h.yB).1 hc)
@@ -72,7 +73,7 @@ theorem qs_J (h : NbrCfg G m p B x L D K y J) (hin : Inputs122 G p) : CFSG.Open.
   have hcom := hin.l121.common
   have hKJ : K ≤ J := by
     rw [← ky_eq_J h hin]
-    exact le_closureIn_self K _
+    exact T173S.le_closureIn_self K _
   refine h.cfg.ctx.ctx.stage9.2 B y J h.bmax h.yB h.y_ne_one h.J_comp hBJ h.J_cent hchev ?_
   by_cases hG : IsGB p B J
   · exact Or.inr (Or.inl hG)
@@ -143,9 +144,9 @@ theorem half_J (h : NbrCfg G m p B x L D K y J) (hin : Inputs122 G p) : Half122 
           rwa [hJ] at this
         have hnc : ¬ CentMod p J x := fun hc => h.not_cent_x hc.2
         rcases hin.l102.i155 h.cfg.prime h.cfg.odd _ J x b hKy h.J_comp hchev
-            (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute h.cfg.elem h.cfg.xD h.y_mem_D))
+            (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm h.cfg.elem h.cfg.xD h.y_mem_D))
             (h.cfg.elem.2 x h.cfg.xD) hbp
-            (isElemAbelian_commute h.cfg.tri.bmax.1 h.cfg.tri.mem hbB) hbx hbN (fun _ => ⟨hxi, hfb⟩) K hKx
+            (RankThreeUC.S15.tiPair_comm h.cfg.tri.bmax.1 h.cfg.tri.mem hbB) hbx hbN (fun _ => ⟨hxi, hfb⟩) K hKx
             (B_norm_K h.cfg hbB) with ⟨hNI, -⟩ | ⟨hnot, -⟩
         · exact hNI.2 (innDiagOn_mono (std_inner h.cfg hcom) (Subgroup.zpowers_le.2 hbB))
         · exact hnot ⟨hxJ, hnc⟩

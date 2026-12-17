@@ -59,7 +59,7 @@ theorem ff_invType_reflPair (hQ : Q.Nondegenerate) {v u : V} (hv : Q v ≠ 0) (h
   have ev : Units.mk0 (Q v) hv = 1 := Units.ext (by rw [Units.val_mk0, hQv, Units.val_one])
   have eu : Units.mk0 (Q u) hu = -1 :=
     Units.ext (by rw [Units.val_mk0, hQu, Units.val_neg, Units.val_one])
-  rw [ev, eu, map_one, aux_toSign_neg_one]
+  rw [ev, eu, map_one, toSign_neg_one]
   norm_num
 
 theorem ff_invType_reflQuad (hQ : Q.Nondegenerate) {g₂ g₃ : OGroup Q} (hg₂ : g₂ * g₂ = 1)

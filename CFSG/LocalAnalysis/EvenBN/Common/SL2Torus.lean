@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -164,10 +165,6 @@ theorem diagSL_conj_lowerUnipotent (μ : kˣ) (c : k) :
     simp [coe_diagSL, coe_lowerUnipotent, Matrix.mul_apply, Fin.sum_univ_two]
   ring
 
-theorem eq_of_coe_eq {x y : SL(2, k)}
-    (h : (x : Matrix (Fin 2) (Fin 2) k) = (y : Matrix (Fin 2) (Fin 2) k)) : x = y :=
-  Subtype.ext h
-
 theorem coe_diagSL_conj (μ : kˣ) (x : SL(2, k)) :
     ((diagSL μ * x * (diagSL μ)⁻¹ : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) =
       !![(x : Matrix (Fin 2) (Fin 2) k) 0 0, (μ : k) ^ 2 * (x : Matrix (Fin 2) (Fin 2) k) 0 1;
@@ -282,7 +279,7 @@ theorem units_inv_ne_self {μ : kˣ} (hμ : μ ≠ 1) : (μ : k)⁻¹ ≠ μ := 
 
 theorem odd_card_sub_one [Finite k] : Odd (Nat.card k - 1) := by
   have : Fintype k := Fintype.ofFinite k
-  obtain ⟨r, hr⟩ := (CharP.cast_eq_zero_iff k 2 _).1 (FiniteField.cast_card_eq_zero k)
+  obtain ⟨r, hr⟩ := (CharP.cast_eq_zero_iff k 2 _).1 (Nat.cast_card_eq_zero k)
   have hq : 1 < Fintype.card k := Fintype.one_lt_card
   rw [Nat.card_eq_fintype_card]
   exact ⟨r - 1, by omega⟩
@@ -435,14 +432,14 @@ theorem eq_upperSL_or_eq_lowerSL [Finite k] {W : Subgroup SL(2, k)}
     right
     refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_lowerSL, hW])
     obtain ⟨c, rfl⟩ := hmem x hx
-    refine mem_lowerSL_iff.2 ⟨-(r ^ 2 * c), eq_of_coe_eq ?_⟩
+    refine mem_lowerSL_iff.2 ⟨-(r ^ 2 * c), sl_eq ?_⟩
     rw [coe_mkSL_conj_unipotent, coe_lowerUnipotent]
     simp
   · subst hr
     left
     refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_upperSL, hW])
     obtain ⟨c, rfl⟩ := hmem x hx
-    refine mem_upperSL_iff.2 ⟨p ^ 2 * c, eq_of_coe_eq ?_⟩
+    refine mem_upperSL_iff.2 ⟨p ^ 2 * c, sl_eq ?_⟩
     rw [coe_mkSL_conj_unipotent, coe_unipotent]
     simp
 

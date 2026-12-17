@@ -48,6 +48,7 @@ public import Certificates.Certificate117
 public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -114,7 +115,7 @@ theorem isToral_of_abelianPreimage
   obtain ⟨g, hg, hEM, hS4⟩ :=
     CFSG.StandardType.E6NonToralThree.exists_conj_regular (L := GGL) (ℓ := 2)
       (by norm_num : (2 : ℕ) ≠ 3)
-      (CFSG.LieType.AlgebraicGroups.isAlgebraic_zmod_of_isAlgClosure 2 (ZMod 2) GGL)
+      (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' 2 (ZMod 2) GGL)
       hEa hEfin hAab
   let A_W : Subgroup (WeylGroup Tag.E6) :=
     ((weylQuotientHom Tag.E6 GGL).comp (Subgroup.inclusion hEM)).range

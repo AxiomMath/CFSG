@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec21.Item211ProofHeis
 import CFSG.RankThree.PartTwo.KFacts.KS12Moves
 import CFSG.Monster.B.TwoA.Fischer.M22Aut
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.RankThree.PartTwo.Sec10.HWNormalizes
 
 public section
 
@@ -128,31 +133,6 @@ theorem nine_le_card_of_not_mem_zpowers {X : Type*} [Group X] {S : Subgroup X} [
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_closure_pair_le_nine {c d : G} (hcd : c * d = d * c) (hc3 : c ^ 3 = 1)
-    (hd3 : d ^ 3 = 1) : Nat.card (Subgroup.closure ({c, d} : Set G)) ≤ 9 := by
-  have hcK : c ∈ Subgroup.closure ({c, d} : Set G) := Subgroup.subset_closure (by simp)
-  have hdK : d ∈ Subgroup.closure ({c, d} : Set G) := Subgroup.subset_closure (by simp)
-  let f : Fin 3 × Fin 3 → Subgroup.closure ({c, d} : Set G) := fun p =>
-    ⟨c ^ p.1.val * d ^ p.2.val, Subgroup.mul_mem _ (Subgroup.pow_mem _ hcK _)
-      (Subgroup.pow_mem _ hdK _)⟩
-  have hf : Function.Surjective f := by
-    rintro ⟨z, hz⟩
-    obtain ⟨m, n, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hcd hz
-    have hc3' : c ^ (3 : ℤ) = 1 := by
-      rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hc3]
-    have hd3' : d ^ (3 : ℤ) = 1 := by
-      rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hd3]
-    have hm0 : 0 ≤ m % 3 := Int.emod_nonneg _ (by norm_num)
-    have hn0 : 0 ≤ n % 3 := Int.emod_nonneg _ (by norm_num)
-    refine ⟨(⟨(m % 3).toNat, by omega⟩, ⟨(n % 3).toNat, by omega⟩), Subtype.ext ?_⟩
-    simp only [f]
-    rw [zpow_eq_zpow_emod m hc3', zpow_eq_zpow_emod n hd3', ← zpow_natCast, ← zpow_natCast,
-      Int.toNat_of_nonneg hm0, Int.toNat_of_nonneg hn0]
-  calc Nat.card (Subgroup.closure ({c, d} : Set G)) ≤ Nat.card (Fin 3 × Fin 3) :=
-        Nat.card_le_card_of_surjective f hf
-    _ = 9 := by simp
-
 theorem closure_triple_eq_of_card {A : Subgroup G} (hA3 : IsPGroup 3 A) (h27 : Nat.card A = 27)
     {c x y : G} (hcA : c ∈ A) (hxA : x ∈ A) (hyA : y ∈ A) (hc3 : orderOf c = 3)
     (hxc : x ∉ Subgroup.zpowers c) (hy : y ∉ Subgroup.closure ({c, x} : Set G)) :
@@ -172,10 +152,10 @@ theorem closure_triple_eq_of_card {A : Subgroup G} (hA3 : IsPGroup 3 A) (h27 : N
       intro z hz
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢
       tauto)
-  have h1 := Item211Proof.three_mul_card_le_of_lt (hA3.to_le hB) hcB (fun h => hxc (by
+  have h1 := three_mul_card_le_of_lt (hA3.to_le hB) hcB (fun h => hxc (by
     rw [h]
     exact Subgroup.subset_closure (by simp)))
-  have h2 := Item211Proof.three_mul_card_le_of_lt (hA3.to_le hT) hBT (fun h => hy (by
+  have h2 := three_mul_card_le_of_lt (hA3.to_le hT) hBT (fun h => hy (by
     rw [h]
     exact Subgroup.subset_closure (by simp)))
   rw [Nat.card_zpowers, hc3] at h1
@@ -216,12 +196,12 @@ theorem factorization_card_eq_three {L : Type*} [Group L]
     (hT : Sec4.IsTripleCover (L ⧸ aschbacherSolvableCore 3 L) Blueprint.NativeSporadic.M22) :
     (Nat.card L).factorization 3 = 3 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 L)
-  have h2 := KFacts.card_of_isTripleCover hT
+  have h2 := Sec15.card_of_isTripleCover hT
   rw [CFSG.Sporadic.Mathieu.card_M22] at h2
   have h3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
     three_not_dvd_card_aschbacherSolvableCore
   have hθ0 : Nat.card (aschbacherSolvableCore 3 L) ≠ 0 := Nat.card_pos.ne'
-  rw [h1, h2, Nat.factorization_mul (by norm_num) hθ0, Finsupp.add_apply,
+  rw [h1, h2, Nat.factorization_mul (by norm_num) hθ0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h3, add_zero,
     show (443520 : ℕ) = 9 * 49280 by norm_num]
   exact KFacts.factorization_three_mul_nine_mul (by norm_num)
@@ -392,7 +372,7 @@ theorem normalizer_le_of_isTripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     have hcZ : (⟨c, hcL⟩ : L) ∈ Subgroup.center L := Subgroup.mem_center_iff.mpr fun l =>
       Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp (hLC l.2))
     have hc3' : orderOf (⟨c, hcL⟩ : L) = 3 := by rw [Subgroup.orderOf_mk]; exact hc3
-    apply KFacts.not_isMulCommutative_sylow_of_perfect hLperf' hcZ hc3' S₀
+    apply not_isMulCommutative_sylow_of_perfect hLperf' hcZ hc3' S₀
     rw [hS₀]
     refine ⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩
     have hx : ((x : L) : G) ∈ S := Subgroup.mem_subgroupOf.mp x.2
@@ -428,7 +408,7 @@ theorem normalizer_le_of_isTripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
       have h2 : s⁻¹ * ((s₀⁻¹ * x) * s * (s₀⁻¹ * x)⁻¹) ∈ Q :=
         Q.mul_mem (Q.inv_mem (hSQ hs)) (Q.mul_mem (Q.mul_mem hkQ (hSQ hs)) (Q.inv_mem hkQ))
       have h3 : s⁻¹ * ((s₀⁻¹ * x) * s * (s₀⁻¹ * x)⁻¹) ∈ (⊥ : Subgroup G) := by
-        rw [← Sec12.inf_inSubgroup_theta_eq_bot hQ3 (L := L)]
+        rw [← Sec6.Res611E81.inf_theta_eq_bot hQ3 (L := L)]
         exact ⟨h2, h1⟩
       rw [Subgroup.mem_bot] at h3
       have h4 : (s₀⁻¹ * x) * s * (s₀⁻¹ * x)⁻¹ = s := (inv_mul_eq_one.mp h3).symm
@@ -456,9 +436,9 @@ theorem normalizer_le_of_isTripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   set WH := Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (Subgroup.zpowers c : Set G)
     with hWH
   have hAWH : A ≤ WH := fun a ha =>
-    ⟨Subgroup.le_normalizer ha, Sec12.mem_normalizer_zpowers_of_commute (hcommA a ha c hcA)⟩
+    ⟨Subgroup.le_normalizer ha, LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcommA a ha c hcA)⟩
   have hSWH : S ≤ WH := fun s hs =>
-    ⟨hSA hs, Sec12.mem_normalizer_zpowers_of_commute
+    ⟨hSA hs, LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       (Subgroup.mem_centralizer_singleton_iff.mp (hLC (hSL hs)))⟩
   have hAS3 : IsPGroup 3 (A ⊔ S : Subgroup G) := hQ3.to_le (sup_le hAQ hSQ)
   obtain ⟨P₀, hP₀⟩ := (hAS3.comap_subtype (K := WH)).exists_le_sylow
@@ -478,10 +458,10 @@ theorem normalizer_le_of_isTripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     obtain ⟨g, hgN, hgP, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
     have hgc : g * c = c * g := Subgroup.mem_centralizer_singleton_iff.mp (hPC hgP)
     refine ⟨Subtype.ext ?_, fun x => ?_⟩
-    · rw [Sec4.normalizerMonoidHom_apply_coe]
+    · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       change g * c * g⁻¹ = c
       rw [hgc, mul_inv_cancel_right]
-    · rw [Sec12.mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+    · rw [Sec12.mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
         Subgroup.coe_inv]
       rw [← hCA]
       refine ⟨A.mul_mem ((Subgroup.mem_normalizer_iff.mp hgN x).mp x.2) (A.inv_mem x.2), ?_⟩
@@ -506,7 +486,7 @@ theorem normalizer_le_of_isTripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     intro h1
     apply hs₁x
     have h2 := congrArg (fun σ : MulAut A => ((σ ⟨x₁, hx₁A⟩ : A) : G)) h1
-    simp only [hτ₁, Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply] at h2
+    simp only [hτ₁, StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply] at h2
     calc s₁ * x₁ = (s₁ * x₁ * s₁⁻¹) * s₁ := by group
       _ = x₁ * s₁ := by rw [h2]
   obtain ⟨x₂, hx₂A, hx₂c, hx₂fix⟩ :
@@ -583,7 +563,7 @@ theorem normalizer_le_of_isTripleCover (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
     by_contra hcon
     push Not at hcon
     have h1 := Subgroup.card_le_of_le (show A ≤ Subgroup.closure ({c, x₁} : Set G) from hcon)
-    have h2 := card_closure_pair_le_nine (hcommA c hcA x₁ hx₁A) (hexpA c hcA) (hexpA x₁ hx₁A)
+    have h2 := Sec10.card_closure_pair_le (hcommA c hcA x₁ hx₁A) (hexpA c hcA) (hexpA x₁ hx₁A)
     omega
   have hgen : Subgroup.closure ({c, x₁, y₀} : Set G) = A :=
     closure_triple_eq_of_card hA3 hA27 hcA hx₁A hy₀A hc3 hx₁c hy₀

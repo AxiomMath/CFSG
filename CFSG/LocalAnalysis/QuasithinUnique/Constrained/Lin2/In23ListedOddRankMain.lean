@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankSmall
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankLin3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankSp4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -38,9 +39,9 @@ theorem listedLin2OddRank
       obtain ⟨p, hp, hpd, hprk⟩ := exists_prime_pRank_psl3 (m := 2) (by norm_num) hn2
         ⟨F, inferInstance, inferInstance, hF, ⟨e⟩⟩
         (fun ℓ hℓ hdvd => exists_norm_elem_quot hs hl hZ hn2 hq hLK hℓ
-          (ne_two_of_dvd_two_pow_sub_one (by omega) hdvd) hdvd)
+          (uc22p218c_ne_two_of_dvd (by omega) hdvd) hdvd)
       exact ⟨p, hp, hpd, two_le_pRank_of_quot hp
-        (ne_two_of_dvd_two_pow_sub_one (by omega) hpd) hprk⟩
+        (uc22p218c_ne_two_of_dvd (by omega) hpd) hprk⟩
     · exact (false_cover_six hn2 hd hc e).elim
   · rcases hA7.1 with ⟨⟨e⟩⟩ | ⟨-, hc, ⟨e⟩⟩
     · exact (false_alt_seven hn2 hd e).elim

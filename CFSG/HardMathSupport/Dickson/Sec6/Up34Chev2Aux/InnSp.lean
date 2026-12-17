@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnL3
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnSpGen
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -158,7 +161,7 @@ theorem up34C2Inn_B_holds : Up34Chev2Inn FamB := by
     rw [hq2] at hK hadm
     have := hs
     obtain ⟨hx3, hx1, hnl⟩ := (up34Pumpup_iff _).1 hx
-    have hcen : Subgroup.center S = ⊥ := up34_center_eq_bot_of_simple hnab
+    have hcen : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
     have hxcube : x ^ 3 = 1 := by
       have h1 : MulAut.conj (x ^ 3) = 1 := by rw [map_pow]; exact hx3
       have h2 : x ^ 3 ∈ Subgroup.center S := by
@@ -183,7 +186,7 @@ theorem up34C2Inn_B_holds : Up34Chev2Inn FamB := by
       rw [h2, map_one]
     have : Finite (StatedProj (StatedSp r K)) := Finite.of_equiv S e0.toEquiv
     have h1 : NoL34Layer (MulAut.congr e0 (MulAut.conj x)) := by
-      rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj, ← hxy]
+      rw [congr_mulAutConj, ← hxy]
       exact noL34Layer_conj_sp CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
         hadm.2.1 (by omega) hK x' hx'3 hx'1
     exact hnl (noL34Layer_congr e0 h1)

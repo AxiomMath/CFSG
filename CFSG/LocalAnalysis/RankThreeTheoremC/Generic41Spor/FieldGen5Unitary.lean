@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Malle.Coordinator.SubfieldPairs.SUOddTwoBig
 public import CFSG.LieType.SeitzGeneration.HyperCoverUnitary
 public import CFSG.LieType.SeitzGeneration.OuterSUData
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.FieldGen5Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open CFSG.Open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.CTP CFSG.LieType.SeitzGeneration
-
-private theorem card_map_of_forall_eq_one {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    (A : Subgroup G) (hA : ∀ x ∈ A, φ x = 1 → x = 1) : Nat.card (A.map φ) = Nat.card A := by
-  have hinj : Function.Injective (φ.comp A.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hA x x.2 hx)
-  rw [show A.map φ = (φ.comp A.subtype).range by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]]
-  exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
 
 theorem exists_isElemAbelian_cube_of_statedClassicalModel_PSU {L : Type} [Group L] {n ℓ f p : ℕ}
     (hM : StatedClassicalModel L .PSU n ℓ f) (hp : p.Prime) (hp2 : p ≠ 2) (hn : 4 ≤ n)

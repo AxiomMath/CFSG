@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI6BFrat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,11 +14,6 @@ open scoped Pointwise commutatorElement
 open CFSG.LocalCores
 
 variable {H : Type} [Group H] [Finite H] {T : Sylow 2 H} {H₀ : Subgroup H}
-
-omit [Finite H] in
-theorem layer_eq_of_unique {K : Subgroup H} (hK : IsComponent K)
-    (huniq : ∀ K' : Subgroup H, IsComponent K' → K' = K) : layer H = K :=
-  le_antisymm (sSup_le fun L hL => (huniq L hL).le) (component_le_layer hK)
 
 theorem exists_noncentral_cent (F : KI6BFacts) (h : Cfg H T H₀)
     (hr : ∀ L : Subgroup H, IsComponent L → Open.pRank 2 L ≤ 1) {t : H} (htc : t ∈ center H)
@@ -30,7 +28,7 @@ theorem exists_noncentral_cent (F : KI6BFacts) (h : Cfg H T H₀)
   have hdata := component_data F h htc ht2 hK (hr K hK)
   have hQ : pCore 2 H ≤ zpowers t := by
     intro q hq
-    apply hcon q (Cfg.pCore_le_T T hq)
+    apply hcon q (Lemma37.QuasisimpleCore.BaseConfig.twoCore_le_sylow T hq)
     · rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact (h.pCore_comm_layer hq (component_le_layer hK hx)).symm
@@ -39,14 +37,14 @@ theorem exists_noncentral_cent (F : KI6BFacts) (h : Cfg H T H₀)
     intro K' hK'
     by_contra hne
     obtain ⟨y', hy'K', hy'T, hy'4⟩ := exists_orderFour_mem F h htc ht2 hK' (hr K' hK')
-    have hcomm := components_commute hK hK' (fun h' => hne h'.symm)
+    have hcomm := RankThree.GF2n.Stroth80.comm_of_ne_component hK hK' (fun h' => hne h'.symm)
     apply not_mem_zpowers_of_orderOf_four ht2 hy'4
     apply hcon y' hy'T
     · rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact hcomm x hx y' hy'K'
     · exact hlayerF (component_le_layer hK' hy'K')
-  have hlayer : layer H = K := layer_eq_of_unique hK huniq
+  have hlayer : layer H = K := GLS.Stage2.Signalizer.Ivk8.P2S2.layer_eq_of_forall_eq hK huniq
   have htK : t ∈ K := hdata.1
   have hFK : generalizedFitting H ≤ K := by
     refine sup_le ?_ hlayer.le
@@ -105,7 +103,7 @@ theorem mem_normalizer_sup_of_centralizes {A B : Subgroup H}
   have key : ∀ k : H, k ∈ normalizer (A : Set H) → (∀ b ∈ B, k * b = b * k) →
       ∀ g ∈ A ⊔ B, k * g * k⁻¹ ∈ A ⊔ B := by
     intro k hkA hkB g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := SU1.mem_sup_of_commute hAB hg
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hAB hg
     have h1 : k * a * k⁻¹ ∈ A := ((Subgroup.mem_normalizer_iff.mp hkA) a).mp ha
     have h2 : k * b * k⁻¹ = b := by rw [hkB b hb]; group
     have : k * (a * b) * k⁻¹ = (k * a * k⁻¹) * (k * b * k⁻¹) := by group
@@ -166,33 +164,6 @@ theorem normalizer_le_H₀ (F : KI6BFacts) (h : Cfg H T H₀)
     exact ((Commute.zpow_right (show Commute a x from this) n)).eq
 
 
-omit [Finite H] in
-theorem coe_mem_normalizer_map {K : Subgroup H} (W' : Subgroup ↥K) {k : ↥K}
-    (hk : k ∈ normalizer (W' : Set ↥K)) :
-    (k : H) ∈ normalizer ((W'.map K.subtype : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    refine ⟨k * w * k⁻¹, ((Subgroup.mem_normalizer_iff.mp hk) w).mp hw, ?_⟩
-    simp
-  · rintro ⟨w, hw, hwx⟩
-    have hwx' : (w : H) = (k : H) * x * (k : H)⁻¹ := hwx
-    have hxeq : x = (k : H)⁻¹ * (w : H) * (k : H) := by rw [hwx']; group
-    have hxK : x ∈ K := by
-      rw [hxeq]
-      exact K.mul_mem (K.mul_mem (K.inv_mem k.2) w.2) k.2
-    refine ⟨⟨x, hxK⟩, ?_, rfl⟩
-    have h1 : (⟨x, hxK⟩ : ↥K) = k⁻¹ * w * k := by
-      apply Subtype.ext
-      simpa using hxeq
-    show (⟨x, hxK⟩ : ↥K) ∈ W'
-    rw [h1]
-    have h3 := (Subgroup.mem_normalizer_iff.mp hk) (k⁻¹ * w * k)
-    have h2 : k * (k⁻¹ * w * k) * k⁻¹ = w := by group
-    rw [h3, h2]
-    exact hw
-
 theorem component_sl25 (F : KI6BFacts) (h : Cfg H T H₀)
     (hr : ∀ L : Subgroup H, IsComponent L → Open.pRank 2 L ≤ 1) {t : H} (htc : t ∈ center H)
     (ht2 : orderOf t = 2) {K : Subgroup H} (hK : IsComponent K) (hKH : ¬ K ≤ H₀) :
@@ -226,7 +197,7 @@ theorem component_sl25 (F : KI6BFacts) (h : Cfg H T H₀)
       obtain ⟨y, hyW, hy4⟩ := exists_orderOf_four_of_card hWp hWcard (fun a ha b hb ha2 hb2 =>
         (hdata.2.1 a (hWK ha) ha2).trans (hdata.2.1 b (hWK hb) hb2).symm)
       exact normalizer_le_H₀ F h hr htc ht2 hK hWT hWK ⟨y, hyW, hy4⟩ k.2
-        (coe_mem_normalizer_map W' hk)
+        (normalizer_map_subtype_mem W' hk)
   exact ⟨h5, F.sl25 ↥K hK.1 hrk hZ h5⟩
 
 end CFSG.GH74.Uniqueness.SU.K.R6

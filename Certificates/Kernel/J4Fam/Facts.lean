@@ -7,6 +7,7 @@ public import Certificates.Kernel.J4Fam.Levels
 public import Certificates.Kernel.J4Fam.Close
 public import Certificates.Kernel.J4Fam.Bounds
 public import CFSG.Certificates.Kernel.J4FamSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -47,14 +48,10 @@ theorem row_spec {i : Nat} (hi : i < 191) :
       (comT (INV.getD i []) (INV.getD j []) = false → (PTL.getD i []).getD j 0 = 0) :=
   rowOK_spec INV_spec.2.2.2 pp_ok tt_ok wall_ok hi (rows_ok i hi)
 
-theorem getD_map_range {α : Type} (f : Nat → α) {n i : Nat} (hi : i < n) (d : α) :
-    ((List.range n).map f).getD i d = f i := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
-
 theorem commMasks_getD {i : Nat} (hi : i < 191) : commMasks.getD i 0 = CML.getD i 0 := by
   rw [(row_spec hi).1]
   unfold commMasks
-  rw [nInv_eq, getD_map_range _ hi]
+  rw [nInv_eq, CFSG.g2d_getD_map_range _ hi]
   congr 1
   apply List.filter_congr
   intro j _
@@ -75,7 +72,7 @@ theorem prodIdx_eq {i j : Nat} (hi : i < 191) (hj : j < 191) :
   obtain ⟨-, -, -, -, h5⟩ := row_spec hi
   obtain ⟨hc1, hc0⟩ := h5 j hj
   unfold prodIdx prodTab
-  rw [nInv_eq, getD_map_range _ hi, getD_map_range _ hj, commutes_eq, inv_eq, inv_eq, invs_eq]
+  rw [nInv_eq, CFSG.g2d_getD_map_range _ hi, CFSG.g2d_getD_map_range _ hj, commutes_eq, inv_eq, inv_eq, invs_eq]
   cases hc : comT (INV.getD i []) (INV.getD j [])
   · rw [hc0 hc]
     rfl
@@ -238,7 +235,7 @@ theorem fix_spec {i : Nat} (hi : i < 191) :
 
 theorem fixLists_getD {i : Nat} (hi : i < 191) : fixLists.getD i [] = FLL.getD i [] := by
   unfold fixLists
-  rw [nInv_eq, getD_map_range _ hi, (fix_spec hi).2]
+  rw [nInv_eq, CFSG.g2d_getD_map_range _ hi, (fix_spec hi).2]
   unfold fixList
   apply List.filter_congr
   intro c hc

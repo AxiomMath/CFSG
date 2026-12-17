@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote81L6.PiDihedral
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitDihedralAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,9 +13,6 @@ open DihedralGroup
 section End
 
 variable {G : Type*} [Group G]
-
-theorem mulAut_pow_apply_succ (y : MulAut G) (n : ℕ) (g : G) :
-    (y ^ (n + 1)) g = y ((y ^ n) g) := by simp [pow_succ']
 
 theorem mulAut_pow_apply_succ' (y : MulAut G) (n : ℕ) (g : G) :
     (y ^ (n + 1)) g = (y ^ n) (y g) := by simp [pow_succ]

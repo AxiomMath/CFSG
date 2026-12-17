@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Core
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,9 +64,6 @@ section Bar
 
 variable {G : Type} [Group G]
 
-theorem barIn_mono {H X Y : Subgroup G} (h : X ≤ Y) : barIn H X ≤ barIn H Y :=
-  Subgroup.map_mono (Subgroup.comap_mono h)
-
 variable [Finite G]
 
 theorem oddCore_le_pPrimeCoreOf_of_fitting {z : G} {M : Subgroup G} (hCM : Cen z ≤ M) (hz : z ^ 2 = 1)
@@ -73,7 +71,7 @@ theorem oddCore_le_pPrimeCoreOf_of_fitting {z : G} {M : Subgroup G} (hCM : Cen z
   have hAC : OddCore z ≤ Cen z := Subgroup.map_subtype_le _
   have hAM : OddCore z ≤ M := hAC.trans hCM
   have hnormA : Cen z ≤ normalizer ((OddCore z : Subgroup G) : Set G) :=
-    le_normalizer_map_subtype (Cen z) (pPrimeCore 2 ↥(Cen z))
+    uc22s218_le_normalizer_map_subtype (Cen z) (pPrimeCore 2 ↥(Cen z))
   have hbot : barIn M (OddCore z) = ⊥ := by
     refine eq_bot_of_normal_odd_of_fitting_sq (B := barIn M (Cen z)) (barIn_mono hAC) ?_ ?_ ?_
     · rintro b ⟨⟨c, hcM⟩, hc, rfl⟩ n ⟨⟨a, haM⟩, ha, rfl⟩

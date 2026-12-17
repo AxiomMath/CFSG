@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Min
 import CFSG.Quasithin.Background.ConjTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -23,18 +25,6 @@ private theorem card_mul_fixV_map_conj_bstar (A : Subgroup (MulAut W)) (g : MulA
   rw [CFSG.Quasithin.ConjTransport.card_fixV_map_conj A g,
     Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
-private theorem conj_comp_conj_inv_bstar (g : MulAut W) :
-    (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-      MonoidHom.id (MulAut W) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-private theorem conj_inv_comp_conj_bstar (g : MulAut W) :
-    (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id (MulAut W) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 private theorem map_sSup_le_of_forall_bstar {S : Set (Subgroup (MulAut W))} {g : MulAut W}
     (hS : ∀ A ∈ S, A.map (MulAut.conj g).toMonoidHom ∈ S) :
     (sSup S).map (MulAut.conj g).toMonoidHom ≤ sSup S := by
@@ -42,20 +32,6 @@ private theorem map_sSup_le_of_forall_bstar {S : Set (Subgroup (MulAut W))} {g :
   refine sSup_le fun A hA => ?_
   rw [← Subgroup.map_le_iff_le_comap]
   exact le_sSup (hS A hA)
-
-private theorem map_sSup_eq_of_forall_mem_bstar {S : Set (Subgroup (MulAut W))} {g : MulAut W}
-    (hS : ∀ A ∈ S, A.map (MulAut.conj g).toMonoidHom ∈ S)
-    (hS' : ∀ A ∈ S, A.map (MulAut.conj g⁻¹).toMonoidHom ∈ S) :
-    (sSup S).map (MulAut.conj g).toMonoidHom = sSup S := by
-  refine le_antisymm (map_sSup_le_of_forall_bstar hS) ?_
-  have hle' := map_sSup_le_of_forall_bstar hS'
-  calc sSup S = (sSup S).map (MonoidHom.id (MulAut W)) := (Subgroup.map_id _).symm
-    _ = (sSup S).map ((MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom) := by
-          rw [conj_comp_conj_inv_bstar g]
-    _ = ((sSup S).map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-          rw [Subgroup.map_map]
-    _ ≤ (sSup S).map (MulAut.conj g).toMonoidHom :=
-          Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hle'
 
 theorem map_conj_mem_pstarSet {Y : Subgroup (MulAut W)} {A : Subgroup (MulAut W)}
     (hA : A ∈ PstarSet Y) {g : MulAut W} (hg : g ∈ Y) :
@@ -129,16 +105,13 @@ theorem o2Trivial_of_normal [Finite W] {Y K : Subgroup (MulAut W)} (hY : O2Trivi
   rw [hbot] at hPle
   exact le_bot_iff.mp hPle
 
-theorem gomiGstar0_le (Y : Subgroup (MulAut W)) : gomiGstar0 Y ≤ Y :=
-  sSup_le fun _ hA => hA.1.1.1
-
 theorem gomiGstar0_subgroupOf_normal (Y : Subgroup (MulAut W)) :
     ((gomiGstar0 Y).subgroupOf Y).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (gomiGstar0_le Y)]
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change (sSup (gomiPstar0Set Y)).map (MulAut.conj g).toMonoidHom = sSup (gomiPstar0Set Y)
-  exact map_sSup_eq_of_forall_mem_bstar
+  exact map_sSup_eq_of_maps
     (fun A hA => map_conj_mem_gomiPstar0Set hA hg)
     (fun A hA => map_conj_mem_gomiPstar0Set hA (Y.inv_mem hg))
 
@@ -151,7 +124,7 @@ theorem gomiGstar1_subgroupOf_normal (Y : Subgroup (MulAut W)) :
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change (sSup (gomiPstar1Set Y)).map (MulAut.conj g).toMonoidHom = sSup (gomiPstar1Set Y)
-  exact map_sSup_eq_of_forall_mem_bstar
+  exact map_sSup_eq_of_maps
     (fun A hA => map_conj_mem_gomiPstar1Set hA hg)
     (fun A hA => map_conj_mem_gomiPstar1Set hA (Y.inv_mem hg))
 

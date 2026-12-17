@@ -81,11 +81,11 @@ private theorem rckPOmegaMinus_blockTransport {F : Type} [Field F] [Finite F] [C
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ h₁ h₂)
       (Subgroup.inv_mem _ h₁)) (Subgroup.inv_mem _ h₂))
   have hJ'Ω : IsComponentOf (J'.map ι.toMonoidHom) ⁅BΩ, BΩ⁆ := by
-    have h := CFSG.isComponentOf_map_mulEquiv ι
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map ι
       ((CFSG.Assembly.isComponentOf_iff_open).1 hJ')
     rw [Subgroup.map_commutator, hBmap] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).2 h
-  have hperf : ⁅J', J'⁆ = J' := LayerFacts.ggCommutator_eq_of_isQuasisimple
+  have hperf : ⁅J', J'⁆ = J' := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J').1 hJ'.2.2)
   exact ⟨ι, (Subgroup.equivMapOfInjective B ι.toMonoidHom ι.injective).trans
     (MulEquiv.subgroupCongr hBmap), hBmap, hJ'Ω, hJ'G, hperf⟩
@@ -124,7 +124,7 @@ theorem rckClassicalModelID_POmegaMinus {X : Type} [Group X] [Finite X] {n f : �
     exact MonoidHom.mem_range.mpr ⟨s, rfl⟩
   have h8 : 8 ≤ Fintype.card (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
-  rcases rckBlockModel_Omega hf (Spin.quadMinus n (GaloisField 2 f) bq cq)
+  rcases omegaBlockModel_of_isPrimAdjIdemIn hf (Spin.quadMinus n (GaloisField 2 f) bq cq)
       (Spin.nondegenerate_polarBilin_quadMinus_of_finite n (GaloisField 2 f) hirr) h8 hb hsodd
       hε hJ'Ω with
     ⟨t, m, g, κ, ht, hg, hκ⟩ | ⟨m, Q, E, hEf, hEfin, hEch, hm, -, ⟨ΦΩ⟩⟩

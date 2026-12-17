@@ -7,6 +7,10 @@ import CFSG.Certificates.Kernel.PackSetSound
 public import CFSG.Certificates.Kernel.ArrBfsSim
 import CFSG.Certificates.Kernel.U43Pk.Sound
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.Mat3Sound
 
 public section
 
@@ -14,11 +18,6 @@ namespace CFSG.KS.LocLn
 
 open CFSG.KD.LocLn CFSG.KC.Enum CFSG.KC.Ord CFSG.KS.Ord
 open CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.Loc Matrix
-
-theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
 
 structure KitF (K : Kit) : Prop where
   consts : constsOK 3 8 K.S K.n 5 K.L K.H K.CM K.RM K.ONEh K.LV K.HV = true
@@ -33,17 +32,17 @@ structure KitF (K : Kit) : Prop where
 
 theorem kitF {K : Kit} (hK : kitOK K = true) : KitF K := by
   unfold kitOK at hK
-  obtain ⟨h1, hK⟩ := andB_true hK
-  obtain ⟨h2, hK⟩ := andB_true hK
-  obtain ⟨h3, hK⟩ := andB_true hK
-  obtain ⟨h4, hK⟩ := andB_true hK
-  obtain ⟨h5, hK⟩ := andB_true hK
-  obtain ⟨h6, hK⟩ := andB_true hK
-  obtain ⟨h7, h8⟩ := andB_true hK
+  obtain ⟨h1, hK⟩ := Mat3.andB_true3 hK
+  obtain ⟨h2, hK⟩ := Mat3.andB_true3 hK
+  obtain ⟨h3, hK⟩ := Mat3.andB_true3 hK
+  obtain ⟨h4, hK⟩ := Mat3.andB_true3 hK
+  obtain ⟨h5, hK⟩ := Mat3.andB_true3 hK
+  obtain ⟨h6, hK⟩ := Mat3.andB_true3 hK
+  obtain ⟨h7, h8⟩ := Mat3.andB_true3 hK
   have hc := h1
   unfold constsOK at h1
-  obtain ⟨-, h1⟩ := andB_true h1
-  obtain ⟨hS, -⟩ := andB_true h1
+  obtain ⟨-, h1⟩ := Mat3.andB_true3 h1
+  obtain ⟨hS, -⟩ := Mat3.andB_true3 h1
   have e5 : K.MA = 1 <<< K.D - 1 := Nat.eq_of_beq_eq_true h5
   rw [Nat.shiftLeft_eq, Nat.one_mul] at e5
   exact ⟨hc, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true hS, Nat.eq_of_beq_eq_true h3,
@@ -107,7 +106,7 @@ theorem dec_size (n P : ℕ) : (dec n P).size = 2 * (n * n) + 1 := by simp [dec]
 
 theorem dec_get {n P k : ℕ} (hk : k < 2 * (n * n) + 1) : (dec n P)[k]! = lane 8 P k := by
   unfold dec
-  rw [CFSG.KS.U43Pk.ofFn_get _ hk]
+  rw [getElem!_ofFn_nat _ hk]
 
 @[expose] def Cd (K : Kit) (P : ℕ) : Prop :=
   Canon 3 K.n 8 (hA K P) ∧ Canon 3 K.n 8 (hB K P) ∧ eps K P < 2
@@ -193,9 +192,6 @@ theorem arr_ext {n : ℕ} (hn : 0 < n) {x y : Array ℕ} (hxs : x.size = 2 * (n 
   rw [← getElem!_pos x k h1, ← getElem!_pos y k h2]
   exact key k (by omega)
 
-theorem lor_comm' (a b : ℕ) : a ||| b = b ||| a :=
-  Nat.eq_of_testBit_eq fun i => by simp [Bool.or_comm]
-
 theorem mk_eq {K : Kit} (F : KitF K) {a b e : ℕ} (ha : a < 2 ^ K.D) (hb : b < 2 ^ K.D) :
     mk K a b e = a + 2 ^ K.D * (b + 2 ^ K.D * e) := by
   change (a ||| b <<< K.D) ||| e <<< K.E2 = _
@@ -204,7 +200,7 @@ theorem mk_eq {K : Kit} (F : KitF K) {a b e : ℕ} (ha : a < 2 ^ K.D) (hb : b < 
     calc b * 2 ^ K.D + a < b * 2 ^ K.D + 2 ^ K.D := by omega
       _ = (b + 1) * 2 ^ K.D := by ring
       _ ≤ 2 ^ K.D * 2 ^ K.D := Nat.mul_le_mul_right _ hb
-  rw [lor_comm' a, ← Nat.shiftLeft_add_eq_or_of_lt ha, lor_comm',
+  rw [Nat.or_comm a, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.or_comm,
     ← Nat.shiftLeft_add_eq_or_of_lt h2, Nat.shiftLeft_eq, Nat.shiftLeft_eq, F.hE, Nat.pow_add]
   ring
 
@@ -260,7 +256,7 @@ theorem mulN_eq (K : Kit) (P Q : ℕ) : mulN K P Q =
     mk K (mulH K (hA K P) (if eps K P = 1 then hB K Q else hA K Q))
       (mulH K (hB K P) (if eps K P = 1 then hA K Q else hB K Q)) ((eps K P + eps K Q) % 2) := by
   unfold mulN
-  simp only [CFSG.KC.Pack.strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [beq_one_rec]
   by_cases h : eps K P = 1
   · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
@@ -332,7 +328,7 @@ theorem trH_eq (K : Kit) (X : ℕ) : trH K X = Nat.rec (motive := fun _ => ℕ) 
   unfold trH
   congr 1
   funext k acc
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem step_bit (X k j b : ℕ) : (((X >>> (8 * k)) &&& 255) <<< (8 * j)).testBit b = true ↔
@@ -421,7 +417,7 @@ theorem invN_eq (K : Kit) (P : ℕ) : invN K P = if eps K P = 1 then
     mk K (trH K (hA K P)) (trH K (hB K P)) (eps K P) else
     mk K (trH K (hB K P)) (trH K (hA K P)) (eps K P) := by
   unfold invN
-  simp only [CFSG.KC.Pack.strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [beq_one_rec]
 
 theorem inv_dec {K : Kit} (hK : kitOK K = true) {n P : ℕ} (hn : K.n = n) (hP : Cd K P) :
@@ -603,9 +599,6 @@ theorem neg_sound {K : Kit} (F : KitF K) {B : ℕ} (hB : Canon 3 K.n 8 B) :
   rw [(canon_M2 F).2, Matrix.mul_neg, Matrix.mul_one] at o
   exact ⟨c, o⟩
 
-theorem beq_true_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
 theorem eq_dec {K : Kit} (hK : kitOK K = true) {n P Q : ℕ} (hn : K.n = n) (hP : Cd K P)
     (hQ : Cd K Q) : eltEq n (dec n P) (dec n Q) = eqN K P Q := by
   subst hn
@@ -615,7 +608,7 @@ theorem eq_dec {K : Kit} (hK : kitOK K = true) {n P Q : ℕ} (hn : K.n = n) (hP 
   rw [eltEq_iff (ZMod 3) F.pos, eE_dec F hP, eE_dec F hQ, mA_dec F, mA_dec F]
   unfold eqN
   simp only [CFSG.KC.Pack.strictB_eq]
-  rw [CFSG.KC.Pack.band_iff, CFSG.KS.U43Pk.bIf_eq, beq_true_iff]
+  rw [band_true, ON.bIfE, beq_eq_true]
   refine and_congr_right fun _ => ?_
   constructor
   · rintro (h2 | h2)
@@ -629,10 +622,10 @@ theorem eq_dec {K : Kit} (hK : kitOK K = true) {n P Q : ℕ} (hn : K.n = n) (hP 
   · intro h2
     by_cases h3 : Nat.beq (hA K P) (hA K Q) = true
     · left
-      rw [beq_true_iff.1 h3]
+      rw [beq_eq_true.1 h3]
     · rw [ite_eq_right h3] at h2
       right
-      rw [beq_true_iff.1 h2, on]
+      rw [beq_eq_true.1 h2, on]
 
 theorem lane_land (X t : ℕ) : (X >>> (8 * t)) &&& 255 = lane 8 X t := by
   have e : (255 : ℕ) = 2 ^ 8 - 1 := rfl
@@ -657,7 +650,7 @@ theorem b3N_eq (K : Kit) (X : ℕ) :
   unfold b3N
   congr 1
   funext j acc
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
   change acc * 3 + ((X >>> (8 * (K.n * K.n - 1 - j))) &&& 255) = _
   rw [lane_land]
 
@@ -674,13 +667,6 @@ theorem lane_neg {K : Kit} (F : KitF K) {A : ℕ} (hA' : Canon 3 K.n 8 A) {t : �
     ring
   have := (cast_eq_iff (ZMod 3) h3).1 e2
   rwa [Nat.mod_eq_of_lt (cn.2 t ht)] at this
-
-theorem min_rec (a b : ℕ) : Bool.rec (motive := fun _ => ℕ) b a (Nat.ble a b) = min a b := by
-  cases h : Nat.ble a b
-  · have h' : ¬ a ≤ b := fun h' => absurd (h.symm.trans (Nat.ble_eq_true_of_le h'))
-      Bool.false_ne_true
-    rw [min_eq_right (Nat.le_of_lt (Nat.lt_of_not_le h'))]
-  · exact (min_eq_left (Nat.le_of_ble_eq_true h)).symm
 
 theorem key_dec {K : Kit} (hK : kitOK K = true) {n P : ℕ} (hn : K.n = n) (hP : Cd K P) :
     eltKey n (dec n P) = keyN K P := by
@@ -702,8 +688,8 @@ theorem key_dec {K : Kit} (hK : kitOK K = true) {n P : ℕ} (hn : K.n = n) (hP :
     have hk' := List.mem_range.1 hk
     rw [lane_neg F hP.1 hk', dec_get (by omega), lane_hA F P hk']
   unfold eltKey keyN
-  simp only [CFSG.KC.Pack.strictN_eq]
-  rw [h1, h2, min_rec, eE_dec F hP]
+  simp only [QMdlK.strictN_q]
+  rw [h1, h2, nIf_ble, eE_dec F hP]
   rfl
 
 @[expose] def fzL (f : ℕ → ℕ) (l : List ℕ) : ℕ :=
@@ -744,7 +730,7 @@ theorem fnzN_eq (K : Kit) (P : ℕ) : fnzN K P = fzL (lane 8 P) (List.range (K.n
   unfold fnzN
   congr 1
   funext j acc
-  rw [CFSG.KC.Pack.strictN_eq, CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
   change Bool.rec (motive := fun _ => ℕ) ((P >>> (8 * (K.n * K.n - 1 - j))) &&& 255) acc
     (Nat.beq ((P >>> (8 * (K.n * K.n - 1 - j))) &&& 255) 0) = _
   rw [lane_land]
@@ -757,7 +743,7 @@ theorem fnz_dec {K : Kit} (F : KitF K) {P : ℕ} (hP : Cd K P) :
     rw [Nat.mod_eq_of_lt (hx k (by omega)), dec_get (by omega)]
   have hF : List.find? (fun k => (dec K.n P)[k]! % 3 != 0) (List.range (K.n * K.n)) =
       List.find? (fun k => lane 8 P k != 0) (List.range (K.n * K.n)) := by
-    apply List.find?_congr
+    refine List.find?_congr rfl ?_
     intro k hk
     rw [hv k hk]
   rw [fnzN_eq]
@@ -793,14 +779,14 @@ theorem act_dec {K : Kit} (hK : kitOK K = true) {n G P k : ℕ} (hn : K.n = n)
   obtain ⟨e1, c1⟩ := mul_dec hK hn hGc hP
   obtain ⟨e2, c2⟩ := norm_dec hK hn c1
   unfold locAct actN
-  rw [hG, e1, e2, CFSG.KC.Pack.strictN_eq]
+  rw [hG, e1, e2, QMdlK.strictN_q]
   exact ⟨rfl, c2⟩
 
 theorem canon_spec {K : Kit} (hK : kitOK K = true) {P : ℕ} (h : canonN K P = true) : Cd K P := by
   have F := kitF hK
   unfold canonN at h
-  obtain ⟨h1, h⟩ := andB_true h
-  obtain ⟨h2, h3⟩ := andB_true h
+  obtain ⟨h1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := Mat3.andB_true3 h
   rw [F.hD] at h1 h2
   exact ⟨validM_canon F.consts h1, validM_canon F.consts h2, Nat.blt_eq.mp h3⟩
 
@@ -809,7 +795,7 @@ theorem valid_dec {K : Kit} (hK : kitOK K = true) {n P : ℕ} (hn : K.n = n)
   subst hn
   have F := kitF hK
   unfold validN at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   have hP := canon_spec hK h1
   refine ⟨?_, hP⟩
   obtain ⟨i1, ci⟩ := inv_dec hK rfl hP
@@ -832,7 +818,7 @@ theorem valid_dec {K : Kit} (hK : kitOK K = true) {n P : ℕ} (hn : K.n = n)
 
 theorem powN_succ (K : Kit) (P m : ℕ) : powN K P (m + 1) = mulN K (powN K P m) P := by
   change CFSG.KC.Enum.strictN (powN K P m) (fun a => mulN K a P) = _
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem pow_dec {K : Kit} (hK : kitOK K = true) {n P : ℕ} (hn : K.n = n) (hP : Cd K P) :
     ∀ m, ePow n (dec n P) m = dec n (powN K P m) ∧ Cd K (powN K P m)
@@ -849,7 +835,7 @@ theorem conj_dec {K : Kit} (hK : kitOK K = true) {n S X : ℕ} (hn : K.n = n) (h
   obtain ⟨e2, c2⟩ := inv_dec hK hn hS
   obtain ⟨e3, c3⟩ := mul_dec hK hn c1 c2
   unfold eltConj conjN
-  rw [e1, e2, e3, CFSG.KC.Pack.strictN_eq]
+  rw [e1, e2, e3, QMdlK.strictN_q]
   exact ⟨rfl, c3⟩
 
 theorem hA_mulN {K : Kit} (F : KitF K) {P Q : ℕ} (hP : Cd K P) (hQ : Cd K Q) :
@@ -900,7 +886,7 @@ theorem smallL_spec : ∀ l : List ℕ, smallL l = true → ∀ d ∈ l, d < 3
   | [], _, d, hd => absurd hd List.not_mem_nil
   | a :: l, h, d, hd => by
     change Bool.rec (motive := fun _ => Bool) false (smallL l) (Nat.blt a 3) = true at h
-    obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rcases List.mem_cons.1 hd with rfl | hd
     · exact Nat.blt_eq.mp h1
     · exact smallL_spec l h2 d hd
@@ -930,8 +916,8 @@ theorem codeN_sound {K : Kit} {n : ℕ} (hn : K.n = n) {x : Array ℕ} {P : ℕ}
     (h : codeN K x P = true) : x = dec n P := by
   subst hn
   unfold codeN at h
-  obtain ⟨h1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h3⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h
   have hl : x.toList.length = 2 * (K.n * K.n) + 1 := by
     rw [← lenL_eq, Nat.eq_of_beq_eq_true h1]
     simp only [Nat.succ_eq_add_one, Nat.add_eq, Nat.mul_eq]
@@ -948,7 +934,7 @@ theorem wordN_spec : ∀ w : List (ℕ × Bool), wordN w = true → ∀ l ∈ w,
   | [], _, l, hl => absurd hl List.not_mem_nil
   | a :: w, h, l, hl => by
     change Bool.rec (motive := fun _ => Bool) false (wordN w) (Nat.blt a.1 3) = true at h
-    obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rcases List.mem_cons.1 hl with rfl | hl
     · exact Nat.blt_eq.mp h1
     · exact wordN_spec w h2 l hl
@@ -994,7 +980,7 @@ theorem eval_dec {K : Kit} (hK : kitOK K = true) {n W0 W1 W2 : ℕ} (hn : K.n = 
     obtain ⟨em, cm⟩ := mul_dec hK hn hc hl.2
     rw [List.foldl_cons]
     dsimp only
-    rw [hl.1, em, CFSG.KC.Pack.strictN_eq]
+    rw [hl.1, em, QMdlK.strictN_q]
     exact eval_dec hK hn h0 h1 h2 w _ (fun l hl' => hw l (List.mem_cons_of_mem _ hl')) cm
 
 theorem eqN_one {K : Kit} (hK : kitOK K = true) {n : ℕ} (hn : K.n = n) {A : ℕ} (hA' : Cd K A)
@@ -1010,22 +996,22 @@ theorem repN_sound {K : Kit} (hK : kitOK K = true) {n : ℕ} (hn : K.n = n)
     (hf2 : inF r.g₂ = true) : repOK n inF r = true := by
   have F := kitF hK
   unfold repN at h
-  obtain ⟨v1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨v2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨v3, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨v4, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨z1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨z2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨c1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨c2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨w1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨w2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨m1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨m2, h⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨v1, h⟩ := band_true.1 h
+  obtain ⟨v2, h⟩ := band_true.1 h
+  obtain ⟨v3, h⟩ := band_true.1 h
+  obtain ⟨v4, h⟩ := band_true.1 h
+  obtain ⟨z1, h⟩ := band_true.1 h
+  obtain ⟨z2, h⟩ := band_true.1 h
+  obtain ⟨c1, h⟩ := band_true.1 h
+  obtain ⟨c2, h⟩ := band_true.1 h
+  obtain ⟨w1, h⟩ := band_true.1 h
+  obtain ⟨w2, h⟩ := band_true.1 h
+  obtain ⟨m1, h⟩ := band_true.1 h
+  obtain ⟨m2, h⟩ := band_true.1 h
   simp only [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨p1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨p2, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨p3, p4⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨p1, h⟩ := band_true.1 h
+  obtain ⟨p2, h⟩ := band_true.1 h
+  obtain ⟨p3, p4⟩ := band_true.1 h
   obtain ⟨V1, cX⟩ := valid_dec hK hn v1
   obtain ⟨V2, cT⟩ := valid_dec hK hn v2
   obtain ⟨V3, cG1⟩ := valid_dec hK hn v3
@@ -1111,16 +1097,16 @@ theorem ptN_spec {K : Kit} {m N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → 
         (i + 1 ≠ N → posN m PA LA i < posN m PA LA (i + 1))) := by
   unfold ptN at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := CFSG.KS.U43Pk.bAnd_spec h
-  obtain ⟨h2, h⟩ := CFSG.KS.U43Pk.bAnd_spec h
-  obtain ⟨h3, h4⟩ := CFSG.KS.U43Pk.bAnd_spec h
+  obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
   refine ⟨h1, h2, fun k hk => ?_, fun hi => ?_, fun hi => ?_⟩
   · have e := CFSG.KC.Pack.allBlk_spec h3 k hk
     rw [Nat.add_eq, Nat.zero_add, CFSG.KC.Pack.strictB_eq] at e
-    obtain ⟨e1, e⟩ := CFSG.KS.U43Pk.bAnd_spec e
-    obtain ⟨e2, e3⟩ := CFSG.KS.U43Pk.bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Nat.eq_of_beq_eq_true e2, ?_⟩
-    rw [CFSG.KS.U43Pk.bIf_eq] at e3
+    rw [ON.bIfE] at e3
     by_cases h0 : E i k = 0
     · exact Or.inl h0
     · have hb : Nat.beq (E i k) 0 = false :=
@@ -1129,19 +1115,19 @@ theorem ptN_spec {K : Kit} {m N : ℕ} {G T : ℕ → ℕ} {E : ℕ → ℕ → 
       simp only [Bool.false_eq_true, ↓reduceIte] at e3
       exact Or.inr (Nat.le_of_ble_eq_true e3)
   · subst hi
-    rw [CFSG.KS.U43Pk.bIf_eq] at h4
+    rw [ON.bIfE] at h4
     simp only [Nat.beq_refl, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := CFSG.KS.U43Pk.bAnd_spec h4
-    obtain ⟨e2, e3⟩ := CFSG.KS.U43Pk.bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e3⟩ := SporSch.Pf.band_t e
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, Nat.eq_of_beq_eq_true e3⟩
   · have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h => hi (Nat.eq_of_beq_eq_true h)
-    rw [CFSG.KS.U43Pk.bIf_eq, hb] at h4
+    rw [ON.bIfE, hb] at h4
     simp only [Bool.false_eq_true, ↓reduceIte] at h4
-    obtain ⟨e1, e⟩ := CFSG.KS.U43Pk.bAnd_spec h4
-    obtain ⟨e2, e⟩ := CFSG.KS.U43Pk.bAnd_spec e
-    obtain ⟨e3, e4⟩ := CFSG.KS.U43Pk.bAnd_spec e
+    obtain ⟨e1, e⟩ := SporSch.Pf.band_t h4
+    obtain ⟨e2, e⟩ := SporSch.Pf.band_t e
+    obtain ⟨e3, e4⟩ := SporSch.Pf.band_t e
     refine ⟨Eq.mp Nat.blt_eq e1, Eq.mp Nat.blt_eq e2, Nat.eq_of_beq_eq_true e3, fun hi' => ?_⟩
-    rw [CFSG.KS.U43Pk.bIf_eq] at e4
+    rw [ON.bIfE] at e4
     have hb' : Nat.beq (Nat.succ i) N = false :=
       Bool.eq_false_iff.2 fun h => hi' (Nat.eq_of_beq_eq_true h)
     rw [hb'] at e4

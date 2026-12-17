@@ -9,6 +9,9 @@ public import CFSG.Assembly.Reduction
 public import CFSG.Blueprint.Catalog
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.LocalAnalysis.EvenBN.G2.Radicals
+import CFSG.Quasithin.Background.F7
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -27,44 +30,6 @@ theorem commutatorElement_mul_mul_of_commute' {G : Type*} [Group G] {a b c d : G
     _ = a * b * (c * d) * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hcb]; group
     _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by rw [hcd]; group
     _ = ⁅a, b⁆ := by rw [hda', commutatorElement_def]; group
-
-theorem isElementaryAbelian_of_isElemAbelian' {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : CFSG.IsElementaryAbelian 2 E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hE
-
-theorem isElemAbelian_of_isElementaryAbelian' {G : Type*} [Group G] {E : Subgroup G}
-    (h : CFSG.IsElementaryAbelian 2 E) : IsElemAbelian 2 E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr h
-
-theorem isElemAbelian_range' {G M : Type*} [Group G] [Group M] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) (ψ : E →* M) : IsElemAbelian 2 ψ.range := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx⟩ := a.2
-    obtain ⟨z, hz⟩ := b.2
-    refine Subtype.ext ?_
-    change (a : M) * b = b * a
-    rw [← hx, ← hz, ← map_mul, ← map_mul, mul_comm' x z]
-  · obtain ⟨x, rfl⟩ := hy
-    rw [← map_pow]
-    have : x ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hE.2 _ x.2)
-    rw [this, map_one]
-
-theorem isMulCommutative_sup' {G : Type*} [Group G] {A B : Subgroup G} [IsMulCommutative A]
-    [IsMulCommutative B] (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    IsMulCommutative (A ⊔ B : Subgroup G) := by
-  rw [Subgroup.sup_eq_closure]
-  refine Subgroup.isMulCommutative_closure fun x hx y hy _ => ?_
-  rcases hx with hx | hx <;> rcases hy with hy | hy
-  · exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A) ⟨y, hy⟩)
-  · exact hAB x hx y hy
-  · exact (hAB y hy x hx).symm
-  · exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : B) ⟨y, hy⟩)
-
-theorem card_le_two_of_isCyclic' {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    (h : ∀ x : H, x ^ 2 = 1) : Nat.card H ≤ 2 := by
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd two_pos (Monoid.exponent_dvd_of_forall_pow_eq_one h)
 
 structure Setup (G : Type) [Group G] [Finite G] (L : Subgroup G) (f : ℕ) (t : G) : Prop where
   simple : IsSimpleGroup G
@@ -217,7 +182,7 @@ theorem isElemAbelian_sup_zpowers (h : Setup G L f t) {E : Subgroup G} (hEL : E 
     intro x hx y hy
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     exact (Commute.zpow_right (mem_centralizer_iff.1 h.htL x (hEL hx) : Commute x t) k).eq
-  have : CFSG.IsElementaryAbelian 2 E := isElementaryAbelian_of_isElemAbelian' hE
+  have : CFSG.IsElementaryAbelian 2 E := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE
   have : CFSG.IsElementaryAbelian 2 (zpowers t) :=
     CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (by rw [sq]; exact h.t_mul_t)
   have hEt : zpowers t ≤ centralizer (E : Set G) := by
@@ -225,7 +190,7 @@ theorem isElemAbelian_sup_zpowers (h : Setup G L f t) {E : Subgroup G} (hEL : E 
     rw [mem_centralizer_iff]
     intro x hx
     exact hcomm x hx y hy
-  refine ⟨isElemAbelian_of_isElementaryAbelian'
+  refine ⟨G2.isElemAbelian_of_isElementaryAbelian
     (CFSG.IsElementaryAbelian.sup_of_le_centralizer hEt), ?_⟩
   have hc := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E (zpowers t) hcomm).1
   rw [inf_comm, h.zpowers_inf_L hEL, Subgroup.card_bot, mul_one, h.card_zpowers_t] at hc

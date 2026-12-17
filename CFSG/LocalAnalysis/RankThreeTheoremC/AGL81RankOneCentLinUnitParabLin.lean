@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearCover
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusLinearFlag
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,23 +20,6 @@ open CFSG.AGLEmbedding CFSG.LocalAnalysis.ComponentInitial Matrix
 section Block
 
 variable {K : Type} [Field K]
-
-theorem conj_mem_range_toGL {m : ℕ} (x : GL (Fin m) K) {s : GL (Fin m) K}
-    (hs : s ∈ (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) K →* GL (Fin m) K).range) :
-    x * s * x⁻¹ ∈
-      (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) K →* GL (Fin m) K).range := by
-  rw [SpecialLinearGroup.range_toGL_eq_ker_det] at hs ⊢
-  exact (MonoidHom.normal_ker _).conj_mem s hs x
-
-theorem mem_center_of_commute_with_range_toGL {m : ℕ} {x : GL (Fin m) K}
-    (hx : ∀ s ∈ (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) K →* GL (Fin m) K).range,
-      x * s = s * x) : x ∈ Subgroup.center (GL (Fin m) K) := by
-  refine GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr
-    (Matrix.mem_range_scalar_of_commute_transvectionStruct fun t => ?_)
-  have h := congrArg (fun y : GL (Fin m) K => (y : Matrix (Fin m) (Fin m) K))
-    (hx (SpecialLinearGroup.toGL (SpecialLinearGroup.transvection t.hij t.c)) ⟨_, rfl⟩)
-  rw [Units.val_mul, Units.val_mul] at h
-  exact h.symm
 
 theorem commute_of_solvable_normalized_range_toGL [Finite K] (hK : 4 ≤ Nat.card K) {m : ℕ}
     {N : Subgroup (GL (Fin m) K)} (hN : Group.IsSolvable ↥N)
@@ -54,7 +39,7 @@ theorem commute_of_solvable_normalized_range_toGL [Finite K] (hK : 4 ≤ Nat.car
     exact commute_of_solvable_of_isQuasisimple
       (CFSG.Open.IsQuasisimple.of_mulEquiv (LeviBlock.slEquivToGLRange m).symm hSL) hN hSN
       (fun y _ t ht => conj_mem_range_toGL y ht) x hx s hs
-  · have := LeviBlock.subsingleton_specialLinear_of_lt_two (K := K) (by omega : m < 2)
+  · have := subsingleton_specialLinear_of_lt_two (K := K) (by omega : m < 2)
     obtain ⟨t, rfl⟩ := hs
     rw [Subsingleton.elim t 1, map_one, mul_one, one_mul]
 

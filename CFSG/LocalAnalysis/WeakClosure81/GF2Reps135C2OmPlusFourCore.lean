@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQWeightDescentGlue
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisDescent
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisInterp
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisWeights
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

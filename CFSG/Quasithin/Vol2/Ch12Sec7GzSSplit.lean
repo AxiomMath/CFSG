@@ -13,25 +13,12 @@ section Abstract
 
 variable {G : Type} [Group G]
 
-theorem zpow_cases {y : G} (hy3 : y ^ 3 = 1) (k : ℤ) : y ^ k = 1 ∨ y ^ k = y ∨ y ^ k = y ^ 2 := by
-  have hk : y ^ k = y ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul]
-    have : y ^ (3 : ℤ) = 1 := by exact_mod_cast hy3
-    rw [this, one_zpow, mul_one]
-  rw [hk]
-  have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h3 with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right; simp
-
 theorem mem_zpowers_cases {y : G} (hy3 : y ^ 3 = 1) {g : G} :
     g ∈ Subgroup.zpowers y ↔ g = 1 ∨ g = y ∨ g = y ^ 2 := by
   constructor
   · intro h
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
-    exact zpow_cases hy3 k
+    exact RankThree.PartTwo.Sec15.Sylow155R3.zpow_cases_of_pow_three hy3 k
   · rintro (rfl | rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
@@ -122,7 +109,7 @@ theorem split_of_fpf [Finite G] {V X M : Subgroup G} [IsMulCommutative ↥V] {y 
       apply hy1
       calc y = m⁻¹ * (m * y * m⁻¹) * m := by group
         _ = 1 := by rw [this]; simp
-    have hyj : y ^ j = 1 ∨ y ^ j = y ∨ y ^ j = y ^ 2 := zpow_cases hy3 j
+    have hyj : y ^ j = 1 ∨ y ^ j = y ∨ y ^ j = y ^ 2 := RankThree.PartTwo.Sec15.Sylow155R3.zpow_cases_of_pow_three hy3 j
     obtain ⟨v, hv, y₁, hy₁, hconj⟩ : ∃ v ∈ V, ∃ y₁ : G,
         (m * y * m⁻¹ = y₁ ∨ m * y * m⁻¹ = y₁ ^ 2) ∧ v * y * v⁻¹ = y₁ := by
       rcases hyj with h | h | h
@@ -197,7 +184,7 @@ theorem exists_complement_1277
   have hVL : V ≤ L := s.d.v_le_lt.trans (Set77.lt_le_L (L := L) (t := t))
   have hVM : V ≤ Subgroup.normalizer (L : Set G) := hVL.trans Subgroup.le_normalizer
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := hNLV.le
-  have hXL : XOf L ≤ L := XOf_le L
+  have hXL : XOf L ≤ L := L5.XOf_le L
   have hXM : XOf L ≤ Subgroup.normalizer (L : Set G) := hXL.trans Subgroup.le_normalizer
   have hXN : XOf L ≤ Subgroup.normalizer (V : Set G) := hXM.trans hMV
   have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => S127.sq_eq_one_of_mem hyp.hyp hv

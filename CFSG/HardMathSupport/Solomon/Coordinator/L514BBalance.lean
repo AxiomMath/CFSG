@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Cover
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3VBalance
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -31,9 +33,9 @@ theorem l514b_lBalancePLayer_centralizer_le
       centralizer_eq_top_iff_subset.mpr (SetLike.coe_subset_coe.mpr bot_le)
     exact (congrArg (lBalancePLayer p) htop).le
   obtain ⟨Q, hQP, hcard, x, hxP, hxQ, hPQ⟩ := Asm.exists_sup_zpowers hP hbot
-  have hxY := Asm.mem_normalizer_centralizer hxQ
+  have hxY := mem_normalizer_centralizer_of_mem hxQ
   have hYM : centralizer (Q : Set X) ≤ centralizer (Q : Set X) ⊔ zpowers x := le_sup_left
-  have hxM : x ∈ centralizer (Q : Set X) ⊔ zpowers x := mem_sup_right (mem_zpowers x)
+  have hxM : x ∈ centralizer (Q : Set X) ⊔ zpowers x := Subgroup.mem_sup_right (mem_zpowers x)
   have hMN : centralizer (Q : Set X) ⊔ zpowers x ≤ normalizer (centralizer (Q : Set X) : Set X) :=
     sup_le le_normalizer (zpowers_le.mpr hxY)
   have hCP : centralizer (P : Set X) = centralizer (Q : Set X) ⊓ centralizer ({x} : Set X) := by
@@ -61,7 +63,7 @@ theorem l514b_lBalancePLayer_centralizer_le
       lBalancePLayer p (centralizer (Q : Set X)) := by
     refine Asm.pLayer_le_of_pComponents_le p _ _ hYM fun L hL => ?_
     have : Group.IsPerfect L := pComponent_perfect p _ L hL
-    exact Asm.le_of_perfect_le_sup_zpowers hxY (subnormal_le hL.1)
+    exact Asm.le_of_perfect_le_sup_zpowers hxY (IsSubnormal.le hL.1)
   have h4 := ih (Nat.card Q) (hcard.trans_eq hn) Q (hP.to_le hQP) rfl
   exact h1.trans (h2.trans (h3.trans h4))
 
@@ -77,7 +79,7 @@ theorem l514b_glaPLayer_centralizer_le_top (hS : CatalogueRelativeB.CatalogueSch
   have hp : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have hKP' : CFSG.IsKProper G :=
-    CatalogueKProper.isKProper_of_kProper (CatalogueKProper.open_isKProper_iff.1 hKP)
+    LocalAnalysis.ComponentInitial.isKProper_of_kProper (CatalogueKProper.open_isKProper_iff.1 hKP)
   rw [i183_glaPLayer_eq, i183_glaPLayer_eq]
   refine l514b_lBalancePLayer_centralizer_le (fun M x hxM hx => ?_) P hP
   by_cases hM : M = ⊤
@@ -97,12 +99,9 @@ theorem l514b_glaPLayer_centralizer_le_top (hS : CatalogueRelativeB.CatalogueSch
 
 end KProper
 
-theorem l514b_open_of_isKGroup {X : Type} [Group X] (h : CFSG.IsKGroup X) :
-    CFSG.Open.IsKGroup X := fun K L _ _ hs _ => h K (L.subgroupOf K) hs
-
 theorem lemma514Cover_input18_1_of_schreier (hS : CatalogueRelativeB.CatalogueSchreier) :
     LocalBalance.Lemma514CoverNs.Input18_1 := by
   intro G _ _ X hK Q hQX hQ
-  exact i183_glaPLayer_inf_centralizer_le hS (l514b_open_of_isKGroup hK) Nat.prime_three hQX hQ
+  exact i183_glaPLayer_inf_centralizer_le hS (CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK) Nat.prime_three hQX hQ
 
 end CFSG.HardMathSupport.Solomon.Coordinator

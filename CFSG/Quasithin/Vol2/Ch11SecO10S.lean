@@ -21,7 +21,7 @@ theorem autOn_eq_of_isSimple {K B W : Subgroup G} (hKB : K ≤ B)
     (hBK : B ≤ Subgroup.normalizer (K : Set G)) (hB : IsSimpleGroup ↥(autOn B W))
     (hne : autOn K W ≠ ⊥) : autOn K W = autOn B W := by
   have := SecA.autOn_normal_subgroupOf (V := W) hBK
-  exact SecA.eq_of_normal_of_isSimpleGroup (SecA.autOn_mono hKB) hB hne
+  exact SecA.eq_of_normal_of_isSimpleGroup (SBc17.autOn_mono_left hKB) hB hne
 
 theorem kz_a7_cases (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 : Stmt7_0_1)
     (h325 : Stmt3_2_5) (h328 : Stmt3_2_8) (h1102 : Stmt11_0_2) (h1110 : Stmt11_1_0)
@@ -86,7 +86,7 @@ theorem kz_a7_cases (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h701 : Stm
     rcases h8 with ⟨m, -, F, _, _, hF, π', hπ'⟩ | (⟨m, F, _, _, hF, ⟨e⟩, -⟩ | ⟨⟨e⟩, -, -⟩) |
         ⟨m, F, _, _, hF, ⟨e⟩, -⟩ | ⟨m, F, _, _, hF, ⟨e⟩, -⟩ | (⟨⟨e⟩, -⟩ | ⟨⟨e⟩, hnat⟩) |
         ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, hcard⟩ | ⟨-, hcz, ⟨e⟩, -⟩ | ⟨m, hm, ⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩
-    · have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ'
+    · have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ'
       exact (not_sl2 hY hF ((MulEquiv.ofBijective π' ⟨hinj, hπ'.1⟩).symm.trans
         (specialLinearGroupEquivStatedSL 2 F).symm)).elim
     · exact (not_sl3 hY hF e).elim

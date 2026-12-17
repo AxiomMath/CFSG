@@ -34,7 +34,7 @@ theorem pin : arrCertOK projAct 18 validV keyV rootV lineCert = true ∧ lineCer
     (keyP := keyK) (validP := validK) (dec := unpack 8 3) (L := 117) (K := 21)
     (fun k hk v _ => projAct_eq (gmK k hk) v) (fun v hv => by rw [validV_eq]; exact hv) keyV_eq
     root_eq (by norm_num) (by norm_num) (by norm_num)
-    (forall_of_slices (L := 117) (K := 21) (by norm_num) VA.all) dist
+    (forall_of_slices (k := 117) (S := 21) (by norm_num) VA.all) dist
     (Nat.eq_of_beq_eq_true c0) (Nat.eq_of_beq_eq_true cK) RA.all
 
 theorem pLP : ∀ k < 18, permB 2457 12 (LP k) = true := fun k hk =>
@@ -48,17 +48,17 @@ theorem piArr_eq {k : ℕ} (hk : k < 18) : piArr lineCert k = unpack 2457 12 (LP
     simp only [piArr, unpack, Array.getElem_ofFn]
     rw [pin.2.2.2 i hi k hk]
     exact (Nat.eq_of_beq_eq_true (Orb.allN_iff.1
-      (forall_of_slices (L := 117) (K := 21) (by norm_num) PB.all i hi) k hk)).symm
+      (forall_of_slices (k := 117) (S := 21) (by norm_num) PB.all i hi) k hk)).symm
 
 theorem word_eq : ∀ w : List ℕ, (∀ l ∈ w, l < 18) →
     compWord lineCert w = unpack 2457 12 (w.foldr (fun l acc => cm 2457 12 (LP l) acc)
       (pidn 2457 12)) ∧
     permB 2457 12 (w.foldr (fun l acc => cm 2457 12 (LP l) acc) (pidn 2457 12)) = true
-  | [], _ => ⟨by rw [compWord_nil]; exact CFSG.KC.BfsPin.idA_eq szOK', permB_id szOK'⟩
+  | [], _ => ⟨by rw [compWord_nil]; exact CFSG.KC.BfsPin.idA_eq szOK', CFSG.KC.Wit3.permB_one szOK'⟩
   | l :: w, hw => by
     have hl : l < 18 := hw l List.mem_cons_self
     obtain ⟨ih1, ih2⟩ := word_eq w fun l' hl' => hw l' (List.mem_cons_of_mem l hl')
-    refine ⟨?_, permB_pcomp szOK' (pLP l hl) ih2⟩
+    refine ⟨?_, CFSG.KC.Wit3.permB_mul szOK' (pLP l hl) ih2⟩
     simp only [compWord, List.foldr_cons] at ih1 ⊢
     rw [ih1, piArr_eq hl, comp_unpack' szOK' (pLP l hl) ih2]
     rfl

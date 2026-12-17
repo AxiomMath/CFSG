@@ -26,6 +26,13 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Certificates.Kernel.F2WordSound
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
 
 public section
 
@@ -34,23 +41,8 @@ namespace CFSG.KC.GmsPath
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1M Finset
 
 theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
 theorem xorB_eq (a b : Bool) : xorB a b = (a ^^ b) := by cases a <;> cases b <;> rfl
 theorem beqB_eq (a b : Bool) : beqB a b = (a == b) := by cases a <;> cases b <;> rfl
-
-theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := by
-  change 1 <<< w = 2 ^ w
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-theorem bit_eq (X i : Nat) : bit X i = X.testBit i := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Bool.eq_iff_iff, Nat.beq_eq,
-    decide_eq_true_iff]
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
@@ -66,9 +58,6 @@ theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-theorem xor_left_comm' (x y z : Nat) : x ^^^ (y ^^^ z) = y ^^^ (x ^^^ z) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm x y, Nat.xor_assoc]
-
 @[expose] noncomputable def vmR (d M v k : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
     (fun k acc => nIf(bit v k, Nat.xor (rowF d M k) acc, acc)) k
@@ -78,7 +67,7 @@ theorem vmF_eq (d M v : Nat) : vmF d M v = vmR d M v d := rfl
 theorem vmR_succ (d M v k : Nat) :
     vmR d M v (k + 1) = if v.testBit k then rowF d M k ^^^ vmR d M v k else vmR d M v k := by
   change Bool.rec (motive := fun _ => Nat) _ _ (bit v k) = _
-  rw [bit_eq]
+  rw [F2W.bit_eq]
   cases v.testBit k <;> rfl
 
 theorem vmR_xor (d M a b : Nat) : ∀ k, vmR d M (a ^^^ b) k = vmR d M a k ^^^ vmR d M b k := by
@@ -94,16 +83,11 @@ theorem vmR_xor (d M a b : Nat) : ∀ k, vmR d M (a ^^^ b) k = vmR d M a k ^^^ v
     · ac_rfl
     · ac_rfl
     · simp only [Nat.xor_assoc]
-      rw [xor_left_comm' (vmR d M a k), ← Nat.xor_assoc (rowF d M k) (rowF d M k), Nat.xor_self,
+      rw [Nat.xor_left_comm (vmR d M a k), ← Nat.xor_assoc (rowF d M k) (rowF d M k), Nat.xor_self,
         Nat.zero_xor]
 
 theorem vmF_xor (d M a b : Nat) : vmF d M (a ^^^ b) = vmF d M a ^^^ vmF d M b :=
   vmR_xor d M a b d
-
-theorem rowF_lt (d M i : Nat) : rowF d M i < 2 ^ d := by
-  change (M >>> (i * d)) &&& (pw2 d - 1) < 2 ^ d
-  rw [pw2_eq]
-  exact Nat.and_lt_two_pow _ (by have := Nat.one_le_two_pow (n := d); omega)
 
 theorem vmR_lt (d M v : Nat) : ∀ k, vmR d M v k < 2 ^ d := by
   intro k
@@ -112,10 +96,8 @@ theorem vmR_lt (d M v : Nat) : ∀ k, vmR d M v k < 2 ^ d := by
   | succ k ih =>
     rw [vmR_succ]
     split
-    · exact Nat.xor_lt_two_pow (rowF_lt d M k) ih
+    · exact Nat.xor_lt_two_pow (KS.SporSch.PF2.rowF_lt d M k) ih
     · exact ih
-
-theorem vmF_lt (d M v : Nat) : vmF d M v < 2 ^ d := vmR_lt d M v d
 
 theorem vecMulN_eq_vmF {d : Nat} {R : Array Nat} {M : Nat}
     (hR : ∀ j < d, R[j]?.getD 0 = rowF d M j) (v : Nat) :
@@ -143,7 +125,7 @@ theorem parF_eq (x : Nat) : parF x = parR x 24 := rfl
 
 theorem parR_succ (x k : Nat) : parR x (k + 1) = (x.testBit k ^^ parR x k) := by
   change xorB (bit x k) (parR x k) = _
-  rw [xorB_eq, bit_eq]
+  rw [xorB_eq, F2W.bit_eq]
 
 theorem parR_xor (x y : Nat) : ∀ k, parR (x ^^^ y) k = (parR x k ^^ parR y k) := by
   intro k
@@ -201,19 +183,6 @@ theorem qK_zero (Q : Nat) : qK Q 0 = false := by
     rw [xorB_eq, Bool.xor_self]
   rw [h2, Bool.xor_false, Bool.xor_self] at h
   exact h
-
-theorem xor_two_pow_of_lt {z i : Nat} (hz : z < 2 ^ i) : z ^^^ 2 ^ i = z + 2 ^ i := by
-  have h := Nat.two_pow_add_eq_or_of_lt hz 1
-  rw [Nat.mul_one] at h
-  rw [Nat.add_comm, h]
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_xor, Nat.testBit_or, Nat.testBit_two_pow]
-  by_cases hj : i = j
-  · subst hj
-    rw [Nat.testBit_lt_two_pow hz]
-    simp
-  · simp [hj]
 
 theorem lt_pow_induction {P : Nat → Prop} (h0 : P 0) :
     ∀ d, (∀ i < d, ∀ z < 2 ^ i, P z → P (z ^^^ 2 ^ i)) → ∀ z < 2 ^ d, P z := by
@@ -481,7 +450,7 @@ theorem orbBsK_succ (n : Nat) (S : Nat → Nat) (w i k : Nat) :
   change orbBsK n S w i (Bool.rec (motive := fun _ => Nat) k (Nat.add k (pw2 i))
     (andB (Nat.blt (Nat.add k (pw2 i)) n) (Nat.ble (S (Nat.add k (pw2 i))) w))) = _
   congr 1
-  simp only [pw2_eq, andB_eq, Nat.add_eq]
+  simp only [KS.SporSch.PF2.pw2_eq, andB_eq, Nat.add_eq]
   by_cases h : k + 2 ^ i < n ∧ S (k + 2 ^ i) ≤ w
   · have e : (Nat.blt (k + 2 ^ i) n && Nat.ble (S (k + 2 ^ i)) w) = true := by
       rw [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq]
@@ -504,17 +473,6 @@ theorem orbBsK_lt {n : Nat} (S : Nat → Nat) (w : Nat) :
     split
     · next h => exact h.1
     · exact hk
-
-theorem strict_of_succ {S : Nat → Nat} {n : Nat} (h : ∀ i, i + 1 < n → S i < S (i + 1)) :
-    ∀ i j, i < j → j < n → S i < S j := by
-  intro i j hij hjn
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h' | h'
-    · exact lt_trans (ih h' (by omega)) (h j hjn)
-    · rw [h']
-      exact h j hjn
 
 theorem orbBsK_find {n : Nat} {S : Nat → Nat} (hS : ∀ i j, i < j → j < n → S i < S j) {j : Nat}
     (hj : j < n) : ∀ b k, k ≤ j → j < k + 2 ^ b → orbBsK n S (S j) b k = j := by
@@ -788,21 +746,14 @@ theorem pattern_count (qf O : Nat → Bool)
   have h4 : ({0, 2, 4, 6} : Finset Nat).card = 4 := rfl
   omega
 
-theorem sumN_eq (n : Nat) (f : Nat → Nat) : sumN n f = ∑ i ∈ range n, f i := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n + sumN n f = _
-    rw [ih, Finset.sum_range_succ, Nat.add_comm]
-
 theorem basisK_spec {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) :
     (∀ z < 2 ^ 24, qK Q (vmF 24 P z) = hypR 12 z) ∧
     (∀ z < 2 ^ 24, vmF 24 PI (vmF 24 P z) = z) ∧ (∀ z < 2 ^ 24, vmF 24 P (vmF 24 PI z) = z) ∧
     (∀ p < 2 ^ 24, polQ Q p 2 = parF (p &&& MX)) ∧ (∀ p < 2 ^ 24, polQ Q p 4 = parF (p &&& MY)) ∧
     vmF 24 P 1 = 2 ∧ vmF 24 P 4 = 4 ∧ qK Q 2 = false ∧ qK Q 4 = false ∧ qK Q 6 = false := by
   unfold basisK at h
-  simp only [andB_eq, notB_eq, beqB_eq, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq,
-    Nat.beq_eq, allN_iff, pw2_eq, land_eq] at h
+  simp only [andB_eq, O8.PA.ctNotB_eq, beqB_eq, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq,
+    Nat.beq_eq, allN_iff, KS.SporSch.PF2.pw2_eq, land_eq] at h
   obtain ⟨hall, hP1, hP4, hq2, hq4, hq6⟩ := h
   have hq := fun i hi => (hall i hi).1
   have hpol := fun i hi => (hall i hi).2.1
@@ -843,8 +794,8 @@ theorem basisK_spec {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) :
 theorem card_singular {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) :
     ((range (2 ^ 24)).filter fun v => allK (fun w => !qK Q w) v = true).card = 2099200 := by
   obtain ⟨hq, hinv, hinv', -, -, hP1, hP4, -⟩ := basisK_spec h
-  rw [card_filter_bij (f := vmF 24 P) (g := vmF 24 PI) (fun z _ => vmF_lt 24 P z)
-    (fun z _ => vmF_lt 24 PI z) hinv hinv', ← card_hyp]
+  rw [card_filter_bij (f := vmF 24 P) (g := vmF 24 PI) (fun z _ => KS.SporSch.PF2.vmF_lt 24 P z)
+    (fun z _ => KS.SporSch.PF2.vmF_lt 24 PI z) hinv hinv', ← card_hyp]
   apply congrArg Finset.card
   apply Finset.filter_congr
   intro z hz
@@ -867,12 +818,12 @@ theorem filtK_iff {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) (p : Nat
       allK (fun w => !(w == 0)) p = true) := by
   obtain ⟨-, -, -, hmx, hmy, -, -, hq2, hq4, hq6⟩ := basisK_spec h
   have hblt : Nat.blt p (pw2 24) = decide (p < 2 ^ 24) := by
-    rw [pw2_eq, Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
+    rw [KS.SporSch.PF2.pw2_eq, Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
   have hbeq : ∀ c, Nat.beq p c = decide (p = c) := fun c => by
     rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
   have hK : inKb p = decide (p = 0 ∨ p = 2 ∨ p = 4 ∨ p = 6) := by
     unfold inKb
-    simp only [orB_eq, hbeq, Bool.decide_or]
+    simp only [HeAutK.oB_eq, hbeq, Bool.decide_or]
   have hN : allK (fun w => !(w == 0)) p = !decide (p = 0 ∨ p = 2 ∨ p = 4 ∨ p = 6) := by
     cases hc : allK (fun w => !(w == 0)) p
     · rw [decide_eq_true ((nz_iff p).1 hc)]
@@ -886,7 +837,7 @@ theorem filtK_iff {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) (p : Nat
       !decide (p = 0 ∨ p = 2 ∨ p = 4 ∨ p = 6) && !qK Q p) := by
     unfold filtK
     rw [hblt, hK]
-    simp only [andB_eq, notB_eq, land_eq, Bool.and_assoc]
+    simp only [andB_eq, O8.PA.ctNotB_eq, land_eq, Bool.and_assoc]
   rw [hF, hN]
   by_cases hp : p < 2 ^ 24
   · have e2 : qK Q (p ^^^ 2) = (qK Q p ^^ parF (p &&& MX)) := by
@@ -913,7 +864,7 @@ theorem filtK_iff {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) (p : Nat
 theorem cenAt_eq {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) (Sf : Nat → Nat)
     (n b j : Nat) : cenAt Q MX MY Sf n b j = cM (qK Q) (orbMemK n Sf b) (Sf j) := by
   unfold cenAt cM
-  rw [strictN_eq]
+  rw [F2W.strictN_eq]
   by_cases hc : filtK Q MX MY (Sf j) = true
   · rw [hc, ite_eq_left ((filtK_iff h _).1 hc)]
     rfl
@@ -927,7 +878,7 @@ theorem count_of_checks {Q P PI MX MY : Nat} (h : basisK Q P PI MX MY = true) (S
     (hC : sumN n (cenAt Q MX MY Sf n b) = C) :
     ((range (2 ^ 24)).filter fun v => allK (lab1 (qK Q) (orbMemK n Sf b)) v = true).card + 4 +
       C = 2099200 := by
-  have hS' := strict_of_succ hS
+  have hS' := inc_of_succ hS
   obtain ⟨-, -, -, -, -, -, -, hq2, hq4, hq6⟩ := basisK_spec h
   have hcen := census_count (qK Q) (orbMemK n Sf b) Sf n
     (fun w hw => exists_of_orbMemK hn hw) (fun j hj => orbMemK_of_lt hS' hnb hj)

@@ -5,6 +5,7 @@ public import CFSG.Assembly.LowTwoRankDefs
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -89,25 +90,10 @@ theorem sylowShape_SL2 [Finite K] {p e m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     (((ZMod.ringEquivCongr hcard.symm).toAddEquiv).toMultiplicative).trans (zmodCyclicMulEquiv hcyc)
   exact SylowShape.of_witness hp hTp hidx (φ1.trans (φ2.symm.trans (MulEquiv.piUnique (fun _ : Fin 1 => Multiplicative (ZMod (p ^ e)))).symm))
 
-theorem center_SL2_eq_bot [CharP K 2] : center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have h2 : r ^ 2 = 1 := by simpa using hr
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by
-      rw [CharTwo.sub_eq_add, CharTwo.add_sq, h2, one_pow, one_add_one_eq_two]
-      exact CharTwo.two_eq_zero
-    exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp h0)
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
-
 theorem sylowShape_PSL2 [Finite K] [CharP K 2] {p e m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (he1 : 1 ≤ e) (hN : Nat.card K - 1 = p ^ e * m) (hm : ¬ p ∣ m) :
     SylowShape p 1 e (ProjectiveSpecialLinearGroup (Fin 2) K) := by
-  have h := center_SL2_eq_bot (K := K)
+  have h := center_SL2_eq_bot' (F := K)
   exact SylowShape.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot)
     (sylowShape_SL2 hp hp2 he1 hN hm)

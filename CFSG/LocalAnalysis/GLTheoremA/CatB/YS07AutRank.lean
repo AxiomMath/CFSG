@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityQ2Model
 public import CFSG.GF2Type.Smith1980Orth.TriD4Rank
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -25,7 +27,7 @@ theorem ys07_elemAb_aut_triality_le
   classical
   set T := ↥CFSG.Quasithin.trialityGroup8 with hTdef
   have hinj : Function.Injective (MulAut.conj : T →* MulAut T) :=
-    CFSG.RankThree.PartTwo.Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set I : Subgroup (MulAut T) := CFSG.ComponentClassification.OuterAutomorphisms.inner T with hIdef
   have hIcard : Nat.card I = 211341312 := by
     rw [← hT]
@@ -65,7 +67,7 @@ theorem ys07_elemAb_aut_triality_le
       intro x hx y hy
       apply hinj
       rw [map_mul, map_mul]
-      exact ys07_comm_of_elemAb hE (hK₁E _ hx) (hK₁E _ hy)
+      exact GLTheoremB.Prop95Iv.g7_comm_of_mem hE (hK₁E _ hx) (hK₁E _ hy)
     have h3 : ∀ x ∈ K₂, x ^ 3 = 1 := by
       intro x hx
       apply hinj
@@ -84,7 +86,7 @@ theorem aut_td4_le_27 {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     Nat.card E ≤ 27 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isTD4two hcat
   obtain ⟨h1, h2⟩ :=
-    primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+    primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
   obtain ⟨⟨eT⟩, hZ, hA⟩ :=
     CFSG.RankThree.PartTwo.Sec19.lineGroup_facts_of_isoLie q h1 h2 ⟨hv, ⟨e⟩⟩
   have hcardS : Nat.card S = 211341312 := by
@@ -138,7 +140,7 @@ theorem autRank96At_holds (G : Type) [Group G] [Finite G] : AutRank96At G := by
   have hBcard : Nat.card ↥B = Nat.card φ.ker * Nat.card φ.range := by
     rw [← Subgroup.index_ker φ, Subgroup.card_mul_index]
   have hcomm : ∀ b : ↥B, ∀ c : ↥B, b * c = c * b := fun b c =>
-    Subtype.ext (ys07_comm_of_elemAb hB b.2 c.2)
+    Subtype.ext (GLTheoremB.Prop95Iv.g7_comm_of_mem hB b.2 c.2)
   have hcommR : ∀ x ∈ φ.range, ∀ y ∈ φ.range, x * y = y * x := by
     rintro _ ⟨b, rfl⟩ _ ⟨c, rfl⟩
     rw [← map_mul, ← map_mul, hcomm b c]

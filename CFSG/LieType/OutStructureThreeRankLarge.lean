@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinHighCover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankFourLin
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.RankFourOrth
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -12,10 +13,9 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
   (four_le_pRank_projSL_of_eight_le four_le_pRank_projSU_of_dvd_add
     four_le_pRank_projSU_of_dvd_sub)
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (center_dvd_table lieModel_of_classical)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (center_dvd_table)
 open CFSG.HardMathSupport.Timmesfeld.Tables.T1b (lieCoverRankHighLin_aux)
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
-  (exists_noncomm_quotient_center_of_quasisimple pRank_quotient_center_eq_of_not_dvd)
+open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (pRank_quotient_center_eq_of_not_dvd)
 
 theorem four_le_pRank_three_of_classical_model {G : Type} [Group G] [Finite G]
     {t : StatedLieTag} {n r f : ℕ} (hcl : StatedClassicalModel G t n r f)
@@ -50,10 +50,6 @@ theorem four_le_pRank_three_of_classical_model {G : Type} [Group G] [Finite G]
       rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
       exact four_le_pRank_projSU_of_dvd_add hK (by omega) (by omega)
 
-private theorem isQuasisimple_of_open {Q : Type} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨h.1⟩, h.2, exists_noncomm_quotient_center_of_quasisimple h⟩
-
 private theorem exceptionalOrders_eq_one_of_seven_le {t : StatedLieTag}
     (ht : t = .PSL ∨ t = .PSU) {n r f : ℕ} (hn : 7 ≤ n) :
     exceptionalOrders t n r f = (1, 1) := by
@@ -77,8 +73,8 @@ theorem four_le_pRank_three_of_classical_large
     (hn : 8 ≤ n) : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup L) := by
   have h4 := four_le_pRank_three_of_classical_model hcl ht hn
   by_cases hZ : 3 ∣ Nat.card (Subgroup.center L)
-  · have hdvd := center_dvd_table hGA (isQuasisimple_of_open hq) (MulEquiv.refl _)
-      (lieModel_of_classical hcl)
+  · have hdvd := center_dvd_table hGA (Quasithin.E2.isQuasisimple_of_open hq) (MulEquiv.refl _)
+      (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
     have hm : CFSG.Blueprint.LieModel (L ⧸ Subgroup.center L) t n r f :=
       Or.inl ⟨by rcases ht with rfl | rfl <;> decide, hcl⟩
     obtain ⟨-, h2⟩ := lieCoverRankHighLin_aux hGA ⟨hq.1⟩ Nat.prime_three (by norm_num) hZ

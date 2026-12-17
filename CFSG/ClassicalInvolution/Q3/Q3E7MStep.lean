@@ -113,7 +113,7 @@ theorem stage_step3 {X : Subgroup M₇}
       (∀ z ∈ Zs, conjSub x (stdRankOne D₇ z) = stdRankOne D₇ z) ∧
       ∃ γ : V7, IsRoot .E7 γ ∧ conjSub x X = stdRankOne D₇ γ := by
   have hF : ringChar (GaloisField 3 1) ≠ 2 := ringChar_galoisField_ne_two (by norm_num)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨hsingle, hRθF⟩ := e7_fund_class3
   have he0 : IsRoot .E7 (Pi.single (e7Idx 0) 1 : V7) := isRoot_single .E7 (e7Idx 0)
   have he0F := std_mem_fund3 he0

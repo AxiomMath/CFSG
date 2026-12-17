@@ -6,6 +6,7 @@ import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.GenAux
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoFusion
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTwoLocalA
+import CFSG.Quasithin.Background.BlueprintB2Frattini
 
 public section
 
@@ -338,7 +339,7 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
   have hTAA : T ⊓ t.d.AA = t.Z := by
     refine le_antisymm ?_ (le_inf hZT t.Z_le_AA)
     by_contra hnot
-    obtain ⟨y, hyTA, hyZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨y, hyTA, hyZ⟩ := not_le_iff_exists_mem_notMem.mp hnot
     have hyT : y ∈ T := hyTA.1
     have hyAA : y ∈ t.d.AA := hyTA.2
     have hy3 : y ^ 3 = 1 := t.d.isElemAbelian_AA.2 y hyAA
@@ -424,7 +425,7 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
       intro y hy
       have hyT : y ∈ T := hleT hy
       have hyconj : (g * q) * y * (g * q)⁻¹ ∈ t.Z :=
-        (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mp hy
+        (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mp hy
       have hy3 : y ^ 3 = 1 := by
         have hz3 : ((MulAut.conj (g * q)) y) ^ 3 = 1 :=
           t.d.isElemAbelian_AA.2 _ (t.Z_le_AA hyconj)
@@ -459,16 +460,16 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
       have hle : CFSG.conjugate t.Z n ≤ SN := by
         intro y hy
         have hyZ : n * y * n⁻¹ ∈ t.Z :=
-          (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mp hy
+          (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mp hy
         exact (Subgroup.mem_normalizer_iff.mp hnorm y).mpr (hZSN hyZ)
       have hEq := hWeak n hnN hle
       constructor
       · intro hz
         have hz' : z ∈ CFSG.conjugate t.Z n := by rw [hEq]; exact hz
-        exact (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mp hz'
+        exact (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mp hz'
       · intro hz
         have hz' : z ∈ CFSG.conjugate t.Z n :=
-          (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mpr hz
+          (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mpr hz
         rwa [hEq] at hz'
   let S' : Subgroup ↥N := SN.subgroupOf N
   let Z' : Subgroup ↥N := t.Z.subgroupOf N
@@ -480,7 +481,7 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
     have h1 : CFSG.Open.pRank 3 SN ≤ 3 := by
       have h := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num) hSNM
       rwa [c.pRank_three_M] at h
-    have h2 := CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.pRank_map_subtype (p := 3)
+    have h2 := RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype (p := 3)
       (by norm_num) N S'
     rw [← h2, Subgroup.map_subgroupOf_eq_of_le hSNN.le]
     exact h1
@@ -531,13 +532,13 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
     have hleG : CFSG.conjugate t.Z (n : G) ≤ SN := by
       intro y hy
       have hyZ : (n : G) * y * (n : G)⁻¹ ∈ t.Z :=
-        (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mp hy
+        (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mp hy
       have hyN : y ∈ N := by
         have h1 : y = (n : G)⁻¹ * ((n : G) * y * (n : G)⁻¹) * (n : G) := by group
         rw [h1]
         exact N.mul_mem (N.mul_mem (N.inv_mem hnN) (hZN hyZ)) hnN
       have hy' : (⟨y, hyN⟩ : ↥N) ∈ CFSG.conjugate Z' n := by
-        rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact Subgroup.mem_subgroupOf.mpr hyZ
       exact Subgroup.mem_subgroupOf.mp (hn hy')
     have hEq := hWeak (n : G) hnN hleG
@@ -547,20 +548,20 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
       · rintro ⟨a, ha, rfl⟩
         have ha' : a ∈ CFSG.conjugate Z' n := by simpa using ha
         have ha'' : n * a * n⁻¹ ∈ Z' :=
-          (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mp ha'
+          (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mp ha'
         show (a : G) ∈ CFSG.conjugate t.Z (n : G)
-        rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact Subgroup.mem_subgroupOf.mp ha''
       · intro hy
         have hyZ : (n : G) * y * (n : G)⁻¹ ∈ t.Z :=
-          (CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6).mp hy
+          (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv).mp hy
         have hyN : y ∈ N := by
           have h1 : y = (n : G)⁻¹ * ((n : G) * y * (n : G)⁻¹) * (n : G) := by group
           rw [h1]
           exact N.mul_mem (N.mul_mem (N.inv_mem hnN) (hZN hyZ)) hnN
         refine ⟨⟨y, hyN⟩, ?_, rfl⟩
         have hyZ' : (⟨y, hyN⟩ : ↥N) ∈ CFSG.conjugate Z' n := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
           exact Subgroup.mem_subgroupOf.mpr hyZ
         simpa using hyZ'
     apply Subgroup.map_injective N.subtype_injective
@@ -568,7 +569,7 @@ theorem pRank_Dn (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
     rw [hmap, hEq, Subgroup.map_subgroupOf_eq_of_le hZN]
   have hconc := hK332 ↥N hK S' hSyl hΩ hrank Z' hZle hZcard hwc
   have hX : (Subgroup.normalClosure (Z' : Set ↥N)).map N.subtype = t.Dn N := rfl
-  rw [← hX, CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.pRank_map_subtype (p := 3)
+  rw [← hX, RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype (p := 3)
     (by norm_num) N]
   exact hconc
 

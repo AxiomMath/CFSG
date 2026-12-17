@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588E6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -218,7 +219,7 @@ theorem star_A_comm {b x : ↥m.Xs} (hb : b ∈ m.star m.A) (hx : x ∈ m.star m
 
 omit hKM hK3 in
 theorem Z_inf_L (hSch : UCK.KSch) (hKM : UCK.KMult) (hK3 : UCK.KMult3) : m.Z ⊓ m.L = ⊥ :=
-  inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z (m.not_Z_le_L_of_inputs hKM hK3 h69 hSch)
+  inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z (m.not_Z_le_L_of_inputs hKM hK3 h69 hSch)
 
 theorem mem_star_A_of_pow (hSch : UCK.KSch) {x : ↥m.Xs} (hx : x ∈ m.star m.R)
     (hxr : x ^ m.r = 1) : x ∈ m.star m.A := by

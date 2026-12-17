@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.SuzukiOdd
 public import CFSG.Walter.W67.CentralExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem exists_sylow_isMulCommutative_of_ker_le_center {E L : Type*} [Group E] [
   obtain ⟨Q, hQ⟩ := (P.isPGroup.map π).exists_le_sylow
   let f := (π.comp (P : Subgroup E).subtype).rangeRestrict
   have : IsCyclic (π.comp (P : Subgroup E).subtype).range := by
-    refine Bender.isCyclic_of_le_isCyclic (hcyc Q) ?_
+    refine isCyclic_of_le_isCyclic (hcyc Q) ?_
     rintro _ ⟨x, rfl⟩
     exact hQ ⟨x, x.2, rfl⟩
   have hf : f.ker ≤ Subgroup.center (P : Subgroup E) := by

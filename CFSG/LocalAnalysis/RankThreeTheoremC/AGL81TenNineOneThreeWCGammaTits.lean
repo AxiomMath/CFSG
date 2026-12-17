@@ -7,6 +7,7 @@ public import Certificates.Certificate5173
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCU42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowKleinTools
 public import CFSG.RankThree.PartOne.KE.TitsPlaneLocalCores
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -115,7 +116,7 @@ theorem kFactTenNineWCGammaTits : KFactTenNineWCGammaTits := by
   · intro T a haT hoa hcent
     have hidx : ¬ 3 ∣ sylD.index := by
       have h := sylD.card_mul_index
-      rw [card_sylD, factorization_card_titsD, hDc] at h
+      rw [card_sylD, UniquenessCase.UC6.TitsCore.factorization_three, hDc] at h
       have : sylD.index = 665600 := by omega
       rw [this]
       norm_num

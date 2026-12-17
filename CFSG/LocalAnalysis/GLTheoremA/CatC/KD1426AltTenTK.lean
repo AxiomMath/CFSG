@@ -20,14 +20,14 @@ theorem lift_T {K B : Subgroup Y} (hK : K.Normal) (hB : CFSG.Open.IsElemAbelian 
     (hψequiv : ∀ (b : ↥B) (k : ↥K),
       π (KD264Inner.conjKequiv K hK (b : Y) k) = ψ b * π k * (ψ b)⁻¹)
     {σ : ↥(alternatingGroup (Fin 10))} (h3 : σ ^ 3 = 1)
-    (hσc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hσc : ((σ : ↥(alternatingGroup (Fin 10))) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     (hσP : σ ∈ ψ.range) (hPc : Nat.card ψ.range = 27) :
     ∃ TY : Subgroup Y, Nat.card TY = 4 ∧ CFSG.Open.IsElemAbelian 2 TY ∧
       TY ≤ ((altFix (σ : Equiv.Perm (Fin 10))).comap π.toMonoidHom).map K.subtype ∧
       B ≤ Subgroup.normalizer (TY : Set Y) ∧ ⁅B, TY⁆ = TY := by
   classical
   obtain ⟨TA, hTAcard, hTAel, hTAF, hTAnorm, hTAcov⟩ :=
-    KD1426AltTenKlein.klein_on_P h3 hσc (KD1426Common.isElemAbelian_range hB ψ) hσP hPc
+    KD1426AltTenKlein.klein_on_P h3 hσc (H1017.elemAbelian_range hB ψ) hσP hPc
   set TK : Subgroup ↥K := TA.comap π.toMonoidHom with hTKdef
   have hπsurj : Function.Surjective π := π.surjective
   have hπinj : Function.Injective π := π.injective
@@ -59,7 +59,7 @@ theorem lift_T {K B : Subgroup Y} (hK : K.Normal) (hB : CFSG.Open.IsElemAbelian 
   have hTYcard : Nat.card TY = 4 := by
     rw [hTYdef, Subgroup.card_map_of_injective K.subtype_injective, hTKcard]
   have hTYel : CFSG.Open.IsElemAbelian 2 TY :=
-    KD264Rank.isElemAbelian_map K.subtype_injective hTKel
+    KD264Gen.isElemAbelian_map K.subtype_injective hTKel
   have hconjT : ∀ b : ↥B, ∀ t ∈ TK, KD264Inner.conjKequiv K hK (b : Y) t ∈ TK := by
     intro b t ht
     rw [hTKmem, hψequiv b t]

@@ -2,23 +2,14 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bWitt
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.H13.C1294
 
 open CFSG.Quasithin
-
-theorem eq_of_ne_one_of_card_two {H : Type*} [Group H] (h : Nat.card H = 2) {a b : H}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨x, y, hxy, hall⟩ := Nat.card_eq_two_iff.1 h
-  have hm : ∀ g : H, g = x ∨ g = y := fun g => by
-    have : g ∈ ({x, y} : Set H) := by
-      rw [hall]
-      exact Set.mem_univ _
-    simpa using this
-  rcases hm 1 with h1 | h1 <;> rcases hm a with h2 | h2 <;> rcases hm b with h3 | h3 <;>
-    simp_all
 
 section Omega
 
@@ -109,7 +100,7 @@ theorem omega_sing_transitive (q : W → ZMod 2) (B : LinearMap.BilinForm (ZMod 
   have hγ'ne : γ' ∉ Ω' := fun h => hγ0Ω ((Subgroup.mem_subgroupOf).1 h)
   have hg'ne : g' ∉ Ω' := fun h => hgΩ ((Subgroup.mem_subgroupOf).1 h)
   have hpair : (γ' : orthogonalSubgroupOf q ⧸ Ω') = (g' : orthogonalSubgroupOf q ⧸ Ω') := by
-    apply eq_of_ne_one_of_card_two (H := orthogonalSubgroupOf q ⧸ Ω') hΩ'2
+    apply eq_of_ne_one_of_card_two (X := orthogonalSubgroupOf q ⧸ Ω') hΩ'2
     · rw [Ne, QuotientGroup.eq_one_iff]
       exact hγ'ne
     · rw [Ne, QuotientGroup.eq_one_iff]

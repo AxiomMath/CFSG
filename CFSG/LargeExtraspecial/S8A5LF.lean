@@ -8,7 +8,6 @@ public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -60,7 +59,7 @@ theorem pairDataE_A5 (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     · exact h
   have h5 : ∀ y ∈ S.Mbar, y * t * y⁻¹ ∈ S.Lbar g → y * t * y⁻¹ = t := fun y hy h =>
     conj_eq_of_conj_mem_Lbar_A5 hCE hNo hΩ D hm2 hmin hA7 hy h
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have hAM : ∀ α ∈ S.Lbar g ⊓ Nbar S g t, α ∈ S.Mbar := fun α hα => S.Lbar_le_Mbar g hα.1
   have hF : ∀ α ∈ S.Lbar g ⊓ Nbar S g t,
       α ∈ normalizer (conjSubgroup x (S.Lbar g ⊓ Nbar S g t) : Set S.O) ↔

@@ -17,11 +17,6 @@ open Subgroup Equiv
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {c : ZMod 3}
 
-private lemma f7_twoRes_mono {G : Type} [Group G] {K₁ K₂ : Subgroup G} (h : K₁ ≤ K₂) :
-    twoRes K₁ ≤ twoRes K₂ := by
-  unfold twoRes
-  exact Subgroup.closure_mono fun g hg => ⟨h hg.1, hg.2⟩
-
 private lemma f7_cycle_pow3 :
     ∀ x y w : Fin 6, x ≠ y → x ≠ w → y ≠ w → (swap x y * swap x w) ^ 3 = 1 := by
   decide +kernel
@@ -146,7 +141,7 @@ private lemma f7_toProj_mem_twoRes (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6)
       (twoRes (omegaGroup hQ ⊓ centralizer ({fr.signChange J} : Set (OGroup Q)))).map
         (toProj Q) := Subgroup.mem_map_of_mem _ h
   rw [map_twoRes (toProj Q) hker2] at hmem
-  refine f7_twoRes_mono ?_ hmem
+  refine twoRes_mono ?_ hmem
   rintro _ ⟨h', hmem', rfl⟩
   obtain ⟨hΩ, hc⟩ := Subgroup.mem_inf.mp hmem'
   refine ⟨(mem_omegaProj_iff hQ).mpr ⟨h', hΩ, rfl⟩, ?_⟩
@@ -158,7 +153,7 @@ omit [FiniteDimensional (ZMod 3) V] in
 private lemma f7_toProj_inj (fr : NFrame Q (Fin 6) c) {J₄ : Finset (Fin 6)} (hc4 : J₄.card = 4)
     {A B : Finset (Fin 6)} (hA : A ⊆ J₄) (hB : B ⊆ J₄)
     (h : toProj Q (fr.signChange A) = toProj Q (fr.signChange B)) : A = B := by
-  rcases toProj_eq_or_eq_piOrth h with h1 | h1
+  rcases fg_toProj_eq_or h with h1 | h1
   · exact fr.signChange_injective h1
   · exfalso
     rw [← fr.signChange_univ, fr.signChange_mul] at h1

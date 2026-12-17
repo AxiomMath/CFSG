@@ -14,14 +14,6 @@ section Orbit
 
 variable {G X : Type*} [Group G] [MulAction G X]
 
-instance isPretransitive_orbit (w : X) : IsPretransitive G (orbit G w) := by
-  refine ⟨fun p q => ?_⟩
-  obtain ⟨_, g, rfl⟩ := p
-  obtain ⟨_, k, rfl⟩ := q
-  refine ⟨k * g⁻¹, Subtype.ext ?_⟩
-  change (k * g⁻¹) • g • w = k • w
-  rw [smul_smul, inv_mul_cancel_right]
-
 theorem stabilizer_orbit_root (w : X) :
     stabilizer G (⟨w, mem_orbit_self w⟩ : orbit G w) = stabilizer G w := by
   ext g

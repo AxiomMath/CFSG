@@ -11,6 +11,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.Emb5Basic
 public import CFSG.GH74.BNPair.Lemma3013
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusQ
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPrelim
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -66,10 +68,10 @@ private theorem card_bar2_eq_4080 (c : Ctx23L D Ch) (hOm : IsOmegaMinus (Bar2 c.
   have hOm2 : IsOmegaMinus (Bar2 c.L) 4 2 := by
     simpa only [hB'.1] using hOm
   have hL2 : IsL2 (Bar2 c.L) 4 :=
-    isL2_two_mul_of_isOmegaMinus_four (m := 2) (by norm_num) hOm2
+    KOB.isL2_of_isOmegaMinus_four (k := 2) (by norm_num) hOm2
   rw [hL2.card_eq_lieOrd (by norm_num : 2 ≠ 0)]
   rw [CFSG.EvenSmallLie.CatalogOrders.lieOrd,
-    CFSG.RankThree.PartOne.KFU.ordA_one_two_pow (by norm_num : 1 ≤ 4)]
+    Vol2.Ch11.SecB.ordA_one_two_pow_eq (by norm_num : 1 ≤ 4)]
   norm_num
 
 private theorem prime_dvd_card_B0_of_caseB (c : Ctx23L D Ch) (h52 : S23_5_2Omega D Ch)
@@ -658,16 +660,6 @@ private theorem exists_conj_B0_le_sup_of_mem (c : Ctx23L D Ch) (hV : IsElemAbeli
     apply Subtype.ext
     exact phiL_conj_eq_inv_on_B5 c hV hA h4 h1930 hnat t₁ tstar ht₁ hinvert b hbB5
 
-private theorem disjoint_subgroupOf_of_inf_eq_bot {G : Type*} [Group G]
-    {A B N : Subgroup G} (h : A ⊓ B = ⊥) :
-    Disjoint (A.subgroupOf N) (B.subgroupOf N) := by
-  rw [Subgroup.disjoint_def]
-  intro x hxA hxB
-  apply Subtype.ext
-  have hx : (x : G) ∈ A ⊓ B := ⟨hxA, hxB⟩
-  rw [h, Subgroup.mem_bot] at hx
-  exact hx
-
 private theorem conj_B0_le_normalizer_QV {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (hB0normQV : c.B0 ≤ Subgroup.normalizer (c.QV : Set G)) {t : G}
     (hle : ∀ b ∈ c.B0, ∃ q ∈ c.QV, ∃ b' ∈ c.B0, t * b * t⁻¹ = q * b') :
@@ -711,7 +703,7 @@ private theorem sup_conj_B0_eq {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch
     exact uc22p2214_inf_eq_bot_of_odd hoddB0 hQV2G
   have hdisjY : c.QV ⊓ Y = ⊥ := by
     rw [inf_comm]
-    exact uc22p2214_inf_eq_bot_of_odd (B := Y) (T := c.QV) hoddY hQV2G
+    exact uc22p2214_inf_eq_bot_of_odd (B := Y) (S := c.QV) hoddY hQV2G
   have hcardN : Nat.card ↥N = Nat.card c.QV * Nat.card c.B0 := by
     rw [show N = c.QV ⊔ c.B0 from by
       rw [show N = c.B0 ⊔ c.QV from rfl, sup_comm]]
@@ -779,16 +771,16 @@ private theorem exists_conj_B0_of_le_sup (c : Ctx23L D Ch)
     exact uc22p2214_inf_eq_bot_of_odd hoddB0 hQV2G
   have hdisjY : c.QV ⊓ Y = ⊥ := by
     rw [inf_comm]
-    exact uc22p2214_inf_eq_bot_of_odd (B := Y) (T := c.QV) hoddY hQV2G
+    exact uc22p2214_inf_eq_bot_of_odd (B := Y) (S := c.QV) hoddY hQV2G
   have hsupB0 : c.QV.subgroupOf N ⊔ c.B0.subgroupOf N = ⊤ := by
     rw [← Subgroup.subgroupOf_sup hQVleN hB0leN,
       show c.QV ⊔ c.B0 = N from by rw [sup_comm], Subgroup.subgroupOf_self]
   have hsupY : c.QV.subgroupOf N ⊔ Y.subgroupOf N = ⊤ := by
     rw [← Subgroup.subgroupOf_sup hQVleN hYleN, hQVY, Subgroup.subgroupOf_self]
   have hdisjB0N : Disjoint (c.QV.subgroupOf N) (c.B0.subgroupOf N) :=
-    disjoint_subgroupOf_of_inf_eq_bot hdisjB0
+    disjoint_subgroupOf hdisjB0
   have hdisjYN : Disjoint (c.QV.subgroupOf N) (Y.subgroupOf N) :=
-    disjoint_subgroupOf_of_inf_eq_bot hdisjY
+    disjoint_subgroupOf hdisjY
   have hnot2 : ¬ 2 ∣ Nat.card ↥(c.B0.subgroupOf N) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB0leN).toEquiv]
     intro h2
@@ -932,7 +924,7 @@ private theorem commutator_B5_le_pCore {D : Data G} {Ch : Choice2011 G} (c : Ctx
       (hPbarF hxBar)
     rw [← hc]
     group
-  exact (CFSG.mem_openPCoreOf_iff ⟨⁅b, x⁆, by
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨⁅b, x⁆, by
       simpa [commutatorElement_def] using hcommM⟩).2
     ((QuotientGroup.eq_one_iff _).1 hcomm)
 
@@ -1050,7 +1042,7 @@ private theorem exists_sylow_sup_pCore_normalized_by_B5 {D : Data G} {Ch : Choic
   have : Fact (Nat.Prime p) := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPleR : P ≤ barPreimage D.M (centE D.M) := hP.le
-  have hPM : P ≤ D.M := hPleR.trans (uc22p21c_barPreimage_le D.M (centE D.M))
+  have hPM : P ≤ D.M := hPleR.trans (PartTwo.s13_barPreimage_le D.M (centE D.M))
   have hPbarF : barImage D.M P ≤ CFSG.fittingSubgroup (Bar2 D.M) :=
     sylow_barImage_le_fitting c h1930 h2123 hcycN hp hpSig hP
   have hp2 : p ≠ 2 := (D.sig_prime p hpSig).2
@@ -1092,13 +1084,13 @@ private theorem sylow_sup_pCore_isSylow_and_centralizes {D : Data G} {Ch : Choic
   have hOleR : O ≤ R := pCoreOf_le_barPreimage D.M (centE D.M)
   have hPleR : P ≤ R := hP.le
   have hP'leR : P' ≤ R := hP'Y.le.trans (sup_le hPleR hOleR)
-  have hPM : P ≤ D.M := hPleR.trans (uc22p21c_barPreimage_le D.M (centE D.M))
-  have hP'leM : P' ≤ D.M := hP'leR.trans (uc22p21c_barPreimage_le D.M (centE D.M))
+  have hPM : P ≤ D.M := hPleR.trans (PartTwo.s13_barPreimage_le D.M (centE D.M))
+  have hP'leM : P' ≤ D.M := hP'leR.trans (PartTwo.s13_barPreimage_le D.M (centE D.M))
   have hY : (P ⊔ O : Subgroup G) = barPreimage D.M (barImage D.M P) :=
     (barPreimage_barImage_eq_sup_pCore hPM).symm
   have hP'barP : barImage D.M P' ≤ barImage D.M P := by
     calc barImage D.M P' ≤ barImage D.M (P ⊔ O) := barImage_mono hP'Y.le
-      _ = barImage D.M P := by rw [hY, barImage_barPreimage]
+      _ = barImage D.M P := by rw [hY, PartTwo.s13_barImage_barPreimage]
   have hP'barF : barImage D.M P' ≤ CFSG.fittingSubgroup (Bar2 D.M) :=
     hP'barP.trans (sylow_barImage_le_fitting c h1930 h2123 hcycN hp hpSig hP)
   have hcommO : ⁅B5, P'⁆ ≤ O :=
@@ -1112,7 +1104,7 @@ private theorem sylow_sup_pCore_isSylow_and_centralizes {D : Data G} {Ch : Choic
   have hO2 : IsPGroup 2 ↥O :=
     (CFSG.pCore_isPGroup (p := 2) (G := ↥D.M)).map D.M.subtype
   have hdisj : P' ⊓ O = ⊥ :=
-    uc22p2214_inf_eq_bot_of_odd (B := P') (T := O) hP'odd hO2
+    uc22p2214_inf_eq_bot_of_odd (B := P') (S := O) hP'odd hO2
   have hcommBot : ⁅B5, P'⁆ = ⊥ := by
     apply le_bot_iff.mp
     rw [← hdisj]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofRefl
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCoxeter
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nR1_groupEquiv_of_eq {ι : Type*} {M M' : CoxeterMatrix ι} (h : M = M') :
-    ∃ φ : M.Group ≃* M'.Group, ∀ i, φ (M.simple i) = M'.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
 
 theorem ggTW_refl_conj_of_typeA {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 2 ≤ n) {G : Type}
     [Group G] [Finite G] {Bs : Subgroup G} (hBs : IsElemAbelian p Bs) {Λ : Type} [Fintype Λ]
@@ -26,8 +22,8 @@ theorem ggTW_refl_conj_of_typeA {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn :
     (hr : GGIsReflection p s) : ∃ w ∈ W, ∃ i : Λ, s = w * φ i * w⁻¹ := by
   have : Finite ↥Bs := Finite.of_injective (Subtype.val : ↥Bs → G) Subtype.val_injective
   let A : CoxeterMatrix (Fin n) := CoxeterMatrix.A n
-  obtain ⟨cA, hcA⟩ := l05nR1_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq n)
-  obtain ⟨cM, hcM⟩ := l05nR1_groupEquiv_of_eq hM.symm
+  obtain ⟨cA, hcA⟩ := bfCoxeter_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq n)
+  obtain ⟨cM, hcM⟩ := bfCoxeter_groupEquiv_of_eq hM.symm
   let eA : Equiv.Perm (Fin (n + 1)) ≃* A.Group := (typeAWeylEquiv n).trans cA
   let Ê : Equiv.Perm (Fin (n + 1)) ≃* ↥W :=
     (eA.trans ((CoxeterMatrix.reindexGroupEquiv A e).symm.trans cM)).trans f

@@ -21,7 +21,7 @@ theorem FiveList.lieModel_of_equiv_psl_two {M : Type} [Group M] {F : Type} [Fiel
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact ⟨hadm, LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)⟩
 
@@ -140,7 +140,7 @@ theorem FiveList.orthogonal_derived_lieModel_ne_PSL {k W : Type} [Field k] [Fini
   have : IsSimpleGroup (ProjOrthDerived Q₀) :=
     (LieType.Simplicity.fam_classical_converse _ ⟨τ', n', p, e, hstated⟩).2.2
   obtain ⟨eP⟩ := nonempty_centerQuotient_equiv_projOrthDerived Q₀ hq
-  exact ⟨hq, τ', n', hne, hadm, LieType.CurtisTits.lieModel_of_mulEquiv eP.symm
+  exact ⟨hq, τ', n', hne, hadm, LieModel.of_mulEquiv eP.symm
     (Or.inl ⟨htag, hstated⟩)⟩
 
 end HighWittModels
@@ -175,14 +175,14 @@ theorem FiveList.lieModel_quadPlus_three_component {K : Type} [Field K] [Finite 
     (Or.inl (by norm_num)) (Or.inl (by norm_num))
   have hrq : CFSG.IsQuasisimple (rhoGL (K := K)).range :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eD hq
-  obtain ⟨eS⟩ := CatLeafProof.nonempty_centerQuotient_equiv_range hSL rhoGL
-    (CatLeafProof.ne_bot_of_isQuasisimple hrq)
+  obtain ⟨eS⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hSL rhoGL
+    (LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hrq)
   let eTot : M ⧸ Subgroup.center M ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 4) K :=
     (QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans eS.symm
   have hadm : StatedLieAdmissible .PSL 4 p e :=
     ⟨hp, he, by norm_num, fun h => by have := (Prod.mk.inj h).1; omega,
       fun h => by have := (Prod.mk.inj h).1; omega⟩
-  exact ⟨hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+  exact ⟨hadm, LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, ⟨hadm, K, inferInstance, inferInstance, hK,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 4 K⟩⟩⟩)⟩
 
@@ -214,7 +214,7 @@ theorem FiveList.lieModel_split_six_component {k W : Type} [Field k] [Finite k]
       (MulEquiv.subgroupCongr (map_orthogonalGroup bk.equivFun 1 hS))
   have hM' := CFSG.LocalCores.isComponent_map_mulEquiv eO hM
   obtain ⟨hadm, hmod⟩ := FiveList.lieModel_quadPlus_three_component hp hp2 he hk hM'
-  exact ⟨hadm, FiveList.lieModel_centerQuotient_of_mulEquiv
+  exact ⟨hadm, LinearPilot.lieModel_quotient_center_congr
     (M.equivMapOfInjective eO.toMonoidHom eO.injective).symm hmod⟩
 
 end KleinModels
@@ -335,7 +335,7 @@ theorem false_of_orth_five {e : ℕ} (he : 1 ≤ e) (hK : Nat.card K = 5 ^ e)
   let eSp := symplecticKernelEquivFin.trans (LieType.Universal.Symplectic.equivStatedSp 2 K)
   let eTot := E.trans (QuotientGroup.congr _ _ eSp (Subgroup.map_center_eq eSp))
   have hmod : LieModel (M ⧸ center M) .PSp 2 5 e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide,
         LieType.Universal.Symplectic.statedClassicalModel_center_quotient 2 K hadm hK⟩)
   obtain ⟨h1, -, -⟩ := eq_five_of_lieModel_PSL_two_two hMm (by norm_num) hadm hmod
@@ -388,7 +388,7 @@ theorem false_of_orth_nonsplit_six {e : ℕ} (he : 1 ≤ e) (hK : Nat.card K = 5
     (QuotientGroup.quotientMulEquivOfEq hZ))
   have hadm : StatedLieAdmissible .PSU 4 5 e := ⟨hp, he, by norm_num, hnq⟩
   have hmod : LieModel (M ⧸ center M) .PSU 4 5 e :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    LieModel.of_mulEquiv eTot.symm
       (Or.inl ⟨by decide, ⟨hadm, extension (δ : K), inferInstance, inferInstance, hF,
         ⟨MulEquiv.refl _⟩⟩⟩)
   obtain ⟨h1, -, -⟩ := eq_five_of_lieModel_PSL_two_two hMm (by norm_num) hadm hmod
@@ -431,7 +431,7 @@ theorem oddFiveOrthHighWittInput_holds : OddFiveOrthHighWittInput := by
   obtain ⟨hq, τ', n', hne, hadm, hlie⟩ :=
     FiveList.orthogonal_derived_lieModel_ne_PSL hp (by norm_num) he hk Q₀ hQ₀ hdim
   have hMeq := CatLeafProof.eq_commutator_of_isComponent hq hM
-  have hmod : LieModel (M ⧸ center M) τ' n' 5 e := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hmod : LieModel (M ⧸ center M) τ' n' 5 e := LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ (MulEquiv.subgroupCongr hMeq.symm) (Subgroup.map_center_eq _)) hlie
   obtain ⟨h1, -, -⟩ := eq_five_of_lieModel_PSL_two_two hMm (by norm_num) hadm hmod
   exact hne h1
@@ -508,7 +508,7 @@ theorem oddFiveL45GraphInput_of_split (hsplit : OddFiveL45SplitInput) : OddFiveL
   have h' := h.of_eq heq
   obtain ⟨L, hL, hLm⟩ := h'.1
   obtain ⟨N, hN, ⟨eN⟩⟩ := FiveList.exists_component_glSubgroup ψ hinv _ hmap hL
-  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieType.CurtisTits.lieModel_of_mulEquiv eN hLm
+  have hNm : LieModel (N ⧸ center N) .PSL 2 2 2 := LieModel.of_mulEquiv eN hLm
   rcases hform with hsymm | ⟨halt, -⟩
   · have hR := transpose_inv_of_transpose_eq A hsymm
     by_cases hS : ∃ S : Submodule K (Fin 4 → K), Module.finrank K S = 2 ∧
@@ -519,7 +519,7 @@ theorem oddFiveL45GraphInput_of_split (hsplit : OddFiveL45SplitInput) : OddFiveL
         (isometryGroupEquiv A⁻¹).symm.trans
           (MulEquiv.subgroupCongr (orthogonalGroup_matrixQuadraticForm hodd A⁻¹ hR).symm)
       have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-      have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+      have hN'm := LinearPilot.lieModel_quotient_center_congr
         (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
       exact false_of_orth_nonsplit_four le_rfl hK1 (matrixQuadraticForm A⁻¹)
         (polarBilin_matrixQuadraticForm_nondegenerate hodd A⁻¹ hR)
@@ -533,7 +533,7 @@ theorem oddFiveL45GraphInput_of_split (hsplit : OddFiveL45SplitInput) : OddFiveL
     rw [Module.finrank_fin_fun] at hdm
     let Φ := (isometryGroupEquiv A⁻¹).symm.trans eS
     have hN' := LocalCores.isComponent_map_mulEquiv Φ hN
-    have hN'm := FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := LinearPilot.lieModel_quotient_center_congr
       (N.equivMapOfInjective Φ.toMonoidHom Φ.injective) hNm
     obtain ⟨hadmS, hmodS⟩ := FiveList.lieModel_of_isComponent_statedSp hp (by norm_num) le_rfl
       hK1 (by omega) hN'

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,33 +14,7 @@ namespace S11
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mem_zpowers_of_orderOf_eq {C : Subgroup G} [IsCyclic C] {y z : G} (hyC : y ∈ C)
-    (hzC : z ∈ C) (hord : orderOf y = orderOf z) : z ∈ Subgroup.zpowers y := by
-  have heq : Subgroup.zpowers (⟨y, hyC⟩ : C) = Subgroup.zpowers (⟨z, hzC⟩ : C) := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers, Subgroup.orderOf_mk,
-      Subgroup.orderOf_mk]
-    exact hord
-  have hz : (⟨z, hzC⟩ : C) ∈ Subgroup.zpowers (⟨y, hyC⟩ : C) := heq ▸ Subgroup.mem_zpowers _
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact Subgroup.mem_zpowers_iff.2 ⟨n, by simpa using congrArg Subtype.val hn⟩
-
-open scoped Pointwise in
-private theorem exists_conj_mem_sylow {q : ℕ} (hq : q.Prime) {Y : Subgroup G} (Q : Sylow q Y)
-    {S : Subgroup G} (hSY : S ≤ Y) (hS : IsPGroup q S) :
-    ∃ g : Y, ∀ s ∈ S, ∃ t ∈ (Q : Subgroup Y), (t : G) = (g : G) * s * (g : G)⁻¹ := by
-  have : Fact q.Prime := ⟨hq⟩
-  have hS' : IsPGroup q (S.subgroupOf Y) := hS.comap_subtype
-  obtain ⟨Q₀, hQ₀⟩ := hS'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y Q₀ Q
-  have hconj : MulAut.conj g • (Q₀ : Subgroup Y) = (Q : Subgroup Y) := by
-    rw [← Sylow.coe_subgroup_smul, hg]
-  refine ⟨g, fun s hs => ?_⟩
-  have hsQ₀ : (⟨s, hSY hs⟩ : Y) ∈ Q₀ := hQ₀ (Subgroup.mem_subgroupOf.2 hs)
-  have hmem := Subgroup.smul_mem_pointwise_smul (⟨s, hSY hs⟩ : Y) (MulAut.conj g) _ hsQ₀
-  rw [hconj] at hmem
-  exact ⟨_, hmem, by simp [MulAut.conj_apply]⟩
-
-private theorem isCyclic_of_isPGroup_of_cent_cyclic {q : ℕ} (hq : q.Prime) {Y : Subgroup G} {y : G}
+public theorem isCyclic_of_isPGroup_of_cent_cyclic {q : ℕ} (hq : q.Prime) {Y : Subgroup G} {y : G}
     (hy : y ∈ Y) (hyq : orderOf y = q)
     (h : ∀ S : Subgroup G, S ≤ Y ⊓ Subgroup.centralizer ({y} : Set G) → IsPGroup q S →
       IsCyclic S) :
@@ -85,7 +61,7 @@ private theorem isCyclic_of_isPGroup_of_cent_cyclic {q : ℕ} (hq : q.Prime) {Y 
         rw [hu]⟩
     have hzC : ((ζ : Q') : G) ∈ Q' ⊓ Subgroup.centralizer ({y} : Set G) := ⟨hzQ', hzcent⟩
     have hy_mem : y ∈ Subgroup.zpowers ((ζ : Q') : G) :=
-      mem_zpowers_of_orderOf_eq hzC hyC (hzord.trans hyq.symm)
+      y10x_mem_zpowers_of_orderOf_eq hzC hyC (hzord.trans hyq.symm)
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hy_mem
     have hQ'cent : Q' ≤ Subgroup.centralizer ({y} : Set G) := by
       intro w hw
@@ -97,7 +73,7 @@ private theorem isCyclic_of_isPGroup_of_cent_cyclic {q : ℕ} (hq : q.Prime) {Y 
       exact (Commute.zpow_left (Commute.symm (hzcomm w hw)) n).eq
     exact h Q' (le_inf hQ'Y hQ'cent) hQ'p
   intro S hSY hSp
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow hq Q hSY hSp
+  obtain ⟨g, hg⟩ := y10x_exists_conj_sylow hq Q hSY hSp
   let φ : S →* ((Q : Subgroup Y).map Y.subtype) :=
     MonoidHom.codRestrict ((MulAut.conj (g : G)).toMonoidHom.comp S.subtype)
       ((Q : Subgroup Y).map Y.subtype) fun s => by

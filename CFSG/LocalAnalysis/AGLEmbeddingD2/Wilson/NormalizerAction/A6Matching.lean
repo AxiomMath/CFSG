@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6Model
 public import CFSG.RankThree.PartOne.KS.PKitLines
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -160,7 +161,7 @@ theorem exists_iso_E0 {G : Type*} [Group G] {I E : Subgroup G} (hEI : E ≤ I)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfac : (Nat.card ↥P).factorization 3 = 2 := by
     rw [card_psl29, show (360 : ℕ) = 3 ^ 2 * 40 by norm_num]
-    exact CFSG.RankThree.PartOne.factorization_pow_mulG Nat.prime_three (by norm_num)
+    exact factorization_pow_mul Nat.prime_three (by norm_num)
   set E' : Subgroup ↥I := E.subgroupOf I with hE'
   have hE'card : Nat.card E' = 9 := by
     rw [hE', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEI).toEquiv, hE9]

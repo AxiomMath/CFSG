@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryCfg
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryPGL2
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofClassical
 import CFSG.RankThree.PartTwo.Sec4.Item419ThetaProofTools
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem chevTwo_projSL_two (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {n : ℕ} (hn 
     rwa [inf_eq_left.mpr hFN] at this
   have hinn : ∀ x, (MulAut.congr e).toMonoidHom (MulAut.conj x) ∈ (pglAction F).range :=
     fun x => by
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact KFacts.innAut_le_range_pglAction F ⟨e x, rfl⟩
   by_cases hout : InducesOuterTheta a L
   · rcases KFacts.inducesKindPSL2_diagonal_or_field (L := L) ha3 hout e with ⟨hx, hd⟩ | hf
@@ -71,7 +72,7 @@ theorem chevTwo_projSL_three (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {n : ℕ} (h
       rwa [inf_eq_left.mpr hFN] at this
   have hinn : ∀ x, (MulAut.congr e).toMonoidHom (MulAut.conj x) ∈
       LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup 3 F := fun x => by
-    rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+    rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
     exact KFacts.innAut_le_linearAutGroup 3 F ⟨e x, rfl⟩
   by_cases hout : InducesOuterTheta a L
   · rcases KFacts.inducesKindPSL_diagonal_or_field (L := L) (by norm_num) ha3 hout e with
@@ -119,7 +120,7 @@ theorem chevTwo_projSU_three (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {n : ℕ} (h
       fun F' hF' hFN => Sec21.Item223CensusProof.card_le_nine_of_le_psuConj_range h3 F' hF' hFN
     have hinn : ∀ x, (MulAut.congr e).toMonoidHom (MulAut.conj x) ∈
         (KFacts.psuConj hU).range := fun x => by
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨e x, rfl⟩
     by_cases hout : InducesOuterTheta a L
     · rcases KFacts.inducesKindPSU3_diagonal_or_field (L := L) (h := hU) hq ha3 hout e with
@@ -149,7 +150,7 @@ theorem chevTwo_statedSL_three (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {K : Type}
       MulAut (LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 K) :=
     (LocalAnalysis.ComponentInitial.LinearFlag.descendAut 3 K).comp (MulAut.congr e).toMonoidHom
   have hφ' : Function.Injective φ' :=
-    Sec4.descendAut_three_injective.comp (MulAut.congr e).injective
+    Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr e).injective
   have hbd : ∀ F' : Subgroup (MulAut (LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 K)),
       CFSG.Assembly.IsElemAbelian 3 F' →
       F' ≤ LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup 3 K → Nat.card F' ≤ 9 :=
@@ -159,7 +160,7 @@ theorem chevTwo_statedSL_three (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {K : Type}
   have hinn : ∀ x, φ' (MulAut.conj x) ∈
       LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup 3 K := fun x => by
     simp only [φ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [KFacts.congr_mulAutConj, KFacts.descendAut_conj]
+    rw [congr_mulAutConj, KFacts.descendAut_conj]
     exact KFacts.innAut_le_linearAutGroup 3 K ⟨_, rfl⟩
   rcases KFacts.inducesKindSL_inner_or_diagonal_or_field (L := L) (by norm_num) haN ha3 e with
     hi | hd | hf
@@ -214,7 +215,7 @@ theorem chevTwo_statedSU_three (ha3 : a ^ 3 = 1) (c : UCfg L a haN m) {K : Type}
       fun F' hF' hFN => Sec21.Item223CensusProof.card_le_nine_of_le_psuConj_range h3 F' hF' hFN
     have hinn : ∀ x, φ' (MulAut.conj x) ∈ (KFacts.psuConj hU).range := fun x => by
       simp only [φ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-      rw [KFacts.congr_mulAutConj, KFacts.centerDescend_conj, KFacts.congr_mulAutConj]
+      rw [congr_mulAutConj, KFacts.centerDescend_conj, congr_mulAutConj]
       exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨_, rfl⟩
     rcases KFacts.inducesKindSU3_inner_or_diagonal_or_field (L := L) (h := hU) hq haN ha3 φ with
       hi | hd | hf

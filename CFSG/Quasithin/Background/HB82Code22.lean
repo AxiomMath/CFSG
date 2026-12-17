@@ -97,11 +97,11 @@ theorem commutator_hbQ : ⁅hbQ, hbQ⁆ = hbQ := by
   rintro _ (rfl | rfl)
   · have h := hw hbAWord
     rw [hb_perfect.1] at h
-    have hx := perm_eq_of_hasArr hasArr_hbA h
+    have hx := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_hbA h
     exact hx ▸ wPerm_mem hc _
   · have h := hw hbBWord
     rw [hb_perfect.2] at h
-    have hy := perm_eq_of_hasArr hasArr_hbB h
+    have hy := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_hbB h
     exact hy ▸ wPerm_mem hc _
 
 theorem commutator_imgC_hbQ : ⁅imgC hbQ, imgC hbQ⁆ = imgC hbQ := by
@@ -231,22 +231,22 @@ theorem toW_mem_commV_hbQ {m : ℕ}
     by_cases hg : g = 0
     · have hx : rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩ ∈ imgC hbQ :=
         ⟨⟨hbA, hbA_mem⟩, Subgroup.mem_subgroupOf.2 hbA_mem_Q, rfl⟩
-      have h := mem_commV hx (toW 10 (2 ^ j))
+      have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 10 (2 ^ j))
       have e1 : toW 10 (hbLAct g (2 ^ j) ^^^ 2 ^ j) =
           rhoC10 mog22 mog22_le_mog22plus ⟨hbA, hbA_mem⟩ (toW 10 (2 ^ j)) *
             (toW 10 (2 ^ j))⁻¹ := by
-        rw [rhoC10_toW mog22 mog22_le_mog22plus _ hasArr_hbA, toW_inv, toW_xor, hbLAct,
+        rw [rhoC10_toW mog22 mog22_le_mog22plus _ hasArr_hbA, RonanH154.ftc_inv_self, toW_xor, hbLAct,
           ite_eq_left hg]
       show toW 10 (hbLAct g (2 ^ j) ^^^ 2 ^ j) ∈ _
       rw [e1]
       exact h
     · have hx : rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩ ∈ imgC hbQ :=
         ⟨⟨hbB, hbB_mem⟩, Subgroup.mem_subgroupOf.2 hbB_mem_Q, rfl⟩
-      have h := mem_commV hx (toW 10 (2 ^ j))
+      have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 10 (2 ^ j))
       have e1 : toW 10 (hbLAct g (2 ^ j) ^^^ 2 ^ j) =
           rhoC10 mog22 mog22_le_mog22plus ⟨hbB, hbB_mem⟩ (toW 10 (2 ^ j)) *
             (toW 10 (2 ^ j))⁻¹ := by
-        rw [rhoC10_toW mog22 mog22_le_mog22plus _ hasArr_hbB, toW_inv, toW_xor, hbLAct,
+        rw [rhoC10_toW mog22 mog22_le_mog22plus _ hasArr_hbB, RonanH154.ftc_inv_self, toW_xor, hbLAct,
           ite_eq_right hg]
       show toW 10 (hbLAct g (2 ^ j) ^^^ 2 ^ j) ∈ _
       rw [e1]

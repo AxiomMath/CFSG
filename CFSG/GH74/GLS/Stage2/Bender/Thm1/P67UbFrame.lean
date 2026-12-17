@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UbGen
 public import CFSG.GH74.GLS.Stage2.OddAut.LinNEig
 public import CFSG.GH74.GLS.Stage2.OddAut.ElemAbBasis
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -181,8 +182,8 @@ theorem exists_exps {α β : K} (hr : r.Prime) (hα : α ^ r = 1) (hβ : β ^ r 
   refine ⟨(i : ℕ) + (r - i'), (j : ℕ) + (r - j'), ?_, ?_⟩
   · rintro ⟨h1, h2⟩
     apply hne
-    have e1 := eq_of_dvd_add_sub' i.2 i'.2 h1
-    have e2 := eq_of_dvd_add_sub' j.2 j'.2 h2
+    have e1 := eq_of_dvd_add_sub i.2 i'.2 h1
+    have e2 := eq_of_dvd_add_sub j.2 j'.2 h2
     rw [Fin.ext e1, Fin.ext e2]
   · calc α ^ ((i : ℕ) + (r - i')) * β ^ ((j : ℕ) + (r - j'))
         = (α ^ (i : ℕ) * β ^ (j : ℕ)) * (α ^ (r - i') * β ^ (r - j')) := by

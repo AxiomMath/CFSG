@@ -2,6 +2,7 @@ module
 
 import Lean
 public import CFSG.LocalAnalysis.StandardType.GGNsq2QuotNorm
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 

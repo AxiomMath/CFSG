@@ -17,15 +17,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Syl2072 CFSG.Certificates CFSG.Cer
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
 open CFSG.Sporadic.FischerOddCore CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22X
 
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem unpack_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  unfold unpack
-  rw [getElem!_pos _ i (by rw [Array.size_ofFn]; exact hi), Array.getElem_ofFn]
-
 theorem ap_line {j : Nat} (hj : j < 306) (y : Fin 3510) :
     ap (Fi22CentT.L j) y = (fi22CentPerm j y : ℕ) := by
-  rw [← rep_fi22CentPerm hj y, N2070.cent_eq, unpack_get y.2]
+  rw [← rep_fi22CentPerm hj y, CertificateChecks.KernelSpor.Fi22E2065.cent_eq, SporSch.unpack_getT y.2]
   rfl
 
 theorem injK_line {j : Nat} (hj : j < 306) :
@@ -68,13 +62,13 @@ theorem mem_of_memK
     fi22CentPerm (lo + j) ∈ fi22H c := by
   have h := allN_spec hm j hj
   beta_reduce at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨hcn, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hsp, hbk⟩ := (bAnd_iff _ _).1 h
   have hperm := Fi22E2065.perm (L := lo + j) (by omega)
-  have hrep := (Fo22C.rep_of_perm hperm).1
+  have hrep := (Fi24C.rep_of_perm hperm).1
   have e : fi22CentPerm (lo + j) = permOfArr 3510 (unpack 3510 12 (Fi22CentT.L (lo + j))) := by
-    rw [fi22CentPerm, N2070.cent_eq]
+    rw [fi22CentPerm, CertificateChecks.KernelSpor.Fi22E2065.cent_eq]
   rw [e]
   exact Fo22C.mem_H hc hb hh ht hst hrep (Fo22C.mem_P hcn hsp hperm) hbk
 
@@ -218,7 +212,7 @@ theorem recS_parts {s : Nat} (hs : s < 11) :
   refine ⟨hrec, fun w hw => ?_⟩
   have h := allN_spec hwit w hw
   beta_reduce at h
-  rw [strictB_eq', X_eq, H_eq, wf_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, X_eq, H_eq, wf_eq] at h
   exact h
 
 theorem seeds_le

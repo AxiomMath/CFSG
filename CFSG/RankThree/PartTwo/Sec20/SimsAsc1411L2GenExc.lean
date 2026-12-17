@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L2GenTorus
 import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -176,7 +177,7 @@ theorem orderOf_mk_eq_prime_pow {N : SL(2, K)} {r k : ℕ} (hr : r.Prime)
   have : Fact r.Prime := ⟨hr⟩
   refine orderOf_eq_prime_pow (fun h1 => h01 ?_) ?_
   · rw [← Matrix.SpecialLinearGroup.coe_pow]
-    exact coe_apply_zero_one_eq_zero_of_mem_center
+    exact center_offDiag
       ((QuotientGroup.eq_one_iff _).mp (by rw [QuotientGroup.mk_pow]; exact h1))
   · rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
     exact mem_center_of_coe_eq_neg_one_or_one (by rwa [Matrix.SpecialLinearGroup.coe_pow])

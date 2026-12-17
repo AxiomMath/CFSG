@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Blueprint (LieModel suzukiS suzukiN suzukiD suzukiGroup)
 open CFSG.Open (StatedProj StatedSL)
-
-private theorem charP_two_of_natCard_eq_two_pow_torus {K : Type*} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := n) (by rwa [← Nat.card_eq_fintype_card])
 
 private theorem eq_bot_or_eq_range_of_conj {K X : Type} [Field K] [Group X]
     (φ : Multiplicative K →* X) (c : X) (μ : Kˣ) (hμ : ∀ x : Kˣ, ∃ k : ℕ, μ ^ k = x)
@@ -60,7 +56,7 @@ private theorem exists_of_injective_root_torus {K X H : Type} [Field K] [Finite 
     ∃ V : Subgroup X, IsMulCommutative V ∧ (∀ v ∈ V, v ^ 2 = 1) ∧ 8 ≤ Nat.card V ∧
       (Nat.card V = 8 → ∃ c ∈ Subgroup.normalizer (V : Set X), ∀ U : Subgroup X, U ≤ V →
         (∀ u ∈ U, c * u * c⁻¹ ∈ U) → U = ⊥ ∨ U = V) := by
-  have hchar : CharP K 2 := charP_two_of_natCard_eq_two_pow_torus hK
+  have hchar : CharP K 2 := char_two_of_card hK
   let φ : Multiplicative K →* X := e.symm.toMonoidHom.comp R
   have hφ : Function.Injective φ := e.symm.injective.comp hR
   have hcard : Nat.card φ.range = 2 ^ n := by
@@ -242,7 +238,7 @@ theorem exists_elemAbelian_irred_of_isCalL1 {X : Type} [Group X] [Finite X] (h :
     exact exists_of_injective_root_torus hK hn3 e R hR fun _ => hRt
   · obtain ⟨-, -, a, -, K, _, _, hfa, hK, ⟨e⟩⟩ :=
       (show LieModel X .twistedB2 0 2 n from hSz).suzukiModel
-    have : CharP K 2 := charP_two_of_natCard_eq_two_pow_torus hK
+    have : CharP K 2 := char_two_of_card hK
     obtain ⟨R, hR, hRt⟩ := exists_root_torus_suzuki a K
     refine exists_of_injective_root_torus hK hn3 e R hR fun h8 => hRt ?_ h8
     have h2 : 2 ^ n = 2 ^ 3 := by rw [← hK, h8]; norm_num

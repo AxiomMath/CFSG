@@ -143,3 +143,32 @@ theorem closure_planeFix_heis_normal (hcore : OuterHeisCore) (hF3 : 3 ∣ Nat.ca
 end Heis
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open Matrix
+open CFSG.LieType.SeitzGeneration
+variable {F : Type*} [Field F]
+
+public theorem heisC_mul_diag {c b : F} (hb : b ≠ 0) (hbb : b⁻¹ * 1 * b = 1) :
+    heisC c * (diagSL b⁻¹ 1 b hbb : Matrix (Fin 3) (Fin 3) F) =
+      (diagSL b⁻¹ 1 b hbb : Matrix (Fin 3) (Fin 3) F) * (b⁻¹ • heisC (c * b ^ 3)) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [heisC, diagSL, Matrix.mul_apply, Fin.sum_univ_three] <;> field_simp
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.RankThree.PartTwo.Sec14.L3PGL
+open Matrix
+open CFSG.LieType.SeitzGeneration (heisC)
+variable {K : Type} [Field K]
+
+public theorem heisC_mul_diagonal (β a b c : K) :
+    heisC β * diagonal ![a, b, c] = diagonal ![c, a, b] * heisC β := by
+  ext i j
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
+  fin_cases i <;> fin_cases j <;> simp [heisC, mul_comm]
+
+end CFSG.RankThree.PartTwo.Sec14.L3PGL

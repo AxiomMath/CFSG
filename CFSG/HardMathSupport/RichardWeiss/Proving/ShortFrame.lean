@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.Proving.ShortTwist
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Frame
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.PairPerm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

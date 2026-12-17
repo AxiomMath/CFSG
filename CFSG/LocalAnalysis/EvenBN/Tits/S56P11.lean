@@ -390,7 +390,7 @@ theorem Hyp.s56_M_comm_z0 (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz :
     {m : G} (hm : m ∈ d.M) : m * z₀ * m⁻¹ * z₀⁻¹ ∈ zpowers d.z := by
   have hZ := hd.s56_M_le_normalizer_Z h49 hz.mem_Q hz.mem_Q2 hz.eps hz.comm_x hz.comm_v hz.dich
   have hmem : m * z₀ * m⁻¹ ∈ zpowers d.z ⊔ zpowers z₀ :=
-    (mem_normalizer_iff.1 (hZ hm) z₀).1 (mem_sup_right (mem_zpowers z₀))
+    (mem_normalizer_iff.1 (hZ hm) z₀).1 (Subgroup.mem_sup_right (mem_zpowers z₀))
   have hcomm : ∀ a ∈ zpowers d.z, z₀ * a = a * z₀ := fun a ha =>
     hz.cen (hd.s56_zpowers_le_E ha)
   rcases s56y_mem_sup_zpowers (A := zpowers d.z) (y := z₀) hcomm hz.sq hmem with h | ⟨a, ha, h⟩
@@ -573,10 +573,10 @@ theorem Hyp.s56_R1_elemAb (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ y : G} (hz
 theorem s56_F_le_R1 (d : Data G) (z₀ y : G) : d.F ≤ d.s56R1 z₀ y := le_sup_left
 
 theorem s56_z0_mem_R1 (d : Data G) {z₀ y : G} : z₀ ∈ d.s56R1 z₀ y :=
-  mem_sup_right (Subgroup.subset_closure (Set.mem_insert _ _))
+  Subgroup.mem_sup_right (Subgroup.subset_closure (Set.mem_insert _ _))
 
 theorem s56_c1_mem_R1 (d : Data G) {z₀ y : G} : y * z₀ * y⁻¹ ∈ d.s56R1 z₀ y :=
-  mem_sup_right (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
+  Subgroup.mem_sup_right (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
 
 theorem Hyp.s56_c12_z0 (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ y : G} (hz : d.S56Z0 z₀)
     (hsq : z₀ * z₀ = 1) (hy : y ∈ d.N) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
@@ -682,7 +682,7 @@ theorem Hyp.s56_R1_invariant (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ y : G} 
     {r : G} (hr : r ∈ d.s56R1 z₀ y) : n * r * n⁻¹ ∈ d.s56R1 z₀ y := by
   have hle : d.s56R1 z₀ y ≤ (d.s56R1 z₀ y).comap (MulAut.conj n).toMonoidHom := by
     refine sup_le (fun f hf => ?_) ((Subgroup.closure_le _).2 ?_)
-    · exact mem_sup_left (hd.s56_N_conj_F h49 hn hf)
+    · exact Subgroup.mem_sup_left (hd.s56_N_conj_F h49 hn hf)
     · intro x hx
       rcases hx with rfl | hx
       · exact hd.s56_R1_conj_z0 h49 hz hsq hy hy3 hy1 hn
@@ -846,8 +846,8 @@ theorem Hyp.s56_P11_structure (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ y : G}
   · apply le_antisymm
     · intro p hp
       rcases hd.s56_P11_cases h49 hz hsq hy hy3 hy1 hp with hr | ⟨r, hr, rfl⟩
-      · exact mem_sup_left (hE ▸ hr)
-      · exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (hE ▸ hr))
+      · exact Subgroup.mem_sup_left (hE ▸ hr)
+      · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (hE ▸ hr))
     · exact sup_le (hE ▸ hd.s56_R1_le_P11 h49 hz hy)
         (zpowers_le.2 (hd.s56_B_le_P11 h49 (s56_t_mem_B d)))
   · rw [hE]; exact hd.s56_R1_elemAb h49 hz hsq hy hy3 hy1

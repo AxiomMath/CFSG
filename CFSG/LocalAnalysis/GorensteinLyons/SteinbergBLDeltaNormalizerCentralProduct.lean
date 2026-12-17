@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXDeltaSeededCentralizer
 public import CFSG.LocalAnalysis.LargeEvenClassification.LocalRank
 public import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,19 +59,6 @@ theorem ncard_le_succ_of_card_eq_prime [Finite G] {p : ℕ} (hp : p.Prime) {A : 
   rw [h2] at h1
   exact Nat.le_of_mul_le_mul_right h1 hp1
 
-theorem inf_centralizer_self_eq (S : Subgroup G) :
-    S ⊓ centralizer (S : Set G) = (center S).map S.subtype := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxS, hxC⟩ := mem_inf.mp hx
-    refine mem_map.mpr ⟨⟨x, hxS⟩, mem_center_iff.mpr fun g => ?_, rfl⟩
-    exact Subtype.ext (mem_centralizer_iff.mp hxC g g.2)
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := mem_map.mp hx
-    refine mem_inf.mpr ⟨y.2, mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.mp hy ⟨g, hg⟩)
-
 theorem pRank_eq_twoLocalRank_of_isBmax [Finite G] {p : ℕ} (hp : 1 < p) {B : Subgroup G}
     (hB : GLAIsBmax p B) : CFSG.Open.pRank p B = GLATwoLocalRank p G ∧
       ∀ Y : Subgroup G, IsPLocal 2 Y → B ≤ Y → CFSG.Open.pRank p Y = GLATwoLocalRank p G := by
@@ -78,9 +70,9 @@ theorem pRank_eq_twoLocalRank_of_isBmax [Finite G] {p : ℕ} (hp : 1 < p) {B : S
     exact CFSG.LargeEvenClassification.Helpers.rank_exponent_le_card hp E hE
   have hY : ∀ Y : Subgroup G, IsPLocal 2 Y → B ≤ Y →
       CFSG.Open.pRank p Y = GLATwoLocalRank p G := fun Y hY hBY =>
-    le_antisymm (hup Y hY) (hlow.trans (CFSG.LargeEvenClassification.Helpers.pRank_mono hp hBY))
+    le_antisymm (hup Y hY) (hlow.trans (GH74.Uniqueness.SU.SU1.pRank_mono hp hBY))
   obtain ⟨U, hU1, hU2, hBU⟩ := hB.2.2
-  exact ⟨le_antisymm ((CFSG.LargeEvenClassification.Helpers.pRank_mono hp hBU).trans
+  exact ⟨le_antisymm ((GH74.Uniqueness.SU.SU1.pRank_mono hp hBU).trans
     (hup _ ⟨U, hU1, hU2, rfl⟩)) hlow, hY⟩
 
 end DeltaNormalizer
@@ -160,7 +152,7 @@ theorem delta_normalizer_central_product_and_line_fixed_subgroups [Finite G] [Is
     exact eq_bot_of_isPGroup_of_le hpp hp2 hXp hQ2 hXQ
   have hHR : H ≤ normalizer (R : Set G) := fun h hh => by
     rw [hR]
-    exact mem_normalizer_inf_of_mem' (hHQ hh) (mem_normalizer_centralizer_of_mem' (hHS hh))
+    exact mem_normalizer_inf_of_mem (hHQ hh) (mem_normalizer_centralizer_of_mem (hHS hh))
   have hUR : U ≤ R := by
     rw [hU, commutator_le]
     intro q hq a ha
@@ -224,10 +216,10 @@ theorem delta_normalizer_central_product_and_line_fixed_subgroups [Finite G] [Is
       exact Set.mem_mul.mpr ⟨s, hs, u, hUR hu, hsu⟩
   have hSUsup : S ⊔ U = Q := le_antisymm (sup_le hSQ hUQ) fun x hx => by
     obtain ⟨s, hs, u, hu, rfl⟩ := hSU x hx
-    exact mul_mem (mem_sup_left hs) (mem_sup_right hu)
+    exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right hu)
   have hSRsup : S ⊔ R = Q := le_antisymm (sup_le hSQ hRQ) fun x hx => by
     obtain ⟨s, hs, u, hu, rfl⟩ := hSU x hx
-    exact mul_mem (mem_sup_left hs) (mem_sup_right (hUR hu))
+    exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (hUR hu))
   have hZ := inf_centralizer_self_eq S
   have hSR : S ⊓ R = (center S).map S.subtype := by
     rw [hR, ← inf_assoc, inf_of_le_left hSQ, hZ]
@@ -235,7 +227,7 @@ theorem delta_normalizer_central_product_and_line_fixed_subgroups [Finite G] [Is
     rw [hR, inf_right_comm, hCQA, hZ]
   have hfaith : A ⊓ centralizer (R : Set G) = ⊥ := by
     refine hcentQ _ (inf_le_left.trans hAH) (fun x hx => ?_)
-      (isPGroup_of_isElemAbelian' (isElemAbelian_of_le_elem inf_le_left hAel))
+      (IsElemAbelian.isPGroup (isElemAbelian_of_le_elem inf_le_left hAel))
     rw [mem_centralizer_iff]
     intro q hq
     obtain ⟨u, hu, s, hs, rfl⟩ := hfacQ q hq
@@ -275,7 +267,7 @@ theorem delta_normalizer_central_product_and_line_fixed_subgroups [Finite G] [Is
       rw [← hDQ, hF]
       exact le_centralizer_iff.mp inf_le_right
     have hD1 := hcentQ D (hDA.trans hAH) hDC
-      (isPGroup_of_isElemAbelian' (isElemAbelian_of_le_elem hDA hAel))
+      (IsElemAbelian.isPGroup (isElemAbelian_of_le_elem hDA hAel))
     rw [hD1, card_bot] at hDcard
     exact hpp.one_lt.ne hDcard
   have hLp : L.ncard ≤ p + 1 :=
@@ -307,7 +299,7 @@ theorem delta_normalizer_central_product_and_line_fixed_subgroups [Finite G] [Is
     have hDB : D ≤ B := hDA.trans hAB
     have hBN : B ≤ normalizer (F D : Set G) := fun b hb => by
       rw [hF]
-      exact mem_normalizer_inf_of_mem' (hHQ (hBH hb)) (le_normalizer (hBcomm D hDB hb))
+      exact mem_normalizer_inf_of_mem (hHQ (hBH hb)) (le_normalizer (hBcomm D hDB hb))
     have hF2 : IsPGroup 2 (F D) := hQ2.to_le (hFQ' D)
     have hFne : F D ≠ ⊥ := fun h => not_lt_bot (h ▸ hSD)
     have hloc : IsPLocal 2 (normalizer (F D : Set G)) := ⟨F D, hFne, hF2, rfl⟩

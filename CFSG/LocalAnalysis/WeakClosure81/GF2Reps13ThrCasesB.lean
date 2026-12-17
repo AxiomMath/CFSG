@@ -120,7 +120,7 @@ theorem w16g_commSub_eq_of_commSub_le (hW : ∀ w : W, w * w = 1) {t : MulAut W}
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨x, hx, w, -, rfl⟩
   have hxP : x ∈ P := hQ hx
-  have htop : fixV P ⊔ commSub ⊤ P = ⊤ := Asc81c.fixV_sup_commSub_eq_top' hW2 hPodd
+  have htop : fixV P ⊔ commSub ⊤ P = ⊤ := EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW2 hPodd
   have hw : w ∈ fixV P ⊔ commSub ⊤ P := by rw [htop]; exact Subgroup.mem_top w
   obtain ⟨c, hcf, v, hv, rfl⟩ := Subgroup.mem_sup.1 hw
   have hxc : x c = c := hcf x hxP

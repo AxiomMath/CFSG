@@ -15,33 +15,13 @@ import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeABridge
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsPairs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
 import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsWeyl
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin
-
-private theorem dot_of_comm {k : ℕ} (hk : 2 ≤ k) {t t' : ggWeylD k} {γ γ' : Fin k → ℤ}
-    (h : GGDReflRoot k t γ) (h' : GGDReflRoot k t' γ') (hc : t * t' = t' * t) :
-    ggDDot γ γ' = 0 ∨ γ' = γ ∨ γ' = -γ := by
-  obtain ⟨w, i, -, hw⟩ := id h
-  have key := congrArg (fun g => toStdD k (weylAction (isFiniteType_cartanD k) g
-    (weylAction (isFiniteType_cartanD k) w (Pi.single i 1)))) hc
-  simp only [weylAction_mul_apply, h.action hk, h'.action hk, hw] at key
-  exact ggDReflect_comm_dot (ggDDot_self_of_mem (h.mem (by omega)))
-    (ggDDot_self_of_mem (h'.mem (by omega))) key
-
-private theorem eq_signedA {k : ℕ} {ε : Fin k → ℤ} (hε : ∀ a, ε a = 1 ∨ ε a = -1)
-    {γ : Fin k → ℤ} (hγ : γ ∈ ggDRootSet k) (h0 : ggDDot ε γ = 0) :
-    ∃ a b : Fin k, a ≠ b ∧ γ = Pi.single a (ε a) - Pi.single b (ε b) := by
-  obtain ⟨a, b, s, u, hab, hs, hu, rfl⟩ := hγ
-  rw [ggDDot_comm, ggDDot_single_add_single] at h0
-  rcases hε a with ha | ha <;> rcases hε b with hb | hb <;> rcases hs with rfl | rfl <;>
-    rcases hu with rfl | rfl <;> rw [ha, hb] at h0 <;> norm_num at h0 <;>
-    first
-    | (refine ⟨a, b, hab, ?_⟩; simp only [ha, hb, sub_eq_add_neg, Pi.single_neg, neg_neg]; done)
-    | (refine ⟨b, a, hab.symm, ?_⟩; simp only [ha, hb, sub_eq_add_neg, Pi.single_neg]; abel)
 
 theorem ggDk_memberRoots_L
     (hKG : GGSecFiveKGPosInput)

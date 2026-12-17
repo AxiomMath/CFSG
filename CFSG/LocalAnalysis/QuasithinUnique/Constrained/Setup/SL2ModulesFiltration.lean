@@ -50,11 +50,11 @@ theorem IsFrobFiltration.map_equiv {V' : Type*} [AddCommGroup V'] [Module k V'] 
         refine ⟨Ψ v, ⟨v, hv, rfl⟩, ?_⟩
         simp [hfv]
       · obtain ⟨v, hv, rfl⟩ := hv'
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
         have : Ψ v ∈ (M j).map (Ψ : V →ₗ[k] V') ↔ v ∈ M j := hmem (M j) v
         rw [hker v hv, ← this]
       · obtain ⟨v, hv, rfl⟩ := hv'
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         have h1 : ρ' g (Ψ v) = Ψ (ρ g v) := (hΨ g v).symm
         rw [h1, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
         exact hequi g v hv

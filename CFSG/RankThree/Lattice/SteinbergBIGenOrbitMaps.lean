@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Lattice.SteinbergBIGenFoldedWeyl
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitMaps
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -33,8 +34,8 @@ theorem not_isRoot_add_sub {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (h
     rw [iform_add_left, iform_add_right, iform_add_right, hβ2, hγ2, h0, h0'] at e
     omega
   · have e := D.iform_self_eq_two h
-    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, iform_neg_right,
-      iform_neg_left, iform_neg_left, iform_neg_right, hβ2, hγ2, h0, h0'] at e
+    rw [sub_eq_add_neg, iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd,
+      HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hβ2, hγ2, h0, h0'] at e
     omega
 
 @[expose] def orbitVec (O : Set (Fin τ.rank → ℤ)) (j : ℕ) : Fin τ.rank → ℤ :=
@@ -177,15 +178,6 @@ theorem orbitMap_eq_prod (O : Set (Fin τ.rank → ℤ)) (A : SL2 (D.orbitField 
 theorem orbitFactor_mem_rootRankOneGroup (O : Set (Fin τ.rank → ℤ)) (j : ℕ)
     (A : SL2 (D.orbitField O)) : D.orbitFactor O j A ∈ rootRankOneGroup τ k (D.orbitVec O j) :=
   ⟨_, rfl⟩
-
-omit [IsAlgClosed k] in
-theorem rootSL2_injective' (β : Fin τ.rank → ℤ) : Function.Injective (rootSL2 τ k β) := by
-  have hj : Function.Injective (simpleRootSL2 τ k (pinnedData τ β).1) := by
-    by_cases h2 : ringChar k = 2
-    · have : CharP k 2 := ringChar.of_eq h2
-      exact CFSG.RankThree.Chevalley.simpleRootSL2_injective_of_charTwo _
-    · exact simpleRootSL2_injective h2 _
-  exact (MulAut.conj (pinnedWeyl τ k β)).injective.comp hj
 
 theorem orbitFactor_mem_adjointGroup (O : Set (Fin τ.rank → ℤ)) (j : ℕ)
     (A : SL2 (D.orbitField O)) : D.orbitFactor O j A ∈ adjointGroup τ k :=
@@ -354,7 +346,7 @@ theorem eq_one_or_neg_one_of_orbitMap_eq_one {O : Set (Fin τ.rank → ℤ)} (hO
         (by omega) _ ⟨C, rfl⟩ _ (D.orbitFactor_mem_rootRankOneGroup O (j + 1) A)
   have e : rootSL2 τ k (D.orbitVec O 0) B = P⁻¹ := eq_inv_of_mul_eq_one_left h
   have hcen : B ∈ Subgroup.center (SL2 k) := by
-    refine Subgroup.mem_center_iff.2 fun C => rootSL2_injective' (D.orbitVec O 0) ?_
+    refine Subgroup.mem_center_iff.2 fun C => Chevalley.rootSL2_injective_of_field (D.orbitVec O 0) ?_
     rw [map_mul, map_mul, e]
     exact ((hcP C).inv_right).eq
   have h1 : Matrix.SpecialLinearGroup.map (D.orbitField O).subtype (-1 : SL2 (D.orbitField O)) =
@@ -427,7 +419,7 @@ theorem orbitX_mem_rootSpan {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   obtain ⟨j, -, rfl⟩ := List.mem_map.1 hx
   rw [D.orbitFactor_uSL, rootSL2_uSL_eq]
-  exact rootSubgroup_le_rootSpan (D.orbitVec_mem hO j) (mem_rootSubgroup.2 ⟨_, rfl⟩)
+  exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (D.orbitVec_mem hO j) (mem_rootSubgroup.2 ⟨_, rfl⟩)
 
 theorem orbitX_mem_fixedRootSpan {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
     (c : D.orbitField O) :
@@ -576,7 +568,7 @@ theorem orbitUpper_bijective {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbit
   have hrel : ∀ c : ℕ → k, D.orbitUpper O c =
       (List.ofFn fun i => pinnedX τ k (α i) ((pinnedData τ (α i)).2.2 • c i)).prod := by
     intro c
-    rw [orbitUpper, list_range_map_eq_ofFn]
+    rw [orbitUpper, rf_map_range_eq_ofFn]
     congr 1
     exact List.ofFn_inj.2 (funext fun i => rootSL2_uSL_eq _ _)
   refine ⟨fun c c' h j hj => ?_, fun g hg => ?_⟩
@@ -676,3 +668,16 @@ theorem exists_orbitX_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) {
 end GenFixedRootDatum
 
 end CFSG.RankThree.Lattice
+
+end
+
+namespace CFSG.RankThree.Lattice.GenFixedRootDatum
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] {M : Type} [CommGroup M] (D : GenFixedRootDatum τ p₀ k M)
+
+public theorem _root_.CFSG.RankThree.Lattice.GenFixedRootDatum.neg_image_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
+    (fun γ => setReflection O • γ) '' O = (fun γ => -γ) '' O :=
+  Set.image_congr fun _ hβ => D.setReflection_smul_of_mem hO hβ
+
+end CFSG.RankThree.Lattice.GenFixedRootDatum

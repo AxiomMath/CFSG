@@ -63,19 +63,6 @@ theorem pairGenAt_congr {α β : MulAut G} (hαβ : fixedSubgroup α = fixedSubg
   rw [← hαβ]
   exact h x hx3 hx1 hαx
 
-theorem fixedSubgroup_inv (α : MulAut G) : fixedSubgroup α⁻¹ = fixedSubgroup α := by
-  ext g
-  rw [mem_fixedSubgroup, mem_fixedSubgroup]
-  constructor
-  · intro h
-    have e := congrArg α h
-    rw [MulAut.apply_inv_self G α g] at e
-    exact e.symm
-  · intro h
-    have e := congrArg (fun y => α⁻¹ y) h
-    simp only [MulAut.inv_apply_self G α g] at e
-    exact e.symm
-
 theorem pairGenAt_inv {α : MulAut G} (h : PairGenAt α) : PairGenAt α⁻¹ :=
   pairGenAt_congr (fixedSubgroup_inv α).symm h
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25Pf2C
 public import CFSG.ClassicalInvolution.Asc77.AscCX7Eng
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -23,15 +24,6 @@ open CFSG.ClassicalInvolution.Asc77.C25W (InFour)
 section Group
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_zpowers_of_sq {z x : G} (hz2 : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨k', hk | hk⟩
-  · left
-    rw [hk, zpow_mul, zpow_two, hz2, one_zpow]
-  · right
-    rw [hk, zpow_add_one, zpow_mul, zpow_two, hz2, one_zpow, one_mul]
 
 theorem four_le_card_of_three {D : Subgroup G} (hD2 : IsPGroup 2 D) {a b : G} (ha : a ∈ D)
     (hb : b ∈ D) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : 4 ≤ Nat.card D := by
@@ -128,7 +120,7 @@ theorem exists_bad_complement_of_ext (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂
       4 ≤ Nat.card D :=
   CFSG.ClassicalInvolution.Asc77.CX7Eng.exists_bad_complement_of_ext_gen
     hyp.std.setting.hz.sq hyp.std.setting.hz.ne_one hyp.hzS (exists_bad_complement hyp hQ)
-    mem_zpowers_of_sq four_le_card_of_three haA ha2 ha1 haz hbad hyA hya hy2 hyV
+    eq_one_or_eq_of_mem_zpowers four_le_card_of_three haA ha2 ha1 haz hbad hyA hya hy2 hyV
 
 theorem elemAbelian_of_noMix (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQ : QTFAt hyp) {D : Subgroup G}
     (hDA : D ≤ cA S R R') (hDbad : BadSub z D) (h4 : 4 ≤ Nat.card D)
@@ -136,7 +128,7 @@ theorem elemAbelian_of_noMix (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (hQ : 
     (∀ d ∈ D, d * d = 1) ∧ ∀ d ∈ D, ∀ e ∈ D, d * e = e * d :=
   CFSG.ClassicalInvolution.Asc77.CX7Eng.elemAbelian_of_noMix_gen hyp.std.setting.hz.sq
     hyp.std.setting.hz.ne_one hyp.hzS (z_facts hyp).1 (exists_bad_complement hyp hQ)
-    mem_zpowers_of_sq four_le_card_of_three sq_comm_mem_of_complement
+    eq_one_or_eq_of_mem_zpowers four_le_card_of_three sq_comm_mem_of_complement
     CX.exists_mem_normalizer_sq_mem hDA hDbad h4 hnomix
 
 @[expose] def NoMixParity : Prop :=

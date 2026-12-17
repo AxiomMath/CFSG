@@ -3,6 +3,8 @@ module
 
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PlanesInputs
 public import Certificates.Kernel.MonsterB.Orb14Glue
+import CFSG.Init.Data.Bool
+import CFSG.Init.Core
 
 @[expose] public section
 
@@ -25,10 +27,6 @@ theorem natI_eq : natI = (transArr n6PermsArr 891).map invPermArr := rfl
 theorem natTree_ok_2 : treeOK n6PermsArr natT natI 891 = true := by
   rw [natI_eq, natT_eq]
   exact treeOK_of_perm pgN treeShape
-
-theorem singSchreier_ok_3 : schreierOK singGenArr singT singI singPart 693 = true := schS
-
-theorem natSchreier_ok_4 : schreierOK n6PermsArr natT natI natPart 891 = true := schN
 
 theorem singBfs (c : ℕ) (hc : (o14PtOrb[c]!)[0]! < 693) :
     natCertOK (selAct singGenArr singT singI o14PtSel) o14PtSel.size (fun x => decide (x < 693))
@@ -81,12 +79,12 @@ theorem singCov_9 :
   | true =>
     refine Or.inl ⟨(singPart_zero hy).2 h, ?_⟩
     rw [(singBfs 0 (by rw [kRoots.1]; decide)).2, sel_size.1, kRoots.1]
-    exact reachS 0 10 (pw2 0) rfl (by decide) y (by rw [beq_true_iff.1 kCovS0]; exact h)
+    exact reachS 0 10 (pw2 0) rfl (by decide) y (by rw [CFSG.beq_eq_true.1 kCovS0]; exact h)
   | false =>
     refine Or.inr ⟨(singPart_one hy).2 h, ?_⟩
     rw [(singBfs 1 (by rw [kRoots.2.1]; decide)).2, sel_size.1, kRoots.2.1]
     refine reachS 2 12 (pw2 2) rfl (by decide) y ?_
-    rw [beq_true_iff.1 kCovS1, mo_split hy, h]
+    rw [CFSG.beq_eq_true.1 kCovS1, mo_split hy, h]
     rfl
 
 theorem natCov_10 :
@@ -97,12 +95,12 @@ theorem natCov_10 :
   | true =>
     refine Or.inl ⟨(natPart_zero hy).2 h, ?_⟩
     rw [(natBfs' 0 (by rw [kRoots.2.2.1]; decide)).2, sel_size.2, kRoots.2.2.1]
-    exact reachN 167 6 (pw2 167) rfl (by decide) y (by rw [beq_true_iff.1 kCovN0]; exact h)
+    exact reachN 167 6 (pw2 167) rfl (by decide) y (by rw [CFSG.beq_eq_true.1 kCovN0]; exact h)
   | false =>
     refine Or.inr ⟨(natPart_one hy).2 h, ?_⟩
     rw [(natBfs' 1 (by rw [kRoots.2.2.2]; decide)).2, sel_size.2, kRoots.2.2.2]
     refine reachN 0 13 (pw2 0) rfl (by decide) y ?_
-    rw [beq_true_iff.1 kCovN1, testBit_nxor, testBit_maskN, decide_eq_true hy, h]
+    rw [CFSG.beq_eq_true.1 kCovN1, CFSG.testBit_nxor, testBit_maskN, decide_eq_true hy, h]
     rfl
 
 theorem singPart_spec_11 :
@@ -141,7 +139,7 @@ theorem card_singPart_13 :
   have e1 : (Finset.univ.filter fun y : Fin 693 => singPart[(y : ℕ)]! = 1) =
       Finset.univ.filter fun y : Fin 693 => ¬ MO0.testBit y = true :=
     Finset.filter_congr fun y _ => (singPart_one y.2).trans (Iff.of_eq (Bool.not_eq_true _).symm)
-  have hp := beq_true_iff.1 (andB_eq_true.1 kCard).1
+  have hp := CFSG.beq_eq_true.1 (CFSG.KC.SortTree.andB_true_iff.1 kCard).1
   rw [e0, e1, card_eq_popc, card_split, hp]
   exact ⟨rfl, rfl⟩
 
@@ -154,7 +152,7 @@ theorem card_natPart_14 :
   have e1 : (Finset.univ.filter fun y : Fin 891 => natPart[(y : ℕ)]! = 1) =
       Finset.univ.filter fun y : Fin 891 => ¬ MN0.testBit y = true :=
     Finset.filter_congr fun y _ => (natPart_one y.2).trans (Iff.of_eq (Bool.not_eq_true _).symm)
-  have hp := beq_true_iff.1 (andB_eq_true.1 kCard).2
+  have hp := CFSG.beq_eq_true.1 (CFSG.KC.SortTree.andB_true_iff.1 kCard).2
   rw [e0, e1, card_eq_popc, card_split, hp]
   exact ⟨rfl, rfl⟩
 
@@ -177,7 +175,7 @@ theorem incid_mem {p : ℕ} (hp : p < 891) {A : ℕ}
       (i : ℕ) ∈ (Finset.range 21).image fun t => fget A t 10 := by
   have e : ((i : ℕ) ∈ (Finset.range 21).image fun t => fget A t 10) ↔ ∃ t < 21, fget A t 10 = i := by
     simp only [Finset.mem_image, Finset.mem_range]
-  rw [e, ← testBit_maskF, ← hD, testBit_nxor, testBit_maskN, decide_eq_true i.2, Bool.true_xor,
+  rw [e, ← testBit_maskF, ← hD, CFSG.testBit_nxor, testBit_maskN, decide_eq_true i.2, Bool.true_xor,
     Bool.not_eq_true', Bool.eq_false_iff, ne_eq, planeD_bit (planes_sing i i.2), expand_eq hp]
   simp
 
@@ -216,15 +214,9 @@ theorem incid_spec {X PL PU MO MP o n : ℕ} (h : incidOK X PL PU MO MP o n = tr
         nIf(bit MP (o + l), 0, 6) := by
   intro l hl
   rw [incidOK, allN_iff] at h
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 (h l hl)
-  obtain ⟨h2, h3⟩ := andB_eq_true.1 h2
-  exact ⟨h1, beq_true_iff.1 h2, beq_true_iff.1 h3⟩
-
-theorem sumN_count (m : ℕ) (c : ℕ → Bool) :
-    sumN m (fun t => nIf(c t, 1, 0)) = ((Finset.range m).filter fun t => c t = true).card := by
-  rw [sumN_eq', Finset.card_filter]
-  refine Finset.sum_congr rfl fun t _ => ?_
-  cases c t <;> rfl
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 (h l hl)
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h2
+  exact ⟨h1, CFSG.beq_eq_true.1 h2, CFSG.beq_eq_true.1 h3⟩
 
 theorem incid_one {p : ℕ} (hp : p < 891) {A : ℕ} (hinc : incOK A 21 10 693 = true)
     (hD : Nat.xor (maskN 693) (planeD XP (rowP PLP p)) = maskF A 21 10)
@@ -255,8 +247,8 @@ theorem incid_one {p : ℕ} (hp : p < 891) {A : ℕ} (hinc : incOK A 21 10 693 =
     Finset.filter_congr fun t _ => Iff.of_eq (Bool.not_eq_true _)
   rw [hneg] at hsplit
   have hc' := hc
-  rw [sumN_count 21 (fun t => bit MO0 (fget A t 10))] at hc'
-  simp only [bit_eq] at hc'
+  rw [Batch3018.sumN_card 21 (fun t => bit MO0 (fget A t 10))] at hc'
+  simp only [CFSG.KC.F2Mat.bit_eq_testBit] at hc'
   by_cases hm : p ∈ o14PlOrb[0]!
   · rw [ite_eq_left hm]
     have hb : MP0.testBit p = true := (mem_orb kP0 p).1 hm

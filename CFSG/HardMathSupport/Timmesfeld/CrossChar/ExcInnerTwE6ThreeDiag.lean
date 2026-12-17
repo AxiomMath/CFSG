@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidTest
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwAutBalance
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6Three
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,7 +49,7 @@ theorem e6Three_langTorusPlaneBalanceInndiag (hsub : LangSubnormalT)
     langDescent_ofFrobenius (Or.inr (Or.inl rfl)) w K hFr hg0C hg0
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved Tag.E6 L D
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
-    rw [← map_natCast ι, Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K, map_zero]
+    rw [← map_natCast ι, Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K, map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : L) = 0 :=
     ⟨by
       rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
@@ -100,7 +101,7 @@ theorem e6Three_langTorusPlaneBalanceInndiag (hsub : LangSubnormalT)
     ext z
     simp [hψdef, MulAut.congr_apply, MulAut.conj_apply]
   have hinj : Function.Injective (MulAut.conj : S.Γ →* MulAut S.Γ) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv φ.symm
+    conj_injective_of_mulEquiv φ.symm
       (mulAut_conj_injective_adjointGroup (τ := Tag.E6) (K := K))
   have := S.finite_Γ
   have hcinj := e6InndiagConj_injective K hq4

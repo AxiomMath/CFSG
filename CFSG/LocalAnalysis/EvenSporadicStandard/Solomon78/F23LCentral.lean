@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -8,21 +12,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open Subgroup
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {a a' b b' : G}
-    (h1 : Commute b a') (h2 : Commute b' a) (h3 : Commute b b') :
-    ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ := by
-  have h2' : Commute b' a⁻¹ := Commute.inv_right h2
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * b * (a' * b') * (b⁻¹ * a⁻¹) * (b'⁻¹ * a'⁻¹)
-      = a * (b * a') * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by simp only [mul_assoc]
-    _ = a * (a' * b) * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by rw [Commute.eq h1]
-    _ = a * a' * (b * b' * b⁻¹) * a⁻¹ * b'⁻¹ * a'⁻¹ := by simp only [mul_assoc]
-    _ = a * a' * b' * a⁻¹ * b'⁻¹ * a'⁻¹ := by
-        rw [Commute.eq h3, mul_assoc b' b b⁻¹, mul_inv_cancel, mul_one]
-    _ = a * a' * (b' * a⁻¹) * b'⁻¹ * a'⁻¹ := by simp only [mul_assoc]
-    _ = a * a' * (a⁻¹ * b') * b'⁻¹ * a'⁻¹ := by rw [Commute.eq h2']
-    _ = a * a' * a⁻¹ * a'⁻¹ := by simp only [mul_assoc, mul_inv_cancel, mul_one]
 
 structure Setting612 (G : Type) [Group G] (L : Subgroup G) (t : G) : Prop where
   t_mem : t ∈ centralizer (L : Set G)
@@ -39,7 +28,7 @@ variable {G : Type} [Group G] {L : Subgroup G} {t : G}
 theorem t_sq (h : Setting612 G L t) : t * t = 1 :=
   mul_self_eq_one_of_orderOf_eq_two h.t_order
 
-theorem t_ne (h : Setting612 G L t) : t ≠ 1 := ne_one_of_orderOf_eq_two h.t_order
+theorem t_ne (h : Setting612 G L t) : t ≠ 1 := OddStandard.Solomon75.sca_ne_one h.t_order
 
 theorem zpowers_le (h : Setting612 G L t) : zpowers t ≤ centralizer (L : Set G) :=
   Subgroup.zpowers_le.2 h.t_mem
@@ -72,7 +61,7 @@ theorem commutator_le (h : Setting612 G L t) :
   have key : ∀ b b' : G, (b = 1 ∨ b = t) → (b' = 1 ∨ b' = t) →
       ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ := by
     intro b b' hb hb'
-    apply commutatorElement_mul_mul_of_commute
+    apply commutatorElement_mul_eq
     · rcases hb with rfl | rfl
       · exact hone1
       · exact ht1

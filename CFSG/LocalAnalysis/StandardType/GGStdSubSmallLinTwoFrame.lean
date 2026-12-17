@@ -110,7 +110,7 @@ theorem exists_frame_for [CharP K 2] (hK : Nat.card K = 2) (hd : 6 ≤ d) {L' : 
       exact ⟨⟨b, hb⟩, rfl⟩
   have hchar : CharP K 2 := inferInstance
   have hp3 : ((3 : ℕ) : K) ≠ 0 :=
-    TableBSymp.natCast_ne_zero_of_charTwo Nat.prime_three (by norm_num)
+    natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
   obtain ⟨g, hg, hgd⟩ := LineL2.exists_irreducible_factor_cyclotomic_three K
   have : Fact (Irreducible g) := ⟨hg⟩
   have hnsplit : ¬ 3 ∣ Nat.card K - 1 := by rw [hK]; decide

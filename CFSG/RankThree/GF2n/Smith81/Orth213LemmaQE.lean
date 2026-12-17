@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthModel
 public import CFSG.RankThree.GF2n.Smith81.Orth213LemmaQOdd
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -23,17 +25,6 @@ theorem orthTensor_id_pureT (g : Matrix (Fin 2) (Fin 2) K) (c : Fin 2 → K) (u 
     smul_smul]
 
 omit [CharP K 2] in
-theorem exists_mulVec_ne_zero {N : Matrix (Fin 2) (Fin 2) K} (hN : N ≠ 0) :
-    ∃ e : Fin 2 → K, N *ᵥ e ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hN
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  fin_cases i <;> fin_cases j <;>
-    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.single_apply] using this
-
-omit [CharP K 2] in
 theorem pairTypeA_pureT {qU : QuadraticForm K (ι → K)} {c : Fin 2 → K} {u : ι → K} (hc : c ≠ 0)
     (hu : u ≠ 0) (hq : qU u = 0) : PairTypeA qU (pureT c u) := by
   refine ⟨c 0, c 1, u, ?_, hu, hq, rfl⟩
@@ -48,7 +39,7 @@ theorem pairTypeA_pureT {qU : QuadraticForm K (ι → K)} {c : Fin 2 → K} {u :
 omit [CharP K 2] in
 theorem mem_range_sub_one_iff {V : Type*} [AddCommGroup V] [Module K V] (X : V ≃ₗ[K] V)
     (v : V) : v ∈ LinearMap.range ((X : V →ₗ[K] V) - 1) ↔ ∃ w, X w - w = v := by
-  simp [LinearMap.mem_range]
+  simp
 
 omit [CharP K 2] in
 theorem orthTensor_id_comp (g g' : Matrix (Fin 2) (Fin 2) K) (p : (ι → K) × (ι → K)) :
@@ -238,7 +229,7 @@ theorem EE_left (hsing : ∃ p : ι → K, p ≠ 0 ∧ qU p = 0) {N N' : Matrix 
     ∃ v, v ∈ LinearMap.range ((X : ((ι → K) × (ι → K)) →ₗ[K] ((ι → K) × (ι → K))) - 1) ∧
       Y v = v ∧ PairTypeA qU v := by
   obtain ⟨p, hp0, hpq⟩ := hsing
-  obtain ⟨e, he⟩ := exists_mulVec_ne_zero hN0
+  obtain ⟨e, he⟩ := exists_mulVec_ne_zero24 hN0
   refine ⟨pureT (N *ᵥ e) p, ?_, ?_, pairTypeA_pureT he hp0 hpq⟩
   · rw [mem_range_sub_one_iff]
     refine ⟨pureT e p, ?_⟩
@@ -254,7 +245,7 @@ theorem EA_left {N : Matrix (Fin 2) (Fin 2) K} (hN0 : N ≠ 0) {u : ι → K} (h
     (hX : ∀ p, X p = orthTensor (1 + N) id p) (hY : ∀ p, Y p = (E p.1, E p.2)) :
     ∃ v, v ∈ LinearMap.range ((X : ((ι → K) × (ι → K)) →ₗ[K] ((ι → K) × (ι → K))) - 1) ∧
       Y v = v ∧ PairTypeA qU v := by
-  obtain ⟨e, he⟩ := exists_mulVec_ne_zero hN0
+  obtain ⟨e, he⟩ := exists_mulVec_ne_zero24 hN0
   refine ⟨pureT (N *ᵥ e) u, ?_, ?_, pairTypeA_pureT he hu0 hqu⟩
   · rw [mem_range_sub_one_iff]
     refine ⟨pureT e u, ?_⟩
@@ -269,7 +260,7 @@ theorem AE_left {N : Matrix (Fin 2) (Fin 2) K} (hNN : N * N = 0) (hN0 : N ≠ 0)
     (hX : ∀ p, X p = (E p.1, E p.2)) (hY : ∀ p, Y p = orthTensor (1 + N) id p) :
     ∃ v, v ∈ LinearMap.range ((X : ((ι → K) × (ι → K)) →ₗ[K] ((ι → K) × (ι → K))) - 1) ∧
       Y v = v ∧ PairTypeA qU v := by
-  obtain ⟨e, he⟩ := exists_mulVec_ne_zero hN0
+  obtain ⟨e, he⟩ := exists_mulVec_ne_zero24 hN0
   refine ⟨pureT (N *ᵥ e) u, ?_, ?_, pairTypeA_pureT he hu0 hqu⟩
   · rw [mem_range_sub_one_iff]
     refine ⟨pureT (N *ᵥ e) s, ?_⟩

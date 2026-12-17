@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE27S6
 public import CFSG.Quasithin.Vol2.E2SevenKG7Member
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_18
 
 public section
 

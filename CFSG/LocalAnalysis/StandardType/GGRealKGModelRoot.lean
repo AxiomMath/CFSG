@@ -98,12 +98,6 @@ theorem isSignedPerm_of_coords (hp : p.Prime) {τ τ' : (Fin k → Multiplicativ
   rw [← heq] at hu
   exact hu
 
-private theorem commutator_eq_self_of_isComponentOf {J K : Subgroup R} (h : IsComponentOf J K) :
-    ⁅J, J⁆ = J := by
-  have h1 := Subgroup.map_subtype_commutator J
-  rw [h.2.2.1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1.symm
-
 private theorem ggKGComponentDatumAt_of_model_core (hp : p.Prime) {E : Subgroup R}
     {τ : (Fin k → Multiplicative (ZMod p)) →* R} (hτ : Function.Injective τ) (hτE : τ.range = E)
     {ι : Type} (w : ι → R) (s : ι → MulAut (Fin k → Multiplicative (ZMod p)))
@@ -169,7 +163,7 @@ private theorem ggKGComponentDatumAt_of_model_core (hp : p.Prime) {E : Subgroup 
     have haS : a ∈ τ '' {f | s i f = f} := by
       rw [← hinf]
       exact ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr haw.symm⟩
-    refine _hlayer a ha (S i) (commutator_eq_self_of_isComponentOf (hcomp i)) fun x hx => ?_
+    refine _hlayer a ha (S i) (ggComponent_perfect (hcomp i)) fun x hx => ?_
     have hxc := Subgroup.mem_centralizer_iff.mp ((hcomp i).1 hx) a haS
     exact Subgroup.mem_centralizer_iff.mpr fun y hy => by
       rw [Set.mem_singleton_iff.mp hy]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L4Core
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -153,7 +155,7 @@ theorem isPComponent_map_of_normal (φ : M →* Y) (hφ : Function.Injective φ)
   set e : M ≃* φ.range := MonoidHom.ofInjective hφ with he
   have hex : ∀ m : M, ((e m : φ.range) : Y) = φ m := fun m => rfl
   have hLe := (isPComponent_subgroupOf_map_iff e hL).mp hLc
-  rw [map_centralizer_singleton_equiv] at hLe
+  rw [map_centralizer_singleton_eq] at hLe
   have hLR : L.map φ ≤ φ.range := map_le_range φ L
   have hLC : L.map φ ≤ centralizer ({φ x} : Set Y) := by
     rintro _ ⟨m, hm, rfl⟩
@@ -209,15 +211,6 @@ theorem projToPGL_range_normal (n : ℕ) (F : Type) [Field F] :
   rw [CatFactsL4U4.projToPGL_mk, CatFactsL4U4.projToPGL_mk]
   simp only [map_mul, map_inv]
 
-theorem two_ne_zero_of_odd_natCard {F : Type*} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    (2 : F) ≠ 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro h
-  have := (FiniteField.even_card_iff_char_two (F := F)).mp h
-  rw [← Nat.card_eq_fintype_card] at this
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_iff.mpr this)
-
 theorem PairConfig.exists_pgl {F : Type} [Field F] [Finite F] {n : ℕ}
     {x : StatedProj (StatedSL n F)} {K K' : Subgroup (StatedProj (StatedSL n F))}
     (hc : PairConfig _ x K K') :
@@ -269,7 +262,7 @@ theorem false_of_psl_three {p f : ℕ} (hp2 : p ≠ 2)
   have : Finite (StatedProj (StatedSL 3 F)) := Finite.of_equiv _ φ.toEquiv
   have htwo : (2 : F) ≠ 0 := by
     have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-    exact two_ne_zero_of_odd_natCard hodd
+    exact nb_two_ne_zero_of_odd_card hodd
   exact pairConfig_psl_three_false htwo (c.pairConfig φ)
 
 end Config

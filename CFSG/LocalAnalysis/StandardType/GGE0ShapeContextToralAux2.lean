@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE0ShapeToralPlane
 public import CFSG.LocalAnalysis.StandardType.GGE0ModelFrameOn
 public import CFSG.HardMathSupport.Timmesfeld.Torality.ToralPairOne
 public import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universa
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.Assembly.LowTwoRank CFSG.RankThree.PartTwo.Sec21
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem mem_contextImage_aux {G : Type} [Group G] {G0 H : Subgroup G}
+public theorem mem_contextImage_aux {G : Type} [Group G] {G0 H : Subgroup G}
     {φ : MulAut G0} :
     φ ∈ contextImage G0 H ↔
       ∃ n : Subgroup.normalizer (G0 : Set G), (n : G) ∈ H ∧
@@ -146,12 +147,12 @@ private theorem map_subgroupOf_centralizer_eq_aux {G : Type} [Group G] {G0 D : S
         _ = (x : G) * d := by rw [h2]
     exact hdcomm
 
-private theorem contextImage_mono_aux {G : Type} [Group G] {G0 H1 H2 : Subgroup G}
+public theorem contextImage_mono_aux {G : Type} [Group G] {G0 H1 H2 : Subgroup G}
     (h : H1 ≤ H2) : contextImage G0 H1 ≤ contextImage G0 H2 := by
   rw [contextImage, contextImage]
   exact Subgroup.map_mono (Subgroup.comap_mono h)
 
-private theorem realizedSubgroup_mono_aux {C : Type} [Group C] {I : Subgroup (MulAut C)}
+public theorem realizedSubgroup_mono_aux {C : Type} [Group C] {I : Subgroup (MulAut C)}
     {L : Type} [Field L] [IsAlgClosed L]
     (R : ShapeRealization C I L) {E1 E2 : Subgroup (MulAut C)} (h : E1 ≤ E2) :
     realizedSubgroup R E1 ≤ realizedSubgroup R E2 := by
@@ -160,19 +161,6 @@ private theorem realizedSubgroup_mono_aux {C : Type} [Group C] {I : Subgroup (Mu
   simp only [Subgroup.mem_comap] at hx ⊢
   obtain ⟨φ, hφ, rfl⟩ := hx
   exact ⟨φ, h hφ, rfl⟩
-
-private theorem isComponentOf_subgroupOf_aux {Γ : Type*} [Group Γ] {A K H : Subgroup Γ}
-    (h : IsComponentOf A K) (hAH : A ≤ H) :
-    IsComponentOf (A.subgroupOf H) (K.subgroupOf H) := by
-  refine ⟨Subgroup.subgroupOf_mono H h.1, ?_, ?_⟩
-  · simpa only [Subgroup.subgroupOf] using h.2.1.comap H.subtype
-  · exact CFSG.Assembly.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAH) h.2.2
-
-private theorem isComponentOf_map_aux {Γ Δ : Type*} [Group Γ] [Group Δ] (f : Γ →* Δ)
-    (hf : Function.Injective f) {A K : Subgroup Γ} (h : IsComponentOf A K) :
-    IsComponentOf (A.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map f,
-    CFSG.Assembly.IsQuasisimple.of_mulEquiv (A.equivMapOfInjective f hf).symm h.2.2⟩
 
 theorem component_dictionary
     {G : Type} [Group G] {G0 D J : Subgroup G}
@@ -191,7 +179,7 @@ theorem component_dictionary
   have hf : Function.Injective
       (R.setup.Γ.subtype.comp R.groupEquiv.toMonoidHom) :=
     (Subgroup.subtype_injective R.setup.Γ).comp R.groupEquiv.injective
-  have hmap := isComponentOf_map_aux _ hf hcomp'
+  have hmap := E6ThreeModel.isComponentOf_map_of_injective _ hf hcomp'
   rw [← realizedSubgroup_contextImage_aux R hJG0,
     map_subgroupOf_centralizer_eq_aux R hDI hDN] at hmap
   exact hmap
@@ -308,7 +296,7 @@ theorem exists_inner_model_action
       (∀ (x : C) (hx : MulAut.conj x ∈ A), ρ ⟨MulAut.conj x, hx⟩ = ψ x) := by
   classical
   have hc : Function.Injective (MulAut.conj : C →* MulAut C) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ]
   let e : C ≃* (MulAut.conj : C →* MulAut C).range := MonoidHom.ofInjective hc
   let η : A →* C := e.symm.toMonoidHom.comp (Subgroup.inclusion hA)
   have hη : ∀ a : A, MulAut.conj (η a) = a.1 := by
@@ -385,24 +373,6 @@ theorem exists_shape_model_action
   · intro φ x
     exact hd_rel φ x
 
-theorem contextImage_mono {G : Type} [Group G] {G0 H1 H2 : Subgroup G} (h : H1 ≤ H2) :
-    contextImage G0 H1 ≤ contextImage G0 H2 := by
-  intro φ hφ
-  rw [contextImage, Subgroup.mem_map] at hφ ⊢
-  simp only [Subgroup.mem_comap] at hφ ⊢
-  obtain ⟨n, hn, rfl⟩ := hφ
-  exact ⟨n, h hn, rfl⟩
-
-theorem realizedSubgroup_mono {C : Type} [Group C] {I : Subgroup (MulAut C)}
-    {L : Type} [Field L] [IsAlgClosed L]
-    (R : ShapeRealization C I L) {E1 E2 : Subgroup (MulAut C)} (h : E1 ≤ E2) :
-    realizedSubgroup R E1 ≤ realizedSubgroup R E2 := by
-  intro x hx
-  rw [realizedSubgroup, Subgroup.mem_map] at hx ⊢
-  simp only [Subgroup.mem_comap] at hx ⊢
-  obtain ⟨φ, hφ, rfl⟩ := hx
-  exact ⟨φ, h hφ, rfl⟩
-
 theorem exists_plane_of_realization
     {G : Type} [Group G] [Finite G]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {t : StatedLieTag} {n f : ℕ}
@@ -419,8 +389,8 @@ theorem exists_plane_of_realization
       (∀ i j, a i j ^ 3 = 1) :=
   plane_of_realization R s1.1
     ((hctx.stdSub.1.1.trans hctx.bstar.1).trans hctx.bstar_le_normalizer) hDI
-    ((realizedSubgroup_mono R
-      (contextImage_mono (hctx.stdSub.1.1.trans hctx.bstar.1))).trans hBT)
+    ((realizedSubgroup_mono_aux R
+      (contextImage_mono_aux (hctx.stdSub.1.1.trans hctx.bstar.1))).trans hBT)
     (by rw [hctx.card_d]; norm_num)
     (fun d hd => hctx.bstar.2.1.2 d (hctx.bstar.1 (hctx.stdSub.1.1 hd)))
 

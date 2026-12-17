@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SelectedEightGroupPropagation
 public import CFSG.LocalAnalysis.ComponentInitial.IsolatedInvolutionSplit
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -34,7 +40,7 @@ theorem maximal_centralizer_rank_three_universal_component {C : CFSG.Assembly.Gr
   obtain ⟨-, -, hfail⟩ :=
     selected_component_eight_group_derived_propagation hC hpump hK hB hAJ hA hA8 hJA hmax
   obtain ⟨P', hP'⟩ :=
-    (isPGroup_of_isElemAbelian (isElemAbelian_two_subgroupOf (H := Cj) hA)).exists_le_sylow
+    (Open.IsElemAbelian.isPGroup (isElemAbelian_two_subgroupOf (H := Cj) hA)).exists_le_sylow
   set P : Subgroup G := (P' : Subgroup Cj).map Cj.subtype with hPdef
   have hPC : P ≤ Cj := map_subtype_le _
   have hAP : A ≤ P := fun a ha => ⟨⟨a, hAJ ha⟩, hP' ha, rfl⟩
@@ -42,7 +48,7 @@ theorem maximal_centralizer_rank_three_universal_component {C : CFSG.Assembly.Gr
     P'.isPGroup.of_equiv
       ((P' : Subgroup Cj).equivMapOfInjective Cj.subtype Cj.subtype_injective)
   obtain ⟨A₀, hA₀A, hA₀card⟩ := exists_card_eight_le_of_isElemAbelian hA hA8
-  have hA₀ : CFSG.Assembly.IsElemAbelian 2 A₀ := isElemAbelian_two_of_le hA₀A hA
+  have hA₀ : CFSG.Assembly.IsElemAbelian 2 A₀ := WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hA₀A hA
   have hPnt : Nontrivial P := by
     rw [← Finite.one_lt_card_iff_nontrivial]
     have := Subgroup.card_le_of_le (hA₀A.trans hAP)
@@ -61,7 +67,7 @@ theorem maximal_centralizer_rank_three_universal_component {C : CFSG.Assembly.Gr
     congrArg Subtype.val (mem_center_iff.1 zc.2 ⟨x, hx⟩)
   have hzA : z ∈ A := by
     by_contra hzA
-    obtain ⟨m, hm⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+    obtain ⟨m, hm⟩ := (Open.IsElemAbelian.isPGroup hA).exists_card_eq
     have hAz : CFSG.Assembly.IsElemAbelian 2 (A ⊔ zpowers z) :=
       isElemAbelian_sup_zpowers hA (by rw [← hz2]; exact pow_orderOf_eq_one z)
         fun x hx => hzcomm x (hAP hx)
@@ -71,7 +77,7 @@ theorem maximal_centralizer_rank_three_universal_component {C : CFSG.Assembly.Gr
       · exact h
       · exact absurd (h ▸ (mem_inf.1 hx).1) hzA
     have hcard : Nat.card ↥(A ⊔ zpowers z) = 2 ^ (m + 1) := by
-      have h := card_sup_mul_card_inf_of_commute (A := A) (B := zpowers z)
+      have h := card_sup_mul_card_inf_of_forall_commute (H := A) (K := zpowers z)
         fun x hx y hy => by
           obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
           exact (Commute.zpow_right (hzcomm x (hAP hx)) k)
@@ -177,7 +183,7 @@ theorem maximal_centralizer_rank_three_universal_component {C : CFSG.Assembly.Gr
     set RP : Subgroup P := (R.map H.subtype).subgroupOf P with hRPdef
     have hcentP : (centralizer ({tP} : Set P)) = (P ⊓ H).subgroupOf P := by
       apply map_injective P.subtype_injective
-      rw [map_subtype_centralizer_singleton, map_subgroupOf_eq_of_le inf_le_left]
+      rw [map_subtype_centralizer, map_subgroupOf_eq_of_le inf_le_left]
     have hRPcent : RP ≤ centralizer ({tP} : Set P) := by
       rw [hcentP]
       intro x hx
@@ -207,7 +213,7 @@ theorem maximal_centralizer_rank_three_universal_component {C : CFSG.Assembly.Gr
     have hnoE : ¬ ∃ E : Subgroup P, CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 8 ∧ tP ∈ E := by
       rintro ⟨E, hE, hEcard, htE⟩
       have hEG : CFSG.Assembly.IsElemAbelian 2 (E.map P.subtype) :=
-        isElemAbelian_map (isElemAbelian_iff_isElementaryAbelian.2 hE) _
+        isElemAbelian_map (Open.isElemAbelian_iff_isElementaryAbelian.2 hE) _
       have h4 := hno8 (E.map P.subtype) ((map_subtype_le E).trans hPC) hEG ⟨tP, htE, rfl⟩
       rw [card_map_of_injective P.subtype_injective, hEcard] at h4
       norm_num at h4

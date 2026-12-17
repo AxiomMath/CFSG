@@ -3,13 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.BenderOutcomesExclusions
 import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.U5
 
 open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial LinearFlag
-open CFSG.LocalAnalysis.EvenBN.TwoF4.L3 (false_of_not_mem_semilinear conj_mem_semilinearAutGroup)
+open CFSG.LocalAnalysis.EvenBN.TwoF4.L3 (false_of_not_mem_semilinear)
 
 section FieldInvolution
 
@@ -119,7 +121,7 @@ theorem false_of_fieldAut_fixes_seventeen (hK : Nat.card K = 16) {σ : K ≃+* K
         intro i hi
         obtain ⟨a, -, rfl⟩ := Finset.mem_map.1 hi
         have ha := (RingHom.mem_eqLocusField).1 a.2
-        simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, RingHom.id_apply] at ha
+        simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, RingHom.id_apply] at ha
         simp [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, ← hσ, ha])
       (by
         rw [Finset.card_map, Finset.card_univ,
@@ -140,7 +142,7 @@ theorem false_of_lieModel_PSL3_four {H : Type} [Group H] [Finite H] {D : Subgrou
     {E : Subgroup H} (hED : E ≤ D) (hE : ∀ x ∈ E, x * x = 1) (hcard : Nat.card E = 2 ^ 8)
     (haE : a ∈ normalizer (E : Set H)) : False := by
   obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hn
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hn
   have hn1 : 1 ≤ 4 := by norm_num
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hn1 hK
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
@@ -246,12 +248,12 @@ theorem false_of_lieModel_PSL3_four {H : Type} [Group H] [Finite H] {D : Subgrou
     ·
       refine false_of_not_mem_semilinear hE'2 hE'card (fun h => ?_) hyE'
       apply ProjectivePlane.dualAut_not_mem_semilinearAutGroup (K := K) (n := 3) le_rfl
-      have h' := conj_mem_semilinearAutGroup γ⁻¹ (hγ ▸ h)
+      have h' := RankThree.PartTwo.Sec21.Item211Res6Proof.conj_mem_semilinear γ⁻¹ (hγ ▸ h)
       rwa [show γ⁻¹ * (γ * dualAut 3 K * γ⁻¹) * γ⁻¹⁻¹ = dualAut 3 K by group] at h'
     ·
       refine false_of_not_mem_semilinear hE'2 hE'card (fun h => ?_) hyE'
       apply ProjectivePlane.dualAut_not_mem_semilinearAutGroup (K := K) (n := 3) le_rfl
-      have h' := conj_mem_semilinearAutGroup γ⁻¹ (hγ ▸ h)
+      have h' := RankThree.PartTwo.Sec21.Item211Res6Proof.conj_mem_semilinear γ⁻¹ (hγ ▸ h)
       rw [show γ⁻¹ * (γ * (fieldAut 3 K σ * dualAut 3 K) * γ⁻¹) * γ⁻¹⁻¹ =
         fieldAut 3 K σ * dualAut 3 K by group] at h'
       have h'' := mul_mem (inv_mem (fieldAut_mem_semilinearAutGroup σ)) h'

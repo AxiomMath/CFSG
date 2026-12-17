@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompCentre
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompNormal
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompKd
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompCentJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem normalizer_le_normalizer_sup_centralizer (K : Subgroup G) :
       refine sup_le (fun k hk => ?_) (fun c hc => ?_) <;>
         rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hn k).mp hk)
-      · exact Subgroup.mem_sup_right (ggConj_mem_centralizer_of_mem_normalizer hn hc)
+      · exact Subgroup.mem_sup_right (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn hc)
     have := hle hh
     rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
   intro n hn

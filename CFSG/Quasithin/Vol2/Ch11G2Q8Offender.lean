@@ -115,7 +115,7 @@ theorem factG2Offender_holds : SecB.FactG2Offender := by
   have hI := subgroupOf_conjSubgroup_eq hf hc0 hc1 hV₂ (hLV hxL) hax
   obtain ⟨c, hc⟩ : ∃ c, c = ax⁻¹ * g := ⟨_, rfl⟩
   rw [← hc] at hI
-  have hIV : conjSubgroup V₂ x ≤ V := conjSubgroup_le_of_le h₂ (hLV hxL)
+  have hIV : conjSubgroup V₂ x ≤ V := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₂ (hLV hxL)
   have hmemI : ∀ v : ↥V, (v : G) ∈ conjSubgroup V₂ x ↔ f v ∈ gmapG c (stdF K 2) := by
     intro v
     have h1 : v ∈ (conjSubgroup V₂ x).subgroupOf V ↔ (v : G) ∈ conjSubgroup V₂ x := Iff.rfl
@@ -136,7 +136,7 @@ theorem factG2Offender_holds : SecB.FactG2Offender := by
     have h1 : g2Act x₀ z ∈ gmapG x₀ (stdF K 1) := by
       rw [mem_gmapG, g2Act_inv_apply]
       exact hz
-    have h3 := hle (conjSubgroup_le_of_le h₁ hlV) hP₁ (Or.inr trivial) hx1 rfl rfl h1
+    have h3 := hle (LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₁ hlV) hP₁ (Or.inr trivial) hx1 rfl rfl h1
     rw [mem_gmapG] at h3 ⊢
     rwa [_root_.mul_inv_rev, inv_inv, g2Act_mul_apply]
   have hy3 : gmapG (x₀⁻¹ * c) (stdF K 2) ≤ stdF K 3 := by

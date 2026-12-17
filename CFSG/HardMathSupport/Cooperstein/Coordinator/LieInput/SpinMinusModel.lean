@@ -64,7 +64,7 @@ theorem exists_typeTwistedD_equiv_of_irr (r : ℕ) (q : PrimePower)
     intro x
     rw [ValidLieTypeIndex.mem_fixedField, iterateFrobenius_def,
       ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.twistedD (m + 1) q, hv⟩
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.twistedD (m + 1) q, hv⟩
   obtain ⟨ω, hω, hθω, hb, hc⟩ := exists_twist_root_of _ _ hS b c hirr
   have hb' : coefB (iterateFrobenius (ValidLieTypeIndex.Closure ⟨.twistedD (m + 1) q, hv⟩)
       (ValidLieTypeIndex.characteristic ⟨.twistedD (m + 1) q, hv⟩)
@@ -91,7 +91,7 @@ theorem isClassicalTwoOrG2_of_statedPOmegaMinus {G : Type} [Group G] {k f : ℕ}
   let d : ValidLieTypeIndex := ⟨.twistedD k q, hv⟩
   obtain ⟨φ⟩ := CFSG.ClassicalModels.nonempty_ringEquiv_validIndex_fixedField d K
     (by rw [hK]; simp [d, ValidLieTypeIndex.fieldOrder, q, TauCeti.PrimePower.card_def])
-  obtain ⟨eT⟩ := exists_typeTwistedD_equiv_of_irr k q hv (φ b) (φ c) (irreducible_map φ hirr)
+  obtain ⟨eT⟩ := exists_typeTwistedD_equiv_of_irr k q hv (φ b) (φ c) (ClassicalInvolution.Upgrade.irreducible_map φ hirr)
   exact Or.inl ⟨d, rfl, ⟨(θ.trans (statedProjCongr (glCongr φ)
     (map_statedOmega φ (statedQuadMinus_comp φ rfl rfl)) (glCongr_statedScalars φ))).trans
     eT.symm⟩⟩
@@ -108,10 +108,6 @@ variable
 omit [Finite F] in
 theorem charP_shortField : CharP (ShortField b c) 2 :=
   charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
-
-omit [Finite F] [CharP F 2] in
-theorem card_shortField : Nat.card (ShortField b c) = Nat.card F ^ 2 := by
-  rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod, sq]
 
 omit [CharP F 2] in
 theorem four_le_card_shortField : 4 ≤ Nat.card (ShortField b c) := by
@@ -157,7 +153,7 @@ noncomputable def shortEquiv (i : Fin (n - 1)) (hi : ¬ i.val + 1 < n - 1) :
   have hinj : Function.Injective Θ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     have : Θ.ker.Normal := MonoidHom.normal_ker Θ
-    rcases le_center_or_eq_top_of_isQuasisimple hquasi Θ.ker with hz | htop
+    rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hquasi Θ.ker with hz | htop
     · rw [eq_bot_iff]
       intro g hg
       obtain ⟨r, hr2, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp (hz hg)
@@ -200,7 +196,7 @@ theorem isChevComponent_spinMinus {k : ℕ} (hk : 4 ≤ k) :
     CFSG.IsQuasisimple (spinGroup (quadMinus k F b c)) ∧
       IsClassicalTwoOrG2 (spinGroup (quadMinus k F b c) ⧸
         Subgroup.center (spinGroup (quadMinus k F b c))) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   exact ⟨isQuasisimple_spinGroup_quadMinus hk hirr,
     isClassicalTwoOrG2_of_statedPOmegaMinus
       (statedClassicalModel_spin_quadMinus ⟨Nat.prime_two, hf1, hk⟩ hfcard hirr)⟩
@@ -210,7 +206,7 @@ theorem chev_spinMinus_three :
     CFSG.IsQuasisimple (spinGroup (quadMinus 3 F b c)) ∧
       IsClassicalTwoOrG2 (spinGroup (quadMinus 3 F b c) ⧸
         Subgroup.center (spinGroup (quadMinus 3 F b c))) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let K := GaloisField 2 (2 * f)
   have hKcard : Nat.card K = (2 ^ f) ^ 2 := by
@@ -222,8 +218,8 @@ theorem chev_spinMinus_three :
     have := congrArg Prod.fst h
     simp at this
   have hsu := isChevComponent_su (F := K) (f := f) hKcard (n' := 4) (by norm_num) hnq
-  exact ⟨isQuasisimple_of_mulEquiv e.symm hsu.1,
-    isClassicalTwoOrG2_of_mulEquiv (CFSG.Quasithin.SmithC27.quotCenterCongr e.symm) hsu.2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv e.symm hsu.1,
+    AGLEmbedding.isClassicalTwoOrG2_of_iso (CFSG.Quasithin.SmithC27.quotCenterCongr e.symm) hsu.2⟩
 
 end Chev
 

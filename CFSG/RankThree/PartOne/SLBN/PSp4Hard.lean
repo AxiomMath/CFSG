@@ -24,7 +24,7 @@ theorem rankFourCover_hardPSp4Nine :
       LieTypeIndex.characteristic_B 2 q
     have hfe : ValidLieTypeIndex.fieldExponent ⟨.B 2 q, hv⟩ = q.exponent :=
       LieTypeIndex.fieldExponent_B 2 q
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B 2 q, hv⟩
+    have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B 2 q, hv⟩
     have hKc : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) = 9 := by
       rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
         hc, hfe, ← PrimePower.card_def]

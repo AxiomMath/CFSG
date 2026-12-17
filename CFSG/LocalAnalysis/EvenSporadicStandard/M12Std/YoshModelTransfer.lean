@@ -27,7 +27,7 @@ theorem lift_eq_of_modelEq {n m k size : ℕ} (hn : n < 2 ^ 32) {g : Array Table
     (hw : tblEq n (modelT n k g w₁) (modelT n k g w₂) = true) :
     FreeGroup.lift x (FreeGroup.mk w₁) = FreeGroup.lift x (FreeGroup.mk w₂) := by
   obtain ⟨hs, -⟩ := modelCheck_spec hn hk h
-  have h1 := (tblEq_iff_eq (rep_modelT hn hk h w₁) (rep_modelT hn hk h w₂)).1 hw
+  have h1 := (KS.Tbl.tblEq_iff_eq (rep_modelT hn hk h w₁) (rep_modelT hn hk h w₂)).1 hw
   have h2 : FreeGroup.lift (modelGens n k g) (FreeGroup.mk (mkRel w₁ w₂)) = 1 :=
     lift_mkRel_eq_one _ h1
   have hle : Nat.card (PG k ws) ≤ Nat.card (closure (Set.range (modelGens n k g))) :=

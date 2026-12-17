@@ -28,7 +28,7 @@ theorem s15Small_Six_gamma_eq_three (D : Data G) (hT7 : RT7Small D) {V₀ V L : 
   have hBN := s15_Six_le_normalizer_of_ker D h151 hV hg (by omega) hker
   have hK := s15_Six_mQuot_axis_eq_one D h hV hgM hg (by omega) hBN hker
   have hN₁ : ∀ y ∈ D.M, y ∈ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    fun y hy => s15_Infra_le_normalizer_v1Sub h125 hV hy
+    fun y hy => s15_LP_le_normalizer_v1Sub h125 hV hy
   have hKle : (wSub V₀ V hV L ⊓ normalizer (conjSubgroup (wSub V₀ V hV L) g : Set G)) ⊔
       v1Sub D.M V₀ V hV L ≤ wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L :=
     sup_le (inf_le_left.trans le_sup_left) le_sup_right
@@ -111,7 +111,7 @@ theorem s15Small_Eight_not_le_conj (D : Data G) (h156 : R15_6Small D) {V₀ V L 
   have hcomm : ⁅V, conjSubgroup V g⁆ = ⊥ := h156 V₀ V L h hsmall hL g hVg hgM
   apply hB
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hBV : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ≤ conjSubgroup V g :=
     E3.conjSubgroup_mono_left g hWV
   intro b hb
@@ -140,7 +140,7 @@ theorem s15Small_Eight_core (D : Data G) (h156 : R15_6Small D) {V₀ V L : Subgr
   have hVg := s15Small_Eight_not_le_conj D h156 h hsmall hV hL hgM hB
   set B := conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g with hBdef
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
   have hBV : B ≤ conjSubgroup V g := E3.conjSubgroup_mono_left g hWV
   have hBM : B ≤ D.M := hBV.trans hgM
   have hB2 : IsPGroup 2 B := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV

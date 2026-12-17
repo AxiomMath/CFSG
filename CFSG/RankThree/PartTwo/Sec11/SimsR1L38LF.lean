@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116R1Defs
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1Defs
 import CFSG.Models.PGLSimple
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -80,7 +81,7 @@ theorem lfAt_c_L38 (hFF : SimsR1L38FaithfulFix) (hSF : SimsR1L38SolvableFix)
     Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _)
   have hLH := hLC.trans hCH
   have : Group.IsPerfect L := Sec6.isPerfect_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
-  have := Sec4.aschbacherSolvableCore_characteristic L
+  have := Sec14.Ronan148B.PS.theta_characteristic L
   have hfix : ∀ (p : ℕ) [Fact p.Prime], 5 ≤ p → ∀ (V : Type) [AddCommGroup V]
       [Module (ZMod p) V] [Module.Finite (ZMod p) V] (ρ : L →* (V →ₗ[ZMod p] V)),
         (∃ x, ρ x ≠ 1) → ∃ t : L, ρ t ≠ 1 ∧ (∃ k : ℕ, t ^ 2 ^ k = 1) ∧
@@ -98,7 +99,7 @@ theorem lfAt_c_L38 (hFF : SimsR1L38FaithfulFix) (hSF : SimsR1L38SolvableFix)
     exists_fixed_elemAbelian hLH (not_three_dvd_card_inSubgroup_theta _) hnot hfix
   obtain ⟨X₂, hX₂, R', hR'X₂, hR'e, hR'card⟩ := exists_twoLocal_elemAbelian (Sec6.theta_le _)
     (pCore_theta_le_pCore _) hLH (by omega) ht1 htk hEcard hEcomm hEexp hEfix
-  have h1 := Sec5.le_pRank_of_elemAbelian (Fact.out : p.Prime) hR'X₂ hR'e hR'card
+  have h1 := HardMathSupport.Solomon.Proving.le_pRank_of (Fact.out : p.Prime) hR'X₂ hR'e hR'card
   have h2 := CFSG.RankThree.Classical.pRank_le_localRank (Fact.out : p.Prime).one_lt hX₂
   have h3 := h.localRank_lt p Fact.out (by omega)
   omega

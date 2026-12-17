@@ -15,14 +15,6 @@ namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open CFSG.SignalizerFunctor.Helpers
 
-theorem isKGroup_of_surjective {H X : Type*} [Group H] [Group X] (f : H →* X)
-    (hf : Function.Surjective f) (hH : CFSG.Open.IsKGroup H) : CFSG.Open.IsKGroup X :=
-  hH.of_surjective f hf
-
-theorem le_pCore_of_normal {p : ℕ} {X : Type*} [Group X] {N : Subgroup X} (hN : N.Normal)
-    (hp : IsPGroup p ↥N) : N ≤ CFSG.Open.pCore p X :=
-  le_sSup ⟨hN, hp⟩
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem exists_invariant_sylow_containing_of_pGroup {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
@@ -82,7 +74,7 @@ theorem le_sup_of_relIndex {M : Type*} [Group M] [Finite M] (N : Subgroup M) [N.
 theorem le_of_normalizes_sylow {S P U : Subgroup G} (hS : IsPGroup 2 ↥S) (hSP : S ≤ P)
     (hodd : ¬ 2 ∣ S.relIndex P) (hUP : U ≤ P) (hU : IsPGroup 2 ↥U)
     (hN : U ≤ Subgroup.normalizer (S : Set G)) : U ≤ S := by
-  have hprod := Lemma85Aux.card_sup_mul_card_inf' hN
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hN
   obtain ⟨a, ha⟩ := hS.exists_card_eq
   obtain ⟨b, hb⟩ := hU.exists_card_eq
   have hMP : U ⊔ S ≤ P := sup_le hUP hSP

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndAutThr
 import CFSG.HardMathSupport.Solomon.Coordinator.B3Local
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.OutThreeCore
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -53,7 +54,7 @@ theorem kFactAutThreeRankTwo_of_kFacts (hIA : RankThreeTheoremC.KFactInnerAction
   have : IsSimpleGroup ↥L := hLs
   have hK : CFSG.IsKGroup ↥L :=
     CFSG.IsKGroup.subgroup
-      (CFSG.HardMathSupport.Solomon.Coordinator.isKGroup_of_openIsKGroup hKg) L
+      (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKg) L
   have hcat : CFSG.Open.IsCatalogGroup ↥L :=
     RankThreeTheoremC.KFactProofs.SmallRank.isCatalogGroup_of_isKGroup_simple hK
   have h9 : 9 ∣ Nat.card L := by

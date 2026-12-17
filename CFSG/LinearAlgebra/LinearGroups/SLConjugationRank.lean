@@ -2,17 +2,14 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.SLConjugationKer
 import CFSG.RankThree.PartTwo.Sec8.Hering418L2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
 namespace CFSG.LinearGroups
 
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction
-
-private theorem card_eq_card_range_mul_card_ker {G H : Type*} [Group G] [Group H] (θ : G →* H) :
-    Nat.card G = Nat.card θ.range * Nat.card θ.ker := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange θ).toEquiv]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker
 
 private noncomputable def slConjCenterEquivRange (n : ℕ) (K : Type) [Field K] :
     (GL (Fin n) K ⧸ Subgroup.center (GL (Fin n) K)) ≃* (slConjugation n K).range :=
@@ -107,7 +104,7 @@ theorem card_le_nine_mul_card_ker_of_range_le_slConjugation {K : Type} [Field K]
       _ = Nat.card ((θ.range.comap (slConjQuotHom 3 K)).map e.toMonoidHom) :=
           (Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective).symm
       _ ≤ 9 := h
-  rw [card_eq_card_range_mul_card_ker θ]
+  rw [card_eq_range_mul_ker θ]
   exact Nat.mul_le_mul_right _ hbound
 
 theorem card_le_three_mul_card_ker_of_range_le_slConjugation_two {K : Type} [Field K]
@@ -131,7 +128,7 @@ theorem card_le_three_mul_card_ker_of_range_le_slConjugation_two {K : Type} [Fie
     calc Nat.card θ.range = Nat.card (θ.range.comap (slConjQuotHom 2 K)) :=
           (card_comap_of_le_range (slConjQuotHom 2 K) hψ θ hθ').symm
       _ ≤ 3 := h
-  rw [card_eq_card_range_mul_card_ker θ]
+  rw [card_eq_range_mul_ker θ]
   exact Nat.mul_le_mul_right _ hbound
 
 end CFSG.LinearGroups

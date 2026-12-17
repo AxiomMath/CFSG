@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146P20
 public import CFSG.Quasithin.EmptyFaithful.S146zSPerf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -45,10 +46,6 @@ theorem perfect_sup_conjSub {K₁ : Subgroup G} (h : ⁅K₁, K₁⁆ = K₁) (s
   · calc conjSub s K₁ = ⁅conjSub s K₁, conjSub s K₁⁆ := h2.symm
       _ ≤ _ := Subgroup.commutator_mono le_sup_right le_sup_right
 
-theorem card_multiplicative_zmod_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 2) ≃ ZMod 2)]
-  exact Nat.card_zmod 2
-
 theorem stage_perfect_data [Finite G] {T H : Subgroup G} {p : ℕ} (hAt : Stage14614At T H p)
     (hK : conjClosure (oTwoUpper H) (mcOf T) ≠ oTwoUpper H) :
     ⁅conjClosure (oTwoUpper H) (mcOf T), conjClosure (oTwoUpper H) (mcOf T)⁆ =
@@ -68,7 +65,7 @@ theorem stage_perfect_data [Finite G] {T H : Subgroup G} {p : ℕ} (hAt : Stage1
       exact le_normalizer_conjClosure _ _
     rw [he] at hidx ⊢
     exact ⟨perfect_sup_conjSub (perfect_of_mem_cComp hK₁) s,
-      perfInLayer_oTwoQuot_of_L216 hK₁ (le_centralizer_quasithinOmegaOneCenter T hsT) hKzN hidx e⟩
+      perfInLayer_oTwoQuot_of_L216 hK₁ (H13.A5.T_le_centralizer_omegaOneCenter T hsT) hKzN hidx e⟩
 
 end CFSG.Quasithin.GoldS146P
 

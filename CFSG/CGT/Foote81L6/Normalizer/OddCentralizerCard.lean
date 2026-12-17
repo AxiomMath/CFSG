@@ -136,7 +136,7 @@ theorem card_oddCentralizer_eq [Finite V] [Finite X] (hV : ∀ v : V, v * v = 1)
         (fun v hv => mem_fixV_zpowers_iff_apply.mpr (hfixU v hv))
       exact (Subgroup.mem_inf.mp hv).2 _ ⟨k, k.2, rfl⟩
     have hk1 : (k : X) = 1 := eq_one_of_commute_of_fix hV hρ ⟨hd₀1, b₀, hd₀⟩ ⟨hd₁1, b₁, hd₁⟩
-      (odd_orderOf_of_mem_pPrimeCore hkO) hk₀ hk₁ (fun v h0 h1 =>
+      (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hkO) hk₀ hk₁ (fun v h0 h1 =>
         mem_fixV_zpowers_iff_apply.mp (hle ((hWmem v).mpr ⟨h0, h1⟩)))
     exact Subgroup.mem_bot.mpr (Subtype.ext hk1)
   have hdvd : Nat.card K ∣ 24 := by

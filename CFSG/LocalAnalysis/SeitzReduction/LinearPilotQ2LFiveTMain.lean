@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveTSyl
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGrMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -48,58 +54,23 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_sup_of_mem_of_mem_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem mem_normalizer_zpowers_of_mul_eq_mul {d t : G} (h : d * t = t * d) :
-    t ∈ normalizer ((zpowers d : Subgroup G) : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [mem_centralizer_iff]
-  intro x hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  exact ((Commute.zpow_left (show Commute d t from h) k)).eq
-
-theorem mem_normalizer_inf_centralizer_singleton_of_mem {W : Subgroup G} {t y : G}
-    (hyN : y ∈ normalizer (W : Set G)) (hyC : y ∈ centralizer ({t} : Set G)) :
-    y ∈ normalizer ((W ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro v
-  constructor
-  · intro hv
-    obtain ⟨hvW, hvC⟩ := mem_inf.1 hv
-    exact mem_inf.2 ⟨(mem_normalizer_iff.1 hyN v).1 hvW, mul_mem (mul_mem hyC hvC) (inv_mem hyC)⟩
-  · intro hv
-    obtain ⟨hvW, hvC⟩ := mem_inf.1 hv
-    refine mem_inf.2 ⟨(mem_normalizer_iff.1 hyN v).2 hvW, ?_⟩
-    have h1 : v = y⁻¹ * (y * v * y⁻¹) * y := by group
-    rw [h1]
-    exact mul_mem (mul_mem (inv_mem hyC) hvC) hyC
-
 theorem sup_zpowers_mul_sup_zpowers_eq {S : Subgroup G} {d t : G} (ht2 : t * t = 1) :
     S ⊔ zpowers (d * t) ⊔ zpowers t = S ⊔ zpowers d ⊔ zpowers t := by
-  have htR : t ∈ S ⊔ zpowers d ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-  have hdR : d ∈ S ⊔ zpowers d ⊔ zpowers t := mem_sup_left (mem_sup_right (mem_zpowers d))
-  have htL : t ∈ S ⊔ zpowers (d * t) ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htR : t ∈ S ⊔ zpowers d ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
+  have hdR : d ∈ S ⊔ zpowers d ⊔ zpowers t := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers d))
+  have htL : t ∈ S ⊔ zpowers (d * t) ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hdtL : d * t ∈ S ⊔ zpowers (d * t) ⊔ zpowers t :=
-    mem_sup_left (mem_sup_right (mem_zpowers (d * t)))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers (d * t)))
   refine le_antisymm (sup_le (sup_le (le_sup_left.trans le_sup_left)
     (zpowers_le.2 (mul_mem hdR htR))) le_sup_right) (sup_le (sup_le
     (le_sup_left.trans le_sup_left) (zpowers_le.2 ?_)) le_sup_right)
   have h1 := mul_mem hdtL htL
   rwa [mul_assoc, ht2, mul_one] at h1
 
-theorem inv_mul_mul_mem_of_mem_normalizer {S : Subgroup G} {u : G}
-    (huN : u ∈ normalizer (S : Set G)) {s : G} (hs : s ∈ S) : u⁻¹ * s * u ∈ S := by
-  have h := (mem_normalizer_iff.1 (inv_mem huN) s).1 hs
-  rwa [inv_inv] at h
-
 theorem mem_or_mul_mem_of_mem_sup_zpowers_of_mul_self_mem {S : Subgroup G} {u : G}
     (huN : u ∈ normalizer (S : Set G)) (huu : u * u ∈ S) {h : G}
     (hh : h ∈ S ⊔ zpowers u) : h ∈ S ∨ h * u ∈ S := by
-  have hc := fun s (hs : s ∈ S) => inv_mul_mul_mem_of_mem_normalizer huN hs
+  have hc := fun s (hs : s ∈ S) => inv_conj_mem_of_mem_normalizer huN hs
   let K : Subgroup G :=
     { carrier := {h | h ∈ S ∨ h * u ∈ S}
       mul_mem' := by
@@ -138,7 +109,7 @@ theorem isPGroup_sup_zpowers_of_mul_self_mem {S : Subgroup G} (hS : IsPGroup 2 S
     · exact mul_mem h1 h1
     · have h2 : h * h = (h * u) * (u⁻¹ * (h * u) * u) * (u * u)⁻¹ := by group
       rw [h2]
-      exact mul_mem (mul_mem h1 (inv_mul_mul_mem_of_mem_normalizer huN h1)) (inv_mem huu)
+      exact mul_mem (mul_mem h1 (inv_conj_mem_of_mem_normalizer huN h1)) (inv_mem huu)
   obtain ⟨k, hk⟩ := hS ⟨h * h, hsq⟩
   refine ⟨k + 1, Subtype.ext ?_⟩
   have h2 := congrArg Subtype.val hk
@@ -171,7 +142,7 @@ theorem not_mem_normalizer_wOne_of_outer (hset : SeitzSetting G L) {K : Type} [F
   have hLt : L ≤ centralizer ({t} : Set G) := fun l hl =>
     mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 htC) l hl)
   have htNL : t ∈ normalizer (L : Set G) := cKind_mem_normalizer hLt
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htNL h2 with h3 | h3
+  rcases diag_mem_sup_zpowers ht2 htNL h2 with h3 | h3
   · obtain ⟨x, -, hx⟩ := hdo d h3
     exact hx rfl
   · obtain ⟨x, hxL, hx⟩ := hdo (d * t) h3
@@ -241,7 +212,7 @@ theorem exists_transfer_of_graphSylowData
       have h2 := mul_mem (inv_mem htN) (hNtW (hS₀N h1))
       rwa [← mul_assoc, inv_mul_cancel, one_mul] at h2
   have htNY : t ∈ normalizer ((S₀ ⊔ zpowers d₁ : Subgroup G) : Set G) :=
-    mem_normalizer_sup_of_mem_of_mem_normalizer htS₀
+    mem_normalizer_sup_of_mem htS₀
       (mem_normalizer_zpowers_of_mul_eq_mul hd₁t)
   have hrel := relIndex_sup_zpowers_eq_two_of_not_mem htY htNY ht2
   have hYp : IsPGroup 2 (S₀ ⊔ zpowers d₁ : Subgroup G) :=
@@ -255,7 +226,7 @@ theorem exists_transfer_of_graphSylowData
       exact sup_zpowers_mul_sup_zpowers_eq ht2
   have hdH : d ∈ S₀ ⊔ zpowers d₁ ⊔ zpowers t := by
     rw [hHeq]
-    exact mem_sup_left (mem_sup_right (mem_zpowers d))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers d))
   have hodd : ¬ 2 ∣ (S₀ ⊔ zpowers d₁ ⊔ zpowers t).index := by
     refine not_two_dvd_index_of_normalizer_mem hHp (S₁ := S₀ ⊔ zpowers t) (W := W₁) ?_ ?_ ?_
       hdH ?_
@@ -266,7 +237,7 @@ theorem exists_transfer_of_graphSylowData
         hS₀syl htS₀ hP hSP hPN
     · rw [hHeq]
       exact hWinv
-  refine ⟨hodd, hrel, mem_sup_right (mem_zpowers t), htY, fun g hg => ?_⟩
+  refine ⟨hodd, hrel, Subgroup.mem_sup_right (mem_zpowers t), htY, fun g hg => ?_⟩
   rcases mem_or_mul_mem_of_mem_sup_zpowers_of_mul_self_mem hd₁N hd₁2 hg with h1 | h1
   · exact hS₀N h1
   · exfalso

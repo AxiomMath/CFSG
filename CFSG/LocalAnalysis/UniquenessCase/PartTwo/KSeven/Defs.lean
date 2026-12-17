@@ -28,3 +28,17 @@ theorem mem_fixedBy {J : Type*} [Group J] {W : Subgroup (MulAut J)} {j : J} :
     normalizer (Z : Set J) ⊔ ⁅fixedBy W, fixedBy W⁆ = ⊤
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Seven
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Seven
+
+public lemma ksl2f_mem_fixedBy_zpowers_iff {J : Type*} [Group J] (α : MulAut J) (x : J) :
+    x ∈ fixedBy (Subgroup.zpowers α) ↔ α x = x := by
+  rw [mem_fixedBy]
+  refine ⟨fun h => h α (Subgroup.mem_zpowers α), fun h w hw => ?_⟩
+  have h1 : w • x = x :=
+    smul_eq_self_of_mem_zpowers hw (by simpa [MulAut.smul_def] using h)
+  simpa [MulAut.smul_def] using h1
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Seven

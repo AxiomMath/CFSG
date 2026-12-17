@@ -8,6 +8,7 @@ import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthChev
 import CFSG.Adapters.CatalogueFieldBridges.Symplectic
 import CFSG.LocalAnalysis.UniquenessCase.UC1K326Wreath
 import CFSG.GH74.Generic.BProg.B3.S1ThreeSplit
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -74,7 +75,7 @@ private lemma exists_bal207Index_psu_four_two {Y : Type} [Group Y]
   obtain ⟨q, hv, hq, he⟩ :=
     CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.nonempty_equiv_twistedA_three
       (CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num : (4 : ℕ) ≠ 0) h)
-  obtain ⟨hq2, hqe⟩ := CFSG.HardMathSupport.Dickson.I271.Amb.u4_p_exponent hq
+  obtain ⟨hq2, hqe⟩ := primePower_card_two hq
   exact ⟨⟨.twistedA 3 q, hv⟩, ⟨rfl, Or.inl ⟨Or.inl ⟨hq2, hqe⟩, by norm_num⟩⟩,
     fun h => h, he⟩
 

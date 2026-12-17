@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528BEmb
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,14 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_sup_of_normalizes {A B C : Subgroup G} (hA : C ≤ Subgroup.normalizer (A : Set G))
-    (hB : C ≤ Subgroup.normalizer (B : Set G)) :
-    C ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := fun c hc => by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at *
-  rw [Subgroup.map_sup, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hc),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hc)]
 
 omit [Finite G] in
 theorem commutator_le_of_sup_center {W Z Q : Subgroup G} (hQ : W ⊔ Z = Q)
@@ -89,12 +83,12 @@ theorem le_pCoreOf_of_irred (e : Emb528 T K Kh) (h37 : A37ForSQTK)
   have hWW : ⁅W, K⁆ = W := e.commutator_commutator
   have hW1 : W ≠ ⊥ := e.commutator_ne_bot
   have hKW : K ≤ Subgroup.normalizer (W : Set G) :=
-    le_normalizer_commutator_of e.K_le_normalizer Subgroup.le_normalizer
+    A5.le_normalizer_commutator e.K_le_normalizer Subgroup.le_normalizer
   have hZQ : Z ≤ Q := inf_le_left
   have hKZ : K ≤ Subgroup.normalizer (Z : Set G) :=
     hcent.trans (Subgroup.centralizer_le_normalizer _)
   have hQK : Q ≤ K := pCoreOf_le 2 K
-  rcases hirr (W ⊔ Z) le_sup_right (sup_le hWQ hZQ) (le_normalizer_sup_of_normalizes hKW hKZ) with h | h
+  rcases hirr (W ⊔ Z) le_sup_right (sup_le hWQ hZQ) (le_normalizer_sup_of hKW hKZ) with h | h
   ·
     exfalso
     apply hW1

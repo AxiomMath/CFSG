@@ -5,6 +5,7 @@ import CFSG.GroupTheory.IsComponentOfMap
 import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -168,7 +169,7 @@ theorem ggCommonJ_of_nativeRow (hcfg : GGConfig p B Bs x L D J) (hB : B = Bs)
     have hcompRopen : CFSG.Open.IsComponentOf Jbar
         (Subgroup.centralizer ({γ z0b} : Set R)) :=
       CFSG.Assembly.isComponentOf_iff_open.mp hcompR
-    have h1 := isComponentOf_map_mulEquiv e hcompRopen
+    have h1 := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map e hcompRopen
     rw [← hJ'] at h1
     rw [CFSG.Walter.map_centralizer_singleton_mulEquiv] at h1
     exact h1
@@ -184,7 +185,7 @@ theorem ggCommonJ_of_nativeRow (hcfg : GGConfig p B Bs x L D J) (hB : B = Bs)
         = T ⊓ Subgroup.centralizer (J' : Set H) := by
       rw [Subgroup.map_inf _ _ _ e.injective]
       simp only [T]
-      rw [CFSG.Walter.map_centralizer_mulEquiv]
+      rw [map_centralizer_set]
       congr 1
     rw [← hmapinf, Subgroup.card_map_of_injective e.injective, hcardJ]
   obtain ⟨Θ, hΘ, hAt⟩ := hrow T hT_ea hT_card
@@ -229,7 +230,7 @@ theorem ggCommonJ_of_nativeRow (hcfg : GGConfig p B Bs x L D J) (hB : B = Bs)
         ggHasLabel_quotCenter_of_mulEquiv
           (Subgroup.equivMapOfInjective Jbar e.toMonoidHom e.injective).symm hlabQ
       let eJ := Classical.choice (nonempty_centerQuot_J θ hcfg)
-      exact ggHasLabel_of_mulEquiv eJ.symm h1
+      exact ggTP_hasLabel_of_mulEquiv eJ.symm h1
     refine ⟨?_, lab, hSD, hlab2, hlabel, ?_⟩
     · refine (ggSecFiveBCoordDense_iff eta i0 D).2 ?_
       intro z hzD hz1 hzi0
@@ -272,7 +273,7 @@ theorem ggCommonJ_of_nativeRow (hcfg : GGConfig p B Bs x L D J) (hB : B = Bs)
         ggHasLabel_quotCenter_of_mulEquiv
           (Subgroup.equivMapOfInjective Jbar e.toMonoidHom e.injective).symm hlabQ
       let eJ := Classical.choice (nonempty_centerQuot_J θ hcfg)
-      exact ggHasLabel_of_mulEquiv eJ.symm h1
+      exact ggTP_hasLabel_of_mulEquiv eJ.symm h1
     refine ⟨?_, lab, hSS, hlab2, hlabel⟩
     refine (ggSecFiveBCoordSparse_iff eta i0 D).2 ?_
     intro z hzD hz1 hzi0

@@ -84,7 +84,7 @@ private theorem le_or_commutator_eq_bot_of_normal_isQuasisimple {X : Type*} [Gro
         refine ⟨K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk), ?_⟩
         exact (Subgroup.normal_subgroupOf_iff hHM).mp hHnorm x k hx.2 (hKM hk)
       have : ((K ⊓ H).subgroupOf K).Normal := hinf_norm
-      rcases GL83.I243.normal_le_center_or_eq_top hq ((K ⊓ H).subgroupOf K) with hcen | htop
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq ((K ⊓ H).subgroupOf K) with hcen | htop
       ·
         right
         have hcentral : ⁅K, H⁆ ≤ Subgroup.centralizer (K : Set X) := by

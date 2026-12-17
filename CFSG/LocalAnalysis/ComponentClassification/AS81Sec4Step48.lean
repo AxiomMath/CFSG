@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Inputs
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
 public import CFSG.RankThree.Literature.FSmithForm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS81Sec4Cz
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,17 +27,11 @@ namespace Sec4Q
 variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {E F S₁ Q : Subgroup G}
   {z : G}
 
-theorem sq_mem (hQ : Sec4Q G A R g E F S₁ Q z) {q : G} (hq : q ∈ Q) : q ^ 2 ∈ zpowers z := by
-  rw [← hQ.center_Q]
-  have h1 := CFSG.RankThree.Literature.FSmith.sq_mem_center hQ.extraspecial ⟨q, hq⟩
-  refine mem_centerIn.mpr ⟨Q.pow_mem hq 2, mem_centralizer_iff.mpr fun w hw => ?_⟩
-  exact congrArg Subtype.val ((mem_center_iff.mp h1) ⟨w, hw⟩)
-
 theorem rightConjugate_eq (hQ : Sec4Q G A R g E F S₁ Q z) {c : G}
     (hc : c ∈ centralizer ({z} : Set G)) (hle : rightConjugate Q c ≤ S₁) :
     rightConjugate Q c = Q := by
   refine hQ.unique _ hle ?_ (by rw [rightConjugate_card, hQ.card]) ?_
-  · exact CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.equivMapOfInjective Q _ (MulAut.conj c⁻¹).injective) hQ.extraspecial
   · rw [hQ.center_S₁, ← hQ.center_Q]
     have hcz := mem_centralizer_singleton_iff.mp hc
@@ -52,7 +49,7 @@ theorem rightConjugate_eq (hQ : Sec4Q G A R g E F S₁ Q z) {c : G}
           _ = c * x * c⁻¹ * q := by group
       have hzc : c * x * c⁻¹ ∈ centerIn Q := mem_centerIn.mpr ⟨hx, hxc'⟩
       rw [hQ.center_Q] at hzc
-      rcases eq_one_or_eq_of_mem_zpowers hQ.order_z hzc with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z hzc with h | h
       · have : x = 1 := by
           calc x = c⁻¹ * (c * x * c⁻¹) * c := by group
             _ = 1 := by rw [h]; group

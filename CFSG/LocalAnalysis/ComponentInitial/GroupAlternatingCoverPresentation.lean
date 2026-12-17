@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,17 +12,8 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 variable {G : Type*} [Group G]
 
-theorem inv_eq_sq_of_pow_three {x : G} (hx : x ^ 3 = 1) : x⁻¹ = x ^ 2 := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_succ', hx]
-
 theorem mul_eq_inv_mul_inv_of_sq {x y : G} (h : (x * y) ^ 2 = 1) : x * y = y⁻¹ * x⁻¹ := by
   rw [← mul_inv_rev, eq_inv_iff_mul_eq_one, ← sq, h]
-
-theorem sq_mul_comm_eq_one {x y : G} (h : (x * y) ^ 2 = 1) : (y * x) ^ 2 = 1 := by
-  have : (y * x) ^ 2 = y * (x * y) ^ 2 * y⁻¹ := by
-    rw [sq, sq]
-    group
-  rw [this, h, mul_one, mul_inv_cancel]
 
 @[expose] def carmichaelRep {m : ℕ} (a : Fin m → G) (b : G) : Fin 3 ⊕ Fin m → G
   | .inl 0 => 1
@@ -37,11 +29,11 @@ theorem exists_mul_carmichaelRep_eq {m : ℕ} (a : Fin m → G) (b : G) (ha : �
   have hmem : ∀ i, a i ∈ Subgroup.closure (Set.range a) := fun i =>
     Subgroup.subset_closure (Set.mem_range_self i)
   have h1 : ∀ j, a j * b = b ^ 2 * a j ^ 2 := fun j => by
-    rw [mul_eq_inv_mul_inv_of_sq (hab j), inv_eq_sq_of_pow_three hb,
-      inv_eq_sq_of_pow_three (ha j)]
+    rw [mul_eq_inv_mul_inv_of_sq (hab j), inv_eq_sq hb,
+      inv_eq_sq (ha j)]
   have h2 : ∀ j, b * a j = a j ^ 2 * b ^ 2 := fun j => by
-    rw [mul_eq_inv_mul_inv_of_sq (sq_mul_comm_eq_one (hab j)), inv_eq_sq_of_pow_three hb,
-      inv_eq_sq_of_pow_three (ha j)]
+    rw [mul_eq_inv_mul_inv_of_sq (sq_swap_eq_one (hab j)), inv_eq_sq hb,
+      inv_eq_sq (ha j)]
   have h3 : ∀ i, b ^ 2 * a i ^ 2 = a i * b := fun i => (h1 i).symm
   rcases hx with rfl | ⟨j, rfl⟩
   · rcases k with k | i
@@ -79,8 +71,8 @@ theorem exists_mul_carmichaelRep_eq {m : ℕ} (a : Fin m → G) (b : G) (ha : �
           (hmem j), ?_⟩
         simp only [carmichaelRep]
         have h4 : a j * a i = a i ^ 2 * a j ^ 2 := by
-          rw [mul_eq_inv_mul_inv_of_sq (haa j i (Ne.symm hij)), inv_eq_sq_of_pow_three (ha i),
-            inv_eq_sq_of_pow_three (ha j)]
+          rw [mul_eq_inv_mul_inv_of_sq (haa j i (Ne.symm hij)), inv_eq_sq (ha i),
+            inv_eq_sq (ha j)]
         calc a j * (a i * b ^ 2) = (a j * a i) * b ^ 2 := by group
           _ = a i ^ 2 * (a j ^ 2 * b ^ 2) := by rw [h4]; group
           _ = a i ^ 2 * (b * a j) := by rw [h2]
@@ -133,7 +125,7 @@ theorem card_closure_le_of_carmichael [Finite G] :
       | mul_left x hx g _ ih => exact hstep x hx g ih
       | inv_mul_cancel x hx g _ ih =>
         obtain ⟨j, rfl⟩ := hx
-        rw [inv_eq_sq_of_pow_three (ha j), sq, mul_assoc]
+        rw [inv_eq_sq (ha j), sq, mul_assoc]
         exact hstep _ ⟨j, rfl⟩ _ (hstep _ ⟨j, rfl⟩ g ih)
     let f : (Fin 3 ⊕ Fin m) × H → Subgroup.closure (Set.range a) := fun p =>
       ⟨carmichaelRep a' b p.1 * p.2, Subgroup.mul_mem _ (hrep _) (hHle p.2.2)⟩
@@ -152,3 +144,23 @@ theorem card_closure_le_of_carmichael [Finite G] :
         rw [this, Nat.mul_div_assoc _ h2, Nat.add_comm 3 m]
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.StandardType
+
+public lemma ggQ2s08cb_lin_aux : ∀ k : ℕ, 6 * (k + 12) ≤ 3 ^ (k + 10) := by
+  intro k
+  induction k with
+  | zero => norm_num
+  | succ k ih =>
+    have h1 : (k + 1) + 12 = (k + 12) + 1 := by omega
+    have h2 : (k + 1) + 10 = (k + 10) + 1 := by omega
+    rw [h1, h2, pow_succ]
+    nlinarith [ih]
+
+end CFSG.StandardType

@@ -2,32 +2,14 @@ module
 
 public import Certificates.Data.Kernel.J2H2.Echelon
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
 namespace CFSG.KC.J2H2
 
 open CFSG.KD.J2H2 CFSG.KC.Enum CFSG.KS
-
-theorem testBit_one' (b : Nat) : (1 : Nat).testBit b = decide (b = 0) := by
-  rw [show (1 : Nat) = 2 ^ 0 from rfl, Nat.testBit_two_pow]
-  cases b <;> simp
-
-theorem testBit_ite01 (c : Bool) (b : Nat) :
-    (if c = true then 1 else 0 : Nat).testBit b = (c && decide (b = 0)) := by
-  cases c
-  · simp
-  · simp [testBit_one']
-
-theorem fld1_eq (R o : Nat) : Nat.land (Nat.shiftRight R o) 1 = if R.testBit o then 1 else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro b
-  change ((R >>> o) &&& 1).testBit b = _
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_one', testBit_ite01]
-  by_cases hb : b = 0
-  · subst hb
-    simp
-  · simp [hb]
 
 theorem testBit_fldw (V o w b : Nat) :
     (Nat.land (Nat.shiftRight V o) (Nat.sub (Nat.shiftLeft 1 w) 1)).testBit b =
@@ -47,7 +29,7 @@ theorem testBit_hvR (R j t r : Nat) :
       simp
     | succ n ih =>
       change (_ ||| _ <<< n : Nat).testBit r = _
-      rw [Nat.testBit_or, ih, Nat.testBit_shiftLeft, fld1_eq, testBit_ite01]
+      rw [Nat.testBit_or, ih, Nat.testBit_shiftLeft, ExcExtK.land_one_bit, testBit_ite01]
       by_cases h : r < n
       · have h1 : r < n + 1 := by omega
         have h2 : ¬ n ≤ r := by omega
@@ -83,13 +65,11 @@ theorem hvR_zero_of_fieldAt {R t j : Nat} (h : fieldAt R t = 0) (hj : j < 30) : 
 theorem hvR_zero_left (j t : Nat) : hvR 0 j t = 0 :=
   hvR_zero_of 0 j t fun _ _ => Nat.zero_testBit _
 
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem listK_spec {w m T : Nat} : ∀ {L : List Nat} {o n : Nat}, listK w m T L o n = true →
     o + L.length = n ∧ ∀ i < L.length, pg w m T (o + i) = L.getD i 0
   | [], o, n, h => by
     refine ⟨?_, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
-    have := beq_true h
+    have := Nat.eq_of_beq_eq_true h
     simpa using this
   | a :: L, o, n, h => by
     change bAnd(Nat.beq (pg w m T o) a, listK w m T L (Nat.succ o) n) = true at h
@@ -98,7 +78,7 @@ theorem listK_spec {w m T : Nat} : ∀ {L : List Nat} {o n : Nat}, listK w m T L
     obtain ⟨e, hL⟩ := listK_spec h2
     refine ⟨by simp only [List.length_cons] at e ⊢; omega, fun i hi => ?_⟩
     cases i with
-    | zero => simpa using beq_true h1
+    | zero => simpa using Nat.eq_of_beq_eq_true h1
     | succ i =>
       have hi' : i < L.length := by simp only [List.length_cons] at hi; omega
       have := hL i hi'
@@ -123,7 +103,7 @@ theorem freeL_spec {HP : Nat} : ∀ {F : List Nat} {o : Nat}, freeL HP F o = tru
     cases i with
     | zero =>
       refine ⟨by simpa using h1, fun j hj => ?_⟩
-      have := beq_true (h2 j hj)
+      have := Nat.eq_of_beq_eq_true (h2 j hj)
       simp only [List.getD_cons_zero, Nat.add_zero]
       rw [this]
       by_cases hoj : o = j
@@ -132,7 +112,7 @@ theorem freeL_spec {HP : Nat} : ∀ {F : List Nat} {o : Nat}, freeL HP F o = tru
       · have : Nat.beq o j = false := by
           cases hb : Nat.beq o j
           · rfl
-          · exact absurd (beq_true hb) hoj
+          · exact absurd (Nat.eq_of_beq_eq_true hb) hoj
         simp [hoj, this]
     | succ i =>
       have hi' : i < F.length := by simp only [List.length_cons] at hi; omega

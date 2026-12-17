@@ -7,8 +7,6 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate17627
-public import Certificates.Certificate17628
-public import Certificates.Certificate17629
 public import Certificates.Certificate19953
 import CFSG.Assembly.Subnormal
 import CFSG.HardMathSupport.Dickson.Bal207.D42TriModel
@@ -100,15 +98,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -128,7 +123,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -167,10 +161,10 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Comp
 import CFSG.LargeExtraspecial.S5Defs
+public import Certificates.Certificate7014
 
 public section
 
@@ -194,15 +188,6 @@ theorem isComponentOf_map_of_injective {G G' : Type*} [Group G] [Group G'] {f : 
     (hf : Function.Injective f) {L K : Subgroup G} (h : CFSG.Open.IsComponentOf L K) :
     CFSG.Open.IsComponentOf (L.map f) (K.map f) :=
   ⟨Subgroup.map_mono h.1, h.2.1.map f, h.2.2.of_mulEquiv (L.equivMapOfInjective f hf).symm⟩
-
-theorem center_eq_bot_of_isQuasisimple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hq : CFSG.Open.IsQuasisimple Y) : Subgroup.center Y = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y)).resolve_right fun h => ?_
-  have : Nontrivial (Y ⧸ Subgroup.center Y) := hq.2.toNontrivial
-  obtain ⟨u, v, huv⟩ := exists_pair_ne (Y ⧸ Subgroup.center Y)
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective u
-  obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective v
-  exact huv (QuotientGroup.eq.2 (by rw [h]; exact Subgroup.mem_top _))
 
 theorem isLieQuot_u33_of_mulEquiv
     {Y : Type} [Group Y] (hZ : Subgroup.center Y = ⊥)

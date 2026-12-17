@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3Blk
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NineSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 

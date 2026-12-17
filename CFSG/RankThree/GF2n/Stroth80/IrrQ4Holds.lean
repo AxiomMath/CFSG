@@ -162,7 +162,7 @@ theorem sec717_phi_eq_one_of_rho_eq_one {K : Type} [Field K] [Finite K] [CharP K
     rw [htop, Subgroup.card_top] at hcardS
     have h4 : 2 ^ 2 ≤ Nat.card X := by
       rw [hcard]
-      exact pow_le_pow_right' (by norm_num) hn
+      exact pow_le_pow_right (by norm_num) hn
     omega
 
 theorem sec717_beta_ker {X Y : Type} [CommGroup X] [CommGroup Y] (β : X → X → Y)

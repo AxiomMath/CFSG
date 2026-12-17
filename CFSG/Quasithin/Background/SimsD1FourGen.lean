@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec1D12
 public import CFSG.Quasithin.Background.SimsD1Four
 public import CFSG.Quasithin.Background.SimsD1Transport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,10 +64,10 @@ theorem d14_general [Finite G₁] [Finite G₂]
     exact (isElemAbelian_img_iff e.inj₂ hU₂ 2).1 hea
   · rw [hU, hRF₂, ← img_twoResidual e.inj₂ le_rfl, ← img_centerOf e.inj₂ hR₂,
       ← img_commutator hU₂ hO₂] at hcom
-    exact (img_le_img_iff e.inj₂ (commutator_le_of_le hU₂ hO₂)).1 hcom
+    exact (img_le_img_iff e.inj₂ (commutator_le_M hU₂ hO₂)).1 hcom
   · rw [hRF₁, hReq, ← img_thompsonJ e.inj₂ hRG₂, ← img_twoResidual e.inj₂ le_rfl,
       ← img_commutator hO₂ (hJR.trans hRG₂)] at hres
-    exact (img_inj e.inj₂ hO₂ (commutator_le_of_le hO₂ (hJR.trans hRG₂))).1 hres
+    exact (img_inj e.inj₂ hO₂ (commutator_le_M hO₂ (hJR.trans hRG₂))).1 hres
   · intro hnff
     have hJ' := hJ fun hff => hnff
       ((isFFInt_img_iff e.inj₁ le_rfl hV₁ h.reduced.2.2.1 h'.reduced.2.2.1).1 hff)

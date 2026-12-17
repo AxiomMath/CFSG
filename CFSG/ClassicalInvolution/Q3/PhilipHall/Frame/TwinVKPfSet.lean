@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.PairInfCenter
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Transport217
 public import CFSG.ClassicalInvolution.Q3.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -173,7 +174,7 @@ theorem transport217Set [Finite G] [Finite V] {t : G} (h : LiftSetData X z V Λ 
       by_cases hJJ : J = J₀
       · subst hJJ; exact Subgroup.le_normalizer
       · intro y hy
-        exact mem_normalizer_of_forall_commute fun x hx =>
+        exact sixH_mem_normalizer_of_comm fun x hx =>
           (h.comm J₀ hJ₀ J hJ (Ne.symm hJJ) x hx y hy)
     exact IsSubnormal.step (hLN' J₀ hJ₀) hLn (IsSubnormal.step hNM hNnorm (IsSubnormal.refl M))
   have hord : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz.sq) hz.ne_one

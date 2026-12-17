@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8Arith
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OffenderData
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OuterTwist
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.GenPeriodic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 
@@ -119,17 +120,6 @@ section Chi
 variable {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
   {hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {m : ℕ}
-
-theorem chi_dC_pow {ρ : Representation k (adjointGroup τ K) (Fin m → k)} (hρ : IsSimpleRep ρ)
-    {y : Fin m → k} {χ : adjointGroup τ K → k} {J : Finset (Fin τ.rank)}
-    (ht : IsChevType τ K 2 hw ρ y χ J) (i : Fin τ.rank) (t : Kˣ) (N : ℕ) :
-    χ (dC τ K i (t ^ N)) = χ (dC τ K i t) ^ N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨μ, hμ⟩ := ht.exists_mu hρ
-  induction N with
-  | zero => rw [pow_zero, dC_one, pow_zero]; exact hμ.chi_one
-  | succ N ih =>
-    rw [pow_succ, dC_mul, hμ.chi_mul (dC_mem_H i _) (dC_mem_H i _), ih, pow_succ]
 
 theorem chi_dC_pow_card {ρ : Representation k (adjointGroup τ K) (Fin m → k)} (hρ : IsSimpleRep ρ)
     {y : Fin m → k} {χ : adjointGroup τ K → k} {J : Finset (Fin τ.rank)}

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.InvDerived
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Vert
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -63,7 +64,7 @@ theorem isConj_a_mul_of_isConj_z (hI : TwoHSInterface) {G : Type} [Group G] {a z
   have hiff := (hF2v.mem_derived_iff t htGx ht2).mp ht
   have hnot : ¬ IsConj v t := by
     intro hvt
-    exact not_isConj_of_isF5Type hI h (hv.trans (hvt.trans htz.symm))
+    exact not_isConj_of_isF5Type' hI h (hv.trans (hvt.trans htz.symm))
   have hvt' : IsConj v (v * t) := by
     by_contra hcon
     exact hnot (hiff.mpr hcon)

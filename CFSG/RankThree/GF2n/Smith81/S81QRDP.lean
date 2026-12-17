@@ -31,10 +31,6 @@ theorem conj_uD_of_single (g : Gp K) (φ : ND K →ₗ[K] ND K)
   · intro β _
     exact h β (m β)
 
-theorem pr_add0 (a : Fin e7Data.d) (γ δ : Rt) : pr a (γ + δ) = pr a γ + pr a δ := by
-  unfold pr
-  exact dotProduct_add _ _ _
-
 theorem pr_a0_Psi0 {β : Rt} (hβ : β ∈ Psi0) : pr (a0 : Fin e7Data.d) β = 1 := by
   rw [pr_a0_eq (mem_Psi0.1 hβ).1]
   exact (mem_Psi0.1 hβ).2
@@ -44,7 +40,7 @@ theorem add_ne_zero_of_pr0 {γ β : Rt} (hγ : pr (a0 : Fin e7Data.d) γ = 0 ∨
   intro h
   have h1 : pr (a0 : Fin e7Data.d) (γ + β) = pr (a0 : Fin e7Data.d) (0 : Rt) := by rw [h]
   have h2 : pr (a0 : Fin e7Data.d) (0 : Rt) = 0 := by unfold pr; simp
-  rw [pr_add0, h2, pr_a0_Psi0 hβ] at h1
+  rw [S81Z.pr_add, h2, pr_a0_Psi0 hβ] at h1
   rcases hγ with h | h <;> omega
 
 theorem isRoot_add_iff_mem0 {γ β : Rt} (hγP : γ ∈ Perp)
@@ -60,9 +56,9 @@ theorem isRoot_add_iff_mem0 {γ β : Rt} (hγP : γ ∈ Perp)
       have h2 := (perp_iff.1 hβP).2
       simp [Pi.add_apply, h1, h2]
     refine mem_Psi0.2 ⟨hsP, ?_⟩
-    rw [← pr_a0_eq hsP, pr_add0, pr_a0_Psi0 hβ]
+    rw [← pr_a0_eq hsP, S81Z.pr_add, pr_a0_Psi0 hβ]
     have hmem := pr_mem hr (a0 : Fin e7Data.d)
-    rw [pr_add0, pr_a0_Psi0 hβ] at hmem
+    rw [S81Z.pr_add, pr_a0_Psi0 hβ] at hmem
     rcases hγ with h | h <;> rw [h] at hmem ⊢ <;> omega
   · intro h
     exact (perp_iff.1 (mem_Psi0.1 h).1).1

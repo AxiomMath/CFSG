@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.McLAut
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -40,6 +41,6 @@ theorem ctu_catalog_hs_mcl_almost_simple_odd_core_vanishing
       have := congrArg ψ h
       simpa only [map_mul, MulEquiv.apply_symm_apply] using this
   exact ctuc_hs_mcl_almost_simple_involution_centralizer_odd_core_trivial _ hJ
-    (centralizer_generalizedFitting_eq_bot hF hnab) z hz
+    (ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab) z hz
 
 end CFSG.Sporadic.SmallOddCore

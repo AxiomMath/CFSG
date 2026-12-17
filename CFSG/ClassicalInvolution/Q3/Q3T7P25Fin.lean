@@ -28,7 +28,7 @@ abbrev CentExtThree : Prop := Q3T8.Asc77.C25W.CentExt
 
 theorem c25_9Three_of_residuals (hnc4 : NC4Three) (h5 : Layer5SqThree) (hExt : CentExtThree) :
     C25_9Three :=
-  Q3T8.Asc77.C25W.c25_9_of_centExt hnc4
+  CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.C25W.c25_9_of_residuals hnc4
     (CFSG.ClassicalInvolution.ModelFacts.L6C.layer6Cen4_proved (p := 3) (f := 1)) h5 hExt
 
 theorem c25_11Three_of_residuals4 (hnc4 : NC4Three) (h5 : Layer5SqThree) (hExt : CentExtThree)

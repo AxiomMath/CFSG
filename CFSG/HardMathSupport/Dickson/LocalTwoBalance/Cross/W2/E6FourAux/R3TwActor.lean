@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KE.E6TwFourData
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FourAux.SlOrder
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -56,7 +57,7 @@ theorem e6_tw_four_exists_nonregular_at {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type
     { toFun := fun q => β q i
       map_one' := by rw [hβone]; rfl
       map_mul' := fun q q' => by rw [hβmul]; rfl }
-  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker_of_card_sq hp hA₀ χ fun q => by
+  obtain ⟨q, hq1, hqi⟩ := exists_ne_one_ker hp hA₀ χ fun q => by
     have h1 : rootDiagUnit Tag.E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hA₀exp q q.2)

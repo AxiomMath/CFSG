@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingClassClosure
 
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -29,8 +31,8 @@ theorem mem_thompsonPairs_cases [Finite G] {z u w : G} (hz : orderOf z = 2)
     (IsConj u w ∧ IsConj z (w * p.1) ∧ Odd (orderOf (w * p.1 * p.2))) ∨
       (IsConj z w ∧ (p.1 * p.2) ^ 2 = w) := by
   obtain ⟨h1, h2, hmem⟩ := hp
-  have hz2 := mul_self_eq_one_of_orderOf_eq_two hz
-  have hv := mul_self_eq_one_of_isConj (mul_self_eq_one_of_orderOf_eq_two hu) h1
+  have hz2 := mul_self_of_orderOf_eq_two hz
+  have hv := mul_self_eq_one_of_isConj (mul_self_of_orderOf_eq_two hu) h1
   have hvs : ¬ IsConj p.1 p.2 := fun h =>
     hzu (isConj_comm.mp ((h1.trans h).trans (isConj_comm.mp h2)))
   obtain ⟨d, hd0, hd⟩ := exists_orderOf_mul_eq_two_mul hv (mul_self_eq_one_of_isConj hz2 h2) hvs
@@ -64,8 +66,8 @@ theorem involution_pair_dihedral_support_and_odd_product_bijection [Finite G] {z
         p.2 ∈ Subgroup.centralizer {w} ∧ (p.1 * p.2) ^ 2 = w}) ∧
     Nat.card G = Nat.card (Subgroup.centralizer {z}) * thompsonPairCount u z u +
       Nat.card (Subgroup.centralizer {u}) * thompsonPairCount u z z := by
-  have hz2 := mul_self_eq_one_of_orderOf_eq_two hz
-  have hu2 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hz2 := mul_self_of_orderOf_eq_two hz
+  have hu2 := mul_self_of_orderOf_eq_two hu
   have hcases := fun {w : G} (hw : orderOf w = 2) {p : G × G} (hp : p ∈ thompsonPairs u z w) =>
     mem_thompsonPairs_cases hz hu hzu hcomm hprod hmixed hw hp
   have hvanish : ∀ w : G, orderOf w = 2 → ¬ IsConj u w → ¬ IsConj z w →
@@ -77,8 +79,8 @@ theorem involution_pair_dihedral_support_and_odd_product_bijection [Finite G] {z
     · exact hwz h.1
   refine ⟨hvanish, fun w hwU => ?_, fun w hwD => ?_,
     card_eq_of_thompsonPairCount_support hu hz (fun h => hzu (isConj_comm.mp h)) hvanish⟩
-  · have hw : orderOf w = 2 := (orderOf_eq_of_isConj hwU).symm.trans hu
-    have hw2 := mul_self_eq_one_of_orderOf_eq_two hw
+  · have hw : orderOf w = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hwU).symm.trans hu
+    have hw2 := mul_self_of_orderOf_eq_two hw
     have hinvol : ∀ p : G × G, (w * (w * p.1), p.2) = p := fun p => by
       rw [← mul_assoc, hw2, one_mul]
     have hwC : w ∈ Subgroup.centralizer {w} := Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -98,8 +100,8 @@ theorem involution_pair_dihedral_support_and_odd_product_bijection [Finite G] {z
       refine Subgroup.mem_zpowers_iff.mpr ⟨(orderOf (p.1 * p.2) : ℤ), ?_⟩
       rw [zpow_natCast, mul_assoc, (hwr.mul_right hws).mul_pow, pow_orderOf_eq_one, mul_one, hk,
         pow_succ, pow_mul, sq, hw2, one_pow, one_mul]
-  · have hw : orderOf w = 2 := (orderOf_eq_of_isConj hwD).symm.trans hz
-    have hw2 := mul_self_eq_one_of_orderOf_eq_two hw
+  · have hw : orderOf w = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hwD).symm.trans hz
+    have hw2 := mul_self_of_orderOf_eq_two hw
     ext p
     refine ⟨fun hp => ?_, fun ⟨h1, _, h2, _, hsq⟩ => ⟨h1, h2, hsq ▸ Subgroup.npow_mem_zpowers _ 2⟩⟩
     obtain ⟨h1C, h2C⟩ := mem_centralizer_of_mem_thompsonPairs hu2 hz2 hw2 hp

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.SymplecticSkewAxes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -133,7 +134,7 @@ theorem unipAxis_inf_conj_triple (h2 : (2 : K) ≠ 0) {x x' : GL V₄ K} (hx : I
   have hmemE : ∀ v, v ∈ E ↔ v ∈ unipAxis x ∧ ((x : Matrix V₄ V₄ K) - 1) *ᵥ
       (((x' : Matrix V₄ V₄ K) - 1) *ᵥ v) = μ • v := by
     intro v
-    rw [hE, Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply, Matrix.sub_mulVec,
+    rw [hE, Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec,
       Matrix.smul_mulVec, Matrix.one_mulVec, ← Matrix.mulVec_mulVec, sub_eq_zero]
   have hEa : K ∙ a = E := by
     have hle : K ∙ a ≤ E := by
@@ -215,7 +216,7 @@ theorem exists_spTrans_of_disjoint_axes {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
   have hga0 : (g : Matrix V₄ V₄ (ZMod p)) *ᵥ a ≠ 0 := by
     intro h
     apply ha0
-    rw [← gl_inv_mulVec_mulVec g a, h, Matrix.mulVec_zero]
+    rw [← inv_mulVec_mulVec g a, h, Matrix.mulVec_zero]
   exact exists_spTrans_of_axes_meet hp5 hGS hxG (G.mul_mem (G.mul_mem hgG hxG) (G.inv_mem hgG))
     hx (isSqZero_conj hx g) hx2 (by rw [finrank_unipAxis_conj]; exact hx2) hga0 hint
 

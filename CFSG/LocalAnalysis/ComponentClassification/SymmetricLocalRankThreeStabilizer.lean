@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalRankThreeNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem rank_three_component_stabilizer_vertices (hrank : 3 ≤ CFSG.pRank 2 G) 
   have hNE : ∀ E ∈ rankThreeClass Estar, Subgroup.normalizer (E : Set G) ≤ M := by
     intro E hE g hg
     refine mem_rankThreeClassStabilizer_of_mem hE ?_
-    rw [conjugate_eq_of_mem_normalizer hg]
+    rw [Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg]
     exact hE
   have hΔM : ∀ E ∈ rankThreeClass Estar, E ≤ M := fun E hE =>
     Subgroup.le_normalizer.trans (hNE E hE)
@@ -56,7 +57,7 @@ theorem rank_three_component_stabilizer_vertices (hrank : 3 ≤ CFSG.pRank 2 G) 
       hE3S ⟨conjugate_mem_E3 hE g, hEg⟩
     have hginv := (mem_rankThreeClassStabilizer_iff Estar ((g : G)⁻¹)).mp (M.inv_mem g.2)
     rw [← hginv]
-    exact ⟨_, hEgΔ, by simp only [conjugate_conjugate', mul_inv_cancel, conjugate_one']⟩
+    exact ⟨_, hEgΔ, by simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate_one']⟩
   have hΔeq : rankThreeClass Estar = {E | E ∈ E3 G ∧ E ≤ M} := by
     ext E
     exact ⟨fun hE => ⟨hE.1, hΔM E hE⟩, fun hE => hE3M E hE.1 hE.2⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.F112J2FamA
 public import CFSG.Quasithin.Recognition.F112J2Torus
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_9
 
 public section
 
@@ -23,38 +26,6 @@ structure FiveCtx (K1 L2 S Zs : Subgroup G) where
 omit [Finite G] in
 theorem Zs_le_vBeta (K1 L2 S Zs : Subgroup G) : Zs ≤ vBeta K1 L2 S Zs :=
   (le_conjClosure Zs L2).trans (le_conjClosure (conjClosure Zs L2) (K1 ⊔ S))
-
-omit [Finite G] in
-theorem commutator_mul_central {a b ε δ : G} (hεb : ε * b = b * ε) (hεδ : ε * δ = δ * ε)
-    (hδa : δ * a = a * δ) :
-    (a * ε) * (b * δ) * (a * ε)⁻¹ * (b * δ)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hδa' : δ * a⁻¹ = a⁻¹ * δ := by
-    calc δ * a⁻¹ = a⁻¹ * (a * δ) * a⁻¹ := by group
-      _ = a⁻¹ * (δ * a) * a⁻¹ := by rw [hδa]
-      _ = a⁻¹ * δ := by group
-  calc (a * ε) * (b * δ) * (a * ε)⁻¹ * (b * δ)⁻¹
-      = a * (ε * b) * δ * ε⁻¹ * a⁻¹ * δ⁻¹ * b⁻¹ := by group
-    _ = a * (b * ε) * δ * ε⁻¹ * a⁻¹ * δ⁻¹ * b⁻¹ := by rw [hεb]
-    _ = a * b * (ε * δ) * ε⁻¹ * a⁻¹ * δ⁻¹ * b⁻¹ := by group
-    _ = a * b * (δ * ε) * ε⁻¹ * a⁻¹ * δ⁻¹ * b⁻¹ := by rw [hεδ]
-    _ = a * b * δ * a⁻¹ * δ⁻¹ * b⁻¹ := by group
-    _ = a * b * (δ * a⁻¹) * δ⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * δ) * δ⁻¹ * b⁻¹ := by rw [hδa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
-theorem closure_comm {T : Set G} (h : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) {x y : G}
-    (hx : x ∈ Subgroup.closure T) (hy : y ∈ Subgroup.closure T) : x * y = y * x := by
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer T := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact h b hb a ha
-  have h2 : Subgroup.closure T ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-    rw [Subgroup.centralizer_closure]
-    exact h1
-  exact (Subgroup.mem_centralizer_iff.mp (h2 hx) y hy).symm
 
 namespace FiveCtx
 
@@ -124,7 +95,7 @@ theorem V_sq {x : G} (hx : x ∈ conjClosure Zs L2) : x * x = 1 := by
 
 theorem Vf_card (j : Fin 5) : Nat.card ↥(C.D.Vf (conjClosure Zs L2) j) = 4 := by
   unfold ActData.Vf
-  rw [CosetGeom.card_conjSub, C.h.V_card]
+  rw [Loc442Q.card_conjSub_eq, C.h.V_card]
 
 theorem Zs_le_Vf (j : Fin 5) : Zs ≤ C.D.Vf (conjClosure Zs L2) j := by
   intro z hz
@@ -176,7 +147,7 @@ theorem Vf_eq {j : Fin 5} {x : G} (hx : x ∈ C.D.Vf (conjClosure Zs L2) j) :
     x ∈ Zs ∨ (C.zf j)⁻¹ * x ∈ Zs := by
   by_cases hxZ : x ∈ Zs
   · exact Or.inl hxZ
-  · exact Or.inr (inv_mul_mem_of_not_mem (C.index_Zs_Vf j) (C.zf_mem j) hx (C.zf_not_mem j) hxZ)
+  · exact Or.inr (inv_mul_mem_of_index_two (C.index_Zs_Vf j) (C.zf_mem j) hx (C.zf_not_mem j) hxZ)
 
 theorem Vf_le_U (j : Fin 5) : C.D.Vf (conjClosure Zs L2) j ≤ vBeta K1 L2 S Zs := by
   rw [C.U_eq]
@@ -270,7 +241,7 @@ theorem cm_equivariant (k : ↥K1) (i j : Fin 5) :
     exact this.symm
   have hδa : ε₂ * a' = a' * ε₂ := (C.Zs_central (C.zf_mem_U _) hε₂).symm
   have hεb : ε₁ * b' = b' * ε₁ := (C.Zs_central (C.zf_mem_U _) hε₁).symm
-  rw [commutator_mul_central hεb hεδ hδa] at h2
+  rw [commutator_mul_mul hεb hεδ hδa] at h2
   exact h2
 
 theorem cm_const {i j i' j' : Fin 5} (hij : i ≠ j) (hij' : i' ≠ j') : C.cm i' j' = C.cm i j := by
@@ -296,7 +267,7 @@ theorem cm_ne_one : C.cm 0 1 ≠ 1 := by
   have hU : ∀ x ∈ Subgroup.closure (insert z₁ (Set.range C.zf)),
       ∀ y ∈ Subgroup.closure (insert z₁ (Set.range C.zf)), x * y = y * x := by
     intro x hx y hy
-    refine closure_comm (T := insert z₁ (Set.range C.zf)) ?_ hx hy
+    refine commute_of_mem_closure_of_pairwise (s := insert z₁ (Set.range C.zf)) ?_ hx hy
     rintro a (rfl | ⟨i, rfl⟩) b (rfl | ⟨j, rfl⟩)
     · rfl
     · exact (C.Zs_central (C.zf_mem_U j) hz₁).symm

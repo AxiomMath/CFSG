@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.MSPRankOne
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -235,11 +237,6 @@ theorem exists_coords {E : Subgroup (Sp4 F)} (hE : Nat.card E = Nat.card F ^ 2)
   obtain ⟨g, hg⟩ := hbij.2 (a, b)
   exact ⟨g, g.2, congrArg Prod.fst hg, congrArg Prod.snd hg⟩
 
-theorem exists_sq_eq [CharP F 2] (a : F) : ∃ t : F, t ^ 2 = a := by
-  have hinj : Function.Injective (fun t : F => t ^ 2) := fun t t' h => frobenius_inj F 2 h
-  obtain ⟨t, ht⟩ := Finite.surjective_of_injective hinj a
-  exact ⟨t, ht⟩
-
 end Count
 
 section Root
@@ -339,11 +336,6 @@ theorem leviFix_of_map (A₀ : Matrix.SpecialLinearGroup (Fin 2) F) {E : Subgrou
 section Main
 
 variable [Finite F] [CharP F 2]
-
-omit [Finite F] [CharP F 2] in
-theorem entry_mul_inv_of_mem_Q₁ {g g' : Sp4 F} (hg : g ∈ Q₁ F) (hg' : g' ∈ Q₁ F) (i j : Fin 2) :
-    mat (g * g'⁻¹) (.inl i) (.inr j) = mat g (.inl i) (.inr j) - mat g' (.inl i) (.inr j) := by
-  rw [entry_mul_of_mem_Q₁ hg (inv_mem hg'), entry_inv_of_mem_Q₁ hg', sub_eq_add_neg]
 
 theorem leviFix_core (hq : 2 < Nat.card F) {E : Subgroup (Sp4 F)} (hEQ : E ≤ Q₁ F)
     (hE : Nat.card E = Nat.card F ^ 2) (h₁ : ∃ b : F, q3 b 0 0 ∉ E)

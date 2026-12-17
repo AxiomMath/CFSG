@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelFacts
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionExists
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -59,8 +62,8 @@ theorem commutator_adjV_ne_bot (d : Datum A) (hq : 2 ≤ q) (hR : Radicals d.V V
     ⁅d.V ⊔ zpowers d.t, d.V ⊔ zpowers d.t⁆ ≠ ⊥ := by
   obtain ⟨x, hx, y, hy, hxy⟩ := hR.exists_noncomm hq
   intro hbot
-  have h1 := Subgroup.commutator_mem_commutator (mem_sup_left hx : x ∈ d.V ⊔ zpowers d.t)
-    (mem_sup_left hy : y ∈ d.V ⊔ zpowers d.t)
+  have h1 := Subgroup.commutator_mem_commutator (Subgroup.mem_sup_left hx : x ∈ d.V ⊔ zpowers d.t)
+    (Subgroup.mem_sup_left hy : y ∈ d.V ⊔ zpowers d.t)
   rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
   exact hxy h1
 
@@ -81,7 +84,7 @@ theorem map_conj_adj (F : FusionFacts A q) (d : Datum A) (hq : 4 < q) (hR : Radi
       (W ⊔ zpowers d.t).map (MulAut.conj n).toMonoidHom = V₂ ⊔ zpowers d.t := by
   have hd := SylowSetting.of_datum d
   obtain ⟨hEP, hE, hcard⟩ := hd.adj_properties F hR hW
-  refine hd.elem_eq_adj F hq hR ?_ (isElemAbelian_map _ hE) ?_
+  refine hd.elem_eq_adj F hq hR ?_ (KC.FixBoundK.isElemAbelian_map _ hE) ?_
   · rintro _ ⟨x, hx, rfl⟩
     exact (mem_normalizer_iff.mp hn x).mp (hEP hx)
   · rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, hcard]
@@ -100,7 +103,7 @@ theorem central_mem_adj (F : FusionFacts A q) (d : Datum A) (hq : 4 < q) (hR : R
   have hFeq : W ⊔ zpowers d.t = (W ⊔ zpowers d.t) ⊔ zpowers z :=
     Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hcard]; exact hFcard)
   rw [hFeq]
-  exact mem_sup_right (mem_zpowers z)
+  exact Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem central_mem_U_or (F : FusionFacts A q) (d : Datum A) (hq : 4 < q) (hR : Radicals d.V V₁ V₂ q)
     {z : G} (hz : z ∈ d.P ⊓ centralizer (d.P : Set G)) (hz2 : z * z = 1) :
@@ -136,13 +139,13 @@ theorem not_isConj_of_mem (F : FusionFacts A q) (d : Datum A) (hq : 4 < q) (hR :
   intro hconj
   have hnorm : ∀ n ∈ normalizer (d.P : Set G), ∀ y ∈ ⁅d.V ⊔ zpowers d.t, d.V ⊔ zpowers d.t⁆,
       n * y * n⁻¹ ∈ ⁅d.V ⊔ zpowers d.t, d.V ⊔ zpowers d.t⁆ := fun n hn y hy =>
-    OddStandard.Seitz77.conj_mem_commutator (fun z hz => Facts.conj_mem_adjV F d hq hR hn hz) hy
-  obtain ⟨w, hwD, hw2, hwc⟩ := OddStandard.Seitz77.exists_involution_normal_center
+    commutator_conj_mem (fun z hz => Facts.conj_mem_adjV F d hq hR hn hz) hy
+  obtain ⟨w, hwD, hw2, hwc⟩ := exists_involution_normal_center
     d.hP.isPGroup ((commutator_adjV_le d).trans inf_le_left)
     (fun p hp y hy => hnorm p (le_normalizer hp) y hy) (commutator_adjV_ne_bot d (by omega) hR)
   have hwV : w ∈ d.V := commutator_adjV_le d hwD
   have hxo : orderOf x = 2 := by
-    rw [OddStandard.Seitz77.orderOf_eq_of_isConj hconj]
+    rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj hconj]
     exact d.sector.t_order
   obtain ⟨a, haA, hax⟩ := F.invol_conj x hxA w hwV.2 hxo hw2
   have hwconj : IsConj d.t w := hconj.trans (isConj_iff.mpr ⟨a, hax⟩)
@@ -163,7 +166,7 @@ variable {G : Type*} [Group G] [Finite G] {A : Subgroup G} {q : ℕ} {V₁ V₂ 
 
 theorem exists_involution_U (d : Datum A) (hq : 2 ≤ q) (hR : Radicals d.V V₁ V₂ q) :
     ∃ w ∈ d.V ⊓ centralizer (d.V : Set G), orderOf w = 2 ∧ ∀ p ∈ d.P, p * w = w * p := by
-  refine OddStandard.Seitz77.exists_involution_normal_center d.hP.isPGroup
+  refine exists_involution_normal_center d.hP.isPGroup
     (fun x hx => hx.1.1) ?_ ?_
   · intro x hx n hn
     refine ⟨d.conj_mem_V hx hn.1, mem_centralizer_iff.mpr fun v hv => ?_⟩
@@ -326,7 +329,7 @@ theorem conj_mem_V_of_mem (F : FusionFacts A q) (d : Datum A) (hq : 4 < q)
     {W : Subgroup G} (hW : W = V₁ ∨ W = V₂) {v : G} (hv : v ∈ W) : n * v * n⁻¹ ∈ d.V := by
   obtain ⟨hWV, -, -⟩ := hR.property hW
   have hmem : n * v * n⁻¹ ∈ (W ⊔ zpowers d.t).map (MulAut.conj n).toMonoidHom :=
-    ⟨v, mem_sup_left hv, by simp [MulAut.conj_apply]⟩
+    ⟨v, Subgroup.mem_sup_left hv, by simp [MulAut.conj_apply]⟩
   have hnc : ¬ IsConj d.t (n * v * n⁻¹) := by
     intro h
     refine Facts.not_isConj_of_mem F d hq hR (hWV hv).2 (h.trans (isConj_iff.mpr ⟨n⁻¹, ?_⟩))
@@ -415,7 +418,7 @@ theorem sg_eq_zpowers (F : FusionFacts A q) (d : Datum A) (hq : 4 < q) (hR : Rad
   have hw'N : n⁻¹ * w * n ∈ normalizer (A : Set G) ⊓ centralizer (d.V : Set G) :=
     ⟨d.P_le_normalizer hw'P, mem_centralizer_iff.mpr fun v hv => (hw'V v hv).symm⟩
   have hmem := F.cent_sylow d.V d.V_isSylow hw'N
-  obtain ⟨u, hu, k, hk, hw'⟩ := OddStandard.Seitz77.mem_sup_of_commute
+  obtain ⟨u, hu, k, hk, hw'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (V := d.V ⊓ centralizer (d.V : Set G)) (R := centralizer (A : Set G))
     (fun u hu k hk => mem_centralizer_iff.mp hk u hu.1.2) hmem
   have hkP : k ∈ d.P := by
@@ -437,7 +440,7 @@ theorem sg_eq_zpowers (F : FusionFacts A q) (d : Datum A) (hq : 4 < q) (hR : Rad
           _ = (u * u) * (k * k) := by group
       _ = k * k := by rw [hu2, one_mul]
   have hord' : orderOf t' = 2 := by
-    rw [OddStandard.Seitz77.orderOf_eq_of_isConj ht'c]
+    rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj ht'c]
     exact d.sector.t_order
   exact ht'ne (OddStandard.eq_t_of_orderOf_eq_two d.sector (ht'kk ▸ mul_mem hkR hkR) hord')
 

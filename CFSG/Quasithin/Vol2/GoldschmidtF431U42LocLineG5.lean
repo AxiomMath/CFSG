@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocLineG4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem line_comm {u u' : G} (hu : C.IsPt u) (hu' : C.IsPt u') (hut : u * C.tG =
   have ha'P' : a' ∈ P1 := ha'P
   rw [C.Φ1_mul (P1.mul_mem (P1.inv_mem hmP) ha'P') hmP, C.Φ1_mul (P1.inv_mem hmP) ha'P',
     C.Φ1_inv hmP, ha'Φ] at h1
-  rw [mem_map_conj]
+  rw [mem_map_conj_iff']
   have : (g * C.Φ1 m)⁻¹ * u' * (g * C.Φ1 m) = (C.Φ1 m)⁻¹ * (g⁻¹ * u' * g) * C.Φ1 m := by group
   rwa [this]
 

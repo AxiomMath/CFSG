@@ -18,7 +18,7 @@ theorem ZDSetup.lemma167_stepA
       Open.pRank 2 (zHull Z (normalizer (Y : Set X))) ≤ 1 ∧
       (∀ z' ∈ Z, ¬ ∀ y ∈ Y, z' * y = y * z') ∧
       IsZStarIn (normalizer (Y : Set X)) s := by
-  have hodd : Odd (Nat.card Y) := odd_card_of_isPGroup hp hp2 hY
+  have hodd : Odd (Nat.card Y) := odd_card_of_pgroup_ne_two hp hp2 hY
   have hfix : ∀ β ∈ omegaFix M (Y : Set X), conjugate β s ≠ β := by
     intro β hβ hsβ
     have hYβ : Y ≤ β := (S.prodDisc.mem_omegaFix_iff.mp hβ).2

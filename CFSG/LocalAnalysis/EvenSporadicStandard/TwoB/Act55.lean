@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.ClaimA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -12,12 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 namespace Act55
-
-theorem commutatorElement_mul_left_eq {a b c : G} (h : b * c = c * b) : ⁅a * b, c⁆ = ⁅a, c⁆ := by
-  have h' : b * c * b⁻¹ = c := by rw [h]; group
-  simp only [commutatorElement_def]
-  calc a * b * c * (a * b)⁻¹ * c⁻¹ = a * (b * c * b⁻¹) * a⁻¹ * c⁻¹ := by group
-    _ = a * c * a⁻¹ * c⁻¹ := by rw [h']
 
 theorem commutatorElement_mul_right_eq {a b c : G} (h : b * a = a * b) : ⁅a, c * b⁆ = ⁅a, c⁆ := by
   have h' : b * a⁻¹ * b⁻¹ = a⁻¹ := by
@@ -57,14 +54,6 @@ theorem exists_subgroup_comm_mem (R Z : Subgroup G) (x : G)
     show x * r⁻¹ * x⁻¹ * (r⁻¹)⁻¹ ∈ Z
     rw [e, h2]
     exact inv_mem hrZ
-
-theorem comm_mul_eq {x r r' : G}
-    (h : r * (x * r' * x⁻¹ * r'⁻¹) = (x * r' * x⁻¹ * r'⁻¹) * r) :
-    x * (r * r') * x⁻¹ * (r * r')⁻¹ = (x * r * x⁻¹ * r⁻¹) * (x * r' * x⁻¹ * r'⁻¹) := by
-  calc x * (r * r') * x⁻¹ * (r * r')⁻¹
-      = (x * r * x⁻¹ * r⁻¹) * (r * (x * r' * x⁻¹ * r'⁻¹) * r⁻¹) := by group
-    _ = (x * r * x⁻¹ * r⁻¹) * ((x * r' * x⁻¹ * r'⁻¹) * r * r⁻¹) := by rw [h]
-    _ = (x * r * x⁻¹ * r⁻¹) * (x * r' * x⁻¹ * r'⁻¹) := by group
 
 theorem comm_comm_eq (x r : G) :
     x * (x * r * x⁻¹ * r⁻¹) * x⁻¹ * (x * r * x⁻¹ * r⁻¹)⁻¹ =
@@ -127,7 +116,7 @@ theorem Level55.R0_sq_mem_zpowers (d : Level55 G t z) {a : G} (ha : a ∈ d.R0) 
 theorem Level55.O2K_sq_mem_zpowers (d : Level55 G t z) {r : G} (hr : r ∈ O2In (centPair z t)) :
     r ^ 2 ∈ zpowers z := by
   obtain ⟨a, ha, b, hb, rfl⟩ := d.decomp_O2K hr
-  have hab : Commute a b := (O2In_centPair_comm (mem_sup_right hb) (d.R0_le_O2K ha)).symm
+  have hab : Commute a b := (O2In_centPair_comm (Subgroup.mem_sup_right hb) (d.R0_le_O2K ha)).symm
   rw [hab.mul_pow]
   rcases eq_one_or_eq_of_mem_zpowers_two d.t_ord hb with rfl | rfl
   · rw [one_pow, mul_one]
@@ -142,8 +131,8 @@ theorem Level55.O2K_commutator_mem_zpowers (d : Level55 G t z) {r r' : G}
     (hr : r ∈ O2In (centPair z t)) (hr' : r' ∈ O2In (centPair z t)) : ⁅r, r'⁆ ∈ zpowers z := by
   obtain ⟨a, ha, b, hb, rfl⟩ := d.decomp_O2K hr
   obtain ⟨a', ha', b', hb', rfl⟩ := d.decomp_O2K hr'
-  rw [commutatorElement_mul_left_eq (O2In_centPair_comm (mem_sup_right hb) hr'),
-    commutatorElement_mul_right_eq (O2In_centPair_comm (mem_sup_right hb') (d.R0_le_O2K ha))]
+  rw [OddStandard.SmallF3.Omega.commutatorElement_mul_left_central (O2In_centPair_comm (Subgroup.mem_sup_right hb) hr'),
+    commutatorElement_mul_right_eq (O2In_centPair_comm (Subgroup.mem_sup_right hb') (d.R0_le_O2K ha))]
   exact d.R0_commutator_mem_zpowers ha ha'
 
 theorem Level55.commutator_conj_mem_zpowers (d : Level55 G t z) {x k r : G}
@@ -153,8 +142,8 @@ theorem Level55.commutator_conj_mem_zpowers (d : Level55 G t z) {x k r : G}
   have hs : k * r * k⁻¹ ∈ O2In (centPair z t) :=
     (normal_subgroupOf_O2In (centPair z t)).conj_mem ⟨r, O2In_le _ hr⟩
       (by rw [mem_subgroupOf]; exact hr) ⟨k, hk⟩
-  rw [comm_conj_eq (mem_centralizer_iff.1 hk _ (mem_sup_left hu))
-    (O2In_centPair_comm (mem_sup_left hu) hρ)]
+  rw [comm_conj_eq (mem_centralizer_iff.1 hk _ (Subgroup.mem_sup_left hu))
+    (O2In_centPair_comm (Subgroup.mem_sup_left hu) hρ)]
   exact mul_mem hu (d.O2K_commutator_mem_zpowers hρ hs)
 
 theorem Level55.comm_mem_zpowers (d : Level55 G t z) {x : G} (hxz : x * z = z * x)
@@ -166,7 +155,7 @@ theorem Level55.comm_mem_zpowers (d : Level55 G t z) {x : G} (hxz : x * z = z * 
   have hxR : ∀ r ∈ O2In (centPair z t), x * r * x⁻¹ ∈ O2In (centPair z t) := fun r hr =>
     (mem_normalizer_iff.1 hxN r).1 hr
   obtain ⟨W, hW⟩ := exists_subgroup_comm_mem (O2In (centPair z t)) (zpowers z) x
-    fun r hr w hw => (O2In_centPair_comm (mem_sup_left hw) hr).symm
+    fun r hr w hw => (O2In_centPair_comm (Subgroup.mem_sup_left hw) hr).symm
   have hAW : pair z t ≤ W := by
     refine sup_le (zpowers_le.2 ((hW z).2 ⟨d.pair_le_O2K (z_mem_pair z t), ?_⟩))
       (zpowers_le.2 ((hW t).2 ⟨d.pair_le_O2K (t_mem_pair z t), ?_⟩))
@@ -194,7 +183,7 @@ theorem Level55.comm_mem_zpowers (d : Level55 G t z) {x : G} (hxz : x * z = z * 
       { toFun := fun r => x * (r : G) * x⁻¹ * (r : G)⁻¹
         map_one' := by simp
         map_mul' := fun r r' =>
-          comm_mul_eq (O2In_centPair_comm (hc1 r' r'.2) r.2).symm }
+          comm_mul_of_comm (O2In_centPair_comm (hc1 r' r'.2) r.2).symm }
     have hker : ψ.ker.map (O2In (centPair z t)).subtype ≤ pair z t := by
       rintro _ ⟨r, hr, rfl⟩
       have h1 : x * (r : G) * x⁻¹ * (r : G)⁻¹ = 1 := hr

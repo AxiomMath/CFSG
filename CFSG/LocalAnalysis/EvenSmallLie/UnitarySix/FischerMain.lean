@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerHyperoval
 public import CFSG.Sporadic.Fi22.Uniqueness
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -149,7 +151,7 @@ theorem closure_tClass
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (closure (tClass t)) with hc | hc
   · have := subset_closure (self_mem_tClass t)
     rw [hc, SetLike.mem_coe, mem_bot] at this
-    exact absurd this (ThreeTransposition.ne_one_of_orderOf h.orderOf_t)
+    exact absurd this (OddStandard.Solomon75.sca_ne_one h.orderOf_t)
   · exact hc
 
 theorem pair

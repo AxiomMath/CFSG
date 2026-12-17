@@ -238,3 +238,21 @@ theorem torusWeight_form_eq_zero
   exact hι (by rw [map_zero, ← hG]; exact h0)
 
 end CFSG.LieType.Ree.LargeReeCover
+
+end
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog.LargeReeCatalog
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeCover
+variable {K : Type} [Field K] {a : ℕ}
+
+public theorem torusPair_mem_torusGroup (t u : Kˣ) : torusPair a (t, u) ∈ torusGroup F4.tag K := by
+  rw [torusPair_apply]
+  exact mul_mem (mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _))
+    (mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _))
+
+end CFSG.ComponentClassification.UnbalancedCatalog.LargeReeCatalog

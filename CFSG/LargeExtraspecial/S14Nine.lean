@@ -54,18 +54,6 @@ theorem commutator_ne_of_le {X : Type*} [Group X] {p : ℕ} [Fact p.Prime] {N F 
   apply map_injective F.subtype_injective
   rw [map_commutator, hN₀, ← MonoidHom.range_eq_map, range_subtype, hDe]
 
-theorem conj_mem_commutator {X : Type*} [Group X] {N F : Subgroup X} {r : X}
-    (hN : ∀ n ∈ N, r * n * r⁻¹ ∈ N) (hF : ∀ f ∈ F, r * f * r⁻¹ ∈ F) {d : X}
-    (hd : d ∈ ⁅N, F⁆) : r * d * r⁻¹ ∈ ⁅N, F⁆ := by
-  have e1 : N.map (MulAut.conj r).toMonoidHom ≤ N :=
-    map_le_iff_le_comap.mpr fun n hn => hN n hn
-  have e2 : F.map (MulAut.conj r).toMonoidHom ≤ F :=
-    map_le_iff_le_comap.mpr fun f hf => hF f hf
-  have h1 : (⁅N, F⁆).map (MulAut.conj r).toMonoidHom ≤ ⁅N, F⁆ := by
-    rw [map_commutator]
-    exact commutator_mono e1 e2
-  exact h1 ⟨d, hd, rfl⟩
-
 theorem exists_comm_eq_of_extraspecial {X : Type*} [Group X] {N : Subgroup X}
     (hN : IsExtraspecialPGroup 2 N) {t : X} (htN : t ∈ N) (ht1 : t ≠ 1)
     (htc : ∀ y ∈ N, t * y = y * t) : ∃ a ∈ N, ∃ b ∈ N, a * b * a⁻¹ * b⁻¹ = t := by
@@ -82,7 +70,7 @@ theorem exists_comm_eq_of_extraspecial {X : Type*} [Group X] {N : Subgroup X}
     exact Subtype.ext (htc y y.2).symm
   have h1 : ⁅a, b⁆ ≠ 1 := fun h => hab (commutatorElement_eq_one_iff_mul_comm.mp h)
   have h2 := CFSG.RankThree.Literature.FSmith.eq_of_mem_center hN
-    (CFSG.RankThree.Literature.FSmith.commutatorElement_mem_center hN a b) htc' h1
+    (LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hN a b) htc' h1
     (fun e => ht1 (congrArg Subtype.val e))
   refine ⟨a, a.2, b, b.2, ?_⟩
   have := congrArg Subtype.val h2
@@ -148,7 +136,7 @@ theorem claim14_9_of (hirr : NQIrredStmt) (h6 : Claim14_9Plus6) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have haQ := hSt.hyp4.conj_mem
   have ht1 := hSt.ne_one
-  have htN := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have hNF := Nbar_le_FCt haQ hext.1
   have hFC : FCt S t ≤ Ct S t := map_subtype_le _
   have hF2 : IsPGroup 2 (FCt S t) := h7.2.map _

@@ -5,6 +5,13 @@ public import CFSG.Quasithin.H13.NQS13410H
 public import CFSG.Quasithin.H13.NQS13410I
 public import CFSG.Quasithin.H13.U3S13227
 public import CFSG.Quasithin.EmptyFaithful.Der6DAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -76,12 +83,12 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
   have hKperf : ⁅K, K⁆ = K := hKf.1.2.1.2.1
   have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := (hK3 V₀ hV₀).2.2.1.quasisimple
   have hZK := center_eq_bot_of_simple_types (Or.inl hK5)
-  have hred := twoReduced_R2 (K ⊔ T)
+  have hred := NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)
   have hWe : IsElemAbelian 2 W := ⟨‹_›, fun w hw => hred.2.2.1.2 w (hWR hw)⟩
   have hW2 : IsPGroup 2 ↥W := fun w => ⟨1, Subtype.ext (by simpa using hWe.2 w w.2)⟩
-  have hWQ : W ≤ Q := hWR.trans (R2_le_pCoreOf (K ⊔ T))
+  have hWQ : W ≤ Q := hWR.trans (reducedAggregate_le_pCoreOf (K ⊔ T))
   have hQC : Q ≤ centralizer (W : Set G) :=
-    (pCoreOf_le_centralizer_R2 (K ⊔ T)).trans (centralizer_le hWR)
+    (pCoreOf_le_centralizer_reducedAggregate (K ⊔ T)).trans (centralizer_le hWR)
   have hTsyl : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, hKf.1.1, hKf.1.2.2.1⟩
   have hsyl : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hTsyl le_sup_left (sup_le le_normalizer hTK)
@@ -92,7 +99,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
     rw [A5.card_W5, h, Subgroup.card_bot] at h16
     omega
   have hNL : normalizer (W : Set G) ≤ normalizer (K : Set G) := by
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨W, hW1, hW2, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
     have := huniqK M' hM' ((sup_le hKW hTW).trans hle)
     exact this ▸ hle
@@ -115,7 +122,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
       rw [← F.equiv t ⟨w, hwW⟩]
       congr 1
       apply Subtype.ext
-      rw [A5.conjAct_val]
+      rw [M22F.conjAct_apply_m22f]
       have := mem_centralizer_iff.mp hwT (t : G) htT
       calc (t : G) * w * (t : G)⁻¹ = w * t * (t : G)⁻¹ := by rw [this]
         _ = w := by group
@@ -127,7 +134,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
         exact A5Model.pact_W4 A5.c3p_four
     rw [← F.equiv ⟨y, hyNW⟩ ⟨w, hwW⟩] at hy
     have h2 := congrArg Subtype.val (F.ψ.injective hy)
-    rw [A5.conjAct_val] at h2
+    rw [M22F.conjAct_apply_m22f] at h2
     have h2' : y * w * y⁻¹ = w := h2
     calc y * w = y * w * y⁻¹ * y := by group
       _ = w * y := by rw [h2']
@@ -148,7 +155,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
       simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
       exact this
     have hm' : (y ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hym', one_pow]
-    exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+    exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
   have hy1 : y ≠ 1 := fun h => hyW (h ▸ one_mem _)
   have hyL1 : y ∈ L₁ := mem_L1_of_pow_three h1332 h1228 S he hyZ (k := 1) (by simpa using hy3)
   have hL1K' : L₁ ≤ K :=
@@ -164,8 +171,8 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
       (sup_le (hL1K'.trans (le_sup_left.trans hKTQ)) (le_sup_right.trans hKTQ)) hQ2
   have hWR' : W ≤ R := hWQ.trans hQR
   have hyR : y ∈ normalizer (R : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (mem_sup_left hyL1)
-  have hyQ : y ∈ normalizer (Q : Set G) := hKTQ (mem_sup_left hyK)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (Subgroup.mem_sup_left hyL1)
+  have hyQ : y ∈ normalizer (Q : Set G) := hKTQ (Subgroup.mem_sup_left hyK)
   have hRK4 : ∀ r : ↥(normalizer (W : Set G)), (r : G) ∈ R → A5.InK4 (F.ρ r) := by
     intro r hr
     have hyr : y * r * y⁻¹ ∈ R := (mem_normalizer_iff.mp hyR r).mp hr
@@ -192,7 +199,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
   have hcontra : ∀ X : Subgroup G, X ≠ ⊥ → X ≤ T → L ⊔ T ≤ normalizer (X : Set G) →
       K ≤ normalizer (X : Set G) → False := by
     intro X hX1 hXT hLX hKX
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨X, hX1, S.h13.sylow.1.to_le hXT, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
     have hM := S.uniqueM.2 M' ⟨hM', hLX.trans hle⟩
     exact hKM (hKX.trans (hM ▸ hle))
@@ -202,7 +209,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
     have := hCchar
     refine hcontra C hC1 (hCB.trans (inf_le_left.trans hQT)) hCN ?_
     have h2 : normalizer (baum Q : Set G) ≤ normalizer (C : Set G) := by
-      have h3 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h3 := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (C.subgroupOf (baum Q))
       rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at h3
     exact (le_sup_left.trans hKTQ).trans ((normalizer_le_normalizer_baum Q).trans h2)
@@ -287,7 +294,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
     have hQy : ∀ q ∈ Q, y * q * y⁻¹ * q⁻¹ ∈ W := by
       intro q hq
       obtain ⟨w, hw, c, hc, rfl⟩ :=
-        Vol2.Ch11.SecC.mem_sup_of_le_normalizer (inf_le_left.trans hQn) (hQWC hq)
+        SBd8.mem_sup_of_le_normalizer (inf_le_left.trans hQn) (hQWC hq)
       have hcy : c * y = y * c := mem_centralizer_singleton_iff.mp (mem_inf.1 hc).2
       have hcy' : c * y⁻¹ = y⁻¹ * c := by
         calc c * y⁻¹ = y⁻¹ * (y * c) * y⁻¹ := by group
@@ -302,7 +309,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
     have hyO : y ∉ pCoreOf 2 K := fun h => by
       obtain ⟨s, hs⟩ := LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨y, h⟩
       have hs' : y ^ 2 ^ s = 1 := by simpa using congrArg Subtype.val hs
-      exact hy1 (mem_bot.1 (mem_of_pow_odd_mem (m := 3) hs' (Nat.odd_iff.2 rfl)
+      exact hy1 (mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem (m := 3) hs' (Nat.odd_iff.2 rfl)
         (by rw [hy3]; exact one_mem _)))
     have hNK : centQuotOf K Q W = K :=
       Der6D.eq_of_normal_of_not_le_pCoreOf hKperf hq hZK
@@ -316,7 +323,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
         rw [eq_omegaOneOf_centralizer hA]
         refine Subgroup.subset_closure ⟨mem_inf.2 ⟨hWQ hw, mem_centralizer_iff.2 fun a ha =>
           (mem_centralizer_iff.mp (hQC (hA.1 ha)) w hw).symm⟩, hWe.2 w hw⟩
-      refine A5.le_normalizer_of_forall_conj_mem fun k hk a ha => ?_
+      refine CFSG.le_normalizer_of_conj fun k hk a ha => ?_
       have hk' : k ∈ centQuotOf K Q W := by rw [hNK]; exact hk
       have e : k * a * k⁻¹ = (k * a * k⁻¹ * a⁻¹) * a := by group
       rw [e]
@@ -333,7 +340,7 @@ theorem not_a5_of_a6 (hC137 : U3.C137StatementFiveZ)
       exact hAQ A h1
     set X := thompsonJ (pCoreOf 2 (L ⊔ T)) with hX
     have hKX : K ≤ normalizer (X : Set G) := by
-      refine A5.le_normalizer_of_forall_conj_mem fun k hk x hx => ?_
+      refine CFSG.le_normalizer_of_conj fun k hk x hx => ?_
       have hle : X ≤ X.comap (MulAut.conj k).toMonoidHom :=
         iSup₂_le fun A hA a ha => by
           rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

@@ -113,9 +113,6 @@ theorem fsuU_eq_commutator (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 :
     _ = ⁅K, pCoreOf 2 (l32nH T V)⁆ := Subgroup.commutator_comm _ _
     _ ≤ fsuU T V := commutator_K_Q_le h1222 h12213 h14323 C hii hd hQ hQT hK
 
-theorem f4_cases : ∀ c : RuType.F4, c = 0 ∨ c = 1 ∨ c = RuType.F4.ω ∨ c = 1 + RuType.F4.ω := by
-  decide
-
 theorem eq_bot_or_eq_top_of_transvections (W : AddSubgroup (Fin 2 → RuType.F4))
     (h12 : ∀ c, (c = 1 ∨ c = RuType.F4.ω) → ∀ w ∈ W, ![w 0 + c * w 1, w 1] ∈ W)
     (h21 : ∀ c, (c = 1 ∨ c = RuType.F4.ω) → ∀ w ∈ W, ![w 0, c * w 0 + w 1] ∈ W) :

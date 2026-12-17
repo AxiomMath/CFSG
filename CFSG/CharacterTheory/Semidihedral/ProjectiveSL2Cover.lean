@@ -400,12 +400,6 @@ section FiniteOddField
 
 variable (F : Type u) [Field F] [Finite F]
 
-theorem odd_card_of_odd_characteristic (hF : ringChar F ≠ 2) : Odd (Nat.card F) := by
-  classical
-  let : Fintype F := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card, Nat.odd_iff]
-  exact FiniteField.odd_card_of_char_ne_two hF
-
 theorem three_le_card_of_odd_characteristic (hF : ringChar F ≠ 2) : 3 ≤ Nat.card F := by
   have hodd := (Nat.odd_iff.mp (odd_card_of_odd_characteristic F hF))
   have hnontrivial : 1 < Nat.card F := Finite.one_lt_card
@@ -535,3 +529,29 @@ theorem quaternion_central_double_cover_stated_int
 end StatedCover
 
 end CFSG.Semidihedral.ProjectiveSL2Cover
+
+end
+
+namespace CFSG.Wreathed.OriginalAllPrime.R1NFacts
+open Matrix
+open CFSG.Semidihedral.ProjectiveSL2Cover
+variable {F : Type} [Field F]
+
+public theorem nativeQuotient_eq_one_iff (Z : SpecialLinearGroup (Fin 2) F) :
+    nativeQuotient F Z = 1 ↔ Z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
+  rw [← MonoidHom.mem_ker, nativeQuotient_ker, center_eq_zpowers_minusIdentity]
+
+end CFSG.Wreathed.OriginalAllPrime.R1NFacts
+
+namespace CFSG.Wreathed.CentralSL2
+open scoped BigOperators Classical
+open Matrix
+variable {F : Type} [Field F]
+
+public theorem minusIdentity_val :
+    (CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity F : Matrix (Fin 2) (Fin 2) F) = -1 := by
+  rw [CFSG.Semidihedral.ProjectiveSL2Cover.minusIdentity_matrix]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.Wreathed.CentralSL2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Tower.Cls14Sound
 public import Certificates.Data.Kernel.Tower.T2
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -65,7 +66,7 @@ theorem cent16_orbit (M : IsModel (⊤ : Subgroup X) n mul dec) {LB RP l : Nat}
     exact M.inj a ha.1 b hb.1 h
   have hF : (F.image dec).card = cntB n (fun c => Nat.beq (lbL LB c) l) := by
     rw [Finset.card_image_of_injOn hinj, cntB_eq_card]
-  have hcm := card_cent_mul (dec (l16 RP l))
+  have hcm := CFSG.card_cent_mul (dec (l16 RP l))
   rw [hX] at hcm
   have hpos : 0 < Nat.card (centralizer {dec (l16 RP l)} : Subgroup X) := Nat.card_pos
   have hle : Nat.card (MulAction.orbit (ConjAct X) (dec (l16 RP l))) ≤ (F.image dec).card := by
@@ -98,7 +99,7 @@ theorem labOK16_of_cent (M : IsModel (⊤ : Subgroup X) n mul dec) {k GS GI LB R
       cntB n (fun c => Nat.beq (lbL LB c) l)) :
     labOK16 n k mul GS GI LB RP nl = true := by
   have hGI : ∀ i < k, l16 GI i < n ∧ mul (l16 GS i) (l16 GI i) = 0 := fun i hi => by
-    have h1 := allB_eq_true.1 hH i hi
+    have h1 := allB_true_iff.1 hH i hi
     rw [Bool.and_eq_true] at h1
     exact ⟨Eq.mp Nat.blt_eq h1.1, Nat.eq_of_beq_eq_true h1.2⟩
   have hP' : ∀ c < n, lbL LB c < nl ∧ (lbG16 LB c < k ∨ c = l16 RP (lbL LB c)) := fun c hc => by
@@ -110,9 +111,9 @@ theorem labOK16_of_cent (M : IsModel (⊤ : Subgroup X) n mul dec) {k GS GI LB R
     · exact Or.inr (Nat.eq_of_beq_eq_true h2)
   have hrep := fun c hc => cent16_rep M hGS hGI (fun c hc => (hP' c hc).2) hT (c := c) hc
   rw [labOK16, Bool.and_eq_true, Bool.and_eq_true]
-  refine ⟨⟨hH, hR⟩, allB_eq_true.2 fun c hc => ?_⟩
+  refine ⟨⟨hH, hR⟩, allB_true_iff.2 fun c hc => ?_⟩
   rw [labC16, Bool.and_eq_true]
-  refine ⟨hP c hc, allB_eq_true.2 fun i hi => ?_⟩
+  refine ⟨hP c hc, allB_true_iff.2 fun i hi => ?_⟩
   have hg := hGS i hi
   have hx := M.conj_lt hg hc (hGI i hi).1
   have hdx := M.dec_conj hg hc (hGI i hi).1 (hGI i hi).2

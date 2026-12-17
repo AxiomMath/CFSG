@@ -22,18 +22,15 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -41,6 +38,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniMap
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -115,7 +114,7 @@ theorem kAdj_model_su4_hyp {a : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
   have := h.finite
   have : Finite ↥(hypSU h 2 0) := CFSG.ClassicalGroups.UnitaryFlag.finite_hypSU h
   obtain ⟨htQα, htQ₀⟩ := Subgroup.mem_inf.mp ht
-  have htQα' : t ∈ flagStabilizer h 2 0 {2} := uc22p21c_Hinf_le _ htQα
+  have htQα' : t ∈ flagStabilizer h 2 0 {2} := uc22s209_hinf_le _ htQα
   have htB : t ∈ hypBorel h 2 0 := by
     rw [← su4_parP_inf_flagStabilizer_eq_hypBorel h]
     exact ⟨htQ₀, htQα'⟩

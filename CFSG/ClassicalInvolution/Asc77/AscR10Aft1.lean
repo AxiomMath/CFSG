@@ -110,18 +110,5 @@ theorem map_map_conjNormal {X : Type} [Group X] (E : Subgroup X) [E.Normal] (g :
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-theorem isUniqueInvolution_map_of_injective {A B : Type} [Group A] [Group B] {ψ : A →* B}
-    (hψ : Function.Injective ψ) {L : Subgroup A} {c : A} (h : IsUniqueInvolution L c) :
-    IsUniqueInvolution (L.map ψ) (ψ c) where
-  mem := Subgroup.mem_map_of_mem ψ h.mem
-  ne_one := fun h1 => h.ne_one (hψ (h1.trans (map_one ψ).symm))
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    rintro _ ⟨y, hy, rfl⟩ hy2
-    have hy2' : y * y = 1 := hψ (by rw [map_mul, hy2, map_one])
-    rcases h.unique y hy hy2' with h1 | h1
-    · exact Or.inl (by rw [h1, map_one])
-    · exact Or.inr (by rw [h1])
-
 
 end CFSG.ClassicalInvolution.Asc77.R10

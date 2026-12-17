@@ -5,6 +5,7 @@ public import Certificates.Kernel.SporSch.HeT.Q2117
 public import Certificates.Kernel.SporSch.HeT.Out2116
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.SporSch.PairHe.Check2223
 
 public section
 
@@ -46,9 +47,6 @@ theorem c_parts {j : Nat} (hj : j < 2) :
     exacts [kC0, kC1]
   simpa only [cK, bAnd_iff] using h
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem word_ok {j kS : Nat} (hj : j < 5) (hl : lettersK kS (WD j) = true) :
     wordEqK 8330 14 (mask 14) (pidn 8330 14) (LS j) (LSI j) kS (WD j) (V j 0) = true := by
   obtain ⟨h0, hlen, hc⟩ := kChunks j hj
@@ -56,29 +54,22 @@ theorem word_ok {j kS : Nat} (hj : j < 5) (hl : lettersK kS (WD j) = true) :
   obtain ⟨hg, hj', hc'⟩ := hc c hcl
   have h := HeW17K.all _ hg
   unfold gk at h
-  rw [strictB_app, hj', hc'] at h
+  rw [CFSG.KS.PF.strictB_eqP, hj', hc'] at h
   exact h
 
 theorem U_eq : heUArr = unpack 8330 14 U := by
   rw [heUArr, HeO16.R_eq, (HeO16.pow_unpack HeO16.kCanon 5).1, Nat.eq_of_beq_eq_true kU5]
 
-theorem get2 (a b : Array Nat) : #[a, b].size = 2 ∧ #[a, b][0]! = a ∧ #[a, b][1]! = b := by
-  simp
-
-theorem get3 (a b c : Array Nat) :
-    #[a, b, c].size = 3 ∧ #[a, b, c][0]! = a ∧ #[a, b, c][1]! = b ∧ #[a, b, c][2]! = c := by
-  simp
-
 theorem LC_eq {l : Nat} (hl : l < 3) : heLetterArrs[l]! = unpack 8330 14 (LS 0 l) := by
-  obtain ⟨-, e0, e1, e2⟩ := get3 (heGen 0) (heGen 1) heUArr
+  obtain ⟨-, e0, e1, e2⟩ := HeB14.get3 (heGen 0) (heGen 1) heUArr
   interval_cases l
-  · exact e0.trans (HeO16.gen_eq 0 (by norm_num))
-  · exact e1.trans (HeO16.gen_eq 1 (by norm_num))
+  · exact e0.trans (PHeCheck.gen_eq 0 (by norm_num))
+  · exact e1.trans (PHeCheck.gen_eq 1 (by norm_num))
   · exact e2.trans U_eq
 
 theorem C_word {j : Nat} (hj : j < 2) : heCArrs[j]! = unpack 8330 14 (C j) ∧
     lettersOK 3 (WD j) = true := by
-  obtain ⟨-, e0, e1⟩ := get2 (wordA 8330 heLetterArrs (heLetterArrs.map (invCand 8330)) heCentW1)
+  obtain ⟨-, e0, e1⟩ := HeB14.get2 (wordA 8330 heLetterArrs (heLetterArrs.map (invCand 8330)) heCentW1)
     (wordA 8330 heLetterArrs (heLetterArrs.map (invCand 8330)) heCentW2)
   interval_cases j
   · have h : wordEqK 8330 14 (mask 14) (pidn 8330 14) (LS 0) (LSI 0) 3 heCentW1 (C 0) = true :=

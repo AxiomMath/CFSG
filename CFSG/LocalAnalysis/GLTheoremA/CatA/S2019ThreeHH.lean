@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Quadratic
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem commute_of_quadratic_three_of_abelian {x : LinearMap.GeneralLinearGroup 
   by_cases hx1 : x = 1
   · intro a _
     rw [hx1, one_mul, inv_one, mul_one]
-  have := finite_generalLinearGroup (F := F) (V := V)
+  have := finite_GL (E := F) (W := V)
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hle : Subgroup.zpowers x ≤ Subgroup.normalizer (A : Set (LinearMap.GeneralLinearGroup F V)) := by
     rw [Subgroup.zpowers_le]

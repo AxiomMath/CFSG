@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveQuadraticQuotient
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -101,10 +102,6 @@ section Quad4Dvd
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem card_units_eq_two_of_card_three (hK : Nat.card K = 3) : Nat.card Kˣ = 2 := by
-  rw [Nat.card_units, hK]
-
 theorem card_range_quad_dvd (hK : Nat.card K = 3) {A : GL (Fin 4) K} {lambda : Kˣ}
     (hns : ¬ IsSquare lambda.val) (hsq : A ^ 2 = GeneralLinearGroup.scalar (Fin 4) lambda) :
     2 ^ 6 ∣ Nat.card (ordinaryCentralizerProjection A).range := by
@@ -129,7 +126,7 @@ theorem card_range_quad_dvd (hK : Nat.card K = 3) {A : GL (Fin 4) K} {lambda : K
     (matrixKScalars lambda.val (matrixDimension A lambda hsq)).range
   rw [hGL] at h1
   have h2 : Nat.card (matrixKScalars lambda.val (matrixDimension A lambda hsq)).range ≤ 2 := by
-    rw [← card_units_eq_two_of_card_three hK]
+    rw [← card_units_of_card_three hK]
     exact Nat.card_le_card_of_surjective _ (MonoidHom.rangeRestrict_surjective _)
   have h3 : 0 < Nat.card (matrixKScalars lambda.val (matrixDimension A lambda hsq)).range :=
     Nat.card_pos
@@ -203,7 +200,7 @@ theorem card_P_eq_mul_fixed (hK : Nat.card K = 3) (A : GL (Fin 4) K) :
     intro c
     have h2 : c ^ 2 = 1 := by
       have := pow_card_eq_one' (G := Kˣ) (x := c)
-      rwa [card_units_eq_two_of_card_three hK] at this
+      rwa [card_units_of_card_three hK] at this
     calc c ^ 4 = (c ^ 2) ^ 2 := by rw [← pow_mul]
       _ = 1 := by rw [h2, one_pow]
   set P := Subgroup.centralizer ({ProjGenLinGroup.mk A} : Set (ProjGenLinGroup (Fin 4) K))
@@ -234,7 +231,7 @@ theorem card_P_eq_mul_fixed (hK : Nat.card K = 3) (A : GL (Fin 4) K) :
     rw [hker]
     exact Nat.card_congr (CatalogueBHigherLinearInner.innerFixedCentralizerEquiv 4 K A).toEquiv
   have h2 : d.ker.index ≤ 2 := by
-    rw [Subgroup.index_ker, ← card_units_eq_two_of_card_three hK]
+    rw [Subgroup.index_ker, ← card_units_of_card_three hK]
     exact Nat.card_le_card_of_injective _ Subtype.val_injective
   have h3 : Nat.card d.ker * d.ker.index = Nat.card P := Subgroup.card_mul_index _
   exact ⟨d.ker.index, Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite, h2, by

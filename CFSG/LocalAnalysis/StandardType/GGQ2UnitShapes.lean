@@ -29,7 +29,7 @@ noncomputable section
 
 end
 
-private theorem gcus_unitVec_mem_cent {N : ℕ} {S : Finset (Fin N)} {a : Fin N} (ha : a ∉ S) :
+public theorem gcus_unitVec_mem_cent {N : ℕ} {S : Finset (Fin N)} {a : Fin N} (ha : a ∉ S) :
     unitVec N a ∈ cent S := by
   rw [mem_cent_iff]
   refine ⟨Pi.single a (1 : F), rfl, fun i hi j hj => ?_⟩

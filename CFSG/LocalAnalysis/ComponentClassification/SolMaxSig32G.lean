@@ -25,9 +25,9 @@ theorem card_support_action_le [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 
     (hcase : r = k ∨ ∃ t : X, t ∈ normalizer (M : Set X) ∧ t * t = 1 ∧ Je ≤ M ∧
       Je ≤ centralizer ({t} : Set X) ∧
       IsPComponent 2 (Je.subgroupOf (M ⊓ centralizer ({t} : Set X)))) :
-    (ρ ⟨f, hJeN hfJe⟩).support.card =
+    (ρ ⟨f, hJeN hfJe⟩).supportFinset.card =
       ((χ ((⟨f, hfJe⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je) : alternatingGroup β) :
-        Perm β).support.card := by
+        Perm β).supportFinset.card := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let eJe : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* alternatingGroup (Fin k) :=

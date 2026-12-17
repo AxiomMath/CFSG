@@ -19,7 +19,7 @@ theorem isAdmL_comap {T T₁ : Subgroup G} (h : TCtxL T T₁)
   refine ⟨fun x hx => ?_, ?_, ?_, fun a ha x hx => ?_, fun c hc hc1 y hy => ?_⟩
   · apply E.inj
     rw [map_mul, map_one]
-    exact elemAbelian_mul_self h.elemAbelian₁ ((hmemB x).1 hx)
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian₁ ((hmemB x).1 hx)
   · rw [← h.norm2]
     refine Nat.card_congr (Equiv.ofBijective
       (fun x : T₁.comap E.Φ => (⟨E.Φ x, mem_normIn.2 ⟨(hmemB x).1 x.2, E.mem x⟩⟩ :
@@ -51,7 +51,7 @@ theorem exists_conjB {T T₁ : Subgroup G} (h : TCtxL T T₁)
     (hE : ∀ x, x ∈ M.T0 ↔ E.Φ x ∈ T) :
     ∃ n : H, ∀ x, x ∈ M.B0 ↔ E.Φ (n * x * n⁻¹) ∈ T₁ := by
   classical
-  obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (K := normIn T₁ T)
+  obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_one_lt_card (E := normIn T₁ T)
     (by rw [h.norm2]; norm_num)
   have hbT₁ : b ∈ T₁ := (mem_normIn.1 hb).1
   have hbN : b ∈ Subgroup.normalizer (T : Set G) := (mem_normIn.1 hb).2
@@ -62,7 +62,7 @@ theorem exists_conjB {T T₁ : Subgroup G} (h : TCtxL T T₁)
   obtain ⟨b', hb'⟩ := E.surj b hbN
   have hb'2 : b' * b' = 1 := E.inj (by
     rw [map_mul, hb', map_one]
-    exact elemAbelian_mul_self h.elemAbelian₁ hbT₁)
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian₁ hbT₁)
   have hb'T : b' ∉ M.T0 := fun hm => hbT (hb' ▸ (hE b').1 hm)
   have hcard8 : Nat.card ↥(M.T0 ⊓ Subgroup.centralizer ({b'} : Set H)) = 8 := by
     rw [card_inf_centralizer_comap E hE, hb', h.inf_centralizer_eq hb hb1, h.norm1]

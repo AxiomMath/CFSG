@@ -20,21 +20,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 private theorem card_centralizer_conj (c t : G) :
     Nat.card (centralizer ({c * t * c⁻¹} : Set G)) = Nat.card (centralizer ({t} : Set G)) :=
-  (card_centralizer_eq_of_isConj (isConj_iff.mpr ⟨c, rfl⟩)).symm
-
-omit [Finite G] in
-private theorem card_centralizer_subgroup {Y : Subgroup G} (t : Y) :
-    Nat.card (centralizer ({t} : Set Y)) =
-      Nat.card ↥(Y ⊓ centralizer ({(t : G)} : Set G)) := by
-  have h : (centralizer ({t} : Set Y)).map Y.subtype = Y ⊓ centralizer ({(t : G)} : Set G) := by
-    ext x
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, coe_subtype]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, congrArg Subtype.val hy⟩
-    · rintro ⟨hxY, hx⟩
-      exact ⟨⟨x, hxY⟩, Subtype.ext hx, rfl⟩
-  rw [← h, card_map_of_injective Y.subtype_injective]
+  (Subgroup.card_centralizer_of_isConj (isConj_iff.mpr ⟨c, rfl⟩)).symm
 
 private theorem isConj_and_le {Y : Subgroup G} {a b : Y}
     (hcls : ∀ y : Y, orderOf y = 2 → IsConj a y ∨ IsConj b y)
@@ -43,16 +29,16 @@ private theorem isConj_and_le {Y : Subgroup G} {a b : Y}
     (ht : orderOf t = 2) (hC : Nat.card (centralizer ({t} : Set G)) = 3317760) :
     IsConj a ⟨t, htY⟩ ∧ centralizer ({t} : Set G) ≤ Y := by
   have ht' : orderOf (⟨t, htY⟩ : Y) = 2 := by rwa [Subgroup.orderOf_mk]
-  have hcard := card_centralizer_subgroup (⟨t, htY⟩ : Y)
+  have hcard := EvenSporadicStandard.RuStd.S2.Glue.card_cen_eq (⟨t, htY⟩ : Y)
   have hdvd : Nat.card ↥(Y ⊓ centralizer ({t} : Set G)) ∣ 3317760 :=
     hC ▸ Subgroup.card_dvd_of_le inf_le_right
   rcases hcls _ ht' with h | h
-  · rw [← card_centralizer_eq_of_isConj h, hCa] at hcard
+  · rw [← Subgroup.card_centralizer_of_isConj h, hCa] at hcard
     refine ⟨h, fun x hx => ?_⟩
     have heq : Y ⊓ centralizer ({t} : Set G) = centralizer ({t} : Set G) :=
       Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [← hcard, hC])
     exact (heq.ge hx).1
-  · rw [← card_centralizer_eq_of_isConj h, hCb] at hcard
+  · rw [← Subgroup.card_centralizer_of_isConj h, hCb] at hcard
     rw [← hcard] at hdvd
     norm_num at hdvd
 

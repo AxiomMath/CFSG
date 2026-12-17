@@ -20,14 +20,6 @@ variable {K : Type*} [Field K]
   map_one' := blockGamma_one
   map_mul' := blockGamma_mul
 
-theorem pow_three_eq_one_of_mem_scalars {s : SpecialLinearGroup (Fin 3) K}
-    (hs : s ∈ scalars 3 K) : s ^ 3 = 1 := by
-  obtain ⟨u, hu, hsu⟩ := hs
-  have hm : ((s ^ 3 : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [Matrix.SpecialLinearGroup.coe_pow, hsu, ← map_pow, ← Units.val_pow_eq_pow_val, hu,
-      Units.val_one, map_one]
-  exact Subtype.ext hm
-
 theorem conjAut_pow_three_mem (A : GL (Fin 3) K) :
     conjAut 3 K A ^ 3 ∈ (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range := by
   set u : Kˣ := Matrix.GeneralLinearGroup.det A

@@ -17,9 +17,6 @@ open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Spor
 
 abbrev Vec22 : Type := Fin 22 → ZMod 2
 
-theorem co2BaseFacts : BaseFacts (co2Data ()) :=
-  CFSG.Sporadic.Co2.co2Facts.toBaseFacts
-
 theorem co2Act_def (g : NativeSporadic.Co2) (v : Vec22) :
     co2Act g v = (g.val.val : Matrix (Fin 22) (Fin 22) (ZMod 2)) *ᵥ v := rfl
 
@@ -108,15 +105,15 @@ set_option maxRecDepth 4000 in
 private theorem exists_co2_matA :
     ∃ g : NativeSporadic.Co2, (g.val.val : Matrix (Fin 22) (Fin 22) (ZMod 2)) =
       rowsMatrix 22 (w12Co2RowsA ()) := by
-  obtain ⟨g, hg⟩ := exists_unit_of_mem_gen co2BaseFacts (SmallF2.a (co2Data ()))
-  exact ⟨g, hg.trans ((a_val co2BaseFacts).trans (rowsMatrix_rowsA (co2Data ())).symm)⟩
+  obtain ⟨g, hg⟩ := exists_unit_of_mem_gen Bridge.Co2.baseFacts (SmallF2.a (co2Data ()))
+  exact ⟨g, hg.trans ((a_val Bridge.Co2.baseFacts).trans (rowsMatrix_rowsA (co2Data ())).symm)⟩
 
 set_option maxRecDepth 4000 in
 private theorem exists_co2_matB :
     ∃ g : NativeSporadic.Co2, (g.val.val : Matrix (Fin 22) (Fin 22) (ZMod 2)) =
       rowsMatrix 22 (w12Co2RowsB ()) := by
-  obtain ⟨g, hg⟩ := exists_unit_of_mem_gen co2BaseFacts (SmallF2.b (co2Data ()))
-  exact ⟨g, hg.trans ((b_val co2BaseFacts).trans (rowsMatrix_rowsB (co2Data ())).symm)⟩
+  obtain ⟨g, hg⟩ := exists_unit_of_mem_gen Bridge.Co2.baseFacts (SmallF2.b (co2Data ()))
+  exact ⟨g, hg.trans ((b_val Bridge.Co2.baseFacts).trans (rowsMatrix_rowsB (co2Data ())).symm)⟩
 
 private theorem exists_co2_gen (b : Bool) :
     ∃ g : NativeSporadic.Co2, (g.val.val : Matrix (Fin 22) (Fin 22) (ZMod 2)) =

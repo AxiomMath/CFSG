@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSLComplex
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -14,10 +16,8 @@ section Field
 
 variable {F : Type} [Field F] [Finite F] [hF3 : Fact (Nat.card F = 3)]
 
-instance fact_prime_three' : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 instance fact_not_isSquare_neg_one : Fact (¬ IsSquare (-1 : F)) :=
-  ⟨not_isSquare_neg_one_of_card_eq_three hF3.out⟩
+  ⟨not_isSquare_neg_one_of_card_three hF3.out⟩
 
 theorem charP_of_card_eq_three : CharP F 3 := by
   have : Fintype F := Fintype.ofFinite F
@@ -55,7 +55,7 @@ theorem gaussSigma_apply (z : GaussField F) : gaussSigma (F := F) z = ⟨z.re, -
 
 theorem subsingleton_suid_of_le_one {m : ℕ} (hm : m ≤ 1) :
     Subsingleton (SUid (gaussSigma (F := F)) m) := by
-  have := subsingleton_specialLinear_of_le_one (F := GaussField F) hm
+  have := ModelFacts.subsingleton_sl_of_le_one (F := GaussField F) hm
   exact (CFSG.ClassicalInvolution.Models.suToSL_injective
     (σ := gaussSigma (F := F)) (n := m)).subsingleton
 
@@ -83,8 +83,8 @@ theorem componentOddCore_su_eq_bot (m : ℕ) :
     let e : SUid (gaussSigma (F := F)) m ≃* StatedSU m (3 ^ 1) (GaussField F) :=
       MulEquiv.subgroupCongr (SUid_eq_statedSU card_gaussField_sq m)
     refine componentOddCore_eq_bot_of_isQuasisimple
-      (CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
-        (isQuasisimple_of_mulEquiv e.symm hq'.1)) ?_
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native
+        (LocalCores.isQuasisimple_of_mulEquiv e.symm hq'.1)) ?_
     refine (CenterExp.of_mulEquiv e (k := 3) ?_).isPGroup
     intro z hz
     rw [hq'.2] at hz

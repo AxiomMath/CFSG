@@ -4,40 +4,14 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Inputs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294Out
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 import CFSG.RankThree.PartOne.KS.OuterGeneral
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 
 open CFSG CFSG.Open Subgroup
-
-private theorem i294Spor_card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (a : A) :
-    Nat.card (Subgroup.centralizer ({e a} : Set B)) =
-      Nat.card (Subgroup.centralizer ({a} : Set A)) := by
-  have hmap : (Subgroup.centralizer ({a} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e a} : Set B) := by
-    ext b
-    constructor
-    · rintro ⟨c, hc, rfl⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc
-      rw [Subgroup.mem_centralizer_iff]
-      intro k hk
-      rw [Set.mem_singleton_iff] at hk
-      rw [hk]
-      have hac : a * c = c * a := hc a (Set.mem_singleton a)
-      simp only [MulEquiv.coe_toMonoidHom, ← map_mul, hac]
-    · intro hb
-      rw [Subgroup.mem_centralizer_iff] at hb
-      refine ⟨e.symm b, ?_, by simp⟩
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro k hk
-      rw [Set.mem_singleton_iff] at hk
-      rw [hk]
-      apply e.injective
-      have hab : e a * b = b * e a := hb (e a) (Set.mem_singleton _)
-      simpa [map_mul] using hab
-  rw [← hmap, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
 
 private theorem i294Spor_p4_dvd_card {Y : Type} [Group Y] [Finite Y] {p : ℕ} [hp : Fact p.Prime]
     {D : Subgroup Y} (_hD : CFSG.Open.IsElemAbelian p D) (hcard : Nat.card D = p ^ 2)
@@ -92,7 +66,7 @@ private theorem i294Spor_p4_dvd_card_socle {Y : Type} [Group Y] {L : Subgroup Y}
     (hG : ¬ p ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer G)) :
     p ^ 4 ∣ Nat.card L := by
   have hinj : Function.Injective (MulAut.conjNormal : Y →* MulAut L) :=
-    i294_conjNormal_injective hC
+    EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
   have h1 : Nat.card Y ∣ Nat.card (MulAut L) := by
     rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
     exact Subgroup.card_subgroup_dvd_card _
@@ -161,7 +135,7 @@ theorem i294_false_of_sporadic (hOut : SporadicOuterOddFree) (hC : SporadicCentr
   have : Finite (TauCeti.CFSGIndex.sporadic s).Group := Finite.of_equiv _ e.toEquiv
   have hC3 := hC s p h.prime h.odd (i294Spor_pRank_socle h e (hOut s p h.prime h.odd)) hG
     (e xL) hxLord
-  rw [i294Spor_card_centralizer_mulEquiv e xL] at hC3
+  rw [card_centralizer_equiv e xL] at hC3
   have hsub : (Subgroup.centralizer ({xL} : Set L)).map L.subtype ≤
       Subgroup.centralizer ({x} : Set Y) := by
     rintro _ ⟨l, hl, rfl⟩

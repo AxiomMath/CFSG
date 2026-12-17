@@ -60,12 +60,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -127,11 +124,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
@@ -139,15 +132,7 @@ public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate13657
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -171,6 +156,21 @@ import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagLiftConv
 import CFSG.RankThree.PartOne.KE.E8D4Family
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -423,7 +423,7 @@ private theorem fh0_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
   set L := AlgebraicClosure K
   have : CharP L ℓ := charP_of_injective_algebraMap (algebraMap K L).injective ℓ
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hq1 : 1 < ℓ ^ f := Nat.one_lt_pow (by omega) hℓ.one_lt
   have hw0 : ∀ u : Fin TwistTag.E6.tag.rank → ℤ,
       twE6W0 • u = -permLattice TwistTag.E6.perm u := fun u => twE6W0_smul u
@@ -523,7 +523,7 @@ private theorem fh0_not_three_dvd_index {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
       simp
     · rw [h, Nat.padicValNat_def, Nat.Prime.multiplicity_self]
   have hJcard : Nat.card J = CFSG.Open.ordTwistedE6 (ℓ ^ f) :=
-    CFSG.HardMathSupport.Malle.E27Lie.card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ'
+    ClassicalInvolution.card_graphFixedRootGroup_E6 hℓ hf hK σ.toRingHom hσ'
   have hvJ : padicValNat 3 (Nat.card J) = 6 * v + 3 := by
     rw [hJcard,
       CFSG.HardMathSupport.Malle.E27Lie.padicValNat_three_ordTwistedE6_of_mod_two hq1 hq3]
@@ -562,7 +562,7 @@ theorem twE6SylowMonoTwoAt_holds : TwE6SylowMonoTwoAt := by
   set Fr : L →+* L := iterateFrobenius L ℓ f
   have hFr : ∀ c, Fr c = c ^ (ℓ ^ f) := fun c => iterateFrobenius_def ℓ f c
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3K : 3 ∣ Nat.card Kˣ := by
     have h1 : (ℓ ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
@@ -596,7 +596,7 @@ theorem twE6SylowMonoTwoAt_holds : TwE6SylowMonoTwoAt := by
     tw_exists_lang_datum_threeA2 hℓ hf hK σ hσ hq Fr hFr hω3 hω1 h₀.2 hz3 hdim
   have hd : baseChangeGL (algebraMap K L) (rootDiagUnit TwistTag.E6.tag (e6LineChar ω)) =
       rootDiagUnit TwistTag.E6.tag (e6LineChar ωL) := by
-    rw [CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit (τ := TwistTag.E6.tag) _ (e6LineChar ω)]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (τ := TwistTag.E6.tag) _ (e6LineChar ω)]
     congr 1
     funext i
     by_cases hi : i = e6KacNode

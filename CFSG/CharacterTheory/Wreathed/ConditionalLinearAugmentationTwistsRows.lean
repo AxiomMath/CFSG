@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.BlockBasics.Bridge
 public import CFSG.CharacterTheory.Wreathed.ConditionalCentralPowerRegularBases
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public noncomputable section
 
@@ -188,7 +189,7 @@ theorem conditionalTwistResidualData_of_inflation (basisE : FiniteIrreducibleCha
   have hxiP' : ∀ r v, (∃ l ∈ B, (basisE.representation l).character =
       fun y => Ξ r v (fE y)) ↔ v = 0 := fun r v => (hmem _).trans (hxiP r v)
   have hlabel : ∀ x, ∃ l, (basisE.representation l).character = fam x := fun x =>
-    CFSG.BlockBasics.exists_label_of_mem_irr basisE (hfam_irr x)
+    Walter.WardLocal.mem_range_basis basisE (hfam_irr x)
   choose ℓ hℓ using hlabel
   have hℓinj : Function.Injective ℓ := fun x x' h => hfam_inj (by rw [← hℓ, ← hℓ, h])
   have hFam_iff : ∀ l, l ∈ Fam ↔ ∃ x, ℓ x = l := by

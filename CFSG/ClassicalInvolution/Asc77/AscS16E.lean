@@ -52,7 +52,7 @@ theorem false_of_z2_section (hR1 : Z2NoD8 p) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     · exact Or.inr (Or.inl ⟨h, h'⟩)
   obtain ⟨c, hc⟩ := AschTight.S19M.exists_isUniqueInvolution_of_mem_fund hp hT6 (D.admissible i) hRf
   have hfin : Finite (modelUniv (D.tag i) (D.rank i) p (D.exp i) Fact.out).K :=
-    ModelFacts.finite_modelUniv hp Fact.out (ih8_isFundTag_mf (D.isFundTag i)) (D.admissible i)
+    ModelFacts.finite_modelUniv hp Fact.out (isFundTag_modelFacts (D.isFundTag i)) (D.admissible i)
   have hodd : Odd (Nat.card (D.hom i).ker) :=
     AschTight.S19M.odd_natCard_ker (D.ker_le_center i)
       (AschTight.S19M.factM3 p (D.exp i) (Fact.out) hp (D.tag i) (D.rank i) hT6 (D.admissible i))

@@ -132,12 +132,4 @@ theorem coverWeakGen_of_liftableP {X : Type} [Group X] {p : ℕ} [Fact p.Prime] 
       (QuotientGroup.quotientKerEquivOfSurjective π hπ)
   exact weakCore_eq_top_of_normalizerGenP hp2 h e hZ T
 
-theorem coverWeakGen_of_liftableNormalizerGen {X : Type} [Group X] (h : LiftableNormalizerGen X) :
-    @CoverWeakGen X _ 3 ⟨Nat.prime_three⟩ := by
-  intro K _ _ π hπ hker _ _ hZ _ T
-  have e : K ⧸ Subgroup.center K ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hker).symm.trans
-      (QuotientGroup.quotientKerEquivOfSurjective π hπ)
-  exact weakCore_eq_top_of_normalizerGen h e hZ T
-
 end CFSG.AGLEmbedding.Norton.MON5_7

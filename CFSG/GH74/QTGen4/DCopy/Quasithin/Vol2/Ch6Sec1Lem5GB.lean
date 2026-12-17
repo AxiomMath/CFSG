@@ -46,7 +46,7 @@ theorem false_of_case1_hat_fix_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M 
     (fun p hp hp2 x hx y hy hxp hyp hxy hx1 =>
       c.mem_zpowers_of_autI_borelL_prime_ch615 hU hp hp2 hx hy hxp hyp hxy hx1) hDc
   obtain ⟨w, hwF, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU)
-    hfix fun t ht w hw => mem_fixV_of_conj_ch615 (hTF ht) hw
+    hfix fun t ht w hw => fixV_apply_mem_of_mem_normalizer (hTF ht) hw
   exact c.false_of_fix_ch615_F4 h432 hU hD hw1 hwT (fun k hk => hwF k (hKF hk)) hdD hd1
     (hwF d hdF)
 

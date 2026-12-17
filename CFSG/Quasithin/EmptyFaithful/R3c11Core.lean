@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c11L3
 public import CFSG.Quasithin.EmptyFaithful.R3c10Elim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -110,7 +111,7 @@ theorem borel_elim_core {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   have hXQ : Yp ⊔ Sgp153 T V₁ ≤ Subgroup.normalizer (Q : Set G) := sup_le hYQ hSQ
   have hBX : Yp ⊔ Sgp153 T V₁ ≤
       Subgroup.normalizer ((L ⊓ Subgroup.normalizer (Q : Set G) : Subgroup G) : Set G) :=
-    SBc2.le_normalizer_borel hXL hXQ
+    le_normalizer_borel hXL hXQ
   have hcent := (R3c8.borelLift_of_pkg hq hZ hQsyl hD.pkg).1
   have hChar : CharTwo (L ⊓ Subgroup.normalizer (Q : Set G)) :=
     R3c8.charTwo_borel_of_cent hQsyl hcent

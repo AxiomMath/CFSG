@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3ParOPDef
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -49,10 +50,6 @@ private theorem s16t3_card_GL (K : Type) [Field K] [Finite K] (hK : Nat.card K =
 theorem s16t3_card_GL_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {k : ℕ}
     (hk : k ≤ 1) : Nat.card (GL (Fin k) K) = 1 := by
   interval_cases k <;> rw [s16t3_card_GL K hK] <;> decide
-
-theorem s16t3_card_GL_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (GL (Fin 2) K) = 6 := by
-  rw [s16t3_card_GL K hK]; decide
 
 theorem s16t3_mem_plusCuts {m d : ℕ} :
     d ∈ s16t3PlusCuts m ↔ 1 ≤ d ∧ d ≤ m - 2 ∧ (d % 2 = 0 ∨ d = m - 2) := by

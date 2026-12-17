@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpCard
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -21,14 +22,14 @@ theorem lieOrder_of_lieModel_classical {X : Type} [Group X] {t : StatedLieTag} {
   · exact lieOrder_of_lieModel (Or.inl rfl) hp2 hn h
   · exact lieOrder_of_lieModel (Or.inr (Or.inl rfl)) hp2 hn h
   · exact lieOrder_of_lieModel (Or.inr (Or.inr rfl)) hp2 hn h
-  have hsc := GH74.statedClassicalModel_of_lieModel hn h
+  have hsc := LieModel.statedClassicalModel_of_ne_zero hn h
   have hadm := hsc.1
   have hp : p.Prime := hadm.1
   have hc : Nat.card X = lieOrderNumerator t n (p ^ f) / lieOrderDivisor t n (p ^ f) := by
     rcases ht with rfl | rfl | rfl
     · have hc := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 hsc).2.2.2.1 rfl
       have hodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
-      rw [hc, ordBC, ClassicalInvolution.gcd_two_sub_one_of_odd hodd, ← sq]
+      rw [hc, ordBC, gcd_two_sub_one_of_odd hodd, ← sq]
       rfl
     · rw [(ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 hsc).2.2.2.2.1 rfl, ordD]
       rfl
@@ -43,7 +44,7 @@ theorem lieOrder_of_lieModel_classical {X : Type} [Group X] {t : StatedLieTag} {
   have hX : Nat.card X ≠ 0 := fun h0 => hnum (by rw [← hmul, h0, zero_mul])
   refine ⟨hmul, ?_⟩
   have hfac := congrArg (fun m => m.factorization p) hmul
-  rwa [Nat.factorization_mul hX (lieOrderDivisor_ne_zero hadm), Finsupp.add_apply,
+  rwa [Nat.factorization_mul hX (lieOrderDivisor_ne_zero hadm), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_lieOrderDivisor hadm), add_zero,
     factorization_lieOrderNumerator hadm] at hfac
 

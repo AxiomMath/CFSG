@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.UniquenessSystemCriterion
 import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Commute.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

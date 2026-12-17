@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFixedRootFull
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -22,29 +23,10 @@ variable {G : Type u} [Group G]
 @[expose] def commonRootFixedSet (H : Subgroup G) (z : G) (W : Subgroup G) : Set G :=
   conjugacyWithin H z ∩ (Subgroup.centralizer (W : Set G) : Set G)
 
-theorem centralizer_generated_pair (u v : G) :
-    Subgroup.centralizer (Subgroup.closure ({u, v} : Set G) : Set G) =
-      Subgroup.centralizer ({u} : Set G) ⊓ Subgroup.centralizer ({v} : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  ext x
-  constructor
-  · intro hx
-    have hx' := Subgroup.mem_centralizer_iff.mp hx
-    exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr (hx' u (by simp)).symm,
-      Subgroup.mem_centralizer_singleton_iff.mpr (hx' v (by simp)).symm⟩
-  · rintro ⟨hxu, hxv⟩
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro a ha
-    rcases Set.mem_insert_iff.mp ha with rfl | ha
-    · exact (Subgroup.mem_centralizer_singleton_iff.mp hxu).symm
-    · have ha' : a = v := ha
-      subst a
-      exact (Subgroup.mem_centralizer_singleton_iff.mp hxv).symm
-
 theorem commonRootFixedSet_eq_inter (H : Subgroup G) (z u v : G)
     (W : Subgroup G) (hW : W = Subgroup.closure ({u, v} : Set G)) :
     commonRootFixedSet H z W = rootFixedSet H z u ∩ rootFixedSet H z v := by
-  rw [commonRootFixedSet, hW, centralizer_generated_pair]
+  rw [commonRootFixedSet, hW, centralizer_closure_pair_eq_inf]
   ext x
   change (x ∈ conjugacyWithin H z ∧
     x ∈ Subgroup.centralizer ({u} : Set G) ∧ x ∈ Subgroup.centralizer ({v} : Set G)) ↔
@@ -174,7 +156,7 @@ theorem original_nested_root_sets_eq_entire_class [Finite G]
     h S hzS hzcenter hbeta ht W hcardW hWB hzW htW
   dsimp only at hidentity
   rw [kleinFour_prod_nonidentity _ a b ha hb hab] at hidentity
-  simp only [centralizer_zpowers_eq_singleton, a, b, Subgroup.coe_mul] at hidentity
+  simp only [centralizer_zpowers_om, a, b, Subgroup.coe_mul] at hidentity
   change Nat.card (conjugacyWithin H z) * (Nat.card (commonRootFixedSet H z W)) ^ 2 =
     Nat.card (rootFixedSet H z u) * Nat.card (rootFixedSet H z v) *
       Nat.card (rootFixedSet H z (u * v)) at hidentity

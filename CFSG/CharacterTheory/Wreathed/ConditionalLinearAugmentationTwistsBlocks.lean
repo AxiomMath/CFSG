@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.BlockBasics.Sections
 public import CFSG.CharacterTheory.Wreathed.ConditionalCentralPowerRegularBases
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
 
 public section
 
@@ -66,12 +68,12 @@ theorem mem_coefficientBlock_of_odd_eq (basis : FiniteIrreducibleCharacterBasis 
   have hD : ∀ g h gp hp : E, g ∈ D → BlocksIsPPart 2 g gp → BlocksIsPPart 2 h hp →
       IsConj gp hp → h ∈ D := fun g h gp hp hg hgp hhp hconj =>
     odd_orderOf_of_isConj_pPart hg hgp hhp hconj
-  have hχirr := CFSG.BlockBasics.basis_character_mem_irr basis χ
+  have hχirr := Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ
   set B := BlocksBlockOf ideal E (basis.representation χ).character with hBdef
   set C := BlocksBlockOf ideal E (basis.representation principal).character with hCdef
   have hB : BlocksIsBlock ideal E B := ⟨_, hχirr, rfl⟩
   have hC : BlocksIsBlock ideal E C :=
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis principal, rfl⟩
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis principal, rfl⟩
   have hBC : B ≠ C := by
     intro h
     apply hχ
@@ -97,7 +99,7 @@ theorem mem_coefficientBlock_of_odd_eq (basis : FiniteIrreducibleCharacterBasis 
   have hzero := congrFun (CFSG.blocksInnerProduct_self_zero _ h0) 1
   rw [Set.indicator_of_mem h1, Pi.zero_apply] at hzero
   have hpos := CFSG.blocksIrr_identity_re_pos
-    ⟨_, CFSG.BlockBasics.basis_character_mem_irr basis θ⟩
+    ⟨_, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis θ⟩
   change 0 < ((basis.representation θ).character 1).re at hpos
   rw [hzero, Complex.zero_re] at hpos
   exact lt_irrefl 0 hpos
@@ -135,7 +137,7 @@ theorem principal_linear_augmentation_iff (basis : FiniteIrreducibleCharacterBas
     have hza := hac z hz
     rw [hchar, hlamz, hc, zero_mul, add_zero, ← hua] at hza
     exact hv0 v hza
-  · obtain ⟨l, hl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis (hlam r v).1
+  · obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basis (hlam r v).1
     refine ⟨l, mem_coefficientBlock_of_odd_eq basis ideal principal
       (coefficientBlock_self_mem _ _ principal) fun y hy => ?_, hl⟩
     rw [hl, hprincipal, hodd r v hv y hy]
@@ -152,7 +154,7 @@ theorem principal_linear_augmentation_iff (basis : FiniteIrreducibleCharacterBas
     rw [hchar, hΞ, hlamz, hc, one_mul, ← hua, zero_add] at hza
     have : (ζd ^ v.val - 1) * Φ z = 0 := by linear_combination hza
     exact hv0 v (sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right hΦz))
-  · obtain ⟨l, hl⟩ := CFSG.BlockBasics.exists_label_of_mem_irr basis (hΞirr r v)
+  · obtain ⟨l, hl⟩ := Walter.WardLocal.mem_range_basis basis (hΞirr r v)
     obtain ⟨l', hl', hl'Φ⟩ := hdata.irreducible
     refine ⟨l, mem_coefficientBlock_of_odd_eq basis ideal principal hl' fun y hy => ?_, hl⟩
     rw [hl, hl'Φ, hΞ, hodd r v hv y hy, one_mul]

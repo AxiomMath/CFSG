@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.C2L.Gomi3
 public import CFSG.CGT.PushingUpLit.T2KSW.Irred
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,29 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G]
 
 namespace Gomi41
-
-theorem mem_normalizer_of_forall_conj_mem {Y : Type*} [Group Y] [Finite Y] {B : Subgroup Y}
-    {m : Y} (h : ∀ y ∈ B, m * y * m⁻¹ ∈ B) : m ∈ Subgroup.normalizer (B : Set Y) := by
-  have hle : B.map (MulAut.conj m).toMonoidHom ≤ B := by
-    rintro _ ⟨y, hy, rfl⟩
-    simpa using h y hy
-  have heq : B.map (MulAut.conj m).toMonoidHom = B :=
-    Subgroup.eq_of_le_of_card_ge hle (by
-      rw [Subgroup.card_map_of_injective (MulAut.conj m).injective])
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 heq
-
-theorem card_eq_card_map_mul_card_inf_ker {R G : Type*} [Group R] [Group G] (φ : R →* G)
-    (H : Subgroup R) : Nat.card H = Nat.card (H.map φ) * Nat.card (H ⊓ φ.ker : Subgroup R) := by
-  let ψ : H →* G := φ.comp H.subtype
-  have hrange : ψ.range = H.map φ := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card ψ.ker = Nat.card (H ⊓ φ.ker : Subgroup R) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨((x : H) : R), x.1.2, x.2⟩
-        invFun := fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hrange, hker]
 
 theorem bender_quotient {Z : Type} [Group Z] [Finite Z]
     {T Q : Subgroup Z} [Q.Normal] (hT : IsSylowOf 2 T ⊤) (hQT : Q ≤ T) (hlt : Q < T)
@@ -68,7 +47,7 @@ theorem bender_quotient {Z : Type} [Group Z] [Finite Z]
     exact (QuotientGroup.eq_one_iff (x * x)).2 (by simpa [pow_two] using (hTQ x hx x hx).1)
   have hB1 : T.map π ≠ ⊥ := by
     intro h
-    obtain ⟨t, htT, htQ⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨t, htT, htQ⟩ := exists_mem_notMem_of_lt hlt
     have h1 : π t = 1 := by
       have := Subgroup.mem_map_of_mem π htT
       rw [h, Subgroup.mem_bot] at this
@@ -76,7 +55,7 @@ theorem bender_quotient {Z : Type} [Group Z] [Finite Z]
     exact htQ ((QuotientGroup.eq_one_iff t).1 h1)
   rcases card_eq_two_or_irreducible hK hB hBab hBexp hB1 with h2 | hirr
   · left
-    have hcard := card_eq_card_map_mul_card_inf_ker π T
+    have hcard := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π T
     rw [hker, inf_eq_right.2 hQT, h2] at hcard
     exact hcard
   · right
@@ -95,7 +74,7 @@ theorem bender_quotient {Z : Type} [Group Z] [Finite Z]
           rw [hTmem y, hTmem (m * y * m⁻¹), map_mul, map_mul, map_inv]
           exact Subgroup.mem_normalizer_iff.1 hx (π y)
         have hmP := hNP hmT
-        apply mem_normalizer_of_forall_conj_mem
+        apply mem_normalizer_of_forall
         rintro _ ⟨p, hp, rfl⟩
         exact ⟨m * p * m⁻¹, (Subgroup.mem_normalizer_iff.1 hmP p).1 hp, by simp⟩) with h | h
     · left
@@ -112,7 +91,7 @@ variable [Finite G]
 
 theorem exists_sq_mem_normalizer {P K : Subgroup G} (hP : IsPGroup 2 P) (hKP : K < P) :
     ∃ u ∈ P, u ∈ Subgroup.normalizer (K : Set G) ∧ u ∉ K ∧ u * u ∈ K := by
-  obtain ⟨u₀, hu₀, hu₀K⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer_of_lt hP hKP)
+  obtain ⟨u₀, hu₀, hu₀K⟩ := exists_mem_notMem_of_lt (Tame.lt_inf_normalizer_of_lt hP hKP)
   have hu₀P : u₀ ∈ P := hu₀.1
   have hu₀N : u₀ ∈ Subgroup.normalizer (K : Set G) := hu₀.2
   have hex : ∃ j : ℕ, u₀ ^ 2 ^ j ∈ K := by
@@ -250,7 +229,7 @@ theorem exists_gomiE_of_normal
     exact hPi (h.trans (Subgroup.relIndex_dvd_index_of_le hPN))
   have hlt' : H.subgroupOf N < P.subgroupOf N := by
     refine lt_of_le_of_ne (fun x hx => hHP hx) fun h => ?_
-    obtain ⟨t, htP, htH⟩ := IsConcreteLE.exists_of_lt hHltP
+    obtain ⟨t, htP, htH⟩ := exists_mem_notMem_of_lt hHltP
     have ht : (⟨t, hPN htP⟩ : N) ∈ P.subgroupOf N := htP
     rw [← h] at ht
     exact htH ht
@@ -290,7 +269,7 @@ theorem exists_gomiE_of_normal
         Subgroup.normalizer ((D₁.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
       intro z hz
       have hzP : (z : G) ∈ Subgroup.normalizer (P : Set G) := by
-        apply mem_normalizer_of_forall_conj_mem
+        apply mem_normalizer_of_forall
         intro y hy
         exact (Subgroup.mem_normalizer_iff.1 hz ⟨y, hPN hy⟩).1 hy
       have hPc : P.map (MulAut.conj (z : G)).toMonoidHom = P :=

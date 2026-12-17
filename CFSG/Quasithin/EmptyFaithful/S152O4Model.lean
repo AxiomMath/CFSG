@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.S153Ofour
 public import CFSG.Quasithin.Background.D2Tools
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ConfinedInvolution
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -46,64 +50,6 @@ end Natural
 section General
 
 variable {G : Type*} [Group G]
-
-theorem le_oddCoreIn_of_normalizes {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) : K ≤ oddCoreIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-  have hle : K.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
-
-theorem inverts_of_commutator_eq {E B : Subgroup G} {b : G} (hb2 : b ^ 2 = 1)
-    (hbE : b ∈ Subgroup.normalizer (E : Set G)) (hBb : ∀ x ∈ B, x = 1 ∨ x = b)
-    (hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hcomm : ⁅E, B⁆ = E) :
-    ∀ e ∈ E, b * e * b⁻¹ = e⁻¹ := by
-  have hbinv : b⁻¹ = b := by
-    have h1 : b * b = 1 := by rw [← sq]; exact hb2
-    exact inv_eq_of_mul_eq_one_right h1
-  let I : Subgroup G :=
-    { carrier := {e | e ∈ E ∧ b * e * b⁻¹ = e⁻¹}
-      one_mem' := ⟨E.one_mem, by simp⟩
-      mul_mem' := by
-        rintro a c ⟨ha, ha'⟩ ⟨hc, hc'⟩
-        refine ⟨E.mul_mem ha hc, ?_⟩
-        have e1 : b * (a * c) * b⁻¹ = (b * a * b⁻¹) * (b * c * b⁻¹) := by group
-        rw [e1, ha', hc', mul_inv_rev, hab _ (E.inv_mem ha) _ (E.inv_mem hc)]
-      inv_mem' := by
-        rintro a ⟨ha, ha'⟩
-        refine ⟨E.inv_mem ha, ?_⟩
-        have e1 : b * a⁻¹ * b⁻¹ = (b * a * b⁻¹)⁻¹ := by group
-        rw [e1, ha'] }
-  have hle : ⁅E, B⁆ ≤ I := by
-    rw [Subgroup.commutator_le]
-    intro e he x hx
-    have hxE : x * e⁻¹ * x⁻¹ ∈ E := by
-      rcases hBb x hx with rfl | rfl
-      · simpa using E.inv_mem he
-      · exact (Subgroup.mem_normalizer_iff.mp hbE e⁻¹).mp (E.inv_mem he)
-    refine ⟨?_, ?_⟩
-    · have : ⁅e, x⁆ = e * (x * e⁻¹ * x⁻¹) := by simp only [commutatorElement_def]; group
-      rw [this]
-      exact E.mul_mem he hxE
-    · rcases hBb x hx with rfl | rfl
-      · simp
-      · simp only [commutatorElement_def]
-        rw [hbinv]
-        have e2 : x * (e * x * e⁻¹ * x) * x = x * e * x * e⁻¹ * (x * x) := by group
-        have e3 : x * x = 1 := by rw [← sq]; exact hb2
-        have e4 : (e * x * e⁻¹ * x)⁻¹ = x⁻¹ * e * x⁻¹ * e⁻¹ := by group
-        rw [e2, e3, e4, hbinv]
-        group
-  rw [hcomm] at hle
-  exact fun e he => (hle he).2
-
-theorem eq_of_card_eq_two {Γ : Type*} [Group Γ] (h : Nat.card Γ = 2) {a b : Γ} (ha : a ≠ 1)
-    (hb : b ≠ 1) : a = b := by
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : Γ)).mp h
-  rw [huniq a ha, huniq b hb]
 
 end General
 
@@ -211,14 +157,14 @@ theorem oddCoreIn_eq [Finite W] (hS : OfourStruct X L₁ L₂ t) {X' : Subgroup 
     oddCoreIn X' = P := by
   apply le_antisymm
   · intro x hx
-    have hxX' : x ∈ X' := oddCoreIn_le X' hx
+    have hxX' : x ∈ X' := E3.oddCoreIn_le X' hx
     have hxX : x ∈ X := ((hX' x).mp hxX').1
     have hodd : Odd (orderOf x) :=
       (odd_card_oddCoreIn X').of_dvd_nat (Subgroup.orderOf_dvd_natCard (oddCoreIn X') hx)
     obtain ⟨l₁, hl₁, l₂, hl₂, rfl, hl₁3, hl₂3⟩ := hS.odd_decomp (hS.odd_mem_sup hxX hodd) hodd
     refine (hP _).mpr ⟨hxX, ?_⟩
     rw [Commute.mul_pow (hS.comm _ hl₁ _ hl₂), hl₁3, hl₂3, one_mul]
-  · exact le_oddCoreIn_of_normalizes (cubeSub_le_of_rank hexp hP hX')
+  · exact SBd14.le_oddCoreIn_of_normalizer (cubeSub_le_of_rank hexp hP hX')
       (normalizes_cubeSub hP (fun g hg => ((hX' g).mp hg).1)) (odd_card_cubeSub hP)
 
 end Struct
@@ -268,7 +214,7 @@ theorem exists_fixed_vector_of_ofourStruct [Finite W] (hS : OfourStruct X L₁ L
     by_cases hx1 : x = 1
     · exact Or.inl hx1
     · right
-      have := eq_of_card_eq_two hB₀ (a := (⟨x, hx⟩ : B₀)) (b := ⟨b, hbB⟩)
+      have := eq_of_ne_one_of_card_two hB₀ (a := (⟨x, hx⟩ : B₀)) (b := ⟨b, hbB⟩)
         (fun h => hx1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
       exact congrArg Subtype.val this
   have hbX' : b ∈ X' := hB₀le hbB
@@ -314,7 +260,7 @@ theorem exists_fixed_vector_of_ofourStruct [Finite W] (hS : OfourStruct X L₁ L
       have : (a₁ : MulAut W)⁻¹ ∈ L₁ ⊓ L₂ := ⟨L₁.inv_mem a₁.2, hmem⟩
       rw [hS.Linf, Subgroup.mem_bot, inv_eq_one] at this
       exact ha₁1 this
-  obtain ⟨l₁, hl₁, l₂, hl₂, hbl⟩ := exists_mul_of_mem_sup_of_commute hS.comm hbN
+  obtain ⟨l₁, hl₁, l₂, hl₂, hbl⟩ := mem_sup_of_comm hS.comm hbN
   by_cases hl₁1 : l₁ = 1
   · have hl₂1 : l₂ ≠ 1 := by
       intro h

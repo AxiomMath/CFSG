@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.Foundations.NormalHallContainsPiSubgroups
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 open Pointwise
 
@@ -32,7 +34,7 @@ theorem natCard_sup_eq_mul_of_coprime {N A : Subgroup X} [N.Normal]
     Nat.card (N ⊔ A : Subgroup X) = Nat.card N * Nat.card A := by
   have hbot : (N ⊓ A : Subgroup X) = ⊥ :=
     disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard h)
-  have key := natCard_mul_mul_natCard_inf N A
+  have key := card_setMul_mul_card_inf N A
   rw [hbot, Subgroup.card_bot, mul_one] at key
   have hset : ((N ⊔ A : Subgroup X) : Set X) = (N : Set X) * (A : Set X) := N.normal_mul A
   calc Nat.card (N ⊔ A : Subgroup X) = Nat.card ((N : Set X) * (A : Set X)) :=
@@ -43,7 +45,7 @@ theorem index_subgroupOf_sup_eq_natCard [Finite X] {N A : Subgroup X} [N.Normal]
     (h : (Nat.card N).Coprime (Nat.card A)) :
     (N.subgroupOf (N ⊔ A)).index = Nat.card A := by
   have hcard := Subgroup.index_mul_card (N.subgroupOf (N ⊔ A : Subgroup X))
-  rw [natCard_subgroupOf_of_le (le_sup_left : N ≤ N ⊔ A), natCard_sup_eq_mul_of_coprime h,
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_left : N ≤ N ⊔ A), natCard_sup_eq_mul_of_coprime h,
     mul_comm (Nat.card N)] at hcard
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard
 
@@ -52,7 +54,7 @@ theorem isHallPiSubgroup_subgroupOf_sup [Finite X] {N A : Subgroup X} {p n : ℕ
     IsHallPiSubgroup {q : ℕ | q.Prime ∧ q ≠ p} (N.subgroupOf (N ⊔ A)) := by
   have hcop : (Nat.card N).Coprime (Nat.card A) := by rw [hA]; exact hN.pow_right n
   refine ⟨isPiSubgroup_compl_singleton_of_coprime (by
-    rw [natCard_subgroupOf_of_le (le_sup_left : N ≤ N ⊔ A)]; exact hN), fun q hq => ?_⟩
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_left : N ≤ N ⊔ A)]; exact hN), fun q hq => ?_⟩
   rw [index_subgroupOf_sup_eq_natCard hcop, hA, Nat.primeFactors_pow _ (by
     rintro rfl; simp at hq), hp.primeFactors, Finset.mem_singleton] at hq
   simp [hq]
@@ -70,7 +72,7 @@ theorem commutator_le_of_sup_normal_of_coprime [Finite X] {N A Y : Subgroup X} {
   have hHall := isHallPiSubgroup_subgroupOf_sup hp hN hA (A := A)
   have hpi : IsPiSubgroup {q : ℕ | q.Prime ∧ q ≠ p}
       ((⁅Y, A⁆ : Subgroup X).subgroupOf (N ⊔ A)) :=
-    isPiSubgroup_compl_singleton_of_coprime (by rw [natCard_subgroupOf_of_le hle]; exact hcopC)
+    isPiSubgroup_compl_singleton_of_coprime (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hle]; exact hcopC)
   exact le_of_subgroupOf_le_subgroupOf hle le_sup_left (hHall.le_of_isPiSubgroup hpi)
 
 theorem commutator_le_of_sup_normal_of_isPGroup [Finite X] {N A Y : Subgroup X} {p : ℕ}

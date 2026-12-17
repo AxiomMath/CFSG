@@ -119,7 +119,7 @@ public theorem secondCase_a7_U_inter_M_isPGroup_three
         (b * k * b⁻¹) hconj
       simpa [mul_assoc] using hback
   have hBnormF : B ≤ Subgroup.normalizer (F : Set G) :=
-    hBleM.trans (le_normalizer_of_isNormalIn hFnormalM)
+    hBleM.trans (le_normalizer_of_isNormalIn_local hFnormalM)
   have hBcentK : B ≤ Subgroup.centralizer (K : Set G) :=
     odd_subgroup_le_centralizer_of_le_normalizer_card_three
       B K hBodd hKcard hBnormK
@@ -134,7 +134,7 @@ public theorem secondCase_a7_U_inter_M_isPGroup_three
   have hFUp : IsPGroup 3 c.FU :=
     secondCase_a7_fitting_isPGroup_three hmin c w d hA7 hmodel
   have hFnil : Group.IsNilpotent c.FU :=
-    fittingSubgroupOf_isNilpotent c.U
+    fittingSubgroupOf_isNilpotent_local c.U
   let : Group.IsNilpotent c.FU := hFnil
   have hYleFU : Y ≤ c.FU := inf_le_left
   have hYsub : (Y.subgroupOf c.FU).IsSubnormal :=
@@ -175,7 +175,7 @@ public theorem secondCase_a7_U_inter_M_isPGroup_three
     have hFUnormalU : IsNormalIn c.FU c.U :=
       fittingSubgroupOf_isNormalIn c.U
     have hPnormFU : P ≤ Subgroup.normalizer (c.FU : Set G) :=
-      hPleU.trans (le_normalizer_of_isNormalIn hFUnormalU)
+      hPleU.trans (le_normalizer_of_isNormalIn_local hFUnormalU)
     have hPcentY : P ≤ Subgroup.centralizer (Y : Set G) :=
       hPleB.trans hBcentY
     have hcop : Nat.Coprime (Nat.card P) (Nat.card c.FU) :=

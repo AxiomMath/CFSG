@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812ProofFinal
 import CFSG.RankThree.PartTwo.Sec10.Item105
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -26,7 +28,7 @@ theorem isMaxPSub_top_of_normalizer_le {P Q : Subgroup G}
   refine ⟨le_top, hP.2.1, fun S hS hPS _ => ?_⟩
   by_contra hne
   have hlt : P < S := lt_of_le_of_ne hPS (Ne.symm hne)
-  obtain ⟨x, hxS, hxP, hxN⟩ := Sec10.exists_mem_normalizer_not_mem_of_lt_of_isPGroup hS hlt
+  obtain ⟨x, hxS, hxP, hxN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hS hlt
   set T := P ⊔ Subgroup.zpowers x with hT
   have hTS : T ≤ S := sup_le hPS ((Subgroup.zpowers_le).mpr hxS)
   have hTQ : T ≤ Subgroup.normalizer (Q : Set G) := sup_le hP.1 ((Subgroup.zpowers_le).mpr (hN hxN))
@@ -56,7 +58,7 @@ theorem commutator_mem_and_mem_cosets {P V : Subgroup G} (hP : IsPGroup 3 P) (hV
     rw [h] at hcard
     have hPpos : 0 < Nat.card P := Nat.card_pos
     omega
-  obtain ⟨x, hxP, hxV, hxN⟩ := Sec10.exists_mem_normalizer_not_mem_of_lt_of_isPGroup hP hVlt
+  obtain ⟨x, hxP, hxV, hxN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hP hVlt
   set N := Subgroup.normalizer (V : Set G) ⊓ P with hNdef
   have hVN : V ≤ N := le_inf Subgroup.le_normalizer hVP
   have hNP : N ≤ P := inf_le_right
@@ -155,10 +157,10 @@ theorem exists_mem_normalizer_conj_eq_of_weaklyClosed (P : Sylow 3 G) {A : Subgr
   have hAp : IsPGroup 3 A := P.isPGroup.to_le hAP
   have hAgp : IsPGroup 3 (A.map (MulAut.conj g).toMonoidHom) := hAp.map _
   obtain ⟨S, hAS⟩ := (hAp.comap_of_injective C.subtype C.subtype_injective).exists_le_sylow
-  obtain ⟨c, hc⟩ := KFacts.exists_conj_mem_sylow S
+  obtain ⟨c, hc⟩ := exists_conj_le S
     (hAgp.comap_of_injective C.subtype C.subtype_injective)
   have hSp : IsPGroup 3 ((S : Subgroup C).map C.subtype) := S.isPGroup.map _
-  obtain ⟨h, hh⟩ := KFacts.exists_conj_mem_sylow P hSp
+  obtain ⟨h, hh⟩ := exists_conj_le P hSp
   have hAhP : A.map (MulAut.conj h).toMonoidHom ≤ P := by
     rintro _ ⟨z, hz, rfl⟩
     exact hh _ ⟨⟨z, hAC hz⟩, hAS (Subgroup.mem_subgroupOf.mpr hz), rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L2UnbA
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -11,24 +12,11 @@ namespace L2Unb
 
 open CFSG GorensteinWalter Subgroup AutL2Facts CFSG.ComponentClassification.GrSLit
 
-theorem ringAut_eq_one {F : Type} [Field F] {p : ℕ} (hp : p.Prime) (hF : Nat.card F = p)
-    (σ : F ≃+* F) : σ = 1 := by
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
-      (le_refl 1) (by rw [hF, pow_one])
-  have : Subsingleton (F ≃+* F) := (Nat.card_eq_one_iff_unique.1 hcard).1
-  exact Subsingleton.elim _ _
-
-theorem isKleinFour_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) [hY : IsKleinFour Y] :
-    IsKleinFour X :=
-  ⟨by rw [Nat.card_congr e.toEquiv]; exact hY.card_four,
-    by rw [Monoid.exponent_eq_of_mulEquiv e]; exact hY.exponent_two⟩
-
 theorem factorization_card_five {F : Type} [Field F] [Finite F]
     (hodd : IsOddPrimePower (Nat.card F)) (h5 : Nat.card F = 5) :
     (Nat.card (PSL2 F)).factorization 2 = 2 := by
   rw [psl2_card_formula F hodd, h5, show 5 * (5 ^ 2 - 1) / 2 = 2 ^ 2 * 15 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -36,7 +24,7 @@ theorem factorization_card_seven {F : Type} [Field F] [Finite F]
     (hodd : IsOddPrimePower (Nat.card F)) (h7 : Nat.card F = 7) :
     (Nat.card (PSL2 F)).factorization 2 = 3 := by
   rw [psl2_card_formula F hodd, h7, show 7 * (7 ^ 2 - 1) / 2 = 2 ^ 3 * 21 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

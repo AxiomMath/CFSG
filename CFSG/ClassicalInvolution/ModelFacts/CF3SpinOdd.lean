@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinOdd
 public import CFSG.ClassicalInvolution.ModelFacts.CF3B
 public import CFSG.ClassicalInvolution.ModelFacts.CF3Spin
 public import CFSG.ClassicalInvolution.Asc77.AscR10E5
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -84,7 +85,7 @@ theorem commutingFundamentalGeneration3_pOmegaOdd (h3 : p ^ e = 3) {n : ℕ}
     gen3_of_mem_longestFundamental3 (t := .POmegaOdd) h3 trivial hadm (by decide) (by decide)
       (fundamentalSubgroups_subset_longest (by decide) (by decide) _ hR)
   have hk3 : ∀ x ∈ (spinAction (quadOdd n (GaloisField p e))).ker, x ^ 3 = 1 → x = 1 :=
-    fun x hx hx3 => eq_one_of_sq_eq_one_of_pow_three (OrthAut.odd_hker2 h2 n x hx) hx3
+    fun x hx hx3 => eq_one_of_sq_cube (OrthAut.odd_hker2 h2 n x hx) hx3
   have hlong : ∀ k : Fin (Generic.modelUniv .POmegaOdd n p e Fact.out).D.rank, k.val + 1 < n →
       Generic.IsLongestRoot (Generic.modelUniv .POmegaOdd n p e Fact.out).D (Pi.single k 1) :=
     fun k hk => isLongestRoot_single .POmegaOdd n p e Fact.out trivial hadm k hk

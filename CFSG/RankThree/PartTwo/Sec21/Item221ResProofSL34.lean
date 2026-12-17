@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec21.Star22Theorem3
 import CFSG.RankThree.PartTwo.Sec21.Item221ResProofThree
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem le_centralizer_theta [Finite G] {A E U L : Subgroup G} {c : G}
   have hcomm : ⁅T, A⁆ = ⊥ := by
     have hTA : ⁅T, A⁆ ≤ T :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp (le_normalizer_theta hAL)
-    apply eq_bot_of_isPGroup_two_of_odd (hθ.to_le hTA)
+    apply eq_bot_of_two_group_odd (hθ.to_le hTA)
     exact Odd.of_dvd_nat (hpair.mem_S.2.1 c hcA hpairs.2.1) (Subgroup.card_dvd_of_le
       (Subgroup.commutator_mono (theta_le_theta_centralizer hLc) le_rfl))
   intro a ha

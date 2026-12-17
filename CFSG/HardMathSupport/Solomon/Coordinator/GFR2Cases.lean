@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2Defs
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProofTriple
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -97,14 +100,10 @@ theorem gfr2_central_of_cover {Y : Type} [Group Y] [Finite Y] {J₁ : Subgroup Y
   rw [hyz]
   exact hzc
 
-theorem gfr2_card_alt_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem gfr2_card_isHatSix {X : Type*} [Group X] (h : IsHatSix X) : Nat.card X = 1080 := by
   obtain ⟨-, hZ, ⟨e⟩⟩ := h
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
-  rw [hZ, Nat.card_congr e.toEquiv, gfr2_card_alt_six] at h1
+  rw [hZ, Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   omega
 
 theorem gfr2_nat_card_center_of_cases {X : Type*} [Group X] (h : IsHatON X ∨ IsHatSix X) :
@@ -127,7 +126,7 @@ theorem gfr2_cases (hR1 : GapFinalLayerON) (hOG : UniquenessMaximal.InputONGroup
   set x : MulAut Y := MulAut.conj y with hx
   have hx3 : x ^ 3 = 1 := by rw [hx, ← map_pow, hy3, map_one]
   have hx1 : x ≠ 1 := fun h =>
-    hyc (CFSG.RankThree.PartTwo.Sec10.Step1012ClaimKProof.conj_eq_one_iff.1 h)
+    hyc (ii4_conj_eq_one_iff_mem_center.1 h)
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hfix : Lemma510Ns.fixSub x = Subgroup.centralizer ({y} : Set Y) := by
     ext z

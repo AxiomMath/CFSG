@@ -3,6 +3,8 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTA7KSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoInputs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -59,14 +61,6 @@ theorem mvK_mBits (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
 theorem bitsV_inj : ∀ u v : Fin 3 → ZMod 2, bitsV u = bitsV v → u = v := by
   decide
 
-theorem brec_beq (x w a b : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) a b (Nat.beq x w) = if x = w then b else a := by
-  by_cases h : x = w
-  · subst h
-    simp [Nat.beq_refl]
-  · rw [beq_false h]
-    simp [h]
-
 theorem idxK_eq (V : List ℕ) (w : ℕ) : idxK V w =
     if getK V 0 = w then 0 else if getK V 1 = w then 1 else if getK V 2 = w then 2 else
     if getK V 3 = w then 3 else if getK V 4 = w then 4 else if getK V 5 = w then 5 else 6 := by
@@ -84,7 +78,7 @@ theorem getK_getD : ∀ (l : List ℕ) (i : ℕ), getK l i = l.getD i 0
     cases i with
     | zero => rfl
     | succ i =>
-      rw [beq_false (Nat.succ_ne_zero i), getK_getD l]
+      rw [nbeqF (Nat.succ_ne_zero i), getK_getD l]
       rfl
 
 theorem getK_bits {vec : Fin 7 → Fin 3 → ZMod 2} {V : List ℕ}
@@ -132,7 +126,7 @@ theorem rho7_sound (C : List Lvl) (hI : chainInj 7 C = true) (G : List Seven.P7)
   rw [P.andB_iff, P.andB_iff, P.allN_iff, map_code7] at h
   obtain ⟨hok, hb, hall⟩ := h
   have hm := hall (mBits g) (mBits_lt g)
-  rw [P.impB_iff, P.beq_iff, rhoK_mBits hv] at hm
+  rw [P.impB_iff, beq_eq_true, rhoK_mBits hv] at hm
   have := hm (detK2_mBits (Matrix.SpecialLinearGroup.det_coe g))
   rw [Std.HashSet.contains_iff_mem, bfsSet7_eq]
   exact (repM_mem (idxInj7 hok hI _) (rep7 hok hI _ d hb) _).1 this

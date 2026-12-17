@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.HyperOuterFieldAut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_inf_eq_of_fieldAutData_outer (hC : Subgroup.centralizer (K : Set Y)
       refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hFa.2 x (hF₁F hx)⟩
       have h1 := congrArg Subtype.val (hFa.1.is_comm.comm (⟨a, hF₁F a.2⟩ : F) ⟨b, hF₁F b.2⟩)
       exact h1
-    have hinj := conjNormal_injective (K := K) hC
+    have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
     have hE' : CFSG.IsElementaryAbelian p (F₁.map (MulAut.conjNormal : Y →* MulAut K)) :=
       (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mpr
         (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hF₁a _)
@@ -75,7 +76,7 @@ theorem hyperGen_of_fieldAutData_outer (hC : Subgroup.centralizer (K : Set Y) = 
     (hF : FieldAutData K p) (hP : FixPlaneGen K p) {E : Subgroup Y} (hE : IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 3) (hout : ¬ E ≤ K) : HyperGen p K E := by
   have hp : p.Prime := Fact.out
-  have hinj := conjNormal_injective (K := K) hC
+  have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
   have hAc := card_inf_eq_of_fieldAutData_outer hC hF hE hEc hout
   obtain ⟨x, hxE, hxK⟩ : ∃ x ∈ E, x ∉ K := by
     by_contra hcon

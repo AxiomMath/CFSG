@@ -6,6 +6,8 @@ import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpCoreA
 import CFSG.RankThree.PartTwo.Sec16.Item167StepsProof
 import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_mem_normalizer_inv_mul_mem (hSz : KFacts.KPSz) (hR : TheoremFourH
     exact hOodd
   have hker : ∀ {Q : Subgroup ↥U}, IsPGroup 2 Q → ∀ x ∈ Q, x ∈ N' → x = 1 :=
     fun hQ x hxQ hxN => eq_one_of_isPGroup_two_of_coprime hQ hN'card hxQ hxN
-  obtain ⟨P, hP⟩ := sylow_of_fusionIsSylowIn hsyl
+  obtain ⟨P, hP⟩ := Proof1424Steps.sylow_of_fusionIsSylowIn hsyl
   have hrange : incl.range = T.subgroupOf U := by
     ext x
     constructor
@@ -326,7 +328,7 @@ theorem stellmacherSub_le_centralizer_pCoreOf {A : Subgroup G} {c : G} {L Y₀ :
     obtain ⟨l, hl⟩ := IsPGroup.iff_card.mp hA.isPGroup
     rw [hk, hl]
     exact Nat.Coprime.pow l k (by norm_num)
-  have hfac := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.CoreA.le_commutator_sup_inf_centralizer
+  have hfac := Quasithin.H13.S126Cop.le_comm_sup_inf
     hAC hCsol hcop
   have hAZ : A ≤ Subgroup.centralizer (Z : Set G) :=
     (le_centralizer_pPrimeCoreOf h.toSec15R h149 h146 hŶ).trans
@@ -334,7 +336,7 @@ theorem stellmacherSub_le_centralizer_pCoreOf {A : Subgroup G} {c : G} {L Y₀ :
   have hCZ : C ≤ Subgroup.normalizer (Z : Set G) :=
     (hCS.trans hSŶ).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf p Ŷ)
   have hNZ : C ≤ Subgroup.normalizer (Subgroup.centralizer (Z : Set G) : Set G) :=
-    Sec16.le_normalizer_centralizer_of_le_normalizer hCZ
+    le_normalizer_centralizer_of_le_normalizer hCZ
   have hcomm : ⁅C, A⁆ ≤ Subgroup.centralizer (Z : Set G) := by
     rw [Subgroup.commutator_le]
     intro g hg a ha
@@ -343,15 +345,5 @@ theorem stellmacherSub_le_centralizer_pCoreOf {A : Subgroup G} {c : G} {L Y₀ :
       (Subgroup.mem_normalizer_iff.mp (hNZ hg) a).mp (hAZ ha)
     exact mul_mem h1 (inv_mem (hAZ ha))
   exact hfac.trans (sup_le hcomm hCA)
-
-omit [Finite G] in
-theorem le_normalizer_inf {X H K : Subgroup G} (hH : X ≤ Subgroup.normalizer (H : Set G))
-    (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := fun _g hg =>
-  Subgroup.mem_normalizer_iff.mpr fun x =>
-    ⟨fun hx => ⟨(Subgroup.mem_normalizer_iff.mp (hH hg) x).mp hx.1,
-        (Subgroup.mem_normalizer_iff.mp (hK hg) x).mp hx.2⟩,
-      fun hx => ⟨(Subgroup.mem_normalizer_iff.mp (hH hg) x).mpr hx.1,
-        (Subgroup.mem_normalizer_iff.mp (hK hg) x).mpr hx.2⟩⟩
 
 end CFSG.RankThree.PartTwo.Sec17.Proof174Host

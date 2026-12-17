@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139E
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139G
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenHyp139N3Layer
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBetaCA
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -38,9 +39,9 @@ theorem Std139.lemmaK (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
   set K' : Subgroup (MulAut W) := K.map (MulAut.conj g).toMonoidHom with hK'def
   have hne : K' ≠ K := by simpa [hK'def] using hneMap
   have hK'comp : IsComponentOf K' G :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK hg
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK hg
   have hcommKK' : ⁅K, K'⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hK hK'comp (Ne.symm hne)
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hK hK'comp (Ne.symm hne)
   have hcommXK' : ⁅X, K'⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x hx

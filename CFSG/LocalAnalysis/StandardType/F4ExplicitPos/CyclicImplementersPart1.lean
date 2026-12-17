@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.RootAut.Count
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart7
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTwRigidLang
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanDiagOuterE6Adj
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 
@@ -74,65 +75,13 @@ def goodWeylSubgroup
     rw [hrepr]
     exact mul_mem (inv_mem ((le_sup_left : torusGroup τ K ≤ toralRootGroup τ K a) hk)) (inv_mem hu)
 
-theorem canonicalRep_conj_simple_mem_good
-    {a : Fin τ.rank → Kˣ} {w : WeylGroup τ} {i : Fin τ.rank}
-    (hα : w • (Pi.single i 1 : Fin τ.rank → ℤ) ∈ rootCharKernel a) :
-    canonicalRep (coxeterSystem τ) K (w * simple τ i * w⁻¹) ∈ toralRootGroup τ K a := by
-  set n := canonicalRep (coxeterSystem τ) K w
-  set α : Fin τ.rank → ℤ := w • (Pi.single i 1 : Fin τ.rank → ℤ)
-  have hnegα : -α ∈ rootCharKernel a := by
-    refine ⟨IsRoot.neg hα.1, ?_⟩
-    rw [← zero_sub, rootChar_sub, rootChar_zero, hα.2, inv_one, mul_one]
-  have hmapx := (canonical_weyl_root_transport τ K).2.1 w _ (isRoot_single τ i)
-  have hmapy := (canonical_weyl_root_transport τ K).2.1 w _ (IsRoot.neg (isRoot_single τ i))
-  rw [smul_neg] at hmapy
-  have hU : ∀ β ∈ rootCharKernel a, rootSubgroup τ K β ≤ toralRootGroup τ K a := fun β hβ =>
-    (le_iSup₂_of_le (f := fun γ (_ : γ ∈ rootCharKernel a) => rootSubgroup τ K γ) β hβ
-      le_rfl).trans le_sup_right
-  have hx : ∀ c : K, n * xUnit τ K i c * n⁻¹ ∈ toralRootGroup τ K a := fun c => by
-    refine hU α hα ?_
-    rw [← hmapx]
-    exact ⟨_, xUnit_mem_rootSubgroup i c, rfl⟩
-  have hy : ∀ c : K, n * yUnit τ K i c * n⁻¹ ∈ toralRootGroup τ K a := fun c => by
-    refine hU (-α) hnegα ?_
-    rw [← hmapy]
-    exact ⟨_, yUnit_mem_rootSubgroup i c, rfl⟩
-  have hm : n * weylElt τ K i 1 * n⁻¹ ∈ toralRootGroup τ K a := by
-    rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
-    have e : n * (xUnit τ K i ((1 : Kˣ) : K) *
-        yUnit τ K i (-(((1 : Kˣ)⁻¹ : Kˣ) : K)) * xUnit τ K i ((1 : Kˣ) : K)) * n⁻¹ =
-        (n * xUnit τ K i ((1 : Kˣ) : K) * n⁻¹) *
-          (n * yUnit τ K i (-(((1 : Kˣ)⁻¹ : Kˣ) : K)) * n⁻¹) *
-            (n * xUnit τ K i ((1 : Kˣ) : K) * n⁻¹) := by group
-    rw [e]
-    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
-  have hN : (canonicalRep (coxeterSystem τ) K (w * simple τ i * w⁻¹))⁻¹ *
-      (n * weylElt τ K i 1 * n⁻¹) ∈ monomialSubgroup τ K :=
-    mul_mem (inv_mem (canonicalRep_mem_monomialSubgroup K _))
-      (mul_mem (mul_mem (canonicalRep_mem_monomialSubgroup K w)
-        (weylElt_mem_monomialSubgroup i))
-        (inv_mem (canonicalRep_mem_monomialSubgroup K w)))
-  have hmaps : MapsRootLines ((canonicalRep (coxeterSystem τ) K (w * simple τ i * w⁻¹))⁻¹ *
-      (n * weylElt τ K i 1 * n⁻¹)) 1 := by
-    have := (mapsRootLines_canonicalRep (R := K) (w * simple τ i * w⁻¹)).inv.mul
-      (((mapsRootLines_canonicalRep (R := K) w).mul (mapsRootLines_weylElt i)).mul
-        (mapsRootLines_canonicalRep (R := K) w).inv)
-    rwa [inv_mul_cancel] at this
-  have hT := mem_torusGroup_of_mapsRootLines_one hN hmaps
-  have e : canonicalRep (coxeterSystem τ) K (w * simple τ i * w⁻¹) =
-      (n * weylElt τ K i 1 * n⁻¹) *
-        ((canonicalRep (coxeterSystem τ) K (w * simple τ i * w⁻¹))⁻¹ *
-          (n * weylElt τ K i 1 * n⁻¹))⁻¹ := by group
-  rw [e]
-  exact mul_mem hm (inv_mem ((le_sup_left : torusGroup τ K ≤ toralRootGroup τ K a) hT))
-
 theorem kernelReflectionGroup_le_goodWeylSubgroup
     (a : Fin τ.rank → Kˣ) :
     kernelReflectionGroup a ≤ goodWeylSubgroup a := by
   unfold kernelReflectionGroup
   refine (Subgroup.closure_le (goodWeylSubgroup a)).2 ?_
   rintro r ⟨w, i, hα, rfl⟩
-  exact canonicalRep_conj_simple_mem_good hα
+  exact LieType.Chevalley.canonicalRep_conj_simple_mem hα
 
 section ComponentTorus
 
@@ -163,25 +112,11 @@ theorem graphTorusHom_apply_good {r : ℕ} (γ : Fin r → Fin τ.rank → ℤ) 
       z * rootDiagUnit τ (graphTorusChar γ fun j => (u j : Lˣ)) * z⁻¹ :=
   rfl
 
-theorem rootChar_graphTorusChar_good
-    {r : ℕ} {γ : Fin r → Fin τ.rank → ℤ}
-    (hγ : ∀ j, IsRoot τ (γ j)) (u : Fin r → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (graphTorusChar γ u) v = ∏ j, u j ^ corootPair (γ j) v := by
-  simp only [rootChar, graphTorusChar]
-  rw [show (∏ i, (∏ j, u j ^ corootPair (γ j) (Pi.single i 1)) ^ v i) =
-      ∏ i, ∏ j, u j ^ (v i * corootPair (γ j) (Pi.single i 1)) by
-    refine Finset.prod_congr rfl fun i _ => ?_
-    rw [← Finset.prod_zpow]
-    refine Finset.prod_congr rfl fun j _ => ?_
-    rw [← zpow_mul, mul_comm], Finset.prod_comm]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  rw [corootPair_eq_sum (hγ j) v, graphTorus_zpow_sum]
-
 theorem rootDiagUnit_graphTorusChar_mulSingle_good
     {τ : Tag} {r : ℕ}
     {γ : Fin r → Fin τ.rank → ℤ} (hγ : ∀ j, IsRoot τ (γ j)) (j : Fin r) (t : Lˣ) :
     rootDiagUnit τ (graphTorusChar γ (Pi.mulSingle j t)) = rootSL2 τ L (γ j) (HSL t) := by
-  rw [rootSL2_HSL_eq (hγ j)]
+  rw [LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hγ j)]
   congr 1
   funext i
   simp only [graphTorusChar]
@@ -283,7 +218,7 @@ theorem exists_torus_char_interpolation_good
       (fun k => c (ν k)) ν
     rw [hsum]
     simpa using h
-  rw [rootChar_graphTorusChar_good (γ := ν) (u := t) (v := α)
+  rw [HardMathSupport.Timmesfeld.CrossChar.rootChar_graphTorusChar (γ := ν) (u := t) (v := α)
     (hγ := fun j => simpleRoots_isRoot (e j).2)]
   calc ∏ j, t j ^ corootPair (ν j) α
       = ∏ j, t j ^ (∑ k : Fin Δ.card, c (ν k) * corootPair (ν j) (ν k)) := by
@@ -302,7 +237,7 @@ theorem exists_torus_char_interpolation_good
     _ = rootChar l α := by
         rw [hsum, rootChar_sum]
         refine Finset.prod_congr rfl fun k _ => ?_
-        rw [rootChar_zsmul]
+        rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
 
 end ComponentTorus
 end CFSG.StandardType.F4ExplicitPos.CyclicImplementers

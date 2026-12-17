@@ -169,7 +169,7 @@ theorem quasisimple_of_surjective {G H : Type*} [Group G] [Group H]
     (hquasisimple : IsQuasisimple G) (quotient : G →* H)
     (hsurjective : Function.Surjective quotient) (hcentralKernel : quotient.ker ≤ Subgroup.center G) :
     IsQuasisimple H :=
-  Components.quasisimple_of_equiv (QuotientGroup.liftEquiv quotient.ker hsurjective rfl).symm
+  Open.IsQuasisimple.of_mulEquiv (QuotientGroup.liftEquiv quotient.ker hsurjective rfl).symm
     (Quasisimple.central_quotient hquasisimple quotient.ker hcentralKernel)
 
 theorem residual_eq_top_of_two_kernel {G H : Type*} [Group G] [Finite G] [Group H]

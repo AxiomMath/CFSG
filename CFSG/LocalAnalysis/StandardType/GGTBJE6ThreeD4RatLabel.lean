@@ -60,7 +60,7 @@ theorem e6D4_label_of_rationalComponent
       · intro hz
         exact ⟨PUnit.unit, hz.symm⟩
     rw [hrange]
-    exact CFSG.HardMathSupport.Dickson.Sec6.isComponentOf_rationalComponent S hT i hqi
+    exact HardMathSupport.Dickson.Sec6.Up34Exc.isComponentOf_rationalComponent S hT i hqi
   obtain ⟨i', hi'⟩ := exists_componentRoots_eq (kernelRoots_famChar_punit_eq a).symm i
   have hspan : rationalComponent S.ρ S.Γ (rootCharHom a) i ≤
       rootSpan Tag.E6 L (famOrbit S.ρ a' i') := by

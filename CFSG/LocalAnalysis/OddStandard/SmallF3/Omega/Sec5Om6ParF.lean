@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Om6ParV
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Om6ParY
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888ParF5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +77,7 @@ theorem asc82FactOm6Par_of (hS : Asc82SchurU43) : Asc82FactOm6Par := by
   have hK₁L : K₁ ≤ L := hK₁.2.1.trans inf_le_left
   have hK₂L : K₂ ≤ L := hK₂.2.1.trans inf_le_left
   have hz' : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have htt : ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *
       ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, hz', map_one]

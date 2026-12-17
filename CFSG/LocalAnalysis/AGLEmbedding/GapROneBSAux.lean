@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -77,7 +79,7 @@ theorem TwoLocalPhaseThree.preimage_le_inf {M H : Subgroup G}
     (hT : T ≤ barM M (H ⊓ M)) :
     (T.comap (QuotientGroup.mk' (CFSG.pCore 2 ↥M))).map M.subtype ≤ H ⊓ M := by
   have hQK : pCoreOf 2 M ≤ H ⊓ M :=
-    le_inf ((h.twoCore_M_le h.twoCore_inf).trans (pCoreOf_le 2 H)) (pCoreOf_le 2 M)
+    le_inf ((h.twoCore_M_le h.twoCore_inf).trans (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H)) (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)
   rintro _ ⟨m, hm, rfl⟩
   obtain ⟨k, hk, hkm⟩ := hT hm
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥M) (k⁻¹ * m) = 1 := by
@@ -147,7 +149,7 @@ theorem TwoLocalPhaseThree.le_pCore_of_forall_le_centralizer {M H X : Subgroup G
       ⟨1, Subtype.ext (by simpa using hXe.2 x x.2)⟩
     refine le_pCore_of_le_centralizer_components hXp hcomp fun l hl => ?_
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     by_cases hlp : l = p
     · rw [hlp, hOp]
@@ -250,7 +252,7 @@ theorem D1L2Data.four_le_pRank_oddCore {p n : ℕ} [Fact p.Prime] {P : Sylow p G
   have hrank : r ≤ Open.pRank s Sg := by
     refine stmtOddCoreRank hs hs2 hp hsp hr Sg (barM M X) (mk ⟨t, htM⟩)
       CFSG.pCore_isPGroup (le_top.trans hSgN) h.isElemAbelian_barM ?_
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htX) (fun k hk Y₀ hY₀ hkY₀ => ?_)
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) (fun k hk Y₀ hY₀ hkY₀ => ?_)
       hns
     · rw [h.card_barM]
       exact Nat.pow_le_pow_right hp.pos (by omega)

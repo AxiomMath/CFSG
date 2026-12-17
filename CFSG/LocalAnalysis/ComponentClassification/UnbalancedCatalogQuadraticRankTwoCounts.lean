@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSubspaceCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,15 +19,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LocalAnalysis.ComponentIn
 section SquareRoot
 
 variable {K : Type*} [Field K]
-
-theorem eq_of_sq_eq_sq_charTwo [CharP K 2] {a b : K} (h : a ^ 2 = b ^ 2) : a = b := by
-  have h' : (a - b) ^ 2 = 0 := by
-    linear_combination h + (b ^ 2 - a * b) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h')
-
-theorem exists_sq_eq_charTwo [Finite K] [CharP K 2] (a : K) : ∃ s : K, s ^ 2 = a := by
-  obtain ⟨s, hs⟩ := isSquare_of_charTwo' a
-  exact ⟨s, by rw [hs, pow_two]⟩
 
 end SquareRoot
 
@@ -44,9 +41,9 @@ theorem card_singular_mul_card [Finite K] [CharP K 2] (Q : QuadraticForm K V)
     {S : Submodule K V} {u : V} (huS : u ∈ S) (hu : Q u = 1) (hSu : ∀ x ∈ S, polar Q x u = 0) :
     Nat.card {x : V // x ∈ S ∧ Q x = 0} * Nat.card K = Nat.card S := by
   choose rt hsq using fun a : K => exists_sq_eq_charTwo a
-  have hsq' : ∀ a, rt (a ^ 2) = a := fun a => eq_of_sq_eq_sq_charTwo (hsq _)
+  have hsq' : ∀ a, rt (a ^ 2) = a := fun a => sq_eq_sq_char_two (hsq _)
   have hQ : ∀ x ∈ S, ∀ a : K, Q (x + a • u) = Q x + a ^ 2 := fun x hx a => by
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, hu, polar_smul_right_eq, hSu x hx]
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, polar_smul_right_eq, hSu x hx]
     ring
   have h2 : ∀ (a : K) (w : V), w + a • u + a • u = w := fun a w => by
     rw [add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
@@ -68,17 +65,9 @@ theorem card_singular_mul_card [Finite K] [CharP K 2] (Q : QuadraticForm K V)
       rw [hza, hsq']
   · exact Subtype.ext (h2 _ _)
 
-theorem map_mem_singularSubspaces {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
-    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {k : ℕ} {M : Submodule K V}
-    (hM : M ∈ singularSubspaces Q k) : M.map (g : V →ₗ[K] V) ∈ singularSubspaces Q k := by
-  refine ⟨by rw [LinearEquiv.finrank_map_eq]; exact hM.1, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  rw [LinearEquiv.coe_coe, map_of_mem hg]
-  exact hM.2 x hx
-
 theorem map_inv_map (g : V ≃ₗ[K] V) (M : Submodule K V) :
     (M.map (g : V →ₗ[K] V)).map ((g⁻¹ : V ≃ₗ[K] V) : V →ₗ[K] V) = M := by
-  rw [← map_mul_linearEquiv, inv_mul_cancel]
+  rw [← map_coe_mul, inv_mul_cancel]
   exact Submodule.map_id M
 
 theorem le_orthogonal_of_singular [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -239,7 +228,7 @@ theorem eichler_rankTwo_apply (hu : quadPlus 4 K u = 1) (hv : quadPlus 4 K v = 1
     rw [QuadraticMap.map_add (quadPlus 4 K), hu, hv, hB, add_zero]
     exact CharTwo.add_self_eq_zero 1
   have hru : polar (quadPlus 4 K) (u + v) u = 0 := by
-    rw [polar_add_left, polar_self_charTwo, polar_comm, hB, add_zero]
+    rw [polar_add_left, polar_self_char_two, polar_comm, hB, add_zero]
   rw [eichler_apply hr hru, polar_add_right, hu]
   set a := polar (quadPlus 4 K) x u
   set b := polar (quadPlus 4 K) x v
@@ -250,7 +239,7 @@ theorem eichler_rankTwo_apply (hu : quadPlus 4 K u = 1) (hv : quadPlus 4 K v = 1
 theorem quadPlus_smul_add_smul (hu : quadPlus 4 K u = 1) (hv : quadPlus 4 K v = 1)
     (hB : polar (quadPlus 4 K) u v = 0) (a b : K) :
     quadPlus 4 K (a • u + b • v) = (a + b) ^ 2 := by
-  rw [QuadraticMap.map_add (quadPlus 4 K), map_smul_eq_sq, map_smul_eq_sq, hu, hv,
+  rw [QuadraticMap.map_add (quadPlus 4 K), ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hu, hv,
     polar_smul_left_eq, polar_smul_right_eq, hB]
   linear_combination (-(a * b)) * (CharTwo.two_eq_zero : (2 : K) = 0)
 
@@ -286,10 +275,10 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
     rw [QuadraticMap.map_add Q, hu, hv, hB, add_zero]
     exact CharTwo.add_self_eq_zero 1
   have hru : polar Q (u + v) u = 0 := by
-    rw [polar_add_left, polar_self_charTwo, polar_comm, hB, add_zero]
+    rw [polar_add_left, polar_self_char_two, polar_comm, hB, add_zero]
   have hg : ∀ x, g x = x + polar Q x u • u + polar Q x v • v := eichler_rankTwo_apply hu hv hB
-  have huu : polar Q u u = 0 := polar_self_charTwo Q u
-  have hvv : polar Q v v = 0 := polar_self_charTwo Q v
+  have huu : polar Q u u = 0 := polar_self_char_two Q u
+  have hvv : polar Q v v = 0 := polar_self_char_two Q v
   have hvu : polar Q v u = 0 := by rw [polar_comm, hB]
   have hfix : ∀ x, g x = x ↔ polar Q x u = 0 ∧ polar Q x v = 0 := by
     intro x
@@ -361,14 +350,14 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
         rw [← hc, map_smul, ← hc, smul_smul] at h1
         have h2 : (c * c - 1) • x = 0 := by rw [sub_smul, h1, one_smul, sub_self]
         have h3 : c * c = 1 := sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right hx0)
-        exact eq_of_sq_eq_sq_charTwo (by rw [pow_two, h3, one_pow])
+        exact sq_eq_sq_char_two (by rw [pow_two, h3, one_pow])
       rw [hc1, one_smul] at hc
       rw [← hspan, span_singleton_le_iff_mem, hmemS]
       exact (hfix x).1 hc.symm
     · intro hLS
       refine le_antisymm ?_ fun x hx => ⟨x, hx, (hfix x).2 ((hmemS x).1 (hLS hx))⟩
       rintro _ ⟨x, hx, rfl⟩
-      rw [LinearEquiv.coe_coe, (hfix x).2 ((hmemS x).1 (hLS hx))]
+      rw [LinearEquiv.coe_toLinearMap, (hfix x).2 ((hmemS x).1 (hLS hx))]
       exact hx
   have hcard1 : Nat.card {L // L ∈ singularSubspaces Q 1 ∧
       L.map (g : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = L} =
@@ -437,7 +426,7 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
         have hab : polar Q m v = polar Q m u := by
           rw [← sub_eq_zero, sub_eq_add_neg, CharTwo.neg_eq, add_comm]
           exact hmr
-        rw [LinearEquiv.coe_coe, hg, hab, add_assoc, ← smul_add]
+        rw [LinearEquiv.coe_toLinearMap, hg, hab, add_assoc, ← smul_add]
         exact M.add_mem hm (M.smul_mem _ hrM)
       exact eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq g M)
   have hr0 : u + v ≠ 0 := by
@@ -447,7 +436,7 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
   have hline : span K {u + v} ∈ singularSubspaces Q 1 :=
     ⟨finrank_span_singleton hr0, fun x hx => by
       obtain ⟨c, rfl⟩ := mem_span_singleton.1 hx
-      rw [map_smul_eq_sq, hr, mul_zero]⟩
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hr, mul_zero]⟩
   have hcard4 : Nat.card {M // M ∈ singularSubspaces Q 4 ∧
       M.map (g : (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) = M} =
       2 * (Nat.card K ^ 3 + Nat.card K ^ 2 + Nat.card K + 1) := by
@@ -462,14 +451,14 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
     have hL : (Nat.card (singularSubspaces (quadPlus 4 K) 1) : ℚ) =
         ((Nat.card K : ℚ) ^ 4 - 1) * ((Nat.card K : ℚ) ^ 3 + 1) / ((Nat.card K : ℚ) - 1) := by
       rw [card_singularSubspaces (K := K) (r := 4) (k := 1) (by norm_num),
-        prod_Icc_one_eq_prod_range]
+        prod_Icc_one_range]
       simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
       norm_num
     have hM : (Nat.card (singularSubspaces (quadPlus 4 K) 4) : ℚ) =
         2 * (((Nat.card K : ℚ) + 1) * ((Nat.card K : ℚ) ^ 2 + 1) *
           ((Nat.card K : ℚ) ^ 3 + 1)) := by
       rw [card_singularSubspaces_top (K := K) (r := 4) (by norm_num),
-        prod_Icc_one_eq_prod_range]
+        prod_Icc_one_range]
       simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
       norm_num
     set N := Nat.card {M // M ∈ singularSubspaces (quadPlus 4 K) 4 ∧ flag 4 K 1 ≤ M}
@@ -488,7 +477,7 @@ theorem even_split_eight_rank_two_elementary_fixed_counts {K : Type*} [Field K] 
       linear_combination hinc'
     exact_mod_cast key
   exact ⟨hr, hru, LinearMap.ext fun x => by
-      rw [LinearEquiv.coe_coe, eichler_apply hr hru]
+      rw [LinearEquiv.coe_toLinearMap, eichler_apply hr hru]
       rfl,
     eichler_mem_elementaryGroup Q _ _, hgg, hg1, hg, hcard1, hcard4,
     fun M => mem_singularSubspaces_iff_maximal⟩

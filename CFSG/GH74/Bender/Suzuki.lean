@@ -13,13 +13,11 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
+import CFSG.Shared.Open.Catalog
 
 public section
 
 namespace CFSG.GH74.Bender
-
-theorem szModel_eq_sz (n : ℕ) : CFSG.Theory.Comparator.SzModel n = CFSG.Open.Sz n :=
-  CFSG.Models.benderSzModel_eq_sz n
 
 theorem le_twoRank_sz {a : ℕ} (ha : 1 ≤ a) [Finite (CFSG.Open.Sz a)] :
     2 * a + 1 ≤ CFSG.Open.twoRank (CFSG.Open.Sz a) := by
@@ -47,3 +45,19 @@ theorem lieModel_twistedB2_of_mulEquiv_sz_one {G : Type} [Group G] (e : G ≃* C
   Or.inr (Or.inr (Or.inr ⟨rfl, rfl, suzukiModel_of_mulEquiv_sz le_rfl e⟩))
 
 end CFSG.GH74.Bender
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.LinkDisc.B2b
+open CFSG
+open CFSG.Open
+
+public theorem bender_of_fusionIsBenderGroup {X : Type} [Group X]
+    (h : fusionIsBenderGroup X) : CFSG.BenderSuzuki.IsBenderGroup X := by
+  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
+  · exact .isPSL2 f hf e
+  · exact .isPSU3 f hf
+      (e.trans (MulEquiv.subgroupCongr (CFSG.Models.benderPSU3Model_eq_psu3 f).symm))
+  · exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a).symm))
+
+end CFSG.ClassicalInvolution.Q3.TL4.LinkDisc.B2b

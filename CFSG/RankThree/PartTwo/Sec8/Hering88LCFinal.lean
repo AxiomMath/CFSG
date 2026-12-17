@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering88LCOuter
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofLink
 import CFSG.RankThree.PartTwo.Sec8.Hering88LCKSide
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -66,7 +69,7 @@ theorem kF88LinkCoreD83_of (h45 : Sec4.Item4_5) (h83 : Item83) (h418 : Item418Th
       have hzb := congrArg (fun φ : MulAut (Y ⧸ aschbacherSolvableCore 3 Y) =>
         φ (QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨z, hz⟩)) h1
       simp only [MulAut.one_apply] at hzb
-      rw [barAut_mk hdN hz (conj_mem_of_mem_normalizer hdN hz)] at hzb
+      rw [barAut_mk hdN hz (conj_mem_of_mem_normalizer' hdN hz)] at hzb
       have hθ := (QuotientGroup.eq_iff_div_mem).mp hzb
       exact ⟨_, hθ, by simp [div_eq_mul_inv]⟩
     exact Hering88C.a_not_mem_closure hF h
@@ -94,8 +97,8 @@ theorem kF88LinkCoreD83_of (h45 : Sec4.Item4_5) (h83 : Item83) (h418 : Item418Th
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   have hKX : K ≤ X := h.pairRel.2.2.2.1
   have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-    le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-      ((Item87Proof.residual_le _).trans inf_le_right)
+    le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+      ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
     intro k hk
     have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -160,7 +163,7 @@ theorem kF88LinkCoreD83_of (h45 : Sec4.Item4_5) (h83 : Item83) (h418 : Item418Th
     rw [← hg] at hcomm
     have e' : barAut Y t htN * MulAut.conj g * (barAut Y t htN)⁻¹ = MulAut.conj g := by
       rw [hcomm, mul_inv_cancel_right]
-    rw [KFacts.mul_mulAutConj_mul_inv] at e'
+    rw [Fischer.mul_conj_mul_inv] at e'
     exact eq_of_conj_eq hZ e'
   have hτ2 : barAut Y t htN ^ 2 ^ e = 1 := by
     have h' : (⟨(t : G), htN⟩ : Subgroup.normalizer (Y : Set G)) ^ 2 ^ e = 1 :=
@@ -193,7 +196,7 @@ theorem kF88LinkCoreD83_of (h45 : Sec4.Item4_5) (h83 : Item83) (h418 : Item418Th
   have hnc : q (w ^ r) * q t ≠ q t * q (w ^ r) := by
     intro hc
     rw [map_pow, hqw] at hc
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_pow_of_cube hū3 hr)
+    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_pow hū3 hr)
     have hcu : q u * q t = q t * q u := by
       rw [← hk]
       exact (Commute.zpow_left hc k).eq

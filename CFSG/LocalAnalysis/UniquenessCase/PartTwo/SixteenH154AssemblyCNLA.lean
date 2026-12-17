@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT7Proof
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -10,105 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_sq_dvd_card_of_two_le_pRank {X : Type} [Group X] [Finite X]
-    {q : ℕ} (hq : q.Prime) {H : Subgroup X} (hr : 2 ≤ CFSG.Open.pRank q H) :
-    q ^ 2 ∣ Nat.card H := by
-  obtain ⟨E, hE, -, hEcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt H
-  have hdiv : q ^ 2 ∣ q ^ CFSG.Open.pRank q H := pow_dvd_pow q hr
-  rw [← hEcard] at hdiv
-  exact hdiv.trans (Subgroup.card_dvd_of_le hE)
-
-private theorem s16h_not_sq_dvd_sixty {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ^ 2 ∣ 60 := by
-  intro h
-  have hle : q ^ 2 ≤ 60 := Nat.le_of_dvd (by norm_num) h
-  have hq3 : 3 ≤ q := Nat.succ_le_of_lt (lt_of_le_of_ne hq.two_le (Ne.symm hq2))
-  have hq7 : q ≤ 7 := by
-    have hlt : q ^ 2 < 8 ^ 2 := lt_of_le_of_lt hle (by norm_num)
-    have hq8 : q < 8 := lt_of_pow_lt_pow_left' 2 hlt
-    omega
-  interval_cases q <;> norm_num at h
-
-private theorem s16h_not_sq_dvd_168 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ^ 2 ∣ 168 := by
-  intro h
-  have hle : q ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) h
-  have hq3 : 3 ≤ q := Nat.succ_le_of_lt (lt_of_le_of_ne hq.two_le (Ne.symm hq2))
-  have hq12 : q ≤ 12 := by
-    have hlt : q ^ 2 < 13 ^ 2 := lt_of_le_of_lt hle (by norm_num)
-    have hq13 : q < 13 := lt_of_pow_lt_pow_left' 2 hlt
-    omega
-  interval_cases q <;> norm_num at h
-
-private theorem s16h_card_alt_five {X : Type} [Group X] {H : Subgroup X}
-    (h : IsAlt ↥H 5) : Nat.card H = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  norm_num
-
-private theorem s16h_pRank_le_one_of_isAlt_five {X : Type} [Group X] [Finite X]
-    {H : Subgroup X} {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : IsAlt ↥H 5) :
-    CFSG.Open.pRank q H ≤ 1 := by
-  by_contra hlt
-  have hr : 2 ≤ CFSG.Open.pRank q H := by omega
-  exact s16h_not_sq_dvd_sixty hq hq2
-    (s16h_card_alt_five h ▸ s16h_sq_dvd_card_of_two_le_pRank hq hr)
-
-private theorem s16h_pRank_le_one_of_isL3 {X : Type} [Group X] [Finite X]
-    {H : Subgroup X} {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : IsL3 ↥H 1) :
-    CFSG.Open.pRank q H ≤ 1 := by
-  by_contra hlt
-  have hr : 2 ≤ CFSG.Open.pRank q H := by omega
-  exact s16h_not_sq_dvd_168 hq hq2
-    (card_eq_of_isL3 h ▸ s16h_sq_dvd_card_of_two_le_pRank hq hr)
-
-private theorem s16h_pRank_le_one_of_isL2 {X : Type} [Group X] [Finite X]
-    {H : Subgroup X} {f q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : IsL2 ↥H f) :
-    CFSG.Open.pRank q H ≤ 1 := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup H]
-  exact pRank_le_one_of_isL2_or_isSz (Or.inl h) hq hq2
-
-private theorem s16h_pRank_le_one_of_isOmegaMinus_four {X : Type} [Group X] [Finite X]
-    {H : Subgroup X} {k q : ℕ} (hk : 1 ≤ k) (hq : q.Prime) (hq2 : q ≠ 2)
-    (h : IsOmegaMinus ↥H 4 k) : CFSG.Open.pRank q H ≤ 1 :=
-  s16h_pRank_le_one_of_isL2 hq hq2 (S18.isL2_of_isOmegaMinus_four hk h)
-
-private theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have := h.2
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-
-private theorem s16h_not_isNilpotent_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : ¬ Group.IsNilpotent X := by
-  have : Nontrivial X := s16h_nontrivial_of_isQuasisimple h
-  have : Group.IsPerfect X := Group.isPerfect_def.mpr h.1
-  exact Group.IsPerfect.not_isNilpotent (G := X)
-
-private theorem s16h_false_of_isPGroup {X : Type} [Group X] [Finite X]
-    {p : ℕ} (hp : p.Prime) (hQ : CFSG.Open.IsQuasisimple X) (h : IsPGroup p X) : False := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact s16h_not_isNilpotent_of_isQuasisimple hQ h.isNilpotent
-
-private theorem s16h_false_of_isPOnePlusTwo {X : Type} [Group X] [Finite X]
-    {p : ℕ} (hp : p.Prime) (hQ : CFSG.Open.IsQuasisimple X) (h : IsPOnePlusTwo p X) : False :=
-  s16h_false_of_isPGroup hp hQ (IsPGroup.of_card (n := 3) h.2.1)
-
-private theorem s16h_false_of_isCyclicOrd {X : Type} [Group X] [Finite X] {n : ℕ}
-    (hn : n.Prime) (hQ : CFSG.Open.IsQuasisimple X) (h : IsCyclicOrd X n) : False :=
-  s16h_false_of_isPGroup hn hQ (IsPGroup.of_card (n := 1) (by rw [h.2, pow_one]))
-
-private theorem s16h_isMulCommutative_of_isElemAbelianOfRank {X : Type} [Group X]
-    {p n : ℕ} (h : IsElemAbelianOfRank p n X) : IsMulCommutative X := by
-  obtain ⟨e⟩ := h
-  exact IsMulCommutative.of_comm fun a b =>
-    e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem s16h_false_of_isElemAbelianOfRank {X : Type} [Group X]
-    (hQ : CFSG.Open.IsQuasisimple X) {p n : ℕ} (h : IsElemAbelianOfRank p n X) : False := by
-  have : IsMulCommutative X := s16h_isMulCommutative_of_isElemAbelianOfRank h
-  exact s16h_not_isNilpotent_of_isQuasisimple hQ (inferInstance : Group.IsNilpotent X)
 
 theorem s16h_nonthin_shape_concl162 (D : Data G) {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hs : 1 < s15 D.M V₀ V hV L)
@@ -146,7 +50,7 @@ theorem s16h_nonthin_shape_concl162 (D : Data G) {V₀ V L : Subgroup G}
           Nat.mul_le_mul_right _ h2
         omega
       have hone : (conjSet K N).ncard = 1 := by omega
-      have hXeq : lBar V₀ V hV L = K := s15_T7_eq_of_ncard_one hdirect hone
+      have hXeq : lBar V₀ V hV L = K := s15_Three_eq_of_ncard_conjSet hdirect hone
       rcases hshape with ⟨-, hAlt5, -⟩ | ⟨-, hL3, -⟩
       · exfalso
         have hle : CFSG.Open.pRank q (lBar V₀ V hV L) ≤ 1 := by
@@ -210,10 +114,10 @@ theorem s16h_nonthin_shape_concl162 (D : Data G) {V₀ V L : Subgroup G}
     exfalso
     rcases hshape with ⟨hL2, -⟩ | ⟨hOm, -⟩
     · have hle : CFSG.Open.pRank q (lBar V₀ V hV L) ≤ 1 :=
-        s16h_pRank_le_one_of_isL2 hq hq2 hL2
+        s16fh_pRank_le_one_of_isL2 hq hq2 hL2
       omega
     · have hle : CFSG.Open.pRank q (lBar V₀ V hV L) ≤ 1 :=
-        s16h_pRank_le_one_of_isOmegaMinus_four (by norm_num) hq hq2 hOm
+        s16fh_pRank_le_one_of_isOmegaMinus_four (by norm_num) hq hq2 hOm
       omega
   ·
     obtain ⟨-, -, hs1, -, -⟩ := h

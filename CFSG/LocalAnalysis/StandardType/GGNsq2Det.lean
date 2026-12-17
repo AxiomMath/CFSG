@@ -30,7 +30,7 @@ theorem ggNSDet_eq_of_induces (h : GGNSLocalHyp p B Bs K f n ψ) (hdv : 2 ^ f + 
   have hn0 : 0 < n := by have := h.four_le; omega
   have hz := ggNSPosPA_conj_inv_mul_of_same_action (ψ := ψ) h₁ h₂
   have hzU : ggIsUnitaryMat (p := 2) (f := f) (g₁⁻¹ * g₂) :=
-    ggNSPosPA_ggIsUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv h₁.1) h₂.1
+    ggNSPosPE_isUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv h₁.1) h₂.1
   obtain ⟨c, hc⟩ := ggNSPosPA_scalar_of_conj_trivial h hzU hz
   have hdet2 : (Matrix.scalar (Fin n) c).det = c ^ n := by
     rw [Matrix.scalar_apply, Matrix.det_diagonal]
@@ -70,7 +70,7 @@ theorem exists_ggNSDetChar (h : GGNSLocalHyp p B Bs K f n ψ) (hdv : 2 ^ f + 1 �
     simpa using this.symm
   · intro b₁ b₂
     have h12 : GGInducesUnitary (p := 2) (f := f) ψ ((b₁ * b₂ : ↥Bs) : G) (g b₁ * g b₂) := by
-      have := ggNSPosPA7_induces_mul (hg b₁) (hg b₂)
+      have := ggNSPosPE_induces_mul (hg b₁) (hg b₂)
       simpa using this
     have := key (b₁ * b₂) (g b₁ * g b₂) h12
     rw [map_mul] at this
@@ -83,7 +83,7 @@ theorem ggNSDetChar_conj (h : GGNSLocalHyp p B Bs K f n ψ) {δ : ↥Bs →* Kˣ
   obtain ⟨g, hg⟩ := h.acts (b : G) b.2
   have h1 := ggNSPosPA_induces_self (ψ := ψ) s
   have h2 := ggNSPosPA_induces_self (ψ := ψ) s⁻¹
-  have h3 := ggNSPosPA7_induces_mul (ggNSPosPA7_induces_mul h1 hg) h2
+  have h3 := ggNSPosPE_induces_mul (ggNSPosPE_induces_mul h1 hg) h2
   rw [map_inv] at h3
   have h4 : GGInducesUnitary (p := 2) (f := f) ψ (b' : G)
       ((s : GL (Fin n) K) * g * ((s⁻¹ : Su K 2 f n) : GL (Fin n) K)) := by
@@ -163,7 +163,7 @@ theorem ggNSDet_card_le_of_det_one (h : GGNSLocalHyp p B Bs K f 6 ψ) (hK : Nat.
     · rw [map_mul, Matrix.GeneralLinearGroup.det_scalar, hdet0, mul_one, Fintype.card_fin]
       have h6 : c ^ 6 = (c ^ 3) ^ 2 := pow_mul c 3 2
       rw [h6, hcube c, one_pow]
-    · have hind := ggNSPosPA7_induces_mul (ggNSDet_scalar_induces_one (ψ := ψ) (hq c)) hg₀
+    · have hind := ggNSPosPE_induces_mul (ggNSDet_scalar_induces_one (ψ := ψ) (hq c)) hg₀
       simpa using hind
   choose g d hgd hd0 hdet hind using hnorm
   have hdK : ∀ b : ↥Bs, ∏ i, d b i = 1 := by

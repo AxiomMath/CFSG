@@ -31,32 +31,6 @@ theorem exists_sylow_of_quasithinIsSylowTwo {T : Subgroup G} (hT : quasithinIsSy
   · exact hne1 (by simpa using hk)
   · exact hodd (dvd_trans (by rw [hk]; exact dvd_pow_self 2 (Nat.succ_ne_zero k)) hidx)
 
-theorem quasithinOmegaOneCenter_ne_bot {T : Subgroup G} (hT : IsPGroup 2 T) (hne : T ≠ ⊥) :
-    quasithinOmegaOneCenter T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).mpr hne
-  have hcen : Nontrivial (Subgroup.center T) := hT.center_nontrivial
-  have hcard : 2 ∣ Nat.card (Subgroup.center T) := by
-    rcases (hT.to_subgroup (Subgroup.center T)).card_eq_or_dvd with h1 | h2
-    · exact absurd h1 (Finite.one_lt_card).ne'
-    · exact h2
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center T) 2 hcard
-  intro hbot
-  have hxmem : ((x : T) : G) ∈ quasithinOmegaOneCenter T := by
-    apply Subgroup.subset_closure
-    refine ⟨Subgroup.mem_inf.mpr ⟨(x : T).2, ?_⟩, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      have := Subgroup.mem_center_iff.mp x.2 ⟨y, hy⟩
-      exact congrArg Subtype.val this
-    · have : (x : Subgroup.center T) ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-      exact congrArg (fun u : Subgroup.center T => ((u : T) : G)) this
-  rw [hbot, Subgroup.mem_bot] at hxmem
-  have h1 : x = 1 := by
-    apply Subtype.ext; apply Subtype.ext; simpa using hxmem
-  rw [h1, orderOf_one] at hx
-  exact absurd hx (by decide)
-
 end CFSG.Quasithin
 
 namespace CFSG.Quasithin.quasithinQTFE14Cat

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellGamma
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -126,26 +129,6 @@ theorem rootPerm_smul (g : SpecialLinearGroup (Fin 2) k) (ℓ : ℙ k (Fin 2 →
   congr 1
   ext u
   simp [MulAut.conj_apply]
-
-theorem exists_smul_e0 {w : Fin 2 → k} (hw : w ≠ 0) :
-    ∃ g : SpecialLinearGroup (Fin 2) k, g • (Pi.single 0 1 : Fin 2 → k) = w := by
-  by_cases h0 : w 0 = 0
-  · have h1 : w 1 ≠ 0 := by
-      intro h1; apply hw; funext i; fin_cases i <;> simp [h0, h1]
-    obtain ⟨g, hg⟩ : ∃ g : SpecialLinearGroup (Fin 2) k,
-        (g : Matrix (Fin 2) (Fin 2) k) = !![0, -(w 1)⁻¹; w 1, 0] :=
-      ⟨⟨_, by simp [Matrix.det_fin_two, h1]⟩, rfl⟩
-    refine ⟨g, ?_⟩
-    rw [Matrix.SpecialLinearGroup.smul_def, hg]
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · obtain ⟨g, hg⟩ : ∃ g : SpecialLinearGroup (Fin 2) k,
-        (g : Matrix (Fin 2) (Fin 2) k) = !![w 0, 0; w 1, (w 0)⁻¹] :=
-      ⟨⟨_, by simp [Matrix.det_fin_two, h0]⟩, rfl⟩
-    refine ⟨g, ?_⟩
-    rw [Matrix.SpecialLinearGroup.smul_def, hg]
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem exists_fixed_vec_of_isPGroup [Finite k] [CharP k 2]
     (A : Subgroup (Equiv.Perm (Fin 2 → k))) (hA : A ≤ Gamma k) (hp : IsPGroup 2 A) :
@@ -300,7 +283,7 @@ theorem offender_normal_form [Finite k] [CharP k 2] (A : Subgroup (Equiv.Perm (F
         have := congrArg (fun e : Equiv.Perm (Fin 2 → k) => e w) (hsq _ ha₀)
         simpa using this
       have h := card_eq_sq_fixed (affPerm b₀ σ₀)
-        (Gamma_apply_add (affPerm_mem_Gamma b₀ σ₀)) ha2 (neg_eq_self_of_char_two_module k)
+        (Gamma_apply_add (affPerm_mem_Gamma b₀ σ₀)) ha2 (neg_eq_self_mod k)
         (semilinear_involution_fixed_image hsem htr)
       rw [card_fin_two_pi] at h
       exact (Nat.pow_left_injective (by norm_num : 2 ≠ 0) h).symm

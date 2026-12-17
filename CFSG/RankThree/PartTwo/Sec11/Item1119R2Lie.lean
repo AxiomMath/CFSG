@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarL3Mat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -260,7 +261,7 @@ theorem mem_projImage_slPi_of_cent (hKf : PiField π p f Kf) (hq : ModThree π (
   have hsG : s ∈ glPi π 3 (p ^ f) Kf := mul_mem hscG hyG
   have hdetY : ((g * diagE e * g⁻¹ : GL (Fin 3) Kf) : Matrix (Fin 3) (Fin 3) Kf).det =
       (e : Kf) := by
-    rw [det_conj_gl, ← GeneralLinearGroup.val_det_apply, det_diagE]
+    rw [det_conj_eq, ← GeneralLinearGroup.val_det_apply, det_diagE]
   have hscdet : ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) Kf) :
       Matrix (Fin 3) (Fin 3) Kf).det = (c : Kf) ^ 3 := by
     rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, det_diagonal, Fin.prod_univ_three]

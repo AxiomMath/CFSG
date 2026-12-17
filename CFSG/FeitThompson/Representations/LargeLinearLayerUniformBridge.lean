@@ -49,6 +49,7 @@ import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.FeitThompson.Representations.PrincipalColumnProjectionNormalizedPivot
 
 public section
 
@@ -246,7 +247,7 @@ theorem cfInner_tauBridge_nu (i : Irr ↥W₁) {j : Irr ↥W₂} (hj : j ≠ pri
   have hnu : (ν ⟨f, charSpanZero_le _ hf⟩ : G → ℂ)
       = ((dadeZMap hC.isDadeData ⟨f, hfZ⟩ : charSpanZero (Irr G)) : G → ℂ) := by
     rw [coe_dadeZMap]
-    exact PartialCoherent.coe_nu_eq_dadeMap hC.isDadeData hC.coherent hC.tau_eq _
+    exact PrimeDadePivot.coe_nu_eq_coe_dadeMap hC.isDadeData hC.coherent hC.tau_eq _
       ⟨f, mem_dadeDomain_of_mem_dadeZDomain hfZ⟩ rfl
   rw [tauBridge, hnu, cfInner_dadeZMap]
 

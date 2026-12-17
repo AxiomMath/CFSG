@@ -43,10 +43,10 @@ theorem exists_setting_data (I : Inputs10) {S : Setting G} (hw : S.width = 28)
     show k⁻¹ * (k * S.z * k⁻¹) * k⁻¹⁻¹ = S.z
     group
   have hzQv : k⁻¹ * S.z * k ∈ S.QG :=
-    (SME.mem_Qa_iff S k S.z).mp (S.z_mem_Qa_of_mem_QG rfl hvQ hvz)
+    (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp (S.z_mem_Qa_of_mem_QG rfl hvQ hvz)
   have haQ : k⁻¹ * (S.conjBy k).z * k⁻¹⁻¹ ∈ (S.conjBy k).QG := by
     rw [hz0]
-    exact (SME.mem_Qa_iff S k S.z).2 hzQv
+    exact (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).2 hzQv
   have hne : k⁻¹ * (S.conjBy k).z * k⁻¹⁻¹ ≠ (S.conjBy k).z := by
     rw [hz0]
     exact fun h => hvz h.symm
@@ -68,9 +68,9 @@ theorem card_orbit_conj_le (I : Inputs10) {S : Setting G} (hw : S.width = 28)
     show k⁻¹ * (k * S.z * k⁻¹) * k⁻¹⁻¹ = S.z
     group
   have hzQv : k⁻¹ * S.z * k ∈ S.QG :=
-    (SME.mem_Qa_iff S k S.z).mp (S.z_mem_Qa_of_mem_QG rfl hvQ hvz)
-  have hzT : S.z ∈ (S.conjBy k).QG := (SME.mem_Qa_iff S k S.z).2 hzQv
-  have hxT : x ∈ (S.conjBy k).QG := (SME.mem_Qa_iff S k x).2 hxQv
+    (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp (S.z_mem_Qa_of_mem_QG rfl hvQ hvz)
+  have hzT : S.z ∈ (S.conjBy k).QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).2 hzQv
+  have hxT : x ∈ (S.conjBy k).QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S k x).2 hxQv
   have hQa : (S.conjBy k).Qa k⁻¹ = S.QG := by
     have h : ((S.conjBy k).conjBy k⁻¹).z = S.z := hz0
     exact Setting.QG_eq_of_z_eq ((S.conjBy k).conjBy k⁻¹) S h
@@ -205,7 +205,7 @@ theorem smithE8Clause4_of (I : Inputs10) {S : Setting G} (hw : S.width = 28)
   obtain ⟨k, hk⟩ := isConj_iff.mp hvc
   subst hk
   subst hg
-  have hvQx' : g⁻¹ * (k * S.z * k⁻¹) * g ∈ S.QG := (SME.mem_Qa_iff S g _).mp hvQa
+  have hvQx' : g⁻¹ * (k * S.z * k⁻¹) * g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hvQa
   have hvz : k * S.z * k⁻¹ ≠ S.z := by
     intro h
     apply SMF.conj_z_not_mem_QG S hxQ

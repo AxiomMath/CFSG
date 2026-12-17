@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOUnitary
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ParamTw
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUnitaryTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField_2
 
 public section
 
@@ -13,8 +15,7 @@ namespace CFSG.SeitzReduction.F4Pilot
 open Subgroup CFSG.EvenSmallLie CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.Assembly.LowTwoRank
 open Matrix
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.Quasithin (perfectCore perfectCore_le)
@@ -38,10 +39,10 @@ theorem exists_twoUnitary6Cover_normalized {t : G} (hw : F4Work L K t 1)
       Φ.range = centralizerPerfectCore (subgroupToG e X₀) ∧ Φ.ker ≤ center (uGroup6 h) ∧
       ∀ s : StatedSp 3 h.fixedField, Φ (uEmbed6 h s) = levi6Hom e ε s := by
   obtain ⟨F, _, _, hF1, Φ₀, hE₀, hker₀⟩ := exists_twoSu6Cover hw e hXJ hcyc hX₀ hk
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (f := 2 * 1) (by
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow (f := 2 * 1) (by
     rw [hF1, ← pow_mul, mul_comm])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : UnitaryFieldData 2 1 F := unitaryFieldData_of_card (by omega) hF1
+  have h : UnitaryFieldData 2 1 F := LocalAnalysis.GLTheoremA.Y10F.unitaryFieldData_of_card (by omega) hF1
   have eS : StatedSU 6 (2 ^ 1) F =
       gramSU h ((1 : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) := by
     rw [Units.val_one]
@@ -97,7 +98,7 @@ theorem exists_twoUnitary6Cover_normalized {t : G} (hw : F4Work L K t 1)
   have hD : perfectCore (Φ₂.range ⊓ centralizer ({t} : Set G)) = neighbourLeviG e .X := by
     rw [hE₂, perfectCore_centralizerPerfectCore_inf_centralizer_nonsplit_F4 hw e hXJ hcyc hX₀']
     rfl
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨ε⟩ := graphTorus_nonempty_ringEquiv h.card_fixedField hw.card_eq
   obtain ⟨Φ', hr', hk', -, hn'⟩ := exists_normalized_coverU h e ε Φ₂ hker₂ hc hD
@@ -139,7 +140,7 @@ theorem exists_twoUnitary6BlockCover {t : G} (hw : F4Work L K t 1)
       ∀ g, Φ (twoUniIota (Nat.zero_le 1) hι g) = ((e.symm (c3LeviHom K g) : L) : G) := by
   obtain ⟨F, _, _, _, h, ε, Φ, hr, hker, hn⟩ :=
     exists_twoUnitary6Cover_normalized hw e hXJ hcyc hX₀ hk
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have hF : Nat.card F = (2 ^ 1) ^ 2 := by rw [h.card]; norm_num
   set ι : K →+* F := h.fixedField.subtype.comp (ε.symm : K →+* h.fixedField) with hιdef
   have hι : ∀ c, unitaryInvolution F 2 1 (ι c) = ι c := fun c => by

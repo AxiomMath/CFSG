@@ -81,7 +81,7 @@ theorem false_of_lieModel_l4 {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hp
     (hr2 : r ≠ 2) (hrp : r ≠ p) (hadm : StatedLieAdmissible t n r f')
     (hXr : Blueprint.LieModel X t n r f') : False := by
   obtain ⟨hq3, hqo, hrq⟩ := char_data hp hp2 hf hadm.1 hrp
-  obtain ⟨-, hord, -⟩ := lieOrderFormulasInput X .PSL 4 p f (N36.admissible_of_lieModel' hXp) hXp
+  obtain ⟨-, hord, -⟩ := lieOrderFormulasInput X .PSL 4 p f (Blueprint.LieModel.admissible hXp) hXp
   rw [lieOrderNumerator_psl_four] at hord
   have hd : lieOrderDivisor .PSL 4 (p ^ f) ≤ 4 := Nat.gcd_le_left _ (by norm_num)
   have hd0 : 0 < lieOrderDivisor .PSL 4 (p ^ f) := Nat.gcd_pos_of_pos_left _ (by norm_num)
@@ -93,7 +93,7 @@ theorem false_of_lieModel_u4 {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hp
     (hr2 : r ≠ 2) (hrp : r ≠ p) (hadm : StatedLieAdmissible t n r f')
     (hXr : Blueprint.LieModel X t n r f') : False := by
   obtain ⟨hq3, hqo, hrq⟩ := char_data hp hp2 hf hadm.1 hrp
-  obtain ⟨-, hord, -⟩ := lieOrderFormulasInput X .PSU 4 p f (N36.admissible_of_lieModel' hXp) hXp
+  obtain ⟨-, hord, -⟩ := lieOrderFormulasInput X .PSU 4 p f (Blueprint.LieModel.admissible hXp) hXp
   rw [lieOrderNumerator_psu_four] at hord
   have hd : lieOrderDivisor .PSU 4 (p ^ f) ≤ 4 := Nat.gcd_le_left _ (by norm_num)
   have hd0 : 0 < lieOrderDivisor .PSU 4 (p ^ f) := Nat.gcd_pos_of_pos_left _ (by norm_num)
@@ -105,7 +105,7 @@ theorem false_of_lieModel_sp4 {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (h
     (hr2 : r ≠ 2) (hrp : r ≠ p) (hadm : StatedLieAdmissible t n r f')
     (hXr : Blueprint.LieModel X t n r f') : False := by
   obtain ⟨hq3, -, hrq⟩ := char_data hp hp2 hf hadm.1 hrp
-  obtain ⟨-, hord, -⟩ := lieOrderFormulasInput X .PSp 2 p f (N36.admissible_of_lieModel' hXp) hXp
+  obtain ⟨-, hord, -⟩ := lieOrderFormulasInput X .PSp 2 p f (Blueprint.LieModel.admissible hXp) hXp
   rw [lieOrderNumerator_psp_two] at hord
   have hd : lieOrderDivisor .PSp 2 (p ^ f) ≤ 2 := Nat.gcd_le_left _ (by norm_num)
   have hd0 : 0 < lieOrderDivisor .PSp 2 (p ^ f) := Nat.gcd_pos_of_pos_left _ (by norm_num)
@@ -119,7 +119,7 @@ theorem false_of_lieModel_o7 {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hp
     (hXr : Blueprint.LieModel X t n r f') : False := by
   obtain ⟨hq3, hqo, hrq⟩ := char_data hp hp2 hf hadm.1 hrp
   obtain ⟨-, hord, -⟩ :=
-    lieOrderFormulasInput X .POmegaOdd 3 p f (N36.admissible_of_lieModel' hXp) hXp
+    lieOrderFormulasInput X .POmegaOdd 3 p f (Blueprint.LieModel.admissible hXp) hXp
   rw [lieOrderNumerator_omega_three] at hord
   exact false_of_ordProj_le hr2 hadm hXr hord (by norm_num [lieOrderDivisor])
     (ordProj_o7_le hq3 hqo hadm.1 hr2 hrq) (two_mul_pow_nine_le_o7 hq3)
@@ -133,13 +133,13 @@ theorem false_of_inductionTypeField {L X : Type} [Group L] [Group X] [Finite L] 
   set e' := eZ.symm.trans e
   obtain ⟨f, hf, h⟩ := hI
   rcases h with ⟨-, -, hm⟩ | ⟨-, -, hm⟩ | ⟨-, -, hm⟩ | ⟨-, -, hm⟩ | ⟨hev, hsl⟩
-  · exact false_of_lieModel_o7 hp hp2 hf (GSThmB.OddQuot.lieModel_of_equiv e' hm) hr2 hrp hadm
+  · exact false_of_lieModel_o7 hp hp2 hf (Blueprint.LieModel.of_mulEquiv e' hm) hr2 hrp hadm
       hXr
-  · exact false_of_lieModel_l4 hp hp2 hf (GSThmB.OddQuot.lieModel_of_equiv e' hm) hr2 hrp hadm
+  · exact false_of_lieModel_l4 hp hp2 hf (Blueprint.LieModel.of_mulEquiv e' hm) hr2 hrp hadm
       hXr
-  · exact false_of_lieModel_u4 hp hp2 hf (GSThmB.OddQuot.lieModel_of_equiv e' hm) hr2 hrp hadm
+  · exact false_of_lieModel_u4 hp hp2 hf (Blueprint.LieModel.of_mulEquiv e' hm) hr2 hrp hadm
       hXr
-  · exact false_of_lieModel_sp4 hp hp2 hf (GSThmB.OddQuot.lieModel_of_equiv e' hm) hr2 hrp hadm
+  · exact false_of_lieModel_sp4 hp hp2 hf (Blueprint.LieModel.of_mulEquiv e' hm) hr2 hrp hadm
       hXr
   · have hf2 : 2 ≤ f := by
       obtain ⟨k, hk⟩ := hev
@@ -150,7 +150,7 @@ theorem false_of_inductionTypeField {L X : Type} [Group L] [Group X] [Finite L] 
         _ ≤ p ^ 2 := Nat.pow_le_pow_left hp3 2
         _ ≤ p ^ f := Nat.pow_le_pow_right (by omega) hf2
     obtain ⟨-, -, hQm, -⟩ := Lemma47.sl2_facts hp hp2 hf h5 hsl
-    exact hrp (L35.char_eq_of_pslTwo hp hp2 h5 hr2 (GSThmB.OddQuot.lieModel_of_equiv e' hQm) hXr)
+    exact hrp (L35.char_eq_of_pslTwo hp hp2 h5 hr2 (Blueprint.LieModel.of_mulEquiv e' hQm) hXr)
 
 end Certified
 

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Mult
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.Adapters.StatedQuasisimple
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 

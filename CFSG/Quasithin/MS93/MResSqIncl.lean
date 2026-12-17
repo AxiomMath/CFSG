@@ -30,7 +30,7 @@ theorem incl_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   have hQ2b := hQ2b_of_card_zq h14 hSQ c hZV hZq
   obtain ⟨p₀, hp₀⟩ := c.exists_isGoodPath_of_ctx 28
   have hα := c.isMVtx_of_isGoodPath hp₀ (k := 34) (by omega) (by decide)
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (PU.isMVtx_baseA _)
   have hp := hp₀.smul g
   obtain ⟨p', hp', hpp', hU1, hU3⟩ := c.exists_branch hp (a := 34) (by decide) (by omega)
     (by omega)
@@ -38,7 +38,7 @@ theorem incl_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
     (S45Q4.hQ4 c) hQ2b hp hp' 34 (by decide) le_rfl (by omega) hpp' hU1 hU3
   have hg' : (fun i => g • p₀ i) 34 = baseA (puAmalgam c.hyp.le) := hg
   simp only [hg'] at key
-  have hOM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hOM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hVM : Vq M L ≤ M := Vq_le h.L_le
   have hQ : Qv (puAmalgam h.le) (baseA _) = imM h.le (pCoreOf 2 M) :=
     puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le
@@ -57,7 +57,7 @@ theorem incl_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   have hyM : y ∈ M := hVM hy
   set ι := (puAmalgam h.le).ofA with hι
   have hmem : ∀ {K : Subgroup G} {m : G} (hm : m ∈ M), ι ⟨m, hm⟩ ∈ imM h.le K ↔ m ∈ K :=
-    fun {K} {m} hm => S46.ofA_mem_imM h.le (K := K) ⟨m, hm⟩
+    fun {K} {m} hm => S512N.ofA_mem_imM_iff h.le (K := K) ⟨m, hm⟩
   have hyV : ι ⟨y, hyM⟩ ∈ ⁅Qv (puAmalgam h.le) (baseA _), Ltil h.le L (baseA _)⁆ := by
     rw [hV]; exact (hmem hyM).mpr hy
   have h1 := key hyV (fun x' hx' => by
@@ -88,7 +88,7 @@ theorem incl_of_case4Corr_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgrou
     · rw [pow_zero] at hF; omega
     · exact hpos
   have hC4 : 4 ≤ Nat.card ↥(c134CQ M L) := by
-    rw [card_of_isE2 hE]
+    rw [H13.Ch4.L4314Row.card_isE2 hE]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hΦZ : ¬ frattiniIn (c134Q M L) ≤ centerOf (c134Q M L) := not_le_of_isSum one_pos hΦ
@@ -121,7 +121,7 @@ theorem incl_of_case4Corr_of_sq {G : Type} [Group G] [Finite G] {M T L : Subgrou
     by_cases hVU : Vq M L = Uq M T L
     · exact (habel fun x hx y hy => by
         rw [hVU] at hx hy
-        exact isMulCommutative_subgroup_iff.mp h.isElemAbelian_Uq.1 x hx y hy).elim
+        exact wsup_isMulCommutative_iff.mp h.isElemAbelian_Uq.1 x hx y hy).elim
     · exact (hnot5 (h18 G M T L h hb hVU (h36a.resolve_left hVU))).elim
   have hpos := h.critDist_pos
   obtain ⟨m, hm⟩ := h.critDist_even

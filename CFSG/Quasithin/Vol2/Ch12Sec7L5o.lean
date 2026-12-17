@@ -43,7 +43,7 @@ theorem exists_complement (hF : Fintype.card F = 4) :
       W ⊓ Z = ⊥ ∧ W ⊔ Z = V := by
   classical
   have : CharP F 2 :=
-    FFC.charP_two_of_card_pow (n := 2) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [Nat.card_eq_fintype_card, hF]; norm_num)
   obtain ⟨l, hl0, hl1⟩ : ∃ l : F, l ≠ 0 ∧ l ≠ 1 := by
     by_contra hno
     push Not at hno

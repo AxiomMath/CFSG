@@ -236,7 +236,7 @@ private theorem weight_orbit_le_degree
     have hcard_le : Nat.card C' ≤ 1 := Finite.card_le_one_iff_subsingleton.mpr hsub
     have hgt : 1 < Nat.card C' := by
       rw [hcardC', hcardC]
-      exact one_lt_pow' (by norm_num : 1 < 3) (by omega : m / 2 + 1 ≠ 0)
+      exact one_lt_pow (by norm_num : 1 < 3) (by omega : m / 2 + 1 ≠ 0)
     omega
   obtain ⟨χ, hχΛ⟩ := hΛne
   obtain ⟨v, hv_ne, hv_eig⟩ := hΛeig χ hχΛ

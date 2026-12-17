@@ -18,19 +18,6 @@ private theorem txe67_markDeg_of_tag {lab : LargeEvenLabel}
   obtain ⟨t, r, n⟩ := lab
   rcases h with h | h | h <;> (cases h; rfl)
 
-private theorem txe67_markChar_of_exc {lab : LargeEvenLabel} (hexc : GGTorsionAmbExc lab) :
-    markChar lab = 2 := by
-  obtain ⟨t, r, n⟩ := lab
-  rcases hexc with h | h | h | h | h | h | h <;> (cases h; rfl)
-
-private theorem txe67_card_eq_evenLieOrder_of_exc
-    {lab : LargeEvenLabel} {R : Type} [Group R]
-    (hexc : GGTorsionAmbExc lab) (hM : MarkedModel lab R) :
-    Nat.card R = CFSG.SeitzReduction.F4Pilot.evenLieOrder (markTag lab) (markRank lab)
-      (markDeg lab) := by
-  have hch : markChar lab = 2 := txe67_markChar_of_exc hexc
-  exact CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder (by rw [← hch]; exact hM)
-
 private theorem txe67_pow70_le_card_of_tag
     {lab : LargeEvenLabel} {R : Type} [Group R]
     (hn : 1 ≤ lab.n) (hexc : GGTorsionAmbExc lab)
@@ -39,18 +26,18 @@ private theorem txe67_pow70_le_card_of_tag
   have hq : 2 ≤ 2 ^ lab.n := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ lab.n := Nat.pow_le_pow_right (by norm_num) hn
-  rw [txe67_card_eq_evenLieOrder_of_exc hexc hM]
+  rw [txe_card_eq_evenLieOrder_of_exc hexc hM]
   obtain ⟨t, r, n⟩ := lab
   rcases htag with h | h | h
   · cases h
     show (2 ^ n) ^ 70 ≤ CFSG.Open.ordE6 (2 ^ n)
-    exact ggE67_pow70_le_ordE6 hq
+    exact e67_pow70_le_ordE6 hq
   · cases h
     show (2 ^ n) ^ 70 ≤ CFSG.Open.ordTwistedE6 (2 ^ n)
-    exact ggE67_pow70_le_ordTwistedE6 hq
+    exact e67_pow70_le_ordTwistedE6 hq
   · cases h
     show (2 ^ n) ^ 70 ≤ CFSG.Open.ordE7 (2 ^ n)
-    exact ggE67_pow70_le_ordE7 hq
+    exact e67_pow70_le_ordE7 hq
 
 private theorem txe67_card_le_pow52
     {lab : LargeEvenLabel} {R : Type} [Group R]
@@ -60,18 +47,18 @@ private theorem txe67_card_le_pow52
   have hq : 2 ≤ 2 ^ lab.n := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ lab.n := Nat.pow_le_pow_right (by norm_num) hn
-  rw [txe67_card_eq_evenLieOrder_of_exc hexc hM]
+  rw [txe_card_eq_evenLieOrder_of_exc hexc hM]
   obtain ⟨t, r, n⟩ := lab
   rcases hP with h | h | h
   · cases h
     show CFSG.Open.ordF4 (2 ^ n) ≤ (2 ^ n) ^ 52
-    exact ggE67_ordF4_le_pow52
+    exact txe_ordF4_le_pow52
   · cases h
     show CFSG.Open.ordTrialityD4 (2 ^ n) ≤ (2 ^ n) ^ 52
-    exact le_trans (ggE67_ordTrialityD4_le_ordF4 hq) ggE67_ordF4_le_pow52
+    exact le_trans (txo_ordTrialityD4_le_ordF4 hq) txe_ordF4_le_pow52
   · cases h
     show CFSG.Open.ordG2 (2 ^ n) ≤ (2 ^ n) ^ 52
-    exact le_trans (ggE67_ordG2_le_ordF4 hq) ggE67_ordF4_le_pow52
+    exact le_trans (txo_ordG2_le_ordF4 hq) txe_ordF4_le_pow52
 
 theorem ggTorsionKnownOverTagsE67_exc
     : GGTorsionKnownOverTags

@@ -1,8 +1,11 @@
 module
 
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate5149
 public import CFSG.GH74.Uniqueness.SU.KI1r4F61Sp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Kernel.Sporadic.OddCore.J3FourGen
+public import CFSG.GH74.Uniqueness.SU.KI1r4F61J3Check
+public meta import CFSG.GH74.Uniqueness.SU.KI1r4F61J3Check
 
 public section
 
@@ -30,7 +33,7 @@ theorem fourGenOK_spec {n : ℕ} (hn : n < 2 ^ 32) {gs : List Table} {i j : ℕ}
   · simpa using hmem i hi
   · simpa using hmem j hj
   · intro heq
-    have h1 := (tblEq_iff_eq hrepI hrepJ).2 heq
+    have h1 := (KS.Tbl.tblEq_iff_eq hrepI hrepJ).2 heq
     rw [hne] at h1
     exact Bool.false_ne_true h1
 
@@ -70,7 +73,7 @@ theorem modE4_j3_outer :
       exact hnot (hout.2 hn)
     exact j3P.mul_mem (j3P.mul_mem hc hmem) (j3P.inv_mem hc)
   have hcheck : fourGenOK 6156 r.centGens 0 1 = true := by
-    have := List.all_eq_true.1 Certificates.certificate5149 r hr
+    have := List.all_eq_true.1 CertificateChecks.KernelSpor.OddCore.j3_fourGen r hr
     simpa [hrout] using this
   have h4 : ModE4 j3P (tp 6156 r.rep) :=
     modE4_of_fourGenOK (by norm_num) hcheck (G := j3P) (t := tp 6156 r.rep) hCeq
@@ -83,7 +86,7 @@ theorem fixed_four_of_pair {K : Type} [Group K] [Finite K] (α : MulAut K) {a b 
     ∃ V : Subgroup K, (∀ v ∈ V, α v = v) ∧ Open.IsElemAbelian 2 V ∧ Nat.card V = 4 := by
   have hya : b ∉ zpowers a := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers_sq ha2 hmem with h | h
+    rcases mem_zpowers_of_sq ha2 hmem with h | h
     · exact hb1 h
     · exact hab h.symm
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two (a := a) (y := b)

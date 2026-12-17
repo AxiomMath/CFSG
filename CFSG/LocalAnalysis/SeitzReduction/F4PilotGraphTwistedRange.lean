@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedNorm
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -308,7 +309,7 @@ theorem neighbourCore_le_pieceSpan_of_twParamY {t : G} {f : ℕ} (hw : F4Work L 
     rcases hN₂ with rfl | rfl
     · rw [perfectCore_neighbourCore_inf_centralizer_X hw hf e]
       exact modelToG_le e _
-    · have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+    · have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
       rw [neighbourCore_Y_eq_X, perfectCore_neighbourCore_inf_centralizer_X hw hf]
       exact modelToG_le _ _
   set S : Subgroup (fixedGroup k θ) :=

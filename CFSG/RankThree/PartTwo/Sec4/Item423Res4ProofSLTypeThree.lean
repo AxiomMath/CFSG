@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res4ProofHeis
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,7 +76,7 @@ theorem mem_sup_centralizer_of_heis (hK : PiField π p f K) (hq : ModThree π (p
     have hζK : (ζ : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hζ3, Units.val_one]
     have hζK1 : (ζ : K) ≠ 1 := fun h => hζ1 (Units.ext h)
     have hℓK : (ℓ : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hℓ3, Units.val_one]
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hζK hζK1 hℓK with h | h | h
+    rcases cube_root_cases hζK hζK1 hℓK with h | h | h
     · exact ⟨0, Units.ext (by rw [h, pow_zero, Units.val_one])⟩
     · exact ⟨1, Units.ext (by rw [h, pow_one])⟩
     · exact ⟨2, Units.ext (by rw [h, Units.val_pow_eq_pow_val])⟩
@@ -321,7 +322,7 @@ theorem k423SL3TypeThreeFrame_holds : K423SL3TypeThreeFrame := by
     have hgW : IsPGLAt e g (e ⟨g, hgL⟩ : GL (Fin 3) K) := isPGLAt_of_mem e hπ hgL
     have hgv1 : g * v * g⁻¹ * v⁻¹ = 1 := by
       by_contra hne
-      rcases eq_or_eq_inv_of_mem_zpowers hc3 hgv hne with h | h
+      rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hc3 hgv hne with h | h
       ·
         have hgv' : g * v = c * v * g := by
           calc g * v = (g * v * g⁻¹ * v⁻¹) * v * g := by group
@@ -402,7 +403,7 @@ theorem k423SL3TypeThreeFrame_holds : K423SL3TypeThreeFrame := by
       change A.normalizerMonoidHom 1 ∈ _
       rw [map_one]
       exact Subgroup.one_mem _
-    · rcases eq_or_eq_inv_of_mem_zpowers hc3 hga h1 with h | h
+    · rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hc3 hga h1 with h | h
       · have h2 := key v⁻¹ (inv_mem hvN) (inv_mem hvL)
           (by rw [inv_mul_cancel, mul_inv_cancel]) (by rw [hga' c h, hvav'])
         rw [h2]

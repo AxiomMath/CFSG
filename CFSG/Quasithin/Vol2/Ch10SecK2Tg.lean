@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SteinbergBKLinearPlaneSL2
 public import CFSG.Quasithin.Vol2.KGNatSL3Line
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -190,13 +192,13 @@ theorem eq_or_eq_of_stable_line (hSL : commutator (SpecialLinearGroup (Fin 2) K)
   rw [hy] at hy2
   rw [hv] at hv2
   by_cases hv0 : (![v 0, v 1] : Fin 2 → K) = 0
-  · refine hZX (hfz u (hv.trans (vec3_eq ?_ ?_ ?_)))
+  · refine hZX (hfz u (hv.trans (vec3_ext ?_ ?_ ?_)))
     · simpa using congrFun hv0 0
     · simpa using congrFun hv0 1
     · simpa using hv2
   have hy0 : (![y 0, y 1] : Fin 2 → K) ≠ 0 := by
     intro h0
-    refine hxZ (hfz x (hy.trans (vec3_eq ?_ ?_ ?_)))
+    refine hxZ (hfz x (hy.trans (vec3_ext ?_ ?_ ?_)))
     · simpa using congrFun h0 0
     · simpa using congrFun h0 1
     · simpa using hy2
@@ -211,7 +213,7 @@ theorem eq_or_eq_of_stable_line (hSL : commutator (SpecialLinearGroup (Fin 2) K)
   have hfe : f (s x) = f u := by
     rw [hs, hf.act3, gconj_mulVec, hy, blockSL_mulVec, ← g_ginv_mulVec g (f u), hv]
     congr 1
-    refine vec3_eq ?_ ?_ ?_
+    refine vec3_ext ?_ ?_ ?_
     · simpa using hA0
     · simpa using hA1
     · simpa using hy2.trans hv2.symm
@@ -241,7 +243,7 @@ theorem lineTorusFacts_SL3 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
     (hS : QuasithinUnique.IsSylowTwoOf S H) {U₂ : Subgroup W}
     (hU₂ : IsFlagW H S Z (2 ^ n) 2 U₂) : LineTorusFacts H S Z U₂ (2 ^ n) := by
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  have hSL := commutator_SL2_eq_top (four_le_card hn hK)
+  have hSL := commutator_SL2_eq_top (CFSG.four_le_card hn hK)
   obtain ⟨f, hf⟩ := exists_isCoord (linModelNat _) hR
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_Usl hK (by omega) hf hS
   rw [← hK] at hU₂
@@ -251,7 +253,7 @@ theorem lineTorusFacts_SL3 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
   · have h1 := (fixedW_iff hf hg w).mp hw
     rw [mem_gmap, mem_stdLine] at h1
     exact (mem_pre_plane_iff hf g w).mpr h1.2
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one (K := K) (by have := four_le_card hn hK; omega)
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one (K := K) (by have := CFSG.four_le_card hn hK; omega)
   set d : Kˣ := Units.mk0 c hc0 with hd
   set t := ((rho3 π (g * dLine d * g⁻¹) : ↥H) : MulAut W) with ht
   refine ⟨t, ⟨(rho3 π _).2, dLine_mem_stabW hf g d⟩, ?_, fun s hs => ?_, ?_⟩

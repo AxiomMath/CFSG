@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Table137SUFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Table137SUFourIso
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214Rk
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -38,7 +39,7 @@ theorem k_Table13_7_SU4_holds :
     · intro h
       rw [h]
       rfl
-  have hpq : p ∣ 2 ^ n + 1 := CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+  have hpq : p ∣ 2 ^ n + 1 := dvd_of_cong hcong
   refine ⟨fun hw => ?_, fun hw => ?_⟩
   · obtain ⟨e⟩ := exists_vecStab_SU4_nonsing_equiv hn hF hw
     obtain ⟨x, hx, hxp⟩ := exists_noncentral_statedSU_three hn hF hp hpq

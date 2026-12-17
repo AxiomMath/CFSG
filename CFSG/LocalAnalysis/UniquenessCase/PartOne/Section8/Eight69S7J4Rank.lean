@@ -36,7 +36,7 @@ theorem s7J4Rank_holds :
   have hF1 : genFittingFStar Q ≠ ⊥ := by
     intro h
     have hc := CFSG.Adapters.generalized_fitting_self_centralizing Q
-    rw [h, Subgroup.coe_bot, Subgroup.centralizer_singleton_one] at hc
+    rw [h, Subgroup.coe_bot, centralizer_one_eq_top] at hc
     have hQ1 : (⊤ : Subgroup Q) = ⊥ := le_bot_iff.mp hc
     have hY1 : Y = ⊥ := eq_bot_iff.mpr (le_top.trans hQ1.le)
     have : Nat.card ↥Y = 1 := by rw [hY1, Subgroup.card_bot]

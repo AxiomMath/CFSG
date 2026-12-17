@@ -32,16 +32,6 @@ theorem card_le_sixty_four_of_not_dvd {G : Type} [Group G] [Finite G] (hN : ¬ 1
   rw [hm]
   exact pow_dvd_pow 2 hm7
 
-theorem card_of_psl_three {X : Type} [Group X] {p f : ℕ}
-    (h : StatedClassicalModel X .PSL 3 p f) :
-    Nat.card X = ((p ^ f) ^ (3 * (3 - 1) / 2) * ∏ index ∈ Finset.Icc 2 3, ((p ^ f) ^ index - 1)) /
-      Nat.gcd 3 (p ^ f - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (by norm_num) h
-
-theorem card_of_psu_three_three' {X : Type} [Group X] (h : StatedClassicalModel X .PSU 3 3 1) :
-    Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
-
 theorem tightSmallGroupOrders :
     TightSmallGroupOrders := by
   intro G _ _ h P hP
@@ -49,7 +39,7 @@ theorem tightSmallGroupOrders :
   rcases h with h | h | h | h | h | h
   · rw [card_of_psl_three h]
     decide
-  · rw [card_of_psu_three_three' h]
+  · rw [Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h]
     decide
   · obtain ⟨e⟩ := h
     rw [Nat.card_congr e.toEquiv]

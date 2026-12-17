@@ -61,7 +61,7 @@ theorem exists_conj_mem_M_not_mem_QG {φ : S.Qt ≃ₗ[ZMod 2] (Fin 32 → ZMod 
       _ = g⁻¹ * ((g * S.z * g⁻¹) * (h * S.z * h⁻¹)) * g := by rw [hc.1.eq]
       _ = S.z * (g⁻¹ * (h * S.z * h⁻¹) * g) := by group
   · intro hx
-    exact hc.2 ((SME.mem_Qa_iff S g _).2 hx)
+    exact hc.2 ((Quasithin.H13.AS91.mem_Qa_iff_conj S g _).2 hx)
 
 omit [IsSimpleGroup G] in
 theorem exists_conj_tv {ψ : S.Mbar ≃* TD6}

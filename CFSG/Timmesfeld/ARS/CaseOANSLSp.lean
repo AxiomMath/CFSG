@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.RankTwo.LevisBSp
 public import CFSG.Timmesfeld.ARS.CaseMFrame
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -156,26 +158,6 @@ theorem notMem_roots_A1A1 {i j : Fin N} (hij : i.val + 2 ≤ j.val) {p q : ℤ}
     (hpq : 2 * |p| + 2 * |q| ≠ 2) :
     p • Pi.single i 1 + q • Pi.single j 1 ∉ RootSystem.roots (isFiniteType_cartanC N) ∅ :=
   notMem_roots_of_l1 (by rw [l1_A1A1 hij]; exact hpq)
-
-theorem eq_of_support {γ : Fin N → ℤ} {i j : Fin N} (hij : i ≠ j)
-    (h : ∀ k, k ≠ i → k ≠ j → γ k = 0) :
-    γ = γ i • Pi.single i 1 + γ j • Pi.single j 1 := by
-  funext k
-  by_cases hki : k = i
-  · subst hki
-    simp [hij]
-  · by_cases hkj : k = j
-    · subst hkj
-      simp [hki]
-    · simp [hki, hkj, h k hki hkj]
-
-theorem eq_of_support_self {γ : Fin N → ℤ} {k : Fin N} (h : ∀ l, l ≠ k → γ l = 0) :
-    γ = γ k • Pi.single k 1 := by
-  funext l
-  by_cases hl : l = k
-  · subst hl
-    simp
-  · simp [hl, h l hl]
 
 theorem eq_of_mem_roots_self {k : Fin N} {γ : Fin N → ℤ}
     (hγ : γ ∈ RootSystem.roots (isFiniteType_cartanC N) ∅) (h : ∀ l, l ≠ k → γ l = 0) :
@@ -757,9 +739,6 @@ section Prod
 
 variable (F : Type) [Field F]
 
-theorem ne_of_apply_ne {v w : Fin N → ℤ} (k : Fin N) (h : v k ≠ w k) : v ≠ w :=
-  fun e => h (congrFun e k)
-
 theorem prod_A2 {i : Fin N} (hi : i.val + 2 < N) :
     ProdInjectiveFor (Symplectic.rootGroup N F) ([Pi.single i 1,
       Pi.single (⟨i.val + 1, by omega⟩ : Fin N) 1,
@@ -768,8 +747,8 @@ theorem prod_A2 {i : Fin N} (hi : i.val + 2 < N) :
   refine Sp.prodInjective htHom _ ?_ ?_ ?_
   · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
       List.nodup_nil, and_true, not_false_eq_true]
-    refine ⟨⟨ne_of_apply_ne i ?_, ne_of_apply_ne (⟨i.val + 1, by omega⟩ : Fin N) ?_⟩,
-      ne_of_apply_ne i ?_⟩ <;> simp [hne, Ne.symm hne]
+    refine ⟨⟨CFSG.ne_of_apply_ne' i ?_, CFSG.ne_of_apply_ne' (⟨i.val + 1, by omega⟩ : Fin N) ?_⟩,
+      CFSG.ne_of_apply_ne' i ?_⟩ <;> simp [hne, Ne.symm hne]
   · intro γ hγ
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hγ
     rcases hγ with rfl | rfl | rfl
@@ -789,9 +768,9 @@ theorem prod_B2 {i : Fin N} (hi : i.val + 2 = N) :
   refine Sp.prodInjective htHom _ ?_ ?_ ?_
   · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
       List.nodup_nil, and_true, not_false_eq_true]
-    refine ⟨⟨ne_of_apply_ne i ?_, ne_of_apply_ne (⟨i.val + 1, by omega⟩ : Fin N) ?_,
-      ne_of_apply_ne i ?_⟩, ⟨ne_of_apply_ne i ?_, ne_of_apply_ne i ?_⟩,
-      ne_of_apply_ne i ?_⟩ <;> simp [hne, Ne.symm hne]
+    refine ⟨⟨CFSG.ne_of_apply_ne' i ?_, CFSG.ne_of_apply_ne' (⟨i.val + 1, by omega⟩ : Fin N) ?_,
+      CFSG.ne_of_apply_ne' i ?_⟩, ⟨CFSG.ne_of_apply_ne' i ?_, CFSG.ne_of_apply_ne' i ?_⟩,
+      CFSG.ne_of_apply_ne' i ?_⟩ <;> simp [hne, Ne.symm hne]
   · intro γ hγ
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hγ
     rcases hγ with rfl | rfl | rfl | rfl
@@ -811,7 +790,7 @@ theorem prod_A1A1 {i j : Fin N} (hij : i.val + 2 ≤ j.val) :
   refine Sp.prodInjective htHom _ ?_ ?_ ?_
   · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
       List.nodup_nil, and_true, not_false_eq_true]
-    exact ne_of_apply_ne i (by simp [hne])
+    exact CFSG.ne_of_apply_ne' i (by simp [hne])
   · intro γ hγ
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hγ
     rcases hγ with rfl | rfl

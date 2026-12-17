@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Tits83.Octagon
 public import CFSG.GH74.Tits83.Section2B
 public import CFSG.GH74.Tits83.Section2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -153,7 +154,7 @@ theorem lemma31 {i : ℤ} {u : G} (hu : u ∈ T.U i) (hu1 : u ≠ 1)
     (hZ : u ∈ Subgroup.centralizer (win T.U (i - 4) (i + 4) : Set G)) :
     T.nu i u ∉ Subgroup.centralizer (win T.U (i + 4) (i + 12) : Set G) := by
   intro hnuZ
-  obtain ⟨x, hxU, hx1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot (i + 3))
+  obtain ⟨x, hxU, hx1⟩ := exists_ne_one_of_ne_bot (T.ne_bot (i + 3))
   have hxwin : x ∈ win T.U (i - 4) (i + 4) := T.U_le_win (by omega) (by omega) hxU
   have hux : u * x = x * u := ((Subgroup.mem_centralizer_iff.1 hZ) x hxwin).symm
   obtain ⟨y, hy, hw⟩ := T.lemma212_iii (n := 8) (by norm_num) (i := i) (j := i + 3)
@@ -176,7 +177,7 @@ theorem lemma31 {i : ℤ} {u : G} (hu : u ∈ T.U i) (hu1 : u ≠ 1)
     have h := (T.le_normalizer_win (a := i + 4) (b := i + 10) (by norm_num)).1
     rw [show i + 4 - 1 = i + 3 by ring] at h
     exact h hxU
-  obtain ⟨z, hzU, hz1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot (i + 10))
+  obtain ⟨z, hzU, hz1⟩ := exists_ne_one_of_ne_bot (T.ne_bot (i + 10))
   have hzwin : z ∈ win T.U (i + 4) (i + 10) := T.U_le_win (by omega) (by omega) hzU
   have hxzx : x * z * x⁻¹ ∈ win T.U (i + 4) (i + 10) :=
     (Subgroup.mem_normalizer_iff.mp hxnorm z).mp hzwin
@@ -244,7 +245,7 @@ theorem Uprime_le_of_le_normalizer {i j : ℤ} {Y : Subgroup G}
     (hA : T.U (i - 4) ≤ Subgroup.normalizer (Y : Set G))
     (hB : T.U (i + 4) ≤ Subgroup.normalizer (Y : Set G)) (h : T.Uprime j ≤ Y) :
     T.Uprime (2 * i - j) ≤ Y := by
-  obtain ⟨u, hu, hu1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot (T.ne_bot (i - 4))
+  obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_ne_bot (T.ne_bot (i - 4))
   have hν : T.nu (i - 4) u ∈ T.U (i + 4) := by
     have h' := T.nu_mem hu hu1
     simpa only [show (i - 4) + ((8 : ℕ) : ℤ) = i + 4 by ring] using h'

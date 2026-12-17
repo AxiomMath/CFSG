@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltDichotomy
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.BlockInnerAt
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveFaithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -219,7 +220,7 @@ theorem AGLPair.barM_le_centralizer_or_le_primeCore (h : AGLPair p M H R) (hD1 :
       Set (H ⧸ primeComplementCore (G := H) p)) := by
     rw [← hφU]
     rintro _ ⟨j, rfl⟩
-    refine AltData.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨c, hc, rfl⟩ := hx
     exact ⟨j * c * j⁻¹, hCn.conj_mem c hc j, by simp only [map_mul, map_inv]⟩
   have hker : ∀ n : ↥J, φ n = 1 → (orderOf n).Coprime p := by
@@ -334,9 +335,9 @@ theorem AGLPair.map_inf_le_normalizer_of_normal_sup (h : AGLPair p M H R)
           Set (H ⧸ primeComplementCore (G := H) p)) := by
   set π := QuotientGroup.mk' (primeComplementCore (G := H) p) with hπ
   have hQH : pCoreOf 2 M ≤ H :=
-    h.twoCore_M_le.trans (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 H)
+    h.twoCore_M_le.trans (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H)
   have hRQM : R ⊔ pCoreOf 2 M ≤ M :=
-    sup_le h.le_M (CFSG.PreuniquenessRankFour.Helpers.pCoreOf_le 2 M)
+    sup_le h.le_M (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)
   have hmap : ((R ⊔ pCoreOf 2 M).subgroupOf H).map π = (R.subgroupOf H).map π := by
     rw [Subgroup.subgroupOf_sup h.le_H hQH, Subgroup.map_sup]
     have hQ : ((pCoreOf 2 M).subgroupOf H).map π = ⊥ := by
@@ -347,7 +348,7 @@ theorem AGLPair.map_inf_le_normalizer_of_normal_sup (h : AGLPair p M H R)
     rw [hQ, sup_bot_eq]
   rintro _ ⟨k, hk, rfl⟩
   have hkM : (k : G) ∈ M := (Subgroup.mem_subgroupOf.mp hk).2
-  refine AltData.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [← hmap] at hx ⊢
   obtain ⟨r, hr, rfl⟩ := hx
   refine ⟨k * r * k⁻¹, ?_, by simp only [map_mul, map_inv]⟩

@@ -112,3 +112,52 @@ theorem ggResXDatum_of_torData {G : Type} [Group G] [Finite G] {p m N : ℕ} [Fa
   exact ggIsReflection_of_eq_reflection hp2 ι (hfx i) (ggLin_eq_reflection ι (hfx i) (hlin i))
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggIndep_fixL (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {p : ℕ}
+    [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
+    (hH : GGResHyp p B Bs x L D J y K) (hx : x ∈ Bs)
+    {Λ : Type} [Fintype Λ] {V : Type}
+    [AddCommGroup V] [Module (ZMod p) V] {ι : Additive ↥Bs ≃+ V}
+    {φ : Λ → MulAut ↥Bs} {h : Λ → V} {α : Λ → Module.Dual (ZMod p) V}
+    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
+    (hAL : ggAutomizer L Bs = Subgroup.closure (Set.range φ)) :
+    ∀ v : V, (∀ j : Λ, α j v = 0) →
+      v ∈ Submodule.span (ZMod p) ({ι (Additive.ofMul ⟨x, hx⟩)} : Set V) := by
+  intro v hα
+  let bb : Bs := Additive.toMul (ι.symm v)
+  have hbbw : ι (Additive.ofMul bb) = v := by
+    dsimp only [bb]
+    rw [ofMul_toMul, AddEquiv.apply_symm_apply]
+  have hbb : ∀ j : Λ, φ j bb = bb := by
+    intro j
+    refine (ggLin_fix_iff (p := p) ι (φ j) bb).mpr ?_
+    rw [hbbw]
+    have h1 := hφ j v
+    rw [hα j, zero_smul, sub_zero] at h1
+    exact h1
+  have hfixL : ∀ ψ ∈ ggAutomizer L Bs, ψ bb = bb := by
+    rw [hAL]
+    exact ggFixed_of_mem_closure φ bb hbb
+  have hxmem : (bb : G) ∈ Subgroup.zpowers x :=
+    hFix G p B Bs x L D J hH.1 hH.2.1 hH.2.2.1 hH.2.2.2.1 y K hH.2.2.2.2.1
+      hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 bb hfixL
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxmem
+  have hbk : bb = (⟨x, hx⟩ : Bs) ^ k := Subtype.ext (by simpa using hk.symm)
+  have hof : Additive.ofMul bb = k • Additive.ofMul (⟨x, hx⟩ : Bs) := by
+    rw [hbk, ofMul_zpow]
+  have hv : v = k • ι (Additive.ofMul ⟨x, hx⟩) := by
+    have h := congrArg ι hof
+    simpa [hbbw, map_zsmul] using h
+  rw [hv]
+  have hmem : ι (Additive.ofMul ⟨x, hx⟩) ∈
+      Submodule.span (ZMod p) ({ι (Additive.ofMul ⟨x, hx⟩)} : Set V) :=
+    Submodule.subset_span rfl
+  have hsm := Submodule.smul_mem (Submodule.span (ZMod p) ({ι (Additive.ofMul ⟨x, hx⟩)} : Set V))
+    (k : ZMod p) hmem
+  rwa [Int.cast_smul_eq_zsmul] at hsm
+
+end CFSG.StandardType

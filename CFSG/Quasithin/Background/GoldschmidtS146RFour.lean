@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Background.GoldschmidtS146RCases
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalBender
 public import CFSG.GH74.Orders.LieType
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -20,10 +21,10 @@ variable {X : Type} [Group X]
 
 theorem ordA_one_two_pow {n : ℕ} (hn : 1 ≤ n) : ordA 1 (2 ^ n) = ordL2 n := by
   have hodd : Odd (2 ^ n - 1) := by
-    have h := odd_two_pow_pow_sub_one' (n := n) (k := 1) hn le_rfl
+    have h := odd_pow_sub_one_two_pow (n := n) (j := 1) hn le_rfl
     simpa using h
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr hodd
-  rw [ordA_one_eq, hg, Nat.div_one]
+  rw [ComponentClassification.GSThmB.Cov.ordA_one_formula, hg, Nat.div_one]
   rfl
 
 theorem latShape_of_fourList [Finite X] [IsSimpleGroup X] (h : FourList X) (h7 : ¬ IsAlt 7 X)
@@ -71,7 +72,7 @@ theorem srcProfile_of_fourList [Finite X] (h : FourList X) (h7 : ¬ IsAlt 7 X)
   · have := (CFSG.Timmesfeld.card_statedClassicalModel_two hX).2.2.1 rfl
     rw [this]
     exact srcProfile_ordBC_two hn
-  · rw [card_of_isAlt_six hX]
+  · rw [SBc11.card_of_isAlt_six hX]
     exact Or.inr (Or.inr (Or.inl rfl))
   · have := (CFSG.Timmesfeld.card_chevalleyExceptionalModel_untwisted hX).1 rfl
     rw [this]

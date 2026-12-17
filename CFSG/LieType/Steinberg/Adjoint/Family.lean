@@ -6,6 +6,8 @@ public import CFSG.LieType.Steinberg.Adjoint.Exp
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -18,14 +20,6 @@ variable {τ : Tag}
 
 theorem simple_smul_eq_sRoot (i : Fin τ.rank) (α : Root τ) : simple τ i • α = sRoot i α :=
   Subtype.ext (simple_smul i α.1)
-
-theorem sign_cast_eq {R : Type*} [CommRing R] {s : ℤ} (hs : s = 1 ∨ s = -1) :
-    (s : R) * (s : R) = 1 := by
-  rcases hs with rfl | rfl <;> norm_num
-
-theorem sign_mul_sign_eq {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
 
 namespace RootOperatorFamily'
 
@@ -44,7 +38,7 @@ theorem exists_D_one_eq (α : Root τ) :
   | @reflect i v hv ih =>
     obtain ⟨δ, hδ, h⟩ := ih
     refine ⟨F.sign i ⟨v, hv⟩ * δ * D.rootSign ⟨v, hv⟩ i,
-      sign_mul_sign_eq (sign_mul_sign_eq (F.sign_eq i _) hδ) (AdjData.rootSign_eq _ i),
+      sign_mul_sign (sign_mul_sign (F.sign_eq i _) hδ) (AdjData.rootSign_eq _ i),
       fun R _ => ?_⟩
     have hs : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : Root τ) = simple τ i • ⟨v, hv⟩ :=
       (simple_smul_eq_sRoot i ⟨v, hv⟩).symm
@@ -141,7 +135,7 @@ theorem exists_D_eq_word (α : Root τ) :
     simp
   | @reflect i v hv ih =>
     obtain ⟨j, ε, w, hε, h⟩ := ih
-    refine ⟨j, F.sign i ⟨v, hv⟩ * ε, i :: w, sign_mul_sign_eq (F.sign_eq i _) hε,
+    refine ⟨j, F.sign i ⟨v, hv⟩ * ε, i :: w, sign_mul_sign (F.sign_eq i _) hε,
       fun R _ k => ?_⟩
     have hs : (⟨reflect τ i v, IsRoot.reflect i hv⟩ : Root τ) = simple τ i • ⟨v, hv⟩ :=
       (simple_smul_eq_sRoot i ⟨v, hv⟩).symm

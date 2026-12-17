@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisYb6
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisYb5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -15,16 +16,6 @@ theorem SCert.SE.card_ut_ab : (Finset.univ.filter fun u : UT3 F4c => u.a = 0 ∧
   decide +kernel
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-theorem pow_conj_mem {X : Type*} [Group X] {H : Subgroup X} {w : X}
-    (h : ∀ e ∈ H, w * e * w⁻¹ ∈ H) (k : ℕ) : ∀ e ∈ H, w ^ k * e * (w ^ k)⁻¹ ∈ H := by
-  induction k with
-  | zero => intro e he; simpa using he
-  | succ k ih =>
-    intro e he
-    rw [pow_succ, show w ^ k * w * e * (w ^ k * w)⁻¹ = w ^ k * (w * e * w⁻¹) * (w ^ k)⁻¹ by
-      group]
-    exact ih _ (h e he)
 
 theorem pow_comm_of_comm {X : Type*} [Group X] {w c : X} (h : w * c = c * w) (k : ℕ) :
     w ^ k * c = c * w ^ k := ((Commute.pow_left (show Commute w c from h) k)).eq
@@ -65,7 +56,7 @@ theorem centralizes_Et {w : D.Xt} (hodd : Odd (orderOf w))
       have heY : e ∈ D.Y1 := D.E_le_Y1 he
       have h1 : D.piX (p * ⟨e, heY⟩ * p⁻¹) ∈ D.Et := by
         rw [map_mul, map_mul, map_inv, hpX]
-        exact pow_conj_mem hN _ _ ((D.piX_mem_Et_iff _).mpr he)
+        exact conj_pow_mem hN _ _ ((D.piX_mem_Et_iff _).mpr he)
       exact (D.piX_mem_Et_iff _).mp h1)
   have hpE : ∀ e ∈ D.Et, D.piX p * e = e * D.piX p := by
     rintro _ ⟨y, hy, rfl⟩
@@ -104,7 +95,7 @@ theorem centralizes_Ft {w : D.Xt} (hodd : Odd (orderOf w))
       have hfY : f ∈ D.Y1 := D.F_le_Y1 hf
       have h1 : D.piX (p * ⟨f, hfY⟩ * p⁻¹) ∈ D.Ft := by
         rw [map_mul, map_mul, map_inv, hpX]
-        exact pow_conj_mem hN _ _ ((D.piX_mem_Ft_iff _).mpr hf)
+        exact conj_pow_mem hN _ _ ((D.piX_mem_Ft_iff _).mpr hf)
       exact (D.piX_mem_Ft_iff _).mp h1)
   have hpF : ∀ f ∈ D.Ft, D.piX p * f = f * D.piX p := by
     rintro _ ⟨y, hy, rfl⟩

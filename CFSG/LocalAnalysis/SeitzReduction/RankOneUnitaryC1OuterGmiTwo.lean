@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiOne
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiCatHolds
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -27,7 +31,7 @@ theorem inf_eq_bot_of_ne {K₁ K₂ : Subgroup X} (h₁ : CFSG.IsComponent K₁)
 
 theorem mem_sup_dec {K₁ K₂ : Subgroup X} (h₂ : CFSG.IsComponent K₂) {x : X}
     (hx : x ∈ K₁ ⊔ K₂) : ∃ x₁ ∈ K₁, ∃ x₂ ∈ K₂, x₁ * x₂ = x :=
-  ncyc_exists_mul_of_mem_sup (fun y _ => gmi_top_le_normalizer (h.component_normal h₂) (mem_top y))
+  gmh_exists_mul_of_mem_sup (fun y _ => gmi_top_le_normalizer (h.component_normal h₂) (mem_top y))
     hx
 
 theorem layer_eq_sup {K₁ K₂ : Subgroup X} (h₁ : CFSG.IsComponent K₁) (h₂ : CFSG.IsComponent K₂)
@@ -73,7 +77,7 @@ theorem card_sup_inf {K₁ K₂ : Subgroup X} (h₁ : CFSG.IsComponent K₁)
     (h₂ : CFSG.IsComponent K₂) (hne : K₂ ≠ K₁) (hZ : Subgroup.center K₁ = ⊥) :
     Nat.card ((Q : Subgroup X) ⊓ K₁ ⊔ (Q : Subgroup X) ⊓ K₂ : Subgroup X) =
       Nat.card ((Q : Subgroup X) ⊓ K₁ : Subgroup X) * Nat.card ((Q : Subgroup X) ⊓ K₂ : Subgroup X) := by
-  have hc := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := (Q : Subgroup X) ⊓ K₁) (B := (Q : Subgroup X) ⊓ K₂) (fun b hb =>
       gmi_mem_normalizer_inf (mem_inf.mp hb).1
         (gmi_top_le_normalizer (h.component_normal h₁) (mem_top b)))
@@ -192,7 +196,7 @@ theorem two_type (hC4 : GmiCatFourInput) (hCS : GmiCatSimpleInput)
     obtain ⟨hKcard, hTsq⟩ := (hCS X K₁ T₁ hT₁S).2.2.2.2 e'
     have hTcard : Nat.card T₁ = 8 := by
       rw [hT₁S.card_eq, hKcard, show (175560 : ℕ) = 2 ^ 3 * 21945 by norm_num,
-        CFSG.Monster.B.Recog.GoldschmidtArith.factorization_two_pow_mul_odd 3 ⟨10972, by norm_num⟩]
+        two_val_pow_mul_odd 3 ⟨10972, by norm_num⟩]
       norm_num
     have hW₁T : Nat.card (gmiOmega Q ⊓ K₁ : Subgroup X) ≤ 8 :=
       hTcard ▸ Subgroup.card_le_of_le hWT

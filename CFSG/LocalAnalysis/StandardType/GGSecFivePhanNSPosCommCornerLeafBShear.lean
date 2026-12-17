@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerLeafBIdem
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerLeafBShearA
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -407,7 +408,7 @@ theorem ggNSPosPF3C_exists_shear (hD : ggNSPosPF3C_ShearData σ ω X Y c) :
       hX1.symm hX2.symm hXi1 hXi2 hl1 hl2 hli1 hli2 hℓX2 hℓinv hX3]
     rw [smul_add, smul_smul, ← hζj,
       show (ζ : K) ^ 2 * (ζ : K) = (ζ : K) ^ 3 by ring, hζ3, one_smul]
-  · have hωne : ω ≠ 0 := ggNSPosPF3C_sh_omega_ne_zero hω
+  · have hωne : ω ≠ 0 := root_ne_zero hω
     have hYinv : Ym * ((Y⁻¹ : GL _ _) : Matrix _ _ K) = 1 := by
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
     have hYinv' : ((Y⁻¹ : GL _ _) : Matrix _ _ K) * Ym = 1 := by

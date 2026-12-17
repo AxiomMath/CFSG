@@ -24,3 +24,18 @@ theorem Hyp.s56_mem_A_iff (hd : d.Hyp) {a : G} : a ∈ d.A ↔ a ∈ d.E ∨ d.t
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.Tits
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P2b
+open Subgroup
+open CFSG.LocalAnalysis.EvenBN.Tits
+open CFSG.LocalAnalysis.EvenBN.Tits.Data
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G}
+
+public theorem t_mem_Q2 (hd : d.Hyp) : d.t ∈ d.s56Q2 :=
+  s56_mem_Q2_iff.2 ⟨s56_A_le_M d (Subgroup.mem_sup_right (mem_zpowers _)),
+    fun _e he => hd.L_comm_t (s56_E_le_L d he)⟩
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.P2b

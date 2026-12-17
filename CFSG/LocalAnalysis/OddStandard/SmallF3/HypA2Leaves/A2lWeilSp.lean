@@ -125,8 +125,8 @@ theorem a2lWeil_neg_one (b : Module.Basis (Fin d) K F) {g : SL(2, F)}
     ((a2lWeil b g : StatedSp d K) : GL (Fin d ⊕ Fin d) K) =
       Matrix.GeneralLinearGroup.scalar (Fin d ⊕ Fin d) (-1 : Kˣ) := by
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, coe_a2lWeil, a2lWeilGL_mulVec, hg,
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, coe_a2lWeil, a2lWeilGL_mulVec, hg,
     Matrix.neg_mulVec, Matrix.one_mulVec, map_neg, LinearEquiv.symm_apply_apply,
     Matrix.GeneralLinearGroup.coe_scalar]
   ext i

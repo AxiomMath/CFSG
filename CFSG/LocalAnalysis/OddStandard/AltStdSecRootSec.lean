@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootOdd
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupCons
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecHer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,7 +42,7 @@ theorem exists_fusion_of_wreath {t β : H} {B : Subgroup (H ⧸ CFSG.oddCore H)}
   set k' : H ⧸ P := tb * k * tb⁻¹ with hk'def
   have hk'K' : k' ∈ K' := ⟨k, hkK, by simp [hk'def, MulAut.conj_apply]⟩
   have hkk' : k * k' = k' * k := (mem_centralizer_iff.1 (hKle hkK) k' hk'K').symm
-  have hcenter : center K = ⊥ := center_eq_bot_of_alt (by omega) eK
+  have hcenter : center K = ⊥ := center_eq_bot_of_mulEquiv_alt (by omega) eK
   have hKinf : ∀ x : H ⧸ P, x ∈ K → x ∈ K' → x = 1 := by
     intro x hxK hxK'
     have hx : (⟨x, hxK⟩ : K) ∈ center K := by
@@ -131,7 +134,7 @@ theorem centralizer_sec_le (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)
   obtain ⟨l, hl, q, hq, hlq⟩ := (mem_sup_iff_mul d).1 (hE hcz)
   rcases eq_one_or_eq_of_card_eq_two d hQ2 hq with rfl | rfl
   · rw [mul_one] at hlq
-    exact mem_sup_left (hRD.mk_mem c (by rw [← hlq]; exact hl))
+    exact Subgroup.mem_sup_left (hRD.mk_mem c (by rw [← hlq]; exact hl))
   · have hc₀ : ((c * t₀⁻¹ : ↥(centralizer (R : Set G))) : G) ∈ L := by
       have : ((c * t₀⁻¹ : ↥(centralizer (R : Set G))) : G) = l := by
         rw [Subgroup.coe_mul, Subgroup.coe_inv, ← hlq]
@@ -146,15 +149,6 @@ theorem centralizer_sec_le (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)
     rw [hmk]
     exact mul_mem_sup (hRD.mk_mem _ hc₀) (mem_zpowers _)
 
-omit [Finite G] in
-theorem center_eq_bot_of_simple_nonabelian (hs : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b * a) :
-    center G = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-
 theorem centralizer_ne_top_of_ne_one (h : Setting G L n) (hR : ∃ r ∈ R, r ≠ 1) :
     centralizer (R : Set G) ≠ ⊤ := by
   intro htop
@@ -164,7 +158,7 @@ theorem centralizer_ne_top_of_ne_one (h : Setting G L n) (hR : ∃ r ∈ R, r �
     intro g
     have : g ∈ centralizer (R : Set G) := htop ▸ Subgroup.mem_top g
     exact (mem_centralizer_iff.1 this r hr).symm
-  rw [center_eq_bot_of_simple_nonabelian h.std.simple h.std.nonab, Subgroup.mem_bot] at hc
+  rw [center_eq_bot_of_simple' h.std.simple h.std.nonab, Subgroup.mem_bot] at hc
   exact hr1 hc
 
 theorem zstar_or_wreath_of_rootData (hlookup : AltComponentLookup) (hHN : HNLocalComponentsInput)
@@ -173,7 +167,7 @@ theorem zstar_or_wreath_of_rootData (hlookup : AltComponentLookup) (hHN : HNLoca
     (hR1 : ∃ r ∈ R, r ≠ 1) :
     IsZStar R z ∨ WreathOutcome (QuotientGroup.mk ⟨z, hRD.hz⟩ : Sec G R) (secImage R B) m := by
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G R) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper h.std.kProper) (centralizer_ne_top_of_ne_one h hR1)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper) (centralizer_ne_top_of_ne_one h hR1)
   have hO : CFSG.oddCore (Sec G R) = ⊥ := oddCore_sec_eq_bot R
   rcases section_dichotomy hO hRD.shape (by omega) with h1 | h2 | h3
   · exact Or.inl (isZStar_iff_mem_center.2 ⟨hRD.hz, h1⟩)

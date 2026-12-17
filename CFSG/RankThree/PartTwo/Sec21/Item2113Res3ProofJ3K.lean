@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeTools
 import CFSG.RankThree.PartTwo.Sec4.Item462ProofCent
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,20 +35,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 namespace Item2113Res3Proof
 
-theorem conj_eq_one_iff_mem_center {X : Type*} [Group X] {k : X} :
-    MulAut.conj k = 1 ↔ k ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have h1 : k * g * k⁻¹ = g := by
-      have := congrArg (fun σ : MulAut X => σ g) h
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-    calc g * k = k * g * k⁻¹ * k := by rw [h1]
-      _ = k * g := by group
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h g, mul_inv_cancel_right]
-
 theorem exists_conj_of_pow_three {X Y : Type*} [Group X] [Finite X] [Group.IsPerfect X]
     [Group Y] (e : X ⧸ Subgroup.center X ≃* Y) (hY : Nat.card (Outer Y) ≤ 2) {σ : MulAut X}
     (hσ : σ ^ 3 = 1) : ∃ k : X, σ = MulAut.conj k := by
@@ -55,7 +42,7 @@ theorem exists_conj_of_pow_three {X Y : Type*} [Group X] [Finite X] [Group.IsPer
       Subgroup.center X := fun τ => Subgroup.map_center_eq τ
   have hout : Nat.card (Outer (X ⧸ Subgroup.center X)) ≤ 2 := by
     rwa [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-  have := KFacts.OutFixCentralThree.finite_outer (X ⧸ Subgroup.center X)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer (X ⧸ Subgroup.center X)
   set σ' := KFacts.OutFixCentralThree.quotientAut (Subgroup.center X) hN σ with hσ'
   have hq3 : (σ' : Outer (X ⧸ Subgroup.center X)) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow, hσ', ← map_pow, hσ, map_one, QuotientGroup.mk_one]
@@ -161,7 +148,7 @@ theorem le_and_center_le_of_j3
   have hκker : κ.ker = (Subgroup.center (lBar L)).subgroupOf K := by
     ext ⟨k, hk⟩
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact conj_eq_one_iff_mem_center (k := k)
+    exact conj_eq_one_iff_mem_center (x := k)
   have hκrange : κ.range = ρ.range := by
     ext σ
     constructor
@@ -208,7 +195,7 @@ theorem le_and_center_le_of_j3
     intro x hx
     obtain ⟨y, hy3, hyA, hyx⟩ :=
       Item211Res3Proof.exists_lift_of_fixed hAe hAN (hKe.2 x hx) (hfix x hx)
-    have hyA' : (y : G) ∈ A := Item211Res3Proof.mem_of_commute_of_maximal hAe hmax hy3 hyA
+    have hyA' : (y : G) ∈ A := Item233Res3Proof.mem_of_commute_of_max hAe hmax hy3 hyA
     have hxy : x ∈ Subgroup.zpowers ((y : L) : lBar L) := hyx ▸ Subgroup.mem_zpowers x
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hxy
     refine ⟨y ^ m, Subgroup.mem_subgroupOf.mpr ?_, ?_⟩
@@ -217,7 +204,7 @@ theorem le_and_center_le_of_j3
     · rw [map_zpow]
       exact hm
   have hP3 : IsPGroup 3 (A.subgroupOf L) := hA3.comap_subtype
-  have hcardmap := Item211Res3Proof.card_map_of_injOn _ _
+  have hcardmap := card_subgroup_map_eq_of_injOn _ _
     (CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hP3)
   have hle := Subgroup.card_le_of_le hlift
   rw [hcardmap, hK81] at hle
@@ -243,9 +230,9 @@ theorem item217InLNoTransCover_of
   have hinj : Set.InjOn π (A.subgroupOf L : Set L) :=
     CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hA3.comap_subtype
   have hFe : IsElemAbelian 3 F :=
-    Sec4.Item462Proof.isElemAbelian_map' π (Item211Res3Proof.isElemAbelian_subgroupOf L hAe)
+    StandardType.ExcFrames.isElemAbelian_map_frame π (Item211Res3Proof.isElemAbelian_subgroupOf L hAe)
   have hF81 : Nat.card F = 3 ^ 4 := by
-    rw [hF, Item211Res3Proof.card_map_of_injOn π _ hinj,
+    rw [hF, card_subgroup_map_eq_of_injOn π _ hinj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, h81]
   obtain ⟨n, hnL, rfl⟩ := hx
   set n' : L := ⟨(n : G), Subgroup.mem_subgroupOf.mp hnL⟩

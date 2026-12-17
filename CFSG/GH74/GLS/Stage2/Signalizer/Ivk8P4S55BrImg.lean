@@ -53,7 +53,7 @@ theorem exists_sylow_map (π : ↥H →* Γ₀) (hπ : Function.Surjective π) {
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) (hTH : T ≤ H) :
     ∃ T₀ : Sylow 2 Γ₀, (T₀ : Subgroup Γ₀) = (T.subgroupOf H).map π := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := CFSG.GH74.GLS.Stage2.Final.sylow_of_sylowTop hT
+  obtain ⟨Q, hQ⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
   refine ⟨(Q.subtype (hQ ▸ hTH)).mapSurjective hπ, ?_⟩
   rw [Sylow.coe_mapSurjective, Sylow.coe_subtype, hQ]
 

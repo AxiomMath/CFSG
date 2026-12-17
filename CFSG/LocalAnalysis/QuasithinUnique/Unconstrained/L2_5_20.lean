@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Delta
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20A6Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +64,7 @@ theorem lemma2520_of_facts (hL2p : L2pFacts) (hA6 : A6RankFacts) : Lemma2520 := 
   set K₂ : Subgroup G := CFSG.conjugate N.K s₀ with hK₂
   have he : CFSG.Assembly.evenRank G ≤ 2 := hs.setting.qtke.2.2
   have hAB : ∀ a ∈ N.K, ∀ b ∈ K₂, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+    commute_of_commutator_eq_bot hcomm ha hb
   let e : ↥N.K ≃* ↥K₂ := Subgroup.equivMapOfInjective N.K (MulAut.conj s₀⁻¹).toMonoidHom
     (MulAut.conj s₀⁻¹).injective
   have hs₀inv : s₀⁻¹ ∈ N.S := N.S.inv_mem hs₀S
@@ -76,9 +80,9 @@ theorem lemma2520_of_facts (hL2p : L2pFacts) (hA6 : A6RankFacts) : Lemma2520 := 
     have hSB : IsSylowTwoOf (N.S ⊓ K₂) K₂ := by
       have h1 := N.SK_sylow.map_equiv (MulAut.conj s₀⁻¹)
       have hS : CFSG.conjugate N.S s₀ = N.S :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hs₀S)
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hs₀S)
       have h2 : IsSylowTwoOf (CFSG.conjugate (N.S ⊓ N.K) s₀) (CFSG.conjugate N.K s₀) := h1
-      rwa [BenderBranch.conjugate_inf, hS] at h2
+      rwa [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hS] at h2
     have hcomp0 : ∀ i ∈ N.S ⊓ Subgroup.centralizer (N.K : Set G), i ≠ 1 → i ^ 2 = 1 →
         IsComponentIn N.K (Subgroup.centralizer ({i} : Set G)) := by
       intro i hi hi1 hi2
@@ -98,12 +102,12 @@ theorem lemma2520_of_facts (hL2p : L2pFacts) (hA6 : A6RankFacts) : Lemma2520 := 
         hSA (fun a ha b hb => (hAB b hb a ha).symm) ?_ hiB hi
       intro j hj hjo
       have hjK : j ∈ N.K := hj.2
-      have hio : orderOf (s₀ * j * s₀⁻¹) = 2 := by rw [orderOf_conj_mul]; exact hjo
+      have hio : orderOf (s₀ * j * s₀⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hjo
       have hmem : s₀ * j * s₀⁻¹ ∈ N.S ⊓ Subgroup.centralizer (N.K : Set G) := by
         refine ⟨N.S.mul_mem (N.S.mul_mem hs₀S hj.1) hs₀inv, ?_⟩
         refine Subgroup.mem_centralizer_iff.mpr fun k hk => ?_
         have hx : s₀⁻¹ * k * s₀ ∈ K₂ := by
-          rw [hK₂, BenderBranch.mem_conjugate_iff]
+          rw [hK₂, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
           have : s₀ * (s₀⁻¹ * k * s₀) * s₀⁻¹ = k := by group
           rw [this]; exact hk
         have hcj := hAB j hjK _ hx
@@ -129,16 +133,16 @@ theorem lemma2520_of_facts (hL2p : L2pFacts) (hA6 : A6RankFacts) : Lemma2520 := 
       exact this
     have hDp : IsPGroup 2 D := hT.to_le inf_le_left
     have hTD : T ≤ Subgroup.normalizer (D : Set G) := fun t ht => by
-      rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+      rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
       have h1 : CFSG.conjugate T t = T :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer ht)
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer ht)
       have h2 : CFSG.conjugate (Subgroup.centralizer (N.K0 : Set G)) t =
           Subgroup.centralizer (N.K0 : Set G) := by
-        rw [BenderBranch.conjugate_centralizer]
+        rw [ComponentClassification.GSLit.conjugate_centralizer]
         have : CFSG.conjugate N.K0 t = N.K0 :=
-          BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hTN ht)
+          OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hTN ht)
         rw [this]
-      rw [hD, BenderBranch.conjugate_inf, h1, h2]
+      rw [hD, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, h1, h2]
     have hK0D : N.K0 ≤ Subgroup.normalizer (D : Set G) := fun k hk =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun d hd =>
         (Subgroup.mem_centralizer_iff.mp hd.2 k hk).symm)

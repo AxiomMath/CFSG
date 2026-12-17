@@ -76,12 +76,10 @@ theorem blockU_le_pCoreOf (L : Subgroup G) : blockU L ≤ pCoreOf 2 L := by
 theorem blockU_le (L : Subgroup G) : blockU L ≤ L :=
   (blockU_le_pCoreOf L).trans (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L)
 
-theorem blockZ_le_blockU (L : Subgroup G) : blockZ L ≤ blockU L := inf_le_left
-
 theorem blockZ_eq_centerOf {L : Subgroup G} (hc : CharTwo L) (hOL : pCoreOf 2 L = blockU L) :
     blockZ L = centerOf L := by
   apply le_antisymm
-  · exact le_inf ((blockZ_le_blockU L).trans (blockU_le L)) inf_le_right
+  · exact le_inf ((H13.Ch4.G2Ru.blockZ_le_blockU L).trans (blockU_le L)) inf_le_right
   · refine le_inf ?_ inf_le_right
     have h1 : centerOf L ≤ L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set G) := by
       refine le_inf inf_le_left ?_

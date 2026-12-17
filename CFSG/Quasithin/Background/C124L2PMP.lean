@@ -59,7 +59,7 @@ theorem minParabolic_of_sl2_perf {Y T V : Subgroup G} (hV : IsElemAbelian 2 V)
     ∃ M : Subgroup G, MinParabolic (Y ⊔ T) T M := by
   classical
   have hF4 : Nat.card F = 2 ^ 2 := by rw [hF]; norm_num
-  have hsylP : IsSylowTwoOf T (Y ⊔ T) := isSylowTwoOf_sup_of_normalizing hTY hT2 hsyl
+  have hsylP : IsSylowTwoOf T (Y ⊔ T) := S151S4.sylow_sup_of_normalizes hTY hT2 hsyl
   have hDs : IsSylowTwoOf (autI hV (T ⊓ Y)) (autI hV Y) := B2F.isSylowTwoOf_autI hV hYN hsyl
   have hTT : T ≤ Subgroup.normalizer ((T ⊓ Y : Subgroup G) : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTY ht⟩

@@ -6,15 +6,13 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.T158
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LocalAnalysis.GLTheoremA
-
-private theorem three_dvd_two_pow_add_one {n : ℕ} (hn : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  simpa using Odd.nat_add_dvd_pow_add_pow (x := 2) (y := 1) (n := n) hn
 
 theorem catalogIs_setupLU_of_isU6n {S : Type} [Group S] {n : ℕ} (hn : Odd n) (h : catalogIs S (S10.isU6n n)) :
     catalogIs S (onLie fun i => ∃ q, (i = .A (6 - 1) q ∨ i = .twistedA (6 - 1) q) ∧ I171.I171LieShape 3 i) := by

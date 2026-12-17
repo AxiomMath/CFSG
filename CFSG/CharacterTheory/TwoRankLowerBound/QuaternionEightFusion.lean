@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionEightCharacters
 public import CFSG.CharacterTheory.TwoRankLowerBound.FocalFusion
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +47,7 @@ theorem quaternionEight_element_class (element : QuaternionGroup 2) :
     · right; right
       refine ⟨0, Or.inr ?_⟩
       change QuaternionGroup.a (n := 2) (3 : ZMod 4) = (QuaternionGroup.a (n := 2) (1 : ZMod 4))⁻¹
-      rw [quaternion_a_inv]
+      rw [quat_inv_a]
       congr 1
   | xa residue =>
     right; right
@@ -52,11 +56,11 @@ theorem quaternionEight_element_class (element : QuaternionGroup 2) :
     · exact ⟨2, Or.inl rfl⟩
     · refine ⟨1, Or.inr ?_⟩
       change QuaternionGroup.xa (n := 2) (2 : ZMod 4) = (QuaternionGroup.xa (n := 2) (0 : ZMod 4))⁻¹
-      rw [quaternion_xa_inv]
+      rw [quat_inv_xa]
       congr 1
     · refine ⟨2, Or.inr ?_⟩
       change QuaternionGroup.xa (n := 2) (3 : ZMod 4) = (QuaternionGroup.xa (n := 2) (1 : ZMod 4))⁻¹
-      rw [quaternion_xa_inv]
+      rw [quat_inv_xa]
       congr 1
 
 theorem quaternionEight_representative_order (label : Fin 3) :
@@ -79,26 +83,18 @@ theorem quaternionEight_representative_isConj_inverse (label : Fin 3) :
   · refine ⟨QuaternionGroup.xa (0 : ZMod 4), ?_⟩
     change QuaternionGroup.xa (n := 2) (0 : ZMod 4) * QuaternionGroup.a (n := 2) (1 : ZMod 4) *
       (QuaternionGroup.xa (n := 2) (0 : ZMod 4))⁻¹ = (QuaternionGroup.a (n := 2) (1 : ZMod 4))⁻¹
-    rw [quaternion_xa_inv, quaternion_a_inv, QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa]
+    rw [quat_inv_xa, quat_inv_a, QuaternionGroup.xa_mul_a, QuaternionGroup.xa_mul_xa]
     congr 1
   · refine ⟨QuaternionGroup.a (1 : ZMod 4), ?_⟩
     change QuaternionGroup.a (n := 2) (1 : ZMod 4) * QuaternionGroup.xa (n := 2) (0 : ZMod 4) *
       (QuaternionGroup.a (n := 2) (1 : ZMod 4))⁻¹ = (QuaternionGroup.xa (n := 2) (0 : ZMod 4))⁻¹
-    rw [quaternion_a_inv, quaternion_xa_inv, QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a]
+    rw [quat_inv_a, quat_inv_xa, QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a]
     congr 1
   · refine ⟨QuaternionGroup.a (1 : ZMod 4), ?_⟩
     change QuaternionGroup.a (n := 2) (1 : ZMod 4) * QuaternionGroup.xa (n := 2) (1 : ZMod 4) *
       (QuaternionGroup.a (n := 2) (1 : ZMod 4))⁻¹ = (QuaternionGroup.xa (n := 2) (1 : ZMod 4))⁻¹
-    rw [quaternion_a_inv, quaternion_xa_inv, QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a]
+    rw [quat_inv_a, quat_inv_xa, QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a]
     congr 1
-
-theorem isConj_map_group_hom {source target : Type*} [Group source] [Group target]
-    (homomorphism : source →* target) {left right : source} (hconjugate : IsConj left right) :
-    IsConj (homomorphism left) (homomorphism right) := by
-  obtain ⟨conjugator, hconjugator⟩ := isConj_iff.mp hconjugate
-  apply isConj_iff.mpr
-  refine ⟨homomorphism conjugator, ?_⟩
-  rw [← map_inv, ← map_mul, ← map_mul, hconjugator]
 
 theorem equivalence_relation_three_not_universal_singleton
     (relation : Fin 3 → Fin 3 → Prop) (hreflexive : ∀ member, relation member member)
@@ -121,11 +117,6 @@ theorem equivalence_relation_three_not_universal_singleton
       | exact hleftNe rfl
       | exact hrightNe rfl
   exact hnotall hall
-
-theorem orderOf_eq_of_isConj {G : Type*} [Group G] {left right : G}
-    (hconjugate : IsConj left right) : orderOf left = orderOf right := by
-  obtain ⟨conjugator, rfl⟩ := isConj_iff.mp hconjugate
-  exact ((MulAut.conj conjugator).orderOf_eq left).symm
 
 set_option backward.isDefEq.respectTransparency false in
 theorem quaternionEightLinearHom_involution (label : Fin 3) :
@@ -157,7 +148,7 @@ theorem quaternionEight_embedded_character_class {G : Type*} [Group G]
       quaternionEightLinearHom_representative label member⟩
   · subst element
     right; right
-    refine ⟨member, ?_, isConj_map_group_hom embedding
+    refine ⟨member, ?_, isConj_hom embedding
       (quaternionEight_representative_isConj_inverse member), ?_⟩
     · rw [orderOf_injective embedding hinjective, orderOf_inv,
         quaternionEight_representative_order]
@@ -172,7 +163,7 @@ theorem quaternionEight_singleton_class_fusion_invariant {G : Type*} [Group G]
         (embedding (quaternionEightFourRepresentative member)) → member = singleton)
     (left right : QuaternionGroup 2) (hconjugate : IsConj (embedding left) (embedding right)) :
     quaternionEightLinearHom singleton left = quaternionEightLinearHom singleton right := by
-  have horder := orderOf_eq_of_isConj hconjugate
+  have horder := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconjugate
   have hleft := quaternionEight_embedded_character_class embedding hinjective singleton left
   have hright := quaternionEight_embedded_character_class embedding hinjective singleton right
   rcases hleft with ⟨hleftOrder, hleftValue⟩ | ⟨hleftOrder, hleftValue⟩ |

@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Diag
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Cmm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4aStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -31,19 +36,6 @@ structure S5Hyp : Prop where
 section Cases
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem abelian_of_inverts {F : Subgroup G} {z : G} (hinv : ∀ f ∈ F, z * f * z⁻¹ = f⁻¹) :
-    ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := by
-  intro x hx y hy
-  have h1 := hinv (x * y) (F.mul_mem hx hy)
-  have h2 := hinv x hx
-  have h3 := hinv y hy
-  have e : z * (x * y) * z⁻¹ = (z * x * z⁻¹) * (z * y * z⁻¹) := by group
-  rw [e, h2, h3, mul_inv_rev] at h1
-  have h4 := congrArg (fun w => w⁻¹) h1
-  simp only [mul_inv_rev, inv_inv] at h4
-  exact h4.symm
 
 omit [Finite G] in
 theorem center_props (K : Subgroup G) :
@@ -88,16 +80,16 @@ theorem le_normalizer_of_isCompIn (h185 : Lemma18_5R) {z : G} {k : Kind} {S M : 
     (hY : Y ∈ XfamR z M (Vof M E)) {J : Subgroup G} (hJ : IsCompIn Y J) :
     Y ≤ normalizer (J : Set G) := by
   have h5 : Y = Em Y ⊔ Fpi (piF' M) Y := h185 G z k S M p E t hctx Y hY
-  have hJE : J ≤ Em Y := le_Em_of_isCompIn hJ
+  have hJE : J ≤ Em Y := P2S4.le_Em_of_isCompIn hJ
   have hEm : Em Y ≤ normalizer (J : Set G) := by
-    refine Em_le_of_forall_comp fun K hK => ?_
+    refine P2S4.Em_le_of_comps_le fun K hK => ?_
     by_cases hKJ : K = J
     · rw [hKJ]
       exact Subgroup.le_normalizer
     · refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
       intro x hx
       exact Subgroup.mem_centralizer_iff.2 fun j hj =>
-        (commute_of_isCompIn hK hJ hKJ x hx j hj).symm
+        (K2.comps_commute hK hJ hKJ x hx j hj).symm
   have hF : Fpi (piF' M) Y ≤ normalizer (J : Set G) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
     intro f hf
@@ -114,7 +106,7 @@ theorem le_Em_of_perfect (h185 : Lemma18_5R) (h171 : Prop17_1) {z : G} {k : Kind
   have h5 : Y = Em Y ⊔ Fpi (piF' M) Y := h185 G z k S M p E t hctx Y hY
   obtain ⟨-, -, -, hYz, hF1, -⟩ := hY
   have hzY := z_mem_normalizer_of_comm hYz
-  obtain ⟨hinv, -⟩ := inverts_F1 hF.hMz (mul_self_eq_one_of_orderOf hF.hz2) hzY hF1
+  obtain ⟨hinv, -⟩ := inverts_F1 hF.hMz (mul_self_eq_one_of_orderOf_eq_two hF.hz2) hzY hF1
   refine perfect_le_of_sup (A := Em Y) (B := Fpi (piF' M) Y) hJ (hJY.trans h5.le)
     (abelian_of_inverts hinv) ?_
   intro a ha b hb
@@ -163,7 +155,7 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
   have hXn := hX.2.2.1
   have h3X := hy.h183 G z k S M p E t hctx X hXn hXM hXtop J hJ
   have hJz : ⁅J, zpowers z⁆ = J := h3X.2.1
-  have hJq := isQuasisimple_of_isCompIn hJ
+  have hJq := K0.quasisimple_of_isCompIn hJ
   have hJperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.mp hJq.1
   have hJd : J ≤ centralizer ({d} : Set G) := fun j hj =>
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 (hDJ hd.1) j hj)
@@ -177,7 +169,7 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
   swap
   · exfalso
     push Not at hex
-    have : Em (XdR M d) ≤ ⊥ := Em_le_of_forall_comp fun K hK => absurd hK (hex K)
+    have : Em (XdR M d) ≤ ⊥ := P2S4.Em_le_of_comps_le fun K hK => absurd hK (hex K)
     exact hJbot (le_bot_iff.1 (hJEm.trans this))
   obtain ⟨K₁, hK₁⟩ := hex
   have hnc := (hy.h183 G z k S M p E t hctx (XdR M d) hYn hYM hYtop K₁ hK₁).1
@@ -188,14 +180,14 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
     have h12 : K₁ ≠ K₂ := h21.symm
     have hall := all_comps_of_ncard hnc hK₁ hK₂ h12
     have hEmY : Em (XdR M d) = K₁ ⊔ K₂ := by
-      refine le_antisymm (Em_le_of_forall_comp fun K hK => ?_)
-        (sup_le (le_Em_of_isCompIn hK₁) (le_Em_of_isCompIn hK₂))
+      refine le_antisymm (P2S4.Em_le_of_comps_le fun K hK => ?_)
+        (sup_le (P2S4.le_Em_of_isCompIn hK₁) (P2S4.le_Em_of_isCompIn hK₂))
       rcases hall K hK with rfl | rfl
       · exact le_sup_left
       · exact le_sup_right
-    have hq₁ := isQuasisimple_of_isCompIn hK₁
-    have hq₂ := isQuasisimple_of_isCompIn hK₂
-    have comm12 := commute_of_isCompIn hK₁ hK₂ h12
+    have hq₁ := K0.quasisimple_of_isCompIn hK₁
+    have hq₂ := K0.quasisimple_of_isCompIn hK₂
+    have comm12 := K2.comps_commute hK₁ hK₂ h12
     by_cases hJ1 : J ≤ K₁
     · rw [eq_of_le_of_ordq hq₁ hJq hJ1 (hordK K₁ hK₁)]
       exact hK₁
@@ -227,7 +219,7 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
     have hDEm : D ≤ centralizer ((Em (XdR M d) : Subgroup G) : Set G) := by
       intro v hv
       refine Subgroup.mem_centralizer_iff.2 fun x hx => ?_
-      obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute comm12
+      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm comm12
         (hEmY ▸ hx)
       have h1 := Subgroup.mem_centralizer_iff.1 (hDcent v hv).1 a ha
       have h2 := Subgroup.mem_centralizer_iff.1 (hDcent v hv).2 b hb
@@ -245,7 +237,7 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
       intro J' hJ' hne hDJ'
       have hJ'z : ⁅J', zpowers z⁆ = J' :=
         (hy.h183 G z k S M p E t hctx X hXn hXM hXtop J' hJ').2.1
-      have hJ'q := isQuasisimple_of_isCompIn hJ'
+      have hJ'q := K0.quasisimple_of_isCompIn hJ'
       have hJ'perf : ⁅J', J'⁆ = J' := Subgroup.isPerfect_iff.mp hJ'q.1
       have hJ'd : J' ≤ centralizer ({d} : Set G) := fun j hj =>
         Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 (hDJ' hd.1) j hj)
@@ -253,7 +245,7 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
       have hJ'Em : J' ≤ Em (XdR M d) := le_Em_of_perfect hy.h185 hy.h171 hctx hYmem hJ'perf hJ'Y
       have hJ'le : J' ≤ K₁ ⊔ K₂ := hEmY ▸ hJ'Em
       have hcomm : ∀ u ∈ J', ∀ j ∈ J, u * j * u⁻¹ = j := fun u hu j hj => by
-        have := commute_of_isCompIn hJ' hJ hne u hu j hj
+        have := K2.comps_commute hJ' hJ hne u hu j hj
         calc u * j * u⁻¹ = j * u * u⁻¹ := by rw [this]
           _ = j := by group
       have hN₁ : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set G) :=
@@ -272,7 +264,7 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
       have hab : ∀ u ∈ J', ∀ u' ∈ J', u * u' = u' * u := by
         intro u hu u' hu'
         obtain ⟨a, ha, b, hb, rfl⟩ :=
-          CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute comm12 (hJ'le hu)
+          mem_sup_of_comm comm12 (hJ'le hu)
         have h1 := Subgroup.mem_centralizer_iff.1 (hcent u' hu').1 a ha
         have h2 := Subgroup.mem_centralizer_iff.1 (hcent u' hu').2 b hb
         calc a * b * u' = a * (b * u') := by group
@@ -295,9 +287,9 @@ theorem isCompIn_XdR (hy : S5Hyp) {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ
       exact hJ12
   · push Not at h2
     have hEmY : Em (XdR M d) = K₁ := le_antisymm
-      (Em_le_of_forall_comp fun K hK => (h2 K hK).le) (le_Em_of_isCompIn hK₁)
+      (P2S4.Em_le_of_comps_le fun K hK => (h2 K hK).le) (P2S4.le_Em_of_isCompIn hK₁)
     have hJK₁ : J ≤ K₁ := hEmY ▸ hJEm
-    rw [eq_of_le_of_ordq (isQuasisimple_of_isCompIn hK₁) hJq hJK₁ (hordK K₁ hK₁)]
+    rw [eq_of_le_of_ordq (K0.quasisimple_of_isCompIn hK₁) hJq hJK₁ (hordK K₁ hK₁)]
     exact hK₁
 
 end Cases

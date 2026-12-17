@@ -128,3 +128,44 @@ end Facts
 end KCOrthogonalNoninner
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.RankThree.Classical.SteinbergBY
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+open CFSG.RankThree.PartOne.KCOrthogonalNoninner (mem_of_pow_eq_one_of_relIndex_eq_two_pow)
+open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.inner_normal OuterAutomorphisms.congr_conj)
+variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f : ℕ} {p : ℕ}
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one (hg : OrthogonalGates Q f) (hp : p.Prime) (hp2 : p ≠ 2)
+    {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
+    (hβp : β ^ p = 1) : ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
+  obtain ⟨-, k, hk⟩ := hg.2.2.1
+  have : (OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
+    OuterAutomorphisms.inner_normal _
+  exact mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp hp2 hβD hβp
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+open CFSG.RankThree.Classical.SteinbergBY
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter
+open CFSG.RankThree.PartOne.KCOrthogonalNoninner (mem_of_pow_eq_one_of_relIndex_eq_two_pow)
+open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.inner_normal OuterAutomorphisms.congr_conj)
+variable {K : Type} [Field K] [Finite K] {d : ℕ} {f : ℕ}
+
+public theorem mem_inner_of_mem_D_odd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    {Q : QuadraticForm K (Fin d → K)} (hg : OrthogonalGates Q f)
+    {β : MulAut (matrixProjectiveDerived Q)} (hβD : β ∈ (linearConjugationHom Q).range)
+    (hβp : β ^ p = 1) : ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
+  obtain ⟨-, k, hk⟩ := hg.2.2.1
+  have : (OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
+    OuterAutomorphisms.inner_normal _
+  exact mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp hp2 hβD hβp
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

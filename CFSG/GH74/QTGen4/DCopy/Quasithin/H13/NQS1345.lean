@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.NQS1345
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1345A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS134Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -59,11 +62,11 @@ theorem vk_facts_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (S : A6.S
       (sup_le (le_normalizer_pCoreOf 2 K) (hTK.trans (normalizer_le_normalizer_pCoreOf 2 K)))
       (pCoreOf_isPGroup 2 K)
   have hO : pCoreOf 2 K ≤ centralizer (VK : Set G) :=
-    (hOKT.trans (pCoreOf_le_centralizer_R2 (K ⊔ T))).trans
+    (hOKT.trans (pCoreOf_le_centralizer_reducedAggregate (K ⊔ T))).trans
       (centralizer_le (SetLike.coe_subset_coe.mpr hV.1))
 
   have hnt : Nontrivial ↥(autOn K VK) :=
-    (nontrivial_iff_ne_bot _).mpr (autOn_ne_bot_of_not_le_centralizer hKV hne)
+    (nontrivial_iff_ne_bot _).mpr (AutOn.autOn_ne_bot_of_not_le_centralizer hKV hne)
   have hcen : center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ ∨ center ↥(autOn K VK) = ⊥ := by
     rcases hmod4 with ⟨⟨π, hπ⟩, -⟩ | ⟨⟨π, hπ⟩, -⟩ | ⟨-, -, ⟨π, hπ⟩⟩ | ⟨hd, -, -⟩
     · exact Or.inr (center_eq_bot_of_alt (n := 5) (by norm_num) π hπ.1)
@@ -82,8 +85,8 @@ theorem vk_facts_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (S : A6.S
       · exfalso
         rw [hC] at h
         obtain ⟨v, hv1⟩ := ne_bot_iff_exists_ne_one.mp
-          (inf_centralizer_ne_bot_of_two S.h13.sylow.1 hVT hTV hV1)
-        have hv2 : (v : G) ^ 2 = 1 := (twoReduced_R2 (K ⊔ T)).2.2.1.2 _ (hVR (mem_inf.1 v.2).1)
+          (inf_centralizer_ne_bot_of_le S.h13.sylow.1 hVT hTV hV1)
+        have hv2 : (v : G) ^ 2 = 1 := (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.2.1.2 _ (hVR (mem_inf.1 v.2).1)
         have hvZ : (v : G) ∈ quasithinOmegaOneCenter T ⊓ VK :=
           ⟨mem_quasithinOmegaOneCenter_iff.2 ⟨hVT (mem_inf.1 v.2).1, (mem_inf.1 v.2).2, hv2⟩,
             (mem_inf.1 v.2).1⟩
@@ -99,7 +102,7 @@ theorem vk_facts_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (S : A6.S
 theorem stmt13_4_5_of_F4 (h1332 : Stmt13_3_2_F4) (h13316 : Stmt13_3_16_F4) (h1334 : A6.Stmt13_3_4_F4)
     (h1338 : A6.Stmt13_3_8_F4) : Stmt13_4_5_F4 := by
   intro G _ _ T L V S H hH hHM hnsolv
-  refine ⟨exists_mem_cComp hnsolv, fun K hK => ?_⟩
+  refine ⟨L32A.exists_mem_cComp_726 hnsolv, fun K hK => ?_⟩
   obtain ⟨⟨hKmax, hKf⟩, hHK, hlist, hKM, hLK, hKZ⟩ := one_two_F4 h1332 h13316 h1338 S hH hHM hK
   have hnU := not_lieModel_PSU_F4 h1332 h13316 S hKf
   obtain ⟨-, -, ⟨hex, -⟩, -⟩ := h1332 G T L S.h13 K hKf

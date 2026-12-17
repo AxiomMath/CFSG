@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419Lie
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419AltArith
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.LocalAnalysis.GLTheoremA.K1419 (PQ I1419UpAltFact)
 open CFSG.HardMathSupport.Solomon.Coordinator.YS08 (IsL3Kind)
-open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (isL3Kind_quot isL3Kind_finite card_alt)
+open CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char (isL3Kind_quot isL3Kind_finite)
 
 @[expose] def I1419L3Order20160NotA8 : Prop :=
   ∀ (H : Type) [Group H] [Finite H], IsL3Kind 2 H → Nat.card (H ⧸ Subgroup.center H) = 20160 →
@@ -40,7 +42,7 @@ theorem alt_of_L3Order4NotA8 (hA8 : I1419L3Order20160NotA8) : I1419UpAltFact := 
           exact ⟨eS a, eS b, fun h => hab (eS.injective (by rw [map_mul, map_mul]; exact h))⟩
         have : IsSimpleGroup (alternatingGroup (Fin n)) :=
           alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn)
-        obtain ⟨e1⟩ := chevQ_pSimple_top_equiv Nat.prime_three hna' hI
+        obtain ⟨e1⟩ := rtd_nonempty_pSimple_equiv_top Nat.prime_three hna' hI
         exact ⟨n, hn, ⟨eJ.trans (eI.trans e1)⟩⟩
       ·
         obtain ⟨m, hm, -, ⟨f⟩⟩ :=
@@ -50,7 +52,7 @@ theorem alt_of_L3Order4NotA8 (hA8 : I1419L3Order20160NotA8) : I1419UpAltFact := 
     obtain ⟨H, hH, hL3, ⟨eH⟩⟩ := l3u3_exists_L3Kind hcat
     have : Finite H := isL3Kind_finite 2 H hL3
     have hcard : Nat.card (H ⧸ Subgroup.center H) = m.factorial / 2 := by
-      rw [Nat.card_congr eH.toEquiv, Nat.card_congr f.toEquiv, card_alt m (by omega)]
+      rw [Nat.card_congr eH.toEquiv, Nat.card_congr f.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]
     have h2n : 2 * Nat.card (H ⧸ Subgroup.center H) = m.factorial := by
       rw [hcard]
       exact Nat.mul_div_cancel' (Nat.dvd_factorial (by norm_num) (by omega))

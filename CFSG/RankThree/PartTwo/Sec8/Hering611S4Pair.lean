@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S4V0
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S3J3
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +34,7 @@ theorem cjH0_le (hR : Reg Rg) {g : Gp} (hg : g ∈ j3P) : cj g (H0 Rg) ≤ j3P :
 theorem VJ_elem (hR : Reg Rg) {g : Gp} (hg : g ∈ j3P) :
     CFSG.Open.IsElemAbelian 2 (VJ Rg g) ∧ Nat.card (VJ Rg g) = 16 :=
   ⟨isElemAbelian_subgroupOf (cjV0_le hR hg) (isElemAbelian_cj (V0_elem hR) g),
-    by rw [VJ, card_subgroupOf_of_le (cjV0_le hR hg), card_cj, hR.card_V]⟩
+    by rw [VJ, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (cjV0_le hR hg), card_cj, hR.card_V]⟩
 
 theorem VJ_normalizer
     (hR : Reg Rg) {g : Gp} (hg : g ∈ j3P) :
@@ -81,7 +84,7 @@ theorem B0_elem (hR : Reg Rg) : CFSG.Open.IsElemAbelian 3 (B0 Rg) := by
       | exact (commute_of_prod hR.comm_x0_vv).symm
       | exact commute_of_prod hR.comm_uu_vv
       | exact (commute_of_prod hR.comm_uu_vv).symm
-  refine isElemAbelian_closure (S := Rg '' {r | r ∈ gens_B0}) ?_ ?_
+  refine LocalAnalysis.GLTheoremA.H1431c.altS_isElemAbelian_closure (S := Rg '' {r | r ∈ gens_B0}) ?_ ?_
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ _
     exact hcomm i hi j hj
   · rintro _ ⟨i, hi, rfl⟩
@@ -146,7 +149,7 @@ theorem B0_part
       ⟨Rg r_uu, uu_mem hR⟩} : Set ↥j3P) : Subgroup ↥j3P) : Set ↥j3P)) = 27 := by
   rw [centralizer_Eh hR]
   exact ⟨isElemAbelian_subgroupOf (B0_le hR) (B0_elem hR),
-    by rw [card_subgroupOf_of_le (B0_le hR), hR.card_B0]⟩
+    by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (B0_le hR), hR.card_B0]⟩
 
 theorem mem_normalizer_B0 {f fi : ℕ} (hfi : Rg fi = (Rg f)⁻¹)
     (hx0 : prodG Rg [f, r_x0, fi] ∈ B0 Rg) (huu : prodG Rg [f, r_uu, fi] ∈ B0 Rg)
@@ -359,13 +362,13 @@ theorem aut_frame
   obtain ⟨-, -, -, -, -, hRmem, -⟩ := ctuc_j3_normalizing_involution_permutation_model
   intro σ hσ
   set r : ↥j3R := e.symm σ with hr
-  have hσr : σ = e r := by simp [hr]
+  have hσr : σ = e r := by simp -implicitDefEqProofs [hr]
   have hcentr : ∀ v ∈ cj g (V0 Rg), (r : Gp) * v * (r : Gp)⁻¹ = v := by
     intro v hv
     have h1 := hσ ⟨v, cjV0_le hR hg hv⟩ (mem_subgroupOf.2 hv)
     rw [hσr] at h1
     have h2 := congrArg (fun z : ↥j3P => (z : Gp)) h1
-    simp only [he] at h2
+    simp -implicitDefEqProofs only [he] at h2
     exact h2
   set r' : Gp := g⁻¹ * (r : Gp) * g with hr'
   have hgR : g ∈ j3R := (le_sup_left : j3P ≤ j3P ⊔ Subgroup.zpowers j3u) hg
@@ -379,8 +382,8 @@ theorem aut_frame
   have hv_mem : ∀ k ∈ gens_V, Rg k ∈ V0 Rg := fun _ hk => Ksub_mem hk
   have hcommv : r' * Rg r_v1 = Rg r_v1 * r' ∧ r' * Rg r_v2 = Rg r_v2 * r' ∧
       r' * Rg r_v3 = Rg r_v3 * r' ∧ r' * Rg r_v4 = Rg r_v4 * r' :=
-    ⟨hcomm _ (hv_mem _ (by simp [gens_V])), hcomm _ (hv_mem _ (by simp [gens_V])),
-      hcomm _ (hv_mem _ (by simp [gens_V])), hcomm _ (hv_mem _ (by simp [gens_V]))⟩
+    ⟨hcomm _ (hv_mem _ (by simp -implicitDefEqProofs [gens_V])), hcomm _ (hv_mem _ (by simp -implicitDefEqProofs [gens_V])),
+      hcomm _ (hv_mem _ (by simp -implicitDefEqProofs [gens_V])), hcomm _ (hv_mem _ (by simp -implicitDefEqProofs [gens_V]))⟩
   have hrV : r' ∈ V0 Rg := by
     have ht : r' * Rg r_t1 = Rg r_t1 * r' := hcomm _ (t1_mem hR)
     rcases (hRmem r').1 hr'R with hP | hu
@@ -391,10 +394,10 @@ theorem aut_frame
     · exfalso
       have hwu : Rg r_w * j3u ∈ j3P := by
         have := hR.w_u
-        simpa [prodG, hR.init_u] using this
+        simpa -implicitDefEqProofs [prodG, hR.init_u] using this
       have hwt : Rg r_w * Rg r_t1 = Rg r_t1 * Rg r_w := by
         have := hR.w_t1
-        simpa [prodG] using this
+        simpa -implicitDefEqProofs [prodG] using this
       set c : Gp := r' * (Rg r_w)⁻¹ with hc
       have hcP : c ∈ j3P := by
         have : c = (r' * j3u) * (Rg r_w * j3u)⁻¹ := by rw [hc]; group
@@ -423,7 +426,7 @@ theorem aut_frame
   rw [hσr]
   apply Subtype.ext
   rw [he]
-  simp
+  simp -implicitDefEqProofs
 
 theorem four_frame (hR : Reg Rg) {y : ℕ} (hy : Rg y ∈ j3P)
     (hcount : Set.ncard {x | x ∈ Ksub Rg gens_P64 ∧ x * Rg y = Rg y * x} = 4)
@@ -435,7 +438,7 @@ theorem four_frame (hR : Reg Rg) {y : ℕ} (hy : Rg y ∈ j3P)
         (⟨Rg r_uu, uu_mem hR⟩ : ↥j3P) * w * (⟨Rg r_uu, uu_mem hR⟩ : ↥j3P)⁻¹ ≠ w := by
   rw [centralizer_inf_subgroupOf]
   refine ⟨?_, ?_⟩
-  · rw [card_subgroupOf_of_le (inf_le_right.trans (P64_le hR))]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_right.trans (P64_le hR))]
     have hset : ((centralizer ({Rg y} : Set Gp) ⊓ Ksub Rg gens_P64 : Subgroup Gp) : Set Gp) =
         {x | x ∈ Ksub Rg gens_P64 ∧ x * Rg y = Rg y * x} := by
       ext x
@@ -549,7 +552,7 @@ theorem vpair_facts
       exact ⟨mem_subgroupOf.2 (x0_cjM0_B hR), mem_subgroupOf.2 (hHM _ (uu_cjH0_B hR))⟩
   · rw [VPair_zero, VPair_one, VJ, VJ,
       ← subgroupOf_sup (cjV0_le hR hgA) (cjV0_le hR hgB), ← P64_eq hR,
-      card_subgroupOf_of_le (P64_le hR), hR.card_P64]
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (P64_le hR), hR.card_P64]
   · intro i j
     exact (hle i j).trans (Subgroup.map_subtype_le _)
   · intro i

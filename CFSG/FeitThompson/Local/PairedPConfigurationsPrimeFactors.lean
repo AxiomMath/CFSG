@@ -72,7 +72,7 @@ theorem FNI_paired_p_configurations_prime_factors
   have hκS := (FNI_p_configuration_kappa_factors h₂ h₃ G hG S U W₁ W₂ hS hcS).1
   have hκT := (FNI_p_configuration_kappa_factors h₂ h₃ G hG T V W₂ W₁ hT hcT).1
   have hnotI : ∀ M : Subgroup G, IsCoatom M → (kappaPrimes M).Nonempty → ¬ IsTypeI M :=
-    fun M hM hκ hI => Set.nonempty_iff_ne_empty.1 hκ (h₇ G hG9 M hM hI).1
+    fun M hM hκ hI => Set.ne_empty_iff_nonempty.2 hκ (h₇ G hG9 M hM hI).1
   have htS := isTypeII_or_isTypeIII_or_isTypeIV_of_existsUnique_localTypes ((h₁ G hFBG).1 S hS)
     (hnotI S hS hκS) (hnotV S hS)
   have htT := isTypeII_or_isTypeIII_or_isTypeIV_of_existsUnique_localTypes ((h₁ G hFBG).1 T hT)

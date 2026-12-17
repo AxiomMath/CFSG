@@ -21,7 +21,7 @@ theorem three_le_card_of_two_ne_zero (htwo : (2 : K) ≠ 0) : 3 ≤ Nat.card K :
     intro h
     apply htwo
     let : Fintype K := Fintype.ofFinite K
-    have h3 := FiniteField.cast_card_eq_zero K
+    have h3 := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, h] at h3
     exact_mod_cast h3
   omega
@@ -40,7 +40,7 @@ theorem eq_bot_of_isPerfect_of_le_centralizer_quadratic (htwo : (2 : K) ≠ 0) (
   have : IsScalarTower K (extension μ.val) (Fin n → K) := matrixModule_scalarTower T μ hsq
   set m := matrixDimension T μ hsq with hm
   have hm1 : 1 ≤ m := matrixDimension_pos T μ hsq
-  have hL' := isComponent_map_of_isComponent (matrixCentralizerQuadraticEquiv T μ hsq) hL
+  have hL' := LocalCores.isComponent_map_mulEquiv (matrixCentralizerQuadraticEquiv T μ hsq) hL
   set L' := L.map (matrixCentralizerQuadraticEquiv T μ hsq).toMonoidHom
   have : Group.IsPerfect L' := hL'.1.1
   have : Nontrivial L' := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1

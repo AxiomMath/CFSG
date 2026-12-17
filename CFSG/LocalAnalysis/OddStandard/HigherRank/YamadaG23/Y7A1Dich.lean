@@ -12,22 +12,12 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y7a_isSylowIn_map_subtype_three {V : Subgroup G} (P : Sylow 3 ↥V) :
-    IsSylowIn 3 V ((P : Subgroup ↥V).map V.subtype) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map V.subtype, ?_⟩
-  have h := Subgroup.relIndex_map_map_of_injective (f := V.subtype)
-    (P : Subgroup ↥V) (⊤ : Subgroup ↥V) V.subtype_injective
-  rw [Subgroup.map_top V.subtype, Subgroup.range_subtype, Subgroup.relIndex_top_right] at h
-  rw [h]
-  exact P.not_dvd_index
-
 theorem y7a_dichotomy (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5) :
     (∀ w ∈ c.s.fr.A ⊔ C0 c.e, w ∉ c.s.fr.A ⊔ V1 c.e →
         w ∈ y7aO (y7aX c) (V1 c.e) c.s.t) ∨
       (∀ w ∈ y6Um c.s.fr.A (V1 c.e) c.s.fr.z c.s.t, w ∉ y7aO (y7aX c) (V1 c.e) c.s.t) := by
   obtain ⟨P₃, hP₃⟩ : ∃ P₃ : Subgroup G, IsSylowIn 3 (normIn L c.s.fr.A) P₃ :=
-    ⟨_, y7a_isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
+    ⟨_, isSylowIn_map_subtype_three (default : Sylow 3 ↥(normIn L c.s.fr.A))⟩
   have hNLA : P₃ ≤ normIn L c.s.fr.A := hP₃.1
   have hQX : P₃ ≤ y7aX c := fun k hk =>
     y7a_Y_le_X c hH (s5_NLA_le_Y c.toCtx5 hH (hNLA hk))

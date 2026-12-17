@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -58,7 +59,7 @@ variable {p : ℕ} {B : Subgroup G} {𝒦 : Set (Subgroup G)}
 
 theorem IsFam.mul_comm_of_mem (hF : IsFam p B 𝒦) {b c : G} (hb : b ∈ B) (hc : c ∈ B) :
     b * c = c * b :=
-  elem_comm hF.elem hb hc
+  IsElemAbelian.comm hF.elem hb hc
 
 theorem IsFam.cj_cj_swap (hF : IsFam p B 𝒦) {b c : G} (hb : b ∈ B) (hc : c ∈ B)
     (K : Subgroup G) : cj b (cj c K) = cj c (cj b K) := by

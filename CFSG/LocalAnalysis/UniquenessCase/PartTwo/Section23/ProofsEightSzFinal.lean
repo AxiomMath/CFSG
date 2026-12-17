@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightSzT
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightSzBorel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsEightSzLow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightSzPrime
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +27,7 @@ theorem orderOf_mul_conj_commutator_ne_two_pow {X : Type} [Group X] [Finite X]
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hconj_inj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    P22y.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hSmap : (S : Subgroup X).map (θ : X ≃* X).toMonoidHom = (S : Subgroup X) := by
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro - ⟨s, hs, rfl⟩; exact hθS s hs
@@ -143,8 +144,8 @@ theorem Ctx23L.false_of_szTorus_low {D : Data G} {Ch : Choice2011 G}
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvdθ
   have hZ : Subgroup.center (xbar K) = ⊥ := by
     have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
-    obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (center_barInf_eq_bot hq)
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
+    obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_barInf_eq_bot hq)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
   exact orderOf_mul_conj_commutator_ne_two_pow hZ S (inducedQuotInfAut K b hbK) hSinv hfp
     (by rwa [hScoe]) (by rwa [hScoe]) m (hθcomm ▸ hm)
 

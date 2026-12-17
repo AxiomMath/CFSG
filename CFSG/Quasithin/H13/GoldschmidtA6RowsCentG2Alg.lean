@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtA6RowsCode
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,11 +14,6 @@ open Matrix
 namespace CFSG.Quasithin.H13.A6.GR
 
 variable {d : ℕ}
-
-theorem add_self_matrix (X : Matrix (Fin d) (Fin d) (ZMod 2)) : X + X = 0 := by
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact CharTwo.add_self_eq_zero _
 
 theorem isUnit_sub_one_of_span {K : Matrix (Fin d) (Fin d) (ZMod 2)} (h : Span [K]) :
     IsUnit (K - 1) := by
@@ -45,7 +41,7 @@ theorem eq_of_three {A B : Matrix (Fin d) (Fin d) (ZMod 2)} (hAB : A * B = B * A
     (hA : A * A + A + 1 = 0) (hB : B * B + B + 1 = 0)
     (hC : A * B * (A * B) + A * B + 1 = 0) : A = B := by
   have hneg : ∀ X : Matrix (Fin d) (Fin d) (ZMod 2), -X = X := fun X =>
-    neg_eq_iff_add_eq_zero.mpr (add_self_matrix X)
+    neg_eq_iff_add_eq_zero.mpr (mat_add_self X)
   have e1 : A * A = A + 1 := by
     have h : A * A + (A + 1) = 0 := by rw [← add_assoc]; exact hA
     rw [eq_neg_of_add_eq_zero_left h, hneg]
@@ -59,7 +55,7 @@ theorem eq_of_three {A B : Matrix (Fin d) (Fin d) (ZMod 2)} (hAB : A * B = B * A
   rw [e3, e1, e2] at hC
   have e4 : (A + 1) * (B + 1) + A * B + 1 =
       (A * B + A * B) + (1 + 1) + (A + B) := by noncomm_ring
-  rw [e4, add_self_matrix, add_self_matrix, zero_add, zero_add] at hC
+  rw [e4, mat_add_self, mat_add_self, zero_add, zero_add] at hC
   rw [eq_neg_of_add_eq_zero_left hC, hneg]
 
 theorem eq_of_fpf_three {A B : Matrix (Fin d) (Fin d) (ZMod 2)} (hAB : A * B = B * A)

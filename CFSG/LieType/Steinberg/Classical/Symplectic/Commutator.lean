@@ -486,3 +486,29 @@ theorem commC_natAbs_mem (α : Fin n → ℤ) (hα : α ∈ (Φ n F).roots) (β 
   rcases commC_natAbs (F := F) hα hβ hp with h | h <;> simp [h]
 
 end CFSG.LieType.Steinberg.Sp
+
+end
+
+namespace CFSG.Timmesfeld.LieEmbed
+open CFSG.LieType
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Universal.Symplectic
+open CFSG.LieType.Universal.Symplectic.SpExtras
+open TauCeti.GLSymplecticFin
+open Matrix
+
+open Steinberg.Sp in
+public theorem natAbs_commC_two_one {n : ℕ} {α β : Fin n → ℤ}
+    (hα : α ∈ roots (isFiniteType_cartanC n) ∅) (hβ : β ∈ roots (isFiniteType_cartanC n) ∅)
+    (hαβ : α + β ≠ 0) (hr : 2 • α + β ∈ roots (isFiniteType_cartanC n) ∅) :
+    (commC α β (2, 1)).natAbs = 1 := by
+  obtain ⟨r, hr'⟩ := exists_stdVec_of_mem_roots hα
+  obtain ⟨s, hs⟩ := exists_stdVec_of_mem_roots hβ
+  obtain ⟨t, ht⟩ := exists_stdVec_of_mem_roots hr
+  rw [commC_two_one hαβ, Exz_eq hr', Exz_eq hs, entryAt_eq _ ht, Matrix.neg_apply,
+    Int.natAbs_neg]
+  refine coeff21_spec (r := r) (s := s) (ht.trans (by rw [toStd_add', toStd_nsmul', hr', hs])) ?_
+  rw [hr', hs]
+  exact toStd_add_ne_zero hαβ
+
+end CFSG.Timmesfeld.LieEmbed

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431Datum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Resid
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Props
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Am
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -55,14 +56,6 @@ section Inn
 
 variable {D : Type} [Group D] {G : Type} [Group G] {M1 M2 : Subgroup G}
 
-theorem normal_range_conj : (MulAut.conj : D →* MulAut D).range.Normal where
-  conj_mem := by
-    rintro _ ⟨d, rfl⟩ φ
-    refine ⟨φ d, ?_⟩
-    ext y
-    show φ d * y * (φ d)⁻¹ = φ (d * φ.symm y * d⁻¹)
-    simp [map_mul, map_inv]
-
 namespace LieExt
 
 theorem exists_zero_data_inn [Finite G] (E : LieExt D M1 M2)
@@ -76,7 +69,7 @@ theorem exists_zero_data_inn [Finite G] (E : LieExt D M1 M2)
       ∀ s : D, (∀ x, x ∈ E.P1 ↔ s * x * s⁻¹ ∈ E.P1) → (∃ k : ℕ, orderOf s = 2 ^ k) →
         n * s = s * n := by
   have hz1 : z ∈ M1 := twoPrimeResidual_le M1 hzr
-  have : (MulAut.conj : D →* MulAut D).range.Normal := normal_range_conj
+  have : (MulAut.conj : D →* MulAut D).range.Normal := conj_range_normal
   set α : ↥E.N1 := E.phi1 ⟨z, hz1⟩ with hα
   set f : ↥M1 →* MulAut D := E.N1.subtype.comp E.phi1.toMonoidHom with hf
   have hrange : f.range = E.N1 := by

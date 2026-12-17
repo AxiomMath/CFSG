@@ -299,3 +299,13 @@ set_option maxRecDepth 100000
     [9, 11, 10, 11, 15, 14, 10, 13, 8, 10, 12, 11, 9, 14, 8, 15, 10, 11, 10, 10, 13, 8, 11, 10, 15, 14, 9, 8, 9, 12, 10, 12, 3, 0, 1, 0, 10, 11, 10, 11, 14, 8, 15, 10, 11, 10, 10, 13, 14, 15, 12, 14, 8, 9, 11, 10, 15, 14, 8, 10, 12, 9, 11, 13, 2, 3, 1, 14, 13, 10, 13, 12, 13, 8, 14, 9, 15, 11, 15, 10, 8, 10, 11, 13, 12, 1, 10, 8, 9, 11, 10, 11, 10, 11, 9, 10, 9, 13, 15, 8, 15, 5, 1, 1, 3, 0, 14, 13, 10, 13, 12, 13, 8, 14, 9, 15, 11, 15, 10, 8, 10, 11, 13, 12, 1, 10, 8, 9, 11, 10, 11, 10, 11, 9, 10, 9, 13, 15, 8, 15, 5, 1, 1, 3, 0, 14, 13, 10, 13, 12, 13, 8, 14, 9, 15, 11, 15, 10, 8, 10, 11, 13, 12, 1, 10, 8, 9, 11, 10, 11, 10, 11, 11, 10, 11, 10]]
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Data
+
+end
+
+namespace CertificateChecks.KernelOm2
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Data
+set_option maxRecDepth 400000
+
+public theorem wFuse0_len : wFuse0.length = 3 := by decide
+
+end CertificateChecks.KernelOm2

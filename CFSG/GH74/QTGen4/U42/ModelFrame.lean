@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocKer
 public import CFSG.Quasithin.H13.A5Setting
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -55,9 +56,6 @@ theorem FV_mem (s : ℕ) : FV s ∈ Ev := by
 theorem FV_zero : FV 0 = 0 := by decide +kernel
 
 theorem chkFVxor : ∀ s < 32, ∀ t < 32, FV (s ^^^ t) = FV s + FV t := by
-  decide +kernel
-
-theorem chkXlt : ∀ s < 32, ∀ t < 32, s ^^^ t < 32 := by
   decide +kernel
 
 theorem chkFVsub : ∀ s < 32, ∀ t < 32,

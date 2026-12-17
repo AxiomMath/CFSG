@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Props313Narrow
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L33Full
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -67,7 +72,7 @@ theorem le_of_mutual_cover {K J M : Subgroup G} (hJperf : ⁅J, J⁆ = J)
     have hbQJ : b ∈ Q ⊔ J := by
       rw [sup_comm]
       exact hKJQ hb
-    obtain ⟨q, hqQ, j, hj, hbqj⟩ := exists_mul_of_mem_sup_normalizer hJQ hbQJ
+    obtain ⟨q, hqQ, j, hj, hbqj⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hJQ hbQJ
     have hqO : q ∈ normalizer (oddCoreIn J : Set G) :=
       mem_normalizer_iff_map_conj_eq.mpr (map_conj_oddCoreIn hqQ.1)
     have hfix : b * j * b⁻¹ * j⁻¹ ∈ oddCoreIn J := by
@@ -83,15 +88,15 @@ theorem le_of_mutual_cover {K J M : Subgroup G} (hJperf : ⁅J, J⁆ = J)
       have h1 := mul_mem (inv_mem (hOJM hcO)) hcM
       rwa [mul_inv_rev, inv_inv, inv_mul_cancel_right] at h1
     rw [hbqj]
-    exact mul_mem (mem_sup_left hqQ) (mem_sup_right ⟨hj, hjM⟩)
+    exact mul_mem (Subgroup.mem_sup_left hqQ) (Subgroup.mem_sup_right ⟨hj, hjM⟩)
   have hKQJM : K ≤ Q ⊔ (J ⊓ M) :=
     le_of_forall_involution le_rfl (sup_eq_left.mpr (map_subtype_le _)) hKres hKq' hnc
-      (le_normalizer_sup hKQ (le_normalizer_inf' hKJ (hKM.trans le_normalizer))) hinv
+      (le_normalizer_sup_of hKQ (le_normalizer_inf_of hKJ (hKM.trans le_normalizer))) hinv
   have hJQJM : J ≤ Q ⊔ (J ⊓ M) := hJKQ.trans (sup_le hKQJM le_sup_left)
   have hdec : ∀ j ∈ J, ∃ b ∈ J ⊓ M, b⁻¹ * j ∈ Q := by
     intro j hj
     obtain ⟨q, hqQ, y, hy, hjqy⟩ :=
-      exists_mul_of_mem_sup_normalizer (inf_le_left.trans hJQ) (hJQJM (inv_mem hj))
+      Quasithin.SBd8.mem_sup_of_le_normalizer (inf_le_left.trans hJQ) (hJQJM (inv_mem hj))
     refine ⟨y⁻¹, inv_mem hy, ?_⟩
     have hj' : j = (q * y)⁻¹ := by rw [← hjqy, inv_inv]
     rw [hj', show y⁻¹⁻¹ * (q * y)⁻¹ = q⁻¹ by group]
@@ -124,7 +129,7 @@ theorem lemma313ResidueInputFor_of_narrow (h315a : Lemma315aInputFor 𝒜)
     exact h.1
   have hKD : K ≤ D := le_iSup₂_of_le K hK le_rfl
   have hKM : K ≤ M := hKD.trans le_normalizer
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1.1 hK.1.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1.1 hK.1.2
   have hOK : oddCoreIn K ≤ centralizer (K : Set G) :=
     ((oddCoreIn_le_of_isTwoComponentIn (isTwoComponentIn_of_le hK.1 hKD
       (solomonKStarOf_le N))).trans (h315a G hG N hN)).trans (centralizer_le hKD)
@@ -155,7 +160,7 @@ theorem lemma313ResidueInputFor_of_narrow (h315a : Lemma315aInputFor 𝒜)
   push Not at hN1
   refine Or.inr (Or.inr fun L hL => ⟨hP L hL, hN1 L hL, fun hKLQ hLKQ => ?_⟩)
   have hLperf : ⁅conjugate L g, conjugate L g⁆ = conjugate L g :=
-    UnbalancedCorr.commutator_eq_of_isPComponent (hLg L hL).1 (hLg L hL).2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn (hLg L hL).1 (hLg L hL).2
   have hLM : conjugate L g ≤ M :=
     le_of_mutual_cover hLperf (hP L hL) hKM (hOM L (hP L hL)) (hCb K hK) hKres hKq' hnc hKLQ
       hLKQ

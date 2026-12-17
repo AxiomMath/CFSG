@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.Map
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Counts
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Numerics
 import CFSG.Quasithin.Background.E6TwentyTwoA
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Lift
 
 public section
 
@@ -130,24 +131,6 @@ private theorem mk_quotCenterEquivBot {L : Subgroup (MulAut W)} (hZ : center ↥
     (QuotientGroup.mk' (center ↥L)) (quotCenterEquivBot hZ q) = q := by
   apply (quotCenterEquivBot hZ).injective
   rw [QuotientGroup.mk'_apply, quotCenterEquivBot_mk]
-
-private theorem four_le_mParam_of_quot_aut {Y L : Subgroup (MulAut W)}
-    (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal) (hF : Fstar Y = L)
-    (hLq : CFSG.IsQuasisimple ↥L) (hO2 : O2Trivial L)
-    (h : ∀ (t : MulAut W) (_htY : t ∈ Y) (_ht : orderOf t = 2)
-      (σ : MulAut ↥L) (σ' : MulAut (↥L ⧸ center ↥L))
-      (_hσ : ∀ l : ↥L, ((σ l : ↥L) : MulAut W) = t * l * t⁻¹)
-      (_hσ' : ∀ l : ↥L, σ' (l : ↥L ⧸ center ↥L) = ((σ l : ↥L) : ↥L ⧸ center ↥L))
-      (_hord : orderOf σ' = 2), 4 ≤ rkIdx (fixV (zpowers t))) :
-    4 ≤ E3.mParam Y := by
-  have hY : ∃ t ∈ Y, orderOf t = 2 := by
-    obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2
-      ((E6.two_dvd_card_of_isQuasisimple hLq).trans (Subgroup.card_dvd_of_le hLY))
-    exact ⟨t, t.2, (Subgroup.orderOf_coe t).trans ht⟩
-  refine SevenFour.le_mParam_of_forall hY ?_
-  intro t htY ht
-  obtain ⟨σ, σ', hσ, hσ', hord⟩ := exists_quotAut_of_involution hLY hLn hF hLq hO2 htY ht
-  exact h t htY ht σ σ' hσ hσ' hord
 
 theorem four_le_mParam_of_involGood (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAut W)}
     (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal) (hF : Fstar Y = L)

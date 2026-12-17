@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionAltComp
 public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteenFourteen
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +38,7 @@ theorem ggComponent_eq_altOn_orb {M E : Subgroup (Perm V)}
     (hOabs : ∀ ω, GGAbsorbing M (ggOrb E ω)) (hO5 : ∀ ω, 5 ≤ (ggOrb E ω).card)
     {C : Subgroup (Perm V)} (hC : CFSG.Assembly.IsComponentOf C M) :
     ∃ ω, C = GGAltOn (ggOrb E ω) := by
-  have hCne := ggComponent_ne_bot hC
+  have hCne := ne_bot_of_isComponentOf' hC
   obtain ⟨ω, hω⟩ : ∃ ω, C ≤ GGAltOn (ggOrb E ω) := by
     by_contra hcon
     push Not at hcon
@@ -58,7 +61,7 @@ theorem ggComponent_eq_altOn_orb {M E : Subgroup (Perm V)}
   · exfalso
     apply hCne
     have : IsSimpleGroup ↥(GGAltOn (ggOrb E ω)) := ggAltOn_isSimpleGroup (hO5 ω)
-    have hZ := ggCenter_eq_bot_of_simple (ggAltOn_nonabelian (X := ggOrb E ω) (by
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (ggAltOn_nonabelian (X := ggOrb E ω) (by
       have := hO5 ω
       omega))
     rw [Subgroup.eq_bot_iff_forall]
@@ -182,7 +185,7 @@ theorem ggNoComponent_of_blocks {M : Subgroup (Perm V)} {O : Finset V} (hO : O.c
       simp
     rw [this, hOc]
     norm_num)
-  apply ggComponent_ne_bot hC
+  apply ne_bot_of_isComponentOf' hC
   rw [Subgroup.eq_bot_iff_forall]
   intro c hc
   ext x
@@ -190,13 +193,6 @@ theorem ggNoComponent_of_blocks {M : Subgroup (Perm V)} {O : Finset V} (hO : O.c
   by_cases hx : x ∈ O
   · exact hfix1 c hc x hx
   · exact hfix2 c hc x hx
-
-theorem ggPrime_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ p = 5 ∨ 7 ≤ p := by
-  have h2 := hp.two_le
-  by_contra h
-  push Not at h
-  obtain ⟨h3, h5, h7⟩ := h
-  interval_cases p <;> norm_num at hp <;> omega
 
 theorem ggAltCore {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M E : Subgroup (Perm V)}
     (hMtop : ¬ alternatingGroup V ≤ M) (hEM : E ≤ M)
@@ -337,7 +333,7 @@ theorem ggAltCore {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M E : Subgroup (Perm
       · have h2 : p * 2 ≤ p * (t + 1 + 1) := Nat.mul_le_mul_left p (by omega)
         omega
     exact (Finset.eq_of_subset_of_card_le hOX (by rw [hXp, horbcard])).symm
-  rcases ggPrime_cases hp hp2 with rfl | rfl | hp7
+  rcases prime_cases hp hp2 with rfl | rfl | hp7
   ·
     left
     have hn6 : Fintype.card V = 6 := by

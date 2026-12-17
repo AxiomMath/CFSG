@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResL2a
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Cent
 public import CFSG.GH74.GLS.IVK.L2.Borel
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCent
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,7 +43,7 @@ theorem not_isSolvable_fixed (e : Y ≃* L2 F) {p n : ℕ} [Fact p.Prime] (hF : 
     (hdd₀ : d ≠ d₀) : ¬ Group.IsSolvable ↥(fixedSubgroup Y d) := by
   have hp : p.Prime := Fact.out
   have hodd : Odd (Nat.card F) := hF ▸ (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   set Φ := pgammaAut e with hΦ
   set W' : Subgroup (PSL2 F) := W.map (toPSL e).toMonoidHom with hW'
   have hW'1 : W' ≠ ⊥ := by
@@ -107,7 +108,7 @@ theorem not_isSolvable_fixed (e : Y ≃* L2 F) {p n : ℕ} [Fact p.Prime] (hF : 
     omega
   intro hsol
   apply not_isSolvable_pgl2
-    (CFSG.ComponentClassification.AutL2Facts.isOddPrimePower_of_odd_card F₀ hF₀odd) h3
+    (C3.Layer1.Thm1.isOddPrimePower_of_odd F₀ hF₀odd) h3
   exact Group.isSolvable_of_surjective
     (f := ((fixedSubgroupEquivOfConj' hconj).trans eP).toMonoidHom)
     ((fixedSubgroupEquivOfConj' hconj).trans eP).surjective

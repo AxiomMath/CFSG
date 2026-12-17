@@ -68,8 +68,6 @@ theorem coe_permCD (h : MonoHyp D Q) (p : Q) (a : D) :
 
 theorem permWord_zero (p : Equiv.Perm (Fin 24)) : permWord p 0 = 0 := rfl
 
-theorem permWord_Ω (p : Equiv.Perm (Fin 24)) : permWord p Ω = Ω := rfl
-
 theorem permWord_injective (p : Equiv.Perm (Fin 24)) : Function.Injective (permWord p) := by
   intro x y hxy
   funext i
@@ -82,7 +80,7 @@ theorem permCD_mem_ΩIn (h : MonoHyp D Q) (p : Q) {a : D} :
   constructor
   · rintro (e | e)
     · exact .inl (permWord_injective _ (e.trans (permWord_zero _).symm))
-    · exact .inr (permWord_injective _ (e.trans (permWord_Ω _).symm))
+    · exact .inr (permWord_injective _ (e.trans (CFSG.Monster.Visible.permWord_Ω _).symm))
   · rintro (e | e)
     · left; rw [e]; rfl
     · right; rw [e]; rfl

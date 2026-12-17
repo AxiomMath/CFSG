@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualAbs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -143,7 +145,7 @@ theorem ne_normalizer_of_sup {R₁ R₂ : Subgroup M} (hsup : R₁ ⊔ R₂ = U)
         q ∈ Subgroup.normalizer (R₂ : Set M) → ∀ x ∈ U, q * x * q⁻¹ ∈ U := by
       intro q hq hq2 x hx
       rw [← hsup] at hx ⊢
-      exact conj_mem_sup (fun y hy => (Subgroup.mem_normalizer_iff.mp hq y).mp hy)
+      exact keyRR_fwd (fun y hy => (Subgroup.mem_normalizer_iff.mp hq y).mp hy)
         (fun y hy => (Subgroup.mem_normalizer_iff.mp hq2 y).mp hy) x hx
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -295,7 +297,7 @@ theorem reduceB {G : Type} [Group G] [Finite G] {K P : Subgroup G}
     exact ⟨x, by rw [hπx, hx]; group⟩
   have hπ1 : ∀ x : ↥K, π x = 1 ↔ π₀ x = 1 := fun x => by
     rw [hπx]
-    exact conj_eq_one_iff m _
+    exact conj_eq_one_iff' m _
   have hkerπ : π.ker = π₀.ker := by
     ext x
     simp only [MonoidHom.mem_ker]
@@ -411,3 +413,29 @@ theorem borelFacts_of_data {G : Type} [Group G] [Finite G] {L P : Subgroup G}
   · exact charTwo_pre hsurj hπ.ker_two hM.charTwo₂
 
 end CFSG.QuasithinUnique.Borel252
+
+end
+
+namespace CFSG.Quasithin.H13.F431.L3
+open CFSG.QuasithinUnique
+open scoped Pointwise
+open CFSG.QuasithinUnique.Borel252
+
+public theorem borelData_swap {M : Type} [Group M] {U R₁ R₂ : Subgroup M} (h : BorelData M U R₁ R₂) :
+    BorelData M U R₂ R₁ where
+  center_trivial := h.center_trivial
+  sylow := h.sylow
+  le₁ := h.le₂
+  le₂ := h.le₁
+  sup := by rw [sup_comm]; exact h.sup
+  cent₁ := h.cent₂
+  cent₂ := h.cent₁
+  lt₁ := h.lt₂
+  lt₂ := h.lt₁
+  lt_top₁ := h.lt_top₂
+  lt_top₂ := h.lt_top₁
+  core₁ := h.core₂
+  core₂ := h.core₁
+  only := fun X hX hXt => (h.only X hX hXt).symm
+
+end CFSG.Quasithin.H13.F431.L3

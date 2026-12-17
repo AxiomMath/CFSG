@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIHAlt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -22,7 +26,7 @@ theorem exists_eq_smul_one_add_sw (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
   obtain ⟨⟨b, hvb⟩, hsplit⟩ := alternating_hyperbolic_splitting hω hnd hv
   obtain ⟨-, -, hmemW, -, hndW, hdimW⟩ := hsplit b hvb
   set W := ω.orthogonal (span (ZMod 2) {v, b}) with hW
-  have hbv : ω b v = 1 := by rw [bilin_comm_of_isAlt hω, hvb]
+  have hbv : ω b v = 1 := by rw [alt_comm hω, hvb]
   have hWv : ∀ w ∈ W, ω w v = 0 := fun w hw => (hmemW w).mp hw v (subset_span (by simp))
   have hWb : ∀ w ∈ W, ω w b = 0 := fun w hw => (hmemW w).mp hw b (subset_span (by simp))
   have hspan_v : ∀ x ∈ W, ∀ y ∈ span (ZMod 2) {v}, ω x y = 0 := by
@@ -38,12 +42,12 @@ theorem exists_eq_smul_one_add_sw (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
   have heq : ∀ w ∈ W, ∀ x ∈ W, ω x w = 1 → ∀ l l' : ZMod 2, D w + l • w ∈ span (ZMod 2) {v} →
       D x + l' • x ∈ span (ZMod 2) {v} → l = l' := by
     intro w hw x hx hxw l l' h h'
-    have hwx : ω w x = 1 := by rw [bilin_comm_of_isAlt hω, hxw]
+    have hwx : ω w x = 1 := by rw [alt_comm hω, hxw]
     have h1 := hspan_v x hx _ h
     have h2 := hspan_v w hw _ h'
     rw [map_add, map_smul, hxw, smul_eq_mul, mul_one] at h1
     rw [map_add, map_smul, hwx, smul_eq_mul, mul_one, ← hD.symm] at h2
-    exact (zmod_two_eq_of_add_eq_zero h1).symm.trans (zmod_two_eq_of_add_eq_zero h2)
+    exact (zmod2_eq_of_add_eq_zero h1).symm.trans (zmod2_eq_of_add_eq_zero h2)
   have hWne : W ≠ ⊥ := by
     intro h
     rw [h, finrank_bot] at hdimW
@@ -59,9 +63,9 @@ theorem exists_eq_smul_one_add_sw (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
       (u := ⟨w₀, hw₀⟩) (v := ⟨w, hw⟩) (fun h => hw₀0 (congrArg Subtype.val h))
       (fun h => hw0 (congrArg Subtype.val h))
     have hy₀' : ω y w₀ = 1 := by
-      rw [bilin_comm_of_isAlt hω]
-      exact zmod_two_eq_one_of_ne_zero hy₀
-    have hy' : ω w y = 1 := zmod_two_eq_one_of_ne_zero hy
+      rw [alt_comm hω]
+      exact zmod_two_eq_one hy₀
+    have hy' : ω w y = 1 := zmod_two_eq_one hy
     obtain ⟨ly, hly⟩ := hl y y.2
     obtain ⟨lw, hlw⟩ := hl w hw
     have e1 := heq w₀ hw₀ y y.2 hy₀' α ly hα₀ hly
@@ -92,7 +96,7 @@ theorem exists_eq_smul_one_add_sw (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
     obtain ⟨c', hc'⟩ := mem_span_singleton.mp (hα w hw)
     have hDw : D w = c' • v + α • w := by rw [hc']; zmod_two_module
     have hwe : ω w e = c' := by
-      have hbw : ω b w = 0 := by rw [bilin_comm_of_isAlt hω, hWb w hw]
+      have hbw : ω b w = 0 := by rw [alt_comm hω, hWb w hw]
       rw [he, map_add, map_smul, hWb w hw, smul_zero, add_zero, hD.symm, hDw, map_add,
         map_smul, map_smul, hbv, hbw, smul_eq_mul, smul_eq_mul, mul_one, mul_zero, add_zero]
     rw [hFapp, sw_apply, hwe, hWv w hw, zero_smul, add_zero, hDw]
@@ -111,6 +115,6 @@ theorem exists_eq_smul_one_add_sw (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
       add_zero, add_zero]
   rw [hFapp] at hy
   rw [LinearMap.add_apply, LinearMap.smul_apply, one_apply_eq_self]
-  exact (vec_eq_of_add_eq_zero (by rw [← add_assoc]; exact hy))
+  exact (eq_of_add_eq_zero_V (by rw [← add_assoc]; exact hy))
 
 end CFSG.LargeExtraspecial.DW

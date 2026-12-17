@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrCover
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {Y P : Type} [Group Y] [Group P] {ρ : Y →* P} {σ : MulAut Y} {α : MulAut P}
-
-theorem aut_apply_apply (hσ : σ * σ = 1) (y : Y) : σ (σ y) = y := by
-  simpa using congrArg (fun f : MulAut Y => f y) hσ
 
 @[expose] def fixHom (ρ : Y →* P) (σ : MulAut Y) (α : MulAut P) (h : ∀ y, ρ (σ y) = α (ρ y)) :
     ↥(fixSub σ) →* ↥(fixSub α) where
@@ -84,5 +82,35 @@ theorem oddCentralCover_fixHom (hσ : σ * σ = 1) (h : ∀ y, ρ (σ y) = α (�
     exact hρ.odd_card_ker.of_dvd_nat (Subgroup.card_dvd_of_le hle)
 
 end OddCentralCover
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open scoped commutatorElement
+variable {Y : Type} {P : Type} [Group Y] [Group P] {ρ : Y →* P}
+
+public theorem exists_induced_aut (hρ : Function.Surjective ρ) {σ : MulAut Y} (hσ : σ * σ = 1)
+    (hker : ∀ n ∈ ρ.ker, σ n ∈ ρ.ker) :
+    ∃ α : MulAut P, (∀ y, ρ (σ y) = α (ρ y)) ∧ α * α = 1 := by
+  have hk : ρ.ker ≤ (ρ.comp σ.toMonoidHom).ker := fun n hn => hker n hn
+  let α₀ : P →* P := ρ.liftOfSurjective hρ ⟨ρ.comp σ.toMonoidHom, hk⟩
+  have hα₀ : ∀ y, α₀ (ρ y) = ρ (σ y) := fun y =>
+    MonoidHom.liftOfRightInverse_comp_apply ρ _ _ ⟨ρ.comp σ.toMonoidHom, hk⟩ y
+  have hα₀₀ : ∀ p, α₀ (α₀ p) = p := by
+    intro p
+    obtain ⟨y, rfl⟩ := hρ p
+    rw [hα₀, hα₀, aut_apply_apply hσ]
+  let α : MulAut P :=
+    { toFun := α₀
+      invFun := α₀
+      left_inv := hα₀₀
+      right_inv := hα₀₀
+      map_mul' := map_mul α₀ }
+  refine ⟨α, fun y => (hα₀ y).symm, ?_⟩
+  ext p
+  exact hα₀₀ p
 
 end CFSG.OddStandard.SmallF3.Omega

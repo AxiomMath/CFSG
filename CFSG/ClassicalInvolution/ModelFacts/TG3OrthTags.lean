@@ -38,7 +38,7 @@ theorem spinCtx3_odd (hn3 : 3 ≤ n) (k₀ : Fin n) (hk₀ : k₀.val = 0)
     (hsl2 : ∀ R ∈ fundamentalSubgroups .POmegaOdd (oddDatum n 𝔽₃), Nonempty (R ≃* SL(2, 𝔽₃))) :
     SpinCtx3 (quadOdd n 𝔽₃) (fundamentalSubgroups .POmegaOdd (oddDatum n 𝔽₃)) := by
   classical
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hQ : (quadOdd n 𝔽₃).Nondegenerate :=
@@ -72,7 +72,7 @@ theorem hproj_odd (F₁ F₂ : OFrame (quadOdd n 𝔽₃))
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
     ring
-  have := finrank_eq_eight_of_proj odd_natCard_galoisField_three F₁ F₂ h
+  have := finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
   omega
 
 end Odd
@@ -89,7 +89,7 @@ theorem spinCtx3_plus (hn3 : 3 ≤ n) (hn : 4 ≤ n)
       Nonempty (R ≃* SL(2, 𝔽₃))) :
     SpinCtx3 (quadPlus n 𝔽₃) (fundamentalSubgroups .POmegaPlus (plusDatum n 𝔽₃ hn3)) := by
   classical
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Nonempty (Fin n ⊕ Fin n) := ⟨Sum.inl ⟨0, by omega⟩⟩
   have hdim : Module.finrank 𝔽₃ (Fin n ⊕ Fin n → 𝔽₃) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -103,7 +103,7 @@ theorem hproj_plus (hn5 : 5 ≤ n) (F₁ F₂ : OFrame (quadPlus n 𝔽₃))
   have hdim : Module.finrank 𝔽₃ (Fin n ⊕ Fin n → 𝔽₃) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     ring
-  have := finrank_eq_eight_of_proj odd_natCard_galoisField_three F₁ F₂ h
+  have := finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
   omega
 
 end Plus
@@ -168,7 +168,7 @@ theorem spinCtx3_minus (hirr : ∀ s : 𝔽₃, s ^ 2 + b * s + c ≠ 0) (hn : 4
       Nonempty (R ≃* SL(2, 𝔽₃))) :
     SpinCtx3 (quadMinus n 𝔽₃ b c) (fundamentalSubgroups .POmegaMinus (minusDatum n hirr)) := by
   classical
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hQ : (quadMinus n 𝔽₃ b c).Nondegenerate :=
@@ -199,7 +199,7 @@ theorem spinCtx3_minus (hirr : ∀ s : 𝔽₃, s ^ 2 + b * s + c ≠ 0) (hn : 4
 theorem hproj_minus (hirr : ∀ s : 𝔽₃, s ^ 2 + b * s + c ≠ 0) (hn4 : 4 ≤ n)
     (F₁ F₂ : OFrame (quadMinus n 𝔽₃ b c))
     (h : F₂.La (-1) = LinearEquiv.neg 𝔽₃ * F₁.La (-1)) : False := by
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := IsFundamental.two_ne_zero_of_odd hodd
   have hdim : Module.finrank 𝔽₃ (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → 𝔽₃) = 2 * n := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
@@ -207,7 +207,7 @@ theorem hproj_minus (hirr : ∀ s : 𝔽₃, s ^ 2 + b * s + c ≠ 0) (hn4 : 4 �
     omega
   by_cases hn : n = 4
   · subst hn
-    exact false_of_orth_quadMinus_four3 h2 hirr (by rw [natCard_galoisField_three]; norm_num) F₁ F₂
+    exact false_of_orth_quadMinus_four3 h2 hirr (by rw [Q3.Q3Z.natCard_galoisField_three]; norm_num) F₁ F₂
       (span_le_perp_of_proj h2 F₁ F₂ h)
   · have := finrank_eq_eight_of_proj hodd F₁ F₂ h
     omega

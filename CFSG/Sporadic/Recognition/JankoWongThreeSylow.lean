@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongThreeLocal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -210,13 +214,6 @@ theorem permB3_ne_one : permB3 ≠ 1 := by
   rw [e, cycleType_one] at this
   simp at this
 
-theorem factorization_three_360 : (360 : ℕ).factorization 3 = 2 := by
-  have : (360 : ℕ) = 3 ^ 2 * 40 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  have h40 : (40 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h40]
-
 namespace Setup
 
 variable {G : Type} [Group G] [Finite G]
@@ -262,14 +259,6 @@ theorem exists_std_sylow3 (S : Setup G) :
 
 end Setup
 
-
-theorem sylow_conj_mem {K : Type*} [Group K] [Finite K] {p : ℕ} [Fact p.Prime]
-    (Q₁ Q₂ : Sylow p K) :
-    ∃ g : K, ∀ x : K, x ∈ (Q₂ : Subgroup K) ↔ g⁻¹ * x * g ∈ (Q₁ : Subgroup K) := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q₁ Q₂
-  refine ⟨g, fun x => ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def, mul_assoc]
 
 theorem card_le_nine_of_not_dvd {G : Type*} [Group G] [Finite G] (h27 : ¬ 27 ∣ Nat.card G)
     {R : Subgroup G} (hR : IsPGroup 3 R) : Nat.card R ≤ 9 := by
@@ -337,7 +326,7 @@ theorem exists_abelian_three_group (S : Setup G) {x t : S.H} (hx3 : x ^ 3 = 1) (
   have htGcomm : (t : G) * (x : G) = (x : G) * (t : G) := congrArg Subtype.val htc
   have hcard : Nat.card (centralizer ({(t : G)} : Set G)) = 40320 := by
     have hconj : IsConj (t : G) S.z := S.oneClass _ _ (orderOf_eq_prime htG2 htG1) S.order_z
-    rw [card_centralizer_eq_of_isConj hconj]
+    rw [KC.OrbGroup.card_centralizer_of_isConj hconj]
     exact S.card_H
   have hxC : (x : G) ∈ centralizer ({(t : G)} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr htGcomm.symm
@@ -362,14 +351,6 @@ theorem exists_abelian_three_group (S : Setup G) {x t : S.H} (hx3 : x ^ 3 = 1) (
     exact Subgroup.mem_centralizer_singleton_iff.mp c.2
 
 
-omit [Finite G] in
-theorem exists_pow_two_eq_one_of_mem {T : Subgroup G} (hT : IsPGroup 2 T) {y : G} (hy : y ∈ T) :
-    ∃ m : ℕ, y ^ (2 ^ m) = 1 := by
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp hT) ⟨y, hy⟩
-  refine ⟨m, ?_⟩
-  have h1 : (⟨y, hy⟩ : T) ^ (2 ^ m) = 1 := by rw [← hm]; exact pow_orderOf_eq_one _
-  exact congrArg Subtype.val h1
-
 theorem card_le_two_of_centralizes (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
     {a b : S.H} {P : Subgroup S.H} (ha : S.ρ a = permA3) (hb : S.ρ b = permB3)
     (hP : IsPGroup 3 P) (hP9 : Nat.card P = 9) (haP : a ∈ P) (hbP : b ∈ P)
@@ -378,7 +359,7 @@ theorem card_le_two_of_centralizes (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_cases hbot : T = ⊥
   · rw [hbot]; simp
-  obtain ⟨u, huT, hu2, hucent⟩ := exists_central_involution hT hbot
+  obtain ⟨u, huT, hu2, hucent⟩ := exists_central_involution_of_ne_bot hT hbot
   obtain ⟨c, hc⟩ := isConj_iff.mp (S.oneClass S.z u S.order_z hu2)
   have key : ∀ y : G, y * u = u * y → c⁻¹ * y * c ∈ S.H := fun y hy => S.mem_H_of_commute hc hy
   set PG : Subgroup G := P.map S.H.subtype with hPG
@@ -400,7 +381,7 @@ theorem card_le_two_of_centralizes (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
   have hPGH : PG ≤ S.H := Subgroup.map_subtype_le P
   obtain ⟨Q_P, hQ_P⟩ := exists_sylow_of_card_nine hPGp hPGH hPG9 hbound
   obtain ⟨Q_Q, hQ_Q⟩ := exists_sylow_of_card_nine hQp hQH hQ9 hbound
-  obtain ⟨h, hh⟩ := sylow_conj_mem Q_P Q_Q
+  obtain ⟨h, hh⟩ := exists_conj_sylow Q_P Q_Q
   have hPmem : ∀ x : S.H, x ∈ P ↔ x ∈ (Q_P : Subgroup S.H) := by
     intro x
     rw [hQ_P, Subgroup.mem_subgroupOf, hPG]
@@ -412,7 +393,7 @@ theorem card_le_two_of_centralizes (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
     rw [hQ_Q, Subgroup.mem_subgroupOf]
   have hsub : ∀ y ∈ T, y = 1 ∨ y = u := by
     intro y hyT
-    obtain ⟨m, hm⟩ := exists_pow_two_eq_one_of_mem hT hyT
+    obtain ⟨m, hm⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hT hyT
     have hyH : c⁻¹ * y * c ∈ S.H := key y (hucent y hyT)
     set y' : S.H := ⟨c⁻¹ * y * c, hyH⟩ with hy'
     have hy'Q : ∀ q ∈ Q, (y' : G) * q = q * y' := by
@@ -478,14 +459,6 @@ theorem card_le_two_of_centralizes (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
         simp
 
 
-omit [Finite G] in
-theorem mem_zpowers_involution {g x : G} (hg : g ^ 2 = 1) (hx : x ∈ zpowers g) :
-    x = 1 ∨ x = g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' n
-  · left; rw [zpow_mul, zpow_two, ← pow_two, hg, one_zpow]
-  · right; rw [zpow_add, zpow_mul, zpow_two, ← pow_two, hg, one_zpow, one_mul, zpow_one]
-
 theorem exists_sylow_of_card_two {K A : Subgroup G} (hA : IsPGroup 2 A) (hAK : A ≤ K)
     (hA2 : Nat.card A = 2)
     (hbound : ∀ R : Subgroup G, IsPGroup 2 R → R ≤ K → Nat.card R ≤ 2) :
@@ -528,17 +501,17 @@ theorem exists_conj_centralizing (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
       (Subgroup.mem_centralizer_iff.mp (hRK hy) _ ⟨p, hp, rfl⟩).symm)
   have hcard2 : ∀ g : G, g ^ 2 = 1 → g ≠ 1 → Nat.card (zpowers g) = 2 := fun g hg2 hg1 => by
     rw [Nat.card_zpowers]; exact orderOf_eq_prime hg2 hg1
-  obtain ⟨Q₁, hQ₁⟩ := exists_sylow_of_card_two (K := K) (isPGroup_two_zpowers ht'2)
+  obtain ⟨Q₁, hQ₁⟩ := exists_sylow_of_card_two (K := K) (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht'2)
     (Subgroup.zpowers_le.mpr ht'K) (hcard2 t' ht'2 ht'1) hbound
-  obtain ⟨Q₂, hQ₂⟩ := exists_sylow_of_card_two (K := K) (isPGroup_two_zpowers hz2)
+  obtain ⟨Q₂, hQ₂⟩ := exists_sylow_of_card_two (K := K) (GroupTheory.isPGroup_zpowers_of_sq_eq_one hz2)
     (Subgroup.zpowers_le.mpr hzK) (hcard2 S.z hz2 hz1) hbound
-  obtain ⟨g, hg⟩ := sylow_conj_mem Q₁ Q₂
+  obtain ⟨g, hg⟩ := exists_conj_sylow Q₁ Q₂
   have hzmem : (⟨S.z, hzK⟩ : K) ∈ (Q₂ : Subgroup K) := by
     rw [hQ₂, Subgroup.mem_subgroupOf]; exact Subgroup.mem_zpowers _
   have h1 := (hg _).mp hzmem
   rw [hQ₁, Subgroup.mem_subgroupOf] at h1
   have h2 : (g : G)⁻¹ * S.z * (g : G) = 1 ∨ (g : G)⁻¹ * S.z * (g : G) = t' :=
-    mem_zpowers_involution ht'2 h1
+    eq_one_or_eq_of_mem_zpowers_of_sq ht'2 h1
   have h3 : (g : G)⁻¹ * S.z * (g : G) ≠ 1 := fun e => hz1 (by
     have : S.z = (g : G) * ((g : G)⁻¹ * S.z * (g : G)) * (g : G)⁻¹ := by group
     rw [this, e]; group)
@@ -589,7 +562,7 @@ theorem exists_conj_to_z (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
     card_le_nine_of_not_dvd h27 hR
   obtain ⟨Q_P, hQ_P⟩ := exists_sylow_of_card_nine hPGp hPGC hPG9 hbound
   obtain ⟨Q_X, hQ_X⟩ := exists_sylow_of_card_nine hXp hXC hX9 hbound
-  obtain ⟨g, hg⟩ := sylow_conj_mem Q_P Q_X
+  obtain ⟨g, hg⟩ := exists_conj_sylow Q_P Q_X
   set c : G := (g : G) with hc
   have hcC : c * xG = xG * c := Subgroup.mem_centralizer_singleton_iff.mp g.2
   have hcinv : c⁻¹ * xG = xG * c⁻¹ := by

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Str83G5TypeK
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -26,20 +28,11 @@ theorem allBelow_eq_true {n : ℕ} {f : ℕ → Bool} : allBelow n f = true ↔ 
     · intro h
       exact ⟨fun k hk => h k (Nat.lt_succ_of_lt hk), h n (Nat.lt_succ_self n)⟩
 
-private theorem brec_beq {α : Sort _} (a b : α) (x y : ℕ) :
-    (Bool.rec a b (Nat.beq x y) : α) = if x = y then b else a := by
-  cases h : Nat.beq x y
-  · rw [ite_eq_right (Nat.ne_of_beq_eq_false h)]
-  · rw [ite_eq_left (Nat.eq_of_beq_eq_true h)]
-
-private theorem brec_ble {α : Sort _} (a b : α) (x y : ℕ) :
+public theorem brec_ble {α : Sort _} (a b : α) (x y : ℕ) :
     (Bool.rec a b (Nat.ble x y) : α) = if x ≤ y then b else a := by
   cases h : Nat.ble x y
   · rw [ite_eq_right (fun h' => absurd (Nat.ble_eq_true_of_le h') (by rw [h]; decide))]
   · rw [ite_eq_left (Nat.le_of_ble_eq_true h)]
-
-private theorem brec_true (x b : Bool) : (Bool.rec true x b : Bool) = (!b || x) := by
-  cases b <;> rfl
 
 private theorem brec_or (x b : Bool) : (Bool.rec x true b : Bool) = (b || x) := by
   cases b <;> simp
@@ -53,12 +46,6 @@ theorem dLK_eq (p : Pattern) (m : ℕ) : dLK p.l1 m = p.dL m := by
 def eDrop (p : Pattern) (m : ℕ) : ℕ := if m % 2 = 1 then p.dL m else p.dS m
 
 def oDrop (p : Pattern) (m : ℕ) : ℕ := if m % 2 = 1 then p.dS m else p.dL m
-
-private theorem nat_mod (a b : ℕ) : Nat.mod a b = a % b := rfl
-private theorem nat_div (a b : ℕ) : Nat.div a b = a / b := rfl
-private theorem nat_add (a b : ℕ) : Nat.add a b = a + b := rfl
-private theorem nat_mul (a b : ℕ) : Nat.mul a b = a * b := rfl
-private theorem nat_sub (a b : ℕ) : Nat.sub a b = a - b := rfl
 
 private theorem ble_dec (a b : ℕ) : Nat.ble a b = decide (a ≤ b) := by
   cases h : Nat.ble a b
@@ -139,8 +126,8 @@ theorem admLoop (p : Pattern) (n : ℕ) :
       · subst hn
         rfl
       · exact Finset.sum_Ico_succ_top (by omega) _
-    simp only [admStep, brec_beq, brec_ble, dSK_eq, dLK_eq, brec_false, nat_mod,
-      nat_add]
+    simp only [admStep, KS.F2Orb24.brec_beq, brec_ble, dSK_eq, dLK_eq, brec_false, CFSG.nmod_eq,
+      CFSG.r_add]
     refine ⟨?_, ?_, fun hadm => ?_⟩
     · rw [hE]
       unfold eDrop
@@ -176,15 +163,6 @@ theorem admK_of (p : Pattern) (hp : p.admissibleB = true) : admK p.s2 p.s1 p.l1 
     rcases h4 m (by unfold Pattern.J; omega) with h | ⟨⟨he, ho⟩, hev⟩
     · omega
     · exact ⟨he, ho, fun h => hev.resolve_left (not_not.mpr h)⟩
-
-theorem natRec_sum (g : ℕ → ℕ) (n : ℕ) :
-    (Nat.rec (motive := fun _ => ℕ) 0 (fun k acc => Nat.add acc (g k)) n : ℕ) =
-      ∑ k ∈ Finset.range n, g k := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    rfl
 
 theorem sum_Ioc_shift {M : Type*} [AddCommMonoid M] (F : ℤ → M) (a : ℤ) (n : ℕ) :
     ∑ l ∈ Finset.Ioc a (a + n), F l = ∑ k ∈ Finset.range n, F (a + 1 + k) := by
@@ -243,7 +221,7 @@ theorem winOK_of (p : Pattern) (G : Lab → ℕ) (f : ℕ → ℕ → ℕ → �
     rw [hm]
     rfl
   unfold winOK
-  rw [beq_dec, decide_eq_true_eq, natRec_sum, natRec_sum]
+  rw [beq_dec, decide_eq_true_eq, rec_sum, rec_sum]
   exact hR.trans (heq.trans hL.symm)
 
 theorem allWin_of (p : Pattern) (τ : AType) (H : Lab → ℕ) (f : ℕ → ℕ → ℕ → ℕ)
@@ -331,7 +309,7 @@ theorem psi_step (p : Pattern) (r : ℕ) (e : Bool) (r' : ℕ) (e' : Bool) (s : 
     simp only [AType.canon, hPsi, ↓reduceIte]
   generalize (if r = 0 then ((p.J + 1 : ℕ) : ℤ) else 0) = c at hb ⊢
   unfold psiStep labContrib Pattern.dropAt
-  simp only [brec_beq, nat_mod, nat_div, nat_add, dSK_eq]
+  simp only [KS.F2Orb24.brec_beq, CFSG.nmod_eq, CFSG.ndiv_eq, CFSG.r_add, dSK_eq]
   by_cases hl : Even l
   · have h0 : lo % 2 = 0 := by obtain ⟨k, hk⟩ := hl; omega
     simp only [hl, h0, ↓reduceIte]
@@ -360,7 +338,7 @@ theorem chi_step (p : Pattern) (r : ℕ) (e : Bool) (r' : ℕ) (e' : Bool) (s : 
     simp only [AType.canon, hChi, ↓reduceIte, Bool.false_eq_true]
   generalize (if r' = 0 then ((p.J + 1 : ℕ) : ℤ) else 0) = c at hb ⊢
   unfold chiStep labContrib Pattern.dropAt
-  simp only [brec_beq, nat_mod, nat_div, dLK_eq]
+  simp only [KS.F2Orb24.brec_beq, CFSG.nmod_eq, CFSG.ndiv_eq, dLK_eq]
   by_cases hl : Even l
   · have h0 : lo % 2 = 0 := by obtain ⟨k, hk⟩ := hl; omega
     simp only [hl, h0, ↓reduceIte]
@@ -382,7 +360,7 @@ theorem lin_step (p : Pattern) (k : ℕ) (ε δ : Bool) (s : Bool) (l : ℤ)
       linStep (p.J + 1) (2 * k + 1) ε.toNat δ.toNat p.s2 p.s1 p.l1 m lo s.toNat := by
   have hk : 2 * k + 1 - 1 = 2 * k := by omega
   unfold linStep labContrib Pattern.dropAt
-  simp only [brec_beq, nat_mod, nat_div, nat_add, nat_mul, nat_sub, Nat.succ_eq_add_one, dSK_eq,
+  simp only [KS.F2Orb24.brec_beq, CFSG.nmod_eq, CFSG.ndiv_eq, CFSG.r_add, CFSG.r_mul, CFSG.r_sub, Nat.succ_eq_add_one, dSK_eq,
     dLK_eq, hk]
   by_cases hl : Even l
   · have h0 : lo % 2 = 0 := by obtain ⟨k, hk⟩ := hl; omega
@@ -441,7 +419,7 @@ theorem okK_eq (p : Pattern) (r r' : ℕ) (e e' : Bool) :
   · simp [okK, okType, brec_false, beq_dec]
   cases e'
   · simp [okK, okType, brec_false, beq_dec]
-  simp only [okK, okType, brec_false, brec_true, brec_or, beq_dec, memP_eq, isP_eq,
+  simp only [okK, okType, brec_false, H13.Ch9.L34Q.KS.brec_imp, brec_or, beq_dec, memP_eq, isP_eq,
     Bool.toNat_true]
   generalize decide ((r, r') ∈ pairs30) = M
   rw [Bool.eq_iff_iff]
@@ -470,7 +448,7 @@ theorem chkK_sound (p : Pattern) (hp : p.admissibleB = true)
     · have hbits : ∀ (r : ℕ) (e : Bool), e ∈ (if r = 0 then [false] else [false, true]) →
           e.toNat < nbits r := by
         intro r e he
-        rw [nbits, brec_beq]
+        rw [nbits, KS.F2Orb24.brec_beq]
         split_ifs at he ⊢ <;> cases e <;> simp_all
       have h1 := allBelow_eq_true.mp (allBelow_eq_true.mp hall r (by change r < p.J + 3; omega))
         e.toNat (hbits r e he)

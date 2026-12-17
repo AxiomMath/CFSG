@@ -8,6 +8,9 @@ import CFSG.GH74.Uniqueness.SU.KI1r4L82
 import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.RankThree.PartTwo.Sec4.Ronan148LCubeLift
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -35,7 +38,7 @@ private theorem exists_e16_of_projectiveSL {K : Type} [Field K] [Finite K] {T : 
 private theorem exists_e16_of_isL3 {T : Type} [Group T] (h : IsL3 T 2) :
     ∃ E : Subgroup T, CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 16 := by
   obtain ⟨K, hF, hFin, hcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   exact @exists_e16_of_projectiveSL K hF hFin T _ e (by rw [hcard]; norm_num)
 
 private theorem not_isSolvable_of_isL3 {T : Type} [Group T] (h : IsL3 T 2) :
@@ -222,8 +225,8 @@ private theorem not_hasL34Section_aux {G : Type} [Group G] [Finite G] (S : Sylow
   obtain ⟨E, hE, hEcard⟩ := exists_e16_of_isL3 hL3
   have hEpg : IsPGroup 2 E := @CFSG.IsElementaryAbelian.isPGroup 2 ↥E _ hE
   obtain ⟨P, hPpg, hPmap⟩ :=
-    CFSG.RankThree.PartTwo.Sec4.Ronan148L.exists_isPGroup_map_eq_of_surjective
-      (p := 2) (f := ψ) (E := E) (QuotientGroup.mk'_surjective M) hEpg
+    exists_isPGroup_map_eq_of_surjective
+      (q := 2) (f := ψ) (E := E) (QuotientGroup.mk'_surjective M) hEpg
   let θP : ↥P →* ↥E :=
     (MulEquiv.subgroupCongr hPmap).toMonoidHom.comp (ψ.subgroupMap P)
   have hθP : Function.Surjective θP :=
@@ -233,7 +236,7 @@ private theorem not_hasL34Section_aux {G : Type} [Group G] [Finite G] (S : Sylow
     θP.comp (Subgroup.equivMapOfInjective P Y.subtype Y.subtype_injective).symm.toMonoidHom
   have hθPG : Function.Surjective θPG :=
     hθP.comp (Subgroup.equivMapOfInjective P Y.subtype Y.subtype_injective).symm.surjective
-  obtain ⟨g, hg⟩ := CFSG.GroupTheory.exists_map_conj_le_sylow S (hPpg.map Y.subtype)
+  obtain ⟨g, hg⟩ := exists_map_conj_le_sylow S (hPpg.map Y.subtype)
   let R : Subgroup G := PG.map (MulAut.conj g).toMonoidHom
   have hRle : R ≤ S := hg
   let e : ↥PG ≃* ↥R :=

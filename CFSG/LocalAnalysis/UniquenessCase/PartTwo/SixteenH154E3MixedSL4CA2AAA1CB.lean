@@ -47,7 +47,7 @@ theorem s16h_sl4_cV_T_not_le_Z
       commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L) := by
     have h2 := s16h_sl4_wTil_inf_conj_of_hZ0 D h hxM hZ0
     rwa [hconj] at h2
-  obtain ⟨w, hwT, hwZ⟩ := s16h_sl4_frame_fixed_outside_Z (s15_Infra_vtil_sq_eq_one ⊥ V hV) F
+  obtain ⟨w, hwT, hwZ⟩ := s16h_sl4_frame_fixed_outside_Z (s15_LP_vtil_sq_eq_one ⊥ V hV) F
     hne'.symm hrow hZ4 hWW
   exact s16h_sl4_lift_fixed D h hwT hwZ
 

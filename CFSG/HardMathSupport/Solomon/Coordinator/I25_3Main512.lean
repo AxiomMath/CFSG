@@ -14,6 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
 
 theorem i253_isComponentOf_of_layer {Q : Type*} [Group Q] {H J : Subgroup Q}
     (h : CFSG.Open.IsComponentOf J (GLALayer H)) : CFSG.Open.IsComponentOf J H :=
-  ⟨h.1.trans (gfr2_layer_le H), isSubnormal_trans' h.2.1 (gfr2_layer_subnormal H), h.2.2⟩
+  ⟨h.1.trans (i25_layer_le H), LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' h.2.1 (LocalAnalysis.GLTheoremA.S12.layer_isSubnormal H), h.2.2⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator

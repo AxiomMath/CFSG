@@ -195,7 +195,7 @@ private theorem ggD4OddCentGraph_core
     · have : Group.IsSolvable ↥(ggAutFixedSubgroup s) := by
         have := ggTriD4_pgu_two_solvable (n := 1) rfl hFc
         exact Group.isSolvable_of_isSolvable_injective (f := E.toMonoidHom) E.injective
-      exact (gffa2_false_of_solvable this hJmap).elim
+      exact (ggFieldOuterInvPSp_false_of_component this hJmap).elim
     · exfalso; omega
 
 theorem ggD4OddCentGraphCore_holds

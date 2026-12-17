@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveSylowWeyl
 public import CFSG.HardMathSupport.Timmesfeld.Proving.ExcFiveOrders
 public import CFSG.RankThree.PartOne.KE8F.Stab5Fix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4Griess
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem torusGroup_eq_range : torusGroup Tag.E8 K = (rootDiagUnitHom Tag.E8 K).r
   refine le_antisymm ?_ ?_
   · rintro h hh
     obtain ⟨a, ha⟩ :=
-      CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup hh
+      StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hh
     exact ⟨a, ha⟩
   · rintro _ ⟨a, rfl⟩
     exact SeitzExcOpenRest4Griess.rootDiagUnit_mem_torus_E8 a
@@ -79,7 +80,7 @@ theorem factorization_card_monomialN (h5 : 5 ∣ Nat.card K - 1) :
   rw [CFSG.HardMathSupport.Timmesfeld.Proving.factorization_five_card_adjointGroup_E8 K h5,
     card_monomialN, Nat.factorization_mul (pow_ne_zero _ (by
       have := Finite.one_lt_card (α := K)
-      omega)) (by norm_num), Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      omega)) (by norm_num), add_apply, Nat.factorization_pow, smul_apply,
     CFSG.RankThree.PartOne.KE8F.factorization_five]
   simp
 
@@ -95,15 +96,6 @@ section SylowW
 
 @[expose] def sylowW : Subgroup (WeylGroup Tag.E8) :=
   Subgroup.closure ({e8FiveG1, e8FiveG2} : Set (WeylGroup Tag.E8))
-
-theorem pow_pair_mul {G : Type*} [Group G] {a b : G} (hc : Commute a b) (i j k l : ℕ) :
-    a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ (i + k) * b ^ (j + l) := by
-  have h1 : b ^ j * a ^ k = a ^ k * b ^ j := ((hc.pow_pow k j).eq).symm
-  calc a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ i * (b ^ j * a ^ k) * b ^ l := by
-        simp only [mul_assoc]
-    _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [h1]
-    _ = (a ^ i * a ^ k) * (b ^ j * b ^ l) := by simp only [mul_assoc]
-    _ = a ^ (i + k) * b ^ (j + l) := by rw [pow_add, pow_add]
 
 theorem e8Five_exp_eq {i j i' j' : ℕ}
     (h : e8FiveG1 ^ i * e8FiveG2 ^ j = e8FiveG1 ^ i' * e8FiveG2 ^ j') :

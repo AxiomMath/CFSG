@@ -60,7 +60,7 @@ variable {γ : Geo H M} (c : Chart2 γ)
     rw [this, map_one]
   map_mul' := by
     intro q1 q2
-    have hs1 : (q1 : G) ∈ stab γ := S35.Ch.Qv_le_stab' γ q1.2
+    have hs1 : (q1 : G) ∈ stab γ := S29.S29Step5.Qv_le_stab_self γ q1.2
     have hθ : c.θ ⟨(q1 : G), hs1⟩ = 1 := (c.ker_iff hS hγ ⟨(q1 : G), hs1⟩).mpr q1.2
     have e : (⟨⁅((q1 * q2 : ↥(Qv γ)) : G), r⁆, (hQ (q1 * q2).2).2⟩ : ↥(Vn γ)) =
         conjV ⟨(q1 : G), hs1⟩ ⟨⁅(q2 : G), r⁆, (hQ q2.2).2⟩ * ⟨⁅(q1 : G), r⁆, (hQ q1.2).2⟩ := by
@@ -89,7 +89,7 @@ theorem Phi_conj (hS : Sit H M S) (hγ : vtype γ = false) (r : G) (hQ : Qv γ �
     rw [← comm_Vn_Qv hS hγ]
     exact Subgroup.commutator_mem_commutator hwV hq
   have hcomm : w * ⁅q, r⁆ * w⁻¹ = ⁅q, r⁆ := by
-    have := isElemAbelian_comm (Vn_isElemAbelian hS γ) hwV hqV
+    have := StandardType.a8nr_comm_of_mem (Vn_isElemAbelian hS γ) hwV hqV
     rw [mul_inv_eq_iff_eq_mul]
     exact this
   have e : ⁅g * q * g⁻¹, r⁆ = g * (⁅q, w⁆ * ⁅q, r⁆) * g⁻¹ := by

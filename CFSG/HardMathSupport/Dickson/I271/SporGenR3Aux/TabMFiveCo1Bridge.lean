@@ -46,7 +46,7 @@ section Inputs
 
 theorem co1FiveInputs : Co1FiveInputs :=
   Co1FiveInputs.of_eq J24_eq_GA
-    (fun s hs => TabCo1.tabCo1_census Certificates.certificate13670 s hs)
+    (fun s hs => TabCo1.tabCo1_census CertificateChecks.KernelCo1FiveK.globalOK_eq_true s hs)
     (fun x hx => TabCo1.card_cent_fiveA_le x hx)
     (fun x hx => TabCo1.card_cent_fiveB_le x hx)
     (fun x hx => TabCo1.card_cent_fiveC_le x hx)

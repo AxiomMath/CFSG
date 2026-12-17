@@ -33,7 +33,7 @@ theorem noXBlock_of_standingGen
     hS.simple (CFSG.AGLEmbedding.NoXBlock.assembly_isCharTwoType_of_open hS.charTwo)
     ⟨CFSG.AGLEmbedding.NoXBlock.inClassX_of_inClassXBlock hY, M,
       CFSG.AGLEmbedding.NoXBlock.isMaximalTwoLocal_of_glb hM, hYM,
-      CFSG.AGLEmbedding.NoXBlock.isSubnormal_subgroupOf_of_open hsub⟩
+      ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hsub⟩
   omega
 
 theorem noXBlockFor_of_standingGen

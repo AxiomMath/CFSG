@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_15Two
 public import CFSG.GH74.GLS.Stage2.Final.L26.Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,54 +19,13 @@ section Cnt
 
 variable {G : Type} [Group G]
 
-theorem card_sup_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let φ : ↥A × ↥B →* G :=
-    { toFun := fun p => (p.1 : G) * p.2
-      map_one' := by simp
-      map_mul' := fun p q => by
-        simp only [Prod.fst_mul, Prod.snd_mul, Subgroup.coe_mul]
-        have h1 := h q.1 q.1.2 p.2 p.2.2
-        calc (p.1 : G) * q.1 * ((p.2 : G) * q.2) = p.1 * (q.1 * p.2) * q.2 := by group
-          _ = p.1 * (p.2 * q.1) * q.2 := by rw [h1]
-          _ = ((p.1 : G) * p.2) * ((q.1 : G) * q.2) := by group }
-  have hinj : Function.Injective φ := by
-    rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-    have hab' : a * b = a' * b' := hab
-    have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [hab']
-        _ = b' * b⁻¹ := by group
-    have hmemA : a'⁻¹ * a ∈ A := A.mul_mem (A.inv_mem ha') ha
-    have hmemB : a'⁻¹ * a ∈ B := by rw [h1]; exact B.mul_mem hb' (B.inv_mem hb)
-    have hbot : a'⁻¹ * a ∈ (⊥ : Subgroup G) := by rw [← hd]; exact ⟨hmemA, hmemB⟩
-    rw [Subgroup.mem_bot] at hbot
-    have haa : a = a' := (inv_mul_eq_one.mp hbot).symm
-    subst haa
-    have : b' * b⁻¹ = 1 := by rw [← h1, hbot]
-    have hbb : b = b' := (mul_inv_eq_one.mp this).symm
-    subst hbb
-    rfl
-  have hrange : φ.range = A ⊔ B := by
-    apply le_antisymm
-    · rintro _ ⟨p, rfl⟩
-      exact (A ⊔ B).mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)
-    · refine sup_le ?_ ?_
-      · intro a ha
-        exact ⟨(⟨a, ha⟩, 1), by simp [φ]⟩
-      · intro b hb
-        exact ⟨(1, ⟨b, hb⟩), by simp [φ]⟩
-  calc Nat.card ↥(A ⊔ B) = Nat.card ↥φ.range := by rw [hrange]
-    _ = Nat.card (↥A × ↥B) := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
 
 theorem elementary_sup {A B : Subgroup G} (hA : ∀ a ∈ A, a * a = 1) (hB : ∀ b ∈ B, b * b = 1)
     (hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hBc : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b)
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     (∀ x ∈ A ⊔ B, x * x = 1) ∧ (∀ x ∈ A ⊔ B, ∀ x' ∈ A ⊔ B, x * x' = x' * x) := by
   have hdec : ∀ x ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, x = a * b := fun x hx =>
-    CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute h hx
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h hx
   refine ⟨?_, ?_⟩
   · intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ := hdec x hx
@@ -205,25 +170,6 @@ theorem exists_conj_le_sylow {S D : Subgroup G} (hS : IsSylowOf 2 S ⊤) (hD : I
   exact hsm
 
 
-theorem le_pRank_of_elem {E : Subgroup G} (hE : IsElementaryAbelian 2 E) {k : ℕ} (hk : Nat.card E = 2 ^ k) :
-    k ≤ pRank 2 G := by
-  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num)).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card G := Subgroup.card_le_card_group B
-
-omit [Finite G] in
-theorem mem_zpowers_involution {t : G} (ht2 : t * t = 1) {b : G} (hb : b ∈ zpowers t) : b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht2
-  have hk : t ^ k = t ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hk, h]; simp
-  · right; rw [hk, h]; simp
-
 theorem central_involution_mem_D (hrank : pRank 2 G ≤ 4) {X Y : Subgroup G}
     (hX2 : ∀ x ∈ X, x * x = 1) (hY2 : ∀ y ∈ Y, y * y = 1) (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
     (hYc : ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y) (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x)
@@ -236,7 +182,7 @@ theorem central_involution_mem_D (hrank : pRank 2 G ≤ 4) {X Y : Subgroup G}
     exact Subgroup.mem_bot.mpr (hbot g hg.1 hg.2)
   obtain ⟨hD2, hDc⟩ := elementary_sup hX2 hY2 hXc hYc hXY
   have hDcard : Nat.card ↥(X ⊔ Y) = 16 := by
-    rw [card_sup_commute hXY hXYbot, hXcard, hYcard]
+    rw [card_sup_eq_mul hXY hXYbot, hXcard, hYcard]
   have hDp : IsPGroup 2 ↥(X ⊔ Y) := fun d => ⟨1, by
     apply Subtype.ext
     show (d : G) ^ (2 ^ 1) = 1
@@ -250,7 +196,7 @@ theorem central_involution_mem_D (hrank : pRank 2 G ≤ 4) {X Y : Subgroup G}
   · exact ⟨t, htD, ht2, ht1, T, htT, htc⟩
   exfalso
   have hB2 : ∀ b ∈ zpowers t, b * b = 1 := fun b hb => by
-    rcases mem_zpowers_involution ht2 hb with rfl | rfl
+    rcases zpowers_cases ht2 hb with rfl | rfl
     · simp
     · exact ht2
   have hBc : ∀ b ∈ zpowers t, ∀ b' ∈ zpowers t, b * b' = b' * b := fun b hb b' hb' => by
@@ -265,11 +211,11 @@ theorem central_involution_mem_D (hrank : pRank 2 G ≤ 4) {X Y : Subgroup G}
   have hDBbot : (X ⊔ Y) ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
-    rcases mem_zpowers_involution ht2 hg.2 with rfl | rfl
+    rcases zpowers_cases ht2 hg.2 with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hg.1 htD
   have hEcard : Nat.card ↥((X ⊔ Y) ⊔ zpowers t) = 2 ^ 5 := by
-    rw [card_sup_commute hDB hDBbot, hDcard, Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact ht2) ht1]
+    rw [card_sup_eq_mul hDB hDBbot, hDcard, Nat.card_zpowers, orderOf_eq_prime (by rw [sq]; exact ht2) ht1]
     norm_num
   have hEA : IsElementaryAbelian 2 ↥((X ⊔ Y) ⊔ zpowers t) := by
     refine { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hEc a a.2 b b.2)⟩⟩, exponent_dvd_p := ?_ }
@@ -277,7 +223,7 @@ theorem central_involution_mem_D (hrank : pRank 2 G ≤ 4) {X Y : Subgroup G}
     apply Subtype.ext
     show (a : G) ^ 2 = 1
     rw [sq]; exact hE2 a a.2
-  have := le_pRank_of_elem hEA hEcard
+  have := le_pRank_group_of_elem hEA hEcard
   omega
 
 end Sylow

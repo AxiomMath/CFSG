@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSD
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,14 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem l515S_sq_of_orderOf_two {d : G} (hd : orderOf d = 2) : d * d = 1 := by
-  rw [← pow_two, ← hd, pow_orderOf_eq_one]
-
-theorem l515S_ne_one_of_orderOf_two {d : G} (hd : orderOf d = 2) : d ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hd
-  omega
 
 section Reduced
 
@@ -48,9 +42,9 @@ theorem l515S_reduced (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h514 : Asc82Lem
   have hK3 : Kfam5 K₁ K₂ h 3 = CFSG.conjugate K₂ h := by simp [Kfam5]
   have hβα : β * α = α * β := (hq.comm i j hij α hα β hβ).symm
   obtain ⟨hd2', hd1, -⟩ := hq.mul_invol hij hα hβ hα2 hβ2
-  have hd2 : orderOf (α * β) = 2 := l515S_orderOf_eq_two hd2' hd1
+  have hd2 : orderOf (α * β) = 2 := Solomon75.sca_orderOf_two hd2' hd1
   obtain ⟨hs2, hs1, -⟩ := l515S_s_facts h37 c
-  have hs : orderOf (h⁻¹ * t * h) = 2 := l515S_orderOf_eq_two hs2 hs1
+  have hs : orderOf (h⁻¹ * t * h) = 2 := Solomon75.sca_orderOf_two hs2 hs1
   have hj0 : j ≠ 0 ∧ j ≠ 1 := by
     rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
   have hi0 : i ≠ 2 ∧ i ≠ 3 := by
@@ -71,7 +65,7 @@ theorem l515S_reduced (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h514 : Asc82Lem
   have c₂ : Sec5HCtx G (h⁻¹ * t * h) (CFSG.conjugate L h) (CFSG.conjugate S h) z (h⁻¹ * r * h)
       (CFSG.conjugate B h) (CFSG.conjugate A h) (CFSG.conjugate K₁ h) (CFSG.conjugate K₂ h) h := by
     have := sec5HCtx_conj c h
-    rwa [l515S_conj_eq_of_comm hhz, show h⁻¹ * h * h = h by group] at this
+    rwa [conj_eq_of_commute hhz, show h⁻¹ * h * h = h by group] at this
   have hP₂ : (Kfam5 K₁ K₂ h j = CFSG.conjugate K₁ h ∧ Kfam5 K₁ K₂ h j' = CFSG.conjugate K₂ h) ∨
       (Kfam5 K₁ K₂ h j = CFSG.conjugate K₂ h ∧ Kfam5 K₁ K₂ h j' = CFSG.conjugate K₁ h) := by
     rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

@@ -11,24 +11,10 @@ open CFSG.Open CFSG.Quasithin
 
 variable {G : Type*} [Group G] {H V : Subgroup G} {t v : G}
 
-theorem isElemAbelian_two_of_le {A B : Subgroup G} (hA : IsElemAbelian 2 A) (hBA : B ≤ A) :
-    IsElemAbelian 2 B := CFSG.Open.IsElemAbelian.mono hA hBA
-
 theorem conjClosure_zpowers_le (hHV : H ≤ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) :
     conjClosure (Subgroup.zpowers v) H ≤ V :=
   conjClosure_le fun _ hh _ hz =>
     (Subgroup.mem_normalizer_iff.mp (hHV hh) _).mp ((Subgroup.zpowers_le.mpr hv) hz)
-
-theorem conj_mem_centralizer_of_mem {S : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
 
 @[expose] def actTriv (H V U : Subgroup G) (hHV : H ≤ Subgroup.normalizer (V : Set G))
     (hHU : H ≤ Subgroup.normalizer (U : Set G)) : Subgroup G where

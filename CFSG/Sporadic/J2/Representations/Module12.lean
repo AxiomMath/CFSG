@@ -122,12 +122,9 @@ theorem repPres_of_zero : repPres (PresentedGroup.of (0 : Fin 7)) = d12 := by
   repPres.comp (Classical.choice J2.nonempty_mulEquiv).symm.toMonoidHom
 
 
-theorem isSimpleGroup_native : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 :=
-  CFSG.Sporadic.J2.isSimpleGroup_J2
-
 theorem rep12_injective : Function.Injective rep12 := by
   rw [← MonoidHom.ker_eq_bot_iff]
-  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := isSimpleGroup_native
+  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
   have := (rep12).normal_ker
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (rep12).ker with h | h
   · exact h

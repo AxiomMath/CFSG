@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -26,7 +30,7 @@ theorem sq_factors {r₁ r₂ : G} (hr₁ : r₁ ∈ L) (hr₂ : r₂ ∈ conjR 
       _ = r₁ * (r₂ * r₁) * r₂ := by rw [hc]
       _ = (r₁ * r₂) * (r₁ * r₂) := by group
       _ = 1 * 1 := by rw [h, one_mul]
-  exact exists_unique_of_inf_bot hB.L_inf_L₂ (L.mul_mem hr₁ hr₁) L.one_mem
+  exact eq_of_mul_eq_of_inf_eq_bot hB.L_inf_L₂ (L.mul_mem hr₁ hr₁) L.one_mem
     ((conjR L t).mul_mem hr₂ hr₂) ((conjR L t).one_mem) h1
 
 theorem card_inf_R_le_sq_nonswap {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e ∈ A, e * e = 1) {a : G}
@@ -35,11 +39,11 @@ theorem card_inf_R_le_sq_nonswap {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e
     (h2 : conjR (thompsonJ S ⊓ conjR L t) a = thompsonJ S ⊓ conjR L t) :
     Nat.card ↥(A ⊓ thompsonJ S) ≤ q ^ 2 := by
   have hB := O.base
-  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := comm_of_sq hsq
+  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := abelian_of_sq hsq
   have ha2 : a * a = 1 := hsq a haA
   have hUa₁ := O.conjR_U₁_of_nonswap (hA haA) haS h1
   have hUa₂ : conjR (blockU (conjR L t)) a = conjR (blockU (conjR L t)) x₀ := by
-    rw [DoubleA3.blockU_conjR]
+    rw [YG.DoubleA3.blockU_conjR]
     exact O.conjR_U₂_of_nonswap (hA haA) haS h2
   have hq : 0 < q := lt_of_lt_of_le (by norm_num) hB.su.loc.q2
   have hWL : W ≤ L := hB.su.loc.rk.W_le_U.trans (blockU_le L)
@@ -56,7 +60,7 @@ theorem card_inf_R_le_sq_nonswap {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e
     have hr₂a : a * r₂ * a⁻¹ ∈ thompsonJ S ⊓ conjR L t := by
       have : r₂ ∈ conjR (thompsonJ S ⊓ conjR L t) a := by rw [h2]; exact hr₂
       exact mem_conjR.1 this
-    have huniq := exists_unique_of_inf_bot hB.L_inf_L₂ hr₁a.2 hr₁.2 hr₂a.2 hr₂.2
+    have huniq := eq_of_mul_eq_of_inf_eq_bot hB.L_inf_L₂ hr₁a.2 hr₁.2 hr₂a.2 hr₂.2
       (by rw [← hea]; group)
     have hsq' := hsq _ heA
     obtain ⟨hs₁, hs₂⟩ := O.sq_factors hr₁.2 hr₂.2 hsq'
@@ -72,9 +76,9 @@ theorem card_inf_R_le_sq_nonswap {A : Subgroup G} (hA : A ≤ M₀) (hsq : ∀ e
     have hW₂ : r₂ ∈ conjR W t := O.UT3_R₂.mem_W_of_swap hUa₂ ha2 hr₂ hs₂ hc₂
     exact (W ⊔ conjR W t).mul_mem (Subgroup.mem_sup_left hW₁) (Subgroup.mem_sup_right hW₂)
   have hN : W ≤ Subgroup.normalizer ((conjR W t : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun x hx y hy =>
+    le_normalizer_of_elementwise_commute fun x hx y hy =>
       (hB.comm_elem y (hWL hy) x (conjR_mono hWL t hx)).symm
-  have hcard := card_sup_mul_card_inf hN
+  have hcard := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
   have hW : Nat.card W = q := O.UT3_R₁.card_W
   have hW₂ : Nat.card (conjR W t) = q := by rw [card_conjR, hW]
   have hpos : 0 < Nat.card ↥(W ⊓ conjR W t) := Nat.card_pos
@@ -89,10 +93,10 @@ theorem card_inf_R_le_sq_swap {A : Subgroup G} (hsq : ∀ e ∈ A, e * e = 1) {a
     (h2 : conjR (thompsonJ S ⊓ conjR L t) a = thompsonJ S ⊓ L) :
     Nat.card ↥(A ⊓ thompsonJ S) ≤ q ^ 2 := by
   have hB := O.base
-  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := comm_of_sq hsq
+  have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := abelian_of_sq hsq
   have hR₁N₂ : thompsonJ S ⊓ L ≤
       Subgroup.normalizer ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) :=
-    le_normalizer_of_commute fun x hx y hy => (hB.comm_elem y hy.2 x hx.2).symm
+    le_normalizer_of_elementwise_commute fun x hx y hy => (hB.comm_elem y hy.2 x hx.2).symm
   have hRN₂ : thompsonJ S ≤
       Subgroup.normalizer ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G) := by
     intro r hr
@@ -126,7 +130,7 @@ theorem card_inf_R_le_sq_swap {A : Subgroup G} (hsq : ∀ e ∈ A, e * e = 1) {a
       f * f = 1 := by
     rintro f ⟨hf, hf₁⟩
     rw [sup_comm] at hf
-    obtain ⟨k, hk, e, he, hfe⟩ := (mem_sup_iff_of_le_normalizer hEN).1 hf
+    obtain ⟨k, hk, e, he, hfe⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hEN).1 hf
     have hfk : f * k⁻¹ = k⁻¹ * f := hB.comm_elem f hf₁.2 k⁻¹ ((conjR L t).inv_mem hk.2)
     have hee : (k⁻¹ * f) * (k⁻¹ * f) = 1 := by
       have : k⁻¹ * f = e := by rw [hfe]; group
@@ -138,7 +142,7 @@ theorem card_inf_R_le_sq_swap {A : Subgroup G} (hsq : ∀ e ∈ A, e * e = 1) {a
         _ = (f * k⁻¹) * (f * k⁻¹) := by group
         _ = (k⁻¹ * f) * (k⁻¹ * f) := by rw [hfk]
         _ = 1 * 1 := by rw [hee, one_mul]
-    exact (exists_unique_of_inf_bot hB.L_inf_L₂ (L.mul_mem hf₁.2 hf₁.2) L.one_mem
+    exact (eq_of_mul_eq_of_inf_eq_bot hB.L_inf_L₂ (L.mul_mem hf₁.2 hf₁.2) L.one_mem
       ((conjR L t).mul_mem ((conjR L t).inv_mem hk.2) ((conjR L t).inv_mem hk.2))
       (conjR L t).one_mem hprod).1
   have hEF : (A ⊓ thompsonJ S) ⊔ (thompsonJ S ⊓ conjR L t) ≤
@@ -153,8 +157,8 @@ theorem card_inf_R_le_sq_swap {A : Subgroup G} (hsq : ∀ e ∈ A, e * e = 1) {a
         (Subgroup.mem_sup_right hr₂))
     rw [hdec]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨h1, hr₁⟩) (Subgroup.mem_sup_right hr₂)
-  have hc₁ := card_sup_mul_card_inf hEN
-  have hc₂ := card_sup_mul_card_inf hFN
+  have hc₁ := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hEN
+  have hc₂ := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hFN
   rw [hE₂, Subgroup.card_bot, mul_one] at hc₁
   rw [hF₂, Subgroup.card_bot, mul_one] at hc₂
   have hpos : 0 < Nat.card ↥(thompsonJ S ⊓ conjR L t) := Nat.card_pos

@@ -64,8 +64,6 @@ theorem a_comm_b : (c.a : G) * (c.b : G) = (c.b : G) * (c.a : G) := by
   have := congrArg Subtype.val c.hab
   simpa using this
 
-theorem aG_cube' : (c.a : G) ^ 3 = 1 := c.aG_cube
-
 theorem bG_cube : (c.b : G) ^ 3 = 1 := by
   have := congrArg Subtype.val c.hb3
   simpa using this

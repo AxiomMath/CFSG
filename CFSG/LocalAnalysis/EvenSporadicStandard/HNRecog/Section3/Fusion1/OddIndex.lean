@@ -10,17 +10,6 @@ open CFSG.EvenSporadicStandard.HNRecog Subgroup
 
 open scoped Pointwise
 
-private theorem centerOf_eq_map_center {C : Type*} [Group C] (X : Subgroup C) :
-    centerOf X = (Subgroup.center ↥X).map X.subtype := by
-  ext g
-  constructor
-  · rintro ⟨hgX, hgC⟩
-    refine ⟨⟨g, hgX⟩, Subgroup.mem_center_iff.mpr fun h => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hgC h h.2
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun h hh => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
-
 private theorem centerOf_map_of_injective {C D : Type*} [Group C] [Group D]
     (f : C →* D) (hf : Function.Injective f) (A : Subgroup C) :
     centerOf (A.map f) = (centerOf A).map f := by

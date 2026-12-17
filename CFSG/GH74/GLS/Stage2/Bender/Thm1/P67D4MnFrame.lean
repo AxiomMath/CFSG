@@ -45,7 +45,7 @@ theorem diagramMap_comm_trialityOpposition :
 
 theorem twistHom_diagramMap (Fr : L →+* L) :
     twistHom TwistTag.D4 L Fr (diagramMap TwistTag.D4 L) = diagramMap TwistTag.D4 L := by
-  rw [twistHom_apply, units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_diagramMap]
+  rw [twistHom_apply, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_diagramMap]
   group
 
 theorem twistHom_conj_diagramMap_inv (Fr : L →+* L) (x : ModGL TwistTag.D4.tag L) :
@@ -123,8 +123,8 @@ theorem triEmb_fieldActor (Fr : L →+* L)
       (diagramMap TwistTag.D4 L)⁻¹ * triEmb K σ L y * diagramMap TwistTag.D4 L := by
   have h1 : triEmb K σ L (fieldActor (t := TwistTag.D4) σ σ y) =
       Units.map (entrywiseHom Fr) (triEmb K σ L y) := by
-    rw [triEmb_apply, triEmb_apply, coe_fieldActor, units_map_entrywiseHom_eq_baseChangeGL,
-      units_map_entrywiseHom_eq_baseChangeGL, CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
+    rw [triEmb_apply, triEmb_apply, coe_fieldActor, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomm]
   have h2 := triEmb_fixed Fr hcomm y
   rw [twistHom_apply] at h2

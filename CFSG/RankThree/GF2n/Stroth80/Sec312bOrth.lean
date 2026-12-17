@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec312Quot
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClPoint
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Basis.Flag
 
 public section
 
@@ -18,47 +20,6 @@ private theorem orth_good_of_closure {H : Type} [Group H] {k : Set H} {Pm : H �
     (fun x hx => hk x hx) ⟨h1, by rw [inv_one]; exact h1⟩
     (fun x y _ _ hx hy => ⟨hmul x y hx.1 hy.1, by rw [mul_inv_rev]; exact hmul _ _ hy.2 hx.2⟩)
     (fun x _ hx => ⟨hx.2, by rw [inv_inv]; exact hx.1⟩) hx
-
-private theorem orth_toGL_tv01 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {W : Submodule K V} (b : Module.Basis (Fin 2) K W) (f : W ≃ₗ[K] W) (c : K)
-    (h0 : (f (b 0) : V) = (b 0 : V)) (h1 : (f (b 1) : V) = (b 1 : V) + c • (b 0 : V)) :
-    ((b.toGL f : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = Matrix.transvection 0 1 c := by
-  have e0 : f (b 0) = b 0 := Subtype.ext h0
-  have e1 : f (b 1) = b 1 + c • b 0 := Subtype.ext (by simp [h1])
-  ext i j
-  rw [toGL_entry]
-  fin_cases i <;> fin_cases j <;>
-    simp [e0, e1, Module.Basis.repr_self, Matrix.transvection]
-
-private theorem orth_toGL_tv10 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {W : Submodule K V} (b : Module.Basis (Fin 2) K W) (f : W ≃ₗ[K] W) (c : K)
-    (h0 : (f (b 0) : V) = (b 0 : V) + c • (b 1 : V)) (h1 : (f (b 1) : V) = (b 1 : V)) :
-    ((b.toGL f : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = Matrix.transvection 1 0 c := by
-  have e0 : f (b 0) = b 0 + c • b 1 := Subtype.ext (by simp [h0])
-  have e1 : f (b 1) = b 1 := Subtype.ext h1
-  ext i j
-  rw [toGL_entry]
-  fin_cases i <;> fin_cases j <;>
-    simp [e0, e1, Module.Basis.repr_self, Matrix.transvection]
-
-private theorem orth_exists_dual {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {e₁ e₂ : V} (hind : LinearIndependent K ![e₁, e₂]) (a₁ a₂ : K) :
-    ∃ φ : Module.Dual K V, φ e₁ = a₁ ∧ φ e₂ = a₂ := by
-  obtain ⟨b, hb0, hb1⟩ : ∃ b : Module.Basis (Fin 2) K (Submodule.span K (Set.range ![e₁, e₂])),
-      (b 0 : V) = e₁ ∧ (b 1 : V) = e₂ :=
-    ⟨Module.Basis.span hind, Module.Basis.coe_span_apply hind 0,
-      Module.Basis.coe_span_apply hind 1⟩
-  obtain ⟨φ, hφ⟩ := LinearMap.exists_extend (b.constr K ![a₁, a₂])
-  have key : ∀ w : Submodule.span K (Set.range ![e₁, e₂]),
-      φ (w : V) = b.constr K ![a₁, a₂] w := by
-    intro w
-    rw [← hφ]
-    rfl
-  refine ⟨φ, ?_, ?_⟩
-  · rw [← hb0, key, Module.Basis.constr_basis]
-    rfl
-  · rw [← hb1, key, Module.Basis.constr_basis]
-    rfl
 
 private theorem orth_invariant {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {e₁ e₂ : V} (g : V ≃ₗ[K] V)
@@ -82,7 +43,7 @@ private theorem orth_pow_four {K V : Type} [Field K] [CharP K 2] [AddCommGroup V
     ∀ y : V, g (g (g (g y))) = y := by
   have e1 : ∀ z, g (g z) = z + N (N z) := by
     intro z
-    have h := Classify.vec_add_self K (N z)
+    have h := vec_add_self K (N z)
     calc g (g z) = g (z + N z) := by rw [hgN z]
       _ = g z + g (N z) := map_add g _ _
       _ = (z + N z) + (N z + N (N z)) := by rw [hgN z, hgN (N z)]
@@ -97,7 +58,7 @@ private theorem orth_pow_four {K V : Type} [Field K] [CharP K 2] [AddCommGroup V
     _ = (y + N (N y)) + N (N (y + N (N y))) := e1 _
     _ = (y + N (N y)) + N (N y) := by rw [e2 y]
     _ = y + (N (N y) + N (N y)) := by abel
-    _ = y := by rw [Classify.vec_add_self K (N (N y)), add_zero]
+    _ = y := by rw [vec_add_self K (N (N y)), add_zero]
 
 theorem orth_quotSat
     {G : Type} [Group G] [Finite G] (L₁ L₂ : Subgroup G)

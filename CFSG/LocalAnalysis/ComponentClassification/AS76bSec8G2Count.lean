@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Gamma
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public noncomputable section
 
@@ -34,9 +37,9 @@ theorem le_sup_lift_of_conj
     ∃ α γ : K, rightConjugate R x ≤ R ⊔ twoLift ψ (g2YGroup K α γ) := by
   have h34 : Asc08Lemma34 := asc08Lemma34
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hZC := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hRBe := isElemAbelian_sup_twoLift h32 hc hZA hψ
   have hRBK := sup_twoLift_inf_centralizer hc hZA hψ
   have hxN : x ∉ normalizer (A : Set G) := by
@@ -49,9 +52,9 @@ theorem le_sup_lift_of_conj
     rw [hRBK] at h1
     exact eq_of_le_of_card_ge h1 (by rw [rightConjugate_card])
   have hcx : Sec3 A R (rightConjugate R x) x := by
-    refine ⟨hc.hyp, hc.sylowR, hxN, AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR x, ?_⟩
+    refine ⟨hc.hyp, hc.sylowR, hxN, J2End.isSylowOf_conj hc.sylowR x, ?_⟩
     exact hx.trans ((le_centralizer_self_of_isElemAbelian hRBe).trans
-      (centralizer_le fun v hv => mem_sup_left hv))
+      (centralizer_le fun v hv => Subgroup.mem_sup_left hv))
   obtain ⟨a, ha, hlong | hshort⟩ := g2_exists_pinned h4 h32 h184 h184s hcx hOut hK4 hψ
   · exact absurd ⟨_, _, sec3_conj hcx ha, hlong.1, hlong.2⟩ hnolong
   have hca := sec3_conj hcx ha
@@ -115,7 +118,7 @@ theorem le_sup_lift_of_conj
     rw [hall s]
     exact ⟨μ * s, rfl⟩
   rw [← hrb]
-  exact mul_mem (mem_sup_left hr) (mem_sup_right hbY)
+  exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hbY)
 
 end Count
 
@@ -124,11 +127,6 @@ section Count3
 variable {G : Type} [Group G] [Finite G] {A R T : Subgroup G} {g : G}
   {K : Type} [Field K] [Finite K] [CharP K 2]
   {ψ : normalizer (A : Set G) →* MulAut ↥(adjointGroup .G2 K)}
-
-omit [Finite G] in
-theorem map_conj_one (H : Subgroup G) : H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext y
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_one, one_mul, mul_one]
 
 omit [Finite G] in
 theorem map_conj_eq_rightConjugate (H : Subgroup G) (u : G) :

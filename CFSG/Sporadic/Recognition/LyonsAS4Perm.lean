@@ -118,7 +118,7 @@ theorem cycleType_of_pow_three {σ : Perm (Fin 11)} (h : σ ^ 3 = 1) (h1 : σ �
   · exact Or.inr (Or.inr (hrep.trans rfl))
 
 theorem card_support_le_nine_of_pow_three {σ : Perm (Fin 11)} (h : σ ^ 3 = 1) :
-    σ.support.card ≤ 9 := by
+    σ.supportFinset.card ≤ 9 := by
   by_cases h1 : σ = 1
   · simp [h1]
   · rw [← sum_cycleType]
@@ -129,7 +129,7 @@ theorem exists_even_conj_of_cycleType_eq {σ τ : Perm (Fin 11)} (hσ : σ ^ 3 =
   obtain ⟨π, hπ⟩ := isConj_iff.1 (isConj_iff_cycleType_eq.2 h)
   rcases Int.units_eq_one_or (sign π) with h1 | h1
   · exact ⟨π, h1, hπ⟩
-  · have h2 : 2 ≤ σ.supportᶜ.card := by
+  · have h2 : 2 ≤ σ.supportFinsetᶜ.card := by
       have := card_support_le_nine_of_pow_three hσ
       rw [Finset.card_compl]
       simp only [Fintype.card_fin]
@@ -139,7 +139,7 @@ theorem exists_even_conj_of_cycleType_eq {σ τ : Perm (Fin 11)} (hσ : σ ^ 3 =
     · rw [map_mul, h1, sign_swap ab]
       rfl
     · have hd : Disjoint (swap a b) σ := by
-        rw [disjoint_iff_disjoint_support, support_swap ab, Finset.disjoint_insert_left,
+        rw [disjoint_iff_disjoint_supportFinset, supportFinset_swap ab, Finset.disjoint_insert_left,
           Finset.disjoint_singleton_left]
         exact ⟨Finset.mem_compl.1 ha, Finset.mem_compl.1 hb⟩
       rw [← hπ]
@@ -237,8 +237,8 @@ theorem E8_sq {σ : Perm (Fin 11)} (h : σ ∈ E8) : σ ^ 2 = 1 := by
   have hall : E8List.all (fun a => decide (a ^ 2 = 1)) = true := by decide
   exact of_decide_eq_true (List.all_eq_true.1 hall σ h)
 
-theorem E8_support {σ : Perm (Fin 11)} (h : σ ∈ E8) (h1 : σ ≠ 1) : σ.support.card = 8 := by
-  have hall : E8List.all (fun a => decide (a ≠ 1 → a.support.card = 8)) = true := by decide
+theorem E8_support {σ : Perm (Fin 11)} (h : σ ∈ E8) (h1 : σ ≠ 1) : σ.supportFinset.card = 8 := by
+  have hall : E8List.all (fun a => decide (a ≠ 1 → a.supportFinset.card = 8)) = true := by decide
   exact of_decide_eq_true (List.all_eq_true.1 hall σ h) h1
 
 theorem E8_fix {σ : Perm (Fin 11)} (h : σ ∈ E8) : σ 0 = 0 ∧ σ 1 = 1 ∧ σ 2 = 2 := by
@@ -312,8 +312,8 @@ theorem card_S0 : Nat.card ↥S0 = 8 :=
   (nat_card_subgroup_of_mem_list (fun _ => mem_S0_iff) S0List_nodup).trans rfl
 
 theorem S0_center {c : Perm (Fin 11)} (hc : c ∈ S0) (hcen : ∀ s ∈ S0, s * c = c * s) :
-    c = 1 ∨ (c ^ 2 = 1 ∧ c.support.card = 4) := by
-  have hall : S0List.all (fun a => decide (a = 1 ∨ (a ^ 2 = 1 ∧ a.support.card = 4)) ||
+    c = 1 ∨ (c ^ 2 = 1 ∧ c.supportFinset.card = 4) := by
+  have hall : S0List.all (fun a => decide (a = 1 ∨ (a ^ 2 = 1 ∧ a.supportFinset.card = 4)) ||
       S0List.any (fun s => decide (s * a ≠ a * s))) = true := by decide
   have h := List.all_eq_true.1 hall c hc
   simp only [Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at h

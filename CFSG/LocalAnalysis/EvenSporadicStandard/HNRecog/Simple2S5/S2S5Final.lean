@@ -1,10 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5DSpecB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5ModelA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5ModelB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5Norm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5YSpecD
+import Certificates.Kernel.HN1408.D442204Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Simple2S5.S2S5TSpecB
 
 public section
 
@@ -32,7 +33,7 @@ theorem simple2S5_core :
   obtain ⟨hk0, hSyl, h, hhS, hh1, hh2⟩ :=
     exists_h_of_tmuFacts tmuFacts_of_cert hgood₃ hk hY₃
   subst hk0
-  obtain ⟨p, hp⟩ := eq_stab_of_dFacts hP tmuFacts_of_cert.k0 (dFacts_of_cert hP) hgood₃ hSP hA1
+  obtain ⟨p, hp⟩ := eq_stab_of_dFacts hP tmuFacts_of_cert.k0 (KD.HN1408.D442204.dFactsK hP) hgood₃ hSP hA1
     haS hdvd hY₃ hSyl hhS hh1 hh2
   obtain ⟨e₃⟩ := nonempty_mulEquiv_u0_of_eq_stab hp
   obtain ⟨f⟩ := isShapeU35_u0 hP

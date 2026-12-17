@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp4ENorm
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,63 +23,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.LevelLieSp4E
 open Matrix CFSG.Open CFSG.Open.StatedAPI CFSG.Yardstones.Md0ec50421ce4
   CFSG.LocalAnalysis.GLTheoremB CFSG.Assembly.LowTwoRank CFSG.Adapters.RankTwoModelTransports
 open scoped commutatorElement
-
-theorem kLevel_le_two_of_k2' {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k2 p)) :
-    kLevel p S ≤ 2 := by
-  unfold kLevel
-  by_cases h1 : IsChevSimple p S
-  · rw [ite_eq_left h1]
-    norm_num
-  · rw [ite_eq_right h1, ite_eq_left h]
-
-theorem pSimple_map_equiv' {G G' : Type} [Group G] [Group G'] (p : ℕ) (e : G ≃* G')
-    (K : Subgroup G) : Nonempty (PSimple p (K.map e.toMonoidHom) ≃* PSimple p K) := by
-  let eK : ↥K ≃* ↥(K.map e.toMonoidHom) := K.equivMapOfInjective e.toMonoidHom e.injective
-  have hO : (GLAPPrimeCore p ↥K).map eK.toMonoidHom = GLAPPrimeCore p ↥(K.map e.toMonoidHom) :=
-    glaPPrimeCore_map_iso p eK
-  let pq : PQuot p (K.map e.toMonoidHom) ≃* PQuot p K :=
-    (QuotientGroup.congr (GLAPPrimeCore p ↥K) (GLAPPrimeCore p ↥(K.map e.toMonoidHom)) eK hO).symm
-  exact ⟨QuotientGroup.congr _ _ pq (Subgroup.map_center_eq pq)⟩
-
-theorem map_centralizer_equiv' {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (s : G) :
-    (Subgroup.centralizer {s}).map e.toMonoidHom = Subgroup.centralizer {e s} := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    change e y * e s = e s * e y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx
-
-theorem pSimple_equiv_of_simple' {Γ : Type} [Group Γ] [Finite Γ] (K : Subgroup Γ) [IsSimpleGroup K]
-    (hnc : ¬ IsMulCommutative K) (h3 : 3 ∣ Nat.card K) : Nonempty (PSimple 3 K ≃* K) := by
-  have hO : GLAPPrimeCore 3 K = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.glaPPrimeCore_eq_bot_of_isSimpleGroup
-      Nat.prime_three h3
-  let pq0 : PQuot 3 K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-  have hZK : Subgroup.center K = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-    · exact h
-    · exfalso
-      apply hnc
-      refine ⟨⟨fun a b => ?_⟩⟩
-      have ha : a ∈ Subgroup.center K := by
-        rw [h]
-        exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.1 ha b).symm
-  have hZP : Subgroup.center (PQuot 3 K) = ⊥ := by
-    have h1 := Subgroup.map_center_eq pq0
-    rw [hZK] at h1
-    exact (Subgroup.map_eq_bot_iff_of_injective _ pq0.injective).1 h1
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZP).trans (QuotientGroup.quotientBot.trans pq0)⟩
 
 section SL2
 
@@ -110,15 +55,6 @@ theorem not_comm_SL2 [Finite K] : ¬ IsMulCommutative ↥(StatedSL 2 K) := by
   have hab := h.is_comm.comm a b
   have hm := congrArg (fun x : ↥(StatedSL 2 K) => ((x : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)) hab
   simp [a, b, Matrix.GeneralLinearGroup.mkOfDetNeZero] at hm
-
-theorem not_comm_of_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (h : ¬ IsMulCommutative G') : ¬ IsMulCommutative G := by
-  intro hG
-  apply h
-  refine ⟨⟨fun a b => ?_⟩⟩
-  have hab := hG.is_comm.comm (e.symm a) (e.symm b)
-  have := congrArg e hab
-  simpa only [map_mul, MulEquiv.apply_symm_apply] using this
 
 omit [CharP K 2] in
 theorem catalog_SL2 [Fintype K] (hK : Nat.card K = 8) : catalogIs ↥(StatedSL 2 K) (k2 3) := by
@@ -175,7 +111,7 @@ theorem not_comm_D0 [Finite K] : ¬ IsMulCommutative ↥(D0 K) :=
 
 theorem kLevel_D0_le [Fintype K] (hK : Nat.card K = 8) : kLevel 3 ↥(D0 K) ≤ 2 := by
   rw [← kLevel_congr 3 (eD0 (K := K))]
-  exact kLevel_le_two_of_k2' (catalog_SL2 hK)
+  exact i1412L_kLevel_le_two (catalog_SL2 hK)
 
 end D0Facts
 
@@ -211,16 +147,16 @@ theorem typeA_kLevel [Fintype K] (hK : Nat.card K = 8) {A : ↥(StatedSp 2 K)} (
     have hA : mat A * (g : Matrix Ix Ix K) = (g : Matrix Ix Ix K) * planeMat ![1, Tmat c] := hconj
     rw [mul_assoc, hA, ← mul_assoc, Units.inv_mul, one_mul]
   have hI' := glaPComponent_map_mulEquiv Nat.prime_three τ hI
-  rw [map_centralizer_equiv'] at hI'
+  rw [lmap_centralizer] at hI'
   have hIeq : I.map τ.toMonoidHom = D0 K := components_eq_D0 hc hB hI'
-  obtain ⟨eI⟩ := pSimple_map_equiv' 3 τ I
+  obtain ⟨eI⟩ := LevelLieU.pSimple_map_equiv 3 τ I
   have h1 : kLevel 3 (PSimple 3 (I.map τ.toMonoidHom)) = kLevel 3 (PSimple 3 I) :=
     kLevel_congr 3 eI
   rw [← h1, hIeq]
   have hord : 3 ∣ Nat.card ↥(D0 K) := by
     rw [card_D0 hK]
     norm_num
-  obtain ⟨eP⟩ := pSimple_equiv_of_simple' (D0 K) not_comm_D0 hord
+  obtain ⟨eP⟩ := LevelLieU4E.pSimple_equiv_of_simple (D0 K) not_comm_D0 hord
   rw [kLevel_congr 3 eP]
   exact kLevel_D0_le hK
 

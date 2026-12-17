@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Representations.QuotientIrreducibleCharsDegreeSum
 import CFSG.FeitThompson.Representations.EqualDegreeSubcoherenceExtendsToFamily
 import CFSG.FeitThompson.Foundations.CoprimeAbelianComplementsConjugate
 import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -107,11 +109,6 @@ theorem natCard_quotImage_dvd (hAK : A ≤ K) : Nat.card (quotImage H0 A K) ∣ 
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv).dvd
 
 end QuotImage
-
-theorem relIndex_mul_natCard {A B : Subgroup L} (h : A ≤ B) :
-    A.relIndex B * Nat.card A = Nat.card B := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact Subgroup.index_mul_card _
 
 section Configuration
 
@@ -230,8 +227,8 @@ theorem relIndex_quotImage_chiefActionKer [Finite L] (hH0H : H0 ≤ H) (hdisj : 
     natCard_quotImage_of_le_U (H := H) hH0H hdisj hCU (hCU.trans hUK)
   have hU : Nat.card (quotImage H0 U K) = Nat.card U :=
     natCard_quotImage_of_le_U (H := H) hH0H hdisj le_rfl hUK
-  have h1 := relIndex_mul_natCard hle
-  have h2 := relIndex_mul_natCard hCU
+  have h1 := CFSG.relIndex_mul_natCard hle
+  have h2 := CFSG.relIndex_mul_natCard hCU
   rw [hC, hU] at h1
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h1.trans h2.symm)
 

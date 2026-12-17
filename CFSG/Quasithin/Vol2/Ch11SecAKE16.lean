@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKE15
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -55,7 +56,7 @@ theorem sylow_nonabelian (hK : Nat.card K = 5 ^ 2)
     have : 2 ^ m = 2 ^ 2 := by omega
     exact Nat.pow_right_injective le_rfl this
   subst hm
-  obtain ⟨x, y, hxy⟩ := d8_nonabelian
+  obtain ⟨x, y, hxy⟩ := dihedral_not_commutative
   refine ⟨(eD.symm x : P'), (eD.symm x).2, (eD.symm y : P'), (eD.symm y).2, fun h => hxy ?_⟩
   apply eD.symm.injective
   rw [map_mul, map_mul]
@@ -82,7 +83,7 @@ theorem psl225_subgroup (hK : Nat.card K = 5 ^ 2)
       have := Nat.card_pos (α := H)
       omega
     have : NeZero z := ⟨hz⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact (solv_of eD).elim
   · have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
     exact (solv_of eA4).elim

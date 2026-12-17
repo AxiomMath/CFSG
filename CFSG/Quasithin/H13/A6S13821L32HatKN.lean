@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S13821L32HatStep21
 public import CFSG.Quasithin.H13.A6S13821L32HatOut
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -28,7 +30,7 @@ theorem H_le_K_mul_N {S : Setting4 G T L V}
   have hTH : T ≤ H := le_sup_right.trans hL1H
   have hL1' : S.L1 ≤ H := le_sup_left.trans hL1H
   have P := S.plusData_X13820
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   obtain ⟨π, hπ, hker, hD⟩ := exists_pi_sl3 hK hKn hTsylH hP'
   have hL0K : l0 L ≤ K := S.l0_le_of_hat h139 h37 h38 hhat hH hK hKn hP
@@ -47,7 +49,7 @@ theorem H_le_K_mul_N {S : Setting4 G T L V}
     have hNsolv : Group.IsSolvable ↥(pCoreOf 2 H) := by
       have := IsPGroup.isNilpotent (pCoreOf_isPGroup 2 H)
       infer_instance
-    have := CFSG.Quasithin.C126.isSolvable_sup_of_le_normalizer'
+    have := RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer
       (hL1H.trans hHNH) hNsolv ‹Group.IsSolvable ↥(S.L1 ⊔ T)›
     rw [hAdef, sup_comm]
     exact this

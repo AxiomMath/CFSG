@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatAc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
 public import CFSG.Quasithin.Background.G11BridgeSQTK
 public import CFSG.Quasithin.Background.C2Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,17 +17,10 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.SectionRank
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {t : G} (hA : t ∈ Subgroup.normalizer (A : Set G))
-    (hB : t ∈ Subgroup.normalizer (B : Set G)) :
-    t ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
 theorem le_normalizer_sup {H T R : Subgroup G} (hTH : T ≤ H)
     (hTR : T ≤ Subgroup.normalizer (R : Set G)) :
     T ≤ Subgroup.normalizer ((oTwoUpper H ⊔ R : Subgroup G) : Set G) := fun _ ht =>
-  mem_normalizer_sup (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht)
+  mem_normalizer_sup_of_mem (le_normalizer_oTwoUpper H (hTH ht)) (hTR ht)
 
 theorem isSubnormal_sup_oTwoUpper {H R : Subgroup G} (hRH : R ≤ H) :
     IsSubnormal (oTwoUpper H ⊔ R) H := by
@@ -45,7 +40,7 @@ theorem isSubnormal_sup_oTwoUpper {H R : Subgroup G} (hRH : R ≤ H) :
     (p := 2) ((oTwoUpper H).subgroupOf H) hq
     (X := (oTwoUpper H ⊔ R).subgroupOf H)
     (fun _ hx => (le_sup_left : oTwoUpper H ≤ oTwoUpper H ⊔ R) hx)
-  exact (isSubnormal_iff_subgroupOf hXH).2 h
+  exact (IsSubnormal.iff_subgroupOf hXH).2 h
 
 theorem le_of_proper_over {H T N Z : Subgroup G} (hmin : MinParabolic H T N) (hZH : Z ≤ H)
     (hTZ : T ≤ Z) (hZne : Z ≠ H) : Z ≤ N := by
@@ -85,6 +80,6 @@ theorem mem_uFamHat {X R P M : Subgroup G} (hPX : P ≤ X) (hRP : R ≤ P)
 
 theorem isSQTKCat_of_isSQTKTC {H X : Subgroup G} (hXH : X ≤ H) (hH : IsSQTKTC H) :
     IsSQTKCat ↥X :=
-  L246A7.isSQTKCat_of_le hXH ⟨G11.isStronglyQuasithin_of_tc hH.2, hH.1⟩
+  IsSQTKCat.of_le hXH ⟨G11.isStronglyQuasithin_of_tc hH.2, hH.1⟩
 
 end CFSG.Quasithin.C58NS.MPB

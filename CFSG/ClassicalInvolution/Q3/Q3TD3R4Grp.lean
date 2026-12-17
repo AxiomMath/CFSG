@@ -44,7 +44,7 @@ theorem exists_spin_pair_four3
         (by omega) true false).map (MulAut.conj x).toMonoidHom) := by
   classical
   have hm3 : 3 ≤ 4 := by norm_num
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have hQ : (quadPlus 4 (GaloisField 3 1)).Nondegenerate :=
@@ -139,7 +139,7 @@ theorem exists_dnodes_of_pair_four3 (c : TCtx3 .POmegaPlus 4 Ω K z)
     mem_centralizingMembers_of_commutes hβ hxM.mem hβM
   have hKL := IsLayerMember3.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := IsLayerMember3.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   obtain ⟨W', hW'⟩ := linearBlockStandardPair_locImg_of_members cx.hP1 hKx hβx hW
@@ -173,7 +173,7 @@ theorem exists_dnodes_of_pair_four3 (c : TCtx3 .POmegaPlus 4 Ω K z)
     fun a b h => by
       obtain ⟨W₁, hW₁⟩ := standardPair_plusDatum_edge (F := GaloisField 3 1) hm3 h
       exact ⟨_, linearBlockStandardPair_map_equiv ι
-        (CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ x₀)⟩
+        (StandardType.ggLinearBlockPair_map_conj hW₁ x₀)⟩
   obtain ⟨j, hj, hjc, hjp, hjM⟩ := cx.exists_nodes_gen3 R hRfund (fun a b => edgeD 4 a b) hcomm hstd
   have hid : ι.toMonoidHom.comp ι.symm.toMonoidHom = MonoidHom.id _ := by
     ext x
@@ -231,7 +231,7 @@ theorem exists_fixed_twin_data3 (c : TCtx3 .POmegaPlus 4 Ω K z)
   have hnKβ : ¬ Commutes K β := not_commutes_of_linearBlockStandardPair hW
   have hKne : K ≠ β := ne_of_linearBlockStandardPair hW
   have hMz : M ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hMΩ c.hz.mem (commutes_symm hKM)
+    mem_centralizingMembers_of_commutes hMΩ c.hz.mem (Commutes.symm hKM)
   obtain ⟨N, hNz, hNM, hNc⟩ := hMN'
   have hML : IsLayerMember3 c M :=
     IsLayerMember3.of_not_commutes c hMz hNz (fun h => hNM h.symm) hNc
@@ -243,10 +243,10 @@ theorem exists_fixed_twin_data3 (c : TCtx3 .POmegaPlus 4 Ω K z)
   have hKL := IsLayerMember3.of_not_commutes cx hKw hβw hKne hnKβ
   have hKT : K ≠ T := fun h => hKL.2.2 (by rw [h, hTQ])
   have hTK : Commutes T K := cx.commutes_T_of_ne hTw hTQ.le hKw hKT
-  have hnβK : ¬ Commutes β K := fun h => hnKβ (commutes_symm h)
+  have hnβK : ¬ Commutes β K := fun h => hnKβ (Commutes.symm h)
   have hβT : β ≠ T := fun h => hnβK (h ▸ hTK)
   have hTβ : Commutes T β := cx.commutes_T_of_ne hTw hTQ.le hβw hβT
-  have hMw : M ∈ centralizingMembers Ω {w} := ⟨hMΩ, isSubnormal_le hw.subnormal⟩
+  have hMw : M ∈ centralizingMembers Ω {w} := ⟨hMΩ, Open.IsSubnormal.le hw.subnormal⟩
   have hTM : Commutes T M := cx.commutes_T_of_ne hTw hTQ.le hMw (cx.twin_ne hTw hTQ.le).symm
   have hTz : T ∈ centralizingMembers Ω {z} := mem_centralizingMembers_of_commutes hTw.1 c.hz.mem hTK
   have hTKne : T ≠ K := hKT.symm
@@ -269,9 +269,9 @@ theorem exists_fixed_twin_data3 (c : TCtx3 .POmegaPlus 4 Ω K z)
     rw [← h0]
     exact nd.commutes_of_not_adj (Gaps.fin_ne_of_val_ne (by fr_idx4)) (by fr_idx4)
   have hJz : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} := fun a h ha =>
-    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm (hKJ a h ha))
+    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm (hKJ a h ha))
   have hJw : ∀ a : Fin 4, nd.J a ∈ centralizingMembers Ω {w} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hw.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hw.mem (Commutes.symm (nd.commK a))
   have hadj1 : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a →
       DNodes3.Adj (⟨1, by omega⟩ : Fin 4) ⟨a, h⟩ := fun a h ha => by fr_idx4
   have key : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → ¬ locImg Ω z (nd.J ⟨a, h⟩) ≤ c.d.Q₁ →
@@ -289,14 +289,14 @@ theorem exists_fixed_twin_data3 (c : TCtx3 .POmegaPlus 4 Ω K z)
     have hnβJ : ¬ Commutes β (nd.J ⟨a, h⟩) := by
       have := nd.not_commutes_of_adj (hadj1 a h ha)
       rwa [h1] at this
-    have hJT : nd.J ⟨a, h⟩ ≠ T := fun hJT => hnβJ (by rw [hJT]; exact commutes_symm hTβ)
+    have hJT : nd.J ⟨a, h⟩ ≠ T := fun hJT => hnβJ (by rw [hJT]; exact Commutes.symm hTβ)
     obtain ⟨W₁, hW₁⟩ := nd.pair_of_adj (a := ⟨a, h⟩) (b := ⟨1, by omega⟩)
       (DNodes3.Adj.symm (hadj1 a h ha))
     obtain ⟨W₂, hW₂⟩ := nd.pair_of_adj (hadj1 a h ha)
     rw [h1] at hW₁ hW₂
     refine ⟨M, T, nd.J ⟨a, h⟩, hMz, hML.2.1, hML.2.2, hTz, hTKne, hTQz, hJz a h ha, hJK, hQ,
-      commutes_symm hTM, nd.commK _, cx.commutes_T_of_ne hTw hTQ.le (hJw _) hJT, hβM,
-      commutes_symm hTβ, conjSub_eq_of_standardPair h2 hW₁ ht.mem ht.orderOf_eq_two, ⟨W₂, hW₂⟩,
+      Commutes.symm hTM, nd.commK _, cx.commutes_T_of_ne hTw hTQ.le (hJw _) hJT, hβM,
+      Commutes.symm hTβ, conjSub_eq_of_standardPair h2 hW₁ ht.mem ht.orderOf_eq_two, ⟨W₂, hW₂⟩,
       hnβJ, ?_⟩
     exact RouteD.TWS7.exists_inverted_unipotent (p := 3) h2 hW₁ ht.mem ht.orderOf_eq_two
   by_cases hQ2 : locImg Ω z (nd.J ⟨2, by omega⟩) ≤ c.d.Q₁

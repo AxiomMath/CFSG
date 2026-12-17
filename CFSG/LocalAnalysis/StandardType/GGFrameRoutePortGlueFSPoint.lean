@@ -16,12 +16,6 @@ namespace CFSG.StandardType.FrameRoute
 
 open CFSG.Assembly CFSG.Open CFSG.StandardType
 
-private theorem glueFSPointAux_eq_twE6 {lab : LargeEvenLabel}
-    (h : GGLabelIso ⟨.twE6, 0, 1⟩ lab) : lab = ⟨.twE6, 0, 1⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
-
 theorem ggFSyNonFSPointJoinInput_of_glue
     (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput) (hb1 : GGFrameTBNumerologyInput)
     (hb1' : GGFrameTBVacuousInput) (hrig : GGLabelRigidInput) (hPU : GGPumpupInput)
@@ -47,10 +41,10 @@ theorem ggFSyNonFSPointJoinInput_of_glue
       rfl
     subst h₂
     exact GGInnerDiagOnLabel.mono_label_of_hasLabel (fun lab hΛ hhas _ =>
-      glueFSPointAux_eq_twE6 (hrig _ lab _ hΛ₂ hΛ hhas₂ hhas)) hq
+      ltqE6h_iso_twE6 (hrig _ lab _ hΛ₂ hΛ hhas₂ hhas)) hq
   exact fsPoint_twE6 hTBF hWI hb1 hb1' hrig hPU hO hTCJ hR hW hq hJ hE6
     (TwE6Model.exists_p5Out_of_twE6 hR.1.1 hR.1.2.1
-      (GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1) hR.1.bstar_inf_centralizer_L hcard hL)
+      (ggInnerDiagOn_le_normalizer hR.2.2.1.1) hR.1.bstar_inf_centralizer_L hcard hL)
 
 end CFSG.StandardType.FrameRoute
 

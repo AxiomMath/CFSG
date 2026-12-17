@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34ProperFixedSim
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFEven
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsPFON
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RSporHS
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem he_or_rank_of_sporadic
   by_cases hr : pRank 2 ↥(Open.fusionZStar P) ≤ 1
   · exact Or.inr hr
   have hrank : 2 ≤ pRank 2 ↥(Open.fusionZStar P) := by omega
-  have hZS : center S = ⊥ := center_eq_bot_of_simple hna
+  have hZS : center S = ⊥ := center_eq_bot_of_nonabelian hna
   have eS : S ⧸ center S ≃* S :=
     (QuotientGroup.quotientMulEquivOfEq hZS).trans QuotientGroup.quotientBot
   have hZ1 : Nat.card (center S) ≤ 2 := by rw [hZS, Subgroup.card_bot]; omega

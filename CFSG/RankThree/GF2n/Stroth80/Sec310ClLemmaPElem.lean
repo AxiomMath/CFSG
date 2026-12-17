@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClLemmaPBase
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClMain
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -9,10 +12,6 @@ namespace CFSG.RankThree.GF2n.Stroth80.Classify
 
 variable {K V : Type} [Field K] [Finite K] [CharP K 2] [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {F : LinearMap.BilinForm K V}
-
-omit [Finite K] [FiniteDimensional K V] in
-private theorem two_smul_zero_K (v : V) : (2 : K) • v = 0 := by
-  rw [two_eq_zero_K, zero_smul]
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 private theorem perp_smul {e f w : V} (hwe : F w e = 0) (hwf : F w f = 0) (c : K) :
@@ -115,7 +114,7 @@ private theorem coord_data (hnd : F.Nondegenerate) (halt : F.IsAlt) {e f : V} (h
       rw [pointRad_om_mul halt hef hQ12 hQ3, h12, hd3, hF0, zero_smul, add_zero, hsplit,
         vec_add_self K (w + w'), zero_add]
     have hcomp := hK _ hmem (a w + a w' + F w w' + a (w + w')) h123
-    linear_combination hcomp - (a w + a w' + F w w') * two_eq_zero_K (K := K)
+    linear_combination hcomp - (a w + a w' + F w w') * Smith81.seg_two (K := K)
 
 omit [Finite K] in
 private theorem span_four (halt : F.IsAlt) (hdim : Module.finrank K V = 4) {e f w₁ w₂ : V}
@@ -291,7 +290,7 @@ private theorem hyp_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
       exact zero_ne_one hF12
     · rw [ha3 w' (a w' • w₁) hw'e hw'f (perp_smul hw₁e hw₁f (a w')).1
         (perp_smul hw₁e hw₁f (a w')).2, hc1a (a w'), hF1]
-      linear_combination (a w') * two_eq_zero_K (K := K)
+      linear_combination (a w') * Smith81.seg_two (K := K)
   obtain ⟨hc2a, hc2b⟩ := cone_zero hnd halt hq hef hJ hfe hff hTe hTf ha1 hb1 hw₂e hw₂f hw₂0 hz₂
   have hlin_a : ∀ s t : K, a (s • w₁ + t • w₂) = s * t := by
     intro s t
@@ -418,15 +417,15 @@ private theorem ell_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
       intro κ hκ
       have hk : (κ⁻¹ * κ) • e = e := by rw [inv_mul_cancel₀ hκ, one_smul]
       simp only [mul_apply_eq_comp, hXe, hYe', map_add, map_smul, hXw, hXf']
-      linear_combination (norm := module) hk + two_smul_zero_K (K := K) e
+      linear_combination (norm := module) hk + two_smul_zero' (K := K) e
     have hn_f : ∀ κ : K, κ ≠ 0 →
         (X κ * Y κ⁻¹ * X κ) f = κ • e + (tt κ + κ * ss κ⁻¹) • w₀ := by
       intro κ hκ
       have hk : (κ * κ⁻¹) • (f + (tt κ • w₀ + κ • e)) = f + (tt κ • w₀ + κ • e) := by
         rw [mul_inv_cancel₀ hκ, one_smul]
       simp only [mul_apply_eq_comp, hXf', map_add, map_smul, hYf, hYw, hYe', hXe, hXw]
-      linear_combination (norm := module) hk + two_smul_zero_K (K := K) f
-        + tt κ • two_smul_zero_K (K := K) w₀ + κ • two_smul_zero_K (K := K) e
+      linear_combination (norm := module) hk + two_smul_zero' (K := K) f
+        + tt κ • two_smul_zero' (K := K) w₀ + κ • two_smul_zero' (K := K) e
     obtain ⟨h, hh⟩ : ∃ h : V ≃ₗ[K] V,
         h = (X lam * Y lam⁻¹ * X lam) * (X 1 * Y 1⁻¹ * X 1) := ⟨_, rfl⟩
     have hhJ : h ∈ J := by
@@ -519,11 +518,11 @@ private theorem ell_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
       abel
     have hx₁chain : x₁ (f + ι • e) = f + t • w := by
       rw [map_add, map_smul, hx₁Q.2.1, hx₁f]
-      linear_combination (norm := module) ι • two_smul_zero_K (K := K) e
+      linear_combination (norm := module) ι • two_smul_zero' (K := K) e
     have hxye : x (y e) = a' w • (f + ι • e) := by
       rw [hye, map_add, map_add, map_smul, hxe, hxw, hxf, hιdef]
       have hbinv_e : (a' w * (a' w)⁻¹) • e = e := by rw [hbinv, one_smul]
-      linear_combination (norm := module) hbu + two_smul_zero_K (K := K) w - hbinv_e
+      linear_combination (norm := module) hbu + two_smul_zero' (K := K) w - hbinv_e
     have hvf : F (f + t • w) f = 0 := by
       rw [map_add, LinearMap.add_apply, form_self halt, (perp_smul hwe hwf t).2, zero_add]
     have hF9 : t * F w₂ w = 1 := by
@@ -562,7 +561,7 @@ private theorem ell_case (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Na
   rw [hu] at hι2
   have key : a' w + a w = 0 := by
     linear_combination (a' w) ^ 2 * hι2 - (a' w + a w * ((a' w)⁻¹ * a' w + 1)) * hbinv
-  linear_combination key + (-(a w)) * two_eq_zero_K (K := K)
+  linear_combination key + (-(a w)) * Smith81.seg_two (K := K)
 
 omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
 private theorem elationFull_of_le {A J : Subgroup (V ≃ₗ[K] V)} {e : V} (hAJ : A ≤ J)
@@ -642,7 +641,7 @@ theorem transv_full (hnd : F.Nondegenerate) (halt : F.IsAlt) (hq : 4 ≤ Nat.car
   by_cases hc : c = 0
   · subst hc
     exact ⟨1, J.one_mem, fun v => by simp⟩
-  · obtain ⟨lam, hlam⟩ := sq_surj_K (c * c₀⁻¹)
+  · obtain ⟨lam, hlam⟩ := exists_sq_eq (c * c₀⁻¹)
     have hlam0 : lam ≠ 0 := by
       intro h0
       apply hc

@@ -70,7 +70,7 @@ theorem signalizer_compatible_image_comap (prime rank : ℕ) (prime_prime : prim
       ⟨(sup_comm (values subgroup) homomorphism.ker) ▸ in_product, element_member.2⟩
     rw [centralizer_sup_of_normalizing prime prime_prime subgroup homomorphism.ker
       (values subgroup)
-      (elementary_abelian_isPGroup prime subgroup
+      (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime subgroup
         (elementary_abelian_of_le prime elementary member.1))
       (member.1.trans kernel_compatible.1) (member.1.trans (normalized subgroup member))
       Subgroup.le_normalizer_of_normal (coprime subgroup member)] at fixed_product
@@ -100,7 +100,7 @@ theorem signalizer_compatible_image_iff [Finite GroupType]
   have kernel_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
     rank_large values coprime homomorphism.ker kernel_compatible.1 kernel_compatible.2
   have injective := actor_image_injective_of_coprime_kernel prime prime_prime homomorphism actor
-    (elementary_abelian_isPGroup prime actor elementary) kernel_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) kernel_coprime
   constructor
   · intro compatible
     exact signalizer_compatible_image prime rank prime_prime homomorphism actor target elementary

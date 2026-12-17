@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Nat.Notation
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -40,10 +41,6 @@ open CFSG.Permutation.FinPack
 noncomputable def tcode (l : List ℕ) : ℕ := encF (fun i => l.getD i 0) 16
 
 def Small (l : List ℕ) : Prop := ∀ i < 16, l.getD i 0 < 16
-
-theorem getD_map_range16 (f : ℕ → ℕ) {i : ℕ} (hi : i < 16) :
-    ((List.range 16).map f).getD i 0 = f i := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_range hi]
 
 theorem rd_tcode {l : List ℕ} (hl : Small l) {j : ℕ} (hj : j < 16) : rd (tcode l) j = l.getD j 0 :=
   rd_encF hl hj
@@ -107,14 +104,6 @@ noncomputable def hasK (m : ℕ) : Bool :=
         (mulK 16 (mulK 16 m (mulK 16 bc.1 (mulK 16 m bc.2)))
           (mulK 16 m (mulK 16 bc.1 (mulK 16 m bc.2))))) (tcode idTab)
 
-theorem any_congr_of_mem {α : Type*} {l : List α} {f g : α → Bool} (h : ∀ a ∈ l, f a = g a) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
 theorem pairs16_small : ∀ bc ∈ pairs16, Small bc.1 ∧ Small bc.2 := by
   intro bc hbc
   simp only [pairs16, List.mem_cons, List.not_mem_nil, or_false] at hbc
@@ -127,7 +116,7 @@ theorem hasOrderFourProduct_eq_hasK {M : List ℕ} (hM : Small M) :
     hasOrderFourProduct M = hasK (tcode M) := by
   unfold hasOrderFourProduct hasK
   rw [List.any_map]
-  refine any_congr_of_mem fun bc hbc => ?_
+  refine List.any_congr_mem fun bc hbc => ?_
   obtain ⟨hb, hc⟩ := pairs16_small bc hbc
   have h1 := comp_small hM hc
   have h2 := comp_small hb h1

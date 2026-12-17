@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,14 +47,6 @@ theorem ggInn_pow {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G
       _ = l * (t ^ n * g * (t ^ n)⁻¹) * l⁻¹ := by rw [ih g hg]
       _ = t * (t ^ n * g * (t ^ n)⁻¹) * t⁻¹ := h _ htn
       _ = t ^ (n + 1) * g * (t ^ (n + 1))⁻¹ := by rw [pow_succ']; group
-
-theorem ggMem_centralizer_of_conj {L : Subgroup G} {l : G} (h : ∀ g ∈ L, l * g * l⁻¹ = g) :
-    l ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  have := h g hg
-  rw [mul_inv_eq_iff_eq_mul] at this
-  exact this.symm
 
 variable [Finite G]
 
@@ -175,7 +168,7 @@ theorem ggStepOne {x : G} {L T : Subgroup G} (hrank : LargeEvenTwoLocalRank 3 G 
           t⁻¹ * (t * g * t⁻¹ * (t * y * t⁻¹)) * t := by rw [h1]
       have h3 : y * g = g * y := by simpa [mul_assoc] using h2
       exact h3.symm
-    obtain ⟨hab, hcard⟩ := isElemAbelian_sup_zpowers_of_card Nat.prime_three hE hEc hy'3 hy'E
+    obtain ⟨hab, hcard⟩ := LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hE hEc hy'3 hy'E
       (fun e he => hcomm e (hEL he) _ (hmemL' y hyL))
     have hU : Subgroup.zpowers (t * s * t⁻¹) ≠ ⊥ := by
       rwa [Ne, Subgroup.zpowers_eq_bot]

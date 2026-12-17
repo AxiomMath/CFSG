@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -142,7 +144,7 @@ theorem kerConcl_of_blockU (h : UnitaryFieldData p f K) (hQ : 3 ∣ p ^ f - 1)
   have : Finite K := h.finite
   have : Fact p.Prime := ⟨h.prime⟩
   refine ⟨F'.map (piU p f K), Subgroup.map_mono hF'P, ?_, ?_⟩
-  · rw [card_map_eq_of_injOn (piU p f K) F' (fun x hx h' => piU_inj_pow3 h (hP3 x (hF'P hx)) h')]
+  · rw [card_map_injOn (piU p f K) F' (fun x hx h' => piU_inj_pow3 h (hP3 x (hF'P hx)) h')]
     exact hF'card
   · let H'' : Subgroup (StatedProj (StatedSU 7 (p ^ f) K)) := (H0U h).map (piU p f K)
     let ψhom : (H0U h) →* H'' :=
@@ -197,9 +199,9 @@ theorem kerConcl_of_blockU (h : UnitaryFieldData p f K) (hQ : 3 ∣ p ^ f - 1)
       refine ⟨c * n' * c⁻¹, hconj, ?_⟩
       rw [map_mul, map_mul, map_inv, hc', hn'eq]
       rfl
-    · exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv ψ
+    · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv ψ
         (H0U_isQuasisimple h hQ)
-    · rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv ψ]
+    · rw [← card_quot_center_congr ψ]
       exact H0U_three_dvd h hQ
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KU7

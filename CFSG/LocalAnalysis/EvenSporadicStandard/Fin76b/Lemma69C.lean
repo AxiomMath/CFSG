@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma69S
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -119,7 +121,7 @@ theorem W_norm_U {w : G} (hw : w ∈ L ⊓ centralizer ({t} : Set G)) {u : G} (h
       _ = (s * w) * e * w⁻¹ := by rw [h.W_cent_S hw hs]
       _ = s * (w * e * w⁻¹) := by group
   rw [h1]
-  exact mul_mem (mem_sup_left hs) (mem_sup_right (h.W_norm_E hw he))
+  exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (h.W_norm_E hw he))
 
 theorem W_mem_M {w : G} (hw : w ∈ L ⊓ centralizer ({t} : Set G)) :
     w ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) := by
@@ -205,9 +207,9 @@ theorem cent_z_mem_M {m : G} (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Se
   obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (zpowers_le.2 hcfg.z_cent) hmc
   have hzM : z ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) :=
-    le_normalizer (mem_sup_left h.zS)
+    le_normalizer (Subgroup.mem_sup_left h.zS)
   have hcM : c ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) := by
-    rcases mem_zpowers_sq_eq_one hcfg.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcfg.z_sq hc with rfl | rfl
     · exact one_mem _
     · exact hzM
   have haM : a ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) := by
@@ -217,7 +219,7 @@ theorem cent_z_mem_M {m : G} (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Se
   have hconj : ∀ g ∈ L, g ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) →
       ∀ e ∈ E, g * e * g⁻¹ ∈ E := by
     intro g hgL hgM e he
-    have h1 : g * e * g⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hgM e).1 (mem_sup_right he)
+    have h1 : g * e * g⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hgM e).1 (Subgroup.mem_sup_right he)
     exact h.U_inf_L h1 (mul_mem (mul_mem hgL (h.wf.E_le he)) (inv_mem hgL))
   have hat : a * t = t * a := by
     have h1 : a * t * a⁻¹ ∈ E := hconj a ha haM t h.t_mem_E
@@ -236,7 +238,7 @@ theorem cent_z_mem_M {m : G} (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Se
         _ = t * a := by rw [h2]
   have haW : a ∈ L ⊓ centralizer ({t} : Set G) :=
     ⟨ha, mem_centralizer_singleton_iff.2 hat⟩
-  rcases mem_zpowers_sq_eq_one hcfg.z_sq hc with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcfg.z_sq hc with rfl | rfl
   · exact ⟨a, haW, Or.inl (mul_one a)⟩
   · exact ⟨a, haW, Or.inr rfl⟩
 

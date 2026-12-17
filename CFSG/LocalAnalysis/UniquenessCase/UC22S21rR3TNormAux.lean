@@ -20,13 +20,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem uc22r3t_uniqueFourConj_mul (a b : G) (Y : Subgroup G) :
-    uniqueFourConj a (uniqueFourConj b Y) = uniqueFourConj (b * a) Y := by
-  ext x
-  rw [mem_uniqueFourConj_iff, mem_uniqueFourConj_iff, mem_uniqueFourConj_iff]
-  rw [show b * (a * x * a⁻¹) * b⁻¹ = (b * a) * x * (b * a)⁻¹ by group]
-
-omit [Finite G] in
 private theorem uc22r3t_orbit_eq (K : Subgroup G) {T : Subgroup G} (a : G) (t : T) :
     uniqueFourConj a (K.map (MulAut.conj (t : G)).toMonoidHom) =
       uniqueFourConj ((t : G)⁻¹ * a) K := by
@@ -34,7 +27,7 @@ private theorem uc22r3t_orbit_eq (K : Subgroup G) {T : Subgroup G} (a : G) (t : 
     change K.map (MulAut.conj (t : G)).toMonoidHom =
       K.map (MulAut.conj (((t : G)⁻¹)⁻¹)).toMonoidHom
     rw [inv_inv]]
-  rw [uc22r3t_uniqueFourConj_mul]
+  rw [PartOne.Section8.uniqueFourConj_conj]
 
 omit [Finite G] in
 private theorem uc22r3t_orbit_mem (K : Subgroup G) {T : Subgroup G} {a : G}
@@ -43,7 +36,7 @@ private theorem uc22r3t_orbit_mem (K : Subgroup G) {T : Subgroup G} {a : G}
       uniqueFourConj (((⟨a * (w : G)⁻¹ * a⁻¹ * (t : G),
         T.mul_mem ((Subgroup.mem_normalizer_iff.1 haT ((w : G)⁻¹)).1 (T.inv_mem w.2)) t.2⟩ :
           T) : G)⁻¹ * a) K := by
-  rw [uc22r3t_uniqueFourConj_mul]
+  rw [PartOne.Section8.uniqueFourConj_conj]
   congr 1
   group
 
@@ -224,7 +217,7 @@ private theorem uc22r3t_conj_ne_of_lt {K₁ : Subgroup G} {z : G} {r k : ℕ}
   have hd3 : d ≤ 3 := by simp only [d]; omega
   have hcomp : uniqueFourConj (z ^ (j : ℕ)) K₁ =
       uniqueFourConj (z ^ d) (uniqueFourConj (z ^ (i : ℕ)) K₁) := by
-    rw [uc22r3t_uniqueFourConj_mul]
+    rw [PartOne.Section8.uniqueFourConj_conj]
     congr 1
     rw [← pow_add]
     congr 1
@@ -251,7 +244,7 @@ private theorem uc22r3t_conj_ne_of_gt {K₁ : Subgroup G} {z : G} {r k : ℕ}
   have hd3 : d ≤ 3 := by simp only [d]; omega
   have hcomp : uniqueFourConj (z ^ (i : ℕ)) K₁ =
       uniqueFourConj (z ^ d) (uniqueFourConj (z ^ (j : ℕ)) K₁) := by
-    rw [uc22r3t_uniqueFourConj_mul]
+    rw [PartOne.Section8.uniqueFourConj_conj]
     congr 1
     rw [← pow_add]
     congr 1
@@ -450,7 +443,7 @@ private theorem uc22r3t_rank_contradiction (D : Data G) (he : evenRank G = 3)
   have hEGel : IsElemAbelian q (E.map H.subtype) := hEel.map H.subtype
   have hEGcard : Nat.card (E.map H.subtype) = q ^ 4 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hEcard]
-  have h4 := le_pRank_of_elemAbelian hq hEM hEGel hEGcard
+  have h4 := GLTheoremA.S11.y10xE_le_pRank hq hEM hEGel hEGcard
   have h3 := CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.pRank_le_three_of_evenRank
     D he hq hq2
   omega

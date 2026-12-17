@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2Sit
 public import CFSG.GH74.GLS.IVK.L2.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,8 +12,6 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Sec12
 
 variable {G : Type} [Group G] {x : G} {Kb : Subgroup (CentralizerBar x)} [Kb.Normal]
   {F : Type} [Field F] [Finite F] {e : ↥Kb ≃* IVK.L2 F} {N : IVK.L2Notation e} {T : Subgroup G}
-
-theorem commute_of_mul_eq {M : Type*} [Mul M] {a b : M} (h : a * b = b * a) : Commute a b := h
 
 namespace SitFacts
 
@@ -36,7 +35,7 @@ theorem phig_inj_P [Finite G] (h : SitFacts x Kb e N T) {p₁ p₂ : G} (h₁ : 
 
 theorem inn_iff [Finite G] (h : SitFacts x Kb e N T) {g : G} (hg : g ∈ T) :
     phig x Kb g ∈ IVK.innAut ↥Kb ↔ g ∈ Pg x Kb T ⊔ Qg x Kb T := by
-  rw [mem_sup_iff_of_comm (Pg_comm_Qg x Kb h.sylow)]
+  rw [mem_sup_iff_mul_of_commute (Pg_comm_Qg x Kb h.sylow)]
   have hgC : g ∈ Cx x := h.T_le_C hg
   constructor
   · intro hinn

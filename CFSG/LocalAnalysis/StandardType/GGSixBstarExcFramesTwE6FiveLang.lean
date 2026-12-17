@@ -26,21 +26,18 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -237,11 +234,11 @@ private theorem frameDiag_mem_twistedTorus_five {L : Type} [Field L] [IsAlgClose
           (frameCoord TwistTag.E6.tag 5 s)) u) = 1 := by
       rw [← pow_succ, hsucc]
     exact eq_inv_of_mul_eq_one_left hmul
-  rw [hMu, show -u = (-1 : ℤ) • u by simp, rootChar_zsmul,
+  rw [hMu, show -u = (-1 : ℤ) • u by simp, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     CFSG.RankThree.PartOne.KE.CTTorus.map_units_eq_pow hFr, huq]
   simp
 
-private theorem natAbs_det_neg_one_sub_smul_one (q : ℕ) :
+public theorem natAbs_det_neg_one_sub_smul_one (q : ℕ) :
     (((-1 : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ) -
       (q : ℤ) • 1).det).natAbs = (q + 1) ^ 6 := by
   have hneg : (-1 : Matrix (Fin TwistTag.E6.tag.rank)
@@ -339,7 +336,7 @@ theorem exists_fiveLangFrame {f : ℕ} (hf : 1 ≤ f) (h5 : 5 ∣ 2 ^ f + 1) :
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   let Fr : L →+* L := iterateFrobenius L 2 f
   have hFr : ∀ c, Fr c = c ^ (2 ^ f) := fun c => iterateFrobenius_def 2 f c
-  obtain ⟨ζK, hζKord⟩ := exists_orderOf_eq_of_dvd_card_sub_one (F := K) h5dvd
+  obtain ⟨ζK, hζKord⟩ := exists_orderOf_eq_of_dvd_card_sub_one (K := K) h5dvd
   let ζ : Lˣ := Units.map (algebraMap K L).toMonoidHom ζK
   have hmapinj : Function.Injective (Units.map (algebraMap K L).toMonoidHom) := by
     intro a b h

@@ -6,6 +6,9 @@ public import CFSG.Sporadic.SmallOddCore.J3Aut
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.McLAut
 public import CFSG.Sporadic.SmallOddCore.Co3GenFitting
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,7 +68,7 @@ theorem sporNoTwoFix_J1 :
     SporNoTwoFix .J1 := by
   have : Finite NativeSporadic.J1 := CFSG.Sporadic.J1.fam_j1_simplicity.1
   have : IsSimpleGroup NativeSporadic.J1 := CFSG.Sporadic.J1.isSimpleGroup_J1
-  have hZ : center NativeSporadic.J1 = ⊥ := CatLeaf.center_eq_bot_of_simple j1_not_comm
+  have hZ : center NativeSporadic.J1 = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative j1_not_comm
   refine sporNoTwoFix_of_mulEquiv (P := NativeSporadic.J1) (MulEquiv.refl _)
     (forall_of_inner hZ at_j1_schreier.2.1 fun t ht => ?_)
   apply not_isPGroup_of_three_dvd

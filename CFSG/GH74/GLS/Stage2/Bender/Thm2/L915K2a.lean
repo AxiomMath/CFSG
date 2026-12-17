@@ -15,12 +15,6 @@ section K2a
 
 variable {K : Type} [Field K]
 
-theorem k2a_T1_mul_T1 : T1 K * T1 K = 1 := by
-  apply sp_ext
-  simp only [Subgroup.coe_mul, Units.val_mul, coe_T1, blk_mul, Matrix.mul_one, Matrix.mul_neg,
-    neg_neg, Subgroup.coe_one, Units.val_one]
-  exact blk_one_one
-
 theorem k2a_exists_lift_sq_one {t : StatedProj (StatedSp 2 K)} (c : ∃ g, g⁻¹ * t * g = u1 K) :
     ∃ T : StatedSp 2 K, proj 2 K T = t ∧ T * T = 1 := by
   obtain ⟨g, hg⟩ := c
@@ -32,7 +26,7 @@ theorem k2a_exists_lift_sq_one {t : StatedProj (StatedSp 2 K)} (c : ∃ g, g⁻�
     have hu : proj 2 K (T1 K) = u1 K := rfl
     rw [ht, map_mul, map_mul, map_inv, hu]
   · calc G * T1 K * G⁻¹ * (G * T1 K * G⁻¹) = G * (T1 K * T1 K) * G⁻¹ := by group
-      _ = 1 := by rw [k2a_T1_mul_T1]; group
+      _ = 1 := by rw [ClassicalInvolution.Q3.TA3.Q5Sp4.T1_mul_self]; group
 
 theorem k2a_one_ne_neg_one (h2 : (2 : K) ≠ 0) :
     (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) ≠ -1 := by
@@ -47,7 +41,7 @@ theorem k2a_core (h2 : (2 : K) ≠ 0) {T : StatedSp 2 K} (hTT : T * T = 1)
     ¬ ∃ g, g⁻¹ * (u1 K * proj 2 K T) * g = u1 K := by
   have hcomm : proj 2 K (T1 K) * proj 2 K T = proj 2 K T * proj 2 K (T1 K) := hc
   have hsc := conj_mem_spScalars_of_commute (A := T1 K) (T := T) hcomm
-  have hT1inv : (T1 K)⁻¹ = T1 K := inv_eq_of_mul_eq_one_right k2a_T1_mul_T1
+  have hT1inv : (T1 K)⁻¹ = T1 K := inv_eq_of_mul_eq_one_right ClassicalInvolution.Q3.TA3.Q5Sp4.T1_mul_self
   have hTinv : T⁻¹ = T := inv_eq_of_mul_eq_one_right hTT
   rw [hT1inv, hTinv] at hsc
   rcases (mem_spScalars_iff _).mp hsc with hc1 | hc1
@@ -100,7 +94,7 @@ theorem k2a_core (h2 : (2 : K) ≠ 0) {T : StatedSp 2 K} (hTT : T * T = 1)
       exact hc1
     have hT1sq : (((T1 K * T1 K : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = 1 := by
-      rw [k2a_T1_mul_T1]
+      rw [ClassicalInvolution.Q3.TA3.Q5Sp4.T1_mul_self]
       rfl
     have key : (((T1 K * T1 K : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) =
@@ -132,7 +126,7 @@ theorem not_conj_u1_mul {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)
     (_h1 : orderOf t₁ = 2) (_h2 : orderOf t₂ = 2)
     (c1 : ∃ g, g⁻¹ * t₁ * g = u1 K) (c2 : ∃ g, g⁻¹ * t₂ * g = u1 K) :
     ¬ ∃ g, g⁻¹ * (t₁ * t₂) * g = u1 K := by
-  have h2K : (2 : K) ≠ 0 := CFSG.ComponentClassification.CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2K : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨g₁, hg₁⟩ := c1
   obtain ⟨g₂, hg₂⟩ := c2
   have hct : u1 K * (g₁⁻¹ * t₂ * g₁) = (g₁⁻¹ * t₂ * g₁) * u1 K := by

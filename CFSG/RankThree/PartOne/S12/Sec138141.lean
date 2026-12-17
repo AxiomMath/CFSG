@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.PhanAssembly
 public import CFSG.RankThree.PartOne.S12.InputsKF3
 public import CFSG.RankThree.PartOne.S12.ModelTransport
 public import CFSG.RankThree.PartOne.S12.InputsKF2
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -25,16 +26,6 @@ omit [Finite G] in
 theorem faithful_self (E : Subgroup G) :
     ∀ g ∈ torusWeyl E, (∀ b : E, (b : G) ∈ E → g b = b) → g = 1 :=
   fun _ _ h => MulEquiv.ext fun b => h b b.2
-
-theorem exists_ne_two {n : ℕ} (hn : 2 ≤ n) (a b : Fin (n + 1)) :
-    ∃ m : Fin (n + 1), m ≠ a ∧ m ≠ b := by
-  have hcard : ({a, b} : Finset (Fin (n + 1))).card <
-      (Finset.univ : Finset (Fin (n + 1))).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_two (by omega)
-  obtain ⟨m, -, hm⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
-  exact ⟨m, hm.1, hm.2⟩
 
 omit [Finite G] in
 theorem exists_fixed_self {p n : ℕ} (hn : 2 ≤ n) {E L : Subgroup G} (W : WeylIso p n E L)

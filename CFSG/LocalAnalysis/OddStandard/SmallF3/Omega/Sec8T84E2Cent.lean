@@ -3,46 +3,16 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8Fink
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Prod
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private lemma mem_normalizer_of_conj_mem {G : Type} [Group G] [Finite G] {t : G} {E : Subgroup G}
-    (h : ∀ e ∈ E, t * e * t⁻¹ ∈ E) : t ∈ normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hmap_le : E.map (MulAut.conj t) ≤ E := by
-    rintro x hx
-    obtain ⟨e, he, rfl⟩ := Subgroup.mem_map.mp hx
-    simpa [MulAut.conj_apply] using h e he
-  refine Subgroup.eq_of_le_of_card_ge hmap_le ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj t).injective]
-
-private lemma mem_sup_of_le_normalizer {G : Type} [Group G] {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) {x : G} :
-    x ∈ H ⊔ K ↔ ∃ a ∈ H, ∃ b ∈ K, a * b = x := by
-  have hconj : ∀ a ∈ H, ∀ b ∈ K, a * b * a⁻¹ ∈ K :=
-    Subgroup.le_normalizer_iff.mp hHK
-  constructor
-  · intro hx
-    let P : Subgroup G :=
-      { carrier := {x | ∃ a ∈ H, ∃ b ∈ K, a * b = x}
-        one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-        mul_mem' := by
-          rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-          exact ⟨a * c, H.mul_mem ha hc, (c⁻¹ * b * c) * d,
-            K.mul_mem (by simpa using hconj c⁻¹ (H.inv_mem hc) b hb) hd, by group⟩
-        inv_mem' := by
-          rintro x ⟨a, ha, b, hb, rfl⟩
-          exact ⟨a⁻¹, H.inv_mem ha, a * b⁻¹ * a⁻¹, hconj a ha b⁻¹ (K.inv_mem hb),
-            by group⟩ }
-    have hHP : H ≤ P := fun a ha => ⟨a, ha, 1, K.one_mem, by simp⟩
-    have hKP : K ≤ P := fun b hb => ⟨1, H.one_mem, b, hb, by simp⟩
-    exact _root_.IsConcreteLE.le_iff.mp (sup_le hHP hKP) hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
 
 private lemma inf_centralizer_sup_eq {G : Type} [Group G] {t : G} {H K : Subgroup G}
     (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) (hd : H ⊓ K = ⊥)
@@ -65,7 +35,7 @@ private lemma inf_centralizer_sup_eq {G : Type} [Group G] {t : G} {H K : Subgrou
   refine le_antisymm ?_ (sup_le ?_ ?_)
   · intro x hx
     obtain ⟨hxHK, hxt⟩ := Subgroup.mem_inf.mp hx
-    obtain ⟨h, hh, k, hk, hhk⟩ := (mem_sup_of_le_normalizer hHK).mp hxHK
+    obtain ⟨h, hh, k, hk, hhk⟩ := (mem_sup_iff_mul_of_le_normalizer hHK).mp hxHK
     have hxt' : t * x * t⁻¹ = x := by
       rw [← Subgroup.mem_centralizer_singleton_iff.mp hxt]
       group
@@ -90,25 +60,13 @@ private lemma inf_centralizer_sup_eq {G : Type} [Group G] {t : G} {H K : Subgrou
   · exact le_inf (le_trans inf_le_left le_sup_left) inf_le_right
   · exact le_inf (le_trans inf_le_left le_sup_right) inf_le_right
 
-private lemma zpowers_inf_eq_bot_of_notMem {G : Type} [Group G] {t : G} {C : Subgroup G}
-    (ht : t ∉ C) (hcard : Nat.card ↥(zpowers t) = 2) : zpowers t ⊓ C = ⊥ := by
-  have : Fact (Nat.card ↥(zpowers t)).Prime := ⟨by rw [hcard]; exact Nat.prime_two⟩
-  rcases Subgroup.eq_bot_or_eq_top_of_prime_card (C.subgroupOf (zpowers t)) with h | h
-  · have hd : Disjoint C (zpowers t) := Subgroup.subgroupOf_eq_bot.mp h
-    rw [Subgroup.disjoint_def] at hd
-    refine le_antisymm ?_ bot_le
-    intro x hx
-    rw [Subgroup.mem_bot]
-    exact hd hx.2 hx.1
-  · exact absurd ((Subgroup.subgroupOf_eq_top.mp h) (Subgroup.mem_zpowers t)) ht
-
 theorem sec8t84_cent_E_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z g : G}
     {B E : Subgroup G} (hE : Sec8E G t L S z g B E) (hCE : Asc82FinkCE) :
     (∃ m : ℕ, Odd m ∧ Nat.card ↥(centralizer (E : Set G)) = 2 ^ 8 * m) ∧
       ∃ n : ℕ, Odd n ∧
         Nat.card ↥(centralizer (E : Set G) ⊓ centralizer ({t} : Set G)) = 2 ^ 4 * n := by
   obtain ⟨hCeq, hOleC⟩ := hCE G t L S z g B E hE
-  have htX : t ∈ normalizer (E : Set G) := mem_normalizer_of_conj_mem hE.t_norm
+  have htX : t ∈ normalizer (E : Set G) := od_mem_normalizer_of_conj_subset hE.t_norm
   have hEcard : Nat.card ↥E = 2 ^ 8 := hE.elem.2
   have hOodd : Odd (Nat.card ↥(oddCoreIn (normalizer (E : Set G)))) :=
     CFSG.ClassicalInvolution.Balance.odd_card_oddCoreIn (normalizer (E : Set G))
@@ -134,7 +92,7 @@ theorem sec8t84_cent_E_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgr
       t * a * t⁻¹ ∈ oddCoreIn (normalizer (E : Set G)) :=
     fun a ha => CFSG.ClassicalInvolution.Balance.conj_mem_oddCoreIn htX ha
   refine ⟨⟨Nat.card ↥(oddCoreIn (normalizer (E : Set G))), hOodd, ?_⟩, ?_⟩
-  · rw [hCeq, sec124_card_sup hcEO hEObot, hEcard]
+  · rw [hCeq, card_sup_eq_mul hcEO hEObot, hEcard]
   · refine ⟨Nat.card ↥(oddCoreIn (normalizer (E : Set G)) ⊓ centralizer ({t} : Set G)),
       hOodd.of_dvd_nat (Subgroup.card_dvd_of_le
         (inf_le_left : oddCoreIn (normalizer (E : Set G)) ⊓ _ ≤ _)), ?_⟩
@@ -153,7 +111,7 @@ theorem sec8t84_cent_E_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgr
       have hxEO : x ∈ E ⊓ oddCoreIn (normalizer (E : Set G)) := ⟨hBleE hx.1, hx.2.1⟩
       rw [hEObot] at hxEO
       exact hxEO
-    rw [hdecomp, hE.cent_t, sec124_card_sup hcBO hdBot, hE.ctx.B_e16.2]
+    rw [hdecomp, hE.cent_t, card_sup_eq_mul hcBO hdBot, hE.ctx.B_e16.2]
 
 theorem sec8t84_K_inf_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z g : G}
     {B E : Subgroup G} (hE : Sec8E G t L S z g B E) (hCE : Asc82FinkCE) :
@@ -161,7 +119,7 @@ theorem sec8t84_K_inf_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgro
         (normalizer (E : Set G) ⊓ centralizer ({t} : Set G))) =
       2 * Nat.card ↥(centralizer (E : Set G) ⊓ centralizer ({t} : Set G)) := by
   obtain ⟨hCeq, -⟩ := hCE G t L S z g B E hE
-  have htX : t ∈ normalizer (E : Set G) := mem_normalizer_of_conj_mem hE.t_norm
+  have htX : t ∈ normalizer (E : Set G) := od_mem_normalizer_of_conj_subset hE.t_norm
   have h2 : Nat.card ↥(zpowers t) = 2 := by
     rw [Nat.card_zpowers]
     exact hE.ctx.involution
@@ -179,7 +137,7 @@ theorem sec8t84_K_inf_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgro
       rw [← hE.ctx.B_e16.2, hBbot, Subgroup.card_bot]
     exact absurd h16 (by norm_num)
   have hCbot : zpowers t ⊓ centralizer (E : Set G) = ⊥ :=
-    zpowers_inf_eq_bot_of_notMem ht_notC h2
+    local_zpowers_inf_eq_bot_of_notMem ht_notC h2
   have hzpY : zpowers t ≤ normalizer (E : Set G) ⊓ centralizer ({t} : Set G) :=
     Subgroup.zpowers_le.mpr ⟨htX, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
   have hCX : centralizer (E : Set G) ≤ normalizer (E : Set G) := by
@@ -205,7 +163,7 @@ theorem sec8t84_K_inf_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgro
     refine le_antisymm ?_ (sup_le ?_ ?_)
     · intro x hx
       obtain ⟨hxK, hxY⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_of_le_normalizer hzpN_C).mp hxK
+      obtain ⟨a, ha, c, hc, hac⟩ := (mem_sup_iff_mul_of_le_normalizer hzpN_C).mp hxK
       have ha_cent : a ∈ centralizer ({t} : Set G) :=
         (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl)) ha
       have hc_cent : c ∈ centralizer ({t} : Set G) := by
@@ -234,6 +192,6 @@ theorem sec8t84_K_inf_card {G : Type} [Group G] [Finite G] {t : G} {L S : Subgro
     have hxC : x ∈ zpowers t ⊓ centralizer (E : Set G) := ⟨hx.1, hx.2.1⟩
     rw [hCbot] at hxC
     exact hxC
-  rw [hKY, sec124_card_sup hcZD hdZD, h2]
+  rw [hKY, card_sup_eq_mul hcZD hdZD, h2]
 
 end CFSG.OddStandard.SmallF3.Omega

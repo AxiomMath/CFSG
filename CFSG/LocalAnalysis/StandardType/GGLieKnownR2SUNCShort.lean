@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2FixedPointOdd
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSU
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2GeoSUShort
-public import CFSG.LieType.Universal.Unitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
 
 public section
 
@@ -150,13 +151,6 @@ private lemma l10su5_span_pair_inf_perp_frame {F : Type} [Field F] [Finite F] [C
       zero_add] at h
     exact h
   rw [h1, h2, zero_smul, zero_smul, add_zero]
-
-private lemma l10su5_span_pair_le_frame {F : Type} [Field F] {n : ℕ} {v w v' w' : Fin n → F} :
-    Submodule.span F {v, w} ≤ Submodule.span F {v, w, v', w'} := by
-  refine Submodule.span_mono ?_
-  intro z hz
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz ⊢
-  tauto
 
 private lemma l10su5_lin_fix_span_pair {F : Type} [Field F] {n : ℕ} {v w : Fin n → F}
     (ρ : (Fin n → F) →ₗ[F] (Fin n → F)) (hv : ρ v = v) (hw : ρ w = w)
@@ -441,7 +435,7 @@ private lemma l10su5_rad_eq_one {F : Type} [Field F] [Finite F] [CharP F 2] {f :
       natRep (SU (unitaryInvolution F 2 f) n) y k = k := by
     intro k hk
     have hkAperp : k ∈ (suH hc n).perp (Submodule.span F {v, w}) :=
-      ReflForm.perp_antitone (suH hc n) l10su5_span_pair_le_frame hk
+      ReflForm.perp_antitone (suH hc n) span_plane_le_span_frame hk
     set d : Fin n → F := natRep (SU (unitaryInvolution F 2 f) n) y k - k with hd
     have hdA : d ∈ Submodule.span F {v, w} := hyPerp k hkAperp
     have hcommk : natRep (SU (unitaryInvolution F 2 f) n) t
@@ -567,25 +561,6 @@ private theorem l10su5_fpf {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     rw [hy1, hA']
     exact one_mem _
 
-private theorem l10su5_fpf_map {K : Type*} [Group K] (e : K ≃* K) {X : Subgroup K} {h : K}
-    (hhN : h ∈ Subgroup.normalizer (X : Set K))
-    (hfix : ∀ y ∈ pCoreOf 2 (Subgroup.normalizer (X : Set K)), h * y = y * h → y ∈ X) :
-    e h ∈ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K) ∧
-      ∀ y ∈ pCoreOf 2 (Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K)),
-        e h * y = y * e h → y ∈ X.map e.toMonoidHom := by
-  constructor
-  · rw [GGRootNorm.normalizer_map_mulEquiv e X, Subgroup.mem_map_equiv]
-    simpa using hhN
-  · intro y hy hcomm
-    rw [GGRootNorm.normalizer_map_mulEquiv e X,
-      GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (X : Set K))] at hy
-    rw [Subgroup.mem_map_equiv] at hy
-    have hcomm' : h * e.symm y = e.symm y * h := by
-      have h1 := congrArg (fun z => e.symm z) hcomm
-      simpa using h1
-    rw [Subgroup.mem_map_equiv]
-    exact hfix (e.symm y) hy hcomm'
-
 theorem ggRootNoCentral_su_short {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hf : 2 ≤ f)
     {β : Fin (Unitary.rootDatum hF n).rank → ℤ} (hβ : β ∈ (Unitary.rootDatum hF n).roots)
@@ -595,7 +570,7 @@ theorem ggRootNoCentral_su_short {F : Type} [Field F] [Finite F] [CharP F 2] {f 
     GGRootNoCentralAt (⊤ : Subgroup ↥(Unitary.SU (unitaryInvolution F 2 f) n))
       (((Unitary.rootDatum hF n).rootGroup β).map (MulAut.conj u).toMonoidHom) := by
   obtain ⟨h, hhN, hodd, hfix⟩ := l10su5_fpf hF hf hβ hs h2β
-  obtain ⟨hhN', hfix'⟩ := l10su5_fpf_map (MulAut.conj u) hhN hfix
+  obtain ⟨hhN', hfix'⟩ := l10su4_fpf_map (MulAut.conj u) hhN hfix
   refine noCentral_of_fixedPoint_odd (h := (MulAut.conj u) h) ?_ ?_ ?_
   · rwa [MulEquiv.orderOf_eq]
   · rw [top_inf_eq]

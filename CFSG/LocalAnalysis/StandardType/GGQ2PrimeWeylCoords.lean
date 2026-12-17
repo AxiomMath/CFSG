@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeNamed
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeWeylCoordsLin
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeWeylCoordsChain
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_weylCoords_core {G : Type} [Group G] {Bs : Subgroup G} [Finite Bs
     | last =>
         have h2 := congrFun hκ2 (ι (Additive.ofMul b))
         simp only [Function.comp_apply] at h2
-        rw [h2, sumZeroCoords_kRefl zmod3_three]
+        rw [h2, sumZeroCoords_kRefl three_eq_zero]
         funext j
         simp only [adjSwap7, Fin.succ_last]
     | cast k =>
@@ -135,7 +136,7 @@ theorem exists_weylCoords_core {G : Type} [Group G] {Bs : Subgroup G} [Finite Bs
     have h1 : (a • (1 : Fin (5 + 1) → ZMod 3)) = fun _ => a := by
       funext k
       simp
-    rw [h1, sumZeroCoords_const zmod3_three]
+    rw [h1, sumZeroCoords_const three_eq_zero]
   let addHom : Fin (5 + 1 + 1) → (Additive Bs →+ ZMod 3) := fun j =>
     ((LinearMap.proj j).comp ((a⁻¹ • sumZeroCoords).comp κ.toLinearMap)).toAddMonoidHom.comp
       ι.toAddMonoidHom
@@ -161,7 +162,7 @@ theorem exists_weylCoords_core {G : Type} [Group G] {Bs : Subgroup G} [Finite Bs
     simp only [hκW]
     rw [← ofAdd_sum, ← Finset.mul_sum]
     have h0 : ∑ j : Fin 7, crd b j = 0 :=
-      sumZeroCoords_sum (p := 3) zmod3_three (κ (ι (Additive.ofMul b)))
+      sumZeroCoords_sum (p := 3) three_eq_zero (κ (ι (Additive.ofMul b)))
     rw [h0, mul_zero, ofAdd_zero]
   ·
     intro φ hφ

@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux4
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36Aux3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -55,7 +58,7 @@ theorem main_step
       Admits.sup (Admits.sup (Thm32.isDAIn_left_of_mem_iPairsY hZ).admits_left hX₁.admits_left)
         (Thm33a.admits_left_cenIn A W)
     have hlt : Nat.card ↥(Z₁ ⊔ X₁ ⊔ cenIn W (A : Set Γ)) < Nat.card ↥W :=
-      Thm211.card_lt_of_ne hW'W fun h' => hne h'.symm
+      card_lt_of_ne hW'W fun h' => hne h'.symm
     have hcen : cenIn (Z₁ ⊔ X₁ ⊔ cenIn W (A : Set Γ)) (A : Set Γ) = cenIn W (A : Set Γ) :=
       Thm211.cenIn_eq_of_le hW'W hDW'
     have hnear' : NearAsolvAction p A (Z₁ ⊔ X₁ ⊔ cenIn W (A : Set Γ)) :=
@@ -93,10 +96,10 @@ theorem main_step
       (h.admits.trans (Nonsolv.SolQuot.normalizer_le_nrm_sol W)) ?_
     exact Thm33a.le_of_solvable hZ inf_le_right (Admits.inf hHsol (Thm33a.pair_admits_H hZ))
       (Thm211.isSolvable_of_le inf_le_left (isSolvable_sol W))
-  have hXK : Admits W (kOf W) := Nonsolv.le_normalizer_kOf W
-  have hAK : Admits A (kOf W) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf W)
+  have hXK : Admits W (kOf W) := Thm41Aux.le_normalizer_kOf W
+  have hAK : Admits A (kOf W) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf W)
   have hKZ : ¬ (kOf W ⊓ Z₁ ≤ Z₂) := fun hle =>
-    Thm211.kOf_ne_bot hsol hXne (key (kOf W) (kOf_le W) hXK hAK hle)
+    Lemma213.kOf_ne_bot hsol hXne (key (kOf W) (kOf_le W) hXK hAK hle)
   obtain ⟨W₀, hW₀B, hW₀perf, hW₀adm, hW₀sup, hW₀inf⟩ :=
     Thm33a.exists_perfect_sup h hsol hXne hZ hZ₂sol hKZ
   have S : TermSetting p A W Y X₁ X₂ Z₁ Z₂ W₀ :=
@@ -125,7 +128,7 @@ theorem main_step
       exact hfail (S.concl_of_perfect hX₁K hX₁perf)
     ·
       set L := perfRes (kOf W ⊓ X₁) with hLdef
-      have hLlt : Nat.card ↥L < Nat.card ↥X₁ := Thm211.card_lt_of_ne hLX₁ hLX
+      have hLlt : Nat.card ↥L < Nat.card ↥X₁ := card_lt_of_ne hLX₁ hLX
       have hDAL : Admits (cenIn W (A : Set Γ) ⊔ A) L :=
         (sup_le (le_sup_right.trans le_sup_left) le_sup_right :
           cenIn W (A : Set Γ) ⊔ A ≤ X₁ ⊔ cenIn W (A : Set Γ) ⊔ A).trans hLadm

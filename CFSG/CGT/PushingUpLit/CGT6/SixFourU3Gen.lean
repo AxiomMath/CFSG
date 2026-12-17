@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.FaithfulSL
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.CGT.Timmesfeld75
 theorem card_sl2_two_pow {M : Type*} [Group M] {n : ℕ} (hn : n ≠ 0)
     (e : M ≃* SL(2, GaloisField 2 n)) : Nat.card M = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.card_congr e.toEquiv, card_SL2_eq, GaloisField.card 2 n hn]
+  rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two, GaloisField.card 2 n hn]
 
 theorem l2_gen_facts {Γ : Type} [Group Γ] {J Y₀ : Subgroup Γ} {n : ℕ} (hn : 2 ≤ n) (hJY : J ≤ Y₀)
     (hJ : Nat.card J = 2 ^ n) (e : Y₀ ≃* SL(2, GaloisField 2 n)) :

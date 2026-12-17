@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.SporBig
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -13,7 +14,7 @@ theorem factorization_monsterOrder : CFSG.Open.monsterOrder.factorization 3 = 20
       23 * 29 * 31 * 41 * 47 * 59 * 71) := by
     unfold CFSG.Open.monsterOrder
     ring
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

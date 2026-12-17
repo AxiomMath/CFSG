@@ -296,7 +296,7 @@ theorem mem_centralizer_of_two_pow_eq_one_of_fitting [Finite G] {N F : Subgroup 
       have : (⟨f, hf⟩ : F) ∈ U.subgroupOf F := htop ▸ mem_top _
       exact mem_subgroupOf.1 this
     obtain ⟨x, hxN, hxU⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     apply hxU
     rw [mem_subgroupOf]
     refine hPU (mem_inf.2 ⟨x.2, ?_⟩)

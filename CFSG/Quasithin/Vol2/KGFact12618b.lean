@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact12618a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,24 +15,12 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin Equiv
 theorem mem_stab7 {p : Fin 7} {σ : Perm (Fin 7)} :
     σ ∈ stab7 p ↔ σ ∈ alternatingGroup (Fin 7) ∧ σ p = p := Iff.rfl
 
-theorem exists_alt7_apply_eq (p q : Fin 7) : ∃ g ∈ alternatingGroup (Fin 7), g p = q := by
-  by_cases hpq : p = q
-  · exact ⟨1, Subgroup.one_mem _, by rw [hpq]; rfl⟩
-  obtain ⟨r, hrp, hrq⟩ : ∃ r : Fin 7, r ≠ p ∧ r ≠ q := by
-    revert p q
-    decide
-  refine ⟨swap p r * swap p q, ?_, ?_⟩
-  · rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap (Ne.symm hrp),
-      Perm.sign_swap hpq]
-    decide
-  · rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne (Ne.symm hpq) (Ne.symm hrq)]
-
 theorem card_stab7 (p : Fin 7) : Nat.card ↥(stab7 p) = 360 := by
   classical
   have hidx := MulAction.index_stabilizer ↥(alternatingGroup (Fin 7)) p
   have horb : MulAction.orbit ↥(alternatingGroup (Fin 7)) p = Set.univ := by
     refine Set.eq_univ_of_forall fun q => ?_
-    obtain ⟨g, hg, hgq⟩ := exists_alt7_apply_eq p q
+    obtain ⟨g, hg, hgq⟩ := sec4F_exists_alt p q
     exact ⟨⟨g, hg⟩, hgq⟩
   rw [horb, Set.ncard_univ, Nat.card_fin] at hidx
   have hc := (MulAction.stabilizer ↥(alternatingGroup (Fin 7)) p).card_mul_index

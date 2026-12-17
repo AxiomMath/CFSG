@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeThree
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyTwoTableB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -88,7 +89,7 @@ theorem ggEndNodeAdmUnitaryInput_of_parts (hdvd : GGEndNodeAdmUnitaryDvdInput)
   · by_cases hl2 : lab.rank = 2
     · exact largeEvenLabelAll_endNodeAdm_unitary_three hp hlab hl hl2
     · refine hdvd p lab hp hlab hl hpd ?_
-      have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hlab.1 hl.2
+      have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hlab.1 hl.2
       have hr2 : 2 ≤ lab.rank := by
         rcases hl.1 with ht | ⟨-, ht⟩
         · have := hlab.2

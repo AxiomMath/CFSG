@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainDEndgame
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainDCommute
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainDCyclic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,13 +38,6 @@ theorem isCyclic_of_commute_of_pRank_le_one {P : Subgroup G} (hP : IsPGroup 2 P)
     have h1 := CFSG.Semidihedral.QuaternionAutomorphismLifting.center_card _ hm
     rw [htop, Subgroup.card_top, Nat.card_eq_fintype_card, QuaternionGroup.card] at h1
     omega
-
-theorem exists_orderOf_eq_of_isCyclic {P : Subgroup G} (hc : IsCyclic P) {n : ℕ}
-    (hn : n ∣ Nat.card P) : ∃ x ∈ P, orderOf x = n := by
-  obtain ⟨c, hcgen⟩ := IsCyclic.exists_generator (α := P)
-  have hoc : orderOf c = Nat.card P := orderOf_eq_card_of_forall_mem_zpowers hcgen
-  refine ⟨(c ^ (orderOf c / n) : P), (c ^ (orderOf c / n)).2, ?_⟩
-  rw [Subgroup.orderOf_coe, orderOf_pow_orderOf_div (orderOf_pos c).ne' (hoc ▸ hn)]
 
 theorem two_pow_dvd_card {P : Subgroup G} (hP : IsPGroup 2 P) {k : ℕ}
     (hk : 2 ^ k ≤ Nat.card P) : 2 ^ k ∣ Nat.card P := by
@@ -133,7 +128,7 @@ theorem false_of_not_dihedral' (hin : SectionSevenBase) (hC : Counterexample G D
   have hRcomm := FieldHyps.commute_of_le_other hC hii' hjm hS2 hSK hR₀
   have hSK' : S ≤ Subgroup.normalizer
       ((rightConjugate (rightConjugate D g) g⁻¹ : Subgroup G) : Set G) := by
-    rw [rightConjugate_rightConjugate_inv]
+    rw [Asc76.L26.rightConjugate_inv]
     exact fun s hs => hCr (hS.le hs).1
   have hTcomm := FieldHyps.commute_of_le_other (D := rightConjugate D g)
     (Abar := conjFactors D Abar g) (g := g⁻¹) hC' hjm.symm hii'.symm hS2 hSK' hT₀'
@@ -154,7 +149,7 @@ theorem false_of_not_dihedral' (hin : SectionSevenBase) (hC : Counterexample G D
         Subgroup.centralizer ({t} : Set G) :=
       Subgroup.zpowers_le.mpr ⟨he'A, Subgroup.mem_centralizer_singleton_iff.mpr he't⟩
     have h2 : IsPGroup 2 (Subgroup.zpowers e') := by
-      apply isPGroup_zpowers_two (k := 2)
+      apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2)
       rw [show 2 ^ 2 = 4 by norm_num, ← he'4]
       exact pow_orderOf_eq_one e'
     have h3 := IsSylowOf.card_le_of_le hRsyl hle h2
@@ -167,7 +162,7 @@ theorem false_of_not_dihedral' (hin : SectionSevenBase) (hC : Counterexample G D
         (conjFactors D Abar g m) ⊓ Subgroup.centralizer ({r} : Set G) :=
       Subgroup.zpowers_le.mpr ⟨he'L, Subgroup.mem_centralizer_singleton_iff.mpr he'r⟩
     have h2 : IsPGroup 2 (Subgroup.zpowers e') := by
-      apply isPGroup_zpowers_two (k := 2)
+      apply HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2)
       rw [show 2 ^ 2 = 4 by norm_num, ← he'4]
       exact pow_orderOf_eq_one e'
     have h3 := IsSylowOf.card_le_of_le hTsyl hle h2

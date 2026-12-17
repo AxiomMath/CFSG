@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldAutNL
 import CFSG.RankThree.Chevalley.SteinbergCFOddE8InnerField
 import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,7 +51,7 @@ theorem odd_hfixer_of_normalForm
       coe_entrywiseAdjointAut, Subgroup.coe_inv] at h1
     change (g : ModGL τ K) * Units.map (entrywiseHom η.toRingHom) (baseChangeGL ι g0) *
       (g : ModGL τ K)⁻¹ = baseChangeGL ι g0 at h1
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       RingHom.ext_zmod (η.toRingHom.comp ι) ι] at h1
     exact mul_inv_eq_iff_eq_mul.1 h1
   subst hg1
@@ -155,7 +156,7 @@ theorem fieldClauses_odd_of_normalForm
     have hpow : α ^ p = 1 := by
       rw [← hα]
       exact pow_orderOf_eq_one _
-    rw [hxσ, conj_mul_pow, ← entrywiseAdjointAut_pow] at hpow
+    rw [hxσ, conj_mul_pow_aut, ← entrywiseAdjointAut_pow] at hpow
     have h1 : MulAut.conj (((List.range p).map fun i => (entrywiseAdjointAut τ σ ^ i) x).prod) *
         entrywiseAdjointAut τ (σ ^ p) = MulAut.conj 1 * entrywiseAdjointAut τ 1 := by
       rw [hpow, map_one, entrywiseAdjointAut_one, one_mul]
@@ -203,12 +204,6 @@ theorem fieldClauses_oddE8
     (hNL : ChevalleySubfieldNL .E8 K p) : FieldClauses p (adjointGroup .E8 K) :=
   fieldClauses_odd_of_normalForm hℓ hℓ2 hf K hK hp hpC
     (odd_E8_inner_field_automorphisms_and_noninner_prime_core hℓ hℓ2 hf K hK).1 hNL
-
-theorem untwistedChevalleyModel_adjointGroup
-    {τ : Tag} {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hK : Nat.card K = q) : UntwistedChevalleyModel (adjointGroup τ K) τ q :=
-  ⟨K, inferInstance, inferInstance, hK, ⟨((QuotientGroup.quotientMulEquivOfEq
-    center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot).symm⟩⟩
 
 theorem fieldClauses_chevalleyOddF4
     {T : Type} [Group T] [Finite T] (hs : IsSimpleGroup T)

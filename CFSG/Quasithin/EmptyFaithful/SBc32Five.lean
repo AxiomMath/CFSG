@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153D52
 public import CFSG.Quasithin.EmptyFaithful.Insp11A5
 public import CFSG.Quasithin.EmptyFaithful.SBc32Ortho
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,60 +20,6 @@ namespace SBc
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem mem_conjBy153_iff {t x : G} {X : Subgroup G} : x ∈ conjBy153 t X ↔ t⁻¹ * x * t ∈ X := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show t⁻¹ * (t * y * t⁻¹) * t ∈ X
-    rwa [show t⁻¹ * (t * y * t⁻¹) * t = y by group]
-  · intro hy
-    exact ⟨t⁻¹ * x * t, hy, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [hAB a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-          have := hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-          exact this
-        rw [mul_inv_rev, h1] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
-theorem mem_or_mul_inv_mem_of_relIndex_two {S T : Subgroup G} (h : S.relIndex T = 2) {t' : G}
-    (ht'T : t' ∈ T) (ht'S : t' ∉ S) {g : G} (hg : g ∈ T) : g ∈ S ∨ g * t'⁻¹ ∈ S := by
-  by_cases hgS : g ∈ S
-  · exact Or.inl hgS
-  · right
-    have hidx : (S.subgroupOf T).index = 2 := h
-    have := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨g, hg⟩) (b := ⟨t', ht'T⟩⁻¹)).mpr
-    have h1 : (⟨g, hg⟩ : ↥T) ∈ S.subgroupOf T ↔ (⟨t', ht'T⟩⁻¹ : ↥T) ∈ S.subgroupOf T := by
-      constructor
-      · intro h'
-        exact absurd (Subgroup.mem_subgroupOf.mp h') hgS
-      · intro h'
-        exfalso
-        apply ht'S
-        have h'' := (S.subgroupOf T).inv_mem h'
-        simpa using Subgroup.mem_subgroupOf.mp h''
-    exact Subgroup.mem_subgroupOf.mp (this h1)
-
-theorem mul_self_mem_of_relIndex_two {S T : Subgroup G} (h : S.relIndex T = 2) {g : G}
-    (hg : g ∈ T) : g * g ∈ S := by
-  have hidx : (S.subgroupOf T).index = 2 := h
-  exact Subgroup.mem_subgroupOf.mp (Subgroup.mul_self_mem_of_index_two hidx ⟨g, hg⟩)
 
 end Generic
 
@@ -145,10 +93,6 @@ theorem V₂_le_UL (h113 : StageLemma14113) (c : Ctx15332 T Mc M V₁ V₂ Yp I 
   calc V₂ = ⁅V₂, Yp⁆ := h2.symm
     _ ≤ ⁅UI153 T I, L⁆ := Subgroup.commutator_mono h1 hYL
 
-omit [Finite G] in
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
-
 theorem input32FiveInter_holds (h113 : StageLemma14113) : Input32FiveInter := by
   intro G _ _ T Mc M V₁ V₂ Yp I L t c h1 h2 h3 h4 t' ht'T ht'S
   by_contra hD
@@ -165,20 +109,20 @@ theorem input32FiveInter_holds (h113 : StageLemma14113) : Input32FiveInter := by
       ((UL153 T I L ⊓ conjBy153 t' (UL153 T I L) : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hULN (hSI hg), S153H.Sgp153_le_normalizer_ULt c ht'T hg⟩
-  have ht'sq : t' * t' ∈ Sgp153 T V₁ := mul_self_mem_of_relIndex_two hidx ht'T
+  have ht'sq : t' * t' ∈ Sgp153 T V₁ := ClassicalInvolution.Disconnected.AschTight.Sec7.mul_self_mem_of_relIndex_two hidx ht'T
   have ht'D : t' ∈ Subgroup.normalizer
       ((UL153 T I L ⊓ conjBy153 t' (UL153 T I L) : Subgroup G) : Set G) := by
     refine A4.mem_normalizer_of_conj_mem fun d hd => ⟨?_, ?_⟩
-    · have hd2 : t'⁻¹ * d * t' ∈ UL153 T I L := mem_conjBy153_iff.mp hd.2
+    · have hd2 : t'⁻¹ * d * t' ∈ UL153 T I L := gci_mem_conjBy153.mp hd.2
       have e : t' * d * t'⁻¹ = (t' * t') * (t'⁻¹ * d * t') * (t' * t')⁻¹ := by group
       rw [e]
       exact (Subgroup.mem_normalizer_iff.mp (hULN (hSI ht'sq)) _).mp hd2
     · have e : t'⁻¹ * (t' * d * t'⁻¹) * t' = d := by group
-      exact mem_conjBy153_iff.mpr (by rw [e]; exact hd.1)
+      exact gci_mem_conjBy153.mpr (by rw [e]; exact hd.1)
   have hTD : T ≤ Subgroup.normalizer
       ((UL153 T I L ⊓ conjBy153 t' (UL153 T I L) : Subgroup G) : Set G) := by
     intro g hg
-    rcases mem_or_mul_inv_mem_of_relIndex_two hidx ht'T ht'S hg with hgS | hgS
+    rcases mem_or_mul_inv_mem hidx ht'T ht'S hg with hgS | hgS
     · exact hSD hgS
     · have e : g = (g * t'⁻¹) * t' := by group
       rw [e]
@@ -201,8 +145,8 @@ theorem input32FiveInter_holds (h113 : StageLemma14113) : Input32FiveInter := by
   have hzZ : z ∈ quasithinOmegaOneCenter T := Subgroup.subset_closure ⟨⟨hzT, hzC⟩, hz2⟩
   have hzV : z ∈ V₁ ⊔ V₂ := D.sup ▸ hh.Z_le_VZ hzZ
   have hVcomm : ∀ x ∈ V₁, ∀ y ∈ V₂, x * y = y * x := fun x hx y hy =>
-    comm_of_isElemAbelian hh.elemAbelian (D.le₁ hx) (D.le₂ hy)
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hVcomm hzV
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hh.elemAbelian (D.le₁ hx) (D.le₂ hy)
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hVcomm hzV
   have hfix : ∀ s ∈ Sgp153 T V₁, s * a * s⁻¹ = a ∧ s * b * s⁻¹ = b := by
     intro s hs
     have ha' : s * a * s⁻¹ ∈ V₁ := (Subgroup.mem_normalizer_iff.mp hs.2 a).mp ha
@@ -254,21 +198,21 @@ theorem input32FiveInter_holds (h113 : StageLemma14113) : Input32FiveInter := by
   have haCS : a ∈ Subgroup.centralizer (Sgp153 T V₁ : Set G) := haZS.1.2
   have haCI : a ∈ Subgroup.centralizer (I : Set G) := by
     rw [c.I_eq]
-    exact S153H.mem_centralizer_sup haCL haCS
+    exact ABGTheoremB.TotallyInverted.Sec11.mem_centralizer_sup haCL haCS
   obtain ⟨q, hq, hnd, -, hcard, hautq⟩ := h1
   have hel := isElemAbelian_UL c
   have ha1 : a = 1 := by
     have hfixq : ∀ g ∈ orthogonalGroupOf q, g ⟨a, haUL⟩ = ⟨a, haUL⟩ := by
       intro g hg
       rw [← hautq] at hg
-      obtain ⟨i, hiN, hiI, rfl⟩ := mem_autOn_iff_exists.mp hg
+      obtain ⟨i, hiN, hiI, rfl⟩ := FLc.mem_autOn_iff.mp hg
       apply Subtype.ext
-      rw [conjAct_apply_coe''']
+      rw [AutOn.coe_conjAct_apply]
       have := Subgroup.mem_centralizer_iff.mp haCI i hiI
       rw [this]
       group
     have := eq_one_of_fixed_by_isometries hq hnd
-      (fun x y => Subtype.ext (comm_of_isElemAbelian hel x.2 y.2))
+      (fun x y => Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hel x.2 y.2))
       (fun v => Subtype.ext (by simpa [pow_two] using hel.2 v v.2))
       (by rw [hcard]; norm_num) hfixq
     exact congrArg Subtype.val this

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZAction628.Clifford
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeStructure
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeBasic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,10 +20,6 @@ open scoped commutatorElement
 variable {K : Type} [Group K] [Finite K]
 
 omit [Finite K] in
-theorem hallR_conj_coe {R : Subgroup K} {z : K} (hzR : z ∈ normalizer (R : Set K)) (x : ↥R) :
-    ((Subgroup.normalizerMonoidHom R ⟨z, hzR⟩ x : ↥R) : K) = z * x * z⁻¹ := rfl
-
-omit [Finite K] in
 theorem hallR_normalizer_lift_of_char {R : Subgroup K} {z : K}
     (hzR : z ∈ normalizer (R : Set K)) {A : Subgroup ↥R} (hA : A.Characteristic) :
     z ∈ normalizer ((A.map R.subtype : Subgroup K) : Set K) := by
@@ -29,12 +28,12 @@ theorem hallR_normalizer_lift_of_char {R : Subgroup K} {z : K}
   intro h
   constructor
   · rintro ⟨a, ha, rfl⟩
-    exact ⟨φ a, CFSG.SectionRank.Ccomm.char_apply_mem hA φ ha, hallR_conj_coe hzR a⟩
+    exact ⟨φ a, CFSG.SectionRank.Ccomm.char_apply_mem hA φ ha, coe_normalizerMonoidHom_apply hzR a⟩
   · rintro ⟨a, ha, hax⟩
     refine ⟨φ.symm a, CFSG.SectionRank.Ccomm.char_apply_mem hA φ.symm ha, ?_⟩
     have h1 : φ (φ.symm a) = a := φ.apply_symm_apply a
     have h2 : z * ((φ.symm a : ↥R) : K) * z⁻¹ = (a : K) := by
-      rw [← hallR_conj_coe hzR, h1]
+      rw [← coe_normalizerMonoidHom_apply hzR, h1]
     have h3 : (a : K) = z * h * z⁻¹ := hax
     rw [h3] at h2
     have h4 : z * ((φ.symm a : ↥R) : K) * z⁻¹ = z * h * z⁻¹ := h2
@@ -57,12 +56,6 @@ theorem hallR_symplectic {R : Subgroup K} {z : K} (hzR : z ∈ normalizer (R : S
     hstar _ (Subgroup.map_subtype_le A) hcomm (hallR_normalizer_lift_of_char hzR hA)
   have hc := hcyc _ (Subgroup.map_subtype_le A) hcomm hz
   exact (MulEquiv.isCyclic (liftEquiv A)).mpr hc
-
-omit [Finite K] in
-theorem hallR_zpowers_comm {z x g : K} (h : z * x = x * z) (hg : g ∈ zpowers z) :
-    g * x = x * g := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
-  exact (Commute.zpow_left (show Commute z x from h) n).eq
 
 omit [Finite K] in
 theorem hallR_coe_mem_zpowers {R : Subgroup K} {a b : ↥R} (h : a ∈ zpowers b) :
@@ -101,7 +94,7 @@ theorem hallR_commutator_le {R : Subgroup K} {z : K} (hzR : z ∈ normalizer (R 
   have hφZ : ∀ w ∈ Zof D, φ w = w := by
     intro w hw
     apply Subtype.ext
-    rw [hallR_conj_coe, hallR_zpowers_comm (hfixZ w hw) hg, mul_assoc, mul_inv_cancel, mul_one]
+    rw [coe_normalizerMonoidHom_apply, hallR_zpowers_comm (hfixZ w hw) hg, mul_assoc, mul_inv_cancel, mul_one]
   obtain ⟨x, rfl⟩ : ∃ x' : ↥R, (x' : K) = x := ⟨⟨x, hx⟩, rfl⟩
   have hmem : x * (φ x)⁻¹ ∈ D := by
     rw [← c.cent, mem_centralizer_iff]
@@ -116,7 +109,7 @@ theorem hallR_commutator_le {R : Subgroup K} {z : K} (hzR : z ∈ normalizer (R 
       _ = x * (φ x)⁻¹ * w := by group
   refine ⟨x * (φ x)⁻¹, hmem, ?_⟩
   · show ((x * (φ x)⁻¹ : ↥R) : K) = _
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, hallR_conj_coe, commutatorElement_def]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom_apply, commutatorElement_def]
     group
 
 omit [Finite K] in
@@ -125,19 +118,6 @@ theorem hallR_D_top {R : Subgroup K} {z : K} (hperf : ⁅R, zpowers z⁆ = R)
   intro x
   have hx : (x : K) ∈ D.map R.subtype := hle (by rw [hperf]; exact x.2)
   exact (Subgroup.mem_map_iff_mem R.subtype_injective).mp hx
-
-theorem hallR_comm_mul_central {G : Type*} [Group G] {e₁ e₂ y₁ y₂ : G}
-    (h₁ : ∀ d, d * y₁ = y₁ * d) (h₂ : ∀ d, d * y₂ = y₂ * d) :
-    ⁅e₁ * y₁, e₂ * y₂⁆ = ⁅e₁, e₂⁆ := by
-  simp only [commutatorElement_def]
-  have a1 : (e₁ * y₁)⁻¹ * y₂ = y₂ * (e₁ * y₁)⁻¹ := h₂ _
-  have a2 : y₁ * e₂ = e₂ * y₁ := (h₁ e₂).symm
-  calc e₁ * y₁ * (e₂ * y₂) * (e₁ * y₁)⁻¹ * (e₂ * y₂)⁻¹
-      = e₁ * y₁ * e₂ * (y₂ * (e₁ * y₁)⁻¹) * y₂⁻¹ * e₂⁻¹ := by group
-    _ = e₁ * y₁ * e₂ * ((e₁ * y₁)⁻¹ * y₂) * y₂⁻¹ * e₂⁻¹ := by rw [a1]
-    _ = e₁ * (y₁ * e₂) * (e₁ * y₁)⁻¹ * e₂⁻¹ := by group
-    _ = e₁ * (e₂ * y₁) * (e₁ * y₁)⁻¹ * e₂⁻¹ := by rw [a2]
-    _ = e₁ * e₂ * e₁⁻¹ * e₂⁻¹ := by group
 
 omit [Finite K] in
 theorem hallR_mem_of_pow_mem {R : Subgroup K} (hR2 : IsPGroup 2 R) {B : Subgroup K} {p : ℕ}
@@ -184,7 +164,7 @@ theorem hallR_case_ext {R : Subgroup K} {z : K} {p : ℕ} (hp : p.Prime) (hp2 : 
     intro a b
     obtain ⟨e₁, he₁, y₁, hy₁, rfl⟩ := c.exists_mul_of_mem_D (hDtop a)
     obtain ⟨e₂, he₂, y₂, hy₂, rfl⟩ := c.exists_mul_of_mem_D (hDtop b)
-    rw [hallR_comm_mul_central (hZc y₁ hy₁) (hZc y₂ hy₂)]
+    rw [commutator_mul_central (hZc y₁ hy₁) (hZc y₂ hy₂)]
     exact c.E_comm e₁ he₁ e₂ he₂
   have hRR : ⁅R, R⁆ ≤ zpowers (t' : K) := by
     rw [commutator_le]

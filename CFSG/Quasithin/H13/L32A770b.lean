@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A770a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,12 +36,7 @@ theorem relIndex_eq_two_of_card {A B : Subgroup G} (hAB : A ≤ B) (hA : Nat.car
   omega
 
 theorem conjSub_eq_of_le {X : Subgroup G} {t : G} (hle : conjSub t X ≤ X) : conjSub t X = X :=
-  Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
-
-theorem sl24_transitive' : ∀ v w : Fin 2 → RuType.F4, v ≠ 0 → w ≠ 0 →
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) RuType.F4,
-      (A : Matrix (Fin 2) (Fin 2) RuType.F4).mulVec v = w := by
-  decide +kernel
+  Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
 
 theorem eq_fsuU_of_lt (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     {X : Subgroup G} (hVX : u0 T V ≤ X) (hXU : X ≤ fsuU T V)
@@ -58,7 +54,7 @@ theorem eq_fsuU_of_lt (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_
   refine le_antisymm hXU fun u hu => ?_
   by_cases hβu : Multiplicative.toAdd (β ⟨u, hu⟩) = 0
   · exact hVX ((hβ1 _).mp (by rw [← ofAdd_toAdd (β ⟨u, hu⟩), hβu]; rfl))
-  obtain ⟨A, hA⟩ := sl24_transitive' _ _ hβw hβu
+  obtain ⟨A, hA⟩ := L14333.sl2_exists_mulVec_eq _ _ hβw hβu
   obtain ⟨k, rfl⟩ := hπs A
   have hkw : (k : G) * w * (k : G)⁻¹ ∈ fsuU T V :=
     (Subgroup.mem_normalizer_iff.mp (hz_le_normalizer_U h hMod ((oTwoUpper_le (hz T V)) k.2))
@@ -85,9 +81,9 @@ theorem mem_u0_of_comm (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14
   have hKC : kz T V ≤ Subgroup.normalizer (C : Set G) := by
     intro k hk
     have hkH := hKH hk
-    rw [← conjSub_eq_self_iff, hC, conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_self_iff.mpr (hz_le_normalizer_U h hMod hkH),
-      conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ hkH)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hC, conjSub_inf, ← conjSub_centralizer,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_U h hMod hkH),
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ hkH)]
   have hKU0 : kz T V ≤ Subgroup.normalizer (u0 T V : Set G) :=
     hKH.trans (hz_le_normalizer_u0 h hMod)
   have huC : u ∈ C := ⟨hu, Subgroup.mem_centralizer_iff.mpr fun q hq => hc q hq⟩
@@ -97,8 +93,8 @@ theorem mem_u0_of_comm (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14
   have hsup : C ⊔ u0 T V = fsuU T V := by
     refine eq_fsuU_of_lt h hMod h63 le_sup_right (sup_le inf_le_left hU0U) ?_ fun e => ?_
     · intro k hk
-      rw [← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr (hKC hk),
-        conjSub_eq_self_iff.mpr (hKU0 hk)]
+      rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKC hk),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKU0 hk)]
     · exact huU0 (e ▸ Subgroup.mem_sup_left huC)
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have h41 := lemma14_7_4_one h h13322 hMod h13314 hV2
@@ -167,7 +163,7 @@ theorem exists_choice (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_
     (h2 : (pCoreOf 2 (hz T V)).relIndex (conjSub (k : G) (F8.Uγ V (hz T V) (g : G)) ⊔
       pCoreOf 2 (hz T V)) = 2) :
     ∃ l ∈ L, l ∈ hz T V ∧ conjSub (l * ((k : G) * g)) (fsuV1 T V) ≤ V₂ ⊔ u0 T V := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨s, hsW, hsQ, -⟩ := N.exists_mem_not_mem h hMod hF h2
   have hZF := N.zα_le h hMod h63 hF h1222 h1332 h1334 h2
   have hFU := N.sup_u0 h hMod h63 hF h1222 h1332 h1334 hsW hsQ

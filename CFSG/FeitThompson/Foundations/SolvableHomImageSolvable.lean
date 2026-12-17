@@ -16,9 +16,4 @@ theorem isSolvable_range (f : G →* K) [Group.IsSolvable G] : Group.IsSolvable 
   refine (Group.isSolvable_def _).2 ⟨r, ?_⟩
   rw [derivedSeries_range_eq f r, hr, Subgroup.map_bot, Subgroup.bot_subgroupOf]
 
-theorem isSolvable_map (f : G →* K) (H : Subgroup G) [Group.IsSolvable H] :
-    Group.IsSolvable (H.map f) := by
-  have := isSolvable_range (f.comp H.subtype)
-  rwa [MonoidHom.range_comp, Subgroup.range_subtype] at this
-
 end CFSG.FeitThompson

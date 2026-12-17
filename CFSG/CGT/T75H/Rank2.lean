@@ -6,6 +6,7 @@ public import CFSG.CGT.T75H.DMax4
 public import CFSG.CGT.T75H.Rank2Stmt
 public import CFSG.CGT.T75H.Setup
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapPair
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
 
 public section
 
@@ -36,7 +37,7 @@ theorem factorization_two_card_mulAut_le
       (Nat.card P).factorization 2 + 1 + f.factorization 2 := by
   have : Finite (MulAut P) := MulEquiv.finite_left
   rw [card_mulAut_eq_of_conj_injective hcj,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
   have h2 : 2 ^ (Nat.card (Outer P)).factorization 2 ≤ 2 ^ (1 + f.factorization 2) := by
     rw [pow_add, pow_one]
     exact hout
@@ -48,12 +49,6 @@ end Centreless
 section Coordinate
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem statedClassicalModel_coordinatePlus {n f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
-    (hn : 4 ≤ n) :
-    StatedClassicalModel (matrixProjectiveDerived (coordinateQuadPlus n K)) .POmegaPlus n 2 f :=
-  ⟨⟨Nat.prime_two, hf, hn⟩, K, inferInstance, inferInstance, hK,
-    ⟨(coordinatePlusWitnessEquiv K (MulEquiv.refl _)).symm⟩⟩
 
 theorem statedClassicalModel_coordinateMinus {n f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     (hn : 4 ≤ n) (h1 : 1 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :

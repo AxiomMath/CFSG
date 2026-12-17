@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatOdd
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Odd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatInputs
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatOdd
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_eq_lieOrder_of_ne_Tits {X : Type} [Group X] {t : StatedLieTag} {n p
       by_cases hp2 : p = 2
       · subst hp2
         exact (Timmesfeld.card_statedClassicalModel_two
-          (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.1 rfl
+          (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.1 rfl
       · exact GH74.card_of_lieModel_PSU (by omega) hp2 h
     rw [hc, ordTwistedA, Nat.sub_add_cancel (by omega : 1 ≤ n), mul_comm (n - 1) n,
       Finset.prod_congr rfl fun i _ =>
@@ -46,20 +47,20 @@ theorem card_eq_lieOrder_of_ne_Tits {X : Type} [Group X] {t : StatedLieTag} {n p
       by_cases hp2 : p = 2
       · subst hp2
         exact (Timmesfeld.card_statedClassicalModel_two
-          (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.1 rfl
+          (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.1 rfl
       · exact GH74.card_of_lieModel_PSp (by omega) hp2 h
     rw [hc, ordBC, ← sq]
     rfl
   case POmegaOdd =>
     obtain ⟨-, -, hn, hp2⟩ := hadm
     have hc := (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.2.1 rfl
     have hodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
-    rw [hc, ordBC, ClassicalInvolution.gcd_two_sub_one_of_odd hodd, ← sq]
+    rw [hc, ordBC, gcd_two_sub_one_of_odd hodd, ← sq]
     rfl
   case POmegaPlus =>
     obtain ⟨-, -, hn⟩ := hadm
-    have hsc := GH74.statedClassicalModel_of_lieModel (by omega) h
+    have hsc := LieModel.statedClassicalModel_of_ne_zero (by omega) h
     have hc : Nat.card X = ordD n (p ^ f) := by
       by_cases hp2 : p = 2
       · subst hp2
@@ -69,7 +70,7 @@ theorem card_eq_lieOrder_of_ne_Tits {X : Type} [Group X] {t : StatedLieTag} {n p
     rfl
   case POmegaMinus =>
     obtain ⟨-, -, hn⟩ := hadm
-    have hsc := GH74.statedClassicalModel_of_lieModel (by omega) h
+    have hsc := LieModel.statedClassicalModel_of_ne_zero (by omega) h
     have hc : Nat.card X = ordTwistedD n (p ^ f) := by
       by_cases hp2 : p = 2
       · subst hp2
@@ -79,30 +80,30 @@ theorem card_eq_lieOrder_of_ne_Tits {X : Type} [Group X] {t : StatedLieTag} {n p
     rfl
   case G2 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).1 rfl, ordG2]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).1 rfl, ordG2]
     simp only [lieOrderNumerator, lieOrderDivisor, Nat.div_one]
   case F4 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.1 rfl, ordF4]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.1 rfl, ordF4]
     simp only [lieOrderNumerator, lieOrderDivisor, Nat.div_one]
   case E6 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.2.1 rfl, ordE6]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.2.1 rfl, ordE6]
     rfl
   case E7 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.2.2.1 rfl, ordE7]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.2.2.1 rfl, ordE7]
     rfl
   case E8 =>
     rw [(Timmesfeld.card_chevalleyExceptionalModel_untwisted
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)).2.2.2.2 rfl, ordE8]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)).2.2.2.2 rfl, ordE8]
     simp only [lieOrderNumerator, lieOrderDivisor, Nat.div_one]
   case twistedE6 =>
     rw [ClassicalInvolution.card_of_twistedChevalleyModel_E6 hp hf
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h).2, ordTwistedE6]
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h).2, ordTwistedE6]
     rfl
   case trialityD4 =>
-    have hce := GH74.chevalleyExceptionalModel_of_lieModel (by decide) h
+    have hce := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h
     have hc : Nat.card X = ordTrialityD4 (p ^ f) := by
       by_cases hp2 : p = 2
       · subst hp2
@@ -145,7 +146,7 @@ theorem card_mul_lieOrderDivisor_of_ne_Tits {X : Type} [Group X] {t : StatedLieT
 theorem eq_of_lieModel_two_of_oddLieType_of_ne_Tits {X : Type} [Group X] {t : StatedLieTag}
     {n f : ℕ} (hX : LieModel X t n 2 f) (hT : t ≠ .Tits) (hodd : OddLieType X) :
     (t = .PSL ∧ n = 2 ∧ f = 2) ∨ (t = .PSL ∧ n = 3 ∧ f = 1) ∨ (t = .PSU ∧ n = 4 ∧ f = 1) := by
-  have hadm := statedLieAdmissible_of_lieModel hX
+  have hadm := LieModel.admissible hX
   obtain ⟨t', n', p, g, -, hp2, hadm', hY⟩ := hodd
   have hT' : t' ≠ .Tits := by
     rintro rfl

@@ -2,6 +2,10 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Infrastructure
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.lemma_3_3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG
 end CFSG
@@ -270,23 +274,6 @@ theorem CFSG.fittingSubgroup_eq_top_of_proper_characteristic_fixed
       exact hFfix x.2 a
   obtain ⟨a, ha⟩ := exists_ne (1 : A)
   exact ha (htrivA a)
-
-theorem CFSG.exists_maximal_characteristic_abelian_subgroup_local
-    {G : Type*} [Group G] [Finite G] :
-    ∃ A : Subgroup G,
-      A.Characteristic ∧
-        IsMulCommutative A ∧
-        ∀ B : Subgroup G, B.Characteristic → IsMulCommutative B → A ≤ B → B = A := by
-  classical
-  let s : Set (Subgroup G) := {A | A.Characteristic ∧ IsMulCommutative A}
-  have hsfin : s.Finite := Set.toFinite s
-  have hsne : s.Nonempty := by
-    refine ⟨⊥, ?_⟩
-    constructor <;> infer_instance
-  obtain ⟨A, hAmax⟩ := hsfin.exists_maximal hsne
-  refine ⟨A, hAmax.1.1, hAmax.1.2, ?_⟩
-  intro B hBchar hBcomm hAB
-  exact le_antisymm (hAmax.2 ⟨hBchar, hBcomm⟩ hAB) hAB
 
 theorem CFSG.actsTrivially_of_proper_centralizer_maximal_characteristic_abelian_local
     {K A : Type*} [Group K] [Finite K] [Nontrivial K] [Group A] [Finite A]
@@ -639,28 +626,6 @@ theorem CFSG.faithfulSMul_of_prime_order_of_not_actsTrivially {A G : Type*} [Gro
   simpa using ha_bot
 
 
-theorem CFSG.map_subtype_le_normalizer_of_normal {G : Type*} [Group G]
-    (K : Subgroup G) (H : Subgroup K) [H.Normal] :
-    K ≤ Subgroup.normalizer (H.map K.subtype) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rcases hx with ⟨h, hhH, rfl⟩
-    exact Subgroup.mem_map_of_mem K.subtype
-      ((inferInstance : H.Normal).conj_mem h hhH ⟨k, hk⟩)
-  · intro hx
-    rcases hx with ⟨h, hhH, hhx⟩
-    refine ⟨(⟨k, hk⟩)⁻¹ * h * ⟨k, hk⟩, ?_, ?_⟩
-    · simpa using (inferInstance : H.Normal).conj_mem h hhH ((⟨k, hk⟩ : K)⁻¹)
-    · calc
-        (((⟨k, hk⟩)⁻¹ * h * ⟨k, hk⟩ : K) : G) = k⁻¹ * ((h : K) : G) * k := by rfl
-        _ = k⁻¹ * (k * x * k⁻¹) * k := by
-          have hhx' : (h : G) = k * x * k⁻¹ := hhx
-          rw [hhx']
-        _ = x := by simp [mul_assoc]
-
 
 universe uG uF uV
 
@@ -720,7 +685,7 @@ theorem CFSG.theorem_3_4_quotient_step {G : Type uG} [Group G] [Finite G] {F : T
       hind (K.map q) (R.map q) ρq
         (natCard_map_mk'_lt_of_ne_bot K N hN_le_K hN_ne_bot)
         (by infer_instance)
-        (odd_of_card_dvd hodd hcard_quot_dvd)
+        (Odd.of_dvd_nat hodd hcard_quot_dvd)
         hKmap_normal
         (isComplement'_map_mk'_of_le_isComplement' K R N hN_le_K hKR)
         (coprime_card_map_mk'_of_le_isComplement' K R N hN_le_K hKR hcopKR)
@@ -751,10 +716,10 @@ theorem CFSG.theorem_3_4_subgroup_step {G : Type uG} [Group G] [Finite G] {F : T
   have hdisj : Disjoint H R := hKR.disjoint.mono_left hH_lt.1
   have hcard_sub_dvd : Nat.card S ∣ Nat.card G := Subgroup.card_subgroup_dvd_card S
   have hHsub_lt : Nat.card (H.subgroupOf S) < Nat.card K := by
-    rw [natCard_subgroupOf_eq H S le_sup_left]
+    rw [CFSG.rankThree_card_subgroupOf_eq H S le_sup_left]
     exact natCard_lt_of_subgroup_lt hH_lt
   have hRsub_prime : Nat.Prime (Nat.card (R.subgroupOf S)) := by
-    rw [natCard_subgroupOf_eq R S le_sup_right]
+    rw [CFSG.rankThree_card_subgroupOf_eq R S le_sup_right]
     exact hR_prime
   have hsub_fix : ρS.fixedSubspace (R.subgroupOf S) = ⊥ := by
     simpa [ρS] using
@@ -765,7 +730,7 @@ theorem CFSG.theorem_3_4_subgroup_step {G : Type uG} [Group G] [Finite G] {F : T
       hind (H.subgroupOf S) (R.subgroupOf S) ρS
         hHsub_lt
         (by infer_instance)
-        (odd_of_card_dvd hodd hcard_sub_dvd)
+        (Odd.of_dvd_nat hodd hcard_sub_dvd)
         (normal_subgroupOf_sup_of_conj_mem H R hRinv)
         (isComplement'_subgroupOf_sup_of_disjoint H R hdisj)
         (coprime_card_subgroupOf_sup_of_le H K R hH_lt.1 hcopKR)
@@ -972,7 +937,7 @@ theorem CFSG.theorem_3_4_quotient_center_fixfree_local
       simp [hgfix a]
     have hsolvK : Group.IsSolvable ↥K := by infer_instance
     have htrivK : ActsTrivially (A := ↥R) (G := ↥K) :=
-      proposition_1_6_c (G := ↥K) (A := ↥R) hsolvK hcopKR.symm hcomm₂
+      CFSG.actsTrivially_of_commutatorAction₂_eq_bot_of_solvable_coprime (G := ↥K) (A := ↥R) hsolvK hcopKR.symm hcomm₂
     rcases hnontrivAction with ⟨a, x, hax⟩
     have hfix : (a : G) * (x : G) * (a : G)⁻¹ = x := by
       have hxfix : a • x = x := htrivK a x
@@ -1093,7 +1058,7 @@ theorem CFSG.theorem_3_4_quotient_center_fixfree_local
     have hH'_normal : H'.Normal := by
       let : H.Normal := hH_normal
       have hKnormH' : K ≤ Subgroup.normalizer H' := by
-        simpa [H'] using map_subtype_le_normalizer_of_normal K H
+        simpa [H'] using CFSG.le_normalizer_map_subtype' K H
       refine ⟨?_⟩
       intro x hx g
       rcases hKR.2 g with ⟨⟨⟨k, hkK⟩, ⟨a, haR⟩⟩, hka⟩
@@ -1249,7 +1214,7 @@ public theorem CFSG.subgroupCentralizerIn_map_mk'_eq_map_of_solvable_coprime
       fixedPointSubgroup (↥R) (↥H ⧸ Xsub) =
           (fixedPointSubgroup (↥R) (↥H)).map (QuotientGroup.mk' Xsub) := by
             simpa [Xsub] using
-              proposition_1_5_d (G := ↥H) (A := ↥R) hsolvH hcopHR.symm (π := ∅) Xsub hXsub_inv
+              CFSG.fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := ↥H) (A := ↥R) hsolvH hcopHR.symm (π := ∅) Xsub hXsub_inv
       _ = ((subgroupCentralizerIn H R).subgroupOf H).map (QuotientGroup.mk' Xsub) := by
             rw [hfixedH]
   ext y
@@ -1380,7 +1345,7 @@ theorem CFSG.elementCentralizerIn_map_mk'_eq_map_center_of_solvable_coprime
       fixedPointSubgroup (↥(Subgroup.zpowers r)) (↥K ⧸ Nsub) =
           (fixedPointSubgroup (↥(Subgroup.zpowers r)) (↥K)).map (QuotientGroup.mk' Nsub) := by
             simpa [Nsub] using
-              proposition_1_5_d (G := ↥K) (A := ↥(Subgroup.zpowers r)) hsolvK hcop_zpow
+              CFSG.fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := ↥K) (A := ↥(Subgroup.zpowers r)) hsolvK hcop_zpow
                 (π := ∅) Nsub hNsub_inv
       _ = (Subgroup.center (↥K)).map (QuotientGroup.mk' Nsub) := by rw [hfixedK]
   ext y
@@ -1770,115 +1735,19 @@ theorem CFSG.isExtraspecial_of_commutator_le_center_of_exponent_eq_of_faithful_i
         isElementaryAbelian_quotient_center_of_commutator_le_center_of_exponent_eq hcomm hexp
       quotient_nontrivial := quotient_center_nontrivial_of_not_isMulCommutative hcommK }
 
-private theorem CFSG.center_le_of_normal_ne_bot_of_commutator_le_center_of_prime_center_local
-    {K : Type*} [Group K] [Finite K] {q : ℕ} [Fact q.Prime]
-    (hcomm : commutator K ≤ Subgroup.center K)
-    (hcenter : Nat.card (Subgroup.center K) = q)
-    {N : Subgroup K} [N.Normal] (hN_ne_bot : N ≠ ⊥) :
-    Subgroup.center K ≤ N := by
-  by_cases hN_center : N ≤ Subgroup.center K
-  · exact
-      center_le_of_le_center_ne_bot_of_prime_center_local hcenter hN_center hN_ne_bot
-  · let C : Subgroup K := ⁅N, (⊤ : Subgroup K)⁆
-    have hC_le_N : C ≤ N := by
-      exact Subgroup.commutator_le_left (H₁ := N) (H₂ := (⊤ : Subgroup K))
-    have hC_le_center : C ≤ Subgroup.center K := by
-      exact (Subgroup.commutator_mono (show N ≤ (⊤ : Subgroup K) by exact le_top) le_rfl).trans
-        hcomm
-    have hC_ne_bot : C ≠ ⊥ := by
-      intro hC_eq_bot
-      have hN_le_center : N ≤ Subgroup.center K := by
-        have hN_le_centralizer : N ≤ Subgroup.centralizer ((⊤ : Subgroup K) : Set K) := by
-          exact (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hC_eq_bot
-        simpa [Subgroup.centralizer_univ] using hN_le_centralizer
-      exact hN_center hN_le_center
-    exact
-      le_trans
-        (center_le_of_le_center_ne_bot_of_prime_center_local hcenter hC_le_center hC_ne_bot)
-        hC_le_N
-
-private lemma CFSG.commutatorElement_mem_center_of_commutator_le_center_local
-    {G : Type*} [Group G] (hcomm : commutator G ≤ Subgroup.center G) (x y : G) :
-    ⁅x, y⁆ ∈ Subgroup.center G := by
-  exact
-    hcomm <|
-      Subgroup.commutator_mem_commutator (H₁ := (⊤ : Subgroup G)) (H₂ := (⊤ : Subgroup G))
-        (show x ∈ (⊤ : Subgroup G) by trivial) (show y ∈ (⊤ : Subgroup G) by trivial)
-
-lemma CFSG.commutatorElement_eq_one_of_mem_center_right_local
-    {G : Type*} [Group G] {x z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅x, z⁆ = 1 := by
-  exact commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz x)
-
-lemma CFSG.commutatorElement_eq_one_of_mem_center_left_local
-    {G : Type*} [Group G] {x z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅z, x⁆ = 1 := by
-  exact commutatorElement_eq_one_iff_mul_comm.mpr ((Subgroup.mem_center_iff.mp hz x).symm)
-
-lemma CFSG.commutatorElement_mul_left_of_commutator_le_center_local
-    {K : Type*} [Group K] (hcomm : commutator K ≤ Subgroup.center K) (x y z : K) :
-    ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
-  have hyz_cent : ⁅y, z⁆ ∈ Subgroup.center K :=
-    commutatorElement_mem_center_of_commutator_le_center_local hcomm y z
-  have hleft :
-      x * ⁅y, z⁆ * x⁻¹ = ⁅y, z⁆ := by
-    calc
-      x * ⁅y, z⁆ * x⁻¹ = (⁅y, z⁆ * x) * x⁻¹ := by
-        rw [(Subgroup.mem_center_iff.mp hyz_cent x).symm]
-      _ = ⁅y, z⁆ := by simp [mul_assoc]
-  have hEq : ⁅x * y, z⁆ * ⁅z, x⁆ = ⁅y, z⁆ := by
-    calc
-      ⁅x * y, z⁆ * ⁅z, x⁆ = x * ⁅y, z⁆ * x⁻¹ := by
-        simp [commutatorElement_def, mul_assoc]
-      _ = ⁅y, z⁆ := hleft
-  have hyz_comm : ⁅y, z⁆ * ⁅x, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ :=
-    ((Subgroup.mem_center_iff.mp hyz_cent) ⁅x, z⁆).symm
-  have hzx_one : ⁅z, x⁆ * ⁅x, z⁆ = 1 := by
-    simpa [commutatorElement_inv] using (mul_inv_cancel (⁅z, x⁆))
-  calc
-    ⁅x * y, z⁆ = ⁅x * y, z⁆ * 1 := by simp
-    _ = ⁅x * y, z⁆ * (⁅z, x⁆ * ⁅x, z⁆) := by rw [hzx_one]
-    _ = (⁅x * y, z⁆ * ⁅z, x⁆) * ⁅x, z⁆ := by simp [mul_assoc]
-    _ = ⁅y, z⁆ * ⁅x, z⁆ := by rw [hEq]
-    _ = ⁅x, z⁆ * ⁅y, z⁆ := hyz_comm
-
-lemma CFSG.commutatorElement_mul_right_of_commutator_le_center_local
-    {K : Type*} [Group K] (hcomm : commutator K ≤ Subgroup.center K) (x y z : K) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  have hxz_cent : ⁅x, z⁆ ∈ Subgroup.center K :=
-    commutatorElement_mem_center_of_commutator_le_center_local hcomm x z
-  have hright :
-      y * ⁅x, z⁆ * y⁻¹ = ⁅x, z⁆ := by
-    calc
-      y * ⁅x, z⁆ * y⁻¹ = (⁅x, z⁆ * y) * y⁻¹ := by
-        rw [(Subgroup.mem_center_iff.mp hxz_cent y).symm]
-      _ = ⁅x, z⁆ := by simp [mul_assoc]
-  have hEq : ⁅y, x⁆ * ⁅x, y * z⁆ = ⁅x, z⁆ := by
-    calc
-      ⁅y, x⁆ * ⁅x, y * z⁆ = y * ⁅x, z⁆ * y⁻¹ := by
-        simp [commutatorElement_def, mul_assoc]
-      _ = ⁅x, z⁆ := hright
-  have hxyx_one : ⁅x, y⁆ * ⁅y, x⁆ = 1 := by
-    simpa [commutatorElement_inv] using (mul_inv_cancel (⁅x, y⁆))
-  calc
-    ⁅x, y * z⁆ = 1 * ⁅x, y * z⁆ := by simp
-    _ = (⁅x, y⁆ * ⁅y, x⁆) * ⁅x, y * z⁆ := by rw [hxyx_one]
-    _ = ⁅x, y⁆ * (⁅y, x⁆ * ⁅x, y * z⁆) := by simp [mul_assoc]
-    _ = ⁅x, y⁆ * ⁅x, z⁆ := by rw [hEq]
-
 lemma CFSG.commutatorElement_mul_center_right_left_invariant_local
     {K : Type*} [Group K] (hcomm : commutator K ≤ Subgroup.center K)
     {x y z : K} (hz : z ∈ Subgroup.center K) :
     ⁅x * z, y⁆ = ⁅x, y⁆ := by
   rw [commutatorElement_mul_left_of_commutator_le_center_local hcomm x z y,
-    commutatorElement_eq_one_of_mem_center_left_local hz, mul_one]
+    FeitThompson.commutatorElement_left_eq_one_of_mem_center hz, mul_one]
 
 lemma CFSG.commutatorElement_mul_center_right_right_invariant_local
     {K : Type*} [Group K] (hcomm : commutator K ≤ Subgroup.center K)
     {x y z : K} (hz : z ∈ Subgroup.center K) :
     ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_right_of_commutator_le_center_local hcomm x y z,
-    commutatorElement_eq_one_of_mem_center_right_local hz, mul_one]
+  rw [CFSG.commutatorElement_mul_right_of_commutator_le_center_local hcomm x y z,
+    TBSBaer.commutator_eq_one_of_right_mem_center hz, mul_one]
 
 theorem CFSG.natCard_eq_prime_pow_succ_of_isExtraspecial_local
     {q : ℕ} [Fact q.Prime] {K : Type*} [Group K] [Finite K] [IsExtraspecial q K] {n : ℕ}
@@ -1909,7 +1778,7 @@ noncomputable def CFSG.extraspecialCenterPairingRaw
   centerAddEquivZMod_local (q := q) (K := K)
     (Additive.ofMul
       ⟨⁅x, y⁆,
-        commutatorElement_mem_center_of_commutator_le_center_local
+        CFSG.central_of_class
           (commutator_le_center_of_isExtraspecial_local (q := q) (K := K)) x y⟩)
 
 theorem CFSG.extraspecialCenterPairingRaw_mul_center_left
@@ -1955,7 +1824,7 @@ theorem CFSG.extraspecialCenterPairingRaw_mul_right
   rw [← e.map_add]
   congr 1
   ext
-  simp [commutatorElement_mul_right_of_commutator_le_center_local
+  simp [CFSG.commutatorElement_mul_right_of_commutator_le_center_local
       (commutator_le_center_of_isExtraspecial_local (q := q) (K := K))]
 
 noncomputable def CFSG.extraspecialCenterPairing
@@ -1993,33 +1862,6 @@ theorem CFSG.odd_ne_prime_pow_add_one_local {h q n : ℕ} [Fact q.Prime] (hh : O
   rcases hqpow_odd with ⟨b, hb⟩
   rw [hEq, hb] at ha
   omega
-
-theorem CFSG.even_finrank_of_isAlt_nondegenerate_local
-    {K : Type*} [Field K] [Invertible (2 : K)] {V : Type*}
-    [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    (B : LinearMap.BilinForm K V) (hAlt : B.IsAlt) (hNondeg : B.Nondegenerate) :
-    Even (Module.finrank K V) := by
-  by_contra hEven
-  have hOdd : Odd (Module.finrank K V) := Nat.not_even_iff_odd.mp hEven
-  let b := Module.finBasis K V
-  let A := LinearMap.BilinForm.toMatrix b B
-  have hA_transpose : A.transpose = -A := by
-    ext i j
-    simp [A, hAlt.neg_eq (b i) (b j)]
-  have hdet_ne_zero : Matrix.det A ≠ 0 :=
-    Matrix.Nondegenerate.det_ne_zero (LinearMap.BilinForm.Nondegenerate.toMatrix hNondeg b)
-  have hdet_eq : Matrix.det A = -Matrix.det A := by
-    calc
-      Matrix.det A = Matrix.det A.transpose := by rw [Matrix.det_transpose]
-      _ = Matrix.det (-A) := by rw [hA_transpose]
-      _ = (-1 : K) ^ Fintype.card (Fin (Module.finrank K V)) * Matrix.det A := by
-        rw [Matrix.det_neg]
-      _ = -Matrix.det A := by
-        simp [hOdd.neg_one_pow]
-  have htwo : (2 : K) * Matrix.det A = 0 := by
-    have hsum := congrArg (fun x : K => x + Matrix.det A) hdet_eq
-    simpa [two_mul, add_comm, add_left_comm, add_assoc] using hsum
-  exact hdet_ne_zero ((mul_eq_zero.mp htwo).resolve_left two_ne_zero)
 
 theorem CFSG.exists_natCard_eq_prime_pow_two_mul_add_one_of_isExtraspecial_local
     {q : ℕ} [Fact q.Prime] {K : Type*} [Group K] [Finite K] [IsExtraspecial q K]
@@ -2145,7 +1987,7 @@ theorem CFSG.exists_natCard_eq_prime_pow_two_mul_add_one_of_isExtraspecial_local
       have hy' :
           (Additive.ofMul
             ⟨⁅x, y⁆,
-              commutatorElement_mem_center_of_commutator_le_center_local
+              CFSG.central_of_class
                 (commutator_le_center_of_isExtraspecial_local (q := q) (K := K)) x y⟩ :
             Additive (Subgroup.center K)) = 0 := by
         apply (centerAddEquivZMod_local (q := q) (K := K)).injective
@@ -2159,7 +2001,7 @@ theorem CFSG.exists_natCard_eq_prime_pow_two_mul_add_one_of_isExtraspecial_local
     exact hqone
   have hNondeg : B.Nondegenerate := LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft hSep
   have hEven : Even (Module.finrank (ZMod q) Q) :=
-    even_finrank_of_isAlt_nondegenerate_local (K := ZMod q) (V := Q) B hAlt hNondeg
+    CFSG.even_finrank_of_isAlt_nondegenerate_local (K := ZMod q) (V := Q) B hAlt hNondeg
   have hcardQ :
       Nat.card Qmul = q ^ Module.finrank (ZMod q) Q := by
     calc
@@ -2209,12 +2051,12 @@ theorem CFSG.theorem_3_4_extraspecial_faithful_center_fixedpoints_of_isExtraspec
     rw [hcardK]
     exact dvd_pow_self q (by positivity)
   have hq_odd : Odd q := by
-    exact odd_of_card_dvd hodd (dvd_trans hq_dvdK (Subgroup.card_subgroup_dvd_card K))
+    exact Odd.of_dvd_nat hodd (dvd_trans hq_dvdK (Subgroup.card_subgroup_dvd_card K))
   have hq_ne_two : q ≠ 2 := by
     intro hq_two
     have : ¬ Odd 2 := by decide
     exact this (hq_two ▸ hq_odd)
-  have hR_odd : Odd (Nat.card R) := odd_of_card_dvd hodd (Subgroup.card_subgroup_dvd_card R)
+  have hR_odd : Odd (Nat.card R) := Odd.of_dvd_nat hodd (Subgroup.card_subgroup_dvd_card R)
   let : Fact (Nat.Prime (Nat.card R)) := ⟨hR_prime⟩
   have : IsCyclic ↥R := isCyclic_of_prime_card (p := Nat.card R) rfl
   have hcentralizer :
@@ -2362,7 +2204,7 @@ theorem CFSG.theorem_3_4_extraspecial_faithful_center_fixedpoints
         K ρ hirr hfaithful hcommK hcomm hexp hZ_central
     let : IsExtraspecial q ↥K := hK_extraspecial
     have hq_odd : Odd q := by
-      exact odd_of_card_dvd hodd (dvd_trans hqdvdK (Subgroup.card_subgroup_dvd_card K))
+      exact Odd.of_dvd_nat hodd (dvd_trans hqdvdK (Subgroup.card_subgroup_dvd_card K))
     obtain ⟨n, hcardK⟩ :=
       exists_natCard_eq_prime_pow_two_mul_add_one_of_isExtraspecial_local (q := q) (K := ↥K)
         hq_odd
@@ -2410,7 +2252,7 @@ theorem CFSG.theorem_3_4_extraspecial_faithful_center_fixedpoints
       exact hRq_prime.ne_one ((Subgroup.eq_bot_iff_card (H := Rq)).1 hRq_bot)
     let : Nontrivial ↥Rq := Rq.nontrivial_iff_ne_bot.mpr hRq_ne_bot
     have hodd_qG : Odd (Nat.card (G ⧸ ρ.ker)) := by
-      exact odd_of_card_dvd hodd (Subgroup.card_quotient_dvd_card (s := ρ.ker))
+      exact Odd.of_dvd_nat hodd (Subgroup.card_quotient_dvd_card (s := ρ.ker))
     have hchar_qG :
         ringChar F = 0 ∨
           (Nat.Prime (ringChar F) ∧ Nat.Coprime (ringChar F) (Nat.card (G ⧸ ρ.ker))) := by
@@ -2600,7 +2442,7 @@ theorem CFSG.theorem_3_4_extraspecial_faithful_center_fixedpoints
       rw [hcardKqq]
       exact dvd_pow_self q (Nat.ne_of_gt hnKq_pos)
     have hq_odd : Odd q := by
-      exact odd_of_card_dvd hodd_qG (dvd_trans hqdvdKq (Subgroup.card_subgroup_dvd_card Kq))
+      exact Odd.of_dvd_nat hodd_qG (dvd_trans hqdvdKq (Subgroup.card_subgroup_dvd_card Kq))
     have hcenterKq_card : Nat.card ((Subgroup.center (↥Kq)).map Kq.subtype) = q := by
       calc
         Nat.card ((Subgroup.center (↥Kq)).map Kq.subtype) = Nat.card (Subgroup.center (↥Kq)) := by
@@ -2682,7 +2524,7 @@ theorem CFSG.theorem_3_4_theorem_2_5_replacement {G : Type uG} [Group G] [Finite
       (ρ := ρ) (R := R) (H := C) hfixR hC_nontrivial
   let ρm := (Subrepresentation.ofSubmodule' m).toRepresentation
   have hirr : Representation.IsIrreducible ρm :=
-    irreducible_of_ofSubmodule'_simple (ρ := ρ) hm_simple
+    CFSG.irreducible_subrepresentation_of_simple_asModuleSubmodule (ρ := ρ) hm_simple
   exact
     theorem_3_4_extraspecial_faithful_center_fixedpoints K R ρm hind hsolvG hodd hK_normal hKR
       hcopKR hR_prime hm_fix hchar hcommK hcomm hexp hcent_r hirr hm_C_nontrivial
@@ -2763,7 +2605,7 @@ theorem CFSG.theorem_3_4_faithful_endpoint {G : Type uG} [Group G] [Finite G] {F
     have : Fact q.Prime := ⟨hq_prime⟩
     have : Fact (IsPGroup q ↥K) := ⟨hq_pgroup⟩
     have hKcard_dvd : Nat.card K ∣ Nat.card G := Subgroup.card_subgroup_dvd_card K
-    have hoddK : Odd (Nat.card K) := odd_of_card_dvd hodd hKcard_dvd
+    have hoddK : Odd (Nat.card K) := Odd.of_dvd_nat hodd hKcard_dvd
     have hqdvdK : q ∣ Nat.card K := by
       obtain ⟨nK, hnK_pos, hcardKq⟩ :=
         (IsPGroup.nontrivial_iff_card (p := q) (G := ↥K) (hG := hq_pgroup)).mp inferInstance
@@ -2991,7 +2833,7 @@ theorem CFSG.theorem_3_4_faithful_endpoint {G : Type uG} [Group G] [Finite G] {F
         apply Subtype.ext
         simpa [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe, hRK] using hcontra a x
       obtain ⟨E, hEchar, hEcomm, hEmax⟩ :=
-        exists_maximal_characteristic_abelian_subgroup_local (G := ↥K)
+        CFSG.exists_maximal_characteristic_abelian_subgroup (G := ↥K)
       by_cases hcentE : Subgroup.centralizer (E : Set ↥K) = ⊤
       · let Z : Subgroup ↥K := Subgroup.center (↥K)
         have hE_le_Z : E ≤ Z := by
@@ -3268,7 +3110,7 @@ public theorem CFSG.exists_inner_of_fix_center_and_quotient_of_isExtraspecial_lo
       have hy' :
           (Additive.ofMul
             ⟨⁅x, y⁆,
-              commutatorElement_mem_center_of_commutator_le_center_local
+              CFSG.central_of_class
                 (commutator_le_center_of_isExtraspecial_local (q := q) (K := K)) x y⟩ :
             Additive (Subgroup.center K)) = 0 := by
         apply (centerAddEquivZMod_local (q := q) (K := K)).injective
@@ -3296,17 +3138,40 @@ public theorem CFSG.exists_inner_of_fix_center_and_quotient_of_isExtraspecial_lo
           Additive (Subgroup.center K)) =
         Additive.ofMul
           ⟨⁅s, x⁆,
-            commutatorElement_mem_center_of_commutator_le_center_local
+            CFSG.central_of_class
               (commutator_le_center_of_isExtraspecial_local (q := q) (K := K)) s x⟩ := by
     apply (centerAddEquivZMod_local (q := q) (K := K)).injective
     simpa [f, c, cRaw, hsbar_eq, hB_mk, extraspecialCenterPairingRaw] using hdual.symm
   have hdelta : x⁻¹ * α x = ⁅s, x⁆ := by
     simpa using congrArg Additive.toMul hcomm_eq
   have hsx_center : ⁅s, x⁆ ∈ Subgroup.center K :=
-    commutatorElement_mem_center_of_commutator_le_center_local
+    CFSG.central_of_class
       (commutator_le_center_of_isExtraspecial_local (q := q) (K := K)) s x
   calc
     α x = x * (x⁻¹ * α x) := by group
     _ = x * ⁅s, x⁆ := by rw [hdelta]
     _ = ⁅s, x⁆ * x := by rw [((Subgroup.mem_center_iff.mp hsx_center) x).symm]
     _ = s * x * s⁻¹ := by simp [commutatorElement_def, mul_assoc]
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KTabA
+
+public theorem exists_ne_zero_one {K : Type*} [Field K] [Finite K] (hK : 2 < Nat.card K) :
+    ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
+  classical
+  let : Fintype K := Fintype.ofFinite K
+  by_contra h
+  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
+    intro x _
+    by_cases hx0 : x = 0
+    · simp [hx0]
+    · have hx1 : x = 1 := by
+        by_contra hx1
+        exact h ⟨x, hx0, hx1⟩
+      simp [hx1]
+  have hle : Fintype.card K ≤ 2 := by
+    have := Finset.card_le_card hsub
+    rwa [Finset.card_univ, Finset.card_pair (zero_ne_one (α := K))] at this
+  rw [Nat.card_eq_fintype_card] at hK
+  omega
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.KTabA

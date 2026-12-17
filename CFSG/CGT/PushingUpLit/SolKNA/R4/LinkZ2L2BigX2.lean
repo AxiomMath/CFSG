@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigDefs
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAlg
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.QuatAut
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -90,13 +93,13 @@ theorem involution_cases (hr : 4 ≤ r) {g : G} (hg : ∀ q ∈ Q, g * q * g⁻�
             (QuaternionGroup.a ((2 ^ (r - 3) : ℕ) : ZMod (2 * 2 ^ (r - 2))))⁻¹ := by
       intro x
       rcases x with i | j
-      · rw [ha i, hα1, one_mul, Alg.inv_a, QuaternionGroup.a_mul_a, QuaternionGroup.a_mul_a]
+      · rw [ha i, hα1, one_mul, inv_a, QuaternionGroup.a_mul_a, QuaternionGroup.a_mul_a]
         congr 1
         ring
-      · rw [hxa j, hβn, hα1, one_mul, Alg.inv_a, QuaternionGroup.a_mul_xa,
+      · rw [hxa j, hβn, hα1, one_mul, inv_a, QuaternionGroup.a_mul_xa,
           QuaternionGroup.xa_mul_a]
         congr 1
-        linear_combination hk + (Alg.n_add_n (n := 2 ^ (r - 2)))
+        linear_combination hk + (n_add_n (n := 2 ^ (r - 2)))
     have hzeta : ∀ x : QuaternionGroup (2 ^ (r - 2)),
         zeta e * ((e.symm x : ↥Q) : G) * (zeta e)⁻¹ =
           ((e.symm (QuaternionGroup.a ((2 ^ (r - 3) : ℕ) : ZMod (2 * 2 ^ (r - 2))) * x *

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.HS3850.H2CChecks
 public import Certificates.Kernel.HS3850.Facts25371
 public import CFSG.Certificates.Kernel.Spor.MulHTSound
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
 
 set_option maxRecDepth 400000
 
@@ -14,9 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.HSAutN 
 open CFSG.KD.LQT.C4126 CFSG.KS.MulH CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open CFSG.ComponentClassification.HarrisLit.N36.HS2C
-
-theorem hc_eq {k : Nat} (hk : k < 43) : hsCentTbl k = tabT (unpack 3850 12 (HC.F k)) := by
-  rw [← (CFSG.KD.HS3850.cent_parts hk).1, tabT_natArr]
 
 theorem cHC {k : Nat} (hk : k < 43) : Cn (HC.F k) := (CFSG.KD.HS3850.cent_parts hk).2
 
@@ -71,16 +69,16 @@ theorem hs2CCheck_true : hs2CCheck = true := by
   have c25 := cHC (k := 25) (by norm_num)
   have c26 := cHC (k := 26) (by norm_num)
   have c28 := cHC (k := 28) (by norm_num)
-  have et : t2C = tabT (unpack 3850 12 (HC.F 21)) := hc_eq (by norm_num)
-  have ey7 : y7 = tabT (unpack 3850 12 (HC.F 28)) := hc_eq (by norm_num)
-  have ey5 : y5 = tabT (unpack 3850 12 (HC.F 26)) := hc_eq (by norm_num)
+  have et : t2C = tabT (unpack 3850 12 (HC.F 21)) := CFSG.KD.LQT.TB.cent_tab (by norm_num)
+  have ey7 : y7 = tabT (unpack 3850 12 (HC.F 28)) := CFSG.KD.LQT.TB.cent_tab (by norm_num)
+  have ey5 : y5 = tabT (unpack 3850 12 (HC.F 26)) := CFSG.KD.LQT.TB.cent_tab (by norm_num)
   have eg7 : g7 = tabT (unpack 3850 12 G7) := by
     unfold g7
-    rw [hc_eq (k := 23) (by norm_num), hc_eq (k := 24) (by norm_num), compT_unpack c23 c24]
+    rw [CFSG.KD.LQT.TB.cent_tab (k := 23) (by norm_num), CFSG.KD.LQT.TB.cent_tab (k := 24) (by norm_num), compT_unpack c23 c24]
     rfl
   have eg5 : g5 = tabT (unpack 3850 12 G5) := by
     unfold g5
-    rw [hc_eq (k := 25) (by norm_num), hc_eq (k := 23) (by norm_num), compT_unpack c25 c23]
+    rw [CFSG.KD.LQT.TB.cent_tab (k := 25) (by norm_num), CFSG.KD.LQT.TB.cent_tab (k := 23) (by norm_num), compT_unpack c25 c23]
     rfl
   have eig7 : invT 3850 g7 = tabT (unpack 3850 12 (pinv G7)) := by
     rw [eg7, invT_unpack (by norm_num) iG7]

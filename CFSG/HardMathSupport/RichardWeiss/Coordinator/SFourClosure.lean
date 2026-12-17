@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.Core
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.SFour.EOffender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,16 +17,6 @@ open CFSG.HardMathSupport.RichardWeiss.Proving
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem' {H : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
 
 theorem le_of_normal_of_swap_mem {α : Type*} [Fintype α] [DecidableEq α] {M L K : Subgroup G}
     (θ : ↥M →* Perm α) (hLM : L ≤ M) (hperf : ⁅L, L⁆ = L)
@@ -126,7 +118,7 @@ theorem le_normalizer_cenS {S L : Subgroup G} {α : Type*} (θ : ↥(L ⊔ S) �
     show g * x * g⁻¹ ∈ Subgroup.centralizer (blockV S L : Set G) ⊓ S
     exact Subgroup.mem_inf.2 ⟨hC, hθS ⟨_, hgx⟩ (hcen ⟨_, hgx⟩ hC)⟩
   intro g hg
-  exact mem_normalizer_of_conj_mem' (key g hg) fun x hx => by
+  exact mem_normalizer_of_conj' (key g hg) fun x hx => by
     simpa using key g⁻¹ (inv_mem hg) x hx
 
 omit [Finite G] in
@@ -182,7 +174,7 @@ theorem commutator_mem_blockV_of_mem_omegaOneCenter {S L : Subgroup G}
       rw [e]
       exact hVn g hg _ (hm' _ hx')
     intro g hg
-    exact mem_normalizer_of_conj_mem' (key g hg) fun m hm => by
+    exact mem_normalizer_of_conj' (key g hg) fun m hm => by
       simpa using key g⁻¹ (inv_mem hg) m hm
   have htK : (t : G) ∈ K₁ := by
     refine ⟨t.2, fun x hx => ?_⟩
@@ -216,7 +208,7 @@ theorem commute_commutator_of_mem_omegaOneCenter {S L : Subgroup G}
   have hMQ : L ⊔ S ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_cenS θ hθS hcen
   have hSZ : S ≤ Subgroup.normalizer (Z₀ : Set G) := fun s hs =>
     CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf _
-      (ExceptionalClosure.mem_normalizer_thompsonJ_of_mem_normalizer (Subgroup.le_normalizer hs))
+      (H13.mem_normalizer_thompsonJ_of_mem_normalizer (Subgroup.le_normalizer hs))
   have hQS : Q ≤ S := inf_le_right
   have hQV : Q ≤ Subgroup.centralizer (V : Set G) := inf_le_left
   have hX₁Z : X₁ ≤ Z₀ := Subgroup.le_normalizer_iff_commutator_le_right.1 (hQS.trans hSZ)
@@ -253,12 +245,12 @@ theorem commute_commutator_of_mem_omegaOneCenter {S L : Subgroup G}
       have : l * y⁻¹ * l⁻¹ = (l * y * l⁻¹)⁻¹ := by group
       rw [this]; exact Subgroup.inv_mem _ hy
   have hLN : L ≤ Subgroup.normalizer (X₁ : Set G) := fun l hl =>
-    mem_normalizer_of_conj_mem' (hLX l hl) fun x hx => by
+    mem_normalizer_of_conj' (hLX l hl) fun x hx => by
       simpa using hLX l⁻¹ (inv_mem hl) x hx
   have hSN : S ≤ Subgroup.normalizer (X₁ : Set G) := fun s hs =>
-    mem_normalizer_of_conj_mem' (fun x hx => conj_mem_commutator' (hMQ
+    mem_normalizer_of_conj' (fun x hx => conj_mem_commutator_of_normalizer (hMQ
       ((le_sup_right : S ≤ L ⊔ S) hs)) (hSZ hs) hx) fun x hx => by
-      simpa using conj_mem_commutator' (hMQ ((le_sup_right : S ≤ L ⊔ S) (inv_mem hs)))
+      simpa using conj_mem_commutator_of_normalizer (hMQ ((le_sup_right : S ≤ L ⊔ S) (inv_mem hs)))
         (hSZ (inv_mem hs)) hx
   have hMX : L ⊔ S ≤ Subgroup.normalizer (X₁ : Set G) := sup_le hLN hSN
   set K₂ : Subgroup G := (L ⊔ S) ⊓ Subgroup.centralizer (X₁ : Set G) with hK₂
@@ -276,12 +268,12 @@ theorem commute_commutator_of_mem_omegaOneCenter {S L : Subgroup G}
         _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
         _ = g * c * g⁻¹ * x := by group
     intro g hg
-    exact mem_normalizer_of_conj_mem' (key g hg) fun c hc => by
+    exact mem_normalizer_of_conj' (key g hg) fun c hc => by
       simpa using key g⁻¹ (inv_mem hg) c hc
   have htK : (t : G) ∈ K₂ := by
     refine Subgroup.mem_inf.2 ⟨t.2, Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
     have hxZ := hX₁Z hx
-    have hxZ' : x ∈ centerOf (thompsonJ S) := omegaOneCenterOf_le_centerOf _ hxZ
+    have hxZ' : x ∈ centerOf (thompsonJ S) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hxZ
     have hxC : x ∈ Subgroup.centralizer (thompsonJ S : Set G) := hxZ'.2
     exact (Subgroup.mem_centralizer_iff.1 hxC _ htJ).symm
   have hLK := le_of_normal_of_swap_mem θ (le_sup_left : L ≤ L ⊔ S) hperf

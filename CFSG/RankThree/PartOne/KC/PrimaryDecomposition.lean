@@ -614,3 +614,135 @@ theorem squarefree_minpoly_of_aeval_eq_zero [FiniteDimensional K V] {x : Module.
   hp.squarefree_of_dvd (minpoly.dvd K x hxp)
 
 end CFSG.RankThree.PartOne.KCPrimary
+
+end
+
+namespace CFSG.RankThree.PartOne.KCUnitaryScalar
+open Polynomial
+open Module
+open CFSG.RankThree.PartOne.KCPrimary
+variable {K : Type} [Field K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
+public theorem primaryMultiplicity_X_sub_C (x : Module.End K V) (μ : K) :
+    primaryMultiplicity x (X - C μ) = Module.finrank K (primaryComponent x (X - C μ)) := by
+  have : Fact (Irreducible (X - C μ : K[X])) := ⟨irreducible_X_sub_C μ⟩
+  have h := finrank_primaryComponent x (X - C μ)
+  rw [natDegree_X_sub_C, one_mul] at h
+  exact h.symm
+
+end CFSG.RankThree.PartOne.KCUnitaryScalar
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open CFSG.RankThree.PartOne.KCPrimary
+
+public lemma ggOmegaBlk_adjoin_commute_commutant {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] (x : Module.End K V) :
+    ∀ z ∈ Algebra.adjoin K ({x} : Set (Module.End K V)),
+      ∀ w ∈ commutant x, z * w = w * z := by
+  intro z hz
+  refine Algebra.adjoin_induction (p := fun z _ => ∀ w ∈ commutant x, z * w = w * z)
+    ?_ ?_ ?_ ?_ hz
+  · intro y hy
+    rw [Set.mem_singleton_iff] at hy
+    rw [hy]
+    intro w hw
+    rw [Subalgebra.mem_centralizer_iff] at hw
+    exact hw x (Set.mem_singleton x)
+  · intro c w _
+    exact (Algebra.commute_algebraMap_left c w).eq
+  · intro y z hy hz ihy ihz w hw
+    rw [add_mul, mul_add, ihy w hw, ihz w hw]
+  · intro y z hy hz ihy ihz w hw
+    rw [mul_assoc, ihz w hw, ← mul_assoc, ihy w hw, mul_assoc]
+
+end CFSG.StandardType.ClassicalBlocks
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open Polynomial
+open CFSG.RankThree.PartOne.KCPrimary
+
+public lemma ggOmegaBlk_primaryProjection_mem_adjoin {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] (x : Module.End K V) (a : K[X]) :
+    primaryProjection x a ∈ Algebra.adjoin K ({x} : Set (Module.End K V)) := by
+  unfold primaryProjection
+  exact ((primaryIdempotent x a).aeval x :
+    Algebra.adjoin K ({x} : Set (Module.End K V))).2
+
+end CFSG.StandardType.ClassicalBlocks
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open CFSG.RankThree.PartOne.KCPrimary
+
+public lemma ggOmegaBlk_adjoin_le_commutant {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] (x : Module.End K V) :
+    Algebra.adjoin K ({x} : Set (Module.End K V)) ≤ commutant x := by
+  refine Algebra.adjoin_le ?_
+  intro y hy
+  rw [Set.mem_singleton_iff] at hy
+  rw [hy]
+  exact (mem_commutant x).mpr (Commute.refl x)
+
+end CFSG.StandardType.ClassicalBlocks
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open Polynomial
+open CFSG.RankThree.PartOne.KCPrimary
+
+public lemma ggJS2_primaryProjection_mul_eq_zero {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] [FiniteDimensional K V] {x : Module.End K V} (hsq : Squarefree (minpoly K x))
+    {a b : K[X]} (ha : a ∈ primaryFactors x) (hb : b ∈ primaryFactors x) (hab : a ≠ b) :
+    primaryProjection x a * primaryProjection x b = 0 := by
+  apply LinearMap.ext
+  intro v
+  rw [mul_apply_eq_comp, LinearMap.zero_apply]
+  exact primaryProjection_of_mem_ne hsq ha hb (Ne.symm hab) (primaryProjection_mem hsq hb v)
+
+end CFSG.StandardType.ClassicalBlocks
+
+namespace CFSG.StandardType.A8Coord
+open Polynomial
+open Module
+open CFSG.RankThree.PartOne.KCPrimary
+
+public theorem om6_eigen_of_mem_primaryComponent {K : Type} [Field K] {V : Type}
+    [AddCommGroup V] [Module K V] {x : V ≃ₗ[K] V} {l : K} {v : V}
+    (hv : v ∈ primaryComponent x.toLinearMap (X - C l)) : x v = l • v := by
+  rw [mem_primaryComponent] at hv
+  simpa [sub_eq_zero] using hv
+
+end CFSG.StandardType.A8Coord
+
+namespace CFSG.StandardType
+open CFSG
+open Polynomial
+open CFSG.RankThree.PartOne.KCPrimary
+
+public theorem ggK1Dm_primaryMultiplicity_pos {K V : Type} [Field K] [AddCommGroup V]
+    [Module K V] [FiniteDimensional K V] {x : Module.End K V}
+    (hsq : Squarefree (minpoly K x)) {h : K[X]} (hh : h ∈ primaryFactors x) :
+    0 < primaryMultiplicity x h := by
+  have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
+  have : Nontrivial (primaryComponent x h) :=
+    Submodule.nontrivial_iff_ne_bot.mpr (primaryComponent_ne_bot hsq hh)
+  exact Module.finrank_pos
+
+end CFSG.StandardType
+
+namespace CFSG
+open Polynomial
+open Module
+variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
+
+public theorem aeval_apply_mem {f : Module.End K V} {S : Submodule K V}
+    (hS : ∀ v ∈ S, f v ∈ S) (p : K[X]) {v : V} (hv : v ∈ S) : aeval f p v ∈ S := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => rw [map_add, LinearMap.add_apply]; exact S.add_mem hp hq
+  | monomial n c =>
+    rw [aeval_monomial, mul_apply_eq_comp, Module.algebraMap_end_apply]
+    exact S.smul_mem c (Module.End.pow_apply_mem_of_forall_mem n hS v hv)
+
+end CFSG

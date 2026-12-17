@@ -59,7 +59,7 @@ private theorem fixedPointSubgroup_sylow_eq_map_conj_H14
         (MulAut.conj ((h : ↥(T3H K b c)) :
           MulAut (Multiplicative (T3V K)))).toMonoidHom := by
     rw [hS, Subgroup.map_map, hcomp, ← Subgroup.map_map]
-  rw [hfixV, hSH, fixV_map_conj, t3UH_map_subtype hirr, fixV_map_linMulAut8]
+  rw [hfixV, hSH, Quasithin.H13.fixV_conj627, t3UH_map_subtype hirr, fixV_map_linMulAut8]
 
 theorem exists_map_conj_eq_of_sylow (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (S : Sylow 2 ↥(T3H K b c)) :

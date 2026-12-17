@@ -59,7 +59,7 @@ theorem upperElt_mul_lowerElt_mul_upperElt_mul (g : SpecialLinearGroup (Fin 2) K
   rw [Matrix.det_fin_two] at hdet
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_upperElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    simp [CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two] <;>
     field_simp <;>
     first
       | ring1
@@ -93,14 +93,11 @@ theorem upperUnipotent_sup_map_conj_eq_top {g : SpecialLinearGroup (Fin 2) K}
 theorem lowerElt_one_mul_diagElt_mul_lowerElt_one_apply (a : Kˣ) :
     ((lowerElt K 1 * diagElt a * lowerElt K 1 : SpecialLinearGroup (Fin 2) K) :
       Matrix (Fin 2) (Fin 2) K) 1 0 = a + ((a⁻¹ : Kˣ) : K) := by
-  simp [coe_diagElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [coe_diagElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two]
 
 section CharTwo
 
 variable [CharP K 2]
-
-theorem weylElt_inv_eq : (weylElt K)⁻¹ = weylElt K :=
-  inv_eq_of_mul_eq_one_right weylElt_mul_self
 
 theorem lowerElt_one_mul_self : lowerElt K 1 * lowerElt K 1 = 1 := by
   rw [lowerElt_mul, CharTwo.add_self_eq_zero, lowerElt_zero]
@@ -109,7 +106,7 @@ theorem upperElt_one_mul_lowerElt_one :
     upperElt K 1 * lowerElt K 1 = lowerElt K 1 * weylElt K := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_weylElt, coe_upperElt, coe_lowerElt, Matrix.mul_apply, Fin.sum_univ_two,
+    simp [coe_weylElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply, Fin.sum_univ_two,
       CharTwo.add_self_eq_zero]
 
 theorem val_add_val_inv_ne_zero {a : Kˣ} (ha : a ≠ 1) : (a : K) + ((a⁻¹ : Kˣ) : K) ≠ 0 := by
@@ -196,7 +193,7 @@ theorem mem_of_upperElt_apply_eq {t : K} (ht : t ≠ 0) {x : A}
     calc (ρ (lowerElt K t))⁻¹ y = (ρ (lowerElt K t))⁻¹ (ρ (lowerElt K t) y) := by rw [hl]
       _ = y := MulAut.inv_apply_self _ _ _
   have hy1 : y = 1 :=
-    eq_one_of_mem_of_inv_apply_mem hD (g := lowerElt K t) (by simpa [coe_lowerElt] using ht) hy
+    eq_one_of_mem_of_inv_apply_mem hD (g := lowerElt K t) (by simpa [CFSG.Timmesfeld.ARS.CaseH.val_lowerElt] using ht) hy
       (by rw [hli]; exact hy)
   rw [hy1, map_one, mul_one]
   exact hu
@@ -423,7 +420,7 @@ theorem even_linear_two_half_fixed_module_transitivity {n : ℕ} [CharP K 2]
     have ht : t = 0 := by
       have := congrArg
         (fun g : SpecialLinearGroup (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 1 0) hs
-      simpa [coe_lowerElt, coe_upperElt] using this
+      simpa [CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, CFSG.Timmesfeld.ARS.CaseH.val_upperElt] using this
     rw [ht, upperElt_zero]
   · rw [weylElt_inv_eq]
     exact hc

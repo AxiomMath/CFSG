@@ -8,6 +8,8 @@ public import Mathlib.Data.SetLike.Fintype
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Module.Submodule.Range
+import CFSG.Mathlib.RingTheory.Idempotents
 
 public section
 
@@ -217,34 +219,6 @@ end GroupRing
 section Idempotents
 
 variable {ι : Type*} {k M : Type*} [Ring k] [AddCommGroup M] [Module k M]
-
-private theorem iSupIndep_range_of_orthogonalIdempotents {e : ι → Module.End k M}
-    (he : OrthogonalIdempotents e) : iSupIndep fun i => LinearMap.range (e i) := by
-  rw [iSupIndep_def]
-  intro i
-  rw [Submodule.disjoint_def]
-  intro x hx hx'
-  have hle : (⨆ j, ⨆ (_ : j ≠ i), LinearMap.range (e j)) ≤ LinearMap.ker (e i) := by
-    refine iSup₂_le fun j hj => ?_
-    rintro _ ⟨z, rfl⟩
-    rw [LinearMap.mem_ker, ← mul_apply_eq_comp, he.ortho (Ne.symm hj)]
-    rfl
-  have h0 : e i x = 0 := hle hx'
-  obtain ⟨y, rfl⟩ := hx
-  have hidem : e i (e i y) = e i y := by
-    rw [← mul_apply_eq_comp, (he.idem i).eq]
-  calc e i y = e i (e i y) := hidem.symm
-    _ = 0 := h0
-
-private theorem iSup_range_eq_top_of_sum_eq_one [Fintype ι] {e : ι → Module.End k M}
-    (h : ∑ i, e i = 1) : ⨆ i, LinearMap.range (e i) = ⊤ := by
-  rw [eq_top_iff]
-  intro v _
-  have hv : v = ∑ i, e i v := by
-    have := congrArg (fun f : Module.End k M => f v) h
-    simpa [LinearMap.sum_apply] using this.symm
-  rw [hv]
-  exact Submodule.sum_mem _ fun i _ => Submodule.mem_iSup_of_mem i ⟨v, rfl⟩
 
 private theorem finrank_biSup_eq_sum [DecidableEq ι] {K : Type*} [Field K] [Module K M]
     [FiniteDimensional K M] {S : ι → Submodule K M} (hS : iSupIndep S) (s : Finset ι) :
@@ -718,7 +692,7 @@ theorem finrank_fixedSpace_eq [FiniteDimensional K V] {T : Finset (Hyperplane A 
         exact hv
       · have hUH : ¬ U ≤ H.1 := fun hle => hi (Finset.mem_insert_of_mem
           (Finset.mem_image_of_mem some ((hmem H).mpr ⟨hbot, hle⟩)))
-        obtain ⟨u, huU, huH⟩ := IsConcreteLE.not_le_iff_exists.mp hUH
+        obtain ⟨u, huU, huH⟩ := not_le_iff_exists_mem_notMem.mp hUH
         exact eq_zero_of_mem_weightSpace_of_fixed ρ hp hA hpK huH hv (hfix u huU)
 
 include hp hA hpK in

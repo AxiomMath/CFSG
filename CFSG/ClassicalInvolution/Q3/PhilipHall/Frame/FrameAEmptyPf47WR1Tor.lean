@@ -46,7 +46,7 @@ theorem exists_data (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω) (h
     exact h.1
   obtain ⟨-, -, U', hU', hU'J, hU'N⟩ := hA.1
   have hU'c : U' ≤ J ⊓ Subgroup.centralizer ({z} : Set G) :=
-    le_inf hU'J (Sec6Gen.le_centralizer_of_le_normalizer' hz hU'N)
+    le_inf hU'J (T3.le_centralizer_of_le_normalizer' hz hU'N)
   have hU'2 := Sec6Gen.isPGroup_of_mem_USet hΩ hU'
   obtain ⟨-, -, -, -, -, -, -, -, hU'4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hU'
   obtain ⟨P, hP, hU'P⟩ := IsSylow2In.exists_ge hU'2

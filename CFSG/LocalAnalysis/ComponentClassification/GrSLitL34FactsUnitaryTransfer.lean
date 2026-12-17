@@ -164,7 +164,7 @@ theorem exists_fixed_lift (hxN : x ∈ normalizer (J : Set G)) (hx2 : x * x = 1)
     rw [pow_one, pow_two]
     exact Equiv.ext fun j => Subtype.ext (hinv j.1)
   have : Fintype {j : J // jq J j = e} := Fintype.ofFinite _
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
   obtain ⟨j₀, hj₀⟩ := jq_surjective J e
   have hcardF : Nat.card {j : J // jq J j = e} = Nat.card (pPrimeCore 2 ↥J) := by
     refine Nat.card_congr
@@ -180,13 +180,13 @@ theorem exists_fixed_lift (hxN : x ∈ normalizer (J : Set G)) (hx2 : x * x = 1)
   have hodd : ¬ 2 ∣ Fintype.card {j : J // jq J j = e} := by
     rw [← Nat.card_eq_fintype_card, hcardF]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 pPrimeCore_coprime_card
-  have hne : σ.supportᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  have hne : σ.supportFinsetᶜ.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
     rw [h0, Finset.card_empty] at hmod
     exact hodd (Nat.modEq_zero_iff_dvd.mp hmod.symm)
   obtain ⟨j, hj⟩ := hne
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hj
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hj
   exact ⟨j.1, j.2, congrArg Subtype.val hj⟩
 
 theorem card_centralizer_J (hxN : x ∈ normalizer (J : Set G)) (hx2 : x * x = 1) :

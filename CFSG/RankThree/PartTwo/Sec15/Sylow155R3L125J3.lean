@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerSt
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R3L125Eng
 import CFSG.RankThree.PartTwo.Sec4.Item47Native
 public import CFSG.Sporadic.Schreier.PairJ3CertBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,7 +29,7 @@ private theorem rows_of_mulEquiv_J3
     have hy3 : orderOf ((ψ x : CFSG.Sporadic.Schreier.j3P) : Equiv.Perm (Fin 6156)) = 3 := by
       rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
       exact hx
-    have hcard := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ x
+    have hcard := card_centralizer_of_mulEquiv ψ x
     have h5 : 5 ∣ Nat.card (Subgroup.centralizer
         ({((ψ x : CFSG.Sporadic.Schreier.j3P) : Equiv.Perm (Fin 6156))} :
           Set (Equiv.Perm (Fin 6156))) ⊓ CFSG.Sporadic.Schreier.j3P :
@@ -55,7 +56,7 @@ private theorem rows_of_mulEquiv_J3
       rw [Nat.card_congr eI.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
       decide
     obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := I) 3 (by rw [hI360]; norm_num)
-    refine ⟨I, hIC, CFSG.AGLEmbeddingD2.Wilson.NormalizerAction.perfect_of_equiv_alt6 I eI, u,
+    refine ⟨I, hIC, perfect_of_equiv_alt6 I eI, u,
       u.2, ?_, fun hmem => ?_⟩
     · rw [Subgroup.orderOf_coe]
       exact hu

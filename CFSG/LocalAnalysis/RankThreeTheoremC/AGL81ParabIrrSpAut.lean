@@ -96,13 +96,4 @@ theorem exists_conj_fieldSp_flag_of_three_le [Finite K] [CharP K 2] (hr : 3 ≤ 
     exact hα _ (fieldSp_mem_flagStabilizer (fun i hi => (hI i hi).2) σ⁻¹ hq)
   exact ⟨⟨g, hgQ⟩, σ, hg⟩
 
-theorem exists_frobenius_two_pow [Finite K] [CharP K 2] (σ : K ≃+* K) :
-    ∃ k : ℕ, ∀ a, σ a = a ^ 2 ^ k := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  obtain ⟨k, -, hk⟩ := CFSG.GH74.GLS.Stage2.OddAut.exists_frobenius_pow Nat.prime_two n.pos
-    (by rw [Nat.card_eq_fintype_card]; exact hn) σ
-  exact ⟨k, hk⟩
-
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabIrr.Sp

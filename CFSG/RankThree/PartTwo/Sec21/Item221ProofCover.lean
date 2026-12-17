@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutLift
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofTheta
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -22,7 +25,7 @@ theorem theta_ne_top [Finite G] {L : Subgroup G} (hq : IsQuasisimple L) :
   have hsL : Group.IsSolvable L :=
     Group.isSolvable_of_surjective
       (f := (Subgroup.topEquiv : (⊤ : Subgroup L) ≃* L).toMonoidHom) (MulEquiv.surjective _)
-  have := subsingleton_of_isPerfect_of_isSolvable hq.1 hsL
+  have := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hq.1 hsL
   have : Subsingleton (L ⧸ Subgroup.center L) := Quotient.instSubsingletonQuotient _
   obtain ⟨-, -, a, b, hab⟩ := hq
   exact hab (Subsingleton.elim _ _)
@@ -61,14 +64,11 @@ theorem isPerfect_lBar {L : Subgroup G} (hq : IsQuasisimple L) : Group.IsPerfect
 
 theorem center_lBar_eq_bot {L : Subgroup G} (hq : IsQuasisimple L) [IsSimpleGroup (lBar L)] :
     Subgroup.center (lBar L) = ⊥ :=
-  Item223PrintProof.center_eq_bot_of_isSimpleGroup_of_isPerfect (isPerfect_lBar hq)
+  center_eq_bot_of_simple_perfect (isPerfect_lBar hq)
 
 theorem inSubgroup_theta_eq_bot {L : Subgroup G} (h : aschbacherSolvableCore 3 L = ⊥) :
     inSubgroup (aschbacherSolvableCore 3) L = ⊥ := by
   rw [inSubgroup, h, Subgroup.map_bot]
-
-theorem card_multiplicative_zmod (k : ℕ) : Nat.card (Multiplicative (ZMod k)) = k :=
-  (Nat.card_congr Multiplicative.toAdd).trans (Nat.card_zmod k)
 
 theorem card_center_dvd_table
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -80,7 +80,7 @@ theorem card_center_dvd_table
         ((Blueprint.Multiplier.exceptionalOrders t n p f).1 *
           (Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
   obtain ⟨-, ⟨eM⟩⟩ := hGA X t n p f hm
-  have hdvd := KFacts.KS21Mult.card_center_dvd_griess hY e
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hY e
   rw [Nat.card_congr eM.toEquiv] at hdvd
   unfold Blueprint.Multiplier.generic Blueprint.Multiplier.exceptional at hdvd
   simpa only [Nat.card_prod, card_multiplicative_zmod] using hdvd

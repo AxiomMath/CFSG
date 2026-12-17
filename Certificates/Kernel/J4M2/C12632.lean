@@ -9,6 +9,9 @@ public import Certificates.Kernel.J4M2.ClosHi
 public import Certificates.Kernel.J4M2.NormLo
 public import Certificates.Kernel.J4M2.NormHi
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,9 +21,6 @@ namespace CertificateChecks.KernelJ4M2
 
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.Sporadic.J4.Native CFSG.Sporadic.J4.QT2A
   CFSG.Quasithin.J4M2 CertificateChecks.KernelJ4Q CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.KCheck
-
-theorem arr_eq {A B : Array V2} (hA : WfA A) (hB : WfA B) (h : encR A = encR B) : A = B :=
-  CFSG.Sporadic.J4.eqRows_iff.1 (by rw [eqRows_eq hA hB, h]; exact Nat.beq_refl _)
 
 theorem qaL_eq : qaL = QAs := rfl
 
@@ -91,10 +91,6 @@ theorem stepQ_noop {m : Nat} : ∀ (l : List Nat), (∀ j ∈ l, m.testBit j = f
     rw [e1]
     exact stepQ_noop l (fun i hi => hl i (List.mem_cons_of_mem _ hi)) _
 
-theorem testBit_lo (m j : Nat) : (m % 64).testBit j = (decide (j < 6) && m.testBit j) := by
-  have e : (64 : Nat) = 2 ^ 6 := rfl
-  rw [e, Nat.testBit_mod_two_pow]
-
 theorem testBit_hi (m j : Nat) : (64 * (m / 64)).testBit j = (decide (6 ≤ j) && m.testBit j) := by
   have e : 64 * (m / 64) = (m >>> 6) <<< 6 := by
     rw [Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, Nat.mul_comm]
@@ -116,11 +112,11 @@ theorem qProd_split (m : Nat) :
   have hlo : (List.range 6).foldl (stepQ m) (idRows ()) = (List.range 6).foldl (stepQ (m % 64)) (idRows ()) :=
     stepQ_congr _ (fun j hj => by
       have := List.mem_range.1 hj
-      rw [testBit_lo]
+      rw [CFSG.testBit_mod]
       simp [this]) _
   have hlo2 : ∀ A, (List.range' 6 6).foldl (stepQ (m % 64)) A = A := stepQ_noop _ fun j hj => by
     have := (List.mem_range'_1.1 hj).1
-    rw [testBit_lo]
+    rw [CFSG.testBit_mod]
     have h' : ¬ j < 6 := by omega
     simp [h']
   have hhi1 : (List.range 6).foldl (stepQ (64 * (m / 64))) (idRows ()) = idRows () :=
@@ -185,14 +181,14 @@ theorem fact_chk : (Nat.beq (mulJ c rm ZM ZM) one && Nat.beq (mulJ c rm ZM cK) (
 theorem zz_eq : mulRows zM zM = idRows () := by
   have h := fact_chk
   simp only [Bool.and_eq_true] at h
-  exact arr_eq (wf_mulRows zM_enc.1 zM_enc.1) wf_idRows (by
+  exact MOrbBFS.encR_inj (wf_mulRows zM_enc.1 zM_enc.1) wf_idRows (by
     rw [enc_mulRows hK zM_enc.1 zM_enc.1, zM_enc.2, enc_idRows hK]
     exact Nat.eq_of_beq_eq_true h.1.1)
 
 theorem zc_eq : mulRows zM cMat = mulRows cMat zM := by
   have h := fact_chk
   simp only [Bool.and_eq_true] at h
-  exact arr_eq (wf_mulRows zM_enc.1 cMat_enc.1) (wf_mulRows cMat_enc.1 zM_enc.1) (by
+  exact MOrbBFS.encR_inj (wf_mulRows zM_enc.1 cMat_enc.1) (wf_mulRows cMat_enc.1 zM_enc.1) (by
     rw [enc_mulRows hK zM_enc.1 cMat_encK.1, enc_mulRows hK cMat_encK.1 zM_enc.1, zM_enc.2,
       cMat_encK.2]
     exact Nat.eq_of_beq_eq_true h.1.2)
@@ -201,7 +197,7 @@ theorem ccc_eq : mulRows (mulRows cMat cMat) cMat = idRows () := by
   have h := fact_chk
   simp only [Bool.and_eq_true] at h
   have w := cMat_encK
-  exact arr_eq (wf_mulRows (wf_mulRows w.1 w.1) w.1) wf_idRows (by
+  exact MOrbBFS.encR_inj (wf_mulRows (wf_mulRows w.1 w.1) w.1) wf_idRows (by
     rw [(mul_enc hK (mul_enc hK w w) w).2, enc_idRows hK]
     exact Nat.eq_of_beq_eq_true h.2)
 
@@ -269,10 +265,10 @@ theorem hasForm_of {X : Array V2} {e : Bool} {m i : Nat} (h : X = kRows (e, m, i
 theorem twoK_spec {Y A B : Array V2} {y a b : Nat} (hY : WfA Y ∧ encR Y = y) (hA : WfA A ∧ encR A = a)
     (hB : WfA B ∧ encR B = b) (h : twoK y a b = true) : Y = A ∨ Y = B := by
   unfold twoK at h
-  rw [orB_eq, Bool.or_eq_true] at h
+  rw [KernelJ4Q.orB_eq'', Bool.or_eq_true] at h
   rcases h with h | h
-  · exact Or.inl (arr_eq hY.1 hA.1 (by rw [hY.2, hA.2]; exact Nat.eq_of_beq_eq_true h))
-  · exact Or.inr (arr_eq hY.1 hB.1 (by rw [hY.2, hB.2]; exact Nat.eq_of_beq_eq_true h))
+  · exact Or.inl (MOrbBFS.encR_inj hY.1 hA.1 (by rw [hY.2, hA.2]; exact Nat.eq_of_beq_eq_true h))
+  · exact Or.inr (MOrbBFS.encR_inj hY.1 hB.1 (by rw [hY.2, hB.2]; exact Nat.eq_of_beq_eq_true h))
 
 theorem qProd_t_enc (m : Nat) : WfA (qProd m true) ∧ encR (qProd m true) = mulJ c rm (pK m) ZM := by
   have h := qProd_enc m true
@@ -299,16 +295,16 @@ theorem closM_spec {m : Nat} (hm : m < 4096) (h : closM loL hiL m = true) :
     · exact ⟨false, e.trans h0.symm⟩
     · exact ⟨true, e.trans h1.symm⟩
   unfold closM at h
-  rw [strictB_eq, pT_eq hm, andB_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, pT_eq hm, andB_eq, Bool.and_eq_true] at h
   obtain ⟨hq, hc⟩ := h
   rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hc
   obtain ⟨⟨hb1, hb2⟩, hc⟩ := hc
-  have hm1 := lt_of_blt hb1
-  have hm2 := lt_of_blt hb2
-  rw [strictB_eq, pT_eq hm1, andB_eq, Bool.and_eq_true, strictB_eq, pT_eq hm2] at hc
+  have hm1 := CFSG.lt_of_blt hb1
+  have hm2 := CFSG.lt_of_blt hb2
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, pT_eq hm1, andB_eq, Bool.and_eq_true, CFSG.KC.J4NPV.vj_strictB_eq, pT_eq hm2] at hc
   refine ⟨fun j hj => ?_, hm1, hm2, ?_, ?_⟩
   · have h := allR_spec hq j hj
-    rw [strictB_eq, pT_eq (xor_lt hm hj), strictB_eq, andB_eq, Bool.and_eq_true, qaL_eq, qiL_eq] at h
+    rw [CFSG.KC.J4NPV.vj_strictB_eq, pT_eq (xor_lt hm hj), CFSG.KC.J4NPV.vj_strictB_eq, andB_eq, Bool.and_eq_true, qaL_eq, qiL_eq] at h
     exact ⟨ex (mul_enc hK (qM_enc hj) hP) (pK_enc _) (qProd_t_enc _) rfl rfl h.1,
       ex (mul_enc hK (qI_enc hj) hP) (pK_enc _) (qProd_t_enc _) rfl rfl h.2⟩
   · exact ex (mul_enc hK hC hP) (mul_enc hK (pK_enc _) hC) (mul_enc hK (qProd_t_enc _) hC)
@@ -388,20 +384,6 @@ theorem closure_ok : chkClosure = true := by
     · rw [iterA_succ' (wf_qProd _ _), iterA_three (wf_mulRows (wf_qProd _ _) hC)]
       exact hasForm_of (i := 1) rfl hm2 (by decide)
 
-theorem all_congr_mem {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.all f = l.all g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self,
-      all_congr_mem fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem any_congr_mem {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) →
-    l.any f = l.any g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.any_cons, List.any_cons, h x List.mem_cons_self,
-      any_congr_mem fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
 theorem k3F_bounds' : ∀ f ∈ k3F, f.2.1 < 4096 ∧ f.2.2 < 3 := by decide
 
 theorem k3_enc {f : Bool × Nat × Nat} (hf : f ∈ k3F) :
@@ -416,10 +398,10 @@ theorem normK3_eq {M Mi : Array V2} {x xi : Nat} (hM : WfA M ∧ encR M = x)
   unfold normK3 normK3K k3Tabs k3L inK3 k3Mats
   dsimp only
   simp only [List.all_map, List.any_map, Function.comp_def]
-  refine all_congr_mem fun f hf => ?_
+  refine CFSG.mkAll_congr fun f hf => ?_
   have hY := k3_enc hf
-  rw [strictB_eq, mulT_frTable, mulT_frTable]
-  refine any_congr_mem fun f' hf' => ?_
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, mulT_frTable, mulT_frTable]
+  refine CFSG.any_congr_mem4 fun f' hf' => ?_
   rw [eqRows_of (mul_enc hK (mul_enc hK hM hY) hMi) (k3_enc hf')]
 
 theorem norm_all {m : Nat} (hm : m < 4096) : normM loL hiL loiL hiiL m = true := by
@@ -439,7 +421,7 @@ theorem normOne_of {m : Nat} (hm : m < 4096) (e : Bool) {i : Nat} (hi : i < 3) :
     normOne (pK m) (piT loiL hiiL m) e m i = true := by
   have h := norm_all hm
   unfold normM at h
-  rw [strictB_eq, strictB_eq, pT_eq hm] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq, pT_eq hm] at h
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨⟨a0, a1⟩, a2⟩, ⟨⟨b0, b1⟩, b2⟩⟩ := h
   cases e <;> rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2) with rfl | rfl | rfl <;> assumption
@@ -458,14 +440,14 @@ theorem norm_ok : chkNorm = true := by
   have hX := kRows_enc (e, m, i)
   have h := normOne_of hm e hi
   unfold normOne at h
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨hcan, hmul⟩, hn3⟩ := h
   have hx : WfA (kRows (e, m, i)) ∧ encR (kRows (e, m, i)) =
       iterJ i (if e then mulJ c rm (pK m) ZM else pK m) := hX
   have hMi := invRows_enc hK hx.1 hcan (by rw [hx.2]; exact hmul)
   have hw : wfR (invRows (kRows (e, m, i))) = true := wf_bool hMi.1
   rw [hw, mulT_frTable, eqRows_of (mul_enc hK hx hMi) (id_enc hK), hmul, normK3_eq hx hMi]
-  rw [orB_eq, notB_eq] at hn3
+  rw [KernelJ4Q.orB_eq'', notB_eq] at hn3
   simpa using hn3
 
 @[expose] noncomputable def mK : Nat := [15, 29, 1, 7, 9, 11].foldl (fun acc n => mulJ c rm acc (gmK n)) one

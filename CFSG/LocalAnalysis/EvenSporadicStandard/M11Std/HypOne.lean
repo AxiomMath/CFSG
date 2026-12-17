@@ -3,7 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
-public import Certificates.Certificate24560
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
+import Certificates.Kernel.SporSch.Mathieu.M11H1Facts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M11Std.HypOneInputs
 
 public section
 
@@ -23,7 +27,7 @@ theorem involution_cover :
     ∀ r ∈ [m11Rep1], (conjClosure 11 (pairTables m11gA m11gB) (pairTables m11gA⁻¹ m11gB⁻¹)
       (toTable r) 400).1.size ≤ (conjClass NativeSporadic.M11 r).ncard := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m11_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, -, -, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -41,20 +45,20 @@ theorem involution_cover :
 theorem centralizerIn_rep1 :
     centralizerIn NativeSporadic.M11 m11Rep1 = m11CentQ1.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m11_rep_data
-  obtain ⟨-, hsz, -⟩ := m11_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   simp only [repSizes, m11InvReps, m11InvRepWords, List.map_cons, List.map_nil,
     List.cons.injEq, and_true] at hsz
   rw [m11Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (involution_cover.2 _ (by simp)) ?_
-  rw [hsz, hKc, m11_card]
+  rw [hsz, hKc, CFSG.Sporadic.Mathieu.card_M11]
 
 theorem fourClassesLarge_centralizer_a :
     FourClassesLarge (centralizerIn NativeSporadic.M11 m11Rep1) := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hc, -, -, -⟩ := m11_oddcore_cent1
+  obtain ⟨hc, -, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cent1
   rw [centralizerIn_rep1]
   refine fourClassesLarge_of_fourCheck hn m11CentQ1 hc centGens1 (fun g hg => ?_) fourWords1 400
-    Certificates.certificate24560
+    CertificateChecks.KernelSporSch.M11H1.fourData_eq
   rw [m11CentQ1, certificate_originalSubgroup]
   exact Subgroup.subset_closure hg
 
@@ -71,9 +75,9 @@ theorem fourClassesLarge_centralizerIn :
 
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.M11 := by
-  have hc : Subgroup.center NativeSporadic.M11 = ⊥ := m11_center_eq_bot'
+  have hc : Subgroup.center NativeSporadic.M11 = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have htop := inner_eq_top_of_card_le hc m11_mulAut_card
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot hc) (fun α => ?_) fun y hy => ?_
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot hc) (fun α => ?_) fun y hy => ?_
   · have : α ∈ inner NativeSporadic.M11 := by rw [htop]; trivial
     obtain ⟨g, hg⟩ := this
     exact ⟨g, hg.symm⟩
@@ -84,9 +88,9 @@ theorem hypothesisOne_native :
 theorem allInner_of_isSporadic
     {Y : Type} [Group Y] (h : IsSporadic Y .M11) : ∀ α : MulAut Y, ∃ g : Y, α = MulAut.conj g := by
   obtain ⟨e⟩ := h
-  have hc : Subgroup.center NativeSporadic.M11 = ⊥ := m11_center_eq_bot'
+  have hc : Subgroup.center NativeSporadic.M11 = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have htop := inner_eq_top_of_card_le hc m11_mulAut_card
-  refine CFSG.EvenSporadicStandard.HypOne.forall_eq_conj_of_mulEquiv e.symm fun α => ?_
+  refine forall_eq_conj_of_mulEquiv e.symm fun α => ?_
   have : α ∈ inner NativeSporadic.M11 := by rw [htop]; trivial
   obtain ⟨g, hg⟩ := this
   exact ⟨g, hg.symm⟩

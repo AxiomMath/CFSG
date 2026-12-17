@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilpB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerS3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,12 +14,6 @@ open scoped commutatorElement
 universe v
 
 variable {k : Type*} [Field k] {V : Type v} [AddCommGroup V] [Module k V]
-
-theorem cyclic_comm {X : Type*} [Group X] {H : Subgroup X} (hH : IsCyclic H) :
-    ∀ x ∈ H, ∀ y ∈ H, x * y = y * x := by
-  intro x hx y hy
-  have := (IsCyclic.commGroup (α := ↥H)).mul_comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val this
 
 theorem family_comm [Finite V] {L : Subgroup (V ≃ₗ[k] V)} {ι : Type*} [Fintype ι]
     {g : ι → V ≃ₗ[k] V} (hk : Nat.card k = 2) (hL3 : Nat.card L = 3)
@@ -44,7 +39,7 @@ theorem family_comm [Finite V] {L : Subgroup (V ≃ₗ[k] V)} {ι : Type*} [Fint
   obtain ⟨c1, -⟩ := binary_three_group_rank_two_generators_disjoint_natural_planes hk
     (fun i => conjR (g i) L) hinj hcyc hcard hP hrk
   exact iSup_comm_of_pairwise (fun i => conjR (g i) L)
-    (fun i => cyclic_comm (hcyc i)) c1
+    (fun i => commute_of_isCyclic (hcyc i)) c1
 
 theorem exists_abelian_closure [Finite V] {G A L : Subgroup (V ≃ₗ[k] V)} (hLG : L ≤ G)
     (hAG : A ≤ G) (hk : Nat.card k = 2) (hL3 : Nat.card L = 3)

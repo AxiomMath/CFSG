@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingDatum
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.ConjugateAction
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -67,26 +68,6 @@ theorem point_normalizer_eq {H : Subgroup G} {z : G}
   · exact H.le_normalizer
 
 variable [Finite G]
-
-theorem native_strong_embedding_of_order_conditions {M : Subgroup G}
-    (h : fusionStronglyEmbedded M) : IsStronglyEmbedded M := by
-  refine ⟨h.1, ?_, ?_⟩
-  · obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := M) 2
-      (even_iff_two_dvd.mp h.2.1)
-    have hxorder : orderOf (x : G) = 2 := (Subgroup.orderOf_coe x).trans hx
-    have hxI := orderOf_eq_prime_iff.mp hxorder
-    exact ⟨x, x.property, hxI.2, hxI.1⟩
-  · intro g hg x hxM hxconj hxI
-    let I : Subgroup G := M ⊓ rightConjugate M g
-    have hodd : Odd (Nat.card I) := by
-      simpa only [I, rightConjugate, Subgroup.conjBy] using h.2.2 g hg
-    let xI : I := ⟨x, hxM, hxconj⟩
-    have hxorder : orderOf xI = 2 := by
-      rw [← Subgroup.orderOf_coe]
-      exact orderOf_eq_prime_iff.mpr ⟨hxI.2, hxI.1⟩
-    have hdiv : 2 ∣ Nat.card I := hxorder ▸ orderOf_dvd_natCard xI
-    have hbad := hodd.of_dvd_nat hdiv
-    norm_num at hbad
 
 
 theorem no_central_involution_of_strong_embedding {M : Subgroup G}

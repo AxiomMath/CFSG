@@ -85,15 +85,15 @@ theorem exists_split_twD7Quot {b₀ : G} {K E : Subgroup G}
     have : y = x := Subtype.ext hyx
     exact this ▸ hy
   have hRP : R ≤ P := fun r hr =>
-    hmemP ⟨r, hRcen hr⟩ (mem_sup_right (pr_mem_img hr))
+    hmemP ⟨r, hRcen hr⟩ (Subgroup.mem_sup_right (pr_mem_img hr))
   have hMP : twD7M0 K B ≤ P := fun m hm =>
-    hmemP ⟨m, hMβ hm⟩ (mem_sup_left (hMY (pr_mem_img hm)))
+    hmemP ⟨m, hMβ hm⟩ (Subgroup.mem_sup_left (hMY (pr_mem_img hm)))
   have hb0P : B.b 0 ∈ P := by
-    refine hmemP ⟨B.b 0, B.b_mem_cen_twD7 0⟩ (mem_sup_left ?_)
+    refine hmemP ⟨B.b 0, B.b_mem_cen_twD7 0⟩ (Subgroup.mem_sup_left ?_)
     rw [B.pr_b_zero_twD7Quot]
     exact hb₀Y
   have hb1P : B.b 1 ∈ P := by
-    refine hmemP ⟨B.b 1, B.b_mem_cen_twD7 1⟩ (mem_sup_left ?_)
+    refine hmemP ⟨B.b 1, B.b_mem_cen_twD7 1⟩ (Subgroup.mem_sup_left ?_)
     rw [B.pr_b_one_twD7Quot]
     exact inv_mem hb₀Y
   have hCC : centralizer ({B.b 0} : Set G) ⊓ centralizer ({B.b 1} : Set G) ≤ P := by
@@ -123,14 +123,14 @@ theorem exists_split_twD7Quot {b₀ : G} {K E : Subgroup G}
     have hzP : (z : G) ∈ P := hCC ⟨hz0, hz1⟩
     have hyn : n = y * (y⁻¹ * n) := by group
     rw [hyn, ← hz]
-    exact mul_mem (mem_sup_left hyY) (hPmem z hzP)
+    exact mul_mem (Subgroup.mem_sup_left hyY) (hPmem z hzP)
   have hNP : centralizer ({B.b 0 * B.b 1} : Set G) ⊓ normalizer (E : Set G) ≤ P := by
     rintro x ⟨hxc, hxN⟩
     exact hmemP ⟨x, hxc⟩ (hNYR _ ((hNiff ⟨x, hxc⟩).mpr hxN))
   have hHP : twD7BetaHost (B.b 0) K E B ≤ P := sup_le hMP hNP
   obtain ⟨x, rfl⟩ := pr_surjective _ g
   have hxN : (x : G) ∈ normalizer (E : Set G) := (hNiff x).mp hgN
-  have hxH : (x : G) ∈ twD7BetaHost (B.b 0) K E B := mem_sup_right ⟨x.2, hxN⟩
+  have hxH : (x : G) ∈ twD7BetaHost (B.b 0) K E B := Subgroup.mem_sup_right ⟨x.2, hxN⟩
   have hMH : img (B.b 0 * B.b 1) (twD7M0 K B) ≤ img (B.b 0 * B.b 1) (twD7BetaHost (B.b 0) K E B) :=
     img_mono le_sup_left
   have hgR : ∀ r ∈ img (B.b 0 * B.b 1) R, pr _ x * r * (pr _ x)⁻¹ ∈ img (B.b 0 * B.b 1) R ∧

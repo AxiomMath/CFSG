@@ -125,8 +125,8 @@ theorem e624Concl_of_hyp102 (h104 : Asc81c.Thm104) (hV : IsElemAbelian 2 V) {M X
     have hkj : k = j := Asc81c.eq_of_le_of_le hind (hΩne _ ⟨φ₂, hφ₂, rfl⟩) hle hY₂
     rw [hk, hkj]
   refine ⟨Fintype.card ι', fun k => L (e.symm k).1, fun k => commSub ⊤ (L (e.symm k).1),
-    ⟨?_, ?_, ?_⟩, ⟨Asc81c.fixV_inf_commSub_eq_bot' hW hYodd,
-      Asc81c.fixV_sup_commSub_eq_top' hW hYodd⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+    ⟨?_, ?_, ?_⟩, ⟨EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hYodd,
+      EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hYodd⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
   · rw [hsup', hsup, hYeq]
   · exact (iSupIndep_ne_bot.2 hind).comp e.symm.injective
   · intro k k' hkk'
@@ -142,7 +142,7 @@ theorem e624Concl_of_hyp102 (h104 : Asc81c.Thm104) (hV : IsElemAbelian 2 V) {M X
       · exact le_iSup_of_le (⟨i, hi⟩ : ι') le_rfl
   · exact hVind.comp (Subtype.val_injective.comp e.symm.injective)
   · intro k
-    exact ⟨rfl, Asc81c.commSub_commSub_eq' hW (hLodd _)⟩
+    exact ⟨rfl, EmptyFaithfulMultiple.L15412.commSub_commSub_eq hW (hLodd _)⟩
   ·
     intro φ hφ k
     obtain ⟨j, hj⟩ := hperm φ hφ (e.symm k).1
@@ -212,7 +212,7 @@ theorem e624Concl_of_hyp102 (h104 : Asc81c.Thm104) (hV : IsElemAbelian 2 V) {M X
       · intro j
         obtain ⟨φ, -, hφ⟩ := htrans i (e.symm j).1 hine (e.symm j).2
         show Nat.card (commSub ⊤ (L (e.symm j).1)) = 8
-        rw [← hφ, Asc81c.commSub_map_conj,
+        rw [← hφ, UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj,
           Subgroup.card_map_of_injective (φ : MulAut (IntMod V hV)).injective, h8]
 
 
@@ -229,7 +229,7 @@ theorem eleven_fixV_e624Y_eq_bot {M V Q U L X : Subgroup G} (hV : IsElemAbelian 
   have hW₀U : W₀ ≤ U := hfixmap ▸ Subgroup.map_mono hfix
   have hW₀1 : W₀ ≠ ⊥ := fun h0 =>
     hne ((Subgroup.map_eq_bot_iff_of_injective _ (E3.valHom_injective hV)).1 h0)
-  have hW₀2 : IsPGroup 2 W₀ := (B2F.isPGroup_of_isElemAbelian hV).to_le (E3.map_valHom_le hV _)
+  have hW₀2 : IsPGroup 2 W₀ := (G92.isPGroup_two_of_elem hV).to_le (E3.map_valHom_le hV _)
   have hYn : ∀ φ ∈ autI hV M, ∀ y ∈ E6.e624Y hV M X, φ * y * φ⁻¹ ∈ E6.e624Y hV M X := by
     intro φ hφ y hy
     refine Subgroup.closure_induction (p := fun y _ => φ * y * φ⁻¹ ∈ E6.e624Y hV M X) ?_ ?_ ?_ ?_ hy
@@ -308,7 +308,7 @@ theorem exists_eleven11Decomp (h104 : Asc81c.Thm104)
   have hcardvs : autI hV X = Y i₀ → ∀ j, Nat.card (Vs j) = 2 ^ E3.mQuot V U := by
     intro hX j
     obtain ⟨φ, -, hφ⟩ := htrans i₀ j
-    rw [← (hVi j).1, ← hφ, Asc81c.commSub_map_conj,
+    rw [← (hVi j).1, ← hφ, UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj,
       Subgroup.card_map_of_injective (φ : MulAut (IntMod V hV)).injective, ← hX, hcardc]
   have hvne : ∀ i, Vs i ≠ ⊥ := by
     intro i h0

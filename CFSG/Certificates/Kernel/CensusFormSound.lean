@@ -4,6 +4,8 @@ module
 public import Certificates.Data.Kernel.CensusForm
 public import CFSG.Certificates.Kernel.XorSpanSound
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusBase
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.KC.Enum CFSG.KC.XorSpan CFSG.ComponentClassification.AS81.Census CFSG.
 
 theorem decodeV_xor (a b : Nat) : decodeV (a ^^^ b) = decodeV a + decodeV b := by
   funext i
-  apply F4_eq_of_val
+  apply Quasithin.H.L34Z.f4_eq_of_code
   change (a ^^^ b) / 4 ^ i.val % 4 =
     ((⟨⟨a / 4 ^ i.val % 4, Nat.mod_lt _ (by decide)⟩⟩ : F4).code ^^^
       (⟨⟨b / 4 ^ i.val % 4, Nat.mod_lt _ (by decide)⟩⟩ : F4).code).val
@@ -45,7 +47,7 @@ theorem xsK_eq (F : Nat → Nat) (s : Nat) : ∀ n, xsK F s n = xsel F s.testBit
   | n + 1 => by
     change Nat.xor (xsK F s n) (Bool.rec (motive := fun _ => Nat) 0 (F n)
       (Nat.beq fld(s, n, nat_lit 1) (nat_lit 1))) = _
-    rw [xsK_eq F s n, CFSG.KS.Raw.Orb.nIf_eq, bit_eq_one_iff, xsel_succ]
+    rw [xsK_eq F s n, SlpM.chk_nIf, Fi22Snd.beq_bit, xsel_succ]
     rfl
 
 theorem xsel_pow_eq {s n : Nat} (hs : s < 2 ^ n) : xsel (fun b => 2 ^ b) s.testBit n = s :=
@@ -120,7 +122,7 @@ theorem isomOK_of_isomK {M : Array Nat} {BL TL TH QT : Nat}
     (ht : tabK M BL TL TH = true) (hq : qtK QT = true) (hi : isomK QT TL TH = true) :
     isomOK M = true := by
   unfold isomOK
-  rw [hpre, Bool.true_and, CFSG.ComponentClassification.PSL3Four.allBelow_eq_true]
+  rw [hpre, Bool.true_and, KS.BfsReplay.allBelow_iff]
   intro n hn
   have hqt := CFSG.KS.allN_spec hq
   have h := CFSG.KS.allN_spec hi n hn
@@ -136,7 +138,7 @@ theorem isomOK_of_isomK {M : Array Nat} {BL TL TH QT : Nat}
   rw [hd] at e
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq, bne_iff_ne,
     ne_eq]
-  refine ⟨F4_eq_of_val e, ?_⟩
+  refine ⟨Quasithin.H.L34Z.f4_eq_of_code e, ?_⟩
   rw [CFSG.KS.Raw.Orb.bIf_eq] at h2
   by_cases hn0 : n = 0
   · exact Or.inl hn0
@@ -149,7 +151,7 @@ theorem isomOK_of_isomK {M : Array Nat} {BL TL TH QT : Nat}
 theorem applyC_eq_zero {M : Array Nat} (h : isomOK M = true) {a : Nat} (ha : a < 4096)
     (h0 : applyC M a = 0) : a = 0 := by
   simp only [isomOK, Bool.and_eq_true, beq_iff_eq,
-    CFSG.ComponentClassification.PSL3Four.allBelow_eq_true, decide_eq_true_eq, Bool.or_eq_true,
+    KS.BfsReplay.allBelow_iff, decide_eq_true_eq, Bool.or_eq_true,
     bne_iff_ne, ne_eq] at h
   rcases (h.2 a ha).2 with e | e
   · exact e

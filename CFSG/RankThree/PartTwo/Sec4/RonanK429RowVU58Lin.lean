@@ -7,6 +7,8 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Combinatorics.Matroid.Init
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -19,10 +21,6 @@ variable {L : Type*} [Field L]
 section Eig
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-theorem scalar_mulVec_eq (c : L) (x : ι → L) : scalar ι c *ᵥ x = c • x := by
-  funext i
-  rw [scalar_apply, mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
 
 theorem exists_eigenvalue_ne_one_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : (p : L) ≠ 0)
     {B : Matrix ι ι L} (hBp : B ^ p = 1) (hB1 : B ≠ 1) :
@@ -43,10 +41,10 @@ theorem exists_eigenvalue_ne_one_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : (
   set W := LinearMap.ker (Matrix.toLin' Q) with hW
   have hinv : ∀ y ∈ W, Matrix.toLin' B y ∈ W := by
     intro y hy
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hy ⊢
-    rw [Matrix.toLin'_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hy ⊢
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← hcomm, ← mulVec_mulVec, hy, mulVec_zero]
   have hmem : (B - 1) *ᵥ u ∈ W := by
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, mulVec_mulVec, hQB, hBp, sub_self, zero_mulVec]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, hQB, hBp, sub_self, zero_mulVec]
   have hne : W ≠ ⊥ := fun h => hu' (by rw [h] at hmem; exact (Submodule.mem_bot L).mp hmem)
   have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hne
   obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue ((Matrix.toLin' B).restrict hinv)
@@ -54,7 +52,7 @@ theorem exists_eigenvalue_ne_one_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : (
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hy
   have hBy : B *ᵥ (y : ι → L) = μ • (y : ι → L) := by
     have := congrArg Subtype.val hy.1
-    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hy0 : (y : ι → L) ≠ 0 := fun h => hy.2 (Subtype.ext h)
   refine ⟨μ, y, hy0, hBy, ?_⟩
   rintro rfl
@@ -67,22 +65,8 @@ theorem exists_eigenvalue_ne_one_of_pow_eq_one [IsAlgClosed L] {p : ℕ} (hp : (
     rw [hQ, Matrix.sum_mulVec]
     simp only [hpow, Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul L]
   have hy' := y.2
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply, hQy] at hy'
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hQy] at hy'
   exact hy0 ((smul_eq_zero.mp hy').resolve_left hp)
-
-theorem eigenvalue_pow_eq_one {B : Matrix ι ι L} {p : ℕ} (hBp : B ^ p = 1) {μ : L}
-    {v : ι → L} (hv : v ≠ 0) (hBv : B *ᵥ v = μ • v) : μ ^ p = 1 := by
-  have hpow : ∀ k : ℕ, B ^ k *ᵥ v = μ ^ k • v := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, ← mulVec_mulVec, hBv, mulVec_smul, ih, smul_smul, pow_succ']
-  have h := hpow p
-  rw [hBp, one_mulVec] at h
-  by_contra hne
-  apply hv
-  have h' : (μ ^ p - 1) • v = 0 := by rw [sub_smul, ← h, one_smul, sub_self]
-  exact (smul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr hne)
 
 omit [DecidableEq ι] in
 theorem eigen_map_aux (f : L →+* L) {B : Matrix ι ι L} {μ : L} {v : ι → L} (hv : v ≠ 0)
@@ -123,13 +107,13 @@ theorem eigen_unitary (f : L →+* L) {B : Matrix ι ι L} (hBu : (B.map f)ᵀ *
   set C := B.map f with hC
   have hdet : (scalar ι (f μ) - C).det = 0 :=
     Matrix.exists_mulVec_eq_zero_iff.mp
-      ⟨f ∘ v, h0, by rw [sub_mulVec, scalar_mulVec_eq, h1, sub_self]⟩
+      ⟨f ∘ v, h0, by rw [sub_mulVec, scalar_mulVec, h1, sub_self]⟩
   have hdetT : (scalar ι (f μ) - Cᵀ).det = 0 := by
     rw [← det_transpose, transpose_sub, transpose_transpose, scalar_apply, diagonal_transpose,
       ← scalar_apply]
     exact hdet
   obtain ⟨w, hw, hCw⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdetT
-  rw [sub_mulVec, scalar_mulVec_eq, sub_eq_zero] at hCw
+  rw [sub_mulVec, scalar_mulVec, sub_eq_zero] at hCw
   have hBC : B * Cᵀ = 1 := mul_eq_one_comm.mp hBu
   have hw' : w = f μ • (B *ᵥ w) := by
     calc w = (B * Cᵀ) *ᵥ w := by rw [hBC, one_mulVec]
@@ -146,7 +130,7 @@ theorem card_le_of_eigen {κ : Type*} [Fintype κ] {B : Matrix ι ι L} (lam : �
     (hvec : ∀ k, vec k ≠ 0 ∧ B *ᵥ vec k = lam k • vec k) : Fintype.card κ ≤ Fintype.card ι := by
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlam vec fun k => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨(hvec k).2, (hvec k).1⟩
   have h := hli.fintype_card_le_finrank
   rwa [Module.finrank_fintype_fun_eq_card] at h
@@ -154,7 +138,7 @@ theorem card_le_of_eigen {κ : Type*} [Fintype κ] {B : Matrix ι ι L} (lam : �
 theorem isPrimitiveRoot_of_eigen {B : Matrix ι ι L} {p : ℕ} [Fact p.Prime] (hBp : B ^ p = 1)
     {μ : L} {v : ι → L} (hv : v ≠ 0) (hBv : B *ᵥ v = μ • v) (hμ1 : μ ≠ 1) :
     IsPrimitiveRoot μ p := by
-  have hμo : orderOf μ = p := orderOf_eq_prime (eigenvalue_pow_eq_one hBp hv hBv) hμ1
+  have hμo : orderOf μ = p := orderOf_eq_prime (pow_eq_one_of_mulVec_eq_smul hBp hv hBv) hμ1
   exact hμo ▸ IsPrimitiveRoot.orderOf μ
 
 end Eig
@@ -189,7 +173,7 @@ theorem four_le_card_of_pow_five [CharP L 2] [IsAlgClosed L] {B : Matrix ι ι L
     rw [e, hBu]
   obtain ⟨μ, v, hv, hBv, hμ1⟩ :=
     exists_eigenvalue_ne_one_of_pow_eq_one (natCast_ne_zero_of_odd (L := L) (n := 5) rfl) h5 hB1
-  have hμ5 : μ ^ 5 = 1 := eigenvalue_pow_eq_one h5 hv hBv
+  have hμ5 : μ ^ 5 = 1 := pow_eq_one_of_mulVec_eq_smul h5 hv hBv
   have hprim : IsPrimitiveRoot μ 5 := isPrimitiveRoot_of_eigen h5 hv hBv hμ1
   obtain ⟨hv4, hBv4⟩ := eigen_map f64 hB64' hv hBv
   obtain ⟨w2, hw2, hBw2⟩ := eigen_unitary f8 hBu' hv hBv
@@ -240,7 +224,7 @@ theorem three_le_card_of_pow_nineteen [CharP L 2] [IsAlgClosed L] {B : Matrix ι
   obtain ⟨μ, v, hv, hBv, hμ1⟩ :=
     exists_eigenvalue_ne_one_of_pow_eq_one (natCast_ne_zero_of_odd (L := L) (n := 19) rfl) h19
       hB1
-  have hμ19 : μ ^ 19 = 1 := eigenvalue_pow_eq_one h19 hv hBv
+  have hμ19 : μ ^ 19 = 1 := pow_eq_one_of_mulVec_eq_smul h19 hv hBv
   have hprim : IsPrimitiveRoot μ 19 := isPrimitiveRoot_of_eigen h19 hv hBv hμ1
   obtain ⟨hv7, hBv7⟩ := eigen_map f64 hB64' hv hBv
   obtain ⟨w11, hw11, hBw11⟩ := eigen_unitary f8 hBu' hv hBv
@@ -280,7 +264,7 @@ theorem six_le_card_of_twisted_pow_seven [CharP L 2] [IsAlgClosed L] {A B : Matr
     rw [e, hBu]
   obtain ⟨μ, v, hv, hBv, hμ1⟩ :=
     exists_eigenvalue_ne_one_of_pow_eq_one (natCast_ne_zero_of_odd (L := L) (n := 7) rfl) h7 hB1
-  have hμ7 : μ ^ 7 = 1 := eigenvalue_pow_eq_one h7 hv hBv
+  have hμ7 : μ ^ 7 = 1 := pow_eq_one_of_mulVec_eq_smul h7 hv hBv
   have hprim : IsPrimitiveRoot μ 7 := isPrimitiveRoot_of_eigen h7 hv hBv hμ1
   obtain ⟨wa, hwa, hBwa⟩ := eigen_twist f hA hAB hv hBv
   obtain ⟨wb, hwb, hBwb⟩ := eigen_twist f hA hAB hwa hBwa
@@ -356,7 +340,7 @@ theorem eq_one_of_commute_of_pow_five [CharP L 2] [IsAlgClosed L]
     rw [e, hBu]
   obtain ⟨μ, v, hv, hBv, hμ1⟩ :=
     exists_eigenvalue_ne_one_of_pow_eq_one (natCast_ne_zero_of_odd (L := L) (n := 5) rfl) h5 hB1
-  have hμ5 : μ ^ 5 = 1 := eigenvalue_pow_eq_one h5 hv hBv
+  have hμ5 : μ ^ 5 = 1 := pow_eq_one_of_mulVec_eq_smul h5 hv hBv
   have hprim : IsPrimitiveRoot μ 5 := isPrimitiveRoot_of_eigen h5 hv hBv hμ1
   obtain ⟨hv4, hBv4⟩ := eigen_map f64 hB64' hv hBv
   obtain ⟨w2, hw2, hBw2⟩ := eigen_unitary f8 hBu' hv hBv
@@ -378,7 +362,7 @@ theorem eq_one_of_commute_of_pow_five [CharP L 2] [IsAlgClosed L]
     intro c w hw hBw
     rw [Polynomial.mem_roots hmon.ne_zero, Polynomial.IsRoot, Matrix.eval_charpoly]
     exact Matrix.exists_mulVec_eq_zero_iff.mp
-      ⟨w, hw, by rw [sub_mulVec, scalar_mulVec_eq, hBw, sub_self]⟩
+      ⟨w, hw, by rw [sub_mulVec, scalar_mulVec, hBw, sub_self]⟩
   have hne : ∀ i j : ℕ, i < 5 → j < 5 → i ≠ j → μ ^ i ≠ μ ^ j := fun i j hi hj hij h =>
     hij (hprim.pow_inj hi hj h)
   set M4 : Multiset L := μ ::ₘ (μ ^ 2) ::ₘ (μ ^ 3) ::ₘ {μ ^ 4} with hM4
@@ -425,7 +409,7 @@ theorem eq_one_of_commute_of_pow_five [CharP L 2] [IsAlgClosed L]
     rw [Polynomial.mem_roots hmon.ne_zero, Polynomial.IsRoot, Matrix.eval_charpoly] at h1mem
     obtain ⟨w, hw, hBw⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h1mem
     refine ⟨w, hw, ?_⟩
-    rw [sub_mulVec, scalar_mulVec_eq, sub_eq_zero] at hBw
+    rw [sub_mulVec, scalar_mulVec, sub_eq_zero] at hBw
     rw [pow_zero]
     exact hBw.symm
   set lam : Fin 5 → L := fun i => μ ^ (i : ℕ) with hlam
@@ -441,7 +425,7 @@ theorem eq_one_of_commute_of_pow_five [CharP L 2] [IsAlgClosed L]
     · exact ⟨by simpa [hvec] using hv4, by simpa [hvec, hlam] using hBv4⟩
   have hli : LinearIndependent L vec :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' B) lam hlaminj vec fun k => by
-      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact ⟨(hvB k).2, (hvB k).1⟩
   have hspan : Submodule.span L (Set.range vec) = ⊤ :=
     hli.span_eq_top_of_card_eq_finrank (by simp)
@@ -476,10 +460,10 @@ theorem eq_one_of_commute_of_pow_five [CharP L 2] [IsAlgClosed L]
       have h : (c i - 1) ^ 2 = 0 := by linear_combination hc2 - (c i - 1) * h2
       exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h)
     rw [hUv, hci, one_smul]
-  have hlin : Matrix.toLin' U = Matrix.toLin' (1 : Matrix (Fin 5) (Fin 5) L) :=
+  have hlin : Matrix.mulVecLin U = Matrix.mulVecLin (1 : Matrix (Fin 5) (Fin 5) L) :=
     LinearMap.ext_on_range hspan fun i => by
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, one_mulVec, hU i]
-  exact Matrix.toLin'.injective hlin
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, one_mulVec, hU i]
+  exact Matrix.mulVecLin_injective hlin
 
 end Unitary
 

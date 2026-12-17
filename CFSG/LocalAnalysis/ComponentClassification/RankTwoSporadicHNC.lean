@@ -2,15 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHNLocal
 public import CFSG.Sporadic.HNOddCore.InvRow1b
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
@@ -21,6 +14,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -160,12 +154,12 @@ theorem witK_mem (k : ℕ) (hk1 : 1 ≤ k) (hk5 : k ≤ 5) :
 theorem sigK_sq (k : ℕ) (hk : k ≤ 5) : sigK k ^ 2 = 1 := by
   interval_cases k <;> decide
 
-theorem card_support_sigK (k : ℕ) (hk : k ≤ 5) : (sigK k).support.card = 2 * k := by
+theorem card_support_sigK (k : ℕ) (hk : k ≤ 5) : (sigK k).supportFinset.card = 2 * k := by
   interval_cases k <;> decide
 
 theorem cycleType_sigK (k : ℕ) (hk : k ≤ 5) : (sigK k).cycleType = Multiset.replicate k 2 := by
-  have h1 := CFSG.Sporadic.HN.Local.involution_cycleType (sigK_sq k hk)
-  have h2 : (sigK k).cycleType.sum = (sigK k).support.card := Perm.sum_cycleType _
+  have h1 := cycleType_eq_replicate_two_of_sq_eq_one (sigK_sq k hk)
+  have h2 : (sigK k).cycleType.sum = (sigK k).supportFinset.card := Perm.sum_cycleType _
   rw [h1, Multiset.sum_replicate, smul_eq_mul, card_support_sigK k hk] at h2
   rw [h1]
   congr 1

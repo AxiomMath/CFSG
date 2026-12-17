@@ -16,17 +16,15 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate9124
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -77,7 +75,7 @@ theorem elevenSimpleCases_of_catalog {S : Type} [Group S] [IsSimpleGroup S]
       rintro rfl
       have hc : Nat.card S = 90745943887872000 := by
         rw [Nat.card_congr e.toEquiv]
-        simpa only [Carrier] using CFSG.RankThree.PartOne.CTP.card_Th
+        simpa only [Carrier] using CFSG.Sporadic.Th.card_nativeTh_kernel
       exact not_card_Th_dvd (hc ▸ hord)
     have hc : Nat.card S = sporadicCard s :=
       (Nat.card_congr e.toEquiv).trans (card_carrier s hTh hM)

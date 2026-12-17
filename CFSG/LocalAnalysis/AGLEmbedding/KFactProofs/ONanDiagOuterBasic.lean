@@ -30,18 +30,4 @@ theorem isCube_of_pow_eq_cube {G : Type*} [CommGroup G] {x y : G} {m : ℕ}
   obtain ⟨z, hz⟩ := h3
   exact ⟨z, hz⟩
 
-theorem exists_not_cube {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ μ : Kˣ, ∀ c : Kˣ, c ^ 3 ≠ μ := by
-  by_contra hall
-  push Not at hall
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hsurj : Function.Surjective (powMonoidHom 3 : Kˣ →* Kˣ) := fun μ => hall μ
-  have hinj : Function.Injective (powMonoidHom 3 : Kˣ →* Kˣ) :=
-    Finite.injective_iff_surjective.2 hsurj
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rwa [Nat.card_units])
-  have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have hx1 : x = 1 := hinj (by simpa using hx3)
-  rw [hx1, orderOf_one] at hx
-  omega
-
 end CFSG.AGLEmbedding.KFactProofs.ThreeWeak

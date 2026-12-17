@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152Y14
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,50 +45,17 @@ theorem normalizes_of_commutator_le_inf152 {A B : Subgroup G} (h : ⁅A, B⁆ �
     rwa [e] at h1
 
 omit [Finite G] in
-theorem oTwoUpper_eq_bot_of_isPGroup152 {P : Subgroup G} (hP : IsPGroup 2 P) : oTwoUpper P = ⊥ := by
-  rw [eq_bot_iff]
-  refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  obtain ⟨hxP, hxo⟩ := hx
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · rw [pow_zero] at hj
-    simpa using orderOf_eq_one_iff.mp hj
-  · exfalso
-    rw [hj, pow_succ] at hxo
-    exact (Nat.not_even_iff_odd.mpr hxo) (by simp)
-
-omit [Finite G] in
 theorem sup_zpowers_eq_of_relIndex_two152 {S T : Subgroup G} (hST : S ≤ T) (h2 : S.relIndex T = 2)
     {t : G} (htT : t ∈ T) (htS : t ∉ S) : S ⊔ Subgroup.zpowers t = T := by
   have hle : S ⊔ Subgroup.zpowers t ≤ T := sup_le hST ((Subgroup.zpowers_le).mpr htT)
-  rcases eq_or_eq_of_relIndex_two le_sup_left hle h2 with h | h
+  rcases CFSG.eq_or_eq_of_relIndex_eq_two le_sup_left hle h2 with h | h
   · exact absurd (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers t)) htS
   · exact h
 
 omit [Finite G] in
-theorem mul_inv_mem_of_relIndex_two152 {H₀ H : Subgroup G} (h : H₀.relIndex H = 2) {x y : G}
-    (hx : x ∈ H) (hy : y ∈ H) (hx0 : x ∉ H₀) (hy0 : y ∉ H₀) : x * y⁻¹ ∈ H₀ := by
-  have h2 : (H₀.subgroupOf H).index = 2 := h
-  obtain ⟨c, hc⟩ := Subgroup.index_eq_two_iff.mp h2
-  have key : ∀ z : H, (z : G) ∉ H₀ → z * c ∈ H₀.subgroupOf H := by
-    intro z hz
-    rcases hc z with ⟨h1, -⟩ | ⟨h1, h2⟩
-    · exact h1
-    · exact absurd (Subgroup.mem_subgroupOf.mp h1) hz
-  have h1 := key ⟨x, hx⟩ hx0
-  have h2 := key ⟨y, hy⟩ hy0
-  have h3 := (H₀.subgroupOf H).mul_mem h1 ((H₀.subgroupOf H).inv_mem h2)
-  have e : (⟨x, hx⟩ * c) * (⟨y, hy⟩ * c)⁻¹ = (⟨x, hx⟩ * ⟨y, hy⟩⁻¹ : H) := by group
-  rw [e] at h3
-  exact Subgroup.mem_subgroupOf.mp h3
-
-omit [Finite G] in
 theorem sq_mem_of_relIndex_two152 {S T : Subgroup G} (h2 : S.relIndex T = 2) {t : G} (htT : t ∈ T)
     (htS : t ∉ S) : t ^ 2 ∈ S := by
-  have := mul_inv_mem_of_relIndex_two152 h2 htT (T.inv_mem htT) htS
+  have := mul_inv_mem_of_relIndex_two h2 htT (T.inv_mem htT) htS
     (fun h => htS (by simpa using S.inv_mem h))
   simpa [sq] using this
 
@@ -130,12 +98,6 @@ theorem oTwoUpper_ne_bot_of_iso152 {H V H₁ H₂ : Subgroup G} (hP : IsHPair H 
   have : 3 ≤ m := Nat.le_of_dvd (by rw [← hord]; norm_num) hm3
   omega
 
-omit [Finite G] in
-theorem le_normalizer_sup152 {A B C : Subgroup G} (hB : A ≤ Subgroup.normalizer (B : Set G))
-    (hC : A ≤ Subgroup.normalizer (C : Set G)) :
-    A ≤ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := fun _ ha =>
-  Subgroup.inf_normalizer_le_normalizer_sup B C ⟨hB ha, hC ha⟩
-
 theorem unique_of_autOn_eq152 {T Mc M : Subgroup G} (hs : Setting152 T Mc M)
     (h : S152Y.Data T Mc M) (h2 : StageLemma15202) {X : Subgroup G} (hXM : X ≤ M)
     (hX : autOn X (V154 T Mc M) = oTwoUpper (mBar0 T Mc M)) : IsUniqueM (X ⊔ T) M := by
@@ -160,8 +122,8 @@ theorem unique_of_autOn_eq152 {T Mc M : Subgroup G} (hs : Setting152 T Mc M)
     exact hmb
   obtain ⟨eb, heb, sb, hsb, hes⟩ := hmb'
   rw [← hX] at heb
-  obtain ⟨y, hyN, hyY, hye⟩ := mem_autOn_iff_exists.mp heb
-  obtain ⟨t, htN, htT, hts⟩ := mem_autOn_iff_exists.mp hsb.1
+  obtain ⟨y, hyN, hyY, hye⟩ := FLc.mem_autOn_iff.mp heb
+  obtain ⟨t, htN, htT, hts⟩ := FLc.mem_autOn_iff.mp hsb.1
   have hytN : y * t ∈ Subgroup.normalizer (V154 T Mc M : Set G) := Subgroup.mul_mem _ hyN htN
   have hconj : conjAct (V154 T Mc M) ⟨y * t, hytN⟩ = conjAct (V154 T Mc M) ⟨m, hmN⟩ := by
     have : (⟨y * t, hytN⟩ : Subgroup.normalizer (V154 T Mc M : Set G)) = ⟨y, hyN⟩ * ⟨t, htN⟩ := rfl

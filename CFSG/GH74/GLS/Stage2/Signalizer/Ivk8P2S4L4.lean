@@ -12,6 +12,9 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4aFit
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S3B
 import CFSG.GH74.AS16.Standard
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87SubSec31Two
 
 public section
 
@@ -32,7 +35,7 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
   have hS2 : Stage2Ctx G z k S := hctx.base.ctx.ctx
   have hzX : z ∈ normalizer (X : Set G) := hXv z hzV
   have hVX : Vof M E ≤ normalizer (X : Set G) := fun v hv => hXv v hv
-  have hJq : IsQuasisimple ↥J := P2S3.quasisimple_of_isCompIn hJ
+  have hJq : IsQuasisimple ↥J := K0.quasisimple_of_isCompIn hJ
   have hnebot : ∀ D : Subgroup G, IsQuasisimple ↥D → D ≠ ⊥ := fun D hD =>
     (Subgroup.nontrivial_iff_ne_bot D).mp (CFSG.LocalCores.isQuasisimple_nontrivial hD)
   have hMc' : ∀ c : G, c * z = z * c → c ∈ M := fun c hc => by
@@ -59,7 +62,7 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
     P2S4.isCompIn_of_normal hXH hHN hK
   have hno3 : ∀ K₁ K₂ K₃ : Subgroup ↥H, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →
       K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := fun K₁ K₂ K₃ h₁ h₂ h₃ =>
-    P2S3.comps_le_two hL31 hS2 hHtop hzH h₁ h₂ h₃
+    L182.comps_le_two hL31 hS2 hHtop hzH h₁ h₂ h₃
   have hoddN : ∀ v ∈ H, Odd (orderOf v) → ∀ J' : Subgroup G, IsCompIn H J' →
       v ∈ normalizer (J' : Set G) := fun v hv hodd J' hJ' =>
     P2S3.mem_normalizer_of_odd hno3 hJ' hv hodd
@@ -70,14 +73,14 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
   have hKZ : ∀ K : Subgroup G, IsCompIn X K → ⁅K, Z⁆ = K := fun K hK =>
     (h3 K hK).2.2
   have hzN : ∀ K : Subgroup G, IsCompIn X K → z ∈ normalizer (K : Set G) := fun K hK =>
-    P2S4.mem_normalizer_of_commutator_eq (hKz K hK)
+    z_mem_normalizer_of_comm (hKz K hK)
   have hZN : ∀ K : Subgroup G, IsCompIn X K → Z ≤ normalizer (K : Set G) :=
     fun K hK x hx => hoddN x (hVH (hZV hx)) (hZodd x hx) K (hcomp K hK)
   have hZnc : ∀ K : Subgroup G, IsCompIn X K → ¬ Z ≤ centralizer (K : Set G) := by
     intro K hK hle
     have h1 : ⁅Z, K⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hle
     rw [Subgroup.commutator_comm, hKZ K hK] at h1
-    exact hnebot K (P2S3.quasisimple_of_isCompIn (hcomp K hK)) h1
+    exact hnebot K (K0.quasisimple_of_isCompIn (hcomp K hK)) h1
   have hKAfor : ∀ K : Subgroup G, IsCompIn X K →
       ((∀ x ∈ H ⊓ normalizer (K : Set G), ⁅x, z⁆ ∈ K ⊔ centralizer (K : Set G)) ∧
         ((∃ y ∈ Op p M ⊓ H ⊓ normalizer (K : Set G),
@@ -91,8 +94,8 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
       ((isPGroup_Op p hp M).to_le (inf_le_left.trans inf_le_left))
       (fun x hx => ⟨hx.1.2, hx.2⟩) (fun x hx => ?_) (fun c hc hcz => ?_) ?_
     · exact (Subgroup.mem_centralizer_singleton_iff.1
-        (hMz ▸ Op_le p M hx.1.1 : x ∈ centralizer ({z} : Set G))).symm
-    · exact P2S4.mem_normalizer_inf3 (le_normalizer_Op p M (hMc' c hcz))
+        (hMz ▸ Bender.Thm2.Op_le' p M hx.1.1 : x ∈ centralizer ({z} : Set G))).symm
+    · exact P2S4.mem_normalizer_inf3 (Bender.Thm2.le_normalizer_Op' p M (hMc' c hcz))
         (Subgroup.le_normalizer hc.1) (Subgroup.le_normalizer hc.2)
     · exact fun hle => hZnc K hK fun x hx =>
         hle ⟨⟨hZP hx, hVH (hZV hx)⟩, hZN K hK hx⟩
@@ -147,7 +150,7 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
           ⟨hXH hx, Subgroup.mem_normalizer_iff_map_conj_eq.mpr hxJ'⟩
         have h12 := P2S4.mem_sup_centralizer_two hcommJJ' h1 h2
         rw [← hEm] at h12
-        exact P2S4.mem_Q_of_mem_sup (P2S4.Em_le X) (hw x hx) h12
+        exact P2S4.mem_Q_of_mem_sup (Bender.Thm1.Em_le X) (hw x hx) h12
       ·
         have hxJ' : J'.map (MulAut.conj x).toMonoidHom = J := by
           rcases hall _ (hconj J' hJ') with h | h
@@ -158,10 +161,10 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
           ((isPGroup_Op p hp M).to_le hZP)
           (fun y hy => ⟨⟨hVH (hZV hy), hZN J hJ hy⟩, hZN J' hJ' hy⟩)
           (fun y hy => (Subgroup.mem_centralizer_singleton_iff.1
-            (hMz ▸ Op_le p M (hZP hy) : y ∈ centralizer ({z} : Set G))).symm)
+            (hMz ▸ Bender.Thm2.Op_le' p M (hZP hy) : y ∈ centralizer ({z} : Set G))).symm)
           (fun c _ hcz => hZnormM c hcz) (hZnc J hJ) (hZnc J' hJ')
         rw [← hEm] at h12
-        exact P2S4.mem_Q_of_mem_sup (P2S4.Em_le X) (hw x hx) h12
+        exact P2S4.mem_Q_of_mem_sup (Bender.Thm1.Em_le X) (hw x hx) h12
     · push Not at hex
       have hEm : Em X = J :=
         le_antisymm (P2S4.Em_le_of_comps_le fun K hK => (hex K hK).le) (P2S4.le_Em_of_isCompIn hJ)
@@ -170,13 +173,13 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
       have h1' : ⁅x, z⁆ ∈ Em X ⊔ centralizer (Em X : Set G) := by
         rw [hEm]
         exact h1
-      exact P2S4.mem_Q_of_mem_sup (P2S4.Em_le X) (hw x hx) h1'
+      exact P2S4.mem_Q_of_mem_sup (Bender.Thm1.Em_le X) (hw x hx) h1'
   refine ⟨⟨ha1, ha2⟩, ?_⟩
   have hEle : E ≤ Op p M := hctx.E_le
   have hEV : E ≤ Vof M E := fun e he => (Subgroup.map_subtype_le _) (hEO he)
   have hEH : E ≤ H := fun e he => hVH (hEV he)
   have hEN : E ≤ normalizer (J : Set G) := fun e he =>
-    hoddN e (hEH he) (P2S4.odd_orderOf_of_mem_pPrimeCoreOf (hEO he)) J hJH
+    hoddN e (hEH he) (LU.Local.odd_orderOf_pPrimeCoreOf (hEO he)) J hJH
   have hZNJ := hZN J hJ
   have hEZN : E ⊔ Z ≤ normalizer (J : Set G) := sup_le hEN hZNJ
   have hEZP : E ⊔ Z ≤ Op p M ⊓ H ⊓ normalizer (J : Set G) :=
@@ -198,7 +201,7 @@ theorem lemma18_4ac_of_KA (h171 : Prop17_1) (hL31 : Lemma31Narrow) (h183 : Lemma
         (fun a ha b hb => ?_) (fun a ha => ?_) (fun b hb => hb.2.2) hu
       · exact (hb.2.1 a (hEle ha)).symm
       · exact elemPow_eq_one_of_isElementaryAbelian (p := p) (A := E) a ha
-    have hcycR : IsCyclic ↥(K0.Pbar J (E ⊔ Z)) := P2S4.isCyclic_of_le hRle
+    have hcycR : IsCyclic ↥(K0.Pbar J (E ⊔ Z)) := kaL3_isCyclic_of_le hRle
     have hRexp : ∀ e ∈ K0.Pbar J (E ⊔ Z), e ^ p = 1 := by
       intro e he
       obtain ⟨x, hx, hxR, rfl⟩ := K0.mem_Pbar.mp he

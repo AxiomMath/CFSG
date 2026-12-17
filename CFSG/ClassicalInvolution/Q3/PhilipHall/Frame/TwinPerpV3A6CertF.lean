@@ -2,7 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6CertF5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6CertC2
-public import Certificates.Certificate517507
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,13 +45,10 @@ theorem wWords_diag : ∀ c : Fin 2, ae6WWords.map (fun w => (w.map (ae6Diag c))
     wWords.map fun w => w.map fun i => (fDiagN.getD c.val []).getD i 0 := by
   decide
 
-theorem curtisPerms_length : (curtisPerms ()).length = 8 := by
-  rw [curtisPerms, List.length_map, List.length_range]
-
 
 theorem tblEq_toTable_iff {x y : Equiv.Perm (Fin 360)} :
     tblEq 360 (toTable x) (toTable y) = true ↔ x = y :=
-  tblEq_iff_eq (rep_toTable degree_lt x) (rep_toTable degree_lt y)
+  KS.Tbl.tblEq_iff_eq (rep_toTable n360_lt x) (rep_toTable n360_lt y)
 
 theorem f_basic : (∀ w ∈ fKWordsN, aeWord (curtisPerms ()) w * aeWord (curtisPerms ()) w = z0 ()) ∧
     z0 () ≠ 1 ∧ z0 () * z0 () = 1 ∧
@@ -59,18 +56,18 @@ theorem f_basic : (∀ w ∈ fKWordsN, aeWord (curtisPerms ()) w * aeWord (curti
       (aeWord (curtisPerms ()) (fKWordsN.getD 0 []) *
         aeWord (curtisPerms ()) (fKWordsN.getD 1 [])) = 1 ∧
     ∀ g ∈ curtisPerms (), g * g = 1 := by
-  have hn := degree_lt
-  have h : fBasic () = true := Certificates.certificate517507.1
+  have hn := n360_lt
+  have h : fBasic () = true := CertificateChecks.KernelAE6F.cert517507.1
   unfold fBasic at h
   dsimp only at h
   simp only [Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  refine ⟨fun w hw => (tblEq_iff_eq (Rep.compT (rep_toTable hn _) (rep_toTable hn _))
+  refine ⟨fun w hw => (KS.Tbl.tblEq_iff_eq (Rep.compT (rep_toTable hn _) (rep_toTable hn _))
       (rep_toTable hn _)).mp (h1 w hw), fun h0 => ?_, ?_, ?_, fun g hg => ?_⟩
-  · rw [(tblEq_iff_eq (rep_toTable hn _) (Rep.idT hn)).mpr h0] at h2
+  · rw [(KS.Tbl.tblEq_iff_eq (rep_toTable hn _) (Rep.idT hn)).mpr h0] at h2
     exact Bool.noConfusion h2
-  · exact (tblEq_iff_eq (Rep.compT (rep_toTable hn _) (rep_toTable hn _)) (Rep.idT hn)).mp h3
-  · have := (tblEq_iff_eq (Rep.compT (Rep.compT (rep_toTable hn _) (rep_toTable hn _))
+  · exact (KS.Tbl.tblEq_iff_eq (Rep.compT (rep_toTable hn _) (rep_toTable hn _)) (Rep.idT hn)).mp h3
+  · have := (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT (rep_toTable hn _) (rep_toTable hn _))
       (Rep.compT (rep_toTable hn _) (rep_toTable hn _))) (Rep.idT hn)).mp h4
     exact this
   · exact (sqOneT_iff hn (rep_toTable hn g)).mp (h5 g hg)
@@ -103,16 +100,13 @@ theorem f_gen_sq (i : Fin 8) : A6.curtisGen i * A6.curtisGen i = 1 := by
     (curtisPerms_getD i.2).symm
   rw [Subgroup.coe_mul, hg]
   refine f_basic.2.2.2.2 _ ?_
-  rw [List.getD_eq_getElem _ _ (by rw [curtisPerms_length]; exact i.2)]
+  rw [List.getD_eq_getElem _ _ (by rw [CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.length_curtisPerms]; exact i.2)]
   exact List.getElem_mem _
 
 theorem q8Rel_k01 : Q8Rel (ae6Word (ae6KWord 0)) (ae6Word (ae6KWord 1)) := by
   refine q8Rel_of_coe ?_
   rw [coe_kWord, coe_kWord]
-  exact sm_k0.1
-
-theorem ae6ModelK_eq : ae6ModelK =
-    Subgroup.closure ({ae6Word (ae6KWord 0), ae6Word (ae6KWord 1)} : Set AE6Om) := rfl
+  exact CertificateChecks.KernelAE6Sm.k0_fact.1
 
 theorem f_K0_elts : ∀ y ∈ ae6ModelK, y = 1 ∨ y = ae6ModelZ ∨
     ∃ s : Fin 3, y = ae6Word (ae6KWord s) ∨ y = (ae6Word (ae6KWord s))⁻¹ := by
@@ -199,12 +193,12 @@ theorem mem_twin_iff (i : Fin 4) (y : AE6Om) : y ∈ ae6Twin i ↔ (y : Equiv.Pe
 theorem q8Rel_fTwinPair {i : ℕ} (hi : i < 4) :
     Q8Rel ((fTwinPairs ()).getD i (1, 1)).1 ((fTwinPairs ()).getD i (1, 1)).2 := by
   rw [fTwinPairs_getD hi]
-  exact q8Rel_conj sm_k0.1 _
+  exact q8Rel_conj CertificateChecks.KernelAE6Sm.k0_fact.1 _
 
 theorem f_twins (x : Fin 7) (i : Fin 4) :
     ∃ j : Fin 4, conjSub (A6.curtisGen (ae6CLetter x)) (ae6Twin i) = ae6Twin j := by
-  have hn := degree_lt
-  have h : fTwinChecks () = true := Certificates.certificate517507.2.1
+  have hn := n360_lt
+  have h : fTwinChecks () = true := CertificateChecks.KernelAE6F.cert517507.2.1
   unfold fTwinChecks at h
   dsimp only at h
   have hl : fCLettersN.getD x.val 0 ∈ fCLettersN := by
@@ -288,7 +282,7 @@ theorem f_cyc_parts : (∀ m < 12, ∀ n < 12,
           ((fCycTabs ()).getD m (idT 360, idT 360)).1)
           (toTable ((curtisPerms ()).getD (fCLettersN.getD x 0) 1)))
         ((fCycTabs ()).getD ((fLetterHat.getD x []).getD m 0) (idT 360, idT 360)).2 = true := by
-  have h : fCycChecks () = true := Certificates.certificate517507.2.2.1
+  have h : fCycChecks () = true := CertificateChecks.KernelAE6F.cert517507.2.2.1
   unfold fCycChecks at h
   dsimp only at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
@@ -303,7 +297,7 @@ theorem f_cyc_parts : (∀ m < 12, ∀ n < 12,
 
 theorem f_cyc_distinct : ∀ m n : Fin 12, m ≠ n →
     ae6Cyc m ≠ ae6Cyc n ∧ ae6Cyc m ≠ (ae6Cyc n)⁻¹ := by
-  have hn := degree_lt
+  have hn := n360_lt
   intro m n hmn
   have h := (f_cyc_parts.1 m.val m.2 n.val n.2).1
   rw [fCycTabs_getD m.2, fCycTabs_getD n.2] at h
@@ -330,11 +324,11 @@ theorem f_cyc_comm : ∀ m n : Fin 12, ae6Blk m ≠ ae6Blk n →
   · exact absurd (Fin.ext h) hmn
   · apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, coe_cyc, coe_cyc]
-    exact (commT_iff_commute (rep_toTable degree_lt _) (rep_toTable degree_lt _)).mp h
+    exact (OddStandard.commT_iff (rep_toTable n360_lt _) (rep_toTable n360_lt _)).mp h
 
 theorem f_cyc_inv : ∀ m n : Fin 12, ae6Blk m = ae6Blk n → m ≠ n →
     ae6Cyc m * ae6Cyc n * (ae6Cyc m)⁻¹ = (ae6Cyc n)⁻¹ := by
-  have hn := degree_lt
+  have hn := n360_lt
   intro m n hb hmn
   have h := (f_cyc_parts.1 m.val m.2 n.val n.2).2.2
   rw [fCycTabs_getD m.2, fCycTabs_getD n.2] at h
@@ -344,7 +338,7 @@ theorem f_cyc_inv : ∀ m n : Fin 12, ae6Blk m = ae6Blk n → m ≠ n →
   · exact absurd (Fin.ext h) hmn
   · apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_inv, coe_cyc, coe_cyc]
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT (rep_toTable hn _) (rep_toTable hn _))
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT (rep_toTable hn _) (rep_toTable hn _))
       (rep_toTable hn _)) (rep_toTable hn _)).mp h
 
 theorem f_cyc_letter : ∀ (x : Fin 7) (n : Fin 12),
@@ -352,7 +346,7 @@ theorem f_cyc_letter : ∀ (x : Fin 7) (n : Fin 12),
         ae6Cyc (ae6LetterHat x n) ∨
       A6.curtisGen (ae6CLetter x) * ae6Cyc n * A6.curtisGen (ae6CLetter x) =
         (ae6Cyc (ae6LetterHat x n))⁻¹ := by
-  have hn := degree_lt
+  have hn := n360_lt
   intro x n
   have h := f_cyc_parts.2 x.val x.2 n.val n.2
   have hidx : (fLetterHat.getD x.val []).getD n.val 0 = (ae6LetterHat x n).val :=
@@ -371,11 +365,11 @@ theorem f_cyc_letter : ∀ (x : Fin 7) (n : Fin 12),
   · left
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hg, coe_cyc, coe_cyc]
-    exact (tblEq_iff_eq hrep (rep_toTable hn _)).mp h
+    exact (KS.Tbl.tblEq_iff_eq hrep (rep_toTable hn _)).mp h
   · right
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hg, coe_cyc, coe_cyc]
-    exact (tblEq_iff_eq hrep (rep_toTable hn _)).mp h
+    exact (KS.Tbl.tblEq_iff_eq hrep (rep_toTable hn _)).mp h
 
 theorem f_diag_parts (c : Fin 2) :
     ((∀ x ∈ A6.curtisRels, tblEq 360 (tableEval ((List.range 8).map fun i =>
@@ -391,7 +385,7 @@ theorem f_diag_parts (c : Fin 2) :
         ((fCycTabs ()).getD ((fGammaHat.getD c.val []).getD x 0) (idT 360, idT 360)).2 = true) ∧
     ∀ x ∈ wWords, memT 360 (allTables (wQ ()))
       (diagWordTable (curtisPerms ()) (fDiagN.getD c.val []) x) = true := by
-  have h : fDiagChecks () = true := Certificates.certificate517507.2.2.2
+  have h : fDiagChecks () = true := CertificateChecks.KernelAE6F.cert517507.2.2.2
   unfold fDiagChecks at h
   dsimp only at h
   have hc := List.all_eq_true.mp h c.val (List.mem_range.mpr c.2)
@@ -422,13 +416,13 @@ theorem f_diag_rels (c : Fin 2) :
       rw [hg]
       unfold RepPair
       dsimp only
-      exact ⟨rep_toTable degree_lt _, rep_toTable degree_lt _⟩
+      exact ⟨rep_toTable n360_lt _, rep_toTable n360_lt _⟩
     · rw [List.getD_eq_default _ _ (by rw [List.length_map, List.length_range]; omega),
         List.getD_eq_default _ _ (by rw [List.length_map, List.length_ofFn]; omega)]
       exact repPair_one
-  have h := (tblEq_iff_eq (rep_tableEval hrep r) (Rep.idT degree_lt)).mp
+  have h := (KS.Tbl.tblEq_iff_eq (rep_tableEval hrep r) (Rep.idT n360_lt)).mp
     ((f_diag_parts c).1.1 r hr)
-  rw [curtisEval_map'] at h
+  rw [curtisEval_map] at h
   exact omegaT.subtype_injective (h.trans (map_one omegaT.subtype).symm)
 
 theorem f_diag_z (c : Fin 2) : ae6Word (ae6ZWord.map (ae6Diag c)) = ae6ModelZ := by
@@ -485,7 +479,7 @@ theorem f_diag_W (c : Fin 2) : ∀ w ∈ ae6WWords, ae6Word (w.map (ae6Diag c)) 
   have h := (f_diag_parts c).2.2 w' hw''
   unfold diagWordTable at h
   rw [he] at h
-  have hm := mem_of_memT_allTables degree_lt wQ_valid (rep_toTable degree_lt _) h
+  have hm := mem_of_memT_allTables n360_lt wQ_valid (rep_toTable n360_lt _) h
   rw [← coe_ae6Word, ← map_ae6ModelW] at hm
   exact (Subgroup.mem_map_iff_mem omegaT.subtype_injective).mp hm
 
@@ -500,6 +494,6 @@ theorem f_diag (c : Fin 2) :
 theorem ae6FFin_proved : AE6FFin := by
   unfold AE6FFin
   exact ⟨f_cent, f_K0_elts, f_ksq, f_z_ne, f_zz, f_gen_sq, f_twins, f_cyc_distinct, f_cyc_comm,
-    f_cyc_inv, f_cyc_letter, f_diag, ae6F5_holds⟩
+    f_cyc_inv, f_cyc_letter, f_diag, Certificates.certificate517508⟩
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S

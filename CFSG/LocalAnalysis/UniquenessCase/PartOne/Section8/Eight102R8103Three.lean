@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporPairs
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.R72.RankThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KStrongEmbedded72Holds
 public import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -38,7 +39,7 @@ theorem r8103_dataOfSetup_of_kFacts
       (PartTwo.Three.r76Sig_dataOfSetup Section7.SEFive.stronglyEmbeddedFive_holds
         (Section7.StronglyEmbeddedThree_of_KIB
           RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-          CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+          AGLEmbedding.kFactCatalogSchreier
           (Section7.StronglyEmbeddedThreeKIB_of_small
             RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
             Section7.KIB3Small_holds)) hS S)

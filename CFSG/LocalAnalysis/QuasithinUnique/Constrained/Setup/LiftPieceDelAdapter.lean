@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceAdapterCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem delAdapterProp : DelAdapterProp := by
   have hWn : P ≤ Subgroup.normalizer (modComm V Fs : Set G) := hW.reduced.2.1
   have hUW : ⁅blockQ P, oddOrderSubgroup P⁆ ≤ modComm V Fs := by
     rw [hE]
-    exact commutator_le_left_of_normalizes (hBP.trans hWn)
+    exact comm_le_of_le_normalizer (hBP.trans hWn)
   have hU1 : (⁅blockQ P, oddOrderSubgroup P⁆ : Subgroup G) ⊓ Subgroup.centralizer (P : Set G) = ⊥ := by
     refine eq_bot_iff.mpr fun x hx => ?_
     have h1 : x ∈ modComm V Fs ⊓ Subgroup.centralizer (oddOrderSubgroup P : Set G) :=
@@ -39,14 +41,14 @@ theorem delAdapterProp : DelAdapterProp := by
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
   have hcardQ : Nat.card ↥(blockQ (oddOrderSubgroup P)) = 4 := by
-    rw [blockQ_eq_map, Subgroup.card_map_of_injective (oddOrderSubgroup P).subtype_injective]
+    rw [HardMathSupport.Curtis.Proving.blockQ_eq_map, Subgroup.card_map_of_injective (oddOrderSubgroup P).subtype_injective]
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (CFSG.pCore 2 ↥(oddOrderSubgroup P))
     rw [hcardB, hc3] at h1
     omega
   have hWQ : modComm V Fs ≤ blockQ (oddOrderSubgroup P) := by
     rw [← hUeq, ← hUK]
-    exact commutator_le_left_of_normalizes (le_normalizer_blockQ (oddOrderSubgroup P))
+    exact comm_le_of_le_normalizer (le_normalizer_blockQ (oddOrderSubgroup P))
   refine ⟨hchi, hA3, ⟨e⟩, ?_, ?_, hUeq⟩
   · rw [hUeq] at hcent
     exact hcent

@@ -669,3 +669,165 @@ theorem even_symplectic_two_nonsquare_outer_involution_descent (m : ℕ) {K : Ty
     exact ⟨_, _, antiSp_ext (hZ b c)⟩
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X7b
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem uElt_inj {a b c d A B C D : K} (h : uElt a b c d = uElt A B C D) :
+    a = A ∧ b = B ∧ c = C ∧ d = D :=
+  uMat_inj (congrArg (fun g : antiSp K => glMat (g : GL (Fin 4) K)) h)
+
+end CFSG.QuasithinUnique.Setup.X7b
+
+namespace CFSG.LocalAnalysis.SymplecticFourOuterSquare
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2] [Finite K]
+
+public theorem minorAut_mem_antiUnipotent {g : antiSp K} (hg : g ∈ antiUnipotent K) :
+    minorAut K g ∈ antiUnipotent K := by
+  obtain ⟨a, b, c, d, rfl⟩ := hg
+  refine ⟨d, c + a * b + a ^ 2 * d, b ^ 2 + a * b * d + c * d, a ^ 2, antiSp_ext ?_⟩
+  rw [glMat_minorAut, glMat_uElt, minorMap_uMat, glMat_uElt]
+
+end CFSG.LocalAnalysis.SymplecticFourOuterSquare
+
+namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem uElt_zero_eq_one : uElt (0 : K) 0 0 0 = 1 :=
+  antiSp_ext uMat_zero
+
+end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
+
+namespace CFSG.LocalAnalysis.SymplecticFourRankThompson
+open CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {K : Type} [Field K] [CharP K 2] [Finite K]
+
+public theorem minorAut_sq_pow_uElt (m : ℕ) (a b c d : K) :
+    ((minorAut K ^ 2) ^ m) (uElt a b c d) =
+      uElt (a ^ 2 ^ m) (b ^ 2 ^ m) (c ^ 2 ^ m) (d ^ 2 ^ m) :=
+  antiSp_ext (by rw [glMat_minorAut_sq_pow, glMat_uElt, uMat_map_pow, glMat_uElt])
+
+end CFSG.LocalAnalysis.SymplecticFourRankThompson
+
+namespace CFSG.LocalAnalysis.EvenBN.TwoF4.Sp4
+open Subgroup
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2] [Finite K]
+
+public theorem eta_uElt (m : ℕ) (a b c d : K) :
+    (minorAut K ^ (2 * m + 1)) (uElt a b c d) =
+      uElt (d ^ 2 ^ m) (c ^ 2 ^ m + a ^ 2 ^ m * b ^ 2 ^ m + (a ^ 2 ^ m) ^ 2 * d ^ 2 ^ m)
+        ((b ^ 2 ^ m) ^ 2 + a ^ 2 ^ m * b ^ 2 ^ m * d ^ 2 ^ m + c ^ 2 ^ m * d ^ 2 ^ m)
+        ((a ^ 2 ^ m) ^ 2) :=
+  antiSp_ext (glMat_eta_uElt m a b c d)
+
+end CFSG.LocalAnalysis.EvenBN.TwoF4.Sp4
+
+namespace CFSG.LocalAnalysis.EvenBN.Sp4.ProductModel
+open Subgroup
+open scoped commutatorElement
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem uElt_congr {a b c d a' b' c' d' : K} (h₁ : a = a') (h₂ : b = b') (h₃ : c = c')
+    (h₄ : d = d') : uElt a b c d = uElt a' b' c' d' := by
+  rw [h₁, h₂, h₃, h₄]
+
+end CFSG.LocalAnalysis.EvenBN.Sp4.ProductModel
+
+namespace CFSG.QuasithinUnique.Setup.X7b
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem uElt_mul_self (a b c d : K) :
+    uElt a b c d * uElt a b c d = uElt 0 (a * d) (a ^ 2 * d) 0 := by
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  rw [uElt_mul]
+  have e1 : a + a = 0 := CharTwo.add_self_eq_zero a
+  have e2 : b + b + a * d = a * d := by linear_combination b * h2
+  have e3 : c + c + a * b + a * a * d + b * a = a ^ 2 * d := by
+    linear_combination (c + a * b) * h2
+  have e4 : d + d = 0 := CharTwo.add_self_eq_zero d
+  rw [e1, e2, e3, e4]
+
+end CFSG.QuasithinUnique.Setup.X7b
+
+namespace CFSG.QuasithinUnique.Setup.X7b
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem commutator_uElt (a d : K) :
+    ⁅uElt a 0 0 0, uElt 0 0 0 d⁆ = uElt 0 (a * d) (a ^ 2 * d) 0 := by
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  have h3 : (3 : K) = 1 := by linear_combination h2
+  rw [commutatorElement_def, uElt_inv, uElt_inv, uElt_mul, uElt_mul, uElt_mul]
+  congr 1 <;> first | ring1 | (ring_nf; simp [h2, h3])
+
+end CFSG.QuasithinUnique.Setup.X7b
+
+namespace CFSG.LocalAnalysis.SymplecticFourOuterSquare
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2] [Finite K]
+
+public theorem minorAut_w : minorAut K (uElt 1 1 1 1) = uElt 1 1 1 1 := by
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  apply antiSp_ext
+  rw [glMat_minorAut, glMat_uElt, minorMap_uMat]
+  congr 1 <;> first | ring1 | linear_combination h2
+
+end CFSG.LocalAnalysis.SymplecticFourOuterSquare
+
+namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open scoped commutatorElement
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem frobHom_uElt (a b c d : K) :
+    frobHom K (uElt a b c d) = uElt (a ^ 2) (b ^ 2) (c ^ 2) (d ^ 2) := by
+  apply antiSp_ext
+  rw [glMat_frobHom, glMat_uElt, glMat_uElt]
+  simpa only [pow_one] using uMat_map_pow 1 a b c d
+
+end CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
+
+namespace CFSG.Quasithin.Ch3E213M.G41.CTwo
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp uElt uElt_mul antiSp_ext uMat_zero antiUnipotent antiUnipotentCenter_comm)
+variable {k : Type} [Field k] [CharP k 2]
+
+public theorem center_mul (b c b' c' : k) :
+    uElt 0 b c 0 * uElt 0 b' c' 0 = (uElt 0 (b + b') (c + c') 0 : antiSp k) := by
+  rw [uElt_mul]
+  congr 1 <;> ring
+
+end CFSG.Quasithin.Ch3E213M.G41.CTwo
+
+namespace CFSG.Quasithin.Ch3E213M.G41.CTwo
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp uElt uElt_mul antiSp_ext uMat_zero antiUnipotent antiUnipotentCenter_comm)
+variable {k : Type} [Field k] [CharP k 2]
+
+public theorem _root_.CFSG.Quasithin.Ch3E213M.P6B.uElt_center_mul_self (β γ : k) : uElt 0 β γ 0 * uElt 0 β γ 0 = (1 : antiSp k) := by
+  have e : uElt (0 + 0 : k) (β + β + 0 * 0) (γ + γ + 0 * β + 0 * 0 * 0 + β * 0) (0 + 0) =
+      uElt 0 0 0 0 := by
+    congr 1 <;> simp [CharTwo.add_self_eq_zero]
+  rw [uElt_mul, e]
+  exact antiSp_ext uMat_zero
+
+end CFSG.Quasithin.Ch3E213M.G41.CTwo

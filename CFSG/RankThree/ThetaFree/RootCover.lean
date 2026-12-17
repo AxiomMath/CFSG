@@ -7,6 +7,10 @@ public import CFSG.RankThree.OddKernel.SemisimpleSectionTransport
 public import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 public import CFSG.RankThree.PartOne.Census3.Interface
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_3
 
 public section
 
@@ -20,7 +24,7 @@ open scoped Pointwise
 theorem pRank_le_of_isPGroup_quotient {T : Type*} [Group T] [Finite T] {S : Subgroup T}
     [S.Normal] (hTS : IsPGroup 3 (T ⧸ S)) {r : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) :
     CFSG.pRank r T ≤ CFSG.pRank r S := by
-  rw [SectionRank.pRank_eq_open_pRank_top, pRank_coe_eq_assembly_pRank]
+  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_coe_eq_openPRank]
   obtain ⟨E, -, hE, hEcard⟩ := SectionRank.exists_pRank hr.one_lt (⊤ : Subgroup T)
   refine SectionRank.le_pRank hr.one_lt (fun e he => ?_) hE hEcard
   obtain ⟨k, hk⟩ := hTS (e : T ⧸ S)
@@ -51,7 +55,7 @@ theorem rank_bounds_of_minimal_cover {G : Type} [Group G] [Finite G] {R : Subgro
       (hq r hr hr3)
   have heΓ : twoLocalOddRank Γ ≤ 3 := by
     rw [GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank]
-    refine ((PartTwo.evenRank_subgroup_le Γ).trans (PartTwo.evenRank_subgroup_le R)).trans ?_
+    refine ((Sec9A.evenRank_subgroup_le Γ).trans (Sec9A.evenRank_subgroup_le R)).trans ?_
     rw [← GroupTheory.SteinbergBY.twoLocalOddRank_eq_evenRank]
     exact he
   obtain ⟨heq, -, -, -, hrq⟩ :=
@@ -96,7 +100,7 @@ theorem rank_bounds_of_minimal_cover {G : Type} [Group G] [Finite G] {R : Subgro
     have hsec := OddKernel.large_prime_rank_two_semisimple_section_transport hr hr3 hpΓ H
       φ.ker hlayer
     have hpS : CFSG.pRank r S ≤ 2 :=
-      (OddKernel.pRank_le_of_injective hr.one_lt ψ.symm.toMonoidHom ψ.symm.injective).trans hsec
+      (ComponentClassification.FooteLit.pRank_le_pRank_of_injective hr.one_lt ψ.symm.toMonoidHom ψ.symm.injective).trans hsec
     have hpT : CFSG.pRank r T ≤ 2 :=
       (pRank_le_of_isPGroup_quotient hTS hr (by omega)).trans hpS
     have h := RankThreeEvenClassification.Helpers.twoLocalRank_le_pRank r hr T
@@ -186,7 +190,7 @@ theorem transitive_components_subgroupOf (hJ : IsComponent J) (hST : orbitProd B
   obtain ⟨b₂, hb₂⟩ := map_liftHom_mem_conjOrbit hJ hST h₂
   obtain ⟨a, haA, hab⟩ := hAB ((b₂ : X) * (b₁ : X)⁻¹) (B.mul_mem b₂.2 (B.inv_mem b₁.2))
   refine ⟨a, haA, map_injective (liftHom_injective _ _) ?_⟩
-  rw [map_conjNormal_liftHom, ← hb₁, ← hb₂, hab, map_conj_map_conj, inv_mul_cancel_right]
+  rw [map_conjNormal_liftHom, ← hb₁, ← hb₂, hab, Subgroup.map_conj_map_conj, inv_mul_cancel_right]
 
 end Lift
 
@@ -206,12 +210,6 @@ theorem three_le_ncard_conjOrbit {X : Type*} [Group X] [Finite X] {B J : Subgrou
   rw [hj]
   calc 3 = 3 ^ 1 := (pow_one 3).symm
     _ ≤ 3 ^ j := Nat.pow_le_pow_right (by norm_num) (Nat.one_le_iff_ne_zero.2 hj0)
-
-theorem card_map_eq_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H) {A : Subgroup G}
-    (hf : Set.InjOn f A) : Nat.card (A.map f) = Nat.card A :=
-  (Nat.card_congr (Equiv.ofBijective (f.subgroupMap A)
-    ⟨fun x y h => Subtype.ext (hf x.2 y.2 (congrArg Subtype.val h)),
-      f.subgroupMap_surjective A⟩)).symm
 
 theorem exists_theta_free_overgroup {G : Type} [Group G] [Finite G]
     (he : twoLocalOddRank G ≤ 3) (hq : ∀ r : ℕ, r.Prime → 3 < r → localRank r G ≤ 2)
@@ -259,7 +257,7 @@ theorem exists_theta_free_overgroup {G : Type} [Group G] [Finite G]
   have hPV : P.map ρ ≤ V := map_mono le_sup_right
   refine ⟨T, hJS.trans hST, hBV.trans hVT, hPV.trans hVT, hθT, ?_⟩
   have : (S.subgroupOf T).Normal := normal_subgroupOf_sup hVN
-  have hTS : IsPGroup 3 (T ⧸ S.subgroupOf T) := isPGroup_quotient_sup hVN hV3
+  have hTS : IsPGroup 3 (T ⧸ S.subgroupOf T) := PartTwo.Sec14.Ronan148H.isPGroup_quotient_sup hVN hV3
   set R := T.comap ρ with hRdef
   let ρ' : R →* T := (ρ.comp R.subtype).codRestrict T fun x => x.2
   have hρ' : Function.Surjective ρ' := by
@@ -315,7 +313,7 @@ theorem le_normalizer_of_subgroupOf {X : Type*} [Group X] {J B T : Subgroup X} (
   intro b hb
   have hb' : (⟨b, hBT hb⟩ : T) ∈ normalizer ((J.subgroupOf T : Subgroup T) : Set T) :=
     h (mem_subgroupOf.2 hb)
-  exact Theta.mem_normalizer_of_map_conj_le (key _ hb') (key _ (inv_mem hb'))
+  exact Quasithin.Ch1Sec3.mem_normalizer_of_map_conj_le (key _ hb') (key _ (inv_mem hb'))
 
 theorem actor_hyp_of_overgroup {G : Type} [Group G] [Finite G] {A : Subgroup G}
     (hA : IsPGroup 3 A)
@@ -370,7 +368,7 @@ theorem actor_hyp_of_overgroup {G : Type} [Group G] [Finite G] {A : Subgroup G}
     · rw [Subgroup.coe_pow, Subgroup.coe_one]
       exact hBe.2 _ (mem_subgroupOf.1 hx)
     · rw [Nat.card_congr (subgroupOfEquivOfLe hBT).toEquiv, ← hAc]
-      exact card_map_eq_of_injOn ρ ((theta_quotient_three_subgroups (G := G)).1 A hA)
+      exact PartTwo.Sec13.card_map_eq_of_injOn ρ ((theta_quotient_three_subgroups (G := G)).1 A hA)
 
 theorem normalizes_components_theta_quotient_of
     (hB : SectionsForceEvenRankFour (Carrier .B))

@@ -45,6 +45,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -90,10 +91,6 @@ theorem exists_pow_orderOf_prime {W : Type*} [Group W] {w : W} (hw0 : orderOf w 
   refine ⟨orderOf w / p, ?_⟩
   rw [orderOf_pow_orderOf_div hw0 hpd]
   exact hp
-
-theorem prime_dvd_twelve {p : ℕ} (hp : p.Prime) (h : p ∣ 12) : p = 2 ∨ p = 3 := by
-  have hle : p ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases p <;> first | (left; rfl) | (right; rfl) | (exfalso; revert hp h; decide)
 
 theorem d12_card_central_or_order_three :
     (Finset.univ.filter (fun x : DihedralGroup 6 =>

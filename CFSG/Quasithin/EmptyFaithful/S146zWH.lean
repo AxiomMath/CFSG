@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zWG
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_center_quot_le_wAut :
       have : Nontrivial ↥(wAut J J' R J) := CFSG.LocalCores.isQuasisimple_nontrivial hq₁
       have : Group.IsPerfect ↥(wAut J J' R J) := hq₁.1
       exact Group.IsPerfect.not_isSolvable _ hsolv
-    · have hq := B1Red.isQuasisimple_to_open d.cfg.quasi
+    · have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native d.cfg.quasi
       have hc := CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top hq
         (f.ker.map mk) htop
       intro x hx

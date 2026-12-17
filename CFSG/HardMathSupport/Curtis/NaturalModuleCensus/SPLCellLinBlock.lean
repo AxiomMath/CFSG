@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.HardMathSupport.Curtis.Coordinator.SPLTorusAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -139,7 +141,7 @@ theorem not_isSolvable_autFix_of_block (hx : Squarefree (minpoly K (linEnd y)))
   have hperfBS : ⁅BS, BS⁆ = BS := by
     apply Subgroup.map_injective hinj
     rw [Subgroup.map_commutator, hBS]
-    exact CFSG.RankThree.PartOne.KCUnitary.commutator_eq_of_isPerfect hq.1
+    exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hq.1
   let Q : Subgroup (projectiveSL n K) := BS.map (proj n K)
   have hQperf : ⁅Q, Q⁆ = Q := by rw [← Subgroup.map_commutator, hperfBS]
   have hQfix : Q ≤ autFix (conjAut n K y) := by
@@ -276,7 +278,8 @@ theorem isCyclic_centralizer_of_irreducible_minpoly (hirr : Irreducible (minpoly
     funext b
     have hb : b = a0 := Subsingleton.elim _ _
     subst hb
-    simp [f, hc]
+    simp only [f, MonoidHom.comp_apply, MonoidHom.mulSingle_apply, Pi.mulSingle_eq_same]
+    exact hc
   have hcyc : IsCyclic (PiGL (Efac (linEnd y)) (mult (linEnd y))) := isCyclic_of_surjective f hf
   have hr : IsCyclic (blockTheta hx).range :=
     isCyclic_of_surjective (blockTheta hx).rangeRestrict (MonoidHom.rangeRestrict_surjective _)

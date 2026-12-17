@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec21.Commute33
 public import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofFour
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProofHull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -84,7 +88,7 @@ theorem item223Print_one_of_list [Finite G] (h45 : Sec4.Item4_5) (h46 : Sec4.Ite
     rw [Subgroup.mem_centralizer_iff.mp (hKB (hEKK hq)) e he, mul_inv_cancel_right]
   have hEmem : fixedInG A φ ∈ partTwoE G := by
     refine ⟨Sec5.isElemAbelian_of_le hAe (Subgroup.map_subtype_le _), ?_, EK, hEK1, hEK2,
-      le_normalizer_of_forall_mul_mem fun e he q hq => ?_⟩
+      le_normalizer_of_conj fun e he q hq => ?_⟩
     · rw [card_fixedInG_eq hAc hA81 hφ.1]
       norm_num
     · rw [hEKcomm e he q hq]
@@ -120,7 +124,7 @@ theorem item223Print_one_of_list [Finite G] (h45 : Sec4.Item4_5) (h46 : Sec4.Ite
   have : IsSimpleGroup (projSU 4 2 n) := isSimpleGroup_projSU le_rfl (by omega)
   have : IsSimpleGroup X := eXU.isSimpleGroup
   have hZX : Subgroup.center X = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_isPerfect (Sec6.isPerfect_of_mem_thetaComponentsAt hXa)
+    center_eq_bot_of_simple_perfect (Sec6.isPerfect_of_mem_thetaComponentsAt hXa)
   have hinner : ∀ x ∈ A, ¬ Sec4.InducesOuterTheta x X := fun x hxA =>
     not_inducesOuterTheta_of_mem_thetaComponentsAt hG ha3 ha1 hXa (by omega) eX
       (hcomA x hxA a haA) (hAe.2 x hxA)

@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,11 +56,6 @@ private theorem comm_of_mem {V : Subgroup G} {hV : IsElemAbelian 2 V} {a b : G}
     (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := by
   have h := IntMod.val_comm (hV := hV) (IntMod.mk hV ⟨a, ha⟩) (IntMod.mk hV ⟨b, hb⟩)
   exact h
-
-private theorem zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  fin_cases c
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 private noncomputable def bit (P : Prop) : ZMod 2 := if P then 0 else 1
 
@@ -168,7 +164,7 @@ private noncomputable def form {V V₀ D H : Subgroup G} (hV : IsElemAbelian 2 V
   { toFun := fun z => formFun D (x : G) z
     map_add' := fun a b => formFun_add hV hV₀ hD hD2 hHV x.2 a b
     map_smul' := fun c z => by
-      rcases zmod_two_eq_zero_or_one c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp [formFun_zero]
       · simp }
 
@@ -197,7 +193,7 @@ private noncomputable def formW {V W : Subgroup G} (hV : IsElemAbelian 2 V)
       rw [ev_add, hkey]
       exact (zmod2_indicator_add (P := ev a ∈ W) (Q := ev b ∈ W)).symm
     map_smul' := fun c z => by
-      rcases zmod_two_eq_zero_or_one c with rfl | rfl <;> simp [bit, ev_zero] }
+      rcases zmod2_cases c with rfl | rfl <;> simp [bit, ev_zero] }
 
 omit [Finite G] in
 private theorem formW_apply {V W : Subgroup G} {hV : IsElemAbelian 2 V}
@@ -226,7 +222,7 @@ theorem exists_mem_forall_commutator_mem_iff {V V₀ D H W : Subgroup G}
         exact formFun_one D z
       smul_mem' := by
         rintro c _ ⟨x, rfl⟩
-        rcases zmod_two_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul]
           refine ⟨1, ?_⟩
           ext z

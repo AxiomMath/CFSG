@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bActor
 public import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
 public import CFSG.GroupTheory.PerfectLeSupCenter
 public import CFSG.LocalAnalysis.ComponentClassification.GSTopExclusion
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddDefs
 
 public section
 
@@ -17,12 +18,6 @@ namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
 open CFSG Subgroup
 
 variable {G : Type} [Group G] [Finite G] {A V K : Subgroup G} {t y : G}
-
-private lemma l34SuzOdd_centralizer_le_normalizer (hS : L34SuzOddSetting A t) :
-    centralizer ({t} : Set G) ≤ Subgroup.normalizer (A : Set G) :=
-  fun _ hh => (CFSG.IsStandardSubgroup.standardComponentIsStandard hS.standard)
-    |>.mem_normalizer_of_commute hS.t_mem hS.orderOf_t
-      (Subgroup.mem_centralizer_singleton_iff.mp hh)
 
 private theorem normal_of_index_eq_eight_of_perfect
     {C : Type*} [Group C] [Finite C] {K : Subgroup C}
@@ -112,7 +107,7 @@ theorem isKGroupCat_centralizer_of_l34SuzOdd (hS : L34SuzOddSetting A t) {u : G}
     have hcomm : IsMulCommutative G := Subgroup.center_eq_top_iff.1 hctop
     obtain ⟨x, y, hxy⟩ := hS.base.2.1
     exact hxy (isMulCommutative_iff.mp hcomm x y)
-  exact GSThmB.isKGroupCat_of_ne_top' hS.base.2.2.1 htop
+  exact EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hS.base.2.2.1 htop
 
 omit [Finite G] in
 theorem isQuasisimple_subgroupOf_of_l34SuzOdd (hD : L34SuzOddData A V K y) {u : G}
@@ -202,7 +197,7 @@ theorem normal_subgroupOf_of_l34SuzOdd (hS : L34SuzOddSetting A t)
       rw [hbot, Subgroup.card_bot] at this
       norm_num at this
     obtain ⟨hKbarq, ⟨eZ⟩⟩ :=
-      CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hKsubq f hfne
+      QuasithinUnique.Setup.Family.quasisimple_range_centerQuotientEquiv hKsubq f hfne
     have hKbarq' : IsQuasisimple ↥Kbar := hfrange ▸ hKbarq
     have hKbarperf : ⁅Kbar, Kbar⁆ = Kbar := Subgroup.isPerfect_iff.mp hKbarq'.1
     have hKbarsimple : IsSimpleGroup (Kbar ⧸ Subgroup.center Kbar) := hKbarq'.2.1

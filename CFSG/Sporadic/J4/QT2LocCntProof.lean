@@ -5,6 +5,8 @@ public import CFSG.Sporadic.J4.QT2LocCntProofBase
 
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QT2LocZProof
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +29,7 @@ theorem Omega_subset (hM : MatFacts) (hF : J4Facts) {z : J} :
       {v | v ∈ Dlt 6 ∧ RIn v z} := by
   intro v hv
   obtain ⟨g, hg, hE⟩ := hv
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF g
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF g
   have hvD : v ∈ Dlt ℓ := by
     refine ⟨h, hh, ?_⟩
     rw [← hg, mul_smul, mul_smul, smul_root_of_mem_Hj hM hh']
@@ -92,7 +94,7 @@ theorem card_centralizer_Zl (hF : J4Facts) {z : J} (hz : z ∈ Zl)
     (fun g => ⟨mem_Hj_of_smul_root hF, smul_root_of_mem_Hj hM⟩)
   have hHM := card_eq_card_mul_centralizer Hj z Zl hz (fun h hh x hx => (Zl_conj hM h hh).1 x hx)
     (fun x hx => Zl_trans hM z hz x hx)
-  rw [card_Hj hF, card_Zl hM] at hHM
+  rw [J4Facts.cardHj hF, card_Zl hM] at hHM
   have hMval : Nat.card ↥(Subgroup.centralizer ({z} : Set J) ⊓ Hj) = 283115520 := by omega
   have hm77 : Nat.card ↥(MulAction.orbit (Subgroup.centralizer ({z} : Set J)) w₀) ≤ 77 := by
     have hsub : MulAction.orbit (Subgroup.centralizer ({z} : Set J)) w₀ ⊆ Omega z := by
@@ -119,7 +121,7 @@ theorem card_centralizer_z0 (hF : J4Facts) :
 theorem card_centralizer_of_mem_Zl (hF : J4Facts) {x : J} (hx : x ∈ Zl) :
     Nat.card ↥(Subgroup.centralizer ({x} : Set J)) = 21799895040 := by
   obtain ⟨h, -, e⟩ := Zl_trans hF.mat _ z0_mem_Zl x hx
-  rw [← e, card_centralizer_singleton_conj]
+  rw [← e, natCard_centralizer_conj]
   exact card_centralizer_z0 hF
 
 end CFSG.Sporadic.J4.QT2

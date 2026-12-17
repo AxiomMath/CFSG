@@ -66,7 +66,7 @@ theorem kgPieces_of_decomp {U : Type} [Group U] {z : U} {Q L : Subgroup U}
     KGPieces z := by
   intro G _ _ ψ hψ E hE
   have hmap : ψ.range ⊓ Subgroup.centralizer {ψ z} = Q.map ψ ⊔ L.map ψ := by
-    rw [RCSTSp.range_inf_centralizer_of_injective hψ, hC, Subgroup.map_sup]
+    rw [ggRCQL_range_inf_centralizer hψ, hC, Subgroup.map_sup]
   have hC₀ : ψ.range ⊓ Subgroup.centralizer {ψ z} = Q.map ψ ⊔ (L.map ψ ⊔ ⊥) := by
     rw [hmap, sup_bot_eq]
   have hQ₀ : pCoreOf 2 (ψ.range ⊓ Subgroup.centralizer {ψ z}) = Q.map ψ := by

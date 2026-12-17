@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2D1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t
 theorem one_lt_card_blockU {Lb : Subgroup G} {n : ℕ} (hlin : IsLin2Type Lb n) (hn : 2 ≤ n) :
     1 < Nat.card (blockU Lb) := by
   rw [lin2_card_U hlin]
-  have h4 := two_pow_ge_four hn
+  have h4 := four_le_two_pow hn
   have h16 : 16 ≤ 2 ^ (2 * n) :=
     calc 16 = 2 ^ 4 := by norm_num
       _ ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -73,7 +75,7 @@ theorem cent_elem_le_R₁ {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thomps
   have hX' : r₁ * d₁ ∈ L := L.mul_mem hr₁.2 (hD₁L hd₁)
   have hY : d₂ * r₂ ∈ conjR L t := (conjR L t).mul_mem (hD₂L hd₂) hr₂.2
   have hY' : r₂ * d₂ ∈ conjR L t := (conjR L t).mul_mem hr₂.2 (hD₂L hd₂)
-  have h2 := (exists_unique_of_inf_bot B.L_inf_L₂ hX hX' hY hY' hcomp).2
+  have h2 := (eq_of_mul_eq_of_inf_eq_bot B.L_inf_L₂ hX hX' hY hY' hcomp).2
   have hz : r₂ ∈ blockZ (conjR L t) := torus_comm_mem_Z hT₂ B.pCore_L₂ hd₂ hd₂1 hr₂ h2
   rw [B.blockZ₂_eq_bot hC, Subgroup.mem_bot] at hz
   rw [hz, mul_one]
@@ -111,7 +113,7 @@ theorem cent_elem_le_R₂ {D₁ D₂ : Subgroup G} (hT₁ : BlockTorus L (thomps
   have hX' : r₁ * d₁ ∈ L := L.mul_mem hr₁.2 (hD₁L hd₁)
   have hY : d₂ * r₂ ∈ conjR L t := (conjR L t).mul_mem (hD₂L hd₂) hr₂.2
   have hY' : r₂ * d₂ ∈ conjR L t := (conjR L t).mul_mem hr₂.2 (hD₂L hd₂)
-  have h1 := (exists_unique_of_inf_bot B.L_inf_L₂ hX hX' hY hY' hcomp).1
+  have h1 := (eq_of_mul_eq_of_inf_eq_bot B.L_inf_L₂ hX hX' hY hY' hcomp).1
   have hz : r₁ ∈ blockZ L := torus_comm_mem_Z hT₁ B.pCore_L hd₁ hd₁1 hr₁ h1
   rw [B.blockZ_eq_bot hC, Subgroup.mem_bot] at hz
   rw [hz, one_mul]

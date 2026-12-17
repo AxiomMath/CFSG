@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvoluti
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlanePureFieldMatrix
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -15,31 +17,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 namespace OrdPRest
-
-theorem ringAut_fix_of_pow_eq_one {F : Type*} [Field F] {p : ℕ} (hp : p.Prime)
-    {σ : F ≃+* F} (hσ : σ ^ p = 1) {x : F} (hx : x ^ p = 1) : σ x = x := by
-  have : Fact p.Prime := ⟨hp⟩
-  by_cases hx1 : x = 1
-  · rw [hx1, map_one]
-  have hprim : IsPrimitiveRoot x p := orderOf_eq_prime hx hx1 ▸ IsPrimitiveRoot.orderOf x
-  have hσx : (σ x) ^ p = 1 := by rw [← map_pow, hx, map_one]
-  obtain ⟨i, -, hi⟩ := hprim.eq_pow_of_pow_eq_one hσx
-  have hiter : ∀ k : ℕ, (σ ^ k) x = x ^ (i ^ k) := by
-    intro k
-    induction k with
-    | zero => rw [pow_zero, pow_zero, pow_one, RingAut.one_apply]
-    | succ k ih => rw [pow_succ', RingAut.mul_apply, ih, map_pow, ← hi, ← pow_mul, pow_succ']
-  have key : ∀ a b : ℕ, a % p = b % p → x ^ a = x ^ b := fun a b h => by
-    rw [← Nat.mod_add_div a p, ← Nat.mod_add_div b p, pow_add, pow_add, pow_mul, pow_mul, hx,
-      one_pow, one_pow, h]
-  have hferm : (i ^ p) % p = i % p := by
-    have h1 := ZMod.pow_card (i : ZMod p)
-    rw [← Nat.cast_pow, ZMod.natCast_eq_natCast_iff'] at h1
-    exact h1
-  calc σ x = x ^ i := hi.symm
-    _ = x ^ (i ^ p) := key _ _ hferm.symm
-    _ = (σ ^ p) x := (hiter p).symm
-    _ = x := by rw [hσ, RingAut.one_apply]
 
 section Hilbert
 
@@ -348,7 +325,7 @@ theorem exists_conj_mem_centralizer_of_field
     intro b A hA
     ext x
     obtain ⟨u, rfl⟩ := proj_surjective (m + 1) F x
-    rw [hχα b u _ (hA u).symm, conjAut_proj, RootPlaneA.slConjugation_eq_conjSL]
+    rw [hχα b u _ (hA u).symm, conjAut_proj, LinModel.slConjugation_eq_conjSL]
   have hψN : ∀ s : SpecialLinearGroup (Fin (m + 1)) F, ψ s ∈ N := fun s =>
     Subgroup.le_normalizer ⟨s, rfl⟩
   have hχψ : ∀ s : SpecialLinearGroup (Fin (m + 1)) F,

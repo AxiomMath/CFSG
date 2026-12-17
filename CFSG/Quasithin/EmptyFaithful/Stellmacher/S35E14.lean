@@ -28,8 +28,8 @@ theorem back_facts {β α' m γ' : Geo H M} (hp : S34.PD β α') (hb : Back H M 
     vtype m = true ∧ vtype γ' = false ∧ γ' ≠ α' ∧ dist β γ' + 3 = bMin H M := by
   obtain ⟨hm, hγ, d1, d2⟩ := hb
   have hd := hp.dist_eq
-  have hm' : vtype m = true := vtype_nbr_S5 hp.vδ' hm
-  refine ⟨hm', vtype_nbr_S3 hm' hγ, ?_, by omega⟩
+  have hm' : vtype m = true := S34.cii_vtype_true hp.vδ' hm
+  refine ⟨hm', Kleidman.F204.vtype_nbr_false hm' hγ, ?_, by omega⟩
   rintro rfl
   omega
 
@@ -79,7 +79,7 @@ theorem inter_eq_sup (hS : Sit H M S) (hI : CaseI H M) {γ' m α' : Geo H M}
     {R : Subgroup G} (hR : R ≤ Vn γ' ⊓ Vn α') (hRZ : ¬ R ≤ Zv m) :
     Vn γ' ⊓ Vn α' = R ⊔ Zv m := by
   have hmα : m ∈ nbrs α' := mem_nbrs_symm.mpr hα
-  have hm3 : vtype m = true := vtype_nbr_S5 hγ hm
+  have hm3 : vtype m = true := S34.cii_vtype_true hγ hm
   have hZm : Zv m ≤ Vn γ' ⊓ Vn α' := C1.Zv_le_inter hm hmα
   have hK : R ⊔ Zv m ≤ Vn γ' ⊓ Vn α' := sup_le hR hZm
   have hc8 : Nat.card ↥(Vn γ' ⊓ Vn α') = 8 := (hI γ' m α' hγ hm hmα hne).1

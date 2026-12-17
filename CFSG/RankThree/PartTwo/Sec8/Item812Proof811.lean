@@ -15,11 +15,6 @@ section Residual
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isPerfect_inSubgroup_perfectResidual_sec8 (H : Subgroup G) :
-    Group.IsPerfect (inSubgroup perfectResidual H) := by
-  have := (CFSG.perfect_residual_characterization (G := H)).2.2.1
-  exact Group.IsPerfect.map H.subtype
-
 theorem perfectResidual_inf_centralizer_eq {b e : G} {X Le : Subgroup G}
     (hXb : X ≤ Subgroup.centralizer ({b} : Set G))
     (hLe : Le ≤ Subgroup.centralizer ({e} : Set G))
@@ -32,10 +27,10 @@ theorem perfectResidual_inf_centralizer_eq {b e : G} {X Le : Subgroup G}
   have hK₂ : inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({b} : Set G)) ≤
       Le ⊓ Subgroup.centralizer ({b} : Set G) := Subgroup.map_subtype_le _
   refine le_antisymm ?_ ?_
-  · refine KFacts.le_inSubgroup_perfectResidual (isPerfect_inSubgroup_perfectResidual_sec8 _)
+  · refine KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf h2 ?_)
     exact (hK₁.trans inf_le_left).trans hXb
-  · refine KFacts.le_inSubgroup_perfectResidual (isPerfect_inSubgroup_perfectResidual_sec8 _)
+  · refine KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf h1 ?_)
     exact (hK₂.trans inf_le_left).trans hLe
 

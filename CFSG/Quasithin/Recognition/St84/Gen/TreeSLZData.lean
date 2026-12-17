@@ -7,6 +7,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.TreeSLBase
 import CFSG.Quasithin.Recognition.St84.Gen.TreeSLCent
 import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
 import CFSG.Quasithin.Recognition.St84.Gen.TreeEOdd
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 

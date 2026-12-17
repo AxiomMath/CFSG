@@ -4,6 +4,10 @@ public import CFSG.GF2Type.Smith1979.W4O83Plane
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LargeExtraspecial.S6Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -13,19 +17,11 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.W4O83
 
 open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4 CFSG.Open
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
 @[expose] noncomputable def Ob (S : Setting G) : Subgroup S.O :=
   (timmesfeldOddCore S.Mbar).map S.Mbar.subtype
-
-theorem normal_timmesfeldOddCore (K : Type*) [Group K] : (timmesfeldOddCore K).Normal :=
-  Subgroup.sSup_normal _ fun _ hN => hN.1
-
-theorem odd_card_timmesfeldOddCore (K : Type*) [Group K] [Finite K] :
-    Odd (Nat.card (timmesfeldOddCore K)) :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd (G := K)
 
 theorem conj_mem_Ob {x y : S.O} (hx : x ∈ S.Mbar) (hy : y ∈ Ob S) : x * y * x⁻¹ ∈ Ob S := by
   obtain ⟨y', hy', rfl⟩ := hy
@@ -40,12 +36,6 @@ theorem odd_orderOf_of_mem_Ob {y : S.O} (hy : y ∈ Ob S) : Odd (orderOf y) := b
   rw [Subgroup.orderOf_mk] at h2
   rw [show orderOf (S.Mbar.subtype y') = orderOf y' from Subgroup.orderOf_coe y']
   exact h2
-
-theorem eq_one_of_odd_orderOf {H : Type*} [Group H] {c : H} (hodd : Odd (orderOf c)) {n : ℕ}
-    (h : c ^ 2 ^ n = 1) : c = 1 := by
-  have h1 : orderOf c ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h
-  have h2 : Nat.Coprime (orderOf c) (2 ^ n) := (Nat.coprime_two_right.mpr hodd).pow_right n
-  exact orderOf_eq_one_iff.mp (h2.eq_one_of_dvd h1)
 
 theorem Omega83Config.theta_mem_Ob (C : Omega83Config S) (i : Fin 4) : C.theta i ∈ Ob S :=
   C.theta_mem_oddCore i
@@ -181,7 +171,7 @@ theorem Omega83Config.th_ne_cl_conj_z (C : Omega83Config S) {g : G} (H : Hyp4 S 
     rw [← H.fixSub_eq, mem_fixSub]
     exact fun ℓ hℓ => C.apply_Lbar_comm haQ hℓ k (hcomm ℓ hℓ) hp
   have h1 := Submodule.finrank_mono hle
-  rw [C.finrank_plane k, finrank_span_singleton (cl_conj_z_ne_zero S haQ hne)] at h1
+  rw [C.finrank_plane k, finrank_span_singleton (Setting.cl_conj_z_ne_zero S haQ hne)] at h1
   omega
 
 theorem Omega83Config.eq_one_of_comm_th (C : Omega83Config S) {g : G} (H : Hyp4 S g)
@@ -271,7 +261,7 @@ theorem Omega83Pre.exists_conj_of_full (C : Omega83Pre S) {g : G} (H : Hyp4 S g)
       intro hb
       apply hy0
       rw [← hxy, hb, S.cl_z]
-    obtain ⟨u, -, hub⟩ := S.exists_conj_eq_mul_z hbQ (S4.conj_z_ne_one S ((m : G) * g)) hbz
+    obtain ⟨u, -, hub⟩ := S.exists_conj_eq_mul_z hbQ (Setting.s12_conj_z_ne_one S ((m : G) * g)) hbz
     refine ⟨u * ((m : G) * g), ?_⟩
     rw [h, ← hub]
     group

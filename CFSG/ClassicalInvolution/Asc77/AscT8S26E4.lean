@@ -52,21 +52,13 @@ section Main
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
-omit [Finite G] in
-theorem s26_comm_of_muIsoE4 (h : MuIsoE4 Ω W) : ∀ x y : ↥(muGroup Ω W), x * y = y * x := by
-  obtain ⟨e⟩ := h
-  intro x y
-  apply e.injective
-  rw [map_mul, map_mul]
-  exact mul_comm _ _
-
 theorem s26_dComp_eq_of_e4 {K J : Subgroup G} {S : Sylow 2 G} {R T : Subgroup G} {z t : G}
     (hs : Std8 p f Ω K J S R T W z t) (hE4 : MuIsoE4 Ω W) : dComp Ω K = dstarComp Ω K := by
   by_contra hne
   have hP : PartIHyp p f Ω := ⟨hs.stand.odd, hs.stand.five, hs.stand.hyp, hs.stand.aEmpty⟩
   have hW : W ∈ WSet Ω := hs.hW.1
   have hnc : ¬ DbarConnected Ω W := thompsonGraphAll G Ω hP hs.stand.mem hne hW
-  exact s26_not_comm_of_muIso (l7_10_proved G Ω hP W hW hnc) (s26_comm_of_muIsoE4 hE4)
+  exact s26_not_comm_of_muIso (l7_10_proved G Ω hP W hW hnc) (T7D.muGroup_comm_of_E4 hE4)
 
 end Main
 

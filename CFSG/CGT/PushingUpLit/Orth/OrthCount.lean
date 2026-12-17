@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.Orth.OrthWit
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.CGT.PushingUpLit.Orth
 open Equiv
 
 variable {G : Type*} [Group G] {M Q : Subgroup G}
-
-theorem card_mul_relIndex' {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  have h1 := (H.subgroupOf K).card_mul_index
-  have h2 : Nat.card (H.subgroupOf K) = Nat.card H :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [h2] at h1
-  exact h1
 
 def preConj (g : G) (H : Subgroup G) : Subgroup G where
   carrier := {x | g * x * g⁻¹ ∈ H}
@@ -125,7 +119,7 @@ theorem mem_M_of_counting [Finite G]
     (hgP : ∀ p ∈ P, g⁻¹ * p * g ∈ P) : g ∈ M := by
   by_contra hgM
   have hP32 : Nat.card P = 32 := by
-    have := card_mul_relIndex' hQ1P
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hQ1P
     rw [C.card_Q1, hrel] at this
     omega
   set B : Subgroup G := preConj g C.Q1 with hBd
@@ -135,7 +129,7 @@ theorem mem_M_of_counting [Finite G]
     simpa [mul_assoc] using this
   have hBcard : Nat.card B = 16 := (card_preConj g C.Q1).trans C.card_Q1
   have hBrel : B.relIndex P = 2 := by
-    have := card_mul_relIndex' hBP
+    have := ComponentClassification.AutL2Facts.card_mul_relIndex hBP
     rw [hBcard, hP32] at this
     omega
   set W : Subgroup G := C.Q1 ⊓ B with hWd
@@ -145,7 +139,7 @@ theorem mem_M_of_counting [Finite G]
     rw [hrel, hBrel] at this
     exact this
   have hW8 : 8 ≤ Nat.card W := by
-    have h1 := card_mul_relIndex' hWP
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hWP
     rw [hP32] at h1
     by_contra hlt
     have h2 : Nat.card W * W.relIndex P ≤ 7 * 4 :=

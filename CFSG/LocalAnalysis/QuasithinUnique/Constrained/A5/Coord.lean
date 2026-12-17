@@ -54,7 +54,7 @@ theorem exists_iV (C : StdCfg T M H S L) (hTC : blockTC T S L = ⊥) {h : ↥H}
     (hh : C.D.π h = 1) : ∃ w, C.iV w = h := (C.deltaExt hTC).ker h hh
 
 theorem iV_self (C : StdCfg T M H S L) (w : evenWeight 5) : C.iV w * C.iV w = 1 := by
-  rw [← iV_add, Delta_add_self, iV_zero]
+  rw [← iV_add, Kc3L3.add_self_evenWeight, iV_zero]
 
 theorem iV_comm (C : StdCfg T M H S L) (w w' : evenWeight 5) : C.iV w * C.iV w' = C.iV w' * C.iV w := by
   rw [← iV_add, ← iV_add, add_comm]
@@ -116,7 +116,7 @@ theorem cw_emb (w : evenWeight 5) (σ : Equiv.Perm (Fin 5)) : X.cw (X.emb w σ) 
 theorem emb_inv (w : evenWeight 5) (σ : Equiv.Perm (Fin 5)) :
     (X.emb w σ)⁻¹ = X.emb (vact σ⁻¹ w) σ⁻¹ := by
   apply inv_eq_of_mul_eq_one_right
-  rw [emb_mul, ← vact_mul, mul_inv_cancel, vact_one, Delta_add_self, emb_zero_one]
+  rw [emb_mul, ← vact_mul, mul_inv_cancel, vact_one, Kc3L3.add_self_evenWeight, emb_zero_one]
 
 end Sec
 

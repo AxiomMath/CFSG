@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW35
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreQuotient
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_4
 
 public section
 
@@ -9,29 +11,7 @@ namespace CFSG.ComponentClassification.GrSLit
 
 open CFSG Subgroup
 
-theorem not_dvd_card_of_perfect_of_sylow_le_center {K : Type*} [Group K] [Finite K]
-    [Group.IsPerfect K] {p : ℕ} [Fact p.Prime] (P : Sylow p K)
-    (hP : (P : Subgroup K) ≤ center K) : ¬ p ∣ Nat.card K := by
-  have hnc : normalizer ((P : Subgroup K) : Set K) ≤ centralizer ((P : Subgroup K) : Set K) :=
-    fun g _ => mem_centralizer_iff.mpr fun h hh => (mem_center_iff.mp (hP hh) g).symm
-  have hker : (MonoidHom.transferSylow P hnc).ker = ⊤ := by
-    refine top_unique ?_
-    rw [← (Group.IsPerfect.commutator_eq_top : commutator K = ⊤)]
-    refine commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext (mem_center_iff.mp (hP (MonoidHom.transferSylow P hnc b).2) _)
-  have h := MonoidHom.not_dvd_card_ker_transferSylow P hnc
-  rwa [hker, card_top] at h
-
 variable {X : Type} [Group X] [Finite X]
-
-theorem even_card_of_isComponent (hX : pPrimeCore 2 X = ⊥) {J : Subgroup X}
-    (hJ : IsComponent J) : Even (Nat.card J) := by
-  by_contra h
-  have hbot := CFSG.Walter.eq_bot_of_isSubnormal_of_odd hX hJ.2 (Nat.not_even_iff_odd.mp h)
-  have : Nontrivial J := CFSG.ComponentClassification.Quasisimple.nontrivial
-    ((CFSG.isComponent_iff_open J).mp hJ).2.2
-  exact (J.nontrivial_iff_ne_bot.mp this) hbot
 
 theorem mem_normalizer_component_of_centralizer (hX : pPrimeCore 2 X = ⊥) {Y : Subgroup X}
     (hY : Y = generalizedFitting X) (S : Sylow 2 Y) {x : X}
@@ -80,24 +60,7 @@ theorem mem_normalizer_component_of_centralizer (hX : pPrimeCore 2 X = ⊥) {Y :
       Subtype.ext (mem_centralizer_iff.mp (hle j.2) _ htx).symm
   have : Group.IsPerfect J := ⟨hJ'.2.2.1⟩
   exact not_dvd_card_of_perfect_of_sylow_le_center P hPc
-    (even_iff_two_dvd.mp (even_card_of_isComponent hX hJ))
-
-theorem pLayer_le_normalizer_of_isPComponent {K : Subgroup X} (hK : IsPComponent 2 K) :
-    pLayer X 2 ≤ normalizer (K : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨J, hJ, -, hKJ, -⟩ := id hK
-  refine sSup_le fun K' hK' k' hk' => ?_
-  apply UnbalancedLayer.mem_normalizer_of_map hK
-  obtain ⟨J', hJ', -, hK'J', -⟩ := hK'
-  have hk'J' : QuotientGroup.mk' (pPrimeCore 2 X) k' ∈ J' := hK'J' ▸ mem_map_of_mem _ hk'
-  rw [hKJ]
-  by_cases heq : J' = J
-  · rw [heq] at hk'J'
-    exact le_normalizer hk'J'
-  · have hc := CFSG.ComponentClassification.LocalComponents.commute_of_ne J' J
-      ((CFSG.isComponent_iff_open J').mp hJ') ((CFSG.isComponent_iff_open J).mp hJ) heq
-    exact ((commutator_eq_bot_iff_le_centralizer.mp hc).trans
-      (centralizer_le_normalizer _)) hk'J'
+    (even_iff_two_dvd.mp (ProperTwoGeneratedCore.Assembly.even_card_component hX hJ))
 
 theorem oddCore_centralizer_sylow_le_normalizer (T : Sylow 2 (lTwoPrimeTwo X))
     {K : Subgroup X} (hK : IsPComponent 2 K) :
@@ -133,7 +96,7 @@ theorem oddCore_centralizer_le_normalizer {B : Subgroup X} (hB : IsPGroup 2 B)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let T : Sylow 2 (lTwoPrimeTwo X) := Classical.arbitrary _
   refine (oddCore_centralizer_le_lStar hB T).trans (sup_le (sup_le ?_ ?_) ?_)
-  · exact pLayer_le_normalizer_of_isPComponent hK
+  · exact FooteLit.pLayer_le_normalizer_of_isPComponent hK
   · exact UnbalancedLayer.pPrimeCore_le_normalizer hK
   · exact oddCore_centralizer_sylow_le_normalizer T hK
 

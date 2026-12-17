@@ -18,13 +18,6 @@ namespace Hering129KH5
 variable {P : Type} [Group P] [Finite P] {Yh Bh : Subgroup P} {xh bh ch : P}
   {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-theorem autIn_eq_range_comp {G : Type*} [Group G] (H X : Subgroup G) :
-    Sec4.autIn H X = (X.normalizerMonoidHom.comp (Subgroup.inclusion
-      (inf_le_right : H ⊓ Subgroup.normalizer (X : Set G) ≤
-        Subgroup.normalizer (X : Set G)))).range := by
-  rw [MonoidHom.range_comp, Subgroup.inclusion_range]
-  rfl
-
 theorem normalizerMonoidHom_eq_one_iff {G : Type*} [Group G] (H : Subgroup G) {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     H.normalizerMonoidHom ⟨g, hg⟩ = 1 ↔ ∀ x ∈ H, g * x * g⁻¹ = x := by
@@ -33,11 +26,11 @@ theorem normalizerMonoidHom_eq_one_iff {G : Type*} [Group G] (H : Subgroup G) {g
     have h1 : ((H.normalizerMonoidHom ⟨g, hg⟩ ⟨x, hx⟩ : H) : G) =
         (((1 : MulAut H) ⟨x, hx⟩ : H) : G) := by
       rw [h]
-    rw [MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     exact h1
   · intro h
     refine MulEquiv.ext fun ⟨x, hx⟩ => Subtype.ext ?_
-    rw [MulAut.one_apply, Sec4.normalizerMonoidHom_apply_coe]
+    rw [MulAut.one_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact h x hx
 
 theorem statedScalars_le_ker_mk (K : Type) [Field K] :

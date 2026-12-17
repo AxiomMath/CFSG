@@ -35,7 +35,7 @@ theorem exists_isKleinFour_of_dihData {D : Subgroup G} {ρ b : G} {j : ℕ} (h :
   refine ⟨GorensteinWalter.kleinFourOfCommutingInvolutions _ _ hc2 h.s_sq hcomm, fun x hx => ?_,
     GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions _ _ hc2 h.s_sq h.z0_ne_one
       h.s_ne_one h.s_ne_z0.symm hcomm⟩
-  rcases mem_kleinFour_iff.mp hx with e | e | e | e <;> rw [e]
+  rcases Sol76.Sig.GSYard02.mem_kf_gsy.mp hx with e | e | e | e <;> rw [e]
   · exact D.mul_mem (zpow_mem h.ρ_mem _) h.s_mem
   · exact zpow_mem h.ρ_mem _
   · exact h.s_mem

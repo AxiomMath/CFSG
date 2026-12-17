@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixTwoNat
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoOmega
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoJ
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -152,18 +154,6 @@ theorem oTwoIn_le_centralizer_of_card_three {G : Type} [Group G] [Finite G] {V Y
   exact (QuotientGroup.eq_one_iff p).mp this
 
 
-theorem mem_normalizer_of_map_conj_eq_self {G : Type} [Group G] {W : Subgroup G} {a : G}
-    (h : W.map (MulAut.conj a).toMonoidHom = W) : a ∈ Subgroup.normalizer (W : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨fun hy => ?_, fun hy => ?_⟩
-  · have : a * y * a⁻¹ ∈ W.map (MulAut.conj a).toMonoidHom :=
-      ⟨y, hy, by simp [MulAut.conj_apply]⟩
-    rwa [h] at this
-  · have hy' : a * y * a⁻¹ ∈ W.map (MulAut.conj a).toMonoidHom := by rw [h]; exact hy
-    obtain ⟨z, hz, hzy⟩ := hy'
-    have h2 : a * z * a⁻¹ = a * y * a⁻¹ := by simpa [MulAut.conj_apply] using hzy
-    have hzy' : z = y := mul_left_cancel (mul_right_cancel h2)
-    rwa [← hzy']
-
 theorem normalizes_of_prime_type {G : Type} [Group G] [Finite G] {V Y : Subgroup G} [V.Normal]
     (hchar : IsCharacteristicP 2 G) (hV : CFSG.Open.IsElemAbelian 2 V) (hY : InClassX ↥Y)
     (hp : (Nat.card (↥Y ⧸ pCore 2 ↥Y)).Prime) (h : XCtx V Y Y)
@@ -182,7 +172,7 @@ theorem normalizes_of_prime_type {G : Type} [Group G] [Finite G] {V Y : Subgroup
   obtain ⟨φ, hφ⟩ := prime_type_natural_alt hY hp
   have hres := hY.1.residual_eq
   have hVC : V ≤ Subgroup.centralizer (V : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_iff.mpr fun w hw => isElemAbelian_comm' hV hw hv
+    Subgroup.mem_centralizer_iff.mpr fun w hw => LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv
   have hUC : ⁅oTwoIn Y, Y⁆ ≤ Subgroup.centralizer (V : Set G) := hUV.trans hVC
   have hN0 : Y ⊓ Subgroup.centralizer (V : Set G) ≤ oTwoIn Y := h.inf_le_oTwoIn
   have hO2C : oTwoIn Y ≤ Subgroup.centralizer (V : Set G) :=
@@ -192,10 +182,10 @@ theorem normalizes_of_prime_type {G : Type} [Group G] [Finite G] {V Y : Subgroup
   have hker : Y ⊓ Subgroup.centralizer (V : Set G) =
       Y ⊓ Subgroup.centralizer (blockU Y : Set G) := by
     rw [hCU]
-    exact le_antisymm hN0 (le_inf (oTwoIn_le Y) hO2C)
+    exact le_antisymm hN0 (le_inf (SixThree.oTwoIn_le Y) hO2C)
   have hYVU : ⁅Y, V⁆ = blockU Y := by
     have hsY : (Y.subgroupOf ⊤).IsSubnormal := isSubnormal_subgroupOf_of_isSubnormal h.hXs ⊤
-    obtain ⟨-, -, hc⟩ := commutator_eq_U_of_isSubnormal hY.1 (isPGroup_two_of_isElemAbelian hV)
+    obtain ⟨-, -, hc⟩ := commutator_eq_U_of_isSubnormal hY.1 (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV)
       hYN (le_top : Y ≤ ⊤) (le_top : V ≤ ⊤) hsY
     rcases hc with hc | hc
     · exact absurd (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
@@ -304,7 +294,7 @@ theorem normalizes_of_prime_type {G : Type} [Group G] [Finite G] {V Y : Subgroup
     intro g hg
     obtain ⟨y, hy, rfl⟩ := mem_autOn_iff.mp hg
     apply Subtype.ext
-    rw [conjAct_apply']
+    rw [AutOn.coe_conjAct_apply]
     exact hcent u hu y hy
   have hmem : (⟨u, huV⟩ : ↥V) ∈ commV (autOn Y V) ⊓ fixV (autOn Y V) := ⟨hcomm_mem, hfix_mem⟩
   rw [hinf, Subgroup.mem_bot] at hmem

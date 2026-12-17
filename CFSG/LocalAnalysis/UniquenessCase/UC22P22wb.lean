@@ -15,18 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace P22w
 
-theorem center_eq_bot_of_isSimpleGroup {P : Type} [Group P] [IsSimpleGroup P] (hP : CFSG.Open.IsQuasisimple P) :
-    Subgroup.center P = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center P) with h0 | h0
-  · exact h0
-  · exfalso
-    have h1 : commutator P = ⊥ := (commutator_eq_bot_iff_center_eq_top P).2 h0
-    rw [hP.1] at h1
-    obtain ⟨a, ha⟩ := exists_ne (1 : P)
-    have : a ∈ (⊤ : Subgroup P) := Subgroup.mem_top a
-    rw [h1, Subgroup.mem_bot] at this
-    exact ha this
-
 theorem quotCenter_equiv {P Q : Type} [Group P] [Group Q] (hP : CFSG.Open.IsQuasisimple P)
     (hQ : CFSG.Open.IsQuasisimple Q) (ψ : P →* Q) (hψ : Function.Surjective ψ) :
     Nonempty ((P ⧸ Subgroup.center P) ≃* (Q ⧸ Subgroup.center Q)) := by
@@ -60,7 +48,7 @@ theorem mulEquiv_of_isSimpleGroup {P Q : Type} [Group P] [Group Q] [IsSimpleGrou
     (hP : CFSG.Open.IsQuasisimple P) (ψ : P →* Q) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center P) : Nonempty (P ≃* Q) := by
   refine ⟨MulEquiv.ofBijective ψ ⟨?_, hψ⟩⟩
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← center_eq_bot_of_isSimpleGroup hP]
+  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hP]
   exact hker
 
 end P22w

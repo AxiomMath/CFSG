@@ -19,11 +19,6 @@ theorem restrictEquiv_mul {I : Submodule (ZMod 2) V} {a b : GLV V} (ha : conjSub
   ext i
   rfl
 
-theorem restrictEquiv_inv {I : Submodule (ZMod 2) V} {a : GLV V} (ha : conjSub a I = I)
-    (hai : conjSub a⁻¹ I = I) : restrictEquiv a⁻¹ I hai = (restrictEquiv a I ha)⁻¹ := by
-  ext i
-  rfl
-
 theorem invariant_stabilizerOf (X : Subgroup (GLV V)) (I : Submodule (ZMod 2) V) :
     Invariant (stabilizerOf X I) I := fun k hk u hu => by
   have h : k u ∈ conjSub k I := apply_mem_conjSub hu
@@ -64,7 +59,7 @@ theorem fullTransvections_restrict {Y : Subgroup (GLV V)} {I U : Submodule (ZMod
     refine ⟨restrictHom Y I hY ⟨y, hy⟩, ⟨⟨y, hy⟩, rfl⟩, fun u => ?_⟩
     apply Subtype.ext
     have h1 := hyf (e u)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h1
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h1
     show y ((u : ↥I) : V) = ((u : ↥I) : V) + (f u) • c
     have h3 : ((e u : ↥U) : V) = ((u : ↥I) : V) := rfl
     rw [h3] at h1

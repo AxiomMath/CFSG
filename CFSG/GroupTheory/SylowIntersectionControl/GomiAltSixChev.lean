@@ -8,31 +8,12 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.StronglyEmbedded.Catalog.SuzukiThree
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.GroupTheory
-
-private theorem card_alternatingGroup_six_ga6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-private theorem card_alternatingGroup_five_ga6 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-private theorem exists_not_commute_alt_six_ga6 :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra h
-  have hcomm : IsMulCommutative (alternatingGroup (Fin 6)) :=
-    isMulCommutative_iff.mpr fun a b => by
-      by_contra hab
-      exact h ⟨a, b, hab⟩
-  rw [alternatingGroup.isMulCommutative_iff_card_le_three] at hcomm
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at hcomm
-  omega
 
 private theorem not_two_pow_mul_sq_sub_one_eq_360_ga6 {n : ℕ} (hn : 2 ≤ n) :
     2 ^ n * ((2 ^ n) ^ 2 - 1) ≠ 360 := by
@@ -54,7 +35,7 @@ private theorem pCore_two_alt_six_ga6 : CFSG.pCore 2 (alternatingGroup (Fin 6)) 
     h | h
   · exact h
   · exfalso
-    obtain ⟨a, b, hab⟩ := exists_not_commute_alt_six_ga6
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     have hp2 : IsPGroup 2 (CFSG.pCore 2 (alternatingGroup (Fin 6))) := CFSG.pCore_isPGroup
     have hp : IsPGroup 2 (alternatingGroup (Fin 6)) := by
       rw [h] at hp2
@@ -65,7 +46,7 @@ private theorem pCore_two_alt_six_ga6 : CFSG.pCore 2 (alternatingGroup (Fin 6)) 
 
 private theorem isQuasisimple_alt_six_ga6 : CFSG.IsQuasisimple (alternatingGroup (Fin 6)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by norm_num)
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup exists_not_commute_alt_six_ga6).1
+  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian).1
 
 private theorem isGomiChevTwo_alt_six_ga6 : IsGomiChevTwo (alternatingGroup (Fin 6)) := by
   refine ⟨isQuasisimple_alt_six_ga6, pCore_two_alt_six_ga6, ?_⟩
@@ -111,7 +92,7 @@ theorem not_isGomiL2_alternatingGroup_six : ¬ IsGomiL2 (alternatingGroup (Fin 6
   rcases h with hleft | hright
   · obtain ⟨e⟩ := hleft
     have hcard := Nat.card_congr e.toEquiv
-    rw [card_alternatingGroup_six_ga6, card_alternatingGroup_five_ga6] at hcard
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, card_alternatingGroup_fin_five] at hcard
     norm_num at hcard
   · obtain ⟨⟨d, hv⟩, ⟨q, hq2, rfl⟩, ⟨e⟩⟩ := hright
     have hmodel :=
@@ -129,7 +110,7 @@ theorem not_isGomiL2_alternatingGroup_six : ¬ IsGomiL2 (alternatingGroup (Fin 6
       norm_num at hpow
       omega
     exact not_two_pow_mul_sq_sub_one_eq_360_ga6 hn2
-      (h2.symm.trans card_alternatingGroup_six_ga6)
+      (h2.symm.trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
 
 theorem not_isGomiU3_alternatingGroup_six : ¬ IsGomiU3 (alternatingGroup (Fin 6)) := by
   intro h
@@ -161,14 +142,14 @@ theorem not_isGomiU3_alternatingGroup_six : ¬ IsGomiU3 (alternatingGroup (Fin 6
     refine hcop.dvd_of_dvd_mul_right ?_
     rw [hmul]
     exact h64N
-  rw [card_alternatingGroup_six_ga6] at h64
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h64
   norm_num at h64
 
 theorem not_isGomiSz_alternatingGroup_six : ¬ IsGomiSz (alternatingGroup (Fin 6)) := by
   intro h
   rcases h with ⟨⟨d, hv⟩, ⟨k, rfl⟩, ⟨e⟩⟩
   refine CFSG.BenderSuzuki.Catalog.not_three_dvd_card_lie_suzuki hv ?_
-  rw [Nat.card_congr e.symm.toEquiv, card_alternatingGroup_six_ga6]
+  rw [Nat.card_congr e.symm.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   norm_num
 
 theorem isGomiChevTwo_of_mulEquiv_altSix {Y : Type} [Group Y]

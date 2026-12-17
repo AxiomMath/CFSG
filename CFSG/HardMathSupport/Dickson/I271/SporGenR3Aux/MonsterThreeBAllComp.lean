@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.LargeExtraspecialCa
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeB
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeNoComp
 public import CFSG.HardMathSupport.MathTwE6.MonsterThreeBIrr
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,18 +86,6 @@ theorem trivial_of_normal_coprime_of_core_eq_bot {G : Type*} [Group G] [Finite G
   rw [h] at hN
   exact le_bot_iff.1 hN
 
-theorem isComponentOf_of_glaPComponent_of_core {G : Type*} [Group G] {p : ℕ} {X L : Subgroup G}
-    (hX : GLAPPrimeCoreOf p X = ⊥) (hL : GLAPComponent p X L) : IsComponentOf L X := by
-  have hcore : GLAPPrimeCore p ↥X = ⊥ :=
-    (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).1 hX
-  refine ⟨hL.1, hL.2.1, ?_⟩
-  have hq := hL.2.2.1.2.2
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcore]
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
-    ((Subgroup.subgroupOfEquivOfLe hL.1).symm.trans
-      (Subgroup.equivMapOfInjective (L.subgroupOf X) _ hinj)) hq
-
 theorem dvd_card_of_isComponentOf {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {X K : Subgroup G} (hX : GLAPPrimeCoreOf p X = ⊥) (hK : IsComponentOf K X) :
     p ∣ Nat.card K := by
@@ -126,49 +117,24 @@ noncomputable abbrev M3X : Subgroup Gmat := Subgroup.centralizer ({tbw} : Set Gm
     M3X ⊓ Subgroup.centralizer (J : Set Gmat) = Subgroup.zpowers tbw ∧
     Nat.card (Subgroup.center J) = 3 ∧ 3 ^ 20 ∣ Nat.card M3X ∧ ¬ 3 ^ 21 ∣ Nat.card M3X
 
-theorem centralizer_zpowers_eq' {G : Type*} [Group G] (w : G) :
-    Subgroup.centralizer ((Subgroup.zpowers w : Subgroup G) : Set G) =
-      Subgroup.centralizer ({w} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h g hg
-    rw [Set.mem_singleton_iff] at hg
-    subst hg
-    exact h _ (Subgroup.mem_zpowers _)
-  · intro h g hg
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    exact (Commute.zpow_left (show Commute w x from h w rfl) n).eq
-
-theorem conj_mem_zpowers' {G : Type*} [Group G] {b w : G} (h : b⁻¹ * w * b ∈ Subgroup.zpowers w) :
-    ∀ g ∈ Subgroup.zpowers w, b⁻¹ * g * b ∈ Subgroup.zpowers w := by
-  rintro _ ⟨k, rfl⟩
-  have e : b⁻¹ * w ^ k * b = (b⁻¹ * w * b) ^ k := by
-    have := conj_zpow (a := b⁻¹) (b := w) (i := k)
-    rw [inv_inv] at this
-    exact this.symm
-  simp only
-  rw [e]
-  exact zpow_mem h k
-
 section Setup
 
 theorem tbL_le_normalizer_zpowers' :
     tbL ≤ Subgroup.normalizer ((Subgroup.zpowers tbw : Subgroup Gmat) : Set Gmat) := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   intro b hb
-  refine mem_normalizer_of_conj ?_
+  refine StandardType.mem_normalizer_of_forall_conj_mem ?_
   refine conj_mem_of_mem_closure (S := {tbb₁, tbb₂} ∪ Set.range tbq) ?_ hb
   rintro b' ((rfl | rfl) | ⟨j, rfl⟩)
-  · refine conj_mem_zpowers' ?_
+  · refine conj_mem_zpowers ?_
     have h2 : tbb₁⁻¹ * tbw * tbb₁ = tbw ^ 2 := isAct_b₁.2
     rw [h2]
     exact pow_mem (Subgroup.mem_zpowers _) _
-  · refine conj_mem_zpowers' ?_
+  · refine conj_mem_zpowers ?_
     have h2 : tbb₂⁻¹ * tbw * tbb₂ = tbw ^ 1 := isAct_b₂.2
     rw [h2]
     exact pow_mem (Subgroup.mem_zpowers _) _
-  · refine conj_mem_zpowers' ?_
+  · refine conj_mem_zpowers ?_
     have hc := tbCommData.commute_of_mem (Subgroup.subset_closure ⟨j, rfl⟩)
       (Subgroup.mem_zpowers tbw)
     rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -176,11 +142,11 @@ theorem tbL_le_normalizer_zpowers' :
 
 theorem m3Setup (hsyl : SylFact) (hirr : irrCheck () = true) :
     Setup Gmat 3 tbw QQ tbL M3X 12 20 9 (10 : ℕ).factorial := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hcardG : Nat.card Gmat = CFSG.Open.monsterOrder :=
     CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder
   have hLQ : tbL ≤ Subgroup.normalizer (QQ : Set Gmat) := fun b hb =>
-    mem_normalizer_of_conj (tbL_conj b hb)
+    StandardType.mem_normalizer_of_forall_conj_mem (tbL_conj b hb)
   have hrel : (Subgroup.zpowers tbw).relIndex QQ = 3 ^ 12 := by
     have h := Subgroup.relIndex_mul_card (H := Subgroup.zpowers tbw) (K := QQ)
     rw [inf_of_le_left (Subgroup.zpowers_le.2 tbCommData.mem_z), Nat.card_zpowers,
@@ -207,15 +173,15 @@ theorem m3Setup (hsyl : SylFact) (hirr : irrCheck () = true) :
         rw [hcardG]
         exact not_three_pow_21_dvd }
   · intro b hb
-    have h := CFSG.HardMathSupport.MathTwE6.mem_normalizer_centralizer
+    have h := mem_normalizer_centralizer_of_mem
       (tbL_le_normalizer_zpowers' hb)
-    rwa [centralizer_zpowers_eq'] at h
+    rwa [centralizer_zpowers_om] at h
   · intro q hq
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.1 ThreeBNF.tbw_mem_centralizer q hq
 
 theorem pow_twenty_dvd_card_M3X (hsyl : SylFact) : 3 ^ 20 ∣ Nat.card M3X := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have h1 : 3 ^ 20 ∣ Nat.card tbL := by
     have := Nat.ordProj_dvd (Nat.card tbL) 3
     rwa [factorization_tbL hsyl] at this
@@ -225,7 +191,7 @@ theorem pow_twenty_dvd_card_M3X (hsyl : SylFact) : 3 ^ 20 ∣ Nat.card M3X := by
 theorem m3_component_cases (hsyl : SylFact) (hirr : irrCheck () = true)
     (hM3 : OPrimeCoreTrivialAt 3 Gmat) {J : Subgroup Gmat} (hJ : IsComponentOf J M3X) :
     M3Beta1 J ∨ M3Beta2a J := by
-  have : Finite Gmat := ThreeBNF.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have S := m3Setup hsyl hirr
   have hX : GLAPPrimeCoreOf 3 M3X = ⊥ := hM3 tbw ThreeBNF.orderOf_tbw
   have hpd : ∀ K : Subgroup Gmat, IsComponentOf K M3X → 3 ∣ Nat.card K := fun K hK =>

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Quot
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -138,12 +140,12 @@ theorem IsAhatIntr.map_center {t : X} {L : Subgroup X} (ht : orderOf t = 2)
   have hsubD : (L.subgroupOf D).IsSubnormal := (isPComponent_two_iff.1 hpc).1
   have hA : ((L.map π).subgroupOf (D.map π)).IsSubnormal := by
     have := Subgroup.IsSubnormal.map (π.subgroupMap_surjective D) hsubD
-    rwa [ComponentClassification.GSThmB.OddQuot.map_subgroupOf_subgroupMap π hLD] at this
+    rwa [map_subgroupMap_subgroupOf π hLD] at this
   have hsub : ((L.map π).subgroupOf C).IsSubnormal :=
-    isSubnormal_subgroupOf_of_normal_overgroup (Subgroup.map_mono hLD) hDC hA hDn
+    isSubnormal_subgroupOf_of_normal (Subgroup.map_mono hLD) hDC hA hDn
   have hpc' : IsPComponent 2 ((L.map π).subgroupOf C) :=
     isPComponent_two_iff.2 ⟨hsub, (isTwoGenQuasi_subgroupOf_iff hLC').2 hTGQ⟩
   exact ⟨hLC', Subgroup.mem_map_of_mem π htL, hpc', n, hn,
-    GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr e hcov⟩
+    IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e hcov⟩
 
 end CFSG.OddStandard.Solomon75

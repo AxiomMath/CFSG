@@ -109,17 +109,4 @@ theorem mem_normalizer_of_cs_eq {H : Subgroup G} {g : G} (h : cs H g = H) :
   intro x
   rw [← mem_cs, h]
 
-theorem le_normalizer_of_conj' {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h a ha x hx, fun hx => ?_⟩
-  have := h a⁻¹ (A.inv_mem ha) _ hx
-  simpa [mul_assoc] using this
-
-theorem conj_mem_of_mem_normalizer' {H : Subgroup G} {x a : G}
-    (hx : x ∈ Subgroup.normalizer (H : Set G)) (ha : a ∈ H) : x * a * x⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.1 hx a).1 ha
-
 end CFSG.CGT.PushingUpLit.A78G0

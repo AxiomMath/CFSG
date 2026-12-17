@@ -19,15 +19,15 @@ open CFSG CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Am
   CFSG.Monster.B.TwoA.Unitary.LinThree
 open scoped Pointwise
 
-private theorem genPt_eq_0 : ∀ (k : Fin 6) (i : Fin 21), genPt k i =
+public theorem genPt_eq_0 : ∀ (k : Fin 6) (i : Fin 21), genPt k i =
     normIdx (CFSG.Monster.B.Classical.ThreePlane.pairVec (genMat k) (genFrob k) (Ω i)) := by
   decide +kernel
 
-private theorem genLn_spec_1 : ∀ (k : Fin 6) (b : Fin 21),
+public theorem genLn_spec_1 : ∀ (k : Fin 6) (b : Fin 21),
     (projLine b).image (genPt k) = projLine (genLn k b) := by
   decide +kernel
 
-private theorem flagCert_spec_2 : ∀ i b : Fin 21, i ∈ projLine b →
+public theorem flagCert_spec_2 : ∀ i b : Fin 21, i ∈ projLine b →
     ∃ e ∈ flagCert, e.1 = i ∧ e.2.1 = b ∧ e.2.2.foldr genPt 5 = i ∧ e.2.2.foldr genLn 0 = b := by
   decide +kernel
 

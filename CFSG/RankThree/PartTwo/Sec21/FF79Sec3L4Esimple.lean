@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFIdCyc
 public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,14 +30,6 @@ theorem e34_comm_of_pGroup (hS : ∃ S : Subgroup H, IsSylowOf 3 S ⊤ ∧ IsMul
       _ = k * (y * x) * k⁻¹ := by group
   exact mul_left_cancel (mul_right_cancel h2)
 
-
-theorem e34_pGroup_zpowers {G : Type*} [Group G] {p : ℕ} {x : G} {k : ℕ} (h : x ^ (p ^ k) = 1) :
-    IsPGroup p (Subgroup.zpowers x) := by
-  rw [isPGroup_iff_orderOf_dvd_pow]
-  intro g
-  exact ⟨k, by
-    rw [← Subgroup.orderOf_coe]
-    exact (orderOf_dvd_of_mem_zpowers g.2).trans (orderOf_dvd_of_pow_eq_one h)⟩
 
 theorem e34_comp_center_trivial (hO : pPrimeCore 3 H = ⊥)
     (hS : ∃ S : Subgroup H, IsSylowOf 3 S ⊤ ∧ IsMulCommutative S) {C : Subgroup H}

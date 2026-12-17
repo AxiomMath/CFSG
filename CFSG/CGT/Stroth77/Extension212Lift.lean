@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension212Core
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -14,13 +15,6 @@ theorem two_mul_add_one_zsmul_tw (hK : ∀ j, 1 ≤ K j) (y a b c : ℤ) :
 
 theorem two_mul_zsmul_tw (hK : ∀ j, 1 ≤ K j) (y a b c : ℤ) : (2 * y) • tw K a b c = 0 := by
   rw [mul_comm, mul_zsmul, two_zsmul_tw hK, smul_zero]
-
-theorem forall_fin_three {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) : ∀ j, P j := by
-  intro j
-  fin_cases j
-  · exact h0
-  · exact h1
-  · exact h2
 
 theorem basisChangeEquiv_conj {A : Type*} [AddCommGroup A] {ε δ : A →+ A} (hε : IsSmallDev ε)
     (hδ : IsSmallDev δ) (a : A →+ A) (x : A) :

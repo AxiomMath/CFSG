@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtE23SymTriv
 public import CFSG.Quasithin.Background.GoldschmidtE23Two
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -79,8 +81,8 @@ theorem e23_three_sym (hP4 : AsB15Part4) (hComp : B69.AsB69Component)
   classical
   have hT := h.isSylow
   have hHN : H ≤ Subgroup.normalizer (V : Set Γ) := hred.2.1
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hTN : T ≤ Subgroup.normalizer (V : Set Γ) := hT.1.trans hHN
   have hHV : ¬ H ≤ Subgroup.centralizer (V : Set Γ) := fun hle =>
     hJ ((thompsonJ_le_self T).trans (hT.1.trans hle))
@@ -123,7 +125,7 @@ theorem e23_three_sym (hP4 : AsB15Part4) (hComp : B69.AsB69Component)
     autI_thompsonJ hV hTN
   have hJN : thompsonJ T ≤ Subgroup.normalizer (V : Set Γ) := (thompsonJ_le_self T).trans hTN
   have hS : autI hV (baum T) = autI hV (thompsonJ T) := by
-    refine le_antisymm ?_ (autI_mono hV (B2F.thompsonJ_le_baum T))
+    refine le_antisymm ?_ (autI_mono hV (C5.thompsonJ_le_baum' T))
     have hbaum : autI hV (baum T) ≤ autI hV T ⊓ centSub (fixV (autI hV (thompsonJ T))) := by
       refine le_inf (autI_mono hV (B2F.baum_le T)) ?_
       intro φ hφ

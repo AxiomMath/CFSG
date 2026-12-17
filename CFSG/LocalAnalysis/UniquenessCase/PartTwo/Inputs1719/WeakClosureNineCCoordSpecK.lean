@@ -40,11 +40,6 @@ theorem kdata_spec {G T₀ : Subgroup P10} {TL : List (List ℕ)} (hT : Desc T�
   rw [relIndex_of_card (zpowers_le.mpr hyK) hZy hKc hpr.ne_zero]
   exact hpodd ∘ Nat.mod_eq_zero_of_dvd
 
-private theorem cmul_getD {x a : List ℕ} {k : ℕ} (hk : k < a.length) :
-    (cmul x a).getD k 0 = x.getD (a.getD k 0) 0 := by
-  rw [cmul, List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hk), List.getElem_map,
-    List.getD_eq_getElem _ _ hk]
-
 private theorem getD_cid {k : ℕ} (hk : k < 10) : cid.getD k 0 = k := by
   rw [cid_eq]
   change (code (1 : P10)).getD (⟨k, hk⟩ : Fin 10) 0 = k
@@ -190,7 +185,7 @@ private theorem three_letter {T₀ : Subgroup P10} {TL : List (List ℕ)} (hT : 
     intro k
     have hk := congrArg (fun l : List ℕ => l.getD (k : ℕ) 0) heq'
     rw [code_getD (d * y ^ t.2.1) k] at hk
-    rw [cmul_getD (x := t.2.2) (a := code d) (k := (k : ℕ))
+    rw [cmul_getD (a := t.2.2) (b := code d) (j := (k : ℕ))
       (by rw [code_length]; exact k.2)] at hk
     rw [code_getD d k] at hk
     exact hk.symm

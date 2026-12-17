@@ -211,7 +211,7 @@ theorem card_sylow_perfectCore_graphField (h : UnitaryFieldData p e K) (hn : 3 ‚
   have hfact : (Nat.card (unitaryPSU h n)).factorization p =
       (Nat.card (unitarySU p e K n)).factorization p := by
     rw [‚Üê hmul, Nat.factorization_mul Nat.card_pos.ne'
-      (Nat.gcd_pos_of_pos_right _ (Nat.succ_pos _)).ne', Finsupp.add_apply,
+      (Nat.gcd_pos_of_pos_right _ (Nat.succ_pos _)).ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hp, add_zero]
   rw [hfact]
   exact (card_unitarySU_and_factorization h (by omega)).2

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1RowAltImag
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step7a
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitSwap
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ theorem chevalleyOver_of_central (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResid
   set ρ := QuotientGroup.mk' (pPrimeCore 2 G) with hρ
   have htt : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   have hz2 : orderOf (ρ z) = 2 :=
-    UnbalancedLayer.orderOf_mk_eq_two (odd_card_pPrimeCore_two G) hz
+    UnbalancedLayer.orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card G) hz
   have hcen := (tildeHom_eq_one_iff z).mp hc
   have hsub := isSubnormal_map_bar htt hLC hLs hcen
   obtain ⟨e₁⟩ := nonempty_bar_equiv htop
@@ -41,7 +43,7 @@ theorem chevalleyOver_of_central (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResid
     rw [h1, orderOf_one] at hz2
     exact absurd hz2 (by norm_num)
   rcases hM with ⟨hLq, hch, -, -⟩ | ⟨-, ⟨eL⟩⟩
-  · rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hGq hsub with hL1 | hL1
+  · rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hGq hsub with hL1 | hL1
     ·
       have hsurj : ∀ {H : Subgroup G}, H.map ρ = ⊤ → Function.Surjective (ρ.comp H.subtype) := by
         intro H hH g
@@ -52,7 +54,7 @@ theorem chevalleyOver_of_central (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResid
       obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥Y
       obtain ⟨τ, n, f, hm⟩ := hch
       exact .inl ⟨hY.2, τ, n, f,
-        GSThmB.OddQuot.lieModel_of_equiv ((eLG.trans eYG.symm).trans eZ) hm⟩
+        Blueprint.LieModel.of_mulEquiv ((eLG.trans eYG.symm).trans eZ) hm⟩
     ·
       exfalso
       have : Group.IsPerfect ↥L := hLq.1
@@ -70,7 +72,7 @@ theorem chevalleyOver_of_central (hY : IsTwoQuasisimple ↥(GH74.GLS.oPrimeResid
     obtain ⟨eLb⟩ := GSThmB.OddQuot.nonempty_pPrimeCore_equiv_of_surjective (ρ.subgroupMap L)
       (MonoidHom.subgroupMap_surjective _ _) (not_two_dvd_card_ker_bar L)
     set e := eLb.symm.trans eL
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hGq hsub with hL1 | hL1
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hGq hsub with hL1 | hL1
     · have : Group.IsPerfect (G ⧸ pPrimeCore 2 G) := hGq.1
       have : Group.IsPerfect ↥(L.map ρ) := Group.IsPerfect.ofSurjective
         (f := ((MulEquiv.subgroupCongr hL1).trans Subgroup.topEquiv).symm.toMonoidHom)
@@ -146,7 +148,7 @@ theorem chevalleyOver_of_top {C : ℕ → (S : Type) → [Group S] → Prop}
       h ▸ mem_top _
     have h1 := Subgroup.orderOf_dvd_natCard _ hmem
     rw [Subgroup.orderOf_mk, ht2] at h1
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two _)) (even_iff_two_dvd.mpr h1)
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card _)) (even_iff_two_dvd.mpr h1)
   obtain ⟨hJq, ⟨eLJ⟩⟩ := Q81.isTwoQuasisimple_of_surjective hLq
     ((tildeHom G).subgroupMap L) (MonoidHom.subgroupMap_surjective _ _) hJO
   exact hcore (Gb ⧸ center Gb) hnonab p hp hp2 hC₀ t ht2 (L.map (tildeHom G)) hJC hJs htJ hJq
@@ -166,7 +168,7 @@ theorem chevalleyOver_of_corePerfect {C : ℕ → (S : Type) → [Group S] → P
   have hLY : L ≤ Y := le_oPrimeResidual_of_isPerfect hLq.1
   have hzY : z ∈ Y := hLY hzL
   have hJ : IsTwoComponentIn L (Y ⊓ centralizer {z}) :=
-    ⟨le_inf hLY hLC, L219.isSubnormal_subgroupOf_of_le inf_le_right hLs, hLq⟩
+    ⟨le_inf hLY hLC, subgroupOf_isSubnormal_of_le inf_le_right hLs, hLq⟩
   have hJ' := isTwoComponentIn_subgroupOf_inf hzY hJ
   have htopY : GH74.GLS.oPrimeResidual 2 ↥Y = ⊤ := T23.oPrimeResidual_two_eq_top hY.1
   let e : ↥(GH74.GLS.oPrimeResidual 2 ↥Y) ≃* ↥Y :=

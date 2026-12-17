@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre42c
 
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,15 +49,15 @@ theorem S42_theta_odd (hA : A8Model L)
       rwa [show s * (β * s⁻¹ * β⁻¹) = s * β * s⁻¹ * β⁻¹ by group] at this
     have hcc : s * β * s⁻¹ * β⁻¹ ∈ ⁅Theta (Cen (b * b₁)), B⁆ :=
       Subgroup.commutator_mem_commutator (hSΘ hs) hβ
-    have h1 := eq_one_of_two_group_odd hS2 hodd1 hcS hcc
+    have h1 := eq_one_of_two_odd hS2 hodd1 hcS hcc
     calc β * s = (s * β * s⁻¹ * β⁻¹)⁻¹ * (s * β) := by group
       _ = s * β := by rw [h1]; group
   have hodd2 : Odd (Nat.card ↥(thetaT 3 (Subgroup.closure ({b, b₁} : Set G)))) :=
-    h.hyp.ii₂ B (exists_sylow_map_eq h.sylB) _ (E_le_B h) (relIndex_E h)
+    h.hyp.ii₂ B (exists_sylow_map_eq h.sylB) _ (closure_pair_le h) (relIndex_E h)
   have hS1 : S = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro s hs
-    exact eq_one_of_two_group_odd hS2 hodd2 hs (M_le_thetaT hA h (hSΘ hs) (hSB hs))
+    exact eq_one_of_two_odd hS2 hodd2 hs (M_le_thetaT hA h (hSΘ hs) (hSB hs))
   by_contra hne
   have h2 : 2 ∣ Nat.card ↥(Theta (Cen (b * b₁))) := by
     rcases Nat.even_or_odd (Nat.card ↥(Theta (Cen (b * b₁)))) with he | ho

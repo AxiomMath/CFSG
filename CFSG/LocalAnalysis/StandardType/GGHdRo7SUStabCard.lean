@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SULinDefs
+import CFSG.Mathlib.LinearAlgebra.Alternating.DomCoprod
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.StandardType.HdRo7SU
 open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7SUStabCardAux_ext {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {m : ℕ} {b : Module.Basis (Fin m) (ZMod p) V} {a₁ a₂ : V ≃ₗ[ZMod p] V}
-    (h : ∀ i, a₁ (b i) = a₂ (b i)) : a₁ = a₂ := by
-  have hlin : (a₁ : V →ₗ[ZMod p] V) = (a₂ : V →ₗ[ZMod p] V) := b.ext h
-  exact LinearEquiv.ext (fun v => congrArg (fun f : V →ₗ[ZMod p] V => f v) hlin)
 
 private lemma hdRo7SUStabCardAux_injective (hN : SUNormalizerLeaf) {p : ℕ} [Fact p.Prime]
     {m : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
@@ -44,7 +39,7 @@ private lemma hdRo7SUStabCardAux_injective (hN : SUNormalizerLeaf) {p : ℕ} [Fa
           have h := heq
           rw [hf1, hf2] at h
           exact Sum.inl_injective h
-        exact hdRo7SUStabCardAux_ext (fun i => by
+        exact hdRo7DCardAux_ext (fun i => by
           rw [Classical.choose_spec h1 i, hσ, ← Classical.choose_spec h2 i])
       · have hf1 : f a₁ = Sum.inl (Classical.choose h1) := by
           dsimp only [f]; exact dite_eq_left h1
@@ -70,7 +65,7 @@ private lemma hdRo7SUStabCardAux_injective (hN : SUNormalizerLeaf) {p : ℕ} [Fa
           have h := heq
           rw [hf1, hf2] at h
           exact Sum.inr_injective h
-        exact hdRo7SUStabCardAux_ext (fun i => by
+        exact hdRo7DCardAux_ext (fun i => by
           rw [Classical.choose_spec ((d a₁).resolve_left h1) i, hσ,
             ← Classical.choose_spec ((d a₂).resolve_left h2) i])
   exact Subtype.ext key

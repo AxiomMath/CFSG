@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.M12AscV
 public import CFSG.Quasithin.Recognition.M12AscEF
 public import CFSG.Quasithin.Recognition.M12AscIModel
 public import CFSG.Quasithin.Recognition.M12AscGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -151,7 +152,7 @@ theorem cSub_maximal [Finite G] (hyp : Asc03Hyp G z) {t : G} (htQ : t ∈ ascQ z
   intro n hn hS
   have hnt : n * t = t * n := Subgroup.mem_centralizer_singleton_iff.1 hn
   have hnN : n ∈ Subgroup.normalizer ((m.cSub hf : Subgroup G) : Set G) :=
-    mem_normalizer_of_forall_conj_mem hS
+    mem_normalizer_of_forall hS
   have hz2 : z * z = 1 := asc_z_sq hyp
   have hzt : z * t = t * z :=
     (Subgroup.mem_centralizer_singleton_iff.1 (ascQ_le_ascH z htQ)).symm

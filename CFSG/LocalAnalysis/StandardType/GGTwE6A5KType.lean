@@ -52,8 +52,8 @@ import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -72,10 +72,6 @@ private theorem a5kType_card_centerQuot {X : Type} [Group X] {n : ℕ} (hn : 1 �
   obtain ⟨K, _, _, hK, -, -, θ, -⟩ := hraw
   exact (CFSG.Timmesfeld.card_statedClassicalModel_two (t := .PSU) (n := 6) (f := n)
     ⟨⟨Nat.prime_two, hn, by norm_num, by simp⟩, K, inferInstance, inferInstance, hK, ⟨θ⟩⟩).2.1 rfl
-
-private theorem a5kType_card_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card (Y ⧸ Subgroup.center Y) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
 
 private theorem a5kType_false {X : Type*} {n m N : ℕ} {Z : ℕ → Prop} (hn : 1 ≤ n)
     (hP : CFSG.Timmesfeld.Orders.Profile m N Z) (hN : N ≠ n * 15)
@@ -121,7 +117,7 @@ theorem twE6MatFixDim_eq_36_of_twA5 (hS : E6LeviThreeToralBar)
     rw [hchar] at h1
     exact (Nat.pow_right_injective (le_refl 2) h1).symm
   obtain ⟨i, -, hJi⟩ := D.exists_rationalComponent hJ
-  have hJR := a5kType_card_congr
+  have hJR := card_quotient_center_congr
     ((J.equivMapOfInjective D.ι D.hinj).trans (MulEquiv.subgroupCongr hJi))
   have hmem := twE6MatFixDim_mem_of_pow_three hK3 hh3 hh1
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem

@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofMonster
 public import CFSG.LocalAnalysis.ComponentClassification.SporRestrictedLocal
 public import CFSG.LocalAnalysis.ComponentClassification.FourExactOuterHN
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -40,7 +43,7 @@ theorem oddCore_le_oddY_of_base {θ : L ≃* alternatingGroup (Fin n)} (B : Two.
   have hNC : N ≤ C := map_subtype_le _
   have hNodd : Odd (Nat.card N) := by
     rw [hN, Subgroup.card_map_of_injective C.subtype_injective,
-      ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]
+      ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
   have hNnorm : ∀ c ∈ C, ∀ x ∈ N, c * x * c⁻¹ ∈ N := by
     rintro c hc _ ⟨x, hx, rfl⟩
@@ -135,7 +138,7 @@ theorem oddY_eq_bot_of_two_core {θ : L ≃* alternatingGroup (Fin n)} (B : Two.
   have hn8 : 8 ≤ n := hn8_of_eleven hn
   set e := invE θ hn8 with he
   have hθe : θ e = dtE hn8 := MulEquiv.apply_symm_apply θ _
-  have hsupp : ((θ e : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).support.card = 4 := by
+  have hsupp : ((θ e : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)).supportFinset.card = 4 := by
     rw [hθe]; exact support_card_dtE hn8
   set X := centralizer ({(e : G)} : Set G) with hX
   set Y := oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) with hY
@@ -211,7 +214,7 @@ theorem centralizer_inf_eq_of_two_local_balance {θ : L ≃* alternatingGroup (F
       ({((invE₂ θ (hn8_of_eleven hn) : L) : G)} : Set G)) = ⊥) :
     centralizer (L : Set G) ⊓ centralizer ({z} : Set G) = Q :=
   inf_centralizer_eq B.cyc.le B.cyc.pgroup B.cyc.odd_index B.cyc.cyclic B.cyc.mem
-    ((cent_le_normalizer B.std B.cyc).trans (normalizer_le_normalizer_centralizer L))
+    ((cent_le_normalizer B.std B.cyc).trans (normalizer_le_normalizer_CE L))
     (oddCore_eq_bot_of_two_core (θ := θ) B hn hlook hcore₁ hcore₂)
 
 theorem centralizer_inf_eq {θ : L ≃* alternatingGroup (Fin n)} (O : OrderTwo G L Q n θ z)

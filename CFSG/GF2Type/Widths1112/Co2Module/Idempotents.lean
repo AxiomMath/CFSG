@@ -6,6 +6,12 @@ public import Mathlib.LinearAlgebra.Matrix.DotProduct
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -92,8 +98,6 @@ theorem Nonprop.exists_hyp_not_hyp {w w' : F3Vec} (h : Nonprop w w') :
   obtain ⟨c, hc⟩ : ∃ c : ZMod 3, w' = c • w := ⟨_, sub_eq_zero.mp key⟩
   have := (h c (-1) (by rw [hc, neg_smul, one_smul, add_neg_cancel])).2
   exact absurd this (by decide)
-
-theorem zmod_three_cases : ∀ c : ZMod 3, c = 0 ∨ c = 1 ∨ c = -1 := by decide
 
 theorem eq_smul_of_smul_add_eq_zero {w w' : F3Vec} {s t : ZMod 3} (ht : t ≠ 0)
     (h : s • w + t • w' = 0) : w' = (-(t⁻¹ * s)) • w := by
@@ -360,43 +364,28 @@ section ZMod2Module
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
-theorem add_self_eq_zero_of_zmod2 (x : M) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have h : (2 : ZMod 2) = 0 := by decide
-  rw [h, zero_smul]
-
-theorem nsmul_eq_zero_of_even {n : ℕ} (hn : Even n) (x : M) : n • x = 0 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, ← nsmul_add, add_self_eq_zero_of_zmod2, nsmul_zero]
-
-theorem nsmul_eq_self_of_odd {n : ℕ} (hn : Odd n) (x : M) : n • x = x := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, one_nsmul, nsmul_eq_zero_of_even ⟨k, two_mul k⟩, zero_add]
-
 end ZMod2Module
 
 section Char2
 
 variable {S : Type*} [Ring S] [Algebra (ZMod 2) S] (θ : AddChar F3Vec S)
 
-theorem add_self_eq_zero_of_algebra (s : S) : s + s = 0 := add_self_eq_zero_of_zmod2 s
-
 theorem sumH_mul_self (w : F3Vec) : sumH θ w * sumH θ w = sumH θ w := by
   show (∑ a ∈ hyp w, θ a) * sumH θ w = sumH θ w
   rw [Finset.sum_mul,
     Finset.sum_congr rfl fun a ha => θ_mul_sumH θ (mem_hyp.mp ha), Finset.sum_const]
-  exact nsmul_eq_self_of_odd (odd_card_hyp w) _
+  exact odd_nsmul_eq_self (odd_card_hyp w) _
 
 theorem sumE_mul_self : sumE θ * sumE θ = sumE θ := by
   show (∑ a : F3Vec, θ a) * sumE θ = sumE θ
   rw [Finset.sum_mul, Finset.sum_congr rfl fun a _ => θ_mul_sumE θ a, Finset.sum_const,
     card_univ_F3Vec]
-  exact nsmul_eq_self_of_odd (by decide) _
+  exact odd_nsmul_eq_self (by decide) _
 
 theorem sumH_mul_sumE (w : F3Vec) : sumH θ w * sumE θ = sumE θ := by
   show (∑ a ∈ hyp w, θ a) * sumE θ = sumE θ
   rw [Finset.sum_mul, Finset.sum_congr rfl fun a _ => θ_mul_sumE θ a, Finset.sum_const]
-  exact nsmul_eq_self_of_odd (odd_card_hyp w) _
+  exact odd_nsmul_eq_self (odd_card_hyp w) _
 
 theorem sumE_mul_sumH (w : F3Vec) : sumE θ * sumH θ w = sumE θ := by
   rw [(commute_sumH_sumE θ w).eq.symm, sumH_mul_sumE]
@@ -425,7 +414,7 @@ theorem sumH_mul_sumH_of_nonprop {w w' : F3Vec} (h : Nonprop w w') :
   have hB : sumE θ * (sumH θ w * sumH θ w') = sumH θ w * sumH θ w' := by
     show (∑ s : F3Vec, θ s) * _ = _
     rw [Finset.sum_mul, Finset.sum_congr rfl fun s _ => hA s, Finset.sum_const, card_univ_F3Vec]
-    exact nsmul_eq_self_of_odd (by decide) _
+    exact odd_nsmul_eq_self (by decide) _
   have hC : sumE θ * (sumH θ w * sumH θ w') = sumE θ := by
     rw [← mul_assoc, sumE_mul_sumH, sumE_mul_sumH]
   exact hB.symm.trans hC
@@ -480,7 +469,7 @@ theorem sum_sumEK_add_sumE {R : Finset F3Vec} (hR : IsLineReps R) :
     rw [h0, zero_add]
     refine Finset.sum_congr rfl fun v hv => ?_
     rw [hR.card_filter (Finset.ne_of_mem_erase hv)]
-    exact nsmul_eq_self_of_odd (by decide) _
+    exact odd_nsmul_eq_self (by decide) _
   have hE : sumE θ = θ 0 + ∑ v ∈ univ.erase 0, θ v := by
     unfold sumE
     rw [Finset.add_sum_erase _ _ (Finset.mem_univ (0 : F3Vec))]
@@ -546,19 +535,6 @@ theorem finrank_eq_sum_finrank_range [FiniteDimensional K V] (hid : ∀ i, e i *
 
 end Decomp
 
-theorem even_of_two_pow_modEq_one {d : ℕ} (h : 2 ^ d ≡ 1 [MOD 3]) : Even d := by
-  rcases Nat.even_or_odd d with hd | ⟨k, rfl⟩
-  · exact hd
-  · exfalso
-    have h4 : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]; norm_num
-    have h2 : 2 ^ (2 * k + 1) % 3 = 2 := by
-      rw [pow_succ, pow_mul, Nat.mul_mod]
-      norm_num [h4]
-    have h5 : 2 ^ (2 * k + 1) % 3 = 1 % 3 := h
-    rw [h2] at h5
-    omega
-
 section Rep
 
 variable {Γ : Type*} [Group Γ] {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
@@ -621,7 +597,7 @@ theorem range_piH (w : F3Vec) : LinearMap.range (piH ρ ι w) = fixedSpace ρ ι
     refine ⟨x, ?_⟩
     rw [piH_def, LinearMap.sum_apply,
       Finset.sum_congr rfl fun v hv => hx v (mem_hyp.mp hv), Finset.sum_const]
-    exact nsmul_eq_self_of_odd (odd_card_hyp w) x
+    exact odd_nsmul_eq_self (odd_card_hyp w) x
 
 theorem eK_eq_piH_mul (w : F3Vec) : eK ρ ι w = piH ρ ι w * (1 + piE ρ ι) := by
   rw [mul_add, mul_one, piH_mul_piE, eK_def]
@@ -670,7 +646,7 @@ theorem eq_zero_of_apply_eq_self {w v₀ : F3Vec} (h : w ⬝ᵥ v₀ ≠ 0) {y :
     (hy : y ∈ LinearMap.range (eK ρ ι w)) (hfix : ρ (ι v₀) y = y) : y = 0 := by
   have h1 := one_add_apply_eq_zero ρ ι h hy
   rw [hfix, hfix] at h1
-  calc y = y + y + y := by rw [add_self_eq_zero_of_zmod2, zero_add]
+  calc y = y + y + y := by rw [f2_add_self, zero_add]
     _ = 0 := h1
 
 theorem rhoι_mul_eK (w v₀ : F3Vec) : ρ (ι v₀) * eK ρ ι w = eK ρ ι w * ρ (ι v₀) :=
@@ -815,9 +791,6 @@ theorem conj_mul_eK {g : Γ} {A : Matrix (Fin 4) (Fin 4) (ZMod 3)} (h : ConjAct 
     {w w' : F3Vec} {c : ZMod 3} (hc : c ≠ 0) (hw : Matrix.vecMul w' A = c • w) :
     ρ g * eK ρ ι w = eK ρ ι w' * ρ g := by
   rw [eK_def, eK_def, mul_add, add_mul, conj_mul_piH ρ h hc hw, conj_mul_piE ρ h]
-
-theorem rho_apply_inv_apply (g : Γ) (z : V) : ρ g (ρ g⁻¹ z) = z := by
-  simp
 
 theorem range_eK_eq_map {g : Γ} {A : Matrix (Fin 4) (Fin 4) (ZMod 3)} (h : ConjAct ι g A)
     {w w' : F3Vec} {c : ZMod 3} (hc : c ≠ 0) (hw : Matrix.vecMul w' A = c • w) :

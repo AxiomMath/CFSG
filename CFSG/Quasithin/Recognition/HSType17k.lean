@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.HSType17h
 public import CFSG.Quasithin.Recognition.HSType17i
 public import CFSG.Quasithin.Recognition.HSType18e
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +50,7 @@ theorem card_conj_comm_t_le [Finite G] (h : HSSetting z V) {t : G} (htK : t ∈ 
   obtain ⟨w, hwZ, hw1, hwz', -⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   have htz : ∀ g : G, g * z * g⁻¹ ≠ t := fun g hg => htQ (by

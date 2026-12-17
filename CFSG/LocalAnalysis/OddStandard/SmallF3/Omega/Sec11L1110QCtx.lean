@@ -12,16 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem mem_twoCoreIn_iff' {X : Subgroup G} {x : G} (hx : x ∈ X) :
-    x ∈ twoCoreIn X ↔ (⟨x, hx⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := by
-  unfold twoCoreIn CFSG.inSubgroup
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rwa [this] at hy
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-
 private theorem map_invol_eq_neg_one {X : Subgroup G} (e : ↥X ≃* SL23) {w : G} (hw : w ∈ X)
     (hw2 : w * w = 1) (hw1 : w ≠ 1) : e ⟨w, hw⟩ = -1 := by
   have hsq : (⟨w, hw⟩ : ↥X) * ⟨w, hw⟩ = 1 := Subtype.ext hw2
@@ -35,7 +25,7 @@ private theorem map_invol_eq_neg_one {X : Subgroup G} (e : ↥X ≃* SL23) {w : 
 
 private theorem invol_mem_twoCoreIn {X : Subgroup G} (e : ↥X ≃* SL23) {z : G} (hz : z ∈ X)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) : z ∈ twoCoreIn X := by
-  rw [mem_twoCoreIn_iff' hz]
+  rw [mem_twoCoreIn_iff hz]
   have hmem : e ⟨z, hz⟩ ∈ CFSG.pCore 2 SL23 := by
     rw [map_invol_eq_neg_one e hz hz2 hz1]
     exact sl23_neg_one_mem_pCore
@@ -75,18 +65,18 @@ theorem sec11L1110_q8pair [Finite G] (hp : Asc82Pre11) {t : G} {L S : Subgroup G
       z_ne := hz1
       z_mem1 := invol_mem_twoCoreIn e1 hzK1 hz2 hz1
       z_mem2 := invol_mem_twoCoreIn e2 hzK2 hz2 hz1
-      comm := fun a ha b hb => sec10Z_comm hP5 hpsp hctx a (twoCoreIn_le_self K1 ha) b
-        (twoCoreIn_le_self K2 hb)
+      comm := fun a ha b hb => sec10Z_comm hP5 hpsp hctx a (twoCoreIn_le K1 ha) b
+        (twoCoreIn_le K2 hb)
       inf := fun x h1 h2 => by
         rw [← hmain]
-        exact Subgroup.mem_inf.mpr ⟨twoCoreIn_le_self K1 h1, twoCoreIn_le_self K2 h2⟩
+        exact Subgroup.mem_inf.mpr ⟨twoCoreIn_le K1 h1, twoCoreIn_le K2 h2⟩
       elem1 := sec10KS_Qi_elem hP5 hC5 hpsp hctx
       elem2 := sec10KS_Qi_elem hP5 hC5 hpsp hctx.swap
       center1 := sec10KS_Qi_center hP5 hC5 hpsp hctx
       center2 := sec10KS_Qi_center hP5 hC5 hpsp hctx.swap
-      invol1 := fun a ha haa => sq_one_mem_zpowers e1 hzK1 hz2 hz1 (twoCoreIn_le_self K1 ha) haa
-      invol2 := fun a ha haa => sq_one_mem_zpowers e2 hzK2 hz2 hz1 (twoCoreIn_le_self K2 ha) haa
-      card1 := sec10B_card_twoCoreIn K1 e1
-      card2 := sec10B_card_twoCoreIn K2 e2 }
+      invol1 := fun a ha haa => sq_one_mem_zpowers e1 hzK1 hz2 hz1 (twoCoreIn_le K1 ha) haa
+      invol2 := fun a ha haa => sq_one_mem_zpowers e2 hzK2 hz2 hz1 (twoCoreIn_le K2 ha) haa
+      card1 := card_twoCoreIn K1 e1
+      card2 := card_twoCoreIn K2 e2 }
 
 end CFSG.OddStandard.SmallF3.Omega

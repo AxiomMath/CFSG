@@ -1,8 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCoordCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCover
 public import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.LocalComp.Weyl3187
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCoordData
 
 public noncomputable section
 
@@ -11,16 +13,11 @@ namespace CFSG.EvenSmallLie.OmegaEight.Weyl
 open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CFSG.RankThree.Native
 
-theorem getElem!_toArray_map_range {α : Type*} [Inhabited α] (f : ℕ → α) {n m : ℕ} (hm : m < n) :
-    ((List.range n).map f).toArray[m]! = f m := by
-  rw [getElem!_pos _ m (by simpa using hm)]
-  simp
-
 theorem signArrs_get {m : ℕ} (hm : m < 256) : signArrs[m]! = signArr (frameDecode m) :=
-  getElem!_toArray_map_range _ hm
+  getElem!_range_map _ hm
 
 theorem frameArrs_get {m : ℕ} (hm : m < 256) : frameArrs[m]! = frameArr (frameDecode m) :=
-  getElem!_toArray_map_range _ hm
+  getElem!_range_map _ hm
 
 structure TableFacts (A : Array (Array ℕ)) (p : ℕ → Bool) (sgn : ℕ → ℕ) : Prop where
   inv : ∀ a < 256, p a = true → isInvA 240 A[a]! A[a]! = true
@@ -70,7 +67,7 @@ structure CoordFacts : Prop where
   s0 : eqA 240 (permArr (Equiv.swap 0 1)) s0Arr = true
 
 theorem coord_facts : CoordFacts := by
-  have h := coord_check
+  have h := CertificateChecks.KernelLC.W3187.cert3187
   simp only [coordCheck, coordCheckWith, Bool.and_eq_true, List.all_eq_true, allLt_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨tableFacts h1, tableFacts h2, h3, h4, h5, h6, h7⟩

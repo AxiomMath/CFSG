@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -83,11 +84,11 @@ theorem a7_iface (h2A7 : II4_2A7) (hO : HatOK Q) (h7 : IsDoubleCoverOfAlt Q 7)
   · apply le_antisymm (sup_le hDM (zpowers_le.2 hφ₀M))
     intro m hm
     by_cases hmD : m ∈ D
-    · exact mem_sup_left hmD
+    · exact Subgroup.mem_sup_left hmD
     · have h1 := hcos m hm hmD
       have : m = (m * φ₀⁻¹) * φ₀ := by group
       rw [this]
-      exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers φ₀))
+      exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers φ₀))
   · apply le_bot_iff.1
     intro x hx
     obtain ⟨hxD, hxz⟩ := hx

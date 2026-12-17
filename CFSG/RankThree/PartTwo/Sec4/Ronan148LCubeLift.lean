@@ -9,27 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148L
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
-theorem exists_isPGroup_map_eq_of_surjective {H K : Type*} [Group H] [Group K] [Finite H]
-    {p : ℕ} [Fact p.Prime] {f : H →* K} (hf : Function.Surjective f) {E : Subgroup K}
-    (hE : IsPGroup p E) : ∃ P : Subgroup H, IsPGroup p P ∧ P.map f = E := by
-  set W := E.comap f with hW
-  let ψ : W →* E := (f.comp W.subtype).codRestrict E fun w => w.2
-  have hψ : Function.Surjective ψ := by
-    intro e
-    obtain ⟨x, hx⟩ := hf e
-    exact ⟨⟨x, show f x ∈ E by rw [hx]; exact e.2⟩, Subtype.ext hx⟩
-  obtain ⟨T⟩ : Nonempty (Sylow p W) := inferInstance
-  have htop : ((T.mapSurjective hψ : Sylow p E) : Subgroup E) = ⊤ :=
-    ((T.mapSurjective hψ).maximal_isPGroup.eq_of_ge (hE.to_subgroup ⊤) le_top).symm
-  rw [Sylow.coe_mapSurjective] at htop
-  refine ⟨(T : Subgroup W).map W.subtype, T.isPGroup.map _, le_antisymm ?_ ?_⟩
-  · rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact w.2
-  · intro e he
-    have : (⟨e, he⟩ : E) ∈ (T : Subgroup W).map ψ := htop ▸ Subgroup.mem_top _
-    obtain ⟨w, hw, hwe⟩ := this
-    exact ⟨w, ⟨w, hw, rfl⟩, congrArg Subtype.val hwe⟩
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem exists_mem_centralizer_of_fixed_coset {K : Subgroup G} {a : G}

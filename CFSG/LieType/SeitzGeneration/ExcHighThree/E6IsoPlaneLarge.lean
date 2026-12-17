@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6HighIsoPlane
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.IsoPlaneBasic
 public import CFSG.LieType.SeitzGeneration.ExcParabolic
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 

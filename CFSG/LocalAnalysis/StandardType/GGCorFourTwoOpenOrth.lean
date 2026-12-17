@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerOrth
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestCenter
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstar
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -19,9 +24,6 @@ namespace CorFourTwoOpen
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_of_elemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 theorem eq_of_lt_of_card_le_mul [Finite G] {p : ℕ} (hp : p.Prime) {Eb M Eh : Subgroup G}
     (hEh : IsPGroup p Eh) (h1 : Eb < M) (h2 : M ≤ Eh) (hcard : Nat.card Eh ≤ p * Nat.card Eb) :
@@ -48,8 +50,8 @@ theorem ggInnerDiagBound_of_elt [Finite R] (hp : p.Prime) {I : Set (MulAut R)}
     (hI : I ⊆ Set.range (MulAut.conj : R →* MulAut R)) (hZ : Subgroup.center R = ⊥)
     (h : TableBOrth.GGBstarElt p r R) : GGInnerDiagBound p r R I := by
   intro Eb Eh hEbI hEb hr h3 hle hEh hcard hnot
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := OrthRest.conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_inj_of_center_bot hZ
   set E₀ := Eb.comap (MulAut.conj : R →* MulAut R) with hE₀
   have hmap : E₀.map (MulAut.conj : R →* MulAut R) = Eb := by
     rw [hE₀, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -71,10 +73,10 @@ theorem ggInnerDiagBound_of_elt [Finite R] (hp : p.Prime) {I : Set (MulAut R)}
     have hce : MulAut.conj e ∈ Eh := hle he
     have hcomm := TableB.IsElemAbelian.comm hEh hφEh hce
     apply hinj
-    rw [← TableBOrth.mulAut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   obtain ⟨U, hU, hU2, hUE, hUφ⟩ := h E₀ hE₀e (hcardE₀ ▸ hr) (hcardE₀ ▸ h3) φ hφp hφfix
   have hM : Eb ⊔ Subgroup.zpowers φ = Eh := by
-    refine eq_of_lt_of_card_le_mul hp (isPGroup_of_elemAbelian hEh) ?_
+    refine eq_of_lt_of_card_le_mul hp (Open.IsElemAbelian.isPGroup hEh) ?_
       (sup_le hle (Subgroup.zpowers_le.mpr hφEh)) hcard
     refine lt_of_le_of_ne le_sup_left fun h' => hφEb ?_
     rw [h']
@@ -94,11 +96,6 @@ theorem ggInnerDiagBound_of_elt [Finite R] (hp : p.Prime) {I : Set (MulAut R)}
   rw [← h1]
   exact ⟨u, hu, rfl⟩
 
-theorem ggInnerDiagBound_of_pow {I : Set (MulAut R)}
-    (h : ∀ φ : MulAut R, φ ^ p = 1 → φ ∈ I) : GGInnerDiagBound p r R I := by
-  intro Eb Eh _ _ _ _ _ hEh _ hnot
-  exact (hnot fun φ hφ => h φ (hEh.2 φ hφ)).elim
-
 theorem ggCenterCoprime_of_centerPrime (h : GGCenterPrime p R) : GGCenterCoprime p R := by
   intro L' _ _ ψ hψ hker hperf hdvd
   exact h L' ψ hψ hker hperf (hdvd.trans (Subgroup.card_dvd_of_le hker))
@@ -108,8 +105,8 @@ theorem ggNoInvariantLineTorus_of_irredElt [Finite R] (hp : p.Prime) {I : Set (M
     (hC : GGCenterCoprime p R) (h : GGTorusIrredElt p r R) : GGNoInvariantLineTorus p r R I := by
   intro Eh hEhI hEhA hr h3
   refine ⟨hC, fun Λ hΛ hΛp => ?_⟩
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := OrthRest.conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_inj_of_center_bot hZ
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hmap : E.map (MulAut.conj : R →* MulAut R) = Eh := by
     rw [hE, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -137,7 +134,7 @@ theorem ggNoInvariantLineTorus_of_irredElt [Finite R] (hp : p.Prime) {I : Set (M
   have hinv : ∀ w ∈ W, ∀ e ∈ Λ', w * e * w⁻¹ ∈ Λ' := by
     intro w hw e he
     have hwN : MulAut.conj w ∈ Subgroup.normalizer (Eh : Set (MulAut R)) := by
-      refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+      refine mem_normalizer_of_forall fun b hb => ?_
       obtain ⟨y, rfl⟩ := hI (hEhI hb)
       have hy : y ∈ E := hb
       have h1 := hWE w hw y hy
@@ -307,7 +304,7 @@ theorem largeEvenLabelAll_innerDiag_orthSplit {p : ℕ} (hp : p.Prime) {lab : La
   obtain ⟨t, l, n⟩ := lab
   obtain ⟨htag, hl, hpn⟩ := h
   dsimp only at htag hl hpn ⊢
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   rcases htag with h | h <;> subst h <;> dsimp only [LargeEvenRawDatum] at hQ ⊢
   · split_ifs at hQ ⊢ with h3
@@ -326,7 +323,7 @@ theorem largeEvenLabelAll_noInvariantLine_orthSplit
   obtain ⟨t, l, n⟩ := lab
   obtain ⟨htag, hl, hpn⟩ := h
   dsimp only at htag hl hpn ⊢
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   rcases htag with h | h <;> subst h <;> dsimp only [LargeEvenRawDatum] at hQ ⊢
   · split_ifs at hQ ⊢ with h3

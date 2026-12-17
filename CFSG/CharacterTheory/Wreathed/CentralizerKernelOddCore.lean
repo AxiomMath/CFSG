@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Wreathed.CentralizerResidual
 public import CFSG.CharacterTheory.Wreathed.FullCenterOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.CharacterTheory.Wreathed.QuaternionCentralQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -20,7 +23,7 @@ theorem centralizerOddCore_le_transferKernel [Finite G]
     centralizerOddCore n S e ≤ centralizerTransferKernel n hn S e := by
   intro g hg
   apply centralizerTransferKernel_odd_order_mem n hn S e
-  exact (weakClosure_oddCore_card (involutionCentralizer n S e)).of_dvd_nat
+  exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (involutionCentralizer n S e)).of_dvd_nat
     ((centralizerOddCore n S e).orderOf_dvd_natCard hg)
 
 theorem centralizerTransferKernel_oddCore_map [Finite G]
@@ -107,7 +110,7 @@ theorem centralizerResidualImage_oddCore_eq_bot [Finite G]
     CFSG.oddCore (centralizerTransferKernel n hn S e))).map
       (centralizerResidualQuotientEquiv n hn S e).toMonoidHom =
         CFSG.oddCore (centralizerResidualImage n hn S e) at h
-  rw [weakClosure_oddCore_quotient_eq_bot, Subgroup.map_bot] at h
+  rw [ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot, Subgroup.map_bot] at h
   exact h.symm
 
 theorem centralizerResidualImage_index [Finite G] [IsSimpleGroup G]
@@ -352,7 +355,7 @@ theorem centralizerResidualImage_unique_involution [Finite G] [IsSimpleGroup G]
     (centralizerResidualSylow hnonab n hn S e) y htwo
   have hs : orderOf s = 2 := by
     have horder : orderOf y = orderOf (s : centralizerResidualImage n hn S e) :=
-      CFSG.Semidihedral.conjugate_orderOf_eq hys
+      EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hys
     exact (Subgroup.orderOf_coe s).symm.trans (horder.symm.trans hy)
   rw [centralizerResidualSylow_unique_involution hnonab n hn S e s hs] at hys
   exact hys.eq_of_right_mem_center (centralizerResidualInvolution_mem_center hnonab n hn S e)

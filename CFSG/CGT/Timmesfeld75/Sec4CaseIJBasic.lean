@@ -29,7 +29,7 @@ theorem Sec4ActsTriv.mem_normalizer_of_le (h : Sec4Hyp T T₁ a T₂) {U : Subgr
     x ∈ Subgroup.normalizer (U : Set G) := by
   have hUN : U ≤ Subgroup.normalizer (sec4N T T₁ T₂ : Set G) := hUY.trans h.sec4Y_le_normalizer
   have hS : IsPGroup 2 ↥(U ⊔ sec4N T T₁ T₂) :=
-    (isPGroup_two_of_isElemAbelian hU.1).to_sup_of_normal_right' h.isPGroup_sec4N hUN
+    (Quasithin.G92.isPGroup_two_of_elem hU.1).to_sup_of_normal_right' h.isPGroup_sec4N hUN
   have hle : conjSubgroup x U ≤ U ⊔ sec4N T T₁ T₂ := by
     rintro _ ⟨u, hu, rfl⟩
     have e : x * u * x⁻¹ = ⁅x, u⁆ * u := by

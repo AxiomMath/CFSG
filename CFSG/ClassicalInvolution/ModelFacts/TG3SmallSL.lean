@@ -59,7 +59,7 @@ theorem sl4_twin_gen {L₁ L₂ : Subgroup SL(4, 𝔽₃)} {i₁ i₂ : SL(4, �
       ∀ r₁ ∈ L₁, ∀ r₂ ∈ L₂, r₁ * r₁ = i₁ → r₂ * r₂ = i₂ →
         Subgroup.centralizer ({i₁} : Set SL(4, 𝔽₃)) ⊔
           Subgroup.centralizer ({r₁ * r₂} : Set SL(4, 𝔽₃)) = ⊤ := by
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hneg : (i₂ : Matrix (Fin 4) (Fin 4) 𝔽₃) = -(i₁ : Matrix (Fin 4) (Fin 4) 𝔽₃) := by
     rcases eq_or_coe_eq_neg_of_central_ratio (by norm_num) h₁.mul_self h₂.mul_self hc with h | h
     · exfalso
@@ -112,14 +112,14 @@ section Model
 theorem isLongRootSL2_sl2Inv_four {R : Subgroup SL(4, 𝔽₃)}
     (hR : R ∈ fundamentalSubgroups .PSL (modelUniv .PSL 4 3 1 Fact.out).D)
     (e : R ≃* SL(2, 𝔽₃)) : IsLongRootSL2 (show 2 ≤ 4 by norm_num) R (sl2Inv e) := by
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hL := fundamentalSubgroups_psl_eq (p := 3) (f := 1) (m := 3) (by omega)
   have hR' : R ∈ longRootSet (K := 𝔽₃) (by omega : 2 ≤ 3 + 1) := by
     rw [← hL]
     exact hR
   obtain ⟨i, hi⟩ := hR'
   have hie : i = sl2Inv e :=
-    eq_sl2Inv_of_orderOf_eq_two odd_natCard_galoisField_three e hi.mem
+    eq_sl2Inv_of_orderOf_eq_two Quasithin.Ch3E213M.OLB.odd_card_gf3 e hi.mem
       ((hi.isClassicalSL2 h2).orderOf_eq_two)
   rw [← hie]
   exact hi

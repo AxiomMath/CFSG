@@ -10,12 +10,6 @@ open Subgroup CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
-omit [Finite G] [Fact p.Prime] in
-private theorem exists_isSylowOf_ge_aux {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup p P) :
-    ∃ R : Subgroup G, IsSylowOf p R K ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPK hx⟩, hQ hx, rfl⟩⟩
-
 theorem exists_mem_conj_mem_of_weaklyClosed_of_isSylowOf_centralizer
     {H E Y : Subgroup G} {x : G}
     (hY : IsSylowOf p Y (centralizer ({x} : Set G))) (hYH : Y ≤ H)
@@ -61,8 +55,8 @@ theorem exists_mem_conj_mem_of_weaklyClosed_of_isSylowOf_centralizer
         _ = g * x * g⁻¹ := by rw [hkx]
     rw [h1]
     exact hg
-  obtain ⟨T₀, hT₀, hET₀⟩ := exists_isSylowOf_ge_aux hEH hEp
-  obtain ⟨T', hT', hYT'⟩ := exists_isSylowOf_ge_aux hYH hY.isPGroup
+  obtain ⟨T₀, hT₀, hET₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hEH hEp
+  obtain ⟨T', hT', hYT'⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hYH hY.isPGroup
   obtain ⟨h, hhH, hh⟩ := hT₀.exists_mem_conj hT'
   have hcl : h⁻¹ * x * h ∈ E := by
     refine hweak T₀ hT₀ hET₀ ((g * k) * h) (fun a ha => ?_) (h⁻¹ * x * h) ?_

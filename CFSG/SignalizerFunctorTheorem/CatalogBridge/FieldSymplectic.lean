@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalizedStatements
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfield
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -136,7 +138,7 @@ theorem fieldClauses_projSp {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 2 �
         have : Group.IsSolvable (StatedProj (StatedSp r
             (CFSG.ComponentClassification.UnbalancedCatalog.descentField σ))) :=
           Group.isSolvable_of_comm hcomm
-        exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect this
+        exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect this
       exact fStarSimple_of_simple hsC hnC
   refine ⟨fieldAut r K σ, hord, fixedClauses_of_stabilizer hord hF (hNL σ hσ) ?_⟩
   intro g hg
@@ -144,7 +146,7 @@ theorem fieldClauses_projSp {K : Type} [Field K] [Finite K] {r : ℕ} (hr : 2 �
   rw [Subgroup.mem_centralizer_iff]
   rintro _ ⟨c, hc, rfl⟩
   have hc' : c ∈ signalizerFixedSubgroup (fieldAut r K σ) := hc
-  have h1 := mulAut_conj_apply_conj g c
+  have h1 := Fischer.mul_conj_mul_inv g c
   rw [hg c hc'] at h1
   show MulAut.conj c * g = g * MulAut.conj c
   calc MulAut.conj c * g = (g * MulAut.conj c * g⁻¹) * g := by rw [h1]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagProj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,15 +57,6 @@ theorem mem_normalizer_commutator {G : Type*} [Group G] {S : Subgroup G} {A : G}
   have := hle A⁻¹ (S.inv_mem hA) hh
   simpa [mul_assoc] using this
 
-theorem mem_commutator_iff_coe {G : Type*} [Group G] {S : Subgroup G} (b : S) :
-    b ∈ commutator S ↔ (b : G) ∈ ⁅S, S⁆ := by
-  rw [← Subgroup.map_subtype_commutator]
-  constructor
-  · intro hb
-    exact ⟨b, hb, rfl⟩
-  · rintro ⟨c, hc, hcb⟩
-    rwa [← Subtype.ext hcb]
-
 theorem ggOutdiagCyclic_b2der (hK : Nat.card K = 2) :
     GGOutdiagCyclic (LargeEvenProj ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆)
       (LargeEvenMatConjImage (LargeEvenProjMk ⁅LargeEvenSpGroup K 2, LargeEvenSpGroup K 2⁆)
@@ -76,9 +68,9 @@ theorem ggOutdiagCyclic_b2der (hK : Nat.card K = 2) :
   intro A hA
   have hASp := mem_largeEvenSpGroup_of_gsp hK hA
   rcases ha ⟨A, hASp⟩ with ⟨h1, -⟩ | ⟨h1, -⟩
-  · refine ⟨A * a, -1, 1, (mem_commutator_iff_coe (⟨A, hASp⟩ * a)).mp h1, one_mem _, ?_⟩
+  · refine ⟨A * a, -1, 1, (mem_commutator_top_iff (⟨A, hASp⟩ * a)).mp h1, one_mem _, ?_⟩
     simp
-  · refine ⟨A, 0, 1, (mem_commutator_iff_coe ⟨A, hASp⟩).mp h1, one_mem _, ?_⟩
+  · refine ⟨A, 0, 1, (mem_commutator_top_iff ⟨A, hASp⟩).mp h1, one_mem _, ?_⟩
     simp
 
 end B2der

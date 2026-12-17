@@ -17,12 +17,6 @@ section Group
 
 variable {G : Type} [Group G]
 
-theorem conjSub_inv_conjSub (d : G) (L : Subgroup G) : conjSub d⁻¹ (conjSub d L) = L := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-theorem conjSub_conjSub_inv (d : G) (L : Subgroup G) : conjSub d (conjSub d⁻¹ L) = L := by
-  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-
 theorem inv_mul_mul_eq_of_conj {d z : G} (hdz : d * z * d⁻¹ = z) : d⁻¹ * z * d⁻¹⁻¹ = z := by
   rw [inv_inv]
   calc d⁻¹ * z * d = d⁻¹ * (d * z * d⁻¹) * d := by rw [hdz]
@@ -42,7 +36,7 @@ theorem conjSub_twin_eq_of_unit (c : TCtx p f tY nY Ω K z) {d : G} (hdz : d * z
   have hdz' := inv_mul_mul_eq_of_conj hdz
   have hKd' : conjSub d⁻¹ K = K := by
     conv_lhs => rw [← hKd]
-    exact conjSub_inv_conjSub d K
+    exact ModelFacts.E7Model.conjSub_inv_conjSub d K
   have hN₀z : conjSub d T ∈ centralizingMembers Ω {z} :=
     conjSub_mem_centralizingMembers hΩ hdz hT
   have hTK : T ≠ K := by
@@ -52,15 +46,15 @@ theorem conjSub_twin_eq_of_unit (c : TCtx p f tY nY Ω K z) {d : G} (hdz : d * z
     exact not_commutes_self_of_mem c.hΩ hT.1 ((commutes_iff_locImg c.hΩ c.hP1 hT hT).mpr h1)
   have hN₀K : conjSub d T ≠ K := fun h => hTK (by
     have := congrArg (conjSub d⁻¹) h
-    rwa [conjSub_inv_conjSub, hKd'] at this)
+    rwa [ModelFacts.E7Model.conjSub_inv_conjSub, hKd'] at this)
   have hall : ∀ L ∈ centralizingMembers Ω {z}, L ≠ conjSub d T → Commutes (conjSub d T) L := by
     intro L hL hLN
     have hL' : conjSub d⁻¹ L ∈ centralizingMembers Ω {z} :=
       conjSub_mem_centralizingMembers hΩ hdz' hL
     have hne' : conjSub d⁻¹ L ≠ T := fun h => hLN (by
-      rw [← conjSub_conjSub_inv d L, h])
+      rw [← Q3.Sec13.perpB_conj_conj_inv d L, h])
     have h1 := (c.commutes_T_of_ne hT hTQ hL' hne').conjSub d
-    rwa [conjSub_conjSub_inv] at h1
+    rwa [Q3.Sec13.perpB_conj_conj_inv] at h1
   have hN₀Q : ¬ locImg Ω z (conjSub d T) ≤ c.d.Q₁ := fun h =>
     hne (c.eq_of_locImg_le_Q₁ hN₀z hT h hTQ)
   obtain ⟨R₀, hR₀, hR₀eq⟩ := c.exists_fund_of_ne hN₀z hN₀K hN₀Q
@@ -82,19 +76,19 @@ theorem conjSub_layer_member_of_unit (c : TCtx p f tY nY Ω K z) {d : G}
   have hΩ := c.hΩ.conjInvariant
   have hKd' : conjSub d⁻¹ K = K := by
     conv_lhs => rw [← hKd]
-    exact conjSub_inv_conjSub d K
+    exact ModelFacts.E7Model.conjSub_inv_conjSub d K
   have hNz := conjSub_mem_centralizingMembers hΩ hdz hN
   refine ⟨hNz, fun h => hNK ?_, fun h => ?_⟩
   · have := congrArg (conjSub d⁻¹) h
-    rwa [conjSub_inv_conjSub, hKd'] at this
+    rwa [ModelFacts.E7Model.conjSub_inv_conjSub, hKd'] at this
   · obtain ⟨T, hT, hTeq⟩ := c.exists_twin
     have hconj := conjSub_twin_eq_of_unit c hdz hKd hT hTeq.le
     have h1 := c.eq_of_locImg_le_Q₁ hNz hT h hTeq.le
     apply hNQ
     have : N = T := by
-      rw [← conjSub_inv_conjSub d N, h1]
+      rw [← ModelFacts.E7Model.conjSub_inv_conjSub d N, h1]
       conv_lhs => rw [← hconj]
-      exact conjSub_inv_conjSub d T
+      exact ModelFacts.E7Model.conjSub_inv_conjSub d T
     rw [this, hTeq]
 
 theorem locAut_mem_range_of_unit (c : TCtx p f tY nY Ω K z) {d : G} (hdz : d * z * d⁻¹ = z)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldEight
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +24,7 @@ omit [Finite G] [Finite F] in
 theorem map_inf_centralizer_singleton_eq_eight {A : Type*} [Group A] {φ : A →* G}
     (hφ : Function.Injective φ) (Y : Subgroup A) (a : A) :
     Y.map φ ⊓ centralizer ({φ a} : Set G) = (Y ⊓ centralizer ({a} : Set A)).map φ := by
-  rw [Subgroup.map_inf_eq _ _ _ hφ, LinearPilot.map_centralizer_singleton_of_injective hφ,
+  rw [Subgroup.map_inf_eq _ _ _ hφ, LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hφ,
     ← inf_assoc, inf_eq_left.2 (map_le_range φ Y)]
 
 theorem NsFieldParam.map_triple_eq [CharP F 2] (P : NsFieldParam e t ι σ k)
@@ -44,7 +46,7 @@ theorem NsFieldParam.map_triple_eq [CharP F 2] (P : NsFieldParam e t ι σ k)
     apply map_injective S.subtype_injective
     rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_inf_eq _ _ _ S.subtype_injective,
       subgroupOf_map_subtype, subgroupOf_map_subtype,
-      LinearPilot.map_centralizer_singleton_of_injective S.subtype_injective, range_subtype,
+      LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective S.subtype_injective, range_subtype,
       inf_of_le_left hle2, inf_of_le_left hle3, ← inf_assoc, inf_of_le_left hle2, coe_subtype, ha]
     change perfectCore (spBlock F ({k, l}ᶜ : Finset (Fin n)) ⊓
       centralizer ({spFieldMap n ι (nsElt m)} : Set (StatedSp n F))) = _
@@ -211,7 +213,7 @@ end Main
 theorem spTwoFieldOverlapEightInput_holds :
     SpTwoFieldOverlapEightInput := by
   intro G _ _ L hset K _ _ _ hK e t ht hKt hfield
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨F, _, _, ι, σ, hσ, hfix⟩ := exists_quadraticExtension K
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]

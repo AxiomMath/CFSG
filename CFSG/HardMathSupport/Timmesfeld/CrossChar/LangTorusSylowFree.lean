@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveOrbit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveTw
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -111,11 +112,6 @@ theorem commutator_adjointGroup_F4_eq_top
     commutator ↥(adjointGroup .F4 K) = ⊤ :=
   (CFSG.LieType.Steinberg.Adjoint.isPerfect_f4 K).commutator_eq_top
 
-theorem commutator_adjointGroup_E6_eq_top
-    (K : Type) [Field K] [Finite K] :
-    commutator ↥(adjointGroup .E6 K) = ⊤ :=
-  (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K).1.commutator_eq_top
-
 theorem commutator_adjointGroup_E7_eq_top
     (K : Type) [Field K] [Finite K] :
     commutator ↥(adjointGroup .E7 K) = ⊤ :=
@@ -167,7 +163,7 @@ theorem langTorusPlaneBalance_of_setupRigidAt {τ : Tag}
   obtain ⟨ρ, hρ⟩ := frobeniusOnRoots_proved τ (AlgebraicClosure K) D
   have hK0 : ((Nat.card K : ℕ) : AlgebraicClosure K) = 0 := by
     rw [← map_natCast (algebraMap K (AlgebraicClosure K)), Nat.card_eq_fintype_card,
-      FiniteField.cast_card_eq_zero K, map_zero]
+      Nat.cast_card_eq_zero K, map_zero]
   have hqpow : IsPrimePow D.q ∧ ((D.q : ℕ) : AlgebraicClosure K) = 0 :=
     ⟨by
       rw [show D.q = Fintype.card K from Nat.card_eq_fintype_card]
@@ -285,7 +281,7 @@ theorem langTorusPlaneBalance_E6_two_five_of_setupRigidAt
     (hex : LangComponentsQuasisimple .exc) :
     LangTorusPlaneBalance Tag.E6 e6PhiTwoWeyl 5 fun q => 5 ∣ q + 1 :=
   langTorusPlaneBalance_of_setupRigidAt (Or.inr (Or.inl rfl))
-    (fun K _ _ => commutator_adjointGroup_E6_eq_top K) e6PhiTwoWeyl Nat.prime_five
+    (fun K _ _ => Dickson.Sec6.I923.commutator_adjointGroup_e6 K) e6PhiTwoWeyl Nat.prime_five
     (fun q _ (hq : 5 ∣ q + 1) => ⟨by omega, Or.inl le_rfl⟩) hrig hsub hin hsu htw hex
 
 theorem twistedE6LangTorusPlaneBalance_one_five_of_setupRigidAt

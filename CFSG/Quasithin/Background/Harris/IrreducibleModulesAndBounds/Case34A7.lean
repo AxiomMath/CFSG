@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case3
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case34A7NotDual
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPLAux
 public import CFSG.CGT.T75K.ExoticHat
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,12 +55,12 @@ theorem case3_of_data {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L
     refine le_antisymm (fun γ hγ => ?_) hLΓ
     have hcomm : ∀ a b : Multiplicative V, a * b = b * a := fun a b => mul_comm a b
     obtain ⟨hcardM, hsimple⟩ := CFSG.AGLEmbedding.BlockAltSevenPL.card_mulAut_eq_and_isSimpleGroup
-      (W := Multiplicative V) hcomm multiplicative_sq_eq_one
+      (W := Multiplicative V) hcomm LocalAnalysis.WeakClosure81.multiplicative_sq_eq_one
       (by rw [natCard_multiplicative, hd])
     have hcardH : Nat.card ↥(toMulSub L) = 2520 := by rw [natCard_toMulSub, hLcard]
     have hmem : linEquivMulAut γ ∈ Subgroup.normalizer (toMulSub L : Set (MulAut (Multiplicative V))) :=
       toMulSub_le_normalizer h.H_normal le_rfl ⟨γ, hγ, rfl⟩
-    have := CFSG.AGLEmbedding.BlockAltSevenPL.mem_of_mem_normalizer_of_index_eight hcardM hcardH hmem
+    have := mem_of_mem_normalizer_of_index_eight hcardM hcardH hmem
     exact linEquivMulAut_mem_toMulSub.1 this
   have hAL : A ≤ L := hΓL ▸ h.A_le
   have hm2 : m ≤ 2 := by
@@ -84,11 +86,5 @@ theorem case34_A7 {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L m)
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (case4_of_data h hβ hd6 hm3)))))
 
 end Case34A7
-
-theorem case34_A7 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-    {Γ A L : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L m)
-    (hX : Nonempty ((↥L ⧸ Subgroup.center ↥L) ≃* alternatingGroup (Fin 7))) :
-    G93Concl Γ L m :=
-  Case34A7.case34_A7 h hX
 
 end CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds

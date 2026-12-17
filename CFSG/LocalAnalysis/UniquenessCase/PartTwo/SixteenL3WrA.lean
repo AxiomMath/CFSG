@@ -17,15 +17,10 @@ open CFSG.Quasithin.H CFSG.Quasithin.H.L3Wr CFSG.Quasithin.H13
 
 section Model
 
-private theorem s16b_card_T0 : Nat.card T0 = 2 ^ 7 := by
-  unfold T0
-  rw [card_map_prod_sup_tau, card_U3]
-  norm_num
-
 private theorem s16b_relIndex_T0 : ¬ 2 ∣ (T0.subgroupOf norm).index := by
   have hXc : Nat.card norm = 2 ^ 7 * 441 := by rw [card_norm]; norm_num
   have h1 := Subgroup.relIndex_mul_card (H := T0) (K := norm)
-  rw [inf_eq_left.mpr T0_le_norm, s16b_card_T0, hXc] at h1
+  rw [inf_eq_left.mpr T0_le_norm, ASVolI.card_T0, hXc] at h1
   have h3 : T0.relIndex norm = 441 := by
     have hpos : 0 < 2 ^ 7 := by positivity
     nlinarith [h1]
@@ -37,9 +32,9 @@ private theorem s16b_not_mem_aSet_three_norm (A : Subgroup (MulAut WMod)) :
     A ∉ E3.aSet 3 norm := by
   intro hA
   have : Finite (MulAut WMod) := MulEquiv.finite_left
-  have hAp : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hAp : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   obtain ⟨m, -, hm⟩ := CFSG.Quasithin.H13.S127.Mod.exists_conj_le T0_le_norm
-    (IsPGroup.of_card s16b_card_T0) s16b_relIndex_T0 hA.1 hAp
+    (IsPGroup.of_card ASVolI.card_T0) s16b_relIndex_T0 hA.1 hAp
   have hle : A.map (MulAut.congr m).toMonoidHom ≤ T0 := by
     rintro _ ⟨a, ha, rfl⟩
     exact hm a ha
@@ -59,7 +54,7 @@ private theorem s16b_aParam_le_two {X : Subgroup (MulAut WMod)} (hX : X ≤ norm
       exact s16b_not_mem_aSet_three_norm A
         (E3.aSet_mono hX (E3.aSet_anti (by omega : 3 ≤ k) X hAk))
     · rw [Set.not_nonempty_iff_eq_empty] at hne
-      rw [hne, csSup_empty]
+      rw [hne, sSup_empty]
       exact Nat.zero_le _
   · exact Nat.zero_le _
 

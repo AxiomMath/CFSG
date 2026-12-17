@@ -116,3 +116,26 @@ theorem brauerNormalizer_principal_block_image {G : Type*}
     hnormalizes localBasis principal hprincipal localPrincipal hlocalPrincipal).symm.trans himage
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.Semidihedral.Principal.KleinFourFiber
+open scoped BigOperators Classical Pointwise
+open CFSG.TwoRankLowerBound.Helpers
+variable {G : Type*} [Group G] [Finite G] [Fintype G]
+
+omit [Finite G] in
+public theorem brauer_eq_of_same {K : Type*} [Group K] [Fintype K]
+    (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsMaximal] (p : ℕ) [Fact p.Prime]
+    [CharP (ComplexAlgebraicIntegers ⧸ ideal) p] (P : Subgroup K) (hP : IsPGroup p P)
+    (L : Subgroup K) (hCL : Subgroup.centralizer (P : Set K) ≤ L)
+    (hLN : L ≤ Subgroup.normalizer (P : Set K)) (lb : FiniteIrreducibleCharacterBasis L)
+    {γ₁ γ₂ : lb.index} (hsame : sameCoefficientBlock lb (localizedComplexIntegerRing ideal) γ₁ γ₂) :
+    brauerNormalizerCharacterResidueHom ideal p P hP L hCL hLN lb γ₁ =
+      brauerNormalizerCharacterResidueHom ideal p P hP L hCL hLN lb γ₂ := by
+  apply RingHom.ext
+  intro z
+  change centralCharacterResidueHom lb ideal γ₁ _ = centralCharacterResidueHom lb ideal γ₂ _
+  rw [(sameCoefficientBlock_iff_centralCharacterResidueHom_eq lb ideal γ₁ γ₂).mp hsame]
+
+end CFSG.Semidihedral.Principal.KleinFourFiber

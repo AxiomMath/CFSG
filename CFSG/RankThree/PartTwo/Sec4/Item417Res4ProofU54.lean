@@ -12,22 +12,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projSU localRank)
 open CFSG.Assembly.LowTwoRank (StatedSU StatedProj StatedScalars)
 
-theorem theta_le_center {Y : Type*} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
-    (hY : IsQuasisimple Y) : aschbacherSolvableCore p Y ≤ Subgroup.center Y := by
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hY
-    (inferInstance : (aschbacherSolvableCore p Y).Normal) with h | h
-  · exfalso
-    have hsol : Group.IsSolvable (aschbacherSolvableCore p Y) :=
-      (solvable_prime_complement_core_characterization (H := Y) hp).1
-    rw [h] at hsol
-    have hsolY : Group.IsSolvable Y := Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.topEquiv (G := Y)).symm.toMonoidHom)
-      (Subgroup.topEquiv (G := Y)).symm.injective
-    have := hY.1
-    have := CFSG.LocalCores.isQuasisimple_nontrivial hY
-    exact Group.IsPerfect.not_isSolvable _ hsolY
-  · exact h
-
 theorem isPGroup_center_quot_theta5 {Y : Type} [Group Y] [Finite Y] (hY : IsQuasisimple Y) :
     IsPGroup 5 (Subgroup.center (Y ⧸ aschbacherSolvableCore 5 Y)) := by
   have hp5 : Nat.Prime 5 := by norm_num

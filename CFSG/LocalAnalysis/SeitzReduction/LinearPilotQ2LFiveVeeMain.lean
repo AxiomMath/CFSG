@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeSet
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeBeta
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeCount
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +102,7 @@ theorem exists_wOne_coordinates
     hLq hLZ hCs hsNs hsKs hLK hKsm φ hφ
   let _ : CommGroup W₁ :=
     { (inferInstance : Group W₁) with
-      mul_comm := fun a b => Subtype.ext (mul_comm_of_forall_mul_self_eq_one hW₁2 a.2 b.2) }
+      mul_comm := fun a b => Subtype.ext (comm_of_sq hW₁2 a.2 b.2) }
   have hconj : ∀ (n : N) (w : W₁), (n : G) * w * (n : G)⁻¹ ∈ W₁ := fun n w =>
     (mem_normalizer_iff.1 n.2 w).1 w.2
   let cnjf : N → AddMonoid.End (Additive W₁) := fun n =>
@@ -141,7 +143,7 @@ theorem exists_wOne_coordinates
     refine AddMonoidHom.ext fun x => ?_
     apply Additive.toMul.injective
     apply Subtype.ext
-    have h1 := mul_comm_of_forall_mul_self_eq_one hW₁2 (mem_subgroupOf.1 hn) (Additive.toMul x).2
+    have h1 := comm_of_sq hW₁2 (mem_subgroupOf.1 hn) (Additive.toMul x).2
     change (n : G) * ((Additive.toMul x : W₁) : G) * (n : G)⁻¹ = ((Additive.toMul x : W₁) : G)
     rw [h1]
     group
@@ -217,8 +219,8 @@ theorem exists_wOne_coordinates
   have hlVN : ∀ (l : G), l ∈ L₁ → l ∈ normalizer (V₁ : Set G) := by
     intro l hlL
     rw [← hW₁t]
-    exact mem_normalizer_inf_of_mem_normalizer (hLN hlL)
-      (mem_normalizer_centralizer_of_mul_comm ((mem_centralizer_iff.1 htC) _ (modelToG_le e _ hlL)))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLN hlL)
+      (mem_normalizer_centralizer_singleton ((mem_centralizer_iff.1 htC) _ (modelToG_le e _ hlL)))
   have hdelta : ∀ (l : G), l ∈ L₁ → Nat.card (W₁ ⊓ centralizer ({l} : Set G) : Subgroup G) ≤
       Nat.card (V₁ ⊓ centralizer ({l} : Set G) : Subgroup G) ^ 2 := by
     intro l hlL

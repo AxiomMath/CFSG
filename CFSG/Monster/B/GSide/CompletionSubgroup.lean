@@ -41,24 +41,17 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
@@ -66,7 +59,6 @@ public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -75,22 +67,13 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3078
 public import Certificates.Certificate3079
 public import Certificates.Certificate3080
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3124
 public import Certificates.Certificate3125
@@ -116,21 +99,15 @@ public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
 public import Certificates.Certificate16042
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 public import CFSG.Assembly.OddCoreSpan
 public import CFSG.Goldschmidt.Statements
@@ -141,6 +118,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -164,7 +142,7 @@ theorem cV0_ne_one :
 theorem injective_of_map_cV0_ne_one
     (Φ : Shat →* G) (h : Φ (cV0 : Shat) ≠ 1) :
     Function.Injective Φ := by
-  have := isSimpleGroup_Shat
+  have := CFSG.Monster.B.TwoA.isSimpleGroup_Shat
   rcases Φ.normal_ker.eq_bot_or_eq_top with hk | hk
   · exact (MonoidHom.ker_eq_bot_iff Φ).1 hk
   · refine absurd ?_ h
@@ -265,7 +243,7 @@ theorem exists_sylow_two_unique_center
   have hN := native_sylow_two_center
   obtain ⟨-, ⟨T₀, hT₀c, hT₀⟩, hall, -⟩ := hN
   have hxT₀ : xs ∈ (T₀ : Subgroup Sbp) :=
-    (CFSG.Monster.mem_map_center_iff.1 (hT₀ ▸ Subgroup.mem_zpowers xs)).1
+    (Quasithin.SteinbergBQ.mem_map_center_subtype.1 (hT₀ ▸ Subgroup.mem_zpowers xs)).1
   have hPcard : Nat.card ((T₀ : Subgroup Sbp).map Ψ) = 2 ^ 41 := by
     rw [Subgroup.card_map_of_injective hΨ]
     exact (hall T₀).1
@@ -291,7 +269,7 @@ theorem exists_sylow_two_unique_center
     rw [hS] at hx hxc
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
     have hyc : y ∈ (Subgroup.center (T₀ : Subgroup Sbp)).map (T₀ : Subgroup Sbp).subtype :=
-      CFSG.Monster.mem_map_center_iff.2 ⟨hy, fun w hw => hΨ (by
+      Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hy, fun w hw => hΨ (by
         rw [map_mul, map_mul]
         exact (hxc _ (Subgroup.mem_map_of_mem Ψ hw)).symm)⟩
     rw [hT₀] at hyc

@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4Q1Line
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddChar
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddEllFrame
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddMinus
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -147,7 +148,7 @@ theorem ellQ1Bound_of_rotLang (h : RotLang) : EllQ1Bound := by
       · exact hdb.symm
       · exact (map_one _).symm
     exact congrArg Subtype.val (triEmb_injective hι1)
-  have hconj := conj_twist_eq δ y₀ n
+  have hconj := conj_twist δ y₀ n
   rw [card_fixedSubgroup_of_conj_eq y₀ hconj]
   have hcard := d4OuterThreeA2Toral_card hp hp2 hf hq hK hσ hdσ hd3 hd1 hsd
   rw [← card_fixSub_eq_card_fixedSubgroup, hcard]
@@ -223,7 +224,7 @@ theorem minusEllBound_of_rotLang (h : RotLang) : MinusEllBound := by
   have hZ : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hψ3 := d4_fieldActor_pow_three K hK σ hσ
-  have hconj := conj_twist_eq δ y₀ n
+  have hconj := conj_twist δ y₀ n
   have hcn : (MulAut.conj n * δ) ^ 3 = 1 := by
     rw [conj_mul_pow_eq, hN, hψ3, map_one, one_mul]
   have hcs : (MulAut.conj s * δ) ^ 3 = 1 := by

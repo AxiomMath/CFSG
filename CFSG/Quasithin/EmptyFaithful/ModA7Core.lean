@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.VolIAltCoverSevenData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,21 +18,6 @@ private theorem card_A7 : Nat.card A7 = 2520 := by
   simp [Nat.factorial]
 
 private instance : IsSimpleGroup A7 := alternatingGroup.isSimpleGroup (by simp)
-
-private theorem card_modEq_fixed_prime {p : ℕ} [hp : Fact p.Prime] {α : Type*} [Finite α] (f : α → α)
-    (hf : f^[p] = id) : Nat.card α ≡ Nat.card {a // f a = a} [MOD p] := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  let g : Function.End α := f
-  have h5 : g ^ p ^ 1 = (1 : Function.End α) := by
-    rw [pow_one]
-    funext a
-    exact congrFun hf a
-  have h := Equiv.Perm.card_fixedPoints_modEq (α := α) (f := g) (p := p) (n := 1) h5
-  have e : Nat.card {a // f a = a} = Nat.card ↑(Function.fixedPoints g) :=
-    Nat.card_congr (Equiv.refl _)
-  rw [e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact h
 
 section Orbit
 
@@ -384,17 +372,6 @@ end Chars
 
 private def pv (a b : Fin 7) : PermMod 7 := Multiplicative.ofAdd (Pi.single a 1 + Pi.single b 1)
 
-private theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by revert x; decide
-
-private theorem three_cycle_inv_apply {i j k : Fin 7} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (p : Fin 7) :
-    ((swap i j * swap j k)⁻¹ : Perm (Fin 7)) p =
-      if p = i then k else if p = j then i else if p = k then j else p := by
-  rw [mul_inv_rev, Equiv.swap_inv, Equiv.swap_inv]
-  simp only [Perm.mul_apply, Equiv.swap_apply_def]
-  split_ifs <;> simp_all
-
-private theorem exists_third : ∀ i j : Fin 7, ∃ k : Fin 7, k ≠ i ∧ k ≠ j := by decide
-
 private theorem key7_core {i j k : Fin 7} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (v : PermMod 7)
     (hi : Multiplicative.toAdd v i = 1) (hj : Multiplicative.toAdd v j = 0) :
     ∃ a b : Fin 7, a ≠ b ∧ permAct 7 (swap i j * swap j k) v * v = pv a b := by
@@ -413,19 +390,19 @@ private theorem key7_core {i j k : Fin 7} (hij : i ≠ j) (hjk : j ≠ k) (hik :
       · subst hpj; simp [hij.symm, hi, hj]
       · by_cases hpk : p = k
         · subst hpk; simp [hpi, hpj, hj, hk]
-        · simp [hpi, hpj, hpk, zmod_two_add_self]
+        · simp [hpi, hpj, hpk, two_add_self]
   · refine ⟨j, k, hjk, ?_⟩
     apply Multiplicative.toAdd.injective
     funext p
     simp only [toAdd_mul, Pi.add_apply, permAct_apply, three_cycle_inv_apply hij hjk hik, pv,
       toAdd_ofAdd, Pi.single_apply]
     by_cases hpi : p = i
-    · subst hpi; simp [hij, hik, hk, hi, zmod_two_add_self]
+    · subst hpi; simp [hij, hik, hk, hi, two_add_self]
     · by_cases hpj : p = j
       · subst hpj; simp [hij.symm, hi, hj, hjk]
       · by_cases hpk : p = k
         · subst hpk; simp [hpi, hpj, hj, hk]
-        · simp [hpi, hpj, hpk, zmod_two_add_self]
+        · simp [hpi, hpj, hpk, two_add_self]
 
 private theorem lattice7 (R : Subgroup (PermMod 7))
     (hR : ∀ σ ∈ alternatingGroup (Fin 7), ∀ v ∈ R, permAct 7 σ v ∈ R) :
@@ -454,7 +431,7 @@ private theorem lattice7 (R : Subgroup (PermMod 7))
       rintro rfl
       rw [hi] at hj
       exact one_ne_zero hj
-    obtain ⟨k, hki, hkj⟩ := exists_third i j
+    obtain ⟨k, hki, hkj⟩ := StandardType.FrameRoute.glue5aAux_exists_third i j
     have hσ : (swap i j * swap j k : Perm (Fin 7)) ∈ alternatingGroup (Fin 7) := by
       rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hij, Perm.sign_swap hkj.symm]
       decide
@@ -465,22 +442,13 @@ section ProdHom
 
 variable {M : Type*} [CommGroup M]
 
-private theorem zmod_two_val_one : ZMod.val (1 : ZMod 2) = 1 := rfl
-
-private theorem pow_val_add (c : M) (hc : c * c = 1) (a b : ZMod 2) :
-    c ^ (a + b).val = c ^ a.val * c ^ b.val := by
-  have ha := ZMod.val_lt a
-  have hb := ZMod.val_lt b
-  rw [ZMod.val_add]
-  interval_cases h1 : a.val <;> interval_cases h2 : b.val <;> simp [hc]
-
 private def prodHom (hM : ∀ m : M, m * m = 1) (c : Fin 7 → M) : PermMod 7 →* M where
   toFun v := ∏ i, c i ^ (Multiplicative.toAdd v i).val
   map_one' := by simp
   map_mul' a b := by
     simp only [toAdd_mul, Pi.add_apply]
     rw [← Finset.prod_mul_distrib]
-    exact Finset.prod_congr rfl fun i _ => pow_val_add (c i) (hM _) _ _
+    exact Finset.prod_congr rfl fun i _ => CGT.PushingUpLit.SYMB.Split5.pow_val_add (c i) (hM _) _ _
 
 private theorem prodHom_apply (hM : ∀ m : M, m * m = 1) (c : Fin 7 → M) (v : PermMod 7) :
     prodHom hM c v = ∏ i, c i ^ (Multiplicative.toAdd v i).val := rfl
@@ -496,7 +464,7 @@ private theorem prodHom_equivariant (hM : ∀ m : M, m * m = 1) (c : Fin 7 → M
 private theorem prodHom_pv (hM : ∀ m : M, m * m = 1) (c : Fin 7 → M) {a b : Fin 7} (hab : a ≠ b) :
     prodHom hM c (pv a b) = c a * c b := by
   rw [prodHom_apply, Finset.prod_eq_mul a b hab]
-  · simp [pv, hab, hab.symm, zmod_two_val_one]
+  · simp [pv, hab, hab.symm, CFSG.val_one2]
   · intro i _ hi
     simp [pv, hi.1, hi.2]
   · intro h
@@ -696,11 +664,6 @@ private def fixSub (ρ : A7 →* MulAut W) (g : A7) : Subgroup (W →* ℂˣ) wh
     simp only [charSmul_apply] at h1
     show (a⁻¹) ((ρ g)⁻¹ w) = (a⁻¹) w
     rw [MonoidHom.inv_apply, MonoidHom.inv_apply, h1]
-
-private theorem inv_apply_of_apply_eq {e : MulAut W} {z : W} (h : e z = z) : e⁻¹ z = z := by
-  have : (e⁻¹ : MulAut W) z = e.symm z := rfl
-  rw [this, MulEquiv.symm_apply_eq]
-  exact h.symm
 
 private theorem charSmul_apply_of_mem {ρ : A7 →* MulAut W} {Z : Subgroup W}
     (hZ : ∀ σ : A7, ∀ z ∈ Z, ρ σ z = z) (σ : A7) (χ : W →* ℂˣ) {z : W} (hz : z ∈ Z) :

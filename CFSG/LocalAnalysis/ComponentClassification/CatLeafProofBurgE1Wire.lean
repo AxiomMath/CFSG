@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Thr
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1D4Row
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1G2ThreeRow
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1E8
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 

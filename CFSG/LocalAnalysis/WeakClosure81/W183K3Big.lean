@@ -18,17 +18,6 @@ open W183K3
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem w183k3big_cj_conjSubgroup {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-    (y : LGL 2 W) (B : Subgroup (LGL 2 W)) : cj y (conjSubgroup B y) = B := by
-  ext x
-  rw [mem_cj, mem_conjSubgroup_iff]
-  constructor
-  · intro h
-    rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x from by group] at h
-  · intro hx
-    rw [show y * (y⁻¹ * x * y) * y⁻¹ = x from by group]
-    exact hx
-
 theorem tail1812FourFreeKStar_of_big (hB : ListBNonabelian) (h3 : Tail1812Two_AS G)
     (h4 : Tail1812FourFreeKStarBig G) : Tail1812FourFreeKStar G := by
   intro h162 h172 h5_4 h5_11 h5_12 h5_13 D V₀ V H i c h2 hK g hgT hgK hgi hA
@@ -68,7 +57,7 @@ theorem tail1812FourFreeKStar_of_big (hB : ListBNonabelian) (h3 : Tail1812Two_AS
     obtain ⟨y, hyH, hyA⟩ := E3.exists_le_conj_of_isSylowIn hSyl hA'H hA'p
     have hcyle : cj y A' ≤ M.img D.T := by
       calc cj y A' ≤ cj y (conjSubgroup (M.img D.T) y) := cj_mono y hyA
-        _ = M.img D.T := w183k3big_cj_conjSubgroup y (M.img D.T)
+        _ = M.img D.T := w183_fourbig_cj_conjSubgroup y (M.img D.T)
     have hcymem : cj y A' ∈ Ctx188.packFamilyU D V H i M :=
       (x.assumption131U M).invariant A' hA'mem y hyH
     obtain ⟨g'', hg''gam, hg''T, hg''img⟩ :=

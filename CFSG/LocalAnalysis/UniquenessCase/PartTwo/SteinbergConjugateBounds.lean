@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154UElem
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ThirdP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenCoverConjugateBounds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Rank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -31,24 +32,6 @@ theorem s168e3_s_le_three {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbeli
     s16h_pRank_three_eq_one_of_thin_cover D c.setting hcomp hc.conc hc.thin h3H hK hbar
   exact s168e3_s_le_three_of_pRank_one_cover c hK hbar hRkK
 
-
-theorem s168e3_not_dvd_336 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) (hq7 : q ≠ 7) :
-    ¬ q ∣ 336 := by
-  intro h
-  have h336 : 2 ^ 4 * 3 * 7 = 336 := by norm_num
-  rw [← h336] at h
-  have hqmem : q = 2 ∨ q = 3 ∨ q = 7 := by
-    rcases hq.dvd_mul.1 h with h' | h'
-    · rcases hq.dvd_mul.1 h' with h'' | h''
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).1
-          (hq.dvd_of_dvd_pow h''))
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1 h''))
-    · exact Or.inr (Or.inr
-        ((Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 7)).1 h'))
-  rcases hqmem with rfl | rfl | rfl
-  · exact hq2 rfl
-  · exact hq3 rfl
-  · exact hq7 rfl
 
 theorem s168e3_eq_one_of_normalizes_conj {D : Data G} {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V}

@@ -21,6 +21,11 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -47,18 +52,18 @@ theorem FNI_prime_cube_centralizer_in_competing_maximum
   set Z : Subgroup G := Q ⊓ centralizer (Q : Set G) with hZdef
   set K : Subgroup G := D ⊓ centralizer (Z : Set G)
   have hZcard : Nat.card ↥Z = p := by
-    rw [hZdef, ← map_center_subtype, Subgroup.card_subtype]
+    rw [hZdef, ← center_map_subtype_eq_inf_centralizer, Subgroup.card_subtype]
     exact card_center_of_card_eq_prime_cube hp hQcard hQnab
   have hZmem : ∀ z : ↥Q, (z : G) ∈ Z ↔ z ∈ Subgroup.center ↥Q := by
     intro z
-    rw [hZdef, ← map_center_subtype]
+    rw [hZdef, ← center_map_subtype_eq_inf_centralizer]
     exact ⟨fun ⟨w, hw, hwz⟩ => Subtype.ext hwz ▸ hw, fun h => ⟨z, h, rfl⟩⟩
   have hQZ : Q ≤ normalizer (Z : Set G) :=
-    le_normalizer_inf_centralizer_self_of_le_normalizer Subgroup.le_normalizer
+    RankThree.PartTwo.Sec15.Sylow155T.le_normalizer_inf_centralizer Subgroup.le_normalizer
   have hQT : Q ≤ T := hQMT.trans inf_le_right
   have hQK : Q ≤ normalizer (K : Set G) :=
     le_trans (le_inf ((hQMT.trans inf_le_left).trans hMD)
-      (hQZ.trans (normalizer_le_normalizer_centralizer Z)))
+      (hQZ.trans (normalizer_le_centralizer_normalizer Z)))
       Subgroup.inf_normalizer_le_normalizer_inf
   have hKne : K ≠ ⊤ := fun h => hM.1 (top_le_iff.1 (h ▸ inf_le_left.trans hDM))
   have _hKsolv : Group.IsSolvable ↥K := hG.isSolvable_of_ne_top K hKne
@@ -95,7 +100,7 @@ theorem FNI_prime_cube_centralizer_in_competing_maximum
         (by rw [Nat.card_zpowers, orderOf_eq_prime hxgp hx1])
         fun h => hxZ (h (mem_zpowers (x : G)))
     have hAcard : Nat.card ↥A = p ^ 2 := by
-      rw [hA, natCard_sup_eq_mul_of_le_normalizer ((zpowers_le.2 x.2).trans hQZ) hZx, hZcard,
+      rw [hA, inv_card_sup ((zpowers_le.2 x.2).trans hQZ) hZx, hZcard,
         Nat.card_zpowers, orderOf_eq_prime hxgp hx1]
       ring
     have hAplane : IsPlaneAt p A :=

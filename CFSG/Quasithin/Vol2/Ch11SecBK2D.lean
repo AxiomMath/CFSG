@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGNatSL3Line
 public import CFSG.Quasithin.Vol2.KGNatSL3PointT
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -83,7 +85,7 @@ theorem mem_pre_line_iff_of_stable (hf : KGNat.IsCoord (KGNat.linModelNat (State
     have h2 : x 2 = 0 := by rw [← hx]; exact (KGNat.mem_pre_plane_iff hf g w).mp (hYU hw)
     by_cases h1 : x 1 = 0
     · refine ⟨x 0, ?_⟩
-      have he : x = x 0 • ![1, 0, 0] := KGNat.vec3_eq (by simp) (by simp [h1]) (by simp [h2])
+      have he : x = x 0 • ![1, 0, 0] := vec3_ext (by simp) (by simp [h1]) (by simp [h2])
       rw [hfw]
       conv_lhs => rw [he]
       rw [Matrix.mulVec_smul]
@@ -94,7 +96,7 @@ theorem mem_pre_line_iff_of_stable (hf : KGNat.IsCoord (KGNat.linModelNat (State
           Y.mul_mem (hst _ w hw) (Y.inv_mem hw), ?_⟩
         have hu : uMat (c / x 1) 0 0 *ᵥ x = x + c • ![1, 0, 0] := by
           rw [KGNat.uMat_mulVec]
-          refine KGNat.vec3_eq ?_ (by simp) (by simp [h2])
+          refine vec3_ext ?_ (by simp) (by simp [h2])
           simp only [Matrix.cons_val_zero, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_one,
             h2, mul_zero, add_zero]
           rw [div_mul_cancel₀ c h1, add_comm]
@@ -131,7 +133,7 @@ theorem l2Point_SL3 {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) [Finite W
     {Y : Subgroup W} (hZY : Z ≤ Y) (hYU : Y ≤ U₂) (hYi : Z.relIndex Y = 2 ^ n)
     (hQY : Q ≤ Ch11.SecA.stabW Y) :
     ∃ x ∈ perfectCore (H ⊓ Ch11.SecA.stabW U₂), ∀ w, w ∈ Y ↔ x w ∈ U₁ := by
-  have hSL := KGNat.commutator_SL2_eq_top (KGNat.four_le_card hn hK)
+  have hSL := KGNat.commutator_SL2_eq_top (four_le_card hn hK)
   obtain ⟨f, hf⟩ := KGNat.exists_isCoord (KGNat.linModelNat _) hπ
   obtain ⟨g, hg⟩ := KGNat.exists_sylow_eq_conj_Usl hK (by omega) hf hP
   rw [← hK] at hU₁ hU₂ hYi

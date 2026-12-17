@@ -161,14 +161,14 @@ theorem det_of_sim {c : Fˣ} {b : GL (Fin 2) F} {μ : Fˣ}
       ((diagGL (sc2 c) b : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
         (μ : F) • blk4 (J2m F) (J2m F)) :
     ((b : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = (c : F) ^ 2 := by
-  rw [coe_diagGL, blk4_transpose, blk4_mul, blk4_mul, blk4_smul'] at h
+  rw [coe_diagGL, ClassicalInvolution.Q3.TA3.TwinFr.blk4_transpose, blk4_mul, blk4_mul, blk4_smul'] at h
   obtain ⟨h1, h2'⟩ := blk4_inj h
   rw [transpose_mul_J2m_mul] at h1 h2'
   have e1 := congrFun (congrFun h1 0) 1
   have e2 := congrFun (congrFun h2' 0) 1
   simp only [J2m, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_fin_one, mul_one] at e1 e2
-  rw [e2, ← e1, det_sc2]
+  rw [e2, ← e1, ModelBlock.det_sc2]
 
 
 theorem eq_diagGL_scalar_of_comm (h2 : (2 : F) ≠ 0) {B : GL (Fin 4) F}
@@ -219,7 +219,7 @@ theorem autInner_sp [Finite F] (h2 : (2 : F) ≠ 0) (hG : GoodModel (ModelData.s
   let b' : GL (Fin 2) F := sc2 c⁻¹ * b
   have hb' : (b' : Matrix (Fin 2) (Fin 2) F).det = 1 := by
     show ((sc2 c⁻¹ * b : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1
-    rw [Units.val_mul, Matrix.det_mul, det_sc2, hdetb, Units.val_inv_eq_inv_val]
+    rw [Units.val_mul, Matrix.det_mul, ModelBlock.det_sc2, hdetb, Units.val_inv_eq_inv_val]
     have : (c : F) ≠ 0 := c.ne_zero
     field_simp
   let B' : GL (Fin 4) F := diagGL 1 b'

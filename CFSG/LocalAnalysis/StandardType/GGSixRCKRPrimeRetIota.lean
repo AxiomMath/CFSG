@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimePairE6
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeRetIotaAux
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -25,11 +27,6 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible)
   (∀ γ ∈ rootsOfFam β Set.univ, ∀ δ ∈ rootsOfFam β Set.univ,
     CFSG.LieType.Steinberg.Adjoint.iform (ι γ) (ι δ) = CFSG.LieType.Steinberg.Adjoint.iform γ δ)
 
-theorem rckRet_isRoot_E6_of_norm_two
-    {u : Fin Tag.E6.rank → ℤ} (h : CFSG.LieType.Steinberg.Adjoint.iform u u = 2) :
-    IsRoot Tag.E6 u :=
-  rckIo_isRoot_E6_of_iform_self_eq_two h
-
 theorem rckRet_iota
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {β : Fin 6 → Fin τ.rank → ℤ} (hroot : ∀ b, IsRoot τ (β b))
@@ -44,7 +41,7 @@ theorem rckRet_iota
       simp [CFSG.HardMathSupport.Timmesfeld.LangTorus.SimplyLacedTag, h]
   let β' : Fin Tag.E6.rank → Fin τ.rank → ℤ := β
   have hnorm : ∀ b : Fin Tag.E6.rank, iform (β' b) (β' b) = 2 :=
-    fun b => rckIo_iform_self_eq_two_sl hτsl (hroot b)
+    fun b => HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτsl (hroot b)
   have hgram : ∀ c d : Fin Tag.E6.rank, iform (β' c) (β' d) = Tag.E6.cartan c d := by
     intro c d
     by_cases hcd : c = d
@@ -56,7 +53,7 @@ theorem rckRet_iota
         exact (rckIo_cartan_edge_E6 c d he).symm
       · by_cases he' : edgeE 6 d c
         · rw [iform_comm, hedge d c he']
-          exact (rckIo_cartan_edge_E6 d c he').symm.trans (rckIo_cartan_comm_E6 c d).symm
+          exact (rckIo_cartan_edge_E6 d c he').symm.trans (LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm c d).symm
         · rw [hnon c d hcd he he']
           exact (rckIo_cartan_nonedge_E6 c d hcd he he').symm
   let L : (Fin Tag.E6.rank → ℤ) → (Fin τ.rank → ℤ) := rckIo_L β'
@@ -114,7 +111,7 @@ theorem rckRet_iota
     intro γ hγ
     have h1 : iform (ι γ) (ι γ) = iform γ γ := hform γ hγ γ hγ
     have h2 : iform (ι γ) (ι γ) = 2 := by
-      rw [h1, rckIo_iform_self_eq_two_sl hτsl hγ.1]
+      rw [h1, HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτsl hγ.1]
     exact rckIo_isRoot_E6_of_iform_self_eq_two h2
   have hinj : Set.InjOn ι (rootsOfFam β Set.univ) := by
     intro γ hγ δ hδ h
@@ -126,7 +123,7 @@ theorem rckRet_iota
     let γ : Fin τ.rank → ℤ := L γ'
     have hγnorm : iform γ γ = 2 := by
       have h := rckIo_L_iform hgram γ' γ'
-      rw [rckIo_iform_self_eq_two_sl (Or.inr (Or.inl rfl)) hγ'] at h
+      rw [HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hγ'] at h
       exact h
     have hγroot : IsRoot τ γ := by
       rcases hτ with hE6 | hE7 | hE8
@@ -177,7 +174,7 @@ theorem rckRet_weyl_transport
     intro γ hγ
     have h1 : iform (ι γ) (ι γ) = iform γ γ := hform γ hγ γ hγ
     have h2 : iform (ι γ) (ι γ) = 2 :=
-      rckIo_iform_self_eq_two_sl (Or.inr (Or.inl rfl)) (hmaps hγ)
+      HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) (hmaps hγ)
     rw [h2] at h1
     exact h1.symm
   have hrefl : ∀ {γ₀ : Fin τ.rank → ℤ}, γ₀ ∈ rootsOfFam β Set.univ → ∀ v,
@@ -193,7 +190,7 @@ theorem rckRet_weyl_transport
     intro γ₀ hγ₀ v
     have hcp : corootPair γ₀ v = iform γ₀ v := by
       have := corootPair_mul hγ₀ v
-      rw [rckIo_iform_self_eq_two_sl (Or.inr (Or.inl rfl)) hγ₀] at this
+      rw [HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hγ₀] at this
       omega
     rw [rootReflection_smul hγ₀, hcp]
   have hgen : ∀ s ∈ ({s : WeylGroup τ | ∃ γ ∈ rootsOfFam β Set.univ,
@@ -275,11 +272,11 @@ theorem rckRet_torus_val
   rw [rckIo_rootChar_sum (rckTorusCoord b) Finset.univ (fun k : Fin Tag.E6.rank => ι γ k) βE]
   conv_lhs => rw [show ι γ = ∑ k : Fin Tag.E6.rank,
       ι γ k • (Pi.single k 1 : Fin Tag.E6.rank → ℤ) from
-    (rckIo_sum_single (ι γ)).symm]
+    (sum_smul_single (ι γ)).symm]
   rw [rckIo_rootChar_sum a Finset.univ (fun k : Fin Tag.E6.rank => ι γ k)
     (fun k : Fin Tag.E6.rank => (Pi.single k 1 : Fin Tag.E6.rank → ℤ))]
   refine Finset.prod_congr rfl fun k _ => ?_
-  rw [rckIo_rootChar_single]
+  rw [RankThree.PartOne.KE.CTTorus.rootChar_single]
   rfl
 
 end CFSG.StandardType.RCKRP

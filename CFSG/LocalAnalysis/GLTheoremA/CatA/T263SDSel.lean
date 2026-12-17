@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDGf
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDA5
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDTrans
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 

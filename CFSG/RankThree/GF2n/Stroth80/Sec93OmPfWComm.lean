@@ -26,7 +26,7 @@ theorem comm_Wt_le_Vt_of_card (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : 
   have hxM : x ∈ M := hc.LB_le_M hxL
   have hxR : x ∈ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht hxL
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
   have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := fun v hv =>
     ⟨hVQ hv, Subgroup.mem_centralizer_iff.mpr fun h hh =>

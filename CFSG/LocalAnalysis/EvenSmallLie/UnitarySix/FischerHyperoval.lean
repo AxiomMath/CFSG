@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerPoints
 public import CFSG.Fischer.Polar.Facts
-public import Certificates.Certificate3146
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.UnitarySix.Hyperoval
+public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerHyperovalInputs
 
 public section
 
@@ -11,17 +13,13 @@ namespace CFSG.EvenSmallLie.UnitarySix.Fischer
 open CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Native CFSG.Sporadic.Th
   CFSG.Sporadic.Th.Native
 
-theorem domOK_eq :
-    domOK 1 = true ∧ domOK 2 = true ∧ domOK 3 = true :=
-  Certificates.certificate3146
-
 theorem exists_perp_of_notMem_hypRoot
     (i : Fin 3) {q : Fin 693}
     (hq : q ∉ hypRoot i) :
     ∃ x ∈ hypRoot i, perp q x := by
   have hd : domOK (i.val + 1) = true := by
     fin_cases i
-    exacts [domOK_eq.1, domOK_eq.2.1, domOK_eq.2.2]
+    exacts [CertificateChecks.KernelU6.cert3146.1, CertificateChecks.KernelU6.cert3146.2.1, CertificateChecks.KernelU6.cert3146.2.2]
   have h1 := List.all_eq_true.1 hd q.val (List.mem_range.2 q.2)
   rw [Bool.or_eq_true] at h1
   rcases h1 with h1 | h1

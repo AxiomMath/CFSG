@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.S3SL2AltMain
 public import CFSG.GH74.Generic.BProg.B3.S3SL2AltLift
 public import CFSG.GH74.Generic.BProg.B1.Lift0
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -13,23 +15,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgro
 open scoped commutatorElement
 
 namespace S3SL2AltTr
-
-theorem pPrimeCore_eq_bot {K : Type} [Group K] [Finite K] (hq : CFSG.IsQuasisimple K)
-    (hZ : IsPGroup 2 ↥(center K)) (heven : 2 ∣ Nat.card K) : pPrimeCore 2 K = ⊥ := by
-  have hodd : Nat.Coprime 2 (Nat.card (pPrimeCore 2 K)) := pPrimeCore_coprime_card
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
-      (pPrimeCore_normal (p := 2) (G := K)) with h | h
-  · exfalso
-    rw [h, Subgroup.card_top] at hodd
-    exact absurd (Nat.Coprime.eq_one_of_dvd hodd heven) (by norm_num)
-  · have h2 : IsPGroup 2 (pPrimeCore 2 K) := hZ.to_le h
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 h2
-    have hn0 : n = 0 := by
-      by_contra hn0
-      have h3 : 2 ∣ Nat.card (pPrimeCore 2 K) := hn ▸ dvd_pow_self 2 hn0
-      exact absurd (Nat.Coprime.eq_one_of_dvd hodd h3) (by norm_num)
-    rw [hn0, pow_zero] at hn
-    exact Subgroup.card_eq_one.1 hn
 
 end S3SL2AltTr
 
@@ -80,7 +65,7 @@ theorem transpExcl : TranspExcl := by
   have heven : 2 ∣ Nat.card ↥DY := by
     rw [← Nat.card_congr e.toEquiv]
     exact (by norm_num : 2 ∣ 2520).trans hcardX
-  have hOK : pPrimeCore 2 ↥DY = ⊥ := S3SL2AltTr.pPrimeCore_eq_bot hqDY hZDY heven
+  have hOK : pPrimeCore 2 ↥DY = ⊥ := ComponentClassification.GrSLit.L34R.pPrimeCore_eq_bot hqDY hZDY heven
   have hPC : IsPCompIn 2 DY DY :=
     ⟨le_rfl, by
       rw [Subgroup.subgroupOf_self]
@@ -122,7 +107,7 @@ theorem transpExcl : TranspExcl := by
     have h1 := S3SL2AltOrd.card_image_dvd_centralizer S hlc
     have hct : S.σ.cycleType = {2} :=
       Equiv.Perm.isSwap_iff_cycleType.1 (by rw [hσ]; exact ⟨a, b, hab, rfl⟩)
-    rw [S3SL2Perm.card_centralizer_involution S.σ_sq S.σ_ne, hct] at h1
+    rw [ComponentClassification.CatFactsL4U4.Idx.card_centralizer_inv S.σ_sq S.σ_ne, hct] at h1
     have hk : Multiset.card ({2} : Multiset ℕ) = 1 := rfl
     have h10 : (9 - 2 * 1).factorial * 2 ^ 1 * (1 : ℕ).factorial = 10080 := by decide +kernel
     rw [hk, h10] at h1
@@ -133,7 +118,7 @@ theorem transpExcl : TranspExcl := by
   rw [ht] at hN2 hmcard
   have hpos : 0 < m * (2520 * t) := by
     rw [← hmcard]
-    have := S3SL2Basic.sl2_card_ge hq5
+    have := sl2_card_ge hq5
     omega
   have hm1 : 1 ≤ m := Nat.pos_of_ne_zero (by rintro rfl; simp at hpos)
   have ht1 : 1 ≤ t := Nat.pos_of_ne_zero (by rintro rfl; simp at hpos)

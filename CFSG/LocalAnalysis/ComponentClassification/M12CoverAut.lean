@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
 
 public section
 
@@ -31,10 +33,6 @@ theorem sigma_natAdd : ∀ j : Fin 12, m12Sigma (Fin.natAdd 12 j) = Fin.castAdd 
 theorem fin24_cases :
     ∀ i : Fin 24, (∃ j : Fin 12, i = Fin.castAdd 12 j) ∨ ∃ j : Fin 12, i = Fin.natAdd 12 j := by
   decide
-
-theorem sigma_mul_self : m12Sigma * m12Sigma = 1 := m12_sigma_check.1
-
-theorem sigma_inv : m12Sigma⁻¹ = m12Sigma := inv_eq_of_mul_eq_one_left sigma_mul_self
 
 theorem sigma_conj_blockHom (p q : Equiv.Perm (Fin 12)) :
     m12Sigma * blockHom (p, q) * m12Sigma⁻¹ = blockHom (q, p) := by
@@ -109,7 +107,7 @@ theorem sigma_conj_mem {g : Equiv.Perm (Fin 24)} (hg : g ∈ blockGroup) :
     · refine Or.inr ?_
       have : m12Sigma * (x * y) = (m12Sigma * x * m12Sigma) * (m12Sigma * y) := by
         rw [show m12Sigma * x * m12Sigma * (m12Sigma * y) =
-          m12Sigma * x * (m12Sigma * m12Sigma) * y by group, sigma_mul_self]
+          m12Sigma * x * (m12Sigma * m12Sigma) * y by group, CertificateChecks.KernelSporSch.M12MOC.ssq]
         group
       rw [this]
       exact blockGroup.mul_mem (sigma_conj_mem hx) hy
@@ -119,7 +117,7 @@ theorem sigma_conj_mem {g : Equiv.Perm (Fin 24)} (hg : g ∈ blockGroup) :
     · refine Or.inl ?_
       have : x * y = (m12Sigma * (m12Sigma * x) * m12Sigma) * (m12Sigma * y) := by
         rw [show m12Sigma * (m12Sigma * x) * m12Sigma * (m12Sigma * y) =
-          (m12Sigma * m12Sigma) * x * (m12Sigma * m12Sigma) * y by group, sigma_mul_self]
+          (m12Sigma * m12Sigma) * x * (m12Sigma * m12Sigma) * y by group, CertificateChecks.KernelSporSch.M12MOC.ssq]
         group
       rw [this]
       exact blockGroup.mul_mem (sigma_conj_mem hx) hy
@@ -131,7 +129,7 @@ theorem sigma_conj_mem {g : Equiv.Perm (Fin 24)} (hg : g ∈ blockGroup) :
       have : m12Sigma * x⁻¹ = m12Sigma * (m12Sigma * x)⁻¹ * m12Sigma := by
         rw [mul_inv_rev, sigma_inv]
         rw [show m12Sigma * (x⁻¹ * m12Sigma) * m12Sigma =
-          m12Sigma * x⁻¹ * (m12Sigma * m12Sigma) by group, sigma_mul_self, mul_one]
+          m12Sigma * x⁻¹ * (m12Sigma * m12Sigma) by group, CertificateChecks.KernelSporSch.M12MOC.ssq, mul_one]
       rw [this]
       exact sigma_conj_mem (blockGroup.inv_mem hx)
 
@@ -142,7 +140,7 @@ theorem mem_autModel {δ : Equiv.Perm (Fin 24)} :
 theorem blockGroup_le_autModel : blockGroup ≤ autModel := fun _ h => Or.inl h
 
 theorem sigma_mem_autModel : m12Sigma ∈ autModel :=
-  Or.inr (by rw [sigma_mul_self]; exact blockGroup.one_mem)
+  Or.inr (by rw [CertificateChecks.KernelSporSch.M12MOC.ssq]; exact blockGroup.one_mem)
 
 theorem sigma_not_mem_blockGroup : m12Sigma ∉ blockGroup := by
   intro h
@@ -169,7 +167,7 @@ theorem autModel_eq_closure : autModel = Subgroup.closure {m12A1, m12B1, m12Sigm
     rcases hδ with h | h
     · exact hD h
     · have : δ = m12Sigma * (m12Sigma * δ) := by
-        rw [← mul_assoc, sigma_mul_self, one_mul]
+        rw [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
       rw [this]
       exact Subgroup.mul_mem _ hs (hD h)
   · rw [Subgroup.closure_le]
@@ -186,7 +184,7 @@ theorem autModel_conj_mem {δ : Equiv.Perm (Fin 24)} (hδ : δ ∈ autModel) :
   rcases hδ with hδ | hδ
   · exact blockGroup.mul_mem (blockGroup.mul_mem hδ hh) (blockGroup.inv_mem hδ)
   · have hδ' : δ = m12Sigma * (m12Sigma * δ) := by
-      rw [← mul_assoc, sigma_mul_self, one_mul]
+      rw [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
     rw [hδ', mul_inv_rev, sigma_inv]
     have := sigma_conj_mem (blockGroup.mul_mem (blockGroup.mul_mem hδ hh)
       (blockGroup.inv_mem hδ))
@@ -201,7 +199,7 @@ theorem autModel_conj_inv_mem {δ : Equiv.Perm (Fin 24)} (hδ : δ ∈ autModel)
 
 theorem sigmaModel_coe : (sigmaModel : Equiv.Perm (Fin 24)) = m12Sigma := rfl
 
-theorem sigmaModel_mul_self : sigmaModel * sigmaModel = 1 := Subtype.ext sigma_mul_self
+theorem sigmaModel_mul_self : sigmaModel * sigmaModel = 1 := Subtype.ext CertificateChecks.KernelSporSch.M12MOC.ssq
 
 theorem index_blockGroup : (blockGroup.subgroupOf autModel).index = 2 := by
   rw [Subgroup.index_eq_two_iff]
@@ -215,7 +213,7 @@ theorem index_blockGroup : (blockGroup.subgroupOf autModel).index = 2 := by
     rcases b.2 with h | h
     · exact absurd h hb
     · have := sigma_conj_mem h
-      rwa [← mul_assoc, sigma_mul_self, one_mul] at this
+      rwa [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul] at this
 
 theorem card_autModel : Nat.card autModel = 190080 := by
   have h := (blockGroup.subgroupOf autModel).card_mul_index
@@ -261,7 +259,7 @@ theorem autModelHom_injective : Function.Injective autModelHom := by
     exact Subgroup.mem_bot.2 (Subtype.ext h1)
   · exfalso
     refine m12D_sigma_outer _ hσ fun h hh => ?_
-    rw [← mul_assoc, sigma_mul_self, one_mul]
+    rw [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
     exact hc h hh
 
 instance instFiniteMulAutM12 : Finite (MulAut NativeSporadic.M12) :=
@@ -272,7 +270,7 @@ theorem autModelHom_bijective : Function.Bijective autModelHom := by
   refine autModelHom_injective.bijective_of_nat_card_le ?_
   rw [card_autModel]
   have h := m12_mulAut_card
-  rw [m12_card] at h
+  rw [CFSG.Sporadic.Mathieu.card_M12] at h
   exact h
 
 @[expose] noncomputable def autModelEquiv : autModel ≃* MulAut NativeSporadic.M12 :=
@@ -356,7 +354,7 @@ theorem beta_not_mem_inner : beta ∉ inner NativeSporadic.M12 := by
     rwa [← autModelIota_coe, h] at this)
 
 theorem m12_closure_eq_top : Subgroup.closure {m12a, m12b} = ⊤ :=
-  closure_pair_eq_top m12_eq _ _
+  closure_pair_top m12_eq _ _
 
 theorem eq_beta_of_apply (α : MulAut NativeSporadic.M12) (ha : α m12a = m12a)
     (hb : (α m12b : Equiv.Perm (Fin 12)) = m12bp) : α = beta := by
@@ -370,8 +368,6 @@ theorem eq_beta_of_apply (α : MulAut NativeSporadic.M12) (ha : α m12a = m12a)
 
 theorem autModelEquiv_symm_beta : autModelEquiv.symm beta = sigmaModel := by
   rw [beta, MulEquiv.symm_apply_apply]
-
-theorem m12_center : Subgroup.center NativeSporadic.M12 = ⊥ := m12_center_eq_bot'
 
 theorem conj_injective : Function.Injective (MulAut.conj : NativeSporadic.M12 →* MulAut _) := by
   intro g h hgh
@@ -387,7 +383,7 @@ theorem exists_conj_or_conj_mul_beta (α : MulAut NativeSporadic.M12) :
     exact ⟨g, Or.inl (by rw [← hg, autModelEquiv_iota])⟩
   · have hD : (δ : Equiv.Perm (Fin 24)) * m12Sigma ∈ blockGroup := by
       have := sigma_conj_mem hσ
-      rwa [← mul_assoc, sigma_mul_self, one_mul] at this
+      rwa [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul] at this
     have hD' : ((δ * sigmaModel : autModel) : Equiv.Perm (Fin 24)) ∈ blockGroup := by
       rw [Subgroup.coe_mul, sigmaModel_coe]
       exact hD
@@ -433,7 +429,7 @@ theorem card_mulAut : Nat.card (MulAut NativeSporadic.M12) = 190080 := by
   rw [← Nat.card_congr autModelEquiv.toEquiv, card_autModel]
 
 theorem card_inner : Nat.card (inner NativeSporadic.M12) = 95040 := by
-  rw [card_inner_of_center_eq_bot m12_center, m12_card]
+  rw [card_inner_of_center_eq_bot CFSG.Sporadic.Schreier.m12_center_eq_bot', CFSG.Sporadic.Mathieu.card_M12]
 
 theorem card_outer : Nat.card (Outer NativeSporadic.M12) = 2 := by
   have h := (inner NativeSporadic.M12).card_eq_card_quotient_mul_card_subgroup
@@ -502,7 +498,7 @@ theorem autSemidirectHom_bijective : Function.Bijective autSemidirectHom := by
   · rw [card_mulAut]
     have : Nat.card AutSemidirect = Nat.card (NativeSporadic.M12 × Subgroup.zpowers beta) :=
       Nat.card_congr SemidirectProduct.equivProd
-    rw [this, Nat.card_prod, m12_card, card_zpowers_beta]
+    rw [this, Nat.card_prod, CFSG.Sporadic.Mathieu.card_M12, card_zpowers_beta]
 
 @[expose] noncomputable def autSemidirectEquiv : AutSemidirect ≃* MulAut NativeSporadic.M12 :=
   MulEquiv.ofBijective autSemidirectHom autSemidirectHom_bijective
@@ -588,3 +584,66 @@ theorem ctuc_mathieu_m12_full_automorphism_model :
   rw [hα, m12bp_apply]
 
 end CFSG.ComponentClassification.M12Cover
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance
+open CFSG.Sporadic.Schreier
+
+public theorem not_nine_dvd_card_centralizerIn_outer :
+    ∀ u, m12Sigma⁻¹ * u ∈ m12D.originalSubgroup → orderOf u = 2 →
+      ¬ 9 ∣ Nat.card (centralizerIn m12D.originalSubgroup u) := by
+  intro u hu ho
+  have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
+  obtain ⟨hok, -, hord⟩ := m12_sigma_cover
+  have hA : m12A1 ∈ m12D.originalSubgroup := m12_gens_memD _ (by simp)
+  have hB : m12B1 ∈ m12D.originalSubgroup := m12_gens_memD _ (by simp)
+  have hord' : orderOf m12Sigma = 2 :=
+    (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hord
+  obtain ⟨hcov, -⟩ := exists_conj_of_repsOK hn m12D m12D_check.1 (pairTables_spec hn hA hB)
+    m12Sigma (inv_conj_mem _ m12D_sigma_normalizes m12D_sigma_sq) (by norm_num) [m12Sigma]
+    (fun r hr => by
+      rw [List.mem_singleton] at hr
+      subst hr
+      exact ⟨by simp, hord'⟩) 1000 hok
+  obtain ⟨r, hr, c, hc, rfl⟩ := hcov u hu ho
+  rw [List.mem_singleton] at hr
+  subst hr
+  rw [centralizerIn_conj _ hc, Subgroup.card_map_of_injective (MulAut.conj c).injective,
+    CFSG.ComponentClassification.M12Cover.centralizerIn_blockGroup_sigma,
+    ← m12SigmaCentQ.orderCertificate_eq_card m12_sigma_cent.1, m12_sigma_cent.2.1]
+  norm_num
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.M12
+open Subgroup
+open CFSG.ComponentClassification.M12Cover
+open CFSG.Sporadic.Schreier
+open CFSG.Certificates
+
+public theorem autModelConj_bijective :
+    Function.Bijective autModelConj := by
+  have h : (autModelConj : ↥autModel → MulAut ↥blockGroup) =
+      (MulAut.congr m12EquivD.symm).symm ∘ autModelHom := by
+    funext δ
+    show autModelConj δ =
+      (MulAut.congr m12EquivD.symm).symm ((MulAut.congr m12EquivD.symm) (autModelConj δ))
+    rw [MulEquiv.symm_apply_apply]
+  rw [h]
+  exact (MulAut.congr m12EquivD.symm).symm.bijective.comp autModelHom_bijective
+
+end CFSG.ComponentClassification.RankTwoSporadic.M12
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SM
+open CFSG
+open CFSG.ComponentClassification.M12Cover
+set_option linter.unusedSectionVars false
+
+public theorem normal_blockGroup_subgroupOf :
+    (blockGroup.subgroupOf autModel).Normal := by
+  rw [Subgroup.normal_subgroupOf_iff blockGroup_le_autModel]
+  intro x g hx hg
+  exact autModel_conj_mem hg x hx
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SM

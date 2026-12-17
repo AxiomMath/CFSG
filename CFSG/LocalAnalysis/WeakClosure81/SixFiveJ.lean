@@ -210,7 +210,7 @@ theorem exists_commutator_eq_of_V₀_le_K (h : Hyp65 n M V₀ V g) (hgen : GenHy
       have hcomm : (z : G) * ⁅(z' : G), x⁆ = ⁅(z' : G), x⁆ * (z : G) :=
         Z0_Y_comm h hzZ0 hyY
       have hYab : IsElemAbelian 2 (conjSubgroup V₀ g) :=
-        h.swap.elemAbelian.mono (conjSubgroup_mono h.le g)
+        h.swap.elemAbelian.mono (nineThree_conj_mono h.le g)
       have hcomm2 : ⁅(z : G), x⁆ * ⁅(z' : G), x⁆ = ⁅(z' : G), x⁆ * ⁅(z : G), x⁆ :=
         IsElemAbelian.comm hYab (hYT (hmemY z z.2)) (hYT (hmemY z' z'.2))
       rw [commutatorElement_mul_left_eq_conj_mul]

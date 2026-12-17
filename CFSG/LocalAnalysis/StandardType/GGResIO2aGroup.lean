@@ -74,7 +74,7 @@ theorem ggNbr_centralizer_le_normalizer {G : Type} [Group G] [Finite G] {p : ℕ
     rwa [hCy] at h1
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hcompK' hcompK with
     hEq | hComm
-  · exact mem_normalizer_iff_map_conj.mpr hEq
+  · exact sz32b_mem_normalizer_iff_map.mpr hEq
   · exfalso
     have hf : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
     have hK'cent : K.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer (K : Set G) :=
@@ -174,7 +174,7 @@ theorem ggResI_o2a_facts (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {
   have hkill : ∀ e : ↥Bs, K ≤ Subgroup.centralizer ({(e : G)} : Set G) →
       ∀ a : Fin 3, (α ∘ σ) (ggO2aβ a) (ι (Additive.ofMul e)) = 0 := fun e he a =>
     ggResI_alpha_eq_zero (by decide) (hφ _) (h2' (ggO2aβ a))
-      ((ggLin_fix_iff ι _ _).mp (ggResI_automizer_fix e.2 he _ (hKmem a)))
+      ((ggLin_fix_iff ι _ _).mp (ggResII_automizer_fix e.2 he _ (hKmem a)))
   set yv : V := ι (Additive.ofMul ⟨y, hyBs⟩) with hyv
   obtain ⟨c₀, hc₀⟩ := hfixL yv (hkill ⟨y, hyBs⟩ hKy)
   have hyv0 : yv ≠ 0 := by
@@ -211,7 +211,7 @@ theorem ggResI_o2a_facts (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {
   have hcyc : ∀ P : Subgroup G, P ≤ Subgroup.centralizer (K : Set G) → IsPGroup 3 P →
       IsCyclic P := fun P hP hPp =>
     ggSCNoTV_isCyclic (by decide) hBsEA hH.1.2.1.2.2.2 hH.2.2.2.1
-      (hBsNormK.trans (normalizer_le_normalizer_centralizer K)) hcard3 hP hPp
+      (hBsNormK.trans (normalizer_le_normalizer_CE K)) hcard3 hP hPp
   set W : Submodule (ZMod 3) V := Submodule.span (ZMod 3) (Set.range ((h ∘ σ) ∘ ggO2aβ)) with hW
   set B₁ : Subgroup G := ggSpanSub ι W with hB₁
   have hB₁K : B₁ ≤ K :=

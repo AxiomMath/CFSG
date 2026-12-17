@@ -20,11 +20,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem sec54_sq_one {E : Subgroup G} (hE : IsElemAbelian 2 E) {x : G} (hx : x ∈ E) :
-    x * x = 1 := by
-  have h := hE.2 x hx
-  rwa [pow_two] at h
-
 theorem sec54_nat_two {x y : ℕ} (h : x * y = 2) (hy : y ≠ 1) : x = 1 := by
   rcases Nat.lt_or_ge x 2 with hx | hx
   · interval_cases x <;> simp_all
@@ -62,7 +57,7 @@ theorem sec54_normalizes_of_ti [Finite G] {T : Subgroup G} (hT : IsTI T) {x : G}
   have h := conjSubgroup_eq_of_inf_ne_bot hT (g := x) (h := 1)
     (by rw [conjSubgroup_one, inf_comm]; exact hx)
   rw [conjSubgroup_one] at h
-  exact conjSubgroup_eq_self_iff.mp h
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
 
 theorem sec54_conj_fix {A S : Subgroup G} {b : G} (hS : S ≤ A)
     (hb : b ∈ centralizer (A : Set G)) : conjSubgroup b S = S := by
@@ -288,10 +283,10 @@ theorem sec54_rel_three (h53 : Tim77Sec53Statement) {A Abar' S₀' B' : Subgroup
   have hXa : a ∈ Section3.X A Abar' := Subgroup.mem_sup_left ha
   have hXc : c ∈ Section3.X A Abar' := Subgroup.mem_sup_right hc
   obtain ⟨α, hα⟩ := h'.exists_abar_eq
-  have hsq_a : a * a = 1 := sec54_sq_one h'.hyp.elemAbelian ha
+  have hsq_a : a * a = 1 := IsElemAbelian.mul_self_eq_one h'.hyp.elemAbelian ha
   have hsq_c : c * c = 1 := by
     rw [hα] at hc
-    exact sec54_sq_one (isElemAbelian_conj h'.hyp.elemAbelian α) hc
+    exact IsElemAbelian.mul_self_eq_one (isElemAbelian_conj h'.hyp.elemAbelian α) hc
   exact sec54_dihedral_mem e hXa hXc hsq_a hsq_c
     (sec54_not_mem_M_A h' ha ha0) (sec54_not_mem_M_Abar h' hc hc0)
     (sec54_mul_not_mem_M h' ha ha0 hc hc0)
@@ -334,7 +329,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
   have hAel : IsElemAbelian 2 Abar := by rw [hg₀]; exact isElemAbelian_conj hA g₀
   obtain ⟨gB, hgB⟩ := h.nota.conj
   have hBel : IsElemAbelian 2 B := by rw [hgB]; exact isElemAbelian_conj hA gB
-  have hbb : b * b = 1 := sec54_sq_one hBel hb
+  have hbb : b * b = 1 := IsElemAbelian.mul_self_eq_one hBel hb
   have hbC : b ∈ centralizer (A : Set G) := h.b_le_centralizer hb
   have hAb : conjSubgroup b A = A := conjSubgroup_eq_of_mem_centralizer hbC
   have hconjb : ∀ T : Subgroup G, conjSubgroup b (conjSubgroup b T) = T := by
@@ -343,14 +338,14 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
   have hTI : IsTI (conjSubgroup b Abar) := isTI_conjSubgroup h.setup.ti_Ab b
   have ha0A : Section3.A0 A Abar ≤ A := inf_le_left
   have hbar0A : Section3.Abar0 A Abar ≤ Abar := inf_le_left
-  obtain ⟨α, hαA, hαA0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne ha0A h.a0_ne)
-  obtain ⟨β, hβAbar, hβ0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hbar0A h.abar0_ne)
+  obtain ⟨α, hαA, hαA0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne ha0A h.a0_ne)
+  obtain ⟨β, hβAbar, hβ0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hbar0A h.abar0_ne)
   obtain ⟨γ, hγdef⟩ : ∃ γ : G, γ = b * β * b⁻¹ := ⟨_, rfl⟩
   have hγAb : γ ∈ conjSubgroup b Abar := by
     rw [hγdef]; exact (mem_conjSubgroup_conj_t77 b β Abar).mpr hβAbar
   have hγ0 : γ ∉ conjSubgroup b (Section3.Abar0 A Abar) := by
     rw [hγdef]; exact fun hc => hβ0 ((mem_conjSubgroup_conj_t77 b β _).mp hc)
-  have hγγ : γ * γ = 1 := sec54_sq_one (isElemAbelian_conj hAel b) hγAb
+  have hγγ : γ * γ = 1 := IsElemAbelian.mul_self_eq_one (isElemAbelian_conj hAel b) hγAb
   obtain ⟨x, hxA, hx1, hxo⟩ := h44 G A Abar S₀ B h hq b hb hb1
   have hIS : Section3.IsSChoice A Abar S₀ B b := ⟨b, hb, hb1, Or.inl ⟨⟨x, hxA, hx1, hxo⟩, rfl⟩⟩
   obtain ⟨hNY, hNnorm, hNab⟩ := tim77Sec32a_holds G A Abar S₀ B b h hIS
@@ -398,7 +393,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
   have hβγ : (β * γ) ^ 3 ∈ N ∨ (β * γ) ^ 2 ∈ N := by
     by_cases hcomm : ∀ x ∈ Abar, ∀ y ∈ conjSubgroup b Abar, x * y = y * x
     · right
-      have hββ : β * β = 1 := sec54_sq_one hAel hβAbar
+      have hββ : β * β = 1 := IsElemAbelian.mul_self_eq_one hAel hβAbar
       have hc : β * γ = γ * β := hcomm β hβAbar γ hγAb
       have h2 : (β * γ) ^ 2 = 1 := by
         rw [pow_two]
@@ -416,7 +411,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
         have hsub : conjSubgroup b (Section3.Abar0 A Abar) ≤
             conjSubgroup b Abar ⊓ conjSubgroup x (conjSubgroup b Abar) := by
           intro y hy
-          have hy' : y ∈ conjSubgroup b Abar := (conjSubgroup_le_conj_iff b).mpr hbar0A hy
+          have hy' : y ∈ conjSubgroup b Abar := (Tim78.EndHelp.conj_le_conj_iff b).mpr hbar0A hy
           refine Subgroup.mem_inf.mpr ⟨hy', ?_⟩
           rw [mem_conjSubgroup]
           have hcx : x * y = y * x := hNcomm x (hNAbar0 hx) y (hNconj hy)
@@ -472,9 +467,9 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
       obtain ⟨Abar'', hAbar''⟩ : ∃ Abar'' : Subgroup G,
           Abar'' = conjSubgroup g₀⁻¹ (conjSubgroup b Abar) := ⟨_, rfl⟩
       have hAgA : conjSubgroup g₀⁻¹ Abar = A := by
-        rw [hg₀, conjSubgroup_inv_conj_cancel]
+        rw [hg₀, Tim78.EndHelp.conj_inv_conj]
       have hgAbar'' : conjSubgroup g₀ Abar'' = conjSubgroup b Abar := by
-        rw [hAbar'', conjSubgroup_conj_inv_cancel]
+        rw [hAbar'', sec414_conj_inv_conj]
       have hAbar''conj : ∃ g : G, Abar'' = conjSubgroup g A := by
         refine ⟨g₀⁻¹ * (b * g₀), ?_⟩
         rw [hAbar'', conjSubgroup_mul g₀⁻¹ (b * g₀), conjSubgroup_mul b g₀, ← hg₀]
@@ -494,7 +489,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
         rw [hgAbar'', ← hg₀, hstep1] at e
         exact e.symm
       have hcardA0 : Nat.card (Section3.Abar0 A Abar'') = Nat.card (Section3.Abar0 A Abar) := by
-        rw [hA''A, card_conjSubgroup, card_conjSubgroup]
+        rw [hA''A, Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup]
       have hchoice : Section3.IsChoice A Abar'' := by
         refine ⟨hAbar''conj, ⟨?_, ?_⟩, ?_⟩
         · intro e
@@ -505,7 +500,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
           have e' : Section3.Abar0 A Abar'' = Abar'' := e
           have h1 : Nat.card ↥(Section3.Abar0 A Abar'') = Nat.card ↥Abar'' :=
             congrArg (fun H : Subgroup G => Nat.card ↥H) e'
-          rw [hcardA0, hAbar'', card_conjSubgroup, card_conjSubgroup] at h1
+          rw [hcardA0, hAbar'', Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup] at h1
           have h2 := Subgroup.relIndex_mul_card (H := Section3.Abar0 A Abar) (K := Abar)
           have hq' : (Section3.Abar0 A Abar).relIndex Abar = 2 := hq
           rw [inf_of_le_left hbar0A, hq'] at h2
@@ -581,7 +576,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
     have hrel : (conjSubgroup b (Section3.Abar0 A Abar)).relIndex (conjSubgroup b Abar) = 2 := by
       rw [relIndex_conjSubgroup_t77]
       exact hq
-    exact (sec54_le_sup_of_relIndex ((conjSubgroup_le_conj_iff b).mpr hbar0A) hrel hγAb hγ0).trans
+    exact (sec54_le_sup_of_relIndex ((Tim78.EndHelp.conj_le_conj_iff b).mpr hbar0A) hrel hγAb hγ0).trans
       (sup_le (le_sup_of_le_left hNconj) hcl_γ)
   have hYgen : Y ≤ N ⊔ Subgroup.closure ({α, β, γ} : Set G) := by
     rw [hYdef]
@@ -595,7 +590,7 @@ theorem sec54_of (h53 : Tim77Sec53Statement) (h43 : Tim77Sec43Statement)
         (Subgroup.mem_normalizer_iff.mp (hNnorm' k₂ hk₂) k₁).mp hk₁
     have : IsMulCommutative ↥N := hNab'.1
     exact sec54_solvable_of_triangle_mod hNY' hYgen (hAY hαA) (hAbarY hβAbar) (hconjY hγAb)
-      (sec54_sq_one hA hαA) (sec54_sq_one hAel hβAbar) hγγ hαβ hαγ hβγ
+      (IsElemAbelian.mul_self_eq_one hA hαA) (IsElemAbelian.mul_self_eq_one hAel hβAbar) hγγ hαβ hαγ hβγ
   exact hY' hsolv
 
 end CFSG.RankThree.GF2n.Tim77

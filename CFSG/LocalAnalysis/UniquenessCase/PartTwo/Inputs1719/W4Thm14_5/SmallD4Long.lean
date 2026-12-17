@@ -52,8 +52,7 @@ public import CFSG.Quasithin.Background.RonanH155Vocab
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -70,15 +69,6 @@ variable {K : Type} [Field K] {σ : K ≃+* K}
 
 local notation "kk" => trialityFixedField K σ.toRingHom
 
-theorem trialityTorusHom_fst (a : Kˣ) :
-    trialityTorusHom σ (a, 1) = trialityOuterTorus K σ a := by
-  rw [trialityTorusHom_apply, trialityMiddleTorus, map_one, torusElt_one, mul_one]
-
-theorem trialityTorusHom_snd (b : kkˣ) :
-    trialityTorusHom σ (1, b) = trialityMiddleTorus K σ b := by
-  rw [trialityTorusHom_apply, trialityOuterTorus_eq]
-  simp only [map_one, torusElt_one, one_mul]
-
 theorem trialityTorusHom_eq_mul (a : Kˣ) (b : kkˣ) :
     trialityTorusHom σ (a, b) = trialityTorusHom σ (a, 1) * trialityTorusHom σ (1, b) := by
   rw [← map_mul, Prod.mk_mul_mk, mul_one, one_mul]
@@ -86,32 +76,22 @@ theorem trialityTorusHom_eq_mul (a : Kˣ) (b : kkˣ) :
 theorem nA_conj_trialityTorusHom (a : Kˣ) (b : kkˣ) :
     nA K * trialityTorusHom σ (a, b) * (nA K)⁻¹ =
       trialityTorusHom σ (a⁻¹ * trialityFixedUnit K σ b, b) := by
-  rw [trialityTorusHom_eq_mul, conj_mul2, trialityTorusHom_fst, trialityTorusHom_snd]
+  rw [trialityTorusHom_eq_mul, aux_conj_mul, trialityTorusHom_fst, RankThree.PartTwo.Sec21.Item219LieProof.trialityTorusHom_one_left]
   change trialityOuterRep K * _ * (trialityOuterRep K)⁻¹ *
     (trialityOuterRep K * _ * (trialityOuterRep K)⁻¹) = _
   rw [trialityOuterRep_conj_outer, trialityOuterRep_conj_middle, ← trialityTorusHom_fst,
-    ← trialityTorusHom_fst, ← trialityTorusHom_snd, ← map_mul, ← map_mul]
+    ← trialityTorusHom_fst, ← RankThree.PartTwo.Sec21.Item219LieProof.trialityTorusHom_one_left, ← map_mul, ← map_mul]
   simp only [Prod.mk_mul_mk, one_mul, mul_one]
 
 theorem nB_conj_trialityTorusHom (hσ : σ ^ 3 = 1) (a : Kˣ) (b : kkˣ) :
     nB K * trialityTorusHom σ (a, b) * (nB K)⁻¹ =
       trialityTorusHom σ (a, trialityNorm σ hσ a * b⁻¹) := by
-  rw [trialityTorusHom_eq_mul, conj_mul2, trialityTorusHom_fst, trialityTorusHom_snd]
+  rw [trialityTorusHom_eq_mul, aux_conj_mul, trialityTorusHom_fst, RankThree.PartTwo.Sec21.Item219LieProof.trialityTorusHom_one_left]
   change trialityMiddleRep K * _ * (trialityMiddleRep K)⁻¹ *
     (trialityMiddleRep K * _ * (trialityMiddleRep K)⁻¹) = _
   rw [trialityMiddleRep_conj_outer hσ, trialityMiddleRep_conj_middle, ← trialityTorusHom_fst,
-    ← trialityTorusHom_snd, ← trialityTorusHom_snd, ← map_mul, ← map_mul]
+    ← RankThree.PartTwo.Sec21.Item219LieProof.trialityTorusHom_one_left, ← RankThree.PartTwo.Sec21.Item219LieProof.trialityTorusHom_one_left, ← map_mul, ← map_mul]
   simp only [Prod.mk_mul_mk, one_mul, mul_one]
-
-theorem trialityNorm_trialityFixedUnit (hσ : σ ^ 3 = 1) (b : kkˣ) :
-    trialityNorm σ hσ (trialityFixedUnit K σ b) = b ^ 3 := by
-  have hinj : Function.Injective (trialityFixedUnit K σ) :=
-    Units.map_injective (f := (trialityFixedField K σ.toRingHom).subtype.toMonoidHom)
-      Subtype.val_injective
-  refine hinj (Units.ext ?_)
-  rw [coe_trialityNorm, map_pow, Units.val_pow_eq_pow_val]
-  simp only [sigma_trialityFixedUnit]
-  ring
 
 end Torus
 
@@ -317,7 +297,7 @@ theorem two_pow_six_mul_le_index_long (hf : 2 ≤ f) {V : Type*} [CommGroup V] [
   set m₀ : ↥C₀ := ⟨trialityTorusHom σ (fb, 1), torus_mem σ hσ3 _⟩ with hm₀def
   have hs : (s : ModGL TwistTag.D4.tag K) = g₁ * trialityTorusHom σ (1, b) * g₁⁻¹ := by
     rw [hconj₁, nA_conj_trialityTorusHom, inv_one, one_mul, nB_conj_trialityTorusHom hσ3',
-      trialityNorm_trialityFixedUnit]
+      RankThree.PartTwo.Sec21.Item219LieProof.trialityNorm_fixedUnit]
     show trialityTorusHom σ (fb, b ^ 2) = trialityTorusHom σ (fb, b ^ 3 * b⁻¹)
     congr 2
     group
@@ -357,7 +337,7 @@ theorem two_pow_six_mul_le_index_long (hf : 2 ≤ f) {V : Type*} [CommGroup V] [
         = nB K * trialityTorusHom σ (trialityFixedUnit K σ (b ^ 2), (b ^ 2) ^ 2) * (nB K)⁻¹ := by
           rw [← map_pow, Prod.pow_mk, hfb, map_pow]
       _ = trialityTorusHom σ (trialityFixedUnit K σ (b ^ 2), b ^ 2) := by
-          rw [nB_conj_trialityTorusHom hσ3', trialityNorm_trialityFixedUnit]
+          rw [nB_conj_trialityTorusHom hσ3', RankThree.PartTwo.Sec21.Item219LieProof.trialityNorm_fixedUnit]
           exact congrArg (fun x => trialityTorusHom σ (trialityFixedUnit K σ (b ^ 2), x))
             (by group)
       _ = trialityTorusHom σ (fb, b ^ 2) * trialityTorusHom σ (fb, 1) := by

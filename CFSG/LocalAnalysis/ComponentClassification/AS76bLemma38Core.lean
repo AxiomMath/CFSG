@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma37Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -14,36 +19,14 @@ section Product
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {L H : Subgroup G}
-    (hH : H ≤ normalizer (L : Set G)) {y : G} (hy : y ∈ L ⊔ H) :
-    ∃ l ∈ L, ∃ h ∈ H, y = l * h := by
-  have hy' : y ∈ ((L : Set G) * (H : Set G)) := by
-    rw [← coe_mul_of_right_le_normalizer_left L H hH]
-    exact hy
-  obtain ⟨l, hl, h, hh, rfl⟩ := hy'
-  exact ⟨l, hl, h, hh, rfl⟩
-
 theorem surjective_mul_sup {L H : Subgroup G} (hH : H ≤ normalizer (L : Set G)) :
     Function.Surjective (fun p : L × H =>
       (⟨(p.1 : G) * p.2, mul_mem_sup p.1.2 p.2.2⟩ : ↥(L ⊔ H))) := by
   intro y
-  obtain ⟨l, hl, h, hh, hlh⟩ := exists_mul_of_mem_sup_of_le_normalizer hH y.2
+  obtain ⟨l, hl, h, hh, hlh⟩ := ABGTheoremB.exists_mul_of_mem_sup hH y.2
   exact ⟨(⟨l, hl⟩, ⟨h, hh⟩), Subtype.ext hlh.symm⟩
 
 variable [Finite G]
-
-theorem card_sup_le_mul {L H : Subgroup G} (hH : H ≤ normalizer (L : Set G)) :
-    Nat.card ↥(L ⊔ H) ≤ Nat.card L * Nat.card H := by
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_surjective _ (surjective_mul_sup hH)
-
-omit [Finite G] in
-theorem card_sup_eq_mul {L H : Subgroup G} (hH : H ≤ normalizer (L : Set G))
-    (hLH : L ⊓ H = ⊥) : Nat.card ↥(L ⊔ H) = Nat.card L * Nat.card H := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective _ ⟨fun p q hpq => ?_, surjective_mul_sup hH⟩)
-  exact mul_injective_of_disjoint (disjoint_iff.mpr hLH) (congrArg Subtype.val hpq)
 
 theorem inf_eq_bot_of_card_sup {L H : Subgroup G} (hH : H ≤ normalizer (L : Set G))
     (hcard : Nat.card L * Nat.card H ≤ Nat.card ↥(L ⊔ H)) : L ⊓ H = ⊥ := by
@@ -76,19 +59,19 @@ theorem le_normalizer_of_normal {W L R T : Subgroup G} (hLW : L ≤ centralizer 
   have hRL' : R ⊔ L = L ⊔ R := sup_comm R L
   have hLT : L ⊔ T ≤ L ⊔ R := sup_le le_sup_left (hTRL.trans hRL'.le)
   have hcardT : Nat.card ↥(L ⊔ T) = Nat.card L * Nat.card R := by
-    rw [card_sup_eq_mul hTN (by rw [inf_comm]; exact hTL), hTR]
+    rw [inv_card_sup hTN (by rw [inf_comm]; exact hTL), hTR]
   have hle : Nat.card ↥(L ⊔ R) ≤ Nat.card L * Nat.card R := card_sup_le_mul hRN
   have hTeq : L ⊔ T = L ⊔ R :=
     eq_of_le_of_card_ge hLT (hle.trans hcardT.ge)
   have hLR : L ⊓ R = ⊥ :=
     inf_eq_bot_of_card_sup hRN ((card_le_of_le hLT).trans' hcardT.ge)
   have hWL : centralizer (W : Set G) ≤ normalizer (L : Set G) :=
-    le_normalizer_of_normal_subgroupOf hLW hN
+    le_normalizer_of_subgroupOf_normal hLW hN
   intro x hx
   obtain ⟨hxW, hxT⟩ := mem_inf.mp hx
   have hxL : x ∈ normalizer (L : Set G) := hWL hxW
   have hxLT : x ∈ normalizer ((L ⊔ T : Subgroup G) : Set G) :=
-    le_normalizer_sup (A := normalizer (L : Set G) ⊓ normalizer (T : Set G)) inf_le_left
+    le_normalizer_sup' (A := normalizer (L : Set G) ⊓ normalizer (T : Set G)) inf_le_left
       inf_le_right ⟨hxL, centralizer_le_normalizer _ hxT⟩
   have hconj : conj R x ≤ R := by
     intro y hy
@@ -111,7 +94,7 @@ theorem le_normalizer_of_normal {W L R T : Subgroup G} (hLW : L ≤ centralizer 
       have hr' : r ∈ L ⊔ T := hTeq ▸ (le_sup_right : R ≤ L ⊔ R) hrR
       rw [hy_eq]
       exact (mem_normalizer_iff.mp hxLT r).mp hr'
-    obtain ⟨l, hl, r', hr', hlr⟩ := exists_mul_of_mem_sup_of_le_normalizer hRN hyLR
+    obtain ⟨l, hl, r', hr', hlr⟩ := ABGTheoremB.exists_mul_of_mem_sup hRN hyLR
     have hlC : l ∈ centralizer (L : Set G) := by
       have : l = y * r'⁻¹ := by rw [hlr]; group
       rw [this]
@@ -135,11 +118,11 @@ theorem le_normalizer_of_normal {W L R T : Subgroup G} (hLW : L ≤ centralizer 
     have hlY : l ∈ centralizer (W : Set G) ⊓ centralizer (L : Set G) ⊓ normalizer (R : Set G) :=
       ⟨⟨hLW hl, hlC⟩, centralizer_le_normalizer _ (le_centralizer_iff.mp hRL hl)⟩
     have hP : IsPGroup 2 ↥(zpowers l ⊔ R) :=
-      IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_eq_one hl2) hRS.isPGroup
+      IsPGroup.to_sup_of_normal_right' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hl2) hRS.isPGroup
         ((zpowers_le.mpr hlY).trans inf_le_right)
     have heq : zpowers l ⊔ R = R :=
       hRS.eq_of_le le_sup_right (sup_le (zpowers_le.mpr hlY) hRS.le) hP
-    have hlR : l ∈ R := heq ▸ mem_sup_left (mem_zpowers l)
+    have hlR : l ∈ R := heq ▸ Subgroup.mem_sup_left (mem_zpowers l)
     have hl1 : l = 1 := by
       have : l ∈ L ⊓ R := mem_inf.mpr ⟨hl, hlR⟩
       rwa [hLR, mem_bot] at this

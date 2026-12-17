@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.E8.FactsCoord
+import CFSG.Mathlib.Algebra.Group.Basic
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -14,12 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.SeitzReduction
   CFSG.SeitzReduction.EPilot
 
-
-theorem conj_comm {G : Type*} [Group G] {a b : G} (g : G) (h : a * b = b * a) :
-    (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) := by
-  calc (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [h]
-    _ = (g * b * g⁻¹) * (g * a * g⁻¹) := by group
 
 theorem conj_braid {G : Type*} [Group G] {a b : G} (g : G) (h : a * b * a = b * a * b) :
     (g * a * g⁻¹) * (g * b * g⁻¹) * (g * a * g⁻¹) =
@@ -67,7 +62,7 @@ theorem pair_rel_sym_core {r r' : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRootIn
     r * r' = r' * r ∨ r * r' * r = r' * r * r' ∨ r * r' * r * r' = r' * r * r' * r := by
   obtain ⟨g, β, hβ, rfl, rfl⟩ := pair_normal_form_involutions hr hr'
   rcases xtheta_pinned_rel hβ with h | h | h
-  · exact Or.inl (conj_comm g h)
+  · exact Or.inl (conj_mul_conj_comm g h)
   · exact Or.inr (Or.inl (conj_braid g h))
   · exact Or.inr (Or.inr (conj_dihedral g h))
 
@@ -136,7 +131,7 @@ theorem int_rel_sym_core {r r' : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRootInv
   · left
     rw [rep_conj_sub, h0, map_zero]
   · right
-    refine ⟨conj_comm g hcomm, ?_⟩
+    refine ⟨conj_mul_conj_comm g hcomm, ?_⟩
     rw [rep_conj_sub]
     exact rep_mem_weightVec hw g
 

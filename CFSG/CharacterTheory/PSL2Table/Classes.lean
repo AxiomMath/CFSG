@@ -38,7 +38,7 @@ theorem conj_cases (hF : ringChar F ≠ 2) (hq : 5 ≤ Fintype.card F) {ν : F} 
       exact hgx.trans ((isConj_unip_iff h2 ht one_ne_zero).mpr (by simpa using hsq))
     · right; right; left
       exact hgx.trans ((isConj_unip_iff h2 ht (ne_zero_of_not_isSquare hν)).mpr
-        (isSquare_mul_of_not_isSquare hsq hν))
+        (ClassicalInvolution.PhanP.isSquare_mul_of_not_isSquare hsq hν))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (isConj_of_mem_conjSet h))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (isConj_of_mem_conjSet h))))
 

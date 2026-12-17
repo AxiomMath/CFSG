@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf36Outer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -19,36 +21,6 @@ open scoped commutatorElement
 
 open Out
 
-
-theorem mem_sup_decomp_of_normalizes {G : Type} [Group G] {A B : Subgroup G}
-    (hAB : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A) {y : G} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  let T : Subgroup G :=
-    { carrier := {y | ∃ a ∈ A, ∃ b ∈ B, y = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        exact ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ (hAB b₁ hb₁ a₂ ha₂), b₁ * b₂,
-          B.mul_mem hb₁ hb₂, by group⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        exact ⟨b⁻¹ * a⁻¹ * b⁻¹⁻¹, hAB b⁻¹ (B.inv_mem hb) a⁻¹ (A.inv_mem ha), b⁻¹,
-          B.inv_mem hb, by group⟩ }
-  have hle : A ⊔ B ≤ T :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  obtain ⟨a, ha, b, hb, hab⟩ := hle hy
-  exact ⟨a, ha, b, hb, hab⟩
-
-theorem zpow_eq_one_or_self_203Z {Q : Type} [Group Q] {g : Q} (hg : g * g = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g := by
-  have h2 : g ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hg]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 section Frame203Z
 
@@ -128,9 +100,9 @@ theorem USet_le_N203_sup_V (d : Std20Frame K K' J S R R' W V z t) {U : Subgroup 
     sup_le (N203_le_X203 K K' z) inf_le_right
   have hPsyl : IsSylow2In ((S : Subgroup G) ⊓ X203 K K' z)
       (N203 K K' z ⊔ ((S : Subgroup G) ⊓ X203 K K' z)) :=
-    S1916.IsSylow2In.of_le (isSylow2In_S_inf_X203 d) le_sup_right hNX
+    T8.isSylow2In_of_le_of_le (isSylow2In_S_inf_X203 d) le_sup_right hNX
   obtain ⟨y, hyNP, hUy⟩ := Sec7.exists_conj_le_of_isSylow2In hPsyl hU2 hUN
-  obtain ⟨n, hn, p, hp, rfl⟩ := mem_sup_decomp_of_normalizes
+  obtain ⟨n, hn, p, hp, rfl⟩ := mem_sup_of_normalizes
     (fun b hb a ha => conj_mem_N203 d (Subgroup.mem_inf.mp hb).2 ha) hyNP
   have hnX : n ∈ X203 K K' z := N203_le_X203 K K' z hn
   have hnK : n ∈ Subgroup.normalizer (K : Set G) := frameX_le_N d hnX

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf2Odd
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinEdgeSecQuot
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -235,7 +236,7 @@ theorem dichotomy_abstract (hΛ : HypOmegaGen Λ)
             (⟨(h' : A), hHX h'.2⟩ : ↥X)) (imgOf X K₁) :=
         (imgOf_conj X (L := K₁) (⟨(h' : A), hHX h'.2⟩ : ↥X)).symm
       have hcard : Nat.card (imgOf X K₁) ≤ Nat.card (imgOf X (conjSub (h' : A) K₁)) := by
-        rw [hc2, AscL62.natCard_conjSub]
+        rw [hc2, NDB.NDBG.card_conjSub]
       have hEq' := Subgroup.eq_of_le_of_card_ge hle hcard
       have hM : imgOf X K₁ = imgOf X K₂ := hEq'.symm.trans hstar
       exact false_of_imgOf_eq hΛ hK₁ hK₂ hne ht₁ ht₂ hK₁X hK₂X hM

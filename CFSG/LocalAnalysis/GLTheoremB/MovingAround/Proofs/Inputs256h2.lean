@@ -146,6 +146,18 @@ import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs2
 import CFSG.Quasithin.H13.GoldschmidtI51Trans
 import CFSG.Quasithin.H13.Sp62Over
 import CFSG.Quasithin.H13.Sp62Transport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -174,7 +186,7 @@ theorem false_of_sl2_hom_a5 {E : Type*} [Field E] [Finite E] (h8 : 8 ≤ Nat.car
       (Or.inr (by omega))
   obtain ⟨eA⟩ := hL
   let φ : SL(2, E) →* T ⧸ Subgroup.center T := (QuotientGroup.mk' (Subgroup.center T)).comp g
-  rcases quasisimple_subnormal_subgroups hq (MonoidHom.normal_ker φ).isSubnormal with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq (MonoidHom.normal_ker φ).isSubnormal with htop | hcen
   ·
     have hcomm : commutator SL(2, E) ≤ g.ker := by
       rw [_root_.commutator_def, Subgroup.commutator_le]
@@ -200,7 +212,7 @@ theorem false_of_sl2_hom_a5 {E : Type*} [Field E] [Finite E] (h8 : 8 ≤ Nat.car
       rw [CFSG.OrderReductions.LinearOrders.card_specialLinear_center E 2 (by norm_num)] at h1
       exact h1.trans (Nat.gcd_dvd_left 2 _)
     have hR : Nat.card φ.range ∣ 60 := by
-      rw [← Claims1110h.card_alt_five, ← Nat.card_congr eA.toEquiv]
+      rw [← card_alternatingGroup_fin_five, ← Nat.card_congr eA.toEquiv]
       exact Subgroup.card_subgroup_dvd_card _
     have hcard : Nat.card SL(2, E) = Nat.card φ.ker * Nat.card φ.range := by
       rw [φ.ker.card_eq_card_quotient_mul_card_subgroup, mul_comm,
@@ -223,15 +235,6 @@ section Inner
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
   {a : Fin τ.rank → Lˣ}
 
-theorem exists_mem_componentRoots {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    ∃ γ, γ ∈ componentRoots χ i := by
-  obtain ⟨⟨γ, hγ⟩, rfl⟩ := Quotient.exists_rep i
-  exact ⟨γ, hγ, rfl⟩
-
-theorem le_pow_orbit {r e s : ℕ} (hr : 0 < r) (hs : 0 < s) : r ^ e ≤ r ^ (e * s) :=
-  Nat.pow_le_pow_right hr (Nat.le_mul_of_pos_right e hs)
-
 theorem noA5_rationalComponent_inner (hq8 : 8 ≤ S.D.q)
     (hT : rootDiagUnit τ a ∈ S.D.torus) (i : KernelComponent (rootCharHom a))
     (hinner : twistInner (componentRoots (rootCharHom a) i)
@@ -250,7 +253,7 @@ theorem noA5_rationalComponent_inner (hq8 : 8 ≤ S.D.q)
   have hQ8 : 8 ≤ r ^ (e * s) := by
     calc 8 ≤ S.D.q := hq8
       _ = r ^ e := hq
-      _ ≤ r ^ (e * s) := le_pow_orbit hr.pos hs0
+      _ ≤ r ^ (e * s) := CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.le_pow_orbit hr.pos hs0
   obtain ⟨t, ht⟩ := exists_unit_sq_ne_one (L := L) σ hσ' (Nat.mul_pos he hs0) (by omega)
   have hsL : ∃ u : Lˣ, u ^ 2 ≠ 1 := by
     refine ⟨Units.map (fixSubfield σ).subtype.toMonoidHom t, fun h => ht ?_⟩
@@ -258,7 +261,7 @@ theorem noA5_rationalComponent_inner (hq8 : 8 ≤ S.D.q)
     apply Subtype.ext
     simpa using congrArg (fun x : Lˣ => (x : L)) h
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * s)
     (Nat.mul_pos he hs0) σ hσ'
   have hperfC := isPerfect_componentRootSpan_of_sq_ne_one (K := fixSubfield σ)
@@ -267,13 +270,13 @@ theorem noA5_rationalComponent_inner (hq8 : 8 ≤ S.D.q)
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
     le_antisymm (hf2 (Subgroup.isPerfect_iff.1 hperfC)) hf1
-  obtain ⟨γ, hγ⟩ := exists_mem_componentRoots i
+  obtain ⟨γ, hγ⟩ := InputsL33d.exists_mem_componentRoots i
   have hγr : IsRoot τ γ := isRoot_of_mem_componentRoots hγ
   have hneg : -γ ∈ componentRoots (rootCharHom a) i :=
     (isRootComponent_componentRoots i).neg_mem γ hγ
   have hle : (rootSL2 τ (fixSubfield σ) γ).range ≤
       componentRootSpan (fixSubfield σ) (rootCharHom a) i := by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hγr]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγr]
     exact sup_le (le_iSup₂_of_le γ hγ le_rfl) (le_iSup₂_of_le (-γ) hneg le_rfl)
   let ι : SL(2, ↥(fixSubfield σ)) →* ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) :=
     (rootSL2 τ (fixSubfield σ) γ).codRestrict _ (fun A => hle ⟨A, rfl⟩)
@@ -316,11 +319,11 @@ theorem noA5_of_split_frame
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.split_exists_hom S hT i hν hψ hΨ π hπ hr
       hchar he hq
-  obtain ⟨hfinK, hKcard⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield
+  obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card
     (L := L) (r := r) (n := e * componentOrbitLength S.ρ (componentRoots (rootCharHom a) i))
     (Nat.mul_pos he hs0) σQ hσc
   have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+    ClassicalModels.specialLinear_isPerfect_of_three_le hν
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
     le_antisymm (hf2 hperf) hf1
   let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
@@ -356,7 +359,7 @@ theorem noA5_of_unitary_frame (hq8 : 8 ≤ S.D.q)
   have hQ8 : 8 ≤ r ^ (e * s) := by
     calc 8 ≤ S.D.q := hq8
       _ = r ^ e := hq
-      _ ≤ _ := le_pow_orbit hr.pos hs0
+      _ ≤ _ := CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.le_pow_orbit hr.pos hs0
   obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := two_suN_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
   obtain ⟨-, hqsC, -⟩ := stdUnitary_fixSubgroup (ν := ν) hr hes σQ hσc hν
   have h32 : (ν, r ^ (e * s)) ≠ (3, 2) := fun h => by
@@ -381,7 +384,7 @@ theorem noA5_of_unitary_frame (hq8 : 8 ≤ S.D.q)
     obtain ⟨c', rfl⟩ := eC.surjective c
     exact ⟨c', Subtype.ext hc⟩
   have hg'ker : g'.ker ≤ Subgroup.center ↥(StatedSU ν (r ^ (e * s)) F) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ker_comp_mulEquiv_le_center eC g hgker
+    central_kernel_comp eC g hgker
   have hU : UnitaryFieldData r (e * s) F :=
     ⟨hr, hes, by rw [hFcard, ← pow_mul, mul_comm]⟩
   intro hL
@@ -398,9 +401,9 @@ theorem noA5_rationalComponent_typeA (hq8 : 8 ≤ S.D.q) {p : ℕ}
   classical
   have hℓp : ringChar L ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓp
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
   obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
     g2LongA2Frame_proved S hp hpL hTp i h2 hn
   obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i
@@ -445,7 +448,7 @@ theorem noA5_rationalComponent_simplyLaced (hτ : SimplyLacedTag τ)
   obtain ⟨hs0, hs, hmin⟩ := outer_componentOrbitLength_spec S hT i
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) with hsdef
   have : NeZero s := ⟨hs0.ne'⟩
-  obtain ⟨θ, hθ⟩ := exists_mem_componentRoots i
+  obtain ⟨θ, hθ⟩ := InputsL33d.exists_mem_componentRoots i
   have hθr : IsRoot τ θ := isRoot_of_mem_componentRoots hθ
   have hneg : -θ ∈ componentRoots (rootCharHom a) i :=
     (isRootComponent_componentRoots i).neg_mem θ hθ
@@ -461,9 +464,9 @@ theorem noA5_rationalComponent_simplyLaced (hτ : SimplyLacedTag τ)
   have hQ8 : 8 ≤ r ^ (e * s) := by
     calc 8 ≤ S.D.q := hq8
       _ = r ^ e := hq
-      _ ≤ r ^ (e * s) := le_pow_orbit hr.pos hs0
+      _ ≤ r ^ (e * s) := CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.le_pow_orbit hr.pos hs0
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := r)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := r)
       (n := e * s) (Nat.mul_pos he hs0) σ hσ'
   let ι : SL(2, ↥(fixSubfield σ)) →* SL(2, L) :=
     Matrix.SpecialLinearGroup.map (fixSubfield σ).subtype
@@ -475,7 +478,7 @@ theorem noA5_rationalComponent_simplyLaced (hτ : SimplyLacedTag τ)
   have hρmem : ∀ B, rootSL2 τ L θ B ∈ rootSpan τ L {θ, -θ} := by
     intro B
     have h1 : rootSL2 τ L θ B ∈ (rootSL2 τ L θ).range := ⟨B, rfl⟩
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hθr, ← hpair] at h1
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hθr, ← hpair] at h1
     exact h1
   have hpairS : rootSpan τ L {θ, -θ} ≤ rootSpan τ L (componentRoots (rootCharHom a) i) := by
     refine rootSpan_mono fun γ hγ => ?_
@@ -549,8 +552,8 @@ theorem noA5OuterDE_holds :
   have hℓp : ringChar L ≠ p :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_ne_of_pow_eq_one hp hap h1
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   cases τ with
   | G2 =>
     exact (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.false_of_g2Class_nonAP hp S hpL hTp
@@ -667,7 +670,7 @@ theorem eight_dvd_lieOrderFormula {d : TauCeti.LieTypeIndex}
     refine two_pow_three_dvd_div (((((((two_pow_three_dvd_pow h2 (by norm_num)).mul_right
       _).mul_right _).mul_right _).mul_right _).mul_right _).mul_right _) ?_ ?_
     · refine Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans ?_) _
-      exact InputsL33d.add_one_dvd_sq_sub_one'
+      exact succ_dvd_sq_sub_one
         (Nat.one_le_iff_ne_zero.2 (by
           rw [TauCeti.PrimePower.card_def]
           exact pow_ne_zero _ q.prime_p.ne_zero))
@@ -749,11 +752,11 @@ theorem noA5_entrywise_field {τ : Tag} {c : TauCeti.PrimePower → TauCeti.LieT
   have hJnc : ∃ x y : ι.range, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hnc
     exact ⟨e x, e y, fun h => hxy (e.injective (by simpa using h))⟩
-  have hJq : CFSG.IsQuasisimple ↥ι.range := isQuasisimple_of_isSimpleGroup hJs hJnc
+  have hJq : CFSG.IsQuasisimple ↥ι.range := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs hJnc
   have := hJn
   have hJc : IsComponentOf ι.range (fixSubgroup (entrywiseAdjointAut τ σ)) :=
     ⟨hJC, CFSG.Open.IsSubnormal.step hJC inferInstance (CFSG.Open.IsSubnormal.refl _),
-      open_isQuasisimple hJq⟩
+      GLTheoremA.T263.DX.open_of_native hJq⟩
   have hJeq : J = ι.range :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.eq_of_isComponentOf_of_perfect_le hJc
       (fun P hPC hP => perfect_le_of_solvable_quotient hJC hsol hPC hP) hJ
@@ -791,7 +794,7 @@ theorem noA5_untw {τ : Tag}
     hα1 ((MulAut.congr e').injective (h.trans (map_one _).symm))
   have hJ' := InputsL33.isComponentOf_map_congr e' hJ
   intro hL
-  have hL' := Claims1110h.a5Center_map e' hL
+  have hL' := a5Center_map e' hL
   have hG2K : τ = .G2 → 3 ≤ Nat.card K := fun h => hK ▸ hG2 q hv h
   have hdisp : (∃ (σ : K ≃+* K) (ψ : MulAut ↥(adjointGroup τ K)),
       σ ≠ 1 ∧ ψ * MulAut.congr e' α * ψ⁻¹ = entrywiseAdjointAut τ σ) ∨
@@ -811,8 +814,8 @@ theorem noA5_untw {τ : Tag}
   rcases hdisp with ⟨σ, ψ, -, hψ⟩ | ⟨h, hh, hβh, hp1, hh1⟩
   ·
     have hJ'' := InputsL33.isComponentOf_map_congr (ψ : ↥(adjointGroup τ K) ≃* ↥(adjointGroup τ K)) hJ'
-    rw [InputsL33.congr_self_eq, hψ] at hJ''
-    exact noA5_entrywise_field hB hchar hvalid hexc hℓ σ hJ'' (Claims1110h.a5Center_map _ hL')
+    rw [mulAut_congr_eq, hψ] at hJ''
+    exact noA5_entrywise_field hB hchar hvalid hexc hℓ σ hJ'' (a5Center_map _ hL')
   ·
     have hpK : ¬ 3 ∣ Nat.card K := by
       rw [hK]
@@ -831,7 +834,7 @@ theorem noA5_untw {τ : Tag}
         (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
     obtain ⟨i, hqs, hKR⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S' Nat.prime_three ι
-        hinj hrange _ hconj hT hap h1 (langSetup_hTame S' hT hap h1) hJ'
+        hinj hrange _ hconj hT hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S' hT hap h1) hJ'
     have hq8' : 8 ≤ S'.D.q := by rw [hSq, hK]; exact hq8
     let eKR : ↥(J.map (e' : S →* ↥(adjointGroup τ K))) ≃*
         ↥(rationalComponent S'.ρ S'.Γ (rootCharHom a) i) :=
@@ -871,7 +874,7 @@ theorem noA5_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ 2 ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = 2 ^ (2 * d * p) := by rw [hK, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ 2 ^ (d * p) := fun c => by rw [hσ, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ 2 ^ d :=
@@ -916,10 +919,10 @@ theorem noA5_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
   have hfixr : fixSubgroup (β ^ r) = fixSubgroup β := fixSubgroup_pow_eq_of_pow_pow' hrs
   have hJr : IsComponentOf J (fixSubgroup (β ^ r)) := by rw [hfixr]; exact hJ
   have hJψ := InputsL33.isComponentOf_map_congr (ψ : C ≃* C) hJr
-  rw [InputsL33.congr_self_eq, hψ] at hJψ
+  rw [mulAut_congr_eq, hψ] at hJψ
   have hJeq := InputsL33d.eq_of_isComponentOf_of_derived_eq_simple hder hJs hJn hJψ
   intro hL
-  have hL' := Claims1110h.a5Center_map (ψ : C ≃* C) hL
+  have hL' := a5Center_map (ψ : C ≃* C) hL
   rw [hJeq] at hL'
   have hZ : Subgroup.center ↥(Jf.subgroupOf C) = ⊥ :=
     CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hJn
@@ -949,7 +952,7 @@ theorem noA5_twE6 (q : TauCeti.PrimePower)
     hα1 ((MulAut.congr e').injective (h.trans (map_one _).symm))
   have hJ' := InputsL33.isComponentOf_map_congr e' hJ
   intro hL
-  have hL' := Claims1110h.a5Center_map e' hL
+  have hL' := a5Center_map e' hL
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form q.prime_p q.exponent_pos K hK σ hσ
   have hq8' : 8 ≤ q.p ^ q.exponent := by rw [← TauCeti.PrimePower.card_def]; exact hq8
@@ -979,7 +982,7 @@ theorem noA5_twE6 (q : TauCeti.PrimePower)
     obtain ⟨i, hqs, hKR⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S' Nat.prime_three ι
         hinj hrange _ hconj hT hap h1
-        (langSetup_hTame_of_prime S' Nat.prime_three hpL (fun h => absurd h (by decide)) hT hap h1)
+        (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' Nat.prime_three hpL (fun h => absurd h (by decide)) hT hap h1)
         hJ'
     have hq8'' : 8 ≤ S'.D.q := by rw [hSq]; exact hq8'
     let eKR : ↥(J.map (e' : S →* ↥(twistedE6RootGroup K σ))) ≃*
@@ -1023,7 +1026,7 @@ theorem noA5_triD4 (hout : NoA5TriD4Outer) (q : TauCeti.PrimePower)
     hα1 ((MulAut.congr e').injective (h.trans (map_one _).symm))
   have hJ' := InputsL33.isComponentOf_map_congr e' hJ
   intro hL
-  have hL' := Claims1110h.a5Center_map e' hL
+  have hL' := a5Center_map e' hL
   have hpℓ : (3 : ℕ) ≠ q.p := by omega
   have hq8' : 8 ≤ q.p ^ q.exponent := by rw [← TauCeti.PrimePower.card_def]; exact hq8
   by_cases hΘβ : Θ (MulAut.congr e' α) = 1
@@ -1052,7 +1055,7 @@ theorem noA5_triD4 (hout : NoA5TriD4Outer) (q : TauCeti.PrimePower)
     obtain ⟨i, hqs, hKR⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S' Nat.prime_three ι
         hinj hrange _ hconj hT hap h1
-        (langSetup_hTame_of_prime S' Nat.prime_three hpL (fun h => absurd h (by decide)) hT hap h1)
+        (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' Nat.prime_three hpL (fun h => absurd h (by decide)) hT hap h1)
         hJ'
     have hq8'' : 8 ≤ S'.D.q := by rw [hSq]; exact hq8'
     let eKR : ↥(J.map (e' : S →* ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) ≃*
@@ -1066,7 +1069,7 @@ theorem noA5_triD4 (hout : NoA5TriD4Outer) (q : TauCeti.PrimePower)
     have hout' : ∀ a : S, MulAut.conj a ≠ α := by
       intro a ha
       apply hΘβ
-      rw [← MonoidHom.mem_ker, hΘker, ← ha, InputsL33c.congr_conj_apply]
+      rw [← MonoidHom.mem_ker, hΘker, ← ha, congr_conj']
       exact ⟨e' a, rfl⟩
     have : Finite S := Finite.of_equiv _ e'.symm.toEquiv
     exact hout q hv hq2 hq8 S ⟨e⟩ α hα hout' J hJ hL
@@ -1086,7 +1089,7 @@ theorem NoA5Comps.of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H) (h
   intro K hK hA
   have hK' := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hK
   rw [Subgroup.map_top_of_surjective _ e.surjective] at hK'
-  exact h _ hK' (Claims1110h.a5Center_map e hA)
+  exact h _ hK' (a5Center_map e hA)
 
 theorem noA5_of_noA5Comps {S : Type} [Group S] {C K : Subgroup S} (h : NoA5Comps ↥C)
     (hK : IsComponentOf K C) :
@@ -1097,7 +1100,7 @@ theorem noA5_of_noA5Comps {S : Type} [Group S] {C K : Subgroup S} (h : NoA5Comps
   refine h (K.subgroupOf C) ⟨le_top, ?_, ?_⟩ ⟨(InputsL33.centerQuotCongr eK).trans eA⟩
   · have := hK.2.1.comap C.subtype
     rwa [show C.comap C.subtype = ⊤ from Subgroup.subgroupOf_self C] at this
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm hK.2.2
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hK.2.2
 
 theorem NoA5Comps.of_conj_eq {S : Type} [Group S] {α δ ψ : MulAut S} (h : ψ * α * ψ⁻¹ = δ)
     (hδ : NoA5Comps ↥(fixSubgroup δ)) : NoA5Comps ↥(fixSubgroup α) := by
@@ -1123,14 +1126,14 @@ theorem noA5Comps_of_normal {H : Type} [Group H] [Finite H] (M : Subgroup H) [hM
     exact hMn.conj_mem h hh k
   have hMc : IsComponentOf M ⊤ :=
     ⟨le_top, CFSG.Open.IsSubnormal.step le_top hMn' (CFSG.Open.IsSubnormal.refl _),
-      open_isQuasisimple hMq⟩
+      GLTheoremA.T263.DX.open_of_native hMq⟩
   have hKM : K = M :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.eq_of_isComponentOf_of_perfect_le hMc
       (fun P _ hP => by
         have := hsol
         have hP0 : ⁅P.map (QuotientGroup.mk' M), P.map (QuotientGroup.mk' M)⁆ =
             P.map (QuotientGroup.mk' M) := by rw [← Subgroup.map_commutator, hP]
-        have hbot := Inputs141d.eq_bot_of_perfect_of_isSolvable hP0
+        have hbot := eq_bot_of_commutator_eq hP0
         rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
         exact hbot) hK
   subst hKM
@@ -1156,7 +1159,7 @@ theorem noA5Comps_of_not_five_dvd {H : Type} [Group H] [Finite H] (h5 : ¬ 5 ∣
 theorem noA5Comps_of_isSolvable {H : Type} [Group H] [Group.IsSolvable H] : NoA5Comps H := by
   intro K hK _
   have hP : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.1 ⟨hK.2.2.1⟩
-  have hbot := Inputs141d.eq_bot_of_perfect_of_isSolvable hP
+  have hbot := eq_bot_of_commutator_eq hP
   subst hbot
   have := hK.2.2.2.toNontrivial
   obtain ⟨a, b, hab⟩ := exists_pair_ne (↥(⊥ : Subgroup H) ⧸ Subgroup.center ↥(⊥ : Subgroup H))
@@ -1263,12 +1266,12 @@ theorem noA5Comps_projImage_glPi {π : Bool} {f : ℕ} {F : Type} [Field F]
     · cases π
       · intro hA
         exact Claims1110h.su_a5_false (hπ rfl) (m := 3) le_rfl (MulEquiv.refl _).toMonoidHom
-          (MulEquiv.refl _).surjective (InputsL33c.ker_mulEquiv_le_center _) hA
+          (MulEquiv.refl _).surjective (ker_mulEquiv_le_center _) hA
       · intro hA
         have := (Claims1110h.sl_a5 (m := 3) (by norm_num)
           (CFSG.RankThree.PartTwo.Sec4.slPiTrueEquiv (2 ^ f) F).symm.toMonoidHom
           (CFSG.RankThree.PartTwo.Sec4.slPiTrueEquiv (2 ^ f) F).symm.surjective
-          (InputsL33c.ker_mulEquiv_le_center _) hA).1
+          (ker_mulEquiv_le_center _) hA).1
         omega
   refine noA5Comps_of_normal (commutator ↥(projImage (Sec4.glPi π 3 (2 ^ f) F))) ?_ ?_ ?_
   · rw [hcomm]
@@ -1333,7 +1336,7 @@ theorem noA5TriD4Outer_holds : NoA5TriD4Outer := by
     rintro ⟨x, hx⟩
     apply hout (e'.symm x)
     apply (MulAut.congr e').injective
-    rw [InputsL33c.congr_conj_apply, MulEquiv.apply_symm_apply]
+    rw [congr_conj', MulEquiv.apply_symm_apply]
     exact hx
   have hf2 : 2 ≤ q.exponent := by
     by_contra h
@@ -1345,7 +1348,7 @@ theorem noA5TriD4Outer_holds : NoA5TriD4Outer := by
     (by rw [← hq2]; exact hσ) _ hβ' hout'
   have hJ' := InputsL33.isComponentOf_map_congr e' hJ
   intro hL
-  exact noA5_of_noA5Comps hN hJ' (Claims1110h.a5Center_map e' hL)
+  exact noA5_of_noA5Comps hN hJ' (a5Center_map e' hL)
 
 end TrialityOuter
 
@@ -1380,48 +1383,6 @@ theorem ordD_four_two_ne_sixty {n : ℕ} (hn : 1 ≤ n) : CFSG.Open.ordD 4 (2 ^ 
   rw [h] at h8'
   omega
 
-private theorem exists_frobenius_data {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (hσ : σ ≠ 1)
-    (hσ3 : σ ^ 3 = 1) :
-    ∃ (ℓ e : ℕ) (T : K ≃+* K), ℓ.Prime ∧ CharP K ℓ ∧ 1 ≤ e ∧ Nat.card K = ℓ ^ (e * 3) ∧
-      (∀ c, T c = c ^ (ℓ ^ e)) ∧ (σ = T ∨ σ = T⁻¹) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hpr⟩
-  have hK : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ
-  obtain ⟨e, T, he, hef, hT, hσT⟩ :=
-    exists_frobenius_eq_or_inv_of_orderOf_three hpr n.pos K hK σ hord
-  exact ⟨ringChar K, e, T, hpr, ringChar.charP K, he, by rw [hef, hK], hT, hσT⟩
-
-private theorem d4Graph_zero_eq {K : Type} [Field K] [Finite K] : d4Graph K 0 = 1 := by
-  ext h
-  simp [coe_d4Graph]
-
-private theorem isSimpleGroup_adjointGroup_D4 (k : Type) [Field k] [Finite k] :
-    IsSimpleGroup (adjointGroup Tag.D4 k) ∧ ∃ x y : adjointGroup Tag.D4 k, x * y ≠ y * x := by
-  have hnc := (opposite_simple_root_noncommutativity Tag.D4 k).2.2.1
-  have : Group.IsPerfect (adjointGroup Tag.D4 k) :=
-    ⟨single_edge_perfect Tag.D4 k (Or.inr (Or.inl rfl))⟩
-  have : Nontrivial (adjointGroup Tag.D4 k) := by
-    obtain ⟨a, b, hab⟩ := hnc
-    exact ⟨⟨a * b, b * a, hab⟩⟩
-  have hZ : Subgroup.center (adjointGroup Tag.D4 k) = ⊥ := center_adjointGroup_eq_bot
-  refine ⟨IsSimpleGroup.mk fun M hM => ?_, hnc⟩
-  by_cases hbot : M = ⊥
-  · exact Or.inl hbot
-  · right
-    have hnot : ¬ M ≤ Subgroup.center (adjointGroup Tag.D4 k) := by
-      rw [hZ]
-      exact fun h => hbot (le_bot_iff.1 h)
-    have hsolv := (noncentral_normal_solvable_quotient Tag.D4 k M hnot).2.1
-    by_contra htop
-    have : Nontrivial (adjointGroup Tag.D4 k ⧸ M) := by
-      rw [← not_subsingleton_iff_nontrivial, QuotientGroup.subsingleton_iff]
-      exact htop
-    exact Group.IsPerfect.not_isSolvable _ hsolv
-
 theorem card_adjointGroup_D4_ne_sixty (k : Type) [Field k] [Finite k] [CharP k 2] :
     Nat.card ↥(adjointGroup Tag.D4 k) ≠ 60 := by
   classical
@@ -1444,7 +1405,7 @@ theorem noA5Comps_entrywiseAdjointAut_D4 {K : Type} [Field K] [Finite K] [CharP 
   have : Finite (fixSubfield σ) := inferInstance
   have : CharP (fixSubfield σ) 2 :=
     RingHom.charP (algebraMap (fixSubfield σ) K) (algebraMap (fixSubfield σ) K).injective 2
-  obtain ⟨hs, hnc⟩ := isSimpleGroup_adjointGroup_D4 (fixSubfield σ)
+  obtain ⟨hs, hnc⟩ := Inputs141d.isSimpleGroup_adjointGroup_D4' (fixSubfield σ)
   have hJC : fixedFieldImage Tag.D4 σ ≤ adjointGroup Tag.D4 K := fun g hg => (hJΓ hg).1
   have hΓnorm : entrywiseFixedGroup Tag.D4 σ ≤
       Subgroup.normalizer (fixedFieldImage Tag.D4 σ : Set (ModGL Tag.D4 K)) :=
@@ -1581,12 +1542,12 @@ theorem noA5Comps_d4_field {K : Type} [Field K] [Finite K] [hc2 : CharP K 2]
     (g : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) (hσ : σ ≠ 1)
     (hσ3 : σ ^ 3 = 1) (hα : (MulAut.conj g * exactNormalAut Tag.D4 K a σ 0) ^ 3 = 1) :
     NoA5Comps ↥(fixSubgroup (MulAut.conj g * exactNormalAut Tag.D4 K a σ 0)) := by
-  obtain ⟨ℓ, e, T, hℓ, hchar, he, hK, hT, hσT⟩ := exists_frobenius_data σ hσ hσ3
+  obtain ⟨ℓ, e, T, hℓ, hchar, he, hK, hT, hσT⟩ := HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_frobenius_data σ hσ hσ3
   obtain rfl : ℓ = 2 := CharP.eq K hchar hc2
   have hα' : (MulAut.conj g * (exactNormalAut Tag.D4 K a σ 0 * d4Graph K 0)) ^ 3 = 1 := by
-    rwa [d4Graph_zero_eq, mul_one]
+    rwa [Inputs141d.d4Graph_zero_eq, mul_one]
   have h := noA5Comps_of_lang he hK T hT g a σ hσT 0 (fun j hj => ?_) hα'
-  · rwa [d4Graph_zero_eq, mul_one] at h
+  · rwa [Inputs141d.d4Graph_zero_eq, mul_one] at h
   · have hj0 : j = 0 := by rcases hj with h | h <;> simpa using h
     subst hj0
     have e0 : twistedEntrywiseAut TwistTag.D4 0 T = entrywiseAdjointAut Tag.D4 T := by
@@ -1601,7 +1562,7 @@ theorem noA5Comps_d4_graphField {K : Type} [Field K] [Finite K] [hc2 : CharP K 2
     (hσ3 : σ ^ 3 = 1) {ε : ℕ} (hε : ε = 1 ∨ ε = 2)
     (hα : (MulAut.conj g * (exactNormalAut Tag.D4 K a σ 0 * d4Graph K ε)) ^ 3 = 1) :
     NoA5Comps ↥(fixSubgroup (MulAut.conj g * (exactNormalAut Tag.D4 K a σ 0 * d4Graph K ε))) := by
-  obtain ⟨ℓ, e, T, hℓ, hchar, he, hK, hT, hσT⟩ := exists_frobenius_data σ hσ hσ3
+  obtain ⟨ℓ, e, T, hℓ, hchar, he, hK, hT, hσT⟩ := HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_frobenius_data σ hσ hσ3
   obtain rfl : ℓ = 2 := CharP.eq K hchar hc2
   refine noA5Comps_of_lang he hK T hT g a σ hσT ε (fun j hj => ?_) hα
   refine noA5Comps_twistedEntrywiseAut_D4 he hK T hT j ?_
@@ -1628,7 +1589,7 @@ theorem noA5Comps_d4_adjoint {F : Type} [Field F] [Finite F] [CharP F 2]
     norm_num
   obtain ⟨g, a, σ, ε, hε, hσ3, rfl⟩ := exists_cube_normal_form_sigma α hα
   interval_cases ε
-  · rw [d4Graph_zero_eq, mul_one] at hα hout ⊢
+  · rw [Inputs141d.d4Graph_zero_eq, mul_one] at hα hout ⊢
     by_cases hσ1 : σ = 1
     · subst hσ1
       obtain ⟨h, hh⟩ :=
@@ -1866,7 +1827,7 @@ theorem noA5On_orthogonal_two : Inputs256d.NoA5On fun d =>
   obtain ⟨e⟩ := he
   have hq : ∀ q : TauCeti.PrimePower, q.card = 2 →
       q = CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Omega2401.twoPP := fun q hq => by
-    have h := eq_two_and_eq_one_of_pow_eq_two q.prime_p q.exponent_pos
+    have h := prime_pow_eq_two q.prime_p q.exponent_pos
       (by rw [← TauCeti.PrimePower.card_def]; exact hq)
     exact TauCeti.PrimePower.ext h.1 h.2
   obtain ⟨ε, N, t, hN, hOm, hm, ht⟩ : ∃ (ε : Bool) (N : ℕ) (t : StatedLieTag), 4 ≤ N ∧
@@ -1900,7 +1861,7 @@ theorem noA5On_orthogonal_two : Inputs256d.NoA5On fun d =>
   by_cases hin : ∃ a : S, MulAut.conj a = β
   · obtain ⟨a, rfl⟩ := hin
     exact noA5_conj_omegaTwo hN hOm hPi' a
-      (InputsL33c.pow_eq_one_of_conj_pow (InputsL33c.center_eq_bot_of_simple hnc) hβ) J hJc hA
+      (pow_eq_one_of_conj_pow_d4cls (center_eq_bot_of_nonabelian hnc) hβ) J hJc hA
   · have hout : ∀ a : S, MulAut.conj a ≠ β := fun a h => hin ⟨a, h⟩
     by_cases hd4 : t = .POmegaPlus ∧ N = 4
     · obtain ⟨rfl, rfl⟩ := hd4
@@ -1927,7 +1888,7 @@ theorem chev2GF2Rest_of_open (h : Inputs256d.NoA5On fun d => Inputs256c.defField
   | C r q =>
     exfalso
     have hq : q.p ^ q.exponent = 2 := by rw [← TauCeti.PrimePower.card_def]; exact h2
-    exact hs.2 (eq_two_and_eq_one_of_pow_eq_two q.prime_p q.exponent_pos hq).1
+    exact hs.2 (prime_pow_eq_two q.prime_p q.exponent_pos hq).1
   | D r q => exact Or.inl (Or.inr ⟨Or.inl ⟨r, q, rfl⟩, h2⟩)
   | twistedD r q => exact Or.inl (Or.inr ⟨Or.inr ⟨r, q, rfl⟩, h2⟩)
   | E6 q => exact Or.inr ⟨h2, q, Or.inr (Or.inl rfl)⟩

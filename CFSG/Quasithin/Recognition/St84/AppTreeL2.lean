@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.AppTree
 public import CFSG.Quasithin.Recognition.St84.EdgeStab
 public import CFSG.GroupTheory.PCore.InfPCoreOf
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,7 +19,7 @@ theorem inf_pCoreOf_eq_pCoreOf {G : Type*} [Group G] {M L : Subgroup G}
     have hp : IsPGroup 2 (pCoreOf 2 M) :=
       (CFSG.pCore_isPGroup (G := ↥M) (p := 2)).map M.subtype
     have hnorm' : L ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-      hnorm.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      hnorm.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (K := CFSG.pCore 2 M))
     have hN : ((pCoreOf 2 M).subgroupOf L).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer hnorm'
@@ -86,7 +87,7 @@ theorem pCoreOf_sup_pCoreOf {G : Type*} [Group G] {M K : Subgroup G}
       (CFSG.pCore_isPGroup (G := ↥(M ⊔ pCoreOf 2 K)) (p := 2)).map
         (M ⊔ pCoreOf 2 K).subtype
     have hnorm' : K ≤ Subgroup.normalizer (pCoreOf 2 (M ⊔ pCoreOf 2 K) : Set G) :=
-      hKN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      hKN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (K := CFSG.pCore 2 ↥(M ⊔ pCoreOf 2 K)))
     have hN : ((pCoreOf 2 (M ⊔ pCoreOf 2 K)).subgroupOf K).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer hnorm'
@@ -152,16 +153,6 @@ theorem IsLocL2.smul {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V
     obtain ⟨m, hm, hma⟩ := hN.trans (g⁻¹ • a) (g⁻¹ • b) ha' hb'
     refine ⟨(MulAut.conj g) m, Subgroup.mem_map_of_mem _ hm, ?_⟩
     rw [MulAut.conj_apply, mul_smul, mul_smul, hma, smul_inv_smul]
-
-theorem pCoreOf_subgroupOf_map {G : Type*} [Group G] {K E : Subgroup G} (hKE : K ≤ E) :
-    (CFSG.Open.pCoreOf 2 (K.subgroupOf E)).map E.subtype = CFSG.Open.pCoreOf 2 K := by
-  show ((CFSG.pCore 2 ↥(K.subgroupOf E)).map (K.subgroupOf E).subtype).map E.subtype =
-    (CFSG.pCore 2 ↥K).map K.subtype
-  rw [Subgroup.map_map]
-  have hcomp : E.subtype.comp (K.subgroupOf E).subtype =
-      K.subtype.comp (Subgroup.subgroupOfEquivOfLe hKE).toMonoidHom := by
-    ext x; rfl
-  rw [hcomp, ← Subgroup.map_map, CFSG.pCore_map_iso]
 
 end CFSG.Quasithin.St84
 
@@ -320,7 +311,7 @@ theorem f112M1_sup_pCoreOf {L1 L2 S : Subgroup H}
       have h := (Subgroup.mem_map_iff_mem (K := CFSG.pCore 2 ↥L1) (x := x)
         L1.subtype_injective).mpr hxpc
       simpa [pCoreOf] using h
-    have hp : IsPGroup 2 (pCoreOf 2 L1) := pCoreOf_isPGroup' L1
+    have hp : IsPGroup 2 (pCoreOf 2 L1) := ASVolI.burnsideI23x_pCoreOf_isPGroup L1
     obtain ⟨k, hk⟩ := hp ⟨(x : H), hxpcof⟩
     have hord : orderOf (⟨(x : H), hxpcof⟩ : ↥(pCoreOf 2 L1)) = 5 := by
       rw [Subgroup.orderOf_mk]; exact hx5H
@@ -603,7 +594,7 @@ theorem f112_localL2_baseA {L1 L2 S : Subgroup H}
     rw [hstab]
     intro y hy
     rw [Subgroup.mem_subgroupOf]
-    have hpc := pCoreOf_subgroupOf_map (K := f112Nalpha L1 L2 S) (E := E) inf_le_left
+    have hpc := StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf (K := f112Nalpha L1 L2 S) (E := E) inf_le_left
     have hmem : (y : X.Universal) ∈
         (pCoreOf 2 ((f112Nalpha L1 L2 S).subgroupOf E)).map E.subtype :=
       Subgroup.mem_map_of_mem E.subtype hy
@@ -769,7 +760,7 @@ theorem f112M2_sup_pCoreOf {L1 L2 S : Subgroup H}
       have h := (Subgroup.mem_map_iff_mem (K := CFSG.pCore 2 ↥L2) (x := x)
         L2.subtype_injective).mpr hxpc
       simpa [pCoreOf] using h
-    have hp : IsPGroup 2 (pCoreOf 2 L2) := pCoreOf_isPGroup' L2
+    have hp : IsPGroup 2 (pCoreOf 2 L2) := ASVolI.burnsideI23x_pCoreOf_isPGroup L2
     obtain ⟨k, hk⟩ := hp ⟨(x : H), hxpcof⟩
     have hord : orderOf (⟨(x : H), hxpcof⟩ : ↥(pCoreOf 2 L2)) = 5 := by
       rw [Subgroup.orderOf_mk]; exact hx5H
@@ -1052,7 +1043,7 @@ theorem f112_localL2_baseB {L1 L2 S : Subgroup H}
     rw [hstab]
     intro y hy
     rw [Subgroup.mem_subgroupOf]
-    have hpc := pCoreOf_subgroupOf_map (K := f112Nbeta L1 L2 S) (E := E) inf_le_left
+    have hpc := StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf (K := f112Nbeta L1 L2 S) (E := E) inf_le_left
     have hmem : (y : X.Universal) ∈
         (pCoreOf 2 ((f112Nbeta L1 L2 S).subgroupOf E)).map E.subtype :=
       Subgroup.mem_map_of_mem E.subtype hy

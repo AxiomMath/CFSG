@@ -27,7 +27,7 @@ theorem normal_map_of_le_normalizer {H I : Subgroup G} (hIH : I ≤ H)
   rintro _ ⟨i, hi, rfl⟩ g
   obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective θ g
   have hmem : (h : G) * i * (h : G)⁻¹ ∈ I ⊔ inSubgroup (aschbacherSolvableCore 3) H :=
-    (mem_normalizer_iff.mp (hN h.2) i).mp (mem_sup_left (mem_subgroupOf.mp hi))
+    (mem_normalizer_iff.mp (hN h.2) i).mp (Subgroup.mem_sup_left (mem_subgroupOf.mp hi))
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hθI] at hmem
   obtain ⟨i', hi', _, ⟨t, ht, rfl⟩, he⟩ := hmem
   refine ⟨⟨i', hIH hi'⟩, mem_subgroupOf.mpr hi', ?_⟩
@@ -60,7 +60,7 @@ theorem exists_component_of_conj {I : Subgroup G} {c d x : G} (hx : x * c * x⁻
     QuotientGroup.congr _ _ e₀.symm (aschbacherSolvableCore_map_mulEquiv Nat.prime_three e₀.symm)
   have h1 : x⁻¹ * d * x⁻¹⁻¹ = c := by rw [← hx]; group
   have hκ : Hd.map (MulAut.conj x⁻¹).toMonoidHom = Hc := by
-    rw [hHd, ClassicalInvolution.map_conj_centralizer_singleton, h1]
+    rw [hHd, map_conj_cen, h1]
   let κ : Hd ≃* Hc := ((MulAut.conj x⁻¹).subgroupMap Hd).trans (MulEquiv.subgroupCongr hκ)
   let Φ : (Hd ⧸ aschbacherSolvableCore 3 Hd) ≃* (Hc ⧸ aschbacherSolvableCore 3 Hc) :=
     QuotientGroup.congr _ _ κ (aschbacherSolvableCore_map_mulEquiv Nat.prime_three κ)
@@ -130,7 +130,7 @@ theorem false_of_component_at (h211 : Item211) (h45 : Sec4.Item4_5) {A E U L : S
   have hZ : center (L₀.map π) = ⊥ := by
     obtain ⟨η, -⟩ := exists_thetaQuotient_mulEquiv_map Nat.prime_three hL₀.2.1
     set e := subgroupOfEquivOfLe hLc
-    exact Item2113Proof.center_eq_bot_of_mulEquiv
+    exact Sec4.Proof430.center_eq_bot_of_equiv
       (Item2113Proof.center_lBar_eq_bot_of_isList218 hL)
       (η.symm.trans (QuotientGroup.congr _ _ e
         (aschbacherSolvableCore_map_mulEquiv Nat.prime_three e)))

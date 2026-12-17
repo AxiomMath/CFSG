@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item65One
 import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res8ONProofType
+import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 
 public section
 
@@ -63,7 +64,7 @@ theorem false_of_isTripleCover_img148 (hKF : KF148ONA7) {A L : Subgroup G} {c : 
     Subgroup.mem_centralizer_singleton_iff.mpr (h.toSec13Data.commute ha heA)
   have hAK : A ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_eq_deltaZero hKΔ
   have hKp : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hAL : A ≤ Subgroup.normalizer (Le : Set G) :=
     Item148Point.le_normalizer_of_perfect_le148 hAe hLe hKLe hAK hKp
       (Res7Sig.ne_bot_of_isQuasisimple148 hKq)
@@ -90,11 +91,11 @@ theorem false_of_isTripleCover_img148 (hKF : KF148ONA7) {A L : Subgroup G} {c : 
   obtain ⟨ψ⟩ := nonempty_quotient_inf_equiv_img148 (A := A) (Y := Y) hKM
   have hKαp : Group.IsPerfect ↥(img148 A Y K) := isPerfect_img148 hKM
   have : IsSimpleGroup (alternatingGroup (Fin 7)) := isSimpleGroup_a7_148.1
-  have hKαq : IsQuasisimple ↥(img148 A Y K) := Res8ON.isQuasisimple_of_isTripleCover hKαp htc
+  have hKαq : IsQuasisimple ↥(img148 A Y K) := Sec15.Proof15Res6.isQuasisimple_of_isTripleCover_of_isPerfect hKαp htc
   have hqN : IsQuasisimple (↥K ⧸ N.subgroupOf K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ.symm hKαq
   have htcN : Sec4.IsTripleCover (↥K ⧸ N.subgroupOf K) (alternatingGroup (Fin 7)) :=
-    Res8ON.isTripleCover_congr148 ψ.symm htc
+    KFacts.KS14.isTripleCover_congr ψ.symm htc
   have hsecN : Late.sectionCentralizer A K N = (Subgroup.zpowers e : Set G) := by
     rw [← hsec]
     ext a

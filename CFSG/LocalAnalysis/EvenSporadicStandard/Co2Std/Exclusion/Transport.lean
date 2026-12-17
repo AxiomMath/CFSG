@@ -2,61 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co2Std.Exclusion.Descend
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Co2Std.Exclusion
 
 open Subgroup
-
-private theorem mulAut_congr_apply {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
-    (f : MulAut A) (a' : A') : MulAut.congr e f a' = e (f (e.symm a')) := rfl
-
-private theorem mulAut_congr_symm {A A' : Type*} [Group A] [Group A'] (e : A ≃* A') :
-    (MulAut.congr e).symm = MulAut.congr e.symm := by
-  ext f a
-  rfl
-
-private theorem mulAut_congr_symm_apply {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
-    (f : MulAut A') (a : A) : (MulAut.congr e).symm f a = e.symm (f (e a)) := by
-  rw [mulAut_congr_symm, mulAut_congr_apply]
-  simp
-
-private theorem mulAut_congr_conj {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
-    (z : A) : MulAut.congr e (MulAut.conj z) = MulAut.conj (e z) := by
-  ext f
-  simp [MulAut.conj_apply, map_mul]
-
-private theorem map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (D : Subgroup G) :
-    (Subgroup.centralizer (D : Set G)).map e.toMonoidHom
-      = Subgroup.centralizer ((D.map e.toMonoidHom : Subgroup H) : Set H) := by
-  ext h
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    change g ∈ Subgroup.centralizer (D : Set G) at hg
-    rw [Subgroup.mem_centralizer_iff] at hg
-    show e g ∈ Subgroup.centralizer ((D.map e.toMonoidHom : Subgroup H) : Set H)
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨d, hd, rfl⟩
-    simpa using congrArg e (hg d hd)
-  · intro hh
-    refine ⟨e.symm h, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hh
-    show e.symm h ∈ Subgroup.centralizer (D : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hh (e x) (Subgroup.mem_map_of_mem e.toMonoidHom hx)
-
-private theorem map_map_symm {G H : Type*} [Group G] [Group H] (e : G ≃* H) (K : Subgroup H) :
-    (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id K using 2
-  ext x
-  simp
 
 private theorem natCard_fixedPoints_map_congr {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
     (Y' : Subgroup (MulAut A')) :
@@ -71,7 +24,7 @@ private theorem natCard_fixedPoints_map_congr {A A' : Type*} [Group A] [Group A'
       Subgroup.mem_map_of_mem (MulAut.congr e).symm.toMonoidHom hy'
     have h := ha ((MulAut.congr e).symm y') hy
     have h' : e.symm (y' (e a)) = a := by
-      rw [← mulAut_congr_symm_apply e y' a]
+      rw [← mfc_mulAut_congr_symm e y' a]
       exact h
     have := congrArg e h'
     simpa using this
@@ -79,7 +32,7 @@ private theorem natCard_fixedPoints_map_congr {A A' : Type*} [Group A] [Group A'
     rcases Subgroup.mem_map.mp hy with ⟨y', hy', rfl⟩
     apply e.injective
     simp only [MulEquiv.coe_toMonoidHom]
-    rw [mulAut_congr_symm_apply]
+    rw [mfc_mulAut_congr_symm]
     simpa using ha y' hy'
 
 theorem ModuleFacts.map_mulEquiv {A A' : Type*} [Group A] [Group A'] {Q : Subgroup (MulAut A)}
@@ -147,7 +100,7 @@ theorem ModuleFacts.map_mulEquiv {A A' : Type*} [Group A] [Group A'] {Q : Subgro
         (Subgroup.equivMapOfInjective X' c.symm.toMonoidHom c.symm.injective).toEquiv).symm
     have hXQ : X = Q :=
       h.overgroup X hQX (by rwa [hcardX]) (by rwa [hcardX]) (by rwa [hcardX])
-    have hmap : X.map c.toMonoidHom = X' := map_map_symm c X'
+    have hmap : X.map c.toMonoidHom = X' := map_symm_map' c X'
     have hthis := congrArg (fun Y : Subgroup (MulAut A) => Y.map c.toMonoidHom) hXQ
     rw [hmap, ← hQ'] at hthis
     exact hthis
@@ -177,7 +130,7 @@ theorem ModuleFacts.map_mulEquiv {A A' : Type*} [Group A] [Group A'] {Q : Subgro
           ((⁅Q, Q⁆ : Subgroup (MulAut A)) : Set (MulAut A))).map c.toMonoidHom
         = Subgroup.centralizer
           ((⁅Q', Q'⁆ : Subgroup (MulAut A')) : Set (MulAut A')) := by
-      rw [map_centralizer_mulEquiv, hD]
+      rw [map_centralizer_of_equiv, hD]
     have hEq : Q' ⊓ Subgroup.centralizer
           ((⁅Q', Q'⁆ : Subgroup (MulAut A')) : Set (MulAut A'))
         = (Q ⊓ Subgroup.centralizer
@@ -243,7 +196,7 @@ theorem ModuleFacts.map_mulEquiv {A A' : Type*} [Group A] [Group A'] {Q : Subgro
     have hYne : Y ≠ ⊥ := by
       intro hbot
       apply hY'ne
-      have hmap : Y.map (MulAut.congr e).toMonoidHom = Y' := map_map_symm (MulAut.congr e) Y'
+      have hmap : Y.map (MulAut.congr e).toMonoidHom = Y' := map_symm_map' (MulAut.congr e) Y'
       rw [← hmap, hbot, Subgroup.map_bot]
     have hmain := h.noOffenders Y hYQ hYel hYne
     have hcardY' : Nat.card ↥Y' = Nat.card Y :=
@@ -642,6 +595,6 @@ theorem JcFacts.of_mulEquiv {G G' : Type*} [Group G] [Group G'] {L A T : Subgrou
     calc α = (MulAut.congr φE).symm ((MulAut.congr φE) α) :=
           (MulEquiv.symm_apply_apply (MulAut.congr φE) α).symm
       _ = (MulAut.congr φE).symm (MulAut.conj e') := by rw [he']
-      _ = MulAut.conj (φE.symm e') := by rw [mulAut_congr_symm, mulAut_congr_conj]
+      _ = MulAut.conj (φE.symm e') := by rw [mulAut_congr_symm, ComponentClassification.OuterAutomorphisms.congr_conj]
 
 end CFSG.EvenSporadicStandard.Co2Std.Exclusion

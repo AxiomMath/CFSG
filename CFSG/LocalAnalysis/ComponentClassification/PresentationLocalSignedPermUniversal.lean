@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.RootSystem.Positivity
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSignedPermModule
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -16,27 +20,6 @@ variable {n : ℕ}
 
 theorem s_eq_inr {i : Fin n} (hi : (i : ℕ) ≠ 0) : s i = inr (tau i) := by
   rw [s_of_ne_zero hi, mk_zero, tau]
-
-theorem pow_mul_comm_eq_one {G : Type*} [Group G] {x y : G} {m : ℕ} (h : (x * y) ^ m = 1) :
-    (y * x) ^ m = 1 := by
-  have : y * x = x⁻¹ * (x * y) * x⁻¹⁻¹ := by group
-  rw [this, conj_pow, h, mul_one, mul_inv_cancel]
-
-theorem swap_mul_swap_sq {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : (swap a b * swap c d) ^ 2 = 1 := by
-  have hcomm : swap a b * swap c d = swap c d * swap a b := by
-    have h := swap_apply_apply (swap a b) c d
-    rw [swap_apply_of_ne_of_ne hac.symm hbc.symm, swap_apply_of_ne_of_ne had.symm hbd.symm,
-      swap_inv] at h
-    conv_rhs => rw [h]
-    exact (mul_swap_mul_self _ _ _).symm
-  rw [sq, mul_assoc, ← mul_assoc (swap c d), ← hcomm, mul_assoc, swap_mul_self, mul_one,
-    swap_mul_self]
-
-theorem swap_mul_swap_cube {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    (swap a b * swap b c) ^ 3 = 1 := by
-  rw [swap_comm a b, ← (Perm.isThreeCycle_swap_mul_swap_same hab.symm hbc hac).orderOf]
-  exact pow_orderOf_eq_one _
 
 theorem forkGraph_adj_of_ne_zero {i j : Fin n} (hi : (i : ℕ) ≠ 0) (hj : (j : ℕ) ≠ 0) :
     (forkGraph n).Adj i j ↔ (j : ℕ) = i + 1 ∨ (i : ℕ) = j + 1 := by
@@ -58,7 +41,7 @@ theorem pow_coxeterEntry_s_mul_s_of_ne_zero {i j : Fin n} (hi : (i : ℕ) ≠ 0)
         (fun h' => by simp [Fin.ext_iff] at h'; omega) hij
     · have hij2 : (⟨i - 1, by omega⟩ : Fin n) = j := Fin.ext (by simp; omega)
       rw [hij2]
-      refine pow_mul_comm_eq_one ?_
+      refine cox_symm ?_
       exact swap_mul_swap_cube (fun h' => by simp [Fin.ext_iff] at h'; omega)
         (fun h' => by simp [Fin.ext_iff] at h'; omega) hij.symm
   · rw [ite_eq_right hadj]
@@ -73,7 +56,7 @@ theorem pow_coxeterEntry_s_mul_s_of_ne_zero {i j : Fin n} (hi : (i : ℕ) ≠ 0)
       rw [permVec_basisVec]
       exact basisVec_add_basisVec_mem _ _)) x.right
   map_one' := ext_vec (by
-    rw [vec_mk, vec_one, right_one, permVec_one, add_self_vec, add_zero]) rfl
+    rw [vec_mk, vec_one, right_one, permVec_one, inv_add_self_fin, add_zero]) rfl
   map_mul' x y := by
     refine ext_vec ?_ rfl
     have key : ∀ a b c d e : ZMod 2, a + d + (b + e) = (a + (b + c)) + (d + (c + e)) := by
@@ -96,7 +79,7 @@ theorem leafSwap_s_of_two_le {i : Fin n} (hi : 2 ≤ (i : ℕ)) :
   refine ext_vec ?_ rfl
   change 0 + (basisVec _ + permVec (swap _ _) (basisVec _)) = 0
   rw [permVec_basisVec, swap_apply_of_ne_of_ne (by simp [Fin.ext_iff]; omega)
-    (by simp [Fin.ext_iff]; omega), add_self_vec, zero_add]
+    (by simp [Fin.ext_iff]; omega), inv_add_self_fin, zero_add]
 
 theorem s_zero_mul_s_one (h : 1 < n) :
     s (⟨0, by omega⟩ : Fin n) * s ⟨1, h⟩ =
@@ -155,7 +138,7 @@ theorem pow_coxeterEntry_s_mul_s (h : 1 < n) {i j : Fin n} (hij : i ≠ j) :
   · have hj' : j = ⟨0, Nat.zero_lt_of_lt h⟩ := Fin.ext hj
     subst hj'
     rw [coxeterEntry_comm]
-    refine pow_mul_comm_eq_one ?_
+    refine cox_symm ?_
     by_cases hi1 : (i : ℕ) = 1
     · have hi' : i = ⟨1, h⟩ := Fin.ext hi1
       subst hi'
@@ -230,7 +213,7 @@ theorem closure_range_s (h : 1 < n) : Subgroup.closure (Set.range (s (n := n))) 
       have : (⟨basisVec ⟨0, h0⟩ + basisVec k, basisVec_add_basisVec_mem _ k⟩ :
           evenSubspace n) = 0 := Subtype.ext (by
             change basisVec _ + basisVec k = 0
-            rw [hk, add_self_vec])
+            rw [hk, inv_add_self_fin])
       rw [this]
       exact H.one_mem
     have h01 : (inl (Multiplicative.ofAdd ⟨basisVec ⟨0, h0⟩ + basisVec ⟨1, h⟩,
@@ -265,17 +248,16 @@ variable (n) in
 theorem forkCartan_apply (i j : Fin n) :
     forkCartan n i j = if i = j then 2 else if (forkGraph n).Adj i j then -1 else 0 := rfl
 
-theorem forkCartan_eq_submatrix : forkCartan n = (CartanMatrix.D n).submatrix Fin.rev Fin.rev := by
+theorem forkCartan_eq : forkCartan n = CartanMatrix.D n := by
   ext i j
   have hi := i.isLt
   have hj := j.isLt
-  simp only [forkCartan_apply, forkGraph_adj_iff, CartanMatrix.D, Matrix.submatrix_apply,
-    Matrix.of_apply, Fin.val_rev, Fin.ext_iff]
+  simp only [forkCartan_apply, forkGraph_adj_iff, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
   split_ifs <;> omega
 
 theorem isFiniteType_forkCartan : TauCeti.IsFiniteType (forkCartan n) := by
-  rw [forkCartan_eq_submatrix]
-  exact (TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective
+  rw [forkCartan_eq]
+  exact TauCeti.isFiniteType_cartanMatrix_D n
 
 variable (n) in
 abbrev forkCoxeterMatrix : CoxeterMatrix (Fin n) :=

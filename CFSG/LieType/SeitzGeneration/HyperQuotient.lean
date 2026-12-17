@@ -281,3 +281,29 @@ theorem seitzHyperInnerFor_of_lie_cp {Fam : TauCeti.ValidLieTypeIndex → Prop}
 @[expose] def SeitzHyperLieLinear : Prop := SeitzHyperLie fun d _ _ => IsLinearIndex d.1
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+
+public theorem exists_hyperplane_le_aux {Y : Type*} [Group Y] {p : ℕ} (hp : p.Prime)
+    {D E : Subgroup Y} (h1 : D.relIndex E ≤ p) (hE : Nat.card E = p ^ 3) :
+    ∃ F : Subgroup Y, F ≤ E ∧ F.relIndex E = p ∧ F ≤ D := by
+  have : Fact p.Prime := ⟨hp⟩
+  have h2 : D.relIndex E ∣ p ^ 3 := hE ▸ Subgroup.relIndex_dvd_card D E
+  obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow hp).1 h2
+  have hi1 : i ≤ 1 := by
+    by_contra h
+    have h3 : p ^ 2 ≤ p ^ i := Nat.pow_le_pow_right hp.pos (by omega)
+    have h4 : p < p ^ 2 := by
+      have := hp.two_le
+      nlinarith
+    omega
+  interval_cases i
+  · rw [pow_zero] at hi'
+    obtain ⟨F, hFE, hF⟩ := CFSG.LieType.SeitzGeneration.exists_hyperplane_of_card hE
+    exact ⟨F, hFE, hF, hFE.trans (Subgroup.relIndex_eq_one.1 hi')⟩
+  · rw [pow_one] at hi'
+    exact ⟨D ⊓ E, inf_le_right, by rw [Subgroup.inf_relIndex_right, hi'], inf_le_left⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner

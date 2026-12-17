@@ -34,11 +34,11 @@ theorem k_BorelSimple_POmegaPlus : KBorelSimple .POmegaPlus := by
   obtain ⟨P, hP⟩ := plusProjectiveUnipotent_isSylow (n := m) (K := K) 2 (by omega)
   have hU : IsSylowTwoOf (plusProjectiveUnipotent m K) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hcomm : IsMulCommutative (normalizerQuotient (plusProjectiveUnipotent m K)) :=
     isMulCommutative_normalizerQuotient_plusProjectiveUnipotent (K := K) (by omega)
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf e hS hU
-  exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv eN.symm hcomm
+  exact WeakClosure81.fourFive_isMulCommutative_of_mulEquiv eN.symm hcomm
 
 theorem k_BorelTorusAbelian_POmegaPlus_of_griess
     (hN : CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20rNativeGriess) :

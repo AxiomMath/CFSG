@@ -62,7 +62,7 @@ theorem cell125_oddL5 : Cell125 OddL5 := by
   obtain ⟨p, f, hp, hf, hrow⟩ := hP
   rcases hrow with ⟨h4, hL⟩ | ⟨h4, hU⟩
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hL (by decide)
+      LieModel.statedClassicalModel hL (by decide)
     have : Fintype K := Fintype.ofFinite K
     have hKc : Fintype.card K = p ^ f := Fintype.card_eq_nat_card.trans hK
     have hKodd : Fintype.card K % 2 = 1 := by omega
@@ -80,7 +80,7 @@ theorem cell125_oddL5 : Cell125 OddL5 := by
       Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
     exact Odd.of_dvd_nat (by decide) (Nat.gcd_dvd_left 5 _)
   · obtain ⟨⟨-, hf', -, hne⟩, K, _, _, hK, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel hU (by decide)
+      LieModel.statedClassicalModel hU (by decide)
     have : Fact p.Prime := ⟨hp⟩
     have : CharP K p := CFSG.LieType.Steinberg.charP_of_card_eq_sq_pow hp hK
     have hq : p ^ f % 2 = 1 := by omega

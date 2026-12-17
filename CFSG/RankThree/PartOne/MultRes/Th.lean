@@ -28,7 +28,7 @@ theorem sporadicKernelTrivial_th_five :
     SporadicKernelTrivial .Th 5 := by
   obtain ⟨x, y, h, hx, hy, hz, hzx, hzy, hQ, hhx, hhy, hhz⟩ := Th_sylow5_cubic_witness
   have hcard : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 :=
-    CFSG.RankThree.OddKernel.card_Th_eq
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   have : Finite (NativeSporadic.Carrier .Th) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact sporadicKernelTrivial_of_carrier (kernelTrivial_of_cubic Nat.prime_five hx hy hz hzx hzy
@@ -49,7 +49,7 @@ theorem sporadicKernelTrivial_th_seven :
     SporadicKernelTrivial .Th 7 := by
   obtain ⟨x, y, h, hx, hy, hxy, hQ, hhx, hhy⟩ := Th_sylow7_square_witness
   have hcard : Nat.card (NativeSporadic.Carrier .Th) = 90745943887872000 :=
-    CFSG.RankThree.OddKernel.card_Th_eq
+    CFSG.Sporadic.Th.card_nativeTh_kernel
   have : Finite (NativeSporadic.Carrier .Th) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact sporadicKernelTrivial_of_carrier (kernelTrivial_of_square Nat.prime_seven hx hy hxy

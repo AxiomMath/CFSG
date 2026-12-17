@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Bar
 public import CFSG.Quasithin.Vol2.Ch11SecA02Recog
 public import CFSG.Quasithin.Vol2.Ch11SecA11Arith
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -66,12 +67,6 @@ theorem three_case4 (h : A36Case4 X) : List11_1_1Three X := by
 
 end Three
 
-theorem mod_five_of_sq {p : ℕ} (h : p ^ 2 % 5 = 1) : p % 5 = 1 ∨ p % 5 = 4 := by
-  rw [Nat.pow_mod] at h
-  have hr : p % 5 < 5 := Nat.mod_lt _ (by norm_num)
-  generalize p % 5 = r at h hr ⊢
-  interval_cases r <;> simp_all
-
 theorem oSL2_ne_21 {n : ℕ} : oSL2 n ≠ 21 := oSL2_ne (k := 3) (by decide) (by decide)
 
 theorem oSL2_ne_45 {n : ℕ} : oSL2 n ≠ 45 := oSL2_ne (k := 3) (by decide) (by decide)
@@ -91,11 +86,11 @@ variable {Q : Type} [Group Q] {B : Subgroup Q} {n : ℕ}
 theorem oSL2_eq (hD : BarData B n) {d o : ℕ} (ho : Odd o) (h : Nat.card ↥B = 2 ^ d * o) :
     oSL2 n = o := by
   obtain ⟨a, ha⟩ := hD.card
-  exact eq_of_two_pow_mul_eq (odd_oSL2 (by have := hD.two_le; omega)) ho (ha.symm.trans h)
+  exact eq_of_two_pow_mul (odd_oSL2 (by have := hD.two_le; omega)) ho (ha.symm.trans h)
 
 theorem oSL2_eq' (hD : BarData B n) {d o : ℕ} (ho : Odd o)
     (h : Nat.card (ModO2 B) = 2 ^ d * o) : oSL2 n = o :=
-  eq_of_two_pow_mul_eq (odd_oSL2 (by have := hD.two_le; omega)) ho (hD.cardQ.symm.trans h)
+  eq_of_two_pow_mul (odd_oSL2 (by have := hD.two_le; omega)) ho (hD.cardQ.symm.trans h)
 
 theorem eq_two (hD : BarData B n) {d : ℕ} (h : Nat.card ↥B = 2 ^ d * 15) : n = 2 :=
   oSL2_eq_fifteen (hD.oSL2_eq (by decide) h)
@@ -110,7 +105,7 @@ theorem false_of_M22 (hD : BarData B n) {k m : ℕ} (hm : m ∣ 3)
   have h11 : 11 ∣ oSL2 n := by
     have h1 : 11 ∣ 2 ^ (a + n) * oSL2 n := by
       rw [← ha, h]
-      exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right eleven_dvd_card_M22 _) _
+      exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right CGT.Timmesfeld75.eleven_dvd_card_nativeM22 _) _
     exact ((Nat.coprime_primes (by norm_num) Nat.prime_two).mpr (by norm_num)).pow_right _
       |>.dvd_of_dvd_mul_left h1
   have hdvd : oSL2 n ∣ 3 * Nat.factorial 22 := by

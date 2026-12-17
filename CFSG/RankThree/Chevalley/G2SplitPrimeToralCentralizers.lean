@@ -49,6 +49,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -71,24 +73,10 @@ theorem not_dvd_of_natAbs_lt {p : ℕ} {d : ℤ} (hd0 : d ≠ 0) (hdp : d.natAbs
   have := Nat.le_of_dvd (Int.natAbs_pos.2 hd0) h1
   omega
 
-theorem five_le_of_prime_of_three_lt {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  have h4 : p = 4 := by omega
-  rw [h4] at hp
-  norm_num at hp
-
 theorem fin_G2_cases (j : Fin Tag.G2.rank) : j = g2ia ∨ j = g2ir := by
   revert j; decide
 
 variable {K : Type} [Field K]
-
-theorem rootChar_pi_single {τ : Tag} (a : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  simpa using rootChar_nsmul_single a i 1
-
-theorem rootChar_neg_eq_inv {τ : Tag} (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  rw [← neg_one_zsmul, rootChar_zsmul, zpow_neg_one]
 
 theorem rootChar_pow_of_pow_eq_one {τ : Tag} {a : Fin τ.rank → Kˣ} {p : ℕ} (hap : a ^ p = 1)
     (v : Fin τ.rank → ℤ) : rootChar a v ^ p = 1 := by
@@ -101,8 +89,8 @@ theorem zpow_det_eq_one_of_rootChar {a : Fin Tag.G2.rank → Kˣ} {x y : Fin Tag
     (hx : rootChar a x = 1) (hy : rootChar a y = 1) (i : Fin Tag.G2.rank) :
     a i ^ (x g2ia * y g2ir - x g2ir * y g2ia) = 1 := by
   have hcomb : ∀ m n : ℤ, rootChar a (m • x + n • y) = 1 := fun m n => by
-    rw [rootChar_add, rootChar_zsmul, rootChar_zsmul, hx, hy, one_zpow, one_zpow, mul_one]
-  rw [← rootChar_pi_single a i, ← rootChar_zsmul]
+    rw [rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hx, hy, one_zpow, one_zpow, mul_one]
+  rw [← rootChar_pi_single a i, ← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rcases fin_G2_cases i with rfl | rfl
   · convert hcomb (y g2ir) (-x g2ir) using 2
     funext j
@@ -147,7 +135,7 @@ theorem rootCharKernel_G2_cases {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {a : Fin 
   · obtain ⟨α, hα⟩ := hne
     refine Or.inr ⟨α, hα.1, ?_⟩
     have hneg : -α ∈ rootCharKernel a :=
-      ⟨IsRoot.neg hα.1, by rw [rootChar_neg_eq_inv, hα.2, inv_one]⟩
+      ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
     ext β
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
@@ -157,17 +145,10 @@ theorem rootCharKernel_G2_cases {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {a : Fin 
       · exact hneg
   · exact Or.inl (Set.not_nonempty_iff_eq_empty.1 hne)
 
-theorem weyl_G2_ext {w w' : WeylGroup .G2} (h1 : w • g2a = w' • g2a) (h2 : w • g2r = w' • g2r) :
-    w = w' :=
-  ext_single fun j => by
-    rcases fin_G2_cases j with rfl | rfl
-    · rw [← g2a_eq_single]; exact h1
-    · rw [← g2r_eq_single]; exact h2
-
 theorem rootCharStabilizer_le_kernelReflectionGroup_G2 {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     {a : Fin Tag.G2.rank → Kˣ} (hap : a ^ p = 1) (ha1 : a ≠ 1) :
     rootCharStabilizerSubgroup a ≤ kernelReflectionGroup a := by
-  have hp5 := five_le_of_prime_of_three_lt hp hp3
+  have hp5 := five_le_of_prime hp hp3
   intro w hw
   have hw' : ∀ v, rootChar a (w • v) = rootChar a v := hw
   have hrot : ∀ X Y : Fin Tag.G2.rank → ℤ, w • g2a = X → w • g2r = Y →
@@ -186,7 +167,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2 {p : ℕ} (hp : p.Prime) 
       rw [hwg, mul_smul, mul_smul, inv_smul_smul, simple_smul, reflect_single_self, smul_neg]
     have h1 : (rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)))⁻¹ =
         rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)) := by
-      rw [← rootChar_neg_eq_inv, ← hwα, hw']
+      rw [← ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, ← hwα, hw']
     have h2 : rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)) ^ (2 : ℤ) = 1 := by
       rw [zpow_two]
       calc _ = (rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)))⁻¹ *
@@ -199,17 +180,17 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2 {p : ℕ} (hp : p.Prime) 
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   ·
-    have hw1 : w = 1 := weyl_G2_ext (by rw [h1, one_smul]) (by rw [h2, one_smul])
+    have hw1 : w = 1 := ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (by rw [h1, one_smul]) (by rw [h2, one_smul])
     rw [hw1]
     exact one_mem _
   ·
-    refine hrefl 1 g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl 1 g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl 1 g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl 1 g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, one_mul, inv_one, mul_one, simple_smul]
@@ -223,13 +204,13 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2 {p : ℕ} (hp : p.Prime) 
         by decide]
       exact not_dvd_of_natAbs_lt (by norm_num) (by norm_num; omega))
   ·
-    refine hrefl (simple .G2 g2ia) g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ia) g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl (simple .G2 g2ir) g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ir) g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
@@ -243,7 +224,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2 {p : ℕ} (hp : p.Prime) 
         by decide]
       exact not_dvd_of_natAbs_lt (by norm_num) (by norm_num; omega))
   ·
-    refine hrefl (simple .G2 g2ia * simple .G2 g2ir) g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ia * simple .G2 g2ir) g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
@@ -251,7 +232,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2 {p : ℕ} (hp : p.Prime) 
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl (simple .G2 g2ir * simple .G2 g2ia) g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ir * simple .G2 g2ia) g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
@@ -425,27 +406,6 @@ theorem comm_and_two_generated_of_injective {M G : Type*} [CommGroup M] [IsCycli
   rw [hg]
   exact mul_mem (zpow_mem hy₀' _) (zpow_mem hx₀ _)
 
-theorem exists_conj_map_le_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {H : Subgroup G} (hH : ¬ p ∣ H.index) {P : Subgroup G} (hP : IsPGroup p P) :
-    ∃ g : G, P.map (MulAut.conj g).toMonoidHom ≤ H := by
-  obtain ⟨S₀⟩ : Nonempty (Sylow p H) := inferInstance
-  set S := (S₀ : Subgroup H).map H.subtype
-  have hS : IsPGroup p S := S₀.isPGroup.map H.subtype
-  have hSi : ¬ p ∣ S.index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Fact.out : p.Prime).dvd_mul.1 h).elim S₀.not_dvd_index hH
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (hS.toSylow hSi)
-  refine ⟨g, ?_⟩
-  calc P.map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup G).map (MulAut.conj g).toMonoidHom :=
-        Subgroup.map_mono hPQ
-    _ = S := by
-        have h := congrArg (fun T : Sylow p G => (T : Subgroup G)) hg
-        simp only [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at h
-        rw [← h, Subgroup.pointwise_smul_def]
-        rfl
-    _ ≤ H := Subgroup.map_subtype_le _
-
 theorem not_dvd_index_torusGroup_G2 [Finite K] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpq : p ∣ Nat.card K - 1) :
     ¬ p ∣ ((torusGroup .G2 K).subgroupOf (adjointGroup .G2 K)).index := by
@@ -509,7 +469,7 @@ theorem toral_centralizer_cases_G2 (K : Type) [Field K] [Finite K]
             (∀ x y : S, x * y = y * x) ∧ ∃ x y : S, Subgroup.closure {x, y} = ⊤) := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have hp5 := five_le_of_prime_of_three_lt hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hK2 : ringChar K ≠ 2 := fun h => by
     have := FiniteField.even_card_iff_char_two.1 h
     rw [← Nat.card_eq_fintype_card] at this
@@ -659,7 +619,7 @@ theorem odd_G2_split_prime_toral_Sylow_and_centralizers (K : Type) [Field K] [Fi
   obtain ⟨e, -⟩ := G2_F4_torus_coordinates .G2 (Or.inl rfl) K
   obtain ⟨⟨B, hB, -⟩, hdiag⟩ := G2_F4_root_character_diagonals_inner .G2 (Or.inl rfl) K
   refine ⟨fun P hP =>
-      exists_conj_map_le_of_not_dvd_index (not_dvd_index_torusGroup_G2 hp hp3 hpq) hP,
+      exists_conj_map_le (not_dvd_index_torusGroup_G2 hp hp3 hpq) hP,
     ⟨e⟩, fun a => (hdiag B hB a).2.1, fun h hh => ?_,
     fun a ha => toral_centralizer_cases_G2 K hK hp hp3 hpq a ha⟩
   obtain ⟨l, hl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh

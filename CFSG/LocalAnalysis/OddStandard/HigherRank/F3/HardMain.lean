@@ -36,7 +36,7 @@ theorem false_of_diag_balanced (hH : Harris82Theorem1KProper)
   set t' : ↥(centralizer ({w} : Set G)) := ⟨t, htM⟩ with ht'def
   set z : ↥(centralizer ({w} : Set G)) := ⟨w, mem_centralizer_singleton_iff.mpr rfl⟩ with hzdef
   have hO : pPrimeCore 2 ↥(centralizer ({w} : Set G)) = ⊥ :=
-    pPrimeCore_eq_bot_of_oddCore (hbal w hw2)
+    ComponentClassification.SolMax.FiveFHe.pPrimeCore_two_eq_bot_of_oddCore (hbal w hw2)
   have hK₀c : CFSG.IsComponent K₀ := (isTwoComponent_iff_isComponent hO K₀).mp hK₀
   have hK₁c : CFSG.IsComponent (K₀.map (MulAut.conj t').toMonoidHom) :=
     (isTwoComponent_iff_isComponent hO _).mp (L219.isTwoComponent_map_conj hK₀ t')
@@ -62,7 +62,7 @@ theorem false_of_diag_balanced (hH : Harris82Theorem1KProper)
     Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZJ) hmJ
   have hmR : Blueprint.LieModel (↥(swapDiag K₀ t' hcomm).range ⧸
       center ↥(swapDiag K₀ t' hcomm).range) .POmegaPlus n 3 1 :=
-    lieModel_quotCenter_of_mulEquiv e hmJ'
+    SeitzReduction.LinearPilot.lieModel_quotient_center_congr e hmJ'
   obtain ⟨eKR⟩ := nonempty_quotCenter_equiv_swapDiag hcomm hK₀c.1
   have hmK₀ : Blueprint.LieModel (↥K₀ ⧸ center ↥K₀) .POmegaPlus n 3 1 :=
     Blueprint.LieModel.of_mulEquiv eKR.symm hmR
@@ -122,12 +122,12 @@ theorem false_of_diag_balanced (hH : Harris82Theorem1KProper)
         (centralizer ({w} : Set G)).subtype := ⟨_, hν₂K₁, rfl⟩
   have hmA : Blueprint.LieModel (↥(K₀.map (centralizer ({w} : Set G)).subtype) ⧸
       center ↥(K₀.map (centralizer ({w} : Set G)).subtype)) .POmegaPlus n 3 1 :=
-    lieModel_quotCenter_of_mulEquiv
+    SeitzReduction.LinearPilot.lieModel_quotient_center_congr
       (K₀.equivMapOfInjective _ (centralizer ({w} : Set G)).subtype_injective) hmK₀
   have hmB : Blueprint.LieModel (↥((K₀.map (MulAut.conj t').toMonoidHom).map
       (centralizer ({w} : Set G)).subtype) ⧸ center ↥((K₀.map (MulAut.conj t').toMonoidHom).map
         (centralizer ({w} : Set G)).subtype)) .POmegaPlus n 3 1 :=
-    lieModel_quotCenter_of_mulEquiv
+    SeitzReduction.LinearPilot.lieModel_quotient_center_congr
       ((K₀.equivMapOfInjective _ (MulAut.conj t').injective).trans
         ((K₀.map (MulAut.conj t').toMonoidHom).equivMapOfInjective _
           (centralizer ({w} : Set G)).subtype_injective)) hmK₀

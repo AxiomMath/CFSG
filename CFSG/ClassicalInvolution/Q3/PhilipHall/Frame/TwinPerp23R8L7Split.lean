@@ -9,6 +9,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLTwin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7Cov
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,7 +54,7 @@ theorem longFundSetE3_conjSub {R : Subgroup G} {t : G} (h : LongFundSetE3 R t) (
     have := conjSub_mono (n := g) h1
     rwa [conjSub_conjSub_inv] at this
   · intro x hx y hy
-    have hne' : conjSub g⁻¹ J ≠ conjSub g⁻¹ J' := fun h => hne (conjSub_injective g⁻¹ h)
+    have hne' : conjSub g⁻¹ J ≠ conjSub g⁻¹ J' := fun h => hne (BSC.BSD.conjSub_inj g⁻¹ h)
     rw [mem_conjSub_iff] at hx hy
     have h1 := conjSub_inv_mem_twinSet g hJ
     have h2 := conjSub_inv_mem_twinSet g hJ'
@@ -82,14 +85,6 @@ theorem sl2Three_eq_of_conj_eq : ∀ a b : SL(2, ZMod 3), a ^ 3 = 1 → b ^ 3 = 
   decide +kernel
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : conjSub g H ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Generic.mem_normalizer_of_conjSub_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
-  rw [conjSub, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem exists_split_of_classical {P L : Subgroup G} {z c : G} (hP8 : Nat.card P = 8)
     (hPL : P ≤ L) (hL : IsClassicalMember3 L z) (hc2 : c * c = 1) (hcP : ∀ x ∈ P, c * x = x * c)
@@ -122,7 +117,7 @@ theorem exists_split_of_classical {P L : Subgroup G} {z c : G} (hP8 : Nat.card P
     refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [hψAcard, natCard_sl2ThreeQ])
     rintro _ ⟨a, ha, rfl⟩
     rw [mem_sl2ThreeQ_iff]
-    refine TwinSecXg.sl2_pow_eight_imp_pow_four _ ?_
+    refine Q3T6.exponent_aux _ ?_
     have h1 : (⟨a, ha⟩ : ↥A) ^ Nat.card ↥A = 1 := pow_card_eq_one'
     rw [hAcard] at h1
     have h2 : a ^ 8 = 1 := by simpa using congrArg Subtype.val h1
@@ -222,7 +217,7 @@ theorem exists_split_of_classical {P L : Subgroup G} {z c : G} (hP8 : Nat.card P
     exact (by decide : Odd 3).of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
   have hxA : xb ∈ Subgroup.normalizer
       ((A'.map (QuotientGroup.mk' N) : Subgroup (↥H ⧸ N)) : Set (↥H ⧸ N)) := by
-    refine mem_normalizer_of_conj_mem ?_
+    refine mem_normalizer_of_forall_conj_mem ?_
     rintro _ ⟨a, ha, rfl⟩
     have ha' : (a : G) ∈ P := Subgroup.mem_subgroupOf.mp ha
     obtain ⟨a', ha'A, ha'eq⟩ : ψ (y₀ * ⟨(a : G), hPL ha'⟩ * y₀⁻¹) ∈ A.map ψ := by
@@ -287,7 +282,7 @@ theorem exists_split_sec {Φ : Set (Subgroup G)} (F : Q8Pre G Φ) {K₀ K₁ : S
   have hlong₀ : LongFundSetE3 K₀ z := by
     have h := longFundSetE3_conjSub hlong y⁻¹
     rwa [conjSub_inv_conjSub, show y⁻¹ * (y * z * y⁻¹) * y⁻¹⁻¹ = z by group] at h
-  have htc : tightCore K₀ = K₀ := Frame.tightCore_eq_self_of_isPGroup (F.two K₀ hK₀)
+  have htc : tightCore K₀ = K₀ := TA3.tightCore_eq_of_pGroup (F.two K₀ hK₀)
   have hcc : CoreAssembly.conjClass K₀ = Φ := LemL.conjClass_eq F hK₀
   obtain ⟨Λ, hΛ, hcomm, heqv⟩ := hlong₀
   rw [htc, hcc] at hΛ hcomm heqv
@@ -376,7 +371,7 @@ theorem exists_split_of_longFund_of_cover {X E E₀ : Subgroup Y} {Φ : Set (Sub
   have hxA : wb ∈ Subgroup.normalizer
       ((A.map (QuotientGroup.mk' (classicalInvolutionOddCore ↥X)) : Subgroup (SecQuot X)) :
         Set (SecQuot X)) :=
-    mem_normalizer_of_conj_mem hwbK₀
+    mem_normalizer_of_forall_conj_mem hwbK₀
   have hxB : ∀ b ∈ B, wb * QuotientGroup.mk' (classicalInvolutionOddCore ↥X) b =
       QuotientGroup.mk' (classicalInvolutionOddCore ↥X) b * wb := by
     intro b hb
@@ -434,8 +429,8 @@ theorem exists_split_of_longFund_core {R V : Subgroup Y} (hΩ : HypOmegaGen (Om 
     ∃ w ∈ Subgroup.centralizer ({c} : Set Y), Odd (orderOf w) ∧ (∀ x ∈ P₀, w * x * w⁻¹ ∈ P₀) ∧
       (∃ x ∈ P₀, w * x ≠ x * w) ∧
       ∀ x ∈ P₀', w * x * w⁻¹ * x⁻¹ ∈ oddCoreOf (rLayer (Om R) c) :=
-  exists_split_of_longFund_of_cover F (le_rLayerSub_of_mem hP₀R hP₀V)
-    (le_rLayerSub_of_mem hP₀'R hP₀'V) (F7C.isPGroup_of_mem_RSet hP₀R) ⟨P₀, hP₀R, hP₀V, rfl⟩
+  exists_split_of_longFund_of_cover F (F7C.le_rLayerSub hP₀R hP₀V)
+    (F7C.le_rLayerSub hP₀'R hP₀'V) (Thm3Step.S5.isPGroup_two_of_mem_RSet hP₀R) ⟨P₀, hP₀R, hP₀V, rfl⟩
     ⟨P₀', hP₀'R, hP₀'V, rfl⟩ hne hz₀ hz₁ hcX hc2 hP₀c
     (fun _ hg => F7C.mem_normalizer_rLayer hΩ hg) (F7C.le_rLayer hP₀'R hP₀'c)
     (rLayerSub_sup_zpowers_le V c) (F7L.rLayerSub_mono le_sup_left) hcov hK hτ hlong

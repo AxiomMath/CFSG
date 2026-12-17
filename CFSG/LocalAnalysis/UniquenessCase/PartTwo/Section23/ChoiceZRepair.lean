@@ -57,9 +57,7 @@ import CFSG.Quasithin.Background.C1GNC124
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.FFC4Res
@@ -126,6 +124,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
 import CFSG.Walter.W67.W2Lemma26A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

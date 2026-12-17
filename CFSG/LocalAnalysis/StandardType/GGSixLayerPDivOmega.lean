@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmegaCent
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSUTag
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaReduce
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -58,7 +61,7 @@ theorem exists_subCoreFamily_spin_pDiv (hQ : (polarBilin Q).Nondegenerate)
       rw [← map_mul, ← map_mul, hx a ha]
   rw [hC] at hS'
   refine ⟨β, _, hS', fun c => ?_⟩
-  rw [card_comap_of_le_range hinj (hle c)]
+  rw [card_comap_eq_of_le_range hinj (hle c)]
   exact hSp c
 
 end Spin
@@ -74,17 +77,17 @@ theorem exists_eq_map_of_isComponentOf_sub {L : Type*} [Group L] [Finite L] {G :
     have hKq : CFSG.Assembly.IsQuasisimple ((S b).map ψ) := by
       refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_map (hSq b) ψ fun hle => ?_)
-      obtain ⟨a, a', haa⟩ := exists_mul_ne_of_isQuasisimple (hSq b)
+      obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hSq b)
       exact haa (Subtype.ext (Subgroup.mem_center_iff.mp (hker (hle a.2)) a').symm)
     exact ⟨(Subgroup.map_mono (hSC b)).trans hC₀H,
-      ggSubnormal_trans (ggSubnormal_map ψ (hSn b))
+      IsSubnormal.trans (ggSubnormal_map ψ (hSn b))
         (IsSubnormal.step hC₀H hnorm (IsSubnormal.refl H)), hKq⟩
   obtain ⟨k, hk⟩ := hder
   have hKq := (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
     hK.2.2
   have hKle : K ≤ (⨆ b, S b).map ψ :=
     calc K = ggDer K (k + 1) :=
-          (ggDer_of_perfect (ggCommutator_eq_of_isQuasisimple hKq) _).symm
+          (ggDer_of_perfect (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hKq) _).symm
       _ ≤ ggDer H (k + 1) := ggDer_mono hK.1 _
       _ = ggDer ⁅H, H⁆ k := ggDer_succ' H k
       _ ≤ ggDer (C₀.map ψ) k := ggDer_mono hcomm k
@@ -101,7 +104,7 @@ theorem exists_eq_map_of_isComponentOf_sub {L : Type*} [Group L] [Finite L] {G :
     refine hKle.trans ?_
     rw [Subgroup.map_iSup]
     exact iSup_le hc
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isQuasisimple hKq
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq
   exact hab (Subtype.ext (Subgroup.mem_centralizer_iff.mp (hKc b.2) a a.2))
 
 section Inner
@@ -175,7 +178,7 @@ theorem dvd_card_of_isComponentOf_inner [Finite G] {ψ : L →* G} (hinj : Funct
   obtain ⟨β, S, hS, hdvd⟩ := hcore A hAp
   rw [hH] at hK
   obtain ⟨c, rfl⟩ := exists_eq_map_of_isComponentOf_sub ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) hS hK
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) hS hK
   rw [Subgroup.card_map_of_injective hinj]
   exact hdvd c
 
@@ -198,11 +201,11 @@ theorem dvd_card_of_isComponentOf_spinPlus_of_lifts (hn : 3 ≤ n)
     exact hker
   have := finite_linearEquiv (K := K) (V := Fin n ⊕ Fin n → K)
   have : Finite (spinGroup (quadPlus n K)) :=
-    Finite.of_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := n) (K := K))
+    Finite.of_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := n) (F := K))
   refine dvd_card_of_isComponentOf_inner hinj hZ hE hlift (fun A hA => ?_) hL
   exact exists_subCoreFamily_spin_pDiv (nondegenerate_polarBilin_quadPlus n K)
     RootCentOmega.spinAction_quadPlus_injective (range_spinAction_quadPlus_eq_commutator hn) A
-    (odd_card_of_isPGroup hp hp2 hA) hp hp2 hpK
+    (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hA) hp hp2 hpK
 
 theorem dvd_card_of_isComponentOf_spinPlus_family (hn : 3 ≤ n)
     {ψ : spinGroup (quadPlus n K) →* G}
@@ -227,7 +230,7 @@ theorem dvd_card_of_isComponentOf_spinPlus (hn : 3 ≤ n) {ψ : spinGroup (quadP
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   rw [← hC] at hL
   refine dvd_card_of_isComponentOf_spinPlus_of_lifts hn hker hp hp2 hpK
-    (ggIsPGroup_zpowers_of_pow_eq_one hy) (fun e he => ?_) hL
+    (isPGroup_zpowers_four hy) (fun e he => ?_) hL
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
   exact ⟨t ^ k, (ggConjPairs ψ).zpow_mem ht k⟩
 
@@ -249,7 +252,7 @@ theorem dvd_card_of_isComponentOf_spinMinus_of_lifts {b c : K}
   refine dvd_card_of_isComponentOf_inner hinj hZ hE hlift (fun A hA => ?_) hL
   exact exists_subCoreFamily_spin_pDiv (nondegenerate_polarBilin_quadMinus_of_finite n K hirr)
     (RootCentOmega.spinAction_quadMinus_injective hirr)
-    (range_spinAction_quadMinus_eq_commutator hn hirr) A (odd_card_of_isPGroup hp hp2 hA) hp
+    (range_spinAction_quadMinus_eq_commutator hn hirr) A (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hA) hp
     hp2 hpK
 
 theorem dvd_card_of_isComponentOf_spinMinus_family {b c : K}
@@ -277,7 +280,7 @@ theorem dvd_card_of_isComponentOf_spinMinus {b c : K} (hirr : ∀ s : K, s ^ 2 +
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   rw [← hC] at hL
   refine dvd_card_of_isComponentOf_spinMinus_of_lifts hirr hn hker hp hp2 hpK
-    (ggIsPGroup_zpowers_of_pow_eq_one hy) (fun e he => ?_) hL
+    (isPGroup_zpowers_four hy) (fun e he => ?_) hL
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
   exact ⟨t ^ k, (ggConjPairs ψ).zpow_mem ht k⟩
 
@@ -298,7 +301,7 @@ theorem ggLayerPDivTag_POmegaPlus : GGLayerPDivTag .POmegaPlus := by
     have hF : Nat.card (GaloisField 2 f) = 2 ^ f :=
       GaloisField.card 2 f (by have := hadm.2.1; omega)
     exact LayerPDiv.dvd_card_of_isComponentOf_spinPlus hn hker hp hp2
-      (by rw [hF]; exact LayerPDiv.dvd_sq_sub_one hpq) hy hdiag hK
+      (by rw [hF]; exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq) hy hdiag hK
   · rw [show ggU .POmegaPlus n f = trivialUniversal from dite_eq_right hn]
     intro ψ G₀ hpres
     exact absurd hpres.1.2 (by decide)
@@ -310,7 +313,7 @@ theorem ggLayerPDivTag_POmegaMinus : GGLayerPDivTag .POmegaMinus := by
   subst hrange
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   exact LayerPDiv.dvd_card_of_isComponentOf_spinMinus (K := GaloisField 2 f)
-    (minusCoeffs_irr 2 f) hn hker hp hp2 (by rw [hF]; exact LayerPDiv.dvd_sq_sub_one hpq) hy
+    (minusCoeffs_irr 2 f) hn hker hp hp2 (by rw [hF]; exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq) hy
     hdiag hK
 
 theorem ggLayerPDivInput_of_remaining_five (hF4 : GGLayerPDivTag .F4)

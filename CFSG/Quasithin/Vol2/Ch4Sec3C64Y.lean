@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.H13.VolIC113
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64Coord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,23 +13,6 @@ namespace CFSG.Quasithin.H13.Ch4.C64
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin Equiv
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-theorem mem_normalizer_of_conj_mem {S : Subgroup G} {g : G} (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : S.map (MulAut.conj g).toMonoidHom ≤ S := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem exists_mem_of_lt {W R X : Subgroup G} (hW : IsPGroup 2 W) (hRX : R < X) (hXW : X ≤ W)
     (hRn : W ≤ Subgroup.normalizer (R : Set G)) (hXn : W ≤ Subgroup.normalizer (X : Set G)) :
@@ -42,7 +27,7 @@ theorem exists_mem_of_lt {W R X : Subgroup G} (hW : IsPGroup 2 W) (hRX : R < X) 
   have hXN : (X.subgroupOf W).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hXn
   have hMn : M.Normal := hXN.map _ (QuotientGroup.mk'_surjective N)
   have hMne : M ≠ ⊥ := by
-    obtain ⟨x, hxX, hxR⟩ := IsConcreteLE.exists_of_lt hRX
+    obtain ⟨x, hxX, hxR⟩ := exists_mem_notMem_of_lt hRX
     intro hM
     have h1 : QuotientGroup.mk' N ⟨x, hXW hxX⟩ ∈ M := ⟨⟨x, hXW hxX⟩, hxX, rfl⟩
     rw [hM, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
@@ -162,7 +147,7 @@ theorem exists_y :
   have hRn : X ⊔ TH ≤ Subgroup.normalizer (R : Set G) := sup_le inf_le_right h.THR
   have hXn : X ⊔ TH ≤ Subgroup.normalizer (X : Set G) := by
     refine sup_le Subgroup.le_normalizer fun t ht => ?_
-    exact mem_normalizer_inf (h.THS ht) (Subgroup.le_normalizer (h.THR ht))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.THS ht) (Subgroup.le_normalizer (h.THR ht))
   obtain ⟨y, hyX, hyR, hy2, hyc⟩ := exists_mem_of_lt hW hRX le_sup_left hRn hXn
   refine ⟨y, hyX, hyR, hy2, fun t ht => hyc t (Subgroup.mem_sup_right ht), ?_⟩
   by_contra hcon
@@ -177,7 +162,7 @@ theorem exists_y :
   have hU₀ne : U₀ ≠ ⊥ := fun h0 => h.U_ne_bot (eq_bot_iff.2 (h0 ▸ le_sup_left))
   have hLU₀ : L ≤ Subgroup.normalizer (U₀ : Set G) := by
     intro l hl
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have h1 : x * l * x⁻¹ * l⁻¹ ∈ blockU L := VolI.commutator_mem_blockU hL h.THL (hU₀Q hx) hl
     have h2 : l * x * l⁻¹ = (x * l * x⁻¹ * l⁻¹)⁻¹ * x := by group
@@ -185,7 +170,7 @@ theorem exists_y :
     exact U₀.mul_mem (U₀.inv_mem (Subgroup.mem_sup_left h1)) hx
   have hTU₀ : TH ≤ Subgroup.normalizer (U₀ : Set G) := by
     intro t ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     have htU : t ∈ Subgroup.normalizer (blockU L : Set G) := C1.mem_normalizer_blockU (h.THL ht)
     have hUyt : ∀ x ∈ Uy, t * x * t⁻¹ ∈ Uy := by
       rintro _ ⟨u, hu, rfl⟩
@@ -206,7 +191,7 @@ theorem exists_y :
     intro x hx
     exact hle hx
   have hyU₀ : y ∈ Subgroup.normalizer (U₀ : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     have hle : U₀ ≤ U₀.comap (MulAut.conj y).toMonoidHom := by
       refine sup_le (fun u hu => Subgroup.mem_sup_right ⟨u, hu, rfl⟩) ?_
       rintro _ ⟨u, hu, rfl⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS1
 public import CFSG.GH74.Generic.BProg.B1.PilotS1ThreeFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -26,14 +30,14 @@ theorem mem_imgBar_pair {x y : G} (hx : orderOf x = 2) (hy2 : orderOf y = 2) (hx
   have hxC : x ∈ centralizer ({x} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   rw [hcl] at hg
   rcases mem_sup_zpowers_of_two hx (Subgroup.zpowers_le.2 hyC) hg with ⟨l, hl, hgl⟩ | ⟨l, hl, hgl⟩
-  · rcases mem_zpowers_of_two hy2 hl with h | h
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements hy2 hl with h | h
     · left
       have : g = 1 := Subtype.ext (by rw [hgl, h]; rfl)
       rw [this, map_one]
     · right; right; left
       have : g = ⟨y, hyC⟩ := Subtype.ext (by rw [hgl, h])
       rw [this, bar_of_mem hyC]
-  · rcases mem_zpowers_of_two hy2 hl with h | h
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements hy2 hl with h | h
     · right; left
       have : g = ⟨x, hxC⟩ := Subtype.ext (by rw [hgl, h, mul_one])
       rw [this]
@@ -45,37 +49,11 @@ theorem mem_imgBar_pair {x y : G} (hx : orderOf x = 2) (hy2 : orderOf y = 2) (hx
 
 end Aux
 
-theorem pPrimeCore_eq_bot_of_quasisimple {S : Type*} [Group S] [Finite S] (hq : IsQuasisimple S)
-    (hZ : Nat.card ↥(center S) = 2) : pPrimeCore 2 S = ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq
-    (CFSG.pPrimeCore_normal : (pPrimeCore 2 S).Normal) with htop | hcen
-  · exfalso
-    obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center S)) 2 (by rw [hZ])
-    have hzO : (z : S) ∈ pPrimeCore 2 S := by rw [htop]; trivial
-    have hodd := odd_orderOf_of_mem_pPrimeCore hzO
-    rw [Subgroup.orderOf_coe, hz] at hodd
-    exact absurd hodd (by decide)
-  · rw [eq_bot_iff]
-    intro m hm
-    have hmc : m ∈ center S := hcen hm
-    have h1 : orderOf m ∣ 2 := by
-      have := Subgroup.orderOf_dvd_natCard (center S) hmc
-      rwa [hZ] at this
-    have h2 := odd_orderOf_of_mem_pPrimeCore hm
-    have : orderOf m = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-      · exact h
-      · rw [h] at h2; exact absurd h2 (by decide)
-    rw [orderOf_eq_one_iff.1 this]
-    exact Subgroup.one_mem _
-
 theorem not_isSolv2CompIn_of_quasisimple {X : Type} [Group X] [Finite X] {S L : Subgroup X}
     (hq : IsQuasisimple ↥S) (hZ : Nat.card ↥(center ↥S) = 2) : ¬ IsSolv2CompIn S L := by
   classical
   rintro ⟨Lb, hsub, ⟨e⟩, -⟩
-  have hO : pPrimeCore 2 ↥S = ⊥ := pPrimeCore_eq_bot_of_quasisimple hq hZ
+  have hO : pPrimeCore 2 ↥S = ⊥ := OddStandard.GlueAlt.pPrimeCore_eq_bot_of_card_center_two hq hZ
   let eQ : (↥S ⧸ pPrimeCore 2 ↥S) ≃* ↥S :=
     (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
   have hQq : IsQuasisimple (↥S ⧸ pPrimeCore 2 ↥S) :=
@@ -83,7 +61,7 @@ theorem not_isSolv2CompIn_of_quasisimple {X : Type} [Group X] [Finite X] {S L : 
   have hQtop : IsComponent (⊤ : Subgroup (↥S ⧸ pPrimeCore 2 ↥S)) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQq,
       Subgroup.IsSubnormal.top⟩
-  have hsl : Group.IsSolvable SL(2, ZMod 3) := isSolvable_sl2_three (F := ZMod 3) (by simp)
+  have hsl : Group.IsSolvable SL(2, ZMod 3) := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three (K := ZMod 3) (by simp)
   rcases CFSG.LocalCores.component_subnormal_subgroup hQtop hsub with htop | hcomm
   · let φ : (↥S ⧸ pPrimeCore 2 ↥S) →* ↥Lb :=
       MonoidHom.codRestrict (MonoidHom.id _) Lb (fun q => htop (Subgroup.mem_top q))
@@ -96,7 +74,7 @@ theorem not_isSolv2CompIn_of_quasisimple {X : Type} [Group X] [Finite X] {S L : 
   · have hcent : (⊤ : Subgroup (↥S ⧸ pPrimeCore 2 ↥S)) ≤
         centralizer (Lb : Set (↥S ⧸ pPrimeCore 2 ↥S)) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
-    obtain ⟨s, t, hst⟩ := sl2_not_comm (ZMod 3)
+    obtain ⟨s, t, hst⟩ := sl2_noncomm (ZMod 3)
     apply hst
     apply e.symm.injective
     have h1 := Subgroup.mem_centralizer_iff.1 (hcent (Subgroup.mem_top ((e.symm s : ↥Lb) :
@@ -170,7 +148,7 @@ theorem exists_adm_of_split1_three {x : G} {K A : Subgroup G} {F' : Type} [Field
   have hSx : centralizer ({xbar x} : Set (CentralizerBar x)) ⊓ imgBar x K = imgBar x K :=
     inf_eq_right.2 fun g _ => Subgroup.mem_centralizer_singleton_iff.2 (xbar_comm x g)
   have hSpc : IsPCompIn 2 (imgBar x K) (imgBar x K) := by
-    have hO := pPrimeCore_eq_bot_of_quasisimple hSq hSZ
+    have hO := OddStandard.GlueAlt.pPrimeCore_eq_bot_of_card_center_two hSq hSZ
     refine ⟨le_rfl, ?_⟩
     rw [Subgroup.subgroupOf_self]
     exact isPComponent_of_pPrimeCore_eq_bot hO inferInstance

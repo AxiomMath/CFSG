@@ -136,13 +136,6 @@ theorem TwoQuot.of_isPGroup {p : ℕ} {L : Type*} [Group L] (E : Subgroup L) (hE
     TwoQuot p L E :=
   ⟨E, hE, MonoidHom.id _, Function.surjective_id⟩
 
-theorem isPGroup_two_of_sq_eq_one {L : Type*} [Group L] (E : Subgroup L)
-    (hE : ∀ x ∈ E, x ^ 2 = 1) : IsPGroup 2 E := by
-  intro g
-  exact ⟨1, by
-    apply Subtype.ext
-    simpa using hE g g.2⟩
-
 end CFSG.RankThree.PartTwo.Sec4.L34Odd
 
 end

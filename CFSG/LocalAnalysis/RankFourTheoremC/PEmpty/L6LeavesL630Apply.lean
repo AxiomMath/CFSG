@@ -4,15 +4,16 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Steps
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Group
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630
 
 open CFSG.Open Subgroup
-open CFSG.LocalAnalysis.RankThreeTheoremC
-  (smallRankS smallRankR smallRankF smallRankD smallRankIsQ8D8 smallRankCenter Lemma628Concl
-    Lemma629Concl SmallRankSylowTwo centralizer_singleton_le_normalizer_zpowers)
+open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankS smallRankR smallRankF smallRankD
+  smallRankIsQ8D8 smallRankCenter Lemma628Concl Lemma629Concl SmallRankSylowTwo)
 
 section Helpers
 
@@ -44,31 +45,6 @@ theorem conj_mem_centralizer_singleton_iff {g x h : G} (hgx : g * x = x * g) :
       _ = x * g * h * g⁻¹ := by rw [hgx]
       _ = x * (g * h * g⁻¹) := by group
 
-theorem mem_normalizer_centralizer_singleton {g x : G} (hgx : g * x = x * g) :
-    g ∈ normalizer ((centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  exact (conj_mem_centralizer_singleton_iff hgx).symm
-
-theorem mem_normalizer_inf_of {T C : Subgroup G} {g : G} (hT : g ∈ normalizer (T : Set G))
-    (hC : g ∈ normalizer (C : Set G)) : g ∈ normalizer ((T ⊓ C : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hT hC ⊢
-  intro h
-  show h ∈ T ⊓ C ↔ g * h * g⁻¹ ∈ T ⊓ C
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact ⟨fun ⟨a, b⟩ => ⟨(hT h).1 a, (hC h).1 b⟩, fun ⟨a, b⟩ => ⟨(hT h).2 a, (hC h).2 b⟩⟩
-
-theorem conj_mem_centralizer_of_mem_normalizer {F : Subgroup G} {g k : G}
-    (hg : g ∈ normalizer (F : Set G)) (hk : k ∈ centralizer (F : Set G)) :
-    g * k * g⁻¹ ∈ centralizer (F : Set G) := by
-  rw [mem_centralizer_iff]
-  intro a ha
-  have ha' : g⁻¹ * a * g ∈ F := (Subgroup.mem_normalizer_iff''.mp hg a).mp ha
-  have h1 : (g⁻¹ * a * g) * k = k * (g⁻¹ * a * g) := mem_centralizer_iff.mp hk _ ha'
-  calc a * (g * k * g⁻¹) = g * ((g⁻¹ * a * g) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1]
-    _ = (g * k * g⁻¹) * a := by group
-
 end Helpers
 
 section Inf
@@ -87,7 +63,7 @@ theorem inf_centralizer_eq_bot_of_inverts {F R : Subgroup G} {f : ℕ} (hf : f.P
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     rw [Subgroup.mem_inf] at hn ⊢
     exact ⟨R.mul_mem (R.mul_mem g.2 hn.1) (R.inv_mem g.2),
-      conj_mem_centralizer_of_mem_normalizer (hRN g.2) hn.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hRN g.2) hn.2⟩
   have hKne : (R ⊓ centralizer (F : Set G)).subgroupOf R ≠ ⊥ := by
     intro h
     apply hne
@@ -145,7 +121,7 @@ theorem zpowers_le_normalizer_smallRankS {p : ℕ} {P : Sylow p G} {M : Subgroup
   rw [zpowers_le]
   have hzT : z ∈ normalizer (T : Set G) := hT.normalized hz.mem
   have hxz : z * x = x * z := (mem_centralizer_iff.mp hz.centralizes x hx).symm
-  exact mem_normalizer_inf_of hzT (mem_normalizer_centralizer_singleton hxz)
+  exact WeakClosure81.seven_twelve_root_mem_normalizer_inf hzT (mem_normalizer_centralizer_singleton hxz)
 
 omit [Finite G] in
 theorem smallRankR_eq_comm (x z : G) (T : Subgroup G) :
@@ -243,14 +219,14 @@ theorem centralizer_singleton_le_of_involution {M : Subgroup G}
   have hcx : x ∈ centralizer ({c} : Set G) := mem_centralizer_singleton_iff.mpr hxc
   have hcz : z ∈ centralizer ({c} : Set G) := mem_centralizer_singleton_iff.mpr hzc
   have hBH : zpowers x ⊔ zpowers z ≤ normalizer ((zpowers c : Subgroup G) : Set G) :=
-    sup_le (zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers c hcx))
-      (zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers c hcz))
+    sup_le (zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers c hcx))
+      (zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers c hcz))
   have hTwo : IsTwoLocal (normalizer ((zpowers c : Subgroup G) : Set G)) :=
     ⟨zpowers c, hne, hp2, rfl⟩
   have hH : normalizer ((zpowers c : Subgroup G) : Set G) ≤ M :=
     h614 _ hTwo hBH ⟨zpowers c, le_inf le_normalizer (zpowers_le.mpr hcM), hne, hp2, hBH⟩
   intro g hg
-  exact hH (centralizer_singleton_le_normalizer_zpowers c hg)
+  exact hH (ggCentralizer_le_normalizer_zpowers c hg)
 
 end Steps
 
@@ -348,7 +324,7 @@ theorem stepApplyI2026_holds :
     calc z * c = z * c * z⁻¹ * z := by group
       _ = c * z := by rw [hzc]
   have hxc : x * c = c * x := (mem_centralizer_singleton_iff.mp (hR_le_Cx hcR)).symm
-  have hcM : c ∈ M := pCoreOf_le_self 2 M (hRM hcR)
+  have hcM : c ∈ M := RankThreeUC.Section5.uc59_pCoreOf_le 2 M (hRM hcR)
   have hC_c : centralizer ({c} : Set G) ≤ M :=
     centralizer_singleton_le_of_involution hL.prop614 hc2 hc1 hcM hxc hzc'
   have hψapp : ∀ (g : N) (a : F), ((ψ g a : F) : G) = (g : G) * (a : G) * (g : G)⁻¹ :=
@@ -373,7 +349,7 @@ theorem stepApplyI2026_holds :
         _ = (a : G) := by group
   have hCn : (C.subgroupOf N).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using conj_mem_centralizer_of_mem_normalizer g.2 hn⟩
+    simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer g.2 hn⟩
   have hodd' : Odd (Nat.card (C.subgroupOf N)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hC_le_N).toEquiv]
     exact hodd
@@ -446,7 +422,7 @@ theorem stepApplyI2026_holds :
   have hpc_conj : ∀ m : N, (m : G) ∈ M → ∀ h : N, (h : G) ∈ pCoreOf 2 M →
       ((m * h * m⁻¹ : N) : G) ∈ pCoreOf 2 M := by
     intro m hm h hh
-    have := (pCoreOf_subgroupOf_normal 2 M).conj_mem (⟨(h : G), pCoreOf_le_self 2 M hh⟩ : M)
+    have := (StandardType.pCoreOf_normal_subgroupOf' 2 M).conj_mem (⟨(h : G), RankThreeUC.Section5.uc59_pCoreOf_le 2 M hh⟩ : M)
       (Subgroup.mem_subgroupOf.mpr hh) (⟨(m : G), hm⟩ : M)
     rw [Subgroup.mem_subgroupOf] at this
     simpa using this
@@ -466,7 +442,7 @@ theorem stepApplyI2026_holds :
     (pCoreOf_isPGroup 2 M).to_inf_left
   have hWp2 : IsPGroup 2 W := hpN.comap_subtype
   have hWψp2 : IsPGroup 2 Wψ := hWp2.map ψ
-  have hWψ_core : Wψ ≤ pCoreOf 2 ψ.range := le_pCoreOf hWψ_le hWn hWψp2
+  have hWψ_core : Wψ ≤ pCoreOf 2 ψ.range := WeakClosure81.le_pCoreOf_of_isPGroup_of_normal hWψ_le hWn hWψp2
   have hR1_core : (R.subgroupOf N).map ψ ≤ pCoreOf 2 ψ.range :=
     (Subgroup.map_mono hR1).trans hWψ_core
   have hcommN : ⁅R.subgroupOf N, zpowers z1⁆ = R.subgroupOf N := by

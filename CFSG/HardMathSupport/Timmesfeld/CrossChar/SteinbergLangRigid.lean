@@ -128,7 +128,7 @@ theorem steinbergLang_noFrobeniusInner (hτ : τ ≠ .G2) (hp : p.Prime)
         (((pinnedData τ (Pi.single j₁ 1)).2.2 : AlgebraicClosure K) *
           algebraMap K (AlgebraicClosure K) t) * (z * g₁)⁻¹ := by
     intro t
-    rw [hρ, sl2_map_uSL, ← rootSL2_single, rootSL2_uSL_eq, zsmul_eq_mul]
+    rw [hρ, E6GraphLevi.map_uSL, ← rootSL2_single, rootSL2_uSL_eq, zsmul_eq_mul]
     group
   have hεL : ((pinnedData τ (Pi.single j₁ 1)).2.2 : AlgebraicClosure K) ≠ 0 := by
     rcases pinnedSign_eq τ (Pi.single j₁ 1 : Fin τ.rank → ℤ) with h | h <;> rw [h] <;> simp

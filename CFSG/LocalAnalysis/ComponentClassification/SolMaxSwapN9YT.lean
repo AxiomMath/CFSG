@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9YB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9YO
 public import CFSG.RankThree.PartOne.SPOR.Final
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9B
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -62,7 +63,7 @@ theorem Setting.t2_false (hF : FiveCat.FivePumpUpInput)
     have hsec := a9_section_of_action hS hq hna.catalog hG φ hφ hker
     have hd9 : 181440 ∣ Nat.card (↥N₁ ⧸ Open.fusionZStar ↥N₁) := by
       have h := hsec.card_dvd
-      rwa [card_alt_nine] at h
+      rwa [card_alt9] at h
     exact FiveCat.FivePumpNonAlt.not_dvd_a9 hna hd9
 
 theorem Setting.t3_false (hF : FiveCat.FiveTwoLayerInput)
@@ -101,7 +102,7 @@ theorem Setting.t3_false (hF : FiveCat.FiveTwoLayerInput)
   · exact hU _ hU45 hsec
   · have hd9 : 181440 ∣ Nat.card (↥N₁ ⧸ Open.fusionZStar ↥N₁) := by
       have h := hsec.card_dvd
-      rwa [card_alt_nine] at h
+      rwa [card_alt9] at h
     exact hnd hd9
 
 end Exotic

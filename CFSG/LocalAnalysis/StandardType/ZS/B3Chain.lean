@@ -33,18 +33,18 @@ theorem b3Chain_apply {U : Type} [AddCommGroup U] [Module (ZMod p) U]
   have h1 : i0.succAbove 1 ≠ i0 := Fin.succAbove_ne i0 1
   have h2 : i0.succAbove 2 ≠ i0 := Fin.succAbove_ne i0 2
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis,
-      ite_eq_right h02, Units.val_one, one_smul, permMap_apply_basis,
-      Equiv.swap_apply_of_ne_of_ne h01 h02, permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis,
-      ite_eq_right h12, Units.val_one, one_smul, permMap_apply_basis, Equiv.swap_apply_left,
-      permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
-  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis, ite_eq_left rfl,
-      Units.val_neg, Units.val_one, neg_one_smul, map_neg, permMap_apply_basis,
-      Equiv.swap_apply_right, map_neg, permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis,
-      ite_eq_right (Ne.symm h2), Units.val_one, one_smul, permMap_apply_basis,
-      Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2), permMap_apply_basis,
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, wMon_diagMap_apply,
+      ite_eq_right h02, Units.val_one, one_smul, HdRo7C.hdRo7CGenAux_permMap_apply,
+      Equiv.swap_apply_of_ne_of_ne h01 h02, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, wMon_diagMap_apply,
+      ite_eq_right h12, Units.val_one, one_smul, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_left rfl,
+      Units.val_neg, Units.val_one, neg_one_smul, map_neg, HdRo7C.hdRo7CGenAux_permMap_apply,
+      Equiv.swap_apply_right, map_neg, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right]
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp, wMon_diagMap_apply,
+      ite_eq_right (Ne.symm h2), Units.val_one, one_smul, HdRo7C.hdRo7CGenAux_permMap_apply,
+      Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2), HdRo7C.hdRo7CGenAux_permMap_apply,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h0) (Ne.symm h1)]
 
 private theorem b3Chain_index_ne (i0 : Fin 4) :
@@ -69,14 +69,14 @@ private theorem b3Chain_pair12_apply_basis {U : Type} [AddCommGroup U] [Module (
   dsimp only
   obtain ⟨h01, h02, h12, h0, h1, h2⟩ := b3Chain_index_ne i0
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [mul_apply_eq_comp, permMap_apply_basis,
-      Equiv.swap_apply_of_ne_of_ne h01 h02, permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_left,
-      permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
-  · rw [mul_apply_eq_comp, permMap_apply_basis, Equiv.swap_apply_right,
-      permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [mul_apply_eq_comp, permMap_apply_basis,
-      Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2), permMap_apply_basis,
+  · rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply,
+      Equiv.swap_apply_of_ne_of_ne h01 h02, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
+  · rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
+  · rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right]
+  · rw [mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply,
+      Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2), HdRo7C.hdRo7CGenAux_permMap_apply,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h0) (Ne.symm h1)]
 
 private theorem b3Chain_pair23_apply_basis {U : Type} [AddCommGroup U] [Module (ZMod p) U]
@@ -89,14 +89,14 @@ private theorem b3Chain_pair23_apply_basis {U : Type} [AddCommGroup U] [Module (
   dsimp only
   obtain ⟨h01, h02, h12, -, h1, h2⟩ := b3Chain_index_ne i0
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h02, Units.val_one, one_smul,
-      permMap_apply_basis, Equiv.swap_apply_of_ne_of_ne h01 h02]
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h12, Units.val_one, one_smul,
-      permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_left rfl, Units.val_neg, Units.val_one,
-      neg_one_smul, map_neg, permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right (Ne.symm h2), Units.val_one,
-      one_smul, permMap_apply_basis,
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_right h02, Units.val_one, one_smul,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_of_ne_of_ne h01 h02]
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_right h12, Units.val_one, one_smul,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_left rfl, Units.val_neg, Units.val_one,
+      neg_one_smul, map_neg, HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right]
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_right (Ne.symm h2), Units.val_one,
+      one_smul, HdRo7C.hdRo7CGenAux_permMap_apply,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h1) (Ne.symm h2)]
 
 private theorem b3Chain_pair13_apply_basis {U : Type} [AddCommGroup U] [Module (ZMod p) U]
@@ -109,15 +109,15 @@ private theorem b3Chain_pair13_apply_basis {U : Type} [AddCommGroup U] [Module (
   dsimp only
   obtain ⟨h01, h02, h12, h0, h1, h2⟩ := b3Chain_index_ne i0
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h02, Units.val_one, one_smul,
-      permMap_apply_basis, Equiv.swap_apply_left]
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right h12, Units.val_one, one_smul,
-      permMap_apply_basis, Equiv.swap_apply_right]
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_left rfl, Units.val_neg, Units.val_one,
-      neg_one_smul, map_neg, permMap_apply_basis,
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_right h02, Units.val_one, one_smul,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_right h12, Units.val_one, one_smul,
+      HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_right]
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_left rfl, Units.val_neg, Units.val_one,
+      neg_one_smul, map_neg, HdRo7C.hdRo7CGenAux_permMap_apply,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h02) (Ne.symm h12)]
-  · rw [mul_apply_eq_comp, diagMap_apply_basis, ite_eq_right (Ne.symm h2), Units.val_one,
-      one_smul, permMap_apply_basis,
+  · rw [mul_apply_eq_comp, wMon_diagMap_apply, ite_eq_right (Ne.symm h2), Units.val_one,
+      one_smul, HdRo7C.hdRo7CGenAux_permMap_apply,
       Equiv.swap_apply_of_ne_of_ne (Ne.symm h0) (Ne.symm h1)]
 
 private theorem orderOf_b3Chain_pair12_basis {U : Type} [AddCommGroup U] [Module (ZMod p) U]
@@ -238,7 +238,7 @@ theorem b3Chain_cube {U : Type} [AddCommGroup U] [Module (ZMod p) U]
     diagMap p f (fun j => if j = i0.succAbove 2 then -1 else 1)
   clear_value g
   refine f.ext' fun k => ?_
-  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, diagMap_apply_basis]
+  rw [pow_three, mul_apply_eq_comp, mul_apply_eq_comp, wMon_diagMap_apply]
   rcases Fin.eq_self_or_eq_succAbove i0 k with rfl | ⟨j, rfl⟩
   · rw [hi, hi, hi, ite_eq_left rfl, Units.val_one, one_smul]
   · rw [ite_eq_right (Fin.succAbove_ne i0 j), Units.val_neg, Units.val_one, neg_one_smul]
@@ -314,11 +314,11 @@ private theorem eq_of_mem_span_of_commute_diagMap_sign {n : ℕ} {U : Type} [Add
   set z : U ≃ₗ[ZMod p] U := diagMap p f (fun j => if j = i0 then 1 else -1)
   have hzi : z (f i0) = f i0 := by
     change diagMap p f (fun j => if j = i0 then 1 else -1) (f i0) = f i0
-    rw [diagMap_apply_basis]
+    rw [wMon_diagMap_apply]
     simp
   have hzk : z (f k) = - f k := by
     change diagMap p f (fun j => if j = i0 then 1 else -1) (f k) = - f k
-    rw [diagMap_apply_basis, ite_eq_right hk]
+    rw [wMon_diagMap_apply, ite_eq_right hk]
     simp
   have hzs : z (s (f k)) = s (z (f k)) := by
     have h := congrArg (fun g : U ≃ₗ[ZMod p] U => g (f k)) hc.symm
@@ -349,7 +349,7 @@ private theorem fix_off_i0_of_commute_diagMap_sign {n : ℕ} {U : Type} [AddComm
   set z : U ≃ₗ[ZMod p] U := diagMap p f (fun j => if j = i0 then 1 else -1)
   have hzi : z (f i0) = f i0 := by
     change diagMap p f (fun j => if j = i0 then 1 else -1) (f i0) = f i0
-    rw [diagMap_apply_basis]
+    rw [wMon_diagMap_apply]
     simp
   have hzs : ∀ v, z (s v) = s (z v) := by
     intro v
@@ -371,9 +371,9 @@ private theorem eq_diagMap_sign_of_apply {U : Type} [AddCommGroup U]
     s = diagMap p f (fun j => if j = i0 then -1 else 1) := by
   refine f.ext' fun k => ?_
   rcases Fin.eq_self_or_eq_succAbove i0 k with rfl | ⟨j, rfl⟩
-  · rw [hi, diagMap_apply_basis]
+  · rw [hi, wMon_diagMap_apply]
     simp
-  · rw [hk _ (Fin.succAbove_ne i0 j), diagMap_apply_basis,
+  · rw [hk _ (Fin.succAbove_ne i0 j), wMon_diagMap_apply,
       ite_eq_right (Fin.succAbove_ne i0 j)]
     simp
 

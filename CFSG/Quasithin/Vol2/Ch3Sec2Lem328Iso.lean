@@ -83,23 +83,6 @@ theorem zornQ_faithful {Γ : Subgroup (quasithinZorn F ≃ₗ[F] quasithinZorn F
 
 end Zorn
 
-theorem altLift7_injective : Function.Injective altLift7 := by
-  intro σ τ hστ
-  have h1 := congrArg Subtype.val hστ
-  apply Subtype.ext
-  exact Equiv.Perm.viaEmbeddingHom_injective _ h1
-
-theorem a7Four_faithful
-    (α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :
-    (FFModel.a7Four α).Faithful := by
-  intro σ hσ
-  have h1 : (⟨α (altLift7 σ), Subgroup.mem_top _⟩ :
-      ↥(⊤ : Subgroup (Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)))) = 1 :=
-    natAct_faithful ⊤ _ fun m => Subgroup.mem_bot.1 (hσ m trivial)
-  have h2 : α (altLift7 σ) = 1 := congrArg Subtype.val h1
-  rw [MulEquiv.map_eq_one_iff] at h2
-  exact altLift7_injective (h2.trans (map_one altLift7).symm)
-
 section SL
 
 variable {n : ℕ}
@@ -164,10 +147,6 @@ end SL
 
 section PSL2
 
-theorem statedScalars_subgroupOf_eq_bot {K : Type} [Field K] [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
-
 theorem lieModel_psl_two_of_mulEquiv {X : Type} [Group X] [Nontrivial X] (hX : Group.IsPerfect X)
     {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (e : X ≃* ↥(StatedSL 2 K)) : LieModel X .PSL 2 2 n := by
@@ -210,7 +189,7 @@ theorem lieModel_psl_two_of_mulEquiv {X : Type} [Group X] [Nontrivial X] (hX : G
     rw [‹2 ^ n = 3›] at this
     exact absurd this (by decide)
   · exact (QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq statedScalars_subgroupOf_eq_bot.symm))
+      (QuotientGroup.quotientMulEquivOfEq StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot.symm))
 
 end PSL2
 
@@ -250,81 +229,6 @@ end Card
 section NaturalTwo
 
 variable {V : Type*} [CommGroup V]
-
-theorem eq_top_of_binaryNaturalSL_one {H : Subgroup (MulAut V)} {n : ℕ}
-    (h : BinaryNaturalSL H ⊤ ⊥ n 1) : H = ⊤ := by
-  obtain ⟨K, _, _, hK, π, -, -, -, -, -, -, -, β, hβs, hβk, hβe⟩ := h
-  rw [pow_one] at hK
-  have hK01 : ∀ c : K, c = 0 ∨ c = 1 := by
-    intro c
-    set ε := ringEquivZModTwo hK
-    have h2 : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
-    rcases h2 (ε c) with h0 | h1
-    · exact Or.inl (ε.injective (h0.trans (map_zero ε).symm))
-    · exact Or.inr (ε.injective (h1.trans (map_one ε).symm))
-  have hβi : Function.Injective β := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    exact Subtype.ext (Subgroup.mem_bot.1 ((hβk u).1 hu))
-  let b : V ≃* Multiplicative (Fin n → K) :=
-    Subgroup.topEquiv.symm.trans ((MulEquiv.ofBijective β ⟨hβi, hβs⟩).trans (topBotEquiv _))
-  have hb : ∀ v : V, topBotEquiv _ (β ⟨v, trivial⟩) = b v := fun v => rfl
-  have hbe : ∀ (γ : ↥(StatedSL n K)) (v : V),
-      b (((π γ : ↥H) : MulAut V) v) = natAct (StatedSL n K) γ (b v) := by
-    intro γ v
-    have h1 : β ⟨v, trivial⟩ = QuotientGroup.mk
-        (⟨b v, trivial⟩ : ↥(⊤ : Subgroup (Multiplicative (Fin n → K)))) := by
-      apply (topBotEquiv _).injective
-      exact hb v
-    have h2 := congrArg (topBotEquiv _) (hβe γ ⟨v, trivial⟩ ⟨b v, trivial⟩ trivial trivial h1)
-    exact (hb _).symm.trans h2
-  rw [eq_top_iff]
-  intro φ _
-  let f : Multiplicative (Fin n → K) ≃* Multiplicative (Fin n → K) := b.symm.trans (φ.trans b)
-  let E : (Fin n → K) ≃ₗ[K] (Fin n → K) :=
-    { toFun := fun x => Multiplicative.toAdd (f (Multiplicative.ofAdd x))
-      invFun := fun x => Multiplicative.toAdd (f.symm (Multiplicative.ofAdd x))
-      map_add' := fun x y => by
-        simp only [ofAdd_add, map_mul]
-        rfl
-      map_smul' := fun c x => by
-        rcases hK01 c with rfl | rfl
-        · simp only [zero_smul, ofAdd_zero, map_one, toAdd_one, RingHom.id_apply]
-        · simp only [one_smul, RingHom.id_apply]
-      left_inv := fun x => by simp
-      right_inv := fun x => by simp }
-  set M : Matrix (Fin n) (Fin n) K := LinearMap.toMatrix' (E : (Fin n → K) →ₗ[K] (Fin n → K))
-  set M' : Matrix (Fin n) (Fin n) K :=
-    LinearMap.toMatrix' (E.symm : (Fin n → K) →ₗ[K] (Fin n → K))
-  have hMM' : M * M' = 1 := by
-    rw [← LinearMap.toMatrix'_comp]
-    have : (E : (Fin n → K) →ₗ[K] (Fin n → K)) ∘ₗ (E.symm : (Fin n → K) →ₗ[K] (Fin n → K)) =
-        LinearMap.id := by ext x; simp
-    rw [this, LinearMap.toMatrix'_id]
-  have hM'M : M' * M = 1 := by
-    rw [← LinearMap.toMatrix'_comp]
-    have : (E.symm : (Fin n → K) →ₗ[K] (Fin n → K)) ∘ₗ (E : (Fin n → K) →ₗ[K] (Fin n → K)) =
-        LinearMap.id := by ext x; simp
-    rw [this, LinearMap.toMatrix'_id]
-  let g : Matrix.GeneralLinearGroup (Fin n) K := ⟨M, M', hMM', hM'M⟩
-  have hdet : (M : Matrix (Fin n) (Fin n) K).det = 1 := by
-    rcases hK01 M.det with h0 | h1
-    · exfalso
-      have := congrArg Matrix.det hMM'
-      rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
-      exact zero_ne_one this
-    · exact h1
-  have hg : g ∈ StatedSL n K := Subgroup.subset_closure hdet
-  have hφ : ((π ⟨g, hg⟩ : ↥H) : MulAut V) = φ := by
-    refine MulEquiv.ext fun v => b.injective ?_
-    rw [hbe]
-    show Multiplicative.ofAdd (M.mulVec (Multiplicative.toAdd (b v))) = b (φ v)
-    rw [LinearMap.toMatrix'_mulVec]
-    show Multiplicative.ofAdd (Multiplicative.toAdd (f (Multiplicative.ofAdd
-      (Multiplicative.toAdd (b v))))) = b (φ v)
-    simp [f]
-  rw [← hφ]
-  exact (π ⟨g, hg⟩).2
 
 end NaturalTwo
 

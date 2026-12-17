@@ -8,18 +8,13 @@ public import CFSG.Timmesfeld.RankTwo.SimplyLaced
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
-public import CFSG.LieType.TitsSimplicity
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -79,16 +74,6 @@ theorem exists_a3_ctFamily {θ₀ θ₁ : SL(3, Fld) →* K} {a b c : Fin D.rank
   · intro i j hij A B
     fin_cases i <;> fin_cases j <;>
       first | exact absurd hij (by decide) | exact (hcomm A B).eq
-
-private theorem q2nPE_weylMat :
-    ((CFSG.LieType.Steinberg.sl2Upper 1 * CFSG.LieType.Steinberg.sl2Lower (-1) *
-      CFSG.LieType.Steinberg.sl2Upper 1 : SL(2, Fld)) : Matrix (Fin 2) (Fin 2) Fld) =
-      !![0, 1; -1, 0] := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [CFSG.LieType.Steinberg.sl2Upper, CFSG.LieType.Steinberg.sl2Lower,
-      Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem conj_blockSL2_weyl_tv02 [CharP Fld 2] (t : Fld) :
     blockSL2 Fld 3 2 (CFSG.LieType.Steinberg.sl2Upper 1 * CFSG.LieType.Steinberg.sl2Lower (-1) *

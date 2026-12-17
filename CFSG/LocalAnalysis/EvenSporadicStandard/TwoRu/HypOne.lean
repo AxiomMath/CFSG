@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOnePrelude
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
 public import CFSG.Sporadic.Schreier.RuOddCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +37,7 @@ theorem fourClassesLarge_centralizerIn :
 
 theorem hypothesisOne_P :
     HypothesisOne ruP := by
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot center_ruP) (fun α => ?_)
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot center_ruP) (fun α => ?_)
     fun y hy => ?_
   · obtain ⟨g, hg⟩ := conj_bijective.2 α
     exact ⟨g, hg.symm⟩

@@ -35,14 +35,14 @@ theorem finrank_range_diag_sub_one (c : ι → K) (D : (ι →₀ K) →ₗ[K] (
       have hb' : c b ≠ 1 := hb
       refine ⟨(c b - 1)⁻¹ • Finsupp.single b 1, ?_⟩
       ext b'
-      simp only [LinearMap.sub_apply, one_apply_eq_self, Finsupp.coe_sub, Pi.sub_apply, hD,
-        Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+      simp only [LinearMap.sub_apply, one_apply_eq_self, FunLike.coe_sub, Pi.sub_apply, hD,
+        smul_apply, Finsupp.single_apply, smul_eq_mul]
       by_cases h : b = b'
       · subst h
         simp only [ite_true, mul_one]
         have : c b - 1 ≠ 0 := sub_ne_zero.2 hb'
         field_simp
-      · simp [h]
+      · simp [Ne.symm h]
   rw [hrange, (Finsupp.supportedEquivFinsupp (M := K) (R := K) {b | c b ≠ 1}).finrank_eq,
     Module.finrank_finsupp_self, Nat.card_eq_fintype_card]
   rfl

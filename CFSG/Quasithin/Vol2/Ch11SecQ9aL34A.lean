@@ -80,11 +80,6 @@ theorem s0_ne_one : s0 ≠ 1 := fun h =>
   s0Mat_ne_one (congrArg (fun g : SpecialLinearGroup (Fin 3) F4 =>
     (g : Matrix (Fin 3) (Fin 3) F4)) h)
 
-theorem card_SL3F4 : Nat.card (SpecialLinearGroup (Fin 3) F4) = 60480 := by
-  rw [CFSG.OrderReductions.LinearOrders.card_specialLinear F4 3 (by norm_num),
-    Nat.card_eq_fintype_card, F4.card]
-  decide
-
 theorem eq_zpowers_of_sylow {u : SpecialLinearGroup (Fin 3) F4} (hu5 : u ^ 5 = 1) (hu1 : u ≠ 1)
     (P : Sylow 5 (SpecialLinearGroup (Fin 3) F4)) (hP : Subgroup.zpowers u ≤ P) :
     (P : Subgroup (SpecialLinearGroup (Fin 3) F4)) = Subgroup.zpowers u := by
@@ -92,7 +87,7 @@ theorem eq_zpowers_of_sylow {u : SpecialLinearGroup (Fin 3) F4} (hu5 : u ^ 5 = 1
   have ho : orderOf u = 5 := orderOf_eq_prime hu5 hu1
   have hzc : Nat.card (Subgroup.zpowers u) = 5 := by rw [Nat.card_zpowers, ho]
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup
-  have hdvd : Nat.card P ∣ 60480 := card_SL3F4 ▸ Subgroup.card_subgroup_dvd_card _
+  have hdvd : Nat.card P ∣ 60480 := EvenSmallLie.UnitarySix.YamadaSec3.card_SL3F4 ▸ Subgroup.card_subgroup_dvd_card _
   have hk1 : k ≤ 1 := by
     by_contra hk2
     have h25 : 5 ^ 2 ∣ 60480 := (pow_dvd_pow 5 (by omega)).trans (hk ▸ hdvd)

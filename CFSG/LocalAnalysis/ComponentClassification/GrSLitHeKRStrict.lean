@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeDB
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeEnd
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
 public import CFSG.Sporadic.HeldB.OuterFixedCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,12 +31,12 @@ theorem exists_conj_of_card_ne {S : Type*} [Group S] (e : S ≃* Blueprint.Nativ
   · exact ⟨1, mul_one 1, by rw [h1, map_one]⟩
   have hα2 : orderOf α = 2 := orderOf_eq_prime (by rw [sq]; exact hα) h1
   have hβ : orderOf (MulAut.congr θ α) = 2 := by
-    rw [CFSG.Sporadic.HeldB.orderOf_congr, hα2]
+    rw [gdf_orderOf_congr, hα2]
   by_cases hinn : MulAut.congr θ α ∈ (MulAut.conj : heP →* MulAut heP).range
   · obtain ⟨s, hs⟩ := (congr_mem_range_conj_iff θ α).mp hinn
     refine ⟨s, ?_, hs.symm⟩
-    apply CFSG.Sporadic.HeldB.conj_injective_of_center
-      (center_eq_bot_of_mulEquiv θ heP_center_eq_bot)
+    apply conj_injective_of_center_bot
+      (GorensteinWalter.center_eq_bot_of_mulEquiv θ heP_center_eq_bot)
     rw [map_mul, hs, hα, map_one]
   · exfalso
     apply hcard
@@ -101,7 +106,7 @@ theorem exists_twoA_of_strict
   have hcN : c ∈ normalizer (N : Set X) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hNc]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hNc]
   set α : MulAut N := N.normalizerMonoidHom ⟨c, hcN⟩ with hαdef
   have hαapp : ∀ x : N, ((α x : N) : X) = c * x * c⁻¹ := fun x => rfl
   have hαα : α * α = 1 := MulEquiv.ext fun x => Subtype.ext (by
@@ -111,7 +116,7 @@ theorem exists_twoA_of_strict
   have hfixN : FixedCommutingProduct.fixedSubgroup α =
       (N ⊓ centralizer ({c} : Set X)).subgroupOf N := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx

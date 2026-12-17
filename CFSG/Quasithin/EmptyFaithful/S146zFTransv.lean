@@ -29,7 +29,7 @@ theorem isFFModule_tilde_of_offender (h : HypF91 T V L V₁ Vp H) {B : Subgroup 
   have hA2 : IsA2 (autOn (tildeOf V₁ H) (tildeOf V₁ (conjClosure Vp H)))
       (autOn (tildeOf V₁ B) (tildeOf V₁ (conjClosure Vp H))) := by
     refine ⟨autOn_le_autOn _ (secImg_mono hBH), ?_, isElemAbelian2_autOn hŨ hBt hn⟩
-    refine autOn_ne_bot_of_not_le_centralizer hn ?_
+    refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle
     apply hnt
     intro b hb
@@ -85,7 +85,7 @@ theorem exists_ffOffender_of_transvection (h : HypF98 T V L V₁ Vp H) (s : F8Se
     hBL.trans ((pCoreOf_le 2 _).trans h.L₁T_le_H)
   have hUab := h.F911_3
   have hBel := isElemAbelian_conjSub (g := (g : G)⁻¹) hW
-  have hcardV₁' : Nat.card (conjSub (g : G)⁻¹ V₁) = 2 := (card_conjSub _ _).trans h.card_V₁
+  have hcardV₁' : Nat.card (conjSub (g : G)⁻¹ V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
   have hUconj : conjSub (g : G)⁻¹ (F8.Uγ Vp H (g : G)) = conjClosure Vp H := by
     rw [F8.Uγ, conjSub_conjSub_inv]
   have hBU : ⁅conjSub (g : G)⁻¹ W, conjClosure Vp H⁆ = conjSub (g : G)⁻¹ V₁ := by
@@ -122,9 +122,9 @@ theorem exists_ffOffender_of_transvection (h : HypF98 T V L V₁ Vp H) (s : F8Se
     have hpair := relIndex_eq_of_commutator_le (X := conjSub (g : G)⁻¹ W)
       (Y := conjClosure Vp H) hUab hcardV₁' hBU.le
       (fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>
-        (isElemAbelian_comm hBel (hV₁'B ha) hb).symm)
+        (StandardType.a8nr_comm_of_mem hBel (hV₁'B ha) hb).symm)
       (fun a ha => Subgroup.mem_centralizer_iff.mpr fun u hu =>
-        (isElemAbelian_comm hUab (hCU ha) hu).symm)
+        (StandardType.a8nr_comm_of_mem hUab (hCU ha) hu).symm)
     have hcM : centralizerMod V₁ (conjClosure Vp H) (conjSub (g : G)⁻¹ W) =
         conjClosure Vp H ⊓ Subgroup.centralizer (conjSub (g : G)⁻¹ W : Set G) := by
       ext x

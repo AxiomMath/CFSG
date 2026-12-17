@@ -35,7 +35,7 @@ theorem inf_le_pCoreOf (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (iS : Input1461
       (imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁)))
     hSyl.2.1.to_inf_left (q_hat_normalizes_U_sl2 S hred hF hF4 e1.symm hKle) hxT hxG ?_
   refine ⟨⟨_, Subgroup.mem_subgroupOf.mpr hxT, rfl⟩, ?_⟩
-  rw [← q_image_sup (le_of_mem_cComp hK₁) (le_of_mem_cComp hK₂), ← hKz]
+  rw [← imageOTwoQuot_sup (le_of_mem_cComp hK₁) (le_of_mem_cComp hK₂), ← hKz]
   exact ⟨⟨x, hxG⟩, Subgroup.mem_subgroupOf.mpr hxK, rfl⟩
 
 theorem commutator_mem_pCoreOf (h36 : A36ForSQTK) (hlist : SQTKList3Dvd) (iS : Input14614NoSz)
@@ -70,7 +70,7 @@ theorem isSylowTwoOf_inf_K₁ (S : Setting146 G T M) (hred : IsRedCE T M H PQ 5)
     (hKz : conjClosure (oTwoUpper H) (mcOf T) = K₁ ⊔ conjSub s K₁) :
     IsSylowTwoOf (T ⊓ K₁) K₁ := by
   have hTG : T ≤ mcOf T := hred.isHTM.1.1.trans (S.le_mcOf hred.isHTM)
-  have hT : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_le151 S.hyp.sylow hTG
+  have hT : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_isSylowTwo S.hyp.sylow hTG
   have hKzG : conjClosure (oTwoUpper H) (mcOf T) ≤ mcOf T := SBc13.kz_le_mcOf S hred
   have h1 : IsSylowTwoOf (T ⊓ conjClosure (oTwoUpper H) (mcOf T))
       (conjClosure (oTwoUpper H) (mcOf T)) :=

@@ -61,7 +61,7 @@ theorem eightTen_cases_of_natural (hX : CFSG.Open.IsKGroup ↥X) (hA : Asc81bHyp
     Subgroup.eq_bot_of_card_eq _ (card_center_barM_sup_eq_one hA' hLs hSL hm e)
   have hVS : blockV S L ≤ S := Coordinator.blockV_le hA hL hSL
   have hVN : L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) := Coordinator.sup_le_normalizer_blockV S L
-  have hV : CFSG.Open.IsElemAbelian 2 (blockV S L) := CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _
+  have hV : CFSG.Open.IsElemAbelian 2 (blockV S L) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   obtain ⟨θ, hNS, hAlt, hkerC, hsh⟩ := hN.exists_theta_section_shapes (Or.inr (by omega)) hVS hVN hV
   have hpS : pCoreOf 2 (L ⊔ S) ≤ S := Coordinator.twoCore_sup_le hA hL hSL
   have hkerP : ∀ m' : ↥(L ⊔ S), θ m' = 1 ↔ (m' : G) ∈ pCoreOf 2 (L ⊔ S) := by

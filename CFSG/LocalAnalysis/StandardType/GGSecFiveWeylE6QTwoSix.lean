@@ -44,7 +44,7 @@ theorem GGSecFiveE6QTwoCfg.card_bstar_eq_or_of_twA5
       (sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top) hψ)
   have hge : 3 ^ 5 ≤ Nat.card Bs := E6QTwo.three_pow_five_le_card hBs hNT hA hWeyl
   have hle : Nat.card Bs ≤ 3 ^ 6 :=
-    E6QTwo.card_le_three_pow_six_of_twA5 hK4 θ hperf hBs hxB hBL hBsN hI
+    E6QTwo.e6QTwoSixCardLeThreePowSix hK4 θ hperf hBs hxB hBL hBsN hI
   obtain ⟨k, hk⟩ := hBs.isPGroup.exists_card_eq
   rw [hk] at hge hle ⊢
   have hk5 : 5 ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).mp hge
@@ -70,7 +70,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_card_bstar_eq_three_pow_six
   obtain ⟨K', hWeyl⟩ := hC.exists_weylOfType_E6_sup
   obtain ⟨hperf, K, hfieldK, hfiniteK, θ, hK4, hBsN, hI⟩ :=
     exists_unitaryDatum_of_innerDiagOnLabel_twA5 hlab
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega (K := K) hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root (K := K) hK4
   have hBL : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
     inf_centralizer_eq_zpowers_of_elemAbelian Nat.prime_three hBs hxB hx1 hLx
       (fun S hSL hSp => hcyc S hSp hSL)
@@ -84,7 +84,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_card_bstar_eq_three_pow_six
     exact le_sup_left
   have hcardBin : Nat.card Bin = 3 ^ 5 := by
     rw [hBin, hM]
-    exact E6QTwo.card_inf_sup_centralizer_of_card_six hK4 θ hperf hBs hcard hxB hBL hBsN hI
+    exact E6QTwo.e6QTwoSixCardInfSupCentralizer hK4 θ hperf hBs hcard hxB hBL hBsN hI
   have hxC : x ∈ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
@@ -112,7 +112,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_card_bstar_eq_three_pow_six
   have hWcard : Nat.card (E6QTwo.e6Weyl hα) = 51840 := by
     rw [E6QTwo.card_e6Weyl_eq ι e hα he]
     rw [show Nat.card A₀ = Nat.card (CoxeterMatrix.E₆).Group from
-      (Nat.card_congr e.toEquiv).symm, card_coxeterE6_group]
+      (Nat.card_congr e.toEquiv).symm, OrthF3.ct_od2_card_coxeterE6]
   have hmem_e6 : ∀ ψ ∈ A₀, ggLin (p := 3) ι ψ ∈ E6QTwo.e6Weyl hα := by
     intro ψ hψ
     rw [← hmapA]
@@ -203,7 +203,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_card_bstar_eq_three_pow_six
     have h2 : ((ψg ⟨z, hz⟩ * (⟨z, hz⟩ : ↥Bs)⁻¹ : ↥Bs) : G) = g * z * g⁻¹ * z⁻¹ := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, hgψ]
     rwa [h2] at h1
-  have hxL : x ∉ L := E6QTwo.not_mem_of_conj_eq_inv_of_card_six hK4 θ hperf hBs hcard hxB hx1
+  have hxL : x ∉ L := E6QTwo.e6QTwoSixNotMemOfConjEqInv hK4 θ hperf hBs hcard hxB hx1
     hBL hBsN hI hLx hN hcyc hgx hgB
   have hZ2 : IsPGroup 2 (Subgroup.center L) :=
     E6QTwo.isPGroup_two_center_of_not_mem hK4 θ hperf hBs hxB hBL hstar hBsN hxL
@@ -225,7 +225,7 @@ theorem GGSecFiveE6QTwoCfg.false_of_card_bstar_eq_three_pow_six
     rw [hvadef, ggLin_apply_ofMul, hψaa, ofMul_inv, map_neg]
   have hgu : ∀ u, ∃ c : ZMod 3, ggLin (p := 3) ι ψa u - u = c • va := by
     intro u
-    have h := exists_smul_ggLin_sub_eq_of_forall_mem_zpowers (p := 3) ι
+    have h := E6QTwo.exists_smul_ggLin_sub_eq_of_mem_zpowers (p := 3) ι
       (fun x y => hBs.1.is_comm.comm x y) hψamod u
     rwa [hvadef]
   obtain ⟨s, hse6, hsvx⟩ := E6QTwo.exists_mem_e6Weyl_apply_eq_of_card_six hP hα hVcard hWcard hAle

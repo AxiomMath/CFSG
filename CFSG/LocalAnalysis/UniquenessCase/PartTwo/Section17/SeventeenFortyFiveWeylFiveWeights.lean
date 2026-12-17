@@ -2,6 +2,7 @@ module
 
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFivePhaseProps
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
 
 public section
 
@@ -240,9 +241,6 @@ private lemma exists_pow_of_pow31_eq_one {Ω : Type} [Field Ω] (τ : Ω ≃+* �
           simp
     _ = ((((ζμ.1 : Ωˣ) : Ω))) ^ c := by rw [Units.val_pow_eq_pow_val]
     _ = ζ ^ c := by rw [hζμ]
-
-private lemma factorial_dvd_24 {n : ℕ} (h : n ≤ 4) : Nat.factorial n ∣ 24 := by
-  interval_cases n <;> decide
 
 private lemma perm_pow_factorial_eq_one {α : Type*} [Fintype α] [DecidableEq α]
     (e : Equiv.Perm α) : e ^ Nat.factorial (Fintype.card α) = 1 := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.ThinCatalog.SporadicJ1
 public import CFSG.RankThree.PartOne.KLC.TriTorus
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.Quasithin.Background.A3Structure312Iso
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -54,7 +55,7 @@ theorem j2_exists_isElemAbelianOfRank_three_two
   obtain ⟨e⟩ := h
   have : Finite CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.fam_j2_simplicity.1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, -, hz, hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   obtain ⟨E, hE⟩ := exists_isElemAbelianOfRank_two
     (CFSG.RankThree.ThinCatalog.two_le_pRank_of_cubic_witness Nat.prime_three hx hz hzx hzy)
   exact ⟨E.map e.symm.toMonoidHom, IsElemAbelianOfRank.of_mulEquiv (e.symm.subgroupMap E) hE⟩

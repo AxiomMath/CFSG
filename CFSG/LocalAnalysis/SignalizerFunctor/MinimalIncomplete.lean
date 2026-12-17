@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.PrimeTransitivity
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerImageCompleteness
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerSpectrum
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerConditions
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -67,7 +70,7 @@ theorem minimal_incomplete_solvable_signalizer_local
     have kernel_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
       rank_large values conditions.coprime projection.ker kernel_compatible.1 kernel_compatible.2
     have actor_injective := actor_image_injective_of_coprime_kernel prime prime_prime projection
-      actor (elementary_abelian_isPGroup prime actor elementary) kernel_coprime
+      actor (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) kernel_coprime
     have actor_card := subgroup_image_card_of_injective projection actor actor_injective
     have quotient_conditions := solvable_signalizer_image_conditions prime rank prime_prime
       projection actor elementary actor_injective values conditions

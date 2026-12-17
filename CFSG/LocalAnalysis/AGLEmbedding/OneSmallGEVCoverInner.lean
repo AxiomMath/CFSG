@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVStarIa
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -99,14 +100,6 @@ theorem mem_inner_of_pRank_le_two {L : Type*} [Group L] [Finite L] {p : ℕ} [hp
     ring
   have h3 := CFSG.SectionRank.le_pRank hp.out.one_lt le_top hFel hFc
   omega
-
-theorem ne_bot_of_commutator_eq_self {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {T : Subgroup X} (hT : IsPGroup p T) (hc : ⁅T, T⁆ = T) : T = ⊥ := by
-  by_contra hne
-  have : Nontrivial T := (Subgroup.nontrivial_iff_ne_bot T).mpr hne
-  have : Group.IsPerfect T := Subgroup.isPerfect_iff.mpr hc
-  have : Group.IsNilpotent T := hT.isNilpotent
-  exact Group.IsPerfect.not_isSolvable T inferInstance
 
 theorem D1CompI.mem_sup_centralizer_of_comm (hK1 : KFactOneLie)
     (hU : KFactUnitarySylowStructure) {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G}

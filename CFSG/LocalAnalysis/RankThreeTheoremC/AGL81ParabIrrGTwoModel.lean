@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrGTwoLevi
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabIrrGTwoTorus
 import CFSG.GH74.GLS.Stage2.OddAut.HeisField
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -57,7 +58,7 @@ theorem g2_model_pow {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     (fun x hx => g2FieldHom_mem_rankOne σ i hx)
     (fun x hx => by rw [← map_inv]; exact g2FieldHom_mem_rankOne σ⁻¹ i hx)
     (fun u hu => g2FieldHom_mem_posUnipotentExcept σ i hu) hST hg hgL hh
-  obtain ⟨j, hj⟩ := isPGroup_pCoreOf A ⟨_, hmem⟩
+  obtain ⟨j, hj⟩ := ASVolI.burnsideI23x_pCoreOf_isPGroup A ⟨_, hmem⟩
   refine ⟨j, ?_⟩
   have key : MulAut.conj h * g2FieldHom K σ * MulAut.conj g =
       MulAut.conj (h * g2FieldHom K σ g * h⁻¹) * (MulAut.conj h * g2FieldHom K σ) := by

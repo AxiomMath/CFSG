@@ -6,6 +6,13 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFSp8
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSp82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Misc.Sp8N0.Final
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -45,39 +52,8 @@ theorem card_of_isSylowOf [Finite G] {p : ℕ} (hp : p.Prime) {H P : Subgroup G}
     exact Nat.card_pos.ne' h1.symm
   have hf : (P.relIndex H).factorization p = 0 :=
     Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop)
-  rw [← h1, Nat.factorization_mul hne (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply, hf,
+  rw [← h1, Nat.factorization_mul hne (pow_ne_zero _ hp.ne_zero), add_apply, hf,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same, zero_add, ha]
-
-theorem card_cen_conj (g x : G) : Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set G)) =
-    Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  have e : Subgroup.centralizer ({g * x * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom := by
-    ext y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-    constructor
-    · intro h
-      calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-        _ = x * (g⁻¹ * y * g) := by group
-    · intro h
-      calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-        _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-        _ = g * x * g⁻¹ * y := by group
-  rw [e, Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-theorem cen_sq_eq {x : G} (h3 : x ^ 3 = 1) :
-    Subgroup.centralizer ({x ^ 2} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have hx : (x ^ 2) ^ 2 = x := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, h3, one_mul, pow_one]
-    have := (Commute.pow_right (show Commute y (x ^ 2) from h) 2).eq
-    rwa [hx] at this
-  · intro h
-    exact (Commute.pow_right (show Commute y x from h) 2).eq
 
 end General
 
@@ -167,11 +143,9 @@ theorem fixCount_inv (g : H8) : fixCount g⁻¹ = fixCount g := by
     conv_lhs => rw [← h]
     rw [matS_mulVec_mulVec, inv_mul_cancel, map_one, Matrix.one_mulVec]
 
-theorem sp8E_pow_three : sp8E ^ 3 = 1 := CFSG.RankThree.PartTwo.Sec4.RonanK432.sp8E_pow_three
-
 theorem fixCount_e_sq : fixCount (sp8E ^ 2) = 64 := by
   have h : sp8E ^ 2 = sp8E⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, sp8E_pow_three]
+    rw [eq_inv_iff_mul_eq_one, ← pow_succ, CFSG.RankThree.PartTwo.Sec4.RonanK432.sp8E_pow_three]
   rw [h, fixCount_inv, fixCount_e]
 
 theorem mem_l1S_of_seven_dvd {w : H8} (hw : w ∈ E0) (h3 : orderOf w = 3)
@@ -187,7 +161,7 @@ theorem mem_l1S_of_seven_dvd {w : H8} (hw : w ∈ E0) (h3 : orderOf w = 3)
 theorem prod_conj_zz {w₁ w₂ : H8} {a₁ a₂ : ℕ} (ha₁ : a₁ < 8) (ha₂ : a₂ < 8)
     (e₁ : l1S.getD a₁ [] = codeS w₁) (e₂ : l1S.getD a₂ [] = codeS w₂) (hne : a₁ / 2 ≠ a₂ / 2) :
     ∃ n : H8, n * zz * n⁻¹ = w₁ * w₂ := by
-  have h := cert899104_parts.2.2.2.2
+  have h := KD.Sp8N0.cert899104_ok.2.2.2.2
   dsimp only [prodChk899104] at h
   simp only [List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at h
   have h' := (h a₁ ha₁ a₂ ha₂).resolve_left hne
@@ -197,7 +171,7 @@ theorem prod_conj_zz {w₁ w₂ : H8} {a₁ a₂ : ℕ} (ha₁ : a₁ < 8) (ha�
 
 theorem card_cen_one : Nat.card (Subgroup.centralizer ({(1 : H8)} : Set H8)) = 47377612800 := by
   rw [show Subgroup.centralizer ({(1 : H8)} : Set H8) = ⊤ by
-    ext y; simp [Subgroup.mem_centralizer_singleton_iff], Subgroup.card_top, card_H8]
+    ext y; simp [Subgroup.mem_centralizer_singleton_iff], Subgroup.card_top, CFSG.RankThree.PartTwo.Sec4.RonanK429F.Sp8.card_H8]
 
 theorem clause3_H8 {E : Subgroup H8} (hE : IsElemAb 3 4 E) {x₁ x₂ : H8} (h₁ : x₁ ∈ E)
     (h₂ : x₂ ∈ E)
@@ -209,7 +183,7 @@ theorem clause3_H8 {E : Subgroup H8} (hE : IsElemAb 3 4 E) {x₁ x₂ : H8} (h�
   obtain ⟨w₁, hw₁, rfl⟩ := h₁
   obtain ⟨w₂, hw₂, rfl⟩ := h₂
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hc₁ hc₂ hne ⊢
-  rw [card_cen_conj] at hc₁ hc₂
+  rw [nat_card_centralizer_conj] at hc₁ hc₂
   have hord : ∀ {w : H8}, w ∈ E0 →
       Nat.card (Subgroup.centralizer ({w} : Set H8)) = 2 ^ 9 * 3 ^ 5 * 5 * 7 → orderOf w = 3 := by
     intro w hw hc
@@ -234,8 +208,8 @@ theorem clause3_H8 {E : Subgroup H8} (hE : IsElemAb 3 4 E) {x₁ x₂ : H8} (h�
       simp only [zpow_two]
       group
   obtain ⟨n, hn⟩ := prod_conj_zz ha₁ ha₂ e₁ e₂ hlines
-  rw [show g * w₁ * g⁻¹ * (g * w₂ * g⁻¹) = g * (w₁ * w₂) * g⁻¹ by group, card_cen_conj, ← hn,
-    card_cen_conj, card_cen_zz]
+  rw [show g * w₁ * g⁻¹ * (g * w₂ * g⁻¹) = g * (w₁ * w₂) * g⁻¹ by group, nat_card_centralizer_conj, ← hn,
+    nat_card_centralizer_conj, card_cen_zz]
   norm_num
 
 theorem card_cen_e_seven : 7 ∣ Nat.card (Subgroup.centralizer ({sp8E} : Set H8)) := by
@@ -274,7 +248,7 @@ theorem conj_zz_of_card {x : H8} (h3 : orderOf x = 3)
     ∃ h : H8, h * zz * h⁻¹ = x := by
   obtain ⟨y, hy⟩ := exists_conj_E0 h3
   have hcw : Nat.card (Subgroup.centralizer ({y * x * y⁻¹} : Set H8)) = 2 ^ 5 * 3 ^ 4 * 5 := by
-    rw [card_cen_conj, hc]
+    rw [nat_card_centralizer_conj, hc]
   have hx : x = y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ := by group
   rcases E0_cases hy with h1 | ⟨-, -, n, -, hn | hn⟩ | ⟨-, n, -, hn⟩ | ⟨-, n, -, hn⟩ |
       ⟨-, n, -, hn⟩
@@ -282,23 +256,23 @@ theorem conj_zz_of_card {x : H8} (h3 : orderOf x = 3)
     rw [h1, card_cen_one] at hcw
     norm_num at hcw
   · exfalso
-    rw [← hn, card_cen_conj] at hcw
+    rw [← hn, nat_card_centralizer_conj] at hcw
     have := card_cen_e_seven
     rw [hcw] at this
     norm_num at this
   · exfalso
-    rw [← hn, card_cen_conj, cen_sq_eq sp8E_pow_three] at hcw
+    rw [← hn, nat_card_centralizer_conj, cen_sq_eq CFSG.RankThree.PartTwo.Sec4.RonanK432.sp8E_pow_three] at hcw
     have := card_cen_e_seven
     rw [hcw] at this
     norm_num at this
   · exact ⟨y⁻¹ * n, by rw [hx, ← hn]; group⟩
   · exfalso
-    rw [← hn, card_cen_conj] at hcw
+    rw [← hn, nat_card_centralizer_conj] at hcw
     have h := Subgroup.card_dvd_of_le (P0_le_cen z012_mem_E0 sp8T_comm.1)
     rw [hcw, card_P0] at h
     norm_num at h
   · exfalso
-    rw [← hn, card_cen_conj] at hcw
+    rw [← hn, nat_card_centralizer_conj] at hcw
     have h := Subgroup.card_dvd_of_le (P0_le_cen z0123_mem_E0 sp8T_comm.2)
     rw [hcw, card_P0] at h
     norm_num at h
@@ -566,7 +540,7 @@ private theorem eq_one_of_comm_type1 {R : Subgroup H8} (hR : Nat.Coprime (Nat.ca
           _ = sp8E ^ 2 * (n⁻¹ * y * n) := by group
       have hm : n⁻¹ * y * n ∈ Subgroup.centralizer ({sp8E ^ 2} : Set H8) :=
         Subgroup.mem_centralizer_singleton_iff.mpr hc
-      rw [cen_sq_eq sp8E_pow_three] at hm
+      rw [cen_sq_eq CFSG.RankThree.PartTwo.Sec4.RonanK432.sp8E_pow_three] at hm
       exact Subgroup.mem_centralizer_singleton_iff.mp hm
   rw [hbot, Subgroup.mem_bot] at hmem
   calc y = n * (n⁻¹ * y * n) * n⁻¹ := by group
@@ -881,7 +855,7 @@ theorem clause5_H8 {x : H8} (h3 : orderOf x = 3) {K : Subgroup H8}
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     rcases hv with e | e
     · rwa [e] at hc
-    · rwa [e, cen_sq_eq sp8E_pow_three] at hc
+    · rwa [e, cen_sq_eq CFSG.RankThree.PartTwo.Sec4.RonanK432.sp8E_pow_three] at hc
   have hperf' : Group.IsPerfect K' :=
     Group.IsPerfect.ofSurjective
       (f := (Subgroup.equivMapOfInjective K _ (MulAut.conj v⁻¹).injective).toMonoidHom)
@@ -960,64 +934,11 @@ section Transport
 
 variable {H X : Type} [Group H] [Group X] {f : H →* X}
 
-theorem map_cen_eq (hf : Function.Injective f) (a : H) :
-    (Subgroup.centralizer ({a} : Set H)).map f =
-      f.range ⊓ Subgroup.centralizer ({f a} : Set X) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, ?_⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
-    rw [← map_mul, hc, map_mul]
-  · rintro ⟨⟨c, rfl⟩, hc⟩
-    refine ⟨c, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hc ⊢
-    exact hf (by rw [map_mul, hc, map_mul])
-
-theorem map_nor_eq (hf : Function.Injective f) (B : Subgroup H) :
-    (Subgroup.normalizer (B : Set H)).map f =
-      f.range ⊓ Subgroup.normalizer ((B.map f : Subgroup X) : Set X) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_inf, MonoidHom.mem_range]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨⟨c, rfl⟩, ?_⟩
-    rw [Subgroup.mem_normalizer_iff] at hc ⊢
-    intro x
-    constructor
-    · rintro ⟨b, hb, rfl⟩
-      exact ⟨c * b * c⁻¹, (hc b).mp hb, by simp [map_mul, map_inv]⟩
-    · rintro ⟨b, hb, e⟩
-      refine ⟨c⁻¹ * b * c, ?_, ?_⟩
-      · have := (hc (c⁻¹ * b * c)).mpr
-        exact this (by rwa [show c * (c⁻¹ * b * c) * c⁻¹ = b by group])
-      · rw [map_mul, map_mul, map_inv, e]
-        group
-  · rintro ⟨⟨c, rfl⟩, hc⟩
-    refine ⟨c, ?_, rfl⟩
-    rw [Subgroup.mem_normalizer_iff] at hc ⊢
-    intro b
-    have h := hc (f b)
-    constructor
-    · intro hb
-      obtain ⟨b', hb', e⟩ := h.mp ⟨b, hb, rfl⟩
-      have : b' = c * b * c⁻¹ := hf (by rw [e, map_mul, map_mul, map_inv])
-      rwa [← this]
-    · intro hb
-      obtain ⟨b', hb', e⟩ := h.mpr ⟨c * b * c⁻¹, hb, by simp [map_mul, map_inv]⟩
-      rwa [← hf e]
-
-theorem card_comap_eq (hf : Function.Injective f) {A : Subgroup X} (hA : A ≤ f.range) :
-    Nat.card (A.comap f) = Nat.card A := by
-  conv_rhs => rw [← Subgroup.map_comap_eq_self hA]
-  rw [Subgroup.card_map_of_injective hf]
-
 theorem isElemAb_comap (hf : Function.Injective f) {p k : ℕ} {A : Subgroup X}
     (hA : A ≤ f.range) (h : IsElemAb p k A) : IsElemAb p k (A.comap f) := by
   obtain ⟨hc, hp, hcard⟩ := isElemAb_iff.mp h
   refine isElemAb_iff.mpr ⟨fun x hx y hy => hf (by rw [map_mul, map_mul, hc _ hx _ hy]),
-    fun x hx => hf (by rw [map_pow, hp _ hx, map_one]), by rw [card_comap_eq hf hA, hcard]⟩
+    fun x hx => hf (by rw [map_pow, hp _ hx, map_one]), by rw [natCard_comap_eq hf hA, hcard]⟩
 
 end Transport
 
@@ -1070,7 +991,7 @@ theorem kf_sp8Local' : KF_Sp8Local' := by
   ·
     intro Q hQ B₁ B₂ h₁ h₂ hB₁ hB₂
     have hQcard : Nat.card (Q.comap f) = 243 := by
-      rw [card_comap_eq hf (hle hQ.1), card_of_isSylowOf Nat.prime_three hQ, hcardY,
+      rw [natCard_comap_eq hf (hle hQ.1), card_of_isSylowOf Nat.prime_three hQ, hcardY,
         factorization_three_H8]
       norm_num
     have e := clause1_H8 hQcard (Subgroup.comap_mono h₁) (Subgroup.comap_mono h₂)
@@ -1132,7 +1053,7 @@ theorem kf_sp8Local' : KF_Sp8Local' := by
     have : IsSimpleGroup CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.H6 :=
       CFSG.RankThree.PartTwo.Sec4.RonanK429F.Sp8.isSimpleGroup_H6
     have hperfH6 : Group.IsPerfect CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two.H6 :=
-      CFSG.RankThree.PartTwo.Sec4.RonanK429F.isPerfect_of_simple
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup
         CFSG.RankThree.PartTwo.Sec4.RonanK429F.Sp8.exists_not_comm_H6
     have := hperfH6
     have hperf : Group.IsPerfect K' :=
@@ -1158,7 +1079,7 @@ theorem kf_sp8Local' : KF_Sp8Local' := by
       intro r
       simp only [R', Subgroup.mem_comap, map_mul, map_inv]
       exact hNc (f r)
-    have hcop' : (Nat.card R').Coprime 3 := by rw [card_comap_eq hf (hle hRY)]; exact hcop
+    have hcop' : (Nat.card R').Coprime 3 := by rw [natCard_comap_eq hf (hle hRY)]; exact hcop
     have hbot := clause6_H8 (by rw [← hord]; exact h3) hN' hcop'
     rw [← Subgroup.map_comap_eq_self (hle hRY)]
     change R'.map f = ⊥
@@ -1171,7 +1092,7 @@ theorem kf_sp8Local' : KF_Sp8Local' := by
     obtain ⟨y', rfl⟩ := hpre y hyY
     rw [hconj] at hyc
     have hUcard : Nat.card (U.comap f) = 2 ^ 16 := by
-      rw [card_comap_eq hf (hle hU.1), card_of_isSylowOf Nat.prime_two hU, hcardY,
+      rw [natCard_comap_eq hf (hle hU.1), card_of_isSylowOf Nat.prime_two hU, hcardY,
         factorization_two_H8]
     have hcen' : ∀ {c : H8}, (∀ u ∈ U, f c * u = u * f c) → ∀ u ∈ U.comap f, c * u = u * c :=
       fun {c} hc u hu => hf (by rw [map_mul, map_mul]; exact hc _ hu)

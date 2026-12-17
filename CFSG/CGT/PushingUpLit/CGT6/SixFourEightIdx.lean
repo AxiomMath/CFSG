@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.OffenderInternal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -23,19 +26,19 @@ theorem card_index_transfer {U V A : Subgroup G} {t : G} (hV : IsElemAbelian 2 V
       rw [Set.mem_singleton_iff.mp hy]
       exact Subgroup.mem_centralizer_iff.mp hc.2 t ht
   have hcomm1 : ∀ x ∈ U, ∀ y ∈ C, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm' hV (hUV hx) hy.1
-  have e1 := card_sup_mul_card_inf' hcomm1
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV hx) hy.1
+  have e1 := card_sup_mul_card_inf_of_forall_commute hcomm1
   rw [hsup] at e1
   have hcomm2 : ∀ x ∈ U ⊓ Subgroup.centralizer ({t} : Set G), ∀ y ∈ C, x * y = y * x :=
     fun x hx y hy => hcomm1 x hx.1 y hy
-  have e2 := card_sup_mul_card_inf' hcomm2
+  have e2 := card_sup_mul_card_inf_of_forall_commute hcomm2
   have hsup2 : (U ⊓ Subgroup.centralizer ({t} : Set G)) ⊔ C =
       V ⊓ Subgroup.centralizer ({t} : Set G) := by
     apply le_antisymm
     · exact sup_le (inf_le_inf_right _ hUV) (le_inf (inf_le_left : C ≤ V) hCt)
     · intro v hv
       have hvV : v ∈ U ⊔ C := by rw [hsup]; exact hv.1
-      obtain ⟨u, hu, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm1 hvV
+      obtain ⟨u, hu, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm1 hvV
       refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hu, ?_⟩) (Subgroup.mem_sup_right hc)
       refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
       rw [Set.mem_singleton_iff.mp hy]
@@ -101,8 +104,8 @@ theorem card_le_two_mul_of_index {U V : Subgroup G} (hV : IsElemAbelian 2 V) (hU
     Nat.card U ≤ 2 * Nat.card ↥(U ⊓ Subgroup.centralizer ({u} : Set G)) := by
   set CVu : Subgroup G := V ⊓ Subgroup.centralizer ({u} : Set G) with hCVu
   have hcomm : ∀ x ∈ U, ∀ y ∈ CVu, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm' hV (hUV hx) hy.1
-  have e := card_sup_mul_card_inf' hcomm
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV hx) hy.1
+  have e := card_sup_mul_card_inf_of_forall_commute hcomm
   have hUC : U ⊓ CVu = U ⊓ Subgroup.centralizer ({u} : Set G) := by
     ext x
     simp only [Subgroup.mem_inf, hCVu]

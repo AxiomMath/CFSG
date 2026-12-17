@@ -6,6 +6,10 @@ public import CFSG.Monster.B.Mathieu.M22Order
 public import CFSG.Monster.B.Mathieu.M24Order
 import CFSG.Quasithin.Background.A3Structure39Odd
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -16,18 +20,6 @@ open CFSG.Assembly.LowTwoRank (StatedSL projectiveSpecialLinearGroupEquivStatedP
   specialLinearGroupEquivStatedSL)
 
 namespace L4314Row
-
-theorem odd_two_pow_sub_one' {e : ℕ} (he : 1 ≤ e) : Odd (2 ^ e - 1) := by
-  have h2 : Even (2 ^ e) := (Nat.even_pow' (by omega)).mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h2 odd_one
-
-theorem eq_of_two_pow_mul_eq {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
-    (h : 2 ^ a * r = 2 ^ b * s) : r = s := by
-  have h1 : r ∣ s * 2 ^ b := ⟨2 ^ a, by rw [mul_comm s, ← h, mul_comm]⟩
-  have h2 : s ∣ r * 2 ^ a := ⟨2 ^ b, by rw [mul_comm r, h, mul_comm]⟩
-  have hr' : Nat.Coprime r (2 ^ b) := (Nat.coprime_two_right.mpr hr).pow_right b
-  have hs' : Nat.Coprime s (2 ^ a) := (Nat.coprime_two_right.mpr hs).pow_right a
-  exact Nat.dvd_antisymm (hr'.dvd_of_dvd_mul_right h1) (hs'.dvd_of_dvd_mul_right h2)
 
 theorem odd_D {m : ℕ} (hm : 1 ≤ m) : Odd (((2 ^ m) ^ 3 - 1) * ((2 ^ m) ^ 2 - 1)) := by
   rw [← pow_mul, ← pow_mul]
@@ -90,7 +82,7 @@ theorem false_of_sl2_order {m p : ℕ} (hm : 2 ≤ m) (hp : p.Prime) (hp2 : p �
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  have hord := VolI.two_mul_ordA_one_of_odd hpodd
+  have hord := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hpodd
   have hdvd : 2 ^ (3 * m - 1) ∣ CFSG.Open.ordA 1 p := by
     have h3 : 2 ^ (3 * m) = 2 * 2 ^ (3 * m - 1) := by
       rw [← pow_succ']
@@ -115,22 +107,6 @@ section Orders
 
 variable {X : Type} [Group X]
 
-theorem card_of_isAlt {k : ℕ} (hk : 2 ≤ k) (h : IsAlt k X) :
-    Nat.card X = Nat.factorial k / 2 := by
-  obtain ⟨e⟩ := h
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr hk
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-
-theorem card_of_isHat {S : Type} [Group S] (h : IsHat X S) :
-    Nat.card X = Nat.card S * 3 := by
-  obtain ⟨-, h3, ⟨e⟩⟩ := h
-  rw [(Subgroup.center X).card_eq_card_quotient_mul_card_subgroup, h3, Nat.card_congr e.toEquiv]
-
-theorem card_of_isPSL {k p e : ℕ} (hk : 0 < k) (h : IsPSL k p e X) :
-    Nat.card X = ((p ^ e) ^ (k * (k - 1) / 2) * ∏ i ∈ Finset.Icc 2 k, ((p ^ e) ^ i - 1)) /
-      k.gcd (p ^ e - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl hk h
-
 theorem card_of_isSL2 {p : ℕ} (hp : p.Prime) (h : IsSL2 p X) :
     Nat.card X = p * (p ^ 2 - 1) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -143,47 +119,6 @@ theorem card_of_isSL2 {p : ℕ} (hp : p.Prime) (h : IsSL2 p X) :
 theorem two_mul_card_of_isPSL_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : IsPSL 2 p 1 X) :
     2 * Nat.card X = p * (p ^ 2 - 1) :=
   CFSG.Open.StatedAPI.two_mul_card_of_statedClassicalModel_psl_two_prime hp hp2 h
-
-theorem card_isE2 {k : ℕ} (h : IsE2 k X) : Nat.card X = 2 ^ k := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin k → ZMod 2) = 2 ^ k
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem card_isZ4Cubed (h : IsZ4Cubed X) : Nat.card X = 2 ^ 6 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin 3 → ZMod 4) = 2 ^ 6
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
-theorem card_isZ4StarExtra2 [Finite X] (h : IsZ4StarExtra2 X) : ∃ k, Nat.card X = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Z, E, hZ, -, hE, hZc, hZE, -⟩ := h
-  have hZn : Z.Normal := ⟨fun z hz g => by
-    rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]
-    exact hz⟩
-  have hp : IsPGroup 2 ↥(Z ⊔ E) :=
-    IsPGroup.to_sup_of_normal_left (IsPGroup.of_card (n := 2) (by rw [hZ]; norm_num))
-      (IsPGroup.of_card hE.2)
-  rw [hZE] at hp
-  exact IsPGroup.iff_card.mp (hp.of_equiv Subgroup.topEquiv)
-
-theorem card_alt5 (h : IsAlt 5 X) : Nat.card X = 2 ^ 2 * 15 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-theorem card_alt6 (h : IsAlt 6 X) : Nat.card X = 2 ^ 3 * 45 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-theorem card_alt7 (h : IsAlt 7 X) : Nat.card X = 2 ^ 3 * 315 := by
-  rw [card_of_isAlt (by norm_num) h]
-  decide
-
-theorem card_hat6 (h : IsHat X (alternatingGroup (Fin 6))) : Nat.card X = 2 ^ 3 * 135 := by
-  rw [card_of_isHat h, nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem card_L32 (h : IsPSL 3 2 1 X) : Nat.card X = 2 ^ 3 * 21 := by
   rw [card_of_isPSL (by norm_num) h]
@@ -207,7 +142,7 @@ theorem card_M22 (h : IsSporadic .M22 X) :
 theorem card_hatM22
     (h : IsHat X (NativeSporadic.Carrier .M22)) : Nat.card X = 2 ^ 7 * 10395 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, hc⟩ := CFSG.Monster.B.Mathieu.fam_M22_order
-  rw [card_of_isHat h]
+  rw [Ch1Four.card_of_isHat' h]
   change Nat.card ↥NativeSporadic.M22 * 3 = _
   rw [hc]
   norm_num
@@ -259,12 +194,12 @@ theorem card_eq (hD : A312SL3Data B m) :
 theorem odd_part (hD : A312SL3Data B m) {k r : ℕ} (hr : Odd r) (h : Nat.card ↥B = 2 ^ k * r) :
     ((2 ^ m) ^ 3 - 1) * ((2 ^ m) ^ 2 - 1) = r := by
   obtain ⟨a, ha⟩ := hD.card_eq
-  exact eq_of_two_pow_mul_eq (odd_D (by have := hD.two_le; omega)) hr (ha.symm.trans h)
+  exact eq_of_two_pow_mul (odd_D (by have := hD.two_le; omega)) hr (ha.symm.trans h)
 
 omit [Finite Q] in
 theorem odd_part_modO2 (hD : A312SL3Data B m) {k r : ℕ} (hr : Odd r)
     (h : Nat.card (ModO2 B) = 2 ^ k * r) : ((2 ^ m) ^ 3 - 1) * ((2 ^ m) ^ 2 - 1) = r :=
-  eq_of_two_pow_mul_eq (odd_D (by have := hD.two_le; omega)) hr (hD.card_modO2.symm.trans h)
+  eq_of_two_pow_mul (odd_D (by have := hD.two_le; omega)) hr (hD.card_modO2.symm.trans h)
 
 theorem false_of_card (hD : A312SL3Data B m) {k r : ℕ} (hr : Odd r)
     (hr' : r < 945 ∨ r = 3465 ∨ r = 10395 ∨ r = 239085) (h : Nat.card ↥B = 2 ^ k * r) : False :=
@@ -318,15 +253,6 @@ theorem false_of_a38
   have := VolI.a38TypesSLThree_holds (ModO2 B) F m (by rw [Nat.card_eq_fintype_card, hF]) he h
   have := hD.two_le
   omega
-
-omit [Finite Q] in
-theorem pV_E2 {k : ℕ} : ∀ (V : Type) [Group V] [Finite V], IsE2 k V → ∃ j, Nat.card V = 2 ^ j :=
-  fun _ _ _ hV => ⟨k, card_isE2 hV⟩
-
-omit [Finite Q] in
-theorem pV_extra {k : ℕ} :
-    ∀ (V : Type) [Group V] [Finite V], IsExtraspecial2 k V → ∃ j, Nat.card V = 2 ^ j :=
-  fun _ _ _ hV => ⟨1 + 2 * k, hV.2⟩
 
 omit [Finite Q] in
 theorem false_C2_C5
@@ -423,13 +349,6 @@ theorem false_C12_C20
     · exact hD.false_of_card_modO2 (by decide) (by norm_num) (card_alt5 hB)
     · exact hD.false_of_card_modO2 (by decide) (by norm_num) (card_L32 hB)
 
-omit [Finite Q] in
-theorem relIndex_sup_eq' {A D : Subgroup Q} (h : A ≤ Subgroup.normalizer (D : Set Q)) :
-    D.relIndex (A ⊔ D) = D.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A D h).toEquiv.symm
-
 theorem false_of_nonquasi (hD : A312SL3Data B m) (hBL : B ≤ L) (h : A312Nonquasi B L) : False := by
   set O : Subgroup Q := (CFSG.oddCore ↥L).map L.subtype with hOdef
   have hOL : O ≤ L := Subgroup.map_subtype_le _
@@ -443,11 +362,11 @@ theorem false_of_nonquasi (hD : A312SL3Data B m) (hBL : B ≤ L) (h : A312Nonqua
     Subgroup.card_map_of_injective L.subtype_injective
   have hOodd : Odd (Nat.card ↥O) := by
     rw [hOcard]
-    exact A38.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hpos : 0 < Nat.card ↥O := Nat.card_pos
   have hB := Subgroup.relIndex_mul_card O B
   have hodd : Odd (Nat.card ↥(O ⊓ B)) := hOodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
-  have hsup := relIndex_sup_eq' (hBL.trans hLO)
+  have hsup := relIndex_sup_right_of_le_normalizer (hBL.trans hLO)
   have hBO : O.relIndex (B ⊔ O) * Nat.card ↥O = Nat.card ↥(B ⊔ O) := by
     have := Subgroup.relIndex_mul_card O (B ⊔ O)
     rwa [inf_eq_left.mpr le_sup_right] at this

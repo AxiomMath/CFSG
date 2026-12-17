@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F429.aC2cU5
 public import CFSG.Milestones.ASVolI.F429.aC2U5
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -50,7 +51,7 @@ theorem burnsideF429a_c2c_U5_of {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   have hBor : (M₁ ⊓ M₂).subgroupOf Gp =
       (u5PtP (burnsideF429a_U5_fieldData mk) ⊓ u5LnP (burnsideF429a_U5_fieldData mk)).map
         (burnsideF429a_U5_Psi mk).toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, hP₁, hP₂,
+    rw [inf_subgroupOf', hP₁, hP₂,
       Subgroup.map_inf_eq _ _ _ (burnsideF429a_U5_Psi mk).injective]
   have hSG := burnsideF429a_U5_sylow_of_setup _ (burnsideF429a_U5_Psi mk) hBor
   obtain ⟨-, hTinf⟩ := burnsideF429a_T_inf_Gp hSG hT

@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec103BCent
 public import CFSG.RankThree.GF2n.Stroth80.Sec103AG1b
 public import CFSG.RankThree.GF2n.Stroth80.Sec10CQtRoot
 public import CFSG.RankThree.GF2n.Stroth80.Hom24Omega
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -338,10 +339,10 @@ theorem Good101.exists_mem_centralizer_scalar (h34 : Stroth34Statement)
   have hK : 4 ≤ Nat.card K := by
     rw [hDY.card]
     obtain ⟨g, hg⟩ := hs.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
     have := hc.hyp.q4
     omega
-  obtain ⟨lam, hlam0, hlam1⟩ := exists_ne_zero_ne_one K hK
+  obtain ⟨lam, hlam0, hlam1⟩ := orth_exists_ne_zero_one K hK
   have hSm : lam • M₀.π a ∈ M₀.img (Q ⊓ QB Y ⊓ Subgroup.centralizer ({c} : Set G)) :=
     Good101.smul_mem_img_centralizer h34 hspread H ht hs hAB hcY HY hDY hcQ hcB hcW lam
       (M₀.pi_mem_img ⟨ha.1, ha.2⟩ ha.1.2)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,13 +47,6 @@ theorem conj_mem_oddGen {X : Subgroup G} {x : G} (hx : x ∈ X) {y : G} (hy : y 
     rw [this]
     exact Subgroup.inv_mem _ ha
 
-theorem eq_one_of_odd_of_pow_two {g : G} (ho : Odd (orderOf g)) {k : ℕ} (hk : g ^ 2 ^ k = 1) :
-    g = 1 := by
-  have h1 : orderOf g = 1 := Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr ho)) dvd_rfl
-    (orderOf_dvd_of_pow_eq_one hk)
-  exact orderOf_eq_one_iff.mp h1
-
 variable [Finite G]
 
 theorem isPGroup_of_oddGen {X : Subgroup G} (h : IsPGroup 2 ↥(oddGen X)) : IsPGroup 2 ↥X := by
@@ -65,7 +59,7 @@ theorem isPGroup_of_oddGen {X : Subgroup G} (h : IsPGroup 2 ↥(oddGen X)) : IsP
   have hj' : (x ^ 2 ^ k) ^ 2 ^ j = 1 := by
     have := congrArg Subtype.val hj
     simpa using this
-  have h1 := eq_one_of_odd_of_pow_two hodd hj'
+  have h1 := Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow hodd hj'
   exact ⟨k, Subtype.ext (by simpa using h1)⟩
 
 omit [Finite G] in

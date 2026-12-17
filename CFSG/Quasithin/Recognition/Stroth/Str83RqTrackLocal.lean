@@ -151,7 +151,7 @@ private theorem inf_centralizer_le_of_map_conj {i v : ℤ} {g : G}
   intro x hx
   obtain ⟨hxG, hxC⟩ := Subgroup.mem_inf.mp hx
   have hx'G : g⁻¹ * x * g ∈ t.Gv i :=
-    (mem_map_conj_iff (K := t.Gv i) (g := g)).mp (hGv.symm ▸ hxG)
+    (mem_map_conj_iff' (K := t.Gv i) (g := g)).mp (hGv.symm ▸ hxG)
   have hx'C : g⁻¹ * x * g ∈ centralizer (t.Qv i : Set G) := by
     rw [Subgroup.mem_centralizer_iff] at hxC ⊢
     intro q hq
@@ -166,29 +166,8 @@ private theorem inf_centralizer_le_of_map_conj {i v : ℤ} {g : G}
   have hx'Q : g⁻¹ * x * g ∈ t.Qv i :=
     hbase (Subgroup.mem_inf.mpr ⟨hx'G, hx'C⟩)
   have hxmem : x ∈ (t.Qv i).map (MulAut.conj g).toMonoidHom :=
-    (mem_map_conj_iff (K := t.Qv i) (g := g)).mpr hx'Q
+    (mem_map_conj_iff' (K := t.Qv i) (g := g)).mpr hx'Q
   rwa [hQv] at hxmem
-
-private theorem D1_ne_bot {a f : ℕ}
-    (hfr : Frame L1 L2 S a f) : t.D1 ≠ ⊥ := by
-  have hcard := t.card_D1 hfr
-  intro hbot
-  rw [hbot, Subgroup.card_bot] at hcard
-  have hgt : 2 < 2 ^ (2 * a + 1) := by
-    calc 2 < 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num)
-        (by have : 1 ≤ a := hfr.ha; omega)
-  omega
-
-private theorem D2_ne_bot {a f : ℕ}
-    (hfr : Frame L1 L2 S a f) : t.D2 ≠ ⊥ := by
-  have hcard := t.card_D2 hfr
-  intro hbot
-  rw [hbot, Subgroup.card_bot] at hcard
-  have hgt : 2 < 2 ^ f := by
-    calc 2 < 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hfr.hf
-  omega
 
 theorem mem_sup_Qv_of_le_pCoreOf {a f : ℕ}
     (hfr : Frame L1 L2 S a f) (v : ℤ) {X : Subgroup G} (hX : X ≤ pCoreOf 2 (t.Gw v (v + 1)))

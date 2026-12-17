@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5L34Lift
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L34Group
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -18,18 +19,6 @@ theorem isSimpleGroup_S : IsSimpleGroup S := by
   have := CFSG.RankThree.PartOne.KCLinearSubfield.isSimpleGroup_projectiveSL (n := 3)
     (K := F4) (by norm_num)
   exact theta.symm.isSimpleGroup
-
-theorem commutator_eq_top_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (commutator_normal (⊤ : Subgroup G) ⊤).eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup G), ⊤⁆ := commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact h1
-  · rw [_root_.commutator_def]
-    exact h
 
 theorem eq_bot_of_normalized {N C : Subgroup (Equiv.Perm (Fin 42))} [hC : IsSimpleGroup C]
     (heven : Even (Nat.card C)) (hNC : N ≤ C) (hodd : Odd (Nat.card N))

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.FourAbs
 public import CFSG.RankThree.PartOne.S15K.CovFour
 import CFSG.RankThree.PartOne.S12.Sec1322Reflect
+import CFSG.Init.Core
 
 public section
 
@@ -31,8 +32,6 @@ variable {G : Type} [Group G]
     Outcome152Four p E A (lieGenerated p E) → FourFacts p E (lieGenerated p E)
 
 variable [Finite G]
-
-theorem exists_other_two : ∀ k : Fin 3, ∃ i j : Fin 3, i ≠ k ∧ j ≠ k ∧ i ≠ j := by decide
 
 theorem kf158FourShort_of_model (hS : SchreierFor InCatalog)
     (h82 : LocalThetaComponentEmbeddingFrontier) (hKF156 : KF156') (hM : FourModel) :

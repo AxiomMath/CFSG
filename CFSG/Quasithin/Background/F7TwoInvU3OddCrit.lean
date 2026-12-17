@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvU3OddGen
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

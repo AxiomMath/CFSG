@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockTorus
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.StandardType.GGHalf
 
 open CFSG.LieType.Universal.SpecialLinear Matrix
-
-private lemma card_F2 : Nat.card F2 = 2 := by
-  change Nat.card (GaloisField 2 1) = 2
-  rw [GaloisField.card 2 1 (by omega)]
-  norm_num
-
-private lemma card_gf4 : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by omega)]
-  norm_num
 
 private lemma succ_mul_div_two (k : ℕ) (hk : 1 ≤ k) :
     (k + 1) * k / 2 = k * (k - 1) / 2 + k := by
@@ -35,7 +27,7 @@ private lemma card_sl_two_succ_mul (k : ℕ) (hk : 1 ≤ k) :
       Nat.card (SpecialLinearGroup (Fin k) F2) * (2 ^ k * (2 ^ (k + 1) - 1)) := by
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := k + 1) (by omega),
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := k) (by omega),
-      card_F2]
+      FF81.CentE6.card_F2]
   simp only [Nat.add_sub_cancel]
   rw [succ_mul_div_two k hk, pow_add]
   rw [Finset.prod_Icc_succ_top (a := 2) (b := k) (by omega) (fun j => 2 ^ j - 1)]
@@ -106,16 +98,16 @@ theorem card_sl_four_ne_card_sl_two {r m : ℕ} (hr : 2 ≤ r) (hm : 4 ≤ m) (h
       Nat.card (SpecialLinearGroup (Fin m) F2) := by
   intro heq
   have hg2 : Nat.card (SpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num), card_gf4]
+    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num), card_galoisField_two_two]
     norm_num
   have hg3 : Nat.card (SpecialLinearGroup (Fin 3) (GaloisField 2 2)) = 60480 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num), card_gf4]
+    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num), card_galoisField_two_two]
     decide
   have hf4 : Nat.card (SpecialLinearGroup (Fin 4) F2) = 20160 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 4) (by norm_num), card_F2]
+    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 4) (by norm_num), FF81.CentE6.card_F2]
     decide
   have hf5 : Nat.card (SpecialLinearGroup (Fin 5) F2) = 9999360 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 5) (by norm_num), card_F2]
+    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 5) (by norm_num), FF81.CentE6.card_F2]
     decide
   rcases lt_or_ge r 4 with hr34 | hr4
   · interval_cases r
@@ -146,11 +138,11 @@ theorem card_sl_four_ne_card_sl_two {r m : ℕ} (hr : 2 ≤ r) (hm : 4 ≤ m) (h
   ·
     have hg : Nat.card (SpecialLinearGroup (Fin r) (GaloisField 2 2)) =
         2 ^ (r * (r - 1)) * (∏ j ∈ Finset.Icc 2 r, (4 ^ j - 1)) := by
-      rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := r) (by omega), card_gf4]
+      rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := r) (by omega), card_galoisField_two_two]
       rw [four_pow_div_two r]
     have hf : Nat.card (SpecialLinearGroup (Fin m) F2) =
         2 ^ (m * (m - 1) / 2) * (∏ j ∈ Finset.Icc 2 m, (2 ^ j - 1)) := by
-      rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := m) (by omega), card_F2]
+      rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := m) (by omega), FF81.CentE6.card_F2]
     have hO : ¬ 2 ∣ (∏ j ∈ Finset.Icc 2 r, (4 ^ j - 1)) :=
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.not_dvd_prod_pow_sub_one
         Nat.prime_two (by norm_num : 2 ∣ 4) (by norm_num : 1 ≤ 4) r

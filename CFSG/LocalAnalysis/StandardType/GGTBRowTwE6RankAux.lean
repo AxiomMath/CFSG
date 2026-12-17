@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBRowTwE6Parity
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6Delta
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6RankOuter
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggTwE6Row_card_le_of_recipe
   obtain ⟨A, hA, hAc⟩ := TableBSymp.exists_of_subset_inn
     (R := TwE6Delta.RecipeR K n) (TwE6Delta.center_recipeR_eq_bot hn hK) hXInn hX
   have h6 := TwE6Rank.card_le_of_isElemAbelian hn hK hp
-    (TableBU.ne_two_of_dvd_two_pow_add_one hn hpn) hp3 hpn hA
+    (ne_two_of_dvd_two_pow_add_one hn hpn) hp3 hpn hA
   rw [← hAc]
   exact h6
 

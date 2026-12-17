@@ -19,7 +19,7 @@ section Transport
 
 theorem baseChangeGL_mem_adjointGroup_F4 {K K' : Type} [Field K] [Field K'] (ε : K →+* K')
     (g : adjointGroup .F4 K) : baseChangeGL ε (g : ModGL .F4 K) ∈ adjointGroup .F4 K' :=
-  map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
+  TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le ε ⟨g, g.2, rfl⟩
 
 @[expose] noncomputable def adjointGroupF4RingEquiv {K K' : Type} [Field K] [Field K']
     (ε : K ≃+* K') : adjointGroup .F4 K ≃* adjointGroup .F4 K' where

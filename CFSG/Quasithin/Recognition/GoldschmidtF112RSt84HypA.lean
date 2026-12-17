@@ -5,6 +5,11 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112SliceTypes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -37,7 +42,7 @@ theorem index_borelOf_of_psl2 {L S : Subgroup G} {f : ℕ} (hf : f ≠ 0)
   have hker : π.ker ≤ (borelOf L S).subgroupOf L := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact F1.sylow_le_borelOf L S (isSylowTwoOf_pCoreOf_le hsyl h1)
   rw [← Subgroup.index_map_eq _ hsurj hker, hmap]
   set Tb : Subgroup (oTwoQuot ↥L) := Subgroup.map π ((S ⊓ L).subgroupOf L) with hTb
@@ -73,7 +78,7 @@ theorem eq_bot_of_normal_le_normalizer_psl2 {f : ℕ} (hf : f ≠ 0)
       have := Subgroup.card_dvd_of_le hle
       rwa [hN] at this
     have hG : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 1)) = 6 := by
-      have := CFSG.Walter.psl2_even_card (f := 1) one_ne_zero
+      have := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 1) one_ne_zero
       simpa using this
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with hc | hc
     · exact Subgroup.eq_bot_of_card_eq K hc
@@ -151,7 +156,7 @@ theorem exists_levi_hom {L P B : Subgroup G} {X : Type*} [Group X] (hLP : L ≤ 
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
   have hkerρ : ρ.ker = CFSG.Open.pCore 2 ↥L := by
     ext x
-    rw [MonoidHom.mem_ker, F1.mem_pCore_iff_coe, ← hLR]
+    rw [MonoidHom.mem_ker, A38c8.mem_pCore_iff_coe', ← hLR]
     simp only [ρ, MonoidHom.coe_comp, Function.comp_apply]
     rw [hmemR]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
@@ -244,61 +249,6 @@ theorem exists_levi_hom {L P B : Subgroup G} {X : Type*} [Group X] (hLP : L ≤ 
       show φ2 n = 1
       simp only [φ2, MonoidHom.coe_comp, Function.comp_apply, h2, map_one]
 
-omit [Finite G] in
-theorem mem_normalizer_of_conj {H : Subgroup G} {g : G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem le_normalizer_sup {A C P : Subgroup G} (hA : P ≤ Subgroup.normalizer (A : Set G))
-    (hC : P ≤ Subgroup.normalizer (C : Set G)) : P ≤ Subgroup.normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ P, ∀ x ∈ A ⊔ C, g * x * g⁻¹ ∈ A ⊔ C := by
-    intro g hg
-    have hle : A ⊔ C ≤ (A ⊔ C).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · exact (le_sup_left : A ≤ A ⊔ C) (((Subgroup.mem_normalizer_iff.mp (hA hg)) x).mp hx)
-      · exact (le_sup_right : C ≤ A ⊔ C) (((Subgroup.mem_normalizer_iff.mp (hC hg)) x).mp hx)
-    intro x hx
-    exact hle hx
-  intro g hg
-  refine mem_normalizer_of_conj (key g hg) (fun x hx => ?_)
-  simpa using key g⁻¹ (P.inv_mem hg) x hx
-
-omit [Finite G] in
-theorem le_normalizer_inf {A C P : Subgroup G} (hA : P ≤ Subgroup.normalizer (A : Set G))
-    (hC : P ≤ Subgroup.normalizer (C : Set G)) : P ≤ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp (hA hg)) x,
-    (Subgroup.mem_normalizer_iff.mp (hC hg)) x]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_commutator (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer ((⁅L, L⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (L : Set G), ∀ x ∈ ⁅L, L⁆, g * x * g⁻¹ ∈ ⁅L, L⁆ := by
-    intro g hg
-    have hle : ⁅L, L⁆ ≤ (⁅L, L⁆ : Subgroup G).comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      rw [Subgroup.mem_comap]
-      have ha' := ((Subgroup.mem_normalizer_iff.mp hg) a).mp ha
-      have hb' := ((Subgroup.mem_normalizer_iff.mp hg) b).mp hb
-      have hc := Subgroup.commutator_mem_commutator ha' hb'
-      convert hc using 1
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        commutatorElement_def]
-      group
-    intro x hx
-    exact hle hx
-  intro g hg
-  refine mem_normalizer_of_conj (key g hg) (fun x hx => ?_)
-  simpa using key g⁻¹ (Subgroup.inv_mem _ hg) x hx
-
 @[expose] def St84Levi (M D : Subgroup G) (n : ℕ) : Prop :=
   ∃ N : Subgroup G, N ≤ M ∧ M ≤ Subgroup.normalizer (N : Set G) ∧ coreIn D M ≤ N ∧
     ∃ φ : ↥N →* ↥(commutator (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 n))),
@@ -330,7 +280,7 @@ theorem st84Levi_of_vertex {L P B S : Subgroup G} {n : ℕ} (hn : n ≠ 0)
     · let K : Subgroup ↥L := (L ⊓ R).subgroupOf L
       have hKn : K.Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-          (le_normalizer_inf Subgroup.le_normalizer (hLP.trans hPR))
+          (le_normalizer_inf_of Subgroup.le_normalizer (hLP.trans hPR))
       have hKB : K ≤ (borelOf L S).subgroupOf L := by
         intro x hx
         rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -339,13 +289,13 @@ theorem st84Levi_of_vertex {L P B S : Subgroup G} {n : ℕ} (hn : n ≠ 0)
       have hK := le_pCore_of_normal_le_borelOf hn hsyl e hKn hKB
       intro x hx
       have hx' : (⟨x, hx.1⟩ : ↥L) ∈ K := by rw [Subgroup.mem_subgroupOf]; exact hx
-      exact (F1.mem_pCore_iff_coe _).mp (hK hx')
+      exact (A38c8.mem_pCore_iff_coe' _).mp (hK hx')
     · refine le_inf hOL (le_coreIn (hOL.trans hLP) ?_ (hO.trans hBorB))
       exact hPL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)
   obtain ⟨e⟩ := e
   obtain ⟨φ, hs, hk⟩ := exists_levi_hom (B := B) hLP hLR e
   exact ⟨⁅L, L⁆ ⊔ R, sup_le ((Subgroup.commutator_le_self L).trans hLP) hRP,
-    le_normalizer_sup (hPL.trans (normalizer_le_normalizer_commutator L)) hPR, le_sup_right,
+    le_normalizer_sup_of (hPL.trans (normalizer_le_normalizer_commutator L)) hPR, le_sup_right,
     φ, hs, hk⟩
 
 omit [Finite G] in

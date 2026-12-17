@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosur
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcModel
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcF4Data
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -175,14 +177,14 @@ theorem wcOn_toral [Fact p.Prime] (hp5 : 5 ≤ p) (hpq : ¬ p ∣ Nat.card F) {e
       (by rw [wordMat_nil']; simp) (by rw [wordMat_nil', pow_zero, r12_dc]; simp)
       (Or.inr ⟨rfl, dvd_zero _⟩)
   ·
-    have hd := dvd_add_one_of_orderOf_eq_two' hp he
+    have hd := dvd_add_one_of_orderOf_eq_two hp he
     refine (sylowFrameM_neg hp hp5 hd).toSylowFrame.wcOn_dcw (a := r12a) (b := r12b) (c := r12c)
       (d := r12d) (z := wp Tag.F4 negWord) (s := -1) (k := 0) hp2 hpq he weylMat_wp_negWord
       (Or.inr rfl) (by rw [wordMat_negWord]; simp) (by rw [wordMat_negWord]; simp)
       (by rw [wordMat_negWord]; simp) (by rw [wordMat_negWord]; simp)
       (by rw [wordMat_negWord, pow_zero, r12_dc]; simp) (Or.inr ⟨rfl, dvd_zero _⟩)
   ·
-    have hd := dvd_phi3_of_orderOf' hp he
+    have hd := dvd_sq_add_add_one_of_orderOf hp he
     have hF : SylowFrame Tag.F4 F p (wp Tag.F4 (coxPow 4)) := by
       rw [wp_coxPow]
       exact (sylowFrameM_three hp hp3 hd).toSylowFrame
@@ -190,7 +192,7 @@ theorem wcOn_toral [Fact p.Prime] (hp5 : 5 ≤ p) (hpq : ¬ p ∣ Nat.card F) {e
       (s := -1) (k := 0) hp2 hpq he weylMat_wp_negWord (Or.inr rfl) r3_comm_a r3_comm_b r3_comm_c
       r3_comm_d r3_dc (Or.inr ⟨rfl, dvd_zero _⟩)
   ·
-    have hd := dvd_phi4_of_orderOf' hp he
+    have hd := dvd_sq_add_one_of_orderOf hp he
     have hF : SylowFrame Tag.F4 F p (wp Tag.F4 (coxPow 3)) := by
       rw [wp_coxPow]
       exact (sylowFrameM_four hp hp3 hd).toSylowFrame
@@ -198,7 +200,7 @@ theorem wcOn_toral [Fact p.Prime] (hp5 : 5 ≤ p) (hpq : ¬ p ∣ Nat.card F) {e
       hp2 hpq he hz1 (Or.inl rfl) r4_comm_a r4_comm_b r4_comm_c r4_comm_d r4_dc
       (Or.inl ⟨rfl, by omega⟩)
   ·
-    have hd := dvd_phi6_of_orderOf' hp he
+    have hd := dvd_sq_sub_add_one_of_orderOf hp he
     have hF : SylowFrame Tag.F4 F p (wp Tag.F4 (coxPow 10)) := by
       rw [wp_coxPow]
       exact (sylowFrameM_six hp hp3 hd).toSylowFrame
@@ -222,7 +224,7 @@ theorem wcOn_three [Fact p.Prime] (hp3 : p = 3) (hpq : ¬ p ∣ Nat.card F)
   rcases he with he | he
   · have hd := dvd_sub_one_of_orderOf_eq_one' (by omega) he
     exact (weakFrame_exact (Or.inr rfl) F 1 commutator_eq_top).wcOn_noncomm_one hpq hd hv _ 2 hj
-  · have hd := dvd_add_one_of_orderOf_eq_two' hp he
+  · have hd := dvd_add_one_of_orderOf_eq_two hp he
     exact (weakFrame_exact (Or.inr rfl) F (wp Tag.F4 negWord) commutator_eq_top).wcOn_noncomm_neg
       wp_negWord_smul hpq hd hv _ 2 hj
 
@@ -238,7 +240,7 @@ theorem wcOn_adjoint [Fact p.Prime] (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card F) 
     have he30 : e ≤ 30 := le_thirty_of_degCount_pos (τ := Tag.F4) (Or.inl rfl) (by omega)
     have hecases : e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6 := by
       interval_cases e <;> first | omega | exact absurd hcnt (by decide)
-    rcases eq_three_or_five_le' hp hp2 with hp3 | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with hp3 | hp5
     · refine wcOn_three hp3 hpq ?_
       rw [he]
       omega

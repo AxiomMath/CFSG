@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.corollary_12_6_b
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -31,11 +32,11 @@ public theorem CFSG.corollary_12_6_c
     have htop_le_norm :
         (⊤ : Subgroup G) ≤ Subgroup.normalizer (X : Set G) := by
       simpa [hCtop] using (centralizer_le_normalizer X)
-    exact section12_normalizer_ne_top_of_ne_bot_ne_top_pre
+    exact CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10
       (section12_primeOrder_ne_bot hX) (section12_primeOrder_ne_top_pre hX)
       (top_le_iff.mp htop_le_norm)
   obtain ⟨M₀, hM₀⟩ :=
-    section12_exists_maximalSubgroupsContaining_of_ne_top_pre (G := G) hCproper
+    CFSG.section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hCproper
   have huniq :
       ∀ L : Subgroup G,
         L ∈ section9MaximalSubgroupsContaining (Subgroup.centralizer (X : Set G)) →
@@ -141,7 +142,7 @@ public theorem CFSG.section12_elementCentralizerIn_le_subgroupCentralizerIn_zpow
   rcases (by simpa [elementCentralizerIn] using hy) with ⟨hyH, hyCx⟩
   refine ⟨hyH, ?_⟩
   have hyCxpow : y ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) :=
-    section12_centralizer_singleton_le_centralizer_zpowers_pre (G := G) (a := x) hyCx
+    CFSG.centralizer_singleton_le_zpowers (Q := G) (x := x) hyCx
   have hZle : (Subgroup.zpowers z : Set G) ⊆ (Subgroup.zpowers x : Set G) :=
     Subgroup.zpowers_le.2 hz
   exact (Subgroup.centralizer_le hZle) hyCxpow
@@ -184,9 +185,9 @@ public theorem CFSG.section12_subgroupCentralizerIn_primeOrder_eq_bot_of_tau13_p
       ¬ Subgroup.normalizer (X : Set G) ≤ M :=
     section12_not_normalizer_primeOrder_le_M_of_tau13_pre hM hXp hXne hXM hqτ13
   have hNproper : Subgroup.normalizer (X : Set G) ≠ ⊤ :=
-    section12_normalizer_ne_top_of_ne_bot_ne_top_pre hXne hXtop
+    CFSG.section10_normalizer_ne_top_of_ne_bot_ne_top_for_10_10 hXne hXtop
   obtain ⟨Mstar, hMstar⟩ :=
-    section12_exists_maximalSubgroupsContaining_of_ne_top_pre (G := G) hNproper
+    CFSG.section9_exists_maximalSubgroupsContaining_of_ne_top (G := G) hNproper
   have hMstar_ne : Mstar ≠ M := by
     intro hEq
     apply hnotN

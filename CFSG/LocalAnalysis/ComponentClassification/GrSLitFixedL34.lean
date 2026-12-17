@@ -8,6 +8,8 @@ public import CFSG.Adapters.GorensteinWalter
 public import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.Sporadic.HeldB.FixedTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -92,7 +94,7 @@ theorem exists_sylow_C₂_dihedral :
     rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, DihedralGroup.nat_card]
   have hfac : (Nat.card C₂).factorization 2 = 3 := by
     rw [card_C₂, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hcard : Nat.card (D.subgroupOf C₂) = 2 ^ (Nat.card C₂).factorization 2 := by
@@ -144,22 +146,6 @@ theorem lieModel_C₃ : Blueprint.LieModel ↥C₃ .PSL 2 5 1 := by
     LocalAnalysis.ComponentInitial.statedClassicalModel_psl_two_five_of_alternating_five _
       (QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty card_C₃)⟩
 
-theorem nontrivial_of_isPComponent {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-    (hK : IsPComponent 2 K) : Nontrivial K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 K).mp hK
-  obtain ⟨-, hs, -⟩ := hq
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  have : Nontrivial ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := exists_pair_ne ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K))
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective _ a
-  obtain ⟨a'', rfl⟩ := QuotientGroup.mk'_surjective _ a'
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective _ b
-  obtain ⟨b'', rfl⟩ := QuotientGroup.mk'_surjective _ b'
-  exact hab (by rw [Subsingleton.elim a'' b''])
-
 theorem not_isPComponent_of_isSolvable {X : Type*} [Group X] [Finite X] [Group.IsSolvable X]
     (K : Subgroup X) : ¬ IsPComponent 2 K := by
   intro hK
@@ -205,36 +191,11 @@ theorem nonempty_fusionZStar_equiv_of_mulEquiv' {A B : Type*} [Group A] [Group B
   rw [show e.toMonoidHom.ker = ⊥ from (MonoidHom.ker_eq_bot_iff _).mpr e.injective, card_bot]
   norm_num
 
-theorem map_conj_centralizer_inf {M : Type*} [Group M] {H : Subgroup M} {c : M}
-    (hc : c ∈ normalizer (H : Set M)) (y : M) :
-    (centralizer {c * y * c⁻¹} ⊓ H).map (MulAut.conj c⁻¹).toMonoidHom = centralizer {y} ⊓ H := by
-  ext z
-  rw [mem_map, mem_inf, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [mem_inf, mem_centralizer_singleton_iff] at hw
-    obtain ⟨hwc, hw⟩ := hw
-    rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    refine ⟨?_, ?_⟩
-    · calc c⁻¹ * w * c * y = c⁻¹ * (w * (c * y * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * y * c⁻¹) * w) * c := by rw [hwc]
-        _ = y * (c⁻¹ * w * c) := by group
-    · have h1 := (mem_normalizer_iff.mp (inv_mem hc) w).mp hw
-      rwa [inv_inv] at h1
-  · rintro ⟨hzy, hz⟩
-    refine ⟨c * z * c⁻¹, mem_inf.mpr ⟨?_, (mem_normalizer_iff.mp hc z).mp hz⟩, ?_⟩
-    · rw [mem_centralizer_singleton_iff]
-      calc c * z * c⁻¹ * (c * y * c⁻¹) = c * (z * y) * c⁻¹ := by group
-        _ = c * (y * z) * c⁻¹ := by rw [hzy]
-        _ = c * y * c⁻¹ * (c * z * c⁻¹) := by group
-    · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-
 @[expose] noncomputable def centralizerInfConjEquiv {M : Type*} [Group M] {H : Subgroup M} {c : M}
     (hc : c ∈ normalizer (H : Set M)) (y : M) :
     (centralizer {c * y * c⁻¹} ⊓ H : Subgroup M) ≃* (centralizer {y} ⊓ H : Subgroup M) :=
   ((centralizer {c * y * c⁻¹} ⊓ H).equivMapOfInjective (MulAut.conj c⁻¹).toMonoidHom
-    (MulAut.conj c⁻¹).injective).trans (MulEquiv.subgroupCongr (map_conj_centralizer_inf hc y))
+    (MulAut.conj c⁻¹).injective).trans (MulEquiv.subgroupCongr (map_conj_centralizer_inf_of_normalizer hc y))
 
 theorem nonempty_fusionZStar_equiv_of_simple_equiv {F C : Type} [Group F] [Finite F] [Group C]
     [Finite C] [IsSimpleGroup C] (ψ : F ≃* C) {P : Subgroup F} (hP : IsPComponent 2 P) :
@@ -276,7 +237,7 @@ theorem simpleFixedComponents_l34 :
   have hσ'2 : σ' * σ' = 1 := by
     refine MulEquiv.ext fun t => ?_
     show σ' (σ' t) = t
-    rw [hσ'def, Sporadic.HeldB.congr_apply', Sporadic.HeldB.congr_apply',
+    rw [hσ'def, congr_apply', congr_apply',
       MulEquiv.symm_apply_apply, hσ, MulEquiv.apply_symm_apply]
   have hr2 : r * r = 1 := e.injective (by rw [map_mul, her, hσ'2, map_one])
   set F := FixedCommutingProduct.fixedSubgroup σ with hFdef
@@ -338,20 +299,20 @@ theorem simpleFixedComponents_l34 :
     · obtain ⟨ψ⟩ := key C₂ r₂ rfl (eq_conj_of_isConj h)
       have : IsSimpleGroup ↥C₂ := isSimpleGroup_C₂
       obtain ⟨f⟩ := nonempty_fusionZStar_equiv_of_simple_equiv ψ hPF₁
-      exact Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv (eP.trans f).symm lieModel_C₂)
+      exact Or.inr (Blueprint.LieModel.of_mulEquiv (eP.trans f).symm lieModel_C₂)
     · obtain ⟨ψ⟩ := key C₃ r₃ rfl (eq_conj_of_isConj h)
       have : IsSimpleGroup ↥C₃ := isSimpleGroup_C₃
       obtain ⟨f⟩ := nonempty_fusionZStar_equiv_of_simple_equiv ψ hPF₁
-      exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv (eP.trans f).symm lieModel_C₃)
+      exact Or.inl (Blueprint.LieModel.of_mulEquiv (eP.trans f).symm lieModel_C₃)
     · obtain ⟨ψ⟩ := key C₄ r₄ rfl (eq_conj_of_isConj h)
       have : Group.IsSolvable ↥C₄ := isSolvable_C₄
       exact absurd hPF₁ (not_isPComponent_of_equiv_solvable ψ _)
 
 theorem l34FixedInput : L34FixedInput :=
   properFixedComponents_of_simple
-    (fun _ _ _ _ e h => LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-    (fun _ _ _ _ e h => h.imp (LieType.CurtisTits.lieModel_of_mulEquiv e.symm)
-      (LieType.CurtisTits.lieModel_of_mulEquiv e.symm))
+    (fun _ _ _ _ e h => Blueprint.LieModel.of_mulEquiv e.symm h)
+    (fun _ _ _ _ e h => h.imp (Blueprint.LieModel.of_mulEquiv e.symm)
+      (Blueprint.LieModel.of_mulEquiv e.symm))
     simpleFixedComponents_l34
 
 end CFSG.ComponentClassification.GrSLit

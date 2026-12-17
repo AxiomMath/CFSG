@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectVBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -182,10 +183,6 @@ section Core
 
 variable {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
 
-theorem isRoot_of_twistedE6TwoRootB {α : Fin TwistTag.E6.tag.rank → ℤ}
-    (h : twistedE6TwoRootB α = true) : IsRoot TwistTag.E6.tag α :=
-  isRoot_iff_twistedE6TwoRootB.2 h
-
 theorem vPerfect_le_commutator [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     vPerfect σ ≤ ⁅vPerfect σ, vPerfect σ⁆ := by
@@ -241,7 +238,7 @@ theorem vPerfect_le_commutator [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 ^
   have hfixed : ∀ α ∈ vFixedRoots, GoodExp (vExp1 α) → ∀ c : K, σ c = c →
       pinnedX TwistTag.E6.tag K α c ∈ ⁅P, P⁆ := by
     intro α hα hg c hc
-    have hr := isRoot_of_twistedE6TwoRootB (vFixedRoots_check α hα).1
+    have hr := isRoot_of_triRootB (vFixedRoots_check α hα).1
     have hbα : rootChar b α ≠ 1 := by rw [hchar]; exact zpow_ne_one_of_goodExp hl1 hg
     rw [pinnedX_eq_rootDiagUnit_conj hr hbα c, ← commutatorElement_def]
     refine commutator_mem_commutator hdP (pinnedX_mem_vPerfect hα ?_)
@@ -249,7 +246,7 @@ theorem vPerfect_le_commutator [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 ^
   have hpair : ∀ α ∈ vPairRoots, GoodExp (vExp1 α) → ∀ s : K,
       twistedE6PairX σ α s ∈ ⁅P, P⁆ := by
     intro α hα hg s
-    have hr := isRoot_of_twistedE6TwoRootB (vPairRoots_check α hα).1
+    have hr := isRoot_of_triRootB (vPairRoots_check α hα).1
     have hbα : rootChar b α ≠ 1 := by rw [hchar]; exact zpow_ne_one_of_goodExp hl1 hg
     have hbρ : rootChar b (permLattice TwistTag.E6.perm α) =
         Units.map σ.toMonoidHom (rootChar b α) := by
@@ -273,7 +270,7 @@ theorem vPerfect_le_commutator [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 ^
   have hθ : ∀ s : K, (pinnedX TwistTag.E6.tag K e6HighestRoot (s * σE.toRingHom s))⁻¹ ∈ ⁅P, P⁆ :=
     fun s => inv_mem (hfixed _ d1 d6 _ (by rw [map_mul, hσσ, mul_comm]))
   have R : ∀ {α : Fin TwistTag.E6.tag.rank → ℤ}, twistedE6TwoRootB α = true →
-      IsRoot TwistTag.E6.tag α := fun h => isRoot_of_twistedE6TwoRootB h
+      IsRoot TwistTag.E6.tag α := fun h => isRoot_of_triRootB h
   have N : ∀ {α : Fin TwistTag.E6.tag.rank → ℤ}, twistedE6TwoRootB α = false →
       ¬IsRoot TwistTag.E6.tag α := fun h => not_isRoot_of_twistedE6TwoRootB h
   refine (closure_le _).2 ?_

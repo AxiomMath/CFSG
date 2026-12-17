@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymAY
 public import CFSG.RankThree.PartTwo.Sec11.Item1119SymLines
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,17 +18,6 @@ section Facts
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
   {R Y : Subgroup G} {d x s r g : G}
-
-theorem sym1119_normalizer_sup {Y Θ : Subgroup G} {t : G}
-    (hY : t ∈ Subgroup.normalizer (Y : Set G)) (hΘ : t ∈ Subgroup.normalizer (Θ : Set G)) :
-    t ∈ Subgroup.normalizer ((Y ⊔ Θ : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun w hw => ?_
-  rw [Subgroup.sup_eq_closure] at hw ⊢
-  refine Item1119Sym.conj_mem_closure_of_gens ((Y : Set G) ∪ (Θ : Set G))
-    (Subgroup.closure ((Y : Set G) ∪ (Θ : Set G))) t ?_ hw
-  rintro u (hu | hu)
-  · exact Subgroup.subset_closure (Or.inl ((Subgroup.mem_normalizer_iff.mp hY u).mp hu))
-  · exact Subgroup.subset_closure (Or.inr ((Subgroup.mem_normalizer_iff.mp hΘ u).mp hu))
 
 theorem sym1119_Q_le_closure (h45 : Sec4.Item4_5) (_h113 : Item113) (_h117 : Item117)
     (h : Sec11Data G A c L a R Y d x s r g) (hra : r * a = a * r)
@@ -42,7 +34,7 @@ theorem sym1119_Q_le_closure (h45 : Sec4.Item4_5) (_h113 : Item113) (_h117 : Ite
   have hca : c * a = a * c := Item1117Proof.commute_of_mem_A h h.mem_A h.a_mem
   obtain ⟨u, huR, j, rfl⟩ := Item1119Sym.mem_sup_zpowers_form R g h.g_mem_normalizer hzP
   have hza : (u * g ^ j) * a = a * (u * g ^ j) := Subgroup.mem_centralizer_singleton_iff.mp hzC
-  have hga : g * a = a * g := sym1119_g_comm_a h
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
   have hgja : g ^ j * a = a * g ^ j := ((show Commute g a from hga).zpow_left j).eq
   have hua : u * a = a * u := by
     have h1 : (u * a) * g ^ j = (a * u) * g ^ j := by
@@ -94,7 +86,7 @@ theorem sym1119_comm_Q_le (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hyY : x ^ 3 ∈ Y := Item1119Proof.x_cube_mem_Y h45 h
   have hgY : g ∈ Y := (h.g_mem).1
   have hzdY : Subgroup.zpowers d ≤ Y := Subgroup.zpowers_le.mpr hdY
-  have hga : g * a = a * g := sym1119_g_comm_a h
+  have hga : g * a = a * g := Item1117Proof.commute_g_a h
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 h.toTheoremFourHyp h.mem_partTwoF.1 h.a_mem
       h.a_ne_one Y h.mem_thetaComponentsAt_Y
@@ -116,13 +108,13 @@ theorem sym1119_comm_Q_le (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     intro t ht
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
     rcases ht with ht | ht | ht | ht <;> rw [ht]
-    · exact sym1119_normalizer_sup hrNY (hΘ r hra)
+    · exact mem_normalizer_sup_of hrNY (hΘ r hra)
     · exact Subgroup.le_normalizer (hYW hyY)
-    · exact sym1119_normalizer_sup (hAY h.mem_A) (hΘ c hca)
+    · exact mem_normalizer_sup_of (hAY h.mem_A) (hΘ c hca)
     · exact Subgroup.le_normalizer (hYW hgY)
   have hrc := sym1119_R_comm_c h r (sym1119_r_mem_R h)
   have hry : r * x ^ 3 * r⁻¹ * (x ^ 3)⁻¹ ∈ Y ⊔ sym1119Theta a := by
-    refine sym1119_comm_symm ?_
+    refine comm_mem_swap ?_
     exact hYW (hzdY hyr)
   have hrc1 : r * c * r⁻¹ * c⁻¹ ∈ Y ⊔ sym1119Theta a := by
     have : r * c * r⁻¹ * c⁻¹ = 1 := by rw [hrc]; group
@@ -141,7 +133,7 @@ theorem sym1119_comm_Q_le (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     have e : c * g * c⁻¹ * g⁻¹ = (g * c * g⁻¹ * c⁻¹)⁻¹ := by group
     rw [e, e1]
     exact hYW (Y.inv_mem (Y.zpow_mem hdY κ))
-  refine commutator_closure_le (T := ({r, x ^ 3, c, g} : Set G)) (V := Y ⊔ sym1119Theta a)
+  refine commutator_le_of_gens (T := ({r, x ^ 3, c, g} : Set G)) (V := Y ⊔ sym1119Theta a)
     ((Subgroup.closure_le _).mpr hnorm) ?_
   intro u hu v hv
   rw [commutatorElement_def]
@@ -151,17 +143,17 @@ theorem sym1119_comm_Q_le (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   · exact hry
   · exact hrc1
   · exact hrg
-  · exact sym1119_comm_symm hry
+  · exact comm_mem_swap hry
   · exact sym1119_comm_self _ _
   · exact hyc
   · exact hyg
-  · exact sym1119_comm_symm hrc1
-  · exact sym1119_comm_symm hyc
+  · exact comm_mem_swap hrc1
+  · exact comm_mem_swap hyc
   · exact sym1119_comm_self _ _
   · exact hcg
-  · exact sym1119_comm_symm hrg
-  · exact sym1119_comm_symm hyg
-  · exact sym1119_comm_symm hcg
+  · exact comm_mem_swap hrg
+  · exact comm_mem_swap hyg
+  · exact comm_mem_swap hcg
   · exact sym1119_comm_self _ _
 theorem sym1119CommLe_holds (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     (hNum : Sym1119Numbers) (hL3 : Sym1119NotLThree) : Sym1119CommLe := by

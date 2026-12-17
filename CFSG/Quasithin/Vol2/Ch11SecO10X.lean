@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A7Offender
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -15,10 +17,6 @@ open Equiv Equiv.Perm Subgroup
 theorem mem_fix2 {a b : Fin 7} {σ : Perm (Fin 7)} :
     σ ∈ fix2 a b ↔ σ ∈ alternatingGroup (Fin 7) ∧ σ a = a ∧ σ b = b := by
   simp only [fix2, Subgroup.mem_inf, MulAction.mem_stabilizer_iff, Perm.smul_def]
-
-theorem card_compl_pair : ∀ a b : Fin 7, a ≠ b →
-    (Finset.univ.filter fun x : Fin 7 => x ≠ a ∧ x ≠ b).card = 5 := by
-  decide
 
 theorem card_fix2_le {a b : Fin 7} (hab : a ≠ b) : Nat.card (fix2 a b) ≤ 60 := by
   classical
@@ -51,31 +49,13 @@ theorem card_fix2_le {a b : Fin 7} (hab : a ≠ b) : Nat.card (fix2 a b) ≤ 60 
       · rw [(mem_fix2.1 σ.2).2.2, (mem_fix2.1 τ.2).2.2]
   have hcard : Nat.card {x // p x} = 5 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-    exact card_compl_pair a b hab
+    exact card_filter_ne_ne a b hab
   have : Nontrivial {x // p x} := by
     rw [← Finite.one_lt_card_iff_nontrivial, hcard]
     norm_num
   calc Nat.card (fix2 a b) ≤ Nat.card (alternatingGroup {x // p x}) :=
         Nat.card_le_card_of_injective f hf
     _ = 60 := by rw [nat_card_alternatingGroup, hcard]; rfl
-
-theorem fix_or_swap {a b : Fin 7} (hab : a ≠ b) {x : Perm (Fin 7)}
-    (hx : x * swap a b = swap a b * x) : (x a = a ∧ x b = b) ∨ (x a = b ∧ x b = a) := by
-  have h1 : swap (x a) (x b) = swap a b := by
-    rw [swap_apply_apply, hx, mul_inv_cancel_right]
-  have hne : x a ≠ x b := fun h => hab (x.injective h)
-  have hxa := congrArg (fun s : Perm (Fin 7) => s (x a)) h1
-  simp only [swap_apply_left] at hxa
-  by_cases h2 : x a = a
-  · left
-    rw [h2, swap_apply_left] at hxa
-    exact ⟨h2, hxa⟩
-  · by_cases h3 : x a = b
-    · right
-      rw [h3, swap_apply_right] at hxa
-      exact ⟨h3, hxa⟩
-    · rw [swap_apply_of_ne_of_ne h2 h3] at hxa
-      exact absurd hxa.symm hne
 
 theorem comm_apply_of_comm_swap {a b : Fin 7} (hab : a ≠ b) {x y : Perm (Fin 7)}
     (hx : x * swap a b = swap a b * x) (hy : y * swap a b = swap a b * y) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,12 +31,6 @@ theorem IsSTriple.mem_centralizer {p : ℕ} {B L : Subgroup G} {x : G} (h : IsST
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
   exact Subgroup.mem_centralizer_singleton_iff.1 (h.2.2.1 hl)
-
-omit [Finite G] in
-theorem card_zpowers_eq_of_pow {p : ℕ} (hp : p.Prime) {x : G} (hx : x ^ p = 1) (hx1 : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime hx hx1]
 
 theorem mem_zpowers_of_card_sup_le {p : ℕ} (hp : p.Prime) {x b : G} (hx : x ^ p = 1)
     (hx1 : x ≠ 1) (h : Nat.card (Subgroup.zpowers x ⊔ Subgroup.zpowers b : Subgroup G) ≤ p) :
@@ -71,7 +66,7 @@ theorem lemma52 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B A L : Subgr
     have hDA : D ≤ A := sup_le (Subgroup.zpowers_le.2 hxA) (Subgroup.zpowers_le.2 hbA)
     have hDexp : ∀ d ∈ D, d ^ p = 1 := fun d hd => hA.1.2 d (hDA hd)
     have hDcm : D ≤ centModSubgroup p L := sup_le
-      (Subgroup.zpowers_le.2 (centMod_iff.1 (centMod_of_mem_centralizer hxC)))
+      (Subgroup.zpowers_le.2 (centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxC)))
       (Subgroup.zpowers_le.2 (centMod_iff.1 hbL))
     have hDnc : ¬ IsCyclic D := fun hcyc => hbx (mem_zpowers_of_card_sup_le hp hxp hx1
       (card_le_of_isCyclic_of_pow hp hcyc hDexp))
@@ -92,7 +87,7 @@ theorem lemma52 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B A L : Subgr
       (hc.stage4Order.2.2.2.2.2.2.1 (B, x, L) (A, a, K)
         (pumpLe_of_reflTransGen hBxL.1.1 (Relation.ReflTransGen.single hrel))).2 hBxL
     have h51' := h51 A a K hS0
-    have hxa : x ∈ Subgroup.zpowers a := (h51' x hxA).1 (hcm x hxA (centMod_of_mem_centralizer hxC))
+    have hxa : x ∈ Subgroup.zpowers a := (h51' x hxA).1 (hcm x hxA (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxC))
     have hba : b ∈ Subgroup.zpowers a := (h51' b hbA).1 (hcm b hbA hbL)
     have hap : a ^ p = 1 := hA.1.2 a (hDA (hD₀D haD₀))
     have hxa' : Subgroup.zpowers x = Subgroup.zpowers a :=
@@ -100,6 +95,6 @@ theorem lemma52 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) {B A L : Subgr
         (by rw [card_zpowers_eq_of_pow hp hxp hx1, card_zpowers_eq_of_pow hp hap ha1])
     exact hbx (hxa' ▸ hba)
   · intro hb
-    exact centMod_of_mem_centralizer ((Subgroup.zpowers_le.2 hxC) hb)
+    exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ((Subgroup.zpowers_le.2 hxC) hb)
 
 end CFSG.LocalAnalysis.GLTheoremA

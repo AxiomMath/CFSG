@@ -5,6 +5,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNorm
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GeneralizedFittingSubgroupConjugate
 import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Walter.Bender1970.S3.Setup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -96,27 +99,6 @@ theorem primesOfOrder_generalizedFitting_eq_singleton {X : Subgroup G} {p : ℕ}
     primesOfOrder (generalizedFittingSubgroupOf X) = {p} :=
   primesOfOrder_eq_singleton hp hX (generalizedFittingSubgroupOf_ne_bot hX1)
 
-omit [Finite G] in
-theorem map_subtype_centralizer_subgroupOf {X U : Subgroup G} (hUX : U ≤ X) :
-    (Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X)).map X.subtype =
-      X ⊓ Subgroup.centralizer (U : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y ∈ Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X) := hy
-    refine ⟨y.2, ?_⟩
-    show (y : G) ∈ Subgroup.centralizer (U : Set G)
-    rw [Subgroup.mem_centralizer_iff] at hy' ⊢
-    intro u hu
-    exact congrArg Subtype.val (hy' ⟨u, hUX hu⟩ (Subgroup.mem_subgroupOf.mpr hu))
-  · rintro ⟨hxX, hxC⟩
-    have hxC' : x ∈ Subgroup.centralizer (U : Set G) := hxC
-    refine ⟨⟨x, hxX⟩, ?_, rfl⟩
-    show (⟨x, hxX⟩ : X) ∈ Subgroup.centralizer ((U.subgroupOf X : Subgroup X) : Set X)
-    rw [Subgroup.mem_centralizer_iff] at hxC' ⊢
-    intro u hu
-    exact Subtype.ext (hxC' u (Subgroup.mem_subgroupOf.mp hu))
-
 theorem isPGroup_generalizedFitting_inf_centralizer {X U : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hX : IsPGroup p (generalizedFittingSubgroupOf X)) (hUX : U ≤ X) (hU : IsPGroup p U) :
     IsPGroup p (generalizedFittingSubgroupOf (X ⊓ Subgroup.centralizer (U : Set G))) := by
@@ -129,7 +111,7 @@ theorem isPGroup_generalizedFitting_inf_centralizer {X U : Subgroup G} {p : ℕ}
   have hU' : IsPGroup p (U.subgroupOf X) := hU.of_equiv (Subgroup.subgroupOfEquivOfLe hUX).symm
   have h := (bender1970_1_8_centralizerNormalizer_pGroup (G := X) p hp hX' _ hU').1
   have hmap := h.map X.subtype
-  rwa [generalizedFittingSubgroupOf_map_subtype', map_subtype_centralizer_subgroupOf hUX] at hmap
+  rwa [GorensteinWalter.generalizedFittingSubgroupOf_map_subtype, map_subtype_centralizer_subgroupOf hUX] at hmap
 
 omit [Finite G] in
 theorem commutatorElement_eq_sq_of_conj_eq_inv {t x : G} (h : t * x⁻¹ * t⁻¹ = x) :
@@ -213,7 +195,7 @@ theorem qCoreOf_props_of_fixedPointFree {A : Subgroup G} {t : G} (htA : t ∈ A)
       generalizedFittingSubgroupOf A ≤ Subgroup.centralizer (qCoreOf A p : Set G) := by
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have htN : t ∈ Subgroup.normalizer (qCoreOf A p : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in A p) htA
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in A p) htA
   have hinv : ∀ x ∈ qCoreOf A p, t * x * t⁻¹ = x⁻¹ := fun x hx =>
     conj_eq_inv_of_inf_centralizer_eq_bot ht2 htN hfix hx
   have hab := isMulCommutative_of_conj_eq_inv hinv
@@ -267,7 +249,7 @@ theorem BenderCounterexample.normalizer_eq_of_isNormalIn {G : Type} [Group G] [F
     (hG : BenderCounterexample G) {H K : Subgroup G} (hH : IsCoatom H) (hK : IsNormalIn K H)
     (hK1 : K ≠ ⊥) : Subgroup.normalizer (K : Set G) = H :=
   normalizer_eq_of_nontrivial_normal_in_coatom hG.isSimpleGroup hH hK.1 hK1
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hK.1).mpr (le_normalizer_of_isNormalIn hK))
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer hK.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hK))
 
 theorem qCoreOf_isNormalIn_generalizedFitting (A : Subgroup G) {p : ℕ} (hp : p.Prime) :
     IsNormalIn (qCoreOf A p) (generalizedFittingSubgroupOf A) :=
@@ -354,7 +336,7 @@ theorem map_conj_mem_benderABar {G : Type} [Group G] [Finite G] {H U : Subgroup 
   · rw [hπ] at h1 ⊢
     have hC : Subgroup.centralizer ((U.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
         (Subgroup.centralizer (U : Set G)).map (MulAut.conj g).toMonoidHom := by
-      rw [map_centralizer_mulEquiv, Subgroup.coe_map]
+      rw [map_centralizer_set, Subgroup.coe_map]
       rfl
     rw [hC, ← hU.2.2.2 h1]
     have h := generalizedFittingSubgroupOf_conjugateSubgroup

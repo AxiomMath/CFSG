@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zRImg
 public import CFSG.Quasithin.EmptyFaithful.S146zMSol
 public import CFSG.Quasithin.EmptyFaithful.S146zQLists
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -28,7 +29,7 @@ theorem Setting146.pRank_quotient_le_two (S : Setting146 G T M) {r : ℕ} (hr : 
     (CFSG.SectionRank.isStronglyQuasithin_iff.mp hSQ) r hr hr2
   have hRp : IsPGroup 2 (CFSG.Open.pCore 2 ↥(mcOf T)) :=
     CFSG.LieType.BorelTits.pCore_isPGroup 2
-  have := CFSG.SectionRank.pRank_quotient_two_group (CFSG.Open.pCore 2 ↥(mcOf T)) hRp hr hr2
+  have := H13.Ch4.CentK.pRank_quotient_two_top (CFSG.Open.pCore 2 ↥(mcOf T)) hRp hr hr2
   exact (this.trans_le hrX)
 
 theorem q_pCore_two_quotient_eq_bot (G₁ : Subgroup G) :

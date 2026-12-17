@@ -22,7 +22,7 @@ theorem Data619.key {M B H S K : Subgroup G} {z : G} {f : ↥K →* GL32}
   · exact (h.false_of_inf_le hV).elim
   · exact h.four_of_not_inf_le hV
 
-private theorem pCoreOf_le_primeCore {H : Subgroup G}
+public theorem pCoreOf_le_primeCore {H : Subgroup G}
     (hH : H ≤ normalizer (pCoreOf 2 H : Set G)) : pCoreOf 2 H ≤ rankThreePrimeCore 3 H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_sSup ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 H,

@@ -79,35 +79,6 @@ section Join
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_dvd {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) ∣ Nat.card ↥A * Nat.card ↥B := by
-  set X : Subgroup G := A ⊔ B with hX
-  have hAX : A ≤ X := le_sup_left
-  have hBX : B ≤ X := le_sup_right
-  have hXN : X ≤ Subgroup.normalizer (A : Set G) :=
-    sup_le Subgroup.le_normalizer hB
-  have hAn : (A.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAX).2 hXN
-  have h1 : (A.subgroupOf X) ⊔ (B.subgroupOf X) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hAX hBX]
-    exact Subgroup.subgroupOf_self _
-  have h2 : (A.subgroupOf X).relIndex (B.subgroupOf X ⊔ A.subgroupOf X) =
-      (A.subgroupOf X).relIndex (B.subgroupOf X) := Subgroup.relIndex_sup_right _ _
-  rw [sup_comm, h1, Subgroup.relIndex_top_right] at h2
-  have h3 : (A.subgroupOf X).index ∣ Nat.card ↥(B.subgroupOf X) := by
-    rw [h2]
-    exact Subgroup.relIndex_dvd_card _ _
-  have h4 : Nat.card ↥(A.subgroupOf X) * (A.subgroupOf X).index = Nat.card ↥X :=
-    Subgroup.card_mul_index _
-  have hA : Nat.card ↥(A.subgroupOf X) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAX).toEquiv
-  have hB' : Nat.card ↥(B.subgroupOf X) = Nat.card ↥B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBX).toEquiv
-  rw [hB'] at h3
-  rw [← h4, hA]
-  exact Nat.mul_dvd_mul_left _ h3
-
 end Join
 
 section Star
@@ -119,7 +90,7 @@ theorem card_star_L1T_dvd (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126
     ∃ i j : ℕ, Nat.card ↥(star H (Li L F.V1 ⊔ T)) ∣ 2 ^ i * 3 ^ j := by
   obtain ⟨i, j, hij⟩ := card_L1_two_three h1222 F hH
   obtain ⟨k, hk⟩ := hT2.exists_card_eq
-  have hdvd := card_sup_dvd (A := Li L F.V1) (B := T) (S126L19b.T_le_normalizer_L1 h1222 hH)
+  have hdvd := thc_card_sup_dvd (A := Li L F.V1) (B := T) (S126L19b.T_le_normalizer_L1 h1222 hH)
   rw [hij, hk] at hdvd
   have hX : Li L F.V1 ⊔ T ≤ H := sup_le hL1H hTH
   let f : ↥((Li L F.V1 ⊔ T).subgroupOf H) →* ↥(star H (Li L F.V1 ⊔ T)) :=

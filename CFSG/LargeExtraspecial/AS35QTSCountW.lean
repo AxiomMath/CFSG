@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QTSCount
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,22 +13,6 @@ variable {G : Type} [Group G]
 
 theorem conj_inv_ne {h a b : G} (hne : h * b * h⁻¹ ≠ a) : h⁻¹ * a * h ≠ b :=
   fun e => hne (by rw [← e]; group)
-
-theorem inv_conj_mul_self {h v : G} (hv : v * v = 1) : h⁻¹ * v * h * (h⁻¹ * v * h) = 1 := by
-  rw [show h⁻¹ * v * h * (h⁻¹ * v * h) = h⁻¹ * (v * v) * h by group, hv]
-  group
-
-theorem inv_conj_injective {h a b : G} (e : h⁻¹ * a * h = h⁻¹ * b * h) : a = b := by
-  have := congrArg (fun y => h * y * h⁻¹) e
-  simpa using this
-
-theorem inv_conj_ne_one {h v : G} (hv : v ≠ 1) : h⁻¹ * v * h ≠ 1 :=
-  fun e => hv (inv_conj_injective (h := h) (by rw [e]; group))
-
-theorem inv_conj_comm {h a b : G} (hab : a * b = b * a) :
-    h⁻¹ * a * h * (h⁻¹ * b * h) = h⁻¹ * b * h * (h⁻¹ * a * h) := by
-  have := commute_conj h⁻¹ hab
-  simpa [mul_assoc] using this
 
 namespace Chart
 
@@ -108,7 +93,7 @@ theorem mem_pair_of_swap {x v : G} (hx : x ∈ lineSet S S.z t₀) (hv : v * v =
     have hwe : S.z * t₀ = (x * (v * x * v⁻¹)) ^ j := by
       rw [← hk, ← two_mul, zpow_mul, zpow_two, ← pow_two, hc2e]
     have hmem : S.z * t₀ ∈ zpowers (x * (v * x * v⁻¹)) := ⟨j, hwe.symm⟩
-    rcases (Setting.mem_zpowers_iff_of_mul_self hsq1).mp hmem with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hsq1).mp hmem with h1 | h1
     · exact absurd h1 (w_ne_one ht₀)
     · have hne' : x ≠ v * x * v⁻¹ := by
         intro h

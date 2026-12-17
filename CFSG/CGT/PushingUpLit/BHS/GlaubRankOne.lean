@@ -13,27 +13,6 @@ namespace Glauberman
 
 variable {Γ : Type*} [Group Γ]
 
-theorem subgroupOf_map_conj {G H : Subgroup Γ} (x : ↥G) :
-    (H.subgroupOf G).map (MulAut.conj x).toMonoidHom =
-      (H.map (MulAut.conj (x : Γ)).toMonoidHom).subgroupOf G := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨(z : Γ), hz, by simp⟩
-  · rintro ⟨w, hw, hwy⟩
-    refine ⟨⟨(x : Γ)⁻¹ * (y : Γ) * (x : Γ), ?_⟩, ?_, ?_⟩
-    · exact G.mul_mem (G.mul_mem (G.inv_mem x.2) y.2) x.2
-    · show (x : Γ)⁻¹ * (y : Γ) * (x : Γ) ∈ H
-      have : (x : Γ)⁻¹ * (y : Γ) * (x : Γ) = w := by
-        rw [← hwy]
-        group
-      rw [this]
-      exact hw
-    · apply Subtype.ext
-      simp [mul_assoc]
-
 end Glauberman
 
 variable {V : Type} [CommGroup V]
@@ -63,14 +42,14 @@ theorem isElemAbRankOne :
     have ha1' : (a : MulAut V) ≠ 1 := fun h0 => ha1 (Subtype.ext h0)
     obtain ⟨b, hb, hb1, hrel⟩ := h.exists_moufang ha ha1'
     refine ⟨⟨b, h.B_le_G hb⟩, hb, fun h0 => hb1 (congrArg Subtype.val h0), ?_⟩
-    rw [subgroupOf_map_conj, subgroupOf_map_conj]
+    rw [LieType.HighestRoot.map_conj_subgroupOf, LieType.HighestRoot.map_conj_subgroupOf]
     exact congrArg (fun X => X.subgroupOf G) hrel
   moufang' := by
     intro b hb hb1
     have hb1' : (b : MulAut V) ≠ 1 := fun h0 => hb1 (Subtype.ext h0)
     obtain ⟨a, ha, ha1, hrel⟩ := h.exists_moufang' hb hb1'
     refine ⟨⟨a, h.A_le_G ha⟩, ha, fun h0 => ha1 (congrArg Subtype.val h0), ?_⟩
-    rw [subgroupOf_map_conj, subgroupOf_map_conj]
+    rw [LieType.HighestRoot.map_conj_subgroupOf, LieType.HighestRoot.map_conj_subgroupOf]
     exact congrArg (fun X => X.subgroupOf G) hrel
 
 omit [Finite V] in

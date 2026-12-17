@@ -19,7 +19,7 @@ theorem card_eq_two_pow_of_odd_index {H : Type*} [Group H] {T : Subgroup H} [Fin
   obtain ⟨k, hk⟩ := hT.exists_card_eq
   have hidx0 : T.index ≠ 0 := fun h => hidx (h ▸ dvd_zero 2)
   rw [← Subgroup.card_mul_index T, hk, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hidx0,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp
 
@@ -121,17 +121,11 @@ theorem factorization_of_lieModel
   ⟨(CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput Y t n 2 f hadm h).1,
     (CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput Y t n 2 f hadm h).2.2⟩
 
-theorem adm_psl3 {f : ℕ} (hf : 1 ≤ f) : StatedLieAdmissible .PSL 3 2 f :=
-  ⟨Nat.prime_two, hf, by norm_num, by simp, by simp⟩
-
 theorem adm_psp2 {f : ℕ} (hf : 2 ≤ f) : StatedLieAdmissible .PSp 2 2 f := by
   refine ⟨Nat.prime_two, by omega, le_rfl, fun h => ?_⟩
   have h2 : 2 ^ f = 2 ^ 1 := by simpa using congrArg Prod.snd h
   have := Nat.pow_right_injective le_rfl h2
   omega
-
-theorem adm_g2 {f : ℕ} (hf : 2 ≤ f) : StatedLieAdmissible .G2 0 2 f :=
-  CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf
 
 theorem adm_d4 {f : ℕ} (hf : 1 ≤ f) : StatedLieAdmissible .trialityD4 0 2 f :=
   ⟨Nat.prime_two, hf, rfl⟩
@@ -155,7 +149,7 @@ theorem factorization_of_u4ext
   have hcard : Nat.card Ŷ = 2 * Nat.card Y := by
     rw [← ι.range.card_mul_index, hidx, ← Nat.card_congr (MonoidHom.ofInjective hι).toEquiv]
     ring
-  rw [← hfac, hcard, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply, hY6,
+  rw [← hfac, hcard, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply, hY6,
     Nat.Prime.factorization_self Nat.prime_two]
   simp only [lieSylowExponent]
   omega
@@ -187,7 +181,7 @@ theorem entry_factorization
       fun Y _ hY => ?_⟩)))
     rcases hY with ⟨h1, -⟩ | ⟨-, hY⟩
     · omega
-    · rw [(factorization_of_lieModel (adm_g2 hf) hY).2]
+    · rw [(factorization_of_lieModel (CFSG.Open.StatedAPI.statedLieAdmissible_G2_two hf) hY).2]
       rfl
   · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨2 * f, by omega, factorization_eq_of_isAmalgamOfGroup
       hA fun Y _ hY => ?_⟩)))

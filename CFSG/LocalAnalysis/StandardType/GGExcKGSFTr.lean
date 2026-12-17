@@ -82,3 +82,53 @@ end GGSFTr
 end Universal
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.GGSFTr
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+variable {t : StatedLieTag} {n : ℕ} {f : ℕ} {p : ℕ} {M : GGKGModel t n f p} {G : Type} [Group G] {ψ : (ggU t n f).K →* G} {Bs : Subgroup G} (T : GGSFTr t n f p M ψ Bs)
+
+public theorem toB_injective : Function.Injective T.toB := by
+  intro b b' h
+  apply T.toHom_injective
+  have h1 : ((T.toB b : M.Bfull) : GGAutU t n f) =
+      ((T.toB b' : M.Bfull) : GGAutU t n f) := congrArg Subtype.val h
+  rwa [T.toB_val, T.toB_val] at h1
+
+end CFSG.StandardType.GGSFTr
+
+namespace CFSG.StandardType.GGSFTr
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+variable {t : StatedLieTag} {n : ℕ} {f : ℕ} {p : ℕ} {M : GGKGModel t n f p} {G : Type} [Group G] {ψ : (ggU t n f).K →* G} {Bs : Subgroup G} (T : GGSFTr t n f p M ψ Bs)
+
+public theorem hom_eq_coe_toB (b : Bs) :
+    T.hom ⟨(b : G), T.bs_le b.2⟩ = ((T.toB b : M.Bfull) : GGAutU t n f) := by
+  rw [T.toB_val b, T.toHom_apply b]
+
+end CFSG.StandardType.GGSFTr
+
+namespace CFSG.StandardType.GGSFTr
+open CFSG.Assembly
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Universal
+open CFSG.LieType.RootSystem
+open CFSG.Assembly.LowTwoRank
+variable {t : StatedLieTag} {n : ℕ} {f : ℕ} {p : ℕ} {M : GGKGModel t n f p} {G : Type} [Group G] {ψ : (ggU t n f).K →* G} {Bs : Subgroup G} (T : GGSFTr t n f p M ψ Bs)
+
+public theorem toB_ne_one {b : Bs} (hb : b ≠ 1) : T.toB b ≠ 1 := by
+  intro h
+  exact hb (T.toB_injective (by rw [h, map_one]))
+
+end CFSG.StandardType.GGSFTr

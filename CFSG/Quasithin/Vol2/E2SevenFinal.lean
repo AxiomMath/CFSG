@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.E2SevenKG1U3
 public import CFSG.Quasithin.Vol2.E2SevenKG6
 public import CFSG.Quasithin.Vol2.E2SevenKG4
 public import CFSG.Quasithin.Vol2.E2SevenKG4Two
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -22,7 +23,7 @@ variable {G : Type} [Group G] [Finite G] {H T M V : Subgroup G}
 theorem Hyp28.four_le_card_of_ne_two (h : Hyp28 H T M V) (hV : Nat.card V ≠ 2) :
     4 ≤ Nat.card V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian h.elem)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem h.elem)
   rcases Nat.lt_or_ge k 2 with hk2 | hk2
   · exfalso
     interval_cases k

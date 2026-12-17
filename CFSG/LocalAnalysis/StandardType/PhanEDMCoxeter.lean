@@ -1,6 +1,6 @@
 module
 
-public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.Coxeter.Parabolic.Basic
 public import Mathlib.GroupTheory.DoubleCoset
 import Mathlib.Tactic.Group
 

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverNum
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecOverPair
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecWreathJ
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -92,23 +96,6 @@ section Fixes
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {Q : Subgroup G} {z : G}
   {H : Subgroup G}
 
-private theorem padicValNat_two_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) :
-    padicValNat 2 a ≤ padicValNat 2 b := by
-  simpa only [Nat.padicValNat_def] using
-    (multiplicity_dvd_iff_le hb).1 ((pow_multiplicity_dvd 2 a).trans h)
-
-omit [Finite G] in
-private theorem zpow_eq_one_or_self_of_sq {w : G} (hw2 : w * w = 1) (k : ℤ) :
-    w ^ k = 1 ∨ w ^ k = w := by
-  have hw2' : w ^ 2 = 1 := by rw [sq]; exact hw2
-  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul]
-    simp [hw2']
-  · right
-    rw [zpow_add, zpow_mul, zpow_one]
-    simp [hw2']
-
 theorem false_of_fixes_pair (hn : 11 ≤ n) (hH : WreathPair L z n H) {w : G} (hw2 : w * w = 1)
     (hwD : ∀ a ∈ H, ∀ b ∈ cjSub z H, w ≠ a * b) (hwH : cjSub w H = H)
     (hwH' : cjSub w (cjSub z H) = cjSub z H)
@@ -178,7 +165,7 @@ theorem false_of_fixes_pair (hn : 11 ≤ n) (hH : WreathPair L z n H) {w : G} (h
     rw [Subgroup.disjoint_def]
     intro x hxY hxw
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hxw
-    rcases zpow_eq_one_or_self_of_sq hw2 k with hk | hk
+    rcases zpow_eq_one_or_eq hw2 k with hk | hk
     · exact hk
     · exfalso
       rw [hk] at hxY
@@ -203,23 +190,6 @@ theorem false_of_fixes_pair (hn : 11 ≤ n) (hH : WreathPair L z n H) {w : G} (h
     rwa [Nat.multiplicity_mul hX₁pos hX₂pos] at this
   omega
 
-omit [Finite G] in
-theorem card_centralizer_conj (z g : G) :
-    Nat.card (centralizer ({g⁻¹ * z * g} : Set G)) = Nat.card (centralizer ({z} : Set G)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g).toEquiv (fun x => ?_))
-  show x ∈ centralizer ({g⁻¹ * z * g} : Set G) ↔
-    (MulAut.conj g) x ∈ centralizer ({z} : Set G)
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h1
-    calc g * x * g⁻¹ * z = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by rw [h1]
-      _ = z * (g * x * g⁻¹) := by group
-  · intro h1
-    calc x * (g⁻¹ * z * g) = g⁻¹ * ((g * x * g⁻¹) * z) * g := by group
-      _ = g⁻¹ * (z * (g * x * g⁻¹)) * g := by rw [h1]
-      _ = g⁻¹ * z * g * x := by group
-
 theorem false_of_conj_fixes (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2)
     (hn : 11 ≤ n) (hH : WreathPair L z n H) (g : G)
     (hCz : Nat.card (centralizer ({z} : Set G)) = 2 * n.factorial)
@@ -239,7 +209,7 @@ theorem false_of_conj_fixes (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card 
     exact not_J_z h d hQ2 ((J_conj g⁻¹).1 (by rw [inv_inv]; exact hJ))
   · push Not at hD
     exact false_of_fixes_pair hn hH hw2 (fun a ha b hb => hD a ha b hb) hwH hwH'
-      (by rw [card_centralizer_conj, hCz])
+      (by rw [card_centralizer_inv_mul_mul_eq, hCz])
 
 end Fixes
 

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourMain
 public import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotKleinThreePlus
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +65,7 @@ theorem neighbour_overgroup_pairTorus_four (hset : SeitzSetting G L)
   have hf2 : 2 ≤ f := (LinearPilot.four_le_card_iff_two_le hKc).1 hq
   exact LinearPilot.neighbour_overgroup_slm_center (by norm_num) (Or.inr hf2) hcat
     hset.standardSetting.kProper
-    (F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
       hXne) htX ht (hDC.trans inf_le_left) hDq hDm hcomp hsyl hstd hnn
 
 theorem neighbour_overgroup_pairTorus_four_field (hset : SeitzSetting G L)
@@ -128,13 +131,13 @@ theorem neighbourCore_pairTorus_four (hset : SeitzSetting G L) {f : ℕ} {K : Ty
   have hXo := mem_of_odd_of_commute_pairTorus_four htC ht hLt hK (by omega) k e hX hDe
   obtain ⟨F, _, _, -, ⟨ε⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel
-      (CFSG.ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hmodel).1 hmodel
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hmodel).1 hmodel
   have hOut : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer Kc) :=
     LinearPilot.isSolvable_outer_of_mulEquiv (by norm_num)
       (ε.trans (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center 4 F).symm))
   obtain ⟨-, -, q, hqs, hqker, hkodd, hqapp⟩ := exists_surjective_neighbourCore_of_field htC ht
     hLt htX hD hDq hXo hsyl hKcomp hDK hsN hout hOut
-  exact ⟨q, hqs, LinearPilot.ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZK, hkodd,
+  exact ⟨q, hqs, ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZK, hkodd,
     hqapp, exists_mem_normalizer_neighbourCore_comm htX hsN q hqapp,
     exists_injective_neighbourCore_restrict (hDC.trans inf_le_left) hDq hZD q hqker hqapp⟩
 
@@ -257,7 +260,7 @@ theorem omegaPlusFourCoverInput_of_catalogue_typeDet (hcat : SLmCatalogueClauses
   intro G _ _ L hset f K _ _ _ hKc hf2 e t ht hKt k hnn hrow F _ _ _ ι σ hσ hfix
   exact nonempty_plusFieldCover_four hset hcat hdet hKc
     ((LinearPilot.four_le_card_iff_two_le hKc).2 hf2) k e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht hnn hrow ι hσ hfix
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht hnn hrow ι hσ hfix
 
 section Certificates
 

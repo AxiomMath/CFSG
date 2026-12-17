@@ -168,3 +168,9 @@ theorem barIn_eq_barM (J₂ J₁ : Subgroup G) : barIn J₂ J₁ = barM J₂ J�
     ∀ f : MulAut K, (∀ k ∈ GLBCore p 1 (T : Subgroup K), f k = k) → f = 1
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin
+
+end CFSG.AGLEmbeddingD2.McLaughlin

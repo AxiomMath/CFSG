@@ -45,6 +45,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,15 +85,13 @@ theorem mem_supp {x : C → ZMod 2} {i : C} : i ∈ supp x ↔ x i ≠ 0 := by s
 
 theorem hammingNorm_eq_card_supp (x : C → ZMod 2) : hammingNorm x = (supp x).card := rfl
 
-private theorem zmod2_eq_zero_or_one : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
 theorem supp_injective : Function.Injective (supp : (C → ZMod 2) → Finset C) := by
   intro x y h
   funext i
   have := congrArg (i ∈ ·) h
   simp only [mem_supp, eq_iff_iff] at this
-  rcases zmod2_eq_zero_or_one (x i) with hx | hx <;>
-    rcases zmod2_eq_zero_or_one (y i) with hy | hy <;> simp_all
+  rcases zmod2_cases (x i) with hx | hx <;>
+    rcases zmod2_cases (y i) with hy | hy <;> simp_all
 
 variable [DecidableEq C]
 

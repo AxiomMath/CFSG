@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.Co1OuterImage
 public import CFSG.Sporadic.Co1.Module.InvAssemble
 import all CFSG.Sporadic.Schreier.Co1OuterImage
 import all CFSG.Sporadic.HS.Group
+import Certificates.Kernel.Co1M.R10070
 
 public section
 
@@ -135,7 +136,7 @@ theorem centOddFreeIn_of_classes
   have hB : IsConj sBc sB := by
     have ho : orderOf sBc = 2 := by
       obtain ⟨-, -, ho, -⟩ :=
-        CFSG.Sporadic.Co1.Module.repOK_facts CFSG.Sporadic.Co1.Module.repOK_B
+        CFSG.Sporadic.Co1.Module.repOK_facts CertificateChecks.KernelCo1M.repOK_B70
       exact CFSG.Sporadic.Co1.Module.orderOf_eq_of_orderIs
         CFSG.Sporadic.Co1.Module.TwoB.matHom_sBc (by norm_num) ho
     rcases hcls sBc ho with h | h | h

@@ -21,7 +21,7 @@ theorem card_eq_of_quot4 (hq : IsLnTwoQuot L 4) : ∃ k : ℕ, Nat.card ↥L = 2
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hN
   refine ⟨k, ?_⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L),
-    Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d, hk]
+    Nat.card_congr e.toEquiv, Open.StatedAPI.card_statedSL_four_zmod_two, hk]
   ring
 
 theorem not_dvd_27_card_of_quot4 (hq : IsLnTwoQuot L 4) : ¬ 27 ∣ Nat.card ↥L := by
@@ -40,7 +40,7 @@ theorem two_le_pRank_of_quot4 (hq : IsLnTwoQuot L 4) : 2 ≤ CFSG.Open.pRank 3 L
     (QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥L 2).symm).trans e
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) e'] at h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.pRank_quotient_two_group (CFSG.Open.pCore 2 ↥L)
+  rw [H13.Ch4.CentK.pRank_quotient_two_top (CFSG.Open.pCore 2 ↥L)
     (CFSG.LieType.BorelTits.pCore_isPGroup 2) Nat.prime_three (by norm_num)] at h1
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
   exact h1

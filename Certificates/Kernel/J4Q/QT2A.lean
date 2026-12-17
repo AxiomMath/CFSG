@@ -154,7 +154,7 @@ theorem conjDistinct_of (w : Nat → List Int) (p pi : Nat → Nat)
   rw [hl, Bool.and_eq_true]
   refine ⟨List.all_eq_true.2 fun y hy => wf_bool (hwf y hy), ?_⟩
   rw [allDistinct_enc _ hwf, List.map_map]
-  rw [strictB_eq, smapK_eq, rangeK_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, smapK_eq, rangeK_eq] at h
   have : (encR ∘ fun t => mulRows (mulRows (wR (w t)) X) (wR (invW (w t)))) =
       (fun t => mulJ c rm (mulJ c rm (p t) x) (pi t)) := by
     funext t

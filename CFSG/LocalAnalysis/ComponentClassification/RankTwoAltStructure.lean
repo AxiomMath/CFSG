@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltRegular
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -213,11 +216,11 @@ theorem mem_normalizer_of_map {W : Type*} [Group W] {X : Subgroup W}
     have h := (hc.elemT h32).2 _ ht
     rwa [sq] at h
   have hQt : TightlyEmbedded (rightConjugate (rightConjugate (Subgroup.centralizer (A : Set G)) g)
-      a) := tightlyEmbedded_rightConjugate' (tightlyEmbedded_rightConjugate'
-        (tightlyEmbedded_centralizer_of_standard hc.hyp.standard) g) a
+      a) := StandardSubgroupAPI.tightlyEmbedded_rightConjugate (StandardSubgroupAPI.tightlyEmbedded_rightConjugate
+        (standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard) g) a
   have hTQ : IsSylowOf 2 (rightConjugate T a)
       (rightConjugate (rightConjugate (Subgroup.centralizer (A : Set G)) g) a) :=
-    AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT a
+    J2End.isSylowOf_conj hc.sylowT a
   obtain ⟨y₁, hy₁, hψ₁, r, hr, hyr⟩ := hconj y₀ hy₀
   have hrt : (t : G) * r = r * t := (mem_centralizer_iff.mp (hc.le_centralizer ht) r hr).symm
   have hry₀ : r * y₀ = y₀ * r :=

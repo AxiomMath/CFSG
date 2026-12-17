@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -147,7 +148,7 @@ theorem ca_of_cliques_comm3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G 
         Subgroup.mem_centralizer_singleton_iff.mpr
           ((hL.1.2.resolve_left (fun h' => hL.2 (by rw [h']))) y hy zN' hzN'.mem)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hΘg (htop' ▸ Subgroup.mem_top h))
-    rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hzc
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hzc
     have h2 := hzN'.orderOf_eq_two
     rw [hzc, orderOf_one] at h2
     omega

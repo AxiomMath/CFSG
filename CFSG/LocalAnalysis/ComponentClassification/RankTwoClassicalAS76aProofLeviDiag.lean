@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviAut
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviLayer
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -173,10 +174,6 @@ section Lift
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {G : Type} [Group G] [Finite G]
   {A : Subgroup G} {θ : ↥A →* projectiveSL (2 + 3) K}
-
-theorem mul_self_mod_three {r : ℕ} (hr : ¬ 3 ∣ r) : r * r % 3 = 1 := by
-  have h : r % 3 = 1 ∨ r % 3 = 2 := by omega
-  rcases h with h | h <;> simp [Nat.mul_mod, h]
 
 theorem diag_five_four (hker : θ.ker = center ↥A) (hθ : Function.Surjective θ)
     (h4 : ∃ s : Finset K, s.card = 4) (hK : Nat.card K = 4) :

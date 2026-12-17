@@ -94,7 +94,7 @@ private theorem exists_std_elt_aux3 {Ω : Type} [Group Ω] {S B : Subgroup Ω} {
   unfold piImg stdLayer
   rw [hKeq, hsub, ← M.glaLayer_centralizer_img hDB]
   congr 1
-  rw [← S172X.centralizer_zpowers_eq d, hd]
+  rw [← centralizer_zpowers_om d, hd]
 
 theorem exists_std_elt (hcfg : Cfg173 p S B N D K x) (M : S172X.S172Model S B G₀) {D' K' : Subgroup Ω}
     (h' : GLAStdSubPre p B x S D' K') :
@@ -107,7 +107,7 @@ theorem exists_std_elt (hcfg : Cfg173 p S B N D K x) (M : S172X.S172Model S B G�
   obtain ⟨d, hd⟩ := S172X.exists_zpowers_eq_of_card_eq_prime (p := p) hcard
   have hdr : d ∈ M.β.range := M.img_le_range D' (hd ▸ Subgroup.mem_zpowers d)
   have hcenteq : Subgroup.centralizer (M.img D' : Set G₀) = Subgroup.centralizer ({d} : Set G₀) := by
-    rw [← hd, S172X.centralizer_zpowers_eq]
+    rw [← hd, centralizer_zpowers_om]
   have hord : orderOf d = p := by
     rw [← Nat.card_zpowers, hd, hcard]
   have hd1 : d ≠ 1 := by
@@ -130,25 +130,6 @@ theorem exists_std_elt (hcfg : Cfg173 p S B N D K x) (M : S172X.S172Model S B G�
   rw [stdLayer]
   rw [← hcenteq, ← M.img_cs_glaLayer hDB hKc', ← hKeq, ← M.img_inf_left, ← hDK, ← hd]
 
-private theorem glaStdSubPre_conj_aux1 {Ω : Type} [Group Ω] (φ : MulAut Ω) (D : Subgroup Ω) :
-    (Subgroup.centralizer (D : Set Ω)).map φ.toMonoidHom =
-      Subgroup.centralizer (D.map φ.toMonoidHom : Set Ω) := by
-  apply le_antisymm
-  · intro y hy
-    obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    intro w hw
-    obtain ⟨d, hd, rfl⟩ := Subgroup.mem_map.1 hw
-    rw [← map_mul, ← map_mul, hz d hd]
-  · intro y hy
-    refine Subgroup.mem_map.2 ⟨φ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro d hd
-    have h := hy (φ d) (Subgroup.mem_map_of_mem φ.toMonoidHom hd)
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply]
-    exact h
-
 private theorem glaStdSubPre_conj_aux2 {p : ℕ} {Ω : Type} [Group Ω] {D : Subgroup Ω}
     (φ : MulAut Ω) (hD : IsElemAbelian p D) : IsElemAbelian p (D.map φ.toMonoidHom) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
@@ -156,7 +137,7 @@ private theorem glaStdSubPre_conj_aux2 {p : ℕ} {Ω : Type} [Group Ω] {D : Sub
     obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul,
-      isElemAbelian_commute hD hx hy]
+      RankThreeUC.S15.tiPair_comm hD hx hy]
   · intro z hz
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
     rw [← map_pow, hD.2 x hx, map_one]
@@ -181,14 +162,14 @@ theorem glaStdSubPre_conj (hcfg : Cfg173 p S B N D K x) {ν : Ω} (hν : ν ∈ 
   · rw [hKeq, ← Y10F.glaLayer_map (ι := (MulAut.conj ν).toMonoidHom) (MulAut.conj ν).injective]
     congr 1
     rw [Subgroup.map_inf S (Subgroup.centralizer (D : Set Ω)) (MulAut.conj ν).toMonoidHom
-      (MulAut.conj ν).injective, hSmap, glaStdSubPre_conj_aux1 (MulAut.conj ν) D]
+      (MulAut.conj ν).injective, hSmap, map_centralizer_aut (MulAut.conj ν) D]
   · have h := (Y10F.isComponentOf_map_iff (ι := (MulAut.conj ν).toMonoidHom)
       (MulAut.conj ν).injective (L := K) (H := S ⊓ Subgroup.centralizer (D : Set Ω))).2 hKc
     rw [Subgroup.map_inf S (Subgroup.centralizer (D : Set Ω)) (MulAut.conj ν).toMonoidHom
-      (MulAut.conj ν).injective, hSmap, glaStdSubPre_conj_aux1 (MulAut.conj ν) D] at h
+      (MulAut.conj ν).injective, hSmap, map_centralizer_aut (MulAut.conj ν) D] at h
     exact h
   · rw [hDK, Subgroup.map_inf B (Subgroup.centralizer (K : Set Ω)) (MulAut.conj ν).toMonoidHom
-      (MulAut.conj ν).injective, hBmap, glaStdSubPre_conj_aux1 (MulAut.conj ν) K]
+      (MulAut.conj ν).injective, hBmap, map_centralizer_aut (MulAut.conj ν) K]
 
 omit [Finite Ω] in
 private lemma piImg_mono (M : S172X.S172Model S B G₀) {X Y : Subgroup Ω} (h : X ≤ Y) :

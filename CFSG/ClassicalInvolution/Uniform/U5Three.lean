@@ -15,13 +15,6 @@ section Edge
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem natCard_sl2_galoisField_three : Nat.card SL(2, GaloisField 3 1) = 24 := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := by
-    rw [GaloisField.card 3 1 (by norm_num)]
-    norm_num
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-  norm_num
-
 theorem two_pow_factorization_24 : (2 : ℕ) ^ (Nat.factorization 24) 2 = 8 := by
   have h : (Nat.factorization 24) 2 = 3 := by
     rw [Nat.factorization_def _ Nat.prime_two]
@@ -222,7 +215,7 @@ theorem false_of_omegaNbr_of_small (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exa
     (hK : K ∈ Ω) (hJ : J ∈ omegaNbr Ω K) : False := by
   obtain ⟨hJΩ, hne, R, hR, hRJ, hRN⟩ := hJ
   have h24 : ∀ L ∈ Ω, Nat.card L = 24 := fun L hL =>
-    (natCard_memberU hΩ hex hL).trans natCard_sl2_galoisField_three
+    (natCard_memberU hΩ hex hL).trans Q3.Q3Z.card_sl2_three
   obtain ⟨J', hJ'Ω, P, rfl⟩ := hR
   have hR8 : Nat.card (Subgroup.map J'.subtype (P : Subgroup ↥J')) = 8 := by
     rw [Subgroup.card_map_of_injective J'.subtype_injective, Sylow.card_eq_multiplicity,
@@ -254,7 +247,7 @@ theorem false_of_omegaNbr_of_small (hΩ : HypOmegaModU (.sl2 3 1) Ω) (hex : Exa
     · exact Or.inr (by simpa using hk')
     · exact absurd (by rw [hk']; norm_num) hnot4
     · exact absurd (by rw [hk']; norm_num) hnot4
-  have hprod := CFSG.ClassicalInvolution.Asc77.ChainFrame.card_sup_mul_card_inf' hRN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hRN
   rw [h24 K hK, hR8] at hprod
   have hdvd : Nat.card ↥(R ⊔ K) ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
   have hc2 : Nat.card ↥(K ⊓ R) = 2 := by

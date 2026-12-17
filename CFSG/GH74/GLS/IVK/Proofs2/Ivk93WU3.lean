@@ -16,11 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer equivalence)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag
 
-theorem ivk93w_psu3_twoRank_le_two {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Field K]
-    [Finite K] (hK : Nat.card K = (p ^ f) ^ 2) :
-    CFSG.Assembly.twoRank (StatedProj (StatedSU 3 (p ^ f) K)) ≤ 2 :=
-  CFSG.RankThree.SubgroupLists.twoRank_statedProj_statedSU_three_le_two hp hp2 hK
-
 theorem ivk93w_uni3_outer_commutator_odd {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
     (hX : StatedClassicalModel X .PSU 3 p f) : Odd (Nat.card (commutator (Outer X))) := by
   obtain ⟨K, _, h, ⟨e⟩⟩ := CFSG.GH74.KGroups.L3Eps.exists_primeFormP_equiv hX
@@ -81,12 +76,12 @@ theorem ivk93w_uni3_outer_commutator_odd {X : Type} [Group X] {p f : ℕ} (hp2 :
 theorem ivk93w_u3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk93WEmptyQ (fun X _ => LieModel X .PSU 3 p f) := by
   intro p f hp hp2 hf J _ _ hJ x q B h hB hQ
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have hquat := hQ (ivk93w_uni3_outer_commutator_odd hp2 hst)
   obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := hst
   have : Finite (StatedProj (StatedSU 3 (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   have h3 := (Ivk93W.of_equiv φ h).three_le_twoRank (Ivk93WQuat.of_equiv φ hquat)
-  have h2 := ivk93w_psu3_twoRank_le_two hp hp2 hK
+  have h2 := RankThree.SubgroupLists.twoRank_statedProj_statedSU_three_le_two hp hp2 hK
   omega
 
 end CFSG.GH74.GLS.IVK.Proofs2

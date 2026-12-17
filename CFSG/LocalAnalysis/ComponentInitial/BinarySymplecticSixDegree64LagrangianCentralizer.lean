@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64MiddleElementary
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64MiddleSubgroup
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeCentralizerComplement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -48,14 +50,14 @@ theorem sq_mem_radA_of_mem {D₂ : Subgroup G} {ν₂ : G → ↥(binarySymMatri
     have h5 := congrArg Prod.fst h3
     simp only at h5
     exact (add_eq_left.1 h5.symm)
-  rcases zmod_two_eq_zero_or_eq_one ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · rw [← hBε, radHom_tau]
     exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
   · rw [one_smul] at h4
     have hdR : d ∈ ℛ := (nu_eq_zero_iff he φ hzC hz hν₂z hD₂H hd).1 h4
     obtain ⟨B', ε', rfl⟩ := (mem_radSub_iff φ he hzC hz).1 hdR
     rw [← radHom_apply φ he hzC hz, sq, ← map_mul, ← ofAdd_add, Prod.mk_add_mk,
-      symThree_add_self, zmod_two_add_self_eq_zero, radHom_tau]
+      symThree_add_self, two_add_self, radHom_tau]
     exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
 
 include hinf in
@@ -103,7 +105,7 @@ theorem degree64_lagrangian_centralizer [Finite G] {D₂ E₂ P : Subgroup G}
             (D₂ ⊓ centralizer (E₂ : Set G)).subtype = E₂ ∧
           ∀ c ∈ D₂ ⊓ centralizer (E₂ : Set G), c ^ 2 = 1 ↔ c ∈ E₂) := by
   classical
-  have hzD : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+  have hzD : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
   have hAD : 𝒜₂ ≤ D₂ := le_sup_left.trans hRD₂
   set zD : D₂ := ⟨z, hzD⟩ with hzD_def
   set A : Subgroup D₂ := Subgroup.subgroupOf 𝒜₂ D₂ with hA
@@ -115,7 +117,7 @@ theorem degree64_lagrangian_centralizer [Finite G] {D₂ E₂ P : Subgroup G}
     obtain ⟨B, rfl⟩ := (mem_pullSub_iff φ he).1 ha
     have h := hpure d hd (Multiplicative.toAdd B) 0
     rw [zero_smul, add_zero, radHom_tau, ofAdd_toAdd] at h
-    exact comm_of_inv_mul_mul_eq h
+    exact iii_comm_of_conj h
   have hAc : A ≤ center D₂ := fun x hx => mem_center_iff.2 fun y =>
     Subtype.ext (hcomm₂ y y.2 x (mem_subgroupOf.1 hx))
   let f : Multiplicative (binarySymMatrices 3) →* A :=
@@ -234,7 +236,7 @@ theorem degree64_lagrangian_centralizer [Finite G] {D₂ E₂ P : Subgroup G}
   set C := centralizer (E : Set D₂) with hC
   have hCmap : C.map D₂.subtype = D₂ ⊓ centralizer (E₂ : Set G) := by
     ext x
-    rw [mem_map_subtype_iff, mem_inf]
+    rw [mem_map_subtype_iff_exists_mem, mem_inf]
     constructor
     · rintro ⟨h, hxC⟩
       refine ⟨h, mem_centralizer_iff.2 fun y hy => ?_⟩
@@ -244,7 +246,7 @@ theorem degree64_lagrangian_centralizer [Finite G] {D₂ E₂ P : Subgroup G}
       refine ⟨h, mem_centralizer_iff.2 fun y hy => Subtype.ext ?_⟩
       exact mem_centralizer_iff.1 hxC y (mem_subgroupOf.1 hy)
   have hmemC : ∀ {x : G}, x ∈ D₂ ⊓ centralizer (E₂ : Set G) ↔ ∃ h : x ∈ D₂, (⟨x, h⟩ : D₂) ∈ C :=
-    fun {x} => by rw [← hCmap, mem_map_subtype_iff]
+    fun {x} => by rw [← hCmap, mem_map_subtype_iff_exists_mem]
   have hsqC : ∀ c ∈ D₂ ⊓ centralizer (E₂ : Set G), ∀ d ∈ D₂ ⊓ centralizer (E₂ : Set G),
       c ^ 2 = tauHom φ he (Multiplicative.ofAdd
         (symThreeSquare ε (symThreeDiag (ν₂ c : M₃)))) ∧
@@ -315,7 +317,7 @@ theorem degree64_lagrangian_centralizer [Finite G] {D₂ E₂ P : Subgroup G}
       rw [QuotientGroup.eq_one_iff, mem_subgroupOf] at h2
       exact mem_subgroupOf.1 h2
     · intro hcA
-      exact (nu_eq_zero_iff he φ hzC hz hν₂z hD₂H hcD).2 (mem_sup_left hcA)
+      exact (nu_eq_zero_iff he φ hzC hz hν₂z hD₂H hcD).2 (Subgroup.mem_sup_left hcA)
   · obtain ⟨q, hq⟩ := ψ'.surjective (Multiplicative.ofAdd w)
     obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective q
     refine ⟨c, hmemC.2 ⟨c.1.2, c.2⟩, ?_⟩
@@ -361,7 +363,7 @@ theorem degree64_lagrangian_centralizer [Finite G] {D₂ E₂ P : Subgroup G}
         refine ⟨a.symm (Multiplicative.ofAdd B), (hcomm _).2 ⟨B, (symThree_mem_alt_iff B).2 hB,
           rfl⟩, ?_⟩
         rw [Subgroup.coe_subtype, ha_symm]
-    · rw [← hCmap, ← map_center_map_subtype, hcen, hE, subgroupOf_map_subtype,
+    · rw [← hCmap, ← GorensteinLyons.SteinbergBK.map_center_map_subtype_eq, hcen, hE, subgroupOf_map_subtype,
         inf_of_le_left hE₂D]
     · obtain ⟨hcD, hcC⟩ := hmemC.1 hc
       have h := hinv ⟨c, hcD⟩ hcC

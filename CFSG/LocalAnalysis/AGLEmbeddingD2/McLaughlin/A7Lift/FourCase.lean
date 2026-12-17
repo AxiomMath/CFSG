@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.A
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourRep
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.Alt7FourU
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -62,7 +63,7 @@ private theorem four_comm (hX : GNSetting X T) (hV : IsElemAbelian 2 (gnV T))
     commOn (gnRep hV) L ⊤ = FiveThreeAlt.modOf hV U ∧
       fixOn (gnRep hV) L (FiveThreeAlt.modOf hV U) = ⊥ := by
   classical
-  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := F53Push.pCoreOf_le_of_sylow hX.sylow
   have hVT : gnV T ≤ T := gnV_le_of_le hX.charTwo hQT
   have hU'16 : Nat.card (FiveThreeAlt.modOf hV U) = 16 := by
     rw [FiveThreeAlt.card_modOf hV hUV, hU16]
@@ -246,7 +247,7 @@ theorem four_facts (hX : GNSetting X T) {C₁ : Subgroup X} (h1 : C₁ ≤ omega
         ∀ u ∈ nV T L, g * u * g⁻¹ = u) ∧
       ∀ y ∈ nLs T L, ∃ l ∈ L, ∀ m ∈ L, (l⁻¹ * y) * m = m * (l⁻¹ * y) := by
   classical
-  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+  have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T := F53Push.pCoreOf_le_of_sylow hX.sylow
   have hV : IsElemAbelian 2 (gnV T) := isElemAbelian_gnV_of_le hX.charTwo hQT
   let _ : Module (ZMod 2) (Additive (IntMod (gnV T) hV)) :=
     binModule (fun v : IntMod (gnV T) hV => IntMod.sq_eq_one v)

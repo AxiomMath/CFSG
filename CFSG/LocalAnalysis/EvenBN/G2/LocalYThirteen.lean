@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenBN.G2.LocalYTwelve
 import CFSG.Quasithin.Background.A1cTransferVariants
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.Dihedral.DisconnectedInvolutionGraph.SimpleGroupReductions
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,13 +37,6 @@ theorem exists_sq_eq_of_mem_closure {G : Type*} [Group G] {A : Subgroup G}
   | inv x _ hx =>
     obtain ⟨g, hg, rfl⟩ := hx
     exact ⟨g⁻¹, inv_mem hg, by rw [inv_pow]⟩
-
-theorem exists_pow_sq_eq_of_odd {G : Type*} [Group G] {j : G} (hj : Odd (orderOf j)) :
-    ∃ k : ℕ, (j ^ k) ^ 2 = j := by
-  obtain ⟨m, hm⟩ := hj
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_mul, show (m + 1) * 2 = orderOf j + 1 by omega, pow_succ, pow_orderOf_eq_one,
-    one_mul]
 
 theorem commutator_mem_of_sq_mem {G : Type*} [Group G] {H N : Subgroup G}
     (hNn : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) (hsq : ∀ x ∈ H, x ^ 2 ∈ N) {a b : G}
@@ -223,7 +220,7 @@ theorem false_of_homocyclic (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f 
     have h1 := Subgroup.relIndex_mul_card (H := yamadaU₁ d t) (K := T)
     rw [inf_eq_left.2 hU₁T, h.card_yamadaU₁_sup d hK hD] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
-  have htH : t ∈ H := hTH (mem_sup_right (mem_zpowers t))
+  have htH : t ∈ H := hTH (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨N, hNH, hNn, hsqN, htN⟩ := CFSG.Quasithin.thompson_transfer_exists_normal_subgroup
     hTH hT2 hTidx hU₁T hidx2 htH h.ht fun x hx => h.conj_t_not_mem_yamadaU₁ d hK h8 hhc hx
   have hNn' : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N := fun g hg n hn =>
@@ -242,7 +239,7 @@ theorem false_of_homocyclic (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f 
         rw [← Subgroup.orderOf_mk j hj]
         exact orderOf_dvd_natCard _
       rw [d.card_J₃, hK] at h1
-      exact (odd_two_pow_sub_one (by have := three_le_of_card_eq hK h8; omega)).of_dvd_nat h1
+      exact (odd_two_pow_sub_one' (by have := three_le_of_card_eq hK h8; omega)).of_dvd_nat h1
     obtain ⟨k, hk⟩ := exists_pow_sq_eq_of_odd hodd
     rw [← hk]
     exact hsqN _ (pow_mem hjH k)
@@ -274,11 +271,11 @@ theorem false_of_homocyclic (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f 
     GMSK.sl2_isSimpleGroup CharTwo.two_eq_zero (by rw [Fintype.card_eq_nat_card]; omega)
   have : IsSimpleGroup d.leviC := e.symm.isSimpleGroup
   have hnab : ∃ a b : d.leviC, a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := K)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨e x, e y, fun h' => hxy (e.injective (by rw [map_mul, map_mul, h']))⟩
   have hperf : ⁅d.leviC, d.leviC⁆ = d.leviC := by
     have h1 : commutator d.leviC = ⊤ :=
-      (CFSG.DisconnectedInvolutionGraph.Helpers.simple_nonabelian_perfect hnab).commutator_eq_top
+      (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab).commutator_eq_top
     have h2 := congrArg (Subgroup.map d.leviC.subtype) h1
     rwa [_root_.commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype] at h2
   have hCN : d.leviC ≤ N := by

@@ -14,25 +14,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley
 
 namespace X1F4
 
-theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E F : Subgroup G}
-    (hE : IsElemAbelian p E) (hFE : F ≤ E) : IsElemAbelian p F := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE.2 x (hFE hx)⟩
-  apply Subtype.ext
-  have h := congrArg Subtype.val (hE.1.is_comm.comm ⟨a, hFE a.2⟩ ⟨b, hFE b.2⟩)
-  exact h
-
-theorem isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} {f : G →* H}
-    (hf : Function.Injective f) {U : Subgroup H} (hU : IsElemAbelian p U) :
-    IsElemAbelian p (U.comap f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have h := congrArg Subtype.val (hU.1.is_comm.comm ⟨f a, a.2⟩ ⟨f b, b.2⟩)
-    simpa [map_mul] using h
-  · apply hf
-    rw [map_pow, map_one]
-    exact hU.2 _ hx
-
 theorem congr_conj_conj {G : Type*} [Group G] (c g : G) :
     MulAut.congr (MulAut.conj c) (MulAut.conj g) = MulAut.conj (MulAut.conj c g) := by
   ext x
@@ -167,7 +148,7 @@ theorem model (hK : Nat.card K = 2) (hC : X1F4FrameConj) (hG : X1F4FrameGood)
     exact ⟨x, hx.symm⟩
   set Ahat : Subgroup (adjointGroup .F4 K) := A'.comap MulAut.conj
   have hmap : Ahat.map MulAut.conj = A' := Subgroup.map_comap_eq_self hle
-  have hAhatel : IsElemAbelian 3 Ahat := isElemAbelian_comap conj_injective hA'
+  have hAhatel : IsElemAbelian 3 Ahat := UniquenessCase.PartTwo.s16g_isElemAbelian_comap conj_injective hA'
   have hAhatcard : Nat.card A' = Nat.card Ahat := by
     have := Subgroup.card_map_of_injective (K := Ahat) conj_injective
     rwa [hmap] at this
@@ -194,7 +175,7 @@ theorem model (hK : Nat.card K = 2) (hC : X1F4FrameConj) (hG : X1F4FrameGood)
       MonoidHom.ext fun g => congr_conj_conj c g
     rw [Subgroup.map_map, Subgroup.map_map, hhom]
   refine ⟨(F.map (MulAut.conj c).toMonoidHom).map MulAut.conj, hFle,
-    isElemAbelian_of_le hA' hFle, ?_, ?_⟩
+    IsElemAbelian.mono hA' hFle, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective conj_injective,
       Subgroup.card_map_of_injective (MulAut.conj c).injective]
     exact hF9

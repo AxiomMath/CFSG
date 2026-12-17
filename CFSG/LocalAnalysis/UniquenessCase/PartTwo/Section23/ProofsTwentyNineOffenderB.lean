@@ -12,6 +12,9 @@ import CFSG.CGT.PushingUpLit.C2L.Gomi42
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20b
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20ya
 import CFSG.ClassicalInvolution.AschTight.WreathedData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -28,13 +31,6 @@ theorem pCoreOf_sup_le_T (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch) :
     CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ≤ D.T :=
   uc22p20b_pCoreOf_le_T D le_sup_right
 
-theorem pCoreOf_sup_le_centralizer_V (D : Data G) (Ch : Choice2011 G)
-    (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch) :
-    CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ≤
-      Subgroup.centralizer (c.V : Set G) := by
-  rw [← cent_sup_eq_pCoreOf D Ch h4 h23 h1930 c]
-  exact inf_le_right
-
 theorem V_le_omegaOneCenterIn (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
     (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch) :
     c.V ≤ CFSG.RankThree.PartOne.omegaOneCenterIn (CFSG.Open.pCoreOf 2 (c.L ⊔ D.T)) := by
@@ -45,8 +41,8 @@ theorem V_le_omegaOneCenterIn (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
       (c.sup_le_normalizer_V D Ch) ((c.isElemAbelian_V h4 h1930).isPGroup)
   have hRC : CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) ≤
       Subgroup.centralizer (c.V : Set G) :=
-    pCoreOf_sup_le_centralizer_V D Ch h4 h23 h1930 c
-  rw [CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff]
+    pCoreOf_le_cent_sup D Ch h4 h23 h1930 c
+  rw [CGT.PushingUp.mem_omegaOneCenterIn_iff]
   exact ⟨hVR hv, fun r hr =>
     (Subgroup.mem_centralizer_iff.mp (hRC hr) v hv).symm,
     (c.isElemAbelian_V h4 h1930).2 v hv⟩
@@ -65,7 +61,7 @@ theorem omegaOneCenterIn_le_thompsonJ (D : Data G) (Ch : Choice2011 G) (c : Ctx2
     intro A _ _ x hx a ha
     have hxW : (x : G) ∈ W := Subgroup.mem_subgroupOf.mp hx
     have hxR : (x : G) ∈ Subgroup.centralizer (R : Set G) :=
-      (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hxW).2.1
+      (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hxW).2.1
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxR (a : G) a.2)
   have h : W.subgroupOf R ≤ CFSG.elemThompson ↥R 2 :=
     CFSG.le_elemThompson_of_le_centralizer Nat.prime_two hWr hcent
@@ -224,7 +220,7 @@ private theorem card_centV_eq_of_mem_T_not_mem_centralizer
     rw [ht_eq]
     exact (Subgroup.centralizer (c.V : Set G)).mul_mem hw hmem.2
   obtain ⟨z₀, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (uc22main1_Z_ne_bot D)
-  have hz₀V : (z₀ : G) ∈ c.V := uc22p22v_le_conjClosure c.N D.Z z₀.2
+  have hz₀V : (z₀ : G) ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z z₀.2
   let zV : ↥c.V := ⟨z₀, hz₀V⟩
   let e : Fin 2 → κ.K := Multiplicative.toAdd (κ.β zV)
   have he : e ≠ 0 := by
@@ -267,7 +263,7 @@ private theorem offender_X_elemAbelian (D : Data G) (Ch : Choice2011 G) (c : Ctx
     CFSG.CGT.PushingUpLit.CGT6.isElemAbelian_omegaOneCenterIn R
   have hcommBW : ∀ b ∈ B, ∀ w ∈ W, b * w = w * b := by
     intro b hb w hw
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hw).2.1 b hb.2
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hw).2.1 b hb.2
   have hXel : IsElemAbelian 2 X :=
     CFSG.Open.IsElemAbelian.sup_of_commute hBel hWel hcommBW
   have hXR : X ≤ R := sup_le inf_le_right hW_le_R
@@ -413,7 +409,7 @@ private theorem offender_chain_le
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hw).2.1 b hb.2
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hw).2.1 b hb.2
   have hW_norm_B : W ≤ Subgroup.normalizer (B : Set G) :=
     hcentW_B.trans (Subgroup.centralizer_le_normalizer (B : Set G))
   have hstep4 : (A ⊓ W).relIndex W ≤ B.relIndex A := by
@@ -515,7 +511,7 @@ private theorem offender_chain
     intro w hw
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hw).2.1 b hb.2
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hw).2.1 b hb.2
   have hW_norm_B : W ≤ Subgroup.normalizer (B : Set G) :=
     hcentW_B.trans (Subgroup.centralizer_le_normalizer (B : Set G))
   have hr34 : (A ⊓ W).relIndex W = B.relIndex A :=
@@ -587,7 +583,7 @@ private theorem exists_max_elemAbelian_not_le_pCoreOf (D : Data G) (Ch : Choice2
       (Y := CFSG.Open.pCoreOf 2 (c.L ⊔ D.T)) hall
   have hLR : c.L ≤ CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) := hLJ.trans hJR
   exact not_L_le_centralizer_V D Ch h4 h23 h1930 c
-    (hLR.trans (pCoreOf_sup_le_centralizer_V D Ch h4 h23 h1930 c))
+    (hLR.trans (pCoreOf_le_cent_sup D Ch h4 h23 h1930 c))
 
 private theorem exists_max_elemAbelian_in_T_not_le_pCoreOf (D : Data G) (Ch : Choice2011 G)
     (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch)
@@ -655,8 +651,8 @@ private theorem commutator_sup_le_of_le_centralizer
   rintro v hv a ha
   rw [sup_comm] at hv
   obtain ⟨w, hw, v', hv', rfl⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pws_exists_mul_of_mem_sup
-      (H := W) (K := V) hWN hv
+    mem_sup_decomp
+      (A := W) (N := V) hWN hv
   have hwa : ⁅w, a⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact (Subgroup.mem_centralizer_iff.mp (hWA hw) a ha).symm
@@ -692,7 +688,7 @@ private theorem commutator_W_A_le (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hy.1).2.1
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hy.1).2.1
       v (hW_le_R (hVW hv))
   have hAV : A ≤ Subgroup.normalizer (c.V : Set G) :=
     (hAT.trans le_sup_right).trans (c.sup_le_normalizer_V D Ch)
@@ -708,7 +704,7 @@ private def commutatorKernel (V W H : Subgroup G)
   mul_mem' := by
     rintro a b ⟨haH, ha⟩ ⟨hbH, hb⟩
     refine ⟨H.mul_mem haH hbH, fun w hw => ?_⟩
-    rw [CFSG.commutator_mul_right]
+    rw [commutatorElement_mul_right_eq_mul_conj]
     have h1 : ⁅w, a⁆ ∈ V := ha w hw
     have h2 : a * ⁅w, b⁆ * a⁻¹ ∈ V :=
       (Subgroup.mem_normalizer_iff.mp (hVH haH) ⁅w, b⁆).mp (hb w hw)
@@ -937,7 +933,7 @@ private theorem pCoreOf_le_commutatorKernel
   refine ⟨Subgroup.mem_sup_right (pCoreOf_sup_le_T D Ch c hr), fun w hw => ?_⟩
   have hwr : ⁅w, r⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
-    exact ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hw).2.1
+    exact ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hw).2.1
       r hr).symm
   rw [hwr]
   exact c.V.one_mem

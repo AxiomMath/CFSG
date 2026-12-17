@@ -3,10 +3,11 @@ module
 
 public import CFSG.Monster.B.Short.TransitivityBase
 
-public import CFSG.Monster.B.Short.OrbitCert
 public import CFSG.Monster.B.Short.OrbitSpec
 public import CFSG.Monster.B.Short.AxisAction
 public import CFSG.Monster.VisCert.FrameOrbit
+public import Certificates.Certificate3014
+public meta import Certificates.Data.CFSGNative.MonsterB.Short
 
 public noncomputable section
 
@@ -20,7 +21,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Generated
 
 theorem shortFacts : ShortFacts Native.shortTables :=
-  shortFacts_of_check (by norm_num) shortCertOK_eq_true
+  shortFacts_of_check (by norm_num) Certificates.certificate3014
 
 theorem orbit_Kvis_short :
     MulAction.orbit Kvis (classOf (vMinus 0 1)) = shortSet := by

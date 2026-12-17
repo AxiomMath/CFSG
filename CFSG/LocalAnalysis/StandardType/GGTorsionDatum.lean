@@ -104,9 +104,9 @@ theorem ggTorsion_component_eq_of_stdSub
     (inf_le_left : L ⊓ Subgroup.centralizer ({y} : Set G) ≤ L), ← hLD] at hQ'
   have hle : Subgroup.map L.subtype Q ≤ J := by
     rw [hpre.2.2.2.2.1]
-    exact le_largeEvenLayer hQ'
+    exact ggLe_layer hQ'
   have hJeq : Subgroup.map L.subtype Q = J :=
-    (CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hQ'.2.2
+    (LieKnownR2.ExcPos.strictNbr_component_eq hQ'.2.2
       hpre.2.2.2.2.2.1 hQ' hle le_rfl).symm
   have hQcomap : Q = (Subgroup.map L.subtype Q).comap L.subtype :=
     (Subgroup.comap_map_eq_self_of_injective L.subtype_injective Q).symm

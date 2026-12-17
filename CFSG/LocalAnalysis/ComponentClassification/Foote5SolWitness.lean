@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolStar
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolOrbit
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +76,7 @@ theorem witness_facts {L : Subgroup G} (hL : IsSolomonMember L) :
     ⟨e4.trans ((coreQuotCoreQuotEquiv ↥H).trans eLH.symm)⟩⟩
   obtain ⟨-, hLT, -, -⟩ := cover_facts hLq inf_le_left (inf_centralizer_sup_oddCoreIn_eq hT2 hTQ)
   rw [hLT]
-  exact closure_mono fun x hx => ⟨mem_sup_right hx.1, hx.2⟩
+  exact closure_mono fun x hx => ⟨Subgroup.mem_sup_right hx.1, hx.2⟩
 
 theorem single_sup_zpowers {L A Y : Subgroup G} {s : G}
     (hLq : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L)) (hA2 : IsPGroup 2 A)
@@ -118,7 +120,7 @@ theorem single_sup_zpowers {L A Y : Subgroup G} {s : G}
   set LB := twoLayerIn (L ⊓ centralizer (B : Set G)) with hLB
   have hLBperf : ⁅LB, LB⁆ = LB := by
     rw [hLBr]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hLBc.1 hLBc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLBc.1 hLBc.2
   have hLBq : IsQuasisimple (↥LB ⧸ pPrimeCore 2 ↥LB) := by
     rw [hLBr]
     exact LocalCores.isQuasisimple_of_mulEquiv eLB.symm hLq
@@ -130,7 +132,7 @@ theorem single_sup_zpowers {L A Y : Subgroup G} {s : G}
   have hLBY : LB ≤ Y := hLBA.trans hLY
   set X := CA ⊔ zpowers s with hX
   have hCAX : CA ≤ X := le_sup_left
-  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer hzA
+  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer_of_le hzA
   have hXN : X ≤ normalizer (CA : Set G) := sup_le le_normalizer hzCA
   have hCAn : (CA.subgroupOf X).Normal := (normal_subgroupOf_iff_le_normalizer hCAX).mpr hXN
   have hYX : IsTwoComponentIn Y X :=
@@ -159,14 +161,14 @@ theorem single_sup_zpowers {L A Y : Subgroup G} {s : G}
       exact not_le_coreActionKernel_of_le hLY hLAq
         (hLYφ.trans (le_coreActionKernel_of_ne hY hYφ (Ne.symm hne)))
     exact mem_normalizer_iff_map_conj_eq.mpr heq
-  have hsX : s ∈ X := mem_sup_right (mem_zpowers s)
+  have hsX : s ∈ X := Subgroup.mem_sup_right (mem_zpowers s)
   have hsYk : s ∈ coreActionKernel Y := by
     refine ((moved_facts hLBX hLBperf hLBq hYX hmvY).2 hcardBY).2 s hsX (fun r hr => ?_) hsY
     have hr' : r ∈ L ⊓ centralizer (B : Set G) := (map_subtype_le _) hr
     have hrs : r ∈ centralizer ({s} : Set G) := by
       rw [← centralizer_zpowers']
       exact centralizer_le (show ((zpowers s : Subgroup G) : Set G) ⊆ (B : Set G) from
-        fun x hx => mem_sup_right hx) (mem_inf.mp hr').2
+        fun x hx => Subgroup.mem_sup_right hx) (mem_inf.mp hr').2
     exact (mem_centralizer_singleton_iff.mp hrs).symm
   have hYq : IsQuasisimple (↥Y ⧸ pPrimeCore 2 ↥Y) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 Y _ hY.1).1 hY.2).2.2
@@ -177,7 +179,7 @@ theorem single_sup_zpowers {L A Y : Subgroup G} {s : G}
     (zpowers_le.mpr hsX) (zpowers_le.mpr hsYk) hs hYq
   set Y' := twoLayerIn (Y ⊓ centralizer ((zpowers s : Subgroup G) : Set G)) with hY'
   have hCB : centralizer (B : Set G) = CA ⊓ centralizer ((zpowers s : Subgroup G) : Set G) :=
-    centralizer_sup_eq A (zpowers s)
+    LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf A (zpowers s)
   have hY'le : Y' ≤ CA ⊓ centralizer ((zpowers s : Subgroup G) : Set G) :=
     (map_subtype_le _).trans (inf_le_inf_right _ hY.1)
   have hY'c : IsTwoComponentIn Y' (centralizer (B : Set G)) := by
@@ -224,7 +226,7 @@ theorem single_of_le {L T₀ P Y₀ : Subgroup G} (hLq : IsQuasisimple (↥L ⧸
     obtain ⟨s, hsP, hsN, hsA, hs2⟩ := exists_sq_mem_of_ne hP2 hAP hAP'
     have hA'P : A ⊔ zpowers s ≤ P := sup_le hAP (zpowers_le.mpr hsP)
     have hAA' : A < A ⊔ zpowers s := lt_of_le_of_ne le_sup_left fun h =>
-      hsA (h ▸ mem_sup_right (mem_zpowers s))
+      hsA (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
     have hcard : Nat.card A < Nat.card ↥(A ⊔ zpowers s) := Subgroup.card_lt_of_lt hAA'
     have hcardP : Nat.card ↥(A ⊔ zpowers s) ≤ Nat.card P := card_le_of_le hA'P
     obtain ⟨Y', hY', hLY', hY'card⟩ := single_sup_zpowers hLq (hP2.to_le hAP) (hAP.trans hPQ)
@@ -244,7 +246,7 @@ theorem single_conj {L A Y : Subgroup G} {y : G} (hy : y ∈ normalizer (L : Set
         Nat.card (↥L ⧸ Open.fusionZStar ↥L) := by
   set φ := MulAut.conj y with hφ
   have hLφ : L.map φ.toMonoidHom = L := mem_normalizer_iff_map_conj_eq.mp hy
-  have hC := Sol76.map_centralizer φ A
+  have hC := map_centralizer_subgroup φ A
   refine ⟨?_, ?_, ?_⟩
   · have := Sol76.isTwoComponentIn_map φ hY
     rwa [hC] at this

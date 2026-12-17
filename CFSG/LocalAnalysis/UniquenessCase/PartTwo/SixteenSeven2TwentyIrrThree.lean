@@ -27,11 +27,9 @@ public import CFSG.Quasithin.Background.C124BlkTransfer
 public import CFSG.Quasithin.Background.C124InterfaceDefs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.F918V2GDA
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -47,6 +45,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Top9
 public import CFSG.Quasithin.H13.J4Core
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -61,34 +60,6 @@ private theorem s16c167_perm_fin_three_cube_transitive :
     ∀ g : Equiv.Perm (Fin 3), g ^ 3 = 1 → g ≠ 1 →
     ∀ i j : Fin 3, ∃ t : Fin 3, (g ^ (t : ℕ)) i = j := by
   decide
-
-private theorem s16c167_perm_fin_three_centralizer_cube :
-    ∀ g h : Equiv.Perm (Fin 3), g ^ 3 = 1 → g ≠ 1 → h * g = g * h → h ^ 3 = 1 := by
-  decide
-
-private theorem s16c167_exists_mul_of_mem_sup_of_commute {A : Type*} [Group A]
-    {K L : Subgroup A} (hcomm : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) {x : A}
-    (hx : x ∈ K ⊔ L) : ∃ k ∈ K, ∃ l ∈ L, k * l = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ k ∈ K, ∃ l ∈ L, k * l = x)
-    ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, L.one_mem, mul_one y⟩
-    · exact ⟨1, K.one_mem, y, hy, one_mul y⟩
-  · exact ⟨1, K.one_mem, 1, L.one_mem, mul_one 1⟩
-  · intro y z hy hz hyz hyz'
-    obtain ⟨k₁, hk₁, l₁, hl₁, rfl⟩ := hyz
-    obtain ⟨k₂, hk₂, l₂, hl₂, rfl⟩ := hyz'
-    refine ⟨k₁ * k₂, K.mul_mem hk₁ hk₂, l₁ * l₂, L.mul_mem hl₁ hl₂, ?_⟩
-    calc (k₁ * k₂) * (l₁ * l₂) = k₁ * (k₂ * l₁) * l₂ := by group
-      _ = k₁ * (l₁ * k₂) * l₂ := by rw [hcomm k₂ hk₂ l₁ hl₁]
-      _ = (k₁ * l₁) * (k₂ * l₂) := by group
-  · intro y hy hyz
-    obtain ⟨k, hk, l, hl, rfl⟩ := hyz
-    refine ⟨k⁻¹, K.inv_mem hk, l⁻¹, L.inv_mem hl, ?_⟩
-    calc k⁻¹ * l⁻¹ = (l * k)⁻¹ := by group
-      _ = (k * l)⁻¹ := by rw [hcomm k hk l hl]
 
 theorem s16c167_irr_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hC : Counterex16 D ⊥ V L hV) (hS : Case168_2Small D ⊥ V hV L) :
@@ -135,7 +106,7 @@ theorem s16c167_irr_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
         s16c167_endUnits_omegaMinus hN₀,
         s16c167_endUnits_omegaMinus hN₁⟩
   obtain ⟨J₀, J₁, hJ0, hJ1, hinf, hsup, hE₀, hE₁⟩ := key
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hsimple : IsSimpleGroup ↥(lBar ⊥ V hV L) := s16c167_cfg2_simple D h2
   have hfix : fixV (lBar ⊥ V hV L) = ⊥ := s16c167_cfg2_fix D h2
   have hLbot : lBar ⊥ V hV L ≠ ⊥ := by
@@ -156,7 +127,7 @@ theorem s16c167_irr_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
   have hcenter : ∀ κ ∈ kBar D.M ⊥ V hV L,
       (∀ y ∈ kBar D.M ⊥ V hV L, y * κ = κ * y) → κ = 1 := by
     intro κ hκ hc
-    have h1 := s16c167_center_of_isSym_three hK ⟨κ, hκ⟩ (fun y => Subtype.ext (hc y y.2))
+    have h1 := s16c2m_center_of_isSym_three hK ⟨κ, hκ⟩ (fun y => Subtype.ext (hc y y.2))
     simpa using congrArg Subtype.val h1
   have hperf : ⁅lBar ⊥ V hV L, lBar ⊥ V hV L⁆ = lBar ⊥ V hV L :=
     s16c167_cfg2_perfect hLX hsimple rfl hcenter
@@ -207,7 +178,7 @@ theorem s16c167_irr_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
       have hcommπ : π x * π yM = π yM * π x := by
         rw [← map_mul, ← map_mul, hcomm_sub]
       have hh3 : (π x) ^ 3 = 1 :=
-        s16c167_perm_fin_three_centralizer_cube (π yM) (π x) hg3 hgy0ne hcommπ
+        s16c15t_perm_fin_three_centralizer_cube (π yM) (π x) hg3 hgy0ne hcommπ
       obtain ⟨k, hk⟩ := hx2
       have hh2 : (π x) ^ (2 ^ k) = 1 := by
         rw [← map_pow, hk, map_one]
@@ -229,7 +200,7 @@ theorem s16c167_irr_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
       have hxsup : (x : MulAut (Vtil ⊥ V hV)) ∈
           kBar D.M ⊥ V hV L ⊔ L₀ := hIsup.symm ▸ x.2
       obtain ⟨κ, hκ, l, hl, hκl⟩ :=
-        s16c167_exists_mul_of_mem_sup_of_commute hKL0 hxsup
+        mem_sup_of_comm hKL0 hxsup
       have hKM : kBar D.M ⊥ V hV L ≤ Mbar D.M ⊥ V hV := hKX
       have hL0M : L₀ ≤ Mbar D.M ⊥ V hV := hIsup ▸ le_sup_right
       let lM : ↥(Mbar D.M ⊥ V hV) := ⟨l, hL0M hl⟩
@@ -248,7 +219,7 @@ theorem s16c167_irr_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
             _ = π lM * σ := by rw [hk]
         have hcenter_perm : ∀ κ : Equiv.Perm (Fin 3),
             (∀ y : Equiv.Perm (Fin 3), y * κ = κ * y) → κ = 1 :=
-          s16c167_center_of_isSym_three (A := Equiv.Perm (Fin 3)) ⟨MulEquiv.refl _⟩
+          s16c2m_center_of_isSym_three (A := Equiv.Perm (Fin 3)) ⟨MulEquiv.refl _⟩
         exact hcenter_perm (π lM) hcent
       have hx_decomp : x = (⟨κ, hKM hκ⟩ : ↥(Mbar D.M ⊥ V hV)) * lM := by
         apply Subtype.ext

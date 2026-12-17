@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 public section
 
@@ -213,15 +214,6 @@ section Bipartite
 
 variable {c : V → Bool} (hΓ : Γ.Connected)
 
-theorem walk_even_iff (hc : ∀ a b, Γ.Adj a b → c a ≠ c b) {a b : V} (w : Γ.Walk a b) :
-    c a = c b ↔ Even w.length := by
-  induction w with
-  | nil => simp
-  | @cons a a' b h w ih =>
-    have h1 := hc a a' h
-    rw [SimpleGraph.Walk.length_cons, Nat.even_add_one, ← ih]
-    cases ha : c a <;> cases ha' : c a' <;> cases hb : c b <;> simp_all
-
 include hΓ in
 theorem dist_even_iff (hc : ∀ a b, Γ.Adj a b → c a ≠ c b) (a b : V) :
     c a = c b ↔ Even (Γ.dist a b) := by
@@ -330,3 +322,33 @@ theorem smul_def (g : MulAction.stabilizer H u) (p : PathSet Γ u) (i : ℕ) :
 end PathSet
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.F45Ru
+
+public theorem encard_neighborSet_smul {V : Type*} {H : Type*} [Group H] [MulAction H V]
+    {Γ : SimpleGraph V} [GraphAction H Γ] (g : H) (v : V) :
+    (Γ.neighborSet (g • v)).encard = (Γ.neighborSet v).encard := by
+  have : Γ.neighborSet (g • v) = (fun w : V => g • w) '' Γ.neighborSet v := by
+    ext w
+    constructor
+    · intro h
+      refine ⟨g⁻¹ • w, ?_, smul_inv_smul g w⟩
+      have := (GraphAction.adj_smul g⁻¹ (g • v) w).mpr h
+      simpa using this
+    · rintro ⟨w', hw', rfl⟩
+      exact (GraphAction.adj_smul g v w').mpr hw'
+  rw [this]
+  exact Function.Injective.encard_image (f := fun w : V => g • w) (MulAction.injective g) _
+
+end CFSG.Quasithin.H13.F45Ru
+
+namespace CFSG.Quasithin.Lemma36
+universe u
+variable {V : Type u} {H : Type*} [Group H] [MulAction H V] {s : H} {t : H}
+
+public theorem rot_smul (j : ℤ) (y : V) : (t * s) • (t * s) ^ j • y = (t * s) ^ (j + 1) • y := by
+  rw [← mul_smul, ← zpow_one_add, add_comm]
+
+end CFSG.Quasithin.Lemma36

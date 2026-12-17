@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45U3Desc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aRankT
 public import CFSG.Quasithin.Background.SmithB45SzDesc
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -124,7 +125,7 @@ theorem u3_finrank_eq_three_of_small (hK : Nat.card K = (2 ^ s) ^ 2) (hnt : ∃ 
     (hsmall : Module.finrank (ZMod 2) (LinearMap.range (ρ t - 1)) ≤ 3 * s) :
     Module.finrank (EndRing ρ) W = 3 := by
   classical
-  have hs := one_le_s hK
+  have hs := StandardType.ClassicalPosition.fePSU_f_pos hK
   obtain ⟨d, hd1, hDcard, hdesc⟩ := u3_descent hK hnt
   have : Module.Finite (EndRing ρ) W := Module.Finite.of_finite
   obtain ⟨E, _, _, _, ιK, ιD, a, b', hab, ⟨Φ⟩, hmod, hdimW⟩ :=

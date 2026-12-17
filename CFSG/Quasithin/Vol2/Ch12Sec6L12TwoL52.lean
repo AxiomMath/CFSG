@@ -14,7 +14,6 @@ public import CFSG.LargeExtraspecial.AS62Iso2
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -37,7 +36,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureDatum
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Recognition.F4Thirtyone
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R1Defs
@@ -61,30 +59,10 @@ section Proj
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem eq_one_of_ne_zero_of_card_two' (hK : Nat.card K = 2) {a : K} (ha : a ≠ 0) :
-    a = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card a
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  have h2 : a * (a - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · exact absurd h3 ha
-  · exact sub_eq_zero.mp h3
-
-theorem statedScalars_eq_bot (hK : Nat.card K = 2) (n : ℕ) : StatedScalars (Fin n) K = ⊥ := by
-  ext g
-  rw [Subgroup.mem_bot]
-  constructor
-  · rintro ⟨u, rfl⟩
-    have hu : u = 1 := Units.ext (eq_one_of_ne_zero_of_card_two' hK u.ne_zero)
-    rw [hu, map_one]
-  · rintro rfl
-    exact (StatedScalars (Fin n) K).one_mem
-
 noncomputable def statedProjEquivOfCardTwo (hK : Nat.card K = 2) {n : ℕ}
     (H : Subgroup (GL (Fin n) K)) : StatedProj H ≃* ↥H := by
   have hsub : (StatedScalars (Fin n) K).subgroupOf H = ⊥ := by
-    rw [statedScalars_eq_bot hK, Subgroup.bot_subgroupOf]
+    rw [GH74.Exceptional.statedScalars_eq_bot_of_card_two hK, Subgroup.bot_subgroupOf]
   exact (QuotientGroup.quotientMulEquivOfEq hsub).trans QuotientGroup.quotientBot
 
 end Proj

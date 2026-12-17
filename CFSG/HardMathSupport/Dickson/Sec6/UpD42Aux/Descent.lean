@@ -6,6 +6,7 @@ public import CFSG.Adapters.LieModelSimple
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -53,7 +54,7 @@ theorem isD42Type_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P] [
   have hA := glaPComponent_map_fixSubgroup π hker α ψ hαψ hπ Nat.prime_three hJ
   refine ⟨J.map π, hA, ?_⟩
   have hAq : CFSG.Open.IsQuasisimple (barOf 3 (J.map π)) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   let φ : ↥J →* ↥(J.map π) := π.subgroupMap J
   have hφ : Function.Surjective φ := π.subgroupMap_surjective J
   let f₀ : ↥J →* barOf 3 (J.map π) := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(J.map π))).comp φ

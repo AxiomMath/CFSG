@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoAjSetting
 public import CFSG.LocalAnalysis.StandardType.GGQTwoNbrLineStab
 public import CFSG.LocalAnalysis.StandardType.GGQTwoFinishK
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBridgeRefl
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,28 +26,6 @@ open CFSG CFSG.Assembly Module QTwoLin
   isWeyl := N.isWeyl
   isCartan := N.isCartan
   pairing := N.pairing
-
-private theorem ggQ2nd_g1_stable {G : Type} [Group G] {Bs : Subgroup G} {y : G} (hy : y ∈ Bs)
-    {u : ↥Bs} (hu : Subgroup.zpowers (u : G) = Subgroup.zpowers y) {φ : MulAut ↥Bs}
-    (hφu : φ u ∈ Subgroup.zpowers u) :
-    φ ⟨y, hy⟩ ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
-  obtain ⟨r, hr⟩ := Subgroup.mem_zpowers_iff.mp hφu
-  have hymem : y ∈ Subgroup.zpowers (u : G) := by
-    rw [hu]
-    exact Subgroup.mem_zpowers y
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hymem
-  have huy : (⟨y, hy⟩ : ↥Bs) = u ^ k := by
-    apply Subtype.ext
-    rw [Subgroup.coe_zpow, hk]
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨r, ?_⟩
-  calc (⟨y, hy⟩ : ↥Bs) ^ r = (u ^ k) ^ r := by rw [huy]
-    _ = u ^ (k * r) := (zpow_mul u k r).symm
-    _ = u ^ (r * k) := by rw [mul_comm]
-    _ = (u ^ r) ^ k := zpow_mul u r k
-    _ = (φ u) ^ k := by rw [hr]
-    _ = φ (u ^ k) := (map_zpow φ u k).symm
-    _ = φ ⟨y, hy⟩ := by rw [← huy]
 
 private lemma ggQ2nd_model_nsmul {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs K : Subgroup G} (N : GGQ2NbrDatum p Bs K) (n : ℕ) (b : ↥Bs) :
@@ -136,19 +115,6 @@ private lemma ggQ2nd_mem_closure_iff {G : Type} [Group G] [Finite G] {p : ℕ} [
     rw [← h4]
     exact Subgroup.mul_mem _ (pow_mem hsx c.val) (pow_mem hsy e.val)
 
-private lemma ggQ2nd_zpowers_subtype_iff {G : Type} [Group G] {Bs : Subgroup G} {y : G}
-    (hy : y ∈ Bs) (b : ↥Bs) :
-    (b : G) ∈ Subgroup.zpowers y ↔ b ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
 private lemma ggQ2nd_model_span_iff {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs K : Subgroup G} (N : GGQ2NbrDatum p Bs K) {y : G} (hy : y ∈ Bs) (b : ↥Bs) :
     N.model (Additive.ofMul b) ∈
@@ -177,53 +143,6 @@ private lemma ggQ2nd_model_span_iff {G : Type} [Group G] [Finite G] {p : ℕ} [F
       exact (N.model.toAddMonoidHom).map_zsmul k (Additive.ofMul (⟨y, hy⟩ : ↥Bs))
     rw [h1, ← Int.cast_smul_eq_zsmul (R := ZMod p) k]
     exact Submodule.smul_mem _ (k : ZMod p) (Submodule.mem_span_singleton_self _)
-
-private theorem ggQ2nd_finrank_le_card_add_one {p : ℕ} [Fact p.Prime] (D : GGQ2WDatum p)
-    (u : D.V)
-    (hfix : ∀ v : D.V, (∀ g ∈ D.weyl, g v = v) ↔ v ∈ Submodule.span (ZMod p) {u}) :
-    Module.finrank (ZMod p) D.V ≤ Fintype.card D.Λ + 1 := by
-  classical
-  by_cases hfd : FiniteDimensional (ZMod p) D.V
-  swap
-  · rw [Module.finrank_of_not_finite hfd]
-    omega
-  have : FiniteDimensional (ZMod p) D.V := hfd
-  let Φ : D.V →ₗ[ZMod p] (D.Λ →₀ ZMod p) :=
-    { toFun := fun v => Finsupp.equivFunOnFinite.symm (fun i => D.root i v)
-      map_add' := by intro a b; ext i; simp
-      map_smul' := by intro c a; ext i; simp }
-  have hrn := LinearMap.finrank_range_add_finrank_ker Φ
-  have hr : Module.finrank (ZMod p) (LinearMap.range Φ) ≤ Fintype.card D.Λ := by
-    have h := Submodule.finrank_le (LinearMap.range Φ)
-    rwa [Module.finrank_finsupp_self] at h
-  have hle : LinearMap.ker Φ ≤ Submodule.span (ZMod p) {u} := by
-    intro v hv
-    rw [LinearMap.mem_ker] at hv
-    rw [← hfix v]
-    intro g hg
-    have hv0 : ∀ i : D.Λ, D.root i v = 0 := fun i =>
-      congrFun (congrArg Finsupp.equivFunOnFinite hv) i
-    refine Subgroup.closure_induction (p := fun g _ => g v = v) ?_ ?_ ?_ ?_ hg
-    · rintro g ⟨i, rfl⟩
-      rw [GGQ2WDatum.simpleRefl, Module.reflection_apply, hv0 i, zero_smul, sub_zero]
-    · rfl
-    · intro g h _ _ hg hh
-      rw [mul_apply_eq_comp, hh, hg]
-    · intro g _ hg
-      have h1 : g.symm (g v) = v := g.symm_apply_apply v
-      rw [hg] at h1
-      exact h1
-  have hsp : Module.finrank (ZMod p) (Submodule.span (ZMod p) {u}) ≤ 1 := by
-    by_cases h0 : u = 0
-    · rw [h0, Submodule.span_zero_singleton, finrank_bot]
-      exact zero_le_one
-    · rw [finrank_span_singleton h0]
-  have hk : Module.finrank (ZMod p) (LinearMap.ker Φ) ≤ 1 :=
-    (Submodule.finrank_mono hle).trans hsp
-  calc Module.finrank (ZMod p) D.V
-      = Module.finrank (ZMod p) (LinearMap.range Φ) +
-        Module.finrank (ZMod p) (LinearMap.ker Φ) := hrn.symm
-    _ ≤ Fintype.card D.Λ + 1 := Nat.add_le_add hr hk
 
 theorem GGQ2NbrDatum.weyl_eq_map {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs K : Subgroup G} (N : GGQ2NbrDatum p Bs K) :
@@ -298,7 +217,7 @@ theorem ggQ2_gammaNbr_of_datumPM (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
     GGQ2NbrDatum.weyl_eq_map N
   intro φ hφ hφu
   have hφy : φ ⟨y, hyBs⟩ ∈ Subgroup.zpowers (⟨y, hyBs⟩ : ↥Bs) :=
-    ggQ2nd_g1_stable hyBs hu hφu
+    ggQ2xa_x_stable hyBs hu hφu
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer K Bs : Set (MulAut ↥Bs)) :=
     ggQ2_nbrLineStab_normalizes hLB hP hH hAJS hK1 hnb hyBs hφ hφy
   let T : D'.V ≃ₗ[ZMod 3] D'.V := ggLin (p := 3) N.model φ
@@ -326,11 +245,11 @@ theorem ggQ2_gammaNbr_of_datumPM (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
         b ∈ Subgroup.zpowers (⟨y, hyBs⟩ : ↥Bs) := by
       constructor
       · intro hb
-        exact (ggQ2nd_zpowers_subtype_iff hyBs b).mp
+        exact (gg2ldml_zpowers_subtype_iff hyBs b).mp
           (hK1 y K hnb (b : G) hb.1 hb.2.2)
       · intro hb
         have hby : (b : G) ∈ Subgroup.zpowers y :=
-          (ggQ2nd_zpowers_subtype_iff hyBs b).mpr hb
+          (gg2ldml_zpowers_subtype_iff hyBs b).mpr hb
         have htr := (hnb.1.2.2.2.2.2 (b : G)).mpr hby
         exact ⟨hBstar.1 htr.1, htr.2.1, htr.2.2⟩
     exact hmapfix.trans ((N.fixed_ZK b).trans (hZiff.trans
@@ -352,7 +271,7 @@ theorem ggQ2_gammaNbr_of_datumPM (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInpu
     rw [hcard_bs] at hp4
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hp4
   have hdim : Module.finrank (ZMod 3) D'.V ≤ Fintype.card D'.Λ + 1 :=
-    ggQ2nd_finrank_le_card_add_one D' (N.model (Additive.ofMul (⟨y, hyBs⟩ : ↥Bs))) hfix2
+    GGQ2WDatum.finrank_le_card_add_one_of_fix D' (N.model (Additive.ofMul (⟨y, hyBs⟩ : ↥Bs))) hfix2
   have hTF : TransvectionFree D'.weyl := by
     intro g hg htr
     rw [hweyl] at hg

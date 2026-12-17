@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -38,11 +39,6 @@ theorem redMod3_surjective (k : ℕ) : Function.Surjective (redMod3 k) := by
   intro v
   refine ⟨Multiplicative.ofAdd fun i => ((Multiplicative.toAdd v i).val : ℤ), ?_⟩
   simp [redMod3]
-
-theorem card_zmod_three_pow (k : ℕ) :
-    Nat.card (Multiplicative (Fin k → ZMod 3)) = 3 ^ k := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod,
-    Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem card_le_card_ker_pow_three {H V : Type*} [CommGroup H] [Finite H] [Group V]
     (f : H →* V) (hf : Function.Surjective f) (hV : ∀ v : V, v ^ 3 = 1) :
@@ -95,7 +91,7 @@ theorem exists_elemAbelian_card_ge_pow {R : Type*} [CommGroup R] [Finite R] {k :
     obtain ⟨e, he⟩ := redMod3_surjective k v
     exact ⟨(e : Multiplicative (Fin k → ℤ) ⧸ (expProd x).ker), he⟩
   have hcard := card_le_card_ker_pow_three f hf (pow_three_eq_one k)
-  rw [card_zmod_three_pow] at hcard
+  rw [card_mult] at hcard
   refine ⟨((powMonoidHom 3 : Multiplicative (Fin k → ℤ) ⧸ (expProd x).ker →* _).ker).map
     (QuotientGroup.kerLift (expProd x)), ?_, ?_, ?_⟩
   · intro r hr

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerLinear
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerDiagAbstract
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerDiagLeaf
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,25 +17,21 @@ section Matrix
 
 variable {k : Type} [Field k] [CharP k 2]
 
-theorem three_cast_ne_zero_of_charP_two : ((3 : ℕ) : k) ≠ 0 := by
-  intro h0
-  rw [CharP.cast_eq_zero_iff k 2] at h0
-  omega
-
 omit [CharP k 2] in
 theorem toLin'_scalar_fin {n : ℕ} (c : k) :
     Matrix.toLin' (Matrix.scalar (Fin n) c) = c • (1 : Module.End k (Fin n → k)) := by
   ext v i
-  simp [Matrix.toLin'_apply, Matrix.scalar_apply, Matrix.mulVec_diagonal]
+  simp [Matrix.toLin'_apply', Matrix.scalar_apply, Matrix.mulVec_diagonal]
 
 theorem squarefree_minpoly_slGL_of_pow_scalar {n : ℕ} {a : Matrix.SpecialLinearGroup (Fin n) k}
     {c : kˣ} (hac : ((a : Matrix (Fin n) (Fin n) k)) ^ 3 = Matrix.scalar (Fin n) (c : k)) :
     Squarefree (minpoly k ((slGL n k a : LinearMap.GeneralLinearGroup k (Fin n → k)) :
       Module.End k (Fin n → k))) := by
   refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ 3 - C (c : k))
-    (Polynomial.separable_X_pow_sub_C (c : k) three_cast_ne_zero_of_charP_two
+    (Polynomial.separable_X_pow_sub_C (c : k) ggTw_cast_three_ne_zero
       c.ne_zero).squarefree ?_
-  rw [map_sub, map_pow, aeval_X, aeval_C, coe_slGL, ← Matrix.toLin'_pow, hac, toLin'_scalar_fin]
+  rw [map_sub, map_pow, aeval_X, aeval_C, coe_slGL, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hac,
+    ← Matrix.toLin'_apply', toLin'_scalar_fin]
   simp [Algebra.algebraMap_eq_smul_one]
 
 end Matrix

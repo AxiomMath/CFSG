@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.PlusType
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NVD
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 

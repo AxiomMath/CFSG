@@ -3,10 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveOvergroupsBase
 
-public import Certificates.Certificate19840
-public import Certificates.Certificate19841
-public import Certificates.Certificate19831
-public import Certificates.Certificate19832
+import Certificates.Kernel.MaxD2.HSU35E.HeisEqGlue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveSound
 
 public section
 
@@ -18,22 +16,22 @@ open Certificates.MaxD2Perm Certificates.MaxD2Heis Certificates.OverD2Perm Certi
 
 theorem hsON0_eq_normalizer :
     hsON0 = hs100P ⊓ Subgroup.normalizer (hsOR0 : Set (Equiv.Perm (Fin 100))) :=
-  Certificates.certificate19831.2.1
+  CertificateChecks.KernelMaxD2.HSU35E.hsP_heisEq.2.1
 
 theorem card_hsON0 :
     Nat.card hsON0 = 2000 :=
-  Certificates.certificate19831.2.2
+  CertificateChecks.KernelMaxD2.HSU35E.hsP_heisEq.2.2
 
 theorem hs100R_normalizer_eq_Nsub :
     hs100R ⊓ Subgroup.normalizer (hsOR0 : Set (Equiv.Perm (Fin 100))) =
       Nsub hsFiveDataR [hs100A, hs100B, hs100U] :=
-  Certificates.certificate19832.2.1
+  CertificateChecks.KernelMaxD2.HSU35E.hsR_heisEq.2.1
 
 theorem hs100R_normalizer_maximal :
     ∀ Y : Subgroup (Equiv.Perm (Fin 100)),
       hs100R ⊓ Subgroup.normalizer (hsOR0 : Set (Equiv.Perm (Fin 100))) ≤ Y → Y ≤ hs100R →
       Y = hs100R ⊓ Subgroup.normalizer (hsOR0 : Set (Equiv.Perm (Fin 100))) ∨ Y = hs100R := by
-  have hM := Certificates.certificate19841
+  have hM := CertificateChecks.KernelMaxD2.HSOver.hsOver_maximal
   simp only [checkMaximal, Bool.and_eq_true] at hM
   obtain ⟨⟨⟨hInv', hN'⟩, hinvN⟩, hMax⟩ := hM
   have hgi' := giT_rep (S := [hs100A, hs100B, hs100U]) (D := hsOverDataR) hsFiveDataR_hS hInv'
@@ -52,7 +50,7 @@ theorem hs100P_normalizer_overgroups :
       hs100P ⊓ Subgroup.normalizer (hsOR0 : Set (Equiv.Perm (Fin 100))) ≤ Y → Y ≤ hs100P →
       Y = hs100P ⊓ Subgroup.normalizer (hsOR0 : Set (Equiv.Perm (Fin 100))) ∨ Y = hsOUA2 ∨
         Y = hsOUB2 ∨ Y = hs100P := by
-  have h := Certificates.certificate19840
+  have h := CertificateChecks.KernelMaxD2.HSP.hsOverP_over
   simp only [checkOver, Bool.and_eq_true] at h
   obtain ⟨⟨⟨hInv, hN⟩, hinvN⟩, hMax⟩ := h
   have hgi := giT_rep (S := [hs100A, hs100B]) (D := hsOverDataP) hsFiveDataP_hS hInv

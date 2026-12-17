@@ -6,6 +6,14 @@ public import CFSG.CGT.Foote82.T66.Prop35
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NTrans
 import CFSG.Quasithin.Background.G11Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Nat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -16,16 +24,6 @@ open CFSG.Open CFSG.Quasithin.G11
 namespace BranchB
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-theorem add_self_eq_zero_of_zmod {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (x : W) :
-    x + x = 0 := by
-  rw [← two_nsmul]
-  exact ZModModule.char_nsmul_eq_zero 2 x
-
-theorem mul_self_of_mem_zpowers {G : Type*} [Group G] {z s : G} (hz : z * z = 1)
-    (hs : s ∈ Subgroup.zpowers z) : s * s = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz, one_zpow]
 
 omit [Finite V] in
 theorem apply_eq_of_mem_commSpace {z : GLV V} (hz : z * z = 1) {w : V}
@@ -48,7 +46,7 @@ theorem apply_eq_of_mem_commSpace {z : GLV V} (hz : z * z = 1) {w : V}
   have hzS : z ∈ S := fun u => by
     show z (z u - u) = z u - u
     rw [map_sub, show z (z u) = u from congrArg (fun f : GLV V => f u) hz]
-    have h2 := add_self_eq_zero_of_zmod (z u - u)
+    have h2 := f2_add_self (z u - u)
     rw [← sub_eq_zero]
     calc u - z u - (z u - u) = -((z u - u) + (z u - u)) := by abel
       _ = 0 := by rw [h2, neg_zero]
@@ -57,46 +55,6 @@ theorem apply_eq_of_mem_commSpace {z : GLV V} (hz : z * z = 1) {w : V}
       LinearMap.eqLocus (z : V →ₗ[ZMod 2] V) LinearMap.id :=
     commSpace_le_iff.2 fun g hg u _ => hle hg u
   exact hsub hw
-
-theorem ne_bot_of_isQuasisimple {Γ : Type*} [Group Γ] {L : Subgroup Γ}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  intro hL
-  have hs := hq.2
-  have : Subsingleton ↥L := by
-    rw [hL]
-    infer_instance
-  have hnt := hs.toNontrivial
-  obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (congrArg _ (Subsingleton.elim a b))
-
-theorem perfect_of_isQuasisimple {Γ : Type*} [Group Γ] {L : Subgroup Γ}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : ⁅L, L⁆ = L :=
-  Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 hq.1)
-
-omit [Finite V] in
-theorem layerIn_le (H : Subgroup (GLV V)) : layerIn H ≤ H := Subgroup.map_subtype_le _
-
-omit [Finite V] in
-theorem conj_mem_layerIn {H : Subgroup (GLV V)} {g : GLV V} (hg : g ∈ H) {e : GLV V}
-    (he : e ∈ layerIn H) : g * e * g⁻¹ ∈ layerIn H := by
-  have : (CFSG.layer ↥H).Characteristic := CFSG.LocalCores.layer_characteristic
-  obtain ⟨e₀, he₀, rfl⟩ := he
-  exact ⟨⟨g, hg⟩ * e₀ * ⟨g, hg⟩⁻¹, Subgroup.Normal.conj_mem e₀ he₀ ⟨g, hg⟩,
-    by simp⟩
-
-theorem commutator_subgroupOf_self {Γ : Type*} [Group Γ] {H L : Subgroup Γ} (hLH : L ≤ H)
-    (hL : ⁅L, L⁆ = L) : ⁅L.subgroupOf H, L.subgroupOf H⁆ = L.subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLH, hL]
-
-theorem subgroupOf_ne_bot {Γ : Type*} [Group Γ] {H L : Subgroup Γ} (hLH : L ≤ H) (hL : L ≠ ⊥) :
-    L.subgroupOf H ≠ ⊥ := by
-  intro h'
-  apply hL
-  have := congrArg (Subgroup.map H.subtype) h'
-  rwa [Subgroup.map_subgroupOf_eq_of_le hLH, Subgroup.map_bot] at this
 
 abbrev bbL₀ (G L : Subgroup (GLV V)) (v : V) : Subgroup (GLV V) :=
   normalClosure (layerIn (G ⊓ vFix v)) L
@@ -137,7 +95,7 @@ theorem L_le_G : L ≤ G := h.std.extremal.toConf66.L_le
 
 theorem L_ne_bot : L ≠ ⊥ := ne_bot_of_isQuasisimple h.setup6.component.2.2
 
-theorem L_perfect : ⁅L, L⁆ = L := perfect_of_isQuasisimple h.setup6.component.2.2
+theorem L_perfect : ⁅L, L⁆ = L := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple h.setup6.component.2.2
 
 theorem L_fix : ∀ l ∈ L, l v = v := fun l hl =>
   (h.setup6.lemma61 (Subgroup.mem_zpowers z)).1 l hl v h.mem
@@ -157,7 +115,7 @@ theorem L_le_layerIn : L ≤ layerIn (G ⊓ vFix v) := h.setup6₀.le_layerIn
 omit [Finite V] h in
 theorem L_le_L₀ : L ≤ bbL₀ G L v := le_normalClosure _ _
 
-theorem L₀_le_layerIn : bbL₀ G L v ≤ layerIn (G ⊓ vFix v) := normalClosure_le h.L_le_layerIn
+theorem L₀_le_layerIn : bbL₀ G L v ≤ layerIn (G ⊓ vFix v) := BridgeG.normalClosure_le h.L_le_layerIn
 
 theorem L₀_le_H₀ : bbL₀ G L v ≤ G ⊓ vFix v := h.L₀_le_layerIn.trans (layerIn_le _)
 
@@ -206,7 +164,7 @@ theorem mul_self_mem_L₀ {g : GLV V} (hg : g ∈ bbH₁ G L z v) : g * g ∈ bb
   obtain ⟨a, ha, s, hs, has⟩ := Subgroup.mem_sup_of_normal_left.1 hy
   have hg' : g = (a : GLV V) * (s : GLV V) := by
     rw [← Subgroup.coe_mul, has]
-  have hss : (s : GLV V) * (s : GLV V) = 1 := mul_self_of_mem_zpowers h.zz hs
+  have hss : (s : GLV V) * (s : GLV V) = 1 := Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers h.zz hs
   have hsa : (s : GLV V) * a * (s : GLV V)⁻¹ ∈ bbL₀ G L v := h.conj_mem_L₀ s.2 ha
   have e : g * g = (a : GLV V) * ((s : GLV V) * a * (s : GLV V)⁻¹) * ((s : GLV V) * s) := by
     rw [hg']
@@ -273,7 +231,7 @@ theorem inv₀ : Invariant (bbH₁ G L z v) (bbW₀ G L v) :=
 
 theorem L₀_le_normalClosure : bbL₀ G L v ≤ normalClosure (bbH₁ G L z v) L := by
   obtain ⟨K, hO⟩ := h.orbitData
-  have hNH : normalClosure (bbH₁ G L z v) L ≤ bbH₁ G L z v := normalClosure_le CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁
+  have hNH : normalClosure (bbH₁ G L z v) L ≤ bbH₁ G L z v := BridgeG.normalClosure_le CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁
   have hN : ((normalClosure (bbH₁ G L z v) L).subgroupOf (bbH₁ G L z v)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hNH]
     intro a g ha hg
@@ -281,7 +239,7 @@ theorem L₀_le_normalClosure : bbL₀ G L v ≤ normalClosure (bbH₁ G L z v) 
   have hle := hO.le_of_normal
     (N := (normalClosure (bbH₁ G L z v) L).subgroupOf (bbH₁ G L z v))
     (commutator_subgroupOf_self CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁ h.L_perfect)
-    (subgroupOf_ne_bot CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁ h.L_ne_bot) (Subgroup.comap_mono CFSG.CGT.Foote82.BranchB.Hyp.L_le_L₀)
+    (subgroupOf_ne_bot_of_ne_bot CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁ h.L_ne_bot) (Subgroup.comap_mono CFSG.CGT.Foote82.BranchB.Hyp.L_le_L₀)
     (Subgroup.comap_mono (le_normalClosure (bbH₁ G L z v) L))
   intro a ha
   exact hle (show (⟨a, CFSG.CGT.Foote82.BranchB.Hyp.L₀_le_H₁ ha⟩ : ↥(bbH₁ G L z v)) ∈ (bbL₀ G L v).subgroupOf _ from ha)
@@ -292,7 +250,7 @@ theorem irrSec : IrrSec (bbH₁ G L z v) (bbW₀ G L v) (bbW₁ G L v) := by
   · refine h.not_fix_commSpace fun l hl u hu => ?_
     have hu' : u ∈ bbW₀ G L v := heq ▸ (commSpace_mono CFSG.CGT.Foote82.BranchB.Hyp.L_le_L₀ le_rfl hu)
     exact hu'.1 l (CFSG.CGT.Foote82.BranchB.Hyp.L_le_L₀ hl)
-  · rcases trivial_or_commSpace_le h.L_perfect h.setup6.irrTilde (hJ.mono CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁) with
+  · rcases trivial_or_commSpace_le_inh h.L_perfect h.setup6.irrTilde (hJ.mono CFSG.CGT.Foote82.BranchB.Hyp.L_le_H₁) with
       hJL | hJL
     · left
       have hfix : normalClosure (bbH₁ G L z v) L ≤ centralizerOn ⊤ J := by
@@ -371,16 +329,6 @@ theorem card_lt : Nat.card (sectHom (bbH₁ G L z v) h.inv₀ h.inv₁).range < 
 
 end Hyp
 
-theorem sub_one_pow_two_pow_of_two_eq_zero {R : Type*} [Ring R] (h2 : (2 : R) = 0) (x : R)
-    (k : ℕ) : (x - 1) ^ 2 ^ k = x ^ 2 ^ k - 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hsq : ∀ y : R, (y - 1) ^ 2 = y ^ 2 - 1 := fun y => by
-      have : (y - 1) ^ 2 = y ^ 2 - 1 - 2 * (y - 1) := by noncomm_ring
-      rw [this, h2, zero_mul, sub_zero]
-    rw [pow_succ, pow_mul, pow_mul, ih, hsq]
-
 omit [Finite V] in
 theorem eq_one_of_odd_of_series {x : GLV V} (hodd : Odd (orderOf x))
     {W₀ W₁ : Submodule (ZMod 2) V} (h₂ : ∀ u, x u - u ∈ W₁) (h₁ : ∀ w ∈ W₁, x w - w ∈ W₀)
@@ -399,9 +347,9 @@ theorem eq_one_of_odd_of_series {x : GLV V} (hodd : Odd (orderOf x))
     rw [hz, map_zero]
   have h2 : (2 : Module.End (ZMod 2) V) = 0 := by
     ext v
-    simp [two_nsmul, add_self_eq_zero_of_zmod]
+    simp [two_nsmul, f2_add_self]
   have h4 : (x : Module.End (ZMod 2) V) ^ 2 ^ 2 = 1 := by
-    have := sub_one_pow_two_pow_of_two_eq_zero h2 (x : Module.End (ZMod 2) V) 2
+    have := CFSG.sub_one_pow_two_pow h2 (x : Module.End (ZMod 2) V) 2
     rw [← hN, h3] at this
     exact (sub_eq_zero.1 this.symm)
   have hpow := map_pow
@@ -505,20 +453,13 @@ theorem map_L_ne_range :
 
 end Hyp
 
-theorem map_conj_eq_self {Γ : Type*} [Group Γ] {H : Subgroup Γ} {x : Γ} (hx : x ∈ H) :
-    H.map (MulAut.conj x).toMonoidHom = H := by
-  refine le_antisymm ?_ fun y hy => ⟨x⁻¹ * y * x, H.mul_mem (H.mul_mem (H.inv_mem hx) hy) hx, ?_⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    exact H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)
-  · simp [MulAut.conj_apply, mul_assoc]
-
 theorem le_normalizer_of_isSubnormal {G L : Subgroup (GLV V)} {z : GLV V} (hstd : StdForm G L z)
     {v : V} (hsub : IsSubnormal L (G ⊓ vFix v)) :
     G ⊓ vFix v ≤ Subgroup.normalizer (L : Set (GLV V)) := by
   have hq : CFSG.Open.IsQuasisimple ↥L := hstd.extremal.setup.component.2.2
   have hcomp : IsComponentOf L (G ⊓ vFix v) := ⟨hsub.le, hsub, hq⟩
   intro x hx
-  have hH₀ := map_conj_eq_self hx
+  have hH₀ := map_conj_self_of_mem hx
   have hcomp' : IsComponentOf (L.map (MulAut.conj x).toMonoidHom) (G ⊓ vFix v) := by
     refine ⟨?_, ?_, ?_⟩
     · rw [← hH₀]

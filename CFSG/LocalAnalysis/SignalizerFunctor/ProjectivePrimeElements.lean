@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -14,15 +15,6 @@ namespace CFSG.SignalizerFunctor.Helpers
 
 variable {FieldType : Type fieldUniverse} [Field FieldType]
 variable {VectorType : Type vectorUniverse} [AddCommGroup VectorType] [Module FieldType VectorType]
-
-theorem characteristic_prime_power_root_one
-    (prime : ℕ) (prime_prime : prime.Prime) [CharP FieldType prime]
-    (scalar : FieldType) (exponent : ℕ) (power_one : scalar ^ (prime ^ exponent) = 1) :
-    scalar = 1 := by
-  let : Fact prime.Prime := ⟨prime_prime⟩
-  have difference_power : (scalar - 1) ^ (prime ^ exponent) = 0 := by
-    rw [sub_pow_char_pow, power_one, one_pow, sub_self]
-  exact sub_eq_zero.mp (eq_zero_of_pow_eq_zero difference_power)
 
 theorem linear_prime_power_eigenvector_fixed
     (prime : ℕ) (prime_prime : prime.Prime) [CharP FieldType prime]
@@ -42,7 +34,7 @@ theorem linear_prime_power_eigenvector_fixed
   have scalar_power : scalar ^ (prime ^ exponent) = 1 := by
     apply (smul_left_injective FieldType nonzero)
     simpa only [one_smul] using vector_power.symm
-  rw [eigenvector, characteristic_prime_power_root_one prime prime_prime scalar exponent scalar_power,
+  rw [eigenvector, char_prime_power_eq_one prime prime_prime scalar exponent scalar_power,
     one_smul]
 
 theorem prime_power_projective_fixed_iff_linear_fixed

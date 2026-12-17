@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -66,7 +67,7 @@ theorem commDisj : CommDisj P Q := ⟨S.PQc, S.PQ⟩
 
 include S in
 theorem exists_pq {r : G} (hr : r ∈ P ⊔ Q) : ∃ p ∈ P, ∃ q ∈ Q, r = p * q :=
-  exists_mul_of_mem_sup_of_commute S.PQc hr
+  exists_mul_of_mem_sup_of_comm S.PQc hr
 
 include S in
 theorem R_le_T : P ⊔ Q ≤ T := sup_le S.PT S.QT
@@ -114,16 +115,16 @@ theorem rank3 {a b c : G} (ha : a ∈ Q) (hb : b ∈ Q) (hc : c ∈ Q) (hab : a 
   have hb2' : orderOf b = 2 := orderOf_eq_prime (by rw [sq]; exact hb2) hb1
   have hc2' : orderOf c = 2 := orderOf_eq_prime (by rw [sq]; exact hc2) hc1
   have hel : ∀ {z : G}, orderOf z = 2 → CFSG.IsElementaryAbelian 2 ↥(zpowers z) := fun h =>
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two h
+    isElementaryAbelian_zpowers_of_orderOf_two h
   have hcd : CommDisj (zpowers a) (zpowers b) := by
     refine ⟨fun p hp q hq => ?_, ?_⟩
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hp
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hq
       exact ((Commute.zpow_zpow (show Commute a b from hab) m n)).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two ha2' hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two ha2' hz.1 with h0 | h0
       · simp [h0]
-      · rcases mem_zpowers_two hb2' hz.2 with h1 | h1
+      · rcases eq_one_or_eq_of_mem_zpowers_two hb2' hz.2 with h1 | h1
         · simp [h1]
         · exact absurd (h0.symm.trans h1) hab'
   set V : Subgroup G := zpowers a ⊔ zpowers b with hV
@@ -134,8 +135,8 @@ theorem rank3 {a b c : G} (ha : a ∈ Q) (hb : b ∈ Q) (hc : c ∈ Q) (hab : a 
   have hVQ : V ≤ Q := sup_le (zpowers_le.2 ha) (zpowers_le.2 hb)
   have hcV : c ∉ V := by
     intro hcv
-    obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hcv
-    rcases mem_zpowers_two ha2' hp with h0 | h0 <;> rcases mem_zpowers_two hb2' hq with h1 | h1
+    obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hcv
+    rcases eq_one_or_eq_of_mem_zpowers_two ha2' hp with h0 | h0 <;> rcases eq_one_or_eq_of_mem_zpowers_two hb2' hq with h1 | h1
     · exact hc1 (by rw [hpq, h0, h1]; simp)
     · exact hcb (by rw [hpq, h0, h1]; simp)
     · exact hca (by rw [hpq, h0, h1]; simp)
@@ -378,7 +379,7 @@ theorem exists_zP : ∃ z ∈ P, z ≠ 1 ∧ z * z = 1 ∧ (∀ s ∈ T, s * z =
           _ = (p * (y * p * y⁻¹)) * y := by rw [e, e2]
       exact this.symm
     rw [hCyeq] at hw
-    rcases mem_zpowers_two hz2 hw with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hw with h | h
     · exact Or.inl h
     · exact Or.inr h
   refine ⟨z, hzP, hz1, hzz, hzT, hPyz, ?_⟩

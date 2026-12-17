@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Component
 public import CFSG.GH74.KGH
 public import CFSG.GroupTheory.InnerCentralizerProjection
 public import CFSG.LargeExtraspecial.S14Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem exists_conj_ne_commute (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (h
       exact hy'
     obtain ⟨e, heE, z, hz, hez⟩ := hmem
     have hz1 : z = 1 ∨ z = t :=
-      S8.eq_one_or_eq_of_mem_zpowers (S4.mul_self_of_mem_Lbar S H.conj_mem ht) hz
+      mem_zpowers_involution (S4.mul_self_of_mem_Lbar S H.conj_mem ht) hz
     have hval : ((y * tY * y⁻¹ : Y) : S.O) = e * t * e⁻¹ := by
       show (y : S.O) * t * (y : S.O)⁻¹ = e * t * e⁻¹
       rw [← hez]
@@ -230,7 +232,7 @@ theorem exists_mem_layer_not_center (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar 
       hKP c hcCt ⟨1, by show c ^ 2 = 1; rw [pow_two]; exact hc2⟩ hcommP
     have htV : ∀ v ∈ Vt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
       intro v hv
-      exact (mem_Nbar.mp (S6.self_mem_Nbar H ht)).2 v hv
+      exact (mem_Nbar.mp (S5.mem_Nbar_self H ht)).2 v hv
     have ht'V : ∀ v ∈ Vt S g t, (t' : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
       intro v hv
       have hval : t' = t * c := by

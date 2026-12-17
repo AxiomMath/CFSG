@@ -10,21 +10,6 @@ namespace CFSG.EvenSporadicStandard.L34Q8
 open CFSG.EvenSporadicStandard.Induction CFSG.EvenSporadicStandard.Induction.CoverFix
   CFSG.EvenSporadicStandard.Solomon78 CFSG.ComponentClassification.PSL3Four Subgroup
 
-theorem center_S_eq_bot : center ↥S = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (x : Equiv.Perm (Fin 42)) ∈ Subgroup.centralizer (S : Set (Equiv.Perm (Fin 42))) ⊓ R :=
-    ⟨Subgroup.mem_centralizer_iff.2 fun s hs => by
-      have := mem_center_iff.1 hx ⟨s, hs⟩
-      exact congrArg Subtype.val this, S_le_R x.2⟩
-  rw [centralizer_S_inf_R, Subgroup.mem_bot] at h1
-  exact Subgroup.mem_bot.2 (Subtype.ext h1)
-
-theorem nonempty_equiv_S_of_lieModel {X : Type} [Group X]
-    (h : CFSG.Blueprint.LieModel X .PSL 3 2 2) : Nonempty (X ≃* ↥S) :=
-  nonempty_equiv_of_stated X
-    (CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel h (by decide))
-
 theorem center_eq_bot_of_equiv {X : Type} [Group X] (ψ : X ≃* ↥S) : center X = ⊥ := by
   rw [eq_bot_iff]
   intro x hx

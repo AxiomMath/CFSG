@@ -44,9 +44,6 @@ theorem comp_eq {p q : Nat} (hp : CK p) (hq : CK q) :
 theorem eq_eq {p q : Nat} (hp : CK p) (hq : CK q) :
     eqA 315 (unpack 315 9 p) (unpack 315 9 q) = Nat.beq p q := eqA_unpack hp hq
 
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem strictL_app (y : Nat) (k : Nat → List Nat) : strictL y k = k y := by
   cases y <;> rfl
 
@@ -54,7 +51,7 @@ theorem forceL_app : ∀ (L : List Nat) (k : List Nat → Bool), forceL L k = k 
   | [], _ => rfl
   | x :: xs, k => by
     change strictB x (fun x' => forceL xs fun r => k (x' :: r)) = k (x :: xs)
-    rw [strictB_app', forceL_app xs]
+    rw [CFSG.KS.Raw.strictB_eq, forceL_app xs]
 
 theorem any_map_congr {α β : Type} (L : List α) (m : α → β) (f : β → Bool) (g : α → Bool)
     (h : ∀ a ∈ L, f (m a) = g a) : (L.map m).any f = L.any g := by
@@ -63,18 +60,6 @@ theorem any_map_congr {α β : Type} (L : List α) (m : α → β) (f : β → B
   | cons a L ih =>
     simp only [List.map_cons, List.any_cons]
     rw [h a List.mem_cons_self, ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
-theorem all_map_congr {α β : Type} (L : List α) (m : α → β) (f : β → Bool) (g : α → Bool)
-    (h : ∀ a ∈ L, f (m a) = g a) : (L.map m).all f = L.all g := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    simp only [List.map_cons, List.all_cons]
-    rw [h a List.mem_cons_self, ih fun b hb => h b (List.mem_cons_of_mem a hb)]
-
-theorem all_congr' {α : Type} (L : List α) (f g : α → Bool) (h : ∀ a ∈ L, f a = g a) :
-    L.all f = L.all g := by
-  simpa using all_map_congr L id f g h
 
 theorem gen_eq (k : Nat) :
     C280.genA k = unpack 315 9 (gen (AB 0) (AB 1) k) ∧ CK (gen (AB 0) (AB 1) k) := by
@@ -100,7 +85,7 @@ theorem wd_eq : ∀ w : List Nat,
     have e : wd (AB 0) (AB 1) (k :: w) = pc (gen (AB 0) (AB 1) k) (wd (AB 0) (AB 1) w) := by
       change strictN (wordTabK 315 9 (mask 9) (pidn 315 9) (gen (AB 0) (AB 1)) w)
         (fun acc => pcomp 315 9 (mask 9) (gen (AB 0) (AB 1) k) acc) = _
-      rw [strictN_app']
+      rw [QMdlK.strictN_q]
       rfl
     have e2 : C280.wordA (k :: w) = compA 315 (C280.genA k) (C280.wordA w) := rfl
     rw [e, e2, ih1, g1]
@@ -165,7 +150,7 @@ theorem parity_eq {J : Nat} (hJ : CK J) {T : List Nat} (hT : ∀ t ∈ T, CK t) 
       simp only [Function.comp_apply, eq_eq (hT u hu) (hT t ht)]
   rw [any_map_congr T (unpack 315 9) (fun t => eqA 315 t (unpack 315 9 J))
       (fun t => Nat.beq t J) fun t ht => eq_eq (hT t ht) hJ,
-    all_map_congr T (unpack 315 9)
+    CFSG.KC.OpsHom.all_map_congr T (unpack 315 9)
       (fun t => ((T.map (unpack 315 9)).countP fun u => eqA 315 u t) % 2 ==
         if eqA 315 t (unpack 315 9 J) then 1 else 0)
       (fun t => (T.countP fun u => Nat.beq u t) % 2 == if Nat.beq t J then 1 else 0)
@@ -185,7 +170,7 @@ theorem checkA_eq {J y : Nat} (hJ : CK J) (hy : CK y) {T : List Nat} (hT : ∀ t
 theorem chkA : check89090A () = true := by
   have hk := kA
   unfold checkAK at hk
-  rw [strictB_app', strictB_app', strictB_app', strictB_app', forceL_app] at hk
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, forceL_app] at hk
   have e : check89090A () = (eqA 315 (compA 315 (y0A ()) (compA 315 (y0A ()) (y0A ())))
       (idA 315) && ((prods89090 ()).any (fun t => eqA 315 t (idA 315)) &&
         (prods89090 ()).all fun t =>
@@ -215,7 +200,7 @@ theorem pt_eq {J Zp y p : Nat} {C : List Nat} (hJ : CK J) (hZ : CK Zp) (hy : CK 
 theorem chkB : check89090B () = true := by
   have hk := kB
   unfold checkBK at hk
-  rw [strictB_app', strictB_app', strictB_app', strictB_app', strictB_app', forceL_app] at hk
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, forceL_app] at hk
   have hC : ∀ c ∈ conjW.map (wd (AB 0) (AB 1)), CK c := by
     intro c hc
     obtain ⟨w, -, rfl⟩ := List.mem_map.1 hc
@@ -226,18 +211,17 @@ theorem chkB : check89090B () = true := by
   unfold check89090B
   simp only []
   rw [hY, hCe]
-  refine Eq.trans (all_congr' (List.range 27)
+  refine Eq.trans (KernelPermCent.U43Quat.all_congr_mem (List.range 27)
     (fun j => inZ cP3.pts[j]! || ((conjW.map (wd (AB 0) (AB 1))).map (unpack 315 9)).any fun c =>
       eqA 315 (compA 315 c (unpack 315 9 Y)) (compA 315 cP3.pts[j]! c))
     (fun j => strictB (CertificateChecks.KernelMisc.J2C3.P3P.F j) fun p =>
       ptK I Z Y (conjW.map (wd (AB 0) (AB 1))) p) fun j hj => ?_) hk
   have hj' := List.mem_range.1 hj
-  rw [strictB_app', p3.2.1 j hj']
+  rw [CFSG.KS.Raw.strictB_eq, p3.2.1 j hj']
   unfold inZ
   rw [← hI, hz]
   exact pt_eq cI cZ cY (cP j hj') hC
 
-open Certificates in
 theorem facts : CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.C89090.check89090A () = true ∧
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.C89090.check89090B () = true := ⟨chkA, chkB⟩
 

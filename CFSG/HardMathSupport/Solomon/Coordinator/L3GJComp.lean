@@ -32,7 +32,7 @@ theorem exists_layer_data {G : Type} [Group G] [Finite G] {X L : Subgroup G}
       3 ∣ Nat.card ↥(J₁.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L))) := by
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hq := isQuasisimple_quotient_of_glaPComponent hL
-  have hfd := fixData_of_type hq (Or.inl hty) (barAut_pow_three hxN hx3) hfld
+  have hfd := fixData_of_type hq (Or.inl hty) (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hxN hx3) hfld
   obtain ⟨S₀, comp, hO, h3d⟩ := layer_of_fixData' hfd
   obtain ⟨J₁, hJ₁, hJ₁S⟩ := exists_comp_of_fixSub hxN hx3 ((comp S₀).2 rfl)
   have hSc := comp_map_fixSub hxN hx3 hJ₁
@@ -76,8 +76,8 @@ theorem layer_lift_core {G : Type} [Group G] [Finite G] {X L : Subgroup G}
       J₁.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L)) := ⟨j, hj, rfl⟩
   have hs1 : QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) j ≠ 1 := by
     intro h
-    exact hj1 (eq_one_of_mem_core j.2 hj3 ((QuotientGroup.eq_one_iff j).1 h))
-  have h1 := hasOrderThreeLift_of_comp_fixSub hq (barAut_pow_three hxN hx3) hfld hS hO hsS hs1 hlift
+    exact hj1 (Lemma511L34Ns.eq_one_of_mem_core' j.2 hj3 ((QuotientGroup.eq_one_iff j).1 h))
+  have h1 := hasOrderThreeLift_of_comp_fixSub hq (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hxN hx3) hfld hS hO hsS hs1 hlift
   have h2 := hasOrderThreeLift_of_mulEquiv (liftEquiv J₁).symm h1
   have e : (liftEquiv J₁).symm (QuotientGroup.mk
       (⟨QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) j, hsS⟩ :

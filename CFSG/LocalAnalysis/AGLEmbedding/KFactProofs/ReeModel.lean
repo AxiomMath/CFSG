@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ReeFacts
 import CFSG.Adapters.TauCetiExceptional.ReeBridge
 public import CFSG.LieType.Ree.SmallReeFrattini
 public import CFSG.Walter.Ree.Model.Cells
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,38 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.R
 section Derived
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
-
-theorem nonempty_derivedCentralQuotient_reeGamma (ha : 1 ≤ a)
-    (hK : Nat.card K = 3 ^ (2 * a + 1)) :
-    Nonempty (CFSG.Blueprint.DerivedCentralQuotient (ReeTag.G2.reeGamma K a) ≃*
-      ReeTag.G2.reeGamma K a) := by
-  have hcomm := (ReeTag.ree_generic_fixed_group_perfect .G2 a ha K hK).2.1
-  have hD : ⁅ReeTag.G2.reeGamma K a, ReeTag.G2.reeGamma K a⁆ = ReeTag.G2.reeGamma K a := by
-    rw [← Subgroup.map_subtype_commutator, hcomm, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  let e₁ : ↥⁅ReeTag.G2.reeGamma K a, ReeTag.G2.reeGamma K a⁆ ≃* ReeTag.G2.reeGamma K a :=
-    MulEquiv.subgroupCongr hD
-  have hZ : Subgroup.center ↥⁅ReeTag.G2.reeGamma K a, ReeTag.G2.reeGamma K a⁆ = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : e₁ z ∈ Subgroup.center (ReeTag.G2.reeGamma K a) :=
-      Subgroup.mem_center_iff.2 fun g => by
-        obtain ⟨y, rfl⟩ := e₁.surjective g
-        rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz y]
-    rw [ReeTag.center_reeGamma_G2_eq_bot hK, Subgroup.mem_bot] at hz'
-    exact Subgroup.mem_bot.2 (e₁.injective (hz'.trans (map_one e₁).symm))
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e₁)⟩
-
-theorem nonempty_derivedCentralQuotient_equiv_reeGamma (ha : 1 ≤ a)
-    (hK : Nat.card K = 3 ^ (2 * a + 1)) :
-    Nonempty (CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup .G2 K reeG2Perm
-        fun i => if i ∈ reeG2Long then 3 ^ a else 3 ^ (a + 1)) ≃* ReeTag.G2.reeGamma K a) := by
-  have hH := ReeTag.reeGamma_eq_reeFixedGroup (t := .G2) (K := K) (a := a)
-  show Nonempty (CFSG.Blueprint.DerivedCentralQuotient (reeFixedGroup ReeTag.G2.tag K
-      ReeTag.G2.perm fun i => if i ∈ ReeTag.G2.longSet then ReeTag.G2.prime ^ a
-        else ReeTag.G2.prime ^ (a + 1)) ≃* ReeTag.G2.reeGamma K a)
-  rw [← hH]
-  exact nonempty_derivedCentralQuotient_reeGamma ha hK
 
 end Derived
 
@@ -74,20 +44,6 @@ theorem exists_equiv_reeGamma {L : Type} [Group L] {d : TauCeti.ValidLieTypeInde
   obtain ⟨e⟩ := h
   exact ⟨m, hm, hfe, ⟨e.trans f.symm⟩⟩
 
-theorem exists_equiv_map_eq {L G : Type*} [Group L] [Finite L] [Group G] {p : ℕ} [Fact p.Prime]
-    (e : L ≃* G) (U : Sylow p L) (P : Sylow p G) :
-    ∃ e' : L ≃* G, (U : Subgroup L).map e'.toMonoidHom = P := by
-  have : Finite G := Finite.of_equiv L e.toEquiv
-  set U' := U.mapSurjective (f := (e : L →* G)) e.surjective with hU'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G U' P
-  refine ⟨e.trans (MulAut.conj g), ?_⟩
-  have h2 : ((g • U' : Sylow p G) : Subgroup G) =
-      (U' : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
-    rfl
-  rw [hg, hU', Sylow.coe_mapSurjective, Subgroup.map_map] at h2
-  exact h2.symm
-
 theorem isCoatom_of_stabilizer_transitive {G Ω : Type*} [Group G] [MulAction G Ω]
     [MulAction.IsPretransitive G Ω] (ξ : Ω) (H : Subgroup G) (hH : MulAction.stabilizer G ξ = H)
     (h2 : ∀ ω ω' : Ω, ω ≠ ξ → ω' ≠ ξ → ∃ h ∈ H, h • ω = ω') (hnt : ∃ ω : Ω, ω ≠ ξ) :
@@ -98,7 +54,7 @@ theorem isCoatom_of_stabilizer_transitive {G Ω : Type*} [Group G] [MulAction G 
     obtain ⟨ω, hω⟩ := hnt
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G ξ ω
     exact hω (by rw [← hg]; exact (hmem g).1 (htop ▸ Subgroup.mem_top g))
-  · obtain ⟨x, hxA, hxH⟩ := IsConcreteLE.exists_of_lt hHA
+  · obtain ⟨x, hxA, hxH⟩ := exists_mem_notMem_of_lt hHA
     rw [eq_top_iff]
     intro g _
     by_cases hg : g ∈ H
@@ -248,20 +204,6 @@ section Transport
 
 variable {L G : Type*} [Group L] [Group G]
 
-theorem mem_centralizer_image_iff (e : L ≃* G) (S : Set L) (x : L) :
-    e x ∈ Subgroup.centralizer (e '' S) ↔ x ∈ Subgroup.centralizer S := by
-  simp only [Subgroup.mem_centralizer_iff, Set.forall_mem_image, ← map_mul, e.injective.eq_iff]
-
-theorem mem_centralizer_map_iff (e : L ≃* G) (S : Subgroup L) (x : L) :
-    e x ∈ Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup G) : Set G) ↔
-      x ∈ Subgroup.centralizer (S : Set L) := by
-  rw [Subgroup.coe_map]
-  exact mem_centralizer_image_iff e _ x
-
-theorem mem_map_iff (e : L ≃* G) (S : Subgroup L) (x : L) :
-    e x ∈ S.map e.toMonoidHom ↔ x ∈ S := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 theorem isElemAbelian_map_iff {p : ℕ} (e : L ≃* G) (E : Subgroup L) :
     CFSG.Open.IsElemAbelian p (E.map e.toMonoidHom) ↔ CFSG.Open.IsElemAbelian p E := by
   unfold CFSG.Open.IsElemAbelian
@@ -270,12 +212,12 @@ theorem isElemAbelian_map_iff {p : ℕ} (e : L ≃* G) (E : Subgroup L) :
   refine and_congr ?_ ?_
   · constructor
     · intro h x hx
-      exact (mem_centralizer_map_iff e E x).1 (h ((mem_map_iff e E x).2 hx))
+      exact (mem_centralizer_map_iff e E x).1 (h ((mem_map_equiv_iff e E x).2 hx))
     · rintro h _ ⟨x, hx, rfl⟩
       exact (mem_centralizer_map_iff e E x).2 (h hx)
   · constructor
     · intro h x hx
-      have := h (e x) ((mem_map_iff e E x).2 hx)
+      have := h (e x) ((mem_map_equiv_iff e E x).2 hx)
       rw [← map_pow, ← map_one e] at this
       exact e.injective this
     · rintro h _ ⟨x, hx, rfl⟩
@@ -542,35 +484,6 @@ theorem not_centralizer_le_normalizer (hK : Nat.card K = 3 ^ (2 * a + 1)) :
 end Involution
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem isSolvable_of_stabilizer {Γ : Type*} [Group Γ] (U : Subgroup Γ)
-    (hB : Group.IsSolvable ↥(Subgroup.normalizer (U : Set Γ)))
-    (hO : Group.IsSolvable (Outer Γ)) (A : Subgroup (MulAut Γ))
-    (hA : ∀ α ∈ A, U.map α.toMonoidHom = U) : Group.IsSolvable A := by
-  set S₀ : Subgroup Γ := A.comap (MulAut.conj : Γ →* MulAut Γ) with hS₀
-  have hle : S₀ ≤ Subgroup.normalizer (U : Set Γ) := by
-    intro x hx
-    have h1 := hA _ hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    have h2 : (MulAut.conj x) y ∈ U ↔ y ∈ U := by
-      conv_lhs => rw [← h1]
-      rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-    rw [← h2]
-    simp [MulAut.conj_apply]
-  have : Group.IsSolvable S₀ :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
-  let f : S₀ →* A := ((MulAut.conj : Γ →* MulAut Γ).comp S₀.subtype).codRestrict A fun x => x.2
-  let g : A →* Outer Γ := (QuotientGroup.mk' (inner Γ)).comp A.subtype
-  refine Group.isSolvable_of_ker_le_range f g ?_
-  intro α hα
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff] at hα
-  obtain ⟨x, hx⟩ := hα
-  refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-  show (MulAut.conj : Γ →* MulAut Γ) x ∈ A
-  rw [hx]
-  exact α.2
 
 section Solvable
 

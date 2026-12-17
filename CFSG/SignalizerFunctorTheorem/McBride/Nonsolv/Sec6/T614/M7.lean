@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.GenPi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,14 +14,6 @@ universe u
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 
 namespace T614
-
-private theorem exists_mul_of_mem_sup_aux {Γ : Type*} [Group Γ] {H B : Subgroup Γ}
-    (hBH : B ≤ Subgroup.normalizer (H : Set Γ)) {x : Γ} (hx : x ∈ H ⊔ B) :
-    ∃ h ∈ H, ∃ b ∈ B, x = h * b := by
-  have hx' : x ∈ ((H ⊔ B : Subgroup Γ) : Set Γ) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left H B hBH] at hx'
-  obtain ⟨h, hh, b, hb, rfl⟩ := hx'
-  exact ⟨h, hh, b, hb, rfl⟩
 
 end T614
 
@@ -63,7 +57,7 @@ theorem nonempty_mulEquiv_thetaOf
     have haEB : a ∈ E ⊔ B := (S.sup_eq h hB hEB).symm ▸ haA
     have hcomm : ∀ e ∈ E, ∀ β ∈ B, Commute e β := fun e he β hβ =>
       h.comm_of_mem_A (S.mem.1 he) (hB.1 hβ)
-    obtain ⟨e, he, β, hβ, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp haEB
+    obtain ⟨e, he, β, hβ, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp haEB
     refine ⟨β, hβ, ?_⟩
     have hLβ : L.map (MulAut.conj β).toMonoidHom ∈ lcal (thetaOf θ (Subgroup.zpowers b)) :=
       map_conj_mem_lcal hLz ((h.isFunctor.normalizes_thetaOf hline.1) (hB.1 hβ))
@@ -72,8 +66,8 @@ theorem nonempty_mulEquiv_thetaOf
       have h1 := h.lemma_6_9_b hline.1 (h.ne_bot_of_mem_E1 hline) _ hLβ
       rw [S.bN_eq _ hline] at h1
       exact (Subgroup.mem_inf.mp (h1 ▸ Subgroup.mem_sup_right he)).2
-    rw [← T517.map_conj_map_conj]
-    exact L69.map_conj_eq_self_iff.mpr heN
+    rw [← Subgroup.map_conj_map_conj]
+    exact map_conjHom_eq_iff_mem_normalizer.mpr heN
   have hker : B ⊓ Subgroup.normalizer (L : Set G) ≤ Subgroup.centralizer (L : Set G) := by
     intro x hx
     have h1 : x ∈ B ⊓ (Subgroup.zpowers b ⊔ E) := by
@@ -81,7 +75,7 @@ theorem nonempty_mulEquiv_thetaOf
       exact ⟨hx.1, hB.1 hx.1, hx.2⟩
     rw [h.inf_sup_eq_of_le S.mem.1 hB.1 hEB (Subgroup.zpowers_le.mpr hb)] at h1
     have hLc : L ≤ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-      rw [centralizer_zpowers_eq_singleton]
+      rw [centralizer_zpowers_om]
       exact (lcal_le hL).trans (h.isFunctor.le_centralizer b hbA hb1)
     exact Subgroup.le_centralizer_iff.mp hLc h1
   obtain ⟨e⟩ := T614.nonempty_mulEquiv_inf_centralizer hX hperm hL htrans hker
@@ -115,11 +109,11 @@ theorem isWreath_of_mem_lcal
     ext K
     constructor
     · rintro ⟨g, hg, rfl⟩
-      obtain ⟨x, hx, c, hc, rfl⟩ := T614.exists_mul_of_mem_sup_aux hAN hg
+      obtain ⟨x, hx, c, hc, rfl⟩ := exists_mul_of_sup hAN hg
       have hLc : L.map (MulAut.conj c).toMonoidHom ∈ lcal (thetaOf θ F) :=
         map_conj_mem_lcal hL (hAN hc)
-      rw [← T517.map_conj_map_conj,
-        L69.map_conj_eq_self_iff.mpr (hdp.le_normalizer hLc hx)]
+      rw [← Subgroup.map_conj_map_conj,
+        map_conjHom_eq_iff_mem_normalizer.mpr (hdp.le_normalizer hLc hx)]
       exact hLc
     · intro hK
       obtain ⟨c, hc, rfl⟩ := htrans K hK

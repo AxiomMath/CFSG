@@ -1,9 +1,10 @@
 module
 
 public import CFSG.Sporadic.Co2Schreier.FullAut
-public import Certificates.Certificate744102
 public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import Certificates.Kernel.Co2IndexNine.Words
+public import CFSG.Sporadic.Co2Schreier.IndexNineInputs
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem nineX_eq_word :
   apply Subtype.ext
   change Subgroup.subtype locC nineX =
     Subgroup.subtype locC (wordValue nineGensC (nineXSig))
-  rw [nineWordValue_map (Subgroup.subtype locC) nineGensC, nineGensC_map_val]
+  rw [map_wordValue (Subgroup.subtype locC) nineGensC, nineGensC_map_val]
   rfl
 
 theorem nineY_eq_word :
@@ -87,7 +88,7 @@ theorem nineY_eq_word :
   apply Subtype.ext
   change Subgroup.subtype locC nineY =
     Subgroup.subtype locC (wordValue nineGensC (nineYSig))
-  rw [nineWordValue_map (Subgroup.subtype locC) nineGensC, nineGensC_map_val]
+  rw [map_wordValue (Subgroup.subtype locC) nineGensC, nineGensC_map_val]
   rfl
 
 theorem nineX_sixAction :
@@ -99,8 +100,8 @@ theorem nineX_sixAction :
       toPerm63_sixAction_cGen (i := 1) (by norm_num)
     simp only [nineGensC, List.map_cons, List.map_nil, h0, h1]
   have h1 : toPerm63 (sixAction nineX) = Subgroup.subtype co2NineR (ninePhi nineX) := rfl
-  rw [h1, nineX_eq_word, nineWordValue_map ninePhi nineGensC,
-    nineWordValue_map (Subgroup.subtype co2NineR) (nineGensC.map ninePhi), hlist]
+  rw [h1, nineX_eq_word, map_wordValue ninePhi nineGensC,
+    map_wordValue (Subgroup.subtype co2NineR) (nineGensC.map ninePhi), hlist]
 
 theorem nineY_sixAction :
     toPerm63 (sixAction nineY) = wordValue [sixPi 0, sixPi 1] (nineYSig) := by
@@ -111,8 +112,8 @@ theorem nineY_sixAction :
       toPerm63_sixAction_cGen (i := 1) (by norm_num)
     simp only [nineGensC, List.map_cons, List.map_nil, h0, h1]
   have h1 : toPerm63 (sixAction nineY) = Subgroup.subtype co2NineR (ninePhi nineY) := rfl
-  rw [h1, nineY_eq_word, nineWordValue_map ninePhi nineGensC,
-    nineWordValue_map (Subgroup.subtype co2NineR) (nineGensC.map ninePhi), hlist]
+  rw [h1, nineY_eq_word, map_wordValue ninePhi nineGensC,
+    map_wordValue (Subgroup.subtype co2NineR) (nineGensC.map ninePhi), hlist]
 
 theorem nineCol_pos_lt_of
     (i p : ℕ) (hi : i < 15) (hp : p < 63) :
@@ -289,7 +290,7 @@ private theorem wordValue_append' {G : Type*} [Group G] (gs : List G) (u v : Lis
 
 theorem nineX_pow_three :
     nineXPerm ^ 3 = 1 := by
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).1
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).1
   have hl := nineX3Signed_letters
   have hrep : Rep 2300 (wordArr cArrs nineX3Sig) (nineXPerm ^ 3) := by
     have h := repTuple_c.word wordFacts.invC (w := nineX3Sig) hl
@@ -303,7 +304,7 @@ theorem nineX_pow_three :
 
 theorem nineY_pow_three :
     nineYPerm ^ 3 = 1 := by
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).2.1
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).2.1
   have hl := nineY3Signed_letters
   have hrep : Rep 2300 (wordArr cArrs nineY3Sig) (nineYPerm ^ 3) := by
     have h := repTuple_c.word wordFacts.invC (w := nineY3Sig) hl
@@ -317,7 +318,7 @@ theorem nineY_pow_three :
 
 theorem nineXY_comm :
     Commute nineXPerm nineYPerm := by
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).2.2.1
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).2.2.1
   have hl1 := nineXYSigned_letters
   have hl2 := nineYXSigned_letters
   have hrep1 : Rep 2300 (wordArr cArrs nineXYSig) (nineXPerm * nineYPerm) := by
@@ -339,7 +340,7 @@ theorem nineXY_comm :
 theorem nineX_ne_one :
     nineXPerm ≠ 1 := by
   intro h
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).2.2.2.1
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).2.2.2.1
   have htrue : eqA 2300 (wordArr cArrs nineXSig) (idA 2300) = true :=
     (eqA_iff nineX_rep rep_idA).2 h
   rw [htrue] at hchk
@@ -348,7 +349,7 @@ theorem nineX_ne_one :
 theorem nineY_ne_one :
     nineYPerm ≠ 1 := by
   intro h
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).2.2.2.2.1
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).2.2.2.2.1
   have htrue : eqA 2300 (wordArr cArrs nineYSig) (idA 2300) = true :=
     (eqA_iff nineY_rep rep_idA).2 h
   rw [htrue] at hchk
@@ -357,7 +358,7 @@ theorem nineY_ne_one :
 theorem nineY_ne_X :
     nineYPerm ≠ nineXPerm := by
   intro h
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).2.2.2.2.2.1
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).2.2.2.2.2.1
   have htrue : eqA 2300 (wordArr cArrs nineYSig) (wordArr cArrs nineXSig) = true :=
     (eqA_iff nineY_rep nineX_rep).2 h
   rw [htrue] at hchk
@@ -366,7 +367,7 @@ theorem nineY_ne_X :
 theorem nineY_ne_X_sq :
     nineYPerm ≠ nineXPerm ^ 2 := by
   intro h
-  have hchk := (co2IndexNineWordCheck_spec Certificates.certificate744102).2.2.2.2.2.2
+  have hchk := (co2IndexNineWordCheck_spec CertificateChecks.KernelCo2IndexNine.check).2.2.2.2.2.2
   have hl := nineX2Signed_letters
   have hx2 : Rep 2300 (wordArr cArrs nineX2Sig) (nineXPerm * nineXPerm) := by
     have h' := repTuple_c.word wordFacts.invC (w := nineX2Sig) hl

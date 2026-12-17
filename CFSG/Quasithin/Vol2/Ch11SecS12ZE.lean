@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZD
 public import CFSG.LinearAlgebra.DesarguesianPlanes.SteinbergRecognition
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -46,12 +47,6 @@ theorem pow_three_eq_one_of_pow_three_pow {F : Type*} [Field F] [Fintype F]
       rw [pow_succ, pow_mul]
       exact h3
 
-theorem eq_one_of_pow_two_pow_of_pow_three_pow {G : Type*} [Group G] {x : G} {m k : ℕ}
-    (h2 : x ^ 2 ^ m = 1) (h3 : x ^ 3 ^ k = 1) : x = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow m k (by norm_num)) (orderOf_dvd_of_pow_eq_one h2)
-    (orderOf_dvd_of_pow_eq_one h3))
-
 theorem eq_one_of_isPGroup_range {A B : Type*} [Group A] [Finite A] [Group B]
     (hA : commutator A = ⊤) {p : ℕ} [Fact p.Prime] (f : A →* B) (hf : IsPGroup p f.range) :
     f = 1 := by
@@ -77,7 +72,7 @@ theorem hom_eq_one_of_SL34 {A : Type*} [Group A] [Finite A] (hA : commutator A =
       (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 3 F
         (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num)))
   have hN : (ρ.ker.map π).Normal := Subgroup.Normal.map inferInstance π hπ
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hquasi
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hquasi
     (ρ.ker.map π) with hZ | htop
   · exfalso
     have hdet : ∀ a : A,
@@ -104,7 +99,7 @@ theorem hom_eq_one_of_SL34 {A : Type*} [Group A] [Finite A] (hA : commutator A =
       obtain ⟨m, hm⟩ := hker ⟨_, hmem⟩
       have hm' : (s ^ 3) ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
       have h3k : (s ^ 3) ^ 3 ^ k = 1 := by rw [← pow_mul, mul_comm, pow_mul, hk', one_pow]
-      exact eq_one_of_pow_two_pow_of_pow_three_pow hm' h3k
+      exact He9.WrH.eq_one_of_pow_two_three hm' h3k
     have hρS : Nat.card ((S : Subgroup A).map ρ) ≤ 3 := by
       refine card_le_three_of_exponent_three _ ?_ ?_
       · rintro _ ⟨s, -, rfl⟩
@@ -120,7 +115,7 @@ theorem hom_eq_one_of_SL34 {A : Type*} [Group A] [Finite A] (hA : commutator A =
         have hk' : (x : A) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
         obtain ⟨m, hm⟩ := hker ⟨x, hx⟩
         have hm' : (x : A) ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-        exact Subtype.ext (eq_one_of_pow_two_pow_of_pow_three_pow hm' hk')
+        exact Subtype.ext (He9.WrH.eq_one_of_pow_two_three hm' hk')
       have hrange : g.range ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F) := by
         rintro _ ⟨x, rfl⟩
         exact hZ ⟨x, x.2.2, rfl⟩

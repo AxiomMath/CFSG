@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.UaCert
 public import CFSG.GF2Type.SmithTypeE.LMod.UaOrbit
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -128,15 +129,12 @@ section Zero
 
 @[expose] noncomputable def psi0 (a : ℕ) : Equiv.Perm (Fin 1953) := bitProd (fun j => tvP (gen0 j)) a 9
 
-theorem getElem!_of_lt {P : Array ℕ} {k : ℕ} (h : k < P.size) : P[k]! = P[k]'h :=
-  getElem!_pos P k h
-
 theorem gen0_val {j : ℕ} (hj : j < 9) : (gen0 j).val = ugens[j]! := by
   have h : ugens[j]! < 1953 := (UaFacts.ugens_lt uaFacts j hj).1
   unfold gen0
   rw [dite_eq_left h]
 
-theorem planePtsArr0 : planePtsArr[0]! = planePts 0 := planePtsArr_get (by norm_num)
+theorem planePtsArr0 : planePtsArr[0]! = planePts 0 := CFSG.SmithL6.Kernel.planePtsArr_get (by norm_num)
 
 theorem planePtsArr0_size : (planePtsArr[0]!).size = 49 := by
   rw [planePtsArr0, ← card_planeSet_eq 0]
@@ -146,7 +144,7 @@ theorem planePts0_mem {k : ℕ} (hk : k < 49) :
     (planePtsArr[0]!)[k]! < 1953 ∧ inPlane 0 ((planePtsArr[0]!)[k]!) = true := by
   have hsz : k < (planePtsArr[0]!).size := by have := planePtsArr0_size; omega
   have hmem : (planePtsArr[0]!)[k]! ∈ planePtsArr[0]! := by
-    rw [getElem!_of_lt hsz]
+    rw [Sp43.getElem!_eq hsz]
     exact Array.getElem_mem hsz
   rw [planePtsArr0] at hmem ⊢
   exact mem_planePts.1 hmem
@@ -167,7 +165,7 @@ theorem exists_pt0 {p : Fin 1953} (hp : p ∈ wPlane 0) : ∃ k < 49, pt0 k = p 
   obtain ⟨k, hk, hkp⟩ := Array.mem_iff_getElem.1 (mem_P0 hp)
   have hk49 : k < 49 := by have := planePtsArr0_size; omega
   refine ⟨k, hk49, Fin.ext ?_⟩
-  rw [pt0_val hk49, getElem!_of_lt hk]
+  rw [pt0_val hk49, Sp43.getElem!_eq hk]
   exact hkp
 
 theorem gen0_mem (j : ℕ) (hj : j < 9) : gen0 j ∈ wPlane 0 :=
@@ -187,7 +185,7 @@ theorem tvP_gen0_comm {j k : ℕ} (hj : j < 9) (hk : k < 9) :
   refine Fin.ext ?_
   have h1 := UaFacts.commute uaFacts _ (mem_P0 (gen0_mem j hj)) _
     (mem_P0 (gen0_mem k hk))
-  rw [tvTab_get (gen0 j).isLt (gen0 k).isLt] at h1
+  rw [K.tvTab_get (gen0 j).isLt (gen0 k).isLt] at h1
   exact (tvP_apply _ _).trans h1
 
 theorem psi0_xor (a b : ℕ) : psi0 (a ^^^ b) = psi0 a * psi0 b :=
@@ -211,7 +209,7 @@ theorem psi0_apply_aux (a : ℕ) : ∀ n, n ≤ 9 → ∀ x : Fin 1953,
     have ih := psi0_apply_aux a n (by omega)
     have hlt : ugens[n]! < 1953 := (UaFacts.ugens_lt uaFacts n hn9).1
     have hval : ((tvP (gen0 n) x : Fin 1953) : ℕ) = (tvTab[ugens[n]!]!)[x.val]! := by
-      rw [tvP_apply, gen0_val hn9, tvTab_get hlt x.isLt]
+      rw [tvP_apply, gen0_val hn9, K.tvTab_get hlt x.isLt]
     rw [bitProd_succ, List.range_succ, List.foldr_append]
     by_cases ha : a.testBit n
     · simp only [ha, ↓reduceIte, Equiv.Perm.mul_apply, List.foldr_cons, List.foldr_nil]
@@ -227,7 +225,7 @@ theorem tvP_pt0 {k : ℕ} (hk : k < 49) : tvP (pt0 k) = psi0 (uco[k]!) := by
   have hlt : (planePtsArr[0]!)[k]! < 1953 := (planePts0_mem hk).1
   refine Equiv.ext fun x => Fin.ext ?_
   rw [tvP_apply, pt0_val hk, psi0_apply, UaFacts.word uaFacts k hk x.val x.isLt,
-    tvTab_get hlt x.isLt]
+    K.tvTab_get hlt x.isLt]
 
 theorem psi0_ne_one {a : ℕ} (ha0 : 0 < a) (ha : a < 512) : psi0 a ≠ 1 := by
   intro h
@@ -249,12 +247,12 @@ theorem psi0_inj {a b : ℕ} (ha : a < 512) (hb : b < 512) (h : psi0 a = psi0 b)
 
 theorem hd3_mem_planePtsArr_zero {p : ℕ} :
     p ∈ planePtsArr[0]! ↔ p < 1953 ∧ inPlane 0 p = true := by
-  rw [planePtsArr_get (by norm_num : (0 : ℕ) < 1395), mem_planePts]
+  rw [CFSG.SmithL6.Kernel.planePtsArr_get (by norm_num : (0 : ℕ) < 1395), mem_planePts]
 
 theorem hd3_tvP_fix {q p : Fin 1953} (hq : q ∈ wPlane 0) (hp : p ∈ wPlane 0) :
     tvP q p = p := by
   apply Fin.ext
-  rw [tvP_apply, ← tvTab_get q.2 p.2]
+  rw [tvP_apply, ← K.tvTab_get q.2 p.2]
   exact uaFacts.commute (q : ℕ) (hd3_mem_planePtsArr_zero.2 ⟨q.2, mem_wPlane.1 hq⟩) (p : ℕ)
     (hd3_mem_planePtsArr_zero.2 ⟨p.2, mem_wPlane.1 hp⟩)
 
@@ -305,7 +303,7 @@ theorem mem_wPlane_zero_of_comm {q : Fin 1953} (h : ∀ p ∈ wPlane 0, tvP p q 
     have hmem : (⟨p, hp1⟩ : Fin 1953) ∈ wPlane 0 := mem_wPlane.2 hpW
     have e := congrArg Fin.val (h _ hmem)
     rw [tvP_apply] at e
-    rw [tvTab_get hp1 q.2]
+    rw [K.tvTab_get hp1 q.2]
     exact e
   exact mem_wPlane.2 (uaFacts.cent q.val q.2 H)
 

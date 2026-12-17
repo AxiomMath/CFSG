@@ -18,43 +18,6 @@ open scoped MatrixGroups
 
 section Lifts
 
-theorem ivk93_pComponent_lifts_map {X Y : Type*} [Group X] [Finite X] [Group Y] [Finite Y]
-    (f : X →* Y) (hcentral : f.ker ≤ center X) [f.range.Normal]
-    [Group.IsSolvable (Y ⧸ f.range)] {L₁ L₂ : Subgroup Y} (h₁ : IsPComponent 2 L₁)
-    (h₂ : IsPComponent 2 L₂) (hne : L₁ ≠ L₂) :
-    ∃ M₁ M₂ : Subgroup X, IsPComponent 2 M₁ ∧ IsPComponent 2 M₂ ∧ M₁ ≠ M₂ ∧
-      M₁.map f = L₁ ∧ M₂.map f = L₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : f.rangeRestrict.ker ≤ center X := by
-    rw [MonoidHom.ker_rangeRestrict]
-    exact hcentral
-  obtain ⟨hle₁, hr₁⟩ :=
-    CatalogueBFixedCentralQuotient.pComponent_in_normal_of_solvable_quotient 2 f.range L₁ h₁
-  obtain ⟨hle₂, hr₂⟩ :=
-    CatalogueBFixedCentralQuotient.pComponent_in_normal_of_solvable_quotient 2 f.range L₂ h₂
-  obtain ⟨M₁, hM₁, hm₁, -⟩ := CatalogueBCentralQuotient.pComponent_exists_lift 2
-    f.rangeRestrict f.rangeRestrict_surjective hc _ hr₁
-  obtain ⟨M₂, hM₂, hm₂, -⟩ := CatalogueBCentralQuotient.pComponent_exists_lift 2
-    f.rangeRestrict f.rangeRestrict_surjective hc _ hr₂
-  have hmap : ∀ (L : Subgroup Y) (N : Subgroup X), L ≤ f.range →
-      N.map f.rangeRestrict = L.subgroupOf f.range → N.map f = L := by
-    intro L N hL hN
-    have h1 : (N.map f.rangeRestrict).map f.range.subtype = N.map f := by
-      rw [map_map]
-      rfl
-    rw [← h1, hN, map_subgroupOf_eq_of_le hL]
-  refine ⟨M₁, M₂, hM₁, hM₂, fun h => hne ?_, hmap L₁ M₁ hle₁ hm₁, hmap L₂ M₂ hle₂ hm₂⟩
-  rw [h, hm₂] at hm₁
-  have h12 := subgroupOf_inj.mp hm₁
-  rw [inf_of_le_left hle₂, inf_of_le_left hle₁] at h12
-  exact h12.symm
-
-theorem ivk93_linGL_pComponent_eq {K W : Type*} [Field K] [Finite K] [AddCommGroup W] [Module K W]
-    [FiniteDimensional K W] (hW : 1 ≤ finrank K W)
-    {J₁ J₂ : Subgroup (LinearMap.GeneralLinearGroup K W)} (h₁ : IsPComponent 2 J₁)
-    (h₂ : IsPComponent 2 J₂) : J₁ = J₂ :=
-  CFSG.ComponentClassification.Sp4Rec.linGL_pComponent_eq hW h₁ h₂
-
 theorem ivk93_isComponent_of_pComponent {X : Type*} [Group X] {L : Subgroup X}
     (hL : IsPComponent 2 L) (hq : CFSG.IsQuasisimple ↥L) : CFSG.IsComponent L := by
   obtain ⟨K, -, hsub, -⟩ := hL
@@ -149,7 +112,7 @@ theorem ivk93_su_half_block (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteD
     exact ivk93_unitary_component_quaternion
       (sigma := CatalogueBUnitaryTwo.unitaryFieldConjugation p f h.card_eq_sq) h.prime hp h.one_le
       h.card_eq_sq h3 (B.domRestrict₁₂ W W) hWs hnd hsigma hne hsig
-      (exists_antifixed_sq_add_sq h hp) (isComponent_map_of_isComponent F hρc)
+      (exists_antifixed_sq_add_sq h hp) (LocalCores.isComponent_map_mulEquiv F hρc)
       (σ.comp (eρ.symm.toMonoidHom.comp e2.symm.toMonoidHom))
       (hσs.comp (eρ.symm.surjective.comp e2.symm.surjective))
       (CFSG.ComponentClassification.OddClassSelector.ker_comp_le_center _ hφi σ hσk)
@@ -240,7 +203,7 @@ theorem ivk93_unitary_two_pComponents_blocks (h : UnitaryFieldData p f E) (hp : 
   rw [← range_centralizerImageHom] at hnormal hindex
   have := hnormal
   have := CatalogueRelativeB.quotient_solvable_of_index_le_two _ hindex
-  obtain ⟨N₁, N₂, hN₁, hN₂, hNne, hm₁, hm₂⟩ := ivk93_pComponent_lifts_map (centralizerImageHom A)
+  obtain ⟨N₁, N₂, hN₁, hN₂, hNne, hm₁, hm₂⟩ := Sp4Rec.exists_pComponent_lifts_map (centralizerImageHom A)
     (ker_centralizerImageHom_le_center A) h₁ h₂ hne
   have hq₁ := projective_unitary_involution_centralizer_p_components h hp hn hB hBl _ hA 2
     Nat.prime_two M₁ h₁
@@ -273,7 +236,7 @@ theorem ivk93_unitary_two_pComponents_blocks (h : UnitaryFieldData p f E) (hp : 
         CFSG.IsComponent N → (∀ n ∈ N, (e n).2 = 1) ∨ (∀ n ∈ N, (e' n).2 = 1) := by
       intro N hN'
       rcases CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-          (isComponent_map_of_isComponent e hN') with k | k
+          (LocalCores.isComponent_map_mulEquiv e hN') with k | k
       · exact Or.inl fun n hn => k _ (mem_map_of_mem _ hn)
       · exact Or.inr fun n hn => k _ (mem_map_of_mem _ hn)
     have hhe : ∀ g : centralizer ({A} : Set (sesqUnitaryGroup B)),
@@ -299,7 +262,7 @@ theorem ivk93_unitary_two_pComponents_blocks (h : UnitaryFieldData p f E) (hp : 
     exfalso
     obtain ⟨-, -, -, -, -, -, e, -⟩ := hpaired hN
     have hP1 : 1 ≤ finrank E (eigenPlus l (unitaryOp A)) := Submodule.one_le_finrank_iff.mpr hP
-    exact hNne (map_injective e.injective (ivk93_linGL_pComponent_eq hP1
+    exact hNne (map_injective e.injective (Sp4Rec.linGL_pComponent_eq hP1
       (CatalogueBAlternating.pComponent_map_equiv 2 e _ hN₁)
       (CatalogueBAlternating.pComponent_map_equiv 2 e _ hN₂)))
 

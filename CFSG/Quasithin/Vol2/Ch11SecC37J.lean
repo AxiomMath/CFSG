@@ -30,7 +30,7 @@ theorem eq_commutator_thompsonJ (hC58 : TheoremC58) (h317 : AS317Sylow)
     have h318 : Hyp318 T (Subgroup.normalizer (L : Set G)) L (fsuV T I) :=
       { inM := ⟨SecA.isMaxTwoLocal_M h331 s.hyp, s.hyp.normal⟩
         nonempty := ⟨H, s.h31.hstar⟩
-        perfect := (C2Nine.oTwoUpper_eq_of_perfect s.hyp.fsu.faithful.1.2.1.2.1).symm
+        perfect := (A5.oTwoUpper_eq_of_perfect' s.hyp.fsu.faithful.1.2.1.2.1).symm
         le_M := Subgroup.le_normalizer
         normal := le_rfl
         unique := SecA.isUniqueM_LT h331 s.hyp

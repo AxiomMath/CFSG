@@ -15,8 +15,6 @@ public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldUnitaryData
@@ -75,7 +73,7 @@ theorem e6FixedF4EquivAll_symm_mem_torusGroup {K : Type} [Field K]
   have hdaT : rootDiagUnit TwistTag.E6.tag a ∈ torusGroup Tag.E6 Ω :=
     rootDiagUnit_mem_torusGroup a
   have hdaG : rootDiagUnit TwistTag.E6.tag a ∈ adjointGroup Tag.E6 Ω :=
-    torusGroup_le_adjointGroup_of_field hdaT
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hdaT
   have hdaP : diagramMap TwistTag.E6 Ω * rootDiagUnit TwistTag.E6.tag a =
       rootDiagUnit TwistTag.E6.tag a * diagramMap TwistTag.E6 Ω := by
     rw [diagramMap_mul_rootDiagUnit (t := TwistTag.E6) a]

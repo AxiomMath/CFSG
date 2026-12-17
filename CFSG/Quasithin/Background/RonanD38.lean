@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanD38Top
 public import CFSG.Quasithin.Background.SmithD39TwoSzHolds
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -28,7 +29,7 @@ theorem d38_main :
                 fixV (conjAutSub t⁻¹ (conjAutSub t L)) ⊓ orbSup T V =
                   V ⊔ (orbSup T V ⊓ fixV Mp))))) := by
   intro W _ _ M Mp T L V hD n hsz
-  have h38 := Vol2.Ch10.SecA.a38ForSQTKCat_proved
+  have h38 := H13.A7.a38ForSQTKCat_holds
   have h35 := H13.d35_proved
   have h36 := SmithD39Two.d36c_holds
   have h37 := d37_holds

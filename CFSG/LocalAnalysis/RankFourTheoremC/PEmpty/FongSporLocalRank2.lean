@@ -26,6 +26,12 @@ public import CFSG.RankThree.PartOne.MultRes.Co3
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2PRankFive
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2PRankHNFive
 public import CFSG.RankThree.PartOne.MultRes.Th
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -34,30 +40,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 open CFSG.Open Subgroup
 open scoped commutatorElement
 
-theorem closure_comm_of_pairwise {G : Type*} [Group G] {S : Set G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {a b : G}
-    (ha : a ∈ Subgroup.closure S) (hb : b ∈ Subgroup.closure S) : a * b = b * a := by
-  have h1 : ∀ c ∈ Subgroup.closure S, ∀ s ∈ S, Commute c s := by
-    intro c hc s hs
-    induction hc using Subgroup.closure_induction with
-    | mem x hx => exact hS x hx s hs
-    | one => exact Commute.one_left s
-    | mul x y _ _ hx hy => exact hx.mul_left hy
-    | inv x _ hx => exact hx.inv_left
-  have h2 : ∀ d ∈ Subgroup.closure S, ∀ c ∈ Subgroup.closure S, Commute c d := by
-    intro d hd c hc
-    induction hd using Subgroup.closure_induction with
-    | mem x hx => exact h1 c hc x hx
-    | one => exact Commute.one_right c
-    | mul x y _ _ hx hy => exact hx.mul_right hy
-    | inv x _ hx => exact hx.inv_right
-  exact h2 b hb a ha
-
-theorem isMulCommutative_closure_of_pairwise {G : Type*} [Group G] {S : Set G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) :
-    IsMulCommutative (↥(Subgroup.closure S)) :=
-  ⟨⟨fun a b => Subtype.ext (closure_comm_of_pairwise hS a.2 b.2)⟩⟩
-
 theorem closure_pow_eq_one_of_pairwise {G : Type*} [Group G] {S : Set G} {p : ℕ}
     (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hp : ∀ s ∈ S, s ^ p = 1) {w : G}
     (hw : w ∈ Subgroup.closure S) : w ^ p = 1 := by
@@ -65,7 +47,7 @@ theorem closure_pow_eq_one_of_pairwise {G : Type*} [Group G] {S : Set G} {p : �
   | mem x hx => exact hp x hx
   | one => exact one_pow p
   | mul x y hx hy ihx ihy =>
-    have hc : Commute x y := closure_comm_of_pairwise hS hx hy
+    have hc : Commute x y := closure_comm hS hx hy
     rw [hc.mul_pow, ihx, ihy, one_mul]
   | inv x hx ih => rw [inv_pow, ih, inv_one]
 
@@ -97,7 +79,7 @@ theorem two_le_pRank_of_commuting {G : Type*} [Group G] [Finite G] {p : ℕ} (hp
     · rw [h]; exact hy
   have hE : CFSG.Open.IsElemAbelian p (Subgroup.closure ({x, y} : Set G)) := by
     unfold CFSG.Open.IsElemAbelian
-    exact ⟨isMulCommutative_closure_of_pairwise hS, fun w hw =>
+    exact ⟨subgroup_isMulCommutative_closure hS, fun w hw =>
       closure_pow_eq_one_of_pairwise hS hpS hw⟩
   have hmem : (2 : ℕ) ∈ {k : ℕ | ∃ E : Subgroup G, E ≤ (⊤ : Subgroup G) ∧
       CFSG.Open.IsElemAbelian p E ∧ Nat.card E = p ^ k} :=
@@ -213,7 +195,7 @@ theorem two_le_pRank_of_heisenberg {G : Type*} [Group G] [Finite G] {p : ℕ} (h
         rw [heq]
         exact Subgroup.subset_closure (by simp)
       have hxE' : x ∈ Subgroup.closure ({x, z} : Set G) := Subgroup.subset_closure (by simp)
-      have hcomm : x * y = y * x := closure_comm_of_pairwise hS_xz hxE' hyE
+      have hcomm : x * y = y * x := closure_comm hS_xz hxE' hyE
       apply hne
       rw [← hz]
       exact commutatorElement_eq_one_iff_mul_comm.mpr hcomm
@@ -243,7 +225,7 @@ theorem rank2_J2_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J2.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.J2 :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.J2 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.J2 (by decide)
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.J2) :=
     CFSG.RankThree.PartTwo.Sec17.G1724.two_le_pRank_five_J2
   exact two_le_pRank_of_mulEquiv L (eL.trans b.symm) (by norm_num) hN
@@ -260,8 +242,8 @@ theorem rank2_HS_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HS.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.HS :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.HS (by decide)
-  obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.HS (by decide)
+  obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.HS) :=
     two_le_pRank_of_heisenberg (by norm_num) hx hy hne hzx hzy hc
   have e : ↥L ≃* CFSG.Blueprint.NativeSporadic.HS := eL.trans b.symm
@@ -280,7 +262,7 @@ theorem rank2_McL_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.McL :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.McL (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.McL (by decide)
   obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.McL_sylow5_cubic_witness
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.McL) :=
@@ -301,8 +283,8 @@ theorem rank2_He_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.He.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.He :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.He (by decide)
-  obtain ⟨x, y, h, hx, hy, hxy, hc, -⟩ := CFSG.SectionRank.He_sylow5_square_witness
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.He (by decide)
+  obtain ⟨x, y, h, hx, hy, hxy, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow5
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.He) :=
     two_le_pRank_of_commuting (by norm_num) hx hy hxy hc
   have e : ↥L ≃* CFSG.Blueprint.NativeSporadic.He := eL.trans b.symm
@@ -321,8 +303,8 @@ theorem rank2_He_7 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.He.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.He :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.He (by decide)
-  obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CFSG.SectionRank.He_sylow7_cubic_witness
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.He (by decide)
+  obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow7
   have hN : 2 ≤ CFSG.Open.pRank 7 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.He) :=
     two_le_pRank_of_heisenberg (by norm_num) hx hy hne hzx hzy hc
   have e : ↥L ≃* CFSG.Blueprint.NativeSporadic.He := eL.trans b.symm
@@ -341,8 +323,8 @@ theorem rank2_Ru_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Ru.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.Ru :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Ru (by decide)
-  obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Ru (by decide)
+  obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.Ru) :=
     two_le_pRank_of_heisenberg (by norm_num) hx hy hne hzx hzy hc
   have e : ↥L ≃* CFSG.Blueprint.NativeSporadic.Ru := eL.trans b.symm
@@ -361,7 +343,7 @@ theorem rank2_Suz_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.Suz :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Suz (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Suz (by decide)
   obtain ⟨x, y, h, hx, hy, hxy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.Suz_sylow5_square_witness
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.Suz) :=
@@ -382,7 +364,7 @@ theorem rank2_ONan_7 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.ON :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.ONan (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.ONan (by decide)
   obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.ON_sylow7_cubic_witness
   have hN : 2 ≤ CFSG.Open.pRank 7 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.ON) :=
@@ -403,7 +385,7 @@ theorem rank2_Co2_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co2.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.Co2 :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Co2 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Co2 (by decide)
   obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.Co2_sylow5_cubic_witness
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.Co2) :=
@@ -424,7 +406,7 @@ theorem rank2_Co3_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co3.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.Co3 :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Co3 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Co3 (by decide)
   obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.Co3_sylow5_cubic_witness
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.Co3) :=
@@ -445,7 +427,7 @@ theorem rank2_J4_11 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J4.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.J4 :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.J4 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.J4 (by decide)
   obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ := CFSG.SectionRank.J4_sylow11_cubic_witness
   have hN : 2 ≤ CFSG.Open.pRank 11 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.J4) :=
     two_le_pRank_of_heisenberg (by norm_num) hx hy hne hzx hzy hc
@@ -465,7 +447,7 @@ theorem rank2_Ly_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.Ly) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Ly (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Ly (by decide)
   have hN : 3 ≤ CFSG.Open.pRank 5
       (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.Ly)) :=
     CFSG.AGLEmbeddingD2.three_le_pRank_Ly_five
@@ -486,7 +468,7 @@ theorem rank2_HN_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.HN) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.HN (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.HN (by decide)
   have hN : 3 ≤ CFSG.Open.pRank 5
       (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier TauCeti.SporadicName.HN)) :=
     CFSG.AGLEmbeddingD2.three_le_pRank_HN_five
@@ -507,7 +489,7 @@ theorem rank2_Th_5 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.Th :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Th (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Th (by decide)
   obtain ⟨x, y, h, hx, hy, hne, hzx, hzy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.Th_sylow5_cubic_witness
   have hN : 2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.Th) :=
@@ -528,7 +510,7 @@ theorem rank2_Th_7 :
   obtain ⟨eL⟩ := hL
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
   have : Finite CFSG.Blueprint.NativeSporadic.Th :=
-    CFSG.Sporadic.finite_carrier_of_ne_M TauCeti.SporadicName.Th (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M TauCeti.SporadicName.Th (by decide)
   obtain ⟨x, y, h, hx, hy, hxy, hc, -⟩ :=
     CFSG.RankThree.PartOne.MultRes.Th_sylow7_square_witness
   have hN : 2 ≤ CFSG.Open.pRank 7 (⊤ : Subgroup CFSG.Blueprint.NativeSporadic.Th) :=

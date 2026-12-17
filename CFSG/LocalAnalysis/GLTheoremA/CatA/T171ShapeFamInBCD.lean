@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.L514Y0Comp
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -26,7 +27,7 @@ theorem glaPComponent_self_of_dvd_card {Y : Type*} [Group Y] [Finite Y] {p : ℕ
     rw [QuotientGroup.nontrivial_iff]
     exact hOtop
   have hqq : CFSG.Open.IsQuasisimple (↥K ⧸ O) :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isQuasisimple_of_surjective_of_nontrivial
+    UniquenessCase.UC22.uc22br4_isQuasisimple_of_surjective
       hq (QuotientGroup.mk' O) (QuotientGroup.mk'_surjective O)
   have hL : (K.subgroupOf K).map (QuotientGroup.mk' O) = ⊤ := by
     rw [Subgroup.subgroupOf_self, Subgroup.map_top, MonoidHom.range_eq_top]
@@ -34,7 +35,7 @@ theorem glaPComponent_self_of_dvd_card {Y : Type*} [Group Y] [Finite Y] {p : ℕ
   refine ⟨le_rfl, IsSubnormal.refl K, ?_, ?_⟩
   · rw [hL]
     exact ⟨le_top, IsSubnormal.refl _,
-      CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         Subgroup.topEquiv.symm hqq⟩
   · intro J hJ _ heq
     rw [hL] at heq
@@ -43,12 +44,12 @@ theorem glaPComponent_self_of_dvd_card {Y : Type*} [Group Y] [Finite Y] {p : ℕ
       rw [heq, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
       exact this.symm
     have hOZ : O ≤ Subgroup.center ↥K := by
-      rcases CFSG.HardMathSupport.Solomon.Coordinator.l514y0_normal_le_center_or_top hq O with h | h
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq O with h | h
       · exact h
       · exact absurd h hOtop
     have hsup' : J.subgroupOf K ⊔ Subgroup.center ↥K = ⊤ :=
       top_le_iff.1 (hsup ▸ sup_le_sup_left hOZ _)
-    have htop := CFSG.HardMathSupport.Solomon.Coordinator.l514y0_eq_top_of_sup_center hq.1 hsup'
+    have htop := eq_top_of_sup_center hq.1 hsup'
     exact absurd (Subgroup.subgroupOf_eq_top.1 htop) (not_le_of_gt hJ)
 
 section Certificates

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ThreeModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -63,7 +65,7 @@ theorem glaPLayer_inf_fixSubgroup_ne_bot (hℓ2 : ℓ ≠ 2) (h3 : 3 ∣ ℓ ^ f
   have heN : ↥N0 ≃* ↥N :=
     (MonoidHom.ofInjective hN0inj).trans (MulEquiv.subgroupCongr hrange)
   have hNq : CFSG.Open.IsQuasisimple ↥N :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv heN
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv heN
       (isQuasisimple_coordBlockSU hK (five_le_of_three_dvd_add_one hℓ2 h3) (by decide))
   have hpN : 3 ∣ Nat.card ↥N := by
     rw [← Nat.card_congr heN.toEquiv]
@@ -79,7 +81,7 @@ theorem glaPLayer_inf_fixSubgroup_ne_bot (hℓ2 : ℓ ≠ 2) (h3 : 3 ∣ ℓ ^ f
     rw [← map_inv, ← map_mul, ← map_mul, ← hy1, mul_inv_cancel_right]
   have hNn : (N.subgroupOf ((leviJ K ℓ f).subgroupOf C₀ ⊓
       fixSubgroup (MulAut.conj (ι h)))).Normal := by
-    refine CFSG.HardMathSupport.Dickson.I271.normal_subgroupOf_of_conj fun g hg l hl => ?_
+    refine normal_subgroupOf_of_conj fun g hg l hl => ?_
     obtain ⟨hgJ, hgC⟩ := Subgroup.mem_inf.1 hg
     obtain ⟨y', rfl⟩ := exists_leviSU_eq hK hf hζ hσζ P hP hgJ
     have hgC' := mem_fixSubgroup.1 hgC

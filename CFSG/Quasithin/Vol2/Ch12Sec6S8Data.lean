@@ -118,3 +118,13 @@ instance : Decidable K34 := by
 @[expose] def s8Check : Bool := decide K0 && decide K34
 
 end CFSG.Quasithin.H13.S8E
+
+end
+
+namespace CFSG.KC.S8E58K
+open CFSG.Quasithin.H13
+open S8E
+
+public theorem iv43 : iv 43 = id8 := rfl
+
+end CFSG.KC.S8E58K

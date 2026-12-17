@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeGen
 public import CFSG.LieType.SeitzGeneration.NonabLinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -27,7 +31,7 @@ theorem closure_centralizers_psl_three {F : Type*} [Field F] [Finite F] {n : ℕ
       hexp hcard hW0 hWt hWE
   · push Not at hred
     obtain ⟨hnp, hnc⟩ := irreducible_plane_dim hp (by norm_num) hn hpn hpq
-      (exists_primitiveRoot_of_dvd_card_sub_one hp hpq) E hcomm hexp hcard
+      (RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq) E hcomm hexp hcard
       (fun W hW => by
         by_contra h
         push Not at h

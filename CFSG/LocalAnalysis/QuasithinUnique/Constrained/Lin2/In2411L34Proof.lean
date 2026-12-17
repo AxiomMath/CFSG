@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2411L34D
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2411L34
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -13,13 +14,6 @@ open Matrix MatrixGroups CFSG.Open
 variable {F : Type} [Field F]
 
 section Cards
-
-theorem factorization_20160 : (20160 : ℕ).factorization 2 = 6 := by
-  have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-  simp
 
 theorem card_SL3 [Fintype F] (hcard : Fintype.card F = 4) : Nat.card SL(3, F) = 60480 := by
   rw [Matrix.card_SL_field 3]
@@ -121,7 +115,7 @@ noncomputable def sylowUbar [Fintype F] (hcard : Fintype.card F = 4) :
     Sylow 2 (SL(3, F) ⧸ Subgroup.center SL(3, F)) :=
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   Sylow.ofCard (Ubar F) (by
-    rw [card_Ubar hcard, card_psl3 hcard, factorization_20160]
+    rw [card_Ubar hcard, card_psl3 hcard, factorization_twenty_thousand_two]
     norm_num)
 
 end Sylow

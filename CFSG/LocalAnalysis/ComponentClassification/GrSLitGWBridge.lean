@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitConn
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27Infra
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceTypes
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Triple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,26 +75,6 @@ theorem le_pPrimeCore_of_commutators {H : Type} [Group H] [Finite H] {D : Subgro
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
   exact hbot
 
-theorem centralizer_zpowers_eq {G : Type*} [Group G] (g : G) :
-    centralizer (zpowers g : Set G) = centralizer ({g} : Set G) := by
-  ext y
-  rw [mem_centralizer_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h g (mem_zpowers g)).symm
-  · intro h z hz
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-    exact (Commute.zpow_left (show Commute g y from h.symm) k).eq
-
-theorem eq_of_mem_zpowers_of_ne_one {G : Type*} [Group G] {e s : G} (he : orderOf e = 2)
-    (hs : s ∈ zpowers e) (hs1 : s ≠ 1) : s = e := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hs
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · exfalso
-    apply hs1
-    rw [← zpow_mod_orderOf, he, show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · rw [← zpow_mod_orderOf, he, show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
-
 theorem solomon_at (hSol : SolomonCommutingCoreInput) {G : Type} [Group G] [Finite G] {e x : G}
     (he : orderOf e = 2) (hx : orderOf x = 2) (hex : e * x = x * e) :
     ⁅((pCore 2 (centralizer ({x} : Set G) ⧸ pPrimeCore 2 (centralizer ({x} : Set G)))).comap
@@ -132,7 +114,7 @@ theorem solomon_at (hSol : SolomonCommutingCoreInput) {G : Type} [Group G] [Fini
   have h1' : P (centralizer (zpowers e : Set G)) (centralizer (zpowers x : Set G)) := h1
   have h2' : Q (centralizer (zpowers e : Set G)) (centralizer (zpowers x : Set G)) :=
     fun L hLC hL hLD => ((h2 L hLC hL).2 hLD).1
-  rw [centralizer_zpowers_eq, centralizer_zpowers_eq] at h1' h2'
+  rw [centralizer_zpowers_om, centralizer_zpowers_om] at h1' h2'
   refine ⟨h1', fun L hLC hL hLD => ?_⟩
   have hne := h2' L hLC hL hLD
   obtain ⟨⟨s, hs⟩, hs1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne

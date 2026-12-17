@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011P2Data
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,7 +14,7 @@ variable {G : Type} [Group G] {L B' : Subgroup G} {c1 c2 : G}
 
 theorem sec1011_LC_conj {n x : G} (hn : n ∈ normalizer (L : Set G))
     (hx : x ∈ L ⊔ centralizer (L : Set G)) : n * x * n⁻¹ ∈ L ⊔ centralizer (L : Set G) := by
-  obtain ⟨l, hl, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨l, hl, d, hd, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (fun h hh k hk => Subgroup.mem_centralizer_iff.mp hk h hh) hx
   have hL : n * l * n⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hn l).mp hl
   have hC : n * d * n⁻¹ ∈ centralizer (L : Set G) := by
@@ -28,18 +29,6 @@ theorem sec1011_LC_conj {n x : G} (hn : n ∈ normalizer (L : Set G))
   have heq : n * (l * d) * n⁻¹ = (n * l * n⁻¹) * (n * d * n⁻¹) := by group
   rw [heq]
   exact Subgroup.mul_mem_sup hL hC
-
-private theorem sec1011_inv_eq_of_orderOf_eq_two {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    {x y : A} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have : Fintype A := Fintype.ofFinite A
-  have hd : 2 ∣ Fintype.card A := hx ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient (α := A) (d := 2) hd
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset A) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset A) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
 
 theorem sec1011_C_invol_unique [Finite G]
     (h102 : ∀ P : Sylow 2 ↥(centralizer (L : Set G)),
@@ -68,7 +57,7 @@ theorem sec1011_C_invol_unique [Finite G]
     rw [orderOf_eq_prime_iff]
     exact ⟨Subtype.ext (by simpa [pow_two] using hsq y hy),
       fun h => hy1 (Subtype.ext_iff.mp h)⟩
-  exact Subtype.ext_iff.mp (sec1011_inv_eq_of_orderOf_eq_two hx2 hy2)
+  exact Subtype.ext_iff.mp (eq_of_orderOf_two_of_isCyclic hx2 hy2)
 
 private theorem sec1011_C_part_sq {l d : G} (hLC : L ⊓ centralizer (L : Set G) = ⊥)
     (hsq : ∀ b ∈ B', b * b = 1) (hl : l ∈ L) (hd : d ∈ centralizer (L : Set G))
@@ -130,8 +119,8 @@ private theorem sec1011_conj_mem_L [Finite G] (hLC : L ⊓ centralizer (L : Set 
     b1 * (c * b1 * c⁻¹) ∈ L := by
   have hcommLC : ∀ h ∈ L, ∀ k ∈ centralizer (L : Set G), h * k = k * h :=
     fun h hh k hk => Subgroup.mem_centralizer_iff.mp hk h hh
-  obtain ⟨l1, hl1, d1, hd1C, hb1eq⟩ := exists_mul_of_mem_sup_of_commute hcommLC (hB'LC hb1)
-  obtain ⟨lc, hlc, dc, hdcC, hceq⟩ := exists_mul_of_mem_sup_of_commute hcommLC hcLC
+  obtain ⟨l1, hl1, d1, hd1C, hb1eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommLC (hB'LC hb1)
+  obtain ⟨lc, hlc, dc, hdcC, hceq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommLC hcLC
   have hb1' : l1 * d1 ∈ B' := by rw [← hb1eq]; exact hb1
   have hd1_sq : d1 * d1 = 1 := sec1011_C_part_sq hLC hsq hl1 hd1C hb1'
   have hl2 : lc * l1 * lc⁻¹ ∈ L := L.mul_mem (L.mul_mem hlc hl1) (L.inv_mem hlc)

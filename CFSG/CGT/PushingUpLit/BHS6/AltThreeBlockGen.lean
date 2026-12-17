@@ -51,7 +51,7 @@ theorem alt_three_block_gen {G T V M : Subgroup Γ}
   have hEP' : E ≤ P' := hEeq ▸ twoResidual_le P'
   have hEn : P' ≤ Subgroup.normalizer (E : Set Γ) := hEeq ▸ le_normalizer_twoResidual P'
   have hQE : pCoreOf 2 E ≤ pCoreOf 2 P' :=
-    le_pCoreOf_of_normalizes (p := 2)
+    GroupTheory.le_pCoreOf_of_le_normalizer' (p := 2)
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 E).trans hEP')
       (hEn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E))
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 E)

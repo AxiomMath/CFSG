@@ -38,6 +38,8 @@ import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 import Certificates.Certificate9530
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -114,7 +116,7 @@ theorem QUNL.false_of_sp68 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup 
     fun hin => hκI (by rw [hκb]; exact (inner_normal _).conj_mem _ hin h0)
   have hfσ3 : fieldAut 3 K σ ^ 3 = 1 := by rw [← hαb, ← map_pow, hb3, map_one]
   have hconj : Function.Injective (MulAut.conj : StatedProj (StatedSp 3 K) →* MulAut _) :=
-    CFSG.RankThree.CASymplecticSubfield.conj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       (CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (by norm_num))
   set f : StatedProj (StatedSp 3 K) →* Ω := S.subtype.comp Φ'.symm.toMonoidHom
   have hf : Function.Injective f := S.subtype_injective.comp Φ'.symm.injective
@@ -189,7 +191,7 @@ theorem QUNL.false_of_sp68 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subgroup 
     (hE.map f).sup_of_commute (hB.mono hDB) fun z hz d hd =>
       Subgroup.mem_centralizer_iff.mp (hDcent hd) z hz
   have hE'card : Nat.card ↥(E.map f ⊔ Dgrp b x) = 27 * Nat.card (Dgrp b x) := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (hDcent.trans (Subgroup.centralizer_le_normalizer _))
     have hinf : E.map f ⊓ Dgrp b x = ⊥ := by
       rw [eq_bot_iff]

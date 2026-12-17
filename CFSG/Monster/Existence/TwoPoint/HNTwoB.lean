@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Monster.Existence.TwoPoint.HN
-public import CFSG.Monster.Existence.TwoPoint.HNTwoBConj
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.KDenseP.TwoPoint.HN
+public import CFSG.Monster.Existence.TwoPoint.HNTwoBCheck
 
 public section
 
@@ -39,7 +40,7 @@ theorem hnW_mem_cent2 :
 
 theorem isConj_xGriess_hnW :
     IsConj xGriess hnW := by
-  have h := hn_wordLin_twoB hnTwoBCheck_ok
+  have h := hn_wordLin_twoB CertificateChecks.KernelKDenseP.TwoPoint.c6079
   have h' : hnMkW hnCW * xGriess = hnW * hnMkW hnCW := by
     rw [← hnMkW_hnXWord, hnW_eq]
     exact Subtype.ext h

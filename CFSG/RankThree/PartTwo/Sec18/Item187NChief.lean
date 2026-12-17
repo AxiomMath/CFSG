@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item187NSection
 import Mathlib.GroupTheory.Nilpotent
 import CFSG.Permutation.FiveTransitive.CoprimeAutomorphismDisplacement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -15,17 +17,12 @@ section Chief
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem conj_mem_of_le_normalizer {W : Subgroup G} {x c : G}
-    (hx : x ∈ Subgroup.normalizer (W : Set G)) (hc : c ∈ W) : x⁻¹ * c * x ∈ W :=
-  (Subgroup.mem_normalizer_iff''.mp hx c).mp hc
-
-omit [Finite G] in
 private theorem inv_mul_mem_of_comm_mem {W : Subgroup G} {x y : G}
     (hx : x ∈ Subgroup.normalizer (W : Set G)) (hc : y * x * y⁻¹ * x⁻¹ ∈ W) :
     (y * x * y⁻¹)⁻¹ * x ∈ W := by
   have e : (y * x * y⁻¹)⁻¹ * x = x⁻¹ * (y * x * y⁻¹ * x⁻¹)⁻¹ * x := by group
   rw [e]
-  exact conj_mem_of_le_normalizer hx (inv_mem hc)
+  exact conj_inv_mem_of_mem_normalizer hx (inv_mem hc)
 
 omit [Finite G] in
 private theorem comm_mem_of_inv_mul_mem {W : Subgroup G} {x y : G}
@@ -33,7 +30,7 @@ private theorem comm_mem_of_inv_mul_mem {W : Subgroup G} {x y : G}
     y * x * y⁻¹ * x⁻¹ ∈ W := by
   have e : y * x * y⁻¹ * x⁻¹ = x⁻¹⁻¹ * ((y * x * y⁻¹)⁻¹ * x)⁻¹ * x⁻¹ := by group
   rw [e]
-  exact conj_mem_of_le_normalizer (inv_mem hx) (inv_mem h)
+  exact conj_inv_mem_of_mem_normalizer (inv_mem hx) (inv_mem h)
 
 omit [Finite G] in
 private theorem le_normalizer_closure {Δ : Subgroup G} {T : Set G}

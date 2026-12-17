@@ -51,7 +51,7 @@ theorem conj_mem_relativeWeakClosure {g x p : G} (hx : x ∈ S.QG) (hp : p ∈ S
     have h : x * q * x⁻¹ = x * q * x⁻¹ * q⁻¹ * q := by group
     change x * q * x⁻¹ ∈ S.QG ⊔ S.tiP g
     rw [h]
-    exact mul_mem (mem_sup_left (commutator_mem_QG S hx hq.2)) (mem_sup_right hq)
+    exact mul_mem (Subgroup.mem_sup_left (commutator_mem_QG S hx hq.2)) (Subgroup.mem_sup_right hq)
   have hmem : x * p * x⁻¹ ∈ conjugateSubgroup x (S.tiP g) := ⟨p, hp, rfl⟩
   have hW : conjugateSubgroup x (S.tiP g) ≤
       relativeWeakClosure S.QG (S.tiP g) (S.QG ⊔ S.tiP g) :=
@@ -104,7 +104,7 @@ theorem relativeWeakClosure_le (hTI : ∀ g : G, S.QG ⊓ S.Qa g ≠ ⊥ → g �
   have h : x.1 * p * x.1⁻¹ = x.1 * p * x.1⁻¹ * p⁻¹ * p := by group
   change x.1 * p * x.1⁻¹ ∈ _
   rw [h]
-  refine mul_mem (mem_sup_left ⟨commutator_mem_QG S x.2 hp.2, ?_⟩) (mem_sup_right hp)
+  refine mul_mem (Subgroup.mem_sup_left ⟨commutator_mem_QG S x.2 hp.2, ?_⟩) (Subgroup.mem_sup_right hp)
   exact mem_centralizer_iff.mpr fun r hr =>
     (commutator_commute_of_mem_tiR S hTI hgM x.2 hp hr).symm
 

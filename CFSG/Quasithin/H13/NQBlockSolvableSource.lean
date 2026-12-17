@@ -35,7 +35,7 @@ theorem pRank_le_two_of_surjective {p : ℕ} [hp : Fact p.Prime] {Q P : Type*} [
   have hbij : Function.Bijective f := hf.bijective_of_nat_card_le (by omega)
   let e := (MulEquiv.ofBijective f hbij).symm
   have h3 : 3 ≤ CFSG.pRank p Q :=
-    CFSG.LieType.SteinbergBR.le_pRank_of_card hp1 (E.map e.toMonoidHom)
+    RankThree.PartOne.le_pRank_of_elementaryAbelian hp1 (E.map e.toMonoidHom)
       (CFSG.IsElementaryAbelian.map e.toMonoidHom)
       (by rw [Subgroup.card_map_of_injective e.injective, hn])
   omega

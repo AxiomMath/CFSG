@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPDGen
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -25,7 +27,7 @@ variable {Q : QuadraticForm K (ι → K)} {a b : ι → K}
 theorem pdRotMat_mulVec (x : ι → K) :
     pdRotMat Q a b *ᵥ x = x + polar Q x b • (a + b) + polar Q x a • a := by
   rw [pdRotMat, LinearMap.toMatrix'_mulVec]
-  simp [pdRotLin, LinearMap.smulRight_apply, polarBilin_apply_apply]
+  simp [pdRotLin, LinearMap.smulRight_apply, polarBilin_apply_apply, polar_comm _ _ x]
 
 theorem pdRotMat_mulVec' (x : ι → K) :
     pdRotMat Q a b *ᵥ x = x + (polar Q x a + polar Q x b) • a + polar Q x b • b := by
@@ -41,10 +43,6 @@ variable [CharP K 2]
 omit [Fintype ι] [DecidableEq ι] in
 theorem pd_polar_self_two (x : ι → K) : polar Q x x = 0 := by
   rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem pd_add_self (v : ι → K) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 variable (ha : Q a = 1) (hb : Q b = 1) (hab : polar Q a b = 1)
 include hab
@@ -93,7 +91,7 @@ theorem pdRotMat_cube (x : ι → K) :
     (polar Q x a + polar Q x b) * b i) * h2
 
 theorem pdRotMat_mul_cube : pdRotMat Q a b * (pdRotMat Q a b * pdRotMat Q a b) = 1 := by
-  refine pd_matrix_ext_mulVec fun x => ?_
+  refine gl_ext fun x => ?_
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, pdRotMat_cube hab, Matrix.one_mulVec]
 
 theorem pdRotMat_mul_cube' : pdRotMat Q a b * pdRotMat Q a b * pdRotMat Q a b = 1 := by

@@ -5,6 +5,7 @@ public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,8 +48,6 @@ theorem commutator_mul_right_of_central (hcen : ∀ a b n : N, ⁅a, b⁆ * n = 
     _ = ⁅a, b⁆ * ⁅a, c⁆ := by group
 
 end Commutators
-
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 section Pairing
 
@@ -174,11 +173,11 @@ theorem bilin_of_pairing {N G : Type*} [Group N] [CommGroup G] [Module (ZMod 2) 
     (fun c m n => ?_)
     (fun m n₁ n₂ => hmul2 (Additive.toMul m) (Additive.toMul n₁) (Additive.toMul n₂))
     (fun c m n => ?_), fun x y => ?_⟩
-  · rcases zmod_two_cases c with rfl | rfl
+  · rcases zmod2_cases c with rfl | rfl
     · simp only [zero_smul]
       exact hone1 _
     · simp only [one_smul]
-  · rcases zmod_two_cases c with rfl | rfl
+  · rcases zmod2_cases c with rfl | rfl
     · simp only [zero_smul]
       exact hone2 _
     · simp only [one_smul]
@@ -296,7 +295,7 @@ theorem card_sq_le_of_abelian_in_semiextraspecial {N : Type*} [Group N] [Finite 
       zero_mem' := f.range.one_mem
       smul_mem' := by
         intro c w hw
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · rw [zero_smul]
           exact f.range.one_mem
         · rw [one_smul]

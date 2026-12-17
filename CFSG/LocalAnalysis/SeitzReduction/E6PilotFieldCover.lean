@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldCoverLift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -147,8 +149,8 @@ section Input
 
 theorem e6FieldCoverInput_holds : E6FieldCoverInput := by
   intro G _ _ L K₂ _ _ _ σ f hq hf e t hw hk
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   obtain ⟨p₀, hp₀s, hp₀ker, hp₀odd⟩ :=
     exists_surjective_neighbourCore_high_of_rootFieldKind hw hf e hk K₂ hq.card_eq
   set φ : a5Levi K₂ ≃* E6Neighbour.high.levi K₂ :=

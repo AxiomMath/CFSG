@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallLinTwoFrame
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -114,7 +115,7 @@ theorem comp_of_aligned_eq (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 1)
     have hrange : (coordBlockSL K J).map φ = (φ.comp (blockSLOn K J)).range := by
       rw [MonoidHom.range_comp, range_blockSLOn]
     have hc' :=
-      CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hZ (Subgroup.map_mono hKZC)
+      Assembly.IsComponentOf.of_le_of_le hcomp hZ (Subgroup.map_mono hKZC)
     rw [hrange] at hc' ⊢
     exact eq_of_isComponentOf_range hQ _ hc'
   · by_cases hCex : ∃ c, c ≠ 0 ∧ L₁ ≤ (KC c).map φ
@@ -123,7 +124,7 @@ theorem comp_of_aligned_eq (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 1)
       obtain ⟨c, hc, hLc⟩ := hCex
       have : CharP (AdjoinRoot g) 2 :=
         charP_of_injective_algebraMap (algebraMap K (AdjoinRoot g)).injective 2
-      have : Finite (AdjoinRoot g) := finite_adjoinRoot
+      have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
       have hmap : (KC c).map φ =
           (coordBlockSL (AdjoinRoot g) (classSet β c)).map (φ.comp (theta g ε)) :=
         Subgroup.map_map _ _ _
@@ -135,7 +136,7 @@ theorem comp_of_aligned_eq (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 1)
           ((φ.comp (theta g ε)).comp (blockSLOn (AdjoinRoot g) (classSet β c))).range := by
         rw [MonoidHom.range_comp, range_blockSLOn]
       have hL₁ : L₁ = (KC c).map φ := by
-        have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hLc
+        have hc' := Assembly.IsComponentOf.of_le_of_le hcomp hLc
           (hmap ▸ Subgroup.map_mono (hKCC c))
         rw [hmap, hrange]
         rw [hrange] at hc'
@@ -158,7 +159,7 @@ theorem comp_of_aligned_eq (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 1)
             Matrix.SpecialLinearGroup.transvection hxy 1 * w := by
         intro w hw x y hxy hx hy
         have ht := SLRep.transvection_mem_coordBlockSL hx hy hxy (1 : K)
-        exact commute_of_map_commute_of_mul_self hkerφ (LinSemisimple.transvection_one_mul_self hxy)
+        exact commute_of_map_commute_of_mul_self hkerφ (transvection_one_mul_self hxy)
           (hcommN hZb _ hw _ (Subgroup.mem_map_of_mem φ ht))
       have hcw : ∀ w, φ w ∈ L₁ → ∀ i j (hij : i ≠ j), β i = β j → β i ≠ 0 →
           ∀ c' : AdjoinRoot g, w * theta g ε (Matrix.SpecialLinearGroup.transvection hij c') =
@@ -170,7 +171,7 @@ theorem comp_of_aligned_eq (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K - 1)
           ⟨_, hT, rfl⟩
         exact commute_of_map_commute_of_mul_self hkerφ (theta_transvection_mul_self ε hij c')
           (hcommN (hCb (β i) hβi) _ hw _ (Subgroup.mem_map_of_mem φ hθT))
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hcomp.1 hx
       obtain ⟨v, hv, rfl⟩ := hcomp.1 hy
       rw [← map_mul, ← map_mul, commute_of_comm_blocks hprim hal ((hmemC₀ u).mp hu)

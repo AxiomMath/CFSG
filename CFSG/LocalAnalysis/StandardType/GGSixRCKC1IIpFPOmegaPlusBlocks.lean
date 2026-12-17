@@ -127,7 +127,7 @@ theorem rckIIp_POmegaPlus_dualPair_one
   subst f
   have hG : IsUnit (LinearMap.toMatrix₂' (GaloisField 2 1)
       (QuadraticMap.polarBilin (Spin.quadPlus (k + 3) (GaloisField 2 1)))).det :=
-    CFSG.StandardType.TableC.polarGram_isUnit_det _
+    polarGram_isUnit_det _
       (Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 1))
   obtain ⟨u, rfl⟩ := hsU
   have hs : Matrix.transpose (((Spin.spinMatrix (Spin.quadPlus (k + 3) (GaloisField 2 1)) u :

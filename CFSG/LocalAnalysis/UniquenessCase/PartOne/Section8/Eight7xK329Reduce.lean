@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Open.GeneralizedFittingSelfCentralizingMilestoneDefs
 public import CFSG.Open.RankThreeDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,11 +24,11 @@ theorem k329_centralizer_le_normalizer {G : Type} [Group G] [Finite G] {X P : Su
   have hz : Subgroup.zpowers x ≤ P := Subgroup.zpowers_le.2 hxP
   have hrank : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers x) :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl
-      (CFSG.Open.isElemAbelian_zpowers (p := 3) (by rw [← hx3]; exact pow_orderOf_eq_one x))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) (by rw [← hx3]; exact pow_orderOf_eq_one x))
       (by rw [Nat.card_zpowers, hx3, pow_one])
   have hn : Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) ≤
       CFSG.Open.rankThreeGamma 1 3 P :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hz hrank
+    GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hz hrank
   have hcz : c ∈ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hc
@@ -150,26 +151,6 @@ theorem k329_commutator_reduction {K : Type} [Group K] (Z : Subgroup K) [Z.Norma
         (k329cr_mem_Z (w := w) (k := d) ha) (k329cr_mem_Z (w := w) (k := c) hb)
     · exact map_commutatorElement (f := QuotientGroup.mk' Z) (g₁ := d) (g₂ := c)
 
-private theorem k329lt_map_centralizer_eq {G : Type} [Group G] (X : Subgroup G) (z₀ : ↥X) :
-    (Subgroup.centralizer ({z₀} : Set ↥X)).map X.subtype =
-      X ⊓ Subgroup.centralizer ({(z₀ : G)} : Set G) := by
-  apply le_antisymm
-  · intro g hg
-    rw [Subgroup.mem_map] at hg
-    obtain ⟨g', hg'c, rfl⟩ := hg
-    refine ⟨g'.2, ?_⟩
-    exact Subgroup.mem_centralizer_iff.mpr (fun h hh => by
-      rw [Set.mem_singleton_iff] at hh
-      subst h
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hg'c z₀ (by simp)))
-  · intro g hg
-    rcases hg with ⟨hgX, hgc⟩
-    refine Subgroup.mem_map.mpr ⟨⟨g, hgX⟩, ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mpr (fun h hh => by
-      rw [Set.mem_singleton_iff] at hh
-      subst h
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hgc (↑z₀) (by simp)))
-
 private theorem k329lt_inf_centralizer_eq {G : Type} [Group G] {X P : Subgroup G}
     (hPX : P ≤ X) {Q : Sylow 3 ↥X} (hQ : (Q : Subgroup ↥X) = P.subgroupOf X)
     {u₀ : ↥X} (hCu₀ : Subgroup.centralizer ({u₀} : Set ↥X) = (Q : Subgroup ↥X)) :
@@ -204,7 +185,7 @@ private theorem k329lt_lieModel_commutator_map {G : Type} [Group G] {X : Subgrou
         Subgroup.centralizer ({z₀} : Set ↥X)⁆ .PSL 2 2 3) :
     LieModel ↥⁅X ⊓ Subgroup.centralizer ({(z₀ : G)} : Set G),
         X ⊓ Subgroup.centralizer ({(z₀ : G)} : Set G)⁆ .PSL 2 2 3 := by
-  have hmap := k329lt_map_centralizer_eq X z₀
+  have hmap := fi24OutR_map_centralizer X z₀
   have hcomm : (⁅Subgroup.centralizer ({z₀} : Set ↥X),
       Subgroup.centralizer ({z₀} : Set ↥X)⁆).map X.subtype =
       ⁅X ⊓ Subgroup.centralizer ({(z₀ : G)} : Set G),

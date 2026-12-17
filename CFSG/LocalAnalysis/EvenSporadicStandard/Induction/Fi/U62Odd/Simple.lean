@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Complete
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAut
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutCaseInput
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -36,7 +38,7 @@ private theorem center_eq_bot_of_solStd_odd {G : Type} [Group G] [Finite G]
   let Pc : Subgroup ↥C := P.subgroupOf C
   let Zc : Subgroup ↥C := (Subgroup.center ↥Pc).map Pc.subtype
   have hZnorm : Zc.Normal :=
-    CFSG.OrderReductions.OddCore.characteristic_subgroup_map_normal Pc (Subgroup.center ↥Pc)
+    normal_map_subtype_of_characteristic Pc (Subgroup.center ↥Pc)
   let e : ↥Pc ≃* ↥P := Subgroup.subgroupOfEquivOfLe hle
   have hcenter_map : Subgroup.map (e : ↥Pc →* ↥P) (Subgroup.center ↥Pc) = Subgroup.center ↥P :=
     Subgroup.map_center_eq e

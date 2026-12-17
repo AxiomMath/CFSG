@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -33,31 +36,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Proof153Twin2
 
-omit [Finite G] in
-theorem eq_bot_of_isPerfect_of_isSolvable' {H : Type*} [Group H] {J : Subgroup H}
-    (hJp : Group.IsPerfect J) (hJs : Group.IsSolvable J) : J = ⊥ := by
-  obtain ⟨n, hn⟩ := hJs.solvable
-  have hd : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hJp.commutator_eq_top]
-  rw [hd n] at hn
-  rw [eq_bot_iff]
-  intro j hj
-  have : (⟨j, hj⟩ : J) ∈ (⊤ : Subgroup J) := Subgroup.mem_top _
-  rw [hn, Subgroup.mem_bot] at this
-  rw [Subgroup.mem_bot]
-  exact congrArg Subtype.val this
-
-omit [Finite G] in
-theorem normal_subgroupOf_of_le_normalizer {K Y : Subgroup G}
-    (hKY : K ≤ Subgroup.normalizer (Y : Set G)) : (Y.subgroupOf K).Normal := by
-  refine ⟨fun n hn k => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have := (Subgroup.mem_normalizer_iff.mp (hKY k.2) n).mp hn
-  simpa using this
-
 theorem false_of_le_normalizer_of_a5 {K Y D : Subgroup G}
     (hY5 : Nonempty (↥Y ⧸ CFSG.pCore 2 ↥Y ≃* alternatingGroup (Fin 5)))
     (hKq : IsQuasisimple (↥K ⧸ aschbacherSolvableCore 3 ↥K))
@@ -71,7 +49,7 @@ theorem false_of_le_normalizer_of_a5 {K Y D : Subgroup G}
   have : (aschbacherSolvableCore 3 ↥K).Normal := Subgroup.normal_of_characteristic _
   set θ := aschbacherSolvableCore 3 ↥K with hθ
   set π := QuotientGroup.mk' θ with hπ
-  have hYn : (Y.subgroupOf K).Normal := normal_subgroupOf_of_le_normalizer hKY
+  have hYn : (Y.subgroupOf K).Normal := subgroupOf_normal_of_le hKY
   have hNn : ((Y.subgroupOf K).map π).Normal := hYn.map _ (QuotientGroup.mk'_surjective θ)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hKq hNn with hNt | hNc
   ·
@@ -83,7 +61,7 @@ theorem false_of_le_normalizer_of_a5 {K Y D : Subgroup G}
       exact Subgroup.card_dvd_of_le inf_le_left
     obtain ⟨e⟩ := hY5
     have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥Y)
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five] at hcard
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hcard
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 ↥Y))
     have h9Y : 9 ∣ 60 * 2 ^ k := by
       rw [← hk, ← hcard]
@@ -112,7 +90,7 @@ theorem false_of_le_normalizer_of_a5 {K Y D : Subgroup G}
     have : Group.IsSolvable ↥θ := hθs
     have hDs : Group.IsSolvable (D.subgroupOf K) :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hDθ)
-    have h0 := eq_bot_of_isPerfect_of_isSolvable' hD'p hDs
+    have h0 := GroupTheory.eq_bot_of_isPerfect_of_isSolvable hD'p hDs
     rw [Subgroup.subgroupOf_eq_bot] at h0
     exact hD1 (disjoint_self.mp (h0.mono_right hDK))
 
@@ -142,7 +120,7 @@ theorem step156CQA5_of
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 D.hj hdL D.ne_d S3 hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h₀.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h₀.isSimpleGroup h₀.nonabelian D.ne_d)
+      (AGLEmbedding.centralizer_singleton_ne_top h₀.isSimpleGroup h₀.nonabelian D.ne_d)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs D.hj hdL D.ne_d
     ⟨S3, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -154,7 +132,7 @@ theorem step156CQA5_of
       norm_num
     · rw [card_of_isTripleCover h6, card_alternatingGroup_six]
       norm_num
-    · rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON]
+    · rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON_eq]
       norm_num
   have hKC : K ≤ Subgroup.centralizer ({d} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hK
@@ -182,7 +160,7 @@ theorem step156CQA5_of
   have hcov := cover_of_data156 h₀ (h142 G A c₀ L₀ h₀) D
   have hd3 : d ^ 3 = 1 := hA.1.2 d D.mem_d
   have hdXL : d ∈ Subgroup.normalizer ((X₁ ⊓ L₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAX h₀.toSec13Data.le_normalizer D.mem_d
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX h₀.toSec13Data.le_normalizer D.mem_d
   have hW := map_subgroupOf_eq_top_of_le_sup inf_le_left hcov
   have hW' := map_inf_centralizer_eq_top inf_le_left hdXL hd3 hdC hW
   obtain ⟨D', hD'W, hD'p, hD'top⟩ := exists_isPerfect_cover hXq.1 hW'

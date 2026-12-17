@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 public import CFSG.GH74.Generic.ClassicalCerts
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,13 +27,7 @@ theorem oddCenter_le_center : oddCenter L ≤ center L := by
   rintro _ ⟨z, -, rfl⟩
   exact z.2
 
-theorem normal_of_le_center {N : Subgroup L} (h : N ≤ center L) : N.Normal :=
-  ⟨fun n hn g => by
-    have hc := Subgroup.mem_center_iff.1 (h hn) g
-    rw [hc, mul_inv_cancel_right]
-    exact hn⟩
-
-instance oddCenter_normal : (oddCenter L).Normal := normal_of_le_center oddCenter_le_center
+instance oddCenter_normal : (oddCenter L).Normal := normal_of_le_center' oddCenter_le_center
 
 theorem odd_card_oddCenter [Finite L] : Odd (Nat.card ↥(oddCenter L)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -49,7 +45,7 @@ theorem isPGroup_center_quot [Finite L] (hq : IsQuasisimple L) :
   rw [hcen] at hy
   obtain ⟨z, hz, rfl⟩ := hy
   have hnil : Group.IsNilpotent ↥(center L) := inferInstance
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥(center L)) (p := 2) hnil
+  have htop := GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥(center L)) (p := 2) hnil
   have hn : (pPrimeCore 2 ↥(center L)).Normal := pPrimeCore_normal
   have hmem : (⟨z, hz⟩ : ↥(center L)) ∈
       ((pCore 2 ↥(center L) ⊔ pPrimeCore 2 ↥(center L) : Subgroup ↥(center L)) :
@@ -111,13 +107,6 @@ theorem mem_centralizer_of_mk {O : Subgroup L} [O.Normal] (hO : O ≤ center L)
   rw [hc1, mul_one] at h4
   exact h4.symm
 
-theorem mul_mul_self_eq_one {u₁ u₂ : L} (h₁ : u₁ * u₁ = 1) (h₂ : u₂ * u₂ = 1)
-    (h₁₂ : u₁ * u₂ = u₂ * u₁) : (u₁ * u₂) * (u₁ * u₂) = 1 := by
-  calc (u₁ * u₂) * (u₁ * u₂) = u₁ * (u₂ * u₁) * u₂ := by group
-    _ = u₁ * (u₁ * u₂) * u₂ := by rw [h₁₂]
-    _ = (u₁ * u₁) * (u₂ * u₂) := by group
-    _ = 1 := by rw [h₁, h₂, one_mul]
-
 theorem sup_centralizer_eq_top_of_quot (hperf : commutator L = ⊤) {O : Subgroup L} [O.Normal]
     (hO : O ≤ center L) (hodd : Odd (Nat.card ↥O)) {u₁ u₂ : L} (h₁ : u₁ * u₁ = 1)
     (h₂ : u₂ * u₂ = 1) (h₁₂ : u₁ * u₂ = u₂ * u₁)
@@ -138,7 +127,7 @@ theorem sup_centralizer_eq_top_of_quot (hperf : commutator L = ⊤) {O : Subgrou
     refine sup_le (sup_le ?_ ?_) ?_
     · exact hC u₁ h₁ (le_sup_left.trans le_sup_left)
     · exact hC u₂ h₂ (le_sup_right.trans le_sup_left)
-    · exact hC (u₁ * u₂) (mul_mul_self_eq_one h₁ h₂ h₁₂) le_sup_right
+    · exact hC (u₁ * u₂) (mul_self_of_commute h₁ h₂ h₁₂) le_sup_right
   have hsurj : ∀ g : L, ∃ γ ∈ Γ, ∃ z ∈ O, g = γ * z := by
     intro g
     have hg : QuotientGroup.mk' O g ∈ Γ.map (QuotientGroup.mk' O) := by
@@ -195,7 +184,7 @@ theorem isPGroup_ker_of_cover_sl (e : K ⧸ center K ≃* StatedProj (StatedSL 4
   refine isPGroup_ker_of_scalar π fun g hg => ?_
   obtain ⟨c, hc⟩ := exists_scalar_of_mem_ker e π hcompat hg
   have hcS : Matrix.GeneralLinearGroup.scalar (Fin 4) c ∈ StatedSL 4 F := by rw [hc]; exact g.2
-  exact ⟨c, pow_four_eq_one_of_scalar_mem_statedSL c hcS, hc⟩
+  exact ⟨c, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.LinThree.scalar_pow_four_eq_one c hcS, hc⟩
 
 theorem isPGroup_ker_of_cover_su {p f : ℕ} (hp : p.Prime) (hF : Nat.card F = (p ^ f) ^ 2)
     (e : K ⧸ center K ≃* StatedProj (StatedSU 4 (p ^ f) F)) (π : ↥(StatedSU 4 (p ^ f) F) →* K)

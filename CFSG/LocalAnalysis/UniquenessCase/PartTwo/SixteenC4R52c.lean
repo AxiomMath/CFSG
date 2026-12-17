@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4R52b
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC4ModelTv
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 

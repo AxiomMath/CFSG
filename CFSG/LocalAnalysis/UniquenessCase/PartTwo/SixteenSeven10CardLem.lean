@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -8,12 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.WeakClosure81
 open scoped TensorProduct
-
-theorem s16c1610_card_GL_two (m : ℕ) :
-    Nat.card (Matrix.GeneralLinearGroup (Fin m) (ZMod 2)) =
-      ∏ i : Fin m, (2 ^ m - 2 ^ (i : ℕ)) := by
-  rw [Matrix.card_GL_field]
-  simp only [ZMod.card]
 
 theorem s16c1610_card_SL_four (m : ℕ) (hm : 1 ≤ m) :
     3 * Nat.card (Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 2)) =

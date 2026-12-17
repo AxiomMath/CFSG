@@ -4,6 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Rows
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1Gen
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalLargeReeMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +37,7 @@ theorem eq_of_le_quasisimple {J N C : Subgroup G} (hJN : J ≤ N) (hNC : N ≤ C
       ext x
       simp [Subgroup.mem_subgroupOf]
     rwa [heq] at h
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsN with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsN with h | h
   · refine le_antisymm hJN fun x hx => ?_
     have : (⟨x, hx⟩ : ↥N) ∈ J.subgroupOf N := h ▸ Subgroup.mem_top _
     exact this
@@ -38,7 +45,7 @@ theorem eq_of_le_quasisimple {J N C : Subgroup G} (hJN : J ≤ N) (hNC : N ≤ C
     have hJo : CFSG.Open.IsQuasisimple ↥J :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).1
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hJ)
-    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isQuasisimple hJo
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hJo
     apply hab
     have hb : (⟨b, hJN b.2⟩ : ↥N) ∈ Subgroup.center ↥N := h b.2
     apply Subtype.ext
@@ -63,10 +70,6 @@ theorem isEmpty_A5_of_le {J N C : Subgroup G} (hJN : J ≤ N) (hNC : N ≤ C)
   have hJeq := eq_of_le_quasisimple hJN hNC hsub hN hJ
   subst hJeq
   exact ⟨fun e => absurd (card_le_of_A5 hZN e) (by omega)⟩
-
-theorem card_center_of_mulEquiv {X T : Type*} [Group X] [Group T] (e : X ≃* T) :
-    Nat.card (Subgroup.center X) = Nat.card (Subgroup.center T) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
 
 theorem card_center_of_simple {T : Type*} [Group T] (hT : IsSimpleGroup T)
     (hna : ∃ a b : T, a * b ≠ b * a) : Nat.card (Subgroup.center T) = 1 := by
@@ -199,9 +202,9 @@ theorem reeF4_noA5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
       IsEmpty (↥J ⧸ Subgroup.center ↥J ≃* alternatingGroup (Fin 5)) := by
     intro T _ _ hT hnc hcT eC
     have hCq : CFSG.IsQuasisimple ↥C := CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm
-      (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hT hnc)
+      (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hT hnc)
     refine isEmpty_A5_of_le hJC le_rfl hsub hCq ?_ ?_ hJ
-    · rw [card_center_of_mulEquiv eC, card_center_of_simple hT hnc]
+    · rw [CFSG.card_center_congr eC, card_center_of_simple hT hnc]
       norm_num
     · rw [Nat.card_congr eC.toEquiv]
       exact hcT
@@ -211,7 +214,7 @@ theorem reeF4_noA5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     intro b k _ _ _ hb hk
     have : Finite ↥(ReeTag.F4.reeGamma k b) := Subtype.finite
     have : IsSimpleGroup ↥(ReeTag.F4.reeGamma k b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hk
+      StandardType.gff_isSimpleGroup_reeGamma hb hk
     by_contra hcon
     push Not at hcon
     have hperf : commutator (ReeTag.F4.reeGamma k b) = ⊤ :=
@@ -229,7 +232,7 @@ theorem reeF4_noA5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     subst hτ1
     have hCtop : C = ⊤ := Subgroup.ext fun z => by simp [hC]
     subst hCtop
-    exact hsimple (CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 ha hK)
+    exact hsimple (StandardType.gff_isSimpleGroup_reeGamma ha hK)
       (hnc0 ha hK)
       (by rw [Sec8.Item86ResProof.card_of_mulEquiv_reeGamma a K hK (MulEquiv.refl _)]
           exact lt_ordTwistedF4 a)
@@ -261,7 +264,7 @@ theorem reeF4_noA5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     have hCq : CFSG.IsQuasisimple ↥(Subgroup.centralizer ({y} : Set (ReeTag.F4.reeGamma K a))) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eU.symm hq
     refine isEmpty_A5_of_le hJC le_rfl hsub hCq ?_ ?_ hJ
-    · rw [card_center_of_mulEquiv eU]
+    · rw [CFSG.card_center_congr eU]
       exact hZU
     · rw [Nat.card_congr eU.toEquiv]
       exact lt_card_statedSU_three (by omega) hF'card'
@@ -309,10 +312,10 @@ theorem reeF4_noA5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
       have hNq : CFSG.IsQuasisimple ↥N := CFSG.LocalCores.isQuasisimple_of_mulEquiv eN.symm hT
       have hncT : ∃ x y : ↥(commutator ↥(reeFixed ReeTag.F4 (fixSubfield σ) 0)),
           x * y ≠ y * x := by
-        obtain ⟨x, y, hxy⟩ := exists_noncomm_of_isQuasisimple hT
+        obtain ⟨x, y, hxy⟩ := ChevQ.E6Three.shiftQs_exists_noncomm hT
         exact ⟨x, y, hxy⟩
       refine isEmpty_A5_of_le hJN hNC hsub hNq ?_ ?_ hJ
-      · rw [card_center_of_mulEquiv eN, card_center_of_simple hTs hncT]
+      · rw [CFSG.card_center_congr eN, card_center_of_simple hTs hncT]
         norm_num
       · rw [Nat.card_congr eN.toEquiv, Nat.card_congr eT.toEquiv,
           lieOrderBridge_holds ⟨_, hv⟩ _ ⟨MulEquiv.refl _⟩]
@@ -321,7 +324,7 @@ theorem reeF4_noA5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
           CFSG.Open.orderTits]
     ·
       have hs : IsSimpleGroup ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-        CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+        StandardType.gff_isSimpleGroup_reeGamma hb hkcard
       exact hsimple hs (hnc0 hb hkcard)
         (by rw [Sec8.Item86ResProof.card_of_mulEquiv_reeGamma b (fixSubfield σ) hkcard
               (MulEquiv.refl _)]
@@ -347,10 +350,10 @@ theorem noONAt_of_lie {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     refine Dvd.dvd.trans ?_ (Subgroup.card_quotient_dvd_card (Subgroup.center ↥J))
     rw [Nat.card_congr e.toEquiv]
     exact three_dvd_card_ON
-  have hd := (lieComp_holds S hs hna idx he β hβ J (glaPComponent_of_autFix hJ hq hsn h3)).1
-  obtain ⟨e₁⟩ := centerQuot_equiv hJo.1 (CFSG.Open.GLAPPrimeCore 3 ↥J)
-    (glaPPrimeCore_le_center hJo h3)
-  exact not_isChevSimple_ON lieOrderBridge_holds (isChevSimple_congr (e₁.trans e) hd.chev)
+  have hd := (LocalAnalysis.GLTheoremA.lieComp_holds S hs hna idx he β hβ J (glaPComponent_of_autFix hJ hq hsn h3)).1
+  obtain ⟨e₁⟩ := LocalAnalysis.GLTheoremB.MovingAround.Claims126.nonempty_quot_center_quot hJo.1 (CFSG.Open.GLAPPrimeCore 3 ↥J)
+    (HardMathSupport.Solomon.Coordinator.i253_primeCore_le_center hJo h3)
+  exact not_isChevSimple_ON lieOrderBridge_holds (LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (e₁.trans e) hd.chev)
 
 theorem kH1_seven_F4 (m : ℕ) (hm : (LieTypeIndex.reeF4 m).Valid) :
     RowOf427 (TauCeti.CFSGIndex.lie ⟨.reeF4 m, hm⟩).Group := by

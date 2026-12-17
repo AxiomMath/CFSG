@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Back114W
 public import CFSG.GH74.GLS.C3.Layer1.Back114Fin
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -51,7 +52,7 @@ theorem K_inf_CxK_odd (h : IsAConfigW n x K T Q S a) (hn : 4 ≤ n) {k : G} (hk 
   rw [alternatingGroup.center_eq_bot hcard4, Subgroup.mem_bot] at hcent
   have h1 : q κ = 1 := e.injective (by rw [hcent, map_one])
   have h2 : κ ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h1
-  exact odd_orderOf_of_mem_pPrimeCoreOf (H := K) ⟨κ, h2, rfl⟩
+  exact LU.Local.odd_orderOf_pPrimeCoreOf (X := K) ⟨κ, h2, rfl⟩
 
 theorem sign_psi_of_mem_K (h : IsAConfigW n x K T Q S a)
     (ψ : ↥(centralizer ({x} : Set G)) →* Equiv.Perm (Fin n)) {k : G} (hk : k ∈ K) :
@@ -140,14 +141,14 @@ theorem U_le_CxK_of_five_six (h : IsAConfigW n x K T Q S a) (hn : n = 5 ∨ n = 
         rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h1
         have h2 : (5 : ℕ).factorial = 15 * 2 ^ 3 := by decide
         rwa [h2] at h1
-      exact orderOf_dvd_iff_pow_eq_one.1 (dvd_of_odd_of_dvd_mul_two_pow hπodd hd)
+      exact orderOf_dvd_iff_pow_eq_one.1 (ksm_odd_dvd hπodd hd)
     · refine no_odd_commuting_six σ π hσ2 hσ1 hσs hcomm ?_
       have hd : orderOf π ∣ 45 * 2 ^ 4 := by
         have h1 := orderOf_dvd_natCard π
         rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h1
         have h2 : (6 : ℕ).factorial = 45 * 2 ^ 4 := by decide
         rwa [h2] at h1
-      exact orderOf_dvd_iff_pow_eq_one.1 (dvd_of_odd_of_dvd_mul_two_pow hπodd hd)
+      exact orderOf_dvd_iff_pow_eq_one.1 (ksm_odd_dvd hπodd hd)
   have hmem : (⟨u, huC⟩ : ↥(centralizer ({x} : Set G))) ∈ ψ.ker := hπ1
   rw [hker, Subgroup.mem_subgroupOf] at hmem
   exact hmem

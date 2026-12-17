@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Bk113aGen
 public import CFSG.GH74.GLS.C3.Layer1.BkP46W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {x : G} {K L M T Q : Subgroup G}
 omit [Finite G] in
 theorem C_le_normalizer_of_normal (hKN : ∀ c ∈ centralizer ({x} : Set G), ∀ k ∈ K, c * k * c⁻¹ ∈ K) :
     centralizer ({x} : Set G) ≤ normalizer (K : Set G) :=
-  fun c hc => mem_normalizer_of_two_sided (fun w hw => hKN c hc w hw) (fun w hw => by
+  fun c hc => mem_normalizer_of_conj' (fun w hw => hKN c hc w hw) (fun w hw => by
     simpa using hKN c⁻¹ ((centralizer ({x} : Set G)).inv_mem hc) w hw)
 
 omit [Finite G] in
@@ -36,7 +38,7 @@ theorem five_K_normalizes_sup (hh : Hyp9A x K L M T Q)
   have hRN := five_R_le_normalizer_W hh hKN
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hRN] at hz
   obtain ⟨r, hr, w₀, hw₀, rfl⟩ := hz
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hCD.comm hr
+  obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hCD.comm hr
   obtain ⟨p', hp', w₁, hw₁, hpp'⟩ := hP p hp
   have hkq : k * q * k⁻¹ = ⁅k, q⁆ * q := by
     simp only [commutatorElement_def]
@@ -66,14 +68,14 @@ theorem five_w (hh : Hyp9A x K L M T Q)
   obtain ⟨ψ, hker, hψK⟩ :=
     lemma113d_alt hKC hKN (n := 5) (by norm_num) (by norm_num) e5
   obtain ⟨ι, hιinj, hιcard, hι⟩ := inf_embeds_alt5 hT2 (Setup91.inf_isSylowOf hh) e5
-  have hWodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := TwoThin.card_pPrimeCoreOf_odd K
+  have hWodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := Stage2.Signalizer.L52Two.odd_card_O K
   have hRN := five_R_le_normalizer_W hh hKN
   have hRT : (T ⊓ K) ⊔ Q ≤ T := sup_le inf_le_left (Setup91.Q_le_T hh)
   have hψW : ∀ (k : G) (hk : k ∈ K), k ∈ pPrimeCoreOf 2 K → ψ ⟨k, hKC hk⟩ = 1 := by
     intro k hk hkW
     rw [hψK k hk]
     have : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
-      (QuotientGroup.eq_one_iff _).2 (Setup91.mem_pPrimeCoreOf_iff.1 hkW).2
+      (QuotientGroup.eq_one_iff _).2 (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hkW).2
     rw [this, map_one]
     rfl
   have hψ1 : ∀ (k : G) (hk : k ∈ K), ψ ⟨k, hKC hk⟩ = 1 → k ∈ pPrimeCoreOf 2 K := by
@@ -82,7 +84,7 @@ theorem five_w (hh : Hyp9A x K L M T Q)
     have h2 : e5 (QuotientGroup.mk (⟨k, hk⟩ : ↥K)) = 1 := Subtype.ext h1
     have h3 : (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : kBar K) = 1 :=
       e5.injective (h2.trans (map_one e5).symm)
-    exact Setup91.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h3⟩
+    exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hk, (QuotientGroup.eq_one_iff _).1 h3⟩
   have hψι : ∀ (p : G) (hp : p ∈ T ⊓ K), ψ ⟨p, hTC hp.1⟩ =
       ((ι ⟨p, hp⟩ : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5)) := by
     intro p hp
@@ -130,9 +132,9 @@ theorem five_w (hh : Hyp9A x K L M T Q)
     rw [h2]
     group
   have hk₀N : (k' : G) ∈ normalizer ((((T ⊓ K) ⊔ Q) ⊔ pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_le (five_K_normalizes_sup hh hKN hCD hk₀K hP₀)
+    mem_normalizer_of_forall_conj_mem (five_K_normalizes_sup hh hKN hCD hk₀K hP₀)
   obtain ⟨w₀, hw₀, hnorm⟩ := frattini_odd hR2 hRN hWodd hk₀N
-  have hw₀K : w₀ ∈ K := (Setup91.mem_pPrimeCoreOf_iff.1 hw₀).1
+  have hw₀K : w₀ ∈ K := (Bg.Iii2.mem_pPrimeCoreOf_iff.1 hw₀).1
   have hwK : w₀ * (k' : G) ∈ K := K.mul_mem hw₀K hk₀K
   have hwC : w₀ * (k' : G) ∈ centralizer ({x} : Set G) := hKC hwK
   have hψw : ψ ⟨w₀ * (k' : G), hwC⟩ = (g : Equiv.Perm (Fin 5)) := by

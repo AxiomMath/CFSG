@@ -17,11 +17,6 @@ theorem mem_map_conj {H : Subgroup X} {g x : X} :
     x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
   rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
-theorem conj_mem_map_conj {H : Subgroup X} (g : X) {x : X} (hx : x ∈ H) :
-    g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by
-  rw [mem_map_conj]
-  simpa [mul_assoc] using hx
-
 theorem map_conj_mul (H : Subgroup X) (g g' : X) :
     H.map (MulAut.conj (g * g')).toMonoidHom =
       (H.map (MulAut.conj g').toMonoidHom).map (MulAut.conj g).toMonoidHom := by
@@ -54,10 +49,6 @@ theorem map_conj_eq_self_iff {H : Subgroup X} {g : X} :
   · intro hn
     ext x
     rw [mem_map_conj, ← hn]
-
-theorem map_conj_inj {H K : Subgroup X} {g : X} :
-    H.map (MulAut.conj g).toMonoidHom = K.map (MulAut.conj g).toMonoidHom ↔ H = K :=
-  (Subgroup.map_injective (MulAut.conj g).injective).eq_iff
 
 @[simp] theorem map_conj_inv_map_conj (H : Subgroup X) (g : X) :
     (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by

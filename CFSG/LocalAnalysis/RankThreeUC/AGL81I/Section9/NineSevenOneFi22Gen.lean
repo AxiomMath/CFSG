@@ -12,6 +12,7 @@ public import CFSG.GroupTheory.DiagonalTwentySeven
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOneKSCenter
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSevenOneCenterRankTwo
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineFive
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -143,7 +144,7 @@ theorem exists_sylow_five_of_fi22_action {X : Type} [Group X] [Finite X] {L E Y 
   have hcenter : Subgroup.center ↥L = ⊥ :=
     CFSG.HardMathSupport.Solomon.Proving.fi22_centre_eq_bot θ
   have hconj_inj : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hcenter]
+    rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj, hcenter]
   let ψ : E →* MulAut ↥L := L.normalizerMonoidHom.comp (Subgroup.inclusion hEN)
   have hψ_inj : Function.Injective ψ := injective_normalizerMonoidHom_inclusion hEN hC hLY
   let A : Subgroup (MulAut ↥L) := ψ.range

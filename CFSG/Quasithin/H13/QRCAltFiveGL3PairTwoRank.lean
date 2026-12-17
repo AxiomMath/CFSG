@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,41 +49,13 @@ section Pair
 
 variable {E : Type*} [Group E] {S₁ S₂ : Subgroup E}
 
-theorem normal_of_commute_of_sup_eq_top (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * x)
-    (hsup : S₁ ⊔ S₂ = ⊤) : S₁.Normal := by
-  have h2 : S₂ ≤ normalizer (S₁ : Set E) := by
-    intro g hg
-    rw [mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      rw [← hcomm h hh g hg, mul_inv_cancel_right]
-      exact hh
-    · intro hh
-      have h' : g * h * g⁻¹ * g = g * (g * h * g⁻¹) := hcomm _ hh g hg
-      have h'' : g * h = g * (g * h * g⁻¹) := by rw [← h']; group
-      rw [mul_left_cancel h'']
-      exact hh
-  have htop : normalizer (S₁ : Set E) = ⊤ :=
-    top_le_iff.1 (hsup ▸ sup_le le_normalizer h2)
-  exact normalizer_eq_top_iff.1 htop
-
 theorem exists_mul_eq_of_commute_of_sup_eq_top (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * x)
     (hsup : S₁ ⊔ S₂ = ⊤) (x : E) : ∃ a ∈ S₁, ∃ b ∈ S₂, a * b = x := by
-  have := normal_of_commute_of_sup_eq_top hcomm hsup
+  have := normal_left_of_commuting_centralProduct hcomm hsup
   have hx : x ∈ ((S₁ ⊔ S₂ : Subgroup E) : Set E) := by rw [hsup]; exact mem_top x
   rw [normal_mul] at hx
   obtain ⟨a, ha, b, hb, rfl⟩ := hx
   exact ⟨a, ha, b, hb, rfl⟩
-
-theorem center_eq_bot_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ center S := h ▸ mem_top b
-    exact hab (mem_center_iff.1 hb a)
 
 theorem center_eq_bot_of_pair (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * x)
     (hsup : S₁ ⊔ S₂ = ⊤) [IsSimpleGroup S₁] [IsSimpleGroup S₂]
@@ -116,8 +91,8 @@ theorem center_eq_bot_of_pair (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y
         _ = a * b * s := h1
         _ = a * (b * s) := mul_assoc _ _ _
     exact mul_left_cancel this
-  rw [center_eq_bot_of_isSimpleGroup hnab₁, mem_bot] at ha1
-  rw [center_eq_bot_of_isSimpleGroup hnab₂, mem_bot] at hb1
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab₁, mem_bot] at ha1
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab₂, mem_bot] at hb1
   have ha' : a = 1 := congrArg Subtype.val ha1
   have hb' : b = 1 := congrArg Subtype.val hb1
   rw [ha', hb', mul_one]
@@ -141,8 +116,8 @@ theorem le_or_le_of_normal (hcomm : ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * 
     {N : Subgroup E} [N.Normal] (hN : N ≠ ⊥) : S₁ ≤ N ∨ S₂ ≤ N := by
   have hcomm' : ∀ x ∈ S₂, ∀ y ∈ S₁, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
   have hsup' : S₂ ⊔ S₁ = ⊤ := by rw [sup_comm, hsup]
-  have := normal_of_commute_of_sup_eq_top hcomm hsup
-  have := normal_of_commute_of_sup_eq_top hcomm' hsup'
+  have := normal_left_of_commuting_centralProduct hcomm hsup
+  have := normal_left_of_commuting_centralProduct hcomm' hsup'
   by_contra hcon
   rw [not_or] at hcon
   have h1 : N ⊓ S₁ = ⊥ := by

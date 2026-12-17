@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSUNorm
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -229,7 +230,7 @@ theorem pCoreOf_normalizer_suPair_le_suStabRad {F : Type} [Field F] [Finite F] [
     rw [mem_rad]
     exact ⟨fun w _ => by simp, fun v _ => by simp⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hR2 : IsPGroup 2 R := GGRootNorm.isPGroup_pCoreOf N
+    have hR2 : IsPGroup 2 R := ASVolI.burnsideI23x_pCoreOf_isPGroup N
     have hnorm : N ≤ Subgroup.normalizer (R : Set ↥(SU (unitaryInvolution F 2 f) n)) :=
       GGRootNorm.le_normalizer_pCoreOf N
     have hU1 : isoSeq (suH hc n) (natRep (SU (unitaryInvolution F 2 f) n)) R 1 ≠ ⊥ :=

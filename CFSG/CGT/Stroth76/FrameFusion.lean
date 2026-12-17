@@ -66,28 +66,13 @@ theorem frame_fusion :
         (⟨(F.dA.b : G), F.A_le F.dA.b.2⟩)⁻¹ := rfl
     rw [this, map_inv, hb, mnsY1_mul_mnsY_inv]
 
-include F in
-theorem frame_nonab : ∃ a b : G, a * b ≠ b * a := by
-  refine ⟨F.dA.toConfig.uv, F.dA.toConfig.x, fun h => ?_⟩
-  have h1 := F.dA.toConfig.huv_x
-  have h2 : F.dA.toConfig.uv⁻¹ * F.dA.toConfig.x * F.dA.toConfig.uv = F.dA.toConfig.x := by
-    rw [mul_assoc, ← h, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [h2] at h1
-  have h3 : F.dA.toConfig.y ^ 2 = 1 := by
-    have := congrArg (fun z => F.dA.toConfig.x⁻¹ * z) h1
-    simpa using this.symm
-  have hne : F.dA.toConfig.ev (0, 0, 2) ≠ F.dA.toConfig.ev 0 :=
-    fun he => absurd (F.dA.toConfig.ev_injective he) (by decide)
-  apply hne
-  simpa [Config.ev, show (2 : ZMod 4).val = 2 from rfl] using h3
-
 theorem frame_arch76Lemma4
     (hAnn1 : ¬ IsConj F.dA.toConfig.w ((F.dA.toConfig.x * F.dA.toConfig.y) ^ 2))
     (S : Sylow 2 G) (hTS : F.A ⊔ Subgroup.closure {F.dA.uv, F.dA.t, F.dA.u} ≤ S) :
     F.A ⊔ Subgroup.closure {F.dA.uv, F.dA.t, F.dA.u} ≠ S := by
   have := F.simple
   obtain ⟨hfusE, -, -, hfusW, -, -⟩ := frame_fusion F
-  exact arch76Lemma4 F.dA.toConfig (frame_nonab F) (Or.inr rfl) hfusE hfusW hAnn1 S hTS
+  exact arch76Lemma4 F.dA.toConfig (Stroth42.frame_exists_mul_ne F) (Or.inr rfl) hfusE hfusW hAnn1 S hTS
 
 end Frame
 

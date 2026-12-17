@@ -53,16 +53,13 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C1PackNat
 public import CFSG.Quasithin.Background.C1PackSolvBasic
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -77,7 +74,6 @@ public import CFSG.Quasithin.Background.InternalSecRealB
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S153D44
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
@@ -85,7 +81,6 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.H13.A5S136b
 public import CFSG.Quasithin.H13.A5S136c
 public import CFSG.Quasithin.H13.A5Y1367c
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Three
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Two
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
@@ -101,14 +96,16 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.Sporadic.ThSchreier.AutCore
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate7014
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -124,22 +121,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S10 (cx)
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.CatB.U48
 open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K card_K)
 open CFSG.ClassicalInvolution.Phan (blockEmb_injective)
-
-theorem sl2_center_bot' {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have h : (r + 1) ^ 2 = 0 := by linear_combination hr2 + (r + 1) * h2
-    have h' : r + 1 = 0 := pow_eq_zero_iff (by norm_num) |>.1 h
-    linear_combination h' - h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrz, hr1]
-  simp
 
 theorem catalogIs_W0_k2 : catalogIs (↥W0) (k2 3) := by
   have hinj := blockEmb_injective (K := K) (p := 2) (f := 3) (by norm_num : 0 + 2 ≤ 4)
@@ -157,7 +138,7 @@ theorem catalogIs_W0_k2 : catalogIs (↥W0) (k2 3) := by
       TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
     simp only [hQc, hF]
     omega
-  have hcen := sl2_center_bot' (F := CFSG.LieType.Steinberg.fixedSubfield K 2 3)
+  have hcen := center_SL2_eq_bot' (F := CFSG.LieType.Steinberg.fixedSubfield K 2 3)
   let psl : Matrix.ProjectiveSpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield K 2 3)
       ≃* Matrix.SpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield K 2 3) :=
     (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
@@ -189,16 +170,16 @@ theorem kLevel_le_two_of_isU3eight (X : Type) [Group X] (h : catalogIs X S9.isU3
       rcases n with _ | _ | _ | n
       · exact hi.elim
       · exact hi.elim
-      · obtain ⟨hp, hex⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq
+      · obtain ⟨hp, hex⟩ := primePower_eq_of_card_pow
           Nat.prime_two (s := 3) (by norm_num) hi
-        exact CFSG.LocalAnalysis.GLTheoremA.LevelLieU.kLevel_le_two_of_k2 ⟨.lie ⟨.twistedA 2 q, hv⟩,
+        exact lieRowL3_kLevel_le_two ⟨.lie ⟨.twistedA 2 q, hv⟩,
           ⟨rfl, hp, by rw [hex]; decide, by rw [hex]; norm_num⟩, ⟨e⟩⟩
       · exact hi.elim
     | _ => exact hi.elim
   | _ => exact hi.elim
 
 theorem kLevel_W0_le_two : kLevel 3 (↥W0) ≤ 2 :=
-  CFSG.LocalAnalysis.GLTheoremA.LevelLieU.kLevel_le_two_of_k2 catalogIs_W0_k2
+  lieRowL3_kLevel_le_two catalogIs_W0_k2
 
 theorem three_dvd_card_SU4 : 3 ∣ Nat.card SU4 := by
   rw [card_SU4_eq]

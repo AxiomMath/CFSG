@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MP3A
 public import CFSG.Quasithin.H13.QRCPairedFactors
 public import CFSG.Quasithin.H13.QRCPairLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -86,7 +90,7 @@ theorem le_normalizer_of_sylow
     A4.isSylowTwoOf_inf_normal hS le_top (normalizer_eq_top_iff.mpr hKn).ge
   have hSK₁ : IsSylowTwoOf (S ⊓ K₁) K₁ := by
     have h1 := A4.isSylowTwoOf_inf_normal hSK le_sup_left
-      (sup_le le_normalizer (H13.QRC.le_normalizer_of_commute hc))
+      (sup_le le_normalizer (le_normalizer_of_elementwise_commute hc))
     rwa [inf_assoc, inf_eq_right.mpr (le_sup_left : K₁ ≤ K₁ ⊔ K₂)] at h1
   have h8 := eight_dvd_card_inf hp hp8 hF θ hSK₁
   have hsq : ∀ y ∈ S ⊓ K₁, y * y = 1 := by
@@ -184,17 +188,6 @@ theorem autCard_le_eight
   refine ⟨s * e * s⁻¹, ?_, rfl⟩
   exact (mem_normalizer_iff.mp (hSE hs) e).mp he
 
-omit [Finite Y] in
-theorem eq_one_or_eq_of_mem_zpowers {a z : Y} (ha : a * a = 1) (hz : z ∈ zpowers a) :
-    z = 1 ∨ z = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem exists_eq_sup (hp : p.Prime)
     (hp8 : p % 8 = 1 ∨ p % 8 = 7) (hF : Nat.card F = p) (θ : K₁ ≃* PSL2 F) {t : Y}
     (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (hd : K₁ ⊓ K₂ = ⊥) (hKn : (K₁ ⊔ K₂).Normal)
@@ -237,7 +230,7 @@ theorem exists_eq_sup (hp : p.Prime)
   have hza : zpowers a ⊓ A₁ = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨hz, hzA⟩
-    rcases eq_one_or_eq_of_mem_zpowers (hE2 a haE) hz with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hE2 a haE) hz with rfl | rfl
     · exact one_mem _
     · exact absurd hzA haA
   have ha1 : a ≠ 1 := fun h => haA (h ▸ one_mem _)
@@ -249,7 +242,7 @@ theorem exists_eq_sup (hp : p.Prime)
     rw [hr2, inf_eq_left.mpr inf_le_left] at h1
     exact h1.symm
   refine (eq_of_le_of_card_ge hle ?_).symm
-  rw [H13.QRC.card_sup_of_commute
+  rw [reduce_card_sup
     (fun x hx y hy => hEc x (zpowers_le.mpr haE hx) y ((inf_le_left : A₁ ≤ E) hy)) hza,
     hza2, hcardE]
 

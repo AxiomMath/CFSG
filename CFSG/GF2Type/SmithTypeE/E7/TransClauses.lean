@@ -77,7 +77,7 @@ theorem smithE7E33_of_clauses (hrank : TwoRankMbar S) (hw : S.width = 16)
     have h := isometry hΦ (φ.symm u) (φ.symm v)
     rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
     rw [h]
-    simp only [QuadraticMap.polar, comp_apply, LinearEquiv.coe_coe, map_add]
+    simp only [QuadraticMap.polar, comp_apply, LinearEquiv.coe_toLinearMap, map_add]
   exact smithE7E33_of_model hrank hw ψ (fun m => hΦ m) hcl2 hiso g hxM hxQ
 
 theorem smithE7E33_of (hTI : WeaklyClosedTITransitive.{0}) (I : SMK.Inputs10)

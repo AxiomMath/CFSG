@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.OddOutG2Stmt
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk413Gen
 public import CFSG.LieType.Chevalley.DiagonalFieldActorData
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -222,7 +223,7 @@ theorem g2_odd_normal_form
           exactNormalAut ReeTag.G2.tag F 1 (fr ^ j) 0 := by
         rw [finiteExceptionalAut_pow_two_mul,
           exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2
-            (ringAut_pow_apply_of_frobenius hfr j)]
+            (pow_apply_eq_pow_of_frobenius hfr j)]
       rw [e1, e2, MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
         coe_exactNormalAut_zero, rootDiagUnit_one, one_mul, inv_one, mul_one, Subgroup.coe_inv]
   · obtain ⟨hex, Θ, hΘ, -, -, -⟩ :=
@@ -262,7 +263,7 @@ theorem oddOutG2_proved :
     · exact h
   obtain ⟨F, hF, hFin, hcard, ⟨φ⟩⟩ := Ivk47ab.exists_equiv_of_lieModel hLie
   have hodd : Odd (Nat.card F) := Ivk47ab.odd_card_of_model hp hp2 hcard
-  have hchar : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have hconj : IsConj (φ z) (Ivk47ab.z₀ F) :=
     CFSG.LieType.HighestRoot.g2_involutions_isConj hchar (φ z) (Ivk47ab.z₀ F)
       (by rw [MulEquiv.orderOf_eq]; exact hz) (Ivk47ab.orderOf_z₀ hchar)
@@ -394,7 +395,7 @@ theorem oddOutG2_proved :
     have : orderOf gC = orderOf gK := Subgroup.orderOf_mk gK hgC
     rw [this]
     exact Nat.coprime_two_left.2 hgKodd
-  have hle := le_pPrimeCore_of_normal_coprime hN hcop
+  have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hN hcop
   rw [hbot] at hle
   have hgC1 : gC = 1 := by
     have := hle (Subgroup.mem_zpowers gC)

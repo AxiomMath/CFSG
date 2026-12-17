@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkIvk73Std
 public import CFSG.GH74.GLS.Stage1.Thm4.Pure
 public import CFSG.RankThree.Coprime.InvolutionFixedRankBound
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,13 +30,10 @@ theorem a5_exists_conj_c0 : ∀ g : alternatingGroup (Fin 5), g * g = 1 → g �
     ∃ σ : alternatingGroup (Fin 5), σ * g * σ⁻¹ = a5c0 := by
   decide +kernel
 
-theorem a5_pow_cases : ∀ g : alternatingGroup (Fin 5), g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  decide +kernel
-
 theorem a5_sq_eq_one_of_two_power {g : alternatingGroup (Fin 5)} {m : ℕ} (h : g ^ 2 ^ m = 1) :
     g ^ 2 = 1 := by
   have hd2 : orderOf g ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h
-  rcases a5_pow_cases g with h2 | h3 | h5
+  rcases alt_five_orders g with h2 | h3 | h5
   · exact h2
   · have hd1 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h3
     have hcop : Nat.Coprime 3 (2 ^ m) := Nat.Coprime.pow_right m (by norm_num)
@@ -51,32 +54,14 @@ section KLevel
 
 variable {K : Type} [Group K] [Finite K]
 
-theorem odd_card_pPrimeCore : Odd (Nat.card (pPrimeCore 2 K)) :=
-  Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
-omit [Finite K] in
-theorem sq_eq_one_of_orderOf_two {w : K} (hw : orderOf w = 2) : w * w = 1 := by
-  rw [← pow_two, ← hw]
-  exact pow_orderOf_eq_one w
-
-theorem mk_ne_one_of_orderOf_two {w : K} (hw : orderOf w = 2) :
-    QuotientGroup.mk' (pPrimeCore 2 K) w ≠ 1 := by
-  intro h1
-  have hwO : w ∈ pPrimeCore 2 K := (QuotientGroup.eq_one_iff w).1 h1
-  have h2 : orderOf w ∣ Nat.card (pPrimeCore 2 K) := by
-    have := Subgroup.orderOf_dvd_natCard (pPrimeCore 2 K) hwO
-    simpa [Subgroup.orderOf_coe] using this
-  rw [hw] at h2
-  exact (Nat.not_even_iff_odd.2 odd_card_pPrimeCore) (even_iff_two_dvd.2 h2)
-
 theorem exists_conj_of_involutions_kbar (e : (K ⧸ pPrimeCore 2 K) ≃* alternatingGroup (Fin 5))
     {h z : K} (hh : orderOf h = 2) (hz : orderOf z = 2) : ∃ g : K, g * z * g⁻¹ = h := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pPrimeCore 2 K with hO
   set π : K →* K ⧸ O := QuotientGroup.mk' O with hπ
   have hinv : ∀ w : K, orderOf w = 2 → e (π w) * e (π w) = 1 ∧ e (π w) ≠ 1 := fun w hw => by
-    refine ⟨?_, fun h1 => mk_ne_one_of_orderOf_two hw (e.injective (by rw [h1, map_one]))⟩
-    rw [← map_mul, ← map_mul, sq_eq_one_of_orderOf_two hw, map_one, map_one]
+    refine ⟨?_, fun h1 => ComponentClassification.GSThmB.Pump516.map_ne_one_of_orderOf_eq_two hw (e.injective (by rw [h1, map_one]))⟩
+    rw [← map_mul, ← map_mul, mul_self_eq_one_of_orderOf_eq_two hw, map_one, map_one]
   obtain ⟨σh, hσh⟩ := a5_exists_conj_c0 _ (hinv h hh).1 (hinv h hh).2
   obtain ⟨σz, hσz⟩ := a5_exists_conj_c0 _ (hinv z hz).1 (hinv z hz).2
   obtain ⟨g₁, hg₁⟩ := QuotientGroup.mk'_surjective O (e.symm (σh⁻¹ * σz))
@@ -94,7 +79,7 @@ theorem exists_conj_of_involutions_kbar (e : (K ⧸ pPrimeCore 2 K) ≃* alterna
     simpa [MulAut.conj_apply, hz] using this
   have hcoset : (g₁ * z * g₁⁻¹)⁻¹ * h ∈ O := QuotientGroup.eq.1 hπeq
   obtain ⟨c, hc⟩ := isConj_iff.1
-    (CFSG.GH74.GLS.Stage1.Thm4.isConj_of_mem_coset (N := O) odd_card_pPrimeCore hord' hh hcoset)
+    (CFSG.GH74.GLS.Stage1.Thm4.isConj_of_mem_coset (N := O) Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd hord' hh hcoset)
   refine ⟨c * g₁, ?_⟩
   calc c * g₁ * z * (c * g₁)⁻¹ = c * (g₁ * z * g₁⁻¹) * c⁻¹ := by group
     _ = h := hc
@@ -111,14 +96,14 @@ theorem exists_four_group (e : (K ⧸ pPrimeCore 2 K) ≃* alternatingGroup (Fin
       norm_num [Nat.factorial]
     rw [h1, h2]
   have hv : (Nat.card K).factorization 2 = 2 := by
-    have hodd : Odd (15 * Nat.card O) := (by decide : Odd 15).mul odd_card_pPrimeCore
+    have hodd : Odd (15 * Nat.card O) := (by decide : Odd 15).mul Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
     have h0 : 15 * Nat.card O ≠ 0 := hodd.pos.ne'
     have h2 : (15 * Nat.card O).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         have := Nat.odd_iff.1 hodd
         omega)
     rw [hcardK, show 60 * Nat.card O = 2 ^ 2 * (15 * Nat.card O) by ring,
-      Nat.factorization_mul (by positivity) h0, Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) h0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, h2]
     simp
   refine ⟨(P : Subgroup K), ?_, ?_⟩
@@ -135,7 +120,7 @@ theorem exists_four_group (e : (K ⧸ pPrimeCore 2 K) ≃* alternatingGroup (Fin
         rw [map_pow, map_pow, h1, map_one]
       exact (QuotientGroup.eq_one_iff (p ^ 2)).1 (e.injective h4)
     have h3 : p ^ 2 ∈ (P : Subgroup K) ⊓ O := ⟨pow_mem hp 2, h2⟩
-    rw [CFSG.GH74.GLS.Stage1.Thm4.inf_eq_bot_of_odd P.isPGroup odd_card_pPrimeCore,
+    rw [Quasithin.RonanF13.inf_eq_bot_of_odd P.isPGroup Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd,
       Subgroup.mem_bot] at h3
     rw [← pow_two]
     exact h3
@@ -153,8 +138,8 @@ theorem two_le_pRank_of_kbar (e : (K ⧸ pPrimeCore 2 K) ≃* alternatingGroup (
     have hwi : (u * v)⁻¹ = u * v := inv_eq_of_mul_eq_one_right h3
     rw [mul_inv_rev, hui, hvi] at hwi
     exact hwi.symm
-  have hE := C3.Layer1.Back.isElementaryAbelian_of_forall hcomm hsq
-  exact CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian one_lt_two hE (k := 2)
+  have hE := Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hcomm hsq
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hE (k := 2)
     (by rw [hcard]; norm_num)
 
 theorem eq_top_of_perfect_of_odd_quotient (hK : Group.IsPerfect K) (C : Subgroup K) [C.Normal]
@@ -179,7 +164,7 @@ abbrev RN (x : G) : Subgroup G := pPrimeCoreOf 2 (NW x)
 
 theorem WC_le_RN (x : G) : WC x ≤ RN x := by
   refine le_pPrimeCoreOf_of_normal (show WC x ≤ NW x from Subgroup.le_normalizer) ?_
-    (TwoThin.card_pPrimeCoreOf_odd _)
+    (Stage2.Signalizer.L52Two.odd_card_O _)
   intro g hg y hy
   exact (Subgroup.mem_normalizer_iff.1 hg y).1 hy
 
@@ -194,25 +179,18 @@ theorem RN_inf_centralizer_le (x : G) : RN x ⊓ centralizer ({x} : Set G) ≤ W
     exact ⟨(Subgroup.mem_normalizer_iff.1 (mem_normalizer_RN hgN) y).1 hy.1,
       (centralizer ({x} : Set G)).mul_mem ((centralizer ({x} : Set G)).mul_mem hg hy.2)
         ((centralizer ({x} : Set G)).inv_mem hg)⟩
-  · exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (NW x))
+  · exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (NW x))
       (Subgroup.card_dvd_of_le inf_le_left)
 
 theorem RN_inf_centralizer (x : G) : RN x ⊓ centralizer ({x} : Set G) = WC x :=
-  le_antisymm (RN_inf_centralizer_le x) (le_inf (WC_le_RN x) (TwoThin.pPrimeCoreOf_le _))
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {n : G} (hn : n ∈ normalizer (A : Set G)) :
-    A.map (MulAut.conj n).toMonoidHom = A := by
-  ext y
-  rw [mem_map_conjHom_iff]
-  simpa using (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) y).symm
+  le_antisymm (RN_inf_centralizer_le x) (le_inf (WC_le_RN x) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _))
 
 omit [Finite G] in
 theorem RN_inf_centralizer_conj {x n : G} (hn : n ∈ NW x) (y : G) :
     RN x ⊓ centralizer ({n * y * n⁻¹} : Set G) =
       (RN x ⊓ centralizer ({y} : Set G)).map (MulAut.conj n).toMonoidHom := by
   ext u
-  rw [mem_map_conjHom_iff, Subgroup.mem_inf, Subgroup.mem_inf,
+  rw [mem_conj_map, Subgroup.mem_inf, Subgroup.mem_inf,
     Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff,
     commute_iff_eq, commute_iff_eq]
   have hnR := mem_normalizer_RN hn
@@ -233,7 +211,7 @@ theorem RN_inf_centralizer_conj {x n : G} (hn : n ∈ NW x) (y : G) :
 theorem RN_inf_centralizer_z {x a : G} (haN : a ∈ NW x) :
     RN x ⊓ centralizer ({a * x * a⁻¹} : Set G) = WC x := by
   rw [RN_inf_centralizer_conj haN, RN_inf_centralizer]
-  exact map_conj_eq_of_mem_normalizer (A := WC x) haN
+  exact map_conj_eq_self (X := WC x) haN
 
 theorem RN_inf_centralizer_of_involution {x a h : G} {K : Subgroup G} (hKN : K ≤ NW x)
     (haN : a ∈ NW x) (hx2 : orderOf x = 2) (hzK : a * x * a⁻¹ ∈ K)
@@ -247,7 +225,7 @@ theorem RN_inf_centralizer_of_involution {x a h : G} {K : Subgroup G} (hKN : K �
     (by rw [Subgroup.orderOf_mk]; exact hz2)
   have hgh : (g : G) * (a * x * a⁻¹) * (g : G)⁻¹ = h := congrArg Subtype.val hg
   rw [← hgh, RN_inf_centralizer_conj (hKN g.2), RN_inf_centralizer_z haN]
-  exact map_conj_eq_of_mem_normalizer (A := WC x) (hKN g.2)
+  exact map_conj_eq_self (X := WC x) (hKN g.2)
 
 theorem RN_le_WC {x a : G} {K : Subgroup G} (hKN : K ≤ NW x) (haN : a ∈ NW x)
     (hx2 : orderOf x = 2) (hzK : a * x * a⁻¹ ∈ K)
@@ -267,7 +245,7 @@ theorem RN_le_WC {x a : G} {K : Subgroup G} (hKN : K ≤ NW x) (haN : a ∈ NW x
     obtain ⟨p, -, rfl⟩ := hm
     exact mem_normalizer_RN (hKN p.2)
   have hnd : ¬ 2 ∣ Nat.card (RN x) := fun hd =>
-    (Nat.not_even_iff_odd.2 (TwoThin.card_pPrimeCoreOf_odd (NW x))) (even_iff_two_dvd.2 hd)
+    (Nat.not_even_iff_odd.2 (Stage2.Signalizer.L52Two.odd_card_O (NW x))) (even_iff_two_dvd.2 hd)
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane 2
     Nat.prime_two P₀ (RN x) hP₀sq hP₀card hnd hP₀norm
   refine hgen.le.trans (iSup_le fun m => iSup_le fun hm => ?_)
@@ -336,7 +314,7 @@ theorem K_le_centralizer_RN {x a : G} {K : Subgroup G} (hKN : K ≤ NW x) (haN :
         have hmem : QuotientGroup.mk' O ⟨a * x * a⁻¹, hzK⟩ ∈ (C ⊔ O).map (QuotientGroup.mk' O) :=
           Subgroup.mem_map_of_mem _ (Subgroup.mem_sup_left hzC)
         rw [hb, Subgroup.mem_bot] at hmem
-        exact mk_ne_one_of_orderOf_two hz2 hmem
+        exact ComponentClassification.GSThmB.Pump516.map_ne_one_of_orderOf_eq_two hz2 hmem
       · rw [eq_top_iff]
         intro k _
         have hk : QuotientGroup.mk' O k ∈ (C ⊔ O).map (QuotientGroup.mk' O) := ht ▸ Subgroup.mem_top _
@@ -356,7 +334,7 @@ theorem K_le_centralizer_RN {x a : G} {K : Subgroup G} (hKN : K ≤ NW x) (haN :
         have hc1 : QuotientGroup.mk' C c = 1 := (QuotientGroup.eq_one_iff c).2 hc
         show QuotientGroup.mk' C o = QuotientGroup.mk' C (c * o)
         rw [map_mul, hc1, one_mul]
-      exact Odd.of_dvd_nat odd_card_pPrimeCore
+      exact Odd.of_dvd_nat Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
         (Subgroup.card_dvd_of_surjective (f := (QuotientGroup.mk' C).comp O.subtype) hsurj)
     exact eq_top_of_perfect_of_odd_quotient hKq.1 C hodd
   intro k hk
@@ -376,7 +354,7 @@ theorem commutator_conj_eq_bot_of_isComponent {Y : Type} [Group Y] [Finite Y] {K
   set K' : Subgroup Y := K.map (MulAut.conj g⁻¹).toMonoidHom with hK'def
   have hK' : IsComponent K' := CFSG.LocalCores.isComponent_map_mulEquiv _ hK
   have hxK' : xx ∈ K' := by
-    rw [hK'def, mem_map_conjHom_iff]
+    rw [hK'def, mem_conj_map]
     simpa using hgx
   rcases CFSG.LocalCores.distinct_components_commute hK hK' with heq | hcomm
   · exfalso
@@ -403,7 +381,7 @@ theorem commutator_le_RN {x a : G} {K : Subgroup G} (hKN : K ≤ NW x) (haN : a 
     rfl
   have h2 : piO ↥(NW x) ⟨a⁻¹ * k₂ * a, hlN⟩ ∈
       (toNWbar x K).map (MulAut.conj (piO ↥(NW x) ⟨a, haN⟩)⁻¹).toMonoidHom := by
-    rw [mem_map_conjHom_iff, hπl]
+    rw [mem_conj_map, hπl]
     have : (piO ↥(NW x) ⟨a, haN⟩)⁻¹⁻¹ * ((piO ↥(NW x) ⟨a, haN⟩)⁻¹ * piO ↥(NW x) ⟨k₂, hk₂N⟩ *
         piO ↥(NW x) ⟨a, haN⟩) * (piO ↥(NW x) ⟨a, haN⟩)⁻¹ = piO ↥(NW x) ⟨k₂, hk₂N⟩ := by group
     rw [this]
@@ -435,7 +413,7 @@ theorem b_ivk_7_3_A57_std_of_PU4_core
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKN : K ≤ NW x := h.K_le_C.trans (centralizer_le_NW x)
   have hxN : x ∈ NW x := centralizer_le_NW x (mem_centralizer_singleton_iff.2 rfl)
-  have hKq : IsQuasisimple ↥K := isQuasisimple_of_isCompIn' h.terminal.2.1
+  have hKq : IsQuasisimple ↥K := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn h.terminal.2.1
   obtain ⟨ekbar⟩ := h.kbar
   have hzK : a * x * a⁻¹ ∈ K := hz.2
   have hKstd : IsStandardSubgroup K :=

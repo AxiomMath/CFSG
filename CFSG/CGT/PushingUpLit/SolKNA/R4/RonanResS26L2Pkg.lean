@@ -46,6 +46,8 @@ public import CFSG.ClassicalInvolution.Uniform.UExact
 public import CFSG.ClassicalInvolution.Uniform.UThm2
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.Sporadic.J4.QT2LocProof
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -129,7 +131,7 @@ theorem l2_package {r : ℕ} (hr : 4 ≤ r) {A : Type} [Group A] [Finite A] (T :
   ·
     refine ⟨p, f, K, inferInstance, inferInstance, hp, hp2, hKcard, ?_, ?_, hPSL⟩
     · rw [← hKcard, ← hqq]
-      have := odd_mul_self_mod_eight hqodd
+      have := odd_sq_mod_eight hqodd
       omega
     · rw [← hKcard]
       omega

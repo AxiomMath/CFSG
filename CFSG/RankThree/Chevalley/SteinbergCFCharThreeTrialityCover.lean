@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityCommutingSL2
 public import CFSG.RankThree.CentralCover.SteinbergBNCommutingSL2OddField
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 

@@ -88,7 +88,7 @@ theorem split_four_case_false [Finite A] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2
     obtain ⟨hexc, -⟩ := hcov
     obtain ⟨hprime, -⟩ := hexc (Or.inr ⟨⟨hdim, hsplit⟩, Or.inr hq3⟩)
     have : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup Q) :=
-      isSolvable_of_prime_dvd_card_eq_or_eq hprime
+      Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime
     have : Group.IsSolvable O :=
       Group.isSolvable_of_isSolvable_injective (f := eO.symm.toMonoidHom) eO.symm.injective
     have : Group.IsSolvable Xh :=
@@ -145,7 +145,7 @@ theorem split_four_case_false [Finite A] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2
         (CFSG.Assembly.IsSubnormal.step le_top ?_ (CFSG.Assembly.IsSubnormal.refl _)),
         (AssemblyBPredicates.isQuasisimple_iff_native M).2 hMq⟩
       exact Subgroup.Normal.subgroupOf inferInstance _
-    have := SymmetricLocal.isComponentOf_map_of_injective f hfi hM
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective f hfi hM
     rwa [hfr] at this
   have hc₁ := hcomp _ hq₁ (hsup ▸ le_sup_left) hn₁
   have hc₂ := hcomp _ hq₂ (hsup ▸ le_sup_right) hn₂

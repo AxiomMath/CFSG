@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.OrbFindSound
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
 
 public section
 
@@ -16,10 +18,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb CFSG.KC.OrbFind CFSG.KC.A45Cls CFSG.KC
   CFSG.KC.EnumSound
 
 local notation "Pm" => Equiv.Perm (Fin 45)
-
-theorem bA {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
 
 theorem bEqK_iff {a b : Bool} : bEqK a b = true ↔ a = b := by
   cases a <;> cases b <;> decide
@@ -77,19 +75,6 @@ theorem lt_of_bits {a b : ℕ} (hb : b < 2 ^ 43) (h : ∀ i, a.testBit i = true 
     · rfl
     · exact absurd (lt43 hb (h i e)) (by omega)
 
-theorem w_add_eq_or {a b : ℕ} (h : a &&& b = 0) : a + b = a ||| b := by
-  have hab : a + b < 2 ^ (a + b) := Nat.lt_two_pow_self
-  have ha : a < 2 ^ (a + b) := lt_of_le_of_lt (by omega) hab
-  have hb : b < 2 ^ (a + b) := lt_of_le_of_lt (by omega) hab
-  have h0 : BitVec.ofNat (a + b) a &&& BitVec.ofNat (a + b) b = 0#(a + b) := by
-    apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_and, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha,
-      Nat.mod_eq_of_lt hb, h, BitVec.toNat_zero]
-  have key := congrArg BitVec.toNat (BitVec.add_eq_or_of_and_eq_zero _ _ h0)
-  rw [BitVec.toNat_add, BitVec.toNat_or, BitVec.toNat_ofNat, BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hab] at key
-  exact key
-
 theorem w_sub_land (y K p : ℕ) :
     (y - (y &&& K)).testBit p = (y.testBit p && !K.testBit p) := by
   have h1 : (y &&& K) &&& (y ^^^ (y &&& K)) = 0 := by
@@ -102,7 +87,7 @@ theorem w_sub_land (y K p : ℕ) :
     intro i
     simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_xor]
     cases y.testBit i <;> cases K.testBit i <;> decide
-  have h3 := w_add_eq_or h1
+  have h3 := add_eq_or h1
   have e : y - (y &&& K) = y ^^^ (y &&& K) := by omega
   rw [e, Nat.testBit_xor, Nat.testBit_and]
   cases y.testBit p <;> cases K.testBit p <;> decide
@@ -115,7 +100,7 @@ theorem lrec_all {f : ℕ → Bool} : ∀ {E : List ℕ},
   | e :: E, h => by
     have h' : Bool.rec (motive := fun _ => Bool) false (List.rec (motive := fun _ => Bool) true
         (fun e _ ih => Bool.rec (motive := fun _ => Bool) false ih (f e)) E) (f e) = true := h
-    rw [bA] at h'
+    rw [band_true] at h'
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h'.1
@@ -132,7 +117,7 @@ theorem lrec_all2 {f g : ℕ → Bool} : ∀ {E : List ℕ},
         (List.rec (motive := fun _ => Bool) true (fun e _ ih => Bool.rec (motive := fun _ => Bool)
           false (Bool.rec (motive := fun _ => Bool) false ih (g e)) (f e)) E) (g e)) (f e) = true :=
       h
-    rw [bA, bA] at h'
+    rw [band_true, band_true] at h'
     intro x hx
     rcases List.mem_cons.1 hx with rfl | hx
     · exact ⟨h'.1, h'.2.1⟩
@@ -256,7 +241,7 @@ theorem exists_t {G : Subgroup Pm} {N : ℕ} {T : ℕ → ℕ} (hG : Nat.card G 
     have h1 := (hT y y.2).choose_spec.2
     have h2 := (hT z z.2).choose_spec.2
     rw [e'] at h1
-    exact Subtype.ext (prep_unique h1 h2)
+    exact Subtype.ext (Suz27216.suzPrep_eq h1 h2)
   have hb : Function.Bijective f :=
     hf.bijective_of_nat_card_le (le_of_eq (by rw [Nat.card_fin, hG]))
   let g := Function.surjInv hb.2
@@ -294,7 +279,7 @@ theorem Tab.tab3 (W : Tab T N im posT jT E t) :
       ∀ e ∈ E, pT posT (jK e) = posK e ∧ jJ jT (posK e) = jK e := by
   have h := W.tab
   unfold tabOK at h
-  rw [bA, bA] at h
+  rw [band_true, band_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨Nat.eq_of_beq_eq_true h1, (Nat.eq_of_beq_eq_true h2).trans (by decide), fun e he => ?_⟩
   have := lrec_all2 h3 e he
@@ -462,7 +447,7 @@ theorem Tab.qs_one (W : Tab T N im posT jT E t) {p k : ℕ} (hk : k < 43) (hp : 
 theorem prodIn_spec {ps : List ℕ} {S : ℕ → ℕ} {m a b : ℕ} (h : prodIn ps T S N posT m a b = true) :
     ∃ j < N, T j = pcomp 45 6 (mask 6) (T a) (T b) ∧ m.testBit (pT posT j) = true := by
   unfold prodIn at h
-  rw [strictB_eq', bA, bA] at h
+  rw [CFSG.KS.PF.strictB_eqP, band_true, band_true] at h
   exact ⟨_, Nat.blt_eq.mp h.1, Nat.eq_of_beq_eq_true h.2.1, (bitK_iff _ _).1 h.2.2⟩
 
 theorem node_basic {ps : List ℕ} {S : ℕ → ℕ} {q : ℕ} (hq : nodeOK ps T S N posT jT E q = true) :
@@ -472,7 +457,7 @@ theorem node_basic {ps : List ℕ} {S : ℕ → ℕ} {q : ℕ} (hq : nodeOK ps T
       ∀ f ∈ E, (pmK q).testBit (posK f) = true →
         prodIn ps T S N posT (mK q) (jJ jT (dK q)) (jK f) = true := by
   unfold nodeOK at hq
-  rw [bA, bA, bA, bA] at hq
+  rw [band_true, band_true, band_true, band_true] at hq
   obtain ⟨h1, h2, h3, h4, h5⟩ := hq
   refine ⟨Nat.eq_of_beq_eq_true h1, (bitK_iff _ _).1 h2, ?_, subK_iff.1 h4, fun f hf hb => ?_⟩
   · cases e : (pmK q).testBit (dK q)
@@ -503,7 +488,7 @@ theorem Tab.node_core (W : Tab T N im posT jT E t) {ps : List ℕ} {S : ℕ → 
       have hkN : jK e < N := by
         rw [hje]
         exact (W.posn hk).1
-      have e1 : t j = t (jJ jT d) * t (jK e) := prep_unique (W.prep j hj) (by
+      have e1 : t j = t (jJ jT d) * t (jK e) := Suz27216.suzPrep_eq (W.prep j hj) (by
         rw [hT]
         exact prep_pcomp (by norm_num) (W.prep _ hdN) (W.prep _ hkN))
       have hjim : im.testBit j = true := by
@@ -694,7 +679,7 @@ theorem e16_sound {ps : List ℕ} {S : ℕ → ℕ} {full F15 FP : ℕ} {L2 L3 L
   have hfull' : full = 2 ^ 43 - 1 := (Nat.eq_of_beq_eq_true hfull).trans (by decide)
   have hVt : ∀ y ∈ V, ∃ i < N, t i = y := fun y hy => by
     obtain ⟨i, hi, hp⟩ := hT y (hVG hy)
-    exact ⟨i, hi, prep_unique (ht i hi).1 hp⟩
+    exact ⟨i, hi, Suz27216.suzPrep_eq (ht i hi).1 hp⟩
   obtain ⟨SV, hSVm⟩ : ∃ SV : Finset Pm, ∀ x, x ∈ SV ↔ x ∈ V :=
     ⟨Finset.univ.filter (· ∈ V), fun x => by simp⟩
   have hSV : SV.card = 16 := by
@@ -760,7 +745,7 @@ theorem e16_sound {ps : List ℕ} {S : ℕ → ℕ} {full F15 FP : ℕ} {L2 L3 L
     intro k hk
     obtain ⟨e, he, rfl, hje⟩ := W.entry hk
     have h := lrec_all hfix e he
-    rw [bA, bEqK_iff, bEqK_iff] at h
+    rw [band_true, bEqK_iff, bEqK_iff] at h
     have hN : jK e < N := by
       rw [hje]
       exact (W.posn hk).1
@@ -780,7 +765,7 @@ theorem e16_sound {ps : List ℕ} {S : ℕ → ℕ} {full F15 FP : ℕ} {L2 L3 L
           · exact h'
       · exact ⟨fun _ => Or.inl (Nat.eq_of_beq_eq_true h13), fun _ => rfl⟩
   have hgq := lrec_all hgood q4 hq4
-  rw [bA] at hgq
+  rw [band_true] at hgq
   obtain ⟨hg1, hg2⟩ := hgq
   have hland : ∀ i, (Nat.land (mK q4) F15).testBit i = true →
       (mK q4).testBit i = true ∧ F15.testBit i = true := fun i hi => by

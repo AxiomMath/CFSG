@@ -113,7 +113,7 @@ theorem sec9m_E1_cent_A (hctx : Sec9E1 G t L S z g B t₀ E1)
     rw [← hv]
     exact ⟨hmemN, hcent⟩
   obtain ⟨o, ho, a, ha, heoa⟩ :=
-    exists_mul_of_mem_sup_of_commute (sec9m_O_cent_A hv) hsup
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (sec9m_O_cent_A hv) hsup
   have hoE1 : o ∈ E1 := by
     have ho_eq : o = e * a⁻¹ := by rw [heoa]; group
     rw [ho_eq]

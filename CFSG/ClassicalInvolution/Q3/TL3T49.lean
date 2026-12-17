@@ -29,17 +29,11 @@ theorem subQ_injective (c : Fin k ↪ Fin n) (hc : ∃ x, x ∉ Set.range c) :
 
 theorem mem_memAt_iff (α : Finset (Fin k)) (hα : α.card = 4) (b : Bool) (w : Wr k) :
     w ∈ memAt α hα b ↔ w ∈ memLC (emb α hα 0) (emb α hα 1) (emb α hα 2) (emb α hα 3) b := by
-  rw [memLC_eq', List.mem_map]
+  rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq, List.mem_map]
   have key : w ∈ memAt α hα b ↔ ∃ a ∈ (bif b then kQ else kQStar), embed (emb α hα) a = w := by
     cases b <;> rfl
   rw [key]
   exact exists_congr fun a => and_congr_left fun _ => (mem_localList_iff b a).symm
-
-theorem memAt_le_aeSub (α : Finset (Fin k)) (hα : α.card = 4) (b : Bool) :
-    memAt α hα b ≤ aeSub k := by
-  cases b
-  · exact memKStar_le_aeSub _
-  · exact memK_le_aeSub _
 
 theorem exists_memBar_map_eq (c : Fin k ↪ Fin n) (α : Finset (Fin k)) (hα : α.card = 4)
     (hα' : (α.map c).card = 4) (b : Bool) :

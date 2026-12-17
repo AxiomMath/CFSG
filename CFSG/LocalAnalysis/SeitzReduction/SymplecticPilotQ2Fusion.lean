@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotAutU
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvection
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerA2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,6 +82,6 @@ theorem exists_conj_eq_mul_twoCentral_twoSided_of_rep (hset : SeitzSetting G L) 
       ∀ l ∈ CFSG.conjugate L x, t * l * t⁻¹ = z * l * z⁻¹ :=
   exists_conj_eq_mul_twoCentral_twoSided_of_hnot hset (by omega) e ht hKt
     (not_forall_commute_sylow_conj_of_rep hset hrep e
-      (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht)
+      (mem_centralizer_of_inf_eq_zpowers hKt) ht)
 
 end CFSG.SeitzReduction.SymplecticPilot

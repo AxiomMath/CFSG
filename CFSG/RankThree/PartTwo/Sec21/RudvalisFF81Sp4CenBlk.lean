@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp4CenDefs
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_5
 
 public section
 
@@ -295,10 +296,6 @@ theorem tau_eq_one_iff (g : ↥C0) : tau g = 1 ↔ (g : GL6) ∈ Subgroup.zpower
     have : g = (⟨u0, u0_mem_C0⟩ : ↥C0) ^ k := Subtype.ext (by simpa using hk.symm)
     rw [this, map_zpow, tau_u0, one_zpow]
 
-private theorem card_GL4_eq : Nat.card GL4 = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 theorem ker_tau : tau.ker = (Subgroup.zpowers u0).subgroupOf C0 := by
   ext g
   rw [MonoidHom.mem_ker, tau_eq_one_iff, Subgroup.mem_subgroupOf]
@@ -309,7 +306,7 @@ theorem card_ker_tau : Nat.card tau.ker = 3 := by
 
 theorem card_C0 : Nat.card C0 = 60480 := by
   have h := Subgroup.card_ker_mul_card_of_surjective tau_surjective
-  rw [card_ker_tau, card_GL4_eq] at h
+  rw [card_ker_tau, card_GL4] at h
   omega
 
 end CFSG.RankThree.PartTwo.Sec21.FF81.Sp4Cen

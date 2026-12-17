@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoDUnitDeleteStd
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 import CFSG.LocalAnalysis.StandardType.GGQTwoSU34Aux6
 import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,16 +20,6 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Fins
   {ι : Type} {M : CoxeterMatrix ι} {e : M.Group ≃* ↥(ggAutomizerJoin L Bs 𝒦)} {m : ℕ}
   {e' : Fin m ≃ ι} {F0 : Type} [Field F0] [Finite F0] [CharP F0 2] {ψ : Su F0 2 1 m →* G}
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)} {βL : Additive ↥Bs ≃+ DVec m} {ω : F0ˣ}
-
-private theorem qtwoDB15_dSign_single {m : ℕ} {a b c : Fin m} (hca : c ≠ a) (hcb : c ≠ b) :
-    dSign m a b (Pi.single c (1 : ZMod 3)) = Pi.single c (1 : ZMod 3) := by
-  have hsingle : Pi.single c (1 : ZMod 3) = dBasis m c :=
-    (Pi.basisFun_apply (ZMod 3) (Fin m) c).symm
-  have hnot : ¬ (c = a ∨ c = b) := by tauto
-  have hfix : dSign m a b (dBasis m c) = dBasis m c := by
-    rw [dSign_apply, ite_eq_right hnot, one_smul]
-  rw [hsingle]
-  exact hfix
 
 theorem ggQTwoDUnit_layer (hBal : GGLBalanceInput)
     (hcfg : GGQTwoDCfg p B Bs x L D J 𝒦 M e) (hm : 5 ≤ m) (hbase : QTwoUnitBase p B Bs x L ψ ε)
@@ -57,7 +48,7 @@ theorem ggQTwoDUnit_layer (hBal : GGLBalanceInput)
     simp only [Pi.single_eq_same, Pi.zero_apply] at hc
     exact one_ne_zero hc
   have hHne : Subgroup.centralizer ({(b' : G)} : Set G) ≠ ⊤ :=
-    centralizer_singleton_ne_top_of_isSimpleGroup hThmI.2.1 hb'1
+    centralizer_ne_top hThmI.2.1 hb'1
   have hKH : CFSG.Open.lBalanceIsKGroup ↥(Subgroup.centralizer ({(b' : G)} : Set G)) :=
     lBalanceIsKGroup_of_kProper hThmI.2.2.1 hHne
   have hxH : x ∈ Subgroup.centralizer ({(b' : G)} : Set G) := by

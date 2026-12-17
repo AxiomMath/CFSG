@@ -9,6 +9,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutSimilitude
 public import CFSG.RankThree.PartOne.S11d.PerfectCentral
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLargeTorusUnitary
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 open Matrix Module CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.StandardType SUTB CFSG.LinearGroups
@@ -377,7 +379,7 @@ theorem exists_scalar_of_commute_unitarySU (h : UnitaryFieldData 2 f K)
   obtain ⟨p, hp, hpq⟩ := Nat.exists_prime_and_dvd (n := 2 ^ f + 1) (by
     have := Nat.one_le_two_pow (n := f)
     omega)
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one h.one_le hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one h.one_le hpq
   have hB' : ∀ g ∈ unitarySU 2 f K n, B * g = g * B := by
     intro g hg
     exact hB ⟨g, hg⟩
@@ -608,7 +610,7 @@ theorem actor_commute {G : Type} [Group G] [Finite G] {Bs J : Subgroup G}
     rw [hu]
     exact (GeneralLinearGroup.scalar_commute (n := Fin n) (Units.mk0 t ht0) u).symm
 
-  have hfeq : f1 = f2 := CFSG.RankThree.PartOne.hom_eq_of_div_central hPerf f1 f2 hcenter
+  have hfeq : f1 = f2 := hom_eq_of_perfect hPerf f1 f2 hcenter
   let P : GL (Fin n) K := A * B
   let Q : GL (Fin n) K := B * A
   let D : GL (Fin n) K := Q⁻¹ * P

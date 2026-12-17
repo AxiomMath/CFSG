@@ -142,7 +142,7 @@ theorem shapeRkAt_of_bound {p : ℕ} (hp : p.Prime)
       rw [Subgroup.mem_center_iff]
       intro b
       exact Subtype.ext (hm b b.2)
-    rw [center_eq_bot_of_simple_nonab hnab, Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   have h1 := le_card_zpowers_sup hp hord hcomm hZ
   have h2 : Nat.card ↥(Subgroup.zpowers (x : G) ⊔ L) ≤ Nat.card ↥C := Subgroup.card_le_of_le hKL

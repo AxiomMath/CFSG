@@ -34,26 +34,12 @@ theorem coordinateQuadPlus_fieldMap (ρ : K ≃+* K) (v : Fin (2 * n) → K) :
 
 end Form
 
-theorem commutator_top_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ with
-    h1 | h1
-  · obtain ⟨a, b, hab⟩ := h
-    exfalso
-    apply hab
-    have h2 : ⁅a, b⁆ ∈ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h1, Subgroup.mem_bot] at h2
-    exact commutatorElement_eq_one_iff_mul_comm.mp h2
-  · exact h1
-
 theorem commutator_range_of_commutator_top {G H : Type*} [Group G] [Group H] (f : G →* H)
     (h : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤) : ⁅f.range, f.range⁆ = f.range := by
   rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h]
 
 section Fixed
 
-open CFSG.ComponentClassification.CatalogueBOrthogonalFixedTransfer (matrixLinearEquiv_scalar)
 
 variable {K : Type} [Field K] {k : Subfield K} {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)}
   {Q : QuadraticForm K (Fin d → K)}
@@ -97,7 +83,7 @@ theorem fixedSubgroup_fieldAutT_le (hσk : ∀ x, x ∈ k ↔ σ x = x) (hext : 
   obtain ⟨v, hv⟩ := hQne
   have hc2 : (c : K) * c = 1 := by
     have h2 := (mem_matrixIsometries_iff Q _).mp hiso v
-    rw [matrixLinearEquiv_scalar, QuadraticMap.map_smul, smul_eq_mul] at h2
+    rw [ComponentClassification.CatalogueBOrthogonalPointData.scalarMatrixLinearEquiv, QuadraticMap.map_smul, smul_eq_mul] at h2
     exact mul_right_cancel₀ hv (by rw [one_mul]; exact h2)
   have h22 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hc1 : (c : K) = 1 := by

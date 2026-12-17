@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.SU.SU9Orbit
 public import CFSG.GH74.Uniqueness.SU.SU7Tr
 public import CFSG.GH74.Uniqueness.SU.SU4Conj
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Fusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.GH74.Uniqueness.SU.SU7Stmts
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -47,11 +51,6 @@ variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {U M V : Subgroup G} {x
   {A B R : Subgroup G}
 
 omit [Finite G] in
-theorem orderOf_conj' (g y : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  have := MulEquiv.orderOf_eq (MulAut.conj g) y
-  simpa using this
-
-omit [Finite G] in
 theorem mem_normalizer_of_conjSub_eq {g : G} {E : Subgroup G} (h : conjSub g E = E) :
     g ∈ normalizer (E : Set G) := by
   rw [mem_normalizer_iff]
@@ -74,10 +73,7 @@ theorem j2 (hc : Ctx19 S U M V x z A B R) : J2Facts (S : Subgroup G) (Tsub S U) 
 theorem zc_eq (hc : Ctx19 S U M V x z A B R) : Zc (Tsub S U) = U :=
   Base.Zc_eq_U hc.hyp hc.conf hc.concl
 
-omit [Finite G] in
-theorem T_le_S : Tsub S U ≤ (S : Subgroup G) := Base.T_le_S
-
-theorem x_mem (hc : Ctx19 S U M V x z A B R) : x ∈ (S : Subgroup G) := Base.x_mem_S hc.conf
+theorem x_mem (hc : Ctx19 S U M V x z A B R) : x ∈ (S : Subgroup G) := Conf18H.x_mem_S hc.conf
 
 theorem x_sq (hc : Ctx19 S U M V x z A B R) : x * x = 1 := Base.x_mul_self hc.conf
 
@@ -99,7 +95,7 @@ theorem U_le_B (hc : Ctx19 S U M V x z A B R) : U ≤ B := by
   rw [← hc.c19.AB_inf]; exact inf_le_right
 
 theorem A_le_S (hc : Ctx19 S U M V x z A B R) : A ≤ (S : Subgroup G) :=
-  hc.c19.A_le.trans T_le_S
+  hc.c19.A_le.trans Base.T_le_S
 
 theorem isE_A (hc : Ctx19 S U M V x z A B R) : IsE 4 A :=
   ⟨hc.c19.isE16_A.1, by rw [hc.c19.isE16_A.2]; norm_num⟩
@@ -179,7 +175,7 @@ theorem unique_E16 (hc : Ctx19 S U M V x z A B R) {E : Subgroup G} (hE : E ≤ T
     · apply hc.c19.invol e (hE he)
       have h2 : e ^ 2 = 1 := hEc.2 e he
       exact orderOf_eq_prime h2 h1
-  rcases le_or_le_of_subset_union h with h1 | h1
+  rcases le_or_le_of_forall_mem_or h with h1 | h1
   · left
     exact Subgroup.eq_of_le_of_card_ge h1 (by rw [hE16.2, card_A hc]; norm_num)
   · right
@@ -233,7 +229,7 @@ theorem S_normalizes_U (hc : Ctx19 S U M V x z A B R) :
 theorem T_normal_M (hc : Ctx19 S U M V x z A B R) (hN : ((Tsub S U).subgroupOf M).Normal) :
     ∀ m ∈ M, ∀ t ∈ Tsub S U, m * t * m⁻¹ ∈ Tsub S U := by
   intro m hm t ht
-  have hTM : Tsub S U ≤ M := T_le_S.trans (S_le_M hc)
+  have hTM : Tsub S U ≤ M := Base.T_le_S.trans (S_le_M hc)
   exact hN.conj_mem ⟨t, hTM ht⟩ ht ⟨m, hm⟩
 
 theorem U_normal_M (hc : Ctx19 S U M V x z A B R)
@@ -241,7 +237,7 @@ theorem U_normal_M (hc : Ctx19 S U M V x z A B R)
     ∀ m ∈ M, ∀ u ∈ U, m * u * m⁻¹ ∈ U := by
   intro m hm u hu
   have hmN : m ∈ normalizer ((Tsub S U : Subgroup G) : Set G) :=
-    Gen.mem_normalizer_of_conj_le (hTM' m hm)
+    StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (hTM' m hm)
   have := Base.mem_Zc_of_normalizer hmN (show u ∈ Zc (Tsub S U) by rw [zc_eq hc]; exact hu)
   rwa [zc_eq hc] at this
 
@@ -250,8 +246,8 @@ theorem exists_three_fpf (hc : Ctx19 S U M V x z A B R) (h194M : pPrimeCore 2 �
       ∀ t ∈ Tsub S U, t ≠ 1 → n * t * n⁻¹ ≠ t := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Hh, H₀, hN, -, hH₀Hh, ⟨e⟩, -, -, -, hfpf, -⟩ := hc.concl.normalizerT
-  have hTM : Tsub S U ≤ M := T_le_S.trans (S_le_M hc)
-  have hTp : IsPGroup 2 ↥(Tsub S U) := S.isPGroup.to_le T_le_S
+  have hTM : Tsub S U ≤ M := Base.T_le_S.trans (S_le_M hc)
+  have hTp : IsPGroup 2 ↥(Tsub S U) := S.isPGroup.to_le Base.T_le_S
   obtain ⟨σ, hσ⟩ : ∃ σ : Equiv.Perm (Fin 3), orderOf σ = 3 :=
     ⟨finRotate 3, orderOf_eq_prime (by decide) (by decide)⟩
   set a₀ : ↥H₀ := e.symm σ with ha₀
@@ -259,7 +255,7 @@ theorem exists_three_fpf (hc : Ctx19 S U M V x z A B R) (h194M : pPrimeCore 2 �
     rw [Subgroup.orderOf_coe, ha₀, MulEquiv.orderOf_eq e.symm σ, hσ]
   have hmem : (a₀ : Mbar M) ∈ normalizer
       ((barImage M (Tsub S U) : Subgroup (Mbar M)) : Set (Mbar M)) := by
-    have h1 : (a₀ : Mbar M) ∈ barImage M (Tsub S U) ⊔ Hh := mem_sup_right (hH₀Hh a₀.2)
+    have h1 : (a₀ : Mbar M) ∈ barImage M (Tsub S U) ⊔ Hh := Subgroup.mem_sup_right (hH₀Hh a₀.2)
     rw [← hN] at h1
     exact h1
   obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (a₀ : Mbar M)
@@ -346,7 +342,7 @@ theorem exists_M_conj_A (hc : Ctx19 S U M V x z A B R) (h194M : pPrimeCore 2 ↥
   obtain ⟨n, hnM, hnN, hn3, hfpf⟩ := exists_three_fpf hc h194M
   have hO := orbitData hc hnN hn3 hfpf
   obtain ⟨t, ht, k, hk⟩ := hO.exists_conj a ha haU a' ha' ha'U
-  have hTM : Tsub S U ≤ M := T_le_S.trans (S_le_M hc)
+  have hTM : Tsub S U ≤ M := Base.T_le_S.trans (S_le_M hc)
   exact ⟨t * n ^ k, M.mul_mem (hTM ht) (M.pow_mem hnM k), hk⟩
 
 theorem exists_M_conj (hc : Ctx19 S U M V x z A B R) (h194M : pPrimeCore 2 ↥M = ⊥) {a b : G}
@@ -375,15 +371,9 @@ theorem isConj_z_of_mem_U (hc : Ctx19 S U M V x z A B R) {u : G} (hu : u ∈ U) 
   obtain ⟨h, -, hh⟩ := Tr.exists_conj_z hc.hyp hc.conf hc.concl hu hu1
   exact isConj_iff.2 ⟨h, hh⟩
 
-theorem exists_mem_U_ne (hc : Ctx19 S U M V x z A B R) : ∃ u ∈ U, u ≠ 1 ∧ u ≠ z := by
-  obtain ⟨t₁, ht₁, ht₁1, t₂, ht₂, ht₂1, ht₂₁⟩ := Gen.exists_two_ne_one_of_card_four (card_U hc)
-  by_cases h : t₁ = z
-  · exact ⟨t₂, ht₂, ht₂1, by rw [h] at ht₂₁; exact ht₂₁⟩
-  · exact ⟨t₁, ht₁, ht₁1, h⟩
-
 theorem isConj_z_of_not_T (h191 : Lemma191Stmt) (hc : Ctx19 S U M V x z A B R) {s : G}
     (hs : s ∈ (S : Subgroup G)) (hsT : s ∉ Tsub S U) (hs2 : orderOf s = 2) : IsConj z s := by
-  obtain ⟨u, hu, hu1, huz⟩ := exists_mem_U_ne hc
+  obtain ⟨u, hu, hu1, huz⟩ := RF.exists_u₀ hc
   obtain ⟨g, -, hgs⟩ := h191 G S U M V x z A B R hc s hs hsT hs2 u hu hu1 huz
   have h1 : IsConj u s := isConj_iff.2 ⟨g, by rw [← hgs]; group⟩
   exact (isConj_z_of_mem_U hc hu hu1).trans h1

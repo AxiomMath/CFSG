@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRu
 import CFSG.Sporadic.Co1Block.Thirteen
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporWitness
 public import CFSG.Sporadic.Schreier.RuIso
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -23,13 +26,6 @@ private theorem nine_dvd_factorial_div_two {n : ℕ} (hn : 6 ≤ n) : 9 ∣ n.fa
   obtain ⟨k, hk⟩ := Nat.factorial_dvd_factorial hn
   rw [hk, show Nat.factorial 6 = 720 by decide, show 720 * k / 2 = 360 * k by omega]
   exact Dvd.dvd.mul_right (by norm_num) k
-
-private theorem eq_eight_of_factorial_div_two {n : ℕ} (h : n.factorial / 2 = 20160) : n = 8 := by
-  rcases Nat.lt_or_ge n 9 with hn | hn
-  · interval_cases n <;> simp_all [Nat.factorial]
-  · have h1 := Nat.factorial_le hn
-    have h9 : Nat.factorial 9 = 362880 := by decide
-    omega
 
 private theorem factorial_div_two_ne_G24 (n : ℕ) : n.factorial / 2 ≠ 251596800 := by
   rcases Nat.lt_or_ge n 13 with h | h
@@ -138,7 +134,7 @@ private theorem he_false
     (h8 : Nat.card (↥B ⧸ Subgroup.center ↥B) = 20160 →
       Nonempty (↥B ⧸ Subgroup.center ↥B ≃* alternatingGroup (Fin 8))) : False := by
   have hcard : Nat.card (↥B ⧸ Subgroup.center ↥B) = 20160 := by
-    rw [CFSG.Sporadic.SuzOddCore.card_quotient_center_equiv eBY]
+    rw [card_quotient_center_congr eBY]
     exact CFSG.Sporadic.SmallOddCore.cti_he_involution_local_components_simple_quotient_order
       hX ht hY
   obtain ⟨e⟩ := hX
@@ -146,7 +142,7 @@ private theorem he_false
       ↥(Subgroup.centralizer ({t} : Set X)) :=
     CFSG.ComponentClassification.CatFC.ResidualA8.NoAltEightComponent.of_mulEquiv
       (MulEquiv.subgroupCongr
-        (CFSG.SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf t).symm)
+        (ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t).symm)
       (CFSG.ComponentClassification.CatFC.ResidualA8.noAltEightComponent_he_fixed e ht)
   exact hno B hB (h8 hcard)
 

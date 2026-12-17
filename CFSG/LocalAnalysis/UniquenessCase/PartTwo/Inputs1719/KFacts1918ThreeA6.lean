@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918Ord
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1918Quot
 import CFSG.GroupTheory.PCoreOfSubnormal
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Rank13
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,36 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
 open scoped Pointwise
-
-private theorem alt6_eq_top_of_index_le_five {H : Subgroup (alternatingGroup (Fin 6))}
-    (hH : H.index ≤ 5) : H = ⊤ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  rcases (Subgroup.normalCore_normal H).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    have hdvd := Subgroup.index_normalCore_dvd_factorial_index H
-    rw [hb, Subgroup.index_bot, hcard] at hdvd
-    have hle : H.index.factorial ≤ 120 := (Nat.factorial_le hH).trans (by norm_num)
-    have := Nat.le_of_dvd (Nat.factorial_pos H.index) hdvd
-    omega
-  · exact le_antisymm le_top (ht ▸ Subgroup.normalCore_le H)
-
-private theorem relIndex_sup_eq_of_normalizes {G : Type} [Group G] {K C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (K : Set G)) : K.relIndex (K ⊔ C) = K.relIndex C := by
-  have hX : K ⊔ C ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hC
-  have hKX : K ≤ K ⊔ C := le_sup_left
-  have hCX : C ≤ K ⊔ C := le_sup_right
-  have hK' : (K.subgroupOf (K ⊔ C)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hX
-  have key := Subgroup.relIndex_sup_right (C.subgroupOf (K ⊔ C)) (K.subgroupOf (K ⊔ C))
-  have htop : C.subgroupOf (K ⊔ C) ⊔ K.subgroupOf (K ⊔ C) = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hCX hKX, sup_comm, Subgroup.subgroupOf_self]
-  rw [htop, Subgroup.relIndex_top_right] at key
-  calc K.relIndex (K ⊔ C) = (K.subgroupOf (K ⊔ C)).index := rfl
-    _ = (K.subgroupOf (K ⊔ C)).relIndex (C.subgroupOf (K ⊔ C)) := key
-    _ = K.relIndex C := Subgroup.relIndex_subgroupOf hCX
 
 theorem center_le_of_isA6ModZ3 {X : Type} [Group X] [Finite X] (hX : IsA6ModZ3 X)
     {Y : Subgroup X} (hY : Y.index = 15) : Subgroup.center X ≤ Y := by
@@ -54,7 +27,7 @@ theorem center_le_of_isA6ModZ3 {X : Type} [Group X] [Finite X] (hX : IsA6ModZ3 X
   have hZnorm : Subgroup.center X ≤ Subgroup.normalizer (Y : Set X) :=
     Subgroup.center_le_normalizer (Y : Set X)
   have hrel : Y.relIndex (Y ⊔ Subgroup.center X) = Y.relIndex (Subgroup.center X) :=
-    relIndex_sup_eq_of_normalizes hZnorm
+    zb_relIndex_sup hZnorm
   have hrelmul :
       Y.relIndex (Y ⊔ Subgroup.center X) * (Y ⊔ Subgroup.center X).index = 15 := by
     rw [Subgroup.relIndex_mul_index le_sup_left, hY]
@@ -95,16 +68,12 @@ theorem center_le_of_isA6ModZ3 {X : Type} [Group X] [Finite X] (hX : IsA6ModZ3 X
     rw [hYtop, Subgroup.index_top] at hindex
     omega
 
-private theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 private theorem card_of_isA6ModZ3 {X : Type} [Group X] [Finite X] (hX : IsA6ModZ3 X) :
     Nat.card X = 1080 := by
   obtain ⟨hcov, hZcard⟩ := hX
   obtain ⟨e⟩ := hcov.2
   have h := (Subgroup.center X).card_eq_card_quotient_mul_card_subgroup
-  rw [Nat.card_congr e.toEquiv, card_alt6, hZcard] at h
+  rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZcard] at h
   norm_num at h
   exact h
 

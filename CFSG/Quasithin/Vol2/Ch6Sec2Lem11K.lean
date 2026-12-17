@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -11,48 +16,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem three_subgroups_mod_ch611 {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set M := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  set π := QuotientGroup.mk' (N.subgroupOf M)
-  have hmap : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf M, B.subgroupOf M⁆, C.subgroupOf M⁆).map M.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔ ⁅⁅(A.subgroupOf M).map π, (B.subgroupOf M).map π⁆,
-        (C.subgroupOf M).map π⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-omit [Finite G] in
-theorem exists_pow_mul_ch611 {N L : Subgroup G} (hNL : L ≤ Subgroup.normalizer (N : Set G))
-    {a b : G} (ha : a ∈ N) (hb : b ∈ L) (m : ℕ) : ∃ a' ∈ N, (a * b) ^ m = a' * b ^ m := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨a', ha', h1⟩ := ih
-    refine ⟨a' * (b ^ m * a * (b ^ m)⁻¹), N.mul_mem ha'
-      ((Subgroup.mem_normalizer_iff.mp (hNL (L.pow_mem hb m)) a).mp ha), ?_⟩
-    rw [pow_succ, h1]
-    group
 
 theorem coord_unique_ch611 {K : Type} [Field K] {v₀ w₀ : Fin 2 → K} (hdet : det2 v₀ w₀ ≠ 0)
     {a b a' b' : K} (he : a • v₀ + b • w₀ = a' • v₀ + b' • w₀) : a = a' ∧ b = b' := by
@@ -110,7 +73,7 @@ theorem commutator_eq_L_ch611 {X : Subgroup G} (hXN : X ≤ Subgroup.normalizer 
   have hK := h.card_K_ch625
   have : CharP h.data.K 2 := charP_two_of_two_dvd h.toHyp611Nat.two_dvd_card_K
   have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) h.data.K) :=
-    isSimpleGroup_sl2_of_charTwo (by rw [hK])
+    isSimpleGroup_SL_two_of_charTwo (by rw [hK])
   set N := ⁅L, X⁆ with hN
   have hNL : N ≤ L := Subgroup.le_normalizer_iff_commutator_le_left.mp hXL
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := Subgroup.normalizer_commutator_ge_left L X
@@ -144,7 +107,7 @@ theorem commutator_eq_L_ch611 {X : Subgroup G} (hXN : X ≤ Subgroup.normalizer 
     have hoO := h.toHyp611Nat.mem_pCoreOf_of_rho_eq_one (ℓ := ⟨o, hoL⟩) hoρ
     obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 L) ⟨o, hoO⟩
     have hk' : o ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨a', ha', h2⟩ := exists_pow_mul_ch611 hLN (Subgroup.mem_subgroupOf.mp hn) hoL (2 ^ k)
+    obtain ⟨a', ha', h2⟩ := mul_pow_mem_of_normalizing hLN (Subgroup.mem_subgroupOf.mp hn) hoL (2 ^ k)
     refine ⟨k, ?_⟩
     have e : ℓ = (n : G) * o := by rw [ho]; group
     rw [e, h2, hk', mul_one]
@@ -168,7 +131,7 @@ theorem commutator_pCore_le_ch611 {X : Subgroup G} (hXN : X ≤ Subgroup.normali
   have h2 : ⁅⁅R, L⁆, X⁆ ≤ V :=
     (Subgroup.commutator_mono (Subgroup.le_normalizer_iff_commutator_le_left.mp hLR)
       le_rfl).trans hRX
-  have h3 := three_subgroups_mod_ch611 hXN hRV hLV h1 h2
+  have h3 := three_subgroups_mod hXN hRV hLV h1 h2
   rw [hLX, Subgroup.commutator_comm] at h3
   exact h3
 
@@ -461,8 +424,8 @@ theorem exists_diag_ch611 : ∃ d ∈ L, d ^ 3 = 1 ∧
         fin_cases i <;> simp [h0, h1]
       exact ⟨![1, 0], by simp [det2, h0, h1]⟩
     · exact ⟨![0, 1], by simp [det2, h0]⟩
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one_ch625 hK
-  have hω3 : ω ^ 3 = 1 := pow_three_ch625 hK hω0
+  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
+  have hω3 : ω ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hω0
   have hdet : det2 (ω • v₀) (ω⁻¹ • w₀) = det2 v₀ w₀ := by
     rw [det2_smul_left_ch625, det2_smul_right_ch625, ← mul_assoc, mul_inv_cancel₀ hω0, one_mul]
   obtain ⟨l, hlL, hlv, hlw⟩ := h.exists_L_basis_ch625 hw₀ hdet
@@ -509,7 +472,7 @@ theorem exists_diag_ch611 : ∃ d ∈ L, d ^ 3 = 1 ∧
     have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
     have h4 : orderOf ω = 1 := Nat.eq_one_of_dvd_coprimes hcop h2 h3
     exact hω1 (orderOf_eq_one_iff.mp h4)
-  have hμ3 : μ ^ 3 = 1 := pow_three_ch625 hK hμ0
+  have hμ3 : μ ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hμ0
   have hdd : (⟨d, h.data.le_normalizer hdL⟩ : Subgroup.normalizer (V : Set G)) = l ^ 2 ^ k :=
     Subtype.ext (by rw [Subgroup.coe_pow])
   have hdv : h.data.conj ⟨d, h.data.le_normalizer hdL⟩ v₀ = μ • v₀ := by

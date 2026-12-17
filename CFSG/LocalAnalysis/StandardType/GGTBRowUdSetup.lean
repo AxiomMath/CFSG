@@ -26,22 +26,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem ggSudRow_div_add_two_le_max_sub_three {d p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hd : 3 ≤ d) (hpd : p ∣ d) (hnd : ¬ (d = 6 ∧ p = 3)) :
-    d / p + 2 ≤ max (d - 3) 3 := by
-  have hp3 : 3 ≤ p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
-  obtain ⟨k, rfl⟩ := hpd
-  rw [Nat.mul_div_cancel_left k hp.pos]
-  rcases Nat.lt_or_ge k 2 with hk | hk
-  · interval_cases k <;> simp_all
-  · rcases Nat.lt_or_ge p 4 with hp4 | hp4
-    · have : p = 3 := by omega
-      subst this
-      have : k ≠ 2 := fun h => hnd ⟨by omega, rfl⟩
-      omega
-    · have : 4 * k ≤ p * k := Nat.mul_le_mul_right k hp4
-      omega
-
 theorem ggSudRow_labelAll
     {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hq : GGLabQFour p lab) (h : GGTBRowR5Ud p lab) :
@@ -62,7 +46,7 @@ theorem ggSudRow_labelAll
   obtain ⟨K, hF, hFin, hK, hQ'⟩ := hQ
   let := hF
   have := hFin
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hlab.1 hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hlab.1 hpq
   have hd5 : 5 ≤ r + 1 := by
     by_contra hlt
     have h4 : r + 1 = 4 := by omega
@@ -109,7 +93,7 @@ theorem ggSudRow_tbGroup
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour p lab ∧ GGTBRowR5Ud p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggSudRow_labelAll hp hlab hs.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggSudRow_labelAll hp hlab hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, d, n, K, hKF, hKfin, e, hlift, hd, hn, hpd, hpq,
     hK, hI⟩ := largeEvenRawDatum_exists hraw
@@ -147,7 +131,7 @@ theorem ggSudRow_tbGroup
         Nat.le_of_mul_le_mul_right h1 (by norm_num)
       simpa using hAcard
     · have hdp : d / p + 2 ≤ max (d - 3) 3 :=
-        ggSudRow_div_add_two_le_max_sub_three hp hp2 (by omega) hpd h63
+        div_add_two_le_max_sub_three hp hp2 (by omega) hpd h63
       rcases le_max_iff.mp hdp with h | h
       · exact (Nat.pow_le_pow_right hp.pos h).trans hr
       · exact (Nat.pow_le_pow_right hp.pos h).trans h3

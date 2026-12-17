@@ -154,12 +154,12 @@ theorem e3l28_of_involModel12 (hc : Ctx M Q Z B) (hD : GlobalModelData M Q Z γ 
     rw [Submodule.map_span] at h2
     have h3 : e ∈ Submodule.span K ((ψ.symm : Cube K →ₗ[K] M₀.E) ''
         {ξ | ξ ∈ LinearMap.ker (rho K t - 1) ∧ IsPure K ξ}) := by
-      simpa only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using h2
+      simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using h2
     refine Submodule.span_mono ?_ h3
     rintro _ ⟨ξ, ⟨hξC, hξP⟩, rfl⟩
     refine ⟨?_, rootPt_of_pure d H hξP⟩
     rw [hCs]
-    simpa only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] using hξC
+    simpa only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] using hξC
   have hQf := qf_zero_of_QfR hD d hs hxL Tx hφ hB hM.QfR
   refine e3l28_root_of_model12 hs hD Tx hP1 hQf
     {u | ∃ hu : u ∈ Lgen M (LB M Q B), ∃ u₀ ∈ U, φ ⟨u, hu⟩ = rhoEquiv K u₀} ?_ ?_ ?_ ?_ ?_ hne

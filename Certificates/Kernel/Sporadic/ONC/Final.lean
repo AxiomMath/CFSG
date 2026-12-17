@@ -39,7 +39,7 @@ theorem chain_ok : chainChecks (orbitData ()) negN (runSLP nPts prog (regs0 (orb
   obtain ⟨-, -, -, -, -, -, -, -, -, -, sA, sB, sN, -⟩ := misc_parts
   unfold chainChecks
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true']
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, slp_facts.1⟩, ?_⟩, facts.2.2.2.2.2.1⟩, facts.2.2.2.2.2.2⟩, chain_eq.2 3⟩,
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, slp_facts.1⟩, ?_⟩, CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.2.2.1⟩, CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.2.2.2⟩, chain_eq.2 3⟩,
     orbitSizes_ok⟩, ?_⟩, ?_⟩, ?_⟩
   · decide
   · rw [Array.all_eq_true]
@@ -58,8 +58,8 @@ theorem on_cert : onCertificate 3 = true := by
   dsimp only
   rw [invW_eq]
   simp only [Bool.and_eq_true]
-  exact ⟨⟨⟨⟨⟨⟨⟨⟨facts.1, facts.2.1⟩, facts.2.2.1⟩, facts.2.2.2.1⟩, chain_ok⟩, line_ok⟩, sub_ok⟩,
-    facts.2.2.2.2.1⟩, ord_ok⟩
+  exact ⟨⟨⟨⟨⟨⟨⟨⟨CertificateChecks.KernelSpor.ON2.facts272164.1, CertificateChecks.KernelSpor.ON2.facts272164.2.1⟩, CertificateChecks.KernelSpor.ON2.facts272164.2.2.1⟩, CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.1⟩, chain_ok⟩, line_ok⟩, sub_ok⟩,
+    CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.2.1⟩, ord_ok⟩
 
 end CertificateChecks.KernelSpor.ONC
 

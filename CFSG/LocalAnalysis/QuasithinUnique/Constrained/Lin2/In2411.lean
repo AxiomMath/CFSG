@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Derived
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.Quasithin.Background.A4
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,44 +21,17 @@ section Aux
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ}
 
-theorem isShort2_eq_oTwoUpper {L : Subgroup G} (hL : IsShort2 L) : L = oTwoUpper L := by
-  refine le_antisymm ?_ (oTwoUpper_le L)
-  have hN : ((oTwoUpper L).subgroupOf L).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (le_normalizer_oTwoUpper L)
-  have h2 : IsPGroup 2 (L ⧸ (oTwoUpper L).subgroupOf L) := by
-    intro g
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective g
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper L g.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hk
-  have htop := hL.1 ((oTwoUpper L).subgroupOf L) h2
-  intro x hx
-  have : (⟨x, hx⟩ : L) ∈ (oTwoUpper L).subgroupOf L := by rw [htop]; trivial
-  exact this
-
-theorem isPGroup_sup_of_le_normalizer_two {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hA : IsPGroup 2 A) (hB : IsPGroup 2 B) :
-    IsPGroup 2 (A ⊔ B : Subgroup G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := hA.exists_card_eq
-  obtain ⟨b, hb⟩ := hB.exists_card_eq
-  have hc := card_sup_mul_card_inf hAB
-  rw [ha, hb, ← pow_add] at hc
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (Dvd.intro _ hc)
-  exact IsPGroup.of_card hk
-
 omit [Finite G] in
 theorem le_blockZ_or_eq_blockU {L V : Subgroup G} (hL : IsShort2 L) (hUQ : pCoreOf 2 L = blockU L)
     (hVU : V ≤ blockU L) (hLV : L ≤ Subgroup.normalizer (V : Set G)) :
     V ≤ blockZ L ∨ V = blockU L := by
   have hZN : L ≤ Subgroup.normalizer (blockZ L : Set G) :=
-    le_normalizer_of_commute fun z hz ℓ hℓ => (Subgroup.mem_centralizer_iff.1 hz.2 ℓ hℓ).symm
+    le_normalizer_of_elementwise_commute fun z hz ℓ hℓ => (Subgroup.mem_centralizer_iff.1 hz.2 ℓ hℓ).symm
   have hWN : L ≤ Subgroup.normalizer ((V ⊔ blockZ L : Subgroup G) : Set G) := by
     intro g hg
     rw [← conjR_eq_self_iff, conjR_sup, conjR_eq_of_mem_normalizer (hLV hg),
       conjR_eq_of_mem_normalizer (hZN hg)]
-  have hWU : V ⊔ blockZ L ≤ blockU L := sup_le hVU (blockZ_le_blockU L)
+  have hWU : V ⊔ blockZ L ≤ blockU L := sup_le hVU (H13.Ch4.G2Ru.blockZ_le_blockU L)
   rcases hL.2.2.2.2.2 (V ⊔ blockZ L) le_sup_right hWU hWN with hW | hW
   · exact Or.inl (le_sup_left.trans hW.le)
   · right
@@ -61,14 +39,14 @@ theorem le_blockZ_or_eq_blockU {L V : Subgroup G} (hL : IsShort2 L) (hUQ : pCore
     have hUU : blockU L = ⁅blockU L, L⁆ := by
       conv_lhs => rw [blockU, blockQ, hUQ]
     have hZV : blockZ L ≤ Subgroup.normalizer (V : Set G) := by
-      refine le_normalizer_of_commute fun v hv z hz => ?_
+      refine le_normalizer_of_elementwise_commute fun v hv z hz => ?_
       have hvU := hVU hv
-      have hzU := blockZ_le_blockU L hz
+      have hzU := H13.Ch4.G2Ru.blockZ_le_blockU L hz
       exact (Subgroup.mem_centralizer_iff.1 (hL.2.2.1.1 hvU).2 z (hL.2.2.1.1 hzU).1).symm
     rw [hUU]
     refine Subgroup.commutator_le.2 fun u hu ℓ hℓ => ?_
     rw [← hW] at hu
-    obtain ⟨v, hv, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer hZV).1 hu
+    obtain ⟨v, hv, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hZV).1 hu
     have hzℓ : ℓ * z = z * ℓ := Subgroup.mem_centralizer_iff.1 hz.2 ℓ hℓ
     have e : ⁅v * z, ℓ⁆ = v * (ℓ * v⁻¹ * ℓ⁻¹) := by
       rw [commutatorElement_def]
@@ -84,10 +62,10 @@ theorem Lin2Cfg.le_pCoreOf_of_isSignalizer (h : Lin2Cfg G T M H S L n D)
     V ≤ pCoreOf 2 H := by
   set Q := pCoreOf 2 H with hQ
   set N := Subgroup.normalizer (Q : Set G) with hNdef
-  have hX : L = oTwoUpper L := isShort2_eq_oTwoUpper h.short
+  have hX : L = oTwoUpper L := C1Pack.isShort2_eq_oTwoUpper h.short
   have hLN : L ≤ N := by rw [hN]; exact Subgroup.le_normalizer
   have hXM : IsSubnormal L N :=
-    A4.subnormal_of_normal hLN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLN).2 hN.le)
+    A3.subnormal_of_normal hLN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLN).2 hN.le)
   obtain ⟨-, -, -, hSN, -⟩ := h.cs.gamma0.core_normalizer h.cs.setting h.cs.sylow_inf
   have hT : IsSylowTwoOf S (N ⊓ Subgroup.normalizer (L : Set G)) := by
     rw [← hN, inf_idem]
@@ -194,13 +172,13 @@ theorem lemma2_4_11 (h8 : Lemma2_4_8) (h246 : Lemma246Chi) (hcore : Lemma2_4_11_
   have hPQ : P ≤ Q := by
     by_contra hnle
     have hW2 : IsPGroup 2 (Q ⊔ P : Subgroup G) :=
-      isPGroup_sup_of_le_normalizer_two hQNP (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
+      Quasithin.szN10_isPGroup_sup hQNP (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
         hP2
     rw [sup_comm] at hW2
     have hlt : Q < P ⊔ Q :=
       lt_of_le_of_ne le_sup_right fun heq => hnle (le_sup_left.trans heq.ge)
-    obtain ⟨w, hw, hwN, hwQ⟩ := A4.exists_mem_normalizer_not_mem hW2 hlt
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_le_normalizer hQNP).1 hw
+    obtain ⟨w, hw, hwN, hwQ⟩ := exists_mem_normalizer_ssub_twoGroup hW2 hlt
+    obtain ⟨p, hp, q, hq, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hQNP).1 hw
     have hpN : p ∈ Subgroup.normalizer (Q : Set G) := by
       have : p = (p * q) * q⁻¹ := by group
       rw [this]

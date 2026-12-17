@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3AENineBase
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase9B
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -17,22 +18,6 @@ theorem s1611e3_nine_map_conj_map_conj {W : Type*} [Group W]
       A.map (MulAut.conj (y * x)).toMonoidHom := by
   rw [Subgroup.map_map]
   congr 1
-
-theorem s1611e3_nine_map_conj_one {W : Type*} [Group W] (A : Subgroup (MulAut W)) :
-    A.map (MulAut.conj (1 : MulAut W)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
-
-theorem s1611e3_nine_eq_pair_of_ncard_two {α : Type*} {s : Set α} {a b : α}
-    (hs : s.ncard = 2) (ha : a ∈ s) (hb : b ∈ s) (hab : a ≠ b) : s = {a, b} := by
-  obtain ⟨Y₁, Y₂, -, hYset⟩ := Set.ncard_eq_two.1 hs
-  rw [hYset] at ha hb ⊢
-  rw [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-  rcases ha with ha | ha <;> rcases hb with hb | hb
-  · exact absurd (ha.trans hb.symm) hab
-  · rw [ha, ← hb]
-  · rw [← ha, ← hb, Set.pair_comm]
-  · exact absurd (ha.trans hb.symm) hab
 
 theorem s1611e3_nine_two (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D V₀ V L hV)

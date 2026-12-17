@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.Sp62Twin
 public import Certificates.Data.Item434SmallTwoIII
 public import CFSG.Certificates.Kernel.G2Three.Tables
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
+import CFSG.Init.Data.List.FinRange
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
 
 public section
 
@@ -81,9 +85,6 @@ theorem pkMat_MULF (A B : ℕ) : pkMat 6 (MULF A B) = pkMat 6 A * pkMat 6 B := b
   simp only [pkMat, Matrix.of_apply]
   rw [testBit_MULF _ _ _ (by omega)]
 
-theorem ite_inj : ∀ a b : Bool,
-    ((if a then 1 else 0 : ZMod 2) = if b then 1 else 0) → a = b := by decide
-
 theorem pkMat_inj {A B : ℕ} (hA : A < 2 ^ 36) (hB : B < 2 ^ 36) (h : pkMat 6 A = pkMat 6 B) :
     A = B := by
   apply Nat.eq_of_testBit_eq
@@ -121,42 +122,6 @@ theorem pk_one6 : pk one6 = ONE := by decide +kernel
 
 theorem one_pk : canon6 one6 = true ∧ pk one6 = ONE := ⟨canon6_one6, pk_one6⟩
 
-theorem build_at6 {st : ℕ → ℕ → ℕ} {X PA PB : ℕ → ℕ} {n k hi : ℕ}
-    (h : buildG st X PA PB n k hi = true) (hm : n - 1 ≤ 64 * hi) :
-    ∀ i < n - 1, PA i ≤ i ∧ PB i < k ∧ X (i + 1) = st (X (PA i)) (PB i) := by
-  intro i hi'
-  have := CFSG.KC.G2Three.allBelow_g2 h hm i hi'
-  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq] at this
-  obtain ⟨⟨h1, h2⟩, h3⟩ := this
-  exact ⟨h1, h2, h3⟩
-
-theorem step_facts6 {st : ℕ → ℕ → ℕ} {X PA PB C POS : ℕ → ℕ} {n k hi : ℕ}
-    (h : stepG st X PA PB C POS n k hi = true) (hm : n * k ≤ 64 * hi) :
-    C 0 = 1 ∧ C (n * k) = n ∧ ∀ i < n * k, i / k < C i ∧ POS i ≤ C i ∧ POS i < n ∧
-      X (POS i) = st (X (i / k)) (i % k) ∧
-      (POS i = C i → C (i + 1) = C i + 1 ∧ PA (C i - 1) = i / k ∧ PB (C i - 1) = i % k) ∧
-      (POS i ≠ C i → C (i + 1) = C i) := by
-  unfold stepG at h
-  rw [Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at h
-  obtain ⟨⟨h0, h1⟩, h2⟩ := h
-  refine ⟨h0, h1, fun i hi => ?_⟩
-  have e := CFSG.KC.G2Three.allBelow_g2 h2 hm i hi
-  simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq] at e
-  obtain ⟨⟨⟨⟨a, b⟩, c⟩, d⟩, e⟩ := e
-  refine ⟨a, b, c, d, fun hpc => ?_, fun hpc => ?_⟩
-  · have hb : Nat.beq (POS i) (C i) = true := Nat.beq_eq.mpr hpc
-    rw [hb, _root_.Bool.cond_true] at e
-    simp only [Bool.and_eq_true, Nat.beq_eq] at e
-    obtain ⟨⟨e1, e2⟩, e3⟩ := e
-    rw [Nat.pred_eq_sub_one] at e2 e3
-    exact ⟨e1, e2, e3⟩
-  · have hb : Nat.beq (POS i) (C i) = false := by
-      cases hq : Nat.beq (POS i) (C i)
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true hq) hpc
-    rw [hb, Bool.cond_false] at e
-    exact Nat.eq_of_beq_eq_true e
-
 theorem push_table6 {start : List ℕ} {K : ℕ} {step : List ℕ → ℕ × ℕ → List ℕ}
     {stepP : ℕ → ℕ × ℕ → ℕ} {X : ℕ → ℕ}
     (hstep : ∀ x ps, canon6 x = true → ps.2 < K →
@@ -185,7 +150,7 @@ theorem push_table6 {start : List ℕ} {K : ℕ} {step : List ℕ → ℕ × ℕ
       intro t ht
       rw [Array.size_push] at ht
       rcases Nat.lt_succ_iff_lt_or_eq.1 ht with ht | ht
-      · rw [CFSG.KC.G2Three.getD_push_lt start ht]
+      · rw [getD_push_lt start ht]
         exact hacc t ht
       · subst ht
         rw [CFSG.KC.G2Three.getD_push_eq]
@@ -222,8 +187,8 @@ theorem table6 {start : List ℕ} {mul : List ℕ → List ℕ → List ℕ} {ge
         (fun i => (PA i, PB i)))).getD t []) = true ∧
       pk ((build start mul gens ((List.range (n - 1)).map
         (fun i => (PA i, PB i)))).getD t []) = X t := by
-  have hBi := build_at6 hB hBm
-  obtain ⟨hC0, hCn, hSi⟩ := step_facts6 hS hSm
+  have hBi := BfsK.buildG_at hB hBm
+  obtain ⟨hC0, hCn, hSi⟩ := BfsK.stepG_facts hS hSm
   have hX := CFSG.KC.G2Three.sort_inj hT hTm
   generalize hPL : (List.range (n - 1)).map (fun i => (PA i, PB i)) = PL
   have hPLlen : PL.length = n - 1 := by rw [← hPL]; simp
@@ -410,8 +375,6 @@ theorem pow17920_pk {x : List ℕ} {A : ℕ} (hx : canon6 x = true ∧ pk x = A)
     canon6 (pow17920 x) = true ∧ pk (pow17920 x) = P17920 A :=
   pow2k_pk (mulE (mulE (pow2k_pk hx 5) (mulE hx hx)) hx) 9
 
-theorem finRange_three : List.finRange 3 = [0, 1, 2] := by decide
-
 theorem hypPred_eq {bc y : List ℕ} {BC Y Z0 Z1 Z2 Z0I Z1I Z2I : ℕ}
     (hb : canon6 bc = true ∧ pk bc = BC) (hy : canon6 y = true ∧ pk y = Y)
     (hz0 : (canon6 (zPair 0).1 = true ∧ pk (zPair 0).1 = Z0) ∧
@@ -490,3 +453,36 @@ theorem all_comm {l : List (List ℕ × List ℕ)} {a : List ℕ} {A : ℕ}
 end CFSG.KC.Sp62
 
 end
+
+namespace CFSG.KD.Sp6Cls
+open CFSG.KD.Sp62
+open CFSG.KC.Sp62
+open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
+
+public theorem comm_pk {a b : List ℕ} {A B : ℕ} (ha : canon6 a = true ∧ pk a = A)
+    (hb : canon6 b = true ∧ pk b = B) : commutes6 a b = Nat.beq (MULF A B) (MULF B A) := by
+  unfold commutes6
+  rw [beq_pk (mulE ha hb).1 (mulE hb ha).1, (mulE ha hb).2, (mulE hb ha).2]
+
+end CFSG.KD.Sp6Cls
+
+namespace CFSG.KC.YamakiBicom
+open CFSG.KC.Misc.Spec
+open Matrix
+
+public theorem bcPk_zero : pkMat 6 0 = 0 := by
+  ext i j
+  simp [pkMat]
+
+end CFSG.KC.YamakiBicom
+
+namespace CFSG.KC.YamakiBicom
+open CFSG.KC.Misc.Spec
+open Matrix
+
+public theorem bcPk_xor (a b : ℕ) : pkMat 6 (a ^^^ b) = pkMat 6 a + pkMat 6 b := by
+  ext i j
+  simp only [pkMat, Matrix.of_apply, Matrix.add_apply, Nat.testBit_xor]
+  cases a.testBit (6 * i.val + j.val) <;> cases b.testBit (6 * i.val + j.val) <;> decide
+
+end CFSG.KC.YamakiBicom

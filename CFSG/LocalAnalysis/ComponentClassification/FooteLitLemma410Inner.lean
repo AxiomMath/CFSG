@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P3Gen
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Bender
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -56,7 +59,7 @@ theorem exists_conj_le_centralizer_of_odd_isPGroup {O F W : Subgroup G} (hO : Od
     rw [← Subgroup.relIndex_mul_relIndex Q X D hQ'.1 hXD] at h2
     rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2 with h | h
     exacts [hQ'.2.2 h, hodd h]
-  obtain ⟨k, hkD, hk⟩ := exists_conj_le_of_isSylowOf hQD le_sup_left hFp
+  obtain ⟨k, hkD, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQD le_sup_left hFp
   exact ⟨k, hkD, (conjugate_le_of_forall hk).trans (hQ.le.trans inf_le_right)⟩
 
 theorem sup_eq_of_isSylowOf_of_sq_mem {V U O : Subgroup G} (hU : IsSylowOf 2 U V) (hOV : O ≤ V)
@@ -101,7 +104,7 @@ theorem exists_card_eight_le_inf_centralizer_of_isKleinFour
   have hNO : ∀ g ∈ normalizer (M : Set G), g ∈ normalizer (O : Set G) := fun g hg =>
     mem_normalizer_oddCoreIn hg
   have hW₀N : W₀ ≤ normalizer (M : Set G) := hW₀MC.trans (sup_le hMN hCN)
-  have hW₀2 : ∀ w ∈ W₀, w ^ 2 = 1 := fun w hw => sq_eq_one_of_isKleinFour hW₀ hw
+  have hW₀2 : ∀ w ∈ W₀, w ^ 2 = 1 := fun w hw => kleinFour_sq hW₀ hw
   have hW₀p : IsPGroup 2 W₀ := IsPGroup.of_card (n := 2) (by rw [hW₀.card_four]; norm_num)
   set V := (W₀ ⊔ M) ⊓ C with hVdef
   have hWM : ∀ x ∈ W₀ ⊔ M, ∃ w ∈ W₀, ∃ m ∈ M, x = w * m := by
@@ -128,7 +131,7 @@ theorem exists_card_eight_le_inf_centralizer_of_isKleinFour
   have hU2 : ∀ u ∈ U, u ^ 2 = 1 := by
     intro u hu
     have h1 := hsqV u (hU.le hu)
-    exact eq_one_of_mem_of_odd hUp (odd_card_oddCoreIn M) (pow_mem hu 2) h1
+    exact eq_one_of_pgroup_of_odd hUp (odd_card_oddCoreIn M) (pow_mem hu 2) h1
   obtain ⟨F₀, hF₀C, hF₀U, hF₀2, hF₀8⟩ : ∃ F₀ : Subgroup G, F₀ ≤ C ∧
       (∀ f ∈ F₀, ∀ u ∈ U, f * u = u * f) ∧ (∀ x ∈ F₀, x ^ 2 = 1) ∧ Nat.card F₀ = 8 := by
     have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hU2 ha hb
@@ -186,7 +189,7 @@ theorem exists_card_eight_le_inf_centralizer_of_isKleinFour
       refine mem_inf.mpr ⟨?_, hc⟩
       have h1 : c = m⁻¹ * (m * c) := by group
       rw [h1]
-      exact mul_mem (mem_sup_right (inv_mem hm)) (mem_sup_left hw)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hm)) (Subgroup.mem_sup_left hw)
     obtain ⟨u, hu, o, ho, rfl⟩ : ∃ u ∈ U, ∃ o ∈ O, u * o = c := by
       have h1 : c ∈ ((U : Set G) * O) := by
         rw [← coe_mul_of_left_le_normalizer_right U O hUOn, hUO]
@@ -217,8 +220,8 @@ theorem exists_card_eight_le_inf_centralizer_of_isKleinFour
     hF₀p hW₀p hW₀O hwF
   have hkC : k ∈ C := (sup_le hF₀C hOC) hk
   refine ⟨conjugate F₀ k, le_inf (fun x hx => ?_) hkF, sq_eq_one_of_mem_conjugate hF₀2 k,
-    by rw [card_conjugate_eq_card, hF₀8]⟩
-  rw [mem_conjugate_iff] at hx
+    by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF₀8]⟩
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 : k⁻¹ * (k * x * k⁻¹) * k = x := by group
   rw [← h1]
   exact mul_mem (mul_mem (inv_mem hkC) (hF₀C hx)) hkC
@@ -253,7 +256,7 @@ theorem exists_isKleinFour_le_inf_sup
       rintro _ ⟨x, hx, rfl⟩
       have hx2 : x * x = 1 := Subtype.ext (by
         rw [Subgroup.coe_mul, OneMemClass.coe_one, ← sq]
-        exact sq_eq_one_of_isKleinFour hW hx)
+        exact kleinFour_sq hW hx)
       rw [← map_mul, hx2, map_one]
     obtain ⟨φ, ⟨x, hx, rfl⟩, hφ1, hφI⟩ := hFI _ h.footeFamilyType W' hW'2 hW'4
     refine ⟨x, hx, fun h1 => hφ1 ?_, mem_sup_of_footeAct_mem_range ε hφI⟩

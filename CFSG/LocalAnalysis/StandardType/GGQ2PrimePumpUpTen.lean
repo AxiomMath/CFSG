@@ -12,6 +12,7 @@ import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Open.StatedZModTwo
 import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentModel
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -48,50 +49,6 @@ private theorem false_of_ten_rep {X : Type*} [Group X] {F V : Type*} [Field F] [
   have hp' : ι p ∈ P.map ι := mem_map_of_mem ι hp
   rw [hbot] at hp'
   exact mem_bot.2 (hι ((mem_bot.1 hp').trans (map_one ι).symm))
-
-private theorem inner_of_card_outer_dvd_two {L : Type*} [Group L] [Finite L]
-    (hL : Nat.card (Outer L) ∣ 2) {ζ : MulAut L} (hζ : ζ ^ 3 = 1) {Q : Subgroup (MulAut L)}
-    (hQ : Nat.card Q = 4) (hζQ : ζ ∈ normalizer (Q : Set (MulAut L)))
-    (hfpf : ∀ q ∈ Q, ζ * q * ζ⁻¹ = q → q = 1) : ζ ∈ inner L ∧ Q ≤ inner L := by
-  have : Finite (MulAut L) :=
-    Finite.of_injective (fun e : MulAut L => (e : L → L)) fun a b h => MulEquiv.ext (congrFun h)
-  set π := QuotientGroup.mk' (inner L)
-  have hπ : ∀ g, π g = 1 ↔ g ∈ inner L := fun g => QuotientGroup.eq_one_iff g
-  refine ⟨?_, ?_⟩
-  · have h3 : π ζ ^ 3 = 1 := by rw [← map_pow, hζ, map_one]
-    have h2 : π ζ ^ 2 = 1 :=
-      orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_natCard (π ζ)).trans hL)
-    have h1 : π ζ = 1 := by
-      have : π ζ = π ζ ^ 3 * (π ζ ^ 2)⁻¹ := by group
-      rw [this, h3, h2, inv_one, one_mul]
-    exact (hπ ζ).1 h1
-  · let πQ : Q →* Outer L := π.comp Q.subtype
-    have hkr := Subgroup.card_ker_mul_card_range πQ
-    have hrange : Nat.card πQ.range ∣ 2 := (card_subgroup_dvd_card _).trans hL
-    have hmemker : ∀ q : Q, q ∈ πQ.ker ↔ (q : MulAut L) ∈ inner L := fun q => hπ q
-    rw [hQ] at hkr
-    have hker : Nat.card πQ.ker = 4 ∨ Nat.card πQ.ker = 2 := by
-      rcases (Nat.dvd_prime Nat.prime_two).1 hrange with h | h <;> rw [h] at hkr <;> omega
-    rcases hker with h4 | h2
-    · have htop : πQ.ker = ⊤ := Subgroup.eq_top_of_card_eq _ (h4.trans hQ.symm)
-      intro q hq
-      exact (hmemker ⟨q, hq⟩).1 (htop ▸ mem_top _)
-    · exfalso
-      obtain ⟨x, hx1, hxu⟩ := (Nat.card_eq_two_iff' (1 : πQ.ker)).1 h2
-      have hxinn : ((x : Q) : MulAut L) ∈ inner L := (hmemker x).1 x.2
-      set q : MulAut L := ((x : Q) : MulAut L)
-      have hqQ : q ∈ Q := (x : Q).2
-      have hq1 : q ≠ 1 := fun h => hx1 (Subtype.ext (Subtype.ext h))
-      have hq'Q : ζ * q * ζ⁻¹ ∈ Q := (mem_normalizer_iff.1 hζQ q).1 hqQ
-      have hq'inn : ζ * q * ζ⁻¹ ∈ inner L := (inner_normal L).conj_mem q hxinn ζ
-      let x' : πQ.ker := ⟨⟨ζ * q * ζ⁻¹, hq'Q⟩, (hmemker _).2 hq'inn⟩
-      have hx'1 : x' ≠ 1 := fun h => hq1 (by
-        have h' : ζ * q * ζ⁻¹ = 1 := congrArg (fun u : πQ.ker => ((u : Q) : MulAut L)) h
-        calc q = ζ⁻¹ * (ζ * q * ζ⁻¹) * ζ := by group
-          _ = 1 := by rw [h']; group)
-      have hxx : x' = x := hxu x' hx'1
-      have hfix : ζ * q * ζ⁻¹ = q := congrArg (fun u : πQ.ker => ((u : Q) : MulAut L)) hxx
-      exact hq1 (hfpf q hqQ hfix)
 
 private theorem card_outer_dvd_two_of_ten {L : Type} [Group L]
     (h : StatedClassicalModel L .PSp 5 2 1 ∨ StatedClassicalModel L .POmegaMinus 5 2 1) :
@@ -158,8 +115,8 @@ theorem pumpUpTenInput_holds : PumpUpTenInput := by
     obtain ⟨-, hc | ⟨h0, -⟩⟩ := h.Wk_model
     · exact hc
     · omega
-  have : IsSimpleGroup W := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWcl
-  have : IsSimpleGroup Wk := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWkcl
+  have : IsSimpleGroup W := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWcl
+  have : IsSimpleGroup Wk := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWkcl
   have hWc : Nat.card W = 13685760 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hWcl
   have hWkc : Nat.card Wk = 25920 :=
@@ -167,7 +124,7 @@ theorem pumpUpTenInput_holds : PumpUpTenInput := by
   have hone : ∀ {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y], ¬ (Nat.card Y).Prime →
       ∀ a : Y, (∀ b, a * b = b * a) → a = 1 := fun hY a ha => by
     have ha' : a ∈ center _ := mem_center_iff.2 fun b => (ha b).symm
-    rwa [CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup hY, mem_bot] at ha'
+    rwa [ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime hY, mem_bot] at ha'
   have hnp : ∀ {n : ℕ}, 3 ∣ n → n ≠ 3 → ¬ n.Prime := fun {n} h3 hn3 hp => by
     rcases hp.eq_one_or_self_of_dvd 3 h3 with h | h
     · norm_num at h

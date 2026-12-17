@@ -2,13 +2,15 @@ module
 
 public import Certificates.Data.CFSGNative.PSL3Four.Basic
 import CFSG.Certificates.Kernel.Spor.BfsReplay
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.KC.L34KSnd
 
 open CFSG.PSL3Four.Native
-open CFSG.KS.BfsReplay (forIn_range'_yield push_lt push_eq)
+open CFSG.KS.BfsReplay (push_lt push_eq)
 
 private abbrev DSt (β : Type) := Array Tab × Array β × Std.HashMap Tab Nat
 

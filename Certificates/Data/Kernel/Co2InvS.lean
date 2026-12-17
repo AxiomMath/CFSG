@@ -172,3 +172,24 @@ open CFSG.KC.Loop
 end CFSG.KC.Co2InvS
 
 end
+
+namespace CFSG.KC.Co2InvS
+
+public theorem andK_eq (a b : Bool) : andK a b = (a && b) := by
+  cases a <;> rfl
+
+end CFSG.KC.Co2InvS
+
+namespace CFSG.KC.Co2InvS
+
+public theorem notK_eq (b : Bool) : notK b = !b := by
+  cases b <;> rfl
+
+end CFSG.KC.Co2InvS
+
+namespace CFSG.KC.Co2InvS
+
+public theorem letB_eq (y : Nat) (k : Nat → Bool) : letB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.Co2InvS

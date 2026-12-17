@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c11Cl
 public import CFSG.Quasithin.EmptyFaithful.R3c12Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,7 +75,7 @@ theorem clConfig_of_ctx2 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G} (h113 : 
     have hkZ : (k : ↥L) ∈ Z := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V₂ := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   have hVbar4 : Nat.card Vbar = 4 := by
@@ -95,7 +96,7 @@ theorem clConfig_of_ctx2 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G} (h113 : 
     have hlQ : (l : G) ∈ Q := Subgroup.mem_subgroupOf.mp hl
     have hlV : (l : G) ∈ Subgroup.normalizer (V₂ : Set G) := hQV hlQ
     have hlV' : l ∈ Subgroup.normalizer ((V₂.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      (SBc2.mem_normalizer_subgroupOf_iff hVL l).mpr hlV
+      (kg7One_mem_normalizer_iff hVL l).mpr hlV
     refine A4.mem_normalizer_of_conj_mem fun vbar hvbar => ?_
     obtain ⟨a, ha, rfl⟩ := hvbar
     refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlV' a).mp ha, ?_⟩

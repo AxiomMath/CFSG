@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S19LTr
 public import CFSG.ClassicalInvolution.AschTight.S19QTSign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem mul_pow_mul_inv_mem {N : Subgroup G} {o d : G} (ho : o ∈ N)
-    (hd : d ∈ Subgroup.normalizer (N : Set G)) (n : ℕ) : (o * d) ^ n * (d ^ n)⁻¹ ∈ N := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hdn : d ^ n ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hd n
-    have h1 : d ^ n * o * (d ^ n)⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp hdn o).mp ho
-    have e : (o * d) ^ (n + 1) * (d ^ (n + 1))⁻¹ =
-        ((o * d) ^ n * (d ^ n)⁻¹) * (d ^ n * o * (d ^ n)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact N.mul_mem ih h1
 
 omit [Group G] in
 theorem pow_four_eq {M : Type} [Monoid M] (d : M) : d ^ 4 = d * d * d * d := by

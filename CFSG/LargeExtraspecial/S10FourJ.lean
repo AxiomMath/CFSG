@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S10FourI
 public import CFSG.LargeExtraspecial.S10Dec
 public import CFSG.LargeExtraspecial.S10FourF
 public import CFSG.LargeExtraspecial.S10SixA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -52,8 +55,8 @@ theorem StronglyClosedL.mem_Vt_of_mem_clSub_inf_Wt (hSC : StronglyClosedL S g t)
       ∃ hzR : z ∈ Rbar S g t, F.π ⟨z, hzR⟩ = γ := by
     intro γ hγ
     obtain ⟨l, hl, hπl⟩ := F.exists_Lbar_of_stab hγ
-    obtain ⟨a', ha', z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute
-      (fun p hp q hq => Lbar_comm S haQ (Subgroup.mem_inf.mp hp).1 (Subgroup.mem_inf.mp hq).1)
+    obtain ⟨a', ha', z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+      (fun p hp q hq => Setting.Lbar_comm S haQ (Subgroup.mem_inf.mp hp).1 (Subgroup.mem_inf.mp hq).1)
       (hLZ hl)
     have ha'R : a' ∈ Rbar S g t := Nbar_le_Rbar (Subgroup.mem_inf.mp ha').2
     have hzR : z ∈ Rbar S g t := Lbar_le_Rbar X.ht (Subgroup.mem_inf.mp hz).1
@@ -95,9 +98,9 @@ theorem StronglyClosedL.mem_Vt_of_mem_clSub_inf_Wt (hSC : StronglyClosedL S g t)
   have hV₂c : (V₂ : S.Qt) ∈ (ZMod 2) ∙ S.cl ((h : G) * g * S.z * ((h : G) * g)⁻¹) := by
     have := Lbar_apply_sub_mem_span' (conj_mem_QG' S h.2 haQ) hw₁c (Subgroup.mem_inf.mp hz₂).2
     simpa [hV₂, coe_resV_apply] using this
-  rcases mem_span_singleton_zmod2.mp hV₂a with h1 | h1
+  rcases mem_span_singleton_iff.mp hV₂a with h1 | h1
   · exact hV₂0 h1
-  rcases mem_span_singleton_zmod2.mp hV₂c with h2 | h2
+  rcases mem_span_singleton_iff.mp hV₂c with h2 | h2
   · exact hV₂0 h2
   exact hca (by rw [← h2, h1]; exact Submodule.mem_span_singleton_self _)
 

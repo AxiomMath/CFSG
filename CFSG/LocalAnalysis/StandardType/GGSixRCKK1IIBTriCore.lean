@@ -175,7 +175,7 @@ theorem rckTriC_hQ
       (twistedDatum σ).rootGroup (highRoot .G2) := by
   have hchar : CharP F 2 := by
     have : Fintype F := Fintype.ofFinite F
-    have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have h0 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hF.2.1, ← pow_mul] at h0
     rw [Nat.cast_pow, Nat.cast_ofNat] at h0
     have hg : g * 3 ≠ 0 := by have := hF.1; omega

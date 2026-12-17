@@ -21,6 +21,6 @@ theorem signalizerTrivialJ4_holds : SignalizerTrivialJ4 := by
     e.trans ((CFSG.Sporadic.Bridge.J4.nonempty_mulEquiv.some).symm.trans
       (seedEquiv j4Facts.mat))
   exact signalizerTrivialOn_of_d2Heis (by norm_num) d2HeisLocalAt_J4 (signalizerAutAt_jFour rfl)
-    ⟨e⟩ (@center_eq_bot_of_mulEquiv K _ J (Subgroup.toGroup J) eKJ center_J)
+    ⟨e⟩ (@center_eq_bot_of_mulEquiv K _ J (Subgroup.toGroup J) eKJ Quasithin.H13.KGT3J4.center_J_eq_bot)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial

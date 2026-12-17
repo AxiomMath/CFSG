@@ -2,7 +2,11 @@ module
 
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.OrderOfElement
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.NormNum.GCD
 
 public section
@@ -57,10 +61,10 @@ theorem commutator_exchange_second
 theorem support_gt_min_of_even_order
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (m : ℕ)
-    (hmin : ∀ g : Perm X, g ∈ P → g ≠ 1 → m ≤ g.support.card)
-    (hno : ∀ g : Perm X, g ∈ P → orderOf g = 2 → g.support.card ≠ m)
+    (hmin : ∀ g : Perm X, g ∈ P → g ≠ 1 → m ≤ g.supportFinset.card)
+    (hno : ∀ g : Perm X, g ∈ P → orderOf g = 2 → g.supportFinset.card ≠ m)
     {w : Perm X} (hw : w ∈ P) (heven : 2 ∣ orderOf w) :
-    m + 1 ≤ w.support.card := by
+    m + 1 ≤ w.supportFinset.card := by
   let u := w ^ (orderOf w / 2)
   have huorder : orderOf u = 2 :=
     orderOf_pow_orderOf_div (ne_of_gt (orderOf_pos w)) heven
@@ -69,7 +73,7 @@ theorem support_gt_min_of_even_order
     intro heq
     rw [heq, orderOf_one] at huorder
     omega
-  have hle : u.support.card ≤ w.support.card := Finset.card_le_card (Perm.support_pow_le w _)
+  have hle : u.supportFinset.card ≤ w.supportFinset.card := Finset.card_le_card (Perm.supportFinset_pow_subset w _)
   have hlow := hmin u huP hune
   have hneq := hno u huP huorder
   omega

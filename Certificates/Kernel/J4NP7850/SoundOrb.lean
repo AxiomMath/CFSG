@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.J4NP7850.Checks
 public import CFSG.Certificates.Kernel.J4NP7850.Spec
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4KW3
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +24,7 @@ theorem actP_go (T c : Nat) : ∀ n : Nat,
   | 0 => rfl
   | n + 1 => by
     change Bool.rec (motive := fun _ => Nat) _ _ (Nat.beq (Nat.land (Nat.shiftRight c n) 1) 1) = _
-    rw [land_shiftRight_one, rowsXor_succ, ← actP_go T c n]
+    rw [CFSG.beq_bit, rowsXor_succ, ← actP_go T c n]
     cases c.testBit n
     · exact (Nat.xor_zero _).symm
     · rfl
@@ -39,14 +42,6 @@ theorem rowsXor_congr {r r' : Nat → Nat} (h : ∀ j < 11, r j = r' j) (c : Nat
       rw [rowsXor_succ, rowsXor_succ, ih (by omega), h m (by omega)]
   exact key 11 le_rfl
 
-theorem rowsXor_xor (r : Nat → Nat) : ∀ (m x y : Nat),
-    rowsXor r m (x ^^^ y) = rowsXor r m x ^^^ rowsXor r m y
-  | 0, x, y => by rw [rowsXor_zero, rowsXor_zero, rowsXor_zero, Nat.zero_xor]
-  | m + 1, x, y => by
-    rw [rowsXor_succ, rowsXor_succ, rowsXor_succ, rowsXor_xor r m x y, Nat.testBit_xor]
-    cases x.testBit m <;> cases y.testBit m <;>
-      simp [Nat.xor_assoc, Nat.xor_comm, Nat.xor_left_comm]
-
 theorem lanes_TP7850 : ∀ i < 6, ∀ j < 11,
     laneP (TP7850.getD i 0) j = letterRow (letters.getD i 0) j := by decide +kernel
 
@@ -60,7 +55,7 @@ theorem actP_lt (T c : Nat) : actP T c < 2048 := by
   exact rowsXor_lt (fun j _ => Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)) le_rfl c
 
 theorem actP_xor (T x y : Nat) : actP T (x ^^^ y) = actP T x ^^^ actP T y := by
-  rw [actP_eq_rowsXor, actP_eq_rowsXor, actP_eq_rowsXor, rowsXor_xor]
+  rw [actP_eq_rowsXor, actP_eq_rowsXor, actP_eq_rowsXor, QT.rowsXor_xor]
 
 @[expose] noncomputable def wElt (wd : List Nat) : J := (wd.map fun i => XJ (letters.getD i 0)).prod
 
@@ -167,26 +162,6 @@ theorem mem_conjMasks_iff (hM : MatFacts) {Y : Subgroup J}
       group
     exact CFSG.Quasithin.J4Loc.eta_inj' hM hc (wimgP_lt wd hdl) e2
 
-theorem c7850_card_le_of_cosets {G : Type*} [Group G] [Finite G] {H N : Subgroup G}
-    (hNH : N ≤ H) {n : ℕ} (h : Fin n → G) (hh : ∀ i, h i ∈ H)
-    (hinj : ∀ i j, (h i)⁻¹ * h j ∈ N → i = j) : n * Nat.card N ≤ Nat.card H := by
-  let f : Fin n → ↥H ⧸ N.subgroupOf H := fun i => QuotientGroup.mk ⟨h i, hh i⟩
-  have hf : Function.Injective f := by
-    intro i j hij
-    apply hinj
-    have h1 := QuotientGroup.eq.mp hij
-    have h2 := Subgroup.mem_subgroupOf.mp h1
-    simpa using h2
-  have hn : n ≤ (N.subgroupOf H).index := by
-    have := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_fin] at this
-  have hNcard : Nat.card ↥(N.subgroupOf H) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv
-  have hci := Subgroup.card_mul_index (N.subgroupOf H)
-  rw [hNcard] at hci
-  rw [← hci, mul_comm]
-  exact Nat.mul_le_mul_left _ hn
-
 theorem indK_eq_of_mem {l l' : List Nat} (h : ∀ c, c ∈ l ↔ c ∈ l') : indK l = indK l' :=
   Nat.eq_of_testBit_eq fun c => by
     rw [Bool.eq_iff_iff, indK_testBit, indK_testBit]
@@ -214,11 +189,11 @@ theorem orb_sound (hM : MatFacts)
   have hL := c7850_orbLen
   generalize w = W at hO hL
   obtain ⟨hlet, hkeys⟩ := orbK_spec hO
-  have hlen : W.length = 759 := beq_iff.mp hL
+  have hlen : W.length = 759 := CFSG.beq_eq_true.mp hL
   have hnd : (W.map (orbKey TP7850 y8Bk)).Nodup := hkeys.imp ne_of_lt
   let wd : Fin 759 → List Nat := fun i => W[i.1]'(by rw [hlen]; exact i.2)
   have hwd : ∀ i, ∀ l ∈ wd i, l < 6 := fun i => hlet _ (List.getElem_mem _)
-  refine c7850_card_le_of_cosets inf_le_left (fun i => wElt (wd i)) (fun i => wElt_mem (hwd i)) ?_
+  refine CFSG.mul_card_le_of_inv_mul_mem inf_le_left (fun i => wElt (wd i)) (fun i => wElt_mem (hwd i)) ?_
   intro i j hij
   have hn : (wElt (wd i))⁻¹ * wElt (wd j) ∈ Subgroup.normalizer (Y : Set J) := hij.2
   generalize ha : wElt (wd i) = a at hn

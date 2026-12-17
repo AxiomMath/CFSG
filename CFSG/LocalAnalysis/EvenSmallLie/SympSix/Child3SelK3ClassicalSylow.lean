@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,19 +24,6 @@ theorem mem_zpowers_of_orderOf_eq_three [Finite T] {a y : T} (ha : orderOf a = 3
     · exact one_mem _
     · exact mem_zpowers _
     · exact pow_mem (mem_zpowers _) 2
-
-theorem centralizer_pow_two_of_pow_three {g : T} (hg : g ^ 3 = 1) :
-    centralizer ({g ^ 2} : Set T) = centralizer ({g} : Set T) := by
-  apply le_antisymm
-  · intro z hz
-    rw [mem_centralizer_singleton_iff] at hz ⊢
-    have h4 : g = (g ^ 2) ^ 2 := by
-      rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, hg, one_mul]
-    rw [h4]
-    exact (Commute.pow_left hz.symm 2).eq.symm
-  · intro z hz
-    rw [mem_centralizer_singleton_iff] at hz ⊢
-    exact (Commute.pow_left hz.symm 2).eq.symm
 
 theorem card_zpowers_sup_zpowers [Finite T] {a b : T} (ha : orderOf a = 3) (hb : orderOf b = 3)
     (hab : Commute a b) (hb' : b ∉ zpowers a) : Nat.card ↥(zpowers a ⊔ zpowers b) = 9 := by
@@ -104,17 +92,17 @@ theorem four_dvd_card_centralizer_of_sylow [Finite T] (h9 : 9 ∣ Nat.card T)
   · rw [← hmn, mul_one, orderOf_one] at hy3
     omega
   · rwa [one_mul]
-  · rwa [one_mul, centralizer_pow_two_of_pow_three hb3]
+  · rwa [one_mul, cen_sq_eq hb3]
   · rwa [mul_one]
   · exact hCab
   · have : a * b ^ 2 = (a ^ 2 * b) ^ 2 := by
       rw [(hab.pow_left 2).mul_pow, ← pow_mul]
       congr 1
       rw [show 2 * 2 = 3 + 1 by rfl, pow_add, ha3, one_mul, pow_one]
-    rwa [this, centralizer_pow_two_of_pow_three ha2b3]
-  · rwa [mul_one, centralizer_pow_two_of_pow_three ha3]
+    rwa [this, cen_sq_eq ha2b3]
+  · rwa [mul_one, cen_sq_eq ha3]
   · exact hCa2b
   · have : a ^ 2 * b ^ 2 = (a * b) ^ 2 := by rw [hab.mul_pow]
-    rwa [this, centralizer_pow_two_of_pow_three hab3]
+    rwa [this, cen_sq_eq hab3]
 
 end CFSG.EvenSmallLie.Child3.SelK3Classical

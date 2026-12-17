@@ -15,10 +15,6 @@ open CFSG.Sporadic.Schreier.Co3 CFSG.HardMathSupport.Timmesfeld.SporadicBalance.
 open CFSG.Monster.B.Co2 (permOfArr)
 open CFSG.RankThree.Native (permsA)
 
-theorem getS_mem {L : List ℕ} {t : ℕ} (ht : t < L.length) : getS L t ∈ L := by
-  rw [getS_eq, List.getD_eq_getElem _ _ ht]
-  exact List.getElem_mem ht
-
 theorem card_filter_list {L : List ℕ} (hL : L.Nodup) (hlt : ∀ y ∈ L, y < 276) (P : ℕ → Bool) :
     (Finset.univ.filter fun y : Fin 276 => y.val ∈ L ∧ P y.val = true).card = (L.filter P).length := by
   rw [← List.toFinset_card_of_nodup (hL.filter P)]
@@ -110,11 +106,8 @@ theorem img_cap {i : ℕ} (hi : i < 15)
     {g : Equiv.Perm (Fin 276)} (hg : g ∈ stabB CB bB i) : g (bB i) ∈ FBs ∩ DelB i :=
   Finset.mem_inter.2 ⟨(perm_F hg.1 _).2 (bB_mem hi), img_Del (by omega) g (stab_CB_le (by omega) hg)⟩
 
-theorem capFacts : allN 6 (fun i => capK (getS CFSG.KD.Co3Cent.DB i) (BB.take 15)
-    (getS [15, 14, 9, 6, 2, 1] i)) = true := ch17370_cap
-
 theorem card_cap {i : ℕ} (hi : i < 6) : (FBs ∩ DelB i).card = getS [15, 14, 9, 6, 2, 1] i := by
-  have h := capK_sound (allN_spec capFacts i hi)
+  have h := capK_sound (allN_spec CFSG.KD.Co3Cent.ch17370_cap i hi)
   rw [← h, ← card_filter_list nodupF ltF]
   congr 1
   ext y
@@ -148,7 +141,7 @@ theorem uq_facts {t : ℕ} (ht : t < 14) : uq t ∈ Gv SB MB 14 1 ∧ uq t (bB 1
     (FBs.filter fun r => (uq t)⁻¹ r ∈ DelB 2).card = getS DG t := by
   obtain ⟨hl, hb, hp, hc⟩ := degK_sound (allN_spec degFacts.1 t ht)
   have hpr := wvB_prep hl
-  have hinv := prep_inv hp hpr
+  have hinv := Suz27216.suzPrep_inv hp hpr
   refine ⟨wvB_mem hl, Fin.ext ?_, ?_⟩
   · have e : pg 9 (mask 9) (posWordK 276 9 (getS SB) (getLs UQ t)) (getS BB 1) = getS BB (t + 1) := hb
     change ((uq t) (bB 1) : ℕ) = getS BB (t + 1)
@@ -352,11 +345,11 @@ theorem lvl4
     exact h1
   have hlen : UE.length = 12 := by
     have := Nat.eq_of_beq_eq_true l4Facts.2.2.2.2.2.2.1
-    rwa [lenS_eq] at this
-  have hmem : getS UE s ∈ UE := getS_mem (by rw [hlen]; exact hs12)
+    rwa [CFSG.KC.OrbRow.cent_lenS] at this
+  have hmem : getS UE s ∈ UE := CFSG.KC.OrbRow.cent_getS_mem (by rw [hlen]; exact hs12)
   by_cases hid : getS UE s = pidn 276 9
   · rw [hid] at hpg
-    have hg1 : g = 1 := CFSG.KC.OrbRow.prep_unique hpg prep_one
+    have hg1 : g = 1 := Suz27216.suzPrep_eq hpg prep_one
     rw [hg1] at h162
     exact b4_val (congrArg Fin.val h162)
   · have hf := ncAllK_sound l4Facts.2.2.2.2.2.2.2.2 _ hmem hid

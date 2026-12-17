@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeGrp
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,20 +14,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-private lemma s763H_conj_commutator_self {u x : G} (hu : u * u = 1) :
-    u * ⁅x, u⁆ * u⁻¹ = ⁅x, u⁆⁻¹ := by
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_left hu
-  have hb : ⁅x, u⁆ = x * u * x⁻¹ * u := by
-    rw [commutatorElement_def, huinv]
-  rw [hb, huinv]
-  have hL : u * (x * u * x⁻¹ * u) * u = u * x * u * x⁻¹ := by
-    calc u * (x * u * x⁻¹ * u) * u = u * x * u * x⁻¹ * (u * u) := by group
-      _ = u * x * u * x⁻¹ := by rw [hu, mul_one]
-  have hR : (x * u * x⁻¹ * u)⁻¹ = u * x * u * x⁻¹ := by
-    rw [show (x * u * x⁻¹ * u)⁻¹ = u⁻¹ * x * u⁻¹ * x⁻¹ by group]
-    rw [huinv]
-  rw [hL, hR]
 
 private lemma s763H_conj_eq_inv_commutator_mul (c u : G) :
     u * c * u⁻¹ = ⁅c, u⁆⁻¹ * c := by
@@ -104,30 +93,6 @@ theorem relIndex_centralizer_le_card_commutator [Finite G] {Q : Subgroup G} {a :
   rw [hcard]
   exact Nat.card_le_card_of_injective f hf
 
-theorem card_sup_le_of_commute [Finite G] {H K : Subgroup G}
-    (hHK : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    Nat.card (H ⊔ K : Subgroup G) ≤ Nat.card H * Nat.card K := by
-  have hle : H ≤ Subgroup.normalizer (K : Set G) := by
-    refine (show H ≤ Subgroup.centralizer (K : Set G) from ?_).trans
-      (Subgroup.centralizer_le_normalizer (K : Set G))
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact (hHK x hx y hy).symm
-  have hcoe : (↑(H ⊔ K) : Set G) = ↑H * ↑K :=
-    Subgroup.coe_mul_of_left_le_normalizer_right H K hle
-  let f : ↥H × ↥K → ↥(H ⊔ K) :=
-    fun p => ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Surjective f := by
-    intro z
-    have hz : (z : G) ∈ (↑H : Set G) * ↑K := by
-      rw [← hcoe]; exact z.2
-    rw [Set.mem_mul] at hz
-    obtain ⟨x, hx, y, hy, hxy⟩ := hz
-    exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), Subtype.ext hxy⟩
-  have h := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_prod] at h
-
 theorem PInvol.inf_centralizer_le_sup_zpowers [Finite G] {p : ℕ} {Q : Subgroup G} {u : G}
     (h : PInvol p Q u) (h1 : InvertedSmall p Q u) {a : G} (haQ : a ∈ Q) (ha1 : a ≠ 1)
     (hua : u * a * u⁻¹ = a⁻¹) :
@@ -146,7 +111,7 @@ theorem PInvol.inf_centralizer_le_sup_zpowers [Finite G] {p : ℕ} {Q : Subgroup
       (Subgroup.mem_normalizer_iff.mp h.mem_normalizer (c⁻¹)).mp (Q.inv_mem hcQ)
     rw [hb_eq]
     exact Q.mul_mem hcQ hux
-  have hbInv : u * b * u⁻¹ = b⁻¹ := s763H_conj_commutator_self h.sq_eq_one
+  have hbInv : u * b * u⁻¹ = b⁻¹ := w16g_conj_commutator_self_inv h.sq_eq_one
   have hbComm : b * a = a * b := by
     have hua' : u * a * u = a⁻¹ := by simpa [huinv] using hua
     have h_ua : u * a = a⁻¹ * u := by
@@ -290,7 +255,7 @@ theorem PInvol.card_le_of_not_commutative [Finite G] {p : ℕ} {Q : Subgroup G} 
     change ⁅a, y⁆ = 1
     rw [h1a]
     simp [commutatorElement_def]
-  have hua : u * a * u⁻¹ = a⁻¹ := s763H_conj_commutator_self h.sq_eq_one
+  have hua : u * a * u⁻¹ = a⁻¹ := w16g_conj_commutator_self_inv h.sq_eq_one
   have hcard_a_le : Nat.card (Subgroup.zpowers a) ≤ p := by
     rw [Nat.card_zpowers]
     exact Nat.le_of_dvd h.prime.pos (orderOf_dvd_of_pow_eq_one (h.exp a haQ))
@@ -307,7 +272,7 @@ theorem PInvol.card_le_of_not_commutative [Finite G] {p : ℕ} {Q : Subgroup G} 
       Subgroup.card_le_of_le hinf
     have h2' : Nat.card (⁅Q, Q⁆ ⊔ Subgroup.zpowers a : Subgroup G) ≤
         Nat.card (⁅Q, Q⁆ : Subgroup G) * Nat.card (Subgroup.zpowers a) := by
-      refine card_sup_le_of_commute ?_
+      refine natCard_sup_le_mul_of_commute ?_
       intro s hs t ht
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
       exact hDcent s hs (a ^ i) (Subgroup.zpow_mem Q haQ i)

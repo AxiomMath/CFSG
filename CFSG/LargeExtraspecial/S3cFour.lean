@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S3cSetting
 public import CFSG.LargeExtraspecial.S3bElevenFix
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ theorem q_eq_one_of_mem_LbarLin_of_eq_eichler {g : G} (haQ : g * S.z * g⁻¹ �
     apply ht1
     rw [htu, (eichler_eq_one_iff S.q_nondegenerate ha0 haq hau).mpr hu]
   have htypes := eichler_type_of_not_mem_span S.q_nondegenerate ha0 haq hau hu
-  rcases zmod2_eq_zero_or_eq_one (S.q u) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (S.q u) with h | h
   · exfalso
     obtain ⟨s, hs, rfl⟩ := S.mem_LbarLin_iff.mp ht
     obtain ⟨y, hy, rfl⟩ := S.mem_Lbar_iff.mp hs
@@ -83,7 +84,7 @@ theorem exists_polar_cl_eq_one {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : 
     ∃ v, polar S.q (S.cl (g * S.z * g⁻¹)) v = 1 := by
   obtain ⟨v, hv⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero S.q_nondegenerate
     (S.cl_conj_z_ne_zero haQ hne)
-  exact ⟨v, zmod2_eq_one_of_ne_zero hv⟩
+  exact ⟨v, zmod_two_eq_one hv⟩
 
 theorem finrank_clSub_of_irreducible (hTI : WeaklyClosedTITransitive.{u}) (hn : 3 ≤ S.width)
     {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ ≠ S.z) (hno : ¬ S.HasTypeAInL g)
@@ -118,7 +119,7 @@ theorem Lbar_inf_pointRadical_of_width_eq_four (hTI : WeaklyClosedTITransitive.{
     intro c hc h0
     apply hc
     funext i
-    rw [← hrepr c i, h0, map_zero, Finsupp.zero_apply, Pi.zero_apply]
+    rw [← hrepr c i, h0, map_zero, zero_apply, Pi.zero_apply]
   have e : ∀ (c : Fin 3 → ZMod 2), c ≠ 0 → C.sOf (c 0 • b 0 + c 1 • b 1 + c 2 • b 2) ≠ 1 :=
     fun c hc => hne1 _ (hnz c hc)
   refine S.false_of_three_mem_pointRadical haQ hne hno (C.sOf_mem (b 0)) (C.sOf_mem (b 1))

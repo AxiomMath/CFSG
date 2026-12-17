@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M23
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M12
 public import Certificates.Certificate260401
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,24 +15,9 @@ namespace CFSG.Quasithin.B45Mat
 
 open CFSG.QuasithinUnique.Setup.X1 CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier CFSG.Blueprint
 
-theorem gen_witnesses :
-    genWitOK NativeSporadic.M24 m24rl m24a m24b m24GenTab = true ∧
-    genWitOK NativeSporadic.M23 m23rl m23GenA m23GenB m23GenTab = true ∧
-    genWitOK NativeSporadic.M22 m22rl m22a m22b m22GenTab = true ∧
-    genWitOK NativeSporadic.M12 m12rl m12a m12b m12GenTab = true := by
-  obtain ⟨h1, h2, h3, h4⟩ := Certificates.certificate260401
-  exact ⟨h1, h2, h3, h4⟩
-
 section Witness
 
 variable {n : ℕ} (H : Subgroup (Equiv.Perm (Fin n)))
-
-theorem sq_eq_one_of_mem_zpowers {G : Type*} [Group G] {x : G} (hx : x * x = 1) :
-    ∀ y ∈ Subgroup.zpowers x, y * y = 1 := by
-  intro y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rw [← zpow_add, ← two_mul, zpow_mul, h2, one_zpow]
 
 theorem gen3_of_witnesses (Rl : List ↥H) (a b : ↥H)
     (hgen : Subgroup.closure ({a, b} : Set ↥H) = ⊤)
@@ -85,19 +73,19 @@ end Witness
 theorem m24_gen3 :
     ∀ x : S24, x * x = 1 → x ≠ 1 →
       ∃ cs : List S24, cs.length = 3 ∧ Subgroup.closure (conjSet cs {x}) = ⊤ :=
-  gen3_of_witnesses NativeSporadic.M24 m24rl m24a m24b (closure_pair_eq_top m24_eq _ _)
+  gen3_of_witnesses NativeSporadic.M24 m24rl m24a m24b (closure_pair_top m24_eq _ _)
     (fun x hx => by
-      obtain ⟨g, hg⟩ := m24_sylow.conj_into (Subgroup.zpowers x) (sq_eq_one_of_mem_zpowers hx)
+      obtain ⟨g, hg⟩ := m24_sylow.conj_into (Subgroup.zpowers x) (zpowers_sq_one hx)
       exact ⟨g, hg x (Subgroup.mem_zpowers x)⟩)
-    _ (cover_of_g1cover _ m24_G1_check.2) m24GenTab (by decide) gen_witnesses.1
+    _ (cover_of_g1cover _ m24_G1_check.2) m24GenTab (by decide) Certificates.certificate260401.1
 
 theorem m23_gen3 :
     ∀ x : S23, x * x = 1 → x ≠ 1 →
       ∃ cs : List S23, cs.length = 3 ∧ Subgroup.closure (conjSet cs {x}) = ⊤ :=
   gen3_of_witnesses NativeSporadic.M23 m23rl m23GenA m23GenB
-    (closure_pair_eq_top m23_eq_closure _ _)
+    (closure_pair_top m23_eq_closure _ _)
     (fun x hx => by
-      obtain ⟨g, hg⟩ := m23_conj_into_R (Subgroup.zpowers x) (sq_eq_one_of_mem_zpowers hx)
+      obtain ⟨g, hg⟩ := m23_conj_into_R (Subgroup.zpowers x) (zpowers_sq_one hx)
       exact ⟨g, hg x (Subgroup.mem_zpowers x)⟩)
     (m23G1.map (·.1)) (by
       intro x hx hx1 hx2
@@ -108,25 +96,25 @@ theorem m23_gen3 :
         List.any_eq_true.1 (List.all_eq_true.1 m23_G1_check.2 x hxi)
       obtain ⟨r, hr, hrx⟩ := List.any_eq_true.1 hanyr
       exact ⟨e.1, List.mem_map.2 ⟨e, he, rfl⟩, r, hr, beq_iff_eq.1 hrx⟩)
-    m23GenTab (by decide) gen_witnesses.2.1
+    m23GenTab (by decide) Certificates.certificate260401.2.1
 
 theorem m22_gen3 :
     ∀ x : S22, x * x = 1 → x ≠ 1 →
       ∃ cs : List S22, cs.length = 3 ∧ Subgroup.closure (conjSet cs {x}) = ⊤ :=
-  gen3_of_witnesses NativeSporadic.M22 m22rl m22a m22b (closure_pair_eq_top m22_eq _ _)
+  gen3_of_witnesses NativeSporadic.M22 m22rl m22a m22b (closure_pair_top m22_eq _ _)
     (fun x hx => by
-      obtain ⟨g, hg⟩ := m22_sylow.conj_into (Subgroup.zpowers x) (sq_eq_one_of_mem_zpowers hx)
+      obtain ⟨g, hg⟩ := m22_sylow.conj_into (Subgroup.zpowers x) (zpowers_sq_one hx)
       exact ⟨g, hg x (Subgroup.mem_zpowers x)⟩)
-    _ (cover_of_g1cover _ m22_G1_check.2) m22GenTab (by decide) gen_witnesses.2.2.1
+    _ (cover_of_g1cover _ m22_G1_check.2) m22GenTab (by decide) Certificates.certificate260401.2.2.1
 
 theorem m12_gen3 :
     ∀ x : S12, x * x = 1 → x ≠ 1 →
       ∃ cs : List S12, cs.length = 3 ∧ Subgroup.closure (conjSet cs {x}) = ⊤ :=
-  gen3_of_witnesses NativeSporadic.M12 m12rl m12a m12b (closure_pair_eq_top m12_eq _ _)
+  gen3_of_witnesses NativeSporadic.M12 m12rl m12a m12b (closure_pair_top m12_eq _ _)
     (fun x hx => by
-      obtain ⟨g, hg⟩ := m12_sylow.conj_into (Subgroup.zpowers x) (sq_eq_one_of_mem_zpowers hx)
+      obtain ⟨g, hg⟩ := m12_sylow.conj_into (Subgroup.zpowers x) (zpowers_sq_one hx)
       exact ⟨g, hg x (Subgroup.mem_zpowers x)⟩)
-    _ (cover_of_g1cover _ m12_G1_check.2) m12GenTab (by decide) gen_witnesses.2.2.2
+    _ (cover_of_g1cover _ m12_G1_check.2) m12GenTab (by decide) Certificates.certificate260401.2.2.2
 
 section Bound
 
@@ -153,7 +141,7 @@ theorem card_le_index_pow_of_gen
     have h := map_closure_conjGen_le B cs
     rwa [hgen, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   have hbot : fixV (conjSup B (liftW cs)) = ⊥ :=
-    eq_bot_iff.2 ((CFSG.QuasithinUnique.Setup.X1.fixV_anti hle).trans
+    eq_bot_iff.2 ((LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hle).trans
       (fixV_eq_bot_of_irr hirr hLne).le)
   have h := index_fixV_conjSup_le B (liftW cs)
   rwa [hbot, Subgroup.index_bot, length_liftW] at h

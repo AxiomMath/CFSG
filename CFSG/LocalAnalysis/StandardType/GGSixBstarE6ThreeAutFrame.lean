@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeWeylDiag
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeSteinberg
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarModelFrameTransfer
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolNumbers
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -61,10 +63,10 @@ theorem pow_three_pow_pred_mem {G : Type} [Group G] {r c a : G} {e : ℕ} (he : 
   have hcu : u * c = c * u := by
     rw [hu]
     exact (Commute.pow_left hcomm (3 ^ f)).eq
-  obtain ⟨j, n, hjn⟩ := Item1119Sym.exists_zpow_form hrc ha
+  obtain ⟨j, n, hjn⟩ := exists_zpow_form hrc ha
   have hrj3 : (r ^ j) ^ 3 = 1 := by
     have h := ha3
-    rw [hjn, (hcomm.zpow_zpow j n).mul_pow 3, Item1119Sym.aux_Numbers_zpow_pow_three hc3 n,
+    rw [hjn, (hcomm.zpow_zpow j n).mul_pow 3, zpow_cube hc3 n,
       mul_one] at h
     exact h
   have hrj3' : r ^ (j * 3) = 1 := (Item1119Sym.aux_Numbers_zpow_natpow3 r j).symm.trans hrj3

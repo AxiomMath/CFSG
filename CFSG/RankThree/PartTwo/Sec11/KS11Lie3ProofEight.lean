@@ -126,7 +126,7 @@ theorem g2_exists_e9_commutator (k : Type) [Field k] [CharP k 2] :
 theorem nonempty_adjointGroup_g2_mulEquiv_quasithinG2 {k : Type} [Field k] [Finite k]
     (hk : Nat.card k = 2) :
     Nonempty (adjointGroup .G2 k ≃* CFSG.Open.quasithinG2 k) := by
-  have : CharP k 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card (f := 1) (by rw [hk, pow_one])
+  have : CharP k 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hk, pow_one])
   have hQC := CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup (K := k)
   obtain ⟨ψ, -, hsurj⟩ := CFSG.Quasithin.B42G2Id.exists_surjective_adjointGroup_hom_cayleyGroup
     (F := k)
@@ -166,7 +166,7 @@ theorem isSimpleGroup_commutator_g2_two {k : Type} [Field k] [Finite k]
 
 theorem not_hasType424_g2_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
     ¬ KS11Lie2Proof.HasType424 (adjointGroup .G2 k) := by
-  have : CharP k 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card (f := 1) (by rw [hk, pow_one])
+  have : CharP k 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hk, pow_one])
   have : Finite (ModGL Tag.G2 k) := finite_modGL
   have : IsSimpleGroup (_root_.commutator (adjointGroup .G2 k)) :=
     isSimpleGroup_commutator_g2_two hk
@@ -191,7 +191,7 @@ theorem not_hasType424_fixSub_two {K : Type} [Field K] [Finite K] (σ : K ≃+* 
 theorem not_hasType424_outer_g2_eight {K : Type} [Field K] [Finite K] (hK8 : Nat.card K = 8)
     {α : MulAut (adjointGroup Tag.G2 K)} (hα3 : α ^ 3 = 1) (hout : ¬ KFacts.IsInnerAut α) :
     ¬ KS11Lie2Proof.HasType424 (Item426.fixSub α) := by
-  have : CharP K 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card (f := 3) (by rw [hK8]; norm_num)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 3) (by rw [hK8]; norm_num)
   have hK3 : ringChar K ≠ 3 := by
     rw [ringChar.eq K 2]
     norm_num

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagBuilding
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -37,20 +38,6 @@ private lemma q2cFO_eq_revPerm_of_le {σ : Equiv.Perm (Fin n)}
   apply Equiv.ext
   intro k
   exact Fin.ext (le_antisymm (Nat.sub_eq_zero_iff_le.mp (hzero k (Finset.mem_univ k))) (h k))
-
-private lemma q2cFO_finrank_span_image (b : Fin n → (Fin n → K)) (hb : LinearIndependent K b)
-    (S : Finset (Fin n)) :
-    finrank K (Submodule.span K (b '' (S : Set (Fin n)))) = S.card := by
-  have hrange : Set.range (fun x : S => b x.1) = b '' (S : Set (Fin n)) := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x.1, x.2, rfl⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, rfl⟩
-  rw [← hrange, finrank_span_eq_card]
-  · exact Fintype.card_coe S
-  · exact hb.comp _ Subtype.val_injective
 
 private lemma q2cFO_card_filter_le (j : ℕ) (hj : j ≤ n) :
     (Finset.univ.filter fun k : Fin n => n - j ≤ k.val).card = j := by
@@ -108,7 +95,7 @@ theorem opp_iff_flagδ_eq_longest (E F : FlagK K (m + 1)) :
 
 theorem opp_iff_length_flagδ (E F : FlagK K (m + 1)) :
     Opp E F ↔ (symCox m).length (flagδ m E F) = (m + 1) * m / 2 := by
-  rw [opp_iff_relPos_rev, symCox_length, flagδ, invCount_inv]
+  rw [opp_iff_relPos_rev, symCox_length, flagδ, q2cFI_invCount_inv]
   constructor
   · intro h
     rw [h, invCount_revPerm, Nat.add_sub_cancel]
@@ -129,7 +116,7 @@ theorem exists_opp (E : FlagK K n) : ∃ F, Opp E F := by
           omega, rfl⟩
       dim := by
         intro j hj
-        rw [q2cFO_finrank_span_image b hb]
+        rw [q2cFG_finrank_span_image b hb]
         exact q2cFO_card_filter_le j hj
       top := by
         intro j hj

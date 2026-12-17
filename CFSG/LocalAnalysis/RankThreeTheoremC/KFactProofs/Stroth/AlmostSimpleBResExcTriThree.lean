@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResExcG2Three
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResPglThree
 public import CFSG.HardMathSupport.Lang.E27Lie.TrialityTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -14,8 +18,6 @@ open CFSG CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevall
   CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec8 CFSG.RankThree.PartTwo.KFacts
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.HardMathSupport.Lang.E6Descent (inv_conj_mul_inv)
-open CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl (pow_two_pow_even)
-open CFSG.HardMathSupport.Lang.E27Lie (two_pow_mod_three_even two_pow_mod_three_odd)
 open CFSG.LieType.AlgebraicGroups
 
 theorem fixesPair_of_autFix_pair {C : Type*} [Group C] {τ : MulAut C} {p : ℕ}
@@ -106,7 +108,7 @@ theorem fixesPair_y0_even {n : ℕ} (hn : 1 ≤ n) (hne : Even n) {K : Type} [Fi
       (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  obtain ⟨μ, hμ⟩ := LangTwisted2Proof.exists_cube_root_unit (L := AlgebraicClosure K)
+  obtain ⟨μ, hμ⟩ := exists_sq_add_self_add_one (L := AlgebraicClosure K)
   set Fr := iterateFrobenius (AlgebraicClosure K) 2 n with hFrdef
   have hFr : ∀ c, Fr c = c ^ 2 ^ n := fun c => iterateFrobenius_def 2 n c
   have hFrμ : Fr (μ : AlgebraicClosure K) = (μ : AlgebraicClosure K) := by
@@ -166,12 +168,12 @@ theorem chevTwoOuterFixesPair_trialityD4_three :
     have hq2 : q.p = 2 := hchar
     have hCEM0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).trialityD4 q hv hq2
     have hCEM : ChevalleyExceptionalModel L .trialityD4 2 q.exponent :=
-      CFSG.RankThree.PartOne.chevalleyExceptionalModel_congr e.symm hCEM0
+      SectionRank.QTK.chevalley_mulEquiv e.symm hCEM0
     obtain ⟨K, hKf, hKfin, σ, hKcard, hσ, ⟨eK⟩⟩ :=
       exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two q.exponent_pos hCEM.2
     apply FixesIndepPair.of_mulEquiv eK
     exact fixesPair_graphFixed_three q.exponent_pos hKcard hσ (by rw [← map_pow, hαp, map_one])
-      ((congr_mem_inner_iff eK α).not.2 hα)
+      ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eK α).not.2 hα)
   | A _ _ => exact absurd hF (by simp [LieIndexTrialityD4])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexTrialityD4])
   | B _ _ => exact absurd hF (by simp [LieIndexTrialityD4])

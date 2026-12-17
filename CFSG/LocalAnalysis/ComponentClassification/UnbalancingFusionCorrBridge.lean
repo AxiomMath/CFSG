@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSimpleQuotient
 public import CFSG.Open.GilmanSolomonDefs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.UnbalancingLocal
 
 open Subgroup CFSG.ComponentClassification.UnbalancedGS
-
-theorem isQuasisimple_open_iff (X : Type*) [Group X] :
-    CFSG.Open.IsQuasisimple X ↔ IsQuasisimple X :=
-  (AssemblyBPredicates.isQuasisimple_iff_open X).symm.trans
-    (AssemblyBPredicates.isQuasisimple_iff_native X)
-
-theorem isSubnormal_open_iff {G : Type*} [Group G] {L K : Subgroup G} (hLK : L ≤ K) :
-    CFSG.Open.IsSubnormal L K ↔ (L.subgroupOf K).IsSubnormal :=
-  CFSG.Open.IsSubnormal.iff_subgroupOf hLK
 
 theorem primeResidual_two_eq_top_of_perfect {X : Type*} [Group X] [Finite X]
     (hX : commutator X = ⊤) : CatalogueBPrimeJoin.primeResidual 2 X = ⊤ := by
@@ -47,12 +39,12 @@ theorem fusionIsTwoComponent_iff [Finite G] {L K : Subgroup G} :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : CFSG.Open.IsQuasisimple (L ⧸ CFSG.Open.fusionOddCore L) ↔
       IsQuasisimple (L ⧸ pPrimeCore 2 L) :=
-    (isQuasisimple_open_iff _).trans (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
-      (QuotientGroup.quotientMulEquivOfEq (fusionOddCore_eq_pPrimeCore L)))
+    (LocalAnalysis.RankThreeTheoremC.isQuasisimple_iff_cfsg _).trans (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
+      (QuotientGroup.quotientMulEquivOfEq (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore L)))
   constructor
   · rintro ⟨hLK, hsub, hperf, hquot⟩
     refine ⟨hLK, (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L K hLK).2
-      ⟨(isSubnormal_open_iff hLK).1 hsub, primeResidual_two_eq_top_of_perfect hperf,
+      ⟨(Open.IsSubnormal.iff_subgroupOf hLK).1 hsub, primeResidual_two_eq_top_of_perfect hperf,
         hq.1 hquot⟩⟩
   · rintro ⟨hLK, hL⟩
     obtain ⟨hsub, -, hquot⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L K hLK).1 hL
@@ -60,7 +52,7 @@ theorem fusionIsTwoComponent_iff [Finite G] {L K : Subgroup G} :
     have hperf' : Group.IsPerfect L :=
       Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hLK).toMonoidHom)
         (Subgroup.subgroupOfEquivOfLe hLK).surjective
-    exact ⟨hLK, (isSubnormal_open_iff hLK).2 hsub, hperf'.commutator_eq_top, hq.2 hquot⟩
+    exact ⟨hLK, (Open.IsSubnormal.iff_subgroupOf hLK).2 hsub, hperf'.commutator_eq_top, hq.2 hquot⟩
 
 theorem fusionTwoLayer_eq_gsFixedLayer [Finite G] (N : Subgroup G) (t : G) :
     CFSG.Open.fusionTwoLayer (N ⊓ centralizer ({t} : Set G)) = gsFixedLayer N t := by
@@ -91,7 +83,7 @@ theorem fusionFixedLayer_eq_gsFixedLayer [Finite G] :
 theorem fusionOddCoreOf_eq_map_pPrimeCore :
     (CFSG.Open.fusionOddCoreOf : Subgroup G → Subgroup G) =
       fun X => (pPrimeCore 2 X).map X.subtype :=
-  funext fun X => by rw [CFSG.Open.fusionOddCoreOf, fusionOddCore_eq_pPrimeCore]
+  funext fun X => by rw [CFSG.Open.fusionOddCoreOf, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
 
 theorem fusionCorr_iff_gsCorr [Finite G] {a b : G} {J L : Subgroup G} :
     CFSG.Open.fusionCorr a J b L ↔ GSCorr a J b L :=

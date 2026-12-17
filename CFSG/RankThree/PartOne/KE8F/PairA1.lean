@@ -40,7 +40,7 @@ theorem a1_block_of_fixed {r : Fin τ.rank → ℤ} (hr : IsRoot τ r) (n : ModG
   classical
   have hinj : Function.Injective (rootSL2 τ L r) := rootSL2_injective_of_field r
   have hrange : rootSpan τ L {r, -r} = (rootSL2 τ L r).range := by
-    rw [rootSpan, iSup_insert, iSup_singleton, ← range_rootSL2_of_isRoot hr]
+    rw [rootSpan, iSup_insert, iSup_singleton, ← ComponentClassification.ExcSelector.range_rootSL2_eq hr]
   have hroots : ∀ α ∈ ({r, -r} : Set (Fin τ.rank → ℤ)), IsRoot τ α := by
     intro α hα
     rcases hα with rfl | rfl

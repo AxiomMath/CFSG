@@ -39,13 +39,13 @@ theorem exists_twist (hV : IsElemAbelian 2 (fsuV T I))
     · rintro ⟨v, hv, rfl⟩
       rw [mem_intSub]
       change (φ v).val ∈ CFSG.conjugate I t
-      rw [hφ, convI_apply_val, mem_conjugate_iff']
+      rw [hφ, convI_apply_val, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have : t * (t⁻¹ * v.val * t⁻¹⁻¹) * t⁻¹ = v.val := by group
       rw [this]
       exact hv
     · intro hx
       rw [mem_intSub] at hx
-      have hx' := mem_conjugate_iff'.mp hx
+      have hx' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       refine ⟨IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩, hx', ?_⟩
       apply IntMod.val_injective
       change (φ (IntMod.mk hV ⟨t * x.val * t⁻¹, hIV hx'⟩)).val = x.val
@@ -116,6 +116,6 @@ theorem not_concl701FF_SL3Pair (hV : IsElemAbelian 2 (fsuV T I))
       3 n := hnat
   have hF := (SL3Pair.H4_1_SL3Pair hn2 hL hφN hinf hsup hniso Subgroup.le_normalizer
     le_rfl).2.1
-  exact not_isFFModule_of_not_isFOneModule (isPGroup_of_isElemAbelian_two hV) hF hFF'
+  exact not_isFFModule_of_not_isFOneModule (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hV) hF hFF'
 
 end CFSG.Quasithin.H13

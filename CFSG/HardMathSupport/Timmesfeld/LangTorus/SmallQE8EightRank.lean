@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRankOne
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.SmallQE8EightSL2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQFiveE8Base
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -35,7 +39,7 @@ theorem exists_bigComponent_pair (hτ : SimplyLacedTag τ) {β : Fin τ.rank →
   have : NeZero m := ⟨hm0.ne'⟩
   have hτ2 : τ ≠ .G2 := by rcases hτ with rfl | rfl | rfl | rfl <;> decide
   have hlen : ∀ α, IsRoot τ α → iform α α = iform β β := fun α hα => by
-    rw [iform_self_eq_two_of_simplyLaced hτ hα, iform_self_eq_two_of_simplyLaced hτ hβ]
+    rw [outer_iform_self_of_simplyLaced hτ hα, outer_iform_self_of_simplyLaced hτ hβ]
   have hpmQ : p ∣ (S.D.q ^ m) ^ 2 - 1 := by rwa [pow_mul'] at hpm
   obtain ⟨σ, z, hσ, hzZ, hz⟩ := exists_untwist_pair S hβ hlen hm0 hρm
   obtain ⟨hfinK, hKcard⟩ := exists_fixSubfield_fintype S hm0 hσ
@@ -115,7 +119,7 @@ theorem exists_bigComponent_pair (hτ : SimplyLacedTag τ) {β : Fin τ.rank →
     rw [norm_eq_list_prod, hθ]
     rfl
   have hdvd : p ∣ Nat.card (SL(2, fixSubfield σ)) := by
-    rw [card_SL2_field, hKcard]
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hKcard]
     exact Dvd.dvd.mul_left hpmQ _
   have : Fact p.Prime := ⟨S.hp⟩
   obtain ⟨B, hB⟩ := exists_prime_orderOf_dvd_card' p hdvd
@@ -288,7 +292,7 @@ theorem rootChar_eq_one_of_commute_pair {a : Fin τ.rank → Lˣ} {β : Fin τ.r
       apply rootSL2_injective_of_field β
       rw [map_mul, map_mul, hX]
       exact (hxc _ ⟨Z, rfl⟩).eq
-    have hX1 : X = 1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ5.sl2_eq_one_of_central_charTwo hcent
+    have hX1 : X = 1 := sl2_eq_one_of_commute hcent
     rw [← hX, hX1, map_one]
   have hfixθ : z' * θ * z'⁻¹ = θ := (inv_mul_eq_one.1 hx1).symm
   obtain ⟨C, hC⟩ := hθ

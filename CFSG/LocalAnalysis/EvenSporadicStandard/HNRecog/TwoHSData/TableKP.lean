@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongrK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
+import Certificates.Kernel.HN1408.TableKAsm
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKFacts
 
 public section
 
@@ -17,13 +18,6 @@ theorem map_zpowers_sup_eq :
   rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers, Subgroup.zpowers_eq_closure,
     Subgroup.zpowers_eq_closure, ← Subgroup.closure_union, Set.insert_eq]
   rfl
-
-theorem two_mul_le_of_dvd_of_lt {n N : ℕ} (hdvd : n ∣ N) (hlt : n < N) : 2 * n ≤ N := by
-  obtain ⟨m, rfl⟩ := hdvd
-  rcases m with _ | _ | m
-  · simp at hlt
-  · simp at hlt
-  · nlinarith
 
 variable {E_P : Subgroup ↥P1408}
 
@@ -49,7 +43,7 @@ theorem K_shape_P (hP : Nat.card ↥P1408 = 177408000)
   exact IsShapeK.of_mulEquiv
     ((Subgroup.equivMapOfInjective (E_P ⊓ centralizer ({pZ} : Set ↥P1408)) P1408.subtype
       (Subgroup.subtype_injective P1408)).trans (MulEquiv.subgroupCongr hmap)).symm
-    (tableKFacts_of hP).shape
+    (KD.HN1408.TK.tableKFacts hP).shape
 
 
 theorem center_K_P (hP : Nat.card ↥P1408 = 177408000)
@@ -74,7 +68,7 @@ theorem center_K_P (hP : Nat.card ↥P1408 = 177408000)
       simp only [Subgroup.coe_mul, Subgroup.coe_subtype] at this hkw
       rw [← hkw]
       exact this.symm
-    have hmem := (tableKFacts_of hP).center _ hy hcomm
+    have hmem := (KD.HN1408.TK.tableKFacts hP).center _ hy hcomm
     rw [← map_zpowers_sup_eq] at hmem
     obtain ⟨x, hx, hxg⟩ := Subgroup.mem_map.1 hmem
     have : x = (g : ↥P1408) := Subtype.ext hxg

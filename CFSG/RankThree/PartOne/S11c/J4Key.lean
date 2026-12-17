@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11c.J4Dim
 public import CFSG.RankThree.PartOne.S11c.J4MultFree
 public import CFSG.RankThree.GroupTheory.SteinbergBMExtraspecialPlaneSelfDual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

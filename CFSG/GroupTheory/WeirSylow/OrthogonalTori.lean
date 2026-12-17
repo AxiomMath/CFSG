@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 public import CFSG.GroupTheory.WeirSylow.Symplectic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,21 +21,16 @@ section Spaces
 @[expose] def IsPlusQuadSpace (S : FormSpace K K) : Prop :=
   ∃ Q : QuadraticForm K S.V, (∀ x y, S.F x y = Q x) ∧ (polarBilin Q).Nondegenerate ∧ IsPlusType Q
 
-theorem polar_pi {ι : Type} [Fintype ι] {V : ι → Type} [∀ i, AddCommGroup (V i)]
-    [∀ i, Module K (V i)] (Q : ∀ i, QuadraticForm K (V i)) (x y : ∀ i, V i) :
-    polar (QuadraticMap.pi Q) x y = ∑ i, polar (Q i) (x i) (y i) := by
-  simp [polar, QuadraticMap.pi_apply, Finset.sum_sub_distrib]
-
 theorem nondegenerate_polarBilin_pi {ι : Type} [Fintype ι] {V : ι → Type}
     [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)] {Q : ∀ i, QuadraticForm K (V i)}
     (hQ : ∀ i, (polarBilin (Q i)).Nondegenerate) :
     (polarBilin (QuadraticMap.pi Q)).Nondegenerate := by
   classical
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   funext i
   refine (hQ i).1 (x i) fun z => ?_
   have := hx (Pi.single i z)
-  rwa [polar_pi, Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj,
+  rwa [qtwoDB44_s2_polar_pi, Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj,
     polar_zero_right]) (by simp), Pi.single_eq_same] at this
 
 theorem isPlusType_pi {ι : Type} [Fintype ι] {V : ι → Type} [∀ i, AddCommGroup (V i)]
@@ -99,7 +96,7 @@ theorem polar_hypQuadForm (lam : L →ₗ[K] K) (v w : L × L) :
 
 theorem nondegenerate_polarBilin_hypQuadForm {lam : L →ₗ[K] K} (hlam : lam ≠ 0) :
     (polarBilin (hypQuadForm lam)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   refine Prod.ext (eq_zero_of_forall_mul hlam fun z => ?_) (eq_zero_of_forall_mul hlam fun z => ?_)
   · simpa [polar_hypQuadForm] using hv (0, z)
   · have := hv (z, 0)
@@ -142,7 +139,7 @@ theorem polar_twistQuadForm (lam : L →ₗ[K] K) (σ : L ≃ₐ[K] L) (x y : L)
 theorem nondegenerate_polarBilin_twistQuadForm {lam : L →ₗ[K] K} {σ : L ≃ₐ[K] L}
     (hσ : ∀ x, σ (σ x) = x) {z₀ : L} (hz₀ : lam (z₀ + σ z₀) ≠ 0) :
     (polarBilin (twistQuadForm lam σ)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   by_contra hx0
   apply hz₀
   have := hx (σ (x⁻¹ * z₀))

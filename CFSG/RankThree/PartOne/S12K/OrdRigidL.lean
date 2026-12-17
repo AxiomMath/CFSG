@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -19,11 +21,11 @@ theorem ne_ordA_one_of_bound {m N W g : ℕ} (htwo : ∃ r, Odd r ∧ m = 2 ^ N 
   intro hm
   rw [ordA_one_eq hg] at hm
   obtain ⟨r, hr, hmr⟩ := htwo
-  have hNg : N = g := eq_of_two_pow_mul_odd hr (odd_pow_sub_one (by omega) (by omega))
+  have hNg : N = g := eq_of_pow_mul_odd hr (odd_pow_sub_one (by omega) (by omega))
     (hmr.symm.trans hm)
   obtain ⟨p, hp⟩ := exists_isPrimitivePrimeDivisor (k := 2 * g) (by omega) (by omega)
   have hp1 : p ∣ (2 ^ g) ^ 2 - 1 :=
-    (PrimDiv.dvd_pow_sub_one_iff hp (by omega) g 2).mpr ⟨1, by ring⟩
+    (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp (by omega) g 2).mpr ⟨1, by ring⟩
   have hpm : p ∣ m := by
     rw [hm]
     exact Dvd.dvd.mul_left hp1 _
@@ -50,7 +52,7 @@ theorem ordA_ne_ordA_one {n f g : ℕ} (hn : 2 ≤ n) (hf : 1 ≤ f) (hg : 1 ≤
       decide
     · intro h
       rw [ordA_one_eq hg, show ordA 2 (2 ^ 1) = 2 ^ 3 * 21 by decide] at h
-      exact hg3 (eq_of_two_pow_mul_odd (by decide) (odd_pow_sub_one (by omega) (by omega)) h).symm
+      exact hg3 (eq_of_pow_mul_odd (by decide) (odd_pow_sub_one (by omega) (by omega)) h).symm
   · have hX := profile_ordA (n := n) (by omega) hf
     refine ne_ordA_one_of_bound hX.two
       (fun p k hp hk hd => zA_le (by omega) ((hX.prim p k hp hk).mp hd)) ?_ hg hN3
@@ -130,7 +132,7 @@ theorem prim_le_ordG2 {f p k : ℕ} (hf : 1 ≤ f) (hp : IsPrimitivePrimeDivisor
   rw [ordG2_eq] at h
   rcases hp.prime.dvd_mul.mp h with h2 | h2
   · exact absurd h2 (not_dvd_two_pow hp hk)
-  · simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk] at h2
+  · simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk] at h2
     rcases h2 with h2 | h2 <;> exact (Nat.le_of_dvd (by omega) h2).trans (by omega)
 
 theorem ordG2_ne_ordA_one {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
@@ -146,7 +148,7 @@ theorem prim_le_ordF4 {f p k : ℕ} (hf : 1 ≤ f) (hp : IsPrimitivePrimeDivisor
   rw [hm] at h
   rcases hp.prime.dvd_mul.mp h with h2 | h2
   · exact absurd h2 (not_dvd_two_pow hp hk)
-  · simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk] at h2
+  · simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk] at h2
     rcases h2 with h2 | h2 | h2 | h2 <;> exact (Nat.le_of_dvd (by omega) h2).trans (by omega)
 
 theorem ordF4_ne_ordA_one {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
@@ -169,7 +171,7 @@ theorem prim_le_ordE6 {f p k : ℕ} (hf : 1 ≤ f) (hp : IsPrimitivePrimeDivisor
   have h1 := h.trans (Nat.div_dvd_of_dvd hdN)
   rcases hp.prime.dvd_mul.mp h1 with h2 | h2
   · exact absurd h2 (not_dvd_two_pow hp hk)
-  · simp only [hp.prime.dvd_mul, hq, PrimDiv.dvd_pow_sub_one_iff hp hk] at h2
+  · simp only [hp.prime.dvd_mul, hq, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk] at h2
     rcases h2 with h2 | h2 | h2 | h2 | h2 | h2 <;>
       exact (Nat.le_of_dvd (by omega) h2).trans (by omega)
 
@@ -187,7 +189,7 @@ theorem prim_le_ordE7 {f p k : ℕ} (hf : 1 ≤ f) (hp : IsPrimitivePrimeDivisor
   rw [hm] at h
   rcases hp.prime.dvd_mul.mp h with h2 | h2
   · exact absurd h2 (not_dvd_two_pow hp hk)
-  · simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk] at h2
+  · simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk] at h2
     rcases h2 with h2 | h2 | h2 | h2 | h2 | h2 | h2 <;>
       exact (Nat.le_of_dvd (by omega) h2).trans (by omega)
 
@@ -205,7 +207,7 @@ theorem prim_le_ordE8 {f p k : ℕ} (hf : 1 ≤ f) (hp : IsPrimitivePrimeDivisor
   rw [hm] at h
   rcases hp.prime.dvd_mul.mp h with h2 | h2
   · exact absurd h2 (not_dvd_two_pow hp hk)
-  · simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk] at h2
+  · simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk] at h2
     rcases h2 with h2 | h2 | h2 | h2 | h2 | h2 | h2 | h2 <;>
       exact (Nat.le_of_dvd (by omega) h2).trans (by omega)
 
@@ -220,7 +222,7 @@ theorem ordSuzuki_ne_ordA_one {f g : ℕ} (hf3 : 3 ≤ f) (hg : 1 ≤ g) :
   have hsz : ordSuzuki (2 ^ f) = 2 ^ (f * 2) * (((2 ^ f) ^ 2 + 1) * (2 ^ f - 1)) := by
     rw [ordSuzuki, pow_mul, mul_assoc]
   rw [ordA_one_eq hg, hsz] at hm
-  have hg2 : f * 2 = g := eq_of_two_pow_mul_odd
+  have hg2 : f * 2 = g := eq_of_pow_mul_odd
     ((odd_pow_add_one (by omega) (by omega)).mul (odd_two_pow_sub_one (by omega)))
     (odd_pow_sub_one (by omega) (by omega)) hm
   subst hg2
@@ -244,9 +246,26 @@ theorem ordSuzuki_ne_ordA_one {f g : ℕ} (hf3 : 3 ≤ f) (hg : 1 ≤ g) :
 theorem ordTits_ne_ordA_one {g : ℕ} (hg : 1 ≤ g) : ordTits ≠ ordA 1 (2 ^ g) := by
   intro h
   rw [ordTits_eq, ordA_one_eq hg] at h
-  have h11 : 11 = g := eq_of_two_pow_mul_odd (by decide) (odd_pow_sub_one (by omega) (by omega)) h
+  have h11 : 11 = g := eq_of_pow_mul_odd (by decide) (odd_pow_sub_one (by omega) (by omega)) h
   subst h11
   revert h
   decide
 
 end CFSG.RankThree.PartOne.S12K
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem i112d_ordA_one_ne_6048 {f : ℕ} (hf : 1 ≤ f) : CFSG.Open.ordA 1 (2 ^ f) ≠ 6048 := by
+  intro h
+  rw [CFSG.RankThree.PartOne.S12K.ordA_one_eq hf] at h
+  have hf5 : f ≤ 5 := by
+    by_contra hlt
+    have h64 : 2 ^ 6 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
+    have : 2 ^ 6 * ((2 ^ 6) ^ 2 - 1) ≤ 2 ^ f * ((2 ^ f) ^ 2 - 1) :=
+      Nat.mul_le_mul h64 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h64 2) 1)
+    omega
+  interval_cases f <;> norm_num at h
+
+end CFSG.LocalAnalysis.GLTheoremA

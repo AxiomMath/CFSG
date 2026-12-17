@@ -60,6 +60,6 @@ theorem exists_frame_Q32
   have hQ : F.img (secQ K1 K2) = Q32 := by
     show F.img (twoCoreIn (K1 ⊔ K2)) = Q32
     rw [F.img_twoCoreIn hXL, himgX, twoCoreIn_oTwoC h288]
-  exact ⟨F, hFP, (twoCoreIn_le_self (K1 ⊔ K2)).trans hXL, hQ⟩
+  exact ⟨F, hFP, (twoCoreIn_le (K1 ⊔ K2)).trans hXL, hQ⟩
 
 end CFSG.OddStandard.SmallF3.Omega

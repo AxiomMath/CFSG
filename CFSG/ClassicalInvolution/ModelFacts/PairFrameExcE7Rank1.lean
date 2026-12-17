@@ -16,8 +16,8 @@ variable {F : Type} [Field F]
 theorem pinnedX_commute_of_iform_eq_zero_E7 {α β : Fin (Tag.rank .E7) → ℤ} (hα : IsRoot .E7 α)
     (hβ : IsRoot .E7 β) (h : iform α β = 0) (a b : F) :
     pinnedX .E7 F α a * pinnedX .E7 F β b = pinnedX .E7 F β b * pinnedX .E7 F α a := by
-  have hα2 := iform_self_isRoot_E7 hα
-  have hβ2 := iform_self_isRoot_E7 hβ
+  have hα2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hα
+  have hβ2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ
   have hne : α ≠ β := fun e => by subst e; omega
   have hne' : α ≠ -β := fun e => by
     have h1 : iform (-β) β = -2 := by
@@ -27,7 +27,7 @@ theorem pinnedX_commute_of_iform_eq_zero_E7 {α β : Fin (Tag.rank .E7) → ℤ}
     omega
   have hnot : ∀ a b : ℕ, 0 < a → 0 < b → ¬ IsRoot .E7 (a • α + b • β) := by
     intro a b ha hb hr
-    have h1 := iform_self_isRoot_E7 hr
+    have h1 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hr
     rw [iform_nsmul_add_nsmul, hα2, hβ2, h] at h1
     have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
     have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
@@ -195,12 +195,12 @@ theorem rootTorusSL2_thetaE7 (c : Fˣ) :
     rw [rootDiag_rootVec _ (isRoot_single .E7 i), hs]
   rw [h2] at h1
   have hne : rootVec .E7 F (Pi.single i 1) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot (isRoot_single .E7 i)]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single .E7 i)]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h3 := smul_left_injective F hne h1
   have h4 : 2 * iform thetaE7 (Pi.single i 1) / iform thetaE7 thetaE7 =
       iform thetaE7 (Pi.single i 1) := by
-    rw [iform_self_isRoot_E7 isRoot_thetaE7]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 isRoot_thetaE7]
     omega
   rw [h4] at h3
   exact Units.ext h3

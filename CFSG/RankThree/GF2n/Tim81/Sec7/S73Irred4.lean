@@ -63,7 +63,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -82,8 +81,6 @@ public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB51LnRealB
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
@@ -104,12 +101,10 @@ public import CFSG.RankThree.GF2n.Tim81.Recog.L2Gen
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.Blueprint.SourceExceptionalModels
 import CFSG.LieType.Chevalley.KernelComponentRoots
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.RankThree.GF2n.Tim81.Sec6.Basic
 import CFSG.RankThree.PartOne.KE.Basic
 import CFSG.RankThree.PartOne.KE.SuzukiPlane
@@ -117,10 +112,24 @@ import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Setup
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddCenterOfOddQuotientKernel
 import CFSG.Timmesfeld.Moufang.Three
 import CFSG.Timmesfeld.Special.TwoCore
+public import Certificates.Certificate7014
+import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -166,9 +175,9 @@ private theorem secHyp_p0 (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f)
     obtain ⟨hrM, hrC⟩ := Subgroup.mem_inf.mp hr
     rw [mem_normalizer_iff_conjSubgroup_eq]
     have hP : conjSubgroup r (Pc M V) = Pc M V :=
-      conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc hrM)
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS.sec5.toRootHyp.toHyp.le_normalizer_Pc hrM)
     have hX : conjSubgroup r (A ⊔ B) = A ⊔ B := by
-      rw [conjSubgroup_eq_self_iff]
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
       exact Subgroup.centralizer_le_normalizer _ hrC
     have hCen : conjSubgroup r (cenOf (A ⊔ B)) = cenOf (A ⊔ B) := by
       rw [← centralizer_conjSubgroup_eq r (A ⊔ B), hX]
@@ -598,7 +607,7 @@ private theorem exists_nat_sum_equiv (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M
     card_secMod_p0 h72 hD h4 hsec
   have hFcardV : Nat.card F = Nat.card V := hFcard.trans (by
     obtain ⟨x, rfl, -⟩ := hC
-    rw [card_conjSubgroup])
+    rw [Stroth80.natCard_conjSubgroup])
   exact nat_sum_transport (V := ↥V) ρ hnat hW hFcardV hS.card_V hS.one_le
 
 omit [Finite G] in
@@ -1005,7 +1014,7 @@ theorem L2Datum.irred_four (hS : Sec7Hyp M V n f) (h72 : Sec7.Stmt72 M V n f)
   have hTcomm := twist_comm_slAct hR0 φ hCDK ρ rfl he hcK hcr0 hsec hT
   have hFcardV : Nat.card F = Nat.card V := hFcard.trans (by
     obtain ⟨x, rfl, -⟩ := hC
-    rw [card_conjSubgroup])
+    rw [Stroth80.natCard_conjSubgroup])
   have hTpow := twist_iterate_pow hS hcK hcpow hsec hFcardV hT
   have hTne := twist_ne_one hcK hP0K hcx hT
   let U : AddSubgroup ((Fin 2 → F) × (Fin 2 → F)) :=

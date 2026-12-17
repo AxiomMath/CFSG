@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.OutQ8Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zTYG
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -13,19 +15,6 @@ section
 
 section Bridge
 variable {K : Type*} [Group K]
-
-theorem q8_pow4 : ∀ q : QuaternionGroup 2, q ^ 4 = 1 := by decide
-
-theorem q8_sq_two : ∀ q : QuaternionGroup 2, q ^ 2 = 1 → q = 1 ∨ q = QuaternionGroup.a 2 := by
-  decide
-
-theorem q8_comm : ∀ q q' : QuaternionGroup 2,
-    q * q' * q⁻¹ * q'⁻¹ = 1 ∨ q * q' * q⁻¹ * q'⁻¹ = QuaternionGroup.a 2 := by
-  decide
-
-theorem q8_center : ∀ q : QuaternionGroup 2, (∀ q' : QuaternionGroup 2, q * q' = q' * q) →
-    q = 1 ∨ q = QuaternionGroup.a 2 := by
-  decide
 
 theorem q8_fifth : (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 4 = 1 ∧
     (QuaternionGroup.a 1 : QuaternionGroup 2) ^ 2 ≠ 1 ∧
@@ -89,7 +78,7 @@ theorem q8Like_of_hom (A : Subgroup K) (ι : QuaternionGroup 2 →* K)
       intro h
       apply hw1
       rw [← hq₀, h, map_one]
-    rw [← (q8_sq_two q₀ hq₀2).resolve_left hq₀1]
+    rw [← (quaternionGroup_two_sq_eq_one q₀ hq₀2).resolve_left hq₀1]
     exact hq₀
   have hc : ∀ x y : QuaternionGroup 2,
       ι x * ι y * (ι x)⁻¹ * (ι y)⁻¹ = ι (x * y * x⁻¹ * y⁻¹) := by
@@ -113,14 +102,14 @@ theorem q8Like_of_hom (A : Subgroup K) (ι : QuaternionGroup 2 →* K)
       gen := ?_ }
   · intro a ha
     obtain ⟨q, rfl⟩ := hsurj a ha
-    rw [← map_pow, q8_pow4 q, map_one]
+    rw [← map_pow, quaternion_pow_four q, map_one]
   · intro a ha ha2
     obtain ⟨q, rfl⟩ := hsurj a ha
     have hq2 : q ^ 2 = 1 := by
       apply hinj
       rw [map_pow, map_one]
       exact ha2
-    rcases q8_sq_two q hq2 with h | h
+    rcases quaternionGroup_two_sq_eq_one q hq2 with h | h
     · left
       rw [h, map_one]
     · right
@@ -143,7 +132,7 @@ theorem q8Like_of_hom (A : Subgroup K) (ι : QuaternionGroup 2 →* K)
       apply hinj
       rw [map_mul, map_mul]
       exact hcomm _ (hmem q')
-    rcases q8_center q hq with h | h
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central q hq with h | h
     · left
       rw [h, map_one]
     · right
@@ -187,26 +176,12 @@ section QuatAux
 
 variable {n : ℕ}
 
-theorem qg_inv_a (i : ZMod (2 * n)) :
-    (QuaternionGroup.a i : QuaternionGroup n)⁻¹ = QuaternionGroup.a (-i) := rfl
-
-theorem qg_inv_xa (i : ZMod (2 * n)) :
-    (QuaternionGroup.xa i : QuaternionGroup n)⁻¹ =
-      QuaternionGroup.xa ((n : ZMod (2 * n)) + i) := rfl
-
-theorem qg_mem_a_or_xa (x : QuaternionGroup n) :
-    (∃ i : ZMod (2 * n), x = QuaternionGroup.a i) ∨
-      ∃ i : ZMod (2 * n), x = QuaternionGroup.xa i := by
-  cases x with
-  | a i => exact Or.inl ⟨i, rfl⟩
-  | xa i => exact Or.inr ⟨i, rfl⟩
-
 theorem qg_zpow_a_one (k : ℤ) :
     (QuaternionGroup.a 1 : QuaternionGroup n) ^ k =
       QuaternionGroup.a (k : ZMod (2 * n)) := by
   rcases Int.eq_nat_or_neg k with ⟨m, rfl | rfl⟩
   · rw [zpow_natCast, QuaternionGroup.a_one_pow, Int.cast_natCast]
-  · rw [zpow_neg, zpow_natCast, QuaternionGroup.a_one_pow, qg_inv_a, Int.cast_neg,
+  · rw [zpow_neg, zpow_natCast, QuaternionGroup.a_one_pow, inv_a, Int.cast_neg,
       Int.cast_natCast]
 
 end QuatAux
@@ -287,7 +262,7 @@ theorem quatLike_of_equiv (B : Subgroup K) (N : ℕ) [NeZero N]
     obtain ⟨j, rfl⟩ := hcaseY z hhY
     rw [← map_inv emb, ← map_mul emb]
     exact (hc _).mpr ⟨(N : ZMod (2 * N)) + ((N : ZMod (2 * N)) + j) - i,
-      by rw [qg_inv_xa, QuaternionGroup.xa_mul_xa]⟩
+      by rw [inv_xa, QuaternionGroup.xa_mul_xa]⟩
   · intro g hg hgY
     obtain ⟨x, rfl⟩ := hembsurj g hg
     obtain ⟨i, rfl⟩ := hcaseY x hgY
@@ -300,7 +275,7 @@ theorem quatLike_of_equiv (B : Subgroup K) (N : ℕ) [NeZero N]
     obtain ⟨k, rfl⟩ := (hc u).mp hy
     have key : (QuaternionGroup.xa i : QuaternionGroup N) * QuaternionGroup.a k *
         (QuaternionGroup.xa i)⁻¹ = (QuaternionGroup.a k)⁻¹ := by
-      rw [QuaternionGroup.xa_mul_a, qg_inv_xa, QuaternionGroup.xa_mul_xa, qg_inv_a]
+      rw [QuaternionGroup.xa_mul_a, inv_xa, QuaternionGroup.xa_mul_xa, inv_a]
       congr 1
       linear_combination h2N
     calc emb (QuaternionGroup.xa i) * emb (QuaternionGroup.a k) * (emb (QuaternionGroup.xa i))⁻¹

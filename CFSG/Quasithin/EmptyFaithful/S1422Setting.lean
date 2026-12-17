@@ -102,7 +102,7 @@ theorem exists_central_H (S : Setting1422 T M Y H) :
     ∃ x ∈ H, x ≠ 1 ∧ ∀ y ∈ H, x * y = y * x := by
   have hne := S.hyp.toQTFE14.omegaOneCenter_ne_bot
   obtain ⟨a, ha⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
-  have haT : (a : G) ∈ T := (quasithinOmegaOneCenter_le_center T a.2).1
+  have haT : (a : G) ∈ T := (SzF53B2.B2Base.zb_le_S T a.2).1
   refine ⟨a, S.T_le_H haT, fun h => ha (Subtype.ext h), fun y hy => ?_⟩
   exact (Subgroup.mem_centralizer_iff.mp (S.H_le_centralizer hy) a a.2)
 
@@ -220,7 +220,7 @@ theorem hyp111 (S : Setting1422 T M Y H) : Hyp111 H (Y ⊔ T) T := by
     have hQ2 : IsPGroup 2 (pCoreOf 2 (H ⊔ (Y ⊔ T) ⊔ T)) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (H ⊔ (Y ⊔ T) ⊔ T) : Set G)) :=
       ⟨_, hne, hQ2, rfl⟩
-    obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨K, hK, hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hG0 : H ⊔ (Y ⊔ T) ⊔ T ≤ K :=
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hle
     have hKM : K = M := S.data.unique.2 K ⟨hK, le_sup_right.trans (le_sup_left.trans hG0)⟩

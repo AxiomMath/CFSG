@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 

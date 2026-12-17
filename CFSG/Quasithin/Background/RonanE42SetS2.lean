@@ -11,15 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {K Y : Subgroup G} (hYn : ∀ h ∈ K, ∀ y ∈ Y, h * y * h⁻¹ ∈ Y)
-    {k : G} (hk : k ∈ K) : k ∈ Subgroup.normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => hYn k hk z hz, fun hz => ?_⟩
-  have := hYn k⁻¹ (K.inv_mem hk) _ hz
-  simpa [mul_assoc] using this
-
 theorem mQuot_le_pRank_fStarMod {K A : Subgroup G} (hAX : A ≤ fStarPre K)
     (hA2 : ∀ a ∈ A, a ^ 2 = 1) (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) :
     mQuot A (A ⊓ pCoreOf 2 K) ≤ CFSG.Open.pRank 2 (fStarMod K) := by

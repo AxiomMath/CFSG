@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Z4c
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Z6c
+import CFSG.Mathlib.Algebra.Group.Commutator
+public import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -20,15 +23,11 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem normal_subgroupOf_sup {B T : Subgroup G} (hN : T ≤ Subgroup.normalizer (B : Set G)) :
-    (B.subgroupOf (B ⊔ T)).Normal :=
-  Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hN)
-
 theorem isPGroup_quot_sup {B T : Subgroup G} (hT : IsPGroup 2 T)
     (hN : T ≤ Subgroup.normalizer (B : Set G)) :
-    have := normal_subgroupOf_sup hN
+    have := normal_subgroupOf_sup_of_le_normalizer_left hN
     IsPGroup 2 (↥(B ⊔ T) ⧸ B.subgroupOf (B ⊔ T)) := by
-  have := normal_subgroupOf_sup hN
+  have := normal_subgroupOf_sup_of_le_normalizer_left hN
   set Z := B ⊔ T with hZ
   have hBZ : B ≤ Z := le_sup_left
   have hTZ : T ≤ Z := le_sup_right
@@ -52,9 +51,9 @@ theorem isPGroup_quot_sup {B T : Subgroup G} (hT : IsPGroup 2 T)
   exact ⟨⟨t, ht⟩, rfl⟩
 
 theorem card_sup_eq_quot_mul [Finite G] {B T : Subgroup G} (hN : T ≤ Subgroup.normalizer (B : Set G)) :
-    have := normal_subgroupOf_sup hN
+    have := normal_subgroupOf_sup_of_le_normalizer_left hN
     Nat.card ↥(B ⊔ T) = Nat.card (↥(B ⊔ T) ⧸ B.subgroupOf (B ⊔ T)) * Nat.card B := by
-  have := normal_subgroupOf_sup hN
+  have := normal_subgroupOf_sup_of_le_normalizer_left hN
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (B ⊔ T))]
   congr 1
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv
@@ -62,14 +61,14 @@ theorem card_sup_eq_quot_mul [Finite G] {B T : Subgroup G} (hN : T ≤ Subgroup.
 theorem card_sup_eq_two_pow [Finite G] {B T : Subgroup G} (hT : IsPGroup 2 T)
     (hN : T ≤ Subgroup.normalizer (B : Set G)) :
     ∃ t : ℕ, Nat.card ↥(B ⊔ T) = Nat.card B * 2 ^ t := by
-  have := normal_subgroupOf_sup hN
+  have := normal_subgroupOf_sup_of_le_normalizer_left hN
   obtain ⟨t, ht⟩ := (IsPGroup.iff_card (p := 2)).mp (isPGroup_quot_sup hT hN)
   exact ⟨t, by rw [card_sup_eq_quot_mul hN, ht, mul_comm]⟩
 
 theorem commutator_sup_le_of_card_two [Finite G] {B T : Subgroup G}
     (hN : T ≤ Subgroup.normalizer (B : Set G)) (hc : Nat.card ↥(B ⊔ T) = Nat.card B * 2) :
     ⁅B ⊔ T, B ⊔ T⁆ ≤ B := by
-  have := normal_subgroupOf_sup hN
+  have := normal_subgroupOf_sup_of_le_normalizer_left hN
   have h2 : Nat.card (↥(B ⊔ T) ⧸ B.subgroupOf (B ⊔ T)) = 2 := by
     have hpos : 0 < Nat.card B := Nat.card_pos
     rw [card_sup_eq_quot_mul hN] at hc
@@ -167,9 +166,9 @@ theorem V4_le_perfectCore' (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24La
   obtain ⟨c₂, hc₂T, hc₂⟩ := exists_comm_of_enum (gens := wordG m24Sg V4w)
     (by rw [V4g_tab]; exact V4_check.1) (tab_u4) hc2 hs2
   have hcc : ⁅c₁, c₂⁆ = z0 := by
-    refine comm_eq_of_mul_eq ?_
+    refine comm_of_mul_eq ?_
     rw [mul_assoc]
-    apply eq_of_tab_eq (n := 24)
+    apply KC.ConjCount.eq_of_tab (n := 24)
     rw [tab_mul, tab_mul, tab_mul, hc₁T, hc₂T, tab_z0]
     exact hz
   have := le_perfectCore_of_commutators_z' (m24_S_isPGroup hM24Lat) hBA (hY ▸ V4_le_Z4) (hY ▸ u4_mem)

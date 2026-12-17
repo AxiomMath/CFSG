@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Nat.Choose.Cast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,13 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open Subgroup F11
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem uc22p22u_twostep_mul_comm {T Z : Subgroup G} (hcent : ⁅T, Z⁆ = ⊥) {t z : G} (ht : t ∈ T)
-    (hz : z ∈ Z) : t * z = z * t := by
-  have h := Subgroup.commutator_mem_commutator ht hz
-  rw [hcent, Subgroup.mem_bot] at h
-  exact commutatorElement_eq_one_iff_mul_comm.1 h
 
 omit [Finite G] in
 theorem uc22p22u_twostep_pow_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T Z : Subgroup G}
@@ -31,13 +27,13 @@ theorem uc22p22u_twostep_pow_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T Z :
     have h := Subgroup.commutator_mem_commutator (T.inv_mem hy) (T.inv_mem hx)
     convert h using 1
     rw [hc, commutatorElement_def]; group
-  have hcx : Commute c x := (uc22p22u_twostep_mul_comm hcent hx hcZ).symm
-  have hcy : Commute c y := (uc22p22u_twostep_mul_comm hcent hy hcZ).symm
+  have hcx : Commute c x := (comm_of_commutator_eq_bot hcent hx hcZ).symm
+  have hcy : Commute c y := (comm_of_commutator_eq_bot hcent hy hcZ).symm
   have hcp : c ^ p = 1 := by
-    have h := uc22p22u_pow_mul_of_commutator hyx hcy p
-    rw [uc22p22u_twostep_mul_comm hcent hx (hpow y hy)] at h
+    have h := pow_mul_of_comm hyx hcy p
+    rw [comm_of_commutator_eq_bot hcent hx (hpow y hy)] at h
     exact mul_eq_left.1 h.symm
-  rw [uc22p22u_mul_pow_of_commutator hyx hcx hcy p]
+  rw [mul_pow_class_two hyx hcx hcy p]
   obtain ⟨k, hk⟩ := hp.dvd_choose_self two_ne_zero hp3
   rw [hk, pow_mul, hcp, one_pow, mul_one]
 
@@ -45,7 +41,7 @@ theorem uc22p22u_exists_pow_subgroup {α : Type*} [Group α] [Finite α] [IsCycl
     ∃ N : Subgroup α, (∀ x, x ∈ N ↔ ∃ z : α, z ^ p = x) ∧ N.index ≤ p := by
   let : CommGroup α := IsCyclic.commGroup
   refine ⟨(powMonoidHom p : α →* α).range, fun x => ?_, ?_⟩
-  · simp [MonoidHom.mem_range]
+  · simp
   · rw [IsCyclic.index_powMonoidHom_range]
     exact Nat.gcd_le_right _ hp
 
@@ -138,7 +134,7 @@ theorem uc22p22u_twostep_bundle {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T Z : 
     rw [← IsCyclic.exponent_eq_card]
     exact Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (hexp x (hYY x.2))
   have hprod := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute Y Z fun y hy z hz =>
-    uc22p22u_twostep_mul_comm hcent (hYT hy) hz).1
+    comm_of_commutator_eq_bot hcent (hYT hy) hz).1
   have hZpos : 0 < Nat.card ↥Z := Nat.card_pos
   have hcardY : p ^ n ≤ Nat.card ↥Y := by
     by_cases hYZ : Y ⊔ Z = T
@@ -175,7 +171,7 @@ theorem uc22p22u_twostep_bundle {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T Z : 
   by_cases hab : IsMulCommutative ↥Y
   · exact Or.inl hab
   · refine Or.inr ⟨?_, le_inf hYY fun c hc => Subgroup.mem_centralizer_iff.2 fun y hy =>
-      uc22p22u_twostep_mul_comm hcent (hYT hy) (hYYZ hc)⟩
+      comm_of_commutator_eq_bot hcent (hYT hy) (hYYZ hc)⟩
     rcases (Nat.dvd_prime hp).1 hdvd with h1 | h1
     · exact absurd (Subgroup.commutator_self_eq_bot_iff.1 (Subgroup.eq_bot_of_card_eq _ h1)) hab
     · exact h1

@@ -26,9 +26,6 @@ open CFSG.RankThree.PartOne
 theorem eqA_of_rep {t u : Array Nat} {g : Equiv.Perm (Fin 8330)} (ht : Rep 8330 t g)
     (hu : Rep 8330 u g) : eqA 8330 t u = true := (eqA_iff ht hu).2 rfl
 
-theorem rep_heUArr : Rep 8330 heUArr heAutU :=
-  rep_hePowA rep_heAutR 5
-
 theorem closure_three_eq :
     Subgroup.closure {heGenPerm 0, heGenPerm 1, heAutU} = heAutGroup := by
   apply le_antisymm
@@ -75,7 +72,7 @@ theorem case_chain
   have hc := rawChainK_of_card_orb 1 hb hh ho hN hcard
   have hk' : 3 ≤ S.size := by omega
   rw [caseChainOK3, ← hW] at *
-  rw [hc, h0, h1, eqA_of_rep h2 rep_heUArr]
+  rw [hc, h0, h1, eqA_of_rep h2 CFSG.Sporadic.HeldB.rep_heU]
   have e : ∀ t : Array Nat, eqA 8330 t t = true := fun t => by
     unfold eqA
     rw [allLt_iff]
@@ -95,7 +92,7 @@ theorem case_sift_iff
       (bs.map Fin.val).toArray W := chainArrays_ofArrays (chainCheckFacts hc').strong_inv
   rw [siftA_iff_mem_originalSubgroup hA (by norm_num) hc' hG,
     originalSubgroup_ofArrays_three hc' (rep_heGen (by norm_num)) (rep_heGen (by norm_num))
-      rep_heUArr e0 e1 e2, closure_three_eq]
+      CFSG.Sporadic.HeldB.rep_heU e0 e1 e2, closure_three_eq]
 
 theorem case_faithful
     (hn : 1 ≤ 8330) (hk : 3 ≤ S.size) (hbs : bs.Nodup)
@@ -108,7 +105,7 @@ theorem case_faithful
   have hQ := (validSchreier_of_chainOK hA (by norm_num) hc').1
   have horig : (RawSchreierDatum.ofArrays 8330 hn S 3 hk bs hbs W).originalSubgroup = heAutGroup := by
     rw [originalSubgroup_ofArrays_three hc' (rep_heGen (by norm_num)) (rep_heGen (by norm_num))
-      rep_heUArr e0 e1 e2, closure_three_eq]
+      CFSG.Sporadic.HeldB.rep_heU e0 e1 e2, closure_three_eq]
   refine ⟨?_, fun j hj => ?_⟩
   · have h := CFSG.Sporadic.Schreier.baseFaithful_of_valid hQ
     rwa [horig, RawSchreierDatum.ofArrays_base_toList] at h

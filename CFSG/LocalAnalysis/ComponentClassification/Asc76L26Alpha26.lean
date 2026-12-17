@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26BenderAux
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Reduce
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem alpha26_core {K : Subgroup Y} [K.Normal] (hK : fusionIsBenderGroup K) (P
     obtain ⟨-, T₂, hT₂, hxT₂⟩ := hx
     by_cases h : T₂ = T₁
     · rwa [← h]
-    · exact absurd (commute_of_commutator_eq_bot (hcomm T₂ hT₂ T₁ hT₁ h) hxT₂ ht) hxt
+    · exact absurd (comm_of_commutator_eq_bot (hcomm T₂ hT₂ T₁ hT₁ h) hxT₂ ht) hxt
   have hRC : ∀ x ∈ R, x ∈ C → x = 1 := fun x hx hxC => by
     by_contra hx1
     exact hC x (hRΓ x hx hx1) hxC
@@ -116,11 +117,11 @@ theorem alpha26_core {K : Subgroup Y} [K.Normal] (hK : fusionIsBenderGroup K) (P
         calc y = t * (t⁻¹ * y) := by group
           _ = t := by rw [hγ1, mul_one]
       rw [this]
-      exact mem_sup_left ht
+      exact Subgroup.mem_sup_left ht
     have h1 := hOUT _ (hRΓ _ hγR hγ1) ht2
     have : y = t * (t⁻¹ * y) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ht) h1
+    exact mul_mem (Subgroup.mem_sup_left ht) h1
   have hRTC : T ≤ R → R ≤ T ⊔ C := by
     intro hTR y hy
     by_contra hyTC
@@ -322,7 +323,7 @@ theorem alpha26_core {K : Subgroup Y} [K.Normal] (hK : fusionIsBenderGroup K) (P
     obtain ⟨y, hyR', hy4⟩ := exists_orderOf_eq_four (P.isPGroup.to_le (hle R' hR')) hbig'.2
     have hyP : y ∈ (P : Subgroup Y) := hle R' hR' hyR'
     have hyT : ∀ t ∈ T, y * t = t * y := fun t ht =>
-      commute_of_commutator_eq_bot hRR' hyR' (hTR ht)
+      comm_of_commutator_eq_bot hRR' hyR' (hTR ht)
     have hyTC : y ∈ T ⊔ C := by
       by_contra h
       obtain ⟨-, -, t, ht, htZ⟩ := hd.aut y hyP (fun z hz => hyT z (hZT hz)) h

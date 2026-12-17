@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.CentralizingFixedPointCongruence
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG
 namespace FiveTransitive.CentralizingSingletonFixed
 
 open MulAction
-
-theorem fixed_zpowers
-    {G X : Type*} [Group G] [MulAction G X] (g : G) :
-    fixedPoints (Subgroup.zpowers g) X = fixedBy X g := by
-  ext x
-  constructor
-  · intro hx
-    exact hx ⟨g,Subgroup.mem_zpowers g⟩
-  · intro hx a
-    have hle : Subgroup.zpowers g ≤ stabilizer G x := Subgroup.zpowers_le.mpr hx
-    exact hle a.property
 
 theorem fixed_card_mod_prime
     {X : Type*} [Finite X] {p : ℕ} [Fact p.Prime]

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTwelveThirteenKerFrame
 import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.NineTwelveThirteenKerQuot
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenKStar
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81CNineTenLayer
 
 public section
 
@@ -74,7 +75,7 @@ theorem kStar_map_le_oPPrimeHull_seven_of_layer_ne_bot (h910 : NineTenGen)
   · obtain ⟨W, hWn, hW, hV, -⟩ := hExt
     have := hWn
     have hVn : (oPPrimeHull 13 (cStarL 13 H)).Normal :=
-      oPPrimeHull_normal 13 (cStarL_normal_of_prime h13 H)
+      oPPrimeHull_normal 13 (AGL81TheoremCD.Section12.TwelveCtx.cStarL_normal h13 H)
     exact Nonempty.elim hV fun e => map_le_oPPrimeHull_seven_of_sl2_thirteen F
       (kStar_normal_of_le hL) (kStar_le_oPPrimeHull h13 hL)
       ((kStar_le_oPPrimeHull_top h13 hL).trans hHull.le) hLF W

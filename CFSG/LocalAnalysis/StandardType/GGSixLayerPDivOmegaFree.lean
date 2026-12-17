@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivFactors
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.StandardType
 namespace LayerPDiv
 
 open Matrix LayerCores
-
-theorem card_comap_of_le_range {G G' : Type*} [Group G] [Group G'] {f : G →* G'}
-    (hf : Function.Injective f) {S : Subgroup G'} (hS : S ≤ f.range) :
-    Nat.card (S.comap f) = Nat.card S := by
-  rw [← Subgroup.card_map_of_injective hf, Subgroup.map_comap_eq_self hS]
 
 section Adj
 
@@ -121,7 +118,7 @@ theorem exists_coreFamily_orthFree_pDiv {K : Type} [Field K] [Finite K] [CharP K
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   set b := Module.finBasis K W with hb
   set M := LinearMap.BilinForm.toMatrix b (polarBilin Q) with hM
   have hMt : Mᵀ = M := by
@@ -142,7 +139,7 @@ theorem exists_coreFamily_orthFree_pDiv {K : Type} [Field K] [Finite K] [CharP K
     exact (hU a).mpr (polar_map_of_mem (hAO ha))
   have hcard : (Nat.card A' : K) ≠ 0 := by
     rw [hA', Nat.card_congr (A.equivMapOfInjective _ (matEquiv b).injective).toEquiv.symm]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨Y₀, hY₀⟩ := exists_add_gramAdj_eq_one hMd hMt hd
   obtain ⟨Y, hYc, hY⟩ := exists_avg_add_eq_one hadj (gramAdj_smul M) hA'U hcard hY₀
   obtain ⟨β, S, hS, hSp⟩ := exists_coreFamily_adjCent_pDiv hcard hadj (gramAdj_smul M)
@@ -174,7 +171,7 @@ theorem exists_coreFamily_orthFree_pDiv {K : Type} [Field K] [Finite K] [CharP K
       exact ⟨hgc, (hU g).mpr (polar_map_of_mem hgO)⟩
   rw [hC] at h
   refine ⟨β, _, h, fun c => ?_⟩
-  rw [card_comap_of_le_range (matEquiv b).injective (hsurj _)]
+  rw [card_comap_eq_of_le_range (matEquiv b).injective (hsurj _)]
   exact hSp c
 
 end LayerPDiv

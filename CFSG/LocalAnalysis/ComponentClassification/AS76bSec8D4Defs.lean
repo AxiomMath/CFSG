@@ -169,3 +169,24 @@ abbrev d4H
           (m = 2 → ¬ StatedClassicalModel (rankTwoQuot L) .PSL 3 2 2))
 
 end CFSG.ComponentClassification.RankTwoExceptional.D4
+
+end
+
+namespace CFSG.Quasithin.H13.F431.D4q.NFq
+open CFSG.ComponentClassification.RankTwoExceptional.D4
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
+
+include hσ in
+public theorem Qg_conj_U {u x : ModGL TwistTag.D4.tag K}
+    (hu : u ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) (hx : x ∈ d4Vr K σ) :
+    u * x * u⁻¹ ∈ d4Vr K σ := by
+  have hN := graphFixedSimpleComplement_subgroupOf_normal (t := TwistTag.D4) (K := K)
+    (σ := σ.toRingHom) ⟨0, by decide⟩
+  exact hN.conj_mem ⟨x, graphFixedSimpleComplement_le _ hx⟩ hx ⟨u, hu⟩
+
+end CFSG.Quasithin.H13.F431.D4q.NFq

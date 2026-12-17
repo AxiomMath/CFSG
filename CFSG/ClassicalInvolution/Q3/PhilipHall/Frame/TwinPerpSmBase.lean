@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQ8
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPfCore
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -281,28 +282,6 @@ theorem longFundSetE3_of_sigma (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(ti
   · intro J hJ c hc
     exact conjSub_sigmaOf h hc J
 
-theorem centralizer_le_normalizer_set (K : Subgroup Y) :
-    Subgroup.centralizer (K : Set Y) ≤ Subgroup.normalizer (K : Set Y) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : y * x = x * y := Subgroup.mem_centralizer_iff.mp hx y hy
-    rw [show x * y * x⁻¹ = y by rw [← h1]; group]
-    exact hy
-  · intro hy
-    have h2 : x * y * x⁻¹ ∈ (K : Set Y) := hy
-    have h3 : (x * y * x⁻¹) * x = x * (x * y * x⁻¹) := by
-      have := Subgroup.mem_centralizer_iff.mp hx _ h2
-      exact this
-    have : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * ((x * y * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [h3]
-        _ = x * y * x⁻¹ := by group
-    rw [this]
-    exact h2
-
 theorem core_mem_twins (h : PerpHypS n Y R S t) : tightCore R ∈ twins R :=
   ⟨CoreAssembly.mem_conjClass_self _, t, uniqueInv_core h, uniqueInv_core h⟩
 
@@ -356,7 +335,7 @@ theorem longFundSetE3_of_two_twins (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 �
   set N : Subgroup Y := C ⊓ Subgroup.normalizer (K' : Set Y) with hNdef
   have hCK'N : Subgroup.centralizer (K' : Set Y) ≤ N := by
     intro x hx
-    refine Subgroup.mem_inf.mpr ⟨?_, centralizer_le_normalizer_set K' hx⟩
+    refine Subgroup.mem_inf.mpr ⟨?_, centralizer_le_normalizer' K' hx⟩
     rw [hC, Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp hx t htK').symm
   have hNC : N ≤ C := inf_le_left

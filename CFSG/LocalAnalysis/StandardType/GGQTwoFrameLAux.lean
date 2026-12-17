@@ -11,15 +11,6 @@ namespace CFSG.StandardType.QTwo
 
 open CFSG.StandardType CFSG.Assembly
 
-theorem qTwoFrameLP_rawDatumLegacy_exists {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
-    (h : LargeEvenRawDatumLegacy lab Q) :
-    ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)), Q R I F := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> dsimp only [LargeEvenRawDatumLegacy] at h <;> try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, _, _, -, b, c, -, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
-    | (obtain ⟨K, _, _, -, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
-
 theorem qTwoFrameLP_centerQuotAut_eq_one {H : Type*} [Group H]
     (hH : commutator H = ⊤) {α : MulAut H} (hα : centerQuotAut H α = 1) : α = 1 := by
   have hz : ∀ y : H, α y * y⁻¹ ∈ Subgroup.center H := by
@@ -62,12 +53,6 @@ theorem qTwoFrameLP_centerQuotAut_injective {H : Type*} [Group H]
     apply qTwoFrameLP_centerQuotAut_eq_one hH
     rw [map_mul, hfg, map_inv, mul_inv_cancel]
   exact mul_inv_eq_one.mp h
-
-theorem qTwoFrameLP_isElemAbelian_top {H : Type*} [Group H] {p : ℕ} {E : Subgroup H}
-    (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (⊤ : Subgroup E) := by
-  rw [CFSG.Open.isElemAbelian_iff_isElementaryAbelian] at hE ⊢
-  exact CFSG.IsElementaryAbelian.of_mulEquiv Subgroup.topEquiv.symm hE
 
 theorem qTwoFrameLP_ggIsDiagMat_of_isDiag {n : ℕ} {K : Type} [Field K]
     {g : GL (Fin n) K} (h : (g : Matrix (Fin n) (Fin n) K).IsDiag) : ggIsDiagMat g := by

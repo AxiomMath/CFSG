@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGK1ADefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,18 +23,11 @@ private theorem ggK1Av_ord_ne_zero {p n : ℕ} (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 
     · rw [ggMultOrd, ite_eq_left h1]; exact one_ne_zero
     · rw [ggMultOrd, ite_eq_right h1, ite_eq_left h]; exact two_ne_zero
 
-private theorem ggK1Av_two_pow_two_mul_sub_one (n : ℕ) :
-    2 ^ (2 * n) - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
-  have h2 : 2 ^ (2 * n) = (2 ^ n) ^ 2 := by
-    rw [show 2 * n = n * 2 by ring, pow_mul]
-  rw [h2, ← one_pow 2, Nat.sq_sub_sq]
-  exact Nat.mul_comm _ _
-
 private theorem ggK1Av_ord_two_mul_ne_zero {p n : ℕ}
     (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) : ggMultOrd p (2 * n) ≠ 0 := by
   apply ggK1Av_ord_ne_zero
   left
-  rw [ggK1Av_two_pow_two_mul_sub_one]
+  rw [two_pow_double_sub_one]
   rcases h with h | h
   · exact h.mul_right _
   · exact h.mul_left _

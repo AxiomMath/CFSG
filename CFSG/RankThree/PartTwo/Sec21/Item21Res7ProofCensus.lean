@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.Sporadic.Recognition.HeMultiplierCert
 import CFSG.LieType.Universal.SpecialLinear
 import CFSG.RankThree.PartOne.S11.SecTenEight
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -93,14 +96,6 @@ theorem theta_eq_bot_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] (e 
   rw [h] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
-omit [Finite G] in
-theorem isPerfect_inSubgroup_layer (H : Subgroup G) :
-    Group.IsPerfect ↥(inSubgroup CFSG.layer H) := by
-  have : Group.IsPerfect ↥(CFSG.layer ↥H) := CFSG.LocalCores.layer_isPerfect
-  exact Group.IsPerfect.ofSurjective
-    (f := ((CFSG.layer ↥H).equivMapOfInjective H.subtype H.subtype_injective).toMonoidHom)
-    (MulEquiv.surjective _)
-
 theorem theta_SL3_eq_bot (n : ℕ) : aschbacherSolvableCore 3 (SL3 n) = ⊥ := by
   have hq : IsQuasisimple (SL3 n) :=
     CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 (GaloisField 2 n) le_rfl
@@ -110,16 +105,6 @@ theorem theta_SL3_eq_bot (n : ℕ) : aschbacherSolvableCore 3 (SL3 n) = ⊥ := b
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_pow, ← hrz, ← map_pow, hr, map_one]
   rfl
-
-theorem exists_not_comm_six : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 2 * Equiv.swap 0 1, ?_⟩, ⟨Equiv.swap 0 3 * Equiv.swap 0 1, ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    rfl
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
-      Equiv.Perm.sign_swap (by decide)]
-    rfl
-  · decide
 
 theorem theta_eq_center {L : Subgroup G} (hL : IsQuasisimple ↥L) (hZ : center (lBar L) = ⊥) :
     aschbacherSolvableCore 3 ↥L = center ↥L := by
@@ -187,23 +172,23 @@ theorem item219_of (h211 : Item211) (h213 : Item213) (hM24 : KS219M24) (hJ2 : KS
       have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
       obtain ⟨e⟩ := hT2 (theta_eq_bot_of_isTripleCover (isPerfect_inSubgroup_layer _)
-        exists_not_comm_six hTC)
-      exact ⟨hT1 hxE, Or.inr (Or.inl ⟨Or.inl hM, Sec13.isTripleCover_of_mulEquiv e.symm hTC⟩)⟩
+        LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian hTC)
+      exact ⟨hT1 hxE, Or.inr (Or.inl ⟨Or.inl hM, KFacts.KS14.isTripleCover_congr e.symm hTC⟩)⟩
     ·
       obtain ⟨hxE, hTC⟩ := hHe (lBar L) hH _ hx1 hxc
       have hθ := hθbot (Or.inl hH)
       obtain ⟨e⟩ := hT3 hθ
       obtain ⟨eL⟩ := nonempty_mulEquiv_lBar hθ
       obtain ⟨eH⟩ := hH
-      exact ⟨hT1 hxE, Or.inl ⟨⟨eL.trans eH⟩, Sec13.isTripleCover_of_mulEquiv e.symm hTC⟩⟩
+      exact ⟨hT1 hxE, Or.inl ⟨⟨eL.trans eH⟩, KFacts.KS14.isTripleCover_congr e.symm hTC⟩⟩
     ·
       obtain ⟨hxE, hTC⟩ := hRu (lBar L) hR _ hx1 hxc
       have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
         alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
       obtain ⟨e⟩ := hT2 (theta_eq_bot_of_isTripleCover (isPerfect_inSubgroup_layer _)
-        exists_not_comm_six hTC)
+        LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian hTC)
       exact ⟨hT1 hxE, Or.inr (Or.inl ⟨Or.inr (Or.inr hR),
-        Sec13.isTripleCover_of_mulEquiv e.symm hTC⟩)⟩
+        KFacts.KS14.isTripleCover_congr e.symm hTC⟩)⟩
     ·
       obtain ⟨hxE, hc6, ⟨eM⟩⟩ := hJ4 (lBar L) hJ4' _ hx1 hxc
       have hθ := hθbot (Or.inr hJ4')
@@ -211,8 +196,8 @@ theorem item219_of (h211 : Item211) (h213 : Item213) (hM24 : KS219M24) (hJ2 : KS
       obtain ⟨eL⟩ := nonempty_mulEquiv_lBar hθ
       obtain ⟨eJ⟩ := hJ4'
       refine ⟨hT1 hxE, Or.inr (Or.inr (Or.inl ⟨⟨eL.trans eJ⟩, ?_, ?_⟩))⟩
-      · rw [← Sec13.map_center_mulEquiv e.symm, card_map_of_injective e.symm.injective, hc6]
-      · exact ⟨(QuotientGroup.congr _ _ e (Sec13.map_center_mulEquiv e)).trans eM⟩
+      · rw [← center_map_mulEquiv e.symm, card_map_of_injective e.symm.injective, hc6]
+      · exact ⟨(QuotientGroup.congr _ _ e (center_map_mulEquiv e)).trans eM⟩
   ·
     have key : ((⟨d, hdL⟩ : L) : lBar L) ∈
         inSubgroup CFSG.layer (centralizer {((⟨d, hdL⟩ : L) : lBar L)}) ∧
@@ -229,9 +214,9 @@ theorem item219_of (h211 : Item211) (h213 : Item213) (hM24 : KS219M24) (hJ2 : KS
     have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; norm_num)
     obtain ⟨e⟩ := hT2 (theta_eq_bot_of_isTripleCover (isPerfect_inSubgroup_layer _)
-      exists_not_comm_six hTC)
+      LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian hTC)
     exact ⟨hT1 hxE, Or.inr (Or.inl ⟨Or.inr (Or.inl hJ),
-      Sec13.isTripleCover_of_mulEquiv e.symm hTC⟩)⟩
+      KFacts.KS14.isTripleCover_congr e.symm hTC⟩)⟩
 
 end Census
 

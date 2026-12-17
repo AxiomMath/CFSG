@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617F
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_Qpp (hG : C3Hyp G) (hs : Th2Std x y K T S)
   by_cases hTR : ∀ s ∈ T, s ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K)
   · refine ⟨T ⊓ CxK x K, le_rfl, inf_le_left, fun p hp q hq => hcd.comm p hp q hq, hcd.inf,
       fun s hs' => ?_⟩
-    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm (hTR s hs')
+    obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm (hTR s hs')
     exact ⟨p, hp, q, hq, rfl⟩
   · push Not at hTR
     obtain ⟨s₀, hs₀T, hs₀R⟩ := hTR
@@ -64,7 +66,7 @@ theorem exists_Qpp (hG : C3Hyp G) (hs : Th2Std x y K T S)
       have hev : ψ ⟨w, hwT⟩ ∈ alternatingGroup (Fin 7) :=
         actOn_even_of_mem_R hcd hs eK hTN (Subgroup.mem_sup_left hwP) hwT
       have hw1 : w = 1 := by
-        rcases mem_zpowers_two hfo hwz with h0 | h0
+        rcases eq_one_or_eq_of_mem_zpowers_two hfo hwz with h0 | h0
         · have hwQ' : w ∈ T ⊓ CxK x K := (actOn_T_eq_one_iff hs eK hTN hwT).1 h0
           exact hcd.eq_one_of_mem hwP hwQ'
         · exact absurd (h0 ▸ hev) hfodd
@@ -75,10 +77,10 @@ theorem exists_Qpp (hG : C3Hyp G) (hs : Th2Std x y K T S)
       exact ((hQ''mem q).1 hq).2.1 p hp
     · intro s hsT
       by_cases hsR : s ∈ (T ⊓ K) ⊔ (T ⊓ CxK x K)
-      · obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hsR
+      · obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hsR
         exact ⟨p, hp, q, hQle hq, rfl⟩
       · have hr := hcoset s hsT hsR
-        obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hr
+        obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hr
         refine ⟨p, hp, q * t, ?_, ?_⟩
         · refine (hQ''mem (q * t)).2 ⟨T.mul_mem hq.1 htT, fun p' hp' => ?_, T.mul_mem hq.1 htT, ?_⟩
           · calc p' * (q * t) = (p' * q) * t := by group
@@ -104,16 +106,16 @@ theorem IsRootFour.mul_self_eq_one_of_mem {F : Subgroup (Perm (Fin 7))} (hF : Is
   have htt : t * t = 1 := by
     have := pow_orderOf_eq_one t
     rwa [ht2, sq] at this
-  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨f, hf, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun f hf s hs => by
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hs
       exact (Commute.zpow_right (show Commute f t from hcomm f hf) m).eq) hw
   have hfq : f * q = q * f := by
-    rcases mem_zpowers_two ht2 hq with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hq with h0 | h0
     · rw [h0]; simp
     · rw [h0]; exact hcomm f hf
   have hqq : q * q = 1 := by
-    rcases mem_zpowers_two ht2 hq with h0 | h0
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 hq with h0 | h0
     · rw [h0]; simp
     · rw [h0]; exact htt
   calc f * q * (f * q) = f * (q * f) * q := by group
@@ -199,9 +201,9 @@ theorem Qpp_dihedral_of_z (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : C
       have := h ▸ hqN
       simpa using this)
     have hconj : ∀ v ∈ T, ∀ n ∈ N, v * n * v⁻¹ ∈ N := fun v hv n hn =>
-      ⟨hQnorm v hv n hn.1, CxK_conj_mem hKnJ (hTC hv) hn.2⟩
+      ⟨hQnorm v hv n hn.1, L627.CxK_conj_mem hKnJ (hTC hv) hn.2⟩
     have hNn : T ≤ normalizer (N : Set G) := fun v hv =>
-      mem_normalizer_of_conj_mem' (hconj v hv) (fun n hn => by
+      mem_normalizer_of_conj' (hconj v hv) (fun n hn => by
         simpa using hconj v⁻¹ (T.inv_mem hv) n hn)
     have hbN := hobs.b_mem_of_normal_ker hG4 hBel hE4.2.2 (X := T) hT2 hBT (N := N)
       (fun n hn => hQT hn.1) hNn inf_le_right hN1
@@ -229,7 +231,7 @@ theorem Qpp_dihedral_of_z (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : C
     have hqB' : ∀ β ∈ B, q * β = β * q := by
       intro β hβ
       have hβ' : β ∈ U ⊔ E := hBdef ▸ hβ
-      obtain ⟨u, hu, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute
+      obtain ⟨u, hu, e', he', rfl⟩ := exists_mul_of_mem_sup_of_comm
         (fun u hu q hq => hBc u (hUB hu) q (hEB hq)) hβ'
       calc q * (u * e') = (q * u) * e' := by group
         _ = (u * q) * e' := by rw [← hQc u (hUP hu) q hqQ]
@@ -251,7 +253,7 @@ theorem Qpp_dihedral_of_z (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : C
       exact hQinj (q * q) (Q''.mul_mem hqQ hqQ) (T.mul_mem hqT hqT) h1
     have hqBm : q ∈ B := mem_of_commute_rank_four hG4 hBel hE4.2.2 hqq
       (fun β hβ => (hqB' β hβ).symm)
-    obtain ⟨u, hu, e'', he'', hq_eq⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, e'', he'', hq_eq⟩ := exists_mul_of_mem_sup_of_comm
       (fun u hu q hq => hBc u (hUB hu) q (hEB hq)) (hBdef ▸ hqBm : q ∈ U ⊔ E)
     have hu1 : u = 1 := by
       have huQ : u ∈ Q'' := by

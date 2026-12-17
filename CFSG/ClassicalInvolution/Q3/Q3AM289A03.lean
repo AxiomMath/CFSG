@@ -110,16 +110,6 @@ theorem layerShapeD [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
   intro M hM
   exact hmain (hconn _ (Layer.layerImg3_mem hKt) _ hM)
 
-theorem omegaNbr_of_trivialOn_layerImg [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t) {t₁ : G}
-    (ht1 : t₁ ∈ T8.cenZ (z * t)) (ht1sq : t₁ * t₁ = 1) (hne : t₁ ≠ t) (hnJ : conjSub t₁ J = J)
-    {J₁ : Subgroup G} (hJ₁ : J₁ ∈ Ω) (hJ₁t : IsUniqueInvolution J₁ t₁)
-    (H₀ : ∀ kb ∈ Layer.layerImg3 Ω (z * t) J,
-      s26Act (exactLayer3 Ω (z * t)) ⟨t₁, mem_normalizer_iff_conjSub_eq.mpr
-        (Layer.exactLayer3_conjSub_eq hs.stand.hyp.conjInvariant ht1)⟩ kb * kb⁻¹ ∈
-          oddCoreOf (Layer.layerImg3 Ω (z * t) J)) :
-    J ∈ omegaNbr Ω J₁ :=
-  T8W.mem_omegaNbr_of_trivialOn_layerImg hs ht1 ht1sq hne hnJ hJ₁ hJ₁t H₀
-
 end Shape
 
 section Inner

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S2113
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.NotThinShapes
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.G2CartanRank
 import CFSG.HardMathSupport.Lang.Coordinator.TrialityNine
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_3
 
 public section
 

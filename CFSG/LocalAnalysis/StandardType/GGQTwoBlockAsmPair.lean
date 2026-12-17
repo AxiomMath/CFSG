@@ -13,12 +13,6 @@ open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalanc
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {m N : ℕ} {G : Type} [Group G]
   {H : Subgroup G}
 
-theorem natCard_coordBlockSU {n : ℕ} (J : Finset (Fin n)) :
-    Nat.card ↥(coordBlockSU K 2 1 J) = Nat.card (Su K 2 1 J.card) := by
-  change Nat.card ↥((blockSUOn K 2 1 J).range) = Nat.card (Su K 2 1 J.card)
-  rw [← Subgroup.map_top (blockSUOn K 2 1 J),
-    Subgroup.card_map_of_injective (blockSUOn_injective J), Subgroup.card_top]
-
 private theorem qTwoChartPair_map_coordBlockSU {m : ℕ} (hm : 3 ≤ m) (J : Finset (Fin 3)) :
     (coordBlockSU K 2 1 J).map (blockEmb K 2 1 m 3 0 (by omega)) =
       coordBlockSU K 2 1 (J.map (Fin.castLEEmb hm)) := by

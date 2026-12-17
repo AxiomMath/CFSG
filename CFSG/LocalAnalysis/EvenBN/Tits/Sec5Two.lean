@@ -52,11 +52,11 @@ theorem Hyp.eq_of_fixed_CM
     rw [hse, hez]
   exfalso
   rcases d.mem_zL_or_vL (fun x hx hx1 => Model.hatE_long_or_short hx hx1) he he1 with hz | hv
-  · have hmem : d.t * s ∈ (d.zL ∩ d.A) \ {d.z} := ⟨⟨hz, mem_sup_left he⟩, hez⟩
+  · have hmem : d.t * s ∈ (d.zL ∩ d.A) \ {d.z} := ⟨⟨hz, Subgroup.mem_sup_left he⟩, hez⟩
     have h := single h11.symm hmem
     rw [h, Set.ncard_singleton] at h10c
     omega
-  · have hmem : d.t * s ∈ d.vL ∩ d.A := ⟨hv, mem_sup_left he⟩
+  · have hmem : d.t * s ∈ d.vL ∩ d.A := ⟨hv, Subgroup.mem_sup_left he⟩
     have h := single h10.symm hmem
     rw [h, Set.ncard_singleton] at h20c
     omega
@@ -90,11 +90,11 @@ theorem Hyp.CM_eq
       _ = (d.t * x) * d.z := by rw [hxt]
       _ = d.t * (x * d.z * x⁻¹) * x := by group
       _ = d.t * d.z * x := by rw [h1]
-  have htA : d.t ∈ d.A := mem_sup_right (mem_zpowers _)
+  have htA : d.t ∈ d.A := Subgroup.mem_sup_right (mem_zpowers _)
   have hzE : d.z ∈ d.E := mem_liftSub.2 ⟨titsZ, Model.titsZ_mem_hatE, titsZ_mem_titsD,
     d.lift_titsZ⟩
   have htz : d.t * d.z ∈ d.tG := hd.t_mul_mem_tG_of_zL ⟨1, one_mem _, by group⟩
-  have htzA : d.t * d.z ∈ d.A := mul_mem htA (mem_sup_left hzE)
+  have htzA : d.t * d.z ∈ d.A := mul_mem htA (Subgroup.mem_sup_left hzE)
   have h1 := card_eq_ncard_conj_mul d.M d.t
   have h2 := card_eq_ncard_conj_mul d.M (d.t * d.z)
   rw [hd.orbit_eq_tG_A ⟨1, by group⟩ htA] at h1
@@ -113,11 +113,11 @@ theorem Hyp.M_le_centralizer_z
   rw [mem_centralizer_singleton_iff]
   have ht2 := hd.t_mul_self
   have hED : Model.hatE ≤ titsD := Model.hatE_le_titsJ.trans titsJ_le_titsD
-  have htA : d.t ∈ d.A := mem_sup_right (mem_zpowers _)
+  have htA : d.t ∈ d.A := Subgroup.mem_sup_right (mem_zpowers _)
   have hzE : d.z ∈ d.E := mem_liftSub.2 ⟨titsZ, Model.titsZ_mem_hatE, titsZ_mem_titsD,
     d.lift_titsZ⟩
   have htz : d.t * d.z ∈ d.tG := hd.t_mul_mem_tG_of_zL ⟨1, one_mem _, by group⟩
-  have htzA : d.t * d.z ∈ d.A := mul_mem htA (mem_sup_left hzE)
+  have htzA : d.t * d.z ∈ d.A := mul_mem htA (Subgroup.mem_sup_left hzE)
   have hz1 : d.z ≠ 1 := fun h => by
     rw [← d.lift_titsZ, ← d.lift_one] at h
     exact titsZ_ne_one (d.lift_inj titsZ_mem_titsD (one_mem _) h)
@@ -280,7 +280,7 @@ theorem Hyp.thm52
     rwa [hd.A_inf_L] at h
   refine ⟨?_, ?_⟩
   ·
-    have htA : d.t ∈ d.A := mem_sup_right (mem_zpowers _)
+    have htA : d.t ∈ d.A := Subgroup.mem_sup_right (mem_zpowers _)
     have h1 := hd.t_mul_mem_of_mem_tG (d.liftSub_le _) (s := m * d.t * m⁻¹) ⟨m, rfl⟩
       ((mem_normalizer_iff.1 hm _).1 htA)
     have h2 := (mem_normalizer_iff.1 hmE _).1 hs

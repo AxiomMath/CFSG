@@ -13,6 +13,8 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS18Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -30,7 +32,7 @@ theorem orderOf_dvd_of_fixed_graphField {c : projectiveSL 3 F4}
       (MulAut.conj c * L34.betaAut (frobeniusEquiv F4 2)) = 1)
     {y : projectiveSL 3 F4} (hy : (MulAut.conj c * L34.betaAut (frobeniusEquiv F4 2)) y = y) :
     orderOf y ∣ 72 := by
-  have hk : Nat.card F4 = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card F4 = 4 := card_galoisField_two_two
   have hσ : ∀ a : F4, frobeniusEquiv F4 2 a = a ^ 2 := fun a => frobeniusEquiv_apply F4 2 a
   obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective 3 F4 c
   rw [← LinearFlag.conjAut_toGL] at hcc hy
@@ -57,7 +59,7 @@ theorem exists_fixed_of_commute {x w : GL (Fin 3) F4} {r : ℕ} (hr : r.Prime) (
     ∃ y : projectiveSL 3 F4, LinearFlag.conjAut 3 F4 x y = y ∧ orderOf y = r := by
   classical
   have : Fact r.Prime := ⟨hr⟩
-  have hk : Nat.card F4 = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card F4 = 4 := card_galoisField_two_two
   have hdet : (w : Matrix (Fin 3) (Fin 3) F4).det = 1 := by
     rw [CFSG.Open.StatedAPI.statedSL_eq_ker_det, MonoidHom.mem_ker] at hw
     rw [← Matrix.GeneralLinearGroup.val_det_apply, hw, Units.val_one]
@@ -99,7 +101,7 @@ theorem exists_fixed_of_pow_three {ε : MulAut (projectiveSL 3 F4)} (hε : ε * 
     (hout : ∀ g : projectiveSL 3 F4, ε ≠ MulAut.conj g) :
     ∃ y : projectiveSL 3 F4, ε y = y ∧ (orderOf y = 5 ∨ orderOf y = 7) := by
   classical
-  have hk : Nat.card F4 = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card F4 = 4 := card_galoisField_two_two
   have hσ : ∀ a : F4, frobeniusEquiv F4 2 a = a ^ 2 := fun a => frobeniusEquiv_apply F4 2 a
   have hD : ε ∈ LinearFlag.linearAutGroup 3 F4 := by
     by_contra hD
@@ -122,7 +124,7 @@ theorem exists_fixed_of_pow_three {ε : MulAut (projectiveSL 3 F4)} (hε : ε * 
     exact hout g hg.symm
   obtain ⟨u, hu⟩ := L34.exists_units_ne_one hk
   have hω3 : (u : F4) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, LinearThreeFourOuter.units_pow_three hk, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, units_pow_three_of_card_four hk, Units.val_one]
   have hω1 : (u : F4) ≠ 1 := fun h => hu (Units.ext h)
   have hK : Sec4.PiField true 2 2 F4 := ⟨Nat.prime_two, by norm_num, by rw [hk]; rfl⟩
   have hq : Sec4.ModThree true (2 ^ 2) := by
@@ -151,7 +153,7 @@ theorem exists_fixed_of_pow_three {ε : MulAut (projectiveSL 3 F4)} (hε : ε * 
     rw [← hc]
     exact (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar c w).symm.eq
   have hdetz : Matrix.GeneralLinearGroup.det z = 1 := by
-    rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin, LinearThreeFourOuter.units_pow_three hk]
+    rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin, units_pow_three_of_card_four hk]
   have hcomm : ∀ w : GL (Fin 3) F4, w * (x * z) = x * z * w → x * w = w * x := by
     intro w hw
     have h1 : w * x * z = x * w * z := by
@@ -316,9 +318,9 @@ end Cover
 
 theorem l34OuterFree : L34OuterFree := by
   intro K _ _ hK τ ε hgf hττ hε _ hfix
-  have hk : Nat.card F4 = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card F4 = 4 := card_galoisField_two_two
   have hSL : Group.IsPerfect SL(3, F4) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   rcases hK with hK | hK
   · obtain ⟨eK⟩ := hK
     have h1 : Nat.card (Subgroup.center K) = 1 := by

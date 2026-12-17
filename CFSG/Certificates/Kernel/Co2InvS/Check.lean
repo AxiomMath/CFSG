@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Co2InvS.Enum
+import CFSG.Init.Data.Nat.Basic
 
 set_option exponentiation.threshold 600
 
@@ -20,7 +21,7 @@ theorem fuseOK_of_K (hY : YBind Y) {X c : Nat} (h : fuseK Y X c = true) :
     fuseOK candYs (unpackR 22 X) = true := by
   unfold fuseK at h
   rw [andK_eq, Bool.and_eq_true] at h
-  have hc : c < 54 := blt_iff.1 h.1
+  have hc : c < 54 := blt_eq_true.1 h.1
   unfold fuseOK
   rw [List.any_eq_true]
   refine ⟨c, List.mem_range.2 (by rw [hY.1]; exact hc), ?_⟩

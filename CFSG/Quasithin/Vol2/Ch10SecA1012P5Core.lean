@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecABasicCent
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,14 +16,6 @@ theorem le_normalizer_fsuCVM (T L I : Subgroup G) :
   Subgroup.inf_normalizer_le_normalizer_inf
     ⟨fsuM_le_normalizer_fsuVM T L I hm, le_normalizer_centralizer le_rfl hm⟩
 
-theorem eq_one_of_isPGroup_of_odd {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x = 1 :=
-    ((Nat.coprime_two_right.mpr hodd).pow_right k).eq_one_of_dvd (orderOf_dvd_of_pow_eq_one hk')
-  exact orderOf_eq_one_iff.mp h1
-
 theorem mem_normalizer_inf_of_mem {K : Subgroup G} (hK : K ≤ fsuL0 T L)
     (hKn : fsuL0 T L ≤ Subgroup.normalizer (K : Set G)) {x : G} (hxL0 : x ∈ fsuL0 T L)
     (hxN : x ∈ Subgroup.normalizer (T0 T L : Set G)) :
@@ -36,7 +29,7 @@ variable [Finite G]
 omit [Finite G] in
 theorem mem_inf_iff_conj {t : G} (ht : t ∈ T) (s : G) :
     s ∈ T ⊓ L ↔ t⁻¹ * s * t ∈ T ⊓ CFSG.conjugate L t := by
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_conjugate_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_inf, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have h1 : t * (t⁻¹ * s * t) * t⁻¹ = s := by group
   rw [h1]
   constructor
@@ -64,7 +57,7 @@ theorem forall_conj_eq_of_conj {t x : G}
     (h : ∀ u ∈ fsuUL T L I, t * x * t⁻¹ * u * (t * x * t⁻¹)⁻¹ = u) :
     ∀ u ∈ CFSG.conjugate (fsuUL T L I) t, x * u * x⁻¹ = u := by
   intro u hu
-  have h1 := h _ (mem_conjugate_iff.mp hu)
+  have h1 := h _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu)
   have h2 : t * x * t⁻¹ * (t * u * t⁻¹) * (t * x * t⁻¹)⁻¹ = t * (x * u * x⁻¹) * t⁻¹ := by
     group
   rw [h2] at h1
@@ -94,7 +87,7 @@ theorem eq_one_of_forall_conj_eq (h37 : Vol2Native.A37ForSQTKCat)
     refine ⟨hxL0, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
     exact (Subgroup.mem_centralizer_iff.mp (hle hv) x rfl).symm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact eq_one_of_isPGroup_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _)
+  exact F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _)
     (fsuL0_inf_centralizer_le h37 h38 hyp hxC) hxodd
 
 theorem eq_one_of_centralizes
@@ -125,7 +118,7 @@ theorem eq_one_of_centralizes
     rw [show t * x * t⁻¹ = (MulAut.conj t).toMonoidHom x from rfl,
       orderOf_injective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective]
     exact hxodd
-  have hwU : t * w₂ * t⁻¹ ∈ fsuUL T L I := mem_conjugate_iff.mp hw₂U
+  have hwU : t * w₂ * t⁻¹ ∈ fsuUL T L I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw₂U
   have hwC : t * w₂ * t⁻¹ ∉ fsuCVM T L I := by
     intro h
     apply hw₂C

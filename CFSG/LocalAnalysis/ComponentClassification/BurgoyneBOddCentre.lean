@@ -60,6 +60,7 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -173,7 +174,7 @@ theorem false_of_PSU_odd {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}
   intro z hz
   rw [hZG] at hz
   obtain ⟨r, hr⟩ := hz
-  have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
   have hzr : ((z : GL (Fin n) K₀) : Matrix (Fin n) (Fin n) K₀) =
       Matrix.scalar (Fin n) (r : K₀) := by
     have h' := congrArg Units.val hr
@@ -235,7 +236,7 @@ theorem false_of_E6 {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}
     (hL : LieModel (GeneralizedFitting.subgroup (rhoZ K).range) .E6 n p' f') : False := by
   obtain ⟨hq, hM4, -⟩ := id hH
   obtain ⟨hsimple, hnab, -, -, -⟩ := hM4
-  have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
   obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .E6
     (hm.2 : UntwistedChevalleyModel _ .E6 (p' ^ f'))
   have hFc : ringChar F ≠ 2 :=
@@ -281,21 +282,21 @@ theorem false_of_adjoint {t : J} {Y : Subgroup J} {c : K ⧸ pPrimeCore 2 K}
     rw [center_adjointGroup_eq_bot, mem_bot] at hz
     rw [hz, one_pow]
   rcases hτ with rfl | rfl | rfl
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .G2
       (hm.2 : UntwistedChevalleyModel _ .G2 (p' ^ f'))
     have hFc := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hm.1.1 hp2' hF
     exact hgen θ fun E _ _ π hπ hker h2 =>
       (CFSG.LieType.Steinberg.g2_central_two_extension_splitting hFc hπ hker h2).imp
         fun _ h => h.1
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .F4
       (hm.2 : UntwistedChevalleyModel _ .F4 (p' ^ f'))
     have hFc := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hm.1.1 hp2' hF
     exact hgen θ fun E _ _ π hπ hker h2 =>
       (CFSG.LieType.Steinberg.f4_central_two_extension_splitting hFc hπ hker h2).imp
         fun _ h => h.1
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .E8
       (hm.2 : UntwistedChevalleyModel _ .E8 (p' ^ f'))
     have hFc := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hm.1.1 hp2' hF

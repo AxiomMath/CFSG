@@ -4,6 +4,7 @@ public import CFSG.LieType.SteinbergBRParabolicTransport
 public import CFSG.LieType.SteinbergBRBlockParabolicResidual
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphAction
 public import CFSG.Quasithin.Vol2.Ch12Sec1Q
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -119,12 +120,6 @@ theorem map_reindexSL {m : ℕ} (h : 1 + m = n) :
     rw [← this, e0_eq]
     simp
 
-theorem inv_mulVec_mulVec (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x : Fin n → ZMod 2) :
-    ((s⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
-      ((s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = x := by
-  rw [mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, one_mulVec]
-
 theorem mulVec_inv_mulVec (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x : Fin n → ZMod 2) :
     (s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
       (((s⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) =
@@ -143,7 +138,7 @@ theorem map_conj_vecStab (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x : Fin n �
     change ((s * a * s⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) :
       Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ ((s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) = _
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, ← mulVec_mulVec,
-      inv_mulVec_mulVec, ← mulVec_mulVec, ha']
+      sl_mulVec_inv_self, ← mulVec_mulVec, ha']
   · intro hg
     have hg' : (g : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
         ((s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x) =
@@ -151,7 +146,7 @@ theorem map_conj_vecStab (s : SpecialLinearGroup (Fin n) (ZMod 2)) (x : Fin n �
     refine ⟨s⁻¹ * g * s, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
     rw [SetLike.mem_coe, mem_vecStab, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.SpecialLinearGroup.coe_mul, ← mulVec_mulVec, ← mulVec_mulVec, hg',
-      inv_mulVec_mulVec]
+      sl_mulVec_inv_self]
 
 theorem map_parJR {m : ℕ} (h : 1 + m = n) {s : SpecialLinearGroup (Fin n) (ZMod 2)}
     {x₀ : Fin n → ZMod 2} (hs : (s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ e0 h = x₀) :
@@ -264,7 +259,7 @@ theorem exists_dual_of_coord {i k : Fin n} (hik : i ≠ k) {w w' : Fin n → ZMo
   · rw [Matrix.SpecialLinearGroup.coe_mul, ← mulVec_mulVec]
     have h1 : (((colSL i w hw)⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) :
         Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ w = Pi.single i 1 := by
-      have h2 := inv_mulVec_mulVec (colSL i w hw) (Pi.single i 1)
+      have h2 := sl_mulVec_inv_self (colSL i w hw) (Pi.single i 1)
       rwa [colSL_mulVec] at h2
     rw [h1, colSL_mulVec]
 
@@ -350,17 +345,6 @@ theorem exists_dual' {x₀ w w' : Fin n → ZMod 2} (hx₀ : x₀ ≠ 0) (hw : w
     rw [h1, ← hu, hg'u, hu',
       CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut_matrix, ← hSi, mulVec_mulVec,
       ← transpose_mul, hSSi, transpose_one, one_mulVec]
-
-theorem add_self (x : Fin n → ZMod 2) : x + x = 0 := by
-  funext k
-  show x k + x k = 0
-  generalize x k = c
-  revert c
-  decide
-
-theorem eq_of_add_eq_zero {x y : Fin n → ZMod 2} (h : x + y = 0) : x = y := by
-  have e : x = x + (y + y) := by rw [add_self, add_zero]
-  rw [e, ← add_assoc, h, zero_add]
 
 theorem exists_not_mem_finset (s : Finset (Fin n → ZMod 2)) (h : s.card < 2 ^ n) :
     ∃ x, x ∉ s := by

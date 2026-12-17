@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeTorality
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreePure
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeInn
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeReduce
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,7 +49,7 @@ theorem Cfg.false_of_caseI_Rtype (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) 
   have hB2 := h.card_le_three_mul_inf_conj hn hK hI
   have hmul := ggIE_mul_card_le Nat.prime_three h.hA h.hAs h.lt
   have hinj := conj_injective_of_center_card_eq_one hZ1
-  have hE : IsElemAbelian 3 (lam As) := isElemAbelian_comap_of_injective hinj h.hAs
+  have hE : IsElemAbelian 3 (lam As) := LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj h.hAs
   have hEcard : Nat.card (lam As) = Nat.card
       (As ⊓ (MulAut.conj : L' →* MulAut L').range : Subgroup (MulAut L')) := by
     have h1 : (As.comap (MulAut.conj : L' →* MulAut L')).map (MulAut.conj : L' →* MulAut L') =
@@ -62,7 +63,7 @@ theorem Cfg.false_of_caseI_Rtype (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) 
     have hcomm : a * MulAut.conj e = MulAut.conj e * a :=
       TableB.IsElemAbelian.comm h.hAs (h.lt.le ha) (Subgroup.mem_comap.1 he)
     apply hinj
-    rw [conj_apply_aut, hcomm, mul_inv_cancel_right]
+    rw [conj_apply_mulAut, hcomm, mul_inv_cancel_right]
   · rw [hZ1, one_mul, hEcard]
     omega
 
@@ -140,7 +141,7 @@ theorem Cfg.card_eq_five_or_six (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have h6 := ggTwE6ThreeInndiagRankInput_holds K n hn hK h3 _ hEl hsub
   rw [Subgroup.card_map_of_injective hinj] at h6
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (TableB.isPGroup_of_isElemAbelian h.hA)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.hA)
   rw [hk] at h5 h6 ⊢
   have hk5 : 5 ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).1 h5
   have hk6 : k ≤ 6 := (Nat.pow_le_pow_iff_right (by norm_num)).1 h6

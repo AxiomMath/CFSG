@@ -146,7 +146,7 @@ theorem det_gsp [NeZero r] (hsimple : IsSimpleGroup (StatedProj (StatedSp r K)))
     rw [Matrix.fromBlocks_smul]
     congr 1 <;> simp
   have hAD : (A : GL (Fin r ⊕ Fin r) K) * D ∈ StatedSp r K := by
-    rw [CFSG.LargeExtraspecial.A2Mod.FrC.mem_statedSp_iff, Units.val_mul]
+    rw [Open.StatedAPI.mem_statedSp_iff, Units.val_mul]
     change (a * Dm)ᵀ * formJ r K * (a * Dm) = formJ r K
     have hDt : Dmᵀ = Dm := by
       simp only [Dm, Matrix.fromBlocks_transpose, Matrix.transpose_zero, Matrix.transpose_one,

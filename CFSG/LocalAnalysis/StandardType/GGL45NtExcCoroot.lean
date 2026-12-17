@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcIdx
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcPSatData
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -38,13 +39,6 @@ theorem phi_root {τ : Tag}
   funext j
   change 2 * iform β (Pi.single j 1) = iform β β * corootPair β (Pi.single j 1)
   rw [← corootPair_mul hβ, mul_comm]
-
-theorem iform_self_of_isRoot {τ : Tag}
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    ∃ i, iform β β = 2 * τ.symmetrizer i i := by
-  induction hβ with
-  | basis j => exact ⟨j, iform_single_single j⟩
-  | reflect i _ ih => rwa [iform_reflect]
 
 theorem corootPSat_of_rootPSat {τ : Tag}
     {p : ℕ} (hp : p.Prime) (Ψ : Set (Fin τ.rank → ℤ))
@@ -142,7 +136,7 @@ theorem corootPSat_of_transfer {τ : Tag}
     (fun x => by rw [phi_eq_mulVec, Matrix.mulVec_mulVec, cinv_mul_phiMat, Matrix.smul_mulVec,
       Matrix.one_mulVec])
     (cnorm τ) (fun β hβ => by
-      obtain ⟨i, hi⟩ := iform_self_of_isRoot (hΨ β hβ)
+      obtain ⟨i, hi⟩ := LieType.Steinberg.Adjoint.iform_self_of_isRoot (hΨ β hβ)
       rw [hi]; exact symmetrizer_dvd_cnorm τ i) hroot hpm
 
 @[expose] def g2Roots : List (Fin 2 → ℤ) :=
@@ -221,7 +215,7 @@ theorem mem_familyKernel_comb {τ : Tag}
     {β γ δ : Fin τ.rank → ℤ} (hβ : β ∈ familyKernel a) (hγ : γ ∈ familyKernel a) (hδ : IsRoot τ δ)
     {k l : ℤ} (h : δ = k • β + l • γ) : δ ∈ familyKernel a := by
   refine ⟨hδ, fun i => ?_⟩
-  rw [h, rootChar_add, rootChar_zsmul, rootChar_zsmul, hβ.2 i, hγ.2 i, one_zpow, one_zpow, mul_one]
+  rw [h, rootChar_add, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hβ.2 i, hγ.2 i, one_zpow, one_zpow, mul_one]
 
 theorem corootPSat_G2_three
     {K : Type} [Field K] {ι : Type} (a : ι → Fin Tag.G2.rank → Kˣ) :
@@ -291,14 +285,6 @@ theorem corootPSat_G2_three
         omega
       rw [this]
       exact zero_mem _
-
-theorem not_dvd_two_pow_mul_three_pow
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3)
-    (a b : ℕ) : ¬ p ∣ 2 ^ a * 3 ^ b := by
-  intro h
-  rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-  · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-  · exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h))
 
 theorem corootPSaturated_of_nonTorsion
     {τ : Tag} {K : Type} [Field K] {ι : Type} {p : ℕ}

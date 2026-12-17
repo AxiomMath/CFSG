@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Balance.SolvAPIDefs
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,62 +25,6 @@ theorem isPGroup_of_forall_mem {p : ℕ} {H : Subgroup X} (h : ∀ g ∈ H, ∃ 
   obtain ⟨k, hk⟩ := h g g.2
   exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
-theorem exists_pow_eq_one_of_mem {p : ℕ} {H : Subgroup X} (hH : IsPGroup p H) {g : X}
-    (hg : g ∈ H) : ∃ k : ℕ, g ^ (p ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hH ⟨g, hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem mem_sup_of_commute {H K : Subgroup X} (h : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) {g : X}
-    (hg : g ∈ H ⊔ K) : ∃ a ∈ H, ∃ b ∈ K, g = a * b := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, one_mem _, (mul_one x).symm⟩
-    · exact ⟨1, one_mem _, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-      _ = a * a' * (b * b') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-      _ = a⁻¹ * b⁻¹ := by
-        have := h a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)
-        exact this.symm
-
-theorem commutator_le_of_le_normalizer {T U : Subgroup X} (h : U ≤ normalizer (T : Set X)) :
-    ⁅T, U⁆ ≤ T := by
-  rw [Subgroup.commutator_le]
-  intro t ht g hg
-  rw [commutatorElement_def]
-  have := (Subgroup.mem_normalizer_iff.mp (h hg) t⁻¹).mp (inv_mem ht)
-  have h2 : t * g * t⁻¹ * g⁻¹ = t * (g * t⁻¹ * g⁻¹) := by group
-  rw [h2]
-  exact mul_mem ht this
-
-theorem closure_comm {s : Set X} (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ a ∈ Subgroup.closure s, ∀ b ∈ Subgroup.closure s, a * b = b * a := by
-  have h1 : Subgroup.closure s ≤ centralizer s := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro b hb
-    exact hc b hb a ha
-  have h2 : Subgroup.closure s ≤ centralizer (Subgroup.closure s : Set X) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro b hb
-    exact (mem_centralizer_iff.mp (h1 hb) a ha).symm
-  intro a ha b hb
-  exact (mem_centralizer_iff.mp (h2 ha) b hb).symm
-
 theorem isPGroup_closure_of_commute {p : ℕ} {s : Set X} (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
     (h : ∀ a ∈ s, ∃ k : ℕ, a ^ (p ^ k) = 1) : IsPGroup p (Subgroup.closure s) := by
   refine isPGroup_of_forall_mem fun g hg => ?_
@@ -88,7 +35,7 @@ theorem isPGroup_closure_of_commute {p : ℕ} {s : Set X} (hc : ∀ a ∈ s, ∀
     obtain ⟨k, hk⟩ := ihx
     obtain ⟨l, hl⟩ := ihy
     refine ⟨k + l, ?_⟩
-    have hxy : Commute x y := closure_comm hc x hx y hy
+    have hxy : Commute x y := Stage2.Signalizer.Odd87.closure_comm hc x hx y hy
     have hx' : x ^ (p ^ (k + l)) = 1 := by rw [pow_add, pow_mul, hk, one_pow]
     have hy' : y ^ (p ^ (k + l)) = 1 := by rw [pow_add, mul_comm, pow_mul, hl, one_pow]
     rw [hxy.mul_pow, hx', hy', one_mul]
@@ -101,25 +48,6 @@ end Generic
 section Finite
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem mem_normalizer_of_forall_mem {H : Subgroup X} {g : X}
-    (h : ∀ y ∈ H, g * y * g⁻¹ ∈ H) : g ∈ normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have hcard : Nat.card H ≤ Nat.card (H.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact Subgroup.eq_of_le_of_card_ge hle hcard
-
-theorem mem_normalizer_closure {s : Set X} {g : X}
-    (h : ∀ y ∈ s, g * y * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ normalizer (Subgroup.closure s : Set X) := by
-  refine mem_normalizer_of_forall_mem fun y hy => ?_
-  have hle : Subgroup.closure s ≤ (Subgroup.closure s).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    exact fun a ha => h a ha
-  exact hle hy
 
 end Finite
 
@@ -279,7 +207,7 @@ theorem compProd_inf_le_layerZ [Finite X] {S₁ S₂ : Set (Subgroup X)}
 
 theorem mem_normalizer_compProd [Finite X] {S : Set (Subgroup X)} {g : X}
     (h : ∀ K ∈ S, ∀ k ∈ K, g * k * g⁻¹ ∈ compProd S) : g ∈ normalizer (compProd S : Set X) := by
-  refine mem_normalizer_of_forall_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hle : compProd S ≤ (compProd S).comap (MulAut.conj g).toMonoidHom :=
     compProd_le fun K hK k hk => h K hK k hk
   exact hle hy

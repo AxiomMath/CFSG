@@ -2,6 +2,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31Red
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -116,75 +118,12 @@ theorem eq_or_eq_of_card [Finite A] {U : Subgroup A} (hS : S.Normal)
       omega
     exact le_antisymm hRC (Subgroup.relIndex_eq_one.mp this)
 
-theorem normalizer_le_normalizer_centralizer (U : Subgroup A) :
-    Subgroup.normalizer (U : Set A) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (U : Set A) : Subgroup A) : Set A) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro c
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc u hu
-    have hu' : g⁻¹ * u * g⁻¹⁻¹ ∈ U := by
-      have := (hg (g⁻¹ * u * g)).mpr (by simpa [mul_assoc] using hu)
-      simpa [mul_assoc] using this
-    have h1 := hc _ hu'
-    calc u * (g * c * g⁻¹) = g * ((g⁻¹ * u * g⁻¹⁻¹) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * u * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * u := by group
-  · intro hc u hu
-    have hu' : g * u * g⁻¹ ∈ U := (hg u).mp hu
-    have h1 := hc _ hu'
-    have h2 : g * (u * c) * g⁻¹ = g * (c * u) * g⁻¹ := by
-      calc g * (u * c) * g⁻¹ = (g * u * g⁻¹) * (g * c * g⁻¹) := by group
-        _ = (g * c * g⁻¹) * (g * u * g⁻¹) := h1
-        _ = g * (c * u) * g⁻¹ := by group
-    simpa using h2
-
 theorem normalizer_le_of_eq_or_eq {U : Subgroup A}
     (h : R = U ∨ R = Subgroup.centralizer (U : Set A)) :
     Subgroup.normalizer (U : Set A) ≤ Subgroup.normalizer (R : Set A) := by
   rcases h with rfl | rfl
   · exact le_rfl
-  · exact normalizer_le_normalizer_centralizer U
-
-theorem commutator_le_of_card [Finite A] {N M' : Subgroup A} (hMN : M' ≤ N)
-    (hcard : Nat.card N ≤ 2 * Nat.card M') : ⁅N, N⁆ ≤ M' := by
-  have hi : (M'.subgroupOf N).index ≤ 2 := by
-    have h := (M'.subgroupOf N).card_mul_index
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hMN).toEquiv] at h
-    have hpos : 0 < Nat.card M' := Nat.card_pos
-    by_contra hlt
-    have hlt' : 3 ≤ (M'.subgroupOf N).index := by omega
-    have : 3 * Nat.card M' ≤ Nat.card N := by
-      rw [← h, mul_comm]
-      exact Nat.mul_le_mul_left _ hlt'
-    omega
-  have hpos : (M'.subgroupOf N).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rcases Nat.lt_or_ge (M'.subgroupOf N).index 2 with h1 | h2
-  · have h1' : (M'.subgroupOf N).index = 1 := by omega
-    rw [Subgroup.index_eq_one] at h1'
-    have hNM : N ≤ M' := by
-      intro x hx
-      have : (⟨x, hx⟩ : ↥N) ∈ M'.subgroupOf N := by rw [h1']; trivial
-      exact this
-    refine (Subgroup.commutator_le.mpr fun x hx z hz => ?_).trans hNM
-    exact N.mul_mem (N.mul_mem (N.mul_mem hx hz) (N.inv_mem hx)) (N.inv_mem hz)
-  · have h2' : (M'.subgroupOf N).index = 2 := le_antisymm hi h2
-    have hn : (M'.subgroupOf N).Normal := Subgroup.normal_of_index_eq_two h2'
-    rw [Subgroup.commutator_le]
-    intro x hx z hz
-    have hcard2 : Nat.card (↥N ⧸ M'.subgroupOf N) = 2 := by
-      rw [← Subgroup.index_eq_card]; exact h2'
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcyc := isCyclic_of_prime_card (p := 2) hcard2
-    have hc : (⟨x, hx⟩ : ↥N) * ⟨z, hz⟩ * (⟨x, hx⟩ : ↥N)⁻¹ * (⟨z, hz⟩ : ↥N)⁻¹ ∈
-        M'.subgroupOf N := by
-      rw [← QuotientGroup.eq_one_iff]
-      simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-      rw [IsCyclic.commGroup.mul_comm (QuotientGroup.mk (⟨x, hx⟩ : ↥N) : ↥N ⧸ M'.subgroupOf N)]
-      group
-    exact hc
+  · exact normalizer_le_normalizer_CE U
 
 theorem eq_of_le_normalizer [Finite A] {N M' U : Subgroup A} (hM₀N : M₀ ≤ N)
     (hNM₀ : N ≤ Subgroup.normalizer (M₀ : Set A)) (hper : ⁅M₀, M₀⁆ = M₀) (hMN : M' ≤ N)

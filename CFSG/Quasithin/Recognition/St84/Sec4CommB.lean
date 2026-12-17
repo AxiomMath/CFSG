@@ -13,6 +13,8 @@ import CFSG.Quasithin.Recognition.St84.Gen.NatSecLines
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Background.F9Sixteen
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -81,7 +83,7 @@ private theorem Z_sup_Q_zero_eq_S (H : X.Sec4Hyp s r) {d₀ : ℕ} (hd₀ : X.Ha
   have hdZ : X.HasB ((d₀ : ℤ)) d₀ := hasB_self_of_even X H hd₀ hev
   have hZleQ1 : X.Z ((d₀ : ℤ)) ≤ X.Q 1 := by
     have hZ2 : IsPGroup 2 (X.Z ((d₀ : ℤ))) :=
-      (pCoreOf_isPGroup' (X.Gi ((d₀ : ℤ)))).to_le (X.Z_le_Q ((d₀ : ℤ)))
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi ((d₀ : ℤ)))).to_le (X.Z_le_Q ((d₀ : ℤ)))
     have hZGi1 : X.Z ((d₀ : ℤ)) ≤ X.Gi 1 := by
       have h := hdZ.1 (1 - (d₀ : ℤ)) (by omega)
       simpa using h
@@ -225,7 +227,7 @@ private theorem relIndex_relCent_S_le (H : X.Sec4Hyp s r) {d₀ : ℕ} (hd₀ : 
   have hZleSp : X.Z 0 ≤ X.edgeSylow ((d₀ : ℤ) - 1) := by
     have hZQpred : X.Z 0 ≤ X.Q ((d₀ : ℤ) - 1) := by
       have hZ2 : IsPGroup 2 (X.Z 0) :=
-        (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+        (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
       have hZGi : X.Z 0 ≤ X.Gi ((d₀ : ℤ) - 1) := by
         have h := hd₀.1 ((d₀ : ℤ) - 1) (by omega)
         simpa using h
@@ -321,7 +323,7 @@ private theorem relIndex_relCent_edgeSylow_neg_one_le (H : X.Sec4Hyp s r) {c : �
     have hEq : relCent (X.Z 0) (centerOf (X.L 0)) (X.edgeSylow (-1)) =
         conjSub t (relCent (X.Z 0) (centerOf (X.L 0)) (X.S)) := by
       rw [hrelconj, hconjS]
-    have hidx := CFSG.Quasithin.F9.relIndex_conjSub t
+    have hidx := F6.GoldAmLab6.relIndex_conjSub_eq t
       (relCent (X.Z 0) (centerOf (X.L 0)) (X.S)) (X.Z 0)
     rw [hEq]
     have hidx' : (conjSub t (relCent (X.Z 0) (centerOf (X.L 0)) (X.S))).relIndex
@@ -371,7 +373,7 @@ private theorem natQuot_Z_zero_of_relIndex_le
     have h := relCent_L_eq (L := X.L 0) (Q := X.Q 0) (E := X.Z 0) hEQ hQE hLcomm
     rwa [inf_eq_left.mpr (X.centerOf_L_le_Z H.char 0)] at h
   have hE2 : IsPGroup 2 (X.Z 0) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
   have hLZ : X.L 0 ≤ Subgroup.normalizer (centerOf (X.L 0) : Set G) :=
     (X.L_le_Gi 0).trans (X.Gi_le_normalizer_centerOf_L 0)
   have hT : X.S ≤ X.L 0 := X.edgeSylow_le_L 0
@@ -555,7 +557,7 @@ private theorem r_eq_two_mul_add_two (H : X.Sec4Hyp s r)
     intro j hj
     exact hcover hj
   have hcenter2 : IsPGroup 2 (centerOf (X.L h)) :=
-    (pCoreOf_isPGroup' (X.Gi h)).to_le ((X.centerOf_L_le_Z H.char h).trans (X.Z_le_Q h))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi h)).to_le ((X.centerOf_L_le_Z H.char h).trans (X.Z_le_Q h))
   have h2d1 : 2 * d₁ + 2 ≤ r := by
     let U : Subgroup G := centerOf (X.L h)
     have hU2 : IsPGroup 2 U := hcenter2
@@ -580,7 +582,7 @@ private theorem centerOf_L_le_pCoreOf_arcStab (H : X.Sec4Hyp s r)
     intro j hj
     exact hcover hj
   have hcenter2 : IsPGroup 2 (centerOf (X.L h)) :=
-    (pCoreOf_isPGroup' (X.Gi h)).to_le ((X.centerOf_L_le_Z H.char h).trans (X.Z_le_Q h))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi h)).to_le ((X.centerOf_L_le_Z H.char h).trans (X.Z_le_Q h))
   have hcenter_le_arc : centerOf (X.L h) ≤ X.arcStab 0 ((r : ℤ)) := by
     rw [hr_eq]
     exact harc
@@ -618,7 +620,7 @@ private theorem card_centerOf_L_zero {d₀ d₁ : ℕ} (hd1 : d₀ + 1 = d₁) (
     have hh2 : h = 0 + 2 * ((k : ℤ) + 1) := by omega
     rw [hh2, X.centerOf_L_add]
   have := hcard_h
-  rw [hconj_center, card_conjSub] at this
+  rw [hconj_center, Loc442Q.card_conjSub_eq] at this
   exact this
 
 private theorem card_centerOf_S (H : X.Sec4Hyp s r)
@@ -800,7 +802,7 @@ private theorem cube_le_card_Z_one (H : X.Sec4Hyp s r)
     rw [hYcard, hcard0] at h
     exact Nat.le_of_mul_le_mul_right h (by positivity)
   exact cube_le_card_of_inf_le (by positivity) hYleZ1 hYgleZ1 (X.Z_commute 1) hYcard
-    (by rw [card_conjSub]; exact hYcard) hcardD
+    (by rw [Loc442Q.card_conjSub_eq]; exact hYcard) hcardD
 
 private theorem relIndex_Z_one_inf_Q_le (H : X.Sec4Hyp s r)
     {d₀ d₁ : ℕ} (hd₀ : X.HasB 0 d₀) (hd₁ : X.HasB 1 d₁)
@@ -811,7 +813,7 @@ private theorem relIndex_Z_one_inf_Q_le (H : X.Sec4Hyp s r)
   have hd1pos : 1 ≤ d₁ := by
     obtain ⟨k, hk⟩ := hodd1
     omega
-  have hA2 : IsPGroup 2 (X.Z 1) := (pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)
+  have hA2 : IsPGroup 2 (X.Z 1) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)
   have hA_Q : X.Z 1 ≤ X.Q (h - 1) := by
     have hZGi : X.Z 1 ≤ X.Gi (h - 1) := by
       have hfix := hd₁.1 ((d₁ : ℤ) - 1) (by omega)
@@ -864,7 +866,7 @@ private theorem relIndex_Z_one_inf_Q_reflect_le (H : X.Sec4Hyp s r)
     rw [← Setup.Z_smul (X := X) (Y := X) ht1]
   have hQ : conjSub t (X.Q h) = X.Q (2 - h) := by
     rw [← Setup.Q_smul (X := X) (Y := X) hth]
-  have hidx := CFSG.Quasithin.F9.relIndex_conjSub t (X.Z 1 ⊓ X.Q h) (X.Z 1)
+  have hidx := F6.GoldAmLab6.relIndex_conjSub_eq t (X.Z 1 ⊓ X.Q h) (X.Z 1)
   rw [conjSub_inf, hZ1, hQ] at hidx
   rw [hidx]
   exact h1
@@ -913,7 +915,7 @@ private theorem false_of_two_pow_le_card_Z_one_inf (H : X.Sec4Hyp s r)
     have := Nat.one_lt_two_pow (n := X.n 0) (by have := H.two_le_n 0; omega)
     omega
   have hP2 : IsPGroup 2 P :=
-    (pCoreOf_isPGroup' (X.Gi 1)).to_le (hPleZ1.trans (X.Z_le_Q 1))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (hPleZ1.trans (X.Z_le_Q 1))
   have hfix_arc : P ≤ X.arcStab (1 - h) ((1 - h) + (r : ℤ)) := by
     refine X.le_arcStab_of_fixSet ?_
     intro j hj
@@ -1042,7 +1044,7 @@ private theorem s45_step56 (H : X.Sec4Hyp s r) {d₀ d₁ : ℕ} (hd₀ : X.HasB
   have hXQ : ⁅X.Z 0, X.Z ((d₀ : ℤ))⁆ ≤ X.Q 0 :=
     (hXinf.trans inf_le_left).trans (X.Z_le_Q 0)
   have hX2 : IsPGroup 2 ↥(⁅X.Z 0, X.Z ((d₀ : ℤ))⁆) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le hXQ
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hXQ
   have h3d : 3 * d₀ ≤ r := X.le_r_of_fixes H hX2 hXne hXarc
   have hd0le4 : d₀ ≤ 4 := by omega
   have hd0ge1 : 1 ≤ d₀ := X.one_le_of_hasB hd₀

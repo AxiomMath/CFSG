@@ -173,7 +173,7 @@ private theorem factorization_card_sl2 [Finite F] {n : ℕ} (hn : 0 < n)
   have h1 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
   have hodd : ¬ 2 ∣ (2 ^ n) ^ 2 - 1 := by omega
   have hne : (2 ^ n) ^ 2 - 1 ≠ 0 := by omega
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hodd]
   simp
 

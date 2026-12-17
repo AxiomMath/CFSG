@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.Framework
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocal
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Fitting
 import CFSG.LocalAnalysis.ComponentClassification.SmallLocalAlmostSimple
+import CFSG.Adapters.WholeGroupLayer
 
 public section
 
@@ -54,7 +55,7 @@ theorem fStarSimple_of_simple {X : Type*} [Group X] {C : Subgroup X} (hs : IsSim
     push Not
     exact hn
   have hF := McBride.Nonsolv.L514.isFStarSimple_of_isSimpleGroup hnc
-  rw [McBride.Nonsolv.L514.IsFStarSimple, ← McBride.Nonsolv.L514.signalizerGeneralizedFitting_eq]
+  rw [McBride.Nonsolv.L514.IsFStarSimple, ← Adapters.signalizerGeneralizedFitting_eq_foundations]
     at hF
   refine ⟨hF.1, ?_⟩
   have := hF.2
@@ -64,7 +65,7 @@ theorem fStarSimple_of_simple {X : Type*} [Group X] {C : Subgroup X} (hs : IsSim
 
 theorem fStarSimple_iff_isFStarSimple {X : Type*} [Group X] (C : Subgroup X) :
     FStarSimple C ↔ McBride.Nonsolv.L514.IsFStarSimple ↥C := by
-  rw [McBride.Nonsolv.L514.IsFStarSimple, ← McBride.Nonsolv.L514.signalizerGeneralizedFitting_eq,
+  rw [McBride.Nonsolv.L514.IsFStarSimple, ← Adapters.signalizerGeneralizedFitting_eq_foundations,
     FStarSimple, isMulCommutative_iff]
   push Not
   rfl

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.CertU33DcPG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,13 +59,13 @@ theorem burnsideF4nB_R_gen {k : ℕ} (hk : k < 5) :
     burnsideF4nB_R (burnsideF4nB_GL k) (u33GenPG k) := by
   unfold burnsideF4nB_R burnsideF4nB_GL
   rw [u33PresHom_genPG]
-  exact u33_genTab_rep k hk
+  exact CertificateChecks.Batch19953.u33_genTab_rep_0 k hk
 
 theorem burnsideF4nB_R_geninv {k : ℕ} (hk : k < 5) :
     burnsideF4nB_R (burnsideF4nB_GIL k) (u33GenPG k)⁻¹ := by
   unfold burnsideF4nB_R burnsideF4nB_GIL
   rw [map_inv, u33PresHom_genPG]
-  exact u33_genInvTab_rep k hk
+  exact CertificateChecks.Batch19953.u33_genInvTab_rep_1 k hk
 
 theorem burnsideF4nB_R_eq
     {l l' : List ℕ} {g h : U33G} (hg : burnsideF4nB_R l g) (hh : burnsideF4nB_R l' h)
@@ -211,29 +213,6 @@ theorem burnsideF4nB_Z_central
     (Subgroup.zpowers_le).2 h9
   exact Subgroup.mem_centralizer_iff.1 (hZ hd) g hg
 
-theorem burnsideF4nB_mem_normalizer_closure {G : Type*} [Group G] {S : Set G} {g : G}
-    (h1 : ∀ u ∈ S, g * u * g⁻¹ ∈ Subgroup.closure S)
-    (h2 : ∀ u ∈ S, g⁻¹ * u * g ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have key : ∀ k : G, (∀ u ∈ S, k * u * k⁻¹ ∈ Subgroup.closure S) →
-      ∀ h ∈ Subgroup.closure S, k * h * k⁻¹ ∈ Subgroup.closure S := by
-    intro k hk h hh
-    have hle : (Subgroup.closure S).map (MulAut.conj k).toMonoidHom ≤ Subgroup.closure S := by
-      rw [MonoidHom.map_closure]
-      refine (Subgroup.closure_le _).2 ?_
-      rintro _ ⟨u, hu, rfl⟩
-      exact hk u hu
-    exact hle ⟨h, hh, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key g h1 h hh, fun hh => ?_⟩
-  have h2' : ∀ u ∈ S, g⁻¹ * u * g⁻¹⁻¹ ∈ Subgroup.closure S := by
-    intro u hu
-    rw [inv_inv]
-    exact h2 u hu
-  have := key g⁻¹ h2' _ hh
-  rwa [show g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h by group] at this
-
 theorem burnsideF4nB_Q_props :
     burnsideF4nB_Q ≤ u33Data.T ∧ IsPGroup 2 burnsideF4nB_Q ∧
       u33Data.A ≤ Subgroup.normalizer (burnsideF4nB_Q : Set U33G) ∧ burnsideF4nB_Z ≤ burnsideF4nB_Q := by
@@ -250,7 +229,7 @@ theorem burnsideF4nB_Q_props :
   have R := fun {k : ℕ} (hk : k < 5) => burnsideF4nB_R_gen hk
   have Ri := fun {k : ℕ} (hk : k < 5) => burnsideF4nB_R_geninv hk
   have hs : u33GenPG 2 ∈ Subgroup.normalizer (burnsideF4nB_Q : Set U33G) := by
-    refine burnsideF4nB_mem_normalizer_closure ?_ ?_
+    refine mem_normalizer_closure_of_conj ?_ ?_
     · rintro u (rfl | rfl)
       · rw [burnsideF4nB_R_eq (burnsideF4nB_R_mul (burnsideF4nB_R_mul (R (k := 2) (by norm_num))
           (R (k := 0) (by norm_num))) (Ri (k := 2) (by norm_num))) (R (k := 1) (by norm_num)) c1]
@@ -266,7 +245,7 @@ theorem burnsideF4nB_Q_props :
           (R (k := 1) (by norm_num))) (R (k := 2) (by norm_num))) (R (k := 0) (by norm_num)) c4]
         exact ha
   have hx : u33GenPG 3 ∈ Subgroup.normalizer (burnsideF4nB_Q : Set U33G) := by
-    refine burnsideF4nB_mem_normalizer_closure ?_ ?_
+    refine mem_normalizer_closure_of_conj ?_ ?_
     · rintro u (rfl | rfl)
       · rw [burnsideF4nB_R_eq (burnsideF4nB_R_mul (burnsideF4nB_R_mul (R (k := 3) (by norm_num))
           (R (k := 0) (by norm_num))) (Ri (k := 3) (by norm_num)))

@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.E27Lie.Defs
 public import CFSG.Certificates.Kernel.J4Hub.Sound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.HardMathSupport.Foote.E27.TableSylow
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -11,24 +14,6 @@ namespace CFSG.KS.E27Lie
 
 open CFSG.KC.Ord CFSG.KC.Enum CFSG.KC.E27Lie CFSG.KS.Ord CFSG.KS.J4Hub
 open CFSG.HardMathSupport.Foote.E27 Subgroup
-
-theorem bRec_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem sB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem notB_eq (b : Bool) : notB b = !b := by
-  cases b <;> rfl
-
-theorem beq_of {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem blt_of {a b : ℕ} (h : Nat.blt a b = true) : a < b := Eq.mp Nat.blt_eq h
-
-theorem ofFnG {α : Type} [Inhabited α] (P : ℕ → α) {n i : ℕ} (h : i < n) :
-    (Array.ofFn (n := n) fun j => P j.val)[i]! = P i := by
-  rw [getElem!_pos (Array.ofFn (n := n) fun j => P j.val) i (by simpa using h), Array.getElem_ofFn]
 
 theorem blk_all {b n : ℕ} (hb : 0 < b) {f : ℕ → Bool} {m : ℕ} (hm : n ≤ b * m)
     (h : ∀ q < m, blkC b n f q = true) : ∀ i < n, f i = true := by
@@ -38,7 +23,7 @@ theorem blk_all {b n : ℕ} (hb : 0 < b) {f : ℕ → Bool} {m : ℕ} (hm : n �
     omega
   have hk := CFSG.KS.allN_spec (h (i / b) hq) (i % b) (Nat.mod_lt _ hb)
   have e : Nat.add (Nat.mul b (i / b)) (i % b) = i := Nat.div_add_mod i b
-  rw [e, sB_eq, bRec_eq, ite_eq_left (Eq.mpr Nat.blt_eq hi)] at hk
+  rw [e, PackFld.strictB_eqP, ON.bIfE, ite_eq_left (Eq.mpr Nat.blt_eq hi)] at hk
   exact hk
 
 abbrev parOf (n : ℕ) (pp pj : ℕ → ℕ) : Array (ℕ × ℕ) := Array.ofFn (n := n) fun i => (pp i.val, pj i.val)
@@ -61,29 +46,29 @@ theorem tree_spec (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : nb
     intro hi
     have h := ht i hi
     unfold treeC at h
-    rw [bRec_eq] at h
+    rw [ON.bIfE] at h
     by_cases h0 : i = 0
     · subst h0
       have e0 : Nat.beq 0 0 = true := rfl
       rw [ite_eq_left e0] at h
-      have e := beq_of h
-      obtain ⟨h1, h2⟩ := one_sound hc hnb
+      have e := Nat.eq_of_beq_eq_true h
+      obtain ⟨h1, h2⟩ := CFSG.KS.J4Hub.one_sound' hc hnb
       refine ⟨fun h => absurd h (Nat.lt_irrefl 0), ?_, ?_⟩
       · rw [e]; exact h1
       · rw [e, h2, tabElt_zero, map_one]
     · have hb : (Nat.beq i 0 = true) = False := by
         simp only [Nat.beq_eq, h0]
-      rw [ite_eq_right (by rw [hb]; exact id), sB_eq, sB_eq, bRec_eq] at h
+      rw [ite_eq_right (by rw [hb]; exact id), PackFld.strictB_eqP, PackFld.strictB_eqP, ON.bIfE] at h
       split_ifs at h with h1
-      · rw [bRec_eq] at h
+      · rw [ON.bIfE] at h
         split_ifs at h with h2
-        · have hp := blt_of h1
-          have hj := blt_of h2
-          have e := beq_of h
-          have hpar : (parOf n pp pj)[i]! = (pp i, pj i) := ofFnG (fun i => (pp i, pj i)) hi
+        · have hp := lt_of_blt h1
+          have hj := lt_of_blt h2
+          have e := Nat.eq_of_beq_eq_true h
+          have hpar : (parOf n pp pj)[i]! = (pp i, pj i) := SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) hi
           obtain ⟨-, hv, hm⟩ := ih (pp i) hp (by omega)
           obtain ⟨hgv, hgm⟩ := hg (pj i) hj
-          obtain ⟨hv', hm'⟩ := mul_sound hc hnb hgv hv
+          obtain ⟨hv', hm'⟩ := CFSG.KS.J4Hub.mul_sound' hc hnb hgv hv
           refine ⟨fun _ => ⟨hp, hj⟩, by rw [e]; exact hv', ?_⟩
           have hpi : ((parOf n pp pj)[i]!).1 < i := by rw [hpar]; exact hp
           rw [e, hm', hgm, hm, tabElt_succ g (parOf n pp pj) hpi, hpar, map_mul]
@@ -101,12 +86,12 @@ theorem tabData_of (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : n
     intro q hq
     have h := hs q hq
     unfold sortC at h
-    rw [sB_eq, bRec_eq] at h
+    rw [PackFld.strictB_eqP, ON.bIfE] at h
     split_ifs at h with h1
-    · rw [bRec_eq] at h
-      refine ⟨blt_of h1, fun hq1 => ?_⟩
-      rw [ite_eq_left (Eq.mpr Nat.blt_eq hq1), sB_eq] at h
-      exact blt_of h
+    · rw [ON.bIfE] at h
+      refine ⟨lt_of_blt h1, fun hq1 => ?_⟩
+      rw [ite_eq_left (Eq.mpr Nat.blt_eq hq1), PackFld.strictB_eqP] at h
+      exact lt_of_blt h
   have mono : ∀ q q', q < q' → q' < n → key (sg q) < key (sg q') := by
     intro q q' hqq hq'
     induction q' with
@@ -145,23 +130,23 @@ theorem tabData_of (hc : constsOK p w S d T L H CM RM ONE LV HV = true) (hnb : n
       · exact absurd e.symm (Nat.ne_of_lt (mono q' q h hq))
     rw [hqq]
   refine ⟨fun i hi0 hi => ?_, fun j hj i hi => ?_, fun i hi k hk e => ?_⟩
-  · rw [ofFnG (fun i => (pp i, pj i)) hi]
+  · rw [SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) hi]
     exact (hE i hi).1 hi0
   · have h := hl i hi j hj
     unfold leftC at h
-    rw [sB_eq, bRec_eq] at h
+    rw [PackFld.strictB_eqP, ON.bIfE] at h
     split_ifs at h with h1
-    · have hl1 := blt_of h1
-      have e := beq_of h
+    · have hl1 := lt_of_blt h1
+      have e := Nat.eq_of_beq_eq_true h
       have hL : ((ltOf m n lt)[j]!)[i]! = lt j i := by
-        rw [ofFnG (fun j => Array.ofFn (n := n) fun i => lt j i.val) hj,
-          ofFnG (fun i => lt j i) hi]
+        rw [SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := n) fun i => lt j i.val) hj,
+          SporSch.LyLoop.ofFn_getP (fun i => lt j i) hi]
       rw [hL]
       refine ⟨hl1, hf ?_⟩
       obtain ⟨hgv, hgm⟩ := hg j hj
       obtain ⟨-, hv, hm⟩ := hE i hi
-      rw [map_mul, ← hgm, ← hm, ← (mul_sound hc hnb hgv hv).2, ← e, (hE _ hl1).2.2]
-  · refine kinj i hi k hk (ordMat_inj hc hnb (hE i hi).2.1 (hE k hk).2.1 ?_)
+      rw [map_mul, ← hgm, ← hm, ← (CFSG.KS.J4Hub.mul_sound' hc hnb hgv hv).2, ← e, (hE _ hl1).2.2]
+  · refine kinj i hi k hk (CFSG.KS.J4Hub.ordMat_inj' hc hnb (hE i hi).2.1 (hE k hk).2.1 ?_)
     rw [(hE i hi).2.2, (hE k hk).2.2, e]
 
 theorem card_inf_centralizer_conj {T : Subgroup G} {u x y : G} (hu : u ∈ T) (e : u * x = y * u) :
@@ -210,7 +195,7 @@ theorem sylow_of [Finite G] (hc : constsOK p w S d T L H CM RM ONE LV HV = true)
     intro a ha b hb
     obtain ⟨-, va, ma⟩ := hE a ha
     obtain ⟨-, vb, mb⟩ := hE b hb
-    obtain ⟨v, mab⟩ := mul_sound hc hnb va vb
+    obtain ⟨v, mab⟩ := CFSG.KS.J4Hub.mul_sound' hc hnb va vb
     exact ⟨v, by rw [mab, ma, mb, map_mul]⟩
   have prodEq : ∀ a < n, ∀ b < n, ∀ c < n, ∀ e < n,
       mulR p w S d T L H CM RM (key a) (key b) = mulR p w S d T L H CM RM (key c) (key e) →
@@ -227,20 +212,20 @@ theorem sylow_of [Finite G] (hc : constsOK p w S d T L H CM RM ONE LV HV = true)
   have h := hk a ha
   unfold killC at h
   have hb0 : (Nat.beq a 0 = true) = False := by simp only [Nat.beq_eq, ha0]
-  rw [bRec_eq, ite_eq_right (by rw [hb0]; exact id), sB_eq, sB_eq, bRec_eq] at h
+  rw [ON.bIfE, ite_eq_right (by rw [hb0]; exact id), PackFld.strictB_eqP, PackFld.strictB_eqP, ON.bIfE] at h
   split_ifs at h with h1
-  rw [bRec_eq] at h
+  rw [ON.bIfE] at h
   split_ifs at h with h2
-  rw [sB_eq] at h
-  have hw := blt_of h1
-  have hci := blt_of h2
+  rw [PackFld.strictB_eqP] at h
+  have hw := lt_of_blt h1
+  have hci := lt_of_blt h2
   have hrc := hr (CI a) hci
   unfold repC at hrc
-  rw [sB_eq, bRec_eq] at hrc
+  rw [PackFld.strictB_eqP, ON.bIfE] at hrc
   split_ifs at hrc with h3
-  have hx := blt_of h3
+  have hx := lt_of_blt h3
   have hconj : E (W a) * E a = E (REP (CI a)) * E (W a) :=
-    prodEq _ hw _ ha _ hx _ hw (beq_of h)
+    prodEq _ hw _ ha _ hx _ hw (Nat.eq_of_beq_eq_true h)
   have hcard := card_inf_centralizer_conj ((hS _).2 ⟨_, hw, rfl⟩) hconj
   have hcube : E (REP (CI a)) ^ 3 = 1 := by
     have hy : E (REP (CI a)) = E (W a) * E a * (E (W a))⁻¹ := by
@@ -256,19 +241,19 @@ theorem sylow_of [Finite G] (hc : constsOK p w S d T L H CM RM ONE LV HV = true)
     rw [this] at hord
     simp at hord
   have hb0' : (Nat.beq (REP (CI a)) 0 = true) = False := by simp only [Nat.beq_eq, hr0]
-  rw [bRec_eq, ite_eq_right (by rw [hb0']; exact id), sB_eq, bRec_eq] at hrc
+  rw [ON.bIfE, ite_eq_right (by rw [hb0']; exact id), PackFld.strictB_eqP, ON.bIfE] at hrc
   have h81 : 81 ≤ Nat.card ↥(S₀ ⊓ centralizer ({E (REP (CI a))} : Set G)) := by
     split_ifs at hrc with h4
     ·
       exfalso
-      rw [notB_eq, Bool.not_eq_true'] at hrc
+      rw [KC.LQT.Cov.Parse.notB_eq', Bool.not_eq_true'] at hrc
       obtain ⟨-, vx, mx⟩ := hE _ hx
       have hxx := prod _ hx _ hx
-      obtain ⟨v3, m3⟩ := mul_sound hc hnb vx hxx.1
-      obtain ⟨vo, mo⟩ := one_sound hc hnb
+      obtain ⟨v3, m3⟩ := CFSG.KS.J4Hub.mul_sound' hc hnb vx hxx.1
+      obtain ⟨vo, mo⟩ := CFSG.KS.J4Hub.one_sound' hc hnb
       have : mulR p w S d T L H CM RM (key (REP (CI a)))
           (mulR p w S d T L H CM RM (key (REP (CI a))) (key (REP (CI a)))) = ONE := by
-        refine ordMat_inj hc hnb v3 vo ?_
+        refine CFSG.KS.J4Hub.ordMat_inj' hc hnb v3 vo ?_
         rw [m3, mx, hxx.2, mo, ← map_mul, ← pow_three, hcube, map_one]
       rw [this] at hrc
       exact absurd (Nat.beq_refl ONE) (by rw [hrc]; simp)
@@ -277,16 +262,16 @@ theorem sylow_of [Finite G] (hc : constsOK p w S d T L H CM RM ONE LV HV = true)
           E (cw (CI a) t) * E (REP (CI a)) = E (REP (CI a)) * E (cw (CI a) t) := by
         intro t ht
         have h5 := hall t ht
-        rw [sB_eq, bRec_eq] at h5
+        rw [PackFld.strictB_eqP, ON.bIfE] at h5
         split_ifs at h5 with h6
-        rw [bRec_eq] at h5
+        rw [ON.bIfE] at h5
         split_ifs at h5 with h7
-        rw [sB_eq] at h5
-        have hcw := blt_of h6
-        refine ⟨hcw, fun ht0 => ?_, prodEq _ hcw _ hx _ hx _ hcw (beq_of h5)⟩
+        rw [PackFld.strictB_eqP] at h5
+        have hcw := lt_of_blt h6
+        refine ⟨hcw, fun ht0 => ?_, prodEq _ hcw _ hx _ hx _ hcw (Nat.eq_of_beq_eq_true h5)⟩
         have hb : (Nat.beq t 0 = true) = False := by simp only [Nat.beq_eq, ht0]
-        rw [bRec_eq, ite_eq_right (by rw [hb]; exact id)] at h7
-        exact blt_of h7
+        rw [ON.bIfE, ite_eq_right (by rw [hb]; exact id)] at h7
+        exact lt_of_blt h7
       have mono : ∀ t t', t < t' → t' < 81 → cw (CI a) t < cw (CI a) t' := by
         intro t t' htt ht'
         induction t' with

@@ -18,6 +18,10 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofM22
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofON
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec17.Item175Proof
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -47,7 +51,7 @@ theorem eq_sup_pCoreOf_two_of_le_of_card {L Y : Subgroup G} (hLY : L ≤ Y)
   set f := (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)).comp (Subgroup.inclusion hLY) with hf
   have hker : f.ker ≤ aschbacherSolvableCore 3 ↥L := Proof1514.ker_toQuotTwo_le hLY
   have h1 : Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L) ≤ Nat.card (↥L ⧸ f.ker) :=
-    Proof1515.card_quotient_le_of_le hker
+    card_quotient_le_of_le hker
   have h2 : Nat.card (↥L ⧸ f.ker) = Nat.card f.range :=
     Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv
   have h3 : Nat.card f.range = Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
@@ -132,11 +136,11 @@ theorem step1515HJListLe_of
         rw [card_of_isTripleCover h6, card_alternatingGroup_six]
       have heq := pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hY4.2.2.2 hne
         fun p hp hp6 => hc ▸ not_sq_dvd_small (Or.inr rfl) hp hp6
-      exact Or.inr (Or.inl (isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6))
+      exact Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6))
     ·
       obtain ⟨φ⟩ := h5
       have hc : Nat.card (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) = 60 := by
-        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
       have heq := pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hY4.2.2.2 hne
         fun p hp hp6 => hc ▸ not_sq_dvd_small (Or.inl rfl) hp hp6
       exact Or.inl ⟨(QuotientGroup.quotientMulEquivOfEq heq).symm.trans φ⟩
@@ -144,14 +148,14 @@ theorem step1515HJListLe_of
     rcases h3 with hON' | hφ | ⟨_, hφ⟩
     ·
       have heq := pPrimeCore_three_eq_pCore_two_of hY4.2.2.2 hne fun Z _ hZc hcop ⟨φ⟩ =>
-        ks1515ONMult _ Z hY4.2.2.2.1 hZc hcop (isTripleCover_congr φ.symm hON')
-      exact Or.inr (Or.inr (Or.inl (isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq)
+        ks1515ONMult _ Z hY4.2.2.2.1 hZc hcop (KFacts.KS14.isTripleCover_congr φ.symm hON')
+      exact Or.inr (Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq)
         hON')))
     ·
       exfalso
       obtain ⟨φY⟩ := nonempty_quot_pCore_two_equiv_of_multFree hY4 hφ
         multFree_alternatingGroup_seven
-      rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven] at hdvd
+      rw [Nat.card_congr φY.toEquiv, card_alt7] at hdvd
       norm_num at hdvd
     ·
       exfalso
@@ -165,7 +169,7 @@ theorem step1515HJListLe_of
   ·
     exfalso
     have h1 := hptc c' L' hc' hL'
-    rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at h1
+    rw [Nat.card_congr φ7.toEquiv, card_alt7] at h1
     omega
   ·
     exact (not_isLThreeEpsAt_of_card_j2 (hptc c' L' hc' hL') 2 (n * m) hε).elim
@@ -194,10 +198,10 @@ theorem rank3II_15_15_S17_of_le
   obtain ⟨⟨hM22p, hM22z⟩, ⟨hM12p, hM12z⟩, ⟨hJ2p, hJ2z⟩⟩ := sporadicModels131
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
       hY.prop.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   rcases cases131 h131 sporadicModels131 slTwoCenter hD with
     ⟨hcL, h9, hprod, hcase⟩ | ⟨-, -, hMJ, -⟩ | ⟨hcL, hPGL, -, -⟩ | ⟨hcL, -⟩
   ·
@@ -223,10 +227,10 @@ theorem rank3II_15_15_S17_of_le
             rwa [inf_eq_left.mpr hLY] at hYL
           obtain ⟨φ⟩ := hY7
           have hcard := card_thetaQuot_eq hLY hYL'
-            (isSimpleGroup_of_mulEquiv_alternating (by norm_num) φ) hq.1
+            (isSimpleGroup_of_alt (by norm_num) φ) hq.1
           rw [Nat.card_congr φ.toEquiv,
             KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1] at hcard
-          exact not_isoLThreePi_of_card_2520 hcard p e hiso
+          exact Item148Rank.not_isoLThreePi_of_card_2520 hcard p e hiso
       ·
         obtain ⟨hYL, hLY'⟩ := hA7O G A c L hR hL7 hΩ Y hY hm
         exact (hce (Or.inl ⟨hYL, hLY', hΩ, hprod, isEmpty_mulEquiv_M12_of_A7 hL7.some⟩)).elim
@@ -249,10 +253,10 @@ theorem rank3II_15_15_S17_of_le
         rw [Nat.card_congr ψ5.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1]
           at hdvd
         exact absurd hdvd (by norm_num)
-      · rw [card_eq_of_isTripleCover h6, KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+      · rw [Sec21.Item2113Proof.card_of_isTripleCover h6, card_altGroup (by norm_num)]
           at hdvd
         exact absurd hdvd (by decide)
-      · rw [card_eq_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON] at hdvd
+      · rw [Sec21.Item2113Proof.card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON_eq] at hdvd
         exact absurd hdvd (by norm_num)
       · by_cases hΩ : omegaA A = {Subgroup.zpowers c}
         · exact (hce (Or.inl ⟨hYL, hO, hΩ, hprod, isEmpty_mulEquiv_M12_of_J2 φJ⟩)).elim
@@ -264,7 +268,7 @@ theorem rank3II_15_15_S17_of_le
           have hYL' : Y = L ⊔ CFSG.Open.pCoreOf 2 Y := by
             rwa [inf_eq_right.mpr hLY] at hYL
           have hcard := card_thetaQuot_eq hLY hYL'
-            (isSimpleGroup_of_mulEquiv_alternating (by norm_num) φ) hq.1
+            (isSimpleGroup_of_alt (by norm_num) φ) hq.1
           rw [Nat.card_congr φJ.toEquiv, KFacts.KS14.card_nativeJ2, Nat.card_congr φ.toEquiv,
             KFacts.KS14.card_alternatingGroup_five_seven_ten.2.2] at hcard
           omega

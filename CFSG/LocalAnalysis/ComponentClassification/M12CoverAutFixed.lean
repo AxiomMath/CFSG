@@ -1,8 +1,15 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutFixedCheck
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 public import Certificates.Certificate11003
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.M12Cover.Fixed10024A
+import Certificates.Kernel.M12Cover.Fixed10024B
+import Certificates.Kernel.M12Cover.Fixed10024C
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverAut
+public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutFixedData
+public import Certificates.Certificate10024
 
 public section
 
@@ -59,26 +66,14 @@ theorem elemY_coe : (elemY : Equiv.Perm (Fin 12)) = permY := rfl
 
 theorem elemZ_coe : (elemZ : Equiv.Perm (Fin 12)) = permZ := rfl
 
-theorem permX_apply : ∀ i, permX i = ![0, 3, 8, 6, 10, 1, 11, 2, 4, 9, 7, 5] i :=
-  Certificates.certificate11003.2.2.2.2.2.2.1
-
-theorem permY_apply : ∀ i, permY i = ![6, 0, 2, 3, 7, 11, 5, 9, 10, 8, 4, 1] i :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.1
-
-theorem permZ_apply : ∀ i, permZ i = ![9, 7, 3, 2, 11, 10, 8, 1, 6, 0, 5, 4] i :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.1
-
 theorem elemX_mem_fixSub : elemX ∈ fixSub beta := Subtype.ext (beta_apply_of_mem pairs_permX)
 
 theorem elemY_mem_fixSub : elemY ∈ fixSub beta := Subtype.ext (beta_apply_of_mem pairs_permY)
 
 theorem elemZ_mem_fixSub : elemZ ∈ fixSub beta := Subtype.ext (beta_apply_of_mem pairs_permZ)
 
-theorem permZ_sq : permZ ^ 2 = 1 :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.2.1
-
 theorem orderOf_elemZ : orderOf elemZ = 2 := by
-  refine orderOf_eq_prime (Subtype.ext permZ_sq) (fun h => ?_)
+  refine orderOf_eq_prime (Subtype.ext CertificateChecks.Batch11003.permZ_sq_9) (fun h => ?_)
   have := congrArg (fun g : NativeSporadic.M12 => (g : Equiv.Perm (Fin 12)) 0) h
   change permZ 0 = (1 : Equiv.Perm (Fin 12)) 0 at this
   exact absurd this (by decide +kernel)
@@ -97,7 +92,7 @@ theorem mem_fixedD {g : NativeSporadic.M12} :
   exact (Subgroup.mem_map_iff_mem NativeSporadic.M12.subtype_injective).symm
 
 theorem fixedDQ_check : fixedDQ.check = true ∧ fixedDQ.orderCertificate = 60 := by
-  have h := checkChainD_eq
+  have h := CertificateChecks.KernelM12Cover.checkChainD_eq
   simp only [checkChainD, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -135,13 +130,13 @@ theorem peq_true {g h : Equiv.Perm (Fin 12)} (hgh : g = h) : schreierPermEq g h 
 
 theorem sq_eq_one_of_pow_four {g : Equiv.Perm (Fin 12)} (hg : g ∈ fixedDQ.originalSubgroup)
     (h4 : g ^ 4 = 1) : g ^ 2 = 1 := by
-  have h := List.all_eq_true.1 checkFour_eq g ((mem_enum_fixedDQ g).2 hg)
+  have h := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFour_eq g ((mem_enum_fixedDQ g).2 hg)
   rw [peq_true h4, Bool.not_true, Bool.false_or] at h
   exact (schreierPermEq_eq_true_iff _ _).1 h
 
 theorem exists_conj_permR {g : Equiv.Perm (Fin 12)} (hg : g ∈ fixedDQ.originalSubgroup)
     (h2 : g ^ 2 = 1) (h1 : g ≠ 1) : ∃ c ∈ fixedDQ.originalSubgroup, g = c * permR * c⁻¹ := by
-  have h := List.all_eq_true.1 checkInvolutions_eq g ((mem_enum_fixedDQ g).2 hg)
+  have h := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkInvolutions_eq g ((mem_enum_fixedDQ g).2 hg)
   rw [peq_true h2, peq_false h1, Bool.not_true, Bool.false_or, Bool.false_or,
     List.any_eq_true] at h
   obtain ⟨c, hc, hgc⟩ := h
@@ -150,14 +145,14 @@ theorem exists_conj_permR {g : Equiv.Perm (Fin 12)} (hg : g ∈ fixedDQ.original
 theorem conjIndex_mem {g : Equiv.Perm (Fin 12)} (hg : g ∈ fixedDQ.originalSubgroup) (i : Fin 5) :
     g * fourR i * g⁻¹ ∈ fourList (conjIndex g i) ∧
       g * fourS i * g⁻¹ ∈ fourList (conjIndex g i) := by
-  have h := List.all_eq_true.1 (List.all_eq_true.1 checkConj_eq g ((mem_enum_fixedDQ g).2 hg)) i
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkConj_eq g ((mem_enum_fixedDQ g).2 hg)) i
     (List.mem_finRange i)
   rw [Bool.and_eq_true] at h
   exact ⟨memB_iff.1 h.1, memB_iff.1 h.2⟩
 
 theorem eq_one_of_conjIndex {g : Equiv.Perm (Fin 12)} (hg : g ∈ fixedDQ.originalSubgroup)
     (h : ∀ i, conjIndex g i = i) : g = 1 := by
-  have h' := List.all_eq_true.1 checkKernel_eq g ((mem_enum_fixedDQ g).2 hg)
+  have h' := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkKernel_eq g ((mem_enum_fixedDQ g).2 hg)
   have hall : (List.finRange 5).all (fun i => conjIndex g i == i) = true :=
     List.all_eq_true.2 fun i _ => beq_iff_eq.2 (h i)
   rw [hall, Bool.not_true, Bool.false_or] at h'
@@ -167,7 +162,7 @@ theorem exists_fourList {u v : Equiv.Perm (Fin 12)} (hu : u ∈ fixedDQ.original
     (hv : v ∈ fixedDQ.originalSubgroup) (hu2 : u ^ 2 = 1) (hv2 : v ^ 2 = 1) (hu1 : u ≠ 1)
     (hv1 : v ≠ 1) (huv : u ≠ v) (hc : u * v = v * u) :
     ∃ i, u ∈ fourList i ∧ v ∈ fourList i := by
-  have h := List.all_eq_true.1 (List.all_eq_true.1 checkPairs_eq u
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkPairs_eq u
     ((mem_enum_fixedDQ u).2 hu)) v ((mem_enum_fixedDQ v).2 hv)
   rw [peq_true hu2, peq_true hv2, peq_false hu1, peq_false hv1, peq_false huv, peq_true hc]
     at h
@@ -179,7 +174,7 @@ theorem exists_fourList {u v : Equiv.Perm (Fin 12)} (hu : u ∈ fixedDQ.original
 theorem checkCount_spec :
     (involutionsOf (enumeration fixedDQ)).length = 15 ∧
       memB permZ (enumeration fixedDQ) = false := by
-  have h := checkCount_eq
+  have h := CertificateChecks.KernelM12Cover.checkCount_eq
   simp only [checkCount, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   exact h
 
@@ -196,18 +191,18 @@ theorem elemZ_not_mem : elemZ ∉ fixedD := fun h => permZ_not_mem (mem_fixedD.1
 
 theorem fourList_mul (i : Fin 5) : ∀ a ∈ fourList i, ∀ b ∈ fourList i, a * b ∈ fourList i :=
   fun a ha b hb => memB_iff.1 (List.all_eq_true.1 (List.all_eq_true.1
-    (List.all_eq_true.1 checkFourMul_eq i (List.mem_finRange i)) a ha) b hb)
+    (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourMul_eq i (List.mem_finRange i)) a ha) b hb)
 
 theorem fourList_inv (i : Fin 5) : ∀ a ∈ fourList i, a⁻¹ ∈ fourList i :=
   fun a ha => memB_iff.1 (List.all_eq_true.1
-    (List.all_eq_true.1 checkFourInv_eq i (List.mem_finRange i)) a ha)
+    (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourInv_eq i (List.mem_finRange i)) a ha)
 
 theorem fourList_nodup (i : Fin 5) : (fourList i).Nodup :=
-  of_decide_eq_true (List.all_eq_true.1 checkFourDistinctEntries_eq i (List.mem_finRange i))
+  of_decide_eq_true (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourDistinctEntries_eq i (List.mem_finRange i))
 
 theorem fourList_distinct (i j : Fin 5) (hr : fourR i ∈ fourList j)
     (hs : fourS i ∈ fourList j) : i = j := by
-  have h := List.all_eq_true.1 (List.all_eq_true.1 checkFourSeparated_eq i
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourSeparated_eq i
     (List.mem_finRange i)) j (List.mem_finRange j)
   rw [memB_iff.2 hr, memB_iff.2 hs] at h
   simp only [Bool.and_self, Bool.not_true, Bool.or_false, beq_iff_eq] at h
@@ -256,7 +251,7 @@ theorem fourGroupPerm_injective : Function.Injective fourGroupPerm := by
 theorem fourRS_word (i : Fin 5) :
     evalCodes [permX, permY] (fourRWord i) = fourR i ∧
       evalCodes [permX, permY] (fourSWord i) = fourS i := by
-  have h := List.all_eq_true.1 checkFourWords_eq i (List.mem_finRange i)
+  have h := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourWords_eq i (List.mem_finRange i)
   rw [Bool.and_eq_true, schreierPermEq_eq_true_iff, schreierPermEq_eq_true_iff] at h
   exact h
 
@@ -291,7 +286,7 @@ theorem fourGroupPerm_conj {g : Equiv.Perm (Fin 12)} (hg : g ∈ fixedDQ.origina
 
 theorem conjIndex_values (i : Fin 5) : conjIndex 1 i = i ∧
     conjIndex permX i = ![3, 4, 1, 2, 0] i ∧ conjIndex permY i = ![2, 3, 1, 4, 0] i := by
-  have h := List.all_eq_true.1 checkFourIndex_eq i (List.mem_finRange i)
+  have h := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourIndex_eq i (List.mem_finRange i)
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -332,14 +327,14 @@ theorem fourGroup_injective : Function.Injective fourGroup := by
 
 theorem fourList_sq (i : Fin 5) : ∀ g ∈ fourList i, g ^ 2 = 1 := by
   intro g hg
-  have h := List.all_eq_true.1 (List.all_eq_true.1 checkFourAbelian_eq i
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourAbelian_eq i
     (List.mem_finRange i)) g hg
   rw [Bool.and_eq_true] at h
   exact (schreierPermEq_eq_true_iff _ _).1 h.1
 
 theorem fourList_comm (i : Fin 5) : ∀ g ∈ fourList i, ∀ h ∈ fourList i, g * h = h * g := by
   intro g hg h hh
-  have h' := List.all_eq_true.1 (List.all_eq_true.1 checkFourAbelian_eq i
+  have h' := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourAbelian_eq i
     (List.mem_finRange i)) g hg
   rw [Bool.and_eq_true] at h'
   exact (schreierPermEq_eq_true_iff _ _).1 (List.all_eq_true.1 h'.2 h hh)
@@ -357,14 +352,14 @@ theorem imageArray_injective : Function.Injective imageArray := by
 
 theorem fourList_arrays (i : Fin 5) : ∀ g ∈ fourList i, imageArray g ∈ fourGroupArrays i := by
   intro g hg
-  have h := List.all_eq_true.1 checkFourArrays_eq i (List.mem_finRange i)
+  have h := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourArrays_eq i (List.mem_finRange i)
   rw [Bool.and_eq_true] at h
   exact List.contains_iff_mem.1 (List.all_eq_true.1 h.1 g hg)
 
 theorem fourGroupArrays_sub (i : Fin 5) :
     ∀ a ∈ fourGroupArrays i, ∃ g ∈ fourList i, imageArray g = a := by
   intro a ha
-  have h := List.all_eq_true.1 checkFourArrays_eq i (List.mem_finRange i)
+  have h := List.all_eq_true.1 CertificateChecks.KernelM12Cover.checkFourArrays_eq i (List.mem_finRange i)
   rw [Bool.and_eq_true] at h
   obtain ⟨g, hg, hga⟩ := List.any_eq_true.1 (List.all_eq_true.1 h.2 a ha)
   exact ⟨g, hg, beq_iff_eq.1 hga⟩
@@ -377,11 +372,6 @@ theorem mem_fourGroup_iff_imageArray {i : Fin 5} {g : NativeSporadic.M12} :
   · intro h
     obtain ⟨g', hg', hgg'⟩ := fourGroupArrays_sub i _ h
     rwa [imageArray_injective hgg'] at hg'
-
-theorem fourGroupArrays_sorted :
-    (∀ i, (fourGroupArrays i).Pairwise (· < ·)) ∧
-      (List.ofFn fourGroupArrays).Pairwise (· < ·) :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.2.2.1
 
 theorem sq_eq_one_of_card_four {H : Subgroup NativeSporadic.M12} (hH : H ≤ fixedD)
     (h4 : Nat.card H = 4) {g : NativeSporadic.M12} (hg : g ∈ H) : g ^ 2 = 1 := by
@@ -521,7 +511,7 @@ theorem fivePointHom_apply (d : fixedD) (i : Fin 5) :
   rfl
 
 theorem fixedD_closure : Subgroup.closure {fixedDX, fixedDY} = ⊤ :=
-  closure_pair_eq_top rfl _ _
+  closure_pair_top rfl _ _
 
 theorem fivePointHom_x : ∀ i, fivePointHom fixedDX i = ![3, 4, 1, 2, 0] i := by
   intro i
@@ -572,13 +562,9 @@ theorem fivePointAlt_injective : Function.Injective fivePointAlt := by
     congrArg (fun σ : Equiv.Perm (Fin 5) => σ i) h1
   exact Subgroup.mem_bot.2 (Subtype.ext (Subtype.ext (eq_one_of_conjIndex (mem_fixedD.1 d.2) h2)))
 
-theorem card_alternating_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 @[expose] noncomputable def fivePointEquiv : fixedD ≃* alternatingGroup (Fin 5) :=
   MulEquiv.ofBijective fivePointAlt (fivePointAlt_injective.bijective_of_nat_card_le (by
-    rw [card_alternating_five, card_fixedD]))
+    rw [card_alternatingGroup_fin_five, card_fixedD]))
 
 theorem fivePointEquiv_apply (d : fixedD) (i : Fin 5) :
     (fivePointEquiv d : Equiv.Perm (Fin 5)) i = conjIndex (d : Equiv.Perm (Fin 12)) i :=
@@ -609,12 +595,6 @@ theorem fixedD_le_fixSub : fixedD ≤ fixSub beta := by
   · exact elemX_mem_fixSub
   · exact elemY_mem_fixSub
 
-theorem permX_comm_permZ : permX * permZ = permZ * permX :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem permY_comm_permZ : permY * permZ = permZ * permY :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem elemZ_comm_fixedD : ∀ d ∈ fixedD, elemZ * d = d * elemZ := by
   have hle : fixedD ≤ Subgroup.centralizer {elemZ} := by
     rw [fixedD, Subgroup.closure_le]
@@ -622,8 +602,8 @@ theorem elemZ_comm_fixedD : ∀ d ∈ fixedD, elemZ * d = d * elemZ := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     rcases hg with rfl | rfl
-    · exact Subtype.ext permX_comm_permZ
-    · exact Subtype.ext permY_comm_permZ
+    · exact Subtype.ext CertificateChecks.Batch11003.permX_comm_permZ_13
+    · exact Subtype.ext CertificateChecks.Batch11003.permY_comm_permZ_14
   intro d hd
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hd)).symm
 
@@ -749,25 +729,17 @@ theorem zpowers_inf_fixedD : Subgroup.zpowers elemZ ⊓ fixedD = ⊥ := by
   · rw [hk, h, zpow_one] at hd
     exact absurd hd elemZ_not_mem
 
-theorem permX_commutator :
-    permX = permY⁻¹ * (permY⁻¹ * permX⁻¹) * permY⁻¹⁻¹ * (permY⁻¹ * permX⁻¹)⁻¹ :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem permY_commutator :
-    permY = permX⁻¹ * (permX⁻¹ * permY⁻¹) * permX⁻¹⁻¹ * (permX⁻¹ * permY⁻¹)⁻¹ :=
-  Certificates.certificate11003.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 theorem elemX_commutator : elemX = ⁅elemY⁻¹, elemY⁻¹ * elemX⁻¹⁆ := by
   rw [commutatorElement_def]
   apply Subtype.ext
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, elemX_coe, elemY_coe]
-  exact permX_commutator
+  exact CertificateChecks.Batch11003.permX_commutator_15
 
 theorem elemY_commutator : elemY = ⁅elemX⁻¹, elemX⁻¹ * elemY⁻¹⁆ := by
   rw [commutatorElement_def]
   apply Subtype.ext
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, elemX_coe, elemY_coe]
-  exact permY_commutator
+  exact CertificateChecks.Batch11003.permY_commutator_16
 
 theorem fixedD_perfect : ⁅fixedD, fixedD⁆ = fixedD := by
   apply le_antisymm
@@ -837,11 +809,11 @@ theorem ctss_m12_pinned_outer_fixed_product_and_five_point_map :
     (∀ (e : ℕ) (d : fixedD) (h : elemZ ^ e * (d : NativeSporadic.M12) ∈ fixSub beta),
       fixedAltEquiv ⟨_, h⟩ = (Multiplicative.ofAdd (e : ZMod 2), fivePointEquiv d)) ∧
     Nat.card (Outer fixedD) ∣ 2 :=
-  ⟨permX_apply, permY_apply, permZ_apply, elemX_mem_fixSub, elemY_mem_fixSub, elemZ_mem_fixSub,
+  ⟨CertificateChecks.Batch11003.permX_apply_6, CertificateChecks.Batch11003.permY_apply_7, CertificateChecks.Batch11003.permZ_apply_8, elemX_mem_fixSub, elemY_mem_fixSub, elemZ_mem_fixSub,
     orderOf_elemZ, fixedD_le_fixSub, zpowers_sup_fixedD, zpowers_inf_fixedD, elemZ_comm_fixedD,
     fixedD_eq_commutator, fixedD_perfect, card_fixedD, fun _ hH => card_eq_four_iff hH,
     fourGroup_injective, fun i => ⟨fourGroup_le i, fourGroup_elementary i⟩,
-    fun _ _ => mem_fourGroup_iff_imageArray, fourGroupArrays_sorted.1, fourGroupArrays_sorted.2,
+    fun _ _ => mem_fourGroup_iff_imageArray, CertificateChecks.Batch11003.fourGroupArrays_sorted_10.1, CertificateChecks.Batch11003.fourGroupArrays_sorted_10.2,
     fourGroup_conj, fivePointHom_x, fivePointHom_y, fixedAltEquiv_apply, card_outer_fixedD_dvd⟩
 
 end CFSG.ComponentClassification.M12Cover

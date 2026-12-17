@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallFamAltLocal
 import CFSG.GH74.KGroups.A6
 public import CFSG.GH74.KGroups.Generic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem autFixInner_of_isAltTwoP_three (hK : IsAltTwoP 3 K)
   intro f hf
   set R : Subgroup (MulAut K) := (T : Subgroup K).map (MulAut.conj : K →* MulAut K) with hR
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_trivial (center_eq_bot_of_isAltTwoP hp hp2 ⟨e⟩)
+    conj_inj_of_center_bot (center_eq_bot_of_isAltTwoP hp hp2 ⟨e⟩)
   have hTcard : Nat.card T = 3 ^ 2 := sylowSq_of_isAltTwoP hp hp2 ⟨e⟩ T
   have hRab : CFSG.GH74.KGroups.ElemAb 3 R := by
     refine ⟨?_, ?_⟩

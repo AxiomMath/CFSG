@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.X1Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.RankTwoE
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,19 +11,6 @@ namespace CFSG.EvenSporadicStandard.M22Std
 open Subgroup CFSG.EvenSporadicStandard.M23Std CFSG.QuasithinUnique.Unc25G2.M2x
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_of_isPGroup_of_odd_relIndex {U₀ L₁ T : Subgroup G} (hLT : L₁ ≤ T) (hTU : T ≤ U₀)
-    (hT : IsPGroup 2 T) (hodd : ¬ 2 ∣ L₁.relIndex U₀) : T ≤ L₁ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hT.index (L₁.subgroupOf T)
-  have hmul := Subgroup.relIndex_mul_relIndex L₁ T U₀ hLT hTU
-  have hdvd : L₁.relIndex T ∣ L₁.relIndex U₀ := ⟨T.relIndex U₀, hmul.symm⟩
-  have h1 : L₁.relIndex T = 1 := by
-    have h2 : L₁.relIndex T = 2 ^ n := hn
-    rcases n with _ | n
-    · simpa using h2
-    · exact absurd (dvd_trans (by rw [h2]; exact dvd_pow_self 2 (Nat.succ_ne_zero n)) hdvd) hodd
-  exact Subgroup.relIndex_eq_one.1 h1
 
 theorem exists_mem_centralizer_of_conj_mem_lift {X U₀ L₁ : Subgroup G} (hU₀X : U₀ ≤ X)
     (hnorm : ∀ x ∈ X, ∀ u ∈ U₀, x * u * x⁻¹ ∈ U₀) (hL₁U : L₁ ≤ U₀) (hL₁p : IsPGroup 2 L₁)
@@ -73,9 +61,9 @@ theorem exists_mem_centralizer_of_conj_mem_lift {X U₀ L₁ : Subgroup G} (hU�
       have := hL₁n y⁻¹ (Subgroup.inv_mem _ hyX) _ h
       rwa [show y⁻¹ * (y * l * y⁻¹) * y⁻¹⁻¹ = l by group] at this⟩
   have hS1p : IsPGroup 2 (L₁ ⊔ zpowers y : Subgroup G) := hL₁p.to_sup_of_normal_left' hyp hzn
-  obtain ⟨Sy, hSy⟩ := (isPGroup_subgroupOf C hS1p).exists_le_sylow
+  obtain ⟨Sy, hSy⟩ := (isPGroup_subgroupOf' C hS1p).exists_le_sylow
   obtain ⟨g, hg⟩ := exists_conj_mem_of_isPGroup (P := (Sy : Subgroup ↥C)) Sy.isPGroup
-    (Sylow.not_dvd_index Sy) (A := (zpowers y').subgroupOf C) (isPGroup_subgroupOf C hy'p)
+    (Sylow.not_dvd_index Sy) (A := (zpowers y').subgroupOf C) (isPGroup_subgroupOf' C hy'p)
   obtain ⟨g0, hg0C, rfl⟩ : ∃ g0 : G, ∃ h : g0 ∈ C, g = ⟨g0, h⟩ := ⟨g.1, g.2, rfl⟩
   have hL₁Sy : ∀ (l : G) (hl : l ∈ L₁), (⟨l, hU₀C (hL₁U hl)⟩ : ↥C) ∈ (Sy : Subgroup ↥C) :=
     fun l hl => hSy (Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left hl))
@@ -96,7 +84,7 @@ theorem exists_mem_centralizer_of_conj_mem_lift {X U₀ L₁ : Subgroup G} (hU�
       exact h1
     have hL₁T : L₁ ≤ T := fun l hl => Subgroup.mem_inf.2 ⟨⟨_, hL₁Sy l hl, rfl⟩, hL₁U hl⟩
     have hTU : T ≤ U₀ := inf_le_right
-    exact le_of_isPGroup_of_odd_relIndex hL₁T hTU hTp hL₁i
+    exact le_of_sylow_le hL₁T hTU hTp hL₁i
       (Subgroup.mem_inf.2 ⟨⟨s, hs, rfl⟩, hsU⟩)
   set y'' : G := g0 * y' * g0⁻¹ with hy''
   have hy''Sy : (⟨y'', C.mul_mem (C.mul_mem hg0C hy'C) (C.inv_mem hg0C)⟩ : ↥C) ∈

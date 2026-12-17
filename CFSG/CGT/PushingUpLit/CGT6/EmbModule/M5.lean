@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModDefs
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M5SplitX
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M5CoverX
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ theorem g23NoSmallFaithful_holds :
   let _ := hKf
   have _ := hKfin
   have hK : Nat.card K = 3 := by simpa using hKcard
-  obtain ⟨σ⟩ := nonempty_ringEquiv_zmod_three hK
+  obtain ⟨σ⟩ := kl_nonempty_ringEquiv hK
   let eX : AdjointQuotient .G2 K ≃* adjointGroup .G2 K :=
     (QuotientGroup.quotientMulEquivOfEq
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot

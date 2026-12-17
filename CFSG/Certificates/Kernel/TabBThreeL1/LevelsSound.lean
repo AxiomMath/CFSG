@@ -66,27 +66,27 @@ variable {R : Type*} [CommRing R]
 
 theorem ch17575_toVec_apply (m : ℕ) (k : Fin 78) :
     toVec R m (lab k) = if m.testBit k then 1 else 0 := by
-  rw [toVec, _root_.Finsupp.finsetSum_apply, Finset.sum_eq_single k]
+  rw [toVec, sum_apply, Finset.sum_eq_single k]
   · split_ifs <;> simp
   · intro j _ hj
     split_ifs
-    · rw [Finsupp.single_apply, ite_eq_right fun h => hj (lab_injective h)]
+    · rw [Finsupp.single_apply, ite_eq_right fun h => hj (lab_injective h).symm]
     · rfl
   · simp
 
 theorem ch17575_eLab_apply (j k : Fin 78) : eLab R j (lab k) = if j = k then 1 else 0 := by
   rw [eLab, Finsupp.single_apply]
   by_cases h : j = k
-  · rw [ite_eq_left (congrArg lab h), ite_eq_left h]
-  · rw [ite_eq_right fun h' => h (lab_injective h'), ite_eq_right h]
+  · rw [ite_eq_left (congrArg lab h).symm, ite_eq_left h]
+  · rw [ite_eq_right fun h' => h (lab_injective h').symm, ite_eq_right h]
 
 theorem ch17575_eq_sum (y : RootModule Tag.E6 R) : y = ∑ k : Fin 78, y (lab k) • eLab R k := by
   ext l
   obtain ⟨k₀, rfl⟩ := lab_surjective l
-  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single k₀]
-  · rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
+  rw [sum_apply, Finset.sum_eq_single k₀]
+  · rw [smul_apply, ch17575_eLab_apply, ite_eq_left rfl, smul_eq_mul, mul_one]
   · intro j _ hj
-    rw [Finsupp.smul_apply, ch17575_eLab_apply, ite_eq_right hj, smul_zero]
+    rw [smul_apply, ch17575_eLab_apply, ite_eq_right hj, smul_zero]
   · simp
 
 theorem ch17575_ext {y w : RootModule Tag.E6 R} (h : ∀ k : Fin 78, y (lab k) = w (lab k)) :
@@ -101,9 +101,9 @@ theorem ch17575_bracket_apply (a : Fin 78) (y : RootModule Tag.E6 R) (c : Fin 78
     bracket R (eLab R a) y (lab c) =
       ∑ k : Fin 78, if (brMask a k).testBit c then y (lab k) else 0 := by
   conv_lhs => rw [ch17575_eq_sum y]
-  rw [map_sum, _root_.Finsupp.finsetSum_apply]
+  rw [map_sum, sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, eLab, eLab, bracket_lab, Finsupp.smul_apply, ch17575_toVec_apply, smul_eq_mul]
+  rw [map_smul, eLab, eLab, bracket_lab, smul_apply, ch17575_toVec_apply, smul_eq_mul]
   split_ifs <;> simp
 
 theorem ch17575_bracket_lev (hM : levMaskOK levMask = true) (hG : Ch17575Graded) (a b c : Fin 78)
@@ -181,7 +181,7 @@ theorem ch17575_piv_lev (hM : levMaskOK levMask = true) (f : ℕ → ℕ → ℕ
     (fun k hk => by rw [hgk]; exact hy k fun h => hk ((hmem k).2 h))
     (fun p hp => by simpa only [hgk] using hE p hp)
   refine ch17575_ext fun k => ?_
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   by_cases hk : lev k = j
   · obtain ⟨p, hp, hpk⟩ := List.mem_map.1 ((hmem k).2 hk)
     have := h0 p hp
@@ -211,7 +211,7 @@ theorem ch17575_test_kernel (hM : levMaskOK levMask = true)
   intro p hp
   obtain ⟨⟨-, hb⟩, hc⟩ := hall p hp
   have := congrArg (fun v => v (lab ⟨p.2.2, hc⟩)) (hβ ⟨p.2.1, ch17575_testB_lt _ hb⟩ hb)
-  simp only [Finsupp.zero_apply] at this
+  simp only [zero_apply] at this
   rw [ch17575_bracket_apply] at this
   exact this
 
@@ -219,7 +219,7 @@ theorem ch17575_xOne_apply (a : Fin 78) (y : RootModule Tag.E6 R) (c : Fin 78) :
     xOne R (eLab R a) y (lab c) = y (lab c) +
       (∑ k : Fin 78, if (brMask a k).testBit c then y (lab k) else 0) +
         if a = c then form R (eLab R a) y else 0 := by
-  rw [xOne, Finsupp.add_apply, Finsupp.add_apply, Finsupp.smul_apply, ch17575_bracket_apply,
+  rw [xOne, add_apply, add_apply, smul_apply, ch17575_bracket_apply,
     ch17575_eLab_apply, smul_eq_mul]
   split_ifs <;> simp
 

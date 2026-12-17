@@ -39,11 +39,6 @@ theorem expo_mul {ζ : Fˣ} (hord : orderOf ζ = p) {z w : Fˣ} (hz : ∃ a : �
   obtain ⟨b, rfl⟩ := hw
   rw [← pow_add, expo_pow hord, expo_pow hord, expo_pow hord, Nat.cast_add]
 
-theorem pow_val_add [NeZero p] {ζ : Fˣ} (hord : orderOf ζ = p) (x y : ZMod p) :
-    ζ ^ (x + y).val = ζ ^ x.val * ζ ^ y.val := by
-  rw [← pow_add, pow_eq_pow_iff_modEq, hord, ZMod.val_add]
-  exact Nat.mod_modEq _ p
-
 theorem exists_pow_eq [Fact p.Prime] {ζ : Fˣ} (hord : orderOf ζ = p) {z : Fˣ} (hz : z ^ p = 1) :
     ∃ a : ℕ, ζ ^ a = z := by
   have hprim : IsPrimitiveRoot (ζ : F) p :=
@@ -319,7 +314,7 @@ theorem NoOffPSLRest.pslSplit_projFrame (G : Type) [Group G] [Finite G] (p : ℕ
   obtain ⟨A₀, hA₀⟩ := ggBstarToralPSLInput_holds G p B Bs x L D J m f ψ hctx hC hpq
   set ψ' := ψ.comp (InnerDiagA.conjSL A₀⁻¹) with hψ'
   have hker' := LinTorus.ker_comp_conjSL_le hker A₀⁻¹
-  have hrange' : ψ'.range = ψ.range := LinTorus.range_comp_conjSL ψ A₀⁻¹
+  have hrange' : ψ'.range = ψ.range := LinSemisimple.range_comp_conjSL ψ A₀⁻¹
   have hC' : Subgroup.centralizer (ψ'.range : Set G) = ⊥ := by
     rw [hrange']
     exact hCψ

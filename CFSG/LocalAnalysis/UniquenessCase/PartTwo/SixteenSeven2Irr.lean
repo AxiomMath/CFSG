@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C124BlkQuot
 public import CFSG.Quasithin.Background.C41PfT
 public import CFSG.SignalizerFunctorTheorem.NonLocal.OrthRat
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallCases
+import CFSG.Shared.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallCases
 
 public section
 
@@ -324,7 +325,7 @@ private theorem spMem_iff_form (A : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) K
       Matrix.toLinearMap₂' K (Aᵀ * Matrix.J (Fin d) K * A) x y := by
     intro x y
     rw [← Matrix.toLinearMap₂'_comp]
-    simp [spForm, Matrix.toLin'_apply]
+    simp [spForm]
   rw [SymplecticGroup.mem_iff']
   constructor
   · intro h x y
@@ -504,73 +505,6 @@ section OrthogonalIrr
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.SignalizerFunctorTheorem.NonLocal.Orth
 
-private theorem elemGroup_submodule_eq_bot_or_top
-    {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)
-    (hP : ∃ P : Fin 2 → HypPair Q, ∀ i j, i ≠ j → (P i).Orth (P j))
-    (W : Submodule K V) (hW : ∀ g ∈ elementaryGroup Q, ∀ x ∈ W, g x ∈ W) :
-    W = ⊥ ∨ W = ⊤ := by
-  classical
-  by_cases hbot : W = ⊥
-  · exact Or.inl hbot
-  right
-  obtain ⟨P, hPorth⟩ := hP
-  have hWe : ∀ u w : V, ∀ x ∈ W, eichler Q u w x ∈ W :=
-    fun u w x hx => hW _ (eichler_mem_elementaryGroup Q u w) x hx
-  have htwo : ∀ i : Fin 2, ∃ j : Fin 2, j ≠ i := by
-    intro i
-    fin_cases i
-    · exact ⟨1, by decide⟩
-    · exact ⟨0, by decide⟩
-  have hsing : ∃ u : V, u ≠ 0 ∧ Q u = 0 ∧ u ∈ W := by
-    obtain ⟨x, hxW, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-    by_cases hA : ∃ i : Fin 2, polar Q x (P i).e ≠ 0
-    · obtain ⟨i, hi⟩ := hA
-      obtain ⟨j, hji⟩ := htwo i
-      exact ⟨(P i).e, (P i).e_ne_zero, (P i).Q_e,
-        exchange_mem (P i) (P j) (hPorth i j (Ne.symm hji)) W (hWe _ _) (hWe _ _) hxW hi⟩
-    by_cases hB : ∃ i : Fin 2, polar Q x (P i).f ≠ 0
-    · obtain ⟨i, hi⟩ := hB
-      obtain ⟨j, hji⟩ := htwo i
-      exact ⟨(P i).f, (P i).f_ne_zero, (P i).Q_f,
-        exchange_mem (swapPair (P i)) (P j) (orth_swapPair_left (hPorth i j (Ne.symm hji))) W
-          (hWe _ _) (hWe _ _) hxW hi⟩
-    push Not at hA hB
-    obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ hx0
-    set w : V := y - (polar Q y (P 0).f) • (P 0).e - (polar Q y (P 0).e) • (P 0).f with hw
-    have hwe : polar Q (P 0).e w = 0 := by
-      rw [hw, polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-        polar_comm Q y (P 0).e, polar_self_eq_zero (P 0).Q_e, (P 0).polar_ef]
-      ring
-    have hwf : polar Q (P 0).f w = 0 := by
-      rw [hw, polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-        polar_comm Q y (P 0).f, (P 0).polar_fe, polar_self_eq_zero (P 0).Q_f]
-      ring
-    have hxw : polar Q x w ≠ 0 := by
-      rw [hw, polar_sub_right, polar_sub_right, polar_smul_right_eq, polar_smul_right_eq,
-        hA 0, hB 0]
-      simpa using hy
-    exact ⟨(P 0).e, (P 0).e_ne_zero, (P 0).Q_e,
-      perp_extract_mem (P 0) W hxW (hA 0) (HypPair.mem_perp.2 ⟨hwe, hwf⟩)
-        (hWe (P 0).e w x hxW) hxw⟩
-  obtain ⟨u₀, hu₀0, hu₀Q, hu₀W⟩ := hsing
-  have hall : ∀ v : V, Q v = 0 → v ∈ W := by
-    intro v hv
-    by_cases hv0 : v = 0
-    · rw [hv0]; exact W.zero_mem
-    obtain ⟨g, hg, hgv⟩ :=
-      exists_mem_elementaryGroup_apply_eq hQ (hPorth 0 1 (by decide)) hu₀0 hv0
-        (by rw [hu₀Q, hv])
-    rw [← hgv]
-    exact hW g hg u₀ hu₀W
-  rw [eq_top_iff]
-  intro v _
-  have hle : Submodule.span K {u : V | Q u = 0} ≤ W := by
-    rw [Submodule.span_le]
-    rintro u hu
-    exact hall u hu
-  exact hle (by rw [span_singular_eq_top (P 0)]; exact Submodule.mem_top)
-
 end OrthogonalIrr
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.SignalizerFunctorTheorem.NonLocal.Orth
@@ -731,48 +665,6 @@ private theorem mem_irrSet_omegaMinus_of_eichler {W : Type} [CommGroup W] [Finit
         (hβe γ u (hstab (π γ) u u.2)) ▸ h1
       rwa [hu] at h2
     exact hmodel A hA'
-
-private theorem elementaryGroup_le_commutator_of_perfect {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} (hperf : Group.IsPerfect ↥(elementaryGroup Q)) :
-    elementaryGroup Q ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
-      TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
-  have := hperf
-  calc elementaryGroup Q = ⁅elementaryGroup Q, elementaryGroup Q⁆ :=
-        (Subgroup.commutator_eq_self).symm
-    _ ≤ _ := Subgroup.commutator_mono (elementaryGroup_le_orthogonalGroup Q)
-        (elementaryGroup_le_orthogonalGroup Q)
-
-private theorem eichler_mem_statedOmega {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K] (b c : K)
-    (hK2 : Nat.card K = 2) (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {g : (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2 → K) ≃ₗ[K]
-      (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2 → K)}
-    (hg : g ∈ elementaryGroup (quadMinus d K b c)) :
-    (toLinEquiv (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2) K).symm g ∈
-      StatedOmega (StatedQuadMinus d K b c) := by
-  have : CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2 K :=
-    CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2.of_natCard_eq_two hK2
-  have hQ : (polarBilin (quadMinus d K b c)).Nondegenerate :=
-    nondegenerate_polarBilin_quadMinus_of_finite d K hpoly
-  have hfr : 6 ≤ Module.finrank K (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2 → K) := by
-    rw [Module.finrank_fintype_fun_eq_card]
-    simp [Fintype.card_sum]
-    omega
-  have hperf : Group.IsPerfect ↥(elementaryGroup (quadMinus d K b c)) :=
-    Group.isPerfect_def.mpr
-      (CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.commutator_elementaryGroup_eq_top_f2
-        hQ hfr)
-  have hle : elementaryGroup (quadMinus d K b c) ≤
-      ⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c),
-        TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c)⁆ :=
-    elementaryGroup_le_commutator_of_perfect hperf
-  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap
-    (CFSG.LieType.Universal.Spin.coe_quadMinus d K b c), Subgroup.mem_comap]
-  change (toLinEquiv (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2) K)
-    ((toLinEquiv (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2) K).symm g) ∈
-    ⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c),
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c)⁆
-  rw [MulEquiv.apply_symm_apply]
-  exact hle hg
 
 theorem s16c167_mem_irrSet_omegaMinus {W : Type} [CommGroup W] [Finite W]
     {H : Subgroup (MulAut W)} {I : Subgroup W} {n : ℕ} (hn : n = 6 ∨ n = 8)

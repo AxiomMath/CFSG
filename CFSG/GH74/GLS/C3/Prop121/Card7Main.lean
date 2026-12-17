@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Prop121.Rec7
 public import CFSG.GH74.GLS.C3.Prop121.Card7Abs12
 public import CFSG.GH74.GLS.C3.Prop121.Card7Main1
 public import CFSG.GH74.GLS.C3.Prop121.Card7Lab
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,10 +45,10 @@ theorem card_centralizer_t
       Subtype.ext (by simpa using hs3)
     rw [hf', ← map_pow, this, map_one]
   have hf'ty3 : Ty3 f' :=
-    ⟨hf'2, hf'3, by rw [numMoved_eq_card_support]; exact h3.card_support⟩
+    ⟨hf'2, hf'3, by rw [numMoved_eq_card_support]; exact h3.card_supportFinset⟩
   obtain ⟨k, hk⟩ := hF.conj3 f' hf'ty3
   have hcx : Nat.card ↥(centralizer ({x} : Set G)) = 4 * Nat.factorial 7 := by
-    rw [Nat.card_congr ι.toEquiv, card_Fgrp]
+    rw [Nat.card_congr ι.toEquiv, CFSG.GH74.GLS.C3.Layer2.Model.card_Fgrp_eq]
   have pf : PatternFacts G 7 := patternFacts_of_approx hn hap
   obtain ⟨SS, hSS⟩ := h.sylowS.isPGroup.exists_le_sylow
   have hSeq : S = (SS : Subgroup G) := (h.sylowS.eq_of_le hSS le_top SS.isPGroup).symm
@@ -72,12 +74,12 @@ theorem card_centralizer_t
     rcases hclG x hx2 with h' | h'
     · exact h'
     · exfalso
-      have := card_centralizer_eq_of_isConj h'
+      have := natCard_centralizer_eq_of_isConj h'
       rw [hcy0, hcx] at this
       norm_num [Nat.factorial] at this
   let ι' : ↥(centralizer ({x} : Set G)) ≃* F7 := ι.trans (MulAut.conj k)
   have hι'app : ∀ c, ι' c = k * ι c * k⁻¹ := fun c => rfl
-  have hx0c : k * x0F = x0F * k := Subtype.ext (x0_central 7 k.2)
+  have hx0c : k * x0F = x0F * k := Subtype.ext (CFSG.GH74.GLS.C3.Layer2.Model.x0_central_aux 7 k.2)
   have hι'x : ι' ⟨x, mem_centralizer_singleton_iff.2 rfl⟩ = x0F := by
     rw [hι'app]
     have h1 : ι ⟨x, mem_centralizer_singleton_iff.2 rfl⟩ = x0F := Subtype.ext hι1
@@ -86,7 +88,7 @@ theorem card_centralizer_t
   have hlab' : ∀ c : ↥(centralizer ({x} : Set G)), orderOf c = 2 →
       (IsConj (c : G) x ↔ nm7 ((ι' c : F7) : Amb 7) = 4) := by
     intro c hc
-    rw [hι'app, nm7_conj]
+    rw [hι'app, FF.nm7_conj]
     exact hlab c hc
   let C : Ctx G :=
     { x := x, hx := hx2, ι := ι', hιx := hι'x, y0 := y0, hy0 := hy0
@@ -95,7 +97,7 @@ theorem card_centralizer_t
       Ψ0 := e2, lab := hlab', s := g * t * g⁻¹, hs := hmem, hsF := hι's }
   have hcard := C.card_centralizer_s hF hH
   have hconj : IsConj t (g * t * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
-  rw [card_centralizer_eq_of_isConj hconj]
+  rw [natCard_centralizer_eq_of_isConj hconj]
   exact hcard
 
 theorem s_card7_of_facts

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PE16
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,28 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-theorem ffOutFF6PN1_symmDiff_erase (K : Finset (Option (Fin 5)))
-    (σ : Equiv.Perm (Fin 5)) (h : none ∈ K ↔ Equiv.Perm.sign σ = -1) :
-    symmDiff (if Equiv.Perm.sign σ = 1 then (∅ : Finset (Option (Fin 5))) else {none})
-      (K.erase none) = K := by
-  by_cases hn : none ∈ K
-  · have hs : Equiv.Perm.sign σ = -1 := h.mp hn
-    rw [ite_eq_right (by rw [hs]; decide)]
-    ext x
-    by_cases hx : x = none
-    · subst hx; simp [Finset.mem_symmDiff, hn]
-    · simp [Finset.mem_symmDiff, Finset.mem_erase, hx]
-  · have hs : Equiv.Perm.sign σ = 1 := by
-      rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-      · exact h1
-      · exact absurd (h.mpr h1) hn
-    rw [ite_eq_left hs, ← Finset.bot_eq_empty, bot_symmDiff, Finset.erase_eq_of_notMem hn]
-
-omit [FiniteDimensional (ZMod 3) V] in
-theorem ffOutFF6PN1_hat_inv (fr : PFrame Q (Option (Fin 5)) ffC)
-    (σ : Equiv.Perm (Fin 5)) : (ffHat fr σ)⁻¹ = ffHat fr σ⁻¹ :=
-  inv_eq_of_mul_eq_one_right (by rw [ffHat_mul, mul_inv_cancel, ffHat_one])
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem ffOutFF6PN1_hat_mem_B0_eq_one (fr : PFrame Q (Option (Fin 5)) ffC)
@@ -94,11 +74,6 @@ theorem ffOutFF6PN1_supp_add (v w : Fin 5 → ZMod 2) :
   exact (by decide : ∀ a b : ZMod 2,
     (a + b ≠ 0) ↔ ((a ≠ 0 ∧ ¬ b ≠ 0) ∨ (b ≠ 0 ∧ ¬ a ≠ 0))) (v i) (w i)
 
-lemma ffOutFF6PN1_zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
-
 theorem ffOutFF6PN1_isEvenVec_iff_even_supp (v : Fin 5 → ZMod 2) :
     IsEvenVec v ↔ Even (ffOutFF6PN1_supp v).card := by
   unfold IsEvenVec ffOutFF6PN1_supp
@@ -110,7 +85,7 @@ theorem ffOutFF6PN1_isEvenVec_iff_even_supp (v : Fin 5 → ZMod 2) :
   have h2 : (∑ i ∈ Finset.univ.filter (fun i => v i ≠ 0), v i)
       = ∑ _i ∈ Finset.univ.filter (fun i => v i ≠ 0), (1 : ZMod 2) :=
     Finset.sum_congr rfl fun i hi =>
-      ffOutFF6PN1_zmod2_eq_one_of_ne_zero (Finset.mem_filter.mp hi).2
+      zmod_two_eq_one (Finset.mem_filter.mp hi).2
   rw [h2, Finset.sum_const, nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff_even]
 
 theorem ffOutFF6PN1_supp_indicator (J : Finset (Fin 5)) :

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Data.Nat.Multiplicity
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -20,17 +21,11 @@ theorem le_of_two_pow_mul_eq_two_pow_mul_odd {a b x y : ℕ} (hy : Odd y)
   have h2 := (Nat.mul_dvd_mul_iff_left (by positivity : 0 < 2 ^ b)).mp h1
   exact (Nat.not_even_iff_odd.mpr hy) (even_iff_two_dvd.mpr h2)
 
-theorem two_pow_mul_odd_inj {e e' h h' : ℕ} (hh : Odd h) (hh' : Odd h')
-    (heq : 2 ^ e * h = 2 ^ e' * h') : e = e' ∧ h = h' := by
-  obtain rfl : e = e' := le_antisymm (le_of_two_pow_mul_eq_two_pow_mul_odd hh' heq)
-    (le_of_two_pow_mul_eq_two_pow_mul_odd hh heq.symm)
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) heq⟩
-
 theorem hallTwoArith_iff {c e h : ℕ} (hc : c = 2 ^ e * h) (hh : Odd h) :
     HallTwoArith c ↔ 1 ≤ e ∧ h ∣ (2 ^ e - 1) * e := by
   constructor
   · rintro ⟨e', h', he', hc', hh', hdiv⟩
-    obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_inj hh hh' (hc.symm.trans hc')
+    obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_eq hh hh' (hc.symm.trans hc')
     exact ⟨he', hdiv⟩
   · rintro ⟨he, hdiv⟩
     exact ⟨e, h, he, hc, hh, hdiv⟩

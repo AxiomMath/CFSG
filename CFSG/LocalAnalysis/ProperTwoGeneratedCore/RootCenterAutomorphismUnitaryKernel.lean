@@ -25,7 +25,7 @@ variable (J : HermitianForm 3 K) (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
 theorem hermitianUnipotentPSU_mem_center_iff (z : hermitianUnipotentCoord J) :
     hermitianUnipotentPSU J hJ z ∈
         (unitaryCoverFirstCoord J).ker.map (hermitianUnipotentPSU J hJ) ↔ z.1.1 = 0 :=
-  Subgroup.mem_map_iff_mem (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ)
+  Subgroup.mem_map_iff_mem (BenderSuzuki.Converse.hUPSU_injective J hJ)
 
 theorem mem_center_iff_sq_eq_one [CharP K 2] {x : ProjectiveSpecialUnitaryMatrixGroup J} :
     x ∈ (unitaryCoverFirstCoord J).ker.map (hermitianUnipotentPSU J hJ) ↔
@@ -35,7 +35,7 @@ theorem mem_center_iff_sq_eq_one [CharP K 2] {x : ProjectiveSpecialUnitaryMatrix
     refine ⟨⟨z, rfl⟩, ?_⟩
     rw [← map_pow, pow_two_eq_one_of_fst_eq_zero J hz, map_one]
   · rintro ⟨⟨z, rfl⟩, hz⟩
-    refine ⟨z, (pow_two_eq_one_iff J z).1 (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ ?_), rfl⟩
+    refine ⟨z, (pow_two_eq_one_iff J z).1 (BenderSuzuki.Converse.hUPSU_injective J hJ ?_), rfl⟩
     rw [map_pow, hz, map_one]
 
 theorem map_omega₁_unitaryCoverRoot [CharP K 2] :

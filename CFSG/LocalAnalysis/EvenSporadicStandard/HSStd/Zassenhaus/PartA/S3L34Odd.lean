@@ -2,6 +2,10 @@ module
 
 public import CFSG.Open.FusionDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -12,61 +16,6 @@ open Subgroup
 section Basic
 
 variable {Γ : Type*} [Group Γ]
-
-theorem s3l_natCard_comap_of_surjective {E H : Type*} [Group E] [Group H] (f : E →* H)
-    (hf : Function.Surjective f) (P : Subgroup H) [Finite E] :
-    Nat.card (P.comap f) = Nat.card f.ker * Nat.card P := by
-  let g : P.comap f →* P := (f.comp (P.comap f).subtype).codRestrict P (fun x => x.2)
-  have hg : Function.Surjective g := by
-    intro y
-    obtain ⟨x, hx⟩ := hf y
-    refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-    change f x ∈ P
-    rw [hx]
-    exact y.2
-  have hker : g.ker = f.ker.subgroupOf (P.comap f) := by
-    ext x
-    change ((g x : P) = 1) ↔ f x = 1
-    exact Subtype.ext_iff
-  have h1 := Subgroup.card_ker_mul_card_of_surjective hg
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (P.ker_le_comap f)).toEquiv] at h1
-  exact h1.symm
-
-theorem s3l_natCard_fusionOddCore_odd (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (Open.fusionOddCore X)) := by
-  have h : Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold Open.fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem s3l_le_fusionOddCore_of_odd {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ Open.fusionOddCore X :=
-  le_sSup ⟨inferInstance, hN⟩
-
-theorem s3l_mem_zpowers_two {w : Γ} (hw : w * w = 1) {x : Γ} (hx : x ∈ zpowers w) :
-    x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := hx
-  have h2 : w ^ 2 = 1 := by rw [pow_two]; exact hw
-  have : w ^ k = w ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul]
-    have : (w ^ (2 : ℤ)) = 1 := by exact_mod_cast h2
-    rw [this, one_zpow, mul_one]
-  show w ^ k = 1 ∨ w ^ k = w
-  rw [this]
-  have hk : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hk with h | h <;> rw [h]
-  · left; simp
-  · right; simp
-
-theorem s3l_normal_zpowers {w : Γ} (hc : ∀ g : Γ, g * w = w * g) : (zpowers w).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := hn
-  have : Commute g (w ^ k) := (show Commute g w from hc g).zpow_right k
-  rw [this.eq]
-  simp
 
 end Basic
 
@@ -86,8 +35,8 @@ theorem s3l_fusionOddCore_quot_zpowers {w : Γ} (hw2 : w * w = 1) (hw1 : w ≠ 1
   let M : Subgroup Γ := K.comap π
   have hMn : M.Normal := (inferInstance : K.Normal).comap π
   have hM : Nat.card M = 2 * Nat.card K := by
-    rw [s3l_natCard_comap_of_surjective π hπ, hker, hcardN]
-  have hKodd : Odd (Nat.card K) := s3l_natCard_fusionOddCore_odd _
+    rw [natCard_comap_eq_card_ker_mul π hπ, hker, hcardN]
+  have hKodd : Odd (Nat.card K) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hNM : N ≤ M := by
     intro x hx
     change π x ∈ K
@@ -116,7 +65,7 @@ theorem s3l_fusionOddCore_quot_zpowers {w : Γ} (hw2 : w * w = 1) (hw1 : w ≠ 1
     intro m hm
     obtain ⟨⟨n, h'⟩, hx, -⟩ := (Subgroup.isComplement_iff_existsUnique.1 hH) m
     have hn : (n : M).1 ∈ N := n.2
-    rcases s3l_mem_zpowers_two hw2 hn with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 hn with h1 | h1
     · have : (n : M) = 1 := Subtype.ext h1
       have hmh : m = (h' : M) := by rw [← hx]; simp [this]
       rw [hmh]
@@ -161,7 +110,7 @@ theorem s3l_fusionOddCore_quot_zpowers {w : Γ} (hw2 : w * w = 1) (hw1 : w ≠ 1
       exact Odd.of_dvd_nat hHodd (Subgroup.orderOf_dvd_natCard H hmH)
     exact ⟨m', hodd_mem m' hodd', rfl⟩
   have hH'odd : Odd (Nat.card H') := hH'card ▸ hHodd
-  have hle : H' ≤ Open.fusionOddCore Γ := s3l_le_fusionOddCore_of_odd hH'odd
+  have hle : H' ≤ Open.fusionOddCore Γ := M23Std.le_fusionOddCore_of_odd hH'odd
   rw [h, le_bot_iff] at hle
   have h1 : Nat.card H' = 1 := by rw [hle]; exact Subgroup.card_bot
   have hK1 : Nat.card K = 1 := by rw [← hHcard, ← hH'card, h1]

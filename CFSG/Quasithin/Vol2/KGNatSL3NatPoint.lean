@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
 public import CFSG.Quasithin.Vol2.KGNatSL3Line
 public import CFSG.Quasithin.Vol2.KGNatSL3PointT
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

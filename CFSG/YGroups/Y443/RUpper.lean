@@ -1,7 +1,9 @@
 module
 
 public import CFSG.YGroups.Y443.RIntersection
-public import CFSG.YGroups.DCE.B433FixCheck
+import Certificates.Kernel.B433Alt.Bound
+import Certificates.Kernel.B433Alt.FixMain
+public import CFSG.YGroups.DCE.B433Fix
 
 public section
 
@@ -17,10 +19,10 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
 theorem y443Q343Hom_qp :
     y443Q343Hom qp = y443C' := by
   rw [qp, y443C'_eq_pow, map_pow, map_pow]
-  simp only [map_mul, y443Q343Hom_gen (show 0 < 11 by norm_num),
-    y443Q343Hom_gen (show 4 < 11 by norm_num), y443Q343Hom_gen (show 5 < 11 by norm_num),
-    y443Q343Hom_gen (show 6 < 11 by norm_num), y443Q343Hom_gen (show 1 < 11 by norm_num),
-    y443Q343Hom_gen (show 2 < 11 by norm_num), y443Q343Hom_gen (show 8 < 11 by norm_num)]
+  simp only [map_mul, CFSG.YGroups.y443Q343Hom_π (show 0 < 11 by norm_num),
+    CFSG.YGroups.y443Q343Hom_π (show 4 < 11 by norm_num), CFSG.YGroups.y443Q343Hom_π (show 5 < 11 by norm_num),
+    CFSG.YGroups.y443Q343Hom_π (show 6 < 11 by norm_num), CFSG.YGroups.y443Q343Hom_π (show 1 < 11 by norm_num),
+    CFSG.YGroups.y443Q343Hom_π (show 2 < 11 by norm_num), CFSG.YGroups.y443Q343Hom_π (show 8 < 11 by norm_num)]
   rfl
 
 theorem beta_qp :
@@ -47,7 +49,7 @@ theorem card_centralizer_qp_le
   set Z := Subgroup.centralizer {qp} with hZ
   set C := Subgroup.centralizer {beta qp} with hC
   set Z' := C.comap beta with hZ'
-  have := YGroups.B433_finite_card_le.1
+  have := CertificateChecks.KernelB433.B433_finite_card_le.1
   have hbqc : beta qc = 1 := by
     have h : qc ∈ beta.ker := by
       rw [ker_beta]
@@ -105,13 +107,13 @@ theorem qc_ne_one
   have hinj : Function.Injective beta := by
     rw [← MonoidHom.ker_eq_bot_iff, ker_beta, h1, Subgroup.zpowers_one_eq_bot]
   have h2 : Nat.card Q343 ≤ Nat.card B433 := by
-    have := YGroups.B433_finite_card_le.1
+    have := CertificateChecks.KernelB433.B433_finite_card_le.1
     exact Nat.card_le_card_of_injective _ hinj
   have h3 : Q343N ≤ Nat.card Q343 := by
     have := Nat.card_le_card_of_surjective _ (rho f).rangeRestrict_surjective
     rw [range_rho] at this
     exact hN.trans this
-  have h4 := YGroups.B433_finite_card_le.2
+  have h4 := CertificateChecks.KernelB433.B433_finite_card_le.2
   have hQ : Q343N = 2 * 4154781481226426191177580544000000 := by unfold Q343N; norm_num
   omega
 
@@ -157,7 +159,7 @@ theorem inf_map_eq_of_conj
         card_centralizer_qp_le (qc_ne_one f hN) hg
     _ ≤ 306129918735099415756800 := by
         rw [beta_qp]
-        exact DCE.B433.card_centralizer_dY_le (card_B433_ge f hN)
+        exact CertificateChecks.KernelB433.card_centralizer_dY_le (card_B433_ge f hN)
     _ ≤ Nat.card (y443R.map f) := card_map_y443R_ge f hN
 
 end CFSG.YGroups.Y443Edge

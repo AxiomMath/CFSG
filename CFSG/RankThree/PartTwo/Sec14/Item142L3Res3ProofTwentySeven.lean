@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofHom
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofArith
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofEight
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -73,7 +74,7 @@ theorem genStdU_of_27 (h27 : p ^ f % 27 = 26)
       Matrix.GeneralLinearGroup.scalar (Fin 3) c ∈ Q := fun c hc =>
     scalar_mem_normGU hπ ((scalar_mem_glPi_false_iff h c).mpr
       (by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]))
-  obtain ⟨a₀, ha₀⟩ := CFSG.LieType.SeitzGeneration.exists_orderOf_eq h
+  obtain ⟨a₀, ha₀⟩ := LieType.SeitzGeneration.ug83_exists_orderOf h
   obtain ⟨r, hr⟩ := hm9
   have hr0 : r ≠ 0 := by
     rintro rfl

@@ -39,7 +39,7 @@ theorem eq_one_of_mem_cSec {K E : Subgroup G}
 omit [Finite G] in
 theorem mem_cSec_of_le_centralizer {x : G} {K : Subgroup G}
     (hK : K ≤ centralizer ({x} : Set G)) : x ∈ cSec K := by
-  have hN : x ∈ normalizer (K : Set G) := S3Theta52.mem_normalizer_of_le_centralizer hK
+  have hN : x ∈ normalizer (K : Set G) := e16k_mem_normalizer hK
   refine ⟨hN, TwoThin.mem_normalizer_pPrimeCoreOf hN, fun k hk => ?_⟩
   have h1 : ⁅k, x⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_centralizer_singleton_iff.1 (hK hk))

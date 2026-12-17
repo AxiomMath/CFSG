@@ -30,10 +30,10 @@ theorem zj_global_normalizer_control
         (signalizerNormalizerCompletion prime rank actor values (embeddedOrderThompsonCenter S)) := by
   classical
   have large' : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   have rank_large : prime ^ rank ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans large'
-  have actor_pgroup : IsPGroup prime actor := elementary_abelian_isPGroup prime actor elementary
+    (pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans large'
+  have actor_pgroup : IsPGroup prime actor := RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary
   have : Fact q.Prime := ⟨q_prime⟩
   have distinct : prime ≠ q := by
     intro same
@@ -138,7 +138,7 @@ theorem complete_of_locallyComplete_of_five_le
   obtain ⟨_, selected, member, divides⟩ := q_member
   obtain ⟨sylow, normalized, nontrivial⟩ := normalized_subgroup_invariant_sylow_nontrivial
     prime q prime_prime q_prime actor (values selected)
-    (elementary_abelian_isPGroup prime actor elementary) (conditions.normalized selected member)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) (conditions.normalized selected member)
     (conditions.coprime selected member) divides
   set W₀ := (sylow : Subgroup (values selected)).map (values selected).subtype with hW₀
   have hW₀q : IsPGroup q W₀ := sylow.isPGroup.map _

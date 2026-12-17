@@ -103,7 +103,7 @@ theorem exists_quotient_e22C
   classical
   obtain ⟨H, T, M', hmp', hHmap, hTS, hM'M, hkerH⟩ := exists_minParabolic_preimage φ hφ hmp
   have hMH : M' ≤ H := hmp'.maximal.1.le
-  have hsq : SQTKGroup ↥H := ⟨sqt_subgroup hH₀.1 H, kGroup_subgroup hH₀.2 H⟩
+  have hsq : SQTKGroup ↥H := ⟨sqt_subgroup hH₀.1 H, SectionRank.IsKGroupCat.subgroup hH₀.2 H⟩
   have hLq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hLperf : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hLq.1
   have hLnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial hLq
@@ -139,7 +139,7 @@ theorem exists_quotient_e22C
   have hfamK : E22FamC ↥Kh := E22FamC.congr e1 hfam
   have hKs : IsSimpleGroup ↥Kh := hfamK.toFam.isSimpleGroup
   have hKsn : (K.subgroupOf H).IsSubnormal :=
-    isSubnormal_subgroupOf_of_chain (subnormal_of_mem_cComp hKc)
+    IsSubnormal.subgroupOf (subnormal_of_mem_cComp hKc)
   have hKhsn : Kh.IsSubnormal := hKsn.map hfs
   let Th : Subgroup (Y ⧸ J) := (T.subgroupOf H).map f
   have hTH : T ≤ H := hmp'.isSylow.1

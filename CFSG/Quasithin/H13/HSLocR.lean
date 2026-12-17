@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.HSLocOrb
 public import CFSG.RankThree.Native.HSMcLAut
+import Certificates.Kernel.HS589206.Facts
 
 public section
 
@@ -83,7 +84,7 @@ theorem R_cases {r : Equiv.Perm (Fin 100)} (hr : r ∈ hs100R) :
 theorem kU_lt : kU < 3850 := by decide
 
 theorem T_hs100U : T hs100U = uTab := by
-  refine T_eq_of_smul (size_hs100Arr 15) fun i => ?_
+  refine T_eq_of_smul (RankThree.PartOne.HNRed.size_hs100Arr 15) fun i => ?_
   rw [Equiv.Perm.smul_def]
   exact rep_hs100U i
 
@@ -92,7 +93,7 @@ theorem uinv_orbit {f : ℕ} (hf : f ∈ F0) :
   obtain ⟨-, -, -, -, -, hku, -⟩ := Certificates.certificate589206
   simp only [kUOK, beq_iff_eq] at hku
   rw [orbF_getD kU_lt] at hku
-  have hx : act 100 (treeElt kU) f < 100 := act_lt _ (F0_lt f hf)
+  have hx : act 100 (treeElt kU) f < 100 := act_lt _ (KD.HS589206.Facts.F0_lt f hf)
   have hmem := (mem_of_maskOf_eq hku hx).mp (List.mem_map_of_mem (f := act 100 (treeElt kU)) hf)
   obtain ⟨f', hf', hf'e⟩ := List.mem_map.mp hmem
   refine ⟨f', hf', ?_⟩
@@ -106,10 +107,10 @@ theorem w_pres :
   unfold Pres
   intro f hf
   obtain ⟨f', hf', he⟩ := uinv_orbit hf
-  have hfl := F0_lt f hf
+  have hfl := KD.HS589206.Facts.F0_lt f hf
   have hg : act 100 ((treeElt kU : PG) : Equiv.Perm (Fin 100)) f = act 100 (treeElt kU) f := rfl
-  rw [act_mul _ _ hfl, hg, ← he, ← act_mul _ _ (F0_lt f' hf'), mul_inv_cancel,
-    act_one (F0_lt f' hf')]
+  rw [act_mul _ _ hfl, hg, ← he, ← act_mul _ _ (KD.HS589206.Facts.F0_lt f' hf'), mul_inv_cancel,
+    act_one (KD.HS589206.Facts.F0_lt f' hf')]
   exact hf'
 
 theorem R_step {r : Equiv.Perm (Fin 100)} (hr : r ∈ hs100R) (hpres : Pres r)

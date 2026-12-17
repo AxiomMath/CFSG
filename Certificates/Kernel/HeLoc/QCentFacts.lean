@@ -43,7 +43,7 @@ theorem qcent : CFSG.HardMathSupport.Dickson.I271.heFiveQCentOK () = true := by
   have hc : qcAtW i (QW.getD i 0) = true := by
     have h := allN_spec kQC i hi
     unfold qcAt at h
-    rwa [strictB_val] at h
+    rwa [CFSG.KS.PF.strictB_eqP] at h
   unfold qcAtW at hc
   rw [Bool.or_eq_true, Bool.not_eq_true']
   cases hw : Nat.beq (QW.getD i 0) 8330

@@ -5,6 +5,10 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxF
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxM
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210jAuxN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,11 +20,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near
 open Thm210
 
 variable {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ} {A G J : Subgroup Γ}
-
-omit [Finite Γ] in
-theorem SemisimpleAction.orbitClosure_le_group (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
-    orbitClosure J A ≤ G :=
-  orbitClosure_le fun a ha => lcal_le (h.permutes_lcal a ha J hJ)
 
 theorem SemisimpleAction.admits_sup_orbitClosure (h : SemisimpleAction p A G) (hJ : J ∈ lcal G) :
     Admits (cenIn G A ⊔ A) (orbitClosure J A) :=
@@ -149,7 +148,7 @@ theorem SemisimpleAction.le_fProd_of_fixed
     have hbA : b ∈ A := mul_mem ha (inv_mem ha₀)
     have hKb : J.map (MulAut.conj a).toMonoidHom =
         (J.map (MulAut.conj a₀).toMonoidHom).map (MulAut.conj b).toMonoidHom := by
-      rw [map_conj_map_conj, hb, inv_mul_cancel_right]
+      rw [Subgroup.map_conj_map_conj, hb, inv_mul_cancel_right]
     have hperm := h.permutes_lcal b hbA
     have hu'G : b * u * b⁻¹ ∈ G := hG.conj_mem hperm huG
     have hu'R : b * u * b⁻¹ ∈ fProd A G :=
@@ -207,7 +206,7 @@ theorem SemisimpleAction.sectionCentralizer_orbit_le_fProd
   have hXS : X ⊓ S = ⊥ := h.inf_smear_eq_bot hX hJ hFX
   have hXR : X ≤ fProd A G := h.le_fProd_of_le_orbitClosure hJ hXG₁ hX hFX
   have hVR : V ≤ fProd A G :=
-    h.le_fProd_of_nilpotent (hVS.trans (hSD.trans inf_le_left)) (isNilpotent_fittingSubgroupOf _)
+    h.le_fProd_of_nilpotent (hVS.trans (hSD.trans inf_le_left)) (OddStandard.HigherRank.YamadaG23.litFit_nilpotent _)
       fun d hd y hy => fittingSubgroupOf_conj_mem_of_mem_normalizer
         (h.cenIn_le_normalizer_smear hJ hd) hy
   set W := X ⊔ V with hW
@@ -219,18 +218,18 @@ theorem SemisimpleAction.sectionCentralizer_orbit_le_fProd
   have hTG₁ : T ≤ G₁ := inf_le_left
   have hTG : T ≤ G := hTG₁.trans hG₁G
   have hVadm : Admits (cenIn G A ⊔ A) V := by
-    refine sup_le (le_normalizer_of_conj_mem fun d hd y hy => ?_)
-      (le_normalizer_of_conj_mem fun a ha y hy => ?_)
+    refine sup_le (le_normalizer_of_forall_conj fun d hd y hy => ?_)
+      (le_normalizer_of_forall_conj fun a ha y hy => ?_)
     · exact fittingSubgroupOf_conj_mem_of_mem_normalizer (h.cenIn_le_normalizer_smear hJ hd) hy
     · have h1 := Subgroup.mem_centralizer_iff.mp (smear_le_centralizer J A (hVS hy)) a ha
       have h2 : a * y * a⁻¹ = y := by rw [h1]; group
       rw [h2]
       exact hy
-  have hWadm : Admits (cenIn G A ⊔ A) W := fun q hq => mem_normalizer_sup (hX hq) (hVadm hq)
+  have hWadm : Admits (cenIn G A ⊔ A) W := fun q hq => conj_sup_mem (hX hq) (hVadm hq)
   have hG₁adm := h.admits_sup_orbitClosure hJ
   have hTadm : Admits (cenIn G A ⊔ A) T := by
     intro q hq
-    refine mem_normalizer_of_conj_le fun g hg => ?_
+    refine mem_normalizer_of_forall fun g hg => ?_
     obtain ⟨hgG₁, hgs⟩ := Subgroup.mem_inf.mp hg
     exact Subgroup.mem_inf.mpr
       ⟨(Subgroup.mem_normalizer_iff.mp (hG₁adm hq) g).mp hgG₁,
@@ -266,7 +265,7 @@ theorem SemisimpleAction.sectionCentralizer_orbit_le_fProd
     have hDT : cenIn G A ≤ Subgroup.normalizer (T : Set Γ) := fun d hd =>
       hTadm (Subgroup.mem_sup_left hd)
     have hsol : Group.IsSolvable ↥(cenIn G A ⊔ T) :=
-      isSolvable_sup_of_le_normalizer hDT hTsol h.solvable_cen
+      isSolvable_sup_of_le_normalizer' hDT hTsol h.solvable_cen
     have := (thm210b h).2 ⟨sup_le inf_le_left hTG, le_sup_left, hsol⟩
     rw [h.mOf_eq_kProd] at this
     exact le_sup_right.trans this

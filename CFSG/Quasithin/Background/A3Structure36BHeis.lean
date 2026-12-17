@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.A3Structure36BHeisBase
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.Quasithin.Background.A3Structure36BStarBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +74,7 @@ theorem eq_top_of_isPOnePlusTwo (h : A36BHyp X) {K : Subgroup X} (hK : KernelSet
       C = CFSG.pCore q X ⊓ Subgroup.centralizer (P' : Set X) := ⟨_, rfl⟩
   have hCn : C.Normal := by
     rw [hC]
-    have := A1a.normal_centralizer_of_normal P'
+    have := normal_centralizer_of_normal P'
     infer_instance
   have hCle : C ≤ CFSG.pCore q X := hC ▸ inf_le_left
   have hCp : IsPGroup q ↥C := (CFSG.pCore_isPGroup (p := q) (G := X)).to_le hCle

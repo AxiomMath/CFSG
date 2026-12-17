@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenULin
 public import CFSG.Sporadic.Co1Patterson.Defs
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,9 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LocalAnalysis.GLTheoremA.H301B
 
 open CFSG.Open CFSG.Sporadic.Co1Patterson
-
-private theorem cases_zmod_two (c : ZMod 2) : c = 0 ∨ c = 1 :=
-  (show ∀ c : ZMod 2, c = 0 ∨ c = 1 by decide) c
 
 section TypeSystem
 
@@ -33,8 +31,8 @@ theorem typeSystem_bil_add_left (T : ExtraspecialTypeSystem n L act qf bil H)
       p * (p' * q * p'⁻¹ * q⁻¹) * p⁻¹ * (p * q * p⁻¹ * q⁻¹) := by group
   have hz : p * T.z * p⁻¹ = T.z := by rw [T.z_comm p, mul_inv_cancel_right]
   rw [← T.vec_mul p p' hp hp']
-  rcases cases_zmod_two (bil (T.vec p) (T.vec q)) with h1 | h1 <;>
-    rcases cases_zmod_two (bil (T.vec p') (T.vec q)) with h2 | h2
+  rcases zmod2_cases (bil (T.vec p) (T.vec q)) with h1 | h1 <;>
+    rcases zmod2_cases (bil (T.vec p') (T.vec q)) with h2 | h2
   · have c1 := (T.comm_eq_one_iff p q hp hq).2 h1
     have c2 := (T.comm_eq_one_iff p' q hp' hq).2 h2
     rw [h1, h2]
@@ -74,7 +72,7 @@ theorem typeSystem_bil_act (T : ExtraspecialTypeSystem n L act qf bil H) (l : L)
   have hkey : c * p * c⁻¹ * (c * q * c⁻¹) * (c * p * c⁻¹)⁻¹ * (c * q * c⁻¹)⁻¹ =
       c * (p * q * p⁻¹ * q⁻¹) * c⁻¹ := by group
   rw [← T.vec_conj c p hp, ← T.vec_conj c q hq]
-  rcases cases_zmod_two (bil (T.vec p) (T.vec q)) with h | h
+  rcases zmod2_cases (bil (T.vec p) (T.vec q)) with h | h
   · rw [h]
     refine (T.comm_eq_one_iff _ _ (hc p hp) (hc q hq)).1 ?_
     rw [hkey, (T.comm_eq_one_iff p q hp hq).2 h, mul_one, mul_inv_cancel]
@@ -85,7 +83,7 @@ theorem typeSystem_bil_act (T : ExtraspecialTypeSystem n L act qf bil H) (l : L)
 private theorem typeSystem_eq_one_of_pow_three (T : ExtraspecialTypeSystem n L act qf bil H)
     {q : H} (hq : T.φ q = 1) (h3 : q ^ 3 = 1) : q = 1 := by
   have h4 : q ^ 4 = 1 := by
-    rcases cases_zmod_two (qf (T.vec q)) with h | h
+    rcases zmod2_cases (qf (T.vec q)) with h | h
     · rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, (T.mul_self_eq_one_iff q hq).2 h, one_mul]
     · rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq, (T.mul_self_eq_z_iff q hq).2 h,
         T.z_mul_self]

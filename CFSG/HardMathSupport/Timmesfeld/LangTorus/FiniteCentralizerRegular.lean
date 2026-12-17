@@ -118,10 +118,6 @@ theorem eq_one_of_commute_regProd_longest {z w₀ : _} (hz : z ∈ adjointGroup 
   refine torus_eq_one_of_conj_regular_field hreg (one_mem _) hT ?_
   rw [inv_one, one_mul, mul_one, hu, mul_assoc, mul_inv_cancel, mul_one]
 
-theorem weylElt_one_eq (i : Fin τ.rank) :
-    weylElt τ K i 1 = xUnit τ K i 1 * yUnit τ K i (-1) * xUnit τ K i 1 :=
-  Units.ext (by simp [weylElt, xUnit, yUnit])
-
 theorem eq_one_of_commute_generators {z : ModGL τ K} (hz : z ∈ adjointGroup τ K)
     (hx : ∀ i, z * xUnit τ K i 1 = xUnit τ K i 1 * z)
     (hy : ∀ i, z * yUnit τ K i (-1) = yUnit τ K i (-1) * z) : z = 1 := by

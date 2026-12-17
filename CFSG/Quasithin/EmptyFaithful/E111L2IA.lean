@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2B
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -18,9 +22,9 @@ theorem partner_unique {H : Type*} [Group H] {T : Subgroup H} {m : ℕ} (hm : 2 
     W₁ = W₂ := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
   obtain ⟨ι, hι, hιT⟩ := e22pd1_exists_embedding e
-  obtain ⟨V₀, rfl⟩ := e22pd1_exists_map_eq (hιT ▸ hVT)
-  obtain ⟨U₁, rfl⟩ := e22pd1_exists_map_eq (hιT ▸ hW₁T)
-  obtain ⟨U₂, rfl⟩ := e22pd1_exists_map_eq (hιT ▸ hW₂T)
+  obtain ⟨V₀, rfl⟩ := exists_eq_map_of_le_range (hιT ▸ hVT)
+  obtain ⟨U₁, rfl⟩ := exists_eq_map_of_le_range (hιT ▸ hW₁T)
+  obtain ⟨U₂, rfl⟩ := exists_eq_map_of_le_range (hιT ▸ hW₂T)
   obtain ⟨j, rfl⟩ := e22pd1_exists_kf_eq_of_isKleinFour (e22pd1_isKleinFour_of_map ι hι hV)
   obtain ⟨i₁, rfl⟩ := e22pd1_exists_kf_eq_of_isKleinFour (e22pd1_isKleinFour_of_map ι hι hW₁)
   obtain ⟨i₂, rfl⟩ := e22pd1_exists_kf_eq_of_isKleinFour (e22pd1_isKleinFour_of_map ι hι hW₂)
@@ -33,7 +37,7 @@ theorem partner_unique {H : Type*} [Group H] {T : Subgroup H} {m : ℕ} (hm : 2 
     have h1 : ι (sr i) ∈
         ι.range ⊓ Subgroup.normalizer (((e22pd1_kf k j).map ι : Subgroup H) : Set H) :=
       ⟨⟨sr i, rfl⟩, hN (Subgroup.mem_map_of_mem ι hsr)⟩
-    rw [e22pd1_range_inf_normalizer_map ι hι] at h1
+    rw [range_inf_normalizer_eq ι hι] at h1
     have h2 : sr i ∈ Subgroup.normalizer (e22pd1_kf k j : Set (DihedralGroup (2 ^ (k + 2)))) := by
       obtain ⟨y, hy, hyi⟩ := h1
       rwa [← hι hyi]
@@ -56,28 +60,6 @@ theorem partner_unique {H : Type*} [Group H] {T : Subgroup H} {m : ℕ} (hm : 2 
 
 variable {G : Type} [Group G]
 
-theorem normalizer_le_normalizer_centralizer (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) s).mp hs
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * s := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using this
-
 @[expose] def innerImage (A S : Subgroup G) : Subgroup G :=
   S ⊓ ((A ⊓ Subgroup.normalizer (S : Set G)) ⊔ Subgroup.centralizer (S : Set G))
 
@@ -96,8 +78,8 @@ theorem exists_of_mem_innerImage {A S : Subgroup G} {s : G} (hs : s ∈ innerIma
     ∃ v ∈ A ⊓ Subgroup.normalizer (S : Set G), s⁻¹ * v ∈ Subgroup.centralizer (S : Set G) := by
   have hN : A ⊓ Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) :=
-    inf_le_right.trans (normalizer_le_normalizer_centralizer S)
-  obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup hN (by rw [sup_comm]; exact hs.2)
+    inf_le_right.trans (normalizer_le_normalizer_CE S)
+  obtain ⟨c, hc, v, hv, rfl⟩ := SBd8.mem_sup_of_le_normalizer hN (by rw [sup_comm]; exact hs.2)
   refine ⟨v, hv, ?_⟩
   have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hN hv)) _).mp
     (Subgroup.inv_mem _ hc)
@@ -118,7 +100,7 @@ theorem sup_innerImage {A S : Subgroup G}
 theorem eq_one_of_mem_centralizer {X S : Subgroup G} (hS : IsComp X S) {x : G} (hx : x ∈ S)
     (hxc : x ∈ Subgroup.centralizer (S : Set G)) : x = 1 := by
   have := hS.simple
-  have hZ := Vol2.Ch11.SecE3.center_eq_bot_of_simple hS.nonabelian
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hS.nonabelian
   have hc : (⟨x, hx⟩ : ↥S) ∈ Subgroup.center ↥S :=
     Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hxc y y.2)
   rw [hZ, Subgroup.mem_bot] at hc

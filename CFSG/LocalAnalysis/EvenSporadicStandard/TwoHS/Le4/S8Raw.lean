@@ -195,3 +195,21 @@ theorem ofR4_rsub1 {c : R4} (hc : c.wf) : ofR4 (rsub1 c) = 1 - ofR4 c := by
     first | exact key0 _ ‹_› | exact key1 _ ‹_›
 
 end CFSG.EvenSporadicStandard.TwoHS
+
+end
+
+namespace CertificateChecks.KernelTwoHSLe4
+open CFSG.EvenSporadicStandard.TwoHS
+
+public theorem rmul_one_left {q : R4} (hq : q.wf) : rmul R4.one q = q :=
+  ofR4_inj (wf_rmul _ _) hq (by rw [ofR4_rmul, ofR4_one, one_mul])
+
+end CertificateChecks.KernelTwoHSLe4
+
+namespace CertificateChecks.KernelTwoHSLe4.TF
+open CFSG.EvenSporadicStandard.TwoHS
+
+public theorem rmul_assoc (a b c : R4) : rmul (rmul a b) c = rmul a (rmul b c) :=
+  ofR4_inj (wf_rmul _ _) (wf_rmul _ _) (by rw [ofR4_rmul, ofR4_rmul, ofR4_rmul, ofR4_rmul, mul_assoc])
+
+end CertificateChecks.KernelTwoHSLe4.TF

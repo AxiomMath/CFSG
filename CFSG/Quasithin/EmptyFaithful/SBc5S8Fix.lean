@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.P4InspOrthA8
 public import CFSG.Quasithin.EmptyFaithful.SBc5S8Part
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.Quasithin.G11 CFSG.Quasithin.G11.P4InspOrth
 namespace SBc5S8
 
 set_option maxRecDepth 100000
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 @[expose] def quadVec : ↥(permCore 8) :=
   ⟨fun i => if i.val < 4 then 1 else 0, by
@@ -66,10 +63,6 @@ theorem perm8Hom_fix_iff (σ : Equiv.Perm (Fin 8)) (x : ↥(permCore 8)) :
     apply Subtype.ext
     funext i
     simpa [p4insporth_one8, p4insporth_permHom_apply, permAct] using (ha i).symm
-
-theorem ite_eq_ite_iff (p r : Prop) [Decidable p] [Decidable r] :
-    ((if p then (1 : ZMod 2) else 0) = if r then 1 else 0) ↔ (p ↔ r) := by
-  by_cases hp : p <;> by_cases hr : r <;> simp [hp, hr]
 
 theorem ite_sub_ite_eq_one (p r : Prop) [Decidable p] [Decidable r] :
     ((if p then (1 : ZMod 2) else 0) - (if r then 1 else 0) = 1) ↔ ¬ (p ↔ r) := by

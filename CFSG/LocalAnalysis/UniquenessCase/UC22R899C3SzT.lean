@@ -6,6 +6,7 @@ import CFSG.Blueprint.LieModelAPI
 import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
 import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
 import CFSG.LocalAnalysis.UniquenessCase.UC22R8100BFix
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -56,12 +57,12 @@ theorem uc22r899c3_suzuki_fixes {a : ℕ} {K : Type} [Field K]
     (hn : 2 * a + 1 = p * m) (hp : p.Prime) (hp2 : p ≠ 2) (α : MulAut (suzukiGroup a K))
     (hαT : ∀ x, x ∈ suzukiT a K ↔ α x ∈ suzukiT a K) (hαp : α ^ p = 1) {l : Kˣ}
     (hl : l ^ 2 ^ m = l) : α (suzukiDElt a K l) = suzukiDElt a K l := by
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨-, ⟨e, he⟩, -⟩ :=
     CFSG.RankThree.Automorphisms.Suzuki_full_field_automorphism_splitting a ha K hK
   obtain ⟨⟨x, τ⟩, hxτ⟩ := e.surjective α
   rw [he] at hxτ
-  obtain ⟨i, hi⟩ := uc22pwlie_ringEquiv_pow τ
+  obtain ⟨i, hi⟩ := exists_frob_pow τ
   have hαD : ∀ s : Kˣ, α (suzukiDElt a K s) = x * suzukiDElt a K (s ^ 2 ^ i) * x⁻¹ := fun s => by
     rw [← hxτ, MulAut.mul_apply, szFieldAut_D, MulAut.conj_apply]
     exact congrArg (fun y => x * suzukiDElt a K y * x⁻¹) (Units.ext (by simp [hi]))

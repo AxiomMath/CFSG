@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.Co3First
 public import CFSG.Sporadic.Schreier.Co3Generation
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierTwoCentralizersIntrinsic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public noncomputable section
 
@@ -125,7 +126,7 @@ theorem card_co3_intersectionCentralizer_le :
 instance co3_intersection_solvable :
     Group.IsSolvable (intersectionCentralizer (intrinsicCentralizer (co3TSylow : Subgroup co3P))
       co3TtP) :=
-  CFSG.ComponentClassification.CatalogueSchreierAlternating.solvable_of_card_le_four
+  solvable_of_card_le_four
     card_co3_intersectionCentralizer_le
 
 theorem co3P_outer_solvable :

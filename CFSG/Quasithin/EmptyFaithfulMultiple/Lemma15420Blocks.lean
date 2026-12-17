@@ -16,10 +16,6 @@ namespace L15420
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowTwoOf_autOn {V P S : Subgroup G} (hSP : IsSylowTwoOf S P)
-    (hP : P ≤ Subgroup.normalizer (V : Set G)) : IsSylowTwoOf (autOn S V) (autOn P V) :=
-  CFSG.Quasithin.AutOn.isSylowTwoOf_autOn hSP hP
-
 theorem autOn_inf_centralizer_eq_bot {K R V : Subgroup G}
     (hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) (hR : IsPGroup 2 R)
     (hRK : R ≤ Subgroup.normalizer (K : Set G)) (hKRV : K ⊔ R ≤ Subgroup.normalizer (V : Set G))
@@ -56,7 +52,7 @@ theorem autOn_inf_centralizer_eq_bot {K R V : Subgroup G}
         hN * x * hN⁻¹, ?_, rfl⟩
       change conjAct V (hN * x * hN⁻¹) ∈ Subgroup.centralizer _
       rw [map_mul, map_mul, map_inv]
-      have hc := A4.mem_normalizer_centralizer (hnorm hN hh)
+      have hc := RankThree.GF2n.mem_normalizer_centralizer (hnorm hN hh)
       exact (Subgroup.mem_normalizer_iff.mp hc _).mp hx
     intro h hh
     rw [Subgroup.mem_normalizer_iff]

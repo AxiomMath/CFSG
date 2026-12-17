@@ -90,7 +90,7 @@ theorem noCfgSEps_reeGamma {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.pr
     obtain ⟨y, rfl⟩ := hin
     have hy3 : y ^ 3 = 1 := by
       have h3' : MulAut.conj (y ^ 3) = 1 := by rw [map_pow]; exact hσ3
-      exact conj_injective_of_center_eq_bot hZT (by rw [h3', map_one])
+      exact conj_inj_of_center_bot hZT (by rw [h3', map_one])
     have hy1 : y ≠ 1 := fun h => hc.ne_one (by rw [h, map_one])
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hyo : orderOf y = 3 := orderOf_eq_prime hy3 hy1
@@ -132,7 +132,7 @@ theorem noCfgSEps_reeGamma {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.pr
     obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK Nat.prime_three
       p.right hβ σ hσ3 ⟨p.left, hσp⟩
     obtain ⟨b, -, hkcard, himg⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.largeRee_fixed_data_of_odd hK Nat.prime_three
+      SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK Nat.prime_three
         (by norm_num) p.right hβ
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : CharP (fixSubfield p.right) ReeTag.F4.prime := by
@@ -163,7 +163,7 @@ theorem noCfgSEps_reeGamma {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.pr
         (by decide +kernel) (by decide +kernel) (isTypeEpsCube_of_cfgSEps hc)
     ·
       have hCs : IsSimpleGroup (ReeTag.F4.reeGamma (fixSubfield p.right) b) :=
-        CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+        StandardType.gff_isSimpleGroup_reeGamma hb hkcard
       have hCs' : IsSimpleGroup (Sec4.autFix σ) := eσ.isSimpleGroup
       have h8 : 8 ≤ 2 ^ (2 * b + 1) := by
         calc 8 = 2 ^ 3 := by norm_num

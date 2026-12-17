@@ -17,14 +17,14 @@ theorem sign_eq_neg_one_of_inv_seven {g t : Perm (Fin 8)} (hg : orderOf g = 7) (
   classical
   have hg7 : Nat.Prime (orderOf g) := by rw [hg]; norm_num
   have hcyc : g.IsCycle := Perm.isCycle_of_prime_order' hg7 (by rw [hg]; simp)
-  have hsupp : g.support.card = 7 := by rw [← hcyc.orderOf]; exact hg
-  have hcompl : g.supportᶜ.card = 1 := by
+  have hsupp : g.supportFinset.card = 7 := by rw [← hcyc.orderOf]; exact hg
+  have hcompl : g.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_compl, hsupp]; simp
   obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hcompl
   have hgfix : ∀ x, g x = x ↔ x = p := by
     intro x
-    have : x ∈ g.supportᶜ ↔ x = p := by rw [hp]; simp
-    rw [Finset.mem_compl, Perm.mem_support, not_not] at this
+    have : x ∈ g.supportFinsetᶜ ↔ x = p := by rw [hp]; simp
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at this
     exact this
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have hconj_pow : ∀ i : ℕ, t * g ^ i * t = (g ^ i)⁻¹ := by
@@ -67,26 +67,26 @@ theorem sign_eq_neg_one_of_inv_seven {g t : Perm (Fin 8)} (hg : orderOf g = 7) (
       rw [hg]; omega
     rw [← hi, h5]; rfl
   have ht2 : t ^ 2 = 1 := by rw [sq]; exact ht
-  have hmod : t.supportᶜ.card ≡ Fintype.card (Fin 8) [MOD 2] := by
+  have hmod : t.supportFinsetᶜ.card ≡ Fintype.card (Fin 8) [MOD 2] := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact Perm.card_compl_support_modEq (p := 2) (n := 1) (by simpa using ht2)
-  have hpF : p ∈ t.supportᶜ := by
-    rw [Finset.mem_compl, Perm.mem_support, not_not]; exact htp
-  have hcard1 : 1 ≤ t.supportᶜ.card := Finset.card_pos.mpr ⟨p, hpF⟩
-  have heven : t.supportᶜ.card % 2 = 0 := by
+    exact Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) (by simpa using ht2)
+  have hpF : p ∈ t.supportFinsetᶜ := by
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]; exact htp
+  have hcard1 : 1 ≤ t.supportFinsetᶜ.card := Finset.card_pos.mpr ⟨p, hpF⟩
+  have heven : t.supportFinsetᶜ.card % 2 = 0 := by
     have := hmod; simp [Nat.ModEq] at this; omega
-  obtain ⟨q, hqF, hqp⟩ := Finset.exists_mem_ne (s := t.supportᶜ) (by omega) p
-  have hsub : t.supportᶜ ⊆ {p, q} := by
+  obtain ⟨q, hqF, hqp⟩ := Finset.exists_mem_ne (s := t.supportFinsetᶜ) (by omega) p
+  have hsub : t.supportFinsetᶜ ⊆ {p, q} := by
     intro y hy
     rw [Finset.mem_insert, Finset.mem_singleton]
     by_cases hyp : y = p
     · exact Or.inl hyp
     · refine Or.inr (huniq q y hqp hyp ?_ ?_)
-      · rwa [Finset.mem_compl, Perm.mem_support, not_not] at hqF
-      · rwa [Finset.mem_compl, Perm.mem_support, not_not] at hy
-  have hle : t.supportᶜ.card ≤ 2 := (Finset.card_le_card hsub).trans Finset.card_le_two
-  have hF2 : t.supportᶜ.card = 2 := by omega
-  have hfp : Fintype.card (Function.fixedPoints t) = t.supportᶜ.card := by
+      · rwa [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at hqF
+      · rwa [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at hy
+  have hle : t.supportFinsetᶜ.card ≤ 2 := (Finset.card_le_card hsub).trans Finset.card_le_two
+  have hF2 : t.supportFinsetᶜ.card = 2 := by omega
+  have hfp : Fintype.card (Function.fixedPoints t) = t.supportFinsetᶜ.card := by
     rw [Perm.card_fixedPoints, Perm.sum_cycleType, Finset.card_compl]
   rw [Perm.sign_of_pow_two_eq_one ht2, hfp, hF2]
   norm_num
@@ -181,17 +181,12 @@ theorem eight_sl_not_alt8 {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eig
   refine not_injective_sl2_eight_alt (e.toMonoidHom.comp (ι'.comp φ.symm.toMonoidHom)) ?_
   exact e.injective.comp (hinj.comp φ.symm.injective)
 
-theorem nonempty_mulEquiv_alt_eight_of_psl_four_two {Q : Type} [Group Q]
-    (h : StatedClassicalModel Q StatedLieTag.PSL 4 2 1) :
-    Nonempty (Q ≃* alternatingGroup (Fin 8)) :=
-  (CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff Q).mp (Or.inl ⟨by decide, h⟩)
-
 theorem eight_sl_not_psl_four_two {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightCtx Y T R)
     {n : ℕ} (hn : 1 ≤ n) (hnat : IsNaturalSLTwoModule ↥Y n)
     (hS : CFSG.CGT.Timmesfeld75.SimpleCaseListStmt) (h215 : CFSG.CGT.Timmesfeld75.Lemma215Stmt)
     (hL : CFSG.CGT.Timmesfeld75.ListWCIdentification)
     (hf : StatedClassicalModel (↥(jBarClosure R T) ⧸ Subgroup.center ↥(jBarClosure R T))
       StatedLieTag.PSL 4 2 1) : False :=
-  eight_sl_not_alt8 h hn hnat hS h215 hL (nonempty_mulEquiv_alt_eight_of_psl_four_two hf)
+  eight_sl_not_alt8 h hn hnat hS h215 hL (Quasithin.He4.nonempty_mulEquiv_alt8 hf)
 
 end CFSG.CGT.PushingUpLit.CGT6

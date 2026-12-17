@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.Quasithin.Background.A4Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -75,7 +76,7 @@ theorem centralizes_of_trivial_on_frattini_quotient_gen {r q : ℕ} [Fact r.Prim
     have h1 : c⁻¹ * y ∈ N := QuotientGroup.eq.1 hcy
     have : y = c * (c⁻¹ * y) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right h1)
   have hCtop : C = ⊤ := frattini_nongenerating hCN
   intro x hx
   have h1 : (⟨x, hx⟩ : P) ∈ C := hCtop ▸ mem_top _
@@ -119,13 +120,6 @@ theorem comm_mem_phiG [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) {a b : G} 
     simp [commutatorElement_def]⟩
 
 end Phi
-
-theorem mem_normalizer_of_conj_mem_both {H : Type*} [Group H] {K : Subgroup H} {g : H}
-    (h1 : ∀ k ∈ K, g * k * g⁻¹ ∈ K) (h2 : ∀ k ∈ K, g⁻¹ * k * g ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set H) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun n => ⟨h1 n, fun hn => ?_⟩
-  have := h2 _ hn
-  rwa [show g⁻¹ * (g * n * g⁻¹) * g = n by group] at this
 
 section Perfect
 
@@ -229,9 +223,9 @@ theorem comm_comm_mem_phiG {Q L V : Subgroup G} {x : G} (hQ : IsPGroup 2 Q)
         exact hNW (conj_mem_phiG hlN ha)
     exact hmap ⟨w, hw, rfl⟩
   have hLW : L ≤ Subgroup.normalizer (W₀ : Set G) := fun l hl =>
-    mem_normalizer_of_conj_mem_both (hconj l hl) (fun w hw => by simpa using hconj l⁻¹ (L.inv_mem hl) w hw)
+    mem_normalizer_of_both (hconj l hl) (fun w hw => by simpa using hconj l⁻¹ (L.inv_mem hl) w hw)
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := fun l hl =>
-    mem_normalizer_of_conj_mem_both (fun a ha => conj_mem_phiG (hLQ hl) ha)
+    mem_normalizer_of_both (fun a ha => conj_mem_phiG (hLQ hl) ha)
       (fun a ha => by simpa using conj_mem_phiG (hLQ (L.inv_mem hl)) ha)
   have hcard : Nat.card (↥W₀ ⧸ N.subgroupOf W₀) ≤ 4 := by
     set π := QuotientGroup.mk' (N.subgroupOf W₀) with hπ

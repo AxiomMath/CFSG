@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OmegaMinusThr
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenThirteen
 public import CFSG.Milestones.ASVolI.A3Spor.Out
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OmegaMinusFourCoprime
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -132,20 +135,10 @@ theorem o4sylowLin_injective : Function.Injective
   simp [o4e2, o4e1, o4param, o4e3, o4e4] at h3 h4
   exact Prod.ext h3 h4
 
-theorem B_ne_zero (hirr : ∀ s : K, s ^ 2 + B * s + C ≠ 0) : B ≠ 0 := by
-  intro hB
-  obtain ⟨s, hs⟩ := isSquare_of_charTwo' (R := K) C
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  exact hirr s (by
-    rw [hB, zero_mul, hs, add_zero]
-    calc s ^ 2 + s * s = s * s + s * s := by rw [pow_two]
-      _ = (2 : K) * (s * s) := (two_mul (s * s)).symm
-      _ = 0 := by rw [h2, zero_mul])
-
 theorem o4sylowLin_fixed_iff (hirr : ∀ s : K, s ^ 2 + B * s + C ≠ 0) (x : O4Idx → K) :
     (∀ a b : K, o4sylowLin (B := B) (C := C) a b x = x) ↔
       o4c2 x = 0 ∧ o4c3 x = 0 ∧ o4c4 x = 0 := by
-  have hB : B ≠ 0 := B_ne_zero hirr
+  have hB : B ≠ 0 := ne_zero_of_irr hirr
   constructor
   · intro h
     have h10 := h 1 0
@@ -270,7 +263,7 @@ theorem seventeen_inner {X Y : Subgroup (MulAut W)} (hXY : X ≤ Y)
   have hαodd : Odd (orderOf α) := by
     have hd : orderOf α ∣ 17 ^ k := orderOf_dvd_of_pow_eq_one hα
     exact Odd.of_dvd_nat (Odd.pow (by norm_num : Odd 17) : Odd (17 ^ k)) hd
-  obtain ⟨l, hl⟩ := CFSG.ASVolI.burnsideA315s_exists_conj_of_card_outer_dvd hdvd α hαodd
+  obtain ⟨l, hl⟩ := ClassicalInvolution.Q3.Q3T.exists_eq_conj_of_card_outer_dvd hdvd α hαodd
   refine ⟨l.1, l.2, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
@@ -291,7 +284,7 @@ theorem natOmegaMinus_four_exists_fix {W : Type} [CommGroup W]
     ∃ T : Subgroup ↥X, IsPGroup 2 ↥T ∧
       Nat.card ↥(I ⊓ CFSG.Quasithin.fixV (T.map X.subtype)) ≤ 4 := by
   obtain ⟨-, K, hKf, hKfin, b, c, hKc, hirr, π, hπ⟩ := h
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq (p := 2) (f := 2) hKc
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow (p := 2) (f := 2) hKc
   let Γ : Subgroup (GL O4Idx K) := StatedOmega (StatedQuadMinus 2 K b c)
   let πΓ : ↥Γ →* ↥X := π
   have hπΓ : (FFModel.nat Γ).RealizesVia X I ⊥ πΓ := hπ
@@ -377,7 +370,7 @@ theorem k_O4m4_ThreeNat_holds : K_O4m4_ThreeNat := by
   intro W _ _ hsq X Y hXY hYN hX hsum
   classical
   have hL2 : CFSG.LocalAnalysis.UniquenessCase.UC22.IsL2 ↥X 4 :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.isL2_of_isOmegaMinus_four (by norm_num) hX
+    UC22.KOB.isL2_of_isOmegaMinus_four (by norm_num) hX
   let L : Subgroup ↥Y := X.subgroupOf Y
   have hLn : L.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mpr hYN
   have hLL2 : CFSG.LocalAnalysis.UniquenessCase.UC22.IsL2 ↥L 4 :=

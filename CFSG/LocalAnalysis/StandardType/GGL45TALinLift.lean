@@ -126,20 +126,6 @@ theorem exists_implements_lift {K : Type} [Group K] {π : LargeEvenSLGroup (Fin 
   change e₀ (QuotientGroup.congr π.ker π.ker c hN (e₀.symm (π h))) = π h'
   rw [h1, QuotientGroup.congr_mk, he₀, h2]
 
-theorem exists_conjAut_fieldAut_pow (A : GL (Fin d) k) (σ : k ≃+* k) (n : ℕ) :
-    ∃ B : GL (Fin d) k, (conjAut d k A * fieldAut d k σ) ^ n = conjAut d k B * fieldAut d k (σ ^ n) := by
-  induction n with
-  | zero => exact ⟨1, by rw [pow_zero, pow_zero, map_one, map_one, one_mul]⟩
-  | succ n ih =>
-    obtain ⟨B, hB⟩ := ih
-    refine ⟨B * GeneralLinearGroup.map ((σ ^ n : k ≃+* k) : k →+* k) A, ?_⟩
-    rw [pow_succ, hB, pow_succ, map_mul, map_mul]
-    calc conjAut d k B * fieldAut d k (σ ^ n) * (conjAut d k A * fieldAut d k σ)
-        = conjAut d k B * (fieldAut d k (σ ^ n) * conjAut d k A) * fieldAut d k σ := by group
-      _ = conjAut d k B * (conjAut d k (GeneralLinearGroup.map ((σ ^ n : k ≃+* k) : k →+* k) A) *
-            fieldAut d k (σ ^ n)) * fieldAut d k σ := by rw [fieldAut_mul_conjAut]
-      _ = _ := by group
-
 theorem exists_semilin_of_pElt [Finite k] (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {α : MulAut (LargeEvenProj (LargeEvenSLGroup (Fin d) k))} (hα : GGL45IsPElt p α) :
     ∃ (g : GL (Fin d) k) (σ : k ≃+* k) (m : ℕ), σ ^ p ^ m = 1 ∧
@@ -162,7 +148,7 @@ theorem exists_semilin_of_pElt [Finite k] (hd : 3 ≤ d) {p : ℕ} (hp : p.Prime
     exact S'.mul_mem (hJS hu) ((Subgroup.closure_le S').mpr hFS hf)
   obtain ⟨A, σ, hAσ⟩ := mem_semilinearAutGroup_iff.mp hmem
   refine ⟨A, σ, a, ?_, fun h h' hh' => ?_⟩
-  · obtain ⟨B, hB⟩ := exists_conjAut_fieldAut_pow A σ (p ^ a)
+  · obtain ⟨B, hB⟩ := ComponentClassification.Burgoyne.PSL.pow_conjAut_mul_fieldAut A σ (p ^ a)
     have h1 : (conjAut d k A * fieldAut d k σ) ^ p ^ a = 1 := by
       rw [← hAσ, ← map_pow, ha, map_one]
     rw [hB] at h1

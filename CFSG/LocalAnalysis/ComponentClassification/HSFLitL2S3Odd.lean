@@ -1,18 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2S3Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.ComponentClassification.HSFLit
 
 open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
-
-theorem zmod2_cases : ∀ q : ZMod 2, q = 0 ∨ q = 1 := by decide
-
-theorem zmod2_zero_ne_one : (0 : ZMod 2) ≠ 1 := by decide
-
-theorem dbit8_two_mul : ∀ c : ZMod 8, dbit8 (2 * c) = 0 := by decide
 
 theorem dbit8_four_add : ∀ b : ZMod 8, dbit8 (4 + b) = dbit8 b := by decide
 
@@ -47,7 +44,7 @@ theorem eq_one_or_eq_t_of_card (hK : Nat.card A.K = 2) {κ : X} (hκ : κ ∈ A.
   have heq : zpowers t = A.K := Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr A.t_mem_K)
     (by rw [hK, Nat.card_zpowers, A.orderOf_t])
   rw [← heq] at hκ
-  exact eq_one_or_eq_of_mem_zpowers ht2 hκ
+  exact mem_zpowers_of_sq ht2 hκ
 
 omit [Finite X] in
 theorem exists_eq_mul_of_mem_R8 {g : X} (hg : g ∈ A.T) (h : A.ψ ⟨g, hg⟩ ∈ R8) :
@@ -76,29 +73,16 @@ theorem eq_one_or_eq_t_of_mem_elem {E : Subgroup X} (hE : ElemAbelianTwo E) {κ 
     (hκ : κ ∈ A.K) : κ = 1 ∨ κ = t :=
   A.eq_one_or_eq_t hκ (hE.sq_eq_one κ hκE)
 
-theorem _root_.CFSG.ComponentClassification.HSFLit.exists_mem_not_mem_finset
-    {G : Type*} [Group G] [Finite G] (E : Subgroup G) (s : Finset G)
-    (hs : s.card < Nat.card E) : ∃ e ∈ E, e ∉ s := by
-  classical
-  by_contra h
-  push Not at h
-  have hle : Nat.card E ≤ s.card := by
-    have hsub : (E : Set G) ⊆ (s : Set G) := fun e he => h e he
-    calc Nat.card E = (E : Set G).ncard := Nat.card_coe_set_eq (E : Set G)
-      _ ≤ (s : Set G).ncard := Set.ncard_le_ncard hsub (Finset.finite_toSet s)
-      _ = s.card := Set.ncard_coe_finset s
-  omega
-
 theorem mem_of_commute_elem (M : (ZMod 8)ˣ → ZMod 8 → Prop)
     (hM : ∀ u₁ b₁ u₂ b₂ u b, kleinCent M u₁ b₁ u₂ b₂ u b)
     (hψM : ∀ (g : A.T) u b, aff8 u b = A.ψ g → M u b) (hK : Nat.card A.K = 2)
     {E : Subgroup X} (hET : E ≤ A.T) (hE : ElemAbelianTwo E) (hcard : Nat.card E = 8)
     (htE : t ∈ E) {g : X} (hg : g ∈ A.T) (hgE : ∀ e ∈ E, g * e = e * g) : g ∈ E := by
   classical
-  obtain ⟨e₁, he₁, he₁s⟩ := exists_mem_not_mem_finset E {1, t} (by
+  obtain ⟨e₁, he₁, he₁s⟩ := exists_mem_notMem_of_card_lt E {1, t} (by
     calc ({1, t} : Finset X).card ≤ 2 := Finset.card_le_two
       _ < Nat.card E := by rw [hcard]; norm_num)
-  obtain ⟨e₂, he₂, he₂s⟩ := exists_mem_not_mem_finset E {1, t, e₁, e₁ * t} (by
+  obtain ⟨e₂, he₂, he₂s⟩ := exists_mem_notMem_of_card_lt E {1, t, e₁, e₁ * t} (by
     calc ({1, t, e₁, e₁ * t} : Finset X).card ≤ 4 := Finset.card_le_four
       _ < Nat.card E := by rw [hcard]; norm_num)
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at he₁s he₂s
@@ -159,17 +143,6 @@ theorem mem_of_commute_elem (M : (ZMod 8)ˣ → ZMod 8 → Prop)
   · rw [hge, h, mul_one]; exact he
   · rw [hge, h]; exact mul_mem he htE
 
-omit [Finite X] in
-theorem _root_.CFSG.ComponentClassification.HSFLit.ElemAbelianTwo.map_conj {V : Subgroup X}
-    (hV : ElemAbelianTwo V) (h : X) : ElemAbelianTwo (V.map (MulAut.conj h).toMonoidHom) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hV.comm a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_pow, hV.sq_eq_one a ha, map_one]
-
 theorem _root_.CFSG.ComponentClassification.HSFLit.elem8_of {a b c : X} (ha : a ^ 2 = 1)
     (hb : b ^ 2 = 1) (hc : c ^ 2 = 1) (hab : a * b = b * a) (hac : a * c = c * a)
     (hbc : b * c = c * b) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hba : b ≠ a)
@@ -223,7 +196,7 @@ theorem _root_.CFSG.ComponentClassification.HSFLit.elem8_of {a b c : X} (ha : a 
           _ = a * (c * b) := by rw [mul_assoc]
           _ = a * (b * c) := by rw [hbc]
           _ = a * b * c := by rw [mul_assoc])
-  refine ⟨h3.1, ?_, mem_sup_right (mem_zpowers c)⟩
+  refine ⟨h3.1, ?_, Subgroup.mem_sup_right (mem_zpowers c)⟩
   rw [h3.2.2, h2.2.2, h1.2.2]
   simp
 
@@ -471,9 +444,9 @@ theorem gen4_of_no_field (hH : HaradaInput)
       exact ⟨1, 2, Or.inl rfl, by decide⟩)
     obtain ⟨hBel, hB8, htB⟩ := elem8_of hz2 hd2 ht2 hzd hzt hdt hz1 hd1 hdz ⟨ht1, htz, htd, htzd⟩
     have hzB : z ∈ (⊥ ⊔ zpowers z ⊔ zpowers d ⊔ zpowers t : Subgroup X) :=
-      mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers z)))
+      Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers z)))
     have hdB : d ∈ (⊥ ⊔ zpowers z ⊔ zpowers d ⊔ zpowers t : Subgroup X) :=
-      mem_sup_left (mem_sup_right (mem_zpowers d))
+      Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers d))
     intro P hP
     refine A.gen4_of_harada hH hBel hB8 htB (fun h hh hBT g hg hgB => ?_) P hP
     have hd''T : h * d * h⁻¹ ∈ A.T := hBT ⟨d, hdB, rfl⟩
@@ -544,11 +517,11 @@ theorem gen4_of_no_field (hH : HaradaInput)
       · exact absurd h1 hz''1
       · exact h1
       · have := (aff8_injective (hcc.trans h1)).2
-        rw [← this, dbit8_two_mul] at hdb''
+        rw [← this, KD46.dbit8_two_mul] at hdb''
         exact absurd hdb'' zmod2_zero_ne_one
       · rw [aff8_mul, Units.val_one, one_mul, one_mul] at h1
         have := (aff8_injective (hcc.trans h1)).2
-        rw [← dbit8_four_add, ← this, dbit8_two_mul] at hdb''
+        rw [← dbit8_four_add, ← this, KD46.dbit8_two_mul] at hdb''
         exact absurd hdb'' zmod2_zero_ne_one
     have hzB'' : h * z * h⁻¹ ∈ (⊥ ⊔ zpowers z ⊔ zpowers d ⊔ zpowers t : Subgroup X).map
         (MulAut.conj h).toMonoidHom := ⟨z, hzB, rfl⟩

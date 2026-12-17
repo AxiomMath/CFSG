@@ -94,7 +94,7 @@ theorem exists_plane_lifts_unitary [Finite K] (hn : 3 ≤ n) (hne : ¬(n = 3 ∧
   rw [ha', GeneralLinearGroup.scalar_commute a (B : GL (Fin n) K)] at h1
   have h2 : GeneralLinearGroup.scalar (Fin n) (c ^ p) = (1 : GL (Fin n) K) :=
     mul_eq_left.mp h1.symm
-  exact glScalar_injective (by omega) (h2.trans (map_one _).symm)
+  exact scalar_injective_fin (by omega) (h2.trans (map_one _).symm)
 
 theorem localDeltaIn_eq_bot_of_le_primeFormD_plane (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
     (hp : p.Prime) (hp5 : 5 < p) (hpℓ : p ≠ ℓ)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Misc.GL52Ech
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_6
 
 public section
 
@@ -33,7 +35,7 @@ theorem xs_testBit_high : ∀ (K : List ℕ) (g : ℕ → Bool) (v : ℕ),
   | [], _, v, _ => Nat.zero_testBit v
   | x :: K, g, v, h => by
     change (Nat.xor (if g 0 then x else 0) (xs K fun i => g (i + 1))).testBit v = false
-    rw [xor_testBit, xs_testBit_high K _ v fun y hy => h y (List.mem_cons_of_mem _ hy)]
+    rw [testBit_nxor, xs_testBit_high K _ v fun y hy => h y (List.mem_cons_of_mem _ hy)]
     split_ifs
     · rw [h x (List.mem_cons_self ..)]
       rfl
@@ -50,7 +52,7 @@ theorem xs_inj : ∀ (K : List ℕ) (b : ℕ), Desc K b → ∀ g g' : ℕ → B
       xs_testBit_high K g'' t fun y hy => desc_low hK y hy t le_rfl
     have h0 : g 0 = g' 0 := by
       have e1 := congrArg (fun z => Nat.testBit z t) e
-      simp only [xor_testBit, hK0, Bool.xor_false] at e1
+      simp only [testBit_nxor, hK0, Bool.xor_false] at e1
       cases hg : g 0 <;> cases hg' : g' 0 <;> simp_all
     rcases i with _ | i
     · exact h0
@@ -109,7 +111,7 @@ theorem xsel_go (m : ℕ) : ∀ (K : List ℕ) (j : ℕ),
   | x :: K, j => by
     change Nat.xor (Bool.rec (motive := fun _ => ℕ) 0 x (bitK m j)) _ =
       Nat.xor (if m.testBit (j + 0) then x else 0) (xs K fun i => m.testBit (j + (i + 1)))
-    rw [xsel_go m K (Nat.succ j), bitK_testBit, Nat.add_zero]
+    rw [xsel_go m K (Nat.succ j), Pf.bitK_eq, Nat.add_zero]
     have e : (fun i => m.testBit (Nat.succ j + i)) = fun i => m.testBit (j + (i + 1)) := by
       funext i
       congr 1
@@ -155,9 +157,9 @@ def Aug (k x : ℕ) : Prop :=
 theorem aug_xc (k : ℕ) : XC (Aug W L k) := by
   rintro r s ⟨h1, h2, h3⟩ ⟨g1, g2, g3⟩
   refine ⟨by rw [bvo_xor, bvo_xor, h1, g1, map_add], fun v hv => ?_, fun v hv hv' => ?_⟩
-  · rw [xor_testBit, h2 v hv, g2 v hv]
+  · rw [testBit_nxor, h2 v hv, g2 v hv]
     rfl
-  · rw [xor_testBit, h3 v hv hv', g3 v hv hv']
+  · rw [testBit_nxor, h3 v hv hv', g3 v hv hv']
     rfl
 
 theorem aug_mono {k k' x : ℕ} (hk : k ≤ k') (h : Aug W L k x) : Aug W L k' x :=

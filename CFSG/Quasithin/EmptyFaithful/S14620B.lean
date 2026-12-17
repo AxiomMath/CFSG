@@ -100,25 +100,6 @@ theorem isSolvable_conjSub (g : G) (E : Subgroup G) (hE : Group.IsSolvable ↥E)
   Group.isSolvable_of_surjective (f := ((MulAut.conj g).subgroupMap E).toMonoidHom)
     ((MulAut.conj g).subgroupMap E).surjective
 
-theorem imageOTwoQuot_self_eq_top (X : Subgroup G) : imageOTwoQuot X X = ⊤ := by
-  unfold imageOTwoQuot
-  rw [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-
-theorem isPGroup_imageOTwoQuot' {M X : Subgroup G} (hX : IsPGroup 2 ↥X) :
-    IsPGroup 2 ↥(imageOTwoQuot M X) := by
-  intro u
-  obtain ⟨x, hxM, hxX, hu⟩ := mem_imageOTwoQuot_iff.mp u.2
-  obtain ⟨k, hk⟩ := hX ⟨x, hxX⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : (QuotientGroup.mk (⟨x, hxM⟩ : ↥M) : OTwoQuot M) ^ 2 ^ k = 1 := by
-    rw [← QuotientGroup.mk_pow]
-    have : (⟨x, hxM⟩ : ↥M) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk')
-    rw [this, QuotientGroup.mk_one]
-  show (u : OTwoQuot M) ^ 2 ^ k = 1
-  rw [← hu]
-  exact h1
-
 theorem imageOTwoQuot_conjSub {X K : Subgroup G} {s : G} (hs : s ∈ X) :
     imageOTwoQuot X (conjSub s K) =
       conjSub (QuotientGroup.mk ⟨s, hs⟩ : OTwoQuot X) (imageOTwoQuot X K) := by

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaFou
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaSix
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -63,12 +64,6 @@ theorem card_mulAut_of_center_eq_bot_of_card_outer {K : Type*} [Group K]
   change Nat.card (MulAut K) = Nat.card (Outer K) * Nat.card (inner K) at h1
   rw [h1, ho, h2]
 
-private theorem center_eq_bot_of_isSimpleGroup_of_not_comm {K : Type*} [Group K] (hs : IsSimpleGroup K)
-    (hna : ¬ ∀ x y : K, x * y = y * x) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h0 | h1
-  · exact h0
-  · exact absurd (fun x y => (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top y)) x) hna
-
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag in
 theorem card_mulAut_statedOmega_quadMinus_three :
     Nat.card (MulAut ↥(StatedOmega (StatedQuadMinus 3 (ZMod 2) 1 1))) =
@@ -84,7 +79,7 @@ theorem card_mulAut_statedOmega_quadMinus_three :
   have : Finite E := h.finite
   have hE : Nat.card E = (2 ^ 1) ^ 2 := by rw [h.card_eq_sq]
   have hcenterT : Subgroup.center (StatedSU 4 (2 ^ 1) E) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_not_comm (by have := hsimple; exact eSU.symm.isSimpleGroup)
+    center_eq_bot_of_isSimpleGroup' (by have := hsimple; exact eSU.symm.isSimpleGroup)
       fun hc => hna fun x y => eSU.injective (by rw [map_mul, map_mul, hc])
   have hnq : ((4 : ℕ), 2 ^ 1) ≠ (3, 2) := by decide
   have hscal : (StatedScalars (Fin 4) E).subgroupOf (StatedSU 4 (2 ^ 1) E) = ⊥ := by
@@ -100,7 +95,7 @@ theorem card_mulAut_statedOmega_quadMinus_three :
     norm_num
   let e : ↥(StatedOmega (StatedQuadMinus 3 (ZMod 2) 1 1)) ≃* unitaryPSU h 4 := eSU.trans ψ.symm
   apply card_mulAut_of_center_eq_bot_of_card_outer
-    (center_eq_bot_of_isSimpleGroup_of_not_comm hsimple hna)
+    (center_eq_bot_of_isSimpleGroup' hsimple hna)
   rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
   exact hout
 

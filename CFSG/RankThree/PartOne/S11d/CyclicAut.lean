@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.NumberTheory.Multiplicity
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -47,19 +48,6 @@ theorem dvd_sub_one_of_dvd_pow_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
 
 variable {G : Type*} [Group G]
 
-theorem pow_conj_eq_zpow {a s : G} {k : ℤ} (h : a * s * a⁻¹ = s ^ k) (j : ℕ) :
-    a ^ j * s * (a ^ j)⁻¹ = s ^ (k ^ j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc a ^ (j + 1) * s * (a ^ (j + 1))⁻¹ = a * (a ^ j * s * (a ^ j)⁻¹) * a⁻¹ := by
-          rw [pow_succ', mul_inv_rev]
-          group
-      _ = a * s ^ (k ^ j) * a⁻¹ := by rw [ih]
-      _ = (a * s * a⁻¹) ^ (k ^ j) := by rw [conj_zpow]
-      _ = s ^ (k * k ^ j) := by rw [h, ← zpow_mul]
-      _ = s ^ (k ^ (j + 1)) := by rw [pow_succ']
-
 theorem conj_pow_eq_of_cyclic {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup G}
     (hS : IsCyclic S) (hSp : IsPGroup p S) {a : G} (ha : a ∈ normalizer (S : Set G))
     (hap : a ^ p = 1) (t : G) (ht : t ∈ S) : a * t ^ p * a⁻¹ = t ^ p := by
@@ -77,7 +65,7 @@ theorem conj_pow_eq_of_cyclic {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subg
   have hns : orderOf s = p ^ n := by rw [hsdef, Subgroup.orderOf_coe]; exact hn
   have haS : a * s * a⁻¹ ∈ S := (mem_normalizer_iff.mp ha s).mp hsS
   obtain ⟨k, hk⟩ := hmem _ haS
-  have hkp := pow_conj_eq_zpow hk p
+  have hkp := pow_conj hk p
   rw [hap, inv_one, mul_one, one_mul] at hkp
   have h1 : s ^ (k ^ p - 1) = 1 := by
     rw [zpow_sub, zpow_one, ← hkp, mul_inv_cancel]

@@ -1,19 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Facts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
 namespace CFSG.ComponentClassification.HarrisLit.P1
 
 open CFSG Subgroup DihedralGroup
-
-theorem dihedral_involution : ∀ g : DihedralGroup 8, g * g = 1 → g ≠ 1 →
-    g = r 4 ∨ ∃ i, g = sr i := by
-  decide
-
-theorem pow_four_of_pow_eight : ∀ σ : Equiv.Perm (Fin 6), σ ^ 8 = 1 → σ ^ 4 = 1 := by
-  decide +kernel
 
 theorem exists_reflection_mul {G : Type*} [Group G] [Finite G] {D L : Subgroup G}
     (e : ↥D ≃* DihedralGroup 8) (hL8 : ∀ g ∈ L, g ^ 8 = 1 → g ^ 4 = 1)

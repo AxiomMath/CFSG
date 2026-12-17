@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Item434Gen
 public import Certificates.Data.Item434SporWords
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -15,20 +16,10 @@ open CFSG.Certificates.Native (rawInvs)
 
 variable {n w : Nat}
 
-theorem allLt_eq_allN {k : Nat} {f g : Nat → Bool} (h : ∀ i < k, f i = g i) :
-    allLt k f = allN k g := by
-  apply Bool.eq_iff_iff.2
-  rw [CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.Raw.Orb.allN_iff]
-  exact ⟨fun h' i hi => (h i hi) ▸ h' i hi, fun h' i hi => (h i hi).symm ▸ h' i hi⟩
-
 theorem getElem!_map_toArray {α β : Type} [Inhabited β] (f : α → β) (l : List α) [Inhabited α]
     {j : Nat} (hj : j < l.length) : (l.map f).toArray[j]! = f (l.getD j default) := by
   rw [getElem!_pos _ j (by simpa using hj)]
   simp [List.getD, List.getElem?_eq_getElem hj]
-
-theorem map_getElem! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {i : Nat}
-    (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using h), Array.getElem_map, getElem!_pos a i h]
 
 variable (hw : szOK n w = true)
 include hw
@@ -52,24 +43,10 @@ theorem pN_unpack {e₁ e₂ : Nat} (h₁ : PP n w e₁) (h₂ : PP n w e₂) (a
   unfold pN pNK
   rw [powN_unpack hw h₁, powN_unpack hw h₂, compA_PP (pp_ppow hw h₁ _) (pp_ppow hw h₂ _)]
 
-omit hw in
-theorem isInvA_PP {p : Nat} (hp : PP n w p) :
-    isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
-  have h := invEqK_sound (CFSG.KS.PinvS.permOK_pinvS hp.1 hp.2)
-  rw [h.1]
-  exact h.2
-
-omit hw in
-theorem isInvA_of_permOK {p r : Nat} (h : permOK n w (mask w) (n * w) p r = true) :
-    isInvA n (unpack n w p) (invCand n (unpack n w p)) = true := by
-  have h' := invEqK_sound h
-  rw [h'.1]
-  exact h'.2
-
 theorem e9_eq {e₁ e₂ : Nat} (h₁ : PP n w e₁) (h₂ : PP n w e₂) :
     e9Check n (unpack n w e₁) (unpack n w e₂) = e9K n w e₁ e₂ := by
   unfold e9Check commN e9K
-  rw [isInvA_PP h₁, isInvA_PP h₂, powN_unpack hw h₁, powN_unpack hw h₂,
+  rw [Fi22RkS.isInvA_PP h₁, Fi22RkS.isInvA_PP h₂, powN_unpack hw h₁, powN_unpack hw h₂,
     powN_unpack hw h₁, idA_eq hw, eqA_PP (pp_ppow hw h₁ 3) (PP.id hw),
     eqA_PP (pp_ppow hw h₂ 3) (PP.id hw), compA_PP h₁ h₂, compA_PP h₂ h₁,
     eqA_PP (h₁.mul h₂) (h₂.mul h₁), eqA_PP h₁ (PP.id hw), eqA_PP h₂ (PP.id hw), eqA_PP h₂ h₁,
@@ -82,7 +59,7 @@ theorem sig_eq {Sg : Array (Array Nat)} {S : Nat → Nat} {k : Nat} (hsz : Sg.si
     sigCheck n Sg ords ps (unpack n w e₁) (unpack n w e₂) = sigK n w S k ords ps e₁ e₂ := by
   unfold sigCheck sigK
   rw [hsz]
-  refine allLt_eq_allN fun i hi => ?_
+  refine CertificateChecks.KernelU6.Sec3.allLt_congrN fun i hi => ?_
   have hp := hP i hi
   have hq := pp_pNK hw h₁ h₂ (ps.getD i (0, 0))
   unfold commN
@@ -109,7 +86,7 @@ theorem heis_eq {x xi y yi z : Nat} (hx : permOK n w (mask w) (n * w) x xi = tru
     exact (px.mul py).mul (pxi.mul pyi)
   refine ⟨ecm, pz, ?_⟩
   unfold heisCheck commN heisK
-  rw [ecm, isInvA_PP px, isInvA_PP py, powN_unpack hw px, powN_unpack hw py, idA_eq hw,
+  rw [ecm, Fi22RkS.isInvA_PP px, Fi22RkS.isInvA_PP py, powN_unpack hw px, powN_unpack hw py, idA_eq hw,
     eqA_PP (pp_ppow hw px 3) (PP.id hw), eqA_PP (pp_ppow hw py 3) (PP.id hw), compA_PP pz px,
     compA_PP px pz, compA_PP pz py, compA_PP py pz, eqA_PP (pz.mul px) (px.mul pz),
     eqA_PP (pz.mul py) (py.mul pz), eqA_PP pz (PP.id hw)]
@@ -178,9 +155,9 @@ theorem fix_sound {a ai b bi e₁ e₂ k : Nat} {S SI : Nat → Nat} {c : FixDat
   have hinv : allLt Sg.size (fun i => isInvA n Sg[i]! (Sg.map (invCand n))[i]!) = true := by
     rw [CFSG.Monster.B.Co2.allLt_iff]
     intro i hi'
-    rw [map_getElem! _ _ hi', hSg i (by omega)]
-    exact isInvA_of_permOK (hperm i (by omega))
-  rw [isInvA_of_permOK ha, isInvA_of_permOK hb, hwords, hinv, hi, hsz, la, lb, ea, eb,
+    rw [arr_map_get! _ _ hi', hSg i (by omega)]
+    exact SuzOut.isInvA_of_perm (hperm i (by omega))
+  rw [SuzOut.isInvA_of_perm ha, SuzOut.isInvA_of_perm hb, hwords, hinv, hi, hsz, la, lb, ea, eb,
     eqK_sound (Nat.beq_refl a), eqK_sound (Nat.beq_refl b), e9_eq hw h₁ h₂, he9,
     sig_eq hw hsz hSg (fun j hj => pp_of_permOK hw (hperm j hj)) h₁ h₂, hsig]
   rfl
@@ -226,7 +203,7 @@ theorem ex27_sound {a ai b bi x xi y yi z w₂ w₃ : Nat} {xw yw : List Int} {c
       ← Nat.eq_of_beq_eq_true hw₃]
   unfold ex27Check
   dsimp only
-  rw [ex, ey, isInvA_of_permOK ha, isInvA_of_permOK hb, lx, ly, eh, hh, ecm, e2, e3,
+  rw [ex, ey, SuzOut.isInvA_of_perm ha, SuzOut.isInvA_of_perm hb, lx, ly, eh, hh, ecm, e2, e3,
     ex27E2_0 hw, ex27E2_1 hw, h₀, h₁, h₂, h₃]
   rfl
 

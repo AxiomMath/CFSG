@@ -13,6 +13,9 @@ import CFSG.LieType.Steinberg.CentralExt.G2Multiplier
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
 import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,7 +26,7 @@ open CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof (g2ShortSL2 g2LongSL2 g2Short_commute_g2Long
-  isQuasisimple_g2ShortSL2 isQuasisimple_sl2 g2ThreeBCent_holds g2ShortOut_holds mulAut_mul_conj
+  isQuasisimple_g2ShortSL2 isQuasisimple_sl2 g2ThreeBCent_holds g2ShortOut_holds
   exists_pow_conj_mul)
 open CFSG.RankThree.PartTwo.KFacts (g2FieldHom coe_g2FieldHom g2_automorphism_normal_form)
 open CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator (zStd eStd orderThreeSL coe_zStd coe_eStd
@@ -39,7 +42,7 @@ theorem mem_g2ShortSL2_iff_rootSL2 {x : adjointGroup .G2 K} :
     x ∈ g2ShortSL2 K ↔ ∃ A : SL2 K, rootSL2 .G2 K ![1, 2] A = x := by
   change (x : ModGL .G2 K) ∈ rootSubgroup .G2 K CFSG.LieType.HighestRoot.g2δ ⊔
     rootSubgroup .G2 K (-CFSG.LieType.HighestRoot.g2δ) ↔ _
-  rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot CFSG.LieType.HighestRoot.isRoot_g2δ]
+  rw [← ComponentClassification.ExcSelector.range_rootSL2_eq CFSG.LieType.HighestRoot.isRoot_g2δ]
   exact MonoidHom.mem_range
 
 theorem mem_g2LongSL2_iff_rootSL2 {x : adjointGroup .G2 K} :
@@ -49,7 +52,7 @@ theorem mem_g2LongSL2_iff_rootSL2 {x : adjointGroup .G2 K} :
     fin_cases i <;> rfl
   change (x : ModGL .G2 K) ∈ rootSubgroup .G2 K CFSG.LieType.HighestRoot.g2e0 ⊔
     rootSubgroup .G2 K (-CFSG.LieType.HighestRoot.g2e0) ↔ _
-  rw [h10, ← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot
+  rw [h10, ← ComponentClassification.ExcSelector.range_rootSL2_eq
     (isRoot_single .G2 CFSG.LieType.HighestRoot.g2l)]
   exact MonoidHom.mem_range
 
@@ -345,8 +348,8 @@ theorem g2_centMod_clause (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K) {σ 
   have hAfix : Subgroup.zpowers (eStd K) ⊔ Subgroup.zpowers (zStd K) ≤ fixSubgroup ψ :=
     sup_le (Subgroup.zpowers_le.2 (g2FieldHom_eStd σ)) (Subgroup.zpowers_le.2 (g2FieldHom_zStd σ))
   have hAel : IsElemAbelian 3 (Subgroup.zpowers (eStd K) ⊔ Subgroup.zpowers (zStd K)) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers (eStd_pow_three K))
-      (CFSG.Open.isElemAbelian_zpowers (zStd_pow_three K)) fun x hx y hy => (hcommEZ x hx y hy).eq
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (eStd_pow_three K))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (zStd_pow_three K)) fun x hx y hy => (hcommEZ x hx y hy).eq
   have ha3 : a ^ 3 = 1 := hAel.2 a ha
   have hψa : ∀ m : ℕ, (ψ ^ m) a = a := by
     intro m
@@ -368,7 +371,7 @@ theorem g2_centMod_clause (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K) {σ 
       show (MulAut.conj a * ψ ^ k) j * j⁻¹ ∈ _
       rwa [MulAut.mul_apply, MulAut.conj_apply]
   have hcomm : Commute (MulAut.conj a) (ψ ^ k) := by
-    have h := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.mulAut_mul_conj (ψ ^ k) a
+    have h := aut_mul_conj (ψ ^ k) a
     rw [hψa] at h
     exact h.symm
   have hβ3 : (MulAut.conj a * ψ ^ k) ^ 3 = 1 := by
@@ -408,7 +411,7 @@ theorem g2_centMod_clause (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K) {σ 
       _ = x⁻¹ * (x * j) * y := by rw [h2]
       _ = j * y := by group
   have hy1 : y = 1 := eq_one_of_mem_g2ShortSL2_of_commute (hzJ hy) hyc
-    ((CFSG.Open.isElemAbelian_zpowers (zStd_pow_three K)).2 y hy)
+    ((Quasithin.isElemAbelian_zpowers_of_pow_eq_one (zStd_pow_three K)).2 y hy)
   rw [hy1, mul_one]
   exact ⟨rfl, hx⟩
 
@@ -453,12 +456,12 @@ theorem modelB_g2 {p : ℕ} [Fact p.Prime] [CharP K p] (hp5 : 5 ≤ p) {σ : K �
     rw [Subgroup.mem_bot]
     exact eq_one_of_mem_g2ShortSL2_of_commute (Subgroup.zpowers_le.2 zStd_mem_g2ShortSL2 hwz)
       (fun j hj => (g2Short_commute_g2Long hj (Subgroup.zpowers_le.2 eStd_mem_g2LongSL2 hwe)).symm)
-      ((CFSG.Open.isElemAbelian_zpowers (zStd_pow_three K)).2 w hwz)
+      ((Quasithin.isElemAbelian_zpowers_of_pow_eq_one (zStd_pow_three K)).2 w hwz)
   refine ⟨by rw [← map_pow, hσ3, map_one], hout,
     Subgroup.zpowers (eStd K) ⊔ Subgroup.zpowers (zStd K), Subgroup.zpowers (eStd K),
     g2ShortSL2 K, t,
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers (eStd_pow_three K))
-      (CFSG.Open.isElemAbelian_zpowers (zStd_pow_three K)) (fun x hx y hy => (hcommEZ x hx y hy).eq),
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (eStd_pow_three K))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (zStd_pow_three K)) (fun x hx y hy => (hcommEZ x hx y hy).eq),
     ?_, ?_, le_sup_left, ?_, glaPComponent_g2ShortSL2 hK3 hK4, ?_, map_g2FieldHom_g2ShortSL2 σ,
     fun a ha k hk hc => g2_centMod_clause hK3 hK4 hσ3 hout ha hk hc,
     glaPLayer_g2ShortSL2_inf_fix_ne_bot σ hK₀, ht1, ht2, ?_, ?_, htψ σ⟩

@@ -14,12 +14,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W] {U₂ U₁ : Subgroup W}
 
 omit [Finite W] in
-private theorem w16f_rk_subgroupOf {A U : Subgroup W} (hAU : A ≤ U) :
-    rk ↥(A.subgroupOf U) = rk ↥A := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAU).toEquiv]
-
-omit [Finite W] in
 private theorem w16f_secImg_zpowers {t : MulAut W} (hts : t ∈ secStabAll U₂ U₁) :
     secImg (Subgroup.zpowers t) U₂ U₁ = Subgroup.zpowers (secAut U₂ U₁ ⟨t, hts⟩) := by
   have hsub : (Subgroup.zpowers t).subgroupOf (secStabAll U₂ U₁) =

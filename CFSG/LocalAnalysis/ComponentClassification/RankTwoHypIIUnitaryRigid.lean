@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIISymplecticF
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldTransfer
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -128,7 +130,7 @@ theorem centralizer_inf_le_zpowers (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ 2 ^ f = 2))
           (fixedIsometryHom h hCl)).range : Subgroup _) : Set (MulAut (primeFormP h
             (C : Matrix (Fin n) (Fin n) K)))) ≤
       zpowers (primeFormFieldHom h hC σ) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨hcent, -, -, -, -, -, Θ, hΘ, hΘrange, hΘker, -, hΘN, -⟩ :=
     even_unitary_canonical_field_centralizer_transfer h hn hq hC hcase Cl hCl σ hσ
@@ -201,7 +203,7 @@ theorem exists_fixed_gram {C : GL (Fin n) K}
       ∃ r, n = 2 * r ∧ (C : Matrix (Fin n) (Fin n) K) = blockSwapJ n r) :
     ∃ Cl : GL (Fin n) h.fixedField,
       (Cl : Matrix (Fin n) (Fin n) h.fixedField).map h.fixedField.subtype = C := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   rcases hcase with h1 | ⟨r, hr, hJ⟩
   · exact ⟨1, by rw [Units.val_one, Matrix.map_one _ (map_zero _) (map_one _), h1]⟩
   · refine ⟨blockSwapGL (K := h.fixedField) (r := r) (by omega), ?_⟩
@@ -218,7 +220,7 @@ theorem rigidInvolution_fieldBar (hn : 4 ≤ n) {C : GL (Fin n) K} (hC : IsPrime
     (hX : primeFormFieldHom h hC σ ∉ inner (primeFormP h (C : Matrix (Fin n) (Fin n) K))) :
     RigidInvolution (inner (primeFormP h (C : Matrix (Fin n) (Fin n) K)))
       (primeFormFieldHom h hC σ) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have hq : ¬(n = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
@@ -294,7 +296,7 @@ theorem mem_centralizer_of_mem_centralizer_commutator {W G : Type*} [Group W] [G
     rw [mem_centralizer_iff]
     intro a ha
     have hna : n * a * n⁻¹ ∈ ⁅N, N⁆ :=
-      (mem_normalizer_iff.mp (RankTwoHypIISymplectic.mem_normalizer_commutator
+      (mem_normalizer_iff.mp (mem_normalizer_commutator_self
         (le_normalizer hn)) a).mp ha
     have h1 : s * (n * a * n⁻¹) * s⁻¹ = n * a * n⁻¹ := by
       rw [← mem_centralizer_iff.mp hsL _ hna, mul_inv_cancel_right]
@@ -318,7 +320,7 @@ theorem rigidInvolution_fieldBar_five_two (hf : f = 1) {C : GL (Fin 5) K}
     (hσ : ∀ x, σ x = h.bar x) :
     RigidInvolution (inner (primeFormP h (C : Matrix (Fin 5) (Fin 5) K)))
       (primeFormFieldHom h hC σ) := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := h.finite
   have : Finite (MulAut (primeFormP h (C : Matrix (Fin 5) (Fin 5) K))) := by
@@ -381,22 +383,12 @@ theorem rigidInvolution_fieldBar_five_two (hf : f = 1) {C : GL (Fin 5) K}
     have := pow_orderOf_eq_one (primeFormFieldHom h hC σ)
     rwa [hord2] at this
   refine ⟨L, hLN.trans hNinn, hLN.trans hNC,
-    fun c hc => RankTwoHypIISymplectic.mem_normalizer_commutator (hCNn hc), hLp,
+    fun c hc => mem_normalizer_commutator_self (hCNn hc), hLp,
     twoNilpotentCentral_of_isSimpleGroup hLsimple hLp heven, ?_⟩
   intro s hs hsL _
   have hsN := mem_centralizer_of_mem_centralizer_commutator e
     CFSG.ComponentClassification.PresentationLocal.centralizer_commutator_sympFour (hCNn hs) hsL
-  exact eq_one_or_eq_of_mem_zpowers h2 (hCN (mem_inf.mpr ⟨hs, hsN⟩))
-
-theorem map_inner_congr {G G' : Type*} [Group G] [Group G'] (θ : G ≃* G') :
-    (inner G).map (MulAut.congr θ).toMonoidHom = inner G' := by
-  apply le_antisymm
-  · rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-    exact ⟨θ x, (OuterAutomorphisms.congr_conj θ x).symm⟩
-  · rintro _ ⟨y, rfl⟩
-    refine ⟨MulAut.conj (θ.symm y), ⟨θ.symm y, rfl⟩, ?_⟩
-    change MulAut.congr θ (MulAut.conj (θ.symm y)) = MulAut.conj y
-    rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply]
+  exact mem_zpowers_of_sq h2 (hCN (mem_inf.mpr ⟨hs, hsN⟩))
 
 theorem rigid_or_bar (hn : 4 ≤ n) (h42 : ¬ (n = 4 ∧ f = 1))
     {α : MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))}
@@ -426,7 +418,7 @@ theorem rigid_or_bar (hn : 4 ≤ n) (h42 : ¬ (n = 4 ∧ f = 1))
   have hαθ : α = MulAut.congr θ (primeFormFieldHom h hC₀ φ) := MulEquiv.ext fun x => by
     rw [hθα x, MulAut.congr_apply]
     rfl
-  have hinner := map_inner_congr θ
+  have hinner := OuterAutomorphisms.inner_map_congr θ
   have hX₀ : primeFormFieldHom h hC₀ φ ∉
       inner (primeFormP h (C₀ : Matrix (Fin n) (Fin n) K)) := by
     intro hin

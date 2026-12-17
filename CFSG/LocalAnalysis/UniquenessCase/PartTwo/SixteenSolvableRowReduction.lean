@@ -66,7 +66,7 @@ theorem concl163F_or_cyclic_three_rank_six_s1_of_conc4_133
     have h153 : Case153_3 D V₀ V hV L := by
       refine ⟨⟨L, le_rfl, hC3, ?_, ?_⟩, Or.inl c.setting.hyp16.small⟩
       · exact s16c34_isDirectProdOfConj_self _ _ inf_le_right
-      · exact s16c34_alternatingNatural_of_cyclic_three (s15_Infra_vtil_sq_eq_one V₀ V hV) hC3 h2
+      · exact s16c34_alternatingNatural_of_cyclic_three (s15_LP_vtil_sq_eq_one V₀ V hV) hC3 h2
     exact Or.inl (to163F_of_162 (to162_of_153_3 h153))
   ·
     have h162_5 : Case162_5 D V₀ V hV L := by

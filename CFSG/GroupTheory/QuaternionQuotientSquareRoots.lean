@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.QuaternionQuotientCenter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -392,7 +394,7 @@ theorem commute_of_mem_centerIn_of_quaternion_quotient_of_pow_three_mem {T N : S
   obtain ⟨α, hα, hα3, hαne⟩ :=
     exists_quaternionGroup_two_endomorphism_of_conj hNT π hπ hker hρT hρN hρ3 hρ
   have hαx : α (π ⟨x, hxT⟩) = π ⟨x, hxT⟩ := by
-    rcases quaternionGroup_two_eq_one_or_eq_a_two_of_commute (π ⟨x, hxT⟩) hπcentral with h | h
+    rcases ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central (π ⟨x, hxT⟩) hπcentral with h | h
     · rw [h, map_one]
     · rw [h, quaternionGroup_two_apply_a_two α hα3]
   have heT : ρ * x * ρ⁻¹ * x⁻¹ ∈ T := T.mul_mem hyT (T.inv_mem hxT)
@@ -508,11 +510,6 @@ private theorem quaternionGroup_two_facts_of_pow_three
   have hcheck := q8Map_check_enum (α (a 1)) (α (xa 0)) hhom hcube hnid
   have hnc := q8Map_check_noncentral (α (a 1)) (α (xa 0)) hhom hcube hnid
   exact ⟨fun x hx1 hx2 => by simpa only [← hmap] using hcheck x hx1 hx2, hnc⟩
-
-private theorem quaternionGroup_two_sq_eq_one (x : QuaternionGroup 2) (hx : x * x = 1) :
-    x = 1 ∨ x = a 2 := by
-  revert x
-  decide
 
 private theorem centerIn_cases_of_card_eq_four [Finite G] {N : Subgroup G}
     (hZN : Nat.card (centerIn N) = 4) (hZ2 : ∀ x ∈ centerIn N, x * x = 1)
@@ -911,7 +908,7 @@ theorem mem_commutator_or_ncard_sqrt_ne_of_quaternion_quotient [Finite G] {T N :
             rw [show (⟨g * g, T.mul_mem hgT hgT⟩ : ↥T) = ⟨g, hgT⟩ * ⟨g, hgT⟩ from rfl, map_mul]
           have h2 : (⟨g * g, T.mul_mem hgT hgT⟩ : ↥T) = ⟨z, hNT hz.1⟩ := Subtype.ext hgg
           rw [← h1, h2, hpiN z hz.1]
-        have hπg12 : π ⟨g, hgT⟩ = 1 ∨ π ⟨g, hgT⟩ = a 2 := quaternionGroup_two_sq_eq_one _ hπg
+        have hπg12 : π ⟨g, hgT⟩ = 1 ∨ π ⟨g, hgT⟩ = a 2 := quat_mul_self _ hπg
         obtain ⟨n, hn, hncomm⟩ := hsplit g hgT
         have hkT : n⁻¹ * g ∈ T := T.mul_mem (T.inv_mem (hNT hn)) hgT
         have hkC : ∀ m ∈ N, (n⁻¹ * g) * m = m * (n⁻¹ * g) := fun m hm => hncomm m hm
@@ -955,7 +952,7 @@ theorem mem_commutator_or_ncard_sqrt_ne_of_quaternion_quotient [Finite G] {T N :
               rw [show (⟨g * g, T.mul_mem hgT hgT⟩ : ↥T) = ⟨g, hgT⟩ * ⟨g, hgT⟩ from rfl, map_mul]
             have h2 : (⟨g * g, T.mul_mem hgT hgT⟩ : ↥T) = ⟨z, hNT hz.1⟩ := Subtype.ext hgg
             rw [← h1, h2, hpiN z hz.1]
-          have hπg12 : π ⟨g, hgT⟩ = 1 ∨ π ⟨g, hgT⟩ = a 2 := quaternionGroup_two_sq_eq_one _ hπg
+          have hπg12 : π ⟨g, hgT⟩ = 1 ∨ π ⟨g, hgT⟩ = a 2 := quat_mul_self _ hπg
           have hπnb : π ⟨n₀ * b, T.mul_mem (hNT hn₀N) hbT⟩ = α (a 1) := by
             have h1 : π ⟨n₀ * b, T.mul_mem (hNT hn₀N) hbT⟩ =
                 π ⟨n₀, hNT hn₀N⟩ * π ⟨b, hbT⟩ := by

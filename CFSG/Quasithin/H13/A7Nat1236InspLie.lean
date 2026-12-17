@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A7Nat1236InspBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL4L5
 public import CFSG.Quasithin.H13.A7Nat1238Ke
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,17 +17,7 @@ namespace CFSG.Quasithin.H13.A7
 
 open Subgroup CFSG.Open CFSG.Quasithin Matrix
 open CFSG.QuasithinUnique.Vol2Native.A312L (rank2_eq_perfectCore sl2_isSimple sl2_nonabelian
-  exists_conj_of_isSylowTwoOf map_map_symm mapEquiv)
-
-theorem not_isSolvable_of_isQuasisimple' {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, -, a, b, hab⟩ := hQ
-  have : Nontrivial Q := by
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    have : Subsingleton (Q ⧸ center Q) := (QuotientGroup.mk'_surjective (center Q)).subsingleton
-    exact hab (Subsingleton.elim _ _)
-  exact Group.IsPerfect.not_isSolvable Q
+  mapEquiv)
 
 theorem isQuasisimple_pCore_quotient_of_twoKer {W Q : Type*} [Group W] [Finite W] [Group Q]
     (hQ : CFSG.IsQuasisimple Q) (ρ : W →* Q) (hρ : Function.Surjective ρ)
@@ -40,7 +33,7 @@ theorem isQuasisimple_pCore_quotient_of_twoKer {W Q : Type*} [Group W] [Finite W
   have hO'c : (CFSG.pCore 2 W).map ρ ≤ center Q := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ hO'n with htop | hc
     · exfalso
-      apply not_isSolvable_of_isQuasisimple' hQ
+      apply RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQ
       have h2 : IsPGroup 2 (⊤ : Subgroup Q) := htop ▸ hO'p
       have h3 : IsPGroup 2 Q := h2.of_equiv Subgroup.topEquiv
       have := h3.isNilpotent
@@ -143,7 +136,7 @@ theorem mem_lFamily_perfectCore {S : Type} [Group S] [Finite S] {Y U : Subgroup 
   have hperf := perfectCore_perfect Y
   show perfectCore Y ∈ cComp (perfectCore Y ⊔ U)
   refine mem_cComp_of_quasisimple_quotient
-    (fun N _ hN => eq_top_of_perfect_of_isPGroup hperf N hN)
+    (fun N _ hN => noTwoQuotient_of_perfect hperf N hN)
     (isQuasisimple_pCore_quotient_perfectCore hq) ?_
   exact A3.subnormal_of_normal le_sup_left
     ((normal_subgroupOf_iff_le_normalizer le_sup_left).2
@@ -174,11 +167,11 @@ theorem false_of_lFamily_conj {S : Type} [Group S] [Finite S] {U₀ : Subgroup S
     {U : Subgroup S} (hU : QuasithinUnique.IsSylowTwoOf U ⊤) {B : Subgroup S}
     (hB : B ∈ lFamily U) (hBtop : B ≠ ⊤) {f : ↥B →* alternatingGroup (Fin 6)}
     (hf : Function.Surjective f) : False := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hU₀ hU
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hU₀ hU
   let e : S ≃* S := (MulAut.conj g).symm
   have hT' : U.map e.toMonoidHom = U₀ := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) U₀
+    exact map_symm_map_equiv (MulAut.conj g) U₀
   have hB' : B.map e.toMonoidHom ∈ lFamily U₀ := by
     have h1 := cComp_map_mulEquiv e (show B ∈ cComp (B ⊔ U) from hB)
     rw [Subgroup.map_sup, hT'] at h1
@@ -187,7 +180,7 @@ theorem false_of_lFamily_conj {S : Type} [Group S] [Finite S] {U₀ : Subgroup S
     intro htop
     apply hBtop
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   exact h _ hB' hne (f.comp (mapEquiv e B).toMonoidHom) (hf.comp (mapEquiv e B).surjective)
 
@@ -204,10 +197,6 @@ theorem card_SL_of_card_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card 
     [NeZero n] : Nat.card (SpecialLinearGroup (Fin n) F) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
   rw [Matrix.card_SL_field, hF]
   simp
-
-theorem charP_two_of_card {F : Type} [Field F] {k : ℕ} (hk : 1 ≤ k) (hF : Nat.card F = 2 ^ k) :
-    CharP F 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hk hF
 
 theorem finite_SL {F : Type} [Field F] [Finite F] (n : ℕ) :
     Finite (SpecialLinearGroup (Fin n) F) :=
@@ -266,7 +255,7 @@ theorem false_of_sl3 {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
     (hf : Function.Surjective f) : False := by
   classical
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  have : CharP F 2 := charP_two_of_card hn hF'
+  have : CharP F 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hF'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases Nat.lt_or_ge n 2 with hn2 | hn2
   ·
@@ -292,7 +281,7 @@ theorem false_of_sl3 {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
     have hU₀ : QuasithinUnique.IsSylowTwoOf
         ((unitriangular 3 F).map (MonoidHom.id (SpecialLinearGroup (Fin 3) F))) ⊤ := by
       rw [Subgroup.map_id]
-      exact hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+      exact hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
     refine false_of_lFamily_conj hU₀ (fun B hB hBtop f hf => ?_) hU hB hBtop hf
     have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q3 F j), ∀ y ∈ perfectCore (Q3 F j),
         (MonoidHom.id (SpecialLinearGroup (Fin 3) F)) x =
@@ -328,7 +317,7 @@ theorem false_of_sp4 {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
     {f : ↥B →* alternatingGroup (Fin 6)} (hf : Function.Surjective f) : False := by
   classical
   have hF' : Nat.card F = 2 ^ 2 := by rw [Nat.card_eq_fintype_card, hF]; norm_num
-  have : CharP F 2 := charP_two_of_card (by norm_num) hF'
+  have : CharP F 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two (by norm_num) hF'
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : ∃ k : ℕ, Nat.card F = 2 ^ k := ⟨2, hF'⟩
   have hK4 : ∃ s : Finset F, s.card = 4 := ⟨Finset.univ, by rw [Finset.card_univ, hF]⟩
@@ -344,7 +333,7 @@ theorem false_of_sp4 {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
       (fun j : Fin 2 => (Q2 F j).map (proj 2 F)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := F) 2 (r := 2) (by norm_num)
   have hU₀ : QuasithinUnique.IsSylowTwoOf (projUnipotent 2 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   refine false_of_lFamily_conj hU₀ (fun B hB hBtop f hf => ?_) hU hB hBtop hf
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q2 F j), ∀ y ∈ perfectCore (Q2 F j),
       proj 2 F x = proj 2 F y → x = y := fun j x _ y _ h => proj_injective_charTwo h
@@ -381,7 +370,7 @@ theorem false_of_sl_two_of_ne_top {F : Type} [Field F] [Fintype F] (hF : Fintype
   classical
   have hF' : Nat.card F = 2 := by rw [Nat.card_eq_fintype_card, hF]
   have hcardK : Nat.card F = 2 ^ 1 := by rw [hF']; norm_num
-  have : CharP F 2 := charP_two_of_card le_rfl hcardK
+  have : CharP F 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two le_rfl hcardK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : CFSG.IsQuasisimple (SpecialLinearGroup (Fin n) F) := by
     obtain rfl | rfl : n = 4 ∨ n = 5 := by omega
@@ -445,7 +434,7 @@ theorem false_of_sl_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 
   classical
   have hF' : Nat.card F = 2 := by rw [Nat.card_eq_fintype_card, hF]
   have hcardK : Nat.card F = 2 ^ 1 := by rw [hF']; norm_num
-  have : CharP F 2 := charP_two_of_card le_rfl hcardK
+  have : CharP F 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two le_rfl hcardK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_cases hBtop : B = ⊤
   · subst hBtop
@@ -462,7 +451,7 @@ theorem false_of_sl_two {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 
     exact false_of_surj_alt_six_of_simple (card_SL_ne_of_card_two hF (by omega) hn5) hg
   · obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := F) 2 (n := n) (by omega)
     have hU₀ : QuasithinUnique.IsSylowTwoOf (unitriangular n F) ⊤ :=
-      hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+      hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
     exact false_of_lFamily_conj hU₀ (fun B hB hBtop f hf =>
       false_of_sl_two_of_ne_top hF hn4 hn5 hB hBtop hf) hU hB hBtop hf
 

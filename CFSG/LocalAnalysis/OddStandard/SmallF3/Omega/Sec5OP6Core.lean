@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutQTrans
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888End4g
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -61,14 +62,6 @@ private def sec5op6_cent (H Y N : Subgroup G) (hN : ∀ h ∈ H, ∀ n ∈ N, h 
     rw [h1]
     exact hN a⁻¹ (H.inv_mem haH) _ (N.inv_mem (ha y hy))
 
-private theorem sec5op6_restrict {K M E : Subgroup G} (hEM : E ≤ M)
-    (h : (K.subgroupOf M).IsSubnormal) : (K.subgroupOf E).IsSubnormal := by
-  have hEq : (K.subgroupOf M).comap (Subgroup.inclusion hEM) = K.subgroupOf E := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  rw [← hEq]
-  exact h.comap _
-
 private theorem sec5op6_trans_normal {K A B : Subgroup G} (hKA : K ≤ A) (hAB : A ≤ B)
     (hK : (K.subgroupOf A).IsSubnormal) (hA : (A.subgroupOf B).Normal) :
     (K.subgroupOf B).IsSubnormal :=
@@ -117,7 +110,7 @@ theorem sec5op6_isSubnormal_sup {t z : G} {K Y N : Subgroup G} (ht : t * t = 1)
   have hCle : C ≤ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) :=
     le_inf inf_le_right (inf_le_left.trans hDH)
   have hA : ((K.subgroupOf D).subgroupOf (C.subgroupOf D)).IsSubnormal :=
-    aor_subnormal_subgroupOf_subgroupOf hCD hKC (sec5op6_restrict hCle hKsub)
+    aor_subnormal_subgroupOf_subgroupOf hCD hKC (aor_isSubnormal_subgroupOf_restrict hCle hKsub)
   have hNnorm : (N.subgroupOf D).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hND]
     intro n d hn hd

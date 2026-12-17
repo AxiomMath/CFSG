@@ -37,7 +37,7 @@ theorem isSolvable_of_commutator_comm {X : Type*} [Group X] (B : Subgroup X)
     (hB : ∀ x ∈ ⁅B, B⁆, ∀ y ∈ ⁅B, B⁆, x * y = y * x) : Group.IsSolvable ↥B := by
   refine ⟨⟨2, ?_⟩⟩
   have h1 : (commutator ↥B).map B.subtype = ⁅B, B⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, map_subtype_top]
+    rw [commutator_def, Subgroup.map_commutator, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
   rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff]
   refine Subgroup.commutator_le.2 fun x hx y hy => ?_
   rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]

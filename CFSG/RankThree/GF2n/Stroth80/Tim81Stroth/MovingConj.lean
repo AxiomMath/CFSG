@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.InvariantSubgroup
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.MPrime
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed
       simp only [mem_conjSubgroup, Subgroup.mem_subgroupOf]
       rfl
     rw [show bar M Q Z0 = (Z0.subgroupOf M).map (QuotientGroup.mk' (Q.subgroupOf M)) from rfl]
-    rw [CFSG.GroupTheory.map_conjSubgroup, hsub]
+    rw [LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75, hsub]
     rfl
   have hconjEq : conjSubgroup x V =
       (bar M Q (conjSubgroup g Z0)).subgroupOf (bar M Q (H0 M Z)) := by
@@ -80,7 +81,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed
       (bar M Q (H0 M Z)).subtype_injective
     calc (conjSubgroup x V).map (bar M Q (H0 M Z)).subtype
         = conjSubgroup (x : Mbar M Q) (V.map (bar M Q (H0 M Z)).subtype) :=
-          (CFSG.GroupTheory.map_conjSubgroup (bar M Q (H0 M Z)).subtype V x).symm
+          (LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 (bar M Q (H0 M Z)).subtype V x).symm
       _ = conjSubgroup (x : Mbar M Q) (bar M Q Z0) := by
           rw [Subgroup.map_subgroupOf_eq_of_le hbarZ0H]
       _ = bar M Q (conjSubgroup g Z0) := by
@@ -90,7 +91,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed
             (bar M Q (H0 M Z)).subtype := by
           rw [Subgroup.map_subgroupOf_eq_of_le hbarconjH]
   have hCNH0 : hc.CN t ≤ H0 M Z := fun y hy => hc.Rt_le_H0 t (Ctx.mem_CN.mp hy).1
-  have hQCN : Q ≤ hc.CN t := sec8_Q_le_CN hc hs.toSec5.mem
+  have hQCN : Q ≤ hc.CN t := endgO_Q_le_CN hc hs.toSec5.mem
   have hbarCNH : bar M Q (hc.CN t) ≤ bar M Q (H0 M Z) :=
     Subgroup.map_mono (f := QuotientGroup.mk' (Q.subgroupOf M))
       (Subgroup.subgroupOf_mono M hCNH0)
@@ -107,7 +108,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed
     have hzM : z ∈ M := conj_le_M hZ0M hgM hz
     have hmem : QuotientGroup.mk' (Q.subgroupOf M) ⟨z, hzM⟩ ∈ bar M Q (conjSubgroup g Z0) :=
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hz)
-    exact (mk_mem_bar_iff_sec4 hQCN ⟨z, hzM⟩).mp (hbarle hmem)
+    exact (mk_mem_bar_iff hQCN ⟨z, hzM⟩).mp (hbarle hmem)
   · intro heq
     apply hxne
     rw [hconjEq, heq]
@@ -179,7 +180,7 @@ theorem bar_Z0_subgroupOf_le_pCore_of_centreStatement
   have hVnorm : (V.subgroupOf M').Normal := Subgroup.normal_subgroupOf_of_le_normalizer hM'norm
   have hVsubp : IsPGroup 2 (V.subgroupOf M') := hVp.comap_subtype
   have hle : V.subgroupOf M' ≤ pCore 2 ↥M' :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hVnorm hVsubp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hVnorm hVsubp
   intro v hv
   exact Subgroup.mem_map.mpr ⟨⟨v, hVle hv⟩, hle (Subgroup.mem_subgroupOf.mpr hv), rfl⟩
 

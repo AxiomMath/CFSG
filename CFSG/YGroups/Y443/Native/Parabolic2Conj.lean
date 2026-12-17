@@ -1,7 +1,9 @@
 module
 
 public import CFSG.YGroups.Y443.Native.Parabolic2Gen
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckA
+import Certificates.Kernel.KDense.Y443.Tri
+public import CFSG.YGroups.Y443.Native.Parabolic2Words
+public meta import CFSG.YGroups.Y443.Native.Parabolic2Words
 
 public section
 
@@ -19,7 +21,7 @@ theorem coe_Grho : ((Grho : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) = wordLin rhoWord
 
 theorem rho_sq :
     wordLin rhoWord * wordLin rhoWord = 1 := by
-  have h := p2_a.1
+  have h := CertificateChecks.KernelKDense.Y443.cP2.1
   rw [wordLin_append] at h
   exact h
 
@@ -29,7 +31,7 @@ theorem rho_inv :
 theorem rho_comm_gL_of_mem
     {s : ℕ} (hs : s ∈ rhoGens) :
     wordLin rhoWord * gL s = gL (armSwapL s) * wordLin rhoWord := by
-  have h := p2_a.2.1 s hs
+  have h := CertificateChecks.KernelKDense.Y443.cP2.2.1 s hs
   rw [wordLin_append, wordLin_append, wordLin_Lw, wordLin_Lw] at h
   exact h
 
@@ -184,7 +186,7 @@ theorem conj_mem_Cgen_of_comm_cbarP
 
 theorem m_comm :
     wordLin mWord * wordLin omegaWord = wordLin omegaWord * wordLin rhoWord := by
-  have h := p2_a.2.2.1
+  have h := CertificateChecks.KernelKDense.Y443.cP2.2.2.1
   rw [wordLin_append, wordLin_append] at h
   exact h
 
@@ -224,7 +226,7 @@ theorem omega_conj_cbarP :
 
 theorem q_comm :
     wordLin qWord * (tStar * wordLin mWord * tStar * wordLin mWord) = tStar * wordLin qWord := by
-  have h := p2_a.2.2.2
+  have h := CertificateChecks.KernelKDense.Y443.cP2.2.2.2
   rw [wordLin_append, wordLin_append, wordLin_tWord] at h
   have hz : wordLin zmWord = tStar * wordLin mWord * tStar * wordLin mWord := by
     simp only [zmWord, mtmWord, wordLin_append, wordLin_tWord, mul_assoc]

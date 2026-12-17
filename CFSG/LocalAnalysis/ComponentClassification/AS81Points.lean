@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,8 +24,8 @@ theorem inf_eq_bot_of_mem_pointsIn {A R E : Subgroup G}
   obtain ⟨hQ₁E, x₁, rfl⟩ := h₁
   obtain ⟨hQ₂E, x₂, rfl⟩ := h₂
   set K := centralizer (A : Set G)
-  have hR₁ := AschbacherTheorem3.isSylowOf_rightConjugate hR x₁
-  have hR₂ := AschbacherTheorem3.isSylowOf_rightConjugate hR x₂
+  have hR₁ := RankTwoSporadic.J2End.isSylowOf_conj hR x₁
+  have hR₂ := RankTwoSporadic.J2End.isSylowOf_conj hR x₂
   have hKx : rightConjugate (rightConjugate K (x₂ * x₁⁻¹)) x₁ = rightConjugate K x₂ := by
     rw [rightConjugate_mul, inv_mul_cancel_right]
   by_cases hy : x₂ * x₁⁻¹ ∈ normalizer (K : Set G)
@@ -40,14 +45,8 @@ theorem inf_eq_bot_of_mem_pointsIn {A R E : Subgroup G}
     have hodd' : Odd (Nat.card (rightConjugate K x₁ ⊓ rightConjugate K x₂ : Subgroup G)) := by
       rw [← hKx, ← AschbacherTheorem3.rightConjugate_inf, rightConjugate_card]
       exact hodd
-    exact two_subgroup_of_odd_eq_bot _ _ (hR₁.isPGroup.to_le inf_le_left) hodd'
+    exact two_in_odd_eq_bot _ _ (hR₁.isPGroup.to_le inf_le_left) hodd'
       (inf_le_inf hR₁.le hR₂.le)
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {n : G} (hH : n ∈ normalizer (H : Set G))
-    (hK : n ∈ normalizer (K : Set G)) : n ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
 
 omit [Finite G] in
 theorem self_mem_pointsIn {R E : Subgroup G} (hRE : R ≤ E) : R ∈ pointsIn R E :=
@@ -70,8 +69,8 @@ omit [Finite G] in
 theorem eq_inf_sup_of_le_sup (hRA : R ≤ centralizer (A : Set G)) (hRE : R ≤ E)
     (hEAR : E ≤ A ⊔ R) : E = (E ⊓ A) ⊔ R := by
   refine le_antisymm (fun e he => ?_) (sup_le inf_le_left hRE)
-  obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hRE hEAR he
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hr)
+  obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hRE hEAR he
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hr)
 
 theorem card_eq_card_inf_mul (hRA : R ≤ centralizer (A : Set G)) (hRE : R ≤ E)
     (hEAR : E ≤ A ⊔ R) (hRA1 : R ⊓ A = ⊥) : Nat.card E = Nat.card (E ⊓ A : Subgroup G) * Nat.card R := by
@@ -135,7 +134,7 @@ theorem exists_mem_rightConjugate_of_not_mem {Q₀ : Subgroup G} (hQ₀ : Q₀ �
     e ∈ R ∨ ∃ n ∈ A ⊓ normalizer ((E ⊓ A : Subgroup G) : Set G),
       e ∈ rightConjugate Q₀ n⁻¹ := by
   have hRA : R ≤ centralizer (A : Set G) := hR.le
-  obtain ⟨h, hh, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hRE hEAR he
+  obtain ⟨h, hh, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hRE hEAR he
   by_cases hh1 : h = 1
   · left
     rw [hh1, one_mul]
@@ -191,7 +190,7 @@ theorem exists_eq_rightConjugate_of_mem_pointsIn {Q₀ : Subgroup G} (hQ₀ : Q�
   have hnN : n⁻¹ ∈ normalizer (E : Set G) := by
     refine (normalizer (E : Set G)).inv_mem ?_
     rw [eq_inf_sup_of_le_sup hRA hRE hEAR]
-    exact mem_normalizer_sup hn.2 (Subgroup.centralizer_le_normalizer _
+    exact mem_normalizer_sup_of_mem hn.2 (Subgroup.centralizer_le_normalizer _
       (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRA hr) n hn.1).symm))
   by_contra hne
   have := inf_eq_bot_of_mem_pointsIn hA hR hcomm hQ (rightConjugate_mem_pointsIn hQ₀ hnN) hne
@@ -225,7 +224,7 @@ theorem card_pointsIn {Q₀ : Subgroup G} (hQ₀ : Q₀ ∈ pointsIn R E) (hQ₀
     · have hnN : n⁻¹ ∈ normalizer (E : Set G) := by
         refine (normalizer (E : Set G)).inv_mem ?_
         rw [eq_inf_sup_of_le_sup hRA hRE hEAR]
-        exact mem_normalizer_sup hn.2 (Subgroup.centralizer_le_normalizer _
+        exact mem_normalizer_sup_of_mem hn.2 (Subgroup.centralizer_le_normalizer _
           (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hRA hr) n hn.1).symm))
       exact ⟨_, rightConjugate_mem_pointsIn hQ₀ hnN, hen⟩
   set ptsF : Finset (Subgroup G) := (pointsIn R E).toFinite.toFinset

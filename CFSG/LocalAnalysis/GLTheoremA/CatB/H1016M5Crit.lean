@@ -44,7 +44,7 @@ theorem twoLocalRankCriterion_holds : TwoLocalRankCriterion := by
   intro X _ _ p k m hp hp2 hm h1 h2
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine glaTwoLocalRank_le_of_card_le hp fun R E hR hR2 hER hE => ?_
+  refine twoLocalRank_le_of_elemAbelian_bound hp fun R E hR hR2 hER hE => ?_
   by_contra hlt
   push Not at hlt
   have hEne : E ≠ ⊥ := by

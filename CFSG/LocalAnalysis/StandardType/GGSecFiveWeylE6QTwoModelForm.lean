@@ -49,8 +49,6 @@ theorem e6ModelForm_sub_right (x y y' : Fin Tag.E6.rank → ZMod 3) :
 theorem cartanE_six_symm (i j : Fin Tag.E6.rank) : CartanMatrix.E 6 i j = CartanMatrix.E 6 j i := by
   fin_cases i <;> fin_cases j <;> decide
 
-theorem cartan_six_eq : Tag.cartan .E6 = CartanMatrix.E 6 := cartanE_eq 6
-
 private theorem e6ModelCol_diag (i : Fin Tag.E6.rank) : e6ModelCol i i = 2 := by
   unfold e6ModelCol
   fin_cases i <;> decide
@@ -65,7 +63,7 @@ theorem adRefl_eq (i : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ZMod 3) :
     TableBExc.E6Three.adRefl .E6 3 i x = x - x i • e6ModelCol i := by
   funext j
   simp only [TableBExc.E6Three.adRefl, e6ModelCol, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  rw [show (Tag.cartan .E6 i j : ℤ) = CartanMatrix.E 6 i j from by rw [cartan_six_eq],
+  rw [show (Tag.cartan .E6 i j : ℤ) = CartanMatrix.E 6 i j from by rw [CFSG.LieType.Steinberg.Minuscule.cartan_E6],
     cartanE_six_symm j i]
 
 theorem adRefl_fixed_iff (i : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ZMod 3) :

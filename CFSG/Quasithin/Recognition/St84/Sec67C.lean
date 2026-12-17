@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.DedekindNormalizer
 public import CFSG.Quasithin.Recognition.St84.Sec67A
 
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6TorusCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -60,7 +63,7 @@ theorem Ki_zero_inf_one_eq_bot (hb : ¬ X.Z 0 ≤ X.Gi 3) (hc : CharTwoStab (V :
     have : Finite ↥(X.Z 0) :=
       finite_of_le_stabilizer X.hyp (H := X.Z 0) (X.Z_le_Gi 0)
     have hZ0pg : IsPGroup 2 (X.Z 0) :=
-      (pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hZ0pg
     have hdvd : orderOf k ∣ 2 ^ n := by
       rw [← hn]
@@ -134,7 +137,7 @@ private theorem K_mul_comm (hbZ : ¬ X.Z 0 ≤ X.Gi 3)
 
 private theorem Ktwo_eq_Ki_two : X.Ktwo = X.Ki 2 := by
   have hτK : conjSub X.τ X.K = X.K :=
-    CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer X.τ_norm
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' X.τ_norm
   have hτL : conjSub X.τ (X.L 0) = X.L 2 := by
     simpa using (X.L_add 1 0).symm
   change conjSub X.τ (X.K ⊓ X.L 0) = X.K ⊓ X.L 2
@@ -156,7 +159,7 @@ private theorem exists_unique_fixed_neighbor_of_two_element {t : G}
   have htG1 : t ∈ X.Gi 1 := (Subgroup.mem_inf.mp ht).2
   have htL1 : t ∈ X.L 1 := by
     obtain ⟨m, hm⟩ := htpow
-    exact le_oTwoPrime_of_isPGroup (isPGroup_zpowers_of_pow_two hm)
+    exact le_oTwoPrime_of_isPGroup (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hm)
       (Subgroup.zpowers_le.mpr htG1) (Subgroup.mem_zpowers t)
   have htQ : t ∉ X.Q 1 := by
     intro htQ
@@ -167,7 +170,7 @@ private theorem exists_unique_fixed_neighbor_of_two_element {t : G}
     have h20 : X.vert 2 = X.vert 0 := ht02.symm.trans hfix0
     exact (by norm_num : (2 : ℤ) ≠ 0) (X.vert_injective h20)
   have hP2 : IsPGroup 2 ((Subgroup.zpowers t).subgroupOf (X.L 1)) :=
-    (isPGroup_zpowers_of_pow_two htpow.choose_spec).comap_subtype
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two htpow.choose_spec).comap_subtype
   obtain ⟨S, hSle⟩ := hP2.exists_le_sylow
   have hxS : (⟨t, htL1⟩ : ↥(X.L 1)) ∈ (S : Subgroup ↥(X.L 1)) :=
     hSle (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers t))
@@ -251,7 +254,7 @@ private theorem Ki_zero_fixes_of_centralizes
 
 private theorem exists_pow_two_of_sq_mem_skP {t : G} (ht2 : t ^ 2 ∈ X.skP X.QT) :
     ∃ m : ℕ, t ^ 2 ^ m = 1 := by
-  have hP : IsPGroup 2 (X.skP X.QT) := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+  have hP : IsPGroup 2 (X.skP X.QT) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   obtain ⟨k, hk⟩ := IsPGroup.exists_pow_pow_eq_one hP (⟨t ^ 2, ht2⟩ : ↥(X.skP X.QT))
   refine ⟨k + 1, ?_⟩
   have hk' : (t ^ 2) ^ 2 ^ k = 1 := by
@@ -329,9 +332,9 @@ private theorem Ki_zero_commutator_Q_zero_le_of_L1
   have hyL0 : y ∈ X.L 0 := hyL0Ki.1
   have hyG0 : y ∈ X.Gi 0 := X.L_le_Gi 0 hyL0
   have hconjK : conjSub y (X.Ki 0) = X.Ki 0 :=
-    CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer hyL0Ki.2
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' hyL0Ki.2
   have hconjQ : conjSub y (X.Q 0) = X.Q 0 :=
-    CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0) hyG0)
   have hconjV : conjSub y X.Vone ≤ X.VnegOne := X.conjSub_Vone_le_VnegOne hyG0 hy_move
   have hKB' : ⁅X.Ki 0, conjSub y X.VA⁆ ≤ X.Q 1 ⊓ X.Q (-1) := by
@@ -349,7 +352,7 @@ private theorem Ki_zero_commutator_Q_zero_le_of_L1
       rw [conjSub_conjSub_inv]
     rw [h3]
     have hAconj_inv : conjSub y⁻¹ (X.Q 1 ⊓ X.Q (-1)) = X.Q 1 ⊓ X.Q (-1) :=
-      CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer'
         (hAnorm ((X.Gi 0).inv_mem hyG0))
     refine (conjSub_mono y⁻¹ h2).trans ?_
     rw [hAconj_inv]
@@ -547,7 +550,7 @@ private theorem false_of_centralizes_Ki_zero
     exact le_sup_of_le_right le_rfl
   have hAH : A ≤ H := le_inf hAQ0 inf_le_right
   have hQ1L0 : X.Q 1 ≤ X.L 0 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
       ((X.Q_le_Gi_adj 1).trans inf_le_left)
   have h1 : X.Q 0 ⊓ X.Q 1 ≤ Subgroup.normalizer (H : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_right.mpr
@@ -630,7 +633,7 @@ theorem Ki_zero_le_Lst (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G s)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0)))
   have hELst : X.E X.QT 0 ≤ X.Lst X.QT 0 := by
     rw [X.E_eq_pCoreOf hU]
-    exact le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.normGi X.QT 0))
+    exact le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.normGi X.QT 0))
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.normGi X.QT 0))
   have hK0M : X.Ki 0 ≤ X.normGi X.QT 0 :=
     le_inf ((inf_le_left : X.Ki 0 ≤ X.K).trans X.K_le_normalizer_QT)
@@ -640,7 +643,7 @@ theorem Ki_zero_le_Lst (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ G s)
   have hzM : z ∈ X.normGi X.QT 0 := hK0M hz
   have hLM : X.L 0 ⊓ X.normGi X.QT 0 = X.Lst X.QT 0 := by
     rw [hL0, inf_comm,
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer (S := X.Lst X.QT 0)
+      inf_sup_eq_sup_inf_of_le (S := X.Lst X.QT 0)
         (U := X.normGi X.QT 0)
         (T := X.Q 0) (oTwoPrime_le _) hLstQ0]
     rw [inf_comm (X.normGi X.QT 0) (X.Q 0), ← X.E_eq_Q_inf_normGi X.QT 0, sup_eq_left.mpr hELst]
@@ -665,7 +668,7 @@ private theorem commutator_Ktwo_QT_eq_bot (hGT : Even (Nat.card X.GT))
   have h0 : ⁅X.Ki 0, X.QT⁆ = ⊥ :=
     X.commutator_Ki_zero_QT_eq_bot hGT hs hodd h5 hX hn0
   have hτQ : conjSub X.τ X.QT = X.QT :=
-    CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer X.tau_mem_normalizer_QT
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' X.tau_mem_normalizer_QT
   have h : ⁅X.Ktwo, X.QT⁆ = conjSub X.τ ⁅X.Ki 0, X.QT⁆ := by
     rw [← conjSub_commutator X.τ (X.Ki 0) X.QT, hτQ]
     rfl
@@ -687,7 +690,7 @@ theorem R_ne_bot (hb : ¬ X.Z 0 ≤ X.Gi 3) (hc : CharTwoStab (V := V) (G := G))
   have htKi2 : conjSub t (X.Ki 0) = X.Ktwo := by
     rw [X.Ktwo_eq_Ki_two]
     have hK : conjSub t X.K = X.K :=
-      CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer htK
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' htK
     have hG : conjSub t (X.Gi 0) = X.Gi 2 := by
       rw [← stabilizer_smul_eq_conjSub t (X.vert 0), ht02]
     have hL : conjSub t (X.L 0) = X.L 2 := by
@@ -790,7 +793,7 @@ private theorem commutator_L_le_Q_of_commutator_edgeSylow_le (j : ℤ)
     (X.commutator_mem_Q_of_fixes_neighbors j (X.K_le_Gi j hhK) hfix l hl)
 
 private theorem K_le_normalizer_VA : X.K ≤ Subgroup.normalizer (X.VA : Set G) :=
-  CFSG.Quasithin.F7.le_normalizer_inf
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
     ((X.K_le_Gi 1).trans X.Gi_one_le_normalizer_Vone)
     ((X.K_le_Gi 0).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0)))
 
@@ -803,7 +806,7 @@ private theorem E_le_Q_neg_one (hGT : Even (Nat.card X.GT))
     X.E X.QT 0 ≤ X.Q (-1) := by
   refine le_pCoreOf_of_isPGroup_fixes_two X.hyp ?_ ?_ (by simpa using (X.adj (-2)).symm)
     (by simpa using X.adj (-1)) ?_ ?_ ?_
-  · exact (pCoreOf_isPGroup' (X.Gi 0)).to_le inf_le_left
+  · exact (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le inf_le_left
   · intro e he
     exact X.mem_Gi_of_between (m := -2) (r := 0) (k := -1)
       (X.E_QT_le_Gi_two hGT hs hodd h5 hX he).2
@@ -903,7 +906,7 @@ theorem commutator_L_neg_two_R_le (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hZ1Qm1 : X.Z 1 ≤ X.Q (-1) := by
     refine le_pCoreOf_of_isPGroup_fixes_two X.hyp ?_ hZ1Gm1
       (by simpa using (X.adj (-2)).symm) (by simpa using X.adj (-1)) ?_ ?_ ?_
-    · exact (pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)
+    · exact (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)
     · intro h
       have := X.vert_injective h
       norm_num at this

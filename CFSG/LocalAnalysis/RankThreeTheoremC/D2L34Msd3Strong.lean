@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

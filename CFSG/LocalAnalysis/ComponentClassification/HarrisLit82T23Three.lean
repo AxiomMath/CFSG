@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -31,7 +34,7 @@ theorem slTwo_of_diag (hGA : TBLit.GriessMultipliersAllModels) {t : M} (ht : ord
     (AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQq)
   have hker : φ.ker ≤ center (↥K₀ ⧸ pPrimeCore 2 ↥K₀) := by
-    rcases Quasisimple.normal_le_center_or_eq_top hQo φ.ker with hc | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQo φ.ker with hc | htop
     · exact hc
     · exfalso
       have : Nontrivial (↥(centralizerResidual (K₀ ⊔ K₀.map (MulAut.conj t).toMonoidHom) t) ⧸
@@ -49,7 +52,7 @@ theorem slTwo_of_diag (hGA : TBLit.GriessMultipliersAllModels) {t : M} (ht : ord
   obtain ⟨e⟩ := LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hQq φ hφ hker
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥K₀
   have hm : Blueprint.LieModel (↥K₀ ⧸ Open.fusionZStar ↥K₀) .PSL 2 p k :=
-    GSThmB.OddQuot.lieModel_of_equiv (eZ.trans e).symm hBm
+    Blueprint.LieModel.of_mulEquiv (eZ.trans e).symm hBm
   have hc : center (↥K₀ ⧸ pPrimeCore 2 ↥K₀) ≠ ⊥ := by
     intro hbot
     have hinj : Function.Injective φ := by
@@ -95,7 +98,7 @@ theorem mem_sup_of_mk_mem {K : Subgroup M} {x : M} (hx : barMk M x ∈ K.map (ba
     rw [← QuotientGroup.eq]
     exact hyx
   rw [show x = y * (y⁻¹ * x) by group]
-  exact mul_mem (mem_sup_left hy) (mem_sup_right h1)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right h1)
 
 theorem mem_of_mk_mem {K : Subgroup M} (hK : IsTwoComponent K) {x : M}
     (hx : barMk M x ∈ K.map (barMk M)) (hxx : x * x = 1) : x ∈ K :=
@@ -188,7 +191,7 @@ theorem harris82Theorem3SLTwo_of
     have h2 : barMk _ w' ∈ (K₀ ⊔ K₁).map (barMk ↥(centralizer ({w} : Set G))) :=
       ⟨w', h1, rfl⟩
     rwa [Subgroup.map_sup] at h2
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm hwY
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm hwY
   have hwc : ∀ y : barQ ↥(centralizer ({w} : Set G)), y * barMk _ w' = barMk _ w' * y := by
     intro y
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective _ y
@@ -296,8 +299,8 @@ theorem harris82Theorem3SLTwo_of
     isMTypeSchur_of_surjective hGO hp hp2 g₂ hg₂ hg₂k hJ₂c.2.2.1 hY₁q hY₁O hY₁Z hY₁m
   obtain ⟨eZ₁⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective g₁ hg₁ hg₁k
   have hmJ₁ : Blueprint.LieModel (↥J₁ ⧸ Open.fusionZStar ↥J₁) .PSL 2 p k :=
-    GSThmB.OddQuot.lieModel_of_equiv (eZ₁.trans (QuotientGroup.quotientMulEquivOfEq
-      (fusionZStar_eq_center_of_pPrimeCore_eq_bot hY₀O))).symm hY₀m
+    Blueprint.LieModel.of_mulEquiv (eZ₁.trans (QuotientGroup.quotientMulEquivOfEq
+      (N36.fusionZStar_eq_center hY₀O))).symm hY₀m
   have hk₀w : (k₀ : G) ≠ w := by
     intro h
     apply hb1
@@ -305,7 +308,7 @@ theorem harris82Theorem3SLTwo_of
     rw [← hz₂b, h1, hw'w', map_one]
   have hck : w * (k₀ : G) = (k₀ : G) * w := (mem_centralizer_singleton_iff.mp k₀.2).symm
   have hV := Lemma47.fourGroup_closure_pair hw2 hk₀2 hk₀w hck
-  have hCV := Lemma47.centralizer_closure_pair w (k₀ : G)
+  have hCV := centralizer_closure_pair_eq_inf w (k₀ : G)
   have hk₀V : (k₀ : G) ∈ (closure {w, (k₀ : G)} : Subgroup G) :=
     subset_closure (Set.mem_insert_of_mem _ rfl)
   have hwkV : w * (k₀ : G) ∈ (closure {w, (k₀ : G)} : Subgroup G) :=

@@ -164,15 +164,6 @@ theorem ggNbrLSideUni_dich (hDet : GGNbrLSideClsDet)
   exact ggNbrLSideUni_noPSL3 hDet hO hτ hj hτQ hK hd hsplit A hσ hA3 hAns M hMcomp hF4
     (eP.symm.trans (eS.trans eJ))
 
-theorem ggNbrLSideUni_split_twA {ℓ n : ℕ} (h : LargeEvenSplit 3 ⟨.twA, ℓ, n⟩) :
-    3 ∣ 2 ^ n + 1 := by
-  rcases h with ⟨hu, -⟩ | ⟨-, -, h3⟩ | ⟨h, -⟩ | ⟨hn, -⟩
-  · exact absurd hu (by simp [LargeEvenUntwisted])
-  · exact h3
-  · rcases h with h | h <;> simp at h
-  · subst hn
-    norm_num
-
 theorem ggNbrLSideUnitaryData_holds (hDet : GGNbrLSideClsDet)
     (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput) :
     GGNbrLSideUnitaryData := by

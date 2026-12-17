@@ -34,7 +34,7 @@ theorem item434LayerRanks_of_narrow (h1 : Item4_1LargePrime) (h2 : Item4_1ThreeC
   obtain ⟨H₁, g, hg, hdvd⟩ := exists_layer_section f hf
   have hH : SectionFourHyp H :=
     ⟨CFSG.SectionRank.K_group_section_closure_inCatalog hG₀.kGroup H ⊥ QuotientGroup.quotientBot,
-      (evenRank_subgroup_le H).trans hG₀.evenRank_le,
+      (PartOne.Sec9A.evenRank_subgroup_le H).trans hG₀.evenRank_le,
       fun p hp h3 => (localRank_subgroup_le hp H).trans_lt (hG₀.localRank_lt p hp h3)⟩
   have e : H₁ ⧸ g.ker ≃* layer G := QuotientGroup.quotientKerEquivOfSurjective g hg
   have hq := hc.isQuasisimple

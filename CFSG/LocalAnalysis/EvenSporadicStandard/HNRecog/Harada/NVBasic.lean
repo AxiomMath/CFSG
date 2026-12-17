@@ -3,8 +3,11 @@ module
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -54,20 +57,11 @@ theorem mem_V_iff (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z = z * t) {x : G}
     · rw [h]
       exact one_mem _
     · rw [h]
-      exact mem_sup_left (mem_zpowers t)
+      exact Subgroup.mem_sup_left (mem_zpowers t)
     · rw [h]
-      exact mem_sup_right (mem_zpowers z)
+      exact Subgroup.mem_sup_right (mem_zpowers z)
     · rw [h]
       exact mul_mem_sup (mem_zpowers t) (mem_zpowers z)
-
-private lemma conj_eq_self_iff_comm {g y : G} : g * y * g⁻¹ = y ↔ g * y = y * g := by
-  constructor
-  · intro h
-    calc g * y = (g * y * g⁻¹) * g := by group
-      _ = y * g := by rw [h]
-  · intro h
-    rw [h]
-    group
 
 private lemma conj_mem_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z = z * t) {g x : G}
     (hgz : g * z * g⁻¹ = z) (hgt : g * t * g⁻¹ = t ∨ g * t * g⁻¹ = t * z)
@@ -79,11 +73,11 @@ private lemma conj_mem_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z = z * t) 
   · rw [hx]
     rcases hgt with hgt | hgt
     · rw [hgt]
-      exact mem_sup_left (mem_zpowers t)
+      exact Subgroup.mem_sup_left (mem_zpowers t)
     · rw [hgt]
       exact mul_mem_sup (mem_zpowers t) (mem_zpowers z)
   · rw [hx, hgz]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   · rw [hx]
     have hconj : g * (t * z) * g⁻¹ = (g * t * g⁻¹) * (g * z * g⁻¹) := by group
     rw [hconj]
@@ -91,7 +85,7 @@ private lemma conj_mem_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z = z * t) 
     · rw [hgt, hgz]
       exact mul_mem_sup (mem_zpowers t) (mem_zpowers z)
     · rw [hgt, hgz, mul_assoc, ← pow_two, hz, mul_one]
-      exact mem_sup_left (mem_zpowers t)
+      exact Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem mem_normalizer_V_of_conj (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z = z * t) {g : G}
     (hgz : g * z * g⁻¹ = z) (hgt : g * t * g⁻¹ = t ∨ g * t * g⁻¹ = t * z) :
@@ -102,7 +96,7 @@ theorem mem_normalizer_V_of_conj (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z =
   · intro hx
     exact conj_mem_V ht hz hc hgz hgt hx
   · intro hx
-    have hcomm : g * z = z * g := conj_eq_self_iff_comm.mp hgz
+    have hcomm : g * z = z * g := conj_eq_iff_mul_eq.mp hgz
     have hgz' : g⁻¹ * z * (g⁻¹)⁻¹ = z := by
       calc g⁻¹ * z * (g⁻¹)⁻¹ = g⁻¹ * (z * g) := by group
         _ = g⁻¹ * (g * z) := by rw [hcomm]
@@ -110,7 +104,7 @@ theorem mem_normalizer_V_of_conj (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z =
     have hgt' : g⁻¹ * t * (g⁻¹)⁻¹ = t ∨ g⁻¹ * t * (g⁻¹)⁻¹ = t * z := by
       rcases hgt with h | h
       · left
-        have hcommt : g * t = t * g := conj_eq_self_iff_comm.mp h
+        have hcommt : g * t = t * g := conj_eq_iff_mul_eq.mp h
         calc g⁻¹ * t * (g⁻¹)⁻¹ = g⁻¹ * (t * g) := by group
           _ = g⁻¹ * (g * t) := by rw [hcommt]
           _ = t := by rw [inv_mul_cancel_left]
@@ -136,7 +130,7 @@ theorem normalizer_V_le_centralizer_z (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t 
   intro n hn
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hzV : n * z * n⁻¹ ∈ zpowers t ⊔ zpowers z :=
-    (Subgroup.mem_set_normalizer_iff.mp hn z).mp (mem_sup_right (mem_zpowers z))
+    (Subgroup.mem_set_normalizer_iff.mp hn z).mp (Subgroup.mem_sup_right (mem_zpowers z))
   rw [mem_V_iff ht hz hc] at hzV
   rcases hzV with h | h | h | h
   · have hz1 : z = 1 := by
@@ -148,7 +142,7 @@ theorem normalizer_V_le_centralizer_z (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t 
     rw [hz1]
     simp
   · exact absurd (IsConj.symm (isConj_iff.mpr ⟨n, h⟩)) hzt
-  · exact conj_eq_self_iff_comm.mp h
+  · exact conj_eq_iff_mul_eq.mp h
   · exact absurd (htz.trans (isConj_iff.mpr ⟨n, h⟩).symm) hzt
 
 theorem conj_t_of_mem_normalizer_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z = z * t)
@@ -156,7 +150,7 @@ theorem conj_t_of_mem_normalizer_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t * z
     (hn : n ∈ normalizer ((zpowers t ⊔ zpowers z : Subgroup G) : Set G)) :
     n * t * n⁻¹ = t ∨ n * t * n⁻¹ = t * z := by
   have htV : n * t * n⁻¹ ∈ zpowers t ⊔ zpowers z :=
-    (Subgroup.mem_set_normalizer_iff.mp hn t).mp (mem_sup_left (mem_zpowers t))
+    (Subgroup.mem_set_normalizer_iff.mp hn t).mp (Subgroup.mem_sup_left (mem_zpowers t))
   rw [mem_V_iff ht hz hc] at htV
   rcases htV with h | h | h | h
   · left
@@ -182,8 +176,8 @@ theorem normalizer_V_inf_centralizer_t (ht : t ^ 2 = 1) (hz : z ^ 2 = 1) (hc : t
   · intro n hn
     refine ⟨?_, hn.1⟩
     refine mem_normalizer_V_of_conj ht hz hc ?_ (Or.inl ?_)
-    · exact conj_eq_self_iff_comm.mpr (Subgroup.mem_centralizer_singleton_iff.mp hn.2)
-    · exact conj_eq_self_iff_comm.mpr (Subgroup.mem_centralizer_singleton_iff.mp hn.1)
+    · exact conj_eq_iff_mul_eq.mpr (Subgroup.mem_centralizer_singleton_iff.mp hn.2)
+    · exact conj_eq_iff_mul_eq.mpr (Subgroup.mem_centralizer_singleton_iff.mp hn.1)
 
 theorem conj_mem_centralizer_of_mem_normalizer_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 1)
     (hc : t * z = z * t) (hzt : ¬ IsConj t z) (htz : IsConj t (t * z)) {n c : G}
@@ -194,7 +188,7 @@ theorem conj_mem_centralizer_of_mem_normalizer_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 
   have hcz' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcz
   have hct' : c * t = t * c := Subgroup.mem_centralizer_singleton_iff.mp hct
   have hz' : n⁻¹ * z * n = z := by
-    have := conj_eq_self_iff_comm.mpr (Subgroup.mem_centralizer_singleton_iff.mp
+    have := conj_eq_iff_mul_eq.mpr (Subgroup.mem_centralizer_singleton_iff.mp
       (normalizer_V_le_centralizer_z ht hz hc hzt htz (inv_mem hn)))
     simpa [inv_inv] using this
   have ht' : n⁻¹ * t * n = t ∨ n⁻¹ * t * n = t * z := by
@@ -202,27 +196,27 @@ theorem conj_mem_centralizer_of_mem_normalizer_V (ht : t ^ 2 = 1) (hz : z ^ 2 = 
     simpa [inv_inv] using this
   have hc_nzn : c * (n⁻¹ * z * n) * c⁻¹ = n⁻¹ * z * n := by
     rw [hz']
-    exact conj_eq_self_iff_comm.mpr hcz'
+    exact conj_eq_iff_mul_eq.mpr hcz'
   have hctz : c * (t * z) = (t * z) * c := by
     rw [← mul_assoc, hct', mul_assoc, hcz', ← mul_assoc]
   have hc_ntn : c * (n⁻¹ * t * n) * c⁻¹ = n⁻¹ * t * n := by
     rcases ht' with h | h
     · rw [h]
-      exact conj_eq_self_iff_comm.mpr hct'
+      exact conj_eq_iff_mul_eq.mpr hct'
     · rw [h]
-      exact conj_eq_self_iff_comm.mpr hctz
+      exact conj_eq_iff_mul_eq.mpr hctz
   have hz_n : n * z * n⁻¹ = z :=
-    conj_eq_self_iff_comm.mpr (Subgroup.mem_centralizer_singleton_iff.mp
+    conj_eq_iff_mul_eq.mpr (Subgroup.mem_centralizer_singleton_iff.mp
       (normalizer_V_le_centralizer_z ht hz hc hzt htz hn))
   refine ⟨?_, ?_⟩
   · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (conj_eq_self_iff_comm.mp (by
+      (conj_eq_iff_mul_eq.mp (by
         calc (n * c * n⁻¹) * t * (n * c * n⁻¹)⁻¹
             = n * (c * (n⁻¹ * t * n) * c⁻¹) * n⁻¹ := by group
           _ = n * (n⁻¹ * t * n) * n⁻¹ := by rw [hc_ntn]
           _ = t := by group))
   · exact Subgroup.mem_centralizer_singleton_iff.mpr
-      (conj_eq_self_iff_comm.mp (by
+      (conj_eq_iff_mul_eq.mp (by
         calc (n * c * n⁻¹) * z * (n * c * n⁻¹)⁻¹
             = n * (c * (n⁻¹ * z * n) * c⁻¹) * n⁻¹ := by group
           _ = n * (n⁻¹ * z * n) * n⁻¹ := by rw [hc_nzn]

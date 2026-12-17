@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZQ
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CF
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -43,11 +49,11 @@ theorem eq_one_of_centralizes_mod {X : Subgroup G} {F : Type} [Field F] [Finite 
     have h3 : (z : G) ∈ pCoreOf 2 X := by
       rw [hzv]
       exact (pCoreOf 2 X).inv_mem h2
-    exact (C10P34.mem_pCoreOf_iff z.2).mp h3
-  rw [center_sl2_eq_bot, Subgroup.mem_bot, ← map_one e, e.injective.eq_iff,
+    exact (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff z.2).mp h3
+  rw [center_SL2_eq_bot', Subgroup.mem_bot, ← map_one e, e.injective.eq_iff,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hc
-  have hyO := (C10P34.mem_pCoreOf_iff hyX).mpr hc
-  exact eq_one_of_mem_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) hyO hyo
+  have hyO := (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff hyX).mpr hc
+  exact F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) hyO hyo
 
 omit [Finite G] in
 theorem nonempty_quot_of_isLin2Type {X : Subgroup G} {n : ℕ} (h : IsLin2Type X n) :
@@ -68,7 +74,7 @@ theorem blk_map_conj {X : Subgroup G} {n : ℕ} (t : G)
   ⟨(Lin2.isShort2_map_equiv_iff (MulAut.conj t) X).mpr h.1,
     (Lin2.isLin2Type_map_equiv_iff (MulAut.conj t) X n).mpr h.2.1,
     by rw [Lin2.blockZ_map_equiv, h.2.2.1, Subgroup.map_bot],
-    by rw [Lin2.blockQ_map_equiv, Lin2.blockU_map_equiv, h.2.2.2]⟩
+    by rw [Lin2.blockQ_map_equiv, A5.blockU_map_equiv, h.2.2.2]⟩
 
 theorem exists_noncomm_of_mem_cComp {X Y : Subgroup G} (hY : Y ∈ cComp X) :
     ∃ a ∈ Y, ∃ b ∈ Y, a * b ≠ b * a := by
@@ -162,9 +168,9 @@ theorem false : False := by
     intro g hg hgL
     have hc := H13.LocDbl.map_conj_mem_cComp hLp (Subgroup.le_normalizer hg)
     have hle : L₂ ≤ Lp.map (MulAut.conj g).toMonoidHom := by
-      rw [← A38.map_conj_eq_iff.mpr hgL]
+      rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hgL]
       exact Subgroup.map_mono hL₂Lp
-    exact A38.map_conj_eq_iff.mp (Vol2Native.lemma_1_2_4_unique hloc c.h37 hM₁O hL₂F hLp hc
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (Vol2Native.lemma_1_2_4_unique hloc c.h37 hM₁O hL₂F hLp hc
       hL₂Lp hle).symm
   have hBN : bOne L₁ T b ≤ Subgroup.normalizer (Lp : Set G) := by
     rw [d.B₁_eq]
@@ -232,7 +238,7 @@ theorem false : False := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨hE3, hE3c⟩ := exists_elemAbelian_sup_zpowers hEab hxo (fun e he =>
     Subgroup.mem_centralizer_iff.mp (hBC hxB) e (hEL he)) hxE
-  have h3 : 3 ≤ CFSG.Open.pRank p M₁ := le_pRank hp
+  have h3 : 3 ≤ CFSG.Open.pRank p M₁ := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp
     (sup_le (hEL.trans (le_of_mem_cComp hLp)) (Subgroup.zpowers_le.mpr (B₁_le_M₁ hxB))) hE3
     (by rw [hE3c, hEc]; ring)
   have h2 : CFSG.Open.pRank p M₁ ≤ 2 := pRank_le_two_of_pCoreOf_ne_bot c.hyp.fsu.qtke hM₁O hp hp2

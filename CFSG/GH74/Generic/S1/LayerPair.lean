@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S1.BlkSplit
 public import CFSG.GH74.Generic.S45.PumpC1
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.Generic.S1.SymLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,24 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] {S : Subgroup (GL (Fin 4) F)}
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] {S : Subgroup (GL (Fin 4) F)}
-
-theorem commutator_sup_self {X : Type*} [Group X] {A B : Subgroup X} (hA : ⁅A, A⁆ = A)
-    (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  apply le_antisymm
-  · exact Subgroup.commutator_le_self _
-  · refine sup_le ?_ ?_
-    · calc A = ⁅A, A⁆ := hA.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-    · calc B = ⁅B, B⁆ := hB.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
-theorem quasisimple_not_commutative {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ¬ ∀ a b : Q, a * b = b * a := by
-  intro h
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])
 
 theorem eq_or_eq_of_normal_sup {X : Type*} [Group X] [Finite X] {B J N : Subgroup X}
     (hBJ : ∀ b ∈ B, ∀ j ∈ J, b * j = j * b) (hBq : IsQuasisimple ↥B) (hJq : IsQuasisimple ↥J)
@@ -69,7 +53,7 @@ theorem eq_or_eq_of_normal_sup {X : Type*} [Group X] [Finite X] {B J N : Subgrou
     have := (Subgroup.subgroupOf_inj).1 h2
     rwa [inf_eq_left.2 hNW, inf_eq_left.2 hJW] at this
   exfalso
-  refine quasisimple_not_commutative (Q := ↥(N.subgroupOf W)) hNc.1 fun a b => ?_
+  refine Quasithin.Insp9.qs_not_commutative (Q := ↥(N.subgroupOf W)) hNc.1 fun a b => ?_
   have hcB : N.subgroupOf W ≤ centralizer ((B.subgroupOf W : Subgroup ↥W) : Set ↥W) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 h1
   have hcJ : N.subgroupOf W ≤ centralizer ((J.subgroupOf W : Subgroup ↥W) : Set ↥W) :=
@@ -163,17 +147,6 @@ theorem pairConj_mem_iff {g : G} {A : Subgroup G} {x : G} :
   · intro h
     exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
 
-omit [Finite G] in
-theorem pairMap_conj_conj_inv (g : G) (A : Subgroup G) :
-    (A.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
-  · intro hx
-    exact ⟨g⁻¹ * x * g, ⟨x, hx, by simp [mul_assoc]⟩, by
-      simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem pairLayer_normal {y : G} (D : LayerData y S) {a b c d : Fin 4} (hab : a ≠ b) (hcd : c ≠ d)
     {z0 : ↥S} (hz0 : z0 ∈ ops.blk c d) (hz01 : z0 ≠ 1)
     (hbc : ∀ g ∈ ops.blk a b, ∀ h ∈ ops.blk c d, g * h = h * g)
@@ -195,7 +168,7 @@ theorem pairLayer_normal {y : G} (D : LayerData y S) {a b c d : Fin 4} (hab : a 
   have hBJ : ∀ u ∈ B, ∀ v ∈ J, u * v = v * u := by
     rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
     rw [← map_mul, ← map_mul, hbc u hu v hv]
-  have hWperf : ⁅B ⊔ J, B ⊔ J⁆ = B ⊔ J := commutator_sup_self hBperf hJperf
+  have hWperf : ⁅B ⊔ J, B ⊔ J⁆ = B ⊔ J := commutator_sup_eq_of_perfect hBperf hJperf
   have hgc' : g⁻¹ ∈ centralizer ({D.ι z0} : Set G) := (centralizer _).inv_mem hgc
   have hgy' : g⁻¹ ∈ centralizer ({y} : Set G) := (centralizer _).inv_mem hgy
   have hle : ∀ (h : G), h ∈ centralizer ({y} : Set G) → h ∈ centralizer ({D.ι z0} : Set G) →

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 theorem le_normalizer_of_commutator_le_right {A B : Subgroup G} (h : ⁅A, B⁆ ≤ B) :
     A ≤ normalizer (B : Set G) := by
   intro x hx
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨y, hy, rfl⟩
   have h1 := h (commutator_mem_commutator hx hy)
   rw [commutatorElement_def] at h1
@@ -55,9 +59,9 @@ theorem foote_thm46_pair (h : FooteSec4 G L) {M₁ M₂ : Subgroup G} (hM₁ : I
   have h21 : M₂ ≤ normalizer (M₁ : Set G) :=
     le_normalizer_of_commutator_le_left (hc.trans inf_le_left)
   have hN₁ : M₁ ≤ normalizer ((M₁ ⊓ M₂ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf' (le_normalizer hx) (h12 hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (h12 hx)
   have hN₂ : M₂ ≤ normalizer ((M₁ ⊓ M₂ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf' (h21 hx) (le_normalizer hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h21 hx) (le_normalizer hx)
   have hsub₂ : M₂ ≤ (M₁ ⊓ M₂) ⊔ oddCoreIn M₂ → M₂ ≤ M₁ := fun hcov =>
     le_of_le_sup_odd (hM₂.le_oddResidualIn h) (fun x hx => h21 (map_subtype_le _ hx))
       (odd_card_oddCoreIn M₂) (hcov.trans (sup_le (inf_le_left.trans le_sup_right) le_sup_left))
@@ -82,15 +86,6 @@ theorem foote_thm46_pair (h : FooteSec4 G L) {M₁ M₂ : Subgroup G} (hM₁ : I
     exact Odd.of_dvd_nat (odd_card_oddCoreIn M₁) (card_dvd_of_le hle)
   · left
     exact le_antisymm (hsub₁ h1) (hsub₂ h2)
-
-omit [Finite G] in
-theorem not_odd_card_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) :
-    ¬ Odd (Nat.card Q) := by
-  intro hodd
-  obtain ⟨-, hs, a, b, hab⟩ := hQ
-  have hsol : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have hsol' : Group.IsSolvable (Q ⧸ center Q) := inferInstance
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hsol') a b)
 
 theorem foote_thm46_no_involution (h : FooteSec4 G L) {M₁ M₂ : Subgroup G}
     (hM₁ : IsFooteM L M₁) (hM₂ : IsFooteM L M₂) (hc : ⁅M₁, M₂⁆ ≤ oddCoreIn M₁) {t : G}

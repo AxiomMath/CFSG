@@ -21,22 +21,4 @@ theorem pLayer_map_quotient_of_odd {X : Type*} [Group X] [Finite X] (N : Subgrou
   obtain ⟨m, hm⟩ := h2
   omega
 
-theorem pLayerOf_eq_map {G : Type*} [Group G] (p : ℕ) (H : Subgroup G) :
-    pLayerOf p H = (pLayer ↥H p).map H.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun L hL => ?_
-    obtain ⟨hLH, hL2⟩ := hL
-    rw [← Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact Subgroup.map_mono (le_sSup hL2)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun M hM => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_sSup ⟨?_, ?_⟩
-    · rintro _ ⟨m, -, rfl⟩
-      exact m.2
-    · have : (M.map H.subtype).subgroupOf H = M :=
-        Subgroup.comap_map_eq_self_of_injective H.subtype_injective M
-      rw [this]
-      exact hM
-
 end CFSG.GH74.GLS.Stage2.Final.ModelLQ

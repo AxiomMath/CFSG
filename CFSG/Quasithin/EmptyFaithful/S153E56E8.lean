@@ -174,14 +174,14 @@ theorem r_le (H : Hyps56 cx N₁ N₂ g s y) {r : ℕ}
   have hzpV := zp_memV H hz
   have hVP : VZ T M ≤ Pgp153 T M V₁ Mc g := H.c.h54.two_center.trans inf_le_left
   have hzQ : z ∈ Jgp153 T M V₁ Mc y ⊓ Pgp153 T M V₁ Mc g :=
-    ⟨U_le_J T M V₁ Mc y (Z_le_U cx hz.mem), hVP hzV⟩
+    ⟨U_le_J T M V₁ Mc y (S153E56a.Z_le_U cx hz.mem), hVP hzV⟩
   have hzpQ : y⁻¹ * z * y ∈ Jgp153 T M V₁ Mc y ⊓ Pgp153 T M V₁ Mc g :=
     ⟨U_le_J T M V₁ Mc y (zp_mem_U H hz), hVP hzpV⟩
   have hzpC : y⁻¹ * z * y ∈ C := by
     have h1 := hCgen z hzQ
     have e1 : j * z * j⁻¹ * z⁻¹ = y⁻¹ * z * y := by
       rw [hjv z hzV, yz_eq H hz]
-      have hcomm := B2F.isElemAbelian_comm hV hzV hzpV
+      have hcomm := LocalAnalysis.RankThreeTheoremC.parity_comm hV hzV hzpV
       calc z * (y⁻¹ * z * y) * z⁻¹ = (y⁻¹ * z * y) * z * z⁻¹ := by rw [hcomm]
         _ = y⁻¹ * z * y := by group
     rwa [e1] at h1

@@ -14,7 +14,7 @@ variable {gs : List Elt} (hg : Good gs) (hnd : (elems gs).Nodup)
 include hg hnd
 
 theorem card_sub_eq : Nat.card (sub gs) = 2 ^ gs.length := by
-  rw [card_sub hg.1 hg.2.1 hg.2.2 hnd, length_elems]
+  rw [card_sub hg.1 hg.2.1 hg.2.2 hnd, KC.H9Four.Sound.elems_length]
 
 theorem card_le_two_of_length (hl : gs.length ≤ 1) : Nat.card (sub gs) ≤ 2 := by
   rw [card_sub_eq hg hnd]
@@ -363,7 +363,7 @@ theorem certificate7104_of_checks
   have hc : ∀ gs ∈ reps, Nat.card (sub gs) = 2 ^ gs.length := fun gs hgs =>
     card_sub_eq (hgood gs hgs) (hnd gs hgs)
   have hce : ∀ gs ∈ reps, Nat.card (sub gs) = (elems gs).length := fun gs hgs => by
-    rw [hc gs hgs, length_elems]
+    rw [hc gs hgs, KC.H9Four.Sound.elems_length]
   have hpt : Nat.card Pt = 256 := by rw [card_pt]; norm_num
   obtain ⟨-, h28g, h28c⟩ := rep16_of hrep (i := 28) (by norm_num)
   obtain ⟨-, h26g, h26c⟩ := rep16_of hrep (i := 26) (by norm_num)
@@ -394,7 +394,7 @@ theorem certificate7104_of_checks
     · right
       right
       refine ⟨?_, ?_⟩
-      · rw [length_elems] at h16'
+      · rw [KC.H9Four.Sound.elems_length] at h16'
         exact Nat.pow_right_injective (le_refl 2) (h16'.trans (by norm_num))
       · intro g hg
         rw [inL, List.all_eq_true] at hL0
@@ -406,7 +406,7 @@ theorem certificate7104_of_checks
     have h1 := h gs hgs
     simp only [Bool.or_eq_true, decide_eq_true_eq] at h1
     rcases h1 with h1 | h1
-    · rw [length_elems] at h1
+    · rw [KC.H9Four.Sound.elems_length] at h1
       exact Or.inl (two_pow_lt_four h1)
     · right
       have h2 := Subgroup.card_le_of_le (closure_commPts_le (hgood gs hgs))
@@ -419,7 +419,7 @@ theorem certificate7104_of_checks
     have h1 := h gs hgs
     simp only [Bool.or_eq_true, decide_eq_true_eq] at h1
     rcases h1 with h1 | h1
-    · rw [length_elems] at h1
+    · rw [KC.H9Four.Sound.elems_length] at h1
       exact Or.inl (two_pow_lt_four h1)
     · right
       rw [card_fixV_sub (hgood gs hgs).1, hpt]

@@ -53,7 +53,7 @@ theorem Ctx.exists_lineElt_of_not_cmSpTransvAt_of_three_le [Finite G]
     rw [hρV s]
     exact cmCommQf_cmCommAct hc φ hφQ s v
   obtain ⟨hg2, hg1⟩ := image_mul_self_eq_one_and_ne_one (h := h) ψ
-  exact exists_lineElt_of_six_le_finrank (by rw [finrank_spSpace]; omega) spForm_isAlt
+  exact exists_lineElt_of_six_le_finrank (by rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split]; omega) spForm_isAlt
     spForm_nondegenerate (cmCommQf B φ) (hc.cmCommQf_nondegenerate hD φ hφπ) ρV hρQ
     (spEquiv (ψ ⟨QuotientGroup.mk a, mk_mem_Xbar_of_LB M Q Z B a h.1 h.2⟩))
     (by rw [← map_mul, hg2, map_one])

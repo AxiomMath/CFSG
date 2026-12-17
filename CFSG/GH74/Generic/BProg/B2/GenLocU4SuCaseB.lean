@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4SuWitt
+import CFSG.Mathlib.Data.Matrix.Basis
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -17,15 +19,6 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 section Roots
 
 variable {F : Type*} [Field F] {n : ℕ}
-
-theorem single_comm_diag (d : Fin n → F) (i j : Fin n) (c : F) (h : d i = d j) :
-    Matrix.single i j c * Matrix.diagonal d = Matrix.diagonal d * Matrix.single i j c := by
-  ext a b
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  by_cases hab : i = a ∧ j = b
-  · obtain ⟨rfl, rfl⟩ := hab
-    simp [h, mul_comm]
-  · simp [hab]
 
 theorem rootMatrix_comm_diag (σ : F ≃+* F) (d : Fin n → F) (i j : Fin n) (c : F)
     (h : d i = d j) (h' : d (Fin.rev j) = d (Fin.rev i)) :
@@ -131,8 +124,8 @@ theorem su4_caseB (hK : Nat.card K = (p ^ f) ^ 2) (h2 : (2 : K) ≠ 0) {ι : K} 
       Subgroup.centralizer ({xU K p f * phiU K p f (B, B')} : Set (Su K p f 4)) = ⊤ := by
   set σ := unitaryInvolution K p f with hσdef
   have hσ : IsUnitaryInvolution σ := isUnitaryInvolution_unitaryInvolution hK
-  obtain ⟨fp, fm, hfp, hfm, h1, h2', h3⟩ := exists_witt_pair h2 hι hσι B hB
-  obtain ⟨gp, gm, hgp, hgm, k1, k2, k3⟩ := exists_witt_pair h2 hι hσι B' hB'
+  obtain ⟨fp, fm, hfp, hfm, h1, h2', h3⟩ := ClassicalInvolution.RouteD.SCRSu4.exists_witt_pair h2 hι hσι B hB
+  obtain ⟨gp, gm, hgp, hgm, k1, k2, k3⟩ := ClassicalInvolution.RouteD.SCRSu4.exists_witt_pair h2 hι hσι B' hB'
   have hgram := wittW_gram fp fm gp gm hσ h1 h2' h3 k1 k2 k3
   have hdetW := wittW_det_ne_zero fp fm gp gm hgram
   let Wg : GL (Fin 4) K := Matrix.GeneralLinearGroup.mkOfDetNeZero (wittW fp fm gp gm) hdetW

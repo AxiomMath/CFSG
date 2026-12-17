@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QSplitM
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QNsqMain
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QL2
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -12,25 +13,11 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P51Q
 open CFSG Subgroup Matrix Assembly.LowTwoRank CatalogueBProjectiveInvolution
   CatalogueBProjectiveCoordinates
 
-theorem two_ne_zero_of_odd_natCard {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  intro h2
-  have hchar : ringChar K = 2 := by
-    have hdvd : ringChar K ∣ 2 := (ringChar.spec K 2).mp (by exact_mod_cast h2)
-    obtain ⟨n, hn, -⟩ := FiniteField.card K (ringChar K)
-    exact (Nat.prime_dvd_prime_iff_eq hn Nat.prime_two).mp hdvd
-  obtain ⟨n, -, hn⟩ := FiniteField.card K (ringChar K)
-  rw [hchar] at hn
-  rw [Nat.card_eq_fintype_card, hn] at hodd
-  exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' n.ne_zero).mpr even_two)
-
 theorem fAt_psl_of_three_le {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K))
     (h4 : 4 ≤ Nat.card K) {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]
     (e₀ : X ≃* ProjectiveSpecialLinearGroup (Fin n) K) {z : X} (hz : orderOf z = 2) :
     FAt X z := by
-  have htwo := two_ne_zero_of_odd_natCard hodd
+  have htwo := two_ne_zero_of_odd_card' hodd
   have hπ := pslCover_surjective e₀
   have hker := pslCover_eq_one_iff e₀
   obtain ⟨a, rfl⟩ := hπ z

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecGTCore
 public import CFSG.Quasithin.Vol2.Ch11SecGTransv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 section
 
@@ -20,7 +21,7 @@ theorem inv_pow_mem_centralizer {Y : Subgroup G} {a x : G}
   induction k with
   | zero => simp
   | succ k ih =>
-    have h1 := conj_mem_centralizer (inv_mem (pow_mem hx k)) hinv
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem (pow_mem hx k)) hinv
     have e : a * x ^ (k + 1) * a⁻¹ * x ^ (k + 1) = (a * x ^ k * a⁻¹ * x ^ k) *
         ((x ^ k)⁻¹ * (a * x * a⁻¹ * x) * ((x ^ k)⁻¹)⁻¹) := by
       rw [pow_succ]
@@ -32,7 +33,7 @@ theorem inv_inv_mem_centralizer {Y : Subgroup G} {a w : G}
     (hw : w ∈ Subgroup.normalizer (Y : Set G))
     (hinv : a * w * a⁻¹ * w ∈ Subgroup.centralizer (Y : Set G)) :
     a * w⁻¹ * a⁻¹ * w⁻¹ ∈ Subgroup.centralizer (Y : Set G) := by
-  have h1 := conj_mem_centralizer hw hinv
+  have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hw hinv
   have e : a * w⁻¹ * a⁻¹ * w⁻¹ = (w * (a * w * a⁻¹ * w) * w⁻¹)⁻¹ := by group
   rw [e]
   exact inv_mem h1
@@ -201,7 +202,7 @@ theorem cBar_normal {K Y : Subgroup G} (hKY : K ≤ Subgroup.normalizer (Y : Set
   intro c hc k
   rw [Subgroup.mem_subgroupOf] at hc ⊢
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact ⟨K.mul_mem (K.mul_mem k.2 hc.1) (K.inv_mem k.2), conj_mem_centralizer (hKY k.2) hc.2⟩
+  exact ⟨K.mul_mem (K.mul_mem k.2 hc.1) (K.inv_mem k.2), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hKY k.2) hc.2⟩
 
 theorem commK_mem_cBar [Finite G] {K Y : Subgroup G} (hY : IsElemAbelian 2 Y)
     (hKY : K ≤ Subgroup.normalizer (Y : Set G)) {a y₀ : G}

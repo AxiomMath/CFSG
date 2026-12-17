@@ -64,15 +64,15 @@ theorem cConj_mem_Cgen : cConj ∈ Cgen :=
 theorem conj_uStar : cConj * uStar * cConj⁻¹ = rhoEquiv (qElt 1) * tStar := by
   have h11 : hElt 11 * uStar * (hElt 11)⁻¹ = rhoEquiv (pauliQ (false, 0, 387)) := by
     rw [uStar, rTwo_eq_pauliQ]
-    refine (Short.thetaEquiv_conj_rhoEquiv (hPair 11) _).trans ?_
+    refine (Visible.thetaEquiv_conj_rhoEquiv (hPair 11) _).trans ?_
     rw [conjQ_hPair_eleven, conjPermN_eleven]
   have h23 : hElt 23 * rhoEquiv (pauliQ (false, 0, 387)) * (hElt 23)⁻¹ =
       rhoEquiv (pauliQ (false, 60, 447)) := by
-    refine (Short.thetaEquiv_conj_rhoEquiv (hPair 23) _).trans ?_
+    refine (Visible.thetaEquiv_conj_rhoEquiv (hPair 23) _).trans ?_
     rw [conjQ_hPair_twenty_three, conjXi_step]
   have h20 : hElt 20 * rhoEquiv (pauliQ (false, 60, 447)) * (hElt 20)⁻¹ =
       rhoEquiv (pauliQ (false, 3, 191)) := by
-    refine (Short.thetaEquiv_conj_rhoEquiv (hPair 20) _).trans ?_
+    refine (Visible.thetaEquiv_conj_rhoEquiv (hPair 20) _).trans ?_
     rw [conjQ_hPair_twenty, conjYN_step]
   have hc : cConj * uStar * cConj⁻¹ =
       hElt 20 * (hElt 23 * (hElt 11 * uStar * (hElt 11)⁻¹) * (hElt 23)⁻¹) * (hElt 20)⁻¹ := by

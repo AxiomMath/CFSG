@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeACompatFarCore
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRestBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -198,25 +200,6 @@ theorem weylRep_mem_normalizer_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ}
   exact weylRep_mem_normalizer_of_actsDiag h2 hBs.2.1.2 hBs.2.2.2 hk
     (fun b hb => hdiag b (hBC b hb)) k
 
-theorem odd_natCard_units_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] :
-    Odd (Nat.card Kˣ) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨k, -, hk⟩ := FiniteField.card K 2
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hk]
-  obtain ⟨j, hj⟩ : ∃ j, (k : ℕ) = j + 1 := ⟨(k : ℕ) - 1, by have := k.pos; omega⟩
-  rw [hj, pow_succ]
-  have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  exact ⟨2 ^ j - 1, by omega⟩
-
-theorem eq_one_of_mul_self_of_odd {X : Type*} [Group X] {H : Subgroup X}
-    (hH : Odd (Nat.card H)) {g : X} (hg : g ∈ H) (h : g * g = 1) : g = 1 := by
-  have h1 : (⟨g, hg⟩ : H) ^ 2 = 1 := Subtype.ext (by rw [pow_two]; exact h)
-  have h2 : orderOf (⟨g, hg⟩ : H) ∣ Nat.gcd 2 (Nat.card H) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_natCard _)
-  have hcop : Nat.gcd 2 (Nat.card H) = 1 := (Odd.coprime_two_right hH).symm
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at h2
-  exact congrArg Subtype.val h2
-
 theorem ggTypeACompatFarExCfgInput_of_diag (hD : GGTypeACompatDiagInput)
     (hF : GGTypeABstarFarInput) (hO : GGBstarCentralizerOddInput) :
     GGTypeACompatFarExCfgInput := by
@@ -230,8 +213,8 @@ theorem ggTypeACompatFarExCfgInput_of_diag (hD : GGTypeACompatDiagInput)
   have hu := hF G p B Bs x L D J n f y K hN φ₁ φ₂ hL hk₁ hK hk₂ hJ hc hdiag i j hi hj
   obtain ⟨h, hh⟩ := (hdiag _ hu).1
   obtain ⟨h', hh'⟩ := (hdiag _ hu).2
-  exact commute_of_ggDiagConj h2 odd_natCard_units_of_charTwo hn hk₁ hk₂ hc hi hj rfl hh hh'
-    (fun _ => eq_one_of_mul_self_of_odd (hO G p B Bs x L D J n f y K hN) hu)
+  exact commute_of_ggDiagConj h2 odd_card_units hn hk₁ hk₂ hc hi hj rfl hh hh'
+    (fun _ => QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (hO G p B Bs x L D J n f y K hN) hu)
 
 theorem ggTypeACompatFarExInput_of_diag (hD : GGTypeACompatDiagInput)
     (hF : GGTypeABstarFarInput) (hO : GGBstarCentralizerOddInput) :
@@ -259,8 +242,8 @@ theorem ggTypeAFarCommute_of_bstarFar (hF : GGTypeABstarFarInput)
   have hu := hF G p B Bs x L D J n f y K hN φ₁ φ₂ hL hk₁ hK hk₂ hJ hc hdiag i j hi hj
   obtain ⟨h, hh⟩ := (hdiag _ hu).1
   obtain ⟨h', hh'⟩ := (hdiag _ hu).2
-  exact commute_of_ggDiagConj h2 odd_natCard_units_of_charTwo hn hk₁ hk₂ hc hi hj rfl hh hh'
-    (fun _ => eq_one_of_mul_self_of_odd (hO G p B Bs x L D J n f y K hN) hu)
+  exact commute_of_ggDiagConj h2 odd_card_units hn hk₁ hk₂ hc hi hj rfl hh hh'
+    (fun _ => QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (hO G p B Bs x L D J n f y K hN) hu)
 
 theorem ggTypeAEndBlockLExGenInput_of_diag (hD : GGTypeACompatDiagInput) :
     GGTypeAEndBlockLExGenInput := by

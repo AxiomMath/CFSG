@@ -11,6 +11,9 @@ import CFSG.Goldschmidt.Steps.Sec81b
 import CFSG.Walter.Bender1970.S3.CoreExchangeTools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -91,13 +94,13 @@ theorem qCoreOf_le_oddCoreOf (c : Ctx S A a H p M L) {q : ℕ} (hq : q.Prime) (h
     rw [hk]
     exact (hq.odd_of_ne_two hq2).pow
   have hQON : qCoreOf M q ≤ Subgroup.normalizer (oddCoreOf H : Set G) :=
-    hQH.trans (Sec8.le_normalizer_oddCoreOf H)
+    hQH.trans (Completion.le_normalizer_oddCoreOf H)
   have hodd := odd_card_sup_of_le_normalizer hQON hQodd (Sec8.odd_card_oddCoreOf H)
-  have hNH : qCoreOf M q ⊔ oddCoreOf H ≤ H := sup_le hQH (Sec8.oddCoreOf_le H)
+  have hNH : qCoreOf M q ⊔ oddCoreOf H ≤ H := sup_le hQH (G310.oddCoreOf_le H)
   have hHN : H ≤ Subgroup.normalizer ((qCoreOf M q ⊔ oddCoreOf H : Subgroup G) : Set G) := by
     refine c.hHO.le.trans (sup_le (le_sup_right.trans Subgroup.le_normalizer) fun x hx => ?_)
-    exact Sec8.mem_normalizer_sup (hMQ (c.hCM hx)) (Sec8.le_normalizer_oddCoreOf H (c.hCH hx))
-  exact le_sup_left.trans (Sec8.le_oddCoreOf hNH hHN hodd)
+    exact mem_normalizer_sup' (hMQ (c.hCM hx)) (Completion.le_normalizer_oddCoreOf H (c.hCH hx))
+  exact le_sup_left.trans (Completion.le_oddCoreOf hNH hHN hodd)
 
 theorem qCoreOf_le_centralizer_qCoreOf (c : Ctx S A a H p M L) {q r : ℕ} (hq : q.Prime)
     (hr : r.Prime) (hrq : r ≠ q) :
@@ -136,7 +139,7 @@ theorem isCyclic_qCoreOf_of_le_two (h312 : S_G312) (hE : componentLayerOf H = �
       Subgroup.centralizer (pResidualOf (generalizedFittingSubgroupOf H) q : Set G) :=
     le_inf ((qCoreOf_le_oddCoreOf c hq hq2).trans le_sup_right) hQres
   have hQR : Q ≤ Subgroup.normalizer (R : Set G) :=
-    hQH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q))
+    hQH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q))
   have hQRle : Q ≤ R := by
     have hT : IsPGroup q (Q ⊔ R : Subgroup G) := IsPGroup.to_sup_of_normal_right' hQp hRp hQR
     have heq : Q ⊔ R = R := hsyl.2.2 (Q ⊔ R) (sup_le hQX hsyl.1) hT le_sup_right
@@ -187,13 +190,13 @@ theorem isCyclic_qCoreOf_of_le_two (h312 : S_G312) (hE : componentLayerOf H = �
     rw [hz1, orderOf_one] at hz
     exact hq.one_lt.ne hz
   have hWH : W ≤ H := fun z hz => qCoreOf_le H q hz.1.1
-  have hHR := le_normalizer_of_isNormalIn (qCoreOf_normal_in H q)
+  have hHR := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q)
   have hHW : H ≤ Subgroup.normalizer (W : Set G) := by
     intro h hh
-    refine Sec82.mem_normalizer_of_conj_mem fun z hz => ⟨⟨?_, ?_⟩, ?_⟩
+    refine mem_normalizer_of_forall fun z hz => ⟨⟨?_, ?_⟩, ?_⟩
     · exact (qCoreOf_normal_in H q).2 h hh z hz.1.1
     · exact (Subgroup.mem_normalizer_iff.mp
-        (Sec8.normalizer_le_normalizer_centralizer R (hHR hh)) z).mp hz.1.2
+        (normalizer_le_centralizer_normalizer R (hHR hh)) z).mp hz.1.2
     · rw [conj_pow, hz.2, mul_one, mul_inv_cancel]
   have hNW : Subgroup.normalizer (W : Set G) = H :=
     normalizer_eq_of_nontrivial_normal_in_coatom c.hsimple c.hHco hWH hW1

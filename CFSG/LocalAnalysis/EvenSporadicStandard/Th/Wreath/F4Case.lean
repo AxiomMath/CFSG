@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.SemilinearConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.EndOnA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Wreath.F4Exclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -48,7 +50,7 @@ theorem ThCyc.false_of_F4_case (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
       (fun s hs a ha => hcomm s hs a (H.A_le_omega1 W W2 hD ha)) hne
   have hs₀A : ∀ a ∈ A, s₀ * a * s₀⁻¹ ∈ A := fun a ha => W.conj_mem_A_of_mem_S hs₀S ha
   have hs₀H : s₀ ∈ L ⊓ normalizer (A : Set G) :=
-    ⟨W.S_le hs₀S, le_normalizer_of_conj_mem (N := S) (D := A)
+    ⟨W.S_le hs₀S, le_normalizer_of_conj (T := S) (X := A)
       (fun s hs a ha => W.conj_mem_A_of_mem_S hs ha) hs₀S⟩
   have hx := H.exists_mem_vConj_eq_one_add_w W W2 hD hwH hτw hQ hgQ hgw.2 hs₀H
     (conj_conj_eq_of_isRep_one_add_single hc hs₀A hM) hu

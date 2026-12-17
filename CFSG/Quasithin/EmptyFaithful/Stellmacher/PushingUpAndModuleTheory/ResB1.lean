@@ -60,12 +60,6 @@ theorem SitSigma.smul_stab {δ μ : Geo H M} {U : Subgroup G} (h : SitSigma δ �
     rw [stab_smul]
     exact this
 
-omit [Finite G] in
-theorem conjSub_le_conjSub_iff (g : G) {A B : Subgroup G} : conjSub g A ≤ conjSub g B ↔ A ≤ B := by
-  refine ⟨fun h => ?_, conjSub_mono g⟩
-  have := conjSub_mono g⁻¹ h
-  rwa [conjSub_conjSub_inv, conjSub_conjSub_inv] at this
-
 namespace ConfR
 
 variable {δ μ : Geo H M} {U : Subgroup G}
@@ -79,7 +73,7 @@ theorem smul_stab (h : ConfR δ μ U) {g : G} (hg : g ∈ stab μ) :
     exact conjSub_mono g h.hQ
   hR := by
     rw [Qv_smul, pCoreOf_conjSub]
-    exact fun hle => h.hR ((conjSub_le_conjSub_iff g).mp hle)
+    exact fun hle => h.hR ((conjSub_le_conjSub_iff' g).mp hle)
   hQδ := by
     rw [Qv_smul]
     rw [← conjSub_Qv_mu hg]

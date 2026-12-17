@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HZ82Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -71,7 +72,7 @@ theorem hbConcl_of_std [Finite W] {H₀ K₀ P₀ : Subgroup (MulAut W)} {U₀ :
     {S : Subgroup (MulAut W)} (hSH : S ≤ H₀ ⊓ stabSub U₀)
     (hS : Nat.card ↥S = 2 ^ (Nat.card ↥H₀).factorization 2) (hzS : z ∈ fixV S) :
     HBConcl H₀ X z := by
-  have : Finite (MulAut W) := finite_mulAut_z (V := W)
+  have : Finite (MulAut W) := finite_mulAut_z (W := W)
   have hS' : Nat.card ↥S = 2 ^ (Nat.card ↥(H₀ ⊓ stabSub U₀)).factorization 2 := by
     rw [factorization_two_eq hSH inf_le_left hS]
     exact hS

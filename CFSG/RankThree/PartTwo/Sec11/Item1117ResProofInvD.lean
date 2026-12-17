@@ -2,11 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofChoose
 import CFSG.RankThree.PartTwo.Sec11.Item1119ProofBasic
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofInv
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSylow
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem mem_centralizer_of_conj_eq_zpow {Q : Sylow 3 X} {y n : X}
   set C := Subgroup.centralizer ({y} : Set X) with hC
   have h1 : n ^ 3 ^ k ∈ C := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h2 := Item1119Proof.pow_conj_eq_zpow_pow hv (3 ^ k)
+    have h2 := conj_pow_eq_zpow hv (3 ^ k)
     have h3 : y ^ (v ^ 3 ^ k) = y := by
       have hdvd : ((orderOf y : ℕ) : ℤ) ∣ v ^ 3 ^ k - 1 := by
         rw [hk]
@@ -189,7 +191,7 @@ theorem exists_conj_inv_of_isCyclic_sylow (hperf : Group.IsPerfect X)
         (Inverter1118Proof.conj_inv_or_conj (hNy n hn) (hNV n hn) hy3V hyV).resolve_right
           (hne n hn)
       obtain ⟨v, hv⟩ := Subgroup.mem_zpowers_iff.mp
-        (Item1119Proof.conj_mem_zpowers_of_mem_normalizer (hNy n hn))
+        (conj_mem_zpowers_of_mem_normalizer (hNy n hn))
       have hv1 : (3 : ℤ) ∣ v - 1 := by
         obtain ⟨t, ht⟩ := Subgroup.mem_zpowers_iff.mp hcen
         rw [← hv] at ht
@@ -221,18 +223,7 @@ theorem exists_conj_inv_of_isCyclic_sylow (hperf : Group.IsPerfect X)
     Subgroup.pow_mem _ (hNy n hn) _
   have hjinv := Inverter1118Proof.conj_eq_inv_of_two_element hy3 hj2 hjy hyV hj
   rw [hQy] at hδQ
-  exact ⟨j, Inverter1118Proof.inverts_of_mem_zpowers hjinv hδQ⟩
-
-omit [Finite X] in
-theorem mem_normalizer_of_normal {N : Subgroup X} [hN : N.Normal] (z : X) :
-    z ∈ Subgroup.normalizer (N : Set X) :=
-  Subgroup.mem_normalizer_iff.mpr fun y => by
-    constructor
-    · intro hy
-      exact hN.conj_mem y hy z
-    · intro hy
-      have := hN.conj_mem _ hy z⁻¹
-      simpa [mul_assoc] using this
+  exact ⟨j, conj_eq_inv_of_mem_zpowers hjinv hδQ⟩
 
 theorem exists_conj_inv_of_quotient {N : Subgroup X} [N.Normal] (hN : ¬ 3 ∣ Nat.card N)
     {δ : X} (hδ3 : δ ^ 3 = 1) (hδN : δ ∉ N)
@@ -267,15 +258,15 @@ theorem exists_conj_inv_of_quotient {N : Subgroup X} [N.Normal] (hN : ¬ 3 ∣ N
     rw [← hzo]
     exact Subgroup.orderOf_dvd_natCard N hzN
   have hcardH : Nat.card H = 3 * Nat.card N := by
-    have h1 := Sec6.card_sup_mul_card_inf (X := Subgroup.zpowers δ) (N := N)
-      (fun z _ => mem_normalizer_of_normal z)
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := Subgroup.zpowers δ) (N := N)
+      (fun z _ => Sec4.mem_normalizer_of_normal z)
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hδo] at h1
     exact h1
   have hfac : (Nat.card H).factorization 3 = 1 := by
     rw [hcardH, Nat.factorization_mul (by norm_num) (by
       intro h0
       rw [h0] at hN
-      exact hN (dvd_zero 3)), Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+      exact hN (dvd_zero 3)), add_apply, Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd hN]
   have hδ'3 : orderOf δ' = 3 := by
     have e : δ' = MulAut.conj t₁ δ := by rw [hδ', MulAut.conj_apply]
@@ -302,7 +293,7 @@ theorem exists_conj_inv_of_quotient {N : Subgroup X} [N.Normal] (hN : ¬ 3 ∣ N
     rw [← hSP]
     exact ⟨_, hmem', rfl⟩
   obtain ⟨i, ν, hν, hui⟩ := Item1119Proof.exists_zpow_mul_of_mem_sup
-    (mem_normalizer_of_normal δ) u.2
+    (Sec4.mem_normalizer_of_normal δ) u.2
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp huδ'
   have hmod : δ ^ (m + 1) ∈ N := by
     have h1 : (u : X) * δ' * (u : X)⁻¹ * δ ∈ N := by
@@ -323,13 +314,9 @@ theorem exists_conj_inv_of_quotient {N : Subgroup X} [N.Normal] (hN : ¬ 3 ∣ N
     rw [hδ']; group
   rw [e, ← hm]
   calc δ ^ m = δ ^ (m + 1) * δ⁻¹ := by rw [zpow_add_one]; group
-    _ = δ⁻¹ := by rw [ActOnA.zpow_eq_one_of_dvd hδ3 h3, one_mul]
+    _ = δ⁻¹ := by rw [zpow_eq_one_of_three_dvd hδ3 h3, one_mul]
 
 end Group
-
-theorem isCyclic_sylow_three_of_isType424 {X : Type} [Group X] [Finite X] (hX : IsType424 X)
-    (hQ : IsQuasisimple X) (P : Sylow 3 X) : IsCyclic P :=
-  CFSG.RankThree.PartTwo.Sec11.KS11LieProof.isCyclic_sylow_three_of_isType424 hX hQ P
 
 end Item1117ResProof
 
@@ -344,7 +331,7 @@ theorem kFact1118InvD : KFact1118InvD := by
   have hKq : IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) :=
     isQuasisimple_sec11K_quotient haN ha3 hQ hZ
   have hT := kType119 G A c L a R Y h d hdL hA
-  have hcyc := isCyclic_sylow_three_of_isType424 hT hKq
+  have hcyc := KS11LieProof.isCyclic_sylow_three_of_isType424 hT hKq
   have hdK : d ∈ K := h.d_mem_sec11K hdL
   have hdA : d ∈ A := by
     have hd : d ∈ A ⊓ L := by

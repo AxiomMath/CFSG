@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitOddQuo
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Quot
 public import CFSG.LocalAnalysis.SteinbergBSONInvolutionLocalComponents
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -293,7 +294,7 @@ theorem exists_involution_gsFixedLayer_on
         exact MonoidHom.mem_ker.mpr (Subtype.ext h2)
     have hcard : Nat.card ↥f.ker =
         Nat.card ↥(U ⊓ ((Subgroup.centralizer ({x} : Set G)).subgroupOf P)) := by
-      rw [hker_eq, CFSG.ONSchreier.card_subgroupOf ((Subgroup.centralizer ({x} : Set G)).subgroupOf P) U,
+      rw [hker_eq, card_subgroupOf_eq_inf ((Subgroup.centralizer ({x} : Set G)).subgroupOf P) U,
         inf_comm]
     have hdvd : Nat.card ↥f.ker ∣ Nat.card ↥U := by
       rw [hcard]

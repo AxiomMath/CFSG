@@ -56,7 +56,7 @@ theorem wfMatn_of_stripBits {n : Nat} {M : List Nat} (hl : M.length = 69)
         M.getD i 0 := by
       apply Nat.eq_of_testBit_eq
       intro q
-      rw [nland, Nat.testBit_and, testBit_mask n _ q (by rw [rowsSn_eq]; omega)]
+      rw [CFSG.KC.Benes.nland, Nat.testBit_and, testBit_mask n _ q (by rw [rowsSn_eq]; omega)]
       cases hq : (M.getD i 0).testBit q
       · rfl
       · obtain ⟨h1, h2⟩ := h i (by omega) q hq
@@ -70,21 +70,11 @@ theorem wfMat_of_allStrips {Ws : List (List Nat)} {A C : List Nat} (hA : wfMat A
   rw [wfMat_eq] at hA ⊢
   obtain ⟨hl, hb⟩ := wf_bit hA
   refine wfMatn_of_stripBits (by rw [List.length_map, hl]) (fun s hs => ?_)
-  rw [getD_map_of_lt (by omega)]
+  rw [LQT.BC.Pf.getD_map_lt (by omega)]
   apply stripBits_mulWn
   intro q hq
   rw [← lget_eq] at hq
   exact hb s q hq
-
-theorem stripMat_mul1 {A B C : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A C) : stripMat A * stripMat B = stripMat C := by
-  have e := stripMat_mul_of_allStrips (Ws := [B]) (by simpa using hB) hA h
-  rwa [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil] at e
-
-theorem stripMat_mul1_one {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A idStrips) : stripMat A * stripMat B = 1 := by
-  have e := stripMat_mul_eq_one (Ws := [B]) (by simpa using hB) hA h
-  rwa [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil] at e
 
 end CFSG.KC.BM
 

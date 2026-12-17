@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC3Conj
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC3Toral
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveSylow
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem slTwoAt_of_le_hatAut [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K =
     exact ⟨⟨x, hφ⟩, rfl⟩
   obtain ⟨Q₀⟩ := (inferInstance : Nonempty (Sylow 3 Y))
   have hXp : IsPGroup 3 (⊤ : Subgroup X) := fun g => by
-    obtain ⟨k, hk⟩ := TableB.isPGroup_of_isElemAbelian hX ⟨g.1, g.1.2⟩
+    obtain ⟨k, hk⟩ := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX ⟨g.1, g.1.2⟩
     exact ⟨k, Subtype.ext hk⟩
   have hQ : (Q₀ : Subgroup Y).map f = ⊤ :=
     (Q₀.mapSurjective hfs).maximal_isPGroup.eq_of_le hXp le_top
@@ -57,7 +58,7 @@ theorem slTwoAt_of_le_hatAut [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K =
           map_inv]
     rw [hP', Subgroup.map_map, hcomp, ← Subgroup.map_map, hPX]
   have hcardP' : Nat.card P' = Nat.card X := by
-    rw [← card_map_eq_of_ker κ hker, hP'X,
+    rw [← Quasithin.RonanE43.card_map_of_injOn κ hker, hP'X,
       Subgroup.card_map_of_injective (MulAut.conj (κ c)).injective]
   have hXc : IsElemAbelian 3 (X.map (MulAut.conj (κ c)).toMonoidHom) :=
     TableB.isElemAbelian_map hX _

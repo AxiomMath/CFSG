@@ -90,7 +90,7 @@ theorem catalog_schreier_of_inputs
     refine ⟨T⁻¹, fun g => ?_⟩
     rw [inv_inv, Subgroup.coe_subtype, mul_assoc, ← hT g, ← mul_assoc, inv_mul_cancel, one_mul]
   have hCo1GA : Nat.card (Outer Blueprint.NativeSporadic.Co1) = Nat.card (Outer GA) :=
-    card_outer_congr co1GAEquiv
+    RankThree.PartOne.card_outer_eq_of_mulEquiv co1GAEquiv
   have hcard : Nat.card (Outer Blueprint.NativeSporadic.Co1) =
       Nat.card (linNorm ⧸ GA.subgroupOf linNorm) := by
     rw [hCo1GA]

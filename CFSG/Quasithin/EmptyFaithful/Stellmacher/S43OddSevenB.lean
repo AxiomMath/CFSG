@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddSevenA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveSwapB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,18 +39,18 @@ theorem isSwap_of_card (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
     intro z hz
     have e : u * z * u⁻¹ * z⁻¹ = ⁅z, u⁆⁻¹ := by simp only [commutatorElement_def]; group
     rw [e]
-    refine Subgroup.inv_mem _ ⟨Subgroup.commutator_mem_commutator (Sit43.Zv_le_Vn d.hβ hz)
-      (Core.Zv_le_Vn d.hl hu.1), ?_⟩
-    rw [← hs.comm_Zv_Qst hA h26 hβv (nbrs_symm d.hβ)]
+    refine Subgroup.inv_mem _ ⟨Subgroup.commutator_mem_commutator (F53B3.O2.Zv_mu_le_Vn d.hβ hz)
+      (Sit43.Zv_le_Vn_nbrs d.hl hu.1), ?_⟩
+    rw [← hs.comm_Zv_Qst hA h26 hβv (S42B1.nbrs_symm d.hβ)]
     exact Subgroup.commutator_mem_commutator hz huQst
   have hn : u ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h
     simp
   have hsec := secIdx_le_of_comm_mem (V := Zv α) (L := ⊥) (T := ⁅Vn β, Vn α'⁆ ⊓ Yv β)
-    (A₀ := Zv α) (y := u) (fun a ha b hb => comm_of_elemAbelian (isElemAbelian_Zv hA α) ha hb)
+    (A₀ := Zv α) (y := u) (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv hA α) ha hb)
     (stab_le_normalizer_Zv hA α huα) hn bot_le
-    (inf_le_right.trans (Yv_le_Zv (nbrs_symm d.hβ))) le_rfl hT
+    (inf_le_right.trans (Yv_le_Zv (S42B1.nbrs_symm d.hβ))) le_rfl hT
   rw [Subgroup.relIndex_self, one_mul, Subgroup.relIndex_bot_left, secIdx_bot] at hsec
   have hne : (Zv α ⊓ Subgroup.centralizer ({u} : Set G)).relIndex (Zv α) ≠ 1 := by
     intro h1
@@ -87,9 +90,9 @@ theorem comm_mem_sup (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     exact Subgroup.inv_mem _ h1
   have hc2 : u * z * u⁻¹ * z⁻¹ ∈ Zv α := (Zv α).mul_mem huz ((Zv α).inv_mem hz)
   have hqz : z⁻¹ * q⁻¹ = q⁻¹ * z⁻¹ :=
-    comm_of_elemAbelian hW ((Wn α).inv_mem (hZW hz)) ((Wn α).inv_mem hqW)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW ((Wn α).inv_mem (hZW hz)) ((Wn α).inv_mem hqW)
   have hcomm' : (u * z * u⁻¹) * q⁻¹ = q⁻¹ * (u * z * u⁻¹) :=
-    comm_of_elemAbelian hW (hZW huz) ((Wn α).inv_mem hqW)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW (hZW huz) ((Wn α).inv_mem hqW)
   have e : u * (q * z) * u⁻¹ * (q * z)⁻¹ =
       (u * q * u⁻¹ * q⁻¹) * (u * z * u⁻¹ * z⁻¹) := by
     calc u * (q * z) * u⁻¹ * (q * z)⁻¹ = (u * q * u⁻¹) * (u * z * u⁻¹) * (z⁻¹ * q⁻¹) := by
@@ -111,7 +114,7 @@ theorem secIdx_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have huα : u ∈ stab α := d.Qv_beta_le hA hu.2
   have hHW := d.Hcomm_le_Wn hA
   have h1 := secIdx_le_of_comm_mem (V := Wn α) (L := Zv α) (T := Hcomm α α' β l ⊔ Zv α)
-    (A₀ := Wn α ⊓ stab α') (fun a ha b hb => comm_of_elemAbelian hW ha hb)
+    (A₀ := Wn α ⊓ stab α') (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW ha hb)
     (stab_le_normalizer_Wn α huα) (stab_le_normalizer_Zv hA α huα) le_sup_right
     (sup_le hHW hZW) inf_le_left
     (fun w hw => comm_mem_sup hA h26 hs ho hb5 d hWν hu hw)
@@ -119,7 +122,7 @@ theorem secIdx_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   have hn : Hcomm α α' β l ≤ Subgroup.normalizer (Zv α : Set G) :=
     (hHW.trans ((Sit43.Wn_le_Qv hA hs (by omega)).trans (pCoreOf_le 2 _))).trans
       (stab_le_normalizer_Zv hA α)
-  rw [Sit43.relIndex_sup_of_le_normalizer hn]
+  rw [relIndex_sup_right_of_le_normalizer hn]
   have h2 := Subgroup.relIndex_mul_card (Zv α) (Hcomm α α' β l)
   have h3 : 0 < Nat.card (Zv α ⊓ Hcomm α α' β l : Subgroup G) := Nat.card_pos
   calc (Zv α).relIndex (Hcomm α α' β l) ≤
@@ -137,7 +140,7 @@ theorem Hcomm_eq_bot (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
   refine d.Hcomm_eq_bot_of_forall hA h26 hs ho hb5 D' hz₁ hsw' hu huQ fun a ha => ?_
   by_contra hau
   exact hau (d.comm_eq_one_of_eq hA h26 hs hb5 D' hz₁ hsw' hu.1 hcu ha hv₀
-    (Twelve.eq_of_card_le_two hK (hHK (Subgroup.commutator_mem_commutator ha hu)) hvK hau hne))
+    (CFSG.eq_of_card_le_two hK (hHK (Subgroup.commutator_mem_commutator ha hu)) hvK hau hne))
 
 theorem secIdx_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) (hb5 : 5 ≤ bMin H M) (d : Data α α' ν β l)
@@ -155,7 +158,7 @@ theorem secIdx_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 �
     rwa [Subgroup.commutator_comm] at h
   have hsw := isSwap_of_card hA h26 hs ho (by omega) d D hu huQ h2β
   obtain ⟨z₁, hz₁, v₀, hv₀, hne⟩ := d.exists_z₁ hA h26 hs ho (by omega)
-  obtain ⟨D'⟩ := (hs.of_vtype_false (d.vtypes hA hs ho).2.1).exists_dict5 hA (nbrs_symm d.hl)
+  obtain ⟨D'⟩ := (hs.of_vtype_false (d.vtypes hA hs ho).2.1).exists_dict5 hA (S42B1.nbrs_symm d.hl)
   have hsw' := d.ψ_isSwap hA h26 hs ho (by omega) D hu huQ hsw D' hz₁ hv₀ hne
   have hcu : z₁ * u = u * z₁ := d.commute_of_swap hA h26 hs ho (by omega) D hu huQ hsw hz₁
   have key := secIdx_le hA h26 hs ho hb5 d hWν hu
@@ -168,7 +171,7 @@ theorem secIdx_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 �
       refine ⟨?_, hxY⟩
       rw [← hCR]
       refine ⟨Yv_le_Zv d.hν hxY, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      exact (comm_of_elemAbelian (isElemAbelian_Wn_of_five hA hs hb5) hw₀
+      exact (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Wn_of_five hA hs hb5) hw₀
         (d.Hcomm_le_Wn hA hx)).symm
     have hvK : ⁅v₀, z₁⁆ ∈ ⁅Vn β, Vn α'⁆ ⊓ Yv α' := by
       have h4d := (crit4d hA h26 hs ho (by omega) d.crit d.hν d.dν d.hβ d.dβ d.hl d.lν).2
@@ -177,7 +180,7 @@ theorem secIdx_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 �
     rw [Hcomm_eq_bot hA h26 hs ho hb5 d D' hz₁ hsw' hv₀ hne hu huQ hcu h2α' hHK hvK,
       Subgroup.card_bot, mul_one] at key
     have hle : Qv ν ⊓ Wn α ≤ Wn α ⊓ stab α' := fun x hx =>
-      ⟨hx.2, Qv_le_stab_of_mem_nbrs hA (nbrs_symm d.hν) hx.1⟩
+      ⟨hx.2, Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm d.hν) hx.1⟩
     calc secIdx (Subgroup.zpowers u) (Zv α) (Wn α) ≤ (Wn α ⊓ stab α').relIndex (Wn α) := key
       _ ≤ (Qv ν ⊓ Wn α).relIndex (Wn α) :=
           Subgroup.relIndex_le_of_le_left hle Subgroup.index_ne_zero_of_finite

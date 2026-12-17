@@ -11,10 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 variable {T : Type} [CommGroup T] [Finite T]
 
 omit [Finite T] in
-theorem s16t_blk_fixV_anti {X Y : Subgroup (MulAut T)} (h : X ≤ Y) : fixV Y ≤ fixV X :=
-  fun _ hv x hx => hv x (h hx)
-
-omit [Finite T] in
 theorem s16t_blk_mem_fixV_map_conj (B : Subgroup (MulAut T)) (x : MulAut T) {v : T} :
     v ∈ fixV (B.map (MulAut.conj x).toMonoidHom) ↔ x⁻¹ v ∈ fixV B := by
   constructor
@@ -30,15 +26,6 @@ theorem s16t_blk_mem_fixV_map_conj (B : Subgroup (MulAut T)) (x : MulAut T) {v :
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply]
     rw [hv b hb]
     simp
-
-omit [Finite T] in
-theorem s16t_blk_fixV_map_conj (B : Subgroup (MulAut T)) (x : MulAut T) :
-    fixV (B.map (MulAut.conj x).toMonoidHom) = (fixV B).map x.toMonoidHom := by
-  apply le_antisymm
-  · intro v hv
-    refine Subgroup.mem_map.2 ⟨x⁻¹ v, (s16t_blk_mem_fixV_map_conj B x).1 hv, by simp⟩
-  · rintro v ⟨u, hu, rfl⟩
-    exact (s16t_blk_mem_fixV_map_conj B x).2 (by simpa using hu)
 
 omit [Finite T] in
 theorem s16t_blk_map_fixV_of_comm {B : Subgroup (MulAut T)} {a : MulAut T}
@@ -108,26 +95,6 @@ theorem s16t_blk_card_of_isElemAbelianOfRank {X : Type*} [Group X] {p r : ℕ} [
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
     Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem s16t_blk_comm_of_isElemAbelianOfRank {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-theorem s16t_blk_pow_of_isElemAbelianOfRank {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a : X, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  intro a
-  apply e.injective
-  rw [map_pow, map_one]
-  have h3 : ∀ y : Multiplicative (Fin n → ZMod p), y ^ p = 1 := by
-    intro y
-    induction y using Multiplicative.rec with
-    | ofAdd w =>
-      rw [← ofAdd_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod p) p w, ZMod.natCast_self p,
-        zero_smul, ofAdd_zero]
-  exact h3 (e a)
 
 theorem s16t_blk_dvd_rk_fixV (hT : ∀ t : T, t ^ 2 = 1)
     {p : ℕ} [Fact p.Prime] {A B : Subgroup (MulAut T)}

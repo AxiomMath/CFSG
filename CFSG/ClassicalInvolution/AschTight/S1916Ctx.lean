@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Help
 public import CFSG.ClassicalInvolution.AschTight.S1916Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,7 +70,7 @@ theorem Ctx12.mem_R_of_centralizes (c : Ctx12 p f K z S W L t) {x : G}
   have hd := c.hd
   refine mem_of_centralizes_of_isWreathed (M := K ⊔ sec19Y K z) c.rel
     (fun u hu huM => (sd_inf_sup_R_Q hd) ▸ ⟨hu, huM⟩) (sd_commute_R_Q hd) inf_le_left
-    (inf_le_right.trans (sec19Y_le_sec19X K z)) hd.hWS c.W_le_X c.isWreathed_Q_sup_W c.quat
+    (inf_le_right.trans (Hall196.sec19Y_le_sec19X K z)) hd.hWS c.W_le_X c.isWreathed_Q_sup_W c.quat
     (S.isPGroup.to_le inf_le_left) (sd_isUniqueInvolution_Q hd c.quat) (sd_mem_R hd)
     (IsQuaternionSub.noncomm c.quat) hxX hxS hxQ
 
@@ -93,7 +94,7 @@ theorem isSylow2In_inf_of_half {M C U : Subgroup G} (hU2 : IsPGroup 2 U) (hUM : 
     (hno : ∀ T : Subgroup G, IsSylow2In T M → ¬ T ≤ C) : IsSylow2In U (M ⊓ C) := by
   refine ⟨hUM, hU2, fun V' hV'MC hV'2 hle => ?_⟩
   obtain ⟨T, hT, hV'T⟩ := IsSylow2In.exists_ge hV'2 (hV'MC.trans inf_le_left)
-  rcases eq_or_eq_of_natCard_eq_two_mul hle hV'T (hcard T hT) with h | h
+  rcases eq_or_eq_of_between hle hV'T (hcard T hT) with h | h
   · exact h
   · exfalso
     apply hno T hT

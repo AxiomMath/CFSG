@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74F4Levi
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -22,12 +23,6 @@ theorem VEnd_ext {m₁ m₂ : VEnd K}
   · exact hv i true
   · exact hv i false
   · exact hz
-
-theorem eq_neg_one_of_mul_self {μ : K} (hμ : μ * μ = 1) (h1 : μ ≠ 1) : μ = -1 := by
-  have h : (μ - 1) * (μ + 1) = 0 := by linear_combination hμ
-  rcases mul_eq_zero.mp h with h | h
-  · exact absurd (sub_eq_zero.mp h) h1
-  · exact eq_neg_of_add_eq_zero_left h
 
 theorem smul_oddZ_eq_iff {μ : K} : μ • oddZ 3 K = oddZ 3 K ↔ μ = 1 := by
   constructor

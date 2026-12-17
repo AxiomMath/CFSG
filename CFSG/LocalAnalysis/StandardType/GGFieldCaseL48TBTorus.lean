@@ -67,7 +67,7 @@ theorem torusWeylCent_at_of_tableB (hF : GGL48NbrFieldInput) {p : ℕ} {B Bs : S
   have hTp : IsPGroup p ↥(Bs ⊓ Subgroup.centralizer (L : Set G)) := fun t =>
     ⟨1, Subtype.ext (by simpa using hBsp _ t.2.1)⟩
   have hCx : Bs ⊓ Subgroup.centralizer (L : Set G) = zpowers x :=
-    le_antisymm (GGL48TW.Cent.le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
+    le_antisymm (le_zpowers_of_isCyclic hp (hcycL _ inf_le_right hTp)
       (fun t ht => hBsp t ht.1) ⟨hxBs, hxC⟩ hx1) (zpowers_le.mpr ⟨hxBs, hxC⟩)
   have hB₁C : B₁ ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
     rw [eq_bot_iff]

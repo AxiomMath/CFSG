@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.GraphFixedF4Group
 public import CFSG.LieType.Chevalley.GraphFixedCommonBaseField
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Simplicity.Exceptional
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -30,23 +31,6 @@ theorem coe_conjRestrict (C : Subgroup G) (P : G) (hP : C.map (MulAut.conj P).to
     (J.subgroupOf C).map (MulAut.conj : C →* MulAut C) ≤ Subgroup.centralizer {η} ∧
     (((J.subgroupOf C).map (MulAut.conj : C →* MulAut C)).subgroupOf
       (Subgroup.centralizer {η})).Normal
-
-theorem mulAut_conj_injective_of_center_eq_bot {H : Type*} [Group H]
-    (hZ : Subgroup.center H = ⊥) : Function.Injective (MulAut.conj : H →* MulAut H) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center H := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut H => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
-theorem mulAut_mul_conj_mul_inv {H : Type*} [Group H] (φ : MulAut H) (g : H) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem canonicalGraphFixedSubgroup_of {C J : Subgroup G} {P : G}
     (hP : C.map (MulAut.conj P).toMonoidHom = C) (hP2 : P * P = 1)
@@ -86,7 +70,7 @@ theorem canonicalGraphFixedSubgroup_of {C J : Subgroup G} {P : G}
       simp only [MulAut.mul_apply] at this
       rw [← this, hgfix]
     · change MulAut.conj (α g) = α * (n : MulAut C) * α⁻¹
-      rw [← hgn, mulAut_mul_conj_mul_inv]
+      rw [← hgn, Fischer.mul_conj_mul_inv]
 
 end General
 
@@ -432,3 +416,97 @@ theorem even_E6_twisted_E6_canonical_graph_fixed_subgroup
       graphFixedImageF4Equiv_apply _ h2⟩⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2.Model
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K]
+
+public theorem _root_.CFSG.Quasithin.G11.Harris.G2.conj_injective_adjoint :
+    Function.Injective (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) :=
+  mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+
+end CFSG.LocalAnalysis.EvenBN.G2.Model
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem isSimpleGroup_adjointGroup_f4_e8 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) (K : Type)
+    [Field K] [Finite K] : IsSimpleGroup ↥(adjointGroup τ K) := by
+  have hq : CFSG.IsQuasisimple ↥(adjointGroup τ K) := by
+    rcases hτ with rfl | rfl
+    · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K
+    · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K
+  have hZ : Subgroup.center ↥(adjointGroup τ K) = ⊥ := center_adjointGroup_eq_bot
+  exact CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
+    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.RankThree.PartTwo.Sec11.KS11Lie2Proof
+open CFSG
+open scoped commutatorElement
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+end CFSG.RankThree.PartTwo.Sec11.KS11Lie2Proof
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem isPerfect_adjointGroup (τ : Tag) (k : Type) [Field k]
+    (hk : τ = .G2 → 3 ≤ Nat.card k) : Group.IsPerfect (adjointGroup τ k) := by
+  cases τ
+  · exact CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card k (hk rfl)
+  all_goals exact ⟨single_edge_perfect _ k (by decide)⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy
+
+namespace CFSG.SeitzReduction.E6Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Isogeny
+variable {K : Type} [Field K] [Finite K]
+
+public theorem ker_e6Isogeny_eq_center :
+    (e6Isogeny K).ker = center (e6Data_valid.minGroup K) := by
+  refine le_antisymm (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
+    (CFSG.LieType.CurtisTits.isQuasisimple_e6 K) (e6Isogeny_ne_one K)) fun z hz => ?_
+  rw [MonoidHom.mem_ker]
+  have hzc : e6Isogeny K z ∈ center (adjointGroup .E6 K) := mem_center_iff.2 fun a => by
+    obtain ⟨g, rfl⟩ := e6Isogeny_surjective K a
+    rw [← map_mul, ← map_mul, (mem_center_iff.1 hz g)]
+  rw [center_adjointGroup_eq_bot, mem_bot] at hzc
+  exact hzc
+
+end CFSG.SeitzReduction.E6Pilot
+
+namespace CFSG.LieType.Chevalley.E6SecondGraphFull
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K]
+
+public theorem diagramMap_E6_inv :
+    (diagramMap TwistTag.E6 K)⁻¹ = diagramMap TwistTag.E6 K :=
+  (eq_inv_of_mul_eq_one_left diagramMap_E6_mul_self).symm
+
+end CFSG.LieType.Chevalley.E6SecondGraphFull
+
+namespace CFSG.ComponentClassification.ExcSelector
+open CFSG
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag}
+
+end CFSG.ComponentClassification.ExcSelector

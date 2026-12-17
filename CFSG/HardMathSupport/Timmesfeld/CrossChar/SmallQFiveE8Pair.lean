@@ -18,20 +18,6 @@ open scoped Matrix MatrixGroups
 set_option linter.unusedSectionVars false
 
 
-theorem isSimpleGroup_SL2_charTwo {F : Type} [Field F] [Finite F] [CharP F 2]
-    (h4 : 4 ≤ Nat.card F) : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hPSL : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro X hX
-    exact sl2_eq_one_of_central_charTwo fun Z => (Subgroup.mem_center_iff.1 hX Z).symm
-  have e : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃*
-      Matrix.SpecialLinearGroup (Fin 2) F :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  have := hPSL
-  exact e.symm.isSimpleGroup
-
 section Pair
 
 variable {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]

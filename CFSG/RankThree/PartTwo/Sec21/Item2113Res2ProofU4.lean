@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofU4
 import CFSG.Walter.Bender1970.S3.TransitivityTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,16 +38,6 @@ open CFSG.Assembly.RankThreeEven (projSU)
 namespace Item2113Res2Proof
 
 open Subgroup
-
-theorem eq_one_of_mem_two_group {G : Type} [Group G] {T : Subgroup G} (hT : IsPGroup 2 T)
-    {x : G} (hx : x ∈ T) (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨j, hj⟩ := hT ⟨x, hx⟩
-  have h2 : x ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-  have hd : orderOf x ∣ Nat.gcd (2 ^ j) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one hx3)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left j (by norm_num)), Nat.dvd_one,
-    orderOf_eq_one_iff] at hd
-  exact hd
 
 theorem item2115U4Ten_of (hF : Item2115U4Fusion) (hLoc : Item2115U4Local) : Item2115U4Ten := by
   intro G _ _ A E U c L hpair hU4 h81 hS4 hW
@@ -93,7 +84,7 @@ theorem item2115U4Ten_of (hF : Item2115U4Fusion) (hLoc : Item2115U4Local) : Item
     exact (mem_centralizer_singleton_iff.mp (hTc hs))
   have hcO : c ∈ CFSG.Open.pCoreOf 2 M :=
     hpair.standing.charTwoType M hM2 ⟨hEU hcE, hcC⟩
-  exact hc1 (eq_one_of_mem_two_group hT2 hcO hc3)
+  exact hc1 (eq_one_of_pow_three hT2 hcO hc3)
 
 end Item2113Res2Proof
 

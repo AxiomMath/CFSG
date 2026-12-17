@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6Type9InnerBasic
 public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUBlock
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6Type9Shape
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -86,7 +87,7 @@ theorem eq_one_of_conj_diag_eq_scalar [DecidableEq K] {τ : Fin 6 → Kˣ} {N : 
     {v : Kˣ} {S : Finset (Fin 6)} (hS : ∀ i, i ∈ S ↔ τ i = v) (hS4 : 4 ≤ S.card) :
     c = 1 := by
   classical
-  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero_of_det hdet
+  obtain ⟨σ, hσ⟩ := exists_perm_ne_zero hdet
   have hentry : ∀ i j, (N : Matrix (Fin 6) (Fin 6) K) i j ≠ 0 → τ j = c * τ i := by
     intro i j hij
     have h1 : ((N : Matrix (Fin 6) (Fin 6) K) *

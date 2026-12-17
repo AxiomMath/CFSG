@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Sylow
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,7 +28,7 @@ theorem four15_center
   have h415 := Sec4.Sporadic.rank3II_4_15 G hG S _ rfl _ rfl
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hExt, -⟩, -, -⟩ := h415
   refine ⟨?_, ?_⟩
-  · rw [Sec4.Sporadic.inf_centralizer_eq_map_center,
+  · rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective (S : Subgroup G).subtype_injective]
     exact hHeis.1.2.2.2
   · obtain ⟨K, hKn, ⟨eK⟩, ⟨eQ⟩⟩ := hExt
@@ -38,30 +41,6 @@ theorem four15_center
       simp [Nat.factorial]
     rw [h3, h360] at h1
     omega
-
-theorem zpowers_eq_of_card_three {G : Type*} [Group G] [Finite G] {Z : Subgroup G}
-    (hZ : Nat.card Z = 3) {z : G} (hz : z ∈ Z) (hne : z ≠ 1) : zpowers z = Z := by
-  have hle : zpowers z ≤ Z := Subgroup.zpowers_le.mpr hz
-  have hdvd : orderOf z ∣ 3 := by
-    have := orderOf_dvd_natCard (⟨z, hz⟩ : Z)
-    rwa [Subgroup.orderOf_mk, hZ] at this
-  have h3 : orderOf z = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hne
-    · exact h
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, h3, hZ])
-
-theorem centralizer_singleton_eq_zpowers {G : Type*} [Group G] (z : G) :
-    Subgroup.centralizer ({z} : Set G) =
-      Subgroup.centralizer ((zpowers z : Subgroup G) : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, SetLike.mem_coe]
-  constructor
-  · intro h w hw
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    exact ((Commute.zpow_left (show Commute z x from h) k).eq)
-  · intro h
-    exact h z (Subgroup.mem_zpowers z)
 
 theorem gen_of_core
     {G : Type} [Group G] [Finite G]
@@ -81,7 +60,7 @@ theorem gen_of_core
   have hGcard : Nat.card G = 604800 := card_of_j2 hG
   have hfac2 : (604800 : ℕ).factorization 2 = 7 := by
     rw [show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
   have hTcard : Nat.card (T : Subgroup G) = 128 := by
@@ -110,7 +89,7 @@ theorem gen_of_core
   have hZ₀eq := zpowers_eq_of_card_three hZ3₀ hz₀Z hz₀
   rw [← hZ₀eq] at hK
   have hKcard : Nat.card (Subgroup.centralizer ({z₀} : Set G)) = 1080 := by
-    rw [centralizer_singleton_eq_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact hK
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₀ S
   have hgS : ∀ s₀ ∈ (S₀ : Subgroup G), g * s₀ * g⁻¹ ∈ (S : Subgroup G) := by

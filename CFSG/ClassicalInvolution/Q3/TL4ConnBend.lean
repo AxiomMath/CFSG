@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4ConnDefs
 public import CFSG.ClassicalInvolution.Q3.TL4ConnBendOut
 public import CFSG.ClassicalInvolution.Q3.TL4ConnBendSyl
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -15,7 +16,7 @@ theorem tightBenderEndR : TightBenderEndR := by
   intro Y _ _ R S t hT hB hC
   classical
   set F := genFittingFStar Y with hF
-  have hFn : F.Normal := genFittingFStar_normal Y
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   let ψ : Y →* Outer ↥F := (QuotientGroup.mk' (inner ↥F)).comp MulAut.conjNormal
   have hker : ∀ y : Y, ψ y = 1 → y ∈ F := by
     intro y hy

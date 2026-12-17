@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL2b
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL3e
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL2S5
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

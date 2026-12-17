@@ -4,6 +4,7 @@ public import CFSG.Permutation.BurnsideSchur.PrimeDegree
 public import Certificates.Certificate21301
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Adapters.RankTwoModelTransports
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -55,17 +56,6 @@ theorem forty_two_dvd_card_zmod {M : Subgroup (Perm (ZMod 7))}
   convert hdvd using 1
   exact hcard.symm
 
-theorem card_le_factorial_index {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    {H : Subgroup G} (hH : H ≠ ⊤) : Nat.card G ≤ H.index.factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ H.normalCore_le)) hH
-  have hinj : Function.Injective (MulAction.toPermHom G (G ⧸ H)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
-  calc Nat.card G ≤ Nat.card (Perm (G ⧸ H)) := Nat.card_le_card_of_injective _ hinj
-    _ = H.index.factorial := by rw [Nat.card_perm, Subgroup.index_eq_card]
-
 section Regular
 
 variable {G α : Type*} [Group G] [MulAction G α]
@@ -96,20 +86,17 @@ section M11
 
 open CFSG.Sporadic.Mathieu CFSG.Adapters.RankTwoModelTransports
 
-theorem m11_four_check : Native.check 11 m11Data4 = true :=
-  Certificates.certificate21301
-
 theorem nativeM11_hyp4 :
     Hyp CFSG.Blueprint.NativeSporadic.M11 m11Data4 m11a m11b where
   lt := by norm_num
-  gen := closure_pair_eq_top m11_eq _ _
+  gen := closure_pair_top m11_eq _ _
   repA := by
     rw [show m11Data4.tA = Native.m11Data.tA from rfl]
     exact rep_m11a
   repB := by
     rw [show m11Data4.tB = Native.m11Data.tB from rfl]
     exact rep_m11b
-  cert := m11_four_check
+  cert := Certificates.certificate21301
 
 theorem m11_le_alternatingGroup : CFSG.Open.M11 ≤ alternatingGroup (Fin 11) := by
   rw [catalogueM11_eq_closure, Subgroup.closure_le]

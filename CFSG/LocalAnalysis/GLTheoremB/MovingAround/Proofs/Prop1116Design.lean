@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Leaves
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -85,22 +86,6 @@ theorem not_isCommutative_barQuot (X : Type) [Group X]
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, htop]
   exact Subgroup.mem_top y
 
-theorem centralizer_ne_top {G : Type} [Group G] (hs : IsSimpleGroup G)
-    (hna : ∃ a b : G, a * b ≠ b * a) {e : G} (he : e ≠ 1) :
-    Subgroup.centralizer ({e} : Set G) ≠ ⊤ := by
-  intro htop
-  have hcen : e ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ Subgroup.centralizer ({e} : Set G) := htop ▸ Subgroup.mem_top g
-    exact ((Subgroup.mem_centralizer_iff.mp this) e rfl).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact he (Subgroup.mem_bot.mp (h ▸ hcen))
-  · obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have : b ∈ Subgroup.center G := h ▸ Subgroup.mem_top b
-    exact (Subgroup.mem_center_iff.mp this) a
-
 noncomputable def mulEquivQuotCenterOfEqBot {X : Type*} [Group X] (h : Subgroup.center X = ⊥) :
     X ≃* (X ⧸ Subgroup.center X) :=
   MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center X))
@@ -111,19 +96,6 @@ noncomputable def mulEquivQuotCenterOfEqBot {X : Type*} [Group X] (h : Subgroup.
 theorem card_eq_card_quot_center {X : Type*} [Group X] (h : Subgroup.center X = ⊥) :
     Nat.card X = Nat.card (X ⧸ Subgroup.center X) :=
   Nat.card_congr (mulEquivQuotCenterOfEqBot h).toEquiv
-
-theorem prime_dvd_sixty {p : ℕ} (hp : p.Prime) (h : p ∣ 60) : p = 2 ∨ p = 3 ∨ p = 5 := by
-  have h1 : p ∣ 2 * 2 * 3 * 5 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-  · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-    · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h4)
-      · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h4)
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h2))
-
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]; decide
 
 end Prop1116Design
 
@@ -192,27 +164,8 @@ theorem Prep1116.hp (P : Prep1116 G m p B M E A a K q e J0 J1) : p.Prime := P.st
 theorem sec11_isElemAbelian_A (h : Sec11 G m p B M E A) : IsElemAbelian p A :=
   h.pair.1.2.1.1.1.2.1
 
-omit [Finite G] in
-theorem elemAbelian_isPGroup {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) : IsPGroup p ↥E :=
-  fun g => ⟨1, Subtype.ext (by simpa using hE.2 g.1 g.2)⟩
-
 theorem sec11_isElemAbelian_E (h : Sec11 G m p B M E A) : IsElemAbelian p E :=
   h.pair.1.1.1.1.2.1
-
-theorem not_coprime_card_of_pComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
-    (hJ : GLAPComponent p X J) : ¬ Nat.Coprime p (Nat.card J) := by
-  intro hcop
-  have hnt : Nontrivial (barOf p J) :=
-    CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial
-      (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hJ)
-  have htop : GLAPPrimeCore p ↥J = ⊤ := by
-    refine eq_top_iff.2 (le_sSup ⟨inferInstance, ?_⟩)
-    rwa [Subgroup.card_top]
-  have hss : Subsingleton (barOf p J) := by
-    unfold barOf
-    rw [QuotientGroup.subsingleton_iff]
-    exact htop
-  exact (not_subsingleton_iff_nontrivial.2 hnt) hss
 
 theorem Prep1116.hJ0p (P : Prep1116 G m p B M E A a K q e J0 J1) : p ∣ Nat.card (barOf p J0) := by
   have hp := P.hp
@@ -223,7 +176,7 @@ theorem Prep1116.hJ0p (P : Prep1116 G m p B M E A a K q e J0 J1) : p ∣ Nat.car
   have hO : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥J0)) := CFSG.pPrimeCore_coprime_card (p := p)
   have hcard : Nat.card ↥J0 = Nat.card (barOf p J0) * Nat.card (GLAPPrimeCore p ↥J0) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore p ↥J0)
-  exact not_coprime_card_of_pComponent hp P.hJ0 (by rw [hcard]; exact Nat.Coprime.mul_right hcop hO)
+  exact GLTheoremA.AltDown.not_coprime_card_of_glaPComponent hp P.hJ0 (by rw [hcard]; exact Nat.Coprime.mul_right hcop hO)
 
 omit [Finite G] in
 theorem kx_le_cg {p : ℕ} {J : Subgroup G} {x : G} (hJ : J ≤ Cg x) : Kx p J x ≤ Cg x := by
@@ -264,12 +217,12 @@ theorem Prep1116.hgamma (P : Prep1116 G m p B M E A a K q e J0 J1) :
   intro hle
   have hp := P.hp
   have hEel : IsElemAbelian p E := sec11_isElemAbelian_E P.toSec11
-  have hEp : IsPGroup p E := elemAbelian_isPGroup hEel
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
   have heE : e ∈ E := (Subgroup.mem_inf.1 P.he.1).1
   have hEC : E ≤ Cg e := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun g hg => by
       rw [Set.mem_singleton_iff.1 hg]
-      exact elemAbelian_comm hEel heE hx
+      exact StandardType.a8nr_comm_of_mem hEel heE hx
   have hEM : GLBCore p 2 E ≤ M := P.pair.1.1.2.clause_d
   have hO : GLAPPrimeCoreOf p (Cg e) ≤ M := le_trans le_sup_left (P.pair.1.1.2.clause_a e heE P.he.2)
   have hJ0Ce : J0 ≤ Cg e := P.hJ0.1.trans (Subgroup.centralizer_le
@@ -291,7 +244,7 @@ theorem type_trichotomy {m p : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup
   have hS : GLStanding G m p := P.standing
   have hp : p.Prime := hS.prime
   have hCe : Subgroup.centralizer ({e} : Set G) ≠ ⊤ :=
-    centralizer_ne_top hS.simple hS.nonabelian P.he.2
+    asm_centralizer_ne_top hS.simple hS.nonabelian P.he.2
   have hJ1top : J1 ≠ ⊤ := fun h => hCe (top_le_iff.mp (h ▸ P.hJ1.1))
   have hq1 : CFSG.Open.IsQuasisimple (barOf p J1) :=
     CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp P.hJ1
@@ -303,7 +256,7 @@ theorem type_trichotomy {m p : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup
   have hφ : Function.Surjective φ :=
     (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
   obtain ⟨i, ⟨f⟩⟩ := CFSG.KCore.KProperNonab.catalogue_of_surjective
-    CFSG.Open.isCatalogGroup_isoInvariant hS.kProper J1 hJ1top hnonab φ hφ
+    GLTheoremA.H248.isoInvariant_isCatalogGroup hS.kProper J1 hJ1top hnonab φ hφ
   rcases i with ⟨p', hp'⟩ | ⟨n, hn⟩ | idx | s
   · exfalso
     obtain ⟨x, y, hxy⟩ := hnonab

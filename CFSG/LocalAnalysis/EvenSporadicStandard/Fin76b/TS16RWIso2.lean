@@ -23,10 +23,6 @@ theorem rho_facts : (∀ k < 32, rhoInvArr[k]! < 32) ∧
 
 section Cert
 
-theorem rho_mul : ∀ a < 32, ∀ b < 32,
-    rhoInvArr[mulE0 a b]! = mulEJ3 rhoInvArr[a]! rhoInvArr[b]! :=
-  Certificates.certificate27824
-
 theorem j2_spec : (∀ a < 32, ∀ b < 32, J2.uMulJ2 a b = mulE0 a b) ∧ J2.uIdxJ2 = eT :=
   ⟨fun _ _ _ _ => rfl, rfl⟩
 
@@ -69,7 +65,7 @@ theorem eLab_of_J3 {Γ : Type*} [Group Γ] {E : Subgroup Γ} {t : Γ} {elt : ℕ
   lt := mulE0_lt
   mul a ha b hb := by
     show elt rhoInvArr[mulE0 a b]! = elt rhoInvArr[a]! * elt rhoInvArr[b]!
-    rw [rho_mul a ha b hb, ← uMulJ3_eq _ (rho_facts.1 a ha) _ (rho_facts.1 b hb)]
+    rw [Certificates.certificate27824 a ha b hb, ← uMulJ3_eq _ (rho_facts.1 a ha) _ (rho_facts.1 b hb)]
     exact h.mul _ (rho_facts.1 a ha) _ (rho_facts.1 b hb)
   one := by
     show elt rhoInvArr[0]! = 1

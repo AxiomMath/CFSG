@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixETwisted
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeLift
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -28,19 +29,6 @@ private theorem o0_exists_theta {f : ℕ} (hf : 1 ≤ f) :
     CFSG.HardMathSupport.Timmesfeld.CrossChar.range_twistedE6InndiagConj]
   exact hker
 
-theorem normal_twInndiagAut {f : ℕ} (hf : 1 ≤ f) : (LayerSixE.twInndiagAut f).Normal := by
-  obtain ⟨Θ, hΘ⟩ := o0_exists_theta hf
-  rw [← hΘ]
-  exact MonoidHom.normal_ker Θ
-
-private theorem o0_odd_of_three_dvd {f : ℕ} (h3 : 3 ∣ 2 ^ f + 1) : Odd f := by
-  have hcast : ((2 : ℕ) : ZMod 3) ^ f = -1 := by
-    have h0 : ((2 ^ f + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h3
-    push_cast at h0
-    exact add_eq_zero_iff_eq_neg.mp h0
-  rw [show ((2 : ℕ) : ZMod 3) = -1 by decide] at hcast
-  exact (neg_one_pow_eq_neg_one_iff_odd (by decide : (-1 : ZMod 3) ≠ 1)).mp hcast
-
 private theorem o0_pow_two_dvd_two_mul_odd {n f : ℕ} (hn : 1 ≤ n) (hf : Odd f)
     (h : 2 ^ n ∣ 2 * f) : n = 1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
@@ -62,7 +50,7 @@ theorem exists_zpowers_of_inf_twInndiagAut_eq_bot {f : ℕ} (hf : 1 ≤ f) (h3 :
   let K := GaloisField 2 (2 * f)
   let C := ↥(graphFixedRootGroup TwistTag.E6 K (frobQ 2 f))
   obtain ⟨Θ, hΘ⟩ := o0_exists_theta hf
-  have hfodd : Odd f := o0_odd_of_three_dvd h3
+  have hfodd : Odd f := odd_of_three_dvd_two_pow_add_one h3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite C := inferInstance
   have : Finite U := inferInstance

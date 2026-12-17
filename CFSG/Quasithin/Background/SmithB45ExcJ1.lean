@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45ExcEngine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,6 +18,6 @@ theorem sporadicExclusion2F_J1 : SporadicExclusion2F .J1 := by
   exact exclusion2F_of_autInner hW hq.1 hirr hE hEne hEel e' walterJ1_autInner (r := 3) (ρ := 9)
     (by norm_num) walterJ1_elemAbelian_le
     (rank_of_dihedral hW hirr e' (ρ := 9) (p := 19) (by norm_num)
-      (by norm_num [orderOf_two_zmod_19]) walterJ1_dihedral)
+      (by norm_num [orderOf_two_zmod_nineteen]) walterJ1_dihedral)
 
 end CFSG.Quasithin.B45Exc

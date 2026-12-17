@@ -1,9 +1,13 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1OddBCheck
 public import CFSG.Sporadic.Schreier.Co1OddRows
 public import CFSG.Sporadic.Schreier.Co1OddGen
 public import CFSG.Sporadic.Co1.Module.TwoBCert
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co1OddB.Bridge
+public import CFSG.Sporadic.Schreier.Co1OddBCheckInputs
 
 public section
 
@@ -77,7 +81,7 @@ theorem b_facts :
       Data.oddPerfX (Native.oddReg Native.oddBRegs 9) = true ∧
     Native.oddPerfOK #[Native.oddReg Native.oddBRegs 9, Native.oddReg Native.oddBRegs 14]
       Data.oddPerfY (Native.oddReg Native.oddBRegs 14) = true := by
-  have h := odd_b_check
+  have h := CertificateChecks.KernelCo1OddB.check
   simp only [Native.oddBCheckOf, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
     List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := h
@@ -273,9 +277,6 @@ theorem getElem!_ofFn (f : Fin 24 → ℕ) {i : ℕ} (hi : i < 24) :
   rw [getElem!_pos (Array.ofFn f) i (by simpa using hi)]
   simp
 
-theorem getD_eq_getElem! {a : Array ℕ} {i : ℕ} (hi : i < a.size) : a[i]?.getD 0 = a[i]! := by
-  rw [getElem!_pos a i hi, Array.getElem?_eq_getElem hi, Option.getD_some]
-
 @[expose] noncomputable def hElt
     (i : ℕ) : NativeSporadic.Co1 :=
   CFSG.Sporadic.Co1.Module.Odd.lineEval [bElt 9, bElt 14] (Data.oddHWords[i]!)
@@ -316,7 +317,7 @@ theorem basis_facts :
     rowsMatrix 24 Native.oddY *ᵥ toVecD 24 (Data.oddSeeds.getD 1 0) =
       toVecD 24 (Data.oddSeeds.getD 1 0) ∧
     rowsMatrix 24 (Native.inv Native.oddBT) * rowsMatrix 24 Native.oddBT = 1 := by
-  have h := odd_b_basis
+  have h := CertificateChecks.KernelCo1OddB.basisF
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨(CFSG.Sporadic.Co1.Module.Odd.isFixedN_iff _ (by norm_num [Data.oddSeeds])).1 h1,
@@ -373,9 +374,9 @@ theorem cand_spec
       rowsMatrix 24 Native.oddY *ᵥ (matHom m *ᵥ v) = matHom m *ᵥ v := by
     intro v hv
     rw [← hY, mulVec_mulVec, ← map_mul, ← hy, map_mul, ← mulVec_mulVec, hY, hv]
-  obtain ⟨u0, hu0lt, hu0⟩ := CFSG.Sporadic.Co1.Module.Odd.exists_toVecD
+  obtain ⟨u0, hu0lt, hu0⟩ := KC.Co1Orb.toVecD_surj24
     (matHom m *ᵥ toVecD 24 (Data.oddSeeds.getD 0 0))
-  obtain ⟨u1, hu1lt, hu1⟩ := CFSG.Sporadic.Co1.Module.Odd.exists_toVecD
+  obtain ⟨u1, hu1lt, hu1⟩ := KC.Co1Orb.toVecD_surj24
     (matHom m *ᵥ toVecD 24 (Data.oddSeeds.getD 1 0))
   have hmemL : ∀ u < 2 ^ 24, ∀ w, toVecD 24 u = matHom m *ᵥ toVecD 24 w →
       rowsMatrix 24 Native.oddY *ᵥ toVecD 24 w = toVecD 24 w →
@@ -384,7 +385,7 @@ theorem cand_spec
     refine (CFSG.Sporadic.Co1.Module.Odd.mem_fixList [Native.oddY] u).2 ⟨hu, fun M hM => ?_⟩
     rw [List.mem_singleton.1 hM, hw]
     exact hfixY _ hfw
-  have hc := odd_b_cand
+  have hc := CertificateChecks.KernelCo1OddB.cand
   simp only [Native.oddCandCheckOf, List.all_eq_true] at hc
   obtain ⟨hbasis, himp⟩ :=
     oddCandOK_spec (hc u0 (hmemL u0 hu0lt _ hu0 hw0) u1 (hmemL u1 hu1lt _ hu1 hw1))
@@ -452,7 +453,7 @@ theorem comm_sBc
 
 theorem comm_sBc_inv {c : NativeSporadic.Co1} (hc : c * sBc = sBc * c) :
     c⁻¹ * sBc = sBc * c⁻¹ :=
-  comm_inv_of_comm hc
+  inv_comm_of hc
 
 include hnorm hodd in
 theorem inter_KB_trivial :
@@ -521,7 +522,7 @@ theorem mem_normalizerB {c : NativeSporadic.Co1}
   · exact hnorm c (comm_sBc hc) h
   · intro hh
     have := hnorm c⁻¹ (comm_sBc_inv (comm_sBc hc)) _ hh
-    rwa [conj_conj_inv] at this
+    rwa [conj_inv_conj_eq] at this
 
 include hQt hnorm hodd in
 theorem centralizes_J :

@@ -290,7 +290,7 @@ theorem swapsParabolics_of_actsNontrivOnDiagramIn {G : Type} [Group G] [Finite G
   have hScoe : (S : Subgroup ↥L) = (T ⊓ L).subgroupOf L := by
     simp [S]
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤ := by
-    simpa [U, Sb] using CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Sb
+    simpa [U, Sb] using H13.L32A.C.SkPf.isSylowTwoOf_sylow Sb
   have hθSb : U.map θ.toMonoidHom = U := by
     simpa [U, Sb, S, Z, Lb] using map_centerQuot_sylow_fixed S hScoe htT htL hθ
   have finish : ∀ P : Fin 2 → Subgroup Lb,
@@ -352,7 +352,7 @@ theorem swapsParabolics_of_actsNontrivOnDiagramIn {G : Type} [Group G] [Finite G
     have h2 : 2 ∣ Nat.card Lb := by
       rw [Nat.card_congr φ.toEquiv]
       exact CFSG.QuasithinUnique.B113Lie.Sp.two_dvd_card_statedProj (K := K) (r := 2)
-        (CFSG.QuasithinUnique.B113Lie.Sp.single_inl_ne_zero (r := 2) ⟨0, by norm_num⟩)
+        (ld_single_ne_zero (r := 2) ⟨0, by norm_num⟩)
     have hsimple : IsSimpleGroup Lb :=
       CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hspLie
     have hdich : ∀ H : Subgroup Lb, U ≤ H → H.map θ.toMonoidHom = H →

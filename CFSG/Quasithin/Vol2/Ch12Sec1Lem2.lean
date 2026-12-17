@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Q
 public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -95,17 +99,6 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem decomp_unique {V₁ V₂ : Subgroup G} (hinf : V₁ ⊓ V₂ = ⊥) {a b c d : G} (ha : a ∈ V₁)
-    (hb : b ∈ V₂) (hc : c ∈ V₁) (hd : d ∈ V₂) (h : a * b = c * d) : a = c ∧ b = d := by
-  have h1 : c⁻¹ * a = d * b⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h, mul_inv_cancel_right]
-  have h2 : c⁻¹ * a ∈ V₁ ⊓ V₂ :=
-    ⟨V₁.mul_mem (V₁.inv_mem hc) ha, h1 ▸ V₂.mul_mem hd (V₂.inv_mem hb)⟩
-  rw [hinf, Subgroup.mem_bot] at h2
-  have h3 : a = c := (inv_mul_eq_one.mp h2).symm
-  subst h3
-  exact ⟨rfl, mul_left_cancel h⟩
-
 theorem mem_centralizer_iff_conj {X : Subgroup G} {g : G} :
     g ∈ Subgroup.centralizer (X : Set G) ↔ ∀ x ∈ X, g * x * g⁻¹ = x := by
   rw [Subgroup.mem_centralizer_iff]
@@ -115,16 +108,6 @@ theorem mem_centralizer_iff_conj {X : Subgroup G} {g : G} :
   · intro h x hx
     calc x * g = (g * x * g⁻¹) * g := by rw [h x hx]
       _ = g * x := by group
-
-theorem mem_centralizer_singleton_iff_conj {g v : G} :
-    v ∈ Subgroup.centralizer ({g} : Set G) ↔ g * v * g⁻¹ = v := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-  · intro h
-    calc v * g = (g * v * g⁻¹) * g := by rw [h]
-      _ = g * v := by group
 
 theorem exists_ker {X : Subgroup G} [Finite X] (f : G → ZMod 2)
     (hf : ∀ a ∈ X, ∀ b ∈ X, f (a * b) = f a + f b) :
@@ -226,7 +209,7 @@ theorem card_le_of_forall_singular {L V V₁ V₂ U : Subgroup G} [IsMulCommutat
     obtain ⟨a, ha, c, hc, hac, hβac⟩ := hU u' u'.2
     obtain ⟨a', ha', c', hc', hac', hβac'⟩ := hU (u' * u) (U.mul_mem u'.2 u.2)
     have e : a * (c * u) = a' * c' := by rw [← mul_assoc, ← hac, ← hac']
-    obtain ⟨rfl, rfl⟩ := decomp_unique hinf ha (V₂.mul_mem hc hu2) ha' hc' e
+    obtain ⟨rfl, rfl⟩ := tcpr_unique hinf ha (V₂.mul_mem hc hu2) ha' hc' e
     have hπ : ((π₁ u' : ↥V) : G) = a := hπa u' ha hc hac
     show β ((π₁ u' : ↥V) : G) (((π₁ u : ↥V) : G)⁻¹ * u) = 0
     rw [hu1, inv_one, one_mul, hπ]
@@ -267,7 +250,7 @@ theorem card_eq_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative �
   have hV₂V : V₂ ≤ V := hyp.sup ▸ le_sup_right
   have hcomm : ∀ a ∈ V₁, ∀ b ∈ V₂, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (mul_comm (⟨a, hV₁V ha⟩ : ↥V) ⟨b, hV₂V hb⟩)
-  have h3 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h3 := card_sup_mul_card_inf_of_comm hcomm
   rw [hyp.sup, hyp.inf, Subgroup.card_bot, mul_one, h1, h2] at h3
   exact ⟨h1, h2, h3⟩
 
@@ -278,7 +261,7 @@ theorem le_rParam (hyp : Hyp121 G T L V V₁ V₂ n) {β : G → G → ZMod 2}
       ¬ Subgroup.centralizer (U : Set G) ≤ Subgroup.normalizer (L : Set G) →
         ∀ u ∈ U, IsSingular121 V₁ V₂ β u) :
     (n : ℕ∞) ≤ rParam V := by
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have := hVe.1
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   obtain ⟨-, hc₂, hcV⟩ := card_eq_of_hyp121 hyp
@@ -322,7 +305,7 @@ theorem mem_centralizer_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommu
         _ = x := hmX' x hx
     have hkV := Sec121Q.inf_centralizer_le_centralizer_of_hyp121 hyp hXV hLX hnat ⟨hkL, hkX⟩
     refine MulEquiv.ext fun v => Subtype.ext ?_
-    simp only [MulAut.mul_apply, InternalSec.coe_conjAct_apply, A4.actionOn_apply_coe]
+    simp only [MulAut.mul_apply, Ch4.G2Ru.conjAct_apply_coe, A4.actionOn_apply_coe]
     have hw : l * m * (v : G) * m⁻¹ * l⁻¹ ∈ V := by
       have := (Subgroup.mem_normalizer_iff.mp
         ((Subgroup.normalizer (V : Set G)).mul_mem (hLV hl) (hMV hm)) v).mp v.2
@@ -375,7 +358,7 @@ theorem conj_mem_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative 
     have hconj : ∀ (g : G) (hg : g ∈ Subgroup.normalizer (L : Set G)), ∀ y ∈ Λ,
         conjAct V ⟨g, hMV hg⟩ * y * (conjAct V ⟨g, hMV hg⟩)⁻¹ ∈ Λ := by
       intro g hg y hy
-      exact InternalSec.autOn_normal_of le_rfl _ (Setup.mem_autOn_iff.mpr ⟨_, hg, rfl⟩) y hy
+      exact InternalSec.autOn_normal_of le_rfl _ (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, hg, rfl⟩) y hy
     rw [Subgroup.mem_normalizer_iff]
     intro y
     refine ⟨fun hy => hconj m hm y hy, fun hy => ?_⟩
@@ -392,7 +375,7 @@ theorem conj_mem_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative 
     intro A B hA h a ha
     have : c ⟨a, hA ha⟩ ∈ (A.subgroupOf V).map c.toMonoidHom :=
       ⟨⟨a, hA ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
-    rw [h, Subgroup.mem_subgroupOf, hc, InternalSec.coe_conjAct_apply] at this
+    rw [h, Subgroup.mem_subgroupOf, hc, Ch4.G2Ru.conjAct_apply_coe] at this
     exact this
   rcases hmap₁ with h1 | h1
   · left
@@ -432,7 +415,7 @@ theorem four_mul_card_le (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative �
         intro hle
         refine hmV (mem_centralizer_of_hyp121 hyp hXV hLX hnat hm ?_)
         refine mem_centralizer_iff_conj.mpr fun x hx => ?_
-        exact mem_centralizer_singleton_iff_conj.mp (hle hx)
+        exact ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mp (hle hx)
       set K := (X ⊓ Subgroup.centralizer ({m} : Set G)).subgroupOf X
       have hK : K.index ≠ 1 := by
         rw [Ne, Subgroup.index_eq_one]
@@ -456,13 +439,13 @@ theorem four_mul_card_le (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative �
       intro v hv
       have hv' : v ∈ V₁ ⊔ V₂ := hyp.sup ▸ hv.1
       obtain ⟨a, ha, c, hc, rfl⟩ :=
-        Sec121Thm.exists_mul_of_mem_sup (fun a ha b hb => hcommV a (hV₁V ha) b (hV₂V hb)) hv'
-      have hfix := mem_centralizer_singleton_iff_conj.mp hv.2
+        exists_mul_of_mem_sup' (fun a ha b hb => hcommV a (hV₁V ha) b (hV₂V hb)) hv'
+      have hfix := ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mp hv.2
       have e : m * a * m⁻¹ * (m * c * m⁻¹) = a * c := by rw [← hfix]; group
-      obtain ⟨ea, ec⟩ := decomp_unique hyp.inf (h₁ a ha) (h₂ c hc) ha hc e
-      exact Subgroup.mul_mem_sup ⟨ha, mem_centralizer_singleton_iff_conj.mpr ea⟩
-        ⟨hc, mem_centralizer_singleton_iff_conj.mpr ec⟩
-    have hsup := B2F.card_sup_mul_card_inf_of_commute
+      obtain ⟨ea, ec⟩ := tcpr_unique hyp.inf (h₁ a ha) (h₂ c hc) ha hc e
+      exact Subgroup.mul_mem_sup ⟨ha, ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mpr ea⟩
+        ⟨hc, ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mpr ec⟩
+    have hsup := card_sup_mul_card_inf_of_comm
       (A := V₁ ⊓ Subgroup.centralizer ({m} : Set G)) (B := V₂ ⊓ Subgroup.centralizer ({m} : Set G))
       (fun a ha b hb => hcommV a (hV₁V ha.1) b (hV₂V hb.1))
     have hinf1 : 0 < Nat.card ↥((V₁ ⊓ Subgroup.centralizer ({m} : Set G)) ⊓
@@ -486,11 +469,11 @@ theorem four_mul_card_le (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative �
     have hinf : C ⊓ V₁ = ⊥ := by
       rw [eq_bot_iff]
       rintro a ⟨⟨-, hac⟩, ha⟩
-      have h1 := mem_centralizer_singleton_iff_conj.mp hac
+      have h1 := ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mp hac
       have h2 : a ∈ V₂ := h1 ▸ h₁₂ a ha
       have : a ∈ V₁ ⊓ V₂ := ⟨ha, h2⟩
       rwa [hyp.inf] at this
-    have hsup := B2F.card_sup_mul_card_inf_of_commute (A := C) (B := V₁)
+    have hsup := card_sup_mul_card_inf_of_comm (A := C) (B := V₁)
       (fun a ha b hb => hcommV a ha.1 b (hV₁V hb))
     rw [hinf, Subgroup.card_bot, mul_one] at hsup
     have hle : Nat.card ↥(C ⊔ V₁) ≤ Nat.card V := Subgroup.card_le_of_le (sup_le inf_le_left hV₁V)
@@ -517,7 +500,7 @@ theorem exists_transvection (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative
   obtain ⟨hc₂, hnat₂⟩ := hyp.nat₂
   have hV₁V : V₁ ≤ V := hyp.sup ▸ le_sup_left
   have hV₂V : V₂ ≤ V := hyp.sup ▸ le_sup_right
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hcommV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥V) ⟨b, hb⟩)
   obtain ⟨hβ₁, hβ₂, hnd₁, hnd₂, hβL⟩ := hβ
@@ -608,14 +591,14 @@ theorem exists_transvection (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative
     intro a haA
     have ha := hA haA
     have hac : β a c₀ = 0 := (hAmem a ha).mp haA
-    refine ⟨hV₁V ha, mem_centralizer_singleton_iff_conj.mpr ?_⟩
+    refine ⟨hV₁V ha, ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mpr ?_⟩
     rw [hlact a ha]
     simp [hτf, hac]
   have hBC : B ≤ V ⊓ Subgroup.centralizer ({l} : Set G) := by
     intro c hcB
     have hc := hB hcB
     have hxc : β x c = 0 := (hBmem c hc).mp hcB
-    refine ⟨hV₂V hc, mem_centralizer_singleton_iff_conj.mpr ?_⟩
+    refine ⟨hV₂V hc, ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj.mpr ?_⟩
     set c' := l * c * l⁻¹ with hc'
     have hc'V : c' ∈ V₂ := (Subgroup.mem_normalizer_iff.mp (hyp.norm₂ hl) c).mp hc
     have hβeq : ∀ a ∈ V₁, β a c' = β a c := by
@@ -647,7 +630,7 @@ theorem exists_transvection (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative
     intro y hy
     have : y ∈ V₁ ⊓ V₂ := ⟨hA hy.1, hB hy.2⟩
     rwa [hyp.inf] at this
-  have hsup := B2F.card_sup_mul_card_inf_of_commute (A := A) (B := B)
+  have hsup := card_sup_mul_card_inf_of_comm (A := A) (B := B)
     (fun a ha b hb => hcommV a (hV₁V (hA ha)) b (hV₂V (hB hb)))
   rw [hABinf, Subgroup.card_bot, mul_one] at hsup
   have hle : Nat.card ↥(A ⊔ B) ≤ Nat.card ↥(V ⊓ Subgroup.centralizer ({l} : Set G)) :=
@@ -665,7 +648,7 @@ theorem card_fixV_zpowers_convI (hV : IsElemAbelian 2 V) (g : Subgroup.normalize
   have hmem : ∀ w : IntMod V hV, w ∈ fixV (Subgroup.zpowers (convI hV g)) ↔
       w.val ∈ V ⊓ Subgroup.centralizer ({(g : G)} : Set G) := by
     intro w
-    rw [Subgroup.mem_inf, mem_centralizer_singleton_iff_conj]
+    rw [Subgroup.mem_inf, ProperTwoGeneratedCore.Lemma37.TwoANine.JankoEleven.mem_centralizer_singleton_iff_conj]
     constructor
     · intro h
       have h1 := congrArg IntMod.val (h _ (Subgroup.mem_zpowers _))

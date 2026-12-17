@@ -9,6 +9,7 @@ public import CFSG.Monster.Existence.StdOdd.Cert.Cent7B
 import CFSG.Monster.Existence.StdOdd.Cert.Sylow57Data
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 

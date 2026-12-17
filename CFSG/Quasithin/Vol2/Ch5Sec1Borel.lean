@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem515
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,39 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_subgroupOf {L A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf L ≤ Subgroup.normalizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
-  intro x hx
-  rw [Subgroup.mem_subgroupOf] at hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp (hAB hx) y
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {L B : Subgroup G} (hBL : B ≤ L) {x : ↥L}
-    (hx : x ∈ Subgroup.normalizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L)) :
-    (x : G) ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro g
-  constructor
-  · intro hg
-    have h1 : (⟨g, hBL hg⟩ : ↥L) ∈ B.subgroupOf L := Subgroup.mem_subgroupOf.mpr hg
-    have h2 := (hx ⟨g, hBL hg⟩).mp h1
-    rw [Subgroup.mem_subgroupOf] at h2
-    simpa using h2
-  · intro hg
-    have hgL : g ∈ L := by
-      have h1 : (x : G) * g * (x : G)⁻¹ ∈ L := hBL hg
-      have h2 := L.mul_mem (L.mul_mem (L.inv_mem x.2) h1) x.2
-      simpa [mul_assoc] using h2
-    have h1 : x * (⟨g, hgL⟩ : ↥L) * x⁻¹ ∈ B.subgroupOf L := by
-      rw [Subgroup.mem_subgroupOf]
-      simpa using hg
-    have h2 := (hx ⟨g, hgL⟩).mpr h1
-    rw [Subgroup.mem_subgroupOf] at h2
-    exact h2
 
 end Helpers
 
@@ -142,7 +110,7 @@ theorem isCyclic_card_of_isHall (h : Hyp5_0_1 G T M L n) (hF : L2TorusFact) {D :
       exact sup_eq_left.mpr hPS
     rw [hcomap] at hx1
     have hxN : (x : G) ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-      mem_normalizer_of_mem_normalizer_subgroupOf hTLL hx1
+      OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hTLL hx1
     have hxB : (x : G) ∈ D ⊔ (T ⊓ L) := by
       rw [h.borelL_eq_sup hD]
       exact ⟨x.2, hxN⟩

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

@@ -76,7 +76,7 @@ theorem EpsIn.le_barY_of_le_barY_p0 (hE : EpsIn M V h) (hS : Sec6Hyp M V)
       Subgroup.normalizer ((p0Of M V (A ⊔ B) ⊓ preimY h U : Subgroup G) : Set G) := by
     intro y hy
     have hyR : y ∈ rOf M h := L2Datum.inf_cenOf_le_rOf hD hy
-    exact mem_normalizer_inf (L2Datum.rOf_le_normalizer_p0 hS hD h72'.1 hyR)
+    exact ABGLocalTools.mem_normalizer_inf (L2Datum.rOf_le_normalizer_p0 hS hD h72'.1 hyR)
       (mem_normalizer_preimY h hyR.2 (hRU ⟨⟨y, hyR.2⟩, Subgroup.mem_subgroupOf.mpr hyR, rfl⟩))
   rcases (h73g A B h hD).1 _ hVN inf_le_left hKN with hNV | hNP0
   · intro u hu

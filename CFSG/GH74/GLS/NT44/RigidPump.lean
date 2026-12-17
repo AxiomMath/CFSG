@@ -8,6 +8,7 @@ import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
 import CFSG.GH74.GLS.Bg.Pu5.LPTPAbs
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 import CFSG.GH74.GLS.Bg.Iii2.CMPU
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -231,10 +232,10 @@ theorem mem_zStar_kz_of_pumpUpLT
     simpa only [R, Y] using centralizer_le_normalizer_kz (Q := fullQ) (z := t)
   have hRsubM : (R.subgroupOf Y).IsSubnormal := hRnorm.isSubnormal
   have hS : CFSG.Open.IsSubnormal (R.subgroupOf Y) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hRsubM
+    Open.IsSubnormal.of_mathlib hRsubM
   have hX : IsPGroup 2 ↥(Subgroup.zpowers (⟨y, hyt⟩ : Y)) := by
     obtain ⟨n, hn⟩ := hy2
-    exact TwoThin.isPGroup_zpowers_of_pow_eq_one (n := n) (Subtype.ext (by simpa using hn))
+    exact Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := n) (Subtype.ext (by simpa using hn))
   have himages : (Subgroup.zpowers (⟨y, hyt⟩ : Y)).map (barMk Y) ≤
       (R.subgroupOf Y).map (barMk Y) := by
     rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]

@@ -28,6 +28,15 @@ import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Clifford
 import Mathlib.Algebra.DirectSum.LinearMap
 import Mathlib.LinearAlgebra.Trace
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Mathlib.Analysis.InnerProductSpace.Semisimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Semisimple
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.Mathlib.LinearAlgebra.Semisimple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.Defs
 
 namespace CFSG
 end CFSG
@@ -104,7 +113,7 @@ private lemma theoremC_odd_le_U (c : Hyp11 G) [Hyp11KData c] (X : Subgroup G)
   intro x hx
   have hxH : x ∈ c.H := hXH hx
   have hUleH : c.U ≤ c.H :=
-    _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H))
+    _root_.IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H))
   let BH : Subgroup ↥c.H := (c.U : Subgroup G).subgroupOf c.H
   have : BH.Normal := (Subgroup.normal_subgroupOf_iff hUleH).2 (by
     intro h b hb hh
@@ -202,22 +211,7 @@ private lemma theoremC_K_le_U (c : Hyp11 G) [Hyp11KData c] : c.K ≤ c.U := by
 
 /-- `U = O(H)` lies in `H`. -/
 private lemma theoremC_U_le_H (c : Hyp11 G) [Hyp11KData c] : c.U ≤ c.H :=
-  _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H))
-
-omit [Finite G] in
-/-- Conjugating a power by an element that inverts the base inverts the power. -/
-private lemma theoremC_inverted_power {t x : G} (h : t * x * t⁻¹ = x⁻¹) (n : ℤ) :
-    t * x ^ n * t⁻¹ = (x ^ n)⁻¹ := by
-  have hc : (MulAut.conj t) (x ^ n) = ((MulAut.conj t) x) ^ n := by
-    rw [map_zpow]
-  calc
-    t * x ^ n * t⁻¹ = (MulAut.conj t) (x ^ n) := by
-      simp [MulAut.conj_apply]
-    _ = (MulAut.conj t) x ^ n := hc
-    _ = (x⁻¹) ^ n := by
-      change (t * x * t⁻¹) ^ n = (x⁻¹) ^ n
-      rw [h]
-    _ = (x ^ n)⁻¹ := by rw [inv_zpow]
+  _root_.IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H))
 
 /-- An odd-order element of `U` inverted by `t₁` lies in `K₁` (maximality). -/
 private lemma theoremC_mem_K1_of_inverted (c : Hyp11 G) [Hyp11KData c] {x : G}
@@ -231,7 +225,7 @@ private lemma theoremC_mem_K1_of_inverted (c : Hyp11 G) [Hyp11KData c] {x : G}
   have hXinv : IsInvertedBy c.t1 X := by
     intro y hy
     rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-    exact theoremC_inverted_power hxinv n
+    exact inverts_zpow hxinv n
   exact c.K1_maximal X hXH hXodd hXinv (Subgroup.mem_zpowers x)
 
 /-- `K₂` is exactly the set of elements of `U` inverted by `t₂`. -/
@@ -254,7 +248,7 @@ private lemma theoremC_K2_eq_invertedElements (c : Hyp11 G) [Hyp11KData c] :
     have hXinv : IsInvertedBy c.t2 X := by
       intro y hy
       rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-      exact theoremC_inverted_power hxinv n
+      exact inverts_zpow hxinv n
     exact c.K2_maximal X hXH hXodd hXinv (Subgroup.mem_zpowers x)
 
 /-- `K₂` is abelian and normal in `U` (Fact 1.5(iii)). -/
@@ -926,27 +920,6 @@ private lemma sq_centralizes_of_inverts {r a : G} (h : r * a * r⁻¹ = a⁻¹) 
         _ = (a⁻¹)⁻¹ := by rw [h]
         _ = a := by simp
 
-omit [Finite G] in
-/-- An element centralized by a generator is centralized by its powers. -/
-private lemma centralizes_zpowers_of_centralized {r a : G}
-    (h : r * a * r⁻¹ = a) :
-    a ∈ Subgroup.centralizer ((Subgroup.zpowers r : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  have hcomm : r * a = a * r := by
-    calc
-      r * a = (r * a * r⁻¹) * r := by group
-      _ = a * r := by rw [h]
-  have hr : r ∈ Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hcomm
-  have hz : Subgroup.zpowers r ≤ Subgroup.centralizer ({a} : Set G) :=
-    Subgroup.zpowers_le.mpr hr
-  have hsa : s * a = a * s := by
-    have hc := hz hs
-    rwa [Subgroup.mem_centralizer_singleton_iff] at hc
-  exact hsa
-
 /-- `t₁·t₂` centralizes `K`. -/
 private lemma theoremC_r0_centralizes_K (c : Hyp11 G) [Hyp11KData c] {k : G} (hk : k ∈ c.K) :
     (c.t1 * c.t2) * k * (c.t1 * c.t2)⁻¹ = k := by
@@ -1091,7 +1064,7 @@ private lemma theoremC_K1_eq_invertedElements (c : Hyp11 G) [Hyp11KData c] :
     have hXinv : IsInvertedBy c.t1 X := by
       intro y hy
       rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-      exact theoremC_inverted_power hxinv n
+      exact inverts_zpow hxinv n
     exact c.K1_maximal X hXH hXodd hXinv (Subgroup.mem_zpowers x)
 
 /-- `K₁ ⊴ U`. -/
@@ -1286,37 +1259,13 @@ private lemma theoremC_KU_orbit_odd (c : Hyp11 G) [Hyp11KData c] (β : IrrBG19 (
     hcop.coprime_dvd_right hdiv
   exact Nat.coprime_two_left.mp hcopOrbit
 
-/-- The character of an arbitrary finite-dimensional complex representation is
-a `Theory.Character.IsCharacter`. -/
-private lemma theoremC_isCharacter_of_representation {K : Type u} [Group K] [Fintype K]
-    {M : Type v} [AddCommGroup M] [Module ℂ M] [FiniteDimensional ℂ M]
-    (σ : Representation ℂ K M) : IsCharacter σ.character := by
-  let b : Module.Basis (Fin (Module.finrank ℂ M)) ℂ M := Module.finBasis ℂ M
-  let e : M ≃ₗ[ℂ] (Fin (Module.finrank ℂ M) → ℂ) := b.equivFun
-  let τ : Representation ℂ K (Fin (Module.finrank ℂ M) → ℂ) := {
-    toFun := fun k => e.conj (σ k)
-    map_one' := by
-      ext x
-      simp [LinearEquiv.conj_apply]
-    map_mul' := by
-      intro g h
-      ext x
-      simp [LinearEquiv.conj_apply, map_mul]
-  }
-  refine ⟨Module.finrank ℂ M, τ, ?_⟩
-  ext k
-  change LinearMap.trace ℂ M (σ k) =
-    LinearMap.trace ℂ (Fin (Module.finrank ℂ M) → ℂ) (τ k)
-  rw [show τ k = e.conj (σ k) by rfl]
-  simp
-
 /-- An irreducible finite-dimensional complex representation of an abelian
 group gives an `IrrBG19` character (always linear). -/
 private noncomputable def theoremC_charOfIrrRep {K : Type u} [CommGroup K] [Fintype K]
     {M : Type v} [AddCommGroup M] [Module ℂ M] [FiniteDimensional ℂ M]
     (σ : Representation ℂ K M) (hσ : σ.IsIrreducible) : IrrBG19 K := by
   letI : Representation.IsIrreducible σ := hσ
-  have hchar : IsCharacter σ.character := theoremC_isCharacter_of_representation σ
+  have hchar : IsCharacter σ.character := isCharacter_of_representation σ
   have hnorm : scalarProductInv K σ.character σ.character = 1 := by
     have hnon : Nonempty (σ.Equiv σ) := ⟨Representation.Equiv.refl σ⟩
     simpa [scalarProductInv, hnon] using (Representation.char_orthonormal (ρ := σ) (σ := σ))
@@ -1820,7 +1769,7 @@ private lemma theoremC_star_irr {B : Type u} [Group B] [Fintype B]
   have hcharβbar : IsCharacter (fun b : B => star (β b)) := by
     rcases hβ with ⟨n, ρ, _hρ, hβeq⟩
     have hcharDual : IsCharacter ρ.dual.character :=
-      theoremC_isCharacter_of_representation (K := B) (σ := ρ.dual)
+      isCharacter_of_representation (K := B) (σ := ρ.dual)
     have hEq : (fun b : B => star (β b)) = ρ.dual.character := by
       ext b
       rw [hstar b, hβeq]
@@ -2989,14 +2938,6 @@ private lemma theoremC_deltaAdjacent_symm (c : Hyp11 G) [Hyp11KData c] (h12 : Hy
     by_contra hχε
     exact hχδ (h' χ hχ hχε)⟩
 
-private lemma theoremC_reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hr : ∀ {a b}, r a b → r b a) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail h₁ h₂ ih =>
-      exact (Relation.ReflTransGen.single (hr h₂)).trans ih
-
 private lemma theoremC_delta_finite (c : Hyp11 G) [Hyp11KData c] (h12 : Hyp12 c) :
     (Delta c h12).Finite := by
   classical
@@ -3035,7 +2976,7 @@ private lemma theoremC_deltaComponent_isConnected (c : Hyp11 G) [Hyp11KData c] (
   unfold BenderGlauberman.IsConnectedComponent
   refine ⟨⟨δ₀, hmem₀⟩, hsub, ?_, ?_⟩
   · intro δ δ' hδ hδ'
-    exact (theoremC_reflTransGen_symm (fun {a b} h =>
+    exact (reflTransGen_symm (fun {a b} h =>
       theoremC_deltaAdjacent_symm c h12 h)
       (hpath δ hδ)).trans (hpath δ' hδ')
   · intro δ hδnot δ' hδ' hadj
@@ -3070,119 +3011,6 @@ private lemma theoremC_deltaNu_one_eq_zero (c : Hyp11 G) [Hyp11KData c] (h12 : H
 /-! ## Degree transport from a Section-4 vertex to its Glauberman
 correspondent -/
 
-/-- A finite-order complex endomorphism whose trace equals the dimension is
-the identity. -/
-private theorem theoremC_finite_order_eq_one_of_trace_eq_finrank
-    {V : Type v} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : Module.End ℂ V) {n : ℕ} (hn : n ≠ 0) (hpow : f ^ n = 1)
-    (htrace : LinearMap.trace ℂ V f = (Module.finrank ℂ V : ℂ)) :
-    f = 1 := by
-  classical
-  let m : f.Eigenvalues → ℝ :=
-    fun μ => (Module.finrank ℂ (f.eigenspace (μ : ℂ)) : ℝ)
-  have htrace_one :
-      LinearMap.trace ℂ V f =
-        ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) := by
-    simpa [m] using
-      (Theory.Representation.trace_pow_eq_sum_eigenvalues
-        (f := f) (n := n) (k := 1) hn hpow)
-  have htrace_zero :
-      (Module.finrank ℂ V : ℂ) =
-        ∑ μ : f.Eigenvalues, (m μ : ℂ) := by
-    have h0 :=
-      Theory.Representation.trace_pow_eq_sum_eigenvalues
-        (f := f) (n := n) (k := 0) hn hpow
-    simpa [m, LinearMap.trace_id] using h0
-  have hsum_complex :
-      ∑ μ : f.Eigenvalues, (μ : ℂ) * (m μ : ℂ) =
-        ∑ μ : f.Eigenvalues, (1 : ℂ) * (m μ : ℂ) := by
-    rw [← htrace_one, htrace, htrace_zero]
-    simp
-  have hsum_real :
-      ∑ μ : f.Eigenvalues, (μ : ℂ).re * m μ =
-        ∑ μ : f.Eigenvalues, (1 : ℝ) * m μ := by
-    have h := congrArg Complex.re hsum_complex
-    simpa [Complex.re_sum, Complex.re_mul_ofReal] using h
-  have hle :
-      ∀ μ ∈ (Finset.univ : Finset f.Eigenvalues),
-        (μ : ℂ).re * m μ ≤ (1 : ℝ) * m μ := by
-    intro μ _hμ
-    have hμpow : (μ : ℂ) ^ n = 1 :=
-      Theory.Representation.eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
-    have hnorm : ‖(μ : ℂ)‖ = 1 := by
-      have hpowAbs : ‖(μ : ℂ)‖ ^ n = (1 : ℝ) := by
-        simpa [hμpow] using (norm_pow (μ : ℂ) n).symm
-      have habs_pow : |(‖(μ : ℂ)‖ : ℝ) ^ n| = 1 := by
-        rw [hpowAbs, abs_one]
-      have habs : |(‖(μ : ℂ)‖ : ℝ)| = 1 :=
-        (abs_pow_eq_one (‖(μ : ℂ)‖ : ℝ) hn).mp habs_pow
-      simpa [abs_of_nonneg (norm_nonneg (μ : ℂ))] using habs
-    have hre_le : (μ : ℂ).re ≤ 1 := by
-      simpa [hnorm] using Complex.re_le_norm (μ : ℂ)
-    exact mul_le_mul_of_nonneg_right hre_le (by positivity : 0 ≤ m μ)
-  have heq_each :
-      ∀ μ : f.Eigenvalues, (μ : ℂ).re * m μ = (1 : ℝ) * m μ := by
-    intro μ
-    exact (Finset.sum_eq_sum_iff_of_le hle).mp (by simpa using hsum_real) μ
-      (Finset.mem_univ μ)
-  have heigen_eq_one : ∀ μ : f.Eigenvalues, (μ : ℂ) = 1 := by
-    intro μ
-    have hpos_nat : 0 < Module.finrank ℂ (f.eigenspace (μ : ℂ)) := by
-      have hμ : f.HasEigenvalue (μ : ℂ) :=
-        Module.End.hasEigenvalue_of_hasGenEigenvalue μ.property
-      rcases hμ.exists_hasEigenvector with ⟨w, hw⟩
-      rw [Module.finrank_pos_iff_exists_ne_zero]
-      refine ⟨⟨w, ?_⟩, ?_⟩
-      · rw [Module.End.mem_eigenspace_iff]
-        exact hw.apply_eq_smul
-      · intro hzero
-        have hwzero : w = 0 := by
-          simpa using congrArg Subtype.val hzero
-        exact hw.2 hwzero
-    have hpos : 0 < m μ := by
-      dsimp [m]
-      exact_mod_cast hpos_nat
-    have hre_eq : (μ : ℂ).re = 1 := by
-      have h := heq_each μ
-      nlinarith
-    have hμpow : (μ : ℂ) ^ n = 1 :=
-      Theory.Representation.eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
-    have hnorm : ‖(μ : ℂ)‖ = 1 := by
-      have hpowAbs : ‖(μ : ℂ)‖ ^ n = (1 : ℝ) := by
-        simpa [hμpow] using (norm_pow (μ : ℂ) n).symm
-      have habs_pow : |(‖(μ : ℂ)‖ : ℝ) ^ n| = 1 := by
-        rw [hpowAbs, abs_one]
-      have habs : |(‖(μ : ℂ)‖ : ℝ)| = 1 :=
-        (abs_pow_eq_one (‖(μ : ℂ)‖ : ℝ) hn).mp habs_pow
-      simpa [abs_of_nonneg (norm_nonneg (μ : ℂ))] using habs
-    have hnormSq :
-        (μ : ℂ).re * (μ : ℂ).re + (μ : ℂ).im * (μ : ℂ).im = 1 := by
-      have h := Complex.normSq_eq_norm_sq (μ : ℂ)
-      rw [Complex.normSq_apply, hnorm] at h
-      norm_num at h
-      exact h
-    have him_sq : (μ : ℂ).im * (μ : ℂ).im = 0 := by
-      nlinarith
-    have him : (μ : ℂ).im = 0 := mul_self_eq_zero.mp him_sq
-    exact Complex.ext (by simp [hre_eq]) (by simp [him])
-  have htop : f.eigenspace (1 : ℂ) = ⊤ := by
-    have hsemi : f.IsSemisimple :=
-      Theory.Representation.end_isSemisimple_of_pow_eq_one f hn hpow
-    have hiSup :=
-      Theory.Representation.eigenspace_iSup_eq_top_over_eigenvalues
-        (f := f) hsemi
-    apply top_unique
-    rw [← hiSup]
-    refine iSup_le ?_
-    intro μ
-    simp [heigen_eq_one μ]
-  ext w
-  have hw : w ∈ f.eigenspace (1 : ℂ) := by
-    rw [htop]
-    exact Submodule.mem_top
-  rw [Module.End.mem_eigenspace_iff] at hw
-  simpa using hw
-
 private lemma theoremC_rep_eq_one_of_char_eq_degree
     {K : Type u} [Group K] [Fintype K] {n : ℕ}
     (ρ : Representation ℂ K (Fin n → ℂ)) (g : K)
@@ -3194,7 +3022,7 @@ private lemma theoremC_rep_eq_one_of_char_eq_degree
       (Module.finrank ℂ (Fin n → ℂ) : ℂ) := by
     have h' := h.trans (Representation.char_one ρ)
     simpa [Representation.character] using h'
-  exact theoremC_finite_order_eq_one_of_trace_eq_finrank (ρ g) hn hpow htrace
+  exact finite_order_eq_one_of_trace_eq_finrank (ρ g) hn hpow htrace
 
 /-- An irreducible character of `BK` that kills `K` remains irreducible on
 the generating complement `B`. -/
@@ -3761,7 +3589,7 @@ private lemma theoremC_S4_nonsingleton_degree_relations (c : Hyp11 G) [Hyp11KDat
 private lemma theoremC_index_ge4 (c : Hyp11 G) [Hyp11KData c] (h12 : Hyp12 c)
     (hS8 : Nat.card (↥(c.S : Subgroup G)) ≠ 4) :
     4 ≤ (c.U.subgroupOf c.H0).index := by
-  have hU := U_index_eq_S0_card c h12
+  have hU := U_index_eq_S0_card_s4 c h12
   have hS0 := S0_nat_card c
   have hS := S_nat_card c
   have hm2 : 2 ≤ c.m := by
@@ -4225,13 +4053,13 @@ private lemma theoremC_reflection_fixed_data_of_conj_mem_orbit
       · left
         have ht1 : c.t1 ∈ stabilizerS c α := by
           rw [hstab1]
-          exact _root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers c.t1)
+          exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers c.t1)
         rcases ht1 with ⟨ht1S, ht1fix⟩
         exact (conjIrrS_proof_irrel c c.t1_mem_S ht1S α).trans ht1fix
       · right
         have ht2 : c.t2 ∈ stabilizerS c α := by
           rw [hstab2]
-          exact _root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers c.t2)
+          exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers c.t2)
         rcases ht2 with ⟨ht2S, ht2fix⟩
         exact (conjIrrS_proof_irrel c c.t2_mem_S ht2S α).trans ht2fix
   have hnotfixed :
@@ -4465,7 +4293,7 @@ private lemma theoremC_two_mul_K_card_dvd_k
     rw [Hyp11.k]
     exact Nat.dvd_add hKdvdK1 hKdvdK2
   have hindexpow : (c.U.subgroupOf c.H0).index = 2 ^ c.m := by
-    rw [U_index_eq_S0_card c h12, S0_nat_card c]
+    rw [U_index_eq_S0_card_s4 c h12, S0_nat_card c]
   have hmne : c.m ≠ 0 := by
     intro hm0
     rw [hindexpow, hm0] at hm
@@ -4875,10 +4703,10 @@ private lemma scalarProduct_irr_decomp_local
     _ = scalarProduct G (χs i) (χs i) * star (ms i : ℂ) := by
       refine Finset.sum_eq_single i ?_ ?_
       · intro j hj hji
-        simp [irreducible_scalarProduct_of_ne (hirr i) (hirr j) (hdist i j hji.symm)]
+        simp [scalarProduct_irreducible_orthogonal (hirr i) (hirr j) (hdist i j hji.symm)]
       · intro hnot
         exact (hnot (Finset.mem_univ i)).elim
-    _ = (ms i : ℂ) := by simp [irreducible_scalarProduct_self (hirr i)]
+    _ = (ms i : ℂ) := by simp [scalarProduct_irreducible_self (hirr i)]
 
 private lemma scalarProduct_eq_zero_of_disjoint_local
     {G : Type u} [Group G] [Finite G] {φ ψ : ClassFunction G}
@@ -4907,7 +4735,7 @@ private lemma tildeNu_sub_one_eq_zero_of_orbit
     (c : Hyp11 G) [Hyp11KData c] (h12 : Hyp12 c) {ν μ : Irr (↥c.H0)}
     (hμL : μ.1 ∈ orbit c.H0 c.U ν.1) :
     (tildeNu c h12 ν - tildeNu c h12 μ) 1 = 0 := by
-  have hdeg : μ.1 1 = ν.1 1 := orbit_mem_degree_eq c hμL
+  have hdeg : μ.1 1 = ν.1 1 := orbit_mem_degree_eq' c hμL
   have hzero : inducedClassFunction c.H0 (μ.1 - ν.1) 1 = 0 :=
     inducedFromSub_one_eq c h12 hdeg
   have hind := congrFun (tildeNu_ind c h12 hμL) (1 : G)
@@ -5283,9 +5111,9 @@ private lemma chi2_delta_pair_eq_neg_chi1_via_kappa3
 private lemma theoremC_pmIrr_norm_one {chi : ClassFunction G} (hchi : IsPMIrr G chi) :
     normSq G chi = 1 := by
   rcases hchi with hchi | hchi
-  · exact irreducible_scalarProduct_self hchi
+  · exact scalarProduct_irreducible_self hchi
   · simpa [normSq, scalarProduct_neg_left, scalarProduct_neg_right] using
-      irreducible_scalarProduct_self hchi
+      scalarProduct_irreducible_self hchi
 
 /-- Residual-character endpoint for the fixed/fixed cardinality-three
 configuration.  Removing the common signed `chi1 - chi2` constituent from
@@ -6183,7 +6011,7 @@ private lemma theoremC_irreducible_involution_int
   refine Finset.sum_congr rfl ?_
   intro μ _hμ
   have hμpow : (μ : ℂ) ^ 2 = 1 :=
-    Theory.Representation.eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
+    eigenvalue_pow_eq_one_of_pow_eq_one hpow μ.property
   rcases sq_eq_one_iff.mp hμpow with hμ | hμ
   · simp [m, hμ]
   · have hne : (μ : ℂ) ≠ 1 := by rw [hμ]; norm_num
@@ -6718,34 +6546,6 @@ private lemma theoremC_delta_trivial_principal_pairing (c : Hyp11 G) [Hyp11KData
   rw [honeRes, hlambda]
   exact hsub
 
-/-- If four signed irreducibles sum to a generalized character whose
-principal coefficient is one, one of the signed terms is exactly the
-principal character (with positive sign). -/
-private lemma theoremC_exists_principal_in_four_sum
-    (psi : Fin 4 → ClassFunction G) (hpsi : ∀ i, IsPMIrr G (psi i))
-    (hsum : scalarProduct G (1 : ClassFunction G) (∑ i, psi i) = 1) :
-    ∃ i, psi i = 1 := by
-  classical
-  by_contra hnone
-  push Not at hnone
-  have hnonpos : ∀ i,
-      (scalarProduct G (1 : ClassFunction G) (psi i)).re ≤ 0 := by
-    intro i
-    rcases hpsi i with hpos | hneg
-    · have hne : (1 : ClassFunction G) ≠ psi i := (hnone i).symm
-      rw [scalarProduct_irr_ite (isIrreducibleCharacter_one G) hpos, ite_eq_right hne]
-      norm_num
-    · rw [show psi i = -(-psi i) by simp, scalarProduct_neg_right]
-      rw [scalarProduct_irr_ite (isIrreducibleCharacter_one G) hneg]
-      split_ifs <;> norm_num
-  have hle :
-      (∑ i, (scalarProduct G (1 : ClassFunction G) (psi i)).re) ≤ 0 :=
-    Finset.sum_nonpos fun i _ => hnonpos i
-  have hre := congrArg Complex.re hsum
-  simp only [scalarProduct_sum_right, Complex.re_sum, Complex.one_re] at hre
-  rw [hre] at hle
-  norm_num at hle
-
 /-- Expand the Lemma-2.2 class sum for a four-term signed decomposition whose
 four terms all take value one at `t`. -/
 private lemma theoremC_S4_four_reciprocal_sum (c : Hyp11 G) [Hyp11KData c]
@@ -6762,32 +6562,6 @@ private lemma theoremC_S4_four_reciprocal_sum (c : Hyp11 G) [Hyp11KData c]
   intro i _hi
   rw [theoremC_signed_irr_t_sum c.t (hpsi i), hpsit i]
   norm_num
-
-/-- Kernel membership for an irreducible character is equivalent to keeping
-its degree.  This theorem-local copy uses the representation chosen by
-`charKernel` and the finite-order trace lemma proved above. -/
-private lemma theoremC_mem_charKernel_irr_iff
-    {K : Type u} [Group K] [Fintype K] {chi : ClassFunction K}
-    (hchi : IsIrreducibleCharacter chi) (g : K) :
-    g ∈ charKernel (isCharacter_of_isIrreducibleCharacter hchi) ↔
-      chi g = chi 1 := by
-  classical
-  let rho := Classical.choose (Classical.choose_spec
-    (isCharacter_of_isIrreducibleCharacter hchi))
-  have hdef : charKernel (isCharacter_of_isIrreducibleCharacter hchi) =
-      rho.ker := rfl
-  have hrho : chi = rho.character :=
-    Classical.choose_spec (Classical.choose_spec
-      (isCharacter_of_isIrreducibleCharacter hchi))
-  rw [hdef, MonoidHom.mem_ker]
-  constructor
-  · intro hg
-    rw [hrho, Representation.character, hg]
-    simp
-  · intro hg
-    apply theoremC_rep_eq_one_of_char_eq_degree rho g
-    rw [← hrho]
-    exact hg
 
 private lemma theoremC_linearChar_eq_one_of_fixedPointFree_comp
     {K : Type u} [CommGroup K] [Finite K]
@@ -6879,7 +6653,7 @@ private lemma theoremC_exists_nontrivial_K_constituent
   intro k hk
   rw [Subgroup.mem_map]
   refine ⟨⟨k, theoremC_K_le_U c hk⟩, ?_, rfl⟩
-  rw [theoremC_mem_charKernel_irr_iff alpha.2
+  rw [mem_charKernel_of_irr_iff alpha.2
     ⟨k, theoremC_K_le_U c hk⟩]
   have hkK0 : (⟨k, theoremC_K_le_U c hk⟩ : ↥c.U) ∈ K0 := by
     change (⟨k, theoremC_K_le_U c hk⟩ : ↥c.U) ∈
@@ -7144,7 +6918,7 @@ private lemma theoremC_simple_K_not_le_charKernel (c : Hyp11 G) [Hyp11KData c]
     exact hKle
   · have hconst : ∀ g : G, chi.1 g = chi.1 1 := by
       intro g
-      apply (theoremC_mem_charKernel_irr_iff chi.2 g).1
+      apply (mem_charKernel_of_irr_iff chi.2 g).1
       rw [htop]
       trivial
     have hpairZero : scalarProduct G chi.1 (1 : ClassFunction G) = 0 := by
@@ -7582,7 +7356,7 @@ private lemma theoremC_S4_irr_degree_re_ge_five (c : Hyp11 G) [Hyp11KData c]
       change Nat.card (↥(c.S : Subgroup G)) = 4 at hS4
       rw [hS4] at h
       omega
-    rw [U_index_eq_S0_card c h12, hS0card]
+    rw [U_index_eq_S0_card_s4 c h12, hS0card]
   have halpha : (1 : ℝ) ≤ (alpha.1 1).re := theoremC_irr_degree_re_ge_one alpha
   have hfour : (4 : ℝ) < (chi.1 1).re := by
     rw [hindex] at hbound
@@ -8435,7 +8209,7 @@ private theorem theoremC_case_S4 (c : Hyp11 G) [Hyp11KData c] (h12 : Hyp12 c) (h
   have hprincipalSum : scalarProduct G (1 : ClassFunction G) (∑ i, phi i) = 1 := by
     rw [← hdeltaOneSum]
     exact hprincipalPair
-  rcases theoremC_exists_principal_in_four_sum phi hphi hprincipalSum with
+  rcases main_exists_principal_in_four_sum phi hphi hprincipalSum with
     ⟨iPrincipal, hiPrincipal⟩
   have hpsiExpand := theoremC_S4_four_reciprocal_sum c psi hpsi hdeltasum hpsit
   have hphiExpand := theoremC_S4_four_reciprocal_sum c phi hphi hdeltaOneSum hphit

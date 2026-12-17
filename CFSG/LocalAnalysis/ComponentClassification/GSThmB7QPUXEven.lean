@@ -56,6 +56,10 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 
@@ -243,22 +247,6 @@ theorem isSimpleGroup_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ} (h5 :
     (h : Blueprint.LieModel X .PSL 2 p f) : IsSimpleGroup X :=
   CFSG.Blueprint.LieModel.isSimpleGroup_psl_two h
 
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] : CFSG.oddCore X = pPrimeCore 2 X := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-theorem pPrimeCore_centralizer_eq_bot_of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T)
-    {t : S} (h : pPrimeCore 2 ↥(centralizer ({e t} : Set T)) = ⊥) :
-    pPrimeCore 2 ↥(centralizer ({t} : Set S)) = ⊥ := by
-  let φ : centralizer ({t} : Set S) ≃* centralizer ({e t} : Set T) :=
-    ((centralizer ({t} : Set S)).equivMapOfInjective e.toMonoidHom e.injective).trans
-      (MulEquiv.subgroupCongr (CatFactsSp4.map_centralizer_singleton e t))
-  have h1 := pPrimeCore_map_iso 2 φ
-  rw [h] at h1
-  exact (map_eq_bot_iff_of_injective _ φ.injective).mp h1
-
 theorem classical_facts {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hnonab : ∃ a b : S, a * b ≠ b * a) {τ : Assembly.LowTwoRank.StatedLieTag} {n e : ℕ}
     (h : Assembly.LowTwoRank.StatedClassicalModel S τ n 2 e) :
@@ -266,7 +254,7 @@ theorem classical_facts {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       ∀ t : S, orderOf t = 2 → pPrimeCore 2 ↥(centralizer ({t} : Set S)) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFt : GeneralizedFitting.subgroup S = ⊤ :=
-    CatLeaf.generalizedFitting_subgroup_eq_top_of_simple
+    GSLit.generalizedFitting_eq_top_of_simple
   have hF : CFSG.generalizedFitting S = GeneralizedFitting.subgroup S :=
     CFSG.generalizedFitting_eq_componentClassification S
   let eG : GeneralizedFitting.subgroup S ≃* S := (MulEquiv.subgroupCongr hFt).trans topEquiv
@@ -292,7 +280,7 @@ theorem classical_facts {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       (GaloisField.card 2 e (by omega)) (θ' t) (by rw [MulEquiv.orderOf_eq, ht]))
   ·
     refine ⟨CatLeaf.involutionCentralizersComponentFree_psu h, fun t ht => ?_⟩
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact (UnbalancedCatalog.even_unitary_almost_simple_odd_core_vanishing hnonab' (hF' h)).2 t ht
   ·
     refine ⟨CatLeaf.involutionCentralizersComponentFree_psp h, fun t ht => ?_⟩
@@ -303,12 +291,12 @@ theorem classical_facts {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     exact absurd rfl h.1.2.2.2
   ·
     refine ⟨CatLeaf.involutionCentralizersComponentFree_orthogonal (.inl rfl) h, fun t ht => ?_⟩
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact (UnbalancedCatalog.even_orthogonal_almost_simple_odd_core_vanishing hnonab' _ (.inl rfl)
       (hF' h)).2 t ht
   ·
     refine ⟨CatLeaf.involutionCentralizersComponentFree_orthogonal (.inr rfl) h, fun t ht => ?_⟩
-    rw [← oddCore_eq_pPrimeCore_two]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact (UnbalancedCatalog.even_orthogonal_almost_simple_odd_core_vanishing hnonab' _ (.inr rfl)
       (hF' h)).2 t ht
   all_goals exact h.2.elim
@@ -335,7 +323,7 @@ theorem false_of_config {M : Type} [Group M] [Finite M] {p' f' p f : ℕ}
     have := isSimpleGroup_of_lieModel_psl_two h5 hJLie
     have : Group.IsPerfect (↥J ⧸ pPrimeCore 2 ↥J) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-    have hZq : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := Seven.center_eq_bot_of_isPerfect
+    have hZq : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
     rw [eq_bot_iff]
     intro z hz
     obtain ⟨hzJ, hzZ⟩ := mem_inf.mp hz

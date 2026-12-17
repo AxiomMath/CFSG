@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.H13.QRCBenderCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,27 +16,11 @@ section Factors
 
 variable {A : Type*} [Group A]
 
-theorem le_normalizer_of_commute {K₁ K₂ : Subgroup A}
-    (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) : K₂ ≤ normalizer (K₁ : Set A) := fun b hb =>
-  mem_normalizer_iff.2 fun y => by
-    constructor
-    · intro hy
-      rw [← hc y hy b hb, mul_inv_cancel_right]
-      exact hy
-    · intro hy
-      have h2 := hc _ hy b hb
-      have h3 : y = b * y * b⁻¹ := by
-        calc y = b⁻¹ * ((b * y * b⁻¹) * b) := by group
-          _ = b⁻¹ * (b * (b * y * b⁻¹)) := by rw [h2]
-          _ = b * y * b⁻¹ := by group
-      rw [h3]
-      exact hy
-
 theorem mem_of_centralizes_factor {K₁ K₂ : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     (hZ : ∀ z ∈ K₁, (∀ y ∈ K₁, z * y = y * z) → z = 1) {x : A} (hx : x ∈ K₁ ⊔ K₂)
     (hxc : ∀ y ∈ K₁, x * y = y * x) : x ∈ K₂ := by
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left K₁ K₂
-    (le_normalizer_of_commute hc)] at hx
+    (le_normalizer_of_elementwise_commute hc)] at hx
   obtain ⟨u, hu, v, hv, rfl⟩ := hx
   beta_reduce at hxc ⊢
   have hu1 : u = 1 := by
@@ -47,19 +34,6 @@ theorem mem_of_centralizes_factor {K₁ K₂ : Subgroup A} (hc : ∀ a ∈ K₁,
   rw [hu1, one_mul]
   exact hv
 
-theorem le_normalizer_inf {X Y Z : Subgroup A} (hX : Z ≤ normalizer (X : Set A))
-    (hY : Z ≤ normalizer (Y : Set A)) : Z ≤ normalizer ((X ⊓ Y : Subgroup A) : Set A) :=
-  fun _ hz => mem_normalizer_iff.2 fun y =>
-    ⟨fun h => ⟨(mem_normalizer_iff.1 (hX hz) y).1 h.1, (mem_normalizer_iff.1 (hY hz) y).1 h.2⟩,
-      fun h => ⟨(mem_normalizer_iff.1 (hX hz) y).2 h.1, (mem_normalizer_iff.1 (hY hz) y).2 h.2⟩⟩
-
-theorem eq_of_normalized_of_simple {K N : Subgroup A} [IsSimpleGroup K] (hNK : N ≤ K)
-    (hn : K ≤ normalizer (N : Set A)) (hN : N ≠ ⊥) : N = K := by
-  have hsub : (N.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hNK).2 hn
-  rcases hsub.eq_bot_or_eq_top with h | h
-  · exact absurd (disjoint_self.1 ((subgroupOf_eq_bot.1 h).mono_right hNK)) hN
-  · exact le_antisymm hNK (subgroupOf_eq_top.1 h)
-
 variable [Finite A]
 
 theorem conj_factor_eq_or {K₁ K₂ : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
@@ -68,10 +42,10 @@ theorem conj_factor_eq_or {K₁ K₂ : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b �
     K₁.map (MulAut.conj a).toMonoidHom = K₁ ∨ K₁.map (MulAut.conj a).toMonoidHom = K₂ := by
   set N := K₁.map (MulAut.conj a).toMonoidHom with hNdef
   have hKN₁ : K₁ ⊔ K₂ ≤ normalizer (K₁ : Set A) :=
-    sup_le le_normalizer (le_normalizer_of_commute hc)
+    sup_le le_normalizer (le_normalizer_of_elementwise_commute hc)
   have hNK : N ≤ K₁ ⊔ K₂ := by
     rintro _ ⟨y, hy, rfl⟩
-    exact hn.conj_mem y (mem_sup_left hy) a
+    exact hn.conj_mem y (Subgroup.mem_sup_left hy) a
   have hKN : K₁ ⊔ K₂ ≤ normalizer (N : Set A) := by
     intro k hk
     have hk' : a⁻¹ * k * a ∈ K₁ ⊔ K₂ := by
@@ -100,7 +74,7 @@ theorem conj_factor_eq_or {K₁ K₂ : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b �
       refine mem_of_centralizes_factor hc hZ (hNK hy) fun z hz => ?_
       have hcomm : y * z * y⁻¹ * z⁻¹ ∈ N ⊓ K₁ := by
         refine ⟨?_, ?_⟩
-        · have h2 := (mem_normalizer_iff.1 (hKN (mem_sup_left hz)) y⁻¹).1 (N.inv_mem hy)
+        · have h2 := (mem_normalizer_iff.1 (hKN (Subgroup.mem_sup_left hz)) y⁻¹).1 (N.inv_mem hy)
           rw [show y * z * y⁻¹ * z⁻¹ = y * (z * y⁻¹ * z⁻¹) by group]
           exact N.mul_mem hy h2
         · have h2 := (mem_normalizer_iff.1 (hKN₁ (hNK hy)) z).1 hz
@@ -112,7 +86,7 @@ theorem conj_factor_eq_or {K₁ K₂ : Subgroup A} (hc : ∀ a ∈ K₁, ∀ b �
   · left
     have h2 : N ⊓ K₁ = K₁ := by
       have : IsSimpleGroup K₁ := inferInstance
-      exact eq_of_normalized_of_simple inf_le_right
+      exact eq_of_le_normalizer_of_isSimpleGroup inf_le_right
         (le_normalizer_inf ((le_sup_left : K₁ ≤ K₁ ⊔ K₂).trans hKN) le_normalizer) h1
     have hK₁N : K₁ ≤ N := h2 ▸ inf_le_left
     exact (eq_of_le_of_card_ge hK₁N (by rw [hcardN])).symm
@@ -123,7 +97,7 @@ theorem le_sup_projections {K₁ K₂ E : Subgroup A} (hc : ∀ a ∈ K₁, ∀ 
   intro e he
   have h1 := hE he
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left K₁ K₂
-    (le_normalizer_of_commute hc)] at h1
+    (le_normalizer_of_elementwise_commute hc)] at h1
   obtain ⟨u, hu, v, hv, rfl⟩ := h1
   beta_reduce at he ⊢
   refine mul_mem_sup ⟨?_, hu⟩ ⟨?_, hv⟩

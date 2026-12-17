@@ -127,7 +127,7 @@ theorem rootFactsFor_of_wCheck {n m capW : ℕ} (hn : n < 2 ^ 32)
     rw [hcg] at hmem
     have hpe : tablePerm n r = tp n r := tablePerm_eq hrr
     rw [hpe] at hmem
-    exact ⟨hrr, hmem.1, (tblEq_iff_eq (Rep.compT hrr hrr) ht).1 hsq⟩
+    exact ⟨hrr, hmem.1, (KS.Tbl.tblEq_iff_eq (Rep.compT hrr hrr) ht).1 hsq⟩
   have hRs : rootSet X (tp n tT) = tp n '' {x | x ∈ rts} := by
     ext x
     constructor
@@ -140,8 +140,8 @@ theorem rootFactsFor_of_wCheck {n m capW : ℕ} (hn : n < 2 ^ 32)
       obtain ⟨T, hTW, hT⟩ := hWs.cover_mem hxK
       have hTr : T ∈ rts := by
         refine Array.mem_filter.2 ⟨hTW, ?_⟩
-        exact (tblEq_iff_eq (Rep.compT hT hT) ht).2 hxx
-      exact ⟨T, hTr, rep_unique (rep_tp (hEs.perm T hTr)) hT⟩
+        exact (KS.Tbl.tblEq_iff_eq (Rep.compT hT hT) ht).2 hxx
+      exact ⟨T, hTr, TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hEs.perm T hTr)) hT⟩
     · rintro ⟨r, hr, rfl⟩
       exact (hrts_root r hr).2
   refine RootFactsFor.of_ambient htX ?_ ?_ ?_ ?_ ?_
@@ -184,7 +184,7 @@ theorem rootFactsFor_of_wCheck {n m capW : ℕ} (hn : n < 2 ^ 32)
     rw [hall, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hc
     rcases hc with hc | hc
     · exact Or.inl ((tblEq_idT_iff hn hT).1 hc)
-    · exact Or.inr ((tblEq_iff_eq hT ht).1 hc)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq hT ht).1 hc)
   ·
     rw [Array.any_eq_true] at hbeta
     obtain ⟨k, hk, hk3⟩ := hbeta

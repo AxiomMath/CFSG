@@ -7,7 +7,7 @@ public section
 namespace CFSG.StandardType.GGL45TG
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA Matrix
-open GGL45TA (scalar_mem_center coe_scalar_mul)
+open GGL45TA (scalar_mem_center)
 
 namespace GSetting
 
@@ -88,7 +88,7 @@ theorem card_fixedLifts_le (S : GSetting p q₀ d k D K ψ E) {x₀ : GL (Fin d)
         _ = Matrix.GeneralLinearGroup.scalar (Fin d) ζ * P' * x₀ * P'⁻¹ := by rw [hcen P']
         _ = Matrix.GeneralLinearGroup.scalar (Fin d) ζ * (P' * x₀ * P'⁻¹) := by group
     have h2 := congrArg (fun g : GL (Fin d) k => (g : Matrix (Fin d) (Fin d) k)) h1
-    simp only [YS09Field.coe_glMap, coe_scalar_mul] at h2
+    simp only [YS09Field.coe_glMap, scalarGL_mul_coe] at h2
     exact h2
   have hMp : M ^ p = 1 := by
     rw [hM, ← Units.val_pow_eq_pow_val, hMg, conj_pow, hx₀.2.1, mul_one, mul_inv_cancel,
@@ -103,7 +103,7 @@ theorem card_fixedLifts_le (S : GSetting p q₀ d k D K ψ E) {x₀ : GL (Fin d)
       ext ⟨i, hi⟩ ⟨j, hj⟩
       have := congrFun (congrFun hτM i) j
       simp only [Matrix.map_apply, Matrix.smul_apply] at this
-      simp only [hB, Matrix.toSquareBlock_def, Matrix.map_apply, Matrix.of_apply,
+      simp only [hB, Matrix.toSquareBlock_def, Matrix.map_apply, 
         Matrix.smul_apply]
       exact this
     have hdetp : B.det ^ p = 1 := by rw [← det_pow, hBp, det_one]

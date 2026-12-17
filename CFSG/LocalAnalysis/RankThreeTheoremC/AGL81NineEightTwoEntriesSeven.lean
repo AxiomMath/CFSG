@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartOne.KS.HeSevenData
 public import CFSG.Sporadic.HeldB.CertPChain
 public import CFSG.Sporadic.Schreier.ONActions
 import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +36,7 @@ theorem kFactNineThreeNoTwoAt_he :
     ⟨heEquivP.symm.trans b⟩ hE₀.isPGroup fun V hV hN =>
       heSeven_noSig (E₀.map MulAut.conj) (hE₀.map _) ?_ V
         ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).2 hV) hN
-  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot_sg hZ), hE₀2]
+  rw [Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ), hE₀2]
 
 open CFSG.ONSchreier CFSG.RankThree.Native in
 theorem kFactNineThreeNoTwoAt_onan :
@@ -80,7 +81,7 @@ theorem kFactNineThreeNoTwoAt_onan :
     have h1 : (MulAut.conj u : MulAut Pv) = 1 :=
       hfix _ (Nat.Coprime.coprime_dvd_left (orderOf_map_dvd (MulAut.conj : Pv →* MulAut Pv) u)
         hu) fun f hf => by rw [MulAut.conj_apply, hcomm f hf, mul_inv_cancel_right]
-    exact conj_injective_of_center_bot_sg hZ (h1.trans (map_one _).symm)
+    exact conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
   ·
     intro W hW hWE
     rw [eq_bot_iff]

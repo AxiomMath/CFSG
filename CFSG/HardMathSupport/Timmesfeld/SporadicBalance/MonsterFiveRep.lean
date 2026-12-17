@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveRepDef
 public import CFSG.YGroups.Y443.Native.Align
 public import CFSG.Monster.Existence.InvolutionClasses
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -23,18 +25,6 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.AGLEmbeddin
 section Sound
 
 theorem gw_tW : gw tW = tGmat := Subtype.ext (by exact wordLin_tWord)
-
-theorem inv_of_sq {G : Type*} [Group G] {A H : G} (hA : A * A = 1) (hH : H * (A * (H * A)) = 1) :
-    A * H * A⁻¹ = H⁻¹ := by
-  have hA' : A⁻¹ = A := (eq_inv_of_mul_eq_one_left hA).symm
-  rw [hA']
-  have : H * (A * H * A) = 1 := by rw [← hH]; group
-  exact eq_inv_of_mul_eq_one_right this
-
-theorem isConj_of_eq {G : Type*} [Group G] {T A c : G} (h : c * T = A * c) :
-    IsConj T A := by
-  refine isConj_iff.2 ⟨c, ?_⟩
-  rw [h]; group
 
 
 theorem repOK (R : RepWit)

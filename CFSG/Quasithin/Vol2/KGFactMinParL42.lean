@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactMinParBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Even8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -81,10 +82,6 @@ theorem a8_complete :
   rw [← hZZ, hZL]
   simp only [memberOrTop, hj8, ite_true, a8Y]
   rw [show a8Mem j = (cert.tGens :: cert.lat)[j]'hj from List.getD_eq_getElem _ _ hj]
-
-theorem a8_sylow :
-    IsSylowTwoOf (D.subgroupOf (alternatingGroup (Fin 8))) ⊤ :=
-  isSylow_D
 
 theorem a8Ext_zero_mem_five : a8Ext 0 ∈ Subgroup.closure {g | g ∈ a8Mem 5} := by
   have e : a8Ext 0 =
@@ -188,13 +185,13 @@ theorem a8_one_not_le_four :
 
 theorem l42_key [Finite X] {L T : Subgroup X}
     (hT : IsSylowTwoOf T L) (e : ↥L ≃* ↥(alternatingGroup (Fin 8))) : Key T L := by
-  obtain ⟨φ, hφ, hlat⟩ := exists_lat (Y := a8Y) a8_sylow
+  obtain ⟨φ, hφ, hlat⟩ := exists_lat (Y := a8Y) CFSG.QuasithinUnique.L246C127.Even8.isSylow_D
     (fun j hj => Subgroup.comap_mono (D_le_a8Mem hj)) a8_complete hT e
   set Z : ℕ → Subgroup X := fun j => (a8Y j).map φ with hZ
   have hcard : ∀ j < 8, Nat.card (Z j) = a8Ord j := fun j hj =>
     (Subgroup.card_map_of_injective hφ).trans (card_a8Y hj)
   have hL : Nat.card L = 20160 := by
-    rw [Nat.card_congr e.toEquiv, card_alt]
+    rw [Nat.card_congr e.toEquiv, card_alt8]
   have hmono : ∀ {i k : ℕ}, i < 8 → k < 8 →
       (Subgroup.closure {g | g ∈ a8Mem i} ≤ Subgroup.closure {g | g ∈ a8Mem k} ↔ Z i ≤ Z k) := by
     intro i k hi hk

@@ -12,6 +12,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 import CFSG.LocalAnalysis.UniquenessCase.UC1K31
 import CFSG.LocalAnalysis.GLTheoremA.Basic
 import CFSG.StronglyEmbedded.SteinbergCBPRegularEquivalences
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 
 public section
@@ -26,9 +29,6 @@ variable (t : Case811L4 c)
 
 private theorem vA2_nonconstant :
     ¬ ∃ s : ZMod 3, Multiplicative.toAdd (vA2 : Multiplicative (Fin 4 → ZMod 3)) = fun _ => s := by
-  decide
-private theorem vA1_nonconstant :
-    ¬ ∃ s : ZMod 3, Multiplicative.toAdd (vA1 : Multiplicative (Fin 4 → ZMod 3)) = fun _ => s := by
   decide
 private theorem vD2_nonconstant :
     ¬ ∃ s : ZMod 3, Multiplicative.toAdd (vD2 : Multiplicative (Fin 4 → ZMod 3)) = fun _ => s := by
@@ -272,7 +272,7 @@ private theorem normalizer_le_normalizer_sup_zpowers_a2 {U : Subgroup G} :
     Subgroup.normalizer (U : Set G) ⊓ H t ≤
       Subgroup.normalizer (U ⊔ Subgroup.zpowers t.a2 : Subgroup G) := by
   intro n hn
-  exact CFSG.StronglyEmbedded.mem_normalizer_sup hn.1
+  exact mem_normalizer_sup' hn.1
     (mem_normalizer_zpowers_a2_of_mem_H t hn.2)
 
 private theorem pRank_A_eq_three : CFSG.Open.pRank 3 (t.A) = 3 := by
@@ -301,7 +301,7 @@ private theorem isElemAbelian_sup_zpowers_a2_of_le_Q {U : Subgroup G} (hUQ : U �
     (hUexp : ∀ u ∈ U, u ^ 3 = 1) :
     IsElemAbelian 3 (U ⊔ Subgroup.zpowers t.a2) := by
   refine IsElemAbelian.sup_of_commute (isElemAbelian_of_le_Q_of_pow_three t hUQ hUexp)
-    (isElemAbelian_zpowers (by rw [← orderOf_a2 t]; exact pow_orderOf_eq_one t.a2)) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← orderOf_a2 t]; exact pow_orderOf_eq_one t.a2)) ?_
   intro u hu z hz
   exact A_comm t u (le_A_of_le_Q_of_pow_three t hUQ hUexp hu) z
     ((Subgroup.zpowers_le.mpr (a2_mem_A t)) hz)
@@ -509,7 +509,7 @@ private theorem weaklyClosed_zpowers_in_Q {x : G} (hxQ : x ∈ Q t) (hxH : x ∈
         (MulEquiv.toMonoidHom (MulAut.conj ((n : G)⁻¹))) x := by
       simpa [MulAut.conj_apply] using heqG
     rw [hxeq]
-  rw [hconjEq, CFSG.conjugate_eq_self_of_mem_normalizer hnD]
+  rw [hconjEq, Quasithin.SteinbergBS.conjugate_of_mem_normalizer hnD]
 
 private theorem H_ne_top : H t ≠ ⊤ := by
   have : IsSimpleGroup G := c.standing.simple
@@ -1033,13 +1033,13 @@ private theorem factorization_card_sup_O3'H_eq (N : Subgroup ↥(H t)) [N.Normal
   have hB : O3'H t ≤ Subgroup.normalizer (N : Set ↥(H t)) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top
-  have hcard := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := N) (B := O3'H t) hB
   have hfac := congrArg (fun n => n.factorization 3) hcard
   rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')] at hfac
   rw [Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne')] at hfac
-  rw [Finsupp.add_apply] at hfac
-  rw [Finsupp.add_apply] at hfac
+  rw [add_apply] at hfac
+  rw [add_apply] at hfac
   rw [hOfac, hIOfac, add_zero, add_zero] at hfac
   exact hfac
 
@@ -1254,11 +1254,11 @@ theorem centralizer_a2_le
     intro n hn
     refine Subgroup.mem_subgroupOf.mpr ⟨n.2, ?_⟩
     have hnconj : CFSG.conjugate U n = U :=
-      (CFSG.StronglyEmbedded.SteinbergBU.conjugate_eq_self_iff).mpr hn
+      (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff).mpr hn
     have hmap := congrArg (Subgroup.map (H t).subtype) hnconj
     rw [CFSG.StronglyEmbedded.map_subtype_conjugate] at hmap
     have hnmap : (n : G) ∈ Subgroup.normalizer (U.map (H t).subtype : Set G) :=
-      (CFSG.StronglyEmbedded.SteinbergBU.conjugate_eq_self_iff).mp hmap
+      (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff).mp hmap
     exact hNamb ⟨hnmap, n.2⟩
   have hC1 : Subgroup.centralizer (D1H t : Set ↥(H t)) ≤
     (H t ⊓ c.S.M).subgroupOf (H t) := by

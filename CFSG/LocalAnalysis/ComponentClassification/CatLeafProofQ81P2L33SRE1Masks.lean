@@ -33,14 +33,6 @@ theorem exists_pair_of_check (hC : C.check = true) (hS : τ.symmetrizedCartan = 
 
 end Check
 
-theorem e7_symmetrizedCartan_eq : Tag.E7.symmetrizedCartan = Tag.E7.cartan := by
-  change Tag.E7.symmetrizer * Tag.E7.cartan = Tag.E7.cartan
-  rw [show Tag.E7.symmetrizer = 1 from rfl, one_mul]
-
-theorem e6_symmetrizedCartan_eq : Tag.E6.symmetrizedCartan = Tag.E6.cartan := by
-  change Tag.E6.symmetrizer * Tag.E6.cartan = Tag.E6.cartan
-  rw [show Tag.E6.symmetrizer = 1 from rfl, one_mul]
-
 theorem e7_kernelPairCheck :
     ([0, 1, 2, 3] : List ℕ).all (kernelPairCheck e7Certificate) = true := by
   decide +kernel
@@ -55,7 +47,7 @@ theorem e7_exists_pair : ∀ r ∈ e7SignDiagramReps, ∃ β ∈ kernelRoots (si
   have hm : r.mask ∈ ([0, 1, 2, 3] : List ℕ) := by
     simp only [e7SignDiagramReps, List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl <;> decide
-  exact exists_pair_of_check e7Certificate_check e7_symmetrizedCartan_eq
+  exact exists_pair_of_check CertificateChecks.Batch113.e7Certificate_check ClassicalInvolution.ModelFacts.e7_symmetrizedCartan
     (List.all_eq_true.1 e7_kernelPairCheck _ hm)
 
 theorem e6_exists_pair : ∀ r ∈ e6SignDiagramReps, ∃ β ∈ kernelRoots (signMaskChar Tag.E6 r.mask),
@@ -64,7 +56,7 @@ theorem e6_exists_pair : ∀ r ∈ e6SignDiagramReps, ∃ β ∈ kernelRoots (si
   have hm : r.mask ∈ ([0, 20, 2] : List ℕ) := by
     simp only [e6SignDiagramReps, List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl <;> decide
-  exact exists_pair_of_check e6Certificate_check e6_symmetrizedCartan_eq
+  exact exists_pair_of_check CertificateChecks.Batch113.e6Certificate_check ClassicalInvolution.Q3.e6_symmetrizedCartan
     (List.all_eq_true.1 e6_kernelPairCheck _ hm)
 
 end CFSG.ComponentClassification.HarrisLit.L33.SR.E1

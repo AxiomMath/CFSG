@@ -11,11 +11,11 @@ namespace CFSG.RankThree.CentralLift
 
 open Matrix CFSG.LieType.CentralExt CFSG.LieType.Universal.Spin
 open CFSG.LocalAnalysis.ComponentInitial (orthElementaryGroup orthogonal_elementary_perfect)
-open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit (liftTorus simpleLift hSimple
-  hSimple_mem roots posRoots eps rootSubgroup unipotent weylGroup signedPermAut signedPermAut_eps
-  rootSubgroup_le_unipotent flag mem_flag_iff_coord posBorel mem_posBorel posUnip_le_posBorel
-  unipotent_eq_posUnip sqTorus rootSupr orthogonal_geometry_split_root_generation coordWt
-  coordWt_inl finrank_flag quadPlus_eq_zero_of_mem_flag)
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit (liftTorus simpleLift hSimple hSimple_mem
+  roots posRoots eps rootSubgroup unipotent weylGroup signedPermAut signedPermAut_eps
+  rootSubgroup_le_unipotent flag posBorel mem_posBorel posUnip_le_posBorel unipotent_eq_posUnip
+  sqTorus rootSupr orthogonal_geometry_split_root_generation coordWt coordWt_inl finrank_flag
+  quadPlus_eq_zero_of_mem_flag)
 open CFSG.RankThree.CentralLiftSO.SplitO (LargeHyp liftUnip liftUnipExcept liftBorel xPlus xMinus
   sLift liftWeyl sLift_sq_mem normal_liftTorus_subgroupOf weylHom ker_weylHom
   apply_single_weylHom weylHom_surjective map_conj_rootSubgroup_weylHom sqTorus_le_posBorel
@@ -41,7 +41,7 @@ theorem weylHom_eq_one_of_mem_posBorel (hS : LargeHyp π) (hr : 2 ≤ r) (v : li
         flag r k (j + 1) := by
       rw [← hflag (j + 1)]
       exact Submodule.mem_map_of_mem (Submodule.subset_span ⟨j, Nat.lt_succ_self _, rfl⟩)
-    rw [hgc, mem_flag_iff_coord] at hmem
+    rw [hgc, LocalAnalysis.ComponentInitial.OrthogonalSplit.mem_flag] at hmem
     rcases c' with m | m
     · refine ⟨m, ?_, ?_⟩
       · by_contra hlt
@@ -206,7 +206,7 @@ theorem split_orthogonal_cross_splitting {p ℓ f : ℕ} (hp : p.Prime) (hp3 : 3
       rintro rfl
       apply hx1
       change simpleLift π i (uSL 0) = 1
-      rw [LinearRoots.uSL_zero, map_one]
+      rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
     rw [(hsimple i).2.2.2.2.2.1 t ht]
     exact ⟨_, ⟨_, (hmemXm i _).2 ⟨t⁻¹, rfl⟩, _, hSimple_mem i _, rfl⟩, _,
       (hmemXp i _).2 ⟨-t⁻¹, rfl⟩, rfl⟩

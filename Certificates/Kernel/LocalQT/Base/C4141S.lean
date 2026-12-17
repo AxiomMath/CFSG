@@ -5,7 +5,6 @@ public import Certificates.Kernel.LocalQT.Base.C4141E
 public import Certificates.Kernel.SporSch.Ru.RowsGen
 public import Certificates.Data.Kernel.LocalQT.BaseS
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHeInputs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -18,6 +17,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 set_option maxRecDepth 100000
 

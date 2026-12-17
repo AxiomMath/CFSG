@@ -46,29 +46,6 @@ theorem exists_conjHom {X : Subgroup K} {n : ℕ} (hn : 7 ≤ n)
   rw [MulAut.conjNormal_apply] at this
   simpa using this.symm
 
-private theorem isElemAbelian_map {G H : Type} [Group G] [Group H] (f : G →* H) {p : ℕ}
-    {A : Subgroup G} (hA : IsElemAbelian p A) : IsElemAbelian p (A.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.1 b.2
-    have h := congrArg (fun w : A => f (w : G)) (hA.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
-    simp only [Subgroup.coe_mul, map_mul] at h
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hzb]
-    exact h
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hA.2 x hx, map_one]
-
-private theorem isElemAbelian_of_map {G H : Type} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p (A.map f)) :
-    IsElemAbelian p A := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · have h := congrArg Subtype.val (hA.1.is_comm.comm ⟨f a, Subgroup.mem_map_of_mem f a.2⟩
-      ⟨f b, Subgroup.mem_map_of_mem f b.2⟩)
-    simp only [Subgroup.coe_mul] at h
-    simp only [Subgroup.coe_mul, map_mul]
-    exact h
-  · rw [map_pow, hA.2 (f x) (Subgroup.mem_map_of_mem f hx), map_one]
-
 theorem exists_fibre_subgroup_of_mulEquiv {X S : Subgroup K} {n : ℕ} (hn : 8 ≤ n)
     (e : X ≃* alternatingGroup (Fin n)) (hS : IsPGroup 2 S)
     (hSX : S ≤ normalizer (X : Set K)) :
@@ -116,7 +93,7 @@ theorem exists_fibre_subgroup_of_mulEquiv {X S : Subgroup K} {n : ℕ} (hn : 8 �
       exact hz
     have h1 : IsElemAbelian 3 (P.subgroupOf X) :=
       isElemAbelian_of_map hφinj (hel _ hle (hP'.map φ))
-    have h2 := isElemAbelian_map X.subtype h1
+    have h2 := GH74.QTGen4.Recog.G23.P7.HFactsAux.isElemAbelian_map X.subtype h1
     rwa [Subgroup.subgroupOf_map_subtype, inf_of_le_left hPX] at h2
 
 omit [Finite K] in

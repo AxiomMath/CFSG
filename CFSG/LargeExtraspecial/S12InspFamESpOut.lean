@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S12InspFamESpBasic
 public import CFSG.LargeExtraspecial.S12InspXOrd
 public import CFSG.RankThree.Classical.SteinbergR3EHigherSymplecticOuterOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -19,27 +21,19 @@ namespace S12InspSp
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 theorem nonempty_SpG_mulEquiv_isometryGroup (b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)) :
-    Nonempty (SpG b ≃* LinearMap.BilinForm.isometryGroup b) := by
+    Nonempty (SpG b ≃* LinearMap.isometryGroup b) := by
   let e : GL ι (ZMod 2) ≃* ((ι → ZMod 2) ≃ₗ[ZMod 2] (ι → ZMod 2)) :=
     Matrix.GeneralLinearGroup.toLin.trans
       (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (ι → ZMod 2))
   have he : ∀ (A : GL ι (ZMod 2)) x, e A x = (A : Matrix ι ι (ZMod 2)) *ᵥ x := fun _ _ => rfl
-  have hcomap : SpG b = (LinearMap.BilinForm.isometryGroup b).comap e.toMonoidHom := by
+  have hcomap : SpG b = (LinearMap.isometryGroup b).comap e.toMonoidHom := by
     ext A
     rw [Subgroup.mem_comap, mem_fischerMatrixGroup_bilin_iff,
-      LinearMap.BilinForm.mem_isometryGroup_iff]
+      LinearMap.mem_isometryGroup_iff]
     simp only [MulEquiv.coe_toMonoidHom, he]
-  have hmap : (SpG b).map e.toMonoidHom = LinearMap.BilinForm.isometryGroup b := by
+  have hmap : (SpG b).map e.toMonoidHom = LinearMap.isometryGroup b := by
     rw [hcomap, Subgroup.map_comap_eq_self_of_surjective e.surjective]
   exact ⟨(e.subgroupMap (SpG b)).trans (MulEquiv.subgroupCongr hmap)⟩
-
-theorem statedScalars_zmod_two_eq_bot (n : ℕ) :
-    StatedScalars (Fin n ⊕ Fin n) (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨u, rfl⟩
-  have hu : u = 1 := Units.ext ((zmod_two_cases (u : ZMod 2)).resolve_left (Units.ne_zero u))
-  rw [hu, map_one]
-  exact Subgroup.one_mem _
 
 theorem nonempty_SpG_mulEquiv {m : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
     (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) :
@@ -54,7 +48,7 @@ theorem nonempty_SpG_mulEquiv {m : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin (
   rw [Module.finrank_fin_fun] at hm'
   obtain rfl : m' = m := by omega
   have hbot : (StatedScalars (Fin m' ⊕ Fin m') (ZMod 2)).subgroupOf (StatedSp m' (ZMod 2)) = ⊥ := by
-    rw [statedScalars_zmod_two_eq_bot, Subgroup.bot_subgroupOf]
+    rw [LocalAnalysis.GLTheoremB.MovingAround.ClassicalEA.statedScalars_zmod_two_eq_bot', Subgroup.bot_subgroupOf]
   let e₃ : StatedSp m' (ZMod 2) ≃* StatedProj (StatedSp m' (ZMod 2)) :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)
   exact ⟨(e₁.trans e₂).trans ((MulEquiv.subgroupCongr

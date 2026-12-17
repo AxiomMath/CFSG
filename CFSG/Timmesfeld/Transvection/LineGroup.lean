@@ -106,9 +106,9 @@ theorem mem_lineStab_of_mapsTo [Finite G] {A B : Subgroup G} {g : G}
   refine ⟨fun hC => ?_, fun hC => h C hC⟩
   let f : lineOf Δ A B → lineOf Δ A B := fun D => ⟨conjSub D.1 g, h D.1 D.2⟩
   have hf : Function.Injective f := fun D D' hDD' =>
-    Subtype.ext (conjSub_injective g (congrArg Subtype.val hDD'))
+    Subtype.ext (CaseH.conjSub_injective g (congrArg Subtype.val hDD'))
   obtain ⟨D, hD⟩ := (Finite.injective_iff_surjective.1 hf) ⟨conjSub C g, hC⟩
-  have hDC : D.1 = C := conjSub_injective g (congrArg Subtype.val hD)
+  have hDC : D.1 = C := CaseH.conjSub_injective g (congrArg Subtype.val hD)
   exact hDC ▸ D.2
 
 section Conj
@@ -116,24 +116,11 @@ section Conj
 variable (hR : IsRootClass Δ)
 include hR
 
-theorem conjSub_mem_lineOf_conjSub {A B D : Subgroup G} (hD : D ∈ lineOf Δ A B) (g : G) :
-    conjSub D g ∈ lineOf Δ (conjSub A g) (conjSub B g) := by
-  refine ⟨hR.conjSub_mem hD.1 g, fun W hW hWA hWB => ?_⟩
-  have hW' : conjSub (conjSub W g⁻¹) g = W := by rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-  have h1 : Commuting (conjSub W g⁻¹) A := by
-    have := hWA.conjSub g⁻¹
-    rwa [Aux.conjSub_conjSub_inv] at this
-  have h2 : Commuting (conjSub W g⁻¹) B := by
-    have := hWB.conjSub g⁻¹
-    rwa [Aux.conjSub_conjSub_inv] at this
-  have h3 := (hD.2 _ (hR.conjSub_mem hW g⁻¹) h1 h2).conjSub g
-  rwa [hW'] at h3
-
 theorem conjSub_mem_lineOf_conjSub_iff {A B D : Subgroup G} (g : G) :
     conjSub D g ∈ lineOf Δ (conjSub A g) (conjSub B g) ↔ D ∈ lineOf Δ A B := by
-  refine ⟨fun h => ?_, fun h => conjSub_mem_lineOf_conjSub hR h g⟩
-  have := conjSub_mem_lineOf_conjSub hR h g⁻¹
-  rwa [Aux.conjSub_conjSub_inv, Aux.conjSub_conjSub_inv, Aux.conjSub_conjSub_inv] at this
+  refine ⟨fun h => ?_, fun h => conjSub_mem_lineOf hR h g⟩
+  have := conjSub_mem_lineOf hR h g⁻¹
+  rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
 
 theorem mem_lineOf_conjSub_iff {A B C : Subgroup G} (g : G) :
     C ∈ lineOf Δ (conjSub A g) (conjSub B g) ↔ conjSub C g⁻¹ ∈ lineOf Δ A B := by
@@ -148,7 +135,7 @@ theorem lineGroup_conjSub (A B : Subgroup G) (g : G) :
     rw [this]
     exact Subgroup.map_mono (le_lineGroup hC')
   · refine Subgroup.map_le_iff_le_comap.2 (iSup₂_le fun C hC => ?_)
-    exact Subgroup.map_le_iff_le_comap.1 (le_lineGroup (conjSub_mem_lineOf_conjSub hR hC g))
+    exact Subgroup.map_le_iff_le_comap.1 (le_lineGroup (conjSub_mem_lineOf hR hC g))
 
 theorem lineStab_conjSub (A B : Subgroup G) (g : G) :
     lineStab Δ (conjSub A g) (conjSub B g) = conjSub (lineStab Δ A B) g := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.AutOnSylow
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Grp
 public import CFSG.Quasithin.EmptyFaithful.S152N2Star
 public import CFSG.Quasithin.EmptyFaithful.S152UAut
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -24,7 +25,7 @@ theorem mem_centralizer_map_iff {Z : Subgroup V} {x : G}
   constructor
   · intro h z hz
     apply Subtype.ext
-    rw [conj_coe_apply]
+    rw [H13.M22F.conjAct_apply_m22f]
     have hzG : (z : G) ∈ (Z.map V.subtype : Subgroup G) := ⟨z, hz, rfl⟩
     have h1 := Subgroup.mem_centralizer_iff.mp h z hzG
     calc x * (z : G) * x⁻¹ = (z * x) * x⁻¹ := by rw [h1]
@@ -33,7 +34,7 @@ theorem mem_centralizer_map_iff {Z : Subgroup V} {x : G}
     refine Subgroup.mem_centralizer_iff.mpr fun g hg => ?_
     obtain ⟨z, hz, rfl⟩ := hg
     have h1 := congrArg (fun w : V => (w : G)) (h z hz)
-    simp only [conj_coe_apply] at h1
+    simp only [H13.M22F.conjAct_apply_m22f] at h1
     show (z : G) * x = x * (z : G)
     calc (z : G) * x = (x * (z : G) * x⁻¹) * x := by rw [h1]
       _ = x * z := by group
@@ -64,16 +65,11 @@ theorem autOn_preOn_inf {M : Subgroup G} (B : Subgroup (MulAut V)) :
   rw [h1]
   exact autOn_preOn inf_le_right
 
-theorem autOn_map_conj {X : Subgroup G} {t : G} (ht : t ∈ Subgroup.normalizer (V : Set G)) :
-    autOn (X.map (MulAut.conj t).toMonoidHom) V =
-      (autOn X V).map (MulAut.conj (conjAct V ⟨t, ht⟩)).toMonoidHom :=
-  CFSG.Quasithin.AutOn.autOn_map_conj ht
-
 theorem card_eq_card_inf_mul_card_autOn [Finite G] {X : Subgroup G}
     (hX : X ≤ Subgroup.normalizer (V : Set G)) :
     Nat.card X = Nat.card (X ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) *
       Nat.card (autOn X V) := by
-  rw [card_autOn_eq_relIndex hX, mul_comm]
+  rw [AutOn.card_autOn_eq_relIndex hX, mul_comm]
   have := Subgroup.relIndex_mul_card (X ⊓ Subgroup.centralizer (V : Set G)) X
   rw [inf_of_le_left (inf_le_left : X ⊓ Subgroup.centralizer (V : Set G) ≤ X)] at this
   exact this.symm
@@ -158,7 +154,7 @@ theorem sixCtx_of_data [Finite G] (hVe : IsElemAbelian 2 V)
     show (v : G) * v = 1
     rw [← pow_two]
     exact hVe.2 _ v.2
-  · have h1 := autOn_map_conj (X := preOn M V A₁) (V := V) (hMN (hTsyl.1 ht))
+  · have h1 := H13.autOn_map_conj (X := preOn M V A₁) (V := V) (hMN (hTsyl.1 ht))
     rw [hconj, autOn_preOn hA₂M, autOn_preOn hA₁M] at h1
     exact h1.symm
   · rw [hV₁, hV₂, ← Subgroup.map_inf _ _ _ hinj] at hinf

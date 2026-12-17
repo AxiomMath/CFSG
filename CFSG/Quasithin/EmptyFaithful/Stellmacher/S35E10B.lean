@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,27 +21,6 @@ namespace S35.E10
 open S35.Std
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem card_two_cases {Z : Subgroup G} (hZ : Nat.card Z = 2) {a : G} (ha : a ∈ Z)
-    (h1 : a ≠ 1) : ∀ y ∈ Z, y = 1 ∨ y = a := by
-  intro y hy
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨u, v, -, hs⟩ := Nat.card_eq_two_iff.mp hZ
-  have hmem : ∀ t : Z, t = u ∨ t = v := fun t => by
-    have : t ∈ ({u, v} : Set Z) := by rw [hs]; trivial
-    simpa using this
-  have n1 : (1 : Z) ≠ ⟨a, ha⟩ := fun h => h1 (by simpa using (congrArg Subtype.val h).symm)
-  have n2 : (1 : Z) ≠ ⟨y, hy⟩ := fun h => hcon.1 (by simpa using (congrArg Subtype.val h).symm)
-  have n3 : (⟨a, ha⟩ : Z) ≠ ⟨y, hy⟩ := fun h =>
-    hcon.2 (by simpa using (congrArg Subtype.val h).symm)
-  rcases hmem 1 with h | h <;> rcases hmem ⟨a, ha⟩ with h' | h' <;>
-    rcases hmem ⟨y, hy⟩ with h'' | h''
-  all_goals first
-    | exact n1 (h.trans h'.symm)
-    | exact n2 (h.trans h''.symm)
-    | exact n3 (h'.trans h''.symm)
 
 omit [Finite G] in
 theorem le_of_ne_bot {Z A : Subgroup G} (hZ : Nat.card Z = 2) (hAZ : A ≤ Z) (hA : A ≠ ⊥) :
@@ -142,8 +122,8 @@ theorem back_facts (hS : Sit H M S) {β α' m γ' : Geo H M} (hp : S34.PD β α'
       α' ≠ γ' ∧ dist γ' α' + 3 ≤ bMin H M := by
   have e := hp.dist_eq
   obtain ⟨h1, h2, h3, h4⟩ := hb
-  have hvm : vtype m = true := vtype_nbr_S5 hp.vδ' h1
-  have hv : vtype γ' = false := vtype_nbr_S3 hvm h2
+  have hvm : vtype m = true := S34.cii_vtype_true hp.vδ' h1
+  have hv : vtype γ' = false := Kleidman.F204.vtype_nbr_false hvm h2
   have hd1 : dist γ' m = 1 := dist_eq_one_iff_adj.mpr (mem_nbrs_symm.mp h2)
   have hd2 := dist_le_dist_nbr (mem_nbrs_symm.mp h1) γ'
   have hb5 := hS.b5

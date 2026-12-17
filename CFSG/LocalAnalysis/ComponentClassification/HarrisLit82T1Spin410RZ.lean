@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RA
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RC
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +44,7 @@ theorem lemma410f_of_isCoverOf {X : Type} [Group X] [Finite X] {p f : ℕ} (h5 :
     closure {x | x ∈ T₀ ∧ x * x = 1} = T₀ := by
   obtain ⟨K, _, _, e, hK, hp, hp2, het⟩ := exists_mulEquiv_spinSeven h5 hX ht htZ
   have hT := isSylowIn_map_mulEquiv e hT₀
-  rw [map_centralizer_singleton_mulEquiv e t, het] at hT
+  rw [lmap_centralizer e t, het] at hT
   have h := closure_involutions_eq_of_isSylowIn hp hp2 hK h5 hT
   apply map_injective (f := e.toMonoidHom) e.injective
   rw [MonoidHom.map_closure, ← h]

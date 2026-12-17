@@ -5,14 +5,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.RankThree.PartOne.S12.Hyp
 public import CFSG.RankThree.PartOne.S15K.ReflGroup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne.S15K
 
 open CFSG CFSG.RankThree.PartOne CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
-
-theorem perm4_pow_twelve : ∀ x : Equiv.Perm (Fin 4), x ^ 12 = 1 := by decide +kernel
 
 set_option synthInstance.maxSize 4096 in
 set_option synthInstance.maxHeartbeats 400000 in

@@ -126,21 +126,6 @@ theorem Config.false_of_excluded (h : Config t L) (hex : Excluded t) : False := 
   · exact h.false_of_isQuasisimple hq
   · exact h.false_of_card h7 h9 h2000
 
-omit [Finite X] in
-theorem map_centralizer_singleton {Y : Type} [Group Y] (e : X ≃* Y) (x : X) :
-    (centralizer ({x} : Set X)).map e.toMonoidHom = centralizer ({e x} : Set Y) := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hc
-    have := congrArg e hc
-    rw [commute_iff_eq]
-    simpa using this
-  · intro hc
-    have := congrArg e.symm hc
-    rw [commute_iff_eq]
-    simpa using this
-
 noncomputable def centralizerEquiv {Y : Type} [Group Y] (e : X ≃* Y) (x : X) :
     centralizer ({x} : Set X) ≃* centralizer ({e x} : Set Y) :=
   ((centralizer ({x} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
@@ -193,7 +178,7 @@ theorem Excluded.of_mulEquiv {Y : Type} [Group Y] [Finite Y] (e : X ≃* Y) {x :
         simpa using this
       exact ⟨e g, hcon ⟨hg1', hg2'⟩, by simp⟩
   · right; right; left
-    exact Components.quasisimple_of_equiv c hq
+    exact Open.IsQuasisimple.of_mulEquiv c hq
   · right; right; right
     rw [Nat.card_congr c.toEquiv]
     exact ⟨h7, h9, h2000⟩

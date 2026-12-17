@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticTorusCover
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -134,7 +135,7 @@ theorem repr_permEquiv (τ : Equiv.Perm (Fin m)) (u : W) (i : Fin m) :
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, permEquiv_apply_basis]
   rw [this, map_sum]
-  simp only [map_smul, Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.smul_apply,
+  simp only [map_smul, FunLike.coe_sum, Finset.sum_apply, _root_.smul_apply,
     Basis.repr_self, smul_eq_mul]
   rw [Finset.sum_eq_single i]
   · simp
@@ -236,7 +237,7 @@ theorem torusS_mem (a : Multiplicative (Fin m → ZMod p)) :
 
 theorem torusS_pow (a : Multiplicative (Fin m → ZMod p)) :
     torusS b lam hlam ψ hψ hdiag a ^ p = 1 := by
-  rw [torusS, MonoidHom.comp_apply, ← map_pow, ← map_pow, pow_eq_one_of_zmod, map_one, map_one]
+  rw [torusS, MonoidHom.comp_apply, ← map_pow, ← map_pow, pow_eq_one_zmod, map_one, map_one]
 
 @[expose] noncomputable def permF (τ : Equiv.Perm (Fin m)) (hτ : permEquiv b τ ∈ ψ.range) : F :=
   (MonoidHom.ofInjective hψ).symm ⟨permEquiv b τ, hτ⟩

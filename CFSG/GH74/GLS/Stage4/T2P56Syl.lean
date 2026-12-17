@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage4.T2P56bSyl
 public import CFSG.GH74.GLS.Stage4.T2P56LayerDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -119,7 +122,7 @@ theorem twoElt_mem_zpowers_of_sup [Finite G] {H H₁ H₂ : Subgroup G}
   obtain ⟨Q₂, hQ₂H, -, hQ₂odd, hQ₂dec, -⟩ :=
     t2H_cyclic_even_part H₂ hcyc₂ k₂ hk₂ hc₂ z hzH₂ hz2 hz1
   have hcomm12 : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a := fun a ha b hb => hc a (h₁ ha) b (h₂ hb)
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_comm hcomm12 x).1 hx
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_comm' hcomm12 x).1 hx
   obtain ⟨c₁, hc₁z, b₁, hb₁, rfl⟩ := hQ₁dec a₁ ha₁
   obtain ⟨c₂, hc₂z, b₂, hb₂, rfl⟩ := hQ₂dec a₂ ha₂
   have hzH : z ∈ H := h₁ hzH₁
@@ -180,7 +183,7 @@ theorem twoElt_mem_U [Finite G] {H H₁ H₂ : Subgroup G}
     intro hu
     have h1 := hM2 u hu (TwoElt.of_sq_eq_one hu2)
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 h1
-    rcases t2H_zpow_invol hz2 n with h | h
+    rcases zpow_eq_one_or_eq hz2 n with h | h
     · exact hu1 (hn.symm.trans h)
     · exact huz (hn.symm.trans h)
   by_cases hxM : x ∈ H₁ ⊔ H₂

@@ -20,14 +20,14 @@ namespace SecR
 variable {m : ℕ} {R : Subgroup (Perm (Fin (m + 3)))} (hR : SecR m R)
 include hR
 
-theorem support_le {r : Perm (Fin (m + 3))} (hr : r ∈ R) : r.support.card ≤ 4 := by
+theorem support_le {r : Perm (Fin (m + 3))} (hr : r ∈ R) : r.supportFinset.card ≤ 4 := by
   by_cases h1 : r = 1
   · subst h1; simp
   · rw [support_eq_of_transitive hR.le hR.comm hR.trans hr h1, card_fourSet (by have := hR.three_le; omega)]
 
 theorem not_isSwap {r : Perm (Fin (m + 3))} (hr : r ∈ R) : ¬ r.IsSwap := by
   intro hsw
-  have h2 := card_support_eq_two.2 hsw
+  have h2 := card_supportFinset_eq_two.2 hsw
   have h1 : r ≠ 1 := fun h => by rw [h] at h2; simp at h2
   rw [support_eq_of_transitive hR.le hR.comm hR.trans hr h1, card_fourSet (by have := hR.three_le; omega)] at h2
   omega

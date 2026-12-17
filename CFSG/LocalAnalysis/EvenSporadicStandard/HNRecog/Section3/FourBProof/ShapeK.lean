@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SymCent.Shapes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,14 +11,9 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem map_commutator_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H') :
-    (_root_.commutator H).map e.toMonoidHom = _root_.commutator H' := by
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator]
-  simp
-
 private theorem mem_commutator_iff_map_mem {H H' : Type} [Group H] [Group H'] (e : H ≃* H')
     (y : H) : y ∈ _root_.commutator H ↔ e y ∈ _root_.commutator H' := by
-  rw [← map_commutator_mulEquiv e]
+  rw [← commutator_map_equiv e]
   constructor
   · intro hy
     exact Subgroup.mem_map_of_mem e.toMonoidHom hy
@@ -35,26 +32,13 @@ private theorem mem_derivedOf_iff_map_mem_commutator {G H : Type} [Group G] [Gro
   · intro h
     exact Subgroup.mem_map.mpr ⟨y, (mem_commutator_iff_map_mem e y).mpr h, rfl⟩
 
-private theorem centralizer_subgroupOf_eq {G : Type} [Group G] {K : Subgroup G} {t : G}
-    (htK : t ∈ K) :
-    (K ⊓ Subgroup.centralizer ({t} : Set G)).subgroupOf K =
-      Subgroup.centralizer ({(⟨t, htK⟩ : ↥K)} : Set ↥K) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨-, hx⟩
-    exact Subtype.ext hx
-  · intro hx
-    exact ⟨x.2, congrArg Subtype.val hx⟩
-
 private theorem nonempty_mulEquiv_centralizer_subgroup {G : Type} [Group G] {K : Subgroup G}
     {t : G} (htK : t ∈ K) :
     Nonempty (↥(K ⊓ Subgroup.centralizer ({t} : Set G)) ≃*
       ↥(Subgroup.centralizer ({(⟨t, htK⟩ : ↥K)} : Set ↥K))) :=
   ⟨(Subgroup.subgroupOfEquivOfLe
       (inf_le_left : K ⊓ Subgroup.centralizer ({t} : Set G) ≤ K)).symm.trans
-    (MulEquiv.subgroupCongr (centralizer_subgroupOf_eq htK))⟩
+    (MulEquiv.subgroupCongr (inf_centralizer_subgroupOf_eq htK))⟩
 
 theorem fourB_shape_D8 {G : Type} [Group G] {K : Subgroup G} (hK : IsShapeZ2TimesSym 6 ↥K)
     {b t : G} (hbK : b ∈ K) (hbc : ∀ k ∈ K, k * b = b * k) (hb2 : orderOf b = 2) (htK : t ∈ K)

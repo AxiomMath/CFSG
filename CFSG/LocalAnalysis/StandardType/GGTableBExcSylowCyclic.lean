@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylow
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTorus
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -93,9 +94,6 @@ theorem cast_div_eq {p n c : ℕ} (hp : 1 < p) (hc : c < p) (h : n % (p * p) = p
       Nat.mul_div_cancel_left _ hpos, Nat.mul_add_mod, Nat.mod_eq_of_lt hc]
   rw [← ZMod.natCast_mod, h1]
 
-theorem not_dvd_of_cast_ne_zero {p M : ℕ} (h : (M : ZMod p) ≠ 0) : ¬ p ∣ M :=
-  fun hd => h ((ZMod.natCast_eq_zero_iff M p).mpr hd)
-
 section Orders
 
 variable {K : Type} [Field K]
@@ -113,7 +111,7 @@ theorem card_adjointGroup_E7_eq [Finite K] [CharP K 2] :
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   have hodd : Nat.gcd 2 (Nat.card K - 1) = 1 := by
     have : Fintype K := Fintype.ofFinite K
-    have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+    have h0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
     have h2 : 2 ∣ Nat.card K := by
       rw [Nat.card_eq_fintype_card]
       exact (CharP.cast_eq_zero_iff K 2 _).1 h0

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtRoots
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -36,7 +37,7 @@ private theorem exists_root_reflect_of_isOrthOn (hp : p ≠ 2) [Module.Finite (Z
     (mem_classRefl_iff hp hQ hQe (CFSG.ClassicalGroups.Orthogonal.reflect Q e)).mpr
       ⟨e, rfl, rfl⟩
   have hself : CFSG.ClassicalGroups.Orthogonal.reflect Q e e = -e :=
-    reflect_apply_self hQe
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe
   have hh_eq : h = CFSG.ClassicalGroups.Orthogonal.reflect Q e :=
     CFSG.StandardType.ZS.DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hh'
       (hQH.isIsom hh) hcls.1 hcls.2.1 he0 hee hself
@@ -137,7 +138,7 @@ private theorem orthogonal_le_centralizerSpace_reflStab (hp : p ≠ 2)
     have hcls : CFSG.ClassicalGroups.Orthogonal.reflect Q a ∈ ClassRefl p Q (Q a) :=
       (mem_classRefl_iff hp hQ hQa _).mpr ⟨a, rfl, rfl⟩
     have hself : CFSG.ClassicalGroups.Orthogonal.reflect Q a a = -a :=
-      reflect_apply_self hQa
+      ComponentClassification.HarrisLit.Hin.reflect_self_eq hQa
     have hseq : s = CFSG.ClassicalGroups.Orthogonal.reflect Q a :=
       CFSG.StandardType.ZS.DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hsr
         (hQH.isIsom hsH) hcls.1 hcls.2.1 ha0 hsa hself

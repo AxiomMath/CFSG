@@ -24,8 +24,8 @@ theorem baseChangeGL_twistHom (hτ : τ.toRingHom.comp θ = σ.comp τ.toRingHom
     (g : ModGL t.tag F) :
     baseChangeGL τ.toRingHom (twistHom t F θ g) =
       twistHom t K σ (baseChangeGL τ.toRingHom g) := by
-  rw [twistHom_apply, twistHom_apply, units_map_entrywiseHom_eq_baseChangeGL,
-    units_map_entrywiseHom_eq_baseChangeGL, map_mul, map_mul, map_inv,
+  rw [twistHom_apply, twistHom_apply, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, map_mul, map_mul, map_inv,
     baseChangeGL_diagramMap, baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hτ]
 
 theorem baseChangeGL_mem_twistedFixedGroup_of_comp
@@ -142,13 +142,13 @@ variable (t K σ) in
       mul_mem hg (conj_rootDiag_mem_derived ha hg'), a * b, ha.mul hb, ?_⟩
     rw [Subgroup.coe_mul, hx, hy, ← MpStdE6.rootDiagUnit_mul]
     group
-  one_mem' := ⟨1, one_mem _, 1, isCompat_one, by rw [MpStdE6.rootDiagUnit_one, mul_one]; rfl⟩
+  one_mem' := ⟨1, one_mem _, 1, isCompat_one, by rw [LieType.Chevalley.rootDiagUnit_one, mul_one]; rfl⟩
   inv_mem' := by
     rintro x ⟨g, hg, a, ha, hx⟩
     refine ⟨(rootDiagUnit t.tag a)⁻¹ * g⁻¹ * rootDiagUnit t.tag a, ?_, a⁻¹, ha.inv, ?_⟩
     · have h := conj_rootDiag_mem_derived ha.inv (inv_mem hg)
-      rwa [← MpStdE6.rootDiagUnit_inv, inv_inv] at h
-    · rw [Subgroup.coe_inv, hx, ← MpStdE6.rootDiagUnit_inv]
+      rwa [← LieType.Chevalley.rootDiagUnit_inv, inv_inv] at h
+    · rw [Subgroup.coe_inv, hx, ← LieType.Chevalley.rootDiagUnit_inv]
       group
 
 end Compat

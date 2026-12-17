@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Prop27
 public import CFSG.Quasithin.Vol2.Ch12Sec2H3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -15,14 +17,6 @@ open scoped IsMulCommutative
 @[expose] def tr3 : GL (Fin 3) (ZMod 2) := ⟨tr3M, tr3M, by decide, by decide⟩
 
 theorem tr3_mulVec : tr3M.mulVec (Pi.single 0 1) ≠ Pi.single 0 1 := by
-  decide
-
-theorem card_multiplicative_fin_three : Nat.card (Multiplicative (Fin 3 → ZMod 2)) = 8 := by
-  rw [Nat.card_congr Multiplicative.toAdd]
-  simp
-
-theorem card_GL3 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field]
   decide
 
 theorem stmt12_2_27_three (hM12 : CFSG.GH74.M12.S_Asc03_Theorem1) {G : Type} [Group G]
@@ -57,7 +51,7 @@ theorem stmt12_2_27_three (hM12 : CFSG.GH74.M12.S_Asc03_Theorem1) {G : Type} [Gr
     rw [MonoidHom.mem_ker, hαker', Subgroup.mem_subgroupOf, hU]
   obtain ⟨s, hs⟩ := exists_section_of_complement α hαs hαker' hXL hXV hXVL hLV
   have hβbij : Function.Bijective β := hβs.bijective_of_nat_card_le (by
-    rw [card_multiplicative_fin_three, hU, hV]
+    rw [card_fin_three, hU, hV]
     norm_num)
   obtain ⟨z, hz⟩ := hβs (Multiplicative.ofAdd (Pi.single 0 1))
   have hzV : (z : G) ∈ V := by rw [← hU]; exact z.2
@@ -79,7 +73,7 @@ theorem stmt12_2_27_three (hM12 : CFSG.GH74.M12.S_Asc03_Theorem1) {G : Type} [Gr
   have hloc : GH74.M12.Hyp.LocalHyp ↥(Subgroup.centralizer ({(z : G)} : Set G))
       (GH74.M12.Hyp.zElt' (z : G)) :=
     GH74.M12.Hyp.LocalHyp.of_mulEquiv e.symm (e.symm_apply_eq.mpr hez.symm) GL4.localHyp_H3
-  obtain ⟨ℓ, hℓ⟩ := hαs ⟨tr3, mem_statedSL_zmod_two tr3⟩
+  obtain ⟨ℓ, hℓ⟩ := hαs ⟨tr3, StatedAPI.mem_statedSL_zmod_two tr3⟩
   have hwmem : (ℓ : G) * z * (ℓ : G)⁻¹ ∈ blockU L :=
     (Subgroup.mem_normalizer_iff.mp (hLU ℓ.2) z).mp z.2
   have hβw : Multiplicative.toAdd (β ⟨_, hwmem⟩) = tr3M.mulVec (Pi.single 0 1) := by
@@ -118,7 +112,7 @@ theorem stmt12_2_27_three (hM12 : CFSG.GH74.M12.S_Asc03_Theorem1) {G : Type} [Gr
         show W.index = 1
         rw [h, Subgroup.index_top]
       have h2 := Nat.card_congr eW.toEquiv
-      rw [h1, card_GL3] at h2
+      rw [h1, card_GL_three_two] at h2
       omega
   · rcases hA with hA8 | hA9
     · exact Or.inl ((CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff

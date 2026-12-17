@@ -29,7 +29,7 @@ theorem two_mul_rkIdx_fixV_le_of_complement [Finite W] (hW : ∀ w : W, w ^ 2 = 
   have hf : ∀ w, f w = b w * w⁻¹ := fun _ => rfl
   have hker : f.ker = F := by
     ext w
-    rw [MonoidHom.mem_ker, hF, E6.mem_fixV_zpowers_iff', hf]
+    rw [MonoidHom.mem_ker, hF, Quasithin.mem_fixV_zpowers_iff_apply, hf]
     exact mul_inv_eq_one
   have hinv : ∀ x : W, x⁻¹ = x := fun x => by
     have hx := hW x
@@ -40,7 +40,7 @@ theorem two_mul_rkIdx_fixV_le_of_complement [Finite W] (hW : ∀ w : W, w ^ 2 = 
     simpa [MulAut.mul_apply] using this
   have hrangeF : f.range ≤ F := by
     rintro _ ⟨w, rfl⟩
-    rw [hF, E6.mem_fixV_zpowers_iff', hf]
+    rw [hF, Quasithin.mem_fixV_zpowers_iff_apply, hf]
     rw [map_mul, map_inv, hbb, hinv (b w), hinv w, mul_comm]
   have hrangeB : f.range ≤ B := by
     rintro _ ⟨w, rfl⟩
@@ -57,7 +57,7 @@ theorem two_mul_rkIdx_fixV_le_of_complement [Finite W] (hW : ∀ w : W, w ^ 2 = 
     rw [eq_top_iff, ← hsup]
     refine sup_le_sup_right ?_ B
     intro a ha
-    rw [hF, E6.mem_fixV_zpowers_iff']
+    rw [hF, Quasithin.mem_fixV_zpowers_iff_apply]
     exact hA a ha
   have hcard1 := rk_sup_add_rk_inf F B
   rw [hFB] at hcard1
@@ -96,7 +96,7 @@ theorem vs_le_fixV_of_ne {s : ℕ} {Y : Fin s → Subgroup (MulAut W)} {Vs : Fin
       show (MulAut.conj a) y = y
       rw [MulAut.conj_apply, hc, mul_inv_cancel_right]
   have hmap : (Vs k).map (a : MulAut W).toMonoidHom = Vs k := by
-    rw [← hVs k, ← Asc81c.commSub_map_conj, hconj]
+    rw [← hVs k, ← UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj, hconj]
   have hav : a v ∈ Vs k := by
     rw [← hmap]
     exact Subgroup.mem_map_of_mem _ hv
@@ -121,7 +121,7 @@ theorem rkIdx_fixV_le_of_fixes_rest [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {s : 
     intro i
     obtain ⟨j, hj⟩ := hperm t ht i
     refine ⟨j, ?_⟩
-    rw [← hVs i, ← hVs j, ← hj, Asc81c.commSub_map_conj]
+    rw [← hVs i, ← hVs j, ← hj, UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj]
   set B := Vs i₀ ⊔ Vs j₀ with hBdef
   have hjmem : ∀ i, (i = i₀ ∨ i = j₀) →
       ∃ j, (j = i₀ ∨ j = j₀) ∧ (Vs i).map (t : MulAut W).toMonoidHom = Vs j := by
@@ -164,10 +164,10 @@ theorem rkIdx_fixV_le_of_fixes_rest [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {s : 
     have hle : A ≤ fixV (Subgroup.zpowers t) := by
       refine iSup₂_le fun k hk => ?_
       intro w hw
-      rw [E6.mem_fixV_zpowers_iff']
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       exact hfix k hk.1 hk.2 w hw
     intro a ha
-    exact E6.mem_fixV_zpowers_iff'.1 (hle ha)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.1 (hle ha)
   have hsup' : A ⊔ B = ⊤ := by
     rw [eq_top_iff, ← hsup]
     refine iSup_le fun k => ?_

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F5
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -79,11 +84,11 @@ theorem sigma_comm_E (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hB1 : ConjFixSt
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨β, hP⟩ := d.pres
   have hdec := d.eq_sup_of_card_eq hRk hJ hC hCF1 hCF2 F hES hE2 hE32
-  have hσR : d.sigma ∈ d.R0 := mem_sup_right (mem_zpowers _)
+  have hσR : d.sigma ∈ d.R0 := Subgroup.mem_sup_right (mem_zpowers _)
   have hcomm : ∀ x ∈ E ⊓ h.D, ∀ y ∈ E ⊓ d.R0, x * y = y * x :=
     fun x hx y hy => d.D_comm_R0 F x (mem_inf.mp hx).2 y (mem_inf.mp hy).2
   have hECom : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    Eight.comm_of_mul_self hE2 hx hy
+    comm_of_sq hE2 hx hy
   have hR : ∀ r ∈ E ⊓ d.R0, d.sigma * r = r * d.sigma := by
     rcases d.sigma_p hB1 hB6 hCF23 hCF24 hCFc hCF1 hCF2 F with hσp | hσp
     · intro r hr
@@ -99,7 +104,7 @@ theorem sigma_comm_E (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hB1 : ConjFixSt
       have hdisj : (E ⊓ h.D) ⊓ (E ⊓ d.R0) = ⊥ :=
         eq_bot_iff.mpr ((inf_le_inf inf_le_right inf_le_right).trans
           (d.D_inf_R0 hCF1 hCF2 F).le)
-      have hc32 := Seven.card_sup_of_commute hcomm hdisj
+      have hc32 := card_sup_eq_mul hcomm hdisj
       rw [← hdec, hE32] at hc32
       have hcD := d.card_elem_D hRk hCF1 hCF2 F (inf_le_right : E ⊓ h.D ≤ h.D)
         (fun w hw => hE2 w (mem_inf.mp hw).1)
@@ -187,7 +192,7 @@ theorem sigma_comm_E (hRk : CFL2Rank) (hJ : CFL2J) (hC : CFL2C) (hB1 : ConjFixSt
           _ = π * d.sigma * d.sigma := by rw [← hform]
   intro e he
   rw [hdec] at he
-  obtain ⟨x, hx, y, hy, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hcomm he
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm he
   have hxσ : d.sigma * x = x * d.sigma :=
     (d.D_comm_R0 F x (mem_inf.mp hx).2 d.sigma hσR).symm
   rw [← mul_assoc, hxσ, mul_assoc, hR y hy, ← mul_assoc]

@@ -26,7 +26,7 @@ theorem eq_zero_of_two_prime_field_tests (b : SUF)
   · exact (map_eq_zero SUσ).mp h0
   · rw [h1, mul_one] at hω
     rcases hω with h0 | h1'
-    · exact (rckSUc_omega_ne_zero h0).elim
+    · exact (RCKK1IIISU.rckSUr_suOmega_ne_zero h0).elim
     · have hfix : SUσ suOmega = suOmega := by rw [h1', map_one]
       exact (rckSUc_omega_ne_sigma_omega hfix.symm).elim
 
@@ -350,7 +350,7 @@ theorem mem_suZ0_of_fix_planePerp
     have hσc : SUσ c = b :=
       (eq_neg_of_add_eq_zero_right h0).trans (CharTwo.neg_eq b)
     have h' := congrArg SUσ hσc
-    simpa only [rckSUc_sigma_involutive] using h'
+    simpa only [RCKK1IIISU.su_sigma_involutive] using h'
   let A : Matrix (Fin 2) (Fin 2) SUF := !![a, b; c, d]
   have hA : conjTr SUσ A = A := by
     ext i j
@@ -358,7 +358,7 @@ theorem mem_suZ0_of_fix_planePerp
     · change SUσ a = a
       exact hσa
     · change SUσ c = b
-      rw [hc, rckSUc_sigma_involutive]
+      rw [hc, RCKK1IIISU.su_sigma_involutive]
     · change SUσ b = c
       exact hc.symm
     · change SUσ d = d

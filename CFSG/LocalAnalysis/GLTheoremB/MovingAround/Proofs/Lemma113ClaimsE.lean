@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsD
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsGamma
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsP2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -47,38 +50,25 @@ variable {G : Type} [Group G] [Finite G]
   IsElemAbelian 3 V ∧ ∀ W : Subgroup G, IsElemAbelian 3 W → V ≤ W → W = V
 
 omit [Finite G] in
-theorem mem_map_conj {V : Subgroup G} {g y : G} :
-    y ∈ V.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ V := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    show g⁻¹ * (g * v * g⁻¹) * g ∈ V
-    rw [show g⁻¹ * (g * v * g⁻¹) * g = v by group]
-    exact hv
-  · intro h
-    refine ⟨g⁻¹ * y * g, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-omit [Finite G] in
 theorem MaxElem.map {V : Subgroup G} (hV : MaxElem V) (g : G) :
     MaxElem (V.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨Lemma113d.isElemAbelian_map_any _ hV.1, fun W hW hle => ?_⟩
+  refine ⟨GLTheoremA.S9.l94t_isElemAbelian_map _ hV.1, fun W hW hle => ?_⟩
   have hW' : IsElemAbelian 3 (W.map (MulAut.conj g⁻¹).toMonoidHom) :=
-    Lemma113d.isElemAbelian_map_any _ hW
+    GLTheoremA.S9.l94t_isElemAbelian_map _ hW
   have hVW' : V ≤ W.map (MulAut.conj g⁻¹).toMonoidHom := by
     intro v hv
-    have h1 : g * v * g⁻¹ ∈ W := hle (mem_map_conj.2 (by
+    have h1 : g * v * g⁻¹ ∈ W := hle (mem_conj_map.2 (by
       rw [show g⁻¹ * (g * v * g⁻¹) * g = v by group]
       exact hv))
-    exact mem_map_conj.2 (by simpa using h1)
+    exact mem_conj_map.2 (by simpa using h1)
   have hW'V := hV.2 _ hW' hVW'
   apply le_antisymm _ hle
   intro y hy
   have h2 : g⁻¹ * y * g ∈ W.map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [mem_map_conj, show g⁻¹⁻¹ * (g⁻¹ * y * g) * g⁻¹ = y by group]
+    rw [mem_conj_map, show g⁻¹⁻¹ * (g⁻¹ * y * g) * g⁻¹ = y by group]
     exact hy
   rw [hW'V] at h2
-  exact mem_map_conj.2 h2
+  exact mem_conj_map.2 h2
 
 omit [Finite G] in
 theorem MaxElem.eq_of_le {V W : Subgroup G} (hV : MaxElem V) (hW : IsElemAbelian 3 W)
@@ -384,8 +374,8 @@ theorem core (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
   have hxP : x ∉ (Q ⊓ K : Subgroup G) ⊔ centBar 3 Q K := by rw [hPE]; exact hxE
   set Y : Subgroup G := E ⊓ Subgroup.centralizer ({x} : Set G) with hY
   have hY9 : 9 ≤ Nat.card ↥Y := nine_le_card_centralizer_E r hxR hxT hx3
-  have hYel : IsElemAbelian 3 Y := isElemAbelian_of_le' c.hEel inf_le_left
-  have hXel : IsElemAbelian 3 (Subgroup.zpowers x) := l113_isElemAbelian_zpowers hx3
+  have hYel : IsElemAbelian 3 Y := l1110_isElemAbelian_of_le c.hEel inf_le_left
+  have hXel : IsElemAbelian 3 (Subgroup.zpowers x) := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3
   have hxcomm : ∀ y ∈ Y, x * y = y * x := fun y hy =>
     Subgroup.mem_centralizer_iff.1 hy.2 x (Set.mem_singleton x)
   have hYcent : Y ≤ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
@@ -395,11 +385,11 @@ theorem core (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ((Commute.zpow_left (show Commute x y from hxcomm y hy) k).eq)
   set U : Subgroup G := Y ⊔ Subgroup.zpowers x with hU
-  have hUel : IsElemAbelian 3 U := isElemAbelian_sup_of_commute hYel hXel hYcent
+  have hUel : IsElemAbelian 3 U := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hYel hXel hYcent
   have hxY : x ∉ Y := fun h => hxE h.1
   have hnormY : Subgroup.zpowers x ≤ Subgroup.normalizer (Y : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_le fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have : x * y * x⁻¹ = y := by rw [hxcomm y hy]; group
     rw [this]
     exact hy
@@ -427,9 +417,9 @@ theorem core (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
     rintro _ ⟨y, hy, rfl⟩
     exact Q.mul_mem (Q.mul_mem hqQ (hUQ hy)) (Q.inv_mem hqQ)
   have hU1A : U.map (MulAut.conj q).toMonoidHom ≤ A :=
-    Lemma113Claims.B.le_A_of_mem c hZ9 hU1Q (Lemma113d.isElemAbelian_map_any _ hUel)
+    Lemma113Claims.B.le_A_of_mem c hZ9 hU1Q (GLTheoremA.S9.l94t_isElemAbelian_map _ hUel)
       (y := q * x * q⁻¹)
-      (mem_map_conj.2 (by
+      (mem_conj_map.2 (by
         rw [show q⁻¹ * (q * x * q⁻¹) * q = x by group]
         exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)))
       hqx hqxP
@@ -444,7 +434,7 @@ theorem core (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
   have hMaxA : MaxElem A := ⟨c.hAel, fun W hW hle => c.hAmax W le_top hW hle⟩
   have hUeq : U = A.map (MulAut.conj q⁻¹).toMonoidHom := by
     ext y
-    rw [mem_map_conj, ← hU1eq, mem_map_conj]
+    rw [mem_conj_map, ← hU1eq, mem_conj_map]
     simp only [inv_inv]
     constructor
     · intro hy; rw [show q⁻¹ * (q * y * q⁻¹) * q = y by group]; exact hy
@@ -531,7 +521,7 @@ theorem core (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
     have h81 := c.hEcard
     rw [hEeq, hU'card] at h81
     norm_num at h81
-  obtain ⟨y', hy'U', hy'E⟩ := IsConcreteLE.not_le_iff_exists.1 hU'E
+  obtain ⟨y', hy'U', hy'E⟩ := not_le_iff_exists_mem_notMem.1 hU'E
   have hy'Q : y' ∈ Q := hU'Q hy'U'
   have hy'3 : y' ^ 3 = 1 := hMaxU'.1.2 y' hy'U'
   have hy'P : y' ∉ (Q ⊓ K : Subgroup G) ⊔ centBar 3 Q K := by rw [hPE]; exact hy'E
@@ -550,10 +540,10 @@ theorem core (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
   have hU''Q : U'' ≤ Q := by
     rintro _ ⟨y, hy, rfl⟩
     exact Q.mul_mem (Q.mul_mem hq₁Q (hU'Q hy)) (Q.inv_mem hq₁Q)
-  have hU''el : IsElemAbelian 3 U'' := Lemma113d.isElemAbelian_map_any _ hMaxU'.1
+  have hU''el : IsElemAbelian 3 U'' := GLTheoremA.S9.l94t_isElemAbelian_map _ hMaxU'.1
   have hU''A : U'' ≤ A :=
     Lemma113Claims.B.le_A_of_mem c hZ9 hU''Q hU''el (y := q₁ * y' * q₁⁻¹)
-      (mem_map_conj.2 (by
+      (mem_conj_map.2 (by
         rw [show q₁⁻¹ * (q₁ * y' * q₁⁻¹) * q₁ = y' by group]
         exact hy'U'))
       hq₁y hq₁yP
@@ -616,7 +606,7 @@ theorem conj_e_mem_E (hZ9 : 9 ≤ Nat.card ↥(E ⊓ A : Subgroup G))
     rw [hqe.mul_pow, c.he3, c.Q0_pow_three hq, one_mul]
   have he₁1 : e₁ ≠ 1 := fun h => he₁Q (h ▸ (Q ⊓ K : Subgroup G).one_mem)
   have hcomm : x₀ * (e * q) = (e * q) * x₀ := by
-    rcases mem_zpowers_cases hy3 he₁mem with h1 | h1 | h1
+    rcases eq_one_or_self_or_inv hy3 he₁mem with h1 | h1 | h1
     · exact absurd h1 he₁1
     · rw [h1] at he₁C; exact he₁C
     · rw [h1] at he₁C
@@ -666,7 +656,7 @@ end Lemma113Claims
 theorem pieceD_subEConj_holds : Lemma113g.PieceD_SubEConj := by
   intro G _ _ m B M E A a e K Q h hC R hR hQR g hg
   have h0 := lemma113_ii_piece0_holds h
-  have hA := lemma113_ii_pieceA_of_inputs' Lemma113Claims.hC113 h h0
+  have hA := lemma113_ii_pieceA_of_inputs' CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113Claims.L2.input113dCentralizer27_holds h h0
   have hB := lemma113_ii_pieceB_holds' h hA
   have r := Lemma113Claims.D.rcfg_of_sylow h hA hB hR hQR
   have hZ9 := Lemma113Claims.B.card_inf_ge_nine h r.ctx.hAel

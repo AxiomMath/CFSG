@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4YSplit
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckWedge
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDWedgeCheck
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

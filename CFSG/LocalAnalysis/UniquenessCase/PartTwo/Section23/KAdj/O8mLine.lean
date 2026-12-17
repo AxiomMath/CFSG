@@ -68,12 +68,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 public import CFSG.Models.Transport
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F420Orders
@@ -140,8 +138,6 @@ public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 
 public section
@@ -215,7 +211,7 @@ theorem kAdjAt_omegaMinusEight (W : Type) [CommGroup W] [Finite W] (H : Subgroup
   obtain ⟨-, -, K, hKf, hKfin, b, c, hcard, hirr, hreal⟩ := h
   let : Field K := hKf
   have : Finite K := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hcard
   exact kAdjAt_of_realizes_omegaMinusEight H hirr hcard (by omega) hreal
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE

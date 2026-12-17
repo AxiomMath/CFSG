@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D4NCTwoP
 public import CFSG.ClassicalInvolution.Q3.Q3TJD4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -30,13 +32,13 @@ theorem smul_pointFamily_of_centralizes [Finite K] (hK : Nat.card K = 3) (β : M
   have hφ2 : ∀ v, φ (φ v) = c • v := fun v => by
     rw [← hc v, Subgroup.coe_mul, map_mul, mul_apply_eq_comp]
   have hφO : φ ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
-    toLinEquiv_mem_orthogonalGroup g
+    AGLEmbedding.TrialityTwo.toLinEquiv_mem_orthogonalGroup g
   obtain ⟨-, a, -, ha⟩ := exists_hypPair_and_aniso hK (nondegenerate_polarBilin_quadPlus 4 K)
     (by rw [finrank_d4]; norm_num)
   have hc2 : c * c = 1 := by
     have h1 : quadPlus 4 K (φ (φ a)) = quadPlus 4 K a := by
       rw [map_of_mem hφO, map_of_mem hφO]
-    rw [hφ2, map_smul_eq_sq] at h1
+    rw [hφ2, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h1
     have h2 : (c ^ 2 - 1) * quadPlus 4 K a = 0 := by rw [sub_mul, h1, one_mul, sub_self]
     have h3 := sub_eq_zero.mp ((mul_eq_zero.mp h2).resolve_right ha)
     rw [← pow_two]
@@ -65,7 +67,7 @@ theorem d4OddAutInner3_all : ∀ (X : Type) [Group X] [Finite X], CFSG.Open.IsQu
     calc α c = c * (c⁻¹ * α c) := by group
       _ = c := by rw [h, mul_one]
   have hker' : f.ker = Subgroup.center (spinGroup (quadPlus 4 (GaloisField 3 1))) :=
-    le_antisymm hker (ModelFacts.ChevAut.center_le_ker_of_surjective hf hZ)
+    le_antisymm hker (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hf hZ)
   obtain ⟨e, he⟩ := Q3T.exists_mulEquiv_apply_eq f hf (Q3T.d4Proj (GaloisField 3 1))
     (spinToStatedProj_quadPlus (by norm_num : 3 ≤ 4)).1
     (hker'.trans (spinToStatedProj_quadPlus (by norm_num : 3 ≤ 4)).2.2.symm)
@@ -81,7 +83,7 @@ theorem d4OddAutInner3_all : ∀ (X : Type) [Group X] [Finite X], CFSG.Open.IsQu
     rw [hcent _ hc', MulEquiv.apply_symm_apply]
   have hs' : orderOf (e s) = 2 := by rw [MulEquiv.orderOf_eq]; exact hs
   have hodd' : Odd (orderOf β) := by rw [hβdef, MulEquiv.orderOf_eq]; exact hodd
-  have hF := smul_pointFamily_of_centralizes Q3T.natCard_galoisField_three β hodd' (e s) hs' hβ
+  have hF := smul_pointFamily_of_centralizes Q3Z.natCard_galoisField_three β hodd' (e s) hs' hβ
   obtain ⟨y, hy⟩ := Q3T.exists_eq_conj_of_smul_statedPointFamily β hF hodd'
   refine ⟨e.symm y, (MulAut.congr e).injective ?_⟩
   rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply]

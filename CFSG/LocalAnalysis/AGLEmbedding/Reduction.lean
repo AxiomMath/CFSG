@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.Statements
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,12 +19,12 @@ theorem glbIsMaxTwoLocal_map_mulAut {H : Subgroup G} (hH : GLBIsMaxTwoLocal H)
   intro K hK hHK
   have hback : H ≤ K.map σ.symm.toMonoidHom := by
     have hmap := Subgroup.map_mono (f := σ.symm.toMonoidHom) hHK
-    rwa [CFSG.RankThreeCoreUniqueness.Helpers.map_automorphism_symm_map] at hmap
+    rwa [map_automorphism_symm_map] at hmap
   have heq := hH.2 _
     (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_map_automorphism K hK σ.symm) hback
   have hK : (K.map σ.symm.toMonoidHom).map σ.toMonoidHom = K := by
     simpa only [MulEquiv.symm_symm] using
-      CFSG.RankThreeCoreUniqueness.Helpers.map_automorphism_symm_map K σ.symm
+      map_automorphism_symm_map K σ.symm
   rw [← hK, heq]
 
 theorem le_of_map_conj_le {K M : Subgroup G} {m : G} (hm : m ∈ M)

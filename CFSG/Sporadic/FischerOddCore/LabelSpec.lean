@@ -4,6 +4,8 @@ public import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Monster.B.Co2.PermArr
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -31,43 +33,6 @@ theorem isInvArr_iff {a : Array ℕ} {A : Equiv.Perm (Fin m)} (ha : Rep m a A) :
     cases h : eqA m a (idA m)
     · rfl
     · exact absurd ((eqA_iff ha rep_idA).1 h) h1
-
-theorem orderOf_eq_two_iff' {G : Type*} [Group G] (x : G) : orderOf x = 2 ↔ x ≠ 1 ∧ x * x = 1 := by
-  rw [orderOf_eq_prime_iff, pow_two, and_comm]
-
-theorem card_fin_subtype_eq_countP (sz : ℕ) (q : ℕ → Bool) :
-    Nat.card {I : Fin sz // q I = true} = (List.range sz).countP q := by
-  induction sz with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.countP_append, ← ih]
-    have e : {I : Fin (n + 1) // q I = true} ≃
-        {I : Fin n // q I = true} ⊕ {u : Unit // q n = true} :=
-      { toFun := fun I => if h : (I : ℕ) < n then Sum.inl ⟨⟨I, h⟩, I.2⟩
-          else Sum.inr ⟨(), by
-            have : (I : ℕ) = n := by have := I.1.2; omega
-            rw [← this]; exact I.2⟩
-        invFun := fun x => match x with
-          | Sum.inl I => ⟨Fin.castSucc I.1, I.2⟩
-          | Sum.inr u => ⟨Fin.last n, u.2⟩
-        left_inv := fun I => by
-          by_cases h : (I : ℕ) < n
-          · simp [h]
-          · simp only [h, dite_false]
-            apply Subtype.ext
-            apply Fin.ext
-            simp only [Fin.val_last]
-            have := I.1.2
-            omega
-        right_inv := fun x => by
-          rcases x with I | u
-          · simp [I.1.2]
-          · simp }
-    rw [Nat.card_congr e, Nat.card_sum]
-    congr 1
-    by_cases hq : q n = true
-    · simp [hq]
-    · simp [hq]
 
 section Labels
 
@@ -226,7 +191,7 @@ theorem labelOK_spec [Finite S] (hρ : Function.Injective ρ)
     rw [(hroots j' hj').2] at this
     exact this.symm
   · exact (orderOf_eq_two_iff_lab_lt hρ hE hok (hroots j hj).1).2 (hlab j hj)
-  · rw [labCount, ← card_fin_subtype_eq_countP]
+  · rw [labCount, ← card_fin_subtype_eq_countP']
     symm
     refine Nat.card_congr
       { toFun := fun I => ⟨E I, ?_⟩

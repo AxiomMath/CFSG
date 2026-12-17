@@ -101,7 +101,7 @@ theorem commute_cTwoX_of_four_le_rank [Finite K] (hQ : Q.polarBilin.Nondegenerat
     have hsum : cTwoX Q (N *ᵥ w) w + cTwoX Q (N *ᵥ w) (w + N *ᵥ y) =
         cTwoX Q (N *ᵥ w) (N *ᵥ y) := by
       rw [show w + N *ᵥ y = w + (1 : K) • N *ᵥ y by rw [one_smul], cTwoX_add_smul_right,
-        one_smul, ← add_assoc, matrix_add_self, zero_add]
+        one_smul, ← add_assoc, matrix_add_self_wedge, zero_add]
     rwa [hN₂, hsum] at h
   have heig : ∀ y, ∃ c : K, (X : Matrix ι ι K) *ᵥ (N *ᵥ y) = c • (N *ᵥ y) := by
     intro y
@@ -286,7 +286,7 @@ theorem commutant_typeA_orth_of_eight_le_card (hQ : Q.polarBilin.Nondegenerate)
         fun x hx => hA x (by simpa using hx)
       have h2 := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
       rw [Module.finrank_fintype_fun_eq_card] at h1 h2
-      show 4 ≤ finrank K (LinearMap.range N.mulVecLin)
+      rw [← Matrix.finrank_range_mulVecLin]
       omega
     exact commute_cTwoX_of_four_le_rank hQ hT hMN hN hadj halt hsing hrk hXB hXN hXg hw
 
@@ -317,7 +317,7 @@ theorem deltaAlphaTwo_orthPlus : DeltaAlphaTwo .orthPlus := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hpℓ⟩ := hp
     show DeltaCentral A p (alphaGroup e p)
     exact deltaCentral_of_typeA_orth_of_eight_le_card (quadPlus n K) (StatedQuadPlus n K)
@@ -333,7 +333,7 @@ theorem deltaAlphaTwo_orthMinus : DeltaAlphaTwo .orthMinus := by
   intro G _ _ A D hD _ hZ _ p hp
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hpℓ⟩ := hp
     show DeltaCentral A p (alphaGroup e p)
     exact deltaCentral_of_typeA_orth_of_eight_le_card (quadMinus n K b c)

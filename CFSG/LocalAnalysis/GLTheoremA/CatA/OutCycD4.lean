@@ -1,6 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.GLTheoremA.CatA.FP
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInnDiag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut3
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.OutCycGroup
@@ -56,7 +55,7 @@ theorem outCyc_D4_case
   have hMc := marking_transport_central_family (fun a : G => indRel 3 L a) (A : Set G)
     (Set.toFinite _) (fun a ha => D4T.noTrialityAt_of_autNorm D4YB.d4TwoAutNormInn_holds
         D4Y.noTrialityBigAt_holds B x L hS hK hchev hcat a (hAB ha)) M₀
-  have hMs := FP.canon_marking_and_labelAll_simple' (P' := P'D4 3)
+  have hMs := I2015.largeEvenMarking_and_all (P' := P'D4 3)
     (fun lab hlab => hall_P'D4 Nat.prime_three (by norm_num) lab hlab) hMc
   obtain ⟨hX, lab₁, hlab₁, hraw₁⟩ := hMs
   obtain ⟨R₁, _, I₁, F₁, hQ⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw₁

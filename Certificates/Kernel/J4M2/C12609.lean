@@ -7,6 +7,8 @@ public import Certificates.Kernel.J4M2.C12609Lo
 public import Certificates.Kernel.J4M2.C12609Hi
 public import Certificates.Kernel.J4M2.C12632
 public import Certificates.Kernel.J4M2.C12608
+import CFSG.Init.Data.Nat.Basic
+import Certificates.Kernel.J4NP7850.SoundBase
 
 public section
 
@@ -34,7 +36,7 @@ theorem RepK.inj {x y : J} {n : Nat} (hx : RepK x n) (hy : RepK y n) : x = y := 
   obtain ⟨A, hA, eA, mA⟩ := hx
   obtain ⟨B, hB, eB, mB⟩ := hy
   apply Mx_injective
-  rw [mA, mB, arr_eq hA hB (eA.trans eB.symm)]
+  rw [mA, mB, MOrbBFS.encR_inj hA hB (eA.trans eB.symm)]
 
 theorem repK_one : RepK 1 one :=
   ⟨idRows (), wf_idRows, enc_idRows hK, by rw [map_one, CFSG.Sporadic.J4.rowsMatrix_idRows]⟩
@@ -163,7 +165,7 @@ theorem rrMask_mem {k : Nat} (hk : k < 4) :
 
 theorem rRep_eta {i : Nat} (hi : i < 7) :
     rRep ⟨i, hi⟩ = CFSG.Sporadic.J4.QT.eta gE 12 (getN 0 rMaskK i) := by
-  rw [getN_eq_getD]
+  rw [KernelJ4NP7850.getN_eq7850]
   interval_cases i <;>
     simp (config := { decide := true }) [rRep, rMaskK, CFSG.Sporadic.J4.QT.eta, List.range_succ]
 
@@ -177,14 +179,14 @@ theorem repK_matQ {m : Nat} (hm : m < 4096) :
 theorem root_good {idx rest : Nat} (_hidx : idx < 8192) (h : rootK c rm ZM LO HI idx rest = true) :
     Good (nfOf idx) := by
   unfold rootK at h
-  rw [CFSG.KC.J4Q.strictB_eq, CFSG.KC.J4Q.strictB_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at h
   change andB (Nat.blt rest 56) (Nat.beq (matQ c rm LO HI (idx % 4096))
     (zIf c rm ZM (notB (Nat.beq (idx / 4096) (rest % 8 / 4)))
       (mulJ c rm (getN 0 LO (getN 0 rMaskK (rest / 8)))
         (matQ c rm LO HI (getN 0 rrMaskK (rest % 8 % 4)))))) = true at h
   rw [andB_eq, Bool.and_eq_true] at h
   obtain ⟨hlt, heq⟩ := h
-  have h56 : rest < 56 := lt_of_blt hlt
+  have h56 : rest < 56 := CFSG.lt_of_blt hlt
   have hi : rest / 8 < 7 := by omega
   obtain ⟨hmem, hm'⟩ := rrMask_mem (k := rest % 8 % 4) (by omega)
   have hm : idx % 4096 < 4096 := Nat.mod_lt _ (by omega)
@@ -224,7 +226,7 @@ theorem step_spec {idx d rest : Nat} (hidx : idx < 8192)
     rest % 4 < 3 ∧ rest / 4 < 8192 ∧ isQ8K (rest / 4 % 4096) = false ∧ depE E (rest / 4) + 1 = d ∧
       genEl (rest % 4) * nfOf idx = nfOf (rest / 4) * genEl (rest % 4) := by
   unfold stepK at h
-  rw [CFSG.KC.J4Q.strictB_eq, CFSG.KC.J4Q.strictB_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at h
   change andB (Nat.blt (rest % 4) 3) (andB (Nat.blt (rest / 4) 8192)
     (andB (notB (isQ8K (rest / 4 % 4096))) (andB (Nat.beq (Nat.succ (depE E (rest / 4))) d)
       (strictB (idx % 4096) fun m => strictB (rest / 4 % 4096) fun m' =>
@@ -233,11 +235,11 @@ theorem step_spec {idx d rest : Nat} (hidx : idx < 8192)
           (mulJ c rm (getN 0 LO (m' % 64))
             (getN 0 (CFSG.KC.J4RR.getL (Bool.rec (motive := fun _ => List (List Nat)) HZs HGs
               (Nat.beq (idx / 4096) (rest / 4 / 4096))) (rest % 4)) (m' / 64))))))) = true at h
-  rw [CFSG.KC.J4Q.strictB_eq, CFSG.KC.J4Q.strictB_eq] at h
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at h
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨hg, hnx, hq8, hdep, heq⟩ := h
-  have hg' : rest % 4 < 3 := lt_of_blt hg
-  have hnx' : rest / 4 < 8192 := lt_of_blt hnx
+  have hg' : rest % 4 < 3 := CFSG.lt_of_blt hg
+  have hnx' : rest / 4 < 8192 := CFSG.lt_of_blt hnx
   have hq8' : isQ8K (rest / 4 % 4096) = false := by
     rw [notB_eq] at hq8
     simpa using hq8
@@ -325,11 +327,11 @@ theorem good_of : ∀ n idx : Nat, idx < 8192 → depE E idx = n → isQ8K (idx 
     intro idx hidx hdep hq8
     have h := rrIdx_all hidx
     unfold rrIdx rrIdxK at h
-    rw [CFSG.KC.J4Q.strictB_eq, CFSG.KC.J4Q.strictB_eq, CFSG.KC.J4Q.strictB_eq] at h
+    rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at h
     change orB (isQ8K (idx % 4096)) (Bool.rec (motive := fun _ => Bool)
       (stepK c rm LO HI GLs HGs HZs E idx (entE E idx % 16) (entE E idx / 16))
       (rootK c rm ZM LO HI idx (entE E idx / 16)) (Nat.beq (entE E idx % 16) 0)) = true at h
-    rw [hq8, orB_eq, Bool.false_or] at h
+    rw [hq8, KernelJ4Q.orB_eq'', Bool.false_or] at h
     cases hd : Nat.beq (entE E idx % 16) 0 <;> rw [hd] at h
     · change stepK c rm LO HI GLs HGs HZs E idx (entE E idx % 16) (entE E idx / 16) = true at h
       obtain ⟨hg, hnx, hq8', hdep', hEq⟩ := step_spec hidx h
@@ -355,7 +357,7 @@ theorem c12609 : ∀ p ∈ CFSG.Quasithin.J4M2.Qgrp, p ∉ Q8set →
     apply hpq
     have h : isQ8K m = true := by simpa using hne
     unfold isQ8K at h
-    simp only [orB_eq, Bool.or_eq_true] at h
+    simp only [KernelJ4Q.orB_eq'', Bool.or_eq_true] at h
     refine ⟨e, m, ?_, rfl⟩
     rcases h with h | h | h | h <;> rw [Nat.eq_of_beq_eq_true h] <;> decide
   have key : ∀ idx, idx < 8192 → idx % 4096 = m → decide (4096 ≤ idx) = e →

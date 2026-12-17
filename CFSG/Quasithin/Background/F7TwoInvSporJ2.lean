@@ -3,7 +3,8 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvSporModel
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
-public import Certificates.Certificate7415
+import Certificates.Kernel.J2Cover.F7Inv7415
+public import CFSG.Quasithin.Background.F7TwoInvSporJ2Inputs
 
 public section
 
@@ -20,7 +21,7 @@ theorem j2InvChk_spec :
       (permU * permB * permU⁻¹ * permB⁻¹) ^ 3 = 1 ∧ permU * permB * permU⁻¹ * permB⁻¹ ≠ 1 ∧
       (permTwoA * permB * permTwoA⁻¹ * permB⁻¹) ^ 3 = 1 ∧
       permTwoA * permB * permTwoA⁻¹ * permB⁻¹ ≠ 1 := by
-  have h := Certificates.certificate7415
+  have h := CertificateChecks.KernelJ2Cover.j2InvChk_K
   simp only [j2InvChk, j2OrderThree, j2CommB, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨h1, h2⟩, h3, h4⟩, h5, h6⟩ := h
   have hA : Rep 315 autStrong[0]! permA := rep_permA

@@ -4,6 +4,7 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.RankThree.PartOne.U5K.Hyp
 open Matrix Polynomial
 
 variable {K : Type*} [Field K]
-
-theorem exists_primitiveRoot_of_dvd [Finite K] {p : ℕ} (hp : p.Prime) (hdvd : p ∣ Nat.card K - 1) :
-    ∃ ζ : K, IsPrimitiveRoot ζ p := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rwa [Nat.card_units])
-  refine ⟨u, ?_⟩
-  have := IsPrimitiveRoot.orderOf (u : K)
-  rwa [orderOf_units, hu] at this
 
 theorem exists_eigenvector_of_pow_eq_one {p : ℕ} (hp : 0 < p) {ζ : K} (hζ : IsPrimitiveRoot ζ p)
     (M : Matrix (Fin 2) (Fin 2) K) (hM : M ^ p = 1) :
@@ -40,7 +33,7 @@ theorem exists_eigenvector_of_pow_eq_one {p : ℕ} (hp : 0 < p) {ζ : K} (hζ : 
   obtain ⟨v, hv⟩ := hev.exists_hasEigenvector
   refine ⟨v, l, hv.2, ?_⟩
   have := Module.End.mem_eigenspace_iff.1 hv.1
-  simpa [Matrix.toLin'_apply] using this
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 theorem exists_eigen_of_commute (M N : Matrix (Fin 2) (Fin 2) K) (l : K) (v : Fin 2 → K)
     (hv : v ≠ 0) (hMv : M *ᵥ v = l • v) (hMN : M * N = N * M) (hnsc : ∀ c : K, M ≠ c • 1) :
@@ -114,12 +107,6 @@ theorem mul_self_eq_one_of_fixed (N : Matrix (Fin 2) (Fin 2) K) (v : Fin 2 → K
   · linear_combination (N 0 1) * htr
   · linear_combination (N 1 0) * htr
   · linear_combination (N 1 1) * htr - hdet - h2
-
-theorem eq_one_of_mul_self_eq_one {G : Type*} [Monoid G] {N : G} (hN2 : N * N = 1) {p : ℕ}
-    (hp : Odd p) (hNp : N ^ p = 1) : N = 1 := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [pow_succ, pow_mul, pow_two, hN2, one_pow, one_mul] at hNp
-  exact hNp
 
 theorem exists_ne_one_ker {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ζ : K} (hζ : IsPrimitiveRoot ζ p)
     {G : Type*} [Group G] [Finite G] (hcomm : ∀ a b : G, a * b = b * a)
@@ -195,7 +182,7 @@ theorem exists_ne_one_ker {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ζ : K} (hζ
       mul_inv_cancel₀ hμ0, one_smul]
   have hN2 := mul_self_eq_one_of_fixed (ε (g⁻¹ * g')) v hv hhv (hdet _)
   have hNp : (ε (g⁻¹ * g')) ^ p = 1 := by rw [← map_pow, hexp, map_one]
-  exact hcon _ hh1 (eq_one_of_mul_self_eq_one hN2 hodd hNp)
+  exact hcon _ hh1 (eq_one_of_mul_self_of_pow_odd hN2 hodd hNp)
 
 end Kernel
 

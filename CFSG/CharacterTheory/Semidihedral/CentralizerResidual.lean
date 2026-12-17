@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.InvolutionFusion
 public import CFSG.CharacterTheory.Semidihedral.PrimeResidual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -432,7 +434,7 @@ theorem oddResidual_unique_involution [Finite G] (n : ℕ) (hn : 4 ≤ n)
     ((y : oddResidual n S f) : involutionCentralizer n S f) at hC
   have hoy : orderOf ((y : oddResidual n S f) : involutionCentralizer n S f) = 2 := by
     have ho := orderOf_injective (oddResidual n S f).subtype Subtype.val_injective x
-    have he := conjugate_orderOf_eq hC
+    have he := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hC
     exact he.symm.trans (ho.trans hx)
   have hy := quaternion_unique_involution n hn S f _ hyQ hoy
   rw [hy] at hC

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A767a
 public import CFSG.Quasithin.H13.L32NLem1434
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-private theorem conjSubgroup_eq_conjSub_inv' (A : Subgroup G) (g : G) :
-    conjSubgroup A g = conjSub g⁻¹ A := by
-  ext x
-  rw [mem_conjSubgroup_iff, mem_conjSub, inv_inv]
 
 theorem centralizer_le_normalizer_conjSub_of_centralizer_V2 (h : Hyp147 G T L V)
     (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) {V₂ : Subgroup G}
@@ -93,7 +88,7 @@ theorem conjSub_le_pCoreOf_of_centralizer_V2 (h : Hyp147 G T L V) (h1222 : Stmt1
       conjSub g (fsuU T V) ≤ Subgroup.centralizer (VY : Set G))
     {g : G} (hg : conjSub g V ≤ TY) : conjSub g V ≤ pCoreOf 2 Y := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨-, hV8, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   set P := conjSub g V with hP
   set O := pCoreOf 2 Y with hOdef
@@ -106,7 +101,7 @@ theorem conjSub_le_pCoreOf_of_centralizer_V2 (h : Hyp147 G T L V) (h1222 : Stmt1
   by_contra hPO
   have hPN : P ≤ Subgroup.normalizer (O : Set G) :=
     (hg.trans hS.1).trans (le_normalizer_pCoreOf 2 Y)
-  have e1 := L32NSet14.card_sup_mul_card_inf hPN
+  have e1 := TJ1.card_sup_mul_card_inf hPN
   have i1 := Subgroup.relIndex_mul_card O TY
   rw [inf_eq_left.mpr hOT] at i1
   have hle := Subgroup.card_le_of_le (sup_le hg hOT)
@@ -217,9 +212,9 @@ theorem lemma14_7_31_two (h : Hyp147 G T L V) (h1222 : Stmt12_2_2) (h1332 : Stmt
     refine E3.wClos_le_of_forall fun A hA => ?_
     obtain ⟨hAT, g, hAg, hm⟩ := hA
     have hAeq : A = conjSubgroup V g :=
-      (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hVel) g)
+      (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hVel) g)
         hAg).1 hm
-    rw [hAeq, conjSubgroup_eq_conjSub_inv'] at hAT ⊢
+    rw [hAeq, S126L26.conjSubgroup_eq] at hAT ⊢
     exact conjSub_le_pCoreOf_of_centralizer_V2 h h1222 h1332 h1334 hV2 hCV hS hidx hYV hO hU hAT
   rw [E3.e3_15 hS (pCoreOf_le 2 Y) (pCoreOf_isPGroup 2 Y) hW]
   exact (le_normalizer_pCoreOf 2 Y).trans (E3.normalizer_le_normalizer_wClos _)

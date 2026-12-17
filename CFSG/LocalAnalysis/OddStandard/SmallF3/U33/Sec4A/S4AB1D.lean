@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ALMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem pl_normalizer {P L Q D : Subgroup G} (hPL : ∀ a ∈ P, ∀ b ∈ L, a 
   have hQD : ∀ a ∈ Q, ∀ b ∈ D, a * b = b * a := fun a ha b hb => hPL a (hQ ha) b (hD hb)
   have hPN : ∀ p ∈ P, p ∈ normalizer ((Q ⊔ D : Subgroup G) : Set G) := by
     intro p hp
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun x hx => ?_)
     obtain ⟨q, hq, d, hd, rfl⟩ := (mem_sup_iff_of_commute hQD).mp hx
     have e : p * (q * d) * p⁻¹ = q * d := by
       calc p * (q * d) * p⁻¹ = (p * q) * d * p⁻¹ := by group
@@ -51,7 +52,7 @@ theorem pl_normalizer {P L Q D : Subgroup G} (hPL : ∀ a ∈ P, ∀ b ∈ L, a 
       have := Subgroup.mul_mem _ (Subgroup.inv_mem _ (hPN p hp)) hgN
       simpa using this
     have hlD : l ∈ normalizer (D : Set G) := by
-      refine mem_normalizer_of_conj_mem (fun d hd => ?_)
+      refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun d hd => ?_)
       have h1 : l * d * l⁻¹ ∈ Q ⊔ D :=
         (Subgroup.mem_normalizer_iff.mp hlN d).mp (Subgroup.mem_sup_right hd)
       have h2 : l * d * l⁻¹ ∈ L :=
@@ -61,7 +62,7 @@ theorem pl_normalizer {P L Q D : Subgroup G} (hPL : ∀ a ∈ P, ∀ b ∈ L, a 
       (Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hl, hlD⟩))
   · refine le_inf (sup_le_sup_left inf_le_left P) (sup_le (fun p hp => hPN p hp) (fun l hl => ?_))
     obtain ⟨hlL, hlND⟩ := Subgroup.mem_inf.mp hl
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun x hx => ?_)
     obtain ⟨q, hq, d, hd, rfl⟩ := (mem_sup_iff_of_commute hQD).mp hx
     have hld : l * d * l⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp hlND d).mp hd
     have e : l * (q * d) * l⁻¹ = q * (l * d * l⁻¹) := by
@@ -70,17 +71,6 @@ theorem pl_normalizer {P L Q D : Subgroup G} (hPL : ∀ a ∈ P, ∀ b ∈ L, a 
         _ = q * (l * d * l⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hld)
-
-omit [Finite G] in
-theorem conj_comm_of_mem_normalizer {F : Subgroup G} {l b : G}
-    (hl : l ∈ normalizer (F : Set G)) (hb : ∀ f ∈ F, f * b = b * f) :
-    ∀ f ∈ F, f * (l * b * l⁻¹) = (l * b * l⁻¹) * f := by
-  intro f hf
-  have hf' : l⁻¹ * f * l ∈ F := (Subgroup.mem_normalizer_iff''.mp hl f).mp hf
-  have h1 := hb _ hf'
-  calc f * (l * b * l⁻¹) = l * ((l⁻¹ * f * l) * b) * l⁻¹ := by group
-    _ = l * (b * (l⁻¹ * f * l)) * l⁻¹ := by rw [h1]
-    _ = (l * b * l⁻¹) * f := by group
 
 end Generic
 
@@ -138,7 +128,7 @@ theorem b1_norm_four (h : Ctx0 t L S x₁ x₂ lam rho) :
   apply le_antisymm
   · intro l hl
     obtain ⟨hlL, hlN⟩ := Subgroup.mem_inf.mp hl
-    refine Subgroup.mem_inf.mpr ⟨hlL, mem_normalizer_of_conj_mem (fun b hb => ?_)⟩
+    refine Subgroup.mem_inf.mpr ⟨hlL, HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun b hb => ?_)⟩
     have hlbL : l * b * l⁻¹ ∈ L :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hlL (pt_base_le_L h hb)) (Subgroup.inv_mem _ hlL)
     have hcomm : ∀ f ∈ fourGrp x₁ x₂, f * b = b * f := by
@@ -150,7 +140,7 @@ theorem b1_norm_four (h : Ctx0 t L S x₁ x₂ lam rho) :
     exact cent_fourGrp_of_ctx0 h _ hlbL (hc _ hyF).symm (hc _ hzF).symm
   · intro l hl
     obtain ⟨hlL, hlN⟩ := Subgroup.mem_inf.mp hl
-    refine Subgroup.mem_inf.mpr ⟨hlL, mem_normalizer_of_conj_mem (fun e he => ?_)⟩
+    refine Subgroup.mem_inf.mpr ⟨hlL, HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun e he => ?_)⟩
     have heB : e ∈ baseGrp x₁ x₂ := pt_four_le_base x₁ x₂ he
     have hkB : l * e * l⁻¹ ∈ baseGrp x₁ x₂ := (Subgroup.mem_normalizer_iff.mp hlN e).mp heB
     have hsq : (l * e * l⁻¹) ^ 2 = 1 := by

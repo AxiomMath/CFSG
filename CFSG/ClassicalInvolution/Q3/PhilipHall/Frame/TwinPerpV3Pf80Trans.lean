@@ -22,24 +22,6 @@ section Glue
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
 
-theorem isUniqueInvolution_map_mulEquiv {X Z : Type} [Group X] [Group Z] (e : X ≃* Z)
-    {K : Subgroup X} {z : X} (h : IsUniqueInvolution K z) :
-    IsUniqueInvolution (K.map e.toMonoidHom) (e z) where
-  mem := ⟨z, h.mem, rfl⟩
-  ne_one := fun h1 => h.ne_one (e.map_eq_one_iff.mp h1)
-  sq := by rw [← map_mul, h.sq, map_one]
-  unique := by
-    rintro _ ⟨k, hk, rfl⟩ hk2
-    have hkk : k * k = 1 := by
-      apply e.injective
-      rw [map_mul, map_one]
-      exact hk2
-    rcases h.unique k hk hkk with rfl | rfl
-    · left
-      exact map_one e
-    · right
-      rfl
-
 end Glue
 
 section Glue2
@@ -59,7 +41,7 @@ theorem oddQuot_comm_of_transitive (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Sub
   have hA := secImg_mem_secFam hK₃
   have hmap := TwinExitPf10.secAut_map_secFam hΩ hc2 g hA
   obtain ⟨y, hy⟩ := htr _ hA _ hmap
-  have h1 := isUniqueInvolution_map_mulEquiv (TwinExitPf6.secAut Ω c hΩ hc2 g) hz
+  have h1 := Q8P.Asc77.P25R.EndL.isUniqueInvolution_map_equiv (TwinExitPf6.secAut Ω c hΩ hc2 g) hz
   have h2 := hz.conj y
   rw [hy] at h2
   have h3 : TwinExitPf6.secAut Ω c hΩ hc2 g tb = y * tb * y⁻¹ := h1.eq h2

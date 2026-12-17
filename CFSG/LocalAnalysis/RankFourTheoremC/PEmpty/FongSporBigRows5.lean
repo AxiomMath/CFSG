@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigGenSound
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalTransport
-public import Certificates.Certificate40345
 public import CFSG.Sporadic.Bridge.HNSurj
+import Certificates.Kernel.McertP.Glue
+public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData5
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Blueprint CFSG.SectionRank
 
 theorem genW_HN_7 : GenW NativeSporadic.HN 7 :=
   GClaim.genW_of_check (specP 5 133) NativeSporadic.HNSeed1 NativeSporadic.HNSeed2 hn_7_claims
-    Certificates.certificate40345
+    CertificateChecks.KernelMP.cert40345
 
 theorem row_HN_7 :
     KFactSporLocalRow .HN 7 := by

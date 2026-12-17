@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B5NonPart1
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -271,7 +272,7 @@ theorem le_L_of_ffJ_eq (hV : ∀ v : V, v ^ 2 = 1) (h : B51Hyp G L) (c : SecCtx 
   have hS2 := sq_eq_one_sec hV W U
   have hA2 := isA2_secA h c
   obtain ⟨B, hBA, hB, hBc⟩ := exists_offender_max hS2 hA2 hr.le
-  have hBJ : B ≤ ffJ (autSec (L ⊔ A) W U) := B6.le_ffJ hB
+  have hBJ : B ≤ ffJ (autSec (L ⊔ A) W U) := B19.le_ffJ hB
   have hBq : IsQuadratic B := isQuadratic_of_le (isQuadratic_secA c hquad) hBA
   have h1 : qOf (autSec (L ⊔ A) W U) ≤ ((rAV B : ℚ) : WithTop ℚ) :=
     qOf_le_iff.2 ⟨B, hB.isA2, hBq, le_rfl⟩
@@ -288,7 +289,7 @@ theorem map_fixV_eq_of_card_le {V' : Type*} [CommGroup V'] [Finite V'] {A : Subg
     {U : Subgroup V'}
     (h : Nat.card (fixV (autQuot A U)) * Nat.card ↥(U ⊓ fixV A) ≤ Nat.card (fixV A)) :
     (fixV A).map (QuotientGroup.mk' U) = fixV (autQuot A U) := by
-  have h1 := B1More.card_map_mul_card_inf_ker (fixV A) (QuotientGroup.mk' U)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixV A) (QuotientGroup.mk' U)
   have h2 : (fixV A).map (QuotientGroup.mk' U) ≤ fixV (autQuot A U) := by
     rintro _ ⟨v, hv, rfl⟩
     exact mk_mem_fixV_autQuot.2 fun g hg _ => by rw [hv g hg]; simp
@@ -399,14 +400,14 @@ theorem L_comm_mem_of_A (h : B51Hyp G L) {A : Subgroup (MulAut V)} (hAL : A ≤ 
     (hLU : L ≤ stabSub U) (hA : ∀ a ∈ A, ∀ w ∈ W, a w * w⁻¹ ∈ U) :
     ∀ l ∈ L, ∀ w ∈ W, l w * w⁻¹ ∈ U := by
   set N := L ⊓ centSec W U with hN
-  have hq := B1Red.isQuasisimple_to_open (quasi_L h)
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native (quasi_L h)
   have hAN : A ≤ N := fun a ha => ⟨hAL ha, hLW (hAL ha), hA a ha⟩
   have hDnorm : (N.subgroupOf L).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact ⟨L.mul_mem (L.mul_mem g.2 hx.1) (L.inv_mem g.2),
-      conj_mem_centSec (hLW g.2) (hLU g.2) hx.2⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+      StabLat.conj_mem_centSec (hLW g.2) (hLU g.2) hx.2⟩
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (N.subgroupOf L) with hc | htop
   · exfalso
     have hAc : A ≤ Subgroup.centralizer (L : Set (MulAut V)) := by

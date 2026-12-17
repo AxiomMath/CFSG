@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.S
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR.Fixed
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Perm5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Derived
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +73,7 @@ theorem derived_le_of_cent {G : Type*} [Group G] [Finite G] {S : Subgroup G}
   have hO : Open.fusionOddCore G = ⊥ := fusionOddCore_eq_bot_of_cent hSn hS hnab hcent
   have htc : t ∉ Subgroup.center G := by
     intro htc
-    apply ne_one_of_orderOf_eq_two ht
+    apply fendel_ne_one ht
     have : t ∈ centralizer (S : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x _

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.RawSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Spor.RawCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -48,18 +49,18 @@ theorem stepTabP_fold {M : Nat} : ∀ k, k < 256 →
       rw [hL]
       exact (List.length_filter_le _ _).trans (by simp)
     simp only [List.foldl_cons, List.foldl_nil, List.filter_cons, List.filter_nil]
-    rw [strictN_eq]
+    rw [QMdlK.strictN_q]
     have e1 : Nat.land (L.length + 256 * enc L) 255 = L.length := by
       change (L.length + 256 * enc L) &&& (2 ^ 8 - 1) = L.length
       rw [Nat.and_two_pow_sub_one_eq_mod]
       omega
-    rw [e1, nIf_eq]
+    rw [e1, KC.SlpM.chk_nIf]
     cases htk : hasBit M k
     · simp
     · simp only [↓reduceIte, List.length_append, List.length_cons, List.length_nil, enc_append]
       have e2 : Nat.shiftLeft k (Nat.add 8 (Nat.mul 8 L.length)) =
           256 * (k * 256 ^ L.length) := by
-        rw [shl_eq', Nat.add_eq, Nat.mul_eq, Nat.pow_add, Nat.pow_mul]
+        rw [k7_shl, Nat.add_eq, Nat.mul_eq, Nat.pow_add, Nat.pow_mul]
         ring
       rw [e2, Nat.add_eq, Nat.succ_eq_add_one]
       ring
@@ -96,7 +97,7 @@ theorem posList_facts {w kS kO BP : Nat} {PS : Nat → Nat} (hkO : kO ≤ kS) (i
   · subst hi
     have hM : nIf(Nat.beq 0 (nat_lit 0), Nat.sub (Nat.shiftLeft (nat_lit 1) kO) (nat_lit 1),
         fixMaskK w (mask w) PS kS BP 0) = 2 ^ kO - 1 := by
-      rw [nIf_eq]
+      rw [KC.SlpM.chk_nIf]
       simp [Nat.one_shiftLeft]
     have hP : PL = List.range kO := by
       change (List.range kS).filter (hasBit _) = _
@@ -107,10 +108,10 @@ theorem posList_facts {w kS kO BP : Nat} {PS : Nat → Nat} (hkO : kO ≤ kS) (i
       · intro x hx
         rw [List.mem_map] at hx
         obtain ⟨y, -, rfl⟩ := hx
-        simp [hasBit_eq, Nat.testBit_two_pow_sub_one]
+        simp [PK.hasBit_eq, Nat.testBit_two_pow_sub_one]
       · intro x hx
         rw [List.mem_range] at hx
-        simp [hasBit_eq, Nat.testBit_two_pow_sub_one, hx]
+        simp [PK.hasBit_eq, Nat.testBit_two_pow_sub_one, hx]
     have hF : (List.range kS).filter (fxK w PS BP 0) = List.range kS :=
       List.filter_eq_self.2 fun _ _ => rfl
     refine ⟨?_, fun _ => hP, fun h => absurd rfl h⟩
@@ -120,7 +121,7 @@ theorem posList_facts {w kS kO BP : Nat} {PS : Nat → Nat} (hkO : kO ≤ kS) (i
     exact List.prefix_append _ _
   · have hM : nIf(Nat.beq i (nat_lit 0), Nat.sub (Nat.shiftLeft (nat_lit 1) kO) (nat_lit 1),
         fixMaskK w (mask w) PS kS BP i) = fixMaskK w (mask w) PS kS BP i := by
-      rw [nIf_eq]
+      rw [KC.SlpM.chk_nIf]
       simp [Nat.beq_eq, hi]
     have hP : PL = (List.range kS).filter (fxK w PS BP i) := by
       change (List.range kS).filter (hasBit _) = _
@@ -128,7 +129,7 @@ theorem posList_facts {w kS kO BP : Nat} {PS : Nat → Nat} (hkO : kO ≤ kS) (i
       apply List.filter_congr
       intro l hl
       rw [List.mem_range] at hl
-      rw [hasBit_eq, fixMask_testBit]
+      rw [PK.hasBit_eq, fixMask_testBit]
       simp [hl]
     exact ⟨hP ▸ List.prefix_refl _, fun h => absurd h hi, fun _ => hP⟩
 
@@ -315,7 +316,7 @@ theorem levelIdx_eq (hbl : ∀ t < nb, base[t]! < n) {i : Nat} (hi : i ≤ nb) :
   refine forall_congr' fun t => imp_congr_right fun ht => ?_
   have htn : t < nb := by omega
   have hbn : pg w (mask w) BP t < n := hbt t htn ▸ hbl t htn
-  rw [strictB_eq, beq_iff_eq, hbt t htn, hSj j hj, unpack_get hbn, beq_dec, decide_eq_true_iff]
+  rw [strictB_eq, beq_iff_eq, hbt t htn, hSj j hj, SporSch.unpack_getT hbn, beq_dec, decide_eq_true_iff]
 
 theorem body_of_schK (hk : kS < 128) (hsz : n < 16777216) {LR TR TRI : Nat → Nat}
     (hbl : ∀ t < nb, base[t]! < n)

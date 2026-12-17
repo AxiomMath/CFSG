@@ -9,7 +9,9 @@ import Certificates.Kernel.PermCent.K5138
 import Certificates.Kernel.PermCent.K5138Glue
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Numeric
 public import Certificates.Data.Kernel.PermCent.CV
+import CFSG.Init.Data.String.Defs
 
 public section
 
@@ -32,9 +34,6 @@ private theorem toInt!_digits {ds : List Char} (hd : ∀ c ∈ ds, c.isDigit = t
   unfold CFSG.KS.SporSch.LyTxt.tv String.toInt? at h
   unfold String.toInt! String.Slice.toInt!
   rw [h, dvalC_eq]
-
-private theorem ofList_isEmpty' (p : List Char) : (String.ofList p).isEmpty = p.isEmpty := by
-  cases p <;> simp [String.isEmpty_iff]
 
 private theorem splC_eq (c : Char) (cs acc : List Char) :
     splC c cs acc = List.splitOnPPrepend (· == c) cs acc := by
@@ -60,9 +59,9 @@ private theorem parseWords_ofList (cs : List Char) (h : charsOK cs = true) :
   intro w hw
   simp only [Function.comp_apply]
   rw [CFSG.KC.G13.splitOn_space, List.filterMap_map]
-  apply List.filterMap_congr
+  refine List.filterMap_congr rfl ?_
   intro t ht
-  simp only [Function.comp_apply, ofList_isEmpty']
+  simp only [Function.comp_apply, CFSG.ofList_isEmpty]
   by_cases he : t.isEmpty = true
   · simp [he]
   · rw [ite_eq_right he, ite_eq_right he]
@@ -79,9 +78,6 @@ private theorem parseWords_ofList (cs : List Char) (h : charsOK cs = true) :
       · subst h1
         simp at hcs
     rw [toInt!_digits hd hne]
-
-private theorem cOf_one' : cOf (1 : Equiv.Perm (Fin 42)) = 1 :=
-  ev_injective (by rw [ev_cOf, ev_one])
 
 private theorem ev_evCodesC (S : List (Equiv.Perm (Fin 42))) (w : List ℤ) :
     ev (evCodesC (S.map cOf) w) = evalCodes S w := by

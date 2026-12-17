@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_CaseJgtJoin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,7 +46,7 @@ theorem t113_normalizer_of_map {B L : Subgroup Q} {a : Q} (ha : a ∈ t113A B L)
 
 theorem t113_mem_normalizer_of_centralizes {L S : Subgroup Q} (hSL : S ≤ L) {f : Q}
     (hf : ∀ l ∈ L, f * l = l * f) : f ∈ Subgroup.normalizer (S : Set Q) :=
-  t113_mem_normalizer_of_commute fun j hj => hf j (hSL hj)
+  mem_normalizer_of_commutes fun j hj => hf j (hSL hj)
 
 theorem t113_jgt_count (Tb : Tables113) {B L : Subgroup Q} {x : Q} (Tr : Triple113 B L x)
     (hL2 : IsL2TwoPowOdd ↥L)
@@ -89,8 +93,8 @@ theorem t113_jgt_count (Tb : Tables113) {B L : Subgroup Q} {x : Q} (Tr : Triple1
       (∀ z ∈ Yg y, ∀ l ∈ L, z * l = l * z) ∧ (∀ z ∈ Yg y, z ∈ t113B0 B L → z = 1) := by
     intro y hy ho
     obtain ⟨hel, hcard, hone⟩ := Tri.zpowers_join (mem1 y hy) (mem2 y hy) (mem3 y hy)
-      (by rw [t113_orderOf_conj, ho]) (by rw [t113_orderOf_conj, ho])
-      (by rw [t113_orderOf_conj, ho])
+      (by rw [orderOf_conj_inv, ho]) (by rw [orderOf_conj_inv, ho])
+      (by rw [orderOf_conj_inv, ho])
     refine ⟨hel, hcard, ?_, ?_⟩
     · intro z hz l hl
       have hle : Yg y ≤ Subgroup.centralizer ({l} : Set Q) := by
@@ -186,7 +190,7 @@ theorem t113_jgt_count (Tb : Tables113) {B L : Subgroup Q} {x : Q} (Tr : Triple1
       intro z hz
       rw [Subgroup.mem_bot]
       obtain ⟨hzF, hzY⟩ := hz
-      obtain ⟨p, ⟨n, rfl⟩, r, hr, rfl⟩ := t113_mem_sup hcomm hzF
+      obtain ⟨p, ⟨n, rfl⟩, r, hr, rfl⟩ := mem_sup_of_comm hcomm hzF
       beta_reduce at hzF hzY
       have hzA : a ^ n * r ∈ t113A B L :=
         (t113A B L).mul_mem ((t113A B L).zpow_mem ha n) (Tr.B0_mem_A hr)

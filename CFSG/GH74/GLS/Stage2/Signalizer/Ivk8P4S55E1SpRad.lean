@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1FlRad
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -28,25 +29,6 @@ theorem mem_flag_two_one {v : Fin 2 ⊕ Fin 2 → F} :
       · rw [flagOrder_inl] at hx
         exact absurd hx (by decide)
       · exact h1
-    · fin_cases i
-      · exact h2
-      · exact h3
-
-theorem mem_flag_two_two {v : Fin 2 ⊕ Fin 2 → F} :
-    v ∈ flag 2 F 2 ↔ v (Sum.inr 0) = 0 ∧ v (Sum.inr 1) = 0 := by
-  rw [mem_flag_iff]
-  constructor
-  · intro h
-    refine ⟨h _ ?_, h _ ?_⟩
-    · rw [flagOrder_inr]; decide
-    · rw [flagOrder_inr]; decide
-  · rintro ⟨h2, h3⟩ x hx
-    rcases x with i | i
-    · fin_cases i
-      · rw [flagOrder_inl] at hx
-        exact absurd hx (by decide)
-      · rw [flagOrder_inl] at hx
-        exact absurd hx (by decide)
     · fin_cases i
       · exact h2
       · exact h3

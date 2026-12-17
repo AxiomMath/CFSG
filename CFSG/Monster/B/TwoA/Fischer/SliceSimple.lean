@@ -20,10 +20,6 @@ theorem closure_preimage_coe_eq_subgroupOf {G : Type*} [Group G] (K : Subgroup G
     Set.image_preimage_eq_of_subset fun x hx => ⟨⟨x, hs hx⟩, rfl⟩,
     inf_eq_left.2 ((Subgroup.closure_le K).2 hs)]
 
-theorem orderOf_two_zmod_eleven : orderOf (2 : ZMod 11) = 10 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  exact ⟨by decide, by decide⟩
-
 namespace IsFischerSlice
 
 variable (hS : IsFischerSlice act lab Y)
@@ -135,7 +131,7 @@ theorem commutator_eq_top_of_clique {C : Set V} (hCY : C ⊆ Y) (hCne : C.Nonemp
     (ConjClasses.mk (⟨lab u, lab_mem_sliceGroup (hCY hu)⟩ : sliceGroup lab Y)) ?_ ?_
     (labelsIn (lab := lab) (Y := Y) C) ?_ ⟨⟨lab u, lab_mem_sliceGroup (hCY hu)⟩, u, hu, rfl⟩ 10
     hA' hAcard' 11 (by norm_num) (by norm_num) (hS.dvd_card_range_toPermHom hCY (by norm_num) h11)
-    (by rw [orderOf_two_zmod_eleven]; norm_num)
+    (by rw [QuasithinUnique.Setup.X1.orderOf_two_zmod_11]; norm_num)
   · rw [hcar]
     rintro x ⟨y, hy, hyx⟩
     rw [← Subgroup.orderOf_coe, ← hyx, hS.orderOf_lab y hy]
@@ -144,10 +140,6 @@ theorem commutator_eq_top_of_clique {C : Set V} (hCY : C ⊆ Y) (hCne : C.Nonemp
   · rw [hcar]
     rintro x ⟨z, hz, hzx⟩
     exact ⟨z, hCY hz, hzx⟩
-
-theorem lab_sq {y : V} (hy : y ∈ Y) : lab y ^ 2 = 1 := by
-  rw [← hS.orderOf_lab y hy]
-  exact pow_orderOf_eq_one _
 
 theorem orderOf_lab_mul_mem {y z : V} (hy : y ∈ Y) (hz : z ∈ Y) :
     orderOf (lab y * lab z) ∈ ({1, 2, 3} : Finset ℕ) := by

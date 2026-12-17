@@ -8,15 +8,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DihedralSylow
 public import Certificates.Certificate43
 public import Certificates.Certificate4952
 public import CFSG.Quasithin.Background.F6CatRecogOut
-public import CFSG.Walter.J1Props
 public import CFSG.Quasithin.Background.F6CatRecogL2
 public import CFSG.Walter.W67.Statements
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Sporadic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.J1
-public import CFSG.Walter.PSL2Facts
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwo
 public import Certificates.Certificate100
@@ -98,6 +94,9 @@ public import TauCeti.LinearAlgebra.ExteriorAlgebra.Dimension
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Basic
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.Walter.J1Props.W67
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -222,11 +221,6 @@ theorem conjQuotHom_of_mem (l : ↥(twoResidual (⊤ : Subgroup D))) :
       ← QuotientGroup.mk_mul]
     rfl
 
-theorem mulAut_congr_conj {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem exists_pGammaL2_subgroup_of_setting (hS : F618RecogSetting D) {K : Type} [Field K]
     [Finite K] {p f : ℕ} [Fact p.Prime] (hK : Nat.card K = p ^ f)
     (hodd : IsOddPrimePower (Nat.card K)) (h3 : 3 < Nat.card K)
@@ -250,7 +244,7 @@ theorem exists_pGammaL2_subgroup_of_setting (hS : F618RecogSetting D) {K : Type}
     refine ⟨conjQuotHom D (l : D), ⟨l, rfl⟩, ?_⟩
     rw [conjQuotHom_of_mem, hl]
     change Φ.symm (MulAut.congr ε (MulAut.conj (ε.symm z))) = _
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, MulEquiv.symm_apply_eq]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, MulEquiv.symm_apply_eq]
     change MulAut.conj z = pGammaL2ToMulAutPSL2 K hodd h3 (SemidirectProduct.inl
       (Matrix.ProjectiveSpecialLinearGroup.toPGL z))
     rw [pGammaL2ToMulAutPSL2_inl, pgl2InnerAutPSL2_toPGL]

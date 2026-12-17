@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneCard
 import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem ggRankOneIn_isQuasisimple_phan_L
   have hF2 : Nat.card F ≠ 2 := by
     intro h2
     apply hbig r hrA hrC
-    rw [hcardSL, ggSL2_card F, h2]
+    rw [hcardSL, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, h2]
     norm_num
   have h4 : 4 ≤ Nat.card F := by
     have : Fintype F := Fintype.ofFinite F
@@ -157,7 +158,7 @@ theorem ggDk_pumpup_sameSupp_phan
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) := by
     rw [hpre.2.2.2.2.1]
     exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-      (mem_normalizer_inf_centralizer (GGInnerDiagOn.le_normalizer hcfg.1.2.2.1.1 hg) (hBsD hg))
+      (l94_normalizes_inf (GGInnerDiagOn.le_normalizer hcfg.1.2.2.1.1 hg) (hBsD hg))
   let b : ↥Bs := Additive.toMul (θ.symm (Pi.single c1 1))
   let θv : Fin k → ZMod p := θ (Additive.ofMul v)
   let θρb : Fin k → ZMod p := θ (Additive.ofMul (rρ b))

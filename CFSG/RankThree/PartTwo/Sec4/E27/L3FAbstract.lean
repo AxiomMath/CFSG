@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.E27.Core
 public import CFSG.RankThree.PartTwo.Sec4.E27.TwoLines
 public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeProofTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,23 +14,18 @@ namespace CFSG.RankThree.PartTwo.Sec4.E27
 
 variable {X : Type} [Group X]
 
-theorem aut_mul_conj_mul_inv (f : MulAut X) (g : X) :
-    f * MulAut.conj g * f⁻¹ = MulAut.conj (f g) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 theorem commute_conj_iff_fixes (hZ : Subgroup.center X = ⊥) (f : MulAut X) (l : X) :
     f * MulAut.conj l = MulAut.conj l * f ↔ f l = l := by
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   constructor
   · intro h
     have h1 : MulAut.conj (f l) = MulAut.conj l := by
-      rw [← aut_mul_conj_mul_inv, h]
+      rw [← mul_conj_mul_inv, h]
       group
     exact hinj h1
   · intro h
     have h1 : f * MulAut.conj l * f⁻¹ = MulAut.conj l := by
-      rw [aut_mul_conj_mul_inv, h]
+      rw [mul_conj_mul_inv, h]
     calc f * MulAut.conj l = (f * MulAut.conj l * f⁻¹) * f := by group
       _ = MulAut.conj l * f := by rw [h1]
 

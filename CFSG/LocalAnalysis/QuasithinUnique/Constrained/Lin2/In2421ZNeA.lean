@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421ZNeSupp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Cfg3
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -41,14 +42,14 @@ theorem false_of_ZLne1_A (hc : centerOf L ≠ ⊥) {x : G} (hx : x ∈ T) (hxS :
   set Z := lin2Z L (thompsonJ S) with hZdef
   have ha1 : a ≠ 1 := fun h => haR (by rw [h]; exact one_mem _)
   have haZg : a ∈ conjR Z g := mem_conjR_iff'.2 ⟨z, hz, hg⟩
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hZR : Z ≤ centerOf (thompsonJ S) := lin2Z_le_centerOf E.h16 hcfg hZdef
   have hZel := (E.Zbasic hcfg hZdef).1
   have hTIZ := E.ZTI hcfg hZdef
   have hnc := E.not_forall_commute_Z hcfg hc haT haR ha2
   set Ea := centerOf (thompsonJ S) ⊓ Subgroup.centralizer ({a} : Set G) with hEa
   have hEael : IsElemAbelian 2 Ea :=
-    IsElemAbelian.mono inf_le_left (E.centerOf_R_isElemAbelian hcfg)
+    Fan86.Sigma3.elem_mono inf_le_left (E.centerOf_R_isElemAbelian hcfg)
   have hnorm : ∀ v ∈ centerOf (thompsonJ S), a * v * a⁻¹ ∈ centerOf (thompsonJ S) := by
     intro v hv
     have h1 := centerOf_normalized (E.TnR hcfg haT)
@@ -67,7 +68,7 @@ theorem false_of_ZLne1_A (hc : centerOf L ≠ ⊥) {x : G} (hx : x ∈ T) (hxS :
     E.exists_le_conjR_S_of_le_centralizer hcfg hc haZg ha1 inf_le_right hEa2
   obtain ⟨s₀, -, hS⟩ := E.exists_zpowers_S hcfg
   set N := conjR (thompsonJ S) g' with hN
-  have hNS : N ≤ conjR S g' := conjR_mono (thompsonJ_le_self S) g'
+  have hNS : N ≤ conjR S g' := conjR_mono (Setup.Campbell.thompsonJ_le_self' S) g'
   have hSN : conjR S g' ≤ Subgroup.normalizer (N : Set G) := by
     rw [hN, conjR_normalizer]
     exact conjR_mono (hcfg.S_le_T.trans (E.TnR hcfg)) g'

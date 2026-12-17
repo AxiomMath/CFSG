@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.FStar
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobBalance
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,29 +13,9 @@ open Subgroup CFSG CFSG.EvenSporadicStandard.Induction CFSG.EvenSporadicStandard
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem map_center_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (center A).map e.toMonoidHom = center B := by
-  ext b
-  obtain ⟨a, rfl⟩ := e.surjective b
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨x, hx, hxa⟩ y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← hxa, ← map_mul, ← map_mul, hx y']
-  · intro h
-    refine ⟨a, fun g => ?_, rfl⟩
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e g)
-
 noncomputable def quotientCenterEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ center A ≃* B ⧸ center B :=
-  QuotientGroup.congr (center A) (center B) e (map_center_equiv e)
-
-theorem card_center_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (center A) = Nat.card (center B) :=
-  Nat.card_congr ((Subgroup.equivMapOfInjective (center A) e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_center_equiv e))).toEquiv
+  QuotientGroup.congr (center A) (center B) e (center_map_mulEquiv e)
 
 variable {Y : Type} [Group Y]
 

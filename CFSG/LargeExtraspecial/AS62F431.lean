@@ -15,46 +15,11 @@ open Subgroup CFSG.Quasithin CFSG.Open AS62.Sem
 
 namespace AS62
 
-theorem isPGroup_pCoreOf (p : ℕ) {X : Type*} [Group X] (K : Subgroup X) :
-    IsPGroup p (pCoreOf p K) := by
-  rw [pCoreOf]
-  exact CFSG.pCore_isPGroup.map _
-
 theorem conj_mem_pCoreOf (p : ℕ) {X : Type*} [Group X] {K : Subgroup X} {k o : X} (hk : k ∈ K)
     (ho : o ∈ pCoreOf p K) : k * o * k⁻¹ ∈ pCoreOf p K := by
   rw [pCoreOf] at ho ⊢
   obtain ⟨o', ho', rfl⟩ := ho
   exact ⟨⟨k, hk⟩ * o' * ⟨k, hk⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
-
-theorem exists_ne_one_commute_of_normalizes {X : Type*} [Group X] {p : ℕ} [Fact p.Prime]
-    {P O : Subgroup X} [Finite O] (hP : IsPGroup p P) (hO : IsPGroup p O) (hO1 : O ≠ ⊥)
-    (hn : ∀ g ∈ P, ∀ o ∈ O, g * o * g⁻¹ ∈ O) : ∃ o ∈ O, o ≠ 1 ∧ ∀ g ∈ P, g * o = o * g := by
-  let _ : MulAction P O :=
-    { smul := fun g o => ⟨(g : X) * o * (g : X)⁻¹, hn g g.2 o o.2⟩
-      one_smul := fun o => Subtype.ext (by
-        change ((1 : P) : X) * (o : X) * ((1 : P) : X)⁻¹ = o
-        rw [coe_one, one_mul, inv_one, mul_one])
-      mul_smul := fun a b o => Subtype.ext (by
-        change ((a * b : P) : X) * (o : X) * ((a * b : P) : X)⁻¹ =
-          (a : X) * ((b : X) * o * (b : X)⁻¹) * (a : X)⁻¹
-        rw [coe_mul]
-        group) }
-  have h1 : (1 : O) ∈ MulAction.fixedPoints P O := fun g => Subtype.ext (by
-    change (g : X) * 1 * (g : X)⁻¹ = 1
-    group)
-  have hdvd : p ∣ Nat.card O := by
-    obtain ⟨k, hk⟩ := hO.exists_card_eq
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [pow_zero] at hk
-      exact hO1 ((card_eq_one).mp hk)
-    rw [hk]
-    exact dvd_pow_self p hk0
-  obtain ⟨b, hb, hne⟩ := hP.exists_fixed_point_of_prime_dvd_card_of_fixed_point O hdvd h1
-  refine ⟨b, b.2, fun h => hne (Subtype.ext h.symm), fun g hg => ?_⟩
-  have e : (g : X) * b * (g : X)⁻¹ = b := congrArg Subtype.val (hb ⟨g, hg⟩)
-  calc g * (b : X) = g * b * g⁻¹ * g := by group
-    _ = b * g := by rw [e]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -160,19 +125,19 @@ theorem pCoreOf_sup_eq_bot (hc : ConfHyp S H) : pCoreOf 2 (S.M ⊔ H) = ⊥ := b
   obtain ⟨g⟩ := hc.exists_gens
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pCoreOf 2 (S.M ⊔ H) with hOdef
-  have hOp : IsPGroup 2 O := isPGroup_pCoreOf 2 _
+  have hOp : IsPGroup 2 O := LocalAnalysis.GLTheoremA.TD4Le.isPGroup_pCoreOf 2 _
   have hOn : ∀ k ∈ S.M ⊔ H, ∀ o ∈ O, k * o * k⁻¹ ∈ O := fun k hk o ho => conj_mem_pCoreOf 2 hk ho
   have hOM : O ⊓ S.M ≤ S.QG := S.le_QG_of_normalizes' inf_le_right
-    (fun c hcM o ho => ⟨hOn c (mem_sup_left hcM) o ho.1,
+    (fun c hcM o ho => ⟨hOn c (Subgroup.mem_sup_left hcM) o ho.1,
       S.M.mul_mem (S.M.mul_mem hcM ho.2) (S.M.inv_mem hcM)⟩) (hOp.to_le inf_le_left)
   have hzO : S.z ∉ O := by
     intro hz
-    have htO := hOn g.s (mem_sup_right (g.mem_H g.rep_s)) S.z hz
+    have htO := hOn g.s (Subgroup.mem_sup_right (g.mem_H g.rep_s)) S.z hz
     rw [g.isFrameOf.conj_z_of_rep_sD g.rep_s, ← g.t_eq] at htO
     exact hc.not_mem_QG g.t_mem_zConj g.t_ne_z (hOM ⟨htO, g.t_mem_M hc⟩)
   by_contra hne
-  obtain ⟨o, hoO, ho1, hoc⟩ := exists_ne_one_commute_of_normalizes (P := S.QG)
-    (S.extraspecial.1.map _) hOp hne fun q hq o ho => hOn q (mem_sup_left (S.QG_le_M hq)) o ho
+  obtain ⟨o, hoO, ho1, hoc⟩ := GroupTheory.exists_ne_one_commute_of_normalizes (P := S.QG)
+    (S.extraspecial.1.map _) hOp hne fun q hq o ho => hOn q (Subgroup.mem_sup_left (S.QG_le_M hq)) o ho
   have hoM : o ∈ S.M := S.mem_M_iff.mpr (hoc S.z S.z_mem_QG).symm
   rcases S.eq_one_or_z_of_commute (hOM ⟨hoO, hoM⟩) (fun y hy => (hoc y hy).symm) with h | h
   · exact ho1 h

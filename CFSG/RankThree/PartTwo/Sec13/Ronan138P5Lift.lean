@@ -7,6 +7,7 @@ import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +67,7 @@ theorem forall_commute_of_commute {P₀ : Subgroup G} (hP₀e : CFSG.Assembly.Is
     have hxc' : x * c = c * x :=
       congrArg Subtype.val (hP₀e.1.is_comm.comm ⟨x, hxP⟩ ⟨c, hcP⟩)
     exact (Commute.zpow_left (show Commute c x from hxc'.symm) k).eq
-  have hcard := Sec6.card_sup_mul_card_inf hcomm
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcomm
   rw [inf_comm, hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hx, hc]
     at hcard
   set H : Subgroup G := P₀ ⊓ Subgroup.centralizer ({g} : Set G) with hH
@@ -119,34 +120,6 @@ theorem exists_pow_lift_three {L : Subgroup G} (m : L) {d : L ⧸ aschbacherSolv
       Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
         (KFacts.not_three_dvd_card_aschbacherSolvableCore L))
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop2 h1 h2)
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {L : Subgroup G} {x y : G}
-    (hyN : y ∈ Subgroup.normalizer (L : Set G)) (hxy : x * y = y * x) :
-    y ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have key : ∀ h : G, h * x = x * h ↔ y * h * y⁻¹ * x = x * (y * h * y⁻¹) := by
-    intro h
-    have hx' : y⁻¹ * x * y = x := by
-      calc y⁻¹ * x * y = y⁻¹ * (x * y) := by group
-        _ = y⁻¹ * (y * x) := by rw [hxy]
-        _ = x := by group
-    constructor
-    · intro hh
-      calc y * h * y⁻¹ * x = y * (h * (y⁻¹ * x * y)) * y⁻¹ := by group
-        _ = y * (h * x) * y⁻¹ := by rw [hx']
-        _ = y * (x * h) * y⁻¹ := by rw [hh]
-        _ = y * ((y⁻¹ * x * y) * h) * y⁻¹ := by rw [hx']
-        _ = x * (y * h * y⁻¹) := by group
-    · intro hh
-      calc h * x = h * (y⁻¹ * x * y) := by rw [hx']
-        _ = y⁻¹ * (y * h * y⁻¹ * x) * y := by group
-        _ = y⁻¹ * (x * (y * h * y⁻¹)) * y := by rw [hh]
-        _ = (y⁻¹ * x * y) * h := by group
-        _ = x * h := by rw [hx']
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  exact and_congr ((Subgroup.mem_normalizer_iff.mp hyN) h) (key h)
 
 noncomputable abbrev preimageIn (L : Subgroup G) (V : Subgroup (L ⧸ aschbacherSolvableCore 3 L)) :
     Subgroup G :=
@@ -276,7 +249,7 @@ theorem false_of_lift (hEF : partTwoF G = partTwoE G) {c : G} {L P₀ : Subgroup
     exact hm₁
   obtain ⟨m₂, hm₂y, hm₂⟩ := Sec8.Hering88F.exists_mem_centralizer_of_fixed
     (Y := L) (M := L ⊓ Subgroup.centralizer ({x} : Set G)) inf_le_left hyN
-    (mem_normalizer_inf_centralizer hyN hxy) hy3 (m := (m₁ : G)) ⟨m₁.2, hm₁x⟩ (by
+    (k148f_normalizer_inf hyN hxy) hy3 (m := (m₁ : G)) ⟨m₁.2, hm₁x⟩ (by
       change rho L ⟨y, hyN⟩ ((⟨m₁, m₁.2⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) = _
       rw [hm₁d, hdy])
   set m : L := ⟨m₂, m₂.2.1⟩ with hmdef
@@ -309,7 +282,7 @@ theorem false_of_lift (hEF : partTwoF G = partTwoE G) {c : G} {L P₀ : Subgroup
     exact (Commute.zpow_right (show Commute p y from hyP p hp) j).eq
   set B : Subgroup G := P₀ ⊔ Subgroup.zpowers y with hBdef
   have hBe : CFSG.Assembly.IsElemAbelian 3 B :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hP₀e (CFSG.Open.isElemAbelian_zpowers hy3) hyP'
+    CFSG.Open.IsElemAbelian.sup_of_commute hP₀e (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hyP'
   have hyP₀ : y ∉ P₀ := fun hy => hy1 (hP₀1 y hy)
   have hy1' : y ≠ 1 := fun h => hyP₀ (h ▸ P₀.one_mem)
   have hyo : orderOf y = 3 := orderOf_eq_prime hy3 hy1'
@@ -327,7 +300,7 @@ theorem false_of_lift (hEF : partTwoF G = partTwoE G) {c : G} {L P₀ : Subgroup
         exact Subgroup.mem_zpowers y
       exact hyP₀ hym.2
   have hB27 : Nat.card B = 27 := by
-    have h := Sec6.card_sup_mul_card_inf hyB
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hyB
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hyo, hP₀9, sup_comm] at h
     rw [hBdef]
     omega
@@ -379,7 +352,7 @@ theorem false_of_lift (hEF : partTwoF G = partTwoE G) {c : G} {L P₀ : Subgroup
     have hbd : b * dt = dt * b := Subgroup.mem_centralizer_singleton_iff.mp (hBC hb)
     exact (Commute.zpow_right (show Commute b dt from hbd) j).eq
   have hB'e : CFSG.Assembly.IsElemAbelian 3 B' :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hBe (CFSG.Open.isElemAbelian_zpowers hdt3) hBdt
+    CFSG.Open.IsElemAbelian.sup_of_commute hBe (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdt3) hBdt
   refine false_of_mem_partTwoE_lt hEF hBE hB'e le_sup_left fun hBB' => ?_
   have hdtB : dt ∈ B := hBB' ▸ (le_sup_right : Subgroup.zpowers dt ≤ B') (Subgroup.mem_zpowers dt)
   have hmem : dt ∈ (P₀ : Set G) * (Subgroup.zpowers y : Set G) := by

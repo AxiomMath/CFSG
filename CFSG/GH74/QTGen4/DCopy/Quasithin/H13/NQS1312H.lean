@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQS1312H
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Local1332
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Vol2.KGFactC31Red
 
 public section
 
@@ -31,7 +34,7 @@ theorem normalizer_le_of_char_F4 (h1332 : Stmt13_3_2_F4) {T L : Subgroup G} (hH 
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le hCQ) hCQ ?_
   have h1 : L ⊔ T ≤ normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
-  have h2 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h2 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (C.subgroupOf (pCoreOf 2 (L ⊔ T)))
   rw [Subgroup.map_subgroupOf_eq_of_le hCQ] at h2
   exact h1.trans h2
@@ -120,7 +123,7 @@ theorem hypC23_line_F4
       simpa using this
     have hZ : zpowers u₁ ≤ pCoreOf 2 H := by
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_
-        (isPGroup_zpowers_of_sq hu₁2)
+        (frattini_isPGroup_zpowers hu₁2)
       · rw [zpowers_le]
         exact hmemH u₁ (by group) (by rw [hcomm u₁ hu₁V v₁ hv₁V]; group)
       · intro h hh
@@ -151,7 +154,7 @@ theorem hypC23_line_F4
         IsPGroup.to_sup_of_normal_right' hRp hQp (hRle.trans inf_le_right)
       have hle : R ⊔ Q ≤ M ⊓ centralizer (V : Set G) :=
         sup_le (le_inf (hRHM.trans inf_le_right) hRCV) (le_inf hQM hQC)
-      have heq := eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) le_sup_right hle hRQ
+      have heq := KGC31.eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) le_sup_right hle hRQ
       exact le_sup_left.trans heq.le
   ·
     refine iSup_le fun C => iSup_le fun hCQ => iSup_le fun hC1 => iSup_le fun hCc => ?_
@@ -162,9 +165,9 @@ theorem hypC23_line_F4
       rintro _ ⟨h, hh, q, hq, rfl⟩
       rw [SetLike.mem_coe, Subgroup.mem_inf]
       refine ⟨M.mul_mem (M.mul_mem hh.2 (hQM hq)) (M.inv_mem hh.2), ?_⟩
-      exact (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (hHM hh)) q).1 (hQC hq)
+      exact (mem_normalizer_iff.1 (normalizer_le_normalizer_CE V (hHM hh)) q).1 (hQC hq)
     have hQcl : Q ≤ conjClosure Q (H ⊓ M) := fun q hq =>
       Subgroup.subset_closure ⟨1, one_mem _, q, hq, by group⟩
-    exact isSylowTwoOf_of_le_of_le (isSylowTwoOf_Q hH hF) hQcl hcl
+    exact ya7_isSylowTwoOf_restrict (isSylowTwoOf_Q hH hF) hQcl hcl
 
 end CFSG.Quasithin.H13.U3.NLine

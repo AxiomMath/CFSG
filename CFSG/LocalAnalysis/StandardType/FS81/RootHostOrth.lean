@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.RowElemAbOrth
 public import CFSG.LocalAnalysis.StandardType.FS81.OrthInner
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthModels
 public import CFSG.GroupTheory.ConjTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +26,7 @@ theorem center_map_conj_eq_bot {G : Type} [Group G] {K : Subgroup G}
     Subgroup.center (K.map (MulAut.conj g).toMonoidHom) = ⊥ := by
   let e := Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective
-  exact CFSG.StandardType.center_eq_bot_of_mulEquiv e.symm hZ
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hZ
 
 end CFSG.StandardType.FrameRoute.FS81
 

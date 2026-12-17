@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.LinearDual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

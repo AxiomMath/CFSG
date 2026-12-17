@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGExcFiveFour
 public import CFSG.LocalAnalysis.StandardType.GGExcPRankBound
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourFusion
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem rootChar_cube {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 3)
     rootChar (fun i : Fin TwistTag.E6.tag.rank => c (e6IndexToF4 i)) v = 1 := by
   have h1 : rootChar (fun i : Fin TwistTag.E6.tag.rank => c (e6IndexToF4 i)) v =
       ζ ^ (∑ i : Fin TwistTag.E6.tag.rank, ((y (piF i)).val : ℤ) * v i) := by
-    rw [rootChar, ← CFSG.RankThree.PartOne.KLR.prod_zpow_eq_zpow_sum]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [hy, zpow_mul, zpow_natCast]
     rfl
@@ -178,7 +179,7 @@ private theorem exists_rootDiagUnit_cube_eq_one
       rootDiagUnit Tag.F4 c =
         D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (b : ModGL Tag.F4 K) * D.g0 ∧
       ∀ k, c k ^ 3 = 1 := by
-  obtain ⟨c, hc⟩ := exists_rootDiagUnit_of_mem_torusGroup
+  obtain ⟨c, hc⟩ := ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
     ((mem_twistedTorusOf.1 (hmemT b hb)).1)
   refine ⟨c, hc, ?_⟩
   have h1 : rootDiagUnit Tag.F4 (c ^ 3) = rootDiagUnit Tag.F4 1 := by
@@ -191,7 +192,7 @@ private theorem exists_rootDiagUnit_cube_eq_one
       fun g x => by simp only [pow_succ, pow_zero, one_mul]; group
     rw [e, ← map_pow, hb3, map_one, mul_one, inv_mul_cancel]
   intro k
-  exact congrFun (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h1) k
+  exact congrFun (HardMathSupport.C14W1.rootDiagUnit_injective' h1) k
 
 private theorem baseChange_eq_conj_rootDiagUnit
     {K : Type} [Field K]
@@ -216,7 +217,7 @@ private theorem baseChange_eq_conj_rootDiagUnit
         rootDiagUnit Tag.E6 (fun i => c (e6IndexToF4 i)) *
         ((embE6F4 (AlgebraicClosure K) ⟨D.g0, D.g0_mem⟩ : adjointGroup .E6
           (AlgebraicClosure K)) : ModGL Tag.E6 (AlgebraicClosure K))⁻¹ := by
-  have hcm := rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := Tag.F4)
+  have hcm := ExcFrames.rootDiagUnit_mem_adjointGroup (τ := Tag.F4)
     (L := AlgebraicClosure K) c
   have hbg := hconj c hcm
   have hu : ((e6FixedF4EquivAll (AlgebraicClosure K)
@@ -236,7 +237,7 @@ private theorem baseChange_eq_conj_rootDiagUnit
       change D.g0 * rootDiagUnit Tag.F4 c * D.g0⁻¹ = _
       rw [hc]
       group)
-  rw [hy, CFSG.StandardType.E6GraphNoneSteps.coe_embE6F4, MulEquiv.symm_apply_apply] at hbg
+  rw [hy, embE6F4_coe_eq_twistedFixedGroup, MulEquiv.symm_apply_apply] at hbg
   exact hbg
 
 private theorem weylWord_unfoldF4_inverts_torus
@@ -264,7 +265,7 @@ private theorem weylWord_unfoldF4_inverts_torus
     have h2 := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.canonicalRep_conj_rootDiagUnit
       (K := L) w b
     rw [← hDn, hDnω] at h2
-    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (h1.symm.trans h2)]
+    rw [HardMathSupport.C14W1.rootDiagUnit_injective' (h1.symm.trans h2)]
     funext i
     simp only [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.weylAct, Pi.inv_apply]
     have hi : w⁻¹ • (Pi.single i 1 : Fin Tag.F4.rank → ℤ) = -Pi.single i 1 := by
@@ -275,14 +276,14 @@ private theorem weylWord_unfoldF4_inverts_torus
         _ = _ := inv_smul_smul w _
     rw [hi, show rootChar b (-Pi.single i 1) = (rootChar b (Pi.single i 1))⁻¹ by
       simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib],
-      CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single]
+      CTTorus.rootChar_single]
   intro b'
-  have hb' := rootDiagUnit_mem_adjointGroup_of_isAlgClosed (τ := Tag.F4) (L := L) b'
+  have hb' := ExcFrames.rootDiagUnit_mem_adjointGroup (τ := Tag.F4) (L := L) b'
   have h1 := hconjW b' hb'
   have h2 := weylWord_conj_rootDiagUnit (τ := Tag.E6) (L := L) (unfoldF4 ω)
     (fun i => b' (e6IndexToF4 i))
   rw [h1, hwF] at h2
-  exact (CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h2).symm
+  exact (HardMathSupport.C14W1.rootDiagUnit_injective' h2).symm
 
 private theorem exists_moved_involution_commuting
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)

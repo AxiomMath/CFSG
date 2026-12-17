@@ -5,6 +5,9 @@ public import Certificates.Kernel.GammaU.ResPairOK
 public import Certificates.Kernel.GammaU.Triple
 public import Certificates.Kernel.GammaU.PairBridge
 public import CFSG.Certificates.Kernel.GammaUPairSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -44,7 +47,7 @@ theorem resPair_of {i : Nat} {N2 : List Nat} {NN : Nat} {c : Array ℕ} {Ci : Na
     intro e he
     unfold letT
     by_cases hlt : e < NN
-    · rw [blt_true hlt, _root_.Bool.cond_true]
+    · rw [blt_t hlt, _root_.Bool.cond_true]
       obtain ⟨V, hV, hVP⟩ := hN e hlt
       exact ⟨V, Subgroup.mem_sup_left hV, hVP⟩
     · rw [blt_false hlt, Bool.cond_false]
@@ -82,7 +85,7 @@ theorem resPair0 {c : Array ℕ} (hc : c ∈ ResPair.resConj 0) (hc1 : c ≠ idR
       rw [hNN, CFSG.KD.GUT0.ct16966a_n2, List.length_map] at he
       exact he
     have hrc : nthD 0 CFSG.KD.GUP0.RC (j + 1) = packR (ResPair.resConj 0)[j + 1] := by
-      rw [CFSG.KD.GUP0.cp16966a_rc, nthD_map _ _ _ #[] hj, getD_of_lt _ hj]
+      rw [CFSG.KD.GUP0.cp16966a_rc, nthD_map _ _ _ #[] hj, KC.Mtx.getD_of_lt _ hj]
     have hl : (ResPair.resConj 0).length = 30 := rfl
     have hinv := CFSG.KD.GUN0.lists_spec.2.2.2.2 (j + 1) (by omega)
     rw [hrc] at hinv
@@ -123,7 +126,7 @@ theorem resPair1 {c : Array ℕ} (hc : c ∈ ResPair.resConj 1) (hc1 : c ≠ idR
       rw [CFSG.KD.GUC1.cg_eq.1]
       exact (compOf_iff (by norm_num)).2
     have hrc : nthD 0 CFSG.KD.GUP1.RC (j + 1) = packR (ResPair.resConj 1)[j + 1] := by
-      rw [CFSG.KD.GUP1.cp16966b_rc, nthD_map _ _ _ #[] hj, getD_of_lt _ hj]
+      rw [CFSG.KD.GUP1.cp16966b_rc, nthD_map _ _ _ #[] hj, KC.Mtx.getD_of_lt _ hj]
     have hl : (ResPair.resConj 1).length = 30 := rfl
     have hinv := CFSG.KD.GUN1.lists_spec.2.2.2.2 (j + 1) (by omega)
     rw [hrc] at hinv

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Omega3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,7 +16,7 @@ variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] [Finite G] {K : Subgrou
 
 theorem sd_normalizer_eq (hd : Sec19Data p f K z S W) :
     Subgroup.normalizer (K : Set G) = Subgroup.centralizer ({z} : Set G) :=
-  normalizer_eq_centralizer_of_tight hd.tight.toTightBranch
+  S19R.TightStdDelta.normEq hd.tight.toTightBranch
 
 theorem sd_le_centralizer_K (hd : Sec19Data p f K z S W) :
     K ≤ Subgroup.centralizer ({z} : Set G) :=
@@ -23,7 +24,7 @@ theorem sd_le_centralizer_K (hd : Sec19Data p f K z S W) :
 
 theorem sd_le_centralizer_Y (_hd : Sec19Data p f K z S W) :
     sec19Y K z ≤ Subgroup.centralizer ({z} : Set G) :=
-  (sec19Y_le_sec19X K z).trans (sec19X_le_centralizer K z)
+  (Hall196.sec19Y_le_sec19X K z).trans (sec19X_le_centralizer K z)
 
 theorem sd_centralizer_le_normalizer_Y (hd : Sec19Data p f K z S W) :
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (sec19Y K z : Set G) := by
@@ -44,7 +45,7 @@ omit [Finite G] in
 theorem mem_normalizer_inf_of_mem {H : Subgroup G} {s : G} (hs : s ∈ (S : Subgroup G))
     (hH : s ∈ Subgroup.normalizer (H : Set G)) :
     s ∈ Subgroup.normalizer (((S : Subgroup G) ⊓ H : Subgroup G) : Set G) :=
-  mem_normalizer_inf (Subgroup.le_normalizer hs) hH
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) hH
 
 theorem sd_commute_R_Q (hd : Sec19Data p f K z S W) :
     ∀ r ∈ (S : Subgroup G) ⊓ K, ∀ q ∈ (S : Subgroup G) ⊓ sec19Y K z, r * q = q * r := by
@@ -143,7 +144,7 @@ theorem sd_yPrimeData (hd : Sec19Data p f K z S W)
   have hQ2 : IsPGroup 2 Q := S.isPGroup.to_le inf_le_left
   refine ⟨fun c hc => mem_normalizer_iff_conjSub_eq.mpr (conjSub_conjClosure hc),
     hY'Y.trans (sd_le_centralizer_Y hd),
-    IsSylow2In.of_le (sd_isSylow2In_Q hd) (le_conjClosure C Q) hY'Y, sd_isUniqueInvolution_Q hd hQ,
+    T8.isSylow2In_of_le_of_le (sd_isSylow2In_Q hd) (le_conjClosure C Q) hY'Y, sd_isUniqueInvolution_Q hd hQ,
     IsQuaternionSub.noncomm hQ, fun R' hR' => ?_, closure_twoElements_eq_conjClosure hQ2,
     fun y hy k hk => (hY'Y hy).2.2.2 k hk⟩
   rw [hR'.natCard_eq (sd_isSylow2In_R hd), hcard]

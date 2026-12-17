@@ -23,7 +23,6 @@ public import CFSG.CharacterTheory.Wreathed.BrauerWongSylowCentralizer
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySL2Props
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutInner
 public import CFSG.GroupTheory.CardSupInf
@@ -37,12 +36,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4Statement
@@ -52,7 +49,6 @@ public import CFSG.Quasithin.Background.G2A5Setting
 public import CFSG.Quasithin.H13.Sp62D3
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R34
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -68,12 +64,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -83,6 +76,12 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -154,7 +153,7 @@ theorem Data42.ct : t ∈ Cen (b * b₂) := mem_cen_of_conj (by
 
 theorem Data42.cB : B ≤ Cen (b * b₂) := by
   obtain ⟨hbB, -, hb2B, -⟩ := D.h4.basis.mem
-  have hc := comm_of_isElemAb D.h4.basis.mono.1
+  have hc := S59.comm_elemAb D.h4.basis.mono.1
   intro y hy
   exact mem_cen_mul (mem_cen_of_commute (hc y hy b hbB)) (mem_cen_of_commute (hc y hy b₂ hb2B))
 
@@ -263,7 +262,7 @@ theorem Data42.hyp_norJ :
 
 theorem Data42.opp_le_M : Opp 3 (Cen b) ≤ Opp 3 (Cen b ⊓ Cen b₂) := by
   refine le_opp_of_normalizes (fun o ho => ⟨opp_le _ ho, D.h4.basis.opp_mem_cen ho D.h4.basis.hb₂⟩)
-    ?_ (coprime_card_opp _)
+    ?_ (FF79.coprime_three_card_opp _)
   intro s hs o ho
   exact conj_mem_opp_of_mem_nor (Subgroup.le_normalizer hs.1) ho
 
@@ -279,7 +278,7 @@ theorem Data42.cM {m : G} (hm : m ∈ Opp 3 (Cen b ⊓ Cen b₂)) : m ∈ Cen (b
 
 theorem Data42.img_M : img (b * b₂) (Opp 3 (Cen b ⊓ Cen b₂)) ≤
     Opp 3 (Nor (Subgroup.zpowers (qq (b * b₂) b))) := by
-  refine le_opp_of_normalizes ?_ ?_ (coprime_card_img (coprime_card_opp _))
+  refine le_opp_of_normalizes ?_ ?_ (coprime_card_img (FF79.coprime_three_card_opp _))
   · intro y hy
     obtain ⟨m, hm, hmc, rfl⟩ := mem_img.mp hy
     exact mem_nor_of_mem_cen (qq_mem_cen hmc D.cb
@@ -369,7 +368,7 @@ theorem Data42.hyp_E9 : IsElemAb 3 2 (Subgroup.closure {qq (b * b₂) b₁, qq (
   have hsub : Subgroup.closure ({b₁, b₃} : Set G) ≤ Subgroup.closure {b₁, b₂, b₃} :=
     Subgroup.closure_mono (by intro y hy; rcases hy with hy | hy <;> simp [hy])
   have := D.h4.basis.elem.1
-  have hc := comm_of_isElemAb D.h4.basis.elem
+  have hc := S59.comm_elemAb D.h4.basis.elem
   have : IsElementaryAbelian 3 (Subgroup.closure ({b₁, b₃} : Set G)) :=
     CFSG.IsElementaryAbelian.of_forall (fun a ha c hc' => hc a (hsub ha) c (hsub hc'))
       (fun a ha => elemPow_eq_one_of_isElementaryAbelian a (hsub ha))
@@ -424,7 +423,7 @@ theorem Data42.line {c τ : G} (hc : c = b₁ ∨ c = b₃) (hcL : c ∈ L) (hcC
     setMul (Opp 3 (Nor (Subgroup.zpowers (qq (b * b₂) c))))
       (Nor (Subgroup.zpowers (qq (b * b₂) b)) ⊓ Nor (Subgroup.zpowers (qq (b * b₂) c))) =
       Nor (Subgroup.zpowers (qq (b * b₂) c)) := by
-  have hc3 : orderOf c = 3 := by rw [← hτb, orderOf_conj']; exact D.h4.basis.hyp.ord
+  have hc3 : orderOf c = 3 := by rw [← hτb, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact D.h4.basis.hyp.ord
   have key : ∀ u ∈ Cen (b * b₂), qq (b * b₂) u ∈ Nor (Subgroup.zpowers (qq (b * b₂) c)) →
       u * c * u⁻¹ ∈ Subgroup.zpowers c := fun u hu h => by
     obtain ⟨k, j, hkj⟩ := lift_nor' hu hcC h
@@ -433,7 +432,7 @@ theorem Data42.line {c τ : G} (hc : c = b₁ ∨ c = b₃) (hcL : c ∈ L) (hcC
     exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _)
       (Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) _)
   have himg : img (b * b₂) (Opp 3 (Cen c)) ≤ Opp 3 (Nor (Subgroup.zpowers (qq (b * b₂) c))) := by
-    refine le_opp_of_normalizes ?_ ?_ (coprime_card_img (coprime_card_opp _))
+    refine le_opp_of_normalizes ?_ ?_ (coprime_card_img (FF79.coprime_three_card_opp _))
     · intro y hy
       obtain ⟨o, ho, hoc, rfl⟩ := mem_img.mp hy
       exact mem_nor_of_mem_cen (qq_mem_cen hoc hcC
@@ -513,7 +512,7 @@ theorem Data42.hyp_R : ∀ R : Subgroup (Q (b * b₂)), IsPGroup 2 R →
         (Cen _).mul_mem ((Cen _).mul_mem hg hkC) ((Cen _).inv_mem hg)
       refine hK3 _ hc ?_ ?_
       · rw [qq_conj hg hkC]; exact (Subgroup.mem_normalizer_iff.mp hgR _).mp (hK1 k hk)
-      · rw [orderOf_conj']; exact hord k hk
+      · rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hord k hk
   have hBN : B ≤ Nor K := by
     rw [D.h4.basis.mono.2.1]
     refine (Subgroup.closure_le _).mpr ?_
@@ -532,7 +531,7 @@ theorem Data42.hyp_conj : ∀ h : Q (b * b₂),
     conjBy h (Subgroup.zpowers (qq (b * b₂) b)) = Subgroup.zpowers (qq (b * b₂) b) := by
   intro h hh
   obtain ⟨u, hu, rfl⟩ := qq_surj _ h
-  rw [conjBy_zpowers, ← qq_conj hu D.cb] at hh ⊢
+  rw [S36.conjBy_zp, ← qq_conj hu D.cb] at hh ⊢
   obtain ⟨y, hydef⟩ : ∃ y : G, y = u * b * u⁻¹ := ⟨_, rfl⟩
   rw [← hydef] at hh ⊢
   have hyC : y ∈ Cen (b * b₂) := by
@@ -567,7 +566,7 @@ theorem Data42.hyp_conj : ∀ h : Q (b * b₂),
   set E' := (Subgroup.closure ({b₁, b₃} : Set G)).subgroupOf J with hE'
   have hE'c : Nat.card E' = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe D.closure13_le_J).toEquiv, D.card13]
-  have hJc : Nat.card J = 720 := by rw [Nat.card_congr φ.toEquiv, S6Aut.card_perm_six]
+  have hJc : Nat.card J = 720 := by rw [Nat.card_congr φ.toEquiv, card_perm_six]
   have hE'p : IsPGroup 3 E' := IsPGroup.of_card (n := 2) (by rw [hE'c]; norm_num)
   have hidx : ¬ 3 ∣ E'.index := by
     have h := E'.index_mul_card
@@ -575,11 +574,11 @@ theorem Data42.hyp_conj : ∀ h : Q (b * b₂),
     have : E'.index = 80 := by omega
     rw [this]; norm_num
   obtain ⟨v, hvJ, hv⟩ := exists_conjBy_le_sylow (H := J) (A := Subgroup.zpowers j)
-    (Subgroup.zpowers_le.mpr hj) (isPGroup_three_zpowers (k := 1) (by rw [pow_one]; exact hj3))
+    (Subgroup.zpowers_le.mpr hj) (a6vi_isPGroup_zpowers (e := 1) (by rw [pow_one]; exact hj3))
     (hE'p.toSylow hidx)
   have hvj : v * j * v⁻¹ ∈ Subgroup.closure ({b₁, b₃} : Set G) := by
     have h1 : v * j * v⁻¹ ∈ conjBy v (Subgroup.zpowers j) := by
-      rw [mem_conjBy_iff, show v⁻¹ * (v * j * v⁻¹) * v = j by group]
+      rw [StandardType.GGFF.mem_conjBy, show v⁻¹ * (v * j * v⁻¹) * v = j by group]
       exact Subgroup.mem_zpowers j
     have h2 := hv h1
     rw [IsPGroup.toSylow_coe, hE', Subgroup.subgroupOf_map_subtype] at h2
@@ -624,7 +623,7 @@ theorem Data42.odd : Odd (Nat.card (Opp 3 (Cen (b * b₂)))) := by
   have hBN : B ≤ Nor (Opp 3 (Cen (b * b₂))) := fun y hy =>
     Subgroup.mem_normalizer_fintype fun o ho =>
       conj_mem_opp_of_mem_nor (Subgroup.le_normalizer (D.cB hy)) ho
-  obtain ⟨S, -, hS, hS2, hSN⟩ := exists_two_subgroup_of_even hBp (coprime_card_opp _) hBN h2
+  obtain ⟨S, -, hS, hS2, hSN⟩ := exists_two_subgroup_of_even hBp (FF79.coprime_three_card_opp _) hBN h2
   have h4 := AS.four_le_localRank_of hS hS2 D.h4.basis.mono.1 hSN
   have h3 := D.h4.basis.rank3
   omega
@@ -649,7 +648,7 @@ theorem Data42.conc (hFS : Prop2At (Q (b * b₂))) :
       rw [D.fs79 hFS]; trivial
     obtain ⟨ob, hob, nb, hnb, he⟩ := hgu
     obtain ⟨n, hnC, rfl⟩ := qq_surj _ nb
-    obtain ⟨K, hKC, hKco, hK1, hK2, hK3⟩ := lift_opp D.x3 (Opp 3 ⊤) (coprime_card_opp _)
+    obtain ⟨K, hKC, hKco, hK1, hK2, hK3⟩ := lift_opp D.x3 (Opp 3 ⊤) (FF79.coprime_three_card_opp _)
     have hgn : qq (b * b₂) (g * n⁻¹) ∈ Opp 3 (⊤ : Subgroup (Q (b * b₂))) := by
       rw [qq_mul hg ((Cen _).inv_mem hnC), qq_inv hnC, he, mul_inv_cancel_right]; exact hob
     obtain ⟨k, hk, i, hki⟩ := hK2 _ ((Cen _).mul_mem hg ((Cen _).inv_mem hnC)) hgn
@@ -660,7 +659,7 @@ theorem Data42.conc (hFS : Prop2At (Q (b * b₂))) :
       · rw [qq_conj hs hkC]
         exact conj_mem_opp_of_mem_nor (Subgroup.mem_normalizer_iff.mpr fun _ => by simp)
           (hK1 k hk)
-      · rw [orderOf_conj', ← Subgroup.orderOf_mk (H := K) k hk]
+      · rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, ← Subgroup.orderOf_mk (H := K) k hk]
         exact Nat.Coprime.coprime_dvd_right (orderOf_dvd_natCard _) hKco
     have hxi : (b * b₂) ^ i ∈ Cen (b * b₂) :=
       (Cen _).zpow_mem (Subgroup.mem_centralizer_singleton_iff.mpr rfl) i
@@ -669,7 +668,7 @@ theorem Data42.conc (hFS : Prop2At (Q (b * b₂))) :
       rw [qq_mul hxi hnC, qq_xpow, one_mul]
     have hwb := D.lift hwC (by rw [hqw]; exact hnb)
     have hwN : (b * b₂) ^ i * n ∈ Nor (Subgroup.closure ({b, b₂} : Set G)) := by
-      refine mem_nor_of_gen fun y hy => ?_
+      refine StandardType.GGFF.mem_nor_of_closure fun y hy => ?_
       rcases hy with hy | hy <;> rw [hy]
       · exact hwb
       · rw [show (b * b₂) ^ i * n * b₂ * ((b * b₂) ^ i * n)⁻¹ =

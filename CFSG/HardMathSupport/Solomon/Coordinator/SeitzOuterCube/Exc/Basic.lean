@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec4.E27.FixStandard
 public import CFSG.LieType.SeitzGeneration.ExcParabolic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,15 +23,9 @@ theorem closure_comm_of_planeGen_conj {K : Type*} [Group K] {B : Subgroup K}
   · rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at hk
     exact hk.symm
 
-theorem rankLE2_of_embedding {M X : Type*} [Group M] [Group X] {p : ℕ} (ψ : M →* X)
-    (hψ : Function.Injective ψ) (h : RankLE2 p X) : RankLE2 p M := by
-  intro F hF
-  have := h (F.map ψ) (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hF ψ)
-  rwa [Subgroup.card_map_of_injective hψ] at this
-
 theorem rankLE2_of_equiv_fixed {P Q : Type*} [Group P] [Group Q] {p : ℕ} {H : Subgroup P}
     (e : ↥H ≃* Q) (h : RankLE2 p P) : RankLE2 p Q :=
-  RankLE2.of_mulEquiv e (rankLE2_of_embedding H.subtype H.subtype_injective h)
+  RankLE2.of_mulEquiv e (Curtis.Coordinator.SeitzOuter.rankLE2_of_injective H.subtype H.subtype_injective h)
 
 @[expose] def ExcInnerLowPlanes : Prop :=
   SeitzPlanes fun d p E => InnerPlane d p E ∧ RankLE2 p (Cat d) ∧ ¬ IsClassicalIndex d.1
@@ -57,38 +52,6 @@ theorem closure_centralizers_of_excInnerLow (hLow : ExcInnerLowPlanes)
   have hin : InnerPlane d p (B.map (MulAut.conj : Cat d →* MulAut (Cat d))) :=
     fun _ ⟨x, _, hx⟩ => ⟨x, hx⟩
   exact closure_comm_of_planeGen_conj (hLow d p hp hp2 hpd hex _ hE hEc ⟨hin, hr, hnc⟩)
-
-theorem le_closure_centralizers_of_equiv {Y Q : Type} [Group Y] [Group Q] {H A : Subgroup Y}
-    (_hAH : A ≤ H) (e : ↥H ≃* Q)
-    (h : Subgroup.closure {c : Q | ∃ b ∈ (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧
-      c * b = b * c} = ⊤) :
-    H ≤ Subgroup.closure {x : Y | x ∈ H ∧ ∃ b ∈ A, b ≠ 1 ∧ x * b = b * x} := by
-  intro x hx
-  set SH : Set ↥H := {y | ∃ b ∈ A.subgroupOf H, b ≠ 1 ∧ y * b = b * y} with hSHdef
-  have hsub1 : e.symm.toMonoidHom '' {c : Q | ∃ b ∈ (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧
-      c * b = b * c} ⊆ SH := by
-    rintro _ ⟨c, ⟨_, ⟨a, ha, rfl⟩, hb1, hcb⟩, rfl⟩
-    refine ⟨a, ha, fun h => hb1 (by simp [h]), ?_⟩
-    have := congrArg e.symm hcb
-    simpa [map_mul] using this
-  have hSH : Subgroup.closure SH = ⊤ := by
-    rw [eq_top_iff]
-    intro y _
-    have h1 : e y ∈ Subgroup.closure {c : Q | ∃ b ∈ (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧
-        c * b = b * c} := by rw [h]; trivial
-    have h2 : e.symm.toMonoidHom (e y) ∈ (Subgroup.closure {c : Q | ∃ b ∈
-        (A.subgroupOf H).map e.toMonoidHom, b ≠ 1 ∧ c * b = b * c}).map e.symm.toMonoidHom :=
-      ⟨_, h1, rfl⟩
-    rw [MonoidHom.map_closure] at h2
-    simpa using (Subgroup.closure_mono hsub1) h2
-  have hsub2 : H.subtype '' SH ⊆ {x : Y | x ∈ H ∧ ∃ b ∈ A, b ≠ 1 ∧ x * b = b * x} := by
-    rintro _ ⟨y, ⟨b, hb, hb1, hyb⟩, rfl⟩
-    refine ⟨y.2, (b : Y), hb, fun h => hb1 (Subtype.ext h), ?_⟩
-    exact congrArg Subtype.val hyb
-  have h3 : H.subtype ⟨x, hx⟩ ∈ (Subgroup.closure SH).map H.subtype :=
-    ⟨⟨x, hx⟩, by rw [hSH]; trivial, rfl⟩
-  rw [MonoidHom.map_closure] at h3
-  exact (Subgroup.closure_mono hsub2) h3
 
 theorem fixPlaneGen_of_standard_cat {P : Type} [Group P] {p : ℕ} (D : Subgroup (MulAut P))
     (S : Set (MulAut P))
@@ -137,11 +100,5 @@ theorem isChevalleyExcIndex_trialityD4 (q : TauCeti.PrimePower) :
 
 theorem isChevalleyExcIndex_twistedE6 (q : TauCeti.PrimePower) :
     IsChevalleyExcIndex (TauCeti.LieTypeIndex.twistedE6 q) := Or.inr (Or.inr ⟨q, rfl⟩)
-
-theorem five_le_of_prime_ne_two_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  obtain ⟨m, hm⟩ := hp.odd_of_ne_two hp2
-  have := hp.two_le
-  omega
 
 end CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc

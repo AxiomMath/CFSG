@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree24PrimeSupportIncidence
 public import CFSG.Permutation.FiveTransitive.Degree24OrbitDivisibility
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -38,7 +39,7 @@ theorem order_seven_mem_five_stabilizer_support_eq_fourteen
     (u : fixingSubgroup P s)
     (huorder : orderOf u = 7) :
     ((((u : fixingSubgroup P s) : P) :
-        Equiv.Perm X).support.card = 14) := by
+        Equiv.Perm X).supportFinset.card = 14) := by
   classical
   let g : Equiv.Perm X := (u : P)
   have hgorder : orderOf g = 7 := by
@@ -71,10 +72,10 @@ theorem order_seven_mem_five_stabilizer_support_eq_fourteen
           (MulAction.fixedBy X (u : P)) := by
         rw [← Nat.card_coe_set_eq,
           Nat.card_eq_fintype_card]
-  have hsupportLe : g.support.card ≤ 19 := by
+  have hsupportLe : g.supportFinset.card ≤ 19 := by
     have huSupportLe :
         (((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card ≤ 19 := by
+          Equiv.Perm X).supportFinset.card ≤ 19 := by
       rw [Degree15.card_fixedBy_subgroup_perm,
         hcard] at hfixedAtLeast
       omega
@@ -85,16 +86,16 @@ theorem order_seven_mem_five_stabilizer_support_eq_fourteen
       by_contra hle
       have hthree : 3 ≤ k + 1 := by omega
       have htwentyOne :
-          21 ≤ g.support.card := by
+          21 ≤ g.supportFinset.card := by
         calc
           21 = 3 * 7 := by norm_num
           _ ≤ (k + 1) * 7 :=
             Nat.mul_le_mul_right 7 hthree
-          _ = g.support.card := hsum
+          _ = g.supportFinset.card := hsum
       omega
     omega
   rcases hkCases with hkOne | hkTwo
-  · have hsupport : g.support.card = 7 := by
+  · have hsupport : g.supportFinset.card = 7 := by
       omega
     exact False.elim
       (hnotAlt
@@ -112,10 +113,10 @@ theorem order_seven_mem_five_stabilizer_support_eq_fourteen
             rw [hgOne, orderOf_one] at hgorder
             norm_num at hgorder)
           (by
-            change g.support.card ≤ 7
+            change g.supportFinset.card ≤ 7
             omega)))
   · simpa only [g] using
-      (show g.support.card = 14 by omega)
+      (show g.supportFinset.card = 14 by omega)
 
 private theorem orderSevenSupportFourteen_centralizer_card
     (X : Type) [Fintype X] [DecidableEq X]
@@ -237,7 +238,7 @@ theorem five_point_stabilizer_card_ne_five_hundred_sixty_seven
       (u : fixingSubgroup P s)
       (hu : orderOf u = 7) :
       ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 14) :=
+          Equiv.Perm X).supportFinset.card = 14) :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs u hu
   let localEquiv :

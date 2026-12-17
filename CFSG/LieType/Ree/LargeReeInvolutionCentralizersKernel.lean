@@ -4,23 +4,13 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LieType.Ree.LargeReeInvolution
 
 open Subgroup
-
-theorem kernel_not_isPGroup_of_isSimpleGroup {R : Type*} [Group R] [Finite R] [IsSimpleGroup R]
-    (hnab : ∃ x y : R, x * y ≠ y * x) {p : ℕ} [Fact p.Prime] : ¬ IsPGroup p R := by
-  intro hp
-  have := hp.center_nontrivial
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center R) with h | h
-  · obtain ⟨⟨x, hx⟩, hx1⟩ := exists_ne (1 : center R)
-    rw [h, mem_bot] at hx
-    exact hx1 (Subtype.ext hx)
-  · obtain ⟨x, y, hxy⟩ := hnab
-    exact hxy ((mem_center_iff.1 (h ▸ mem_top y : y ∈ center R)) x)
 
 variable {G : Type*} [Group G] {N R : Subgroup G}
 
@@ -97,7 +87,7 @@ theorem kernelInnerActing_eq_bot [Finite G] (hN : N.Normal) (hN2 : IsPGroup 2 N)
   have hφP : IsPGroup 2 φ.range := hInn.to_le hrange
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with hker | hker
   ·
-    refine kernel_not_isPGroup_of_isSimpleGroup hRnab (hφP.of_injective φ.rangeRestrict ?_)
+    refine not_isPGroup_of_isSimpleGroup hRnab (hφP.of_injective φ.rangeRestrict ?_)
     rw [← MonoidHom.ker_eq_bot_iff, MonoidHom.ker_rangeRestrict, hker]
   ·
     obtain ⟨r, hr, n, hn, hrn⟩ := hact
@@ -137,7 +127,7 @@ theorem kernel_selfCentralizing [Finite G] (hN : N.Normal) (hN2 : IsPGroup 2 N)
     have hbot : (M ⊔ N).subgroupOf R = ⊥ := by
       refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal ((M ⊔ N).subgroupOf R)).resolve_right
         fun htop => ?_
-      refine kernel_not_isPGroup_of_isSimpleGroup hRnab (p := 2) ?_
+      refine not_isPGroup_of_isSimpleGroup hRnab (p := 2) ?_
       have h1 : IsPGroup 2 ((M ⊔ N).subgroupOf R) := hMN2.comap_subtype
       rw [htop] at h1
       exact h1.of_equiv Subgroup.topEquiv

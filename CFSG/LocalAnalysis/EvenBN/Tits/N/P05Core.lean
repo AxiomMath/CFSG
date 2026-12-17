@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,23 +16,6 @@ namespace S56
 
 variable {Γ : Type*} [Group Γ]
 
-theorem card_sup_mul_card_inf_of_le_normalizer {H N : Subgroup Γ}
-    (hHN : H ≤ normalizer (N : Set Γ)) :
-    Nat.card (H ⊔ N : Subgroup Γ) * Nat.card (H ⊓ N : Subgroup Γ) =
-      Nat.card H * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h3 : Nat.card (N.subgroupOf H) = Nat.card (H ⊓ N : Subgroup Γ) := by
-    rw [← Subgroup.card_map_of_injective H.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (H ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem card_sup_zpowers_eq_two_mul [Finite Γ] {A : Subgroup Γ} {y : Γ}
     (hy : ∀ a ∈ A, a * y = y * a) (hy2 : y * y ∈ A) (hyA : y ∉ A) :
     Nat.card (A ⊔ zpowers y : Subgroup Γ) = 2 * Nat.card A := by
@@ -42,7 +26,7 @@ theorem card_sup_zpowers_eq_two_mul [Finite Γ] {A : Subgroup Γ} {y : Γ}
   have hne : Nat.card (A ⊔ zpowers y : Subgroup Γ) ≠ Nat.card A := fun h => hyA (by
     have := Subgroup.eq_of_le_of_card_ge (le_sup_left : A ≤ A ⊔ zpowers y) h.le
     rw [this]
-    exact mem_sup_right (mem_zpowers y))
+    exact Subgroup.mem_sup_right (mem_zpowers y))
   have hm2 : m < 3 := by
     by_contra h
     have h3 : 3 ≤ m := not_lt.1 h
@@ -123,9 +107,6 @@ theorem CQ2X_le_normalizer_E (hd : d.Hyp) : CQ2X d ≤ normalizer (d.E : Set G) 
 
 theorem z_mem_CQ2X (hd : d.Hyp) : d.z ∈ CQ2X d :=
   mem_CQ2X_iff.2 ⟨hd.s56_E_le_Q2 hd.s56_z_mem_E, hd.s56_x5_comm_z⟩
-
-theorem t_mem_Q2 (hd : d.Hyp) : d.t ∈ d.s56Q2 :=
-  Data.s56_mem_Q2_iff.2 ⟨d.s56_t_mem_M, fun _e he => hd.L_comm_t (Data.s56_E_le_L d he)⟩
 
 theorem z0_mem_CQ2X {z₀ : G} (hz : d.S56Z0 z₀) : z₀ ∈ CQ2X d :=
   mem_CQ2X_iff.2 ⟨hz.mem_Q2, hz.comm_x⟩
@@ -223,7 +204,7 @@ theorem Q0_eq_Q_sup_CQ2X (h49 : d.Thm49Statement) (hd : d.Hyp) :
   have hk' : k ∈ CQ2X d := by
     rw [← Q0_inf_centralizer_eq h49 hd]
     exact hk
-  exact mul_mem (mem_sup_left hc) (mem_sup_right hk')
+  exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hk')
 
 theorem comm_Q_CQ2X_le_E (h49 : d.Thm49Statement) (hd : d.Hyp) : ⁅d.s56Q, CQ2X d⁆ ≤ d.E := by
   refine Subgroup.commutator_le.2 fun q hq w hw => ?_
@@ -285,9 +266,9 @@ theorem Q_inf_CQ2X_sup_E (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : 
       rw [← Q_inf_CQ2X h49 hd hz]
       exact mem_inf.2 ⟨hwQ, hw⟩
     exact mul_mem ((sup_le_sup_right (zpowers_le.2 hd.s56_z_mem_E) (zpowers z₀)) hwzz)
-      (mem_sup_left he)
+      (Subgroup.mem_sup_left he)
   · exact sup_le (le_inf (hd.s56_E_le_Q h49) le_sup_right)
-      (zpowers_le.2 (mem_inf.2 ⟨hz.mem_Q, mem_sup_left (z0_mem_CQ2X hz)⟩))
+      (zpowers_le.2 (mem_inf.2 ⟨hz.mem_Q, Subgroup.mem_sup_left (z0_mem_CQ2X hz)⟩))
 
 theorem card_CA (h49 : d.Thm49Statement) (hd : d.Hyp) :
     (d.ρ.range = titsD.subgroupOf titsA → Nat.card (centralizer (d.A : Set G)) = 2 ^ 6) ∧
@@ -357,7 +338,7 @@ theorem card_CQ2X (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0
     · exact le_inf hzK0 (zpowers_le.2 hd.s56_z_mem_E)
   have hK0N : K0 ≤ normalizer (d.E : Set G) :=
     hK0C.trans ((d.s56_centralizer_A_le_M).trans hd.s56_ME)
-  have hprod := S56.card_sup_mul_card_inf_of_le_normalizer hK0N
+  have hprod := card_sup_mul_card_inf_of_normalizes hK0N
   have hle := Subgroup.card_le_of_le (sup_le hK0C hd.s56_E_le_C : K0 ⊔ d.E ≤ centralizer
     (d.A : Set G))
   rw [hK0E, hd.s56_card_zpowers_z, hd.A_facts.1] at hprod
@@ -376,7 +357,7 @@ theorem card_CQ2X (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0
 
 theorem relIndex_E_CQ2X_sup (hd : d.Hyp) :
     d.E.relIndex (CQ2X d ⊔ d.E) * 2 = Nat.card (CQ2X d) := by
-  have hprod := S56.card_sup_mul_card_inf_of_le_normalizer (H := CQ2X d) (N := d.E)
+  have hprod := card_sup_mul_card_inf_of_normalizes (H := CQ2X d) (N := d.E)
     (CQ2X_le_normalizer_E hd)
   rw [CQ2X_inf_E hd, hd.s56_card_zpowers_z, hd.A_facts.1] at hprod
   have h2 := Subgroup.relIndex_mul_card (H := d.E) (K := CQ2X d ⊔ d.E)
@@ -427,30 +408,30 @@ theorem A_le_Q_sup_t (h49 : d.Thm49Statement) (hd : d.Hyp) : d.A ≤ d.s56Q ⊔ 
 theorem Q0_eq_Q_sup_t (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0 z₀)
     (hR : d.ρ.range = titsD.subgroupOf titsA) : d.s56Q0 = d.s56Q ⊔ zpowers d.t := by
   refine le_antisymm (fun q hq => ?_) (sup_le hd.s56_Q_le_Q0
-    (zpowers_le.2 (hd.s56_Q2_le_Q0 h49 (t_mem_Q2 hd))))
+    (zpowers_le.2 (hd.s56_Q2_le_Q0 h49 (P2b.t_mem_Q2 hd))))
   obtain ⟨a, ha, c, hc, rfl⟩ := Q0_eq_mul_CA h49 hd hz hq
   rw [CA_eq_A_of_range hd hR] at hc
-  exact mul_mem (mem_sup_left ha) (A_le_Q_sup_t h49 hd hc)
+  exact mul_mem (Subgroup.mem_sup_left ha) (A_le_Q_sup_t h49 hd hc)
 
 theorem Q0_eq_Q_sup_t_sup_y (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0 z₀)
     {y : G} (hy : IsV5 d y) : d.s56Q0 = d.s56Q ⊔ zpowers d.t ⊔ zpowers y := by
   have hC := CA_eq_A_sup_of_IsV5 hd hy
   refine le_antisymm (fun q hq => ?_) (sup_le (sup_le hd.s56_Q_le_Q0
-    (zpowers_le.2 (hd.s56_Q2_le_Q0 h49 (t_mem_Q2 hd)))) (zpowers_le.2 ?_))
+    (zpowers_le.2 (hd.s56_Q2_le_Q0 h49 (P2b.t_mem_Q2 hd)))) (zpowers_le.2 ?_))
   · obtain ⟨a, ha, c, hc, rfl⟩ := Q0_eq_mul_CA h49 hd hz hq
     rw [hC] at hc
-    exact mul_mem (mem_sup_left (mem_sup_left ha))
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha))
       ((sup_le_sup_right (A_le_Q_sup_t h49 hd) (zpowers y)) hc)
   · have hyC : y ∈ centralizer (d.A : Set G) := by
       rw [hC]
-      exact mem_sup_right (mem_zpowers y)
+      exact Subgroup.mem_sup_right (mem_zpowers y)
     exact hd.s56_Q2_le_Q0 h49 (CA_le_Q2 hyC)
 
 theorem card_Q (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S56Z0 z₀) :
     Nat.card d.s56Q = 2 ^ 14 := by
   have hZQ : CQ2X d ≤ normalizer (d.s56Q : Set G) :=
     ((CQ2X_le_Q2 d).trans (Q2_le_M d)).trans (hd.s56_M_le_normalizer_Q h49)
-  have hprod := S56.card_sup_mul_card_inf_of_le_normalizer hZQ
+  have hprod := card_sup_mul_card_inf_of_normalizes hZQ
   rw [sup_comm, ← Q0_eq_Q_sup_CQ2X h49 hd, inf_comm, Q_inf_CQ2X h49 hd hz,
     card_zpowers_z_sup_z0 hd hz] at hprod
   have hQ0 := (hd.s56_structure_M h49).2.2.2.2.1

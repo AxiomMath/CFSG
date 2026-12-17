@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.TwE6Step3.Basic
 public import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.OrderSix
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.A3FactsTrialityTwo
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalLinearFourTwo
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -20,31 +22,6 @@ theorem l34NotL42Fact1515e_of_cert : L34NotL42Fact1515e := by
   exact ((CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated X h3).2.2
     (Fin 8) (by simp)).false e
 
-open Polynomial in
-theorem pow_three_eq_one_of_pow_three_pow1515e {K : Type} [Field K] [CharP K 3]
-    (A : Matrix (Fin 3) (Fin 3) K) (k : ℕ) (hA : A ^ (3 ^ k) = 1) : A ^ 3 = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h1 : (X - 1 : K[X]) ^ (3 ^ k) = X ^ (3 ^ k) - 1 := by
-    simpa using sub_pow_char_pow (R := K[X]) (p := 3) (X : K[X]) 1 k
-  have h2 : (X - 1 : K[X]) ^ 3 = X ^ 3 - 1 := by
-    simpa using sub_pow_char (R := K[X]) (p := 3) (X : K[X]) 1
-  have hN : (A - 1) ^ (3 ^ k) = 0 := by
-    have := congrArg (Polynomial.aeval A) h1
-    simpa [hA, map_pow, map_sub] using this
-  have hnil : IsNilpotent (A - 1) := ⟨3 ^ k, hN⟩
-  have hcp : (A - 1).charpoly = X ^ 3 := by
-    have h := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hnil
-    rw [Fintype.card_fin] at h
-    exact sub_eq_zero.mp (IsNilpotent.eq_zero h)
-  have hN3 : (A - 1) ^ 3 = 0 := by
-    have := Matrix.aeval_self_charpoly (A - 1)
-    rw [hcp] at this
-    simpa using this
-  have := congrArg (Polynomial.aeval A) h2
-  simp only [map_pow, map_sub, aeval_X, map_one] at this
-  rw [hN3] at this
-  exact sub_eq_zero.mp this.symm
-
 theorem pow_three_eq_one_of_isPGroup1515e {K : Type} [Field K] [CharP K 3] {H : Type} [Group H]
     (ι : H →* GL (Fin 3) K) (hι : Function.Injective ι) (hH : IsPGroup 3 H) (g : H) :
     g ^ 3 = 1 := by
@@ -52,7 +29,7 @@ theorem pow_three_eq_one_of_isPGroup1515e {K : Type} [Field K] [CharP K 3] {H : 
   have h1 : ((ι g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) ^ (3 ^ k) = 1 := by
     have := congrArg (fun x : H => ((ι x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hk
     simpa [map_pow] using this
-  have h3 := pow_three_eq_one_of_pow_three_pow1515e _ k h1
+  have h3 := pow_three_eq_one_of_pow_three_pow _ k h1
   apply hι
   apply Units.ext
   simpa [map_pow] using h3
@@ -103,7 +80,7 @@ theorem two_le_pRank_quasithinTrialityD4Two_three1515e :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (GL (Fin 8) (GaloisField 2 3)) :=
     Finite.of_injective Units.val Units.val_injective
-  refine two_le_pRank_of_gens
+  refine SectionRank.two_le_pRank_top_of_commute
     (x := (⟨d4ψ d4X, d4ψ_X_mem⟩ : CFSG.Open.quasithinTrialityD4Two))
     (y := (⟨d4ψ d4Y, d4ψ_Y_mem⟩ : CFSG.Open.quasithinTrialityD4Two)) ?_ ?_ ?_ ?_ ?_
   · refine Subtype.ext ?_

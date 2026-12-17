@@ -68,7 +68,7 @@ section Unitary
 variable {K : Type} [Field K] [Finite K] (J : HermitianForm 3 K) (f : ℕ)
 
 theorem charP_two_of_card_sq (hcard : Nat.card K = (2 ^ f) ^ 2) : CharP K 2 :=
-  CFSG.ShultStronglyClosedTI.LinearModel.charP_two_of_card (f := f * 2)
+  RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow (k := f * 2)
     (by rw [hcard, pow_mul])
 
 theorem twoRank_projectiveSpecialUnitary_le (hf : 2 ≤ f) (hcard : Nat.card K = (2 ^ f) ^ 2)
@@ -80,7 +80,7 @@ theorem twoRank_projectiveSpecialUnitary_le (hf : 2 ≤ f) (hcard : Nat.card K =
   have : CharP K 2 := charP_two_of_card_sq f hcard
   obtain ⟨-, S, -, -, -, hSR, -⟩ := unitary_entire_root_point_structure J f hf hcard hfixed hJ
   have hψ : Function.Injective (hermitianUnipotentPSU J hJ) :=
-    CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+    Converse.hUPSU_injective J hJ
   refine SmallRanks.twoRank_le_of_sylow S (fun E hES hE => ?_)
   have hER : E ≤ (hermitianUnipotentPSU J hJ).range := by
     rw [← hSR]
@@ -106,7 +106,7 @@ theorem le_two_of_gen4_projectiveSpecialUnitary (hf : 2 ≤ f)
   classical
   have : CharP K 2 := charP_two_of_card_sq f hcard
   have hψ : Function.Injective (hermitianUnipotentPSU J hJ) :=
-    CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+    Converse.hUPSU_injective J hJ
   have hfin : Finite (ProjectiveSpecialUnitaryMatrixGroup J) := by
     have : Finite (Matrix.ProjGenLinGroup (Fin 3) K) :=
       Finite.of_surjective Matrix.ProjGenLinGroup.mk Matrix.ProjGenLinGroup.mk_surjective

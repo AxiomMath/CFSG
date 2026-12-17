@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ReeModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -78,7 +80,7 @@ theorem ree_rankOne_data {L : Type} [Group L] [Finite L]
   have hK : Nat.card (GaloisField 3 (2 * a + 1)) = 3 ^ (2 * a + 1) :=
     GaloisField.card 3 (2 * a + 1) (by omega)
   obtain ⟨⟨P, hP⟩, -, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
   have hU : (U : Subgroup L).map e'.toMonoidHom = ReeModel.stdU a (GaloisField 3 (2 * a + 1)) :=
     he'.trans hP
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
@@ -93,10 +95,10 @@ theorem ree_rankOne_data {L : Type} [Group L] [Finite L]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro t ht ht1 k hk
     have ht' : e' t ∈ ReeModel.stdU a (GaloisField 3 (2 * a + 1)) := by
-      rw [← hU]; exact (ReeModel.mem_map_iff e' _ t).2 ht
+      rw [← hU]; exact (mem_map_equiv_iff e' _ t).2 ht
     have hk' : e' k * e' t * (e' k)⁻¹ ∈ ReeModel.stdU a (GaloisField 3 (2 * a + 1)) := by
       rw [← map_mul, ← map_inv, ← map_mul, ← hU]
-      exact (ReeModel.mem_map_iff e' _ _).2 hk
+      exact (mem_map_equiv_iff e' _ _).2 hk
     have ht1' : e' t ≠ 1 := fun h1 => ht1 (e'.injective (by rw [h1, map_one]))
     rw [hN']
     exact hti _ ht' ht1' _ hk'

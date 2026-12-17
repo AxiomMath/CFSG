@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Step0
 import CFSG.RankThree.PartTwo.Sec21.FF81KFacts
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec32A
 import CFSG.RankThree.PartTwo.Sec21.FF81J
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF81J
 
 public section
 
@@ -29,25 +30,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 section TL
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem op_two_isPGroup' (t₀ : G) : IsPGroup 2 (Op 2 (Cen t₀)) :=
-  CFSG.pCore_isPGroup.map (Cen t₀).subtype
-
-omit [Finite G] in
-theorem op_two_le' (t₀ : G) : Op 2 (Cen t₀) ≤ Cen t₀ := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem op_two_conj' {t₀ g u : G} (hg : g ∈ Cen t₀) (hu : u ∈ Op 2 (Cen t₀)) :
-    g * u * g⁻¹ ∈ Op 2 (Cen t₀) := by
-  obtain ⟨o', ho', rfl⟩ := hu
-  exact ⟨⟨g, hg⟩ * o' * ⟨g, hg⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥(Cen t₀))).conj_mem o' ho' ⟨g, hg⟩, by simp⟩
-
-omit [Finite G] in
-theorem le_cen_of_mem_cenS {L : Subgroup G} {t₀ : G} (ht₀L : t₀ ∈ CenS L) : L ≤ Cen t₀ :=
-  fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
-    (Subgroup.mem_centralizer_iff.mp ht₀L x hx)
 
 omit [Finite G] in
 theorem cen_inf_cenS_eq_of_decomp {L T R : Subgroup G} {t₀ : G}
@@ -231,24 +213,6 @@ section Beta
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
 
-theorem orderOf_β (hB : FF81Basis b L B b₁ b₂ b₃) : orderOf (β' b₂ b₃) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨⟨h1, h2, h3⟩, ⟨h12, h13, h23⟩⟩ := triple_facts hB.elem
-  have hE : IsElemAb 3 3 (Subgroup.closure ({b₂, b₃, b₁} : Set G)) :=
-    (isElemAb_perm (isElemAb_perm hB.elem).2.2).2.2
-  have hne := ne_of_basis hE
-  have hb3inv : b₃ ^ 2 = b₃⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ, h3])
-  refine orderOf_eq_prime ?_ ?_
-  · show (b₂ * b₃ ^ 2) ^ 3 = 1
-    rw [(Commute.mul_pow (show Commute b₂ (b₃ ^ 2) from (Commute.pow_right h23 2)) 3), h2,
-      ← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, h3, one_pow, one_mul]
-  · intro h
-    apply hne
-    left
-    show b₂ = b₃
-    have : b₂ * b₃⁻¹ = 1 := by rw [← hb3inv]; exact h
-    exact mul_inv_eq_one.mp this
-
 end Beta
 
 section TLFacts
@@ -257,21 +221,21 @@ variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b
 
 omit [Finite G] in
 theorem le_nor_op_two {t₀ : G} (ht₀L : t₀ ∈ CenS L) : L ≤ Nor (Op 2 (Cen t₀)) := fun l hl =>
-  Subgroup.mem_normalizer_iff.mpr fun s => ⟨fun hs => op_two_conj' (le_cen_of_mem_cenS ht₀L hl) hs,
+  Subgroup.mem_normalizer_iff.mpr fun s => ⟨fun hs => FF79.op2_conj_mem (S36.le_cen_of_cenS ht₀L hl) hs,
     fun hs => by
-      have := op_two_conj' ((Cen t₀).inv_mem (le_cen_of_mem_cenS ht₀L hl)) hs
+      have := FF79.op2_conj_mem ((Cen t₀).inv_mem (S36.le_cen_of_cenS ht₀L hl)) hs
       rwa [show l⁻¹ * (l * s * l⁻¹) * l⁻¹⁻¹ = s by group] at this⟩
 
 theorem op_two_inf_eq_bot (hB : FF81Basis b L B b₁ b₂ b₃) {t₀ : G} (ht₀L : t₀ ∈ CenS L) :
     Op 2 (Cen t₀) ⊓ L = ⊥ := by
-  have hLt : L ≤ Cen t₀ := le_cen_of_mem_cenS ht₀L
-  have hTp : IsPGroup 2 (Op 2 (Cen t₀)) := op_two_isPGroup' t₀
+  have hLt : L ≤ Cen t₀ := S36.le_cen_of_cenS ht₀L
+  have hTp : IsPGroup 2 (Op 2 (Cen t₀)) := op_two_isPGroup t₀
   have : IsSimpleGroup L :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp L 3 2 1
       hB.hyp.model
   have hn : ((Op 2 (Cen t₀) ⊓ L).subgroupOf L).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact ⟨op_two_conj' (hLt g.2) hn.1, L.mul_mem (L.mul_mem g.2 hn.2) (L.inv_mem g.2)⟩⟩
+    exact ⟨FF79.op2_conj_mem (hLt g.2) hn.1, L.mul_mem (L.mul_mem g.2 hn.2) (L.inv_mem g.2)⟩⟩
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Op 2 (Cen t₀) ⊓ L).subgroupOf L) with h | h
   · refine eq_bot_iff.mpr fun x hx => ?_
     have : (⟨x, hx.2⟩ : L) ∈ (Op 2 (Cen t₀) ⊓ L).subgroupOf L := Subgroup.mem_subgroupOf.mpr hx
@@ -346,7 +310,7 @@ theorem le_cenS_of_orders {R V : Subgroup G} (hR : IsLnq 3 2 1 R) {γ β s : G} 
   have hK : R ⊓ CenS V = R :=
     eq_of_orders_in hR inf_le_left ⟨γ, hmem γ hγ hVγ, hγ7⟩ ⟨β, hmem β hβ hVβ, hβ3⟩
       ⟨s, hmem s hs hVs, hs2⟩
-  refine le_cenS_of_le (fun r hr => ?_)
+  refine S55.cenS_symm (fun r hr => ?_)
   have : r ∈ R ⊓ CenS V := by rw [hK]; exact hr
   exact this.2
 
@@ -387,7 +351,7 @@ theorem ff81_5_9_core (hL : KF_L32Recognition) {G : Type} [Group G] [Finite G] {
       (Subgroup.mem_centralizer_iff.mp hx.2 r hr).symm)
   have hLN : L ≤ Nor (Op 2 (Cen t₀)) := le_nor_op_two h5.ht₀L
   have hTL : Op 2 (Cen t₀) ⊓ L = ⊥ := op_two_inf_eq_bot hB h5.ht₀L
-  have hTle : Op 2 (Cen t₀) ≤ Cen t₀ := op_two_le' t₀
+  have hTle : Op 2 (Cen t₀) ≤ Cen t₀ := op_two_le t₀
   obtain ⟨nt1, nt2⟩ := nt_of_act hγL hγ1 hf1 hf2
   have hTS : TSetup (Op 2 (Cen t₀)) γ h h⁻¹ :=
     tSetup_of hT0 hT1 hinf hcen hTeq (hLN hγL) (hLN hhL) hγ7' hhγ nt1 nt2

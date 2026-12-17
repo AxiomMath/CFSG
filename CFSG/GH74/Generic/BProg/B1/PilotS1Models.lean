@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B1.PilotS1Facts
 public import CFSG.GH74.Generic.Front.DataLin
 public import CFSG.GH74.Generic.Front.DataUni
 public import CFSG.GH74.GLS.Stage2.Final.ModelRefl
+import CFSG.Mathlib.Logic.Equiv.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,30 +36,9 @@ theorem gl2_invol_of_det_one (h2 : (2 : F) ≠ 0) {a : GL (Fin 2) F} (ha : a * a
   apply h2
   linear_combination hd
 
-theorem det_neg_one_gl2 : (((-1 : GL (Fin 2) F)) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  simp [Matrix.det_neg]
-
-theorem det_commutator_gl2 (a b : GL (Fin 2) F) :
-    ((⁅a, b⁆ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 := by
-  have h : Matrix.GeneralLinearGroup.det ⁅a, b⁆ = 1 := by
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
-  have := congrArg (fun u : Fˣ => (u : F)) h
-  simp only [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at this
-  exact this
-
 theorem diagGL_commutator (a b a' b' : GL (Fin 2) F) :
     ⁅diagGL a b, diagGL a' b'⁆ = diagGL ⁅a, a'⁆ ⁅b, b'⁆ := by
   simp only [commutatorElement_def, diagGL_mul, diagGL_inv]
-
-theorem sl2_not_comm (F : Type) [Field F] : ∃ s t : SL(2, F), s * t ≠ t * s := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩, ?_⟩
-  intro h
-  have h' := congr_arg (fun m : SL(2, F) => (m : Matrix (Fin 2) (Fin 2) F)) h
-  have h'' := congr_fun (congr_fun h' 0) 0
-  change ((!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) F)) 0 0 =
-    ((!![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F)) 0 0 at h''
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h''
 
 variable (M : ModelData F)
 
@@ -68,7 +50,7 @@ theorem commutator_mem_sup (h2 : (2 : F) ≠ 0) {a b : ↥M.K4} (ha : a * M.yK =
   obtain ⟨b1, b2, hbe, hb1, hb2, -⟩ := M.exists_diagGL_of_comm h2 b.2 (congrArg Subtype.val hb)
   have hH : ∀ c1 c2 : GL (Fin 2) F, c1 ∈ M.U2 → c2 ∈ M.U2 → ⁅c1, c2⁆ ∈ M.H2 := by
     intro c1 c2 hc1 hc2
-    refine (M.mem_H2 _).2 ⟨?_, det_commutator_gl2 _ _⟩
+    refine (M.mem_H2 _).2 ⟨?_, det_comm_gl2 _ _⟩
     rw [commutatorElement_def]
     exact M.U2.mul_mem (M.U2.mul_mem (M.U2.mul_mem hc1 hc2) (M.U2.inv_mem hc1)) (M.U2.inv_mem hc2)
   have hmem1 := hH a1 b1 ha1 hb1
@@ -129,7 +111,7 @@ theorem invol_of_centralizes_J2 (h2 : (2 : F) ≠ 0) {F' : Type} [Field F'] (e2 
       · right
         exact Units.ext (by simpa using hc)
     · exfalso
-      obtain ⟨s, t, hst⟩ := sl2_not_comm F'
+      obtain ⟨s, t, hst⟩ := sl2_noncomm F'
       apply hst
       apply e2.injective
       have hs := hcomm ((e2 s : ↥M.H2) : GL (Fin 2) F) (e2 s).2
@@ -337,7 +319,7 @@ theorem xGL_mem_of_card_eight (h2 : (2 : F) ≠ 0) (E : Subgroup (GL (Fin 4) F))
   have hQP : Q.ncard ≤ P.ncard := by
     by_cases hQe : Q = ∅
     · rw [hQe]; simp
-    · obtain ⟨e₀, he₀E, he₀V⟩ := Set.nonempty_iff_ne_empty.2 hQe
+    · obtain ⟨e₀, he₀E, he₀V⟩ := Set.ne_empty_iff_nonempty.1 hQe
       refine Set.ncard_le_ncard_of_injOn (fun g => e₀ * g) ?_ ?_ hPfin
       · intro g hg
         obtain ⟨hgE, hgV⟩ := hg
@@ -407,11 +389,6 @@ theorem e8_mem_xK [Finite F] (h2 : (2 : F) ≠ 0)
   rw [← this]
   exact heE
 
-theorem e4_symm_zero : (finSumFinEquiv.symm (0 : Fin 4) : Fin 2 ⊕ Fin 2) = Sum.inl 0 := by decide
-theorem e4_symm_one : (finSumFinEquiv.symm (1 : Fin 4) : Fin 2 ⊕ Fin 2) = Sum.inl 1 := by decide
-theorem e4_symm_two : (finSumFinEquiv.symm (2 : Fin 4) : Fin 2 ⊕ Fin 2) = Sum.inr 0 := by decide
-theorem e4_symm_three : (finSumFinEquiv.symm (3 : Fin 4) : Fin 2 ⊕ Fin 2) = Sum.inr 1 := by decide
-
 theorem diagGL_matrix (a b : GL (Fin 2) F) (p q r s : F)
     (ha : (a : Matrix (Fin 2) (Fin 2) F) = !![p, 0; 0, q])
     (hb : (b : Matrix (Fin 2) (Fin 2) F) = !![r, 0; 0, s]) :
@@ -420,7 +397,7 @@ theorem diagGL_matrix (a b : GL (Fin 2) F) (p q r s : F)
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [blk4, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.diagBlock, Matrix.reindex_apply,
-      Matrix.submatrix_apply, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
+      Matrix.submatrix_apply, finSumFinEquiv_symm_zero, finSumFinEquiv_symm_one, finSumFinEquiv_symm_two, finSumFinEquiv_symm_three]
 
 @[expose] def negRefl (F : Type) [Field F] : GL (Fin 2) F := (-1 : GL (Fin 2) F) * dRefl F
 
@@ -438,16 +415,6 @@ theorem mul_self_eq_one_of_diag {g : GL (Fin 4) F} {v : Fin 4 → F}
   congr 1
   ext j
   exact hv j
-
-theorem mul_comm_of_diag {g g' : GL (Fin 4) F} {v v' : Fin 4 → F}
-    (hg : (g : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal v)
-    (hg' : (g' : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal v') : g * g' = g' * g := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hg, hg', Matrix.diagonal_mul_diagonal,
-    Matrix.diagonal_mul_diagonal]
-  congr 1
-  ext j
-  exact mul_comm _ _
 
 theorem exists_e8_model [Finite F] (h2 : (2 : F) ≠ 0) (hr : dRefl F ∈ M.U2) :
     ∃ E : Subgroup ↥M.K4, CFSG.IsElementaryAbelian 2 ↥E ∧ Nat.card ↥E = 8 := by
@@ -557,7 +524,7 @@ end Model
 theorem grpS1_lin {F : Type} [Field F] [Finite F] (hF : Nat.card F % 4 = 3) :
     ∃ z : ↥(StatedSL 4 F), GrpS1 F ↥(StatedSL 4 F) z := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hsq : Nat.card F < 4 → ∀ c : F, c ≠ 0 → c * c = 1 := by
     intro hlt c hc
     have h3 : Nat.card F = 3 := by omega
@@ -577,7 +544,7 @@ theorem grpS1_uni {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F = q
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨e2⟩ := nonempty_sl2_equiv_uni_H2 hF
   have hcard1 : 1 < Nat.card F := Finite.one_lt_card
   have hr2 : 2 ≤ p ^ f := by

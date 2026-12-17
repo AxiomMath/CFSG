@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4C
 public import CFSG.ClassicalInvolution.Q3.Q3AMPsp9XTag
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4N
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_two_layers9 (hL : TightLargeHypR r n Y R S t)
     ((linkLayerAt _ _ t).mul_mem
       (coreAt_le_linkLayerAt hF.memJ (mem_coreAt_of_sq_sq hF.memy hy4 cty.eq.symm))
       (coreAt_le_linkLayerAt hF.memK (mem_coreAt_of_sq_sq hF.memx' hx'4 ctx'.eq.symm)))
-    (by rw [mul_mul_self_of_comm cyx', hF.sqy, hF.sqx', hutu]) htΛ (by rw [hs]; exact hs2)
+    (by rw [alg_sq cyx', hF.sqy, hF.sqx', hutu]) htΛ (by rw [hs]; exact hs2)
   obtain ⟨g, hgJ'⟩ := hJΩ
   have hgJ : conjSub g (tightCore R) = J := hgJ'
   have hgt : g * t * g⁻¹ = u := by
@@ -95,7 +96,7 @@ theorem exists_two_layers9 (hL : TightLargeHypR r n Y R S t)
     ((linkLayerAt _ _ u).mul_mem
       (coreAt_le_linkLayerAt hKJ (mem_coreAt_of_sq_sq hF.memx hx4 cux.eq.symm))
       (coreAt_le_linkLayerAt hF.memKJ (mem_coreAt_of_sq_sq hF.memx' hx'4 cux'.eq.symm)))
-    (by rw [mul_mul_self_of_comm cxx', hF.sqx, hF.sqx', httu])
+    (by rw [alg_sq cxx', hF.sqx, hF.sqx', httu])
     (by
       have h1 := (linkLayerAt _ _ u).mul_mem
         (coreAt_le_linkLayerAt hKJ (mem_coreAt_of_sq_sq ht.mem ht1 ctu))

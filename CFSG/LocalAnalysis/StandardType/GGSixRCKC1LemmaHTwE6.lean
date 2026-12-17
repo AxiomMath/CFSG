@@ -33,10 +33,6 @@ private def rckHTwE6_longOrbit : Finset (Fin (Tag.rank .F4) → ℤ) :=
 theorem rckHTwE6_high_sum : (∑ i : Fin (Tag.rank .F4), rckHTwE6_high i) = 11 := by
   decide +kernel
 
-theorem rckHTwE6_height_le :
-    ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) ≤ 11 := by
-  decide +kernel
-
 theorem rckHTwE6_height_eleven_eq :
     ∀ v ∈ rootFinset Tag.F4, (∑ i, v i) = 11 → v = rckHTwE6_high := by
   decide +kernel
@@ -65,7 +61,7 @@ private theorem rckHTwE6_eq_high_of_isMaxHeight0
   have h1 : (∑ i, rckHTwE6_high i) ≤ ∑ i, γ i := hmax rckHTwE6_high hθ
   have hγ' : IsRoot .F4 γ :=
     (CFSG.LieType.Chevalley.isRoot_iff_mem_roots (τ := .F4)).2 hγ
-  have h2 : (∑ i, γ i) ≤ 11 := rckHTwE6_height_le γ (mem_rootFinset.2 hγ')
+  have h2 : (∑ i, γ i) ≤ 11 := f4_height_le_rootFinset γ (mem_rootFinset.2 hγ')
   have hsum : (∑ i, γ i) = 11 := by
     have := rckHTwE6_high_sum
     omega

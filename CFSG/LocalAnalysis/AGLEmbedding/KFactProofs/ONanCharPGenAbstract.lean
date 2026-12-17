@@ -24,6 +24,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -78,11 +80,6 @@ theorem glbCore_posUnipotent_eq_top
   rw [eq_top_iff, ← closure_borel_union_range hct]
   exact (Subgroup.closure_le _).2 (Set.union_subset hB (Set.range_subset_iff.2 hn))
 
-theorem eq_one_of_pow_char_pow_eq_one {F : Type*} [Field F] {p : ℕ} [Fact p.Prime] [CharP F p]
-    {c : F} {k : ℕ} (h : c ^ p ^ k = 1) : c = 1 := by
-  have h1 : (c - 1) ^ p ^ k = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.1 (pow_eq_zero_iff (pow_ne_zero k (Fact.out : p.Prime).ne_zero) |>.1 h1)
-
 theorem eq_one_of_mem_statedScalars_of_pow {ι : Type} [Fintype ι] [DecidableEq ι] (i : ι)
     {F : Type} [Field F] {p : ℕ} [Fact p.Prime] [CharP F p] {H : Subgroup (GL ι F)} {x : H}
     (hx : (x : GL ι F) ∈ CFSG.Assembly.LowTwoRank.StatedScalars ι F) {k : ℕ}
@@ -94,7 +91,7 @@ theorem eq_one_of_mem_statedScalars_of_pow {ι : Type} [Fintype ι] [DecidableEq
   have h2 := congrArg (fun g : GL ι F => (g : Matrix ι ι F) i i) h1
   simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
     Matrix.diagonal_apply_eq, Units.val_one, Matrix.one_apply_eq, Units.val_pow_eq_pow_val] at h2
-  have hc1 : c = 1 := Units.ext (eq_one_of_pow_char_pow_eq_one h2)
+  have hc1 : c = 1 := Units.ext (LinearGroups.eq_one_of_pow_char_pow_eq_one h2)
   exact Subtype.ext (by rw [← hc, hc1, map_one]; rfl)
 
 theorem ne_bot_of_one_le_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 2 ≤ p)

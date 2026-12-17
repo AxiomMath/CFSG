@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.M12Sig
 public import CFSG.Certificates.Kernel.M12Cent
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGenM12
 public import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -38,15 +43,6 @@ theorem sig_pow_two_pow_seven {Y : Subgroup G12} (hY : IsPGroup 2 Y)
     exact (_root_.orderOf_dvd_natCard _).trans (hn ▸ pow_dvd_pow 2 hn7)
   simpa using congrArg Subtype.val this
 
-theorem sig_not_three_dvd {G : Type*} [Group G] [Finite G] {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hX.exists_card_eq
-  rw [hn]
-  intro h
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
 theorem sig_length_le_card {H : Subgroup G12} {L : List (List ℕ)} (hL : L.Nodup)
     (hmem : ∀ t ∈ L, ∃ g ∈ H, tbl g.1 = t) : L.length ≤ Nat.card H := by
   classical
@@ -58,7 +54,7 @@ theorem sig_length_le_card {H : Subgroup G12} {L : List (List ℕ)} (hL : L.Nodu
     change tbl (f s.1 s.2).1 = tbl (f t.1 t.2).1 at h
     rw [hft, hft] at h
     exact Subtype.ext h
-  rw [← card_mem_list L hL]
+  rw [← nat_card_mem_list L hL]
   exact Nat.card_le_card_of_injective e hinj
 
 theorem sig_tbl_mem_of_card {H : Subgroup G12} {L : List (List ℕ)} (hL : L.Nodup)
@@ -73,7 +69,7 @@ theorem sig_tbl_mem_of_card {H : Subgroup G12} {L : List (List ℕ)} (hL : L.Nod
     change tbl (f s.1 s.2).1 = tbl (f t.1 t.2).1 at h
     rw [hft, hft] at h
     exact Subtype.ext h
-  have hbij := hinj.bijective_of_nat_card_le (by rw [card_mem_list L hL]; exact hcard)
+  have hbij := hinj.bijective_of_nat_card_le (by rw [nat_card_mem_list L hL]; exact hcard)
   intro g hg
   obtain ⟨t, ht⟩ := hbij.2 ⟨g, hg⟩
   have h := congrArg (fun g : H => tbl g.1.1) ht
@@ -99,7 +95,7 @@ theorem invariant_eq_bot_of_cent (B : E9Basis G12)
   refine ⟨fun hX => ?_, ?_⟩
   · rw [mem_invariantPiSubgroups_piOf_iff Nat.prime_two] at hX
     exact Sec4.Item434SporGen.eq_bot_of_le_normalizer_of_cent (sig_isElemAbelian B) B.card
-      (sig_not_three_dvd hX.2.1) hX.2.2 hT
+      (not_three_dvd_of_isPGroup_two hX.2.1) hX.2.2 hT
       (Sec4.Item434SporGen.mem_of_commute_of_card B.card hC (sig_comm B))
   · rintro rfl
     exact bot_mem_invariantPiSubgroups _ _ _
@@ -179,7 +175,7 @@ theorem mem_C_of_facts
   rw [Bool.and_eq_true, decide_eq_true_eq] at hLi
   have hcard : Nat.card (centralizer ({⁅x, y⁆ ^ i * (x * y)} : Set G12)) ≤
       ((idxC i).map prodT).length := by
-    rw [← sig_ai_conj hx hi, card_centralizer_conj, List.length_map, sig_length_idxC hi]
+    rw [← sig_ai_conj hx hi, natCard_centralizer_conj, List.length_map, sig_length_idxC hi]
     exact card_centralizer_a_le hN hinv
   have hreal : ∀ t ∈ (idxC i).map prodT,
       ∃ g ∈ centralizer ({⁅x, y⁆ ^ i * (x * y)} : Set G12), tbl g.1 = t := by
@@ -276,7 +272,7 @@ theorem sig_inf_cent_eq_bot {Y B : Subgroup G12} (hY : IsPGroup 2 Y)
     rw [← hcv]
     exact Subgroup.card_dvd_of_le inf_le_right
   have hW3 : ¬ 3 ∣ Nat.card W := fun h3 =>
-    sig_not_three_dvd hY (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
+    not_three_dvd_of_isPGroup_two hY (h3.trans (Subgroup.card_dvd_of_le inf_le_left))
   have hc3 : Nat.Coprime (Nat.card W) 3 :=
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hW3).symm
   have hW2 : Nat.card W ∣ 2 :=
@@ -316,7 +312,7 @@ theorem sig_inf_cent_eq_bot {Y B : Subgroup G12} (hY : IsPGroup 2 Y)
       apply ht1
       calc t = c⁻¹ * (c * t * c⁻¹) * c := by group
         _ = 1 := by rw [h1]; group
-    have heq := Sec4.Item434SporM11.eq_of_mem_of_card_eq_two hWc hctc htW hne1 ht1
+    have heq := LieType.Multipliers.L34Upper.eq_of_card_two hWc hctc htW hne1 ht1
     calc t * c = c * t * c⁻¹ * c := by rw [heq]
       _ = c * t := by group
   have htC : t ∈ centralizer (B : Set G12) :=
@@ -358,7 +354,7 @@ theorem le_V_of_facts
   intro Y hY hne
   rw [mem_invariantPiSubgroups_piOf_iff Nat.prime_two] at hY
   have hcop : Nat.Coprime 3 (Nat.card Y) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (sig_not_three_dvd hY.2.1)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_of_isPGroup_two hY.2.1)
   have hA9 : 3 ^ 2 ≤ Nat.card basisA.sub := by
     rw [basisA.card]
     norm_num

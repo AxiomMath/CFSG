@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch1EightTwo
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Lt
 public import CFSG.Quasithin.H13.NQCatLemma128One
 public import CFSG.Quasithin.H13.A7Nat1236Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 

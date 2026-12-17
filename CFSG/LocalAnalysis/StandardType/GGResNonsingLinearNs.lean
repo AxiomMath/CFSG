@@ -7,6 +7,7 @@ import CFSG.Timmesfeld.Orders.Bang
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 import CFSG.LocalAnalysis.StandardType.GGPZWeylB
 import CFSG.LocalAnalysis.StandardType.GGPZWeylType
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -33,7 +34,7 @@ theorem ppd_dvd_ordTwistedE6 {r m : ℕ} (hm : 1 ≤ m)
   have hgN : Nat.gcd 3 (q + 1) ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) *
       (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1) :=
     (Nat.gcd_dvd_right 3 (q + 1)).trans
-      ((EvenSmallLie.CatalogOrders.add_one_dvd_sq_sub_one q).trans (dvd_mul_left _ _))
+      ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans (dvd_mul_left _ _))
   have hcop : Nat.Coprime (Nat.gcd 3 (q + 1)) r :=
     (((Nat.Prime.coprime_iff_not_dvd hr.prime).mpr h3).coprime_dvd_right
       (Nat.gcd_dvd_left 3 (q + 1))).symm

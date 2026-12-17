@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -82,7 +85,7 @@ theorem eq_one_of_forall_sylow_fixed_slPi {X : Type} [Group X] [Finite X] {π : 
       (slPi π 3 (2 ^ (3 * n)) K)).map e.symm.toMonoidHom with hPXdef
   have hPX : IsPGroup 3 PX :=
     ((isPGroup_cycTorus hμpow).comap_of_injective _ Subtype.val_injective).map _
-  obtain ⟨x, hx⟩ := exists_conj_mem_sylow T hPX
+  obtain ⟨x, hx⟩ := exists_conj_le T hPX
   set t₀ : slPi π 3 (2 ^ (3 * n)) K := ⟨torusHom (μ, μ⁻¹), hPM (torusHom_inv_mem_cycTorus μ)⟩
   set w : slPi π 3 (2 ^ (3 * n)) K := ⟨cycThree, hPM (cycThree_mem_cycTorus μ)⟩
   have ht₀ : e.symm t₀ ∈ PX := ⟨t₀, torusHom_inv_mem_cycTorus μ, rfl⟩

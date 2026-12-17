@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.Q1327T.Item7UBasic
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCyclic
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,12 +51,6 @@ theorem not_three_dvd_card_scalars {K : Type} [Field K] [Finite K] {n : ℕ} (hn
   rw [← Nat.card_units, ← hx, hord]
   exact orderOf_dvd_natCard c
 
-theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have h2 : (2 : ZMod 3) ^ 2 = 1 := by decide
-  have h1 : (2 : ZMod 3) ≠ 1 := by decide
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime h2 h1
-
 theorem orderOf_neg_one_zmod_three : orderOf (-1 : ZMod 3) = 2 := by
   have h2 : (-1 : ZMod 3) ^ 2 = 1 := by decide
   have h1 : (-1 : ZMod 3) ≠ 1 := by decide
@@ -71,7 +66,7 @@ theorem pRank_three_psl_three_le_one {K : Type} [Field K] [Finite K] {f : ℕ}
     (by norm_num) (by omega) (not_three_dvd_card_scalars (by norm_num) (by omega)) ?_
   have hc : ((Nat.card K : ℕ) : ZMod 3) = 2 := by
     rw [← ZMod.natCast_mod, hm]; norm_num
-  rw [hc, orderOf_two_zmod_three]
+  rw [hc, CFSG.orderOf_two_zmod_three]
 
 theorem pRank_three_psu_three_le_one {K : Type} [Field K] [Finite K] {e : ℕ}
     (hK : Nat.card K = (2 ^ e) ^ 2) (h1 : 2 ^ e % 3 = 1) :

@@ -99,7 +99,7 @@ theorem exists_isTI_iff_of (hR : IsRootClass R) {A : Subgroup G} (hA : A ∈ R)
     obtain ⟨H, hNH, hH⟩ : ∃ H, N < H ∧ H ≠ ⊤ := by
       by_contra! hall
       exact hco ⟨hNtop, fun H hH => hall H hH⟩
-    obtain ⟨h, hh, hhN⟩ := IsConcreteLE.exists_of_lt hNH
+    obtain ⟨h, hh, hhN⟩ := exists_mem_notMem_of_lt hNH
     refine ⟨_, isTI_conjSub_image hR hA hNH.le hH hh fun e => hhN (conjSub_eq_self_iff.1 e),
       1, H.one_mem, conjSub_one A⟩
   · rintro ⟨Δ, hΔ, hAΔ⟩ hco

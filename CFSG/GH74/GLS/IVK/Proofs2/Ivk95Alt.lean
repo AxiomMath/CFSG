@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95Gen
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltInv
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -30,10 +31,10 @@ theorem ivk95_alt_cfg {n : ℕ} (hn : n ≤ 11) {z : alternatingGroup (Fin n)} (
     apply hz1
     apply Subtype.ext
     exact Equiv.ext fun a => hcon a
-  obtain ⟨hsupp, hsign⟩ := GHInv.involution_cycle_data hσ
+  obtain ⟨hsupp, hsign⟩ := involution_cycle_data hσ
   have hsign1 : Perm.sign σ = 1 := Equiv.Perm.mem_alternatingGroup.1 z.2
-  have hle : σ.support.card ≤ 11 := by
-    calc σ.support.card ≤ Finset.univ.card := Finset.card_le_univ _
+  have hle : σ.supportFinset.card ≤ 11 := by
+    calc σ.supportFinset.card ≤ Finset.univ.card := Finset.card_le_univ _
       _ = n := by simp
       _ ≤ 11 := hn
   have hkeven : Even σ.cycleType.card := by

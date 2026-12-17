@@ -5,6 +5,7 @@ public import CFSG.Dihedral.DihedralFusionAutomorphisms
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,7 +104,7 @@ theorem isPGroup_mulAut_of_le {Y : Type} [Group Y] [Finite Y] {W D : Subgroup Y}
   · have : IsCyclic ↥D := by
       have hc : IsCyclic ↥(D.subgroupOf W) := inferInstance
       exact (eD.isCyclic).1 hc
-    exact CFSG.FiveTransitive.CyclicTwoAutomorphismKernel.automorphism_two_group hD2
+    exact automorphism_two_group hD2
   · obtain ⟨m, hm, ⟨e⟩⟩ := (P27.S45.isDihedral_iff_two_group hW2).1 hdih
     obtain ⟨S, hS⟩ := (show IsPGroup 2 ↥(⊤ : Subgroup ↥W) from
       (IsPGroup.of_equiv hW2 (Subgroup.topEquiv (G := ↥W)).symm)).exists_le_sylow

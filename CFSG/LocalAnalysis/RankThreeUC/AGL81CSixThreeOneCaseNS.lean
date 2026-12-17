@@ -408,7 +408,7 @@ private theorem isExtraspecialPGroup_of_center_zpowers {Q : Type*} [Group Q] [Fi
     intro x hx
     rw [← hZeq]
     exact Subgroup.mem_center_iff.mpr fun y => (hx y).symm
-  exact CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center hQp
+  exact Quasithin.RonanF95.isExtraspecial_of_pairing hQp
     (by rw [Nat.card_zpowers, hzord]) (Subgroup.zpowers_le.mpr hz) hzcomm hsq hcent hnab
 
 private theorem exists_mulAut_order_five_of_not_le_center

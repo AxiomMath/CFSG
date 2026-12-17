@@ -39,7 +39,7 @@ private theorem false_of_mem_altPre_seven {V : Type} [CommGroup V] [Finite V]
     commV_eq_top_of_normalizer hirr le_normalizer_altPre hfix
   have hperf : commutator ↥(altPre ψ) = ⊤ := commutator_altPre_eq_top (by norm_num) hψ hA
   have htL : (t : MulAut V) ∈ altPre ψ := coe_mem_altPre_iff.2 hte
-  have hJst : altPre ψ ≤ stabSub J := B1.le_stabSub_of_invariant hJ
+  have hJst : altPre ψ ≤ stabSub J := Quasithin.le_stabSub_of_forall hJ
   obtain ⟨Z₀, Z₁, hZ, hZJ, hZL⟩ := exists_isChiefFac_altPre (H := altPre ψ) (ψ := ψ')
     (by norm_num) hψ' hA' hJst (by rw [hpre, hfix]; exact fun h => hJ0 (le_bot_iff.1 h))
   obtain ⟨Z₀', Z₁', hZ', hJZ, hZL'⟩ := exists_isChiefFac_above_of_perfect hperf le_rfl hJst
@@ -124,7 +124,7 @@ private theorem false_of_not_mem_altPre_seven {V : Type} [CommGroup V] [Finite V
       rw [hdisj, Subgroup.card_bot, mul_one] at h1
       exact h1 ▸ (relIndex_fixV_le_index _ J₁).trans hidx
     have hY : IsChiefFac (altPre ψ) ⊥ J₁ :=
-      ⟨bot_lt_iff_ne_bot.2 hJ₁0, le_stabSub_bot _, B1.le_stabSub_of_invariant hJ₁st,
+      ⟨bot_lt_iff_ne_bot.2 hJ₁0, le_stabSub_bot _, Quasithin.le_stabSub_of_forall hJ₁st,
         fun Z hZ h₀ h₁ => hJ₁min Z (fun x hx u hu => (hZ hx u).2 hu) h₁⟩
     have hYL : ¬ IsCentralSec (altPre ψ') ⊥ J₁ := by
       rw [hpre, isCentralSec_bot_iff, hfix]

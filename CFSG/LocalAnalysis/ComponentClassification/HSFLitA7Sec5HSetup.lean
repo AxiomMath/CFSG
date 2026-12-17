@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5HFacts
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5Skeleton
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7E
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -29,13 +31,6 @@ theorem w₂_sq_H (hH : D.case = .H) : D.w₂ * D.w₂ = F.yF := by
   · rw [← pow_two, h]
 
 theorem w_mul_w : D.w * D.w = 1 := by rw [← pow_two, D.w_sq]
-
-omit [Finite X] in
-theorem conj_of_comm {a b : X} (h : a * b = b * a) : a * b * a⁻¹ = b := by
-  rw [h, mul_inv_cancel_right]
-
-omit [Finite X] in
-theorem inv_eq_self {a : X} (h : a * a = 1) : a⁻¹ = a := inv_eq_of_mul_eq_one_right h
 
 theorem t_mul_t : S.t * S.t = 1 := by rw [← pow_two, S.t_sq]
 
@@ -91,11 +86,11 @@ theorem pcX_of (hH : D.case = .H) : RH.PcX D.w₂ D.w F.xF S.z F.yF S.t F.kF := 
     have h3 : D.w₂ * (D.w₂ * D.w₁)⁻¹ = D.w₁⁻¹ := by
       rw [D.w₂_w₁]; group
     have h4 : D.w₁⁻¹ = S.t * D.w := by
-      rw [hw₁, mul_inv_rev, inv_eq_self htt, inv_eq_self hww]
+      rw [hw₁, mul_inv_rev, CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self htt, CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hww]
     have h5 : S.t * D.w = D.w * S.t * S.z := by
       have := D.w_t
       calc S.t * D.w = D.w * (D.w⁻¹ * S.t * D.w) := by group
-        _ = D.w * (D.w * S.t * D.w⁻¹) := by rw [inv_eq_self hww]
+        _ = D.w * (D.w * S.t * D.w⁻¹) := by rw [CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self hww]
         _ = D.w * S.t * S.z := by rw [this, mul_assoc]
     rw [h1, D.u_w₂, h2, inv_one, mul_one, h3, h4, h5]
     calc D.w * S.t * S.z * (F.xF * F.yF) = D.w * (S.t * S.z * F.xF * F.yF) := by group
@@ -187,7 +182,7 @@ theorem kF_ne_one : F.kF ≠ 1 := fun h => F.kF_not_mem (h ▸ one_mem _)
 theorem z_mul_kF_ne_one : S.z * F.kF ≠ 1 := by
   intro h
   have hk : F.kF = S.z⁻¹ := eq_inv_of_mul_eq_one_right h
-  exact F.kF_not_mem (hk ▸ mem_sup_left (inv_mem S.z_mem))
+  exact F.kF_not_mem (hk ▸ Subgroup.mem_sup_left (inv_mem S.z_mem))
 
 structure Setup (D : S.Sec5 F T₁) where
   hH : D.case = .H
@@ -225,9 +220,9 @@ variable (D : S.Sec5 F T₁)
 
 theorem T_le_T₂ : S.data.T ≤ D.T₂ := by rw [D.T₂_eq_sup]; exact le_sup_left
 
-theorem w_mem_T₂ : D.w ∈ D.T₂ := by rw [D.T₂_eq_sup]; exact mem_sup_right (mem_zpowers _)
+theorem w_mem_T₂ : D.w ∈ D.T₂ := by rw [D.T₂_eq_sup]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
-theorem w₂_mem_R : D.w₂ ∈ D.R := by rw [D.R_eq]; exact mem_sup_right (mem_zpowers _)
+theorem w₂_mem_R : D.w₂ ∈ D.R := by rw [D.R_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem t_mem_T₂ : S.t ∈ D.T₂ := T_le_T₂ D S.data.t_mem_T
 
@@ -313,7 +308,7 @@ theorem map_Q : RH.Q.map C.ι = D.Q := by
     simp only [RH.Qgens, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
       or_false, Set.mem_ofPred_eq] at hg
     have hE₁ : ∀ e ∈ F.E₁, e ∈ F.E₁ ⊔ zpowers D.w₁ ⊔ zpowers D.w₂ :=
-      fun e he => mem_sup_left (mem_sup_left he)
+      fun e he => Subgroup.mem_sup_left (Subgroup.mem_sup_left he)
     have hgen : ∀ e ∈ ({S.z, F.yF, S.t, S.k} : Set X), e ∈ F.E₁ :=
       fun e he => subset_closure he
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
@@ -321,8 +316,8 @@ theorem map_Q : RH.Q.map C.ι = D.Q := by
     · rw [C.ι_y]; exact hE₁ _ (hgen _ (by simp))
     · rw [C.ι_t]; exact hE₁ _ (hgen _ (by simp))
     · rw [C.ι_k, C.kF_eq]; exact hE₁ _ (hgen _ (by simp))
-    · rw [C.ι_w₁]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · rw [C.ι_w₂]; exact mem_sup_right (mem_zpowers _)
+    · rw [C.ι_w₁]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+    · rw [C.ι_w₂]; exact Subgroup.mem_sup_right (mem_zpowers _)
   · rw [hQ]
     refine sup_le (sup_le hE ?_) ?_
     · rw [zpowers_le, ← C.ι_w₁]; exact mem_map_of_mem _ ((RH.mem_Q _).mpr (by decide +kernel))

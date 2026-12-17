@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -98,7 +100,7 @@ theorem false_of_swap {s x g : G} (hsx : s * x = x * s)
   have hx3Vx : x ^ 3 ∈ Vx := Subgroup.subset_closure (by simp)
   have hcubeVx : ∀ y ∈ Vx, y ^ 3 ∈ Vs := by
     intro y hy
-    obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hc1 hy
+    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hc1 hy
     have hij : Commute (s ^ i) ((x ^ 3) ^ j) := (show Commute s (x ^ 3) from hc1).zpow_zpow i j
     rw [hij.mul_pow]
     refine Vs.mul_mem ?_ (Subgroup.pow_mem _ (Subgroup.zpow_mem _ (Subgroup.pow_mem _ hxVs 3) j) 3)
@@ -106,7 +108,7 @@ theorem false_of_swap {s x g : G} (hsx : s * x = x * s)
     exact Subgroup.zpow_mem _ hs3Vs i
   have hcubeVs : ∀ y ∈ Vs, y ^ 3 ∈ Vx := by
     intro y hy
-    obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hc2 hy
+    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hc2 hy
     have hij : Commute ((s ^ 3) ^ i) (x ^ j) := (show Commute (s ^ 3) x from hc2).zpow_zpow i j
     rw [hij.mul_pow]
     refine Vx.mul_mem (Subgroup.pow_mem _ (Subgroup.zpow_mem _ (Subgroup.pow_mem _ hsVx 3) i) 3) ?_
@@ -150,7 +152,7 @@ theorem false_of_swap {s x g : G} (hsx : s * x = x * s)
       rwa [inv_inv] at this
     have h2 : g * (g⁻¹ * s * g) * g⁻¹ ∈ Vs := hgVx h1
     rwa [show g * (g⁻¹ * s * g) * g⁻¹ = s by group] at h2
-  obtain ⟨i, j, hij⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hc2 hsVs
+  obtain ⟨i, j, hij⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hc2 hsVs
   have hp : (s ^ 3) ^ i ∈ Subgroup.zpowers s :=
     Subgroup.zpow_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers s) 3) i
   have hj := (eq_and_eq_of_mul_eq hinf hp (Subgroup.mem_zpowers s)
@@ -223,7 +225,7 @@ theorem mem_closure_pow_of_commute (h : MhoHypV r s x e) {w : G} (hw : w ∈ Sub
     {N : ℕ} (hN : ∀ n : ℕ, w ^ n ∈ Subgroup.closure ({s, x} : Set G) → N ∣ n) {v : G}
     (hv : v ∈ Subgroup.closure ({s, x} : Set G)) (hwv : w * v = v * w) :
     v ∈ Subgroup.closure ({s ^ N, x ^ N} : Set G) := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x hv
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x hv
   have hw3 := Item1115Proof.exists_pow_three_pow_of_mem_zpowers h.pow_r hw
   have hws : w ∈ Subgroup.normalizer (Subgroup.zpowers s : Set G) :=
     Subgroup.zpowers_le.mpr h.r_mem_normalizer_s hw
@@ -344,14 +346,14 @@ theorem mem_V_of_card_le (h : MhoHypV r s x e) {w₁ w₂ v₁ v₂ : G}
   have hw₂N : w₂ ∈ Subgroup.normalizer (V : Set G) :=
     Subgroup.zpowers_le.mpr h.r_mem_normalizer_V hw₂
   have hy₂N : (w₂ * v₂) ^ N ∈ V := by
-    have h1 := Item1115Proof.inv_pow_mul_pow_mem hw₂N hv₂ N
+    have h1 := inv_pow_mul_pow_mem hw₂N hv₂ N
     have e : (w₂ * v₂) ^ N = w₂ ^ N * ((w₂ ^ N)⁻¹ * (w₂ * v₂) ^ N) := by group
     rw [e]
     exact V.mul_mem hNV h1
   obtain ⟨m, hm⟩ : ∃ m : ℕ, w₂ ^ m = w₁ :=
     (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hw)
   have hm' : ((w₂ * v₂) ^ m)⁻¹ * (w₁ * v₁) ∈ V := by
-    have h1 := Item1115Proof.inv_pow_mul_pow_mem hw₂N hv₂ m
+    have h1 := inv_pow_mul_pow_mem hw₂N hv₂ m
     have e : ((w₂ * v₂) ^ m)⁻¹ * (w₁ * v₁) = ((w₂ ^ m)⁻¹ * (w₂ * v₂) ^ m)⁻¹ * v₁ := by
       rw [← hm]
       group
@@ -490,9 +492,9 @@ theorem commutator_mem_V (h : MhoHypV r s x e) {g : G} (hg : ∃ k : ℕ, g ^ 3 
     ((Subgroup.mem_normalizer_iff.mp h.r_mem_normalizer_s s).mp (Subgroup.mem_zpowers s))
   obtain ⟨ρ, hρ⟩ := Subgroup.mem_zpowers_iff.mp
     ((Subgroup.mem_normalizer_iff.mp h.r_mem_normalizer_x x).mp (Subgroup.mem_zpowers x))
-  obtain ⟨γ, δ, hγδ⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x
+  obtain ⟨γ, δ, hγδ⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x
     ((Subgroup.mem_normalizer_iff.mp hgV s).mp hsV)
-  obtain ⟨α, β, hαβ⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x
+  obtain ⟨α, β, hαβ⟩ := exists_zpow_mul_zpow_of_mem_closure_pair h.commute_s_x
     ((Subgroup.mem_normalizer_iff.mp hgV x).mp hxV)
   have hsγ := (hsplit s γ δ σ hsV hγδ hσ.symm).1
   have hxβ := (hsplit x α β ρ hxV hαβ hρ.symm).2
@@ -563,7 +565,7 @@ theorem exists_mhoHypV (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r
   have he : r ^ i = a * (s ^ j)⁻¹ := by rw [hij]; group
   have hsjV : s ^ j ∈ V := Subgroup.zpow_mem _ (Subgroup.subset_closure (by simp)) j
   have haV : a ∈ Subgroup.normalizer (V : Set G) :=
-    h.R_le_normalizer_V h45 (Item1115Proof.A_le_R h.toHyp91 h.a_mem)
+    h.R_le_normalizer_V h45 (le_R_of_hyp91 h.toHyp91 h.a_mem)
   have hsjs : (s ^ j)⁻¹ * s = s * (s ^ j)⁻¹ :=
     (((Commute.refl s).zpow_left j).inv_left).eq
   have hsjx : (s ^ j)⁻¹ * x = x * (s ^ j)⁻¹ :=
@@ -579,7 +581,7 @@ theorem exists_mhoHypV (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y d x s r
       e_mem := Subgroup.zpow_mem_zpowers r i
       e_cube_mem := by
         rw [he]
-        have h1 := Item1115Proof.inv_pow_mul_pow_mem haV (V.inv_mem hsjV) 3
+        have h1 := inv_pow_mul_pow_mem haV (V.inv_mem hsjV) 3
         rwa [h.mem_partTwoF.1.2 a h.a_mem, inv_one, one_mul] at h1
       not_commute_s := fun e => by
         apply hsa

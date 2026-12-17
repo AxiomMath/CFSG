@@ -251,14 +251,6 @@ theorem frame_diag_chars_cube {ψ : SL(3, L) →* ModGL Tag.F4 L} {σ : Fin 3 �
     char_frame_root hψ hb (by decide : (1 : Fin 3) ≠ 2)]
   exact cube_identity (l 0) (l 1) (l 2) hl _ _
 
-theorem exists_cube_root [IsAlgClosed L] (u : Lˣ) : ∃ w : Lˣ, w ^ 3 = u := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (u : L) (by norm_num : 0 < 3)
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by norm_num)] at hz
-    exact u.ne_zero hz.symm
-  exact ⟨Units.mk0 z hz0, Units.ext (by simpa using hz)⟩
-
 theorem frame_diag_chars [IsAlgClosed L] {ψ : SL(3, L) →* ModGL Tag.F4 L}
     {σ : Fin 3 → Fin 3 → V4} {κ : ℤ} (hψ : IsA2Frame ψ σ) {T : Set V4}
     (hT : ∀ t ∈ T, IsRoot Tag.F4 t)

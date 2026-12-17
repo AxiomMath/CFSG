@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Cnt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +29,7 @@ include h
 
 theorem conj_mem_RR {x : G} (hx : x ∈ (S : Subgroup G)) {ρ : G} (hρ : ρ ∈ R ⊔ R') :
     x * ρ * x⁻¹ ∈ R ⊔ R' := by
-  obtain ⟨r, hr, r', hr', rfl⟩ := Out.exists_mul_of_mem_sup_of_commute h.hcomm hρ
+  obtain ⟨r, hr, r', hr', rfl⟩ := exists_mul_of_mem_sup_of_comm h.hcomm hρ
   have e : x * (r * r') * x⁻¹ = (x * r * x⁻¹) * (x * r' * x⁻¹) := by group
   rw [e]
   refine (R ⊔ R').mul_mem ?_ ?_
@@ -94,7 +95,7 @@ theorem struct (h4 : Nat.card ↥(S : Subgroup G) = 4 * Nat.card ↥(R ⊔ R')) 
     have h2 : ρ * (i * k) = ρ * 2 := by nlinarith
     exact Nat.eq_of_mul_eq_mul_left hρpos h2
   have hcard : Nat.card ↥(Hyp25T.Psub S R) = Nat.card ↥(Hyp25T.Psub S R') := by
-    rw [← h.conj_P', AscL62.natCard_conjSub]
+    rw [← h.conj_P', NDB.NDBG.card_conjSub]
   have hk1 : k = 1 := by
     by_contra hk1
     have hk2' : k = 2 := by omega
@@ -108,7 +109,7 @@ theorem struct (h4 : Nat.card ↥(S : Subgroup G) = 4 * Nat.card ↥(R ⊔ R')) 
       intro x hx
       have hxN : x ∈ Nsub S R := h.C'_le_N hx
       have hxP : x ∈ Hyp25T.Psub S R := by rw [hPN]; exact hxN
-      obtain ⟨ρ₁, hρ₁, m, hm, hxm⟩ := T7F2.Out.exists_mul_of_mem_sup_of_commute
+      obtain ⟨ρ₁, hρ₁, m, hm, hxm⟩ := exists_mul_of_mem_sup_of_comm
         (A := R) (B := Csub S R) (fun x hx y hy => (mem_Csub.mp hy).2 x hx) hxP
       obtain ⟨hmS, hmR⟩ := mem_Csub.mp hm
       obtain ⟨hxS, hxR'⟩ := mem_Csub.mp hx

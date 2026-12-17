@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructWTIRadical
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModuleProps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,35 +13,12 @@ open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
 
-theorem map_conj_mul_eq_map_map (g g' : G) (H : Subgroup G) :
-    H.map (MulAut.conj (g * g')).toMonoidHom =
-      (H.map (MulAut.conj g').toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext u
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
-
-theorem conj_mem_of_map_conj_eq {H : Subgroup G} {g u : G}
-    (hH : H.map (MulAut.conj g).toMonoidHom = H) (hu : u ∈ H) : g * u * g⁻¹ ∈ H := by
-  rw [← hH]
-  exact ⟨u, hu, rfl⟩
-
 theorem mem_of_conj_mem_of_map_conj_eq {H : Subgroup G} {g u : G}
     (hH : H.map (MulAut.conj g).toMonoidHom = H) (hu : g * u * g⁻¹ ∈ H) : u ∈ H := by
   rw [← hH] at hu
   obtain ⟨v, hv, hvu⟩ := hu
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_left_inj, mul_right_inj] at hvu
   exact hvu ▸ hv
-
-theorem map_conj_eq_of_mem_self {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  refine le_antisymm ?_ fun u hu =>
-    ⟨g⁻¹ * u * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hu) hg, ?_⟩
-  · rintro _ ⟨u, hu, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hu) (H.inv_mem hg)
-  · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 namespace LineSetting
 
@@ -65,7 +44,7 @@ theorem exists_mem_nCore_conj_mem_rootSet {x x' : G} (hx : x ∈ D) (hax : Commu
     rw [← hkL]
     exact ⟨x', right_mem_line hx', rfl⟩
   have hp'a : k * x' * k⁻¹ ∉ rootGroup D a := fun h' => hx'L (Subgroup.mem_sup_left
-    (mem_of_conj_mem_of_map_conj_eq (map_conj_eq_of_forall_commute fun s hs =>
+    (mem_of_conj_mem_of_map_conj_eq (map_conj_eq_self_of_commute fun s hs =>
       hkT s (Subgroup.mem_sup_left hs)) h'))
   have hdL : d ∉ rootGroup D a ⊔ rootGroup D x := fun h' => hxL (by
     rw [hL.sup_rootGroup_eq_of_mem_sup ha hd hx had hdT hax haxD hxT h']
@@ -124,7 +103,7 @@ theorem exists_mem_nCore_conj_mem_rootSet_of_mem {p x x₁ y₁ y₂ : G}
     exact ⟨x₁, Subgroup.mem_sup_right (rootSet_subset_rootGroup D x hx₁), rfl⟩
   have hkx₁a : k * x₁ * k⁻¹ ∉ rootGroup D a := fun h' => hxT (by
     have h1 := mem_rootSet_of_mem_rootGroup hclass ha hx₁.1 (mem_of_conj_mem_of_map_conj_eq
-      (map_conj_eq_of_forall_commute fun s hs => hkT s (Subgroup.mem_sup_left hs)) h')
+      (map_conj_eq_self_of_commute fun s hs => hkT s (Subgroup.mem_sup_left hs)) h')
     rw [← rootSet_eq_of_mem h1]
     exact mem_rootSet_comm hx hx₁)
   have hpLx : p ∉ rootGroup D a ⊔ rootGroup D x := fun h' => hxL (by
@@ -149,7 +128,7 @@ theorem exists_mem_nCore_conj_mem_rootSet_of_mem {p x x₁ y₁ y₂ : G}
     rw [show m₁ * k * y₁ * (m₁ * k)⁻¹ = m₁ * (k * y₁ * k⁻¹) * m₁⁻¹ by group, ← hm₁L]
     exact ⟨_, hky, rfl⟩
   have hqp : m₁ * k * y₁ * (m₁ * k)⁻¹ ∉ rootGroup D p := fun h' => hy₁L (hApT
-    (mem_of_conj_mem_of_map_conj_eq (map_conj_eq_of_forall_commute fun s hs =>
+    (mem_of_conj_mem_of_map_conj_eq (map_conj_eq_self_of_commute fun s hs =>
       (commute_of_mem_sup_rootGroup ha hd had hm₁T (hApT hs)).mul_left (hkT s (hApT hs))) h'))
   have haL : a ∉ rootGroup D p ⊔ rootGroup D y₂ := fun h' => hy₂L (by
     rw [← hTp, hL.sup_rootGroup_eq_of_mem_sup hpD ha hy₂ hap.symm haT hpy₂ hpy₂D hy₂T h']
@@ -190,7 +169,7 @@ theorem rootLinesFrattiniStep :
   have hda : d ∉ rootGroup D a := fun h' => hdT (mem_rootSet_of_mem_rootGroup hclass ha hd h')
   have ha' : h * a * h⁻¹ ∈ rootSet D a :=
     mem_rootSet_of_mem_rootGroup hclass ha (conj_mem_of_isClass hclass h ha)
-      (conj_mem_of_map_conj_eq hha (rootSet_subset_rootGroup D a (mem_rootSet_self ha)))
+      (LargeExtraspecial.S11.conj_mem_of_map_eq hha (rootSet_subset_rootGroup D a (mem_rootSet_self ha)))
   have hx' : h * x * h⁻¹ ∈ D := conj_mem_of_isClass hclass h hx
   have hax' : Commute a (h * x * h⁻¹) := (ha'.2 _ hx').1 ((Commute.conj_iff h).2 hax)
   have hx'L : h * x * h⁻¹ ∉ rootGroup D a ⊔ rootGroup D d := fun h' =>
@@ -204,7 +183,7 @@ theorem rootLinesFrattiniStep :
   obtain ⟨p, hpdef⟩ : ∃ p, p = h * d * h⁻¹ := ⟨_, rfl⟩
   have hp : p ∈ rootGroup D a ⊔ rootGroup D d := by
     rw [hpdef]
-    exact conj_mem_of_map_conj_eq hhT (right_mem_line hd)
+    exact LargeExtraspecial.S11.conj_mem_of_map_eq hhT (right_mem_line hd)
   have hpa : p ∉ rootGroup D a := fun h' =>
     hda (mem_of_conj_mem_of_map_conj_eq hha (by rwa [← hpdef]))
   have hpD : p ∈ D := by
@@ -216,14 +195,14 @@ theorem rootLinesFrattiniStep :
   have hξT : (rootGroup D a ⊔ rootGroup D d).map (MulAut.conj ξ).toMonoidHom =
       rootGroup D a ⊔ rootGroup D d := by
     rcases hξ with rfl | hξx
-    · exact map_conj_eq_of_forall_commute fun t _ => Commute.one_left t
+    · exact map_conj_eq_self_of_commute fun t _ => Commute.one_left t
     · have hdx : orderOf (d * x) = 4 := by
         rw [orderOf_mul_comm_eq]
         exact orderOf_mul_eq_four_of_not_mem_line hD hL.lineCentralizerEq ha hd had hadD hdT
           (hL.lineTI ha hd had hadD hdT) hx hax hxL
       have hN := normalizesLine_of_special hD hL.special hL.commLambda hd ha had.symm hdaD hx hax
         haxD hdx hξx
-      refine map_conj_eq_of_mul_self_eq_one (hD.mul_self_eq_one hξx.1) fun u hu => ?_
+      refine map_conj_eq_of_forall (hD.mul_self_eq_one hξx.1) fun u hu => ?_
       rw [sup_comm] at hu ⊢
       exact hN u hu
   have hApT : rootGroup D p ≤ rootGroup D a ⊔ rootGroup D d :=
@@ -241,7 +220,7 @@ theorem rootLinesFrattiniStep :
       (hn₁T p hp).eq, mul_inv_cancel_right]
   have hg₁T : (rootGroup D a ⊔ rootGroup D d).map (MulAut.conj (n₁ * h)).toMonoidHom =
       rootGroup D a ⊔ rootGroup D d := by
-    rw [map_conj_mul_eq_map_map, hhT, map_conj_eq_of_forall_commute hn₁T]
+    rw [LieType.Chevalley.map_conj_mul, hhT, map_conj_eq_self_of_commute hn₁T]
   have hy₁ : n₁ * h * y * (n₁ * h)⁻¹ ∈ D := conj_mem_of_isClass hclass _ hy
   have hpy₁ : Commute p (n₁ * h * y * (n₁ * h)⁻¹) := by
     rw [← hg₁d]
@@ -277,6 +256,6 @@ theorem rootLinesFrattiniStep :
         rw [hξx.eq, mul_inv_cancel_right]
     _ = (rootGroup D x ⊔ rootGroup D y).map (MulAut.conj ξ).toMonoidHom := by
         rw [Subgroup.map_sup, rootGroup_conj hclass, rootGroup_conj hclass]
-    _ = rootGroup D x ⊔ rootGroup D y := map_conj_eq_of_mem_self (Subgroup.mem_sup_left hξA)
+    _ = rootGroup D x ⊔ rootGroup D y := map_conj_self_of_mem (Subgroup.mem_sup_left hξA)
 
 end CFSG.Timmesfeld.Bridge

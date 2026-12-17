@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.Setup
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81aLift
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 @[expose] public section
 
@@ -76,15 +77,6 @@ theorem closure_four_gens {G : Type} [Group G] {b : G} {L : Subgroup G} {z : Fin
       fin_cases i <;> simp [gen4]
   rw [hset]
   exact closure_gens
-
-theorem eq_one_of_eq_inv_of_pow_three {W : Type*} [Group W] {x : W} (h3 : x ^ 3 = 1)
-    (h : x = x⁻¹) : x = 1 := by
-  have h2 : x * x = 1 := by
-    nth_rewrite 2 [h]
-    exact mul_inv_cancel x
-  calc x = x * (x * x) := by rw [h2, mul_one]
-    _ = x ^ 3 := by rw [show (3 : ℕ) = 1 + 2 by norm_num, pow_add, pow_one, pow_two]
-    _ = 1 := h3
 
 theorem fix_of_fixes_inverts {W : Type*} [CommGroup W]
     (hpow : ∀ x : W, x ^ 3 = 1) {C₀ C₁ : Subgroup W} (hsup : C₀ ⊔ C₁ = ⊤)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalLevi
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalDiag
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
 import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,13 +31,13 @@ theorem IsEndNode.map (φ : G ≃* H) {A : Subgroup G} {t : G} (h : IsEndNode A 
   obtain ⟨htA, ht1, hcomp, hcent⟩ := h
   have hC : Subgroup.centralizer ({φ t} : Set H) =
       (Subgroup.centralizer ({t} : Set G)).map φ.toMonoidHom :=
-    (TableBSymp.map_centralizer_singleton φ t).symm
+    (map_centralizer_singleton_eq φ t).symm
   have hL : LargeEvenLayer (Subgroup.centralizer ({φ t} : Set H)) =
       (LargeEvenLayer (Subgroup.centralizer ({t} : Set G))).map φ.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ φ.injective]
   refine ⟨⟨t, htA, rfl⟩, fun h1 => ht1 (φ.injective (by rw [h1, map_one])), ?_, ?_⟩
   · rw [hL, hC]
-    exact isComponentOf_map_of_injective _ φ.injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ φ.injective hcomp
   · rintro _ ⟨s, hs, rfl⟩
     rw [hL]
     constructor
@@ -97,14 +99,14 @@ open CFSG.ClassicalGroups.Orthogonal (toLinEquiv statedOmega_eq_comap)
         (toLinEquiv ι K).surjective _)))
 
 theorem permutationGL_conj_diagGL (π : Equiv.Perm ι) (d : ι → Kˣ) :
-    TauCeti.permutationGL (k := K) π * TauCeti.diagGL d * (TauCeti.permutationGL (k := K) π)⁻¹ =
-      TauCeti.diagGL (d ∘ ⇑π⁻¹) := by
+    TauCeti.permutationGL (k := K) π * Matrix.GeneralLinearGroup.diagonal d * (TauCeti.permutationGL (k := K) π)⁻¹ =
+      Matrix.GeneralLinearGroup.diagonal (d ∘ ⇑π⁻¹) := by
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix _ π⁻¹ (TauCeti.permutationGL_coe _),
     mul_inv_cancel_right]
 
 theorem map_conj_omega {Q : (ι → K) → K} {g : GL ι K} (hg : g ∈ LargeEvenOrthGroup Q) :
     (LargeEvenOmega Q).map (MulAut.conj g).toMonoidHom = LargeEvenOmega Q := by
-  rw [largeEvenOmega_def, Subgroup.map_commutator, TableBSymp.map_conj_eq_self hg]
+  rw [largeEvenOmega_def, Subgroup.map_commutator, map_conj_self_of_mem hg]
 
 @[expose] noncomputable def conjOmega {Q : (ι → K) → K} {g : GL ι K}
     (hg : g ∈ LargeEvenOrthGroup Q) : LargeEvenOmega Q ≃* LargeEvenOmega Q :=
@@ -210,14 +212,14 @@ theorem permutationGL_commutator_pairSwap (i k : Fin m) :
 theorem permutationGL_mem_centralizer_diagGL {ι : Type} [Fintype ι] [DecidableEq ι]
     {π : Equiv.Perm ι} {d : ι → Kˣ} (h : d ∘ ⇑π⁻¹ = d) :
     TauCeti.permutationGL (k := K) π ∈
-      Subgroup.centralizer ({TauCeti.diagGL d} : Set (GL ι K)) := by
+      Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal d} : Set (GL ι K)) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h1 := permutationGL_conj_diagGL (K := K) π d
   rw [h] at h1
-  calc TauCeti.permutationGL (k := K) π * TauCeti.diagGL d =
-      TauCeti.permutationGL (k := K) π * TauCeti.diagGL d *
+  calc TauCeti.permutationGL (k := K) π * Matrix.GeneralLinearGroup.diagonal d =
+      TauCeti.permutationGL (k := K) π * Matrix.GeneralLinearGroup.diagonal d *
         (TauCeti.permutationGL (k := K) π)⁻¹ * TauCeti.permutationGL (k := K) π := by group
-    _ = TauCeti.diagGL d * TauCeti.permutationGL (k := K) π := by rw [h1]
+    _ = Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL (k := K) π := by rw [h1]
 
 theorem pairedUnits_comp_sumCongr_inv {u : Fin m → Kˣ} {σ : Equiv.Perm (Fin m)}
     (h : u ∘ ⇑σ⁻¹ = u) : pairedUnits u ∘ ⇑(Equiv.Perm.sumCongr σ σ)⁻¹ = pairedUnits u := by
@@ -239,12 +241,12 @@ theorem pairedUnits_comp_pairSwap_inv {u : Fin m → Kˣ} {j : Fin m} (h : u j =
 
 theorem eq_one_of_commute_pairSwap_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {u : Fin m → Kˣ}
     (hu : ∀ j, u j ^ p = 1) {a b : Fin m} (hab : a ≠ b)
-    (h : TauCeti.diagGL (pairedUnits u) * TauCeti.permutationGL (k := K) (pairSwap a * pairSwap b) =
-      TauCeti.permutationGL (k := K) (pairSwap a * pairSwap b) * TauCeti.diagGL (pairedUnits u)) :
+    (h : Matrix.GeneralLinearGroup.diagonal (pairedUnits u) * TauCeti.permutationGL (k := K) (pairSwap a * pairSwap b) =
+      TauCeti.permutationGL (k := K) (pairSwap a * pairSwap b) * Matrix.GeneralLinearGroup.diagonal (pairedUnits u)) :
     u a = 1 := by
   have h1 := pairSwap_mul_conj (K := K) a b u
   rw [← h, mul_inv_cancel_right] at h1
-  have h2 := congrFun (TauCeti.diagGL_injective h1) (Sum.inl a)
+  have h2 := congrFun (Matrix.GeneralLinearGroup.diagonal_injective h1) (Sum.inl a)
   simp only [pairedUnits, Sum.elim_inl, Function.update_self,
     Function.update_of_ne hab] at h2
   exact eq_one_of_eq_inv_of_pow hp hp2 (hu a) h2
@@ -258,8 +260,8 @@ open TableBSymp
 variable {K : Type} [Field K]
 
 theorem diagGL_pairedUnits_mulSingle_pow {k : ℕ} (ζ : Kˣ) (n : ℕ) :
-    TauCeti.diagGL (pairedUnits (Pi.mulSingle (Fin.last k) ζ)) ^ n =
-      TauCeti.diagGL (pairedUnits (Pi.mulSingle (Fin.last k) (ζ ^ n))) := by
+    Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle (Fin.last k) ζ)) ^ n =
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits (Pi.mulSingle (Fin.last k) (ζ ^ n))) := by
   rw [← pairedHom_apply, ← pairedHom_apply, ← map_pow, ← map_pow, Pi.mulSingle_pow]
 
 theorem exists_pow_eq_mulSingle {k p : ℕ} [NeZero p] {ζ : Kˣ} (hζo : orderOf ζ = p)
@@ -301,7 +303,7 @@ theorem ggEndNodeElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hcA : ∀ (a : LargeEvenOmega (LargeEvenQPlus K (k + 1))) (ha : a ∈ A),
       ((conjOmega hgO a : LargeEvenOmega (LargeEvenQPlus K (k + 1))) :
         GL (Fin (k + 1) ⊕ Fin (k + 1)) K) =
-      TauCeti.diagGL (pairedUnits fun j => χ j ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩) := by
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits fun j => χ j ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩) := by
     intro a ha
     have h1 := hχ ⟨(a : GL _ K), Subgroup.mem_map_of_mem _ ha⟩
     rw [coe_conjOmega]
@@ -310,7 +312,7 @@ theorem ggEndNodeElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hPT : IsPairTorus (plusSplit k) (pairedUnits u₀) ζ := isPairTorus_plus hζ2
   have hx₀' : x₀ = ⟨(a₀ : GL _ K), Subgroup.mem_map_of_mem _ ha₀A⟩ := Subtype.ext ha₀.symm
   have hct : ((conjOmega hgO a₀ : LargeEvenOmega (LargeEvenQPlus K (k + 1))) :
-      GL (Fin (k + 1) ⊕ Fin (k + 1)) K) = TauCeti.diagGL (pairedUnits u₀) := by
+      GL (Fin (k + 1) ⊕ Fin (k + 1)) K) = Matrix.GeneralLinearGroup.diagonal (pairedUnits u₀) := by
     rw [hcA a₀ ha₀A, ← hx₀']
     congr 2
     funext j
@@ -325,7 +327,7 @@ theorem ggEndNodeElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       y ∈ Subgroup.centralizer
         ({conjOmega hgO a₀} : Set (LargeEvenOmega (LargeEvenQPlus K (k + 1))))
         ↔ (y : GL (Fin (k + 1) ⊕ Fin (k + 1)) K) ∈
-          Subgroup.centralizer ({TauCeti.diagGL (pairedUnits u₀)} : Set (GL _ K)) := by
+          Subgroup.centralizer ({Matrix.GeneralLinearGroup.diagonal (pairedUnits u₀)} : Set (GL _ K)) := by
     intro y
     rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← hct]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
@@ -364,7 +366,7 @@ theorem ggEndNodeElt_omegaPlusGroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       ((y : GL (Fin (k + 1) ⊕ Fin (k + 1)) K) :
         Matrix (Fin (k + 1) ⊕ Fin (k + 1)) (Fin (k + 1) ⊕ Fin (k + 1)) K)
         (Sum.inl (Fin.last k)) (Sum.inl (Fin.last k))) h1
-    simp only [hct, OneMemClass.coe_one, Units.val_one, Matrix.one_apply_eq, TauCeti.diagGL_coe,
+    simp only [hct, OneMemClass.coe_one, Units.val_one, Matrix.one_apply_eq, Matrix.GeneralLinearGroup.coe_diagonal_apply,
       Matrix.diagonal_apply_eq, pairedUnits, Sum.elim_inl, hu₀, Pi.mulSingle_eq_same] at h2
     exact hζ1 (Units.ext h2)
   · rw [hlay]

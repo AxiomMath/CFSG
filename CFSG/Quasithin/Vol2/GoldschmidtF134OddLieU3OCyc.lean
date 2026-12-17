@@ -3,27 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieCfg
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CyclicSylow
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.Quasithin.H13.NQCore.U3O
 
 open CFSG.Assembly.LowTwoRank
-
-theorem isCyclic_of_isPGroup_of_surjective {G G' : Type*} [Group G] [Finite G] [Group G']
-    {f : G →* G'} (hf : Function.Surjective f) {p : ℕ} [Fact p.Prime]
-    (hG : ∀ P : Sylow p G, IsCyclic (P : Subgroup G)) (Q : Subgroup G') (hQ : IsPGroup p Q) :
-    IsCyclic Q := by
-  have : Finite G' := Finite.of_surjective f hf
-  obtain ⟨S', hS'⟩ := hQ.exists_le_sylow
-  obtain ⟨S, rfl⟩ := Sylow.mapSurjective_surjective hf p S'
-  have : IsCyclic (S : Subgroup G) := hG S
-  have : IsCyclic ((S : Subgroup G).map f) :=
-    isCyclic_of_surjective (f.subgroupMap S) (MonoidHom.subgroupMap_surjective f S)
-  have hS'' : Q ≤ (S : Subgroup G).map f := by
-    rw [← Sylow.coe_mapSurjective hf S]
-    exact hS'
-  exact Subgroup.isCyclic_of_le hS''
 
 theorem isCyclic_of_isPGroup {X : Type} [Group X] {r p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hpr : p ≠ r) (hp1 : ¬ p ∣ r + 1) (hX : StatedClassicalModel X .PSU 3 r 1)

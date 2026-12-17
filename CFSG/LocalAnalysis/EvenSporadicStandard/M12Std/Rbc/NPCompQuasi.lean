@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.A5Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -17,9 +20,9 @@ theorem eq_of_le_of_quasisimple_alt5 {K : Type*} [Group K] [Finite K] {E B : Sub
   let Z : Subgroup ↥E := center ↥E
   have hcardB : Nat.card ↥(B.subgroupOf E) = 60 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBE).toEquiv]
-    exact PropA.alt5_card eB
+    exact Semidihedral.Principal.FiveKernel.card_eq_sixty eB
   have hcardQ : Nat.card (↥E ⧸ Z) = 60 := by
-    simpa [Z] using PropA.alt5_card eE
+    simpa [Z] using Semidihedral.Principal.FiveKernel.card_eq_sixty eE
   have eB' : ↥(B.subgroupOf E) ≃* alternatingGroup (Fin 5) :=
     (Subgroup.subgroupOfEquivOfLe hBE).trans eB
   let f : ↥(B.subgroupOf E) →* (↥E ⧸ Z) :=
@@ -71,7 +74,7 @@ theorem eq_of_le_of_quasisimple_alt5 {K : Type*} [Group K] [Finite K] {E B : Sub
               group
     rw [hident]
     have hmem := Subgroup.commutator_mem_commutator b₁.2 b₂.2
-    rwa [PropA.alt5_subgroup_perfect eB'] at hmem
+    rwa [Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five eB'] at hmem
   have hle : commutator ↥E ≤ B.subgroupOf E := by
     rw [_root_.commutator_def, Subgroup.commutator_le]
     intro x _ y _

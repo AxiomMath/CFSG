@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseAMon
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseANT
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALinRed
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -11,27 +14,8 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseA
 open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem relIndex_map_range_dvd {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (M : Subgroup G) : (M.map f).relIndex f.range ∣ M.index := by
-  have h : (M.map f).subgroupOf f.range = M.map f.rangeRestrict := by
-    ext ⟨y, hy⟩
-    constructor
-    · intro h1
-      obtain ⟨m, hm, hmy⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 h1)
-      exact ⟨m, hm, Subtype.ext hmy⟩
-    · rintro ⟨m, hm, h2⟩
-      rw [Subgroup.mem_subgroupOf]
-      exact ⟨m, hm, congrArg Subtype.val h2⟩
-  rw [Subgroup.relIndex, h]
-  exact Subgroup.index_map_dvd (H := M) f.rangeRestrict_surjective
-
 
 variable {K : Type} [Field K] {p : ℕ}
-
-theorem fieldAut_conj_conjAut (σ : K ≃+* K) (g : GL (Fin p) K) :
-    fieldAut p K σ * conjAut p K g * (fieldAut p K σ)⁻¹ =
-      conjAut p K (GeneralLinearGroup.map (σ : K →+* K) g) :=
-  (standard_automorphism_transport (K := K) (n := p)).2.2.1 σ g
 
 theorem fieldDual_conj_conjAut (σ : K ≃+* K) (g : GL (Fin p) K) :
     (fieldAut p K σ * dualAut p K) * conjAut p K g * (fieldAut p K σ * dualAut p K)⁻¹ =
@@ -125,15 +109,6 @@ theorem map_dual_eq_of_mem_monoQ (σ : K ≃+* K) (Q : Subgroup Kˣ)
   exact fun g hg => hle hg
 
 
-theorem det_map_gl (σ : K ≃+* K) (y : GL (Fin p) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.map (σ : K →+* K) y) =
-      Units.map (σ : K →* K) (GeneralLinearGroup.det y) := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, Units.coe_map, GeneralLinearGroup.val_det_apply]
-  change Matrix.det ((σ : K →+* K).mapMatrix ((y : GL (Fin p) K) : Matrix (Fin p) (Fin p) K)) = _
-  rw [← RingHom.map_det]
-  rfl
-
 theorem det_relation_field [Finite K] (hn : 3 ≤ p) (σ : K ≃+* K) (y : GL (Fin p) K)
     (hc : fieldAut p K σ * conjAut p K y = conjAut p K y * fieldAut p K σ) :
     ∃ l : Kˣ, (Units.map (σ : K →* K) (GeneralLinearGroup.det y)) ^ (1 : ℤ) =
@@ -163,7 +138,7 @@ theorem det_relation_fieldDual [Finite K] (hn : 3 ≤ p) (σ : K ≃+* K) (y : G
     rw [map_one, mul_one, map_mul, map_inv, h1, inv_mul_cancel]
   obtain ⟨-, c, hc'⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn _ 1 h2
   have h3 := congrArg GeneralLinearGroup.det hc'
-  rw [GeneralLinearGroup.det_scalar, map_mul, map_inv, det_map_gl, det_inverseTranspose',
+  rw [GeneralLinearGroup.det_scalar, map_mul, map_inv, det_map_gl, det_inverseTranspose,
     Fintype.card_fin, map_inv] at h3
   refine ⟨c, ?_⟩
   rw [_root_.zpow_neg_one, h3, mul_comm (GeneralLinearGroup.det y)⁻¹, mul_assoc,

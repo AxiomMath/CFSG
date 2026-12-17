@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Background.C1GNC128
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.ConvICommute
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem LN : L ≤ Subgroup.normalizer (VZ T X : Set G) := D.LX.trans D.XN
 
 theorem VT : VZ T X ≤ T :=
   (conjClosure_isTwoReducedIn_of_charTwo D.sylow D.charTwo (le_refl (quasithinOmegaOneCenter T))).1.trans
-    (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf D.sylow))
+    (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf D.sylow))
 
 theorem exists_offender : ∃ A : Subgroup G, IsMaxElemAbelian T A ∧
     ¬ ⁅L, A⁆ ≤ Subgroup.centralizer (VZ T X : Set G) := by
@@ -79,13 +80,9 @@ theorem exists_offender : ∃ A : Subgroup G, IsMaxElemAbelian T A ∧
   have h2 := Subgroup.mem_centralizer_iff.1 h1 (convI hV ⟨l, hlN⟩) (convI_mem_autI hV hl hlN)
   exact (ConvI.convI_comm_iff hV hlN hj'N).1 h2
 
-omit [Finite G] D in
-theorem le_J {A : Subgroup G} (hA : IsMaxElemAbelian T A) : A ≤ thompsonJ T :=
-  le_iSup₂_of_le A hA le_rfl
-
 omit [Finite G] in
 theorem A_le_normalizer {A : Subgroup G} (hA : IsMaxElemAbelian T A) :
-    A ≤ Subgroup.normalizer (L : Set G) := (le_J hA).trans D.normJ
+    A ≤ Subgroup.normalizer (L : Set G) := (CGT.PushingUpLit.T2K.le_thompsonJ' hA).trans D.normJ
 
 theorem not_le_centralizer {A : Subgroup G} (hA : IsMaxElemAbelian T A)
     (hAc : ¬ ⁅L, A⁆ ≤ Subgroup.centralizer (VZ T X : Set G)) :

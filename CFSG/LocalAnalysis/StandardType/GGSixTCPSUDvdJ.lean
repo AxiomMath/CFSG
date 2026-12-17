@@ -176,7 +176,7 @@ theorem dvd_card_J_PSU
   have hd0 : d ≠ 0 := by omega
   subst hJ'm
   rcases hb.cases with hself | ⟨-, hpair, hεeq⟩
-  · rcases fePSU_selfDual_iso (card_PSUF g) n ψ hH.ker S (fun s hs => (hb.subE s hs).1)
+  · rcases ClassicalPosition.fePSU_selfDual_classification (card_PSUF g) n ψ hH.ker S (fun s hs => (hb.subE s hs).1)
       (hb.S_comm hH) (hb.S_odd hH) hb.eps_prim hJ'g hb.e_prim d hdd.symm hd hself with
       ⟨m, K, hKf, hKfin, hKcard, hm3, -, ⟨eiso⟩⟩ | ⟨K, hKf, hKfin, hKcard, ⟨eiso⟩⟩
     · have hq : (2 ^ (g + 1)) ^ d = 2 ^ ((g + 1) * d) := (pow_mul 2 (g + 1) d).symm

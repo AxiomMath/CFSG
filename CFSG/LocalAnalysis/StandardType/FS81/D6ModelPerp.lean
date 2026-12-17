@@ -74,10 +74,6 @@ theorem commute_of_polar_subCommSpace {V : Type} [AddCommGroup V] [Module (ZMod 
   exact h a (Submodule.mem_iSup_of_mem z (Submodule.mem_iSup_of_mem hz ha))
     b (Submodule.mem_iSup_of_mem z' (Submodule.mem_iSup_of_mem hz' hb))
 
-theorem planeSpan_mono {P P' : Finset (Fin 6)} (h : P ⊆ P') : planeSpan P ≤ planeSpan P' := by
-  intro v hv i hi
-  exact hv i (fun hmem => hi (h hmem))
-
 theorem polar_eq_zero_of_disjoint {P P' : Finset (Fin 6)} (h : Disjoint P P') :
     ∀ a ∈ planeSpan P, ∀ b ∈ planeSpan P', QuadraticMap.polar Q12 a b = 0 := by
   intro a ha b hb

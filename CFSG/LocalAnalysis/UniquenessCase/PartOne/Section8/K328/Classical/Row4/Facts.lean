@@ -93,19 +93,6 @@ private theorem k328r4f_phi_inj {F : Type} [Field F] (ι : ZMod 2 →+* F) :
   rw [← Matrix.GeneralLinearGroup.map_apply ι i j a, ← Matrix.GeneralLinearGroup.map_apply ι i j b,
     h]
 
-private theorem k328r4f_map_blockDiag3 {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) (A B C : Matrix (Fin 2) (Fin 2) (ZMod 2)) :
-    ι.mapMatrix (blockDiag3 (ZMod 2) 6 A B C) =
-      blockDiag3 F 6 (ι.mapMatrix A) (ι.mapMatrix B) (ι.mapMatrix C) := by
-  ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, blockDiag3, Matrix.of_apply]
-  split_ifs <;> simp [Matrix.one_apply]
-
-private theorem k328r4f_map_rho {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) : ι.mapMatrix (rhoOmega (ZMod 2)) = rhoOmega F := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rhoOmega]
-
 private theorem k328r4f_phi_z {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (z₀ : GL (Fin 6) F)
     (hz : (z₀ : Matrix (Fin 6) (Fin 6) F) =
@@ -114,7 +101,7 @@ private theorem k328r4f_phi_z {F : Type} [Field F] [Fintype F] [DecidableEq F]
   apply Units.ext
   rw [hz]
   show ι.mapMatrix (blockDiag3 (ZMod 2) 6 k328r4f_M k328r4f_M k328r4f_M) = _
-  rw [k328r4f_map_blockDiag3, k328r4f_map_rho]
+  rw [k328r4c_map_blockDiag3, k328r4c_map_rho]
 
 private theorem k328r4f_phi_t {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (t₀ : GL (Fin 6) F)
@@ -124,7 +111,7 @@ private theorem k328r4f_phi_t {F : Type} [Field F] [Fintype F] [DecidableEq F]
   apply Units.ext
   rw [ht]
   show ι.mapMatrix (blockDiag3 (ZMod 2) 6 k328r4f_M (k328r4f_M ^ 2) 1) = _
-  rw [k328r4f_map_blockDiag3, map_pow, map_one, k328r4f_map_rho]
+  rw [k328r4c_map_blockDiag3, map_pow, map_one, k328r4c_map_rho]
 
 theorem row4_facts (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) (z₀ t₀ : GL (Fin 6) F)

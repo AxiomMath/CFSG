@@ -43,7 +43,7 @@ theorem subBody_ree {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   set α' : MulAut (F4.reeGamma K a) := MulAut.congr e f with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hfp, map_one]
   have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma K a) :=
-    fun h => hF f hf hord (((congr_mem_inner_iff e f).mp h))
+    fun h => hF f hf hord (((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e f).mp h))
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm
@@ -63,7 +63,7 @@ theorem subBody_ree {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK hp β hβord α'
     hα'p ⟨x, hxβ⟩
-  obtain ⟨b, hbp, hbcard, hfix⟩ := largeRee_fixed_data_of_odd hK hp hp2 β hβord
+  obtain ⟨b, hbp, hbcard, hfix⟩ := SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have hpn : p ∣ 2 * a + 1 := ⟨2 * b + 1, by rw [← hbp, mul_comm]⟩
   have hdiv : (2 * a + 1) / p = 2 * b + 1 := by
     rw [← hbp, Nat.mul_div_cancel _ hp.pos]

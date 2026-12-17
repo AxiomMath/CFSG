@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.TrialityMatrix
 public import CFSG.Monster.Griess.Trilinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -13,8 +14,6 @@ namespace CFSG.Monster.Griess
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix
 
 namespace DiagonalInvariance
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem gmul_inA_inA (A A' : symMat) :
     gmul (inA A) (inA A') = (⟨gmulA (inA A) (inA A'), gmulA_symm _ _⟩, 0, 0) := by
@@ -57,12 +56,6 @@ theorem gmul_inA_inW (A : symMat) (N : SpaceW) :
 
 theorem T_cycle2 (x y z : SpaceB) : T x y z = T z x y := (T_cycle x y z).trans (T_cycle y z x)
 
-theorem smul_inX (t : ℚ) (x : SpaceX) : inX (t • x) = t • inX x := by
-  simp [Prod.smul_mk]
-
-theorem smul_inW (t : ℚ) (N : SpaceW) : inW (t • N) = t • inW N := by
-  simp [Prod.smul_mk]
-
 theorem fun_mul_eq_smul {x : SpaceX} {f : ShortIdx → ℚ} {t : ℚ} (h : ∀ c, x c ≠ 0 → f c = t) :
     (fun c => f c * x c) = t • x := by
   funext c
@@ -72,7 +65,7 @@ theorem fun_mul_eq_smul {x : SpaceX} {f : ShortIdx → ℚ} {t : ℚ} (h : ∀ c
 
 theorem gmul_inA_inX_eq_smul (A : symMat) {x : SpaceX} {t : ℚ}
     (h : ∀ c, x c ≠ 0 → qf c A / 8 = t) : gmul (inA A) (inX x) = t • inX x := by
-  rw [gmul_inA_inX, fun_mul_eq_smul h, smul_inX]
+  rw [gmul_inA_inX, fun_mul_eq_smul h, B.Rep4371.inX_smul]
 
 theorem coe_basisA_diag (k : Fin 24) :
     (basisA s(k, k) : Matrix (Fin 24) (Fin 24) ℚ) = Matrix.single k k 1 := by
@@ -231,7 +224,7 @@ theorem gmul_Ekk_inW (k i : Fin 24) (s : ℚ) (q : SpinIdx → ℚ) :
     gmul (inA (basisA s(k, k))) (inW (s • tensor q (Pi.single i 1))) =
       ((8 : ℚ)⁻¹ + if i = k then 1 else 0) • inW (s • tensor q (Pi.single i 1)) := by
   rw [gmul_inA_inW, coe_basisA_diag, trace_single_eq_same, Matrix.smul_mul, tensor_mul_Ekk,
-    ← smul_inW]
+    ← inW_smul']
   congr 1
   rw [smul_comm s (if i = k then (1 : ℚ) else 0), add_smul, one_div]
 

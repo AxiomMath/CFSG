@@ -61,7 +61,7 @@ theorem eq_top_of_normal_of_radical_le
       (c : orbitField TwistTag.E6 K σ.toRingHom a), yG σ a c ∈ H := by
     intro a c
     have h := hN.conj_mem (xG σ a (-c)) (hx a (-c)) (nG σ a)
-    rwa [nG_mul_xG_neg_mul_inv] at h
+    rwa [LeviAux.nG_mul_xG_mul_inv] at h
   have hle : graphFixedRootGroup TwistTag.E6 K σ.toRingHom ≤
       H.map (twistedE6RootGroup K σ).subtype := by
     rw [graphFixedRootGroup_eq_iSup_orbitRankOneGroup σ.surjective]

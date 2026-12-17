@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ug
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22um
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,16 +46,10 @@ theorem uc22p22u_mk_eq_iff {m m' : ↥M} :
   rw [QuotientGroup.eq]
   exact Subgroup.mem_subgroupOf
 
-theorem uc22p22u_card_eq_map_mul_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (H : Subgroup X) : Nat.card ↥H = Nat.card ↥(H.map f) * Nat.card ↥(H ⊓ f.ker) := by
-  have h := Subgroup.relIndex_mul_card f.ker H
-  rw [Subgroup.relIndex_ker, inf_comm] at h
-  exact h.symm
-
 omit [Finite G] in
 theorem uc22p22u_card_eq_barImage11_mul {Y : Subgroup G} (hYM : Y ≤ M) :
     Nat.card ↥Y = Nat.card ↥(F11.barImage11 M V₀ V Y) * Nat.card ↥(Y ⊓ F11.CTilde M V₀ V) := by
-  have h := uc22p22u_card_eq_map_mul_inf_ker
+  have h := PartTwo.s15_Three_card_eq_card_map_mul_card_ker
     (QuotientGroup.mk' ((F11.CTilde M V₀ V).subgroupOf M)) (Y.subgroupOf M)
   have h1 : Nat.card ↥(Y.subgroupOf M) = Nat.card ↥Y :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYM).toEquiv
@@ -447,13 +442,13 @@ theorem uc22p22u_r1110_part3b (D : Data G) (hSig : UC6S846.SigmaStd D) (h61 : UC
       rw [hcard]
       intro hd
       rcases (Nat.Prime.dvd_mul hp₁pr).1 hd with h | h
-      · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (uc22p21c_isPGroup_pCoreOf D.M)
+      · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (Quasithin.H13.I1277.pcore_isPGroup D.M)
         rw [hk] at h
         exact hp₁2 ((Nat.prime_dvd_prime_iff_eq hp₁pr Nat.prime_two).1 (hp₁pr.dvd_of_dvd_pow h))
       · obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := p) (G := Bar2 D.M))
         rw [hk] at h
         exact hp₁p ((Nat.prime_dvd_prime_iff_eq hp₁pr hp).1 (hp₁pr.dvd_of_dvd_pow h))
-    have hrk := uc22p22u_pRank_le_normalizer_sylow hp₁pr hp (uc22p21c_barPreimage_le D.M _) hOn hP hp₁O
+    have hrk := uc22p22u_pRank_le_normalizer_sylow hp₁pr hp (PartTwo.s13_barPreimage_le D.M _) hOn hP hp₁O
     have hrk' : CFSG.Open.pRank p₁ (D.M ⊓ normalizer (Y : Set G)) ≤ CFSG.Open.pRank p₁ D.M :=
       CFSG.SectionRank.pRank_mono hp₁pr.one_lt inf_le_left
     have hrk'' : CFSG.Open.pRank p₁ (D.M ⊓ normalizer (P : Set G)) ≤

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem16A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-omit [Finite G] in
-theorem normal_subgroupOf_ch616 {VU Z : Subgroup G} (hVUab : ∀ a ∈ VU, ∀ b ∈ VU, a * b = b * a) :
-    (Z.subgroupOf VU).Normal := ⟨fun n hn g' => by
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have e : ((g' * n * g'⁻¹ : ↥VU) : G) = n := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    rw [hVUab _ g'.2 _ n.2, mul_inv_cancel_right]
-  rw [e]
-  exact hn⟩
 
 @[expose] def commQuotHom_ch616 {A VU Z : Subgroup G} (v : G) [(Z.subgroupOf VU).Normal]
     (hZVU : Z ≤ VU)
@@ -61,7 +52,7 @@ theorem exists_comm_eq_ch616 {A VU Z : Subgroup G} {v : G} (hZVU : Z ≤ VU) (hZ
     (hmul : ∀ a ∈ A, ∀ b ∈ A, ⁅a, ⁅v, b⁆⁆ ∈ Z) (hker : ∀ a ∈ A, ⁅v, a⁆ ∈ Z → a ∈ Z) :
     ∀ x ∈ VU, ∃ a ∈ A, ⁅v, a⁆⁻¹ * x ∈ Z := by
   classical
-  have := normal_subgroupOf_ch616 (Z := Z) hVUab
+  have := subgroupOf_normal_of_comm (Z := Z) hVUab
   set ψ := commQuotHom_ch616 v hZVU hVUab hmem hmul with hψdef
   have hψ := commQuotHom_apply_ch616 v hZVU hVUab hmem hmul
   have hkerle : Nat.card ψ.ker ≤ 2 := by
@@ -121,8 +112,8 @@ theorem exists_comm_eq_U_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stm
     hVUc (Subgroup.commutator_mem_commutator hx hu)
   intro x hx
   obtain ⟨a, ha, haz⟩ := exists_comm_eq_ch616 (A := conjSubgroup (V ⊓ U) g) (v := v)
-    hZVU hZ2 (by rw [card_conjSubgroup, hVU8]) hVU8
-    (fun a ha b hb => B2F.isElemAbelian_comm hV ha.1 hb.1)
+    hZVU hZ2 (by rw [S153E.card_conjSubgroup153, hVU8]) hVU8
+    (fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha.1 hb.1)
     (fun a ha => hcommVU v hv a (hAU ha))
     (fun a ha b hb => by
       have := h.comm_mem_ch615 h331 h432 h512 h614 h615 (hAU ha) (hcommVU v hv b (hAU hb)).2
@@ -157,12 +148,12 @@ theorem comm_conj_eq_one_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stm
     (Subgroup.mem_normalizer_iff.mp huN x).mp hx
   have hu2 : u ^ 2 ∈ zCh611 T := h.sq_mem_ch615 h331 h432 h512 h614 h615 hu
   have hZV : zCh611 T ≤ V := (h.omega_le_ZS h331 h432 h512 h614 h615).trans inf_le_left
-  have hvi : v⁻¹ = v := inv_eq_self_ch626 hV hv
+  have hvi : v⁻¹ = v := OddStandard.SmallF3.Omega.local_u_inv hV hv
   set x := u * v * u⁻¹ with hx
   have hxV : x ∈ V := hconj v hv
-  have hxi : x⁻¹ = x := inv_eq_self_ch626 hV hxV
+  have hxi : x⁻¹ = x := OddStandard.SmallF3.Omega.local_u_inv hV hxV
   have hux : u * x * u⁻¹ = v := by
-    have hc : u ^ 2 * v = v * u ^ 2 := B2F.isElemAbelian_comm hV (hZV hu2) hv
+    have hc : u ^ 2 * v = v * u ^ 2 := LocalAnalysis.RankThreeTheoremC.parity_comm hV (hZV hu2) hv
     rw [hx]
     calc u * (u * v * u⁻¹) * u⁻¹ = u ^ 2 * v * (u ^ 2)⁻¹ := by rw [pow_two]; group
       _ = v := by rw [hc, mul_inv_cancel_right]
@@ -176,7 +167,7 @@ theorem comm_conj_eq_one_ch616 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stm
     rw [hw']
     calc u * (v * x) * u⁻¹ = (u * v * u⁻¹) * (u * x * u⁻¹) := by group
       _ = x * v := by rw [← hx, hux]
-      _ = v * x := B2F.isElemAbelian_comm hV hxV hv
+      _ = v * x := LocalAnalysis.RankThreeTheoremC.parity_comm hV hxV hv
   have e : v * u * v⁻¹ = w * u := by rw [hw]; group
   rw [e]
   calc u * (w * u) * u⁻¹ * (w * u)⁻¹ = (u * w * u⁻¹) * w⁻¹ := by group

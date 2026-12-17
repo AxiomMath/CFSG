@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenTableBMoreExc
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestExc
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6PerBstar
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldE6
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

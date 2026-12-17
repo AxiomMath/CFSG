@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big15
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big18
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigS6
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -141,7 +142,7 @@ theorem Z2SetR.exists_sylow_conj_le_actAut_image_linkGrp (hs : Z2SetR r n R S t 
     Subgroup.map (MulAut.congr φ).toMonoidHom
       (Subgroup.map (actAut (linkLayer R t)) ((edgeCent (P : Subgroup Y) t u).subgroupOf
         (Subgroup.normalizer ((linkLayer R t : Subgroup Y) : Set Y))))
-  rw [← mulAut_congr_conj φ x]
+  rw [← congr_conj_eq φ x]
   exact Subgroup.mem_map_of_mem (MulAut.congr φ).toMonoidHom
     (hle (Subgroup.mem_map_of_mem (MulAut.conj) hx))
 
@@ -155,7 +156,7 @@ theorem z2BigSplit_holds (r n : ℕ) : Z2BigSplit r n := by
     mem_innerPart_of_actsLike hx hxN hw hxw
   rw [(hs.innerPart_inf_actTrivSubgroup_eq hr).1.symm] at hwA
   obtain ⟨b, hbB, _, hbw⟩ := exists_actsLike_of_mem_innerPart hw hwA
-  exact ⟨b, hbB.1, actsLike_trans hbw (actsLike_symm hxw),
+  exact ⟨b, hbB.1, Z2W.actsLike_trans hbw (actsLike_symm hxw),
     (mem_actTrivSubgroup.mp hbB.2).2⟩
 
 end Cit3

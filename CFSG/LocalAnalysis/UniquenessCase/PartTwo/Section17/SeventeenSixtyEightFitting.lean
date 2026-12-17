@@ -18,7 +18,7 @@ theorem layer_le_barImage_conjClosure {D : Data G} {L : Subgroup G}
   rw [s13_Layer13_layer_eq_iSup]
   refine iSup₂_le fun J hJ => ?_
   obtain ⟨L', hL', rfl⟩ :=
-    s13_exists_calC_of_component D.M (s13_Layer13_mem_comps.mp hJ)
+    UC22.uc22p21c_exists_calC_of_component D.M (s13_Layer13_mem_comps.mp hJ)
   obtain ⟨x, hx, rfl⟩ := hA L' hL'
   exact barImage_mono
     (le_iSup₂_of_le (f := fun K (_ : K ∈ conjSetOf D.M L) => K) _ ⟨x, hx, rfl⟩ le_rfl)

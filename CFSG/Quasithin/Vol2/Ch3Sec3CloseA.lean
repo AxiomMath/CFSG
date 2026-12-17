@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Close
 public import CFSG.Quasithin.Vol2.Ch3Sec3CloseModel
 public import CFSG.Quasithin.Vol2.Ch3Sec3A6Rho
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem inspClose_a
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 L (L ⊔ T) le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hTL))
-  have hUQ : blockU L ≤ qL L T := (C1.blockU_le_blockQ hA6.1).trans hOQ
+  have hUQ : blockU L ≤ qL L T := (Ch4.G2Ru.blockU_le_blockQ hA6.1).trans hOQ
   have hZ : blockZ L = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -54,7 +55,7 @@ theorem inspClose_a
     refine le_antisymm (hQV ▸ hUQ) ?_
     have hinv : XMod.IsInv ↥(autOn L (vPlus L T)) ((blockU L).subgroupOf (vPlus L T)) := by
       rintro ⟨a, ha⟩ v hv
-      obtain ⟨g, hgL, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mp ha
+      obtain ⟨g, hgL, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).mp ha
       rw [Subgroup.mem_subgroupOf] at hv ⊢
       show (g : G) * v * (g : G)⁻¹ ∈ blockU L
       exact (Subgroup.mem_normalizer_iff.mp (C1.mem_normalizer_blockU (Subgroup.le_normalizer hgL))
@@ -169,11 +170,11 @@ theorem inspClose_a
     obtain ⟨b, ⟨a, ha, rfl⟩, hb⟩ := hyA
     have hsN : (s : G) ∈ Subgroup.normalizer (vPlus L T : Set G) := hTV s.2
     have hbs : conjAct (vPlus L T) ⟨s, hsN⟩ ∈ autOn (L ⊔ T) (vPlus L T) :=
-      (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, Subgroup.mem_sup_right s.2, rfl⟩
+      (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, Subgroup.mem_sup_right s.2, rfl⟩
     have hbsT : (⟨_, hbs⟩ : ↥(autOn (L ⊔ T) (vPlus L T))) ∈
         (autOn T (vPlus L T)).subgroupOf (autOn (L ⊔ T) (vPlus L T)) := by
       rw [Subgroup.mem_subgroupOf]
-      exact (CFSG.QuasithinUnique.Setup.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, s.2, rfl⟩
+      exact (CGT.PushingUpLit.BHS.mem_autOn_iff).mpr ⟨⟨s, hsN⟩, s.2, rfl⟩
     have hφs : φ ⟨_, hbs⟩ ∈ sylowS6 := hφT ▸ ⟨_, hbsT, rfl⟩
     have hca : a * φ ⟨_, hbs⟩ = φ ⟨_, hbs⟩ * a := ((mem_center_iff a).mpr ha).2 _ hφs
     have hcb : φ.symm a * ⟨_, hbs⟩ = ⟨_, hbs⟩ * φ.symm a := by

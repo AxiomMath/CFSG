@@ -93,9 +93,9 @@ theorem layer_conj_of_perm {φ : ↥(unitarySU 2 1 K 6) →* Qt L'} (hM : Model 
       (LargeEvenLayer (ggFix a₁)).map (MulAut.conj l).toMonoidHom := by
   obtain ⟨l, hl⟩ := qmk_surjective (φ (permSU hM.field τ))
   refine ⟨l, ?_⟩
-  rw [(layer_eq_commutator_comap qmk_surjective qmk_ker_le_center (qAutHom_compat a₀)
+  rw [(layer_eq_commutator_comap qmk_surjective qmk_ker_le_center (qAutHom_mk a₀)
       hcomp₀).1,
-    (layer_eq_commutator_comap qmk_surjective qmk_ker_le_center (qAutHom_compat a₁) hcomp₁).1,
+    (layer_eq_commutator_comap qmk_surjective qmk_ker_le_center (qAutHom_mk a₁) hcomp₁).1,
     Subgroup.map_commutator]
   have hP : ((LargeEvenLayer (ggFix (qAutHom L' a₀))).comap (qmk L')) =
       ((LargeEvenLayer (ggFix (qAutHom L' a₁))).comap (qmk L')).map

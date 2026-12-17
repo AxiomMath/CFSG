@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F45.TitsLoc
 public import CFSG.Milestones.ASVolI.F45.Six
 public import CFSG.Milestones.ASVolI.F4Sylow
 public import CFSG.Milestones.ASVolI.F4Conjugacy
+import Certificates.Kernel.TitsD.Glue
 
 public section
 
@@ -47,14 +48,14 @@ theorem burnsideF45_tits_theta {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
   have hK' : Nat.card K = 2 ^ (2 * 0 + 1) := hscope
   have hK : Nat.card K = 2 := by simpa using hK'
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Two_key hK
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Φ' : ↥(reeGroup K 0) ≃* ↥twoF4M := e1.trans Φ
   obtain ⟨Θ, hΘ⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ'
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ := by
     have h := CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv Θ
     rw [titsD_center] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ Θ.injective).1 h
-  obtain ⟨eC, heC⟩ := burnsideF4gF4Two_exists_derivedEquiv (reeGroup K 0)
+  obtain ⟨eC, heC⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0)
     ⁅reeGroup K 0, reeGroup K 0⁆ rfl hZ
   let Ψ : ↥Gp ≃* ↥titsD := marking.symm.trans (eC.trans Θ)
   have hsup : M₁ ⊔ M₂ = Gp := hyp4.gen.trans hGp.symm
@@ -67,7 +68,7 @@ theorem burnsideF45_tits_theta {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
         (((eC (marking.symm y) : ↥⁅reeGroup K 0, reeGroup K 0⁆) : ModGL Tag.F4 K) ∈ P) := by
     intro M P hMP y
     have hy : (y : E) ∈ M ↔ y ∈ M.subgroupOf Gp := Iff.rfl
-    have h3 := burnsideF4gF4Two_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
+    have h3 := burnsideF4h_tri_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
       eC heC
     have h4 : ∀ z : DerivedCentralQuotient (reeGroup K 0),
         z ∈ derivedImage (reeGroup K 0) P ↔
@@ -153,7 +154,7 @@ theorem burnsideF45_titsData {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
   have : Finite E := hyp.finite
   obtain ⟨θ, hθ1, hθ2⟩ := burnsideF45_tits_theta hyp
   obtain ⟨-, -, -, -, -, hPt, ⟨_, hAff⟩, hLn, hpoly⟩ :=
-    tits_geometry Certificates.certificate4190
+    tits_geometry CertificateChecks.KernelTitsD.facts4190
   have h00 : (0 : Fin 1755) ∈ titsLine (0 : Fin 2925) := octGraph_adj_inl_inr.1 hPt.adj
   have hsup : M₁ ⊔ M₂ = Gp := hyp.gen.trans hGp.symm
   let θ' : ↥titsD ≃* ↥Gp :=
@@ -171,11 +172,11 @@ theorem burnsideF45_titsData {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Su
   have hH : ∀ y : ↥titsD, (y : Equiv.Perm (Fin 1755)) ∈ titsH ↔
       y • (Sum.inl 0 : Vtx) = Sum.inl 0 := by
     intro y
-    rw [← (xdatumD h00).stab1 y, smul_xv_iff', TitsGeo.mem_range_φ1_iff, toPermD_phiD]
+    rw [← (xdatumD h00).stab1 y, F45.smul_xv_iff, TitsGeo.mem_range_φ1_iff, toPermD_phiD]
   have hN : ∀ y : ↥titsD, (y : Equiv.Perm (Fin 1755)) ∈ titsN ↔
       y • (Sum.inr 0 : Vtx) = Sum.inr 0 := by
     intro y
-    rw [← (xdatumD h00).stab2 y, smul_lv_iff', TitsGeo.mem_range_φ2_iff, toPermD_phiD]
+    rw [← (xdatumD h00).stab2 y, F45.smul_lv_iff, TitsGeo.mem_range_φ2_iff, toPermD_phiD]
   have hm : 3 ≤ GLKind.Tits.m := burnsideF45_three_le_m _
   have D := burnsideF45_xdatum_of_model hyp Nat.prime_two hm θ' (ΓM := octGraph)
     (v₁ := (Sum.inl 0 : Vtx)) (v₂ := Sum.inr 0)

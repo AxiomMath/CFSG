@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoIn
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_3
 
 public section
 
@@ -57,34 +60,15 @@ theorem card_le_card_mul_card_comap {B G : Type*} [Group B] [Group G] [Finite B]
     _ ≤ Nat.card (N.comap f) * Nat.card D := Nat.mul_le_mul_left _ (h2.trans h3)
     _ = Nat.card D * Nat.card (N.comap f) := mul_comm _ _
 
-theorem autCenterQuot_conj {Y : Type*} [Group Y] (y : Y) :
-    autCenterQuot Y (MulAut.conj y) = MulAut.conj (y : Y ⧸ Subgroup.center Y) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H x =>
-    rw [autCenterQuot_mk, MulAut.conj_apply, MulAut.conj_apply]
-    rfl
-
-theorem congr_eq_conj_imp' {K C : Type*} [Group K] [Group C] (e : K ≃* C) (α : MulAut K) (g : C)
-    (h : MulAut.congr e α = MulAut.conj g) : α = MulAut.conj (e.symm g) := by
-  refine MulEquiv.ext fun k => ?_
-  apply e.injective
-  have hk := congrArg (fun φ : MulAut C => φ (e k)) h
-  simp only [MulAut.congr_apply, MulAut.conj_apply] at hk
-  rw [MulAut.conj_apply, map_mul, map_mul]
-  simp only [MulEquiv.apply_symm_apply, map_inv]
-  rw [← hk]
-  simp
-
 theorem innerAt_of_congr_mem_inner {X : Type} [Group X] {K : Subgroup X}
     (hperf : commutator ↥K = ⊤) {C : Type*} [Group C] (e : (↥K ⧸ Subgroup.center ↥K) ≃* C)
     {b : X} (hb : b ∈ Subgroup.normalizer (K : Set X))
     (h : MulAut.congr e (autCenterQuot ↥K (K.normalizerMonoidHom ⟨b, hb⟩)) ∈
       (MulAut.conj : C →* MulAut C).range) : Bal209F4Aux.InnerAt K b := by
   obtain ⟨g, hg⟩ := h
-  have h1 := congr_eq_conj_imp' e _ g hg.symm
+  have h1 := aut_eq_conj_symm_of_congr e _ g hg.symm
   obtain ⟨k, hk⟩ := QuotientGroup.mk_surjective (e.symm g)
-  rw [← hk, ← autCenterQuot_conj] at h1
+  rw [← hk, ← LargeExtraspecialOut.autCenterQuot_conj'] at h1
   have h2 := autCenterQuot_injective_of_perfect hperf h1
   refine ⟨(k : X), k.2, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
@@ -236,14 +220,14 @@ theorem innerOneBalanceThree_of_quotient_center {Y : Type*} [Group Y] (hY : comm
   have hinn : innerAut (Y ⧸ Subgroup.center Y) ≤ H.map φ := by
     rintro _ ⟨q, rfl⟩
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    exact ⟨MulAut.conj y, hH ⟨y, rfl⟩, autCenterQuot_conj y⟩
+    exact ⟨MulAut.conj y, hH ⟨y, rfl⟩, LargeExtraspecialOut.autCenterQuot_conj' y⟩
   have hφd : φ d ∈ innerAut (Y ⧸ Subgroup.center Y) := by
     obtain ⟨y, rfl⟩ := hdin
-    exact ⟨(y : Y ⧸ Subgroup.center Y), (autCenterQuot_conj y).symm⟩
+    exact ⟨(y : Y ⧸ Subgroup.center Y), (LargeExtraspecialOut.autCenterQuot_conj' y).symm⟩
   have hφd3 : φ d ^ 3 = 1 := by rw [← map_pow, hd3, map_one]
   have hφd1 : φ d ≠ 1 := fun h1 => hd1 (hφ (h1.trans (map_one φ).symm))
   have h0 := h (φ d) hφd hφd3 hφd1 (H.map φ) hinn
-  rw [← map_inf_centralizer_of_injective φ hφ, ← map_glaPPrimeCoreOf_of_injective 3 φ hφ] at h0
+  rw [← map_inf_centralizer_singleton φ hφ, ← map_glaPPrimeCoreOf_of_injective 3 φ hφ] at h0
   exact (Subgroup.map_eq_bot_iff_of_injective _ hφ).1 h0
 
 theorem innerOneBalanceThree_quotient_of_central {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
@@ -319,7 +303,7 @@ theorem bal209Two_of_inner (hU : Bal209TwoUniqIn) (hR : Bal209TwoSLOBIn) : Bal20
   set C0 : Subgroup X := B ⊓ Subgroup.centralizer (K : Set X) with hC0def
   have hC0el : CFSG.Open.IsElemAbelian 3 C0 := CFSG.Open.IsElemAbelian.mono hBel inf_le_left
   have hC0N : C0 ≤ Subgroup.normalizer (U : Set X) := fun c hc =>
-    mem_normalizer_of_mem_centralizer hUK hc.2
+    OddStandard.AltStdSmall4.mem_normalizer_of_mem_centralizer hUK hc.2
   have hQ0 : C0 ⊓ Q = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -332,7 +316,7 @@ theorem bal209Two_of_inner (hU : Bal209TwoUniqIn) (hR : Bal209TwoSLOBIn) : Bal20
     exists_elemAb_normalizer hC0el hQel hcomm hQ0 hC0N hQN
   have hcount : CFSG.Open.pRank 3 C0 + 4 ≤ GLATwoLocalRank 3 X := by
     have hk : Nat.card E = 3 ^ (CFSG.Open.pRank 3 C0 + 4) := by
-      rw [hEcard, card_eq_pow_pRank Nat.prime_three hC0el, hQcard, pow_add]
+      rw [hEcard, MovingAround.Claims1116.card_eq_pow_pRank' Nat.prime_three hC0el, hQcard, pow_add]
     exact le_glaTwoLocalRank_of_elemAb Nat.prime_three hU1 hUp hEN hEel hk
   have hBrk : CFSG.Open.pRank 3 C0 + 4 ≤ CFSG.Open.pRank 3 B := hcount.trans hm
   set BI : Subgroup X := B ⊓ Bal209F4Aux.innerSub K with hBIdef
@@ -353,8 +337,8 @@ theorem bal209Two_of_inner (hU : Bal209TwoUniqIn) (hR : Bal209TwoSLOBIn) : Bal20
     rw [hdisj] at hx'
     exact hx'
   have hcardA : 3 ^ 2 ≤ Nat.card A := by
-    have hB := card_eq_pow_pRank Nat.prime_three hBel
-    have hC0c := card_eq_pow_pRank Nat.prime_three hC0el
+    have hB := MovingAround.Claims1116.card_eq_pow_pRank' Nat.prime_three hBel
+    have hC0c := MovingAround.Claims1116.card_eq_pow_pRank' Nat.prime_three hC0el
     set c := CFSG.Open.pRank 3 C0
     have key : 3 ^ c * 81 ≤ 3 ^ c * (9 * Nat.card A) := by
       calc 3 ^ c * 81 = 3 ^ (c + 4) := by ring
@@ -364,7 +348,7 @@ theorem bal209Two_of_inner (hU : Bal209TwoUniqIn) (hR : Bal209TwoSLOBIn) : Bal20
         _ = 3 ^ c * (9 * Nat.card A) := by rw [hcardBI, hC0c]; ring
     have h81 : 81 ≤ 9 * Nat.card A := Nat.le_of_mul_le_mul_left key (by positivity)
     omega
-  have hAnc : ¬ IsCyclic ↥A := not_isCyclic_of_card Nat.prime_three hAel hcardA
+  have hAnc : ¬ IsCyclic ↥A := LocalAnalysis.UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian Nat.prime_three hAel hcardA
   have haC : ∀ a ∈ A, a ≠ 1 → a ∉ Subgroup.centralizer (K : Set X) := by
     intro a ha ha1 h
     have h' : a ∈ A ⊓ Subgroup.centralizer (K : Set X) := ⟨ha, h⟩

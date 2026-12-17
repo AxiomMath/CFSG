@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSpNineEx
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLGraphKill
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallGraph3Model
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -97,7 +101,7 @@ theorem order8Free_psl_three_core (hO : LieOrderFormulasInput) {K : Type} [Field
     have := pow_orderOf_eq_one σ
     rwa [hσ] at this
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   rcases normal_form_ge_three (by norm_num : 3 ≤ 3) σ with
     ⟨A, τ, hAτ⟩ | ⟨A, hA⟩ | ⟨A, τ, hτ, hAτ⟩
   · by_cases hτ : τ = 1
@@ -149,11 +153,11 @@ theorem order8Or2Pow6_psl_four_core (hO : LieOrderFormulasInput) (hK : Nat.card 
     Order8Or2Pow6 σ := by
   intro D hD
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
-  have hodd' := CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+  have hodd' := ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   have htwo : (2 : K) ≠ 0 := Ring.two_ne_zero hodd'
   rcases normal_form_ge_three (by norm_num : 3 ≤ 4) σ with
     ⟨A, τ, hAτ⟩ | ⟨A, hA⟩ | ⟨A, τ, hτ, hAτ⟩
-  · have hτ : τ = 1 := eq_one_of_card_three hK τ
+  · have hτ : τ = 1 := ringEquiv_eq_one hK τ
     have h1 : σ = innerDiagonalAction 4 K A := by
       rw [hAτ, hτ, CatalogueBLinearSemilinear.semilinearAction_one_field]
     subst h1
@@ -183,7 +187,7 @@ theorem order8Or2Pow6_psl_four_core (hO : LieOrderFormulasInput) (hK : Nat.card 
         have hN₀ : IsComponent (N.map e₁.toMonoidHom) := LocalCores.isComponent_map_mulEquiv e₁ hN
         have : Group.IsSolvable
             ↥(TauCeti.QuadraticMap.orthogonalGroup (matrixQuadraticForm A⁻¹)) :=
-          ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+          ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
             hodd (matrixQuadraticForm A⁻¹) hQ₀ hdim hS).2 hK).1
         exact CatLeafProof.not_isComponent_of_isSolvable hN₀
       · exact nonsplit_hasOrder8 hK A hsymm hS
@@ -202,7 +206,7 @@ theorem order8Or2Pow6_psl_four_core (hO : LieOrderFormulasInput) (hK : Nat.card 
         (by rw [Module.finrank_fin_fun]) le_rfl hN'
       have h := a6sq_lieModel_a6 hO hNA' hmodel.1 (by norm_num) hmodel.2
       exact absurd h.1 (by decide)
-  · exact absurd (eq_one_of_card_three hK τ) hτ
+  · exact absurd (ringEquiv_eq_one hK τ) hτ
 
 end Four
 

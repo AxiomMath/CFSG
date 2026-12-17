@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem defCharOuterRankFamF4 : DefCharOuterRankFam .F4 := by
       QuotientGroup.quotientBot))
   obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2
     q.exponent_pos K hK .F4 (Or.inl rfl)
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have := fieldAut_isCyclic K
   have : Finite (K ≃+* K) := Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   obtain ⟨x, hx, hx1⟩ := exists_inner_of_cyclic_quotient e Θ hker hp D hD.2 (hcard ▸ lt_pow_three_of_prime hp)
   exact ⟨x, hx, hx1⟩
@@ -112,7 +113,7 @@ theorem defCharOuterRankFamG2 : DefCharOuterRankFam .G2 := by
     exact ⟨x, hx, hx1⟩
   · obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2
       q.exponent_pos K hK .G2 (Or.inr ⟨rfl, h3⟩)
-    have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    have := fieldAut_isCyclic K
     have : Finite (K ≃+* K) :=
       Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
     obtain ⟨x, hx, hx1⟩ := exists_inner_of_cyclic_quotient e Θ hker hp D hD.2

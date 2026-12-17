@@ -231,17 +231,17 @@ theorem splitCertSpec_V
     (fr : ToralFrame τ p G₀ Bs 1) : SplitCertSpec τ p fr.V := by
   obtain ⟨cF4, ⟨cE63, cE63t, cE65⟩, ⟨cE73, cE75, cE77⟩, ⟨cE83, cE85, cE87⟩, -⟩ := hC
   rcases hτp with ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl | rfl⟩ | ⟨rfl, rfl | rfl | rfl⟩
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_F4]; norm_num))]; exact cF4
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_F4]; norm_num))]; exact cF4
   · rcases eq_t0Sub_or_top_E6 (fr.t0Sub_le_V rfl) with h | h
     · rw [h]; exact cE63t
     · rw [h]; exact cE63
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E6]; norm_num))]; exact cE65
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E7]; norm_num))]; exact cE73
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E7]; norm_num))]; exact cE75
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E7]; norm_num))]; exact cE77
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E8]; norm_num))]; exact cE83
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E8]; norm_num))]; exact cE85
-  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [det_cartan_E8]; norm_num))]; exact cE87
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E6]; norm_num))]; exact cE65
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E7]; norm_num))]; exact cE73
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E7]; norm_num))]; exact cE75
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E7]; norm_num))]; exact cE77
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E8]; norm_num))]; exact cE83
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E8]; norm_num))]; exact cE85
+  · rw [fr.V_eq_top rfl (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E8]; norm_num))]; exact cE87
 
 theorem twistCase (hC : CertAll) {p : ℕ} [NeZero p]
     (hp : p.Prime) (hp35 : p = 3 ∨ p = 5) (fr : ToralFrame Tag.E6 p G₀ Bs e6Gamma) :
@@ -250,7 +250,7 @@ theorem twistCase (hC : CertAll) {p : ℕ} [NeZero p]
   rcases hp35 with rfl | rfl
   · exact ⟨fr.V_eq_fixedSub fixedSub_e6Gamma_le_t0Sub_three, cT3⟩
   · exact ⟨fr.V_eq_fixedSub (le_of_le_of_eq le_top
-      (t0Sub_eq_top hp (by rw [det_cartan_E6]; norm_num)).symm), cT5⟩
+      (t0Sub_eq_top hp (by rw [CFSG.LieType.Chevalley.det_cartan_E6]; norm_num)).symm), cT5⟩
 
 end Cases
 

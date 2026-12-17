@@ -14,14 +14,11 @@ public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C1PackS15212C
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S152Y15
@@ -32,9 +29,12 @@ public import CFSG.Quasithin.Vol2.KGFactU35Star
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixC
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -136,7 +136,7 @@ theorem center_PU : Subgroup.center PU = ⊥ := by
       norm_num at h2
 
 theorem conj_injective_PU : Function.Injective (MulAut.conj : PU →* MulAut PU) :=
-  conj_injective_of_center center_PU
+  conj_inj_of_center_bot center_PU
 
 theorem z0_mem_T0 : z0 ∈ T0 := ⟨RR ^ 4, pow_mem (Subgroup.subset_closure (by simp)) 4, rfl⟩
 
@@ -211,26 +211,6 @@ theorem z0_mem_of_normal
     exact Subgroup.mem_subgroupOf.mp hwN
 
 
-theorem map_centralizer_singleton {G : Type*} [Group G] (ψ : MulAut G) (z : G) :
-    (Subgroup.centralizer {z}).map ψ.toMonoidHom = Subgroup.centralizer {ψ z} := by
-  apply le_antisymm
-  · rintro _ ⟨c, hc, rfl⟩
-    have hc' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hc']
-  · intro c hc
-    have hc' : c * ψ z = ψ z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    refine ⟨ψ.symm c, Subgroup.mem_centralizer_singleton_iff.mpr ?_,
-      by simp only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
-    apply ψ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hc']
-
-theorem conj_map {G : Type*} [Group G] (ψ : MulAut G) (y : G) :
-    MulAut.conj (ψ y) = ψ * MulAut.conj y * ψ⁻¹ := by
-  ext w
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem mc_sylow {T : Subgroup PU} (hT2 : IsPGroup 2 T)
     (hTi : ¬ 2 ∣ T.index) :
     ∃ z : PU, z ≠ 1 ∧ z ^ 2 = 1 ∧ (∀ t ∈ T, t * z = z * t) ∧
@@ -290,7 +270,7 @@ theorem mc_sylow {T : Subgroup PU} (hT2 : IsPGroup 2 T)
     exact (hmem z0).mp (z0_mem_of_normal h1 h2 h3)
   · have h1 : ⁅Subgroup.centralizer {ψ z0}, Subgroup.centralizer {ψ z0}⁆ =
         (⁅Subgroup.centralizer {z0}, Subgroup.centralizer {z0}⁆).map ψ.toMonoidHom := by
-      rw [Subgroup.map_commutator, map_centralizer_singleton]
+      rw [Subgroup.map_commutator, map_centralizer_singleton_apply]
     rw [h1, Subgroup.card_map_of_injective ψ.injective]
     exact card_commutator_centralizer_z0
   · intro x hx hodd hperm
@@ -307,10 +287,10 @@ theorem mc_sylow {T : Subgroup PU} (hT2 : IsPGroup 2 T)
       obtain ⟨a, t', ht', hta⟩ := hperm _ hψt
       refine ⟨a, ψ.symm t', (hmemT t').mp ht', ?_⟩
       have e1 : MulAut.conj t₀ = ψ⁻¹ * MulAut.conj (ψ t₀) * ψ := by
-        rw [conj_map]
+        rw [conj_apply_eq]
         group
       have e2 : MulAut.conj (ψ.symm t') = ψ⁻¹ * MulAut.conj t' * ψ := by
-        have := conj_map ψ (ψ.symm t')
+        have := conj_apply_eq ψ (ψ.symm t')
         rw [MulEquiv.apply_symm_apply] at this
         rw [this]
         group
@@ -461,7 +441,7 @@ theorem pImg_SR_data [Finite P] (h : Star513 Q R S B D) :
     isPGroup_pImg Q e (inf_le_right.trans h.R_le) hSR2, ?_⟩
   · intro t ht
     obtain ⟨s, hsQ, hs, rfl⟩ := (mem_pImg Q e).1 ht
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro y hy
     obtain ⟨r, hrQ, hr, rfl⟩ := (mem_pImg Q e).1 hy
     obtain ⟨hs1, -⟩ := Subgroup.mem_inf.mp hs
@@ -613,13 +593,6 @@ theorem normalizer_of_u35_of_check [Finite A]
   exact le_normalizer_of_pImg Q e h.R_le h.R_perfect h.D_le_Q fun d hd y hy =>
     hall _ (autOf_mem_aImg Q e _ hd) y hy
 
-
-theorem nonempty_ringEquiv_f25 (K : Type) [Field K] [Finite K] (hK : Nat.card K = 25) :
-    Nonempty (K ≃+* CFSG.RankThree.PartOne.HNB.F25) := by
-  have : Fintype K := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card,
-      CFSG.RankThree.PartOne.HNB.F25.card, hK])⟩
 
 theorem normalizer_of_psu35 [Finite A] (h : Star513 Q R S B D)
     (hQ : IsPSLEps3 false 5 1 ↥Q ∨ IsSLEps3 false 5 ↥Q) :

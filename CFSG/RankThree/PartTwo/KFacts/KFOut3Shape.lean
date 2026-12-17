@@ -40,7 +40,7 @@ private theorem mem_sup_of_actQ_mem_inner (K : Subgroup G) {g : Subgroup.normali
     rw [actQ_mk, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
       QuotientGroup.eq] at h1
     have h3 : ((K.normalizerMonoidHom g y : K) : G) = (g : G) * (y : G) * (g : G)⁻¹ :=
-      Sec4.normalizerMonoidHom_apply_coe _ y
+      StandardType.GGRootNorm.coe_normalizerMonoidHom _ y
     refine ⟨_, h1, ?_⟩
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, h3]
     have hyG : (y : G) = (k : G)⁻¹ * l * (k : G) := by

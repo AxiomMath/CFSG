@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS7
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS2
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,7 +51,7 @@ theorem exists_centralized_order_four_of_chart_fixed {J : Subgroup G}
       rw [hker]
     rw [h1, h2]
     exact CFSG.ComponentClassification.OddCore.odd_card ↥J
-  obtain ⟨x₀, hx₀⟩ := exists_fixedPoint_of_involutive hΦodd hψi
+  obtain ⟨x₀, hx₀⟩ := exists_eq_of_involutive hΦodd hψi
   have hx₀σ : σ x₀.1 = x₀.1 := congrArg Subtype.val hx₀
   set N : ℕ := Nat.card (classicalInvolutionOddCore ↥J) with hN
   have hNodd : Odd N := CFSG.ComponentClassification.OddCore.odd_card ↥J
@@ -122,7 +125,7 @@ theorem perfect_trivial_of_bad (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {J : Subgroup 
     ∀ x ∈ L, ∀ y ∈ J, ⁅x, y⁆ ∈ oddCoreOf J := by
   classical
   obtain ⟨e⟩ := hJ.nonempty_equiv
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   have hF : ringChar (GaloisField p f) ≠ 2 := by
     rw [ringChar.eq (GaloisField p f) p]
     exact hp2
@@ -174,7 +177,7 @@ theorem perfect_trivial_of_bad (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {J : Subgroup 
       calc ζ h = ζ h * ((-1) * (-1)) := by rw [hcc, mul_one]
         _ = (ζ h * (-1)) * (-1) := by group
         _ = h * (-1) := by rw [← h2]
-        _ = (-1) * h := (sl2_neg_one_central h).symm
+        _ = (-1) * h := (neg_one_comm h).symm
   set ψ : ↥(signFix ζ) →* MulAut SL(2, GaloisField p f) :=
     (MulAut.conj : SL(2, GaloisField p f) →* MulAut SL(2, GaloisField p f)).comp
       (signFix ζ).subtype with hψ

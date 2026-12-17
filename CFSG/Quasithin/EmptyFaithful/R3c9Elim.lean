@@ -140,7 +140,7 @@ theorem input15343ElimNonLie_of_sporadic
   have hq := hh.hyp.qtfe
   have hQ : CFSG.IsQuasisimple ↥L := c.c33.quasisimple
   have hperf : Group.IsPerfect ↥L := hQ.1
-  have hZ : IsPGroup 2 ↥(Subgroup.center ↥L) := R3c3.isPGroup_two_center c.c33.center_eq
+  have hZ : IsPGroup 2 ↥(Subgroup.center ↥L) := S153H.isPGroup_two_center_szn c.c33.center_eq
   obtain ⟨z, hz⟩ := hA G T Mc M V₁ V₂ Yp I t c.toCtxComp
   have hcomp : IsComponentIn L I := Id2519.isComponentIn_of_mem_cComp c.c33.mem c.c33.quasisimple
   have hsimple : IsSimpleGroup G := hq.simple

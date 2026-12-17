@@ -21,24 +21,6 @@ open CFSG.Blueprint (LieModel)
       LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 6 2 1 → Nat.card W = 2 ^ 20 →
       4 ≤ E3.mQuot ⊤ (fixV (Subgroup.zpowers t))
 
-private theorem w135c2_hnab_of_ctx {W : Type} [CommGroup W] {Y L : Subgroup (MulAut W)}
-    (hctx : Is135Context Y L) : ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
-  refine ⟨x', x'.2, y', y'.2, fun h => hxy ?_⟩
-  have hL : (x' * y' : ↥L) = y' * x' := Subtype.ext h
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hL]
-
-private theorem w135c2_ne_bot_of_ctx {W : Type} [CommGroup W] {Y L : Subgroup (MulAut W)}
-    (hctx : Is135Context Y L) : L ≠ ⊥ := by
-  intro hbot
-  obtain ⟨a, ha, b, hb, hab⟩ := w135c2_hnab_of_ctx hctx
-  rw [hbot] at ha hb
-  rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb] at hab
-  exact hab rfl
-
 theorem psuSixOuterRow_of_gs03
     (h : GS03AlphaOuterFor fun t n f => t = .PSU ∧ n = 6 ∧ f = 1) : PsuSixOuterRow := by
   classical
@@ -92,11 +74,11 @@ theorem psuSixOuterRow_of_gs03
       _ ≤ gs03Bound .PSU 6 1 := hTbcard
       _ = 6 := by simp [gs03Bound]
   have hirr : IsIrrOn L ⊤ ⊥ := hctx.2.2.2.2.2
-  have hLne : L ≠ ⊥ := w135c2_ne_bot_of_ctx hctx
+  have hLne : L ≠ ⊥ := w183_classA_ne_bot_of_ctx hctx
   have hgen : rk W ≤ 6 * E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) :=
     w135c2_rk_le_mul_of_conj_gen h2 hirr hLne T hTconj hTgen hTcard6
   have hrk : rk W = 20 := by
-    have h2eq : 2 ^ 20 = 2 ^ rk W := hcard.symm.trans (w135_card_eq_two_pow_rk h2)
+    have h2eq : 2 ^ 20 = 2 ^ rk W := hcard.symm.trans (SmithD37.natCard_eq_two_pow_rk h2)
     exact (Nat.pow_right_injective (show 2 ≤ 2 by norm_num) h2eq).symm
   omega
 

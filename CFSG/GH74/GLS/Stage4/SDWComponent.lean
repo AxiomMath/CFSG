@@ -14,18 +14,11 @@ namespace CFSG.GH74.GLS.Stage4.Rest
 
 open CFSG.GH74.GLS
 
-theorem sdw_oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext L
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem sdw_K_not_pGroup {X : Type} [Group X] [Finite X] {K : Subgroup X} {q : ℕ} (hq : 3 ≤ q)
     (hodd : Odd q) (hK : HasSL2Model ↥K (fun q' => q' = q)) : ¬ IsPGroup 2 ↥K := by
   intro hP
   obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have hcard := card_of_hasSL2Model hK
+  have hcard := Stage2.Signalizer.Odd87.card_of_sl2_model_aux hK
   have hdvd : q ∣ 2 ^ m := by
     rw [← hm, hcard]
     exact Dvd.intro _ rfl
@@ -57,7 +50,7 @@ theorem sdw_shape_of_hasSDOrWreathed {X : Type} [Group X] [Finite X] (hSyl : Has
 theorem sdwreathedComponent_proved : SDWreathedComponent := by
   intro X _ _ _hKX hbot hSyl p n hp hp2 hq z hz K hzK hK hCK hfus
   have hcore : CFSG.oddCore X = ⊥ := by
-    rw [sdw_oddCore_eq_pPrimeCore_two X]; exact hbot
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two X]; exact hbot
   have hqodd : Odd (p ^ n) := (hp.odd_of_ne_two hp2).pow
   have hzz : z * z = 1 := by
     have h := pow_orderOf_eq_one z

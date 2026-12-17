@@ -29,13 +29,13 @@ theorem commutator_oddCore_centralizer_le (hB2 : B_B2_g4) {B : Type} [Group B] [
     exact Group.IsPerfect.commutator_eq_top
   have hLq : CFSG.Open.IsQuasisimple (↥L ⧸ CFSG.Open.componentClassificationOddCore ↥L) := by
     let e : ↥L ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJle
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (CFSG.Open.componentClassificationOddCore ↥L) (pPrimeCore 2 ↥J) e
         ((CFSG.ComponentClassification.OddCore.equiv_invariant e).trans
           (CFSG.ComponentClassification.CatalogueBAlternating.primeCore_two_eq_oddCore ↥J).symm))
       (CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mp hJq)
   have hLsub : CFSG.Open.IsSubnormal L ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hJsub
+    Open.IsSubnormal.of_mathlib hJsub
   have hLlayer : L ≤ CFSG.ComponentClassification.TwoLayer.subgroup ↥C :=
     CFSG.ClassicalInvolution.Balance.le_twoLayer_of_perfect_of_isSubnormal hLsub hLperf' hLq
   have hKb : IsKGroupNative (TwoThin.barQ B) :=

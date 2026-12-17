@@ -51,8 +51,8 @@ theorem exists_t_normalizes [Finite G] (h214 : Lemma214) (hInv : InvolutionClass
       exact h.conj_eq_of_fixed h214 hInv hu hvals hL8 hgg hfix'
   refine ⟨t, htT, ?_⟩
   have hV₀ : IsPGroup 2 ↥(T₁ ⊔ cfgM T₁ (conjSubgroup a T₁)) :=
-    (isPGroup_two_of_isElemAbelian h.sec.cfg.wc₁.1).to_sup_of_normal_right'
-      (isPGroup_two_of_isElemAbelian hS2.cfg.isElemAbelian_cfgM)
+    (Quasithin.G92.isPGroup_two_of_elem h.sec.cfg.wc₁.1).to_sup_of_normal_right'
+      (Quasithin.G92.isPGroup_two_of_elem hS2.cfg.isElemAbelian_cfgM)
       (le_sup_left.trans hS2.cfg.le_normalizer_cfgM)
   refine eq_of_conj_le_pGroup h.sec.cfg.wc₁ hV₀ le_sup_left ?_
   refine conjSubgroup_le_of_forall_mem fun v hv => ?_

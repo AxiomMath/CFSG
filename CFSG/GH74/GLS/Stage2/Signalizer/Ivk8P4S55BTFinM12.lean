@@ -3,7 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinOut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinCkB
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocal
-public import Certificates.Certificate55101
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.SporSch.Mathieu.M12OddFacts
+import Certificates.Kernel.Sporadic.M12Count
+public import Certificates.Data.GH74.BTFinCkM12
+public meta import Certificates.Data.GH74.BTFinCkM12
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -14,12 +19,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporad
   Certificates.BTFinCk Certificates.BTFinCk.M12
 
 namespace FinM12
-
-theorem factorization_95040 : (95040 : ℕ).factorization 3 = 3 := by
-  rw [show (95040 : ℕ) = 3 ^ 3 * 3520 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem rows_ord : ∀ r ∈ rows, r.2.2.2.1 = 36 ∨ r.2.2.2.1 = 54 ∨ r.2.2.2.1 = 10 ∨
     r.2.2.2.1 = 11 := by
@@ -32,15 +31,15 @@ theorem card_centralizerIn {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {u : Equiv.P
     (hu : u ∈ NativeSporadic.M12) (ho : orderOf u = p) :
     ∃ r ∈ rows, Nat.card (centralizerIn NativeSporadic.M12 u) = r.2.2.2.1 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
   have hB : m12gB ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
-  have hck := Certificates.certificate55101
+  have hck := CertificateChecks.KernelSporSch.M12Odd.m12OddCk_eq
   simp only [m12OddCk, Bool.and_eq_true, List.all_eq_true] at hck
   obtain ⟨hrows, hcov3⟩ := hck
   rw [← m12Certificate_originalSubgroup] at hu ⊢
   have hcard : Nat.card m12Certificate.originalSubgroup = 95040 := by
-    rw [m12Certificate_originalSubgroup, m12_card]
+    rw [m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]
   have hpd : p ∣ 95040 := by
     rw [← hcard, ← ho]
     exact Subgroup.orderOf_dvd_natCard _ hu
@@ -112,22 +111,22 @@ theorem isSolvable_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     Group.IsSolvable ↥(centralizer ({x} : Set ↥NativeSporadic.M12)) := by
   have hx' : orderOf (x : Equiv.Perm (Fin 12)) = p := by rw [Subgroup.orderOf_coe, hx]
   obtain ⟨r, hr, hcard⟩ := card_centralizerIn hp hp2 x.2 hx'
-  rw [← FinM22.card_centralizer_subtype] at hcard
+  rw [← OddStandard.Solomon75.natCard_centralizer_subtype] at hcard
   rcases rows_ord r hr with h | h | h | h <;> rw [h] at hcard
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 2) (b := 2) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 2) (b := 2) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hcard]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 3) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 3) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hcard]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 1) Nat.prime_two
       (by norm_num : Nat.Prime 5) (by norm_num) (by rw [hcard]; norm_num)
-  · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 1) Nat.prime_two
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 1) Nat.prime_two
       (by norm_num : Nat.Prime 11) (by norm_num) (by rw [hcard]; norm_num)
 
 theorem card_le_nine {E : Subgroup ↥NativeSporadic.M12}
     (hE : IsElementaryAbelian 3 ↥E) : Nat.card ↥E ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 (IsElementaryAbelian.isPGroup 3 ↥E)
-  have hcardM : Nat.card ↥NativeSporadic.M12 = 95040 := m12_card
+  have hcardM : Nat.card ↥NativeSporadic.M12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
   have hdvd : 3 ^ k ∣ 95040 := hcardM ▸ hk ▸ Subgroup.card_subgroup_dvd_card E
   have hk3 : k ≤ 3 := by
     by_contra h
@@ -171,7 +170,7 @@ theorem rank_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
   intro k hk
   left
   by_contra h
-  rw [m12_card] at hk
+  rw [CFSG.Sporadic.Mathieu.card_M12] at hk
   have hp2' : p ^ 2 ∣ 95040 := (Nat.pow_dvd_pow p (by omega)).trans hk
   have hpd : p ∣ 2 ^ 6 * (3 ^ 3 * (5 * 11)) := by
     have := (dvd_pow_self p (by norm_num : 2 ≠ 0)).trans hp2'

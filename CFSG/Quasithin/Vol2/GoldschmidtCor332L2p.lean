@@ -10,17 +10,13 @@ namespace CFSG.Quasithin.H13.Cor332
 
 open scoped MatrixGroups
 
-theorem isElemAbelian_map_hom {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {E : Subgroup X}
-    (h : CFSG.Open.IsElemAbelian 2 E) : CFSG.Open.IsElemAbelian 2 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map h _
-
 theorem card_le_four_psl2_zmod
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (E : Subgroup PSL(2, ZMod p))
     (hE : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 4 := by
   have hchar : ringChar (ZMod p) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; exact hp2
   let e := CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 (ZMod p)
   have h := CFSG.QuasithinUnique.Lin2.card_le_four_psl2 hchar (Ab := E.map e.toMonoidHom)
-    (isElemAbelian_map_hom e.toMonoidHom hE)
+    (KC.FixBoundK.isElemAbelian_map e.toMonoidHom hE)
   have hinj : Function.Injective e.toMonoidHom := e.injective
   rwa [Subgroup.card_map_of_injective hinj] at h
 

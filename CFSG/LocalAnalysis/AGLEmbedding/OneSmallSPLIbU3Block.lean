@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbBlock
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.J3MSideDefs
 
 public section
 namespace CFSG.AGLEmbedding
@@ -89,16 +90,16 @@ theorem D1PhaseThree.commutator_le_centralizer_block (h : D1PhaseThree p P M H R
     have hKF' := hKF _ Lb (barM M (Subgroup.normalizer (S : Set G) ⊓ L)) hL.component h2.1
       h2.2.1 (h.barM_ne_of_isWeakSBlock hL) (ne_inf_normalizer_of_nineThreeTwo h2 (hn1.2 h2)) p
       hp hp5 D hDp hDsup hDcyc hDpart zb hzD hzp hzC (fun W _ hWp hWz => hZ W hWp hWz)
-    obtain ⟨⟨u, hu, hcov⟩, -⟩ := hKF' (barM M X) (barM_le_normalizer_barM hXL) (isPGroup_barM hXp)
+    obtain ⟨⟨u, hu, hcov⟩, -⟩ := hKF' (barM M X) (barM_le_normalizer_barM hXL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp)
     set E₂ := barM M X ⊓ (Lb ⊔ Cb) with hE₂
     have hE₂J : E₂ ≤ barM M (Subgroup.normalizer (S : Set G) ⊓ L) ⊔ Cb := by
       rintro e ⟨⟨⟨x, hxM⟩, hxX, rfl⟩, hxQ⟩
       have hxS : x ∈ Subgroup.normalizer (S : Set G) :=
         (hXK' (Subgroup.mem_subgroupOf.mp hxX)).2
-      exact h.mem_sup_barM_of_mem_sup h84 h86 hD2 hL hxQ (mem_normalizer_barM hxM hxS)
+      exact h.mem_sup_barM_of_mem_sup h84 h86 hD2 hL hxQ (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS)
     have hE₂L : E₂ ≤ Subgroup.normalizer (Lb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
       inf_le_left.trans (barM_le_normalizer_barM hXL)
-    obtain ⟨-, hb⟩ := hKF' E₂ hE₂L ((isPGroup_barM hXp).to_le inf_le_left)
+    obtain ⟨-, hb⟩ := hKF' E₂ hE₂L ((HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp).to_le inf_le_left)
     obtain ⟨v, hv, hcovv⟩ := hb hE₂J (inf_le_left.trans hXD)
     have hupow : u ^ p = 1 := by
       obtain ⟨⟨x, hxM⟩, hxX, rfl⟩ := hu
@@ -129,13 +130,13 @@ theorem D1PhaseThree.commutator_le_centralizer_block (h : D1PhaseThree p P M H R
     omega
   ·
     have hle := hK2 _ Lb (barM M X) p hL.component (Or.inl h4.2.2.1) hp hp5
-      (barM_le_normalizer_barM hXL) (isPGroup_barM hXp)
+      (barM_le_normalizer_barM hXL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp)
     rw [← relIndex_blockCentralizer_eq hXM, ← hC, hC0, Subgroup.relIndex_bot_left, hXcard] at hle
     have : p < p ^ 3 := lt_of_le_of_lt (Nat.le_self_pow (by norm_num) p) hpp
     omega
   ·
     have hle := hK2 _ Lb (barM M X) p hL.component (Or.inr h5.2.1) hp hp5
-      (barM_le_normalizer_barM hXL) (isPGroup_barM hXp)
+      (barM_le_normalizer_barM hXL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hXp)
     rw [← relIndex_blockCentralizer_eq hXM, ← hC, hC0, Subgroup.relIndex_bot_left, hXcard] at hle
     have : p < p ^ 3 := lt_of_le_of_lt (Nat.le_self_pow (by norm_num) p) hpp
     omega

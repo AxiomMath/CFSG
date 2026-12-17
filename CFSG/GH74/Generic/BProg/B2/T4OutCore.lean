@@ -5,6 +5,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 
 public section
 
@@ -100,16 +107,6 @@ theorem two_ne_zero_of_charP {K : Type*} [Field K] {p : ℕ} [CharP K p] (hp : p
   rw [CharP.cast_eq_zero_iff K p] at h2
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
 
-theorem two_ne_zero_of_odd_card {K : Type*} [Field K] [Finite K] (h : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  intro h2
-  have : Fintype K := Fintype.ofFinite K
-  have hc : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
-  have h3 : ringChar K = 2 := ringChar.eq K 2
-  have h4 : Even (Fintype.card K) := Nat.even_iff.mpr (FiniteField.even_card_iff_char_two.mp h3)
-  rw [Nat.card_eq_fintype_card] at h
-  exact (Nat.not_even_iff_odd.mpr h) h4
-
 section Linear
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix
@@ -117,18 +114,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 variable {K : Type} [Field K] {n : ℕ}
 
-
-theorem det_inverseTranspose (A : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose A) =
-      (GeneralLinearGroup.det A)⁻¹ := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose,
-    Matrix.det_transpose, ← GeneralLinearGroup.val_det_apply, map_inv]
-
-theorem conjAut_mem_inner_of_det {C : GL (Fin n) K} {y : Kˣ}
-    (hC : GeneralLinearGroup.det C = y ^ n) :
-    conjAut n K C ∈ (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range :=
-  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_mem_range_conj_of_det_eq_pow hC
 
 variable [Finite K]
 
@@ -164,11 +149,11 @@ theorem exists_conj_det (hn : 3 ≤ n) (hK2 : (2 : K) ≠ 0) (g : MulAut (projec
 theorem linear_commutator_inner_four (hK : Nat.card K % 4 = 3) (α β : MulAut (projectiveSL 4 K)) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : projectiveSL 4 K →* MulAut (projectiveSL 4 K)).range := by
   have hodd : Odd (Nat.card K) := by rw [Nat.odd_iff]; omega
-  have hK2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have hK2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have htrans := standard_automorphism_transport (K := K) (n := 4)
   obtain ⟨-, -, -, hδδ, -, hδf, -⟩ := standard_automorphism_transport (K := K) (n := 4)
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcommK : ∀ σ τ : K ≃+* K, σ * τ = τ * σ := fun σ τ =>
     (IsCyclic.isMulCommutative (α := K ≃+* K)).is_comm.comm σ τ
   have hff : ∀ σ τ : K ≃+* K, Commute (fieldAut 4 K σ) (fieldAut 4 K τ) := by
@@ -313,18 +298,6 @@ theorem exists_conj_det_unitary [Finite K] (hK2 : (2 : K) ≠ 0) (hn : 3 ≤ n)
       coe_primeFormFieldU, det_glAut, hφ, mul_comm (GeneralLinearGroup.det (B : GL (Fin n) K)),
       mul_inv_cancel_right]
 
-theorem commutator_mem_primeFormD' (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2))
-    (α β : MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))) :
-    α * β * α⁻¹ * β⁻¹ ∈ primeFormD h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
-  have : Finite K := h.finite
-  have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic h.prime K h.card).2
-  obtain ⟨-, -, -, -, -, -, -, hFker, -, -, -⟩ :=
-    unitary_prime_form_full_semilinear_realization h isPrimeFormGram_one hn hq
-  set F := primeFormFieldFactor h (isPrimeFormGram_one (n := n) (K := K)) hn hq
-  rw [← hFker, MonoidHom.mem_ker, map_mul F, map_mul F, map_mul F, map_inv F, map_inv F,
-    (IsCyclic.isMulCommutative (α := K ≃+* K)).is_comm.comm (F α) (F β), mul_inv_cancel_right,
-    mul_inv_cancel]
-
 theorem unitary_commutator_inner_four (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
     (α β : MulAut (primeFormP h ((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K))) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : primeFormP h ((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) →*
@@ -416,28 +389,6 @@ section Models
 
 open CFSG.ComponentClassification
 
-theorem commutator_inner_of_mulEquiv {J P : Type*} [Group J] [Group P] (e : J ≃* P)
-    (hP : ∀ α β : MulAut P, α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : P →* MulAut P).range)
-    (α β : MulAut J) : α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : J →* MulAut J).range := by
-  have h1 := hP (MulAut.congr e α) (MulAut.congr e β)
-  rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul] at h1
-  have h2 : MulAut.congr e (α * β * α⁻¹ * β⁻¹) ∈ (OuterAutomorphisms.inner J).map (MulAut.congr e).toMonoidHom := by
-    rw [OuterAutomorphisms.inner_map_congr]
-    exact h1
-  obtain ⟨y, hy, hyeq⟩ := h2
-  have h3 : y = α * β * α⁻¹ * β⁻¹ := (MulAut.congr e).injective hyeq
-  rw [← h3]
-  exact hy
-
-theorem congr_mem_commutator {J P : Type*} [Group J] [Group P] (e : J ≃* P) {a : MulAut J}
-    (ha : a ∈ commutator (MulAut J)) : MulAut.congr e a ∈ commutator (MulAut P) :=
-  mem_of_commutator_mem
-    (S := (commutator (MulAut P)).comap (MulAut.congr e).toMonoidHom) (fun x y => by
-      rw [Subgroup.mem_comap]
-      change MulAut.congr e (x * y * x⁻¹ * y⁻¹) ∈ commutator (MulAut P)
-      rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← commutatorElement_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)) ha
-
 theorem inner_of_involution_of_mulEquiv {J P : Type*} [Group J] [Group P] (e : J ≃* P)
     (hP : ∀ a : MulAut P, a ∈ commutator (MulAut P) → a ^ 2 = 1 →
       a ∈ (MulAut.conj : P →* MulAut P).range)
@@ -453,14 +404,6 @@ theorem inner_of_involution_of_mulEquiv {J P : Type*} [Group J] [Group P] (e : J
   rw [← h3]
   exact hy
 
-theorem stated_PSL {J : Type} [Group J] {n p f : ℕ} (h : CFSG.Blueprint.LieModel J .PSL n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel J .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem stated_PSU {J : Type} [Group J] {n p f : ℕ} (h : CFSG.Blueprint.LieModel J .PSU n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel J .PSU n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 end Models
 
 
@@ -468,14 +411,6 @@ section ModelLemmas
 
 open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
-
-theorem linear_model {J : Type} [Group J] {n p f : ℕ} (hL : LieModel J .PSL n p f) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ^ f ∧
-      Nonempty (J ≃* LinearFlag.projectiveSL n F) := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := stated_PSL hL
-  exact ⟨F, inferInstance, inferInstance, hF, ⟨e.trans
-    ((projectiveSpecialLinearGroupEquivStatedProj n F).symm.trans
-      (LinearCover.projectiveSpecialLinearEquivProjectiveSL n F))⟩⟩
 
 theorem primeForm_model {J : Type} [Group J] {n p f : ℕ} (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2))
     (hL : LieModel J .PSU n p f) :
@@ -490,20 +425,20 @@ theorem primeForm_model {J : Type} [Group J] {n p f : ℕ} (hn : 3 ≤ n) (hq : 
 theorem commutator_inner_of_psl4 {J : Type} [Group J] {p f : ℕ} (hq : p ^ f % 4 = 3)
     (hL : LieModel J .PSL 4 p f) (α β : MulAut J) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : J →* MulAut J).range := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := linear_model hL
-  exact commutator_inner_of_mulEquiv e (fun a b => linear_commutator_inner_four (by rw [hF]; exact hq) a b) α β
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
+  exact commutator_mem_inn_of_mulEquiv e (fun a b => linear_commutator_inner_four (by rw [hF]; exact hq) a b) α β
 
 theorem commutator_inner_of_psu4 {J : Type} [Group J] {p f : ℕ} (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
     (hL : LieModel J .PSU 4 p f) (α β : MulAut J) :
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : J →* MulAut J).range := by
   obtain ⟨K, _, h, ⟨e⟩⟩ := primeForm_model (n := 4) (by norm_num)
     (fun hh => absurd hh.1 (by norm_num)) hL
-  exact commutator_inner_of_mulEquiv e (fun a b => unitary_commutator_inner_four h hp2 hq a b) α β
+  exact commutator_mem_inn_of_mulEquiv e (fun a b => unitary_commutator_inner_four h hp2 hq a b) α β
 
 theorem inner_of_involution_psl5 {J : Type} [Group J] {p f : ℕ} (hL : LieModel J .PSL 5 p f)
     {a : MulAut J} (ha : a ∈ commutator (MulAut J)) (ha2 : a ^ 2 = 1) :
     a ∈ (MulAut.conj : J →* MulAut J).range := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := linear_model hL
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   exact inner_of_involution_of_mulEquiv e (fun b hb hb2 => linear_involution_inner_five hb hb2) ha ha2
 
 theorem inner_of_involution_psu5 {J : Type} [Group J] {p f : ℕ} (hL : LieModel J .PSU 5 p f)

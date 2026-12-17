@@ -11,6 +11,8 @@ import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscT7AHyp51Cases
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem sq_gen : ∀ a ∈ ({z, L.u, L.t} : Set G), a * a = 1 := by
   rintro a (rfl | rfl | rfl)
   · exact L.hK₁z.sq
   · exact L.hu2
-  · exact (isCentralInvolution_of_isClassicalMember L.hJt).sq
+  · exact (IsClassicalMember.isCentralInvolution L.hJt).sq
 
 theorem mem_modOdd_of_commutes (S : C.Spec) {e : G}
     (heB : e ∈ Subgroup.closure ({z, L.u, L.t} : Set G)) (he1 : e ≠ 1) (hez : e ≠ z)
@@ -93,8 +95,8 @@ theorem mem_modOdd_of_commutes (S : C.Spec) {e : G}
   have hsq := L.sq_gen
   have hzB : z ∈ B := L.z_mem_B
   have hz1 : z ≠ 1 := C.hKz.ne_one
-  have hcB := ChainFrame.commutes_closure hcg
-  have hsqB : ∀ x ∈ B, x * x = 1 := ChainFrame.sq_closure hsq hcg
+  have hcB := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hcg
+  have hsqB : ∀ x ∈ B, x * x = 1 := sq_closure hsq hcg
   have hesq : e * e = 1 := hsqB e heB
   have hze : z * e = e * z := hcB z hzB e heB
   set F : Subgroup G := Subgroup.closure ({z, e} : Set G) with hF
@@ -135,7 +137,7 @@ theorem generation_z (S : C.Spec) :
       x * y = y * x := by
     rintro i j hij _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     exact C.psi_commute hij a b
-  have ht1 : L.t ≠ 1 := (isCentralInvolution_of_isClassicalMember L.hJt).ne_one
+  have ht1 : L.t ≠ 1 := (IsClassicalMember.isCentralInvolution L.hJt).ne_one
   have hψ : ∀ (j : Fin C.D.card) (k : (compModel C.D j).K), C.psi j k ∈ modOdd z H := by
     intro j k
     have hthrough : j ≠ C.i₁ → C.psi j k ∈ modOdd z H := by
@@ -300,17 +302,17 @@ theorem link_z (S : C.Spec) (hB : C.BigLink) {N : Subgroup G} {w : G} (hN : N �
       rw [this, map_mul, map_mul, map_inv, hyψ]
     have hsq : (y * L.t * y⁻¹) * (y * L.t * y⁻¹) = 1 := by
       have e : (y * L.t * y⁻¹) * (y * L.t * y⁻¹) = y * (L.t * L.t) * y⁻¹ := by group
-      rw [e, (isCentralInvolution_of_isClassicalMember L.hJt).sq]
+      rw [e, (IsClassicalMember.isCentralInvolution L.hJt).sq]
       group
     have hwY : w ∈ exactLayer Ω z :=
       exactCore_le_exactLayer hN (C.involution_mem_exactCore hN hw)
     obtain ⟨o, ho, hwo⟩ := C.exists_conj_of_oddQuotMk_eq hwY hconjY
-      (isCentralInvolution_of_isClassicalMember hw).sq hsq (heq.trans hbar.symm)
+      (IsClassicalMember.isCentralInvolution hw).sq hsq (heq.trans hbar.symm)
     refine ⟨o * y, mul_mem (oddCoreIn_le _ ho) hy, Or.inr ?_⟩
     rw [hwo]
     group
 
-theorem t_sq : L.t * L.t = 1 := (isCentralInvolution_of_isClassicalMember L.hJt).sq
+theorem t_sq : L.t * L.t = 1 := (IsClassicalMember.isCentralInvolution L.hJt).sq
 
 theorem exists_swap_zt (S : C.Spec) (hB : C.BigLink)
     (htrans : ∀ M ∈ Ω, ∃ g : G, conjSub g L.K₁ = M) :
@@ -330,7 +332,7 @@ theorem exists_swap_zt (S : C.Spec) (hB : C.BigLink)
     rwa [e] at h
   obtain ⟨h, hh, hcase⟩ := L.link_z S hB hK''tq (hKcl.conj g₀⁻¹)
   have hhz : h * z * h⁻¹ = z :=
-    conj_eq_of_mem_centralizer_singleton (exactLayer_le_centralizer Ω z hh)
+    t_conj_of_mem_C (exactLayer_le_centralizer Ω z hh)
   rcases hcase with hc | hc
   · exfalso
     have h2 : g₀⁻¹ * z * g₀⁻¹⁻¹ = z := hc.trans hhz

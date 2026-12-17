@@ -119,8 +119,8 @@ theorem eq_one_of_fix (g : Gu) (hg : g ^ 9 = 1) {W : Submodule F4 (Fin 6 → F4)
   have hg2 : g ^ 2 = 1 := by
     apply Subtype.ext
     apply Units.ext
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Subgroup.coe_pow, Units.val_pow_eq_pow_val, pow_two,
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Subgroup.coe_pow, Units.val_pow_eq_pow_val, pow_two,
       ← Matrix.mulVec_mulVec, ← hM, h2, OneMemClass.coe_one, Units.val_one, Matrix.one_mulVec]
   calc g = g ^ 9 * ((g ^ 2) ^ 4)⁻¹ := by group
     _ = 1 := by rw [hg, hg2, one_pow, inv_one, one_mul]

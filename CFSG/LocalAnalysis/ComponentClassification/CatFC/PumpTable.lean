@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpClause1
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpClause3
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpClause5
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpBridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +31,7 @@ theorem kgPumpTableT_of_inputs (I : ArmInputs) (hT : EvenOuterTypedInput)
   have hna : ∃ a b : S, a * b ≠ b * a := nonabelian_of_quasisimple hNq
   obtain ⟨D, hD, ⟨eDN⟩⟩ := fixedComponent_of_pump hNle hNq hNsub
   let eq : ↥D ⧸ center ↥D ≃* ↥N ⧸ center ↥N := quotientCenterEquiv eDN
-  have hcZ : Nat.card (center ↥D) = Nat.card (center ↥N) := card_center_equiv eDN
+  have hcZ : Nat.card (center ↥D) = Nat.card (center ↥N) := card_center_congr eDN
   refine ⟨fun hA8 => ?_, fun j hj hA => ?_, fun hHS => ?_, fun hM => ?_, fun hH => ?_,
     fun i hi hL => ?_⟩
   · obtain ⟨e8⟩ := hA8
@@ -49,6 +51,6 @@ theorem kgPumpTableT_of_inputs (I : ArmInputs) (hT : EvenOuterTypedInput)
   · obtain ⟨eH⟩ := hH
     exact (clause4_of_inputs I hna hcat hσ hD).2 ⟨eq.trans eH⟩
   · exact clause5_of_inputs I hT hna hcat hσ hD hi
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eq.symm hL)
+      (LieModel.of_mulEquiv eq.symm hL)
 
 end CFSG.ComponentClassification.CatFC

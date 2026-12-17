@@ -28,7 +28,7 @@ variable {K A F : Type*} [CommSemiring K] [Semiring A] [Algebra K A] [Group F]
         rfl
       map_mul' x y := Subtype.ext (map_mul (rho g) x.val y.val)
       map_add' x y := Subtype.ext (map_add (rho g) x.val y.val)
-      commutes' r := Subtype.ext ((rho g).commutes r) }
+      map_smul' r x := Subtype.ext (map_smul (rho g) r x.val) }
   map_one' := by
     apply AlgEquiv.ext
     intro x

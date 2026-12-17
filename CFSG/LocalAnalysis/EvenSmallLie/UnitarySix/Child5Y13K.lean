@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5Y13D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -81,8 +84,8 @@ theorem nOne_le_normalizer_D₁ (h : Hyp d) (hN : d.D₂ ≤ normalizer (d.D₁ 
 
 theorem nOne_le_normalizer_V₁ (h : Hyp d) (hB : HypB d) (hs : YamadaPar.ElemSec d.D₁ d.V₁) :
     YamadaPar.nOne d.D₁ d.K₁ d.D₂ ≤ normalizer (d.V₁ : Set G) := by
-  refine sup_le (sup_le (fun x hx => YamadaPar.mem_normalizer_of_conj_eq fun v hv => ?_)
-    (fun k hk => YamadaPar.mem_normalizer_of_conj_eq fun v hv => ?_)) (D₂_le_normalizer_V₁ h hB)
+  refine sup_le (sup_le (fun x hx => mem_normalizer_of_forall_conj_eq fun v hv => ?_)
+    (fun k hk => mem_normalizer_of_forall_conj_eq fun v hv => ?_)) (D₂_le_normalizer_V₁ h hB)
   · rw [← hs.central v hv x hx, mul_inv_cancel_right]
   · rw [← mem_centralizer_iff.mp (h.K₁_le_cent_V₁ hk) v hv, mul_inv_cancel_right]
 
@@ -133,7 +136,7 @@ theorem mem_D₁_of_kr (h : Hyp d) (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d
       _ = x * (w⁻¹ * d.t * w * d.t) * d.t⁻¹ * w⁻¹ := by rw [e1]
       _ = x' * d.t := by rw [hx'_def]; group
   have hwN : w ∈ YamadaPar.nOne d.D₁ d.K₁ d.D₂ :=
-    mem_sup_left (mem_sup_left hw : w ∈ d.D₁ ⊔ d.K₁)
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left hw : w ∈ d.D₁ ⊔ d.K₁)
   have hx'N : x' ∈ YamadaPar.nOne d.D₁ d.K₁ d.D₂ := mul_mem hx (inv_mem hwN)
   have hx'D := nOne_le_normalizer_D₁ h hN hx'N
   have hx'V := nOne_le_normalizer_V₁ h hB hs hx'N
@@ -144,7 +147,7 @@ theorem mem_D₁_of_kr (h : Hyp d) (hB : HypB d) (hC : HypC d) (hV : ∀ v ∈ d
       _ = x'⁻¹ * (d.t * x') * x'⁻¹ := by rw [hx't]
       _ = x'⁻¹ * d.t := by group
   have hx'A : x' ∈ normalizer (d.A₁ : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro a ha
     have haD := h.A₁_le_D₁ hB hV ha
     refine mem_A₁_of_comm h hB hV ((mem_normalizer_iff.mp hx'D a).mp haD) ?_

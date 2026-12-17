@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4Defs
 public import CFSG.LocalAnalysis.StandardType.GGTBJF4Roots
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
 
@@ -13,16 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 @[expose] noncomputable def ggTBJRefl (p : ℕ) [Fact p.Prime] (β : Fin 4 → ℤ)
     (w : Fin 4 → ZMod p) : Fin 4 → ZMod p :=
   fun i => w i - ggTBJFun p β w * ggTBJVec p β i
-
-theorem ggTBJ_refl_aux_inv {R : Type} [CommRing R] (a x v : R) : a - x * v - (-x) * v = a := by
-  ring
-
-theorem ggTBJ_refl_aux_sub_eq_self {R : Type} [CommRing R] {a b : R} (h : a - b = a) : b = 0 := by
-  have h' : a + -b = a + 0 := by simpa using h
-  exact neg_eq_zero.mp (add_left_cancel h')
-
-theorem ggTBJ_refl_aux_sub_zero {R : Type} [CommRing R] (a : R) : a - 0 = a := by
-  ring
 
 theorem ggTBJ_reflAut_ofAdd (p : ℕ) [Fact p.Prime] {β : Fin 4 → ℤ}
     (h : ggTBJFun p β (ggTBJVec p β) = 2) (w : Fin 4 → ZMod p) :
@@ -55,7 +48,7 @@ theorem ggTBJ_card_fixed_mul (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) {β : Fin 
     intro h0
     have h2 : ggTBJFun p β (ggTBJVec p β) = 0 := by rw [h0, map_zero]
     rw [h] at h2
-    exact zmod_two_ne_zero hp2 h2
+    exact two_ne_zero_of_ne_two hp2 h2
   have hvi : ∃ i, ggTBJVec p β i ≠ 0 := by
     by_contra hcon
     push Not at hcon
@@ -87,7 +80,7 @@ theorem ggTBJ_card_fixed_mul (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) {β : Fin 
     have h1 := congrArg (fun l : Module.Dual (ZMod p) (Fin 4 → ZMod p) => l (ggTBJVec p β)) h0
     simp only [LinearMap.zero_apply] at h1
     rw [h] at h1
-    exact zmod_two_ne_zero hp2 h1
+    exact two_ne_zero_of_ne_two hp2 h1
   have hsurj : Function.Surjective (ggTBJFun p β) := by
     intro y
     have hx : ∃ x, ggTBJFun p β x ≠ 0 := by

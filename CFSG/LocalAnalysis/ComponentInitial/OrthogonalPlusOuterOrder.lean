@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalEightOuter
 import CFSG.ClassicalInvolution.Orders.Orthogonal
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

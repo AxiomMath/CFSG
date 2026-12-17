@@ -5,6 +5,9 @@ import CFSG.RankThree.GroupTheory.SteinbergCEAlternatingDegreeThirteen
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXAlternatingThreeCycles
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,10 +15,6 @@ namespace CFSG.RankThree.PartOne.HNRed
 
 open Equiv Equiv.Perm Subgroup
 open CFSG.Assembly.RankThreeEven (localRank)
-
-theorem center_conj_eq {K : Type*} [Group K] {z : K} (hz : z ∈ Subgroup.center K) (u : K) :
-    z * u * z⁻¹ = u := by
-  rw [← Subgroup.mem_center_iff.mp hz u, mul_inv_cancel_right]
 
 theorem mem_normalizer_of_mem_center {K : Type*} [Group K] {z : K} (hz : z ∈ Subgroup.center K)
     (S : Subgroup K) : z ∈ Subgroup.normalizer (S : Set K) := by
@@ -97,7 +96,7 @@ theorem exists_two_subgroup_normalized {K A : Type*} [Group K] [Finite K] [Group
     rw [Subgroup.mem_comap]
     exact hVQ (Subgroup.mem_map_of_mem π hv)
   have hVU : V ≤ Subgroup.normalizer (((CFSG.pCore 2 F).map F.subtype : Subgroup K) : Set K) :=
-    hVF.trans (CFSG.RankThree.GroupTheory.normalizer_le_normalizer_map_subtype (CFSG.pCore 2 F))
+    hVF.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.pCore 2 F))
   refine ⟨(CFSG.pCore 2 F).map F.subtype, ?_, ?_, hVU⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ F.subtype_injective]
     exact hU₀
@@ -174,7 +173,7 @@ theorem four_le_twoLocalOddRank_of_three_dvd {G K : Type} [Group G] [Finite G] [
   have hxy : x * y = y * x := Subtype.ext tenKlein_commute
   have hnorm₀ : ∀ i, c₀ i ∈ Subgroup.normalizer (Q₀ : Set (alternatingGroup (Fin 10))) := by
     intro i
-    apply CFSG.RankThree.GroupTheory.mem_normalizer_closure_of_conj_mem
+    apply mem_normalizer_closure
     have hx : x ∈ Q₀ := Subgroup.subset_closure (by simp)
     have hy : y ∈ Q₀ := Subgroup.subset_closure (by simp)
     rintro s (rfl | rfl)

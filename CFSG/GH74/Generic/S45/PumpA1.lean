@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.S45.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup (CentralizerBar x
 omit [Finite G] in
 theorem S45Conf.conj_mem_R (h : S45Conf x K T) {n r : G} (hn : n ∈ normalizer (T : Set G))
     (hr : r ∈ T ⊓ Pre x K) : n * r * n⁻¹ ∈ T ⊓ Pre x K := by
-  have hT' : n * r * n⁻¹ ∈ T := conj_mem_T hn hr.1
+  have hT' : n * r * n⁻¹ ∈ T := conj_mem_of_mem_normalizer' hn hr.1
   refine ⟨hT', ?_⟩
   by_contra hnot
   obtain ⟨g, hg⟩ := (h.fusion _ hT').2 hnot
@@ -48,7 +50,7 @@ theorem S45Conf.mem_orbit_x_iff (h : S45Conf x K T) (y : ↥T) :
       rw [← hf]
       rfl
     rw [hy]
-    exact (h.fusion (n * x * n⁻¹) (conj_mem_T hn h.x_mem)).1 ⟨n, rfl⟩
+    exact (h.fusion (n * x * n⁻¹) (conj_mem_of_mem_normalizer' hn h.x_mem)).1 ⟨n, rfl⟩
   · intro hy
     obtain ⟨n, hn, hnx⟩ := h.exists_conj y.2 hy
     refine ⟨⟨T.normalizerMonoidHom ⟨n, hn⟩, ⟨_, rfl⟩⟩, ?_⟩
@@ -66,7 +68,7 @@ theorem S45Conf.card_orbit_x (h : S45Conf x K T) :
     have h1 : ({y : ↥T | (y : G) ∈ Pre x K} : Set ↥T) =
         (((Pre x K).subgroupOf T : Subgroup ↥T) : Set ↥T) := rfl
     rw [h1, ← Nat.card_coe_set_eq]
-    have h2 := card_subgroupOf_eq (Pre x K) T
+    have h2 := natCard_subgroupOf_eq_inf (Pre x K) T
     rw [inf_comm] at h2
     exact h2.trans h.R_card
   have hT : Nat.card ↥T = 16 := h.card

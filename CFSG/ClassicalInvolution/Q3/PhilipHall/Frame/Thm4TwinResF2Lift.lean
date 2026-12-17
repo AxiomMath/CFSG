@@ -50,7 +50,7 @@ theorem exists_lift_or_exit {n : ℕ} (hT : Thm1RTwinLiftSetBelow n) (hB : Tight
     ⟨(Subgroup.subgroupOfEquivOfLe hKW).trans (hq8 K hK).some⟩
   obtain ⟨S⟩ : Nonempty (Sylow 2 ↥R) := inferInstance
   obtain ⟨hd, hSq⟩ := q8TwinDatum_of_isPGroup hR2 S hut hq8R
-  have htc : tightCore R = R := tightCore_eq_self_of_isPGroup hR2
+  have htc : tightCore R = R := TA3.tightCore_eq_of_pGroup hR2
   have hΩR : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := by
     rw [htc]; exact hypOmegaGen_conjClass_section hΩ hK hKW
   have hAR : AEmpty (CoreAssembly.conjClass (tightCore R)) (tightCore R) := by
@@ -73,7 +73,7 @@ theorem exists_lift_or_exit {n : ℕ} (hT : Thm1RTwinLiftSetBelow n) (hB : Tight
   have hzK : IsUniqueInvolution (tightCore R) t := Q8Datum.isUniqueInvolution_core hd
   have hlift : TightHasLift R t → ∃ L : Subgroup G, IsLiftOf K L z := by
     rintro ⟨L, hRL, hL⟩
-    refine ⟨L.map W.subtype, hz, ?_, F2.isClassicalMember3_map_subtype hWs hL⟩
+    refine ⟨L.map W.subtype, hz, ?_, isClassicalMember3_map_subnormal hWs hL⟩
     have hKR : R.map W.subtype = K := Subgroup.map_subgroupOf_eq_of_le hKW
     rw [← hKR]
     exact Subgroup.map_mono (htc ▸ hRL)

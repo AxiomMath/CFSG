@@ -151,11 +151,11 @@ theorem linJ_equiv_comm {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gr
   have hcen₁ : ∀ m : ↥(StatedSL d₁ D₁), q₁ m = 1 →
       m ∈ Subgroup.center ↥(StatedSL d₁ D₁) := by
     intro m hm
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := D₁) d₁]
+    rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL (K := D₁) d₁]
     exact (QuotientGroup.eq_one_iff m).1 hm
   have hcen₁' : ∀ m : ↥(StatedSL d₁ D₁), m ∈ Subgroup.center ↥(StatedSL d₁ D₁) → q₁ m = 1 := by
     intro m hm
-    rw [CFSG.GH74.L5U5.center_statedSL_eq (F := D₁) d₁] at hm
+    rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL (K := D₁) d₁] at hm
     exact (QuotientGroup.eq_one_iff m).2 hm
   have hιSLinj : Function.Injective ιSL := fun a b hab =>
     Subtype.ext (hιinj (by rw [← hιSL, ← hιSL, hab]))
@@ -190,7 +190,7 @@ theorem linJ_equiv_comm {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : Type} [Gr
     obtain ⟨m, hm⟩ := hρΨ l
     have hqm : q₁ m = 1 := by rw [← hΘ l m hm]; exact hl
     have hmc := hcen₁ m hqm
-    refine mem_center_of_commutator_mem_center hperfJ fun j => ?_
+    refine ggrk_mem_center_of_commutator_mem_center hperfJ fun j => ?_
     apply hρJker
     rw [MonoidHom.mem_ker, map_commutatorElement]
     obtain ⟨m', hm'⟩ := hρΨ j

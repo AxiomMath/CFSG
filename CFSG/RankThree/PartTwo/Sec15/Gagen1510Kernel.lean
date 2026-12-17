@@ -57,10 +57,6 @@ private theorem le_normalizer_of_le_centralizer {B L P : Subgroup G} {c : G}
     P ≤ Subgroup.normalizer (L : Set G) :=
   hPB.trans ((Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcB)).trans hC)
 
-private theorem inf_theta_eq_bot {L P : Subgroup G} (hP3 : IsPGroup 3 P) :
-    P ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ :=
-  Proof1510Steps.inf_eq_bot_of_coprime hP3 (Proof1510Steps.not_three_dvd_card_theta L)
-
 private theorem pow_orderOf_div_three {P L : Subgroup G}
     (hPN : P ≤ Subgroup.normalizer (L : Set G)) (hP3 : IsPGroup 3 P) {g : G} (hgP : g ∈ P)
     (hg1 : g ≠ 1)
@@ -208,7 +204,7 @@ theorem exponent_and_kernel {A L : Subgroup G} {c : G} (h : Sec15R G A c L)
   obtain ⟨-, -, -, hAeq, hC⟩ := setting h hall
   have hPN : P ≤ Subgroup.normalizer (L : Set G) :=
     le_normalizer_of_le_centralizer hcB hP.le hC
-  have hPθ : P ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ := inf_theta_eq_bot hP.isPGroup
+  have hPθ : P ⊓ inSubgroup (aschbacherSolvableCore 3) L = ⊥ := Sec6.Res611E81.inf_theta_eq_bot hP.isPGroup
   have hexp3 : ∀ u ∈ P, u ^ 3 = 1 :=
     pow_three_eq_one hD.mem_partTwoF hAeq hD.sectionCentralizer_eq hD.orderOf_eq hP.isPGroup
       hPN hPθ hAP hcB hP.le hxP hxc hexp

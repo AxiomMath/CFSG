@@ -15,13 +15,6 @@ open CFSG CFSG.RankThree.LocalRank
 
 variable {G : Type*} [Group G]
 
-theorem isElementaryAbelian_of_le {p : ℕ} {A B : Subgroup G} (hA : IsElementaryAbelian p A)
-    (hBA : B ≤ A) : IsElementaryAbelian p B := CFSG.IsElementaryAbelian.of_le hA hBA
-
-theorem mul_comm_of_isElementaryAbelian {p : ℕ} {A : Subgroup G} (hA : IsElementaryAbelian p A)
-    {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val (hA.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem le_assemblyPRank [Finite G] {p : ℕ} (hp : 1 < p) {H E : Subgroup G} (hEH : E ≤ H)
     (hE : IsElementaryAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
     k ≤ CFSG.Assembly.pRank p H := by
@@ -35,16 +28,6 @@ theorem le_assemblyPRank [Finite G] {p : ℕ} (hp : 1 < p) {H E : Subgroup G} (h
 theorem isSylowOf_iff_abg [Finite G] {p : ℕ} [Fact p.Prime] {T K : Subgroup G} :
     IsSylowOf p T K ↔ ABGLocalTools.IsSylowOf p T K :=
   ABGLocalTools.isSylowOf_iff.symm
-
-theorem isSylowOf_of_isSylowIn {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {T K : Subgroup G} (h : DihedralBlueprint.IsSylowIn p T K) : IsSylowOf p T K := by
-  obtain ⟨Q, hQ⟩ := (DihedralBlueprint.isSylowIn_iff_exists_sylow p T K).mp h
-  exact isSylowOf_iff_abg.mpr ⟨Q, hQ⟩
-
-theorem not_dvd_card_inSubgroup_aschbacherSolvableCore [Finite G] {p : ℕ} (hp : p.Prime)
-    (H : Subgroup G) : ¬ p ∣ Nat.card (inSubgroup (aschbacherSolvableCore p) H) := by
-  rw [inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp]
-  exact RankThreeEvenClassification.Helpers.thetaCoreOf_prime_complement p hp H
 
 theorem le_normalizer_inSubgroup_aschbacherSolvableCore (p : ℕ) (H : Subgroup G) :
     H ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore p) H : Set G) :=

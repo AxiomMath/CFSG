@@ -1,12 +1,12 @@
 
 module
 
-public import CFSG.Sporadic.HNOddCore.CCheckBase
 public import CFSG.Sporadic.HNOddCore.InvArrays
 public import Certificates.Data.CFSGNative.ONSchreier.Tools
-public meta import CFSG.Sporadic.HNOddCore.CCheckBase
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
+public import CFSG.Sporadic.HNOddCore.CCheckInputs
+public meta import CFSG.Sporadic.HNOddCore.CCheckInputs
 
 public section
 

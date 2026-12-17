@@ -15,6 +15,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,45 +50,7 @@ theorem exists_noncomm_of_isSimpleGroup_of_card_nine {S : Type*} [Group S] [IsSi
     have := card_le_card_group E
     omega
 
-theorem center_eq_bot_of_isSimpleGroup_of_noncomm {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((mem_center_iff.mp (h ▸ mem_top b)) a)
-
-theorem isQuasisimple_of_isSimpleGroup_of_noncomm {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  have hc : center S = ⊥ := center_eq_bot_of_isSimpleGroup_of_noncomm hnab
-  let e : S ⧸ center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hcomm : commutator S = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have hmem : ⁅a, b⁆ ∈ commutator S := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hmem
-      exact hmem
-    · exact h
-  refine ⟨Group.isPerfect_def.mpr hcomm, ?_, ?_⟩
-  · exact @MulEquiv.isSimpleGroup _ _ _ _ ‹IsSimpleGroup S› e
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
-
 variable {G : Type} [Group G]
-
-theorem map_conj_eq_self_of_mem {E : Subgroup G} {t : G} (ht : t ∈ E) :
-    E.map (MulAut.conj t).toMonoidHom = E := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact E.mul_mem (E.mul_mem ht hy) (E.inv_mem ht)
-  · intro hx
-    refine ⟨t⁻¹ * x * t, E.mul_mem (E.mul_mem (E.inv_mem ht) hx) ht, ?_⟩
-    change t * (t⁻¹ * x * t) * t⁻¹ = x
-    group
 
 theorem unitary_three_field_three_local_Sylow_normalization [Finite G] (hG : IsSimpleGroup G)
     (hnonab : ∃ a b : G, a * b ≠ b * a) (hqtke : QuasithinUnique.quasithinIsQTKECat G)
@@ -141,7 +107,7 @@ theorem unitary_three_field_three_local_Sylow_normalization [Finite G] (hG : IsS
   let e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* ↥A :=
     ((QuotientGroup.quotientMulEquivOfEq hfker.symm).trans
       (QuotientGroup.quotientKerEquivRange f)).trans (MulEquiv.subgroupCongr hfrange)
-  have hLsimple : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := isSimpleGroup_of_lieModel_PSU hU3
+  have hLsimple : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := OddStandard.SmallF3.Omega.l515S_simple_of_u33 hU3
   have hAsimple : IsSimpleGroup ↥A := e.symm.isSimpleGroup
   obtain ⟨⟨E9, hE9e, hE9c⟩, -⟩ := unitary_three_field_three_elementary_nine_subgroup hU3
   have hE9A : IsElementaryAbelian 3 (E9.map e.toMonoidHom) := by
@@ -154,10 +120,10 @@ theorem unitary_three_field_three_local_Sylow_normalization [Finite G] (hG : IsS
   have hArank : 2 ≤ CFSG.pRank 3 ↥A :=
     le_csSup (SteinbergBM.bddAbove_pRank_set (X := ↥A) (by norm_num))
       ⟨_, hE9A, by rw [hE9Ac]; norm_num⟩
-  have hAZ : center ↥A = ⊥ := center_eq_bot_of_isSimpleGroup_of_noncomm hAnab
+  have hAZ : center ↥A = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hAnab
   have hAcomp : CFSG.IsComponent A :=
-    ⟨isQuasisimple_of_isSimpleGroup_of_noncomm hAnab,
-      A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hAc)⟩
+    ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hAnab,
+      IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hAc)⟩
   have hcore := QuasithinUnique.qtkeCore_of_cat hnonab hqtke
   have hEsqtk := hcore.1 E hQ1
   have hE3 : CFSG.pRank 3 ↥E ≤ 2 := hEsqtk.1 3 Nat.prime_three (by norm_num)
@@ -183,7 +149,7 @@ theorem unitary_three_field_three_local_Sylow_normalization [Finite G] (hG : IsS
     set L' := L.map (MulAut.conj t).toMonoidHom with hL'
     have hL'c : L' ∈ cComp E := by
       have h1 := cComp_map_mulEquiv (MulAut.conj t) hLc'
-      rwa [map_conj_eq_self_of_mem htE] at h1
+      rwa [ggRCS_map_conj_eq_of_mem htE] at h1
     have hL'img : (L'.subgroupOf E).map π ∈ cComp (⊤ : Subgroup X) := hbij.mapsTo hL'c
     have hle : (L'.subgroupOf E).map π ≤ A := by
       rintro _ ⟨y, hy, rfl⟩

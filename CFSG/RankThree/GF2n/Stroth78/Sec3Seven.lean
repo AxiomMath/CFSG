@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.OrthoF2Fixed
 import CFSG.RankThree.GF2n.Stroth78.Sec2SixteenReverse
 import CFSG.RankThree.GF2n.Stroth78.Sec2Seventeen
 public import CFSG.RankThree.GF2n.Stroth78.Sec3LbarBound
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -164,7 +165,7 @@ theorem Sec3Hyp.eq_zero_or_eq_aVec_of_fix {S : Setting z E F} {a : G} {w : ℕ}
   · exact Or.inr hva
   have hspan : v ∉ (ZMod 2) ∙ aVec S h.mem_Q := by
     intro hm
-    rcases CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff.mp hm with h0 | ha
+    rcases mem_span_singleton_iff.mp hm with h0 | ha
     · exact hv0 h0
     · exact hva ha
   obtain ⟨r, -, hfixr, hqr, hspanr⟩ :=
@@ -202,7 +203,7 @@ theorem Sec3Hyp.not_forall_Lbar_fix_commSpace {S : Setting z E F} {a : G} {w : �
     intro v hv
     have hfix : ∀ ℓ ∈ Lbar S a, rhoLin S ℓ v = v := fun ℓ hℓ => hall ℓ hℓ v hv
     have hq : qS S v = 0 := htype.2.2.2.2 v hv
-    exact CFSG.LargeExtraspecial.OrthoF2.mem_span_singleton_iff.mpr
+    exact mem_span_singleton_iff.mpr
       (Sec3Hyp.eq_zero_or_eq_aVec_of_fix h hT hfix hq)
   have hdim2 : finrank (ZMod 2) (commSpace (rhoLin S α)) = 2 := htype.2.2.2.1
   have hdim1 : finrank (ZMod 2) ((ZMod 2) ∙ aVec S h.mem_Q) = 1 :=

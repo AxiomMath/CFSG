@@ -18,23 +18,11 @@ section Component
 
 variable {B : Type*} [Group B]
 
-theorem isSubnormal_subgroupOf_unary {Y A : Subgroup B} (h : IsSubnormal A Y) :
-    (A.subgroupOf Y).IsSubnormal := by
-  have h1 := CFSG.ClassicalInvolution.isSubnormal_subgroupOf h Y
-  rw [Subgroup.subgroupOf_self] at h1
-  exact (CFSG.Adapters.isSubnormal_top_iff _).1 h1
-
-theorem isQuasisimple_open_of_mulEquiv {A C : Type*} [Group A] [Group C] (e : A ≃* C)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple C :=
-  CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple
-    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
-      ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native A).1 h))
-
 theorem commute_of_isSubnormal_of_isQuasisimple {Y A N : Subgroup B} [Finite Y]
     (hA : CFSG.Open.IsQuasisimple A) (hAY : IsSubnormal A Y) (hNY : IsSubnormal N Y)
     (hsolv : Group.IsSolvable N) : ∀ n ∈ N, ∀ a ∈ A, n * a = a * n := by
-  have hAle : A ≤ Y := CFSG.ClassicalInvolution.isSubnormal_le hAY
-  have hNle : N ≤ Y := CFSG.ClassicalInvolution.isSubnormal_le hNY
+  have hAle : A ≤ Y := IsSubnormal.le hAY
+  have hNle : N ≤ Y := IsSubnormal.le hNY
   have hAq : CFSG.IsQuasisimple (A.subgroupOf Y) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hAle).symm
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native A).1 hA)
@@ -82,7 +70,7 @@ variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k
 theorem orbitGroup_isSubnormal (J' : Set.range D.classOrbit) :
     IsSubnormal (D.withOrbit J').orbitGroup
       (D.totalFixedGroup.map (adjointGroup τ k).subtype) := by
-  have h1 := CFSG.ComponentClassification.Components.chain_map (adjointGroup τ k).subtype
+  have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (adjointGroup τ k).subtype
     (CFSG.ClassicalInvolution.ModelFacts.isSubnormal_orbitGroupC_totalFixedGroup D J')
   rwa [OrthogonalSemilinearFixedRootDatum.orbitGroupC,
     Subgroup.map_subgroupOf_eq_of_le (D.withOrbit J').orbitGroup_le_adjointGroup] at h1
@@ -100,7 +88,7 @@ theorem orbitGroup_eq_bot_or_isQuasisimple (h3 : 3 < D.q) (J' : Set.range D.clas
     rw [h, Subgroup.mem_bot] at hx'
     exact Subgroup.mem_bot.2 (congrArg Subtype.val hx')
   · right
-    exact isQuasisimple_open_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) h
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hle) h
 
 theorem derivedSeries_two_eq_bot_of_datum (h3 : 3 < D.q) {Xh X₀ : Subgroup (ModGL τ k)}
     (u : ModGL τ k) (hX : D.totalFixedGroup.map (adjointGroup τ k).subtype = Xh)
@@ -112,10 +100,10 @@ theorem derivedSeries_two_eq_bot_of_datum (h3 : 3 < D.q) {Xh X₀ : Subgroup (Mo
     (hodd : IsOddGenerated N) : Subgroup.derivedSeries ↥N 2 = ⊥ := by
   classical
   have hq4 : 4 ≤ D.q := h3
-  have hNY : N ≤ Y := CFSG.ClassicalInvolution.isSubnormal_le hNs
+  have hNY : N ≤ Y := IsSubnormal.le hNs
   have hNX : N ≤ X₀ := le_of_isOddGenerated_of_sq_mem hodd fun y hy => hY2 y (hNY hy)
   have hZY : IsSubnormal (X₀ ⊓ Y) Y := by
-    refine CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf inf_le_right
+    refine Quasithin.A3.subnormal_of_normal inf_le_right
       ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact ⟨hYn _ g.2 _ hn.1, Y.mul_mem (Y.mul_mem g.2 hn.2) (Y.inv_mem g.2)⟩
@@ -130,15 +118,15 @@ theorem derivedSeries_two_eq_bot_of_datum (h3 : 3 < D.q) {Xh X₀ : Subgroup (Mo
       rwa [hconj] at h1
     have hC₀Z : IsSubnormal ((D.withOrbit J').orbitGroup.map (MulAut.conj u).toMonoidHom)
         (X₀ ⊓ Y) := by
-      have h1 := CFSG.ClassicalInvolution.isSubnormal_inf hC₀sub Y
+      have h1 := IsSubnormal.inf hC₀sub Y
       rwa [inf_eq_left.mpr (hCY J')] at h1
     have hC₀Y : IsSubnormal ((D.withOrbit J').orbitGroup.map (MulAut.conj u).toMonoidHom) Y :=
-      CFSG.ClassicalInvolution.isSubnormal_trans hC₀Z hZY
+      IsSubnormal.trans hC₀Z hZY
     rcases orbitGroup_eq_bot_or_isQuasisimple D h3 J' with hbot | hqs
     · rw [hbot, Subgroup.mem_bot] at ha
       subst ha
       simp
-    · have hqs' := isQuasisimple_open_of_mulEquiv
+    · have hqs' := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
         ((D.withOrbit J').orbitGroup.equivMapOfInjective (MulAut.conj u).toMonoidHom
           (MulAut.conj u).injective) hqs
       exact commute_of_isSubnormal_of_isQuasisimple hqs' hC₀Y hNs hsolv n hn _

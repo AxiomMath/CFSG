@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalCover
 import CFSG.LocalAnalysis.StandardType.GGL45FixA2Arith
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -62,7 +63,7 @@ theorem ggFieldOtherC9Label_exc_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     obtain ⟨⟨-, hpn, hD⟩, ⟨hE1, hE2⟩, hE3⟩ := hc
     have h3 : p ≠ 3 := by
       rintro rfl
-      rcases ggThree_dvd_two_pow_sub_or_add n with h | h
+      rcases ltqS1_three_dvd n with h | h
       · exact hE1 rfl h
       · exact hE3 rfl h
     have h5 : 5 ≤ p := by omega
@@ -85,7 +86,7 @@ theorem ggFieldOtherC9Label_exc_cover {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     refine ⟨hpn, ?_, hm⟩
     have h3 : p ≠ 3 := by
       rintro rfl
-      have h2 := even_iff_two_dvd.mp ((gffa2_three_dvd_pow_sub_one_iff n).mp hm)
+      have h2 := even_iff_two_dvd.mp ((ggNbrLSide_three_dvd_two_pow_sub_one_iff n).mp hm)
       exact h6 rfl (by omega)
     omega
   case twF4 =>

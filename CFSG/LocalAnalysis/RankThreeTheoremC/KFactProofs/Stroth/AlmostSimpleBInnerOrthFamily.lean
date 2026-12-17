@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerOrth
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentOrthModel
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerUnitaryFamily
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,26 +29,6 @@ theorem OddPCoreInClosure.of_inf_of_conj_mem {G : Type*} [Group G] [Finite G] {p
   exact OddPCoreInClosure.of_mulEquiv (Subgroup.subgroupOfEquivOfLe inf_le_left)
     (OddPCoreInClosure.of_normal hp ((U ⊓ N).subgroupOf U) h)
 
-theorem conj_mem_commutator_of_mem {G : Type*} [Group G] (O : Subgroup G) {u : G} (hu : u ∈ O)
-    {n : G} (hn : n ∈ ⁅O, O⁆) : u * n * u⁻¹ ∈ ⁅O, O⁆ := by
-  refine Subgroup.closure_induction (p := fun n _ => u * n * u⁻¹ ∈ ⁅O, O⁆) ?_ ?_ ?_ ?_ hn
-  · rintro _ ⟨a, ha, b, hb, rfl⟩
-    have e : u * ⁅a, b⁆ * u⁻¹ = ⁅u * a * u⁻¹, u * b * u⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (O.mul_mem (O.mul_mem hu ha) (O.inv_mem hu))
-      (O.mul_mem (O.mul_mem hu hb) (O.inv_mem hu))
-  · simp
-  · intro x y _ _ hx hy
-    have e : u * (x * y) * u⁻¹ = (u * x * u⁻¹) * (u * y * u⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hy
-  · intro x _ hx
-    have e : u * x⁻¹ * u⁻¹ = (u * x * u⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
-
 end Generic
 
 section Orth
@@ -70,7 +51,7 @@ theorem pClosureOdd_orthDerived (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (h
   have hC := oddPCoreInClosure_isometryCentralizer hx hp hp2
   have hO : ∀ u ∈ isometryCentralizer Q (x : V ≃ₗ[K] V), ∀ n ∈ orthDerived Q,
       u * n * u⁻¹ ∈ orthDerived Q :=
-    fun u hu n hn => conj_mem_commutator_of_mem _ (Subgroup.mem_inf.1 hu).1 hn
+    fun u hu n hn => conj_commutator_mem _ (Subgroup.mem_inf.1 hu).1 hn
   have hCN := OddPCoreInClosure.of_inf_of_conj_mem hp _ _ hO hC
   have heq : orthDerived Q ⊓ Subgroup.centralizer ({(x : V ≃ₗ[K] V)} : Set (V ≃ₗ[K] V)) =
       isometryCentralizer Q (x : V ≃ₗ[K] V) ⊓ orthDerived Q := by

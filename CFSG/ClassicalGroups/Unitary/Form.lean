@@ -431,3 +431,134 @@ theorem exists_iso_perp (hσ : IsUnitaryInvolution σ) {a b : Fin n → K} (ha0 
     simp
 
 end CFSG.ClassicalGroups.Unitary
+
+end
+
+namespace CFSG.RankThree.PartOne.KCOrthogonal
+open CFSG.ClassicalGroups.Unitary
+open CFSG.LieType.Universal.Unitary
+
+public theorem herm_mulVec_left {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ}
+    (M : Matrix (Fin n) (Fin n) F) (a y : Fin n → F) :
+    herm σ (M.mulVec a) y = herm σ a ((conjTr σ M).mulVec y) := by
+  simp only [herm, Matrix.mulVec, dotProduct, conjTr, Matrix.transpose_apply, Matrix.map_apply,
+    map_sum, map_mul, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+end CFSG.RankThree.PartOne.KCOrthogonal
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+open Matrix
+open CFSG.LieType.Universal.Unitary
+variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ} {P : Matrix (Fin n) (Fin n) K}
+
+public theorem mul_conjTr_self (hP : conjTr σ P * P = 1) : P * conjTr σ P = 1 :=
+  mul_eq_one_comm.mp hP
+
+end CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG
+open CFSG.LieType.Universal.Unitary
+open CFSG.ClassicalGroups.Unitary
+variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
+
+omit [CharP F 2] in
+public theorem betaU_det_SUid (g : SUid σ 6) :
+    ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).det = 1 :=
+  ((CFSG.ClassicalGroups.Unitary.mem_SUid_iff σ).mp g.2).1
+
+end CFSG.RankThree.GF2n.Smith81
+
+namespace CFSG.StandardType.QTwo
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+
+public lemma p9uUOdd_conjTr_diagonal {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
+    (d : Fin n → K) :
+    conjTr (unitaryInvolution K 2 1) (Matrix.diagonal d) =
+      Matrix.diagonal (fun i => unitaryInvolution K 2 1 (d i)) := by
+  ext i j
+  by_cases h : i = j
+  · subst h
+    simp only [conjTr, Matrix.transpose_apply, Matrix.map_apply, Matrix.diagonal_apply_eq]
+  · simp only [conjTr, Matrix.transpose_apply, Matrix.map_apply,
+      Matrix.diagonal_apply_ne _ h, Matrix.diagonal_apply_ne _ (Ne.symm h), map_zero]
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
+open Matrix
+open CFSG.ClassicalGroups.Unitary
+open CFSG.LieType.Universal.Unitary
+variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
+
+public theorem herm_eq_zero_of_eigen_mat {M : Matrix (Fin n) (Fin n) K} (hM : conjTr σ M * M = 1)
+    {v w : Fin n → K} {a b : K} (hv : M *ᵥ v = a • v) (hw : M *ᵥ w = b • w)
+    (hab : σ a * b ≠ 1) : herm σ v w = 0 := by
+  have h := herm_mulVec (σ := σ) M v w
+  rw [hM, one_mulVec, hv, hw, herm_smul_left, herm_smul_right, ← mul_assoc] at h
+  have h' : (σ a * b - 1) * herm σ v w = 0 := by linear_combination h
+  exact (mul_eq_zero.mp h').resolve_left (sub_ne_zero.mpr hab)
+
+end CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
+
+namespace CFSG.ClassicalGroups.Unitary
+variable {K : Type*} [Field K] {σ : K ≃+* K} {m : ℕ} [NeZero m]
+
+omit [NeZero m] in
+public theorem _root_.CFSG.LieType.SeitzGeneration.Centers.herm_sum_left {ι : Type*} (s : Finset ι) (f : ι → Fin m → K) (y : Fin m → K) :
+    herm σ (∑ i ∈ s, f i) y = ∑ i ∈ s, herm σ (f i) y := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_left, ih]
+
+end CFSG.ClassicalGroups.Unitary
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+open CFSG.ClassicalGroups.Unitary
+variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
+
+public theorem herm_sum_right {ι : Type*} (s : Finset ι) (x : Fin n → K) (f : ι → Fin n → K) :
+    herm σ x (∑ i ∈ s, f i) = ∑ i ∈ s, herm σ x (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_right, ih]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+open CFSG.ClassicalGroups.Unitary
+variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
+
+public theorem herm_sum_left {ι : Type*} (s : Finset ι) (f : ι → Fin n → K) (y : Fin n → K) :
+    herm σ (∑ i ∈ s, f i) y = ∑ i ∈ s, herm σ (f i) y := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_left, ih]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.TorusU
+open CFSG.ClassicalGroups.Unitary
+variable {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ} {p : ℕ} {ζ : K} {S : (Fin n → K) →ₗ[K] (Fin n → K)}
+
+public theorem herm_eq_zero_of_eigen (hζ : IsPrimitiveRoot ζ p) (hp : 0 < p) (hσζ : σ ζ = ζ⁻¹)
+    (hS : ∀ x y, herm σ (S x) (S y) = herm σ x y) {x y : Fin n → K} {i i' : ℕ} (hi : i < p)
+    (hi' : i' < p) (hne : i ≠ i') (hx : S x = ζ ^ i • x) (hy : S y = ζ ^ i' • y) :
+    herm σ x y = 0 := by
+  have h1 := hS x y
+  rw [hx, hy, herm_smul_left, herm_smul_right, map_pow, hσζ] at h1
+  by_contra h0
+  have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne'
+  have h2 : ζ ^ i' * herm σ x y = ζ ^ i * herm σ x y := by
+    have h3 : ζ ^ i * (ζ⁻¹ ^ i * (ζ ^ i' * herm σ x y)) = ζ ^ i * herm σ x y := by rw [h1]
+    rwa [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hζ0, one_pow, one_mul] at h3
+  exact hne (hζ.pow_inj hi' hi (mul_right_cancel₀ h0 h2)).symm
+
+end CFSG.LocalAnalysis.RankFourTheoremC.TorusU

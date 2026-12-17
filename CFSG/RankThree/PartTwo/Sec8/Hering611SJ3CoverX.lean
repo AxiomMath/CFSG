@@ -2,30 +2,15 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SCovX
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SJ3Cov
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec8.Hering611
 
 open CFSG.AGLEmbedding.KFactProofs.J3Sylow
-
-private theorem card_comap_mk' {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
-    (U : Subgroup (X ⧸ N)) :
-    Nat.card (U.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card U := by
-  have h1 := Subgroup.card_mul_index (U.comap (QuotientGroup.mk' N))
-  rw [Subgroup.index_comap_of_surjective U (QuotientGroup.mk'_surjective N)] at h1
-  have h2 := Subgroup.card_mul_index U
-  have h3 := Subgroup.card_mul_index N
-  have hU0 : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hU0)
-  rw [h1, ← h3, Subgroup.index_eq_card, ← h2]
-  ring
-
-private theorem pow_three_eq_one_of_mem {X : Type*} [Group X] {Z : Subgroup X}
-    (hZ3 : Nat.card Z = 3) {z : X} (hz : z ∈ Z) : z ^ 3 = 1 := by
-  have h0 := pow_card_eq_one' (G := Z) (x := ⟨z, hz⟩)
-  rw [hZ3] at h0
-  simpa using congrArg Subtype.val h0
 
 private theorem coverX_of_lift {X : Type} [Group X] [Finite X] {Z : Subgroup X} [Z.Normal]
     (hZc : Z ≤ Subgroup.center X) (hZ3 : Nat.card Z = 3)
@@ -83,9 +68,9 @@ private theorem coverX_of_lift {X : Type} [Group X] [Finite X] {Z : Subgroup X} 
       exact hF.R_elem.2 _ (Subgroup.mem_comap.mp hx)
     exact (hker _).mp h1
   have hcardT : Nat.card (Tb.comap (QuotientGroup.mk' Z)) = 729 := by
-    rw [card_comap_mk' Z Tb, hF.card_T, hZ3]
+    rw [card_comap_mk_eq_mul Z Tb, hF.card_T, hZ3]
   have hcardR : Nat.card (Rb.comap (QuotientGroup.mk' Z)) = 27 := by
-    rw [card_comap_mk' Z Rb, hF.R_card, hZ3]
+    rw [card_comap_mk_eq_mul Z Rb, hF.R_card, hZ3]
   have hnonab : ∃ x ∈ Tb.comap (QuotientGroup.mk' Z), ∃ y ∈ Tb.comap (QuotientGroup.mk' Z),
       x * y * x⁻¹ * y⁻¹ ∉ Rb.comap (QuotientGroup.mk' Z) := by
     obtain ⟨x, hx, y, hy, hn⟩ := hF.nonab
@@ -160,7 +145,7 @@ theorem coverX_of_facts {X : Type} [Group X] [Finite X] {Z : Subgroup X} [Z.Norm
     rw [map_pow, hs₀]
     calc sb ^ 9 = sb ^ 8 * sb := pow_succ sb 8
       _ = sb := by rw [hF.s_pow, one_mul]
-  have hcube8 : (s₀ ^ 8) ^ 3 = 1 := pow_three_eq_one_of_mem hZ3 hz8
+  have hcube8 : (s₀ ^ 8) ^ 3 = 1 := Quasithin.EmptyFaithfulMultiple.L1547.pow_three_of_card_three hZ3 hz8
   have hs8 : (s₀ ^ 9) ^ 8 = 1 := by
     calc (s₀ ^ 9) ^ 8 = ((s₀ ^ 8) ^ 3) ^ 3 := by group
       _ = 1 := by rw [hcube8, one_pow]

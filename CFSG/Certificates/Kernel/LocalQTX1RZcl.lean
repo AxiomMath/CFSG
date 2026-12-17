@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.LocalQT.X1R
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1RowNative
 public import CFSG.Certificates.Kernel.LocalQTX1RProved
 public import CFSG.Certificates.Kernel.LocalQTBfsSProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.KC.LQT.FS CFSG.KC.LQT.XH CFSG.KC.LQT.XR CFSG.KC.LQT.BS
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFSG.KC.LQT.RF.Pf CFSG.KC.LQT.BS.Pf
 open CFSG.KC.LQT.XH.Pf CFSG.KC.LQT.BSP CFSG.KC.LQT.XR.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Setup.X1
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem eqB_true {a b : Bool} (h : eqB a b = true) : a = b := by
   cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
@@ -59,7 +61,7 @@ theorem passK_eq {n w nb : Nat} {Gc Zc : List Nat} {T : List Nat}
     simp only [getK_eq]
     rw [show (nb.mul j.succ).add x = nb * (1 + j) + x by
         rw [Nat.mul_eq, Nat.add_eq, Nat.succ_eq_add_one, Nat.add_comm 1 j],
-      P.beq_iff, beq_iff_eq]
+      beq_eq_true, beq_iff_eq]
   refine forall_congr' fun j => imp_congr_right fun hj => ?_
   constructor
   · rintro ⟨Yc, hY, hk⟩
@@ -96,11 +98,11 @@ theorem contains_eq {n w r : Nat} (hw : n ≤ 2 ^ w) {P Lc T : List Nat} {c : Na
   constructor
   · rintro ⟨_, ⟨Yc, hY, rfl⟩, h⟩
     refine ⟨rowK w P Yc, ⟨Yc, hY, rfl⟩, ?_⟩
-    rw [beq_iff, eq_comm, hinj, ← h, rowOf_tab hP]
+    rw [beq_eq_true, eq_comm, hinj, ← h, rowOf_tab hP]
   · rintro ⟨_, ⟨Yc, hY, rfl⟩, h⟩
     refine ⟨tabC n w Yc, ⟨Yc, hY, rfl⟩, ?_⟩
     rw [rowOf_tab hP, ← hinj]
-    exact (beq_iff.1 h).symm
+    exact (beq_eq_true.1 h).symm
 
 theorem claim_core {n w nb M r lg : Nat} (hw : n ≤ 2 ^ w) {Gc Zc Lc P : List Nat}
     {E BO : Nat → Nat} {Ts : Array (List Nat)} {G Z L : List (Array Nat)}
@@ -202,10 +204,10 @@ theorem zcl_main {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp : 
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h2
   obtain ⟨hta, htb, hso, hTF0, hTF1, hKm⟩ := h2
   have h0 : Rep n w (TF2 0) ta.toArray := by
-    rw [beq_iff.1 hTF0]
+    rw [beq_eq_true.1 hTF0]
     exact rep_codeK hw hta
   have h1 : Rep n w (TF2 1) tb.toArray := by
-    rw [beq_iff.1 hTF1]
+    rw [beq_eq_true.1 hTF1]
     exact rep_codeK hw htb
   obtain ⟨hlen2, hrep2⟩ := nodes_rep prog2 TF2 K5 m5 _ _ h0 h1 hso hKm hn2
   generalize bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
@@ -237,7 +239,7 @@ theorem zcl_main {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp : 
     rw [fstT_eq, List.map_map]
     apply List.map_congr_left
     intro p hp
-    exact rep_unique (hRepT _ (hq1' p hp).1) (rep_tabC (rep_fields (hRepT _ (hq1' p hp).1)))
+    exact KD.LQT.C4163.rep_tab_eq (hRepT _ (hq1' p hp).1) (rep_tabC (rep_fields (hRepT _ (hq1' p hp).1)))
   have hGc : ∀ c ∈ fstT TF qp, ∀ i < n, imgW w c i < n := by
     intro c hc
     rw [fstT_eq, List.mem_map] at hc
@@ -247,7 +249,7 @@ theorem zcl_main {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp : 
   have hrlen : B.length * (1 + (fstT TF qp).length) ≤ (ptsOf B G).length := by
     rw [ptsOf_length, hGl, hGcl, Nat.mul_add, Nat.mul_one, Nat.mul_comm B.length]
   have htab : ∀ i < T2.size, T2[i]! = tabC n w (TF2 i) := fun i hi =>
-    rep_unique (hrep2 i hi) (rep_tabC (rep_fields (hrep2 i hi)))
+    KD.LQT.C4163.rep_tab_eq (hrep2 i hi) (rep_tabC (rep_fields (hrep2 i hi)))
   have hmapT : ∀ l : List Nat, (∀ i ∈ l, i < T2.size) →
       l.map (fun i => T2[i]!) = (l.map TF2).map (tabC n w) := by
     intro l hl
@@ -308,7 +310,7 @@ theorem zcl_main {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp : 
     rw [hpts] at this
     have := allR_true this (i % L6) (Nat.mod_lt _ hL6)
     rw [Nat.div_add_mod' i L6] at this
-    have := impB_true this (blt_iff.2 hi)
+    have := PH.impB_true this (blt_eq_true.2 hi)
     simp only [lenA_eq] at this
     rw [hc]
     exact this

@@ -22,7 +22,7 @@ theorem elementary_abelian_hyperplane_generation (prime : ℕ) (prime_prime : pr
   let := elementary.1
   let _actorCommGroup : CommGroup actor := { actor.toGroup with mul_comm := mul_comm' }
   let : Fact prime.Prime := ⟨prime_prime⟩
-  have actor_pgroup := elementary_abelian_isPGroup prime actor elementary
+  have actor_pgroup := RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary
   obtain ⟨actorRank, actor_card⟩ := actor_pgroup.exists_card_eq
   have rank_positive : 0 < actorRank := by
     by_contra not_positive

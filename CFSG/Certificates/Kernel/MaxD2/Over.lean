@@ -16,7 +16,7 @@ theorem checkMaximal_of {D : Data} {K : Pk} (H : HypsM D K) :
   have hs : (nGens D).size = K.kN := (ngens H).1
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.true_and, Bool.and_true]
-  refine ⟨by simp [nGensI], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by simp [nGensI], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [hs] at hk
   rw [ngi_get H hk, ng_get H hk, H.hDn, inv_comp (H.hNI k hk)]
   simp [size_u]

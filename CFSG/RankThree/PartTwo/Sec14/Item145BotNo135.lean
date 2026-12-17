@@ -61,7 +61,7 @@ theorem ncard_omegaA_le_twelve' (h134 : Item134)
   have hS := center_sylow_eq_zpowers_of_j2 h415 ⟨e⟩ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple h415 ⟨e⟩ hdL hd1 ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
     exists_mem_thetaComponentsAt_le_residual h48 hG4 hA hbA hdA hb1 hL'mem.1 hJq

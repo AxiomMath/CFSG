@@ -113,7 +113,7 @@ theorem psl2_of_isConj
   obtain ⟨c, hc⟩ := isConj_iff.mp (hinv z z₀ hz hz₀)
   have hmap : (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj c).toMonoidHom =
       Subgroup.centralizer {z₀} := by
-    rw [map_centralizer_singleton, ← hc]
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← hc]
     rfl
   have hCp₀ : IsPGroup 2 (Subgroup.centralizer ({z₀} : Set G)) :=
     hmap ▸ hCp.map (MulAut.conj c).toMonoidHom

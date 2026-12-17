@@ -35,7 +35,7 @@ theorem heB : (opsP 7 50).decode NativeSporadic.HeSeed2 = (homP heConsts (by nor
 theorem he3Core : coreGenCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2
     CoreHe3.nregs CoreHe3.prog CoreHe3.spec = true := by
   have h := he3_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   exact coreGenCheck_of_N (homP heConsts (by norm_num)) heA heB hA hB he3_D.1 he3_D.2.1 h
@@ -44,7 +44,7 @@ theorem he3Core : coreGenCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic
 theorem he7Core : coreGenCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2
     CoreHe7.nregs CoreHe7.prog CoreHe7.spec = true := by
   have h := he7_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   exact coreGenCheck_of_N (homP heConsts (by norm_num)) heA heB hA hB he7_D.1 he7_D.2.1 h

@@ -17,29 +17,6 @@ private theorem mul_six_assoc {M : Type*} [Semigroup M] (a b c d e f : M) :
     _ = a * (b * ((c * d) * (e * f))) := by rw [← mul_assoc c d (e * f)]
     _ = a * b * (c * d) * e * f := by simp only [mul_assoc]
 
-private theorem slLower2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
-    slLower2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.succ_injective _).ne ((Fin.succ_injective _).ne hij)) c := by
-  rw [slLower2Hom, MonoidHom.comp_apply, slLowerBlockHom_transvection,
-    slLowerBlockHom_transvection]
-
-private theorem slUpper2Hom_transvection {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
-    slUpper2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.castSucc_injective _).ne ((Fin.castSucc_injective _).ne hij)) c := by
-  rw [slUpper2Hom, MonoidHom.comp_apply, slUpperBlockHom_transvection,
-    slUpperBlockHom_transvection]
-
-private theorem graphAut_transvection_coe {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
-    (slGraphAut N F2 (SpecialLinearGroup.transvection hab (1 : F2)) :
-        Matrix (Fin N) (Fin N) F2) = 1 + Matrix.single b a 1 := by
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  rw [slGraphAut_matrix, Matrix.SpecialLinearGroup.transvection_inv,
-    SpecialLinearGroup.transvection_coe, Matrix.transpose_add, Matrix.transpose_one,
-    Matrix.transpose_single, hneg]
-
 private theorem matrix_eq_of_conj_graph_aut {N : ℕ}
     (c : SpecialLinearGroup (Fin N) F2) {a b u v : Fin N} (hab : a ≠ b) (huv : u ≠ v)
     (h : c * slGraphAut N F2 (SpecialLinearGroup.transvection hab 1) * c⁻¹ =

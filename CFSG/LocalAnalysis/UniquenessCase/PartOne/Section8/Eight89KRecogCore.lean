@@ -35,7 +35,7 @@ theorem nonempty_mulEquiv_of_cover {G K P : Type*} [Group G] [Group K] [Group P]
     (hψ : Function.Surjective ψ) (hψc : orderOf (ψ c) = Nat.card (center K))
     (hZ1 : Nat.card (center K) ≠ 1) : Nonempty (K ≃* P) := by
   have hbij : Function.Bijective φ := hφ.bijective_of_nat_card_le hcard
-  rcases normal_eq_top_or_le_center_of_isQuasisimple hq (ψ.normal_ker.map φ hφ) with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hq (ψ.normal_ker.map φ hφ) with h | h
   · exfalso
     have hker : ψ.ker = ⊤ := by
       apply Subgroup.map_injective hbij.1

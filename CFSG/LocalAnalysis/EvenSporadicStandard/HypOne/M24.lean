@@ -4,7 +4,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Rows
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
-public import Certificates.Certificate24272
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
+import Certificates.Kernel.SporSch.Mathieu.M24H1Facts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M24Inputs
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -23,7 +28,7 @@ theorem involution_cover :
       (pairTables m24gA⁻¹ m24gB⁻¹) (toTable r) 40000).1.size ≤
         (conjClass NativeSporadic.M24 r).ncard := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hok, -, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   rw [m24InvReps_eq] at hok
   obtain ⟨hr1, hro1, -, -, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, -, -, -⟩ := m24_rep_data2
@@ -42,31 +47,31 @@ theorem involution_cover :
 theorem centralizerIn_rep1 :
     centralizerIn NativeSporadic.M24 m24Rep1 = m24CentQ1.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m24_rep_data1
-  obtain ⟨-, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   rw [m24InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m24Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (involution_cover.2 _ (by simp)) ?_
-  rw [hsz.1, hKc, m24_card]
+  rw [hsz.1, hKc, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem centralizerIn_rep2 :
     centralizerIn NativeSporadic.M24 m24Rep2 = m24CentQ2.originalSubgroup := by
   obtain ⟨-, -, hK, hKc, -⟩ := m24_rep_data2
-  obtain ⟨-, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨-, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   rw [m24InvReps_eq] at hsz
   simp only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] at hsz
   rw [m24Certificate_originalSubgroup] at hK
   refine centralizerIn_eq_of_le _ _ hK (involution_cover.2 _ (by simp)) ?_
-  rw [hsz.2, hKc, m24_card]
+  rw [hsz.2, hKc, CFSG.Sporadic.Mathieu.card_M24]
 
 theorem fourClassesLarge_centralizer_reps :
     FourClassesLarge (centralizerIn NativeSporadic.M24 m24Rep1) ∧
       FourClassesLarge (centralizerIn NativeSporadic.M24 m24Rep2) := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
-  have h := Certificates.certificate24272.1
+  have h := CertificateChecks.KernelSporSch.M24H1.facts.1
   simp only [fourData, Bool.and_eq_true] at h
-  obtain ⟨hc1, -, -, -⟩ := m24_oddcore_cent1
-  obtain ⟨hc2, -, -, -⟩ := m24_oddcore_cent2
+  obtain ⟨hc1, -, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cent1
+  obtain ⟨hc2, -, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cent2
   rw [centralizerIn_rep1, centralizerIn_rep2]
   refine ⟨fourClassesLarge_of_fourCheck hn m24CentQ1 hc1 centGens1 (fun g hg => ?_) fourWords1
     4000 h.1, fourClassesLarge_of_fourCheck hn m24CentQ2 hc2 centGens2 (fun g hg => ?_)
@@ -90,10 +95,10 @@ theorem fourClassesLarge_centralizerIn :
 
 theorem hypothesisOne_native :
     HypothesisOne NativeSporadic.M24 := by
-  have hfin : Finite NativeSporadic.M24 := Nat.finite_of_card_ne_zero (by rw [m24_card]; norm_num)
-  have hc : Subgroup.center NativeSporadic.M24 = ⊥ := m24_center_eq_bot'
+  have hfin : Finite NativeSporadic.M24 := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M24]; norm_num)
+  have hc : Subgroup.center NativeSporadic.M24 = ⊥ := RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
   have htop := inner_eq_top_of_card_le hc m24_mulAut_card
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot hc) (fun α => ?_) fun y hy => ?_
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot hc) (fun α => ?_) fun y hy => ?_
   · have : α ∈ inner NativeSporadic.M24 := by rw [htop]; trivial
     obtain ⟨g, hg⟩ := this
     exact ⟨g, hg.symm⟩
@@ -104,8 +109,8 @@ theorem hypothesisOne_native :
 theorem allInner_of_isSporadic
     {Y : Type} [Group Y] (h : IsSporadic Y .M24) : ∀ α : MulAut Y, ∃ g : Y, α = MulAut.conj g := by
   obtain ⟨e⟩ := h
-  have hfin : Finite NativeSporadic.M24 := Nat.finite_of_card_ne_zero (by rw [m24_card]; norm_num)
-  have hc : Subgroup.center NativeSporadic.M24 = ⊥ := m24_center_eq_bot'
+  have hfin : Finite NativeSporadic.M24 := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Mathieu.card_M24]; norm_num)
+  have hc : Subgroup.center NativeSporadic.M24 = ⊥ := RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
   have htop := inner_eq_top_of_card_le hc m24_mulAut_card
   refine forall_eq_conj_of_mulEquiv e.symm fun α => ?_
   have : α ∈ inner NativeSporadic.M24 := by rw [htop]; trivial
@@ -130,7 +135,7 @@ theorem hasElemAbelianEight_native :
   have h2 : e2 ∈ NativeSporadic.M24 := hmem wordE2
   have h3 : e3 ∈ NativeSporadic.M24 := hmem wordE3
   exact hasElemAbelianEight_of_e8Check (a := e1) (b := e2) (c := e3) hn
-    Certificates.certificate24272.2 h1 h2 h3
+    CertificateChecks.KernelSporSch.M24H1.facts.2 h1 h2 h3
 
 theorem rowData_of_isSporadic
     {Y : Type} [Group Y] [Finite Y] (h : IsSporadic Y .M24) : Finkelstein77.RowData Y := by

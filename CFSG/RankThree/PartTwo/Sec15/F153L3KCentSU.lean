@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.F153L3KCentSL
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -32,10 +36,6 @@ public theorem star'_zero {K : Type} [Field K] (bar : K →+* K) :
     star' bar (0 : Fin 3 → K) = 0 := by
   funext i
   simp [star']
-
-public theorem vecMulVec_mulVec' {K : Type} [Field K] (v w x : Fin 3 → K) :
-    vecMulVec v w *ᵥ x = (w ⬝ᵥ x) • v := by
-  rw [vecMulVec_mulVec, op_smul_eq_smul]
 
 public theorem conjT_one_add_vecMulVec {K : Type} [Field K] (bar : K →+* K) (u φ : Fin 3 → K) :
     ((1 + vecMulVec u φ).map bar)ᵀ = 1 + vecMulVec (star' bar φ) (star' bar u) := by
@@ -180,9 +180,6 @@ section Aux
 
 variable {K : Type} [Field K]
 
-lemma two_eq_zero_of_charP [CharP K 2] : (2 : K) = 0 := by
-  rw [← Nat.cast_two, CharP.cast_eq_zero]
-
 lemma herm_add_left (bar : K →+* K) (u u' v : Fin 3 → K) :
     herm bar (u + u') v = herm bar u v + herm bar u' v := by
   simp [herm, add_dotProduct]
@@ -263,7 +260,7 @@ lemma exists_isotropic_partner (bar : K →+* K) (hbar : ∀ x, bar (bar x) = x)
   · simp only [herm_add_left, herm_smul_left, hvv, hu0, mul_zero, add_zero]
   · simp only [herm_add_left, herm_add_right, herm_smul_left, herm_smul_right, hvv, hu0, hvu0,
       mul_zero, mul_one]
-    linear_combination ha + (herm bar u0 u0) * two_eq_zero_of_charP (K := K)
+    linear_combination ha + (herm bar u0 u0) * GF2n.Smith81.seg_two (K := K)
 
 lemma exists_common_kernel (bar : K →+* K) (v w : Fin 3 → K) :
     ∃ z : Fin 3 → K, z ≠ 0 ∧ herm bar z v = 0 ∧ herm bar z w = 0 := by
@@ -334,19 +331,10 @@ def trc (bar : K →+* K) : K →+ K where
   map_zero' := by simp
   map_add' x y := by simp only [map_add]; ring
 
-lemma add_bar_eq_zero_iff [CharP K 2] (bar : K →+* K) (x : K) :
-    x + bar x = 0 ↔ bar x = x := by
-  constructor
-  · intro h
-    linear_combination h - x * two_eq_zero_of_charP (K := K)
-  · intro h
-    rw [h]
-    linear_combination x * two_eq_zero_of_charP (K := K)
-
 lemma mem_ker_trc_iff [CharP K 2] (bar : K →+* K) (x : K) :
     x ∈ (trc bar).ker ↔ bar x = x := by
   rw [AddMonoidHom.mem_ker]
-  exact add_bar_eq_zero_iff bar x
+  exact bmSDU_traceZero_iff bar x
 
 lemma card_ker_trc [CharP K 2] (bar : K →+* K) :
     Nat.card (trc bar).ker = Nat.card {x : K // bar x = x} :=
@@ -407,7 +395,7 @@ lemma card_fiber_trc [Finite K] [CharP K 2] (bar : K →+* K) (hbar : ∀ x, bar
         left_inv := fun a => Subtype.ext (by simp)
         right_inv := fun k => Subtype.ext (by simp) }
   have e2 : Nat.card {k : K // k + bar k = 0} = Nat.card {x : K // bar x = x} :=
-    Nat.card_congr (Equiv.subtypeEquivRight (fun k => add_bar_eq_zero_iff bar k))
+    Nat.card_congr (Equiv.subtypeEquivRight (fun k => bmSDU_traceZero_iff bar k))
   exact e1.trans e2
 
 lemma image_mem [CharP K 2] (bar : K →+* K) {v w z : Fin 3 → K}
@@ -422,7 +410,7 @@ lemma image_mem [CharP K 2] (bar : K →+* K) {v w z : Fin 3 → K}
   refine ⟨?_, ?_⟩
   · rw [herm_comb_vv bar hvv hvw hvz hwv hww hwz hzv hzw]
     simp only [map_one, one_mul, mul_one]
-    linear_combination hp + ((γ * bar γ) * herm bar z z) * two_eq_zero_of_charP (K := K)
+    linear_combination hp + ((γ * bar γ) * herm bar z z) * GF2n.Smith81.seg_two (K := K)
   · rw [herm_comb_v bar hvv hwv hzv]
 
 end Aux
@@ -480,7 +468,7 @@ public theorem card_isotropic_affine {K : Type} [Field K] [Finite K] [CharP K 2]
       have e := hu1
       rw [herm_comb_vv bar hvv hvw hvz hwv hww hwz hzv hzw] at e
       simp only [map_one, one_mul, mul_one] at e
-      linear_combination e - ((x2 * bar x2) * herm bar z z) * two_eq_zero_of_charP (K := K)
+      linear_combination e - ((x2 * bar x2) * herm bar z z) * GF2n.Smith81.seg_two (K := K)
     refine ⟨⟨(x2, x0), hp⟩, ?_⟩
     apply Subtype.ext
     simp only [f, one_smul]
@@ -612,7 +600,7 @@ theorem odd_card_ker_piSU (f : ℕ) (hf : 1 ≤ f) : Odd (Nat.card (piSU f hf).k
     · exact absurd ho hodd
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := (piSU f hf).ker) 2 h2
   have h3 : ((g : ↥(SUsl f)) : SL(3, GaloisField 2 (2 * f))) ^ 3 = 1 :=
-    pow_three_eq_one_of_mem_center (val_mem_center_of_mem_ker_piSU f hf g.2)
+    QuasithinUnique.Setup.Family.center_cube (val_mem_center_of_mem_ker_piSU f hf g.2)
   have h4 : orderOf ((g : ↥(SUsl f)) : SL(3, GaloisField 2 (2 * f))) ∣ 3 :=
     orderOf_dvd_of_pow_eq_one h3
   rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hg] at h4
@@ -673,7 +661,7 @@ theorem card_partners_su (hf : 1 ≤ f) (τ : ↥(SUsl f)) (hτ : τ * τ = 1) (
       {ξ : ↥(SUsl f) // ξ * ξ = 1 ∧ (((τ : SL(3, KK f)) * (ξ : SL(3, KK f))) ^ 3 = 1 ∧
         (ξ : SL(3, KK f)) ≠ (τ : SL(3, KK f)))} := fun u =>
     ⟨⟨A2Mod.tv u.1 (d⁻¹ • star' bar u.1), (mem_SUsl_iff f hf).2 (tv_unitary bar hbb hc u.2.1).2⟩,
-      Subtype.ext (by simpa using tv_involution (tv_unitary bar hbb hc u.2.1).1),
+      Subtype.ext (by simpa using tv_mul_self_of_char_two (tv_unitary bar hbb hc u.2.1).1),
       by
         have key : ((d • star' bar v) ⬝ᵥ u.1) * ((d⁻¹ • star' bar u.1) ⬝ᵥ v) = 1 := by
           rw [hdot1 u.1 u.2.2, hdot2 u.1 u.2.2, mul_inv_cancel₀ hd]

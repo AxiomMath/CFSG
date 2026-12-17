@@ -1,15 +1,13 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.ModGBase
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
 namespace CFSG.Quasithin.ModG
 
 open CFSG.Blueprint
-
-theorem pow_five_eq {G : Type*} [Group G] (c : G) : c ^ 5 = (c * c) * (c * c) * c := by
-  rw [show (5 : ℕ) = 4 + 1 from rfl, pow_succ, show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
 
 @[expose] def zi (k : ℕ) : Mg := ev Lab (zWd.getD k [])
 

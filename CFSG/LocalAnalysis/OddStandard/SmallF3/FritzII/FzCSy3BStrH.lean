@@ -32,12 +32,6 @@ theorem c_mem (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : c ∈ M�
   rw [hs.M₂_eq]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
 
-private theorem fzc_sy3_h_x1_mem : x₁ ∈ baseGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
-private theorem fzc_sy3_h_x2_mem : x₂ ∈ baseGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
 private theorem fzc_sy3_h_t_mul_E (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U)
     {g : G} (hg : g * t ∈ baseGrp x₁ x₂) : t * g ∈ baseGrp x₁ x₂ := by
   have hc : Commute t (g * t) := hs.fzc_commute_t_E (g * t) hg
@@ -47,13 +41,13 @@ private theorem fzc_sy3_h_t_mul_E (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂
   rw [h']
   exact hg
 
-private theorem fzc_sy3_h_aU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a ∈ U :=
+public theorem fzc_sy3_h_aU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a ∈ U :=
   hs.chain.2.2.1 (hs.chain.2.1 (a_mem hs))
 
-private theorem fzc_sy3_h_bU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : b ∈ U :=
+public theorem fzc_sy3_h_bU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : b ∈ U :=
   hs.chain.2.2.1 (b_mem hs)
 
-private theorem fzc_sy3_h_cU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : c ∈ U :=
+public theorem fzc_sy3_h_cU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : c ∈ U :=
   hs.chain.2.2.2.2.1 (c_mem hs)
 
 theorem sq_tE (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
@@ -150,3 +144,35 @@ theorem c_norm_P (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
 end FzCSy3bStr
 
 end CFSG.OddStandard.SmallF3.FritzII
+
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII.FzCSy3bStr
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] {x₁ : G} {x₂ : G} {t : G} {a : G} {b : G} {c : G} {Wp : Subgroup G} {F : Subgroup G} {P : Subgroup G} {M₂ : Subgroup G} {M₃ : Subgroup G} {U : Subgroup G}
+
+public theorem fzc_sy3_q_acU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a * c ∈ U :=
+  mul_mem (fzc_sy3_h_aU hs) (fzc_sy3_h_cU hs)
+
+end CFSG.OddStandard.SmallF3.FritzII.FzCSy3bStr
+
+namespace CFSG.OddStandard.SmallF3.FritzII.FzCSy3bStr
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] {x₁ : G} {x₂ : G} {t : G} {a : G} {b : G} {c : G} {Wp : Subgroup G} {F : Subgroup G} {P : Subgroup G} {M₂ : Subgroup G} {M₃ : Subgroup G} {U : Subgroup G}
+
+public theorem fzc_sy3_q_bcU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : b * c ∈ U :=
+  mul_mem (fzc_sy3_h_bU hs) (fzc_sy3_h_cU hs)
+
+end CFSG.OddStandard.SmallF3.FritzII.FzCSy3bStr
+
+namespace CFSG.OddStandard.SmallF3.FritzII.FzCSy3bStr
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] {x₁ : G} {x₂ : G} {t : G} {a : G} {b : G} {c : G} {Wp : Subgroup G} {F : Subgroup G} {P : Subgroup G} {M₂ : Subgroup G} {M₃ : Subgroup G} {U : Subgroup G}
+
+public theorem fzc_sy3_q_abU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a * b ∈ U :=
+  mul_mem (fzc_sy3_h_aU hs) (fzc_sy3_h_bU hs)
+
+end CFSG.OddStandard.SmallF3.FritzII.FzCSy3bStr

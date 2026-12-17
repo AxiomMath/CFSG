@@ -197,13 +197,6 @@ theorem pairDisjoint_minus {n : ℕ} (hn : 1 ≤ n) {i j : Fin (n - 1)} (hij : i
 
 theorem one_le_of_four_le {n : ℕ} (hn : 4 ≤ n) : 1 ≤ n := le_trans (by decide) hn
 
-theorem exists_two_ne {n : ℕ} (hn : 3 ≤ n) (k : Fin n) : ∃ i j : Fin n, i ≠ k ∧ j ≠ k ∧ i ≠ j := by
-  have hcard : 2 ≤ ((Finset.univ : Finset (Fin n)).erase k).card := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ k), Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.1 hcard
-  exact ⟨i, j, Finset.ne_of_mem_erase hi, Finset.ne_of_mem_erase hj, hij⟩
-
 end CoordinatePairs
 
 end CFSG.SeitzReduction.OmegaPilot

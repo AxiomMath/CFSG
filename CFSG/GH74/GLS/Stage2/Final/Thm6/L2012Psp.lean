@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Basic
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L20_14
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,13 +51,6 @@ section Main
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem mul_self_eq_one_of_conj {z y : G} (hz2 : z * z = 1) (h : IsConj z y) : y * y = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  calc c * z * c⁻¹ * (c * z * c⁻¹) = c * (z * z) * c⁻¹ := by group
-    _ = 1 := by rw [hz2]; group
-
 theorem psp4_bc (h11 : Lemma20_11) {z : G} {k : Kind} {S M : Subgroup G} (hF : Fail20 G z k S M) (hMC : M = Cen z)
     (hpsp : ∃ q : ℕ, TypePSp4 z k S q) :
     (∀ u ∈ L20 z, IsConj z u → u = z) ∧
@@ -80,7 +76,7 @@ theorem psp4_bc (h11 : Lemma20_11) {z : G} {k : Kind} {S M : Subgroup G} (hF : F
   obtain ⟨q, L₁, L₂, hpair, hswap⟩ := hsw
   obtain ⟨K₁, K₂, hK⟩ := exists_compData hpair h4a
   have hyC : y ∈ Cen z := hSC hyS
-  have hy2 : y * y = 1 := mul_self_eq_one_of_conj hz2 hyconj
+  have hy2 : y * y = 1 := mul_self_eq_one_of_isConj hz2 hyconj
   obtain ⟨c0, hc0⟩ := isConj_iff.mp hyconj
   have hzcg : zc z c0⁻¹ = y := by
     simp only [zc, inv_inv]
@@ -99,7 +95,7 @@ theorem psp4_bc (h11 : Lemma20_11) {z : G} {k : Kind} {S M : Subgroup G} (hF : F
     intro h
     rcases eq_one_or_eq_of_mem_zpowers hz2 h with h1 | h1
     · rw [h1] at hyconj
-      have h3 := orderOf_eq_two_of_conj hctx.orderOf_z hyconj
+      have h3 := y4aTypes_orderOf hctx.orderOf_z hyconj
       rw [orderOf_one] at h3
       omega
     · exact hyne h1
@@ -159,7 +155,7 @@ theorem psp4_bc (h11 : Lemma20_11) {z : G} {k : Kind} {S M : Subgroup G} (hF : F
   have hfix : ∀ e ∈ F20 z, y * e * y⁻¹ = e → e = 1 := by
     intro e he hye
     have heA : e ∈ OddCore z := F20_le_OddCore z he
-    have hodd : Odd (orderOf e) := odd_orderOf_of_mem_pPrimeCoreOf (F := Cen z) heA
+    have hodd : Odd (orderOf e) := LU.Local.odd_orderOf_pPrimeCoreOf (X := Cen z) heA
     have heC : e ∈ Cen (zc z g₁) := by
       rw [hzc', Subgroup.mem_centralizer_singleton_iff]
       calc e * y = (y * e * y⁻¹) * y := by rw [hye]
@@ -177,7 +173,7 @@ theorem psp4_bc (h11 : Lemma20_11) {z : G} {k : Kind} {S M : Subgroup G} (hF : F
     rw [hbot] at this
     exact (Subgroup.mem_bot.mp this)
   intro f hf
-  exact inverted_of_fixed_point_free hy2 (fun e he => F20_conj_mem z hyC he) hfix f hf
+  exact inverts_of_fixedPointFree hy2 (fun e he => F20_conj_mem z hyC he) hfix f hf
 
 end Main
 

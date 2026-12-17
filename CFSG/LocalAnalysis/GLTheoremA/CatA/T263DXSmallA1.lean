@@ -139,10 +139,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256j
 
-private theorem smallA1_rootSpan_le {τ : Tag} {L : Type} [Field L]
-    (Ψ : Set (Fin τ.rank → ℤ)) : rootSpan τ L Ψ ≤ adjointGroup τ L :=
-  iSup₂_le fun γ _ => rootSubgroup_le_adjointGroup γ
-
 private theorem smallA1_two_mem {τ : Tag} {K : Type} [Field K] [Finite K]
     (hK2 : ringChar K = 2) {p₀ : ℕ} (S : LangSetup τ (AlgebraicClosure K) p₀)
     {a : Fin τ.rank → (AlgebraicClosure K)ˣ} (i : KernelComponent (rootCharHom a))
@@ -193,7 +189,7 @@ private theorem smallA1_two_mem {τ : Tag} {K : Type} [Field K] [Finite K]
   obtain ⟨Nt, hNt, hlN⟩ := exists_coprime_pow_eq_one_algClosure Nat.prime_two hK2 l
   have htN : t ^ Nt = 1 := by
     rw [hl]
-    exact rootDiagUnit_pow_eq_one_of_forall hlN
+    exact HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN
   rw [hvtx]
   exact mem_of_charElem_of_mul htN' htN hNt hx (by rw [← hvtx]; exact hvn)
 
@@ -218,7 +214,7 @@ private theorem smallA1_conj_mem {τ : Tag} {K : Type} [Field K] {p₀ : ℕ}
   have hsub : componentRoots (rootCharHom a) i ⊆ rationalRoots S.ρ (rootCharHom a) i :=
     fun γ hγ => ⟨0, γ, hγ, rfl⟩
   exact Subgroup.mem_inf.2 ⟨rootSpan_mono hsub hconj,
-    Subgroup.mem_inf.2 ⟨smallA1_rootSpan_le _ hconj, hfix⟩⟩
+    Subgroup.mem_inf.2 ⟨HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hconj, hfix⟩⟩
 
 private theorem smallA1_main {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : ringChar K = 2)
     {p₀ : ℕ} (S : LangSetup τ (AlgebraicClosure K) p₀) (hq2 : S.D.q = 2)

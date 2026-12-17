@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.C1ModelBase
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sporadic.OddCore.SuzC1BF
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -32,28 +38,6 @@ theorem card_mul_card_le_of_inf_eq_bot {G : Type*} [Group G] [Finite G] {A B K :
   have hyy : y = y' := mul_left_cancel h'
   subst hyy
   rfl
-
-theorem two_mul_card_le {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (hle : H ≤ K)
-    {x : G} (hxK : x ∈ K) (hxH : x ∉ H) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hle
-  have hK : 0 < Nat.card K := Nat.card_pos
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hm
-    exact hxH (by rw [Subgroup.eq_of_le_of_card_ge hle hm.le]; exact hxK)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hm
-    omega
-  rw [hm, mul_comm]
-  exact Nat.mul_le_mul_left _ (by omega)
-
-theorem card_map_le {G N : Type*} [Group G] [Group N] [Finite G] (f : G →* N) (H : Subgroup G) :
-    Nat.card (H.map f) ≤ Nat.card H := by
-  refine Nat.card_le_card_of_surjective (fun h => ⟨f h, mem_map_of_mem f h.2⟩) ?_
-  rintro ⟨y, hy⟩
-  obtain ⟨x, hx, rfl⟩ := mem_map.mp hy
-  exact ⟨⟨x, hx⟩, rfl⟩
 
 @[expose] noncomputable def J0 : Subgroup (Equiv.Perm (Fin 1782)) :=
   centralizer (Model.R0 : Set (Equiv.Perm (Fin 1782))) ⊓ centralizer {Model.rho1} ⊓ suzM
@@ -129,7 +113,7 @@ theorem card_J0_le : Nat.card J0 ≤ 20160 := by
         mul_mem (J0_le_suzM ha) (R0_le_suzM hb)⟩
   have h2 : 2 * Nat.card ↥(centralizer (Model.R0 : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) ≤
       Nat.card ↥(centralizer ({Model.w0} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) :=
-    two_mul_card_le (inf_le_inf_right _ (centralizer_le (Set.singleton_subset_iff.mpr w0_mem_R0)))
+    two_mul_card_le_of_not_mem (inf_le_inf_right _ (centralizer_le (Set.singleton_subset_iff.mpr w0_mem_R0)))
       (x := tau0) (mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr tau0_comm_w0,
         invE_le_suzM tau0_mem_invE⟩)
       (fun h => tau0_not_comm_r1 (mem_centralizer_R0_iff.mp (mem_inf.mp h).1).2)
@@ -144,16 +128,16 @@ theorem res_parts : labArr.size = 42 ∧
     resTab zT = wordTab 42 gensS C1ModelData.resZWord ∧
     (∀ k < 3, gensS[k]! = wordTab 42 #[resTab tTab, resTab zT] (C1ModelData.gensSWords.getD k [])) ∧
     resTab tauT = comp 42 (wordTab 42 gensS C1ModelData.tauSWord) r₄T := by
-  have h := c1Res_check
+  have h := CertificateChecks.KernelSpor.SuzC1BF.resCheck_true
   unfold resCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   refine ⟨beq_iff_eq.mp h1, fun i hi => ?_, fun x hx hfix => ?_, beq_iff_eq.mp h4,
-    beq_iff_eq.mp h5, fun k hk => beq_iff_eq.mp (allBelow_eq_true.mp h6 k hk), beq_iff_eq.mp h7⟩
-  · have := allBelow_eq_true.mp h2 i hi
+    beq_iff_eq.mp h5, fun k hk => beq_iff_eq.mp (KS.BfsReplay.allBelow_iff.mp h6 k hk), beq_iff_eq.mp h7⟩
+  · have := KS.BfsReplay.allBelow_iff.mp h2 i hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have := allBelow_eq_true.mp h3 x hx
+  · have := KS.BfsReplay.allBelow_iff.mp h3 x hx
     simp only [Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne, Bool.and_eq_true,
       decide_eq_true_eq, beq_iff_eq] at this
     exact this.resolve_left (not_not.mpr hfix)
@@ -193,7 +177,7 @@ theorem fix_iff_of_comm {g : Equiv.Perm (Fin 1782)} (hg : g * Model.w0 = Model.w
 theorem tabRep_resTab {t : Tab} {g : ↥(centralizer ({Model.w0} : Set (Equiv.Perm (Fin 1782))))}
     (ht : Rep 1782 t (g : Equiv.Perm (Fin 1782))) : TabRep (resTab t) (resW0 g) := by
   refine ⟨Array.size_ofFn, fun i => ?_⟩
-  rw [show (resTab t)[i.val]! = labInv[t[labArr[i.val]!]!]! from getElem!_ofFn' _ i.2,
+  rw [show (resTab t)[i.val]! = labInv[t[labArr[i.val]!]!]! from GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ i.2,
     ht ⟨labArr[i.val]!, (res_parts.2.1 i i.2).1⟩]
   rfl
 
@@ -232,9 +216,9 @@ theorem rep_resGen {k : ℕ} (hk : k < (#[resTab tTab, resTab zT] : Array Tab).s
     Rep 42 (#[resTab tTab, resTab zT] : Array Tab)[k]! (resGen k) := by
   have hk' : k < 2 := hk
   interval_cases k
-  · rw [getElem!_pair_zero, show resGen 0 = resW0 t1C from rfl]
+  · rw [arr2_get0, show resGen 0 = resW0 t1C from rfl]
     exact (tabRep_resTab (t := tTab) (g := t1C) rep_tTab).2
-  · rw [getElem!_pair_one, show resGen 1 = resW0 zC from rfl]
+  · rw [arr2_get1, show resGen 1 = resW0 zC from rfl]
     exact (tabRep_resTab (t := zT) (g := zC) tabRep_zJ0.2).2
 
 theorem sGen_eq {k : ℕ} (hk : k < 3) :

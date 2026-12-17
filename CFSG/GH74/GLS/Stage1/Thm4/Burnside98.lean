@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.Core98
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,7 +62,7 @@ theorem exists_odd_normal_complement {C : Type} [Group C] [Finite C] {D : Subgro
       have := orderOf_dvd_natCard (⟨m, hm⟩ : M)
       rw [Subgroup.orderOf_mk] at this
       exact Odd.of_dvd_nat hModd this
-    exact hkey _ hD' (by rw [orderOf_conj_eq']; exact hodd)⟩
+    exact hkey _ hD' (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hodd)⟩
   have hDle : D ≤ M ⊔ zpowers z := by
     intro x hx
     have h1 : (⟨x, hx⟩ : ↥D) ∈ ker ⊔ (Q : Subgroup ↥D) := by

@@ -4,24 +4,15 @@ public import CFSG.Fischer.Edge
 public import CFSG.Fischer.Aut.Central
 public import CFSG.Fischer.Aut.TauGroup
 public import CFSG.Fischer.Aut.Generate
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
 namespace CFSG.Fischer
 
 open CFSG.Blueprint.Fischer
-
-theorem complete_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : ∀ φ : MulAut G, ∃ g, φ = MulAut.conj g) : ∀ φ : MulAut G', ∃ g, φ = MulAut.conj g := by
-  intro φ
-  obtain ⟨g, hg⟩ := h ((MulAut.congr e).symm φ)
-  refine ⟨e g, ?_⟩
-  have := congrArg (MulAut.congr e) hg
-  rw [MulEquiv.apply_symm_apply] at this
-  rw [this]
-  refine MulEquiv.ext fun x => ?_
-  show e (g * e.symm x * g⁻¹) = e g * x * (e g)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem OutTwo.of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (h : OutTwo G) :
     OutTwo G' := by
@@ -47,7 +38,7 @@ theorem OutTwo.centralizer_conj {G : Type*} [Group G] (c d : G)
 theorem complete_range_of_injective {G H : Type*} [Group G] [Group H] (f : G →* H)
     (hf : Function.Injective f) (h : ∀ φ : MulAut G, ∃ g, φ = MulAut.conj g) :
     ∀ φ : MulAut f.range, ∃ g, φ = MulAut.conj g :=
-  complete_of_mulEquiv (MonoidHom.ofInjective hf) h
+  forall_eq_conj_of_mulEquiv (MonoidHom.ofInjective hf) h
 
 theorem card_eq_two_mul_of_index {A : Type*} [Group A] {L C : Subgroup A} (hLC : L ≤ C)
     (h : (L.subgroupOf C).index = 2) : Nat.card C = 2 * Nat.card L := by
@@ -127,7 +118,7 @@ include hF hψc hZF in
 theorem exists_not_commute_of_edgeEquiv : ∀ w ∈ LocalClass E a ∩ LocalClass E b,
     ∃ w' ∈ LocalClass E a ∩ LocalClass E b, w * w' ≠ w' * w := by
   intro w hw
-  obtain ⟨f, hf, hne⟩ := exists_not_commute_of_center hF hZF (ψ ⟨w, hw⟩).2
+  obtain ⟨f, hf, hne⟩ := Classification.O2Twin.exists_not_commute_of_mem hF hZF (ψ ⟨w, hw⟩).2
   refine ⟨ψ.symm ⟨f, hf⟩, (ψ.symm ⟨f, hf⟩).2, fun h => hne ?_⟩
   have := (hψc ⟨w, hw⟩ (ψ.symm ⟨f, hf⟩)).1 h
   rwa [Equiv.apply_symm_apply] at this
@@ -277,7 +268,7 @@ theorem range_edgeHomL_le
   rw [MonoidHom.range_eq_map, ← hLperf, commutator_def, Subgroup.map_commutator]
   refine le_trans (Subgroup.commutator_mono le_top le_top) ?_
   rw [← commutator_def]
-  exact commutator_le_of_index_two hidx
+  exact Wreathed.BrauerWong.commutator_le_of_index_two hidx
 
 theorem mul_mem_ker_edge (hab' : a * b ∈ C) :
     edgeHomC hE hF ha hb hab hc ψ hψc hψt hZF hC ⟨a * b, hab'⟩ = 1 := by
@@ -442,7 +433,7 @@ theorem outTwo_edgeC (hcomp : ∀ φ : MulAut (tauGroup hF), ∃ σ, φ = MulAut
   let eQ : (C ⧸ Subgroup.center C) ≃* tauGroup hF :=
     (QuotientGroup.quotientMulEquivOfEq hkerZ.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ρ hsurj)
-  refine outTwo_of_complete_quotient (complete_of_mulEquiv eQ.symm hcomp) ?_ ?_
+  refine outTwo_of_complete_quotient (forall_eq_conj_of_mulEquiv eQ.symm hcomp) ?_ ?_
   ·
     intro z hz
     rcases center_edgeC hE hF ha hb hab hc ψ hψc hψt hZF hC hsurj hcard hab' hz with h | h

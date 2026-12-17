@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.FzUT.BUCheck
 public import Certificates.Kernel.FzUT.Norm
 public import CFSG.Certificates.Kernel.FzUT.BUCond
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -95,12 +97,6 @@ theorem comm_conj {H : MulAut FzUT} (hH : ∀ x, H (fzRho0 (fzRho0 x)) = fzRho0 
     H * (fzRho0 * fzRho0) * H⁻¹ = fzRho0 * fzRho0 :=
   comm_conj' hH
 
-theorem bool_rec_true {b : Bool} (h : Bool.rec (motive := fun _ => Bool) true false b = true) :
-    b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
 theorem fzb_core {aq as ay : MulAut FzUT} (A : FzbAdm (fzRho0 * fzRho0) aq as ay) :
     ∃ (c : Bool) (g : MulAut FzUT), (∀ x, g (fzRho0 (fzRho0 x)) = fzRho0 (fzRho0 (g x))) ∧
       fzGens (g * aq * g⁻¹) = fzbRepD c 0 ∧ fzGens (g * as * g⁻¹) = fzbRepD c 1 ∧
@@ -121,7 +117,7 @@ theorem fzb_core {aq as ay : MulAut FzUT} (A : FzbAdm (fzRho0 * fzRho0) aq as ay
   · exfalso
     unfold noS at hN
     have h1 := (allB_iff _ _).mp hN _ sz.1.2
-    have h2 := bool_rec_true ((allB_iff _ _).mp h1 _ sz.2.2)
+    have h2 := KS.MaxD2.bnot_e ((allB_iff _ _).mp h1 _ sz.2.2)
     rw [← sz.1.1, ← sz.2.1, sOK_of_adm A] at h2
     exact absurd h2 (by decide)
   obtain ⟨e, he, hm⟩ := (anyL_iff _ _).mp hL

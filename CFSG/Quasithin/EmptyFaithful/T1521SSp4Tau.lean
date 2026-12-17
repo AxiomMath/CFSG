@@ -62,17 +62,6 @@ theorem fieldSp_mem_unipotent [CharP F 2] (σ : F ≃+* F) {g : StatedSp 2 F}
   rw [map_mul, tau_eq_tauS, fieldSp_tauS, fieldSp_lam]
   exact mul_mem (tauS_mem_unipotent _ _ _) (lam_mem_unipotent _)
 
-theorem tauS_injective {b c d b' c' d' : F} (h : tauS b c d = tauS b' c' d') :
-    b = b' ∧ c = c' ∧ d = d' := by
-  have h' := congrArg (fun g : StatedSp 2 F => ((g : GL (Fin 2 ⊕ Fin 2) F) :
-    Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) h
-  simp only [coe_tauS] at h'
-  have h0 := congrFun₂ (fromBlocks_inj.1 h').2.1 0 0
-  have h1 := congrFun₂ (fromBlocks_inj.1 h').2.1 0 1
-  have h2 := congrFun₂ (fromBlocks_inj.1 h').2.1 1 1
-  simp [sym2] at h0 h1 h2
-  exact ⟨h0, h1, h2⟩
-
 theorem tauS_mul_lam_injective {b c d a b' c' d' a' : F}
     (h : tauS b c d * lam a = tauS b' c' d' * lam a') :
     b = b' ∧ c = c' ∧ d = d' ∧ a = a' := by

@@ -16,24 +16,6 @@ section Dist
 
 variable {X V : Type*} [Group X] [MulAction X V] {Δ : SimpleGraph V}
 
-private theorem edist_map_le {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (f : G →g H)
-    (a b : V) : H.edist (f a) (f b) ≤ G.edist a b := by
-  by_cases hr : G.Reachable a b
-  · obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_edist
-    rw [← hp, ← SimpleGraph.Walk.length_map f p]
-    exact SimpleGraph.edist_le _
-  · rw [SimpleGraph.edist_eq_top_of_not_reachable hr]
-    exact le_top
-
-private theorem edist_iso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H)
-    (a b : V) : H.edist (f a) (f b) = G.edist a b := by
-  refine le_antisymm (edist_map_le f.toHom a b) ?_
-  simp
-
-private theorem dist_iso {W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} (f : G ≃g H)
-    (a b : V) : H.dist (f a) (f b) = G.dist a b := by
-  rw [SimpleGraph.dist, SimpleGraph.dist, edist_iso]
-
 @[expose] def smulIso (hΔ : ∀ (g : X) (x y : V), Δ.Adj (g • x) (g • y) ↔ Δ.Adj x y) (g : X) :
     Δ ≃g Δ where
   toEquiv := MulAction.toPerm g
@@ -49,10 +31,10 @@ theorem reachable_smul_iff (g : X) {x y : V} :
   (smulIso hΔ g).reachable_iff
 
 theorem edist_smul (g : X) (x y : V) : Δ.edist (g • x) (g • y) = Δ.edist x y :=
-  edist_iso (smulIso hΔ g) x y
+  Iso.edist_eq (smulIso hΔ g) x y
 
 theorem dist_smul (g : X) (x y : V) : Δ.dist (g • x) (g • y) = Δ.dist x y :=
-  dist_iso (smulIso hΔ g) x y
+  Iso.dist_eq (smulIso hΔ g) x y
 
 theorem dist_smul_left (g : X) (x y : V) : Δ.dist (g • x) y = Δ.dist x (g⁻¹ • y) := by
   simpa using (dist_smul hΔ g⁻¹ (g • x) y).symm

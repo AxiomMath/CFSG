@@ -6,6 +6,7 @@ public meta import CFSG.Open.QuasithinDefs
 public meta import CFSG.Blueprint.NativeSporadic
 public import CFSG.Quasithin.Recognition.ModelBridgesJ3Inputs
 public import Certificates.Certificate8085
+import Certificates.Kernel.Misc.Perm.J3Seeds
 
 public section
 
@@ -24,17 +25,9 @@ theorem decode_eq_quasithinDecodeMatrix {p d : ℕ} {s t : String}
   funext i j
   simp [quasithinDecodeMatrix, List.getD_eq_getElem?_getD, Nat.mul_comm]
 
-theorem j3_entries₁ :
-    nativeModeOneEntries J3Seed1 = quasithinDigits quasithinJ3Data1 :=
-  Certificates.certificate8085.1
-
-theorem j3_entries₂ :
-    nativeModeOneEntries J3Seed2 = quasithinDigits quasithinJ3Data2 :=
-  Certificates.certificate8085.2
-
 noncomputable def quasithinJ3MulEquivNative :
     quasithinJ3 ≃* CFSG.Blueprint.NativeSporadic.J3 := by
   unfold quasithinJ3 quasithinSeedUnits CFSG.Blueprint.NativeSporadic.J3 seedMonoid
-  rw [decode_eq_quasithinDecodeMatrix j3_entries₁, decode_eq_quasithinDecodeMatrix j3_entries₂]
+  rw [decode_eq_quasithinDecodeMatrix CertificateChecks.KernelMisc.j3_entries₁, decode_eq_quasithinDecodeMatrix CertificateChecks.KernelMisc.j3_entries₂]
 
 end CFSG.Quasithin

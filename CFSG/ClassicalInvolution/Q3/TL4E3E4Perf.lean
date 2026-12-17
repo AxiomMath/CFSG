@@ -12,11 +12,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.Blueprint
 open QuaternionGroup
 
-theorem E3.q8_hom_eq_one_of_aut3 {A : Type*} [CommGroup A] (f : QuaternionGroup 2 →* A)
-    {φ : MulAut (QuaternionGroup 2)} (h3 : φ ^ 3 = 1) (h1 : φ ≠ 1)
-    (hf : ∀ y, f (φ y) = f y) (y : QuaternionGroup 2) : f y = 1 :=
-  CFSG.ClassicalInvolution.Q3.TL4.E3.q8_hom_eq_one_of_aut3_gen f h3 h1 hf y
-
 section Cit3
 
 
@@ -28,7 +23,7 @@ theorem tightE4Perfect_of_acts3 (hA : ∀ (M : Type) [Group M] [Finite M],
   obtain ⟨-, -, -, -, -, -, hZ, -, hM⟩ := E3.e4_center hd hc hO2 hE4
   have hQ := Vtx.quatTwinDatum_quot hd hc hO2 hZ hM
   obtain ⟨xb, hx3, hxK, kb, hkb, hne⟩ := hA (X ⧸ Subgroup.center X) hM _ _ hQ
-  have hZ2 : IsPGroup 2 ↥(Subgroup.center X) := Vtx.isPGroup_center_of_oddFree hc.2.2
+  have hZ2 : IsPGroup 2 ↥(Subgroup.center X) := Generic.isPGroup_center_of_corefree hc.2.2
   have htZ : t ∉ Subgroup.center X := Vtx.not_mem_center_of_not_tightInO2 hd.order hO2
   obtain ⟨x₀, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center X) xb
   have hx3Z : x₀ ^ 3 ∈ Subgroup.center X := by
@@ -130,7 +125,7 @@ theorem tightE4Perfect_of_acts3 (hA : ∀ (M : Type) [Group M] [Finite M],
     simp only [f, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
     rw [hφ, hcK, map_mul, map_mul, map_inv, mul_comm (Group.Abelianization.of x), mul_assoc,
       mul_inv_cancel, mul_one]
-  have hall := E3.q8_hom_eq_one_of_aut3 f hφ3 hφ1 hf
+  have hall := E3.q8_hom_eq_one_of_aut3_gen f hφ3 hφ1 hf
   have hKle : tightCore R ≤ commutator X := by
     intro y hy
     have h := hall (e ⟨y, hy⟩)

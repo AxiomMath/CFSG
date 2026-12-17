@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10F166
 public import CFSG.LocalAnalysis.GLTheoremA.S11.LabelFacts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

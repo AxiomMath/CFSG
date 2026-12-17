@@ -2,20 +2,13 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
 namespace CFSG.EvenSmallLie.OddTranspAlt
 
 open Equiv Equiv.Perm
-
-private theorem exists_ne_ne {m : ℕ} (hm : 3 ≤ m) (a b : Fin m) :
-    ∃ c : Fin m, c ≠ a ∧ c ≠ b := by
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b} : Finset (Fin m))) (t := Finset.univ)
-    (Finset.card_le_two.trans_lt (by rw [Finset.card_univ, Fintype.card_fin]; omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
-  exact ⟨c, hc⟩
 
 theorem perm_center_trivial {m : ℕ} (hm : 3 ≤ m) (π : Perm (Fin m))
     (h : ∀ σ : Perm (Fin m), π * σ = σ * π) : π = 1 := by

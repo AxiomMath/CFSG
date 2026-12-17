@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeAut
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeClasses
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.OmegaEight.Bridge3002
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -15,9 +18,8 @@ open CFSG.ComponentClassification.M12Cover (FourClassesLarge NoNormalFour
 open CFSG.ComponentClassification.UnbalancedCatalog
   (even_orthogonal_all_involution_full_centralizer_odd_core)
 open CFSG.ComponentClassification.J2Cover (rep_arrTable)
-open CFSG.EvenSmallLie.OmegaEight (FullOddCore FullOddCore.of_mulEquiv orderOf_eq_four_of_pow
-  InvolutionsInOddPart InvolutionsInOddPart.of_mulEquiv mulEquivQuotientCenter letters_of_all
-  getD_mem_of_lt)
+open CFSG.EvenSmallLie.OmegaEight (FullOddCore FullOddCore.of_mulEquiv InvolutionsInOddPart
+  InvolutionsInOddPart.of_mulEquiv mulEquivQuotientCenter letters_of_all)
 
 theorem fullOddCore_omegaT : FullOddCore omegaT := by
   have h := even_orthogonal_all_involution_full_centralizer_odd_core
@@ -74,7 +76,7 @@ theorem fourClassesLarge_centralizer (M : Subgroup (MulAut omegaT))
   have hyy : autEquiv y' = y := autEquiv.apply_symm_apply _
   have hyo : orderOf (y : MulAut omegaT) = 4 := by
     rw [Subgroup.orderOf_coe]
-    exact orderOf_eq_four_of_pow hy4 hy2
+    exact OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hy4 hy2
   have hx2' : orderOf (x' : Equiv.Perm (Fin 136)) = 2 := by
     rw [Subgroup.orderOf_coe, hx'def, MulEquiv.orderOf_eq, hx2]
   have hy4' : orderOf (y' : Equiv.Perm (Fin 136)) = 4 := by
@@ -178,14 +180,14 @@ theorem fgPerm_spec {i : ℕ} (hi : i < 2) :
     Rep 136 (omegaW (fgWords.getD i [])) (fgPerm i) ∧
       Rep 136 (invCand 136 (omegaW (fgWords.getD i []))) (fgPerm i)⁻¹ ∧ fgPerm i ∈ omegaT := by
   obtain ⟨h1, h2⟩ := omegaW_spec (letters_of_all fgWords_letters i)
-  refine ⟨h1, rep_inv_of_isInvA h1 (invs_ok.2.2.2 _ (getD_mem_of_lt (d := []) ?_)), h2⟩
+  refine ⟨h1, rep_inv_of_isInvA h1 (invs_ok.2.2.2 _ (getD_mem_listT (d := []) ?_)), h2⟩
   have : fgWords.length = 2 := rfl
   omega
 
 theorem fg_main {i : ℕ} (hi : i < 2) :
     (fgPerm i * mainPerm (i + 3) * (fgPerm i)⁻¹ * mainPerm (i + 3)) ^ 2 = 1 ∧
       fgPerm i * mainPerm (i + 3) * (fgPerm i)⁻¹ * mainPerm (i + 3) ≠ 1 := by
-  have h := fg_check
+  have h := CertificateChecks.KernelO8.fg_kM
   simp only [fgCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, Bool.not_eq_true']
     at h
   obtain ⟨h1, h2⟩ := h i hi
@@ -270,12 +272,12 @@ theorem odd_main
     Odd (orderOf v) ∧ u * mainPerm i = mainPerm i * u ∧ v * mainPerm i = mainPerm i * v ∧
     ∃ k, (u * v) ^ k = mainPerm i := by
   have hn : (136 : ℕ) < 2 ^ 32 := by norm_num
-  have h := odd_check
+  have h := CertificateChecks.KernelO8.odd_kM
   simp only [oddCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hou, hov⟩, htu⟩, htv⟩, hcu⟩, hcv⟩, hpow⟩ := h i hi
   have hlen : oddData.length = 3 := rfl
   have hd := List.all_eq_true.1 oddData_letters _
-    (getD_mem_of_lt (d := ([], [], 0, 0, 0)) (show i < oddData.length by omega))
+    (getD_mem_listT (d := ([], [], 0, 0, 0)) (show i < oddData.length by omega))
   rw [Bool.and_eq_true] at hd
   obtain ⟨ru, hu⟩ := omegaW_spec hd.1
   obtain ⟨rv, hv⟩ := omegaW_spec hd.2

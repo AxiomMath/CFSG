@@ -265,22 +265,22 @@ theorem layerShape_F4 :
     ∃ δ₂ δ₃ : Fin Tag.F4.rank → ℤ,
       LayerShape (zChar .F4 ⟨0, by decide⟩) (Pi.single ⟨0, by decide⟩ 1) δ₂ δ₃ ∧
         iform δ₂ δ₂ = 4 :=
-  ⟨_, _, LayerShape.of_shapeOK f4Certificate_check shapeOK_F4, by decide +kernel⟩
+  ⟨_, _, LayerShape.of_shapeOK CertificateChecks.Batch113.f4Certificate_check shapeOK_F4, by decide +kernel⟩
 
 theorem layerShape_E6 :
     ∃ δ₂ δ₃ : Fin Tag.E6.rank → ℤ,
       LayerShape (zChar .E6 ⟨0, by decide⟩) (Pi.single ⟨0, by decide⟩ 1) δ₂ δ₃ :=
-  ⟨_, _, LayerShape.of_shapeOK e6Certificate_check shapeOK_E6⟩
+  ⟨_, _, LayerShape.of_shapeOK CertificateChecks.Batch113.e6Certificate_check shapeOK_E6⟩
 
 theorem layerShape_E7 :
     ∃ δ₂ δ₃ : Fin Tag.E7.rank → ℤ,
       LayerShape (zChar .E7 ⟨0, by decide⟩) (Pi.single ⟨0, by decide⟩ 1) δ₂ δ₃ :=
-  ⟨_, _, LayerShape.of_shapeOK e7Certificate_check shapeOK_E7⟩
+  ⟨_, _, LayerShape.of_shapeOK CertificateChecks.Batch113.e7Certificate_check shapeOK_E7⟩
 
 theorem layerShape_E8 :
     ∃ δ₂ δ₃ : Fin Tag.E8.rank → ℤ,
       LayerShape (zChar .E8 ⟨0, by decide⟩) (Pi.single ⟨0, by decide⟩ 1) δ₂ δ₃ :=
-  ⟨_, _, LayerShape.of_shapeOK e8Certificate_check shapeOK_E8⟩
+  ⟨_, _, LayerShape.of_shapeOK CertificateChecks.Batch113.e8Certificate_check shapeOK_E8⟩
 
 end Instances
 

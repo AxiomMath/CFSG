@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3FFBList
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFDB51
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFDMod
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -70,25 +73,25 @@ theorem part2_direct_of_card [Finite V] (h2 : B51Part2 L) (hN : Nat.card ↥L = 
   rcases hl with ⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ |
     h | h | ⟨F, _, _, hF, π, hπ⟩ | ⟨F, _, _, hF, π, hπ⟩
   · have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hF, hN] at hc
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF, hN] at hc
     exact sl2_ne_60480 n hc.symm
   · have hc := card_eq_of_nat_realizes1527d hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hF, hN, hI,
       Finset.prod_pair (by norm_num)] at hc
     exact sp4_ne_60480 n hc.symm
-  · have := FFC.charP_two_of_card_pow hF
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) :=
       (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hF, hF, hN] at hcard
     exact g2_ne_60480 n hcard.symm
   · exact not_alternatingNatural1527d (n := 6) (by norm_num) (by rw [hN]; decide) h
   · obtain ⟨π, hπ⟩ := h
-    have hinj := FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
     have hc : Nat.card ↥(alternatingGroup (Fin 8)) = Nat.card ↥L :=
       Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)
-    rw [card_alternatingGroup1527d 8 (by norm_num), hN] at hc
+    rw [Vol2.Ch10.SecA.card_alt 8 (by norm_num), hN] at hc
     exact absurd hc (by decide)
   · have hG2 := card_quasithinG2_1527d hF
     rw [hF] at hG2
@@ -177,18 +180,6 @@ theorem notB56Factor_of_card {V : Type} [CommGroup V] {K : Subgroup (MulAut V)}
       exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hF])
     exact hX4 (FFD.noOrderFour_of_surjective π hπ)
 
-theorem card_center_sl3_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) = 3 := by
-  have e := Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (i := (0 : Fin 3)) (R := F)
-  rw [Nat.card_congr e.toEquiv, Fintype.card_fin]
-  have hU : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have htop : rootsOfUnity 3 F = ⊤ := by
-    ext u
-    simp only [Subgroup.mem_top, iff_true, mem_rootsOfUnity]
-    rw [← hU]
-    exact pow_card_eq_one'
-  rw [htop, Subgroup.card_top, hU]
-
 end Factor
 
 section SL34
@@ -223,7 +214,7 @@ theorem isIntDirect_of_sl34 (h51 : AsB51) (h56 : AsB56) {Y T KY U : Subgroup G}
     QuotientGroup.lift_surjective_of_surjective _ _ (InternalSec.autOnHom_surjective hKYN) _
   have hπne : π.ker ≠ ⊤ := by
     intro htop
-    obtain ⟨a, b, hab⟩ := InternalSec.exists_noncomm_of_isQuasisimple hqA
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hqA
     obtain ⟨x, rfl⟩ := hπs a
     obtain ⟨y, rfl⟩ := hπs b
     have hx : x ∈ π.ker := by rw [htop]; exact Subgroup.mem_top x
@@ -244,7 +235,7 @@ theorem isIntDirect_of_sl34 (h51 : AsB51) (h56 : AsB56) {Y T KY U : Subgroup G}
     norm_num
   have hZ : Nat.card (Subgroup.center (O2Q KY)) = 3 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact card_center_sl3_four hF
+    exact card_center_slThree hF
   have hk3 : Nat.card π.ker ∣ 3 := by
     have := Subgroup.card_dvd_of_le hπZ
     rwa [hZ] at this
@@ -292,7 +283,7 @@ theorem isIntDirect_of_sl34 (h51 : AsB51) (h56 : AsB56) {Y T KY U : Subgroup G}
     have h2 : (x : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val h1
     simpa using h2
   have hSA : SQTKGroup ↥(autOn KY U) :=
-    InternalSec.sqtkGroup_autOn hKYN (K8.sqtkGroup_of_le hSQ hKYY) hker
+    InternalSec.sqtkGroup_autOn hKYN (InternalSec.sqtkGroup_mono hSQ hKYY) hker
   obtain ⟨A, -, hA, hLA⟩ := FFD.exists_offender_of_commutator hVe hred hT hKYY hYKY hqA le_rfl hJ
   have hV2 : ∀ w ∈ U, w ^ 2 = 1 := fun w hw => by simpa [pow_two] using hVe.2 w hw
   obtain ⟨hB, -⟩ := InternalSec.b51Hyp_ffJ_autOn_of_b56_of_notFactor h56 hV2 hYU hKYY hYKY
@@ -317,7 +308,7 @@ theorem false_of_isIntDirect {KY K U U₀ : Subgroup G} {v : G} [IsMulCommutativ
     rw [commV_autOn_eq1527d hKYN, Subgroup.mem_subgroupOf]
     exact Subgroup.commutator_mono hU₀ hKKY (hU₀K hv)
   have h2 : (⟨v, hvU⟩ : ↥U) ∈ fixV (autOn KY U) := by
-    rw [FFD.fixV_autOn_eq hKYN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hKYN, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff]
     intro k hk
     exact (Subgroup.mem_centralizer_iff.mp (hKYv hk) v rfl).symm
   have h3 : (⟨v, hvU⟩ : ↥U) ∈ commV (autOn KY U) ⊓ fixV (autOn KY U) := ⟨h1, h2⟩

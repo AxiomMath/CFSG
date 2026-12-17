@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.Quasithin
 open Subgroup
 
 variable {I : Type*} [Group I]
-
-theorem orderOf_eq_two_of_sq {x : I} (hx2 : x * x = 1) (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by rwa [pow_two]) hx1
 
 theorem zpow_odd_of_sq {x : I} (hx2 : x * x = 1) {m : ℤ} (hm : Odd m) : x ^ m = x := by
   obtain ⟨j, rfl⟩ := hm
@@ -124,7 +122,7 @@ theorem asc_pair_count [Finite I] [DecidableEq I] {t : I} (ht2 : t * t = 1) (htc
           have : t * a = b⁻¹ := eq_inv_of_mul_eq_one_left h1
           rw [this]
           exact inv_eq_of_mul_eq_one_right hb2
-        have h2 := orderOf_eq_two_of_sq hkb2 hkb1
+        have h2 := orderOf_eq_two' hkb2 hkb1
         rw [h2] at hord
         obtain ⟨j, hj⟩ := hord
         exact (Int.not_even_iff_odd.2 hmodd) ⟨j, by omega⟩

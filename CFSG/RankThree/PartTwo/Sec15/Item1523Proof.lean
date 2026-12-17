@@ -9,6 +9,8 @@ import CFSG.Sporadic.ON
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -51,7 +53,7 @@ theorem centralizer_mem_scriptY {A : Subgroup G} (hsimp : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) (hAab : IsMulCommutative A) {d : G} (hd : d ∈ A)
     (hd1 : d ≠ 1) : Subgroup.centralizer ({d} : Set G) ∈ scriptY A := by
   refine ⟨fun htop => hd1 ?_, ?_⟩
-  · have hZ := center_eq_bot_of_isSimpleGroup hsimp hnab
+  · have hZ := sd_center_eq_bot_of_simple hsimp hnab
     have hdZ : d ∈ Subgroup.center G := by
       rw [Subgroup.mem_center_iff]
       intro g
@@ -63,10 +65,6 @@ theorem centralizer_mem_scriptY {A : Subgroup G} (hsimp : IsSimpleGroup G)
     refine Subgroup.le_normalizer ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (congrArg Subtype.val (hAab.is_comm.comm ⟨d, hd⟩ ⟨a, ha⟩)).symm
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff1523 {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ CFSG.Open.pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
 
 theorem le_pCoreOf_of_le_centralizer {Y Z : Subgroup G}
     (hY : generalizedFitting ↥Y = CFSG.pCore 2 ↥Y) (hZY : Z ≤ Y)
@@ -149,7 +147,7 @@ theorem false_of_centralizer_le1523 {A Y Z : Subgroup G} (hA : CFSG.Assembly.IsE
 
 theorem eleven_dvd_card_ON :
     11 ∣ Nat.card CFSG.Blueprint.NativeSporadic.ON := by
-  rw [CFSG.Sporadic.ON.card_ON]
+  rw [CFSG.Sporadic.ON.card_ON_eq]
   norm_num
 
 omit [Finite G] in
@@ -167,7 +165,7 @@ theorem not_eleven_dvd_of_type {Y : Subgroup G}
       omega
     rw [h3]
     norm_num
-  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven]
+  · rw [Nat.card_congr e.toEquiv, card_alt7]
     norm_num
 
 theorem sup_eq_delta_of_mem_scriptQ {A X R : Subgroup G} (hX : X = delta A (lB A) X)

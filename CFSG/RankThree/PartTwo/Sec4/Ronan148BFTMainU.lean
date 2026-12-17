@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BFTSplitU
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BFTTorusFrameU
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -148,7 +151,7 @@ theorem phaseGL_conj_cycThree :
 theorem scalar_mul_cycThree_inv :
     GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * (cycThree : GL (Fin 3) F)⁻¹ =
       cycThree ^ 2 * diagUnits (Units.mk0 τ hτ0) (Units.mk0 τ hτ0) (Units.mk0 τ hτ0) := by
-  have hc3 := cycThree_pow_three (K := F)
+  have hc3 := Sec13.RonanItem137PGL.cycThree_cube (K := F)
   have hci : (cycThree : GL (Fin 3) F)⁻¹ = cycThree ^ 2 := by
     rw [inv_eq_of_mul_eq_one_right]
     rw [← pow_succ', hc3]
@@ -178,7 +181,7 @@ theorem exists_twist_torus_model (hf : Odd f) (ρ : F ≃+* F) (hρ3 : ∀ x, ρ
       (∀ a ∈ A, a * z = z * a → a = 1) ∧
       ∃ u ∈ A, u ≠ 1 ∧ psuField hU ρ (z * u * z⁻¹) = u := by
   have hK : PiField false 2 f F := ⟨Nat.prime_two, hU.one_le, hU.card_eq_sq⟩
-  have hq : ModThree false (2 ^ f) := two_pow_mod_three_of_odd_ftU hf
+  have hq : ModThree false (2 ^ f) := two_pow_mod_three_odd hf
   obtain ⟨τ, hτ, hτ1, zh, g₀, rfl, hg₀, hg₀z⟩ := exists_frame_of_odd hf (hE3 z hz) hz1 hodd
   have hτ0 : τ ≠ 0 := by
     rintro rfl
@@ -218,7 +221,7 @@ theorem exists_twist_torus_model (hf : Odd f) (ρ : F ≃+* F) (hρ3 : ∀ x, ρ
     rw [Subgroup.coe_mul, Subgroup.coe_mul]
     have hcomm : (g₀⁻¹ * (eh : GL (Fin 3) F) * g₀) * (g₀⁻¹ * rh * g₀) =
         (g₀⁻¹ * (rh : GL (Fin 3) F) * g₀) * (g₀⁻¹ * eh * g₀) := by
-      rw [h₁, h₂, diagUnits_comm]
+      rw [h₁, h₂, Sec12.KS128Move.diagUnits_comm]
     calc (eh : GL (Fin 3) F) * rh = g₀ * ((g₀⁻¹ * (eh : GL (Fin 3) F) * g₀) *
           (g₀⁻¹ * rh * g₀)) * g₀⁻¹ := by group
       _ = g₀ * ((g₀⁻¹ * (rh : GL (Fin 3) F) * g₀) * (g₀⁻¹ * eh * g₀)) * g₀⁻¹ := by rw [hcomm]
@@ -252,7 +255,7 @@ theorem exists_twist_torus_model (hf : Odd f) (ρ : F ≃+* F) (hρ3 : ∀ x, ρ
       ∃ ζ : Fˣ, (ζ : F) = τ ∧
         (zh : GL (Fin 3) F) * y₂ * (zh : GL (Fin 3) F)⁻¹ =
           GeneralLinearGroup.scalar (Fin 3) ζ * y₂ := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hμ3' with h | h | h
+    rcases cube_root_cases hτ hτ1 hμ3' with h | h | h
     · exact absurd (Units.ext h) hμ1
     · exact ⟨xh, hxh ▸ hx, μ⁻¹, h, hzx⟩
     · refine ⟨xh⁻¹, by rw [map_inv, hxh]; exact inv_mem hx, μ, ?_, ?_⟩
@@ -319,7 +322,7 @@ theorem exists_twist_torus_model (hf : Odd f) (ρ : F ≃+* F) (hρ3 : ∀ x, ρ
         exact mul_mem hz hy₂E
       · change g * T * Φ⁻¹ * (Φ * diagTau hτ * Φ⁻¹) * (g * T * Φ⁻¹)⁻¹ = zh
         rw [hzhg]
-        have hTd := phaseGL_mul_diagTau hτ
+        have hTd := Ronan148V.phase_mul_diagTau hτ
         rw [← hTdef] at hTd
         calc g * T * Φ⁻¹ * (Φ * diagTau hτ * Φ⁻¹) * (g * T * Φ⁻¹)⁻¹ =
             g * (T * diagTau hτ) * T⁻¹ * g⁻¹ := by group

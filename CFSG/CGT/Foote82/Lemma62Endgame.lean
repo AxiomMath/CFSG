@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote82.Lemma62Extraspecial
 import CFSG.Quasithin.Background.G11Basic
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -236,25 +239,15 @@ private theorem exists_prime_dvd_card_of_not_solvable {R : Type*} [Group R] [Fin
     have hlt := Nat.factorization_lt r hn0
     rcases hr' with rfl | rfl
     · rw [Nat.factorization_mul h2n hpn]
-      simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      simp only [add_apply, Nat.factorization_pow, smul_apply, smul_eq_mul,
         Nat.prime_two.factorization_self]
       omega
     · rw [Nat.factorization_mul h2n hpn]
-      simp only [Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      simp only [add_apply, Nat.factorization_pow, smul_apply, smul_eq_mul,
         hr.factorization_self]
       omega
   · rw [Nat.factorization_eq_zero_of_not_dvd hdvd]
     exact Nat.zero_le _
-
-private theorem commutator_le_self' (K : Subgroup Γ) : ⁅K, K⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
-private theorem conj_mem' {K : Subgroup Γ} {g : Γ} (hg : g ∈ Subgroup.normalizer (K : Set Γ))
-    {k : Γ} (hk : k ∈ K) : g * k * g⁻¹ ∈ K :=
-  (Subgroup.mem_set_normalizer_iff.1 hg k).1 hk
 
 private theorem exists_pair_of_linearIndep (K : Subgroup Γ) {p : ℕ} [hp : Fact p.Prime]
     [Module (ZMod p) (AbK K)] [Finite (AbK K)] (hfr : Module.finrank (ZMod p) (AbK K) = 2)
@@ -275,9 +268,9 @@ private theorem exists_pair_of_linearIndep (K : Subgroup Γ) {p : ℕ} [hp : Fac
   obtain ⟨b, hb⟩ := LinearMap.injective_iff_surjective.1 hinj a₀
   obtain ⟨k₀, rfl⟩ := ι_surjective K b
   have hb' : T.symm (ι K k₀) - ι K k₀ = a₀ := by simpa [f] using hb
-  have hxk : ∀ k : Γ, k ∈ K → x * k * x⁻¹ ∈ K := fun k hk => conj_mem' hx hk
+  have hxk : ∀ k : Γ, k ∈ K → x * k * x⁻¹ ∈ K := fun k hk => conj_mem_of_norm hx hk
   have hxk' : ∀ k : Γ, k ∈ K → x⁻¹ * k * x ∈ K := fun k hk => by
-    simpa using conj_mem' hx' hk
+    simpa using conj_mem_of_norm hx' hk
   have hy : x⁻¹ * k₀ * x * k₀⁻¹ ∈ K := K.mul_mem (hxk' k₀ k₀.2) (K.inv_mem k₀.2)
   have hy' : x * (x⁻¹ * k₀ * x * k₀⁻¹) * x⁻¹ ∈ K := hxk _ hy
   let yK : ↥K := ⟨x⁻¹ * k₀ * x * k₀⁻¹, hy⟩
@@ -316,7 +309,7 @@ private theorem exists_pair_of_linearIndep (K : Subgroup Γ) {p : ℕ} [hp : Fac
     have hkz : k = (k * (z : Γ)⁻¹) * (z : Γ) := by group
     rw [hkz]
     exact Subgroup.mul_mem_sup hk' hzmem
-  have hcl : ⁅K, K⁆ ≤ K := commutator_le_self' K
+  have hcl : ⁅K, K⁆ ≤ K := Subgroup.commutator_le_self K
   have hHle : Subgroup.closure {(yK : Γ), (y'K : Γ)} ≤ K := by
     rw [Subgroup.closure_le]
     intro z hz
@@ -381,7 +374,7 @@ private theorem exists_pair [Finite Γ] (K L : Subgroup Γ) {p : ℕ} [hp : Fact
       rw [← hcoe]
       exact (ι_eq_zero_iff K _).1 key
     rw [hKL] at hle
-    have hKK : K = ⁅K, K⁆ := le_antisymm hle (commutator_le_self' K)
+    have hKK : K = ⁅K, K⁆ := le_antisymm hle (Subgroup.commutator_le_self K)
     have h3 : p ^ 3 = p := by rw [← hK, ← hK', ← hKK]
     have h2 := hp.out.two_le
     nlinarith [pow_pos hp.out.pos 2]
@@ -506,23 +499,12 @@ variable {G L K : Subgroup (GLV V)} {s : GLV V} {p : ℕ}
 namespace Endgame
 
 omit [Finite V] in
-private theorem mem_fixedSpace_zpowers {g : GLV V} {v : V} :
-    v ∈ fixedSpace (Subgroup.zpowers g) ↔ g v = v := by
-  constructor
-  · intro h
-    exact h g (Subgroup.mem_zpowers g)
-  · intro h t ht
-    have hst : t ∈ MulAction.stabilizer (GLV V) v :=
-      Subgroup.zpowers_le.2 (MulAction.mem_stabilizer_iff.2 h) ht
-    exact MulAction.mem_stabilizer_iff.1 hst
-
-omit [Finite V] in
 private theorem fixedSpace_zpowers_conj (e k : GLV V) :
     fixedSpace (Subgroup.zpowers (k⁻¹ * e * k)) =
       conjSub k⁻¹ (fixedSpace (Subgroup.zpowers e)) := by
   ext v
   have hk : (k⁻¹ : GLV V).symm v = k v := rfl
-  rw [mem_fixedSpace_zpowers, mem_conjSub, hk, mem_fixedSpace_zpowers]
+  rw [mem_fixedSpace_zpowers_iff, mem_conjSub, hk, mem_fixedSpace_zpowers_iff]
   constructor
   · intro h
     have h' := congrArg k h
@@ -533,17 +515,10 @@ private theorem fixedSpace_zpowers_conj (e k : GLV V) :
     simp
 
 omit [Finite V] in
-private theorem add_self_eq_zero' (v : V) : v + v = 0 := by
-  have h2v : (2 : ZMod 2) • v = 0 := by
-    have : (2 : ZMod 2) = 0 := rfl
-    rw [this, zero_smul]
-  rwa [two_smul] at h2v
-
-omit [Finite V] in
 private theorem odd_nsmul_eq (n : ℕ) (hn : Odd n) (v : V) : n • v = v := by
   obtain ⟨k, rfl⟩ := hn
   rw [add_nsmul, mul_nsmul, one_nsmul]
-  have : (2 : ℕ) • v = 0 := by rw [two_nsmul]; exact add_self_eq_zero' v
+  have : (2 : ℕ) • v = 0 := by rw [two_nsmul]; exact add_self_V v
   rw [this, nsmul_zero, zero_add]
 
 private theorem le_commSpace_of_inf_fixedSpace_eq_bot {B : Subgroup (GLV V)} (hB : Odd (Nat.card B))
@@ -604,7 +579,7 @@ omit [Finite V] in
 private theorem ker_Nmap (s : GLV V) :
     LinearMap.ker (Nmap s) = fixedSpace (Subgroup.zpowers s) := by
   ext v
-  rw [LinearMap.mem_ker, Nmap_apply, sub_eq_zero, mem_fixedSpace_zpowers]
+  rw [LinearMap.mem_ker, Nmap_apply, sub_eq_zero, mem_fixedSpace_zpowers_iff]
 
 omit [Finite V] in
 private theorem commSpace_zpowers_eq_map {s : GLV V} (hs : s ^ 2 = 1) (W : Submodule (ZMod 2) V) :
@@ -623,12 +598,12 @@ private theorem commSpace_zpowers_le_fixedSpace {s : GLV V} (hs : s ^ 2 = 1)
     commSpace (Subgroup.zpowers s) W ≤ fixedSpace (Subgroup.zpowers s) := by
   rw [commSpace_zpowers_eq_map hs]
   rintro _ ⟨u, hu, rfl⟩
-  rw [mem_fixedSpace_zpowers, Nmap_apply, map_sub]
+  rw [mem_fixedSpace_zpowers_iff, Nmap_apply, map_sub]
   have h2 : s (s u) = u := by
     have := congrArg (fun g : GLV V => g u) hs
     simpa [pow_two] using this
   rw [h2]
-  have h3 : s u - u = -(s u - u) := eq_neg_of_add_eq_zero_left (add_self_eq_zero' (s u - u))
+  have h3 : s u - u = -(s u - u) := eq_neg_of_add_eq_zero_left (add_self_V (s u - u))
   rw [neg_sub] at h3
   exact h3.symm
 
@@ -700,8 +675,8 @@ private theorem Core62.eg_exists_W (hc : Core62 G L K s p) :
     intro d hd d' hd' hne
     rw [eq_bot_iff]
     rintro v ⟨hv1, hv2⟩
-    have h1 : e (d v) = v := Endgame.mem_fixedSpace_zpowers.1 hv1
-    have h2 : e (d' v) = v := Endgame.mem_fixedSpace_zpowers.1 hv2
+    have h1 : e (d v) = v := mem_fixedSpace_zpowers_iff.1 hv1
+    have h2 : e (d' v) = v := mem_fixedSpace_zpowers_iff.1 hv2
     have h3 : d v = d' v := e.injective (h1.trans h2.symm)
     have hdd : (d⁻¹ * d') v = v := by
       show d⁻¹ (d' v) = v
@@ -710,7 +685,7 @@ private theorem Core62.eg_exists_W (hc : Core62 G L K s p) :
     have hne1 : d⁻¹ * d' ≠ 1 := fun h => hne (inv_mul_eq_one.1 h)
     have hmem : d⁻¹ * d' ∈ frat K := (frat K).mul_mem ((frat K).inv_mem hd) hd'
     have hbot := hc.fixedSpace_eq_bot_of_mem_frat _ hmem hne1
-    have : v ∈ fixedSpace (Subgroup.zpowers (d⁻¹ * d')) := Endgame.mem_fixedSpace_zpowers.2 hdd
+    have : v ∈ fixedSpace (Subgroup.zpowers (d⁻¹ * d')) := mem_fixedSpace_zpowers_iff.2 hdd
     rw [hbot] at this
     exact this
   have hle : ∀ d ∈ frat K, d ≠ 1 → Vd d ≤ commSpace (Subgroup.zpowers e) ⊤ := by
@@ -721,8 +696,8 @@ private theorem Core62.eg_exists_W (hc : Core62 G L K s p) :
       have hc1 : Commute e (e * d) := (Commute.refl e).mul_right hed
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
       have hc2 : Commute (e ^ n) (e * d) := hc1.zpow_left n
-      refine Endgame.mem_fixedSpace_zpowers.2 ?_
-      have hv' : (e * d) v = v := Endgame.mem_fixedSpace_zpowers.1 hv
+      refine mem_fixedSpace_zpowers_iff.2 ?_
+      have hv' : (e * d) v = v := mem_fixedSpace_zpowers_iff.1 hv
       have this' : (e ^ n) ((e * d) v) = (e * d) ((e ^ n) v) :=
         congrArg (fun g : GLV V => g v) hc2.eq
       show (e * d) ((e ^ n) v) = (e ^ n) v
@@ -798,7 +773,7 @@ private theorem Core62.eg_two_mul_finrank_lt (hc : Core62 G L K s p) {x : GLV V}
   have hWs : ∀ w ∈ commSpace (Subgroup.zpowers e) ⊤, s w ∈ commSpace (Subgroup.zpowers e) ⊤ :=
     fun w hw => hWs' s (Subgroup.mem_zpowers s) w hw
   have hV1Cs : fixedSpace (Subgroup.zpowers e) ≤ fixedSpace (Subgroup.zpowers s) :=
-    fun v hv => Endgame.mem_fixedSpace_zpowers.2 (hV1s v hv)
+    fun v hv => mem_fixedSpace_zpowers_iff.2 (hV1s v hv)
   have hF3 : commSpace (Subgroup.zpowers s) ⊤ =
       commSpace (Subgroup.zpowers s) (commSpace (Subgroup.zpowers e) ⊤) := by
     apply le_antisymm
@@ -813,7 +788,7 @@ private theorem Core62.eg_two_mul_finrank_lt (hc : Core62 G L K s p) {x : GLV V}
       commSpace (Subgroup.zpowers s) (commSpace (Subgroup.zpowers e) ⊤) := by
     apply le_antisymm
     · rintro w ⟨hw, hws⟩
-      have hws' : s w = w := Endgame.mem_fixedSpace_zpowers.1 hws
+      have hws' : s w = w := mem_fixedSpace_zpowers_iff.1 hws
       obtain ⟨u, hu, rfl⟩ := exists_eq_sub_of_inverts hBodd hab hs2 hsB hWB hWs
         hdec.inf_eq_bot w hw hws'
       exact sub_mem_commSpace (Subgroup.mem_zpowers s) hu
@@ -832,7 +807,7 @@ private theorem Core62.eg_two_mul_finrank_lt (hc : Core62 G L K s p) {x : GLV V}
     exact h
   obtain ⟨hl1, hl2⟩ := Setup6.lemma61 hc.conf.setup (Subgroup.mem_zpowers s)
   have hNsCx : commSpace (Subgroup.zpowers s) ⊤ ≤ fixedSpace (Subgroup.zpowers x) :=
-    fun w hw => Endgame.mem_fixedSpace_zpowers.2 (hl1 x hxL w hw)
+    fun w hw => mem_fixedSpace_zpowers_iff.2 (hl1 x hxL w hw)
   have hNxCs : commSpace (Subgroup.zpowers x) ⊤ ≤ fixedSpace (Subgroup.zpowers s) :=
     (commSpace_mono (Subgroup.zpowers_le.2 hxL) le_rfl).trans hl2
   have hdecx : IsCompl (fixedSpace (Subgroup.zpowers x)) (commSpace (Subgroup.zpowers x) ⊤) :=
@@ -891,10 +866,46 @@ theorem Core62.false (hc : Core62 G L K s p) : False := by
       rw [Subgroup.closure_le]
       intro t ht
       rcases ht with rfl | rfl
-      · exact MulAction.mem_stabilizer_iff.2 (Endgame.mem_fixedSpace_zpowers.1 hv.1)
-      · exact MulAction.mem_stabilizer_iff.2 (Endgame.mem_fixedSpace_zpowers.1 hv.2)
+      · exact MulAction.mem_stabilizer_iff.2 (mem_fixedSpace_zpowers_iff.1 hv.1)
+      · exact MulAction.mem_stabilizer_iff.2 (mem_fixedSpace_zpowers_iff.1 hv.2)
     exact MulAction.mem_stabilizer_iff.1 (hcl (hKcl hk))
   rw [hc.fix] at hvK
   exact hv0 hvK
 
 end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82.CaseIClimbAux
+open CFSG.Quasithin.G11
+open scoped commutatorElement
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
+
+public theorem mem_of_sub_mem {W₀ W₁ : Submodule (ZMod 2) V} {y : GLV V}
+    (hy₁ : ∀ w ∈ W₁, y w ∈ W₁) (hyW : ∀ w ∈ W₁, y w - w ∈ W₀) (hodd : Odd (orderOf y))
+    (u : V) (hv : y u - u ∈ W₁) : y u - u ∈ W₀ := by
+  have hpow : ∀ i : ℕ, ∀ w ∈ W₁, (y ^ i) w ∈ W₁ ∧ (y ^ i) w - w ∈ W₀ := by
+    intro i
+    induction i with
+    | zero => intro w hw; simp [hw]
+    | succ i ih =>
+      intro w hw
+      obtain ⟨h1, h2⟩ := ih w hw
+      rw [pow_succ', mul_apply_eq_comp]
+      refine ⟨hy₁ _ h1, ?_⟩
+      have e : y ((y ^ i) w) - w = (y ((y ^ i) w) - (y ^ i) w) + ((y ^ i) w - w) := by abel
+      rw [e]
+      exact W₀.add_mem (hyW _ h1) h2
+  have htel : ∑ i ∈ Finset.range (orderOf y), (y ^ i) (y u - u) = 0 := by
+    have e : ∀ i, (y ^ i) (y u - u) = (y ^ (i + 1)) u - (y ^ i) u := by
+      intro i
+      rw [map_sub, pow_succ, mul_apply_eq_comp]
+    simp_rw [e]
+    rw [Finset.sum_range_sub (fun i => (y ^ i) u), pow_orderOf_eq_one, pow_zero, sub_self]
+  have hsum : ∑ i ∈ Finset.range (orderOf y), ((y ^ i) (y u - u) - (y u - u)) ∈ W₀ :=
+    W₀.sum_mem fun i _ => (hpow i _ hv).2
+  rw [Finset.sum_sub_distrib, htel, Finset.sum_const, Finset.card_range, nsmul_odd hodd,
+    zero_sub] at hsum
+  exact W₀.neg_mem_iff.1 hsum
+
+end CFSG.CGT.Foote82.CaseIClimbAux

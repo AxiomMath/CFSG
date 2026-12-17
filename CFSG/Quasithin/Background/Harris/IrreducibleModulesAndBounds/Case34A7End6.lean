@@ -29,14 +29,6 @@ theorem permAct_pair01 : permAct gen1 pair01 = pair01 ∧ permAct gen2 pair01 = 
     permAct gen3 pair01 = pair01 ∧ permAct gen4 pair01 = pair01 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> funext i <;> revert i <;> decide
 
-theorem permAct_mem_permCore {n : ℕ} (σ : Perm (Fin n)) {x : Fin n → ZMod 2}
-    (hx : x ∈ permCore n) : permAct σ x ∈ permCore n := by
-  show ∑ i, permAct σ x i = 0
-  have h : ∑ i, x i = 0 := hx
-  simp only [permAct]
-  rw [← h]
-  exact Equiv.sum_comp σ⁻¹ x
-
 theorem fixed_pair (x : Fin 7 → ZMod 2) (hx : ∑ i, x i = 0)
     (h1 : permAct gen1 x = x) (h2 : permAct gen2 x = x) (h3 : permAct gen3 x = x)
     (h4 : permAct gen4 x = x) : x = 0 ∨ x = pair01 := by
@@ -90,7 +82,7 @@ theorem endIsField_one_of_permCore [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr
   let lift : (σ : Perm (Fin 7)) → Perm.sign σ = 1 → ↥L := fun σ hσ =>
     f.symm ⟨σ, Perm.mem_alternatingGroup.2 hσ⟩
   have hlift : ∀ (σ : Perm (Fin 7)) (hσ : Perm.sign σ = 1) (x : ↥(permCore 7)),
-      β ⟨permAct σ (x : Fin 7 → ZMod 2), permAct_mem_permCore σ x.2⟩ =
+      β ⟨permAct σ (x : Fin 7 → ZMod 2), G112A2.permAct_mem_permCore_nine σ x.2⟩ =
         ((lift σ hσ : ↥L) : GLV V) (β x) := by
     intro σ hσ x
     refine hequi (lift σ hσ) x _ ?_

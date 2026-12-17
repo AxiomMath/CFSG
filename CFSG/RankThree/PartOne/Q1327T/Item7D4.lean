@@ -125,7 +125,7 @@ theorem row8U3At_leaf7_eight
   · exact exists_inv_of_isPGroup_D4_36 hf1 K hKq σ hσ (ε := -1) (Or.inr rfl) hp (by omega) hd hpg
   · exfalso
     have hrk := K128.pRank_le_one_D4_twelve Nat.prime_two hf1 K hKq σ hσ hp hp5 hd
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt _ hEel hEcard
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt _ hEel hEcard
     omega
 
 end CFSG.RankThree.PartOne.Q1327T

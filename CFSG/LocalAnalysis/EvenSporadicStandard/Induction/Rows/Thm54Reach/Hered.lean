@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.EvenCoverStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.CTEvenResidual
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.ResidualOrders
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

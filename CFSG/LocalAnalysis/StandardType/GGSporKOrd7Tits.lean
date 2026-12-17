@@ -77,7 +77,7 @@ theorem ord7Param_Tits :
         ≤ (2 * Nat.card R).factorization 7 :=
           (Nat.factorization_le_iff_dvd hAut0 h2R0).mpr hdvd 7
     _ = (2 : ℕ).factorization 7 + (Nat.card R).factorization 7 := by
-          rw [Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) hR0, Finsupp.add_apply]
+          rw [Nat.factorization_mul (by norm_num : (2 : ℕ) ≠ 0) hR0, add_apply]
     _ = (Nat.card R).factorization 7 := by
           rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 2), zero_add]
 

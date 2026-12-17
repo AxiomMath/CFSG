@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zJAlg
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -82,19 +83,6 @@ theorem card_fix_swap_le (σ : MulAut V) (W₁ W₂ : Subgroup V) (hinf : W₁ �
     rw [← (hyz x x.2), ← (hyz x' x'.2), h1', h2']
   exact Nat.card_le_card_of_injective f hinj
 
-omit [Finite V] in
-theorem decomp_unique {W₁ W₂ : Subgroup V} (hinf : W₁ ⊓ W₂ = ⊥) {a a' b b' : V} (ha : a ∈ W₁)
-    (ha' : a' ∈ W₁) (hb : b ∈ W₂) (hb' : b' ∈ W₂) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have e : a / a' = b' / b := by
-    rw [div_eq_div_iff_mul_eq_mul]
-    rw [mul_comm b' a']
-    exact h
-  have hmem : a / a' ∈ W₁ ⊓ W₂ := ⟨W₁.div_mem ha ha', e ▸ W₂.div_mem hb' hb⟩
-  rw [hinf, Subgroup.mem_bot, div_eq_one] at hmem
-  refine ⟨hmem, ?_⟩
-  rw [hmem] at h
-  exact mul_left_cancel h
-
 theorem card_fix_swap_inter_le (σ y : MulAut V) (W₁ W₂ : Subgroup V) (hinf : W₁ ⊓ W₂ = ⊥)
     (h1 : ∀ w ∈ W₁, σ w ∈ W₂) (h2 : ∀ w ∈ W₂, σ w ∈ W₁)
     (hy1 : ∀ w ∈ W₁, y w ∈ W₁) (hy2 : ∀ w ∈ W₂, y w ∈ W₂) :
@@ -108,8 +96,8 @@ theorem card_fix_swap_inter_le (σ y : MulAut V) (W₁ W₂ : Subgroup V) (hinf 
     have hy : y a * y b = a * b := by rw [← map_mul]; exact hxy
     have hσa : σ a ∈ W₂ := h1 a ha
     have hσb : σ b ∈ W₁ := h2 b hb
-    have hu := decomp_unique hinf hσb ha hσa hb (by rw [mul_comm (σ b) (σ a), hσ])
-    have hu' := decomp_unique hinf (hy1 a ha) ha (hy2 b hb) hb hy
+    have hu := decomp_eq_of_mul_eq hinf hσb ha hσa hb (by rw [mul_comm (σ b) (σ a), hσ])
+    have hu' := decomp_eq_of_mul_eq hinf (hy1 a ha) ha (hy2 b hb) hb hy
     exact ⟨a, ha, b, ⟨hu'.2, hb⟩, rfl, hu.1.symm⟩
   choose! a ha b hb hab haσ using hdec
   let f : ↥(fixSubOf σ ⊓ fixSubOf y ⊓ (W₁ ⊔ W₂)) → ↥(fixSubOf y ⊓ W₂) := fun x =>

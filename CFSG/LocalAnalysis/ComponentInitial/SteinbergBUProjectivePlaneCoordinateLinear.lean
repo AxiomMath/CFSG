@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLarg
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXOneSpareTorus
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoordinateCore
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCyclePerm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,24 +17,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem conj_injective_projectiveSL {n : ℕ} (hn : 3 ≤ n) :
-    Function.Injective (MulAut.conj : projectiveSL n F →* MulAut (projectiveSL n F)) := by
-  rw [injective_iff_map_eq_one]
-  intro s hs
-  obtain ⟨g, rfl⟩ := proj_surjective n F s
-  rw [← conjAut_toGL, conjAut_eq_one_iff hn] at hs
-  obtain ⟨u, hu⟩ := hs
-  have hgu : (g : Matrix (Fin n) (Fin n) F) = scalar (Fin n) (u : F) := by
-    have h1 := congrArg (fun M : GL (Fin n) F => (M : Matrix (Fin n) (Fin n) F)) hu
-    simpa [GeneralLinearGroup.coe_scalar] using h1
-  have hun : u ^ n = 1 := by
-    apply Units.ext
-    have h1 := g.2
-    rw [hgu, scalar_apply, det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin] at h1
-    rw [Units.val_pow_eq_pow_val, h1, Units.val_one]
-  exact (QuotientGroup.eq_one_iff g).2 ⟨u, hun, hgu⟩
 
 omit [Finite F] in
 @[expose] noncomputable def linearCoordinates (n : ℕ) (P : GL (Fin n) F) :
@@ -49,9 +33,9 @@ theorem linearCoordinates_proj {n : ℕ} (P : GL (Fin n) F) (s : SpecialLinearGr
 
 omit [Finite F] in
 theorem toGL_diagSLHom {n : ℕ} (v : prodOneUnits F n) :
-    SpecialLinearGroup.toGL (diagSLHom F n v) = TauCeti.diagGL (v : Fin n → Fˣ) := by
+    SpecialLinearGroup.toGL (diagSLHom F n v) = Matrix.GeneralLinearGroup.diagonal (v : Fin n → Fˣ) := by
   apply Units.ext
-  rw [SpecialLinearGroup.coe_GL_coe_matrix, coe_diagSLHom, TauCeti.diagGL_coe]
+  rw [SpecialLinearGroup.coe_GL_coe_matrix, coe_diagSLHom, Matrix.GeneralLinearGroup.coe_diagonal_apply]
 
 theorem linear_projective_nonabelian_plane_delta_centralizes_coordinate_torus {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (D : Subgroup (MulAut (projectiveSL p F)))
@@ -80,7 +64,7 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_coordinate_torus {p
             (g₀ : Matrix (Fin p) (Fin p) F) = diagonal (fun i : Fin p => (ζ : F) ^ (i : ℕ)) ∧
             θ (proj p F g) =
               (QuotientGroup.mk g₀ : Matrix.ProjectiveSpecialLinearGroup (Fin p) F)) ∧
-          (∀ α, α ∈ T ↔ ∃ x : Fin p → Fˣ, conjAut p F (P * TauCeti.diagGL x * P⁻¹) = α) ∧
+          (∀ α, α ∈ T ↔ ∃ x : Fin p → Fˣ, conjAut p F (P * Matrix.GeneralLinearGroup.diagonal x * P⁻¹) = α) ∧
           (∀ α, α ∈ U ↔ α ∈ T ∧ α ^ p = 1) ∧
           w = conjAut p F (P * cycleGL p F * P⁻¹) ∧
           (∀ i : Fin (p - 2), ∃ gi : SpecialLinearGroup (Fin p) F,
@@ -134,12 +118,12 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_coordinate_torus {p
   have hinj := conj_injective_projectiveSL (F := F) hp3
   obtain ⟨hDInn, -⟩ :=
     linear_projective_nonabelian_plane_delta_centralizes_large_torus hp hp5 D hDI hDab hDp hcard hna
-  refine ⟨conjAut_eq_one_iff hp3, hinj, hDInn, fun d hd hd1 => ?_⟩
+  refine ⟨GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hp3, hinj, hDInn, fun d hd hd1 => ?_⟩
   obtain ⟨hdD, ⟨s, hs⟩⟩ := Subgroup.mem_inf.1 hd
   obtain ⟨g, rfl⟩ := proj_surjective p F s
   have hker : ∀ x, conjAut p F x = 1 ↔
       ∃ u : Fˣ, MonoidHom.id (GL (Fin p) F) x = GeneralLinearGroup.scalar (Fin p) u :=
-    conjAut_eq_one_iff hp3
+    GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hp3
   have hAd : conjAut p F (MonoidHom.id (GL (Fin p) F) (SpecialLinearGroup.toGL g)) = d := by
     rw [MonoidHom.id_apply, conjAut_toGL, hs]
   have hAdet : ((MonoidHom.id (GL (Fin p) F) (SpecialLinearGroup.toGL g) : GL (Fin p) F) :
@@ -160,10 +144,10 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_coordinate_torus {p
       rangeLift (conjAut p F) (MonoidHom.id _) hker ⟨y, hy⟩ ∈ Inn := by
     intro y hy hyJ
     obtain ⟨f, hf, rfl⟩ := mem_detOneTorus hy
-    have hXdet : ((P * TauCeti.diagGL (fun i => (f i : Fˣ)) * P⁻¹ : GL (Fin p) F) :
+    have hXdet : ((P * Matrix.GeneralLinearGroup.diagonal (fun i => (f i : Fˣ)) * P⁻¹ : GL (Fin p) F) :
         Matrix (Fin p) (Fin p) F).det = 1 := by
       rw [Units.val_mul, Units.val_mul, Matrix.coe_units_inv, det_conj P.isUnit,
-        TauCeti.diagGL_coe, det_diagonal]
+        Matrix.GeneralLinearGroup.coe_diagonal_apply, det_diagonal]
       exact hf
     rw [hιM]
     exact ⟨proj p F ⟨_, hXdet⟩,
@@ -184,7 +168,7 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_coordinate_torus {p
       ⟨torusVec ζu ⟨i, by omega⟩ ⟨p - 2, by omega⟩, torusVec_mem_prodOneUnits ζu _ _⟩) with hgi
   set c : Fin (p - 2) → projectiveSL p F := fun i => proj p F (gi i) with hc
   have hconjc : ∀ i, MulAut.conj (c i) = conjAut p F
-      (P * TauCeti.diagGL (torusVec ζu ⟨i, by omega⟩ ⟨p - 2, by omega⟩) * P⁻¹) := by
+      (P * Matrix.GeneralLinearGroup.diagonal (torusVec ζu ⟨i, by omega⟩ ⟨p - 2, by omega⟩) * P⁻¹) := by
     intro i
     rw [hc, ← conjAut_toGL, hgi, toGL_slConjugation, toGL_diagSLHom]
   have hcU : ∀ i, MulAut.conj (c i) ∈ frameTorus (conjAut p F) (MonoidHom.id _) hker P ⊓ Inn := by
@@ -233,7 +217,7 @@ theorem linear_projective_nonabelian_plane_delta_centralizes_coordinate_torus {p
     frameTorus (conjAut p F) (MonoidHom.id _) hker P, conjAut p F (P * cycleGL p F * P⁻¹), c, θ,
     hζu, hP, hs, ?_, ?_, ?_, hΩ, rfl, ?_, hTC, hTn, hwC, hword, hinf, hsup, hUab, hUp, hUcard,
     hdU, hchar, hnormal, hVrank, hAel.1, hAel.2, hAcard, hAUInn, hθA, hΔ, fun H hInnH hDH =>
-      ⟨hΔH H hInnH hDH, fun x hx a ha => apply_eq_of_commute_conj hinj
+      ⟨hΔH H hInnH hDH, fun x hx a ha => apply_eq_of_commute hinj
         (hΔH H hInnH hDH x hx _ (hAUInn ⟨a, ha, rfl⟩))⟩⟩
   ·
     intro s'

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -39,16 +41,6 @@ theorem pow_mem_of_comm_mem {σ : MulAut X} {N : Subgroup X} (hN : ∀ x, commHo
       group
     rw [e]
     exact N.mul_mem (hN _) (ih x)
-
-theorem card_sup_le [Finite X] (A B : Subgroup X) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  let f : ↥A × ↥B →* X := A.subtype.coprod B.subtype
-  have hle : A ⊔ B ≤ f.range := by
-    refine sup_le (fun a ha => ⟨(⟨a, ha⟩, 1), by simp [f]⟩)
-      (fun b hb => ⟨(1, ⟨b, hb⟩), by simp [f]⟩)
-  calc Nat.card ↥(A ⊔ B) ≤ Nat.card f.range := Subgroup.card_le_of_le hle
-    _ ≤ Nat.card (↥A × ↥B) := Nat.card_le_card_of_surjective _ f.rangeRestrict_surjective
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
 
 variable [Finite X]
 

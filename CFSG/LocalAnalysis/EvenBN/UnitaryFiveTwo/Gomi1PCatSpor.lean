@@ -48,7 +48,7 @@ theorem not_sporadic
   case He => exact hmem _ (by decide) CFSG.Sporadic.He.fam_he_order.1
   case Ru => exact hmem _ (by decide) CFSG.Sporadic.Ru.card_Ru
   case Suz => exact hmem _ (by decide) CFSG.Sporadic.Suz.card_Suz
-  case ONan => exact hmem _ (by decide) CFSG.Sporadic.ON.card_ON
+  case ONan => exact hmem _ (by decide) CFSG.Sporadic.ON.card_ON_eq
   case Co1 => exact hmem _ (by decide) CFSG.Sporadic.Co1.card_Co1
   case Co2 => exact hmem _ (by decide) CFSG.Sporadic.Co2.card_Co2
   case Co3 => exact hmem _ (by decide) CFSG.Sporadic.Co3.card_Co3
@@ -56,7 +56,7 @@ theorem not_sporadic
   case Fi23 => exact hmem _ (by decide) CFSG.Sporadic.Fi23.card_Fi23
   case Fi24Prime => exact hmem _ (by decide) CFSG.Sporadic.Fi24.card_Fi24prime
   case HN => exact hmem _ (by decide) CFSG.Sporadic.HN.card_HN
-  case Ly => exact hmem _ (by decide) CFSG.Sporadic.Ly.card_Ly
+  case Ly => exact hmem _ (by decide) CFSG.Sporadic.Ly.card_Ly'
   case Th => exact false_of_order_eight e h4 exists_order_eight_Th
   case B => exact hmem _ (by decide) CFSG.Monster.Existence.card_nativeB
   case M =>

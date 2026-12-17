@@ -632,3 +632,18 @@ theorem sup_eq_top_of_le_qLine' {l l' : Submodule F (V4 F)} (hl : IsLine l) (hl'
 end Main
 
 end CFSG.Quasithin.MS93.MSP
+
+end
+
+namespace CFSG.Quasithin.MS93.S37L
+open Matrix
+open CFSG.Quasithin.MS93
+open CFSG.Quasithin.MS93.MSP
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] [CharP F 2] in
+public theorem entry_mul_inv_of_mem_Q₁ {g g' : Sp4 F} (hg : g ∈ Q₁ F) (hg' : g' ∈ Q₁ F) (i j : Fin 2) :
+    mat (g * g'⁻¹) (.inl i) (.inr j) = mat g (.inl i) (.inr j) - mat g' (.inl i) (.inr j) := by
+  rw [entry_mul_of_mem_Q₁ hg (inv_mem hg'), entry_inv_of_mem_Q₁ hg', sub_eq_add_neg]
+
+end CFSG.Quasithin.MS93.S37L

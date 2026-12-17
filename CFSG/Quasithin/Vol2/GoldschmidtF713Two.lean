@@ -34,7 +34,7 @@ theorem f713Two_of_claimCE1 (hC : F7Two.ClaimCE1) : F713Two := by
   obtain ⟨R, hRA, hRH, hRidx⟩ := F7.exists_index_two_of_isE hAel hAH hH
   have hRN : R ≤ Subgroup.normalizer (conjSub g' W : Set G) := by
     have e : conjSub g'⁻¹ (pCoreOf 2 H) = pCoreOf 2 H :=
-      F7.conjSub_eq_of_mem_normalizer (inv_mem (le_normalizer_pCoreOf 2 H (hg')))
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem (le_normalizer_pCoreOf 2 H (hg')))
     have hK : pCoreOf 2 H ≤ Subgroup.normalizer (conjSub g' W : Set G) := by
       rw [conjSub_normalizer, le_conjSub_iff, e]
       exact ((F7.isSylowTwoOf_pCoreOf_le hSH).trans inf_le_left).trans hSW
@@ -47,7 +47,7 @@ theorem f713Two_of_claimCE1 (hC : F7Two.ClaimCE1) : F713Two := by
     have := conjSub_mono h⁻¹ hAγ
     rwa [F7.conjSub_eq_of_mem (inv_mem hhγ)] at this
   have hXp : IsPGroup 2 ↥(conjSubgroup A h) :=
-    (F7Two.isPGroup_conjSubgroup_iff h).mpr (F7.isPGroup_of_isElemAbelian hAel)
+    (F7Two.isPGroup_conjSubgroup_iff h).mpr (G92.isPGroup_two_of_elem hAel)
   obtain ⟨α, hα, hVα, hXα⟩ := CosetGeom.exists_nbr_fixed_of_le_normalizer hyp hα₀ hXp hXγ
     (by rw [hVα₀]; exact hAh)
   exact ⟨α, hα, by rw [hVα, hVα₀]; exact hidx, h, hhγ, hXα, hh.2⟩

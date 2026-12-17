@@ -77,7 +77,7 @@ theorem fieldOnComponentOuter_of_planeWithK
     mem_normalizer_of_mem_centralizer_thetaComponentsAt hp hp3 hevG hI
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm x hx d hdA)) (hApow x hx)
   have hCtop : Subgroup.centralizer ({d} : Set G) ≠ ⊤ :=
-    EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hd1
+    HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hd1
   obtain ⟨Γ, _, _, φ, ψ, hker, hψinj, hcompat, hrank⟩ :=
     exists_quotient_model hp hp2 hAI (IsElementaryAbelian.isPGroup p A)
   obtain ⟨hJq, hJcat⟩ := model_quasisimple_catalog hp hbridge hKP hCtop hI φ hker

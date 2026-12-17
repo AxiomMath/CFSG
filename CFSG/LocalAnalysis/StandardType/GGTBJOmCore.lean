@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerOrth
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusBasic
 public import CFSG.LocalAnalysis.StandardType.GGTBJCoordRefl
+import CFSG.Mathlib.Logic.Godel.GodelBetaFunction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.StandardType
 
 open CFSG Multiplicative SpCoord NbrOrth
 
-private theorem exists_mem_of_card_centralizer_le {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
+public theorem exists_mem_of_card_centralizer_le {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
     (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
     (J : Subgroup G) (P : Fin r → Prop)
     (hcent : ∀ f : Fin r → Multiplicative (ZMod p),
@@ -35,7 +37,7 @@ private theorem exists_mem_of_card_centralizer_le {p r : ℕ} (hp : p.Prime) {G 
   have hle2 : Nat.card {f // f ∈ C} ≤ Nat.card (Fin r → Multiplicative (ZMod p)) :=
     Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
   have hcardC : Nat.card {f // f ∈ C} = p ^ r := by
-    rw [← ggTBJSpC_card_coord p r]
+    rw [← FrameBs.card_zmodFrame p r]
     exact le_antisymm hle2 hle1
   rw [hcardC] at hcount'
   have hpm_pos : 0 < p ^ r := pow_pos hp.pos r
@@ -45,12 +47,7 @@ private theorem exists_mem_of_card_centralizer_le {p r : ℕ} (hp : p.Prime) {G 
   have hp2' : 4 ≤ p ^ 2 := by nlinarith [hp.two_le]
   omega
 
-private theorem le_card_of_pow_le {p r n : ℕ} (hp : p.Prime) {I : Finset (Fin r)}
-    (hI : I.card ≤ r) (h : p ^ (n + (r - I.card)) ≤ p ^ r) : n ≤ I.card := by
-  have h' := (Nat.pow_le_pow_iff_right hp.one_lt).mp h
-  omega
-
-private theorem two_le_card_class_of_centralizer {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
+public theorem two_le_card_class_of_centralizer {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
     (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
     (J : Subgroup G) (P : Fin r → Prop)
     (hcent : ∀ f : Fin r → Multiplicative (ZMod p),
@@ -88,9 +85,9 @@ private theorem two_le_card_class_of_centralizer {p r : ℕ} (hp : p.Prime) {G :
     rw [pow_add]
     exact (Nat.mul_le_mul_left _ hcard1).trans hcount
   rw [hcardI]
-  exact le_card_of_pow_le hp (by simpa using Finset.card_le_univ I) hle
+  exact tbjA_le_card_of_pow_le hp (by simpa using Finset.card_le_univ I) hle
 
-private theorem exists_coord_ne_zero_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
+public theorem exists_coord_ne_zero_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
     (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
     (J : Subgroup G) (a : ZMod p) (P : Fin r → Prop) (ha : a ≠ 0)
     (hP : ∀ i, P i → toAdd (f₀ i) = a ∨ toAdd (f₀ i) = -a)
@@ -107,7 +104,7 @@ private theorem exists_coord_ne_zero_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : 
   · rw [h]
     exact neg_ne_zero.mpr ha
 
-private theorem three_le_card_class_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
+public theorem three_le_card_class_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : Type} [Group G]
     (τ : (Fin r → Multiplicative (ZMod p)) →* G) (f₀ : Fin r → Multiplicative (ZMod p))
     (J : Subgroup G) (a : ZMod p) (P : Fin r → Prop) (ha : a ≠ 0)
     (hP : ∀ i, P i → toAdd (f₀ i) = a ∨ toAdd (f₀ i) = -a)
@@ -150,7 +147,7 @@ private theorem three_le_card_class_of_ne_zero {p r : ℕ} (hp : p.Prime) {G : T
     rw [show 3 + (r - I.card) = 2 + (1 + (r - I.card)) by omega, pow_add]
     exact (Nat.mul_le_mul_left _ hcard1).trans hcount
   rw [hcardI]
-  exact le_card_of_pow_le hp (by simpa using Finset.card_le_univ I) hle
+  exact tbjA_le_card_of_pow_le hp (by simpa using Finset.card_le_univ I) hle
 
 private theorem permAut_swap_dinv {p r : ℕ} {x y : Fin r} (hxy : x ≠ y)
     (f : Fin r → Multiplicative (ZMod p)) :
@@ -284,11 +281,11 @@ private theorem exists_noncommuting_reflections_of_eq_zero {p r : ℕ} (hp : p.P
   have hfix₁ : Nat.card {f : Fin r → Multiplicative (ZMod p) //
       SpCoord.permAut (Equiv.swap i k) f = f} * p = p ^ r := by
     have hcard := SpCoord.card_fix_permAut_swap (p := p) (k := r) hp hp2 hik
-    rwa [ggTBJSpC_card_coord] at hcard
+    rwa [FrameBs.card_zmodFrame] at hcard
   have hfix₂ : Nat.card {f : Fin r → Multiplicative (ZMod p) //
       SpCoord.sgnAut i f = f} * p = p ^ r := by
     have hcard := SpCoord.card_fix_sgnAut (p := p) (k := r) hp hp2 i
-    rwa [ggTBJSpC_card_coord] at hcard
+    rwa [FrameBs.card_zmodFrame] at hcard
   exact ⟨n₁, n₂, SpCoord.permAut (Equiv.swap i k), SpCoord.sgnAut i, hn₁, hn₂,
     hconj₁, hconj₂, SpCoord.permAut_swap_sq i k, SpCoord.sgnAut_sq i, hfix₁, hfix₂,
     permAut_swap_mul_sgnAut_ne hp hp2 hik⟩

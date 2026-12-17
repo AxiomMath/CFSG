@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3IInner
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -21,9 +25,9 @@ theorem d3InnerInvolution_of_sylow (h : D3InnerSylow) : D3InnerInvolution := by
     rw [Subgroup.card_bot]
     exact Nat.one_le_pow _ _ (by norm_num)
   have := charP_three_of_card hK
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨-, -, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   obtain ⟨S, hAS, hSt, hSz⟩ := h K n hK t ht3 htE z hz2 hz1 hzI hzt A hA hA1 hAt hAz
   let φ : D4Model K ≃* ↥(adjointGroup Tag.D4 K) :=
     (coordinatePlusWitnessEquiv K (isoAdj K).symm).symm
@@ -37,7 +41,7 @@ theorem d3InnerInvolution_of_sylow (h : D3InnerSylow) : D3InnerInvolution := by
     apply htE
     have h1 : t = MulAut.conj (φ.symm y) := by
       apply (MulAut.congr φ).injective
-      rw [← hα, ← hy, d3f_congr_conj, MulEquiv.apply_symm_apply]
+      rw [← hα, ← hy, congr_conj_eq, MulEquiv.apply_symm_apply]
     rw [h1]
     exact CFSG.HardMathSupport.Timmesfeld.DefChar.Orth.inner_mem_matrixProjectiveImage _ _
   obtain ⟨y, hy⟩ := hzI
@@ -50,7 +54,7 @@ theorem d3InnerInvolution_of_sylow (h : D3InnerSylow) : D3InnerInvolution := by
     rintro rfl
     apply hz1
     rw [← hy, map_one]
-  have hty : t y = y := fixed_of_commute_conj hcen (by rw [hy]; exact hzt.symm)
+  have hty : t y = y := apply_eq_of_commute_conj hcen (by rw [hy]; exact hzt.symm)
   set g : ↥(adjointGroup Tag.D4 K) := φ y with hg
   have hg2 : g * g = 1 := by rw [hg, ← map_mul, hy2, map_one]
   have hg1 : g ≠ 1 := fun h' => hy1 (φ.injective (by rw [← hg, h', map_one]))

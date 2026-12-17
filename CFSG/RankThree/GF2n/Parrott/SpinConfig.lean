@@ -39,16 +39,13 @@ private theorem pk_cfgG2P : pkw 6 cfgG2P = cCg2 := pk_Cg2
 private theorem pk_cfgCutP : pkw 6 cfgCutP = cCut := pk_Cut
 private theorem pk_cfgCvP : pkw 6 cfgCvP = cCv := pk_Cv
 
-private theorem cfg_f_inv : f45⁻¹ = f45 :=
-  (eq_inv_of_mul_eq_one_left (eq_of_pk h45 (pk_mul h45 pk_f pk_f) pk_one (by decide +kernel))).symm
-
-private theorem cfg_g2_inv : cfgG2P⁻¹ = cfgG2P :=
+public theorem cfg_g2_inv : cfgG2P⁻¹ = cfgG2P :=
   (eq_inv_of_mul_eq_one_left
     (eq_of_pk h45 (pk_mul h45 pk_cfgG2P pk_cfgG2P) pk_one (by decide +kernel))).symm
 
 private theorem pk_cfgBP : pkw 6 cfgBP = mulW 45 (mulW 45 (mulW 45 cF cCg2) cF) cCg2 := by
   unfold cfgBP
-  rw [cfg_f_inv, cfg_g2_inv]
+  rw [Quasithin.H13.F431.U42Aut.f45_inv, cfg_g2_inv]
   exact pk_mul h45 (pk_mul h45 (pk_mul h45 pk_f pk_cfgG2P) pk_f) pk_cfgG2P
 
 theorem cfgP_comm1 : u * v * f45 = f45 * (u * v) :=
@@ -63,11 +60,6 @@ theorem cfgP_conj1 : cfgCutP * cfgBP * cfgCutP⁻¹ = u * x45 :=
   conj_of h45 pk_cfgCutP pk_cfgBP (pk_mul h45 pk_u pk_x) (by decide +kernel)
 theorem cfgP_conj2 : cfgCvP * (u * v * cfgBP) * cfgCvP⁻¹ = v :=
   conj_of h45 pk_cfgCvP (pk_mul h45 (pk_mul h45 pk_u pk_v) pk_cfgBP) pk_v (by decide +kernel)
-theorem cfgP_uv_sq : u * v * (u * v) = 1 :=
-  eq_of_pk h45 (pk_mul h45 (pk_mul h45 pk_u pk_v) (pk_mul h45 pk_u pk_v)) pk_one
-    (by decide +kernel)
-theorem cfgP_f_inv : f45⁻¹ = f45 := cfg_f_inv
-theorem cfgP_g2_inv : cfgG2P⁻¹ = cfgG2P := cfg_g2_inv
 
 @[expose] def cfgMa : Matrix (Fin 8) (Fin 8) (ZMod 2) := matWord (toSpinWord uWord) * Mx * Mf
 @[expose] def cfgMg : Matrix (Fin 8) (Fin 8) (ZMod 2) := My * Mx * My * My * My * My
@@ -126,7 +118,7 @@ private def cfgCvA : A45 := cfgYA * cfgXA * cfgFA * cfgYA * cfgXA * cfgYA * cfgY
 private theorem cfgComm_eq : ⁅cfgFA, cfgG2A⁆ = cfgFA * cfgG2A * cfgFA * cfgG2A := by
   apply Subtype.ext
   show f45 * cfgG2P * f45⁻¹ * cfgG2P⁻¹ = f45 * cfgG2P * f45 * cfgG2P
-  rw [cfgP_f_inv, cfgP_g2_inv]
+  rw [Quasithin.H13.F431.U42Aut.f45_inv, cfg_g2_inv]
 
 private theorem rhoA_cfgG2A : ((rhoA cfgG2A : GL8) : Matrix (Fin 8) (Fin 8) (ZMod 2)) = cfgMg := by
   simp only [cfgG2A, cfgYA, cfgXA, map_mul, rhoA_x, rhoA_y, Units.val_mul]
@@ -149,7 +141,7 @@ private theorem rhoA_uv_coe :
 
 theorem uv_mul_self_A : (uA * vA) * (uA * vA) = 1 := by
   apply Subtype.ext
-  exact cfgP_uv_sq
+  exact SpinFaithful.uv_mul_self
 
 theorem exists_spinConfig :
     ∃ g₁ g₂ : A45,

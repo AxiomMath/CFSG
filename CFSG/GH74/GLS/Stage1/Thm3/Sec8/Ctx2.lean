@@ -3,6 +3,14 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx1
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.GLS.Stage1.Thm2.Recip.Statements
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,11 +65,6 @@ namespace Setup8
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ W₁ W₂ U : Subgroup G} {u h : G}
 
-omit [Finite G] in
-theorem mem_cSec {K : Subgroup G} {x : G} :
-    x ∈ cSec K ↔ x ∈ normalizer (K : Set G) ∧ x ∈ normalizer (pPrimeCoreOf 2 K : Set G) ∧
-      ∀ k ∈ K, ⁅k, x⁆ ∈ pPrimeCoreOf 2 K := Iff.rfl
-
 theorem P₁_le_Q₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     Pof S K₁ ≤ Qof S K₂ := fun _ hx => ⟨hx.1, (hs.m4 hII).cs₂ hx.2⟩
 
@@ -69,14 +72,11 @@ theorem P₂_le_Q₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W�
     Pof S K₂ ≤ Qof S K₁ := fun _ hx => ⟨hx.1, (hs.m4 hII).cs₁ hx.2⟩
 
 theorem Q₁_le_S1 (_hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) : Qof S K₁ ≤ S1 S K₁ :=
-  fun _ hx => ⟨hx.1, (mem_cSec.1 hx.2).1⟩
+  fun _ hx => ⟨hx.1, (Sec7.Cfg7.mem_cSec.1 hx.2).1⟩
 
 theorem Q₂_le_S1 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     Qof S K₂ ≤ S1 S K₁ :=
-  fun _ hx => ⟨hx.1, (hs.norm_iff hII hx.1).2 (mem_cSec.1 hx.2).1⟩
-
-omit [Finite G] in
-theorem S1_le_S : S1 S K₁ ≤ S := inf_le_left
+  fun _ hx => ⟨hx.1, (hs.norm_iff hII hx.1).2 (Sec7.Cfg7.mem_cSec.1 hx.2).1⟩
 
 theorem P_le_S1 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {K : Subgroup G}
     (hK : K = K₁ ∨ K = K₂) : Pof S K ≤ S1 S K₁ := by
@@ -104,18 +104,18 @@ theorem S1_normalizes_P (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁
     (Subgroup.mem_normalizer_iff.1 hxK p).1 hp.2⟩
 
 theorem S1_pgroup (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
-    IsPGroup 2 ↥(S1 S K₁) := (hs.S_pgroup hII).to_le S1_le_S
+    IsPGroup 2 ↥(S1 S K₁) := (hs.S_pgroup hII).to_le Sec7.Cfg7.S1_le_S
 
 theorem Q_comm_P {K : Subgroup G} (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)
     (hK : K = K₁ ∨ K = K₂) : ∀ q ∈ Qof S K, ∀ p ∈ Pof S K, q * p = p * q := by
   have hM := hs.m4 hII
   intro q hq p hp
-  have h1 : ⁅p, q⁆ ∈ pPrimeCoreOf 2 K := (mem_cSec.1 hq.2).2.2 p hp.2
+  have h1 : ⁅p, q⁆ ∈ pPrimeCoreOf 2 K := (Sec7.Cfg7.mem_cSec.1 hq.2).2.2 p hp.2
   have h2 : ⁅p, q⁆ ∈ S := by
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hp.1 hq.1) (inv_mem hp.1)) (inv_mem hq.1)
   have h3 : ⁅p, q⁆ ∈ S ⊓ pPrimeCoreOf 2 K := ⟨h2, h1⟩
-  rw [M.inf_eq_bot_of_pgroup_odd hM.S_pgroup (hM.core K hK).odd, Subgroup.mem_bot,
+  rw [RankThree.OddKernel.inf_eq_bot_of_odd hM.S_pgroup (hM.core K hK).odd, Subgroup.mem_bot,
     commutatorElement_def] at h3
   have h4 : p * q = q * p := by
     have h5 : p * q * p⁻¹ * q⁻¹ = 1 := h3
@@ -131,9 +131,9 @@ theorem Q_inf_Q (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U 
     have hcS : c ∈ S := hc1.1
     have hcC : c ∈ centralizer ({z} : Set G) := hM.S_syl.1 hcS
     have h1 : ∀ x ∈ K₁, ⁅x, c⁆ ∈ pPrimeCoreOf 2 (K₁ ⊔ K₂) := fun x hx =>
-      hM.O_le_OK (Or.inl rfl) ((mem_cSec.1 hc1.2).2.2 x hx)
+      hM.O_le_OK (Or.inl rfl) ((Sec7.Cfg7.mem_cSec.1 hc1.2).2.2 x hx)
     have h2 : ∀ y ∈ K₂, ⁅y, c⁆ ∈ pPrimeCoreOf 2 (K₁ ⊔ K₂) := fun y hy =>
-      hM.O_le_OK (Or.inr rfl) ((mem_cSec.1 hc2.2).2.2 y hy)
+      hM.O_le_OK (Or.inr rfl) ((Sec7.Cfg7.mem_cSec.1 hc2.2).2.2 y hy)
     have hcs : c ∈ M.secCent (K₁ ⊔ K₂) (pPrimeCoreOf 2 (K₁ ⊔ K₂)) := hM.secCent_of_gen hcC h1 h2
     have hcQ : c ∈ Qz S z := by
       rw [Qz_eq hs.fused.std]
@@ -144,25 +144,25 @@ theorem Q_inf_Q (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U 
 
 theorem card_Q₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∃ e : ℕ, (e = 1 ∨ e = 2) ∧ Nat.card ↥(Qof S K₂) = e * Nat.card ↥(Pof S K₁) := by
-  have h1 := Basic.card_mul_relIndex_of_le (hs.P₁_le_Q₂ hII)
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (hs.P₁_le_Q₂ hII)
   have h2 := hs.fused.p66.1.2.2.2
-  have h3 := Basic.relIndex_ne_zero' (Pof S K₁) (Qof S K₂)
+  have h3 := relIndex_ne_zero_of_finite' (Pof S K₁) (Qof S K₂)
   exact ⟨(Pof S K₁).relIndex (Qof S K₂), by omega, by rw [← h1]; ring⟩
 
 theorem card_Q₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ∃ e : ℕ, (e = 1 ∨ e = 2) ∧ Nat.card ↥(Qof S K₁) = e * Nat.card ↥(Pof S K₂) := by
-  have h1 := Basic.card_mul_relIndex_of_le (hs.P₂_le_Q₁ hII)
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (hs.P₂_le_Q₁ hII)
   have h2 := hs.fused.p66.1.2.2.1
-  have h3 := Basic.relIndex_ne_zero' (Pof S K₂) (Qof S K₁)
+  have h3 := relIndex_ne_zero_of_finite' (Pof S K₂) (Qof S K₁)
   exact ⟨(Pof S K₂).relIndex (Qof S K₁), by omega, by rw [← h1]; ring⟩
 
 theorem card_S1 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     ((Pz S z).relIndex (S1 S K₁) = 1 ∨ (Pz S z).relIndex (S1 S K₁) = 2 ∨
         (Pz S z).relIndex (S1 S K₁) = 4) ∧
       Nat.card ↥(S1 S K₁) = (Pz S z).relIndex (S1 S K₁) * Nat.card ↥(Pz S z) := by
-  have h1 := Basic.card_mul_relIndex_of_le (hs.Pz_le_S1 hII)
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (hs.Pz_le_S1 hII)
   have h2 := hs.fused.p66.2.1.2
-  have h3 := Basic.relIndex_ne_zero' (Pz S z) (S1 S K₁)
+  have h3 := relIndex_ne_zero_of_finite' (Pz S z) (S1 S K₁)
   obtain ⟨s, hsc⟩ := (IsPGroup.iff_card).1 (hs.S1_pgroup hII)
   have hdvd : (Pz S z).relIndex (S1 S K₁) ∣ 2 ^ s := by
     rw [← hsc, ← h1]; exact Dvd.intro_left _ rfl
@@ -174,26 +174,6 @@ theorem card_S1 (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U 
     omega
   interval_cases i <;> simp_all
 
-omit [Finite G] in
-theorem normalizer_of_normal_subgroupOf {A X : Subgroup G} (hAX : A ≤ X) (hN : (A.subgroupOf X).Normal) :
-    X ≤ normalizer (A : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : (⟨y, hAX hy⟩ : ↥X) ∈ A.subgroupOf X := hy
-    have h2 := hN.conj_mem _ h1 ⟨x, hx⟩
-    exact h2
-  · intro hy
-    have hyX : x * y * x⁻¹ ∈ X := hAX hy
-    have h1 : (⟨x * y * x⁻¹, hAX hy⟩ : ↥X) ∈ A.subgroupOf X := hy
-    have h2 := hN.conj_mem _ h1 ⟨x⁻¹, inv_mem hx⟩
-    have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-    have h3 : x⁻¹ * (x * y * x⁻¹) * (x⁻¹)⁻¹ ∈ A := h2
-    rw [inv_inv] at h3
-    rwa [e] at h3
-
 theorem two_mul_card_S1_of_four (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)
     (h4 : (Pz S z).relIndex (S1 S K₁) = 4) :
     2 * Nat.card ↥(S1 S K₁) = Nat.card ↥(Qof S K₁) * Nat.card ↥(Qof S K₂) := by
@@ -203,7 +183,7 @@ theorem two_mul_card_S1_of_four (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K
   have hnorm : Qof S K₂ ≤ normalizer (Qof S K₁ : Set G) :=
     (hs.Q₂_le_S1 hII).trans (normalizer_of_normal_subgroupOf (hs.Q₁_le_S1) hN₁)
   have h1 := M.card_sup_mul_card_inf hnorm
-  rw [← hS1, hs.Q_inf_Q hII, M.card_zpowers_of_sq hs.z_sq hs.z_ne] at h1
+  rw [← hS1, hs.Q_inf_Q hII, card_zpowers_of_sq hs.z_sq hs.z_ne] at h1
   omega
 
 theorem nc_quot {K : Subgroup G} (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hK : K = K₁ ∨ K = K₂) :

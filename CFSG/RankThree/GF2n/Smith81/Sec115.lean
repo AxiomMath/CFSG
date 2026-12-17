@@ -206,27 +206,13 @@ theorem Kx_sq_eq_one (hs : Sit M Q Z X x) (hQ : Q ⊓ QB X = ⊥) {k : G} (hk : 
   rw [hQ, Subgroup.mem_bot] at this
   exact hk2 this
 
-omit [Finite G] in
-private theorem isElemAbelian_two_of_sq {A : Subgroup G} (h : ∀ a ∈ A, a ^ 2 = 1) :
-    IsElemAbelian 2 A := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, h⟩
-  have ha := h a a.2
-  have hb := h b b.2
-  have hab := h _ (A.mul_mem a.2 b.2)
-  rw [pow_two] at ha hb hab
-  have ha' : (a : G)⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hb' : (b : G)⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have := inv_eq_of_mul_eq_one_left hab
-  rw [mul_inv_rev, ha', hb'] at this
-  simpa using this.symm
-
 theorem smith_1_15_elem (hs : Sit M Q Z X x) (hQ : Q ⊓ QB X = ⊥) :
     IsElemAbelian 2 (Kx Q X ⊔ Lx M X) ∧ (∀ k ∈ Kx Q X, ∀ l ∈ Lx M X, k * l = l * k) ∧
       Kx Q X ⊓ Lx M X = ⊥ := by
   obtain ⟨hcomm, hinf, -⟩ := smith_1_15_direct hs (smith_1_12 hs) hQ
   exact ⟨IsElemAbelian.sup_of_commute
-    (isElemAbelian_two_of_sq fun k hk => Kx_sq_eq_one hs hQ hk)
-    (isElemAbelian_two_of_sq fun l hl => Lx_sq_eq_one hs hQ hl) hcomm, hcomm, hinf⟩
+    (Quasithin.H13.Lem3331.isElemAbelian_of_sq_eq_one fun k hk => Kx_sq_eq_one hs hQ hk)
+    (Quasithin.H13.Lem3331.isElemAbelian_of_sq_eq_one fun l hl => Lx_sq_eq_one hs hQ hl) hcomm, hcomm, hinf⟩
 
 @[expose] def Smith115DimStatement : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (M Q Z X : Subgroup G) (x : G), Sit M Q Z X x →

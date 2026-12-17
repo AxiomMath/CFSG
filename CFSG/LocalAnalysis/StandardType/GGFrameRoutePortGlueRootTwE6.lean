@@ -28,11 +28,6 @@ private theorem glueRootTwE6Aux_pairVec_neg (x : X3) (v : Fin Tag.E6.rank → �
   rw [h0] at hadd
   exact eq_neg_of_add_eq_zero_left hadd.symm
 
-private theorem glueRootTwE6Aux_pairVec_add_left (x y : X3)
-    (v : Fin Tag.E6.rank → ℤ) :
-    pairVec (x + y) v = pairVec x v + pairVec y v := by
-  simp [pairVec, add_mul, Finset.sum_add_distrib]
-
 open scoped CFSG.Decide.Bounded in
 private theorem glueRootTwE6Aux_root_eq_of_coe_eq :
     ∀ α ∈ e6RootList, ∀ β ∈ e6RootList,
@@ -243,7 +238,7 @@ private theorem glueRootTwE6Aux_exists {Bs L : Subgroup G} {x z : G}
         pairVec (u ((Additive.toMul b : ↥Bs) : G)) α +
           pairVec (u ((Additive.toMul b' : ↥Bs) : G)) α
       rw [hadd _ (Additive.toMul b).2 _ (Additive.toMul b').2,
-        glueRootTwE6Aux_pairVec_add_left])
+        NTPlane.d4_pairVec_add_char])
   have hd : ∀ b : ↥Bs, d (Additive.ofMul b) = pairVec (u b) α := fun _ => rfl
   have hcard : Nat.card {b : ↥Bs // ψ b = b} = Nat.card ↥d.ker := by
     refine Nat.card_congr ?_
@@ -300,7 +295,7 @@ private theorem glueRootTwE6Aux_eq_or_neg {Bs : Subgroup G} {u : G → X3}
         pairVec (u ((Additive.toMul b : ↥Bs) : G)) α +
           pairVec (u ((Additive.toMul b' : ↥Bs) : G)) α
       rw [hadd _ (Additive.toMul b).2 _ (Additive.toMul b').2,
-        glueRootTwE6Aux_pairVec_add_left])
+        NTPlane.d4_pairVec_add_char])
   let g : Additive ↥Bs →+ ZMod 3 :=
     AddMonoidHom.mk' (fun b => pairVec (u ((Additive.toMul b : ↥Bs) : G)) β) (by
       intro b b'
@@ -309,7 +304,7 @@ private theorem glueRootTwE6Aux_eq_or_neg {Bs : Subgroup G} {u : G → X3}
         pairVec (u ((Additive.toMul b : ↥Bs) : G)) β +
           pairVec (u ((Additive.toMul b' : ↥Bs) : G)) β
       rw [hadd _ (Additive.toMul b).2 _ (Additive.toMul b').2,
-        glueRootTwE6Aux_pairVec_add_left])
+        NTPlane.d4_pairVec_add_char])
   have hf0 : ∀ b : Additive ↥Bs, f b = 0 ↔ g b = 0 := fun b => hker (Additive.toMul b)
   obtain ⟨w, i, hw⟩ := isRoot_iff_exists_smul_single.mp hα
   obtain ⟨b0, hb0Bs, hb0u⟩ := hsurj (w • (Pi.single i 1 : X3))

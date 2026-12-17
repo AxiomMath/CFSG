@@ -5,6 +5,10 @@ public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -63,10 +67,6 @@ end Matrices
 
 section Dickson
 
-theorem isSolvable_of_isCyclic' {H : Type*} [Group H] (h : IsCyclic H) : Group.IsSolvable H := by
-  let _ : CommGroup H := IsCyclic.commGroup
-  exact Group.isSolvable_of_comm fun a b => mul_comm a b
-
 theorem isSolvable_or_three_dvd_card {K : Type*} [Field K]
     [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (H : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K)) :
@@ -84,7 +84,7 @@ theorem isSolvable_or_three_dvd_card {K : Type*} [Field K]
   ·
     left
     have : NeZero z := ⟨by omega⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   ·
     right
@@ -142,7 +142,7 @@ theorem l2PerfectThreePrimeFact : L2PerfectThreePrimeFact := by
   classical
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
-  have : CharP K 2 := CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card hK
+  have : CharP K 2 := char_two_of_card hK
   have hn : 1 ≤ n := by
     rcases Nat.eq_zero_or_pos n with h0 | h0
     · exfalso

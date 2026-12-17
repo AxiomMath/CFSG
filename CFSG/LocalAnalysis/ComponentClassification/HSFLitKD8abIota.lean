@@ -33,7 +33,7 @@ theorem w₁N_conj_t' : V.w₁N * t * V.w₁N⁻¹ = S.z * t := by
 theorem E_le_S₁ : S.E V.yi ≤ V.D.S₁ := by
   intro e he
   rw [V.D.S₁_eq]
-  exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left he)))
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left he)))
 
 theorem yi_mem_S₁ : V.yi ∈ V.D.S₁ := V.E_le_S₁ (Frame.yi_mem_E _)
 

@@ -22,13 +22,13 @@ open CFSG CFSG.Sporadic CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.B CFSG.Bluepri
   CFSG.Monster.B.Pinned CFSG.Monster.B.Bin CFSG.Monster.B.Primes.Native
 open scoped Matrix
 
-private theorem w1_lt_0 : ∀ l ∈ w1, l.1 < 2 := by
+public theorem w1_lt_0 : ∀ l ∈ w1, l.1 < 2 := by
   decide +kernel
 
-private theorem w2_lt_1 : ∀ l ∈ w2, l.1 < 2 := by
+public theorem w2_lt_1 : ∀ l ∈ w2, l.1 < 2 := by
   decide +kernel
 
-private theorem rows_facts_2 :
+public theorem rows_facts_2 :
     lpow (wordRows w1) 3 = lpow (wordRows w1) 0 ∧ lpow (wordRows w2) 3 = lpow (wordRows w2) 0 ∧
     lvecMul 3 8 orbitBase (wordRows w1) = orbitBase ∧
     lvecMul 3 8 orbitBase (wordRows w2) = orbitBase ∧

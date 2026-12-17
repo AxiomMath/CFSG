@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage4.Q9.SD32
 public import CFSG.GH74.GLS.Stage4.Q9.Aut4
 public import CFSG.GH74.GLS.Stage4.Q9.OddSmall5
 public import CFSG.GH74.GLS.Stage4.Q9.Bound3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,15 +17,6 @@ open Subgroup
 section SD32Facts
 
 variable {G : Type*} [Group G]
-
-private theorem zpow_eq_one_or_self_of_sq {w : G} (hw : w ^ 2 = 1) (k : ℤ) :
-    w ^ k = 1 ∨ w ^ k = w := by
-  have h2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, hw]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 private theorem conj_zpow_of_conj {h t : G} (hth : t * h * t⁻¹ = h ^ 7) (k : ℤ) :
     t * h ^ k * t⁻¹ = h ^ (7 * k) := by
@@ -58,7 +51,7 @@ private theorem mem_sup_zpowers_cases {h t : G} (htt : t * t = 1) (hth : t * h *
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have htt' : t ^ 2 = 1 := by rw [pow_two]; exact htt
   have hab' : a * t ^ k = s := hab
-  rcases zpow_eq_one_or_self_of_sq htt' k with h1 | h1
+  rcases zpow_sq_eq htt' k with h1 | h1
   · left
     rw [h1, mul_one] at hab'
     rw [← hab']
@@ -74,7 +67,7 @@ private theorem card_sup_zpowers_involution {h t : G} (htt : t * t = 1)
   set H := Subgroup.zpowers h with hHdef
   set K := H ⊔ Subgroup.zpowers t with hK
   have hHK : H ≤ K := le_sup_left
-  have htK : t ∈ K := mem_sup_right (mem_zpowers t)
+  have htK : t ∈ K := Subgroup.mem_sup_right (mem_zpowers t)
   have hidx : (H.subgroupOf K).index = 2 := by
     rw [Subgroup.index_eq_two_iff]
     refine ⟨⟨t, htK⟩, fun b => ?_⟩
@@ -108,7 +101,7 @@ private theorem not_mem_zpowers_of_ne_pow_eight {h t : G} (hh : orderOf h = 16)
   have hkm : h ^ k = (h ^ 8) ^ m := by
     rw [hm, zpow_mul]
     norm_num
-  rcases zpow_eq_one_or_self_of_sq hz2 m with h2 | h2
+  rcases zpow_sq_eq hz2 m with h2 | h2
   · rw [hkm, h2] at hk
     have : orderOf t = 1 := by rw [← hk]; exact orderOf_one
     omega
@@ -138,7 +131,7 @@ private theorem eq_one_or_pow_eight_of_central {h t : G} (hh : orderOf h = 16) (
     have hkm : h ^ i = (h ^ 8) ^ m := by
       rw [hm, zpow_mul]
       norm_num
-    rcases zpow_eq_one_or_self_of_sq hz2 m with h2 | h2
+    rcases zpow_sq_eq hz2 m with h2 | h2
     · left
       rw [hkm, h2]
     · right
@@ -221,8 +214,8 @@ theorem key5 {G : Type*} [Group G] [Finite G] {z t x h : G}
   set S : Subgroup G := Subgroup.zpowers h ⊔ Subgroup.zpowers t with hSdef
   have hcardS : Nat.card S = 32 := by
     rw [hSdef, card_sup_zpowers_involution ht2 hth htnH, Nat.card_zpowers, hh]
-  have hhS : h ∈ S := mem_sup_left (mem_zpowers h)
-  have htS : t ∈ S := mem_sup_right (mem_zpowers t)
+  have hhS : h ∈ S := Subgroup.mem_sup_left (mem_zpowers h)
+  have htS : t ∈ S := Subgroup.mem_sup_right (mem_zpowers t)
   have hSA : S ≤ Subgroup.centralizer ({x} : Set G) :=
     sup_le (Subgroup.zpowers_le.2 hhA) (Subgroup.zpowers_le.2 htA)
   have hzS : z ∈ S := hh8 ▸ S.pow_mem hhS 8
@@ -259,7 +252,7 @@ theorem key5 {G : Type*} [Group G] [Finite G] {z t x h : G}
         Subgroup.centralizer ({z} : Set G)) * Nat.card S).factorization 2 = 5 := by
       rw [hmul]
       exact hC2
-    rw [Nat.factorization_mul hR hS0, Finsupp.add_apply, hcardS, h32] at hv
+    rw [Nat.factorization_mul hR hS0, add_apply, hcardS, h32] at hv
     have hpos := Nat.Prime.factorization_pos_of_dvd Nat.prime_two hR h2
     omega
   have hSidx : ¬ 2 ∣ S.relIndex (Subgroup.centralizer ({x} : Set G)) :=

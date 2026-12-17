@@ -13,31 +13,12 @@ section Abstract
 
 variable {U : Type} [Group U] [Finite U]
 
-theorem inf_pPrimeCore_eq_bot {P : Subgroup U} (hP : IsPGroup 2 P) :
-    P ⊓ CFSG.pPrimeCore 2 U = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_left k (CFSG.pPrimeCore_coprime_card (p := 2) (G := U))
-
-theorem eq_one_of_mem_pPrimeCore {q : U} (hq : q ∈ CFSG.pPrimeCore 2 U) {k : ℕ}
-    (hk : q ^ 2 ^ k = 1) : q = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf q ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf q ∣ Nat.card (CFSG.pPrimeCore 2 U) := by
-    rw [← Subgroup.orderOf_mk (ha := hq)]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (CFSG.pPrimeCore 2 U)) :=
-    Nat.Coprime.pow_left k (CFSG.pPrimeCore_coprime_card (p := 2) (G := U))
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
-
 theorem pPrimeCore_le_centralizer_pCore :
     CFSG.pPrimeCore 2 U ≤ Subgroup.centralizer (CFSG.pCore 2 U : Set U) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hc : ⁅CFSG.pPrimeCore 2 U, CFSG.pCore 2 U⁆ = ⊥ := by
     refine le_bot_iff.mp ((Subgroup.commutator_le_inf _ _).trans ?_)
-    rw [inf_comm, inf_pPrimeCore_eq_bot CFSG.pCore_isPGroup]
+    rw [inf_comm, Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup CFSG.pCore_isPGroup]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hc
 
 theorem centralizer_pCore_le_of_center
@@ -129,7 +110,7 @@ theorem centralizer_pCore_quot_le
         rwa [show p * (x * p⁻¹ * x⁻¹) = p * x * p⁻¹ * x⁻¹ by group] at h2
       have h1 : p * x * p⁻¹ * x⁻¹ = 1 := by
         have hmem : p * x * p⁻¹ * x⁻¹ ∈ P ⊓ Q := ⟨hPmem, hQmem⟩
-        rwa [inf_pPrimeCore_eq_bot CFSG.pCore_isPGroup, Subgroup.mem_bot] at hmem
+        rwa [Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup CFSG.pCore_isPGroup, Subgroup.mem_bot] at hmem
       calc p * x = (p * x * p⁻¹ * x⁻¹) * (x * p) := by group
         _ = x * p := by rw [h1, one_mul]
     have hxPZ := centralizer_pCore_le_of_center hF hxP
@@ -169,7 +150,7 @@ theorem stellmacherWSz_map_normal_of_center (hU3 : ¬ 3 ∣ Nat.card U)
       have h1 : (ι s)⁻¹ * ι t ∈ Q := QuotientGroup.eq.mp hst
       have h2 : (ι s)⁻¹ * ι t ∈ ι.range := ⟨s⁻¹ * t, by rw [map_mul, map_inv]⟩
       have h3 : (ι s)⁻¹ * ι t ∈ ι.range ⊓ Q := ⟨h2, h1⟩
-      rw [inf_pPrimeCore_eq_bot hS2, Subgroup.mem_bot, inv_mul_eq_one] at h3
+      rw [Semidihedral.FixedCoreNontrivial.inf_pPrimeCore_eq_bot_of_isPGroup hS2, Subgroup.mem_bot, inv_mul_eq_one] at h3
       exact h3
     · refine ⟨P0.mapSurjective (QuotientGroup.mk'_surjective Q), ?_⟩
       rw [Sylow.coe_mapSurjective, hP0, MonoidHom.range_comp]
@@ -202,7 +183,7 @@ theorem stellmacherWSz_map_normal_of_center (hU3 : ¬ 3 ∣ Nat.card U)
       rw [conj_pow, ← map_pow, ← hk, hSpow, map_one, mul_one, mul_inv_cancel]
     rw [hqeq, hcomm.mul_pow, ← map_pow, ← hk, hSpow, map_one, one_mul] at h1
     rwa [hk] at h1
-  have hq1' : q = 1 := eq_one_of_mem_pPrimeCore hq hq1
+  have hq1' : q = 1 := GH74.Generic.BProg.B2.T1KleM.eq_one_of_mem_pPrimeCore hq hq1
   have hfinal : g * ι w * g⁻¹ = ι w' := by
     have h := hq1'
     rw [hqdef, inv_mul_eq_one] at h
@@ -226,7 +207,7 @@ theorem le_normalizer_stellmacherSub_of_center {G : Type} [Group G] [Finite G]
       exact Subgroup.mem_subgroupOf.mpr s.2
     · intro hx
       exact ⟨⟨x, Subgroup.mem_subgroupOf.mp hx⟩, rfl⟩
-  obtain ⟨P, hP⟩ := Proof165.sylow_of_fusionIsSylowIn hsyl
+  obtain ⟨P, hP⟩ := Sec15.Proof1424Steps.sylow_of_fusionIsSylowIn hsyl
   set W := S4Free.stellmacherWSz.{0, 0} ↥T with hW
   have hWU : (W.map ι).Normal := stellmacherWSz_map_normal_of_center hU3
     (hR.szSections hSz hU3) hF ι (Subgroup.inclusion_injective hTU) ⟨P, by rw [hrange, hP]⟩

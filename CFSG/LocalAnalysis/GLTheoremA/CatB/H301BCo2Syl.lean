@@ -2,18 +2,13 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.H301B.Co2Syl
 
 open scoped Pointwise
-
-private theorem isPGroup_zpowers_three {G : Type*} [Group G] {a : G} (ha : a ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers a) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one ha)
 
 private theorem exists_commute_conj {G : Type*} [Group G] [Finite G] (h25 : ¬ 25 ∣ Nat.card G)
     {x0 x y : G} (hx0 : orderOf x0 = 5) (hx5 : orderOf x = 5) (hxy : Commute x y) :

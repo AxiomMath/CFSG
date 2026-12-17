@@ -49,17 +49,12 @@ theorem TightDatum.isPGroup_of_oddCent (hd : TightDatum R S t) (hO : TightOddCen
   rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hbot] at hk
   exact (Subgroup.mem_bot).mp hk
 
-omit [Finite Y] in
-theorem tightCore_eq_self_of_isPGroup (h2 : IsPGroup 2 R) : tightCore R = R := by
-  refine le_antisymm (tightCore_le R) fun x hx => Subgroup.subset_closure ⟨hx, ?_⟩
-  exact h2.to_le (Subgroup.zpowers_le.mpr hx)
-
 theorem TightDatum.isPGroup_member (hd : TightDatum R S t) (hO : TightOddCent t) :
     ∀ J ∈ CoreAssembly.conjClass (tightCore R), IsPGroup 2 J := by
   intro J hJ
   obtain ⟨g, rfl⟩ := CoreAssembly.single_class (tightCore R) J hJ
   have h2 := hd.isPGroup_of_oddCent hO
-  rw [tightCore_eq_self_of_isPGroup h2]
+  rw [TA3.tightCore_eq_of_pGroup h2]
   exact h2.map (MulAut.conj g).toMonoidHom
 
 theorem TightDatum.isNormalTwoIn_member (hd : TightDatum R S t) (hO : TightOddCent t)

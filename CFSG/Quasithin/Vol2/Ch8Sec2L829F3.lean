@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828E
 public import CFSG.Quasithin.Vol2.Ch8Sec2D3Inputs
 public import CFSG.Quasithin.Background.KnownMultOdd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -14,24 +16,6 @@ open scoped IsMulCommutative
 section L829F3
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSimpleGroup_GL32_829 : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := by
-  have := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  let e₁ : Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) :=
-    MulEquiv.ofBijective Matrix.ProjectiveSpecialLinearGroup.toPGL
-      ⟨Matrix.ProjectiveSpecialLinearGroup.toPGL_injective,
-        Matrix.ProjectiveSpecialLinearGroup.toPGL_surj_of_roots fun r =>
-          ⟨1, Subsingleton.elim _ _⟩⟩
-  have hZ : Subgroup.center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-    rintro _ ⟨r, rfl⟩
-    rw [Subsingleton.elim r 1, map_one]
-    exact Subgroup.one_mem _
-  let e₂ : Matrix.ProjGenLinGroup (Fin 3) (ZMod 2) ≃* GL (Fin 3) (ZMod 2) :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact (e₁.trans e₂).symm.isSimpleGroup
 
 omit [Finite G] in
 theorem isCyclic_sylow_of_card_dvd {J : Type*} [Group J] [Finite J] {n : ℕ}
@@ -158,7 +142,7 @@ theorem exists_pow_three_not_mem_centralizer_of_gl32 {X U : Subgroup G}
     (hsurj : ∀ φ : MulAut ↥U, ∃ x ∈ X, ∀ u : ↥U, ((φ u : ↥U) : G) = x * u * x⁻¹) :
     ∃ f ∈ X, f ^ 3 = 1 ∧ f ∉ Subgroup.centralizer (U : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := ↥U) (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := ↥U) (p := 2)
     (fun a b => Subtype.ext (hcomm a a.2 b b.2))
     (fun a => Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hU2 a a.2))
     (n := 3) (by rw [hU8]; norm_num)
@@ -167,7 +151,7 @@ theorem exists_pow_three_not_mem_centralizer_of_gl32 {X U : Subgroup G}
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
     simp [Fin.prod_univ_succ]
   have : IsSimpleGroup J := by
-    have := isSimpleGroup_GL32_829
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact (CFSG.SectionRank.Ccomm.elemAutEquivGL e).isSimpleGroup
   have hJ2 : ¬ IsPGroup 2 J := by
     intro h2
@@ -178,7 +162,7 @@ theorem exists_pow_three_not_mem_centralizer_of_gl32 {X U : Subgroup G}
     omega
   set ρ : ↥X →* J := (conjAct U).comp (Subgroup.inclusion hXU) with hρdef
   have hρ : ∀ (x : ↥X) (u : ↥U), ((ρ x u : ↥U) : G) = (x : G) * u * (x : G)⁻¹ := fun x u =>
-    CFSG.QuasithinUnique.Setup.coe_conjAct_apply (Subgroup.inclusion hXU x) u
+    F95gens_conjAct_apply (Subgroup.inclusion hXU x) u
   have hρs : Function.Surjective ρ := by
     intro φ
     obtain ⟨x, hx, hφ⟩ := hsurj φ
@@ -211,7 +195,7 @@ theorem hsurj_of_autSub_eq_top_829 {V U X : Subgroup G} [IsMulCommutative ↥V] 
     (((φ' (e.symm u) : ↥(U.subgroupOf V)) : ↥V) : G)) hgψ
   have h2 : (((resHom (U.subgroupOf V) g (e.symm u) : ↥(U.subgroupOf V)) : ↥V) : G) =
       b * u * (b : G)⁻¹ := by
-    rw [resHom_apply, ← hgb, CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [resHom_apply, ← hgb, F95gens_conjAct_apply]
     rfl
   have h3 : (((ψ (e.symm u) : ↥(U.subgroupOf V)) : ↥V) : G) = ((φ u : ↥U) : G) := by
     show (((e.symm (φ (e (e.symm u))) : ↥(U.subgroupOf V)) : ↥V) : G) = _

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.FS77A1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -16,17 +19,6 @@ variable {G : Type*} [Group G] [Finite G] {S : Setting G}
 namespace CaseA
 
 variable (D : CaseA S)
-
-theorem neg_zmod2 (c : ZMod 2) : -c = c := by
-  revert c
-  decide
-
-theorem sub_zmod2 (c d : ZMod 2) : c - d = c + d := by
-  rw [sub_eq_add_neg, neg_zmod2]
-
-omit [Finite G] in
-theorem add_self_Qt (x : S.Qt) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem eichler_f {u : S.Qt} (hu : u ∈ D.N) :
     eichler S.q D.P.e u D.P.f = D.P.f + u + S.q u • D.P.e := by
@@ -87,7 +79,7 @@ theorem ρX_eq_eichler {x : D.X} (hx : x ∈ D.K) :
     rw [hgf] at h1
     simp only [QuadraticMap.map_add, map_smul_eq_sq, D.P.Q_e, D.P.Q_f, polar_add_left,
       polar_smul_left_eq, D.P.polar_ef, hep, hfp, mul_zero, add_zero, zero_add, mul_one] at h1
-    rw [← sub_eq_zero, sub_zmod2]
+    rw [← sub_eq_zero, zmod2_sub_eq_add]
     exact h1
   have hgv : ∀ v : D.N, g v = v + polar S.q p v • D.P.e := by
     intro v
@@ -102,7 +94,7 @@ theorem ρX_eq_eichler {x : D.X} (hx : x ∈ D.K) :
       (D.mem_N_iff.mp hpN).1] at h2
     rw [h1]
     congr 2
-    rw [← sub_eq_zero, sub_zmod2]
+    rw [← sub_eq_zero, zmod2_sub_eq_add]
     linear_combination h2
   refine LinearEquiv.ext fun y => ?_
   rw [D.eq_add_proj y, map_add, map_add, map_smul, map_smul, map_add, map_add, map_smul,
@@ -139,7 +131,7 @@ theorem isPGroup_K : IsPGroup 2 D.K := by
     apply Subtype.ext
     rw [map_mul, Subgroup.coe_mul, D.ρX_eq_eichler hk,
       eichler_mul (D.mem_N_iff.mp (D.ψ k).2).1 (D.mem_N_iff.mp (D.ψ k).2).1,
-      add_self_Qt, eichler_zero_right]
+      GLR.two_vec, eichler_zero_right]
     rfl
   have hQ : ((k * k : D.X) : G) ∈ S.QG := (S.ρ_eq_one_iff (D.toM (k * k))).mp h2
   refine ⟨3, Subtype.ext (Subtype.ext ?_)⟩

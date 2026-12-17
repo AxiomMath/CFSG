@@ -52,7 +52,7 @@ theorem Ctx.exists_mem_Ebar_inv_conj_of_lieModel [Finite G]
     (hcenter : Subgroup.center ↥(Xbar M Q Z B) = ⊥) :
     ∃ d ∈ Ebar M Q Z B, ∃ τ : Mbar M Q, orderOf τ = 2 ^ x + 1 ∧ d⁻¹ * τ * d = τ⁻¹ := by
   obtain ⟨e⟩ := nonempty_xbar_mulEquiv_psl2GF hLm2 hcenter
-  have hx2 := two_le_exponent_of_lieModel_psl_two hLm2
+  have hx2 := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psl2 hLm2
   have hx : 1 ≤ x := by omega
   obtain ⟨τ₀, t₀, hτo, hto, hτt⟩ := exists_inv_conj_of_orderOf_two_pow_add_one hx e
   obtain ⟨e₀, he₀⟩ := hc.Ebar_nonempty (exists_isA2_of_lieModel hc hx hLm2 hcenter)

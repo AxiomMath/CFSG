@@ -133,10 +133,6 @@ section Mono
 variable
   {K : Type} [Field K]
 
-theorem bm_mul_comm_of_mem {G : Type*} [Group G] {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm (⟨x, hx⟩ : E) ⟨y, hy⟩)
-
 theorem bm_emod_of_zpow_eq {ω : Kˣ} (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {a b : ℤ}
     (h : ω ^ a = ω ^ b) : (a - b) % 3 = 0 := by
   have ho : orderOf ω = 3 := orderOf_eq_prime h3 h1
@@ -234,10 +230,10 @@ theorem bm_main {ω : Kˣ} (hpar : BmParabolic K ω) (hfix : BmFixedRoot K) (h3 
   have hX := h.2.2.2.2.2.1
   have hkh : weylTuple ((coxeterSystem Tag.E6).wordProd ν) (e6LineChar ω) = e6LineChar ω := by
     refine bm_weylTuple_eq_of_commute hn hv a _ ?_
-    have hc := bm_mul_comm_of_mem hE hX h.2.2.2.1
+    have hc := IsElemAbelian.comm hE hX h.2.2.2.1
     rwa [bm_conj_e6LineElt] at hc
   have hkd : weylTuple ((coxeterSystem Tag.E6).wordProd ν) (e6D0Char ω) = e6D0Char ω :=
-    bm_weylTuple_eq_of_commute hn hv a _ (bm_mul_comm_of_mem hE hX h.2.2.2.2.1)
+    bm_weylTuple_eq_of_commute hn hv a _ (IsElemAbelian.comm hE hX h.2.2.2.2.1)
   have hv3 : (coxeterSystem Tag.E6).wordProd ν ^ 3 = 1 := by
     have hX3 := hE.2 _ hX
     rw [pow_three', bm_word_mul, bm_word_mul] at hX3

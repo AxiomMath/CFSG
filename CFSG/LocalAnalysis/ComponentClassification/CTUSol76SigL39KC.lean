@@ -123,16 +123,6 @@ theorem involutionGraph_preconnected_of_mem_center {τ : X} (hτ : τ ∈ center
 
 variable [Finite X]
 
-theorem exists_orderOf_eq_two_mem_center (hO : pPrimeCore 2 X = ⊥) (hZ : center X ≠ ⊥) :
-    ∃ τ ∈ center X, orderOf τ = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card (center X) := by
-    by_contra h
-    exact hZ ((pPrimeCore_eq_bot_iff.mp hO) (center X) inferInstance
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr h))
-  obtain ⟨τ, hτ⟩ := exists_prime_orderOf_dvd_card' (G := center X) 2 h2
-  exact ⟨τ, τ.2, by rw [Subgroup.orderOf_coe]; exact hτ⟩
-
 theorem isSolomonI_of_not_preconnected (hq : IsQuasisimple X)
     (hZ : center X = ⊥) (hc : ¬ (CFSG.Assembly.involutionGraph X).Preconnected) :
     IsSolomonI X := by
@@ -155,7 +145,7 @@ theorem isSolomonI_of_not_preconnected (hq : IsQuasisimple X)
     have h := hM.2.2 g⁻¹ (fun h => hg (by simpa using M.inv_mem h))
     rwa [inv_inv] at h
   have hB : CFSG.Open.fusionIsBenderGroup X :=
-    CFSG.Open.fusionIsBenderGroup_of_isBenderGroup (CFSG.Milestones.bender_suzuki M hM')
+    CFSG.Open.fusionIsBenderGroup_of_isBenderGroup (BenderSuzuki.bender_suzuki M hM')
   refine Or.inr (Or.inr (Or.inl ?_))
   rcases hB with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
   · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
@@ -214,7 +204,7 @@ theorem lemma39TwoDiscKZAt_hub_of_KC (hq : QuasisimpleTwoPartInput)
   · push Not at hhub
     obtain ⟨hZ, E, hE, hEB, hEK, b, hb2, hbQ, hbQ', hbV, hbE, hbK⟩ := hhub
     obtain ⟨hK, hK', hne, hV, hVK', hBQ, hBV, hB, hB8, hBN, -⟩ := hP
-    obtain ⟨τ, hτ, hτ2⟩ := exists_orderOf_eq_two_mem_center
+    obtain ⟨τ, hτ, hτ2⟩ := GH74.Uniqueness.SU.K.R6.exists_central_involution
       (CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥K) 2) hZ
     exact le_normalizer_wGroup_of_hub hq hR1 hG hN hK hK' hne hV hVK' hBQ hBV hB hB8 hE hEB hEK
       hBN hb2 hbK hbQ' hbQ hbV hbE (involutionGraph_preconnected_of_mem_center hτ hτ2)

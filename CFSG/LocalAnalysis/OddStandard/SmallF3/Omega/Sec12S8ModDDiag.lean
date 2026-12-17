@@ -1,17 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModDBase
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem s8d_matrix_pow_five (e : Matrix (Fin 2) (Fin 2) (ZMod 2)) (h : e ^ 5 = 1) :
-    e = 1 := by
-  revert h e
-  decide +kernel
 
 theorem s8d_cent_five {f : S8A}
     (hf : ∀ a : ↥(alternatingGroup (Fin 5)), f * s8dDiag a = s8dDiag a * f) (h5 : f ^ 5 = 1) :
@@ -49,7 +45,7 @@ theorem s8d_cent_five {f : S8A}
     rw [h5, s8dAp_one] at h
     rw [sec128_thetaW_one]
     exact h.symm
-  have he1 : e = 1 := s8d_matrix_pow_five e h5e
+  have he1 : e = 1 := pow_five_two e h5e
   have hFid : F = AddMonoidHom.id (EvW × EvW) := by
     rw [he, he1]
     exact sec128_thetaW_one

@@ -3,11 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSporadicDihedral
 public import CFSG.Sporadic.GLQ.J4TwoRank
 public import CFSG.Sporadic.GLQ.HNTwoRank
-public import CFSG.Sporadic.GLQ.BTwoRank
 public import CFSG.Sporadic.GLQ.MonsterTwoRank
 public import CFSG.Sporadic.Schreier.LySylow
 public import CFSG.Sporadic.Schreier.ONLocalOrders
 public import CFSG.Sporadic.Bridge.MonsterModels
+import CFSG.Sporadic.GLQ.BTwoRankMax2
 
 public section
 
@@ -101,7 +101,7 @@ theorem six_sporadic_models_have_elementary_eight_of_ON
     exact exists_elementary_eight_of_injective (MonoidHom.id T) Function.injective_id hE
       (k := 5) (by norm_num) (by rw [hcard]; norm_num)
   ·
-    obtain ⟨⟨E, hE, hcard⟩, -⟩ := Sporadic.GLQ.b_two_rank_at_least_five T h
+    obtain ⟨⟨E, hE, hcard⟩, -⟩ := Sporadic.GLQ.b_two_rank_five_of_max2 T h
     exact exists_elementary_eight_of_injective (MonoidHom.id T) Function.injective_id hE
       (k := 5) (by norm_num) (by rw [hcard]; norm_num)
   ·

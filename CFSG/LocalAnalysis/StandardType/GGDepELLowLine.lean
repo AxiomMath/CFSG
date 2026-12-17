@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGDepELNatWord
 public import CFSG.LocalAnalysis.StandardType.GGTWLowOutE6Aux
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_8
 
 public section
 
@@ -11,49 +12,6 @@ open Certificates.DepED4Low Certificates.TwoDepSmall Certificates.DepASmall
 open Certificates.TwoDepSmallLow
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l05nLY_inv_spec {p : ℕ} [Fact p.Prime] {a : ℕ} (ha : (a : ZMod p) ≠ 0) :
-    ((ggTWLInv p a : ℕ) : ZMod p) = ((a : ZMod p))⁻¹ := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  have hp : 0 < p := (Fact.out : p.Prime).pos
-  set b : ZMod p := ((a : ZMod p))⁻¹ with hbdef
-  have hb : b * (a : ZMod p) = 1 := by rw [hbdef]; exact inv_mul_cancel₀ ha
-  have hbne : b ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at hb
-    exact one_ne_zero hb.symm
-  have hbval : b.val ≠ 0 := by
-    intro h0
-    apply hbne
-    rw [← ZMod.natCast_zmod_val b, h0, Nat.cast_zero]
-  have hmod : (b.val * a) % p = 1 := by
-    have hcast : (((b.val * a) % p : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
-      rw [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val, hb, Nat.cast_one]
-    have h' := (ZMod.natCast_eq_natCast_iff' ((b.val * a) % p) 1 p).mp hcast
-    rwa [Nat.mod_eq_of_lt (Nat.mod_lt _ hp),
-      Nat.mod_eq_of_lt (Fact.out : p.Prime).one_lt] at h'
-  have hex : ∃ k ∈ List.range p, (decide (0 < k) && (k * a) % p == 1) = true := by
-    refine ⟨b.val, List.mem_range.mpr (ZMod.val_lt b), ?_⟩
-    rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-    exact ⟨Nat.pos_of_ne_zero hbval, hmod⟩
-  unfold ggTWLInv
-  obtain ⟨k', hk'⟩ := Option.isSome_iff_exists.mp (List.find?_isSome.mpr hex)
-  rw [hk']
-  simp only [Option.getD_some]
-  have hpred : (decide (0 < k') && (k' * a) % p == 1) = true :=
-    List.find?_some (p := fun x => decide (0 < x) && (x * a) % p == 1) hk'
-  have hk'mod : (k' * a) % p = 1 := by
-    have := hpred
-    rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
-    exact this.2
-  have hk'mul : (a : ZMod p) * (k' : ZMod p) = 1 := by
-    rw [mul_comm, ← Nat.cast_mul, ← ZMod.natCast_mod (k' * a) p, hk'mod, Nat.cast_one]
-  rw [hbdef]
-  exact (ZMod.inv_eq_of_mul_eq_one p (a : ZMod p) (k' : ZMod p) hk'mul).symm
-
-private lemma l05nLY_dot_add {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v + w) = ggDepAdot a v + ggDepAdot a w := by
-  simp only [ggDepAdot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
 theorem ggDepELY0_line {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELNValid q)
     (lam mu : ZMod 3) (hlm : lam ≠ 0 ∨ mu ≠ 0)
@@ -112,7 +70,7 @@ theorem ggDepELY0_line {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepE
           ggTWLInv 3 (ggDepANDot 3 q.2 ggDepELNX)) 3, Nat.cast_mul, hz_cast, hinv, hx_cast]
       have hsum : lam * ax + mu * az = 0 := by
         have h := hfix q hqmem
-        rw [l05nLY_dot_add, l05nL6_dot_smul, l05nL6_dot_smul] at h
+        rw [l05nNA_dot_add, l05nNB_dot_smul, l05nNB_dot_smul] at h
         rw [hax, haz]
         exact h
       have hmu : mu ≠ 0 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75H.Split
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -260,7 +261,7 @@ theorem exists_oddComplement [Finite G] (hc : Sec6Ctx T T₁ 2 1)
     have h3 : t ^ orderOf (t * n) ∈ T ⊓ N :=
       ⟨T.pow_mem ht _, by rw [h2]; exact N.inv_mem (N.pow_mem hn _)⟩
     rw [hTN, Subgroup.mem_bot] at h3
-    have htt : t * t = 1 := elemAbelian_mul_self hTab ht
+    have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht
     obtain ⟨k, hk⟩ := hcodd
     have h4 : t ^ orderOf (t * n) = t := by
       rw [hk, pow_succ, pow_mul, sq, htt, one_pow, one_mul]
@@ -340,7 +341,7 @@ theorem exists_mul_of_mem_normalizer [Finite G]
   ·
     refine ⟨h₁, hh₁, g₁, ?_, by rw [hg₁]; group⟩
     rw [Subgroup.mem_centralizer_iff]
-    exact D.comm_of_ab (comm_of_conj hg₁a) (comm_of_conj h)
+    exact D.comm_of_ab (mul_comm_of_conj_eq hg₁a) (mul_comm_of_conj_eq h)
   ·
     have hℓg₁a : (ℓ * g₁) * a * (ℓ * g₁)⁻¹ = a := by
       calc (ℓ * g₁) * a * (ℓ * g₁)⁻¹ = ℓ * (g₁ * a * g₁⁻¹) * ℓ⁻¹ := by group
@@ -367,7 +368,7 @@ theorem exists_mul_of_mem_normalizer [Finite G]
         _ = b := hℓba
     refine ⟨h₁ * ℓ, (hSub T (normIn T₁ T)).mul_mem hh₁ hℓH, ℓ * g₁, ?_, ?_⟩
     · rw [Subgroup.mem_centralizer_iff]
-      exact D.comm_of_ab (comm_of_conj hℓg₁a) (comm_of_conj hℓg₁b)
+      exact D.comm_of_ab (mul_comm_of_conj_eq hℓg₁a) (mul_comm_of_conj_eq hℓg₁b)
     · calc g = h₁ * g₁ := by rw [hg₁]; group
         _ = (h₁ * ℓ) * (ℓ * g₁) := by
             calc h₁ * g₁ = h₁ * (ℓ * ℓ) * g₁ := by rw [D.ℓℓ, mul_one]

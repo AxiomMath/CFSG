@@ -37,21 +37,14 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GH74.M12.Hyp
 
 open Subgroup
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_two {K : Type*} [Group K] {t x : K}
-    (ht : orderOf t = 2) (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ht]
-  have : n % ((2 : ℕ) : ℤ) = 0 ∨ n % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases this with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
 
 theorem nonempty_mulEquiv_perm_three_of_card_six {K : Type*} [Group K] [Finite K]
     (hK : Nat.card K = 6) (a b : K) (hab : a * b ≠ b * a) :
@@ -86,13 +79,13 @@ theorem nonempty_mulEquiv_perm_three_of_card_six {K : Type*} [Group K] [Finite K
       have hord : orderOf (k * t * k⁻¹) = 2 := by
         have := MulEquiv.orderOf_eq (MulAut.conj k) t
         simpa [ht] using this
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two ht hmem with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hmem with h | h
       · rw [h] at hord; simp at hord
       · rw [mul_inv_eq_iff_eq_mul] at h; exact h
     have hle : (QuotientGroup.mk' (zpowers t)).ker ≤ Subgroup.center K := by
       rw [QuotientGroup.ker_mk']
       intro x hx
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two ht hx with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hx with rfl | rfl
       · exact Subgroup.one_mem _
       · rw [Subgroup.mem_center_iff]
         intro g
@@ -111,27 +104,6 @@ theorem nonempty_mulEquiv_perm_three_of_card_six {K : Type*} [Group K] [Finite K
   exact ⟨(MulEquiv.ofBijective φ hbij).trans
     (Equiv.permCongrHom (Finite.equivFinOfCardEq hcardQ))⟩
 
-theorem eq_bot_of_normal_isPGroup_perm_three (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal]
-    (hN : IsPGroup 2 N) : N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  by_contra hne
-  have hx1 : x ≠ 1 := fun h => hne (by rw [h]; exact Subgroup.one_mem _)
-  have key : ∀ y : Equiv.Perm (Fin 3), y ≠ 1 → ∃ σ : Equiv.Perm (Fin 3),
-      y * (σ * y * σ⁻¹) ≠ 1 ∧ (y * (σ * y * σ⁻¹)) ^ 3 = 1 := by decide +kernel
-  obtain ⟨σ, h1, h3⟩ := key x hx1
-  have hw : x * (σ * x * σ⁻¹) ∈ N := Subgroup.mul_mem _ hx (Normal.conj_mem x hx σ)
-  obtain ⟨k, hk⟩ := hN ⟨_, hw⟩
-  have hk' : (x * (σ * x * σ⁻¹)) ^ (2 ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hdvd : orderOf (x * (σ * x * σ⁻¹)) ∣ Nat.gcd 3 (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one hk')
-  have hcop : Nat.gcd 3 (2 ^ k) = 1 :=
-    Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)
-  rw [hcop] at hdvd
-  exact h1 (orderOf_eq_one_iff.1 (Nat.dvd_one.1 hdvd))
-
 theorem comm_mem_of_index_two {P : Type*} [Group P] (K : Subgroup P) (hK : K.index = 2)
     (e f : P) : e⁻¹ * f * e * f⁻¹ ∈ K := by
   have h1 : e⁻¹ * f * e * f⁻¹ ∈ K ↔ (e⁻¹ * f * e ∈ K ↔ f⁻¹ ∈ K) :=
@@ -140,31 +112,5 @@ theorem comm_mem_of_index_two {P : Type*} [Group P] (K : Subgroup P) (hK : K.ind
   have h3 : e⁻¹ * f ∈ K ↔ (e⁻¹ ∈ K ↔ f ∈ K) := Subgroup.mul_mem_iff_of_index_two hK
   rw [h1, h2, h3, Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
   tauto
-
-theorem pCore_le_sylow {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] (S : Sylow p G) :
-    CFSG.pCore p G ≤ (S : Subgroup G) := by
-  have hsup : IsPGroup p (((S : Subgroup G) ⊔ CFSG.pCore p G : Subgroup G)) :=
-    IsPGroup.to_sup_of_normal_right S.isPGroup (CFSG.pCore_isPGroup (G := G) (p := p))
-  have heq : (S : Subgroup G) ⊔ CFSG.pCore p G = (S : Subgroup G) :=
-    (S.maximal_isPGroup.eq_of_le hsup le_sup_left).symm
-  exact sup_eq_left.mp heq
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.IsElementaryAbelian p A) : CFSG.IsElementaryAbelian p B :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e h
-
-theorem isExtraspecial_of_mulEquiv {p : ℕ} {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : CFSG.IsExtraspecial p G) : CFSG.IsExtraspecial p G' where
-  center_order_p := by
-    rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact h.center_order_p
-  quotient_elementary_abelian :=
-    isElementaryAbelian_of_mulEquiv
-      (QuotientGroup.congr (Subgroup.center G) (Subgroup.center G') e (Subgroup.map_center_eq e))
-      h.quotient_elementary_abelian
-  quotient_nontrivial := by
-    have := h.quotient_nontrivial
-    exact (QuotientGroup.congr (Subgroup.center G) (Subgroup.center G') e
-      (Subgroup.map_center_eq e)).symm.surjective.nontrivial
 
 end CFSG.GH74.M12.Hyp

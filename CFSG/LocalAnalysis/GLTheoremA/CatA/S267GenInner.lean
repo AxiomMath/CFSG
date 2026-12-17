@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssembly
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyTw
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcW
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OutTriD4
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -17,33 +18,8 @@ open TauCeti CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chev
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.LocalAnalysis.GLTheoremA.T171Sh
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 
-private theorem congr_pow_ne_one_aux {S G : Type*} [Group S] [Group G] (e : S ≃* G)
-    {β : MulAut S} {p : ℕ} (hβ : β ^ p = 1) (hβ1 : β ≠ 1) :
-    MulAut.congr e β ^ p = 1 ∧ MulAut.congr e β ≠ 1 := by
-  refine ⟨by rw [← map_pow, hβ, map_one], fun h => hβ1 ?_⟩
-  exact (MulAut.congr e).injective (h.trans (map_one _).symm)
-
 
 section Untw
-
-private theorem exists_inndiag_of_mem_inner {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
-    (β : MulAut ↥(adjointGroup τ K))
-    (hβinn : β ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(adjointGroup τ K))
-    (hβp : β ^ p = 1) (hβ1 : β ≠ 1) :
-    ∃ h ∈ inndiagGroup τ K, (∀ c : adjointGroup τ K, (β c : ModGL τ K) = h * c * h⁻¹) ∧
-      h ^ p = 1 ∧ h ≠ 1 := by
-  obtain ⟨g, rfl⟩ := hβinn
-  have hgp : g ^ p = 1 := by
-    have : MulAut.conj (g ^ p) = MulAut.conj 1 := by rw [map_pow, hβp, map_one]
-    exact mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot this
-  refine ⟨(g : ModGL τ K), adjointGroup_le_inndiagGroup g.2, fun c => ?_, ?_, ?_⟩
-  · simp [MulAut.conj_apply]
-  · rw [← Subgroup.coe_pow, hgp]
-    rfl
-  · intro h1
-    apply hβ1
-    have : g = 1 := Subtype.ext h1
-    rw [this, map_one]
 
 
 theorem exists_inndiag_of_mem_innAutDerived_untw {τ : Tag}
@@ -59,7 +35,7 @@ theorem exists_inndiag_of_mem_innAutDerived_untw {τ : Tag}
   have hK : Nat.card K = ringChar K ^ (f : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hcard
   rcases hτ with rfl | rfl | hE
   ·
-    refine exists_inndiag_of_mem_inner β ?_ hβp hβ1
+    refine KD264Lie.ExcUntw.exists_inndiag_of_mem_inner β ?_ hβp hβ1
     by_cases h3 : ringChar K = 3
     · have : CharP K CFSG.LieType.Ree.ReeTag.G2.prime := by
         have : CharP K (ringChar K) := ringChar.charP K
@@ -68,7 +44,7 @@ theorem exists_inndiag_of_mem_innAutDerived_untw {τ : Tag}
       have hK' : Nat.card K = 3 ^ (f : ℕ) := by rw [hK, h3]
       obtain ⟨-, -, ⟨Θ, -, -, hker⟩, -⟩ := G2_three_exact_automorphism_normal_form f.pos K hK'
       have hle : innAutDerived ↥(adjointGroup .G2 K) ≤ Θ.ker := by
-        refine sup_le ?_ (CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ
+        refine sup_le ?_ (excres_commutator_le_ker Θ
           fun a b => mul_comm a b)
         rw [hker]
         exact le_rfl
@@ -85,7 +61,7 @@ theorem exists_inndiag_of_mem_innAutDerived_untw {τ : Tag}
         exact (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).1 hdvd
       exact CFSG.HardMathSupport.Dickson.Sec6.I1431.t6outg2_innAutDerived_le_inner h3 hK4 hβmem
   ·
-    exact exists_inndiag_of_mem_inner β
+    exact KD264Lie.ExcUntw.exists_inndiag_of_mem_inner β
       (CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_innAutDerived_le_inner_F4 hℓ f.pos hK hβmem)
       hβp hβ1
   ·
@@ -100,7 +76,7 @@ theorem exists_inndiag_of_mem_innAutDerived_untw {τ : Tag}
       refine (hker _).2 ⟨g, 1, fun h => ?_⟩
       simp [rootDiagUnit_one, MulAut.conj_apply]
     have hle : innAutDerived ↥(adjointGroup τ K) ≤ Θ.ker :=
-      sup_le hinner (CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ hcomm)
+      sup_le hinner (excres_commutator_le_ker Θ hcomm)
     obtain ⟨g, a, hga⟩ := (hker β).1 (hle hβmem)
     have hw : (g : ModGL τ K) * rootDiagUnit τ a ∈ inndiagGroup τ K :=
       mul_mem (adjointGroup_le_inndiagGroup g.2) (rootDiagUnit_mem_inndiagGroup a)
@@ -163,7 +139,7 @@ theorem compNormal_adjointGroup {τ : Tag}
       by_contra h4
       have hK3 : Nat.card K = 3 := by omega
       exact hpK (by rw [hK3, hp3])
-  have hTame := langSetup_hTame_of_prime S hp (natCast_ne_zero_algebraicClosure hp hpK) hsmall hT
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp (natCast_ne_zero_algebraicClosure hp hpK) hsmall hT
     hap h1
   have hW := rootCharStabilizerSubgroup_le_kernelReflectionGroup_of_odd hp hp2
     (by rcases hτ with h' | h' | h' | h' | h' <;> simp [h']) hE6 hap
@@ -179,7 +155,7 @@ private theorem compNormal_untw_cat {τ : Tag}
   obtain ⟨K, _, _, hK, -, ⟨eK⟩⟩ := CFSG.LieType.SeitzGeneration.exists_catEquiv_adjointGroup hB q hv
   let e' := e.trans eK
   refine compNormal_of_congr e' x ?_
-  obtain ⟨hxp', hx1'⟩ := congr_pow_ne_one_aux e' hxp hx1
+  obtain ⟨hxp', hx1'⟩ := congr_pow_ne_one e' hxp hx1
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK, PrimePower.card_def]
     intro h
@@ -208,7 +184,7 @@ theorem compNormal_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K 
     refine sup_le ?_ ?_
     · rw [hker]
       exact le_sup_left
-    · exact CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ
+    · exact excres_commutator_le_ker Θ
         fun x y => hcyc.isMulCommutative.is_comm.comm x y
   have hmem : β ∈ (twistedE6InndiagConj K σ).range := by
     rw [range_twistedE6InndiagConj, ← hker]
@@ -225,7 +201,7 @@ theorem compNormal_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K 
       (twistedE6InndiagConj K σ h) (h : ModGL TwistTag.E6.tag K) h.2
       (twistedE6InndiagConj_apply h) (by rw [← Subgroup.coe_pow, hp1]; rfl)
       (fun h' => hh1 (Subtype.ext h'))
-  have hTame := langSetup_hTame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
     (fun h => absurd h (by decide)) hT hap h1
   have hW := rootCharStabilizerSubgroup_le_kernelReflectionGroup_of_odd hp hp2 (by simp)
     (fun _ => hp3) hap
@@ -253,7 +229,7 @@ theorem compNormal_trialityD4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K
   obtain ⟨p₀, hp₀, hp₀ℓ, hq₀⟩ := exists_setup_prime hℓ hf hp hp2 hpℓ
   obtain ⟨S, a, ι, -, -, hT, hap, h1, hinj, hrange, hconj⟩ :=
     exists_langSetup_of_inner_triD4_of_prime hℓ hf hK σ hσ hp hpℓ hp₀ hp₀ℓ hq₀ hmon x hxp hx1
-  have hTame := langSetup_hTame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp (natCast_ne_zero_algebraicClosure_of_ne hℓ hp hK hpℓ)
     (fun h => absurd h (by decide)) hT hap h1
   have hW := rootCharStabilizerSubgroup_le_kernelReflectionGroup_of_odd hp hp2 (by simp)
     (fun h => absurd h (by decide)) hap
@@ -303,7 +279,7 @@ theorem genNormalExcInner_holds : GenNormalExcInner := by
       exact pow_ne_zero _ (pow_ne_zero _ q.prime_p.ne_zero))
     let e' := e.trans eK
     refine compNormal_of_congr e' x ?_
-    obtain ⟨hxp', hx1'⟩ := congr_pow_ne_one_aux e' hxp hx1
+    obtain ⟨hxp', hx1'⟩ := congr_pow_ne_one e' hxp hx1
     exact compNormal_twistedE6 q.prime_p q.exponent_pos hK σ hσ h.prime h.odd
       (fun hp3 => hE6 ⟨hp3, q, Or.inr rfl⟩) ((LieTypeIndex.characteristic_twistedE6 q) ▸ hpc) _
       ((mem_innAutDerived_congr e').2 hxmem) hxp' hx1'
@@ -311,7 +287,7 @@ theorem genNormalExcInner_holds : GenNormalExcInner := by
     obtain ⟨K, _, _, σ, hK, hσ, -, ⟨eK⟩⟩ := exists_catEquiv_trialityD4 q hv
     let e' := e.trans eK
     refine compNormal_of_congr e' x ?_
-    obtain ⟨hxp', hx1'⟩ := congr_pow_ne_one_aux e' hxp hx1
+    obtain ⟨hxp', hx1'⟩ := congr_pow_ne_one e' hxp hx1
     exact compNormal_trialityD4 q.prime_p q.exponent_pos hK σ hσ h.prime h.odd
       ((LieTypeIndex.characteristic_trialityD4 q) ▸ hpc) _
       ((mem_innAutDerived_congr e').2 hxmem) hxp' hx1'

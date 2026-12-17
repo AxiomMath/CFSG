@@ -57,18 +57,10 @@ theorem fixed_of_closure {E : Subgroup G} {S : Set (MulAut E)} {e : E}
 
 section Torus
 
-theorem coe_conjAut_apply {E : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (E : Set G))
-    (e : E) : ((conjAut E w hw e : E) : G) = w * e * w⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe E ⟨w, hw⟩ e
-
 theorem torusImage_exists {E Y : Subgroup G} {φ : MulAut E} (hφ : φ ∈ torusImage E Y) :
     ∃ (w : G) (hw : w ∈ Subgroup.normalizer (E : Set G)), w ∈ Y ∧ φ = conjAut E w hw := by
   obtain ⟨⟨w, hw⟩, hwY, rfl⟩ := Subgroup.mem_map.1 hφ
   exact ⟨w, hw, Subgroup.mem_subgroupOf.1 hwY, rfl⟩
-
-theorem conjAut_mem_torusImage {E Y : Subgroup G} {w : G}
-    (hw : w ∈ Subgroup.normalizer (E : Set G)) (hY : w ∈ Y) : conjAut E w hw ∈ torusImage E Y :=
-  Subgroup.mem_map.2 ⟨⟨w, hw⟩, Subgroup.mem_subgroupOf.2 hY, rfl⟩
 
 theorem torusNormalizer_le_of_stable {E : Subgroup G} {c : G}
     (hst : ∀ w ∈ Subgroup.normalizer (E : Set G), ∀ b ∈ Subgroup.zpowers c,
@@ -90,16 +82,10 @@ theorem torusImage_fixes_c (h : Sec12Hyp G p A c L E) {φ : MulAut E}
     (hφ : φ ∈ torusImage E L) : φ ⟨c, h.A_le_E h.c_mem⟩ = ⟨c, h.A_le_E h.c_mem⟩ := by
   obtain ⟨w, hw, hwL, rfl⟩ := torusImage_exists hφ
   apply Subtype.ext
-  rw [coe_conjAut_apply hw]
+  rw [Equivariance.coe_conjAut hw]
   have hcw : c * w = w * c := Sec12Three.comm_c_L h w hwL
   show w * c * w⁻¹ = c
   rw [mul_inv_eq_iff_eq_mul, hcw]
-
-theorem torusImage_le_reflectionGroup (hF : Sec12Facts G p A c L E) :
-    torusImage E L ≤ reflectionGroup p E := by
-  calc torusImage E L
-      = Subgroup.closure (reflectionSet p E ∩ (torusImage E L : Set (MulAut E))) := hF.three.1
-    _ ≤ reflectionGroup p E := Subgroup.closure_mono Set.inter_subset_left
 
 theorem conj_mem_reflectionGroup (hp : p.Prime) {g : MulAut E} (hg : g ∈ torusWeyl E)
     {x : MulAut E} (hx : x ∈ reflectionGroup p E) : g * x * g⁻¹ ∈ reflectionGroup p E := by
@@ -123,14 +109,14 @@ theorem fixedIn_stable (hp : p.Prime) {w : G} (hw : w ∈ Subgroup.normalizer (E
   have hgW : g ∈ torusWeyl E := ⟨⟨w, hw⟩, rfl⟩
   have hmem : w * b * w⁻¹ ∈ E := by
     have := (g ⟨b, hbE⟩).2
-    rwa [coe_conjAut_apply hw] at this
+    rwa [Equivariance.coe_conjAut hw] at this
   refine ⟨hmem, fun x hx => ?_⟩
   have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ reflectionGroup p E :=
     conj_mem_reflectionGroup hp (inv_mem hgW) hx
   have h1 := hbf _ hx'
   apply Subtype.ext
   have h2 : (⟨w * b * w⁻¹, hmem⟩ : E) = g ⟨b, hbE⟩ :=
-    Subtype.ext (coe_conjAut_apply hw ⟨b, hbE⟩).symm
+    Subtype.ext (Equivariance.coe_conjAut hw ⟨b, hbE⟩).symm
   rw [h2]
   have h3 : x (g ⟨b, hbE⟩) = g ((g⁻¹ * x * g⁻¹⁻¹) ⟨b, hbE⟩) := by
     simp [MulAut.mul_apply]

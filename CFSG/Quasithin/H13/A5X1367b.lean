@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A5S136f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -71,13 +73,6 @@ theorem four_cases {E : Subgroup U} (hE : Nat.card E = 4) (hE2 : ∀ e ∈ E, e 
       _ = 1 := by rw [h, mul_inv_cancel]
   exact ⟨h1, h2, h3, fun t ht => eq_of_card_four hE E.one_mem hx hy (E.mul_mem hx hy) hx1.symm
     hy1.symm h1.symm hxy h2.symm h3.symm ht⟩
-
-theorem four_comm {E : Subgroup U} (hE2 : ∀ e ∈ E, e * e = 1) {x y : U} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := by
-  have hinvE : ∀ t ∈ E, t⁻¹ = t := fun t ht => inv_eq_of_mul_eq_one_right (hE2 t ht)
-  calc x * y = (x * y)⁻¹ := (hinvE _ (E.mul_mem hx hy)).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinvE y hy, hinvE x hx]
 
 theorem eq_of_swap_of_odd {α : MulAut U} (hα : Odd (orderOf α)) {x y : U} (hxy : α x = y)
     (hyx : α y = x) : x = y := by
@@ -171,29 +166,12 @@ theorem four_two_aut {E : Subgroup U} (hE : Nat.card E = 4) (hE2 : ∀ e ∈ E, 
           exact hca hk'.symm
     rw [map_mul, hβb, four_comm hE2 hbE haE]
 
-theorem exists_ne_of_card_four {E : Subgroup U} (hE : Nat.card E = 4) (x : U) :
-    ∃ y ∈ E, y ≠ 1 ∧ y ≠ x := by
-  by_contra h
-  push Not at h
-  have hfin : (E : Set U).Finite := by
-    have : Finite ↥E := Nat.finite_of_card_ne_zero (by rw [hE]; norm_num)
-    exact Set.toFinite _
-  have hsub : (E : Set U) ⊆ {1, x} := fun y hy => by
-    by_cases h1 : y = 1
-    · exact Or.inl h1
-    · exact Or.inr (h y hy h1)
-  have hle : (E : Set U).ncard ≤ ({1, x} : Set U).ncard :=
-    Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, x} : Set U).ncard ≤ 2 := Set.ncard_insert_le _ _ |>.trans (by simp)
-  have hEn : (E : Set U).ncard = 4 := by rw [← Nat.card_coe_set_eq]; exact hE
-  omega
-
 theorem four_odd_nofix {E : Subgroup U} (hE : Nat.card E = 4) (hE2 : ∀ e ∈ E, e * e = 1)
     {α : MulAut U} (hαE : ∀ e ∈ E, α e ∈ E) (hα : Odd (orderOf α))
     (hα1 : ∃ e ∈ E, α e ≠ e) {x : U} (hx : x ∈ E) (hx1 : x ≠ 1) : α x ≠ x := by
   intro hαx
   have hαinj : ∀ x y : U, α x = α y → x = y := fun x y h => α.injective h
-  obtain ⟨y, hy, hy1, hyx⟩ := exists_ne_of_card_four hE x
+  obtain ⟨y, hy, hy1, hyx⟩ := exists_mem_ne_ne hE x
   obtain ⟨hw1, hwx, hwy, hall⟩ := four_cases hE hE2 hx hy hx1 hy1 (fun h => hyx h.symm)
   have hαy : α y = y := by
     rcases hall _ (hαE y hy) with h | h | h | h

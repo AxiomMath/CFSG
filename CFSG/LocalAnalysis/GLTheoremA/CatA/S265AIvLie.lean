@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeAlpha
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieInnMain
 import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnSp8c
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141c
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -56,7 +57,7 @@ theorem ivLieRow_holds : IvLieRow := by
       hinDiag
   have hαne : chevAut 3 S ⟨d0, hdN⟩ ≠ 1 := fun h1 =>
     hdnot ((cfg.centB d0 hdB).1 ((chevAut_eq_one_iff Nat.prime_three cfg.comp hdN).1 h1))
-  have hd3p := isPGroup_zpowers_of_pow_eq_one hd3
+  have hd3p := ggIsPGroup_zpowers hd3
   obtain ⟨eKJ⟩ := nonempty_pSimple_equiv_chevTransfer Nat.prime_three hdN hd3p hKglap
   have hC : H1431c.CompOfType (PSimple 3 S) (chevAut 3 S ⟨d0, hdN⟩) S9.isSp6two := by
     obtain ⟨i, hi, ⟨f⟩⟩ := hK6

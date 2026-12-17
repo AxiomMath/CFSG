@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec83Additive
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityPairUnitary
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,7 +16,7 @@ private lemma exists_omega_of_card_sixtyfour (hF : Fintype.card F = 2 ^ 6) :
     ∃ ω : F, ω ^ 2 = ω + 1 ∧ ω ^ 3 = 1 ∧ ω ≠ 0 ∧ ω ≠ 1 := by
   have hcard : Nat.card F = 64 := by rw [Nat.card_eq_fintype_card, hF]; norm_num
   have h3 : 3 ∣ Nat.card F - 1 := by rw [hcard]; norm_num
-  obtain ⟨ω, hω⟩ := CFSG.RankThree.PartTwo.Sec19.NF5Pair.exists_omega (F := F) h3
+  obtain ⟨ω, hω⟩ := u4_exists_cube_root (F := F) h3
   have hsq : ω ^ 2 = ω + 1 := by
     linear_combination hω - (ω + 1) * CharTwo.two_eq_zero (R := F)
   have hcube : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω

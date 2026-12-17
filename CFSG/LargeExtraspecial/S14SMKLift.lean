@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S14SMKE23aModel
 public import CFSG.LargeExtraspecial.S14SMJWeak
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -65,13 +67,13 @@ theorem acts_iff {x : G} (hx : x ∈ S.M) {k : Nat}
     ext v : 1
     obtain ⟨y, hy, hyv⟩ := S.exists_cl (φ.symm v)
     have hv : v = φ (S.cl y) := by rw [hyv, LinearEquiv.apply_symm_apply]
-    rw [hv, Phi_cl ⟨x, hx⟩ hy, ← decode_code (φ (S.cl (x * y * x⁻¹))), h y hy,
-      ← tvEquiv_decode hk, decode_code]
+    rw [hv, Phi_cl ⟨x, hx⟩ hy, ← GF2Type.SmithTypeE.L6.decode_code (φ (S.cl (x * y * x⁻¹))), h y hy,
+      ← tvEquiv_decode hk, GF2Type.SmithTypeE.L6.decode_code]
   · intro h y hy
     have e := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (φ (S.cl y))) h
     simp only [Phi_cl ⟨x, hx⟩ hy] at e
-    rw [e, ← decode_code (φ (S.cl y)), tvEquiv_decode hk, code_decode (applyCols_tvCols_lt hk _),
-      decode_code]
+    rw [e, ← GF2Type.SmithTypeE.L6.decode_code (φ (S.cl y)), tvEquiv_decode hk, code_decode (applyCols_tvCols_lt hk _),
+      GF2Type.SmithTypeE.L6.decode_code]
 
 theorem exists_word_conj
     (h5 : ∀ k < 693, ∃ m : S.M, Phi S φ m = tvEquiv k) (w : List Nat)
@@ -170,18 +172,6 @@ theorem exists_conj_std
   (∃ y : G, IsConj S.z y ∧ y ∈ S.M ∧ y ∉ S.QG ∧ Commute y t ∧ Commute y u)
 
 omit [Finite G] in
-theorem commute_conj_iff' (g a b : G) :
-    Commute (g * a * g⁻¹) (g * b * g⁻¹) ↔ Commute a b := by
-  have h := SMJ.commute_conj_iff g⁻¹ (a := a) (b := b)
-  simpa only [inv_inv] using h
-
-omit [Finite G] in
-theorem conj_conj (g x : G) : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-
-omit [Finite G] in
-theorem conj_conj' (g x : G) : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-
-omit [Finite G] in
 theorem conj_mem_M {g x : G} (hg : g ∈ S.M) (hx : x ∈ S.M) : g * x * g⁻¹ ∈ S.M :=
   S.M.mul_mem (S.M.mul_mem hg hx) (S.M.inv_mem hg)
 
@@ -196,20 +186,20 @@ theorem Clauses.of_conj {t u g : G} (hg : g ∈ S.M)
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hQ' : ∀ {x : G}, g * x * g⁻¹ ∈ S.QG → x ∈ S.QG := fun hx => by
     have := conj_mem_QG_inv hg hx
-    rwa [conj_conj] at this
+    rwa [conj_cancel_left] at this
   have hM' : ∀ {x : G}, x ∈ S.M → g⁻¹ * x * g ∈ S.M := fun hx => by
     have := conj_mem_M (S.M.inv_mem hg) hx
     rwa [inv_inv] at this
   have hc' : ∀ {x y : G}, Commute (g⁻¹ * x * g) y ↔ Commute x (g * y * g⁻¹) := fun {x y} => by
-    rw [← commute_conj_iff' g, conj_conj']
+    rw [← commute_conj_iff_L6 g, conj_cancel]
   refine ⟨fun c hcM hct hcu hcq => ?_, fun P hPM hPc hPn hP2 => ?_,
     fun R hzR hRQ hRc hRn => ?_, ?_⟩
   ·
-    refine hQ' (h1 _ (conj_mem_M hg hcM) ((commute_conj_iff' g c t).mpr hct)
-      ((commute_conj_iff' g c u).mpr hcu) fun q' hq' hqt hqu => ?_)
+    refine hQ' (h1 _ (conj_mem_M hg hcM) ((commute_conj_iff_L6 g c t).mpr hct)
+      ((commute_conj_iff_L6 g c u).mpr hcu) fun q' hq' hqt hqu => ?_)
     have hq := conj_mem_QG_inv hg hq'
     have e := hcq _ hq (hc'.mpr hqt) (hc'.mpr hqu)
-    rw [← commute_conj_iff' g, conj_conj'] at e
+    rw [← commute_conj_iff_L6 g, conj_cancel] at e
     exact e
   ·
     set P' := P.map (MulAut.conj g).toMonoidHom with hP'
@@ -217,12 +207,12 @@ theorem Clauses.of_conj {t u g : G} (hg : g ∈ S.M)
       rw [hP', Subgroup.mem_map]
       constructor
       · rintro ⟨p, hp, rfl⟩
-        simpa [MulAut.conj_apply, conj_conj] using hp
+        simpa [MulAut.conj_apply, conj_cancel_left] using hp
       · intro hx
-        exact ⟨_, hx, by simp [MulAut.conj_apply, conj_conj']⟩
+        exact ⟨_, hx, by simp [MulAut.conj_apply, conj_cancel]⟩
     have hle := h2 P' (fun x hx => by
         have := conj_mem_M hg (hPM (hmem.mp hx))
-        rwa [conj_conj'] at this)
+        rwa [conj_cancel] at this)
       (fun x hx => by
         obtain ⟨h1, h2⟩ := hPc _ (hmem.mp hx)
         exact ⟨hc'.mp h1, hc'.mp h2⟩)
@@ -235,16 +225,16 @@ theorem Clauses.of_conj {t u g : G} (hg : g ∈ S.M)
       (hP2.map _)
     intro p hp
     apply hQ'
-    exact hle (hmem.mpr (by rwa [conj_conj]))
+    exact hle (hmem.mpr (by rwa [conj_cancel_left]))
   ·
     set R' := R.map (MulAut.conj g).toMonoidHom with hR'
     have hmem : ∀ {x : G}, x ∈ R' ↔ g⁻¹ * x * g ∈ R := fun {x} => by
       rw [hR', Subgroup.mem_map]
       constructor
       · rintro ⟨r, hr, rfl⟩
-        simpa [MulAut.conj_apply, conj_conj] using hr
+        simpa [MulAut.conj_apply, conj_cancel_left] using hr
       · intro hx
-        exact ⟨_, hx, by simp [MulAut.conj_apply, conj_conj']⟩
+        exact ⟨_, hx, by simp [MulAut.conj_apply, conj_cancel]⟩
     have hgz : g⁻¹ * S.z * g = S.z := by
       have := S.z_comm hg
       calc g⁻¹ * S.z * g = g⁻¹ * (S.z * g) := by group
@@ -253,7 +243,7 @@ theorem Clauses.of_conj {t u g : G} (hg : g ∈ S.M)
     rcases h3 R' (hmem.mpr (by rw [hgz]; exact hzR))
       (fun x hx => by
         have := S.conj_mem_QG hg (hRQ (hmem.mp hx))
-        rwa [conj_conj'] at this)
+        rwa [conj_cancel] at this)
       (fun x hx => by
         obtain ⟨h1, h2⟩ := hRc _ (hmem.mp hx)
         exact ⟨hc'.mp h1, hc'.mp h2⟩)
@@ -267,29 +257,29 @@ theorem Clauses.of_conj {t u g : G} (hg : g ∈ S.M)
       ext x
       constructor
       · intro hx
-        have hx' : g * x * g⁻¹ ∈ R' := hmem.mpr (by rwa [conj_conj])
+        have hx' : g * x * g⁻¹ ∈ R' := hmem.mpr (by rwa [conj_cancel_left])
         rw [hR] at hx'
         obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hx'
         refine Subgroup.mem_zpowers_iff.mpr ⟨n, ?_⟩
         have hcz : Commute g S.z := S.z_comm hg
         calc S.z ^ n = g⁻¹ * S.z ^ n * g := by
               rw [mul_assoc, ← (hcz.zpow_right n).eq, ← mul_assoc, inv_mul_cancel, one_mul]
-          _ = x := by rw [hn, conj_conj]
+          _ = x := by rw [hn, conj_cancel_left]
       · intro hx
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         exact R.zpow_mem hzR n
     · right
       intro q hq hqt hqu
-      have := hR _ (S.conj_mem_QG hg hq) ((commute_conj_iff' g q t).mpr hqt)
-        ((commute_conj_iff' g q u).mpr hqu)
-      rw [hmem, conj_conj] at this
+      have := hR _ (S.conj_mem_QG hg hq) ((commute_conj_iff_L6 g q t).mpr hqt)
+        ((commute_conj_iff_L6 g q u).mpr hqu)
+      rw [hmem, conj_cancel_left] at this
       exact this
   ·
     obtain ⟨y, hy, hyM, hyQ, hyt, hyu⟩ := h4
     refine ⟨g⁻¹ * y * g, hy.trans (isConj_iff.mpr ⟨g⁻¹, by group⟩), hM' hyM, fun h => hyQ ?_,
       hc'.mpr hyt, hc'.mpr hyu⟩
     have := S.conj_mem_QG hg h
-    rwa [conj_conj'] at this
+    rwa [conj_cancel] at this
 
 @[expose] noncomputable def liftSet (S : Setting G) (φ : S.Qt ≃ₗ[ZMod 2] V)
     (r : Nat) (θ : S.M)
@@ -390,8 +380,8 @@ theorem exists_lift
   obtain ⟨hr693, hr0, hr1⟩ := commute_c8Pts hr
   set T : S.M := ⟨t, C.htM⟩ with hT
   set U : S.M := ⟨u, C.huM⟩ with hU'
-  have htt : t * t = 1 := SmithQ.mul_self_eq_one_of_isConj S C.ht
-  have huu : u * u = 1 := SmithQ.mul_self_eq_one_of_isConj S C.hu
+  have htt : t * t = 1 := Setting.mul_self_of_isConj S C.ht
+  have huu : u * u = 1 := Setting.mul_self_of_isConj S C.hu
   have h3p : (t * u) ^ 3 = 1 := by rw [← C.h3]; exact pow_orderOf_eq_one _
   obtain ⟨w, hw', hwr⟩ := exists_ptWord hr693
   obtain ⟨g, hg⟩ := exists_word_conj (φ := φ) h5 w hw'
@@ -404,7 +394,7 @@ theorem exists_lift
     C.ht.trans (isConj_iff.mpr ⟨(g : G)⁻¹, by rw [hY₀]; push_cast; rw [inv_inv]⟩)
   have hY₀Q : (Y₀ : G) ∉ S.QG := fun h => C.htQ (by
     have := S.conj_mem_QG g.2 h
-    rwa [hY₀, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, conj_conj'] at this)
+    rwa [hY₀, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, conj_cancel] at this)
   set Θ : S.M := T * U with hΘ
   have hΘr : Commute (Phi S φ Θ) (tvEquiv r) := by
     rw [hΘ, map_mul, ht0, hu1]

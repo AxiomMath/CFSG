@@ -2,25 +2,16 @@ module
 
 public import CFSG.Quasithin.H13.J4TypeJ4
 public import CFSG.Quasithin.H13.J4Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
 namespace CFSG.Quasithin.H13.J4
 
 open CFSG.Sporadic.J4
-
-theorem mem_center_map_iff {G : Type*} [Group G] {S : Subgroup G} {x : G} :
-    x ∈ (Subgroup.center S).map S.subtype ↔ x ∈ S ∧ ∀ y ∈ S, y * x = x * y := by
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    refine ⟨s.2, fun y hy => ?_⟩
-    have := Subgroup.mem_center_iff.1 hs ⟨y, hy⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hc g g.2)
 
 theorem isConj_of_twoCentral {G : Type*} [Group G] [Finite G]
     (hZ : ∀ S : Sylow 2 G, Nat.card (Subgroup.center S) = 2) {z z' : G} (hz : z ≠ 1)
@@ -29,10 +20,10 @@ theorem isConj_of_twoCentral {G : Type*} [Group G] [Finite G]
     (hzS' : z' ∈ (Subgroup.center (S' : Subgroup G)).map (S' : Subgroup G).subtype) :
     IsConj z z' := by
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G S S'
-  obtain ⟨hzS1, hzS2⟩ := mem_center_map_iff.1 hzS
+  obtain ⟨hzS1, hzS2⟩ := SteinbergBQ.mem_map_center_subtype.1 hzS
   have hx : g * z * g⁻¹ ∈ (Subgroup.center ((g • S : Sylow 2 G) : Subgroup G)).map
       ((g • S : Sylow 2 G) : Subgroup G).subtype := by
-    rw [mem_center_map_iff, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
+    rw [SteinbergBQ.mem_map_center_subtype, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
     refine ⟨⟨z, hzS1, rfl⟩, fun y hy => ?_⟩
     rw [Subgroup.mem_smul_pointwise_iff_exists] at hy
     obtain ⟨s, hs, rfl⟩ := hy
@@ -76,8 +67,8 @@ theorem twoCentral_of_mulEquiv {G G' : Type*} [Group G] [Group G'] [Finite G] {z
     rw [Subgroup.card_map_of_injective e.injective, Sylow.card_eq_multiplicity,
       Nat.card_congr e.toEquiv]
   refine ⟨Sylow.ofCard _ hcard, ?_⟩
-  obtain ⟨h1, h2⟩ := mem_center_map_iff.1 hzS
-  rw [mem_center_map_iff, Sylow.coe_ofCard]
+  obtain ⟨h1, h2⟩ := SteinbergBQ.mem_map_center_subtype.1 hzS
+  rw [SteinbergBQ.mem_map_center_subtype, Sylow.coe_ofCard]
   refine ⟨⟨z, h1, rfl⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   show e y * e z = e z * e y
@@ -97,10 +88,10 @@ theorem orderOf_tJ : orderOf tJ = 2 := by
 theorem tJ_twoCentral
     :
     ∃ S : Sylow 2 J, tJ ∈ (Subgroup.center (S : Subgroup J)).map (S : Subgroup J).subtype := by
-  have := finite_J'
+  have := CertificateChecks.KernelJ4Hub.finite_J
   have hF : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := exists_sylow_le_C
-  refine ⟨S, mem_center_map_iff.2 ⟨?_, fun y hy => ?_⟩⟩
+  refine ⟨S, SteinbergBQ.mem_map_center_subtype.2 ⟨?_, fun y hy => ?_⟩⟩
   · have hP : IsPGroup 2 (Subgroup.zpowers tJ) := by
       refine IsPGroup.of_card (n := 1) ?_
       rw [Nat.card_zpowers, orderOf_tJ, pow_one]
@@ -136,7 +127,7 @@ theorem concreteJ4_typeJ4
           (S : Subgroup CFSG.Blueprint.NativeSporadic.J4).subtype) →
         IsTypeJ4Centralizer CFSG.Blueprint.NativeSporadic.J4 z₀ := by
   have hfin : Finite CFSG.Blueprint.NativeSporadic.J4 := fam_j4_simplicity.1
-  have := finite_J'
+  have := CertificateChecks.KernelJ4Hub.finite_J
   have hZ := sylowTwo_centers.{0}.2.2.2.2.1
   have hne : ∀ x : CFSG.Blueprint.NativeSporadic.J4, orderOf x = 2 → x ≠ 1 := fun x hx h => by
     rw [h, orderOf_one] at hx
@@ -163,7 +154,7 @@ theorem concreteJ4_typeJ4
       exact Subtype.ext (hab _ _)
     have h2 := hZ S
     have hf : (86775571046077562880 : ℕ).factorization 2 = 21 := by
-      rw [← CFSG.Sporadic.J4Schreier.card_J4J]
+      rw [← CertificateChecks.KernelJ4Hub.card_J']
       exact CFSG.Sporadic.J4Schreier.factorization_card_J
     rw [h1, Subgroup.card_top, Sylow.card_eq_multiplicity, card_J4, hf] at h2
     norm_num at h2

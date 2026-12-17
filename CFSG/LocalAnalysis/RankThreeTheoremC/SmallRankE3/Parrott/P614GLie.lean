@@ -47,7 +47,7 @@ theorem mem_pre_sup_iff (c : Ctx M B H S K z) (U : Subgroup (Kbar K)) {k : G} (h
     rw [he]
     exact (mem_pre htK).1 ht
   · intro h
-    exact mem_sup_left ((mem_pre hk).2 h)
+    exact Subgroup.mem_sup_left ((mem_pre hk).2 h)
 
 theorem isPGroup_pre_sup (c : Ctx M B H S K z) {U : Subgroup (Kbar K)} (hU : IsPGroup 2 U) :
     IsPGroup 2 (pre K U ⊔ pCoreOf 2 H : Subgroup G) :=
@@ -90,16 +90,13 @@ theorem kRad_eq (c : Ctx M B H S K z) : kRad H S K = pre K (rbar K S) ⊔ pCoreO
       (c.K_le.trans c.H_le_normalizer_core)] at hrKO
     obtain ⟨k, hk, o, ho, rfl⟩ := Set.mem_mul.1 hrKO
     have hkS : k ∈ S := by simpa using S.mul_mem hrS (S.inv_mem (c.core_le ho))
-    exact mul_mem (mem_sup_left ((c.mem_pre_rbar_iff hk).2 hkS)) (mem_sup_right ho)
+    exact mul_mem (Subgroup.mem_sup_left ((c.mem_pre_rbar_iff hk).2 hkS)) (Subgroup.mem_sup_right ho)
   · refine sup_le (fun k hk => ?_) (le_inf c.core_le le_sup_right)
     have hkK := pre_le K _ hk
-    exact ⟨(c.mem_pre_rbar_iff hkK).1 hk, mem_sup_left hkK⟩
+    exact ⟨(c.mem_pre_rbar_iff hkK).1 hk, Subgroup.mem_sup_left hkK⟩
 
 omit [Finite G] in
 theorem kRad_le_S : kRad H S K ≤ S := inf_le_left
-
-omit [Finite G] in
-theorem kRad_le_KO : kRad H S K ≤ K ⊔ pCoreOf 2 H := inf_le_right
 
 theorem le_normalizer_KO (c : Ctx M B H S K z) {g : G} (hg : g ∈ H) :
     g ∈ normalizer ((K ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
@@ -125,9 +122,6 @@ theorem le_normalizer_kPar (c : Ctx M B H S K z) {g : G} (hg : g ∈ H)
     (hgS : g ∈ normalizer (S : Set G)) : g ∈ normalizer ((kPar H S K : Subgroup G) : Set G) :=
   inf_normalizer_le_normalizer_inf ⟨c.le_normalizer_KO hg,
     (normalizer ((kRad H S K : Subgroup G) : Set G)).le_normalizer (c.le_normalizer_kRad hg hgS)⟩
-
-omit [Finite G] in
-theorem kPar_le_KO : kPar H S K ≤ K ⊔ pCoreOf 2 H := inf_le_left
 
 theorem kRad_le_kPar (_c : Ctx M B H S K z) : kRad H S K ≤ kPar H S K :=
   le_inf kRad_le_KO le_normalizer

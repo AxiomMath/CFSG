@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67FamSpor
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,7 +40,7 @@ theorem cf67Ly_of_atlas (hA : LyAllInner) (hB : LyCentralizerCore) (hC : LyMultT
         have ha : a₀ ∈ Subgroup.center Y := h ▸ Subgroup.mem_top a₀
         exact (Subgroup.mem_center_iff.mp ha b₀).symm
     have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-      mulAut_conj_injective_of_center_bot hcen
+      conj_injective_of_center_bot hcen
     have hsurj : Function.Surjective (MulAut.conj : Y →* MulAut Y) := fun φ =>
       (hA Y hLy φ).imp fun g hg => hg.symm
     obtain ⟨hr, hr2, hVe, hVc, -, -, hZcop, hZbot, hcomm⟩ := h2

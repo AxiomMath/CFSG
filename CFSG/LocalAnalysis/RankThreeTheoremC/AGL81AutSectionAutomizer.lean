@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.RingTheory.Finiteness.Defs
 import CFSG.LinearAlgebra.SteinbergBQAutomizerPermutation
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.RingTheory.TensorProduct.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem automizer_pow_three_or_four {K : Type} [Field K] [Finite K] {W : Type} [
     intro hp0
     have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
       rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card,
-        FiniteField.cast_card_eq_zero K, map_zero]
+        Nat.cast_card_eq_zero K, map_zero]
     have hcop : Nat.Coprime p (Nat.card K) :=
       (Nat.Prime.coprime_iff_not_dvd Fact.out).mpr hpK
     exact CharP.ringChar_ne_one (Nat.eq_one_of_dvd_coprimes hcop ((ringChar.spec L p).mp hp0)

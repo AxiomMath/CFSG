@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalPSU
 public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 public import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
 import CFSG.ClassicalInvolution.Phan.BlockSingle
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -90,9 +92,6 @@ section Skew
 
 variable {E : Type} [Field E]
 
-theorem unitaryJInv_mul_unitaryJ : (unitaryJInv : Matrix (Fin 4) (Fin 4) E) * unitaryJ = 1 :=
-  mul_eq_one_comm.mp unitaryJ_mul
-
 theorem conjTr_mul_unitaryJInv_mul_of_sigmaA (ψ : E ≃+* E) {g : SL(4, E)}
     (hg : sigmaA ψ g = g) :
     conjTr ψ (g : Matrix (Fin 4) (Fin 4) E) * unitaryJInv * (g : Matrix (Fin 4) (Fin 4) E) =
@@ -114,7 +113,7 @@ theorem conjTr_mul_unitaryJInv_mul_of_sigmaA (ψ : E ≃+* E) {g : SL(4, E)}
         (unitaryJ * (Mi : Matrix (Fin 4) (Fin 4) E)ᵀ * unitaryJInv) := by rw [← h1]
     _ = conjTr ψ (g : Matrix (Fin 4) (Fin 4) E) * (unitaryJInv * unitaryJ) *
         (Mi : Matrix (Fin 4) (Fin 4) E)ᵀ * unitaryJInv := by simp only [Matrix.mul_assoc]
-    _ = unitaryJInv := by rw [unitaryJInv_mul_unitaryJ, Matrix.mul_one, h3, Matrix.one_mul]
+    _ = unitaryJInv := by rw [Q3.Q3E6T.unitaryJInv_mul, Matrix.mul_one, h3, Matrix.one_mul]
 
 @[expose] def Dm (μ : E) : Matrix (Fin 4) (Fin 4) E := Matrix.diagonal ![1, 1, -μ, μ]
 
@@ -396,8 +395,6 @@ theorem nolong_short (k : Fin 3) (hk : k ≠ 2) (i : Fin 6) :
     2 • weight 6 i ≠ toStd 6 (Pi.single k 1) ∧ 2 • weight 6 i ≠ toStd 6 (-Pi.single k 1) := by
   revert k i
   decide +kernel
-
-theorem rev_ne_self_six : ∀ k : Fin 6, Fin.rev k ≠ k := by decide +kernel
 
 section B12
 variable {E : Type} [Field E] {σ : E ≃+* E} (hσ : ∀ c, σ (σ c) = c)
@@ -855,22 +852,6 @@ end Cons
 section Inj
 variable {E : Type} [Field E]
 
-theorem toGL_injective_SL {n : ℕ} :
-    Function.Injective (Matrix.SpecialLinearGroup.toGL : SL(n, E) →* GL (Fin n) E) :=
-  fun _ _ h => Subtype.ext (congrArg (fun u : GL (Fin n) E => (u : Matrix (Fin n) (Fin n) E)) h)
-
-theorem mul_blockMat_apply_of_not_mem_right {m k i : ℕ} (A : Matrix (Fin m) (Fin m) E)
-    (B : Matrix (Fin k) (Fin k) E) (a : Fin m) {b : Fin m} (hb : ¬ (i ≤ b.val ∧ b.val < i + k)) :
-    (A * blockMat m i B) a b = A a b := by
-  have h : ∀ x : Fin m, blockMat m i B x b = (1 : Matrix (Fin m) (Fin m) E) x b :=
-    fun x => blockMat_apply_of_not_mem_right B x hb
-  have h2 : (A * blockMat m i B) a b = ∑ x, A a x * blockMat m i B x b := rfl
-  rw [h2]
-  simp only [h]
-  have h3 : (A * (1 : Matrix (Fin m) (Fin m) E)) a b =
-      ∑ x, A a x * (1 : Matrix (Fin m) (Fin m) E) x b := rfl
-  rw [← h3, Matrix.mul_one]
-
 theorem iota3SL_injective (ψ : E ≃+* E) : Function.Injective (iota3SL ψ) := by
   rw [injective_iff_map_eq_one]
   intro g hg
@@ -879,7 +860,7 @@ theorem iota3SL_injective (ψ : E ≃+* E) : Function.Injective (iota3SL ψ) := 
     Matrix.SpecialLinearGroup.coe_one] at h
   refine Subtype.ext (Matrix.ext fun x y => ?_)
   have hx := congrFun (congrFun h (blockIdx 0 (by norm_num) x)) (blockIdx 0 (by norm_num) y)
-  rw [mul_blockMat_apply_of_not_mem_right _ _ _ (by
+  rw [LocalAnalysis.Mason73.LinearWitness.mul_blockMat_apply_of_not_mem _ _ _ (by
     simp only [blockIdx_val]; have := y.isLt; omega), blockMat_apply_blockIdx] at hx
   rw [hx]
   simp [Matrix.one_apply, blockIdx, Fin.ext_iff]

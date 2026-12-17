@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotOuterFusionBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -55,7 +57,7 @@ theorem outerFusionTwoCentral_of_twoCentralTwistedFusion_of_outer (hset : Standa
   have hΘperf : ⁅Θ, Θ⁆ = Θ := by rw [hΘdef, ← map_commutator, ← map_commutator, hFperf]
   have hΘL : Θ ≤ L := map_subtype_le _
   have hΘt : Θ ≤ centralizer ({t} : Set G) :=
-    hΘL.trans (le_centralizer_of_mem_centralizer htC)
+    hΘL.trans (le_centralizer_singleton_of_mem htC)
   have hΘs : Θ ≤ centralizer ({s} : Set G) := by
     rintro _ ⟨_, ⟨w, hw, rfl⟩, rfl⟩
     rw [mem_centralizer_singleton_iff]

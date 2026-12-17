@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OuterBound
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -35,22 +36,6 @@ theorem card_GL_le {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = 
       omega
 
 
-theorem conjAut_scalar {K : Type} [Field K] {n : ℕ} (c : Kˣ) :
-    conjAut n K (Matrix.GeneralLinearGroup.scalar (Fin n) c) = 1 := by
-  ext x
-  obtain ⟨g, rfl⟩ := proj_surjective n K x
-  show conjAut n K _ (proj n K g) = proj n K g
-  rw [conjAut_proj]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation]
-  have hinv : (Matrix.GeneralLinearGroup.scalar (Fin n) c)⁻¹ =
-      Matrix.GeneralLinearGroup.scalar (Fin n) c⁻¹ := (map_inv _ c).symm
-  rw [hinv, Matrix.GeneralLinearGroup.coe_scalar, Matrix.GeneralLinearGroup.coe_scalar,
-    (Matrix.scalar_commute (c : K) (fun _ => Commute.all _ _) (g : Matrix (Fin n) (Fin n) K)).eq,
-    mul_assoc, ← map_mul]
-  simp
-
 
 theorem card_range_conjAut_le {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q)
     {n : ℕ} (hn : 1 ≤ n) : Nat.card (conjAut n K).range ≤ q ^ (n ^ 2 - 1) := by
@@ -66,7 +51,7 @@ theorem card_range_conjAut_le {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Na
   have hker : q - 1 ≤ Nat.card ρ.ker := by
     have h1 : Nat.card Kˣ ≤ Nat.card ρ.ker :=
       Nat.card_le_card_of_injective (fun c : Kˣ =>
-        (⟨Matrix.GeneralLinearGroup.scalar (Fin n) c, conjAut_scalar c⟩ : ρ.ker))
+        (⟨Matrix.GeneralLinearGroup.scalar (Fin n) c, GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar' c⟩ : ρ.ker))
         (fun x y h => hinj (congrArg Subtype.val h))
     rwa [Nat.card_units, hK] at h1
   have hmul := Subgroup.card_ker_mul_card_range ρ
@@ -158,7 +143,7 @@ theorem card_sup_le_of_psln {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W,
     (hirr : X1.IsIrrOn L) (eL : CQ L ≃* projectiveSL n K)
     (hE : E ≤ Subgroup.normalizer (L : Set (MulAut W))) (hEel : IsElemAbelian2 E) :
     Nat.card ↥(L ⊔ E) ≤ Nat.card (Subgroup.center ↥L) * (p ^ (e * (n ^ 2 - 1)) * e * 2) := by
-  have hfinW : Finite (MulAut W) := B42Disp.finite_mulAut
+  have hfinW : Finite (MulAut W) := finite_mulAut_z
   have hfinS : Finite (MulAut (projectiveSL n K)) :=
     Finite.of_injective (fun f : MulAut (projectiveSL n K) => (f : projectiveSL n K → _))
       (fun f g h => MulEquiv.ext (congrFun h))

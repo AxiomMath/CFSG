@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQTermPerfectSmallFamily
 public import CFSG.Quasithin.H13.NQTermLinearThreeTools
 public import CFSG.LinearAlgebra.SteinbergBQAutomizerPermutation
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,51 +34,6 @@ theorem mem_bilinIsometryGroup {k V : Type*} [Field k] [AddCommGroup V] [Module 
     {b : LinearMap.BilinForm k V} {g : LinearMap.GeneralLinearGroup k V} :
     g ∈ bilinIsometryGroup b ↔ ∀ v w, b ((g : V →ₗ[k] V) v) ((g : V →ₗ[k] V) w) = b v w :=
   Iff.rfl
-
-theorem mul_comm_of_forall_normal_comm_le_center {P : Type*} [Group P] [Finite P] {p : ℕ}
-    [Fact p.Prime] (hP : IsPGroup p P)
-    (h : ∀ N : Subgroup P, N.Normal → (∀ a ∈ N, ∀ b ∈ N, a * b = b * a) → N ≤ center P) :
-    ∀ a b : P, a * b = b * a := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨a₀, b₀, hab⟩ := hne
-  have hZ : center P ≠ ⊤ := fun h' =>
-    hab ((Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top a₀)) b₀).symm
-  have : Nontrivial (P ⧸ center P) := QuotientGroup.nontrivial_iff.mpr hZ
-  have hQ : IsPGroup p (P ⧸ center P) := hP.to_quotient _
-  have : Nontrivial (center (P ⧸ center P)) := hQ.center_nontrivial
-  obtain ⟨⟨y, hy⟩, hy1⟩ := exists_ne (1 : center (P ⧸ center P))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  set M := (zpowers (x : P ⧸ center P)).comap (QuotientGroup.mk' (center P)) with hM
-  have hMn : M.Normal :=
-    (Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hy)).comap _
-  have hdec : ∀ a ∈ M, ∃ i : ℤ, ∃ z ∈ center P, a = x ^ i * z := by
-    intro a ha
-    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
-    refine ⟨i, (x ^ i)⁻¹ * a, ?_, by group⟩
-    rw [← QuotientGroup.eq, QuotientGroup.mk_zpow]
-    exact hi
-  have hMab : ∀ a ∈ M, ∀ b ∈ M, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨i, z₁, hz₁, rfl⟩ := hdec a ha
-    obtain ⟨j, z₂, hz₂, rfl⟩ := hdec b hb
-    have h1 := Subgroup.mem_center_iff.mp hz₁
-    have h2 := Subgroup.mem_center_iff.mp hz₂
-    have e1 : x ^ i * z₁ * (x ^ j * z₂) = x ^ i * x ^ j * (z₁ * z₂) := by
-      calc x ^ i * z₁ * (x ^ j * z₂) = x ^ i * (z₁ * x ^ j) * z₂ := by group
-        _ = x ^ i * (x ^ j * z₁) * z₂ := by rw [h1 (x ^ j)]
-        _ = x ^ i * x ^ j * (z₁ * z₂) := by group
-    have e2 : x ^ j * z₂ * (x ^ i * z₁) = x ^ i * x ^ j * (z₁ * z₂) := by
-      calc x ^ j * z₂ * (x ^ i * z₁) = x ^ j * (z₂ * x ^ i) * z₁ := by group
-        _ = x ^ j * (x ^ i * z₂) * z₁ := by rw [h2 (x ^ i)]
-        _ = x ^ j * x ^ i * (z₂ * z₁) := by group
-        _ = x ^ i * x ^ j * (z₁ * z₂) := by rw [zpow_mul_comm, h1 z₂]
-    rw [e1, e2]
-  have hxM : x ∈ M := Subgroup.mem_zpowers _
-  have hxZ : x ∈ center P := h M hMn hMab hxM
-  apply hy1
-  apply Subtype.ext
-  exact (QuotientGroup.eq_one_iff x).mpr hxZ
 
 theorem eq_one_of_inv_eq_self {N G : Type*} [Group N] [CommGroup G] {p : ℕ}
     (hp2 : Nat.Coprime 2 p) (hNp : ∀ n : N, n ^ p = 1) {χ : N →* G} (h : χ⁻¹ = χ) : χ = 1 := by
@@ -507,7 +463,7 @@ theorem original_perfect_plane_excludes_central_even_symplectic_four_image {L : 
     have h3 : x ∈ P₁ ⊓ f.ker := Subgroup.mem_inf.mpr ⟨hx, hρker x h⟩
     rwa [disjoint_iff.mp hdisj] at h3
   have hPab' : ∀ u v : P₁, u * v = v * u := by
-    refine mul_comm_of_forall_normal_comm_le_center P₀.isPGroup fun M hMn hMab => ?_
+    refine forall_mul_comm_of_forall_normal P₀.isPGroup fun M hMn hMab => ?_
     set M' := M.map P₁.subtype with hM'
     have hM'ab : ∀ x ∈ M', ∀ y ∈ M', ρ x * ρ y = ρ y * ρ x := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩

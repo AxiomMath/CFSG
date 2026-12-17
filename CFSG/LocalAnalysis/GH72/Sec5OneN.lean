@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GH72.Sec5OneCore
 public import CFSG.LocalAnalysis.GH72.Sec4FourBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -36,7 +39,7 @@ theorem sec5_one_N_of_W (hAS : A ≤ 𝔖.S) (hA : IsE16 A) {L : Type} [Group L]
   have hOKn : 𝔖.N₀ A ≤ normalizer (O (𝔖.N A) : Set G) :=
     G4c.N₀_le_N.trans (G4c.le_normalizer_O _)
   obtain ⟨hcovW, hfact, hnorm, hOeq, ⟨e⟩, hcent⟩ :=
-    core f hker hOKn (G4c.odd_card_O _) hLodd hWH hWN hWn hWf
+    core f hker hOKn (card_O_odd _) hLodd hWH hWN hWn hWf
   have hXH : 𝔖.X A ≤ H := G4c.X_le_A.trans hAH
   have hYH : 𝔖.Y A ≤ H := G4c.Y_le_A.trans hAH
   refine ⟨le_inf hWH hWN, hXW, hcovW, hfact, hnorm, hOeq, ?_, hcent, ?_⟩
@@ -49,15 +52,15 @@ theorem sec5_one_N_of_W (hAS : A ≤ 𝔖.S) (hA : IsE16 A) {L : Type} [Group L]
       have hX4 : Nat.card (𝔖.X A) = 4 := (G4b.isKleinFour_X 𝔖 hAS hA).card_four
       have hX2 : IsPGroup 2 (𝔖.X A) := IsPGroup.of_card (n := 2) (by rw [hX4]; norm_num)
       have hXb : Nat.card (bar H (𝔖.X A)) = 4 := by rw [card_bar hXH hX2, hX4]
-      exact (eq_of_le_of_card_ge (G4c.bar_mono hXW) (by rw [hV.card_four, hXb])).symm
+      exact (eq_of_le_of_card_ge (G4b.bar_mono hXW) (by rw [hV.card_four, hXb])).symm
   · exact bar_inf_le_centralizer_of_sup (𝔖.decomp.e16_split hAS hA).1 hXW hXH hYH
-      (G4c.O_le _) hcent
+      (G4b.O_le_self _) hcent
 
 theorem X_eq_S₁_of_isKleinFour (hAS : A ≤ 𝔖.S) (hA : IsE16 A) {L : Type} [Group L]
     (f : 𝔖.N₀ A →* L) (hker : f.ker = (O (𝔖.N A)).subgroupOf (𝔖.N₀ A))
     (hS₁N : IsSylowOf 2 𝔖.S₁ (𝔖.N₀ A)) (hL : IsKleinFour L) : 𝔖.X A = 𝔖.S₁ := by
   have : Finite L := Nat.finite_of_card_ne_zero (by rw [hL.card_four]; norm_num)
-  obtain ⟨P, -, hPc⟩ := exists_isPGroup_card_eq f hker (G4c.odd_card_O _) hS₁N.le
+  obtain ⟨P, -, hPc⟩ := exists_isPGroup_card_eq f hker (card_O_odd _) hS₁N.le
     (G4c.isPGroup_S₁ 𝔖)
   have h1 : Nat.card 𝔖.S₁ ≤ 4 := by
     rw [← hPc, ← hL.card_four]
@@ -72,7 +75,7 @@ theorem eq_bot_of_odd_of_quot_N₀ {L : Type} [Group L] (f : 𝔖.N₀ A →* L)
   have : Finite L := Finite.of_surjective f hf
   rcases hLt with hL | hL
   · have := G4c.isSimpleGroup_of_isL2OrA7' le_rfl hL
-    obtain ⟨P, hP, hPc⟩ := exists_isPGroup_card_eq f hker (G4c.odd_card_O _) hS₁N.le
+    obtain ⟨P, hP, hPc⟩ := exists_isPGroup_card_eq f hker (card_O_odd _) hS₁N.le
       (G4c.isPGroup_S₁ 𝔖)
     refine eq_bot_of_normal_of_odd hP fun h => ?_
     have := 𝔖.four_le_card_S₁
@@ -109,7 +112,7 @@ theorem exists_W_N_nonisolated (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
       L₂ ≤ centralizer (bar H W : Set (Bar H)) ∧ (IsL2PGL2OrA7OrV4 L₂ ∨ IsPGroup 2 L₂) ∧
       L₂ ⊔ bar H W ⊔ normalizer (bar H A : Set (Bar H)) = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOKodd : Odd (Nat.card (O (𝔖.N A))) := G4c.odd_card_O _
+  have hOKodd : Odd (Nat.card (O (𝔖.N A))) := card_O_odd _
   have hOKn : 𝔖.N₀ A ≤ normalizer (O (𝔖.N A) : Set G) :=
     G4c.N₀_le_N.trans (G4c.le_normalizer_O _)
   have hS₁2 : IsPGroup 2 𝔖.S₁ := G4c.isPGroup_S₁ 𝔖
@@ -130,7 +133,7 @@ theorem exists_W_N_nonisolated (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have hL₁n := hnorm L₁ hn₁
   have hTL : IsSylowOf 2 (bar H 𝔖.S₁) L₁ := by
     rwa [inf_eq_left.mpr hT₁L₁] at hS₁L₁
-  have hYL₂ : bar H (𝔖.Y A) ≤ L₂ := (G4c.bar_mono G4c.Y_le_S₂).trans hT₂L₂
+  have hYL₂ : bar H (𝔖.Y A) ≤ L₂ := (G4b.bar_mono G4c.Y_le_S₂).trans hT₂L₂
   have hL₁C : L₁ ≤ centralizer (L₂ : Set (Bar H)) := le_centralizer_iff.mp hcent
   have hL₁Y : L₁ ≤ centralizer (bar H (𝔖.Y A) : Set (Bar H)) :=
     hL₁C.trans (centralizer_le hYL₂)
@@ -143,13 +146,13 @@ theorem exists_W_N_nonisolated (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
       have hXS : 𝔖.X A = 𝔖.S₁ := eq_of_le_of_card_ge G4c.X_le_S₁
         (by rw [hV.card_four, (G4b.isKleinFour_X 𝔖 hAS hA).card_four])
       rw [hAb, hXS]
-      exact mem_normalizer_sup (mem_inf.mp hx).2
+      exact mem_normalizer_sup_of_mem (mem_inf.mp hx).2
         (centralizer_le_normalizer _ (hL₁Y (mem_inf.mp hx).1))
     · obtain ⟨k, hk, ⟨e⟩⟩ := hN
       obtain ⟨e'⟩ := nonempty_mulEquiv_bar hS₁H hS₁2
       refine mem_normalizer_of_odd (e'.symm.trans e) hk ?_ hL₁Y
       rw [hAb]
-      exact sup_le ((G4c.bar_mono G4c.X_le_S₁).trans le_sup_right) le_sup_left
+      exact sup_le ((G4b.bar_mono G4c.X_le_S₁).trans le_sup_right) le_sup_left
   have hTK : 𝔖.S₁ ≤ H ⊓ 𝔖.N₀ A := le_inf hS₁H hS₁N.le
   obtain ⟨-, hWn, hLW, hLWc, htopW⟩ := nonisolated (K₀ := 𝔖.N₀ A) hTK
     (hS₁N.of_le hTK inf_le_right) hYH ((G4c.isPGroup_S₂ 𝔖).to_le G4c.Y_le_S₂)
@@ -215,9 +218,9 @@ theorem exists_W_N_isolated_Y (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have htN : t ∈ 𝔖.N A := mem_centralizer_iff.mpr fun _ hy =>
     G4b.comm_of_isE16 hA (G4c.Y_le_A hy) htA
   have hcovN : Covers (𝔖.N A) (𝔖.N₀ A) (O (𝔖.N A)) := fun x hx =>
-    mem_sup_left (mem_inf.mpr ⟨G4c.N₀_le_N hx, hx⟩)
+    Subgroup.mem_sup_left (mem_inf.mpr ⟨G4c.N₀_le_N hx, hx⟩)
   have hON : O (𝔖.N A) ≤ O (C t) :=
-    le_trans (le_inf le_rfl ((G4c.O_le _).trans hNC))
+    le_trans (le_inf le_rfl ((G4b.O_le_self _).trans hNC))
       ((𝔖.lemma_4_13_of hA h315 h47 h48 (𝔖.N A) (N_ne_top 𝔖 hAS hA)).2 hcovN t htY ht1 htN)
   have h5 := h48.2.2.2.2.2 t htY ht1
   have hsupO : (H ⊓ 𝔖.N₀ A) ⊔ O (C t) = ⁅O2 (C t), O2 (C t)⁆ ⊔ O (C t) :=
@@ -237,15 +240,15 @@ theorem exists_W_N_isolated_Y (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have hOt : O H ⊓ C t ≤ O (C t) :=
     (𝔖.lemma_4_13_of hA h315 h47 h48 H hH).2 hcov t htY ht1 ht.1
   obtain ⟨g, hg, hXg, hYg⟩ := G4c.exists_conj_align hA htA
-    (𝔖.fusion.conj₂ t (G4c.Y_le_S₂ htY) 𝔖.z₂ 𝔖.hz₂.1 ht.2.1 𝔖.hz₂.2.1) (G4c.S_le_C_z₂ 𝔖)
+    (𝔖.fusion.conj₂ t (G4c.Y_le_S₂ htY) 𝔖.z₂ 𝔖.hz₂.1 ht.2.1 𝔖.hz₂.2.1) (S_le_C_z₂ 𝔖)
   obtain ⟨-, ⟨K₁, hRF, hRF', hFR, hTL, -⟩⟩ := h315
-  have hFK : ⁅K₁, K₁⁆ ≤ K₁ := G4c.commutator_le_of_le le_rfl le_rfl
+  have hFK : ⁅K₁, K₁⁆ ≤ K₁ := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hTK : IsSylowOf 2 (bar (C 𝔖.z₂) 𝔖.S₁) K₁ :=
-    isSylowOf_bar_of_sup 𝔖.S ((G4c.S_eq 𝔖).trans (sup_comm _ _)) (G4c.S_le_C_z₂ 𝔖) hRF hRF' hFR
+    isSylowOf_bar_of_sup 𝔖.S ((G4c.S_eq 𝔖).trans (sup_comm _ _)) (S_le_C_z₂ 𝔖) hRF hRF' hFR
       (hTL.trans hFK)
   have hWF : bar (C 𝔖.z₂) ((H ⊓ 𝔖.N₀ A).map (G4c.cj g)) = ⁅K₁, K₁⁆ :=
     (bar_map_inf_eq hg hNC hON h5 hcov).trans
-      (G4c.bar_commutator_O2_eq 𝔖.S ((G4c.S_eq 𝔖).trans (sup_comm _ _)) (G4c.S_le_C_z₂ 𝔖)
+      (G4c.bar_commutator_O2_eq 𝔖.S ((G4c.S_eq 𝔖).trans (sup_comm _ _)) (S_le_C_z₂ 𝔖)
         (G4c.isPGroup_S₂ 𝔖) hRF hRF' hFR hTL)
   have hAt : A ≤ H ⊓ C t := le_inf hAH fun _ ha =>
     mem_centralizer_singleton_iff.mpr (G4b.comm_of_isE16 hA ha htA)
@@ -253,7 +256,7 @@ theorem exists_W_N_isolated_Y (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have hAg : bar (C 𝔖.z₂) (A.map (G4c.cj g)) ≤
       bar (C 𝔖.z₂) 𝔖.S₂ ⊔ bar (C 𝔖.z₂) 𝔖.S₁ := by
     rw [← G4b.X_sup_Y 𝔖 hAS hA, G4c.map_cj_sup, sup_comm (bar (C 𝔖.z₂) 𝔖.S₂)]
-    exact (G4c.bar_mono (sup_le_sup hXg hYg)).trans
+    exact (G4b.bar_mono (sup_le_sup hXg hYg)).trans
       (G4c.bar_sup (G4c.S₁_le_C_z₂ 𝔖) hS₂z).le
   have hodd : ∀ x ∈ K₁ ⊓ normalizer (bar (C 𝔖.z₂) 𝔖.S₁ : Set (Bar (C 𝔖.z₂))),
       Odd (orderOf x) →
@@ -268,14 +271,14 @@ theorem exists_W_N_isolated_Y (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
       have hYgC : (𝔖.Y A).map (G4c.cj g) ≤ C 𝔖.z₂ := hYg.trans hS₂z
       rw [← G4b.X_sup_Y 𝔖 hAS hA, G4c.map_cj_sup, G4c.bar_sup (hXg'.le.trans (G4c.S₁_le_C_z₂ 𝔖))
         hYgC, hXg']
-      exact mem_normalizer_sup (mem_inf.mp hx).2 (centralizer_le_normalizer _
-        ((hFR.trans (centralizer_le (G4c.bar_mono hYg))) (mem_inf.mp hx).1))
+      exact mem_normalizer_sup_of_mem (mem_inf.mp hx).2 (centralizer_le_normalizer _
+        ((hFR.trans (centralizer_le (G4b.bar_mono hYg))) (mem_inf.mp hx).1))
     · obtain ⟨k, hk, ⟨e⟩⟩ := hN
       obtain ⟨e'⟩ := nonempty_mulEquiv_bar (G4c.S₁_le_C_z₂ 𝔖) (G4c.isPGroup_S₁ 𝔖)
       exact mem_normalizer_of_odd (e'.symm.trans e) hk hAg hFR
   obtain ⟨L₂, hL₂n, hYL, hLW, hLWc, hL2, htop, -⟩ :=
-    exists_L_of_isIsolatedIn ht hOt hg hRF hRF' hFR (isPGroup_bar (G4c.isPGroup_S₂ 𝔖))
-      hTL hTK (G4c.N₀_le_N.trans hNC) hWF hAt G4c.Y_le_A (G4c.bar_mono hYg) hodd
+    exists_L_of_isIsolatedIn ht hOt hg hRF hRF' hFR (G4b.isPGroup_bar (G4c.isPGroup_S₂ 𝔖))
+      hTL hTK (G4c.N₀_le_N.trans hNC) hWF hAt G4c.Y_le_A (G4b.bar_mono hYg) hodd
   exact ⟨L₂, hL₂n, hYL, hLW, hLWc, Or.inr hL2, htop⟩
 
 theorem exists_W_N_isolated_X (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
@@ -302,12 +305,12 @@ theorem exists_W_N_isolated_X (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have hL : IsKleinFour L := by
     rcases hLt with hL | hL
     · have := G4c.isSimpleGroup_of_isL2OrA7' le_rfl hL
-      exact (false_of_isIsolatedIn_mem f hf hker (G4c.odd_card_O _) hOKn hcov hS₁N.le hS₁2
+      exact (false_of_isIsolatedIn_mem f hf hker (card_O_odd _) hOKn hcov hS₁N.le hS₁2
         𝔖.four_le_card_S₁ ht (hXN htX)).elim
     · exact hL
   have hXS := X_eq_S₁_of_isKleinFour 𝔖 hAS hA f hker hS₁N hL
   obtain ⟨g, hg, hXg, -⟩ := G4c.exists_conj_align hA htA
-    (𝔖.fusion.conj₁ t (G4c.X_le_S₁ htX) 𝔖.z₁ 𝔖.hz₁.1 ht.2.1 𝔖.hz₁.2.1) (G4c.S_le_C_z₁ 𝔖)
+    (𝔖.fusion.conj₁ t (G4c.X_le_S₁ htX) 𝔖.z₁ 𝔖.hz₁.1 ht.2.1 𝔖.hz₁.2.1) (S_le_C_z₁ 𝔖)
   have hXg' : (𝔖.X A).map (G4c.cj g) = 𝔖.S₁ :=
     eq_of_le_of_card_ge hXg (by rw [G4c.card_map_cj, hXS])
   obtain ⟨⟨H₁, -, hRF₁', hFR₁, -, -⟩, -⟩ := h315
@@ -339,7 +342,7 @@ theorem exists_W_N_isolated_XY (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have hL : IsKleinFour L := by
     rcases hLt with hL | hL
     · have := G4c.isSimpleGroup_of_isL2OrA7' le_rfl hL
-      exact (false_of_isPGroup_bar f hf hker (G4c.odd_card_O _) hOKn hcov hS₁N.le hS₁2
+      exact (false_of_isPGroup_bar f hf hker (card_O_odd _) hOKn hcov hS₁N.le hS₁2
         𝔖.four_le_card_S₁ hH2).elim
     · exact hL
   have hXS := X_eq_S₁_of_isKleinFour 𝔖 hAS hA f hker hS₁N hL
@@ -349,7 +352,7 @@ theorem exists_W_N_isolated_XY (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
     exact (h1.eq_of_le le_top le_rfl (hH2.to_subgroup ⊤)).symm
   have hSN : (𝔖.S : Subgroup G) ≤ normalizer (𝔖.S₁ : Set G) := by
     rw [G4c.S_eq 𝔖]
-    exact sup_le le_normalizer (CFSG.CGT.Foote81L6.le_normalizer_of_comm fun x hx y hy =>
+    exact sup_le le_normalizer (le_normalizer_of_elementwise_commute fun x hx y hy =>
       𝔖.decomp.comm hx hy)
   refine ⟨G4c.X_le_A.trans hAH, G4c.X_le_S₁.trans hS₁N.le, ?_, ?_⟩
   · refine G4c.normal_of_top_le_normalizer ?_
@@ -409,7 +412,7 @@ theorem sec5_one_N_of_isSylowOf (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   obtain ⟨L, _, f, hf, hker, hLt⟩ := h48.1
   have hS₁N : IsSylowOf 2 𝔖.S₁ (𝔖.N₀ A) := h48.2.1
   have hLodd := eq_bot_of_odd_of_quot_N₀ 𝔖 f hf hker hLt hS₁N
-  have hS₁H : 𝔖.S₁ ≤ H := le_of_covers 𝔖 (Or.inl rfl) hS₁N (G4c.odd_card_O _)
+  have hS₁H : 𝔖.S₁ ≤ H := le_of_covers 𝔖 (Or.inl rfl) hS₁N (card_O_odd _)
     (G4c.N₀_le_N.trans (G4c.le_normalizer_O _)) hcov hsyl
   obtain ⟨W, hWH, hWN, hXW, hWn, hWf⟩ : ∃ W : Subgroup G, W ≤ H ∧ W ≤ 𝔖.N₀ A ∧ 𝔖.X A ≤ W ∧
       (bar H W).Normal ∧ (W.subgroupOf (𝔖.N₀ A)).map f = ⊤ := by
@@ -560,7 +563,7 @@ theorem sec5_one_N_L₂_of_isSylowOf (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
   have hLodd := eq_bot_of_odd_of_quot_N₀ 𝔖 f hf hker hLt hS₁N
   have hOKn : 𝔖.N₀ A ≤ normalizer (O (𝔖.N A) : Set G) :=
     G4c.N₀_le_N.trans (G4c.le_normalizer_O _)
-  have hS₁H : 𝔖.S₁ ≤ H := le_of_covers 𝔖 (Or.inl rfl) hS₁N (G4c.odd_card_O _) hOKn hcov hsyl
+  have hS₁H : 𝔖.S₁ ≤ H := le_of_covers 𝔖 (Or.inl rfl) hS₁N (card_O_odd _) hOKn hcov hsyl
   by_cases hiso : ∃ t, IsIsolatedIn H t
   · obtain ⟨t₀, ht₀⟩ := hiso
     obtain ⟨t, htA, ht⟩ := exists_isIsolatedIn_mem_A 𝔖 hAS hA hAH hsyl ht₀
@@ -573,9 +576,9 @@ theorem sec5_one_N_L₂_of_isSylowOf (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
     exfalso
     have := G4c.isSimpleGroup_of_isL2OrA7' le_rfl hL5
     by_cases htX : t ∈ 𝔖.X A
-    · exact false_of_isIsolatedIn_mem f hf hker (G4c.odd_card_O _) hOKn hcov hS₁N.le
+    · exact false_of_isIsolatedIn_mem f hf hker (card_O_odd _) hOKn hcov hS₁N.le
         (G4c.isPGroup_S₁ 𝔖) 𝔖.four_le_card_S₁ ht (hS₁N.le (G4c.X_le_S₁ htX))
-    · exact false_of_isPGroup_bar f hf hker (G4c.odd_card_O _) hOKn hcov hS₁N.le
+    · exact false_of_isPGroup_bar f hf hker (card_O_odd _) hOKn hcov hS₁N.le
         (G4c.isPGroup_S₁ 𝔖) 𝔖.four_le_card_S₁
         (isPGroup_bar_of_isIsolatedIn 𝔖 hAS hA h317 ht htA htX htY)
   · obtain ⟨W, ⟨hWH, hWN, hXW, hWn, hWf⟩, L₂, hL₂⟩ := exists_W_N_nonisolated 𝔖 hAS hA h44 f hf

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -14,9 +18,6 @@ open Module OrthoF2
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : LinearMap.BilinForm (ZMod 2) V}
 
 namespace OrthoF2
-
-theorem isAlt_symm (hf : f.IsAlt) (x y : V) : f x y = f y x := by
-  rw [← hf.neg_eq, zmod2_neg]
 
 end OrthoF2
 
@@ -33,7 +34,7 @@ end OrthoF2
     fun x => by
       change (x + f x a • a) + f (x + f x a • a) a • a = x
       rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hf.self_eq_zero,
-        smul_zero, add_zero, add_assoc, vec_add_self, add_zero]
+        smul_zero, add_zero, add_assoc, f2_add_self, add_zero]
 
 theorem spTransvection_apply (hf : f.IsAlt) (a x : V) :
     spTransvection f hf a x = x + f x a • a :=
@@ -41,13 +42,13 @@ theorem spTransvection_apply (hf : f.IsAlt) (a x : V) :
 
 @[expose] def spPointRadical (f : LinearMap.BilinForm (ZMod 2) V) (a : V) :
     Subgroup (V ≃ₗ[ZMod 2] V) where
-  carrier := {t | t ∈ LinearMap.BilinForm.isometryGroup f ∧ t a = a ∧
+  carrier := {t | t ∈ LinearMap.isometryGroup f ∧ t a = a ∧
     (∀ x, f a x = 0 → t x - x ∈ (ZMod 2) ∙ a) ∧ ∀ v, f a (t v - v) = 0}
   mul_mem' := by
     rintro s t ⟨hs, hsa, hs1, hs2⟩ ⟨ht, hta, ht1, ht2⟩
     refine ⟨mul_mem hs ht, by rw [mul_apply_eq_comp, hta, hsa], fun x hx => ?_, fun v => ?_⟩
     · have htx : f a (t x) = 0 := by
-        rw [← hta, LinearMap.BilinForm.mem_isometryGroup_iff.mp ht, hx]
+        rw [← hta, LinearMap.mem_isometryGroup_iff.mp ht, hx]
       have e : (s * t) x - x = (s (t x) - t x) + (t x - x) := by
         rw [mul_apply_eq_comp]
         abel
@@ -61,27 +62,27 @@ theorem spTransvection_apply (hf : f.IsAlt) (a x : V) :
   inv_mem' := by
     rintro t ⟨ht, hta, ht1, ht2⟩
     have hinv : ∀ y, t⁻¹ y - y = -(t (t⁻¹ y) - t⁻¹ y) := fun y => by
-      rw [apply_inv_apply]
+      rw [mul_inv_apply]
       abel
     have hta' : t⁻¹ a = a := by
       conv_lhs => rw [← hta]
       exact CFSG.ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' t a
     refine ⟨inv_mem ht, hta', fun x hx => ?_, fun v => ?_⟩
     · have h : f a (t⁻¹ x) = 0 := by
-        rw [← hta', LinearMap.BilinForm.mem_isometryGroup_iff.mp (inv_mem ht) a x]
+        rw [← hta', LinearMap.mem_isometryGroup_iff.mp (inv_mem ht) a x]
         exact hx
       rw [hinv]
       exact neg_mem (ht1 _ h)
     · rw [hinv, map_neg, ht2, neg_zero]
 
 theorem mem_spPointRadical {a : V} {t : V ≃ₗ[ZMod 2] V} :
-    t ∈ spPointRadical f a ↔ t ∈ LinearMap.BilinForm.isometryGroup f ∧ t a = a ∧
+    t ∈ spPointRadical f a ↔ t ∈ LinearMap.isometryGroup f ∧ t a = a ∧
       (∀ x, f a x = 0 → t x - x ∈ (ZMod 2) ∙ a) ∧ ∀ v, f a (t v - v) = 0 :=
   Iff.rfl
 
 theorem spTransvection_mem_isometryGroup (hf : f.IsAlt) (a : V) :
-    spTransvection f hf a ∈ LinearMap.BilinForm.isometryGroup f := by
-  rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+    spTransvection f hf a ∈ LinearMap.isometryGroup f := by
+  rw [LinearMap.mem_isometryGroup_iff]
   intro x y
   simp only [spTransvection_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, hf.self_eq_zero, mul_zero, add_zero, ← hf.neg_eq y a]
@@ -115,7 +116,7 @@ theorem spPointRadical_apply_of_orthogonal {a b : V} (hb1 : f a b = 1) {t : V �
   set w := t b - b with hw
   have htb : t b = b + w := by rw [hw]; abel
   have hw2 : f a w = 0 := ht2 b
-  have hiso := LinearMap.BilinForm.mem_isometryGroup_iff.mp ht x b
+  have hiso := LinearMap.mem_isometryGroup_iff.mp ht x b
   rw [htx, htb] at hiso
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hb1,
     hw2, mul_one, mul_zero, add_zero] at hiso
@@ -138,7 +139,7 @@ theorem isElementaryAbelian_spPointRadical (hf : f.IsAlt) (hnd : f.Nondegenerate
   obtain ⟨b, hb⟩ : ∃ b, f a b ≠ 0 := by
     by_contra! h
     exact ha (hnd.1 a h)
-  have hb1 : f a b = 1 := zmod2_eq_one_of_ne_zero hb
+  have hb1 : f a b = 1 := zmod_two_eq_one hb
   have hprod : ∀ s t : spPointRadical f a, (s : V ≃ₗ[ZMod 2] V) ((t : V ≃ₗ[ZMod 2] V) b) =
       b + ((s : V ≃ₗ[ZMod 2] V) b - b) + ((t : V ≃ₗ[ZMod 2] V) b - b) +
         f ((t : V ≃ₗ[ZMod 2] V) b - b) ((s : V ≃ₗ[ZMod 2] V) b - b) • a := by
@@ -151,13 +152,13 @@ theorem isElementaryAbelian_spPointRadical (hf : f.IsAlt) (hnd : f.Nondegenerate
     intro s t
     refine Subtype.ext (spPointRadical_ext hb1 (s * t).2 (t * s).2 ?_)
     rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_apply_eq_comp, mul_apply_eq_comp, hprod,
-      hprod, isAlt_symm hf ((t : V ≃ₗ[ZMod 2] V) b - b)]
+      hprod, alt_comm hf ((t : V ≃ₗ[ZMod 2] V) b - b)]
     abel
   have hsq : ∀ t : spPointRadical f a, t ^ 2 = 1 := by
     intro t
     refine Subtype.ext (spPointRadical_ext hb1 (t ^ 2).2 (one_mem _) ?_)
     rw [pow_two, Subgroup.coe_mul, mul_apply_eq_comp, hprod, hf.self_eq_zero, zero_smul,
-      add_zero, add_assoc, vec_add_self, add_zero, OneMemClass.coe_one, FunLike.coe_one_eq_id, id]
+      add_zero, add_assoc, f2_add_self, add_zero, OneMemClass.coe_one, FunLike.coe_one_eq_id, id]
   exact { is_comm := ⟨hcomm⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one hsq }
 
@@ -167,8 +168,8 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
   obtain ⟨b, hb⟩ : ∃ b, f a b ≠ 0 := by
     by_contra! h
     exact ha (hnd.1 a h)
-  have hb1 : f a b = 1 := zmod2_eq_one_of_ne_zero hb
-  have hba : f b a = 1 := by rw [isAlt_symm hf, hb1]
+  have hb1 : f a b = 1 := zmod_two_eq_one hb
+  have hba : f b a = 1 := by rw [alt_comm hf, hb1]
   have hfaa : f a a = 0 := hf.self_eq_zero a
   let Γ : spPointRadical f a → LinearMap.ker (f a) := fun t =>
     ⟨(t : V ≃ₗ[ZMod 2] V) b - b, t.2.2.2.2 b⟩
@@ -178,7 +179,7 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
   have hsurj : Function.Surjective Γ := by
     rintro ⟨w, hw⟩
     have hfaw : f a w = 0 := hw
-    have hfwa : f w a = 0 := by rw [isAlt_symm hf, hfaw]
+    have hfwa : f w a = 0 := by rw [alt_comm hf, hfaw]
     have hfww : f w w = 0 := hf.self_eq_zero w
     set c := f b w with hc
     let T : V →ₗ[ZMod 2] V :=
@@ -197,11 +198,11 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
       simp only [hT, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
         hfww, hfaw, mul_zero, add_zero]
     have hTinv : Function.Involutive T := fun v => by
-      rw [hT (T v), hTa, hTw, hT v, add_assoc, vec_add_self, add_zero]
+      rw [hT (T v), hTa, hTw, hT v, add_assoc, f2_add_self, add_zero]
     let t : V ≃ₗ[ZMod 2] V := LinearEquiv.ofInvolutive T hTinv
     have htv : ∀ v, t v = T v := fun v => rfl
     have ht : t ∈ spPointRadical f a := by
-      refine ⟨LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun x y => ?_, ?_, fun x hx => ?_,
+      refine ⟨LinearMap.mem_isometryGroup_iff.mpr fun x y => ?_, ?_, fun x hx => ?_,
         fun v => ?_⟩
       · rw [htv, htv]
         simp only [hT, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
@@ -209,7 +210,7 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
         ring
       · rw [htv, hT, hfaa, hfaw]
         simp
-      · have hxa : f x a = 0 := by rw [isAlt_symm hf, hx]
+      · have hxa : f x a = 0 := by rw [alt_comm hf, hx]
         rw [htv, hT, hxa, add_sub_cancel_left]
         simp only [zero_smul, mul_zero, add_zero, zero_add]
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self a)
@@ -217,7 +218,7 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
         simp
     refine ⟨⟨t, ht⟩, Subtype.ext ?_⟩
     change t b - b = w
-    rw [htv, hT, add_sub_cancel_left, hba, ← hc, one_smul, mul_one, vec_add_self, zero_smul,
+    rw [htv, hT, add_sub_cancel_left, hba, ← hc, one_smul, mul_one, f2_add_self, zero_smul,
       add_zero]
   rw [Nat.card_congr (Equiv.ofBijective Γ ⟨hinj, hsurj⟩),
     Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
@@ -231,3 +232,46 @@ theorem card_spPointRadical [FiniteDimensional (ZMod 2) V] (hf : f.IsAlt)
   omega
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.S45Q
+open Module
+open CFSG.LargeExtraspecial.OrthoF2
+variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {β : LinearMap.BilinForm (ZMod 2) V}
+
+public theorem spTransvection_mul_comm (hβ : β.IsAlt) {u w : V} (huw : β u w = 0) :
+    spTransvection β hβ u * spTransvection β hβ w =
+      spTransvection β hβ w * spTransvection β hβ u := by
+  have hwu : β w u = 0 := by rw [alt_comm hβ, huw]
+  ext v
+  simp only [mul_apply_eq_comp, spTransvection_apply, map_add, map_smul, huw, hwu]
+  match_scalars <;> ring
+
+end CFSG.LargeExtraspecial.S45Q
+
+namespace CFSG.LargeExtraspecial.S10
+open Subgroup
+open Module
+variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] {f : LinearMap.BilinForm (ZMod 2) U}
+
+public theorem _root_.CFSG.LargeExtraspecial.S4.conj_mem_spPointRadical_of_isometry {a : U} {e : U ≃ₗ[ZMod 2] U} (he : e ∈ spPointRadical f a)
+    {γ : U ≃ₗ[ZMod 2] U} (hγ : γ ∈ LinearMap.isometryGroup f) :
+    γ * e * γ⁻¹ ∈ spPointRadical f (γ a) := by
+  obtain ⟨he1, hea, he2, he3⟩ := he
+  have hiso := LinearMap.mem_isometryGroup_iff.mp hγ
+  have hγγ : ∀ x, γ (γ⁻¹ x) = x := fun x => LinearEquiv.apply_symm_apply γ x
+  have hc : ∀ x, (γ * e * γ⁻¹) x - x = γ (e (γ⁻¹ x) - γ⁻¹ x) := fun x => by
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, hγγ]
+  refine ⟨mul_mem (mul_mem hγ he1) (inv_mem hγ), ?_, fun x hx => ?_, fun v => ?_⟩
+  · rw [mul_apply_eq_comp, mul_apply_eq_comp,
+      show γ⁻¹ (γ a) = a from LinearEquiv.symm_apply_apply γ a, hea]
+  · have hx' : f a (γ⁻¹ x) = 0 := by rw [← hiso, hγγ]; exact hx
+    rw [hc]
+    obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (he2 _ hx')
+    rw [← hk, map_smul]
+    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+  · rw [hc, hiso]
+    exact he3 _
+
+end CFSG.LargeExtraspecial.S10

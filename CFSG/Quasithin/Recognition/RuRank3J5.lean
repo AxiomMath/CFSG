@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuRank3Main
-public import CFSG.Quasithin.Recognition.RuRank3RuParamData
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.SporSch.Ru.Glue7048
+public import CFSG.Quasithin.Recognition.RuRank3RuParamDataInputs
 
 public section
 
@@ -16,16 +18,16 @@ theorem ncard_setOf_perm_inv (g : Equiv.Perm (Fin 4060)) (p : Fin 4060 → Prop)
     ext w
     constructor
     · intro hw
-      exact ⟨g⁻¹ w, hw, perm_apply_inv g w⟩
+      exact ⟨g⁻¹ w, hw, perm_apply_inv_self g w⟩
     · rintro ⟨w', hw', rfl⟩
       show p (g⁻¹ (g w'))
-      rw [perm_inv_apply]
+      rw [pinv_apply_self]
       exact hw'
   rw [e, Set.ncard_image_of_injective _ g.injective]
 
 theorem ruAdj_iff_inv {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP) (x y : Fin 4060) :
     ruAdj (g x) y ↔ ruAdj x (g⁻¹ y) := by
-  rw [← ruAdj_apply (inv_mem hg), perm_inv_apply]
+  rw [← ruAdj_apply (inv_mem hg), pinv_apply_self]
 
 theorem ncard_ruCntD
     {ti : Array ℕ} {v : Fin 4060} (h : ∀ x : Fin 4060, ruRowA ti x = true ↔
@@ -61,9 +63,9 @@ theorem ncard_not_ruAdj
       rw [← hx]
       constructor
       · rintro rfl
-        exact perm_inv_apply t 0
+        exact pinv_apply_self t 0
       · intro h
-        rw [← h, perm_apply_inv]
+        rw [← h, perm_apply_inv_self]
     rw [ne_eq, ne_eq, h1, ← hx, ruAdj_iff_inv htP]
   rw [e]
   refine (ncard_setOf_perm_inv t fun v => v ≠ 0 ∧ ¬ ruAdj 0 v).trans ?_
@@ -85,7 +87,7 @@ theorem ncard_common_of_ruAdj
   rw [e]
   refine (ncard_setOf_perm_inv g fun v => ruAdj 0 v ∧ ruAdj 1 v).trans ?_
   show {v | ruAdj 0 v ∧ ruAdj 1 v}.ncard = 730
-  rw [ncard_ruCntD ruRowA_one, ruParam_check.1]
+  rw [ncard_ruCntD ruRowA_one, CertificateChecks.KernelSporSch.Glue7048.c7048.1]
 
 theorem ncard_common_of_not_ruAdj
     {x y : Fin 4060} (hxy : x ≠ y) (h : ¬ ruAdj x y) :
@@ -94,7 +96,7 @@ theorem ncard_common_of_not_ruAdj
   have hy0 : t⁻¹ y ≠ 0 := by
     intro h0
     apply hxy
-    rw [← hx, ← h0, perm_apply_inv]
+    rw [← hx, ← h0, perm_apply_inv_self]
   have hyD : t⁻¹ y ∉ Set.range ruB := by
     intro hD
     apply h
@@ -103,7 +105,7 @@ theorem ncard_common_of_not_ruAdj
   obtain ⟨p, hp, hpg⟩ := exists_ruR0_g0 (⟨hy0, hyD⟩ : t⁻¹ y ∈ ruS)
   have hgP : t * p ∈ ruP := mul_mem htP (ruR0_le_ruP hp)
   have hg0 : (t * p) 0 = x := by rw [Equiv.Perm.mul_apply, ruR0_apply_zero hp, hx]
-  have hgg : (t * p) ruG0F = y := by rw [Equiv.Perm.mul_apply, hpg, perm_apply_inv]
+  have hgg : (t * p) ruG0F = y := by rw [Equiv.Perm.mul_apply, hpg, perm_apply_inv_self]
   have e : {w | ruAdj x w ∧ ruAdj y w} =
       {w | ruAdj 0 ((t * p)⁻¹ w) ∧ ruAdj ruG0F ((t * p)⁻¹ w)} := by
     ext w
@@ -112,7 +114,7 @@ theorem ncard_common_of_not_ruAdj
   rw [e]
   refine (ncard_setOf_perm_inv (t * p) fun v => ruAdj 0 v ∧ ruAdj ruG0F v).trans ?_
   show {v | ruAdj 0 v ∧ ruAdj ruG0F v}.ncard = 780
-  rw [ncard_ruCntD ruRowA_g0, ruParam_check.2]
+  rw [ncard_ruCntD ruRowA_g0, CertificateChecks.KernelSporSch.Glue7048.c7048.2]
 
 section Abstract
 

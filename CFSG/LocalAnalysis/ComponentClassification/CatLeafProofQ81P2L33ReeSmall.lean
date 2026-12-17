@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33ReeTools
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -8,19 +9,6 @@ namespace CFSG.ComponentClassification.HarrisLit.L33.Ree
 
 open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.Walter.Ree.Model
-
-theorem WSL_mul_WSL_eq_neg_one {K : Type} [Field K] : (WSL : SL2 K) * WSL = -1 := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_WSL, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_ne_one_ne_neg_one {K : Type} [Field K] :
-    (WSL : SL2 K) ≠ 1 ∧ (WSL : SL2 K) ≠ -1 := by
-  constructor <;>
-  · intro h
-    have h1 := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
-    simp [coe_WSL, Matrix.SpecialLinearGroup.coe_neg] at h1
 
 theorem smallRee_not_isPGroup
     {m : ℕ} (hm : 1 ≤ m) (K : Type) [Field K] [Finite K] [CharP K ReeTag.G2.prime]
@@ -57,18 +45,18 @@ theorem smallRee_not_isPGroup
     apply orderOf_eq_prime
     · apply Subtype.ext
       show ψ WSL ^ 2 = 1
-      rw [sq, ← map_mul, WSL_mul_WSL_eq_neg_one]
+      rw [sq, ← map_mul, Walter.Ree.Model.WSL_mul_self]
       exact (hψ1 (-1)).mpr (Or.inr rfl)
     · intro h
       rcases (hψ1 WSL).mp (congrArg Subtype.val h) with h1 | h1
-      · exact WSL_ne_one_ne_neg_one.1 h1
-      · exact WSL_ne_one_ne_neg_one.2 h1
+      · exact Walter.Ree.Model.WSL_ne.1 h1
+      · exact Walter.Ree.Model.WSL_ne.2 h1
   have heven : 2 ∣ Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) := by
     have h1 := orderOf_dvd_natCard (⟨ψ WSL, WSL, rfl⟩ : ψ.range)
     rw [hord] at h1
     rwa [Nat.card_congr e.toEquiv]
   exact not_isPGroup_centralizer x' hle e.symm
-    (commutator_eq_top_of_simple
+    (ssexc_commutator_eq_top_of_simple
       (CatalogueBGeneralLinear.projectiveSpecialLinear_simple 2 K le_rfl (Or.inr h2) (Or.inr h3))
       (CatalogueBSmallRee.projectiveSpecialLinear_two_nonabelian K h2 h3)) heven hP'
 

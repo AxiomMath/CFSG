@@ -82,12 +82,12 @@ theorem eq_of_swap (hs : Std8Core Ω K J S R T W z t)
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hs.hJ.1
   have hcl := hΩ.conjInvariant
-  have hRsyl : IsSylow2In R K := T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   have h8R := Sec6Gen.eight_le_of_mem_RSet hΩ hRΩ
   have h8T := Sec6Gen.eight_le_of_mem_RSet hΩ hTΩ
   have hzR : z ∈ R := T3.mem_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
-  have hzRu : IsUniqueInvolution R z := uniqueInvolution_restrict hs.hz hRK hzR
+  have hzRu : IsUniqueInvolution R z := AscL62.isUniqueInvolution_of_le hs.hz hRK hzR
   have haa : z * t * (z * t) = 1 := T8.mul_self_zt hΩ hs.hz hs.hJ hs.ht
   have haS : ∀ s ∈ (S : Subgroup G), s * (z * t) = (z * t) * s := fun s hs' => by
     have := conj_zt_of_mem_sylow hs hX hs'
@@ -222,7 +222,7 @@ theorem eq_of_swap (hs : Std8Core Ω K J S R T W z t)
   have hwb : n'⁻¹ * ((z * t) * b⁻¹) * n' = n'⁻¹ * (z * t) * (n'⁻¹)⁻¹ * (z * t)⁻¹ := by
     rw [← hn'b]
     group
-  exact (eq_of_conj_mul_inv_mem_odd S.isPGroup haSm hb hX.odd n'
+  exact (Loc.eq_of_conj_mul_inv_mem_odd S.isPGroup haSm hb hX.odd n'
     (hwb ▸ hw)).symm
 
 theorem eq_of_centralizes (hs : Std8Core Ω K J S R T W z t)
@@ -262,7 +262,7 @@ theorem false_of_loc [IsSimpleGroup G] (hs : Std8Core Ω K J S R T W z t)
       exact hs.hJ.2.1 (hs.noTwins J ⟨hs.hJ.1, z, hs.hz, h' ▸ hs.ht⟩)
     exact hzt ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right hs.ht.sq))
   have haS := zt_mem_sylow hs
-  obtain ⟨g, hgS, hgne⟩ := T8R.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
+  obtain ⟨g, hgS, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne (exists_not_comm hs) S haS
     (fun s hs' => by
       have := conj_zt_of_mem_sylow hs hX hs'
       calc s * (z * t) = (s * (z * t) * s⁻¹) * s := by group

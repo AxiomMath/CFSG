@@ -26,7 +26,7 @@ theorem d4_decomp0 : decompCheck d4Certificate d4Splus0 d4Delta0 d4Decomp0 = tru
 theorem simpleUnion_d4_zero :
     simpleUnion (signMaskChar .D4 0) = Set.range d4FundRoot := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck d4Certificate_check d4_splus0 d4_delta0 d4_decomp0]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.d4Certificate_check d4_splus0 d4_delta0 d4_decomp0]
   have h1 : ∀ d ∈ d4Delta0, ∃ i, d4FundRoot i = d4Certificate.root d := by decide +kernel
   have h2 : ∀ i, ∃ d ∈ d4Delta0, d4Certificate.root d = d4FundRoot i := by decide +kernel
   constructor

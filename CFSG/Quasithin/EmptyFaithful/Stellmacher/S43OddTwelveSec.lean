@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.EmptyFaithful.SzF53MSecA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,31 +39,12 @@ variable {G : Type} [Group G]
       _ = y * (a : G) * y⁻¹ * ((a : G)⁻¹ * (y * (b : G) * y⁻¹ * (b : G)⁻¹)) := by rw [hc]
       _ = _ := by group
 
-theorem le_normalizer_of_comm {V L : Subgroup G}
-    (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hLV : L ≤ V) :
-    V ≤ Subgroup.normalizer (L : Set G) := fun v hv => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have e : v * x * v⁻¹ = x := by rw [hV v hv x (hLV hx)]; group
-    rw [e]
-    exact hx
-  · intro hx
-    have hxV : x ∈ V := by
-      have e : x = v⁻¹ * (v * x * v⁻¹) * v := by group
-      rw [e]
-      exact V.mul_mem (V.mul_mem (V.inv_mem hv) (hLV hx)) hv
-    have e : v * x * v⁻¹ = x := by rw [hV v hv x hxV]; group
-    rw [e] at hx
-    exact hx
-
 theorem secIdx_le_of_comm_mem [Finite G] {V L T A₀ : Subgroup G} {y : G}
     (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hy : y ∈ Subgroup.normalizer (V : Set G))
     (hyL : y ∈ Subgroup.normalizer (L : Set G)) (hLT : L ≤ T) (hTV : T ≤ V) (hA₀ : A₀ ≤ V)
     (h : ∀ a ∈ A₀, y * a * y⁻¹ * a⁻¹ ∈ T) :
     secIdx (Subgroup.zpowers y) L V ≤ A₀.relIndex V * L.relIndex T := by
-  have hVL : V ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_comm hV (hLT.trans hTV)
+  have hVL : V ≤ Subgroup.normalizer (L : Set G) := y5x_le_normalizer_of_comm hV (hLT.trans hTV)
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hTV.trans hVL
   have := Subgroup.normal_subgroupOf_of_le_normalizer hTL
   set F := fixSecIn (Subgroup.zpowers y) L V with hF
@@ -89,41 +71,6 @@ theorem secIdx_le_of_comm_mem [Finite G] {V L T A₀ : Subgroup G} {y : G}
     _ = (F ⊓ A₀).relIndex A₀ * A₀.relIndex V := h3.symm
     _ ≤ L.relIndex T * A₀.relIndex V := Nat.mul_le_mul_right _ h1
     _ = A₀.relIndex V * L.relIndex T := Nat.mul_comm _ _
-
-theorem conjSub_eq_of_commute {g : G} {U : Subgroup G} (h : ∀ u ∈ U, g * u = u * g) :
-    conjSub g U = U := by
-  ext x
-  rw [mem_conjSub]
-  constructor
-  · intro hx
-    have h1 := h _ hx
-    have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    rw [e, h1]
-    simpa using hx
-  · intro hx
-    have h1 := h x hx
-    have e : g⁻¹ * x * g = x := by
-      calc g⁻¹ * x * g = g⁻¹ * (x * g) := by group
-        _ = g⁻¹ * (g * x) := by rw [h1]
-        _ = x := by group
-    rw [e]
-    exact hx
-
-theorem eq_of_card_le_two [Finite G] {K : Subgroup G} (hK : Nat.card K ≤ 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have := Fintype.ofFinite K
-  let s : Finset K := {⟨1, K.one_mem⟩, ⟨a, ha⟩, ⟨b, hb⟩}
-  have hs : s.card = 3 := by
-    have h1 : (⟨1, K.one_mem⟩ : K) ∉ ({⟨a, ha⟩, ⟨b, hb⟩} : Finset K) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, Subtype.mk.injEq, not_or]
-      exact ⟨Ne.symm ha1, Ne.symm hb1⟩
-    have h2 : (⟨a, ha⟩ : K) ≠ ⟨b, hb⟩ := fun h => hab (congrArg Subtype.val h)
-    rw [Finset.card_insert_of_notMem h1, Finset.card_pair h2]
-  have h3 := Finset.card_le_univ s
-  rw [hs, ← Nat.card_eq_fintype_card] at h3
-  omega
 
 theorem card_zpowers_le_two [Finite G] {d : G} (hd : d ^ 2 = 1) :
     Nat.card (Subgroup.zpowers d) ≤ 2 := by

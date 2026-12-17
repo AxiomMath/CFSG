@@ -30,12 +30,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -75,7 +72,7 @@ theorem exists_pair_of_fixed_four {X : Type} [Group X] {α : MulAut X} {V : Subg
     have h3 := Nat.le_of_dvd (by norm_num) h2
     rw [h, hcard] at h1
     omega
-  obtain ⟨w, hwV, hwu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwV, hwu⟩ := exists_mem_notMem_of_lt hlt
   have hw1 : w ≠ 1 := fun h => hwu (h ▸ Subgroup.one_mem _)
   have huw : u ≠ w := fun h => hwu (h ▸ Subgroup.mem_zpowers u)
   have hcomm : u * w = w * u := by

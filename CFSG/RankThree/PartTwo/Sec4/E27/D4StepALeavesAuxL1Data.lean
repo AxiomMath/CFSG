@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1Uni
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

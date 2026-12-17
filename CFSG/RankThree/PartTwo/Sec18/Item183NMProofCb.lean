@@ -11,6 +11,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeCentralizer
 public import CFSG.RankThree.PartTwo.Sec18.Item183NMProofStatements
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -63,7 +67,7 @@ theorem exists_mem_normalizer_map_eq {H B : Subgroup G} (hBH : B ≤ H)
   set O := CFSG.Open.pCoreOf 2 H with hOdef
   set R := O ⊓ L with hRdef
   have hLH : L ≤ H := Subgroup.map_subtype_le _
-  have hHL : H ≤ Subgroup.normalizer (L : Set G) := le_normalizer_inSubgroup_perfectResidual H
+  have hHL : H ≤ Subgroup.normalizer (L : Set G) := Sec6.le_normalizer_residual H
   have hHO : H ≤ Subgroup.normalizer (O : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hO2 : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
@@ -72,7 +76,7 @@ theorem exists_mem_normalizer_map_eq {H B : Subgroup G} (hBH : B ≤ H)
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hHO hx, hHL hx⟩
   have hmemO : ∀ x : H, π x = 1 ↔ (x : G) ∈ O := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   obtain ⟨ℓ₀, hℓ₀, rfl⟩ := hwL
   have hℓ₀L : (ℓ₀ : G) ∈ L := ⟨ℓ₀, hℓ₀, rfl⟩
   have hconjB : ∀ β ∈ B, (ℓ₀ : G) * β * (ℓ₀ : G)⁻¹ ∈ B ⊔ R := by
@@ -114,7 +118,7 @@ theorem exists_mem_normalizer_map_eq {H B : Subgroup G} (hBH : B ≤ H)
   have hB3 : IsPGroup 3 B := fun x => ⟨1, Subtype.ext (by simpa using hB.2 x x.2)⟩
   have hBRbot : B ⊓ R = ⊥ := inf_eq_bot_of_elemAbelian_three hB hR2
   have hcard : Nat.card (B ⊔ R : Subgroup G) = Nat.card B * Nat.card R := by
-    rw [sup_comm, CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hBR
+    rw [sup_comm, inv_card_sup hBR
       (by rw [inf_comm]; exact hBRbot), mul_comm]
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 B (B ⊔ R) := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]
@@ -156,7 +160,7 @@ theorem mem_of_commute_of_sec18Std {B X : Subgroup G} (h : Sec18Std G B X) {x : 
   have hFE := (h.toTheoremFourHyp.partTwoF_eq_partTwoE h.partTwoS_eq).1
   have hBF : B ∈ partTwoF G := hFE ▸ h.mem_partTwoE
   have hab : CFSG.Assembly.IsElemAbelian 3 (B ⊔ Subgroup.zpowers x) := by
-    refine Sec13.isElemAbelian_sup hB.1 (Sec13.isElemAbelian_zpowers hx) fun a ha y hy => ?_
+    refine Sec13.isElemAbelian_sup hB.1 (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx) fun a ha y hy => ?_
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact (Commute.zpow_right (show Commute a x from hxB a ha) i).eq
   have heq := hBF.2.1 _ hab le_sup_left
@@ -194,7 +198,7 @@ theorem mem_map_of_commute {B X H : Subgroup G} (h : Sec18Std G B X) (hBH : B �
   have hπ3 : π ((g ^ m) ^ 3) = 1 := by
     rw [map_pow, map_pow, ← pow_mul, mul_comm, pow_mul, hz3, one_pow]
   have hO : (((g ^ m) ^ 3 : H) : G) ∈ CFSG.Open.pCoreOf 2 H := by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at hπ3
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at hπ3
     exact hπ3
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H ⟨_, hO⟩
   have hk' : ((g ^ m) ^ 3) ^ (2 ^ k) = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
@@ -237,7 +241,7 @@ theorem step183Cb :
   have hLH : L ≤ H := Subgroup.map_subtype_le _
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 H := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   obtain ⟨hsS, -, -, hsH, Xb, hXn, hX, hXt, -⟩ := id hs
   have hS2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 (H ⊓ X)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
@@ -264,7 +268,7 @@ theorem step183Cb :
   have hinj : ∀ K : Subgroup G, K ≤ B →
       Nat.card ((K.subgroupOf H).map π) = Nat.card K := by
     intro K hKB
-    have h1 := card_eq_card_map_mul_card_inf_ker π (K.subgroupOf H)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (K.subgroupOf H)
     have h2 : K.subgroupOf H ⊓ π.ker = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -300,12 +304,12 @@ theorem step183Cb :
     rcases hX with he | ⟨U, V, hsup, hUV, hU, ⟨eV⟩, h3⟩
     ·
       obtain ⟨e⟩ := he
-      have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+      have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
       set e' := e.trans (MulEquiv.prodCongr (MulEquiv.refl _)
         (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))) with he'
       have hcomm := KFacts.KS18.commutator_eq_range e'
       have hperf : Group.IsPerfect (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3
-          (GaloisField 2 2)) := KFacts.KS18.isPerfect_projectiveSL _
+          (GaloisField 2 2)) := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 _
       have hrp : ⁅(KFacts.KS18.inrY e').range, (KFacts.KS18.inrY e').range⁆ =
           (KFacts.KS18.inrY e').range := by
         rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,

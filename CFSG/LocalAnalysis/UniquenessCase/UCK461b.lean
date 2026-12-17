@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47d
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -25,8 +26,8 @@ theorem central_involution_false_uc6 (ρ : Representation (ZMod 2) G V) (hρ : F
     have h2 : n * n = ρ z * ρ z - (ρ z + ρ z) + 1 := by
       rw [hn]
       noncomm_ring
-    have h3 := end_add_self_eq_zero_uc6 (ρ z)
-    have h4 := end_add_self_eq_zero_uc6 (1 : Module.End (ZMod 2) V)
+    have h3 := end_add_self (ρ z)
+    have h4 := end_add_self (1 : Module.End (ZMod 2) V)
     rw [h2, hzz, h3, sub_zero, h4]
   have hcomm : ∀ (g : G) (v : V), n (ρ g v) = ρ g (n v) := by
     intro g v
@@ -270,7 +271,7 @@ theorem quadratic_of_fixSub_bot_uc6 (ρ : Representation (ZMod 2) G V) {D S : Su
     exists_klein_basis_uc6 hdord hS hS4 (hDS hdmem) (hdD ▸ hcomm)
   have hd3 : d * d * d = 1 := by rw [← pow_three', ← hdord]; exact pow_orderOf_eq_one d
   have hT3 : ρ d * ρ d * ρ d = 1 := by rw [← map_mul, ← map_mul, hd3, map_one]
-  have h2 : ∀ x : Module.End (ZMod 2) V, x + x = 0 := end_add_self_eq_zero_uc6
+  have h2 : ∀ x : Module.End (ZMod 2) V, x + x = 0 := end_add_self
   have hN : 1 + ρ d + ρ d * ρ d = 0 := by
     apply LinearMap.ext
     intro v

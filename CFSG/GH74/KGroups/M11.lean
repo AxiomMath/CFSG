@@ -10,7 +10,8 @@ public meta import CFSG.GH74.KGroups.Checks
 public meta import CFSG.Sporadic.Mathieu.M11
 public import CFSG.GH74.KGroups.M11Inputs
 public meta import CFSG.GH74.KGroups.M11Inputs
-public import Certificates.Certificate5125
+import Certificates.Kernel.Misc.KGroups.M11Facts
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -20,9 +21,7 @@ open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.Bluepri
 
 theorem Q_valid :
     Q.check = true ∧ Q.orderCertificate = 7920 :=
-  Certificates.certificate5125.1
-
-theorem Q_ok : ValidSchreier Q := Q_valid.1
+  CertificateChecks.KernelMisc.M11K.facts.1
 
 theorem Q_subgroup : Q.originalSubgroup = NativeSporadic.M11 := by
   rw [Q, certificate_originalSubgroup, m11_eq]
@@ -33,46 +32,38 @@ theorem Q_subgroup : Q.originalSubgroup = NativeSporadic.M11 := by
 theorem Q_closure : Q.originalSubgroup = Subgroup.closure {m11gA, m11gB} := by
   rw [Q_subgroup]; rfl
 
-theorem card_M11 : Nat.card NativeSporadic.M11 = 7920 := by
-  rw [← Q_subgroup, card_group Q Q_ok, Q_valid.2]
-
 theorem gA_mem : m11gA ∈ NativeSporadic.M11 := m11a.2
 
 theorem invol_conj :
     ∀ x ∈ NativeSporadic.M11, orderOf x = 2 → x ∈ conjSet NativeSporadic.M11 m11gA := by
-  have h := Certificates.certificate5125
+  have h := CertificateChecks.KernelMisc.M11K.facts
   intro x hx hx2
   obtain ⟨r, hr, hxr⟩ := conj_of_order_count NativeSporadic.M11 NativeSporadic.M11
     (conj_mem_self _) 2 [m11gA] (by simpa using ⟨gA_mem, h.2.1.1⟩) (by simp)
-    (by simp [card_M11, h.2.2.2.2.1, h.2.2.2.1]) x hx hx2
+    (by simp [CFSG.Sporadic.Mathieu.card_M11, h.2.2.2.2.1, h.2.2.2.1]) x hx hx2
   rw [List.mem_singleton] at hr
   rwa [hr] at hxr
 
 theorem three_conj :
     ∀ x ∈ NativeSporadic.M11, orderOf x = 3 → x ∈ conjSet NativeSporadic.M11 m11x0 := by
-  have h := Certificates.certificate5125
+  have h := CertificateChecks.KernelMisc.M11K.facts
   intro x hx hx3
   obtain ⟨r, hr, hxr⟩ := conj_of_order_count NativeSporadic.M11 NativeSporadic.M11
     (conj_mem_self _) 3 [m11x0] (by simpa using h.2.2.1) (by simp)
-    (by simp [card_M11, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1]) x hx hx3
+    (by simp [CFSG.Sporadic.Mathieu.card_M11, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.1]) x hx hx3
   rw [List.mem_singleton] at hr
   rwa [hr] at hxr
-
-theorem ws_pos : ∀ wk ∈ ws, 0 < wk.2 := by
-  intro wk hwk
-  simp only [ws, List.mem_cons, List.not_mem_nil, or_false] at hwk
-  rcases hwk with rfl | rfl <;> norm_num
 
 theorem count_le :
     Nat.card {p : NativeSporadic.M11 × NativeSporadic.M11 //
       orderOf p.1 = 2 ∧ orderOf p.2 = 4 ∧ PairInv ws p.1 p.2} ≤ Nat.card NativeSporadic.M11 := by
-  have h := Certificates.certificate5125
+  have h := CertificateChecks.KernelMisc.M11K.facts
   refine (card_pairs_le NativeSporadic.M11 NativeSporadic.M11 m11gA (conj_mem_self _) 2 4 ws
     invol_conj).trans ?_
   have e : Nat.card {x // x ∈ NativeSporadic.M11 ∧ orderOf x = 2} *
       Nat.card {y // y ∈ NativeSporadic.M11 ∧ orderOf y = 4 ∧ PairInv ws m11gA y} =
       Nat.card NativeSporadic.M11 := by
-    rw [h.2.2.2.1, h.2.2.2.2.2.1, card_M11]
+    rw [h.2.2.2.1, h.2.2.2.2.2.1, CFSG.Sporadic.Mathieu.card_M11]
   exact e.le
 
 theorem primeFactors_48 : (48 : ℕ).primeFactors = {2, 3} := by
@@ -85,7 +76,7 @@ theorem autModel
     ∃ M : AutModel K (Equiv.Perm (Fin 11)), M.P = Q.originalSubgroup ∧
       M.A = Q.originalSubgroup := by
   obtain ⟨e⟩ := h
-  have hc := Certificates.certificate5125
+  have hc := CertificateChecks.KernelMisc.M11K.facts
   rw [Q_subgroup]
   exact autModel_of_card NativeSporadic.M11 NativeSporadic.M11 m11gA m11gB m11_eq 2 4 ws
     hc.2.1.1 hc.2.1.2.1 hc.2.1.2.2 (conj_mem_self _) hc.2.2.2.2.2.2.1 count_le e
@@ -120,14 +111,14 @@ theorem autCentralizer
       (fun r hr => by
         rw [List.mem_singleton] at hr
         rw [hr]
-        exact Certificates.certificate5125.2.2.2.2.2.2.2.2.2.1)
+        exact CertificateChecks.KernelMisc.M11K.facts.2.2.2.2.2.2.2.2.2.1)
       (fun g hg r hr => e9At_conj hg hr) τ ⟨hτ, orderOf_eq_prime hτ2 hτ1⟩
   rw [← hA] at he
   exact M.autCentralizer he R hR hcard ψ hψ hc
 
 theorem card_mulAut : Nat.card (MulAut K) = 7920 := by
   obtain ⟨M, hP, hA⟩ := autModel h
-  rw [M.card_mulAut, hA, card_group Q Q_ok, Q_valid.2]
+  rw [M.card_mulAut, hA, card_group Q CertificateChecks.KernelMisc.M11C.valid, Q_valid.2]
 
 theorem finite_mulAut : Finite (MulAut K) := by
   obtain ⟨M, -, -⟩ := autModel h
@@ -169,7 +160,7 @@ theorem centralizer3
         (fun r hr => by
           rw [List.mem_singleton] at hr
           rw [hr]
-          exact Certificates.certificate5125.2.2.2.2.2.2.2.2.2.2)
+          exact CertificateChecks.KernelMisc.M11K.facts.2.2.2.2.2.2.2.2.2.2)
         (fun g hg r hr => cent3At_conj hg hr) x
         ⟨hx, orderOf_eq_prime hx3 hx1⟩
     exact hc3 y hy hy3 hxy hyn k hk hkx hky
@@ -185,7 +176,7 @@ theorem fixed_solvable
   apply isSolvable_of_two_primes
   obtain ⟨g, hg, rfl⟩ := invol_conj τ hτ' (orderOf_eq_prime h2 h1)
   rw [card_inf_centralizer_eq, centCard_conj _ _ _ (normal_iff_of_mem hg),
-    Certificates.certificate5125.2.2.2.2.1, primeFactors_48]
+    CertificateChecks.KernelMisc.M11K.facts.2.2.2.2.1, primeFactors_48]
   decide
 
 end Consequences

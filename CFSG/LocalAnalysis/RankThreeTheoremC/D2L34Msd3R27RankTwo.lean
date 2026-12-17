@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27TwoEsc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WRankTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WCycC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -25,15 +28,6 @@ private theorem sl2_cube_cases : ∀ a b : Matrix.SpecialLinearGroup (Fin 2) (ZM
 section Conj
 
 variable {Ω : Type*} [CommGroup Ω]
-
-private theorem conjAut_one' (K : Subgroup (MulAut Ω)) : B1.conjAut 1 K = K := by
-  ext x
-  simp [B1.mem_conjAut]
-
-private theorem conjAut_mul' (a b : MulAut Ω) (K : Subgroup (MulAut Ω)) :
-    B1.conjAut (a * b) K = B1.conjAut a (B1.conjAut b K) := by
-  ext x
-  simp only [B1.mem_conjAut, mul_inv_rev, mul_assoc]
 
 private theorem commute_of_conjAut_eq {L : Subgroup (MulAut Ω)}
     (e : ↥L ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) {q : MulAut Ω} {k : ℕ}
@@ -156,13 +150,13 @@ theorem center3_of_pairData27
     rcases huniq L hL _ h₁ _ h₂ with h | h | h
     · exact h.symm
     · have hq2 : B1.conjAut (q ^ 2) L = L := by
-        rw [pow_two, conjAut_mul']
+        rw [pow_two, H13.A6.A6Tv.conjAut_mul']
         exact h.symm
       have hpow : ∀ n : ℕ, B1.conjAut ((q ^ 2) ^ n) L = L := by
         intro n
         induction n with
-        | zero => rw [pow_zero]; exact conjAut_one' L
-        | succ n ih => rw [pow_succ (q ^ 2) n, conjAut_mul', hq2, ih]
+        | zero => rw [pow_zero]; exact H13.U3.GC137.conjAut_one_gc L
+        | succ n ih => rw [pow_succ (q ^ 2) n, H13.A6.A6Tv.conjAut_mul', hq2, ih]
       obtain ⟨m, hm⟩ := exists_sq_pow_eq_of_pow_three hqk
       rw [← hm]
       exact hpow m
@@ -371,7 +365,7 @@ theorem center3_of_pairData27
     exact (h1.mul_left h2).eq
   have hcommAu : wA * u = u * wA := (hwAc u (hUW huU)).symm
   set E : Subgroup G := Subgroup.closure ({wA, u} : Set G)
-  have hEp : IsPGroup 3 E := isPGroup_three_closure_pair hcommAu hwA3 hu3
+  have hEp : IsPGroup 3 E := RankThree.PartTwo.Sec11.Item1115Bypass.isPGroup_closure_pair hcommAu hwA3 hu3
   have hnc : ¬ IsCyclic E := by
     intro hcyc
     obtain ⟨z, hz⟩ := hcyc.exists_generator
@@ -388,7 +382,7 @@ theorem center3_of_pairData27
       (Subgroup.zpowers_le.2 huA) (by rw [Nat.card_zpowers, Nat.card_zpowers, hordu, hordA])
     have hwAu : wA ∈ Subgroup.zpowers u := hzz ▸ Subgroup.mem_zpowers wA
     exact hwAU (Subgroup.zpowers_le.2 huU hwAu)
-  obtain ⟨E₉, hE₉E, hE₉el, hE₉c⟩ := exists_E9_le_of_not_isCyclic hEp hnc
+  obtain ⟨E₉, hE₉E, hE₉el, hE₉c⟩ := SmallRankE3.p622_exists_elemAbelian_nine hEp hnc
   have hEc : E ≤ Subgroup.centralizer (W : Set G) := (Subgroup.closure_le _).2 (by
     intro x hx
     rcases hx with rfl | hx
@@ -438,12 +432,12 @@ theorem center3_of_coprime27
     obtain ⟨C₁, C₂, hdat⟩ := exists_ffPairData3_free hN ffGroupStep3Free ctx hT hNT hU' I hMN'
       hcard hJM hSyl hperm hI
     obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT hF (le_refl _)
-    have hVT : V ≤ T := hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    have hVT : V ≤ T := hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
     have hBS : autI hU' (baum T) ≤ autI hU' (thompsonJ M) :=
       autI_baum_le_autI_thompsonJ hMN' hT hVT hI hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)
         hperm
     have hSylB : IsSylowTwoOf (autI hU' (baum T)) (autI hU' (thompsonJ M)) :=
-      isSylowTwoOf_of_le_of_le hSyl (autI_mono hU' (thompsonJ_le_baum T)) hBS
+      H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU' (C1GN.thompsonJ_le_baum T)) hBS
         (isPGroup_autI hU' (hT.2.1.to_le (C1GN.baum_le T)))
     exact center3_of_pairData27 c hMN' hI hI0 hcard hSylB hJM hperm hC3 hdat
 

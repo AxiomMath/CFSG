@@ -4,6 +4,8 @@ public import CFSG.Sporadic.Recognition.LyonsAmalgamExtIndexTwo
 public import CFSG.Sporadic.Recognition.LyonsAmalgamExtOut
 public import CFSG.Sporadic.Recognition.LyonsAS4NormQuot
 public import CFSG.Sporadic.Recognition.McLMultiplierCert
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.McLMult.Facts
 
 public section
 
@@ -13,18 +15,6 @@ open Subgroup CFSG.Blueprint
 
 section Center
 
-
-theorem center_eq_bot_of_equiv_mcl {K : Type} [Group K] (e : K ≃* NativeSporadic.McL) :
-    Subgroup.center K = ⊥ := by
-  have hs : IsSimpleGroup K :=
-    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.McL.isSimpleGroup_McL e
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative K := Subgroup.center_eq_top_iff.mp h
-    have hp : (Nat.card K).Prime := Group.is_simple_iff_prime_card.mp hs
-    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL] at hp
-    exact absurd hp (by norm_num)
 
 end Center
 
@@ -68,14 +58,14 @@ theorem nonempty_centerQuot_mulEquiv_mclCover :
     CFSG.Sporadic.McL.mclEquivJ.symm⟩
 
 theorem finite_mclCover : Finite McLMultiplier.MclCover :=
-  McLMultiplier.card_presentedCover_le_of_certificate.1
+  CertificateChecks.KernelMcLMult.card_mclCover_le.1
 
 theorem card_center_mclCover : Nat.card (Subgroup.center McLMultiplier.MclCover) = 3 := by
   have hP := McLMultiplier.isPresentation_mclGen_of_certificate
   have hwg := McLMultiplier.lift_mclCommW_of_certificate
   have hS : Subgroup.center CFSG.Sporadic.McL.J = ⊥ :=
     center_eq_bot_of_equiv_mcl CFSG.Sporadic.McL.mclEquivJ.symm
-  rw [← ker_eq_center_of_central_ker (CFSG.LieType.Multipliers.coverMap hP hwg)
+  rw [← ker_eq_center_of_surjective (CFSG.LieType.Multipliers.coverMap hP hwg)
     (CFSG.LieType.Multipliers.coverMap_surjective hP hwg)
     (CFSG.LieType.Multipliers.coverMap_ker_le_center hP hwg) hS,
     ← Nat.card_congr (CFSG.LieType.Multipliers.griessHopfMultiplierEquivKer hP

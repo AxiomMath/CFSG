@@ -6,12 +6,12 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L2B
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3Norm
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma13b
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnHolds
-public import CFSG.RankThree.PartTwo.Sec21.FF79GL33
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnCenter
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAAssembly
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeSylow
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAFinal
+public import Certificates.Certificate799501
 
 public section
 
@@ -30,7 +30,7 @@ theorem exists_ctx
   have S := setup14 ff79KTypeLn_holds ff79KCenterJ_holds (Or.inr rfl) hyp hB
   obtain ⟨u, v, r₁, r₂, w, -, -, hr₁, hr₂, hw, hnd, hP, hmono⟩ :=
     exists_normData5 S.hq hyp.model D.hB0syl
-  obtain ⟨-, -, -, hcase⟩ := ff79_1_3_of ff79KTypeLn_holds ff79KTypeLnNorm_holds ff79KGL33_holds G 5 (Or.inr rfl) b J hyp B hB
+  obtain ⟨-, -, -, hcase⟩ := ff79_1_3_of ff79KTypeLn_holds ff79KTypeLnNorm_holds CFSG.KD.GL33T.ff79 G 5 (Or.inr rfl) b J hyp B hB
   have horb : ∀ E : Subgroup G, E ≤ B → Nat.card E = 3 →
       ((∃ g ∈ Nor B, conjBy g (Subgroup.zpowers b) = E) ↔ ¬ E ≤ J) := by
     rcases hcase with ⟨-, h⟩ | ⟨h, -⟩
@@ -43,7 +43,7 @@ theorem exists_sec34Pre
     (hs : IsSimpleGroup G) (hna : ∃ g h : G, g * h ≠ h * g)
     {b : G} {J : Subgroup G} (hyp : FF79Hyp 5 b J) (hnc : ¬ ConjInto b J) :
     ∃ B A P D : Subgroup G, FF79Sec34Pre b J B A P D := by
-  obtain ⟨B, hB⟩ := thmA_exists_sylow (Cen b)
+  obtain ⟨B, hB⟩ := L13b.exists_sylowOf (Cen b)
   obtain ⟨u, v, r₁, r₂, w, C⟩ := exists_ctx hyp hnc hB
   obtain ⟨P, x, y, K⟩ := C.exists_PCtx
   have S := setup14 ff79KTypeLn_holds ff79KCenterJ_holds (Or.inr rfl) hyp hB

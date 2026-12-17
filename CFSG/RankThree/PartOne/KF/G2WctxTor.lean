@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.G2Wctx
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_wctx_g2'
     intro i hg
     refine MulEquiv.ext fun t => ?_
     obtain ⟨b, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     exact hconjM i b
   have key : ∀ γ ∈ D, ∃ (g : ↥(adjointGroup .G2 K)) (hg : g ∈ Subgroup.normalizer
@@ -102,7 +103,7 @@ theorem exists_wctx_g2'
     obtain ⟨δ, hδ, hδb⟩ := hprod ω
     refine ⟨⟨δ, hδ⟩, MulEquiv.ext fun t => ?_⟩
     obtain ⟨b, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     have h1 : g * tpM p K b * g⁻¹ ∈ Tp p K := (Subgroup.mem_normalizer_iff.mp hg _).mp
       (tpM_mem_Tp b)

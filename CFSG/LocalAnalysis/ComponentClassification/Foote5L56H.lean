@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Tools2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem exists_mem_normalizer_sq_mem {H U : Subgroup G} (hU : IsPGroup 2 U) (hHU : H < U) :
     ∃ s ∈ U, s ∉ H ∧ s ∈ normalizer (H : Set G) ∧ s * s ∈ H := by
   classical
-  obtain ⟨u, huU, huH, huN⟩ := exists_mem_normalizer_not_mem_of_lt hU hHU
+  obtain ⟨u, huU, huH, huN⟩ := exists_mem_normalizer_of_lt hU hHU
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hU) ⟨u, huU⟩
   rw [Subgroup.orderOf_mk] at hk
   have hex : ∃ j, u ^ (2 ^ j) ∈ H := ⟨k, by rw [← hk, pow_orderOf_eq_one]; exact one_mem _⟩
@@ -56,13 +57,13 @@ theorem not_mem_normalizer_Q {s : G} (hsT : s ∈ T) (hsS : s ∉ S) :
     h.sylT.isPGroup.to_le (sup_le h.ST (zpowers_le.mpr hsT))
   have h1 := h.eq_of_le_normalizer_Q hP le_sup_left
     (sup_le h.S_le_normalizer_Q (zpowers_le.mpr hsQ))
-  have h2 : s ∈ S ⊔ zpowers s := mem_sup_right (mem_zpowers s)
+  have h2 : s ∈ S ⊔ zpowers s := Subgroup.mem_sup_right (mem_zpowers s)
   rw [h1] at h2
   exact hsS h2
 
 theorem conj_mem_conjugate_Q {x y q : G} (hx : x ∈ normalizer (S : Set G)) (hy : y ∈ S)
     (hq : q ∈ conjugate Q x) : y * q * y⁻¹ ∈ conjugate Q x := by
-  rw [mem_conjugate_iff] at hq ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hq ⊢
   have hxy : x * y * x⁻¹ ∈ S := (mem_normalizer_iff.mp hx y).mp hy
   rw [show x * (y * q * y⁻¹) * x⁻¹ = (x * y * x⁻¹) * (x * q * x⁻¹) * (x * y * x⁻¹)⁻¹ by group]
   exact h.conj_mem_Q hxy hq
@@ -86,7 +87,7 @@ theorem mem_S_of_commute {y : G} (hyT : y ∈ T) (hyz : y * z = z * y) : y ∈ S
   have hPN : S ⊔ zpowers y ≤ normalizer (L : Set G) := sup_le h.S_le
     (zpowers_le.mpr (h.centralizer_le_normalizer (mem_centralizer_singleton_iff.mpr hyz)))
   have h1 := h.sylS.eq_of_le le_sup_left hPN hP
-  have h2 : y ∈ S ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+  have h2 : y ∈ S ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
   rwa [h1] at h2
 
 theorem isSylowOf_centralizer_of_center {u : G} (huQ : u ∈ Q) (hu2 : orderOf u = 2)

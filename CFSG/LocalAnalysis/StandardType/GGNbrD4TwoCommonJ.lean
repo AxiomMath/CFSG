@@ -18,44 +18,22 @@ public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
@@ -73,6 +51,14 @@ import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma83
 import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -105,7 +91,7 @@ theorem GGConfig.centralizer_y_le_normalizer_of_D4two_nbr_eq_center
   obtain ⟨E, hEX, hE, hEc⟩ := OrthTorus.exists_elemAbelian_four_of_D4two_marking
     hRig hcfg.2.1.2.1 hcfg.2.1.2.2.2 hmark hN hact
   have hnc : ∃ S : Subgroup G, S ≤ X ∧ IsPGroup 3 S ∧ ¬ IsCyclic S := by
-    refine ⟨E, hEX, TableB.isPGroup_of_isElemAbelian hE, ?_⟩
+    refine ⟨E, hEX, LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE, ?_⟩
     intro hc
     have hb := LocalAnalysis.GLTheoremA.S8.card_le_of_cyclic Nat.prime_three hE hc
     rw [hEc] at hb
@@ -128,7 +114,7 @@ theorem GGConfig.original_J_component_of_D4two_nbr_eq_center_of_outer
     hnb hRig hmark hEq hZ)
   have hJX : J ≤ X := le_of_ggNbr_of_normalizes_of_outer_solvable
     hcfg.1 hcfg.2.2 hnb hJN hOut
-  refine ⟨hJX, LocalAnalysis.ComponentInitial.isComponentOf_of_le hJC
+  refine ⟨hJX, IsComponentOf.of_le_of_le hJC
     (le_inf hJX (hJC.1.trans inf_le_right)) ?_⟩
   exact inf_le_inf hnb.1.2.2.2.1 le_rfl
 

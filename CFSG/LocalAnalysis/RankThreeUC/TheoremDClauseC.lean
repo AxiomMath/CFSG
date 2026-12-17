@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCWreath
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDResidual
 import CFSG.Quasithin.EmptyFaithful.S1414Group
 public import CFSG.Quasithin.Background.B216Quotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -244,7 +245,7 @@ theorem IsWitnessGen.not_clauseC_of_solvable_quotient (hS : StandingGen G)
   have hJM : thompsonJ M ≤ M := thompsonJ_le_self M
   have hMJ : M ≤ normalizer (thompsonJ M : Set G) :=
     le_normalizer.trans (normalizer_le_normalizer_thompsonJ M)
-  have hrankJ := hC _ (S1414.thompsonJ_ne_bot hT.isPGroup hT1) (thompsonJ_le_self T)
+  have hrankJ := hC _ (H13.thompsonJ_ne_bot' hT.isPGroup hT1) (thompsonJ_le_self T)
     (S1414.characteristic_thompsonJ T)
   have hSyl : CFSG.ABGLocalTools.IsSylowOf 3 (P : Subgroup G) M :=
     CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hPM, P.isPGroup, fun h =>

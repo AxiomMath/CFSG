@@ -10,6 +10,7 @@ import CFSG.FeitThompson.Representations.CommonClassLinearCharacterCongruence
 import CFSG.FeitThompson.Representations.NonprincipalInducedOrthPrincipalInduced
 import CFSG.FeitThompson.OddOrder.FrobeniusKernelContainsCentralizers
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -22,22 +23,6 @@ open NormalInduction (conjClassFun conjClassFun_apply)
 open scoped Pointwise
 
 variable {L : Type*} [Group L]
-
-theorem eq_one_of_mem_Irr_of_forall_apply_eq {K : Type*} [Group K] [Finite K] {θ : K → ℂ}
-    (hθ : θ ∈ Irr K) (hconst : ∀ k : K, θ k = θ 1) : θ = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨d, -, hd1⟩ := NormalInducedFamily.exists_apply_one_eq_of_mem_Irr hθ
-  have hself : cfInner θ θ = 1 := cfInner_self_of_mem_Irr hθ
-  rw [cfInner_def] at hself
-  have hsum : ∀ g : K, θ g * (starRingEnd ℂ) (θ g) = (d : ℂ) * (d : ℂ) := fun g => by
-    rw [hconst g, hd1, Complex.conj_natCast]
-  rw [Finset.sum_congr rfl fun g _ => hsum g, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul, Nat.card_eq_fintype_card, ← mul_assoc,
-    inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero (α := K)), one_mul] at hself
-  have hd' : d = 1 := Nat.eq_one_of_mul_eq_one_right (by exact_mod_cast hself)
-  funext g
-  rw [hconst g, hd1, hd']
-  simp
 
 theorem conjClassFun_eq_iff_mem_inertiaGroup (H : Subgroup L) [H.Normal] (θ : H → ℂ) (s t : L) :
     conjClassFun H t θ = conjClassFun H s θ ↔ s⁻¹ * t ∈ inertiaGroup H θ := by
@@ -197,7 +182,7 @@ theorem exists_degree_eq_index_mul {χ : L → ℂ} (hχ : χ ∈ frobeniusLayer
   obtain ⟨θ, hθ, rfl⟩ := mem_frobeniusLayer.1 hχ
   obtain ⟨hirr, -, -⟩ := mem_frobeniusLayerSource.1 hθ
   obtain ⟨d, hd, hd1⟩ := NormalInducedFamily.exists_apply_one_eq_of_mem_Irr hirr
-  exact ⟨d, hd, by rw [NormalInducedFamily.indClassFun_one_eq_index_mul, hd1]⟩
+  exact ⟨d, hd, by rw [indClassFun_apply_one, hd1]⟩
 
 theorem sum_sq_degree_frobeniusLayer [H.Normal] [A.Normal] (hHE : H.IsComplement' E)
     (hC : ∀ u ∈ E, u ≠ 1 → H ⊓ Subgroup.centralizer {u} = ⊥) :
@@ -216,7 +201,7 @@ theorem sum_sq_degree_frobeniusLayer [H.Normal] [A.Normal] (hHE : H.IsComplement
       obtain ⟨t, rfl⟩ := NormalInduction.mem_conjOrbit.1 hθ'
       rw [conjClassFun_apply_one]
     rw [Finset.sum_congr rfl hconst, Finset.sum_const, card_conjOrbit_eq_index hHE hC hirr hne,
-      nsmul_eq_mul, NormalInducedFamily.indClassFun_one_eq_index_mul]
+      nsmul_eq_mul, indClassFun_apply_one]
     ring
   rw [frobeniusLayer, Finset.sum_image' _ key, ← Finset.mul_sum,
     sum_sq_degree_frobeniusLayerSource]

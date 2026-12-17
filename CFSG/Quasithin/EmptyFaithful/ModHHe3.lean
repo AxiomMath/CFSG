@@ -35,7 +35,7 @@ noncomputable def heLat : HeLat ↥CFSG.Sporadic.He.J :=
         rw [hZeq]
         simp [memberOrTop, h]
     card_Y := he_member_card hHe
-    card_J := he_card
+    card_J := KD.HeDc.he_card
     le_iff := he_Y_le_iff hHe
     o2_ne_bot := by
       intro j hj
@@ -64,7 +64,7 @@ theorem false_of_he_abstract {Γ : Type} [Group Γ] [Finite Γ] (hl : HeLat Γ)
   have hcen : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ := center_quot_eq_bot c
   have hcfg := config2_of_ctx c hmin hN hcen hIeq hYL
   have hcfgΓ := hcfg.of_equiv qe
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hcfgΓ.sylow hl.S_sylow
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hcfgΓ.sylow hl.S_sylow
   have hcfgΓ' := hcfgΓ.of_equiv (MulAut.conj g)
   rw [hg] at hcfgΓ'
   exact He2.not_config2_he hl hcfgΓ'

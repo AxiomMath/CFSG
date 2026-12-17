@@ -13,13 +13,6 @@ section Conj
 
 variable {S : Type*} [Group S]
 
-theorem fixSubgroup_conj (s : S) :
-    fixSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set S) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 theorem iInf_fixSubgroup_conj (F : Subgroup S) :
     (⨅ f ∈ F.map (MulAut.conj : S →* MulAut S), fixSubgroup f) =
       Subgroup.centralizer (F : Set S) := by
@@ -46,7 +39,7 @@ theorem isGood_of_subnormal_quasisimple {p : ℕ} (hp : p.Prime) {F : Subgroup (
     (hq : CFSG.Open.IsQuasisimple ↥L) (hd : p ∣ Nat.card (↥L ⧸ Subgroup.center ↥L)) :
     IsGood p F := by
   unfold IsGood
-  exact (S3.glaPLayer_ne_bot_iff hp).2 ⟨L, S12.glaPComponent_of_quasisimple' hp hL hq hd⟩
+  exact (S3.glaPLayer_ne_bot_iff hp).2 ⟨L, S10.glaPComponent_of_quasisimple hp hL hq hd⟩
 
 end Good
 

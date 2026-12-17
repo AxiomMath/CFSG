@@ -136,7 +136,7 @@ theorem exists_eight_le_center
       have hZB : Z ≤ Bb := le_sup_left
       have hne : Z.subgroupOf Bb ≠ ⊤ := by
         intro h
-        have hmem : (⟨w, mem_sup_right (mem_zpowers w)⟩ : Bb) ∈ Z.subgroupOf Bb := h ▸ mem_top _
+        have hmem : (⟨w, Subgroup.mem_sup_right (mem_zpowers w)⟩ : Bb) ∈ Z.subgroupOf Bb := h ▸ mem_top _
         exact hwZ hmem
       have hidx : 2 ≤ (Z.subgroupOf Bb).index := by
         have h1 : (Z.subgroupOf Bb).index ≠ 1 := fun h => hne (index_eq_one.mp h)

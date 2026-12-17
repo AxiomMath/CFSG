@@ -30,19 +30,6 @@ theorem exists_subgroup_card_sq_of_not_isCyclic {G : Type*} [Group G] [Finite G]
   refine ⟨B'.map E.subtype, Subgroup.map_subtype_le _, ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hB']
 
-theorem eq_sup_of_coe_eq_mul {G : Type*} [Group G] {U X Y : Subgroup G}
-    (h : (U : Set G) = (X : Set G) * (Y : Set G)) : U = X ⊔ Y := by
-  refine le_antisymm (fun x hx => ?_) (sup_le (fun x hx => ?_) (fun x hx => ?_))
-  · have hx' : x ∈ (X : Set G) * (Y : Set G) := h ▸ hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := hx'
-    exact (X ⊔ Y).mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hz)
-  · have : x * 1 ∈ (X : Set G) * (Y : Set G) := Set.mul_mem_mul hx Y.one_mem
-    rw [mul_one, ← h] at this
-    exact this
-  · have : 1 * x ∈ (X : Set G) * (Y : Set G) := Set.mul_mem_mul X.one_mem hx
-    rw [one_mul, ← h] at this
-    exact this
-
 theorem section_ten_maximal_component_quotient_actor_kernel_cyclic_of
     (hE5 : SectionTenHyperplaneLocalResidualObstruction) :
     SectionTenMaximalComponentQuotientActorKernelCyclic := by

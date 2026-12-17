@@ -12,6 +12,15 @@ public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabB
 public import CFSG.Walter.JRFacts
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34Gamma
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -140,13 +149,13 @@ theorem burnsideF447_setup {f : ℕ} (hf : 2 ≤ f) {E : Type} [Group E] [Finite
     have hnS : (Subgroup.normalizer (r : Set (projectiveSL 3 F))).map E'.symm.toMonoidHom =
         Subgroup.normalizer (S : Set ↥Gp) := by
       ext g
-      rw [Subgroup.mem_map_equiv, hS, mem_normalizer_map_equiv E'.symm r g]
+      rw [Subgroup.mem_map_equiv, hS, RankThree.PartOne.KCRootAxis.mem_normalizer_map E'.symm r g]
     have hPS : M.subgroupOf Gp = Subgroup.normalizer (S : Set ↥Gp) := by
       rw [← hnS, ← hP, Subgroup.map_map]
       ext g
       simp
     have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set ↥Gp)) = S := by
-      rw [← hnS, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective E'.symm.toMonoidHom
+      rw [← hnS, burnsideB46_pCoreOf_map E'.symm.toMonoidHom
         E'.symm.injective, hcore]
     have hmemS : ∀ x : ↥Gp, x ∈ S ↔ E' x ∈ r := fun x => by
       rw [hS, Subgroup.mem_map_equiv]
@@ -176,21 +185,6 @@ open CFSG.Open CFSG.QuasithinUnique.Fin257.L3
 
 variable {F : Type} [Field F] [CharP F 2]
 
-omit [CharP F 2] in
-theorem burnsideF447_conjAut_scalar (u : Fˣ) :
-    conjAut 3 F (Matrix.GeneralLinearGroup.scalar (Fin 3) u) = 1 := by
-  have hc : Matrix.GeneralLinearGroup.scalar (Fin 3) u ∈ Subgroup.center (GL (Fin 3) F) := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨u, rfl⟩
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨g, rfl⟩ := proj_surjective 3 F x
-  rw [conjAut_proj, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  have hcomm := Subgroup.mem_center_iff.mp hc (Matrix.SpecialLinearGroup.toGL g)
-  rw [coe_slConjugation, ← Matrix.SpecialLinearGroup.coe_GL_coe_matrix g,
-    ← Units.val_mul, ← Units.val_mul, ← hcomm, mul_inv_cancel_right]
-
 theorem burnsideF447_fix_x_eq (A : GL (Fin 3) F) (σ : F ≃+* F) (a : F)
     (h : (conjAut 3 F A * fieldAut 3 F σ) (xP a) = xP a) :
     (A : Matrix (Fin 3) (Fin 3) F) * (xM a).map σ = xM a * (A : Matrix (Fin 3) (Fin 3) F) := by
@@ -205,7 +199,7 @@ theorem burnsideF447_fix_x_eq (A : GL (Fin 3) F) (σ : F ≃+* F) (a : F)
   have h4 := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 3) F =>
     (x : Matrix (Fin 3) (Fin 3) F)) h3
   simp only [QuasithinUnique.Fin257.L3.coe_Phi_zero] at h4
-  exact QuasithinUnique.Fin257.L3.mul_eq_of_phi h4
+  exact mul_eq_of_phi h4
 
 theorem burnsideF447_fix_y_eq (A : GL (Fin 3) F) (σ : F ≃+* F) (b : F)
     (h : (conjAut 3 F A * fieldAut 3 F σ) (yP b) = yP b) :
@@ -221,7 +215,7 @@ theorem burnsideF447_fix_y_eq (A : GL (Fin 3) F) (σ : F ≃+* F) (b : F)
   have h4 := congrArg (fun x : Matrix.SpecialLinearGroup (Fin 3) F =>
     (x : Matrix (Fin 3) (Fin 3) F)) h3
   simp only [QuasithinUnique.Fin257.L3.coe_Phi_zero] at h4
-  exact QuasithinUnique.Fin257.L3.mul_eq_of_phi h4
+  exact mul_eq_of_phi h4
 
 theorem burnsideF447_fix_xy (A : GL (Fin 3) F) (σ : F ≃+* F)
     (hx : ∀ a : F, (conjAut 3 F A * fieldAut 3 F σ) (xP a) = xP a)
@@ -507,16 +501,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique.Fin257.L3
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.GH74.QTGen4.DSGen4.L34
 
-theorem burnsideF447_D_normal {F : Type} [Field F] [Finite F] :
-    (linearAutGroup 3 F).Normal := by
-  obtain ⟨-, -, hDn, -, -, -, -, -, -, -⟩ := standard_outer_quotients (K := F) (n := 3)
-  have hR : standardAutGroup 3 F = ⊤ := (automorphism_generation (K := F) le_rfl).1
-  refine ⟨fun d hd γ => ?_⟩
-  have hγ : γ ∈ standardAutGroup 3 F := hR ▸ Subgroup.mem_top γ
-  have hd' : d ∈ standardAutGroup 3 F := hR ▸ Subgroup.mem_top d
-  have := hDn.conj_mem ⟨d, hd'⟩ (Subgroup.mem_subgroupOf.mpr hd) ⟨γ, hγ⟩
-  exact Subgroup.mem_subgroupOf.mp this
-
 theorem burnsideF447_projEquiv_symm_mk {K : Type} [Field K] [Finite K] (X : StatedSL 3 K) :
     (CFSG.QuasithinUnique.Id2519.projectiveSLEquivStatedProj 3 K).symm
         (QuotientGroup.mk X : StatedProj (StatedSL 3 K)) =
@@ -707,17 +691,6 @@ theorem burnsideF447_pres_iff {P : Type} [Group P] [Finite P] {θ : MulAut P} {U
     have : q = p := θ.injective hqp
     rwa [← this]
 
-omit [CharP F 2] in
-theorem burnsideF447_fieldAut_dMat (σ : F ≃+* F) (t₁ t₂ : Fˣ) :
-    fieldAut 3 F σ (proj 3 F (dMat t₁ t₂)) =
-      proj 3 F (dMat (Units.map σ.toMonoidHom t₁) (Units.map σ.toMonoidHom t₂)) := by
-  rw [fieldAut_proj]
-  congr 1
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_dMat, Matrix.SpecialLinearGroup.map_apply_coe]
-
 theorem burnsideF447_fieldAut_U (σ : F ≃+* F) {p : projectiveSL 3 F}
     (hp : p ∈ projUnitriangular 3 F) : fieldAut 3 F σ p ∈ projUnitriangular 3 F := by
   obtain ⟨c, a, b, rfl⟩ := mem_Ubar.mp hp
@@ -743,18 +716,6 @@ theorem burnsideF447_nuDiag_B0 (s t : Fˣ) {p : projectiveSL 3 F}
   obtain ⟨t₁, t₂, rfl⟩ := mem_torus3.mp hp
   rw [conjAut_nuDiag_dMat]
   exact dP_mem_torus3 _ _
-
-theorem burnsideF447_two_odd {X : Type} [Group X] [Finite X] {P N : Subgroup X}
-    (hP : IsPGroup 2 P) (hN : Odd (Nat.card N)) {x : X} (hxP : x ∈ P) (hxN : x ∈ N) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN
-  have h3 : Nat.Coprime (2 ^ k) (Nat.card N) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hN)
-  have : orderOf x ∣ Nat.gcd (2 ^ k) (Nat.card N) := Nat.dvd_gcd h1 h2
-  rw [h3.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
 
 variable [Finite F]
 
@@ -841,7 +802,7 @@ theorem burnsideF447_diag (hq : 2 < Nat.card F) (hΦ : Function.Injective Φ)
       have hb₀N := torus3_le_normalizer hb₀
       have := (Subgroup.mem_normalizer_iff.mp hb₀N u⁻¹).mp (Subgroup.inv_mem _ hu)
       exact this
-    have hk := burnsideF447_two_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) hk3 hk2
+    have hk := eq_one_of_pgroup_of_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) hk3 hk2
     calc u * b₀ = (u * b₀ * u⁻¹ * b₀⁻¹) * b₀ * u := by group
       _ = b₀ * u := by rw [hk]; group
   rw [hu1, one_mul] at hut
@@ -862,7 +823,7 @@ theorem burnsideF447_U_inf_normB0 (hq : 2 < Nat.card F) {u : projectiveSL 3 F}
     refine Subgroup.mul_mem _ hu ?_
     have hb₀N := torus3_le_normalizer hb₀
     exact (Subgroup.mem_normalizer_iff.mp hb₀N u⁻¹).mp (Subgroup.inv_mem _ hu)
-  have hk := burnsideF447_two_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) hk3 hk2
+  have hk := eq_one_of_pgroup_of_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) hk3 hk2
   calc u * b₀ = (u * b₀ * u⁻¹ * b₀⁻¹) * b₀ * u := by group
     _ = b₀ * u := by rw [hk]; group
 
@@ -922,7 +883,7 @@ theorem burnsideF447_frattini [Finite E] [Φ.range.Normal] (_hq : 2 < Nat.card F
     ∃ u ∈ (projUnitriangular 3 F).map Φ, ∃ b ∈ burnsideF447_Bt Φ, n = u * b := by
   have hU2 : IsPGroup 2 (projUnitriangular 3 F) := (isSylowTwoOf_U (F := F)).2.1
   have hdis : ∀ x ∈ projUnitriangular 3 F, x ∈ torus3 F → x = 1 := fun x hx hxB =>
-    burnsideF447_two_odd hU2 (torus3_odd (F := F)) hx hxB
+    eq_one_of_pgroup_of_odd hU2 (torus3_odd (F := F)) hx hxB
   set R : Subgroup E := (projUnitriangular 3 F).map Φ with hR
   set B : Subgroup E := (torus3 F).map Φ with hB
   set Rr : Subgroup E := Subgroup.normalizer (R : Set E) ⊓ Φ.range with hRr
@@ -932,7 +893,7 @@ theorem burnsideF447_frattini [Finite E] [Φ.range.Normal] (_hq : 2 < Nat.card F
   have hRle : R ≤ Rr := fun x hx => ⟨Subgroup.le_normalizer hx, Subgroup.map_le_range Φ _ hx⟩
   have hBle : B ≤ Rr := by
     rintro _ ⟨b, hb, rfl⟩
-    exact ⟨map_mem_normalizer_map Φ (torus3_le_normalizer hb), ⟨b, rfl⟩⟩
+    exact ⟨map_mem_normalizer Φ (torus3_le_normalizer hb), ⟨b, rfl⟩⟩
   have hnorm : ∀ g ∈ Rr, ∀ x ∈ Rr, g * x * g⁻¹ ∈ Rr := by
     intro g hg x hx
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx) (Subgroup.inv_mem _ hg)
@@ -1022,7 +983,7 @@ theorem burnsideF447_card_Rr [Finite E] (hΦ : Function.Injective Φ) :
     Nat.card ↥(Subgroup.normalizer (((projUnitriangular 3 F).map Φ : Subgroup E) : Set E) ⊓
       Φ.range) = Nat.card (projUnitriangular 3 F) * Nat.card (torus3 F) := by
   have hdis : ∀ x ∈ projUnitriangular 3 F, x ∈ torus3 F → x = 1 := fun x hx hxB =>
-    burnsideF447_two_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) hx hxB
+    eq_one_of_pgroup_of_odd (isSylowTwoOf_U (F := F)).2.1 (torus3_odd (F := F)) hx hxB
   rw [normalizer_map_inf_range Φ hΦ, Subgroup.card_map_of_injective hΦ]
   exact card_eq_mul_of_split Subgroup.le_normalizer (torus3_le_normalizer) hdis
     (fun h hh => torus3_mul hh)
@@ -1051,16 +1012,6 @@ theorem burnsideF447_card_N [Finite E] [Φ.range.Normal] (hq : 2 < Nat.card F)
   rw [h2]
   exact hrel.mul (torus3_odd (F := F))
 
-theorem burnsideF447_odd_part_eq {a k m m' : ℕ} (hm : Odd m) (hm' : Odd m')
-    (h : 2 ^ a * m = 2 ^ k * m') : m = m' := by
-  have h1 : m ∣ m' := by
-    have hd : m ∣ 2 ^ k * m' := ⟨2 ^ a, by rw [← h]; ring⟩
-    exact (Nat.Coprime.pow_right k hm.coprime_two_left.symm).dvd_of_dvd_mul_left hd
-  have h2 : m' ∣ m := by
-    have hd : m' ∣ 2 ^ a * m := ⟨2 ^ k, by rw [h]; ring⟩
-    exact (Nat.Coprime.pow_right a hm'.coprime_two_left.symm).dvd_of_dvd_mul_left hd
-  exact Nat.dvd_antisymm h1 h2
-
 open CFSG.ASVolI.ChF in
 theorem burnsideF447_hall_conj [Finite E] [Φ.range.Normal] (hq : 2 < Nat.card F)
     (hΦ : Function.Injective Φ) (hodd : Odd Φ.range.index) {N Bbar : Subgroup E}
@@ -1078,14 +1029,14 @@ theorem burnsideF447_hall_conj [Finite E] [Φ.range.Normal] (hq : 2 < Nat.card F
   have hRB : R ⊓ Bbar = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    exact Subgroup.mem_bot.mpr (burnsideF447_two_odd hU2 hBodd hx.1 hx.2)
+    exact Subgroup.mem_bot.mpr (eq_one_of_pgroup_of_odd hU2 hBodd hx.1 hx.2)
   have hdisj : ∀ x ∈ R, x ∈ Bbar → x = 1 := fun x hx hxB =>
-    burnsideF447_two_odd hU2 hBodd hx hxB
+    eq_one_of_pgroup_of_odd hU2 hBodd hx hxB
   have hBcard : Nat.card Bbar = Nat.card Bt := by
     have h1 := Subgroup.relIndex_mul_card Bbar (Subgroup.normalizer (R : Set E))
     rw [inf_of_le_left hBle, hk] at h1
     rw [hcardN, hRcard] at h1
-    exact burnsideF447_odd_part_eq hBodd hBtodd h1
+    exact eq_of_two_pow_mul hBodd hBtodd h1
   have hcardH : Nat.card (Subgroup.normalizer (R : Set E)) = Nat.card R * Nat.card Bbar := by
     rw [hcardN, hBcard]
   have hFB' : ∀ f ∈ Subgroup.normalizer (R : Set E), ∃ r ∈ R, ∃ b ∈ Bbar, f = r * b :=
@@ -1362,7 +1313,7 @@ theorem burnsideF447_dMat_inj {u a : Fˣ}
   obtain ⟨c, hc3, h2, h3⟩ := proj_dMat_eq_one h1
   have hc1 : c = 1 := by
     by_contra hne
-    have hsq := unit_ne_one_sq (F := F) hne
+    have hsq := unit_ne_one_sq (K := F) hne
     apply hsq
     have h2' : (c : F) = (u : F) * (a : F)⁻¹ := by rw [← h2]; simp
     have h3' : (c : F) = (u : F)⁻¹ * (a : F) := by rw [← h3]; simp
@@ -1390,8 +1341,8 @@ theorem burnsideF447_torus_conj_fix {g h : projectiveSL 3 F} (hg : g ∈ torus3 
 omit [Finite E] in
 theorem burnsideF447_Phi_torus_mem_Bt {g : projectiveSL 3 F} (hg : g ∈ torus3 F) :
     Φ g ∈ burnsideF447_Bt Φ :=
-  ⟨map_mem_normalizer_map Φ (torus3_le_normalizer hg),
-    map_mem_normalizer_map Φ (Subgroup.le_normalizer hg)⟩
+  ⟨map_mem_normalizer Φ (torus3_le_normalizer hg),
+    map_mem_normalizer Φ (Subgroup.le_normalizer hg)⟩
 
 omit [Finite E] in
 theorem burnsideF447_orderOf_fitting {B : Subgroup E} (z : ↥B) (hz : z ∈ fittingSubgroup ↥B) :
@@ -1784,7 +1735,7 @@ theorem burnsideF447_Ybar_conj [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp)
   obtain ⟨pu, hpu, rfl⟩ := hu
   have huM : Φ pu ∈ M₂ := by
     rw [h₂]
-    exact map_mem_normalizer_map Φ (hUR hpu)
+    exact map_mem_normalizer Φ (hUR hpu)
   have huGp : Φ pu ∈ Gp := by
     rw [← C.hrange]
     exact ⟨pu, rfl⟩
@@ -1828,7 +1779,7 @@ theorem burnsideF447_Ybar_conj [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp)
       exact Subgroup.map_le_range Φ R hg
     · rw [h₂]
       obtain ⟨r, hr, rfl⟩ := hg
-      exact map_mem_normalizer_map Φ (Subgroup.le_normalizer hr)
+      exact map_mem_normalizer Φ (Subgroup.le_normalizer hr)
   have hnorm : Gp ⊓ M₂ ≤ Subgroup.normalizer ((R.map Φ : Subgroup E) : Set E) := by
     rw [← h₂]
     exact inf_le_right
@@ -1971,12 +1922,6 @@ theorem burnsideF447_f_two_of_Ybar_bot [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ
   have : 2 ^ 3 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf3
   omega
 
-omit [Finite E] in
-theorem burnsideF447_eq_one_of_conj_one {u b : E} (h : u⁻¹ * b * u = 1) : b = 1 := by
-  have : b = u * (u⁻¹ * b * u) * u⁻¹ := by group
-  rw [this, h]
-  group
-
 theorem burnsideF447_Bt_le_torus [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp) (hf2 : f = 2)
     {R₂ : Subgroup (projectiveSL 3 F)} (hRv : R₂ = V1 ∨ R₂ = V2) (hR2 : IsPGroup 2 R₂)
     (hUR : projUnitriangular 3 F ≤ Subgroup.normalizer (R₂ : Set (projectiveSL 3 F)))
@@ -2025,7 +1970,7 @@ theorem burnsideF447_Bt_le_torus [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp) (
   ·
     have hy := burnsideF447_Ybar_of_diag C hR2 hUR h₂ hu hconj hb₁ hρb₁ (Or.inl ⟨hV, rfl⟩)
     rw [hY, Subgroup.mem_bot] at hy
-    have h1 := burnsideF447_eq_one_of_conj_one hy
+    have h1 := eq_one_of_conj_inv_eq_one hy
     refine ⟨g₁, hg₁T, ?_⟩
     have : b = Φ g₁ := by
       have := congrArg (· * Φ g₁) h1
@@ -2044,7 +1989,7 @@ theorem burnsideF447_Bt_le_torus [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp) (
     have hy := burnsideF447_Ybar_of_diag C hR2 hUR h₂ hu hconj hb₂ hρb₂
       (Or.inr ⟨hV, by simp⟩)
     rw [hY, Subgroup.mem_bot] at hy
-    have h1 := burnsideF447_eq_one_of_conj_one hy
+    have h1 := eq_one_of_conj_inv_eq_one hy
     refine ⟨g₂⁻¹ * g₁, (torus3 F).mul_mem ((torus3 F).inv_mem hg₂T) hg₁T, ?_⟩
     have : b * (Φ g₁)⁻¹ = (Φ g₂)⁻¹ := by
       have := congrArg (· * (Φ g₂)⁻¹) h1
@@ -2314,7 +2259,7 @@ theorem burnsideF447_odd_centralizer {f : ℕ} {E : Type} [Group E] {Gp M₁ M�
   obtain ⟨a, haZ⟩ := hG.inv_conj_Z hj2 hj1
   obtain ⟨z', hz'⟩ : ∃ z' : M, z' = a⁻¹ * (j : M) * a := ⟨_, rfl⟩
   rw [← hz'] at haZ
-  have hz'1 : z' ≠ 1 := by rw [hz']; exact conj_ne_one' hj1
+  have hz'1 : z' ≠ 1 := by rw [hz']; exact inv_conj_ne_one hj1
   have hcomm : ∀ y ∈ conjSub a⁻¹ (imB β ε Bbar), y * z' = z' * y := by
     intro y hy
     rw [mem_conjSub, inv_inv] at hy
@@ -2326,12 +2271,12 @@ theorem burnsideF447_odd_centralizer {f : ℕ} {E : Type} [Group E] {Gp M₁ M�
   have hB'H : conjSub a⁻¹ (imB β ε Bbar) ≤ MiOne β ε ⊓ MiTwo β ε := fun y hy =>
     hG.cent z' haZ hz'1 y (hcomm y hy)
   have hB'odd : Odd (Nat.card ↥(conjSub a⁻¹ (imB β ε Bbar))) := by
-    rw [card_conjSub]
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
     exact hBodd
   have hcard : ∃ k : ℕ, Nat.card ↥(MiOne β ε ⊓ MiTwo β ε) =
       2 ^ k * Nat.card ↥(conjSub a⁻¹ (imB β ε Bbar)) := by
     refine ⟨k, ?_⟩
-    rw [card_conjSub]
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub]
     exact hk
   obtain ⟨n, hn, hB'eq⟩ := burnsideF4d_Z4_exists_conj D hG hB'H hB'odd hcard
   have hnz : n * z' = z' * n := (D.mem_Z.mp haZ).2 n hn
@@ -2882,7 +2827,7 @@ theorem burnsideF447_Qbar_eq (C : burnsideF447_Ctx f Φ ρ Gp) {M₂ : Subgroup 
   have : Gp ⊓ M₂ = (Subgroup.normalizer ((V1 : Subgroup (projectiveSL 3 F)) :
       Set (projectiveSL 3 F))).map Φ := by
     rw [h₂, ← normalizer_map_inf_range Φ C.hΦ V1, C.hrange, inf_comm]
-  rw [this, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective Φ C.hΦ,
+  rw [this, burnsideB46_pCoreOf_map Φ C.hΦ,
     CFSG.GH74.QTGen4.DSGen4.L34.pCoreOf_normalizer_V1]
 
 omit [Finite F] in
@@ -2910,7 +2855,7 @@ theorem burnsideF447_Ybar_diag [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp) {M�
         Set (projectiveSL 3 F)) := yP_mem_normalizer_V1 s
     have hxM : Φ (yP s) ∈ M₂ := by
       rw [h₂]
-      exact map_mem_normalizer_map Φ hp
+      exact map_mem_normalizer Φ hp
     have hxG : Φ (yP s) ∈ Gp := by
       rw [← C.hrange]
       exact ⟨_, rfl⟩
@@ -3474,31 +3419,6 @@ section PkgBasic
 
 open CFSG.Open
 
-theorem burnsideF447_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have := hAB a ha b hb
-            calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by group
-              _ = (b * a)⁻¹ := by rw [this]
-              _ = a⁻¹ * b⁻¹ := by group }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
 end PkgBasic
 
 section PkgE
@@ -3527,7 +3447,7 @@ theorem burnsideF447_Ibar_le (_C : burnsideF447_Ctx f Φ ρ Gp) {M₂ : Subgroup
       Set E)) : burnsideF447_Ibar Φ ≤ M₂ := by
   rintro _ ⟨p, ⟨B, rfl⟩, rfl⟩
   rw [h₂]
-  exact map_mem_normalizer_map Φ (burnsideF447_lv_mem_normalizer_V1 B)
+  exact map_mem_normalizer Φ (burnsideF447_lv_mem_normalizer_V1 B)
 
 theorem burnsideF447_Ibar_comm [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp) {M₂ Bbar : Subgroup E}
     (h₂ : M₂ = Subgroup.normalizer (((V1 : Subgroup (projectiveSL 3 F)).map Φ : Subgroup E) :
@@ -4019,7 +3939,7 @@ theorem burnsideF447_pkgV1 [Gp.Normal] (C : burnsideF447_Ctx f Φ ρ Gp) {M₁ M
   · rw [hN]
     exact burnsideF447_Xbar_le_U.trans Subgroup.le_normalizer
   · rw [h₁]
-    exact map_mem_normalizer_map Φ s12P_mem_normalizer_V2
+    exact map_mem_normalizer Φ s12P_mem_normalizer_V2
   · rw [← map_mul, s12P_mul_self, map_one]
   · intro hY w hw hz hy
     rw [hN] at hw
@@ -4209,7 +4129,7 @@ theorem burnsideF447_clause2_M
   have hYcomm : ∀ a ∈ f447Ybar Gp M₂ Bbar, ∀ c ∈ f447Ybar Gp M₂ Bbar, a * c = c * a :=
     fun a ha c hc => P.B0_comm a (P.Y_le_B0 ha) c (P.Y_le_B0 hc)
   have hprod : ∀ h ∈ f447Ybar Gp M₂ Bbar ⊔ Ibar, ∃ a ∈ f447Ybar Gp M₂ Bbar, ∃ i ∈ Ibar, h = a * i :=
-    fun h hh => burnsideF447_mem_sup_of_commute (fun a ha i hi => (P.I_comm i hi a ha).symm) hh
+    fun h hh => HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha i hi => (P.I_comm i hi a ha).symm) hh
   obtain ⟨H, hH⟩ : ∃ H : Subgroup M, H = subImg (burnsideF4d_bTwo β ε)
       (f447Ybar Gp M₂ Bbar ⊔ Ibar) := ⟨_, rfl⟩
   obtain ⟨C, hC⟩ : ∃ C : Subgroup M,
@@ -4350,8 +4270,8 @@ theorem burnsideF447_clause2_M
     intro g hgC hgt
     have hgC' := Subgroup.mem_centralizer_iff.mp (hC ▸ hgC)
     have hg'z : (x⁻¹ * g * x) * (x⁻¹ * t * x) = (x⁻¹ * t * x) * (x⁻¹ * g * x) :=
-      conj_commute hgt
-    have hz0ne : x⁻¹ * t * x ≠ 1 := conj_ne_one' ht1
+      inv_conj_comm hgt
+    have hz0ne : x⁻¹ * t * x ≠ 1 := inv_conj_ne_one ht1
     have hg'M12 : x⁻¹ * g * x ∈ MiOne β ε ⊓ MiTwo β ε := hG.cent _ hz₀D hz0ne _ hg'z
     rw [burnsideF4d_inter_eq β hyp.faithful ε hyp.inj] at hg'M12
     obtain ⟨w, hw₁, hwM12, hwg⟩ := mem_subImg.mp hg'M12
@@ -4371,7 +4291,7 @@ theorem burnsideF447_clause2_M
       have hyim : burnsideF4d_bOne β ε ⟨y, hyM₁⟩ ∈ imB β ε (f447Ybar Gp M₂ Bbar) := by
         rw [hYim₁]
         exact mem_subImg_of_mem _ hyM₁ hy
-      have hcomm := conj_commute (g := x) (hgC' _ hyim)
+      have hcomm := inv_conj_comm (g := x) (hgC' _ hyim)
       have e1 : x⁻¹ * burnsideF4d_bOne β ε ⟨y, hyM₁⟩ * x =
           burnsideF4d_bOne β ε ⟨xbar⁻¹ * y * xbar, hŷM₁⟩ := by
         rw [hx, ← map_inv, ← map_mul, ← map_mul]
@@ -4618,19 +4538,6 @@ theorem burnsideF447_Bt_twist (α : E ≃* E) :
   unfold burnsideF447_Bt
   rw [burnsideF447_norm_twist α (projUnitriangular 3 F), burnsideF447_norm_twist α (torus3 F),
     Subgroup.map_inf _ _ _ α.injective]
-
-omit [Finite E] in
-theorem burnsideF447_map_conj_self {H : Subgroup E} {u : E} (hu : u ∈ H) :
-    H.map (MulAut.conj u⁻¹).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply, inv_inv]
-    exact H.mul_mem (H.mul_mem (H.inv_mem hu) hy) hu
-  · intro hx
-    refine ⟨u * x * u⁻¹, H.mul_mem (H.mul_mem hu hx) (H.inv_mem hu), ?_⟩
-    simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply, inv_inv]
-    group
 
 omit [Finite E] in
 theorem burnsideF447_map_conj_normal (H : Subgroup E) [H.Normal] (u : E) :

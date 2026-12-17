@@ -44,12 +44,6 @@ theorem exists_threeWords : ∀ a b c : Multiplicative (ZMod 3), a ≠ 1 → b �
     ∃ w ∈ threeWords, torusWord w vecDelta = ![a, b, c] := by
   decide +kernel
 
-theorem not_isSolvable_of_isQuasisimple {Q : Type} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  obtain ⟨-, hs, a, b, hab⟩ := hQ
-  intro h
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.2 inferInstance a b)
-
 section Orbits
 
 variable
@@ -80,7 +74,7 @@ theorem not_eltHyp_vecDelta (h3C : GGF4TwoThreeCSolv K) (D : Subgroup (adjointGr
   rintro ⟨hDC, -, hDq⟩
   have : Group.IsSolvable (Subgroup.centralizer
       ({TableBF4Two.torus3 K vecDelta} : Set (adjointGroup .F4 K))) := h3C
-  exact not_isSolvable_of_isQuasisimple hDq
+  exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hDq
     (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hDC))
 
 variable [Finite K]

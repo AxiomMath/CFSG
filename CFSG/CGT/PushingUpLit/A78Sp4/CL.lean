@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.A78Sp4.Coord
 public import Mathlib.FieldTheory.Perfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -14,16 +17,6 @@ variable {K : Type*} [Field K]
 
 @[expose] def IsSwapForm (gb : K × K →+ K × K) : Prop :=
   ∃ (a b : K) (σ : K →+* K), a ≠ 0 ∧ b ≠ 0 ∧ ∀ r s, gb (r, s) = (b * σ s, a ^ 2 * σ r ^ 2)
-
-omit [Field K] in
-theorem exists_avoid [Finite K] (s : Finset K) (h : s.card < Nat.card K) : ∃ d : K, d ∉ s := by
-  have := Fintype.ofFinite K
-  by_contra hcon
-  push Not at hcon
-  have : (Finset.univ : Finset K) ⊆ s := fun d _ => hcon d
-  have h2 := Finset.card_le_card this
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
-  omega
 
 section Lines
 
@@ -47,7 +40,7 @@ theorem lines_relation [CharP K 2] (hE : ∀ r s, Γ (r * s, r ^ 2 * s) = (f r *
   have e1 := congrArg Prod.fst h
   have e2 := congrArg Prod.snd h
   simp only [Prod.fst_add, Prod.snd_add] at e1 e2
-  have h2' : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2' : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   linear_combination e2 - f r'' * e1 + (f r * g (x / r) * f r'' - f r' * g (y / r') * f r') * h2'
 
 end Lines
@@ -60,7 +53,7 @@ theorem g_mul_of_lines (hf : Function.Injective f)
     (hE : ∀ r s, Γ (r * s, r ^ 2 * s) = (f r * g s, f r ^ 2 * g s))
     {κ ν : K} (hκ0 : κ ≠ 0) (hκ1 : κ ≠ 1) (hν : ν ≠ 0) (h1 : κ * ν ≠ 1) (h2 : κ ^ 2 * ν ≠ 1)
     (u : K) : g (ν * u) * g 1 = g ν * g u := by
-  have h2' : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2' : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hden : (1 : K) + κ * ν ≠ 0 := fun h => h1 (by linear_combination h - h2')
   have hnum : κ ^ 2 * ν + 1 ≠ 0 := fun h => h2 (by linear_combination h - h2')
   set ρ₀ : K := (κ ^ 2 * ν + 1) / (1 + κ * ν) with hρ₀
@@ -237,7 +230,7 @@ theorem twist_eq {f g : K →+ K} {Γ : K × K →+ K × K} (hq : 8 ≤ Nat.card
     (hE : ∀ r s, Γ (r * s, r ^ 2 * s) = (f r * g s, f r ^ 2 * g s)) {τ σ : K →+* K}
     (hτ : ∀ r, f r = f 1 * τ r) (hσ : ∀ s, g s = g 1 * σ s) : τ = σ := by
   classical
-  have h2' : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2' : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   have hf0 : ∀ a : K, f a = 0 → a = 0 := (injective_iff_map_eq_zero f).1 hf
   have hg0 : ∀ a : K, g a = 0 → a = 0 := (injective_iff_map_eq_zero g).1 hg
   have hf1 : f 1 ≠ 0 := fun h => one_ne_zero (hf0 1 h)
@@ -435,7 +428,7 @@ theorem card_ker_uMap_le {σ : K →+* K} {a : K} :
     Nat.card (uMap a σ).ker ≤ Nat.card {e : K | σ e = e} := by
   by_cases hex : ∃ r₁ ∈ (uMap a σ).ker, r₁ ≠ 0
   · obtain ⟨r₁, hr₁, hr₁0⟩ := hex
-    have h2' : (2 : K) = 0 := charTwo_two_eq_zero
+    have h2' : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
     have hker : ∀ r ∈ (uMap a σ).ker, a * σ r = r := by
       intro r hr
       have : a * σ r + r = 0 := hr
@@ -464,7 +457,7 @@ omit [Finite K] in
 theorem card_ker_uMap_id {a : K} :
     (a = 1 → Nat.card (uMap a (RingHom.id K)).ker = Nat.card K) ∧
       (a ≠ 1 → Nat.card (uMap a (RingHom.id K)).ker = 1) := by
-  have h2' : (2 : K) = 0 := charTwo_two_eq_zero
+  have h2' : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
   constructor
   · intro ha
     have : (uMap a (RingHom.id K)).ker = ⊤ := by

@@ -4,6 +4,10 @@ import all CFSG.Certificates.Kernel.LocalQTBfsKSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
 public import CFSG.Certificates.Kernel.LocalQTBfsKSound
 public import Certificates.Data.Kernel.LocalQT.LatM
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -18,16 +22,16 @@ theorem letQ_eq (y : ℕ) (k : ℕ → SetM × List ℕ) : letQ y k = k y := by
 
 theorem memM_eq (S : SetM) (x : ℕ) : memM n C F S x = S.mask.testBit (idxM n C F x) := by
   unfold memM
-  rw [P.letB_eq, P.bit_eq]
+  rw [Misc.E6Std.letB_eq', CoPair.blt_land_shiftLeft]
 
 theorem addM_eq (S : SetM × List ℕ) (y : ℕ) :
     addM n C F S y = if S.1.mask.testBit (idxM n C F y) = true then S else
       (SetM.mk (S.1.mask ||| 2 ^ idxM n C F y) (S.1.size + 1) (y :: S.1.elems)
         (CFSG.KC.Ord.andB S.1.ok (Nat.blt (idxM n C F y) F)), y :: S.2) := by
   unfold addM
-  rw [letQ_eq, P.bit_eq]
+  rw [letQ_eq, CoPair.blt_land_shiftLeft]
   cases h : S.1.mask.testBit (idxM n C F y)
-  · rw [P.lor_eq]
+  · rw [cctOr_eq]
     rfl
   · rfl
 
@@ -129,7 +133,7 @@ theorem corM_step (hinj : IdxInj φ n C F) {A : Std.HashSet R × List R} {B : Se
     exact ⟨⟨E, hnd, hmem, hel, hsz, hbit, hlt⟩, hf⟩
   · simp only [hb, Bool.false_eq_true, ↓reduceIte] at hok ⊢
     change CFSG.KC.Ord.andB B.1.ok (Nat.blt (idxM n C F (φ y)) F) = true at hok
-    rw [P.andB_iff, P.blt_iff] at hok
+    rw [P.andB_iff, blt_eq_true] at hok
     obtain ⟨⟨E, hnd, hmem, hel, hsz, hbit, hlt⟩, hf⟩ := h hok.1
     have hy : y ∉ A.1 := fun hy => hb ((hbit _).2 ⟨y, (hmem y).1 hy, rfl⟩)
     have hc : ¬ A.1.contains y = true := fun hc => hy (Std.HashSet.contains_iff_mem.1 hc)

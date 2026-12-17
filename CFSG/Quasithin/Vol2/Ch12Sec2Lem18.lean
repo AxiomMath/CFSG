@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem7One
 public import CFSG.Quasithin.Vol2.Ch12Sec2Cases
 public import CFSG.Quasithin.SteinbergBMTIPairCommutation
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem6
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -86,7 +88,7 @@ theorem stmt12_2_18_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3
   have hV2 : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => by
     simpa using congrArg Subtype.val (sq_eq_one_of_hyp1223 hH hred ⟨v, hv⟩)
   have hs : ∀ x ∈ V, x * x = 1 := fun x hx => by rw [← pow_two]; exact hV2 x hx
-  have hVe : CFSG.IsElementaryAbelian 2 V := SteinbergBM.isElementaryAbelian_two_of hc hs
+  have hVe : CFSG.IsElementaryAbelian 2 V := IsElementaryAbelian.two_of_forall_mul_self hc hs
   have hZV := Lem7.omegaOneCenter_inf_ne_bot hH.sylow.1 hVT hTV hH.irrPlus.2.1 hV2
   obtain ⟨⟨z, hzZ, hzV⟩, hz1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZV
   have hz1 : z ≠ 1 := fun h => hz1' (Subtype.ext h)
@@ -102,7 +104,7 @@ theorem stmt12_2_18_of (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3
   have hmin := Lem7.minParabolic h331 hH hHs
   have hQN : pCoreOf 2 H ≤ Subgroup.normalizer (V : Set G) := fun x hx =>
     (kerIn_le (hCker (hQC hx))).2
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hHQ : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hTH : T ≤ H := hHs.1.1

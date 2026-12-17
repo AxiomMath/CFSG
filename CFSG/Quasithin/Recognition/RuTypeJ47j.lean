@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ47i
 public import CFSG.Quasithin.Recognition.RuTypeJ44c
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +20,7 @@ variable {X : Type*} [Group X] [Finite X]
     (hK : ¬ p ^ 2 ∣ Nat.card K) {x : X} (hx : x ∈ K) (hxp : orderOf x = p) : Sylow p K := by
   have hle : Subgroup.zpowers x ≤ K := (Subgroup.zpowers_le).mpr hx
   have hcard : Nat.card ((Subgroup.zpowers x).subgroupOf K) = p := by
-    rw [card_subgroupOf_of_le hle, Nat.card_zpowers, hxp]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hle, Nat.card_zpowers, hxp]
   have h1 : IsPGroup p ((Subgroup.zpowers x).subgroupOf K) :=
     IsPGroup.of_card (n := 1) (by rw [hcard, pow_one])
   have h2 : ¬ p ∣ ((Subgroup.zpowers x).subgroupOf K).index := by
@@ -99,12 +102,6 @@ theorem exists_conj_mem_of_sylow {p : ℕ} [hp : Fact p.Prime] {K S : Subgroup X
     simp
   rwa [e] at hy'
 
-omit [Finite X] in
-theorem relIndex_mul_card_of_le {H K : Subgroup X} (h : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  rw [Subgroup.relIndex, ← card_subgroupOf_of_le h]
-  exact Subgroup.index_mul_card _
-
 end Sylow
 
 namespace Sigma47
@@ -144,16 +141,16 @@ variable (C : Conf47 M)
 attribute [local instance] fact_prime_five
 
 theorem F1_le_normalizer_Q : C.F1 ≤ Subgroup.normalizer (ruQ M.T : Set G) := fun _ hf =>
-  mem_normalizer_of_conj_mem fun _ hq => M.conj_mem_Q (C.F1_le_H hf) hq
+  A4.mem_normalizer_of_conj_mem fun _ hq => M.conj_mem_Q (C.F1_le_H hf) hq
 
 theorem card_F1_sup_Q : Nat.card ↥(C.F1 ⊔ ruQ M.T) = 2 ^ 13 * 5 := by
-  have h := card_sup_mul_inf_of_normalizes C.F1_le_normalizer_Q
+  have h := card_sup_mul_card_inf_of_normalizes C.F1_le_normalizer_Q
   rw [C.card_F1_inf_Q, C.card_F1, M.toRuData.card_Q] at h
   norm_num at h ⊢
   omega
 
 theorem index_F1_sup_Q : (C.F1.subgroupOf (C.F1 ⊔ ruQ M.T)).index = 2 := by
-  have h := relIndex_mul_card_of_le (le_sup_left : C.F1 ≤ C.F1 ⊔ ruQ M.T)
+  have h := relIndex_mul_natCard (le_sup_left : C.F1 ≤ C.F1 ⊔ ruQ M.T)
   rw [C.card_F1_sup_Q, C.card_F1] at h
   rw [← Subgroup.relIndex]
   norm_num at h
@@ -206,7 +203,7 @@ theorem zpowers_b_le_NF1 : Subgroup.zpowers C.b ≤ C.NF1 :=
 theorem mem_normalizer_of_conj_pow {g : G} (h : ∃ k : ℕ, g * C.b * g⁻¹ = C.b ^ k) :
     g ∈ Subgroup.normalizer (Subgroup.zpowers C.b : Set G) := by
   obtain ⟨k, hk⟩ := h
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [← conj_zpow, hk, ← zpow_natCast, ← zpow_mul]
   exact Subgroup.zpow_mem_zpowers _ _
@@ -259,7 +256,7 @@ theorem card_NF1_dvd :
 theorem card_NF1 :
     Nat.card C.NF1 = 80 := by
   have hmod := relIndex_normalizer_zpowers_modEq_one C.not_dvd_card_F1 C.b_mem C.orderOf_b
-  have hmul := relIndex_mul_card_of_le (inf_le_left : C.NF1 ≤ C.F1)
+  have hmul := relIndex_mul_natCard (inf_le_left : C.NF1 ≤ C.F1)
   rw [C.card_F1] at hmul
   have hdvd := C.card_NF1_dvd
   have h16 : 16 ≤ Nat.card C.NF1 :=
@@ -276,7 +273,7 @@ theorem card_SF1 :
     Nat.card C.SF1 = 16 := by
   have hnorm : C.SF1 ≤ Subgroup.normalizer (Subgroup.zpowers C.b : Set G) :=
     fun _ hx => hx.1.2
-  have h := card_sup_mul_inf_of_normalizes hnorm
+  have h := card_sup_mul_card_inf_of_normalizes hnorm
   rw [C.SF1_inf_zpowers, Subgroup.card_bot, mul_one, Nat.card_zpowers, C.orderOf_b] at h
   have hle : C.SF1 ⊔ Subgroup.zpowers C.b ≤ C.NF1 := sup_le inf_le_left C.zpowers_b_le_NF1
   have hdvd := Subgroup.card_dvd_of_le hle
@@ -301,7 +298,7 @@ theorem isPGroup_SF1 :
 
 theorem relIndex_SF1 :
     C.SF1.relIndex C.NF1 = 5 := by
-  have h := relIndex_mul_card_of_le (inf_le_left : C.SF1 ≤ C.NF1)
+  have h := relIndex_mul_natCard (inf_le_left : C.SF1 ≤ C.NF1)
   rw [C.card_SF1, C.card_NF1] at h
   have h' : C.SF1.relIndex C.NF1 * 16 = 5 * 16 := h.trans (by norm_num)
   exact Nat.eq_of_mul_eq_mul_right (by norm_num) h'
@@ -312,7 +309,7 @@ theorem exists_conj_of_norm
   have hx5 : x ^ 5 = 1 := by rw [← hxo]; exact pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hxo; norm_num at hxo
   obtain ⟨f, hfF, hfx⟩ := exists_conj_zpowers C.not_dvd_card_F1 C.b_mem hxF C.orderOf_b hxo
-  obtain ⟨m, hm⟩ := exists_pow_of_mem_zpowers hfx
+  obtain ⟨m, hm⟩ := exists_pow_eq_of_mem_zpowers hfx
   have hfb5 : (f * C.b * f⁻¹) ^ 5 = 1 := by rw [conj_pow, C.b_pow_five]; group
   obtain ⟨r, hr⟩ := exists_pow_pow_eq hfb5 (show (f * C.b * f⁻¹) ^ m ≠ 1 by rw [hm]; exact hx1)
   rw [hm] at hr
@@ -370,7 +367,7 @@ theorem exists_conj_of_norm
   ·
     have hnb : n * C.b * n⁻¹ ∈ Subgroup.zpowers C.b :=
       (Subgroup.mem_normalizer_iff.mp hnN.2 C.b).mp (Subgroup.mem_zpowers C.b)
-    obtain ⟨e, he⟩ := exists_pow_of_mem_zpowers hnb
+    obtain ⟨e, he⟩ := exists_pow_eq_of_mem_zpowers hnb
     have hg : (f * n) * C.b * (f * n)⁻¹ = (f * C.b * f⁻¹) ^ e := by
       rw [conj_pow, he]
       group

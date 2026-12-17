@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.A6CCover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MTrans
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -96,7 +97,7 @@ theorem a6c_cover_data [Finite G] (h : IsOm6M L) {hQ : Q.Nondegenerate}
   obtain ⟨E, hE, hlie, hp⟩ := ff6m_K2_layerModel hQ hdim hsgn hx
   have : E.Normal := hE
   obtain ⟨hsE, hnc⟩ := ff_simple_of_lieModel_psp hlie
-  have hev : 2 ∣ Nat.card ↥E := by rw [ff_card_model_psp hlie]; norm_num
+  have hev : 2 ∣ Nat.card ↥E := by rw [card_lieModel_PSp_2_3 hlie]; norm_num
   exact ⟨ρ, E, hE, hρ, hρφ, hlie, hp, a6c_cover_layer_map hρ E hsE hnc hev hp⟩
 
 end Model

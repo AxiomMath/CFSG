@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,21 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Generic
 
 variable {T : Type*} [CommGroup T]
-
-theorem s16n9b_map_conj_map_conj (A : Subgroup (MulAut T)) (x y : MulAut T) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      A.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-theorem s16n9b_map_conj_one (A : Subgroup (MulAut T)) :
-    A.map (MulAut.conj (1 : MulAut T)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
-
-theorem s16n9b_rk_map (e : MulAut T) (U : Subgroup T) : rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective e.injective]
 
 theorem s16n9b_rk_le_commV [Finite T] {W : Subgroup T} {φ : MulAut T}
     (hinj : ∀ w ∈ W, φ w = w → w = 1) :
@@ -61,21 +47,6 @@ theorem s16n9b_commV_le_of_fix {W W' : Subgroup T} (hsup : W ⊔ W' = ⊤) {φ :
     rw [map_mul, h1, mul_inv, mul_mul_mul_comm, mul_inv_cancel, one_mul]
   rw [h3]
   exact W'.mul_mem h2 (W'.inv_mem hw')
-
-theorem s16n9b_mem_stabSub_of_map_eq {W : Subgroup T} {φ : MulAut T}
-    (h : W.map φ.toMonoidHom = W) : φ ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
 
 structure S16n9bTwo (M A : Subgroup (MulAut T)) (g : MulAut T) : Prop where
   le : A ≤ M
@@ -131,7 +102,7 @@ theorem s16n9b_two_invFix [Finite T] {M A : Subgroup (MulAut T)}
       apply h.ne
       have h2 : A.map (MulAut.conj φ⁻¹).toMonoidHom = A := by
         have := congrArg (fun X : Subgroup (MulAut T) => X.map (MulAut.conj φ⁻¹).toMonoidHom) hA
-        simp only [s16n9b_map_conj_map_conj, inv_mul_cancel, s16n9b_map_conj_one] at this
+        simp only [s16n9b_map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut] at this
         exact this.symm
       calc A.map (MulAut.conj g).toMonoidHom
           = (A.map (MulAut.conj (φ * g)).toMonoidHom).map (MulAut.conj φ⁻¹).toMonoidHom := by
@@ -161,7 +132,7 @@ theorem s16n9b_two_invFix [Finite T] {M A : Subgroup (MulAut T)}
         ((A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj φ).toMonoidHom).map
           (MulAut.conj g⁻¹).toMonoidHom := by
       rw [s16n9b_map_conj_map_conj, s16n9b_map_conj_map_conj, hφ']
-    rw [e1, hBφ, s16n9b_map_conj_map_conj, inv_mul_cancel, s16n9b_map_conj_one]
+    rw [e1, hBφ, s16n9b_map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut]
   have hφ'W : ∀ w ∈ commSub ⊤ A, φ (g w) = g (φ' w) := by
     intro w _
     rw [hφ']
@@ -193,7 +164,7 @@ theorem s16n9b_two_invFix [Finite T] {M A : Subgroup (MulAut T)}
   ·
     exfalso
     have hrW'' : r ≤ rk ↥(commSub ((commSub ⊤ A).map g.toMonoidHom) (Subgroup.zpowers φ)) := by
-      have e1 := s15_Core_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers φ') g
+      have e1 := s15_Kbar_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers φ') g
       have e2 : (Subgroup.zpowers φ').map (MulAut.conj g).toMonoidHom = Subgroup.zpowers φ := by
         rw [MonoidHom.map_zpowers]
         congr 1
@@ -233,19 +204,6 @@ section Construction
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16n9b_exists_conj_eq {D : Data G} {V₀ V L : Subgroup G} (_h : Hyp151 D V₀ V L)
-    (hV : IsElemAbelian 2 V) {φ : MulAut (Vtil V₀ V hV)} (hφ : φ ∈ Mbar D.M V₀ V hV) :
-    ∃ m : G, m ∈ D.M ∧ barSub V₀ V hV (conjSubgroup L m) =
-      (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom := by
-  obtain ⟨g, hgM, hgφ⟩ := (mem_barSub V₀ V hV D.M φ).1 hφ
-  have hgm : (g : G)⁻¹ ∈ stabTil V₀ V := (stabTil _ _).inv_mem g.2
-  have hgt : actTil V₀ V hV ⟨(g : G)⁻¹, hgm⟩ = (actTil V₀ V hV g)⁻¹ := by
-    rw [show (⟨(g : G)⁻¹, hgm⟩ : stabTil V₀ V) = ⟨g, g.2⟩⁻¹ from rfl, map_inv]
-  refine ⟨(g : G)⁻¹, D.M.inv_mem hgM, ?_⟩
-  rw [← hgφ, s15_Infra_barSub_conjSubgroup V₀ V hV hgm L]
-  congr 1
-  rw [hgt, inv_inv]
-
 theorem s16n9b_twoConj (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D V₀ V L hV) (hV0 : V₀ ≠ ⊥)
     (hs : s15 D.M V₀ V hV L = 2) :
@@ -261,7 +219,7 @@ theorem s16n9b_twoConj (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   obtain ⟨x, y, hxy, hSxy⟩ := Set.ncard_eq_two.1 hS
   have hAS : barSub V₀ V hV L ∈ {X : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV, X = (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom} :=
-    ⟨1, (Mbar D.M V₀ V hV).one_mem, (s16n9b_map_conj_one _).symm⟩
+    ⟨1, (Mbar D.M V₀ V hV).one_mem, (map_conj_one_mulAut _).symm⟩
   rw [hSxy] at hAS
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hAS
   obtain ⟨B, hBA, hSAB⟩ : ∃ B : Subgroup (MulAut (Vtil V₀ V hV)), B ≠ barSub V₀ V hV L ∧

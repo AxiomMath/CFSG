@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -86,10 +87,6 @@ section OddCore
 
 variable {H : Type*} [Group H] [Finite H]
 
-theorem orderOf_odd_of_mem_oddCore {x : H} (hx : x ∈ CFSG.oddCore H) : Odd (orderOf x) :=
-  (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat
-    (Subgroup.orderOf_dvd_natCard _ hx)
-
 theorem inf_oddCore_eq_bot_of_alt {B : Subgroup H} {m : ℕ} (hm : 5 ≤ m)
     (e : B ≃* alternatingGroup (Fin m)) : B ⊓ CFSG.oddCore H = ⊥ := by
   have hsimple : IsSimpleGroup B := isSimpleGroup_of_alt hm e
@@ -119,3 +116,30 @@ theorem inf_oddCore_eq_bot_of_alt {B : Subgroup H} {m : ℕ} (hm : 5 ≤ m)
 end OddCore
 
 end CFSG.OddStandard.AltStdSec
+
+end
+
+namespace CFSG.OddStandard.AltStdCycTwo.StageM
+open Subgroup
+open AltStdSec
+variable {N : Type*} [Group N]
+
+public theorem _root_.CFSG.OddStandard.AltStdSec.exists_conj_of_involutions_of_mul_mem {P : Subgroup N} (hP : ∀ x ∈ P, Odd (orderOf x))
+    {u v : N} (hu : u * u = 1) (hv : v * v = 1) (huv : v * u ∈ P) :
+    ∃ r ∈ P, r * u * r⁻¹ = v := by
+  have hv1 : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
+  have hu1 : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
+  have hvvu : v * (v * u) = u := by rw [← mul_assoc, hv, one_mul]
+  have hinv : v * (v * u) * v⁻¹ = (v * u)⁻¹ := by
+    rw [hvvu, mul_inv_rev, hu1, hv1]
+  obtain ⟨r, hr, hrr, hvr⟩ := exists_sq_root_inverted (hP _ huv) hinv
+  have hrP : r ∈ P := (zpowers_le.2 huv) hr
+  have hvr' : v * r = r⁻¹ * v := mul_inv_eq_iff_eq_mul.1 hvr
+  refine ⟨r, hrP, ?_⟩
+  calc r * u * r⁻¹ = r * (v * (v * u)) * r⁻¹ := by rw [hvvu]
+    _ = r * (v * (r * r)) * r⁻¹ := by rw [hrr]
+    _ = r * ((v * r) * r) * r⁻¹ := by group
+    _ = r * ((r⁻¹ * v) * r) * r⁻¹ := by rw [hvr']
+    _ = v := by group
+
+end CFSG.OddStandard.AltStdCycTwo.StageM

@@ -11,7 +11,7 @@ namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG CFSG.Open CFSG.ABGLocalTools CFSG.GroupTheory Subgroup
 open CFSG.ComponentClassification.CatFactsSmall.PSp43
-open CFSG.GH74.GLS.C3.Layer1.Back (mem_conjugate_iff' conjugate_of_mem isSylowOf_conjugate)
+open CFSG.GH74.GLS.C3.Layer1.Back (isSylowOf_conjugate)
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
@@ -106,7 +106,7 @@ theorem exists_isSylowOf_centralizer_sigma1Nine_map_eq (h : Tim79a.ParrottHyp z)
   let T₁ : Subgroup G := CFSG.conjugate T₀ (ĉ : G)
   have hT₁ : IsSylowOf 2 T₁ K := by
     have hconj := isSylowOf_conjugate hT₀ (ĉ : G)
-    rwa [conjugate_of_mem hĉK] at hconj
+    rwa [Quasithin.H13.conjugate_eq_self_of_mem hĉK] at hconj
   have hT₁H : T₁ ≤ H z := fun g hg => (hT₁.le hg).1
   refine ⟨T₁, hT₁, ?_⟩
   ext y
@@ -114,7 +114,7 @@ theorem exists_isSylowOf_centralizer_sigma1Nine_map_eq (h : Tim79a.ParrottHyp z)
   · intro hy
     obtain ⟨x, hx, hq⟩ := Subgroup.mem_map.mp hy
     have hxT : (x : G) ∈ T₁ := Subgroup.mem_subgroupOf.mp hx
-    have hxT₀ : (ĉ : G) * (x : G) * (ĉ : G)⁻¹ ∈ T₀ := mem_conjugate_iff'.mp hxT
+    have hxT₀ : (ĉ : G) * (x : G) * (ĉ : G)⁻¹ ∈ T₀ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hxT
     have hwH : (ĉ : G) * (x : G) * (ĉ : G)⁻¹ ∈ H z := (hT₀.le hxT₀).1
     have hw : qH D (⟨(ĉ : G) * (x : G) * (ĉ : G)⁻¹, hwH⟩ : ↥(H z)) ∈
         (T₀.subgroupOf (H z)).map (qH D) :=
@@ -145,7 +145,7 @@ theorem exists_isSylowOf_centralizer_sigma1Nine_map_eq (h : Tim79a.ParrottHyp z)
     let x : G := (ĉ : G)⁻¹ * (x₀ : G) * (ĉ : G)
     have hxT₁ : x ∈ T₁ := by
       show x ∈ CFSG.conjugate T₀ (ĉ : G)
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       show (ĉ : G) * x * (ĉ : G)⁻¹ ∈ T₀
       rwa [show (ĉ : G) * x * (ĉ : G)⁻¹ = (x₀ : G) from by
         show (ĉ : G) * ((ĉ : G)⁻¹ * (x₀ : G) * (ĉ : G)) * (ĉ : G)⁻¹ = (x₀ : G)
@@ -177,10 +177,10 @@ private theorem conj_sigma2_mem_closure_alpha2_beta2 {y : QA45.originalSubgroup}
     rw [hA]
   have hs2a : s2 * a * s2⁻¹ = b := by
     refine Subtype.ext ?_
-    simpa [s2, a, b] using sigma2_mul_alpha2_mul_sigma2_inv
+    simpa [s2, a, b] using s2_alpha2
   have hs2b : s2 * b * s2⁻¹ = b * a := by
     refine Subtype.ext ?_
-    simpa [s2, a, b] using sigma2_mul_beta2_mul_sigma2_inv
+    simpa [s2, a, b] using s2_beta2'
   have hcomap : A ≤ Subgroup.comap (MulAut.conj s2).toMonoidHom A := by
     conv_lhs => rw [hA]
     rw [Subgroup.closure_le]
@@ -235,7 +235,7 @@ theorem commute_of_mem_centerIn_of_map_eq (h : Tim79a.ParrottHyp z) {T₁ : Subg
     exact centerIn_J_sq h hx'
   have hZcent : centerIn (J z) ≤ Subgroup.centralizer ({(σ₂ : G)} : Set G) :=
     centerIn_le_centralizer_of_conjZ_eq_one (z := z) (x := σ₂)
-      (conjZ_eq_one_of_qH_eq_sigma2 (z := z) D h hq₂)
+      (conjZ_sigma2_of_qH (z := z) D h hq₂)
   have hρZ : ∀ x ∈ centerIn N, (σ₂ : G) * x = x * (σ₂ : G) := by
     intro x hx
     have hx' : x ∈ centerIn (J z) := by
@@ -312,7 +312,7 @@ theorem commute_of_mem_centerIn_of_map_eq (h : Tim79a.ParrottHyp z) {T₁ : Subg
         (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)⁻¹ =
         (⟨beta2, beta2_mem_A⟩ : QA45.originalSubgroup) := by
       refine Subtype.ext ?_
-      simpa using sigma2_mul_alpha2_mul_sigma2_inv
+      simpa using s2_alpha2
     have hb2a : (⟨beta2, beta2_mem_A⟩ : QA45.originalSubgroup) *
         (⟨alpha2, alpha2_mem_A⟩ : QA45.originalSubgroup)⁻¹ = 1 := by
       have h := hqeq.symm.trans hq1

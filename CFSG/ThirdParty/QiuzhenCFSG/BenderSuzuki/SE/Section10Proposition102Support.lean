@@ -37,30 +37,6 @@ public theorem proposition102_natCard_rightConjugate
       (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective).symm.toEquiv
 
-/-- The relative index of `V = C_D(t)` is the Peterfalvi anti-fixed-set
-cardinality. -/
-public theorem proposition102_peterfalviV_index_eq_kset_card
-    {X : Type u} [Group X] [Finite X]
-    {D : Subgroup X} {t : X}
-    (ht : IsInvolution t)
-    (hDodd : Odd (Nat.card D))
-    (hDnorm : t ∈ Subgroup.normalizer (D : Set X)) :
-    ((peterfalviV D t).subgroupOf D).index =
-      Nat.card {x : X // x ∈ peterfalviKSet D t} := by
-  have hcard := (PFchapter1section1.lemma_a t D ht hDodd hDnorm).2.2
-  have hVD : peterfalviV D t ≤ D := inf_le_left
-  have hpos : 0 < Nat.card (peterfalviV D t) := Nat.card_pos
-  apply Nat.mul_left_cancel hpos
-  calc
-    Nat.card (peterfalviV D t) *
-        ((peterfalviV D t).subgroupOf D).index =
-        Nat.card D := by
-      rw [← natCard_subgroupOf_eq (peterfalviV D t) D hVD]
-      exact ((peterfalviV D t).subgroupOf D).card_mul_index
-    _ = Nat.card (peterfalviV D t) *
-        Nat.card (peterfalviKSet D t) := by
-      simpa [peterfalviV, peterfalviKSet] using hcard
-
 /-- If a prime divides the relative index of `V` in `D`, a local Sylow
 subgroup of `D` at that prime cannot be contained in `V`. -/
 public theorem proposition102_no_sylow_le_of_prime_index
@@ -117,7 +93,7 @@ public theorem proposition102_ambient_sylow_of_prime_dvd_kset
   have hindex : (V.subgroupOf D).index =
       Nat.card {x : X // x ∈ peterfalviKSet D t} := by
     simpa [V] using
-      proposition102_peterfalviV_index_eq_kset_card ht hDodd htNormD
+      peterfalviV_index_eq_kset_card ht hDodd htNormD
   have hqidx : q ∣ (V.subgroupOf D).index := by
     rw [hindex]
     simpa [D] using hqI
@@ -188,7 +164,7 @@ public theorem proposition102_ambient_sylow_of_prime_dvd_kset
                 (V.subgroupOf D).index :=
               (V.subgroupOf D).card_mul_index.symm
             _ = Nat.card V * (V.subgroupOf D).index := by
-              rw [natCard_subgroupOf_eq V D inf_le_left]
+              rw [rankThree_card_subgroupOf_eq V D inf_le_left]
         _ = (Nat.card (S : Subgroup D) * k) *
             (V.subgroupOf D).index := by rw [hk]
         _ = Nat.card (S : Subgroup D) *

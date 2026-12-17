@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSp4E
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerH
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -19,16 +20,12 @@ theorem proj_eq_of_coe_eq_neg {x y : StatedSp 2 K}
     proj 2 K x = proj 2 K y :=
   (proj_eq_of_eq_or_neg (Or.inr h)).symm
 
-theorem kron_one_eq_blk (g : Matrix (Fin 2) (Fin 2) K) : kron g 1 = blk g g := by
-  simp only [kron, blk, diag2]
-  congr 1 <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp
-
 theorem T1_mul_diagSL (h2 : (2 : K) ≠ 0) (g : Matrix.SpecialLinearGroup (Fin 2) K) :
     T1 K * diagSL K g = diagSL K g * T1 K := by
   have hmem : diagSL K g ∈ centralizer {T1 K} := by
     rw [mem_centralizer_T1_iff h2]
     refine ⟨(g, g), sp_ext ?_⟩
-    rw [coe_blkSL, coe_diagSL, kron_one_eq_blk]
+    rw [coe_blkSL, coe_diagSL, CatFactsSp4.kron_eq_blk]
   exact (mem_centralizer_singleton_iff.mp hmem).symm
 
 theorem u1_commute_Lsub (h2 : (2 : K) ≠ 0) {l : StatedProj (StatedSp 2 K)} (hl : l ∈ Lsub K) :
@@ -67,24 +64,17 @@ theorem u1_ne_u2 : u1 K ≠ u2 K := by
     · have := congrFun (congrFun h' (Sum.inl 0)) (Sum.inl 0)
       simp [coe_T1', coe_T2, kron, diag2, J₁] at this
 
-theorem u2_ne_one'' : u2 K ≠ 1 := by
-  intro h
-  rw [u2, ← map_one (proj 2 K)] at h
-  rcases eq_or_eq_neg_of_proj_eq h with h' | h' <;>
-    · have := congrFun (congrFun h' (Sum.inl 0)) (Sum.inl 0)
-      simp [coe_T2, kron, J₁] at this
-
 theorem exists_elemTwo_u2 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
     ∃ E : Subgroup (StatedProj (StatedSp 2 K)), E ≤ centralizer {u2 K} ∧ ElemTwo E ∧
       16 ≤ Nat.card E := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨E, hEr, hE, hE4⟩ := exists_E4_of_hom h2 hodd ((proj 2 K).comp (diagSL K))
     ker_proj_comp_diagSL
   have hER : E ≤ Lsub K := by
     rw [Lsub, ← MonoidHom.range_comp]
     exact hEr
   obtain ⟨hB, hB4⟩ := elemTwo_pair (u1_mul_u2 (K := K)) u1_mul_u1 u2_mul_u2 (u1_ne_one h2)
-    u2_ne_one'' u1_ne_u2
+    CatFactsSp4.u2_ne_one' u1_ne_u2
   have hBR : ∀ b ∈ zpowers (u1 K) ⊔ zpowers (u2 K), ∀ r ∈ Lsub K, b * r = r * b := by
     intro b hb r hr
     have hle : zpowers (u1 K) ⊔ zpowers (u2 K) ≤ centralizer (Lsub K : Set _) := by
@@ -94,7 +84,7 @@ theorem exists_elemTwo_u2 [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.c
       · exact (u2_commute_Lsub hl).symm
     exact (mem_centralizer_iff.mp (hle hb) r hr).symm
   have hLs := isSimpleGroup_Lsub (K := K) h4
-  obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_ne_of_isQuasisimple (isQuasisimple_Lsub (K := K) h4)
+  obtain ⟨x, hx, y, hy, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_Lsub (K := K) h4)
   obtain ⟨hEB, hcard⟩ := elemTwo_of_centralizer hLs ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy
     (congrArg Subtype.val h)⟩ hER hE hB hBR
   refine ⟨_, sup_le (hER.trans Lsub_le_centralizer) ?_, hEB, ?_⟩
@@ -109,7 +99,7 @@ theorem exists_elemTwo_alphaI [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ N
     (ha : a ≠ 0) :
     ∃ E : Subgroup (StatedProj (StatedSp 2 K)), E ≤ fixOf (alphaI ha) ∧ ElemTwo E ∧
       8 ≤ Nat.card E := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨E, hEr, hE, hE4⟩ := exists_E4_of_hom h2 hodd ((proj 2 K).comp (gI ha))
     (ker_proj_comp_gI ha)
   have hER : E ≤ JI ha := by
@@ -126,7 +116,7 @@ theorem exists_elemTwo_alphaI [Finite K] (hodd : Odd (Nat.card K)) (h4 : 4 ≤ N
       exact (u1_commute_JI ha hl).symm
     exact (mem_centralizer_iff.mp (hle hb) r hr).symm
   have hJs := isSimpleGroup_JI ha h4
-  obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_ne_of_isQuasisimple (isQuasisimple_JI ha h4)
+  obtain ⟨x, hx, y, hy, hxy⟩ := GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_JI ha h4)
   obtain ⟨hEB, hcard⟩ := elemTwo_of_centralizer hJs ⟨⟨x, hx⟩, ⟨y, hy⟩, fun h => hxy
     (congrArg Subtype.val h)⟩ hER hE hB hBR
   refine ⟨_, sup_le (hER.trans (JI_le_fix ha)) ((zpowers_le).mpr (alphaI_u1 ha)), hEB, ?_⟩

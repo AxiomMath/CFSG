@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import CFSG.Certificates.Kernel.SporSch.TblSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKCount
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -17,15 +18,13 @@ open CFSG.GH74.GLS.Stage2.Signalizer.Odd87 Certificates.Odd87F3
 
 variable {n w : Nat}
 
-theorem strictN_eqB (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem itP_pow {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (hf : ∀ x : Fin n, f x = g x)
     (e : Nat) (x : Fin n) : itP f e x = ((g ^ e) x : Nat) := by
   induction e with
   | zero => rfl
   | succ e ih =>
     change strictN (itP f e x) f = _
-    rw [strictN_eqB, ih, hf, pow_succ', Equiv.Perm.mul_apply]
+    rw [CFSG.KS.PF.strictN_eqP, ih, hf, pow_succ', Equiv.Perm.mul_apply]
 
 theorem movB_true {f : Nat → Nat} : ∀ {bs : List Nat}, movB f bs = true → ∃ b ∈ bs, f b ≠ b
   | [], h => absurd h Bool.false_ne_true
@@ -107,15 +106,6 @@ theorem rowsB_mem {U S : Nat} {bs : List Nat} :
       rw [hf, hm] at h1
       exact h1
     · exact rowsB_mem h2 hr hf hm
-
-theorem exists_of_forall₂ {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ {a}, a ∈ l₁ → ∃ b ∈ l₂, R a b
-  | _, _, .nil, _, ha => absurd ha List.not_mem_nil
-  | _, _, .cons hab hr, _, ha => by
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact ⟨_, List.mem_cons_self, hab⟩
-    · obtain ⟨b, hb, h⟩ := exists_of_forall₂ hr ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, h⟩
 
 theorem pow_ne_of_movB {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (hf : ∀ x : Fin n, f x = g x)
     {bs : List Nat} (hlt : ∀ b ∈ bs, b < n) {e : Nat} (h : movB (itP f e) bs = true) :
@@ -201,7 +191,7 @@ theorem penum_conj_closed (hsz : szOK n w = true) {k cnt cap X : Nat}
   set S : Set (Equiv.Perm (Fin n)) := {y | ∃ i < cnt, PRep n w (T i) y} with hS
   have hgen : ∀ j < k, ∀ y ∈ S, gs j * y * (gs j)⁻¹ ∈ S := by
     rintro j hj y ⟨i, hi, py⟩
-    obtain ⟨hq, hT, -⟩ := (penumPt_specH (hp i hi)).2.2.1 j hj
+    obtain ⟨hq, hT, -⟩ := (PEnum.penumPt_spec (hp i hi)).2.2.1 j hj
     refine ⟨_, hq, ?_⟩
     rw [hT]
     exact prep_pcomp hn (prep_pcomp hn (hG j hj).1 py) (hG j hj).2
@@ -291,7 +281,7 @@ theorem witnessOKT_of (hn : n < 2 ^ 32) {og : List Table} {cs : List (Equiv.Perm
     exact hne
   have hrev : ∀ c ∈ cs, ∃ g ∈ og, Rep n g c := by
     intro c hc
-    exact exists_of_mem_right_forall₂ hog hc
+    exact exists_mem_of_forall₂ hog hc
   unfold witnessOK
   rw [Bool.or_eq_true, List.any_eq_true, List.any_eq_true]
   rcases h with ⟨c, hc, hne⟩ | ⟨c₁, hc₁, c₂, hc₂, hne⟩
@@ -332,17 +322,17 @@ theorem rowOKT_of (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) (hQ : ValidSchreier
   unfold rowOKT
   simp only [Bool.and_eq_true, List.all_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨?_, hodd⟩, hNG⟩, fun g hg => ?_⟩, fun g hg => ?_⟩, fun T hT => ?_⟩
-  · rw [tblEq_eq_iff (Rep.compT hu hu) (Rep.idT hn)]
+  · rw [Tbl.tblEq_iff_eq (Rep.compT hu hu) (Rep.idT hn)]
     exact hu2
-  · obtain ⟨c, hc, pc⟩ := exists_of_mem_left_forall₂ hgT hg
+  · obtain ⟨c, hc, pc⟩ := exists_of_forall₂ hgT hg
     refine ⟨CFSG.KS.Tbl.invOK_invT hn pc, ?_⟩
     rw [CFSG.KS.SporSch.MOC.commT_eq hu pc, decide_eq_true_eq]
     exact hcomm c hc
-  · obtain ⟨c, hc, pc⟩ := exists_of_mem_left_forall₂ hog hg
+  · obtain ⟨c, hc, pc⟩ := exists_of_forall₂ hog hg
     refine ⟨CFSG.KS.Tbl.invOK_invT hn pc, ?_⟩
     rw [powFixW_iff perm_faithful (List.Forall₂.cons pc List.Forall₂.nil)]
     simpa using hpow c hc
-  · obtain ⟨x, hx, hTx⟩ := exists_of_mem_left_forall₂ (forall₂_candAllT hn Q hTss hu) hT
+  · obtain ⟨x, hx, hTx⟩ := exists_of_forall₂ (forall₂_candAllT hn Q hTss hu) hT
     rw [List.mem_reverse, List.mem_filter, decide_eq_true_eq, mem_enumeration_iff _ hQ] at hx
     obtain ⟨hxG, hsq⟩ := hx
     rw [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, ordTest_iff perm_faithful hTx hp]

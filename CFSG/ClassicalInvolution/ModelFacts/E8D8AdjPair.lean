@@ -14,12 +14,6 @@ open CFSG.ClassicalInvolution.RouteD.Gaps (ModelAdj adj_data orth_or_twin)
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem not_commutes_self_of_isFundamental {L : Subgroup (V ≃ₗ[K] V)} {i : V ≃ₗ[K] V}
-    (h : IsFundamental Q L i) : ¬ Commutes L L := by
-  obtain ⟨F, rfl, -⟩ := h
-  exact CFSG.ClassicalInvolution.RouteD.NonClassical.not_commutes_self_range F
-
 omit [FiniteDimensional K V] in
 theorem polar_negSpace_eq_zero_of_commutes_adj (hodd : Odd (Nat.card K))
     {c l M : Subgroup (V ≃ₗ[K] V)} {ic il iM : V ≃ₗ[K] V} (hc : IsFundamental Q c ic)

@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineKL
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Coprime
 public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -81,7 +85,7 @@ theorem commutator_mem_sup_sup {X : Type*} [Group X] {K W B : Subgroup X}
   have hMX : K ⊔ W ≤ X₁ := le_sup_left
   have hBX : B ≤ X₁ := le_sup_right
   have hBM : B ≤ Subgroup.normalizer ((K ⊔ W : Subgroup X) : Set X) := fun b hb =>
-    mem_normalizer_sup (hBK hb) (hBW hb)
+    mem_normalizer_sup' (hBK hb) (hBW hb)
   have hMn : ((K ⊔ W).subgroupOf X₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMX).2
       (sup_le Subgroup.le_normalizer hBM)
@@ -109,7 +113,7 @@ theorem isSCp_sup_of_isSCp {X : Type*} [Group X] [Finite X] {p : ℕ} (_hp : p.P
     sup_le (sup_le Subgroup.le_normalizer hWK) hBK
   have hKn : (K.subgroupOf X₁).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).2 hX₁N
   have hBM : B ≤ Subgroup.normalizer ((K ⊔ W : Subgroup X) : Set X) := fun b hb =>
-    mem_normalizer_sup (hBK hb) (hBW hb)
+    mem_normalizer_sup' (hBK hb) (hBW hb)
   have hMn : ((K ⊔ W).subgroupOf X₁).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMX).2 (sup_le Subgroup.le_normalizer hBM)
   refine ⟨hBX, hBel, ?_⟩
@@ -185,19 +189,6 @@ section Main
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem conj_mem_centralizer {K : Subgroup X} {g y : X} (hg : g ∈ Subgroup.normalizer (K : Set X))
-    (hy : y ∈ Subgroup.centralizer (K : Set X)) : g * y * g⁻¹ ∈ Subgroup.centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  have h1 : g⁻¹ * k * g ∈ K := by
-    have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) k).1 hk
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.1 hy _ h1
-  calc k * (g * y * g⁻¹) = g * ((g⁻¹ * k * g) * y) * g⁻¹ := by group
-    _ = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by rw [h2]
-    _ = g * y * g⁻¹ * k := by group
-
 @[expose] def commModC (K B : Subgroup X) : Subgroup X where
   carrier := {w | w ∈ Subgroup.normalizer (K : Set X) ∧
     ∀ b ∈ B, w * b * w⁻¹ * b⁻¹ ∈ Subgroup.centralizer (K : Set X)}
@@ -208,13 +199,13 @@ theorem conj_mem_centralizer {K : Subgroup X} {g y : X} (hg : g ∈ Subgroup.nor
     have : w₁ * w₂ * b * (w₁ * w₂)⁻¹ * b⁻¹ =
         (w₁ * (w₂ * b * w₂⁻¹ * b⁻¹) * w₁⁻¹) * (w₁ * b * w₁⁻¹ * b⁻¹) := by group
     rw [this]
-    exact Subgroup.mul_mem _ (conj_mem_centralizer hw₁ (hc₂ b hb)) (hc₁ b hb)
+    exact Subgroup.mul_mem _ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hw₁ (hc₂ b hb)) (hc₁ b hb)
   inv_mem' := by
     rintro w ⟨hw, hc⟩
     refine ⟨Subgroup.inv_mem _ hw, fun b hb => ?_⟩
     have : w⁻¹ * b * w⁻¹⁻¹ * b⁻¹ = w⁻¹ * (w * b * w⁻¹ * b⁻¹)⁻¹ * w⁻¹⁻¹ := by group
     rw [this]
-    exact conj_mem_centralizer (Subgroup.inv_mem _ hw) (Subgroup.inv_mem _ (hc b hb))
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hw) (Subgroup.inv_mem _ (hc b hb))
 
 omit [Finite X] in
 theorem mem_commModC {K B : Subgroup X} {w : X} :
@@ -262,7 +253,7 @@ theorem local_step_S {p : ℕ} {K B A S : Subgroup X} (h : EngineHyp p K B A)
     Subgroup.mem_centralizer_singleton_iff.2
       (CFSG.Open.IsElemAbelian.comm h.elem hb (h.sub ha))
   have hBW : B ≤ Subgroup.normalizer (W : Set X) := fun b hb =>
-    mem_normalizer_inf (hBS hb) (Subgroup.le_normalizer (hBa b hb))
+    mem_normalizer_inf_of_mem (hBS hb) (Subgroup.le_normalizer (hBa b hb))
   have hBab : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     CFSG.Open.IsElemAbelian.comm h.elem hx hy
   have hKX : K ≤ K ⊔ W ⊔ B := le_sup_left.trans le_sup_left
@@ -277,10 +268,10 @@ theorem engine_comm {p : ℕ} {K B A S : Subgroup X} (h : EngineHyp p K B A)
   have : Fact p.Prime := ⟨h.prime⟩
   have hAel : IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono h.elem h.sub
   have : IsElementaryAbelian p ↥A :=
-    CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.isElementaryAbelian_of_isElemAbelian
+    IsElemAbelian.isElementaryAbelian
       hAel
   have hcard : p ^ 2 ≤ Nat.card A := by
-    obtain ⟨k, hk⟩ := i271_exists_card_eq h.prime hAel
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow h.prime hAel
     rw [hk]
     by_contra hlt
     have hk2 : k ≤ 1 := by
@@ -304,10 +295,10 @@ theorem engine_comm {p : ℕ} {K B A S : Subgroup X} (h : EngineHyp p K B A)
     Subgroup.mem_centralizer_singleton_iff.2
       (CFSG.Open.IsElemAbelian.comm h.elem hb (h.sub ha))
   have hBW : B ≤ Subgroup.normalizer (W : Set X) := fun b hb =>
-    mem_normalizer_inf (hBS hb) (Subgroup.le_normalizer (hBa b hb))
+    mem_normalizer_inf_of_mem (hBS hb) (Subgroup.le_normalizer (hBa b hb))
   have hwN : w ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({a} : Set X) : Subgroup X) :
       Set X) :=
-    mem_normalizer_inf (hSK hw.1) (Subgroup.le_normalizer hw.2)
+    mem_normalizer_inf_of_mem (hSK hw.1) (Subgroup.le_normalizer hw.2)
   refine local_step_S h hSK hSp hBS ha ha1 ⟨?_, ?_⟩
   ·
     have h1 : b * w⁻¹ * b⁻¹ ∈ W := by
@@ -318,11 +309,6 @@ theorem engine_comm {p : ℕ} {K B A S : Subgroup X} (h : EngineHyp p K B A)
     exact W.mul_mem hw h1
   · refine Subgroup.mem_iInf.2 fun J => Subgroup.mem_iInf.2 fun hJ => ?_
     exact comm_mem_normalizer_component hwN hb (fun J' hJ' => (h.comp a ha ha1 J' hJ').1) hJ
-
-theorem mem_normalizer_centralizer {K : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (K : Set X)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (K : Set X) : Subgroup X) : Set X) :=
-  Subgroup.mem_normalizer_fintype fun _ hy => conj_mem_centralizer hg hy
 
 theorem engine_full {p : ℕ} {K B A : Subgroup X} (h : EngineHyp p K B A)
     (hc : ∃ a ∈ A, a ≠ 1 ∧ ∀ w ∈ Subgroup.normalizer (K : Set X), Nat.Coprime p (orderOf w) →
@@ -340,9 +326,9 @@ theorem engine_full {p : ℕ} {K B A : Subgroup X} (h : EngineHyp p K B A)
   have haB : a ∈ B := h.sub haA
   have hap : a ^ p = 1 := h.elem.2 a haB
   have haN : a ∈ Subgroup.normalizer (S0 : Set X) :=
-    mem_normalizer_inf (hBS haB) (mem_normalizer_centralizer (h.norm haB))
+    mem_normalizer_inf_of_mem (hBS haB) (mem_normalizer_centralizer_of (h.norm haB))
   have hwN : w ∈ Subgroup.normalizer (S0 : Set X) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hw) (mem_normalizer_centralizer (hSK hw))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hw) (mem_normalizer_centralizer_of (hSK hw))
   have hu : w * a * w⁻¹ * a⁻¹ ∈ S0 := by
     refine ⟨?_, ((mem_commModC.1 (hcomm hw)).2 a haB)⟩
     have h1 : a * w⁻¹ * a⁻¹ ∈ S := by
@@ -380,8 +366,8 @@ theorem engine_full {p : ℕ} {K B A : Subgroup X} (h : EngineHyp p K B A)
       have : c * b * c⁻¹ * b⁻¹ = c * (b * c⁻¹ * b⁻¹) := by group
       rw [this]
       exact Subgroup.mul_mem _ hcS0.2
-        (conj_mem_centralizer (h.norm hb) (Subgroup.inv_mem _ hcS0.2))
-    have h2 := conj_mem_centralizer (hSK hw) h1
+        (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (h.norm hb) (Subgroup.inv_mem _ hcS0.2))
+    have h2 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSK hw) h1
     have e : w * c * b * (w * c)⁻¹ * b⁻¹ =
         (w * (c * b * c⁻¹ * b⁻¹) * w⁻¹) * (w * b * w⁻¹ * b⁻¹) := by group
     rw [e]

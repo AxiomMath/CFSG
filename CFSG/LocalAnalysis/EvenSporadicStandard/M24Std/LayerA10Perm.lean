@@ -72,7 +72,7 @@ theorem exists_perm_sq_eq_one_of_mulAut_alternatingGroup (hn : n = 5 ∨ 7 ≤ n
     (f : MulAut (alternatingGroup (Fin n))) (hf : f * f = 1) :
     ∃ σ : Perm (Fin n), σ ^ 2 = 1 ∧
       ∀ g : alternatingGroup (Fin n), (f g : Perm (Fin n)) = σ * g * σ⁻¹ := by
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hn f
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hn f
   refine ⟨σ, ?_, hσ⟩
   have hc : σ * σ ∈ centralizer (alternatingGroup (Fin n) : Set (Perm (Fin n))) := by
     rw [mem_centralizer_iff]

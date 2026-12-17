@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofTypes
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res5ProofGen
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,23 +18,6 @@ namespace Res5Types
 section Rigid
 
 variable {X : Type*} [Group X]
-
-theorem pow_apply_ne_of_cube {τ : MulAut X} {a : X} (h3 : (τ ^ 3) a = a) (h1 : τ a ≠ a)
-    (h2 : (τ ^ 2) a ≠ a) {n : ℕ} (hn : ¬ 3 ∣ n) : (τ ^ n) a ≠ a := by
-  have hk : ∀ m r : ℕ, (τ ^ (3 * m + r)) a = (τ ^ r) a := by
-    intro m r
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [show 3 * (m + 1) + r = 3 + (3 * m + r) by ring, pow_add, MulAut.mul_apply, ih]
-      rw [show (τ ^ 3) ((τ ^ r) a) = (τ ^ r) ((τ ^ 3) a) by
-        rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_add, ← pow_add, add_comm], h3]
-  have hn' : n = 3 * (n / 3) + n % 3 := (Nat.div_add_mod n 3).symm
-  have hr : n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rw [hn', hk]
-  rcases hr with hr | hr <;> rw [hr]
-  · simpa using h1
-  · exact h2
 
 theorem fix_klein {τ : MulAut X} {n : ℕ} (hn : ¬ 3 ∣ n) (hτn : τ ^ n = 1) {a b t : X}
     (haa : a * a = 1) (hbb : b * b = 1) (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1)
@@ -57,7 +41,7 @@ theorem fix_klein {τ : MulAut X} {n : ℕ} (hn : ¬ 3 ∣ n) (hτn : τ ^ n = 1
     have hpow3 : (τ ^ 3) a = a := by
       rw [pow_succ, MulAut.mul_apply, h, pow_two, MulAut.mul_apply, h3, h2]
     have hfix : (τ ^ n) a = a := by rw [hτn, MulAut.one_apply]
-    refine pow_apply_ne_of_cube hpow3 (by rw [h]; exact hne.symm) ?_ hn hfix
+    refine pow_apply_ne hpow3 (by rw [h]; exact hne.symm) ?_ hn hfix
     rw [hpow2]
     intro h'
     apply hb1
@@ -76,7 +60,7 @@ theorem fix_klein {τ : MulAut X} {n : ℕ} (hn : ¬ 3 ∣ n) (hτn : τ ^ n = 1
     have hpow3 : (τ ^ 3) a = a := by
       rw [pow_succ, MulAut.mul_apply, h, pow_two, MulAut.mul_apply, h2, h3]
     have hfix : (τ ^ n) a = a := by rw [hτn, MulAut.one_apply]
-    refine pow_apply_ne_of_cube hpow3 ?_ (by rw [hpow2]; exact hne.symm) hn hfix
+    refine pow_apply_ne hpow3 ?_ (by rw [hpow2]; exact hne.symm) hn hfix
     rw [h]
     intro h'
     apply hb1
@@ -117,7 +101,7 @@ theorem map_theta_centralizer_eq [Finite X] {τ : MulAut X} {e : X} (he : τ e =
         τ.toMonoidHom =
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({e} : Set X)) := by
   rw [Sec6.map_inSubgroup_theta_of_injective τ.toMonoidHom τ.injective,
-    CFSG.RankThree.PartTwo.map_centralizer_singleton τ e, he]
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv τ e, he]
 
 end Rigid
 
@@ -305,7 +289,7 @@ theorem typesOne_of_model {Γ : Type*} [Group Γ] [Finite Γ]
   have hθβ : d.bar (thetaC142 A (lB A) c (alpha142 A (lB A) c β hβ.1)) =
       (V i).map φ'.symm.toMonoidHom := by
     rw [(d.thetaC_bar β hβ).2, ← hθV i, ← hβi,
-      ← CFSG.RankThree.PartTwo.map_centralizer_singleton φ',
+      ← Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ',
       ← Sec6.map_inSubgroup_theta_of_injective φ'.toMonoidHom φ'.injective, Subgroup.map_map,
       hid, Subgroup.map_id]
   have hQbV : Qb = (V i).map φ'.symm.toMonoidHom := by

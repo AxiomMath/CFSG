@@ -58,11 +58,11 @@ theorem gfr2_data (h183 : Lemma512Ns.Input18_3) [IsSimpleGroup G]
   have hLle : L ≤ GLAPLayer 3 (Cen b) := le_sSup hL
   have hLayer_le : ∀ X : Subgroup G, GLAPLayer 3 X ≤ X := fun X => sSup_le fun K hK => hK.1
   have hLsn : CFSG.Open.IsSubnormal L (GLAPLayer 3 (Cen b)) :=
-    isSubnormal_of_le_of_le hL.2.1 hLle (hLayer_le _)
+    Quasithin.A3.subnormal_of_le_of_le hL.2.1 hLle (hLayer_le _)
   have hHsnM : CFSG.Open.IsSubnormal (L ⊓ Cen a) (GLAPLayer 3 (Cen b) ⊓ Cen a) :=
-    isSubnormal_inf hLsn (Cen a)
+    IsSubnormal.inf hLsn (Cen a)
   have hJsnM : CFSG.Open.IsSubnormal J (GLAPLayer 3 (Cen b) ⊓ Cen a) :=
-    isSubnormal_trans' hJ.2.1 hHsnM
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ.2.1 hHsnM
   have hJM : GLAPComponent 3 (GLAPLayer 3 (Cen b) ⊓ Cen a) J :=
     glaPComponent_up hp hJ (inf_le_inf_right _ hLle) hJsnM
   have hJMle : J ≤ GLAPLayer 3 (GLAPLayer 3 (Cen b) ⊓ Cen a) := le_sSup hJM
@@ -73,7 +73,7 @@ theorem gfr2_data (h183 : Lemma512Ns.Input18_3) [IsSimpleGroup G]
   have h3' := h3 hbC
   set K : Subgroup G := conjHull a J with hKdef
   have hKsn : CFSG.Open.IsSubnormal K (Cen a) := hK.2.1
-  have hKC : K ≤ Cen a := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_le' hKsn
+  have hKC : K ≤ Cen a := LocalAnalysis.GLTheoremA.I142N.isSubnormal_le hKsn
   set K' : Subgroup (CBarOf a) := barX 3 (Cen a) K with hK'
   let ψ : ↥K →* CBarOf a :=
     (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(Cen a))).comp (Subgroup.inclusion hKC)
@@ -132,7 +132,7 @@ theorem gfr2_data (h183 : Lemma512Ns.Input18_3) [IsSimpleGroup G]
   have hqJ : CFSG.Open.IsQuasisimple (barOf 3 J) :=
     (isQuasisimple_barX_iff hp hJ.2.1).1 hJ.2.2.1.2.2
   have hqJ' : CFSG.Open.IsQuasisimple (barOf 3 J') :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hqJ
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hqJ
   have hJ'H : GLAPComponent 3 H J' := gfr2_glaPComponent_of_layer hJ'comp hqJ'
   have hker : ∀ S : Subgroup (barOf 3 K), Nat.Coprime 3 (Nat.card ↥(S ⊓ Φ.ker)) := by
     intro S

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SYMB.ProdCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,41 +88,6 @@ theorem mem_closure_pair_of_commute_involutions {a b g : G} (hab : a * b = b * a
     · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hb)))
     · exact Or.inr (Or.inr (Or.inr (inv_eq_of_mul_eq_one_right habab)))
 
-theorem eq_of_mem_zpowers_of_orderOf_eq_two {a b : G} (ha : orderOf a = 2) (hb : b ∈ zpowers a)
-    (hb1 : b ≠ 1) : b = a := by
-  have h2 : (orderOf a : ℤ) = 2 := by rw [ha]; rfl
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have hk' : a ^ (k % 2) = b := by
-    rw [← hk, ← h2]
-    exact zpow_mod_orderOf a k
-  have hmod : k % 2 = 0 ∨ k % 2 = 1 := by omega
-  rcases hmod with h | h
-  · rw [h, zpow_zero] at hk'
-    exact absurd hk'.symm hb1
-  · rw [h, zpow_one] at hk'
-    exact hk'.symm
-
-theorem card_centralizer_conj (u c : G) :
-    Nat.card ↥(centralizer ({c * u * c⁻¹} : Set G)) = Nat.card ↥(centralizer ({u} : Set G)) := by
-  have hmap : (centralizer ({u} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * u * c⁻¹} : Set G) := by
-    ext z
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-    simp only [Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      calc
-        z * (c * u * c⁻¹) = c * ((c⁻¹ * z * c) * u) * c⁻¹ := by group
-        _ = c * (u * (c⁻¹ * z * c)) * c⁻¹ := by rw [h]
-        _ = (c * u * c⁻¹) * z := by group
-    · intro h
-      calc
-        (c⁻¹ * z * c) * u = c⁻¹ * (z * (c * u * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * u * c⁻¹) * z) * c := by rw [h]
-        _ = u * (c⁻¹ * z * c) := by group
-  rw [← hmap]
-  exact Subgroup.card_map_of_injective (MulAut.conj c).injective
-
 theorem card_mul_card_dvd_of_commute {A B C : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hinf : A ⊓ B = ⊥) (hA : A ≤ C) (hB : B ≤ C) :
     Nat.card ↥A * Nat.card ↥B ∣ Nat.card ↥C := by
@@ -134,60 +100,17 @@ end Involutions
 
 section OddCore
 
-theorem map_oddCore_le_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.oddCore A).map e.toMonoidHom ≤ CFSG.oddCore B := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  apply le_sSup
-  refine ⟨hN.1.map e.toMonoidHom e.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective e.injective]
-  exact hN.2
-
-theorem map_oddCore_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.oddCore A).map e.toMonoidHom = CFSG.oddCore B := by
-  refine le_antisymm (map_oddCore_le_mulEquiv e) fun x hx => ?_
-  rw [Subgroup.mem_map_equiv]
-  exact map_oddCore_le_mulEquiv e.symm (Subgroup.mem_map_of_mem e.symm.toMonoidHom hx)
-
 end OddCore
 
 section Conj
 
 variable {G : Type} [Group G]
 
-theorem map_centralizer_conj (T : Subgroup G) (g : G) :
-    (centralizer (T : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ((T.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro w hw
-    obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hw
-    change (g * t * g⁻¹) * (g * x * g⁻¹) = (g * x * g⁻¹) * (g * t * g⁻¹)
-    calc (g * t * g⁻¹) * (g * x * g⁻¹)
-        = g * (t * x) * g⁻¹ := by group
-      _ = g * (x * t) * g⁻¹ := by rw [hx t ht]
-      _ = (g * x * g⁻¹) * (g * t * g⁻¹) := by group
-  · intro hz
-    rw [Subgroup.mem_map_equiv]
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    intro t ht
-    have h : (g * t * g⁻¹) * z = z * (g * t * g⁻¹) :=
-      hz (g * t * g⁻¹) (Subgroup.mem_map.2 ⟨t, ht, rfl⟩)
-    rw [MulAut.conj_symm_apply]
-    calc t * (g⁻¹ * z * g)
-        = g⁻¹ * ((g * t * g⁻¹) * z) * g := by group
-      _ = g⁻¹ * (z * (g * t * g⁻¹)) * g := by rw [h]
-      _ = (g⁻¹ * z * g) * t := by group
-
 theorem isCompIn_centralizer_map_conj {K T : Subgroup G}
     (h : IsCompIn K (centralizer (T : Set G))) (g : G) :
     IsCompIn (K.map (MulAut.conj g).toMonoidHom)
       (centralizer ((T.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) := by
-  rw [← map_centralizer_conj]
+  rw [← shapeConj_map_centralizer]
   exact Hyp.isCompIn_map_mulEquiv (MulAut.conj g) h
 
 theorem linkData_conj {K T₀ : Subgroup G} {s₀ g : G} (hg : g ∈ centralizer (K : Set G))

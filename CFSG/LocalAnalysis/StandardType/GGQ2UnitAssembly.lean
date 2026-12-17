@@ -113,7 +113,7 @@ theorem ker_unitDiffMap_le_cent (S : Finset (Fin N)) :
   intro v hv
   have h0 : ∀ i j : Fin N, UnitRaw.diffFun N i j v = 0 := by
     intro i j
-    rw [LinearMap.mem_ker, unitDiffMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.mem_ker, unitDiffMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.map_eq_zero_iff] at hv
     exact congrFun hv (i, j)
   obtain ⟨w, rfl⟩ := (UnitRaw.oneLine N).mkQ_surjective v

@@ -2,19 +2,13 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFA5
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.Quasithin.Kleidman.F204
 
 open Subgroup
-
-private lemma card_alt5_sixty : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  have hP : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    rfl
-  omega
 
 theorem alt5_index_ge_five_of_ne_top (H : Subgroup (alternatingGroup (Fin 5))) (hH : H ≠ ⊤) :
     5 ≤ H.index := by
@@ -26,7 +20,7 @@ theorem alt5_index_ge_five_of_ne_top (H : Subgroup (alternatingGroup (Fin 5))) (
       exact Subgroup.card_subgroup_dvd_card
         (MulAction.toPermHom (alternatingGroup (Fin 5))
           ((alternatingGroup (Fin 5)) ⧸ H)).range
-    rw [h, Subgroup.index_bot, card_alt5_sixty] at hdvd
+    rw [h, Subgroup.index_bot, card_alternatingGroup_fin_five] at hdvd
     by_contra hlt
     rw [not_le] at hlt
     generalize hn : H.index = n at hdvd hlt
@@ -49,7 +43,7 @@ theorem klein_sq_one {K : Subgroup (alternatingGroup (Fin 5))} (hK : Nat.card K 
     have := congrArg Subtype.val h4
     simpa using this
   rw [← sq]
-  exact alt5_no_order_four a h4'
+  exact sq_eq_one_of_pow_four_alternating_five a h4'
 
 theorem klein_commute {K : Subgroup (alternatingGroup (Fin 5))} (hsq : ∀ a ∈ K, a * a = 1)
     {a b : alternatingGroup (Fin 5)} (ha : a ∈ K) (hb : b ∈ K) : a * b = b * a := by
@@ -127,7 +121,7 @@ theorem klein_sup_eq_top {K₁ K₂ : Subgroup (alternatingGroup (Fin 5))} (h₁
   by_contra hne_top
   have hi := alt5_index_ge_five_of_ne_top _ hne_top
   have hprod := Subgroup.card_mul_index (K₁ ⊔ K₂)
-  rw [card_alt5_sixty] at hprod
+  rw [card_alternatingGroup_fin_five] at hprod
   linarith [Nat.mul_le_mul hcard16 hi]
 
 end CFSG.Quasithin.Kleidman.F204

@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviBorel
 import CFSG.LocalAnalysis.AGLEmbedding.BlockOutNine
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIV
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIbThreeLift
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_elemAbelian_le_of_map_of_coprime (hρ : Function.Surjective ρ)
     {E : Subgroup X} (hEJ : E ≤ J.map ρ) (hE : IsElemAbelian 3 E) :
     ∃ E' : Subgroup Y, E' ≤ J ∧ IsElemAbelian 3 E' ∧ Nat.card E' = Nat.card E := by
   obtain ⟨U, hUE, hU, hUm⟩ :=
-    exists_isPGroup_three_map_eq hρ (isPGroup_three_of_isElemAbelian_three hE)
+    exists_isPGroup_three_map_eq hρ (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hE)
   have hUJ : U ≤ J := hUE.trans ((Subgroup.comap_mono hEJ).trans
     (by rw [Subgroup.comap_map_eq, sup_eq_left.2 hkJ]))
   have hinj : ∀ x ∈ U, ρ x = 1 → x = 1 := fun x hx h1 =>
@@ -71,7 +72,7 @@ theorem kFactUnitaryParabolicThreeRank : KFactUnitaryParabolicThreeRank := by
   simp only at hdr
   subst hdr
   have hc := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two hq
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_two hq
   rw [hp, hf] at hc
   set ρ : Y →* Y ⧸ Subgroup.center Y := QuotientGroup.mk' (Subgroup.center Y) with hρdef
   have hρ : Function.Surjective ρ := QuotientGroup.mk'_surjective _
@@ -80,11 +81,11 @@ theorem kFactUnitaryParabolicThreeRank : KFactUnitaryParabolicThreeRank := by
   have hkJ : ρ.ker ≤ J := by
     rw [hkerρ]
     exact (Subgroup.center_le_normalizer _).trans hNJ
-  obtain ⟨S, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨S, rfl⟩ := Quasithin.wj_sylow_of_top hT
   obtain ⟨hT₁, hN₁, hJ₁, hperf₁⟩ := map_overgroup_of_central hρ hkerρ.le S hNJ hJ hperf
-  obtain ⟨S₁, hS₁⟩ := exists_sylow_of_isSylowTwoOf_top hT₁
+  obtain ⟨S₁, hS₁⟩ := Quasithin.wj_sylow_of_top hT₁
   rw [← hS₁] at hN₁ hJ₁
-  have hX : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_centerQuotient_eq_bot hY
+  have hX : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hY
   obtain ⟨⟨-, -, hn, hne⟩, F, hF, hFfin, hcard, ⟨e'⟩⟩ := hc
   have := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (f := 1 * 2)
@@ -103,7 +104,7 @@ theorem kFactUnitaryParabolicThreeRank : KFactUnitaryParabolicThreeRank := by
       obtain rfl : r = 5 := by omega
       have hEm : Nat.card (E.map ρ) = 27 := by
         rw [card_map_eq_of_isPGroup_three_of_coprime hcop
-          (isPGroup_three_of_isElemAbelian_three hE), hE27]
+          (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hE), hE27]
         norm_num
       have h27 : 27 ∣ Nat.card (J.map ρ) :=
         hEm ▸ Subgroup.card_dvd_of_le (Subgroup.map_mono hEJ)
@@ -122,14 +123,14 @@ theorem kFactUnitaryParabolicThreeRank : KFactUnitaryParabolicThreeRank := by
           fun t ht => ?_⟩
         have h3 := hQ.pow_eq_one_of_mem_iSup ht
         rwa [hcard] at h3
-      have hTe := isElemAbelian_map_of_isElemAbelian π' hT0
+      have hTe := RankThree.PartTwo.Sec13.F135Last.r3_isElemAbelian_map π' hT0
       have hTc := pow_four_le_card_map_torus_su hcard hn12 hQ.ker_central
       obtain ⟨E', hE'J, hE', hE'c⟩ := exists_elemAbelian_le_of_map_of_coprime hρ hcop hkJ hTJ hTe
-      obtain ⟨j, hj⟩ := (isPGroup_three_of_isElemAbelian_three hTe).exists_card_eq
+      obtain ⟨j, hj⟩ := (HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hTe).exists_card_eq
       have h4 : 4 ≤ j := by
         rw [hj] at hTc
         exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hTc
-      have := le_pRank_of_elemAbelian_le (by norm_num) hE'J hE' (hE'c.trans hj)
+      have := SectionRank.le_pRank (by norm_num) hE'J hE' (hE'c.trans hj)
       omega
   ·
     have hodd' : ¬Even (r + 1) := Nat.not_even_iff_odd.2 hodd

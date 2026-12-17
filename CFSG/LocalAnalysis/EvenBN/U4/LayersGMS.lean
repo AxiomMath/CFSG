@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersTuple
 public import CFSG.LocalAnalysis.EvenBN.GMS.StrongClosure
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,49 +24,9 @@ section SubgroupOf
 
 variable {G : Type*} [Group G] {H A B : Subgroup G}
 
-theorem centralizer_subgroupOf (hA : A ≤ H) :
-    centralizer (A.subgroupOf H : Set H) = (centralizer (A : Set G)).subgroupOf H := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx a ha
-    exact congrArg Subtype.val (hx ⟨a, hA ha⟩ (mem_subgroupOf.2 ha))
-  · intro hx a ha
-    exact Subtype.ext (hx a (mem_subgroupOf.1 ha))
-
-theorem centralizer_singleton_subgroupOf {t : G} (ht : t ∈ H) :
-    centralizer ({⟨t, ht⟩} : Set H) = (centralizer ({t} : Set G)).subgroupOf H := by
-  ext x
-  rw [mem_subgroupOf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    commute_iff_eq, commute_iff_eq, Subtype.ext_iff]
-  rfl
-
-theorem normalizer_subgroupOf' (hA : A ≤ H) :
-    normalizer (A.subgroupOf H : Set H) = (normalizer (A : Set G)).subgroupOf H :=
-  (subgroupOf_normalizer_eq hA).symm
-
-theorem inf_subgroupOf' : A.subgroupOf H ⊓ B.subgroupOf H = (A ⊓ B).subgroupOf H :=
-  (comap_inf _ _ _).symm
-
-theorem map_subtype_subgroupOf (hA : A ≤ H) : (A.subgroupOf H).map H.subtype = A := by
-  rw [subgroupOf_map_subtype, inf_eq_left.2 hA]
-
-theorem card_subgroupOf_of_le (hA : A ≤ H) : Nat.card (A.subgroupOf H) = Nat.card A :=
-  Nat.card_congr (subgroupOfEquivOfLe hA).toEquiv
-
-theorem zpowers_mk_eq {t : G} (ht : t ∈ H) :
-    zpowers (⟨t, ht⟩ : H) = (zpowers t).subgroupOf H := by
-  ext x
-  rw [mem_subgroupOf, mem_zpowers_iff, mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
 theorem isSylowOf_subgroupOf [Finite G] {p : ℕ} [Fact p.Prime] (hA : A ≤ H) (hB : B ≤ H)
     (h : IsSylowOf p A B) : IsSylowOf p (A.subgroupOf H) (B.subgroupOf H) :=
-  (isSylowOf_map_subtype_iff H).1 (by rwa [map_subtype_subgroupOf hA, map_subtype_subgroupOf hB])
+  (isSylowOf_map_subtype_iff H).1 (by rwa [map_subgroupOf_eq hA, map_subgroupOf_eq hB])
 
 theorem existsUnique_subgroupOf_iff {D : Subgroup G} (hD : D ≤ H) (P : G → Prop) :
     (∃! d : D.subgroupOf H, P ((d : H) : G)) ↔ ∃! d : D, P d := by
@@ -90,13 +58,6 @@ theorem map_closure_commutator_subgroupOf {V : Subgroup G} (hV : V ≤ H) {t : G
       by simp⟩
 
 end SubgroupOf
-
-theorem isQuasisimple_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  refine ⟨CFSG.ComponentClassification.Helpers.commutator_eq_top X hnab, ?_⟩
-  exact ((QuotientGroup.congr (center X) ⊥ (MulEquiv.refl X) (by
-    rw [CFSG.ComponentClassification.Helpers.center_eq_bot X hnab]
-    exact map_bot _)).trans (QuotientGroup.quotientBot (G := X))).isSimpleGroup
 
 theorem not_normal_of_isSylowOf_zpowers {X : Type*} [Group X] [Finite X] {A : Subgroup X}
     {t : X} (ht2 : orderOf t = 2) (ht : t ∈ centralizer (A : Set X))
@@ -152,13 +113,13 @@ theorem isQuasisimple_sl2 (hS : Setting h L η t Q T) :
     have := hS.four_le
     nlinarith
   have := GMSK.sl2_isSimpleGroup (CharTwo.two_eq_zero (R := K)) h4
-  exact isQuasisimple_of_isSimpleGroup GMSK.sl2_exists_mul_ne
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple exists_mul_ne_SL_two
 
 theorem mem_normalizer_N1_subgroupOf (hS : Setting h L η t Q T) {x : miyamotoH1G h L η t}
     (hx : (x : G) * t = t * x) :
     x ∈ normalizer (((miyamotoN1G h L η).subgroupOf (miyamotoH1G h L η t) :
       Subgroup (miyamotoH1G h L η t)) : Set (miyamotoH1G h L η t)) := by
-  rw [normalizer_subgroupOf' hS.N1G_le_H1, mem_subgroupOf]
+  rw [normalizer_subgroupOf hS.N1G_le_H1, mem_subgroupOf]
   exact hS.mem_normalizer_N1_of_mem_H1 (mem_centralizer_singleton_iff.2 hx) x.2
 
 theorem gmsLinearLocalApplication_tupleOne (hS : Setting h L η t Q T) :
@@ -179,10 +140,10 @@ theorem gmsLinearLocalApplication_tupleOne (hS : Setting h L η t Q T) :
   have hWH : W ≤ H := hS.W_le_H1
   have hDH : miyamotoDG h L η ≤ H := hS.DG_le_N1G.trans hNH
   have hCt : centralizer ({tH} : Set H) = (centralizer ({t} : Set G)).subgroupOf H :=
-    centralizer_singleton_subgroupOf hS.t_mem_H1
+    StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hS.t_mem_H1
   have hCA : centralizer (((miyamotoN1G h L η).subgroupOf H : Subgroup H) : Set H) =
       (H ⊓ centralizer (miyamotoN1G h L η : Set G)).subgroupOf H := by
-    rw [centralizer_subgroupOf hNH, inf_subgroupOf_left]
+    rw [subgroupOf_centralizer_eq hNH, inf_subgroupOf_left]
   have hzt : zpowers tH = (zpowers t).subgroupOf H := zpowers_mk_eq hS.t_mem_H1
   have htH2 : orderOf tH = 2 := by rw [htHdef, Subgroup.orderOf_mk, hS.t_two]
   have hsyl : IsSylowOf 2 (zpowers tH)
@@ -212,7 +173,7 @@ theorem gmsLinearLocalApplication_tupleOne (hS : Setting h L η t Q T) :
   ·
     have hstd := CFSG.ComponentClassification.AS81.Sec2Quot.standardComponentIsStandard_of_sylow
       (M := (miyamotoN1G h L η).subgroupOf H) (R := zpowers tH)
-      (CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      (Open.IsQuasisimple.of_mulEquiv
         ((subgroupOfEquivOfLe hNH).trans e) hS.isQuasisimple_sl2) hsyl
       (fun hb => by
         have := mem_zpowers tH
@@ -285,38 +246,38 @@ theorem gmsLinearLocalApplication_tupleOne (hS : Setting h L η t Q T) :
     exact (isSylowOf_subgroupOf hUH hNH hS.isSylowOf_rootA_N1).exists_sylow_eq_subgroupOf
   ·
     have : CFSG.IsElementaryAbelian 2 W :=
-      isElementaryAbelian_two_of_forall (fun x hx y hy => hS.W_comm hx hy)
+      IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => hS.W_comm hx hy)
         fun x hx => hS.W_mul_self hx
     exact CFSG.IsElementaryAbelian.subgroupOf hWH
   ·
-    rw [card_subgroupOf_of_le hWH, hS.card_W]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hWH, hS.card_W]
     ring
   ·
-    rw [normalizer_subgroupOf' hWH, mem_subgroupOf]
+    rw [normalizer_subgroupOf hWH, mem_subgroupOf]
     exact hS.t_mem_normalizer_W
   ·
-    rw [inf_subgroupOf', hS.W_inf_N1]
+    rw [inf_subgroupOf_eq_subgroupOf_inf, hS.W_inf_N1]
   ·
-    rw [hCt, inf_subgroupOf', hS.W_inf_C]
+    rw [hCt, inf_subgroupOf_eq_subgroupOf_inf, hS.W_inf_C]
   ·
     apply map_injective H.subtype_injective
-    rw [map_closure_commutator_subgroupOf hWH hS.t_mem_H1, map_subtype_subgroupOf hUH]
+    rw [map_closure_commutator_subgroupOf hWH hS.t_mem_H1, map_subgroupOf_eq hUH]
     exact hS.closure_commutator_W
   ·
-    rw [normalizer_subgroupOf' hUH, inf_subgroupOf']
+    rw [normalizer_subgroupOf hUH, inf_subgroupOf_eq_subgroupOf_inf]
     exact subgroupOf_mono _ (le_inf hS.DG_le_N1G hS.DG_le_normalizer_rootA)
   ·
     have := isCyclic_miyamotoDG h L η
     exact isCyclic_of_surjective (subgroupOfEquivOfLe hDH).symm.toMonoidHom
       (subgroupOfEquivOfLe hDH).symm.surjective
   ·
-    rw [card_subgroupOf_of_le hDH, card_miyamotoDG, ← pow_mul, mul_comm]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hDH, card_miyamotoDG, ← pow_mul, mul_comm]
   ·
-    rw [inf_subgroupOf', hS.DG_inf_rootA, bot_subgroupOf]
+    rw [inf_subgroupOf_eq_subgroupOf_inf, hS.DG_inf_rootA, bot_subgroupOf]
   ·
-    rw [← subgroupOf_sup hUH hDH, normalizer_subgroupOf' hUH, inf_subgroupOf', hS.rootA_sup_DG]
+    rw [← subgroupOf_sup hUH hDH, normalizer_subgroupOf hUH, inf_subgroupOf_eq_subgroupOf_inf, hS.rootA_sup_DG]
   ·
-    rw [normalizer_subgroupOf' hWH]
+    rw [normalizer_subgroupOf hWH]
     exact subgroupOf_mono _ hS.DG_le_normalizer_W
   ·
     rw [hCt]
@@ -343,15 +304,15 @@ theorem localFieldBound_tupleOne (hS : Setting h L η t Q T) :
       (⟨t, hS.t_mem_H1⟩ : miyamotoH1G h L η t) (2 * f) := by
   set H := miyamotoH1G h L η t with hHdef
   refine ⟨fun x hx => ?_, fun hf => absurd hf (by have := hS.two_le; omega)⟩
-  rw [centralizer_singleton_subgroupOf hS.t_mem_H1, mem_subgroupOf] at hx
+  rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hS.t_mem_H1, mem_subgroupOf] at hx
   obtain ⟨a, ha, c, hc, hac⟩ := hS.exists_sq_eq_mul_of_mem_H1 hx x.2
   have hcN : (⟨c, (mem_inf.1 hc).1⟩ : H) ∈
       centralizer (((miyamotoN1G h L η).subgroupOf H : Subgroup H) : Set H) := by
-    rw [centralizer_subgroupOf hS.N1G_le_H1, mem_subgroupOf]
+    rw [subgroupOf_centralizer_eq hS.N1G_le_H1, mem_subgroupOf]
     exact (mem_inf.1 hc).2
   have e : x ^ 2 = ⟨a, hS.N1G_le_H1 ha⟩ * ⟨c, (mem_inf.1 hc).1⟩ := Subtype.ext (by simpa using hac)
   rw [e]
-  exact mul_mem (mem_sup_left (mem_subgroupOf.2 ha)) (mem_sup_right hcN)
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.2 ha)) (Subgroup.mem_sup_right hcN)
 
 end Setting
 

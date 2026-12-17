@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympInner
 import CFSG.RankThree.PartOne.KC.SymplecticIsotypicFixed
 import CFSG.RankThree.PartOne.KC.PrimaryDecomposition
 import CFSG.LieType.Steinberg.CentralExt.PSpEvenMultiplier
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -54,14 +56,9 @@ theorem lieSEightSpInn_inner_image {T : Type*} [Group T] (π : G →* T) {A : Su
   have := congrArg π (h y hy)
   simpa only [map_mul, map_inv] using this
 
-theorem lieSEightSpInn_commutator_eq_top_of_equiv {X Y : Type*} [Group X] [Group Y]
-    (φ : X ≃* Y) (hX : commutator X = ⊤) : commutator Y = ⊤ := by
-  rw [← lieSEightSp_map_commutator_mulEquiv φ, hX, ← MonoidHom.range_eq_map,
-    MonoidHom.range_eq_top.2 φ.surjective]
-
 theorem lieSEightSpInn_commutator_self_of_equiv {A : Subgroup G} {X : Type*} [Group X]
     (φ : A ≃* X) (hX : commutator X = ⊤) : ⁅A, A⁆ = A := by
-  have h1 : commutator ↥A = ⊤ := lieSEightSpInn_commutator_eq_top_of_equiv φ.symm hX
+  have h1 : commutator ↥A = ⊤ := commutator_eq_top_of_mulEquiv φ.symm hX
   rw [← Subgroup.map_subtype_commutator A, h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 end Generic
@@ -98,7 +95,7 @@ theorem lieSEightSpInn_fixed_perfect (hK : Nat.card K = 8)
     by_cases hs2 : s = 1
     · subst hs2
       have hX := slFactorFacts_holds K 2 le_rfl (fun _ => by rw [hcardK]; norm_num)
-      exact lieSEightSpInn_commutator_eq_top_of_equiv
+      exact commutator_eq_top_of_mulEquiv
         (CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K) hX.perfect
     · have hne : (s, Fintype.card K) ≠ (2, 2) := by
         intro h
@@ -146,7 +143,7 @@ end Blocks
 theorem lieSEightSpInner_holds (hLO : LieOrderBridge) : LieSEightSpInner := by
   classical
   intro K _ _ hK x hx3 hx1 J hJ hT g hg
-  have : CharP K 2 := lieSEight_charP_two hK
+  have : CharP K 2 := charP_two_of_card_eight hK
   have := Fintype.ofFinite K
   have hK' : Nat.card K = 2 ^ 3 := by rw [hK]; norm_num
   obtain ⟨xt, rfl⟩ := SymplecticHigher.proj_surjective x
@@ -157,7 +154,7 @@ theorem lieSEightSpInner_holds (hLO : LieOrderBridge) : LieSEightSpInner := by
     have h1 : z ∈ (SymplecticFlag.proj 4 K).ker := hz
     rw [SymplecticHigher.ker_proj] at h1
     have h2 := SymplecticHigher.spScalars_le_center h1
-    rw [CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two 4] at h2
+    rw [RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 4] at h2
     exact h2
   have hxt3 : xt ^ 3 = 1 := hinj _ (by rw [map_pow]; exact hx3)
   have hxt1 : xt ≠ 1 := fun h => hx1 (by rw [h, map_one])

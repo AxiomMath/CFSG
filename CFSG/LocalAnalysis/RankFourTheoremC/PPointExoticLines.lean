@@ -7,6 +7,12 @@ import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
 import CFSG.RankThree.PartOne.HNB.Tools
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -30,7 +36,7 @@ theorem card_le_mul_card_map_conjNormal {X : Type} [Group X] [Finite X] {p : ℕ
       intro x y hxy
       exact Subtype.ext (Subtype.ext (congrArg (Subtype.val : D → X) hxy))
     have : IsCyclic ψ.ker := isCyclic_of_injective κ hκ
-    exact card_le_of_isCyclic_of_pow_eq_one hp.pos fun x =>
+    exact card_le_of_isCyclic hp.pos fun x =>
       Subtype.ext (Subtype.ext (hE.2 _ x.1.2))
   have hmap : E.map φ = ψ.range := by
     rw [hψ, MonoidHom.range_comp, Subgroup.range_subtype]
@@ -227,7 +233,7 @@ theorem false_of_bad_conj_line_of_lemma32At [Fact p.Prime] (hp2 : p ≠ 2) (hS :
   have hQM : Q ≤ M := inf_le_left.trans hPM
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hMT₀ : M ≤ normalizer (T₀ : Set G) := le_normalizer_pCoreOf_two M
+  have hMT₀ : M ≤ normalizer (T₀ : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   obtain ⟨y, hyQ, hyc, hyp, hyx⟩ := h32.central
   have hxp : x ^ p = 1 := by rw [← h.elem.2.1]; exact pow_orderOf_eq_one x
   have hyp' : y ^ p = 1 := by rw [← hyp]; exact pow_orderOf_eq_one y
@@ -236,7 +242,7 @@ theorem false_of_bad_conj_line_of_lemma32At [Fact p.Prime] (hp2 : p ≠ 2) (hS :
   have hxy : x * y = y * x := hyc x hxQ
   have hA₂el : IsElemAbelian p A₂ := by
     refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p
-      (isElemAbelian_zpowers hxp) (isElemAbelian_zpowers hyp') ?_
+      (GLTheoremA.idiag_elemAbelian_zpowers hxp) (GLTheoremA.idiag_elemAbelian_zpowers hyp') ?_
     rw [zpowers_le]
     refine mem_centralizer_iff.mpr fun b hb => ?_
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
@@ -266,12 +272,12 @@ theorem false_of_bad_conj_line_of_lemma32At [Fact p.Prime] (hp2 : p ≠ 2) (hS :
   set A : Subgroup G := T₀ ⊓ centralizer (L₀ : Set G) with hA
   set T : Subgroup G := ⁅A, D⁆ with hT
   have hEL : E ≤ centralizer (L₀ : Set G) := fun e he =>
-    mem_centralizer_iff.mpr fun l hl => commute_of_isElemAbelian hEel (hDE (hL₀D hl)) he
+    mem_centralizer_iff.mpr fun l hl => RankThreeUC.S15.tiPair_comm hEel (hDE (hL₀D hl)) he
   have hEA : E ≤ normalizer (A : Set G) := fun e he =>
-    mem_normalizer_inf' (hMT₀ (hEM he)) (mem_normalizer_centralizer_of_le (hEL he))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMT₀ (hEM he)) (p34_mem_normalizer_centralizer_of_le (hEL he))
   have hDA : D ≤ normalizer (A : Set G) := fun d hd => hEA (hDE hd)
   have hED : E ≤ normalizer (D : Set G) := fun e he => centralizer_le_normalizer D
-    (mem_centralizer_iff.mpr fun d hd => commute_of_isElemAbelian hEel (hDE hd) he)
+    (mem_centralizer_iff.mpr fun d hd => RankThreeUC.S15.tiPair_comm hEel (hDE hd) he)
   have hA2 : IsPGroup 2 A := hT₀2.to_le inf_le_left
   have hTA : T ≤ A := Subgroup.commutator_le.mpr fun a ha d hd => by
     have h1 := (mem_normalizer_iff.mp (hDA hd) a⁻¹).mp (A.inv_mem ha)
@@ -287,13 +293,13 @@ theorem false_of_bad_conj_line_of_lemma32At [Fact p.Prime] (hp2 : p ≠ 2) (hS :
       exact Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).mpr hp2)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hnil : Group.IsNilpotent A := hA2.isNilpotent
-    exact CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable D A hDA hcop
+    exact GL83.commutator_double_eq_self D A hDA hcop
       inferInstance
   have hT2 : IsPGroup 2 T := hA2.to_le hTA
   have hTL : T ≤ centralizer (L₀ : Set G) := hTA.trans inf_le_right
   have hET : E ≤ normalizer (T : Set G) := fun e he =>
-    mem_normalizer_commutator (hEA he) (hED he)
-  obtain ⟨k, hkE, hkL⟩ := exists_conj_to_sylow h.sylow hEp hEL hg
+    mem_normalizer_commutator_of_mem (hEA he) (hED he)
+  obtain ⟨k, hkE, hkL⟩ := RankThreeTheoremC.Generic49U3.u3f_exists_conj_to_sylow h.sylow hEp hEL hg
   set κ : G →* G := (MulAut.conj k).toMonoidHom with hκ
   have hκinj : Function.Injective κ := (MulAut.conj k).injective
   have hTsC : T.map κ ≤ C := by
@@ -349,7 +355,7 @@ theorem not_exists_conj_lines_of_lemma32At [Fact p.Prime] (hp2 : p ≠ 2) (hS : 
   have hDM : D ≤ M := (hDQ.trans inf_le_left).trans hPM
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 M
-  have hMT₀ : M ≤ normalizer (T₀ : Set G) := le_normalizer_pCoreOf_two M
+  have hMT₀ : M ≤ normalizer (T₀ : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hcop : p.Coprime (Nat.card T₀) := by
     obtain ⟨b, hb⟩ := hT₀2.exists_card_eq
     rw [hb]

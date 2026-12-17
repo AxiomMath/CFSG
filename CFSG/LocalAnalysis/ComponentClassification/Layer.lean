@@ -106,3 +106,145 @@ theorem layer_top (G : Type*) [Group G] : subgroup (subgroup G) = ⊤ := by
   rwa [hidentical] at hlift
 
 end CFSG.ComponentClassification.Layer
+
+end
+
+namespace CFSG.Quasithin.H13.I1277
+open CFSG.Open
+
+public theorem pcore_isPGroup {G : Type} [Group G] (H : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 H) := by
+  unfold pCoreOf
+  have hN : IsPGroup 2 ↥(CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup
+  exact hN.map H.subtype
+
+end CFSG.Quasithin.H13.I1277
+
+namespace CFSG.Quasithin.H13.K1262Two
+open CFSG.Open
+open Subgroup
+variable {X : Type} [Group X]
+
+end CFSG.Quasithin.H13.K1262Two
+
+namespace CFSG.ClassicalInvolution.Balance
+open CFSG.Open
+open CFSG.ComponentClassification
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem layer_eq_sup_sSup {Q : Subgroup X} (hQ : IsComponentOf Q ⊤) :
+    Layer.subgroup X = Q ⊔ sSup {R : Subgroup X | IsComponentOf R ⊤ ∧ R ≠ Q} := by
+  have hset : {R : Subgroup X | IsComponentOf R ⊤} =
+      insert Q {R : Subgroup X | IsComponentOf R ⊤ ∧ R ≠ Q} := by
+    ext R
+    by_cases hRQ : R = Q
+    · subst hRQ
+      simp [hQ]
+    · simp [hRQ]
+  rw [Layer.subgroup, hset, sSup_insert]
+
+end CFSG.ClassicalInvolution.Balance
+
+namespace CFSG.QuasithinUnique.I32
+open CFSG.ComponentClassification
+variable {Y : Type*} [Group Y] [Finite Y]
+
+public theorem _root_.CFSG.ClassicalInvolution.layer_le_normalizer_of_isComponentOf {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) :
+    Layer.subgroup Y ≤ Subgroup.normalizer (K : Set Y) :=
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (Layer.component_le hK)).mp
+    (Layer.normal_component hK)
+
+end CFSG.QuasithinUnique.I32
+
+namespace CFSG.RankThree.PartTwo.Late
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.RankThree.PartTwo.Late
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+open CFSG.Open
+variable {Y : Type} [Group Y] [Finite Y]
+
+public theorem nf5_comp_le_centralizer_pCore {L : Subgroup Y} (hL : IsComponentOf L ⊤) :
+    L ≤ Subgroup.centralizer (CFSG.pCore 5 Y : Set Y) := by
+  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
+  have hRn : (CFSG.pCore 5 Y).Normal := CFSG.pCore_normal
+  have : Group.IsNilpotent (CFSG.pCore 5 Y) := (CFSG.pCore_isPGroup (p := 5)).isNilpotent
+  have : Group.IsSolvable (CFSG.pCore 5 Y) := inferInstance
+  have hsub : IsSubnormal (CFSG.pCore 5 Y) ⊤ :=
+    IsSubnormal.of_mathlib hRn.isSubnormal
+  exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
+    (CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal L
+      (CFSG.pCore 5 Y) hL hsub)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input134
+
+public theorem _root_.CFSG.ASVolI.burnsideI25b_pCoreOf_isPGroup {G : Type} [Group G] (p : ℕ) (C : Subgroup G) :
+    IsPGroup p ↥(CFSG.Open.pCoreOf p C) := by
+  unfold CFSG.Open.pCoreOf
+  exact (CFSG.pCore_isPGroup (p := p) (G := ↥C)).map C.subtype
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input134
+
+namespace CFSG.Quasithin.L3Aut
+
+public theorem pCore_le_center_of_quasisimple {Γ : Type*} [Group Γ] [Finite Γ]
+    (hq : CFSG.Open.IsQuasisimple Γ) : CFSG.pCore 2 Γ ≤ Subgroup.center Γ := by
+  obtain ⟨hcomm, hsimple⟩ := hq
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set N := CFSG.pCore 2 Γ
+  set π := QuotientGroup.mk' (Subgroup.center Γ)
+  have hnorm : (N.map π).Normal :=
+    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
+  rcases hsimple.eq_bot_or_eq_top_of_normal (N.map π) with h | h
+  · intro x hx
+    have hmem : π x ∈ N.map π := ⟨x, hx, rfl⟩
+    rw [h, Subgroup.mem_bot] at hmem
+    exact (QuotientGroup.eq_one_iff x).mp hmem
+  · exfalso
+    have h2 : IsPGroup 2 (Γ ⧸ Subgroup.center Γ) := by
+      intro y
+      have hy : y ∈ N.map π := h ▸ Subgroup.mem_top y
+      obtain ⟨x, hx, rfl⟩ := hy
+      obtain ⟨n, hn⟩ := CFSG.pCore_isPGroup (p := 2) (G := Γ) ⟨x, hx⟩
+      refine ⟨n, ?_⟩
+      have hx1 : x ^ 2 ^ n = 1 := congrArg Subtype.val hn
+      rw [← map_pow, hx1, map_one]
+    have : Group.IsPerfect Γ := ⟨hcomm⟩
+    have := hsimple.toNontrivial
+    exact Group.IsPerfect.not_isNilpotent (Γ ⧸ Subgroup.center Γ) h2.isNilpotent
+
+end CFSG.Quasithin.L3Aut
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance
+
+public theorem pCore_le_center_of_isQuasisimple {p : ℕ} (hp : p.Prime) {Q : Type*} [Group Q] [Finite Q]
+    (hQ : CFSG.Open.IsQuasisimple Q) : CFSG.pCore p Q ≤ Subgroup.center Q := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hs : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
+  have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ
+  have hmap : ((CFSG.pCore p Q).map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
+    (CFSG.pCore_normal (p := p) (G := Q)).map _ (QuotientGroup.mk'_surjective _)
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
+    ((CFSG.pCore p Q).map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
+  · intro n hn
+    have : QuotientGroup.mk' (Subgroup.center Q) n ∈
+        (CFSG.pCore p Q).map (QuotientGroup.mk' (Subgroup.center Q)) := ⟨n, hn, rfl⟩
+    rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
+    exact this
+  · exfalso
+    have hpg := IsPGroup.map (CFSG.pCore_isPGroup (p := p) (G := Q)) (QuotientGroup.mk' (Subgroup.center Q))
+    rw [h] at hpg
+    have hpq : IsPGroup p (Q ⧸ Subgroup.center Q) := hpg.of_equiv Subgroup.topEquiv
+    have hnil : Group.IsNilpotent (Q ⧸ Subgroup.center Q) := hpq.isNilpotent
+    have hctr : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊤ :=
+      (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Q ⧸ Subgroup.center Q))).resolve_left
+        (Group.IsNilpotent.center_ne_bot _)
+    obtain ⟨a, b, hab⟩ := hnab
+    exact hab ((Subgroup.mem_center_iff.mp (hctr ▸ Subgroup.mem_top a)) b).symm
+
+end CFSG.HardMathSupport.Solomon.LocalBalance

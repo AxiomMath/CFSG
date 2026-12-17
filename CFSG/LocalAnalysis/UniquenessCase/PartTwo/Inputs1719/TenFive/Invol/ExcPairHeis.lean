@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.ExcHeis
 public import CFSG.LieType.AlgebraicGroups.RationalCentralizerCocycle
 import CFSG.Mathlib.Algebra.MapAdd
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -18,18 +19,7 @@ private lemma sign_pow {k : Type*} [Field k] {q : ℕ} (hq : Odd q) {s : k}
   · rw [h, one_pow]
   · rw [h, hq.neg_one_pow]
 
-private lemma sign_mul_cancel {k : Type*} [Field k] {sa sa' lam i : k}
-    (hsa : sa * sa = 1) (hsa' : sa' * sa' = 1) :
-    sa' * (sa * (lam * (sa * sa')) * i) = lam * i := by
-  have hκ : sa * sa' * (sa * sa') = 1 := by
-    calc sa * sa' * (sa * sa') = sa * sa * (sa' * sa') := by ring
-      _ = 1 := by rw [hsa, hsa', mul_one]
-  calc sa' * (sa * (lam * (sa * sa')) * i)
-      = sa' * sa * (sa * sa') * lam * i := by ring
-    _ = sa * sa' * (sa * sa') * lam * i := by rw [mul_comm sa' sa]
-    _ = lam * i := by rw [hκ, one_mul]
-
-private theorem commutator_mul_mul_of_comm {G : Type*} [Group G] {a a' b b' : G}
+public theorem commutator_mul_mul_of_comm {G : Type*} [Group G] {a a' b b' : G}
     (hab' : Commute a b') (ha'b : Commute a' b)
     (hza : Commute ⁅a', b'⁆ a) (hzb : Commute ⁅a', b'⁆ b) :
     ⁅a * a', b * b'⁆ = ⁅a', b'⁆ * ⁅a, b⁆ := by

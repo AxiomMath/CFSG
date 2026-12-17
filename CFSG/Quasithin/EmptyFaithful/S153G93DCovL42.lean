@@ -34,12 +34,6 @@ theorem covering : ∀ x : Fin 6 → ZMod 2, x ≠ 0 →
 theorem exists_moved : ∀ i : Fin 8, ∃ x : Fin 6 → ZMod 2, wedgeMat4 (covMat i) *ᵥ x ≠ x := by
   decide +kernel
 
-theorem det_eq_one_of_unit (M : Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :
-    (M : Matrix (Fin 4) (Fin 4) (ZMod 2)).det = 1 := by
-  have hu : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by decide
-  rw [← Matrix.GeneralLinearGroup.val_det_apply]
-  exact hu _
-
 @[expose] def covGL (i : Fin 8) : Matrix.GeneralLinearGroup (Fin 4) (ZMod 2) where
   val := covMat i
   inv := covMat i * covMat i

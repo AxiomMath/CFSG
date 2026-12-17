@@ -26,9 +26,6 @@ theorem bindX : tArr () = unpack 65 7 (XT 0) ∧ xArr = unpack 65 7 (XT 1) ∧ t
 theorem canonX {k : Nat} (hk : k < 5) : canonK 65 7 (mask 7) (65 * 7) (XT k) = true :=
   allN_spec kCanonX k hk
 
-theorem canonT' {i : Nat} (hi : i < 15600) : canonK 65 7 (mask 7) (65 * 7) (ME.T i) = true :=
-  canonT i (by rw [nums.2]; exact hi)
-
 theorem ptsList :
     (minusEnum ()).pts.toList = (List.range 15600).map fun i => unpack 65 7 (ME.T i) := by
   rw [minusEnum_pts]
@@ -66,22 +63,18 @@ theorem finRange_all (P : Nat) :
   rw [← cent_list, List.all_map]
   rfl
 
-theorem canonI : canonK 65 7 (mask 7) (65 * 7) (pidn 65 7) = true := by
-  rw [← Nat.eq_of_beq_eq_true kT0]
-  exact canonT' (by omega)
-
 theorem stab : MinusFrame.stabCheck (minusEnum ()) = true := by
   unfold MinusFrame.stabCheck
   dsimp only
   rw [allLt_iff, minusEnum_pts, Array.size_ofFn, nums.2, bindX.1]
   intro k hk
   rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
-  have hc := canonT' hk
+  have hc := KernelMinusL.canE hk
   change (!((List.finRange 15).all fun i : Fin 15 =>
       (unpack 65 7 (ME.T k))[centArr[(i : ℕ)]!]! == centArr[(i : ℕ)]!) ||
     eqA 65 (unpack 65 7 (ME.T k)) (idA 65) || eqA 65 (unpack 65 7 (ME.T k)) (unpack 65 7 (XT 0))) =
       true
-  rw [finRange_all, ← fixK_eq cent_lt, idA_eq kSz, eqA_unpack hc canonI,
+  rw [finRange_all, ← fixK_eq cent_lt, idA_eq kSz, eqA_unpack hc KernelMinusL.canI,
     eqA_unpack hc (canonX (by omega))]
   rcases stabK_spec kStab k hk with h | h | h
   · rw [h]
@@ -99,7 +92,7 @@ theorem card_hf : ∀ j ∈ List.range 15600,
       Nat.beq (pcomp 65 7 (mask 7) (ME.T j) (XT 0)) (pcomp 65 7 (mask 7) (XT 0) (ME.T j)) := by
   intro j hj
   have hX := canonX (k := 0) (by omega)
-  have hc := canonT' (List.mem_range.1 hj)
+  have hc := KernelMinusL.canE (List.mem_range.1 hj)
   simp only [Function.comp, commutesA]
   rw [compA_unpack hc hX, compA_unpack hX hc,
     eqA_unpack (canonK_pcomp hc hX) (canonK_pcomp hX hc)]

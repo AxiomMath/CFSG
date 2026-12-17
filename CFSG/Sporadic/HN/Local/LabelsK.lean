@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.HN.Local.Partitions
 public import CFSG.Certificates.Kernel.HNLocalSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -34,9 +35,6 @@ open Equiv Finset
     bAnd(Nat.beq (Nat.land s (Nat.shiftLeft 1 x)) 0,
       bForce (Nat.lor s (Nat.shiftLeft 1 x)) ih)) l
 
-theorem bAnd_tt {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem bForce_eq (y : ℕ) (k : ℕ → Bool) : bForce y k = k y := by
   cases y <;> rfl
 
@@ -64,7 +62,7 @@ theorem rec_all {n : ℕ} {f : ℕ → Bool}
   | zero => intro j hj; omega
   | succ n ih =>
     intro j hj
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
     · exact ih h2 j hj
     · exact h1
@@ -112,7 +110,7 @@ theorem popc_eq (m n : ℕ) : popc m n = ∑ j ∈ Finset.range n, bitN m j := b
 
 theorem canonB_sound {m : ℕ} (h : canonB m = true) :
     IsCanon (Finset.univ.filter fun i : Fin 12 => m.testBit i.val) := by
-  obtain ⟨h0, h6⟩ := bAnd_tt h
+  obtain ⟨h0, h6⟩ := KS.SporSch.Pf.band_t h
   refine ⟨?_, ?_⟩
   · rw [Finset.card_filter, Fin.sum_univ_eq_sum_range (fun j => if m.testBit j = true then 1 else 0)]
     simp only [ite_testBit]
@@ -126,43 +124,31 @@ theorem ltW_sound {l : List ℕ} (h : ltW l = true) : ∀ m ∈ l, m < 4096 := b
   | nil => intro m hm; simp at hm
   | cons x l ih =>
     intro m hm
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases List.mem_cons.1 hm with rfl | hm
     · rw [Nat.blt_eq] at h1
       exact h1
     · exact ih h2 m hm
-
-theorem land_shift_eq_zero {s x : ℕ} (h : Nat.land s (Nat.shiftLeft 1 x) = 0) :
-    s.testBit x = false := by
-  have e : s &&& 2 ^ x = 0 := by rw [← Nat.one_shiftLeft]; exact h
-  have := congrArg (fun t => t.testBit x) e
-  simp only [Nat.testBit_and, Nat.testBit_two_pow_self, Bool.and_true, Nat.zero_testBit] at this
-  exact this
-
-theorem testBit_lor_shift (s x y : ℕ) :
-    (Nat.lor s (Nat.shiftLeft 1 x)).testBit y = (s.testBit y || decide (x = y)) := by
-  have e : Nat.lor s (Nat.shiftLeft 1 x) = s ||| 2 ^ x := by rw [← Nat.one_shiftLeft]; rfl
-  rw [e, Nat.testBit_or, Nat.testBit_two_pow]
 
 theorem ndW_sound {l : List ℕ} : ∀ s, ndW l s = true → l.Nodup ∧ ∀ y ∈ l, s.testBit y = false := by
   induction l with
   | nil => intro s _; exact ⟨List.nodup_nil, fun y hy => by simp at hy⟩
   | cons x l ih =>
     intro s h
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     have h2' : ndW l (Nat.lor s (Nat.shiftLeft 1 x)) = true := by
       rw [bForce_eq] at h2
       exact h2
     obtain ⟨hnd, hy⟩ := ih _ h2'
-    have hx := land_shift_eq_zero (Nat.eq_of_beq_eq_true h1)
+    have hx := land_pow_eq_zero (Nat.eq_of_beq_eq_true h1)
     refine ⟨List.nodup_cons.2 ⟨fun hm => ?_, hnd⟩, fun y hm => ?_⟩
     · have := hy x hm
-      rw [testBit_lor_shift] at this
+      rw [KC.PcReach.testBit_lor_shift] at this
       simp at this
     · rcases List.mem_cons.1 hm with rfl | hm
       · exact hx
       · have := hy y hm
-        rw [testBit_lor_shift] at this
+        rw [KC.PcReach.testBit_lor_shift] at this
         simp only [Bool.or_eq_false_iff] at this
         exact this.1
 
@@ -179,7 +165,7 @@ theorem ltB_sound {b : ℕ} {l : List ℕ} (h : ltB b l = true) : ∀ x ∈ l, x
   | nil => intro x hx; simp at hx
   | cons y l ih =>
     intro x hx
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases List.mem_cons.1 hx with rfl | hx
     · rw [Nat.blt_eq] at h1
       exact h1
@@ -236,8 +222,8 @@ theorem labAll_sound {L P : Array ℕ} {p : Perm (Fin 12)} {q : ℕ → ℕ}
     (h : labAllB L P q = true) (k : Fin 462) :
     (Finset.univ.filter fun i : Fin 12 => L[P[k.val]! % 462]!.testBit i.val) =
       canon ((Finset.univ.filter fun i : Fin 12 => L[k.val]!.testBit i.val).map p.toEmbedding) := by
-  obtain ⟨h1, h2⟩ := bAnd_tt h
-  obtain ⟨h2, h3⟩ := bAnd_tt h2
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
   rw [bForce_eq] at h3
   rw [bForce_eq] at h3
   have hc := CFSG.KS.HNLocal.allBelow_spec h3 k.val k.2 (by omega)
@@ -258,7 +244,7 @@ theorem labAll_sound {L P : Array ℕ} {p : Perm (Fin 12)} {q : ℕ → ℕ}
 
 theorem canonAll_sound {L : Array ℕ} (hL : L.size = 462) (h : canonAllB L = true) (k : Fin 462) :
     IsCanon (Finset.univ.filter fun i : Fin 12 => L[k.val]!.testBit i.val) := by
-  obtain ⟨h1, h2⟩ := bAnd_tt h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
   rw [bForce_eq] at h2
   have hc := CFSG.KS.HNLocal.allBelow_spec h2 k.val k.2 (by omega)
   have hLl : L.toList.length = 462 := by simpa using hL

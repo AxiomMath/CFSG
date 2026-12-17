@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldLinear
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -30,7 +31,7 @@ theorem matrix_core_lin {K : Type} [Field K] [Fintype K] [CharP K 2] {ι : Type}
   unfold ClCoreConcl
   have := Fact.mk hp
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  obtain ⟨a, ha⟩ := exists_pow_two_of_ringEquiv σ₀
+  obtain ⟨a, ha⟩ := exists_frobPow_eq σ₀
   have hσp : σ₀ ^ p = 1 := hσ₀ ▸ pow_orderOf_eq_one σ₀
   have hiter : ∀ k (c : K), (σ₀ ^ k) c = c ^ 2 ^ (a * k) := by
     intro k
@@ -180,7 +181,7 @@ theorem lin_commute_of_conjAut_commute {K : Type} [Field K] [Fintype K] [CharP K
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hh e he]
     group
   obtain ⟨κ, hκ⟩ :=
-    (ProjectivePlane.conjAut_eq_one_iff hd (h * e * h⁻¹ * e⁻¹)).mp hconj
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hd (h * e * h⁻¹ * e⁻¹)).mp hconj
   have hstep : h * e * h⁻¹ = Matrix.GeneralLinearGroup.scalar (Fin d) κ * e := by
     rw [← hκ]
     group
@@ -537,7 +538,7 @@ theorem lin_sat_translate {K : Type} [Field K] [Fintype K] [CharP K 2] {d p : �
   have hker : conjAut d K (z * x⁻¹) = 1 := by
     rw [map_mul, map_inv, hzx]
     group
-  obtain ⟨c, hc⟩ := (ProjectivePlane.conjAut_eq_one_iff hd (z * x⁻¹)).mp hker
+  obtain ⟨c, hc⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hd (z * x⁻¹)).mp hker
   have hzc : z = GeneralLinearGroup.scalar (Fin d) c * x := by
     rw [← hc]; group
   have hy_eq : y = GeneralLinearGroup.scalar (Fin d) (μ⁻¹ * c) * x := by

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -24,7 +26,7 @@ instance oResidual_normal (p : ℕ) (X : Type*) [Group X] : (oResidual p X).Norm
     | mem x hx =>
       apply Subgroup.subset_closure
       change Nat.Coprime (orderOf (g * x * g⁻¹)) p
-      have h := orderOf_conj g⁻¹ x
+      have h := orderOf_conj_inv g⁻¹ x
       rw [inv_inv] at h
       rw [h]
       exact hx
@@ -48,33 +50,6 @@ theorem oResidual_le_ker_of_isPGroup {p : ℕ} [Fact p.Prime] {H : Type*} [Group
     rw [hk]
     exact (Nat.Coprime.symm hx).pow_left k
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop dvd_rfl (orderOf_map_dvd f x))
-
-theorem isPGroup_quotient_of_oResidual_le [Finite X] {p : ℕ} [hp : Fact p.Prime]
-    (L : Subgroup X) [L.Normal] (hL : oResidual p X ≤ L) : IsPGroup p (X ⧸ L) := by
-  intro q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  obtain ⟨a, m, hm, hord⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos x).ne' p hp.out.one_lt.ne'
-  refine ⟨a, ?_⟩
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-  apply hL
-  apply Subgroup.subset_closure
-  change Nat.Coprime (orderOf (x ^ p ^ a)) p
-  rw [orderOf_pow_of_dvd (pow_ne_zero a hp.out.ne_zero) (Dvd.intro _ hord.symm), hord,
-    Nat.mul_div_cancel_left m (pow_pos hp.out.pos a)]
-  exact (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp.out).mpr hm))
-
-theorem map_mk_eq_top_of_isPGroup [Finite X] {p : ℕ} [Fact p.Prime] (P : Sylow p X)
-    (L : Subgroup X) [L.Normal] (hL : IsPGroup p (X ⧸ L)) :
-    (P : Subgroup X).map (QuotientGroup.mk' L) = ⊤ := by
-  obtain ⟨k, hk⟩ := hL.index ((P : Subgroup X).map (QuotientGroup.mk' L))
-  have hdvd := Subgroup.index_map_dvd (P : Subgroup X) (QuotientGroup.mk'_surjective L)
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact P.not_dvd_index ((dvd_pow_self p hk0).trans hdvd)
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.index_eq_one.mp hk
 
 end Residual
 

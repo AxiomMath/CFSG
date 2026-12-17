@@ -7,6 +7,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernBridge
 public import CFSG.LocalAnalysis.WeakClosure81.W18T189FourSteps
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

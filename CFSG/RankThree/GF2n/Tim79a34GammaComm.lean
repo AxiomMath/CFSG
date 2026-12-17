@@ -45,7 +45,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -58,7 +57,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -75,11 +73,8 @@ public import CFSG.RankThree.GF2n.Tim79aSec34Centre
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -172,7 +167,7 @@ theorem P_le_xOf (h11a : Lemma11aStatement) (cfg : GCfg M V Q P H Φ ψ a T) : P
 
 theorem psi_smul_a_mem_VW (cfg : GCfg M V Q P H Φ ψ a T) (k : GaloisField 2 1) :
     ψG (k • a) ∈ V ⊓ wOf V H := by
-  rcases twl_gf2 k with rfl | rfl
+  rcases gf2_eq_zero_or_one k with rfl | rfl
   · rw [zero_smul, psi_zero]
     exact Subgroup.one_mem _
   · rw [one_smul]
@@ -449,7 +444,7 @@ theorem comm_mem_VW_of_centralizes (h11a : Lemma11aStatement) (h11b : Lemma11bSt
     exact ⟨k1 + k2 + spForm b (toVec ψ ⁅s (prAB a b (toVec ψ ⁅p, ψG b⁆)), c⁆) -
       μ * spForm b (toVec ψ ⁅p, ψG b⁆), by
         linear_combination (norm := module) hk1 + hDs + hk2 - μ • hEp⟩
-  rcases twl_gf2 μ with hμ0 | hμ1
+  rcases gf2_eq_zero_or_one μ with hμ0 | hμ1
   · obtain ⟨k, hk⟩ := hDE p hp
     rw [hμ0, zero_smul, zero_add] at hk
     exact mem_VW_of_toVec cfg (hD p hp).2 hk

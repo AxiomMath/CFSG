@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81XUSupp
 public import CFSG.RankThree.GF2n.Smith81.S81XUCard
 public import CFSG.RankThree.GF2n.Smith81.S81XUFive
 public import CFSG.RankThree.GF2n.Smith81.S81XCore
+import CFSG.Mathlib.LinearAlgebra.ExteriorPower.Basic
 
 public section
 
@@ -17,52 +18,15 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
   CFSG.RankThree.GF2n.Smith81.U6Cube CFSG.RankThree.GF2n.Smith81.A5Cube
   CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.ClassicalGroups.Unitary
 
-theorem u6_iotaMulti_ne_zero_of_li {F : Type} [Field F] {v : Fin 3 → Fin 6 → F}
-    (h : LinearIndependent F v) : exteriorPower.ιMulti F 3 v ≠ 0 := by
-  have hinj : LinearMap.ker (Fintype.linearCombination F v) = ⊥ :=
-    LinearMap.ker_eq_bot.mpr (LinearIndependent.fintypeLinearCombination_injective h)
-  obtain ⟨φ, hφ⟩ := LinearMap.exists_leftInverse_of_injective (Fintype.linearCombination F v) hinj
-  have hφv : ∀ j, φ (v j) = Pi.single j 1 := by
-    intro j
-    have := LinearMap.congr_fun hφ (Pi.single j 1)
-    simpa [Fintype.linearCombination_apply_single] using this
-  let Λ : (Fin 6 → F) [⋀^Fin 3]→ₗ[F] F :=
-    (Matrix.detRowAlternating : (Fin 3 → F) [⋀^Fin 3]→ₗ[F] F).compLinearMap φ
-  intro h0
-  have h1 : (exteriorPower.alternatingMapLinearEquiv Λ) (exteriorPower.ιMulti F 3 v) = Λ v :=
-    exteriorPower.alternatingMapLinearEquiv_apply_ιMulti Λ v
-  rw [h0, map_zero] at h1
-  have h2 : Λ v = 1 := by
-    show Matrix.det (Matrix.of fun j => φ (v j)) = 1
-    have : (Matrix.of fun j => φ (v j)) = (1 : Matrix (Fin 3) (Fin 3) F) := by
-      ext j i
-      rw [Matrix.of_apply, hφv j, Pi.single_apply, Matrix.one_apply]
-      simp [eq_comm]
-    rw [this, Matrix.det_one]
-  rw [h2] at h1
-  exact one_ne_zero h1.symm
-
 section Bridge2
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F} {ω : F}
-
-omit [Finite F] [CharP F 2] in
-theorem imgS0_mul' (H G : GL (Fin 6) F) :
-    imgS0 (H * G) = (imgS0 G).map (Matrix.mulVecLin (H : Matrix (Fin 6) (Fin 6) F)) := by
-  unfold imgS0
-  rw [← Submodule.map_comp, Units.val_mul, Matrix.mulVecLin_mul]
 
 omit [Finite F] [CharP F 2] in
 private theorem mulVecLin_injective (g : GL (Fin 6) F) :
     Function.Injective (Matrix.mulVecLin (g : Matrix (Fin 6) (Fin 6) F)) := by
   rw [Matrix.coe_mulVecLin]
   exact Matrix.mulVec_injective_iff_isUnit.2 g.isUnit
-
-omit [Finite F] [CharP F 2] in
-private theorem finrank_map_mulVecLin (g : GL (Fin 6) F) (X : Submodule F (Fin 6 → F)) :
-    Module.finrank F ↥(X.map (Matrix.mulVecLin (g : Matrix (Fin 6) (Fin 6) F))) =
-      Module.finrank F ↥X :=
-  (Submodule.equivMapOfInjective _ (mulVecLin_injective g) X).finrank_eq.symm
 
 omit [Finite F] in
 theorem kdimU_eq (hω : ω + σ ω = 1) (g : GL (Fin 6) F) :
@@ -74,17 +38,11 @@ theorem kdimU_eq (hω : ω + σ ω = 1) (g : GL (Fin 6) F) :
     group
   have h2 : (imgS0 (ucF σ hω g)).map (Matrix.mulVecLin (S : Matrix (Fin 6) (Fin 6) F)) =
       imgS0 (g * S) := by
-    rw [← imgS0_mul', h1]
+    rw [← A5Cube.a8_imgS0_mul, h1]
   have h3 : (S0 F).map (Matrix.mulVecLin (S : Matrix (Fin 6) (Fin 6) F)) = imgS0 S := rfl
   unfold kdimU
   rw [← finrank_map_mulVecLin S (imgS0 (ucF σ hω g) ⊓ S0 F),
     Submodule.map_inf _ (mulVecLin_injective S), h2, h3]
-
-omit [Finite F] in
-theorem u3_val_wact_p0 {K : Type} [Field K] {e : K ≃+* Fσ σ} (h : SUid σ 6) :
-    e3uVal (e3uWact σ e h (e3uP0 σ e)) = rho F (h : GL (Fin 6) F) (pt0 F) := by
-  rw [e3uWact_val]
-  rfl
 
 omit [Finite F] in
 theorem u6_not_mem_W0 {K : Type} [Field K] (hσ : IsUnitaryInvolution σ) (hω : ω + σ ω = 1)
@@ -95,8 +53,8 @@ theorem u6_not_mem_W0 {K : Type} [Field K] (hσ : IsUnitaryInvolution σ) (hω :
     ((CFSG.ClassicalGroups.Unitary.mem_SUid_iff σ).mp g.2).1
   have h1 : rho F (frameGL σ ω hω)⁻¹ (e3uVal (e3uWact σ e g (e3uP0 σ e))) =
       rho F (ucF σ hω (g : GL (Fin 6) F)) (p0 F) := by
-    rw [u3_val_wact_p0, rho_pt0_ucF hω (g : GL (Fin 6) F), ← rho_mul_apply, inv_mul_cancel,
-      rho_one]
+    rw [u6x_val_wact_p0, rho_pt0_ucF hω (g : GL (Fin 6) F), ← A5Cube.m5a_rho_mul_apply, inv_mul_cancel,
+      A5Cube.rho_one_scr]
     rfl
   have hc : ∀ I : Set.powersetCard (Fin 6) 3,
       2 ≤ (I.val.filter (fun i : Fin 6 => i.val % 2 = 1)).card →
@@ -123,14 +81,14 @@ theorem specialAt_wact_iff {K : Type} [Field K] (hσ : IsUnitaryInvolution σ) (
     · intro h0
       have h1 := betaU_apply e hσ.invol (e3uP0 σ e) (e3uWact σ e g (e3uP0 σ e))
       rw [h0, map_zero] at h1
-      rw [u3_val_wact_p0] at h1
+      rw [u6x_val_wact_p0] at h1
       exact h1.symm
     · intro h0
       apply e.injective
       apply Subtype.ext
       rw [map_zero]
       show ((e (betaU e hσ.invol (e3uP0 σ e) (e3uWact σ e g (e3uP0 σ e))) : Fσ σ) : F) = 0
-      rw [betaU_apply e hσ.invol, u3_val_wact_p0]
+      rw [betaU_apply e hσ.invol, u6x_val_wact_p0]
       exact h0
   constructor
   · rintro ⟨h0, hn⟩
@@ -154,7 +112,7 @@ theorem kdimU_inv_mul (hω : ω + σ ω = 1) (x y : SUid σ 6) :
   rw [kdimU_eq]
   rw [← finrank_map_mulVecLin (x : GL (Fin 6) F)
     (imgS0 (((x⁻¹ * y : SUid σ 6) : GL (Fin 6) F) * S) ⊓ imgS0 S),
-    Submodule.map_inf _ (mulVecLin_injective (x : GL (Fin 6) F)), ← imgS0_mul', ← imgS0_mul', e1]
+    Submodule.map_inf _ (mulVecLin_injective (x : GL (Fin 6) F)), ← A5Cube.a8_imgS0_mul, ← A5Cube.a8_imgS0_mul, e1]
 
 omit [Finite F] [CharP F 2] in
 theorem two_le_finrank_of_li {V : Type} [AddCommGroup V] [Module F V] [Module.Finite F V] {A : Submodule F V} {x y : V}
@@ -231,7 +189,7 @@ omit [Finite F] in
 theorem herm_Tg_zero (σ : F ≃+* F) (hω : ω + σ ω = 1) (g : SUid σ 6) {x y : Fin 6 → F}
     (hx : x ∈ imgS0 ((g : GL (Fin 6) F) * frameGL σ ω hω))
     (hy : y ∈ imgS0 ((g : GL (Fin 6) F) * frameGL σ ω hω)) : herm σ x y = 0 := by
-  rw [imgS0_mul'] at hx hy
+  rw [A5Cube.a8_imgS0_mul] at hx hy
   obtain ⟨x₀, hx₀, rfl⟩ := Submodule.mem_map.mp hx
   obtain ⟨y₀, hy₀, rfl⟩ := Submodule.mem_map.mp hy
   rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
@@ -245,7 +203,7 @@ theorem imgS0_su_eq_span (hω : ω + σ ω = 1) (h : SUid σ 6) {l : F} (hl : l 
     (h1 : ((h : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).mulVec (e3uT0Vec 1) = v 1)
     (h2 : ((h : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F).mulVec (e3uT0Vec 2) = v 2) :
     imgS0 ((h : GL (Fin 6) F) * frameGL σ ω hω) = Submodule.span F (Set.range v) := by
-  rw [imgS0_mul', imgS0_frame_eq_span, Submodule.map_span]
+  rw [A5Cube.a8_imgS0_mul, imgS0_frame_eq_span, Submodule.map_span]
   apply le_antisymm
   · refine Submodule.span_le.mpr ?_
     rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩

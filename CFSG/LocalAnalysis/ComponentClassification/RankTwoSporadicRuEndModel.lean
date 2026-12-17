@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicRuEndK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicRu
 public import CFSG.Certificates.Kernel.SporSch.SylowLab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -105,7 +106,7 @@ theorem ruEndFacts_of_K
     ⟨lab, hlt, hsig, s, hs, hcard, hfix⟩⟩ := h
   have hE := ruE0Sub_eq
   have hcases : ∀ e ∈ ruE0Sub, e = 1 ∨ e = ruEndE 0 ∨ e = ruEndE 1 ∨ e = ruEndE 0 * ruEndE 1 :=
-    fun e he => mem_closure_pair (he_sq 0 (by norm_num)) (he_sq 1 (by norm_num)) he_comm
+    fun e he => eq_of_mem_closure_pair (he_sq 0 (by norm_num)) (he_sq 1 (by norm_num)) he_comm
       (hE ▸ he)
   set bb := permOfArr 4060 b with hbb
   have hmem0 := ruA0_mem_ruE0Sub
@@ -132,7 +133,7 @@ theorem ruEndFacts_of_K
     rw [hE, MonoidHom.map_closure] at h1
     rw [hfa] at h1
     rw [hE] at he
-    refine commute_of_mem_closure ?_ he h1
+    refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ he h1
     rintro _ (rfl | rfl) _ ⟨_, (rfl | rfl), rfl⟩ <;> rw [hfa]
     · exact hbc 0 (by norm_num) 0 (by norm_num)
     · exact hbc 0 (by norm_num) 1 (by norm_num)

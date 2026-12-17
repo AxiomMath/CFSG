@@ -13,17 +13,6 @@ open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7DSmCommonAux_dFun_eq_zero_iff {n : ℕ} {ρ : ZMod 3} {h v : DV n}
-    (hh : dB ρ h h ≠ 0) : dFun ρ h v = 0 ↔ dB ρ h v = 0 := by
-  rw [dFun_apply]
-  constructor
-  · intro h0
-    rcases mul_eq_zero.mp h0 with h1 | h1
-    · exact absurd h1 (mul_ne_zero (by decide) hh)
-    · exact h1
-  · intro h0
-    simp [h0]
-
 private lemma hdRo7DSmCommonAux_fin_check :
     ∀ (ρ ρ' x a : ZMod 3), ρ ≠ 0 → ρ' ≠ 0 → x ≠ 0 → ρ ≠ ρ' →
       (ρ * x + a = 0 ↔ ρ' * x + a = 0) → a = 0 := by
@@ -51,8 +40,8 @@ private lemma hdRo7DSmCommonAux_sum_zero {n : ℕ} {H A : Subgroup (DGL n)}
     hrH hsH (dFun_self hr.1) (dFun_self hs.1)
     (fun v => dRefl_apply hr v) (fun v => dRefl_apply hs v)
   have hdB : dB ρ h (dAct σ c h') = 0 ↔ dB ρ' (dAct σ c h') h = 0 := by
-    rw [← hdRo7DSmCommonAux_dFun_eq_zero_iff hr.1, hzp,
-      hdRo7DSmCommonAux_dFun_eq_zero_iff hs.1]
+    rw [← hdRo7DSmNormAux_dFun_eq_zero_iff hr.1, hzp,
+      hdRo7DSmNormAux_dFun_eq_zero_iff hs.1]
   have hsymm0 : σ.symm 0 = 0 := by
     have h := Equiv.symm_apply_apply σ 0
     rwa [hd.1] at h

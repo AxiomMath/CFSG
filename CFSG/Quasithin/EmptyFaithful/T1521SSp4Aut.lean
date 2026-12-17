@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SSp4Act
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,18 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFour
 open CFSG.QuasithinUnique.Lin2.Five
 
 variable {F : Type} [Field F]
-
-omit [Field F] in
-theorem odd_two_pow_sub_one {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : Even (2 ^ m) := (Nat.even_pow' (by omega)).mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h2 odd_one
-
-theorem exists_unit_ne_one [Finite F] (h4 : 4 ≤ Nat.card F) : ∃ a : Fˣ, a ≠ 1 := by
-  have hcard : 1 < Nat.card Fˣ := by
-    rw [Nat.card_units]
-    omega
-  have : Nontrivial Fˣ := Finite.one_lt_card_iff_nontrivial.mp hcard
-  exact exists_ne (1 : Fˣ)
 
 theorem fix_family {G : Type*} [Group G] (β : MulAut G) (N : Subgroup G)
     (hfix : ∀ z ∈ N, Odd (orderOf z) → β z = z) (y : F → G)
@@ -75,7 +66,7 @@ theorem odd_orderOf_proj_torusHom {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card F = 2 
     rw [hs, map_one, map_one]
   have hodd : Odd (Nat.card Fˣ) := by
     rw [Nat.card_units, hK]
-    exact odd_two_pow_sub_one hn
+    exact odd_two_pow_sub_one' hn
   exact hodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one h1)
 
 theorem coords_of_torus_comm {b c d a : F} (s : Fin 2 → Fˣ)
@@ -97,9 +88,9 @@ theorem eq_one_of_fixes_odd_normalizer_unip {n : ℕ} (hn : 2 ≤ n) (hK : Nat.c
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨a, ha⟩ := exists_unit_ne_one (F := F) h4
+  obtain ⟨a, ha⟩ := exists_units_ne_one_of_four_le (F := F) h4
   have ha1 : (a : F) ≠ 1 := fun h => ha (Units.ext h)
-  have ha2 : (a : F) ^ 2 ≠ 1 := sq_ne_one_of_charTwo ha1
+  have ha2 : (a : F) ^ 2 ≠ 1 := sq_ne_one_of_ne_one ha1
   have hUN : projUnipotent 2 F ≤
       Subgroup.normalizer (projUnipotent 2 F : Set (StatedProj (StatedSp 2 F))) :=
     Subgroup.le_normalizer

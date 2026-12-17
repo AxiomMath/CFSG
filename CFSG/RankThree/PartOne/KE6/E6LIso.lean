@@ -14,31 +14,6 @@ section Generation
 
 variable {τ : Tag} {D : MinData τ} (hV : D.Valid) (k : Type*) [Field k]
 
-theorem minGroup_le_of_simple' {P : Subgroup (Module.End k (Fin D.d →₀ k))ˣ}
-    (hP : ∀ (i : Fin τ.rank) (c : k),
-      hV.xu k (Pi.single i 1) c ∈ P ∧ hV.xu k (-Pi.single i 1) c ∈ P) :
-    hV.minGroup k ≤ P := by
-  have hn : ∀ i, ((hV.nm k i : hV.minGroup k) : (Module.End k (Fin D.d →₀ k))ˣ) ∈ P := fun i =>
-    mul_mem (mul_mem (hP i _).1 (hP i _).2) (hP i _).1
-  have hx : ∀ γ, IsRoot τ γ → ∀ c : k, hV.xu k γ c ∈ P := by
-    intro γ hγ
-    induction hγ with
-    | basis j => exact fun c => (hP j c).1
-    | @reflect i v hv ih =>
-      intro c
-      obtain ⟨σ, hσ, h⟩ := hV.nm_conj_xm k hv i
-      have e : hV.xm k (reflect τ i v) c =
-          hV.nm k i * hV.xm k v (σ * c) * (hV.nm k i)⁻¹ := by
-        rw [h, ← mul_assoc, hσ.mul_self, one_mul]
-      have e' := congrArg (fun g : hV.minGroup k => (g : (Module.End k (Fin D.d →₀ k))ˣ)) e
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e'
-      change hV.xu k (reflect τ i v) c = _ at e'
-      rw [e']
-      exact mul_mem (mul_mem (hn i) (ih _)) (inv_mem (hn i))
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨γ, hγ, c, rfl⟩
-  exact hx γ hγ c
-
 end Generation
 
 section Injective
@@ -120,11 +95,11 @@ theorem m27ResMin_injective : Function.Injective (m27ResMin τ K) := by
   have h27 : ∀ a : Fin e6Data.d, torusRootChar h (m27Root τ a) = 1 := by
     intro a
     have hα := m27_isRoot (τ := τ) M27Ok.isE7E8 a
-    rw [← coeff_torus_mul_unitriangular' hhT huU hα, hgeq]
+    rw [← KD4T.coeff_torus_mul_unitriangular hhT huU hα, hgeq]
     have hv : rootVec τ K (m27Root τ a) = m27Emb τ K (Finsupp.single a 1) :=
       (m27Emb_basis a).symm
-    rw [hv, hgfix, ← hv, rootVec_eq_single_of_isRoot hα, Finsupp.single_eq_same]
-  have hh1 : h = 1 := eq_one_of_torusRootChar_single' hh (torusRootChar_single_eq_one hh h27)
+    rw [hv, hgfix, ← hv, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, Finsupp.single_eq_same]
+  have hh1 : h = 1 := KD4T.eq_one_of_torusRootChar_single hh (torusRootChar_single_eq_one hh h27)
   subst hh1
   rw [one_mul] at hgeq
   have hgu : g = ⟨u, huQ⟩ := Subtype.ext hgeq.symm
@@ -134,7 +109,7 @@ theorem m27ResMin_injective : Function.Injective (m27ResMin τ K) := by
 theorem m27ResMin_surjective : Function.Surjective (m27ResMin τ K) := by
   have hle : e6Data_valid.minGroup K ≤
       (m27ResMin τ K).range.map (e6Data_valid.minGroup K).subtype := by
-    refine minGroup_le_of_simple' e6Data_valid K fun i c => ⟨?_, ?_⟩
+    refine TauCetiBridge.Minuscule.minGroup_le_of_simple e6Data_valid K fun i c => ⟨?_, ?_⟩
     · exact ⟨_, ⟨⟨xUnit τ K (e6Idx i) c, xUnit_mem_subsystemGroup (e6Idx_mem_e6Set i) c⟩,
         m27ResMin_xUnit (τ := τ) (K := K) i c⟩, rfl⟩
     · exact ⟨_, ⟨⟨yUnit τ K (e6Idx i) c, yUnit_mem_subsystemGroup (e6Idx_mem_e6Set i) c⟩,

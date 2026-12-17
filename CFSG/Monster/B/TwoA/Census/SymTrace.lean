@@ -21,7 +21,7 @@ theorem trace_eq_add_of_isCompl {p q : Submodule ℚ E} (h : IsCompl p q) (f : E
     apply LinearMap.ext
     rintro ⟨x, y⟩
     apply e.injective
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply, LinearMap.prodMap_apply]
     rw [Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl', map_add]
     rfl
@@ -36,7 +36,7 @@ theorem trace_mapQ_of_isCompl {p q : Submodule ℚ E} (h : IsCompl p q) (f : E �
     apply LinearMap.ext
     intro x
     rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, Submodule.quotientEquivOfIsCompl_symm_apply,
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, Submodule.quotientEquivOfIsCompl_symm_apply,
       Submodule.mapQ_apply]
     have : (f x : E) = ((f.restrict hq x : q) : E) := rfl
     rw [this, Submodule.quotientEquivOfIsCompl_apply_mk_right]
@@ -168,7 +168,7 @@ theorem trace_eq_sum_pairs (f : Matrix n n ℚ →ₗ[ℚ] Matrix n n ℚ) :
     (Pi.basisFun ℚ (n × n)), LinearMap.toMatrix_eq_toMatrix', Matrix.trace]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [Matrix.diag_apply, LinearMap.toMatrix'_apply, LinearEquiv.conj_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, pairEquiv_symm_single,
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, pairEquiv_symm_single,
     pairEquiv_apply]
 
 theorem mul_single_mul_apply (g : Matrix n n ℚ) (i j a b : n) :

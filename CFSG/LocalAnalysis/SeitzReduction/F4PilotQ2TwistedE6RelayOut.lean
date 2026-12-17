@@ -73,7 +73,6 @@ public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.LieType.CurtisTits.Adjoint
 public import CFSG.RankThree.PartOne.AUTSL.OmegaFamily
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupLinearThreeFour
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
@@ -86,14 +85,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquali
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
 public import CFSG.LocalAnalysis.ComponentClassification.BlockPermutationSylowLifting
-public import CFSG.Sporadic.LyBase
 public import CFSG.GH74.Statements
-public import CFSG.Sporadic.Ly.CertificateBase
-public import Certificates.Certificate3085Base
-public import CFSG.ClassicalGroups
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.Sporadic.Ly.ActionBase
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
@@ -102,17 +96,14 @@ public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.LocalAnalysis.ComponentClassification.BlockNormalizerOrder
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.Sporadic.Fi24.SepSpec
 public import CFSG.Sporadic.HN.ConjSimple
 public import CFSG.RankThree.PartOne.AUTSL.SylowTrick
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.LocalAnalysis.ComponentClassification.KProper
 public import CFSG.Sporadic.Bridge.LyData
@@ -253,6 +244,9 @@ public import TauCeti.LinearAlgebra.QuadraticForm.Isometry
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 

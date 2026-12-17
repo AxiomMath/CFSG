@@ -18,30 +18,18 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} {T E : Subgr
 
 include h
 
-omit [Finite G] h in
-theorem E2_sub : E2 E t ⊆ E := fun _ he => he.1
-
-omit [Finite G] h in
-theorem E4_sub : E4 E t ⊆ E := fun _ he => he.1
-
 theorem E0_sub : ({1, t} : Set G) ⊆ E := by
   rintro e (rfl | rfl)
   · exact one_mem _
   · exact h.t_mem_E
-
-omit [Finite G] h in
-theorem mem_blk {s u : G} {C : Set G} : u ∈ blk s C ↔ ∃ e ∈ C, u = s * e := by
-  constructor
-  · rintro ⟨e, he, rfl⟩; exact ⟨e, he, rfl⟩
-  · rintro ⟨e, he, rfl⟩; exact ⟨e, he, rfl⟩
 
 theorem blk_disjoint {s₁ s₂ : G} (hs₁ : s₁ ∈ S) (hs₂ : s₂ ∈ S) (h1 : s₁⁻¹ * s₂ ≠ 1)
     (h2 : s₁⁻¹ * s₂ ≠ t) {C₁ C₂ : Set G} (hC₁ : C₁ ⊆ E) (hC₂ : C₂ ⊆ E) :
     Disjoint (blk s₁ C₁) (blk s₂ C₂) := by
   rw [Set.disjoint_left]
   rintro u hu hu'
-  obtain ⟨e₁, he₁, rfl⟩ := (mem_blk).1 hu
-  obtain ⟨e₂, he₂, he⟩ := (mem_blk).1 hu'
+  obtain ⟨e₁, he₁, rfl⟩ := (Hyp69.mem_blk).1 hu
+  obtain ⟨e₂, he₂, he⟩ := (Hyp69.mem_blk).1 hu'
   have h3 : s₁⁻¹ * s₂ = e₁ * e₂⁻¹ := by
     calc s₁⁻¹ * s₂ = s₁⁻¹ * (s₂ * e₂) * e₂⁻¹ := by group
       _ = s₁⁻¹ * (s₁ * e₁) * e₂⁻¹ := by rw [← he]
@@ -51,17 +39,6 @@ theorem blk_disjoint {s₁ s₂ : G} (hs₁ : s₁ ∈ S) (hs₂ : s₂ ∈ S) (
   rcases h.S_inf_E (mul_mem (inv_mem hs₁) hs₂) h4 with h5 | h5
   · exact h1 h5
   · exact h2 h5
-
-omit [Finite G] h in
-theorem blk_inter {s : G} {C₁ C₂ : Set G} : blk s C₁ ∩ blk s C₂ = blk s (C₁ ∩ C₂) := by
-  ext u
-  constructor
-  · rintro ⟨⟨e, he, rfl⟩, ⟨e', he', hee'⟩⟩
-    have : e = e' := mul_left_cancel hee'.symm
-    subst this
-    exact ⟨e, ⟨he, he'⟩, rfl⟩
-  · rintro ⟨e, ⟨he1, he2⟩, rfl⟩
-    exact ⟨⟨e, he1, rfl⟩, ⟨e, he2, rfl⟩⟩
 
 theorem exists_decomp {α : G} (hα : AlphaSpec S z t α) {u : G} (hu : u ∈ S ⊔ E) :
     ∃ e ∈ E, u = e ∨ u = z * e ∨ u = α * e ∨ u = (α * z) * e := by
@@ -124,16 +101,16 @@ theorem classify {α : G} (hα : AlphaSpec S z t α) {u : G} (hu : u ∈ S ⊔ E
     exact ⟨he, hu2, hu1, hut⟩
   · have hee := key z h.zS h.z_sq hc
     rcases split hee z hc with h1 | h1 | h1
-    · left; exact (OHyp69.mem_blk).2 ⟨e, Or.inl h1, hc⟩
-    · left; exact (OHyp69.mem_blk).2 ⟨e, Or.inr h1, hc⟩
-    · right; left; exact (OHyp69.mem_blk).2 ⟨e, h1, hc⟩
+    · left; exact (Hyp69.mem_blk).2 ⟨e, Or.inl h1, hc⟩
+    · left; exact (Hyp69.mem_blk).2 ⟨e, Or.inr h1, hc⟩
+    · right; left; exact (Hyp69.mem_blk).2 ⟨e, h1, hc⟩
   · have hee := key α hα.mem hα.sq hc
     rcases split hee α hc with h1 | h1 | h1
-    · right; right; left; exact (OHyp69.mem_blk).2 ⟨e, Or.inl h1, hc⟩
-    · right; right; left; exact (OHyp69.mem_blk).2 ⟨e, Or.inr h1, hc⟩
-    · right; right; right; left; exact (OHyp69.mem_blk).2 ⟨e, h1, hc⟩
+    · right; right; left; exact (Hyp69.mem_blk).2 ⟨e, Or.inl h1, hc⟩
+    · right; right; left; exact (Hyp69.mem_blk).2 ⟨e, Or.inr h1, hc⟩
+    · right; right; right; left; exact (Hyp69.mem_blk).2 ⟨e, h1, hc⟩
   · right; right; right; right; right
-    refine (OHyp69.mem_blk).2 ⟨e, ⟨he, ?_⟩, hc⟩
+    refine (Hyp69.mem_blk).2 ⟨e, ⟨he, ?_⟩, hc⟩
     have hs := h.alpha_z_mem hα
     have hcom : e * (α * z) = (α * z) * e := (h.S_comm_E _ hs e he).symm
     have h1 : t * (e * e) = 1 := by
@@ -159,7 +136,7 @@ theorem z_conj_alpha {α : G} (hα : AlphaSpec S z t α) : z * α * z⁻¹ = α 
     _ = α * t := hαt.symm
 
 theorem z_mem_M : z ∈ normalizer ((S ⊔ E : Subgroup G) : Set G) :=
-  le_normalizer (mem_sup_left h.zS)
+  le_normalizer (Subgroup.mem_sup_left h.zS)
 
 theorem dich_blk {s : G} (hs : s ∈ S) {C : Set G} (hC : C = E2 E t ∨ C = E4 E t) {O : Set G}
     (hO : ∀ m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G), ∀ u ∈ O, m * u * m⁻¹ ∈ O) :

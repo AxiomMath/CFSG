@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KF.F122F4
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPlaneRee
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.RankThree.PartTwo.Sec13.KF135Proof CFSG.LieType.SeitzGeneration CFSG.L
 
 theorem pow_four_sub_one_eq {Q : ℕ} (hQ : 1 ≤ Q) : Q ^ 4 - 1 = (Q - 1) * (Q + 1) * (Q ^ 2 + 1) := by
   have h2 : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ hQ
-  rw [show Q ^ 4 = (Q ^ 2) ^ 2 by ring, sq_sub_one_eq_mul h2, sq_sub_one_eq_mul hQ]
+  rw [show Q ^ 4 = (Q ^ 2) ^ 2 by ring, outerResidual_sq_sub_one h2, outerResidual_sq_sub_one hQ]
 
 
 theorem false_of_kF135Hyp_F4_of_not_E2 {S : Type} [Group S] [Finite S] {p : ℕ}

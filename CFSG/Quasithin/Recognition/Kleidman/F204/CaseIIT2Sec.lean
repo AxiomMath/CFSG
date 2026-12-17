@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Transv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,9 +29,6 @@ theorem mem_I {σ : MulAut A} {Y X : Subgroup A} {a : A} : a ∈ I σ Y X ↔ a 
 @[expose] noncomputable def idx (σ : MulAut A) (Y X : Subgroup A) : ℕ := (I σ Y X).relIndex Y
 
 variable [Finite A]
-
-theorem relIndex_ne_zero' (H K : Subgroup A) : H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex; exact Subgroup.index_ne_zero_of_finite
 
 theorem idx_ne_zero (σ : MulAut A) (Y X : Subgroup A) : idx σ Y X ≠ 0 :=
   relIndex_ne_zero' _ _
@@ -311,10 +311,6 @@ theorem four_le_idx_of_nonfix (h2 : ∀ a : A, a * a = 1) (φ : Γ →* alternat
         exact ⟨g0, hg0, x, hx, hxne⟩)
       exact this.trans (idx_mono_left _ hXY _)
 
-theorem orderOf_conj' (h g : Γ) : orderOf (h * g * h⁻¹) = orderOf g := by
-  have := orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective g
-  simpa [MulAut.conj_apply] using this
-
 variable (ρ) in
 @[expose] def Cfix : Subgroup A where
   carrier := {m | ∀ g : Γ, Odd (orderOf g) → ρ g m = m}
@@ -329,7 +325,7 @@ omit [Finite A] in
 theorem Cfix_ginv : GInv ρ (Cfix ρ) := by
   intro h m hm g hg
   have hoc : orderOf (h⁻¹ * g * h) = orderOf g := by
-    have := orderOf_conj' h⁻¹ g; simpa using this
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ g; simpa using this
   have h1 := hm (h⁻¹ * g * h) (by rw [hoc]; exact hg)
   have : ρ g (ρ h m) = ρ h (ρ (h⁻¹ * g * h) m) := by
     simp only [← MulAut.mul_apply, ← map_mul]; congr 2; group

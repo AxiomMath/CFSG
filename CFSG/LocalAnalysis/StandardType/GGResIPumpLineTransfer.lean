@@ -199,7 +199,7 @@ theorem ggPumpLineThreeInput_of_row
   have hKAX : LargeEvenLabelAll labX fun R _ I _ =>
       GGTorusAutNotDvdSCJ 3 labJ R I (T.rank + 1) T.bad :=
     ggPumpLineAutKnown_holds T labJ labX hJlab hΛX hrow hnotE6
-  obtain ⟨R, _, θ, I, F, hBsI, hP⟩ := exists_innerDiagDatum_of_labelAll hRig hinnX hΛX hhasX
+  obtain ⟨R, _, θ, I, F, hBsI, hP⟩ := exists_datum_of_label hRig hinnX hΛX hhasX
     hKAX hN
   have h3 : 3 ^ 3 ≤ Nat.card (ggGamma X hN).range := by
     rw [hγ]
@@ -217,7 +217,7 @@ theorem ggPumpLineThreeInput_of_row
   have hJcomp : IsComponentOf (J.subgroupOf X) (ggFixSub e) :=
     ggIsComponentOf_ggFixSub_normalizerMonoidHom hxN hcomp
   have hHasLabelJ : GGHasLabel labJ (↥(J.subgroupOf X) ⧸ Subgroup.center ↥(J.subgroupOf X)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJX).symm
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJX).symm
       (Subgroup.map_center_eq _)) hhasJ
   have hnot := hP ↥X (ggQuotHom θ) (ggQuotHom_surjective θ) (by rw [ker_ggQuotHom]) hperfX
     (ggGamma X hN).range hAb hAI h3 hγ.le hSelf ⟨e, he_mem, J.subgroupOf X, hJcomp, hHasLabelJ⟩
@@ -687,7 +687,7 @@ theorem GGResHyp.card_automizer_J_eq_symplectic_of_label
   have hoddAdd : Odd (2 ^ lab.n + 1) :=
     (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
   have hdiv : 3 ∣ 2 ^ lab.n - 1 ∨ 3 ∣ 2 ^ lab.n + 1 :=
-    ggThree_dvd_two_pow_sub_or_add lab.n
+    ltqS1_three_dvd lab.n
   have hTor : GGTorusTorData (ggTorMpm 3 lab) lab.rank
       (CartanMatrix.C lab.rank) (CoxeterMatrix.B lab.rank) J (ggGamma J hN).range := by
     by_cases hpq : 3 ∣ 2 ^ lab.n - 1
@@ -948,7 +948,7 @@ theorem GGResHyp.card_automizer_J_eq_E7_or_E8_of_label
   have hoddAdd : Odd (2 ^ lab.n + 1) :=
     (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
   have hdiv : 3 ∣ 2 ^ lab.n - 1 ∨ 3 ∣ 2 ^ lab.n + 1 :=
-    ggThree_dvd_two_pow_sub_or_add lab.n
+    ltqS1_three_dvd lab.n
   have hEnnLe : ggTorEnn 3 lab ≤ 1 := by
     unfold ggTorEnn
     split_ifs <;> norm_num
@@ -985,7 +985,7 @@ theorem GGResHyp.card_automizer_J_eq_E7_or_E8_of_label
         exact ⟨K, inferInstance, inferInstance, hK, hQ', by
           rw [hEnn]
           exact TableBExc.ggTorusLift_E7 (K := K) Nat.prime_three (by norm_num) hpq⟩
-      · have hplus : 3 ∣ 2 ^ n + 1 := (ggThree_dvd_two_pow_sub_or_add n).resolve_left hminus
+      · have hplus : 3 ∣ 2 ^ n + 1 := (ltqS1_three_dvd n).resolve_left hminus
         have hEnn : ggTorEnn 3 ⟨.E7, l, n⟩ = 1 := by simp [ggTorEnn, hplus]
         have hpq : 3 ∣ Nat.card K + 1 := by rw [hK]; exact hplus
         exact ⟨K, inferInstance, inferInstance, hK, hQ', by
@@ -1019,7 +1019,7 @@ theorem GGResHyp.card_automizer_J_eq_E7_or_E8_of_label
     have hOrd : Nat.card (ggAutomizer J Bs) = Nat.card (CoxeterMatrix.E₇).Group :=
       Nat.card_congr e.symm.toEquiv
     have hOrdE7 : Nat.card (ggAutomizer J Bs) = 2903040 := by
-      rw [card_coxeterE7_group] at hOrd
+      rw [OrthF3.ct_od2_card_coxeterE7] at hOrd
       exact hOrd
     exact ⟨lab, hlabLambda, Or.inl ⟨hE7, hOrdE7⟩⟩
   · have hWl : LargeEvenLabelAll lab (fun R _ I _ =>
@@ -1050,7 +1050,7 @@ theorem GGResHyp.card_automizer_J_eq_E7_or_E8_of_label
         exact ⟨K, inferInstance, inferInstance, hK, hQ', by
           rw [hEnn]
           exact TableBExc.ggTorusLift_E8 (K := K) Nat.prime_three (by norm_num) hpq⟩
-      · have hplus : 3 ∣ 2 ^ n + 1 := (ggThree_dvd_two_pow_sub_or_add n).resolve_left hminus
+      · have hplus : 3 ∣ 2 ^ n + 1 := (ltqS1_three_dvd n).resolve_left hminus
         have hEnn : ggTorEnn 3 ⟨.E8, l, n⟩ = 1 := by simp [ggTorEnn, hplus]
         have hpq : 3 ∣ Nat.card K + 1 := by rw [hK]; exact hplus
         exact ⟨K, inferInstance, inferInstance, hK, hQ', by
@@ -1084,7 +1084,7 @@ theorem GGResHyp.card_automizer_J_eq_E7_or_E8_of_label
     have hOrd : Nat.card (ggAutomizer J Bs) = Nat.card (CoxeterMatrix.E₈).Group :=
       Nat.card_congr e.symm.toEquiv
     have hOrdE8 : Nat.card (ggAutomizer J Bs) = 696729600 := by
-      rw [card_coxeterE8_group] at hOrd
+      rw [OrthF3.ct_od2_card_coxeterE8] at hOrd
       exact hOrd
     exact ⟨lab, hlabLambda, Or.inr ⟨hE8, hOrdE8⟩⟩
 
@@ -1254,7 +1254,7 @@ theorem GGResHyp.actual_J_not_D_high_or_twD_split_of_line
   have hoddAdd : Odd (2 ^ lab.n + 1) :=
     (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
   have hdiv : 3 ∣ 2 ^ lab.n - 1 ∨ 3 ∣ 2 ^ lab.n + 1 :=
-    ggThree_dvd_two_pow_sub_or_add lab.n
+    ltqS1_three_dvd lab.n
   have hodd : Odd (ggTorMpm 3 lab) := by
     unfold ggTorMpm
     split_ifs; assumption
@@ -1444,7 +1444,7 @@ theorem GGResHyp.actual_J_not_D_high_or_twD_nonsplit_of_line
   have hoddAdd : Odd (2 ^ lab.n + 1) :=
     (Nat.even_pow.mpr ⟨even_two, by omega⟩).add_one
   have hdiv : 3 ∣ 2 ^ lab.n - 1 ∨ 3 ∣ 2 ^ lab.n + 1 :=
-    ggThree_dvd_two_pow_sub_or_add lab.n
+    ltqS1_three_dvd lab.n
   have hodd : Odd (ggTorMpm 3 lab) := by
     unfold ggTorMpm
     split_ifs <;> assumption
@@ -2091,7 +2091,7 @@ theorem GGResHyp.not_of_e6ThreeWeylModel_of_lineJDatum
   have hcardCod : Nat.card (ggAutomizer (MulAut.conj : ↥J →* MulAut ↥J).range
       (ggGamma J hN).range) = 51840 := by
     rw [← Nat.card_congr h.automizerEquivWeyl.toEquiv]
-    exact NoOffExc.card_weyl_E6
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   have hle : Nat.card (ggAutomizer (MulAut.conj : ↥J →* MulAut ↥J).range
       (ggGamma J hN).range) ≤ Nat.card (ggAutomizer J Bs) :=
     Nat.card_le_card_of_surjective _ hsurj

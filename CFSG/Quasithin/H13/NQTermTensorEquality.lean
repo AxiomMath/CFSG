@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SteinbergCEIsotypicMultiplicity
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Normalizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2
 public import CFSG.Quasithin.H13.NQTermTransvectionSaturation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
@@ -12,14 +17,10 @@ namespace CFSG.Quasithin.H13.NQTerm
 open Module CFSG.QuasithinUnique.Setup.Family
 open scoped TensorProduct
 
-theorem natCard_GL32 : Nat.card GL32 = 168 := by
-  rw [Matrix.card_GL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
-
 theorem natCard_gl_of_finrank {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
     [FiniteDimensional (ZMod 2) U] (hU : finrank (ZMod 2) U = 3) :
     Nat.card (LinearMap.GeneralLinearGroup (ZMod 2) U) = 168 := by
-  rw [← natCard_GL32]
+  rw [← LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
   exact Nat.card_congr
     (Units.mapEquiv (LinearMap.toMatrixAlgEquiv (Module.finBasisOfFinrankEq (ZMod 2) U hU)
       ).toMulEquiv).toEquiv
@@ -81,7 +82,7 @@ theorem eq_zero_or_id_of_modIso {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
       apply LinearMap.ext
       intro x
       have h2 := LinearMap.congr_fun h0 (e.symm x)
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
         LinearMap.zero_apply] at h2
       rw [LinearMap.zero_apply, ← e.symm.map_eq_zero_iff]
       exact h2
@@ -89,7 +90,7 @@ theorem eq_zero_or_id_of_modIso {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
       apply LinearMap.ext
       intro x
       have h2 := LinearMap.congr_fun h1 (e.symm x)
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
         LinearMap.id_apply] at h2
       rw [LinearMap.id_apply]
       exact e.symm.injective h2
@@ -98,7 +99,7 @@ theorem eq_zero_or_id_of_modIso {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
     have h1 : e (repV g (e.symm (φ (e v)))) = ρ g (e (e.symm (φ (e v)))) := he g _
     have h2 : e (repV g v) = ρ g (e v) := he g v
     rw [LinearEquiv.apply_symm_apply] at h1
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [h2, hφ, ← h1, LinearEquiv.symm_apply_apply]
   · refine key e fun g v => ?_
     have hg : repV g = repDual (tauHom g) := by
@@ -107,7 +108,7 @@ theorem eq_zero_or_id_of_modIso {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
         ρ (tauHom g) (e (e.symm (φ (e v)))) := he _ _
     have h2 : e (repDual (tauHom g) v) = ρ (tauHom g) (e v) := he _ v
     rw [LinearEquiv.apply_symm_apply] at h1
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hg, h2, hφ, ← h1, LinearEquiv.symm_apply_apply]
 
 theorem exists_H32_mulEquiv {G : Type*} [Group G] {Y : Subgroup G} [Y.Normal]
@@ -220,10 +221,6 @@ variable {S : Type*} [AddCommGroup S] [Module (ZMod 2) S] {D : Subgroup (Module.
 
 end Res
 
-theorem card_eq_two_pow_finrank {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [Finite M] :
-    Nat.card M = 2 ^ finrank (ZMod 2) M :=
-  (FiniteField.pow_finrank_eq_natCard 2 M).symm
-
 theorem exists_irreducible_invariant {S : Type*} [AddCommGroup S] [Module (ZMod 2) S]
     [FiniteDimensional (ZMod 2) S] [Nontrivial S] (D : Subgroup (Module.End (ZMod 2) S)ˣ) :
     ∃ I : Submodule (ZMod 2) S, (∀ d ∈ D, ∀ v ∈ I, (d : Module.End (ZMod 2) S) v ∈ I) ∧
@@ -243,7 +240,7 @@ theorem exists_irreducible_invariant {S : Type*} [AddCommGroup S] [Module (ZMod 
     exact Nat.find_min' hex ⟨U, hUD, hU, rfl⟩
 
 theorem nontrivial_GL32 : Nontrivial GL32 :=
-  Finite.one_lt_card_iff_nontrivial.mp (by rw [natCard_GL32]; norm_num)
+  Finite.one_lt_card_iff_nontrivial.mp (by rw [LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]; norm_num)
 
 theorem lt_finrank_of_not_le {S : Type*} [AddCommGroup S] [Module (ZMod 2) S]
     [FiniteDimensional (ZMod 2) S] {D Y A : Subgroup (Module.End (ZMod 2) S)ˣ}
@@ -333,8 +330,8 @@ theorem lt_finrank_of_not_le {S : Type*} [AddCommGroup S] [Module (ZMod 2) S]
             (Submodule.mem_inf.mp v.2).2 _ ((hA'mem h).mp hh)))⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-  rw [hcardA', hfixA', ha, card_eq_two_pow_finrank (M := I),
-    card_eq_two_pow_finrank (M := ↥(I ⊓ C)), ← pow_add,
+  rw [hcardA', hfixA', ha, QuasithinUnique.ONan.natCard_space (V := I),
+    QuasithinUnique.ONan.natCard_space (V := ↥(I ⊓ C)), ← pow_add,
     Nat.pow_lt_pow_iff_right one_lt_two] at hFF
   exact hFF
 
@@ -523,7 +520,7 @@ theorem gl3_cases {S : Type*} [AddCommGroup S] [Module (ZMod 2) S]
 
 theorem eq_seven_of_dvd {s : ℕ} (hs : s.Prime) (hs5 : 5 ≤ s) (h : s * (s ^ 2 - 1) / 2 ∣ 168) :
     s = 7 := by
-  have h2 : 2 ∣ s ^ 2 - 1 := two_dvd_sq_sub_one_of_odd (hs.odd_of_ne_two (by omega))
+  have h2 : 2 ∣ s ^ 2 - 1 := two_dvd_sq_sub_one (hs.odd_of_ne_two (by omega))
   have h3 : s ∣ 168 := by
     refine Dvd.dvd.trans ?_ h
     rw [Nat.mul_div_assoc _ h2]
@@ -593,7 +590,7 @@ theorem eq_axisGroup_of_card_four {I : Type*} [AddCommGroup I] [Module (ZMod 2) 
       A = axisGroup f := by
   have : Finite I := Module.finite_of_finite (ZMod 2)
   have : Finite (LinearMap.GeneralLinearGroup (ZMod 2) I) :=
-    LocalAnalysis.CommutingFactor.finite_endUnits
+    finite_endUnits
   have hHtop : H < ⊤ := by
     rw [lt_top_iff_ne_top]
     intro h
@@ -615,7 +612,7 @@ theorem eq_axisGroup_of_card_four {I : Type*} [AddCommGroup I] [Module (ZMod 2) 
     intro v
     have hiff : f' v = 0 ↔ f v = 0 := by
       rw [← LinearMap.mem_ker, ← LinearMap.mem_ker, hf', hHker]
-    rcases zmod_two_cases (f' v) with h1 | h1 <;> rcases zmod_two_cases (f v) with h2 | h2
+    rcases zmod2_cases (f' v) with h1 | h1 <;> rcases zmod2_cases (f v) with h2 | h2
     · rw [h1, h2]
     · exact absurd (hiff.mp h1) (by rw [h2]; decide)
     · exact absurd (hiff.mpr h2) (by rw [h1]; decide)
@@ -656,7 +653,7 @@ theorem eq_axisGroup_of_card_four {I : Type*} [AddCommGroup I] [Module (ZMod 2) 
         abel
       rw [h5, map_add, hx₀, add_smul, one_smul] at h4
       have h6 : f u • u = 0 := by
-        have h7 := add_self_eq_zero_of_zmod_two u
+        have h7 := f2_add_self u
         calc f u • u = x₀ + u + (u + f u • u) - x₀ - (u + u) := by abel
           _ = 0 := by
             rw [← h4, h7]
@@ -677,7 +674,7 @@ theorem eq_axisGroup_of_card_four {I : Type*} [AddCommGroup I] [Module (ZMod 2) 
     · rintro ⟨g, u, hu, rfl⟩
       exact ⟨⟨u, LinearMap.mem_ker.mpr hu⟩, rfl⟩
   have hcardker : Nat.card (LinearMap.ker f) = 2 ^ 2 := by
-    rw [card_eq_two_pow_finrank, hHker, hH2]
+    rw [QuasithinUnique.ONan.natCard_space, hHker, hH2]
   refine ⟨f, hf0, hHker, hfuniq, Subgroup.eq_of_le_of_card_ge hmem ?_⟩
   exact ((hcardAx.trans hcardker).trans ((by norm_num : (2 : ℕ) ^ 2 = 4).trans hcard.symm)).le
 
@@ -771,7 +768,7 @@ theorem near_maximal_mixed_GL3_action_forces_the_nine_dimensional_tensor_equalit
       hXD hirr hDI hI0 hIirr
   have hr2' : 2 ≤ r := hr2 hX1 hXp
   have : Nontrivial I := Submodule.nontrivial_iff_ne_bot.mpr hI0
-  have : Finite (Module.End (ZMod 2) S)ˣ := LocalAnalysis.CommutingFactor.finite_endUnits
+  have : Finite (Module.End (ZMod 2) S)ˣ := finite_endUnits
   have hcodA := hcod A hAD
   set C := LocalAnalysis.CommutingFactor.fixedSub A
   have hcI : 1 ≤ finrank (ZMod 2) I - finrank (ZMod 2) ↥(I ⊓ C) := by
@@ -851,9 +848,9 @@ theorem near_maximal_mixed_GL3_action_forces_the_nine_dimensional_tensor_equalit
   obtain ⟨ρX, ρY, Φ, hρXinj, hρYinj, hρX, hρY, hres, hΦ, hΦX, hΦY⟩ :=
     exists_tensor_package hXD hDI hfaith hYD hbij hhinj
   have : Finite (LinearMap.GeneralLinearGroup (ZMod 2) (homD hDI)) :=
-    LocalAnalysis.CommutingFactor.finite_endUnits
+    finite_endUnits
   have : Finite (LinearMap.GeneralLinearGroup (ZMod 2) I) :=
-    LocalAnalysis.CommutingFactor.finite_endUnits
+    finite_endUnits
   have hcardX : Nat.card X = s * (s ^ 2 - 1) / 2 := by
     rw [Nat.card_congr eX.toEquiv, p2_card (by omega : s ≠ 2)]
   have hdvd : Nat.card X ∣ 168 := by
@@ -867,7 +864,7 @@ theorem near_maximal_mixed_GL3_action_forces_the_nine_dimensional_tensor_equalit
     Φ, hU3, hI3, hS9,
     hρXinj.bijective_of_nat_card_le ((natCard_gl_of_finrank hU3).trans hcardX7.symm).le,
     hρYinj.bijective_of_nat_card_le ((natCard_gl_of_finrank hI3).trans
-      (natCard_GL32.symm.trans (Nat.card_congr eY.toEquiv).symm)).le,
+      (LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL.symm.trans (Nat.card_congr eY.toEquiv).symm)).le,
     hρX, hρY, hΦ, hΦX, hΦY,
     ⟨Φ₀, fun y v => (congrArg Φ₀ (funext fun i => hres y (v i))).trans (hΦ₀ _ v)⟩,
     H, f, hH2, hf0, hHker, hfuniq, himage⟩

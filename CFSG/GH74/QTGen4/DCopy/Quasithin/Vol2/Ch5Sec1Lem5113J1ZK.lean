@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113J1Seven
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113Mod
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113J1ZKS331
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -23,12 +24,12 @@ theorem stmt5_1_13_type_j1_ZK_of_F4 (h37 : Vol2Native.A37ForSQTKCat)
 
   have hTH : IsSylowTwoOf T H := h.isSylowTwoOf m.hyp.hStar.1.1
   have hKT : oTwoUpper H ⊔ T = H := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact sup_twoResidual_eq hTH
   have hKZ : oTwoUpper H ≤ Subgroup.centralizer (Z : Set G) :=
     (m.lt.le.trans hcl.le).trans hKhZ
   have hHZ : H ≤ Subgroup.centralizer (Z : Set G) :=
-    hKT ▸ sup_le hKZ (Main513.T_le_centralizer_omega T)
+    hKT ▸ sup_le hKZ (A5.T_le_centralizer_omegaOneCenter T)
   exact h.false_of_seven_F4 h513 m.module m.nota.2.1 (m.inf_centralizer_eq_bot_F4 h432 hHZ) hyD hy1
     hy7 (hKhZ hyK)
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
 public import CFSG.Quasithin.H13.LinearOrders
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -40,14 +43,14 @@ theorem stmt12_5_1_of_elim125 (h1222 : Stmt12_2_2) (helim : Elim125) : Stmt12_5_
       ⟨m, hm5, hm8, ⟨φ, hφ, -⟩, -⟩ | ⟨-, φ, hφ, -⟩ | ⟨hU, -⟩ | ⟨-, hZ3, -, -⟩
   · have h := hQ.symm.trans (Nat.card_congr e'.toEquiv)
     rcases hn with rfl | rfl | rfl
-    · rw [card_sl_three_zmod_two] at h
+    · rw [E9P2.FinL3.card_sl3] at h
       omega
-    · rw [card_sl_four_zmod_two] at h
+    · rw [card_SL_four_two] at h
       omega
     · exact ⟨hc, hnat⟩
   · exfalso
     have h := hQ.symm.trans (Nat.card_congr e'.toEquiv)
-    rw [card_sl_three_zmod_two] at h
+    rw [E9P2.FinL3.card_sl3] at h
     omega
   · exact (helim G T L V ⟨hH, ⟨e⟩, hcard, hirr⟩).elim
   · exact (card_alternating_ne_five hm5 hm8
@@ -57,7 +60,7 @@ theorem stmt12_5_1_of_elim125 (h1222 : Stmt12_2_2) (helim : Elim125) : Stmt12_5_
     rw [nat_card_alternatingGroup, hQ] at hc7
     norm_num [Nat.factorial] at hc7
   · exfalso
-    rw [card_of_lieModel_psu_three_three hU] at hQ
+    rw [LieModel.card_psu_three_three hU] at hQ
     omega
   · exfalso
     rw [hZ, Subgroup.card_bot] at hZ3

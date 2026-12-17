@@ -2,42 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBFix
 public import CFSG.LocalAnalysis.StandardType.GGRCCaseIIBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem ggResI_mem_ggInduced_top {G : Type} [Group G] {L Bs K : Subgroup G}
-    {ψ : MulAut ↥Bs} (h : ψ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs) : ψ ∈ ggInduced ⊤ Bs := by
-  have hsub : ggAutomizer L Bs ⊔ ggAutomizer K Bs ≤ ggAutomizer ⊤ Bs := by
-    apply sup_le <;> apply Subgroup.closure_mono <;> rintro φ ⟨g, -, hgN, hg⟩ <;>
-      exact ⟨g, Subgroup.mem_top g, hgN, hg⟩
-  exact mem_ggAutomizer_iff.mp (hsub h)
-
-theorem ggResI_automizer_fix {G : Type} [Group G] {Bs X : Subgroup G} {z : G}
-    (hzBs : z ∈ Bs) (hXz : X ≤ Subgroup.centralizer ({z} : Set G)) :
-    ∀ φ ∈ ggAutomizer X Bs, φ ⟨z, hzBs⟩ = ⟨z, hzBs⟩ := by
-  intro φ hφ
-  obtain ⟨g, hgX, _, hφg⟩ := mem_ggAutomizer_iff.mp hφ
-  apply Subtype.ext
-  rw [hφg]
-  have hzg : z * g = g * z :=
-    (Subgroup.mem_centralizer_iff.mp (hXz hgX)) z (Set.mem_singleton z)
-  rw [← hzg]
-  group
-
-theorem ggResI_alpha_eq_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] {r : V ≃ₗ[ZMod p] V} {hv w : V}
-    {αv : Module.Dual (ZMod p) V} (hr : ∀ w, r w = w - αv w • hv) (h2 : αv hv = 2)
-    (hfix : r w = w) : αv w = 0 := by
-  have hne : hv ≠ 0 := by
-    rintro rfl
-    rw [map_zero] at h2
-    exact zmod_two_ne_zero hp2 h2.symm
-  rw [hr, sub_eq_self] at hfix
-  exact (smul_eq_zero.mp hfix).resolve_right hne
 
 theorem ggResI_sup_eq_closure {G : Type} [Group G] {Bs L K : Subgroup G} {Λ : Type} {b : Λ}
     {φ : Option Λ → MulAut ↥Bs}

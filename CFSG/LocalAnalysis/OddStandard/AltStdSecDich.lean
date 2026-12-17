@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,7 +22,7 @@ variable {X : Type} [Group X] [Finite X] {t : X} {A : Subgroup X} {m : ℕ}
 theorem isQuasisimple_cfsg_of_alt {Q : Type*} [Group Q] (hm : 5 ≤ m)
     (e : Q ≃* alternatingGroup (Fin m)) : CFSG.IsQuasisimple Q := by
   obtain ⟨hc, hs⟩ := isQuasisimple_of_alt hm e
-  have hz := center_eq_bot_of_alt (by omega) e
+  have hz := center_eq_bot_of_mulEquiv_alt (by omega) e
   have hquot : (Q ⧸ center Q) ≃* Q :=
     (QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot
   refine ⟨⟨hc⟩, hs, ?_⟩
@@ -46,11 +48,6 @@ section Main
 
 variable {X : Type} [Group X] [Finite X] {t : X} {A : Subgroup X} {m : ℕ}
 
-omit [Finite X] in
-theorem center_layer_le_fitting :
-    (center (CFSG.layer X)).map (CFSG.layer X).subtype ≤ CFSG.fittingSubgroup X :=
-  CFSG.WholeGroup.center_layer_le_fittingSubgroup
-
 theorem section_dichotomy (hO : CFSG.oddCore X = ⊥) (h : ExactShape t A m) (hm : 5 ≤ m) :
     t ∈ center X ∨
     (∃ K : Subgroup X, CFSG.IsComponent K ∧ K.map (MulAut.conj t).toMonoidHom ≠ K ∧
@@ -65,7 +62,7 @@ theorem section_dichotomy (hO : CFSG.oddCore X = ⊥) (h : ExactShape t A m) (hm
   right
   obtain ⟨e⟩ := h.iso
   have hpp : CFSG.pPrimeCore 2 X = ⊥ := by
-    rw [← ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]; exact hO
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]; exact hO
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF : CFSG.fittingSubgroup X = ⊥ := (CFSG.Fitting_eq_pcore X 2 hpp).trans hP
   have ht2 : t ^ 2 = 1 := by
@@ -117,7 +114,7 @@ theorem section_dichotomy (hO : CFSG.oddCore X = ⊥) (h : ExactShape t A m) (hm
           Subgroup.commutator_eq_bot_iff_le_centralizer.1 (hKt' hKK).1
         exact mem_centralizer_iff.1 (hle hzK) l hl
     have hzL : (z : X) ∈ CFSG.layer X := by
-      rw [hlayer]; exact mem_sup_left hzK
+      rw [hlayer]; exact Subgroup.mem_sup_left hzK
     have hzLc : ∀ l ∈ CFSG.layer X, l * (z : X) = (z : X) * l := by
       intro l hl
       rw [hlayer] at hl
@@ -151,7 +148,7 @@ theorem section_dichotomy (hO : CFSG.oddCore X = ⊥) (h : ExactShape t A m) (hm
     left
     refine ⟨K, hKc, hKK, hlayer, ?_, ?_⟩
     · obtain ⟨φ⟩ := (hKt' hKK).2.2.2
-      have hzA := center_eq_bot_of_alt (by omega) e
+      have hzA := center_eq_bot_of_mulEquiv_alt (by omega) e
       let hquotA : (↥A ⧸ center A) ≃* ↥A :=
         (QuotientGroup.quotientMulEquivOfEq hzA).trans QuotientGroup.quotientBot
       exact ⟨hquotK.symm.trans (φ.symm.trans (hquotA.trans e))⟩

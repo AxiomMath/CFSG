@@ -80,7 +80,6 @@ theorem neg10060 :
 theorem Amat_x0 : Amat *ᵥ toVecD 11 x0mask = toVecD 11 x0mask := by
   decide +kernel
 
-open Certificates in
 open CFSG.Sporadic.Co1.Cover CFSG.Sporadic.SmallF2 Matrix in
 theorem facts10060 :
     (deltaMat Amat Bmat * listMat foxXrows 11 (11 + 11) +

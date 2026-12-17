@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Endgame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -8,57 +12,7 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.S74
 
 open Subgroup
 
-theorem exists_eq_of_involutive {α : Type*} [Finite α] (hα : Odd (Nat.card α)) {f : α → α}
-    (hf : Function.Involutive f) : ∃ a, f a = a := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ := Fintype.ofFinite α
-  let σ : Equiv.Perm α := hf.toPerm f
-  have hσ : σ ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    exact Equiv.ext fun a => hf a
-  have h := Equiv.Perm.card_compl_support_modEq hσ
-  rw [Nat.card_eq_fintype_card] at hα
-  have hne : σ.supportᶜ.card ≠ 0 := by
-    intro h0
-    rw [h0] at h
-    obtain ⟨r, hr⟩ := hα
-    rw [hr] at h
-    simp [Nat.ModEq, Nat.add_mod] at h
-  obtain ⟨a, ha⟩ := Finset.card_ne_zero.mp hne
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at ha
-  exact ⟨a, ha⟩
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal' (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 omit [Finite G] in
 theorem le_normalizer_of_conj_mem {Y K M : Subgroup G} (hKn : ∀ y ∈ Y, ∀ k ∈ K, y * k * y⁻¹ ∈ K)
@@ -197,32 +151,7 @@ theorem card_inf_centralizer_mul {Y K M : Subgroup G} (hKY : K ≤ Y)
     simp only [A, B, mem_inf]
     tauto
   rw [← hsup, ← hinf]
-  exact card_sup_mul_card_inf_of_le_normalizer' hBA
-
-omit [Finite G] in
-theorem card_inf_centralizer_conj {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G))
-    (t : G) :
-    Nat.card ↥(X ⊓ centralizer ({g * t * g⁻¹} : Set G)) =
-      Nat.card ↥(X ⊓ centralizer ({t} : Set G)) := by
-  have hmap : (X ⊓ centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
-      X ⊓ centralizer ({g * t * g⁻¹} : Set G) := by
-    ext x
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, ⟨hyX, hyt⟩, rfl⟩
-      refine ⟨(mem_normalizer_iff.mp hg y).mp hyX, ?_⟩
-      calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-        _ = g * (t * y) * g⁻¹ := by rw [hyt]
-        _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
-    · rintro ⟨hxX, hxt⟩
-      refine ⟨g⁻¹ * x * g, ⟨?_, ?_⟩, by group⟩
-      · have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hxX
-        simpa using this
-      · calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-          _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hxt]
-          _ = t * (g⁻¹ * x * g) := by group
-  rw [← hmap, card_map_of_injective (MulAut.conj g).injective]
+  exact GroupTheory.card_sup_mul_card_inf_of_normalizes hBA
 
 theorem card_mul_card_le_of_brauerWielandt {Y K M : Subgroup G} (hKY : K ≤ Y)
     (hKn : ∀ y ∈ Y, ∀ k ∈ K, y * k * y⁻¹ ∈ K) (hodd : Odd (Nat.card K)) (hMY : M ≤ Y)
@@ -245,11 +174,11 @@ theorem card_mul_card_le_of_brauerWielandt {Y K M : Subgroup G} (hKY : K ≤ Y)
   have hK1 : Nat.card ↥(K ⊓ centralizer ({z * t} : Set G)) =
       Nat.card ↥(K ⊓ centralizer ({t} : Set G)) := by
     rw [← hg]
-    exact card_inf_centralizer_conj (hMN hgM) t
+    exact card_inf_centralizer_conj_of_mem_normalizer (hMN hgM) t
   have hK2 : Nat.card ↥(K ⊓ centralizer ({z * i} : Set G)) =
       Nat.card ↥(K ⊓ centralizer ({i} : Set G)) := by
     rw [← hg']
-    exact card_inf_centralizer_conj (hMN hg'M) i
+    exact card_inf_centralizer_conj_of_mem_normalizer (hMN hg'M) i
   rw [hK1] at bw1
   rw [hK2] at bw2
   have f1 := card_inf_centralizer_mul hKY hKn hodd hMY hY htM ht

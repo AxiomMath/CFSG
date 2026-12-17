@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote82.T66.FaithfulBasic
 import CFSG.Quasithin.Background.G11Basic
+public import CFSG.Shared.Quasithin.Background.G11Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem exists_surjective_range_ker {L : Subgroup (GLV V)} (hq : CFSG.Open.IsQua
     intro htop
     exact hg (MonoidHom.mem_ker.1 (htop ▸ Subgroup.mem_top ℓ))
   have hkc : α.ker ≤ Subgroup.center ↥L :=
-    (normal_eq_top_or_le_center hq (MonoidHom.normal_ker α)).resolve_left hne
+    (LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hq (MonoidHom.normal_ker α)).resolve_left hne
   refine ⟨α', fun x => ?_, fun y hy => ?_⟩
   · obtain ⟨ℓ, rfl⟩ := hα x
     exact ⟨_, hcomp ℓ⟩
@@ -101,7 +102,7 @@ theorem range_isIrr {L : Subgroup (GLV V)} (hirr : HasIrrTildeV L) :
   obtain ⟨hlt, hmin⟩ : IrrSec L (fixedSpace L ⊓ commSpace L ⊤) (commSpace L ⊤) := hirr
   set q := (fixedSpace L).comap (commSpace L ⊤).subtype
   have hnt : Nontrivial (TildeV L) := by
-    obtain ⟨w, hwU, hwC⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨w, hwU, hwC⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine ⟨⟨Submodule.Quotient.mk (⟨w, hwU⟩ : ↥(commSpace L ⊤)), 0, fun h => hwC ?_⟩⟩
     exact ⟨(Submodule.Quotient.mk_eq_zero q).1 h, hwU⟩
   refine ⟨invariant_top _, bot_lt_top, fun J hJ _ _ => ?_⟩

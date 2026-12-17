@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.RankFineAbs
 public import CFSG.LargeExtraspecial.DWFldSymplectic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerOmega
 public import CFSG.Blueprint.SourceClassicalTransportOrthogonal
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -42,11 +43,6 @@ theorem spB_isRefl : (spB n (ZMod 2)).IsRefl := fun x y h => by
 theorem spB_nondegenerate : (spB n (ZMod 2)).Nondegenerate :=
   (LinearMap.IsRefl.nondegenerate_iff_separatingLeft (spB_isRefl n)).2 fun _ h => eq_zero_of_spB h
 
-theorem finrank_sp (n : ℕ) :
-    Module.finrank (ZMod 2) (Fin n ⊕ Fin n → ZMod 2) = 2 * n := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
-
 theorem rankFine_statedSp_two :
     RankFine (StatedSp n (ZMod 2)) (3 ^ (n - 1)) := by
   have h := card_le_of_normalizes (spB n (ZMod 2)) (spB_nondegenerate n) (spB_isRefl n)
@@ -62,23 +58,6 @@ theorem rankFine_statedSp_two :
 end Symplectic
 
 section Orthogonal
-
-theorem mem_statedOmega_quad {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (Q : (ι → K) → K) {g : GL ι K} (hg : g ∈ StatedOmega Q) (v : ι → K) :
-    Q ((g : Matrix ι ι K) *ᵥ v) = Q v := by
-  have h := CFSG.Blueprint.EvenSource.statedOmega_eq_commutator Q
-  rw [h] at hg
-  have hle : ⁅CFSG.Blueprint.EvenSource.matrixOrthogonal Q,
-      CFSG.Blueprint.EvenSource.matrixOrthogonal Q⁆ ≤
-        CFSG.Blueprint.EvenSource.matrixOrthogonal Q := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    exact (CFSG.Blueprint.EvenSource.matrixOrthogonal Q).mul_mem
-      ((CFSG.Blueprint.EvenSource.matrixOrthogonal Q).mul_mem
-        ((CFSG.Blueprint.EvenSource.matrixOrthogonal Q).mul_mem ha hb)
-        ((CFSG.Blueprint.EvenSource.matrixOrthogonal Q).inv_mem ha))
-      ((CFSG.Blueprint.EvenSource.matrixOrthogonal Q).inv_mem hb)
-  exact hle hg v
 
 theorem spB_eq_quad (x y : Fin 4 ⊕ Fin 4 → ZMod 2) :
     spB 4 (ZMod 2) x y = StatedQuadPlus 4 (ZMod 2) (x + y) + StatedQuadPlus 4 (ZMod 2) x +
@@ -96,7 +75,7 @@ theorem om8_spB {g : GL CFSG.AGLEmbedding.ι8 (ZMod 2)} (hg : g ∈ CFSG.AGLEmbe
     (x y : CFSG.AGLEmbedding.ι8 → ZMod 2) :
     spB 4 (ZMod 2) ((g : Matrix _ _ (ZMod 2)) *ᵥ x) ((g : Matrix _ _ (ZMod 2)) *ᵥ y) =
       spB 4 (ZMod 2) x y := by
-  have hQ := mem_statedOmega_quad (StatedQuadPlus 4 (ZMod 2)) hg
+  have hQ := Quasithin.G11.SzG11S.Two.Om4.isometry_of_mem_omega (StatedQuadPlus 4 (ZMod 2)) hg
   rw [spB_eq_quad, spB_eq_quad, ← Matrix.mulVec_add, hQ, hQ, hQ]
 
 theorem rankFine_om8 : RankFine CFSG.AGLEmbedding.Om8 27 := by

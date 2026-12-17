@@ -42,14 +42,6 @@ end AltQuot
 
 namespace AltQuot
 
-theorem sq_swap_eq_one {G : Type*} [Group G] {a b : G} (h : (a * b) ^ 2 = 1) :
-    (b * a) ^ 2 = 1 := by
-  have e : (b * a) ^ 2 = b * (a * b) ^ 2 * b⁻¹ := by
-    simp only [sq]
-    group
-  rw [e, h]
-  simp
-
 theorem aPerm_eq_prod :
     (⟨aPerm, aPerm_mem⟩ : alternatingGroup (Fin 9)) =
       carmichaelCycle (carmIdx 2) * carmichaelCycle (carmIdx 3) ^ 2 * carmichaelCycle (carmIdx 2) *

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4CubeClose
 public import CFSG.LieType.SeitzGeneration.ExcHigh.F4Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4ZWeyl
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.RankThree.PartOne.KE.CTAbstract
 
 public noncomputable section
 
@@ -43,30 +45,8 @@ theorem frame_antiB_vanish : ∀ i : Fin 4,
       ((unfoldF4 (frameWordF4 i)).foldr (reflect Tag.E6) (Pi.single (e6Index 3) 1)) j = 0 := by
   decide +kernel
 
-theorem orbitWord_F4_node0 : TwistTag.E6.orbitWord (f4FoldedIndex 0) = [1] := by decide
-theorem orbitWord_F4_node1 : TwistTag.E6.orbitWord (f4FoldedIndex 1) = [3] := by decide
-theorem orbitWord_F4_node2 : TwistTag.E6.orbitWord (f4FoldedIndex 2) = [2, 4] := by decide
-theorem orbitWord_F4_node3 : TwistTag.E6.orbitWord (f4FoldedIndex 3) = [0, 5] := by decide
-
-theorem double_orbit_identity_aux {M : Type*} [Group M] (a b c d : M)
-    (hab : a * b = b * a) (had : a * d = d * a) (hbc : b * c = c * b) :
-    a * b * (c * d) * (a * b) = a * c * a * (b * d * b) := by
-  calc a * b * (c * d) * (a * b) = a * b * c * (d * a) * b := by group
-    _ = a * b * c * (a * d) * b := by rw [← had]
-    _ = a * (b * c) * a * d * b := by group
-    _ = a * (c * b) * a * d * b := by rw [hbc]
-    _ = a * c * (b * a) * d * b := by group
-    _ = a * c * (a * b) * d * b := by rw [← hab]
-    _ = a * c * a * (b * d * b) := by group
-
 section Torus
 
-
-theorem coxeterWordProd_smul_foldr {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd l • v = l.foldr (reflect τ) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
 
 theorem rootChar_antiCharA {K : Type} [Field K] (u : Kˣ) (v : Fin Tag.E6.rank → ℤ) :
     rootChar (antiCharA u) v =
@@ -86,11 +66,6 @@ theorem rootChar_antiCharB {K : Type} [Field K] (u : Kˣ) (v : Fin Tag.E6.rank �
   rw [inv_zpow', ← zpow_add, ← zpow_mul]
   congr 1
 
-theorem weylElt_one_xyx (τ : Tag) (K : Type) [Field K] (i : Fin τ.rank) :
-    weylElt τ K i 1 = xUnit τ K i 1 * yUnit τ K i (-1) * xUnit τ K i 1 := by
-  apply Units.ext
-  simp [weylElt, xUnit, yUnit]
-
 end Torus
 
 section Lifts
@@ -106,85 +81,15 @@ theorem weylWord_inv_conj_rootDiagUnit {L : Type} [Field L] (ω : List (Fin Tag.
   rw [← h]
   group
 
-theorem coe_embE6F4_xE (K : Type) [Field K] (j : Fin Tag.F4.rank) (c : K) :
-    ((embE6F4 K (xE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
-      f4OrbitXUnit K j c := by
-  have hT : (e6FixedF4EquivAll K).symm (xE Tag.F4 K j c) = OX j c := by
-    rw [MulEquiv.symm_apply_eq, psi_OX]
-  have h1 : ((embE6F4 K (xE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
-      (((e6FixedF4EquivAll K).symm (xE Tag.F4 K j c) :
-        twistedFixedGroup TwistTag.E6 K (RingHom.id K)) : ModGL TwistTag.E6.tag K) := by
-    unfold embE6F4 isoE6F4
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rfl
-  rw [h1, hT]
-  rfl
-
-theorem coe_embE6F4_yE (K : Type) [Field K] (j : Fin Tag.F4.rank) (c : K) :
-    ((embE6F4 K (yE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
-      f4OrbitYUnit K j c := by
-  have hT : (e6FixedF4EquivAll K).symm (yE Tag.F4 K j c) = OY j c := by
-    rw [MulEquiv.symm_apply_eq, psi_OY]
-  have h1 : ((embE6F4 K (yE Tag.F4 K j c) : adjointGroup .E6 K) : ModGL Tag.E6 K) =
-      (((e6FixedF4EquivAll K).symm (yE Tag.F4 K j c) :
-        twistedFixedGroup TwistTag.E6 K (RingHom.id K)) : ModGL TwistTag.E6.tag K) := by
-    unfold embE6F4 isoE6F4
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rfl
-  rw [h1, hT]
-  rfl
-
-theorem f4_orbit_xyx_zero (K : Type) [Field K] :
-    f4OrbitXUnit K 0 1 * f4OrbitYUnit K 0 (-1) * f4OrbitXUnit K 0 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 0)).map
-        fun k => weylElt TwistTag.E6.tag K k 1).prod := by
-  simp only [f4OrbitXUnit, f4OrbitYUnit, orbitWord_F4_node0, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_xyx]
-
-theorem f4_orbit_xyx_one (K : Type) [Field K] :
-    f4OrbitXUnit K 1 1 * f4OrbitYUnit K 1 (-1) * f4OrbitXUnit K 1 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 1)).map
-        fun k => weylElt TwistTag.E6.tag K k 1).prod := by
-  simp only [f4OrbitXUnit, f4OrbitYUnit, orbitWord_F4_node1, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_xyx]
-
-theorem f4_orbit_xyx_two (K : Type) [Field K] :
-    f4OrbitXUnit K 2 1 * f4OrbitYUnit K 2 (-1) * f4OrbitXUnit K 2 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 2)).map
-        fun k => weylElt TwistTag.E6.tag K k 1).prod := by
-  have hab : Commute (xUnit TwistTag.E6.tag K 2 1) (xUnit TwistTag.E6.tag K 4 1) :=
-    commute_xUnit_xUnit (a := f4FoldedIndex 2) K (by decide) (by decide) 1 1
-  have had : Commute (xUnit TwistTag.E6.tag K 2 1) (yUnit TwistTag.E6.tag K 4 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 2) K (by decide) (by decide) (by decide) 1 (-1)
-  have hbc : Commute (xUnit TwistTag.E6.tag K 4 1) (yUnit TwistTag.E6.tag K 2 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 2) K (by decide) (by decide) (by decide) 1 (-1)
-  simp only [f4OrbitXUnit, f4OrbitYUnit, orbitWord_F4_node2, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_xyx]
-  exact double_orbit_identity_aux _ _ _ _ hab.eq had.eq hbc.eq
-
-theorem f4_orbit_xyx_three (K : Type) [Field K] :
-    f4OrbitXUnit K 3 1 * f4OrbitYUnit K 3 (-1) * f4OrbitXUnit K 3 1 =
-      ((TwistTag.E6.orbitWord (f4FoldedIndex 3)).map
-        fun k => weylElt TwistTag.E6.tag K k 1).prod := by
-  have hab : Commute (xUnit TwistTag.E6.tag K 0 1) (xUnit TwistTag.E6.tag K 5 1) :=
-    commute_xUnit_xUnit (a := f4FoldedIndex 3) K (by decide) (by decide) 1 1
-  have had : Commute (xUnit TwistTag.E6.tag K 0 1) (yUnit TwistTag.E6.tag K 5 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 3) K (by decide) (by decide) (by decide) 1 (-1)
-  have hbc : Commute (xUnit TwistTag.E6.tag K 5 1) (yUnit TwistTag.E6.tag K 0 (-1)) :=
-    commute_xUnit_yUnit (a := f4FoldedIndex 3) K (by decide) (by decide) (by decide) 1 (-1)
-  simp only [f4OrbitXUnit, f4OrbitYUnit, orbitWord_F4_node3, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one, weylElt_one_xyx]
-  exact double_orbit_identity_aux _ _ _ _ hab.eq had.eq hbc.eq
-
 theorem f4_orbit_xyx (K : Type) [Field K] (j : Fin Tag.F4.rank) :
     f4OrbitXUnit K j 1 * f4OrbitYUnit K j (-1) * f4OrbitXUnit K j 1 =
       ((TwistTag.E6.orbitWord (f4FoldedIndex j)).map
         fun k => weylElt TwistTag.E6.tag K k 1).prod := by
   fin_cases j
-  · exact f4_orbit_xyx_zero K
-  · exact f4_orbit_xyx_one K
-  · exact f4_orbit_xyx_two K
-  · exact f4_orbit_xyx_three K
+  · exact ExcHighThree.f4_local_zero K
+  · exact ExcHighThree.f4_local_one K
+  · exact ExcHighThree.f4_local_two K
+  · exact ExcHighThree.f4_local_three K
 
 theorem weylElement_F4_eq_xyx (K : Type) [Field K] (j : Fin Tag.F4.rank) :
     weylElement Tag.F4 K j = xE Tag.F4 K j 1 * yE Tag.F4 K j (-1) * xE Tag.F4 K j 1 :=
@@ -224,7 +129,7 @@ theorem embE6F4_xE_one (K : Type) [Field K] (c : K) :
     embE6F4 K (xE Tag.F4 K 1 c) = xE Tag.E6 K (e6Index 3) c := by
   apply Subtype.ext
   rw [coe_embE6F4_xE]
-  simp only [f4OrbitXUnit, orbitWord_F4_node1, List.map_cons, List.map_nil, List.prod_cons,
+  simp only [f4OrbitXUnit, ExcHighThree.f4_orbitWord_one, List.map_cons, List.map_nil, List.prod_cons,
     List.prod_nil, mul_one]
   rfl
 
@@ -232,7 +137,7 @@ theorem embE6F4_yE_one (K : Type) [Field K] (c : K) :
     embE6F4 K (yE Tag.F4 K 1 c) = yE Tag.E6 K (e6Index 3) c := by
   apply Subtype.ext
   rw [coe_embE6F4_yE]
-  simp only [f4OrbitYUnit, orbitWord_F4_node1, List.map_cons, List.map_nil, List.prod_cons,
+  simp only [f4OrbitYUnit, ExcHighThree.f4_orbitWord_one, List.map_cons, List.map_nil, List.prod_cons,
     List.prod_nil, mul_one]
   rfl
 
@@ -323,7 +228,7 @@ theorem commute_diag_of_conj (K : Type) [Field K] {P : adjointGroup .F4 K}
       exact weylWord_inv_conj_rootDiagUnit ω a
     · show rootChar a (((coxeterSystem Tag.E6).wordProd ω)⁻¹⁻¹ •
         (Pi.single (e6Index 3) 1 : Fin Tag.E6.rank → ℤ)) = 1
-      rw [inv_inv, coxeterWordProd_smul_foldr]
+      rw [inv_inv, Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       exact ha
   rw [map_mul, map_mul, map_inv]
   exact commute_conjBy_of_commute hc

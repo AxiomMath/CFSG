@@ -9,6 +9,10 @@ import CFSG.FeitThompson.Local.MaximalIntersectionSylowNormalizerControl
 import CFSG.FeitThompson.Local.TwoCoreMixedSaturationMeasure
 import CFSG.FeitThompson.Representations.TwoTISaturationsFourRegionAverage
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.Statements.FittingOverlapKappaStatements
 
 namespace CFSG.FeitThompson
 
@@ -22,13 +26,9 @@ open CFSG.FeitThompson.Prep05
 
 variable {G : Type*} [Group G]
 
-theorem hallCoreIn_eq_hallCoreOf (M : Subgroup G) :
-    CFSG.FeitThompson.hallCoreIn M = hallCoreOf M := by
-  rw [CFSG.FeitThompson.hallCoreIn_eq, hallCoreOf_eq]
-
 theorem sat_sharp_eq_conjugatesOfSet (Y : Subgroup G) :
     CFSG.FeitThompson.sat (CFSG.FeitThompson.sharp Y) = Group.conjugatesOfSet ((Y : Set G) \ {1}) := by
-  rw [conjugatesOfSet_eq_iUnion_image_conj_inv, CFSG.FeitThompson.sat_eq, CFSG.FeitThompson.sharp_eq]
+  rw [conjugatesOfSet_eq_iUnion, CFSG.FeitThompson.sat_eq, CFSG.FeitThompson.sharp_eq]
   rfl
 
 theorem inf_centralizer_singleton_eq_bot_of_forall_invariant {U P : Subgroup G}
@@ -78,7 +78,7 @@ theorem natCard_hallCoreOf_eq_pow_factorization [Finite G] {S U W₁ : Subgroup 
   have hcards : Nat.card ↥S = p ^ Nat.card ↥W₁ * (Nat.card ↥U * Nat.card ↥W₁) := by
     rw [hsemi₁.natCard_eq_mul, hsemi₂.natCard_eq_mul, hcardH]
   rw [hcardH, hcards, Nat.factorization_mul (pow_ne_zero _ hp.pos.ne')
-    (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'), Finsupp.add_apply,
+    (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'), add_apply,
     hp.factorization_pow, Nat.factorization_eq_zero_of_not_dvd hnd]
   simp
 
@@ -107,7 +107,7 @@ theorem isSylowCorePrimeSetup_of_pConfiguration [Finite G] {S U W₁ W₂ : Subg
             (Subgroup.coe_mul_of_right_le_normalizer_left _ _ (hc.le_M_E.trans hSP)).symm
         _ = ((⁅S, S⁆ : Subgroup G) : Set G) := by rw [hallCoreOf_eq, hc.sup_hallCore_E]
     inf_P_U := disjoint_iff.1 hc.disjoint_hallCore_E
-    normal_J := normal_subgroupOf_commutator_self S
+    normal_J := normal_commutator_subgroupOf S
     coe_mul_coe_eq_S := by
       calc ((⁅S, S⁆ : Subgroup G) : Set G) * (W₁ : Set G)
           = ((⁅S, S⁆ ⊔ W₁ : Subgroup G) : Set G) :=
@@ -150,20 +150,20 @@ theorem FBG_field_p_configuration_prime_support
   have hSP : S ≤ normalizer ((hallCoreOf S : Subgroup G) : Set G) :=
     le_normalizer_map_subtype_hallCore S
   have hnormP : normalizer ((hallCoreOf S : Subgroup G) : Set G) = S := by
-    rw [← normalizer_sdiff_one (hallCoreOf S)]; exact hTIH.normalizer_eq
+    rw [← normalizer_diff_one (hallCoreOf S)]; exact hTIH.normalizer_eq
   have hcardPG : Nat.card ↥(hallCoreOf S) = p ^ (Nat.card G).factorization p :=
     natCard_eq_pow_factorization_of_normalizer_le hp
       (natCard_hallCoreOf_eq_pow_factorization hp hsemi₁ hsemi₂ hcop hcardH) (le_of_eq hnormP)
   have hcU : ∀ v ∈ U, v ≠ 1 → hallCoreOf S ⊓ centralizer ({v} : Set G) = ⊥ := fun v hv hv1 =>
     inf_centralizer_singleton_eq_bot_of_forall_invariant hUab (hc.le_M_E.trans hSP)
-      (by simpa [hallCoreIn_eq_hallCoreOf] using hirr.2) hfaith hv hv1
+      (by simpa [PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf] using hirr.2) hfaith hv hv1
   have hsetup := isSylowCorePrimeSetup_of_pConfiguration hp hcardPG hHne hUne hc hnormP hTIH hcU
   by_contra hcoprime
   have hdvd : p ∣ orderOf g := by
     by_contra hnd
     exact hcoprime (Nat.coprime_comm.1 (hp.coprime_iff_not_dvd.2 hnd))
   rcases hsetup.mem_conjugatesOfSet_punctured_union hdvd with h | h
-  · exact hgP (by rwa [sat_sharp_eq_conjugatesOfSet, hallCoreIn_eq_hallCoreOf])
+  · exact hgP (by rwa [sat_sharp_eq_conjugatesOfSet, PairedFullSupportFieldAction.hallCoreIn_eq_hallCoreOf])
   · exact hgW (by rwa [sat_sharp_eq_conjugatesOfSet, sup_comm W₁ W₂])
 
 end

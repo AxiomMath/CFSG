@@ -8,10 +8,6 @@ namespace CFSG.ClassicalInvolution.Asc77.C5O
 
 variable {G : Type} [Group G]
 
-theorem conj_zpow_of_inv {z c : G} (hc : z * c * z⁻¹ = c⁻¹) (n : ℤ) :
-    z * c ^ n * z⁻¹ = c ^ (-n) := by
-  rw [← conj_zpow, hc, inv_zpow, zpow_neg]
-
 theorem exists_conj_comm_of_odd [Finite G] {O : Subgroup G} (hO : Odd (Nat.card O)) {z σ : G}
     (hz : z * z = 1) (hσ : σ * σ = 1) (hzσ : z * σ * z * σ ∈ O) :
     ∃ o ∈ O, (o * σ * o⁻¹) * z = z * (o * σ * o⁻¹) := by
@@ -112,21 +108,6 @@ theorem layerAut_eq_id_iff [Finite G] (Y : Subgroup G) {b : G} (hb : conjSub b Y
   · intro h y
     induction y using QuotientGroup.induction_on with
     | H y => exact (layerAut_mk_eq_iff Y hb y).mpr (h.2 y y.2)
-
-theorem eq_one_of_isPGroup_of_odd [Finite G] {P O : Subgroup G} (hP : IsPGroup 2 P)
-    (hO : Odd (Nat.card O)) {x : G} (hxP : x ∈ P) (hxO : x ∈ O) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hxP⟩
-  have h1 : orderOf x = 2 ^ k := by rw [← Subgroup.orderOf_mk x hxP]; exact hk
-  have h2 : orderOf x ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨x, hxO⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  rw [h1] at h2
-  have hk0 : k = 0 := by
-    by_contra hk0
-    have h3 : 2 ∣ Nat.card O := (dvd_pow_self 2 hk0).trans h2
-    exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h3)
-  rw [hk0, pow_zero, orderOf_eq_one_iff] at h1
-  exact h1
 
 theorem mk_eq_one_iff (Y : Subgroup G) (y : ↥Y) :
     (QuotientGroup.mk y : ↥Y ⧸ classicalInvolutionOddCore ↥Y) = 1 ↔ (y : G) ∈ oddCoreIn Y := by

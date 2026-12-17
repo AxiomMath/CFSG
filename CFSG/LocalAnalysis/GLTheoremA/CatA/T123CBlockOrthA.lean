@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
 import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaRegular
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,14 +15,6 @@ section Regular
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W]
   [FiniteDimensional K W]
-
-omit [CharP K 2] in
-private theorem finite_orthogonalGroup (Q : QuadraticForm K W) :
-    Finite ↥(TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have : Finite W := Module.finite_of_finite K
-  have : Finite (W ≃ₗ[K] W) :=
-    Finite.of_injective (fun g : W ≃ₗ[K] W => (g : W → W)) DFunLike.coe_injective
-  infer_instance
 
 omit [CharP K 2] in
 theorem isSolvable_orthogonalGroup_of_card_two_of_plus (Q : QuadraticForm K W)
@@ -263,16 +256,6 @@ theorem isSolvable_supportedBlock_of_bad (hx : OddOrderIsometry Q p x) (hp2 : Od
     rwa [MonoidHom.coe_toHomUnits, Units.val_one] at this
   exact ⟨⟨g.1, mem_specialBlock.mpr ⟨g.2, hg1⟩⟩, rfl⟩
 
-private theorem card_sup_dvd_of_commute {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : Nat.card ↥(A ⊔ B) ∣ Nat.card A * Nat.card B := by
-  have hc : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hAB a a.2 b b.2
-  have hr : (MonoidHom.noncommCoprod A.subtype B.subtype hc).range = A ⊔ B := by
-    have := MonoidHom.noncommCoprod_range A.subtype B.subtype hc
-    rwa [Subgroup.range_subtype, Subgroup.range_subtype] at this
-  rw [← hr, ← Nat.card_prod]
-  exact Subgroup.card_range_dvd _
-
 theorem exists_fixed_factor_dvd_card (hx : OddOrderIsometry Q p x) {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hdvd : r ∣ Nat.card K + 1)
     (hns : ¬ Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup
@@ -304,7 +287,7 @@ theorem exists_fixed_factor_dvd_card (hx : OddOrderIsometry Q p x) {r : ℕ} (hr
         · exact le_sup_right
       rw [← hsup, h] at hdS
       rcases (Nat.Prime.dvd_mul hr).mp
-          (hdS.trans (card_sup_dvd_of_commute (hcomm 0 1 (by decide)))) with h0 | h1
+          (hdS.trans (card_sup_dvd_mul_of_commute (hcomm 0 1 (by decide)))) with h0 | h1
       · exact ⟨0, h0⟩
       · exact ⟨1, h1⟩
   exact ⟨F i, (hF i).1, (hF i).2.1, (hF i).2.2, hi⟩

@@ -42,6 +42,7 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -96,21 +97,21 @@ theorem d4x₁_eq
     (c : K) :
     d4x₁ K σ c = ((xOrbit σ.toRingHom (d4Root 0) c : adjointGroup d4 K) : ModGL TwistTag.D4.tag
         K) := by
-  rw [d4x₁, coe_trialityOrbitProd, coe_xOrbit_d4 _ (isRoot_d4Root (by norm_num)),
+  rw [d4x₁, coe_trialityOrbitProd, coe_xOrbit_d4 _ (RankThree.PartOne.SEITZ8.isRoot_d4 (by norm_num)),
     trialityRoot_eq_d4Root.1]
 
 theorem d4x₃_eq
     (c : K) :
     d4x₃ K σ c = ((xOrbit σ.toRingHom (d4Root 5) c : adjointGroup d4 K) : ModGL TwistTag.D4.tag
         K) := by
-  rw [d4x₃, coe_trialityOrbitProd, coe_xOrbit_d4 _ (isRoot_d4Root (by norm_num)),
+  rw [d4x₃, coe_trialityOrbitProd, coe_xOrbit_d4 _ (RankThree.PartOne.SEITZ8.isRoot_d4 (by norm_num)),
     trialityRoot_eq_d4Root.2.2.1]
 
 theorem d4x₄_eq
     (c : K) :
     d4x₄ K σ c = ((xOrbit σ.toRingHom (d4Root 15) c : adjointGroup d4 K) : ModGL TwistTag.D4.tag
         K) := by
-  rw [d4x₄, coe_trialityOrbitProd, coe_xOrbit_d4 _ (isRoot_d4Root (by norm_num)),
+  rw [d4x₄, coe_trialityOrbitProd, coe_xOrbit_d4 _ (RankThree.PartOne.SEITZ8.isRoot_d4 (by norm_num)),
     trialityRoot_eq_d4Root.2.2.2.1]
 
 variable (K) in
@@ -118,21 +119,21 @@ theorem d4x₂_eq
     (c : K) :
     d4x₂ K c = ((xPar (rootOperatorFamily d4) (d4Root 2) c : adjointGroup d4 K) :
       ModGL TwistTag.D4.tag K) := by
-  rw [d4x₂, coe_xPar_d4 (isRoot_d4Root (by norm_num)), trialityRoot_eq_d4Root.2.1]
+  rw [d4x₂, coe_xPar_d4 (RankThree.PartOne.SEITZ8.isRoot_d4 (by norm_num)), trialityRoot_eq_d4Root.2.1]
 
 variable (K) in
 theorem d4x₅_eq
     (c : K) :
     d4x₅ K c = ((xPar (rootOperatorFamily d4) (d4Root 19) c : adjointGroup d4 K) :
       ModGL TwistTag.D4.tag K) := by
-  rw [d4x₅, coe_xPar_d4 (isRoot_d4Root (by norm_num)), trialityRoot_eq_d4Root.2.2.2.2.1]
+  rw [d4x₅, coe_xPar_d4 (RankThree.PartOne.SEITZ8.isRoot_d4 (by norm_num)), trialityRoot_eq_d4Root.2.2.2.2.1]
 
 variable (K) in
 theorem d4x₆_eq
     (c : K) :
     d4x₆ K c = ((xPar (rootOperatorFamily d4) (d4Root 22) c : adjointGroup d4 K) :
       ModGL TwistTag.D4.tag K) := by
-  rw [d4x₆, coe_xPar_d4 (isRoot_d4Root (by norm_num)), trialityRoot_eq_d4Root.2.2.2.2.2]
+  rw [d4x₆, coe_xPar_d4 (RankThree.PartOne.SEITZ8.isRoot_d4 (by norm_num)), trialityRoot_eq_d4Root.2.2.2.2.2]
 
 end Elements
 
@@ -297,10 +298,6 @@ section Weyl
 
 variable [CharP K 2] (σ : K ≃+* K)
 
-theorem conj_mul_three {G : Type*} [Group G] (n a b c : G) :
-    n * (a * b * c) * n⁻¹ = n * a * n⁻¹ * (n * b * n⁻¹) * (n * c * n⁻¹) := by
-  group
-
 theorem isRoot_neg_trialityRoot
     (j : Fin 6) (h : ℕ) :
     IsRoot TwistTag.D4.tag (permLattice (TwistTag.D4.perm ^ h) (-trialityRoot j)) := by
@@ -333,10 +330,10 @@ theorem canonicalRep_conj_trialityOrbitProd
         (canonicalRep (coxeterSystem TwistTag.D4.tag) K w)⁻¹ =
       (trialityOrbitProd K σ.toRingHom β c : ModGL TwistTag.D4.tag K) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [coe_trialityOrbitProd, coe_trialityOrbitProd, conj_mul_three,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα₀,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα₁,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα₂, h₀, h₁, h₂]
+  rw [coe_trialityOrbitProd, coe_trialityOrbitProd, conj_mul3,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα₀,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα₁,
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hα₂, h₀, h₁, h₂]
 
 theorem trialityOuterRep_conj_d4x₁
     (c : K) :
@@ -350,7 +347,7 @@ theorem trialityOuterRep_conj_d4x₁
 theorem trialityOuterRep_conj_d4x₂
     (c : K) :
     trialityOuterRep K * d4x₂ K c * (trialityOuterRep K)⁻¹ = d4x₅ K c := by
-  rw [d4x₂, d4x₅, trialityOuterRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4x₂, d4x₅, trialityOuterRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_trialityRoot' 1)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -377,7 +374,7 @@ theorem trialityOuterRep_conj_d4x₄
 theorem trialityOuterRep_conj_d4x₅
     (c : K) :
     trialityOuterRep K * d4x₅ K c * (trialityOuterRep K)⁻¹ = d4x₂ K c := by
-  rw [d4x₅, d4x₂, trialityOuterRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4x₅, d4x₂, trialityOuterRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_trialityRoot' 4)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -386,7 +383,7 @@ theorem trialityOuterRep_conj_d4x₅
 theorem trialityOuterRep_conj_d4x₆
     (c : K) :
     trialityOuterRep K * d4x₆ K c * (trialityOuterRep K)⁻¹ = d4x₆ K c := by
-  rw [d4x₆, trialityOuterRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4x₆, trialityOuterRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_trialityRoot' 5)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -395,7 +392,7 @@ theorem trialityOuterRep_conj_d4x₆
 theorem trialityOuterRep_conj_d4y₂
     (c : K) :
     trialityOuterRep K * d4y₂ K c * (trialityOuterRep K)⁻¹ = d4y₅ K c := by
-  rw [d4y₂, d4y₅, trialityOuterRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4y₂, d4y₅, trialityOuterRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_neg_trialityRoot' 1)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -414,7 +411,7 @@ theorem trialityOuterRep_conj_d4y₃
 theorem trialityOuterRep_conj_d4y₅
     (c : K) :
     trialityOuterRep K * d4y₅ K c * (trialityOuterRep K)⁻¹ = d4y₂ K c := by
-  rw [d4y₅, d4y₂, trialityOuterRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4y₅, d4y₂, trialityOuterRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_neg_trialityRoot' 4)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -423,7 +420,7 @@ theorem trialityOuterRep_conj_d4y₅
 theorem trialityOuterRep_conj_d4y₆
     (c : K) :
     trialityOuterRep K * d4y₆ K c * (trialityOuterRep K)⁻¹ = d4y₆ K c := by
-  rw [d4y₆, trialityOuterRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4y₆, trialityOuterRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_neg_trialityRoot' 5)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -441,7 +438,7 @@ theorem trialityMiddleRep_conj_d4x₁
 theorem trialityMiddleRep_conj_d4x₂
     (c : K) :
     trialityMiddleRep K * d4x₂ K c * (trialityMiddleRep K)⁻¹ = d4y₂ K c := by
-  rw [d4x₂, d4y₂, trialityMiddleRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4x₂, d4y₂, trialityMiddleRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_trialityRoot' 1)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -468,7 +465,7 @@ theorem trialityMiddleRep_conj_d4x₄
 theorem trialityMiddleRep_conj_d4x₅
     (c : K) :
     trialityMiddleRep K * d4x₅ K c * (trialityMiddleRep K)⁻¹ = d4x₆ K c := by
-  rw [d4x₅, d4x₆, trialityMiddleRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4x₅, d4x₆, trialityMiddleRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_trialityRoot' 4)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -477,7 +474,7 @@ theorem trialityMiddleRep_conj_d4x₅
 theorem trialityMiddleRep_conj_d4x₆
     (c : K) :
     trialityMiddleRep K * d4x₆ K c * (trialityMiddleRep K)⁻¹ = d4x₅ K c := by
-  rw [d4x₆, d4x₅, trialityMiddleRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4x₆, d4x₅, trialityMiddleRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_trialityRoot' 5)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -496,7 +493,7 @@ theorem trialityMiddleRep_conj_d4y₁
 theorem trialityMiddleRep_conj_d4y₂
     (c : K) :
     trialityMiddleRep K * d4y₂ K c * (trialityMiddleRep K)⁻¹ = d4x₂ K c := by
-  rw [d4y₂, d4x₂, trialityMiddleRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4y₂, d4x₂, trialityMiddleRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_neg_trialityRoot' 1)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -515,7 +512,7 @@ theorem trialityMiddleRep_conj_d4y₄
 theorem trialityMiddleRep_conj_d4y₅
     (c : K) :
     trialityMiddleRep K * d4y₅ K c * (trialityMiddleRep K)⁻¹ = d4y₆ K c := by
-  rw [d4y₅, d4y₆, trialityMiddleRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4y₅, d4y₆, trialityMiddleRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_neg_trialityRoot' 4)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -524,7 +521,7 @@ theorem trialityMiddleRep_conj_d4y₅
 theorem trialityMiddleRep_conj_d4y₆
     (c : K) :
     trialityMiddleRep K * d4y₆ K c * (trialityMiddleRep K)⁻¹ = d4y₅ K c := by
-  rw [d4y₆, d4y₅, trialityMiddleRep, canonicalRep_mul_pinnedX_mul_inv_of_two
+  rw [d4y₆, d4y₅, trialityMiddleRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     CharTwo.two_eq_zero _ (isRoot_neg_trialityRoot' 5)]
   congr 1
   rw [TwistTag.orbitReflection_smul]
@@ -669,7 +666,7 @@ theorem rootDiagUnit_conj_trialityOrbitProd
         (trialityOrbitProd K σ.toRingHom α c : ModGL TwistTag.D4.tag K) *
         (rootDiagUnit TwistTag.D4.tag d)⁻¹ =
       (trialityOrbitProd K σ.toRingHom α (χ * c) : ModGL TwistTag.D4.tag K) := by
-  rw [coe_trialityOrbitProd, coe_trialityOrbitProd, conj_mul_three,
+  rw [coe_trialityOrbitProd, coe_trialityOrbitProd, conj_mul3,
     rootDiagUnit_conj_pinnedX _ hα₀, rootDiagUnit_conj_pinnedX _ hα₁,
     rootDiagUnit_conj_pinnedX _ hα₂, h₀, h₁, h₂]
   simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_mul]

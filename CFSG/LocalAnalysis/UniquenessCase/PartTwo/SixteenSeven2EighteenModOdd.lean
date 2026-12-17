@@ -110,7 +110,7 @@ theorem s16c167_prime_dvd_pow_rk (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.P
     have heq : Subgroup.zpowers g = Subgroup.zpowers a :=
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hg) hcard
     have hfixv : v ∈ fixV (Subgroup.zpowers a) := by
-      have hgv' : v ∈ fixV (Subgroup.zpowers g) := (mem_fixV_zpowers g v).mpr hgv
+      have hgv' : v ∈ fixV (Subgroup.zpowers g) := (ASVolI.ChH.mem_fixV_zpowers g v).mpr hgv
       rwa [heq] at hgv'
     have hmem : v ∈ U ⊓ fixV (Subgroup.zpowers a) := ⟨hvU, hfixv⟩
     rw [hfix, Subgroup.mem_bot] at hmem
@@ -208,8 +208,8 @@ theorem s16c167_two_rk_le_mQuot_of_inverts (hW : ∀ w : W, w ^ 2 = 1) {a t : Mu
   have hCs : I ⊓ fixV (Subgroup.zpowers (a * t)) =
       (I ⊓ fixV (Subgroup.zpowers t)).map b.toMonoidHom := by
     ext x
-    rw [Subgroup.mem_inf, Subgroup.mem_map_equiv, Subgroup.mem_inf, mem_fixV_zpowers,
-      mem_fixV_zpowers]
+    rw [Subgroup.mem_inf, Subgroup.mem_map_equiv, Subgroup.mem_inf, ASVolI.ChH.mem_fixV_zpowers,
+      ASVolI.ChH.mem_fixV_zpowers]
     constructor
     · rintro ⟨hxI, hxfix⟩
       have hbxI : b.symm x ∈ I := by
@@ -226,18 +226,18 @@ theorem s16c167_two_rk_le_mQuot_of_inverts (hW : ∀ w : W, w ^ 2 = 1) {a t : Mu
   let A : Subgroup W := I ⊓ fixV (Subgroup.zpowers t)
   let B : Subgroup W := I ⊓ fixV (Subgroup.zpowers (a * t))
   have hBA : B = A.map b.toMonoidHom := hCs
-  have hrkB : rk B = rk A := by rw [hBA, s15_Lin_rk_map]
+  have hrkB : rk B = rk A := by rw [hBA, Quasithin.rk_map_aut_eq]
   have hAB : A ⊓ B = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     rintro x ⟨⟨hxI, hxt⟩, -, hxat⟩
-    have hxt' : t x = x := (mem_fixV_zpowers t x).mp hxt
-    have hxat' : (a * t) x = x := (mem_fixV_zpowers (a * t) x).mp hxat
+    have hxt' : t x = x := (ASVolI.ChH.mem_fixV_zpowers t x).mp hxt
+    have hxat' : (a * t) x = x := (ASVolI.ChH.mem_fixV_zpowers (a * t) x).mp hxat
     have hax : a x = x := by
       have h1 : (a * t) x = a (t x) := rfl
       rw [h1, hxt'] at hxat'
       exact hxat'
     have hmem : x ∈ I ⊓ fixV (Subgroup.zpowers a) :=
-      ⟨hxI, (mem_fixV_zpowers a x).mpr hax⟩
+      ⟨hxI, (ASVolI.ChH.mem_fixV_zpowers a x).mpr hax⟩
     rw [hfix, Subgroup.mem_bot] at hmem
     exact hmem
   have hsum : rk ↥(A ⊔ B) = rk A + rk B := by

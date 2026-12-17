@@ -5,6 +5,7 @@ public import CFSG.Sporadic.ONOddCore.OuterOrder
 public import CFSG.LargeExtraspecial.S12TriG2
 public import CFSG.Sporadic.Bridge.ONSurj
 public import CFSG.Sporadic.ON
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,12 +67,12 @@ theorem card_mulAut_onan_dvd :
       (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group := b
   have hAut : Nat.card (MulAut (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.ONan).Group) =
       Nat.card (MulAut (CFSG.Blueprint.NativeSporadic.Carrier .ONan)) :=
-    (CFSG.LargeExtraspecial.S12Tri.card_mulAut_congr b').symm
+    (card_mulAut_congr b').symm
   refine hAut ▸ ?_
   have hs : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     CFSG.Sporadic.ON.isSimpleGroup_ON
   have hcard : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   have hnab : ∃ a b : CFSG.Blueprint.NativeSporadic.Carrier .ONan, a * b ≠ b * a := by
     by_contra hc
     push Not at hc

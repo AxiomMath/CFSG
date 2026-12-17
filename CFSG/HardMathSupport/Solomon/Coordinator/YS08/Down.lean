@@ -22,22 +22,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
     ∀ β : MulAut S, β ^ 3 = 1 → ∀ J : Subgroup S, GLAPComponent 3 (Lemma510Ns.fixSub β) J →
       ∀ p : ℕ, p.Prime → IsL3Kind p (barOf 3 J) → lieIndexChar idx.1 = p
 
-theorem isChevIndexOfChar_of_lieIndexChar_eq {p : ℕ} {d : TauCeti.LieTypeIndex}
-    (h : lieIndexChar d = p) : IsChevIndexOfChar p d := by
-  cases d with
-  | A r q =>
-    match r with
-    | 0 => exact h
-    | 1 => exact Or.inl h
-    | r + 2 => exact h
-  | twistedA r q =>
-    match r with
-    | 0 => exact h
-    | 1 => exact h
-    | 2 => exact Or.inl h
-    | r + 3 => exact h
-  | _ => exact h
-
 theorem isCharTwoLieIndex_of_lieIndexChar_eq {d : TauCeti.LieTypeIndex} (h : lieIndexChar d = 2) :
     IsCharTwoLieIndex d := by
   cases d <;> simp_all [lieIndexChar, IsCharTwoLieIndex]
@@ -60,7 +44,7 @@ theorem l34SporBranch_of_down {s : TauCeti.SporadicName} (h : SporL3Down s) : L3
 theorem l3EpsLieBranch_of_down (h : LieL3Down) : L3EpsLieBranch := by
   intro Y _ _ hY idx he α hα J hJ p hp hSL
   obtain ⟨β, J', hβ, hJ', ψ, hψ, hψk⟩ := component_to_simple hα hJ
-  exact isChevIndexOfChar_of_lieIndexChar_eq
+  exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar'
     (h (Y ⧸ Subgroup.center Y) hY.2
       (ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hY) idx he β hβ J'
       hJ' p hp (isL3Kind_of_central_quotient hSL ψ hψ hψk))

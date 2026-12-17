@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.SteinbergBKSolvableHallConjugacy
 public import CFSG.Quasithin.Recognition.F112Crit.ConjAut
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Quasithin.Background.RonanF13Hall
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -302,7 +303,7 @@ theorem str83_partTwo_card_centralizer_le
   have hδQ1 : δ ∉ Q1 L1 L2 S := by
     intro hq
     have hbot : Q1 L1 L2 S ⊓ D1 = ⊥ :=
-      CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
+      RankThree.OddKernel.inf_eq_bot_of_odd
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (P1 L1 L2 S)) hD1.2.1
     have hmem : δ ∈ Q1 L1 L2 S ⊓ D1 := Subgroup.mem_inf.mpr ⟨hq, hδ⟩
     rw [hbot] at hmem
@@ -316,7 +317,7 @@ theorem str83_partTwo_card_centralizer_le
     have h2 : (⟨δ, hδL⟩ : ↥(L1 ⊔ S)) ∈ pCore 2 ↥(L1 ⊔ S) :=
       (QuotientGroup.eq_one_iff (N := pCore 2 ↥(L1 ⊔ S))
         (x := (⟨δ, hδL⟩ : ↥(L1 ⊔ S)))).mp h1
-    have h3 : δ ∈ pCoreOf 2 (L1 ⊔ S) := (F1.mem_pCore_iff_coe _).mp h2
+    have h3 : δ ∈ pCoreOf 2 (L1 ⊔ S) := (A38c8.mem_pCore_iff_coe' _).mp h2
     rwa [hpCore1] at h3
   have hδodd : Odd (orderOf δ) := by
     have h1 : orderOf δ ∣ Nat.card ↥D1 := by

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.RuTypeJ47f
 public import CFSG.Quasithin.Recognition.CertTwoF4AmalgamLocalFinal
 public import CFSG.Quasithin.Recognition.RuTypeJ44e
 public import CFSG.Quasithin.Recognition.RuTypeJ44f
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_amalgamIso_of_case2F4
     let ψ : ↥L2 ≃* ↥twoF4H := (iso.φ2.trans (f.subgroupMap M₂)).trans
       ((MulEquiv.subgroupCongr h2).trans ((MulEquiv.subgroupCongr twoF4Lattice_P₁).trans
         (Subgroup.subgroupOfEquivOfLe twoF4H_le_twoF4M)))
-    have := card_pCoreOf_eq_of_mulEquiv ψ
+    have := Fan86.card_pCoreOf_eq_of_mulEquiv ψ
     rw [hP2, card_pCoreOf_twoF4H] at this
     norm_num at this
   · exact absurd (h1.trans h2.symm) hne
@@ -99,7 +100,7 @@ theorem exists_phiG_eq_pow_of_mem_F1 {x : G} (hx : x ∈ M.F1)
     have := (pow_gcd_eq_one (a := (QuotientGroup.mk x' : R ⧸ U))).mpr ⟨hq4, hq5⟩
     rwa [show Nat.gcd 4 5 = 1 by norm_num, pow_one] at this
   have hxU : x' ∈ U := (QuotientGroup.eq_one_iff x').mp hq1
-  obtain ⟨k, hk⟩ := exists_pow_of_mem_zpowers hxU
+  obtain ⟨k, hk⟩ := exists_pow_eq_of_mem_zpowers hxU
   refine ⟨k, ?_⟩
   have hk' := congrArg Subtype.val hk
   rw [Subgroup.coe_pow] at hk'

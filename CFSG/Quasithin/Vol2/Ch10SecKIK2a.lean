@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,18 +53,6 @@ theorem odd_orderOf_of_mem_inf_centralizer (hKn : ∀ x ∈ X, ∀ k ∈ K, x * 
     _ = y * (x * (y⁻¹ * k * y)) * y⁻¹ := by rw [h]
     _ = y * x * y⁻¹ * k := by group
 
-omit [Finite Ω] in
-theorem eq_one_of_odd_of_two_pow {c : Ω} (hodd : Odd (orderOf c)) {k : ℕ} (hk : c ^ 2 ^ k = 1) :
-    c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  rcases i with _ | i
-  · rw [pow_zero] at hi
-    exact orderOf_eq_one_iff.1 hi
-  · exfalso
-    rw [hi, pow_succ] at hodd
-    exact (Nat.not_even_iff_odd.2 hodd) (even_two.mul_left _)
-
 end Nilpotent
 
 section Centralizer
@@ -96,7 +86,7 @@ theorem convI_eq_one_of_two_pow {H J W : Subgroup G} (hW : IsElemAbelian 2 W)
   have hO2 : pCoreOf 2 X = ⊥ := Setup.pCoreOf_autOn_eq_bot hred
   have hodd := odd_orderOf_of_mem_inf_centralizer hKn h2' hO2
     (Subgroup.mem_inf.2 ⟨(mem_autI hW).2 ⟨g, hg, rfl⟩, hc⟩)
-  refine eq_one_of_odd_of_two_pow hodd (k := k) ?_
+  refine eq_one_of_odd_orderOf hodd (n := k) ?_
   rw [← map_pow]
   have : g ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
   rw [this, map_one]

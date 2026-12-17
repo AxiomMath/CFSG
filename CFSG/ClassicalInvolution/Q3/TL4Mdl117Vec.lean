@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Inv
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Pair
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -15,7 +18,7 @@ instance aeSub_normal : (aeSub n).Normal where
   conj_mem a ha g := by
     refine ⟨?_, ?_⟩
     · rw [wsum_mul, wsum_mul, wsum_inv, ha.1, add_zero, add_comm]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     · rw [mul_perm, mul_perm, inv_perm, Equiv.Perm.sign_mul, Equiv.Perm.sign_mul,
         Equiv.Perm.sign_inv, ha.2, mul_one, mul_comm]
       exact Int.units_mul_self _
@@ -34,44 +37,15 @@ theorem zOf_emb_eq (α : Finset (Fin n)) (h : α.card = 4) : zOf (emb α h) = of
   · exact absurd (hr.mpr h2) h1
   · rfl
 
-theorem conj_ofVec (w : Wr n) (v : Fin n → ZMod 2) :
-    w * ofVec v * w⁻¹ = ofVec fun i => v (w.perm.symm i) := by
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rw [mul_vec, mul_vec, inv_vec]
-    show w.vec i + v (w.perm.symm i) + w.vec (w.perm ((w.perm * 1).symm i)) = v (w.perm.symm i)
-    rw [mul_one, Equiv.apply_symm_apply, add_comm (w.vec i), add_assoc, zmod_two_add_self,
-      add_zero]
-  · rw [mul_perm, mul_perm, inv_perm]
-    show w.perm * 1 * w.perm⁻¹ = 1
-    rw [mul_one, mul_inv_cancel]
-
 theorem zBar_conj (g : AEQ n) (α : Finset (Fin n)) (h : α.card = 4) :
     g * zBar α h * g⁻¹ =
       zBar (α.map (permQ n g).toEmbedding) (by rw [Finset.card_map]; exact h) := by
   obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective (piSub n) g
   show mkQ n w * mkQ n (zOf (emb α h)) * (mkQ n w)⁻¹ = mkQ n (zOf (emb _ _))
-  rw [← map_inv, ← map_mul, ← map_mul, zOf_emb_eq, zOf_emb_eq, conj_ofVec]
+  rw [← map_inv, ← map_mul, ← map_mul, zOf_emb_eq, zOf_emb_eq, PhilipHall.Frame.TwinThinPf10.conj_ofVec]
   congr 2
   funext i
   simp only [indF, Finset.mem_map_equiv, permQ_mkQ]
-
-theorem perm_eq_one_of_map_eq (hn : 5 ≤ n) {σ : Equiv.Perm (Fin n)}
-    (h : ∀ α : Finset (Fin n), α.card = 4 → α.map σ.toEmbedding = α) : σ = 1 := by
-  refine Equiv.ext fun x => ?_
-  by_contra hx
-  have hc : 3 ≤ (Finset.univ \ {x, σ x}).card := by
-    rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
-    have := Finset.card_le_two (a := x) (b := σ x)
-    omega
-  obtain ⟨t, ht, htc⟩ := Finset.exists_subset_card_eq hc
-  have hxt : x ∉ t := fun hx' => by simpa using ht hx'
-  have hα : (insert x t).card = 4 := by rw [Finset.card_insert_of_notMem hxt, htc]
-  have hmem : σ x ∈ (insert x t).map σ.toEmbedding :=
-    Finset.mem_map_of_mem _ (Finset.mem_insert_self x t)
-  rw [h _ hα, Finset.mem_insert] at hmem
-  rcases hmem with h1 | h1
-  · exact hx h1
-  · simpa using ht h1
 
 theorem permQ_eq_one_of_comm (hn5 : 5 ≤ n) (hn8 : n ≠ 8) {y : AEQ n}
     (hy : ∀ (α : Finset (Fin n)) (h : α.card = 4), y * zBar α h = zBar α h * y) :
@@ -89,9 +63,6 @@ theorem exists_vec_of_permQ_eq_one {g : AEQ n} (hg : g ∈ GBar n) (hp : permQ n
 
 theorem ofVec_mem_GBar {v : Fin n → ZMod 2} (hv : ∑ i, v i = 0) : mkQ n (ofVec v) ∈ GBar n :=
   ⟨ofVec v, ⟨hv, by rw [show (ofVec v).perm = 1 from rfl, Equiv.Perm.sign_one]⟩, rfl⟩
-
-theorem ofVec_add (v v' : Fin n → ZMod 2) : ofVec (v + v') = ofVec v * ofVec v' :=
-  Wr.ext (funext fun _ => rfl) rfl
 
 theorem fix_vec_of_fix_zBar (hS : spanProp n) {β₁ : MulAut ↥(GBar n)}
     (hβ₁ : ∀ (α : Finset (Fin n)) (h : α.card = 4),

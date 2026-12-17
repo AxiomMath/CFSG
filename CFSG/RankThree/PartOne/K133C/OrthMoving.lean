@@ -90,7 +90,7 @@ theorem exists_commutator_two_group {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (F 
     exact Nat.Coprime.pow a b ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
   have hnil : Group.IsNilpotent S := hS2.isNilpotent
   have hdbl : ⁅⁅S, F⁆, F⁆ = ⁅S, F⁆ :=
-    HNB.commutator_double_eq_self_of_coprime_solvable F S hSF hcop inferInstance
+    GL83.commutator_double_eq_self F S hSF hcop inferInstance
   have hne : ⁅S, F⁆ ≠ ⊥ := by
     obtain ⟨h, hh, x, hx, hxh⟩ := hmv
     intro hbot

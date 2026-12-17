@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Gl3K
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLinearDirectProductProjection
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Bridge
 public import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -142,7 +143,7 @@ private theorem s16e3_exists_kBar_mulEquiv_B
     hπ_inj.bijective_of_nat_card_le (by
       rw [CFSG.ComponentClassification.GHarris.card_GL32_gh, hK168'])
   let eK : ↥K ≃* GL (Fin 3) (ZMod 2) := MulEquiv.ofBijective π hbij
-  obtain ⟨eB⟩ := CFSG.SeitzReduction.LinearPilot.nonempty_equiv_GL32_of_lieModel hL3
+  obtain ⟨eB⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL3
   exact ⟨eK.trans eB.symm⟩
 
 theorem ThreeNat.nonempty_fstar_mulEquiv_zmod_seven_prod_of_small_kBar

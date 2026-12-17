@@ -1,6 +1,11 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveC
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -11,52 +16,16 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L M T A : Subgroup G} {n : ℕ}
 
-theorem mem_of_isMaxElemAbelian {X : Subgroup G} (hX : IsMaxElemAbelian T X) {t : G} (ht : t ∈ T)
-    (ht2 : t ^ 2 = 1) (hc : ∀ x ∈ X, x * t = t * x) : t ∈ X := by
-  have hZ : IsElemAbelian 2 (Subgroup.zpowers t) := by
-    refine isElemAbelian_of_forall' (fun a ha b hb => ?_) (fun a ha => ?_)
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-      obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-      exact (Commute.zpow_zpow_self t i j).eq
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht2, one_zpow]
-  have hcomm : ∀ a ∈ X, ∀ y ∈ Subgroup.zpowers t, a * y = y * a := by
-    intro a ha y hy
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact ((Commute.zpow_right (show Commute a t from hc a ha) i)).eq
-  have hAx := isElemAbelian_sup' hX.2.1 hZ hcomm
-  have hle : X ⊔ Subgroup.zpowers t ≤ T := sup_le hX.1 ((Subgroup.zpowers_le).2 ht)
-  have hcard := hX.2.2 _ hle hAx
-  have heq : X ⊔ Subgroup.zpowers t = X := by
-    symm
-    exact Subgroup.eq_of_le_of_card_ge le_sup_left hcard
-  have : t ∈ X ⊔ Subgroup.zpowers t := Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
-  rwa [heq] at this
-
-theorem odd_sq_two_pow_sub_one (hn : 1 ≤ n) : Odd ((2 ^ n) ^ 2 - 1) := by
-  have hpos : 0 < 2 ^ n := by positivity
-  have h3 : 2 ≤ (2 ^ n) ^ 2 := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-      _ ≤ (2 ^ n) ^ 2 := by
-        rw [sq]
-        exact Nat.le_mul_of_pos_left _ hpos
-  have h4 : Even ((2 ^ n) ^ 2) := by
-    rw [← pow_mul]
-    exact (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  obtain ⟨k, hk⟩ := h4
-  exact ⟨k - 1, by omega⟩
-
 theorem card_le_of_isPGroup_sl2 {X : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n))}
     (hX : IsPGroup 2 X) (hn : 1 ≤ n) : Nat.card X ≤ 2 ^ n := by
   have hq : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
   have hdvd : Nat.card X ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
     Subgroup.card_subgroup_dvd_card X
-  rw [card_sl2_field, hq] at hdvd
+  rw [card_specialLinearGroup_two, hq] at hdvd
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hX
   rw [hk] at hdvd ⊢
   have hcop : Nat.Coprime (2 ^ k) ((2 ^ n) ^ 2 - 1) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (odd_sq_two_pow_sub_one hn))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (StandardType.l02qu6_odd_card_sub_one hn))
   exact Nat.le_of_dvd (by positivity) (hcop.dvd_of_dvd_mul_right hdvd)
 
 omit [Finite G] in
@@ -142,7 +111,7 @@ theorem tOf_comm_B (hS : IsElemAbelian 2 (T ⊓ Subgroup.centralizer (L : Set G)
   rw [H.bGrp_eq_sup_S hS] at hb
   have hcomm : ∀ x ∈ T ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L, x * y = y * x :=
     fun x hx y hy => commute_S_V hx.2 hy
-  obtain ⟨s, hs, v, hv, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
+  obtain ⟨s, hs, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hb
   have hsr : s * (H.lOf a)⁻¹ = (H.lOf a)⁻¹ * s :=
     (Subgroup.mem_centralizer_iff.1 hs.2 _ (L.inv_mem (H.lOf_mem a))).symm
   have hsa : s * (a : G) = (a : G) * s := H.A_comm (H.S_le_A hS hs) a.2
@@ -169,7 +138,7 @@ theorem exists_mul_of_sq_mem (hZ : blockZ L = ⊥)
   rw [H.bGrp_eq_sup_S hS] at htB
   have hcomm : ∀ x ∈ T ⊓ Subgroup.centralizer (L : Set G), ∀ y ∈ blockU L, x * y = y * x :=
     fun x hx y hy => commute_S_V hx.2 hy
-  obtain ⟨s, hs, v, hv, hsv⟩ := exists_mul_of_mem_sup' hcomm htB
+  obtain ⟨s, hs, v, hv, hsv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm htB
   have hrs : (H.lOf a) * s = s * (H.lOf a) := (Subgroup.mem_centralizer_iff.1 hs.2 _
     (H.lOf_mem a)).symm.symm
   have hvs : v * s = s * v := Subgroup.mem_centralizer_iff.1 hs.2 v (blockU_le L hv)

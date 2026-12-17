@@ -1,7 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.LocalQT.RankQ
-public import CFSG.Certificates.Kernel.LocalQTRankBSound
+public import CFSG.Certificates.Kernel.LocalQTRankBProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.BT CFSG.KC.LQT.RW CFSG.KC.LQT.RF
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem letRQ_eq (y : Nat) (k : Nat → Bool) : letRQ y k = k y := by
   cases y <;> rfl
@@ -25,29 +27,29 @@ theorem rowRQ_spec {W g N : Nat} {PT CT QT : Nat → Nat}
       mulRQ W QT i k = imgW W (QT (fieldT W CT (genIdxT W g (Nat.add g g) PT CT i)))
         (mulRQ W QT (fieldT W PT i) k)) := by
   have hr := hq i hi
-  rw [rowRQ, letRQ_eq, andB_eq, Bool.and_eq_true] at hr
+  rw [rowRQ, letRQ_eq, Misc.E6Std.andB_eq', Bool.and_eq_true] at hr
   obtain ⟨hs, hr⟩ := hr
   refine ⟨fun j hj => ?_, fun h0 k hk => ?_, fun h0 => ?_⟩
   · have h := allR_true hs j hj
     simp only [Nat.zero_add] at h
-    rw [letRQ_eq, andB_eq, Bool.and_eq_true] at h
-    exact ⟨P.blt_iff.1 h.1, P.beq_iff.1 h.2⟩
+    rw [letRQ_eq, Misc.E6Std.andB_eq', Bool.and_eq_true] at h
+    exact ⟨blt_eq_true.1 h.1, beq_eq_true.1 h.2⟩
   · subst h0
     have hb : Nat.beq 0 0 = true := rfl
     rw [hb] at hr
     change imgW W (QT 0) k = k
-    exact P.beq_iff.1 (by simpa using allR_true hr k hk)
+    exact beq_eq_true.1 (by simpa using allR_true hr k hk)
   · have hb : Nat.beq i 0 = false := by
       cases h : Nat.beq i 0
       · rfl
-      · exact absurd (P.beq_iff.1 h) h0
+      · exact absurd (beq_eq_true.1 h) h0
     rw [hb] at hr
     change andB _ _ = true at hr
-    rw [andB_eq, Bool.and_eq_true, letRQ_eq, andB_eq, Bool.and_eq_true, letRQ_eq, letRQ_eq] at hr
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, letRQ_eq, Misc.E6Std.andB_eq', Bool.and_eq_true, letRQ_eq, letRQ_eq] at hr
     obtain ⟨hp, hj, he⟩ := hr
-    refine ⟨P.blt_iff.1 hp, P.blt_iff.1 hj, fun k hk => ?_⟩
+    refine ⟨blt_eq_true.1 hp, blt_eq_true.1 hj, fun k hk => ?_⟩
     change imgW W (QT i) k = _
-    rw [P.beq_iff.1 he]
+    rw [beq_eq_true.1 he]
     exact imgW_ofFnW (fun _ _ => imgW_lt _ _ _) hk
 
 theorem rowRQ_lt {W g N : Nat} {PT CT QT : Nat → Nat}
@@ -89,7 +91,7 @@ theorem mulRQ_of_rowRQ {W g N : Nat} {PT CT QT : Nat → Nat}
     · have hb : Nat.beq i 0 = false := by
         cases h : Nat.beq i 0
         · rfl
-        · exact absurd (P.beq_iff.1 h) (by omega)
+        · exact absurd (beq_eq_true.1 h) (by omega)
       obtain ⟨hp', hs⟩ := rowRQ_step hq hiN (by omega)
       have ih' := (ih (fieldT W PT i) (by omega) (by omega) k hk).1
       have e : mulT W g (f + 1) PT CT i k = fieldT W CT (Nat.add (Nat.mul
@@ -170,7 +172,7 @@ theorem rankBQ_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.1
       (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2 k :=
-  rankB_sound hw W B ta tb prog qp d k fuel dd zi K L PK CK RP RC PT CT h
+  CFSG.KC.LQT.RB.rankB_sound_proved hw W B ta tb prog qp d k fuel dd zi K L PK CK RP RC PT CT h
     fun j hj => rankBP_of_rankBQ hq hz (hp j hj)
 
 end CFSG.KC.LQT.RB

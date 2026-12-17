@@ -28,8 +28,8 @@ variable {X : Type} [Group X] [Finite X]
 omit [Finite X] in
 theorem cComp_eq_top_of_quasisimple (hq : CFSG.IsQuasisimple X) {L : Subgroup X}
     (hL : L ∈ cComp (⊤ : Subgroup X)) : L = ⊤ := by
-  have hsub : L.IsSubnormal := A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)
-  rcases A3.eq_top_or_le_center_of_subnormal hq hsub with h | h
+  have hsub : L.IsSubnormal := IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hsub with h | h
   · exact h
   · exfalso
     apply ne_bot_of_mem_cComp hL

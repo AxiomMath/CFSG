@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.AltBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,8 +36,8 @@ theorem mem_stabilizer_swap_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j)
   · intro h
     have : swap ((x : Perm (Fin m)) i) ((x : Perm (Fin m)) j) = swap i j := by
       rw [hconj, mul_inv_eq_iff_eq_mul]; exact h
-    have h1 := congrArg Perm.support this
-    rw [support_swap hxij, support_swap hij] at h1
+    have h1 := congrArg Perm.supportFinset this
+    rw [supportFinset_swap hxij, supportFinset_swap hij] at h1
     have h2 := congrArg (fun s : Finset (Fin m) => (s : Set (Fin m))) h1
     simpa using h2
 
@@ -92,7 +93,7 @@ theorem centMax_core (h : Setup28 W K S) (hR : Red28 W K S) {a : X} {U₁ U₂ :
   obtain ⟨i, j, hij, rfl⟩ := hσ
   have hθker := AltBasic.theta_ker hR hZ hm5 θ hsurj hkerW
   have hNa := h.hN haS
-  have hKa : ∀ k ∈ K, a * k * a⁻¹ ∈ K := fun k hk => AltBasic.conj_mem_K hNa hk
+  have hKa : ∀ k ∈ K, a * k * a⁻¹ ∈ K := fun k hk => conj_mem_of_normalizer hNa hk
   have hSc := AltBasic.S_cases_of_card_two h haS hna hS2
   have hW1 : W ≤ kerAct W K S := hR.w1_le
   have hnrm : ∀ n ∈ K ⊔ S, ∀ w ∈ kerAct W K S, n * w * n⁻¹ ∈ kerAct W K S := hR.w1_nrm
@@ -153,7 +154,7 @@ theorem threeElt_core (h : Setup28 W K S) (hR : Red28 W K S) {a : X} {U₁ U₂ 
   obtain ⟨i, j, hij, rfl⟩ := hσ
   have hθker := AltBasic.theta_ker hR hZ hm5 θ hsurj hkerW
   have hNa := h.hN haS
-  have hKa : ∀ k ∈ K, a * k * a⁻¹ ∈ K := fun k hk => AltBasic.conj_mem_K hNa hk
+  have hKa : ∀ k ∈ K, a * k * a⁻¹ ∈ K := fun k hk => conj_mem_of_normalizer hNa hk
   have hW1 : W ≤ kerAct W K S := hR.w1_le
   obtain ⟨l, hli, hlj⟩ : ∃ l : Fin m, l ≠ i ∧ l ≠ j := by
     by_contra hcon

@@ -14,13 +14,6 @@ open Matrix CFSG.Open CFSG.RankThree.GF2n.Stroth80
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-private theorem s16g_isElemAbelian_comap {G H : Type*} [Group G] [Group H] {p : ℕ} {f : G →* H}
-    (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  have := hE.1
-  exact ⟨Subgroup.comap_injective_isMulCommutative E hf, fun x hx =>
-    hf (by rw [map_pow, map_one]; exact hE.2 (f x) hx)⟩
-
 theorem s16g_exists_matrix_elem_of_lin {Γ : Subgroup (GL ι K)} {p : ℕ}
     {E : Subgroup (MulAut (Multiplicative (ι → K)))} (hEN : E ≤ s16gNorm Γ)
     (hEL : E ≤ s16gLin ι K) (hE : IsElemAbelian p E) :
@@ -133,7 +126,7 @@ theorem s16g_exists_mult_omegaPlus {m : ℕ} (hm : 3 ≤ m) [Finite K] [CharP K 
     (addCommutantScalar_statedOmegaPlus hm)
     (fun A hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadPlus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
   refine ⟨μ, fun x hx v => ?_⟩
   have h := (hμ x).1 hx v
   rwa [CFSG.LieType.Universal.Spin.coe_quadPlus] at h
@@ -154,7 +147,7 @@ theorem s16g_exists_mult_omegaMinus {m : ℕ} (hm : 2 ≤ m) [Finite K] [CharP K
     (addCommutantScalar_statedOmegaMinus hm hirr)
     (fun A hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
   refine ⟨μ, fun x hx v => ?_⟩
   have h := (hμ x).1 hx v
   rwa [CFSG.LieType.Universal.Spin.coe_quadMinus] at h

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherLinTwo
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL62
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -74,20 +75,6 @@ section Blk
 
 open Item434SmallTwoOther
 
-theorem l62_blk_symm_eq_sq {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
-    blk hab.symm = blk hab ^ 2 := by
-  apply SL_ext_smul
-  intro k
-  rw [pow_two, mul_smul]
-  by_cases hka : k = a
-  · rw [hka, blk_smul_fst hab, blk_smul_snd hab, blk_smul_snd hab.symm, add_comm]
-  · by_cases hkb : k = b
-    · rw [hkb, blk_smul_fst hab.symm, blk_smul_snd hab, smul_add, blk_smul_fst hab,
-        blk_smul_snd hab]
-      rw [add_comm (Pi.single b 1 : Fin n → GaloisField 2 1), add_assoc,
-        gf2_vec_add_self, add_zero]
-    · simp only [blk_smul_of_ne hab hka hkb, blk_smul_of_ne hab.symm hkb hka]
-
 theorem l62_blk_pow_smul {n : ℕ} {a b k : Fin n} (hab : a ≠ b) (hka : k ≠ a) (hkb : k ≠ b)
     (m : ℕ) : blk hab ^ m • (Pi.single k 1 : Fin n → GaloisField 2 1) = Pi.single k 1 :=
   pow_smul_eq_of_smul_eq (blk_smul_of_ne hab hka hkb) m
@@ -101,8 +88,6 @@ open Item434SmallTwoOther
 theorem l62_ne01 : (0 : Fin 6) ≠ 1 := by decide
 
 theorem l62_ne23 : (2 : Fin 6) ≠ 3 := by decide
-
-theorem l62_ne45 : (4 : Fin 6) ≠ 5 := by decide
 
 theorem l62_c01 : Commute (blk l62_ne01) (blk l62_ne23) :=
   commute_blk_blk _ _ (by decide) (by decide) (by decide) (by decide)

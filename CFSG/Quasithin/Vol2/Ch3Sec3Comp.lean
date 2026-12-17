@@ -7,6 +7,14 @@ public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,139 +25,12 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
 
-theorem commutator_le_right_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : ⁅A, B⁆ ≤ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp (h ha) b).mp hb) (B.inv_mem hb)
-
-theorem commutator_le_left_of_le_normalizer {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_comm]
-  exact commutator_le_right_of_le_normalizer h
-
-theorem commutator_self_le (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  commutator_le_right_of_le_normalizer Subgroup.le_normalizer
-
-theorem three_subgroups_mod {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set M := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  set π := QuotientGroup.mk' (N.subgroupOf M)
-  have hmap : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf M, B.subgroupOf M⁆, C.subgroupOf M⁆).map M.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔ ⁅⁅(A.subgroupOf M).map π, (B.subgroupOf M).map π⁆,
-        (C.subgroupOf M).map π⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
-theorem commutatorElement_mul_right_of_commute {k n b : G} (h : n * b = b * n) :
-    ⁅k * n, b⁆ = ⁅k, b⁆ := by
-  calc ⁅k * n, b⁆ = k * (n * b) * n⁻¹ * k⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = k * (b * n) * n⁻¹ * k⁻¹ * b⁻¹ := by rw [h]
-    _ = ⁅k, b⁆ := by simp only [commutatorElement_def]; group
-
 theorem commutatorElement_mul_right_of_commute' {k n b : G} (h : n * k⁻¹ = k⁻¹ * n) :
     ⁅k, b * n⁆ = ⁅k, b⁆ := by
   calc ⁅k, b * n⁆ = k * b * (n * k⁻¹) * n⁻¹ * b⁻¹ := by
         simp only [commutatorElement_def]; group
     _ = k * b * (k⁻¹ * n) * n⁻¹ * b⁻¹ := by rw [h]
     _ = ⁅k, b⁆ := by simp only [commutatorElement_def]; group
-
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ y : G, y ∈ Subgroup.normalizer (A : Set G) →
-      y ∈ Subgroup.normalizer (B : Set G) → ∀ z ∈ A ⊔ B, y * z * y⁻¹ ∈ A ⊔ B := by
-    intro y hyA hyB z hz
-    have hle : (A ⊔ B).map (MulAut.conj y).toMonoidHom ≤ A ⊔ B := by
-      rw [Subgroup.map_sup]
-      refine sup_le_sup ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hyA a).mp ha
-      · rintro _ ⟨b, hb, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hyB b).mp hb
-    exact hle ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact key x hA hB z
-  · intro hz
-    have := key x⁻¹ (inv_mem hA) (inv_mem hB) _ hz
-    simpa [mul_assoc] using this
-
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp hA y) (Subgroup.mem_normalizer_iff.mp hB y)
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have key : ∀ y : G, y ∈ Subgroup.normalizer (A : Set G) →
-      y ∈ Subgroup.normalizer (B : Set G) → ∀ z ∈ ⁅A, B⁆, y * z * y⁻¹ ∈ ⁅A, B⁆ := by
-    intro y hyA hyB z hz
-    have hle : (⁅A, B⁆).map (MulAut.conj y).toMonoidHom ≤ ⁅A, B⁆ := by
-      rw [Subgroup.map_commutator]
-      refine Subgroup.commutator_mono ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hyA a).mp ha
-      · rintro _ ⟨b, hb, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hyB b).mp hb
-    exact hle ⟨z, hz, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact key x hA hB z
-  · intro hz
-    have := key x⁻¹ (inv_mem hA) (inv_mem hB) _ hz
-    simpa [mul_assoc] using this
-
-theorem commutator_sup_le_of_le_normalizer {Y Z N : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (N : Set G)) (hZ : Z ≤ Subgroup.normalizer (N : Set G)) :
-    ⁅Y ⊔ N, Z⁆ ≤ ⁅Y, Z⁆ ⊔ N := by
-  rw [Subgroup.commutator_le]
-  intro w hw z hz
-  have hw' : w ∈ (Y : Set G) * (N : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right Y N hY]
-    exact hw
-  obtain ⟨y, hy, c, hc, rfl⟩ := hw'
-  have hcz : ⁅c, z⁆ ∈ N := by
-    rw [commutatorElement_def]
-    have : z * c⁻¹ * z⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hZ hz) _).mp (inv_mem hc)
-    simpa [mul_assoc] using N.mul_mem hc this
-  have hycz : y * ⁅c, z⁆ * y⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hY hy) _).mp hcz
-  rw [show ⁅y * c, z⁆ = (y * ⁅c, z⁆ * y⁻¹) * ⁅y, z⁆ by simp only [commutatorElement_def]; group]
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hycz)
-    (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hy hz))
-
-theorem conjClosure_sup_eq (L T : Subgroup G) : conjClosure L T ⊔ T = L ⊔ T := by
-  refine le_antisymm (sup_le ?_ le_sup_right) (sup_le_sup_right (le_conjClosure L T) T)
-  refine conjClosure_le fun t ht l hl => ?_
-  exact (L ⊔ T).mul_mem ((L ⊔ T).mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hl))
-    ((L ⊔ T).inv_mem (Subgroup.mem_sup_right ht))
 
 theorem le_normalizer_conjClosure_right (L T : Subgroup G) :
     T ≤ Subgroup.normalizer (conjClosure L T : Set G) := by
@@ -174,20 +55,8 @@ theorem le_normalizer_conjClosure_right (L T : Subgroup G) :
 
 theorem sup_le_normalizer_conjClosure (L T : Subgroup G) :
     L ⊔ T ≤ Subgroup.normalizer (conjClosure L T : Set G) := by
-  rw [← conjClosure_sup_eq]
+  rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
   exact sup_le Subgroup.le_normalizer (le_normalizer_conjClosure_right L T)
-
-theorem commutator_conjClosure_eq {L T : Subgroup G} (hperf : ⁅L, L⁆ = L) :
-    ⁅conjClosure L T, conjClosure L T⁆ = conjClosure L T := by
-  refine le_antisymm (commutator_self_le _) (conjClosure_le fun t ht l hl => ?_)
-  have h2 : L.map (MulAut.conj t).toMonoidHom ≤ conjClosure L T := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact Subgroup.subset_closure ⟨t, ht, y, hy, rfl⟩
-  have h1 : (⁅L, L⁆).map (MulAut.conj t).toMonoidHom ≤ ⁅conjClosure L T, conjClosure L T⁆ := by
-    rw [Subgroup.map_commutator]
-    exact Subgroup.commutator_mono h2 h2
-  have hl' : l ∈ ⁅L, L⁆ := hperf.symm ▸ hl
-  exact h1 ⟨l, hl', rfl⟩
 
 theorem commutator_conjClosure_le {L T N R H : Subgroup G} (hTH : T ≤ H) (hLH : L ≤ H)
     (hNH : H ≤ Subgroup.normalizer (N : Set G)) (hRH : H ≤ Subgroup.normalizer (R : Set G))
@@ -230,7 +99,7 @@ theorem le_or_commutator_le_pCoreOf_step {L X' X : Subgroup G} (hLX' : L ≤ X')
     {N : Subgroup G} (hNX : N ≤ X) (hN : X ≤ Subgroup.normalizer (N : Set G)) :
     L ≤ N ∨ ⁅L, N⁆ ≤ pCoreOf 2 X := by
   have hX'N : X' ≤ Subgroup.normalizer ((N ⊓ X' : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hN (hX'X hx)) (hn (hX'X hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hN (hX'X hx)) (hn (hX'X hx))
   rcases hP (N ⊓ X') inf_le_right hX'N with h | h
   · exact Or.inl (h.trans inf_le_left)
   · right
@@ -368,7 +237,7 @@ theorem le_or_commutator_le_pCoreOf_self {L N : Subgroup G}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNL).mpr hN
   set K : Subgroup (↥L ⧸ P) := (N.subgroupOf L).map (QuotientGroup.mk' P) with hK
   have hKn : K.Normal := hN'n.map (QuotientGroup.mk' P) (QuotientGroup.mk'_surjective P)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq K with hc | ht
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq K with hc | ht
   · right
     rw [Subgroup.commutator_le]
     intro l hl n hn
@@ -442,7 +311,7 @@ theorem le_frattini_of_central {Q : Type} [Group Q] {M N : Subgroup Q} [N.Normal
     have hk₁M : k₁ ∈ M := by
       have := M.mul_mem ha (M.inv_mem (hNM hn₁))
       simpa using this
-    rw [commutatorElement_mul_right_of_commute (hcomm _ hb n₁ hn₁),
+    rw [OddStandard.SmallF3.Omega.commutatorElement_mul_left_central (hcomm _ hb n₁ hn₁),
       commutatorElement_mul_right_of_commute' (hcomm _ (M.inv_mem hk₁M) n₂ hn₂),
       commutatorElement_def]
     exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
@@ -465,11 +334,11 @@ theorem centralizer_reduced_of_cComp {L T V : Subgroup G} (hLc : L ∈ cComp (L 
   have hHV : H ≤ Subgroup.normalizer (V : Set G) := hV.2.1
   have hNH : N ≤ H := inf_le_left
   have hHN : H ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer hx)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
       (B2F.normalizer_le_normalizer_centralizer V (hHV hx))
   have hHR : H ≤ Subgroup.normalizer (R : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hM₀H : M₀ ≤ H := by
-    rw [hH, ← conjClosure_sup_eq]
+    rw [hH, ← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
     exact le_sup_left
   have hHM₀ : H ≤ Subgroup.normalizer (M₀ : Set G) := sup_le_normalizer_conjClosure L T
   have h1 : ⁅M₀, N⁆ ≤ R := by
@@ -478,7 +347,7 @@ theorem centralizer_reduced_of_cComp {L T V : Subgroup G} (hLc : L ∈ cComp (L 
     · exact absurd (hle.trans inf_le_right) hLV
     · exact commutator_conjClosure_le hTH hLH hHN hHR hle
   have hRT : R ≤ T := pCoreOf_le_of_isSylowTwoOf hT
-  have hRV : R ≤ Subgroup.centralizer (V : Set G) := pCoreOf_le_centralizer_of_isTwoReducedIn hV
+  have hRV : R ≤ Subgroup.centralizer (V : Set G) := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV
   have h2 : T ⊓ Subgroup.centralizer (V : Set G) = R := by
     refine le_antisymm ?_ (le_inf hRT hRV)
     set P := T ⊓ Subgroup.centralizer (V : Set G) with hPdef
@@ -493,7 +362,7 @@ theorem centralizer_reduced_of_cComp {L T V : Subgroup G} (hLc : L ∈ cComp (L 
       rw [e]
       exact P.mul_mem (hRP hc) hp
     have hTP : T ≤ Subgroup.normalizer (P : Set G) := fun t ht =>
-      mem_normalizer_inf (Subgroup.le_normalizer ht)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
         (B2F.normalizer_le_normalizer_centralizer V (hHV (hTH ht)))
     have hM₀N : M₀ ≤ Subgroup.normalizer (P : Set G) := by
       intro m hm
@@ -505,13 +374,13 @@ theorem centralizer_reduced_of_cComp {L T V : Subgroup G} (hLc : L ∈ cComp (L 
         have := hM₀P m⁻¹ (M₀.inv_mem hm) _ hp
         simpa [mul_assoc] using this
     have hHP : H ≤ Subgroup.normalizer (P : Set G) := by
-      rw [hH, ← conjClosure_sup_eq]
+      rw [hH, ← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
       exact sup_le hM₀N hTP
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hPH hHP hP2
   refine ⟨h1, h2, ?_⟩
   set A := M₀ ⊔ R with hA
   have hHA : H ≤ Subgroup.normalizer (A : Set G) := fun x hx =>
-    mem_normalizer_sup (hHM₀ hx) (hHR hx)
+    mem_normalizer_sup_of_mem (hHM₀ hx) (hHR hx)
   have hAH : A ≤ H := sup_le hM₀H (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
   have hNA : N ≤ A := by
     have hS : IsSylowTwoOf (T ⊓ N) N := A4.isSylowTwoOf_inf_normal hT hNH hHN
@@ -525,13 +394,13 @@ theorem centralizer_reduced_of_cComp {L T V : Subgroup G} (hLc : L ∈ cComp (L 
       hS.2.2 (h.trans (Subgroup.relIndex_dvd_of_le_left N hTNA))
     have hHTA : H = T ⊔ A := by
       refine le_antisymm ?_ (sup_le hTH hAH)
-      rw [hH, ← conjClosure_sup_eq]
+      rw [hH, ← Vol2.Ch10.CW.conjClosure_sup_eq_sup]
       exact sup_le (le_sup_left.trans le_sup_right) le_sup_left
     have e1 : (A ⊓ N).relIndex N = A.relIndex N := Subgroup.inf_relIndex_right A N
     have e2 : A.relIndex (N ⊔ A) = A.relIndex N :=
-      B2F.relIndex_sup_eq_of_le_normalizer' (hNH.trans hHA)
+      relIndex_sup_of_le_normalizer_ctl (hNH.trans hHA)
     have e3 : A.relIndex (T ⊔ A) = A.relIndex T :=
-      B2F.relIndex_sup_eq_of_le_normalizer' (hTH.trans hHA)
+      relIndex_sup_of_le_normalizer_ctl (hTH.trans hHA)
     have hd1 : A.relIndex (N ⊔ A) ∣ A.relIndex (T ⊔ A) := by
       rw [← hHTA]
       exact Dvd.intro _
@@ -585,7 +454,7 @@ theorem centralizer_reduced_of_cComp {L T V : Subgroup G} (hLc : L ∈ cComp (L 
     rw [MonoidHom.mem_ker]
     exact hπR x (h1 hx') hxH
   have hperfM : ⁅Mq, Mq⁆ = Mq := by
-    have hM₀p := commutator_conjClosure_eq (T := T) hperf
+    have hM₀p := L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (H := T) hperf
     have hsub : ⁅M₀.subgroupOf H, M₀.subgroupOf H⁆ = M₀.subgroupOf H := by
       apply Subgroup.map_injective H.subtype_injective
       rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hM₀H]

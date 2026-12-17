@@ -2,24 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.Co3Inv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.CentSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Co3Std.CentT
 
 open Subgroup CFSG.Sporadic.Schreier.Co3 CFSG.Blueprint CFSG.Blueprint.NativeSporadic
-
-private theorem mem_zpowers_sq_eq_one_or {G : Type*} [Group G] {x : G} (hx : x * x = 1) {c : G}
-    (hc : c ∈ zpowers x) : c = 1 ∨ c = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    obtain ⟨m, hm⟩ : ∃ m : ℤ, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    obtain ⟨m, hm⟩ : ∃ m : ℤ, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 section Certified
 
@@ -41,7 +31,7 @@ theorem centFacts_of_centralizer_pair {G : Type} [Group G] [Finite G] {Λ : Subg
   have ht_sup : t ∈ Λ ⊔ zpowers w := by rw [← hcent]; exact ht_centw
   obtain ⟨l, hl, c, hc, htc⟩ :=
     CFSG.EvenSporadicStandard.exists_mul_of_mem_sup_of_le_centralizer hzpw_le_centΛ ht_sup
-  have hc_or : c = 1 ∨ c = w := mem_zpowers_sq_eq_one_or hw2 hc
+  have hc_or : c = 1 ∨ c = w := RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2 hc
   have hc2 : c * c = 1 := by
     rcases hc_or with h | h
     · rw [h, mul_one]

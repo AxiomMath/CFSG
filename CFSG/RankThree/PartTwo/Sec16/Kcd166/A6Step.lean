@@ -13,13 +13,6 @@ open Subgroup
 open CFSG.ABGLocalTools
 open scoped commutatorElement IsMulCommutative
 
-private lemma conj_mem_of_normal_subgroupOf {G : Type*} [Group G] {N M : Subgroup G}
-    (hNM : N ≤ M) (hNn : (N.subgroupOf M).Normal) {m n : G} (hm : m ∈ M) (hn : n ∈ N) :
-    m * n * m⁻¹ ∈ N := by
-  have h := hNn.conj_mem ⟨n, hNM hn⟩ (by rw [Subgroup.mem_subgroupOf]; exact hn) ⟨m, hm⟩
-  rw [Subgroup.mem_subgroupOf] at h
-  simpa using h
-
 private def fixedPointsSubgroup {G : Type*} [Group G] (M N : Subgroup G) (t : G)
     (_htN : t ∈ Subgroup.normalizer (N : Set G)) (hNM : N ≤ M)
     (hNn : (N.subgroupOf M).Normal) : Subgroup G where
@@ -33,7 +26,7 @@ private def fixedPointsSubgroup {G : Type*} [Group G] (M N : Subgroup G) (t : G)
     obtain ⟨hyM, hyN⟩ := hy
     refine ⟨M.mul_mem hxM hyM, ?_⟩
     have h2 : x * (t * y * t⁻¹ * y⁻¹) * x⁻¹ ∈ N :=
-      conj_mem_of_normal_subgroupOf hNM hNn hxM hyN
+      ComponentClassification.UnbalancedLayer.conj_mem_of_normal_subgroupOf hNM hNn hxM hyN
     have hcalc : t * (x * y) * t⁻¹ * (x * y)⁻¹ =
         (t * x * t⁻¹ * x⁻¹) * (x * (t * y * t⁻¹ * y⁻¹) * x⁻¹) := by
       group
@@ -44,7 +37,7 @@ private def fixedPointsSubgroup {G : Type*} [Group G] (M N : Subgroup G) (t : G)
     obtain ⟨hxM, hxN⟩ := hx
     refine ⟨M.inv_mem hxM, ?_⟩
     have h2 : x⁻¹ * (t * x * t⁻¹ * x⁻¹)⁻¹ * x⁻¹⁻¹ ∈ N :=
-      conj_mem_of_normal_subgroupOf hNM hNn (M.inv_mem hxM) (N.inv_mem hxN)
+      ComponentClassification.UnbalancedLayer.conj_mem_of_normal_subgroupOf hNM hNn (M.inv_mem hxM) (N.inv_mem hxN)
     have hcalc : t * x⁻¹ * t⁻¹ * x⁻¹⁻¹ =
         x⁻¹ * (t * x * t⁻¹ * x⁻¹)⁻¹ * x⁻¹⁻¹ := by
       group

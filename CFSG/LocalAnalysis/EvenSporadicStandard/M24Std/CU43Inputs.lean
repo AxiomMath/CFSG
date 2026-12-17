@@ -96,3 +96,13 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Sporadic.Schreier.P
     countW (commW (tArr k) [tabA, tabB]) blocks [] == (if k == 0 then 1 else 0)
 
 end CFSG.EvenSporadicStandard.M24Std.CU43
+
+end
+
+namespace CFSG.EvenSporadicStandard.Fin76b.U16
+open CFSG.EvenSporadicStandard.M24Std.CU43
+set_option linter.unusedSectionVars false
+
+public theorem repCoset_seven : ∀ j < 9, repCoset[j]! = 7 → j = 4 := by decide
+
+end CFSG.EvenSporadicStandard.Fin76b.U16

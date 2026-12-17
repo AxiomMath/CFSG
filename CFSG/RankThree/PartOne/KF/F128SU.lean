@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.RankThree.PartOne.KF.F128Syl
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -99,14 +100,14 @@ theorem kf128SylTag_PSU
   have hf5 : 5 ≤ p * f₀ := by nlinarith
   have hf1 : 1 ≤ p * f₀ := by omega
   have hcl : StatedClassicalModel T .PSU n 2 (p * f₀) :=
-    K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inl rfl) hM
+    S12K.statedClassicalModel_of_lieModel_of_tag (Or.inl rfl) hM
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hcl
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow (f := p * f₀ * 2) (by rw [hK, ← pow_mul])
-  have hU : UnitaryFieldData 2 (p * f₀) K := unitaryFieldData_two hK hf1
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := p * f₀ * 2) (by rw [hK, ← pow_mul])
+  have hU : UnitaryFieldData 2 (p * f₀) K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   have hm : Models.LieModel T .PSU n 2 (p * f₀) := ⟨hadm, Or.inl hcl⟩
   have hT0 : Subgroup.center T = ⊥ := center_eq_bot_of_cover hq.1 π hπ hcl
-  have hdvd := card_ker_dvd_multiplier_cls hq π hπ hker hGA hm
+  have hdvd := K128.card_ker_dvd_multiplier hq π hπ hker hGA hm
   rw [card_multiplier_psu_eq (Or.inr (by omega : 2 ≤ p * f₀))] at hdvd
   have hpQ : ¬ p ∣ 2 ^ (p * f₀) := fun h => hp2
     ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
@@ -136,7 +137,7 @@ theorem kf128SylTag_PSU
       exact (map_eq_one_iff e e.injective).1 hx
     obtain ⟨ρ, hρs, hρk⟩ := exists_cover_psu hGA hn7 hf1 hK hq.1 π' hπ's hπ'c
     obtain ⟨r, hr, hr2, hrq⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf1
+      StandardType.ggK1Dl_odd_prime_dvd hf1
     have h4 := le_localRank_of_surjective_statedSU_torus (k := 3) hU hr hrq (by omega)
       (Or.inl (by omega)) ρ hρs hρk
     have h3 := (CFSG.RankThree.OddKernel.localRank_le_evenRank hr hr2).trans he
@@ -172,7 +173,7 @@ theorem kf128SylTag_PSU
           rcases hX with hX | ⟨ht, -⟩
           · exact hX
           · exact absurd ht (by decide)
-        have hclN := K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inl rfl) hXc
+        have hclN := S12K.statedClassicalModel_of_lieModel_of_tag (Or.inl rfl) hXc
         have hmN : Models.LieModel (↥(fixRes α) ⧸ Subgroup.center ↥(fixRes α)) .PSU 3 2 f₀ :=
           ⟨hclN.1, Or.inl hclN⟩
         have hNZ : ¬ p ∣ Nat.card (Subgroup.center ↥(fixRes α)) := by

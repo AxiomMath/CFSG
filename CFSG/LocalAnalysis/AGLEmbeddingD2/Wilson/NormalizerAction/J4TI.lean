@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4StrongFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -9,32 +12,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4Schreier
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] (Q : Subgroup G) (g : G)
-    (h : Q.map (MulAut.conj g).toMonoidHom = Q) : g ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  conv_rhs => rw [← h]
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx; exact ⟨x, hx, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := (MulAut.conj g).injective hyx
-    rwa [← this]
-
-theorem card_map_conj {G : Type*} [Group G] (Q : Subgroup G) (g : G) :
-    Nat.card (Q.map (MulAut.conj g).toMonoidHom) = Nat.card Q :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem mem_map_conj_iff_J4 {G : Type*} [Group G] (Q : Subgroup G) (g w : G) :
-    w ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * w * g ∈ Q := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g⁻¹ * (g * y * g⁻¹) * g ∈ Q
-    rw [show g⁻¹ * (g * y * g⁻¹) * g = y by group]; exact hy
-  · intro h
-    exact ⟨_, h, by show g * (g⁻¹ * w * g) * g⁻¹ = w; group⟩
 
 
 theorem TI_Q11 (g : J) (hg : g ∉ Subgroup.normalizer (Q11 : Set J)) :
@@ -47,7 +24,7 @@ theorem TI_Q11 (g : J) (hg : g ∉ Subgroup.normalizer (Q11 : Set J)) :
     rw [@card_map_conj J (Subgroup.toGroup J) Q11 g, card_Q11]
   by_cases hwz : w ∈ Subgroup.zpowers qz
   ·
-    have hy := (@mem_map_conj_iff_J4 J (Subgroup.toGroup J) Q11 g w).1 hwQ'
+    have hy := (@ffTorus_mem_map_conj_iff J (Subgroup.toGroup J) Q11 g w).1 hwQ'
     by_cases hyz : g⁻¹ * w * g ∈ Subgroup.zpowers qz
     · have hy1 : g⁻¹ * w * g ≠ 1 := by
         intro h1
@@ -75,6 +52,6 @@ theorem TI_Q11 (g : J) (hg : g ∉ Subgroup.normalizer (Q11 : Set J)) :
       rw [show g * (g⁻¹ * w * g) * g⁻¹ = w by group] at this
       omega
   · have hQ'Q := eq_Q11_of_mem card_centralizer_qx_le _ hcard hwQ hwz hwQ'
-    exact hg (@mem_normalizer_of_map_conj_eq J (Subgroup.toGroup J) Q11 g hQ'Q)
+    exact hg (@mem_normalizer_of_map_conj J (Subgroup.toGroup J) Q11 g hQ'Q)
 
 end CFSG.AGLEmbeddingD2.Wilson.NormalizerAction

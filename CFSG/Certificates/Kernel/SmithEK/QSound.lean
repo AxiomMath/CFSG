@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SmithEKQ
 public import CFSG.LargeExtraspecial.SMod20Basic
 public import CFSG.Certificates.Kernel.SmithEK.CdSound
 public import CFSG.Certificates.Kernel.SmithEK.RSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -39,10 +42,6 @@ theorem apR_eq (A : List Nat) (x : Nat) : apR A x = applyCols A.toArray x := by
   rw [applyCols_arr, List.toList_toArray]
   rfl
 
-theorem xor_eq (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-
-theorem land_eq (a b : Nat) : Nat.land a b = a &&& b := rfl
-
 theorem parQ_rec (u v : Nat) : ∀ n,
     Nat.rec (motive := fun _ => Bool) false (fun k acc => xor acc
       (bitK (Nat.xor (Nat.land u (Nat.shiftRight v 1)) (Nat.land (Nat.shiftRight u 1) v))
@@ -58,7 +57,7 @@ theorem parQ_rec (u v : Nat) : ∀ n,
     have e1 : Nat.add (Nat.mul 2 n) 1 = 1 + Nat.mul 2 n := Nat.add_comm _ _
     have e2 : Nat.shiftRight v 1 = v >>> 1 := rfl
     have e3 : Nat.shiftRight u 1 = u >>> 1 := rfl
-    rw [e1, bitK_eq, bitK_eq, bitK_eq, bitK_eq, bitK_eq, xor_eq, land_eq, land_eq, e2, e3,
+    rw [e1, bitK_eq, bitK_eq, bitK_eq, bitK_eq, bitK_eq, raw_xor, raw_land, raw_land, e2, e3,
       Nat.testBit_xor, Nat.testBit_land, Nat.testBit_land, Nat.testBit_shiftRight,
       Nat.testBit_shiftRight]
 
@@ -67,9 +66,6 @@ theorem fRK_eq (u v : Nat) : fRK u v = fB u v := by
   exact parQ_rec u v 10
 
 theorem al16_eq (n : Nat) : al16 n = atLeast 16 n := atLeastK_eq 16 n
-
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
 
 theorem decode_mod (c : Nat) : decode (c % 1048576) = decode c := by
   have e : (1048576 : Nat) = 2 ^ 20 := by norm_num
@@ -194,8 +190,8 @@ theorem qaPairK_sound (h0 : QPins W M P C) {g : Nat}
     (h : qaPairK W P C (nthK 0 P 0) g = true) :
     ∃ p : Fin 693, p ∈ planeSet 0 ∧ ∃ k : Fin 891, ¬ Opp 0 k ∧
       decode g = tvLin p.val (wtV k.val) + wtV k.val := by
-  simp only [qaPairK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, bitK_eq, nthK_eq, xor_eq,
-    land_eq] at h
+  simp only [qaPairK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, bitK_eq, nthK_eq, CFSG.raw_xor,
+    CFSG.raw_land] at h
   obtain ⟨⟨⟨⟨hp, hpi⟩, hk⟩, hopp⟩, hv⟩ := h
   have hpi' : inPlane 0 (gP g) = true := by rw [← h0.p 0 (by norm_num) _ hp]; exact hpi
   refine ⟨⟨gP g, hp⟩, mem_planeSet.2 hpi', ⟨gK g, hk⟩, fun ho => ?_, ?_⟩
@@ -224,7 +220,7 @@ theorem qa_sound (h0 : QPins W M P C) (h : qaChkE W M P C G U = true) :
       if s = t then 1 else 0 := by
     intro s t
     rw [fModel_decode, hd s.val (by rw [hG]; exact s.2) t.val (by rw [hU]; exact t.2), Nat.zero_add,
-      beq_dec]
+      cen_beq]
     by_cases hst : s = t
     · simp [hst, bit]
     · have : s.val ≠ t.val := fun e => hst (Fin.ext e)
@@ -241,7 +237,7 @@ theorem qa_sound (h0 : QPins W M P C) (h : qaChkE W M P C G U = true) :
     have hj := adjK_sound _ G U W M hadj j.val (by rw [h0.wl]; exact j.2) (by rw [h0.ml]; exact j.2)
     rw [nthK_eq, h0.m 0 (by norm_num), h0.m j.val j.2, hW, al16_eq] at hj
     have hadjW : adjW 0 j.val = atLeast 16 (wMask 0 &&& wMask j.val) := rfl
-    rw [hadjW, hj, beq_dec, decide_eq_true_iff]
+    rw [hadjW, hj, cen_beq, decide_eq_true_iff]
     have hsum : decode (projR G U (wt j.val)) = ∑ t : Fin 10,
         fModel (wtV j.val) (decode (U.getD t.val 0)) • decode (G.getD t.val 0) := by
       rw [decode_projR, hG, hU, Nat.min_self, ← Fin.sum_univ_eq_sum_range
@@ -272,7 +268,7 @@ variable {W M P : List Nat} {C : List (List Nat)} {G U : List Nat}
 theorem cvPairK_sound (h0 : QPins W M P C) {g : Nat} (h : cvPairK C (nthK 0 P 0) g = true) :
     ∃ p : Fin 693, p ∈ planeSet 0 ∧ ∃ m : Fin 20,
       decode g = tvLin p.val (Pi.single m 1) + Pi.single m 1 := by
-  simp only [cvPairK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, bitK_eq, nthK_eq, xor_eq] at h
+  simp only [cvPairK, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, bitK_eq, nthK_eq, CFSG.raw_xor] at h
   obtain ⟨⟨⟨hp, hpi⟩, hm⟩, hv⟩ := h
   have hpi' : inPlane 0 (gP g) = true := by rw [← h0.p 0 (by norm_num) _ hp]; exact hpi
   refine ⟨⟨gP g, hp⟩, mem_planeSet.2 hpi', ⟨gK g, hm⟩, ?_⟩
@@ -293,7 +289,7 @@ theorem cv_sound (h0 : QPins W M P C)
     by_contra hn
     have e := h0.c k hk
     rw [List.getD_eq_default _ _ (by omega)] at e
-    have := size_tvCols k
+    have := LargeExtraspecial.S14.SMG.size_tvCols k
     rw [← e] at this
     simp at this
   have hself : ∀ p ∈ planeSet 0, tvLin p.val (wtV 0) = wtV 0 := by

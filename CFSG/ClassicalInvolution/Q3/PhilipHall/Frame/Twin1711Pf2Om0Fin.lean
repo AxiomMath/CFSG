@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf2Cls
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf2Om0Inv
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf2Block
+import Certificates.Kernel.OmegaEight.Quat125Cert
 
 public section
 
@@ -108,7 +109,7 @@ theorem om0_h4 (hg : Om0GenFacts) (B : Set (Subgroup omegaT)) (N : Subgroup omeg
   have hx0 : xOm 0 ∈ R0H := by
     refine Subgroup.mem_comap.2 ?_
     show mainPerm 0 ∈ K0
-    rw [← u0_sq]
+    rw [← CertificateChecks.KernelO8.Q125.q125c_u0_sq]
     exact K0.mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
   have hfac : ∀ l, (hl : l < 8) → l ≠ 3 → ∀ e ∈ R0H,
       (⟨gen l, gen_mem_omegaT hl⟩ : omegaT) * e * (⟨gen l, gen_mem_omegaT hl⟩ : omegaT)⁻¹ ∈

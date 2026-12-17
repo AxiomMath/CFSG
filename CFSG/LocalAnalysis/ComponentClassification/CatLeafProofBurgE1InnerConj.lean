@@ -44,7 +44,7 @@ theorem exists_conj_toralCentralizer_of_innerDiagonal
   have hxG : x ∈ adjointGroup τ L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift τ L bL).1
   have hdb : baseChangeGL ι (rootDiagUnit τ a) = rootDiagUnit τ bL :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup τ F,
       x * baseChangeGL ι (h : ModGL τ F) * x⁻¹ = baseChangeGL ι (α h : ModGL τ F) := by
     intro h

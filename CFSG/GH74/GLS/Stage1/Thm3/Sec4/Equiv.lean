@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Basic
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -141,7 +144,7 @@ theorem isILo_cmap {x : G} {K : Subgroup G} (h : IsILo 2 x K) (c : G) :
   have hC : centralizer ({c * x * c⁻¹} : Set G) = cmap c (centralizer ({x} : Set G)) :=
     (map_centralizer_singleton_conj x c).symm
   refine ⟨?_, ?_, ?_⟩
-  · rw [orderOf_conj_eq]; exact hord
+  · rw [Monster.GMS.orderOf_conj_aux]; exact hord
   · rw [hC, pRank_cmap]; exact hrk
   · rw [hC]; exact isPCompIn_cmap hK c
 
@@ -186,16 +189,122 @@ theorem isPRigid_cmap {x : G} {K : Subgroup G} (h : IsPRigid 2 x K) (c : G) :
 
 end Fin
 
-theorem conj_fix_of_mem_centralizer {z c : G} (hc : c ∈ centralizer ({z} : Set G)) :
-    c * z * c⁻¹ = z := by
-  have : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-  rw [this]; group
-
 theorem isRigidRankOneComp_cmap [Finite G] {z : G} {K : Subgroup G} (h : IsRigidRankOneComp z K)
     {c : G} (hc : c ∈ centralizer ({z} : Set G)) : IsRigidRankOneComp z (cmap c K) := by
   refine ⟨?_, ?_⟩
   · have := isPRigid_cmap h.1 c
-    rwa [conj_fix_of_mem_centralizer hc] at this
+    rwa [t_conj_of_mem_C hc] at this
   · rw [pRank_cmap]; exact h.2
 
 end CFSG.GH74.GLS.Stage1.Thm3.Sec4
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.S3T2L291
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open Subgroup
+open CFSG.GH74.GLS.Stage1.Thm3.Sec4
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem cmap_inf (c : G) (A B : Subgroup G) : cmap c (A ⊓ B) = cmap c A ⊓ cmap c B :=
+  Subgroup.map_inf_eq _ _ _ (MulAut.conj c).injective
+
+end CFSG.GH74.Generic.BProg.B3.S3T2L291
+
+namespace CFSG.GH74.GLS.Bg.Iii2
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm3.Sec4
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isRigidRankOneComp_conj {x : G} {K : Subgroup G} (h : IsRigidRankOneComp x K) (g : G) :
+    IsRigidRankOneComp (g * x * g⁻¹) (cmap g K) :=
+  ⟨isPRigid_cmap h.1 g, by rw [pRank_cmap]; exact h.2⟩
+
+end CFSG.GH74.GLS.Bg.Iii2
+
+namespace CFSG.GH74.GLS.Bg.Pu5
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.ABGLocalTools
+open CFSG.GH74.GLS.Stage1.Thm3.Sec4
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH74.GLS.isSylowOf_cmap {P K : Subgroup G} (h : IsSylowOf 2 P K) (c : G) :
+    IsSylowOf 2 (cmap c P) (cmap c K) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  rw [isSylowOf_iff] at h ⊢
+  obtain ⟨hle, hp, hidx⟩ := h
+  refine ⟨Subgroup.map_mono hle, ?_, ?_⟩
+  · exact hp.of_equiv
+      (Subgroup.equivMapOfInjective P (MulAut.conj c).toMonoidHom (MulAut.conj c).injective)
+  · have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj c).toMonoidHom) P K
+      (MulAut.conj c).injective
+    show ¬ 2 ∣ (P.map (MulAut.conj c).toMonoidHom).relIndex (K.map (MulAut.conj c).toMonoidHom)
+    rw [this]
+    exact hidx
+
+end CFSG.GH74.GLS.Bg.Pu5
+
+namespace CFSG.GH74.GLS.IVK.Lifted
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm3.Sec4
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem cmap_eq_iff_normalizer (K : Subgroup G) (g : G) :
+    cmap g K = K ↔ g ∈ normalizer (K : Set G) := by
+  rw [← Subgroup.inv_mem_iff (x := g) (H := normalizer (K : Set G)), Subgroup.mem_normalizer_iff]
+  constructor
+  · intro h x
+    have := SetLike.ext_iff.1 h x
+    rw [mem_cmap] at this
+    simpa using this.symm
+  · intro h
+    ext x
+    rw [mem_cmap]
+    have := h x
+    simpa using this.symm
+
+end CFSG.GH74.GLS.IVK.Lifted
+
+namespace CFSG.GH74.GLS.Bg.Pu5
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm3.Sec4
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem cmap_one_self (L : Subgroup G) : cmap 1 L = L := by
+  ext x
+  simp
+
+end CFSG.GH74.GLS.Bg.Pu5
+
+namespace CFSG.GH74.GLS.IVK.Lifted
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Stage1.Thm2.Recip
+open CFSG.GH74.GLS.Stage1.Thm3.Sec4
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_cSec_cmap {K : Subgroup G} {x : G} (hx : x ∈ cSec K) (c : G) :
+    c * x * c⁻¹ ∈ cSec (cmap c K) := by
+  have h1 := cmap_mem_centralizerSection hx c
+  rw [← pPrimeCoreOf_cmap] at h1
+  exact h1
+
+end CFSG.GH74.GLS.IVK.Lifted

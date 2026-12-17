@@ -28,7 +28,7 @@ private theorem octSteps_eq : Native.genTabs.map Native.img = [imgF OctD.bA, img
   · rw [img_eq_imgF _ lB, hB]
   · rw [img_eq_imgF _ lBi, hBi]
 
-private theorem check_holds : Native.listChecks () = true := by
+public theorem check_holds : Native.listChecks () = true := by
   have hO : replayOK id (Native.genTabs.map Native.img) 255 1000 OctD.O OctD.par OctD.gen
       (posTree id OctD.O) = true := by
     rw [octSteps_eq]
@@ -50,8 +50,5 @@ end CertificateChecks.Batch89011
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate89011 : CFSG.Quasithin.H13.AS91.M24G.Native.listChecks () = true :=
-  CertificateChecks.Batch89011.check_holds
 
 end Certificates

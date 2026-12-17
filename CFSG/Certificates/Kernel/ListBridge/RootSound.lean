@@ -126,7 +126,7 @@ theorem rootsK_sound {ng N : Nat} {G T E S WI : Nat → Nat} {gens : List (Equiv
   refine ⟨?_, fun e => ?_, fun e => ?_⟩
   · have h2 := prep_pcomp hn32 hX hX
     rw [Nat.eq_of_beq_eq_true hx2] at h2
-    exact prep_unique h2 (prep_pidn hn hw)
+    exact Suz27216.suzPrep_eq h2 (prep_pidn hn hw)
   · rw [eq_of_prep_shr hw0 hXs hIs hX (prep_pidn hn hw) e, Nat.beq_refl] at hrest
     exact Bool.false_ne_true hrest
   · have e1 : Nat.beq (pcomp n w (mask w) (T i) (pcomp n w (mask w)

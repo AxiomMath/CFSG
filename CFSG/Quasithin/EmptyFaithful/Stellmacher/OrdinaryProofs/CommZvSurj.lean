@@ -35,10 +35,6 @@ theorem index_two_coset {T N : Subgroup G} (hidx : (N.subgroupOf T).index = 2)
   have h3 := N.inv_mem (hcos x⁻¹ hx'T hx'N)
   simpa [pow_two] using h3
 
-theorem comm_Zv_comm {H M S : Subgroup G} (hA : F53Amalgam H M S) (μ : Geo H M) :
-    ∀ a ∈ Zv μ, ∀ b ∈ Zv μ, a * b = b * a := fun a ha b hb =>
-  congrArg Subtype.val ((isElemAbelian_Zv hA μ).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem comm_Zv_into {H M S : Subgroup G} (hA : F53Amalgam H M S) {β μ : Geo H M}
     (hβ : vtype β = false) (hμ : μ ∈ nbrs β) (hz : Zv β ≤ centerOf (stab β))
     {x : G} (hx : x ∈ stab μ ⊓ stab β) (hxQ : x ∉ Qv μ) :

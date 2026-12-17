@@ -30,7 +30,7 @@ theorem ggQTwoDE7SU6Cof_holds : GGQTwoDE7SU6Cof := by
   have hrawX := largeEvenRawDatum_of_ggLabelIso hiso hraw
   obtain ⟨K, _, _, hK, -, -, θ, -, -, hInd⟩ := hrawX
   have hK2 : Nat.card K = 2 ^ 1 := hK
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK2
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
   let ψ : X →* TableBExc.RecipeGroup .E7 K :=
     θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))
   have hψ : Function.Surjective ψ := by

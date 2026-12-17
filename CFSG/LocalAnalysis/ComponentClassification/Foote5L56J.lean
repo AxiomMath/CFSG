@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -12,25 +16,16 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem commute_of_sq_eq_one {X : Subgroup G} (hXsq : ∀ c ∈ X, c * c = 1) {c d : G}
-    (hc : c ∈ X) (hd : d ∈ X) : c * d = d * c := by
-  have h1 := hXsq _ (mul_mem hc hd)
-  have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right (hXsq c hc)
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right (hXsq d hd)
-  calc c * d = (c * d)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = d * c := by rw [mul_inv_rev, hci, hdi]
-
 theorem eq_of_mem_four {X : Subgroup G} (hX4 : Nat.card X = 4) (hXsq : ∀ c ∈ X, c * c = 1)
     {x q c : G} (hx : x ∈ X) (hq : q ∈ X) (hx1 : x ≠ 1) (hq1 : q ≠ 1) (hxq : x ≠ q)
     (hc : c ∈ X) : c = x * q ∨ c = x ∨ c = q ∨ c = 1 := by
   set V := GorensteinWalter.kleinFourOfCommutingInvolutions x q (hXsq x hx) (hXsq q hq)
-    (commute_of_sq_eq_one hXsq hx hq) with hV
+    (four_comm hXsq hx hq) with hV
   have hVmem : ∀ e, e ∈ V ↔ e = x * q ∨ e = x ∨ e = q ∨ e = 1 := fun e => by
     change e ∈ ({x * q, x, q, 1} : Set G) ↔ _
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   have hV4 : Nat.card V = 4 := (GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions
-    x q (hXsq x hx) (hXsq q hq) hx1 hq1 hxq (commute_of_sq_eq_one hXsq hx hq)).card_four
+    x q (hXsq x hx) (hXsq q hq) hx1 hq1 hxq (four_comm hXsq hx hq)).card_four
   have hVX : V ≤ X := fun e he => by
     rcases (hVmem e).mp he with rfl | rfl | rfl | rfl
     · exact mul_mem hx hq
@@ -45,8 +40,8 @@ theorem commute_of_mem_sup_abelian {X X' : Subgroup G}
     (hcomm : ∀ c ∈ X, ∀ d ∈ X', c * d = d * c) (hXc : ∀ c ∈ X, ∀ d ∈ X, c * d = d * c)
     (hX'c : ∀ c ∈ X', ∀ d ∈ X', c * d = d * c) {a b : G} (ha : a ∈ X ⊔ X')
     (hb : b ∈ X ⊔ X') : a * b = b * a := by
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_commute hcomm ha
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_commute hcomm hb
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm ha
+  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hb
   calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
     _ = a₁ * (b₁ * a₂) * b₂ := by rw [← hcomm b₁ hb₁ a₂ ha₂]
     _ = (a₁ * b₁) * (a₂ * b₂) := by group
@@ -66,18 +61,18 @@ theorem gen4_of_wreath_four (hMW : MacWilliamsStatement) {T S X X' : Subgroup G}
     (hXnc : ∃ g ∈ S, ∃ c ∈ X, g * c ≠ c * g) (hX'nc : ∃ g ∈ S, ∃ c ∈ X', g * c ≠ c * g)
     (hCx : ∀ y ∈ T, y * x = x * y → y ∈ S) : GH74.Gen4 G := by
   have hXc : ∀ c ∈ X, ∀ d ∈ X, c * d = d * c := fun c hc d hd =>
-    commute_of_sq_eq_one hXsq hc hd
+    four_comm hXsq hc hd
   have hX'c : ∀ c ∈ X', ∀ d ∈ X', c * d = d * c := fun c hc d hd =>
-    commute_of_sq_eq_one hX'sq hc hd
+    four_comm hX'sq hc hd
   have hAc : ∀ a ∈ X ⊔ X', ∀ b ∈ X ⊔ X', a * b = b * a := fun a ha b hb =>
     commute_of_mem_sup_abelian hcomm hXc hX'c ha hb
   have hAS : X ⊔ X' ≤ S := sup_le hXS hX'S
   have hA16 : Nat.card ↥(X ⊔ X') = 16 := by
     rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer X X'
-      (le_normalizer_of_commute hcomm) (disjoint_iff.mpr hbot), hX4, hX'4]
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm) (disjoint_iff.mpr hbot), hX4, hX'4]
   have hidx : Nat.card S = 2 * Nat.card ↥(X ⊔ X') := by rw [hS32, hA16]
   have hmul : ∀ y ∈ S, ∀ g ∈ S, y ∉ X ⊔ X' → g ∉ X ⊔ X' → y * g ∈ X ⊔ X' :=
-    fun y hy g hg hyA hgA => mul_mem_of_card_eq_two_mul hAS hidx hy hg hyA hgA
+    fun y hy g hg hyA hgA => mul_mem_of_index_two hAS hidx hy hg hyA hgA
   obtain ⟨g, hgS, hgA⟩ : ∃ g ∈ S, g ∉ X ⊔ X' := by
     by_contra hno
     push Not at hno
@@ -151,11 +146,11 @@ theorem gen4_of_wreath_four (hMW : MacWilliamsStatement) {T S X X' : Subgroup G}
     · exact Or.inr h1
   have hCA : ∀ c ∈ X ⊔ X', g * c = c * g → c = x * x' ∨ c = x ∨ c = x' ∨ c = 1 := by
     intro c hc hgc
-    obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup_commute hcomm hc
+    obtain ⟨c₁, hc₁, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hc
     have h1 : g * c₁ * g⁻¹ * (g * c₂ * g⁻¹) = c₁ * c₂ := by
       calc g * c₁ * g⁻¹ * (g * c₂ * g⁻¹) = g * (c₁ * c₂) * g⁻¹ := by group
         _ = c₁ * c₂ := by rw [hgc, mul_inv_cancel_right]
-    obtain ⟨e₁, e₂⟩ := eq_of_mul_eq_mul_of_disjoint hbot (hXn g hgS c₁ hc₁) hc₁
+    obtain ⟨e₁, e₂⟩ := eq_of_mul_eq_of_inf_eq_bot hbot (hXn g hgS c₁ hc₁) hc₁
       (hX'n g hgS c₂ hc₂) hc₂ h1
     rcases hfix X x q c₁ hX4 hXsq hxX hqX hx1 hq1 hqx (hxZ g hgS) hgqx hc₁ e₁ with f₁ | f₁ <;>
       rcases hfix X' x' q' c₂ hX'4 hX'sq hx'X' hq'X' hx'1 hq'1 hq'x' (hx'Z g hgS) hgq'x' hc₂ e₂
@@ -166,7 +161,7 @@ theorem gen4_of_wreath_four (hMW : MacWilliamsStatement) {T S X X' : Subgroup G}
     · exact Or.inr (Or.inr (Or.inr (one_mul 1)))
   have hAsq : ∀ a ∈ X ⊔ X', a * a = 1 := by
     intro a ha
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_commute hcomm ha
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm ha
     rw [show a₁ * a₂ * (a₁ * a₂) = a₁ * (a₂ * a₁) * a₂ by group, ← hcomm a₁ ha₁ a₂ ha₂,
       show a₁ * (a₁ * a₂) * a₂ = (a₁ * a₁) * (a₂ * a₂) by group, hXsq a₁ ha₁, hX'sq a₂ ha₂,
       one_mul]
@@ -177,14 +172,14 @@ theorem gen4_of_wreath_four (hMW : MacWilliamsStatement) {T S X X' : Subgroup G}
     rw [← mul_assoc, hX'c q' hq'X' x' hx'X', mul_assoc, hX'sq q' hq'X', mul_one]
   have hc : ∃ c ∈ X ⊔ X', c * (g * c * g⁻¹) = g * g := by
     rcases hCA _ hgg (by group) with h1 | h1 | h1 | h1 <;> rw [h1]
-    · refine ⟨q * q', mul_mem (mem_sup_left hqX) (mem_sup_right hq'X'), ?_⟩
+    · refine ⟨q * q', mul_mem (Subgroup.mem_sup_left hqX) (Subgroup.mem_sup_right hq'X'), ?_⟩
       rw [show g * (q * q') * g⁻¹ = g * q * g⁻¹ * (g * q' * g⁻¹) by group, hgqx, hgq'x',
         show q * q' * (x * q * (x' * q')) = q * (q' * (x * q)) * (x' * q') by group,
         ← hcomm (x * q) (mul_mem hxX hqX) q' hq'X',
         show q * (x * q * q') * (x' * q') = (q * (x * q)) * (q' * (x' * q')) by group,
         hqxq, hq'x'q']
-    · exact ⟨q, mem_sup_left hqX, by rw [hgqx, hqxq]⟩
-    · exact ⟨q', mem_sup_right hq'X', by rw [hgq'x', hq'x'q']⟩
+    · exact ⟨q, Subgroup.mem_sup_left hqX, by rw [hgqx, hqxq]⟩
+    · exact ⟨q', Subgroup.mem_sup_right hq'X', by rw [hgq'x', hq'x'q']⟩
     · exact ⟨1, one_mem _, by group⟩
   obtain ⟨c, hcA, hcg⟩ := hc
   have hg₀S : c * g ∈ S := mul_mem (hAS hcA) hgS
@@ -209,9 +204,9 @@ theorem gen4_of_wreath_four (hMW : MacWilliamsStatement) {T S X X' : Subgroup G}
     rwa [hbot, mem_bot] at h2)
   have he₃ : ¬ (c * g = x * x' ∨ c * g = x ∨ c * g = x' ∨ c * g = 1) := by
     rintro (h1 | h1 | h1 | h1) <;> apply hg₀A <;> rw [h1]
-    · exact mul_mem (mem_sup_left hxX) (mem_sup_right hx'X')
-    · exact mem_sup_left hxX
-    · exact mem_sup_right hx'X'
+    · exact mul_mem (Subgroup.mem_sup_left hxX) (Subgroup.mem_sup_right hx'X')
+    · exact Subgroup.mem_sup_left hxX
+    · exact Subgroup.mem_sup_right hx'X'
     · exact one_mem _
   refine gen4_of_three_involutions hMW hT (hST (hXS hxX)) (hST (hX'S hx'X')) (hST hg₀S)
     (hXsq x hxX) (hX'sq x' hx'X') hg₀2 (hcomm x hxX x' hx'X') (hxZ _ hg₀S).symm

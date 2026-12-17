@@ -4,9 +4,11 @@ public import CFSG.Quasithin.H13.AS91Sec6More
 public import CFSG.Quasithin.H13.AS91Sec5PlaneCount
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 public import CFSG.GroupTheory.ElementaryAbelianTransport
-public import CFSG.GroupTheory.SteinbergBWZJOvergroup
 public import CFSG.Quasithin.Recognition.J2RecGlobal
 public import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -17,7 +19,7 @@ open Subgroup
 theorem thompsonSubgroup_mem_ambientMaxCardAbelianFamily {G : Type*} [Group G] [Finite G]
     {P : Subgroup G} (hcomm : IsMulCommutative (CFSG.Open.thompsonSubgroup P)) :
     CFSG.Open.thompsonSubgroup P ∈ CFSG.ambientMaxCardAbelianFamily P := by
-  refine ⟨CFSG.Open.thompsonSubgroup_le_self P, hcomm, ?_⟩
+  refine ⟨AGLEmbedding.thompsonSubgroup_le_self P, hcomm, ?_⟩
   intro B hBP hB
   obtain ⟨A, hA⟩ := CFSG.maxOrderAbelianFamily_nonempty (G := ↥P)
   have hAmap_le : A.map P.subtype ≤ CFSG.Open.thompsonSubgroup P := by
@@ -26,11 +28,11 @@ theorem thompsonSubgroup_mem_ambientMaxCardAbelianFamily {G : Type*} [Group G] [
   have hAcard : Nat.card ↥(A.map P.subtype) = CFSG.maxAbelianOrder ↥P := by
     rw [Subgroup.card_map_of_injective P.subtype_injective, hA.2]
   have hB' : IsMulCommutative ↥(B.subgroupOf P) :=
-    CFSG.GroupTheory.ZJ.isMulCommutative_subgroupOf hB
+    isMulCommutative_subgroupOf_E_of_isMulCommutative hB
   have hBcard : Nat.card ↥B ≤ CFSG.maxAbelianOrder ↥P := by
     calc Nat.card ↥B = Nat.card ↥(B.subgroupOf P) :=
           (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBP).toEquiv).symm
-      _ ≤ CFSG.maxAbelianOrder ↥P := CFSG.card_le_maxAbelianOrder_of_isMulCommutative hB'
+      _ ≤ CFSG.maxAbelianOrder ↥P := RankThree.PGroups.card_le_maxAbelianOrder hB'
   calc Nat.card ↥B ≤ CFSG.maxAbelianOrder ↥P := hBcard
     _ = Nat.card ↥(A.map P.subtype) := hAcard.symm
     _ ≤ Nat.card ↥(CFSG.Open.thompsonSubgroup P) := Subgroup.card_le_of_le hAmap_le
@@ -46,19 +48,6 @@ theorem le_thompsonSubgroup_of_isMulCommutative_of_card_eq {G : Type*} [Group G]
     intro B hBP hB
     exact (hJP.2.2 B hBP hB).trans (le_of_eq hcard.symm)
   exact CFSG.le_ambientMaxCardThompson hAfam
-
-theorem mem_normalizer_of_map_conj_inv_eq {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g⁻¹).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  calc H.map (MulAut.conj g).toMonoidHom
-      = (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom := by rw [h]
-    _ = H := by
-        rw [Subgroup.map_map]
-        have hcomp : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-            MonoidHom.id G := by
-          ext x
-          simp [MulAut.conj_apply, mul_assoc]
-        rw [hcomp, Subgroup.map_id]
 
 theorem centralizer_le_of_eq_conj {G : Type*} [Group G] {a y k : G} {K : Subgroup G}
     (hkK : k ∈ K) (hcent : Subgroup.centralizer ({a} : Set G) ≤ K)
@@ -90,9 +79,6 @@ open Subgroup CFSG.Open MulAction CFSG.LargeExtraspecial CFSG.BenderSuzuki.PFApp
 namespace Loc49
 
 variable {G : Type} [Group G] [Finite G] {z : G} (c : Loc49 G z)
-
-theorem T_le_G1 : (c.T : Subgroup G) ≤ c.G1 :=
-  c.T_le.trans (le_inf_iff.mp c.G13_le_inf).1
 
 theorem E_le_SM : c.E ≤ c.S.M := by
   have hG3 : c.G3 = c.S.M := by
@@ -238,7 +224,7 @@ theorem exists_G1_conj_of_conj_mem_E {g : G} (hg : g * z * g⁻¹ ∈ c.E) :
   have hTH : (c.T : Subgroup G) ≤ c.G3 :=
     c.T_le.trans (le_inf_iff.mp c.G13_le_inf).2
   obtain ⟨c₀, hc₀G3, hc₀P⟩ :=
-    CFSG.QuasiDihedralFusion.exists_conj_le_sylow (K := c.G3) (S := c.T) hTH P hPG3 hP2
+    Asc75.exists_conj_le_sylow (K := c.G3) (S := c.T) hTH P hPG3 hP2
   let h : G := c₀⁻¹
   let A : Subgroup G := P.map (MulAut.conj c₀).toMonoidHom
   have hAeq : A = c.E.map (MulAut.conj (g * h)⁻¹).toMonoidHom := by
@@ -265,7 +251,7 @@ theorem exists_G1_conj_of_conj_mem_E {g : G} (hg : g * z * g⁻¹ ∈ c.E) :
   have hAE : A = c.E :=
     Subgroup.eq_of_le_of_card_ge hAle (by rw [hAcard, c.E_eq])
   have hnorm : g * h ∈ c.G1 := by
-    apply CFSG.GroupTheory.mem_normalizer_of_map_conj_inv_eq
+    apply mem_normalizer_of_conjg_eq
     rw [← hAeq]
     exact hAE
   have hhG3 : h ∈ c.G3 := inv_mem hc₀G3
@@ -289,7 +275,7 @@ theorem exists_K_conj_z_or_r2 (hJ : HypJ4 G z) (hf : Stmt6_4Fuse)
     rw [Nat.card_zpowers]
     exact orderOf_dvd_iff_pow_eq_one.mpr (by simpa [pow_two] using hy2)
   obtain ⟨k, hkK, hkW⟩ :=
-    CFSG.QuasiDihedralFusion.exists_conj_le_sylow (K := K) (S := c.T) hTK
+    Asc75.exists_conj_le_sylow (K := K) (S := c.T) hTK
       (Subgroup.zpowers y) (Subgroup.zpowers_le.mpr hyK) hW2
   let y' : G := k * y * k⁻¹
   have hy'T : y' ∈ (c.T : Subgroup G) :=

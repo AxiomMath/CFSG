@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Residual
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalHallConfinement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,13 +16,6 @@ open CFSG.Open CFSG.Quasithin
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSylowTwoOf_of_sylow_le {S X Y : Subgroup G} (hS : IsSylowTwoOf S X) (hSY : S ≤ Y)
-    (hYX : Y ≤ X) : IsSylowTwoOf S Y := by
-  refine ⟨hSY, hS.isPGroup, fun hd => hS.2.2 ?_⟩
-  have h := Subgroup.relIndex_mul_relIndex S Y X hSY hYX
-  exact hd.trans (Dvd.intro _ h)
 
 theorem le_closure_odd_sup_of_isSylowTwoOf {X S : Subgroup G} (hS : IsSylowTwoOf S X) :
     X ≤ Subgroup.closure {x : G | x ∈ X ∧ Odd (orderOf x)} ⊔ S := by
@@ -36,7 +32,7 @@ theorem le_closure_odd_sup_of_isSylowTwoOf {X S : Subgroup G} (hS : IsSylowTwoOf
     hS.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hS.le).symm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let P : Sylow 2 ↥X := hS2.toSylow hS.2.2
-  have htop := CFSG.RankThreeCoreUniqueness.Helpers.normal_subgroup_sup_sylow_eq_top_of_pGroup_quotient
+  have htop := normal_subgroup_sup_sylow_eq_top_of_pGroup_quotient
     2 Nat.prime_two (pResidual 2 ↥X) hnorm hq P
   intro x hx
   have hmem : (⟨x, hx⟩ : ↥X) ∈ (P : Subgroup ↥X) ⊔ pResidual 2 ↥X := by
@@ -62,12 +58,12 @@ theorem odd_mem_normalizer_component (he : CFSG.Assembly.evenRank G ≤ 2) {X L 
   have hL₃ : IsComponentIn (CFSG.conjugate L (g * g)) X :=
     Unc25G2.isComponentIn_conjugate hL hgg
   have h12 : CFSG.conjugate L g ≠ L := fun h =>
-    hgn (BenderBranch.conjugate_eq_iff_mem_normalizer.mp h)
+    hgn (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h)
   have h13 : CFSG.conjugate L (g * g) ≠ L := by
     intro h
     apply hgn
     have hggN : g * g ∈ Subgroup.normalizer (L : Set G) :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mp h
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h
     obtain ⟨m, hm⟩ := hodd
     have h1 : g ^ (2 * m + 1) = 1 := by
       rw [← hm]
@@ -82,8 +78,8 @@ theorem odd_mem_normalizer_component (he : CFSG.Assembly.evenRank G ≤ 2) {X L 
     intro h
     apply h12
     have := congrArg (fun Y => CFSG.conjugate Y g⁻¹) h
-    simpa only [BenderBranch.conjugate_conjugate, mul_inv_cancel_right, mul_inv_cancel,
-      BenderBranch.conjugate_one] using this
+    simpa only [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_right, mul_inv_cancel,
+      ComponentClassification.LiteratureLocal.conjugate_one'] using this
   have c12 : ⁅L, CFSG.conjugate L g⁆ = ⊥ :=
     (BenderBranch.eq_or_commute_of_isComponentIn hL hL₂).resolve_left fun h => h12 h.symm
   have c13 : ⁅L, CFSG.conjugate L (g * g)⁆ = ⊥ :=
@@ -91,18 +87,18 @@ theorem odd_mem_normalizer_component (he : CFSG.Assembly.evenRank G ≤ 2) {X L 
   have c23 : ⁅CFSG.conjugate L g, CFSG.conjugate L (g * g)⁆ = ⊥ :=
     (BenderBranch.eq_or_commute_of_isComponentIn hL₂ hL₃).resolve_left fun h => h23 h.symm
   obtain ⟨p, hp, hp2, hpd⟩ := Unc25G2.exists_odd_prime_dvd_card hL
-  have hd₂ : p ∣ Nat.card (CFSG.conjugate L g) := by rwa [BenderBranch.card_conjugate]
+  have hd₂ : p ∣ Nat.card (CFSG.conjugate L g) := by rwa [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have hd₃ : p ∣ Nat.card (CFSG.conjugate L (g * g)) := by
-    rwa [BenderBranch.card_conjugate]
+    rwa [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have hZ₁ : ∀ x ∈ L, (∀ y ∈ L, y * x = x * y) → x ^ p = 1 → x = 1 := by
     intro x hx hxc hxp
     obtain ⟨k, hk⟩ := hcen x hx hxc
-    exact Unc25G2.eq_one_of_pow_eq_one_of_two_pow hp hp2 hxp hk
+    exact eq_one_of_two_pow_of_exp hp hp2 hxp hk
   have hZ₂ : ∀ x ∈ CFSG.conjugate L g, (∀ y ∈ CFSG.conjugate L g, y * x = x * y) → x ^ p = 1 →
       x = 1 := by
     intro x hx hxc hxp
     obtain ⟨k, hk⟩ := (hcen.conjugate g) x hx hxc
-    exact Unc25G2.eq_one_of_pow_eq_one_of_two_pow hp hp2 hxp hk
+    exact eq_one_of_two_pow_of_exp hp hp2 hxp hk
   obtain ⟨E, hEle, hE, hEcard⟩ := Unc25G2.exists_elemAbelian_card_cube_of_commuting hp c12 c13
     c23 hZ₁ hZ₂ hpd hd₂ hd₃
   have hEX : E ≤ X := hEle.trans (sup_le (sup_le hL.1 hL₂.1) hL₃.1)
@@ -115,7 +111,7 @@ theorem inf_oddCoreIn_eq_bot_of_simple {X L : Subgroup G} (hLX : L ≤ X) (hsimp
     intro a l ha hl
     refine ⟨L.mul_mem (L.mul_mem hl ha.1) (L.inv_mem hl), ?_⟩
     have hlX : l ∈ Subgroup.normalizer (oddCoreIn X : Set G) :=
-      le_normalizer_oddCoreIn X (hLX hl)
+      E3.le_normalizer_oddCoreIn X (hLX hl)
     exact (Subgroup.mem_normalizer_iff.mp hlX a).mp ha.2
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((L ⊓ oddCoreIn X).subgroupOf L) with h | h
   · rw [eq_bot_iff]

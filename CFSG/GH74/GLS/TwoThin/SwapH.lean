@@ -107,15 +107,4 @@ theorem card_le_two_mul_of_forall {P : Type*} [Group P] [Finite P] (S : Subgroup
     simpa [mul_comm] using this
 
 
-theorem eq_one_of_pow_two_pow_eq_one_of_odd {Z : Type*} [Group Z] {z : Z} {n : ℕ}
-    (hz : z ^ (2 ^ n) = 1) (hodd : Odd (orderOf z)) : z = 1 := by
-  have hd : orderOf z ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hz
-  obtain ⟨k, -, hk2⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  have hk : k = 0 := by
-    by_contra hk0
-    rw [hk2] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (by rw [Nat.even_pow]; exact ⟨even_two, hk0⟩)
-  rw [hk, pow_zero] at hk2
-  exact orderOf_eq_one_iff.mp hk2
-
 end CFSG.GH74.GLS.TwoThin

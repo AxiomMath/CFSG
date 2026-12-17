@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139AlphaE
 import CFSG.GroupTheory.Fitting.QuasisimpleNormalFstarTwo
 public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,20 +18,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : MulAut W}
   {Y : Subgroup W} {n : ℕ}
-
-private theorem w1369_center_map_subtype_le_centralizer {A : Type*} [Group A] (K : Subgroup A) :
-    (Subgroup.center ↥K).map K.subtype ≤ Subgroup.centralizer (K : Set A) := by
-  rintro z ⟨z', hz', rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz' ⟨k, hk⟩)
-
-private theorem w1369_isPGroup_zpowers_of_sq_eq_one {A : Type*} [Group A] {d : A}
-    (hd : d ^ 2 = 1) : IsPGroup 2 ↥(Subgroup.zpowers d) := by
-  have hdvd : orderOf d ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hd
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem Std139.alpha_context (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
     (hn : 3 ≤ n) {K : Subgroup (MulAut W)} (hK : Comp139 G X D K) (hirr : IsIrrOn K ⊤ ⊥)
@@ -55,7 +42,7 @@ theorem Std139.alpha_context (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y 
   have hqK : CFSG.IsQuasisimple ↥K :=
     (CFSG.Quasithin.A3.isQuasisimple_iff_open (Q := ↥K)).mpr hK.comp.2.2
   have hP2z : IsPGroup 2 ↥(Subgroup.zpowers d) :=
-    w1369_isPGroup_zpowers_of_sq_eq_one hd2
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one hd2
   have hCodd : Odd (Nat.card ↥(Subgroup.centralizer (K : Set (MulAut W)) ⊓
       (K ⊔ Subgroup.zpowers d))) := by
     have hle : Subgroup.centralizer (K : Set (MulAut W)) ⊓ (K ⊔ Subgroup.zpowers d) ≤ X := by
@@ -116,7 +103,7 @@ theorem Std139.alpha_context (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y 
       exact Subgroup.mem_map.mpr ⟨⟨x, hQleK hx⟩, hQcenter hx', rfl⟩
     have h2 : (Subgroup.center ↥K).map K.subtype ≤
         Subgroup.centralizer (K : Set (MulAut W)) :=
-      w1369_center_map_subtype_le_centralizer K
+      center_map_le_centralizer K
     have h3 : Subgroup.centralizer (K : Set (MulAut W)) = X :=
       Std139.alpha_centralizer hw2 S hn hK hirr
     exact h1.trans (h2.trans h3.le)

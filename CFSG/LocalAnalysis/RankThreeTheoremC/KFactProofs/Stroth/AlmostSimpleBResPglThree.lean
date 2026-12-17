@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResIndepPair
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,12 +76,6 @@ theorem hasIndepPair_pglDiag3 {u : Fˣ} (hu : orderOf u = 3) :
     · have := (orderOf_dvd_iff_zpow_eq_one (x := u) (i := j)).2 hj
       rw [hu] at this
       exact_mod_cast this
-
-theorem exists_unit_orderOf_three [Finite F] (h : 3 ∣ Nat.card F - 1) :
-    ∃ u : Fˣ, orderOf u = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h' : 3 ∣ Nat.card Fˣ := by rw [Nat.card_units]; exact h
-  exact exists_prime_orderOf_dvd_card' 3 h'
 
 theorem hasIndepPair_of_diag_mem {u : Fˣ} (hu : orderOf u = 3)
     {S : Subgroup (Matrix.ProjGenLinGroup (Fin 3) F)}

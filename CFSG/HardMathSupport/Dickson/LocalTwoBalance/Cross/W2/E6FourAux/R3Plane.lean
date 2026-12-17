@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FourAux.R3
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.Layer
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossBase
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,7 +48,7 @@ theorem innerPlaneBalance_adjointE6_four_R3 (K : Type) [Field K] [Finite K] {p :
   have hC : Subgroup.center (adjointGroup Tag.E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup Tag.E6 K) := E.comap
     (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup Tag.E6 K →*

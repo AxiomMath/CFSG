@@ -62,7 +62,7 @@ theorem closureStab_normal (hΔ : IsTransvectionClass Δ) : (closureStab Δ).Nor
 theorem gen_cl_inf_closureStab_le (hΔ : IsTransvectionClass Δ) {E : Subgroup H}
     (hE : E ∈ Δ) :
     gen (Degen.cl Δ E) ⊓ closureStab Δ ≤ pCoreOf 2 (closureStab Δ) := by
-  refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf inf_le_right ?_ ?_
+  refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal inf_le_right ?_ ?_
   · intro x hx y hy
     obtain ⟨hyE, hyS⟩ := Subgroup.mem_inf.1 hy
     refine Subgroup.mem_inf.2 ⟨?_, (closureStab Δ).mul_mem ((closureStab Δ).mul_mem hx hyS)

@@ -4,16 +4,13 @@ public import CFSG.GH74.Uniqueness.SU.KInputs2
 public import CFSG.GH74.Uniqueness.SU.SU4Quot
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.OddCoreFreeGL2Recognition
 public import Certificates.Certificate12000
+import CFSG.Mathlib.FieldTheory.Finite.Basic.Certificate12000
 
 public section
 
 namespace CFSG.GH74.Uniqueness.SU.K
 
 open Subgroup CFSG.Blueprint CFSG.GH74.Uniqueness.SU.SU4
-
-theorem gl23_eq_neg_one_of_central (g : GL (Fin 2) (ZMod 3))
-    (hc : ∀ h : GL (Fin 2) (ZMod 3), h * g = g * h) (h1 : g ≠ 1) : g = -1 :=
-  Certificates.certificate12000 g hc h1
 
 theorem ki8b_core
     {H : Type} [Group H] [Finite H]
@@ -53,7 +50,7 @@ theorem ki8b_core
       Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥C))
     exact (Nat.not_even_iff_odd.mpr h3) (even_iff_two_dvd.mpr h1)
   have hπz : π ⟨z, mem_centralizer_singleton_iff.mpr rfl⟩ = -1 := by
-    apply gl23_eq_neg_one_of_central
+    apply certificate12000
     · intro h
       obtain ⟨c, rfl⟩ := hπsurj h
       change π c * π zc = π zc * π c
@@ -72,7 +69,7 @@ theorem ki8b_core
   rcases hxor with ⟨⟨-, hmodel⟩, -⟩ | ⟨⟨-, -, ⟨e'⟩⟩, -⟩
   · exact Or.inr (Or.inl ⟨by simp [classicalTags], hmodel⟩)
   · exact Or.inl ⟨e'.trans (MulEquiv.subgroupCongr
-      CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)⟩
+      Semidihedral.GL2Recognition.statedM11_eq_nativeM11)⟩
 
 @[expose] def KI8b : Prop :=
   ∀ (H : Type) [Group H] [Finite H], pPrimeCore 2 H = ⊥ → OneInvClass H →

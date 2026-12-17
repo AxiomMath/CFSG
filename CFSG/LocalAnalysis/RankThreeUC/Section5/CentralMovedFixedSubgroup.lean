@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.HyperplaneOrbitStructure
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.OddExponentCommutatorImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -63,7 +64,7 @@ theorem fixed_eq_one {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     intro g hg q hq
     refine inv _ (fun ψ hψ => ?_) q hq
     have hβ : conjOnP P hP g ∈ Subgroup.normalizer (X : Set (MulAut P)) :=
-      hBX ⟨⟨g, mem_normalizer hP g⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
+      hBX ⟨⟨g, normalizer_of_normal hP g⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩
     refine ⟨(conjOnP P hP g)⁻¹ * ψ * conjOnP P hP g, ?_, by group⟩
     refine (Subgroup.mem_normalizer_iff.mp hβ _).mpr ?_
     rwa [show conjOnP P hP g * ((conjOnP P hP g)⁻¹ * ψ * conjOnP P hP g) * (conjOnP P hP g)⁻¹ = ψ

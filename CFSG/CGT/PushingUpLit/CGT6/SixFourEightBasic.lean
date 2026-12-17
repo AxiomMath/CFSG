@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourSixStep
 public import CFSG.CGT.PushingUpLit.BHS6.FaithfulSL
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoJ
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoType
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -28,7 +30,7 @@ structure EightCtx (Y : Subgroup G) (T : Sylow 2 G) (R : Subgroup G) : Prop wher
 omit [Finite G] in
 theorem isElemAbelian_omegaOneCenterIn (R : Subgroup G) :
     CFSG.Open.IsElemAbelian 2 (omegaOneCenterIn R) := by
-  refine isElemAbelian_of_forall' (fun a ha b hb => ?_) (fun x hx => ?_)
+  refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun a ha b hb => ?_) (fun x hx => ?_)
   · exact (mem_omegaOneCenterIn_iff.mp hb).2.1 a (mem_omegaOneCenterIn_iff.mp ha).1
   · exact (mem_omegaOneCenterIn_iff.mp hx).2.2
 
@@ -77,7 +79,7 @@ theorem blockU_le_V (h : EightCtx Y T R) : blockU Y ≤ omegaOneCenterIn R := by
   exact (step_two h.hY.1 h.hR2 hchar h.R_le_centralizerModCore).2.2.1
 
 theorem blockU_isElemAbelian (h : EightCtx Y T R) : CFSG.Open.IsElemAbelian 2 (blockU Y) :=
-  isElemAbelian_mono' (isElemAbelian_omegaOneCenterIn R) h.blockU_le_V
+  LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono (isElemAbelian_omegaOneCenterIn R) h.blockU_le_V
 
 theorem exists_isMax_not_le (h : EightCtx Y T R) :
     ∃ A : Subgroup G, IsMaxElemAbelian (T : Subgroup G) A ∧ ¬ A ≤ centralizerModCore Y := by

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.SpShape
 public import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Shape
+import CFSG.Shared.Models.PGLOrders
 
 public section
 

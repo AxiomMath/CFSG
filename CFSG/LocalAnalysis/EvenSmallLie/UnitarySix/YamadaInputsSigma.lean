@@ -38,6 +38,6 @@ theorem msigma_eq_slUnitary :
 theorem card_msigma (hF : Nat.card F = 4) : Nat.card (YamadaEnd.msigma F) = 25920 := by
   rw [msigma_eq_slUnitary]
   exact card_slUnitary_four hF fun c => by
-    rw [RingEquiv.coe_toRingHom, frobeniusEquiv_apply, frobenius_def]
+    rw [RingHom.coe_coe, frobeniusEquiv_apply, frobenius_def]
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaInputs

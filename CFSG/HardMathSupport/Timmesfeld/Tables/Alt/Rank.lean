@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.AltBetaRank
 public import CFSG.LocalAnalysis.SectionRank.CyclicCenter
 public import CFSG.Quasithin.H13.A7SectionRank
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public section
 
@@ -49,27 +50,10 @@ theorem pRank_top_le_of_not_dvd {G : Type*} [Group G] [Finite G] {p k : ℕ} (hp
   rw [← hcard]
   exact Subgroup.card_subgroup_dvd_card E
 
-theorem card_mulAut_alternating_six_dvd :
-    Nat.card (MulAut (alternatingGroup (Fin 6))) ∣ 1440 := by
-  obtain ⟨hfin, hle⟩ :=
-    Balance.Alt.finite_and_card_mulAut_alternatingGroup_six_le
-  have hpos : 0 < Nat.card (MulAut (alternatingGroup (Fin 6))) := Nat.card_pos
-  have hinj := CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 6 (by norm_num)
-  have h720 : 720 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
-    have h := Subgroup.card_subgroup_dvd_card
-      (MonoidHom.range (MulAut.conjNormal (H := alternatingGroup (Fin 6))))
-    rwa [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_eq_fintype_card,
-      Fintype.card_perm, Fintype.card_fin, show Nat.factorial 6 = 720 by decide] at h
-  obtain ⟨k, hk⟩ := h720
-  have hk' : k = 1 ∨ k = 2 := by omega
-  rcases hk' with rfl | rfl
-  · exact ⟨2, by omega⟩
-  · exact ⟨1, by omega⟩
-
 theorem pRank_mulAut_alternating_six_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     CFSG.Open.pRank p (⊤ : Subgroup (MulAut (alternatingGroup (Fin 6)))) ≤ 6 / p := by
   have := Balance.Alt.finite_and_card_mulAut_alternatingGroup_six_le.1
-  have hd := card_mulAut_alternating_six_dvd
+  have hd := LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   refine pRank_top_le_of_not_dvd hp.one_lt fun h => ?_
   have h1 := h.trans hd

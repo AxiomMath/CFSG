@@ -4,6 +4,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,13 +27,13 @@ theorem centralizer_le_M_of_mem_omegaA (h : Sec17Std G A c L Y₀)
   rcases h1514 Y₀ h.mem_y0Star hMeets with ⟨-, -, hΩ, -⟩ | ⟨-, -, hT, -⟩ |
       ⟨-, -, -, -, hno, -⟩
   · rw [hΩ, Set.mem_singleton_iff] at he
-    rw [centralizer_singleton_eq_of_zpowers_eq he]
+    rw [centralizer_eq_of_zpowers_eq he]
     exact HeadProof.centralizer_c_le_M h
   · obtain ⟨w, hw, hew⟩ := hT.2 _ he
     have hwM : w ∈ Subgroup.normalizer (Y₀ : Set G) := h.normalizer_le hw
     have hC : Subgroup.centralizer ({e} : Set G) =
         (Subgroup.centralizer ({c} : Set G)).map (MulAut.conj w).toMonoidHom := by
-      rw [← centralizer_zpowers148, hew, ← map_conj_centralizer, centralizer_zpowers148]
+      rw [← centralizer_zpowers', hew, ← burnsideMag568_map_conj_centralizer, centralizer_zpowers']
     rw [hC]
     calc (Subgroup.centralizer ({c} : Set G)).map (MulAut.conj w).toMonoidHom
         ≤ (Subgroup.normalizer (Y₀ : Set G)).map (MulAut.conj w).toMonoidHom :=

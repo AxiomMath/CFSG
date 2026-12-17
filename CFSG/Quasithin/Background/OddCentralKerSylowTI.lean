@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.CommutingConjugatePair
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -101,7 +102,7 @@ theorem of_central_odd_ker {E Q : Type*} [Group E] [Finite E] [Group Q] [Finite 
     rw [hint, Subgroup.mem_bot] at hmem
     exact hmem
   have hPK : (P : Subgroup E) ⊓ φ.ker = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd P.isPGroup hker_odd
+    RankThree.OddKernel.inf_eq_bot_of_odd P.isPGroup hker_odd
   have hxbot : x ∈ (⊥ : Subgroup E) := by
     rw [← hPK]
     exact ⟨hx.1, hxker⟩

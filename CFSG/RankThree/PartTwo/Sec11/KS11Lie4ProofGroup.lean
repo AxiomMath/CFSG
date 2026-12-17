@@ -47,27 +47,6 @@ theorem eq_bot_of_isPerfect_of_le_center {S : Subgroup G} {J : Subgroup S}
   rw [Subgroup.mem_bot]
   exact congrArg Subtype.val hj'
 
-theorem ne_bot_of_mem_thetaComponentsIn {H J : Subgroup G} (hJ : J ∈ thetaComponentsIn H) :
-    J ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨L, hL, hLJ⟩ := hJ
-  have hLb : L = ⊥ := by
-    rw [eq_bot_iff]
-    intro l hl
-    have : (l : G) ∈ (⊥ : Subgroup G) := hLJ ▸ ⟨l, hl, rfl⟩
-    rw [Subgroup.mem_bot] at this
-    rw [Subgroup.mem_bot]
-    exact Subtype.ext this
-  subst hLb
-  obtain ⟨-, -, hq⟩ := hL
-  obtain ⟨-, -, u, v, huv⟩ := hq
-  have hcore : Subsingleton (↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H)) :=
-    Quotient.instSubsingletonQuotient (QuotientGroup.leftRel _)
-  have hquot : Subsingleton ((↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H)) ⧸
-      Subgroup.center (↥(⊥ : Subgroup H) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup H))) :=
-    @Quotient.instSubsingletonQuotient _ (QuotientGroup.leftRel _) hcore
-  exact huv (@Subsingleton.elim _ hquot (u * v) (v * u))
-
 theorem eq_of_mem_thetaComponentsIn {H S J : Subgroup G} (hSH : S ≤ H)
     (hcomm : ∀ x ∈ H, ∀ y ∈ H, x * y * x⁻¹ * y⁻¹ ∈ S) (hSq : CFSG.IsQuasisimple S)
     (hJ : J ∈ thetaComponentsIn H) : J = S := by
@@ -81,7 +60,7 @@ theorem eq_of_mem_thetaComponentsIn {H S J : Subgroup G} (hSH : S ≤ H)
     exact hcomm a (hJH ha) b (hJH hb)
   obtain ⟨L, hL, rfl⟩ := hJ
   have hsn := isSubnormal_map_subgroupOf hSH hL.2.1
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq hsn with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq hsn with
     htop | hcen
   · refine le_antisymm hJS fun s hs => ?_
     have : (⟨s, hs⟩ : S) ∈ (L.map H.subtype).subgroupOf S := htop ▸ Subgroup.mem_top _
@@ -91,7 +70,7 @@ theorem eq_of_mem_thetaComponentsIn {H S J : Subgroup G} (hSH : S ≤ H)
       Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJS).symm.toMonoidHom)
         (MulEquiv.surjective _)
     have hbot := eq_bot_of_isPerfect_of_le_center hJp' hcen
-    apply ne_bot_of_mem_thetaComponentsIn (H := H) ⟨L, hL, rfl⟩
+    apply Sec21.Item2119End3Proof.ne_bot_of_mem_thetaComponentsIn' (H := H) ⟨L, hL, rfl⟩
     rw [eq_bot_iff]
     intro x hx
     have : (⟨x, hJS hx⟩ : S) ∈ (L.map H.subtype).subgroupOf S := hx
@@ -103,7 +82,7 @@ theorem theta_central_of_isQuasisimple {J : Subgroup G} (hJq : CFSG.IsQuasisimpl
     (hJT : CFSG.IsQuasisimple (J ⧸ aschbacherSolvableCore 3 J)) :
     ∀ t ∈ inSubgroup (aschbacherSolvableCore 3) J, ∀ k ∈ J, t * k = k * t := by
   have hn : (aschbacherSolvableCore 3 J).Normal := inferInstance
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hJq
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hJq
       hn.isSubnormal with htop | hcen
   · exfalso
     have hsub : Subsingleton (J ⧸ aschbacherSolvableCore 3 J) := ⟨fun a b => by
@@ -148,24 +127,6 @@ theorem fixSub_conj_eq_centralizer (z : Z) :
     calc z * x * z⁻¹ = x * z * z⁻¹ := by rw [hx]
       _ = x := by group
 
-omit [Finite Z] in
-theorem eq_bot_of_isPerfect_of_isSolvable {J : Subgroup Z} (hJp : Group.IsPerfect J)
-    (hJs : Group.IsSolvable J) : J = ⊥ := by
-  obtain ⟨n, hn⟩ := hJs.solvable
-  have hd : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hJp.commutator_eq_top]
-  rw [hd n] at hn
-  rw [eq_bot_iff]
-  intro j hj
-  have : (⟨j, hj⟩ : J) ∈ (⊤ : Subgroup J) := Subgroup.mem_top _
-  rw [hn, Subgroup.mem_bot] at this
-  rw [Subgroup.mem_bot]
-  exact congrArg Subtype.val this
-
 structure ThreeBAt (Z : Type) [Group Z] (z : Z) (S : Subgroup Z) : Prop where
   quasisimple : CFSG.IsQuasisimple S
   le : S ≤ Subgroup.centralizer ({z} : Set Z)
@@ -189,7 +150,7 @@ theorem false_of_threeA {N : Subgroup Z} (hNC : N ≤ Subgroup.centralizer ({z} 
   obtain ⟨⟨u, hu⟩, huθ, hue⟩ := KS11Lie2Proof.mem_theta_of_central hJT hxJ hc
   have hu' : (⟨u, hu⟩ : J) = ⟨x, hxJ⟩ := Subtype.ext hue
   rw [hu'] at huθ
-  have h1 := eq_one_of_mem_theta_of_pow_eq_one huθ (k := 1) (Subtype.ext (by simpa using hx3))
+  have h1 := eq_one_of_mem_theta_of_pow_eq_one huθ (e := 1) (Subtype.ext (by simpa using hx3))
   exact hx1 (congrArg Subtype.val h1)
 
 omit [Finite Z] in

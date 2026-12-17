@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight65InversionG2Gene
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupRestriction
 import CFSG.LieType.Chevalley.OddF4CosetDescent
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -368,8 +369,8 @@ private theorem k1566l6a2_actor_compat
       Units.map (entrywiseHom F) (baseChangeGL (algebraMap K L) A) := by
   have hcomp' : F.comp (algebraMap K L) = (algebraMap K L).comp σ := by
     ext c; exact hcomp c
-  rw [units_map_entrywiseHom_eq_baseChangeGL σ A,
-    units_map_entrywiseHom_eq_baseChangeGL F (baseChangeGL (algebraMap K L) A),
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL σ A,
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL F (baseChangeGL (algebraMap K L) A),
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hcomp']
 
 private theorem k1566l6a_three_le_pow {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (h3f : 3 ∣ f)
@@ -436,13 +437,6 @@ private theorem k1566l6a_q_mod {p f : ℕ} (h3f : 3 ∣ f) {eps : ℤ}
     rcases heps with rfl | rfl <;> decide
   rw [← ZMod.val_natCast 3 (p ^ f), hpf]
 
-private lemma k1566l6a_zpow_nat_pow {G : Type*} [Group G] (s : G) (k : ℤ) (n : ℕ) :
-    (s ^ k) ^ n = (s ^ n) ^ k := by
-  conv_rhs => rw [← zpow_natCast (n := n), ← zpow_mul s (↑n) k]
-  rw [← zpow_natCast (n := n), ← zpow_mul s k (↑n)]
-  congr 1
-  ring
-
 private theorem k1566l6a_main
     (K : Type) [Field K] [Finite K] (p f : ℕ) (hp : p.Prime) (hp3 : p ≠ 3) (h3f : 3 ∣ f)
     (hcard : Nat.card K = p ^ f)
@@ -483,7 +477,7 @@ private theorem k1566l6a_main
   have hb1 : 1 ≤ b := one_le_padicValNat_three_sq_sub_one h3q (by omega)
   have hb0 : 3 ^ b ≠ 0 := pow_ne_zero b (by norm_num)
   have hbpos : 0 < b := by omega
-  have h3b1 : 1 < 3 ^ b := one_lt_pow' (by norm_num) (by omega)
+  have h3b1 : 1 < 3 ^ b := one_lt_pow (by norm_num) (by omega)
   have h3bdvd : 3 ∣ 3 ^ b := by
     obtain ⟨c, hc⟩ : ∃ c, 3 ^ b = 3 * c := by
       refine ⟨3 ^ (b - 1), ?_⟩
@@ -638,9 +632,9 @@ private theorem k1566l6a_main
       Units.map (entrywiseHom F3) (dg s t) = dg s t := by
     intro s t hs ht
     have hsk : (s ^ k) ^ (3 ^ b) = 1 := by
-      rw [k1566l6a_zpow_nat_pow s k (3 ^ b), hs, one_zpow]
+      rw [zpow_pow_comm' s k (3 ^ b), hs, one_zpow]
     have htk : (t ^ k) ^ (3 ^ b) = 1 := by
-      rw [k1566l6a_zpow_nat_pow t k (3 ^ b), ht, one_zpow]
+      rw [zpow_pow_comm' t k (3 ^ b), ht, one_zpow]
     have hs' : ((s ^ k) ^ k) ^ k = s := by
       rw [← zpow_mul s k k, ← zpow_mul s (k * k) k,
         show k * k * k = k ^ 3 by ring, hk3, hs_eps s hs]
@@ -1090,7 +1084,7 @@ private theorem k1566l6b_data
   have hb1 : 1 ≤ b := one_le_padicValNat_three_sq_sub_one (q := q) h3 hq2
   have hb0 : 3 ^ b ≠ 0 := pow_ne_zero b (by norm_num)
   have hbpos : 0 < b := by omega
-  have h3b1 : 1 < 3 ^ b := one_lt_pow' (by norm_num) (by omega)
+  have h3b1 : 1 < 3 ^ b := one_lt_pow (by norm_num) (by omega)
   have h3bdvd : 3 ∣ 3 ^ b := by
     obtain ⟨c, hc⟩ : ∃ c, 3 ^ b = 3 * c := by
       refine ⟨3 ^ (b - 1), ?_⟩

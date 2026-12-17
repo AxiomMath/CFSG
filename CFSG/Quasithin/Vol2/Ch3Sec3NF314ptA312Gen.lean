@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptDefs
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptA312GenRight
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem leafA312_holds :
   have hc₁ : Nat.card (↥B₁ ⧸ CFSG.pCore 2 ↥B₁) = 168 := card_psl32 hB₁
   obtain ⟨k, hk⟩ := pCore_card_two_pow B₁
   have hcB₁ : Nat.card ↥B₁ = 168 * 2 ^ k := by
-    rw [card_eq_quot_mul B₁, hc₁, hk]
+    rw [SBc17.card_eq_quot_mul_pCore B₁, hc₁, hk]
   have hS₂ : IsSimpleGroup (↥B₂ ⧸ CFSG.pCore 2 ↥B₂) := isSimpleGroup_of_isPSL hB₂
   have hcQ₂ : Nat.card (↥B₂ ⧸ CFSG.pCore 2 ↥B₂) = q * (q ^ 2 - 1) / 2 :=
     card_psl2_odd hB₂ hq2
@@ -51,7 +52,7 @@ theorem leafA312_holds :
     exact even_iff_two_dvd.mpr (by omega)
   obtain ⟨j, hj⟩ := pCore_card_two_pow B₂
   have hqB₂ : q ∣ Nat.card ↥B₂ := by
-    rw [card_eq_quot_mul B₂, hcQ₂, hj]
+    rw [SBc17.card_eq_quot_mul_pCore B₂, hcQ₂, hj]
     exact dvd_mul_of_dvd_left (q_dvd_card_L2_leaf hq hq2' hq2) _
   by_cases hJ1 : B₁ = J
   ·

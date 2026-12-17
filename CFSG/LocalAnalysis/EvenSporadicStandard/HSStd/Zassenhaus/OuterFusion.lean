@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Section
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,28 +24,6 @@ theorem bp_mul_bp {G : Type*} [Group G] {x : G} (hx : x * x = 1) (a : Bool) :
 
 theorem exists_three_distinct : ∀ i j : Fin 8, ∃ a b c : Fin 8, a ≠ i ∧ a ≠ j ∧ b ≠ i ∧ b ≠ j ∧
     b ≠ a ∧ c ≠ i ∧ c ≠ j ∧ c ≠ a ∧ c ≠ b := by decide +kernel
-
-theorem perm8_eq_one_of_comm {σ : Perm (Fin 8)}
-    (h : ∀ τ ∈ alternatingGroup (Fin 8), σ * τ = τ * σ) : σ = 1 := by
-  by_contra hne
-  obtain ⟨i, hi⟩ : ∃ i, σ i ≠ i := by
-    by_contra hall
-    push Not at hall
-    exact hne (Equiv.ext hall)
-  obtain ⟨a, b, c, hai, haj, hbi, hbj, hba, hci, hcj, hca, hcb⟩ := exists_three_distinct i (σ i)
-  set τ := swap i a * swap b c with hτ
-  have hτA : τ ∈ alternatingGroup (Fin 8) := by
-    rw [Equiv.Perm.mem_alternatingGroup, hτ, map_mul, Equiv.Perm.sign_swap hai.symm,
-      Equiv.Perm.sign_swap hcb.symm]
-    decide
-  have hτi : τ i = a := by
-    rw [hτ, Perm.mul_apply, swap_apply_of_ne_of_ne hbi.symm hci.symm, swap_apply_left]
-  have hτj : τ (σ i) = σ i := by
-    rw [hτ, Perm.mul_apply, swap_apply_of_ne_of_ne hbj.symm hcj.symm,
-      swap_apply_of_ne_of_ne hi haj.symm]
-  have h1 := congrArg (fun f => f i) (h τ hτA)
-  simp only [Perm.mul_apply, hτi, hτj] at h1
-  exact hai (σ.injective h1)
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {S : Subgroup G}
   {z n v s : G}
@@ -75,7 +56,7 @@ theorem eq_one_of_comm_derived (h : HSOuterSetup G L t S z n v s) {y : G}
   have hΛ : derivedCentralizerIn L v = (alternatingGroup (Fin 8)).map ψ :=
     map_commutator_range ψ hψ T hrange
   have hψσ₀ : ψ (e ⟨y, hy⟩) = y := by simp [ψ]
-  have h1 : e ⟨y, hy⟩ = 1 := perm8_eq_one_of_comm (fun τ hτ => by
+  have h1 : e ⟨y, hy⟩ = 1 := eq_one_of_comm_alternatingGroup (fun τ hτ => by
     apply hψ
     rw [map_mul, map_mul, hψσ₀]
     exact hc _ (hΛ ▸ ⟨τ, hτ, rfl⟩))
@@ -109,7 +90,7 @@ theorem exists_decomp (h : HSOuterSetup G L t S z n v s) {d : G}
     · exact ⟨true, by simpa [bp] using hd'⟩
   obtain ⟨β, hβ, j, hj⟩ := (mem_sup_zpowers_iff (fun β hβ => (htcomm β hβ : Commute β t))).1 hb
   obtain ⟨a, ha⟩ : ∃ a : Bool, t ^ j = bp t a := by
-    rcases zpow_eq_one_or_self ht2 j with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j with h1 | h1
     · exact ⟨false, by simpa [bp] using h1⟩
     · exact ⟨true, by simpa [bp] using h1⟩
   rw [ha] at hj

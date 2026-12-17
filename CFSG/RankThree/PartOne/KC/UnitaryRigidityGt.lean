@@ -28,7 +28,7 @@ theorem psi_eq_one_of_scalar (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
     apply Matrix.toLin'.injective
     apply (Pi.basisFun K (Fin n)).ext
     intro j
-    simp only [Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact hM _
   let i0 : Fin n := ⟨0, by omega⟩
   have he : idForm h n (Pi.single i0 1) (Pi.single i0 1) = 1 := by

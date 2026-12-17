@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenPSLGraph
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 
 public section
 
@@ -11,14 +13,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane (linearFieldPart)
 open CFSG.Quasithin (perfectCore perfectCore_le le_perfectCore_of_perfect perfectCore_perfect)
-
-theorem eq_bot_of_commutator_eq_self_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (Q : Subgroup G) (hQ : IsPGroup p Q) (hperf : ⁅Q, Q⁆ = Q) : Q = ⊥ := by
-  by_contra hne
-  have hnt : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).mpr hne
-  have hnil : Group.IsNilpotent Q := hQ.isNilpotent
-  have hp : Group.IsPerfect Q := Subgroup.isPerfect_iff.mpr hperf
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial Q).ne (Group.isPerfect_def.mp hp)
 
 section Simple
 
@@ -100,12 +94,6 @@ end Simple
 section GraphCores
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-theorem autFixSubgroup_eq_fixedSubgroup {G : Type*} [Group G] (α : MulAut G) :
-    autFixSubgroup α = CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup α := by
-  ext x
-  rfl
 
 theorem isSimpleGroup_perfectCore_autFixSubgroup_graph {f : ℕ} (hK : Nat.card K = 2 ^ f)
     (hq : 4 ≤ Nat.card K) (hn : 3 ≤ n) {r : ℕ} (hr : 2 ≤ r) (C : GL (Fin n) K)

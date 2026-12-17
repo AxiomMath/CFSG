@@ -198,3 +198,45 @@ theorem card_fixedBy_one [Finite F] :
   rw [MulAction.fixedBy_one_eq_univ, Nat.card_coe_set_eq, Set.ncard_univ, card_projLine]
 
 end CFSG.PSL2Table
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+open CFSG.Open
+set_option linter.unusedSectionVars false
+variable {X : Type} [Group X]
+
+public theorem pCoreOf_le_of_odd_index [Finite X] {H S : Subgroup X} (hSH : S ≤ H) (hS : IsPGroup 2 S)
+    (hodd : ¬ 2 ∣ S.index) : pCoreOf 2 H ≤ S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hrel : ¬ 2 ∣ (S.subgroupOf H).index := fun h => hodd (by
+    rw [← Subgroup.relIndex_mul_index hSH]
+    exact Dvd.dvd.mul_right h _)
+  have hS' : IsPGroup 2 (S.subgroupOf H) :=
+    hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSH).symm
+  have : (CFSG.pCore 2 ↥H).Normal := CFSG.pCore_normal
+  let T : Sylow 2 H := hS'.toSylow hrel
+  have hpc : CFSG.pCore 2 H ≤ (T : Subgroup H) :=
+    (CFSG.pCore_isPGroup (G := H) (p := 2)).le_sylow_of_normal T
+  intro x hx
+  obtain ⟨y, hy, rfl⟩ := hx
+  exact Subgroup.mem_subgroupOf.1 (hpc hy)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UCK.pCoreOf_map_subtype' {H : Subgroup G} (p : ℕ) (K : Subgroup ↥H) :
+    (pCoreOf p K).map H.subtype = pCoreOf p (K.map H.subtype) := by
+  let e : ↥K ≃* ↥(K.map H.subtype) := K.equivMapOfInjective H.subtype H.subtype_injective
+  have hcomp : (H.subtype : ↥H →* G).comp K.subtype =
+      (K.map H.subtype).subtype.comp e.toMonoidHom := MonoidHom.ext fun x =>
+    Subgroup.coe_equivMapOfInjective_apply K H.subtype H.subtype_injective x
+  simp only [pCoreOf]
+  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, CFSG.pCore_map_iso p e]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

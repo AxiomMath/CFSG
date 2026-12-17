@@ -14,7 +14,7 @@ open CFSG CFSG.Assembly TableB
 theorem ggNbrTableBWeylTypeNonSplitOn_sympLin :
     GGNbrTableBWeylTypeNonSplitOn GGNbrNonSplitSympLinLabel := by
   rintro p hp hp2 lab hlab hS -
-  apply nbrC_labelAll_guard
+  apply tm_labelAll_guard
   rcases hS with ⟨ht, -, hpd⟩ | ⟨ht, -, hn, rfl⟩ | ⟨ht, -, hn, rfl⟩
   · exact ggWTB2_largeEvenLabelAll_weylTypeW_spNonsplit hp hlab ⟨ht, hpd⟩
   · exact ggWTB2_largeEvenLabelAll_weylTypeW_linearNs hp hlab ⟨ht, by rw [hn]; norm_num⟩

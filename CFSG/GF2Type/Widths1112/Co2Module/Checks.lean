@@ -4,8 +4,8 @@ public import CFSG.GF2Type.Widths1112.Co2Module.Words
 public import CFSG.GF2Type.Widths1112.Co2Module.Gluing
 public import Certificates.Certificate38956
 public import Certificates.Certificate38957
-public import Certificates.Certificate38958
 public import Certificates.Certificate38959
+import Certificates.Kernel.Co2U.Glue
 
 public section
 
@@ -23,7 +23,7 @@ private theorem checks1_eqs :
     ∀ q ∈ w12UOrdEqs () ++ w12UCommEqs () ++ w12UConjEqs (), evalE q.1 = evalE q.2 := by
   have h : w12UEqCheck (w12URows ())
       (w12UOrdEqs () ++ w12UCommEqs () ++ w12UConjEqs ()) = true := by
-    have h0 := Certificates.certificate38957
+    have h0 := CertificateChecks.KernelCo2U.check1
     unfold w12UCheck1 at h0
     simp only [Bool.and_eq_true] at h0
     exact h0.1
@@ -183,7 +183,7 @@ theorem dec_spec (k : Fin 8) (i : Fin 10) (j : Fin 2) :
     gen (w12UIdxM k.val) * gen (6 + i.val) * iotaE uV0 ^ (j : ℕ) =
       gen (6 + (uSigma k i).val) * iotaE (uU k i j) * gen 16 ^ uEps k i j * ppE k i j := by
   have h2 : w12UEqCheck (w12URows ()) (w12UDecEqs ()) = true :=
-    Certificates.certificate38958
+    CertificateChecks.KernelCo2U.check2
   have hdec := eqCheck_sound h2 _ (decEq_mem k.isLt i.isLt j.isLt)
   rw [decEq_fst, decEq_snd] at hdec
   rw [iotaE_uV0]
@@ -194,12 +194,12 @@ noncomputable def NinfE : Subgroup G2 :=
   Subgroup.closure (Set.range fun i : Fin 2 => gen (29 + i.val))
 
 private theorem glueEqs_sound : ∀ q ∈ w12UGlueEqs (), evalE q.1 = evalE q.2 := by
-  have h3 : w12UCheck3 () = true := Certificates.certificate38959
+  have h3 : w12UCheck3 () = true := CertificateChecks.KernelCo2U.check3
   simp only [w12UCheck3, Bool.and_eq_true] at h3
   exact eqCheck_sound h3.1
 
 private theorem tauPows_sound : ∀ q ∈ w12UTauPows (), evalE q.1 ^ q.2 = 1 := by
-  have h3 : w12UCheck3 () = true := Certificates.certificate38959
+  have h3 : w12UCheck3 () = true := CertificateChecks.KernelCo2U.check3
   simp only [w12UCheck3, Bool.and_eq_true] at h3
   exact powCheck_sound h3.2
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127A5
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126Nc
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Defs
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,12 +29,6 @@ theorem sec127_exists_moved :
     ∃ v : Fin 5 → ZMod 2, IsEvenVec v ∧
       permVec (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) v ≠ v := by
   decide +kernel
-
-theorem sec127_isEvenVec_permVec (σ : Equiv.Perm (Fin 5)) {v : Fin 5 → ZMod 2}
-    (hv : IsEvenVec v) : IsEvenVec (permVec σ v) := by
-  unfold IsEvenVec permVec at *
-  rw [show (∑ i, (v ∘ ⇑σ.symm) i) = ∑ i, v i from Equiv.sum_comp σ.symm v]
-  exact hv
 
 structure Sec127NatCoord (V1 X : Subgroup G) (φ : (Fin 5 → ZMod 2) → G) : Prop where
   normalizes : X ≤ normalizer (V1 : Set G)
@@ -96,30 +91,17 @@ theorem eq_iff (hc : Sec127NatCoord V1 X φ) {a b : Fin 5 → ZMod 2} (ha : IsEv
 
 end Sec127NatCoord
 
-theorem sec127_le_normalizer_centralizer {V1 X : Subgroup G} (hX : X ≤ normalizer (V1 : Set G)) :
-    X ≤ normalizer (centralizer (V1 : Set G) : Set G) := by
-  intro g hg
-  have hconj : CFSG.conjugate V1 g = V1 := by
-    ext x
-    rw [mem_conjugate_iff]
-    exact (Subgroup.mem_normalizer_iff.mp (hX hg) x).symm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h := sec126_mem_centralizer_conjugate_iff (H := V1) (g := g) (x := x)
-  rw [hconj] at h
-  exact h
-
 theorem sec127_nat_cent_bot {V1 X : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
     (hc : Sec127NatCoord V1 X φ) (hA5 : Nonempty (↥X ≃* ↥(alternatingGroup (Fin 5)))) :
     X ⊓ centralizer (V1 : Set G) = ⊥ := by
-  rcases sec127_simple_dich hA5 (sec127_le_normalizer_centralizer hc.normalizes) with h | h
+  rcases sec127_simple_dich hA5 (le_normalizer_centralizer_of_le hc.normalizes) with h | h
   · exact h
   · exfalso
     have hσ : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 5) := by
       decide
     obtain ⟨g, hgX, hg⟩ := hc.onto _ hσ
     obtain ⟨v, hev, hne⟩ := sec127_exists_moved
-    have hev' := sec127_isEvenVec_permVec (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) hev
+    have hev' := kl_even_perm (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) hev
     have h1 := hg v hev
     have h2 : g * φ v = φ v * g :=
       ((Subgroup.mem_centralizer_iff.mp (h hgX)) (φ v) (hc.mem v hev)).symm

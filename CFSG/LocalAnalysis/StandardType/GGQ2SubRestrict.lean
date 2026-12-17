@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2SubStab
 public import CFSG.LocalAnalysis.StandardType.GGWAutNormalizer
 import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 import CFSG.LocalAnalysis.StandardType.GGLargeDepRestrictAux
+import CFSG.Shared.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 
 public section
 
@@ -130,7 +131,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
     apply Subtype.ext
     show (((ggLinRestrictHom U ⟨s i, hAstab (hR_le_A (hsR i))⟩) v : ↥U) : V) =
       ((v - (α i (v : V)) • cbar i : ↥U) : V)
-    rw [l04fD2_restrict_apply]
+    rw [l6f2_restrict_apply]
     rw [hs i (v : V)]
     simp [cbar]
   have habs_irred : ∀ W : Submodule (ZMod 3) ↥U,
@@ -146,7 +147,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
       have hrbar : rbar ∈ Rbar := hRbar_mem' r hr
       have hmem : rbar w ∈ W := hW rbar hrbar w hw
       have hthis : U.subtype (rbar w) = r (U.subtype w) :=
-        l04fD2_restrict_apply U ⟨r, hrM⟩ w
+        l6f2_restrict_apply U ⟨r, hrM⟩ w
       rw [← hthis]
       exact Submodule.mem_map_of_mem hmem
     have hZdich : ∀ i, ∀ z ∈ Z, α i z • c i ∈ Z := by
@@ -327,7 +328,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
       have hrbar : rbar ∈ Rbar := hRbar_mem' r hr
       have hmem : rbar k ∈ K := hKstab rbar hrbar k hk
       exact Submodule.mem_map.mpr
-        ⟨rbar k, hmem, l04fD2_restrict_apply U ⟨r, hrM⟩ k⟩
+        ⟨rbar k, hmem, l6f2_restrict_apply U ⟨r, hrM⟩ k⟩
     have hHK : H ≤ Submodule.map U.subtype K := by
       have hmap : Submodule.map U.subtype (Submodule.span (ZMod 3) (Set.range cbar)) =
           Submodule.span (ZMod 3) (Set.range c) := by
@@ -379,7 +380,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
         have hc0U : c₀ ∈ U :=
           ggQ2Sub_refl_centre A hTF c α hαc s hs hsR x hfix U hHU hRU hRx hφc
             (ggWAut_reflGp_le A htR)
-        exact l04fD2_restrict_refl (p := 3) (by decide) U
+        exact l6f3_restrict_refl (p := 3) (by decide) U
           ⟨Module.reflection hφc, hAstab (hR_le_A htR)⟩ hc0U hφc
           (fun v => Module.reflection_apply v hφc)
       · have honeM : (⟨1, hAstab (hR_le_A (Subgroup.one_mem R))⟩ :
@@ -419,7 +420,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
     have h2' : (((ggLinRestrictHom U g ⟨u, hu⟩ : ↥U) : V)) = -u := by
       rw [h1]
       rfl
-    rwa [l04fD2_restrict_apply] at h2'
+    rwa [l6f2_restrict_apply] at h2'
   have hnorm : ∀ a (ha : a ∈ A),
       ggLinRestrictHom U ⟨a, hAstab ha⟩ ∈
         Subgroup.normalizer (Rbar : Set (↥U ≃ₗ[ZMod 3] ↥U)) := by
@@ -473,7 +474,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
       have h1 : abar ⟨u, hu⟩ = rbar ⟨u, hu⟩ := hpm1 ⟨u, hu⟩
       have h3 : (((abar ⟨u, hu⟩ : ↥U) : V)) = (((rbar ⟨u, hu⟩ : ↥U) : V)) := by
         rw [h1]
-      rw [l04fD2_restrict_apply, ← hg_eq, l04fD2_restrict_apply] at h3
+      rw [l6f2_restrict_apply, ← hg_eq, l6f2_restrict_apply] at h3
       change (g : V ≃ₗ[ZMod 3] V)⁻¹ (a u) = (1 : ZMod 3) • u
       rw [h3, one_smul]
       exact (g : V ≃ₗ[ZMod 3] V).symm_apply_apply u
@@ -498,7 +499,7 @@ theorem ggQ2Sub_pm_of_stab (hK : GGReflClassOmegaInput) [Module.Finite (ZMod 3) 
       have h1 : abar ⟨u, hu⟩ = -(rbar ⟨u, hu⟩) := hpm2 ⟨u, hu⟩
       have h3 : (((abar ⟨u, hu⟩ : ↥U) : V)) = ((-(rbar ⟨u, hu⟩) : ↥U) : V) := by
         rw [h1]
-      rw [l04fD2_restrict_apply, Submodule.coe_neg, ← hg_eq, l04fD2_restrict_apply] at h3
+      rw [l6f2_restrict_apply, Submodule.coe_neg, ← hg_eq, l6f2_restrict_apply] at h3
       change (g : V ≃ₗ[ZMod 3] V)⁻¹ (a u) = (-1 : ZMod 3) • u
       rw [h3, neg_one_smul, map_neg]
       congr 1

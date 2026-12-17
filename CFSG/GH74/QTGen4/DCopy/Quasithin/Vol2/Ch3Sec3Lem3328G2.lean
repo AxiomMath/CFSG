@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328G2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 namespace CFSG.Quasithin.H13
@@ -41,7 +43,7 @@ theorem stmt3_3_28G2TC_of_F4
   set X := oTwoUpper (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) with hXdef
   set R := pCoreOf 2 (X ⊔ T) with hRdef
   have hQe : IsElemAbelian 2 (qL L T) :=
-    isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
+    ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hF
   have hQab : ∀ a ∈ qL L T, ∀ b ∈ qL L T, a * b = b * a := fun a ha b hb => by
     have := hQe.1
     exact setLike_mul_comm ha hb

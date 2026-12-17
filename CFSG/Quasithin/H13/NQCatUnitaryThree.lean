@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatDegreeThree
 public import CFSG.Quasithin.H13.LocDblMatrix
 public import CFSG.LieType.SteinbergBRUnitaryThreePerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.Quasithin.H13.NQCat
 
 open Subgroup CFSG.Quasithin CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
-
-theorem map_subgroupOf_range_normal {B A : Type*} [Group B] [Group A] (β : B →* A)
-    (N : Subgroup B) [N.Normal] : ((N.map β).subgroupOf β.range).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  rw [mem_subgroupOf] at hx ⊢
-  obtain ⟨y, hy, hyx⟩ := hx
-  obtain ⟨z, hz⟩ := g.2
-  refine ⟨z * y * z⁻¹, ?_, ?_⟩
-  · exact (inferInstance : N.Normal).conj_mem y hy z
-  rw [map_mul, map_mul, map_inv, hz, hyx]
-  rfl
 
 theorem unitary_three_embeddable_Ccomponent_quasisimple {G : Type*} [Group G] [Finite G]
     {H B : Subgroup G} (hB : B ∈ cComp H) {p f : ℕ} {K : Type} [Field K]
@@ -44,7 +34,7 @@ theorem unitary_three_embeddable_Ccomponent_quasisimple {G : Type*} [Group G] [F
     rw [MonoidHom.range_eq_map]
     exact map_mono le_top
   have : (CFSG.pCore ℓ ↥B).Normal := CFSG.pCore_normal
-  have hNn := map_subgroupOf_range_normal β (CFSG.pCore ℓ ↥B)
+  have hNn := normal_image_in_range β (CFSG.pCore ℓ ↥B)
   have hNp : IsPGroup ℓ ((CFSG.pCore ℓ ↥B).map β) := CFSG.pCore_isPGroup.map β
   have hcen : ∀ y ∈ CFSG.pCore ℓ ↥B, ∀ b : ↥B, b * y = y * b := by
     intro y hy b

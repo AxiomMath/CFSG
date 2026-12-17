@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.SmallOddCore.Co3Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -54,7 +55,7 @@ theorem co3P_component_card
   have hBr : CFSG.Assembly.IsComponentOf (B.map (MulAut.conj g⁻¹).toMonoidHom)
       (co3P ⊓ centralizer ({r} : Set _)) := by
     have h := (isComponentOf_map_iff hfinj).2 hB
-    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self (co3P.inv_mem hg), map_conj_centralizer,
+    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self_of_mem (co3P.inv_mem hg), map_conj_centralizer,
       Set.image_singleton, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hgr] at h
   obtain ⟨hc1, hc2⟩ :=
     card_center_and_quotient_of_mulEquiv (B.equivMapOfInjective _ hfinj)
@@ -75,7 +76,7 @@ theorem co3P_component_card
     have hLn : co3M1 ≤ normalizer (co3L : Set (Equiv.Perm (Fin 276))) :=
       (normal_subgroupOf_iff_le_normalizer co3L_le_M1).1 co3L1_normal
     have hBL : B.map (MulAut.conj g⁻¹).toMonoidHom = co3L := by
-      rcases isComponentOf_le_or_commute hBr co3L_le_M1 hLn with hle | hcomm
+      rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr co3L_le_M1 hLn with hle | hcomm
       · have : IsSimpleGroup co3L := by
           have := CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
           exact co3LEquivM12.isSimpleGroup
@@ -85,7 +86,7 @@ theorem co3P_component_card
           have := congrArg co3LEquivM12 h
           simpa only [map_mul, MulEquiv.apply_symm_apply] using this
         obtain ⟨hLq, hLZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
-        exact isComponentOf_eq_of_isQuasisimple (isComponentOf_of_le hBr hle co3L_le_M1) hLq
+        exact isComponentOf_eq_of_isQuasisimple (Assembly.IsComponentOf.of_le_of_le hBr hle co3L_le_M1) hLq
           (p := 2) (by rw [hLZ]; exact IsPGroup.of_bot)
       · exfalso
         have hle : B.map (MulAut.conj g⁻¹).toMonoidHom ≤

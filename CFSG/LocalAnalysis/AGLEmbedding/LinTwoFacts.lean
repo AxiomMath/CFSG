@@ -6,6 +6,7 @@ import CFSG.Dihedral.Glauberman.DicksonMaxStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,7 +98,7 @@ theorem psl2GF_borelCoatom (p n : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (hn : 1 �
     ext x
     rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map, hU]
     rfl
-  rw [hgU, normalizer_map_conj, normalizer_unipotent_eq_borel hF, isCoatom_map_conj_iff,
+  rw [hgU, burnsideJ4NP_normalizer_map_conj, normalizer_unipotent_eq_borel hF, isCoatom_map_conj_iff,
     ← stabilizer_lineZero]
   exact isCoatom_stabilizer _
 

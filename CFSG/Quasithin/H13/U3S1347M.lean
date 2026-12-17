@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1347H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 omit [Finite G] in
 theorem quotIso_of_lieModel {K : Subgroup G}
     (hLie : LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 3 2 1) : quasithinO2QuotientIso K SL3.S :=
-  (quasithinO2QuotientIso_iff K SL3.S).2 (nonempty_equiv_SL32_of_lieModel hLie)
+  (quasithinO2QuotientIso_iff K SL3.S).2 (LieModel.nonempty_mulEquiv_SL_three_two hLie)
 
 theorem s1347_quotIso_H0 (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G} (h : Hyp1347 T H₁ H₂)
     {K₀ : Subgroup G} (hN : H₁ ⊔ H₂ ≤ normalizer (K₀ : Set G))
@@ -38,7 +44,7 @@ theorem s1347_normalizer_centralizer (S : A6.Setting134 G T L V) {H₁ H₂ : Su
     H₁ ⊔ H₂ ≤ normalizer (((H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G) :
       Subgroup G) : Set G) := fun _ hg =>
   mem_normalizer_inf_of (le_normalizer hg)
-    (mem_normalizer_centralizer_of_mem ((s1347_reduced S hH₀).2.1 hg))
+    (mem_normalizer_centralizer_of_mem_normalizer ((s1347_reduced S hH₀).2.1 hg))
 
 theorem s1347_coprime_centralizer (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     (h : Hyp1347 T H₁ H₂) (hH₀ : InH T (H₁ ⊔ H₂)) :
@@ -61,10 +67,10 @@ theorem s1347_centralizer_eq (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G
     (hiso : quasithinO2QuotientIso (H₁ ⊔ H₂) SL3.S) :
     (H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G) = pCoreOf 2 (H₁ ⊔ H₂) := by
   obtain ⟨e⟩ := (quasithinO2QuotientIso_iff _ _).1 hiso
-  have : IsSimpleGroup SL3.S := HSType.isSimpleGroup_SL_three_two
+  have : IsSimpleGroup SL3.S := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hs : IsSimpleGroup (↥(H₁ ⊔ H₂) ⧸ CFSG.pCore 2 ↥(H₁ ⊔ H₂)) := e.isSimpleGroup
   have h3 : 3 ∣ Nat.card (↥(H₁ ⊔ H₂) ⧸ CFSG.pCore 2 ↥(H₁ ⊔ H₂)) := by
-    rw [Nat.card_congr e.toEquiv, HSType.card_SL_three_two]
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
     norm_num
   refine le_antisymm ?_ (le_inf (pCoreOf_le 2 _)
     ((s1347_T_inf_centralizer S h hH₀).ge.trans inf_le_right))
@@ -125,7 +131,7 @@ theorem s1347_map_K0 {H₀ K₀ : Subgroup G} {ψ : ↥H₀ →* SL3.S} (hψ : F
     (hker : ψ.ker = Open.pCore 2 ↥H₀) (hKH : K₀ ≤ H₀) (hN : H₀ ≤ normalizer (K₀ : Set G))
     (hK : quasithinO2QuotientIso K₀ SL3.S) : (K₀.subgroupOf H₀).map ψ = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsSimpleGroup SL3.S := HSType.isSimpleGroup_SL_three_two
+  have : IsSimpleGroup SL3.S := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hn : ((K₀.subgroupOf H₀).map ψ).Normal :=
     ((normal_subgroupOf_iff_le_normalizer hKH).2 hN).map ψ hψ
   rcases hn.eq_bot_or_eq_top with hb | ht
@@ -136,7 +142,7 @@ theorem s1347_map_K0 {H₀ K₀ : Subgroup G} {ψ : ↥H₀ →* SL3.S} (hψ : F
         have : ψ ⟨k, hKH hk⟩ ∈ (K₀.subgroupOf H₀).map ψ := mem_map_of_mem _ (mem_subgroupOf.2 hk)
         rw [hb, mem_bot] at this
         exact this
-      exact (map_eq_one_iff_of_ker hker _).1 h1
+      exact (SBc17.map_eq_one_iff_mem_pCoreOf hker _).1 h1
     obtain ⟨n, hn⟩ := ((pCoreOf_isPGroup 2 H₀).to_le hK2).exists_card_eq
     obtain ⟨φ, hφ, -⟩ := hK
     have hdvd : Nat.card SL3.S ∣ Nat.card K₀ := by
@@ -160,7 +166,7 @@ theorem s1347_exists_action (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     Subgroup.normalizerMonoidHom_apply_apply_coe _ _ w
   have hle : ψ.ker ≤ c.ker := by
     intro x hx
-    have hxO := (map_eq_one_iff_of_ker hker x).1 hx
+    have hxO := (SBc17.map_eq_one_iff_mem_pCoreOf hker x).1 hx
     have hxC : (x : G) ∈ centralizer (v0Of T H₁ H₂ : Set G) :=
       ((s1347_T_inf_centralizer S h hH₀).ge.trans inf_le_right) hxO
     rw [MonoidHom.mem_ker]

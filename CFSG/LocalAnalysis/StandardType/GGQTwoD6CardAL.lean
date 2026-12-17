@@ -49,12 +49,7 @@ private lemma ggQ2d6l_refl_iff {G : Type} [Group G] {Bs : Subgroup G}
     GGIsReflection 3 φ ↔ IsRefl3 (ggLin (p := 3) ι φ) := by
   rw [ggIsReflection_iff (p := 3) ι φ, IsRefl3, pow_two]
 
-private lemma ggQ2d6l_largeEvenLayer_le {G : Type} [Group G] (H : Subgroup G) :
-    LargeEvenLayer H ≤ H := by
-  change sSup {K : Subgroup G | IsComponentOf K H} ≤ H
-  exact sSup_le fun K hK => hK.1
-
-private lemma ggQ2d6l_model_simple_refl {G : Type} [Group G] [Finite G]
+public lemma ggQ2d6l_model_simple_refl {G : Type} [Group G] [Finite G]
     {Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y' : G}
     {K' : Subgroup G} (M' : GGQTwoModel 3 Bs x y' D L J K') (i : M'.ι) :
     GGIsReflection 3 (M'.simple i) := by
@@ -117,7 +112,7 @@ theorem ggQ2_D6_card_AL_gt {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pri
       obtain ⟨-, -, hDJ⟩ := hS.1.1
       obtain ⟨-, -, -, -, hJeq, -, -⟩ := hDJ.1
       rw [hJeq]
-      exact (ggQ2d6l_largeEvenLayer_le _).trans inf_le_left
+      exact (ggLayer_le _).trans inf_le_left
     have h := ggAutomizer_mono Bs hJL
     rw [hJ] at h
     simpa only [AJ, AL] using h

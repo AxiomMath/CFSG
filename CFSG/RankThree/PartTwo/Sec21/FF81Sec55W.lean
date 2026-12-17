@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec36W
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -21,8 +23,6 @@ structure Coord (ε : (Fin 3 → ZMod 3) → G) (A : Subgroup G) : Prop where
   inj : Function.Injective ε
   mem : ∀ x, ε x ∈ A
   surj : ∀ y ∈ A, ∃ x, ε x = y
-
-theorem three_nsmul_eq_zero : ∀ x : Fin 3 → ZMod 3, 3 • x = 0 := by decide
 
 section Coord
 
@@ -53,7 +53,7 @@ theorem Coord.eq_one_iff {x : Fin 3 → ZMod 3} : ε x = 1 ↔ x = 0 :=
 
 omit [Finite G] in
 theorem Coord.cube (x : Fin 3 → ZMod 3) : ε x ^ 3 = 1 := by
-  rw [← h.nsmul, three_nsmul_eq_zero, h.zero]
+  rw [← h.nsmul, three_smul_V3, h.zero]
 
 omit [Finite G] in
 theorem Coord.orderOf {x : Fin 3 → ZMod 3} (hx : x ≠ 0) : orderOf (ε x) = 3 := by
@@ -135,7 +135,7 @@ theorem Coord.mem_hyp (i : Fin 13) (z : Fin 3 → ZMod 3) :
         obtain ⟨x, rfl, hx⟩ := ih
         exact ⟨-x, h.neg x, by rw [S36.dot_neg, hx, neg_zero]⟩
   · intro hz
-    rw [S36.vec3_eta z] at hz ⊢
+    rw [eq_vec_three z] at hz ⊢
     obtain ⟨c, d, hcd⟩ := S36.span_of_dot i _ _ _ hz
     rw [hcd, h.add, h.smul, h.smul]
     exact Subgroup.mul_mem _ (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
@@ -204,7 +204,7 @@ theorem card_mul_pow_twelve {S : Subgroup G} (hS : A ≤ Nor S) (hcop : Nat.Copr
     simp only [Fintype.sum_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Subgroup.mem_bot,
       h.mem_hyp, h.eq_one_iff, hg, ite_true, ite_self, Finset.sum_const_zero, add_zero, zero_add]
-    rw [S36.vec3_eta x]
+    rw [eq_vec_three x]
     exact S36.count1 _ _ _
   have h' := S36.wielandt_conj hS hcop' hsolv H hH m n hcoeff
   simp only [Fintype.prod_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.prod_univ_two,
@@ -242,8 +242,8 @@ theorem card_cen_mul_pow_three {S : Subgroup G} (hS : A ≤ Nor S)
     simp only [Fintype.sum_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, h.mem_zpowers,
       h.mem_hyp, hg, ite_true, ite_self, Finset.sum_const_zero, add_zero, zero_add]
-    rw [S36.vec3_eta x, S36.vec3_eta z]
-    rw [S36.vec3_eta x] at hx
+    rw [eq_vec_three x, eq_vec_three z]
+    rw [eq_vec_three x] at hx
     exact S36.count2 _ _ _ _ _ _ hx
   have h' := S36.wielandt_conj hS hcop' hsolv H hH m n hcoeff
   simp only [Fintype.prod_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.prod_univ_two,
@@ -286,8 +286,8 @@ theorem card_mul_pow_three (i : Fin 13) {S : Subgroup G} (hS : hyp ε i ≤ Nor 
       Matrix.cons_val_zero, Matrix.cons_val_one, Subgroup.mem_bot,
       h.mem_zpowers, h.eq_one_iff, hg, ite_true, ite_self, Finset.sum_const_zero, add_zero,
       zero_add]
-    rw [S36.vec3_eta z]
-    rw [S36.vec3_eta z] at hz
+    rw [eq_vec_three z]
+    rw [eq_vec_three z] at hz
     exact count_lines i _ _ _ hz
   have h' := S36.wielandt_conj hS hcop' hsolv H hH m n hcoeff
   simp only [Fintype.prod_sum_type, H, m, n, Sum.elim_inl, Sum.elim_inr, Fin.prod_univ_two,

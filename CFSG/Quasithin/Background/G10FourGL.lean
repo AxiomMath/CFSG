@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G11Defs
 import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -20,11 +23,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 section General
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-private theorem transvection_congr {f f' : Module.Dual (ZMod 2) W} {d d' : W} (hf : f = f')
-    (hd : d = d') (h : f d = 0) (h' : f' d' = 0) :
-    LinearEquiv.transvection h = LinearEquiv.transvection h' := by
-  subst hf; subst hd; rfl
 
 private theorem transvection_mem_congr {N : Subgroup (W ≃ₗ[ZMod 2] W)}
     {f f' : Module.Dual (ZMod 2) W} {d d' : W} (hf : f = f') (hd : d = d') (h : f d = 0)
@@ -60,7 +58,7 @@ theorem exists_commutator_transvection [Finite W] (hdim : 3 ≤ Module.finrank (
   have e1 := mul_transvection_mul_inv (LinearEquiv.transvection hγa) hβd
     (transvection_comp_apply_eq_zero _ hβd)
   have hsymm : (LinearEquiv.transvection hγa).symm = LinearEquiv.transvection hγa :=
-    transvection_inv hγa
+    GF2Type.Smith1979.Case2.Sp.transvection_inv hγa
   have e2 : LinearEquiv.transvection
         (transvection_comp_apply_eq_zero (LinearEquiv.transvection hγa) hβd) =
       LinearEquiv.transvection hβda := by
@@ -69,7 +67,7 @@ theorem exists_commutator_transvection [Finite W] (hdim : 3 ≤ Module.finrank (
       show β ((LinearEquiv.transvection hγa).symm x) = β x
       rw [hsymm, transvection_apply, map_add, map_smul, h, smul_zero, add_zero]
     · rw [transvection_apply, hγd, one_smul]
-  rw [e1, e2, transvection_inv hβd, transvection_mul_transvection_left hβda hβd hβdad]
+  rw [e1, e2, GF2Type.Smith1979.Case2.Sp.transvection_inv hβd, transvection_mul_transvection_left hβda hβd hβdad]
   exact transvection_congr rfl (by rw [add_comm d a, add_assoc, two_add_self, add_zero]) _ _
 
 private theorem exists_apply_zero_one {β₁ β₂ : Module.Dual (ZMod 2) W} (h : β₁ ≠ β₂)
@@ -77,14 +75,14 @@ private theorem exists_apply_zero_one {β₁ β₂ : Module.Dual (ZMod 2) W} (h 
   obtain ⟨x, hx⟩ := DFunLike.ne_iff.1 h
   obtain ⟨y, hy⟩ := DFunLike.ne_iff.1 h₂
   rw [LinearMap.zero_apply] at hy
-  have hy1 : β₂ y = 1 := zmod_two_eq_one_of_ne_zero hy
-  rcases zmod_two_eq_zero_or_one (β₁ x) with hx0 | hx1
-  · exact ⟨x, hx0, zmod_two_eq_one_of_ne_zero fun h0 => hx (hx0.trans h0.symm)⟩
+  have hy1 : β₂ y = 1 := zmod_two_eq_one hy
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (β₁ x) with hx0 | hx1
+  · exact ⟨x, hx0, zmod_two_eq_one fun h0 => hx (hx0.trans h0.symm)⟩
   · have hx2 : β₂ x = 0 := by
-      rcases zmod_two_eq_zero_or_one (β₂ x) with h0 | h1
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (β₂ x) with h0 | h1
       · exact h0
       · exact absurd (hx1.trans h1.symm) hx
-    rcases zmod_two_eq_zero_or_one (β₁ y) with hy0 | hy1'
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (β₁ y) with hy0 | hy1'
     · exact ⟨y, hy0, hy1⟩
     · refine ⟨x + y, ?_, ?_⟩
       · rw [map_add, hx1, hy1', zmod_two_add_self]
@@ -116,7 +114,7 @@ private theorem transvection_mem_add {N : Subgroup (W ≃ₗ[ZMod 2] W)}
     intro a h ha1
     have ha2 : β₂ a = 1 := by
       rw [LinearMap.add_apply, ha1] at h
-      rcases zmod_two_eq_zero_or_one (β₂ a) with h0 | h1
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (β₂ a) with h0 | h1
       · rw [h0] at h
         exact absurd h one_ne_zero
       · exact h1
@@ -127,12 +125,12 @@ private theorem transvection_mem_add {N : Subgroup (W ≃ₗ[ZMod 2] W)}
     · refine LinearMap.ext fun x => ?_
       show (β₁ + β₂) x = β₂ ((LinearEquiv.transvection hc₁0).symm x)
       rw [show (LinearEquiv.transvection hc₁0).symm = LinearEquiv.transvection hc₁0 from
-        transvection_inv hc₁0, transvection_apply, map_add, map_smul, hc₁1, smul_eq_mul, mul_one,
+        GF2Type.Smith1979.Case2.Sp.transvection_inv hc₁0, transvection_apply, map_add, map_smul, hc₁1, smul_eq_mul, mul_one,
         LinearMap.add_apply, add_comm]
     · rw [transvection_apply, map_add, ha1, hc₁0, add_zero, one_smul, add_assoc, two_add_self,
         add_zero]
   intro a h
-  rcases zmod_two_eq_zero_or_one (β₁ a) with ha | ha
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (β₁ a) with ha | ha
   · have hw1 : β₁ (c₁ + c₂) = 1 := by rw [map_add, hc₁0, hc₂1, zero_add]
     have hw2 : β₂ (c₁ + c₂) = 1 := by rw [map_add, hc₁1, hc₂0, add_zero]
     have hwf : (β₁ + β₂) (c₁ + c₂) = 0 := by
@@ -151,7 +149,7 @@ private def transvForms (N : Subgroup (W ≃ₗ[ZMod 2] W)) :
   zero_mem' := fun a h => by rw [transvection_zero_form]; exact N.one_mem
   smul_mem' := by
     intro c β hβ
-    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul]
       exact fun a h => by rw [transvection_zero_form]; exact N.one_mem
     · rw [one_smul]

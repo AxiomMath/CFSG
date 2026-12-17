@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.OuterInnerThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,11 +18,6 @@ private theorem mem_O2sub_iff {L : Subgroup G} {x : ↥L} :
     x ∈ O2sub L ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 L := by
   rw [CFSG.Open.pCoreOf]
   exact (Subgroup.mem_map_iff_mem (f := L.subtype) L.subtype_injective).symm
-
-private theorem normalizerMonoidHom_apply_coe (L : Subgroup G)
-    (n : Subgroup.normalizer (L : Set G)) (y : ↥L) :
-    (((Subgroup.normalizerMonoidHom L) n) y : G) = (n : G) * (y : G) * (n : G)⁻¹ :=
-  rfl
 
 @[expose] noncomputable def barAction (L : Subgroup G) :
     Subgroup.normalizer (L : Set G) →* MulAut (Bar2 L) :=
@@ -73,7 +69,7 @@ private theorem barAction_eq_conj_mk_iff (L : Subgroup G)
     rw [barAction_mk, MulAut.conj_apply] at h1
     simp only [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv] at h1
     rw [QuotientGroup.eq_iff_div_mem, mem_O2sub_iff] at h1
-    simpa [Subgroup.coe_div, normalizerMonoidHom_apply_coe, div_eq_mul_inv] using h1
+    simpa [Subgroup.coe_div, CFSG.actN_mk_coe, div_eq_mul_inv] using h1
   · intro h
     apply MulEquiv.ext
     intro a
@@ -81,7 +77,7 @@ private theorem barAction_eq_conj_mk_iff (L : Subgroup G)
     rw [barAction_mk, MulAut.conj_apply]
     simp only [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv]
     rw [QuotientGroup.eq_iff_div_mem, mem_O2sub_iff]
-    simpa [Subgroup.coe_div, normalizerMonoidHom_apply_coe, div_eq_mul_inv] using h (y : G) y.2
+    simpa [Subgroup.coe_div, CFSG.actN_mk_coe, div_eq_mul_inv] using h (y : G) y.2
 
 theorem barConjAut_mem_inner_iff
     {G : Type} [Group G] [Finite G] {L : Subgroup G} (x : G)

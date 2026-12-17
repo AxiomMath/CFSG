@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.CoverM11Inputs
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -55,12 +56,12 @@ theorem fg2_mem : fg2 ∈ Q.originalSubgroup := by
   repeat (first | exact hA | exact hB | exact hBi | refine Subgroup.mul_mem _ ?_ ?_)
 
 theorem fw_sift : Q.sift fw 0 = true :=
-  (mem_iff_sift Q (@Q_ok) fw).1 fw_mem
+  (mem_iff_sift Q (@M11C.valid) fw).1 fw_mem
 
 theorem fg1_sift : Q.sift fg1 0 = true :=
-  (mem_iff_sift Q (@Q_ok) fg1).1 fg1_mem
+  (mem_iff_sift Q (@M11C.valid) fg1).1 fg1_mem
 
 theorem fg2_sift : Q.sift fg2 0 = true :=
-  (mem_iff_sift Q (@Q_ok) fg2).1 fg2_mem
+  (mem_iff_sift Q (@M11C.valid) fg2).1 fg2_mem
 
 end CertificateChecks.KernelMisc.C5113

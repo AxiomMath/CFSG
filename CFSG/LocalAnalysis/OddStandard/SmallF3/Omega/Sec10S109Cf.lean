@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Bundles
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Cb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Da
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +19,7 @@ theorem sec10C_two_elem_R [Finite G] (h36 : Asc82Lemma36) (h106 : Asc82Lemma106)
     {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} (hctx : Sec10Ctx G t L S z K1 K2) {w : G}
     (hwt : w ∈ centralizer ({t} : Set G)) (hwL : w ∈ centralizer (L : Set G))
     (hw2 : IsPGroup 2 (zpowers w)) : w ∈ zpowers t := by
-  obtain ⟨Q, hQ, hwQ⟩ := exists_isSylow2Of_ge hw2 (Subgroup.zpowers_le.mpr hwt)
+  obtain ⟨Q, hQ, hwQ⟩ := sec68_exists_sylow_ge hw2 (Subgroup.zpowers_le.mpr hwt)
   obtain ⟨a, ha, haQ⟩ := IsSylow2Of.exists_conj_mem hctx.sylow hQ
   have haL : a ∈ normalizer (L : Set G) :=
     sec4_mem_normalizer h36 hctx.toSec10Z.toSec10Setting.toSec3SettingLB a ha
@@ -33,7 +36,7 @@ theorem sec10C_two_elem_R [Finite G] (h36 : Asc82Lemma36) (h106 : Asc82Lemma106)
     rw [← h106 G t L S z K1 K2 hctx]
     exact ⟨hwC, hwS⟩
   have haN : a ∈ normalizer (zpowers t : Set G) := by
-    refine sec10C_mem_normalizer_of_comm fun x hx => ?_
+    refine sixH_mem_normalizer_of_comm fun x hx => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact (Commute.zpow_left (show Commute t a from (Subgroup.mem_centralizer_singleton_iff.mp
       ha).symm) n).eq
@@ -61,23 +64,16 @@ theorem sec10C_dihedral_core {c z' : G} (hz2 : z' * z' = 1) (hinv : z' * c * z' 
     _ = c ^ j * c * (z' * (c ^ j)⁻¹ * z') * z' := by group
     _ = c ^ (2 * j + 1) * z' := by rw [h2, e]
 
-theorem sec10C_exists_odd_pow_pgroup [Finite G] (c : G) :
-    ∃ m : ℕ, Odd m ∧ IsPGroup 2 (zpowers (c ^ m)) := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos c).ne'
-  refine ⟨m, hm, IsPGroup.of_card (n := k) ?_⟩
-  rw [Nat.card_zpowers, orderOf_pow_of_dvd hm.pos.ne' (Dvd.intro_left (2 ^ k) hn.symm), hn]
-  exact Nat.mul_div_cancel _ hm.pos
-
 theorem sec10C_dihedral [Finite G] {c z' t : G} (hz2 : z' * z' = 1) (ht2 : t * t = 1)
     (hinv : z' * c * z' = c⁻¹)
     (h2 : ∀ w ∈ zpowers c, IsPGroup 2 (zpowers w) → w ∈ zpowers t) :
     (∃ x : G, x * (c * z') * x⁻¹ = z') ∨ (∃ x : G, x * (c * z') * x⁻¹ = t * z') := by
-  obtain ⟨m, hm, hpg⟩ := sec10C_exists_odd_pow_pgroup c
+  obtain ⟨m, hm, hpg⟩ := ksm_two_part c
   obtain ⟨j, hj⟩ := hm
   have hmem : c ^ m ∈ zpowers t := h2 _ (Subgroup.npow_mem_zpowers c m) hpg
   have hx := sec10C_dihedral_core hz2 hinv j
   rw [← hj] at hx
-  rcases sec10D_eq_one_or_of_mem_zpowers ht2 hmem with h1 | h1
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hmem with h1 | h1
   · exact Or.inl ⟨c ^ j, by rw [hx, h1, one_mul]⟩
   · exact Or.inr ⟨c ^ j, by rw [hx, h1]⟩
 

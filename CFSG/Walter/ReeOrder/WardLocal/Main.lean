@@ -52,9 +52,6 @@ theorem mem_centralizer_conj {g t x : G} :
       _ = g * ((g⁻¹ * t * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [h]
       _ = t * x := by group
 
-theorem orderOf_conj' (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  rw [show g⁻¹ * x * g = g⁻¹ * x * g⁻¹⁻¹ by group, ← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 theorem sup_eq_normalizer [Finite G] {Q W : Subgroup G}
     (hW : W ≤ Subgroup.normalizer (Q : Set G)) (hcop : Nat.Coprime (Nat.card Q) (Nat.card W))
     (hcard : Nat.card (Subgroup.normalizer (Q : Set G)) = Nat.card Q * Nat.card W) :
@@ -110,3 +107,52 @@ theorem exists_conj_of_sylow {q k : ℕ} (hq : q = 3 ^ (2 * k + 1))
 end Ree
 
 end CFSG.Walter.WardLocal
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
+open scoped commutatorElement
+open CFSG.Walter.Ward
+open CFSG.Walter.WardLocal
+
+public theorem not_three_dvd_card_centralizer {G : Type} [Group G] [Finite G]
+    (h : ReeTypeHyp G) {x : G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3)
+    (hx : orderOf x = p) : ¬ 3 ∣ Nat.card (Subgroup.centralizer ({x} : Set G)) := by
+  classical
+  intro h3
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨⟨k, hk, hq⟩, hG⟩ := ward_order h
+  let : Fintype G := Fintype.ofFinite G
+  have : CharP h.F 3 := ree_charP_three h hq
+  obtain ⟨S, D, B, -⟩ := exists_data h hq hG
+  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card'
+    (G := ↥(Subgroup.centralizer ({x} : Set G))) 3 h3
+  have hyx : (y : G) * x = x * (y : G) := Subgroup.mem_centralizer_singleton_iff.mp y.2
+  have hcomm : Commute x (y : G) := hyx.symm
+  have hy3 : orderOf (y : G) = 3 := by rw [Subgroup.orderOf_coe]; exact hy
+  have hcop : (orderOf x).Coprime (orderOf (y : G)) := by
+    rw [hx, hy3]
+    exact (Nat.coprime_primes hp Nat.prime_three).mpr hp3
+  have hxy : orderOf (x * (y : G)) = p * 3 := by
+    rw [hcomm.orderOf_mul_eq_mul_orderOf_of_coprime hcop, hx, hy3]
+  have hodd : Odd (orderOf (x * (y : G))) := by
+    rw [hxy]
+    exact (hp.odd_of_ne_two hp2).mul (by decide)
+  have h3' : 3 ∣ orderOf (x * (y : G)) := by rw [hxy]; exact dvd_mul_left 3 p
+  have hdvd := B.card_centralizer_dvd hq hG hodd h3'
+  have hxmem : x ∈ Subgroup.centralizer ({x * (y : G)} : Set G) := by
+    rw [Subgroup.mem_centralizer_singleton_iff]
+    calc x * (x * (y : G)) = x * ((y : G) * x) := by rw [hyx]
+      _ = x * (y : G) * x := (mul_assoc _ _ _).symm
+  have hpdvd : p ∣ Nat.card (Subgroup.centralizer ({x * (y : G)} : Set G)) := by
+    rw [← hx, ← Subgroup.orderOf_mk x hxmem]
+    exact orderOf_dvd_natCard _
+  rcases (Nat.Prime.dvd_mul hp).mp (hpdvd.trans hdvd) with h2 | h2
+  · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
+  · have h3q : p ∣ 3 := by
+      have := hp.dvd_of_dvd_pow h2
+      rw [hq] at this
+      exact hp.dvd_of_dvd_pow this
+    exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3q)
+
+end CFSG.HardMathSupport.Dickson.SuzukiReeB

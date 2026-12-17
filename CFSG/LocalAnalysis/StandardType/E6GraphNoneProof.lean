@@ -17,7 +17,7 @@ theorem isOrdinaryDiagGraph_conj_mul_exactNormalAut_graph {K : Type} [Field K]
     IsOrdinaryDiagGraph K (MulAut.conj g * exactNormalAut TwistTag.E6.tag K a 1 1) := by
   refine ⟨g, a, g.2, fun h => ?_⟩
   rw [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
-    Subgroup.coe_inv, coe_exactNormalAut, AutSt.units_map_entrywiseHom_one,
+    Subgroup.coe_inv, coe_exactNormalAut, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv,
     CFSG.LieType.Chevalley.E6GraphInnerCoset.exactQ_E6, pow_one]
   group
 

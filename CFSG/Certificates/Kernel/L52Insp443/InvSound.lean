@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.L52Insp443.SubSound
 public import Certificates.Data.Kernel.L52Insp443.Inv
 public import CFSG.Certificates.Kernel.KGC31PPow
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Shared.Certificates.Kernel.Orders.Mat
 
 public section
 
@@ -27,7 +30,7 @@ theorem ascK_facts : ∀ (L : List ℕ) (lo : ℕ), ascK lo L = true →
     L.Pairwise (· < ·) ∧ (∀ x ∈ L, lo < x ∧ x ≤ lastK lo L) ∧ lo ≤ lastK lo L
   | [], lo, _ => ⟨List.Pairwise.nil, by simp, le_refl lo⟩
   | x :: L, lo, h => by
-    rw [ascK_cons, andB_true] at h
+    rw [ascK_cons, LQT.P.andB_iff] at h
     have hx : lo < x := Nat.le_of_ble_eq_true h.1
     obtain ⟨ih1, ih2, ih3⟩ := ascK_facts L x h.2
     rw [lastK_cons]
@@ -93,8 +96,8 @@ theorem mem_of_card {Γ : Type} [Fintype Γ] (κ : Γ → ℕ) (hinj : Function.
 
 theorem invo_exists {c : ℕ} (h : invoK c = true) :
     ∃ g : G, orderOf g = 2 ∧ mcode (g : Mat) = c := by
-  obtain ⟨hu, hr⟩ := and2 h
-  obtain ⟨hsq, hne⟩ := and2 hr
+  obtain ⟨hu, hr⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨hsq, hne⟩ := KS.Mat3.andB_true3 hr
   refine ⟨gD c, ?_, mcode_gD hu⟩
   have h2 : gD c ^ 2 = 1 := by
     rw [pow_two]
@@ -102,20 +105,14 @@ theorem invo_exists {c : ℕ} (h : invoK c = true) :
   have h1 : gD c ≠ 1 := fun h1 => by
     have e := mcode_gD hu
     rw [h1, kG_one] at e
-    exact Nat.ne_of_beq_eq_false (notB_true.mp hne) e.symm
+    exact Nat.ne_of_beq_eq_false (KS.SlpPc.slw_not.mp hne) e.symm
   exact orderOf_eq_prime (p := 2) h2 h1
-
-theorem andB_eq (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by cases a <;> cases b <;> rfl
-
-theorem orB_eq (a b : Bool) : CFSG.KC.Ord.orB a b = (a || b) := by cases a <;> cases b <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KC.Ord.notB a = !a := by cases a <;> rfl
 
 theorem allK_eq {α : Type} (p : α → Bool) : ∀ L : List α, allK p L = L.all p
   | [] => rfl
   | x :: L => by
     change CFSG.KC.Ord.andB (p x) (allK p L) = _
-    rw [andB_eq, allK_eq p L, List.all_cons]
+    rw [Misc.E6Std.andB_eq', allK_eq p L, List.all_cons]
 
 theorem anyK_eq {α : Type} (p : α → Bool) : ∀ L : List α, anyK p L = L.any p
   | [] => rfl
@@ -128,7 +125,7 @@ theorem conjCommK_eq (c : ℕ) : ∀ ps qs : List ℕ, conjCommK c ps qs = (orbK
   | _ :: _, [] => rfl
   | p :: ps, q :: qs => by
     change CFSG.KC.Ord.andB (commK c (mmulK (mmulK p c) q)) (conjCommK c ps qs) = _
-    rw [andB_eq, conjCommK_eq c ps qs, orbK, orbK, List.zipWith_cons_cons, List.all_cons]
+    rw [Misc.E6Std.andB_eq', conjCommK_eq c ps qs, orbK, orbK, List.zipWith_cons_cons, List.all_cons]
 
 section Gen
 
@@ -194,7 +191,7 @@ theorem memK_spanK (y : Γ) (ys : List Γ) :
 
 include hone hmul hinj in
 theorem orbIsK_eq (O B : List Γ) : orbIsK (O.map κ) (B.map κ) = gorbIs O B := by
-  simp only [orbIsK, letL, andB_eq, allK_eq, gorbIs, List.all_map, Function.comp_def,
+  simp only [orbIsK, letL, Misc.E6Std.andB_eq', allK_eq, gorbIs, List.all_map, Function.comp_def,
     memK_spanK κ hone hmul hinj]
 
 include hmul hinj in
@@ -221,7 +218,7 @@ theorem orbOneK_eq {x h : Γ} {p : ℕ} (hp : 1 < p) {ps qs : List ℕ} (hpl : p
       hmul, inv_pow]
   subst hcs
   unfold orbOneK badK letL
-  simp only [orB_eq, notB_eq, andB_eq, anyK_eq]
+  simp only [orB_eq, LQT.Cov.Parse.notB_eq', Misc.E6Std.andB_eq', anyK_eq]
   rw [h1, h1', ← hmul, ← hmul, beq_code κ hinj, conjCommK_eq, horb, gbad, List.all_map,
     List.any_map]
   simp only [Function.comp_def, commK_eq κ hmul hinj, orbIsK_eq κ hone hmul hinj]
@@ -236,7 +233,7 @@ variable {Γ : Type} [Group Γ] [DecidableEq Γ] (φ : Γ →* Equiv.Perm (Fin 3
 include hφ in
 theorem tblEq_G {S T : Table} {a b : Γ} (hS : Rep 31 S (φ a)) (hT : Rep 31 T (φ b)) :
     tblEq 31 S T = decide (a = b) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, tblEq_iff_eq hS hT, hφ.eq_iff]
+  rw [Bool.eq_iff_iff, decide_eq_true_iff, KS.Tbl.tblEq_iff_eq hS hT, hφ.eq_iff]
 
 omit [DecidableEq Γ] in
 theorem rep_conjTab {X XI t : Table} {x h : Γ} (hX : Rep 31 X (φ x))
@@ -272,12 +269,6 @@ theorem f2_orbTabs {X XI t : Table} {x h : Γ} (hX : Rep 31 X (φ x))
   intro j _
   obtain ⟨h1, h2⟩ := rep_pows φ hX hXI j
   exact rep_conjTab φ h1 h2 ht
-
-theorem all_f2 {α β : Type} {R : α → β → Prop} {f : α → Bool} {g : β → Bool}
-    (h : ∀ a b, R a b → f a = g b) : ∀ {l : List α} {l' : List β}, List.Forall₂ R l l' →
-      l.all f = l'.all g
-  | _, _, .nil => rfl
-  | _, _, .cons hab hl => by rw [List.all_cons, List.all_cons, h _ _ hab, all_f2 h hl]
 
 theorem any_f2 {α β : Type} {R : α → β → Prop} {f : α → Bool} {g : β → Bool}
     (h : ∀ a b, R a b → f a = g b) : ∀ {l : List α} {l' : List β}, List.Forall₂ R l l' →

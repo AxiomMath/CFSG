@@ -358,3 +358,17 @@ theorem exists_weight_vector {H : Subgroup G} [Finite H]
         exact ⟨c, fun w hw => hc w (Submodule.mem_inf.mp hw).1⟩
 
 end CFSG.Quasithin.SmithCurtis
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4
+open CFSG.Quasithin.SmithCurtis
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.isSimpleRep_comp_mulEquiv {G : Type*} [Group G] {k W : Type*} [Field k] [AddCommGroup W]
+    [Module k W] {ρ : Representation k G W} (hρ : IsSimpleRep ρ) (σ : G ≃* G) :
+    IsSimpleRep (ρ.comp σ.toMonoidHom) := by
+  refine ⟨hρ.1, fun W' hW => hρ.2 W' fun g w hw => ?_⟩
+  have h := hW (σ.symm g) w hw
+  simpa using h
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.D4

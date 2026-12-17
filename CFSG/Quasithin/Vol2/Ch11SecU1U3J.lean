@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.F1322OmegaSeven
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddBilinear
+public import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,21 +24,10 @@ variable {X Y : Type*} [Group X] [Group Y]
       rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
         Subgroup.range_subtype]))
 
-theorem map_commutator_top (E : X ≃* Y) :
-    (commutator X).map E.toMonoidHom = commutator Y := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ E.surjective]
-
 @[expose] noncomputable def commutatorTopEquivOfEquiv (E : X ≃* Y) :
     ↥(commutator X) ≃* ↥(commutator Y) :=
   (Subgroup.equivMapOfInjective _ E.toMonoidHom E.injective).trans
-    (MulEquiv.subgroupCongr (map_commutator_top E))
-
-theorem mem_commutator_top_iff {H : Subgroup X} (x : ↥H) :
-    x ∈ commutator ↥H ↔ (x : X) ∈ ⁅H, H⁆ := by
-  rw [← Subgroup.mem_map_iff_mem H.subtype_injective, commutator_def, Subgroup.map_commutator,
-    ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rfl
+    (MulEquiv.subgroupCongr (sk_map_commutator E))
 
 end Commutator
 
@@ -157,7 +147,7 @@ theorem exists_omega_elements (hp5 : 5 ≤ p) (hRt : Rᵀ = R) (hRdet : R.det �
   refine ⟨E.symm ω, ?_, ?_⟩
   · have hmem : ω ∈ commutator ↥(soGL (R.map e.symm.toRingHom)) :=
       (mem_commutator_top_iff ω).mpr hω
-    rw [← map_commutator_top E.symm]
+    rw [← sk_map_commutator E.symm]
     exact ⟨ω, hmem, rfl⟩
   · have h1 := coe_isometryToSO e R (E.symm ω)
     have h2 : isometryToSO e R (E.symm ω) = ω := E.apply_symm_apply ω

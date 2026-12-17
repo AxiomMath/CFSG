@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassListE6
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -125,13 +126,6 @@ section Transport
 
 variable {τ : Tag} {K : Type} [Field K] [CharP K 2]
 
-theorem canonicalRep_mul_pinnedX_mul_inv_of_charTwo (w : WeylGroup τ) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) (c : K) :
-    canonicalRep (coxeterSystem τ) K w * pinnedX τ K α c * (canonicalRep (coxeterSystem τ) K w)⁻¹ =
-      pinnedX τ K (w • α) c := by
-  obtain ⟨ε, hε, h⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w hα
-  rw [h, frameWalk_eq_one_of_mul_self hε, one_mul]
-
 theorem canonicalRep_mul_list_prod_mul_inv_of_charTwo (w : WeylGroup τ)
     {F : List (Fin τ.rank → ℤ)} (hF : ∀ α ∈ F, IsRoot τ α) (c : (Fin τ.rank → ℤ) → K) :
     canonicalRep (coxeterSystem τ) K w * (F.map fun α => pinnedX τ K α (c α)).prod *
@@ -141,7 +135,7 @@ theorem canonicalRep_mul_list_prod_mul_inv_of_charTwo (w : WeylGroup τ)
   | nil => simp
   | cons α F ih =>
     rw [List.map_cons, List.prod_cons, List.map_cons, List.prod_cons,
-      ← canonicalRep_mul_pinnedX_mul_inv_of_charTwo w (hF α List.mem_cons_self) (c α),
+      ← QuasithinUnique.K1.canonicalRep_conj_charTwo w (hF α List.mem_cons_self) (c α),
       ← ih fun β hβ => hF β (List.mem_cons_of_mem _ hβ)]
     group
 

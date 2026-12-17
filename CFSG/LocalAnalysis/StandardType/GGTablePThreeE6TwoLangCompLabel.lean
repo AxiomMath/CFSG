@@ -148,7 +148,7 @@ theorem e6TwoLangComp_labelT
           (componentRoots (rootCharHom a) i)]) := by
       rwa [horb1, Function.iterate_one]
     obtain ⟨lab, hdeg, h1, -, -, hRL⟩ :=
-      rationalLabel_outerD S Nat.prime_three hT hap h1 i hshape hout' hQS
+      rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hshape hout' hQS
     have hkind := twistKind_outerD S.ρ (rootCharHom a) i hshape hout'
     have htwoD : twistKind S.ρ (rootCharHom a) i = .twoD := by
       rcases hkind with hk | ⟨hk, h4⟩
@@ -345,7 +345,7 @@ theorem e6TwoLangComp_labelT
           (componentRoots (rootCharHom a) i)]) := by
       rwa [horb1, Function.iterate_one]
     obtain ⟨lab, hdeg, -, h2, h3, hRL⟩ :=
-      rationalLabel_outerD S Nat.prime_three hT hap h1 i hshape hout' hQS
+      rationalLabel_outerD_aux S Nat.prime_three hT hap h1 i hshape hout' hQS
     have hkind := twistKind_outerD S.ρ (rootCharHom a) i hshape hout'
     have hcases : (lab.tag = .twD ∧ lab.rank = 4) ∨ lab.tag = .triD4 := by
       rcases hkind with hk | ⟨hk, -⟩

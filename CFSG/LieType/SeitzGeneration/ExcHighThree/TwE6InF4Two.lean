@@ -91,7 +91,7 @@ theorem twE6HighInF4_two_of (hNR : LangPlaneKillsRoot .F4)
     exact hQ2 K σ hK hσ E₀ hexp hcard hn
   have hq2 : 2 ≤ q := by omega
   have hq5 : 3 ≤ q := by omega
-  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := exists_fixed_subfield q K σ hK hσ hq2
+  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.exists_fixed_subfield_of_sq q K σ hK hσ hq2
   have hσk : ∀ c : K, σ c = c ^ Nat.card k := fun c => by rw [hkq]; exact hσ c
   have hq' : Nat.card k % 3 = 2 := by rw [hkq]; exact hq
   have h3 : 3 ≤ Nat.card k := by rw [hkq]; exact hq5
@@ -115,7 +115,7 @@ theorem twE6HighInF4_two_of (hNR : LangPlaneKillsRoot .F4)
   have hn3 : ¬ NormalizesRIn (ringChar k) E₃ := by
     rw [hkchar]
     exact not_normalizesRIn_of_map hn g₀ ι E₃ hι hE₃
-  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag k TwClass.f4Six.w (TwClass.w_theta TwClass.f4Six)
+  obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag k TwClass.f4Six.w (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   have hnd : ¬ 3 ∣ Nat.card k := by omega
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi k hnd D₁
   obtain ⟨z, hzbc, hz1, -, -⟩ := f4TwistedFrame_of k hq' h3 D₁ ω hω

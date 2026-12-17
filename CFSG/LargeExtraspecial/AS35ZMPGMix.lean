@@ -7,7 +7,6 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Fischer.NoF25.Local
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
 public import CFSG.LargeExtraspecial.AS35Fis
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A5S1327q
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327p
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -80,7 +82,7 @@ theorem isXi_oTwoUpper_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
   have hidx : (pCoreOf 2 X).relIndex X = 9 := by
     rw [hO2X, ← hcard9]
     exact (card_autI_eq hUel hXN).symm
-  refine ⟨⟨(oTwoUpper_oTwoUpper H).symm, hTH.trans (le_normalizer_oTwoUpper H), ?_, 3,
+  refine ⟨⟨(Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' H).symm, hTH.trans (le_normalizer_oTwoUpper H), ?_, 3,
     Nat.prime_three, by norm_num, ?_, Or.inl ?_, ?_⟩, hO2X, hidx⟩
   ·
     rw [hXdef, ← eq_oTwoUpper_sup_of_isSylowTwoOf' hsyl]
@@ -169,7 +171,7 @@ theorem isXiStar_oTwoUpper_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     obtain ⟨l, hl, t, ht, hlt⟩ := hxLT'
     obtain ⟨k, hk⟩ := S.isPGroup_T ⟨t, ht⟩
     have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨l', hl', he⟩ := pow_mem_mul_of_normalizes hl (hTL' ht) (2 ^ k)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTL' ht) (2 ^ k)
     rw [hk', mul_one] at he
     have hx2 : x ^ 2 ^ k ∈ L' := by rw [← hlt, he]; exact hl'
     have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
@@ -191,7 +193,7 @@ theorem isXiStar_oTwoUpper_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
       congr 1
       ext x
       simp [Subgroup.mem_subgroupOf]
-    rw [e1, ← B2F.relIndex_sup_eq_of_le_normalizer' hXN]
+    rw [e1, ← relIndex_sup_of_le_normalizer_ctl hXN]
     have hle2 : X ⊔ pCoreOf 2 L' ≤ L' := sup_le hXL' (pCoreOf_le 2 L')
     rw [← Subgroup.relIndex_mul_relIndex (pCoreOf 2 L') (X ⊔ pCoreOf 2 L') L' le_sup_right hle2]
     exact Dvd.intro _ rfl

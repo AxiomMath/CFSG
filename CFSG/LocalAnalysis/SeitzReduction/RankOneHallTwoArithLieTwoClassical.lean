@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieTwoBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -25,13 +31,13 @@ theorem psl_ppd {m f e h k : ℕ} (hk2 : 2 ≤ k) (hkm : k ≤ m) (hf : 1 ≤ f)
 theorem psl {m f e h : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f)
     (hcof : ∏ i ∈ Finset.Icc 2 m, ((2 ^ f) ^ i - 1) = h * Nat.gcd m (2 ^ f - 1))
     (he : e = m * (m - 1) / 2 * f) (hdiv : h ∣ (2 ^ e - 1) * e) : m = 3 ∧ f = 1 := by
-  have hN2 := two_mul_tri m
+  have hN2 := two_mul_choose m
   rcases Nat.lt_or_ge m 4 with hm4 | hm4
   · interval_cases m
     ·
       exfalso
       have hg : Nat.gcd 2 (2 ^ f - 1) = 1 := gcd_two_pow_eq_one (a := 1)
-        (by simpa using odd_two_pow_pow_sub_one (a := 1) hf le_rfl)
+        (by simpa using odd_pow_sub_one_two_pow (j := 1) hf le_rfl)
       simp only [Finset.Icc_self, Finset.prod_singleton, hg, mul_one] at hcof
       have he' : e = f := by rw [he]; norm_num
       rw [he', ← hcof] at hdiv
@@ -135,7 +141,7 @@ theorem psu_ppd {m f e h k a : ℕ} (hk3 : 3 ≤ k) (ha : a ∈ Finset.Icc 2 m) 
   have hfk : 2 ≤ f * k := le_trans (by omega) (Nat.le_mul_of_pos_left k hf)
   refine false_of_ppd hfk h6 (by rw [he, mul_comm]) hkN (fun r hr => ?_) hrN hdiv
   refine ppd_dvd_left hr (by omega) (g := Nat.gcd m (2 ^ f + 1)) (j := 2)
-    ((Nat.gcd_dvd_right _ _).trans (succ_dvd_sq_sub_one _))
+    ((Nat.gcd_dvd_right _ _).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _))
     (fun h2 => absurd (Nat.le_of_dvd two_pos h2) (by omega)) ?_
   rw [← hcof]
   exact (hterm r hr).trans (Finset.dvd_prod_of_mem
@@ -145,7 +151,7 @@ theorem psu {m f e h : ℕ} (hm : 3 ≤ m) (hf : 1 ≤ f)
     (hcof : ∏ i ∈ Finset.Icc 2 m, (if Even i then (2 ^ f) ^ i - 1 else (2 ^ f) ^ i + 1) =
       h * Nat.gcd m (2 ^ f + 1))
     (he : e = m * (m - 1) / 2 * f) (hdiv : h ∣ (2 ^ e - 1) * e) : False := by
-  have hN2 := two_mul_tri m
+  have hN2 := two_mul_choose m
   rcases Nat.even_or_odd m with hme | hmo
   ·
     obtain ⟨j, hj⟩ := hme
@@ -259,7 +265,7 @@ theorem psp {m f e h : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f)
     (hcof : ∏ i ∈ Finset.Icc 1 m, ((2 ^ f) ^ (2 * i) - 1) = h * Nat.gcd 2 (2 ^ f - 1))
     (he : e = m ^ 2 * f) (hdiv : h ∣ (2 ^ e - 1) * e) : False := by
   have hg : Nat.gcd 2 (2 ^ f - 1) = 1 := gcd_two_pow_eq_one (a := 1)
-    (by simpa using odd_two_pow_pow_sub_one (a := 1) hf le_rfl)
+    (by simpa using odd_pow_sub_one_two_pow (j := 1) hf le_rfl)
   rw [hg, mul_one] at hcof
   rcases Nat.lt_or_ge m 3 with hm3 | hm3
   ·
@@ -277,7 +283,7 @@ theorem psp {m f e h : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f)
       exact absurd hd (by decide)
     have h1 := Nat.le_of_dvd (by rw [he]; positivity) hd
     have h4 : 4 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2)
-    have h8 : 4 * (2 * f) ≤ 2 ^ f * 2 ^ f := Nat.mul_le_mul h4 (two_mul_le_two_pow f)
+    have h8 : 4 * (2 * f) ≤ 2 ^ f * 2 ^ f := Nat.mul_le_mul h4 (CGT.PushingUpLit.BHS.two_mul_le_two_pow f)
     rw [he] at h1
     simp only [mul_one, sq] at h1
     omega
@@ -362,7 +368,7 @@ theorem omegaPlus {m f e h : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
       h * Nat.gcd 4 ((2 ^ f) ^ m - 1))
     (he : e = m * (m - 1) * f) (hdiv : h ∣ (2 ^ e - 1) * e) : False := by
   have hg : Nat.gcd 4 ((2 ^ f) ^ m - 1) = 1 :=
-    gcd_two_pow_eq_one (a := 2) (odd_two_pow_pow_sub_one hf (by omega))
+    gcd_two_pow_eq_one (a := 2) (odd_pow_sub_one_two_pow hf (by omega))
   rw [hg, mul_one] at hcof
   rcases Nat.lt_or_ge m 5 with hm5 | hm5
   ·
@@ -396,7 +402,7 @@ theorem omegaPlus {m f e h : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
       exact absurd h5 (by decide)
     · have h6 := Nat.le_of_dvd (by omega) h5
       have hq4 : 4 ≤ q := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf2)
-      have h8 : 4 * (2 * f) ≤ q * q := Nat.mul_le_mul hq4 (two_mul_le_two_pow f)
+      have h8 : 4 * (2 * f) ≤ q * q := Nat.mul_le_mul hq4 (CGT.PushingUpLit.BHS.two_mul_le_two_pow f)
       have h16 : 4 * 4 ≤ q * q := Nat.mul_le_mul hq4 hq4
       have h128 : 4 * 4 * (4 * (2 * f)) ≤ q * q * (q * q) := Nat.mul_le_mul h16 h8
       have hq4' : q ^ 4 = q * q * (q * q) := by ring
@@ -432,7 +438,7 @@ theorem omegaMinus {m f e h : ℕ} (hm : 4 ≤ m) (hf : 1 ≤ f)
       h * Nat.gcd 4 ((2 ^ f) ^ m + 1))
     (he : e = m * (m - 1) * f) (hdiv : h ∣ (2 ^ e - 1) * e) : False := by
   have hg : Nat.gcd 4 ((2 ^ f) ^ m + 1) = 1 :=
-    gcd_two_pow_eq_one (a := 2) (odd_two_pow_pow_add_one hf (by omega))
+    gcd_two_pow_eq_one (a := 2) (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by omega))
   rw [hg, mul_one] at hcof
   rcases Nat.even_or_odd m with ⟨j, hj⟩ | hmo
   ·

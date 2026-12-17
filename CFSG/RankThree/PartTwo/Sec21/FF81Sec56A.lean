@@ -19,8 +19,8 @@ import CFSG.LocalAnalysis.ComponentClassification.GSLitType
 import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Basic
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8L4
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Th.F2Spec
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -52,8 +52,8 @@ omit [Finite G] in
 theorem conj_mem_center {s₀ g z : G} (hg : g ∈ Cen s₀)
     (hz : z ∈ Op 2 (Cen s₀) ⊓ CenS (Op 2 (Cen s₀))) :
     g * z * g⁻¹ ∈ Op 2 (Cen s₀) ⊓ CenS (Op 2 (Cen s₀)) :=
-  Subgroup.mem_inf.mpr ⟨op_two_conj hg hz.1,
-    conj_mem_cenS (fun _ hg _ hx => op_two_conj hg hx) hg hz.2⟩
+  Subgroup.mem_inf.mpr ⟨FF79.op2_conj_mem hg hz.1,
+    conj_mem_cenS (fun _ hg _ hx => FF79.op2_conj_mem hg hx) hg hz.2⟩
 
 omit [Finite G] in
 theorem conj_mem_K {s₀ g x : G} (hg : g ∈ Cen s₀)
@@ -308,7 +308,7 @@ theorem FF81Sec5.cenS_center (c2 : FF81Conc5_2 b b₁ b₂ b₃ s₀) :
       _ = h⁻¹ * (h * b * h⁻¹ * x) * h := by rw [hxb]
       _ = b * (h⁻¹ * x * h) := by group
   have hx'S := h5.K_inf_cen_le hKF hKC hbig (Subgroup.mem_inf.mpr ⟨hx'K, hx'b⟩)
-  have := op_two_conj hhs hx'S
+  have := FF79.op2_conj_mem hhs hx'S
   rwa [show h * (h⁻¹ * x * h) * h⁻¹ = x by group] at this
 
 end ClaimA

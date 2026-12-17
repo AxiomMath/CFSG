@@ -190,7 +190,7 @@ theorem bad3_lane_outer [E6Sub τ] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     · exact (hL2 L 2 f hf _ _ h24 hv2 hv4 n hn' hC hex _ rfl).2
     · exact (hL3 L 2 f hf _ _ _ h12 h24 h14 hv1 hv2 hv4 n hn' hC hex _ rfl).2.1
     · exact (hL3 L 2 f hf _ _ _ h14 h24.symm h12 hv1 hv4 hv2 n hn' hC hex _ rfl).2.1
-  have heq := ssTw_rationalComponent_eq_layer S i hρ hlayer.1
+  have heq := Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1
   rw [heq]
   exact hlayer.2
 
@@ -337,7 +337,7 @@ theorem bad3_lane_twE6 (hE6 : E6FixDNAll) (S : LangSetup .E6 L p)
       exact (twisted_triality_layer_E6 hf h12 h24 h14 hv1 hv2 hv4 hn' hu hact).2
     · rw [hc] at hact
       exact (twisted_triality_layer_E6 hf h14 h24.symm h12 hv1 hv4 hv2 hn' hu hact).2
-  have heq := ssTw_rationalComponent_eq_layer S i hρ hlayer.1
+  have heq := Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1
   rw [heq]
   exact hlayer.2
 

@@ -108,16 +108,13 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -137,7 +134,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch11SecA02NatFix
@@ -164,11 +160,7 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -182,6 +174,13 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -512,56 +511,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (IsChevOfChar)
 
 variable {H : Type} [Group H] [Finite H]
 
-omit [Finite H] in
-theorem commute_of_mem_zpowers {c x y : H} (hc : c * x = x * c) (hy : y ∈ Subgroup.zpowers x) :
-    c * y = y * c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ((show Commute c x from hc).zpow_right k).eq
-
-omit [Finite H] in
-theorem centralizer_le_normalizer_zpowers (x : H) :
-    Subgroup.centralizer ({x} : Set H) ≤
-      Subgroup.normalizer ((Subgroup.zpowers x : Subgroup H) : Set H) := by
-  intro c hc
-  have hcx : c * x = x * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-  have hcx' : c⁻¹ * x = x * c⁻¹ := by
-    calc c⁻¹ * x = c⁻¹ * (x * c) * c⁻¹ := by group
-      _ = c⁻¹ * (c * x) * c⁻¹ := by rw [hcx]
-      _ = x * c⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have heq : c * h * c⁻¹ = h := by
-      rw [commute_of_mem_zpowers hcx hh]; group
-    rw [heq]; exact hh
-  · intro hh
-    have hy := commute_of_mem_zpowers hcx' hh
-    have heq : h = c * h * c⁻¹ := by
-      calc h = c⁻¹ * (c * h * c⁻¹) * c := by group
-        _ = ((c * h * c⁻¹) * c⁻¹) * c := by rw [hy]
-        _ = c * h * c⁻¹ := by group
-    rw [heq]; exact hh
-
-omit [Finite H] in
-theorem centralizer_normal_in_normalizer (x : H) :
-    ((Subgroup.centralizer ({x} : Set H)).subgroupOf
-      (Subgroup.normalizer ((Subgroup.zpowers x : Subgroup H) : Set H))).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff] at hn ⊢
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  have hginv : (g : H)⁻¹ ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup H) : Set H) :=
-    Subgroup.inv_mem _ g.2
-  have hyz : (g : H)⁻¹ * x * (g : H) ∈ Subgroup.zpowers x := by
-    have := (Subgroup.mem_normalizer_iff.1 hginv x).1 (Subgroup.mem_zpowers x)
-    simpa [mul_assoc] using this
-  have hny := commute_of_mem_zpowers hn hyz
-  calc (g : H) * n * (g : H)⁻¹ * x
-      = (g : H) * ((n : H) * ((g : H)⁻¹ * x * (g : H))) * (g : H)⁻¹ := by group
-    _ = (g : H) * (((g : H)⁻¹ * x * (g : H)) * n) * (g : H)⁻¹ := by rw [hny]
-    _ = x * ((g : H) * n * (g : H)⁻¹) := by group
-
 theorem nonsolv_core (I13 : Input13_4) (L : Subgroup H) (hL : L.Normal)
     (hK : CFSG.Open.IsQuasisimple ↥L) (hKc : IsChevOfChar 3 (↥L ⧸ Subgroup.center ↥L))
     (hfaith : ∀ g : H, (∀ l ∈ L, g * l = l * g) → g = 1)
@@ -588,8 +537,8 @@ theorem nonsolv_core (I13 : Input13_4) (L : Subgroup H) (hL : L.Normal)
   have hφx : conjHom L hL x = MulAut.conj k0 :=
     MulEquiv.ext fun r => Subtype.ext (by simp [conjHom, conjOnNormal, MulAut.conj_apply, k0, mul_assoc])
   obtain ⟨hNL, hNC⟩ := I13 ↥L H (conjHom L hL) hK hKc hinj hX x k0 hx hx1 hk0 hφx
-  have hCN := centralizer_le_normalizer_zpowers x
-  have hCnorm := centralizer_normal_in_normalizer x
+  have hCN := ggCentralizer_le_normalizer_zpowers x
+  have hCnorm := RankThree.PartTwo.Sec13.centralizer_normal_in_normalizer_zpowers x
   have hsub : CFSG.Open.IsSubnormal (Subgroup.centralizer ({x} : Set H))
       (Subgroup.normalizer ((Subgroup.zpowers x : Subgroup H) : Set H)) :=
     CFSG.Open.IsSubnormal.step hCN hCnorm (CFSG.Open.IsSubnormal.refl _)

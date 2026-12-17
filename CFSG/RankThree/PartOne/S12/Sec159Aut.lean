@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec15Lemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG
 
 namespace Sec159Aut
-
-theorem orderOf_perm_four_le (σ : Equiv.Perm (Fin 4)) : orderOf σ ≤ 4 := by
-  have h : ∀ τ : Equiv.Perm (Fin 4), τ ^ 4 = 1 ∨ τ ^ 3 = 1 := by decide +kernel
-  rcases h σ with h4 | h3
-  · exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h4)
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h3)).trans (by norm_num)
-
-theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  simp [Nat.factorial]
 
 variable {G : Type} [Group G]
 

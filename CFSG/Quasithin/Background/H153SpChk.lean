@@ -27,6 +27,7 @@ theorem c4_len : c4.length = 11 := rfl
 
 theorem c4_surj : ∀ y < 16, ∃ m < 2048, actM c4 m = y := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem c4_ker : ∀ m < 2048, (actM c4 m = 0 ↔ m ∈ combos w0Basis) := by decide +kernel
 
 @[expose] def xC : List ℕ := [13, 3, 12, 8]
@@ -35,12 +36,16 @@ theorem c4_ker : ∀ m < 2048, (actM c4 m = 0 ↔ m ∈ combos w0Basis) := by de
 @[expose] def yI : List ℕ := [12, 4, 6, 11]
 @[expose] def oC : List ℕ := [5, 2, 4, 8]
 
+set_option maxRecDepth 100000 in
 theorem x_type : ∀ m < 2048, actM c4 (act11 lzXArr m) = actM xC (actM c4 m) := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem y_type : ∀ m < 2048, actM c4 (act11 lzYArr m) = actM yC (actM c4 m) := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem o_type : ∀ m < 2048, actM c4 (act11 oddArr m) = actM oC (actM c4 m) := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem t_type : ∀ m < 2048, actM c4 (act11 tArr m) = actM c4 m := by decide +kernel
 
 theorem x_inv1 : colMatS xC * colMatS xI = 1 := by decide +kernel

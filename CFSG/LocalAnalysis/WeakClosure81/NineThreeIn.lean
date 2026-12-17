@@ -12,64 +12,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nineThree_subgroupOf_mem_omegaSet_top {U H E W : Subgroup G} {k : G}
-    (hUH : U ≤ H) (hWH : W ≤ H) (hW : W = conjSubgroup U k) (hk : k ∈ H)
-    (hEH : E ≤ H) (hEW : E ⊓ W ≠ ⊥) (hWO : ¬ W ≤ pCoreOf 2 H) :
-    W.subgroupOf H ∈ omegaSet (U.subgroupOf H) (⊤ : Subgroup ↥H) (E.subgroupOf H) := by
-  refine mem_omegaSet.mpr ⟨⟨k, hk⟩, ?_, ?_, ?_⟩
-  · apply Subgroup.map_injective H.subtype_injective
-    rw [map_conjSubgroup_subgroupOf' hUH hk, Subgroup.map_subgroupOf_eq_of_le hWH, hW]
-  · have hE'W' : E.subgroupOf H ⊓ W.subgroupOf H = (E ⊓ W).subgroupOf H :=
-      (Subgroup.comap_inf E W H.subtype).symm
-    rw [hE'W']
-    intro hbot
-    rw [Subgroup.subgroupOf_eq_bot] at hbot
-    apply hEW
-    have hEWh : E ⊓ W ≤ H := inf_le_left.trans hEH
-    have hinf : (E ⊓ W) ⊓ H = E ⊓ W := inf_eq_left.mpr hEWh
-    rw [disjoint_iff] at hbot
-    rwa [hinf] at hbot
-  · rw [pCoreOf_top_subgroupOf]
-    intro hle
-    apply hWO
-    intro y hy
-    have hyH : y ∈ H := hWH hy
-    have hmem : (⟨y, hyH⟩ : ↥H) ∈ W.subgroupOf H := Subgroup.mem_subgroupOf.mpr hy
-    have h2 := hle hmem
-    rwa [Subgroup.mem_subgroupOf] at h2
-
-omit [Finite G] in
-private theorem nineThree_map_subtype_mem_omegaIn {V H E U : Subgroup G} {W' : Subgroup ↥H}
-    (hU : U ∈ omegaIn V H E)
-    (hW' : W' ∈ omegaSet (U.subgroupOf H) (⊤ : Subgroup ↥H) (E.subgroupOf H)) :
-    W'.map H.subtype ∈ omegaIn V H E := by
-  obtain ⟨a, hUa, -, -⟩ := mem_omegaSet.mp hU.1
-  obtain ⟨γ, hW'γ, hEW', hW'O'⟩ := mem_omegaSet.mp hW'
-  have hmapW : W'.map H.subtype = conjSubgroup U (γ : G) := by
-    rw [hW'γ, ← map_conjSubgroup_hom H.subtype (U.subgroupOf H) γ,
-      Subgroup.map_subgroupOf_eq_of_le hU.2]
-    rfl
-  refine ⟨?_, Subgroup.map_subtype_le W'⟩
-  refine mem_omegaSet.mpr ⟨a * (γ : G), ?_, ?_, ?_⟩
-  · rw [hmapW, hUa, CFSG.Quasithin.conjSubgroup_conjSubgroup]
-  · obtain ⟨x, hx1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hEW'
-    refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨(x : G), ?_⟩, ?_⟩
-    · refine ⟨?_, ?_⟩
-      · have h := (Subgroup.mem_inf.mp x.2).1
-        rwa [Subgroup.mem_subgroupOf] at h
-      · exact Subgroup.mem_map.mpr ⟨x.1, (Subgroup.mem_inf.mp x.2).2, rfl⟩
-    · intro hh
-      apply hx1'
-      apply Subtype.ext
-      apply Subtype.ext
-      exact congrArg (fun t : ↥(E ⊓ W'.map H.subtype) => (t : G)) hh
-  · intro hle
-    apply hW'O'
-    rw [pCoreOf_top_subgroupOf]
-    intro y hy
-    exact Subgroup.mem_subgroupOf.mpr (hle (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩))
-
 namespace Nine3Core
 
 theorem nineI_eq_map (h : Nine3Core V T A K S X p) {B : Subgroup G}
@@ -85,7 +27,7 @@ theorem nineI_eq_map (h : Nine3Core V T A K S X p) {B : Subgroup G}
     obtain ⟨k, hk, hUk⟩ :=
       nine_two_transitive h.hyp7 h.rk_gt h.hyp.base.toTwoPTwoIrred B hBΩ U hU
     obtain ⟨-, -, hEU, hUO⟩ := mem_omegaSet.mp hU.1
-    have hmem := nineThree_subgroupOf_mem_omegaSet_top hBK hU.2 hUk hk hEK hEU hUO
+    have hmem := subgroupOf_mem_omegaSet_top hBK hU.2 hUk hk hEK hEU hUO
     have hle : U.subgroupOf K ⊓ pCoreOf 2 (⊤ : Subgroup ↥K) ≤
         iSub (B.subgroupOf K) (⊤ : Subgroup ↥K) ((nineE V K).subgroupOf K) :=
       inf_pCoreOf_le_iSub hmem
@@ -100,7 +42,7 @@ theorem nineI_eq_map (h : Nine3Core V T A K S X p) {B : Subgroup G}
     refine iSup_le fun W' => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hW' => ?_
-    have hW := nineThree_map_subtype_mem_omegaIn hBΩ hW'
+    have hW := map_subtype_mem_omegaIn_of_mem_omegaSet_top hBΩ hW'
     refine le_trans ?_ (le_iSup₂_of_le (W'.map K.subtype) hW le_rfl)
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨hyW, hyR⟩ := Subgroup.mem_inf.mp hy
@@ -161,16 +103,16 @@ theorem nineI_facts (h : Nine3Core V T A K S X p) {B : Subgroup G}
     rw [hmap]
     exact (Subgroup.comap_map_eq_self_of_injective K.subtype_injective I').symm
   have hV' : IsElemAbelian 2 (B.subgroupOf K) :=
-    isElemAbelian_subgroupOf (isElemAbelian_of_mem_omegaSet h.hyp7.1 hB.1)
+    RankThreeTheoremC.thg_isElemAbelian_subgroupOf (nineTwoA_isElemAbelian_of_mem_omegaSet h.hyp7.1 hB.1)
   have hTI' : IsTI (B.subgroupOf K) :=
     isTI_subgroupOf hBK (isTI_of_mem_omegaSet hB.1 h.hyp7.2.2)
   have hE' : IsMulCommutative ((nineE V K).subgroupOf K) :=
-    isMulCommutative_subgroupOf (isElemAbelian_nineE V K).1
+    EvenBN.Tits.I21.BranchZ.isMulCommutative_subgroupOf (isElemAbelian_nineE V K).1
   have hEnorm' : (((nineE V K).subgroupOf K).subgroupOf (⊤ : Subgroup ↥K)).Normal :=
     (nineE_subgroupOf_normal V K).subgroupOf ⊤
   have hΩ' : B.subgroupOf K ∈ omegaSet (B.subgroupOf K) (⊤ : Subgroup ↥K)
       ((nineE V K).subgroupOf K) :=
-    nineThree_subgroupOf_mem_omegaSet_top hBK hBK (CFSG.Quasithin.conjSubgroup_one B).symm
+    subgroupOf_mem_omegaSet_top hBK hBK (CFSG.Quasithin.conjSubgroup_one B).symm
       K.one_mem hEK hEB hBO
   have hindex : (B.subgroupOf K ⊓ I').relIndex (B.subgroupOf K) = 2 := by
     have hinf : B.subgroupOf K ⊓ (nineI V K).subgroupOf K = (B ⊓ nineI V K).subgroupOf K :=

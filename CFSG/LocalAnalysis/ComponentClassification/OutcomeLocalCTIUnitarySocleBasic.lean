@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeForm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -14,39 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 section Inner
 
 variable {P Q : Type*} [Group P] [Group Q]
-
-theorem conj_injective_of_center_eq_bot (hZ : center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hyZ : y ∈ center P := by
-    rw [mem_center_iff]
-    intro z
-    have h : y * z * y⁻¹ = z := by
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using congrArg (fun χ : MulAut P => χ z) hy
-    calc z * y = y * z * y⁻¹ * y := by rw [h]
-      _ = y * z := by group
-  rw [hZ, mem_bot] at hyZ
-  exact hyZ
-
-theorem mulAut_mul_conj_mul_inv (χ : MulAut P) (y : P) :
-    χ * MulAut.conj y * χ⁻¹ = MulAut.conj (χ y) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem mulAut_congr_conj (ψ : P ≃* Q) (y : P) :
-    MulAut.congr ψ (MulAut.conj y) = MulAut.conj (ψ y) := by
-  ext z
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-theorem center_eq_bot_of_isSimpleGroup [IsSimpleGroup P] (hnab : ∃ x y : P, x * y ≠ y * x) :
-    center P = ⊥ := by
-  rcases (center P).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · obtain ⟨x, y, hxy⟩ := hnab
-    exact absurd ((mem_center_iff.mp (h ▸ mem_top y)) x) hxy
 
 end Inner
 
@@ -100,12 +70,12 @@ theorem socle_extension (hCW : centralizer (W : Set A) = ⊥) (φ : W ≃* P)
   have key : ∀ ρ'' : A →* MulAut P, (∀ w : W, ρ'' w = MulAut.conj (φ w)) →
       ∀ (g : A) (w : W), ρ'' g (φ w) = φ (MulAut.conjNormal g w) := by
     intro ρ'' hρ'' g w
-    apply conj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     have h1 : ρ'' (g * w * g⁻¹) = ρ'' g * MulAut.conj (φ w) * (ρ'' g)⁻¹ := by
       rw [map_mul, map_mul, map_inv, hρ'' w]
     have h2 : ρ'' (g * w * g⁻¹) = MulAut.conj (φ (MulAut.conjNormal g w)) := by
       rw [← hρ'' (MulAut.conjNormal g w), MulAut.conjNormal_apply]
-    rw [← mulAut_mul_conj_mul_inv, ← h1, h2]
+    rw [← Fischer.mul_conj_mul_inv, ← h1, h2]
   refine ⟨ρ, hinj, hρW, fun ρ' hρ' => MonoidHom.ext fun g => MulEquiv.ext fun y => ?_, hconj⟩
   obtain ⟨w, rfl⟩ := φ.surjective y
   rw [key ρ' hρ' g w, hconj g w]
@@ -152,12 +122,5 @@ theorem primeFormOneEquiv_mk (h : UnitaryFieldData p f K) {n : ℕ}
   exact Subtype.ext hg.symm
 
 end IdentityForm
-
-theorem isComponent_eq_top_of_isSimpleGroup {D : Type*} [Group D] [IsSimpleGroup D]
-    {M : Subgroup D} (hM : CFSG.IsComponent M) : M = ⊤ := by
-  have hnt : Nontrivial M := CFSG.LocalCores.isQuasisimple_nontrivial hM.1
-  rcases hM.2.eq_bot_or_top_of_isSimpleGroup ‹IsSimpleGroup D› with h | h
-  · exact absurd h (M.nontrivial_iff_ne_bot.mp hnt)
-  · exact h
 
 end CFSG.ComponentClassification.OutcomeLocal

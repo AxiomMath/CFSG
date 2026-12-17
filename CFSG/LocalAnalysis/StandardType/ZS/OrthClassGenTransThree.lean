@@ -4,20 +4,13 @@ public import CFSG.ClassicalGroups.Orthogonal.RootCenters
 public import Mathlib.Algebra.Field.ZMod
 import CFSG.LocalAnalysis.StandardType.ZS.OrthClassGenTrans
 import CFSG.RankThree.Classical.OddQuadraticFrame
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
-private lemma ocg_plane_Q {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} (P : HypPair Q) (s t : K) :
-    Q (s • P.e + t • P.f) = s * t := by
-  simp only [QuadraticMap.map_add Q, map_smul_eq_sq, P.Q_e, P.Q_f, mul_zero, zero_add,
-    polar_smul_left_eq, polar_smul_right_eq, P.polar_ef]
-  ring
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_plane_B {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -42,7 +35,7 @@ private lemma ocg_v_facts {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     rw [polar_comm]; exact (HypPair.mem_perp.mp ha).2
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [sub_eq_add_neg, ← neg_smul]
-    exact (ocg_plane_Q P α (-(Q a / α))).trans (by field_simp [hα0])
+    exact (ocgT_Q_smul_add_smul P α (-(Q a / α))).trans (by field_simp [hα0])
   · simp only [polar_sub_right, polar_smul_right_eq, hae', haf', mul_zero, sub_zero]
   · simp only [polar_sub_right, polar_smul_right_eq, P.polar_ee, P.polar_ef, mul_zero, mul_one]
     ring
@@ -89,7 +82,7 @@ private lemma ocg_polar_um_up {K V : Type*} [Field K] [AddCommGroup V] [Module K
     (hQv : Q v = -(Q a)) (hav : polar Q a v = 0) :
     polar Q (a - v) (a + v) = 4 * Q a := by
   simp only [sub_eq_add_neg, polar_add_left, polar_add_right, polar_neg_left,
-    polar_self_eq_two_mul, hav, polar_comm Q v a, hQv, neg_zero, add_zero]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hav, polar_comm Q v a, hQv, neg_zero, add_zero]
   ring
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
@@ -104,7 +97,7 @@ private lemma ocg_b'_facts {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   refine ⟨?_, ?_, ?_⟩
   · simp only [polar_add_left, polar_smul_left_eq, hae, haf, mul_zero, add_zero]
   · rw [sub_eq_add_neg, ← neg_smul, ocg_plane_B P]; ring
-  · exact (ocg_plane_Q P α (Q a / α)).trans (by field_simp [hα0])
+  · exact (ocgT_Q_smul_add_smul P α (Q a / α)).trans (by field_simp [hα0])
 
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap in
 private lemma ocg_h1 {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -276,7 +269,7 @@ private lemma ocg_Q_add_x {Q : QuadraticForm (ZMod p) U} (P : HypPair Q) {x : U}
     Q (r • P.e + t • P.f + s • x) = r * t + s ^ 2 * Q x := by
   have hxe : polar Q P.e x = 0 := (HypPair.mem_perp.mp hx).1
   have hxf : polar Q P.f x = 0 := (HypPair.mem_perp.mp hx).2
-  rw [QuadraticMap.map_add Q (r • P.e + t • P.f) (s • x), ocg_plane_Q P r t, map_smul_eq_sq]
+  rw [QuadraticMap.map_add Q (r • P.e + t • P.f) (s • x), ocgT_Q_smul_add_smul P r t, map_smul_eq_sq]
   have hzero : polar Q (r • P.e + t • P.f) (s • x) = 0 := by
     simp only [polar_add_left, polar_smul_left_eq, polar_smul_right_eq, hxe, hxf, mul_zero,
       add_zero]
@@ -340,13 +333,13 @@ private lemma ocg_step {Q : QuadraticForm (ZMod p) U} (P : HypPair Q)
   rw [← hz] at hQz hez hfz
   rw [← hα1] at hfz
   have hQyα : Q (α • P.e + (c / α) • P.f) = c := by
-    rw [ocg_plane_Q P α (c / α)]; field_simp [hα0]
+    rw [ocgT_Q_smul_add_smul P α (c / α)]; field_simp [hα0]
   have heyα : polar Q P.e (α • P.e + (c / α) • P.f) = c / α := by
     rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, P.polar_ee, P.polar_ef]; ring
   have hfyα : polar Q P.f (α • P.e + (c / α) • P.f) = α := by
     rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, P.polar_ff, P.polar_fe]; ring
   have hQyα1 : Q (α1 • P.e + (c / α1) • P.f) = c := by
-    rw [ocg_plane_Q P α1 (c / α1)]; field_simp [hα10]
+    rw [ocgT_Q_smul_add_smul P α1 (c / α1)]; field_simp [hα10]
   have hfyα1 : polar Q P.f (α1 • P.e + (c / α1) • P.f) = α1 := by
     rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, P.polar_ff, P.polar_fe]; ring
   set g1 : U ≃ₗ[ZMod p] U :=

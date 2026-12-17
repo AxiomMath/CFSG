@@ -130,7 +130,7 @@ theorem card_centralizer_glPi_false (hK : PiField false p f K) (hq : ModThree fa
     (hy : (y : Matrix (Fin 3) (Fin 3) K) ^ 3 = ℓ • 1) :
     Nat.card ↥(glPi false 3 (p ^ f) K ⊓ Subgroup.centralizer {y}) = (p ^ f) ^ 3 + 1 := by
   have h := hK.unitary
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   have h3 := unitaryFieldData_cubeField hK ℓ
   have hEcard := card_cubeField_false hK ℓ
   have : Finite (cubeField ℓ) := Nat.finite_of_card_ne_zero (by
@@ -179,7 +179,7 @@ theorem exists_w_unitary (hK : PiField false p f K) (hq : ModThree false (p ^ f)
     ∃ w ∈ slPi false 3 (p ^ f) K,
       (w : Matrix (Fin 3) (Fin 3) K) * y = τ • ((y : Matrix (Fin 3) (Fin 3) K) * w) := by
   have h := hK.unitary
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   have h3 := unitaryFieldData_cubeField hK ℓ
   have key := cubeHom_bar hK hq hyH hℓ hy h3
   have ct_mul : ∀ A B : Matrix (Fin 3) (Fin 3) K,

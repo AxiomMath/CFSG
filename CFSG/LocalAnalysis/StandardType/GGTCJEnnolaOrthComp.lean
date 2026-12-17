@@ -86,7 +86,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918C6
@@ -137,7 +136,6 @@ import CFSG.Quasithin.Vol2.Ch9KGFFQR
 import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
 
 public section
@@ -201,7 +199,7 @@ private theorem centerQuot_map_rho {K : Type} [Field K] [CharP K 2] {V : Type} [
       (CFSG.RankThree.PartOne.eq_one_of_mem_scalars_of_mem_orthDerived hQ g.2
         (Subgroup.mem_subgroupOf.mp hg)))
   subst hJ
-  exact CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  exact psimple_equiv
     (((B.subgroupOf (orthDerived Q)).equivMapOfInjective _ hρ).symm.trans
       (Subgroup.subgroupOfEquivOfLe hBΩ))
 
@@ -277,7 +275,7 @@ theorem tcjOrth_quotCenter_cases_ennola {G : Type} [Group G] [Finite G] {t : Sta
     exact h1
   obtain ⟨x, hx, hcent⟩ := exists_lift hQ hT hp hp2 (e a) (by rw [← map_pow, ha, map_one])
   rw [hcent] at hJ'
-  obtain ⟨eG⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv
+  obtain ⟨eG⟩ := psimple_equiv
     (J.equivMapOfInjective (e : G →* ProjOrthDerived Q) e.injective)
   rcases CFSG.LocalAnalysis.GLTheoremA.KD264Lie.exists_component_dichotomy hp hp2 hQ hT
       (by rw [ringChar.eq K 2]; exact hp2) hx _ hJ' with
@@ -301,7 +299,7 @@ theorem tcjOrth_quotCenter_cases_ennola {G : Type} [Group G] [Finite G] {t : Sta
     let A := F.subgroupOf (supportedFixedDerived Q (x : V ≃ₗ[K] V))
     let eFL : ↥F ≃* ↥(A.map eS.toMonoidHom) := (Subgroup.subgroupOfEquivOfLe hFle).symm.trans
       (A.equivMapOfInjective eS.toMonoidHom eS.injective)
-    obtain ⟨eZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_of_mulEquiv eFL
+    obtain ⟨eZ⟩ := psimple_equiv eFL
     refine concl_of_centerQuot ((eG.trans eB).trans eZ) ?_
     obtain ⟨s, -, hs, -, -, htypeW⟩ :=
       CFSG.HardMathSupport.Dickson.Bal207.OrthFix.fixed_type hx hp hp2 hpq' hdim hplus

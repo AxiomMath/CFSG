@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalCarmichael
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Vec
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
 
 public section
 
@@ -79,7 +81,7 @@ theorem exists_norm_of_cube (k : CarmichaelIndex n) {w : Fin n → ZMod 2}
       ((ofPerm t * ofVec w) ^ 3).vec y = w y := by
     intro y h0 h1 hk
     rw [hv, carmichaelPerm_symm_of_ne k h0 h1 hk, carmichaelPerm_symm_of_ne k h0 h1 hk,
-      carmichaelPerm_symm_of_ne k h0 h1 hk, zmod_two_add_self, zero_add]
+      carmichaelPerm_symm_of_ne k h0 h1 hk, zmod2_add_self, zero_add]
   have hzero : ((ofPerm t * ofVec w) ^ 3).vec (carmZero k) =
       w k.1 + w (carmOne k) + w (carmZero k) := by
     rw [hv, carmichaelPerm_symm_zero, carmichaelPerm_symm_self, carmichaelPerm_symm_one]
@@ -191,8 +193,8 @@ theorem conj_uVec {c : ZMod 2} {w : CarmichaelIndex n → Fin n → ZMod 2}
     rw [carmichaelPerm_symm_one, hc k, uVec_one, uVec_zero, add_zero]
   by_cases hyk : y = k.1
   · subst hyk
-    rw [carmichaelPerm_symm_self, uVec_idx, uVec_one, add_comm c, add_assoc, zmod_two_add_self,
+    rw [carmichaelPerm_symm_self, uVec_idx, uVec_one, add_comm c, add_assoc, zmod2_add_self,
       add_zero]
-  · rw [carmichaelPerm_symm_of_ne k h0 h1 hyk, zmod_two_add_self, (hw k).1 y h0 h1 hyk]
+  · rw [carmichaelPerm_symm_of_ne k h0 h1 hyk, zmod2_add_self, (hw k).1 y h0 h1 hyk]
 
 end CFSG.ClassicalInvolution.Q3.TL4.Mdl117

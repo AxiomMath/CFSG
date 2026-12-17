@@ -63,8 +63,8 @@ theorem card_support_rho_eq_rhoJ [Finite X] {J M : Subgroup X} {n : ℕ} (hn : 7
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ)
     {ρJ : ↥(normalizer (J : Set X)) →* Perm (Fin n)} (hρJ : IsPermAction e ρJ) {x : X}
     (hxJ : x ∈ normalizer (J : Set X)) (hxM : x ∈ normalizer (M : Set X)) :
-    (ρ ⟨x, hxM⟩).support.card = (ρJ ⟨x, hxJ⟩).support.card := by
+    (ρ ⟨x, hxM⟩).supportFinset.card = (ρJ ⟨x, hxJ⟩).supportFinset.card := by
   obtain ⟨π, hπ⟩ := exists_conj_rho_of_sup hn hJM hsup hρ hρJ
-  rw [hπ x hxJ hxM, Perm.card_support_conj]
+  rw [hπ x hxJ hxM, Perm.card_supportFinset_conj]
 
 end CFSG.ComponentClassification.SolMax

@@ -31,7 +31,7 @@ theorem noAutDatum_SU4 : NoAutDatum SU4 := by
     rw [hfix] at hle
     have := hD _ hle (isElemAbelian_comap_conj hZ h.comm h.pow_three)
     omega
-  · obtain ⟨φ, hφ, hout⟩ := IsConcreteLE.not_le_iff_exists.mp hinn
+  · obtain ⟨φ, hφ, hout⟩ := not_le_iff_exists_mem_notMem.mp hinn
     refine u48_not_dvd_of_outer φ (h.pow_three φ hφ) hout L (fun l hl => ?_) h19
     rw [← hfix] at hl
     exact (mem_fixIn.mp hl).2 φ hφ

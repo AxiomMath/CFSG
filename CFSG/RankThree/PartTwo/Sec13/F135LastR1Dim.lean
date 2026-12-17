@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastR1Z
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofA7Z3
 public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofOneTwoLinAlg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,10 +33,6 @@ theorem r1_L_le_normalizer {G : Type} [Group G] [Finite G] {L : Subgroup G} {p :
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, inv_inv] at hdg ⊢
     rw [hdg]
     group
-
-theorem r1d_seven_dvd : 7 ∣ Nat.card (alternatingGroup (Fin 7)) := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem r1d_exists_eigen_ne_zero {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
     (f : Module.End K V) (hf : ∀ v, f (f v) = v) (hv : ∃ v, f v ≠ v) :
@@ -134,7 +131,7 @@ theorem r1_dim_W {G : Type} [Group G] [Finite G] {L : Subgroup G}
   have hLN := r1_L_le_normalizer hcrit
   obtain ⟨z, hz2, hz1, hzc, hodd', hperf', ψ, hψ, hker⟩ :=
     r1_L_data (X := ↥L) (O := CFSG.oddCore L) (θ := aschbacherSolvableCore 3 L)
-      (CFSG.ABGDGroups.odd_card_oddCore L) hZ.isQuasisimple.1 hcenter e hZ.comap_center
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L) hZ.isQuasisimple.1 hcenter e hZ.comap_center
   have hyo : orderOf (Subgroup.inclusion hLN z) = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     apply orderOf_eq_prime

@@ -5,6 +5,13 @@ import CFSG.LocalAnalysis.GH72.InvolutionCentralizer
 import CFSG.LocalAnalysis.GH72.Sec4A
 import CFSG.LocalAnalysis.GH72.Sec4Bar
 import CFSG.LocalAnalysis.GH72.Sec4M0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +46,7 @@ theorem isIsolatedIn_C_mul (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {z₁ z�
   have hwD : h * z₁ * h⁻¹ ∈ C (z₁ * z₂) ⊓ C z₁ :=
     mem_inf.2 ⟨mul_mem (mul_mem hh hz₁H) (inv_mem hh), mem_centralizer_singleton_iff.2 hcomm.eq⟩
   have hw2 : IsPGroup 2 (zpowers (h * z₁ * h⁻¹)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_conj_eq, hz₁.2.1, pow_one])
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Monster.GMS.orderOf_conj_aux, hz₁.2.1, pow_one])
   obtain ⟨d, hdD, hdS⟩ := exists_mem_conj_mem_of_isSylowOf hDsyl hwD hw2
   obtain ⟨hdH, hdz⟩ := mem_inf.1 hdD
   have hkH : d * h ∈ C (z₁ * z₂) := mul_mem hdH hh
@@ -64,7 +71,7 @@ theorem isIsolatedIn_C_mul (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {z₁ z�
     (𝔖.decomp.isDih₂.isPGroup.map _)
   obtain ⟨hd'H, hd'z⟩ := mem_inf.1 hd'D
   have hgS : 𝔖.S₂.map (MulAut.conj (d' * (d * h)⁻¹)).toMonoidHom ≤ 𝔖.S := by
-    rw [← G4b.map_conj_map_conj]
+    rw [← Subgroup.map_conj_map_conj]
     exact hd'S
   set g := d' * (d * h)⁻¹ with hg
   have hgH : g ∈ C (z₁ * z₂) := mul_mem hd'H (inv_mem hkH)
@@ -79,7 +86,7 @@ theorem isIsolatedIn_C_mul (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {z₁ z�
         exact G3cF.conj_mem_right 𝔖 hpf hy hy2 hgy
     exact fun y hy => hle hy
   have hgN : g ∈ normalizer (𝔖.S₂ : Set G) := by
-    rw [G4b.mem_normalizer_iff_map_conj_eq']
+    rw [mem_normalizer_iff_map]
     refine eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
       exact hgS₂ y hy
@@ -104,7 +111,7 @@ theorem isIsolatedIn_C_mul (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {z₁ z�
       mem_centralizer_singleton_iff.1 (hz₂.2.2 hy)⟩
   have hgz₂Z : g * z₂ * g⁻¹ ∈ 𝔖.S₂ ⊓ centralizer (𝔖.S₂ : Set G) :=
     mem_inf.2 ⟨hgS₂ z₂ hz₂.1,
-      (mem_normalizer_iff.1 (G4b.mem_normalizer_centralizer hgN) z₂).1 (mem_inf.1 hz₂Z).2⟩
+      (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem hgN) z₂).1 (mem_inf.1 hz₂Z).2⟩
   have hgz₂1 : g * z₂ * g⁻¹ ≠ 1 := fun h1 => hz₂1 (by
     calc z₂ = g⁻¹ * (g * z₂ * g⁻¹) * g := by group
       _ = 1 := by rw [h1]; group)
@@ -172,7 +179,7 @@ theorem exists_normal_odd {z₁ z₂ : G} (hz₁ : z₁ ∈ 𝔖.S₁ ∧ orderO
     (le_centralizer_iff.1 hFR).trans (centralizer_le_normalizer _)
   have hdec : ∀ x : X, ∃ s ∈ bar (C z₁) 𝔖.S₁, ∃ h : H₁, h ∈ C t ∧ s * (h : Bar (C z₁)) = φ x := by
     intro x
-    obtain ⟨s, hs, h, hh, hsh⟩ := G4b.mem_sup_of_le_normalizer hPH (hRF' ▸ mem_top (φ x))
+    obtain ⟨s, hs, h, hh, hsh⟩ := gmh_exists_mul_of_mem_sup hPH (hRF' ▸ mem_top (φ x))
     refine ⟨s, hs, ⟨h, hh⟩, ?_, hsh⟩
     rw [mem_centralizer_singleton_iff]
     apply Subtype.ext
@@ -214,16 +221,16 @@ theorem exists_normal_odd {z₁ z₂ : G} (hz₁ : z₁ ∈ 𝔖.S₁ ∧ orderO
       rw [← map_mul]
       have e : (x : X) * x = 1 := Subtype.ext hxx
       rw [e, map_one]
-    have hφx1 : φ x = 1 := eq_one_of_mul_self_of_odd hK'odd x.2 hφx
+    have hφx1 : φ x = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hK'odd x.2 hφx
     have hxO : ((x : X) : G) ∈ O (C z₁) :=
       ⟨inclusion hX₁ x, (QuotientGroup.eq_one_iff _).1 hφx1, rfl⟩
-    have hx1 : ((x : X) : G) = 1 := eq_one_of_mul_self_of_odd (card_O_odd (C z₁)) hxO hxx
+    have hx1 : ((x : X) : G) = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (card_O_odd (C z₁)) hxO hxx
     have : x = 1 := Subtype.ext (Subtype.ext hx1)
     rw [this, orderOf_one] at hx
     exact absurd hx (by norm_num)
   ·
     obtain ⟨s, hs, h, hht, hsh⟩ := hdec x
-    obtain ⟨a, ha⟩ := (isPGroup_bar (H := C z₁) hS₁2) ⟨s, hs⟩
+    obtain ⟨a, ha⟩ := (G4b.isPGroup_bar (H := C z₁) hS₁2) ⟨s, hs⟩
     have hs1 : s ^ 2 ^ a = 1 := by
       have := congrArg Subtype.val ha
       simpa using this
@@ -274,7 +281,7 @@ theorem prop_3_17_of
   obtain ⟨N, hNn, hNodd, hpow⟩ :=
     G3c17.exists_normal_odd 𝔖 hz₁ hz₂ hRF hRF' hFR hTL inf_le_right hX₂
   have h2 : IsPGroup 2 (Bar (C (z₁ * z₂))) :=
-    isPGroup_of_surjective_of_odd_normal (oddCore_quotient_oddCore_eq_bot _) _
+    isPGroup_of_surjective_of_odd_normal (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _) _
       (surjective_of_covers inf_le_left hcov) N hNn hNodd hpow
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 h2
   have hsub : (O (C (z₁ * z₂))).subgroupOf (C (z₁ * z₂)) = CFSG.oddCore (C (z₁ * z₂)) := by

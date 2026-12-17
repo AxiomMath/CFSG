@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.U3L14D1
 public import CFSG.Quasithin.Background.F6NoncyclicCore
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -126,7 +130,7 @@ theorem exists_pStar (hp2 : p ≠ 2) (hrank : CFSG.Open.pRank p (⊤ : Subgroup 
     intro b hb h
     have hα : (MulAut.conjNormal b : MulAut ↥P₀) = 1 := by
       apply hfaith
-      · obtain ⟨m, hm⟩ := pow_two_pow_of_mem hB2 hb
+      · obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hB2 hb
         have h1 : orderOf (MulAut.conjNormal b : MulAut ↥P₀) ∣ 2 ^ m :=
           orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hm, map_one])
         exact Nat.Coprime.coprime_dvd_left h1
@@ -391,7 +395,7 @@ theorem exists_pStar (hp2 : p ≠ 2) (hrank : CFSG.Open.pRank p (⊤ : Subgroup 
     have hg3 : g * g * g = 1 := by
       rw [hg, ← Units.val_mul, ← Units.val_mul, ← map_mul, ← map_mul,
         show xn * xn * xn = xn ^ 3 by rw [pow_three, mul_assoc], hxn3, map_one, Units.val_one]
-    obtain ⟨m, hm⟩ := pow_two_pow_of_mem hBn2 hb
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hBn2 hb
     have hdet : M.det = 1 := by
       have h1 := map_eq_one_of_odd_closure (Matrix.GeneralLinearGroup.det.comp ψ) hgenN hm
       have h2 := congrArg Units.val h1

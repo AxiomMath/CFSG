@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S12InspFamDK
 public import CFSG.LargeExtraspecial.S12InspFamSix
 public import CFSG.Milestones.CL_LIT_Fischer_three_transposition_theorem
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,17 +31,6 @@ theorem s12_not_isSolvable_quotient_center {C : Type*} [Group C] [Finite C]
   have := Group.IsSolvable.commutator_lt_top_of_nontrivial C
   rw [hC] at this
   exact lt_irrefl _ this
-
-theorem s12_not_isSolvable_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ¬ (Nat.card L).Prime) : ¬ Group.IsSolvable L := fun hs => by
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.Fischer.Classification.Recognition.exists_not_commute_of_isSimpleGroup hL
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hs) a b)
-
-theorem s12_mul_comm_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) {k : B}
-    (h : ∀ x : A, e.symm k * x = x * e.symm k) (x : B) : k * x = x * k := by
-  have := congrArg e (h (e.symm x))
-  simpa using this
 
 instance s12_normal_zpowers_subgroupOf_centralizer {X : Type*} [Group X] (d : X) :
     ((zpowers d).subgroupOf (centralizer ({d} : Set X))).Normal := by
@@ -107,7 +99,7 @@ theorem s12_fi24_quotient_facts {X : Type*} [Group X] {d : X} {L : Subgroup X}
   refine ⟨hs, fun hsol => ?_⟩
   have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr hsol
   obtain ⟨a, b, hab⟩ :=
-    @CFSG.Fischer.Classification.Recognition.exists_not_commute_of_isSimpleGroup _ _
+    @exists_noncomm_of_simple_of_not_prime _ _
       CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
       CFSG.Fischer.Classification.Recognition.card_Fi23_not_prime
   apply hab
@@ -212,13 +204,6 @@ theorem centralizer_map_props {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O
     _ = (ℓ * t) * x * ℓ⁻¹ := by group
     _ = t * (ℓ * x * ℓ⁻¹) := by rw [hℓt]; group
 
-theorem s12_exists_hom_of_mulEquiv {A K H : Type*} [Group A] [Group K] [Group H] (e : A ≃* K)
-    (ρ : A →* H) (hρ : Function.Surjective ρ) (hker : ∀ k ∈ ρ.ker, ∀ x, k * x = x * k) :
-    ∃ ρ' : K →* H, Function.Surjective ρ' ∧ ∀ k ∈ ρ'.ker, ∀ x, k * x = x * k := by
-  refine ⟨ρ.comp e.symm.toMonoidHom, hρ.comp e.symm.surjective, fun k hk x => ?_⟩
-  have hk' : e.symm k ∈ ρ.ker := hk
-  exact s12_mul_comm_of_mulEquiv e (hker _ hk') x
-
 theorem false_of_centralizer_hom_simple {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z) (hn : 3 ≤ S.width) {t : S.O} (ht : t ∈ S.Lbar g)
     (htA : IsTypeA S.q (t : S.Qt ≃ₗ[ZMod 2] S.Qt) 2) (htX : t ∈ S.Xbar12 g)
@@ -235,7 +220,7 @@ theorem false_of_centralizer_hom_simple {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG
         (MulEquiv.subgroupCongr hKdef.symm)⟩
   have hLK : S.Lbar g ≤ normalizer (K : Set S.O) := fun ℓ hℓ =>
     mem_normalizer_of_conj_le (hconj ℓ hℓ) (hconj ℓ⁻¹ ((S.Lbar g).inv_mem hℓ))
-  obtain ⟨ρ', hρ', hker'⟩ := s12_exists_hom_of_mulEquiv e ρ hρ hker
+  obtain ⟨ρ', hρ', hker'⟩ := asc_exists_hom_of_mulEquiv e ρ hρ hker
   exact false_of_hom_simple haQ hne hn ht htA hKM hKt hLK hH ρ' hρ' hker'
 
 theorem false_of_centralizer_commutator_hom_simple {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
@@ -277,7 +262,7 @@ theorem false_of_centralizer_commutator_hom_simple {g : G} (haQ : g * S.z * g⁻
     exact h1 ⟨c, hc, rfl⟩
   have hLK : S.Lbar g ≤ normalizer ((⁅K, K⁆ : Subgroup S.O) : Set S.O) := fun ℓ hℓ =>
     mem_normalizer_of_conj_le (hconj' ℓ hℓ) (hconj' ℓ⁻¹ ((S.Lbar g).inv_mem hℓ))
-  obtain ⟨ρ', hρ', hker'⟩ := s12_exists_hom_of_mulEquiv e ρ hρ hker
+  obtain ⟨ρ', hρ', hker'⟩ := asc_exists_hom_of_mulEquiv e ρ hρ hker
   exact false_of_hom_simple haQ hne hn ht htA (hKK.trans hKM) (fun c hc => hKt c (hKK hc)) hLK
     hH ρ' hρ' hker'
 

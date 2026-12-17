@@ -20,11 +20,12 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Steps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,19 +37,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open scoped commutatorElement Matrix
 
 section D5U3Generic
-
-theorem burnsideAut_d5_isPerfect {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ∃ x y : S, x * y ≠ y * x) : Group.IsPerfect S := by
-  obtain ⟨x, y, hxy⟩ := h
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hb | ht
-  · exfalso
-    apply hxy
-    have hmem : ⁅x, y⁆ ∈ commutator S := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [hb, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-  · exact ⟨ht⟩
 
 theorem burnsideAut_d5_sylow_eq_of_mem {X : Type} [Group X] [Finite X] {q k : ℕ}
     (hB : fusionBenderBorel X q k) {P Q : Sylow 2 X} {t : X} (ht : t ≠ 1)
@@ -82,7 +70,7 @@ theorem burnsideAut_d5_map_sylow_eq {X : Type} [Group X] [Finite X] {q k : ℕ}
     (htQ : t ∈ (Q : Subgroup X)) (φ : MulAut X) (hφt : φ t = t) :
     (Q : Subgroup X).map φ.toMonoidHom = Q := by
   have h1 := (CFSG.QuasithinUnique.Setup.Layer.isSylowTwoOf_map_mulEquiv φ
-    (X := (Q : Subgroup X)) (Y := ⊤)).2 (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q)
+    (X := (Q : Subgroup X)) (Y := ⊤)).2 (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow Q)
   rw [Subgroup.map_top_of_surjective _ φ.surjective] at h1
   obtain ⟨h2, h3⟩ := CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_top_index h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -165,7 +153,7 @@ theorem burnsideAut_d5u3_inn_relIndex_odd (hu : UnitaryFieldData 2 n K)
   have : Finite (MulAut (unitaryPSU hu 3)) :=
     Finite.of_injective (fun e : MulAut (unitaryPSU hu 3) => (e : unitaryPSU hu 3 → unitaryPSU hu 3))
       (fun a b hab => MulEquiv.ext (congrFun hab))
-  have := burnsideAut_inn_normal' (unitaryPSU hu 3)
+  have := normal_range_conj (unitaryPSU hu 3)
   have hpow : ∀ A : unitaryIsom3 hu, (psuConj hu A) ^ (2 ^ n + 1) ∈
       (MulAut.conj : unitaryPSU hu 3 →* MulAut (unitaryPSU hu 3)).range := by
     intro A
@@ -219,8 +207,8 @@ theorem burnsideAut_a315_U3 {G : Type} [Group G] {L T B : Subgroup G}
   have hnab : ∃ a b : unitaryPSU hu 3, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := h.nonabelian
     exact ⟨e₁ a, e₁ b, fun h' => hab (e₁.injective (by rw [map_mul, map_mul, h']))⟩
-  have hMZ : Subgroup.center (unitaryPSU hu 3) = ⊥ := burnsideAut_center_eq_bot hnab
-  have : Group.IsPerfect (unitaryPSU hu 3) := burnsideAut_d5_isPerfect hnab
+  have hMZ : Subgroup.center (unitaryPSU hu 3) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
+  have : Group.IsPerfect (unitaryPSU hu 3) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
   have hBen := burnsideAut_d5u3_fusionIsBender hu hn
   obtain ⟨qB, kB, -, hBor⟩ :=
     CFSG.QuasithinUnique.Unc25G2.BenderBorel.exists_borel_of_bender hBen
@@ -229,11 +217,11 @@ theorem burnsideAut_a315_U3 {G : Type} [Group G] {L T B : Subgroup G}
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime ht2 ht1]; rfl)
   obtain ⟨Q₀, hQ₀⟩ := htp.exists_le_sylow
   have htQ₀ : t ∈ (Q₀ : Subgroup (unitaryPSU hu 3)) := hQ₀ (Subgroup.mem_zpowers t)
-  have hUsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q₀
+  have hUsyl := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow Q₀
   have hφU : ∀ σ : RingAut K,
       (Q₀ : Subgroup (unitaryPSU hu 3)).map (psuField hu σ).toMonoidHom = Q₀ := fun σ =>
     burnsideAut_d5_map_sylow_eq hBor ht1 htQ₀ (psuField hu σ) (htσ σ)
-  obtain ⟨e, he⟩ := burnsideAut_exists_equiv_sylow e₁
+  obtain ⟨e, he⟩ := Quasithin.Stellmacher.L3YC.exists_iso_sylow_eq e₁
     (burnsideAut_isSylowTwoOf_subgroupOf h.sylow) hUsyl
   have hcard : Nat.card K = 2 ^ (2 * n) := hu.card
   obtain ⟨hcardAut, hcycAut⟩ := card_ringAut_and_isCyclic Nat.prime_two K hcard
@@ -279,7 +267,7 @@ theorem burnsideAut_a315_U3 {G : Type} [Group G] {L T B : Subgroup G}
     rw [psuField_mem_range_psuConj_iff.mp hI, map_one]
     exact Subgroup.one_mem _
   · rintro _ ⟨σ, rfl⟩
-    exact burnsideAut_mem_normalizer_map_conj' (hφU σ)
+    exact burnsideAut_mem_normalizer_map_conj (hφU σ)
   · intro b _
     obtain ⟨A, σ, hAσ⟩ := exists_psuConj_mul_psuField hq (MulAut.congr e (MulAut.conjNormal b))
     rw [hAσ]

@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Lemma106
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.II1Section4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Proposition102Support
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 namespace CFSG
 end CFSG
@@ -142,67 +144,6 @@ public theorem lemma106_exists_P_invariant_sylow_A
         rw [hay]
   exact ⟨R, ⟨S, rfl⟩, hRA, hPnormR⟩
 
-/-- The orbit-congruence glue for the Peterfalvi anti-fixed set. -/
-public theorem lemma106_kset_card_modEq_centralizer
-    {X : Type u} [Group X] [Finite X]
-    {D R : Subgroup X} {t : X} {r : ℕ}
-    (hr : r.Prime) (hRp : IsPGroup r R)
-    (hRV : R ≤ peterfalviV D t) :
-    Nat.card {x : X // x ∈ peterfalviKSet D t} ≡
-      Nat.card {x : X // x ∈ peterfalviKSet D t ∧
-        x ∈ Subgroup.centralizer (R : Set X)} [MOD r] := by
-  classical
-  let : Fact r.Prime := ⟨hr⟩
-  let I := {x : X // x ∈ peterfalviKSet D t}
-  let conjI : R → I → I := fun a x =>
-    ⟨(a : X) * (x : X) * (a : X)⁻¹,
-      peterfalviKSet_conj_mem_of_mem_V (hRV a.property) x.property⟩
-  let : MulAction R I :=
-    { smul := conjI
-      one_smul := by
-        intro x
-        apply Subtype.ext
-        change (1 : X) * (x : X) * (1 : X)⁻¹ = (x : X)
-        simp
-      mul_smul := by
-        intro a b x
-        apply Subtype.ext
-        change ((a : X) * (b : X)) * (x : X) *
-            ((a : X) * (b : X))⁻¹ =
-          (a : X) * ((b : X) * (x : X) * (b : X)⁻¹) * (a : X)⁻¹
-        group }
-  let fixedEquiv : MulAction.fixedPoints R I ≃
-      {x : X // x ∈ peterfalviKSet D t ∧
-        x ∈ Subgroup.centralizer (R : Set X)} :=
-    { toFun := fun x => ⟨(x.1 : X), x.1.property, by
-        rw [Subgroup.mem_centralizer_iff]
-        intro a ha
-        let aR : R := ⟨a, ha⟩
-        have hfix := MulAction.mem_fixedPoints.mp x.2 aR
-        have hval := congrArg Subtype.val hfix
-        change a * (x.1 : X) * a⁻¹ = (x.1 : X) at hval
-        have hmul := congrArg (fun z : X => z * a) hval
-        simpa [mul_assoc] using hmul⟩
-      invFun := fun x => ⟨⟨x.1, x.2.1⟩, by
-        rw [MulAction.mem_fixedPoints]
-        intro a
-        apply Subtype.ext
-        change (a : X) * x.1 * (a : X)⁻¹ = x.1
-        have hcomm := Subgroup.mem_centralizer_iff.mp x.2.2
-          (a : X) a.property
-        calc
-          (a : X) * x.1 * (a : X)⁻¹ = x.1 * (a : X) * (a : X)⁻¹ := by
-            rw [hcomm]
-          _ = x.1 := by simp⟩
-      left_inv := by intro x; rfl
-      right_inv := by intro x; rfl }
-  calc
-    Nat.card {x : X // x ∈ peterfalviKSet D t} = Nat.card I := rfl
-    _ ≡ Nat.card (MulAction.fixedPoints R I) [MOD r] :=
-      hRp.card_modEq_card_fixedPoints I
-    _ = Nat.card {x : X // x ∈ peterfalviKSet D t ∧
-        x ∈ Subgroup.centralizer (R : Set X)} := Nat.card_congr fixedEquiv
-
 /-- The exclusion direction of the Hall-prime argument: every prime divisor
 of `C_A(P)` belongs to the source set `pi`.  The only source callback is the
 prime-transfer consequence of `[II1; 4.2]`. -/
@@ -267,7 +208,7 @@ public theorem lemma106_prime_mem_pi_of_dvd_C
     rw [hRAmap]
     exact RA.isPGroup.map A.subtype
   have hR_V : R ≤ V := hR_A.trans hA_V
-  have hmod := lemma106_kset_card_modEq_centralizer
+  have hmod := peterfalviKSet_card_modEq_centralizer
     r.property hRp hR_V
   have hsetR :
       {x : X | x ∈ peterfalviKSet D t ∧
@@ -312,34 +253,6 @@ public theorem lemma106_prime_mem_pi_of_dvd_C
       hp r.property hrne2 hrpow
   apply hrnotpred
   exact hrC'.trans hCcard'
-
-/-- Cardinality of a subgroup represented as a disjoint set product. -/
-public theorem lemma106_natCard_eq_mul_of_set_mul_disjoint
-    {X : Type u} [Group X] [Finite X]
-    {N C P : Subgroup X}
-    (hset : (N : Set X) = (C : Set X) * (P : Set X))
-    (hdisj : Disjoint C P) :
-    Nat.card N = Nat.card C * Nat.card P := by
-  let f : C × P → N := fun z =>
-    ⟨(z.1 : X) * (z.2 : X), by
-      change (z.1 : X) * (z.2 : X) ∈ (N : Set X)
-      rw [hset]
-      exact Set.mem_mul.mpr ⟨z.1, z.1.property, z.2, z.2.property, rfl⟩⟩
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    exact Subgroup.mul_injective_of_disjoint hdisj
-      (congrArg Subtype.val hxy)
-  have hsurj : Function.Surjective f := by
-    intro x
-    have hx : (x : X) ∈ (C : Set X) * (P : Set X) := by
-      rw [← hset]
-      exact x.property
-    rcases Set.mem_mul.mp hx with ⟨c, hc, p, hp, hcp⟩
-    exact ⟨(⟨c, hc⟩, ⟨p, hp⟩), Subtype.ext hcp⟩
-  calc
-    Nat.card N = Nat.card (C × P) :=
-      Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩).symm
-    _ = Nat.card C * Nat.card P := Nat.card_prod C P
 
 /-- The `[IG; 11.14]` direction after the exclusion half has shown that
 `C_A(P)` is a `pi`-group.  Every `P`-invariant subgroup of `A` then
@@ -467,58 +380,6 @@ public theorem lemma106_invariant_subgroup_le_C
     (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hcommbot
   simpa [A, P] using le_inf hR_A hRcentP
 
-/-- If a normal subgroup and a second subgroup generate the ambient group,
-the index of the second subgroup divides the order of the normal factor. -/
-public theorem lemma106_index_dvd_card_of_sup_eq_top_normal
-    {Q : Type u} [Group Q] [Finite Q]
-    {K U : Subgroup Q} [K.Normal]
-    (hKU : K ⊔ U = ⊤) :
-    U.index ∣ Nat.card K := by
-  have hrel_eq :
-      U.relIndex (U ⊔ K) = (U ⊓ K).relIndex K := by
-    have hK_rel :
-        K.relIndex (U ⊔ K) = (U ⊓ K).relIndex U := by
-      calc
-        K.relIndex (U ⊔ K) = K.relIndex U := by simp
-        _ = (U ⊓ K).relIndex U := by
-          symm
-          simpa [inf_comm] using
-            (Subgroup.inf_relIndex_left (H := U) (K := K))
-    have hmul :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-      calc
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-            (U ⊓ K).relIndex (U ⊔ K) := by
-          exact Subgroup.relIndex_mul_relIndex
-            (H := U ⊓ K) (K := U) (L := U ⊔ K)
-            inf_le_left le_sup_left
-        _ = (U ⊓ K).relIndex K * K.relIndex (U ⊔ K) := by
-          symm
-          exact Subgroup.relIndex_mul_relIndex
-            (H := U ⊓ K) (K := K) (L := U ⊔ K)
-            inf_le_right le_sup_right
-        _ = (U ⊓ K).relIndex K * (U ⊓ K).relIndex U := by
-          rw [hK_rel]
-    have hrel_pos : 0 < (U ⊓ K).relIndex U := by
-      have hrel_ne_zero : (U ⊓ K).relIndex U ≠ 0 := by
-        dsimp [Subgroup.relIndex]
-        exact Subgroup.index_ne_zero_of_finite
-          (H := (U ⊓ K).subgroupOf U)
-      exact Nat.pos_of_ne_zero hrel_ne_zero
-    have hmul' :
-        (U ⊓ K).relIndex U * U.relIndex (U ⊔ K) =
-          (U ⊓ K).relIndex U * (U ⊓ K).relIndex K := by
-      simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmul
-    exact Nat.eq_of_mul_eq_mul_left hrel_pos hmul'
-  have hidx_eq : U.relIndex (U ⊔ K) = U.index := by
-    rw [show U ⊔ K = ⊤ by simpa [sup_comm] using hKU]
-    exact Subgroup.relIndex_top_right (H := U)
-  have hrel_dvd_cardK : U.relIndex (U ⊔ K) ∣ Nat.card K := by
-    rw [hrel_eq]
-    exact Subgroup.relIndex_dvd_card (H := U ⊓ K) (K := K)
-  simpa [hidx_eq] using hrel_dvd_cardK
-
 /-- A Sylow subgroup of the second factor remains Sylow after adjoining a
 normal factor whose order is coprime to the Sylow prime. -/
 public theorem lemma106_sylow_of_normal_factor
@@ -541,7 +402,7 @@ public theorem lemma106_sylow_of_normal_factor
     exact lemma106_index_dvd_card_of_sup_eq_top_normal
       (by simpa [KN, AN] using hKA)
   have hcardKN : Nat.card KN = Nat.card K := by
-    simpa [KN] using natCard_subgroupOf_eq K N hKN
+    simpa [KN] using rankThree_card_subgroupOf_eq K N hKN
   have hrAidx : ¬ r ∣ AN.index := by
     intro h
     apply hrK
@@ -608,7 +469,7 @@ public theorem lemma106_sylow_of_normal_subgroup_sup
     rw [hidx]
     exact Subgroup.relIndex_dvd_card (H := KN ⊓ UN) (K := UN)
   have hcardUN : Nat.card UN = Nat.card U := by
-    simpa [UN] using natCard_subgroupOf_eq U N hUN
+    simpa [UN] using rankThree_card_subgroupOf_eq U N hUN
   have hrKidx : ¬ r ∣ KN.index := by
     intro h
     apply hrU
@@ -775,7 +636,7 @@ public theorem lemma106_C_isHall
     (H := C.subgroupOf D) ?_ ?_
   · intro q hq
     apply hCpi q
-    simpa [natCard_subgroupOf_eq C D hC_D] using hq
+    simpa [rankThree_card_subgroupOf_eq C D hC_D] using hq
   · intro q hqPi hqIndex
     let : Fact q.val.Prime := ⟨q.property⟩
     obtain ⟨R, hRsylD, hR_A, hPnormR⟩ :=

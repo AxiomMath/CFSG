@@ -71,7 +71,7 @@ theorem eq_oTwoUpper_of {N : Subgroup G} (hNK : N ≤ oTwoUpper H)
     have hnN' : (n : G) ∈ N := Subgroup.mem_subgroupOf.mp hnN
     refine ⟨n, hnN', (n : G)⁻¹ * x, Subgroup.mem_inf.mpr
       ⟨mul_mem (inv_mem (hNK hnN')) hx, ?_⟩, by group⟩
-    have := mem_pCoreOf_iff'.mpr hq
+    have := Stroth.mem_pCoreOf_iff_mem_pCore.mpr hq
     simpa using this
   have hn : oTwoUpper H ≤ Subgroup.normalizer (N : Set G) := by
     intro x hx
@@ -123,7 +123,7 @@ theorem eq_oTwoUpper_of_normal {N : Subgroup G} (hNK : N ≤ oTwoUpper H)
     have h3 : (⟨x, hxH⟩ : ↥H) ∈ CFSG.Open.pCore 2 ↥H := by
       rw [← hk, MonoidHom.mem_ker]
       exact h2
-    exact mem_pCoreOf_iff'.mpr h3
+    exact Stroth.mem_pCoreOf_iff_mem_pCore.mpr h3
   · intro σ hσ
     have : (⟨σ, hσ⟩ : ↥(alternatingGroup (Fin 5))) ∈ M.subgroupOf (alternatingGroup (Fin 5)) := by
       rw [ht]
@@ -131,29 +131,5 @@ theorem eq_oTwoUpper_of_normal {N : Subgroup G} (hNK : N ≤ oTwoUpper H)
     exact Subgroup.mem_subgroupOf.mp this
 
 end Phi
-
-theorem pCoreOf_oTwoUpper_eq (H : Subgroup G) :
-    pCoreOf 2 (oTwoUpper H) = oTwoUpper H ⊓ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm (le_inf (pCoreOf_le 2 _) ?_) ?_
-  · exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (oTwoUpper_le H))
-      ((le_normalizer_oTwoUpper H).trans (normalizer_le_normalizer_pCoreOf 2 _))
-      (pCoreOf_isPGroup 2 _)
-  · exact le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun k hk => Subgroup.mem_normalizer_iff.mpr fun x => by
-        constructor
-        · intro hx
-          exact Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hk (Subgroup.mem_inf.mp hx).1)
-            (inv_mem hk), (Subgroup.mem_normalizer_iff.mp
-              (le_normalizer_pCoreOf 2 H (oTwoUpper_le H hk)) x).mp (Subgroup.mem_inf.mp hx).2⟩
-        · intro hx
-          have h := Subgroup.mem_inf.mp hx
-          refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-          · have := mul_mem (mul_mem (inv_mem hk) h.1) hk
-            simpa [mul_assoc] using this
-          · have := (Subgroup.mem_normalizer_iff.mp
-              (le_normalizer_pCoreOf 2 H (oTwoUpper_le H (inv_mem hk))) _).mp h.2
-            simpa [mul_assoc] using this)
-      ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
 
 end CFSG.Quasithin.H13.L32A

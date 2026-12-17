@@ -13,34 +13,6 @@ namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] {n : ℕ}
 
-theorem diagMap_mul_permMap_eq (f : Module.Basis (Fin n) (ZMod p) U)
-    {d d' : Fin n → (ZMod p)ˣ} {σ σ' : Equiv.Perm (Fin n)}
-    (h : diagMap p f d * permMap p f σ = diagMap p f d' * permMap p f σ') :
-    d = d' ∧ σ = σ' := by
-  have happ : ∀ i : Fin n,
-      (d (σ i) : ZMod p) • f (σ i) = (d' (σ' i) : ZMod p) • f (σ' i) := by
-    intro i
-    have h' := congrArg (fun g : U ≃ₗ[ZMod p] U => g (f i)) h
-    simpa only [mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] using h'
-  have hσd : ∀ i : Fin n, σ i = σ' i ∧ d (σ i) = d' (σ' i) := by
-    intro i
-    have hrepr : (Finsupp.single (σ i) (↑(d (σ i))) : Fin n →₀ ZMod p) =
-        Finsupp.single (σ' i) (↑(d' (σ' i))) := by
-      have h' := congrArg f.repr (happ i)
-      simpa [map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul] using h'
-    rcases (Finsupp.single_eq_single_iff _ _ _ _).mp hrepr with ⟨h1, h2⟩ | ⟨h1, _⟩
-    · exact ⟨h1, Units.ext h2⟩
-    · exact absurd h1 (Units.ne_zero (d (σ i)))
-  have hσfun : ∀ i : Fin n, σ i = σ' i := fun i => (hσd i).1
-  have hσ : σ = σ' := Equiv.ext hσfun
-  have hd : d = d' := by
-    funext k
-    obtain ⟨i, rfl⟩ := σ.surjective k
-    have h1 := (hσd i).2
-    rw [← hσfun i] at h1
-    exact h1
-  exact ⟨hd, hσ⟩
-
 private theorem natCard_of_monomial (f : Module.Basis (Fin n) (ZMod p) U)
     {A : Type*} (φ : A → Fin n → (ZMod p)ˣ) (hφ : Function.Injective φ)
     {G : Subgroup (U ≃ₗ[ZMod p] U)}

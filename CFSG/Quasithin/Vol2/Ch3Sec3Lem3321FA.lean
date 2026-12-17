@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.FLcModel
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3318C
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2C
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -17,10 +19,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 open CFSG.Quasithin.H13.L3316 (liftPre liftCore liftCore_le liftCore_eq)
 open scoped commutatorElement
 
-theorem card_sl3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field, ZMod.card]
-  decide
-
 theorem index_ut3 : (unitriangular 3 (ZMod 2)).index = 21 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS := SzN2.isSylowTwoOf_unitriangular (K := ZMod 2) (n := 3) (by norm_num)
@@ -30,7 +28,7 @@ theorem index_ut3 : (unitriangular 3 (ZMod 2)).index = 21 := by
       (unitriangular 3 (ZMod 2)).index from Subgroup.relIndex_top_right _] at this
   obtain ⟨k, hk⟩ := hS.2.1.exists_card_eq
   have hmul := Subgroup.card_mul_index (unitriangular 3 (ZMod 2))
-  rw [hk, card_sl3] at hmul
+  rw [hk, E9P2.FinL3.card_sl3] at hmul
   have hk3 : k ≤ 3 := by
     by_contra h4
     have h1 : 2 ^ 4 ∣ 2 ^ k := pow_dvd_pow 2 (by omega)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupCases
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -92,7 +93,7 @@ theorem minimalLocalFailure_suzuki_point_group_action_odd_of_conclusions
   have hJ2 : 2 ∣ Nat.card J₀ := by
     obtain ⟨u₀, hu₀B, hu₀⟩ := hBinv
     have h1 : 2 ∣ Nat.card B := hu₀ ▸ Subgroup.orderOf_dvd_natCard B hu₀B
-    rw [card_eq_relIndex_mul_card hJB] at h1
+    rw [asf_card_eq_relIndex_mul hJB] at h1
     rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h1 with h2 | h2
     · exact absurd (even_iff_two_dvd.mpr h2) (Nat.not_even_iff_odd.mpr hBodd)
     · exact h2

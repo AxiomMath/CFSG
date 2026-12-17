@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UqBase
 import CFSG.GH74.GLS.Stage2.OddAut.HeisFrameN
 import CFSG.GH74.GLS.Stage2.OddAut.HeisPairR
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,10 +16,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 section Gram
 
 variable {p f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem uqf_rel {s g d : K} (hg : g ≠ 0) (hsgd : s * g * d = g) : s * d = 1 := by
-  apply mul_right_cancel₀ hg
-  linear_combination hsgd
 
 theorem uqf_gram_eq {x B : Matrix (Fin n) (Fin n) K} (hx : (x.map h.bar)ᵀ * x = 1)
     {d : Fin n → K} (hxB : x * B = B * Matrix.diagonal d) (i j : Fin n) :
@@ -240,11 +238,6 @@ section Norm
 
 variable {p f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem uq_norm_of_pow_eq_one {r : ℕ} (hrq : r ∣ p ^ f + 1) {z : K} (hz : z ^ r = 1) :
-    h.bar z * z = 1 := by
-  obtain ⟨k, hk⟩ := hrq
-  rw [h.bar_apply, ← pow_succ, hk, pow_mul, hz, one_pow]
-
 theorem uq_norm_of_pow (hn : 0 < n) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {w : GL (Fin n) K}
     (hw : w ∈ UqU h n) {γ : Kˣ} (hγ : w ^ r = GeneralLinearGroup.scalar (Fin n) (γ ^ r))
     (hrq : r ∣ p ^ f + 1) : h.bar (γ : K) * γ = 1 := by
@@ -378,7 +371,7 @@ theorem uq_heis_frame {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hrq : r ∣ p ^ 
       (((y' : GL (Fin r) K) : Matrix (Fin r) (Fin r) K) *
         ((x : GL (Fin r) K) : Matrix (Fin r) (Fin r) K)) := by
     have := congrArg (fun g : GL (Fin r) K => (g : Matrix (Fin r) (Fin r) K)) hxy'
-    simp only [Units.val_mul, coe_scalar_smul_n, Matrix.smul_mul, Matrix.one_mul] at this
+    simp only [Units.val_mul, coe_scalarGL, Matrix.smul_mul, Matrix.one_mul] at this
     exact this
   have hξord : orderOf (ξ : K) = r := by
     have : Fact r.Prime := ⟨hr⟩

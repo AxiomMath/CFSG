@@ -7,6 +7,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergBKSmallSylowTwoCommutatorOdd
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.Walter.Ree.Model.Fusion
 public import CFSG.LinearAlgebra.OddSolvableUnitary.HomologySaturation
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -63,14 +64,6 @@ theorem eq_bot_of_normal_solvable_of_mulEquiv {H H' : Type*} [Group H] [Group H'
     (Group.isSolvable_of_surjective (f := (Subgroup.equivMapOfInjective R e.toMonoidHom
       e.injective).toMonoidHom) (MulEquiv.surjective _))
   exact (Subgroup.map_eq_bot_iff_of_injective R e.injective).1 h1
-
-theorem isElementaryAbelian_of_injective {G H : Type*} [Group G] [Group H] {p : ℕ} (f : G →* H)
-    (hf : Function.Injective f) [IsElementaryAbelian p H] : IsElementaryAbelian p G :=
-  { is_comm := ⟨fun x y => hf (by rw [map_mul, map_mul]; exact IsMulCommutative.is_comm.comm _ _)⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => hf (by
-      rw [map_pow, map_one]
-      exact Monoid.exponent_dvd_iff_forall_pow_eq_one.1 (IsElementaryAbelian.exponent_dvd_p p H)
-        _) }
 
 theorem smallReeH_neg_one_sq {a : ℕ} {K : Type} [Field K] : smallReeH a K (-1) ^ 2 = 1 := by
   rw [sq, ← CFSG.Walter.Ree.Model.smallReeH_mul, show ((-1 : Kˣ) * -1) = 1 by simp,
@@ -295,7 +288,7 @@ theorem odd_card_core_of_fixed_radical {G : Type*} [Group G] (hZ : Subgroup.cent
   have hcomm_iff : ∀ g : G,
       g ∈ Fx ↔ MulAut.conj g * (x : MulAut G) = (x : MulAut G) * MulAut.conj g := by
     intro g
-    have h1 := CFSG.LieType.Chevalley.mulAut_mul_conj_mul_inv (x : MulAut G) g
+    have h1 := Fischer.mul_conj_mul_inv (x : MulAut G) g
     constructor
     · intro hg
       have hg' : (x : MulAut G) g = g := hg
@@ -677,7 +670,7 @@ theorem small_Ree_plane_local_core_product_odd (a : ℕ) (ha : 1 ≤ a) (K : Typ
           Subgroup.comap_map_eq_self_of_injective S.subtype_injective]
         infer_instance
       exact Subgroup.le_normalizer_of_normal_subgroupOf (Subgroup.map_subtype_le _)
-    have hsup := CFSG.OddSolvableUnitary.odd_card_sup_of_le_normalizer (hIS.trans hON) hI hOodd
+    have hsup := Goldschmidt.Sec82.odd_card_sup_of_le_normalizer (hIS.trans hON) hI hOodd
     exact hsup.of_dvd_nat (Subgroup.card_dvd_of_le
       (sup_le ((hO2 t htA ht1 htinn).trans le_sup_right) le_sup_left))
   ·

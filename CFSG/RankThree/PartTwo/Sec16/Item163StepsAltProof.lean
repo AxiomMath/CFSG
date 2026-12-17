@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec4.Steps434
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 public import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -75,7 +77,7 @@ theorem sectionCentralizer_eq_zpowers {A Y La : Subgroup G} {a : G} (hLa : La �
     intro l hl
     refine hθ l ?_
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, mem_pCore_two_iff] at hl
+      QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at hl
     exact hl
   have hρtop : ρ.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
@@ -136,7 +138,7 @@ theorem sectionCentralizer_map_conj {A Y : Subgroup G} {w : G}
         (CFSG.Open.pCoreOf 2 (Y.map (MulAut.conj w).toMonoidHom)) =
       (MulAut.conj w) '' Late.sectionCentralizer A Y (CFSG.Open.pCoreOf 2 Y) := by
   rw [image_sectionCentralizer (MulAut.conj w) A Y (CFSG.Open.pCoreOf 2 Y),
-    Sec13.map_conj_eq_of_mem_normalizer hw, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv]
+    map_conj_eq_of_mem_normalizer' hw, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv]
 
 omit [Finite G] in
 theorem image_conj_eq_of_mem_centralizer {A : Subgroup G} {x : G}
@@ -267,7 +269,7 @@ theorem step163A7Claim_of (h142 : Concl142R) (h153 : Item153MainR) : Step163A7Cl
     exact Subtype.ext h1
   have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ1
   have hR : CFSG.Open.pCoreOf 2 (Y ⊓ Subgroup.centralizer {c}) ≠ ⊥ := by
-    rcases KFacts.KP2.cycleType_of_orderOf_eq_three hord with h3 | h33
+    rcases cycleType_of_orderOf_eq_three hord with h3 | h33
     · exact Step163Alt.pCoreOf_inf_centralizer_ne_bot hcN hc3 g₀.2 φ hcg h3
     · have hOC :=
         step163A7TwoCycles G A c L h h7 hW hT Y hY a La ha hLa hLaY hac φ g₀ g₀.2 hcg h33
@@ -311,7 +313,7 @@ theorem step163A7Claim_of (h142 : Concl142R) (h153 : Item153MainR) : Step163A7Cl
   have hAR : A ≤ Subgroup.normalizer (R : Set G) :=
     hAK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hRH : R ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hRK.trans (inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers c))
+    hRK.trans (inf_le_right.trans (ggCentralizer_le_normalizer_zpowers c))
   have hR3 : ¬ 3 ∣ Nat.card R := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hR2
     rw [hn]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupOddBilinear
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -216,27 +217,6 @@ section Decomposition
 
 variable {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
 
-theorem isCompl_eigen (h2 : (2 : E) ≠ 0) {J : Module.End E V} (hJ : J * J = 1) :
-    IsCompl (LinearMap.ker (J - 1)) (LinearMap.ker (J + 1)) := by
-  have hJv : ∀ v, J (J v) = v := fun v => by rw [← mul_apply_eq_comp, hJ, one_apply_eq_self]
-  refine IsCompl.of_eq ?_ ?_
-  · refine (Submodule.eq_bot_iff _).2 fun v hv => ?_
-    obtain ⟨h₁, h₂⟩ := Submodule.mem_inf.1 hv
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h₁
-    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, h₁] at h₂
-    have : (2 : E) • v = 0 := by rw [two_smul]; exact h₂
-    exact (smul_eq_zero.1 this).resolve_left h2
-  · refine eq_top_iff.2 fun v _ => Submodule.mem_sup.2
-      ⟨(2 : E)⁻¹ • (v + J v), ?_, (2 : E)⁻¹ • (v - J v), ?_, ?_⟩
-    · rw [LinearMap.mem_ker]
-      simp only [LinearMap.sub_apply, map_smul, map_add, hJv, one_apply_eq_self]
-      module
-    · rw [LinearMap.mem_ker]
-      simp only [LinearMap.add_apply, map_smul, map_sub, hJv, one_apply_eq_self]
-      module
-    · rw [← smul_add, show v + J v + (v - J v) = (2 : E) • v by module, smul_smul,
-        inv_mul_cancel₀ h2, one_smul]
-
 @[expose] def sumBasis {p q : Submodule E V} (hpq : IsCompl p q) {ι₁ ι₂ : Type*}
     (b₁ : Module.Basis ι₁ E p) (b₂ : Module.Basis ι₂ E q) : Module.Basis (ι₁ ⊕ ι₂) E V :=
   (b₁.prod b₂).map (Submodule.prodEquivOfIsCompl p q hpq)
@@ -258,10 +238,10 @@ theorem toMatrix_eq_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Mod
     LinearMap.toMatrix b b f = diagonal μ := by
   ext i j
   rw [LinearMap.toMatrix_apply, hf, map_smul, Module.Basis.repr_self, diagonal_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+    smul_apply, Finsupp.single_apply, smul_eq_mul]
   by_cases hij : i = j
   · subst hij; simp
-  · simp [hij, Ne.symm hij]
+  · simp [hij]
 
 theorem toMatrix_sumBasis {p q : Submodule E V} (hpq : IsCompl p q) {ι₁ ι₂ : Type*}
     [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₁] [DecidableEq ι₂] (b₁ : Module.Basis ι₁ E p)

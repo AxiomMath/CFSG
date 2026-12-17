@@ -12,25 +12,10 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique.B113Lie.Sp
 
 open scoped Matrix
 
-private theorem spJ_mulVec_dotProduct_comm {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u v : Fin n ⊕ Fin n → F) :
-    ((spJ n F) *ᵥ u) ⬝ᵥ v = u ⬝ᵥ ((spJ n F) *ᵥ v) := by
-  rw [← Matrix.vecMul_transpose, Matrix.dotProduct_mulVec, spJ_transpose_char_two]
-
-private theorem spForm_β_symm {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u v : Fin n ⊕ Fin n → F) : (spForm n F).β u v = (spForm n F).β v u := by
-  rw [spForm_β, spForm_β, dotProduct_comm u, spJ_mulVec_dotProduct_comm]
-
 private theorem spForm_β_add_left {n : ℕ} {F : Type} [Field F]
     (u u' v : Fin n ⊕ Fin n → F) :
     (spForm n F).β (u + u') v = (spForm n F).β u v + (spForm n F).β u' v :=
   (spForm n F).add_left u u' v
-
-private theorem spForm_β_smul_left {n : ℕ} {F : Type} [Field F]
-    (c : F) (u v : Fin n ⊕ Fin n → F) :
-    (spForm n F).β (c • u) v = c * (spForm n F).β u v := by
-  rw [(spForm n F).smul_left]
-  rfl
 
 private def siegelE (n : ℕ) (F : Type) [Field F] (a₁ a₂ : Fin n ⊕ Fin n → F) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F :=
@@ -41,7 +26,7 @@ private theorem siegelE_mulVec {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (siegelE n F a₁ a₂) *ᵥ v =
       (a₂ ⬝ᵥ ((spJ n F) *ᵥ v)) • a₁ + (a₁ ⬝ᵥ ((spJ n F) *ᵥ v)) • a₂ := by
   rw [siegelE, Matrix.add_mulVec, Matrix.vecMulVec_mulVec, Matrix.vecMulVec_mulVec]
-  simp only [IsCentralScalar.op_smul_eq_smul, spJ_mulVec_dotProduct_comm]
+  simp only [IsCentralScalar.op_smul_eq_smul, RCKK1IIISp.rckSpP_spJ_dotProduct_comm]
 
 private theorem siegelE_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2]
     {a₁ a₂ : Fin n ⊕ Fin n → F} (h12 : (spForm n F).β a₁ a₂ = 0) :
@@ -50,13 +35,13 @@ private theorem siegelE_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have h11 : (spForm n F).β a₁ a₁ = 0 := spForm_self n F a₁
   have h22 : (spForm n F).β a₂ a₂ = 0 := spForm_self n F a₂
   have e11 : ((spJ n F) *ᵥ a₂) ⬝ᵥ a₁ = 0 := by
-    rw [spJ_mulVec_dotProduct_comm]; exact h21
+    rw [RCKK1IIISp.rckSpP_spJ_dotProduct_comm]; exact h21
   have e12 : ((spJ n F) *ᵥ a₂) ⬝ᵥ a₂ = 0 := by
-    rw [spJ_mulVec_dotProduct_comm]; exact h22
+    rw [RCKK1IIISp.rckSpP_spJ_dotProduct_comm]; exact h22
   have e21 : ((spJ n F) *ᵥ a₁) ⬝ᵥ a₁ = 0 := by
-    rw [spJ_mulVec_dotProduct_comm]; exact h11
+    rw [RCKK1IIISp.rckSpP_spJ_dotProduct_comm]; exact h11
   have e22 : ((spJ n F) *ᵥ a₁) ⬝ᵥ a₂ = 0 := by
-    rw [spJ_mulVec_dotProduct_comm]; exact h12
+    rw [RCKK1IIISp.rckSpP_spJ_dotProduct_comm]; exact h12
   rw [siegelE, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add]
   simp only [Matrix.vecMulVec_mul_vecMulVec, e11, e12, e21, e22, zero_smul,
     Matrix.vecMulVec_zero, add_zero]

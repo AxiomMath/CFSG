@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.S63K.OrbRun
 public import Certificates.Data.D4HexOrb
 public import CFSG.Certificates.Kernel.S63K.BfsSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Prelude
 
 public section
 
@@ -42,15 +45,6 @@ theorem orbBFS_eq (N k : ℕ) (actF : ℕ → ℕ → ℕ) (root : ℕ) :
         dsimp only
         split <;> rfl
     · rfl
-
-theorem get_set (a : Array ℕ) {i j : ℕ} (v : ℕ) (hj : j < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  rw [getElem!_pos _ j (by simp [hj]), getElem!_pos a j hj]
-  simp only [Array.set!_eq_setIfInBounds]
-  rw [Array.getElem_setIfInBounds hj]
-  by_cases h : j = i
-  · simp [h]
-  · simp [h, Ne.symm h]
 
 variable {N k cnt : ℕ} {actF : ℕ → ℕ → ℕ} {O Pa La Ps W : ℕ → ℕ}
 
@@ -132,7 +126,7 @@ theorem orbRowK_succ (h n j c : ℕ) :
       nIf(Nat.blt w c, orbRowK W Pa La k h n (Nat.succ j) c,
         nIf(bAnd(Nat.beq w c, bAnd(Nat.beq (Pa c) h, Nat.beq (La c) j)),
           orbRowK W Pa La k h n (Nat.succ j) (Nat.succ c), nat_lit 0))) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, MatL.bAnd_eq, Nat.blt_eq, Nat.beq_eq,
+  simp only [KS.QMdlK.strictN_q, nIf_eq, C690.gcBA, Nat.blt_eq, Nat.beq_eq,
     Bool.and_eq_true]
   rfl
 
@@ -160,7 +154,7 @@ theorem orbRunK_succ (fuel h c : ℕ) :
   change nIf(Nat.blt h c,
       strictN (orbRowK W Pa La k h k (nat_lit 0) c) fun c' =>
         nIf(Nat.beq c' (nat_lit 0), nat_lit 0, orbRunK W Pa La k fuel (Nat.succ h) c'), c) = _
-  simp only [MatL.strictN_eq, MatL.nIf_eq, Nat.blt_eq, Nat.beq_eq]
+  simp only [KS.QMdlK.strictN_q, nIf_eq, Nat.blt_eq, Nat.beq_eq]
 
 theorem orbRunK_mono :
     ∀ fuel h c, orbRunK W Pa La k fuel h c ≠ 0 → c ≤ orbRunK W Pa La k fuel h c := by

@@ -121,7 +121,7 @@ theorem mem_L_or_of_block (h37 : Vol2Native.A37ForSQTKCat)
         sup_eq_left.mpr (Subgroup.subgroupOf_mono _ hOT0),
         Subgroup.relIndex_subgroupOf inf_le_right] at h2
       rw [← h2]
-      exact card_sylow_A5_prod (SecB.isSylowTwoOf_map_of_surjective hT0 Ψ hΨs)
+      exact card_sylow_A5_prod (L619.isSylowTwoOf_map_surj hT0 Ψ hΨs)
     have hc2 : 2 ≤ (Subgroup.centralizer ({q} : Set G)).relIndex (pCoreOf 2 (fsuL0 T L)) := by
       have h0 : (Subgroup.centralizer ({q} : Set G)).relIndex (pCoreOf 2 (fsuL0 T L)) ≠ 0 :=
         Subgroup.index_ne_zero_of_finite

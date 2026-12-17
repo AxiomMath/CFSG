@@ -19,9 +19,9 @@ open scoped MatrixGroups commutatorElement
 
 variable {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂]
 
-instance instNormalI₁ (S : Shape Y F₁ F₂) : S.I₁.Normal := normal_I₁ S
+instance instNormalI₁ (S : Shape Y F₁ F₂) : S.I₁.Normal := Shape.normal₁ S
 
-instance instNormalI₂ (S : Shape Y F₁ F₂) : S.I₂.Normal := normal_I₂ S
+instance instNormalI₂ (S : Shape Y F₁ F₂) : S.I₂.Normal := Shape.normal₂ S
 
 theorem isSolvable_quot_of_solvable_I₂ (S : Shape Y F₁ F₂) (h₂ : Group.IsSolvable ↥S.I₂) :
     Group.IsSolvable (Y ⧸ S.I₁) := by
@@ -67,7 +67,7 @@ variable [Finite Y]
 
 theorem pComponent_eq_I₁_of_solvable_I₂ (S : Shape Y F₁ F₂) (hq₁ : CFSG.IsQuasisimple ↥S.I₁)
     (h₂ : Group.IsSolvable ↥S.I₂) {A : Subgroup Y} (hA : CFSG.IsPComponent 2 A) : A = S.I₁ := by
-  have hn₁ := normal_I₁ S
+  have hn₁ := Shape.normal₁ S
   have := isSolvable_quot_of_solvable_I₂ S h₂
   have hperf : Group.IsPerfect ↥A := CatalogueBAlternating.pComponent_perfect hA
   have hnt : Nontrivial ↥A := CatalogueBAlternating.pComponent_nontrivial hA

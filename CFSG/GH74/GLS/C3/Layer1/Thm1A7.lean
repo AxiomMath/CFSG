@@ -31,7 +31,7 @@ theorem b_thm1_A7_any_proved
   have hQ3 : 2 < Nat.card ↥(T ⊓ CxK x K) := by
     rw [hQsyl.card_eq]
     exact h2
-  obtain ⟨S, hS, hTS'⟩ := EvenSporTransfer.exists_isSylowOf_ge (N := (⊤ : Subgroup G)) (A := T)
+  obtain ⟨S, hS, hTS'⟩ := EvenSporTransfer.exists_isSylowOf_ge (K := (⊤ : Subgroup G)) (B := T)
     le_top hT.sylowT.isPGroup
   have hS2 : IsPGroup 2 ↥S := hS.isPGroup
   have hTne : T ≠ S := by

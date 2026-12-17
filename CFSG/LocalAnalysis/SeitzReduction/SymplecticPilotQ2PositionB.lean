@@ -125,7 +125,7 @@ theorem not_normal_neighbour_nsTorusSp_of_facts [Finite K] [CharP K 2] (hset : S
   have hrep : ∀ κ : SpTwoCentral, spRep (K := K) n κ ∈
       perfectCore (centralizer ({spRep n κ} : Set (StatedSp (n + 3) K))) := fun κ => by
     rw [hF3 κ]
-    exact mem_sup_left (spRep_mem_spCoreRadicalTwo κ)
+    exact Subgroup.mem_sup_left (spRep_mem_spCoreRadicalTwo κ)
   obtain ⟨x, z, ⟨hzL, hzLx⟩, hxt, hz1, hzU, hzU', hact⟩ :=
     exists_conj_eq_mul_twoCentral_twoSided_of_rep hset hrep e ht hKt
   have hOut : Group.IsSolvable (Outer L) :=

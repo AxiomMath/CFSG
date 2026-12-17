@@ -4,6 +4,7 @@ public import CFSG.Open.Catalog
 import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,17 +17,6 @@ variable {G : Type} [Group G]
 @[expose] def zIn (P : Subgroup G) : Subgroup G := P ⊓ centralizer (P : Set G)
 
 theorem zIn_le (P : Subgroup G) : zIn P ≤ P := inf_le_left
-
-theorem mem_normalizer_of_conj_le {K : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ K, g * x * g⁻¹ ∈ K) (h2 : ∀ x ∈ K, g⁻¹ * x * g ∈ K) :
-    g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h1 x
-  · intro hx
-    have := h2 _ hx
-    simpa [mul_assoc] using this
 
 theorem normalizer_le_normalizer_zIn (P : Subgroup G) :
     normalizer (P : Set G) ≤ normalizer (zIn P : Set G) := by
@@ -44,7 +34,7 @@ theorem normalizer_le_normalizer_zIn (P : Subgroup G) :
     calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [hc]
       _ = g * x * g⁻¹ * y := by group
-  exact mem_normalizer_of_conj_le (key g hg) (fun x hx => by
+  exact mem_normalizer_of_conj' (key g hg) (fun x hx => by
     simpa using key g⁻¹ (inv_mem hg) x hx)
 
 @[expose, reducible] def IsMaxAbelianIn (P A : Subgroup G) : Prop :=
@@ -54,16 +44,13 @@ theorem thompson_eq_iSup (P : Subgroup G) :
     Open.thompsonSubgroup P = ⨆ (A : Subgroup G) (_ : IsMaxAbelianIn P A), A :=
   sSup_eq_iSup
 
-theorem thompson_le (P : Subgroup G) : Open.thompsonSubgroup P ≤ P :=
-  Open.thompsonSubgroup_le_self P
-
 theorem le_thompson {P A : Subgroup G} (h : IsMaxAbelianIn P A) : A ≤ Open.thompsonSubgroup P := by
   rw [thompson_eq_iSup]
   exact le_iSup_of_le A (le_iSup_of_le h le_rfl)
 
 theorem normalizer_le_normalizer_thompson (P : Subgroup G) :
     normalizer (P : Set G) ≤ normalizer (Open.thompsonSubgroup P : Set G) :=
-  Open.normalizer_le_normalizer_thompsonSubgroup P
+  AGLEmbedding.normalizer_le_normalizer_thompsonSubgroup P
 
 theorem exists_isMaxAbelianIn [Finite G] (P : Subgroup G) : ∃ A, IsMaxAbelianIn P A := by
   obtain ⟨A, ⟨hAP, hAc⟩, hmax⟩ := Set.exists_max_image

@@ -29,14 +29,6 @@ theorem exists_nontrivial_action_of_comm_eq (c3 : Lemma15203Concl T Mc M) :
       _ = r * a := by group
   exact c3.comm_eq.trans hbot
 
-theorem mul_self_eq_one_of_card_two {B : Type*} [Group B] {X : Subgroup B} (hX : Nat.card X = 2) :
-    ∀ x ∈ X, x * x = 1 := by
-  intro x hx
-  have : (⟨x, hx⟩ : X) ^ Nat.card X = 1 := pow_card_eq_one'
-  rw [hX] at this
-  have h2 : x ^ 2 = 1 := by simpa using congrArg Subtype.val this
-  rwa [pow_two] at h2
-
 theorem mul_self_eq_one_of_mem_Tb (h : Data T Mc M)
     (h4 : ¬ 4 ∣ Nat.card (autOn M (V154 T Mc M))) :
     ∀ x ∈ autOn T (V154 T Mc M), x * x = 1 := by
@@ -58,7 +50,7 @@ theorem isY1_Y (h : Data T Mc M) (hK : Ys T Mc M ⊓ (piStar h).ker = ⊥) {n : 
     (hquot : IsSmallQuot152 (yOf152 T Mc M ⊔ rcOf Mc M))
     (hunique : IsUniqueM (yOf152 T Mc M ⊔ T) M) : IsY1 T Mc M (yOf152 T Mc M) :=
   isY1_of_star h le_rfl (T_le_normalizer_yOf T Mc M)
-    (by unfold yOf152; exact (A4.oTwoUpper_oTwoUpper _).symm) hquot hK
+    (by unfold yOf152; exact (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm) hquot hK
     (odd_orderOf_of_inf_ker_bot h h.yOf_le_M hn hK hex) hunique
 
 theorem isSmallQuot_of_Y_three (h : Data T Mc M) (hK : Ys T Mc M ⊓ (piStar h).ker = ⊥)
@@ -93,7 +85,7 @@ theorem exists_Y1_iii (hs : Setting152 T Mc M) (h : Data T Mc M) (h5 : StageLemm
     simpa using congrArg Subtype.val this
   have hact := exists_nontrivial_action_of_comm_eq c3
   exact ⟨yOf152 T Mc M, isY1_Y h hK (by decide) hex
-    (isSmallQuot_of_Y_three h hK hcard3 (mul_self_eq_one_of_card_two hRc2) hact)
+    (isSmallQuot_of_Y_three h hK hcard3 (ClassicalInvolution.mul_self_eq_one_of_natCard_eq_two hRc2) hact)
     (isUniqueM_Y_of_five hs h h5 hK (by decide) hex hact)⟩
 
 theorem exists_Y1_small_three (h : Data T Mc M) (c3 : Lemma15203Concl T Mc M)
@@ -144,7 +136,7 @@ theorem exists_Y1_five (hFr : S152N2.Frobenius20IsSz2) (h : Data T Mc M)
         rw [Nat.card_congr f.toEquiv, Nat.card_eq_fintype_card]
         rfl
       obtain ⟨e'⟩ := quot_dihedral_of_star h h.yOf_le_M hRY (p := 5) (by norm_num) hK hcard5
-        (fun x hx => mul_self_eq_one_of_card_two hTc x (hRT hx)) hact
+        (fun x hx => ClassicalInvolution.mul_self_eq_one_of_natCard_eq_two hTc x (hRT hx)) hact
       exact Or.inr (Or.inl ⟨e'⟩)
     · obtain ⟨f⟩ := hT
       have hTc : Nat.card (autOn T (V154 T Mc M)) = 4 := by
@@ -202,7 +194,7 @@ theorem exists_Y1_five (hFr : S152N2.Frobenius20IsSz2) (h : Data T Mc M)
           · omega
           · exact absurd rfl hR4
         obtain ⟨e'⟩ := quot_dihedral_of_star h h.yOf_le_M hRY (p := 5) (by norm_num) hK hcard5
-          (mul_self_eq_one_of_card_two hRc2) hact
+          (ClassicalInvolution.mul_self_eq_one_of_natCard_eq_two hRc2) hact
         exact Or.inr (Or.inl ⟨e'⟩)
   exact ⟨yOf152 T Mc M, isY1_Y h hK (by decide) hex hquot (c3.unique hYb)⟩
 

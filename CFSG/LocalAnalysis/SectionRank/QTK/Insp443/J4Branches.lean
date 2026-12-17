@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.KGFactJ4M4Card
 public import CFSG.Quasithin.Vol2.KGFactJ4M2Cent
 public import CFSG.Quasithin.EmptyFaithful.ONanJ4ZCentGroup
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4Fac
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,7 +34,7 @@ theorem conclK_of_le_Hj
     eq_of_perfect_normal F.EH F.NE.ge F.comm F.min F.max F.CE hLH hHL hper hne
   subst hLeq
   have hH2 : ¬ IsPGroup 2 ↥CFSG.Sporadic.J4.Hj := fun h2 =>
-    hne (eq_bot_of_perfect_of_isPGroup hper h2)
+    hne (eq_bot_of_perfect_two hper h2)
   have hOE := pCoreOf_eq_of_max F.EH F.NE.ge F.pGroup F.max hH2
   obtain ⟨ψ, hψ, hψk⟩ := F.quot
   have hpc : CFSG.pCore 2 ↥CFSG.Sporadic.J4.Hj = ψ.ker := by
@@ -71,7 +73,7 @@ theorem B0grp_le_of_normal {L : Subgroup G₀} (hLM : L ≤ M2)
     (hML : M2 ≤ Subgroup.normalizer (L : Set G₀)) (hper : ⁅L, L⁆ = L) (hne : L ≠ ⊥) :
     B0grp ≤ L := by
   have hF := j4Facts
-  have : Group.IsPerfect ↥L := ⟨commutator_eq_top_of_perfect hper⟩
+  have : Group.IsPerfect ↥L := ⟨commutator_top_of_perfect hper⟩
   set ρL : ↥L →* Equiv.Perm (Fin 77) := (rho hF).comp (Subgroup.inclusion hLM) with hρL
   have hρLr : ρL.range ≤ Mbar := by
     rw [← range_rho_eq hF]
@@ -80,7 +82,7 @@ theorem B0grp_le_of_normal {L : Subgroup G₀} (hLM : L ≤ M2)
   have hidx : Nat.card ↥Mbar = 2 * Nat.card ↥MbarP := by rw [card_Mbar hF, card_MbarP]
   obtain ⟨-, hcomm, -⟩ := card_eq_two_mul_facts MbarP_le_Mbar hidx
   have hperR : ⁅ρL.range, ρL.range⁆ = ρL.range := by
-    have h1 : commutator ↥L = ⊤ := commutator_eq_top_of_perfect hper
+    have h1 : commutator ↥L = ⊤ := commutator_top_of_perfect hper
     calc ⁅ρL.range, ρL.range⁆ = ⁅(⊤ : Subgroup ↥L).map ρL, (⊤ : Subgroup ↥L).map ρL⁆ := by
           rw [MonoidHom.range_eq_map]
       _ = (⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆).map ρL := (Subgroup.map_commutator _ _ _).symm

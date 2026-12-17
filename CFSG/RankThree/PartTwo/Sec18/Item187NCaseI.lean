@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item187NLayer
 public import CFSG.RankThree.PartTwo.Sec18.Item187NSuz
 public import CFSG.RankThree.PartTwo.Sec18.Item187NGen
 public import CFSG.RankThree.PartTwo.Sec18.Item187NFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -47,14 +49,14 @@ theorem MinCex.false_of_pCore_ne_bot (h186 : Item186H) (hX : MinCex A M H c X)
   have hY := hX.fixedSubgroupOf_sup_eq_top h186 hns
   have hXle := le_sup_centralizer_of_fixedSubgroupOf_sup X (CFSG.Open.pCoreOf 2 (H ⊓ M))
     hX.c_mem_normalizer hX.c_pow_three hX.pCoreOf_le (hX.pCoreOf_le_S h186) hY
-  have hzp := centralizer_singleton_le_normalizer_zpowers c
+  have hzp := ggCentralizer_le_normalizer_zpowers c
   have hCN : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (inSubgroup perfectResidual H : Set G) :=
     hzp.trans (hX.hyp187.2.2 hO)
   have hSN : CFSG.Open.pCoreOf 2 (H ⊓ M) ≤
       Subgroup.normalizer (inSubgroup perfectResidual H : Set G) :=
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 (H ⊓ M)).trans inf_le_left).trans
-      (CFSG.RankThree.PartTwo.Sec18.le_normalizer_inSubgroup_perfectResidual H)
+      (Sec6.le_normalizer_residual H)
   exact hX.not_le (hXle.trans (sup_le (inf_le_right.trans hCN) hSN))
 
 end CFSG.RankThree.PartTwo.Sec18.Item187Proof

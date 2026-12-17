@@ -111,23 +111,11 @@ theorem kleinSubgroup_le_center (hxc : x ∈ Subgroup.center G) (htc : t ∈ Sub
   · exact htc
   · exact Subgroup.mul_mem _ hxc htc
 
-theorem normal_of_le_center {K : Subgroup G} (h : K ≤ Subgroup.center G) : K.Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_center_iff.1 (h hn) g, mul_inv_cancel_right]
-    exact hn⟩
-
 end Generic
 
 section Transport
 
 variable {G G' : Type} [Group G] [Group G']
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
-    [hK : IsElementaryAbelian p K] : IsElementaryAbelian p K' where
-  toIsMulCommutative := ⟨⟨fun a b => e.symm.injective (by
-    rw [map_mul, map_mul]
-    exact hK.toIsMulCommutative.is_comm.comm _ _)⟩⟩
-  exponent_dvd_p := (Monoid.exponent_eq_of_mulEquiv e).symm ▸ IsElementaryAbelian.exponent_dvd_p p K
 
 noncomputable def quotientMapEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
     (N N₀ : Subgroup K) [(N₀.subgroupOf N).Normal]
@@ -156,9 +144,9 @@ theorem HasLayeredTwoShape.of_mulEquiv {H : Subgroup G} {H' : Subgroup G'} (e : 
   have := hN₀.map e.toMonoidHom e.surjective
   refine ⟨N.map e.toMonoidHom, hN.map _ e.surjective, N₀.map e.toMonoidHom,
     hN₀.map _ e.surjective, Subgroup.map_mono hle, ?_, ?_, ?_, ?_, ?_⟩
-  · exact isElementaryAbelian_of_mulEquiv (N₀.equivMapOfInjective e.toMonoidHom e.injective)
+  · exact Quasithin.H13.NQRigid.isElementaryAbelian_congr (N₀.equivMapOfInjective e.toMonoidHom e.injective)
   · rw [Subgroup.card_map_of_injective e.injective, hc₀]
-  · exact isElementaryAbelian_of_mulEquiv (quotientMapEquiv e N N₀)
+  · exact Quasithin.H13.NQRigid.isElementaryAbelian_congr (quotientMapEquiv e N N₀)
   · rw [Subgroup.card_map_of_injective e.injective, hc]
   · exact hP _ _ (QuotientGroup.congr N _ e rfl) hP'
 
@@ -203,7 +191,7 @@ instance normal_NJ : NJ.Normal := by
   infer_instance
 
 instance normal_N0J : N0J.Normal :=
-  normal_of_le_center (kleinSubgroup_le_center xmat_mem_center_Jmat (tJ_mem_center rStar))
+  Subgroup.normal_of_le_center (kleinSubgroup_le_center xmat_mem_center_Jmat (tJ_mem_center rStar))
 
 theorem xJ_ne_tJ : xJ rStar ≠ tJ rStar := by
   intro h

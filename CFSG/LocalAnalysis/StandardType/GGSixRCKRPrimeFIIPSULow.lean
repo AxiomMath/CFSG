@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSUTwo
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5LayerGroup
 public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoMatrixCentralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -53,7 +55,7 @@ private theorem rckRPu2_injective (hF : Nat.card F = (2 ^ f) ^ 2)
     Subfield.charP (CFSG.LieType.Steinberg.fixedSubfield F 2 f) 2
   have hcenter : Subgroup.center (Unitary.SU (unitaryInvolution F 2 f) 2) = ⊥ := by
     obtain ⟨⟨e⟩, -⟩ := CFSG.StandardType.RCSTSU.exists_equiv_sl2 (F := F) (f := f) hF
-    rw [← Subgroup.map_center_eq e, CFSG.Timmesfeld.RankOne.center_SL2_eq_bot,
+    rw [← Subgroup.map_center_eq e, center_sl_eq_bot,
       Subgroup.map_bot]
   exact (MonoidHom.ker_eq_bot_iff φ).mp (le_bot_iff.mp (hφk.trans (le_of_eq hcenter)))
 

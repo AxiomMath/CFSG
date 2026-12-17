@@ -69,7 +69,7 @@ theorem oddCore_eq_bot_of_balanced (hA : ClassicalInvolution.AschbacherProperTwo
     have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.mp (by omega)
     obtain ⟨⟨a, haE⟩, ha⟩ := exists_ne (1 : E)
     exact ⟨a, haE, fun h => ha (Subtype.ext h)⟩
-  have ha2 : orderOf a = 2 := orderOf_eq_two_of_isElemAbelian hEab haE ha1
+  have ha2 : orderOf a = 2 := Sec6SigOdd.orderOf_eq_two_of_mem hEab haE ha1
   have hbot : oddCoreOf (cen a) = ⊥ := by
     refine eq_bot_iff.mpr ?_
     calc oddCoreOf (cen a) ≤ Wsub E := oddCoreOf_cen_le_Wsub haE ha1

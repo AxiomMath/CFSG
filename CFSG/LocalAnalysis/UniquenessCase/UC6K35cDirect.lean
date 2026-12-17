@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3Holds
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ElemAbelianComplement
 public import CFSG.RankThree.PartTwo.Sec14.Item148Solvable
 public import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -51,7 +52,7 @@ theorem isPSolvable_of_k35c_reduced (hTor : CFSG.AGLEmbedding.KFactOneLieTorus) 
       rw [pow_one]
       exact CFSG.AGLEmbedding.card_le_of_isElemAbelian_of_isCyclic_sylow T hcyc hE
     have hge1 : 1 ≤ CFSG.Open.pRank p K :=
-      (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.CyclicOuter.one_le_pRank_of_isPGroup
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot
         hp.out P.isPGroup.to_inf_left hPK).trans
         (CFSG.SectionRank.pRank_mono hp.out.one_lt inf_le_right)
     have hnc : ¬ IsMulCommutative ↥K := fun h => by
@@ -125,12 +126,12 @@ theorem isPSolvable_of_k35c_reduced (hTor : CFSG.AGLEmbedding.KFactOneLieTorus) 
     have hinj : Function.Injective ((MulAut.conjNormal : Y →* MulAut ↥K).subgroupMap N) := by
       intro a b hab
       apply Subtype.ext
-      apply CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.CyclicOuter.conjNormal_injective
+      apply conjNormal_injective_of_centralizer_eq_bot
         K hKC
       exact congrArg Subtype.val hab
     have := hsolA
     have : Group.IsSolvable ↥N := Group.isSolvable_of_isSolvable_injective hinj
-    exact CFSG.RankThree.PartTwo.Sec14.isPSolvable_of_isSolvable hp.out inferInstance
+    exact HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable hp.out inferInstance
 
 end Reduced
 

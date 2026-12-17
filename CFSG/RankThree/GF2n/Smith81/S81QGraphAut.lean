@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81QGraphRoot
 public import CFSG.RankThree.GF2n.Smith81.S81QGen
 public import CFSG.RankThree.GF2n.Smith81.S81G2D6
+import CFSG.Shared.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
 
 public noncomputable section
 
@@ -56,7 +57,7 @@ theorem spinEquivEAut0_x {γ : Fin 6 → ℤ} (hγ : γ ∈ roots (isFiniteType_
     rw [coe_perpLeviEquivLam]
     change ((e7Psi K (EPilot.pinnedElt .E7 (E7Pilot.d6Embed γ) c) : ↥(e7Data_valid.minGroup K)) :
       (Module.End K (V K))ˣ) = _
-    rw [e7Psi_pinnedElt' hβR c]
+    rw [GF2Type.SmithTypeE.E8.e7Psi_pinnedElt hβR c]
     rfl
   change Induces (xuWUnit hβ c) ((perpLeviEquivLam K ⟨E7Pilot.d6LeviPar K γ c,
       E7Pilot.d6LeviPar_mem_perpLevi hγ c⟩ : ↥(Lam K)) : (Module.End K (V K))ˣ)

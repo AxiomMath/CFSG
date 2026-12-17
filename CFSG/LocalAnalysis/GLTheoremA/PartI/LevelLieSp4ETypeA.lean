@@ -33,18 +33,11 @@ theorem planeMat_pair_mul (A B : Matrix (Fin 2) (Fin 2) K) :
   funext k
   fin_cases k <;> simp
 
-omit [CharP K 2] in
-theorem planeMat_one_pair : planeMat ![(1 : Matrix (Fin 2) (Fin 2) K), 1] = 1 := by
-  rw [planeMat_one]
-  congr 1
-  funext k
-  fin_cases k <;> rfl
-
 @[expose] def iotaU (X : GL (Fin 2) K) : GL Ix K :=
   ⟨planeMat ![(X : Matrix (Fin 2) (Fin 2) K), 1],
     planeMat ![((X⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K), 1],
-    by rw [planeMat_pair_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, planeMat_one_pair],
-    by rw [planeMat_pair_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, planeMat_one_pair]⟩
+    by rw [planeMat_pair_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, RankThreeTheoremC.TenNineOneThree.Sp48.planeMat_one_one],
+    by rw [planeMat_pair_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, RankThreeTheoremC.TenNineOneThree.Sp48.planeMat_one_one]⟩
 
 omit [CharP K 2] in
 theorem iotaU_mem {X : GL (Fin 2) K} (hX : X ∈ StatedSL 2 K) : iotaU X ∈ StatedSp 2 K := by
@@ -61,7 +54,7 @@ theorem iotaU_mem {X : GL (Fin 2) K} (hX : X ∈ StatedSL 2 K) : iotaU X ∈ Sta
   toFun X := ⟨iotaU (X : GL (Fin 2) K), iotaU_mem X.2⟩
   map_one' := Subtype.ext (Units.ext (by
     show planeMat ![((1 : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K), 1] = 1
-    rw [Units.val_one, planeMat_one_pair]))
+    rw [Units.val_one, RankThreeTheoremC.TenNineOneThree.Sp48.planeMat_one_one]))
   map_mul' X Y := by
     apply Subtype.ext
     apply Units.ext

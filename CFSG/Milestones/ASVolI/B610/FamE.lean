@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.B610.FamD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

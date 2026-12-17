@@ -87,7 +87,7 @@ theorem ιH_conjMH (m : G) (hm : m ∈ S.M) (c : S.MH H hQH) :
     change S.ιH H hQH (c * x * c⁻¹) ∈ S.QG
     rw [map_mul, map_mul, map_inv]
     exact S.conj_mem_QG (S.ιH_mem_M H hQH c) hx⟩
-  extraspecial := isExtraspecialPGroup_of_mulEquiv (S.QHEquiv H hQH).symm S.extraspecial
+  extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (S.QHEquiv H hQH).symm S.extraspecial
   centralizer_le := by
     intro c hc
     change S.ιH H hQH c ∈ S.QG

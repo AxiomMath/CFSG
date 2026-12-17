@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL86a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -21,13 +25,6 @@ theorem X6_eq {G : Type} [Group G] (v t w₁ : G) (X₁ : Subgroup G) :
   show cjL w₁ (cjL v (XB t X₁)) = _
   rw [cjL_cjL]
 
-theorem zpowers_comm' {G : Type} [Group G] {y₀ y₂ : G} (h : y₀ * y₂ = y₂ * y₀) :
-    ∀ a ∈ zpowers y₀, ∀ b ∈ zpowers y₂, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact (Commute.zpow_zpow (show Commute y₀ y₂ from h) i j).eq
-
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K₁ K₂ H : Subgroup G}
   {t u w₁ v : G} {X₁ Y : Subgroup G}
 
@@ -47,7 +44,7 @@ theorem Cfg2.K1_inf_K2_sq (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
   have hz : x ∈ zpowers z := by
     rw [← c.hc.cen₁]
     exact Subgroup.mem_map.mpr ⟨_, hmem, rfl⟩
-  rcases mem_zpowers_of_sq_eq_one c.z_sq hz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.z_sq hz with h | h
   · rw [h]; simp
   · rw [h]; exact c.z_sq
 
@@ -103,7 +100,7 @@ theorem Cfg2.invSyl_K1 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {D : Subgr
     have hx' : x ∈ D ⊓ K₂ := ⟨hx.1, c.X2_le_K2 hx.2⟩
     rw [h0] at hx'; exact hx'
   have hR_card : Nat.card ↥(D ⊔ XB t X₁ : Subgroup G) = 25 := by
-    rw [card_sup_of_commute_disjoint hcomm hdisj, hcard, c.card_X2]
+    rw [card_sup_eq_mul hcomm hdisj, hcard, c.card_X2]
   have hRC : D ⊔ XB t X₁ ≤ centralizer ({z} : Set G) := by
     refine sup_le (fun a ha => ?_) (fun a ha => ?_)
     · rw [Subgroup.mem_centralizer_singleton_iff]
@@ -131,8 +128,8 @@ theorem Cfg2.invSyl_K1 (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {D : Subgr
   have hDw : D = cjL w (cjL w⁻¹ D) := by rw [cjL_cjL, mul_inv_cancel, cjL_one]
   rcases c.b82.X_inv_sub _ hle hcard' hH' with h | h
   ·
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_commute (A := zpowers w₁) (B := zpowers w₂)
-      (zpowers_comm' c.w₁_w₂_comm)).mp hw
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_forall_commute (A := zpowers w₁) (C := zpowers w₂)
+      (zpowers_commute c.w₁_w₂_comm)).mp hw
     have hbK : b ∈ K₂ := by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact zpow_mem c.w₂_mem k

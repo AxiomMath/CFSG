@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6ElevenTwo
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch6Inputs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,24 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_maximal_centralizer_not_le {V M U : Subgroup G} (hUV : U ≤ V)
-    (hCU : ¬ Subgroup.centralizer (U : Set G) ≤ M) :
-    ∃ U₂ : Subgroup G, U ≤ U₂ ∧ U₂ ≤ V ∧ ¬ Subgroup.centralizer (U₂ : Set G) ≤ M ∧
-      ∀ W : Subgroup G, U₂ ≤ W → W ≤ V → ¬ Subgroup.centralizer (W : Set G) ≤ M → W = U₂ := by
-  classical
-  let P : ℕ → Prop := fun n => ∃ W : Subgroup G, U ≤ W ∧ W ≤ V ∧
-    ¬ Subgroup.centralizer (W : Set G) ≤ M ∧ Nat.card W = n
-  obtain ⟨U₂, hUU₂, hU₂V, hCU₂, hc⟩ :=
-    Nat.findGreatest_spec (P := P) (Subgroup.card_le_card_group U) ⟨U, le_rfl, hUV, hCU, rfl⟩
-  refine ⟨U₂, hUU₂, hU₂V, hCU₂, fun W hW hWV hCW => ?_⟩
-  have h1 : Nat.card W ≤ Nat.findGreatest P (Nat.card G) :=
-    Nat.le_findGreatest (Subgroup.card_le_card_group W) ⟨W, hUU₂.trans hW, hWV, hCW, rfl⟩
-  exact (Subgroup.eq_of_le_of_card_ge hW (by rw [hc]; exact h1)).symm
-
-omit [Finite G] in
-theorem twoPrimeResidual_le_self' (X : Subgroup G) : twoPrimeResidual X ≤ X :=
-  iInf₂_le X ⟨le_rfl, Subgroup.le_normalizer, by rw [Subgroup.relIndex_self]; norm_num⟩
-
 theorem e6_12
     (hComp : E611ComponentCase) {T M V U : Subgroup G} (h : HypE61 T M V) (hU1 : U ≠ ⊥)
     (hUV : U ≤ V)
@@ -39,7 +22,7 @@ theorem e6_12
     (∃ U₁ : Subgroup G, U ≤ U₁ ∧ U₁ ≤ V ∧ E3.mQuot V U₁ = 1 ∧
       ¬ Subgroup.centralizer (U₁ : Set G) ≤ M) ∧ E3.rParam V = 1 := by
   have hV2 : IsPGroup 2 V := h.isPGroup_V
-  obtain ⟨U₁, hUU₁, hU₁V, hCU₁, hmax₁⟩ := exists_maximal_centralizer_not_le hUV hCU
+  obtain ⟨U₁, hUU₁, hU₁V, hCU₁, hmax₁⟩ := exists_maximal_centralizer hUV hCU
   have hmax : ∀ W : Subgroup G, U₁ < W → W ≤ V → Subgroup.centralizer (W : Set G) ≤ M := by
     intro W hW hWV
     by_contra hCW
@@ -49,7 +32,7 @@ theorem e6_12
       (inf_le_inf_left M (Subgroup.centralizer_le hU₁V))
   have hU₁1 : U₁ ≠ ⊥ := fun h0 => hU1 (le_bot_iff.1 (h0 ▸ hUU₁))
   have hΓ : U₁ ∈ gammaE64 V M :=
-    ⟨hU₁V, hU₁1, hCU₁, (twoPrimeResidual_le_self' _).trans hCM₁.le⟩
+    ⟨hU₁V, hU₁1, hCU₁, (E68Proof.twoPrimeResidual_le_self _).trans hCM₁.le⟩
   have hU₁ne : U₁ ≠ V := by
     rintro rfl
     exact hCU₁ h.centralizer_le

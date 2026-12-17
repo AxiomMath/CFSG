@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Widths1112.Co2Module.EnumInputs
 import Certificates.Kernel.Co2Span.Checks
 import CFSG.Certificates.Kernel.Co2Span.Peel
 public import CFSG.Sporadic.HS.SmallF2Spec
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,18 +13,16 @@ namespace CertificateChecks.KernelCo2Span
 open CFSG.KC.Co2Span CFSG.KC.Co2InvS CFSG.KC.Co2Smith CFSG.KC.Co2Syl CFSG.KC.TabMatGrp CFSG.GF2W1112
   CFSG.GF2Type.Widths1112.Co2Module CFSG.Sporadic.SmallF2 Matrix
 
-private theorem nat_of_beq {a b : Nat} (h : (a == b) = true) : a = b := beq_iff_eq.1 h
-
 private theorem hYZ (k : Fin 3) : uXOf 1 (iY k) = MatP 22 (D.YP.getD k.val 0) ∧
     uXOf 1 (iZ k) = MatP 22 (D.ZP.getD k.val 0) := by
   have h := allN_iff.1 ch38960yz k.val k.isLt
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  rw [xPackS, strictN_eq', strictN_eq'] at h1 h2
+  rw [xPackS, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq] at h1 h2
   refine ⟨?_, ?_⟩
-  · rw [uXOf_one_eq, ← nat_of_beq h1]
+  · rw [uXOf_one_eq, ← CFSG.beq_nat h1]
     rfl
-  · rw [uXOf_one_eq, ← nat_of_beq h2]
+  · rw [uXOf_one_eq, ← CFSG.beq_nat h2]
     rfl
 
 private theorem hB (i : Nat) (hi : i < 11) :
@@ -76,11 +75,11 @@ private theorem hX (c : Nat) (hc : c < 16) :
   have h := allN_iff.1 ch38961x c hc
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  rw [xPackS, strictN_eq', strictN_eq'] at h1 h2
+  rw [xPackS, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq] at h1 h2
   refine ⟨?_, ?_⟩
-  · rw [uXOf_eq, ← nat_of_beq h1]
+  · rw [uXOf_eq, ← CFSG.beq_nat h1]
     rfl
-  · rw [uXOf_eq, ← nat_of_beq h2]
+  · rw [uXOf_eq, ← CFSG.beq_nat h2]
     rfl
 
 private theorem tw_getD : ∀ j : Fin 8, w12UTauWords.toList.getD j.val [] =
@@ -149,9 +148,9 @@ theorem enum38961 : ∀ (c : Fin 11 → ZMod 2) (θ : Fin 2 → Matrix (Fin 2) (
   have hlq : D.QP.length = 6 := by decide
   have hn6 : n < 6 := hlq ▸ hn
   have hq := allN_iff.1 ch38961q n hn6
-  rw [xPackS, strictN_eq', strictN_eq'] at hq
+  rw [xPackS, CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq] at hq
   have hQS : MatP 22 (D.QP[n]) = Qfin (thetaCode (w12USCodes.getD n 0)) := by
-    rw [Qfin_eq, nat_of_beq hq, List.getD_eq_getElem _ 0 hn]
+    rw [Qfin_eq, CFSG.beq_nat hq, List.getD_eq_getElem _ 0 hn]
     rfl
   have hX01 : MatP 22 (D.XC0.getD 9 0) = uX0 0 := by
     rw [← (hX 9 (by norm_num)).1]

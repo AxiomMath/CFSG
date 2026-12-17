@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.LeviSec
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.Rep
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -20,11 +21,11 @@ theorem lt_dMinDeg_of_nParam_of
     n + 1 < PartTwo.dMinDeg ↥L := by
   obtain ⟨T, _, _, hTL, hT⟩ := exists_leviData_sec hSz hPL hN hn
   have := hT.simple
-  have := nontrivial_of_isQuasisimple hL
+  have := CGT.Foote82.nontrivial_of_isQuasisimple_inh hL
   suffices h : n + 2 ≤ PartTwo.dMinDeg ↥L by omega
   apply le_dMinDeg
   intro d f hf
-  have hnot : ¬ Group.IsSolvable T := not_isSolvable_of_isSimpleGroup hT.nonab
+  have hnot : ¬ Group.IsSolvable T := q_not_solvable_of_simple hT.nonab
   have hTL' : IsSec T ↥L :=
     isSec_trans hTL (isSec_of_surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
       (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L)))
@@ -34,7 +35,7 @@ theorem lt_dMinDeg_of_nParam_of
   obtain ⟨m, hm2, -, ⟨t, ht⟩, -⟩ := hT.bound
   obtain ⟨s, hs⟩ := exists_orderOf_eq_of_isSec hTS t
   obtain ⟨g, hg⟩ := exists_orderOf_eq_of_quotient hL (QuotientGroup.mk' (Subgroup.center ↥L))
-    (QuotientGroup.mk'_surjective _) (center_quotient_center_eq_bot hL) f hf s
+    (QuotientGroup.mk'_surjective _) (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hL) f hf s
   have hd := ht d g (hg.trans hs)
   nlinarith
 

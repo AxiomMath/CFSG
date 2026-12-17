@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SixThreeShort
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
 public import CFSG.CGT.PushingUp.CampbellPair
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -15,17 +17,6 @@ open scoped commutatorElement Pointwise
 namespace SixThree
 
 variable {G : Type} [Group G]
-
-theorem exists_orderOf_two_of_ne_bot [Finite G] {Z : Subgroup G} (hZ : IsPGroup 2 Z)
-    (hne : Z ≠ ⊥) : ∃ z ∈ Z, orderOf z = 2 := by
-  have : Nontrivial Z := (Subgroup.nontrivial_iff_ne_bot Z).mpr hne
-  obtain ⟨n, hn, hcard⟩ := hZ.nontrivial_iff_card.mp inferInstance
-  have h2 : 2 ∣ Nat.card Z := by
-    rw [hcard]
-    exact dvd_pow_self 2 (Nat.pos_iff_ne_zero.mp hn)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Z) 2 h2
-  exact ⟨x, x.2, by rw [← hx, Subgroup.orderOf_coe]⟩
 
 theorem normal_omegaOneCenterIn (Q : Subgroup G) [Q.Normal] : (omegaOneCenterIn Q).Normal := by
   refine ⟨fun z hz g => ?_⟩
@@ -133,7 +124,7 @@ theorem not_le_centralizer_omegaOneCenterIn [Finite G] {Y Q : Subgroup G} [Q.Nor
     have : (x : ↥Q).1 ∈ U₁ ⊓ Subgroup.centralizer (Q : Set G) := ⟨hxU, hxc⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact Subtype.ext (Subtype.ext this)
-  obtain ⟨z, hzmem, hz2⟩ := exists_orderOf_two_of_ne_bot (hQ2.to_le ((inf_le_left).trans hU₁Q))
+  obtain ⟨z, hzmem, hz2⟩ := exists_orderOf_eq_two_of_isPGroup (hQ2.to_le ((inf_le_left).trans hU₁Q))
     hZne
   have hzU : z ∈ U₁ := (Subgroup.mem_inf.mp hzmem).1
   have hzc : z ∈ Subgroup.centralizer (Q : Set G) := (Subgroup.mem_inf.mp hzmem).2
@@ -182,7 +173,7 @@ theorem step_two [Finite G] {Y Q : Subgroup G} [Q.Normal] (hY : IsShortGroup ↥
     rw [Subgroup.normalizer_eq_top (omegaOneCenterIn Q)]
     exact le_top
   have hVle : ⁅omegaOneCenterIn Q, Y⁆ ≤ oTwoIn Y :=
-    ((Subgroup.commutator_mono hVQ le_rfl).trans hQU.le).trans (U_le_oTwoIn Y)
+    ((Subgroup.commutator_mono hVQ le_rfl).trans hQU.le).trans (commutator_oTwoIn_le Y)
   have hVne : ⁅omegaOneCenterIn Q, Y⁆ ≠ ⊥ := by
     intro h
     apply hnot

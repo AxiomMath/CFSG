@@ -36,21 +36,5 @@ theorem map_oPrimeResidualOf_le {X X' : Type*} [Group X] [Group X'] (f : X →* 
     exact mem_oPrimeResidualOf_of_two_element ⟨v, hv, rfl⟩ ⟨k, by rw [← map_pow, hv2, map_one]⟩
   exact hle hr
 
-theorem mem_normalizer_of_map_conj_eq {X : Type*} [Group X] {K : Subgroup X} {x : X}
-    (h : K.map (MulAut.conj x).toMonoidHom = K) : x ∈ normalizer (K : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨k, hk, hke⟩ := hy
-    have : k = y := by
-      have : x * k * x⁻¹ = x * y * x⁻¹ := hke
-      simpa using this
-    rw [← this]; exact hk
-
 
 end CFSG.GH74.GLS.Balance

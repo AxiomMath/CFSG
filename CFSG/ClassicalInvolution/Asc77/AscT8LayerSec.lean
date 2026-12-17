@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8LayerRes
 public import CFSG.ClassicalInvolution.Asc77.AscE184OddQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem hypOmegaMod_restrict_of {𝔏 : Set (Subgroup G)} {H : Subgroup G}
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1, h2⟩ := h4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf H ⊓ J.subgroupOf H) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩

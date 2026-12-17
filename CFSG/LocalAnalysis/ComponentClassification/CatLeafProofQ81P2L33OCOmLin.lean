@@ -140,10 +140,10 @@ theorem omWit_field_orth [Finite K] (hK : ringChar K ≠ 2) [FiniteDimensional K
   refine omWit_of_centralizer hS hSo (e.symm.toMonoidHom.comp (ψ.codRestrict _ hψ))
     slQuatI_pow_four fun a h => hψs (algebraMap K E a) (LinearMap.ext fun x => ?_)
   have h1 := LinearMap.congr_fun h x
-  simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply] at h1
+  simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply] at h1
   change (e.symm _).val.val x = a • x at h1
   rw [he] at h1
-  simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply, algebraMap_smul]
+  simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply, algebraMap_smul]
   exact h1
 
 theorem omWit_field_unitary [Finite K] (hK : ringChar K ≠ 2) [FiniteDimensional K V] {E : Type}
@@ -198,7 +198,7 @@ theorem omWit_field_unitary [Finite K] (hK : ringChar K ≠ 2) [FiniteDimensiona
   have h1 : Matrix.toLin ob' ob' ((N (slQuatI K)).map φ) = φ a • (1 : Module.End E V) := by
     refine LinearMap.ext fun x => ?_
     have h2 := LinearMap.congr_fun ha x
-    simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply] at h2
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply] at h2
     change (e.symm _).val.val x = a • x at h2
     rw [he] at h2
     rw [← hψ, LinearMap.smul_apply, one_apply_eq_self, algebraMap_smul]

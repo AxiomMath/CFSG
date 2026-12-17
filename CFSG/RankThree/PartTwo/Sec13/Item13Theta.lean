@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 public import CFSG.RankThree.PartTwo.Sec13.Steps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,21 +17,16 @@ section Theta
 variable {G : Type} [Group G] [Finite G] {c : G} {L A : Subgroup G}
 
 omit [Finite G] in
-theorem centralizer_singleton_eq_zpowers (c : G) :
-    Subgroup.centralizer ({c} : Set G) = Subgroup.centralizer (Subgroup.zpowers c : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
 theorem centralizer_le_normalizer_zpowers (c : G) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  rw [centralizer_singleton_eq_zpowers]
+  rw [y10xA_centralizer_singleton_eq]
   exact Subgroup.centralizer_le_normalizer _
 
 omit [Finite G] in
 theorem centralizer_normal_in_normalizer_zpowers (c : G) :
     ((Subgroup.centralizer ({c} : Set G)).subgroupOf
       (Subgroup.normalizer (Subgroup.zpowers c : Set G))).Normal := by
-  rw [centralizer_singleton_eq_zpowers]
+  rw [y10xA_centralizer_singleton_eq]
   infer_instance
 
 theorem subgroupOf_normalizer_mem_thetaComponents (hL : L ∈ thetaComponentsAt 3 c) :

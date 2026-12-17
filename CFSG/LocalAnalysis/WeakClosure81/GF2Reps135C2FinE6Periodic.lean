@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.BinRep
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OffenderUnits
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDensity
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Normalizer
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

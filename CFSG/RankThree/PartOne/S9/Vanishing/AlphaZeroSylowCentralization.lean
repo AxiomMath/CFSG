@@ -7,6 +7,8 @@ import CFSG.RankThree.GroupTheory.SteinbergBYAlphaCentralizerTransfer
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Dihedral.OriginalSylowControl
 
 public section
 
@@ -28,7 +30,7 @@ theorem commutator_pCore_centralizer_eq_bot {p : ℕ} (hp : p.Prime) {A : Subgro
   have := hA
   set V := inSubgroup (pCore 2) (Subgroup.centralizer ({a} : Set G)) with hV
   have hVa : V ≤ Subgroup.centralizer (Subgroup.zpowers a : Set G) := by
-    rw [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [← centralizer_singleton_eq_centralizer_zpowers]
     exact SteinbergBY.inSubgroup_pCore_le 2 _
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro v hv
@@ -71,9 +73,9 @@ theorem alphaZeroSylowCentralization_of (hUAV : SectionNineUniformAlphaVerificat
   set θ := inSubgroup (aschbacherSolvableCore p) H with hθ
   have hcA : ∀ x ∈ A, x ∈ H := fun x hx =>
     Subgroup.centralizer_le_normalizer _ (by
-      rw [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
+      rw [← centralizer_singleton_eq_centralizer_zpowers,
         Subgroup.mem_centralizer_singleton_iff]
-      exact Vanish.mul_comm_of_isElementaryAbelian hA hx hc)
+      exact Quasithin.SteinbergBT.commute_of_isElementaryAbelian hA hx hc)
   have hAθ : A ≤ Subgroup.normalizer (θ : Set G) := fun x hx =>
     Vanish.le_normalizer_inSubgroup_aschbacherSolvableCore p H (hcA x hx)
   have hθcop : Nat.Coprime p (Nat.card θ) :=
@@ -81,7 +83,7 @@ theorem alphaZeroSylowCentralization_of (hUAV : SectionNineUniformAlphaVerificat
       (Vanish.not_dvd_card_inSubgroup_aschbacherSolvableCore hp H)
   obtain ⟨T, hT, hAT⟩ := DihedralBlueprint.normalized_exists_sylow p 2 hp Nat.prime_two A θ hAp
     hAθ hθcop
-  have hTS : IsSylowOf 2 T θ := Vanish.isSylowOf_of_isSylowIn hT
+  have hTS : IsSylowOf 2 T θ := Extract.isSylowOf_of_isSylowIn hT
   refine ⟨T, hTS, ?_⟩
   rcases hS2A G p hS A hA hAcard c hc hc1 T hTS hAT with h1 | ⟨-, -, a, ha, ha1, hne⟩ |
     ⟨h7, q, hq, hq7, hrank⟩

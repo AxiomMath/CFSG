@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25W7
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,10 +40,6 @@ theorem blockMat_mulVec_right (p q : Fin (m + 1 + 1) ⊕ Fin (m + 1 + 1)) (hpq :
   · by_cases hrq : r = q
     · subst hrq; simp [blockMat, hrp]
     · simp [blockMat, hrp, hrq, Matrix.one_apply]
-
-theorem neg_one_mul_neg_one_sl2 : (-1 : SL(2, F)) * (-1) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem exists_rotation (u w : Fin (m + 1 + 1) ⊕ Fin (m + 1 + 1) → F) (huw : form u w = 1)
     (g₁ : SL(2, F)) :

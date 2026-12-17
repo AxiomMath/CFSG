@@ -30,7 +30,6 @@ public import CFSG.Sporadic.Schreier.Co1ThreeLocalInputs
 public import Certificates.Data.CFSGNative.Co1.Data
 public import Certificates.Certificate10070
 public import CFSG.Sporadic.Co1.Module.TwoBFrameInputs
-public import CFSG.Sporadic.Co1Block.TwoBCheck
 public import Certificates.Kernel.Co1B.Tri2045
 
 public noncomputable section
@@ -60,20 +59,15 @@ theorem twoB_tri_parts :
         (conjArr (Native.triPerm twoBTab twoBTris r) twoBXArr) = true ∧
       siftA 1365 (rawLevels 1365 twoBStrong twoBChainBase.toArray) twoBChainBase.toArray 0
         (conjArr (Native.triPerm twoBTab twoBTris r) twoBYArr) = true := by
-  have h := twoB_tri_check
+  have h := CertificateChecks.KernelCo1B.Tri2045.twoB_tri_check
   simp only [twoBTriCheckOf, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩ :=
     h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13,
     fun r hr => ⟨(h14 r hr).1.1, (h14 r hr).1.2, (h14 r hr).2⟩⟩
 
-theorem twoBTris_length : twoBTris.length = 1365 := by
-  have h := twoB_tri_parts.1
-  simp only [Native.trisOK, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1.1
-
 theorem triP_mem {k : ℕ} (hk : k < 1365) : triP k ∈ twoBTris := by
-  rw [triP, getElem!_pos twoBTris k (by rw [twoBTris_length]; exact hk)]
+  rw [triP, getElem!_pos twoBTris k (by rw [CertificateChecks.KernelCo1B.Tri2045.tris_len]; exact hk)]
   exact List.getElem_mem _
 
 theorem tri_vec_lt
@@ -104,19 +98,11 @@ theorem tab_tri
   have hmem : (triP k, k) ∈ twoBTris.zipIdx := by
     rw [List.mem_zipIdx_iff_getElem?]
     show twoBTris[k]? = some twoBTris[k]!
-    rw [getElem!_pos twoBTris k (by rw [twoBTris_length]; exact hk)]
+    rw [getElem!_pos twoBTris k (by rw [CertificateChecks.KernelCo1B.Tri2045.tris_len]; exact hk)]
     exact List.getElem?_eq_getElem _
   obtain ⟨⟨h1, h2⟩, h3⟩ := h _ hmem
   rcases inTriN_iff.1 hx with rfl | rfl | rfl
   exacts [h1, h2, h3]
-
-theorem inTri_unique
-    {v : Vec24} {k k' : ℕ} (hk : k < 1365) (hk' : k' < 1365) (h : InTri v k)
-    (h' : InTri v k') : k = k' := by
-  obtain ⟨x, hx, rfl⟩ := h
-  obtain ⟨x', hx', he⟩ := h'
-  have hxx : x = x' := toVecD_injective (tri_vec_lt hk hx) (tri_vec_lt hk' hx') he
-  rw [← tab_tri hk hx, ← tab_tri hk' hx', hxx]
 
 theorem triPres_of_rep
     {M : CFSG.Sporadic.Co1Schreier.Native.Rows} {g : GL24} (hM : MRep M g)
@@ -152,7 +138,7 @@ theorem triPres_of_mem
   induction hg' using Submonoid.closure_induction with
   | mem x hx =>
     obtain ⟨r, hr, hrx⟩ :=
-      forall₂_mem_left (rep_brayElts rep_A₁ (centCheck_parts twoB_cent_check).1) hx
+      forall₂_mem_left (rep_brayElts rep_A₁ (centCheck_parts CertificateChecks.KernelCo1B.Cent2045.twoB_cent_check).1) hx
     intro k hk
     have h := triPres_of_rep hrx (twoB_tri_parts.2.2.1 r hr) hk
     exact ⟨_, h.1, h.2⟩
@@ -183,7 +169,7 @@ theorem triAct_eq
     {c : C₁} {k k' : Fin 1365}
     (h : InTri ((((c : GA) : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ triV k) k') :
     triAct c k = k' :=
-  Fin.ext (inTri_unique (triAct c k).2 k'.2 (triAct_spec c k _ (triV_mem k)) h)
+  Fin.ext (CertificateChecks.KernelCo1B.Tri2045.inTri_unique' (triAct c k).2 k'.2 (triAct_spec c k _ (triV_mem k)) h)
 
 @[expose, instance_reducible] def triMulAction :
     MulAction C₁ (Fin 1365) where
@@ -223,7 +209,7 @@ theorem rep_triHom
     Rep 1365 (Native.triPerm twoBTab twoBTris M) (triHom c) := by
   intro k
   have h := triPres_of_rep hM hok k.2
-  have hk : (k : ℕ) < twoBTris.length := by rw [twoBTris_length]; exact k.2
+  have hk : (k : ℕ) < twoBTris.length := by rw [CertificateChecks.KernelCo1B.Tri2045.tris_len]; exact k.2
   rw [triHom_apply, triAct_eq (k' := ⟨_, h.1⟩) (h.2 _ (triV_mem k))]
   simp only [Native.triPerm, List.getElem!_toArray, triP]
   rw [getElem!_pos _ _ (by simpa using hk), List.getElem_map, getElem!_pos twoBTris _ hk]
@@ -239,7 +225,7 @@ theorem twoBD₂_mem
 theorem rep_d₂C
     (j : ℕ) : MRep ((CFSG.Sporadic.Co1Schreier.Native.dag twoBBm twoBD2).1.getD j
     CFSG.Sporadic.Co1Schreier.Native.one) ((d₂C j : GA) : GL24) :=
-  getD_rep (rep_strongDag rep_A₁ twoB_cent_check) MRep.one j
+  getD_rep (rep_strongDag rep_A₁ CertificateChecks.KernelCo1B.Cent2045.twoB_cent_check) MRep.one j
 
 theorem rep_x :
     Rep 1365 twoBXArr (triHom (d₂C twoBXY.1)) :=

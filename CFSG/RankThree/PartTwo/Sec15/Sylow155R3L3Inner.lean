@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec12.Hering129GMod9Mat
 import CFSG.RankThree.PartTwo.Sec12.Hering129LSL3
 import CFSG.RankThree.PartTwo.Sec15.ONanKS1424Model
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -100,7 +102,7 @@ theorem false_of_five_torus (hK : Sec4.PiField true 2 f K) (h5 : 5 ∣ 2 ^ f - 1
     have hM' : M = 1 := congrArg Subtype.val hmem
     exact hM1 (Subtype.ext hM')
   · intro x hx
-    apply Sec4.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hx' := Subgroup.mem_subgroupOf.mp hx
     have hD := fun i j (hij : i ≠ j) => offDiag_of_mem_fiveTorus hx' hij
@@ -137,7 +139,7 @@ theorem false_of_inner_linear (hK : Sec4.PiField true 2 f K) (hq : Sec4.ModThree
     {V U : Subgroup (MulAut (Sec4.slPi true 3 (2 ^ f) K))} (h : Res3Datum c g V U)
     {j : Sec4.slPi true 3 (2 ^ f) K} (hj : MulAut.conj j = c) : False := by
   obtain ⟨hj3, hjz⟩ := h.inner_pow_three_of_conj hj
-  have hf : Even f := even_exponent_of_two_pow_mod_three_one hq
+  have hf : Even f := even_of_two_pow_mod_three_eq_one hq
   have hf2 : 2 ≤ f := by
     obtain ⟨m, hm⟩ := hf
     have := hK.one_le

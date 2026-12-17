@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.L3FUnitaryFaith
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +34,7 @@ theorem lineU_ker [Finite K] (h3 : (3 : K) ≠ 0) (hQ : p ^ f % 3 = 2) (hq : 2 <
     have hl : unitaryProj h 3 (suConj h H g) ∈ lineU h h₀ hbar H :=
       (mem_lineU_iff h h₀ hbar).2 ⟨g, hg, rfl⟩
     have h1 := hfix _ hl
-    rw [MulAut.mul_apply, zpow_apply_eq_of_fixes (fieldLineU_fixes_lineU h h₀ hbar hq hk hl) a]
+    rw [MulAut.mul_apply, zpow_fix_of (fieldLineU_fixes_lineU h h₀ hbar hq hk hl) a]
       at h1
     exact h1
   rw [hb1, one_mul]

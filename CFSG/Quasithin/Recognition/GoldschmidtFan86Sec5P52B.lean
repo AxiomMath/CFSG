@@ -115,7 +115,7 @@ theorem relIndex_chain {v : ℕ → V} (hadj : ∀ j, Γ.Adj (v j) (v (j + 1)))
       calc (nbrStab Γ G (v k)).relIndex (nbrStab Γ G (v 0) ⊓ MulAction.stabilizer G (v k))
           ≤ (nbrStab Γ G (v k)).relIndex
             (MulAction.stabilizer G (v k) ⊓ MulAction.stabilizer G (v (k - 1))) :=
-            Subgroup.relIndex_le_of_le_right hSE (relIndex_ne_zero_of_finite _ _)
+            Subgroup.relIndex_le_of_le_right hSE (MS93.S512L.relIndex_ne_zero_of_finite _ _)
         _ ≤ f k := hf k hk (by omega)
     have := ih (by omega)
     rw [← hmul, Finset.prod_Ico_succ_top hk]

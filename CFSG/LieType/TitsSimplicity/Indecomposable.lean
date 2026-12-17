@@ -21,9 +21,9 @@ theorem isIndecomposable_iff {A : Matrix ι ι ℤ} :
   · intro h S hS
     by_contra hne
     rw [not_or] at hne
-    refine h ⟨S, Sᶜ, Finset.nonempty_iff_ne_empty.2 hne.1, ?_, disjoint_compl_right,
+    refine h ⟨S, Sᶜ, Finset.ne_empty_iff_nonempty.1 hne.1, ?_, disjoint_compl_right,
       Finset.union_compl S, fun i hi j hj => hS i hi j (Finset.mem_compl.1 hj)⟩
-    rw [Finset.nonempty_iff_ne_empty, Ne, Finset.compl_eq_empty_iff]
+    rw [← Finset.ne_empty_iff_nonempty, Ne, Finset.compl_eq_empty_iff]
     exact hne.2
   · rintro h ⟨I, J, hI, hJ, hIJ, hU, h0⟩
     have hJI : ∀ j, j ∈ J ↔ j ∉ I := fun j =>
@@ -107,3 +107,15 @@ theorem isIndecomposable_of_chain {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
     exact isIndecomposable_of_connected (connected_of_chain h)
 
 end CFSG.LieType.TitsSimplicity
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln
+open Matrix
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem map_mul_ringEquiv (σ : K ≃+* K) (L M : Matrix (Fin n) (Fin n) K) :
+    (L * M).map σ = L.map σ * M.map σ :=
+  Matrix.map_mul (f := σ.toRingHom)
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln

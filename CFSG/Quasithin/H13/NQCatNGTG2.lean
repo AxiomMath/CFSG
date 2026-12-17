@@ -16,7 +16,7 @@ theorem card_centerOf_pCoreOf_map {A B : Type*} [Group A] [Group B] [Finite A] [
     (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
     Nat.card (centerOf (pCoreOf 2 (perfectCore (H.map f)))) =
       Nat.card (centerOf (pCoreOf 2 (perfectCore H))) := by
-  rw [← map_perfectCore f H, G24X3.pCoreOf_map_of_inj f hf, ← G2Rad.map_centerOf hf,
+  rw [← map_perfectCore f H, ASVolI.burnsideB46_pCoreOf_map f hf, ← G2Rad.map_centerOf hf,
     Subgroup.card_map_of_injective hf]
 
 theorem no_swap_g2
@@ -48,7 +48,7 @@ theorem no_swap_g2
   have hU₀ : IsSylowTwoOf U₀ ⊤ := isSylowTwoOf_subgroupOf_top
     (isSylowTwoOf_iff_isSylowOf.2 (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   have hR := G2_residualOvergroupsAt (K := K)
-  have hSX : IsSylowTwoOf (S.subgroupOf X) ⊤ := Setup.Layer.isSylowTwoOf_subgroupOf_top' hS
+  have hSX : IsSylowTwoOf (S.subgroupOf X) ⊤ := isSylowTwoOf_subgroupOf_top'' hS
   have hS' : IsSylowTwoOf ((S.subgroupOf X).map θ.toMonoidHom) ⊤ :=
     B113Lie.isSylowTwoOf_map_top θ hSX
   obtain ⟨c, -, hc⟩ := B6.isSylowTwoOf_exists_conj hU₀ hS'

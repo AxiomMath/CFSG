@@ -75,7 +75,7 @@ theorem exists_compl_eig (h2K : (2 : K) ≠ 0) {x : Fin 2 ⊕ Fin 2 → K} (hx :
   classical
   set A := spEnd a with hAdef
   set B := spEnd b with hBdef
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have adjA := form_adj hAA
   have adjB := form_adj hBB
   set W₁ : Submodule K (Fin 2 ⊕ Fin 2 → K) :=
@@ -148,7 +148,7 @@ theorem exists_comb_eig (h2K : (2 : K) ≠ 0) {x x' : Fin 2 ⊕ Fin 2 → K} (hx
     (z : Fin 2 ⊕ Fin 2 → K) :
     ∃ s t s' t' : K, z = s • x + t • spEnd b x + (s' • x' + t' • spEnd b x') := by
   set B := spEnd b with hBdef
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   have hni : (-i) * (-i) = -1 := by rw [neg_mul_neg, hi]
   have hBx := eig_b hBA hx
@@ -244,7 +244,7 @@ theorem exists_quat_commutant (h2K : (2 : K) ≠ 0) {v₁ v₂ : Fin 2 ⊕ Fin 2
   set w₂ := B v₂ with hw₂
   set γ₁ := spForm 2 K v₁ w₁ with hγ₁def
   set γ₂ := spForm 2 K v₂ w₂ with hγ₂def
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   have adjA : ∀ z w, spForm 2 K (A z) w = -spForm 2 K z (A w) := form_adj hAA
   have adjB : ∀ z w, spForm 2 K (B z) w = -spForm 2 K z (B w) := form_adj hBB
@@ -570,10 +570,6 @@ theorem exists_levi_shift [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K ≠ 
 
 end Shift
 
-theorem spEnd_inv_apply (g : StatedSp 2 K) (w : Fin 2 ⊕ Fin 2 → K) :
-    spEnd g⁻¹ (spEnd g w) = w := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self]
-
 section Siegel
 
 variable {a : StatedSp 2 K} (hAA : ∀ v, spEnd a (spEnd a v) = -v) {i : K} (hi : i * i = -1)
@@ -655,7 +651,7 @@ theorem exists_siegel_form (h2K : (2 : K) ≠ 0) {y₀ : Fin 2 ⊕ Fin 2 → K}
     have e2 : spEnd u y' = y' + (spEnd u y' - y') := by abel
     rw [e1, e2] at h
     simp only [map_add, LinearMap.add_apply, h0, add_zero] at h
-    rw [spForm_swap y (spEnd u y' - y')]
+    rw [LieType.SeitzGeneration.RootPair.spForm_antisymm y (spEnd u y' - y')]
     linear_combination h
   have hlin : ∀ y y', spEnd u (y + y') - (y + y') = (spEnd u y - y) + (spEnd u y' - y') :=
     fun y y' => by rw [map_add]; abel
@@ -695,7 +691,7 @@ theorem second_difference (h2K : (2 : K) ≠ 0) {e₁ e₂ : Fin 2 ⊕ Fin 2 →
           (spTransvection (e₁ + e₂) t * spTransvection (spEnd a (e₁ + e₂)) t)) * u⁻¹ * u⁻¹ =
       spTransvection e₁ (-8 * t ^ 2 * spForm 2 K (spEnd u e₂ - e₂) e₂) := by
   have hni : (-i) * (-i) = -1 := by rw [neg_mul_neg, hi]
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   have h21 : spForm 2 K e₂ e₁ = 0 := by rw [hsw, h12, neg_zero]
   set c := e₁ + e₂ with hc
@@ -813,7 +809,7 @@ theorem pair_apply_eig (h2K : (2 : K) ≠ 0) (hi : i * i = -1) {e f w : Fin 2 �
     (hw : spEnd a w = i • w) (s : K) :
     spEnd (spTransvection (e + f) s * spTransvection (spEnd a (e + f)) s) w =
       w + (2 * s * spForm 2 K w f) • e := by
-  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := spForm_swap
+  have hsw : ∀ x y : Fin 2 ⊕ Fin 2 → K, spForm 2 K y x = -spForm 2 K x y := LieType.SeitzGeneration.RootPair.spForm_antisymm
   have hself : ∀ x : Fin 2 ⊕ Fin 2 → K, spForm 2 K x x = 0 := spForm_isAlt.self_eq_zero
   have hfe : spForm 2 K f e = 0 := by rw [hsw, hef, neg_zero]
   have hwe : spForm 2 K w e = 0 := form_eig_eq_zero h2K hi hw he
@@ -865,7 +861,7 @@ theorem exists_transCenter_eig [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card K
     exact h0
   set κ := spForm 2 K (spEnd u e₂ - e₂) e₂ with hκdef
   have hcc : spForm 2 K (e₁ + e₂) (spEnd a (e₁ + e₂)) = 0 := by
-    have h21 : spForm 2 K e₂ e₁ = 0 := by rw [spForm_swap, h12', neg_zero]
+    have h21 : spForm 2 K e₂ e₁ = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, h12', neg_zero]
     rw [show spEnd a (e₁ + e₂) = i • e₁ + (-i) • e₂ by rw [map_add, he₁, he₂]]
     simp only [map_add, map_smul, LinearMap.add_apply, smul_eq_mul,
       spForm_isAlt.self_eq_zero, h12', h21]
@@ -893,7 +889,7 @@ end Center
 theorem form_pair_eig {a : StatedSp 2 K} {i : K} {e f : Fin 2 ⊕ Fin 2 → K}
     (he : spEnd a e = i • e) (hf : spEnd a f = -i • f) (hef : spForm 2 K e f = 0) :
     spForm 2 K (e + f) (spEnd a (e + f)) = 0 := by
-  have hfe : spForm 2 K f e = 0 := by rw [spForm_swap, hef, neg_zero]
+  have hfe : spForm 2 K f e = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, hef, neg_zero]
   rw [map_add (spEnd a), he, hf]
   simp only [map_add, map_smul, LinearMap.add_apply, smul_eq_mul,
     spForm_isAlt.self_eq_zero, hef, hfe]
@@ -946,7 +942,7 @@ theorem cGen_eq_top_of_quat_one [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card 
   have hBe' := eig_b hBA he'
   have hebe' : spForm 2 K e (spEnd b e') = 0 := by
     have := form_adj hBB e e'
-    rw [spForm_swap, he'b, neg_zero] at this
+    rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, he'b, neg_zero] at this
     exact neg_eq_zero.1 this.symm
   have hmix : TransCenter (cGen E) (e + e') := by
     have hX := pair_mem (E := E) ha ha1 haa (form_pair_eig he' hBe he'b)
@@ -973,11 +969,11 @@ theorem cGen_eq_top_of_quat_one [Finite K] (h2K : (2 : K) ≠ 0) (h3 : Nat.card 
     simp only [map_add, map_smul, smul_eq_mul, form_eig_eq_zero h2K hi he' he, he'b, mul_zero,
       add_zero]
   have hz2 : ∀ s t : K, spForm 2 K (spEnd b e') (s • e + t • spEnd b e) = 0 := fun s t => by
-    have h1 : spForm 2 K (spEnd b e') e = 0 := by rw [spForm_swap, hebe', neg_zero]
+    have h1 : spForm 2 K (spEnd b e') e = 0 := by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, hebe', neg_zero]
     simp only [map_add, map_smul, smul_eq_mul, h1, form_eig_eq_zero h2K hni hBe' hBe, mul_zero,
       add_zero]
   have hsweep1 := transCenter_sweep hκ hP1 (z := e') (form_eig_eq_zero h2K hi he he')
-    (by rw [spForm_swap, he'b, neg_zero]) (s₀ := 1) (t₀ := 0) (Or.inl one_ne_zero)
+    (by rw [LieType.SeitzGeneration.RootPair.spForm_antisymm, he'b, neg_zero]) (s₀ := 1) (t₀ := 0) (Or.inl one_ne_zero)
     (by rw [one_smul, zero_smul, add_zero]; exact hmix)
   apply eq_top_of_transCenter
   intro v

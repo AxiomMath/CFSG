@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.Mason73.L4SL2Witness
 public import CFSG.RankThree.PartOne.SLB4A.Basic
 public import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -104,10 +105,6 @@ open SymplecticWitness
 
 variable {G : Type} [Group G] [Finite G] {n p f : ℕ}
 
-theorem three_le_pow_of_odd_prime (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have h3 : 3 ≤ p := by have := hp.two_le; omega
-  exact h3.trans (Nat.le_self_pow (by omega) p)
-
 theorem false_of_lieModel_psp_three_of_l4Sylow (hn : 3 ≤ n) (P : Sylow 2 G)
     (hP : Nonempty (↥(P : Subgroup G) ≃* L4Model n)) (hp : p.Prime) (hp2 : p ≠ 2)
     (hL : CFSG.Blueprint.LieModel G .PSp 3 p f) : False := by
@@ -116,7 +113,7 @@ theorem false_of_lieModel_psp_three_of_l4Sylow (hn : 3 ≤ n) (P : Sylow 2 G)
     (hL.statedClassicalModel (by decide))).2.2.1 rfl
   have h2 := factorization_two_card_of_l4Sylow (by omega) P hP
   rw [hcard, factorization_two_ordBC_three ((hp.eq_two_or_odd'.resolve_left hp2).pow)
-    (three_le_pow_of_odd_prime hp hp2 hf)] at h2
+    (three_le_prime_pow hp hp2 hf)] at h2
   omega
 
 theorem false_of_lieModel_psp_two_of_l4Sylow (hn : 3 ≤ n) (P : Sylow 2 G)
@@ -127,7 +124,7 @@ theorem false_of_lieModel_psp_two_of_l4Sylow (hn : 3 ≤ n) (P : Sylow 2 G)
   have hM := hL.statedClassicalModel (by decide)
   have hcard := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 hM).2.2.1 rfl
   have h2 := factorization_two_card_of_l4Sylow (by omega) P hP
-  rw [hcard, factorization_two_ordBC_two hq (three_le_pow_of_odd_prime hp hp2 hf)] at h2
+  rw [hcard, factorization_two_ordBC_two hq (three_le_prime_pow hp hp2 hf)] at h2
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hM
   obtain ⟨R, S, hR, hS, hSR⟩ := exists_sl2_inverted_pair (F := K) (by rw [hK]; exact hq)
   rw [hK] at hR

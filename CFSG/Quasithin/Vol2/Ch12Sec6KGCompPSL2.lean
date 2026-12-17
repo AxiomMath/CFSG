@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompPSL2B
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompAlt
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2OrderThree
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -128,7 +129,7 @@ theorem comp12626L2Odd_holds : Comp12626L2Odd := by
     exact not_autConf_alt5 (hA.map e)
   by_cases h9 : p = 3 ∧ f = 2
   · obtain ⟨rfl, rfl⟩ := h9
-    obtain ⟨e⟩ := CFSG.QuasithinUnique.Setup.Family.alternating_six_of_model_nine hL2
+    obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hL2
     obtain ⟨E, hE, hE9⟩ := exists_E9_alt6
     exact not_autConf_alt6 (hA.map e) (h.card_map_rhoP_eq_nine hQ e
       (fun z hz => eq_one_of_mem_center_alt (by norm_num) hz) hE hE9)

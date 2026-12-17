@@ -21,37 +21,12 @@ open scoped commutatorElement
 
 section Gen
 
-theorem isPGroup_two_quotient_map {H : Type} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
-    (hN : Odd (Nat.card N)) {K : Subgroup H}
-    (h : IsPGroup 2 (↥K ⧸ classicalInvolutionOddCore ↥K)) :
-    IsPGroup 2 (↥(K.map (QuotientGroup.mk' N)) ⧸
-      classicalInvolutionOddCore ↥(K.map (QuotientGroup.mk' N))) := by
-  have hO := oddCoreOf_map_mk_of_odd (odd_natCard_inf hN K)
-  intro y
-  obtain ⟨y0, rfl⟩ := QuotientGroup.mk_surjective y
-  obtain ⟨x, hxK, hx⟩ := y0.2
-  obtain ⟨m, hm⟩ := h (QuotientGroup.mk (⟨x, hxK⟩ : ↥K))
-  refine ⟨m, ?_⟩
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at hm
-  have h1 : x ^ 2 ^ m ∈ oddCoreOf K := ⟨_, hm, rfl⟩
-  have h2 : QuotientGroup.mk' N (x ^ 2 ^ m) ∈ oddCoreOf (K.map (QuotientGroup.mk' N)) := by
-    rw [hO]
-    exact Subgroup.mem_map_of_mem _ h1
-  obtain ⟨w, hw, hwe⟩ := h2
-  have : w = y0 ^ 2 ^ m := by
-    apply Subtype.ext
-    have h3 : (w : H ⧸ N) = QuotientGroup.mk' N (x ^ 2 ^ m) := hwe
-    rw [h3, Subgroup.coe_pow, ← hx, map_pow]
-  rw [← this]
-  exact hw
-
 theorem forall_sylow_iso_of_exists {H : Type} [Group H] [Finite H] {J : Subgroup H} {A : Type}
     [Group A] (h : ∃ P : Subgroup H, IsSylow2In P J ∧ Nonempty (↥P ≃* A)) :
     ∀ P' : Subgroup H, IsSylow2In P' J → Nonempty (↥P' ≃* A) := by
   obtain ⟨P, hP, ⟨e⟩⟩ := h
   intro P' hP'
-  obtain ⟨x, -, hx⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP' hP
+  obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hP' hP
   exact ⟨(Subgroup.equivMapOfInjective P' (MulAut.conj x).toMonoidHom
     (MulAut.conj x).injective).trans ((MulEquiv.subgroupCongr hx).trans e)⟩
 
@@ -79,7 +54,7 @@ theorem secFam_twoGroup
     (Subgroup.centralizer ({c} : Set G)) h1
   have h2X := isPGroup_two_quotient_subgroupOf
     ((TwinADescent.coreAt c M).subgroupOf (Subgroup.centralizer ({c} : Set G))) (coreHull Ω c) h2C
-  exact isPGroup_two_quotient_map (CFSG.ComponentClassification.OddCore.odd_card ↥(coreHull Ω c))
+  exact TL4.twoGroup_map (CFSG.ComponentClassification.OddCore.odd_card ↥(coreHull Ω c))
     h2X
 
 theorem hullFam_q8 (hc2 : IsPGroup 2 (Subgroup.zpowers c))

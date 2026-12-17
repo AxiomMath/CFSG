@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Mono2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Sim
+import CFSG.Init.Core
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma exists_two_ne (i : Fin 6) :
-    ∃ m1 m2 : Fin 6, m1 ≠ i ∧ m2 ≠ i ∧ m1 ≠ m2 := by
-  fin_cases i
-  · exact ⟨1, 2, by decide, by decide, by decide⟩
-  · exact ⟨0, 2, by decide, by decide, by decide⟩
-  · exact ⟨0, 1, by decide, by decide, by decide⟩
-  · exact ⟨0, 1, by decide, by decide, by decide⟩
-  · exact ⟨0, 1, by decide, by decide, by decide⟩
-  · exact ⟨0, 1, by decide, by decide, by decide⟩
-
-private lemma exists_ne_pair (i m : Fin 6) : ∃ k : Fin 6, k ≠ i ∧ k ≠ m := by
-  revert i m
-  decide
 
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem signChange_perm_mul {fr : NFrame Q (Fin 6) 1} {J : Finset (Fin 6)}
@@ -99,7 +86,7 @@ theorem t5_mono_center {fr : NFrame Q (Fin 6) 1} {P : Subgroup (OGroup Q)}
     have hσ1 : σ = 1 := by
       apply Equiv.ext
       intro i
-      obtain ⟨m1, m2, hm1, hm2, hm12⟩ := exists_two_ne i
+      obtain ⟨m1, m2, hm1, hm2, hm12⟩ := ae8d_three_points i
       have key : ∀ m : Fin 6, m ≠ i → σ i = i ∨ σ i = m := by
         intro m hm
         have hK : Even ({i, m} : Finset (Fin 6)).card := by
@@ -167,7 +154,7 @@ theorem t5_mono_cent {fr : NFrame Q (Fin 6) 1} {P : Subgroup (OGroup Q)}
       _ = (fr.signChange K : V ≃ₗ[ZMod 3] V) * X := by rw [h']
   have hcoord_zero : ∀ i m : Fin 6, m ≠ i → fr.b.repr (X (fr.b i)) m = 0 := by
     intro i m hm
-    obtain ⟨k, hki, hkm⟩ := exists_ne_pair i m
+    obtain ⟨k, hki, hkm⟩ := exists_ne_ne_fin_six i m
     have hiK : i ∈ ({i, k} : Finset (Fin 6)) := by simp
     have hmK : m ∉ ({i, k} : Finset (Fin 6)) := by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
@@ -179,7 +166,7 @@ theorem t5_mono_cent {fr : NFrame Q (Fin 6) 1} {P : Subgroup (OGroup Q)}
     simp only [mul_apply_eq_comp] at happ
     rw [fr.signChange_basis ({i, k}) i, ite_eq_left hiK, map_neg] at happ
     have hcoord := congrArg (fun v : V => fr.b.repr v m) happ
-    rw [map_neg, Finsupp.neg_apply, fr.repr_signChange ({i, k}) (X (fr.b i)) m,
+    rw [map_neg, neg_apply, fr.repr_signChange ({i, k}) (X (fr.b i)) m,
       ite_eq_right hmK] at hcoord
     have h2 : (2 : ZMod 3) * fr.b.repr (X (fr.b i)) m = 0 := by
       rw [two_mul]
@@ -189,7 +176,7 @@ theorem t5_mono_cent {fr : NFrame Q (Fin 6) 1} {P : Subgroup (OGroup Q)}
     intro i
     apply fr.b.ext_elem
     intro j
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, Module.Basis.repr_self]
+    rw [map_smul, smul_apply, smul_eq_mul, Module.Basis.repr_self]
     by_cases hji : j = i
     · subst hji; simp
     · rw [Finsupp.single_eq_of_ne hji, mul_zero]
@@ -293,5 +280,19 @@ theorem t5_f53_model (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 
   · intro x hx
     obtain ⟨w, hw, hxw⟩ := t5_mono_cent (fr := fr) (P := P) hP hx
     exact ⟨w, by simpa only [← hprod, ← hz₀, ← hpi] using hw, hxw⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem ff_toProj_signChange_compl (fr : NFrame Q (Fin 6) 1) (J : Finset (Fin 6)) :
+    toProj Q (fr.signChange Jᶜ) = toProj Q (fr.signChange J) := by
+  rw [show Jᶜ = symmDiff Finset.univ J by ext i; simp [Finset.mem_symmDiff],
+    ← fr.signChange_mul, ← fr.piOrth_eq_signChange_univ, map_mul, toProj_piOrth, one_mul]
 
 end CFSG.OddStandard.SmallF3.Omega

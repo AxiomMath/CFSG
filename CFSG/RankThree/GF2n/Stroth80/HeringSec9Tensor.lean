@@ -166,11 +166,6 @@ theorem outerL_injective {b : Fin 2 → K} (hb : b ≠ 0) : Function.Injective (
   simp only [outerL, LinearMap.coe_mk, AddHom.coe_mk, Matrix.vecMulVec_apply] at this
   exact mul_right_cancel₀ hj this
 
-theorem exists_sl2_mulVec_eq {x y : Fin 2 → K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin 2) K, (g : Matrix (Fin 2) (Fin 2) K) *ᵥ x = y := by
-  obtain ⟨A, hA, hAxy⟩ := exists_statedSL_mulVec_eq (m := 2) le_rfl hx hy
-  exact ⟨⟨(A : Matrix (Fin 2) (Fin 2) K), det_of_mem_statedSL hA⟩, hAxy⟩
-
 structure ActsNat (H : Subgroup (Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K))
     (Φ : (Fin 2 → K) →ₗ[K] Matrix (Fin 2) (Fin 2) K) : Prop where
   inj : Function.Injective Φ
@@ -222,11 +217,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 @[expose] noncomputable def rightF (K : Type) [Field K] :
     Subgroup (Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K) :=
   ((rho' K).comp (MonoidHom.inr _ _)).range
-
-theorem isSimpleGroup_sl2 (h4 : 4 ≤ Nat.card K) :
-    IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have := isSimpleGroup_statedSL_two (statedSL_quasisimple_of_card 2 K le_rfl h4)
-  exact (MulEquiv.isSimpleGroup_congr (specialLinearGroupEquivStatedSL 2 K)).mpr this
 
 theorem exists_not_comm_sl2 (h4 : 4 ≤ Nat.card K) :
     ∃ a b : Matrix.SpecialLinearGroup (Fin 2) K, a * b ≠ b * a := by
@@ -299,7 +289,7 @@ theorem eq_leftF_or_rightF (h4 : 4 ≤ Nat.card K)
     (hle₁ : H₁ ≤ (rho' K).range) (hle₂ : H₂ ≤ (rho' K).range) (h1 : H₁ ≠ ⊥) (h2 : H₂ ≠ ⊥)
     (hc : ∀ x ∈ H₁, ∀ y ∈ H₂, x * y = y * x) :
     (H₁ = leftF K ∧ H₂ = rightF K) ∨ (H₁ = rightF K ∧ H₂ = leftF K) := by
-  have := isSimpleGroup_sl2 (K := K) h4
+  have := isSimpleGroup_SL_two_of_charTwo (K := K) h4
   have hρ := rho'_injective (K := K)
   have hN₁ : (H₁.comap (rho' K)).Normal := ⟨fun n hn g => by
     have := hn₁ (rho' K g) ⟨g, rfl⟩ (rho' K n) hn

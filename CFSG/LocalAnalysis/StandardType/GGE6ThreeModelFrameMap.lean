@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelFrame
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBEx
 theorem FrameData.mem_map_tor {R R' : Type} [Group R] [Group R'] (D : FrameData R)
     (e : R ≃* R') (r : R') : r ∈ (D.map e).Tor ↔ e.symm r ∈ D.Tor := by
   exact Subgroup.mem_map_equiv
-
-private theorem frameMap_congr_conj {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (r : R) : MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulAut.conj_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 private theorem frameMap_congr_symm_congr {R R' : Type} [Group R] [Group R']
     (e : R ≃* R') (z : MulAut R) :
@@ -79,10 +74,10 @@ private theorem frameMap_V0 {R R' : Type} [Group R] [Group R'] (D : FrameData R)
   · rintro ⟨hr', v, hv, hconj⟩
     refine ⟨(FrameData.mem_map_tor D e r').mp hr', v, hv, ?_⟩
     apply (MulAut.congr e).injective
-    rw [frameMap_congr_conj, MulEquiv.apply_symm_apply, hconj, frameMap_ad]
+    rw [congr_conj', MulEquiv.apply_symm_apply, hconj, frameMap_ad]
   · rintro ⟨hr, v, hv, hconj⟩
     refine ⟨(FrameData.mem_map_tor D e r').mpr hr, v, hv, ?_⟩
-    rw [frameMap_ad, ← hconj, frameMap_congr_conj, MulEquiv.apply_symm_apply]
+    rw [frameMap_ad, ← hconj, congr_conj', MulEquiv.apply_symm_apply]
 
 private theorem frameMap_center {R R' : Type} [Group R] [Group R'] {D : FrameData R}
     (hD : D.Good) (e : R ≃* R') : Subgroup.center R' = ⊥ := by
@@ -170,7 +165,7 @@ private theorem frameMap_inner {R R' : Type} [Group R] [Group R'] {D : FrameData
   · rw [MulEquiv.symm_apply_apply]
     exact hr
   · rw [← map_pow, hr3, map_one]
-  · rw [frameMap_ad, ← hconj, frameMap_congr_conj]
+  · rw [frameMap_ad, ← hconj, congr_conj']
 
 private theorem frameMap_weyl {R R' : Type} [Group R] [Group R'] {D : FrameData R}
     (hD : D.Good) (e : R ≃* R') : (D.map e).WeylOK := by
@@ -185,7 +180,7 @@ private theorem frameMap_weyl {R R' : Type} [Group R] [Group R'] {D : FrameData 
     exact Subgroup.mem_map_of_mem e.toMonoidHom (hD.weyl.2.1 i r hr)
   · intro i x
     have h := congrArg (MulAut.congr e) (hD.weyl.2.2.1 i x)
-    simpa only [frameMap_nb, map_mul, map_inv, frameMap_congr_conj,
+    simpa only [frameMap_nb, map_mul, map_inv, congr_conj',
       frameMap_congr_ad] using h
   · intro i x
     rw [frameMap_V0, frameMap_nb, frameMap_ad_apply]
@@ -279,12 +274,12 @@ private theorem frameMap_norm {R R' : Type} [Group R] [Group R'] {D : FrameData 
     obtain ⟨y, hy, hyh⟩ := h x hx
     refine ⟨y, hy, ?_⟩
     apply (MulAut.congr e).injective
-    simpa only [map_mul, map_inv, frameMap_congr_conj, MulEquiv.apply_symm_apply,
+    simpa only [map_mul, map_inv, congr_conj', MulEquiv.apply_symm_apply,
       frameMap_congr_ad] using hyh
   obtain ⟨u, hu⟩ := hD.norm (e.symm r') S hS h'
   refine ⟨u, fun x hx => ?_⟩
   have hx' := congrArg (MulAut.congr e) (hu x hx)
-  simpa only [map_mul, map_inv, frameMap_congr_conj, MulEquiv.apply_symm_apply,
+  simpa only [map_mul, map_inv, congr_conj', MulEquiv.apply_symm_apply,
     frameMap_congr_ad] using hx'
 
 private theorem frameMap_aut {R R' : Type} [Group R] [Group R'] {D : FrameData R}

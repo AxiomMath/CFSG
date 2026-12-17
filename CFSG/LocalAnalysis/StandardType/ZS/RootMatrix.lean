@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRootRefl
 import CFSG.LocalAnalysis.StandardType.ZS.CommutingRefl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,7 +84,7 @@ private theorem mul_apply_eq_one_of_linearIndependent {a b : U}
     (h3 : (Module.reflection hφ * Module.reflection hψ) ^ 3 = 1) : φ b * ψ a = 1 := by
   have hcrit := (reflection_mul_reflection_pow_eq_one_iff hφ hψ hxy hfg 3).mp h3
   have hA : ggCoxA (ZMod p) ((3 : ℕ) : ℤ) (φ b * ψ a - 2) = (φ b * ψ a - 2) + 1 :=
-    SecFiveRootRefl.ggCoxA_three' (ZMod p) (φ b * ψ a - 2)
+    SpJoinRefl.pr_ggCoxA_three (ZMod p) (φ b * ψ a - 2)
   have hB : ggCoxB (ZMod p) ((3 : ℕ) : ℤ) (φ b * ψ a - 2) =
       (φ b * ψ a - 2) * ((φ b * ψ a - 2) + 1) := by
     simp only [ggCoxB]
@@ -170,7 +171,7 @@ theorem apply_mul_apply_eq_one_of_orderOf_eq_three (hp : p ≠ 2) {a b : U}
     intro heq
     rw [heq, orderOf_one] at h
     norm_num at h
-  have : NeZero (2 : ZMod p) := ⟨zmod_two_ne_zero hp⟩
+  have : NeZero (2 : ZMod p) := ⟨two_ne_zero_of_ne_two hp⟩
   rcases linearIndependent_and_or_exists_transvection (K := ZMod p) hφ hψ with
     ⟨hxy, hfg⟩ | ⟨w, χ, hχw, hN⟩
   · exact mul_apply_eq_one_of_linearIndependent hφ hψ hxy hfg h3
@@ -239,7 +240,7 @@ theorem apply_mul_apply_eq_two_of_orderOf_eq_four (hp : p ≠ 2) {a b : U}
     intro heq
     rw [heq, orderOf_one] at h
     norm_num at h
-  have : NeZero (2 : ZMod p) := ⟨zmod_two_ne_zero hp⟩
+  have : NeZero (2 : ZMod p) := ⟨two_ne_zero_of_ne_two hp⟩
   rcases linearIndependent_and_or_exists_transvection (K := ZMod p) hφ hψ with
     ⟨hxy, hfg⟩ | ⟨w, χ, hχw, hN⟩
   · exact mul_apply_eq_two_of_linearIndependent hp hφ hψ hxy hfg h4 h
@@ -522,7 +523,8 @@ theorem IsCartanModel.finrank_eq_rank [Fintype ι] {K : Matrix ι ι ℤ}
     _ = Module.finrank (ZMod p)
           (LinearMap.range ((K.map (Int.cast : ℤ → ZMod p)).mulVecLin)) := by
         rw [hcomp]
-    _ = (K.map (Int.cast : ℤ → ZMod p)).rank := rfl
+    _ = (K.map (Int.cast : ℤ → ZMod p)).rank :=
+        Matrix.finrank_range_mulVecLin _
 
 theorem IsCartanModel.finrank_le_card_index [Fintype ι] {K : Matrix ι ι ℤ}
     {A : Subgroup (U ≃ₗ[ZMod p] U)} (h : IsCartanModel p K A) :

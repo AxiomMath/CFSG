@@ -43,12 +43,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -58,6 +55,7 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -382,7 +380,7 @@ private theorem bulk {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subg
       · exact hline_z g q hgq' hgb 1
       · exact hline_z g q hgq' hgb 2
     exact CFSG.MulAut.eq_one_of_mem_oddNormal_of_lines_H0 hpowBs hgen
-      CFSG.ABGLocalTools.odd_card_oddCore hιXmem hσXmem hγXmem
+      GH74.GLS.SP.Local.zstar_odd_card_oddCore hιXmem hσXmem hγXmem
       ⟨hιXb, hιXz0, hιXz1, hιXz2⟩
       ⟨hσXb, hσXz0, hσXz1, hσXz2⟩
       ⟨hγXb, hγXz0, hγXz1, hγXz2⟩ hg hgb hgl
@@ -420,7 +418,7 @@ private theorem bulk {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subg
     rw [Subgroup.card_map_of_injective X.subtype_injective]
   have hYb_odd : Odd (Nat.card Yb) := by
     rw [hcardYb]
-    exact CFSG.ABGLocalTools.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hYb3 : ¬ 3 ∣ Nat.card Yb := by
     rw [hcardYb]
     exact h3

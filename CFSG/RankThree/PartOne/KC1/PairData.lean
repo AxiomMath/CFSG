@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC1.Pair
 public import CFSG.RankThree.PartOne.KE8F.E8Lat
 public import CFSG.RankThree.PartOne.KE.E8ClassLists
+import CFSG.Shared.RankThree.PartOne.KE.CTStatement
 
 public noncomputable section
 
@@ -34,13 +35,9 @@ theorem sigmaRootE8A4_wordProd (w : List (Fin Tag.E8.rank)) (i j : Fin 5) :
     ← wordMat_e8wl, ← e8a4Weight_eq_toVec, ← e8a4Weight_eq_toVec, sigmaRootE8A4, wbE8A4, wbE8A4,
     wordProd_smul_eq_wordMat_mulVec, wordProd_smul_eq_wordMat_mulVec, sub_eq_add_neg]
 
-theorem e8P4_weylImage' (u : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem Tag.E8).wordProd e8P4WW • u = e8P4V *ᵥ u := by
-  rw [wordProd_smul_eq_wordMat_mulVec, e8P4_wordMat]
-
 theorem e8P4_double (γ : Fin Tag.E8.rank → ℤ) :
     (coxeterSystem Tag.E8).wordProd e8P4WW • ((coxeterSystem Tag.E8).wordProd e8P4WW • γ) = -γ := by
-  rw [e8P4_weylImage', e8P4_weylImage', Matrix.mulVec_mulVec, e8P4V_sq, Matrix.neg_mulVec,
+  rw [KE8F.e8P4_weylImage, KE8F.e8P4_weylImage, Matrix.mulVec_mulVec, e8P4V_sq, Matrix.neg_mulVec,
     Matrix.one_mulVec]
 
 @[expose] def e2List : List ℤ := [0, 1, 0, 0, 0, 0, 0, 0]
@@ -55,7 +52,7 @@ theorem phiExp_toVec (l : List ℤ) :
 theorem wordProd_ww_append_smul (ω : List (Fin Tag.E8.rank)) (x : Fin Tag.E8.rank → ℤ) :
     (coxeterSystem Tag.E8).wordProd (e8P4WW ++ ω) • x =
       e8P4V *ᵥ ((coxeterSystem Tag.E8).wordProd ω • x) := by
-  rw [CoxeterSystem.wordProd_append, mul_smul, e8P4_weylImage']
+  rw [CoxeterSystem.wordProd_append, mul_smul, KE8F.e8P4_weylImage]
 
 @[expose] def mkPairDatum (ω w : List (Fin Tag.E8.rank)) (c : ℕ)
     (horth : ∀ i j k l : Fin 5, i ≠ j → k ≠ l →

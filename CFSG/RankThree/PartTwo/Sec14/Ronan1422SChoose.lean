@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SRK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,13 +36,6 @@ theorem fam_facts {K S : Subgroup G} (hS : S ∈ fam A c R K) :
   obtain ⟨⟨⟨hSQ, -⟩, hSpi⟩, hRS, hKS, -⟩ := hS
   exact ⟨(isPiSubgroup_piOf_iff Nat.prime_two S).mp hSpi, hSQ.1.2.2, hRS, hKS⟩
 
-omit [Finite G] in
-theorem mem_normalizer_inf {X Y : Subgroup G} {x : G}
-    (hX : x ∈ Subgroup.normalizer (X : Set G)) (hY : x ∈ Subgroup.normalizer (Y : Set G)) :
-    x ∈ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) :=
-  Late.le_normalizer_inf (Subgroup.zpowers_le.mpr hX) (Subgroup.zpowers_le.mpr hY)
-    (Subgroup.mem_zpowers x)
-
 theorem Pt.inf_centralizer_eq (h : Pt A c L) (hR : R ∈ scriptQPiStar A (lB A) L (piOf 2))
     {K S : Subgroup G} (hS : S ∈ fam A c R K) :
     S ⊓ Subgroup.centralizer ({c} : Set G) = R := by
@@ -49,7 +44,7 @@ theorem Pt.inf_centralizer_eq (h : Pt A c L) (hR : R ∈ scriptQPiStar A (lB A) 
   have hAc : A ≤ Subgroup.normalizer (Subgroup.centralizer ({c} : Set G) : Set G) :=
     h.std.toSec13Data.A_le_centralizer.trans Subgroup.le_normalizer
   have hAI : A ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) :
-      Set G) := Late.le_normalizer_inf hAS hAc
+      Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAS hAc
   have hIL := h.two_le _ inf_le_right hAI (hS2.to_le inf_le_left)
   exact hmax _ hIL (hS2.to_le inf_le_left) hAI (le_inf hRS (hRL.trans h.le_centralizer))
 
@@ -61,7 +56,7 @@ theorem Pt.centralizer_inf_le_normalizer_K (h : Pt A c L)
   intro x ⟨hxS, hxc⟩
   have hxR : x ∈ Subgroup.normalizer (R : Set G) := by
     rw [← hRI]
-    exact mem_normalizer_inf hxS (Subgroup.le_normalizer hxc)
-  exact mem_normalizer_inf (h.cent_le hxc) (mem_normalizer_normalizer hxR)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hxS (Subgroup.le_normalizer hxc)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.cent_le hxc) (mem_normalizer_normalizer_of hxR)
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan1422S

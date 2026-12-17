@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGen
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsGeneration
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,23 +20,11 @@ section Fixed
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem fixedSubgroup_congr_eq_map (φ : X ≃* Y) (α : MulAut X) :
-    fixedSubgroup (MulAut.congr φ α) = (fixedSubgroup α).map φ.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := φ.surjective y
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply]
-  change φ (α (φ.symm (φ x))) = φ x ↔ α x = x
-  rw [MulEquiv.symm_apply_apply, φ.injective.eq_iff]
-
-theorem card_fixedSubgroup_congr (φ : X ≃* Y) (α : MulAut X) :
-    Nat.card (fixedSubgroup (MulAut.congr φ α)) = Nat.card (fixedSubgroup α) := by
-  rw [fixedSubgroup_congr_eq_map, card_map_of_injective φ.injective]
-
 theorem card_perfectCore_fixedSubgroup_congr [Finite X] [Finite Y] (φ : X ≃* Y)
     (α : MulAut X) :
     Nat.card (perfectCore (fixedSubgroup (MulAut.congr φ α))) =
       Nat.card (perfectCore (fixedSubgroup α)) := by
-  rw [fixedSubgroup_congr_eq_map, ← CFSG.Quasithin.map_perfectCore,
+  rw [TwistedE6Pilot.fixedSubgroup_mulAutCongr, ← CFSG.Quasithin.map_perfectCore,
     card_map_of_injective φ.injective]
 
 theorem card_fixedSubgroup_centerQuotientAut_dvd [Finite X] (α : MulAut X) :
@@ -175,7 +164,7 @@ theorem le_of_mem_normalizer_of_fieldCoreTypeDet (hset : StandardSetting G L)
   have hcardP : Nat.card (perfectCore (fixedSubgroup τ)) = Nat.card P := by
     rw [hP, ← hfixτ, ← CFSG.Quasithin.map_perfectCore, card_map_of_injective M.subtype_injective]
   have h1 : Nat.card (fixedSubgroup θ) ∣ 2 * Nat.card (MulAut (LinearFlag.projectiveSL n K)) := by
-    rw [hθ, card_fixedSubgroup_congr]
+    rw [hθ, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     refine (card_fixedSubgroup_centerQuotientAut_dvd τ).trans ?_
     rw [hcardfixτ]
     exact (Subgroup.card_dvd_of_le inf_le_right).trans

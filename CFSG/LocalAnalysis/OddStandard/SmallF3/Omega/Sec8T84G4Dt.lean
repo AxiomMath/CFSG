@@ -37,18 +37,6 @@ theorem sec8t84g4_map_conj_mul {γ d : G} {X : Subgroup G} (hd : d ∈ normalize
   have h2 : X.map (MulAut.conj d).toMonoidHom = X := Subgroup.mem_normalizer_iff_map_conj_eq.mp hd
   rw [h1, h2]
 
-theorem sec8t84g4_V2_le (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) : V2 ≤ T2 := by
-  intro y hy
-  rw [D.V2_eq] at hy
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-  exact D.swap1 x (D.mod1.V_le hx)
-
-theorem sec8t84g4_F2_le (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) : F2 ≤ T2 := by
-  intro y hy
-  rw [D.F2_eq] at hy
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-  exact D.swap1 x (D.mod1.F_le hx)
-
 theorem sec8t84g4_U_le (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) :
     V1 ⊔ F1 ≤ T1 ∧ V2 ⊔ F2 ≤ T2 :=
   ⟨sup_le D.mod1.V_le D.mod1.F_le, sup_le (sec8t84g4_V2_le D) (sec8t84g4_F2_le D)⟩
@@ -84,11 +72,6 @@ theorem sec8t84g4_diag_F1 (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) :
     sec8t84g4_diagSub D.wr F1 = (F1 ⊔ F2) ⊓ centralizer ({t} : Set G) :=
   (sec8t84g4_sup_cent D.wr D.mod1.F_le (sec8t84g4_F2_le D)
     (sec8t84g4_swap_of_map D.t_sq D.F2_eq).1).symm
-
-theorem sec8t84g4_W_eq (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) :
-    E ⊔ (F1 ⊔ F2) = (V1 ⊔ F1) ⊔ (V2 ⊔ F2) := by
-  rw [D.E_eq]
-  exact sup_sup_sup_comm V1 V2 F1 F2
 
 theorem sec8t84g4_diag_U1 (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) :
     sec8t84g4_diagSub D.wr (V1 ⊔ F1) = (E ⊔ (F1 ⊔ F2)) ⊓ centralizer ({t} : Set G) := by

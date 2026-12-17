@@ -10,8 +10,9 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Fischer.T46Unitary
-public import CFSG.Sporadic.Fi22.InvCertBase
 public import CFSG.Sporadic.Fi22.Nfp
+import Certificates.Kernel.Fi22Nfp.Final
+public meta import Certificates.Data.CFSGNative.Fi22.Inv
 
 public section
 
@@ -100,7 +101,7 @@ theorem conjQ_spec (D G R : Nat → Nat) : ∀ l : List Nat,
   | a :: l, h => by
     change bAnd(Nat.beq (strictN (G a) D) (strictN (D a) R), List.rec (motive := fun _ => Bool) true
       (fun q _ ih => bAnd(Nat.beq (strictN (G q) D) (strictN (D q) R), ih)) l) = true at h
-    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Raw.Orb.strictN_eq, Raw.Orb.strictN_eq] at h
+    rw [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, QMdlK.strictN_q, QMdlK.strictN_q] at h
     intro q hq
     rcases List.mem_cons.1 hq with rfl | hq
     · exact h.1
@@ -126,18 +127,9 @@ theorem count_conj {D G R : Nat → Nat} (hD : InJ D) (hG : InJ G) (hR : InJ R)
     rw [← e, mul_inv_cancel_right]
   rw [countP_idx g hg, countP_idx r hr, ← e2, card_fixed_conj]
 
-theorem ab_eq {k j : Nat} (hk : k < 1024) (hj : j < 128) :
-    ∀ x < 3510, ap (tabK 0)[k]! (ap (tabK 1)[j]! x) = gK k j x := by
-  obtain ⟨c0, c1⟩ := cnts
-  intro x hx
-  have t1 := (tab_TR (i := 1) (by norm_num) (by rw [c1]; exact hj)).2 x hx
-  rw [t1.1, ((tab_TR (i := 0) (by norm_num) (by rw [c0]; exact hk)).2 _ t1.2).1]
-  unfold gK
-  rw [Raw.Orb.strictN_eq]
-
 theorem fixLeaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     fixLeaf (tabK 0)[k]! (tabK 1)[j]! = true := by
-  have hAB := ab_eq hk hj
+  have hAB := KernelFi22N.ab_eq hk hj
   have hG := inJ_gK hk hj
   have hl := fixLeafK_of hk hj
   unfold fixLeafK at hl
@@ -150,7 +142,7 @@ theorem fixLeaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     refine Or.inl (Or.inl (not_allIn hq' ?_))
     rw [hAB q hq', hAB _ (hG.lt hq')]
     unfold KernelFi22S.sq at hne
-    rw [Raw.Orb.strictN_eq] at hne
+    rw [QMdlK.strictN_q] at hne
     simpa using hne
   · refine Or.inl (Or.inr ?_)
     rw [TW.allIn_iff]
@@ -172,9 +164,6 @@ theorem fixLeaf_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     · exact Or.inl (Or.inl e)
     · exact Or.inl (Or.inr e)
     · exact Or.inr e
-
-theorem bIf_true (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = (c || e) := by
-  cases c <;> rfl
 
 theorem fix2_iff (a b : Nat) : ∀ ws : List Nat,
     fix2 ws a b = true ↔ ∀ k ∈ ws, cK k a = a ∧ cK k b = b
@@ -217,9 +206,6 @@ theorem map_cTab_any {ws : List Nat} (hw : ∀ k ∈ ws, k < 3510) {p : Nat} (hp
   rw [cTab_eq (hw k hk) hp, bne_iff_ne]
   exact hne
 
-theorem alpha_eq {x : Nat} (hx : x < 3510) : ap orbL.alpha x = Fi22Cent.gA x :=
-  (KernelFi22C.alpha_get hx).1
-
 theorem stab_native : stabChecks orbL = true := by
   have s := stab_ok
   unfold stabK at s
@@ -238,17 +224,17 @@ theorem stab_native : stabChecks orbL = true := by
     exact map_cTab_all hw1 (by norm_num) (by norm_num) f1
   · rw [e2, es]
     exact map_cTab_all hw2 (by norm_num) (by norm_num) f2
-  · rw [es, alpha_eq (by norm_num), beq_iff_eq]
+  · rw [es, KernelFi22Cent.gA_eq (by norm_num), beq_iff_eq]
     exact Nat.eq_of_beq_eq_true a8
-  · rw [es, alpha_eq (by norm_num), bne_iff_ne]
+  · rw [es, KernelFi22Cent.gA_eq (by norm_num), bne_iff_ne]
     intro e
     rw [e, Raw.Orb.bIf_eq, ite_eq_left (Nat.beq_refl 8)] at a1
     exact absurd a1 (by decide)
   · rw [TW.allIn_iff]
     intro p hp
     have h := Raw.Orb.allN_iff.1 h1 p hp
-    simp only [bIf_true] at h
-    rw [alpha_eq (by norm_num)]
+    simp only [CFSG.KC.B3M.mmBOr] at h
+    rw [KernelFi22Cent.gA_eq (by norm_num)]
     simp only [Bool.or_eq_true, beq_iff_eq] at h ⊢
     rcases h with h | h | h | h
     · exact Or.inl (Or.inl (Or.inl (Nat.eq_of_beq_eq_true h)))
@@ -259,7 +245,7 @@ theorem stab_native : stabChecks orbL = true := by
   · rw [TW.allIn_iff]
     intro p hp
     have h := Raw.Orb.allN_iff.1 h2 p hp
-    simp only [bIf_true] at h
+    simp only [CFSG.KC.B3M.mmBOr] at h
     rw [es]
     simp only [Bool.or_eq_true, beq_iff_eq] at h ⊢
     rcases h with h | h | h
@@ -318,7 +304,7 @@ theorem inv_ok : invChecks orbL 3 = true := by
   unfold invChecks
   simp only [Bool.and_eq_true]
   refine ⟨⟨stab_native, attain_native⟩, ?_⟩
-  apply parAll_of
+  apply CFSG.KC.VecK.parAll_of
   intro k hk
   change k < (tabK 0).size at hk
   rw [tabK_size (by norm_num), c0] at hk

@@ -17,7 +17,7 @@ theorem exists_conj_mem_sylow {G : Type*} [Group G] (Γ Q : Subgroup G) [Finite 
   have hmne : m ≠ 0 := by rintro rfl; exact hm (dvd_zero p)
   have hfac : (Nat.card Γ).factorization p = a := by
     rw [hΓ, Nat.factorization_mul hpne hmne]
-    simp only [Finsupp.add_apply, hp.factorization_pow, Finsupp.single_eq_same,
+    simp only [add_apply, hp.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   let Q' : Subgroup Γ := Q.subgroupOf Γ
   have hQ'card : Nat.card Q' = p ^ a := by

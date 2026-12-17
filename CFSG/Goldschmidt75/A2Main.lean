@@ -7,6 +7,7 @@ public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.Goldschmidt.Steps.Red1
 public import CFSG.Goldschmidt75.Quotient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 
 public section
 
@@ -28,7 +29,7 @@ theorem pCore_map_le
   obtain ⟨-, h2, -⟩ :=
     coreStatement M TM _ hcore.le hcore.comm hcore.closed hcore.gen hcore.oddCore
   rintro _ ⟨z, hz, rfl⟩
-  have : z ∈ A.subgroupOf M := by rw [h2]; exact mem_sup_left hz
+  have : z ∈ A.subgroupOf M := by rw [h2]; exact Subgroup.mem_sup_left hz
   exact mem_subgroupOf.mp this
 
 theorem le_centralizer_pCore_map
@@ -44,17 +45,6 @@ theorem le_centralizer_pCore_map
   rintro _ ⟨z, hz, rfl⟩
   have hzc := h18 (mem_inf.mpr ⟨hle hz, hz⟩)
   exact (congrArg Subtype.val (mem_center_iff.mp hzc ⟨m, hm⟩)).symm
-
-omit [Finite G] in
-theorem normal_pCore_map {M : Subgroup G} [M.Normal] :
-    ((CFSG.Open.pCore 2 M).map M.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨z, hz, rfl⟩ := hx
-  have h := SStarTransport.pCore_map_mulEquiv 2 (MulAut.conjNormal g : MulAut M)
-  have hz' : (MulAut.conjNormal g : MulAut M) z ∈ CFSG.Open.pCore 2 M := by
-    rw [← h]
-    exact ⟨z, hz, rfl⟩
-  exact ⟨_, hz', by simp [MulAut.conjNormal_apply]⟩
 
 theorem commutator_le_of_quotient {N : Subgroup G} [N.Normal] (hIH : A2For (G ⧸ N))
     (T : Sylow 2 G) {S₁ S₂ : Subgroup G} (h₁ : S₁ ≤ T) (h₂ : S₂ ≤ T)

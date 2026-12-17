@@ -3,7 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofJ
 import CFSG.RankThree.PartTwo.Sec15.Read148PerfProof
 import CFSG.RankThree.PartTwo.Sec15.Item153Twin3ProofCase7
-import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofInner
 import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
 import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
@@ -14,6 +13,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
 public import CFSG.RankThree.PartTwo.Sec15.Item15Type
 public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,30 +27,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Proof15Res6
 
-theorem isQuasisimple_of_isSimpleGroup_of_isPerfect {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hX : Group.IsPerfect X) : IsQuasisimple X := by
-  have : Nontrivial X := IsSimpleGroup.toNontrivial
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (Y4Core.exists_ne_comm_of_isPerfect hX)).1
-
-theorem isQuasisimple_of_isTripleCover_of_isPerfect {X S : Type*} [Group X] [Group S]
-    [IsSimpleGroup S] (hX : Group.IsPerfect X) (h : Sec4.IsTripleCover X S) : IsQuasisimple X := by
-  obtain ⟨hz, ⟨φ⟩⟩ := h
-  have hSp : Group.IsPerfect S :=
-    Group.IsPerfect.ofSurjective (f := φ.toMonoidHom.comp (QuotientGroup.mk' _))
-      (φ.surjective.comp (QuotientGroup.mk'_surjective _))
-  have : Nontrivial S := IsSimpleGroup.toNontrivial
-  exact Y4Core.isQuasisimple_of_isTripleCover (Y4Core.exists_ne_comm_of_isPerfect hSp) hX
-    ⟨hz, ⟨φ⟩⟩
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {E : Subgroup G} (X : Subgroup G)
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.subgroupOf X) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · show ((a : X) : G) * ((b : X) : G) = ((b : X) : G) * ((a : X) : G)
-    exact congrArg Subtype.val (hE.1.is_comm.comm ⟨((a : X) : G), a.2⟩ ⟨((b : X) : G), b.2⟩)
-  · show ((x : G)) ^ p = 1
-    exact hE.2 x hx
-
 theorem exists_elemAbelian_of_quot {Y : Subgroup G} {E : Subgroup (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y)}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) :
     ∃ B : Subgroup G, B ≤ Y ∧ CFSG.Assembly.IsElemAbelian 3 B ∧ Nat.card B = Nat.card E := by
@@ -60,7 +37,7 @@ theorem exists_elemAbelian_of_quot {Y : Subgroup G} {E : Subgroup (↥Y ⧸ CFSG
   have hEle : E ≤ (⊤ : Subgroup ↥Y).map φ := by
     rw [← MonoidHom.range_eq_map, QuotientGroup.range_mk']
     exact le_top
-  obtain ⟨P, -, hP3, hPE⟩ := Proof15Res3Inner.exists_isPGroup_map_eq_of_le_map φ hE3 hEle
+  obtain ⟨P, -, hP3, hPE⟩ := exists_isPGroup_map_eq_of_le_map φ hE3 hEle
   have hN3 : ¬ 3 ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hinj : Function.Injective (φ.comp P.subtype) := by
@@ -221,8 +198,8 @@ theorem false_of_case148Seven_two
   have hBD : img148 A M A ≤
       Subgroup.normalizer (img148 A M (deltaZero A (lB A) M) : Set _) :=
     Sec14.img148_le_normalizer (Sec16.le_normalizer_deltaZero (A := A) (LB := lB A) M)
-  rw [img148_sup ((hJ₁.trans inf_le_right).trans le_sup_left) le_sup_right] at hZ₁
-  rw [img148_sup ((hJ₂.trans inf_le_right).trans le_sup_left) le_sup_right] at hZ₂
+  rw [Sec14.img148_sup ((hJ₁.trans inf_le_right).trans le_sup_left) le_sup_right] at hZ₁
+  rw [Sec14.img148_sup ((hJ₂.trans inf_le_right).trans le_sup_left) le_sup_right] at hZ₂
   obtain ⟨F, hFD, hF, hF81⟩ := exists_e81_of_case7 hperf hsup hinf hcomm hB hBD hZ₁ hZ₂
   obtain ⟨e₀⟩ := Y4Core.nonempty_img148_equiv_map hM.1.2 (deltaZero_le (LB := lB A) M)
   set D' := ((deltaZero A (lB A) M).subgroupOf M).map
@@ -232,7 +209,7 @@ theorem false_of_case148Seven_two
   have hψi : Function.Injective ψ := D'.subtype_injective.comp e₀.injective
   have hF' : CFSG.Assembly.IsElemAbelian 3
       ((F.subgroupOf (img148 A M (deltaZero A (lB A) M))).map ψ) :=
-    CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf' _ hF) ψ
+    CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf _ hF) ψ
   have hF'81 : Nat.card ((F.subgroupOf (img148 A M (deltaZero A (lB A) M))).map ψ) = 81 := by
     rw [Subgroup.card_map_of_injective hψi,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFD).toEquiv, hF81]
@@ -273,7 +250,7 @@ theorem step152CompJNTR_of_res6
   have hnq : ¬ IsQuasisimple ↥(img148 A M (deltaZero A (lB A) M)) := fun hq' =>
     hq (CFSG.LocalCores.isQuasisimple_of_mulEquiv e₀ hq')
   have hsimp : ¬ IsSimpleGroup ↥(img148 A M (deltaZero A (lB A) M)) := fun hs =>
-    hnq (Proof15Res6.isQuasisimple_of_isSimpleGroup_of_isPerfect hs hperf)
+    hnq (Ronan148A.isQuasisimple_of_simple_perfect hs hperf)
   obtain ⟨-, hcases⟩ := (item148_iff A (lB A)).mp h148' M hM.1
   rcases hcases with h1 | h2 | h3 | h4 | h5 | h6 | h7
   ·

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLc
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagLg
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +35,7 @@ theorem actP_comm_conj {g w : G} (hw : w ∈ N) (hgw : g * w = w * g) :
     apply Subtype.ext
     change g * w * g⁻¹ = w
     rw [hgw, mul_inv_cancel_right]
-  rw [← mul_inv_eq_iff_eq_mul, mul_conj_mul_inv, h1]
+  rw [← mul_inv_eq_iff_eq_mul, Fischer.mul_conj_mul_inv, h1]
 
 omit [N.Normal] in
 theorem normalizes_of_mem_normalizer {J : Subgroup G} {c : G} (hcN : c ∈ N)

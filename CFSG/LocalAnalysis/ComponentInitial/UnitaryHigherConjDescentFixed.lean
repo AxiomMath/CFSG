@@ -200,7 +200,7 @@ theorem liftBaseChange_conjFixed_bijective {t : E} (ht : h.bar t = -t) (ht0 : t 
     refine (Algebra.TensorProduct.basis E (Module.finBasis h.fixedField (conjFixed h τ))).ext
       fun i => ?_
     rw [Algebra.TensorProduct.basis_apply, LinearMap.liftBaseChange_tmul, one_smul,
-      LinearEquiv.coe_coe, ← Algebra.TensorProduct.basis_apply, Basis.equiv_apply,
+      LinearEquiv.coe_toLinearMap, ← Algebra.TensorProduct.basis_apply, Basis.equiv_apply,
       Equiv.refl_apply, conjFixedBasis_apply]
     rfl
   rw [heq]

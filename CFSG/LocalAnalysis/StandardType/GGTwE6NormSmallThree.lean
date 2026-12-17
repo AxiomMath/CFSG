@@ -38,7 +38,7 @@ theorem ggTwE6NormSmallThreeInput_of_endNode
   refine ggStdSubTwoTorusNormSmallR_three_of_odd hcenR ?_
   intro L' _ _ ψ hψ hker hperf hodd A hA hAI hr _ hnorm a ha ha1 _hcomp hcent hsm
   have := TwE6Delta.finite_recipeR _hK
-  have hkc : ψ.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ hker hcenR
+  have hkc : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hcenR
   have hρinj := BstarDesc.descAut_injective hψ hkc hperf
   have hρa : ∀ b : MulAut L', ∀ l, BstarDesc.descAut hψ hkc b (ψ l) = ψ (b l) :=
     BstarDesc.descAut_apply hψ hkc

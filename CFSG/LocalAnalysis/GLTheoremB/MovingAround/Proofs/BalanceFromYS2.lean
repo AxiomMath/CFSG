@@ -78,6 +78,7 @@ public import CFSG.Sporadic.HeldB.OuterCentQS
 public import Certificates.Certificate14953
 public import Certificates.Certificate41501
 public import Certificates.Certificate8166
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -100,7 +101,7 @@ theorem sporadicFacts_holds
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven.oPrimeCoreLeTwoAt_B_seven
     CFSG.HardMathSupport.Dickson.LocalTwoBalance.sporadicTwoPairHolds_M_thirteen
   outer := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-  bridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  bridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   table := CFSG.HardMathSupport.Solomon.Coordinator.sporadicP2Table_holds
   one := HardMathSupport.Solomon.Coordinator.sporadicOneParts_of_open
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23.bThreeRc_holds

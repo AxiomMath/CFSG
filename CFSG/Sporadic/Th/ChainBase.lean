@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Th.GroupTheory
 public import CFSG.Sporadic.Th.PlaneBase
 public import CFSG.Sporadic.Th.CertParts
 public import CFSG.Sporadic.Th.OrbitSpec
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 @[expose] public section
 
@@ -23,15 +24,6 @@ theorem pairLetters_mem {G : Type*} [Group G] (K : Subgroup G) {g h : G} (hg : g
   · exact K.inv_mem hg
   · exact hh
   · exact K.inv_mem hh
-
-theorem wordG_mem {G : Type*} [Group G] (K : Subgroup G) {gens : ℤ → G} (h : ∀ l, gens l ∈ K)
-    (w : List ℤ) : wordG gens w ∈ K := by
-  unfold wordG
-  induction w with
-  | nil => exact K.one_mem
-  | cons l w ih =>
-    rw [List.map_cons, List.prod_cons]
-    exact K.mul_mem (h l) ih
 
 def lettersOK (w : List ℤ) : Bool := w.all fun l => l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2
 
@@ -89,7 +81,7 @@ theorem closure_pair_subtype (g₁ g₂ : G) :
     Subgroup.closure ({⟨g₁, Subgroup.subset_closure (Set.mem_insert _ _)⟩,
       ⟨g₂, Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)⟩} :
         Set (Subgroup.closure ({g₁, g₂} : Set G))) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate ({g₁, g₂} : Set G)
+  have h := Subgroup.closure_preimage_eq_top ({g₁, g₂} : Set G)
   convert h using 2
   ext x
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_preimage, Subgroup.coe_subtype]
@@ -125,7 +117,7 @@ theorem treeOK_par {n m root : ℕ} {pts pl : Table} {lk : ℕ → ℕ} {T₁ T�
     ∀ k < m, 0 < k → treePar (pl[k]!).toNat < k := by
   intro k hk hk0
   simp only [treeOK, Bool.and_eq_true, decide_eq_true_eq] at h
-  have := (allIn_eq_true.1 h.2) k (Nat.zero_le _) hk
+  have := (KS.PK.mth_allIn_iff.1 h.2) k (Nat.zero_le _) hk
   simp only [treeCheckAt, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
   rcases this.2 with h0 | h1
   · omega

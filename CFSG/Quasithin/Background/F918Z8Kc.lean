@@ -212,8 +212,8 @@ theorem loc_count (h : LocCfg Γ Λ S V) {A : Subgroup (MulAut Y)}
   have hAΓ : A ≤ Γ := hA2.1
   have hgn : ∀ a ∈ Γ, ∀ y ∈ Λ, a * y * a⁻¹ ∈ Λ := fun a ha y hy =>
     (Subgroup.mem_normalizer_iff.1 (h.std.hyp.Mp_normal ha) y).1 hy
-  have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem (loc_irr_data h).1
-  have hAs : A ≤ stabSub V := le_stabSub_of_forall_mem fun a ha => loc_S_inv h a (hAS ha)
+  have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv (loc_irr_data h).1
+  have hAs : A ≤ stabSub V := RonanD34.leStab_of_inv fun a ha => loc_S_inv h a (hAS ha)
   set H : Subgroup (MulAut Y) := Λ ⊔ A with hH
   have hΛH : Λ ≤ H := le_sup_left
   have hAH : A ≤ H := le_sup_right

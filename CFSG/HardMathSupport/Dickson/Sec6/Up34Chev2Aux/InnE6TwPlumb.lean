@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcPlumb
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutTwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TwE6
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -60,7 +61,7 @@ theorem noL34Layer_inndiag_twE6_two (hI : Char2Hrat Tag.E6 .inner) (hS : Char2Hr
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
   refine noL34Layer_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three h3L (fun h' => absurd h' (by simp)) hT hap h1) ?_
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L (fun h' => absurd h' (by simp)) hT hap h1) ?_
   intro i hq hL34
   cases hk : twistKind S.ρ (rootCharHom a) i with
   | inner => exact hI _ _ S a hT hap h1 i hk hq hL34

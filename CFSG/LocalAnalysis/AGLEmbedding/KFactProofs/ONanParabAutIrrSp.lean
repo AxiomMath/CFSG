@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrTorus
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLin
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -159,7 +160,7 @@ theorem autScalarTorus_projSp (hr : 2 ≤ r) : AutScalarTorus (StatedProj (State
       Nat.Coprime.odd_of_right (Nat.Coprime.coprime_dvd_right (by norm_num) he6)
     obtain ⟨A, σ, hασ⟩ :=
       mem_spSemilinearAutGroup_iff.mp (mem_spSemilinearAutGroup_of_pow hr hodd hinn)
-    obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv σ
+    obtain ⟨j, hj⟩ := exists_frob_pow σ
     have hA : conjAut r K A ∈ inn (StatedProj (StatedSp r K)) :=
       conjAut_mem_inner_of_isSquare (FiniteField.isSquare_of_char_two (ringChar.eq K 2) _)
     obtain ⟨x, hx⟩ := hA

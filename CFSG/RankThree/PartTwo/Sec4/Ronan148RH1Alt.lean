@@ -57,7 +57,7 @@ theorem commute_cycleFactors_of_isPerfect {τ : Perm (Fin n)}
 theorem le_range_ofSubtype_of_card_cycleType_le {τ : Perm (Fin n)}
     (hk : Multiset.card τ.cycleType ≤ 4) {K : Subgroup (alternatingGroup (Fin n))}
     (hK : K ≤ autFix (conjPerm n τ)) [Group.IsPerfect K] :
-    K ≤ (alternatingGroup.ofSubtype τ.supportᶜ).range := by
+    K ≤ (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := by
   intro x hx
   rw [alternatingGroup.mem_range_ofSubtype_iff]
   intro m hm
@@ -71,31 +71,31 @@ theorem le_range_ofSubtype_of_card_cycleType_le {τ : Perm (Fin n)}
   rw [alternatingGroup.mem_range_ofSubtype_iff] at h
   have hm' := h hm
   rw [Finset.mem_compl] at hm'
-  exact hm' (mem_support_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hmτ⟩)
+  exact hm' (mem_supportFinset_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hmτ⟩)
 
 theorem good427_alternating {τ : Perm (Fin n)} (hk : Multiset.card τ.cycleType ≤ 4)
-    (hΩ : Fintype.card ↥(τ.supportᶜ) ≠ 5) : Good427 (autFix (conjPerm n τ)) := by
+    (hΩ : Fintype.card ↥(τ.supportFinsetᶜ) ≠ 5) : Good427 (autFix (conjPerm n τ)) := by
   have hEC := range_ofSubtype_le_autFix τ
   have hle : ∀ K : Subgroup (alternatingGroup (Fin n)), K ≤ autFix (conjPerm n τ) →
-      Group.IsPerfect K → K ≤ (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+      Group.IsPerfect K → K ≤ (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
     fun K hK _ => le_range_ofSubtype_of_card_cycleType_le hk hK
-  let ψ : alternatingGroup ↥(τ.supportᶜ) ≃* (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+  let ψ : alternatingGroup ↥(τ.supportFinsetᶜ) ≃* (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
     MonoidHom.ofInjective alternatingGroup.ofSubtype_injective
-  by_cases h5 : 5 ≤ Fintype.card ↥(τ.supportᶜ)
-  · have h6 : 6 ≤ Fintype.card ↥(τ.supportᶜ) := by omega
-    have : IsSimpleGroup (alternatingGroup ↥(τ.supportᶜ)) :=
+  by_cases h5 : 5 ≤ Fintype.card ↥(τ.supportFinsetᶜ)
+  · have h6 : 6 ≤ Fintype.card ↥(τ.supportFinsetᶜ) := by omega
+    have : IsSimpleGroup (alternatingGroup ↥(τ.supportFinsetᶜ)) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card]; omega)
-    have : IsSimpleGroup (alternatingGroup.ofSubtype τ.supportᶜ).range := ψ.symm.isSimpleGroup
-    have hna : ∃ a b : (alternatingGroup.ofSubtype τ.supportᶜ).range, a * b ≠ b * a := by
-      have hnc : ¬ IsMulCommutative (alternatingGroup ↥(τ.supportᶜ)) := by
+    have : IsSimpleGroup (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range := ψ.symm.isSimpleGroup
+    have hna : ∃ a b : (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range, a * b ≠ b * a := by
+      have hnc : ¬ IsMulCommutative (alternatingGroup ↥(τ.supportFinsetᶜ)) := by
         rw [alternatingGroup.isMulCommutative_iff_card_le_three, Nat.card_eq_fintype_card]
         omega
       by_contra h
       push Not at h
       exact hnc ⟨⟨fun a b => ψ.injective (by rw [map_mul, map_mul]; exact h _ _)⟩⟩
-    have hcard : Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range ≠ 60 := by
+    have hcard : Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range ≠ 60 := by
       rw [← Nat.card_congr ψ.toEquiv, nat_card_alternatingGroup_of_card rfl (by omega)]
-      have h720 : (6 : ℕ).factorial ≤ (Fintype.card ↥(τ.supportᶜ)).factorial :=
+      have h720 : (6 : ℕ).factorial ≤ (Fintype.card ↥(τ.supportFinsetᶜ)).factorial :=
         Nat.factorial_le h6
       have : (6 : ℕ).factorial = 720 := rfl
       omega
@@ -104,13 +104,13 @@ theorem good427_alternating {τ : Perm (Fin n)} (hk : Multiset.card τ.cycleType
     have : Group.IsPerfect K := hKq.1
     have hKE := hle K hKC inferInstance
     obtain ⟨a, ha⟩ := exists_card_eq_sixty_mul hT
-    have h1 : Nat.card K ≤ Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range :=
+    have h1 : Nat.card K ≤ Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range :=
       Subgroup.card_le_of_le hKE
-    have h2 : Nat.card (alternatingGroup.ofSubtype τ.supportᶜ).range ≤ 24 := by
+    have h2 : Nat.card (alternatingGroup.ofSubtype τ.supportFinsetᶜ).range ≤ 24 := by
       rw [← Nat.card_congr ψ.toEquiv]
-      calc Nat.card (alternatingGroup ↥(τ.supportᶜ)) ≤ Nat.card (Perm ↥(τ.supportᶜ)) :=
+      calc Nat.card (alternatingGroup ↥(τ.supportFinsetᶜ)) ≤ Nat.card (Perm ↥(τ.supportFinsetᶜ)) :=
             Subgroup.card_le_card_group _
-        _ = (Fintype.card ↥(τ.supportᶜ)).factorial := by
+        _ = (Fintype.card ↥(τ.supportFinsetᶜ)).factorial := by
             rw [Nat.card_perm, Nat.card_eq_fintype_card]
         _ ≤ (4 : ℕ).factorial := Nat.factorial_le (by omega)
         _ = 24 := rfl
@@ -151,15 +151,15 @@ theorem noCfgS427_alternating {n : ℕ} (hn5 : 5 ≤ n) (hn : n ≤ 12) (h8 : n 
     · rfl
   set k := Multiset.card τ.cycleType with hk
   have hrep : τ.cycleType = Multiset.replicate k 3 := Multiset.eq_replicate.mpr ⟨rfl, hmem⟩
-  have hsupp : τ.support.card = 3 * k := by
+  have hsupp : τ.supportFinset.card = 3 * k := by
     rw [← sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hsum : 3 * k ≤ n := by
-    have := τ.support.card_le_univ
+    have := τ.supportFinset.card_le_univ
     rw [Fintype.card_fin] at this
     omega
   have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr fun h0 =>
     hτ1 (card_cycleType_eq_zero.mp (by rw [← hk]; exact h0))
-  have hΩ : Fintype.card ↥(τ.supportᶜ) = n - 3 * k := by
+  have hΩ : Fintype.card ↥(τ.supportFinsetᶜ) = n - 3 * k := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hsupp]
   exact good427_alternating (by omega) (by rw [hΩ]; omega)
 

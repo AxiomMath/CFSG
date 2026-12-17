@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SmithL6KO
 public import CFSG.Certificates.Kernel.SmithL6KTSound
 public import CFSG.Certificates.Kernel.SmithL6KWedge
 public import CFSG.Certificates.Kernel.SmithL6CollSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -29,7 +32,7 @@ include hA hB
 
 theorem uSums_get {v : Nat} (hv : v < 512) : uSums[v]! = S.testBit v := by
   unfold uSums
-  rw [ofFn_get! _ hv]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv]
   apply Bool.eq_iff_iff.mpr
   simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq]
   constructor
@@ -51,13 +54,13 @@ theorem uCls_eq {v : Nat} (hv : v < 512) : uCls uSums v = uClsK S v := by
   have e : uco.contains v = ptMask.testBit v := by
     rw [← ptTab_eq]
     unfold collPtTab
-    rw [ofFn_get! _ hv]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv]
   unfold uCls uClsK
   rw [e, uSums_get hA hB hv]
 
 theorem uRoot_eq (c : Nat) : uRoot uSums c = uRootK S c := by
   unfold uRoot uRootK
-  rw [find?_congr fun v hv => by rw [uCls_eq hA hB (List.mem_range.mp hv)]]
+  rw [find?_congr' fun v hv => by rw [uCls_eq hA hB (List.mem_range.mp hv)]]
 
 end Sums
 

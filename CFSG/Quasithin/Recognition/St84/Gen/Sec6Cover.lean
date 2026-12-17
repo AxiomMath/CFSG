@@ -3,6 +3,8 @@ module
 
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6LeafGen
 public import CFSG.Quasithin.Recognition.St84.SetupArc
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -104,7 +106,7 @@ private theorem Q_le_coverSubgroup (i : ℤ) {H : Subgroup G} (hH : H ≤ X.Gi i
     X.Q i ≤ X.coverSubgroup i hH := by
   intro l hl
   have hlL : l ∈ X.L i :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i)) (X.Q_le_Gi i) hl
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) (X.Q_le_Gi i) hl
   refine ⟨hlL, 1, (oTwoPrime H).one_mem, ?_⟩
   intro w hw
   rw [one_smul]
@@ -163,7 +165,7 @@ private theorem exists_fixed_neighbor_of_twoElem (i : ℤ) (hn : 2 ≤ X.n i) {x
     exact hxG
   let D : SubMulAction P V := neighborActionOf X.hyp P hPG
   have : Finite D := (X.hyp.finite_neighborSet (X.vert i)).to_subtype
-  have hP2 : IsPGroup 2 P := isPGroup_zpowers_of_pow_two hxpow
+  have hP2 : IsPGroup 2 P := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxpow
   have hcard : Nat.card D = 2 ^ X.n i + 1 := by
     have h1 : Nat.card D = (Γ.neighborSet (X.vert i)).ncard := by
       change Nat.card ↥(D : Set V) = (Γ.neighborSet (X.vert i)).ncard
@@ -202,7 +204,7 @@ private theorem mem_edgeSylow_of_twoElem (i : ℤ) {y : G} (hyG : y ∈ X.Gi i)
   have hPedge : P ≤ X.Gi i ⊓ X.Gi (i + 1) := by
     rw [Subgroup.zpowers_le]
     exact ⟨hyG, hyG1⟩
-  have hP2 : IsPGroup 2 P := isPGroup_zpowers_of_pow_two hn
+  have hP2 : IsPGroup 2 P := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hn
   have hSnorm : ((X.edgeSylow i).subgroupOf (X.Gi i ⊓ X.Gi (i + 1))).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi i ⊓ X.Gi (i + 1)))
@@ -442,13 +444,13 @@ private theorem case_two_contradiction (i : ℤ) (hn : 2 ≤ X.n i) {H : Subgrou
     ext a
     change (σfun (σfun a) : V) = (a : V)
     exact congrArg Subtype.val (hσinvol a)
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_forall
     intro a
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact hσne a
   have hdvd : 2 ∣ Nat.card Δ := by
-    have h := Equiv.Perm.two_dvd_card_support hσ2
+    have h := Equiv.Perm.two_dvd_card_supportFinset hσ2
     rwa [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h
   have hodd : ¬ 2 ∣ Nat.card Δ := by
     have hcard : Nat.card Δ = 2 ^ X.n i + 1 := by

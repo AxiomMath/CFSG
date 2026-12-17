@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Z3CubeAux
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem exists_fixed_order_three_lift {Y : Type} [Group Y] [Finite Y] {J : Subgr
   have hT3 : ¬ 3 ∣ Nat.card T := by
     rw [Nat.card_congr eN]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hNc
-  obtain ⟨y₀, hy₀⟩ := exists_fixedPoint_perm_of_coprime f hf3 hT3
+  obtain ⟨y₀, hy₀⟩ := exists_fixed_of_pow_three f hf3 hT3
   have hρy₀ : ρ y₀.1 = y₀.1 := congrArg Subtype.val hy₀
   set t₂ : ↥J := y₀.1 with ht₂
   have hmk2 : (QuotientGroup.mk t₂ : barOf 3 J) = tb := y₀.2

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LHConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LOrbit
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem fi23_exists_out_of_setting (hN : FStarSimple N) (hs : Setting612 H L t) 
   obtain ⟨m, hm, hmt⟩ := hW.exists_mem_normalizer_of_fusion hs.cent hWLab hWLcard huWL hg
     (hLocg g).conj_elemAbelian
   have h24 := ncard_orbit hs hW hWLab hu.2.1 hfus ⟨m, hm, hmt⟩ htrans hs.cent hP
-  have htW : t ∈ WL ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htW : t ∈ WL ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hWab : IsElemAbelian 2 (WL ⊔ zpowers t) := hW.isElemAbelian hWLab
   have hWcard : Nat.card (WL ⊔ zpowers t : Subgroup H) = 2 ^ 12 := by
     rw [hW.card, hWLcard]
@@ -124,7 +125,7 @@ theorem fi23_exists_out_of_setting (hN : FStarSimple N) (hs : Setting612 H L t) 
       (by rw [inf_comm, hNC]) hH₁N hdisjH hNW iso23'
   refine ⟨WL ⊔ zpowers t, hs.t_order, hs.t_mem, hWab, hWcard, htW, ?_, ?_, ?_⟩
   · intro h hle
-    exact huniq _ hle (isElemAbelian_map_conj hWab h) (by rw [card_map_conj, hWcard])
+    exact huniq _ hle (LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hWab h) (by rw [card_map_mulAutConj, hWcard])
   · have hcW' : (centralizer ((WL ⊔ zpowers t : Subgroup H) : Set H)).subgroupOf
         (normalizer ((WL ⊔ zpowers t : Subgroup H) : Set H)) =
         (WL ⊔ zpowers t : Subgroup H).subgroupOf

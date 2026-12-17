@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.AE6C2N
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -141,13 +142,6 @@ theorem l3N_eq {Q B : List Nat} {Ls : List (List Nat)} (hB : ∀ u ∈ B, u < 36
 
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6 (curtisRels curtisRankOne)
 
-theorem foldl_congr_mem {α β : Type} {F G : β → α → β} :
-    ∀ (l : List α) (b : β), (∀ a ∈ l, ∀ c, F c a = G c a) → l.foldl F b = l.foldl G b
-  | [], _, _ => rfl
-  | a :: l, b, h => by
-    rw [List.foldl_cons, List.foldl_cons, h a List.mem_cons_self b]
-    exact foldl_congr_mem l _ fun x hx c => h x (List.mem_cons_of_mem _ hx) c
-
 theorem c2HTN_getD_congr (GT : List (Nat × Nat)) {cs cs' : List Nat} {i : Nat}
     (h : cs.getD i (pidn 360 9) = cs'.getD i (pidn 360 9)) :
     (c2HTN GT cs).getD i (pidn 360 9, pidn 360 9) = (c2HTN GT cs').getD i (pidn 360 9, pidn 360 9) := by
@@ -165,7 +159,7 @@ theorem wordsN_congr (GT : List (Nat × Nat)) {TG : List (List Nat × Nat)} {cs 
   rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
   refine forall_congr' fun wt => imp_congr_right fun hwt => ?_
   unfold wordHN
-  rw [foldl_congr_mem wt.1 _ fun i hi c => by rw [c2HTN_getD_congr GT (h wt hwt i hi)]]
+  rw [foldl_eq_of_mem wt.1 _ fun i hi c => by rw [c2HTN_getD_congr GT (h wt hwt i hi)]]
 
 theorem relsN_congr (GT : List (Nat × Nat)) {R : List (List Nat)} {cs cs' : List Nat}
     (h : ∀ r ∈ R, ∀ k ∈ r, cs.getD (k / 2) (pidn 360 9) = cs'.getD (k / 2) (pidn 360 9)) :
@@ -174,7 +168,7 @@ theorem relsN_congr (GT : List (Nat × Nat)) {R : List (List Nat)} {cs cs' : Lis
   rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
   refine forall_congr' fun r => imp_congr_right fun hr => ?_
   unfold evalHN
-  rw [foldl_congr_mem r _ fun k hk c => by rw [c2HTN_getD_congr GT (h r hr k hk)]]
+  rw [foldl_eq_of_mem r _ fun k hk c => by rw [c2HTN_getD_congr GT (h r hr k hk)]]
 
 theorem relsN_false_of_sub (GT : List (Nat × Nat)) {R R' : List (List Nat)} {cs : List Nat}
     (hR : ∀ r ∈ R, r ∈ R') (h : relsN GT R cs = false) : relsN GT R' cs = false := by
@@ -186,8 +180,6 @@ theorem relsN_false_of_sub (GT : List (Nat × Nat)) {R R' : List (List Nat)} {cs
 theorem rankOne_facts : ∀ j < 4, ∀ r ∈ curtisRankOne j, r ∈ curtisRels ∧
     ∀ k ∈ r, k / 2 = 2 * j ∨ k / 2 = 2 * j + 1 := by
   decide
-
-theorem not_true_eq {b : Bool} (h : (!b) = true) : b = false := by simpa using h
 
 theorem sections_of_treeN {GT : List (Nat × Nat)} {TG : List (List Nat × Nat)} {ZC : List Nat}
     {L0 L1 L2 L3 L4 L5 L6 L7 : List Nat}
@@ -227,22 +219,22 @@ theorem sections_of_treeN {GT : List (Nat × Nat)} {TG : List (List Nat × Nat)}
   · unfold c2PN
     rw [wordsN_congr GT (cs' := [c0, pidn 360 9, c2, pidn 360 9, c4, pidn 360 9, c6, pidn 360 9])
       fun wt hwt i hi => by rcases hTG wt hwt i hi with rfl | rfl | rfl | rfl <;> rfl,
-      not_true_eq t]
+      Bool.eq_false_of_not_eq_true' t]
     simp
   have t := List.all_eq_true.1 t c1 h1
   rcases Bool.or_eq_true_iff.1 t with t | t
-  · exact node 0 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (not_true_eq t)
+  · exact node 0 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (Bool.eq_false_of_not_eq_true' t)
   have t := List.all_eq_true.1 t c3 h3
   rcases Bool.or_eq_true_iff.1 t with t | t
-  · exact node 1 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (not_true_eq t)
+  · exact node 1 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (Bool.eq_false_of_not_eq_true' t)
   have t := List.all_eq_true.1 t c5 h5
   rcases Bool.or_eq_true_iff.1 t with t | t
-  · exact node 2 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (not_true_eq t)
+  · exact node 2 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (Bool.eq_false_of_not_eq_true' t)
   have t := List.all_eq_true.1 t c7 h7
   rcases Bool.or_eq_true_iff.1 t with t | t
-  · exact node 3 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (not_true_eq t)
+  · exact node 3 (by norm_num) _ (fun i hi => by rcases hi with rfl | rfl <;> rfl) (Bool.eq_false_of_not_eq_true' t)
   rcases Bool.or_eq_true_iff.1 t with t | t
-  · exact hc2P curtisRels (not_true_eq t) fun r hr => hr
+  · exact hc2P curtisRels (Bool.eq_false_of_not_eq_true' t) fun r hr => hr
   · unfold c2PN
     rw [t]
     simp

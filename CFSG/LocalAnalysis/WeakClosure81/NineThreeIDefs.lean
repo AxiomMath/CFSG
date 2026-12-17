@@ -11,12 +11,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nineThree_conj_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
 structure Nine3IFacts (V K S : Subgroup G) : Prop where
   abelian : IsElemAbelian 2 (nineI V K)
   comm : ∀ B ∈ nineOmegaIn V K S, ⁅nineI V K, B⁆ = B ⊓ pCoreOf 2 K
@@ -38,13 +32,13 @@ omit [Finite G] in
 theorem conjSubgroup_nineI_le {k : G} (hk : k ∈ K) :
     conjSubgroup (nineI V K) k ≤ nineI V K := by
   unfold nineI
-  rw [nineThree_conj_iSup]
+  rw [conjSubgroup_iSup]
   refine iSup_le fun U => ?_
-  rw [nineThree_conj_iSup]
+  rw [conjSubgroup_iSup]
   refine iSup_le fun hU => ?_
   have hU' : conjSubgroup U k ∈ omegaIn V K (nineE V K) := conjSubgroup_mem_omegaIn hU hk
   have hle : conjSubgroup (U ⊓ pCoreOf 2 K) k ≤ conjSubgroup U k ⊓ pCoreOf 2 K := by
-    rw [E3.conjSubgroup_inf, conjSubgroup_pCoreOf K hk]
+    rw [E3.conjSubgroup_inf, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hk]
   exact hle.trans (le_iSup₂_of_le (conjSubgroup U k) hU' le_rfl)
 
 omit [Finite G] in
@@ -81,5 +75,28 @@ theorem commute_inf (h : Nine3Core V T A K S X p) (hI : Nine3IFacts V K S) {B : 
   exact congrArg Subtype.val (hI.abelian.1.is_comm.comm ⟨a, ha⟩ ⟨y, hy.2⟩)
 
 end Nine3IFacts
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped Pointwise commutatorElement IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {V : Subgroup G} {T : Subgroup G} {A : Subgroup G} {K : Subgroup G} {S : Subgroup G} {X : Subgroup G} {p : ℕ} {g : G} {x : G}
+
+public theorem nine3_comm_of_mem_omega (hc : Nine3Choice V T A K S X p g x)
+    (hI : Nine3IFacts V K S) {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K)) :
+    ⁅nineI V K, U⁆ = U ⊓ pCoreOf 2 K := by
+  obtain ⟨k, hk, hUk⟩ :=
+    nine_two_transitive hc.core.hyp7 hc.core.rk_gt hc.core.hyp.base.toTwoPTwoIrred
+      A (Nine3Choice.nineThree_A_mem_omegaIn hc) U hU
+  have h := congrArg (fun H : Subgroup G => conjSubgroup H k)
+    (hI.comm A hc.core.A_mem_nineOmegaIn)
+  rw [E3.conjSubgroup_commutator, E3.conjSubgroup_inf,
+    Nine3Core.conjSubgroup_nineI hk, UniquenessCase.PartTwo.s16c1_conjSubgroup_pCoreOf_self K hk] at h
+  simpa [hUk] using h
 
 end CFSG.LocalAnalysis.WeakClosure81

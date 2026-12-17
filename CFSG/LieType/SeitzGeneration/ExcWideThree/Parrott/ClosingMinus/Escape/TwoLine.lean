@@ -41,12 +41,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
@@ -61,7 +58,6 @@ public import CFSG.RankThree.PartOne.FOC.PSLLie
 public import CFSG.RankThree.PartOne.FOCD.G2OddQPlus
 public import CFSG.RankThree.PartOne.FOCD.PRank
 public import CFSG.RankThree.PartOne.KC.UnitaryDefining
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.N143.LowTwoRankSplit
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartOne.N143.SectionRankBound
@@ -84,24 +80,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
@@ -116,6 +101,19 @@ public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -135,20 +133,6 @@ theorem phiFramePlaneGenAt_neg_three : PhiFramePlaneGenAt (-1) 3 :=
     Coordinator.phiPlaneGenAt_neg_of_coreW hr (Inner.phi6CoreW_of_placementSome hr
       (Inner.phi6PlacementSome_holds r hr) (Inner.phi6PlacementSomeThree_holds r hr))
 
-theorem centralizer_conj_le {G : Type*} [Group G] {H : Subgroup G} {w c : G}
-    (hC : Subgroup.centralizer ({w} : Set G) ≤ H) (hc : c ∈ H) :
-    Subgroup.centralizer ({c * w * c⁻¹} : Set G) ≤ H := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff] at hk
-  have hk' : c⁻¹ * k * c ∈ Subgroup.centralizer ({w} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc c⁻¹ * k * c * w = c⁻¹ * (k * (c * w * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * w * c⁻¹) * k) * c := by rw [hk]
-      _ = w * (c⁻¹ * k * c) := by group
-  have e : k = c * (c⁻¹ * k * c) * c⁻¹ := by group
-  rw [e]
-  exact H.mul_mem (H.mul_mem hc (hC hk')) (H.inv_mem hc)
-
 theorem twoLineGen_holds : TwoLineGen := by
   intro ℓ f hℓ hℓ2 hℓ3 hf hq K _ _ hK σ hσ x g hx3 hx1 hxX hcomm hnot H hCH hgH
   classical
@@ -161,7 +145,7 @@ theorem twoLineGen_holds : TwoLineGen := by
     rw [show h * g⁻¹ * y * (h * g⁻¹)⁻¹ = h * x * h⁻¹ by rw [hy]; group]
     exact hh
   have hxy : x * y = y * x := hcomm.symm
-  have hCy : Subgroup.centralizer ({y} : Set (C0 σ)) ≤ H := centralizer_conj_le hCH hgH
+  have hCy : Subgroup.centralizer ({y} : Set (C0 σ)) ≤ H := Monster.Existence.centralizer_conj_le_of_mem hCH hgH
   set F := Subgroup.closure ({x, y} : Set (C0 σ)) with hF
   have hxF : x ∈ F := Subgroup.subset_closure (by simp)
   have hyF : y ∈ F := Subgroup.subset_closure (by simp)
@@ -226,8 +210,8 @@ theorem twoLineGen_holds : TwoLineGen := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ', hx'3]
   have hlines : Subgroup.centralizer ({x' * y'} : Set (C0 σ)) ≤ H' ∧
       Subgroup.centralizer ({x' ^ 2 * y'} : Set (C0 σ)) ≤ H' := by
-    have h1 := centralizer_conj_le hCy' hcH'
-    have h2 := centralizer_conj_le h1 hcH'
+    have h1 := Monster.Existence.centralizer_conj_le_of_mem hCy' hcH'
+    have h2 := Monster.Existence.centralizer_conj_le_of_mem h1 hcH'
     rcases hcy with h | h
     · rw [h] at h1
       rw [h, hcxc, h, ← mul_assoc, ← sq] at h2

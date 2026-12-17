@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,21 +18,6 @@ private theorem uc22p22qd_isSylowOf_conj {G : Type*} [Group G] [Finite G] {p : �
   rw [Subgroup.relIndex_top_right, Subgroup.index_comap_of_surjective (H := P)
     (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).surjective]
   rwa [Subgroup.relIndex_top_right] at hdvd
-
-private theorem uc22p22qd_mem_normalizer {G : Type*} [Group G] [Finite G] {Q : Subgroup G} {n : G}
-    (h : ∀ x ∈ Q, n * x * n⁻¹ ∈ Q) : n ∈ normalizer (Q : Set G) := by
-  have hle : Q.map (MulAut.conj n).toMonoidHom ≤ Q := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : Q.map (MulAut.conj n).toMonoidHom = Q :=
-    Subgroup.eq_of_le_of_card_ge hle (Subgroup.card_map_of_injective (MulAut.conj n).injective).ge
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  rw [← heq] at hy
-  obtain ⟨x, hx, hxy⟩ := hy
-  have hxy' : (MulAut.conj n) x = (MulAut.conj n) y := hxy
-  exact (MulAut.conj n).injective hxy' ▸ hx
 
 private theorem uc22p22qd_comm_conj {G : Type*} [Group G] {y a g : G}
     (h : (g * y * g⁻¹) * a = a * (g * y * g⁻¹)) : g⁻¹ * a * g * y = y * (g⁻¹ * a * g) := by
@@ -127,7 +113,7 @@ theorem uc22p22q_stronglyClosed_lift {G : Type*} [Group G] [Finite G] {p : ℕ} 
     rw [Subgroup.mem_centralizer_iff]
     rintro _ rfl
     exact hcen₀ _ hb z hz
-  obtain ⟨k, hkC, hk⟩ := UC6.exists_conj_le_of_isSylowOf
+  obtain ⟨k, hkC, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup
     ((uc22p22qd_isSylowOf_conj hP g).of_le hSC le_top) hP₀C (hP.isPGroup.to_le hP₀P)
   have h1 : ∀ x ∈ P₀, (k * g⁻¹)⁻¹ * x * (k * g⁻¹) ∈ P := by
     intro x hx
@@ -136,7 +122,7 @@ theorem uc22p22q_stronglyClosed_lift {G : Type*} [Group G] [Finite G] {p : ℕ} 
     exact hk x hx
   have h2 := hwc (k * g⁻¹) h1
   have hn : g * k⁻¹ ∈ normalizer (P₀ : Set G) := by
-    refine uc22p22qd_mem_normalizer fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have e : g * k⁻¹ * x * (g * k⁻¹)⁻¹ = (k * g⁻¹)⁻¹ * x * (k * g⁻¹) := by group
     rw [e]
     exact h2 x hx

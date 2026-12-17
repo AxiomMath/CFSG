@@ -183,17 +183,4 @@ theorem card_mul_dvd_of_normalizes {K : Type} [Group K] [Finite K] (W D : Subgro
   rw [hDW', mul_comm] at this
   exact this
 
-theorem orderOf_eq_two_of_inv {K : Type} [Group K] {u : K} (hu : u * u = 1) (hu1 : u ≠ 1) :
-    orderOf u = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact hu) hu1
-
-theorem ringChar_eq_of_card {F : Type} [Field F] [Finite F] {r f : ℕ} (hr : r.Prime)
-    (hcard : Nat.card F = r ^ f) : ringChar F = r := by
-  have : Fintype F := Fintype.ofFinite F
-  have : Fact r.Prime := ⟨hr⟩
-  have : CharP F r := charP_of_card_eq_prime_pow (f := f) (by
-    rw [← Nat.card_eq_fintype_card, hcard])
-  exact ringChar.eq F r
-
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

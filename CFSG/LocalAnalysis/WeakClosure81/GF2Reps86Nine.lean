@@ -35,16 +35,16 @@ private theorem n9_spread_of_fixed {σ : Perm (Fin 9)} (hσ1 : σ ≠ 1) (hsw : 
   intro a b
   by_contra hcon
   push Not at hcon
-  have hsub : σ.support ⊆ {a, b} := fun z hz => by
-    rw [mem_support] at hz
+  have hsub : σ.supportFinset ⊆ {a, b} := fun z hz => by
+    rw [mem_supportFinset_iff] at hz
     by_contra hzab
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hzab
     exact hz (hcon z (fun h => hz (by rw [h]; exact hp)) (fun h => hz (by rw [h]; exact hq))
       hzab.1 hzab.2)
-  have hcard : σ.support.card ≤ 2 := (Finset.card_le_card hsub).trans Finset.card_le_two
-  have h0 : σ.support.card ≠ 0 := fun h => hσ1 (card_support_eq_zero.1 h)
-  have h2 : σ.support.card ≠ 2 := fun h => hsw (card_support_eq_two.1 h)
-  exact card_support_ne_one σ (by omega)
+  have hcard : σ.supportFinset.card ≤ 2 := (Finset.card_le_card hsub).trans Finset.card_le_two
+  have h0 : σ.supportFinset.card ≠ 0 := fun h => hσ1 (card_supportFinset_eq_zero.1 h)
+  have h2 : σ.supportFinset.card ≠ 2 := fun h => hsw (card_supportFinset_eq_two.1 h)
+  exact card_supportFinset_ne_one σ (by omega)
 
 private theorem n9_exists_swapped_pair {σ : Perm (Fin 9)} (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1)
     (hfix : ∀ a b : Fin 9, σ a = a → σ b = b → a = b) :

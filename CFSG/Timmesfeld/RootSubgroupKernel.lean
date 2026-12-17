@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Timmesfeld.RootSubgroupBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,45 +18,6 @@ variable {G : Type*} [Group G] {D : Set G}
 
 namespace RootSubgroup
 
-theorem mem_normalizer_of_map_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have : y = x := by
-      have := congrArg (fun z => g⁻¹ * z * g) hyx
-      simpa [mul_assoc] using this
-    rwa [← this]
-
-theorem mem_normalizer_closure_of_involution {S : Set G} {g : G} (hg : g * g = 1)
-    (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ Subgroup.closure S) :
-    g ∈ Subgroup.normalizer (Subgroup.closure S : Set G) := by
-  have hginv : g⁻¹ = g := inv_eq_of_mul_eq_one_right hg
-  have hle : ∀ x ∈ Subgroup.closure S, g * x * g⁻¹ ∈ Subgroup.closure S := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy => exact hS y hy
-    | one => simp
-    | mul y z _ _ ihy ihz =>
-      have := (Subgroup.closure S).mul_mem ihy ihz
-      simpa [mul_assoc] using this
-    | inv y _ ih =>
-      have := (Subgroup.closure S).inv_mem ih
-      simpa [mul_assoc] using this
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hle x, fun hx => ?_⟩
-  have := hle _ hx
-  rwa [hginv, show g * (g * x * g) * g = (g * g) * x * (g * g) by group, hg, one_mul,
-    mul_one] at this
-
 theorem isPGroup_closure_pair (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     (hD : IsRootInvolutionSet D) {d d' w w' : G} (hd : d ∈ D)
     (hd' : d' ∈ D) (hw : FixesOpposite D d w) (hw' : FixesOpposite D d' w') :
@@ -63,7 +28,7 @@ theorem isPGroup_closure_pair (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
   ·
     have hcomm : Commute w w' := commute_of_mem_rootGroup_of_commute' hd' hw.1 hw'.1 hc
     refine isPGroup_two_closure_pair hww hww' (k := 1) ?_
-    rw [pow_one, ← (commute_iff_mul_sq_eq_one hww hww').1 hcomm]
+    rw [pow_one, ← (commute_iff_sq_eq_one hww hww').1 hcomm]
   ·
     have hF : ∀ t ∈ rootSet D d, ∀ t' ∈ rootSet D d',
         (t * t') ^ 2 ∈ D ∧ Commute t ((t * t') ^ 2) ∧ Commute t' ((t * t') ^ 2) := by
@@ -124,7 +89,7 @@ theorem isPGroup_closure_pair (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
       (rootGroup_conj hclass w d').symm.trans (rootGroup_eq_of_mem hmem)
     have hnorm : Subgroup.zpowers w ≤ Subgroup.normalizer (rootGroup D d' : Set G) := by
       rw [Subgroup.zpowers_le]
-      exact mem_normalizer_of_map_eq hmap
+      exact mem_normalizer_of_map_conj_eq' hmap
     have hzp : IsPGroup 2 (Subgroup.zpowers w) := by
       rw [Subgroup.zpowers_eq_closure]
       exact isPGroup_closure_of_pairwise (Set.pairwise_singleton w Commute)
@@ -146,7 +111,7 @@ theorem fixesOpposite_conj (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) {d w
   have hnc' : ¬ Commute d (g⁻¹ * c' * g) := fun h => hnc (by
     rw [← hcc]; exact (Commute.conj_iff g).2 h)
   have hodd' : Odd (orderOf (d * (g⁻¹ * c' * g))) := by
-    rw [← orderOf_conj_eq g, show g * (d * (g⁻¹ * c' * g)) * g⁻¹ = g * d * g⁻¹ * c' by group]
+    rw [← Monster.GMS.orderOf_conj_aux g, show g * (d * (g⁻¹ * c' * g)) * g⁻¹ = g * d * g⁻¹ * c' by group]
     exact hodd
   have h1 := hw.2 _ hc hnc' hodd'
   have h2 : g * (w * (g⁻¹ * c' * g) * w⁻¹) * g⁻¹ ∈ rootSet D (g * (g⁻¹ * c' * g) * g⁻¹) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bA
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -24,21 +26,6 @@ theorem comm_of_mul_eq {G : Type*} [Group G] {h t t' : G} (e : h * t = t' * h) :
   rw [commutatorElement_def, e]
   group
 
-theorem exists_units_ne_one (hK : ∃ s : Finset K, s.card = 4) : ∃ u : Kˣ, (u : K) ≠ 1 := by
-  classical
-  obtain ⟨s, hs⟩ := hK
-  by_contra h
-  push Not at h
-  have hsub : s ⊆ ({0, 1} : Finset K) := by
-    intro x hx
-    by_cases hx0 : x = 0
-    · simp [hx0]
-    · have := h (Units.mk0 x hx0)
-      simpa using Or.inr this
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_le_two (a := (0 : K)) (b := 1)
-  omega
-
 @[expose] noncomputable def diagSL (u : Kˣ) : Matrix.SpecialLinearGroup (Fin 2) K :=
   ⟨Matrix.diagonal ![(u : K), ((u⁻¹ : Kˣ) : K)], by
     simp [Matrix.det_diagonal, Fin.prod_univ_two]⟩
@@ -51,11 +38,11 @@ theorem torusHom_eq_spLevi_one (u : Kˣ) :
   have h1 : (spLevi (K := K) 1) = SymplecticTorusWeyl.leviSp.comp
       Matrix.SpecialLinearGroup.toGL := by simp [spLevi]
   rw [h1]
-  show SymplecticTorusWeyl.leviSp (TauCeti.diagGL ![u, u⁻¹]) =
+  show SymplecticTorusWeyl.leviSp (Matrix.GeneralLinearGroup.diagonal ![u, u⁻¹]) =
     SymplecticTorusWeyl.leviSp (Matrix.SpecialLinearGroup.toGL (diagSL u))
   congr 1
   apply Units.ext
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   show Matrix.diagonal (fun i => ((![u, u⁻¹] i : Kˣ) : K)) = (diagSL u : Matrix (Fin 2) (Fin 2) K)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [diagSL, Matrix.diagonal]
@@ -133,10 +120,10 @@ theorem tauS_comm_mem {j : Fin 2} {h : StatedSp 2 K} (hh : h ∈ perfectCore (Q2
 omit [Finite K] in
 theorem unipotent_le_perfectCore_Q2_one (hK : ∃ s : Finset K, s.card = 4) :
     unipotent 2 K ≤ perfectCore (Q2 K 1) := by
-  obtain ⟨u, hu⟩ := exists_units_ne_one hK
-  have hu2 : (u : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr (sq_ne_one_of_charTwo hu)
+  obtain ⟨u, hu⟩ := exists_unit_ne_one hK
+  have hu2 : (u : K) ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr (sq_ne_one_of_ne_one hu)
   have hv2 : ((u⁻¹ : Kˣ) : K) ^ 2 - 1 ≠ 0 := by
-    refine sub_ne_zero.mpr (sq_ne_one_of_charTwo fun h => hu ?_)
+    refine sub_ne_zero.mpr (sq_ne_one_of_ne_one fun h => hu ?_)
     have := congrArg (fun x : K => x⁻¹) h
     simpa using this
   have hl : ∀ a, SymplecticFour.lam a ∈ perfectCore (Q2 K 1) := fun a => by
@@ -164,7 +151,7 @@ theorem unipotent_le_perfectCore_Q2_one (hK : ∃ s : Finset K, s.card = 4) :
 
 theorem unipotent_le_perfectCore_Q2_zero (hK : ∃ s : Finset K, s.card = 4) :
     unipotent 2 K ≤ perfectCore (Q2 K 0) := by
-  obtain ⟨u, hu⟩ := exists_units_ne_one hK
+  obtain ⟨u, hu⟩ := exists_unit_ne_one hK
   have hu1 : (u : K) - 1 ≠ 0 := sub_ne_zero.mpr hu
   have hv1 : ((u⁻¹ : Kˣ) : K) - 1 ≠ 0 := by
     refine sub_ne_zero.mpr fun h => hu ?_

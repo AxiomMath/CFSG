@@ -26,7 +26,7 @@ theorem sec83W1_card_le_of_comm (hc : Ctx M Q Z B) {n : ℕ} {t r : G} (hs : Sec
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
   have hqpos : 0 < Nat.card Z := by omega
   have hZV : Z ≤ Sec8V1 M Q Z B t r :=
-    sec39_Z_le_Vt.trans (le_inf le_sup_right le_sup_right)
+    aux_Z_le_Vt.trans (le_inf le_sup_right le_sup_right)
   have hVQ : Sec8V1 M Q Z B t r ≤ Q := hVW.trans hWQ
   have hπ1 : M₀.π (1 : G) = 0 := (M₀.π_ker 1 Q.one_mem).mpr Z.one_mem
   let πQ : ↥Q →* Multiplicative M₀.E :=

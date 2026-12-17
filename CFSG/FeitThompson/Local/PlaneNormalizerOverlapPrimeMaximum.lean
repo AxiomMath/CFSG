@@ -27,6 +27,7 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Shared.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -99,7 +100,7 @@ theorem FNI_plane_normalizer_overlap_prime_maximum
     elementaryAbelianPRank_eq_two_of_notMem_sigmaPrimes hG.not_isMulCommutative hG.odd_natCard
       hG.isSolvable_of_ne_top hL hq hqσL hQ₀card hNQL
   have hqτ₂L : q ∈ tauTwoPrimes L := mem_tauTwoPrimes_iff.2 ⟨hq, hqσL, hrankL⟩
-  obtain ⟨B, hBL, hBplane⟩ := exists_isPlaneAt_le_of_elementaryAbelianPRank_eq_two hq hrankL
+  obtain ⟨B, hBL, hBplane⟩ := exists_isPlaneAt_of_elementaryAbelianPRank_eq_two hq hrankL
   have hnil : Group.IsNilpotent ↥(sigmaCore L) := (h₈ G hG8 L B q hL hq hqσL hBL hBplane).1
   have hpτ₂M : p ∈ tauTwoPrimes M :=
     mem_tauTwoPrimes_iff.2 ⟨hosp.prime, hosp.notMem_sigmaPrimes, (h₅ G hG p M A hosp).1⟩

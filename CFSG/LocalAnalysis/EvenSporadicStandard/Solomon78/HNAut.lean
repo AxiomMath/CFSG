@@ -108,16 +108,6 @@ theorem t2_comm_t4 : jR t2J * jR t4J = jR t4J * jR t2J := by
     rw [thetaR_t2V_eq, thetaR_t4V_eq]
     exact sig2_comm_sig4)
 
-theorem jR_t2J_sq : (jR t2J) ^ 2 = 1 := by rw [← map_pow, t2J_sq, map_one]
-
-theorem jR_t4J_sq : (jR t4J) ^ 2 = 1 := by rw [← map_pow, t4J_sq', map_one]
-
-theorem jR_t2J_ne_one : jR t2J ≠ 1 := fun h =>
-  t2J_ne_one (jR_injective (h.trans (map_one jR).symm))
-
-theorem jR_t4J_ne_one : jR t4J ≠ 1 := fun h =>
-  t4J_ne_one (jR_injective (h.trans (map_one jR).symm))
-
 theorem hn_cover_P : ∀ u ∈ hnP, orderOf u = 2 →
     ∃ r ∈ [jR t2J, jR t4J], ∃ c ∈ hnP, u = c * r * c⁻¹ := by
   intro u hu hu2
@@ -129,9 +119,9 @@ theorem hn_cover_P : ∀ u ∈ hnP, orderOf u = 2 →
   obtain ⟨g, rfl⟩ := hu
   rcases involution_cover_R hu_sq hu1 with h | h | h
   · exact absurd h (not_isConj_c_jR g)
-  · obtain ⟨g', hg'⟩ := exists_J_conj jR_t2J_sq jR_t2J_ne_one h
+  · obtain ⟨g', hg'⟩ := exists_J_conj CFSG.Sporadic.HNOddCore.t2_sqR CFSG.Sporadic.HNOddCore.t2_ne_oneR h
     exact ⟨jR t2J, by simp, jR g', ⟨g', rfl⟩, hg'.symm⟩
-  · obtain ⟨g', hg'⟩ := exists_J_conj jR_t4J_sq jR_t4J_ne_one h
+  · obtain ⟨g', hg'⟩ := exists_J_conj CFSG.Sporadic.HNOddCore.t4R_sq CFSG.Sporadic.HNOddCore.t4R_ne_one h
     exact ⟨jR t4J, by simp, jR g', ⟨g', rfl⟩, hg'.symm⟩
 
 theorem hn_cover_R : ∀ w ∈ (⊤ : Subgroup RH), orderOf w = 2 →
@@ -155,9 +145,9 @@ theorem hn_fuse : ∀ r ∈ [jR t2J, jR t4J], ∀ c ∈ (⊤ : Subgroup RH),
   intro r hr c _
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
-  · obtain ⟨g, hg⟩ := exists_J_conj jR_t2J_sq jR_t2J_ne_one (isConj_iff.2 ⟨c, rfl⟩)
+  · obtain ⟨g, hg⟩ := exists_J_conj CFSG.Sporadic.HNOddCore.t2_sqR CFSG.Sporadic.HNOddCore.t2_ne_oneR (isConj_iff.2 ⟨c, rfl⟩)
     exact ⟨jR g, ⟨g, rfl⟩, hg.symm⟩
-  · obtain ⟨g, hg⟩ := exists_J_conj jR_t4J_sq jR_t4J_ne_one (isConj_iff.2 ⟨c, rfl⟩)
+  · obtain ⟨g, hg⟩ := exists_J_conj CFSG.Sporadic.HNOddCore.t4R_sq CFSG.Sporadic.HNOddCore.t4R_ne_one (isConj_iff.2 ⟨c, rfl⟩)
     exact ⟨jR g, ⟨g, rfl⟩, hg.symm⟩
 
 theorem hn_wit : ∀ r ∈ [jR t2J, jR t4J], ∀ r' ∈ [cR, jR t2J, jR t4J],
@@ -218,10 +208,10 @@ theorem hn_card_centralizer_ge (a : JH) (ha : orderOf (jR a) = 2) :
     rw [map_mul, map_mul, map_inv]
     exact h.symm
   rcases hr with rfl | rfl
-  · have h := card_centralizer_of_isConj (key t2J hc)
+  · have h := KC.OrbGroup.card_centralizer_of_isConj (key t2J hc)
     rw [card_CJ_t2] at h
     omega
-  · have h := card_centralizer_of_isConj (key t4J hc)
+  · have h := KC.OrbGroup.card_centralizer_of_isConj (key t4J hc)
     rw [card_CJ_t4] at h
     omega
 

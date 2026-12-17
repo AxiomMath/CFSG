@@ -63,7 +63,7 @@ theorem card_inf_centralizer_conj (k y : G) (T : Subgroup G) :
     rw [conjSubgroup_inf_eq_inf, ← centralizer_conj_singleton]
     congr 3
     group
-  rw [e, card_conjSubgroup]
+  rw [e, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 theorem Sec6Ctx.card_centralizer_conj (h63 : Sec63) (hc : Sec6Ctx T T₁ n m) {k y : G}
     (hy : y ∈ classD T) (hyN : y ∈ Subgroup.normalizer (conjSubgroup k T : Set G))

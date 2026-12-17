@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -31,20 +33,6 @@ theorem card_le_two_mul {M : Type*} [Group M] [Finite M] {A C : Subgroup M}
     have : A ⊓ C = A := inf_eq_left.2 fun a ha => hA a ha
     rw [this]
     omega
-
-theorem eq_of_card_eq_two {M : Type*} [Group M] {A : Subgroup M} (hA : Nat.card A = 2) {a b : M}
-    (ha : a ∈ A) (hb : b ∈ A) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  have : Finite A := Nat.finite_of_card_ne_zero (by omega)
-  by_contra hab
-  let f : Fin 3 → A := ![1, ⟨a, ha⟩, ⟨b, hb⟩]
-  have hf : Function.Injective f := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp [f, Subtype.ext_iff] at hij ⊢ <;>
-      first | exact absurd hij.symm ha1 | exact absurd hij.symm hb1 | exact absurd hij ha1 |
-        exact absurd hij hb1 | exact absurd hij hab | exact absurd hij.symm hab
-  have := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin] at this
-  omega
 
 
 theorem card_le_256 {X : Subgroup (Equiv.Perm (Fin 42))} (hXR : X ≤ R) (hX : IsPGroup 2 X) :
@@ -189,7 +177,7 @@ theorem mem_of_center {X E : Subgroup (Equiv.Perm (Fin 42))} (hXR : X ≤ R) (hX
         rw [inv_mul_eq_one] at h1
         calc b * e = b * e * b⁻¹ * b := by group
           _ = e * b := by rw [← h1])
-      have heq := eq_of_card_eq_two hES2 (hcomm a ha) (hcomm b hb) hua hub
+      have heq := LieType.Multipliers.L34Upper.eq_of_card_two hES2 (hcomm a ha) (hcomm b hb) hua hub
       have heq' : a * e * a⁻¹ = b * e * b⁻¹ := by simpa using heq
       calc a⁻¹ * b * e = a⁻¹ * (b * e * b⁻¹) * b := by group
         _ = a⁻¹ * (a * e * a⁻¹) * b := by rw [heq']

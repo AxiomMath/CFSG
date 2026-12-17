@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V1
+import Certificates.Kernel.AE5Sq.Glue
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5X
 
 open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open Certificates.AE117 Certificates.AE5Sq Certificates.AE5X
-open CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5Sq (finAll_iff mem_alphas card_of_mem_alphas ord4Pi_iff
+open CFSG.ClassicalInvolution.Q8P.Asc77.P25R.AE5Sq (mem_alphas card_of_mem_alphas ord4Pi_iff
   mkQ_mem_aeModel)
 
 @[expose] def IsI18 (p q : Lab) (x : AEQ 5) : Prop :=
@@ -158,7 +159,7 @@ theorem chkA3_spec {p q : Lab} (h : chkA3 p q = true) :
     simpa [map_mul, map_inv] using this
   · intro c hc
     obtain ⟨c', rfl⟩ := QuotientGroup.mk_surjective c
-    have := finAll_iff.1 h5 c' (Finset.mem_univ c')
+    have := KD.AE5Sq.finAll_iff'.1 h5 c' (Finset.mem_univ c')
     rw [Bool.not_eq_true'] at this
     have h6 : eqPi (c' * zW p * c'⁻¹) (w * zW p * w⁻¹ * zW p) = true := by
       rw [TL4.Mdl117.eqPi_iff]
@@ -173,7 +174,7 @@ theorem chkA5_spec {p q : Lab} (h : chkA5 p q = true) (c : AEQ 5)
       mkQ 5 m * mkQ 5 m * (mkQ 5 m * mkQ 5 m) = 1 → c * mkQ 5 m * c⁻¹ ≠ mkQ 5 m) :
     (∃ x, IsI18 p q x ∧ InV x ∧ c * x * c⁻¹ ≠ x) ∧ (∃ x, IsI18 p q x ∧ ¬ InV x ∧ c * x * c⁻¹ ≠ x) := by
   obtain ⟨c', rfl⟩ := QuotientGroup.mk_surjective c
-  have hc := finAll_iff.1 h c' (Finset.mem_univ c')
+  have hc := KD.AE5Sq.finAll_iff'.1 h c' (Finset.mem_univ c')
   have e1 : eqPi (c' * c' * a0 ()) (a0 () * (c' * c')) = true := by
     rw [TL4.Mdl117.eqPi_iff]; simpa [map_mul] using hc2a
   have e2 : eqPi (c' * c' * b0 ()) (b0 () * (c' * c')) = true := by

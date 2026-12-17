@@ -4,6 +4,13 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Blocks
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.G2
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.SpResidual.FixedEscape
 public import CFSG.LieType.HighestRoot.CentTrialityThree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public noncomputable section
 
@@ -768,23 +775,7 @@ end Levi
 
 section Orders
 
-theorem open_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q := ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-
 variable [Finite K]
-
-theorem card_GL_eq_mul_card_SL (n : ℕ) [NeZero n] :
-    Nat.card (GL (Fin n) K) = (Nat.card K - 1) * Nat.card (Matrix.SpecialLinearGroup (Fin n) K) := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Matrix.card_GL_field, ← Nat.card_eq_fintype_card]
-  have hdvd : Nat.card K - 1 ∣ ∏ i : Fin n, (Nat.card K ^ n - Nat.card K ^ (i : ℕ)) := by
-    have h0 : (⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩ : Fin n) ∈ (Finset.univ : Finset (Fin n)) :=
-      Finset.mem_univ _
-    refine (?_ : Nat.card K - 1 ∣ Nat.card K ^ n - Nat.card K ^ ((⟨0, _⟩ : Fin n) : ℕ)).trans
-      (Finset.dvd_prod_of_mem (fun i : Fin n => Nat.card K ^ n - Nat.card K ^ (i : ℕ)) h0)
-    have := Nat.sub_dvd_pow_sub_pow (Nat.card K) 1 n
-    simpa using this
-  rw [Nat.mul_div_cancel' hdvd]
 
 theorem not_sq_dvd_card_SL {G : Type*} [Group G] {J : Subgroup G} {p : ℕ} (hp57 : p = 5 ∨ p = 7)
     (hK : Nat.card K = 2 ∨ 4 ≤ Nat.card K)
@@ -797,7 +788,7 @@ theorem not_sq_dvd_card_SL {G : Type*} [Group G] {J : Subgroup G} {p : ℕ} (hp5
       ¬ p ^ 2 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin k) K) := by
     intro h hd
     have hX : CFSG.Open.IsQuasisimple ↥φ.range :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (MonoidHom.ofInjective hφ).symm h
     exact hA1 φ.range (by rintro _ ⟨A, rfl⟩; exact hφJ A) hX
       (by rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]; exact hd)
@@ -829,9 +820,9 @@ theorem not_sq_dvd_card_SL {G : Type*} [Group G] {J : Subgroup G} {p : ℕ} (hp5
         intro hd
         have := Nat.le_of_dvd (by norm_num) hd
         omega
-      · exact hq (open_of_isQuasisimple (LieType.HighestRoot.isQuasisimple_SL2_of_four_le hK4))
+      · exact hq (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hK4))
   · obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
-    exact hq (open_of_isQuasisimple (LieType.Universal.SpecialLinear.isQuasisimple m K (by omega)))
+    exact hq (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LieType.Universal.SpecialLinear.isQuasisimple m K (by omega)))
 
 theorem not_sq_dvd_card_Sp {G : Type*} [Group G] {J : Subgroup G} {p : ℕ} (hp57 : p = 5 ∨ p = 7)
     (hK : Nat.card K = 2 ∨ 4 ≤ Nat.card K)
@@ -842,7 +833,7 @@ theorem not_sq_dvd_card_Sp {G : Type*} [Group G] {J : Subgroup G} {p : ℕ} (hp5
   have hq : CFSG.Open.IsQuasisimple ↥(StatedSp m K) → ¬ p ^ 2 ∣ Nat.card ↥(StatedSp m K) := by
     intro h hd
     have hX : CFSG.Open.IsQuasisimple ↥φ.range :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      Open.IsQuasisimple.of_mulEquiv
         (MonoidHom.ofInjective hφ).symm h
     exact hA1 φ.range (by rintro _ ⟨A, rfl⟩; exact hφJ A) hX
       (by rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]; exact hd)
@@ -855,7 +846,7 @@ theorem not_sq_dvd_card_Sp {G : Type*} [Group G] {J : Subgroup G} {p : ℕ} (hp5
     have := Nat.le_of_dvd one_pos hd
     rcases hp57 with rfl | rfl <;> omega
   · by_cases hbig : 4 ≤ Nat.card K ∨ (Nat.card K = 2 ∧ 3 ≤ m)
-    · refine hq (open_of_isQuasisimple (LieType.Universal.Symplectic.isQuasisimple m K hm ?_))
+    · refine hq (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LieType.Universal.Symplectic.isQuasisimple m K hm ?_))
       rcases hbig with h4 | h2
       · exact Or.inl (Or.inr h4)
       · exact Or.inr (Or.inr h2)
@@ -974,7 +965,7 @@ theorem false_of_nonsplit [CharP K 2] {p : ℕ} (hp57 : p = 5 ∨ p = 7)
       (Set.mem_singleton x)
     exact this.symm
   refine B.false_of_nonsplit hp hH (fun i => i = Sum.inr ()) (fun i j hi hj => hi.trans hj.symm)
-    (commutator_subgroupOf_eq hVJ hV)
+    (commutator_subgroupOf_eq_of_commutator_eq hVJ hV)
     (fun e he => Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))) hE' hEc'
     (x := ⟨x, hxJ⟩) (Subtype.ext (by simpa using hxp)) hxV ?_
   intro i hi hx1 hdvd
@@ -1164,46 +1155,6 @@ section Split
 
 variable [Finite K]
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 5)), Fintype.card_perm,
-    Fintype.card_fin] at h
-  have h5 : (5 : ℕ).factorial = 120 := by decide
-  rw [h5] at h
-  omega
-
-theorem card_alt_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 7)), Fintype.card_perm,
-    Fintype.card_fin] at h
-  have h7 : (7 : ℕ).factorial = 5040 := by decide
-  rw [h7] at h
-  omega
-
-theorem card_SL2_eq : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) =
-    Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := Matrix.card_SL_field (𝔽 := K) 2
-  rw [← Nat.card_eq_fintype_card] at h
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h
-  rw [h]
-  have hq : 2 ≤ Nat.card K := by
-    have := Finite.one_lt_card (α := K)
-    omega
-  obtain ⟨a, ha⟩ : ∃ a, Nat.card K = a + 1 := ⟨Nat.card K - 1, by omega⟩
-  rw [ha]
-  apply Nat.div_eq_of_eq_mul_left (by omega)
-  have h1 : (a + 1) ^ 2 - 1 = a * (a + 2) := by
-    have : (a + 1) ^ 2 = a * (a + 2) + 1 := by ring
-    omega
-  have h2 : (a + 1) ^ 2 - (a + 1) = (a + 1) * a := by
-    have : (a + 1) ^ 2 = (a + 1) * a + (a + 1) := by ring
-    omega
-  rw [h1, h2]
-  have : a + 1 - 1 = a := by omega
-  rw [this]
-  ring
-
 theorem noAp_sl2 [CharP K 2] {p : ℕ} (hp57 : p = 5 ∨ p = 7) (hpq : p ∣ Nat.card K - 1) :
     NoAp p (Matrix.SpecialLinearGroup (Fin 2) K ⧸
       Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) := by
@@ -1211,10 +1162,10 @@ theorem noAp_sl2 [CharP K 2] {p : ℕ} (hp57 : p = 5 ∨ p = 7) (hpq : p ∣ Nat
       Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) =
       Nat.card K * (Nat.card K ^ 2 - 1) := by
     have hz : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K)) = 1 := by
-      rw [CFSG.AGLEmbedding.ParabPrime.sl2_center_eq_bot (k := K), Subgroup.card_bot]
+      rw [center_SL2_eq_bot' (F := K), Subgroup.card_bot]
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
-    rw [hz, mul_one, card_SL2_eq] at h
+    rw [hz, mul_one, card_specialLinearGroup_two] at h
     exact h.symm
   have hf' : ∃ f : ℕ, Nat.card K = 2 ^ f := by
     have : Fintype K := Fintype.ofFinite K
@@ -1247,25 +1198,14 @@ theorem noAp_sl2 [CharP K 2] {p : ℕ} (hp57 : p = 5 ∨ p = 7) (hpq : p ∣ Nat
         Nat.mul_le_mul h16 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h16 2) 1)
       simpa using h1
     rcases hp57 with rfl | rfl
-    · rw [card_alt_five]; omega
-    · rw [card_alt_seven]; omega
+    · rw [card_alternatingGroup_fin_five]; omega
+    · rw [card_alt7]; omega
 
 end Split
 
 section SplitBounds
 
 variable [Finite K]
-
-theorem sub_one_dvd_pow_sub_pow_self {q : ℕ} (hq : 0 < q) (i k : ℕ) (hi : i ≤ k) :
-    q - 1 ∣ q ^ k - q ^ i := by
-  have h1 := Nat.sub_dvd_pow_sub_pow q 1 k
-  have h2 := Nat.sub_dvd_pow_sub_pow q 1 i
-  simp only [one_pow] at h1 h2
-  have h3 := Nat.dvd_sub h1 h2
-  have hle : q ^ i ≤ q ^ k := Nat.pow_le_pow_right hq hi
-  have hpos : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have : q ^ k - 1 - (q ^ i - 1) = q ^ k - q ^ i := by omega
-  rwa [this] at h3
 
 theorem pow_dvd_card_SL (k : ℕ) (hk : 1 ≤ k) :
     (Nat.card K - 1) ^ (k - 1) ∣ Nat.card (Matrix.SpecialLinearGroup (Fin k) K) := by
@@ -1352,14 +1292,6 @@ end SplitCyclic
 section SplitCyclic2
 
 variable [Finite K]
-
-omit [Finite K] in
-theorem le_ker_det_of_perfect {κ : Type} [Fintype κ] [DecidableEq κ] {P : Subgroup (GL κ K)}
-    (hP : ⁅P, P⁆ = P) : P ≤ (Matrix.GeneralLinearGroup.det (n := κ) (R := K)).ker := by
-  rw [← hP, Subgroup.commutator_le]
-  intro g _ h _
-  rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def]
-  simp
 
 theorem isCyclic_of_perfect_gl [CharP K 2] {κ : Type} [Fintype κ] [DecidableEq κ]
     (hk : Fintype.card κ ≤ 2) (hK : 4 ≤ Nat.card K) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -1457,9 +1389,9 @@ theorem levi_data_sl2 [CharP K 2] {G : Type} [Group G] {J : Subgroup G} {p : ℕ
     · exact h4
   have e := (MonoidHom.ofInjective hφ)
   refine ⟨by rintro _ ⟨A, rfl⟩; exact hφJ A, ?_, ?_, ?_⟩
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
-      (open_of_isQuasisimple (LieType.HighestRoot.isQuasisimple_SL2_of_four_le hK4))
-  · rw [← Nat.card_congr e.toEquiv, card_SL2_eq]
+  · exact Open.IsQuasisimple.of_mulEquiv e.symm
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hK4))
+  · rw [← Nat.card_congr e.toEquiv, card_specialLinearGroup_two]
     refine Dvd.dvd.mul_left ?_ _
     have hq1 : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := by
       have := Nat.sub_dvd_pow_sub_pow (Nat.card K) 1 2
@@ -1484,10 +1416,10 @@ theorem levi_data_sp1 [CharP K 2] {G : Type} [Group G] {J : Subgroup G} {p : ℕ
   have e := (MonoidHom.ofInjective hφ)
   have eSL := CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K
   refine ⟨by rintro _ ⟨A, rfl⟩; exact hφJ A, ?_, ?_, ?_⟩
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
-      (open_of_isQuasisimple (LieType.Universal.Symplectic.isQuasisimple 1 K le_rfl
+  · exact Open.IsQuasisimple.of_mulEquiv e.symm
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LieType.Universal.Symplectic.isQuasisimple 1 K le_rfl
         (Or.inl (Or.inr hK4))))
-  · rw [← Nat.card_congr e.toEquiv, ← Nat.card_congr eSL.toEquiv, card_SL2_eq]
+  · rw [← Nat.card_congr e.toEquiv, ← Nat.card_congr eSL.toEquiv, card_specialLinearGroup_two]
     refine Dvd.dvd.mul_left ?_ _
     have hq1 : Nat.card K - 1 ∣ Nat.card K ^ 2 - 1 := by
       have := Nat.sub_dvd_pow_sub_pow (Nat.card K) 1 2
@@ -1597,7 +1529,7 @@ theorem false_of_split [CharP K 2] {p : ℕ} (hp57 : p = 5 ∨ p = 7)
   set J := Jfl r K S with hJ
   let B : FlagBlocks p ↥J := spFlagBlocks hS hp0
   have hBfin : ∀ i, Finite (B.H i) := fun i => instFiniteBlockTy (S := S) i
-  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq hVJ hV
+  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq_of_commutator_eq hVJ hV
   have hEV' : E.subgroupOf J ≤ V.subgroupOf J := fun e he =>
     Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))
   have hE' : ∀ e ∈ E.subgroupOf J, e ^ p = 1 := fun e he => Subtype.ext (by

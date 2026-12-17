@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedSLAux
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3CharInv
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_bot_or_eq_top_of_statedSL_stable (W : Subgroup (Multiplicative (Fin 2
   · have hv : v = 1 := by simpa using congrArg Multiplicative.ofAdd hv0
     rw [hv]
     exact W.one_mem
-  obtain ⟨A, hA⟩ := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.exists_sl2_mulVec hw0 hv0
+  obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hw0 hv0
   have hAmem : Matrix.SpecialLinearGroup.toGL A ∈ StatedSL 2 (ZMod p) :=
     mem_statedSL_of_det (by simp)
   have h1 := hW _ hAmem w hwW

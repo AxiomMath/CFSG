@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.PushingUp
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -28,16 +29,6 @@ theorem permActionTwo_one_add (σ : Equiv.Perm (Fin m)) (a : Fin m) :
     permActionTwo σ ((fun _ => (1 : ZMod 2)) + unitVec a) =
       (fun _ => (1 : ZMod 2)) + unitVec (σ a) := by
   rw [permActionTwo_add, permActionTwo_one, permActionTwo_unitVec]
-
-theorem exists_perm_two (hm : 4 ≤ m) {a b i j : Fin m} (hab : a ≠ b) (hij : i ≠ j) :
-    ∃ σ ∈ alternatingGroup (Fin m), σ a = i ∧ σ b = j := by
-  have h1 := alternatingGroup.isMultiplyPretransitive (Fin m)
-  have hcard : Nat.card (Fin m) = m := by simp
-  rw [hcard] at h1
-  have h2 : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin m)) (Fin m) 2 :=
-    MulAction.isMultiplyPretransitive_of_le (n := m - 2) (by omega) (by omega)
-  obtain ⟨g, hga, hgb⟩ := (MulAction.is_two_pretransitive_iff.1 h2) hab hij
-  exact ⟨(g : Equiv.Perm (Fin m)), g.2, hga, hgb⟩
 
 @[expose] def indVec (s : Finset (Fin m)) : Fin m → ZMod 2 := fun i => if i ∈ s then 1 else 0
 
@@ -68,7 +59,7 @@ theorem card_orbit_two (hm : 4 ≤ m) {a b : Fin m} (hab : a ≠ b) :
     rintro _ ⟨s, hs, rfl⟩
     rw [Finset.mem_coe, Finset.mem_powersetCard] at hs
     obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.1 hs.2
-    obtain ⟨σ, hσ, hσa, hσb⟩ := exists_perm_two hm hab hxy
+    obtain ⟨σ, hσ, hσa, hσb⟩ := exists_alt_pair hm hab hxy
     refine ⟨σ, hσ, ?_⟩
     rw [permActionTwo_add, permActionTwo_unitVec, permActionTwo_unitVec, hσa, hσb,
       indVec_pair hxy]

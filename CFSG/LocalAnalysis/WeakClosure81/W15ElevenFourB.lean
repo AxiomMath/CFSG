@@ -13,39 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem b15_W15ElevenFourB_conj_inf_centralizer {V : Subgroup G} {m xr : G}
-    (hm : m ∈ Subgroup.normalizer (V : Set G)) :
-    V ⊓ centralizer ({m⁻¹ * xr * m} : Set G) =
-      conjSubgroup (V ⊓ centralizer ({xr} : Set G)) m := by
-  ext s
-  rw [Subgroup.mem_inf, mem_conjSubgroup_iff, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨hsV, hsC⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hm s).1 hsV, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    have hcomm : (m⁻¹ * xr * m) * s = s * (m⁻¹ * xr * m) :=
-      hsC (m⁻¹ * xr * m) (Set.mem_singleton _)
-    calc xr * (m * s * m⁻¹) = m * ((m⁻¹ * xr * m) * s) * m⁻¹ := by group
-      _ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by rw [hcomm]
-      _ = (m * s * m⁻¹) * xr := by group
-  · rintro ⟨hsV, hsC⟩
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hm s).2 hsV, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    rw [Set.mem_singleton_iff] at ht
-    rw [ht]
-    have hcomm : xr * (m * s * m⁻¹) = (m * s * m⁻¹) * xr :=
-      hsC xr (Set.mem_singleton _)
-    have key : m * ((m⁻¹ * xr * m) * s) * m⁻¹ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by
-      calc m * ((m⁻¹ * xr * m) * s) * m⁻¹ = xr * (m * s * m⁻¹) := by group
-        _ = (m * s * m⁻¹) * xr := hcomm
-        _ = m * (s * (m⁻¹ * xr * m)) * m⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel key)
-
 namespace Cfg1511
 
 variable {M V₀ V U S H P Q₀ R : Subgroup G} {p : ℕ}
@@ -63,7 +30,7 @@ private theorem b15_W15ElevenFourB_sup_le (c : Cfg1511 M V₀ V U S H P Q₀ p) 
         _ = g⁻¹ * (g * u) * g⁻¹ := by rw [hug]
         _ = u * g⁻¹ := by group
     have hua : u * a = a * u :=
-      B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.le hu)
+      RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.le hu)
         (c.cex.hyp.h6.le (v1Sub15_le_left V₀ U ha))
     rw [Subgroup.mem_centralizer_iff]
     intro t ht
@@ -152,7 +119,7 @@ theorem exists_B (c : Cfg1511 M V₀ V U S H P Q₀ p)
       Nat.card ↥B = Nat.card ↥(v1Sub15 V₀ U) ∧ ¬ U ≤ centralizer (B : Set G) ∧
       ∀ x ∈ B, x ≠ 1 → V ⊓ centralizer ({x} : Set G) ≤ centralizer (B : Set G) := by
   classical
-  obtain ⟨g, hgC, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 c.cex.not_le
+  obtain ⟨g, hgC, hgM⟩ := not_le_iff_exists_mem_notMem.1 c.cex.not_le
   obtain ⟨y₀, hy₀ne⟩ :=
     Subgroup.ne_bot_iff_exists_ne_one.1 (c.cex.v1Sub15_ne_bot c.std)
   set y : G := (y₀ : G) with hydef
@@ -204,7 +171,7 @@ theorem exists_B (c : Cfg1511 M V₀ V U S H P Q₀ p)
       intro m hm
       rw [c.cex.hyp.h6.normalizer_eq]
       exact hm
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+    exact (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
       (cTilde_subgroupOf_normal c.cex.hyp.h6.elemAbelian hMleV c.cex.hyp.h6.le_normalizer₀)
   have hB₁C : B₁ ≤ F11.CTilde M V₀ V := by
     intro x hx
@@ -214,7 +181,7 @@ theorem exists_B (c : Cfg1511 M V₀ V U S H P Q₀ p)
       (Subgroup.mem_normalizer_iff.1 (hMnormC (M.inv_mem hm₀M)) b).1 (hV₂C hb)
   have hB₁2 : IsPGroup 2 B₁ := E3.isPGroup_conjSubgroup hV₂2 m₀
   obtain ⟨d, hdC, hdB₁R⟩ := E3.exists_le_conj_of_isSylowIn hR hB₁C hB₁2
-  have hdM : d ∈ M := cTilde_le_M M V₀ V hdC
+  have hdM : d ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hdC
   have hinvM : d⁻¹ ∈ M := M.inv_mem hdM
   set m : G := m₀ * d⁻¹ with hmdef
   have hmM : m ∈ M := M.mul_mem hm₀M hinvM
@@ -266,7 +233,7 @@ theorem exists_B (c : Cfg1511 M V₀ V U S H P Q₀ p)
     exact E3.isElemAbelian_conjSubgroup hV₁elem (g⁻¹ * m)
   have hBcard : Nat.card ↥B = Nat.card ↥(v1Sub15 V₀ U) := by
     rw [hB_eq]
-    exact E3.card_conjSubgroup (v1Sub15 V₀ U) (g⁻¹ * m)
+    exact S153E.card_conjSubgroup153 (v1Sub15 V₀ U) (g⁻¹ * m)
   have hBcen : ∀ x ∈ B, x ≠ 1 → V ⊓ centralizer ({x} : Set G) ≤
       centralizer (B : Set G) := by
     intro x hx hx1
@@ -284,7 +251,7 @@ theorem exists_B (c : Cfg1511 M V₀ V U S H P Q₀ p)
     have hx_eq : V ⊓ centralizer ({(g⁻¹ * m)⁻¹ * a * ((g⁻¹ * m)⁻¹)⁻¹} : Set G) =
         conjSubgroup (U ⊔ v1Sub15 V₀ U) m := by
       rw [show (g⁻¹ * m)⁻¹ * a * ((g⁻¹ * m)⁻¹)⁻¹ = m⁻¹ * (g * a * g⁻¹) * m by group,
-        b15_W15ElevenFourB_conj_inf_centralizer (hm := hVnorm), hx'_eq]
+        conj_inf_centralizer (hm := hVnorm), hx'_eq]
     rw [hx_eq]
     intro s hs
     rw [mem_conjSubgroup_iff] at hs
@@ -308,7 +275,7 @@ theorem exists_B (c : Cfg1511 M V₀ V U S H P Q₀ p)
     intro hUc
     have hx_eq_A : V ⊓ centralizer ({m⁻¹ * (g * y * g⁻¹) * m} : Set G) =
         conjSubgroup (U ⊔ v1Sub15 V₀ U) m := by
-      rw [b15_W15ElevenFourB_conj_inf_centralizer (hm := hVnorm),
+      rw [conj_inf_centralizer (hm := hVnorm),
         c.inf_centralizer_singleton_eq hgC hgM hy1 hyne]
     have hall : ∀ u ∈ U, m * u * m⁻¹ ∈ U ⊔ v1Sub15 V₀ U := by
       intro u hu

@@ -8,6 +8,9 @@ import CFSG.FeitThompson.Local.OvergroupJoinsInvariantPrimeSubgroups
 import CFSG.FeitThompson.Local.ConjugationUniqueMaximalOvergroup
 import CFSG.FeitThompson.OddOrder.PGroupNormalizerCondition
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -20,10 +23,6 @@ open Subgroup Pointwise
 
 variable {G : Type*} [Group G] {q : ℕ}
 
-theorem card_lt_card_of_lt [Finite G] {X Y : Subgroup G} (h : X < Y) :
-    Nat.card X < Nat.card Y :=
-  Set.Finite.card_lt_card (Set.toFinite _) (show (X : Set G) ⊂ (Y : Set G) from h)
-
 theorem card_lt_card_inf_normalizer_of_isPGroup [Finite G] (hq : q.Prime) {P I : Subgroup G}
     (hP : IsPGroup q P) (hIP : I < P) :
     Nat.card I < Nat.card (P ⊓ normalizer (I : Set G) : Subgroup G) := by
@@ -33,7 +32,7 @@ theorem card_lt_card_inf_normalizer_of_isPGroup [Finite G] (hq : q.Prime) {P I :
     lt_top_iff_ne_top.2 fun h => absurd (Subgroup.subgroupOf_eq_top.1 h) hIP.not_ge
   have hlt := lt_normalizer_of_natCard_eq_pow hq hn hJ
   rw [← Subgroup.subgroupOf_normalizer_eq hIP.le] at hlt
-  have h1 := card_lt_card_of_lt hlt
+  have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIP.le).toEquiv,
     ← Subgroup.inf_subgroupOf_right,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
@@ -159,7 +158,7 @@ theorem exists_mem_constrainedCentralizerCore_forall_mem_iff [Finite G] [IsSimpl
     ∃ k ∈ constrainedCentralizerCore A, ∀ x : G, x ∈ Q₂ ↔ k * x * k⁻¹ ∈ Q₁ := by
   obtain ⟨k, hk, hkeq⟩ := exists_mem_constrainedCentralizerCore_conj_inv_smul_eq hsolv hAbot hAtop
     hcon hq hqπ hQ₁ hQ₂ hHtop hAH hn1 hn2
-  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul_iff]⟩
+  exact ⟨k, hk, fun x => by rw [← hkeq, mem_conj_inv_smul]⟩
 
 end
 

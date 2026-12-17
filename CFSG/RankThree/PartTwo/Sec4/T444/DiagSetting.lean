@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item4ResProof4443
 public import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -83,7 +84,7 @@ theorem DiagSetting.localRank_three_quotient_le {G : Type} [Group G] [Finite G]
   exact h1.trans (h2.trans h.evenRank_le)
 
 theorem isQuasisimple_projSL_three_four : CFSG.IsQuasisimple (projSL 3 (GaloisField 2 2)) := by
-  have hs : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+  have hs : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have hq : IsSimpleGroup (projSL 3 (GaloisField 2 2) ⧸
       Subgroup.center (projSL 3 (GaloisField 2 2))) :=
     ((QuotientGroup.quotientMulEquivOfEq center_projSL_eq_bot).trans

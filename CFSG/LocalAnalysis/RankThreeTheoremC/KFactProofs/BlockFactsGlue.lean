@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.Quasithin.Background.F6ResL28
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
 import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 

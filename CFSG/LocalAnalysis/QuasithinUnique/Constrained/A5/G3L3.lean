@@ -270,23 +270,6 @@ theorem not_isDelta5_perfectCore_Q3_four [CharP K 2] (hK : ∃ k : ℕ, Nat.card
       exact ⟨w, hw, Or.inr h⟩
   exact hxk (sl2_eq_one_of_fixed _ hA3 hfix)
 
-theorem perfectCore_Q3_eq_bot_of_card_two (hK2 : Nat.card K = 2) (j : Fin 2) :
-    perfectCore (Q3 K j) = ⊥ := by
-  have hK : ∃ k : ℕ, Nat.card K = 2 ^ k := ⟨1, by rw [hK2]; norm_num⟩
-  have hSL : Group.IsSolvable (SpecialLinearGroup (Fin 2) K) := by
-    refine isSolvable_of_card_two_three (a := 1) (b := 1) ?_
-    rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK2]
-    norm_num
-  have hkerS : Group.IsSolvable (blk3 (K := K) j).ker := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := (blk3_ker_isPGroup hK j).isNilpotent
-    infer_instance
-  have hN : Group.IsSolvable ↥(perfectCore (Q3 K j)) :=
-    Group.isSolvable_of_ker_le_range (blk3 (K := K) j).ker.subtype (blk3 j)
-      (by rw [Subgroup.range_subtype])
-  have := (isSolvable_iff_perfectCore_eq_bot (perfectCore (Q3 K j))).mp hN
-  rwa [perfectCore_eq_self_of_perfect (perfectCore_perfect _)] at this
-
 theorem not_isDelta5_perfectCore_Q3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
     (hf1 : 1 ≤ f) (j : Fin 2) : ¬ IsDelta5Group ↥(perfectCore (Q3 K j)) := by
   by_cases h4 : 4 ≤ Nat.card K
@@ -299,7 +282,7 @@ theorem not_isDelta5_perfectCore_Q3 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
     subst hf1'
     have hK2 : Nat.card K = 2 := by rw [hf]; norm_num
-    rw [perfectCore_Q3_eq_bot_of_card_two hK2 j]
+    rw [LocalAnalysis.UniquenessCase.UC22.perfectCore_Q3_eq_bot_of_card_two hK2 j]
     exact not_isDelta5_bot
 
 theorem not_isDelta5_perfectCore_of_cover [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f)
@@ -336,7 +319,7 @@ theorem not_isDelta5_perfectCore_l3 {G : Type} [Group G] [Finite G] (L P : Subgr
     let e' : ↥L ≃* projectiveSL 3 K := e.trans (statedSLEquivProjectiveSL 3 K)
     obtain ⟨P₀, hP₀⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine not_isDelta5_perfectCore_of_equiv e' ?_
     exact not_isDelta5_perfectCore_of_cover hcard hf (proj 3 K) (proj_surjective 3 K)
@@ -356,7 +339,7 @@ theorem not_isDelta5_perfectCore_l3 {G : Type} [Group G] [Finite G] (L P : Subgr
       φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
     obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
     have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-      hP₀ ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+      hP₀ ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
     refine not_isDelta5_perfectCore_of_equiv e' ?_
     refine not_isDelta5_perfectCore_of_cover hcard hf (MonoidHom.id _) Function.surjective_id
       (by rw [MonoidHom.ker_id]; exact bot_le) (by rw [Subgroup.map_id]; exact hT₀)

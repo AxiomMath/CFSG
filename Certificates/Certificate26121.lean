@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21HCommCheck
-import Certificates.Certificate2012
 import Certificates.Kernel.U42Ten.Checks
 import CFSG.Certificates.Kernel.ConjRecSound
 import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
@@ -31,14 +30,6 @@ theorem hXr : TabRep (unpack 45 6 X) x45 := tabRep_of_all (by decide +kernel)
 theorem hXIr : TabRep (unpack 45 6 XI) x45⁻¹ := tabRep_of_all (by decide +kernel)
 theorem hYr : TabRep (unpack 45 6 Y) y45 := tabRep_of_all (by decide +kernel)
 theorem hYIr : TabRep (unpack 45 6 YI) y45⁻¹ := tabRep_of_all (by decide +kernel)
-
-theorem y45_pow_five : y45 ^ 5 = 1 := by decide +kernel
-
-theorem y45_ne_one : y45 ≠ 1 := by decide +kernel
-
-theorem orderOf_y45 : orderOf y45 = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact orderOf_eq_prime y45_pow_five y45_ne_one
 
 theorem okAll : ∀ i < N, ok26121 i = true := by
   have key : ∀ b len, allBlk b ok26121 len = true → ∀ i, b ≤ i → i < b + len →

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveSylow
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,16 +26,6 @@ theorem not_normal_index_two (hGs : IsSimpleGroup G) (hG : 2 < Nat.card G) :
     omega
   · rw [hN1, Subgroup.index_top] at hNidx
     omega
-
-theorem exists_conj_mem_sylow (S : Sylow 2 G) {x : G} (hx : IsPGroup 2 (zpowers x)) :
-    ∃ g : G, g * x * g⁻¹ ∈ (S : Subgroup G) := by
-  obtain ⟨S', hS'⟩ := hx.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S' S
-  refine ⟨g, ?_⟩
-  have h1 : MulAut.conj g x ∈ MulAut.conj g • (S' : Subgroup G) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ (hS' (mem_zpowers x))
-  rw [← Sylow.coe_subgroup_smul, hg] at h1
-  simpa [MulAut.conj_apply] using h1
 
 namespace Setting310
 
@@ -62,7 +53,7 @@ theorem not_isConj_of_mem_V₀ {a v : G} (ha : a ∈ V₀) (ha1 : a ≠ 1) (hv :
 
 theorem not_isConj_of_mem_R {a r : G} (ha : a ∈ V₀) (ha1 : a ≠ 1) (hr : r ∈ R) (hr1 : r ≠ 1) :
     ¬ IsConj a r := by
-  refine h.not_isConj_of_mem_V₀ ha ha1 (mem_sup_left hr) fun hr0 => hr1 ?_
+  refine h.not_isConj_of_mem_V₀ ha ha1 (Subgroup.mem_sup_left hr) fun hr0 => hr1 ?_
   have h1 : r ∈ R ⊓ V₀ := mem_inf.mpr ⟨hr, hr0⟩
   rwa [h.inf_R_V₀, mem_bot] at h1
 
@@ -73,9 +64,9 @@ include hIIa
 
 theorem isConj_of_mem_R {r r' : G} (hr : r ∈ R) (hr1 : r ≠ 1) (hr' : r' ∈ R) (hr'1 : r' ≠ 1) :
     IsConj r r' := by
-  obtain ⟨y, hy, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hIIa
+  obtain ⟨y, hy, hyC⟩ := not_le_iff_exists_mem_notMem.mp hIIa
   obtain ⟨hyK, hyN⟩ := mem_inf.mp hy
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   have hRc : R ≤ centralizer (R : Set G) := le_centralizer_self_of_isElemAbelian h.elemR
   have hconjR : ∀ u ∈ normalizer (R : Set G), u * r * u⁻¹ ∈ R := fun u hu =>
     (mem_normalizer_iff.mp hu r).mp hr
@@ -163,7 +154,7 @@ theorem isConj_or_isConj (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
   obtain ⟨-, -, -, hswap, -, -⟩ := h.sylow_of_eps_one hP hPC hIIa hGold hGs hP64 hVP hε hV'P
     hV'e hV'16 hinf hsup hV'inv S hPS
   have hPS' : P < S := lt_of_le_of_ne hPS (h.P_not_sylow hP hPC hGold hGs hIIa hP64 hVP S).symm
-  obtain ⟨s₀, hs₀, hs₀P⟩ := IsConcreteLE.exists_of_lt hPS'
+  obtain ⟨s₀, hs₀, hs₀P⟩ := exists_mem_notMem_of_lt hPS'
   obtain ⟨hVs, hV's⟩ := hswap s₀ hs₀ hs₀P
   have hV₀V' : V₀ ≤ V' := hinf ▸ inf_le_right
   have hPinv : ∀ u ∈ P, u * u = 1 → u ≠ 1 → IsConj z₀ u ∨ IsConj r₀ u := by
@@ -202,7 +193,7 @@ theorem isConj_or_isConj (hGold : Asc76X.GoldschmidtTheoremA) (hGs : IsSimpleGro
     · exact Or.inr (h1.trans hcu)
   have hxp : IsPGroup 2 (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hx2 hx1]; norm_num)
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow S hxp
+  obtain ⟨c, hc⟩ := exists_conj_mem_sylow' S hxp
   have hc2 : c * x * c⁻¹ * (c * x * c⁻¹) = 1 := by
     calc c * x * c⁻¹ * (c * x * c⁻¹) = c * (x * x) * c⁻¹ := by group
       _ = 1 := by rw [← sq, hx2]; group

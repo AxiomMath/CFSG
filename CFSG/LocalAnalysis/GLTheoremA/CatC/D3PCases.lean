@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PFour
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3FAlg
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3Split
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -21,7 +24,7 @@ def innerPartAut (X : Subgroup (MulAut P)) : Subgroup P := X.comap (MulAut.conj 
 
 theorem card_innerPart (hcen : Subgroup.center P = ⊥) [Finite P] (X : Subgroup (MulAut P)) :
     Nat.card (innerPartAut X) = Nat.card (X ⊓ Inn P : Subgroup (MulAut P)) := by
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hmap : (innerPartAut X).map (MulAut.conj : P →* MulAut P) = X ⊓ Inn P := by
     rw [innerPartAut, Subgroup.map_comap_eq, inf_comm]
     rfl
@@ -29,19 +32,19 @@ theorem card_innerPart (hcen : Subgroup.center P = ⊥) [Finite P] (X : Subgroup
 
 theorem innerPart_elemAbelian (hcen : Subgroup.center P = ⊥) {p : ℕ} {X : Subgroup (MulAut P)}
     (hX : IsElemAbelian p X) : IsElemAbelian p (innerPartAut X) := by
-  have hinj := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
   · apply Subtype.ext
     apply hinj
     rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact D3P.comm_of_elemAbelian hX a.2 b.2
+    exact StandardType.a8nr_comm_of_mem hX a.2 b.2
   · apply hinj
     rw [map_pow, map_one]
     exact hX.2 _ ha
 
 theorem fixed_of_mem_innerPart (hcen : Subgroup.center P = ⊥) {X : Subgroup (MulAut P)}
     {e : MulAut P} (he : ∀ x ∈ X, e * x = x * e) {a : P} (ha : a ∈ innerPartAut X) : e a = a :=
-  CFSG.HardMathSupport.Timmesfeld.DFour.fixed_of_commute_conj hcen (he _ ha)
+  apply_eq_of_commute_conj hcen (he _ ha)
 
 end InnerPart
 
@@ -109,13 +112,13 @@ variable {K : Type} [Field K] [Finite K]
 theorem d3_card_E_Q {n : ℕ} (hK : Nat.card K = 3 ^ n) {E : Subgroup (MulAut (D4Model K))}
     (hE : IsElemAbelian 3 E) (hEQ : ¬ E ≤ D4Img K) :
     Nat.card E = 3 * Nat.card (D4Img K ⊓ E : Subgroup (MulAut (D4Model K))) := by
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨-, -, -, -, hidx⟩ := d4Facts Nat.prime_three (by norm_num) hf hK
   have hrel : (D4Img K).relIndex E * Nat.card (D4Img K ⊓ E : Subgroup (MulAut (D4Model K)))
       = Nat.card E := Subgroup.relIndex_mul_card _ _
   have hle3 := relIndex_le_three hidx E
   have hne1 : (D4Img K).relIndex E ≠ 1 := fun h => hEQ (Subgroup.relIndex_eq_one.1 h)
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hE
   have hdvd : (D4Img K).relIndex E ∣ 3 ^ k := ⟨_, by rw [← hk, ← hrel]⟩
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
   have hi1 : i = 1 := by
@@ -141,11 +144,11 @@ theorem d3_nonfield (hFR : D3FieldPair) {n : ℕ} (hK : Nat.card K = 3 ^ n)
     ∀ y ∈ E, y ∈ D4Img K → y ∈ Inn (D4Model K) := by
   intro y hyE hyQ
   by_contra hyI
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨-, -, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK
   obtain ⟨b, hbE, hbQ⟩ := Set.not_subset.mp hEQ
   obtain ⟨h9, h3⟩ := d3_card_le_nine_inner hK E hE
-  have hcommE : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz => D3P.comm_of_elemAbelian hE hx hz
+  have hcommE : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz => StandardType.a8nr_comm_of_mem hE hx hz
   set A' : Subgroup (MulAut (D4Model K)) := E ⊓ Inn (D4Model K) with hA'
   have hAQ : A' ≤ D4Img K ⊓ E := fun x hx => ⟨inner_le_D4Img hx.2, hx.1⟩
   have hyQE : y ∈ D4Img K ⊓ E := ⟨hyQ, hyE⟩
@@ -153,7 +156,7 @@ theorem d3_nonfield (hFR : D3FieldPair) {n : ℕ} (hK : Nat.card K = 3 ^ n)
   have hEQcard := d3_card_E_Q hK hE hEQ
   have hQE : IsElemAbelian 3 (D4Img K ⊓ E : Subgroup (MulAut (D4Model K))) :=
     ⟨⟨⟨fun a b => Subtype.ext (hcommE _ a.2.2 _ b.2.2)⟩⟩, fun x hx => hE.2 x hx.2⟩
-  obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hQE
+  obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hQE
   have hrel : A'.relIndex (D4Img K ⊓ E : Subgroup (MulAut (D4Model K))) *
       Nat.card (A' ⊓ (D4Img K ⊓ E) : Subgroup (MulAut (D4Model K))) =
       Nat.card (D4Img K ⊓ E : Subgroup (MulAut (D4Model K))) := Subgroup.relIndex_mul_card _ _
@@ -198,9 +201,9 @@ theorem d3FixedPointFree_of_cases (hI : D3InnerInvolution) (hF : D3FieldInvoluti
     (hFR : D3FieldPair) (hA4 : D3A4Fixed) (hN : D3CaseTwoOne) : D3FixedPointFree := by
   intro K _ _ n hK E hE hEQ hcard T hT hT2 hnorm hfix
   classical
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨-, -, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK
-  have hcommE : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz => D3P.comm_of_elemAbelian hE hx hz
+  have hcommE : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := fun x hx z hz => StandardType.a8nr_comm_of_mem hE hx hz
   have hnf := d3_nonfield hFR hK hE hEQ hcard
   have hEQcard := d3_card_E_Q hK hE hEQ
   have hQE : (D4Img K ⊓ E : Subgroup (MulAut (D4Model K))) = E ⊓ Inn (D4Model K) := by
@@ -226,7 +229,7 @@ theorem d3FixedPointFree_of_cases (hI : D3InnerInvolution) (hF : D3FieldInvoluti
     have hb₀Q : b₀ ∉ D4Img K := fun hQ => hb₀c (hcaseI b₀ (hQE ▸ ⟨hQ, hb₀E⟩))
     have hb₀3 : b₀ ^ 3 = 1 := hE.2 b₀ hb₀E
     set t₂ : MulAut (D4Model K) := b₀ * x₀ * b₀⁻¹ with ht₂def
-    have ht₂H : t₂ ∈ H := D3P.conj_mem_of_normalizer (hHnorm hb₀E) hx₀H
+    have ht₂H : t₂ ∈ H := conj_mem_of_norm (hHnorm hb₀E) hx₀H
     have hx₀2 : x₀ ^ 2 = 1 := by rw [pow_two]; exact (hex x₀ hx₀H).1
     have ht₂2 : t₂ ^ 2 = 1 := by rw [pow_two]; exact (hex t₂ ht₂H).1
     have hcomm : x₀ * t₂ = t₂ * x₀ := (hex x₀ hx₀H).2 t₂ ht₂H
@@ -244,7 +247,7 @@ theorem d3FixedPointFree_of_cases (hI : D3InnerInvolution) (hF : D3FieldInvoluti
     have hfixH : ∀ t ∈ H, ∀ a ∈ A, t a = a := by
       intro t ht a ha
       have hcc := hcaseI (MulAut.conj a) ⟨ha, ⟨a, rfl⟩⟩
-      exact CFSG.HardMathSupport.Timmesfeld.DFour.fixed_of_commute_conj hcen
+      exact apply_eq_of_commute_conj hcen
         (Subgroup.mem_centralizer_iff.1 hcc t ht)
     exact hA4 K n hK b₀ x₀ t₂ hb₀3 hb₀Q hx₀2 ht₂2 hcomm hx₀1 h2 (fun h => h1 h.symm) hbt₁ hbt₂ A
       hAel hAbig hfixb (hfixH x₀ hx₀H) (hfixH t₂ ht₂H)

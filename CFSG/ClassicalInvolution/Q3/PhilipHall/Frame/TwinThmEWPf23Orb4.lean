@@ -19,7 +19,7 @@ theorem e187Orbit4Q8_proved : E187Orbit4Q8 := by
   intro G _ _ Ω K S R W H c z g t d₁ d₂ hz hzW hzH hSylz hg ht htS hCS hCSyl g₁ g₂ g₃ hc hd₁W hd₂W
     hshape m₁ m₂ m₃
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := etaMeet_of_gen hΩ
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   obtain ⟨-, hWS, hWn⟩ := c.stand.hW

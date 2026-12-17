@@ -12,17 +12,13 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_of_mem_nor {H : Subgroup G} {g x : G} (hg : g ∈ Nor H) (hx : x ∈ H) :
-    g * x * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-
 def fixMod (T₀ : Subgroup G) (E : Set G) : Subgroup G where
   carrier := {a | a ∈ Nor T₀ ∧ ∀ x ∈ E, a * x * a⁻¹ * x⁻¹ ∈ T₀}
   one_mem' := Set.mem_ofPred.mpr ⟨one_mem _, fun x _ => by simp⟩
   mul_mem' := by
     rintro a b ⟨ha, haE⟩ ⟨hb, hbE⟩
     refine ⟨mul_mem ha hb, fun x hx => ?_⟩
-    have h1 : a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ ∈ T₀ := conj_mem_of_mem_nor ha (hbE x hx)
+    have h1 : a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ ∈ T₀ := L13b.conj_mem_of_nor ha (hbE x hx)
     have e : a * b * x * (a * b)⁻¹ * x⁻¹ =
         a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ * (a * x * a⁻¹ * x⁻¹) := by group
     rw [e]
@@ -31,7 +27,7 @@ def fixMod (T₀ : Subgroup G) (E : Set G) : Subgroup G where
     rintro a ⟨ha, haE⟩
     refine ⟨inv_mem ha, fun x hx => ?_⟩
     have h1 : a⁻¹ * (a * x * a⁻¹ * x⁻¹)⁻¹ * a⁻¹⁻¹ ∈ T₀ :=
-      conj_mem_of_mem_nor (inv_mem ha) (inv_mem (haE x hx))
+      L13b.conj_mem_of_nor (inv_mem ha) (inv_mem (haE x hx))
     have e : a⁻¹ * x * a⁻¹⁻¹ * x⁻¹ = a⁻¹ * (a * x * a⁻¹ * x⁻¹)⁻¹ * a⁻¹⁻¹ := by group
     rw [e]
     exact h1
@@ -47,7 +43,7 @@ def omegaMod (T T₀ : Subgroup G) : Subgroup G where
     rintro x y ⟨hxN, hxF, hxx⟩ ⟨hyN, hyF, hyy⟩
     refine ⟨mul_mem hxN hyN, mul_mem hxF hyF, ?_⟩
     have h1 : x * (y * x * y⁻¹ * x⁻¹) * x⁻¹ ∈ T₀ :=
-      conj_mem_of_mem_nor (Subgroup.mem_inf.mp hxN).2 ((mem_fixMod.mp hyF).2 x hxN)
+      L13b.conj_mem_of_nor (Subgroup.mem_inf.mp hxN).2 ((mem_fixMod.mp hyF).2 x hxN)
     have e : x * y * (x * y) = x * (y * x * y⁻¹ * x⁻¹) * x⁻¹ * (x * x) * (y * y) := by group
     rw [e]
     exact mul_mem (mul_mem h1 hxx) hyy
@@ -68,7 +64,7 @@ theorem le_omegaMod {T T₀ : Subgroup G} (h : T₀ ≤ T) : T₀ ≤ omegaMod T
   have htN : t ∈ Nor T₀ := Subgroup.le_normalizer ht
   refine mem_omegaMod.mpr ⟨Subgroup.mem_inf.mpr ⟨h ht, htN⟩, mem_fixMod.mpr ⟨htN, fun y hy => ?_⟩,
     mul_mem ht ht⟩
-  have h1 : y * t⁻¹ * y⁻¹ ∈ T₀ := conj_mem_of_mem_nor (Subgroup.mem_inf.mp hy).2 (inv_mem ht)
+  have h1 : y * t⁻¹ * y⁻¹ ∈ T₀ := L13b.conj_mem_of_nor (Subgroup.mem_inf.mp hy).2 (inv_mem ht)
   have e : t * y * t⁻¹ * y⁻¹ = t * (y * t⁻¹ * y⁻¹) := by group
   rw [e]
   exact mul_mem ht h1
@@ -92,22 +88,22 @@ theorem conj_mem_omegaMod {T T₀ : Subgroup G} {g x : G} (hgT : g ∈ Nor T) (h
   have hxT := (Subgroup.mem_inf.mp hxN).1
   have hxT₀ := (Subgroup.mem_inf.mp hxN).2
   have hc : g * x * g⁻¹ ∈ Nor T₀ := mul_mem (mul_mem hgT₀ hxT₀) (inv_mem hgT₀)
-  refine mem_omegaMod.mpr ⟨Subgroup.mem_inf.mpr ⟨conj_mem_of_mem_nor hgT hxT, hc⟩,
+  refine mem_omegaMod.mpr ⟨Subgroup.mem_inf.mpr ⟨L13b.conj_mem_of_nor hgT hxT, hc⟩,
     mem_fixMod.mpr ⟨hc, fun y hy => ?_⟩, ?_⟩
   · have hyT := (Subgroup.mem_inf.mp hy).1
     have hyT₀ := (Subgroup.mem_inf.mp hy).2
     have hy' : g⁻¹ * y * g ∈ T ⊓ Nor T₀ := by
       refine Subgroup.mem_inf.mpr ⟨?_, mul_mem (mul_mem (inv_mem hgT₀) hyT₀) hgT₀⟩
-      have h := conj_mem_of_mem_nor (inv_mem hgT) hyT
+      have h := L13b.conj_mem_of_nor (inv_mem hgT) hyT
       rwa [inv_inv] at h
-    have h1 := conj_mem_of_mem_nor hgT₀ ((mem_fixMod.mp hxF).2 _ hy')
+    have h1 := L13b.conj_mem_of_nor hgT₀ ((mem_fixMod.mp hxF).2 _ hy')
     have e : g * x * g⁻¹ * y * (g * x * g⁻¹)⁻¹ * y⁻¹ =
         g * (x * (g⁻¹ * y * g) * x⁻¹ * (g⁻¹ * y * g)⁻¹) * g⁻¹ := by group
     rw [e]
     exact h1
   · have e : g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
     rw [e]
-    exact conj_mem_of_mem_nor hgT₀ hxx
+    exact L13b.conj_mem_of_nor hgT₀ hxx
 
 theorem le_nor_omegaMod {T T₀ J : Subgroup G} (hJT : J ≤ Nor T) (hJT₀ : J ≤ Nor T₀) :
     J ≤ Nor (omegaMod T T₀) := by
@@ -127,9 +123,9 @@ theorem lt_inf_nor [Finite G] {T T₀ : Subgroup G} (hT : IsPGroup 2 T) (hlt : T
     lt_top_iff_ne_top.mpr fun h => lt_irrefl T₀ (hlt.trans_le (Subgroup.subgroupOf_eq_top.mp h))
   have h2 := Group.normalizerCondition_of_isNilpotent (G := T) _ h1
   rw [← Subgroup.subgroupOf_normalizer_eq hT₀T] at h2
-  obtain ⟨y, hy, hny⟩ := _root_.IsConcreteLE.exists_of_lt h2
+  obtain ⟨y, hy, hny⟩ := _root_.exists_mem_notMem_of_lt h2
   rw [Subgroup.mem_subgroupOf] at hy hny
-  exact IsConcreteLE.lt_iff_le_and_exists.mpr
+  exact lt_iff_le_and_exists_mem_notMem.mpr
     ⟨le_inf hT₀T Subgroup.le_normalizer, (y : G), Subgroup.mem_inf.mpr ⟨y.2, hy⟩, hny⟩
 
 theorem exists_mem_omegaMod [Finite G] {T T₀ : Subgroup G} (hT : IsPGroup 2 T) (hlt : T₀ < T) :
@@ -141,7 +137,7 @@ theorem exists_mem_omegaMod [Finite G] {T T₀ : Subgroup G} (hT : IsPGroup 2 T)
   have : (T₀.subgroupOf N).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hlt'.le).mpr inf_le_right
   have hQp : IsPGroup 2 (↥N ⧸ T₀.subgroupOf N) := (hT.to_le inf_le_left).to_quotient _
-  obtain ⟨y₀, hy₀N, hy₀⟩ := _root_.IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨y₀, hy₀N, hy₀⟩ := _root_.exists_mem_notMem_of_lt hlt'
   have : Nontrivial (↥N ⧸ T₀.subgroupOf N) := by
     refine ⟨⟨QuotientGroup.mk ⟨y₀, hy₀N⟩, 1, fun h => hy₀ ?_⟩⟩
     rwa [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
@@ -198,7 +194,7 @@ theorem mem_of_comm_mem [Finite G] {T T₀ : Subgroup G} (hT : IsPGroup 2 T) (hT
   obtain ⟨c, hc, hcfix⟩ :=
     (Semidihedral.Principal.coprime_invariant_coset_fixed 3 hA α T₀ hcop x).1 fun a y hy => by
       have ha := mem_fixMod.mp (hle a.2)
-      have h1 : (a : G) * (y * x⁻¹) * (a : G)⁻¹ ∈ T₀ := conj_mem_of_mem_nor ha.1 hy
+      have h1 : (a : G) * (y * x⁻¹) * (a : G)⁻¹ ∈ T₀ := L13b.conj_mem_of_nor ha.1 hy
       have h2 : (a : G) * x * (a : G)⁻¹ * x⁻¹ ∈ T₀ := ha.2 x (Set.mem_singleton x)
       show (a : G) * y * (a : G)⁻¹ * x⁻¹ ∈ T₀
       have e : (a : G) * y * (a : G)⁻¹ * x⁻¹ =
@@ -257,9 +253,9 @@ theorem ff79_1_6_holds : FF79_1_6 := by
       mul_mem (mul_mem (hJT₀ hn) haN) (inv_mem (hJT₀ hn))
     refine mem_fixMod.mpr ⟨by push_cast; exact hc, fun x hx => ?_⟩
     have hx' : (n : G)⁻¹ * x * (n : G) ∈ omegaMod T T₀ := by
-      have h := conj_mem_of_mem_nor (hJE (inv_mem hn)) hx
+      have h := L13b.conj_mem_of_nor (hJE (inv_mem hn)) hx
       rwa [inv_inv] at h
-    have h1 := conj_mem_of_mem_nor (hJT₀ hn) (haE _ hx')
+    have h1 := L13b.conj_mem_of_nor (hJT₀ hn) (haE _ hx')
     have e : ((n * a * n⁻¹ : J) : G) * x * ((n * a * n⁻¹ : J) : G)⁻¹ * x⁻¹ =
         (n : G) * ((a : G) * ((n : G)⁻¹ * x * (n : G)) * (a : G)⁻¹ *
           ((n : G)⁻¹ * x * (n : G))⁻¹) * (n : G)⁻¹ := by

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenPlaneClsOrthSplit
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OrthBlocks
 import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
 public import CFSG.RankThree.PartOne.F106.OddRadOrthInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -236,20 +238,6 @@ private theorem component_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · exact Or.inl ⟨h, hh, hne, rfl⟩
   · exact Or.inr ⟨i, rfl⟩
 
-private theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S)).resolve_right fun h => ?_
-  obtain ⟨a, b, hab⟩ := hna
-  have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-  exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-private theorem fixSubgroup_conj_eq_centralizer {X : Type*} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 theorem compNormal_conj_projOrth {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) (hpℓ : p ≠ ringChar K)
@@ -269,7 +257,7 @@ theorem compNormal_conj_projOrth {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       calc g * a ^ p = a ^ p * g * (a ^ p)⁻¹ * a ^ p := by rw [h1]
         _ = a ^ p * g := by group
     have := hsimple
-    rw [center_eq_bot_of_simple hnonab, Subgroup.mem_bot] at hc
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, Subgroup.mem_bot] at hc
     exact hc
   obtain ⟨x, ⟨hxa, hxp⟩, -, hcent⟩ := hlift p hp hp2 a (orderOf_eq_prime ha ha1)
   have hx : OddOrderIsometry Q p (x : V ≃ₗ[K] V) := oddOrderIsometry_of_orthDerived hp hpℓ hQ x hxp
@@ -317,7 +305,7 @@ theorem compNormal_conj_projOrth {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · exact Subgroup.mem_subgroupOf.mpr (hFnorm i _ hcI hdet _ (Subgroup.mem_subgroupOf.mp hg))
   ·
     have hfix : fixSubgroup (MulAut.conj a) = centralizerImage Q (x : V ≃ₗ[K] V) := by
-      rw [fixSubgroup_conj_eq_centralizer, hcent]
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, hcent]
       exact map_centralizer_eq_centralizerImage x
     rw [hfix] at hJ
     rcases component_cases hp hp2 hQ x hx hRep hFq hFsup hFn0 hJ with ⟨r, hr, -, rfl⟩ | ⟨i, rfl⟩
@@ -327,11 +315,6 @@ theorem compNormal_conj_projOrth {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
 end Components
 
 section Model
-
-private theorem congr_conj {S G : Type*} [Group S] [Group G] (e : S ≃* G) (a : S) :
-    MulAut.congr e (MulAut.conj a) = MulAut.conj (e a) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 private theorem exists_projOrth_model {t : StatedLieTag}
     (ht : t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) {G : Type} [Group G]
@@ -377,9 +360,9 @@ theorem compNormal_conj_omega {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t : Stat
     rw [hcard]
     exact (hℓ.odd_of_ne_two hℓ2).pow
   refine CompNormal.of_congr e ?_
-  rw [congr_conj]
+  rw [congr_conj_eq]
   exact compNormal_conj_projOrth hp hp2 hQ hT (hring ▸ hpℓ) hodd (e a)
-    (by rw [← congr_conj, ← map_pow, ha, map_one])
+    (by rw [← congr_conj_eq, ← map_pow, ha, map_one])
     fun h => ha1 (e.injective (h.trans (map_one e).symm))
 
 end Model

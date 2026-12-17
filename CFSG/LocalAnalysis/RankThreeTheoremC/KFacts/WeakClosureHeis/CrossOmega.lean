@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.SigmaD
 public import CFSG.GroupTheory.WeirSylow.Orthogonal
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 
@@ -18,15 +19,6 @@ namespace CrossOmega
 section Transfer
 
 open CFSG.Open CFSG.ClassicalGroups.Orthogonal Module QuadraticMap
-
-theorem mem_commutator_of_coe_mem {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {g : ↥(TauCeti.QuadraticMap.orthogonalGroup Q)}
-    (hg : (g : V ≃ₗ[K] V) ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
-      TauCeti.QuadraticMap.orthogonalGroup Q⁆) :
-    g ∈ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  rw [← Subgroup.map_subtype_commutator] at hg
-  obtain ⟨g', hg', hgg'⟩ := hg
-  rwa [← Subtype.ext hgg']
 
 theorem not_dvd_index_commutator_of_sq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {O : Type*} [Group O]
     [Finite O] (hsq : ∀ g : O, g ^ 2 ∈ commutator O) : ¬ p ∣ (commutator O).index := by

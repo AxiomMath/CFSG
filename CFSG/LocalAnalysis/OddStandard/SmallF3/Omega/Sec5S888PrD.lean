@@ -76,7 +76,7 @@ private lemma sec5_proj_card_inf [Finite G] {K₁ K₂ : Subgroup G} {z : G} (h 
   have hψ : Function.Surjective ψ := by
     intro x
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective (K₁.subgroupOf (K₁ ⊔ K₂)) x
-    obtain ⟨a, ha, b, hb₂, hm⟩ := sec5b_mem_sup_of_comm h.comm m.2
+    obtain ⟨a, ha, b, hb₂, hm⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.comm m.2
     obtain ⟨a', ha', hp'⟩ := hb b hb₂
     have hm_eq : m = (⟨a, Subgroup.mem_sup_left ha⟩ : ↥(K₁ ⊔ K₂)) *
         ⟨b, Subgroup.mem_sup_right hb₂⟩ := Subtype.ext (by simpa using hm)
@@ -137,7 +137,7 @@ theorem Sec5Pair.case_odd {K₁ K₂ : Subgroup G} {z : G} (h : Sec5Pair K₁ K�
     (hb : ∀ b ∈ K₂, (∃ a ∈ K₁, a * b ∈ P) → b ^ 4 = 1) : P ≤ K₁ := by
   apply sec5_le_of_odd eP
   intro x hxP hxodd
-  obtain ⟨a, ha, b, hb₂, hx_eq⟩ := sec5b_mem_sup_of_comm h.comm (hP hxP)
+  obtain ⟨a, ha, b, hb₂, hx_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.comm (hP hxP)
   have hb4 : b ^ 4 = 1 := hb b hb₂ ⟨a, ha, by rw [← hx_eq]; exact hxP⟩
   have hxodd' : Odd (orderOf (a * b)) := by
     rw [← hx_eq]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -15,18 +17,6 @@ section Index
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem relIndex_dvd_index_of_normal (H K : Subgroup X) [K.Normal] : H.relIndex K ∣ H.index := by
-  have h1 := Subgroup.relIndex_mul_relIndex (H ⊓ K) H (H ⊔ K) inf_le_left le_sup_left
-  have h2 := Subgroup.relIndex_mul_relIndex (H ⊓ K) K (H ⊔ K) inf_le_right le_sup_right
-  rw [Subgroup.relIndex_sup_right, ← Subgroup.inf_relIndex_left H K] at h2
-  have hne : (H ⊓ K).relIndex H ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h3 : H.relIndex (H ⊔ K) = (H ⊓ K).relIndex K := by
-    have := h1.trans h2.symm
-    rw [mul_comm ((H ⊓ K).relIndex K)] at this
-    exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hne) this
-  rw [← Subgroup.inf_relIndex_right, ← h3]
-  exact ⟨_, (Subgroup.relIndex_mul_index le_sup_left).symm⟩
-
 end Index
 
 variable {Q : Type} [Group Q] [Finite Q]
@@ -36,7 +26,7 @@ theorem not_dvd_relIndex_inf {p : ℕ} {A B C : Subgroup Q} (hBC : B ≤ C)
     ¬ p ∣ (A ⊓ B).relIndex B := by
   have : (B.subgroupOf C).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hBC).mpr hBn
   rw [Subgroup.inf_relIndex_right, ← Subgroup.relIndex_subgroupOf hBC]
-  exact fun h => hA (h.trans (relIndex_dvd_index_of_normal _ _))
+  exact fun h => hA (h.trans (relIndex_dvd_index_of_normal_right _ _))
 
 theorem fitting_le_pPrimeCore (hO2 : CFSG.pCore 2 Q = ⊥) :
     CFSG.fittingSubgroup Q ≤ CFSG.pPrimeCore 2 Q := by
@@ -84,15 +74,6 @@ theorem center_fstar_le_fitting :
       { mul_comm := fun a b => hZc.is_comm.comm a b }
     infer_instance
   exact le_sSup ⟨hZn, hZnil⟩
-
-theorem two_dvd_card_of_isComponent {K : Subgroup Q} (hK : CFSG.IsComponent K) :
-    2 ∣ Nat.card K := by
-  by_contra hodd
-  have hsolv : Group.IsSolvable ↥K := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.mpr
-    (Nat.two_dvd_ne_zero.mp hodd))
-  have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  have : Group.IsPerfect ↥K := hK.1.1
-  exact Group.IsPerfect.not_isSolvable ↥K hsolv
 
 theorem exists_component (hO2 : CFSG.pCore 2 Q = ⊥) (h38 : A38Part3 Q) {T : Subgroup Q}
     (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) {v : Q} (hvT : v ∈ T)
@@ -169,6 +150,6 @@ theorem exists_component (hO2 : CFSG.pCore 2 Q = ⊥) (h38 : A38Part3 Q) {T : Su
   have h2 := not_dvd_relIndex_inf hKD hDK h1
   have h3 : T ⊓ conjClosure K ⊤ ⊓ K = ⊥ := by rw [inf_assoc, inf_eq_right.mpr hKD, hTK]
   rw [h3, Subgroup.relIndex_bot_left] at h2
-  exact h2 (two_dvd_card_of_isComponent hK)
+  exact h2 (ProperTwoGeneratedCore.Lemma37.two_dvd_card_of_isComponent hK)
 
 end CFSG.Quasithin.H13.S126C

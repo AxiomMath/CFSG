@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3yChain
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -125,7 +128,7 @@ theorem false_of_chain_cube (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G
   set R₂ := pCoreOf 2 G₂ with hR₂def
   set U := conjClosure V G₂ with hUdef
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
@@ -147,15 +150,15 @@ theorem false_of_chain_cube (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G
   obtain ⟨A, hAA₀, hAnc, hAq, hAoff⟩ := exists_quadratic_offender hUe hA₀N hA₀.2.1 hA₀U
     (card_le_relIndex_mul_card hUe hUT hA₀)
   have hAT : A ≤ T := hAA₀.trans hA₀.1
-  have hAe : IsElemAbelian 2 A := isElemAbelian_mono hAA₀ hA₀.2.1
+  have hAe : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAA₀ hA₀.2.1
   have hAG₂ : A ≤ G₂ := hAT.trans hTG₂
   set B := R₂ ⊓ A with hBdef
   have hBA : B ≤ A := inf_le_right
   have hCAU : A ⊓ Subgroup.centralizer (U : Set G) ≤ R₂ :=
     inf_centralizer_le_pCoreOf hmp hG₂U hUP hAT
-  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+  have ha0 : 0 < R₂.relIndex A := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hb0 : 0 < (Subgroup.centralizer (U : Set G)).relIndex B :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
   have hab : (Subgroup.centralizer (U : Set G)).relIndex A =
       (Subgroup.centralizer (U : Set G)).relIndex B * R₂.relIndex A := by
     have := Subgroup.relIndex_inf_mul_relIndex (Subgroup.centralizer (U : Set G)) R₂ A
@@ -191,7 +194,7 @@ theorem false_of_chain_cube (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G
       rw [hAq] at this
       exact this.trans bot_le
     refine (Nat.pow_le_pow_left (Subgroup.relIndex_le_of_le_left
-      (centralizerMod_le_pCoreOf hmp hUT hstep hnc hAT) (relIndex_ne_zero _ _)) 3).trans ?_
+      (centralizerMod_le_pCoreOf hmp hUT hstep hnc hAT) (relIndex_ne_zero_of_finite' _ _)) 3).trans ?_
     exact hcube L' N' hstep hnc A hAT hAe hquadN
   have hpow : (R₂.relIndex A ^ 3) ^ c ≤ (Subgroup.centralizer (A : Set G)).relIndex U :=
     pow_le_relIndex hUG₂ hAG₂ hk hser
@@ -207,15 +210,15 @@ theorem false_of_chain_cube (h : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G
       rw [hAq] at this
       exact le_bot_iff.mp this
     exact relIndex_conj_pow_le hq hR₂T (hG₂R₂ hk') (hEB.trans inf_le_left)
-      (isElemAbelian_mono hEA hAe) hquad hnc
+      (Fan86.Sigma3.elem_mono hEA hAe) hquad hnc
   have hiii := pow_relIndex_le_nonstrict (V := V) (H := G₂) (B := B) hQ B le_rfl
   have hiv : (Subgroup.centralizer (B : Set G)).relIndex U ≤
       (Subgroup.centralizer (A : Set G)).relIndex U :=
     Subgroup.relIndex_le_of_le_left (Subgroup.centralizer_le fun x hx => hBA hx)
-      (relIndex_ne_zero _ _)
+      (relIndex_ne_zero_of_finite' _ _)
   have hu1 := le_one_of_chain ha0 hb0 hc hpow hi hiii hiv
   have hu : (Subgroup.centralizer (A : Set G)).relIndex U = 1 :=
-    le_antisymm hu1 (Nat.pos_of_ne_zero (relIndex_ne_zero _ _))
+    le_antisymm hu1 (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _))
   apply hAnc
   have hUA : U ≤ Subgroup.centralizer (A : Set G) := Subgroup.relIndex_eq_one.mp hu
   exact Subgroup.le_centralizer_iff.mp hUA

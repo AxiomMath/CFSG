@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cAltCard
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOrdExc
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 

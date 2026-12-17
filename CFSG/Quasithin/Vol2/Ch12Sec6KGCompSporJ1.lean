@@ -25,7 +25,7 @@ theorem not_autConf_walterJ1 {ν : MulAut walterJ1}
     rw [hz] at this
     norm_num at this
   have hZ : Subgroup.center walterJ1 = ⊥ := by
-    have := J1_simple
+    have := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center walterJ1) with hc | hc
     · exact hc
     · exfalso

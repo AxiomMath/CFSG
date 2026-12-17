@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.K159.InnLayerComb
 public import CFSG.GroupTheory.CentralExtensionPGroup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNRedKer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +41,7 @@ theorem le_of_not_le_centralizer {L D K : Subgroup X} (hq : CFSG.IsQuasisimple �
     (hK : ¬ K ≤ centralizer (L : Set X)) : L ≤ D := by
   have hn : ((D ⊓ L).subgroupOf L).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer inf_le_right]
-    exact fun l hl => NFW.mem_normalizer_inf (hLD hl) (le_normalizer hl)
+    exact fun l hl => seven_twelve_root_mem_normalizer_inf (hLD hl) (le_normalizer hl)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hn with htop | hZ
   · intro l hl
     have h : (⟨l, hl⟩ : ↥L) ∈ (D ⊓ L).subgroupOf L := htop ▸ mem_top _
@@ -99,7 +102,7 @@ theorem exists_pow_two_mem_of_sup {P S : Subgroup X} (hHP : P ⊔ S ≤ normaliz
     rw [← subgroupOf_sup le_sup_left le_sup_right, subgroupOf_self]
   have hS' : IsPGroup 2 ↥(S.subgroupOf (P ⊔ S)) :=
     hS.of_equiv (subgroupOfEquivOfLe le_sup_right).symm
-  obtain ⟨j, hj⟩ := UniquenessCase.PartTwo.NF914.isPGroup_quotient_of_sup_eq_top hS' hsup
+  obtain ⟨j, hj⟩ := isPGroup_quotient_of_sup hS' hsup
     (QuotientGroup.mk' (P.subgroupOf (P ⊔ S)) ⟨h, hh⟩)
   refine ⟨j, ?_⟩
   rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf] at hj
@@ -132,7 +135,7 @@ theorem exists_relCent {H Y R : Subgroup X} (hY : H ≤ normalizer (Y : Set X))
         exact R.inv_mem (ha' _ hy') }
   have hmem : ∀ h, h ∈ M ↔ h ∈ H ∧ ∀ y ∈ Y, h * y * h⁻¹ * y⁻¹ ∈ R := fun h => Iff.rfl
   refine ⟨M, fun h hh => ((hmem h).mp hh).1, ?_, fun h hh => ?_⟩
-  · refine NFW.le_normalizer_of_conj_mem fun g hg h hh => (hmem _).mpr ⟨?_, fun y hy => ?_⟩
+  · refine le_normalizer_of_forall_conj fun g hg h hh => (hmem _).mpr ⟨?_, fun y hy => ?_⟩
     · exact H.mul_mem (H.mul_mem hg ((hmem h).mp hh).1) (H.inv_mem hg)
     · have hy' : g⁻¹ * y * g ∈ Y := by
         simpa using (mem_normalizer_iff.mp (hY (H.inv_mem hg)) y).mp hy

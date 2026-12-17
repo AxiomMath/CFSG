@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S14Trans
 public import CFSG.LocalAnalysis.EvenSporadicStandard.StdKGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S14Catalog
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,27 +13,12 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 
 open Subgroup
 
-theorem map_center_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (center A).map e.toMonoidHom = center B := by
-  ext b
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨a, ha, rfl⟩ g
-    obtain ⟨a', rfl⟩ := e.surjective g
-    show e a' * e a = e a * e a'
-    rw [← map_mul, ← map_mul, ha]
-  · intro hb
-    refine ⟨e.symm b, fun g => ?_, by simp⟩
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hb (e g)
-
 theorem transfer_cover {Y A : Type*} [Group Y] [Group A] (Hs : Subgroup Y) (e : A ≃* ↥Hs)
     (hper : commutator A = ⊤) (hcard : Nat.card (center A) = 2)
     (hq : Nonempty (A ⧸ center A ≃* alternatingGroup (Fin 6))) :
     ⁅Hs, Hs⁆ = Hs ∧ Nat.card (center ↥Hs) = 2 ∧
       Nonempty (↥Hs ⧸ center ↥Hs ≃* alternatingGroup (Fin 6)) := by
-  have hc : (center A).map e.toMonoidHom = center ↥Hs := map_center_equiv e
+  have hc : (center A).map e.toMonoidHom = center ↥Hs := center_map_mulEquiv e
   refine ⟨?_, ?_, ?_⟩
   · have h1 : commutator ↥Hs = ⊤ := by
       have := Subgroup.map_commutator (⊤ : Subgroup A) (⊤ : Subgroup A) e.toMonoidHom
@@ -51,7 +39,7 @@ theorem u_not_mem_Zc : c.u ∉ c.Zc := by
   intro h
   obtain ⟨a, ha, w, hw, hauw⟩ := c.mem_Zc_iff.1 h
   have ha3 := c.X_cube a ha
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.u₁_sq hw with rfl | rfl
+  rcases mem_zpowers_involution c.u₁_sq hw with rfl | rfl
   · rw [mul_one] at hauw
     subst hauw
     apply c.u_ne_one
@@ -111,7 +99,7 @@ theorem phiH_injective : Function.Injective c.phiH := by
 
 theorem isKGroupCat_Yq {L : Subgroup G} (hStd : StdHyp G L) :
     CFSG.SectionRank.IsKGroupCat c.Yq := by
-  have hu₁Zc : c.u₁ ∈ c.Zc := mem_sup_right (mem_zpowers _)
+  have hu₁Zc : c.u₁ ∈ c.Zc := Subgroup.mem_sup_right (mem_zpowers _)
   have hJle : c.Jc ≤ centralizer ({c.u₁} : Set G) :=
     centralizer_le (Set.singleton_subset_iff.2 hu₁Zc)
   exact ((hStd.isKGroupCat_centralizer_of_orderOf (n := 2) le_rfl c.u₁_ord).of_injective

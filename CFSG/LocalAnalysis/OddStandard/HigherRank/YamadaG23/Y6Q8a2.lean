@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Q8a
 public import Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {a₁ b₁ a₂ b₂ z : G}
 
-private lemma sq_z (h : Y6ARel a₁ b₁ a₂ b₂ z) : z * z = 1 := by
-  simpa [pow_two] using h.z_sq
-
 private lemma commute_pair
     (hz : ∀ a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), a * z = z * a)
     {x : G} (hx : x ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G)) {c : G}
@@ -23,10 +21,6 @@ private lemma commute_pair
   · exact Commute.one_left x
   · exact (hz x hx).symm
 
-private lemma mem_pair_mul {z : G} (hzz : z * z = 1) {c d : G} (hc : c = 1 ∨ c = z)
-    (hd : d = 1 ∨ d = z) : c * d = 1 ∨ c * d = z := by
-  rcases hc with rfl | rfl <;> rcases hd with rfl | rfl <;> simp [hzz]
-
 private lemma conj_mem_pair
     (hz : ∀ a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), a * z = z * a)
     {x : G} (hx : x ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G)) {c : G}
@@ -34,12 +28,6 @@ private lemma conj_mem_pair
   rcases hc with rfl | rfl
   · left; group
   · right; rw [hz x hx]; group
-
-private lemma inv_mem_pair {z c : G} (hzz : z * z = 1) (hc : c = 1 ∨ c = z) :
-    c⁻¹ = 1 ∨ c⁻¹ = z := by
-  rcases hc with rfl | rfl
-  · left; simp
-  · right; rw [inv_eq_iff_mul_eq_one]; exact hzz
 
 private lemma comm_gen_z (h : Y6ARel a₁ b₁ a₂ b₂ z) :
     ∀ x ∈ ({a₁, b₁, a₂, b₂} : Set G), ∀ y ∈ ({a₁, b₁, a₂, b₂} : Set G),
@@ -75,11 +63,11 @@ private lemma comm_mem_fixed (h : Y6ARel a₁ b₁ a₂ b₂ z)
   · exact Or.inl (commutatorElement_one_right a)
   · intro y y' hy _ ih1 ih2
     rw [commutatorElement_mul_right_eq_mul_conj]
-    have hmem := mem_pair_mul (sq_z h) ih1 (conj_mem_pair hz hy ih2)
+    have hmem := GH74.GLS.Stage1.Main.mem_pair_mul (sq_z h) ih1 (conj_mem_pair hz hy ih2)
     simpa only [mul_assoc] using hmem
   · intro y hy ih
     rw [commutatorElement_inv_right, ← commutatorElement_inv]
-    simpa using conj_mem_pair hz (inv_mem hy) (inv_mem_pair (sq_z h) ih)
+    simpa using conj_mem_pair hz (inv_mem hy) (oneZ_inv (sq_z h) ih)
 
 theorem y6q8_comm_mem (h : Y6ARel a₁ b₁ a₂ b₂ z) :
     ∀ a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), ∀ b ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G),
@@ -93,10 +81,10 @@ theorem y6q8_comm_mem (h : Y6ARel a₁ b₁ a₂ b₂ z) :
     exact Or.inl (commutatorElement_one_left b)
   · intro x y hx hy ihx ihy b hb
     rw [commutatorElement_mul_left_eq_conj_mul]
-    exact mem_pair_mul (sq_z h) (conj_mem_pair hz hx (ihy b hb)) (ihx b hb)
+    exact GH74.GLS.Stage1.Main.mem_pair_mul (sq_z h) (conj_mem_pair hz hx (ihy b hb)) (ihx b hb)
   · intro x hx ih b hb
     rw [commutatorElement_inv_left, ← commutatorElement_inv]
-    simpa using conj_mem_pair hz (inv_mem hx) (inv_mem_pair (sq_z h) (ih b hb))
+    simpa using conj_mem_pair hz (inv_mem hx) (oneZ_inv (sq_z h) (ih b hb))
 
 theorem y6q8_sq_mul (h : Y6ARel a₁ b₁ a₂ b₂ z) :
     ∀ a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G), ∀ b ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G),

@@ -24,7 +24,7 @@ private theorem actionOn_range_g45h (G : Subgroup Ω) :
   rfl
 
 omit [Finite Ω] in
-private theorem actionOn_map_subgroupOf_g45h {G S : Subgroup Ω} (hSG : S ≤ G) :
+public theorem actionOn_map_subgroupOf_g45h {G S : Subgroup Ω} (hSG : S ≤ G) :
     (S.subgroupOf G).map
         (A4.actionOn (gomiV G) G (gomiV_moduleSetting G).2) =
       autOn S (gomiV G) := by

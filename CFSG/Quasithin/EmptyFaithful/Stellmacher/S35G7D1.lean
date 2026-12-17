@@ -19,22 +19,6 @@ namespace S35.G7.D
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
-theorem Wb_smul (g : ↥(H ⊔ M)) (β : Geo H M) : Wb (g • β) = conjSub (g : G) (Wb β) := by
-  unfold Wb
-  apply le_antisymm
-  · refine iSup₂_le fun ρ hρ => ?_
-    obtain ⟨ρ', rfl⟩ : ∃ ρ', ρ = g • ρ' := ⟨g⁻¹ • ρ, by simp⟩
-    have hρ' : dist ρ' β = 2 := by rwa [CosetGeom.dist_smul] at hρ
-    rw [Vn_smul]
-    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (ρ : Geo H M) (_ : dist ρ β = 2) => Vn ρ)
-      ρ' hρ' le_rfl)
-  · rw [conjSub_le_iff]
-    refine iSup₂_le fun ρ hρ => ?_
-    rw [← conjSub_le_iff, ← Vn_smul]
-    exact le_iSup₂_of_le (f := fun (ρ : Geo H M) (_ : dist ρ (g • β) = 2) => Vn ρ) (g • ρ)
-      (by rwa [CosetGeom.dist_smul]) le_rfl
-
-omit [Finite G] in
 theorem isSec_conj {X L N : Subgroup G} (g : G) (hs : IsSec X L N) :
     IsSec (conjSub g X) (conjSub g L) (conjSub g N) where
   le := conjSub_mono _ hs.le
@@ -81,13 +65,13 @@ theorem transv_smul (g : ↥(H ⊔ M)) {β : Geo H M} (hs : IsSec (stab β) (Vn 
       (g : G) * x * (g : G)⁻¹ ∉ Qv (g • β) ∧
       secIdx (Subgroup.zpowers ((g : G) * x * (g : G)⁻¹)) (Vn (g • β)) (Wb (g • β)) = 2 := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [stab_smul, Vn_smul, Wb_smul]
+  · rw [stab_smul, Vn_smul, B5.Wb_smul]
     exact isSec_conj _ hs
   · rw [stab_smul]
     exact mul_mem_conjSub hx
   · rw [Qv_smul, mem_conjSub]
     simpa [mul_assoc] using hxQ
-  · rw [Vn_smul, Wb_smul, ← S43.Even.C16.conjSub_zpowers, S43.Even.C16.secIdx_conjSub]
+  · rw [Vn_smul, B5.Wb_smul, ← SzVB.conjSub_zpowers_eq, S43.Even.C16.secIdx_conjSub]
     exact h2
 
 end S35.G7.D

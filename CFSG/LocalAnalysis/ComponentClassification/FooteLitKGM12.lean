@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGA5
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolution
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2M12
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_centralizer_dvd_of_M12
   have hc : Nat.card ↥(centralizer ({t} : Set G)) =
       Nat.card ↥(Blueprint.NativeSporadic.M12 ⊓ centralizer ({u} : Set (Equiv.Perm (Fin 12)))) := by
     rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective,
-      map_centralizer_equiv e t,
+      map_centralizer_singleton_eq e t,
       ← Subgroup.card_map_of_injective (f := Blueprint.NativeSporadic.M12.subtype)
         Blueprint.NativeSporadic.M12.subtype_injective,
       map_centralizer_subtype]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzB0A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,12 +57,12 @@ theorem fzbs_X_split (h : Ctx t L S x₁ x₂ lam rho tau) {x : G} (hx : x ∈ f
     fun a ha b hb => S4A.pt_comm_base h.toCtx0 a
       (Subgroup.zpowers_le.mpr h.hyp.mem_twoCore ha) b hb
   obtain ⟨p, hp, e, he, hxpe⟩ := (mem_sup_iff_of_commute hcomm).mp hx
-  rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
   · left
     rw [hxpe, h1, one_mul]
     exact he
   · right
-    rw [hxpe, h1, ← mul_assoc, S4A.t_mul_self h.hyp, one_mul]
+    rw [hxpe, h1, ← mul_assoc, S4B.p12a_hyp_t_sq h.hyp, one_mul]
     exact he
 
 theorem fzbs_u_lam (h : Ctx t L S x₁ x₂ lam rho tau) : lam * (x₁ * x₂) * lam⁻¹ = x₁ * x₂ := by
@@ -161,7 +162,7 @@ theorem fzbs_lam_X_inv (h : Ctx t L S x₁ x₂ lam rho tau) {x : G} (hx : x ∈
   have hlt : lam * t * lam⁻¹ = t := (fzl_lam_Z h).2.1
   have hte : t * e = e * t :=
     ((fzl_t_facts h).2.2.1 e (Subgroup.mem_sup_right he)).symm
-  rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
   · rw [hxpe, h1, one_mul] at hinv ⊢
     obtain ⟨e', he', heq'⟩ := fzbs_lam_E_inv h he hinv
     exact ⟨e', he', Or.inl heq'⟩
@@ -170,7 +171,7 @@ theorem fzbs_lam_X_inv (h : Ctx t L S x₁ x₂ lam rho tau) {x : G} (hx : x ∈
       calc lam * (t * e) * lam⁻¹ = (lam * t * lam⁻¹) * (lam * e * lam⁻¹) := by group
         _ = t * (lam * e * lam⁻¹) := by rw [hlt]
     have hR : (t * e)⁻¹ = t * e⁻¹ := by
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (S4A.t_mul_self h.hyp)]
+      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (S4B.p12a_hyp_t_sq h.hyp)]
       exact (show Commute t e from hte).inv_right.eq.symm
     have hei : lam * e * lam⁻¹ = e⁻¹ := by
       have h2 : t * (lam * e * lam⁻¹) = t * e⁻¹ := by

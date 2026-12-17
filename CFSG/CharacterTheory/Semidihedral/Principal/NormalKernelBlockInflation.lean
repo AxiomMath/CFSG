@@ -15,17 +15,6 @@ universe u
 
 variable {E : Type u} [Group E] [Fintype E]
 
-theorem centralCharacterScalar_eq_sum (basis : FiniteIrreducibleCharacterBasis E)
-    (z : MonoidAlgebra ℂ E) (label : basis.index) :
-    centralCharacterScalar basis z label =
-      (∑ g, z.coeff g * (basis.representation label).character g) /
-        (basis.representation label).character 1 := by
-  unfold centralCharacterScalar characterPairing
-  congr 1
-  have hcard : (Nat.card E : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
-  rw [← mul_assoc, mul_inv_cancel₀ hcard, one_mul]
-  exact Fintype.sum_equiv (Equiv.inv E) _ _ (fun g => by simp)
-
 variable {Q : Type u} [Group Q] [Fintype Q] (π : E →* Q) (hπ : Function.Surjective π)
 
 @[expose] noncomputable def inflationCentralHom (R : Subring ℂ) :
@@ -65,7 +54,7 @@ theorem localCentralCharacterHom_inflation (basis : FiniteIrreducibleCharacterBa
   apply Subtype.ext
   change centralCharacterScalar basis z.val χ =
     centralCharacterScalar quotientBasis (inflationCentralHom π hπ _ z).val θ
-  rw [centralCharacterScalar_eq_sum, centralCharacterScalar_eq_sum, hχθ]
+  rw [LyonsUnitaryFour.centralCharacterScalar_eq_sum, LyonsUnitaryFour.centralCharacterScalar_eq_sum, hχθ]
   simp only [Function.comp_apply, map_one]
   congr 1
   simp only [inflationCentralHom_coeff, Finset.sum_mul, ite_mul, zero_mul]
@@ -102,7 +91,7 @@ theorem inflationCentralHom_surjective (R : Subring ℂ) (hN : ((Nat.card π.ker
   let lift : MonoidAlgebra ℂ E := ∑ h : E, MonoidAlgebra.single h (c * w.val.coeff (π h))
   have hliftcoeff : ∀ g : E, lift.coeff g = c * w.val.coeff (π g) := by
     intro g
-    simp [lift, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, MonoidAlgebra.coeff_single,
+    simp [lift, MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single,
       Finsupp.single_apply]
   have hwconj := (mem_center_iff_coeff_conj w.val).mp w.property.2
   have hcentral : lift ∈ Subring.center (MonoidAlgebra ℂ E) := by

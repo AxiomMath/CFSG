@@ -26,12 +26,6 @@ section UniLiftAux
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LinearGroups CFSG.ClassicalGroups.UnitaryFlag
 
-private theorem isHermIsometry_iff_stdHermForm {K : Type} [Field K] {f n : ℕ}
-    (h : UnitaryFieldData 2 f K) {A : Matrix (Fin n) (Fin n) K} :
-    IsHermIsometry (2 ^ f) A ↔
-      ∀ x y, stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  simp only [IsHermIsometry, stdHermForm_apply, h.bar_apply]
-
 private theorem isHermIsometry_iff_mem_unitaryI {K : Type} [Field K] [Finite K] [CharP K 2]
     {f n : ℕ} (h : UnitaryFieldData 2 f K) {g : GL (Fin n) K} :
     IsHermIsometry (2 ^ f) (g : Matrix (Fin n) (Fin n) K) ↔
@@ -67,7 +61,7 @@ private theorem isHermIsometry_inv {K : Type} [Field K] [Finite K] [CharP K 2] {
   rw [isHermIsometry_iff_mem_unitaryI h]
   exact Subgroup.inv_mem _ ((isHermIsometry_iff_mem_unitaryI h).mp hg)
 
-private theorem isHermIsometry_one {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
+public theorem isHermIsometry_one {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
     (h : UnitaryFieldData 2 f K) :
     IsHermIsometry (2 ^ f) ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
   rw [isHermIsometry_iff_mem_unitaryI h]
@@ -84,45 +78,7 @@ private theorem isometry_normalizes_SU {K : Type} [Field K] [Finite K] [CharP K 
   rw [CFSG.Assembly.largeEvenSUGroup_eq_statedSU] at hk ⊢
   exact (Subgroup.mem_normalizer_iff.mp hgn k).mp hk
 
-private theorem isConjBy_mul {n q : ℕ} {K : Type} [Field K] {g g' : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g' * k * g'⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h1 : IsConjBy g a) (h2 : IsConjBy g' a') : IsConjBy (g * g') (a * a') := by
-  intro x x' hx
-  let x'' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g' * (x : GL (Fin n) K) * g'⁻¹, hnorm x x.2⟩
-  have hx'' : (x'' : GL (Fin n) K) = g' * (x : GL (Fin n) K) * g'⁻¹ := rfl
-  have h2' : a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x) =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'' := h2 x x'' hx''
-  have h1' : a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' :=
-    h1 x'' x' (by
-      show (x' : GL (Fin n) K) = g * (x'' : GL (Fin n) K) * g⁻¹
-      rw [hx, hx'']
-      group)
-  calc (a * a') (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a (a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)) := rfl
-    _ = a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') := by rw [h2']
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := h1'
-
-private theorem isConjBy_inv {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)} (h1 : IsConjBy g a) : IsConjBy g⁻¹ a⁻¹ := by
-  intro x x' hx
-  have hrel : (x : GL (Fin n) K) = g * (x' : GL (Fin n) K) * g⁻¹ := by rw [hx]; group
-  have h := h1 x' x hrel
-  calc a⁻¹ (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a⁻¹ (a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x')) := by rw [← h]
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-
-private theorem isConjBy_one {n q : ℕ} {K : Type} [Field K] :
-    IsConjBy (1 : GL (Fin n) K) (1 : MulAut (PSUg n K q)) := by
-  intro x x' hx
-  have hxx : x' = x := Subtype.ext (by simpa using hx)
-  subst hxx
-  rw [MulAut.one_apply]
-
-private theorem isConjBy_mul_central_iff {n q : ℕ} {K : Type} [Field K] {s : GL (Fin n) K}
+public theorem isConjBy_mul_central_iff {n q : ℕ} {K : Type} [Field K] {s : GL (Fin n) K}
     (hs : ∀ x : GL (Fin n) K, s * x = x * s) {A : GL (Fin n) K} {a : MulAut (PSUg n K q)} :
     IsConjBy (s * A) a ↔ IsConjBy A a := by
   have hrel_eq : ∀ x : GL (Fin n) K, (s * A) * x * (s * A)⁻¹ = A * x * A⁻¹ := by
@@ -140,20 +96,7 @@ private theorem isConjBy_mul_central_iff {n q : ℕ} {K : Type} [Field K] {s : G
       show (x' : GL (Fin n) K) = A * (x : GL (Fin n) K) * A⁻¹
       rw [hx, ← hrel_eq x])
 
-private theorem isConjBy_eq {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h : IsConjBy g a) (h' : IsConjBy g a') : a = a' := by
-  ext y
-  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective
-    ((LargeEvenScalars (Fin n) K).subgroupOf (LargeEvenSUGroup (Fin n) K q)) y
-  subst hx
-  let x' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g * (x : GL (Fin n) K) * g⁻¹, hnorm x x.2⟩
-  have hx' : (x' : GL (Fin n) K) = g * (x : GL (Fin n) K) * g⁻¹ := rfl
-  rw [h x x' hx', h' x x' hx']
-
-private theorem isConjBy_scalar_one {n q : ℕ} {K : Type} [Field K] (c : Kˣ) :
+public theorem isConjBy_scalar_one {n q : ℕ} {K : Type} [Field K] (c : Kˣ) :
     IsConjBy (GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K)
       (1 : MulAut (PSUg n K q)) := by
   simpa using (isConjBy_mul_central_iff (s := GeneralLinearGroup.scalar (Fin n) c)
@@ -180,10 +123,10 @@ theorem uni_lift {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ} (hK : N
       mul_mem' := by
         rintro g g' ⟨hg, a, ha, hga⟩ ⟨hg', a', ha', hga'⟩
         exact ⟨isHermIsometry_mul h hg hg', a * a', Ā.mul_mem ha ha',
-          isConjBy_mul (isometry_normalizes_SU h hg') hga hga'⟩
+          uniCubeRank_isConjBy_mul (isometry_normalizes_SU h hg') hga hga'⟩
       inv_mem' := by
         rintro g ⟨hg, a, ha, hga⟩
-        exact ⟨isHermIsometry_inv h hg, a⁻¹, Ā.inv_mem ha, isConjBy_inv hga⟩ }
+        exact ⟨isHermIsometry_inv h hg, a⁻¹, Ā.inv_mem ha, uniCubeRank_isConjBy_inv hga⟩ }
   have hscal : ∀ c : Kˣ, c ^ (2 ^ f + 1) = 1 →
       GeneralLinearGroup.scalar (Fin n) c ∈ Ahat := by
     intro c hc
@@ -268,7 +211,7 @@ theorem uni_lift {K : Type} [Field K] [Finite K] [CharP K 2] {q n : ℕ} (hK : N
         apply Subtype.ext
         exact isConjBy_eq (isometry_normalizes_SU h (g * g').2.1)
           (Classical.choose_spec (g * g').2.2).2
-          (isConjBy_mul (isometry_normalizes_SU h g'.2.1)
+          (uniCubeRank_isConjBy_mul (isometry_normalizes_SU h g'.2.1)
             (Classical.choose_spec g.2.2).2 (Classical.choose_spec g'.2.2).2) }
   have hkerf : ∀ g : Ahat, fh g = 1 ↔
       IsConjBy (g : GL (Fin n) K) (1 : MulAut (PSUg n K (2 ^ f))) := by
@@ -334,3 +277,10 @@ end CFSG.StandardType.TablePThreeKG
 
 end
 
+namespace CFSG.StandardType.TablePThreeKG
+open Matrix
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+
+end CFSG.StandardType.TablePThreeKG

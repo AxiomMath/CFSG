@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Section6AGroup
 public import CFSG.GH74.Uniqueness.Section6ZJ
 public import CFSG.GH74.Uniqueness.Section6Basic
 public import CFSG.GH74.Uniqueness.Theorem1Final
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,23 +18,11 @@ variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
 namespace Section6A
 
-omit [Finite X] in
-theorem oPrimePrime_le_pPrimeCoreIn (p : ℕ) (D : Subgroup X) :
-    oPrimePrime p D ≤ pPrimeCoreIn D :=
-  Subgroup.map_subtype_le _
-
 theorem normalizer_pPrimeCoreIn_le_normalizer_oPrimePrime (p : ℕ) (D : Subgroup X) :
     normalizer ((pPrimeCoreIn D : Subgroup X) : Set X) ≤
       normalizer ((oPrimePrime p D : Subgroup X) : Set X) :=
   section8_normalizer_map_subtype_le_of_characteristic (H := pPrimeCoreIn D)
     (K := pPrimeCore p ↥(pPrimeCoreIn D))
-
-omit [Finite X] in
-theorem commutator_le_of_le {N A B : Subgroup X} (hA : A ≤ N) (hB : B ≤ N) : ⁅A, B⁆ ≤ N := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact N.mul_mem (N.mul_mem (N.mul_mem (hA ha) (hB hb)) (N.inv_mem (hA ha))) (N.inv_mem (hB hb))
 
 end Section6A
 
@@ -57,7 +46,7 @@ theorem ZDSetup.oPrimePrime_eq_bot_of_prop63
     Subgroup.le_normalizer.trans (Section6A.normalizer_pPrimeCoreIn_le_normalizer_oPrimePrime p D)
   have hLθ : lSubgroup M z t ≤ normalizer (θ : Set X) := by
     refine sup_le (sup_le (Subgroup.zpowers_le.mpr hzθ) (Subgroup.zpowers_le.mpr htθ)) ?_
-    exact Section6A.commutator_le_of_le (Subgroup.zpowers_le.mpr htθ) hKθ
+    exact commutator_le_M (Subgroup.zpowers_le.mpr htθ) hKθ
   have hLtop : lSubgroup M z t = ⊤ := hP63 z p W hW t ht htM hβ
   have hNtop : normalizer (θ : Set X) = ⊤ := top_unique (hLtop ▸ hLθ)
   have hθn : θ.Normal := Subgroup.normalizer_eq_top_iff.mp hNtop
@@ -101,7 +90,7 @@ theorem ZDSetup.not_mem_normalizer_zjSubgroup_of_prop63
   have hKG : K ≤ G := le_sup_left
   have hRG : R ≤ G := le_sup_right
   have hGD : G ≤ D := sup_le hKD hRD
-  have hGodd : Odd (Nat.card G) := Section6A.odd_card_sup_of_le_normalizer hRK hKodd hRodd
+  have hGodd : Odd (Nat.card G) := Quasithin.H13.odd_card_sup hRK hKodd hRodd
   have hGsyl : ABGLocalTools.IsSylowOf p R G :=
     Section6A.isSylowOf_sup_of_le hp hRK hRp hQsyl hQR
   have hθ' : pPrimeCore p ↥K = ⊥ :=
@@ -156,9 +145,9 @@ theorem ZDSetup.not_mem_normalizer_zjSubgroup_of_prop63
     exact hwG
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right R K hRK] at hwG'
   obtain ⟨r, hr, k, hk, rfl⟩ := hwG'
-  have hRr : conjugate R r = R := conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hr)
-  rw [← conjugate_conjugate, hRr] at hwR
-  rw [← hwR, normalizer_conjugate, mem_conjugate_iff] at htQ'
+  have hRr : conjugate R r = R := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hr)
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hRr] at hwR
+  rw [← hwR, normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv] at htQ'
   have ht₁ : k * t * k⁻¹ ∈ normalizer (zjSubgroup p R : Set X) :=
     normalizer_le_normalizer_zjSubgroup p hp R htQ'
   have hkD : k ∈ D := hKD hk
@@ -171,7 +160,7 @@ theorem ZDSetup.not_mem_normalizer_zjSubgroup_of_prop63
       ((normalizer (zjSubgroup p R : Set X)).inv_mem (hKN hc)) ht₁
   have hLN : lSubgroup M z t ≤ normalizer (zjSubgroup p R : Set X) := by
     refine sup_le (sup_le (Subgroup.zpowers_le.mpr hzZ) (Subgroup.zpowers_le.mpr htN)) ?_
-    exact Section6A.commutator_le_of_le (Subgroup.zpowers_le.mpr htN) hKN
+    exact commutator_le_M (Subgroup.zpowers_le.mpr htN) hKN
   have hLtop : lSubgroup M z t = ⊤ := hP63 z p W hW t ht htM hβ
   have hNtop : normalizer (zjSubgroup p R : Set X) = ⊤ := top_unique (hLtop ▸ hLN)
   have hZ1n : (zjSubgroup p R).Normal := Subgroup.normalizer_eq_top_iff.mp hNtop

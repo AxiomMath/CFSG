@@ -3,6 +3,12 @@ module
 public import CFSG.Open.LocalVocabulary
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
 public import CFSG.GroupTheory.PCore.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -41,12 +47,6 @@ section PCore
 
 variable {G : Type*} [Group G]
 
-theorem pCoreOf_le (N : Subgroup G) : pCoreOf 2 N ≤ N :=
-  Subgroup.map_subtype_le _
-
-theorem isPGroup_pCoreOf (N : Subgroup G) : IsPGroup 2 (pCoreOf 2 N) :=
-  (CFSG.BaerSuzuki.Helpers.pCore_isPGroup (G := N) 2).map N.subtype
-
 theorem le_normalizer_pCoreOf (N : Subgroup G) :
     N ≤ Subgroup.normalizer (pCoreOf 2 N : Set G) := by
   rw [Subgroup.le_normalizer_iff]
@@ -60,7 +60,7 @@ theorem le_pCoreOf_of_normalized {T N : Subgroup G} (hTN : T ≤ N) (hT : IsPGro
     ⟨fun t ht m => hn m m.2 t ht⟩
   have h2 : IsPGroup 2 (T.subgroupOf N) :=
     hT.comap_of_injective N.subtype N.subtype_injective
-  have h3 := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup h1 h2
+  have h3 := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup h1 h2
   intro t ht
   exact ⟨⟨t, hTN ht⟩, h3 ht, rfl⟩
 
@@ -70,17 +70,17 @@ theorem pCoreOf_subgroupOf {H K : Subgroup G} (hHK : H ≤ K) :
   · intro t ht
     have hT : (pCoreOf 2 (H.subgroupOf K)).map K.subtype ≤ pCoreOf 2 H := by
       refine le_pCoreOf_of_normalized ?_ ?_ ?_
-      · refine (Subgroup.map_mono (pCoreOf_le _)).trans ?_
+      · refine (Subgroup.map_mono (RCKC1.rckGL1_pCoreOf_le _)).trans ?_
         rw [Subgroup.subgroupOf_map_subtype]
         exact inf_le_left
-      · exact (isPGroup_pCoreOf _).map K.subtype
+      · exact (ASVolI.burnsideI23x_pCoreOf_isPGroup _).map K.subtype
       · rintro m hm _ ⟨t₀, ht₀, rfl⟩
         have hmem : (⟨m, hHK hm⟩ : K) ∈ H.subgroupOf K := hm
         exact ⟨⟨m, hHK hm⟩ * t₀ * ⟨m, hHK hm⟩⁻¹,
           (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf _ hmem) t₀).mp ht₀, rfl⟩
     exact hT ⟨t, ht, rfl⟩
-  · refine le_pCoreOf_of_normalized (Subgroup.subgroupOf_mono K (pCoreOf_le H)) ?_ ?_
-    · exact (isPGroup_pCoreOf H).comap_of_injective K.subtype K.subtype_injective
+  · refine le_pCoreOf_of_normalized (Subgroup.subgroupOf_mono K (RCKC1.rckGL1_pCoreOf_le H)) ?_ ?_
+    · exact (ASVolI.burnsideI23x_pCoreOf_isPGroup H).comap_of_injective K.subtype K.subtype_injective
     · intro m hm t ht
       have hm' : (m : G) ∈ H := hm
       exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf H hm') (t : G)).mp ht
@@ -128,19 +128,6 @@ section Induced
 
 variable {G : Type*} [Group G] {K R : Subgroup G}
 
-theorem coe_normalizerMonoidHom {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) (k : K) :
-    ((K.normalizerMonoidHom ⟨g, hg⟩ k : K) : G) = g * k * g⁻¹ := rfl
-
-theorem normalizerMonoidHom_conj (k : K) :
-    K.normalizerMonoidHom ⟨k, Subgroup.le_normalizer k.2⟩ = MulAut.conj k := by
-  ext x
-  rfl
-
-theorem mem_normalizer_subgroupOf_iff (hRK : R ≤ K) (n : K) :
-    n ∈ Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) ↔
-      (n : G) ∈ Subgroup.normalizer (R : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hRK, Subgroup.mem_subgroupOf]
-
 theorem normalizerMonoidHom_mem_ggStab {g : G} (hgK : g ∈ Subgroup.normalizer (K : Set G))
     (hgR : g ∈ Subgroup.normalizer (R : Set G)) :
     K.normalizerMonoidHom ⟨g, hgK⟩ ∈ ggStab (R.subgroupOf K) := by
@@ -171,17 +158,6 @@ variable {G : Type*} [Group G] {K R Y : Subgroup G}
   (hNY : K ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (Y : Set G))
 include hRK hYK hYR hY2 hNY
 
-omit hRK hYR hNY in
-theorem induced_isTwoPower {y : G} (hy : y ∈ Y) :
-    ∃ k : ℕ, K.normalizerMonoidHom ⟨y, hYK hy⟩ ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hY2 ⟨y, hy⟩
-  refine ⟨k, ?_⟩
-  have h1 : (⟨y, hYK hy⟩ : Subgroup.normalizer (K : Set G)) ^ 2 ^ k = 1 := by
-    apply Subtype.ext
-    have := congrArg Subtype.val hk
-    simpa using this
-  rw [← map_pow, h1, map_one]
-
 omit hRK hY2 hNY in
 theorem induced_map_eq {y : G} (hy : y ∈ Y) :
     (R.subgroupOf K).map (K.normalizerMonoidHom ⟨y, hYK hy⟩).toMonoidHom = R.subgroupOf K :=
@@ -194,14 +170,14 @@ theorem induced_commutes {y : G} (hy : y ∈ Y) :
   intro n hn
   set N : Subgroup K := Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) with hN
   have hnG : (n : G) ∈ Subgroup.normalizer (R : Set G) :=
-    (mem_normalizer_subgroupOf_iff hRK n).mp hn
+    (mem_normalizer_subgroupOf_iff_coe_mem hRK n).mp hn
   have hnY : (n : G) ∈ Subgroup.normalizer (Y : Set G) := hNY ⟨n.2, hnG⟩
   have hT : Y.subgroupOf K ⊓ N ≤ pCoreOf 2 N := by
     refine le_pCoreOf_of_normalized inf_le_right ?_ ?_
     · exact (hY2.comap_of_injective K.subtype K.subtype_injective).to_le inf_le_left
     · intro m hm t ht
       have hmG : (m : G) ∈ Subgroup.normalizer (R : Set G) :=
-        (mem_normalizer_subgroupOf_iff hRK m).mp hm
+        (mem_normalizer_subgroupOf_iff_coe_mem hRK m).mp hm
       have hmY : (m : G) ∈ Subgroup.normalizer (Y : Set G) := hNY ⟨m.2, hmG⟩
       refine ⟨?_, N.mul_mem (N.mul_mem hm ht.2) (N.inv_mem hm)⟩
       show (m : G) * (t : G) * (m : G)⁻¹ ∈ Y
@@ -213,7 +189,7 @@ theorem induced_commutes {y : G} (hy : y ∈ Y) :
     have := Y.mul_mem hy h1
     simpa [mul_assoc] using this
   · refine N.mul_mem ?_ (N.inv_mem hn)
-    refine (mem_normalizer_subgroupOf_iff hRK _).mpr ?_
+    refine (mem_normalizer_subgroupOf_iff_coe_mem hRK _).mpr ?_
     show y * (n : G) * y⁻¹ ∈ Subgroup.normalizer (R : Set G)
     exact (Subgroup.normalizer (R : Set G)).mul_mem
       ((Subgroup.normalizer (R : Set G)).mul_mem (hYR hy) hnG)
@@ -251,74 +227,19 @@ variable {K K' : Type*} [Group K] [Group K']
 
 theorem pCoreOf_map_le (e : K ≃* K') (N : Subgroup K) :
     (pCoreOf 2 N).map e.toMonoidHom ≤ pCoreOf 2 (N.map e.toMonoidHom) := by
-  refine le_pCoreOf_of_normalized (Subgroup.map_mono (pCoreOf_le N)) ?_ ?_
-  · exact (isPGroup_pCoreOf N).map e.toMonoidHom
+  refine le_pCoreOf_of_normalized (Subgroup.map_mono (RCKC1.rckGL1_pCoreOf_le N)) ?_ ?_
+  · exact (ASVolI.burnsideI23x_pCoreOf_isPGroup N).map e.toMonoidHom
   · rintro m hm t ht
     obtain ⟨m₀, hm₀, rfl⟩ := Subgroup.mem_map.mp hm
     obtain ⟨t₀, ht₀, rfl⟩ := Subgroup.mem_map.mp ht
     exact ⟨m₀ * t₀ * m₀⁻¹,
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf N hm₀) t₀).mp ht₀, by simp⟩
 
-theorem map_symm_map (e : K ≃* K') (N : Subgroup K) :
-    (N.map e.toMonoidHom).map e.symm.toMonoidHom = N := by
-  simp [Subgroup.map_map]
-
-theorem map_map_symm (e : K ≃* K') (M : Subgroup K') :
-    (M.map e.symm.toMonoidHom).map e.toMonoidHom = M := by
-  simp [Subgroup.map_map]
-
-theorem congr_conj (e : K ≃* K') (k : K) :
-    MulAut.congr e (MulAut.conj k) = MulAut.conj (e k) := by
-  ext x
-  change e (k * (e.symm x) * k⁻¹) = e k * x * (e k)⁻¹
-  simp
-
-theorem pCoreOf_map_mulEquiv (e : K ≃* K') (N : Subgroup K) :
-    pCoreOf 2 (N.map e.toMonoidHom) = (pCoreOf 2 N).map e.toMonoidHom := by
-  apply le_antisymm
-  · have h1 := pCoreOf_map_le e.symm (N.map e.toMonoidHom)
-    rw [map_symm_map e N] at h1
-    have h2 := Subgroup.map_mono (f := e.toMonoidHom) h1
-    rwa [map_map_symm e (pCoreOf 2 (N.map e.toMonoidHom))] at h2
-  · exact pCoreOf_map_le e N
-
-theorem normalizer_map_mulEquiv (e : K ≃* K') (R : Subgroup K) :
-    Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup K') : Set K') =
-      (Subgroup.normalizer (R : Set K)).map e.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  constructor
-  · intro hx
-    rw [Subgroup.mem_normalizer_iff] at hx ⊢
-    intro n
-    have h := hx (e n)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at h
-    simpa only [map_mul, map_inv, MulEquiv.symm_apply_apply] using h
-  · intro hx
-    rw [Subgroup.mem_normalizer_iff] at hx ⊢
-    intro n
-    have h := hx (e.symm n)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-    simpa only [map_mul, map_inv] using h
-
 end Transport
 
 section Injective
 
 variable {E G : Type*} [Group E] [Group G]
-
-theorem map_subgroupOf_equivMapOfInjective (ι : E →* G) (hι : Function.Injective ι)
-    (K' R' : Subgroup E) :
-    (R'.subgroupOf K').map (K'.equivMapOfInjective ι hι).toMonoidHom =
-      (R'.map ι).subgroupOf (K'.map ι) := by
-  ext z
-  have hz : ι ((((K'.equivMapOfInjective ι hι).symm z : ↥K') : E)) = (z : G) := by
-    have h := Subgroup.coe_equivMapOfInjective_apply K' ι hι
-      ((K'.equivMapOfInjective ι hι).symm z)
-    rw [MulEquiv.apply_symm_apply] at h
-    exact h.symm
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, ← hz,
-    Subgroup.mem_map_iff_mem hι]
 
 theorem congr_equivMapOfInjective_normalizerMonoidHom (ι : E →* G) (hι : Function.Injective ι)
     (K' : Subgroup E) (δ : ↥(Subgroup.normalizer (K' : Set E)))
@@ -352,7 +273,7 @@ theorem ggRootNormInner_le_sup_centralizer {G : Type*} [Group G] {K R Y : Subgro
     (hI : GGRootNormInner (R.subgroupOf K)) :
     Y ≤ K ⊔ Subgroup.centralizer (K : Set G) := by
   intro y hy
-  obtain ⟨k, hk⟩ := hI _ (GGRootNorm.induced_isTwoPower hYK hY2 hy)
+  obtain ⟨k, hk⟩ := hI _ (induced_isTwoPower hYK hY2 hy)
     (GGRootNorm.induced_map_eq hYK hYR hy)
     (GGRootNorm.induced_commutes hRK hYK hYR hY2 hNY hy)
   exact GGRootNorm.mem_sup_centralizer_of_induced_inner (hYK hy) hk
@@ -417,9 +338,9 @@ theorem ggRootNormInnerDiag_le_sup_centralizer {G : Type*} [Group G] {K R Y : Su
         have hHn : H ≤ Subgroup.normalizer (ρY : Set (MulAut K)) := by
           refine sup_le ?_ ?_
           · rintro _ ⟨n, hn, rfl⟩
-            have hnG := (GGRootNorm.mem_normalizer_subgroupOf_iff hRK n).mp hn
+            have hnG := (mem_normalizer_subgroupOf_iff_coe_mem hRK n).mp hn
             have hnY := hNY ⟨n.2, hnG⟩
-            rw [← GGRootNorm.normalizerMonoidHom_conj n]
+            rw [← CFSG.normalizerMonoidHom_conj n]
             exact GGRootNorm.normalizerMonoidHom_mem_normalizer_inducedGroup hYK hnY
           · exact Subgroup.zpowers_le.mpr
               (GGRootNorm.normalizerMonoidHom_mem_normalizer_inducedGroup hYK
@@ -427,7 +348,7 @@ theorem ggRootNormInnerDiag_le_sup_centralizer {G : Type*} [Group G] {K R Y : Su
         exact ⟨(Subgroup.mem_normalizer_iff.mp (hHn hm) t).mp ht.1,
           H.mul_mem (H.mul_mem hm ht.2) (H.inv_mem hm)⟩
     exact hT ⟨hcY, hcH⟩
-  obtain ⟨k, hk⟩ := hmain y' (GGRootNorm.induced_isTwoPower hYK hY2 hy)
+  obtain ⟨k, hk⟩ := hmain y' (induced_isTwoPower hYK hY2 hy)
     (GGRootNorm.induced_map_eq hYK hYR hy)
     (GGRootNorm.induced_commutes hRK hYK hYR hY2 hNY hy) hcore
   exact GGRootNorm.mem_sup_centralizer_of_induced_inner hyK hk
@@ -443,14 +364,14 @@ theorem ggRootNormNoCentral_ambient {G : Type*} [Group G] {K R : Subgroup G} (hR
   have hNK : (K ⊓ Subgroup.normalizer (R : Set G)).subgroupOf K =
       Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) := by
     rw [Subgroup.inf_subgroupOf_left, Subgroup.subgroupOf_normalizer_eq hRK]
-  have hBK : B' ≤ K := hBp.trans ((GGRootNorm.pCoreOf_le _).trans inf_le_left)
+  have hBK : B' ≤ K := hBp.trans ((RCKC1.rckGL1_pCoreOf_le _).trans inf_le_left)
   have hnorm : ∀ {X : Subgroup G}, K ⊓ Subgroup.normalizer (R : Set G) ≤
       Subgroup.normalizer (X : Set G) →
         Subgroup.normalizer ((R.subgroupOf K : Subgroup K) : Set K) ≤
           Subgroup.normalizer ((X.subgroupOf K : Subgroup K) : Set K) := by
     intro X hX n hn
     have hnG : (n : G) ∈ Subgroup.normalizer (R : Set G) :=
-      (GGRootNorm.mem_normalizer_subgroupOf_iff hRK n).mp hn
+      (mem_normalizer_subgroupOf_iff_coe_mem hRK n).mp hn
     exact Subgroup.le_normalizer_comap K.subtype (hX ⟨n.2, hnG⟩)
   have key := h (A.subgroupOf K) (B'.subgroupOf K) (Subgroup.subgroupOf_mono K hRA)
     (Subgroup.subgroupOf_mono K hAB) ?_ (hnorm hNA) (hnorm hNB) ?_
@@ -460,7 +381,7 @@ theorem ggRootNormNoCentral_ambient {G : Type*} [Group G] {K R : Subgroup G} (hR
     exact Subgroup.subgroupOf_mono K hBp
   · refine Subgroup.commutator_le.mpr fun b hb n hn => ?_
     have hnG : (n : G) ∈ Subgroup.normalizer (R : Set G) :=
-      (GGRootNorm.mem_normalizer_subgroupOf_iff hRK n).mp hn
+      (mem_normalizer_subgroupOf_iff_coe_mem hRK n).mp hn
     exact hcomm (Subgroup.commutator_mem_commutator hb ⟨n.2, hnG⟩)
 
 
@@ -498,11 +419,11 @@ theorem ggRootNormInner_map_mulEquiv (e : K ≃* K') {R : Subgroup K} (h : GGRoo
       y n * n⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set K)) := by
     intro n hn
     have hen : e n ∈ Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup K') : Set K') := by
-      rw [GGRootNorm.normalizer_map_mulEquiv e R, Subgroup.mem_map_equiv]
+      rw [normalizer_map_equiv e R, Subgroup.mem_map_equiv]
       simpa using hn
     have hmod := hy'mod (e n) hen
-    rw [GGRootNorm.normalizer_map_mulEquiv e R,
-      GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K))] at hmod
+    rw [normalizer_map_equiv e R,
+      SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K))] at hmod
     rw [Subgroup.mem_map_equiv] at hmod
     have heq : e.symm (y' (e n) * (e n)⁻¹) = y n * n⁻¹ := by
       rw [map_mul, map_inv, hyapply n]
@@ -510,36 +431,36 @@ theorem ggRootNormInner_map_mulEquiv (e : K ≃* K') {R : Subgroup K} (h : GGRoo
     rwa [heq] at hmod
   obtain ⟨k, hk⟩ := h y hy2 hyR hymod
   refine ⟨e k, ?_⟩
-  rw [← hycongr, hk, GGRootNorm.congr_conj]
+  rw [← hycongr, hk, congr_conj_eq]
 
 theorem ggRootNormNoCentral_map_mulEquiv (e : K ≃* K') {R : Subgroup K}
     (h : GGRootNormNoCentral R) : GGRootNormNoCentral (R.map e.toMonoidHom) := by
   intro A' B'' hR'A' hA'B'' hB''core hnormA' hnormB'' hcomm
   have hmain : B''.map e.symm.toMonoidHom ≤ A'.map e.symm.toMonoidHom := by
     refine h (A'.map e.symm.toMonoidHom) (B''.map e.symm.toMonoidHom) ?_ ?_ ?_ ?_ ?_ ?_
-    · rw [← GGRootNorm.map_symm_map e R]
+    · rw [← map_symm_map_mulEquiv e R]
       exact Subgroup.map_mono hR'A'
     · exact Subgroup.map_mono hA'B''
     · have hx := Subgroup.map_mono (f := e.symm.toMonoidHom) hB''core
-      rw [← GGRootNorm.pCoreOf_map_mulEquiv e.symm
+      rw [← SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e.symm
             (Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup K') : Set K')),
-          ← GGRootNorm.normalizer_map_mulEquiv e.symm (R.map e.toMonoidHom),
-          GGRootNorm.map_symm_map e R] at hx
+          ← normalizer_map_equiv e.symm (R.map e.toMonoidHom),
+          map_symm_map_mulEquiv e R] at hx
       exact hx
     · have hx := Subgroup.map_mono (f := e.symm.toMonoidHom) hnormA'
-      rw [← GGRootNorm.normalizer_map_mulEquiv e.symm (R.map e.toMonoidHom),
-          GGRootNorm.map_symm_map e R,
-          ← GGRootNorm.normalizer_map_mulEquiv e.symm A'] at hx
+      rw [← normalizer_map_equiv e.symm (R.map e.toMonoidHom),
+          map_symm_map_mulEquiv e R,
+          ← normalizer_map_equiv e.symm A'] at hx
       exact hx
     · have hx := Subgroup.map_mono (f := e.symm.toMonoidHom) hnormB''
-      rw [← GGRootNorm.normalizer_map_mulEquiv e.symm (R.map e.toMonoidHom),
-          GGRootNorm.map_symm_map e R,
-          ← GGRootNorm.normalizer_map_mulEquiv e.symm B''] at hx
+      rw [← normalizer_map_equiv e.symm (R.map e.toMonoidHom),
+          map_symm_map_mulEquiv e R,
+          ← normalizer_map_equiv e.symm B''] at hx
       exact hx
     · have hx := Subgroup.map_mono (f := e.symm.toMonoidHom) hcomm
       rw [Subgroup.map_commutator,
-          ← GGRootNorm.normalizer_map_mulEquiv e.symm (R.map e.toMonoidHom),
-          GGRootNorm.map_symm_map e R] at hx
+          ← normalizer_map_equiv e.symm (R.map e.toMonoidHom),
+          map_symm_map_mulEquiv e R] at hx
       exact hx
   have hx := Subgroup.map_mono (f := e.toMonoidHom) hmain
   rwa [GGRootNorm.map_map_symm e B'', GGRootNorm.map_map_symm e A'] at hx
@@ -564,7 +485,7 @@ theorem ggRootNormInnerDiag_map_mulEquiv (e : K ≃* K') {R : Subgroup K} {δ : 
           = (MulAut.conj : K' →* MulAut K').comp e.toMonoidHom := by
         apply MonoidHom.ext
         intro k
-        exact GGRootNorm.congr_conj e k
+        exact congr_conj_eq e k
       rw [hh, ← Subgroup.map_map, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
     have hM : (((⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) ⊔ Subgroup.zpowers δ).map
           (MulAut.congr e).toMonoidHom)
@@ -602,11 +523,11 @@ theorem ggRootNormInnerDiag_map_mulEquiv (e : K ≃* K') {R : Subgroup K} {δ : 
         y n * n⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set K)) := by
       intro n hn
       have hen : e n ∈ Subgroup.normalizer ((R.map e.toMonoidHom : Subgroup K') : Set K') := by
-        rw [GGRootNorm.normalizer_map_mulEquiv e R, Subgroup.mem_map_equiv]
+        rw [normalizer_map_equiv e R, Subgroup.mem_map_equiv]
         simpa using hn
       have hmod := hy'mod (e n) hen
-      rw [GGRootNorm.normalizer_map_mulEquiv e R,
-        GGRootNorm.pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K))] at hmod
+      rw [normalizer_map_equiv e R,
+        SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e (Subgroup.normalizer (R : Set K))] at hmod
       rw [Subgroup.mem_map_equiv] at hmod
       have heq : e.symm (y' (e n) * (e n)⁻¹) = y n * n⁻¹ := by
         rw [map_mul, map_inv, hyapply n]
@@ -634,11 +555,11 @@ theorem ggRootNormInnerDiag_map_mulEquiv (e : K ≃* K') {R : Subgroup K} {δ : 
                 = (MulAut.conj : K' →* MulAut K').comp e.toMonoidHom := by
               apply MonoidHom.ext
               intro k
-              exact GGRootNorm.congr_conj e k
-            rw [hh, ← Subgroup.map_map, GGRootNorm.normalizer_map_mulEquiv e R]
+              exact congr_conj_eq e k
+            rw [hh, ← Subgroup.map_map, normalizer_map_equiv e R]
           rw [hInn']
           rfl
-        rw [← hM, GGRootNorm.pCoreOf_map_mulEquiv (MulAut.congr e)
+        rw [← hM, SporadicShape.l937z_rd_pCoreOf_map_mulEquiv (MulAut.congr e)
             ((Subgroup.normalizer (R : Set K)).map (MulAut.conj : K →* MulAut K) ⊔
               Subgroup.zpowers δ)] at h0
         rw [Subgroup.mem_map_equiv] at h0
@@ -652,7 +573,7 @@ theorem ggRootNormInnerDiag_map_mulEquiv (e : K ≃* K') {R : Subgroup K} {δ : 
       rwa [hconv] at hx
     obtain ⟨k, hk⟩ := h3 y hy2 hyR hymod hδy
     refine ⟨e k, ?_⟩
-    rw [← hycongr, hk, GGRootNorm.congr_conj]
+    rw [← hycongr, hk, congr_conj_eq]
 
 end Transport
 
@@ -666,7 +587,7 @@ theorem ggRootNormInner_of_map_injective (ι : E →* G) (hι : Function.Injecti
     (h : GGRootNormInner (R'.subgroupOf K')) : GGRootNormInner (R.subgroupOf K) := by
   subst hK
   subst hR
-  rw [← GGRootNorm.map_subgroupOf_equivMapOfInjective ι hι K' R']
+  rw [← map_subgroupOf_equivMapOfInjective_ea7b ι hι K' R']
   exact ggRootNormInner_map_mulEquiv (K'.equivMapOfInjective ι hι) h
 
 theorem ggRootNormNoCentral_of_map_injective (ι : E →* G) (hι : Function.Injective ι)
@@ -674,7 +595,7 @@ theorem ggRootNormNoCentral_of_map_injective (ι : E →* G) (hι : Function.Inj
     (h : GGRootNormNoCentral (R'.subgroupOf K')) : GGRootNormNoCentral (R.subgroupOf K) := by
   subst hK
   subst hR
-  rw [← GGRootNorm.map_subgroupOf_equivMapOfInjective ι hι K' R']
+  rw [← map_subgroupOf_equivMapOfInjective_ea7b ι hι K' R']
   exact ggRootNormNoCentral_map_mulEquiv (K'.equivMapOfInjective ι hι) h
 
 theorem ggRootNormInnerDiag_of_map_injective (ι : E →* G) (hι : Function.Injective ι)
@@ -686,10 +607,56 @@ theorem ggRootNormInnerDiag_of_map_injective (ι : E →* G) (hι : Function.Inj
   subst hK
   subst hR
   have hδ' := GGRootNorm.congr_equivMapOfInjective_normalizerMonoidHom ι hι K' δ δ₂ hδ
-  rw [← GGRootNorm.map_subgroupOf_equivMapOfInjective ι hι K' R']
+  rw [← map_subgroupOf_equivMapOfInjective_ea7b ι hι K' R']
   rw [← hδ']
   exact ggRootNormInnerDiag_map_mulEquiv (K'.equivMapOfInjective ι hι) h
 
 end Injective
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.PSU
+open CFSG.Open
+open CFSG.StandardType
+
+public theorem l10su4_fpf_map {K : Type*} [Group K] (e : K ≃* K) {X : Subgroup K} {h : K}
+    (hhN : h ∈ Subgroup.normalizer (X : Set K))
+    (hfix : ∀ y ∈ pCoreOf 2 (Subgroup.normalizer (X : Set K)), h * y = y * h → y ∈ X) :
+    e h ∈ Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K) ∧
+      ∀ y ∈ pCoreOf 2 (Subgroup.normalizer ((X.map e.toMonoidHom : Subgroup K) : Set K)),
+        e h * y = y * e h → y ∈ X.map e.toMonoidHom := by
+  constructor
+  · rw [normalizer_map_equiv e X]
+    exact ⟨h, hhN, rfl⟩
+  · intro y hy hcomm
+    rw [normalizer_map_equiv e X,
+      SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e (Subgroup.normalizer (X : Set K))] at hy
+    obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp hy
+    exact Subgroup.mem_map.mpr ⟨y', hfix y' hy' (by
+      apply e.injective
+      rw [map_mul, map_mul]
+      exact hcomm), rfl⟩
+
+end CFSG.StandardType.LieKnownR2.PSU
+
+namespace CFSG.StandardType.KGE6
+
+public theorem exists_mulAut_conj_of_mem_normalizer {U G : Type*} [Group U] [Group G]
+    {ψ : U →* G} (hψ : Function.Injective ψ) {a : G}
+    (ha : a ∈ Subgroup.normalizer (ψ.range : Set G)) :
+    ∃ α : MulAut U, ∀ k : U, a * ψ k * a⁻¹ = ψ (α k) := by
+  let Θ : U ≃* ψ.range := MonoidHom.ofInjective hψ
+  let α : MulAut U := (Θ.trans (ψ.range.normalizerMonoidHom ⟨a, ha⟩)).trans Θ.symm
+  have hΘ : ∀ x : U, ((Θ x : ψ.range) : G) = ψ x := fun x => by
+    show ((MonoidHom.ofInjective hψ x : ψ.range) : G) = ψ x
+    rw [MonoidHom.ofInjective_apply]
+  refine ⟨α, fun k => ?_⟩
+  have h1 : ((Θ (α k) : ψ.range) : G) = a * ψ k * a⁻¹ := by
+    have e : Θ (α k) = ψ.range.normalizerMonoidHom ⟨a, ha⟩ (Θ k) := by
+      simp only [α, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
+    rw [e, GGRootNorm.coe_normalizerMonoidHom, hΘ k]
+  exact h1.symm.trans (hΘ (α k))
+
+end CFSG.StandardType.KGE6

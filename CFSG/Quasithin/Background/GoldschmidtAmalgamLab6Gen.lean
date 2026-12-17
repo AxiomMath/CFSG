@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab6Nm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -106,7 +108,7 @@ theorem mem_of_centralizes (h : GoldHyp H K) (hn : IsNaturalAt K (H ⊓ K) w' M'
       refine ⟨hg, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
       rw [Set.mem_singleton_iff] at hx
       subst hx
-      exact (mul_eq_of_conj_eq hc).symm
+      exact (CFSG.commute_of_conj_eq hc).symm
     exact (hCT hgC).2
 
 end GoldAmLab6

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Orb
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Aut
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,17 +23,17 @@ namespace L81Hyp
 theorem inf_conjugate_P_eq_bot (H₁ : h.L81Hyp) {w : H} (hwN : w ∈ normalizer (h.S : Set H))
     (hwa : w * h.a * w⁻¹ ≠ h.a) : h.P ⊓ conjugate h.P w = ⊥ := by
   by_contra hne'
-  obtain ⟨x, hx, hx1, hxZ⟩ := Seven.exists_mem_center_of_normal h.toHyp52.isPGroup_S
+  obtain ⟨x, hx, hx1, hxZ⟩ := exists_mem_center_of_normal h.toHyp52.isPGroup_S
     (inf_le_left.trans inf_le_left)
     (fun t ht y hy => mem_inf.mpr ⟨h.toHyp52.conj_mem_P' ht (mem_inf.mp hy).1,
       h.toHyp52.sec8_conj_mem_conjugate_P hwN ht (mem_inf.mp hy).2⟩) hne'
   obtain ⟨hxP, hxw⟩ := mem_inf.mp hx
-  rw [mem_conjugate_iff] at hxw
+  rw [SolAltLit.mem_conjugate_iff_conj] at hxw
   have hxa : x = h.a := by
     have hv' : x ∈ h.P ⊓ centralizer (h.S : Set H) :=
       mem_inf.mpr ⟨hxP, mem_centralizer_iff.mpr fun t ht => hxZ t ht⟩
     rw [H₁.C_eq] at hv'
-    exact (mem_zpowers_two h.orderOf_a hv').resolve_left hx1
+    exact (ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hv').resolve_left hx1
   have hwxZ : w * x * w⁻¹ ∈ h.P ⊓ centralizer (h.S : Set H) := by
     refine mem_inf.mpr ⟨hxw, mem_centralizer_iff.mpr fun t ht => ?_⟩
     have htw : w⁻¹ * t * w ∈ h.S := by
@@ -40,7 +44,7 @@ theorem inf_conjugate_P_eq_bot (H₁ : h.L81Hyp) {w : H} (hwN : w ∈ normalizer
       _ = w * (x * (w⁻¹ * t * w)) * w⁻¹ := by rw [h1]
       _ = w * x * w⁻¹ * t := by group
   rw [H₁.C_eq, hxa] at hwxZ
-  rcases mem_zpowers_two h.orderOf_a hwxZ with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_a hwxZ with h1 | h1
   · apply Data.a_ne_one' (h := h)
     calc h.a = w⁻¹ * (w * h.a * w⁻¹) * w := by group
       _ = 1 := by rw [h1]; group
@@ -53,11 +57,6 @@ namespace Data
 variable {d : Data H₁}
 
 theorem p_mem_S : d.p ∈ h.S := (mem_inf.mp d.p_mem).1
-
-omit [Finite H] in
-theorem orderOf_conj_inv (v x : H) : orderOf (v⁻¹ * x * v) = orderOf x := by
-  have := orderOf_injective (MulAut.conj v⁻¹).toMonoidHom (MulAut.conj v⁻¹).injective x
-  simpa [MulAut.conj_apply] using this
 
 theorem exists_sylow_innOf : ∃ T : Sylow 2 (h.J ⧸ pPrimeCore 2 h.J),
     innOf (T : Subgroup (h.J ⧸ pPrimeCore 2 h.J)) = Seven.rhoImg h.J h.D ∧
@@ -72,7 +71,7 @@ variable {v : H} (hv : d.IsV v) (I : In81) (F : d.Facts)
 include I F h3
 
 omit I F h3 in
-theorem sigma_mem_R0 : d.sigma ∈ d.R0 := mem_sup_right (mem_zpowers _)
+theorem sigma_mem_R0 : d.sigma ∈ d.R0 := Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem sigma_comm_p : d.sigma * d.p * d.sigma⁻¹ = d.p := by
   rcases d.sigma_p I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F with h1 | h1
@@ -91,7 +90,7 @@ theorem sigma_comm_p : d.sigma * d.p * d.sigma⁻¹ = d.p := by
     group
 
 theorem sigma_comm_P {π : H} (hπ : π ∈ h.P) : d.sigma * π = π * d.sigma :=
-  d.sigma_comm_R0_of_comm (sigma_comm_p I F h3) (mem_sup_left hπ)
+  d.sigma_comm_R0_of_comm (sigma_comm_p I F h3) (Subgroup.mem_sup_left hπ)
 
 include hv
 
@@ -113,7 +112,7 @@ theorem card_P_le_card_D (hFO : CF81FieldOrd) : Nat.card h.P ≤ Nat.card h.D :=
     have := (mem_normalizer_iff.mp (inv_mem hv.mem_N) x).mp hx
     rwa [inv_inv] at this
   have hPvS : conjugate h.P v ≤ h.S := fun x hx => by
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have := hvS _ ((mem_inf.mp hx).1)
     rwa [show v⁻¹ * (v * x * v⁻¹) * v = x by group] at this
   have hPvN : conjugate h.P v ≤ normalizer (h.J : Set H) := hPvS.trans h.toHyp52.S_le_normalizer
@@ -128,12 +127,12 @@ theorem card_P_le_card_D (hFO : CF81FieldOrd) : Nat.card h.P ≤ Nat.card h.D :=
     exact Subtype.ext (mem_bot.mp this)
   set p' := v⁻¹ * d.p * v with hp'
   have hp'P : p' ∈ conjugate h.P v := by
-    rw [mem_conjugate_iff, hp', show v * (v⁻¹ * d.p * v) * v⁻¹ = d.p by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, hp', show v * (v⁻¹ * d.p * v) * v⁻¹ = d.p by group]
     exact d.p_mem
   have hp'S : p' ∈ h.S := hPvS hp'P
   have hfp : f ⟨p', hp'P⟩ = rhoS hp'S := rfl
   have hord : orderOf (rhoS hp'S) = orderOf d.p := by
-    rw [← hfp, orderOf_injective f hfinj, Subgroup.orderOf_mk, hp', orderOf_conj_inv]
+    rw [← hfp, orderOf_injective f hfinj, Subgroup.orderOf_mk, hp', orderOf_kconj]
   have hpσ : Commute d.p d.sigma := (sigma_comm_P I F h3 d.p_mem).symm
   have hpa : Commute d.p h.a := h.toHyp52.comm_a d.p_mem_S
   have hpz : Commute d.p d.z := d.comm_z_of_mem_S d.p_mem_S
@@ -148,7 +147,7 @@ theorem card_P_le_card_D (hFO : CF81FieldOrd) : Nat.card h.P ≤ Nat.card h.D :=
     have e2 : (MulAut.conj v⁻¹).toMonoidHom (v * d.sigma * v⁻¹) = d.sigma := by
       show (MulAut.conj v⁻¹) (v * d.sigma * v⁻¹) = d.sigma
       rw [MulAut.conj_apply, inv_inv]
-      exact Eight.inv_conj_cancel v d.sigma
+      exact conj_id_one v d.sigma
     rw [e1, e2] at h1
     exact h1.eq
   have hσS := d.sigma_mem_S

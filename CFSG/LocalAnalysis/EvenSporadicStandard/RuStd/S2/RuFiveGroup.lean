@@ -2,28 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.Interfaces
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveQuat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.EvenSporadicStandard.RuStd.S2
 
 open Subgroup QuaternionGroup
-
-theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p G) {P : Subgroup G} (hP : IsPGroup p P) :
-    ∃ c : G, ∀ x ∈ P, c * x * c⁻¹ ∈ S := by
-  obtain ⟨S', hS'⟩ := hP.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G S' S
-  refine ⟨c, fun x hx => ?_⟩
-  have : c * x * c⁻¹ ∈ ((c • S' : Sylow p G) : Subgroup G) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact (Subgroup.mem_smul_pointwise_iff_exists _ _ _).2 ⟨x, hS' hx, by simp [MulAut.conj_apply]⟩
-  rwa [hc] at this
-
-theorem centralizer_eq_of_zpowers_eq {G : Type*} [Group G] {a b : G}
-    (h : zpowers a = zpowers b) : centralizer ({a} : Set G) = centralizer ({b} : Set G) := by
-  rw [← centralizer_closure, ← centralizer_closure ({b} : Set G), ← zpowers_eq_closure,
-    ← zpowers_eq_closure, h]
 
 theorem hasKlein_image_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) (S : Set G) :
     HasKlein (e '' S) ↔ HasKlein S := by
@@ -90,7 +75,7 @@ theorem exists_hom_quat {H : Type*} [Group H] [Finite H] (N : Subgroup H) [N.Nor
       have : ψ x ∈ (QuotientGroup.mk' N).ker := hx
       rwa [QuotientGroup.ker_mk'] at this
     have h1 : orderOf (ψ x) ∣ 125 := hN ▸ Subgroup.orderOf_dvd_natCard N hxN
-    have h2 : orderOf x ∣ 8 := card_quat2 ▸ orderOf_dvd_natCard x
+    have h2 : orderOf x ∣ 8 := card_quaternion_two ▸ orderOf_dvd_natCard x
     rw [orderOf_injective ψ hψ x] at h1
     have h3 : orderOf x ∣ Nat.gcd 8 125 := Nat.dvd_gcd h2 h1
     have h4 : orderOf x = 1 := by
@@ -103,7 +88,7 @@ theorem exists_hom_quat {H : Type*} [Group H] [Finite H] (N : Subgroup H) [N.Nor
     rw [hH, hN] at this
     omega
   have hbij : Function.Bijective f :=
-    hinj.bijective_of_nat_card_le (by rw [hcard, card_quat2])
+    hinj.bijective_of_nat_card_le (by rw [hcard, card_quaternion_two])
   let e : QuaternionGroup 2 ≃* H ⧸ N := MulEquiv.ofBijective f hbij
   refine ⟨e.symm.toMonoidHom.comp (QuotientGroup.mk' N), ?_⟩
   ext x
@@ -120,7 +105,7 @@ theorem exists_inj_of_hom {H : Type*} [Group H] (ρ : H →* QuaternionGroup 2)
       ⟨x, hx⟩
     rw [Subgroup.orderOf_mk] at hk
     have h1 : orderOf (ρ x) ∣ 5 ^ k := hk ▸ orderOf_map_dvd ρ x
-    have h2 : orderOf (ρ x) ∣ 8 := card_quat2 ▸ orderOf_dvd_natCard (ρ x)
+    have h2 : orderOf (ρ x) ∣ 8 := card_quaternion_two ▸ orderOf_dvd_natCard (ρ x)
     have h3 : orderOf (ρ x) ∣ Nat.gcd (5 ^ k) 8 := Nat.dvd_gcd h1 h2
     have h4 : Nat.gcd (5 ^ k) 8 = 1 := by
       apply Nat.Coprime.pow_left

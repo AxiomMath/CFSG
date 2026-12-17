@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ4.SpPlane
 public import CFSG.RankThree.PartOne.SEITZ4.SpRational
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -70,9 +72,6 @@ theorem spForm_mem_of_isRat {k : Subfield K} {x y : Fin r ⊕ Fin r → K} (hx :
   exact k.sum_mem fun i _ =>
     k.sub_mem (k.mul_mem (hx _) (hy _)) (k.mul_mem (hx _) (hy _))
 
-theorem single_ne_zero (a : Fin r ⊕ Fin r) : (Pi.single a (1 : K) : Fin r ⊕ Fin r → K) ≠ 0 :=
-  fun h => by simpa using congrFun h a
-
 noncomputable def vsupp (y : Fin r ⊕ Fin r → K) : Finset (Fin r ⊕ Fin r) := by
   classical exact Finset.univ.filter fun i => y i ≠ 0
 
@@ -82,10 +81,6 @@ theorem mem_vsupp {y : Fin r ⊕ Fin r → K} {i : Fin r ⊕ Fin r} : i ∈ vsup
 section Char2
 
 variable [CharP K 2]
-
-theorem add_self_vec (x : Fin r ⊕ Fin r → K) : x + x = 0 := by
-  funext i
-  simp [CharTwo.add_self_eq_zero]
 
 theorem spForm_single_right (x : Fin r ⊕ Fin r → K) (i : Fin r ⊕ Fin r) :
     spForm r K x (Pi.single i 1) = x i.swap := by
@@ -106,9 +101,6 @@ theorem rat_step {H : Subgroup (StatedSp r K)} {k : Subfield K} (hH : spSub r k 
     rw [spTransMat_mulVec, map_add, spForm_self, zero_add, inv_mul_cancel₀ hxy, one_smul,
       ← add_assoc, add_self_vec, zero_add]
   rwa [e] at h
-
-theorem swap_ne_self (a : Fin r ⊕ Fin r) : a.swap ≠ a := by
-  rcases a with a | a <;> simp
 
 theorem rat_mem_rootSet {H : Subgroup (StatedSp r K)} {k : Subfield K} (hH : spSub r k ≤ H)
     {x y : Fin r ⊕ Fin r → K} (hx : x ∈ rootSet H) (hxr : IsRat k x) (hx0 : x ≠ 0)
@@ -153,7 +145,7 @@ theorem mem_rootSet_of_pair {H : Subgroup (StatedSp r K)} {k : Subfield K} (hH :
     omega
   have hy'mem := IH y' hcard
   have hea : (Pi.single a (1 : K) : Fin r ⊕ Fin r → K) ∈ rootSet H :=
-    rat_mem_rootSet hH hx hxr hx0 (isRat_single k a) (single_ne_zero a)
+    rat_mem_rootSet hH hx hxr hx0 (isRat_single k a) (SymplecticHigher.single_ne_zero a)
   have hB : spForm r K y' (Pi.single a 1) ≠ 0 := by
     rw [spForm_single_right, hy', Function.update_of_ne (swap_ne_self a)]
     exact ha'
@@ -204,7 +196,7 @@ theorem rootSet_eq_univ {H : Subgroup (StatedSp r K)} {k : Subfield K} (hH : spS
                 simp [this, hi]
             rw [hy1]
             exact smul_mem_rootSet (rat_mem_rootSet hH hx hxr hx0 (isRat_single k a)
-              (single_ne_zero a)) _
+              (SymplecticHigher.single_ne_zero a)) _
         · obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.1 (by omega : 1 < (vsupp y).card)
           have ha0 : y a ≠ 0 := mem_vsupp.1 ha
           have hb0 : y b ≠ 0 := mem_vsupp.1 hb

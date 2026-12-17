@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444k
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,8 +41,8 @@ theorem le_normalizer_cent :
 theorem cent_le_T : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ T := by
   obtain ⟨_, S'⟩ := S.set14
   exact (le_pCoreOf_of_le_normalizer 2 inf_le_left S.le_normalizer_cent S.isPGroup_cent).trans
-    (pCoreOf_two_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo S'.hH.sylow le_sup_right))
+    (F53Push.pCoreOf_le_of_sylow
+      (isSylowTwoOf_of_isSylowTwo S'.hH.sylow le_sup_right))
 
 theorem mem_V_of_mem_cent {c : G} (hc : c ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G))
     (hcL : c ∈ L) : c ∈ V :=
@@ -81,23 +82,6 @@ theorem mul_self_cent (hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥) {c :
     _ = v * (v * c) * c := by rw [hcv]
     _ = c * c := by rw [← mul_assoc, hvv, one_mul]
 
-omit [Finite G] S in
-theorem comm_mul_of_comm {a b x y : G} (hax : Commute a x) (hay : Commute a y)
-    (hbx : Commute b x) (hby : Commute b y) (hab : Commute a b) :
-    (a * x) * (b * y) * (a * x)⁻¹ * (b * y)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h1 : Commute a (x * (b * y) * x⁻¹) :=
-    (hax.mul_right (hab.mul_right hay)).mul_right hax.inv_right
-  have h2 : Commute b (x * y * x⁻¹ * y⁻¹) :=
-    (((hbx.mul_right hby).mul_right hbx.inv_right).mul_right hby.inv_right)
-  calc (a * x) * (b * y) * (a * x)⁻¹ * (b * y)⁻¹
-      = a * (x * (b * y) * x⁻¹) * a⁻¹ * (b * y)⁻¹ := by group
-    _ = (x * (b * y) * x⁻¹) * a * a⁻¹ * (b * y)⁻¹ := by rw [h1.eq]
-    _ = (x * b) * y * x⁻¹ * y⁻¹ * b⁻¹ := by group
-    _ = (b * x) * y * x⁻¹ * y⁻¹ * b⁻¹ := by rw [← hbx.eq]
-    _ = b * (x * y * x⁻¹ * y⁻¹) * b⁻¹ := by group
-    _ = (x * y * x⁻¹ * y⁻¹) * b * b⁻¹ := by rw [h2.eq]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem comm_cent (hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥) {c c' : G}
     (hc : c ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G))
     (hc' : c' ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) : c * c' = c' * c := by
@@ -118,7 +102,7 @@ theorem comm_cent (hCTL : T ⊓ Subgroup.centralizer (L : Set G) = ⊥) {c c' : 
     calc l * k * l⁻¹ = (l * c * l⁻¹) * (l * c' * l⁻¹) * (l * c * l⁻¹)⁻¹ * (l * c' * l⁻¹)⁻¹ := by
           rw [hk]; group
       _ = (v * c) * (v' * c') * (v * c)⁻¹ * (v' * c')⁻¹ := by rw [hlc, hlc']
-      _ = k := comm_mul_of_comm (hcomm v hv c hc) (hcomm v hv c' hc') (hcomm v' hv' c hc)
+      _ = k := commutator_mul_mul_of_commute (hcomm v hv c hc) (hcomm v hv c' hc') (hcomm v' hv' c hc)
           (hcomm v' hv' c' hc') (S.comm_V hv hv')
   calc c * c' = k * (c' * c) := by rw [hk]; group
     _ = c' * c := by rw [hk1, one_mul]

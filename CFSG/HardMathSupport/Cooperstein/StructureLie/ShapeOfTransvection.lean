@@ -81,7 +81,7 @@ theorem shapeOut_of_transvectionData {G : Type} [Group G] [Finite G]
   have hset := TransvIrr.setting_of hX hA hL hsS hgen hsn hZ
   have hSL := le_normalizer_of_isWeakSBlock hX hA hL
   have hV2 : ∀ v ∈ blockV S L, v * v = 1 := fun v hv => by
-    have := (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v hv
+    have := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v hv
     simpa [pow_two] using this
   obtain ⟨W, _, _, _, _, ρ, hirr, htr, hgenρ, hM, hperf, hL1, hs, hC⟩ :=
     TransvIrr.exists_rep_of_setting hset hV2 hsn

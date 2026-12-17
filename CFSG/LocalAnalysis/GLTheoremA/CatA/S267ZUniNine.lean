@@ -6,6 +6,10 @@ import CFSG.GH74.Uniqueness.SU.SU7Gen3
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -94,10 +98,6 @@ theorem fieldFactor_fieldAut (h : UnitaryFieldData ℓ f K) (hℓ : ℓ ≠ 2) (
     (not_three_two_of_ne_two h.prime hℓ) 1 τ
   rwa [map_one, one_mul] at this
 
-private theorem finite_ringEquiv' : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) fun _ _ hσ =>
-    RingEquiv.ext (congrFun hσ)
-
 section NineThree
 
 variable (h : UnitaryFieldData ℓ f K) (hℓ : ℓ ≠ 2) {σ : K ≃+* K} (hσ : orderOf σ = 3) {Q₀ : ℕ}
@@ -111,7 +111,7 @@ theorem exists_conj_eq_conjUHom (A : UG h)
   have hK : Nat.card K = (Q₀ ^ 3) ^ 2 := by rw [h.card, ← hq, ← pow_mul, mul_comm]
   have h3q : 3 ∣ q + 1 := by
     rw [hq]
-    exact (CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.dvd_pow_prime_add_one_iff
+    exact (dvd_pow_add_one_iff
       (p := 3)).2 h3
   set Aσ := primeFormFieldU h (isPrimeFormGram_one (n := 3)) σ A
   have hc : conjUHom h Aσ = conjUHom h A := by
@@ -196,10 +196,10 @@ theorem mem_range_conj_of_quotU_mem {γ : MulAut (SG h)} (hγ : γ ∈ E)
 
 theorem exists_eq_zpow_mul_conj {γ : MulAut (SG h)} (hγ : γ ∈ E) :
     ∃ k : ℤ, ∃ s : SG h, MulAut.conj s ∈ E ∧ γ = fieldUHom h σ ^ k * MulAut.conj s := by
-  have : Finite (K ≃+* K) := finite_ringEquiv'
+  have : Finite (K ≃+* K) := finite_ringAut
   have hinj := quotU_injective hℓ hperf
   have hE' : IsElemAbelian 3 (E.map (quotU h hℓ)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff hinj 3 E).2 hE
+    (ASVolI.burnsideC56_tr_isElemAbelian hinj 3 E).2 hE
   have hF := card_map_fieldFactor_le h hℓ Nat.prime_three hE'
   have hσF : σ ∈ (E.map (quotU h hℓ)).map (fieldFactor h hℓ) :=
     ⟨fieldAut h σ, ⟨fieldUHom h σ, hσE, quotU_fieldUHom hℓ σ⟩, fieldFactor_fieldAut h hℓ σ⟩
@@ -222,9 +222,9 @@ theorem nine_le_card_inf_range (hcard : Nat.card E = 27) :
     9 ≤ Nat.card ↥(E ⊓ (MulAut.conj : SG h →* MulAut (SG h)).range) := by
   have hinj := quotU_injective hℓ hperf
   have hE' : IsElemAbelian 3 (E.map (quotU h hℓ)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.T123C.isElemAbelian_map_iff hinj 3 E).2 hE
+    (ASVolI.burnsideC56_tr_isElemAbelian hinj 3 E).2 hE
   set φ := (fieldFactor h hℓ).comp (quotU h hℓ)
-  have h1 := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker φ E
+  have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker φ E
   have hmap : Nat.card (E.map φ) ≤ 3 := by
     rw [← Subgroup.map_map]
     exact card_map_fieldFactor_le h hℓ Nat.prime_three hE'

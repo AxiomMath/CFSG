@@ -37,8 +37,6 @@ private theorem eq_idCols_of_getD {n : ℕ} {cs : List ℕ} (hlen : cs.length = 
       ← List.getD_eq_getElem (l := idCols n) (d := 0) (n := j) h2,
       idCols_getD (by simpa [idCols] using h2)]
 
-private theorem actM_zero (cs : List ℕ) : actM cs 0 = 0 := (actM_xor cs).map_zero
-
 private theorem actM_two_pow : ∀ (cs : List ℕ) (j : ℕ), actM cs (2 ^ j) = cs.getD j 0
   | [], j => by cases j <;> simp [actM, List.getD]
   | c :: cs, j => by
@@ -68,14 +66,14 @@ private theorem good_parts (hD : D.good = true) :
   simp only [KData.good, Bool.and_eq_true] at h
   tauto
 
-private theorem chkCols_of_good (hD : D.good = true) : D.chkCols = true := (good_parts hD).1
+public theorem chkCols_of_good (hD : D.good = true) : D.chkCols = true := (good_parts hD).1
 private theorem chkAb_of_good (hD : D.good = true) : D.chkAb = true := (good_parts hD).2.1
 private theorem chkLU_of_good (hD : D.good = true) : D.chkLU = true := (good_parts hD).2.2.1
 private theorem chkCard_of_good (hD : D.good = true) : D.chkCard = true := (good_parts hD).2.2.2.1
 private theorem chkEx_of_good (hD : D.good = true) : D.chkEx = true :=
   (good_parts hD).2.2.2.2.2.1
 
-private theorem good_cols_len16 (hD : D.good = true) : D.cols.length = 16 := by
+public theorem good_cols_len16 (hD : D.good = true) : D.cols.length = 16 := by
   have h := chkCols_of_good hD
   simp only [KData.chkCols, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1.1.1
@@ -106,7 +104,7 @@ private theorem good_cols_getD_len (hD : D.good = true) {t : ℕ} (ht : t < 16) 
     (D.cols.getD t []).length = D.n :=
   (good_cols_all hD (good_cols_getD_mem hD ht)).1
 
-private theorem good_cols_getD_lt (hD : D.good = true) {t : ℕ} (ht : t < 16) :
+public theorem good_cols_getD_lt (hD : D.good = true) {t : ℕ} (ht : t < 16) :
     ∀ x ∈ D.cols.getD t [], x < 2 ^ D.n :=
   (good_cols_all hD (good_cols_getD_mem hD ht)).2
 
@@ -126,7 +124,7 @@ private theorem good_ab_sq (hD : D.good = true) :
     beq_iff_eq] at h
   exact fun t ht => (h t ht t ht).2
 
-private theorem good_lu_spec (hD : D.good = true) {m : ℕ} (hm : m < 2 ^ D.n) :
+public theorem good_lu_spec (hD : D.good = true) {m : ℕ} (hm : m < 2 ^ D.n) :
     D.inU m = true ↔ ∀ t < 16, D.fixes t m = true := by
   have h := chkLU_of_good hD
   simp only [KData.chkLU, List.all_eq_true, List.mem_range, beq_iff_eq] at h
@@ -148,17 +146,14 @@ private theorem good_ex_spec (hD : D.good = true) :
   obtain ⟨m, hm, hfix, hnot⟩ := h i hi
   exact ⟨m, hm, hfix, Bool.eq_false_of_not_eq_true' hnot⟩
 
-theorem engine_cols_length (hD : D.good = true) : D.cols.length = 16 :=
-  good_cols_len16 hD
-
 theorem engine_index (hD : D.good = true) (hA : ActsByMats c A D.cols) {g : MulAut V} (hg : g ∈ A) :
     ∃ t < 16, ∀ m, g (c.vm m) = c.vm (actM (D.cols.getD t []) m) := by
   obtain ⟨t, ht, h⟩ := hA.1 g hg
-  exact ⟨t, by rwa [engine_cols_length hD] at ht, h⟩
+  exact ⟨t, by rwa [good_cols_len16 hD] at ht, h⟩
 
 theorem engine_exists_elem (hD : D.good = true) (hA : ActsByMats c A D.cols) {t : ℕ} (ht : t < 16) :
     ∃ g ∈ A, ∀ m, g (c.vm m) = c.vm (actM (D.cols.getD t []) m) :=
-  hA.2 t (by rwa [engine_cols_length hD])
+  hA.2 t (by rwa [good_cols_len16 hD])
 
 theorem engine_index_unique (hD : D.good = true) {g : MulAut V} {s t : ℕ} (hs : s < 16)
     (ht : t < 16) (hgs : ∀ m, g (c.vm m) = c.vm (actM (D.cols.getD s []) m))
@@ -178,8 +173,8 @@ theorem engine_index_unique (hD : D.good = true) {g : MulAut V} {s t : ℕ} (hs 
       rw [← List.getD_eq_getElem (l := D.cols.getD s []) (d := 0) (n := j) h1,
         ← List.getD_eq_getElem (l := D.cols.getD t []) (d := 0) (n := j) h2]
       exact hfun j (hlen_s ▸ h1)
-  have hs' : s < D.cols.length := by rw [engine_cols_length hD]; exact hs
-  have ht' : t < D.cols.length := by rw [engine_cols_length hD]; exact ht
+  have hs' : s < D.cols.length := by rw [good_cols_len16 hD]; exact hs
+  have ht' : t < D.cols.length := by rw [good_cols_len16 hD]; exact ht
   rw [List.getD_eq_getElem (l := D.cols) (d := []) (n := s) hs',
     List.getD_eq_getElem (l := D.cols) (d := []) (n := t) ht'] at hcols
   exact (good_cols_nodup hD).getElem_inj_iff.1 hcols
@@ -199,8 +194,8 @@ theorem engine_one_iff (hD : D.good = true) {g : MulAut V} {t : ℕ} (ht : t < 1
       eq_idCols_of_getD (good_cols_getD_len hD ht) hval
     have hcols : D.cols.getD t [] = D.cols.getD 0 [] := by
       rw [ht_id, good_cols_zero hD]
-    have ht' : t < D.cols.length := by rw [engine_cols_length hD]; exact ht
-    have h0' : 0 < D.cols.length := by rw [engine_cols_length hD]; norm_num
+    have ht' : t < D.cols.length := by rw [good_cols_len16 hD]; exact ht
+    have h0' : 0 < D.cols.length := by rw [good_cols_len16 hD]; norm_num
     rw [List.getD_eq_getElem (l := D.cols) (d := []) (n := t) ht',
       List.getD_eq_getElem (l := D.cols) (d := []) (n := 0) h0'] at hcols
     exact (good_cols_nodup hD).getElem_inj_iff.1 hcols
@@ -282,7 +277,7 @@ theorem engine_ne_bot (hD : D.good = true) (hA : ActsByMats c A D.cols) : A ≠ 
   have h10 : (1 : ℕ) = 0 := (engine_one_iff hD (by norm_num) hgs).1 hg1
   exact one_ne_zero h10
 
-private theorem mem_fixV_iff (hD : D.good = true) (hA : ActsByMats c A D.cols) {m : ℕ}
+public theorem mem_fixV_iff (hD : D.good = true) (hA : ActsByMats c A D.cols) {m : ℕ}
     (hm : m < 2 ^ D.n) : c.vm m ∈ fixV A ↔ D.inU m = true := by
   rw [mem_fixV]
   constructor

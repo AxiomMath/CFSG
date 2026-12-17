@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.GH74.GLS.AssemblyComponents
 import CFSG.GroupTheory.PerfectActionCritical
 import CFSG.GH74.GLS.Stage2.Final.Thm6.L203Core
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -311,7 +312,7 @@ private theorem perfect_core_image_eq {X : Type} [Group X] [Finite X] {p : ℕ}
   let JX : Subgroup X := J.map L.subtype
   let OX : Subgroup X := O.map L.subtype
   have hOsub : O.IsSubnormal := Subgroup.Normal.isSubnormal (CFSG.pPrimeCore_normal (p := p))
-  have hOXsub : OX.IsSubnormal := CFSG.GroupTheory.isSubnormal_map_subtype hOsub hLsub
+  have hOXsub : OX.IsSubnormal := IsSubnormal.trans' hOsub hLsub
   have hOXcop : Nat.Coprime p (Nat.card OX) := by
     rw [Subgroup.card_map_of_injective L.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
@@ -378,7 +379,7 @@ private theorem perfect_core_contradiction {X : Type} [Group X] [Finite X] {p : 
   have hJsub : J.IsSubnormal := Subgroup.Normal.isSubnormal hJn
   let JX : Subgroup X := J.map L.subtype
   have hJXsub : JX.IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_map_subtype hJsub hLsub
+    IsSubnormal.trans' hJsub hLsub
   have hJleC : J ≤ C := Subgroup.map_subtype_le _
   have hClt : C < ⊤ := lt_of_le_of_ne le_top hCne
   have hJlt : J < ⊤ := lt_of_le_of_lt hJleC hClt

@@ -9,7 +9,6 @@ public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR1Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2Layer
@@ -50,12 +49,9 @@ public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
@@ -70,7 +66,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
@@ -81,11 +76,6 @@ public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -115,11 +105,8 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
 import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
@@ -129,17 +116,14 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftSaturate
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Quasithin.Background.B216Quotient
 import CFSG.Quasithin.Background.B3Facts
 import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C4Statement
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
 import CFSG.Quasithin.Background.F9Sixteen
@@ -158,7 +142,6 @@ import CFSG.Quasithin.Background.SmithB45SL3Label
 import CFSG.Quasithin.Background.SmithB45SL3Outer
 import CFSG.Quasithin.Background.SmithB51LnRealB
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.Vol2.Ch10SecA1011B
 import CFSG.Quasithin.Vol2.Ch10SecANat3
@@ -177,6 +160,26 @@ import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
 import CFSG.RankThree.Asc83Table.PermTables
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix5
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

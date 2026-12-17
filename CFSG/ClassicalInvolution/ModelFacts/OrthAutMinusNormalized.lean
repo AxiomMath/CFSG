@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutNormalCompl
 public import CFSG.ClassicalInvolution.ModelFacts.OrthAutMinus
+import CFSG.Shared.LieType.Universal.Spin.Twisted.Frame
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -136,7 +138,7 @@ theorem toralNormal_minus_of_normalized (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : Nat
             ¬ ∃ (i : Fin (n - 1)) (s : Bool),
               toStdB (n - 1) γ = Pi.single i (boolSign s)))) := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have hn4 : 4 ≤ n := by omega
   have hm5 : 5 ≤ n - 1 := by omega
   obtain ⟨hZ, -⟩ := minus_center_facts hirr hp2 hn4

@@ -46,26 +46,6 @@ section SL4
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] in
-theorem center_sl4_eq_bot : Subgroup.center (SpecialLinearGroup (Fin 4) K) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  rw [Fintype.card_fin] at hr
-  have e : (r + 1) ^ 4 = r ^ 4 + 1 := by
-    calc (r + 1) ^ 4 = ((r + 1) ^ 2) ^ 2 := by ring
-      _ = (r ^ 2 + 1 ^ 2) ^ 2 := by rw [CharTwo.add_sq]
-      _ = (r ^ 2) ^ 2 + (1 ^ 2) ^ 2 := CharTwo.add_sq _ _
-      _ = r ^ 4 + 1 := by ring
-  have h4 : (r + 1) ^ 4 = 0 := by
-    rw [e, hr]
-    exact CharTwo.add_self_eq_zero 1
-  have h1 : r + 1 = 0 := (pow_eq_zero_iff (by norm_num)).1 h4
-  have hr1 : r = 1 := CharTwo.add_eq_zero.1 h1
-  apply Subtype.ext
-  rw [← hrz, hr1, map_one]
-  rfl
-
-omit [Finite K] in
 theorem sl4_isSimpleGroup_and_perfect :
     IsSimpleGroup (SpecialLinearGroup (Fin 4) K) ∧ Group.IsPerfect (SpecialLinearGroup (Fin 4) K) := by
   obtain ⟨hperf, hsimple, -⟩ :=
@@ -157,3 +137,46 @@ theorem klein_commutator_orthogonal_six {K : Type} [Field K] [Finite K] [CharP K
   exact ⟨e1.trans (e2.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K))⟩
 
 end CFSG.RankThree.PartOne.K159.Klein
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks
+open Module
+open CFSG
+open CFSG.Open
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+
+public theorem klein_commutator_orthogonal_six_all (Q : QuadraticForm K W)
+    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hd : Module.finrank K W = 6)
+    (hts : ∃ U : Submodule K W, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
+    Nonempty (commutator (TauCeti.QuadraticMap.orthogonalGroup Q) ≃* StatedSL 4 K) := by
+  obtain ⟨e⟩ := CFSG.RankThree.PartOne.K159.Klein.exists_isometry_quadPlus_three Q hQ hd hts
+  obtain ⟨hs, hp⟩ := CFSG.RankThree.PartOne.K159.Klein.sl4_isSimpleGroup_and_perfect (K := K)
+  have hρinj := CFSG.RankThree.PartOne.KCOrthogonal.transportHom_injective e
+    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _)
+    CFSG.RankThree.PartOne.K159.Klein.rho_injective
+  have hρmem := CFSG.RankThree.PartOne.KCOrthogonal.transportHom_mem e
+    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _)
+    CFSG.RankThree.PartOne.K159.Klein.rho_mem
+  set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
+  set ρ := CFSG.RankThree.PartOne.KCOrthogonal.transportHom e
+    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _) with hρ
+  have hle : ρ.range ≤ O := by
+    rintro _ ⟨g, rfl⟩
+    exact hρmem g
+  have hcard : Nat.card O = 2 * Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) := by
+    rw [CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_congr e,
+      CFSG.RankThree.PartOne.K159.Klein.card_orthogonalGroup_quadPlus_three]
+  obtain ⟨-, -, -, -, -, -, hcomm, -⟩ :=
+    CFSG.RankThree.PartOne.KCOrthogonal.derived_of_index_two_model O ρ hρinj hle hcard
+  have h1 : (commutator ↥O).map O.subtype = ρ.range := by
+    rw [Subgroup.map_subtype_commutator, hcomm]
+  let e1 : commutator ↥O ≃* ρ.range :=
+    (Subgroup.equivMapOfInjective _ O.subtype O.subtype_injective).trans
+      (MulEquiv.subgroupCongr h1)
+  let e2 : ρ.range ≃* Matrix.SpecialLinearGroup (Fin 4) K := (MonoidHom.ofInjective hρinj).symm
+  exact ⟨e1.trans (e2.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K))⟩
+
+end CFSG.HardMathSupport.Dickson.Sec6.OrthBlocks

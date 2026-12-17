@@ -4,6 +4,7 @@ public import Certificates.Kernel.RuFive.Base
 public import CFSG.RankThree.PartOne.KS.PKitLines
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -43,18 +44,6 @@ theorem commA_R {t u : Array Nat} {x y : Equiv.Perm (Fin 4060)} {f f' : Nat → 
   eqA_R (rep_compA ht hu) (rep_compA hu ht) (hf.comp hf') (hf'.comp hf) (ruP.mul_mem hx hy)
     (ruP.mul_mem hy hx) h
 
-theorem any_mem {c : ArrCert} {t : Array Nat} {k : Nat}
-    (hk : k < c.pts.size) (h : eqA 4060 t c.pts[k]! = true) :
-    c.pts.toList.any (eqA 4060 t) = true := by
-  rw [List.any_eq_true]
-  refine ⟨c.pts[k]!, ?_, h⟩
-  rw [getElem!_pos c.pts k hk]
-  exact Array.getElem_mem_toList _
-
-theorem eqOnL_symm {l : List Nat} {f g : Nat → Nat} (h : eqOnL l f g = true) :
-    eqOnL l g f = true :=
-  (eqOnL_iff _ _ _).2 fun b hb => ((eqOnL_iff _ _ _).1 h b hb).symm
-
 theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 4060)} (ha : Rep 4060 a A)
     (hb : Rep 4060 b B) (hA : A ∈ ruP) (hB : B ∈ ruP)
     (h : keyA 4060 ruFiveKeys a = keyA 4060 ruFiveKeys b) : A = B := by
@@ -72,21 +61,6 @@ theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 4060)} (ha : Rep 4060
     have := List.map_inj_left.1 hl p hp
     rwa [ha.apply (keys_lt p hp), hb.apply (keys_lt p hp)] at this
   exact hF A hA B hB (iff_of_true hA hB) hpt
-
-theorem sk_lt {SK SKI : Nat → Nat} {N : Nat}
-    (h : ∀ j < N, SKI j < N ∧ SK (SKI j) = j) : ∀ j < N, SK j < N := by
-  have hinj : Set.InjOn SKI (Finset.range N : Set Nat) := fun a ha b hb e => by
-    rw [← (h a (by simpa using ha)).2, ← (h b (by simpa using hb)).2, e]
-  have himg : (Finset.range N).image SKI = Finset.range N := Finset.eq_of_subset_of_card_le
-    (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-      exact Finset.mem_range.2 (h a (by simpa using ha)).1)
-    (by rw [Finset.card_image_of_injOn hinj])
-  intro j hj
-  have : j ∈ (Finset.range N).image SKI := by rw [himg]; simpa using hj
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 this
-  rw [(h a (by simpa using ha)).2]
-  simpa using ha
 
 theorem rep_line (j : Nat) (hj : j < 31) : Rep 4060 ruFiveLines[j]! (gp (2 + j)) := by
   rw [ruFiveLines, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn,
@@ -120,7 +94,7 @@ theorem qg_mem : ∀ k < 2, gp k ∈ ruP := fun k hk => gp_mem k (by omega)
 
 theorem qtree : TreeOK 2 125 Q.P Q.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kQTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem tq_mem {i : Nat} (hi : i < 125) : treePerm gp Q.P Q.L i ∈ ruP :=
   (trQ_spec qtree hmul qg_mem (fun k hk => iff_of_true (qg_mem k hk) rfl) (fun _ _ => by decide)
@@ -167,7 +141,7 @@ theorem lines : linesOK 4060 ruFiveQGens ruFiveKeys ruFiveQCert ruFiveLines = tr
       (ruP.pow_mem (tq_mem hk) 5) ruP.one_mem (Orb.allN_iff.1 kQPow k hk)
   · have hc := Orb.allN_iff.1 kCover k hk
     unfold coverAt at hc
-    rw [CFSG.KS.SporSch.strictB_val] at hc
+    rw [CFSG.KS.PF.strictB_eqP] at hc
     rw [Bool.or_eq_true, List.any_eq_true]
     by_cases hw : QW.getD k 0 = 0
     · rw [hw] at hc
@@ -210,7 +184,7 @@ theorem lines : linesOK 4060 ruFiveQGens ruFiveKeys ruFiveQCert ruFiveLines = tr
       · rw [getElem!_pos _ _ (by rw [hN]; exact h3)]
         exact Array.getElem_mem_toList _
       · exact eqA_R (rep_line j hj) (q_rep h3) (repF_ln j hj) (q_repF h3) (ln_mem j hj)
-          (tq_mem h3) (eqOnL_symm h4)
+          (tq_mem h3) (KernelHeLoc.FiveL.eqOnL_symm h4)
 
 theorem qsift : allLt ruFiveQGens.size
     (fun l => siftA 4060 ruPLevels ruCase0BaseArr 0 ruFiveQGens[l]!) = true := by

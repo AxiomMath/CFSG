@@ -1,18 +1,11 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.PK.BFS
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
 namespace CFSG.KS.PK
-
-private theorem os_getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-private theorem os_exists_getD {l : List Nat} {p : Nat} (h : p ∈ l) :
-    ∃ i, ∃ _ : i < l.length, l.getD i 0 = p := by
-  obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.1 h
-  exact ⟨i, hi, by simp [List.getD_eq_getElem?_getD, hi, e]⟩
 
 private theorem os_head_getD {O : List Nat} {r : Nat} (h0 : O.head? = some r) :
     O.getD 0 0 = r ∧ r ∈ O := by
@@ -69,12 +62,12 @@ theorem run_perm_of_closed {n : Nat} {F : Nat → Nat → Nat} {lv : List Nat} {
   intro p
   constructor
   · intro hp
-    obtain ⟨k, hk, rfl⟩ := os_exists_getD hp
+    obtain ⟨k, hk, rfl⟩ := exists_getD hp
     exact os_pts_mem hok hrO hcl k hk
   · intro hp
-    obtain ⟨i, hi, rfl⟩ := os_exists_getD hp
+    obtain ⟨i, hi, rfl⟩ := exists_getD hp
     have hrs : r ∈ (BS.run F lv n r).pts := by
-      have := os_getD_mem hok.pos
+      have := getD_mem hok.pos
       rwa [hok.root] at this
     exact os_mem_of_reach hrs hO0 hreach (run_closed hF hr) i hi
 

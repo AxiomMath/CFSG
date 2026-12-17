@@ -43,56 +43,6 @@ private theorem f4_index_facts {d : TauCeti.LieTypeIndex} {n : ℕ}
   · rw [show CFSG.LocalAnalysis.GLTheoremA.KD264Lie.fieldSize (TauCeti.LieTypeIndex.F4 q) =
         q.card from rfl, TauCeti.PrimePower.card_def, hq.1, hq.2]
 
-private theorem compF4BCAt_of_mulEquiv {d : TauCeti.LieTypeIndex} {S S' : Type} [Group S]
-    [Group S'] (e : S ≃* S') (h : CompF4BCAt d S) : CompF4BCAt d S' := by
-  intro β hβmem hβ3 hβ1 K' hK'
-  set α : MulAut S := MulAut.congr e.symm β with hα
-  have hconj : MulAut.congr e α = β := by
-    rw [hα]
-    ext y
-    simp [MulAut.congr_apply]
-  have hαmem : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.innAutDerived S := by
-    rw [← CFSG.ComponentClassification.OuterAutomorphisms.mem_innAutDerived_congr e, hconj]
-    exact hβmem
-  have hα3 : α ^ 3 = 1 := by
-    apply (MulAut.congr e).injective
-    rw [map_pow, map_one, hconj]
-    exact hβ3
-  have hα1 : α ≠ 1 := by
-    intro h1
-    apply hβ1
-    rw [← hconj, h1, map_one]
-  set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
-  have hfix : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β).map
-      (e.symm : S' →* S) = CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
-      Subgroup.map_map]
-    simp
-  have hKcomp : CFSG.Open.IsComponentOf K
-      (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α) := by
-    rw [← hfix]
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e.symm hK'
-  have hKmap : K.map (e : S →* S') = K' := by
-    rw [hK, Subgroup.map_map]
-    simp
-  have hfix' : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α).map (e : S →* S') =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := by
-    rw [← hfix, Subgroup.map_map]
-    simp
-  rcases h α hαmem hα3 hα1 K hKcomp with ⟨K₀, hK₀, hK₀ne⟩ | ⟨F, hF, hFfin, hFcard, ⟨eK⟩⟩
-  · refine Or.inl ⟨K₀.map (e : S →* S'), ?_, ?_⟩
-    · have hcomp := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hK₀
-      rwa [hfix'] at hcomp
-    · intro heq
-      apply hK₀ne
-      have hmaps : K₀.map (e : S →* S') = K.map (e : S →* S') := by
-        rw [heq, hKmap]
-      exact Subgroup.map_injective e.injective hmaps
-  · refine Or.inr ⟨F, hF, hFfin, hFcard, ?_⟩
-    let ε : ↥K ≃* ↥K' :=
-      (K.equivMapOfInjective (e : S →* S') e.injective).trans (MulEquiv.subgroupCongr hKmap)
-    exact ⟨(QuotientGroup.congr _ _ ε (Subgroup.map_center_eq ε)).symm.trans eK⟩
-
 private theorem f4_inndiagComm_labelAll
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) (h : lab.tag = .F4) :
     LargeEvenLabelAll lab
@@ -157,7 +107,7 @@ theorem ggTorsion_f4_comp
   obtain ⟨hdF4, hch, hk⟩ := f4_index_facts hdnames
   have hIcomp : CompF4BCAt d.1 (TauCeti.CFSGIndex.lie d).Group :=
     compF4BC_cat_of_lang d hch hdF4
-  have hIcomp' : CompF4BCAt d.1 R := compF4BCAt_of_mulEquiv e.symm hIcomp
+  have hIcomp' : CompF4BCAt d.1 R := CFSG.StandardType.compF4BCAt_of_mulEquiv e.symm hIcomp
   have hmain : GGCompF4BC δ J lab.n := by
     rcases hIcomp' δbar hβ hδbar3 hδbar1 Jbar hC with
       ⟨K', hK', hK'ne⟩ | ⟨F', hF', hF'fin, hF'card, ⟨eK'⟩⟩

@@ -62,7 +62,7 @@ theorem s17_45_su3_false
     (Set.ncard_pos (Set.toFinite _)).2 ⟨L, ⟨1, D.M.one_mem, by ext x; simp⟩⟩
   have hne1 : (conjSetOf D.M L).ncard ≠ 1 := by
     intro h1
-    exact hXL (ctx.X_eq.trans (uc22s217_conjClosure_eq_of_ncard_eq_one h1))
+    exact hXL (ctx.X_eq.trans (UC22.conjClosure_eq_self_of_ncard_eq_one h1))
   have hΓ2 : 2 ≤ Gamma.ncard := by
     rw [hΓeq]
     omega

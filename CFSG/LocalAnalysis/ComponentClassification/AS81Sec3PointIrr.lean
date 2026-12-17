@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S2OrthB1
 public import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +32,7 @@ theorem mem_of_singular_le (hq : q.polarBilin.Nondegenerate) {F : Submodule (ZMo
     rw [hx₀def]
     abel
   have hx₀W : x₀ ∈ W := by
-    rcases zmod2_eq_zero_or_eq_one (q x₀) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q x₀) with h | h
     · exact hW x₀ hx₀F h
     · have hs : q (x₀ + p₀ + p₁) = 0 := by
         rw [map_add_eq, map_add_eq, h, hp₀, hp₁, polar_add_left, polar_comm, hp₀x₀,
@@ -51,7 +53,7 @@ theorem eq_perp_of_invariant (hq : q.polarBilin.Nondegenerate) {F : Submodule (Z
   obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
   have hwF : w ∈ perp q F := hWF hwW
   have hsing : ∃ s ∈ W, s ≠ 0 ∧ q s = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (q w) with hqw | hqw
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q w) with hqw | hqw
     · exact ⟨w, hwW, hw0, hqw⟩
     obtain ⟨p, hpF, hp, hwp⟩ : ∃ p ∈ perp q F, q p = 0 ∧ polar q w p = 1 := by
       by_contra hcon
@@ -60,7 +62,7 @@ theorem eq_perp_of_invariant (hq : q.polarBilin.Nondegenerate) {F : Submodule (Z
         intro x hx
         have h1 := mem_of_singular_le hq hF (by omega)
           (W := LinearMap.ker ((polarBilin q) w)) (fun s hs hqs => by
-            rcases zmod2_eq_zero_or_eq_one (polar q w s) with h | h
+            rcases A2Mod.zmodTwo_eq_zero_or_one (polar q w s) with h | h
             · exact h
             · exact absurd h (hcon s hs hqs)) hx
         exact h1
@@ -72,7 +74,7 @@ theorem eq_perp_of_invariant (hq : q.polarBilin.Nondegenerate) {F : Submodule (Z
           exact hall x hx
         have h2 : w ∈ LinearMap.BilinForm.orthogonal (polarBilin q)
             (LinearMap.BilinForm.orthogonal (polarBilin q) F) := h1
-        rwa [LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q)] at h2
+        rwa [LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q)] at h2
       rw [hF] at hwFF
       exact hwFF
     have hwp' : polar q p w = 1 := by rw [polar_comm]; exact hwp

@@ -26,13 +26,13 @@ theorem xm_single_mem_scLevi {K' : Type} [Field K'] (i : Fin (Tag.rank .E6)) (c 
     e6Data_valid.xm K' (Pi.single i 1) c ∈
       CFSG.LieType.CurtisTits.levi (e6Datum K').rootGroup {i} := by
   rw [CFSG.LieType.CurtisTits.levi_singleton]
-  exact mem_sup_left (e6Data_valid.xm_mem_rootGroup K' _ c)
+  exact Subgroup.mem_sup_left (e6Data_valid.xm_mem_rootGroup K' _ c)
 
 theorem xm_neg_single_mem_scLevi {K' : Type} [Field K'] (i : Fin (Tag.rank .E6)) (c : K') :
     e6Data_valid.xm K' (-Pi.single i 1) c ∈
       CFSG.LieType.CurtisTits.levi (e6Datum K').rootGroup {i} := by
   rw [CFSG.LieType.CurtisTits.levi_singleton]
-  exact mem_sup_right (e6Data_valid.xm_mem_rootGroup K' _ c)
+  exact Subgroup.mem_sup_right (e6Data_valid.xm_mem_rootGroup K' _ c)
 
 end Generators
 

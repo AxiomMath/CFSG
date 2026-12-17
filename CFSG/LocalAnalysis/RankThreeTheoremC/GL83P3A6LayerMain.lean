@@ -62,7 +62,7 @@ theorem a6VICase2Layer_of_kfacts (h1435 : KFact1435) (hZJ : KFactZJFactorization
     exact hf.thompsonSubgroup_eq φS (hS' ▸ hd.Q_le)
   have hxJ : π ⟨x, hpd.x_memM⟩ ∈
       thompsonSubgroup (S : Subgroup (M ⧸ (GLBPrimeCore 3 M).subgroupOf M)) := by
-    rw [hJP]; exact CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.XFrame.x_mem
+    rw [hJP]; exact Tri.x_mem
   have hlines3 : conjLinesIn (thompsonSubgroup (S : Subgroup (M ⧸ (GLBPrimeCore 3 M).subgroupOf M)))
       (π ⟨x, hpd.x_memM⟩) = 3 := by
     rw [hJP]

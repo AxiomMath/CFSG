@@ -40,19 +40,6 @@ private theorem tw3f_twE6SplitTheta_apply {p : ℕ} [NeZero p]
   show (((s (tw3f_orbitIdx i)).val : ℤ) : ZMod p) = s (tw3f_orbitIdx i)
   rw [Int.cast_natCast, ZMod.natCast_zmod_val]
 
-private theorem tw3f_exists_twE6SplitTheta_eq {p : ℕ} [NeZero p]
-    {y : Fin TwistTag.E6.tag.rank → ZMod p} (hy : ∀ i, y (TwistTag.E6.perm i) = y i) :
-    ∃ s, ExcFrames.twE6SplitTheta p s = y := by
-  have key : ∀ i : Fin TwistTag.E6.tag.rank,
-      tw3f_orbitRep (tw3f_orbitIdx i) = i ∨
-        tw3f_orbitRep (tw3f_orbitIdx i) = TwistTag.E6.perm i := by
-    decide
-  refine ⟨fun a => y (tw3f_orbitRep a), funext fun i => ?_⟩
-  rw [tw3f_twE6SplitTheta_apply]
-  rcases key i with h | h
-  · exact congrArg y h
-  · exact (congrArg y h).trans (hy i)
-
 private def tw3f_f4CartanMul {p : ℕ} (s : Fin Tag.F4.rank → ZMod p) :
     Fin Tag.F4.rank → ZMod p :=
   fun a => ∑ b, ((Tag.F4.cartan a b : ℤ) : ZMod p) * s b
@@ -100,7 +87,7 @@ theorem tw3f_exists_frameDiag {K : Type} [Field K] {p : ℕ} [Fact p.Prime] {ζ 
       TableBExc.E6Three.zetaVec ζ hζ x i
     rw [congrFun hx (TwistTag.E6.perm i), hcsym i, ← congrFun hx i]
   have hxsym : ∀ i, x (TwistTag.E6.perm i) = x i := fun i => congrFun hxsym_fun i
-  obtain ⟨x'', hx''⟩ := tw3f_exists_twE6SplitTheta_eq (p := p) hxsym
+  obtain ⟨x'', hx''⟩ := ExcFrames.exists_twE6SplitTheta_eq (p := p) hxsym
   obtain ⟨s, hs⟩ := tw3f_f4CartanMul_surjective (p := p) x''
   refine ⟨s, ?_⟩
   rw [ExcFrames.frameDiag, TwE6SplitRootGen.frameCoord_twE6SplitTheta]
@@ -214,17 +201,6 @@ theorem tw3f_centralizer_three
   simp only [Subgroup.coe_mul] at h'
   rw [tw3f_frame_eq σ hζ hζσ s] at h'
   exact h'.symm
-
-private theorem tw3f_prime_three_or_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p = 3 ∨ 5 ≤ p := by
-  have hp3 : 3 ≤ p := by
-    have h := hp.two_le
-    omega
-  rcases lt_or_eq_of_le hp3 with h | h
-  · refine Or.inr ?_
-    have hp4 : p ≠ 4 := by rintro rfl; norm_num at hp
-    omega
-  · exact Or.inl h.symm
 
 theorem tw3f_markedWeyl
     {K : Type} [Field K] [Finite K] (σ : K →+* K) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QIxCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +64,7 @@ theorem mem_zpowers_of_comm_tb (hS : S.SixHyp) {Y : Subgroup S.O} (hYM : Y ≤ S
     zpowers_le.mpr (mem_inf.mpr ⟨le_sup_right (a := Y) T.hζX,
       mem_centralizer_singleton_iff.mpr T.zeta_comm_tb⟩)
   have heq := Subgroup.eq_of_le_of_card_ge hζC (by
-    rw [Nat.card_zpowers, AS35V.orderOf_eq_three_of_pow T.hζ3 T.hζ1]
+    rw [Nat.card_zpowers, orderOf_eq_three T.hζ3 T.hζ1]
     exact hle)
   rw [heq]
   exact mem_inf.mpr ⟨le_sup_left (b := T.X) hcY, mem_centralizer_singleton_iff.mpr hct⟩

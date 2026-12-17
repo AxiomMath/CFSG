@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Data
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalOrbits
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,22 +15,11 @@ namespace X81
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_coreActionKernel {J : Subgroup G} {g x : G} (hg : g ∈ normalizer (J : Set G))
-    (hx : x ∈ coreActionKernel J) : g * x * g⁻¹ ∈ coreActionKernel J := by
-  obtain ⟨hxN, hxJ⟩ := mem_coreActionKernel.mp hx
-  refine mem_coreActionKernel.mpr ⟨mul_mem (mul_mem hg hxN) (inv_mem hg), fun j hj => ?_⟩
-  have hj' : g⁻¹ * j * g ∈ J := by
-    have h := (mem_normalizer_iff.mp (inv_mem hg) j).mp hj
-    rwa [inv_inv] at h
-  have h1 := Walter.conj_mem_map_of_characteristic hg (hxJ _ hj')
-  rwa [show g * ((g⁻¹ * j * g)⁻¹ * x⁻¹ * (g⁻¹ * j * g) * x) * g⁻¹ =
-    j⁻¹ * (g * x * g⁻¹)⁻¹ * j * (g * x * g⁻¹) by group] at h1
-
 theorem mem_normalizer_coreActionKernel {J : Subgroup G} {g : G}
     (hg : g ∈ normalizer (J : Set G)) :
     g ∈ normalizer ((coreActionKernel J : Subgroup G) : Set G) :=
-  mem_normalizer_iff.mpr fun x => ⟨fun hx => conj_mem_coreActionKernel hg hx, fun hx => by
-    have h := conj_mem_coreActionKernel (inv_mem hg) hx
+  mem_normalizer_iff.mpr fun x => ⟨fun hx => UnbalancedLayer.conj_mem_coreActionKernel hg hx, fun hx => by
+    have h := UnbalancedLayer.conj_mem_coreActionKernel (inv_mem hg) hx
     rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h⟩
 
 end X81
@@ -86,7 +76,7 @@ theorem fstarFacts (d : Data H₁) : d.FStarFacts := by
       rwa [show y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ = x by group] at this⟩
   have hNB : normalizer (h.B : Set H) = centralizer ({d.b} : Set H) := by
     rw [d.B_eq]
-    exact normalizer_zpowers_eq_centralizer d.b_ord
+    exact normalizer_zpowers_eq d.b_ord
   have hKC : h.K ≤ centralizer ({d.b} : Set H) := hNB ▸ h.isPComponent_K.1
   have hCa : centralizer ({h.a} : Set H) ≤ normalizer (h.J : Set H) :=
     (normal_subgroupOf_iff_le_normalizer h.J_le).mp H₁.J_normal

@@ -35,13 +35,13 @@ theorem le_normalizer_E : P ≤ normalizer ((R ⊔ zpowers t : Subgroup G) : Set
   refine Subgroup.mem_normalizer_fintype fun e he => ?_
   have he' : e ∈ R ⊔ zpowers t := he
   rcases (H.sit.S.mem_E_iff).mp he' with heR | ⟨r, hr, rfl⟩
-  · exact mem_sup_left ((mem_normalizer_iff.mp hpR e).mp heR)
+  · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hpR e).mp heR)
   · have : p * (r * t) * p⁻¹ = (p * r * p⁻¹) * t := by
       calc p * (r * t) * p⁻¹ = p * r * p⁻¹ * (p * t * p⁻¹) := by group
         _ = (p * r * p⁻¹) * t := by rw [hpt]; group
     show p * (r * t) * p⁻¹ ∈ R ⊔ zpowers t
     rw [this]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.mp hpR r).mp hr)) (mem_sup_right
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.mp hpR r).mp hr)) (Subgroup.mem_sup_right
       (mem_zpowers t))
 
 theorem le_normalizer_Wt : P ≤ normalizer (Wt : Set G) := by
@@ -82,7 +82,7 @@ theorem centralizer_R_le_centralizer_W {p : G} (hp : p ∈ P) (hpR : p ∈ centr
   have hkC := hS.centralizes_of_mem_O_normalizer hSy hkO hkN
   have hrC : r ∈ centralizer ((Sy ⊓ Wt : Subgroup G) : Set G) :=
     mem_centralizer_iff.mpr fun x hx =>
-      L34.comm_of_isElemAbelian (hS.elem_inf_Wt hSy hWt) hx (hRW hr)
+      LocalAnalysis.RankThreeTheoremC.parity_comm (hS.elem_inf_Wt hSy hWt) hx (hRW hr)
   rw [hpe]
   exact mul_mem hrC hkC
 
@@ -110,7 +110,7 @@ theorem pi_eq_one_of_mem_centralizer_W {x : G}
       (centralizer ((Sy ⊓ Wt : Subgroup G) : Set G)).subgroupOf
         (normalizer ((Sy ⊓ Wt : Subgroup G) : Set G)) := fun y hy =>
     mem_subgroupOf.mpr (mem_centralizer_iff.mpr fun z hz =>
-      L34.comm_of_isElemAbelian (hS.elem_inf_Wt hSy hWt) hz (mem_subgroupOf.mp hy))
+      LocalAnalysis.RankThreeTheoremC.parity_comm (hS.elem_inf_Wt hSy hWt) hz (mem_subgroupOf.mp hy))
   have hnorm : ((centralizer ((Sy ⊓ Wt : Subgroup G) : Set G)).subgroupOf
       (normalizer ((Sy ⊓ Wt : Subgroup G) : Set G))).Normal :=
     Subgroup.normal_subgroupOf_centralizer_normalizer _
@@ -128,7 +128,7 @@ theorem pi_eq_one_of_mem_centralizer_W {x : G}
     exact Nat.odd_iff.mpr (by
       have := hS.not_two_dvd_relIndex_centralizer_W hSy hWt
       omega)
-  have hle := le_oddCore_of_normal_odd hmapn hodd
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hmapn hodd
   have hmem : (QuotientGroup.mk ⟨x, Subgroup.centralizer_le_normalizer _ hx⟩ :
       Nbar27 (Sy ⊓ Wt)) ∈ CFSG.oddCore (Nbar27 (Sy ⊓ Wt)) :=
     hle ⟨⟨x, Subgroup.centralizer_le_normalizer _ hx⟩, mem_subgroupOf.mpr hx, rfl⟩
@@ -165,7 +165,7 @@ theorem centralizes_of_pi_eq_one {p : G} (hp : p ∈ P)
     have hqm : (q : G) ^ m ∈ Sy ⊓ Wt := mem_subgroupOf.mp hmem
     rw [← map_pow, hσker]
     exact mem_centralizer_iff.mpr fun w hw => by
-      have := L34.comm_of_isElemAbelian hWab (hRW hw) hqm
+      have := LocalAnalysis.RankThreeTheoremC.parity_comm hWab (hRW hw) hqm
       simpa using this
   have hTn : ((piP H).ker.map σ.rangeRestrict).Normal :=
     Subgroup.Normal.map inferInstance _ (MonoidHom.rangeRestrict_surjective σ)
@@ -393,22 +393,12 @@ theorem not_sylow27 : padicValNat 2 (Nat.card ↥(centralizer ({H.ttilde27} :
     Set (Ntil27 (Sy ⊓ Wt))))) < padicValNat 2 (Nat.card (Ntil27 (Sy ⊓ Wt))) :=
   H.sit.S.padicValNat_centralizer_pi_lt H.sit.hSy H.sit.hWt H.hnot
 
-omit H in
-theorem lieModel_of_mulEquiv_alt5 {X : Type} [Group X]
-    (e : X ≃* alternatingGroup (Fin 5)) : LieModel X .PSL 2 2 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hK]; norm_num))
-  exact Or.inl ⟨by decide, ⟨Nat.prime_two, by norm_num, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hK, ⟨e.trans e5.symm⟩⟩
-
 theorem local27 :
     Local27 (Ntil27 (Sy ⊓ Wt)) H.X27 H.ttilde27 where
   oddCore_bot := oddCore_qPi_bot _
   model := by
     obtain ⟨e⟩ := H.X27_equiv
-    exact lieModel_of_mulEquiv_alt5 e
+    exact lieModel_of_alt e
   t_order := H.ttilde27_order
   t_cent := fun x hx => H.ttilde27_comm_X hx
   X_normal := fun g hg x hx => H.X27_normal hg hx

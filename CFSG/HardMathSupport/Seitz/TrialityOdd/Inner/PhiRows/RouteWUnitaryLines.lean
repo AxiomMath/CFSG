@@ -92,7 +92,7 @@ theorem d4phi_special_lines_of_conj (F : D4PhiFrame ℓ f K σ ε p L) (E : Subg
   obtain ⟨χ, hχ⟩ : ∃ χ : (Fin TwistTag.D4.tag.rank → ℤ) → (E →* Lˣ),
       ∀ u g, χ u g = rootChar (β g) u :=
     ⟨fun u => MonoidHom.mk' (fun g => rootChar (β g) u) (fun a b => by
-      rw [map_mul]; exact CTTorus.rootChar_mul _ _ _), fun _ _ => rfl⟩
+      rw [map_mul]; exact ClassicalInvolution.ModelFacts.Levi.rootChar_mul _ _ _), fun _ _ => rfl⟩
   have hT : ∀ g : E, g ≠ 1 → rootCharKernel (β g) = ∅ ∨
       ∃ j : Fin 4, rootCharKernel (β g) = d4Sigma j :=
     fun g hg => d4T36_rootCharKernel_cases F.hε (hβfix g) (hβ1 g hg)

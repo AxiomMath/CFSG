@@ -23,7 +23,7 @@ theorem torusElt_mul_four_apply_single (i₁ i₂ i₃ i₄ k : Fin τ.rank) (a 
         (ζ ^ d) ^ τ.cartan i₄ k : Kˣ) : K) • rootVec τ K (Pi.single k 1) := by
   have hr : IsRoot τ (Pi.single k (1 : ℤ)) := isRoot_single τ k
   simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hr, map_smul, smul_smul,
-    sum_cartan_single]
+    CFSG.LieType.Chevalley.sum_cartan_mul_pi_single]
   congr 1
   ring
 

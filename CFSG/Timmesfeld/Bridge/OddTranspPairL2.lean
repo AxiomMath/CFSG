@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.OddTranspQ
 public import CFSG.Timmesfeld.Bridge.OddTranspGenL2
 public import CFSG.Timmesfeld.Bridge.OddTranspNPC
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,31 +16,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] {D : Set G}
 
 namespace OddTransp
-
-theorem eq_top_of_sup_center_eq_top {H : Type*} [Group H] (hperf : commutator H = ⊤)
-    {M : Subgroup H} (hM : M ⊔ Subgroup.center H = ⊤) : M = ⊤ := by
-  have hcl : ∀ x y z : H, z ∈ Subgroup.center H → ⁅x * z, y⁆ = ⁅x, y⁆ := by
-    intro x y z hz
-    rw [commutatorElement_def, commutatorElement_def, mul_assoc x z y,
-      ← Subgroup.mem_center_iff.mp hz y, ← mul_assoc]
-    group
-  have hcr : ∀ x y z : H, z ∈ Subgroup.center H → ⁅x, y * z⁆ = ⁅x, y⁆ := by
-    intro x y z hz
-    rw [← commutatorElement_inv, hcl _ _ _ hz, commutatorElement_inv]
-  have hprod : ∀ g : H, ∃ m ∈ M, ∃ z ∈ Subgroup.center H, g = m * z := by
-    intro g
-    have hg : g ∈ (↑(M ⊔ Subgroup.center H) : Set H) := by
-      rw [hM]
-      exact Subgroup.mem_top g
-    rw [Subgroup.mul_normal] at hg
-    obtain ⟨m, hm, z, hz, rfl⟩ := Set.mem_mul.mp hg
-    exact ⟨m, hm, z, hz, rfl⟩
-  rw [eq_top_iff, ← hperf, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, z, hz, rfl⟩ := hprod x
-  obtain ⟨m', hm', z', hz', rfl⟩ := hprod y
-  rw [hcl _ _ _ hz, hcr _ _ _ hz', commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
 
 end OddTransp
 
@@ -109,7 +85,7 @@ theorem exists_closure_eq_top [Finite G] (hperf : commutator G = ⊤)
     exact Subgroup.map_comap_eq_self_of_surjective hρs _
   have hKρ : K.map ρ ⊔ Subgroup.center (G ⧸ CFSG.pCore 2 G) = ⊤ := by
     rw [← hzmap, ← Subgroup.map_sup, hKZ, Subgroup.map_top_of_surjective _ hρs]
-  have hKρ' := eq_top_of_sup_center_eq_top (commutator_eq_top_of_surjective hρs hperf) hKρ
+  have hKρ' := eq_top_of_sup_center (CFSG.Timmesfeld.Bridge.OddTransp.commutator_eq_top_of_surjective hρs hperf) hKρ
   have h1 := Subgroup.comap_map_eq ρ K
   rw [hKρ', Subgroup.comap_top, hρdef, QuotientGroup.ker_mk'] at h1
   exact h1.symm

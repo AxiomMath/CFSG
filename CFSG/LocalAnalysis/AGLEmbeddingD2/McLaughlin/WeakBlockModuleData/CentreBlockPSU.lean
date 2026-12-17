@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.PSURank3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.CentreBlockTypeTwo
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,7 +26,7 @@ theorem kFactCentreBlockPLRankPSU_proved (hG : GriessAllModelsStatement) :
   obtain ⟨d1, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hqe⟩ := primePower_card_two' hq
+  obtain ⟨hp, hqe⟩ := primePower_card_two hq
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr3 : 3 ≤ r := by

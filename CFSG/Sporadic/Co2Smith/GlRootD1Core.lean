@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlRootD1Card
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -163,8 +165,8 @@ theorem F0c_one_eq_of_normal
     have hS : Nat.card (N ⊓ F0c 1 : Subgroup K) ≤ 8 := by
       rw [← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
       exact (Set.ncard_le_ncard (fun s hs => h s hs) (Set.toFinite _)).trans ncard_B8_le
-    have h1 := card_mul_relIndex_of_le (le_W25_of_normal hNA hN hz)
-    have h2 := card_mul_relIndex_of_le (inf_le_right : N ⊓ F0c 1 ≤ F0c 1)
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (le_W25_of_normal hNA hN hz)
+    have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : N ⊓ F0c 1 ≤ F0c 1)
     have h3 : (N ⊓ F0c 1).relIndex (F0c 1) = N.relIndex (F0c 1) := inf_relIndex_right _ _
     have hW := natCard_W25_le
     have hpos : 0 < Nat.card W25 := Nat.card_pos

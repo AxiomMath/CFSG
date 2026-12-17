@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828SMB
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TQMod
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -28,11 +29,6 @@ open CFSG.Quasithin.H13.L828T
         (perfectCore (H ⊓ stabSub (fixV X)) : Set (MulAut V))) ≃+*
           Matrix (Fin 2) (Fin 2) (ZMod 2)))
 
-private lemma mb2_eq_one_of_pow_eq_one_coprime {M : Type*} [Monoid M] {x : M} {a b : ℕ}
-    (ha : x ^ a = 1) (hb : x ^ b = 1) (hab : Nat.Coprime a b) : x = 1 := by
-  have h : x ^ Nat.gcd a b = 1 := pow_gcd_eq_one.mpr ⟨ha, hb⟩
-  rwa [Nat.Coprime.gcd_eq_one hab, pow_one] at h
-
 private lemma mb2_field_eq_one_of_pow_five {K : Type*} [Field K] [Finite K] {x : K} {n q : ℕ}
     (hq : Nat.card K = q) (hx : x ^ (5 ^ n) = 1) (hcop : Nat.Coprime (5 ^ n) (q - 1)) :
     x = 1 := by
@@ -45,7 +41,7 @@ private lemma mb2_field_eq_one_of_pow_five {K : Type*} [Field K] [Finite K] {x :
     subst hq
     rw [Nat.card_eq_fintype_card]
     exact FiniteField.pow_card_sub_one_eq_one x hx0
-  exact mb2_eq_one_of_pow_eq_one_coprime hx hfermat hcop
+  exact eq_one_of_pow_coprime hx hfermat hcop
 
 private lemma mb2_matrix_two_eq_one_of_pow_five {x : Matrix (Fin 2) (Fin 2) (ZMod 2)} {n : ℕ}
     (hx : x ^ (5 ^ n) = 1) : x = 1 := by

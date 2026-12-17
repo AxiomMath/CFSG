@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeTools
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.RankThree.PartTwo.Sec4.Item413AutL3
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem exists_std_form [Finite K] (σ : MulAut (SpecialLinearGroup (Fin 3) K)) 
     ∃ (A : GL (Fin 3) K) (ρ : K ≃+* K) (ε : ℕ), ε ≤ 1 ∧ σ = stdAut3 A ρ ε := by
   obtain ⟨-, hform⟩ := automorphism_generation (K := K) (n := 3) le_rfl
   obtain ⟨A, ρ, ε, hε, hσ⟩ := hform (descendAut 3 K σ)
-  exact ⟨A, ρ, ε, hε, CFSG.RankThree.PartTwo.Sec4.descendAut_three_injective
+  exact ⟨A, ρ, ε, hε, Quasithin.F6.G22M12Ident.descendAut_injective_three
     (by rw [hσ, descendAut_stdAut3])⟩
 
 theorem coe_stdAut3 (A : GL (Fin 3) K) (ρ : K ≃+* K) (ε : ℕ) (g : SpecialLinearGroup (Fin 3) K) :
@@ -89,16 +90,6 @@ theorem coe_inv_of_coe_eq_scalar {n : ℕ} {z : SpecialLinearGroup (Fin n) K} {c
         rw [← Matrix.mul_assoc, ← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one,
           map_one, Matrix.one_mul]
     _ = scalar (Fin n) ((c⁻¹ : Kˣ) : K) := by rw [← hz, h1, Matrix.mul_one]
-
-theorem conj_scalar_eq {n : ℕ} (A : GL (Fin n) K) (a : K) :
-    (A : Matrix (Fin n) (Fin n) K) * scalar (Fin n) a *
-      ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = scalar (Fin n) a := by
-  rw [← (Matrix.scalar_commute a (fun r => Commute.all a r) _).eq, Matrix.mul_assoc,
-    ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.mul_one]
-
-theorem map_scalar_eq {n : ℕ} (ρ : K ≃+* K) (a : K) :
-    (scalar (Fin n) a).map ρ = scalar (Fin n) (ρ a) := by
-  rw [Matrix.scalar_apply, Matrix.scalar_apply, Matrix.diagonal_map (map_zero ρ)]
 
 theorem conjAut_mem_range_conj_of_det {C : GL (Fin 3) K} {y : Kˣ}
     (hC : GeneralLinearGroup.det C = y ^ 3) :
@@ -213,7 +204,7 @@ theorem fixCommInner_specialLinear [Finite K] {z : SpecialLinearGroup (Fin 3) K}
   rw [← hα, ← hβ, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul] at hmem
   obtain ⟨x, hx⟩ := hmem
   obtain ⟨g, rfl⟩ := proj_surjective 3 K x
-  refine ⟨g, CFSG.RankThree.PartTwo.Sec4.descendAut_three_injective ?_⟩
+  refine ⟨g, Quasithin.F6.G22M12Ident.descendAut_injective_three ?_⟩
   rw [← hx]
   ext y
   obtain ⟨w, rfl⟩ := proj_surjective 3 K y

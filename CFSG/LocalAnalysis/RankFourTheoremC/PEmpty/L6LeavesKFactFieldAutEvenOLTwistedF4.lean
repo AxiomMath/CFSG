@@ -6,6 +6,7 @@ public import CFSG.RankThree.SteinbergR3ELargeReeOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeModel
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenSplit
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 
 public section
 
@@ -26,22 +27,6 @@ namespace OLTwisted
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem card_reeLocalParabolic_eq_borel_mul (j : Fin F4.fixedOrbitCount) :
-    Nat.card (F4.reeLocalParabolic K a j) = Nat.card (F4.reeFixedBorel K a) *
-      (Nat.card (F4.reeFixedOrbitUnipotent K a j) + 1) := by
-  have hfin : Finite (ModGL F4.tag K) := finite_modGL
-  have hBP : F4.reeFixedBorel K a ≤ F4.reeLocalParabolic K a j :=
-    reeFixedBorel_le_reeGamma_inf_parabolicSubgroup _
-  have hidx : (F4.reeFixedBorel K a).relIndex (F4.reeLocalParabolic K a j) =
-      Nat.card (F4.reeFixedOrbitUnipotent K a j) + 1 := by
-    rw [← CFSG.QuasithinUnique.Setup.X6.ncard_image_coset_eq_relIndex]
-    change (F4.reeLocalCosets K a j).ncard = _
-    rw [ncard_reeLocalCosets]
-  have h := Subgroup.relIndex_mul_card (F4.reeFixedBorel K a) (F4.reeLocalParabolic K a j)
-  rw [inf_eq_left.2 hBP, hidx] at h
-  rw [mul_comm]
-  exact h.symm
-
 theorem not_dvd_card_reeLocalParabolic (hK : Nat.card K = 2 ^ (2 * a + 1)) {r : ℕ}
     (hr : r.Prime) (hdv : ∀ k : ℕ, r ∣ (2 ^ (2 * a + 1)) ^ k - 1 ↔ 12 ∣ k)
     (j : Fin F4.fixedOrbitCount) : ¬ r ∣ Nat.card (F4.reeLocalParabolic K a j) := by
@@ -55,7 +40,7 @@ theorem not_dvd_card_reeLocalParabolic (hK : Nat.card K = 2 ^ (2 * a + 1)) {r : 
     · have h2 := hr.dvd_of_dvd_pow h1
       have h3 := (hdv 1).1 (by rwa [pow_one])
       omega
-  rw [card_reeLocalParabolic_eq_borel_mul, CFSG.RankThree.LargeReeOrder.card_reeFixedBorel hK]
+  rw [GLTheoremA.HDesc.card_reeLocalParabolic, CFSG.RankThree.LargeReeOrder.card_reeFixedBorel hK]
   fin_cases j
   · rw [card_reeFixedOrbitUnipotent_zero hK, hK]
     intro h

@@ -69,34 +69,12 @@ theorem ggGraphInv_odd_orderOf {C : Type} [Group C] {b : C} {p : ℕ}
   · rw [hp_eq]
     exact (hp.eq_two_or_odd').resolve_left hp2
 
-theorem ggGraphInv_component_false_of_solvable {G : Type} [Group G] {X L : Subgroup G}
-    (hX : Group.IsSolvable ↥X) (hL : IsComponentOf L X) : False := by
-  have hLX : L ≤ X := hL.1
-  have hcomm : commutator ↥L = ⊤ := hL.2.2.1
-  have hsimple : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.2.2.2
-  have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hsimple
-  have : Group.IsSolvable ↥L :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hLX)
-  have : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hcomm
-  have : Nontrivial ↥L :=
-    (QuotientGroup.mk'_surjective (Subgroup.center ↥L)).nontrivial
-  exact Group.IsPerfect.not_isSolvable ↥L inferInstance
-
-private theorem ggOmW6cA_inner_range_normal (C : Type) [Group C] :
-    ((MulAut.conj : C →* MulAut C).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨c, hc⟩ := hn
-  rw [← hc]
-  refine ⟨g c, ?_⟩
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv, mul_assoc]
-
 private theorem ggOmW6cA_card_quotient_inner_le (C : Type) [Group C] [Finite C]
     (C' : Subgroup (MulAut C))
     (hsup : ∀ α : MulAut C, ∃ i ∈ (MulAut.conj : C →* MulAut C).range, ∃ c ∈ C', α = i * c)
     (hcard : Nat.card C' ≤ 2) :
     Nat.card (MulAut C ⧸ (MulAut.conj : C →* MulAut C).range) ≤ 2 := by
-  have hIn : ((MulAut.conj : C →* MulAut C).range).Normal := ggOmW6cA_inner_range_normal C
+  have hIn : ((MulAut.conj : C →* MulAut C).range).Normal := ggInn_normal C
   have hsurj : Function.Surjective
       ((QuotientGroup.mk' ((MulAut.conj : C →* MulAut C).range)).comp C'.subtype) := by
     intro x
@@ -115,7 +93,7 @@ private theorem ggOmW6cA_index_subgroupOf_le_card_quotient (C : Type) [Group C] 
     (S : Subgroup (MulAut C)) :
     (((MulAut.conj : C →* MulAut C).range).subgroupOf S).index ≤
       Nat.card (MulAut C ⧸ (MulAut.conj : C →* MulAut C).range) := by
-  have hIn : ((MulAut.conj : C →* MulAut C).range).Normal := ggOmW6cA_inner_range_normal C
+  have hIn : ((MulAut.conj : C →* MulAut C).range).Normal := ggInn_normal C
   have hker : MonoidHom.ker
       ((QuotientGroup.mk' ((MulAut.conj : C →* MulAut C).range)).comp S.subtype) =
       ((MulAut.conj : C →* MulAut C).range).subgroupOf S := by
@@ -284,7 +262,7 @@ private theorem ggOmW6cE_b_ne_one {d : ℕ} {K : Type} [Field K] (b : GL (Fin d)
     rw [hb]
     change LinearMap.ker
       (Matrix.toLin' (1 : Matrix (Fin d) (Fin d) K) - LinearMap.id) = ⊤
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rw [sub_self, LinearMap.ker_zero]
   have hle1 : Module.finrank K
       (LinearMap.ker (Matrix.toLin' (b : Matrix (Fin d) (Fin d) K) - LinearMap.id)) ≤

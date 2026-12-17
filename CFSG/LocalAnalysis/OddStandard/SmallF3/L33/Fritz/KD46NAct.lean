@@ -42,7 +42,7 @@ theorem wV_eq_zero_of_mem_L (v : V4) (h : I.wV v ∈ L) : v.2.2.1 = 0 ∧ v.2.2.
   obtain ⟨a, b, c, d⟩ := v
   simp only
   have hzyL : S.z ^ (a : ℕ) * I.yi ^ (b : ℕ) ∈ L :=
-    mul_mem (pow_mem (z_mem S).2.1 _) (pow_mem I.yi_mem.2.1 _)
+    mul_mem (pow_mem (KD7.z_mem_R S).2.1 _) (pow_mem I.yi_mem.2.1 _)
   have htkL : t ^ (c : ℕ) * I.ki ^ (d : ℕ) ∈ L := by
     have e : t ^ (c : ℕ) * I.ki ^ (d : ℕ) =
         (S.z ^ (a : ℕ) * I.yi ^ (b : ℕ))⁻¹ * I.wV (a, b, c, d) := by
@@ -82,12 +82,12 @@ theorem conj_mem_three {n : X} (hn : n ∈ normalizer (I.E : Set X) ⊓ centrali
     · exact mul_mem I.z_mem_E I.yi_mem_E
   have heL : e ∈ L := by
     rcases he with rfl | rfl | rfl
-    · exact (z_mem S).2.1
+    · exact (KD7.z_mem_R S).2.1
     · exact I.yi_mem.2.1
-    · exact mul_mem (z_mem S).2.1 I.yi_mem.2.1
+    · exact mul_mem (KD7.z_mem_R S).2.1 I.yi_mem.2.1
   have hne1 : e ≠ 1 := by
     rcases he with rfl | rfl | rfl
-    · exact z_ne_one S
+    · exact KD7.z_ne_one S
     · intro h
       apply I.yi_not_mem_B
       rw [h]
@@ -143,7 +143,7 @@ theorem d_rels {d : X} (hd : d ∈ normalizer (I.E : Set X) ⊓ centralizer ({t}
 theorem ui_mem : I.ui ∈ A.R := by
   rcases I.spec with ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> rw [h]
   · exact xy_mem S
-  · exact mul_mem (z_mem S) S.y_mem
+  · exact mul_mem (KD7.z_mem_R S) S.y_mem
 
 theorem ui_mem_TE : I.ui ∈ S.TE := R_le_TE S I.ui_mem
 
@@ -152,7 +152,7 @@ theorem yi_mem_TE : I.yi ∈ S.TE := R_le_TE S I.yi_mem
 theorem ui_sq : I.ui ^ 2 = 1 := by
   rcases I.spec with ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> rw [h]
   · exact xy_sq S
-  · rw [(show Commute S.z S.y from z_comm_y S).mul_pow, z_sq S, S.y_sq, one_mul]
+  · rw [(show Commute S.z S.y from z_comm_y S).mul_pow, KD7.z_sq S, S.y_sq, one_mul]
 
 theorem x_conj_y : S.x * S.y * S.x⁻¹ = S.z * S.y := by
   calc S.x * S.y * S.x⁻¹ = S.x * (S.y * S.x * S.y⁻¹)⁻¹ * S.y := by group
@@ -184,7 +184,7 @@ theorem ui_conj_yi : I.ui * I.yi * I.ui⁻¹ = S.z * I.yi := by
       _ = S.z * (S.z * S.x) * S.y * S.z := by rw [S.y_inv, hx3, z_inv S]
       _ = S.z * (S.x * S.y) := by
           rw [show S.z * (S.z * S.x) * S.y * S.z = S.z * S.z * S.x * (S.y * S.z) by group,
-            ← pow_two, z_sq S, one_mul, ← z_comm S (y_mem_T S), ← mul_assoc,
+            ← pow_two, KD7.z_sq S, one_mul, ← z_comm S (y_mem_T S), ← mul_assoc,
             ← z_comm S (x_mem_T S), mul_assoc]
 
 end Inst

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Closing.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.EvenSporadicStandard.Induction.Closing
 open Subgroup CFSG.EvenSporadicStandard CFSG.EvenSporadicStandard.Solomon78
 
 variable {H : Type} [Group H] [Finite H] {L : Subgroup H}
-
-omit [Finite H] in
-theorem mem_normalizer_centralizer {g : H} (hg : g ∈ normalizer (L : Set H)) :
-    g ∈ normalizer (centralizer (L : Set H) : Set H) := by
-  refine mem_normalizer_iff.2 fun x => ⟨fun hx => conj_mem_centralizer hg hx, fun hx => ?_⟩
-  have := conj_mem_centralizer (inv_mem hg) hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at this
 
 theorem exists_K₀ (hS2 : ∀ P : Sylow 2 (centralizer (L : Set H)), Nat.card P = 2) {t : H}
     (ht : t ∈ centralizer (L : Set H)) (ht2 : orderOf t = 2) :
@@ -57,7 +50,7 @@ theorem exists_K₀ (hS2 : ∀ P : Sylow 2 (centralizer (L : Set H)), Nat.card P
     rw [hmemK x hx, hmemK y hy, hmemK (x * y) (C.mul_mem hx hy)]
     exact mul_mem_iff_of_index_two hidx (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)
   · intro g hg x hx
-    exact conj_mem_map_pPrimeCore (mem_normalizer_centralizer hg) hx
+    exact conj_mem_map_pPrimeCore (mem_normalizer_centralizer_of_mem_normalizer hg) hx
 
 
 namespace ClosingSetup

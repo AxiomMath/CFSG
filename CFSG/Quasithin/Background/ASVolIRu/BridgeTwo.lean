@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.J1
 public import CFSG.Quasithin.Recognition.RuTypeSetting
 public import CFSG.Quasithin.Recognition.RuTypeSigma
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,9 +60,6 @@ theorem conjClosure_eq (L Y : Subgroup G) :
     rintro _ ⟨h, hh, z, hz, rfl⟩
     exact (le_iSup₂ (f := fun y (_ : y ∈ Y) => CFSG.conjugate L y) h⁻¹ (Y.inv_mem hh))
       ⟨z, hz, by simp⟩
-
-theorem subgroupOf_pCoreOf (H : Subgroup G) : (pCoreOf 2 H).subgroupOf H = CFSG.pCore 2 ↥H :=
-  Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
 
 end Vocabulary
 
@@ -121,7 +119,6 @@ end Basic
 section Field
 
 open CFSG.Quasithin.RuType (frobF4 frobF4_apply frobF4_frobF4 frobVec)
-open CFSG.Quasithin.RuType.Sigma (zmod2_cases)
 
 noncomputable def e4 : F4 ≃+* F4c :=
   haveI : Fintype F4 := Fintype.ofFinite F4
@@ -182,16 +179,11 @@ theorem sigma_transport {g : (Fin 2 → F4) ≃ₗ[ZMod 2] (Fin 2 → F4)} (hg :
     frobVec_ofAdd, e4_iterate]
   rfl
 
-theorem sigmaAct_injective {x y : SigmaL2} (h : ∀ w, sigmaAct x w = sigmaAct y w) : x = y := by
-  have h1 : y⁻¹ * x = 1 := eq_one_of_sigmaAct_eq fun w => by
-    rw [sigmaAct_mul, h w, ← sigmaAct_mul, inv_mul_cancel, sigmaAct_one]
-  exact (inv_mul_eq_one.mp h1).symm
-
 theorem exists_sigma_hom {K : Type*} [Group K]
     (θ : K →* ((Fin 2 → F4) ≃ₗ[ZMod 2] (Fin 2 → F4))) (hσ : ∀ k, IsSigmaL24Map (θ k)) :
     ∃ φ : K →* SigmaL2, ∀ k v, sigmaAct (φ k) (E4 v) = E4 (θ k v) := by
   choose f hf using fun k => sigma_transport (hσ k)
-  refine ⟨MonoidHom.mk' f fun a b => sigmaAct_injective fun w => ?_, hf⟩
+  refine ⟨MonoidHom.mk' f fun a b => Quasithin.H13.Sp4Cert.sigma_ext fun w => ?_, hf⟩
   obtain ⟨v, rfl⟩ := E4.surjective w
   rw [sigmaAct_mul, hf b v, hf a, hf (a * b) v, map_mul]
   rfl
@@ -279,7 +271,7 @@ theorem ruTwo (h : RuType G L V T)
     refine ⟨e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥(HRu T))),
       e.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
     rw [MonoidHom.ker_comp_of_injective _ _ e.injective, QuotientGroup.ker_mk']
-    exact (BridgeTwo.subgroupOf_pCoreOf (HRu T)).symm
+    exact (Quasithin.subgroupOf_pCoreOf_eq (HRu T)).symm
   have UZ_elem : ∀ u ∈ URu V T, ∀ u' ∈ URu V T, u * u' * u⁻¹ * u'⁻¹ ∈ ZRu T ∧ u ^ 2 ∈ ZRu T := by
     intro u hu u' hu'
     have hker : ∀ w : ↥(URu V T), ψ' w = 1 → (w : G) ∈ ZRu T := fun w hw => by
@@ -347,7 +339,7 @@ theorem ruTwo (h : RuType G L V T)
     refine ⟨φq.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥(HRu T))), ψ,
       hφqs.comp (QuotientGroup.mk'_surjective _), ?_, ?_, ?_, ?_⟩
     · rw [MonoidHom.ker_comp_of_injective _ _ hφqi, QuotientGroup.ker_mk']
-      exact (BridgeTwo.subgroupOf_pCoreOf (HRu T)).symm
+      exact (Quasithin.subgroupOf_pCoreOf_eq (HRu T)).symm
     · intro m
       obtain ⟨u, hu⟩ := hψs (Multiplicative.ofAdd (BridgeTwo.E4.symm (Multiplicative.toAdd m)))
       exact ⟨u, by simp [ψ, hu]⟩

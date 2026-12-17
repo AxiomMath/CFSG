@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152Stmts
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.S142Basic
 public import CFSG.Quasithin.EmptyFaithful.S152Y01
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -137,7 +138,7 @@ theorem inf_le_normalizer_yOf : M ⊓ Mc ≤ Subgroup.normalizer (yOf152 T Mc M 
     ⟨ha.2, ha.1⟩
   have hY₀ : a ∈ Subgroup.normalizer (y0Of T Mc M : Set G) := h.le_normalizer_y0Of ha.1
   have hC : a ∈ Subgroup.normalizer (⁅y0Of T Mc M, rcOf Mc M⁆ : Subgroup G) :=
-    A4.mem_normalizer_commutator hY₀ hR
+    mem_normalizer_commutator' hY₀ hR
   have hW : a ∈ Subgroup.normalizer ((⁅y0Of T Mc M, rcOf Mc M⁆ ⊔ rcOf Mc M : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hC, hR⟩
   rw [h.yOf_eq]
@@ -146,8 +147,8 @@ theorem inf_le_normalizer_yOf : M ⊓ Mc ≤ Subgroup.normalizer (yOf152 T Mc M 
 theorem normalizer_Z_le_Mc :
     Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) ≤ Mc := by
   have hZp : IsPGroup 2 (quasithinOmegaOneCenter T) :=
-    h.qtfe.sylow.1.to_le (quasithinOmegaOneCenter_le_center T |>.trans inf_le_left)
-  obtain ⟨M'', hM'', hNM''⟩ := exists_maxTwoLocal_ge
+    h.qtfe.sylow.1.to_le (SzF53B2.B2Base.zb_le_S T |>.trans inf_le_left)
+  obtain ⟨M'', hM'', hNM''⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (L := Subgroup.normalizer (quasithinOmegaOneCenter T : Set G))
     ⟨quasithinOmegaOneCenter T, h.qtfe.omegaOneCenter_ne_bot, hZp, rfl⟩
   have hCZ : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤ M'' :=

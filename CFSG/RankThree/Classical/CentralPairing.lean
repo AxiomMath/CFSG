@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CoverTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.SectionRank.OddCover
 section Central
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_central_mul_left {c : G} (hc : c ∈ Subgroup.center G) (x y : G) :
-    ⁅c * x, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  have : c * x * y * (x⁻¹ * c⁻¹) * y⁻¹ = c * (x * y * x⁻¹) * c⁻¹ * y⁻¹ := by group
-  rw [this, ← Subgroup.mem_center_iff.mp hc (x * y * x⁻¹), mul_inv_cancel_right]
 
 theorem commutatorElement_central_mul' {a b c d : G} (hc : c ∈ Subgroup.center G)
     (hd : d ∈ Subgroup.center G) : ⁅c * a, d * b⁆ = ⁅a, b⁆ := by

@@ -214,7 +214,7 @@ private theorem eq_bot_or_eq_pCoreOf_of_card_finite [Finite G] {L W : Subgroup G
 private theorem pCoreOf_top_map (L : Subgroup G) :
     (pCoreOf 2 (⊤ : Subgroup ↥L)).map L.subtype = pCoreOf 2 L := by
   rw [← Subgroup.subgroupOf_self (H := L)]
-  exact pCoreOf_subgroupOf_map le_rfl
+  exact StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf le_rfl
 
 private theorem card_pCoreOf_top (L : Subgroup G) :
     Nat.card (pCoreOf 2 (⊤ : Subgroup ↥L)) = Nat.card (pCoreOf 2 L) := by

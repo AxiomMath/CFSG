@@ -142,7 +142,7 @@ theorem card_ModO : Nat.card ModO = 128 := by
     ⟨fun _ i hi => by
       rw [mem_idx_bot.1 hi, sM_zero]
       simp [fixOB, mact_idMat c.1 (mem_o0Codes.1 c.2).1], fun _ => rfl⟩
-  rw [Subgroup.map_bot, B1.fixV_bot, Subgroup.card_top] at h
+  rw [Subgroup.map_bot, S146zU.UF0.fixV_bot, Subgroup.card_top] at h
   rw [h]
   decide +kernel
 
@@ -151,7 +151,7 @@ theorem card_ModQ : Nat.card ModQ = 64 := by
     ⟨fun _ i hi => by
       rw [mem_idx_bot.1 hi, sM_zero]
       simp [fixQB, mact_idMat c.1 (mem_o0Codes.1 c.2).1], fun _ => rfl⟩
-  rw [Subgroup.map_bot, B1.fixV_bot, Subgroup.card_top] at h
+  rw [Subgroup.map_bot, S146zU.UF0.fixV_bot, Subgroup.card_top] at h
   rw [h]
   decide +kernel
 

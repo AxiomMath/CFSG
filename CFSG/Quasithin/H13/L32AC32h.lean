@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C58Blocks
 public import CFSG.Quasithin.H13.L32A705a
 public import CFSG.Quasithin.H13.L32A770n
 public import CFSG.Quasithin.H13.L32AC33b
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem exists_TL_not_triv (h : Hyp147 G T L V) (h1332 : Stmt13_3_2)
     ∃ t ∈ T, t ∈ L ∧ t ∉ L32NSet14.trivSub V (fsuV1 T V) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    refine L32A.normalizer_le_normalizer_L h (stmt13_3_2_two_of h1332) ?_ ?_
+    refine L32A.normalizer_le_normalizer_L h (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) ?_ ?_
       (sup_le S14.LV S14.TV)
     · intro hV
       have := S14.card_V
@@ -109,7 +110,7 @@ theorem exists_TL_not_triv (h : Hyp147 G T L V) (h1332 : Stmt13_3_2)
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm', one_zpow]
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥(L32NSet14.nX T V) Q (hTp.toSylow hTidx)
-  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := L32NSet14.mem_smul_sylow.mpr (by
+  have hmem : g * ⟨y, hyX⟩ * g⁻¹ ∈ g • Q := mem_smul_sylow_iff_inv_mul_mul_mem.mpr (by
     rw [show g⁻¹ * (g * ⟨y, hyX⟩ * g⁻¹) * g = ⟨y, hyX⟩ by group]
     exact hQ (Subgroup.mem_zpowers _))
   rw [hg] at hmem
@@ -191,6 +192,6 @@ theorem pCoreOf_le_trivSub {H : Subgroup G} (S : Setting147 G T L V H)
     rw [hl1]
     exact sup_le (Setting147.l1H' S) hTH
   intro q hq
-  exact S14.pCoreOf_L1T_le (C58.pCoreOf_inf_le hLTH ⟨hq, Subgroup.mem_sup_right (hQT hq)⟩)
+  exact S14.pCoreOf_L1T_le (pCoreOf_inf_le_of_le hLTH ⟨hq, Subgroup.mem_sup_right (hQT hq)⟩)
 
 end CFSG.Quasithin.H13.L32A.C

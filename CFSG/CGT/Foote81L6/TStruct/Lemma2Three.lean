@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Transvect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -63,13 +65,13 @@ theorem exists_tprime_of_asymm (hm : m = 2) {E : Subgroup G} (hE : IsE64 T E)
       apply le_antisymm
       · intro x hx
         obtain ⟨u, hu, w₀, hw₀, w₁, hw₁, rfl⟩ := (D.mem_E64_iff hE).1 hx
-        refine mul_mem (mem_sup_left (mem_inf.1 hu).2) (mem_sup_right (mem_inf.2 ⟨?_, ?_⟩))
+        refine mul_mem (Subgroup.mem_sup_left (mem_inf.1 hu).2) (Subgroup.mem_sup_right (mem_inf.2 ⟨?_, ?_⟩))
         · exact mul_mem (mem_inf.1 hw₀).1 (mem_inf.1 hw₁).1
-        · exact mul_mem (mem_sup_left (mem_inf.1 hw₀).2) (mem_sup_right (mem_inf.1 hw₁).2)
+        · exact mul_mem (Subgroup.mem_sup_left (mem_inf.1 hw₀).2) (Subgroup.mem_sup_right (mem_inf.1 hw₁).2)
       · exact sup_le (D.A_le_E64 hm hE) inf_le_left
     conv_lhs => rw [hdec]
-    rw [Subgroup.map_sup, map_conj_eq_self_of_mem_normalizer htN,
-      map_conj_eq_self_of_mem_normalizer (D.T_le_normalizer_A ht'T)]
+    rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 htN,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (D.T_le_normalizer_A ht'T)]
     exact hdec.symm
   · calc c * D.t * c⁻¹ * (c * D.t * c⁻¹) = c * (D.t * D.t) * c⁻¹ := by group
       _ = 1 := by rw [D.t_mul_t, mul_one, mul_inv_cancel]
@@ -93,23 +95,23 @@ theorem Astar_sup_eq {X : Subgroup G} (hb : D.b ∈ X) : D.Astar ⊔ X = D.A ⊔
     rw [D.Astar_eq_map]
     rintro _ ⟨g, hg, rfl⟩
     rw [D.starHom_apply]
-    exact mul_mem (mem_sup_left (D.mem_Apart_iff.1 hg)) (mem_sup_right (hbX _))
+    exact mul_mem (Subgroup.mem_sup_left (D.mem_Apart_iff.1 hg)) (Subgroup.mem_sup_right (hbX _))
   · refine sup_le (fun x hx => ?_) le_sup_right
-    have hmem : D.starHom ⟨x, mem_sup_left hx⟩ ∈ D.Astar := by
+    have hmem : D.starHom ⟨x, Subgroup.mem_sup_left hx⟩ ∈ D.Astar := by
       rw [D.Astar_eq_map]
       exact ⟨_, D.mem_Apart_iff.2 hx, rfl⟩
-    have e : x = D.starHom ⟨x, mem_sup_left hx⟩ * (D.bHom (D.delta ⟨x, mem_sup_left hx⟩))⁻¹ := by
+    have e : x = D.starHom ⟨x, Subgroup.mem_sup_left hx⟩ * (D.bHom (D.delta ⟨x, Subgroup.mem_sup_left hx⟩))⁻¹ := by
       rw [D.starHom_apply, mul_inv_cancel_right]
     rw [e]
-    exact mul_mem (mem_sup_left hmem) (mem_sup_right (inv_mem (hbX _)))
+    exact mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right (inv_mem (hbX _)))
 
 theorem star_repW (i : ZMod 2) : D.star.repW i = D.repW i := rfl
 
 theorem star_sConj (X : Subgroup G) : D.star.sConj X = D.sConj X := rfl
 
 theorem b_mem_repW_sup (i j : ZMod 2) : D.b ∈ D.repW i ⊔ D.sConj (D.repW j) :=
-  mul_mem (mem_sup_left (D.b₀_mem_of_isFourIn (D.isFourIn_repW i)))
-    (mem_sup_right (D.b₁_mem_of_isFourIn (D.isFourIn_sConj₀ (D.isFourIn_repW j))))
+  mul_mem (Subgroup.mem_sup_left (D.b₀_mem_of_isFourIn (D.isFourIn_repW i)))
+    (Subgroup.mem_sup_right (D.b₁_mem_of_isFourIn (D.isFourIn_sConj₀ (D.isFourIn_repW j))))
 
 theorem star_Frep (hm : m = 2) (i j : ZMod 2) : D.star.Frep i j = D.Frep i j := by
   rw [Frep, Frep, D.star.repU_eq_A hm, D.repU_eq_A hm, star_A, star_repW, star_repW, star_sConj]
@@ -119,12 +121,12 @@ theorem exists_conj_Frep01_of_mem (hm : m = 2) {x : G}
     (hx : x ∈ D.A ⊔ (D.B₀ ⊔ zpowers D.b₁)) (hx2 : x * x = 1) :
     ∃ h ∈ T, x ∈ (D.Frep 0 1).map (MulAut.conj h).toMonoidHom := by
   have hZB : D.B₀ ⊔ zpowers D.b₁ ≤ D.B := sup_le D.B₀_le_B (zpowers_le.2 D.b₁_mem_B)
-  obtain ⟨α, hα, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+  obtain ⟨α, hα, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
     fun u hu w hw => D.A_comm_B u hu w (hZB hw))).1 hx
-  obtain ⟨r, hr, z, hz, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
+  obtain ⟨r, hr, z, hz, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
     fun u hu w hw => D.B₀_comm_B₁ u hu w ((zpowers_le.2 D.b₁_mem) hw))).1 hy
   have hz2 : z * z = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers D.b₁_mul_b₁ hz with rfl | rfl
+    rcases mem_zpowers_involution D.b₁_mul_b₁ hz with rfl | rfl
     · exact mul_one 1
     · exact D.b₁_mul_b₁
   have hαy : α * (r * z) = (r * z) * α := D.A_comm_B α hα _ (hZB hy)
@@ -159,7 +161,7 @@ theorem exists_conj_Frep01_of_mem (hm : m = 2) {x : G}
   obtain ⟨h, hh, e⟩ := D.exists_conj_Frep01_of_asymm hm hE hasym
   refine ⟨h⁻¹, inv_mem hh, ?_⟩
   rw [← eq_map_conj_inv_of_map_conj_eq e]
-  refine mul_mem (mem_sup_left ?_) (mul_mem (mem_sup_right (mem_sup_left hrV)) ?_)
+  refine mul_mem (Subgroup.mem_sup_left ?_) (mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left hrV)) ?_)
   · rw [D.repU_eq_A hm]
     exact hα
   · exact (zpowers_le.2 (D.b₁_mem_E64 hE)) hz
@@ -194,8 +196,8 @@ theorem mem_R₁_of_mem_normalizer {E : Subgroup G} {β : G} (hβ : β ∈ D.B�
     (hβN : β ∈ normalizer (E : Set G)) :
     β ∈ D.B₁ ⊓ normalizer ((E ⊓ D.B₁ : Subgroup G) : Set G) := by
   refine mem_inf.2 ⟨hβ, mem_normalizer_of_map_conj_eq ?_⟩
-  rw [map_conj_inf, map_conj_eq_self_of_mem_normalizer hβN,
-    map_conj_eq_self_of_mem_normalizer (le_normalizer hβ)]
+  rw [map_conj_inf, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hβN,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer hβ)]
 
 theorem swap_d (hm : m = 2) {E : Subgroup G} (hE : IsE64 T E) {d₀ d₁ τ : G}
     (hd₀ : d₀ ∈ D.B₀ ⊓ normalizer ((E ⊓ D.B₀ : Subgroup G) : Set G)) (hd₀E : d₀ ∉ E)
@@ -212,7 +214,7 @@ theorem swap_d (hm : m = 2) {E : Subgroup G} (hE : IsE64 T E) {d₀ d₁ τ : G}
     have hle : (D.A ⊓ normalizer ((E ⊓ D.A : Subgroup G) : Set G)) ⊔
         ((D.B₀ ⊓ normalizer ((E ⊓ D.B₀ : Subgroup G) : Set G)) ⊔
           (D.B₁ ⊓ normalizer ((E ⊓ D.B₁ : Subgroup G) : Set G))) ≤ (D.B₀ ⊔ D.B₁) ⊔ E := by
-      refine sup_le (fun x hx => mem_sup_right (D.A_le_E64 hm hE (mem_inf.1 hx).1))
+      refine sup_le (fun x hx => Subgroup.mem_sup_right (D.A_le_E64 hm hE (mem_inf.1 hx).1))
         (sup_le ?_ ?_)
       · exact (inf_le_left.trans le_sup_left).trans le_sup_left
       · exact (inf_le_left.trans le_sup_right).trans le_sup_left

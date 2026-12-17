@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C124L2MP
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -11,70 +13,13 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem burnsideB610_exists_two_odd (g : G) :
-    ∃ a ∈ Subgroup.zpowers g, ∃ b ∈ Subgroup.zpowers g, g = a * b ∧
-      (∃ k : ℕ, a ^ 2 ^ k = 1) ∧ Odd (orderOf b) := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hm)
-  have hgcd := Nat.gcd_eq_gcd_ab (2 ^ k) m
-  rw [hcop.gcd_eq_one] at hgcd
-  set u := Nat.gcdA (2 ^ k) m with hu
-  set v := Nat.gcdB (2 ^ k) m with hv
-  refine ⟨g ^ (v * (m : ℤ)), Subgroup.zpow_mem_zpowers g _,
-    g ^ (u * ((2 ^ k : ℕ) : ℤ)), Subgroup.zpow_mem_zpowers g _, ?_, ⟨k, ?_⟩, ?_⟩
-  · rw [← zpow_add, add_comm]
-    have : u * ((2 ^ k : ℕ) : ℤ) + v * (m : ℤ) = 1 := by
-      rw [mul_comm u, mul_comm v]
-      exact hgcd.symm
-    rw [this, zpow_one]
-  · rw [← zpow_natCast, ← zpow_mul]
-    have : v * (m : ℤ) * ((2 ^ k : ℕ) : ℤ) = (orderOf g : ℤ) * v := by
-      rw [hn]
-      push_cast
-      ring
-    rw [this, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
-  · have hb : (g ^ (u * ((2 ^ k : ℕ) : ℤ))) ^ m = 1 := by
-      rw [← zpow_natCast, ← zpow_mul]
-      have : u * ((2 ^ k : ℕ) : ℤ) * (m : ℤ) = (orderOf g : ℤ) * u := by
-        rw [hn]
-        push_cast
-        ring
-      rw [this, zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow]
-    exact hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hb)
-
-theorem burnsideB610_le_of_isSylowTwoOf_normal {C Q P : Subgroup G} (hQC : IsSylowTwoOf Q C)
-    (hCQ : C ≤ Subgroup.normalizer (Q : Set G)) (hPC : P ≤ C) (hP : IsPGroup 2 P) : P ≤ Q := by
-  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := hPC.trans hCQ
-  have h2 : IsPGroup 2 ↥(P ⊔ Q) := hP.to_sup_of_normal_right' hQC.2.1 hPQ
-  have hQPQ : Q ≤ P ⊔ Q := le_sup_right
-  have hPQC : P ⊔ Q ≤ C := sup_le hPC hQC.1
-  have hmul := Subgroup.relIndex_mul_relIndex Q (P ⊔ Q) C hQPQ hPQC
-  have hodd : ¬ 2 ∣ Q.relIndex (P ⊔ Q) := fun hd =>
-    hQC.2.2 (by
-      have : Q.relIndex C = (Q.subgroupOf C).index := rfl
-      rw [← this, ← hmul]
-      exact hd.mul_right _)
-  have hpow : ∃ n : ℕ, Q.relIndex (P ⊔ Q) = 2 ^ n := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 h2
-    have hdvd : Q.relIndex (P ⊔ Q) ∣ 2 ^ n := by
-      rw [← hn]
-      exact Subgroup.relIndex_dvd_card Q (P ⊔ Q)
-    exact (Nat.dvd_prime_pow Nat.prime_two).1 hdvd |>.imp fun _ h => h.2
-  obtain ⟨n, hn⟩ := hpow
-  have h1 : Q.relIndex (P ⊔ Q) = 1 := by
-    rcases n with _ | n
-    · simpa using hn
-    · exact absurd (hn ▸ dvd_pow_self 2 (Nat.succ_ne_zero n)) hodd
-  exact le_sup_left.trans (Subgroup.relIndex_eq_one.1 h1)
-
 theorem burnsideB610_mem_pCoreOf_of_two {H T M V : Subgroup G} (hMP : MinParabolic H T M)
     (hred : IsTwoReducedIn H V) (hHV : ¬ H ≤ Subgroup.centralizer (V : Set G)) {c : G}
     (hcH : c ∈ H) (hcV : c ∈ Subgroup.centralizer (V : Set G)) (hc2 : ∃ k : ℕ, c ^ 2 ^ k = 1) :
     c ∈ pCoreOf 2 H := by
   set C := H ⊓ Subgroup.centralizer (V : Set G) with hC
   have hQC : pCoreOf 2 H ≤ C :=
-    le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (MinParabolic.pCoreOf_le_centralizer hred)
+    le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H) (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
   have hCM : C ≤ M := (hMP.inf_centralizer_le_kerIn hred hHV).trans kerIn_le
   have hCn : H ≤ Subgroup.normalizer (C : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
@@ -116,7 +61,7 @@ theorem burnsideB610_join_le_join_twoResidual {H T M V L : Subgroup G} (hMP : Mi
   have hT := hMP.isSylow
   have hTS : T ≤ Subgroup.normalizer (baum T : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hL₁L : twoResidual L ≤ L := twoResidual_le L
   have hCn : twoResidual L ≤ Subgroup.normalizer
       ((H ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := fun g hg =>
@@ -130,7 +75,7 @@ theorem burnsideB610_join_le_join_twoResidual {H T M V L : Subgroup G} (hMP : Mi
   have hcL : c ∈ L := by
     have := L.mul_mem (L.inv_mem (hL₁L hl₁)) hl
     simpa using this
-  obtain ⟨a, ha, b, hb, hab, ha2, hbodd⟩ := burnsideB610_exists_two_odd c
+  obtain ⟨a, ha, b, hb, hab, ha2, hbodd⟩ := exists_mul_two_odd c
   have hzL : Subgroup.zpowers c ≤ L := Subgroup.zpowers_le.mpr hcL
   have hzC : Subgroup.zpowers c ≤ H ⊓ Subgroup.centralizer (V : Set G) :=
     Subgroup.zpowers_le.mpr hc
@@ -146,26 +91,6 @@ theorem burnsideB610_join_le_join_twoResidual {H T M V L : Subgroup G} (hMP : Mi
   rw [he, burnsideB610_map_conj_mul_of_mem_normalizer (hTS (hQT haQ))]
   exact le_iSup₂_of_le (f := fun l (_ : l ∈ twoResidual L) =>
     (baum T).map (MulAut.conj l).toMonoidHom) (l₁ * b) ((twoResidual L).mul_mem hl₁ hbL₁) le_rfl
-
-theorem burnsideB610_le_of_isSylowTwoOf_of_le {A P B : Subgroup G} (hA : IsSylowTwoOf A B)
-    (hAP : A ≤ P) (hPB : P ≤ B) (hP : IsPGroup 2 P) : P ≤ A := by
-  have hmul := Subgroup.relIndex_mul_relIndex A P B hAP hPB
-  have hodd : ¬ 2 ∣ A.relIndex P := fun hd =>
-    hA.2.2 (by
-      have : A.relIndex B = (A.subgroupOf B).index := rfl
-      rw [← this, ← hmul]
-      exact hd.mul_right _)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hP
-  have hdvd : A.relIndex P ∣ 2 ^ n := by
-    rw [← hn]
-    exact Subgroup.relIndex_dvd_card A P
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have h1 : A.relIndex P = 1 := by
-    rcases j with _ | j
-    · simpa using hj
-    · exact absurd (hj ▸ dvd_pow_self 2 (Nat.succ_ne_zero j)) hodd
-  exact Subgroup.relIndex_eq_one.1 h1
 
 theorem burnsideB610_isSylowTwoOf_join {H T M V L : Subgroup G} (hV : IsElemAbelian 2 V)
     (hMP : MinParabolic H T M) (hred : IsTwoReducedIn H V)
@@ -186,9 +111,9 @@ theorem burnsideB610_isSylowTwoOf_join {H T M V L : Subgroup G} (hV : IsElemAbel
   have hS2 : IsPGroup 2 S := hT.2.1.to_le hST
   have hHN : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
   have hTH : T ≤ H := hT.1
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hQC : pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) :=
-    MinParabolic.pCoreOf_le_centralizer hred
+    A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   have hSY : S ≤ Y := by
     have h1 := le_iSup₂_of_le (f := fun l (_ : l ∈ L) => S.map (MulAut.conj l).toMonoidHom)
       (1 : G) L.one_mem le_rfl
@@ -247,7 +172,7 @@ theorem burnsideB610_isSylowTwoOf_join {H T M V L : Subgroup G} (hV : IsElemAbel
   have hSN' : S ≤ Subgroup.normalizer (V : Set G) := hST.trans (hTH.trans hHN)
   have hS2' : IsPGroup 2 (autI hV S) := B2F.isPGroup_autI hV hS2 hSN'
   have hSL : IsSylowTwoOf (autI hV S) (autI hV L ⊔ autI hV S) :=
-    C124.L2.isSylowTwoOf_sup_of_normalizing hSN hS2' hsyl
+    S151S4.sylow_sup_of_normalizes hSN hS2' hsyl
   have hSsub : IsPGroup 2 (S.subgroupOf Y) := hS2.comap_of_injective Y.subtype Y.subtype_injective
   obtain ⟨P', hP'⟩ := hSsub.exists_le_sylow
   set P : Subgroup G := (P' : Subgroup ↥Y).map Y.subtype with hPdef
@@ -261,7 +186,7 @@ theorem burnsideB610_isSylowTwoOf_join {H T M V L : Subgroup G} (hV : IsElemAbel
     have hle1 : autI hV P ≤ autI hV L ⊔ autI hV S := by
       rw [← autI_sup hV (hLH.trans hHN) hSN']
       exact autI_mono hV (hPY.trans hYLS)
-    exact burnsideB610_le_of_isSylowTwoOf_of_le hSL (autI_mono hV hSP) hle1
+    exact ASVolI.burnsideAut_le_of_sylow hSL (autI_mono hV hSP) hle1
       (B2F.isPGroup_autI hV hP2 hPN)
   have hPS : P ≤ S := by
     intro x hxP

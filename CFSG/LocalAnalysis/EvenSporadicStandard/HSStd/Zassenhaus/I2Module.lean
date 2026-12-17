@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2Facts
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -486,8 +487,8 @@ theorem Data.mem_X (D : Data E t e) {x : Γ} : x ∈ zpowers t ⊔ E ↔ x ∈ E
     · left; rw [h]; simpa using hu
     · right; exact ⟨u, hu, by rw [h]; simp⟩
   · rintro (hx | ⟨u, hu, rfl⟩)
-    · exact mem_sup_right hx
-    · exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hu)
+    · exact Subgroup.mem_sup_right hx
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hu)
 
 @[expose] def Data.phi (D : Data E t e) : Γ →* Γ where
   toFun k := cm k t
@@ -1130,25 +1131,6 @@ theorem mem_sup_zpowers_of_comm {E : Subgroup G} {t : G} (ht2 : t * t = 1)
     sup_le (zpowers_le.2 (Or.inr ⟨1, E.one_mem, by simp⟩)) (fun a ha => Or.inl ha)
   exact h hx
 
-theorem mem_normalizer_of_forall_mem [Finite G] (H : Subgroup G) {g : G}
-    (hg : ∀ k ∈ H, g * k * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  let f : H → H := fun k => ⟨g * k * g⁻¹, hg k k.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.surjective_of_injective hinj
-  intro n
-  constructor
-  · intro hn; exact hg n hn
-  · intro hn
-    obtain ⟨k, hk⟩ := hsurj ⟨g * n * g⁻¹, hn⟩
-    have := congrArg Subtype.val hk
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    rw [← this]; exact k.2
-
 @[expose] def conjHom (K : Subgroup G) (g : G) (hg : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : K →* K :=
   MonoidHom.mk' (fun k => ⟨g * k * g⁻¹, hg k k.2⟩) fun a b => Subtype.ext (by
     show g * (a.1 * b.1) * g⁻¹ = g * a.1 * g⁻¹ * (g * b.1 * g⁻¹)
@@ -1231,7 +1213,7 @@ theorem exists_elemAbelian_complement {G : Type*} [Group G] [Finite G] {E K : Su
   let σ : Fin 2 → (K →* K) := fun j => conjHom K (h j) (hhK j)
   have hrN : ∀ j, r j ∈ Subgroup.normalizer (K : Set G) := by
     have hh' : ∀ j, h j ∈ Subgroup.normalizer (K : Set G) := fun j =>
-      mem_normalizer_of_forall_mem K (hhK j)
+      res1L2B_mem_normalizer K (hhK j)
     have hsup : Subgroup.closure (Set.range h) ⊔ E ≤ Subgroup.normalizer (K : Set G) :=
       sup_le ((Subgroup.closure_le _).2 (by rintro _ ⟨j, rfl⟩; exact hh' j))
         (hEK.trans Subgroup.le_normalizer)
@@ -1264,11 +1246,11 @@ theorem exists_elemAbelian_complement {G : Type*} [Group G] [Finite G] {E K : Su
     intro W hW
     let WG : Subgroup G := W.map K.subtype
     have hN_h : ∀ j, h j ∈ Subgroup.normalizer (WG : Set G) := fun j =>
-      mem_normalizer_of_forall_mem WG (by
+      res1L2B_mem_normalizer WG (by
         rintro _ ⟨w, hw, rfl⟩
         exact ⟨σ j w, hW j w hw, rfl⟩)
     have hN_E : E ≤ Subgroup.normalizer (WG : Set G) := fun a ha =>
-      mem_normalizer_of_forall_mem WG (by
+      res1L2B_mem_normalizer WG (by
         rintro _ ⟨w, hw, rfl⟩
         refine ⟨w, hw, ?_⟩
         show w.1 = a * w.1 * a⁻¹

@@ -20,7 +20,7 @@ theorem exists_W2_QP45
     (hs : s * s = 1) (hs1 : s ≠ 1) :
     ∃ y₁ y₂ : CFSG.ComponentClassification.CatFactsSmall.PSp43.QP45.originalSubgroup,
       y₁ * s = s * y₁ ∧ y₂ * s = s * y₂ ∧ y₁ ^ 3 = 1 ∧ y₂ ^ 3 = 1 ∧ (y₁ * y₂) ^ 3 ≠ 1 := by
-  have hchk := Certificates.certificate21297
+  have hchk := Certificates.Kernel.QP45W.qp45W2Check_true
   unfold qp45W2Check qp45W2CheckL at hchk
   have hs2 : (s : Equiv.Perm (Fin 45)) * (s : Equiv.Perm (Fin 45)) = 1 := by
     simpa using congrArg (Subtype.val) hs
@@ -88,7 +88,7 @@ theorem false_of_u42
     (D : LayerData X A τ B) (h : CFSG.Blueprint.LieModel X .PSp 2 3 1) : False := by
   obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.PSp43.equiv_of_lieModel h
   have hcard : Nat.card X = 25920 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.HardMathSupport.Dickson.I271.card_QP45_eq]
+    rw [Nat.card_congr e.toEquiv, OddStandard.SmallF3.Omega.card_QP45]
   obtain ⟨x, hx⟩ := D.inner (by rw [hcard]; norm_num)
   have hx1 : x ≠ 1 := by
     intro h1

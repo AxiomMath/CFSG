@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.E27.Q2IndexUni
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.IndexOrth
 public import CFSG.HardMathSupport.Malle.E27Lie.Cross.AssemblyIn
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

@@ -87,7 +87,7 @@ theorem wordP_mem' {H : Subgroup (Perm (Fin 3510))} {s0 s1 : Perm (Fin 3510)} (h
 theorem withA_eq (k : (Nat → Nat) → Bool) :
     withA k = k (letA (Fi22CGT.F 0) (Fi22CGT.F 1) (pinv (Fi22CGT.F 0)) (pinv (Fi22CGT.F 1))) := by
   unfold withA
-  rw [CFSG.KC.Fi22Omega.strictB_eq, CFSG.KC.Fi22Omega.strictB_eq]
+  rw [CFSG.KC.Pack.strictB_eq, CFSG.KC.Pack.strictB_eq]
 
 theorem rep_a {k : Nat} (hk : k < 2) :
     Rep 3510 (unpack 3510 12 (Fi22CGT.F k)) (fi22GenPerm k) := by
@@ -115,12 +115,8 @@ theorem wordPt_aL (n w : Nat) (q : Fin 3510) :
       (wordP (fi22GenPerm 0) (fi22GenPerm 1) n w q : Nat) :=
   wordPt_eq aL_pg n w q
 
-theorem gen_mem (k : Nat) (hk : k < 2) : fi22GenPerm k ∈ fi22P := by
-  rw [fi22P_eq]
-  exact Subgroup.subset_closure ⟨⟨k, hk⟩, rfl⟩
-
 theorem wordP_mem (n w : Nat) : wordP (fi22GenPerm 0) (fi22GenPerm 1) n w ∈ fi22P :=
-  wordP_mem' (gen_mem 0 (by decide)) (gen_mem 1 (by decide)) n w
+  wordP_mem' (Fi22Nine.pP_mem 0 (by decide)) (Fi22Nine.pP_mem 1 (by decide)) n w
 
 theorem u0All : u0L.all (fun p => Nat.blt p (nat_lit 3510)) = true := by quickRfl
 

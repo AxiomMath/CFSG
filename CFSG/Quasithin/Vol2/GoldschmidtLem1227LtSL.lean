@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL4L5
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherMaximalParabolics
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -15,13 +18,6 @@ open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists le
 
 namespace SL
 
-theorem card_zmod_two : Nat.card (ZMod 2) = 2 := by simp
-
-theorem isSylowTwoOf_unitriangular {n : ℕ} (hn : 1 ≤ n) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular n (ZMod 2)) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := ZMod 2) 2 (n := n) hn
-  exact hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-
 theorem det_blkMon_flag {n : ℕ} (I : Set ℕ) (a m : ℕ) (h : a + m ≤ n) (ha : a = 0 ∨ a ∈ I)
     (hb : a + m = n ∨ a + m ∈ I) (g : ↥(flagStabilizer n (ZMod 2) I)) :
     (blkMon (flagStabilizer n (ZMod 2) I) a m h (blockLeft_of_cut m ha) (blockRight_of_cut hb)
@@ -30,7 +26,7 @@ theorem det_blkMon_flag {n : ℕ} (I : Set ℕ) (a m : ℕ) (h : a + m ≤ n) (h
     (blockRight_of_cut hb) with hf
   have h1 : f g * f g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
   have h2 : (f g).det * (f g⁻¹).det = 1 := by rw [← Matrix.det_mul, h1, Matrix.det_one]
-  rcases eq_zero_or_eq_one_of_card_two card_zmod_two (f g).det with h0 | h0
+  rcases eq_zero_or_eq_one_of_natCard_two Sporadic.Co1Patterson.TwistNative.card_zmod_two (f g).det with h0 | h0
   · rw [h0, zero_mul] at h2
     exact absurd h2 zero_ne_one
   · exact h0
@@ -63,7 +59,7 @@ theorem sl_model {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n ≤ 5)
         ∀ s, ∃ b : ↥B, Θ ⟨(b : SpecialLinearGroup (Fin n) (ZMod 2)), Subgroup.le_normalizer b.2⟩ =
           s := by
   classical
-  have hK : Nat.card (ZMod 2) = 2 := card_zmod_two
+  have hK : Nat.card (ZMod 2) = 2 := Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hBN : B ≤ Subgroup.normalizer (B : Set (SpecialLinearGroup (Fin n) (ZMod 2))) :=
     Subgroup.le_normalizer

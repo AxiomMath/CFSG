@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S2Odd
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -51,8 +54,8 @@ theorem LocalData.sup_comm_t (h : LocalData y t K) :
 theorem LocalData.decomp (h : LocalData y t K) {g : X} (hg : g ∈ centralizer ({t} : Set X)) :
     ∃ n j : ℤ, ∃ k ∈ K, g = t ^ n * (y ^ j * k) := by
   rw [h.cent_t] at hg
-  obtain ⟨n, a, ha, rfl⟩ := exists_zpow_mul_of_mem_sup h.sup_comm_t hg
-  obtain ⟨j, k, hk, rfl⟩ := exists_zpow_mul_of_mem_sup h.K_y ha
+  obtain ⟨n, a, ha, rfl⟩ := S5.exists_zpow_mul_of_mem_sup' h.sup_comm_t hg
+  obtain ⟨j, k, hk, rfl⟩ := S5.exists_zpow_mul_of_mem_sup' h.K_y ha
   exact ⟨n, j, k, hk, rfl⟩
 
 theorem LocalData.K_trivial_of_central (h : LocalData y t K) {k : X} (hk : k ∈ K)
@@ -68,14 +71,6 @@ theorem LocalData.K_trivial_of_central (h : LocalData y t K) {k : X} (hk : k ∈
   have h1 : (⟨k, hk⟩ : K) = 1 := e.injective (by rw [this, map_one])
   exact congrArg Subtype.val h1
 
-theorem mem_zpowers_sq_of_odd {g : X} (hg : Odd (orderOf g)) : g ∈ zpowers (g * g) := by
-  obtain ⟨s, hs⟩ := hg
-  have : (g * g) ^ (s + 1) = g := by
-    rw [← pow_two, ← pow_mul, show 2 * (s + 1) = orderOf g + 1 by omega, pow_succ,
-      pow_orderOf_eq_one, one_mul]
-  have h2 : (g * g) ^ (s + 1) ∈ zpowers (g * g) := pow_mem (mem_zpowers _) _
-  rwa [this] at h2
-
 variable [Finite X]
 
 omit [Finite X] in
@@ -89,11 +84,11 @@ theorem LocalData.y_mem_O (h : LocalData y t K) : y ∈ Open.fusionOddCore X := 
   have hodd : Odd (Nat.card (zpowers y)) := by
     rw [Nat.card_zpowers, h.y_ord]
     decide
-  exact le_fusionOddCore_of_odd' hodd (mem_zpowers y)
+  exact M23Std.le_fusionOddCore_of_odd hodd (mem_zpowers y)
 
 theorem LocalData.O_inf_K (h : LocalData y t K) : Open.fusionOddCore X ⊓ K = ⊥ := by
   obtain ⟨e⟩ := h.K_S5
-  exact inf_eq_bot_of_odd e (natCard_fusionOddCore_odd' X)
+  exact inf_eq_bot_of_odd e (CGT.Timmesfeld75.odd_card_fusionOddCore X)
 
 theorem LocalData.O_inf_cent (h : LocalData y t K) :
     Open.fusionOddCore X ⊓ centralizer ({t} : Set X) = zpowers y := by
@@ -114,12 +109,12 @@ theorem LocalData.O_inf_cent (h : LocalData y t K) :
         _ = (t ^ n * t ^ n) * (a * a) := by simp only [mul_assoc]
         _ = a * a := by rw [ht2, one_mul]
     have hodd : Odd (orderOf (t ^ n * a)) :=
-      Odd.of_dvd_nat (natCard_fusionOddCore_odd' X) (Subgroup.orderOf_dvd_natCard _ hgO)
-    have hmem := mem_zpowers_sq_of_odd hodd
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X) (Subgroup.orderOf_dvd_natCard _ hgO)
+    have hmem := mem_zpowers_mul_self_of_odd hodd
     rw [hg2] at hmem
     have hgM : t ^ n * a ∈ zpowers y ⊔ K :=
       (Subgroup.zpowers_le.2 (mul_mem hamem hamem)) hmem
-    obtain ⟨j', k', hk', hgeq⟩ := exists_zpow_mul_of_mem_sup h.K_y hgM
+    obtain ⟨j', k', hk', hgeq⟩ := S5.exists_zpow_mul_of_mem_sup' h.K_y hgM
     have hyO : y ^ j' ∈ Open.fusionOddCore X := zpow_mem h.y_mem_O j'
     have hk'O : k' ∈ Open.fusionOddCore X := by
       have : k' = (y ^ j')⁻¹ * (t ^ n * a) := by rw [hgeq]; group
@@ -139,7 +134,7 @@ theorem LocalData.O_inf_cent (h : LocalData y t K) :
 theorem sq_eq_one_of_mem_O {z : X} (hz : z * z = 1) (hzO : z ∈ Open.fusionOddCore X) : z = 1 := by
   have h1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hz)
   have h2 : orderOf z ∣ Nat.card (Open.fusionOddCore X) := Subgroup.orderOf_dvd_natCard _ hzO
-  have h3 : Odd (orderOf z) := Odd.of_dvd_nat (natCard_fusionOddCore_odd' X) h2
+  have h3 : Odd (orderOf z) := Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X) h2
   have : orderOf z = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h4 | h4
     · exact h4
@@ -209,7 +204,7 @@ theorem LocalData.cent_quot (h : LocalData y t K) :
         Set (X ⧸ Open.fusionOddCore X)) =
       zpowers (QuotientGroup.mk' (Open.fusionOddCore X) t) ⊔
         K.map (QuotientGroup.mk' (Open.fusionOddCore X)) := by
-  rw [← map_centralizer_eq_of_odd _ (natCard_fusionOddCore_odd' X) h.t_sq, h.cent_t, Subgroup.map_sup,
+  rw [← map_centralizer_eq_of_odd _ (CGT.Timmesfeld75.odd_card_fusionOddCore X) h.t_sq, h.cent_t, Subgroup.map_sup,
     Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
   have : QuotientGroup.mk' (Open.fusionOddCore X) y = 1 :=
     (QuotientGroup.eq_one_iff y).2 h.y_mem_O
@@ -230,7 +225,7 @@ theorem LocalData.K_card (h : LocalData y t K) :
       K.map (QuotientGroup.mk' (Open.fusionOddCore X)) := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   rw [← hr, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_congr e.toEquiv,
-    perm5_card]
+    card_perm_five]
 
 theorem LocalData.disj (h : LocalData y t K) :
     Disjoint (zpowers (QuotientGroup.mk' (Open.fusionOddCore X) t))
@@ -289,7 +284,7 @@ theorem LocalData.central_trivial (h : LocalData y t K) {z k₀ : X} (hz2 : z * 
   have hm : (QuotientGroup.mk x : X ⧸ Open.fusionOddCore X) ∈
       centralizer ({π t} : Set (X ⧸ Open.fusionOddCore X)) :=
     mem_centralizer_singleton_iff.2 hdt.symm
-  rw [← map_centralizer_eq_of_odd _ (natCard_fusionOddCore_odd' X) h.t_sq] at hm
+  rw [← map_centralizer_eq_of_odd _ (CGT.Timmesfeld75.odd_card_fusionOddCore X) h.t_sq] at hm
   obtain ⟨c, hc, hcx⟩ := hm
   have hcx' : (QuotientGroup.mk x : X ⧸ Open.fusionOddCore X) = π c := hcx.symm
   rw [hcx'] at hd ⊢

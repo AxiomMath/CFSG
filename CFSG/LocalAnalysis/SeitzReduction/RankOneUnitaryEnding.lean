@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingFactor
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineTwo
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_conj_eq_t_mul (hD : U3EndingData G L f t T R₂ U₁ s) :
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   obtain ⟨htT, -⟩ := h.start_of_card_sylow hS2
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   obtain ⟨v₀, hv₀T, hv₀2, hv₀S⟩ := u3SplitInput G L f t T h hS2 hD.not_cyclic
   have hv₀t : v₀ * t = t * v₀ := mem_centralizer_singleton_iff.mp (h.le hv₀T)
   obtain ⟨v, u, hvT, hv2, hvS, hu, hst⟩ : ∃ v u : G, v ∈ T ∧ v ^ 2 = 1 ∧
@@ -91,7 +92,7 @@ theorem exists_conj_eq_t_mul (hD : U3EndingData G L f t T R₂ U₁ s) :
           _ = t * (t * v₀) * v₀ := by rw [hv₀t]
           _ = (t * t) * v₀ ^ 2 := by rw [sq]; group
           _ = 1 := by rw [htt, hv₀2, one_mul]
-      · have := mul_mem (inv_mem (mem_sup_right (mem_zpowers t))) hm
+      · have := mul_mem (inv_mem (Subgroup.mem_sup_right (mem_zpowers t))) hm
         rwa [inv_mul_cancel_left] at this
       · rw [h1, show u * t * (t * v₀) = u * (t * t) * v₀ by group, htt, mul_one]
     · exact ⟨v₀, u, hv₀T, hv₀2, hv₀S, hu, h1⟩
@@ -124,7 +125,7 @@ theorem exists_conj_eq_t_mul (hD : U3EndingData G L f t T R₂ U₁ s) :
   have hc' : s * (w * t * w⁻¹ * t⁻¹) * s⁻¹ ∈ U₁ := (mem_normalizer_iff.mp hsU _).mp hc
   have hsplit : s * w * t * (s * w)⁻¹ =
       (s * (w * t * w⁻¹ * t⁻¹) * s⁻¹) * (s * t * s⁻¹) := by group
-  have hwS : w ∈ U₁ ⊔ T := mem_sup_left hw
+  have hwS : w ∈ U₁ ⊔ T := Subgroup.mem_sup_left hw
   refine ⟨s * w, v, { hD with
     s_mem_normalizer := mul_mem hD.s_mem_normalizer (Subgroup.le_normalizer hwS)
     s_not_mem := fun hm => hD.s_not_mem (by
@@ -137,7 +138,7 @@ theorem exists_conj_eq_t_mul (hD : U3EndingData G L f t T R₂ U₁ s) :
       rw [hsplit]
       intro hm
       apply hD.conj_not_mem
-      have := mul_mem (inv_mem (mem_sup_left hc' : _ ∈ U₁ ⊔ zpowers t)) hm
+      have := mul_mem (inv_mem (Subgroup.mem_sup_left hc' : _ ∈ U₁ ⊔ zpowers t)) hm
       rwa [inv_mul_cancel_left] at this
     conj_mem := fun w'' hw''T hw''2 hw''S => by
       obtain ⟨u₀, hu₀, h1 | h1⟩ := hD.conj_mem w'' hw''T hw''2 hw''S
@@ -169,12 +170,12 @@ theorem false_of_product_of_sylow
     hU.product_facts_of_card_sylow h hS2 hR hY hinf hcomm ht₁ ht₂
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   obtain ⟨hidx, htQ⟩ := relIndex_inf_normalizer_eq_two hY hinf hcomm hCA₁ hCA₂ hna₁ hna₂ htt htU
     ht₁ ht₂ hSU htS
   have hG : IsSimpleGroup G := h.setting.1
   have hnonab : ∃ a b : G, a * b ≠ b * a := h.setting.2.1
-  apply Endings.not_exists_normal_index_two hnonab
+  apply not_exists_normal_index_two hnonab
   refine CFSG.ThompsonIndexTwo.exists_normal_index_two_of_thompson S.isPGroup S.not_dvd_index
     inf_le_left hidx htS htQ ?_ ?_
   · intro y _ hyQ

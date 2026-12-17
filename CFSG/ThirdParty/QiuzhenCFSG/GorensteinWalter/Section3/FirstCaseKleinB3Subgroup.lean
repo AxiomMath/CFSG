@@ -89,7 +89,7 @@ public theorem firstCase_klein_J3_inverted_subgroup
       _ = (t⁻¹) ^ m := by rw [htI.2]
       _ = (t ^ m)⁻¹ := by simp
   have hXinf : X ⊓ (twoCoreOf c.Hhat ⊔ c.U) = ⊥ :=
-    firstCase_klein_inverted_subgroup_inf_VU_eq_bot
+    probe_X_inf_B_bot
       hmin c hfirst hklein hy hyH hXle hXinv
   have hnotCent : ¬ (∀ x : G, x ∈ X → y * x = x * y) := by
     intro hall

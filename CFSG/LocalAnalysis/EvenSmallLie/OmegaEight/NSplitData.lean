@@ -288,3 +288,14 @@ abbrev nM (ε : Eps) : ℕ := mOf ε * 7
   certCheck 49 7 203 (linBits 49 203 (foxEb ε)) (Array.ofFn (n := 7) fun b => cobCol ε b)
 
 end CFSG.EvenSmallLie.OmegaEight.NSplit
+
+end
+
+namespace CFSG.KC.O8Split
+open CFSG.EvenSmallLie.OmegaEight.Stage1
+open CFSG.EvenSmallLie.OmegaEight.NSplit
+
+public theorem actM_eq (ε : Eps) (i y : ℕ) :
+    actMCode ε i y = foldOr (mOf ε) 7 fun g => actECode ε i (blkN 7 y (permIdx ε i g)) := rfl
+
+end CFSG.KC.O8Split

@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.SolKNA.Config
 import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1e
 import CFSG.CGT.PushingUpLit.SolKNA.FrattiniCenter
 public import CFSG.CGT.PushingUpLit.SolKNA.PairFrameA
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Goldschmidt.Final
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -103,7 +107,7 @@ variable [Finite G] {K R T : Subgroup G} {g : G}
 
 theorem inf_sup_eq (h : NAConfig G K R T g) : K ⊓ (R ⊔ T) = R := by
   refine le_antisymm (fun x hx => ?_) (le_inf h.R_le_K le_sup_left)
-  obtain ⟨r, hr, t, ht, rfl⟩ := exists_mul_of_mem_sup h.T_norm hx.2
+  obtain ⟨r, hr, t, ht, rfl⟩ := exists_mul_of_sup h.T_norm hx.2
   have htK : t ∈ T ⊓ K := ⟨ht, by
     have := K.mul_mem (K.inv_mem (h.R_le_K hr)) hx.1
     simpa using this⟩
@@ -173,10 +177,8 @@ end NAConfig
 section Application
 
 
-open CFSG.ComponentClassification.AS76b (tightlyEmbedded_rightConjugate)
 open CFSG.ComponentClassification.Asc76.Lemma22 (isSylowOf_sup isSylowOf_sup_inf_normalizer
   relIndex_sup_inf_normalizer_le)
-open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix (tightlyEmbedded_subgroupOf_iff)
 open CFSG.SignalizerFunctor.Helpers (relativeWeakClosure subgroup_le_relative_weak_closure
   relative_weak_closure_le)
 open scoped MatrixGroups
@@ -184,7 +186,7 @@ open scoped MatrixGroups
 variable {G : Type} [Group G] [Finite G] {K R T : Subgroup G} {g : G}
 
 theorem NAConfig.thm3 (h : NAConfig G K R T g) : Thm3Conclusion K T (R ⊔ T) := by
-  have hJ : TightlyEmbedded (rightConjugate K g) := tightlyEmbedded_rightConjugate h.tight g
+  have hJ : TightlyEmbedded (rightConjugate K g) := LIT.Foote.tightlyEmbedded_conj h.tight g
   have hKJ : Odd (Nat.card (K ⊓ rightConjugate K g : Subgroup G)) := h.tight.2 g h.g_not
   have hfac : (Nat.card K).factorization 2 = (Nat.card (rightConjugate K g)).factorization 2 := by
     rw [rightConjugate_card]
@@ -228,7 +230,7 @@ theorem NAConfig.thm3 (h : NAConfig G K R T g) : Thm3Conclusion K T (R ⊔ T) :=
     ⟨hT1, ⟨⟨hTK, hTKb, hT2⟩, isSylowOf_sup hR hT2 hTK hTR hTKb,
       isSylowOf_sup_inf_normalizer h.tight hJ hKJ hfac hT hT1 hR hTR⟩, hTP,
       inf_le_right,
-      (tightlyEmbedded_subgroupOf_iff (inf_le_right : P ≤ K ⊔ T)).mpr ⟨heven, htight⟩,
+      (StandardSubgroupAPI.tightlyEmbedded_subgroupOf_iff (inf_le_right : P ≤ K ⊔ T)).mpr ⟨heven, htight⟩,
       relIndex_sup_inf_normalizer_le h.tight hJ hKJ hfac hT hT1 hR hTR, hodd⟩
 
 

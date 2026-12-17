@@ -51,15 +51,6 @@ theorem centralizer_singleton_map_mulEquiv (φ : X ≃* X) (t : X) :
     rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
     simpa using hx.map φ.toMonoidHom
 
-theorem isDoubleCoverOfAlt_congr' {K K' : Type} [Group K] [Group K'] {n : ℕ} (e : K ≃* K')
-    (h : IsDoubleCoverOfAlt K n) : IsDoubleCoverOfAlt K' n := by
-  obtain ⟨hq, hc, ⟨e'⟩⟩ := h
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
-  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact hc
-  · exact ⟨(QuotientGroup.congr (center K) (center K') e (Subgroup.map_center_eq e)).symm.trans
-      e'⟩
-
 theorem IsAhatIntr.map_mulEquiv (φ : X ≃* X) {t : X} {L : Subgroup X} (h : IsAhatIntr X t L) :
     IsAhatIntr X (φ t) (L.map φ.toMonoidHom) := by
   obtain ⟨hLC, htL, hpc, n, hn, hcov⟩ := h
@@ -70,8 +61,8 @@ theorem IsAhatIntr.map_mulEquiv (φ : X ≃* X) {t : X} {L : Subgroup X} (h : Is
   · rw [hC]
     exact (isPComponent_subgroupOf_map_iff 2 φ.toMonoidHom φ.injective hLC).2 hpc
   · let ψ : ↥L ≃* ↥(L.map φ.toMonoidHom) := Subgroup.equivMapOfInjective L _ φ.injective
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv ψ
-    exact isDoubleCoverOfAlt_congr' f hcov
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr ψ
+    exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv f hcov
 
 theorem IsIntrinsicIn.map_mulEquiv (φ : X ≃* X) {H L : Subgroup X} {u : X}
     (h : IsIntrinsicIn X H L u) :
@@ -103,8 +94,8 @@ theorem K0_map_le (n : ℕ) (φ : X ≃* X) (H : Subgroup X) :
   · obtain ⟨u, hu⟩ := hL.1
     exact ⟨φ u, hu.map_mulEquiv φ⟩
   · let ψ : ↥L ≃* ↥(L.map φ.toMonoidHom) := Subgroup.equivMapOfInjective L _ φ.injective
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv ψ
-    exact isDoubleCoverOfAlt_congr' f hL.2
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr ψ
+    exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv f hL.2
 
 theorem K0_map (n : ℕ) (φ : X ≃* X) (H : Subgroup X) :
     (K0 X n H).map φ.toMonoidHom = K0 X n (H.map φ.toMonoidHom) := by

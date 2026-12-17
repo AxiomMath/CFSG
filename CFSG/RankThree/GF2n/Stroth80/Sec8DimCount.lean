@@ -5,17 +5,11 @@ public import Mathlib.Algebra.Algebra.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.RingTheory.Trace.Basic
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
-
-theorem sec8_dimCount_of_K_symm {K E : Type} [Field K] [CharP K 2] [AddCommGroup E] [Module K E]
-    (B : LinearMap.BilinForm K E) (halt : ∀ e, B e e = 0) (u v : E) : B u v = B v u := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : B (u + v) (u + v) = 0 := halt _
-  simp only [map_add, LinearMap.add_apply, halt u, halt v, add_zero, zero_add] at h1
-  linear_combination h1 - (B v u) * h2
 
 theorem sec8_dimCount_of_K_trace_sep {K : Type} [Field K] [Finite K] [Algebra (ZMod 2) K] (a : K)
     (ha : a ≠ 0) : ∃ c : K, Algebra.trace (ZMod 2) K (a * c) ≠ 0 := by

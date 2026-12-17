@@ -72,7 +72,7 @@ theorem r4_136Min_holds (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     rw [hb, Subgroup.mem_bot] at ht
     exact ht1 ht
   obtain ⟨Lbar, hC⟩ := h136 (Vtil V₀ V hV)
-    (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    (s15_LP_vtil_sq_eq_one V₀ V hV)
     (Mbar D.M V₀ V hV)
     (isKGroup_mbar D hV hMs)
     (fun _ hP hN h2 => s15_Kbar_eq_bot_of_normal_isPGroup D h.hyp125 hP hN h2)

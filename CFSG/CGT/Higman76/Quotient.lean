@@ -15,6 +15,8 @@ import CFSG.Goldschmidt75.Sec42Bender
 import CFSG.Walter.W67.W1Prop24B
 import CFSG.CharacterTheory.Wreathed.InvolutionInducedCharactersSupport
 import CFSG.CharacterTheory.Semidihedral.ParameterFiveGeneration
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,11 +25,6 @@ namespace CFSG.CGT.Higman76
 open Subgroup CFSG.Open CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSylowOf_coe_sylow (S : Sylow 2 G) :
-    CFSG.ABGLocalTools.IsSylowOf 2 (S : Subgroup G) ⊤ := by
-  rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right]
-  exact ⟨le_top, S.isPGroup, S.not_dvd_index⟩
 
 theorem isConj_of_quotient_isConj {O : Subgroup G} [O.Normal] (hOodd : Odd (Nat.card O))
     {x y : G} (hx : BenderSuzuki.PFAppendixIII.IsInvolution x)
@@ -56,7 +53,7 @@ theorem quotient_factorization_two (S : Sylow 2 G)
   let O : Subgroup G := CFSG.pPrimeCore 2 G
   have hOodd : Odd (Nat.card O) := by
     dsimp [O]
-    exact CFSG.Walter.W67.odd_card_pPrimeCore G
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   have hSidx0 : (S : Subgroup G).index ≠ 0 := by
     rw [Subgroup.index_eq_card]
     exact Nat.card_pos.ne'
@@ -67,7 +64,7 @@ theorem quotient_factorization_two (S : Sylow 2 G)
     rw [show (Nat.card (S : Subgroup G) * (S : Subgroup G).index).factorization 2 =
         (Nat.card (S : Subgroup G)).factorization 2 +
           ((S : Subgroup G).index).factorization 2 by
-      simpa only [Finsupp.add_apply] using hmul]
+      simpa only [add_apply] using hmul]
     rw [hScard, Nat.factorization_eq_zero_of_not_dvd S.not_dvd_index]
     norm_num [Nat.factorization]
   have hmul : Nat.card (G ⧸ O) * Nat.card O = Nat.card G := by
@@ -75,7 +72,7 @@ theorem quotient_factorization_two (S : Sylow 2 G)
     exact Subgroup.index_mul_card O
   have hmul2 : (Nat.card (G ⧸ O) * Nat.card O).factorization 2 =
       (Nat.card (G ⧸ O)).factorization 2 + (Nat.card O).factorization 2 := by
-    simpa only [Finsupp.add_apply] using
+    simpa only [add_apply] using
       congrArg (fun f : ℕ →₀ ℕ => f 2)
         (Nat.factorization_mul (Nat.card_pos.ne' : Nat.card (G ⧸ O) ≠ 0)
           (Nat.card_pos.ne' : Nat.card O ≠ 0))
@@ -246,7 +243,7 @@ theorem not_sylowOf_fourGroup (S : Sylow 2 G) {a b : G}
     rw [← hnconj]
     simpa using hnn
   obtain ⟨u, hu, v, hv, hnuv, ⟨k, huk⟩, hvodd⟩ :=
-    CFSG.LocalAnalysis.SteinbergBV.exists_two_pow_mul_odd_decomposition n⁻¹
+    exists_two_mul_odd n⁻¹
   have huS : u ∈ S := twoPart_mem_of_normalizer S hNnorm hu huk
   have huV : u ∈ fourGroup a b := by rw [← hSV]; exact huS
   have hua : u * a = a * u := hVea.comm huV (mem_fourGroup_left a b)
@@ -321,7 +318,7 @@ theorem not_quotient_psu3 (_S : Sylow 2 G) {a b : G}
   have hOodd : Odd (Nat.card O) := by
     have heq : O = CFSG.pPrimeCore 2 M := CFSG.Assembly.Dichotomy.oddCore_eq_pPrimeCore M
     rw [heq]
-    exact CFSG.Walter.W67.odd_card_pPrimeCore M
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore M
   have haM : a ∈ M := by rw [hMtop]; exact Subgroup.mem_top a
   have hzM : a * b ∈ M := by rw [hMtop]; exact Subgroup.mem_top (a * b)
   let aM : M := ⟨a, haM⟩
@@ -355,7 +352,7 @@ private theorem conj_class_twoGroup_quotient (S : Sylow 2 G) (O : Subgroup G) [O
   have hSmap_card : Nat.card ((S : Subgroup G).map f) = 8 := by
     have hOodd : Odd (Nat.card O) := by
       rw [hO]
-      exact CFSG.Walter.W67.odd_card_pPrimeCore G
+      exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
     have hcop : Nat.Coprime (Nat.card (S : Subgroup G)) (Nat.card O) := by
       rw [hScard]
       exact Nat.Coprime.pow_left 3 (Nat.coprime_two_left.mpr hOodd)
@@ -428,7 +425,7 @@ theorem not_psl2_quotient {a b : G}
   have hLN : L.Normal := hLn
   have hOodd : Odd (Nat.card O) := by
     dsimp [O]
-    exact CFSG.Walter.W67.odd_card_pPrimeCore G
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   let Q := G ⧸ O
   let f : G →* Q := QuotientGroup.mk' O
   have hfa : orderOf (f a) = 2 :=
@@ -437,9 +434,9 @@ theorem not_psl2_quotient {a b : G}
     CFSG.Wreathed.InvolutionInducedCharacters.orderOf_mk_eq_two O hOodd hzord
   have hfa_sq : f a ^ 2 = 1 := by rw [← hfa]; exact pow_orderOf_eq_one (f a)
   have hfz_sq : f (a * b) ^ 2 = 1 := by rw [← hfz]; exact pow_orderOf_eq_one (f (a * b))
-  have hfaL : f a ∈ L := CFSG.Goldschmidt75.mem_of_sq_eq_one_of_odd_index hLidx hfa_sq
+  have hfaL : f a ∈ L := mem_of_sq_eq_one_of_odd_index hLidx hfa_sq
   have hfzL : f (a * b) ∈ L :=
-    CFSG.Goldschmidt75.mem_of_sq_eq_one_of_odd_index hLidx hfz_sq
+    mem_of_sq_eq_one_of_odd_index hLidx hfz_sq
   have hgenQ : Subgroup.normalClosure ({f a} : Set Q) = ⊤ :=
     normalClosure_quotient_eq_top (O := O) hgen
   have hLtop : L = ⊤ := eq_top_of_mem_normalClosure_eq_top hfaL hgenQ
@@ -484,13 +481,13 @@ theorem pgl2_branch (S : Sylow 2 G) {a : G}
   have hLN : L.Normal := hLn
   have hOodd : Odd (Nat.card O) := by
     dsimp [O]
-    exact CFSG.Walter.W67.odd_card_pPrimeCore G
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   let Q := G ⧸ O
   let f : G →* Q := QuotientGroup.mk' O
   have hfa : orderOf (f a) = 2 :=
     CFSG.Wreathed.InvolutionInducedCharacters.orderOf_mk_eq_two O hOodd ha
   have hfa_sq : f a ^ 2 = 1 := by rw [← hfa]; exact pow_orderOf_eq_one (f a)
-  have hfaL : f a ∈ L := CFSG.Goldschmidt75.mem_of_sq_eq_one_of_odd_index hLidx hfa_sq
+  have hfaL : f a ∈ L := mem_of_sq_eq_one_of_odd_index hLidx hfa_sq
   have hgenQ : Subgroup.normalClosure ({f a} : Set Q) = ⊤ :=
     normalClosure_quotient_eq_top (O := O) hgen
   have hLtop : L = ⊤ := eq_top_of_mem_normalClosure_eq_top hfaL hgenQ

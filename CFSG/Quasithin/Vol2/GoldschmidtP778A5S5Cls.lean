@@ -3,16 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtP778A5S5
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
 namespace CFSG.Quasithin.E1.ThinA5
 
 open Equiv Equiv.Perm
-
-theorem isSwap_of_odd_involution :
-    ∀ x : Perm (Fin 5), x ^ 2 = 1 → Perm.sign x = -1 → ∃ a b : Fin 5, a ≠ b ∧ x = swap a b := by
-  decide +kernel
 
 theorem exists_conj_sA_of_odd_involution :
     ∀ x : Perm (Fin 5), x ^ 2 = 1 → Perm.sign x = -1 → ∃ g : Perm (Fin 5), g * x * g⁻¹ = sA := by
@@ -30,8 +27,8 @@ theorem exists_perm_four : ∀ a b c d : Fin 5, a ≠ b → a ≠ c → a ≠ d 
 theorem pair_conj (x y : Perm (Fin 5)) (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hxs : Perm.sign x = -1)
     (hys : Perm.sign y = -1) (hc : x * y = y * x) (hne : x ≠ y) :
     ∃ g : Perm (Fin 5), g * x * g⁻¹ = sA ∧ g * y * g⁻¹ = sB := by
-  obtain ⟨a, b, hab, rfl⟩ := isSwap_of_odd_involution x hx hxs
-  obtain ⟨c, d, hcd, rfl⟩ := isSwap_of_odd_involution y hy hys
+  obtain ⟨a, b, hab, rfl⟩ := inv_odd_isSwap x hx hxs
+  obtain ⟨c, d, hcd, rfl⟩ := inv_odd_isSwap y hy hys
   have hcomm : ∀ p : Fin 5, swap a b (swap c d p) = swap c d (swap a b p) := fun p => by
     simpa using congrArg (fun f : Perm (Fin 5) => f p) hc
   obtain ⟨h1, h2, h3, h4⟩ := disjoint_of_comm_swap a b c d hab hcd hcomm

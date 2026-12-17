@@ -5,6 +5,11 @@ public import CFSG.Walter.W67.Section6.Core65T
 public import CFSG.Walter.W67.Section6.Core65M
 public import CFSG.Walter.W67.Section6.Core65Q
 public import CFSG.Walter.W67.Section6.Fitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +79,7 @@ theorem prime_dvd_card_normalizer_Pstar {X : Subgroup G} (hPX : PP e u ≤ X) (h
     · have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
       have hyU : y ∈ Subgroup.normalizer ((Subgroup.zpowers u : Subgroup G) : Set G) := by
         rw [← hZ]
-        exact mem_normalizer_inf hyN (normalizer_le_normalizer_centralizer' X hyN)
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyN (normalizer_le_normalizer_centralizer' X hyN)
       have hmodU := Sec64.card_modEq_card_inf_centralizer (ℓ := ℓ) hyU hy1
       rw [h.card_U, h19] at hmodU
       have hdU : Nat.card ↥(Subgroup.zpowers u ⊓ Subgroup.centralizer ({y} : Set G)) ∣ 7 :=
@@ -98,14 +103,14 @@ theorem prime_dvd_card_normalizer_Pstar {X : Subgroup G} (hPX : PP e u ≤ X) (h
   · have h336 := (Nat.modEq_iff_dvd' (by norm_num)).mp hmod.symm
     norm_num at h336
     rcases eq_of_prime_dvd_mul_seven_pow (m := 48) (k := 1) hℓ (by simpa using h336)
-      (fun q hq hqd => eq_of_prime_dvd_48 hq hqd) with h' | h' | h'
+      (fun q hq hqd => prime_dvd_forty_eight hq hqd) with h' | h' | h'
     · exact h2 h'
     · exact h37.1 h'
     · exact h37.2 h'
   · have h294 := (Nat.modEq_iff_dvd' (by norm_num)).mp hmod.symm
     norm_num at h294
     rcases eq_of_prime_dvd_mul_seven_pow (m := 6) (k := 2) hℓ (by simpa using h294)
-      (fun q hq hqd => eq_of_prime_dvd_6 hq hqd) with h' | h' | h'
+      (fun q hq hqd => prime_dvd_six hq hqd) with h' | h' | h'
     · exact h2 h'
     · exact h37.1 h'
     · exact h37.2 h'
@@ -135,14 +140,14 @@ theorem commutator_mem_U_of_card {X : Subgroup G} (hPX : PP e u ≤ X)
     have hxu : x * u = u * x := Subgroup.mem_centralizer_singleton_iff.mp (hXu hx)
     constructor
     · intro hy
-      have := comm_of_mem_zpowers hxu hy
+      have := threeComm_cent hxu hy
       rw [this, mul_inv_cancel_right]
       exact hy
     · intro hy
       have hxy : x * y * x⁻¹ * x = x * y := by group
       have hyx : y = x⁻¹ * (x * y * x⁻¹) * x := by group
       rw [hyx]
-      have := comm_of_mem_zpowers (show x⁻¹ * u = u * x⁻¹ by
+      have := threeComm_cent (show x⁻¹ * u = u * x⁻¹ by
         calc x⁻¹ * u = x⁻¹ * (u * x) * x⁻¹ := by group
           _ = x⁻¹ * (x * u) * x⁻¹ := by rw [hxu]
           _ = u * x⁻¹ := by group) hy
@@ -170,7 +175,7 @@ theorem false_of_card_Pstar_eq {X : Subgroup G} (hPX : PP e u ≤ X) (hX7 : IsPG
   have hN := h.normalizer_eq_sup hX7 hρX hXρ (card_eq_of_le_of_card_eq Subgroup.le_normalizer hXc)
     (fun _ hℓ hd => h.prime_dvd_card_normalizer_Pstar hPX hX7 hXu h343 hℓ hd)
   have hUZ : X ≤ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup G) : Set G) := by
-    rw [Sec52.centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact hXu
   exact false_of_normalizer_eq_sup h.perfect hXc hX7 (U_le_P.trans hPX) hUZ
     (h.commutator_mem_U_of_card hPX hXu h343) h.ρ_pow_three hρX h.ρ_mem hN (hPX e_mem_P)
@@ -215,7 +220,7 @@ theorem false_of_card_Pstar_gt {X : Subgroup G} (hPX : PP e u ≤ X) (hX7 : IsPG
     rwa [← this]
   have hNM : NX ≤ Subgroup.normalizer (M : Set G) := by
     intro n hn
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     have hchar : MQ.Characteristic := inferInstance
     have hmem : conjAut hn y ∈ MQ := by
@@ -239,7 +244,7 @@ theorem false_of_card_Pstar_gt {X : Subgroup G} (hPX : PP e u ≤ X) (hX7 : IsPG
   have hXME : M ⊔ Subgroup.zpowers e = X := by
     have hle : M ⊔ Subgroup.zpowers e ≤ X := sup_le hMX (E_le_P.trans hPX)
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [card_sup_of_inf_eq_bot hEM hME, h.card_E]
+    rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hEM hME, h.card_E]
     have h1 := Subgroup.relIndex_mul_card (H := M) (K := X)
     rw [inf_of_le_left hMX, hidx] at h1
     rw [← h1, mul_comm]
@@ -248,7 +253,7 @@ theorem false_of_card_Pstar_gt {X : Subgroup G} (hPX : PP e u ≤ X) (hX7 : IsPG
     intro g hgM hge y hy
     rw [← hXME] at hy
     obtain ⟨m, hm, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer hEM).mp hy
-    have hga : g * a = a * g := comm_of_mem_zpowers hge ha
+    have hga : g * a = a * g := threeComm_cent hge ha
     have hgm : g * m * g⁻¹ ∈ M := (Subgroup.mem_normalizer_iff.mp hgM m).mp hm
     have hag : a * g⁻¹ = g⁻¹ * a := by
       calc a * g⁻¹ = g⁻¹ * (g * a) * g⁻¹ := by group

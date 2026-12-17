@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphismAut
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -50,13 +51,9 @@ variable (hι : Function.Injective ι) (ht : t ^ 2 = 1)
   (htι : ∀ v, t * ι v * t⁻¹ = ι (fieldInvolution J φ v))
 include hι ht htι
 
-omit hι htι in
-theorem inv_eq_self_of_sq : t⁻¹ = t :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two, ht])
-
 omit hι in
 theorem mul_eq_mul_fieldInvolution (v : V) : ι v * t = t * ι (fieldInvolution J φ v) := by
-  rw [← htι, inv_eq_self_of_sq ht, ← mul_assoc, ← mul_assoc, ← pow_two, ht, one_mul]
+  rw [← htι, inv_self_of_sq ht, ← mul_assoc, ← mul_assoc, ← pow_two, ht, one_mul]
 
 omit hι in
 theorem conj_mul_eq (v x : V) :
@@ -164,7 +161,7 @@ theorem mem_involutionCosetHull_iff (g : G) :
         rintro _ ⟨x, hx, rfl | rfl⟩
         · exact ⟨x⁻¹, U.inv_mem hx, Or.inl (map_inv ι x).symm⟩
         · refine ⟨x, hx, Or.inr ?_⟩
-          rw [mul_inv_rev, inv_eq_self_of_sq ht, ← map_inv, htx _ (U.inv_mem hx), inv_inv] }
+          rw [mul_inv_rev, inv_self_of_sq ht, ← map_inv, htx _ (U.inv_mem hx), inv_inv] }
   constructor
   · intro hg
     have hle : involutionCosetHull J φ ι t ≤ S := by

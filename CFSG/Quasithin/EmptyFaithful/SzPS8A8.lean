@@ -128,7 +128,7 @@ theorem false_of_model8 {K : Subgroup Perm8} (hK : K = alternatingGroup (Fin 8) 
     · rw [inf_top_eq]
       exact isSylowTwoOf_T8_top
   have hT' : IsSylowTwoOf ((T8 ⊓ K).map p4insporth_perm8Hom) (K.map p4insporth_perm8Hom) :=
-    isSylowTwoOf_map_of_injective p4insporth_perm8Hom_injective hT8K
+    GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective p4insporth_perm8Hom_injective hT8K
   obtain ⟨γ, hγ, hγT⟩ := exists_conj_eq_of_isSylowTwoOf hS' hT'
   obtain ⟨g, hgK, rfl⟩ := hγ
   have hnorm : ∀ n ∈ p4insporth_H8,
@@ -283,7 +283,7 @@ theorem false_of_concl5 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite 
     (hF0.map c ι hc).mono hHN'
   have hS'syl : IsSylowTwoOf (T0.map c.toMonoidHom) (K.map p4insporth_perm8Hom) := by
     rw [← hΓ'K]
-    exact isSylowTwoOf_map_of_injective c.injective S.sylow
+    exact GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective c.injective S.sylow
   have hv0 : ι v ≠ 0 := fun h0 => S.ne_zero (ι.injective (by rw [h0, map_zero]))
   have hfix : ∀ s ∈ T0.map c.toMonoidHom, s (ι v) = ι v := by
     rintro _ ⟨t, ht, rfl⟩

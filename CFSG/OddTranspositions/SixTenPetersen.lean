@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.SixTen
 public import CFSG.OddTranspositions.SixNineUnconditional
 public import CFSG.OddTranspositions.FaithfulBlocks
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -230,29 +231,6 @@ theorem swap_disjoint_commute_fin5 : ∀ a b c d : Fin 5,
 
 theorem exists_swap_not_commute_fin5 : ∀ a b : Fin 5, a ≠ b → ∃ c d : Fin 5, c ≠ d ∧
     swap a b * swap c d ≠ swap c d * swap a b := by decide
-
-theorem isSwap_of_mul_self_of_sign {σ : Perm (Fin 5)} (h2 : σ * σ = 1)
-    (hs : Perm.sign σ = -1) : σ.IsSwap := by
-  rw [← Perm.card_support_eq_two]
-  have hmem : ∀ n ∈ σ.cycleType, n = 2 := by
-    intro n hn
-    have h1 := Perm.dvd_of_mem_cycleType hn
-    have h2' : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
-    have h3 := Perm.two_le_of_mem_cycleType hn
-    have := Nat.le_of_dvd two_pos (h1.trans h2')
-    omega
-  have hrep := Multiset.eq_replicate_of_mem hmem
-  have hsum := Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ 5 := by simpa using σ.support.card_le_univ
-  rw [Perm.sign_of_cycleType] at hs
-  generalize hk : Multiset.card σ.cycleType = k at hrep hs
-  rw [hrep] at hsum hs
-  simp only [Multiset.sum_replicate, smul_eq_mul] at hsum hs
-  have hk2 : k ≤ 2 := by omega
-  interval_cases k
-  · exact absurd hs (by decide)
-  · omega
-  · exact absurd hs (by decide)
 
 theorem swap_ne_of_disjoint_fin5 : ∀ a b c d : Fin 5, a ≠ b →
     Disjoint ({a, b} : Finset (Fin 5)) {c, d} → swap a b ≠ swap c d := by decide
@@ -540,7 +518,7 @@ theorem eq_of_piG_eq (hS : IsS5Model D hC.alpha π) {θ₁ θ₂ : Set G}
 theorem mem_Dalpha_iff_disjoint (hS : IsS5Model D hC.alpha π) {θ₁ θ₂ : Set G}
     (h₁ : θ₁ ∈ Dalpha D hC.alpha) (h₂ : θ₂ ∈ Dalpha D hC.alpha) {u₁ u₂ : G} (hu₁ : u₁ ∈ θ₁)
     (hu₂ : u₂ ∈ θ₂) :
-    θ₂ ∈ Dalpha D θ₁ ↔ Disjoint (piG _ π u₁).support (piG _ π u₂).support := by
+    θ₂ ∈ Dalpha D θ₁ ↔ Disjoint (piG _ π u₁).supportFinset (piG _ π u₂).supportFinset := by
   have hD := hC.setup.oddT
   have hN := hC.setup.normal
   have hblock := hC.isBlock_alpha
@@ -548,7 +526,7 @@ theorem mem_Dalpha_iff_disjoint (hS : IsS5Model D hC.alpha π) {θ₁ θ₂ : Se
   have hu₂H : u₂ ∈ Halpha D hC.alpha := Subgroup.subset_closure ⟨θ₂, h₂, hu₂⟩
   obtain ⟨a, b, hab, hsw₁⟩ := piG_isSwap hC hS ⟨θ₁, h₁, hu₁⟩
   obtain ⟨c, d, hcd, hsw₂⟩ := piG_isSwap hC hS ⟨θ₂, h₂, hu₂⟩
-  rw [hsw₁, hsw₂, Perm.support_swap hab, Perm.support_swap hcd]
+  rw [hsw₁, hsw₂, Perm.supportFinset_swap hab, Perm.supportFinset_swap hcd]
   constructor
   · intro h
     have hpc := piG_commute (π := π) hu₁H hu₂H (h.2.2.2 u₁ hu₁ u₂ hu₂)
@@ -575,20 +553,20 @@ theorem petersenAt_of_S5 (hS : IsS5Model D hC.alpha π) : PetersenAt D hC.alpha 
   classical
   have hblock := hC.isBlock_alpha
   let Φ : Set G → Pair5 := fun θ =>
-    if h : ∃ u ∈ θ, (piG _ π u).support.card = 2 then
-      ⟨(piG _ π h.choose).support, h.choose_spec.2⟩ else ⟨{0, 1}, by decide⟩
-  have hΦ : ∀ θ ∈ Dalpha D hC.alpha, ∀ u ∈ θ, (Φ θ).1 = (piG _ π u).support := by
+    if h : ∃ u ∈ θ, (piG _ π u).supportFinset.card = 2 then
+      ⟨(piG _ π h.choose).supportFinset, h.choose_spec.2⟩ else ⟨{0, 1}, by decide⟩
+  have hΦ : ∀ θ ∈ Dalpha D hC.alpha, ∀ u ∈ θ, (Φ θ).1 = (piG _ π u).supportFinset := by
     intro θ hθ u hu
-    have hex : ∃ u ∈ θ, (piG _ π u).support.card = 2 :=
-      ⟨u, hu, Perm.card_support_eq_two.mpr (piG_isSwap hC hS ⟨θ, hθ, hu⟩)⟩
+    have hex : ∃ u ∈ θ, (piG _ π u).supportFinset.card = 2 :=
+      ⟨u, hu, Perm.card_supportFinset_eq_two.mpr (piG_isSwap hC hS ⟨θ, hθ, hu⟩)⟩
     dsimp only [Φ]
     rw [dite_eq_left hex]
-    exact congrArg Perm.support (piG_eq_of_mem_block hC hS hθ hex.choose_spec.1 hu)
+    exact congrArg Perm.supportFinset (piG_eq_of_mem_block hC hS hθ hex.choose_spec.1 hu)
   refine petersenAt_of_model Φ ?_ ?_ ?_
   · rintro ⟨p, hp⟩
     obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.mp hp
     obtain ⟨u, ⟨θ, hθ, hu⟩, hsw⟩ := exists_mem_piG_eq hC hS a b hab
-    exact ⟨θ, hθ, Subtype.ext (by rw [hΦ θ hθ u hu, hsw, Perm.support_swap hab])⟩
+    exact ⟨θ, hθ, Subtype.ext (by rw [hΦ θ hθ u hu, hsw, Perm.supportFinset_swap hab])⟩
   · intro θ₁ h₁ θ₂ h₂ heq
     obtain ⟨u₁, hu₁⟩ := blockClass_nonempty hblock.nonempty h₁.1
     obtain ⟨u₂, hu₂⟩ := blockClass_nonempty hblock.nonempty h₂.1
@@ -596,7 +574,7 @@ theorem petersenAt_of_S5 (hS : IsS5Model D hC.alpha π) : PetersenAt D hC.alpha 
     rw [hΦ θ₁ h₁ u₁ hu₁, hΦ θ₂ h₂ u₂ hu₂] at h
     obtain ⟨a, b, hab, hsw₁⟩ := piG_isSwap hC hS ⟨θ₁, h₁, hu₁⟩
     obtain ⟨c, d, hcd, hsw₂⟩ := piG_isSwap hC hS ⟨θ₂, h₂, hu₂⟩
-    rw [hsw₁, hsw₂, Perm.support_swap hab, Perm.support_swap hcd] at h
+    rw [hsw₁, hsw₂, Perm.supportFinset_swap hab, Perm.supportFinset_swap hcd] at h
     exact eq_of_piG_eq hC hS h₁ h₂ hu₁ hu₂
       (by rw [hsw₁, hsw₂]; exact swap_eq_of_pair_eq_fin5 a b c d hab hcd h)
   · intro θ₁ h₁ θ₂ h₂

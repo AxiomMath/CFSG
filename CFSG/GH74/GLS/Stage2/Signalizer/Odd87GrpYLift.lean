@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpComp
 public import CFSG.GH74.GLS.Stage2.Local.Concl
 import CFSG.GH74.GLS.IVK.L2.Lemma113
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,13 +18,6 @@ section Abstract
 
 variable {Q : Type} [Group Q]
 
-private theorem eq_one_of_mem_odd_of_pow_two_pow [Finite Q] {N : Subgroup Q} (hodd : Odd (Nat.card N)) {n : Q}
-    (hn : n ∈ N) {k : ℕ} (hk : n ^ (2 ^ k) = 1) : n = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card N) := (Nat.coprime_two_left.mpr hodd).pow_left k
-  exact orderOf_eq_one_iff.mp
-    ((Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hk) hcop).eq_one_of_dvd
-      (Subgroup.orderOf_dvd_natCard N hn))
-
 private theorem eq_of_orderOf_two_of_mulEquiv_sl2 {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     {X : Type} [Group X] (e : X ≃* IVK.SL2 F) {t₁ t₂ : X} (h₁ : orderOf t₁ = 2) (h₂ : orderOf t₂ = 2) :
     t₁ = t₂ := by
@@ -33,7 +28,7 @@ private theorem eq_of_orderOf_two_of_mulEquiv_sl2 {F : Type} [Field F] [Finite F
       ((φ t : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = -1 := by
     intro t ht
     have hord : orderOf (φ t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
-    refine CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ ?_ ?_
+    refine SL2_coe_eq_neg_one_of_sq h2 _ ?_ ?_
     · have := pow_orderOf_eq_one (φ t)
       rwa [hord] at this
     · intro h1
@@ -74,7 +69,7 @@ private theorem exists_lift_order_four [Finite Q] (N : Subgroup Q) [N.Normal] (h
       one_pow]
   have hk : ((q₀ ^ r) ^ 4) ^ (2 ^ k) = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, ← hord, pow_orderOf_eq_one, one_pow]
-  exact ⟨q₀ ^ r, r, hr, hmk, hx4, eq_one_of_mem_odd_of_pow_two_pow hodd hmem hk⟩
+  exact ⟨q₀ ^ r, r, hr, hmk, hx4, ggEq_one_of_mem_odd hodd hmem hk⟩
 
 private theorem exists_inverted_lift_abstract [Finite Q] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (h3 : 3 < Nat.card F) (N : Subgroup Q) [N.Normal] (hNodd : Odd (Nat.card N)) (hNc : N ≤ center Q)
@@ -109,7 +104,7 @@ private theorem exists_inverted_lift_abstract [Finite Q] {F : Type} [Field F] [F
       have h1 : (c y₀) ^ 4 = 1 := by rw [← map_pow, hy₀pow, map_one]
       rw [hcy', hcomm.mul_pow, inv_pow, hy₀pow, inv_one, mul_one] at h1
       simpa using h1
-    have : c y₀ * y₀ = 1 := eq_one_of_mem_odd_of_pow_two_pow hNodd hn hn4
+    have : c y₀ * y₀ = 1 := ggEq_one_of_mem_odd hNodd hn hn4
     rw [hcy', this, one_mul]
   have hsq : ((y₀ * y₀ : Q) : Q ⧸ N) = (y₀ : Q ⧸ N) ^ 2 := by
     rw [QuotientGroup.mk_mul, pow_two]
@@ -146,15 +141,6 @@ theorem pPrimeCore_le_center_comp {J : Subgroup A} (hJ : IsQuasisimple ↥J) : p
   · show Odd (Nat.card ((pPrimeCore 2 ↥J).map J.subtype))
     rw [Subgroup.card_map_of_injective J.subtype_injective]
     exact hodd
-
-private theorem eq_one_or_eq_of_mem_zpowers_sq {B : Type} [Group B] {s g : B} (hs : s * s = 1)
-    (hg : g ∈ zpowers s) : g = 1 ∨ g = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, zpow_two, hs, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hs, one_zpow, one_mul]
 
 private def conjOfNormalizer (J : Subgroup A) {z : A} (hz : z ∈ normalizer (J : Set A)) : ↥J ≃* ↥J where
   toFun q := ⟨z * q * z⁻¹, (Subgroup.mem_normalizer_iff.mp hz q).mp q.2⟩
@@ -202,7 +188,7 @@ theorem exists_inverted_lift {J : Subgroup A} {z : A} (hJ : IsComponent J) (hzJ 
       exact congrArg Subtype.val this
     have hle : ⁅J, zpowers s⁆ ≤ centralizer (J : Set A) := by
       refine Subgroup.commutator_le.mpr fun g₁ hg₁ g₂ hg₂ => ?_
-      rcases eq_one_or_eq_of_mem_zpowers_sq hs2 hg₂ with rfl | rfl
+      rcases OddStandard.SmallF3.Omega.mem_zpowers_two hs2 hg₂ with rfl | rfl
       · simp
       · exact hcentr g₁ hg₁
     have hbot : ⁅J, zpowers s⁆ = ⊥ :=

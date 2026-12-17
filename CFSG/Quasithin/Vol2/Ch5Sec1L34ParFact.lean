@@ -38,15 +38,6 @@ theorem exists_mulEquiv_sylow_eq {X : Type} [Group X] [Finite X] (hX : LieModel 
   · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
     exact ⟨y, hy, rfl⟩
 
-theorem map_map_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (α : MulAut X)
-    (H : Subgroup X) :
-    (H.map α.toMonoidHom).map e.toMonoidHom =
-      (H.map e.toMonoidHom).map (MulAut.congr e α).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem l34ParabolicFact : L34ParabolicFact := by
   intro X _ _ hX S₀ hS
   obtain ⟨k, _, hk, e, he⟩ := exists_mulEquiv_sylow_eq hX hS
@@ -99,9 +90,9 @@ theorem l34ParabolicFact : L34ParabolicFact := by
     have hord : orderOf α' = orderOf α :=
       orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α
     have hU : (projUnitriangular 3 k).map α'.toMonoidHom = projUnitriangular 3 k := by
-      rw [← he, ← map_map_congr, hαS]
+      rw [← he, ← StandardType.RCKRP.irgOP_map_map_congr, hαS]
     have hR := KGL34P.map_radP_of_odd hk (hord ▸ hα) hU
-    have h2 := map_map_congr e.symm α' (KGL34P.radP (k := k))
+    have h2 := StandardType.RCKRP.irgOP_map_map_congr e.symm α' (KGL34P.radP (k := k))
     rw [hR] at h2
     have h3 : MulAut.congr e.symm α' = α := by
       ext x
@@ -129,7 +120,7 @@ theorem l34TwoAutFact : L34TwoAutFact := by
       ← Subgroup.map_equiv_normalizer_eq]
     exact ⟨b, hb, rfl⟩
   obtain ⟨x', hx'U, hx'⟩ := KGL34P.eq_conj_of_twoAut hk (α := c α) (δ := c δ)
-    ⟨m, by rw [← map_pow, hm, map_one]⟩ (by rw [← he, ← map_map_congr, hαS])
+    ⟨m, by rw [← map_pow, hm, map_one]⟩ (by rw [← he, ← StandardType.RCKRP.irgOP_map_map_congr, hαS])
     (by rw [← map_pow, hδ3, map_one])
     (by
       rintro ⟨y, hy⟩

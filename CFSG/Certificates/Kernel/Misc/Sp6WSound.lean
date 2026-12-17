@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Misc.Sp6NSound
 public import CFSG.Certificates.Kernel.Misc.G22RSound
 public import CFSG.Quasithin.H13.L32NKGSp6Wit
 public import Certificates.Data.Kernel.Misc.Sp6W
+import Certificates.Kernel.Misc.G22W.Final
 
 public section
 
@@ -376,7 +377,7 @@ theorem witCheck_of {N Z W : ℕ → ℕ} {m nz : ℕ}
       simp [this]
   have hSlen : S.length = 12096 + 42 * m := by
     have hC : ∀ t, (C t).length = 42 := fun t => by simp [C, n0List_length]
-    simp only [S, List.length_append, List.length_flatMap, hC, Certificates.certificate7102.1]
+    simp only [S, List.length_append, List.length_flatMap, hC, KD.G22W.cert7102_ok.1]
     simp [List.sum_replicate, List.map_const', mul_comm]
   have hcount := countP_add_le (spLeaves_nodup 64) hSnd hSL hSQ
   rw [CFSG.KC.Sp6N.spLeaves_length, hSlen, hm] at hcount

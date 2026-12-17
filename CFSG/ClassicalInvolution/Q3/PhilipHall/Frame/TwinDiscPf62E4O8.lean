@@ -1,8 +1,11 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
-public import Certificates.Certificate393005
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckB
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import Certificates.Kernel.OmegaEight.E4O8TwinsGlue
+import Certificates.Kernel.OmegaEight.Quat125Cert
+public import Certificates.Data.E4O8TwoTwins
 
 public section
 
@@ -48,7 +51,7 @@ theorem twin3_facts :
     conjSub (E4O8.wsP.getD 3 1) E4O8.K0 ≠ E4O8.K0 ∧
       conjSub (E4O8.wsP.getD 3 1) E4O8.K0 ≤ Subgroup.normalizer (E4O8.K0 : Set _) ∧
       conjSub (E4O8.wsP.getD 1 1) E4O8.K0 ≠ conjSub (E4O8.wsP.getD 3 1) E4O8.K0 := by
-  have h : Certificates.E4O8TwoTwins.check () = true := Certificates.certificate393005
+  have h : Certificates.E4O8TwoTwins.check () = true := CertificateChecks.KernelO8.e4_two_twins
   simp only [Certificates.E4O8TwoTwins.check, ← wsA_getD, Bool.and_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨he, hn⟩ := h
@@ -56,12 +59,12 @@ theorem twin3_facts :
   have hw3 := E4A.rep_getD E4O8.forall₂_ws 3
   rw [E4A.edgeCheckA_eq E4O8.forall₂_L0 E4O8.u0_spec.1 E4O8.v0_spec.1 hw3] at he
   rw [E4A.normsA_eq E4O8.forall₂_L0 E4O8.u0_spec.1 E4O8.v0_spec.1
-    (rep_compA (E4A.rep_inv hw1) hw3)] at hn
-  obtain ⟨hne, hle⟩ := E4C.edge_of_edgeCheck E4O8.mem_K0_iff he
+    (rep_compA (KS.Raw.rep_invCand hw1) hw3)] at hn
+  obtain ⟨hne, hle⟩ := E4C.edge_of_edgeCheck CertificateChecks.KernelO8.Q125.q125c_K0_iff he
   refine ⟨hne, hle, fun heq => ?_⟩
   have h1 : conjSub ((E4O8.wsP.getD 1 1)⁻¹ * E4O8.wsP.getD 3 1) E4O8.K0 = E4O8.K0 := by
     rw [conjSub_mul, ← heq, conjSub_inv_conjSub]
-  rw [E4C.norms_of_conjSub_eq E4O8.mem_K0_iff h1] at hn
+  rw [E4C.norms_of_conjSub_eq CertificateChecks.KernelO8.Q125.q125c_K0_iff h1] at hn
   exact Bool.noConfusion hn
 
 theorem two_twins_of_emb

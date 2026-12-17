@@ -8,6 +8,7 @@ public import CFSG.LieType.Steinberg.CentralExt.TrialityCoprime
 public import CFSG.ClassicalInvolution.Orders.Twisted
 import CFSG.RankThree.PartTwo.Census.Carrier.G2Prime
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.TwistedD4 CFSG.LieType.CurtisTits CFSG.LieType.HighestRoot
@@ -169,7 +170,7 @@ theorem nonempty_derivedCentralQuotient_equiv_twistedGroup [Finite K] {q : ℕ} 
     (hK : Nat.card K = q ^ 3) (hσq : ∀ c, σ c = c ^ q) :
     Nonempty (DerivedCentralQuotient (twistedFixedGroup .D4 K σ) ≃* twistedGroup σ) := by
   let eD := twistedGroupEquivDerived σ hq hK hσq
-  have hZ := CFSG.SectionRank.center_eq_bot_of_mulEquiv' eD
+  have hZ := center_eq_bot_congr eD
     (CFSG.LieType.Steinberg.CentralExt.TrialityClosed.twistedGroup_center_eq_bot_of_card hq hK hσq)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans eD.symm)⟩
 

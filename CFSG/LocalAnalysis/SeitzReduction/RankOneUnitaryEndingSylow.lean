@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingSylowAut
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEnding
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -45,20 +46,20 @@ theorem mem_centralizer_of_mem_normalizer
     x ∈ centralizer (R₂ : Set G) := by
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   obtain ⟨hCA₁, hCA₂, hna₁, hna₂⟩ :=
     hU.product_facts_of_card_sylow h hS2 hR hY hinf hcomm ht₁ ht₂
   obtain ⟨hne, -, hdich⟩ := map_conj_eq_or_eq hY hinf hcomm hCA₁ hCA₂ hna₁ hna₂ htt htU ht₁ ht₂
   have hxM₂ : x ∈ normalizer ((U₁ ⊓ centralizer (Y₁ : Set G) : Subgroup G) : Set G) := by
     rcases hdich x hxU with ⟨-, h2⟩ | ⟨h1, -⟩
-    · exact mem_normalizer_iff_map_conj_eq'.mpr h2
-    · exact absurd ((mem_normalizer_iff_map_conj_eq'.mp hxM).symm.trans h1) hne
+    · exact mem_normalizer_iff_map.mpr h2
+    · exact absurd ((mem_normalizer_iff_map.mp hxM).symm.trans h1) hne
   obtain ⟨E, _, _, _, σ, hEcard, hσq, hFcard, u, v, hc, -⟩ :=
     h.exists_rootCoords_of_card_sylow hS2
   have hCt : ∀ y ∈ U₁, y * t = t * y → y ∈ szT₁ L T :=
     fun y hy hyt => hU.mem_szT₁_of_commute hR hy hyt
   have hT₁ : ∀ y ∈ szT₁ L T, y ∈ U₁ ∧ y * t = t * y :=
-    fun y hy => ⟨hU.le (mem_sup_left hy), hR.t_comm y hy⟩
+    fun y hy => ⟨hU.le (Subgroup.mem_sup_left hy), hR.t_comm y hy⟩
   have hY' : Y₂ ⊔ Y₁ = U₁ := by rw [sup_comm]; exact hY
   have hinf' : Y₂ ⊓ Y₁ = ⊥ := by rw [inf_comm]; exact hinf
   have hcomm' : ∀ a ∈ Y₂, ∀ b ∈ Y₁, a * b = b * a := fun a ha b hb => (hcomm b hb a ha).symm
@@ -114,7 +115,7 @@ theorem u3EndingSylowInput_of_normalizer
   have hU := hD.u1
   obtain ⟨S, hSN⟩ := hN G L f t T R₂ U₁ s v Y₁ Y₂ hD hvT hv2 hvS hsv hY hinf hcomm ht₁ ht₂
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have htP : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h.inv, pow_one])
   obtain ⟨S', htS', hS'N⟩ :=

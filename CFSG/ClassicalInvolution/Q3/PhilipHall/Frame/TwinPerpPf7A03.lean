@@ -24,13 +24,6 @@ open CFSG.ClassicalInvolution.Asc77.T7E
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
-theorem inf_W_conj_of_img (c : Q3.Q3CL.Thompson.Ctx Ω W) {m : G}
-    (hm : m ∈ Subgroup.normalizer (W : Set G)) (σ ρ₀ : Thompson.Rep Ω W)
-    (h : σ.img = Thompson.piG W m * ρ₀.img * (Thompson.piG W m)⁻¹) :
-    σ.K ⊓ W = conjSub m (ρ₀.K ⊓ W) := by
-  have hK : σ.K = conjSub m ρ₀.K :=
-    c.K_eq_of_img_eq σ (T7D.conjRep c.hΩ hm ρ₀) (by rw [T7D.conjRep_img]; exact h)
-  rw [hK, conjSub_inf_W hm]
 namespace Frame4
 open CFSG.ClassicalInvolution.Asc77.T7E.Frame4
 
@@ -138,14 +131,14 @@ theorem W_le_closure (c : Q3.Q3CL.Thompson.Ctx Ω W) (F : Frame4 Ω W)
         show σ.img = F.ρ.img * F.ρ₃.img * F.ρ.img⁻¹
         rw [hinv]
         exact e1
-      rw [inf_W_conj_of_img c F.ρ.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers', r₃]
+      rw [Q3.Q3T8.Asc77.T7E.inf_W_conj_of_img c F.ρ.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers, r₃]
       exact Subgroup.zpowers_le.mpr (Wc.mul_mem hx₃ hx₁)
     · have e1 : σ.img = F.ρ'.img * F.ρ₃.img * F.ρ'.img := congrArg Subtype.val h
       have hval : σ.img = Thompson.piG W F.ρ'.r * F.ρ₃.img * (Thompson.piG W F.ρ'.r)⁻¹ := by
         show σ.img = F.ρ'.img * F.ρ₃.img * F.ρ'.img⁻¹
         rw [hinv]
         exact e1
-      rw [inf_W_conj_of_img c F.ρ'.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers', t₃]
+      rw [Q3.Q3T8.Asc77.T7E.inf_W_conj_of_img c F.ρ'.r_mem_normalizer σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers, t₃]
       exact Subgroup.zpowers_le.mpr (Wc.mul_mem hx₃ hx₂)
     · have e1 : σ.img = F.ρ.img * F.ρ'.img * F.ρ₃.img * F.ρ'.img * F.ρ.img :=
         congrArg Subtype.val h
@@ -157,7 +150,7 @@ theorem W_le_closure (c : Q3.Q3CL.Thompson.Ctx Ω W) (F : Frame4 Ω W)
           (Thompson.piG W (F.ρ.r * F.ρ'.r))⁻¹ := by
         rw [hpm, mul_inv_rev, hinv, hinv, e1]
         simp only [mul_assoc]
-      rw [inf_W_conj_of_img c hm σ F.ρ₃ hval, hKW, ← h₃, conjSub_zpowers']
+      rw [Q3.Q3T8.Asc77.T7E.inf_W_conj_of_img c hm σ F.ρ₃ hval, hKW, ← h₃, ExactLayer.conjSub_zpowers]
       have : (F.ρ.r * F.ρ'.r) * x₃ * (F.ρ.r * F.ρ'.r)⁻¹ = x₃ * x₁ * x₂ := by
         calc (F.ρ.r * F.ρ'.r) * x₃ * (F.ρ.r * F.ρ'.r)⁻¹
             = F.ρ.r * (F.ρ'.r * x₃ * F.ρ'.r⁻¹) * F.ρ.r⁻¹ := by group

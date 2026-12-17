@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4OutC
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAProj
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Odd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvBlock
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,12 +63,12 @@ theorem kaL4B3_exists_frame (hK : ringChar F ≠ 2) {B : GL (Fin 4) F} (hB : B *
   have hDd : (D : Matrix (Fin 4) (Fin 4) F) = kaL4B3Mat F := by
     rw [hD, kaL4B3Mat]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, h3, map_smul, Module.Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, h3, map_smul, Module.Basis.repr_self,
+      smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   refine ⟨P, ?_⟩
   have hDe : D = kaL4B3GL F := Units.ext hDd
   rw [← hDe, ← hPD]
@@ -285,13 +286,13 @@ theorem kaL4B3_normalizes (h2 : (2 : F) ≠ 0) :
 
 theorem kaL4B3_perfect : ⁅(kaL4B3Phi F).range, (kaL4B3Phi F).range⁆ = (kaL4B3Phi F).range := by
   have hP : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
     Group.isPerfect_def.mp hP]
 
 theorem kaL4B3_quasisimple : CFSG.IsQuasisimple SL(3, F) := by
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3) (by omega) (Or.inl le_rfl)
   refine ⟨hperf, hsimple, ?_⟩
@@ -480,11 +481,6 @@ theorem kaL4B3_main [Finite F] (hodd : ringChar F ≠ 2) : KAAll (conjAut 4 F (k
   · intro p _ _ X _ hXR hXc
     exact kaL4B3_cyc hodd X hXR hXc
 
-theorem kaL4B3_congr_eq_mul {Y : Type} [Group Y] (e α : MulAut Y) :
-    MulAut.congr e α = e * α * e⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 end Main
 
 theorem kaL4B3_thm : KAL4B3 := by
@@ -494,7 +490,7 @@ theorem kaL4B3_thm : KAL4B3 := by
     (kaL4B3_main hodd)
   have key : MulAut.congr (conjAut 4 F P : projectiveSL 4 F ≃* projectiveSL 4 F)
       (conjAut 4 F (kaL4B3GL F)) = conjAut 4 F (P * kaL4B3GL F * P⁻¹) := by
-    rw [kaL4B3_congr_eq_mul, map_mul, map_mul, map_inv]
+    rw [congr_self_eq, map_mul, map_mul, map_inv]
   rwa [key] at h'
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

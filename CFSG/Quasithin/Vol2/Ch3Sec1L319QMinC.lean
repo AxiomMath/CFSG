@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3y319
 public import CFSG.Quasithin.Vol2.Ch3Sec1Lem319Aux
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -23,12 +25,6 @@ section Counting
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem qMinC_relIndex_mul_card {K N : Subgroup G} (h : K ≤ N) :
-    K.relIndex N * Nat.card K = Nat.card N := by
-  have e := Subgroup.relIndex_mul_card K N
-  rwa [inf_eq_left.mpr h] at e
-
-omit [Finite G] in
 private theorem qMinC_secRank_eq (N L : Subgroup G) :
     secRank N L = padicValNat 2 (L.relIndex N) := rfl
 
@@ -47,8 +43,8 @@ theorem Hyp319.qMin_le_of_concl (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M�
   have e1 : 2 * secRank A (A ⊓ pCoreOf 2 H) =
       secRank (conjClosure V H) (conjClosure V H ⊓ Subgroup.centralizer (A : Set G)) := by
     have hr := qMinC_relIndex_eq_sq
-      (qMinC_relIndex_mul_card (inf_le_left : conjClosure V H ⊓ Subgroup.centralizer (A : Set G) ≤ conjClosure V H))
-      (qMinC_relIndex_mul_card (inf_le_left : A ⊓ pCoreOf 2 H ≤ A)) (hconcl.count_one A hA)
+      (relIndex_mul_card_of_le (inf_le_left : conjClosure V H ⊓ Subgroup.centralizer (A : Set G) ≤ conjClosure V H))
+      (relIndex_mul_card_of_le (inf_le_left : A ⊓ pCoreOf 2 H ≤ A)) (hconcl.count_one A hA)
       Nat.card_pos Nat.card_pos
     rw [qMinC_secRank_eq A, qMinC_secRank_eq (conjClosure V H), hr]
     simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
@@ -61,15 +57,15 @@ theorem Hyp319.qMin_le_of_concl (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M�
           Nat.card (conjClosure V H) :=
       (hconcl.count_two A hA).symm.trans (mul_comm _ _)
     have hr := qMinC_relIndex_eq_sq
-      (qMinC_relIndex_mul_card (inf_le_left : conjClosure V H ⊓ Subgroup.centralizer (A : Set G) ≤ conjClosure V H))
-      (qMinC_relIndex_mul_card (inf_le_left :
+      (relIndex_mul_card_of_le (inf_le_left : conjClosure V H ⊓ Subgroup.centralizer (A : Set G) ≤ conjClosure V H))
+      (relIndex_mul_card_of_le (inf_le_left :
         A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjClosure V H : Set G) ≤ A ⊓ pCoreOf 2 H))
       hc2 Nat.card_pos Nat.card_pos
     rw [qMinC_secRank_eq (conjClosure V H), qMinC_secRank_eq (A ⊓ pCoreOf 2 H), hr]
     simp only [Nat.padicValNat_def, Nat.multiplicity_pow]
   have hBA : A ⊓ pCoreOf 2 H ≤ A := inf_le_left
   have h1 : 1 ≤ secRank A (A ⊓ pCoreOf 2 H) :=
-    one_le_secRank_of_not_le (B6.isPGroup_of_isElemAbelian hAel)
+    one_le_secRank_of_not_le (G92.isPGroup_two_of_elem hAel)
       fun hle => hA.not_le hRT (hle.trans inf_le_right)
   have h2 : secRank (A ⊓ pCoreOf 2 H)
       (A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjClosure V H : Set G)) =
@@ -86,10 +82,10 @@ theorem Hyp319.qMin_le_of_concl (hT : quasithinIsSylowTwo T) (h : Hyp319 T M M�
       2 * secRank (A ⊓ pCoreOf 2 H)
         (A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjSubgroup V g : Set G)) := by
     have hr := qMinC_relIndex_eq_sq
-      (qMinC_relIndex_mul_card (inf_le_left :
+      (relIndex_mul_card_of_le (inf_le_left :
         conjSubgroup V g ⊓ Subgroup.centralizer ((A ⊓ pCoreOf 2 H : Subgroup G) : Set G) ≤
           conjSubgroup V g))
-      (qMinC_relIndex_mul_card (inf_le_left :
+      (relIndex_mul_card_of_le (inf_le_left :
         A ⊓ pCoreOf 2 H ⊓ Subgroup.centralizer (conjSubgroup V g : Set G) ≤ A ⊓ pCoreOf 2 H))
       (hconcl.count_three A hA g hgH hg') Nat.card_pos Nat.card_pos
     rw [qMinC_secRank_eq (conjSubgroup V g), qMinC_secRank_eq (A ⊓ pCoreOf 2 H), hr]

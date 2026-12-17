@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelPointStructureBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootSylow
 public import CFSG.StronglyEmbedded.BenderBorelTransport
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -14,16 +15,6 @@ open scoped LinearAlgebra.Projectivization MatrixGroups
 universe u
 
 variable {K : Type u} [Field K] [Finite K]
-
-theorem charP_two_of_card {f : ℕ} (hcard : Nat.card K = 2 ^ f) : CharP K 2 := by
-  let : Fintype K := Fintype.ofFinite K
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (by simpa only [Nat.card_eq_fintype_card] using hcard)
-
-omit [Finite K] in
-theorem infinity_ne_zero : psl2ProjectiveInfinity K ≠ psl2ProjectiveZero K := by
-  intro h
-  exact psl2AffinePoint_ne_infinity (0 : K) (by rw [psl2AffinePoint_zero]; exact h.symm)
 
 theorem exists_sylow_eq_rootGroup {f : ℕ} (hcard : Nat.card K = 2 ^ f) :
     ∃ S : Sylow 2 (PSL2MatrixGroup K), (S : Subgroup (PSL2MatrixGroup K)) =
@@ -43,7 +34,7 @@ theorem rootGroup_isElemAbelian [CharP K 2] :
 
 theorem twoRank_eq {f : ℕ} (hcard : Nat.card K = 2 ^ f) :
     CFSG.Open.twoRank (PSL2MatrixGroup K) = f := by
-  let : CharP K 2 := charP_two_of_card hcard
+  let : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := exists_sylow_eq_rootGroup hcard
   have hScard : Nat.card S = 2 ^ f := by
@@ -79,10 +70,10 @@ theorem psl2Borel_stronglyEmbedded {f : ℕ} (hcard : Nat.card K = 2 ^ f) :
     exact psl2UpperUnipotent_normalizer_eq_borel K
   have hmove : ∃ g : PSL2MatrixGroup K,
       g • psl2ProjectiveInfinity K ≠ psl2ProjectiveInfinity K :=
-    ⟨standardSwap K, by rw [standardSwap_smul_infinity]; exact infinity_ne_zero.symm⟩
+    ⟨standardSwap K, by rw [standardSwap_smul_infinity]; exact QuasithinUnique.Setup.SL2Modules.infinity_ne_zero.symm⟩
   have heven : Even (Nat.card (S : Subgroup (PSL2MatrixGroup K))) := by
     rw [hS, psl2UpperUnipotentSubgroup_card, hcard]
-    exact (Nat.even_pow' (BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero
+    exact (Nat.even_pow' (Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero
       hcard)).mpr even_two
   have hregS : ∀ b c : ℙ K (Fin 2 → K), b ≠ psl2ProjectiveInfinity K →
       c ≠ psl2ProjectiveInfinity K → ∃! s : S, (s : PSL2MatrixGroup K) • b = c := by
@@ -126,7 +117,7 @@ theorem linear_rank_one_point_structure (f : ℕ) (hf : 2 ≤ f) (hcard : Nat.ca
     (orderOf (standardSwap K) = 2 ∧
       standardSwap K • psl2ProjectiveInfinity K = psl2ProjectiveZero K ∧
       standardSwap K • psl2ProjectiveZero K = psl2ProjectiveInfinity K) := by
-  let : CharP K 2 := charP_two_of_card hcard
+  let : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   refine ⟨smul_eq_toLin, psl2_projectiveLine_two_pretransitive K,
     Projectivization.card_of_finrank_two K (Fin 2 → K) (by simp),
     psl2UpperUnipotent_le_borel, torus_le_borel, psl2UpperUnipotent_normal_in_borel,

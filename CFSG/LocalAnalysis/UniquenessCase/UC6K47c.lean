@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47a
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -192,7 +194,7 @@ theorem op47_one_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (f g P P' : Module
     have hSw' : (∑ k ∈ Finset.range r, f ^ k) w = w := by
       rw [LinearMap.sum_apply]
       simp only [hfk, Finset.sum_const, Finset.card_range]
-      exact odd_nsmul_vec_uc6 hrodd w
+      exact nsmul_odd hrodd w
     rw [← hw, ← hSw', hSw]
   exact LinearMap.ext fun x => by simpa [sub_eq_zero] using hz x
 

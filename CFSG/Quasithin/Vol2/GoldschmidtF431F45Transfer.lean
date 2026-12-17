@@ -293,7 +293,7 @@ theorem baseFacts_of_model {e : S.ι.Γ ≃ V} (he_eq : ∀ y a, e (Φ y • a) 
     (he_adj : ∀ a b, S.ι.graph.Adj a b ↔ ΓM.Adj (e a) (e b)) {u : S.ι.Γ} {Q : Subgroup X}
     (hQ : S.Qbar u = Q.map Φ) (M : ModelBase ΓM S.m (e u) Q) : BaseFacts S u := by
   let iso : S.ι.graph ≃g ΓM := ⟨e, fun {a b} => (he_adj a b).symm⟩
-  have hdist : ∀ a b, ΓM.dist (e a) (e b) = S.ι.graph.dist a b := fun a b => iso_dist iso a b
+  have hdist : ∀ a b, ΓM.dist (e a) (e b) = S.ι.graph.dist a b := fun a b => SimpleGraph.Iso.dist_eq iso a b
   have hmem : ∀ x ∈ S.Qbar u, ∃ q ∈ Q, Φ q = x := by
     intro x hx
     rw [hQ] at hx

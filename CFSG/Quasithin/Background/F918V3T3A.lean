@@ -26,20 +26,6 @@ section Proj
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem three_dvd_card_statedProj {H : Subgroup (GL ι K)} {g : GL ι K} (hgH : g ∈ H)
-    (hg3 : g ^ 3 = 1) (hgs : g ∉ StatedScalars ι K) : 3 ∣ Nat.card (StatedProj H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hx3 : (QuotientGroup.mk (⟨g, hgH⟩ : H) : StatedProj H) ^ 3 = 1 := by
-    rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_one]
-    congr 1
-    exact Subtype.ext hg3
-  have hx1 : (QuotientGroup.mk (⟨g, hgH⟩ : H) : StatedProj H) ≠ 1 := by
-    intro h
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
-    exact hgs h
-  rw [← orderOf_eq_prime hx3 hx1]
-  exact orderOf_dvd_natCard _
-
 end Proj
 
 section ThreeCycle

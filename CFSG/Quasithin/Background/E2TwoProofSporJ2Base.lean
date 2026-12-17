@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatO2
 public import CFSG.Quasithin.Background.E2TwoProofSporJ2KInputs
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.LocalQT.Base.C4142
 
 @[expose] public section
 
@@ -43,9 +44,9 @@ theorem j2_sGens :
       (slpTabsA (tab 315 (a : J)).toArray (tab 315 (b : J)).toArray j2Prog) j2Qp
       143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 := by
     rw [j2_ta', j2_tb']
-    exact j2_cert
+    exact KD.LQT.C4142.cert
   have := sGens_of_baseCertS (n := 315) (List.range 315) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful (a : J) (b : J) j2Prog j2_valid j2Qp 143 181 185 183 187 j2Enum.1
+    base_of_faithful (a : J) (b : J) j2Prog KD.LQT.C4142.valid j2Qp 143 181 185 183 187 j2Enum.1
     j2Enum.2.1 j2Enum.2.2 7 hc
   refine ⟨?_, this.2⟩
   rw [j2Sg, this.1, j2_ta', j2_tb']

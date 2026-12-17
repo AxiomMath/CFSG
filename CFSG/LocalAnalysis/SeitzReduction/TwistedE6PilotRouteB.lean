@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerActionOuter
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectV
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -135,9 +136,9 @@ theorem factorization_card_SL_two_pow {K : Type} [Field K] [Finite K] {n m : ℕ
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq hm, hK]
   have hodd : Odd (∏ j ∈ Finset.Icc 2 m, ((2 ^ n) ^ j - 1)) :=
     Finset.prod_induction _ (fun x => Odd x) (fun a b ha hb => ha.mul hb) odd_one
-      fun j hj => E6Pilot.odd_two_pow_pow_sub_one (by omega)
+      fun j hj => Quasithin.H13.Sec1214Orders.odd_pow_sub_one (by omega)
         (by simp only [Finset.mem_Icc] at hj; omega)
-  rw [E6Pilot.factorization_two_mul_odd (by positivity) hodd, ← pow_mul,
+  rw [CFSG.factorization_two_mul_odd (by positivity) hodd, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
 
 variable {K : Type} [Field K]
@@ -166,7 +167,7 @@ theorem factorization_card_zJ_sup_zS_le [Finite K] [CharP K 2] {n : ℕ}
   have h3 := (Nat.factorization_le_iff_dvd hS0 hSL0).2 hS 2
   rw [factorization_card_SL_two_pow hn (by norm_num) hK] at h3
   rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnorm hdisj,
-    Nat.factorization_mul hJ0 hS0, Finsupp.add_apply, hJ,
+    Nat.factorization_mul hJ0 hS0, add_apply, hJ,
     factorization_card_SL_two_pow hn (by norm_num) hK]
   norm_num at h3 ⊢
   omega
@@ -243,8 +244,8 @@ theorem card_ne_of_lieModel_PSU_six_PSp_three {A B : Type} [Group A] [Group B] {
   have h5 : (6 - 1 : ℕ) = 5 := rfl
   rw [h5, hm, hm'] at h
   have h2 := congrArg (fun n => n.factorization 2) h
-  rw [E6Pilot.factorization_two_mul_odd (by positivity) hr,
-    E6Pilot.factorization_two_mul_odd (by positivity) hr',
+  rw [CFSG.factorization_two_mul_odd (by positivity) hr,
+    CFSG.factorization_two_mul_odd (by positivity) hr',
     Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, Finsupp.single_eq_same] at h2
   norm_num at h2

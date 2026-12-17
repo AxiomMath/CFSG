@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154UniBranch
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154UniData
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Omega
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -41,15 +44,15 @@ theorem l154OmegaFld_uni : L154OmegaFld l154Uni := by
     exact mem_heldGU.1 hA
   have hφx' : φx = MulAut.congr θ (MI.indAut p S x hxN) := (MI.induces_indRel_iff hxN θ).1 hindx
   have hpow : φx ^ p = 1 := by
-    rw [hφx', ← map_pow, l154_indAut_pow_eq_one hxN hxp, map_one]
+    rw [hφx', ← map_pow, FP.indAut_pow_eq_one hxN hxp, map_one]
   obtain ⟨c, hAc⟩ := l154_uni_pow_scalar hτ hτq hK hd hdq A hA φx hφxA hpow
   set JP : Subgroup (StatedProj (StatedSU d (2 ^ n) K)) := (chevTransfer p S J).map θ.toMonoidHom with hJPdef
   have hxN' : x⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hxN
   have hJ' : GLAPComponent p (S ⊓ Subgroup.centralizer ({x⁻¹} : Set Ω)) J := by
-    rw [l154_centralizer_inv_singleton]
+    rw [centralizer_inv_singleton]
     exact hJ
   have hT := glaPComponent_chevTransfer hp hxN'
-    (l154_isPGroup_zpowers_of_pow_eq_one (by simp [inv_pow, hxp])) hJ'
+    (isPGroup_zpowers_four (by simp [inv_pow, hxp])) hJ'
   have hcompat : ∀ k : PSimple p S, θ (MI.indAut p S x hxN k) = φx (θ k) := by
     intro k
     rw [hφx']

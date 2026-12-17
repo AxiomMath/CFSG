@@ -103,7 +103,7 @@ omit [Finite G] in
 theorem exists_mul_of_conjAct_mem {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hNM : N ≤ M) {x : G} (hxM : x ∈ M) (h : conjAct V ⟨x, hMV hxM⟩ ∈ autOn N V) :
     ∃ a ∈ N, ∃ k ∈ M ⊓ Subgroup.centralizer (V : Set G), x = a * k := by
-  obtain ⟨y, hyN, hyN', hyx⟩ := mem_autOn_iff_exists.mp h
+  obtain ⟨y, hyN, hyN', hyx⟩ := FLc.mem_autOn_iff.mp h
   have h2 : conjAct V ((⟨y, hyN⟩ : Subgroup.normalizer (V : Set G))⁻¹ * ⟨x, hMV hxM⟩) = 1 := by
     rw [map_mul, map_inv, hyx]
     exact inv_mul_cancel _
@@ -115,7 +115,7 @@ theorem exists_mul_of_autOn_le {M V X N : Subgroup G} (hMV : M ≤ Subgroup.norm
     (hXM : X ≤ M) (hNM : N ≤ M) (h : autOn X V ≤ autOn N V) :
     ∀ x ∈ X, ∃ a ∈ N, ∃ k ∈ M ⊓ Subgroup.centralizer (V : Set G), x = a * k := fun x hx =>
   exists_mul_of_conjAct_mem hMV hNM (hXM hx)
-    (h (mem_autOn_iff_exists.mpr ⟨x, hMV (hXM hx), hx, rfl⟩))
+    (h (FLc.mem_autOn_iff.mpr ⟨x, hMV (hXM hx), hx, rfl⟩))
 
 end C1Pack5
 

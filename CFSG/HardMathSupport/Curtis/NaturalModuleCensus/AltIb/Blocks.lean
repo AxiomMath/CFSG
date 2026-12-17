@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Core
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Quasisimple
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Transfer
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.CentCyc.Reduce
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +51,7 @@ theorem commute_of_map_commute {Γ : Type*} [Group Γ] {A B : Subgroup Γ} (hA :
     intro y hy
     rw [Set.mem_singleton_iff] at hy
     subst hy
-    have := commutator_commutator_eq_one_of_central (hcen g₁ hg₁) (hcen g₂ hg₂)
+    have := comm_comm_eq_one_of_mem_center (hcen g₁ hg₁) (hcen g₂ hg₂)
     rw [commutatorElement_eq_one_iff_mul_comm] at this
     exact this.symm
   rw [hA] at hle
@@ -106,12 +109,6 @@ theorem card_map_mk_of_pGroup {L : Subgroup Y} {p : ℕ} (hp : p.Prime)
 
 
 omit [Finite Y] in
-theorem commutator_subgroupOf_eq {L X : Subgroup Y} (hXL : X ≤ L) (hX : ⁅X, X⁆ = X) :
-    ⁅X.subgroupOf L, X.subgroupOf L⁆ = X.subgroupOf L := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hXL, hX]
-
-omit [Finite Y] in
 theorem exists_surjective_to_image {L X : Subgroup Y} (hXL : X ≤ L)
     {Xb : Subgroup (↥L ⧸ Subgroup.center ↥L)}
     (hXb : (X.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L)) = Xb) :
@@ -165,7 +162,7 @@ theorem altIbCell_of_barCell (hSch : KFactCatalogSchreier)
         hm₂ ▸ Subgroup.mem_map_of_mem ψ hb
       exact Subgroup.mem_centralizer_iff.1 (hc hb') _ ha'
     have hX₁perf : ⁅X₁.subgroupOf L, X₁.subgroupOf L⁆ = X₁.subgroupOf L :=
-      commutator_subgroupOf_eq h₁L (commutator_eq_self_of_open_isQuasisimple hq₁')
+      commutator_subgroupOf_eq_of_commutator_eq h₁L (commutator_eq_self_of_open_isQuasisimple hq₁')
     have hcX : X₂ ≤ Subgroup.centralizer (X₁ : Set Y) := by
       intro y₂ hy₂
       rw [Subgroup.mem_centralizer_iff]
@@ -198,7 +195,7 @@ theorem altIbCell_of_barCell (hSch : KFactCatalogSchreier)
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hVC (Subgroup.mem_subgroupOf.1 hv)) x
       (Set.mem_singleton x))
   ·
-    rw [← Subgroup.map_commutator, commutator_subgroupOf_eq hVL hV]
+    rw [← Subgroup.map_commutator, commutator_subgroupOf_eq_of_commutator_eq hVL hV]
   · exact Subgroup.map_mono fun e he => Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))
   ·
     have hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
@@ -237,9 +234,6 @@ structure FlagBlocks (p : ℕ) (J : Type*) [Group J] where
 attribute [instance] FlagBlocks.grp
 
 variable {J : Type*} [Group J] {p : ℕ}
-
-theorem isPGroup_of_pow_eq_one {A : Subgroup J} (hA : ∀ a ∈ A, a ^ p = 1) :
-    IsPGroup p A := fun a => ⟨1, Subtype.ext (by simpa using hA a a.2)⟩
 
 theorem FlagBlocks.exists_two_ne_bot_map (B : FlagBlocks p J) (hp : p.Prime) {E : Subgroup J}
     [Finite E] (hE : ∀ e ∈ E, e ^ p = 1) (hEc : p ^ 2 ≤ Nat.card E)
@@ -329,7 +323,7 @@ theorem FlagBlocks.false_of_nonsplit (B : FlagBlocks p J) (hp : p.Prime) [∀ i,
   have hcyc : ∀ i, IsCyclic ↥(E.map (B.ρ i)) := by
     intro i
     by_cases hi : top i
-    · exact isCyclic_of_isPGroup_of_not_sq_dvd hp (hH i)
+    · exact isCyclic_of_pGroup_of_not_sq_dvd hp (hH i)
         (isPGroup_of_pow_eq_one (by
           rintro _ ⟨e, he, rfl⟩
           rw [← map_pow, hE e he, map_one]))
@@ -751,7 +745,7 @@ theorem map_symm_le {θ : G ≃* G'} {Jb : Subgroup G} {X' : Subgroup G'}
 
 theorem quasisimple_map_symm {θ : G ≃* G'} {X' : Subgroup G'}
     (h : CFSG.Open.IsQuasisimple ↥X') : CFSG.Open.IsQuasisimple ↥(X'.map θ.symm.toMonoidHom) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (Subgroup.equivMapOfInjective X' θ.symm.toMonoidHom θ.symm.injective).symm h
 
 theorem card_map_symm {θ : G ≃* G'} (X' : Subgroup G') :

@@ -39,7 +39,7 @@ theorem commutator_mem_Dl {k u : G} (hk : k ∈ S.L0 g)
 variable [Finite G]
 
 theorem z_not_mem_Qa (hxQ : g * S.z * g⁻¹ ∉ S.QG) : S.z ∉ S.Qa g := fun h =>
-  SMF.conj_z_not_mem_QG S hxQ ((SME.mem_Qa_iff S g S.z).mp h)
+  SMF.conj_z_not_mem_QG S hxQ ((Quasithin.H13.AS91.mem_Qa_iff_conj S g S.z).mp h)
 
 theorem commute_of_mem_Kz_Dl (hxQ : g * S.z * g⁻¹ ∉ S.QG) {u d : G}
     (hu : u ∈ S.QG ⊓ centralizer ({g * S.z * g⁻¹} : Set G)) (hd : d ∈ S.QG ⊓ S.Qa g) :
@@ -158,3 +158,38 @@ theorem card_centralizer_ge {α : G} (hαM : α ∈ T.M) (hαQ : α ∉ T.QG) (h
 end Cent
 
 end CFSG.LargeExtraspecial.S14.SMK
+
+end
+
+namespace CFSG.LargeExtraspecial.S14.SMK
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {S : Setting G}
+
+public theorem commute_of_mem_Lbar (S : Setting G) {g : G} (hxM : g * S.z * g⁻¹ ∈ S.M) {s : S.O}
+    (hs : s ∈ S.Lbar g) : s * S.ρ ⟨_, hxM⟩ = S.ρ ⟨_, hxM⟩ * s := by
+  obtain ⟨⟨k, hkM⟩, hkL, rfl⟩ := hs
+  have hkL' : k ∈ S.L0 g := mem_subgroupOf.mp hkL
+  have hkx : k * (g * S.z * g⁻¹) = (g * S.z * g⁻¹) * k :=
+    mem_centralizer_singleton_iff.mp (mem_centralizer_of_mem_Qa S hkL'.1)
+  rw [← map_mul, ← map_mul]
+  exact congrArg S.ρ (Subtype.ext hkx)
+
+end CFSG.LargeExtraspecial.S14.SMK
+
+namespace CFSG.GF2Type.SmithTypeE.E7
+open Subgroup
+open CFSG.LargeExtraspecial
+open CFSG.LargeExtraspecial.S14
+open CFSG.LargeExtraspecial.S14.SMK (commute_of_mem_Kz_Dl)
+variable {G : Type} [Group G] [Finite G] (S : Setting G) {g : G}
+
+public theorem Dl_le_commutator (hxM : g * S.z * g⁻¹ ∈ S.M) (hxQ : g * S.z * g⁻¹ ∉ S.QG)
+    (hxz : ¬ IsConj S.z (g * S.z * g⁻¹ * S.z)) :
+    S.QG ⊓ S.Qa g ≤ ⁅zpowers (g * S.z * g⁻¹), S.QG⁆ := by
+  have hx2 : (g * S.z * g⁻¹) ^ 2 = 1 := by rw [conj_pow, S.z_sq, mul_one, mul_inv_cancel]
+  rw [(S.commutator_eq_centralizer_centralizer hxM hxQ hx2
+    (fixQt_eq_of_not_isConj S hxM hxz)).1]
+  intro d hd
+  exact ⟨hd.1, mem_centralizer_iff.mpr fun u hu => commute_of_mem_Kz_Dl S hxQ hu hd⟩
+
+end CFSG.GF2Type.SmithTypeE.E7

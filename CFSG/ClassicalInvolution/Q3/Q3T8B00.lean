@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26B01
 public import CFSG.ClassicalInvolution.Q3.Q3T8AFFin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,14 +50,14 @@ theorem c27_setupB (hs : AscStand Ω K) (hnt : ∀ K' ∈ twinSet Ω K, K' = K) 
     ∃ (S : Sylow 2 G) (R T W : Subgroup G), Std8 Ω K J S R T W z t := by
   have hΩ : HypOmegaMod Ω := hs.hyp
   obtain ⟨hJΩ, hJK, T, hT, hTJ, hTN⟩ := id hJ
-  have hTJ' : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hTJ' : IsSylow2In T J := AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   obtain ⟨R, hRK, hRfix⟩ := T3.exists_sylow_normalized hTJ'.2.1 hTN
   have hRn : T ≤ Subgroup.normalizer (R : Set G) := fun w hw =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix w hw)
   obtain ⟨S, hS⟩ := (hTJ'.2.1.to_sup_of_normal_right' hRK.2.1 hRn).exists_le_sylow
   obtain ⟨η, hη, hηinv⟩ := (l6_9_proved G Ω hΩ S).1
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) :=
-    le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨S, R, T, ⨆ U ∈ η, U,
     { stand := hs
       noTwins := hnt
@@ -86,7 +87,7 @@ theorem alphaOf_odd_of_triangle [IsSimpleGroup G] {K₀ : Subgroup G}
   have hΩ : HypOmegaMod Ω := hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hΩu
   have hfr := fuzzyFrame3_of_adj hΩ hΩu hnt hK hz ht hu hKJ hKA hJA hind
   have hnab : ∃ a b : G, a * b ≠ b * a := by
-    obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp
       (isClassicalMember3_of_uniqueInvolution hΩu hK hz).not_le_center
     rw [Subgroup.mem_center_iff] at hac
     push Not at hac
@@ -148,7 +149,7 @@ theorem BadStd8.eq_mul_of_nbr_nbr [IsSimpleGroup G] (h : BadStd8 Ω K J S R T W 
   by_contra hne
   have hcomm : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
   have hind : u ∉ Subgroup.closure ({z, t} : Set G) := fun hmem => by
-    rcases Thompson.eq_of_mem_closure_pair hs.hz.sq hs.ht.sq hcomm hmem with h1 | h1 | h1 | h1
+    rcases fzfus_mem_four hs.hz.sq hs.ht.sq hcomm hmem with h1 | h1 | h1 | h1
     · exact hu.ne_one h1
     · have : IsUniqueInvolution K' z := h1 ▸ hu
       exact hKK'.2.1 (hnt K hs.stand.mem K' ⟨hKK'.1, z, hs.hz, this⟩)

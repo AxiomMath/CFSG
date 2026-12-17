@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralProductExtraspecial
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.L34SylowExtraspecial
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,9 +50,9 @@ theorem isExtraspecial_sup_of_two_SL3Four_sylow
       calc EA ⊓ EB ≤ A ⊓ B := inf_le_inf hEA_le hEB_le
         _ = ⊥ := hbot
     have hEAsup_el : IsElemAbelian 3 (EA ⊔ EB) :=
-      isElemAbelian_sup_of_commute hEA_el hEB_el hcommE
+      RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hEA_el hEB_el hcommE
     have hEAsup_card : Nat.card ↥(EA ⊔ EB) = 81 := by
-      have h := card_sup_mul_card_inf_of_commute hcommE
+      have h := y7a_card_sup_mul_inf hcommE
       rw [hinfE, Subgroup.card_bot, hEA9, hEB9] at h
       simpa using h
     have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyOne
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQuot
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1BlockPushUp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem mk_not_mem_barImage {M N : Subgroup G} (hMN : pCoreOf 2 M ≤ Subgroup.n
   have hm' : (m : G) ∈ N := hm
   have htN : t ∈ Subgroup.normalizer (N : Set G) := hMN ⟨_, ht, rfl⟩
   have h2 : x ^ 2 ^ j ∈ N := by
-    have h1 := CFSG.LocalAnalysis.RankThreeTheoremC.mul_pow_mul_inv_pow_mem hm' htN (2 ^ j)
+    have h1 := mul_pow_mul_inv_mem hm' htN (2 ^ j)
     rwa [htj, inv_one, mul_one, ← hxt] at h1
   have hr' : x ^ r ^ k ∈ N := by rw [← hk, pow_orderOf_eq_one]; exact N.one_mem
   have hcop : Nat.Coprime (2 ^ j) (r ^ k) :=

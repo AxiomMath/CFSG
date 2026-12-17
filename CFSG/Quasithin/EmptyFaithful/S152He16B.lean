@@ -168,27 +168,6 @@ theorem central_of_normal_five {Y F : Subgroup X} [hYn : Y.Normal] [hFn : F.Norm
   exact ((Subgroup.mem_centralizer_iff.mp this) y hy).symm
 
 
-theorem card_isElemAbelianOfRank {V : Type*} [Group V] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n V) : Nat.card V = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
-    ZMod p) ≃ (Fin n → ZMod p)), Nat.card_pi]
-  simp [Nat.card_zmod]
-
-theorem mem_pCore_of_mem_normal_nilpotent {p : ℕ} (hp : p.Prime) {N : Subgroup X}
-    (hN : N.Normal) (hNnil : Group.IsNilpotent N) {x : X} (hxN : x ∈ N) {k : ℕ}
-    (hx : x ^ p ^ k = 1) : x ∈ CFSG.pCore p X := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hxp : IsPGroup p (Subgroup.zpowers (⟨x, hxN⟩ : N)) := by
-    have hdvd : Nat.card (Subgroup.zpowers (⟨x, hxN⟩ : N)) ∣ p ^ k := by
-      rw [Nat.card_zpowers, Subgroup.orderOf_mk]
-      exact orderOf_dvd_of_pow_eq_one hx
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-    exact IsPGroup.of_card hj
-  obtain ⟨S, hS⟩ := hxp.exists_le_sylow
-  have h1 : (⟨x, hxN⟩ : N) ∈ (S : Subgroup N) := hS (Subgroup.mem_zpowers _)
-  exact Sylow.map_le_pCore hN hNnil p S ⟨⟨x, hxN⟩, h1, rfl⟩
-
 theorem nq_core {X : Type} [Group X] [Finite X]
     (hcase : A36Case3 X ∨ A36Case4 X) (hex : A36Extra X)
     (hodd : ∀ x ∈ CFSG.fittingSubgroup X, Odd (orderOf x))

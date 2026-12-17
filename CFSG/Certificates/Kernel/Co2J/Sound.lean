@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.Co2J
 public import CFSG.Certificates.Kernel.Co2Syl.Sound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 set_option exponentiation.threshold 600
 
@@ -156,12 +161,12 @@ theorem jEnum_sound (h : jEnumK GJ JE JS = true) :
     have := hsort i hi
     unfold jSortK at this
     rw [andK_eq, Bool.and_eq_true] at this
-    exact blt_iff.1 this.1
+    exact blt_eq_true.1 this.1
   have hlt : ∀ i, i + 1 < 1024 → JE (JS i) < JE (JS (i + 1)) := fun i hi => by
     have := hsort i (by omega)
     unfold jSortK at this
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, ite_eq_left rfl] at this
-    exact blt_iff.1 this.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, ite_eq_left rfl] at this
+    exact blt_eq_true.1 this.2
   exact sorted_inj (σ := JS) (f := JE) hσ hlt a ha b hb
     (MatP_inj' (he a ha).1 (he b hb).1 e)
 
@@ -175,10 +180,10 @@ theorem wProd_mem {G : Nat → Nat} : ∀ n w acc, wLets n w = true → MatP 22 
     rw [andK_eq, Bool.and_eq_true] at hl'
     change MatP 22 (strictN (mulV acc (G (Nat.land w 7))) fun a =>
       wProd G n (Nat.shiftRight w 3) a) ∈ genMon G
-    rw [strictN_eq']
+    rw [CFSG.KC.F2W.strictN_eq]
     refine wProd_mem n _ _ hl'.2 ?_
     rw [MatP_mulV]
-    exact (genMon G).mul_mem h (gen_mem G (blt_iff.1 hl'.1))
+    exact (genMon G).mul_mem h (gen_mem G (blt_eq_true.1 hl'.1))
 
 theorem word_sound {G : Nat → Nat} {w n X : Nat} (h : wordK G w n X = true) :
     MatP 22 X ∈ genMon G := by
@@ -215,7 +220,7 @@ theorem edgeI_spec {m X g t : Nat} (h : edgeI PE m X g t = true) (hm : m ≤ t) 
   unfold edgeI at h
   rw [implK_eq, notK_eq, blt_false (Nat.not_lt.2 hm), Bool.not_false, ite_eq_left rfl, andK_eq,
     Bool.and_eq_true] at h
-  exact ⟨blt_iff.1 h.1, Nat.eq_of_beq_eq_true h.2⟩
+  exact ⟨blt_eq_true.1 h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem recI_spec {s : Nat} (h : recI PE PM PS PT MK s = true) :
     (∀ j < 5, PM s ≤ PT s j → PT s j < 256 ∧ PE (PT s j) = mulT (PE s) (MK j)) ∧
@@ -225,7 +230,7 @@ theorem recI_spec {s : Nat} (h : recI PE PM PS PT MK s = true) :
   unfold recI at h
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
   obtain ⟨e0, e1, e2, e3, e4, hm, hm', hr, hs⟩ := h
-  refine ⟨fun j hj hle => ?_, blt_iff.1 hm, blt_iff.1 hm', Nat.eq_of_beq_eq_true hr, hs⟩
+  refine ⟨fun j hj hle => ?_, blt_eq_true.1 hm, blt_eq_true.1 hm', Nat.eq_of_beq_eq_true hr, hs⟩
   interval_cases j
   · exact edgeI_spec e0 hle
   · exact edgeI_spec e1 hle
@@ -249,8 +254,8 @@ theorem MfI_succ (k : Nat) : MfI PM (k + 1) = nextI PM k := by
   unfold MfI nextI
   rw [selN_eq]
   by_cases h : k + 1 < 256
-  · rw [iteT h, blt_iff.2 h, iteT rfl]
-  · rw [iteF h, blt_false h, iteF Bool.false_ne_true]
+  · rw [KS.PF.iteT h, blt_eq_true.2 h, KS.PF.iteT rfl]
+  · rw [KS.PF.iteF h, blt_false h, KS.PF.iteF Bool.false_ne_true]
 
 theorem MfI_lt (hR : TreeI PE PM PS PT MK) (k : Nat) : MfI PM k < BAD := by
   have hB : (257 : Nat) ≤ BAD := by decide
@@ -271,7 +276,7 @@ theorem treeI_mem (hR : TreeI PE PM PS PT MK) :
     exact ⟨IDT_lt, (genT MK).one_mem⟩
   have hP0 : MfI PM 0 ≤ t := by
     unfold MfI
-    rw [iteT (by omega : 0 < 256), hR.one]
+    rw [KS.PF.iteT (by omega : 0 < 256), hR.one]
     omega
   have hkP : MfI PM (Nat.findGreatest (fun k => MfI PM k ≤ t) 256) ≤ t :=
     Nat.findGreatest_spec (P := fun k => MfI PM k ≤ t) (Nat.zero_le 256) hP0
@@ -283,14 +288,14 @@ theorem treeI_mem (hR : TreeI PE PM PS PT MK) :
     · have e : k = 256 := le_antisymm hkN h
       rw [e] at hkP
       unfold MfI at hkP
-      rw [iteF (Nat.lt_irrefl 256)] at hkP
+      rw [KS.PF.iteF (Nat.lt_irrefl 256)] at hkP
       omega
   have hk1 : t < MfI PM (k + 1) := by
     have := Nat.findGreatest_is_greatest (P := fun k => MfI PM k ≤ t) (k := k + 1)
       (by rw [hk]; exact Nat.lt_succ_self k) (Nat.succ_le_of_lt hkN')
     exact Nat.lt_of_not_le this
   obtain ⟨hedge, hkm, -, hrow, -⟩ := recI_spec (hR.ok k hkN')
-  have e1 : MfI PM k = PM k := iteT hkN'
+  have e1 : MfI PM k = PM k := KS.PF.iteT hkN'
   rw [← MfI_succ] at hrow
   have hb : rowK (PM k) (PT k 0) (PT k 1) (PT k 2) (PT k 3) (PT k 4) < BAD := by
     rw [hrow]
@@ -319,13 +324,13 @@ theorem treeI_inj (hR : TreeI PE PM PS PT MK) :
     have h := (recI_spec (hR.ok i hi)).2.2.2.2
     unfold sortI at h
     rw [andK_eq, Bool.and_eq_true] at h
-    exact blt_iff.1 h.1
+    exact blt_eq_true.1 h.1
   have hlt : ∀ i, i + 1 < 256 → PE (PS i) < PE (PS (i + 1)) := by
     intro i hi
     have h := (recI_spec (hR.ok i (by omega))).2.2.2.2
     unfold sortI at h
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, iteT rfl] at h
-    exact blt_iff.1 h.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, KS.PF.iteT rfl] at h
+    exact blt_eq_true.1 h.2
   intro a ha b hb e
   exact sorted_inj (σ := PS) (f := PE) hs hlt a ha b hb
     (MatP_inj e (treeI_mem hR a ha).1 (treeI_mem hR b hb).1)
@@ -357,7 +362,7 @@ theorem invHit_spec {INV : Nat → Nat} {t : Nat} : ∀ {NI : Nat}, invHit INV N
   | 0, h => absurd h Bool.false_ne_true
   | NI + 1, h => by
     have h' : bIf(Nat.beq (INV NI) t, true, invHit INV NI t) = true := h
-    rw [bIf_eq'] at h'
+    rw [KS.Raw.Orb.bIf_eq] at h'
     by_cases e : Nat.beq (INV NI) t = true
     · exact ⟨NI, by omega, Nat.eq_of_beq_eq_true e⟩
     · rw [ite_eq_right e] at h'
@@ -374,7 +379,7 @@ theorem invAll_sound (hR : TreeI PE PM PS PT MK) (h : invAllK PE INV NI = true) 
   · have := allK_spec h.1 q hq
     unfold invOK at this
     rw [andK_eq, Bool.and_eq_true] at this
-    have hl := blt_iff.1 this.1
+    have hl := blt_eq_true.1 this.1
     exact ⟨hl, (involT_iff (treeI_mem hR _ hl).1).1 this.2⟩
   · have := allK_spec h.2 t ht
     rw [implK_eq, ite_eq_left ((involT_iff (treeI_mem hR t ht).1).2 ⟨h1, h2⟩)] at this
@@ -391,7 +396,7 @@ theorem tab_sound (_hR : TreeI PE PM PS PT MK) {q : Nat} (_hq : INV q < 256)
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h'
   obtain ⟨h1, h2, h3⟩ := h'
   rw [iffK_eq, bit_eq, beqT (mulT_lt _ _) (mulT_lt _ _), MatP_mulT, MatP_mulT] at h3
-  refine ⟨blt_iff.1 h1, ?_, h3⟩
+  refine ⟨blt_eq_true.1 h1, ?_, h3⟩
   rw [Nat.eq_of_beq_eq_true h2, MatP_mulT]
 
 end Table
@@ -533,7 +538,7 @@ theorem ea_exists (hR : TreeI PE PM PS PT MK) (hI : invAllK PE INV NI = true)
           ((SM i).testBit s || (imgMask MR EL q i (elN EL i)).testBit s) := fun s => by
         rw [hSj]
         exact Nat.testBit_or _ _ _
-      refine ⟨EX i q, blt_iff.1 hj, fun s hs hb => ?_, by rw [hbits, hi0, Bool.true_or], ?_⟩
+      refine ⟨EX i q, blt_eq_true.1 hj, fun s hs hb => ?_, by rw [hbits, hi0, Bool.true_or], ?_⟩
       · rw [hbits, Bool.or_eq_true] at hb
         rcases hb with hb | hb
         · exact hiX s hs hb
@@ -567,13 +572,13 @@ theorem el_count {i : Nat} (h : setK PE SM EL INV CM RC EX MR NS NI i = true) :
     norm_num
   have h256 : SM i < 2 ^ 256 := by
     rw [e256]
-    exact blt_iff.1 hlt
+    exact blt_eq_true.1 hlt
   have hm := Nat.eq_of_beq_eq_true hmask
   have hstep : ∀ c, Nat.succ c < elN EL i → elAt EL i c < elAt EL i (Nat.succ c) := by
     intro c hc
     have := allK_spec hinc c (by omega)
-    rw [implK_eq, blt_iff.2 hc, ite_eq_left rfl] at this
-    exact blt_iff.1 this
+    rw [implK_eq, blt_eq_true.2 hc, ite_eq_left rfl] at this
+    exact blt_eq_true.1 this
   have hmono : ∀ b, b < elN EL i → ∀ a < b, elAt EL i a < elAt EL i b := by
     intro b
     induction b with
@@ -626,10 +631,6 @@ theorem condRec_xorJ (g : Nat → Nat) (a b : Nat → Bool) : ∀ m,
     rw [condRec_xorJ g a b m]
     exact ite_xor_xorJ _ _ _ _ _
 
-theorem vmF_xorJ (d M a b : Nat) : vmF d M (a ^^^ b) = vmF d M a ^^^ vmF d M b := by
-  simp only [vmF_rec, Nat.testBit_xor]
-  exact condRec_xorJ (rowF d M) (fun k => a.testBit k) (fun k => b.testBit k) d
-
 theorem testBit_fieldsJ (g : Nat → Nat) (hg : ∀ l, g l < 2 ^ 10) (p : Nat) : ∀ m,
     (Nat.rec (motive := fun _ => Nat) 0
       (fun l acc => Nat.lor acc (Nat.shiftLeft (g l) (Nat.mul 10 l))) m : Nat).testBit p =
@@ -671,7 +672,7 @@ theorem testBit_fixImg {i x : Nat} (hx : x < 2 ^ 10) (p : Nat) :
 theorem fixImg_xor {i a b : Nat} (ha : a < 2 ^ 10) (hb : b < 2 ^ 10) (p : Nat) :
     (fixImg PE RC i (a ^^^ b)).testBit p =
       ((fixImg PE RC i a).testBit p ^^ (fixImg PE RC i b).testBit p) := by
-  rw [testBit_fixImg (Nat.xor_lt_two_pow ha hb), testBit_fixImg ha, testBit_fixImg hb, vmF_xorJ]
+  rw [testBit_fixImg (Nat.xor_lt_two_pow ha hb), testBit_fixImg ha, testBit_fixImg hb, FixScan.vmF_xorT]
   simp only [Nat.testBit_xor]
   cases decide (p < 10 * 5) <;> cases (vmF 10 (PE (rcLab RC i (p / 10))) a).testBit (p % 10) <;>
     cases (vmF 10 (PE (rcLab RC i (p / 10))) b).testBit (p % 10) <;> cases a.testBit (p % 10) <;>
@@ -749,7 +750,7 @@ theorem rank_sound {i : Nat} (h : setK PE SM EL INV CM RC EX MR NS NI i = true) 
     simp only [Bool.and_eq_true, bit_eq] at h'
     refine ⟨h'.1, fun k' hk' hkk' => ?_⟩
     have h'' := allK_spec h'.2 k' hk'
-    simpa [implK_eq, notK_eq, bit_eq, blt_iff.2 hkk'] using h''
+    simpa [implK_eq, notK_eq, bit_eq, blt_eq_true.2 hkk'] using h''
   have hlab' : ∀ l < 5, (SM i).testBit (rcLab RC i l) = true := fun l hl => by
     have := allK_spec hlab l hl
     rwa [bit_eq] at this
@@ -860,7 +861,7 @@ theorem ea_bound (hR : TreeI PE PM PS PT MK) (hI : invAllK PE INV NI = true)
     refine hne (Set.eq_singleton_iff_unique_mem.2 ⟨h1, fun x hx => ?_⟩)
     obtain ⟨s, hs, rfl⟩ := hX x hx
     have hb := (hiff s hs).2 hx
-    rw [e, testBit_one_eq] at hb
+    rw [e, testBit_one'] at hb
     have hs0 : s = 0 := by simpa using hb
     rw [hs0, hR.zero, MatP_IDT]
   have hcard : Nat.card X = ((Finset.range 256).filter fun s => (SM i).testBit s = true).card := by

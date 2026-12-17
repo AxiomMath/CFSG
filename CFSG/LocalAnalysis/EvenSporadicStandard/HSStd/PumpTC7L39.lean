@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Emb
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Syl
-public import Certificates.Certificate27266
+import Certificates.Kernel.HSStd.PumpU3Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7L39Data
 
 public section
 
@@ -85,10 +86,10 @@ theorem seven_dvd_card_fixF {x y : Equiv.Perm (Fin 182)} (hx : x ^ 7 = 1)
     rw [pow_one]
     ext ⟨q, hq⟩
     simp [σ, Equiv.Perm.subtypePerm_pow, hx]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  have hempty : σ.supportᶜ = ∅ := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hempty : σ.supportFinsetᶜ = ∅ := by
     refine Finset.eq_empty_of_forall_notMem fun q hq => ?_
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hq
+    rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hq
     exact hfree q.1 (congrArg Subtype.val hq)
   rw [hempty, Finset.card_empty, Fintype.card_coe] at hmod
   exact (Nat.modEq_zero_iff_dvd.1 hmod.symm)
@@ -121,7 +122,7 @@ theorem fixed_point_free_of_order_seven
     {x : Equiv.Perm (Fin 182)} (hx : x ∈ tT)
     (hx7 : orderOf x = 7) : ∀ p, x p ≠ p := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have f := u3Facts_of_check Certificates.certificate27266
+  have f := u3Facts_of_check CertificateChecks.KernelHSStd.PumpU3.u3OK_true
   obtain ⟨hg7, hgfree⟩ := f.g7_spec
   set g₀ : ↥tT := ⟨G7, g7_mem⟩ with hg₀
   set X : ↥tT := ⟨x, hx⟩ with hX
@@ -148,7 +149,7 @@ theorem fix_of_order_three
     {y : Equiv.Perm (Fin 182)} (hy : y ∈ tT) (hy3 : orderOf y = 3) :
     (fixF y).card = 2 ∨ (fixF y).card = 20 := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have f := u3Facts_of_check Certificates.certificate27266
+  have f := u3Facts_of_check CertificateChecks.KernelHSStd.PumpU3.u3OK_true
   have hkeys : ∀ p ∈ tKeys, p < 182 := by
     intro p hp
     simp only [tKeys, List.mem_cons, List.not_mem_nil, or_false] at hp

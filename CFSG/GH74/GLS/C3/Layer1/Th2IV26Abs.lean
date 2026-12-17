@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_component_of_image
         rw [← Subgroup.map_commutator, h, Subgroup.map_bot]
       rw [hJmap] at h1
       have hperf : ⁅Z.map π, Z.map π⁆ = Z.map π := Subgroup.isPerfect_iff.mp hZc.1.1
-      exact ne_bot_of_isComponent hZc (by rw [← hperf]; exact h1)
+      exact Quasithin.E2.E22N.E111R.ne_bot_of_isComponent' hZc (by rw [← hperf]; exact h1)
   refine ⟨J, hJc, hJZ, fun z hz => ?_⟩
   have hz' : π z ∈ J.map π := by rw [hJmap]; exact Subgroup.mem_map_of_mem _ hz
   obtain ⟨j, hj, hjz⟩ := Subgroup.mem_map.1 hz'
@@ -92,29 +93,6 @@ theorem le_of_perfect_of_le_mul {J P O : Subgroup C} (hJ : IsComponent J) [hOn :
   have := key (Subgroup.mem_subgroupOf.mpr hp : (⟨p, hPA hp⟩ : ↥A) ∈ P.subgroupOf A)
   exact Subgroup.mem_subgroupOf.mp this
 
-omit [Finite C] in
-theorem commutator_mul_commuting {a b r s : C} (hrb : r * b = b * r)
-    (hrs : r * s = s * r) (hsa : s * a = a * s) :
-    ⁅a * r, b * s⁆ = ⁅a, b⁆ := by
-  have hrb' : r * b⁻¹ = b⁻¹ * r := by
-    calc r * b⁻¹ = b⁻¹ * (b * r) * b⁻¹ := by group
-      _ = b⁻¹ * (r * b) * b⁻¹ := by rw [hrb]
-      _ = b⁻¹ * r := by group
-  have hsa' : s * a⁻¹ = a⁻¹ * s := by
-    calc s * a⁻¹ = a⁻¹ * (a * s) * a⁻¹ := by group
-      _ = a⁻¹ * (s * a) * a⁻¹ := by rw [hsa]
-      _ = a⁻¹ * s := by group
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * r * (b * s) * (r⁻¹ * a⁻¹) * (s⁻¹ * b⁻¹)
-      = a * (r * b) * s * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * (b * r) * s * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by rw [hrb]
-    _ = a * b * (r * s) * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * r) * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by rw [hrs]
-    _ = a * b * s * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * a⁻¹) * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * s) * s⁻¹ * b⁻¹ := by rw [hsa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem isComponent_of_sandwich
     (hB : ∀ J : Subgroup C, IsPComponent 2 J → IsComponent J)
     {K Z R : Subgroup C} (hKperf : ⁅K, K⁆ = K) (hZ : Z.IsSubnormal) (hKZ : K ≤ Z)
@@ -134,7 +112,7 @@ theorem isComponent_of_sandwich
   have hZc : IsComponent (Z.map π) :=
     ⟨by rw [hZK]; exact hKq, hZ.map (QuotientGroup.mk'_surjective O)⟩
   obtain ⟨J, hJc, hJZ, hdec⟩ := exists_component_of_image hB hZ hZc
-  have hOsolv : Group.IsSolvable O := isSolvable_pPrimeCore_two
+  have hOsolv : Group.IsSolvable O := E2.isSolvable_pPrimeCore_two
   have hKJ : K ≤ J := le_of_perfect_of_le_mul hJc hOsolv hKperf (fun k hk => hdec k (hKZ hk))
   have hJperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.mp hJc.1.1
   have hJO : ⁅J, O⁆ = ⊥ :=
@@ -157,7 +135,7 @@ theorem isComponent_of_sandwich
       simpa using this
     have hrO : r ∈ O := hR hr
     have hr'O : r' ∈ O := hR hr'
-    have e := commutator_mul_commuting (a := k) (b := k') (r := r) (s := r')
+    have e := commutator_mul_commuting (x := k) (y := k') (k := r) (l := r')
       (hcomm k' (hKJ hk') r hrO).symm (hcomm r hrJ r' hr'O) (hcomm k (hKJ hk) r' hr'O).symm
     show ⁅k * r, k' * r'⁆ ∈ K
     rw [e]
@@ -179,7 +157,7 @@ theorem isQuasisimple_map_of_isQuasisimple {K : Subgroup C} (hK : IsQuasisimple 
       have : π k ∈ K.map π := Subgroup.mem_map_of_mem _ hk
       rw [h, Subgroup.mem_bot] at this
       exact (QuotientGroup.eq_one_iff k).1 this
-    have hOsolv : Group.IsSolvable ↥O := isSolvable_pPrimeCore_two
+    have hOsolv : Group.IsSolvable ↥O := E2.isSolvable_pPrimeCore_two
     have hsolv : Group.IsSolvable ↥K :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKO)
     have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK
@@ -241,7 +219,7 @@ theorem isQuasisimple_map_of_hat {K₀ : Type} [Group K₀] [Finite K₀]
       have : π c ∈ g.range.map π := Subgroup.mem_map_of_mem _ hc
       rw [h, Subgroup.mem_bot] at this
       exact (QuotientGroup.eq_one_iff c).1 this
-    have hOsolv : Group.IsSolvable ↥O := isSolvable_pPrimeCore_two
+    have hOsolv : Group.IsSolvable ↥O := E2.isSolvable_pPrimeCore_two
     have hsolv : Group.IsSolvable ↥g.range :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKO)
     have : Nontrivial ↥g.range := (Subgroup.nontrivial_iff_ne_bot _).2 hne

@@ -7,6 +7,11 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -85,30 +90,12 @@ theorem exists_mem_mulVec_of_certOK (e : ι ≃ Fin n) {H : Subgroup (GL ι (ZMo
 
 end Codes
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {X : Subgroup G} [Finite X]
-    {g : G} (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  have hinj : Function.Injective (fun x : X => (⟨g * x * g⁻¹, h x x.2⟩ : X)) := fun a b hab =>
-    Subtype.ext (by simpa using congrArg Subtype.val hab)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.mp hinj ⟨_, hx⟩
-  have hyx : (y : G) = x := by simpa using congrArg Subtype.val hy
-  exact hyx ▸ y.2
-
 theorem le_comap_sup_zpowers {G : Type*} [Group G] (φ : G →* G) {a b : G}
     (ha : φ a ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b)
     (hb : φ b ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
     Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤
       (Subgroup.zpowers a ⊔ Subgroup.zpowers b).comap φ :=
   sup_le (Subgroup.zpowers_le.2 ha) (Subgroup.zpowers_le.2 hb)
-
-theorem mem_normalizer_sup_zpowers {G : Type*} [Group G] [Finite G] {a b g : G}
-    (ha : g * a * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b)
-    (hb : g * b * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-  have hle := le_comap_sup_zpowers (MulAut.conj g).toMonoidHom (a := a) (b := b) ha hb
-  exact mem_normalizer_of_conj_mem fun x hx => hle hx
 
 section Symplectic
 
@@ -222,8 +209,8 @@ end Reflections
 section Omega
 
 open CFSG.ClassicalGroups.Orthogonal (toLinEquiv toLinEquiv_apply reflect reflect_conj
-  reflect_apply_of_map_eq_one zmod_two_eq_one_of_ne_zero closure_isometries_eq_comap
-  statedOmega_eq_comap commutator_orthogonalGroup_le_closure_reflect_mul)
+  closure_isometries_eq_comap statedOmega_eq_comap
+  commutator_orthogonalGroup_le_closure_reflect_mul)
 
 variable {Q₀ : (ι → ZMod 2) → ZMod 2}
 
@@ -279,7 +266,7 @@ theorem conj_mem_map_sup_normalizer {r : GL ι (ZMod 2)}
         (Subgroup.normalizer (X : Set (StatedOmega Q₀))).comap (conjOmega r hr) := by
     intro X hX y hy
     rw [Subgroup.mem_comap]
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
     have hφx : conjOmega r hr x ∈ X := hX hx
     have hyx : y * conjOmega r hr x * y⁻¹ ∈ X :=
       (Subgroup.mem_normalizer_iff.1 hy (conjOmega r hr x)).1 hφx
@@ -314,7 +301,7 @@ theorem statedOmega_le_of_reflect {Q : QuadraticForm (ZMod 2) (ι → ZMod 2)} (
     (by rw [hv₀Q]; exact one_ne_zero)
   have hLr : toLinEquiv ι (ZMod 2) (reflGL Q Q₀ hQ v₀) = reflect Q v₀ := by
     refine LinearEquiv.ext fun x => ?_
-    rw [toLinEquiv_apply, coe_reflGL, reflM_mulVec hQ, reflect_apply_of_map_eq_one hv₀Q]
+    rw [toLinEquiv_apply, coe_reflGL, reflM_mulVec hQ, ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv₀Q]
   have hO : ∀ h ∈ H, toLinEquiv ι (ZMod 2) h ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     intro h hh
     have hmem := hHO hh
@@ -326,7 +313,7 @@ theorem statedOmega_le_of_reflect {Q : QuadraticForm (ZMod 2) (ι → ZMod 2)} (
     rintro _ ⟨v, hv, rfl⟩
     have hv1 : Q₀ v = 1 := by
       rw [← hQ]
-      exact zmod_two_eq_one_of_ne_zero hv
+      exact zmod_two_eq_one hv
     obtain ⟨h, hh, hhv⟩ := htr v hv1
     refine ⟨h * (reflGL Q Q₀ hQ v₀ * h⁻¹ * reflGL Q Q₀ hQ v₀),
       H.mul_mem hh (hrH _ (H.inv_mem hh)), ?_⟩

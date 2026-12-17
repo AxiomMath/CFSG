@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUField
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUSixteen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,17 +39,6 @@ theorem isSylowTwoIn_of_card {P K K' : Subgroup X} (hP : IsSylowTwoIn P K) (hPK'
       Nat.card_congr (subgroupOfEquivOfLe hPK).toEquiv]
   exact ⟨hPK', Sylow.ofCard _ hcP, rfl⟩
 
-omit [Finite X] in
-theorem exists_orderOf_eq_two_pow {P : Subgroup X} (hP : IsPGroup 2 P) {g : X} (hg : g ∈ P) :
-    ∃ k : ℕ, orderOf g = 2 ^ k := by
-  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
-  have h1 : orderOf g ∣ 2 ^ k := by
-    rw [orderOf_dvd_iff_pow_eq_one]
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  exact ⟨m, hm⟩
-
 theorem conj_mem_of_coreActionKernel (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup X]
     (hnab : ∃ a b : X, a * b ≠ b * a)
     (hKP : Assembly.KProper Blueprint.Catalog X) {b : X}
@@ -57,16 +48,16 @@ theorem conj_mem_of_coreActionKernel (h13 : Sol76T13.SolomonThm13Simple) [IsSimp
     (hc : t⁻¹ * b * t ∈ coreActionKernel K)
     (hcS : ∀ s ∈ S, s * (t⁻¹ * b * t) = t⁻¹ * b * t * s) : t⁻¹ * b * t ∈ K := by
   set c := t⁻¹ * b * t with hcdef
-  have hc2 : orderOf c = 2 := by rw [hcdef, orderOf_conj, hb]
+  have hc2 : orderOf c = 2 := by rw [hcdef, GF2Type.CenterFour.orderOf_conj_eq', hb]
   have hcp : IsPGroup 2 (zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc2, pow_one])
   have hNK := centralizer_le_normalizer h13 hnab hKP hb hK hKmax hKl
   have hPK : IsSylowTwoIn (S ⊓ K) K := isSylowTwoIn_inf hS hK.1 hNK
-  have hS2 : IsPGroup 2 S := isPGroup_of_isSylowTwoIn hS
+  have hS2 : IsPGroup 2 S := GrS5.IsSylowTwoIn.isPGroup hS
   have hle : S ⊓ K ≤ conjugate K t := by
     intro p hp
     obtain ⟨hpS, hpK⟩ := mem_inf.mp hp
-    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hS2 hpS
+    obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hS2 hpS
     exact twoLayerIn_le_conjugate h13 hnab hKP hb hK hKmax hKl t hc
       (mem_twoLayerIn_of_pow hK hcp hc hpK (hcS p hpS) hk)
   have hPKt : IsSylowTwoIn (S ⊓ K) (conjugate K t) :=
@@ -90,7 +81,7 @@ theorem conj_eq_of_normalizer (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup
     (hv : HarrisLit.EndB.IsL34Field K v) {S : Subgroup X}
     (hS : IsSylowTwoIn S (centralizer ({b} : Set X))) (hvS : v ∈ S) {r : X} (hrS : r ∈ S)
     (hr8 : r ^ 8 = b) {t : X} (ht : t ∈ normalizer (S : Set X)) : t⁻¹ * b * t = b := by
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2
   have hNK := centralizer_le_normalizer h13 hnab hKP hb hK hKmax hKl
   have hbb : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
   have hSb : ∀ s ∈ S, s * b = b * s := fun s hs => mem_centralizer_singleton_iff.mp (hS.1 hs)
@@ -99,7 +90,7 @@ theorem conj_eq_of_normalizer (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup
     have := (mem_normalizer_iff.mp (inv_mem ht) s).mp hs
     rwa [inv_inv] at this
   set c := t⁻¹ * b * t with hcdef
-  have hc2 : orderOf c = 2 := by rw [hcdef, orderOf_conj, hb]
+  have hc2 : orderOf c = 2 := by rw [hcdef, GF2Type.CenterFour.orderOf_conj_eq', hb]
   have hcS : ∀ s ∈ S, s * c = c * s := by
     intro s hs
     have h1 := hSb _ (htS s hs)
@@ -123,7 +114,7 @@ theorem conj_eq_of_normalizer (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup
     exact one_mem _
   have hvN : v ∈ normalizer (K : Set X) := hv.1
   obtain ⟨P, hP, hvP⟩ := exists_sylowTwoIn_normalized (T := zpowers v)
-    (isPGroup_sup_zpowers hv.2.1 hv.2.1 rfl |>.to_le (le_sup_left)) (zpowers_le.mpr hvN)
+    (isPGroup_two_zpowers_sup hv.2.1 hv.2.1 rfl |>.to_le (le_sup_left)) (zpowers_le.mpr hvN)
   obtain ⟨q, l, hQS, -, -, -, hzz, hinj⟩ :=
     exists_field_frame16 hKperf hKl hvN hv h16 hP (hvP (mem_zpowers v))
   exact eq_of_mem_zStarIn hQS hzz hinj hcZ hbZ hc2 hb (hcS v hvS).symm (hSb v hvS).symm
@@ -140,7 +131,7 @@ theorem exists_sylow_eq (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup X]
     (hS : IsSylowTwoIn S (centralizer ({b} : Set X))) (hvS : v ∈ S) {r : X} (hrS : r ∈ S)
     (hr8 : r ^ 8 = b) : ∃ T : Sylow 2 X, (T : Subgroup X) = S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS2 : IsPGroup 2 S := isPGroup_of_isSylowTwoIn hS
+  have hS2 : IsPGroup 2 S := GrS5.IsSylowTwoIn.isPGroup hS
   obtain ⟨T, hST⟩ := hS2.exists_le_sylow
   refine ⟨T, ?_⟩
   by_contra hne
@@ -150,7 +141,7 @@ theorem exists_sylow_eq (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup X]
     exact mem_subgroupOf.mp this
   have hnil : Group.IsNilpotent ↥(T : Subgroup X) := T.isPGroup.isNilpotent
   obtain ⟨t', ht'N, ht'S⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   set t : X := (t' : X) with htdef
   have htT : t ∈ (T : Subgroup X) := t'.2
   have ht : t ∈ normalizer (S : Set X) := by
@@ -182,13 +173,13 @@ theorem exists_sylow_eq (h13 : Sol76T13.SolomonThm13Simple) [IsSimpleGroup X]
   have hle : (Q : Subgroup ↥(centralizer ({b} : Set X))) ≤
       (S ⊔ zpowers t).subgroupOf (centralizer ({b} : Set X)) := by
     rw [hQ]
-    exact fun x hx => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+    exact fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
   have heq : (S ⊔ zpowers t).subgroupOf (centralizer ({b} : Set X)) =
       ↑Q := (Q.maximal_isPGroup.eq_of_le hQ' hle).symm
   apply htS
   have hmem : (⟨t, htb⟩ : ↥(centralizer ({b} : Set X))) ∈
       (S ⊔ zpowers t).subgroupOf (centralizer ({b} : Set X)) :=
-    mem_subgroupOf.mpr (mem_sup_right (mem_zpowers t))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers t))
   rw [heq, hQ] at hmem
   exact mem_subgroupOf.mp hmem
 

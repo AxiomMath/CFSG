@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaOrbDefs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -42,7 +44,7 @@ theorem preElt_add [NeZero p] {a : Fin n → X} (hcomm : ∀ i j, a i * a j = a 
   simp only [preElt_eq_prod, ← Subgroup.coe_mul, ← Finset.prod_mul_distrib]
   congr 1
   refine Finset.prod_congr rfl fun k _ => ?_
-  exact CoverCore.pow_val_add (Subtype.ext (hpow k)) _ _
+  exact pow_val_add_of_pow_eq_one (Subtype.ext (hpow k)) _ _
 
 theorem preElt_nsmul [NeZero p] {a : Fin n → X} (hcomm : ∀ i j, a i * a j = a j * a i)
     (hpow : ∀ i, a i ^ p = 1) (c : Fin n → ZMod p) (m : ℕ) :

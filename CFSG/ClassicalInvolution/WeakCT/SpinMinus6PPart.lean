@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus6Torus
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus6Pairing
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -231,15 +233,10 @@ theorem pair_NN (w w' : Fin 2 → F) {a b' : E} (ha : π a = rhoN hirr w) (hb : 
   rw [inv_inv] at this
   exact this
 
-include h5 in
-theorem exists_sq_ne_one : ∃ t : Fˣ, (t : F) ^ 2 ≠ 1 := by
-  obtain ⟨t, ht⟩ := CFSG.ClassicalInvolution.ModelFacts.OddCover.exists_unit_sq_ne_one h5
-  exact ⟨t, fun h => ht (Units.ext (by simpa using h))⟩
-
 include hirr hcen hπ h5 in
 theorem pair_AB (x : F) (w : Fin 2 → F) {a b' : E} (ha : π a = rhoA b c x)
     (hb : π b' = rhoB hirr w) : ⁅a, b'⁆ = 1 := by
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   have ht0 : (t : F) ≠ 0 := t.ne_zero
   obtain ⟨g, hg⟩ := hπ (sT hirr ((t : F) • planeOne))
   refine pair_eq_one_of_scale_left hcen hπ (rhoA b c) (rhoB hirr) rhoA_add
@@ -253,7 +250,7 @@ theorem pair_AB (x : F) (w : Fin 2 → F) {a b' : E} (ha : π a = rhoA b c x)
 include hirr hcen hπ h5 in
 theorem pair_BA (w : Fin 2 → F) (x : F) {a b' : E} (ha : π a = rhoB hirr w)
     (hb : π b' = rhoA b c x) : ⁅a, b'⁆ = 1 := by
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   have ht0 : (t : F) ≠ 0 := t.ne_zero
   obtain ⟨g, hg⟩ := hπ (sT hirr ((t : F) • planeOne))
   refine pair_eq_one_of_scale_right hcen hπ (rhoB hirr) (rhoA b c) rhoA_add
@@ -267,7 +264,7 @@ theorem pair_BA (w : Fin 2 → F) (x : F) {a b' : E} (ha : π a = rhoB hirr w)
 include hirr hcen hπ h5 in
 theorem pair_AC (x y : F) {a b' : E} (ha : π a = rhoA b c x) (hb : π b' = rhoC b c y) :
     ⁅a, b'⁆ = 1 := by
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   obtain ⟨g, hg⟩ := hπ (dT b c t)
   refine pair_eq_one_of_scale_left hcen hπ (rhoA b c) (rhoC b c) rhoA_add
     (fun x y => rhoA_rhoC hirr x y) (α := (t : F) ^ 2) ht (g := g) (fun v => ?_) (fun v => ?_)
@@ -280,7 +277,7 @@ theorem pair_AC (x y : F) {a b' : E} (ha : π a = rhoA b c x) (hb : π b' = rhoC
 include hirr hcen hπ h5 in
 theorem pair_CA (y x : F) {a b' : E} (ha : π a = rhoC b c y) (hb : π b' = rhoA b c x) :
     ⁅a, b'⁆ = 1 := by
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   obtain ⟨g, hg⟩ := hπ (dT b c t)
   refine pair_eq_one_of_scale_right hcen hπ (rhoC b c) (rhoA b c) rhoA_add
     (fun y x => (rhoA_rhoC hirr x y).symm) (β := (t : F) ^ 2) ht (g := g) (fun v => ?_)
@@ -293,7 +290,7 @@ theorem pair_CA (y x : F) {a b' : E} (ha : π a = rhoC b c y) (hb : π b' = rhoA
 include hirr hcen hπ h5 in
 theorem pair_BC (w : Fin 2 → F) (y : F) {a b' : E} (ha : π a = rhoB hirr w)
     (hb : π b' = rhoC b c y) : ⁅a, b'⁆ = 1 := by
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   have ht1 : (t : F) ≠ 1 := fun h => ht (by rw [h]; norm_num)
   obtain ⟨g, hg⟩ := hπ (dT b c t)
   refine pair_eq_one_of_scale_left hcen hπ (rhoB hirr) (rhoC b c) (rhoB_add hirr)
@@ -307,7 +304,7 @@ theorem pair_BC (w : Fin 2 → F) (y : F) {a b' : E} (ha : π a = rhoB hirr w)
 include hirr hcen hπ h5 in
 theorem pair_CB (y : F) (w : Fin 2 → F) {a b' : E} (ha : π a = rhoC b c y)
     (hb : π b' = rhoB hirr w) : ⁅a, b'⁆ = 1 := by
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   have ht1 : (t : F) ≠ 1 := fun h => ht (by rw [h]; norm_num)
   obtain ⟨g, hg⟩ := hπ (dT b c t)
   refine pair_eq_one_of_scale_right hcen hπ (rhoC b c) (rhoB hirr) (rhoB_add hirr)
@@ -486,7 +483,7 @@ theorem exists_kappa6 [Finite E] {p f : ℕ} [hp : Fact p.Prime] (hF : Nat.card 
       ∀ g ∈ Ahat6 hirr π, ∀ y ∈ Qhat6 hirr π, κ (g * y * g⁻¹) = κ y := by
   classical
   have := Fintype.ofFinite F
-  obtain ⟨t, ht⟩ := exists_sq_ne_one h5
+  obtain ⟨t, ht⟩ := t2Bo_exists_sq_ne_one h5
   set ν : F := (t : F) ^ 2 with hν
   have hν0 : ν ≠ 0 := pow_ne_zero 2 t.ne_zero
   have hν1 : ν ≠ 1 := ht

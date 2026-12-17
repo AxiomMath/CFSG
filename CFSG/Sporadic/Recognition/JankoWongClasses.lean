@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongCover
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,7 +12,7 @@ open Equiv Equiv.Perm Subgroup
 
 theorem cycleType_cube_aux {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1) :
     σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 3 ∧
-      σ.support.card = 3 * Multiset.card σ.cycleType := by
+      σ.supportFinset.card = 3 * Multiset.card σ.cycleType := by
   have hall : ∀ n ∈ σ.cycleType, n = 3 := by
     intro n hn
     have hd := dvd_of_mem_cycleType hn
@@ -26,7 +28,7 @@ theorem cycleType_cube_aux {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1) :
   rw [Multiset.sum_replicate]; simp [mul_comm]
 
 theorem cycleType_of_cube_eq_one {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 3) 3 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 3) 3 := by
   obtain ⟨hrep, hsum⟩ := cycleType_cube_aux h3
   rw [hsum, Nat.mul_div_cancel_left _ (by norm_num : 0 < 3)]
   exact hrep
@@ -34,20 +36,20 @@ theorem cycleType_of_cube_eq_one {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1) :
 theorem cycleType_type3_of_card {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1)
     (hs : (Finset.univ.filter fun i => σ i ≠ i).card = 3) : σ.cycleType = {3} := by
   rw [cycleType_of_cube_eq_one h3]
-  have : σ.support.card = 3 := hs
+  have : σ.supportFinset.card = 3 := hs
   rw [this]; rfl
 
 theorem cycleType_type33_of_card {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1)
     (hs : (Finset.univ.filter fun i => σ i ≠ i).card = 6) : σ.cycleType = {3, 3} := by
   rw [cycleType_of_cube_eq_one h3]
-  have : σ.support.card = 6 := hs
+  have : σ.supportFinset.card = 6 := hs
   rw [this]; rfl
 
 theorem cycleType_of_cube_eq_one_ne_one {σ : Perm (Fin 8)} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) :
     σ.cycleType = {3} ∨ σ.cycleType = {3, 3} := by
   obtain ⟨hrep, hsum⟩ := cycleType_cube_aux h3
-  have hle : σ.support.card ≤ 8 := by
-    have := Finset.card_le_univ σ.support
+  have hle : σ.supportFinset.card ≤ 8 := by
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   have hne : Multiset.card σ.cycleType ≠ 0 := fun h => h1 (cycleType_eq_zero.mp
     (Multiset.card_eq_zero.mp h))
@@ -111,7 +113,7 @@ namespace IsCover8
 variable {E : Type*} [Group E] {ρ : E →* Perm (Fin 8)} {z : E}
 
 theorem orbit_eq_cube_class (h : IsCover8 ρ z) {x : E} (hx : x ^ 3 = 1)
-    (hsupp : (ρ x).support.card + 2 ≤ 8) :
+    (hsupp : (ρ x).supportFinset.card + 2 ≤ 8) :
     MulAction.orbit (ConjAct E) x = {y | y ^ 3 = 1 ∧ (ρ y).cycleType = (ρ x).cycleType} := by
   ext y
   rw [ConjAct.mem_orbit_conjAct]
@@ -128,7 +130,7 @@ theorem orbit_eq_cube_class (h : IsCover8 ρ z) {x : E} (hx : x ^ 3 = 1)
       simpa using this
   · rintro ⟨hy3, hty⟩
     have hconj : IsConj (ρ y) (ρ x) := isConj_iff_cycleType_eq.mpr hty
-    have hsy : (ρ y).support.card + 2 ≤ Fintype.card (Fin 8) := by
+    have hsy : (ρ y).supportFinset.card + 2 ≤ Fintype.card (Fin 8) := by
       rw [← sum_cycleType, hty, sum_cycleType]; simpa using hsupp
     obtain ⟨c, hc⟩ := isConj_iff.mp (alternatingGroup.isConj_of
       (σ := ⟨ρ y, (mem_alternatingGroup).mpr (h.sign_rho y)⟩)
@@ -185,7 +187,7 @@ theorem ncard_cube_class (h : IsCover8 ρ z) (m : Multiset ℕ) (hm3 : ∀ n ∈
   rw [hbij, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 theorem card_centralizer_mul_of_cube (h : IsCover8 ρ z) [Finite E] {x : E} (hx : x ^ 3 = 1)
-    (hsupp : (ρ x).support.card + 2 ≤ 8) (hm3 : ∀ n ∈ (ρ x).cycleType, n = 3) :
+    (hsupp : (ρ x).supportFinset.card + 2 ≤ 8) (hm3 : ∀ n ∈ (ρ x).cycleType, n = 3) :
     Nat.card (centralizer ({x} : Set E)) *
       (Finset.univ.filter fun g : alternatingGroup (Fin 8) =>
         (g : Perm (Fin 8)).cycleType = (ρ x).cycleType).card = 40320 := by
@@ -196,7 +198,7 @@ theorem card_centralizer_mul_of_cube (h : IsCover8 ρ z) [Finite E] {x : E} (hx 
 
 theorem card_centralizer_type3 (h : IsCover8 ρ z) [Finite E] {x : E} (hx : x ^ 3 = 1)
     (ht : (ρ x).cycleType = {3}) : Nat.card (centralizer ({x} : Set E)) = 360 := by
-  have hsupp : (ρ x).support.card + 2 ≤ 8 := by
+  have hsupp : (ρ x).supportFinset.card + 2 ≤ 8 := by
     rw [← sum_cycleType, ht]; simp
   have := h.card_centralizer_mul_of_cube hx hsupp (by rw [ht]; simp)
   rw [ht, card_alt_type3] at this
@@ -204,7 +206,7 @@ theorem card_centralizer_type3 (h : IsCover8 ρ z) [Finite E] {x : E} (hx : x ^ 
 
 theorem card_centralizer_type33 (h : IsCover8 ρ z) [Finite E] {x : E} (hx : x ^ 3 = 1)
     (ht : (ρ x).cycleType = {3, 3}) : Nat.card (centralizer ({x} : Set E)) = 36 := by
-  have hsupp : (ρ x).support.card + 2 ≤ 8 := by
+  have hsupp : (ρ x).supportFinset.card + 2 ≤ 8 := by
     rw [← sum_cycleType, ht]; simp
   have := h.card_centralizer_mul_of_cube hx hsupp (by rw [ht]; simp)
   rw [ht, card_alt_type33] at this
@@ -225,15 +227,15 @@ end IsCover8
 
 theorem even_card_support_of_commute {α : Type*} [Fintype α] [DecidableEq α] {σ τ : Perm α}
     (hτ2 : τ ^ 2 = 1) (hfpf : ∀ a, τ a ≠ a) (hcomm : τ * σ = σ * τ) :
-    Even σ.support.card := by
+    Even σ.supportFinset.card := by
   have hτinv : ∀ a, τ (τ a) = a := by
     intro a
     have := congrArg (fun p : Perm α => p a) hτ2
     simpa [pow_two] using this
-  have hmem : ∀ a, a ∈ σ.support ↔ τ a ∈ σ.support := by
-    have key : ∀ a, a ∈ σ.support → τ a ∈ σ.support := by
+  have hmem : ∀ a, a ∈ σ.supportFinset ↔ τ a ∈ σ.supportFinset := by
+    have key : ∀ a, a ∈ σ.supportFinset → τ a ∈ σ.supportFinset := by
       intro a ha
-      rw [mem_support] at ha ⊢
+      rw [mem_supportFinset_iff] at ha ⊢
       intro h1
       apply ha
       have h2 : τ (σ a) = σ (τ a) := by
@@ -243,7 +245,7 @@ theorem even_card_support_of_commute {α : Type*} [Fintype α] [DecidableEq α] 
       exact τ.injective h2
     intro a
     exact ⟨key a, fun h => by simpa [hτinv] using key _ h⟩
-  let f : Function.End ↥σ.support := fun a => ⟨τ a.1, (hmem a.1).mp a.2⟩
+  let f : Function.End ↥σ.supportFinset := fun a => ⟨τ a.1, (hmem a.1).mp a.2⟩
   have hf2 : f ^ 2 ^ 1 = 1 := by
     funext a
     apply Subtype.ext
@@ -271,16 +273,8 @@ theorem sign_of_type33 {σ : Perm (Fin 8)} (h : σ.cycleType = {3, 3}) : sign σ
 theorem sign_of_type3 {σ : Perm (Fin 8)} (h : σ.cycleType = {3}) : sign σ = 1 := by
   rw [sign_of_cycleType, h]; decide
 
-theorem fpf_of_type2222 {σ : Perm (Fin 8)} (h : σ.cycleType = {2, 2, 2, 2}) : ∀ a, σ a ≠ a := by
-  have hsupp : σ.support = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [← sum_cycleType, h]; simp
-  intro a
-  have : a ∈ σ.support := by rw [hsupp]; exact Finset.mem_univ _
-  exact mem_support.mp this
-
 theorem exists_even_conj_of_support {σ τ : Perm (Fin 8)} (hc : IsConj σ τ)
-    (hs : σ.support.card + 2 ≤ 8) (hσ : sign σ = 1) (hτ : sign τ = 1) :
+    (hs : σ.supportFinset.card + 2 ≤ 8) (hσ : sign σ = 1) (hτ : sign τ = 1) :
     ∃ g : Perm (Fin 8), sign g = 1 ∧ g * σ * g⁻¹ = τ := by
   obtain ⟨c, hc⟩ := isConj_iff.mp (alternatingGroup.isConj_of
     (σ := ⟨σ, (mem_alternatingGroup).mpr hσ⟩) (τ := ⟨τ, (mem_alternatingGroup).mpr hτ⟩) hc
@@ -314,7 +308,7 @@ theorem eq_z_of_involution_centralizer_type3 (h : IsCover8 ρ z) {x y : E}
   have hty := h.type2222_of_involution hy2 hy1 hyz
   have hρ2 : ρ y ^ 2 = 1 := by rw [← map_pow, hy2, map_one]
   have hcomm : ρ y * ρ x = ρ x * ρ y := by rw [← map_mul, ← map_mul, hc]
-  have := even_card_support_of_commute hρ2 (fpf_of_type2222 hty) hcomm
+  have := even_card_support_of_commute hρ2 (ne_self_of_cycleType_two_four hty) hcomm
   rw [← sum_cycleType, ht] at this
   simp at this
   exact absurd this (by decide)
@@ -322,7 +316,7 @@ theorem eq_z_of_involution_centralizer_type3 (h : IsCover8 ρ z) {x y : E}
 theorem exists_involution_centralizer_type33 (h : IsCover8 ρ z) {x : E} (hx : x ^ 3 = 1)
     (ht : (ρ x).cycleType = {3, 3}) :
     ∃ t : E, t ^ 2 = 1 ∧ t ≠ 1 ∧ t ≠ z ∧ t * x = x * t := by
-  have hsupp : permS33.support.card + 2 ≤ 8 := by
+  have hsupp : permS33.supportFinset.card + 2 ≤ 8 := by
     rw [← sum_cycleType, cycleType_permS33]; simp
   obtain ⟨g, hg, hgc⟩ := exists_even_conj_of_support
     (isConj_iff_cycleType_eq.mpr (cycleType_permS33.trans ht.symm)) hsupp

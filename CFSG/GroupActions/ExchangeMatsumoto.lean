@@ -324,3 +324,98 @@ theorem matsumoto_braid_invariance (hS2 : ∀ s ∈ S, orderOf s = 2) (hex : Exc
 end Words
 
 end CFSG.GroupActions.Exchange
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem sca_not_mem_odd {O : Subgroup X} (hO : Odd (Nat.card O)) {g : X}
+    (hg : orderOf g = 2) : g ∉ O := by
+  intro hgO
+  have h1 : orderOf (⟨g, hgO⟩ : ↥O) ∣ Nat.card O := orderOf_dvd_natCard _
+  rw [Subgroup.orderOf_mk, hg] at h1
+  exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h1)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75.Sec6L51B
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.TL4.Outer.invConj_of_mulEquiv {Q S : Type} [Group Q] [Group S] (e : Q ≃* S)
+    (h : ∀ a b : S, orderOf a = 2 → orderOf b = 2 → IsConj a b) (a b : Q) (ha : orderOf a = 2)
+    (hb : orderOf b = 2) : IsConj a b := by
+  obtain ⟨c, hc⟩ := isConj_iff.1 (h (e a) (e b) (by rw [MulEquiv.orderOf_eq]; exact ha)
+    (by rw [MulEquiv.orderOf_eq]; exact hb))
+  refine isConj_iff.2 ⟨e.symm c, e.injective ?_⟩
+  simp [hc]
+
+end CFSG.OddStandard.Solomon75.Sec6L51B
+
+namespace CFSG
+universe u
+variable {G : Type} [Group G] [Finite G]
+
+set_option linter.unusedSectionVars false in
+public theorem orderOf_conj_mul_inv' (g u : G) : orderOf (g * u * g⁻¹) = orderOf u := by
+  have := MulEquiv.orderOf_eq (MulAut.conj g) u
+  simpa [MulAut.conj_apply] using this
+
+end CFSG
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+public theorem ka_odd_mem_of_sq_mem {G : Type*} [Group G] {R : Subgroup G} {c : G}
+    (hc : c * c ∈ R) (hodd : Odd (orderOf c)) : c ∈ R := by
+  obtain ⟨k, hk⟩ := hodd
+  have h1 : c ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one c
+  have h2 : c = (c * c) ^ (k + 1) := by
+    calc c = c ^ (2 * k + 1) * c := by rw [h1, one_mul]
+      _ = c ^ (2 * (k + 1)) := by rw [← pow_succ]; congr 1
+      _ = (c * c) ^ (k + 1) := by rw [pow_mul, sq]
+  rw [h2]
+  exact R.pow_mem hc _
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem uc22ine229_odd_orderOf {H : Type*} [Group H] {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
+    {x : H} {k : ℕ} (hx : x ^ q ^ k = 1) : Odd (orderOf x) := by
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hq).1 (orderOf_dvd_of_pow_eq_one hx)
+  rw [hj]
+  exact (hq.odd_of_ne_two hq2).pow
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem mem_of_pow_mem {G : Type} [Group G] {p : ℕ} (hp : p.Prime) {z : G}
+    (hz : z ^ p = 1) {K : Subgroup G} {m : ℕ} (hm : z ^ m ∈ K) (hm1 : z ^ m ≠ 1) : z ∈ K := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hzo : orderOf z = p := orderOf_eq_prime hz fun h => hm1 (by rw [h, one_pow])
+  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime (x := z) (n := m) (by
+    rw [hzo, Nat.coprime_comm, hp.coprime_iff_not_dvd]
+    exact fun hd => hm1 (orderOf_dvd_iff_pow_eq_one.1 (by rw [hzo]; exact hd)))
+  rw [← hk]
+  exact K.pow_mem hm k
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem orderOf_eq_four_of_sq_eq {k z : G} (hzz : z * z = 1) (hz1 : z ≠ 1) (hkk : k * k = z) :
+    orderOf k = 4 := by
+  have hnot : ¬ k ^ 2 ^ 1 = 1 := by
+    rw [pow_one, sq, hkk]
+    exact hz1
+  have hfin : k ^ 2 ^ (1 + 1) = 1 := by
+    rw [show (2 : ℕ) ^ (1 + 1) = 2 + 2 from rfl, pow_add, sq, hkk, hzz]
+  have h := orderOf_eq_prime_pow hnot hfin
+  simpa using h
+
+end CFSG

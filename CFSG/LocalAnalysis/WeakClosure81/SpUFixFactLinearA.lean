@@ -6,31 +6,12 @@ public import Mathlib.Algebra.Module.Torsion.Free
 public import Mathlib.LinearAlgebra.Span.Defs
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
-
-private lemma spUFix_pair_independent {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
-    {x y : V} (hx0 : x ≠ 0) (hy : ∀ c : F, y ≠ c • x) :
-    ∀ s t : F, s • x + t • y = 0 → s = 0 ∧ t = 0 := by
-  intro s t hst
-  by_cases ht : t = 0
-  · rw [ht, zero_smul, add_zero] at hst
-    refine ⟨?_, ht⟩
-    rcases smul_eq_zero.mp hst with h | h
-    · exact h
-    · exact absurd h hx0
-  · have h1 : t • y = -(s • x) := by
-      rw [eq_neg_iff_add_eq_zero, add_comm]
-      exact hst
-    have hty : y = (-(t⁻¹ * s)) • x := by
-      calc y = t⁻¹ • (t • y) := (inv_smul_smul₀ ht y).symm
-        _ = t⁻¹ • (-(s • x)) := by rw [h1]
-        _ = -(t⁻¹ • (s • x)) := by rw [smul_neg]
-        _ = -((t⁻¹ * s) • x) := by rw [smul_smul]
-        _ = (-(t⁻¹ * s)) • x := by rw [neg_smul]
-    exact absurd hty (hy _)
 
 private lemma spUFix_scalar_eq_of_pair {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     {ψ : V →+ V} {x y : V}
@@ -98,12 +79,6 @@ private lemma spUFix_apply_apply_sq_eq_one {F : Type*} [Field F] (σ : F ≃+* F
     (hσ2 : σ ^ 2 = 1) (x : F) : σ (σ x) = x := by
   have := congrArg (fun f : F ≃+* F => f x) hσ2
   simpa [pow_two] using this
-
-private lemma spUFix_exists_apply_ne_of_ne_one {F : Type*} [Field F] (σ : F ≃+* F) (hσ1 : σ ≠ 1) :
-    ∃ x : F, σ x ≠ x := by
-  by_contra h
-  push Not at h
-  exact hσ1 (RingEquiv.ext fun x => h x)
 
 private lemma spUFix_hilbert90 {F : Type*} [Field F] (σ : F ≃+* F) (hσ1 : σ ≠ 1)
     (hσ2 : σ ^ 2 = 1) {ν : F} (hν0 : ν ≠ 0) (hν : ν * σ ν = 1) :

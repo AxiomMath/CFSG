@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.SmithTypeE.DMod.RhoTD6
 public import CFSG.GF2Type.SmithTypeE.DMod.PlaneTrans
 public import Certificates.Certificate38751
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -410,44 +412,17 @@ theorem fModel_comm' (v w : V) : fModel v w = fModel w v := by
   refine Finset.sum_congr rfl fun t _ => ?_
   simp [Fin.revPerm_apply, mul_comm]
 
-theorem bit_smul' (b : Bool) (v : V) : bit b • v = if b then v else 0 := by
-  cases b <;> simp [bit]
-
-theorem decode32_foldl_xor' (p : ℕ → Bool) (f : ℕ → ℕ) (n : ℕ) :
-    decode32 ((List.range n).foldl (fun acc t => if p t then acc ^^^ f t else acc) 0) =
-      ∑ t ∈ Finset.range n, bit (p t) • decode32 (f t) := by
-  induction n with
-  | zero => simp [decode32_zero]
-  | succ n ih =>
-    rw [List.range_succ, List.foldl_append, Finset.sum_range_succ, ← ih]
-    simp only [List.foldl_cons, List.foldl_nil, bit_smul']
-    split_ifs
-    · rw [decode32_xor]
-    · rw [add_zero]
-
-theorem getElem!_map_of_lt'' {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) {a : Array α}
-    {k : ℕ} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by rwa [Array.size_map]), Array.getElem_map,
-    getElem!_pos a k hk]
-
-theorem getElem!_mem'' {α : Type} [Inhabited α] {a : Array α} {k : ℕ} (hk : k < a.size) :
-    a[k]! ∈ a := by
-  rw [getElem!_pos a k hk]
-  exact Array.getElem_mem hk
-
-theorem idCvCheck_holds : id7ChkCv = true := Certificates.certificate38751
-
 theorem cv_parts : id7CvGens.size = 31 ∧ id7CvDual.size = 31 ∧
     (∀ g ∈ id7CvGens, id7CvGenOK g = true) ∧
     ∀ m < 32, (2 ^ m ^^^ id7CvProj (2 ^ m) = 0 ∨ 2 ^ m ^^^ id7CvProj (2 ^ m) = wt 0) := by
-  have h := idCvCheck_holds
+  have h := Certificates.certificate38751
   simp only [id7ChkCv, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Array.all_eq_true', Bool.or_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem cvVecs_get {t : ℕ} (ht : t < 31) : id7CvVecs[t]! = id7CvVec id7CvGens[t]! := by
-  rw [id7CvVecs, getElem!_map_of_lt'' _ (by rw [(cv_parts).1]; exact ht)]
+  rw [id7CvVecs, map_get! _ (by rw [(cv_parts).1]; exact ht)]
 
 theorem dec12_mem_F {c : ℕ} (hc : c &&& 63 = 0) : dec12 c ∈ planeSub 0 := by
   rw [mem_F_iff, fst_dec12_eq_zero_iff]
@@ -461,7 +436,7 @@ theorem cvVecs_spec {t : ℕ} (ht : t < 31) :
       id7CvVecs[t]! = applyCols (tvCols p.val) (2 ^ m) ^^^ 2 ^ m := by
   obtain ⟨h1, -, h3, -⟩ := cv_parts
   have ht' : t < id7CvGens.size := by rw [h1]; exact ht
-  have hg := h3 _ (getElem!_mem'' ht')
+  have hg := h3 _ (getElem!_mem' ht')
   set g := id7CvGens[t]! with hgdef
   simp only [id7CvGenOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hg
   obtain ⟨⟨⟨⟨⟨hu4096, hw4096⟩, hu63⟩, hw63⟩, hp⟩, hm⟩ := hg
@@ -500,7 +475,7 @@ theorem fixed_of_K0 {v : V} (hv : ∀ g ∈ K0, rhoMod g v = v) : v = 0 ∨ v = 
       ∑ t : Fin 31, fModel (Pi.single m 1) (decode32 id7CvVecs[t.val]!) •
         decode32 id7CvDual[t.val]! := by
     intro m
-    rw [id7CvProj, decode32_foldl_xor', ← Fin.sum_univ_eq_sum_range
+    rw [id7CvProj, decode32_foldl_xor, ← Fin.sum_univ_eq_sum_range
       (fun t => bit (fB (2 ^ m.val) id7CvVecs[t]!) • decode32 id7CvDual[t]!) 31]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [← decode32_two_pow, fModel_decode]

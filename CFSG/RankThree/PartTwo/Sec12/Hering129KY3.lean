@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KLie
 import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoSpFour
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,7 +84,7 @@ theorem exists_sl2_image_Y (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E2
       rw [hbxb']
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.zpow_mem_zpowers x m)) h
     obtain ⟨i, k, hik⟩ := Sec4.exists_zpow_mul_of_mem_sup hxc hb
-    rw [Sec4.zpow_emod_three hx3 i] at hik
+    rw [zpow_emod_three hx3 i] at hik
     have hck : c ^ k ∈ Sec4.thetaQuotCentralizer L :=
       Subgroup.zpow_mem _ hcB k
     have hx2 : x ^ (2 : ℤ) = x⁻¹ := by
@@ -149,7 +151,7 @@ theorem exists_sl2_image_Y (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E2
     exact inf_of_le_left hXY
   set C₀ : Subgroup ↥Y := Subgroup.centralizer ({b₀} : Set ↥Y) with hC₀
   have hC₀map : C₀.map Y.subtype = Y ⊓ Subgroup.centralizer ({b'} : Set G) :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton Y b₀
+    map_subtype_centralizer Y b₀
   have hsubY : (XY.subgroupOf C₀).IsSubnormal := by
     apply Hering129KSub.isSubnormal_subgroupOf_of_map
     rw [hXYmap, hC₀map]
@@ -203,7 +205,7 @@ theorem exists_sl2_image_Y (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E2
     exact hr₄.trans (Nat.le_self_pow (by rcases hG₀ with ⟨h1, -⟩ | ⟨h3, -⟩ <;> omega) _)
   have hQq : CFSG.IsQuasisimple ↥Q :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-      (CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo.SpFour.isQuasisimple_sl2 h4F)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4F)
   have hφp : Group.IsPerfect φ.range :=
     Group.IsPerfect.ofSurjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
   have hφp' : Group.IsPerfect (φ.range.subgroupOf Q) :=
@@ -219,7 +221,7 @@ theorem exists_sl2_image_Y (hTL : KS129ThreeLocalFix) (h1134N : Sec11.Item1134E2
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
     exact le_bot_iff.mp hle
   have htop : φ.range.subgroupOf Q = ⊤ :=
-    Sec11.FieldCentRigid82.eq_top_of_isSubnormal_of_isQuasisimple hQq hsub' hφp' hne'
+    PartOne.eq_top_of_isSubnormal_perfect_of_quasisimple hQq hsub' hφp' hne'
   let φ1 : ↥(resCent K x) →* ↥Q := φ.codRestrict Q (fun ξ => hPz ⟨ξ, rfl⟩)
   have hφ1 : Function.Surjective φ1 := by
     intro w

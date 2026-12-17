@@ -117,7 +117,7 @@ theorem ReducedNongeneration.false_of_isComponentOf_le (h : ReducedNongeneration
   apply htC
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
-  rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top hL.2.2
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hL.2.2
       ((W ⊓ L).subgroupOf L) with hc | htop
   · have htZ : (⟨t, htL⟩ : L) ∈ Subgroup.center L := hc (Subgroup.mem_subgroupOf.mpr ⟨htW, htL⟩)
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp htZ ⟨l, hl⟩)
@@ -147,7 +147,7 @@ theorem ReducedNongeneration.inf_centralizer_le_of_isCyclic (h : ReducedNongener
   have hcomp : ∀ L : Subgroup C, ¬ IsComponentOf L ⊤ := fun L hL =>
     h.false_of_isComponentOf_le hcyc hWC hW1 hWp hCW
       (ComponentClassification.LocalComponents.of_subnormal_subgroup C
-        (ComponentClassification.Components.chain_of_mathlib_subnormal
+        (IsSubnormal.of_mathlib
           (inferInstance : C.Normal).isSubnormal) L hL) (Subgroup.map_subtype_le L)
   have hB := centralizer_pCore_le_pCore_of_forall (p := p) hcomp
     fun q hq hqp => h.pCore_eq_bot_of_ne C hq hqp

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.RuRank3RuAut
 public import CFSG.Quasithin.Recognition.RuRank3Iface
 public import CFSG.Sporadic.Schreier.RuIso
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 

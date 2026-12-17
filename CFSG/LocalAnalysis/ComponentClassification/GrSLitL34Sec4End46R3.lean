@@ -30,7 +30,7 @@ theorem three_le_pRank_centralizer_of_mem_withKernel
     mul_comm_of_mem_coreActionKernel hS2 (mem_inf.mp hx).1 (hZK (mem_inf.mp hx).2)
       (mem_inf.mp hy).1 (map_subtype_le _ (mem_inf.mp hy).2)
   obtain ⟨a₁, ha₁, a₂, ha₂, h11, h22, h1, h2, h12⟩ :=
-    exists_two_involutions_of_not_isCyclic (hS2.to_le inf_le_left) hZab hnc
+    exists_two_involutions (hS2.to_le inf_le_left) hZab hnc
   have hKN : S ⊓ coreActionKernel J ≤ normalizer ((S ⊓ J : Subgroup G) : Set G) := by
     intro s hs
     obtain ⟨hsS, hsK⟩ := mem_inf.mp hs

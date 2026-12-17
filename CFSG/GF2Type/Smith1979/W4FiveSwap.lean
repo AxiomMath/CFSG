@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4FiveOne
 public import CFSG.LargeExtraspecial.S5Eight
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -79,7 +80,7 @@ theorem swap_facts (D : SwapData S g) (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons3
     rintro _ ⟨b1, hb1, rfl⟩ _ ⟨b2, hb2, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (S4.Lbar_comm S haQ (hBL (mem_subgroupOf.mp hb1))
+    exact Subtype.ext (Setting.Lbar_comm S haQ (hBL (mem_subgroupOf.mp hb1))
       (hBL (mem_subgroupOf.mp hb2)))⟩
   refine ⟨hXR, hXN, hRL, hXsubR, hfac, hVQ, fun τ hτ => ?_⟩
   refine eq_one_or_eq_of_factor H C htL ht1 hVQ hfac hτ.1 fun y hy => ?_
@@ -93,7 +94,7 @@ theorem swap_central_inf (D : SwapData S g) (H : Hyp4 S g) (F : SwapFacts D H) :
       a * n * a⁻¹ ∈ D.Xhat ⊓ Nbar S g D.t := fun a ha n hn =>
     ⟨D.Xhat.mul_mem (D.Xhat.mul_mem ha hn.1) (D.Xhat.inv_mem ha),
       conj_mem_Nbar_w4 H.conj_mem (F.XR ha) hn.2⟩
-  rcases commute_or_eq_of_normalized D.isQuasisimple_Xhat inf_le_left hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq D.isQuasisimple_Xhat inf_le_left hnorm with hcen | heq
   · exact hcen
   · exact absurd (heq ▸ inf_le_right : D.Xhat ≤ Nbar S g D.t) F.XN
 
@@ -106,7 +107,7 @@ theorem swap_Rbar_le_normalizer (D : SwapData S g) (H : Hyp4 S g) (hNo : NoA2 S 
   rw [mem_normalizer_iff_map_conj_eq]
   by_contra hne
   set Y := D.Xhat.map (MulAut.conj r).toMonoidHom with hY
-  have hYc : IsComponentOf Y (Rbar S g D.t) := isComponentOf_map_conj hcomp hr
+  have hYc : IsComponentOf Y (Rbar S g D.t) := CGT.Foote82.BranchAAux.isComponentOf_conj hcomp hr
   have hYN : ¬ Y ≤ Nbar S g D.t := by
     intro hle
     apply F.XN
@@ -200,7 +201,7 @@ theorem swap_structure_w4 (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : NoA2
     rw [hNzp] at hN
     have e : r = (y : S.O) * ((y⁻¹ * ⟨r, hr⟩ : Rbar S g D.t) : S.O) := by simp
     rw [e]
-    exact mul_mem (mem_sup_right hyX) (mem_sup_left hN)
+    exact mul_mem (Subgroup.mem_sup_right hyX) (Subgroup.mem_sup_left hN)
   · exact sup_le (zpowers_le.mpr (Lbar_le_Rbar htL htL)) F.XR
 
 end CFSG.GF2Type.Smith1979.W4Five

@@ -67,7 +67,7 @@ theorem s15ExcList_card_le
   · have h2 := s16c167_two_mul_card_isAlt (n := 5) (by norm_num) h
     rw [show Nat.factorial 5 = 120 by decide] at h2
     omega
-  · rw [s16c167_card_isAlt_six h]
+  · rw [s16t3_card_of_isAlt_six h]
     norm_num
   · rw [s16c167_card_isAlt_seven h]
     norm_num

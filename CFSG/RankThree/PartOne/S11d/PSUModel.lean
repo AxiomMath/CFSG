@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerPSL
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,20 +15,6 @@ open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible StatedClassicalM
 open CFSG.RankThree.PartOne.Sec66T (lieModel_classical_iff)
 open CFSG.Assembly.LowTwoRank (projectiveSpecialLinearGroupEquivStatedProj)
 open scoped MatrixGroups
-
-theorem center_SL2_eq_bot' {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
 
 theorem nonempty_SL2_mulEquiv_statedProj' {F : Type} [Field F] [CharP F 2] :
     Nonempty (Matrix.SpecialLinearGroup (Fin 2) F ≃* StatedProj (StatedSL 2 F)) :=
@@ -50,7 +37,7 @@ theorem lieModel_of_sesqSU {F : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
       hHfl hV
     let e2 : G ≃* Matrix.SpecialLinearGroup (Fin 2) h.fixedField := e.trans φ
     have hcard : Nat.card h.fixedField = 2 ^ F := h.card_fixedField
-    have : CharP h.fixedField 2 := charP_two_of_card_eq_pow hcard
+    have : CharP h.fixedField 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
     have hZ : Subgroup.center G = ⊥ := by
       have h1 := Subgroup.map_center_eq e2
       rw [center_SL2_eq_bot'] at h1
@@ -81,3 +68,24 @@ theorem lieModel_of_sesqSU {F : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 
       (QuotientGroup.quotientMulEquivOfEq hZc)
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltqSl_card_le_nine_of_pRank {J : Type} [Group J] [Finite J]
+    (h : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut J)) ≤ 2) :
+    ∀ E : Subgroup (MulAut J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 := by
+  intro E hE
+  have hE3 : IsPGroup 3 E := fun x => ⟨1, by
+    apply Subtype.ext
+    simpa using hE.2 (x : MulAut J) x.2⟩
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hE3
+  have hn2 : n ≤ 2 :=
+    (CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_top hE hn).trans h
+  rw [hn]
+  exact Nat.pow_le_pow_right (by norm_num) hn2
+
+end CFSG.StandardType

@@ -93,11 +93,6 @@ theorem relationExponent_nodeF (m : ℕ) (i : Fin 4) :
   refine (ReeTag.relationExponent_eq ReeTag.F4 m (nodeF i)).trans ?_
   exact congrArg (ReeTag.F4.prime ^ m * ·) (exponent_nodeF i)
 
-theorem isogenyExponent_inr (i : Fin 4) :
-    TauCeti.F4ShortRoot.isogenyExponent (.inr i) =
-      TauCeti.F4ShortRoot.isogenyExponent (.inl i) := by
-  fin_cases i <;> decide
-
 variable {m : ℕ} {S : points L →* points L}
 
 theorem nativeSteinberg_xElement (hS : IsReeSteinberg m S) (i : Fin Tag.F4.rank) (c : L) :
@@ -121,7 +116,7 @@ theorem nativeSteinberg_yElement (hS : IsReeSteinberg m S) (i : Fin Tag.F4.rank)
     MulEquiv.symm_apply_apply]
   rw [hS]
   change adEquiv hZ (rootSubgroupPoints (.inr (Fin.rev j)) L _) = _
-  rw [adEquiv_rootSubgroupPoints_inr, perm_nodeF, relationExponent_nodeF, isogenyExponent_inr]
+  rw [adEquiv_rootSubgroupPoints_inr, perm_nodeF, relationExponent_nodeF, F4ShortRoot.isogenyExponent_inr]
   rfl
 
 end CFSG.TauCetiBridge.ReeF4

@@ -8,6 +8,9 @@ import CFSG.RankThree.PartOne.KF.UnitaryModel
 import CFSG.RankThree.PartOne.KF.R9Perm
 import CFSG.RankThree.PartOne.KF.UnitaryTorus
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -70,7 +73,7 @@ theorem blockData_of_equiv {M : Type} [Group M] {n : ℕ} (hn : Odd n) (h3n : 3 
   set K := GaloisField 2 (2 * n) with hKdef
   have hU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn1, GaloisField.card 2 (2 * n) (by omega)⟩
   have hfin := hU.finite
-  have h3 : 3 ∣ 2 ^ n + 1 := Res417Six.three_dvd_two_pow_add_one hn
+  have h3 : 3 ∣ 2 ^ n + 1 := three_dvd_two_pow_add_one hn
   have h9 : 9 ∣ 2 ^ n + 1 := nine_dvd_two_pow_add_one hn h3n
   set ψ₀ := Res417Six.unitarySUEquivProjSU hn1 with hψ₀
   have hx3' : (e x) ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
@@ -98,9 +101,9 @@ theorem blockData_of_equiv {M : Type} [Group M] {n : ℕ} (hn : Odd n) (h3n : 3 
     exact e.injective (by rw [h3', map_one])
   have hdvd : 3 ∣ Nat.card K - 1 := by
     rw [hU.card]
-    have h4 := Res419Two.three_dvd_two_pow_sq_sub_one n
+    have h4 := three_dvd_sq_sub_one n
     rwa [← pow_mul, mul_comm] at h4
-  obtain ⟨ζ, hζ⟩ := Res417Six.exists_primitiveRoot_three hdvd
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_three hdvd
   obtain ⟨σ, ω, hω3, hω1, hnf⟩ := exists_perm_normal_form hζ hv3 hvp hv1
   set P : GL (Fin 4) K := permGL σ with hP
   have hPU : P ∈ unitarySU 2 n K 4 := permGL_mem_unitarySU hU σ

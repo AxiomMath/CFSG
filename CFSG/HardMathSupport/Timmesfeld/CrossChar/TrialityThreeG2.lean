@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeCore
 public import CFSG.HardMathSupport.Lang.Triality.G2ClassOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,7 +77,7 @@ theorem eq_one_of_fix_fixSub_fieldActor_self {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
       calc MulAut.conj (fieldActor (t := TwistTag.D4) σ σ g) *
           (fieldActor σ σ * fieldActor σ φ) =
           fieldActor σ σ * (MulAut.conj g * fieldActor σ φ) := by
-            rw [← mul_assoc, ← mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * fieldActor σ φ * fieldActor σ σ := hβδ
         _ = MulAut.conj g * (fieldActor σ σ * fieldActor σ φ) := by rw [mul_assoc, hcommδ]
     exact (d4_mem_trialityFieldImage_self_iff σ hσ3 g).2 (hinj (mul_right_cancel e1))
@@ -234,7 +235,7 @@ theorem fixSub_fieldActor_self_normal_eq_bot {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
       (Nat.prime_three.dvd_of_dvd_pow h)).symm
   have hσ₀ : (fixSubfieldRestrict σ σ).toRingHom = RingHom.id (fixSubfield σ) :=
     RingHom.ext fun c => Subtype.ext (by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, coe_fixSubfieldRestrict]
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, coe_fixSubfieldRestrict]
       exact c.2)
   have hM := normal_eq_bot_of_coprime_three_graphFixedRootGroup_id hk3 (fixSubfieldRestrict σ σ)
     hσ₀ ((N.subgroupOf T).map e.toMonoidHom) (by rw [hcardM]; exact hcop)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F429.C6U4Mat
 public import CFSG.Milestones.ASVolI.F429.aR5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -82,8 +83,8 @@ theorem burnsideF429_c6_U4 {f : ℕ} (hyp : HypF_4_4 .U4 2 f Gp M₁ M₂) (hf :
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Φ.injective
   have hφx : ∀ x, φ x = ((Φ x : ↥Gp) : E) := fun x => rfl
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (parP h ⊓ parP2 h).map Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF429_inf_eq_map Φ hB
+    rw [inf_subgroupOf', hP₁, hP₂, Subgroup.map_inf_eq _ _ _ Φ.injective]
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (parP h ⊓ parP2 h).map φ := burnsideF4m_inf_eq_map Φ hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (hypUnitriangular h 2 0).map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, burnsideF4gU4Inv_pCore_borel]
   have hTG := burnsideF429_T_inf_Gp hyp hT
@@ -130,7 +131,7 @@ theorem burnsideF429_c6_U4 {f : ℕ} (hyp : HypF_4_4 .U4 2 f Gp M₁ M₂) (hf :
     (burnsideF429_U4_isElemAbelian_q2 h).map φ
   have hRS : (radQ2 h).map φ ≤ pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) := by
     rw [hS]
-    exact Subgroup.map_mono (burnsideF429_U4_q2_le_U h)
+    exact Subgroup.map_mono (F112R.St84.radQ2_le_hypUnitriangular_ptv h)
   have hcardR : Nat.card ((radQ2 h).map φ) = Nat.card (radQ2 h) :=
     Subgroup.card_map_of_injective hφ
   have hq3 : (2 ^ f) ^ 3 < (2 ^ f) ^ 4 := Nat.pow_lt_pow_right (by
@@ -153,7 +154,7 @@ theorem burnsideF429_c6_U4 {f : ℕ} (hyp : HypF_4_4 .U4 2 f Gp M₁ M₂) (hf :
       exact lt_of_le_of_lt (burnsideF429_U4_card_elemAb_le h hB'U hB'e hBQ) (lt_of_lt_of_le hq3 hq4)
   ·
     intro A hAT hAe hAS
-    obtain ⟨t, htA, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+    obtain ⟨t, htA, htS⟩ := not_le_iff_exists_mem_notMem.mp hAS
     have htT := hAT htA
     have htt : t * t = 1 := by rw [← pow_two]; exact hAe.2 t htA
     have htG : t ∉ Gp := fun h' => htS (by rw [← hTG]; exact ⟨htT, h'⟩)

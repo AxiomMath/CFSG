@@ -14,10 +14,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-public import CFSG.Sporadic.Fi24.Ext
 public import CFSG.Sporadic.Fi24.ExtOuter
 public import CFSG.Sporadic.FischerOddCore.Fi24Stab
-public import CFSG.Sporadic.FischerOddCore.Fi24WitCheckBase
+import CFSG.Shared.Sporadic.Fi23.Simple
 
 public section
 

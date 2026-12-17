@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3G2Chain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -36,18 +38,13 @@ theorem bt2_of_holds (K : Subgroup G) (h : CFSG.LieType.BorelTits.Holds ↥K 2) 
     exact Subgroup.subgroupOf_eq_top.2 hPK.ge
   · intro x hx
     have hxN : (⟨x, hx.1⟩ : ↥K) ∈ Subgroup.normalizer (W' : Set ↥K) := by
-      rw [hW', normalizer_subgroupOf_eq' hWK]
+      rw [hW', Stroth.normalizer_subgroupOf_eq hWK]
       exact Subgroup.mem_subgroupOf.2 hx
     exact ⟨⟨x, hx.1⟩, hNP' hxN, rfl⟩
   · rw [← hW'W]
     exact (Subgroup.map_mono hWP').trans
       (CFSG.LieType.BorelTits.map_pCoreOf_le (r := 2) K.subtype P')
   · exact Subgroup.map_mono (Subgroup.le_normalizer.trans hSP')
-
-theorem dInf_eq_perfectCore' (M : Subgroup G) : dInf M = perfectCore M :=
-  le_antisymm
-    (le_perfectCore_of_perfect (dInf_le M) (Subgroup.isPerfect_iff.mp (dInf_isPerfect M)))
-    (le_dInf_of_perfect (Subgroup.isPerfect_iff.mpr (perfectCore_perfect M)) (perfectCore_le M))
 
 theorem lat2_of_lattice (K : Subgroup G)
     (h : ∀ U' : Subgroup ↥K, IsSylowTwoOf U' ⊤ → ∃ P' Q' : Fin 2 → Subgroup ↥K,

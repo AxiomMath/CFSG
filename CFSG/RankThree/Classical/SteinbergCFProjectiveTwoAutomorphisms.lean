@@ -4,6 +4,10 @@ public import CFSG.RankThree.Classical.SteinbergCFProjectiveElementary
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
 public import CFSG.Assembly.OrderReductions.FrattiniElementary
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.CyclicCriterion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -95,13 +99,6 @@ theorem mul_inv_mem_projCommutant {A : GL (Fin 2) k} {x y : PGL(2, k)}
       _ = -((A : Matrix (Fin 2) (Fin 2) k) * (H⁻¹ : GL (Fin 2) k)) := by rw [e1, one_mul]
   rw [Units.val_mul, mul_assoc, hH', mul_neg, ← mul_assoc, hG, neg_mul, neg_neg, mul_assoc]
 
-theorem zpow_eq_one_or_eq {G : Type*} [Group G] {a : G} (ha : a ^ 2 = 1) (n : ℤ) :
-    a ^ n = 1 ∨ a ^ n = a := by
-  rw [zpow_eq_zpow_emod n (n := 2) (by exact_mod_cast ha)]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero a)
-  · exact Or.inr (zpow_one a)
-
 theorem card_frattini_quotient_le_four (h2 : (2 : k) ≠ 0) (Q : Subgroup PGL(2, k)) [Finite Q]
     (hQ : IsPGroup 2 Q) : Nat.card (Q ⧸ frattini Q) ≤ 4 := by
   classical
@@ -176,7 +173,7 @@ theorem card_frattini_quotient_le_four (h2 : (2 : k) ≠ 0) (Q : Subgroup PGL(2,
       exact ⟨1, fun x => Or.inl (hex x)⟩
   have hpow : ∀ n : ℤ, π ((a : Q) ^ n) = 1 ∨ π ((a : Q) ^ n) = π a := fun n => by
     rw [map_zpow]
-    exact zpow_eq_one_or_eq (hV2 _) n
+    exact zpow_sq_eq (hV2 _) n
   have hmemV : ∀ v : V, v ∈ ({1, π a, π r, π a * π r} : Finset V) := by
     intro v
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (frattini Q) v
@@ -191,7 +188,7 @@ theorem card_frattini_quotient_le_four (h2 : (2 : k) ≠ 0) (Q : Subgroup PGL(2,
       change π x ∈ _
       rcases hpow n with h | h <;> rw [← hxn, map_mul, h] <;> simp
   have hle := (finite_and_card_le_of_forall_mem (⊤ : Subgroup V) _
-    fun v _ => hmemV v).2.trans (card_four_le _ _ _ _)
+    fun v _ => hmemV v).2.trans (ClassicalInvolution.Phan.PhanE.plh_card_insert_four _ _ _ _)
   rwa [Subgroup.card_top] at hle
 
 

@@ -69,20 +69,6 @@ theorem isBorelOfBlock_of_isBorelIn {L B : Subgroup G} (h : IsBorelIn L B)
     exact ⟨S', hS', sup_eq_left.mpr (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
       (hS'.pCoreOf_le.trans Subgroup.le_normalizer))⟩
 
-theorem center_eq_bot_of_isPSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
-    Subgroup.center X = ⊥ := by
-  obtain ⟨K, hF, hfin, hchar, hcard, ⟨e⟩⟩ := S151S4.exists_equiv_sl2 h
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-  rw [S151S4.center_sl2_eq_bot K, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (by simpa using h1)
-
 theorem card_ne_three_of_isPSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
     Nat.card X ≠ 3 := by
   intro h3

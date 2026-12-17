@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqAlt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqSpor
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Catalog
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -47,6 +49,6 @@ theorem kgA6Sq_of_arms (I : ArmInputs) (hodd : A6OddArm) (heven : A6EvenArm) : K
   · exact hodd S hS hna τ hodd' hτ hC ⟨e⟩ h129
   · exact heven S hS hna τ ⟨heven', hout⟩ hτ hC ⟨e⟩ h129
   · refine a6sq_sporadic_false I hna es hτ hD ?_ h129
-    rw [Nat.card_congr eDZ.toEquiv, a6sq_card]
+    rw [Nat.card_congr eDZ.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 end CFSG.ComponentClassification.CatFC

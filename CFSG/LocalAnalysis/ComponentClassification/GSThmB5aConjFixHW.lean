@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFixHWA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -63,7 +66,7 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
           have h1 := (mem_coreActionKernel.mp (hLK hlL)).2 z hzJ
           have h2 : z⁻¹ * l⁻¹ * z * l ∈ h.S :=
             mul_mem (mul_mem (mul_mem (inv_mem hzS) (inv_mem hlS)) hzS) hlS
-          have h3 := B5a.eq_one_of_isPGroup_of_odd hS2 (B5a.odd_card_oddCoreIn h.J) h2 h1
+          have h3 := eq_one_of_mem_of_mem_odd hS2 (B5a.odd_card_oddCoreIn h.J) h2 h1
           rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
           calc z * l = l * z * (z⁻¹ * l⁻¹ * z * l) := by group
             _ = l * z := by rw [h3, mul_one]
@@ -101,11 +104,11 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     rw [eq_bot_iff, ← h.inf_conjugate_x]
     intro y hy
     refine mem_inf.mpr ⟨hy, ?_⟩
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     rw [hB] at hy ⊢
     obtain ⟨hy1, hyK⟩ := mem_inf.mp hy
     obtain ⟨hyP, hyC⟩ := mem_inf.mp hy1
-    refine mem_inf.mpr ⟨mem_inf.mpr ⟨B5aHW.conj_mem_P h hxS hyP, ?_⟩,
+    refine mem_inf.mpr ⟨mem_inf.mpr ⟨conj_mem_P h hxS hyP, ?_⟩,
       UnbalancedLayer.conj_mem_coreActionKernel hxNM hyK⟩
     rw [mem_centralizer_singleton_iff] at hyC ⊢
     have hc1 : Commute h.x e := hxe.symm
@@ -121,9 +124,9 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
   have hL₀ : conjugate h.J c ≠ h.J := by
     intro heq
     apply hxNM
-    apply mem_normalizer_of_conjugate_eq
-    rw [hM, conjugate_conjugate, show g * h.x = c * g by rw [hc]; group,
-      ← conjugate_conjugate, heq]
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+    rw [hM, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g * h.x = c * g by rw [hc]; group,
+      ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, heq]
   have hMa : h.a ∈ normalizer (M : Set H) := by
     set y := g * h.a * g⁻¹ with hy
     have hyW : y ∈ h.W := mul_mem (mul_mem hgW h.a_mem_normalizer) (inv_mem hgW)
@@ -136,9 +139,9 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     have hJy : conjugate h.J y ≠ h.J := by
       intro hJy
       apply hnot
-      apply mem_normalizer_of_conjugate_eq
-      rw [hM, conjugate_conjugate, show g * h.a = y * g by rw [hy]; group,
-        ← conjugate_conjugate, hJy]
+      apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
+      rw [hM, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g * h.a = y * g by rw [hy]; group,
+        ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hJy]
     obtain ⟨hJy1, hJy2⟩ := hcomp y hyCa
     have hJJy : ⁅h.J, conjugate h.J y⁆ ≤ oddCoreIn Ca :=
       B5a.commutator_le_oddCoreIn_of_ne h.J_le hJy1 h.isPComponent_J hJy2 hJy.symm
@@ -166,20 +169,20 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
           pLayer ↥(Ca ⊓ centralizer (h.B : Set H)) 2 from le_sSup (B5aHW.isPComponent_fixedLayer h))
       rwa [map_subgroupOf_eq_of_le hJBle] at h1
     have hyE' : y ∈ normalizer (E' : Set H) := by
-      refine B5a.mem_normalizer_sup hyW (centralizer_le_normalizer _ ?_)
+      refine mem_normalizer_sup' hyW (centralizer_le_normalizer _ ?_)
       rw [centralizer_zpowers_eq]
       exact hyCa
     have hyHc : conjugate (centralizer (E' : Set H)) y = centralizer (E' : Set H) :=
-      conjugate_eq_of_mem_normalizer (B5a.mem_normalizer_centralizer hyE')
+      conjugate_eq_of_mem_normalizer (mem_normalizer_centralizer_of_mem hyE')
     have hJBy : conjugate (GSLit.fixedLayer h.J h.B) y ≤ layerIn (centralizer (E' : Set H)) := by
-      have h1 := B5a.conjugate_mono hJBl y
-      rwa [B5a.conjugate_layerIn_eq, hyHc] at h1
+      have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hJBl y
+      rwa [Six.conjugate_layerIn, hyHc] at h1
     have hcomm : ⁅GSLit.fixedLayer h.J h.B, conjugate (GSLit.fixedLayer h.J h.B) y⁆ ≤
         oddCoreIn (centralizer (E' : Set H)) := by
       have hJBJ : GSLit.fixedLayer h.J h.B ≤ h.J :=
         (GSLit.fixedLayer_le_inf h.J h.B).trans inf_le_left
       have h1 : ⁅GSLit.fixedLayer h.J h.B, conjugate (GSLit.fixedLayer h.J h.B) y⁆ ≤
-          ⁅h.J, conjugate h.J y⁆ := commutator_mono hJBJ (B5a.conjugate_mono hJBJ y)
+          ⁅h.J, conjugate h.J y⁆ := commutator_mono hJBJ (LocalAnalysis.GorensteinLyons.conjugate_mono_wc hJBJ y)
       have hl : layerIn (centralizer (E' : Set H)) ≤ centralizer (E' : Set H) := map_subtype_le _
       have h2 : ⁅GSLit.fixedLayer h.J h.B, conjugate (GSLit.fixedLayer h.J h.B) y⁆ ≤
           centralizer (E' : Set H) :=
@@ -207,14 +210,14 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     have hcxne : conjugate h.J (c * h.x⁻¹) ≠ h.J := by
       intro heq
       apply hL₀
-      rw [show c = c * h.x⁻¹ * h.x by group, ← conjugate_conjugate, heq,
+      rw [show c = c * h.x⁻¹ * h.x by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, heq,
         conjugate_eq_of_mem_normalizer hxNJ]
     intro z hz
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     apply hle _ hcx hcxne
     obtain ⟨hzP, hzL⟩ := mem_inf.mp hz
-    refine mem_inf.mpr ⟨B5aHW.conj_mem_P h hxS hzP, ?_⟩
-    rw [← conjugate_conjugate, mem_conjugate_iff,
+    refine mem_inf.mpr ⟨conj_mem_P h hxS hzP, ?_⟩
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, SolAltLit.mem_conjugate_iff_conj,
       show h.x⁻¹ * (h.x * z * h.x⁻¹) * h.x⁻¹⁻¹ = z by group]
     exact hzL
   obtain ⟨hL1, hL2⟩ := hcomp c' hc'Ca
@@ -285,7 +288,7 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
       comap_map_eq_self_of_injective Ce.subtype_injective N']
     exact hN'c
   have hNa : (conjugate N' t).map Ce.subtype = conjugate N h.a := by
-    rw [map_conjugate]
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom]
     rfl
   have hLeN : Le ≤ N ⊔ conjugate N h.a := by
     have h1 := map_mono (f := Ce.subtype) hTN'
@@ -327,7 +330,7 @@ theorem conj_fix_two (hBC : ProperSectionB.KGroupBConclusion ↥h.W) {g : H} (hg
     rw [show s⁻¹ * h.a⁻¹ * s * h.a = s⁻¹ * h.a⁻¹ * (s * h.a) by group, hsa,
       show s⁻¹ * h.a⁻¹ * (h.a * s) = 1 by group]
     exact one_mem _
-  apply B5aHW.a_not_mem_B h
+  apply a_not_mem_B h
   rw [hB]
   refine mem_inf.mpr ⟨mem_inf.mpr ⟨mem_inf.mpr ⟨haS, ?_⟩, ?_⟩, haM⟩
   · exact B5a.centralizer_le_coreActionKernel _ (mem_centralizer_iff.mpr fun j hj =>

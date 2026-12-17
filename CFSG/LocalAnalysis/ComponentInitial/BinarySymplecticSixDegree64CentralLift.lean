@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64CentralPoint
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64FixedLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -54,10 +59,6 @@ theorem gamma_mul {z x y : X} (hp : y * (z⁻¹ * x⁻¹ * z * x) = (z⁻¹ * x�
     _ = (z⁻¹ * y⁻¹ * z * y) * (z⁻¹ * x⁻¹ * z * x) := by group
     _ = _ := hq.symm
 
-theorem comm_of_inv_mul_mul_eq {d a : X} (h : d⁻¹ * a * d = a) : d * a = a * d := by
-  calc d * a = d * (d⁻¹ * a * d) := by rw [h]
-    _ = a * d := by group
-
 end Generic
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V}
@@ -105,10 +106,10 @@ theorem comm_mem_ptA_inf_radA {a x : G} (ha : a ∈ 𝒜₁) (hx : x ∈ 𝒜₂
   have haL : a ∈ L := (ptA_facts he hb hnd φ).1 ha
   have hxN : x ∈ normalizer (𝒜₁ : Set G) :=
     (mem_normalizer_ptSub_iff_of_mem he hb hnd φ hzC hinf hz hxL).1
-      (radSub_le_normalizer_ptSub he hb hnd φ hzC (mem_sup_left hx))
-  have haN : a ∈ 𝒩₂ := ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left ha)
+      (radSub_le_normalizer_ptSub he hb hnd φ hzC (Subgroup.mem_sup_left hx))
+  have haN : a ∈ 𝒩₂ := ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left ha)
   refine mem_inf.2 ⟨mul_mem ((mem_normalizer_iff.1 hxN a).1 ha) (inv_mem ha), ?_⟩
-  have h1 : a * x⁻¹ * a⁻¹ ∈ ℛ := (mem_normalizer_iff.1 haN x⁻¹).1 (mem_sup_left (inv_mem hx))
+  have h1 : a * x⁻¹ * a⁻¹ ∈ ℛ := (mem_normalizer_iff.1 haN x⁻¹).1 (Subgroup.mem_sup_left (inv_mem hx))
   have h2 : a * x⁻¹ * a⁻¹ ∈ 𝒜₂ :=
     mem_radA_of_mem_radSub φ hzC hinf h1 (mul_mem (mul_mem haL (inv_mem hxL)) (inv_mem haL))
   have h3 : x * a * x⁻¹ * a⁻¹ = x * (a * x⁻¹ * a⁻¹) := by group
@@ -144,9 +145,6 @@ theorem comm_mem_altSub_of_mem {D₂ : Subgroup G} {ν₂ : G → ↥(binarySymM
             add_zero]
       _ = d⁻¹ * (tauHom φ he B)⁻¹ * d * tauHom φ he B := by rw [ofAdd_toAdd, ← h]; group
 
-theorem inv_mul_mul_eq_of_comm {d a : G} (h : d * a = a * d) : d⁻¹ * a * d = a := by
-  rw [mul_assoc, ← h, inv_mul_cancel_left]
-
 theorem exists_mem_inf_conj_eq_of_sup [Finite G] {C₁ D₁ D₂ : Subgroup G}
     (hKz : ∀ j ∈ 𝒜₁ ⊓ 𝒜₂, ∃ k ∈ D₁ ⊓ D₂, k⁻¹ * z * k = z * j)
     (hC₁z : zpowers z ⊔ C₁ = D₁) (hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁) (hzD₂ : z ∈ D₂)
@@ -154,7 +152,7 @@ theorem exists_mem_inf_conj_eq_of_sup [Finite G] {C₁ D₁ D₂ : Subgroup G}
   obtain ⟨k, hk, hkz⟩ := hKz j hj
   have hzN : zpowers z ≤ normalizer (C₁ : Set G) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_map_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rintro _ ⟨c, hc, rfl⟩
     exact hzC₁ c hc
   have hkD : k ∈ ((zpowers z ⊔ C₁ : Subgroup G) : Set G) := by
@@ -215,8 +213,8 @@ variable (σ : (normalizer ((radSub φ z e : Subgroup G) : Set G) ⊓
 
 include he hnd hzC hsup hz in
 theorem ptA_inv_mem_N₂₀ {a : G} (ha : a ∈ 𝒜₁) : a⁻¹ ∈ 𝒩₂₀ :=
-  mem_inf.2 ⟨ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left (inv_mem ha)),
-    ptSub_le_centralizer he hb hnd φ hsup (mem_sup_left (inv_mem ha))⟩
+  mem_inf.2 ⟨ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left (inv_mem ha)),
+    ptSub_le_centralizer he hb hnd φ hsup (Subgroup.mem_sup_left (inv_mem ha))⟩
 
 include he hσ in
 theorem conj_tauHom_inv {a : G} (ha : a⁻¹ ∈ 𝒩₂₀) (B : ↥(binarySymMatrices 3)) :
@@ -288,7 +286,7 @@ theorem exists_ptA_comm_not_mem_zpowers [Finite G] :
   rw [h1] at hmem
   have hmat : alt3Mat 0 0 1 + t0Mat y y' * alt3Mat 0 0 1 * (t0Mat y y')ᵀ = 0 ∨
       alt3Mat 0 0 1 + t0Mat y y' * alt3Mat 0 0 1 * (t0Mat y y')ᵀ = jMat 1 0 0 := by
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hmem with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hmem with h | h
     · left
       rw [← map_one (tauHom φ he), ← ofAdd_zero] at h
       have h2 := congrArg Subtype.val (Multiplicative.ofAdd.injective (tauHom_injective φ he h))
@@ -326,8 +324,8 @@ theorem false_of_alpha_eq_one [Finite G] {C₁ D₁ D₂ : Subgroup G}
     (hγsurj : ∀ a ∈ 𝒜₁, ∃ c ∈ C₁, z⁻¹ * c⁻¹ * z * c = a)
     (hα1 : ∀ c ∈ C₁, c ^ 2 = 1 → z⁻¹ * (c⁻¹ * z * c) ∈ zpowers (ptB₁ he hb φ hzC hz)) :
     False := by
-  have hzD₂ : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
-  have hzN₁ : z ∈ 𝒩₁ := le_normalizer (mem_sup_right (mem_zpowers z))
+  have hzD₂ : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
+  have hzN₁ : z ∈ 𝒩₁ := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
   have hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ := hC₁n z hzN₁
   have hAC : ∀ a ∈ 𝒜₁, a ∈ C₁ := fun a ha => by
     have h : a ∈ C₁ ⊓ ℬ₁ := by
@@ -335,7 +333,7 @@ theorem false_of_alpha_eq_one [Finite G] {C₁ D₁ D₂ : Subgroup G}
       exact ha
     exact (mem_inf.1 h).1
   have hcen : ∀ d ∈ D₁, ∀ a ∈ 𝒜₁, d⁻¹ * a * d = a := fun d hd a ha =>
-    inv_mul_mul_eq_of_comm (hA₁c d hd a ha)
+    conj_eq_of_commute (hA₁c d hd a ha)
   have hcenI : ∀ d ∈ D₂, ∀ i ∈ altSub φ he, d⁻¹ * i * d = i := fun d hd i hi => by
     have h := conj_altSub_of_mem he φ hzC hz hact₂ hd hi
     calc d⁻¹ * i * d = d⁻¹ * (d * i * d⁻¹) * d := by rw [h]
@@ -343,7 +341,7 @@ theorem false_of_alpha_eq_one [Finite G] {C₁ D₁ D₂ : Subgroup G}
   have hstep : ∀ c ∈ C₁, z⁻¹ * c⁻¹ * z * c ∈ 𝒜₁ ⊓ 𝒜₂ → ∃ a ∈ 𝒜₁, ∃ k ∈ C₁ ⊓ D₂, c = a * k :=
     fun c hc hcj => exists_ptA_mul_of_conj_mem hb φ hKz hC₁z hzC₁ hzD₂ hD₁H hC₁B hC₁D hc hcj
   have hA₂N : ∀ g ∈ 𝒜₂, g ∈ 𝒩₁ := fun g hg =>
-    radSub_le_normalizer_ptSub he hb hnd φ hzC (mem_sup_left hg)
+    radSub_le_normalizer_ptSub he hb hnd φ hzC (Subgroup.mem_sup_left hg)
   have hA₂z : ∀ g ∈ 𝒜₂, g * z = z * g := fun g hg => mul_comm_z hzC (pullSub_le φ _ hg)
   have hγmul : ∀ x ∈ C₁, ∀ y ∈ C₁, z⁻¹ * (x * y)⁻¹ * z * (x * y) =
       (z⁻¹ * x⁻¹ * z * x) * (z⁻¹ * y⁻¹ * z * y) := fun x hx y hy =>
@@ -404,12 +402,12 @@ theorem false_of_alpha_eq_one [Finite G] {C₁ D₁ D₂ : Subgroup G}
       exact (mem_inf.1 h).1
     have hj₁I : i₀⁻¹ * a'⁻¹ * i₀ * a' ∈ altSub φ he := by
       have h := conj_mem_altSub he φ hzC hz hact₂ hprod₂ σ hσ
-        (ptSub_le_normalizer_radSub he hb φ hzC hz (mem_sup_left (inv_mem ha'))) hi₀I
+        (ptSub_le_normalizer_radSub he hb φ hzC hz (Subgroup.mem_sup_left (inv_mem ha'))) hi₀I
       rw [inv_inv] at h
       have h2 := mul_mem (inv_mem hi₀I) h
       have h3 : i₀⁻¹ * (a'⁻¹ * i₀ * a') = i₀⁻¹ * a'⁻¹ * i₀ * a' := by group
       rwa [h3] at h2
-    have hgi₀ : g⁻¹ * i₀ * g = i₀ := inv_mul_mul_eq_of_comm (radA_comm he φ hg hi₀A)
+    have hgi₀ : g⁻¹ * i₀ * g = i₀ := conj_eq_of_commute (radA_comm he φ hg hi₀A)
     have hx1 : (c⁻¹ * i₀ * c)⁻¹ * g⁻¹ * (c⁻¹ * i₀ * c) * g = i₀⁻¹ * a'⁻¹ * i₀ * a' := by
       calc (c⁻¹ * i₀ * c)⁻¹ * g⁻¹ * (c⁻¹ * i₀ * c) * g =
           c⁻¹ * (i₀⁻¹ * (c * g * c⁻¹)⁻¹ * i₀ * (c * g * c⁻¹)) * c := by group
@@ -428,7 +426,7 @@ theorem false_of_alpha_eq_one [Finite G] {C₁ D₁ D₂ : Subgroup G}
       have h := comm_mem_ptA_inf_radA' he hb hnd φ hzC hinf hz (inv_mem ha) (inv_mem hg)
       simp only [inv_inv] at h
       exact (mem_inf.1 h).1
-    have hgi₀' : i₀⁻¹ * g⁻¹ * i₀ = g⁻¹ := inv_mul_mul_eq_of_comm (radA_comm he φ hi₀A (inv_mem hg))
+    have hgi₀' : i₀⁻¹ * g⁻¹ * i₀ = g⁻¹ := conj_eq_of_commute (radA_comm he φ hi₀A (inv_mem hg))
     have hx2 : (c⁻¹ * i₀ * c)⁻¹ * g⁻¹ * (c⁻¹ * i₀ * c) * g =
         (a⁻¹ * g⁻¹ * a * g) * (k⁻¹ * g⁻¹ * k * g) := by
       calc (c⁻¹ * i₀ * c)⁻¹ * g⁻¹ * (c⁻¹ * i₀ * c) * g =
@@ -502,10 +500,10 @@ theorem kappa_eq_zero_of_comm [Finite G] {D₂ : Subgroup G} {ν₂ : G → ↥(
       · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         have h2 : g⁻¹ * a * g = a * (g⁻¹ * a⁻¹ * g * a)⁻¹ := by group
         rw [h2]
-        exact mem_sup_left (mul_mem ha (inv_mem (zpowers_le.2 hb₁A (hcomA a ha))))
+        exact Subgroup.mem_sup_left (mul_mem ha (inv_mem (zpowers_le.2 hb₁A (hcomA a ha))))
       · rw [zpowers_le, mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, hgz]
-        exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left hb₁A)
-    have h := inv_mem (mem_normalizer_of_map_le hmap)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left hb₁A)
+    have h := inv_mem (mem_normalizer_of_map_conj_le hmap)
     rwa [inv_inv] at h
   have hgI : ∀ x ∈ altSub φ he, g * x * g⁻¹ = x := by
     intro x hx
@@ -520,7 +518,7 @@ theorem kappa_eq_zero_of_comm [Finite G] {D₂ : Subgroup G} {ν₂ : G → ↥(
       have h4 : (g⁻¹ * x⁻¹ * g * x)⁻¹ = x⁻¹ * (g⁻¹ * x * g) := by group
       rw [h4]
       exact mul_mem (inv_mem hx) h2
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord h1 with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord h1 with h | h
     · calc g * x * g⁻¹ = x * (g * (g⁻¹ * x⁻¹ * g * x)) * g⁻¹ := by group
         _ = x := by rw [h]; group
     · exfalso
@@ -544,7 +542,7 @@ theorem kappa_eq_zero_of_comm [Finite G] {D₂ : Subgroup G} {ν₂ : G → ↥(
   have hY : symThreeDiag ((symE₂₂ : ↥(binarySymMatrices 3)) : M₃) = ![0, 1, 0] := by
     funext k
     fin_cases k <;> rfl
-  rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hc with h | h
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hc with h | h
   · rw [h, inv_one, mul_one] at hconjτ
     rw [hconjτ] at hτ
     have h1 := congrArg Subtype.val (Multiplicative.ofAdd.injective (tauHom_injective φ he hτ))
@@ -591,7 +589,7 @@ theorem comm_mem_zpowers_of_fixed [Finite G] {D₁ : Subgroup G}
   have ha : a ∈ 𝒜₁ := (mem_ptA_iff he hb φ).2 ⟨v, rfl⟩
   have hag : a * g = g * a := (hA₁c g hgD a ha).symm
   have hj : g⁻¹ * (zPow z ε)⁻¹ * g * zPow z ε ∈ zpowers (ptB₁ he hb φ hzC hz) := by
-    rcases zmod_two_eq_zero_or_eq_one ε with rfl | rfl
+    rcases zmod2_cases ε with rfl | rfl
     · have h0 : g⁻¹ * (zPow z 0)⁻¹ * g * zPow z 0 = 1 := by
         rw [zPow_zero]
         group
@@ -695,7 +693,7 @@ theorem degree64_central_lift [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ D�
     obtain ⟨v, rfl⟩ := (mem_ptA_iff he hb φ).1 ha
     have h := hact₁ d hd v 0
     rw [zero_mul, zero_smul, add_zero, zero_smul, add_zero, ptHom_pt] at h
-    exact comm_of_inv_mul_mul_eq h
+    exact iii_comm_of_conj h
   have hγA : ∀ c ∈ C₁, z⁻¹ * c⁻¹ * z * c ∈ 𝒜₁ := fun c hc => by
     rw [hτz c hc, ptHom_pt]
     exact (mem_ptA_iff he hb φ).2 ⟨_, rfl⟩
@@ -704,7 +702,7 @@ theorem degree64_central_lift [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ D�
     obtain ⟨c, hc, hcv⟩ := hτsurj v
     exact ⟨c, hc, by rw [hτz c hc, hcv, ptHom_pt]⟩
   have hα : α = 0 := by
-    rcases zmod_two_eq_zero_or_eq_one α with h | h
+    rcases zmod2_cases α with h | h
     · exact h
     · exact (false_of_alpha_eq_one he hb hnd φ hzC hsup hinf hz σ hσ hσcol hσker hact₂ hRD₂
         hprod₂ hD₁H hA₁c hKz hC₁D hC₁n hC₁z hC₁B hγA hγsurj (hα1 h)).elim
@@ -731,7 +729,7 @@ theorem degree64_central_lift [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ D�
       congr 2
       ext <;> simp
     rw [h]
-    rcases zmod_two_eq_zero_or_eq_one t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · rw [Prod.mk_zero_zero, Prod.mk_zero_zero, ofAdd_zero, map_one]
       exact one_mem _
     · exact mem_zpowers _
@@ -747,7 +745,7 @@ theorem degree64_central_lift [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ D�
   have hκinj : ∀ x : 𝔼, ptHom he hb φ hzC hz (Multiplicative.ofAdd ((x, 0), 0)) ∈
       zpowers (ptB₁ he hb φ hzC hz) → x = 0 := by
     intro x hx
-    rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers hb₁ord hx with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hb₁ord hx with h | h
     · rw [← map_one (ptHom he hb φ hzC hz), ← ofAdd_zero] at h
       have h2 := Multiplicative.ofAdd.injective (ptHom_injective he hb φ hzC hz hinf h)
       exact congrArg (fun p => p.1.1) h2
@@ -786,8 +784,8 @@ theorem degree64_central_lift [Finite G] [FiniteDimensional (ZMod 2) V] {D₁ D�
       e₀⁻¹ * x⁻¹ * e₀ * x ∈ zpowers (ptB₁ he hb φ hzC hz) := fun x hx =>
     comm_mem_zpowers_of_fixed he hb hnd φ hzC hsup hinf hz hA₁c hb₁c (hC₁D he₀C) hgz hfix hx
   have hcomA : ∀ a ∈ 𝒜₂, e₀⁻¹ * a⁻¹ * e₀ * a ∈ zpowers (ptB₁ he hb φ hzC hz) := fun a ha =>
-    hcomN a (mem_inf.2 ⟨radSub_le_normalizer_ptSub he hb hnd φ hzC (mem_sup_left ha),
-      radSub_le_centralizer φ hsup (mem_sup_left ha)⟩)
+    hcomN a (mem_inf.2 ⟨radSub_le_normalizer_ptSub he hb hnd φ hzC (Subgroup.mem_sup_left ha),
+      radSub_le_centralizer φ hsup (Subgroup.mem_sup_left ha)⟩)
   obtain ⟨he₀D₂, hκ0⟩ := kappa_eq_zero_of_comm he hb φ hzC hz σ hσ hσker hact₂ hRD₂ hprod₂ hκ₂
     hgz hcomA
   refine ⟨hκ0, C₁, hC₁D, hC₁n, hC₁c, hC₁z, hC₁B, hsq₀, hEc, hEcard, e₀, he₀C, ?_, hcomN,

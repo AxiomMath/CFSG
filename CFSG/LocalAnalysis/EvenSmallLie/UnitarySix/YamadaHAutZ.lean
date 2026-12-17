@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.Child5HAutTransfer
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutL1
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutType
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -108,7 +109,7 @@ theorem mem_chZ_cases' {c : Equiv.Perm (Fin 693)} (hc : c ∈ chZ.grp) : c = 1 �
     simp [chZ, wP_single]
   rw [h1] at hc
   have hsq : gP 14 ^ 2 = 1 := by rw [pow_two]; exact gP_mul_self (by norm_num)
-  exact Yamada.eq_one_or_eq_of_mem_zpowers hsq hc
+  exact eq_one_or_eq_of_mem_zpowers_of_sq hsq hc
 
 theorem comm_z_of_normalizer_A1 {x : Equiv.Perm (Fin 693)}
     (hN : x ∈ normalizer (chA1.grp : Set (Equiv.Perm (Fin 693)))) : x * gP 14 = gP 14 * x := by
@@ -258,7 +259,7 @@ theorem le_chA1_of_normal
     intro w hw
     have hbK : wP w ∈ chK1.grp := wP_mem_grp hw
     have hbN := chK1_le_normalizer_A1 hbK
-    have hbC : wP w ∈ C := hKC (by rw [chK1A1_eq]; exact mem_sup_left hbK)
+    have hbC : wP w ∈ C := hKC (by rw [chK1A1_eq]; exact Subgroup.mem_sup_left hbK)
     have hbT : wP w ∈ T46 := grp_le_T46 gensOK_chK1 hbK
     have hqb : q * wP w * q⁻¹ * (wP w)⁻¹ ∈ chA1.grp := by
       refine hP0 _ ?_ ?_

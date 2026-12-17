@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamG2
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamD4
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerFamTw
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerOne
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,12 +15,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo
 open CFSG.Open CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.DefChar
 
 set_option linter.unusedSectionVars false
-
-theorem eleven_le_of_prime_of_seven_le {p : ℕ} (hp : p.Prime) (h7 : 7 ≤ p) (h : p ≠ 7) :
-    11 ≤ p := by
-  by_contra hlt
-  push Not at hlt
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
 theorem InnerPlaneBalanceAt.of_seven_of_ge_eleven {k : LieFamily} {e : ℕ}
     (h7 : InnerPlaneBalanceAtP k e fun p => p = 7)

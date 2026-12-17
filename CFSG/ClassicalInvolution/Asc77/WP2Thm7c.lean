@@ -236,3 +236,19 @@ theorem thm7A_of_steps (hWz : Wz p f) (h21 : C21_2 p f) (h22 : C22_1 p f) (h231 
   · exact hexit
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.F7C
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem le_rLayerSub {V R : Subgroup G} (hR : R ∈ RSet Ω)
+    (hRV : R ≤ Subgroup.centralizer (V : Set G)) : R ≤ rLayerSub Ω V := by
+  unfold rLayerSub
+  exact le_iSup₂_of_le R hR (le_iSup_of_le hRV le_rfl)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.F7C

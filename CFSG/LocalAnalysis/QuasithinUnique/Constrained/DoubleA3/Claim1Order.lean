@@ -39,7 +39,7 @@ theorem A3A3K.exists_sylow_cent
       · omega
       · have hsyl : IsSylowTwoOf Tr ⊤ := isSylowTwoOf_of_card_eq le_top hTr2 (by omega)
         have hpc : pCoreOf 2 (centralizerElem r) ≠ ⊥ :=
-          Id2519.pCoreOf_centralizer_ne_bot hr1 hr2
+          H13.L32A.pCoreOf_centralizer_ne_bot hr1 hr2
         have hchar : CharTwo (centralizerElem r) :=
           charTwo_of_isSylowTwoOf_le_of_pCore_ne_bot hcs.setting.qtke.2.1 hsyl hTrle hpc
         exact not_isComponentIn_of_charTwo hchar J hJ

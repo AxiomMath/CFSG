@@ -60,8 +60,8 @@ theorem exists_lift_alt {π : Perm (Fin 10)} (hπ : π ∈ alternatingGroup (Fin
 include eJ in
 theorem exists_std_tau :
     ∃ τ : Perm (Fin 10), τ * τ = 1 ∧ τ ≠ 1 ∧ τ ∈ alternatingGroup (Fin 10) ∧
-      τ.support.card = 4 ∧
-      (∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.support, l x = x) ∧
+      τ.supportFinset.card = 4 ∧
+      (∀ l, l ∈ Lsub hKa eK ↔ l ∈ alternatingGroup (Fin 10) ∧ ∀ x ∈ τ.supportFinset, l x = x) ∧
       Nat.card (Lsub hKa eK) = 360 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJK := JBbar_le_Kbar hKa

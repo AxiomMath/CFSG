@@ -8,13 +8,6 @@ namespace CFSG.Wreathed.BrauerWreathedOrder
 
 open Matrix CFSG.DesarguesianPlanes CFSG.BrauerLinearThree
 
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 theorem odd_orderOf_mul_of_commute {M : Type*} [Monoid M] {x y : M} (hxy : Commute x y)
     (hx : Odd (orderOf x)) (hy : Odd (orderOf y)) : Odd (orderOf (x * y)) :=
   (hx.mul hy).of_dvd_nat (hxy.orderOf_mul_dvd_mul_orderOf)
@@ -76,7 +69,7 @@ theorem centralizerHom_mem_oddCore_iff (hq3 : 3 ≤ Nat.card F) (A : GL (Fin 2) 
   constructor
   · intro hA
     have hA' : centralizerHom φ A ∈ CFSG.pPrimeCore 2 (Subgroup.centralizer ({J} : Set G)) := by
-      rwa [← oddCore_eq_pPrimeCore_two]
+      rwa [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     obtain ⟨a₀, ha₀⟩ := (mem_centerSub φ).mp (mem_centerSub_of_mem_pPrimeCore φ hZ hZodd h2 hq3 hA')
     rw [coe_centralizerHom, linearCentralizerHom_eq_iff] at ha₀
     obtain ⟨μ, -, hμ⟩ := exists_scalar_of_mem hZ hZodd ha₀

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A5Facts1321
 public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.Background.B5NonB
 public import CFSG.Quasithin.Background.A3StructureListNative
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -61,52 +65,6 @@ theorem centralizes_of_comm_central_perfect {K : Subgroup X} [Group.IsPerfect �
   have := hle (Subgroup.mem_top (⟨k, hk⟩ : ↥K))
   rw [hCb, Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_singleton_iff] at this
   exact this
-
-theorem mem_or_mul_mem_of_mem_sup {K : Subgroup X} {b : X}
-    (hbK : b ∈ Subgroup.normalizer (K : Set X)) (hb2 : b * b = 1) {y : X}
-    (hy : y ∈ K ⊔ Subgroup.zpowers b) : y ∈ K ∨ y * b ∈ K := by
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb2
-  have hconj : ∀ z ∈ K, b * z * b⁻¹ ∈ K := fun z hz => (Subgroup.mem_normalizer_iff.mp hbK z).mp hz
-  let S : Subgroup X :=
-    { carrier := {y | y ∈ K ∨ y * b ∈ K}
-      one_mem' := Or.inl K.one_mem
-      mul_mem' := by
-        rintro y z (hy | hy) (hz | hz)
-        · exact Or.inl (K.mul_mem hy hz)
-        · right
-          rw [mul_assoc]
-          exact K.mul_mem hy hz
-        · right
-          have e : y * z * b = (y * b) * (b⁻¹ * z * b) := by group
-          have h1 : b⁻¹ * z * b ∈ K := by
-            have := hconj z hz
-            rw [hbinv] at this ⊢
-            exact this
-          rw [e]
-          exact K.mul_mem hy h1
-        · left
-          have e : y * z = (y * b) * (b⁻¹ * (z * b) * b⁻¹) := by group
-          have h1 : b⁻¹ * (z * b) * b⁻¹ ∈ K := by
-            have := hconj _ hz
-            rw [hbinv] at this ⊢
-            exact this
-          rw [e]
-          exact K.mul_mem hy h1
-      inv_mem' := by
-        rintro y (hy | hy)
-        · exact Or.inl (K.inv_mem hy)
-        · right
-          have e : y⁻¹ * b = (b⁻¹ * (y * b) * b⁻¹)⁻¹ := by group
-          have h1 : b⁻¹ * (y * b) * b⁻¹ ∈ K := by
-            have := hconj _ hy
-            rw [hbinv] at this ⊢
-            exact this
-          rw [e]
-          exact K.inv_mem h1 }
-  have hle : K ⊔ Subgroup.zpowers b ≤ S :=
-    sup_le (fun k hk => Or.inl hk)
-      (Subgroup.zpowers_le.mpr (Or.inr (by show b * b ∈ K; rw [hb2]; exact K.one_mem)))
-  exact hle hy
 
 theorem isSylowTwoOf_map {Y : Type*} [Group Y] {S K : Subgroup X} (hS : IsSylowTwoOf S K)
     (f : X →* Y) : IsSylowTwoOf (S.map f) (K.map f) := by
@@ -188,32 +146,18 @@ theorem sqtkGroup_of_surjective_quasisimple
     (hQ : CFSG.IsQuasisimple Q) : SQTKGroup Q := by
   let e : P ⧸ f.ker ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hf
   have hE : CFSG.layer (P ⧸ f.ker) = ⊤ :=
-    B5.layer_eq_top_of_quasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hQ)
+    WholeGroup.layer_eq_top_of_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hQ)
   have hsqt := CFSG.SectionRank.sqt_quotient_of_catalog CFSG.SectionRank.oddKernelCentralization
     CFSG.SectionRank.catalogStepHyp hS.isSQTKCat f.ker hE
   exact ⟨CFSG.SectionRank.isStronglyQuasithin_iff.mp
       (CFSG.SectionRank.isStronglyQuasithin_of_mulEquiv e.symm hsqt),
     (hS.2.quotient f.ker).of_mulEquiv e.symm⟩
 
-theorem sqtkGroup_of_mulEquiv {P Q : Type} [Group P] [Group Q] [Finite P] [Finite Q]
-    (hS : SQTKGroup P) (e : P ≃* Q) : SQTKGroup Q := by
-  refine ⟨fun p hp hp2 => ?_, hS.2.of_mulEquiv e.symm⟩
-  show CFSG.Open.pRank p (⊤ : Subgroup Q) ≤ 2
-  rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
-  exact hS.1 p hp hp2
-
 end SQTK
 
 section Chief
 
 variable {W : Type} [CommGroup W]
-
-theorem le_stabSub_of_maps {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ∀ x ∈ X, ∀ u ∈ U, x u ∈ U) : X ≤ stabSub U := by
-  intro x hx u
-  refine ⟨fun hu => ?_, h x hx u⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hu
-  simpa using this
 
 theorem fix_of_fix_comm {K : Subgroup (MulAut W)} [Group.IsPerfect ↥K] {U : Subgroup W}
     (h : ∀ k ∈ K, ∀ k' ∈ K, ∀ u ∈ U, k' (k u * u⁻¹) = k u * u⁻¹) :
@@ -331,22 +275,6 @@ theorem mem_stabSub_of_involution {b : MulAut W} (hb2 : b * b = 1) {S : Subgroup
   rw [← e]
   exact h _ hu
 
-theorem isSolvable_mulAut_of_card_le_four {M : Type*} [Group M] [Finite M]
-    (h : Nat.card M ≤ 4) : Group.IsSolvable (MulAut M) := by
-  have := Equiv.Perm.isSolvable h
-  refine Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm M) fun a b hab => ?_
-  ext x
-  exact congrFun (congrArg (⇑) hab) x
-
-theorem eq_one_of_perfect_of_solvable {K M : Type*} [Group K] [Group M] [Group.IsPerfect K]
-    [Group.IsSolvable M] (f : K →* M) (k : K) : f k = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra hnt
-    rw [not_subsingleton_iff_nontrivial] at hnt
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f k, k, rfl⟩ : f.range) 1)
-
 theorem irr_of_chief {X K : Subgroup (MulAut W)} [Group.IsPerfect ↥K] (hKX : K ≤ X)
     (hKn : ∀ x ∈ X, ∀ k ∈ K, x * k * x⁻¹ ∈ K) {b : MulAut W} (hbX : b ∈ X) (hb2 : b * b = 1)
     (hX : X ≤ K ⊔ Subgroup.zpowers b) {D : Subgroup W} (hD : ∀ w : W, b w * w⁻¹ ∈ D)
@@ -391,7 +319,7 @@ theorem irr_of_chief {X K : Subgroup (MulAut W)} [Group.IsPerfect ↥K] (hKX : K
       ∀ x ∈ X, ∀ u ∈ S, x u ∈ S := by
     intro S hSK hSb x hx u hu
     have hle : K ⊔ Subgroup.zpowers b ≤ stabSub S :=
-      sup_le (le_stabSub_of_maps hSK)
+      sup_le (RonanD34.leStab_of_inv hSK)
         (Subgroup.zpowers_le.mpr (mem_stabSub_of_involution hb2 hSb))
     exact (hle (hX hx) u).mpr hu
   have hsup : J1 ⊔ J1' = U1 := by
@@ -439,12 +367,12 @@ theorem irr_of_chief {X K : Subgroup (MulAut W)} [Group.IsPerfect ↥K] (hKX : K
       (Subgroup.index_dvd_of_le hker)).trans ?_
     rw [Subgroup.index_ker]
     exact (Subgroup.card_le_card_group _).trans hD4
-  have hKJ1 : K ≤ stabSub J1 := le_stabSub_of_maps hJ1K
-  have hKU2 : K ≤ stabSub U2 := le_stabSub_of_maps fun k hk => hU2X k (hKX hk)
-  have := isSolvable_mulAut_of_card_le_four hcard
+  have hKJ1 : K ≤ stabSub J1 := RonanD34.leStab_of_inv hJ1K
+  have hKU2 : K ≤ stabSub U2 := RonanD34.leStab_of_inv fun k hk => hU2X k (hKX hk)
+  have := ComponentClassification.AS81.Qbar.isSolvable_mulAut_of_card_le_four hcard
   have htriv : ∀ k ∈ K, ∀ w ∈ J1, k w * w⁻¹ ∈ U2 := by
     intro k hk w hw
-    have h1 := eq_one_of_perfect_of_solvable (B5.secHom K hKJ1 hKU2) ⟨k, hk⟩
+    have h1 := eq_one_of_perfect_of_isSolvable (B5.secHom K hKJ1 hKU2) ⟨k, hk⟩
     have h2 := ((B5.mem_ker_secHom K hKJ1 hKU2 ⟨k, hk⟩).mp h1).2 w hw
     exact h2
   have htriv' : ∀ k ∈ K, ∀ w ∈ J1', k w * w⁻¹ ∈ U2 := by
@@ -545,7 +473,7 @@ theorem qsec_of_chief {X K : Subgroup (MulAut W)} (hKX : K ≤ X)
     (hirr : ∀ J : Subgroup W, (∀ k ∈ K, ∀ u ∈ J, k u ∈ J) → U2 ≤ J → J ≤ U1 →
       J = U2 ∨ J = U1) :
     QSec (autSub X U1) (autSub K U1) (U2.subgroupOf U1) := by
-  have hXU1 : X ≤ stabSub U1 := le_stabSub_of_maps hU1X
+  have hXU1 : X ≤ stabSub U1 := RonanD34.leStab_of_inv hU1X
   have hKU1 : K ≤ stabSub U1 := hKX.trans hXU1
   have hU1ne : ∃ u ∈ U1, u ∉ U2 := by
     by_contra h
@@ -575,7 +503,7 @@ theorem qsec_of_chief {X K : Subgroup (MulAut W)} (hKX : K ≤ X)
   have hO1 : CFSG.Open.pCore 2 ↥(autSub K U1) = ⊥ :=
     pCore_two_eq_bot_of_surjective hK hO _ (resTo_surjective hKU1)
   have hstab : autSub X U1 ≤ stabSub (U2.subgroupOf U1) :=
-    autSub_le_stabSub_subgroupOf (le_stabSub_of_maps hU2X)
+    autSub_le_stabSub_subgroupOf (RonanD34.leStab_of_inv hU2X)
   have hfix1 : U2.subgroupOf U1 ≤ fixV (autSub K U1) := by
     intro c hc φ hφ
     obtain ⟨g, hg, rfl⟩ := mem_autSub.mp hφ
@@ -732,7 +660,7 @@ variable {W : Type} [CommGroup W] [Finite W] {Y : Type} [Group Y] [Finite Y]
 omit [Finite W] [Finite Y] in
 theorem map_le_stabSub (ρ : Y →* MulAut W) {K' : Subgroup Y} {U : Subgroup W}
     (h : ∀ y ∈ K', ∀ u ∈ U, ρ y u ∈ U) : K'.map ρ ≤ stabSub U :=
-  le_stabSub_of_maps (by rintro _ ⟨y, hy, rfl⟩; exact h y hy)
+  RonanD34.leStab_of_inv (by rintro _ ⟨y, hy, rfl⟩; exact h y hy)
 
 @[expose] noncomputable def secAct (ρ : Y →* MulAut W) (K' : Subgroup Y) {U1 U2 : Subgroup W}
     (h1 : ∀ y ∈ K', ∀ u ∈ U1, ρ y u ∈ U1) (h2 : ∀ y ∈ K', ∀ u ∈ U2, ρ y u ∈ U2) :
@@ -780,7 +708,7 @@ theorem exists_chief_b4
   have hK'N : K' ≤ Subgroup.normalizer (K : Set Y) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hbK)
   have hcases : ∀ y ∈ K', y ∈ K ∨ y * b ∈ K := fun y hy =>
-    mem_or_mul_mem_of_mem_sup hbK hb2 hy
+    mem_or_mul_mem_of_mem_sup_zpowers hbK hb2 hy
   set X := K'.map ρ with hX
   set KW := K.map ρ with hKW
   have hKWX : KW ≤ X := Subgroup.map_mono hKK'
@@ -807,7 +735,7 @@ theorem exists_chief_b4
   have : Group.IsPerfect ↥KW := hKWq.1
   have hOW : CFSG.Open.pCore 2 ↥KW = ⊥ := by
     rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 eK, hO, Subgroup.map_bot]
-  have hSKW : SQTKGroup ↥KW := sqtkGroup_of_mulEquiv hSK eK
+  have hSKW : SQTKGroup ↥KW := sqtkGroup_of_mulEquiv614 hSK eK
   have hbX : ρ b ∈ X := ⟨b, hbK', rfl⟩
   have hbW2 : ρ b * ρ b = 1 := by rw [← map_mul, hb2, map_one]
   have hXle : X ≤ KW ⊔ Subgroup.zpowers (ρ b) := by

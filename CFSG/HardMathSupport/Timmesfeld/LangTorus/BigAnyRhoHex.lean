@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyRho
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyPBigSub
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyHex
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -53,7 +54,7 @@ theorem hexR_defect {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
   have hH := rootSL2_nSL_inv_mul hτ hr2 (-(a * (s * 1))⁻¹) a1
   have hH1 := rootSL2_nSL_inv_mul (L := L) hτ hr1 1 a0
   have hform : iform (S.ρ γ) (S.ρ (S.ρ γ)) = 1 := by
-    rw [hr2eq, iform_sub_right, iform_comm (S.ρ γ) γ, h01, iform_self_eq_two hτ hr1]
+    rw [hr2eq, iform_sub_right, iform_comm (S.ρ γ) γ, h01, outer_iform_self_of_simplyLaced hτ hr1]
     norm_num
   have hrefl2 : (rootReflection (S.ρ γ))⁻¹ • (S.ρ (S.ρ γ)) = -γ := by
     rw [rootReflection_inv hr1, rootReflection_smul_sl hτ hr1, hform, one_smul, hr2eq]
@@ -84,10 +85,10 @@ theorem hexR_nu {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) :
     exact ⟨⟨j + 1, rfl⟩, hexR_neg_mem S h hγ (j + 1)⟩
   have hΘ0 : ∀ j : ℕ, (S.ρ : (Fin τ.rank → ℤ) → _)^[j] (-γ) ∈ hexROrbit S γ ∧
       -((S.ρ : (Fin τ.rank → ℤ) → _)^[j] (-γ)) ∈ hexROrbit S γ := fun j => by
-    rw [hexR_iter_neg, neg_neg]
+    rw [rho_iterate_neg, neg_neg]
     exact ⟨hexR_neg_mem S h hγ j, ⟨j, rfl⟩⟩
   have h6neg : (S.ρ : (Fin τ.rank → ℤ) → _)^[6] (-γ) = -γ := by
-    rw [hexR_iter_neg, hexR_iter_six S h hγ]
+    rw [rho_iterate_neg, hexR_iter_six S h hγ]
   obtain ⟨b₁, b₁', hF₁, hb₁, hm₁⟩ := hexR_lang S h hτ (IsRoot.neg hγ) (N := 6) (by norm_num)
     h6neg v₁ hΘ0
   obtain ⟨b₂, b₂', hF₂, hb₂, hm₂⟩ := hexR_lang S h hτ hr1 (N := 6) (by norm_num)
@@ -192,16 +193,16 @@ theorem hexRY_ne_one (q p : ℕ) (hp : p.Prime)
     have : rootDiagUnit τ (hexRY S q γ ω) = rootDiagUnit τ (1 : Fin τ.rank → Lˣ) := by
       rw [hy, rootDiagUnit_one]
     exact CFSG.LieType.Chevalley.rootDiagUnit_injective this
-  have hc : rootChar (hexRY S q γ ω) γ = 1 := by rw [hY, rootChar_one']
+  have hc : rootChar (hexRY S q γ ω) γ = 1 := by rw [hY, KE.CTTorus.rootChar_one]
   have hr1 : IsRoot τ (S.ρ γ) := (S.frob.isRoot_iff γ).2 hγ
   have h01 := hexR_form01 S h hτ hγ
   have hf1 : iform (S.ρ γ) γ = 1 := by rw [iform_comm]; exact h01
   have hf2 : iform (S.ρ (S.ρ γ)) γ = -1 := by
-    rw [h.rel6 γ hγ, iform_sub_left, hf1, iform_self_eq_two hτ hγ]
+    rw [h.rel6 γ hγ, iform_sub_left, hf1, outer_iform_self_of_simplyLaced hτ hγ]
     norm_num
   unfold hexRY at hc
-  rw [rootChar_mul_tuple, rootChar_mul_tuple, rootChar_Hchar, rootChar_Hchar, rootChar_Hchar,
-    iform_self_eq_two hτ hγ, hf1, hf2] at hc
+  rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_Hchar, rootChar_Hchar, rootChar_Hchar,
+    outer_iform_self_of_simplyLaced hτ hγ, hf1, hf2] at hc
   have hz : ω ^ ((2 : ℤ) + q - (q : ℤ) ^ 2) = 1 := by
     rw [← hc, zpow_sub, zpow_add, zpow_one, zpow_neg_one, ← Nat.cast_pow, zpow_natCast,
       zpow_natCast]
@@ -221,7 +222,7 @@ theorem hexRY_conj (q p : ℕ) (hp : 1 ≤ p)
   have h01 := hexR_form01 S h hτ hγ
   have hr2eq := h.rel6 γ hγ
   have hform : iform (S.ρ γ) (S.ρ (S.ρ γ)) = 1 := by
-    rw [hr2eq, iform_sub_right, iform_comm (S.ρ γ) γ, h01, iform_self_eq_two hτ hr1]
+    rw [hr2eq, iform_sub_right, iform_comm (S.ρ γ) γ, h01, outer_iform_self_of_simplyLaced hτ hr1]
     norm_num
   have hrefl1 : rootReflection (S.ρ γ) • γ = -(S.ρ (S.ρ γ)) := by
     rw [rootReflection_smul_sl hτ hr1, iform_comm, h01, one_smul, hr2eq]
@@ -235,7 +236,7 @@ theorem hexRY_conj (q p : ℕ) (hp : 1 ≤ p)
     rw [mul_smul, rootReflection_smul_sl hτ hγ, h01, one_smul, ← hr2eq, hrefl2]
   have hc2 : (rootReflection (S.ρ γ) * rootReflection γ) • (S.ρ (S.ρ γ)) = -(S.ρ γ) := by
     have hf : iform γ (S.ρ (S.ρ γ)) = -1 := by
-      rw [hr2eq, iform_sub_right, h01, iform_self_eq_two hτ hγ]
+      rw [hr2eq, iform_sub_right, h01, outer_iform_self_of_simplyLaced hτ hγ]
       norm_num
     rw [mul_smul, rootReflection_smul_sl hτ hγ, hf, neg_smul, one_smul, sub_neg_eq_add, hr2eq,
       sub_add_cancel, rootReflection_smul_self hr1]
@@ -310,7 +311,7 @@ theorem bigAnyPBig_of_hexStep (hp7 : 7 ≤ p) (hΓ : S.HexGroupInGamma) : BigAny
   set q := S.D.q with hq
   set ω : Lˣ := rootChar a' γ with hω
   have hωp : ω ^ p = 1 := by
-    rw [hω, ← rootChar_pow, hpow', rootChar_one']
+    rw [hω, ← rootChar_pow, hpow', KE.CTTorus.rootChar_one]
   have hχ : ∀ δ, IsRoot τ δ → rootChar a' (S.ρ δ) = rootChar a' δ ^ q := fun δ hδ =>
     S.frob.rootChar_eq a' htor δ hδ
   have hr1 : IsRoot τ (S.ρ γ) := (S.frob.isRoot_iff γ).2 hγ

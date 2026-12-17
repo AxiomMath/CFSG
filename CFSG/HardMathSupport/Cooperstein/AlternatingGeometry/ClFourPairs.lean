@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.IsoBlocksFixed
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.KleinEightPoints
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -149,7 +150,7 @@ theorem mem_normalizer_of_pairPerm (h : IsoBlocks W a a') {τ : Perm Ω}
         rw [this, swap_mul_self, mul_one]
       rw [e]
       exact W.mul_mem h1 h2
-  exact CFSG.HardMathSupport.Cooperstein.Proving.mem_normalizer_of_conj_le fun w hw =>
+  exact mem_normalizer_of_forall fun w hw =>
     key _ w hw rfl
 
 theorem mem_Δ_of_normalizer (h : IsoBlocks W a a') {g : Perm Ω}

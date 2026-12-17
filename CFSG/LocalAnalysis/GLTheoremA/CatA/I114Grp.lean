@@ -142,8 +142,8 @@ theorem isElemAbelian_sup {p : ℕ} {A C : Subgroup Y} (hA : IsElemAbelian p A)
     obtain ⟨a', ha', c', hc', rfl⟩ := mem_sup_of_commutes hAC t ht
     have e3 := hAC a' ha' c hc
     have e4 := hAC a ha c' hc'
-    have e1 := isElemAbelian_commute hA ha ha'
-    have e2 := isElemAbelian_commute hC hc hc'
+    have e1 := RankThreeUC.S15.tiPair_comm hA ha ha'
+    have e2 := RankThreeUC.S15.tiPair_comm hC hc hc'
     calc a * c * (a' * c') = a * (c * a') * c' := by group
       _ = a * (a' * c) * c' := by rw [← e3]
       _ = (a * a') * (c * c') := by group

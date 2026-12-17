@@ -11,11 +11,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167COrthFamRoute
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3009
-public import Certificates.Certificate12041
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsOrth
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate1952
@@ -29,21 +27,12 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
-import CFSG.Quasithin.H13.J4Order
-import CFSG.Quasithin.H13.J4OrderBase
 import CFSG.Sporadic.Co1.Module.Co2Stab
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.M24
@@ -51,13 +40,6 @@ import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import Certificates.Certificate16005
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2139
-import Certificates.Certificate2140
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate3044
 import Certificates.Certificate3122
@@ -85,6 +67,21 @@ import Certificates.Certificate8046
 import Certificates.Certificate8049
 import Certificates.Certificate8052
 import Certificates.Certificate9124
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import Certificates.Certificate7014
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+meta import Certificates.Certificate2097
+import Certificates.Data.CFSGNative.H13.J4Data
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

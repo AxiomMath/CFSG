@@ -9,12 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem mem_pCore_iff_mem_pCoreOf' {N : Subgroup G} (x : ↥N) :
-    x ∈ CFSG.pCore 2 ↥N ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 N := by
-  unfold CFSG.Open.pCoreOf
-  exact (Subgroup.mem_map_iff_mem N.subtype_injective).symm
-
 theorem fstar_eq_pCoreOf_of_le {H L : Subgroup G} (hLH : L ≤ H)
     (hOL : CFSG.Open.pCoreOf 2 H ≤ L)
     (hF : CFSG.LocalAnalysis.UniquenessCase.UC22.Fstar H = CFSG.Open.pCoreOf 2 H) :
@@ -49,7 +43,7 @@ theorem fstar_eq_pCoreOf_of_le {H L : Subgroup G} (hLH : L ≤ H)
       intro q hq
       obtain ⟨q', hq'', rfl⟩ := hRQ hq
       exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx q' hq'')
-    exact (mem_pCore_iff_mem_pCoreOf' x).mpr (hRQ (hcenH ⟨hLH x.2, hxc⟩))
+    exact (Quasithin.szN4_mem_pCore_iff x).mpr (hRQ (hcenH ⟨hLH x.2, hxc⟩))
   have hgf : CFSG.generalizedFitting ↥L = CFSG.pCore 2 ↥L :=
     (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥L 2).mp hP
   unfold CFSG.LocalAnalysis.UniquenessCase.UC22.Fstar CFSG.Open.pCoreOf

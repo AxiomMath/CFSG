@@ -2,7 +2,6 @@ module
 
 public import Certificates.Kernel.LocalComp.Fi24TwoB.Ch15027
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoBK
-public import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -12,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -182,7 +183,7 @@ theorem fi24Pb_swaps :
     CFSG.Sporadic.FischerOddCore.fi24Pb = (fi24PbSwaps.map fun e => Equiv.swap e.1 e.2).prod := by
   ext j
   rw [fi24Pb_swaps_pg j, ← CFSG.Sporadic.FischerOddCore.rep_fi24Pb.apply j.2, pS,
-    ofFn_get (by norm_num : 1 < 10), Orb.unpack_get j.2]
+    ofFn_get (by norm_num : 1 < 10), SporSch.unpack_getT j.2]
 
 theorem sign_fi24Pb : Equiv.Perm.sign CFSG.Sporadic.FischerOddCore.fi24Pb = -1 := by
   have hne : fi24PbSwaps.all (fun e => !Nat.beq e.1.val e.2.val) = true := by
@@ -219,7 +220,7 @@ theorem card_fi24KdGen_le : Nat.card (Subgroup.closure (Set.range fun j : Fin (m
   have hN : (((Equiv.Perm.sign.comp φ).ker.map fi24K.subtype).subgroupOf fi24K).index = 2 := by
     rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective _),
       hidx]
-  have hcomm := CFSG.ComponentClassification.RankTwoSporadic.commutator_le_of_relIndex_two hN
+  have hcomm := CFSG.ComponentClassification.J2Cover.External.commutator_le_of_index_two hN
   have hcN : Nat.card ((Equiv.Perm.sign.comp φ).ker.map fi24K.subtype) = 40131624960 := by
     have h := Subgroup.card_mul_index (Equiv.Perm.sign.comp φ).ker
     rw [hidx, card_fi24K] at h
@@ -234,7 +235,7 @@ theorem card_fi24KdGen_le : Nat.card (Subgroup.closure (Set.range fun j : Fin (m
     have hk' : k < fi24KdStrong.size := lt_of_lt_of_le hk (Nat.min_le_right _ _)
     have hv : validA 504 fi24KdStrong[k]! = true := by
       have := hd.inv k hk'
-      rwa [rawInvs, map_getElem! hk'] at this
+      rwa [rawInvs, CFSG.map_getElem! hk'] at this
     change permOfArr 504 fi24KdStrong[k]! ∈ _
     rw [eq_of_eqA (rep_of_validA hv) (rep_fi24KWordA _) (gens_ok k hk5)]
     exact fi24KdGen_mem hk5

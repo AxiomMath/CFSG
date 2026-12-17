@@ -2,15 +2,13 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TLT3Q8
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TL4.OrthQ8
 
 open CFSG.ClassicalInvolution.Generic QuaternionGroup
-
-theorem q8_pow_four : ∀ q : QuaternionGroup 2, q ^ 4 = 1 := by
-  decide
 
 theorem q8_cases (q : QuaternionGroup 2) : ∃ k : ℕ, q = a 1 ^ k ∨ q = xa 0 * a 1 ^ k := by
   cases q with
@@ -45,7 +43,7 @@ private theorem coe_pow (q : QuaternionGroup 2) (k : ℕ) :
   rw [map_pow, Subgroup.coe_pow]
 
 theorem genX_pow_four : genX e ^ 4 = 1 := by
-  rw [genX, ← coe_pow, q8_pow_four, map_one, Subgroup.coe_one]
+  rw [genX, ← coe_pow, quaternion_pow_four, map_one, Subgroup.coe_one]
 
 theorem genX_sq_ne_one : genX e ^ 2 ≠ 1 := by
   intro h
@@ -89,9 +87,6 @@ theorem le_of_mem {M : Subgroup S} (hx : genX e ∈ M) (hy : genY e ∈ M) : A �
   obtain ⟨k, rfl | rfl⟩ := mem_cases e hs
   · exact M.pow_mem hx k
   · exact M.mul_mem hy (M.pow_mem hx k)
-
-theorem natCard_eq (e : ↥A ≃* QuaternionGroup 2) : Nat.card ↥A = 8 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 end Gen
 
@@ -166,7 +161,7 @@ theorem exists_conj_eq (e : ↥A ≃* QuaternionGroup 2) (hc : conjSub c A = A) 
     simpa only [map_pow, MulEquiv.symm_apply_apply, Subgroup.coe_pow, map_one,
       Subgroup.coe_one] using this)
   obtain ⟨m, -, hm⟩ := CFSG.ClassicalInvolution.q8_aut_transitive h3 h1
-    (hsq ⟨u, hu⟩ hu2) (q8_pow_four _) (hsq ⟨w, hw⟩ hw2) (q8_pow_four _)
+    (hsq ⟨u, hu⟩ hu2) (quaternion_pow_four _) (hsq ⟨w, hw⟩ hw2) (quaternion_pow_four _)
   refine ⟨m, ?_⟩
   rw [qAut_pow_apply] at hm
   rcases hm with hm | hm

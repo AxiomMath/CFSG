@@ -98,14 +98,14 @@ theorem inf_sup_le_of_inf_le (hP : (X₁, X₂) ∈ iPairsY A X Y) (hX : X ≤ A
       have h1 : n * y * n⁻¹ ∈ X₁ :=
         (Subgroup.mem_normalizer_iff.mp (pair_admits_H hP hnH) y).mp hy
       exact mul_mem h1 (inv_mem hy)
-  rwa [pair_secCenIn hP] at hmem
+  rwa [Thm32.secCen_of_mem_iPairsY hP] at hmem
 
 theorem inf_dsub_le (hP : (X₁, X₂) ∈ iPairsY A X Y) (hX : X ≤ AChief.nrm N)
     (hN : N ⊓ X₁ ≤ X₂) : N ⊓ cenIn X (A : Set Γ) ≤ Y := by
   intro x hx
   have h1 : x ∈ X₂ := inf_sup_le_of_inf_le hP hX hN
     (Subgroup.mem_inf.mpr ⟨hx.1, Subgroup.mem_sup_right hx.2⟩)
-  rw [← pair_inf hP]
+  rw [← Thm32.inf_eq_of_mem_iPairsY hP]
   exact Subgroup.mem_inf.mpr ⟨h1, hx.2⟩
 
 theorem chief_qimg (hP : (X₁, X₂) ∈ iPairsY A X Y) (hX : X ≤ AChief.nrm N)
@@ -144,7 +144,7 @@ theorem chief_qimg (hP : (X₁, X₂) ∈ iPairsY A X Y) (hX : X ≤ AChief.nrm 
         refine (AChief.mem_qimg_iff N _ z).mpr ⟨y, Subgroup.mem_inf.mpr ⟨hyX₁, ?_⟩, hy⟩
         exact SolQuot.mem_qpre_iff.mpr ⟨y.2, hy ▸ hz⟩
       · exact (SolQuot.qimg_le_iff (inf_le_left.trans hX₁n)).mpr inf_le_right
-    rcases (pair_chief hP).2.2.2 (X₁ ⊓ SolQuot.qpre N K)
+    rcases (Thm32.chief_of_mem_iPairsY hP).2.2.2 (X₁ ⊓ SolQuot.qpre N K)
       ⟨inf_le_left.trans le_H, (pair_admits_H hP).inf hHM⟩ hX₂M inf_le_left with h | h
     · left
       rw [hKM, h]
@@ -182,7 +182,7 @@ theorem secCenIn_qimg (h : NearAsolvAction p A X) (hP : (X₁, X₂) ∈ iPairsY
         rw [map_commutatorElement]
         exact hz3 _ ((AChief.mem_qimg_iff N X₁ _).mpr ⟨⟨y, hyn⟩, hy, rfl⟩)
       exact hc
-    rw [pair_secCenIn hP] at hgsec
+    rw [Thm32.secCen_of_mem_iPairsY hP] at hgsec
     exact (AChief.mem_qimg_iff N X₂ _).mpr ⟨g, hgsec, rfl⟩
   · intro z hz
     obtain ⟨x₂, hx₂, rfl⟩ := (AChief.mem_qimg_iff N X₂ z).mp hz
@@ -218,7 +218,7 @@ theorem inf_qimg (h : NearAsolvAction p A X) (hP : (X₁, X₂) ∈ iPairsY A X 
       unfold cenIn
       rw [← inf_assoc, inf_eq_left.mpr hX₂X]
     rw [← h3]
-    exact pair_inf hP
+    exact Thm32.inf_eq_of_mem_iPairsY hP
   show AChief.qimg N X₂ ⊓ (AChief.qimg N X ⊓ Subgroup.centralizer
     ((AChief.qimg N A : Subgroup (AChief.QG N)) : Set (AChief.QG N))) = AChief.qimg N Y
   rw [← inf_assoc, inf_eq_left.mpr h1, ← key, h2]

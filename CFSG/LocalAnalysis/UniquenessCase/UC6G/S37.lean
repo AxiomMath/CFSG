@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.K
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S37
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -35,20 +39,20 @@ theorem Z_comm_E {z e : G} (hz : z ∈ m.Z) (he : e ∈ m.E) : z * e = e * z :=
   mem_centralizer_iff.1 (m.d.E_le he).2 z (m.hZ.le hz)
 
 theorem Z_inf_E : m.Z ⊓ m.E = ⊥ :=
-  inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z m.hZ.not_le_E
+  inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z m.hZ.not_le_E
 
 theorem card_A : Nat.card ↥m.A = m.r ^ 3 := by
-  rw [A, card_sup_of_commute_of_disjoint (fun z hz e he => m.Z_comm_E hz he) m.Z_inf_E, m.card_Z,
+  rw [A, card_sup_of_comm (fun z hz e he => m.Z_comm_E hz he) m.Z_inf_E, m.card_Z,
     m.d.E_card]
   ring
 
 theorem isElemAbelian_A : IsElemAbelian m.r m.A :=
-  IsElemAbelian.sup_of_commute (isElemAbelian_of_card_prime m.hr m.card_Z) m.d.E_el
+  IsElemAbelian.sup_of_commute (PartTwo.s16h_isElemAbelian_of_card_eq_prime m.hr m.card_Z) m.d.E_el
     (fun _z hz _e he => m.Z_comm_E hz he)
 
 theorem card_A_inf_L (h620 : m.C620) : Nat.card ↥(m.A ⊓ m.L) = m.r ^ 2 := by
   have hZL : m.Z ⊓ m.L = ⊥ :=
-    inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2
+    inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2
   have hZE0 : m.Z ⊓ (m.A ⊓ m.L) = ⊥ := by
     refine le_bot_iff.1 ?_
     rw [← hZL]
@@ -58,12 +62,12 @@ theorem card_A_inf_L (h620 : m.C620) : Nat.card ↥(m.A ⊓ m.L) = m.r ^ 2 := by
     refine le_antisymm ?_ (sup_le m.Z_le_A inf_le_left)
     intro a ha
     obtain ⟨z, hz, l, hl, rfl⟩ :=
-      exists_mul_of_mem_sup_of_commute (fun z hz l hl => m.Z_comm_L hz hl) (h620.1 ha)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun z hz l hl => m.Z_comm_L hz hl) (h620.1 ha)
     have hlA : l ∈ m.A := by
       have := m.A.mul_mem (m.A.inv_mem (m.Z_le_A hz)) ha
       simpa using this
-    exact (m.Z ⊔ (m.A ⊓ m.L)).mul_mem (mem_sup_left hz) (mem_sup_right ⟨hlA, hl⟩)
-  have hcard := card_sup_of_commute_of_disjoint hcomm' hZE0
+    exact (m.Z ⊔ (m.A ⊓ m.L)).mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right ⟨hlA, hl⟩)
+  have hcard := card_sup_of_comm hcomm' hZE0
   rw [← hsup, m.card_A, m.card_Z] at hcard
   have hr0 : 0 < m.r := m.hr.pos
   have h2 : m.r * Nat.card ↥(m.A ⊓ m.L) = m.r * m.r ^ 2 := by
@@ -95,7 +99,7 @@ theorem semiregular (h67 : R6_7 Dat) (h619 : m.C619) (h620 : m.C620)
       · exact fun y hy => ⟨hy.2, CFSG.LieType.BorelTits.pCoreOf_le 2 m.M hy.1⟩
       · intro g hg
         exact Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨le_normalizer_pCoreOf 2 m.M hg.2, Subgroup.le_normalizer hg.1⟩
+          ⟨LieType.BorelTits.le_normalizer_pCoreOf 2 m.M hg.2, Subgroup.le_normalizer hg.1⟩
       · exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 m.M).to_le inf_le_left
     intro hb
     have := hNle ⟨hv, hvH⟩
@@ -112,7 +116,7 @@ theorem semiregular (h67 : R6_7 Dat) (h619 : m.C619) (h620 : m.C620)
     exact this
   have key := h67 hsub m.r m.hr m.d.odd (m.A ⊓ m.L) hE₀M
     ((m.isElemAbelian_A).mono inf_le_left) (m.card_A_inf_L h620) h632 (centralizer ({x} : Set G))
-    hE₀H (centralizer_singleton_ne_top Dat.standing.simple Dat.standing.nonab hx1) hpcore hnotM
+    hE₀H (AGLEmbedding.centralizer_singleton_ne_top Dat.standing.simple Dat.standing.nonab hx1) hpcore hnotM
   have h3 : m.r = 3 := key.1
   have : 3 < m.r := h635
   omega

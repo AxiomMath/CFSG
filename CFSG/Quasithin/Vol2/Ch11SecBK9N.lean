@@ -51,7 +51,7 @@ theorem add_kapQ (e : Fin 2 ⊕ Fin 2 → K) (γ : ↥(StatedSp 2 K)) :
 theorem qOf_inv_apply (e : Fin 2 ⊕ Fin 2 → K) (γ : ↥(StatedSp 2 K)) (x : Fin 2 ⊕ Fin 2 → K) :
     qOf e (mat 2 K γ⁻¹ *ᵥ x) = qOf e x + spB K (kapQ hK e γ) x ^ 2 := by
   have h := congrArg (fun Q : QuadraticForm K (Fin 2 ⊕ Fin 2 → K) => Q x) (qOf_comp hK γ e)
-  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, linEquiv_apply] at h
+  simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, linEquiv_apply] at h
   rw [h, ← add_kapQ, qOf_add_apply]
 
 theorem mem_stabQ_iff_kapQ (e : Fin 2 ⊕ Fin 2 → K) (γ : ↥(StatedSp 2 K)) :

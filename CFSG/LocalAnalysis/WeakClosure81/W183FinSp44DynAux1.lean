@@ -139,7 +139,7 @@ private theorem w183finSp44dyn_parabolic_conj {P : Subgroup (MulAut S4)}
     obtain ⟨n, hn⟩ := hSpow s s.2
     exact ⟨n, Subtype.ext (Subgroup.mem_bot.mp hn)⟩
   have hSsyl : IsSylowIn 2 S (innAutOf S4) := ⟨hSL, hSpgroup, hSidx⟩
-  obtain ⟨k, hkL, hkS⟩ := W183L34.exists_conj_isSylowIn w183finSp44dyn_U_sylow hSsyl
+  obtain ⟨k, hkL, hkS⟩ := GroupTheory.exists_mem_map_conj_eq_of_isSylowIn w183finSp44dyn_U_sylow hSsyl
   have hSc : S = conjSubgroup w183finSp44dyn_U k⁻¹ := by
     rw [conjSubgroup]
     simpa using hkS

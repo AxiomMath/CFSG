@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTdict1
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,34 +10,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
-
-private theorem conj_mem_centralizer_of_mem_normalizer {G : Type*} [Group G] {M : Subgroup G}
-    {g x : G} (hg : g ∈ Subgroup.normalizer (M : Set G))
-    (hx : x ∈ Subgroup.centralizer (M : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (M : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro l hl
-  have hgl : g⁻¹ * l * g ∈ M :=
-    (Subgroup.mem_set_normalizer_iff''.mp hg l).mp hl
-  calc l * (g * x * g⁻¹)
-      = g * ((g⁻¹ * l * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * l * g)) * g⁻¹ := by rw [hx (g⁻¹ * l * g) hgl]
-    _ = (g * x * g⁻¹) * l := by group
-
-private theorem normalizer_le_normalizer_map_of_characteristic {X : Type*} [Group X]
-    {J : Subgroup X} (K : Subgroup J) [hK : K.Characteristic] :
-    Subgroup.normalizer (J : Set X) ≤
-      Subgroup.normalizer (K.map J.subtype : Set X) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro g hg x hx
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  have hmap := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-  let e : J ≃* J :=
-    ((MulAut.conj g).subgroupMap J).trans (MulEquiv.subgroupCongr hmap)
-  have hey : e y ∈ K := by
-    rw [← Subgroup.characteristic_iff_map_eq.mp hK e]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom hy
-  exact Subgroup.mem_map.mpr ⟨e y, hey, rfl⟩
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
 
@@ -94,9 +67,9 @@ theorem s3_centIn_H (hS : HRSetting G L)
     rcases Subgroup.mem_inf.mp hd with ⟨hdH, hdC⟩
     exact Subgroup.mem_inf.mpr
       ⟨s.H.mul_mem (s.H.mul_mem hh hdH) (s.H.inv_mem hh),
-        conj_mem_centralizer_of_mem_normalizer (s3_H_le_N s hS hh) hdC⟩
+        CFSG.conj_mem_centralizer_of_mem_normalizer (s3_H_le_N s hS hh) hdC⟩
   have hnormKG : s.H ≤ Subgroup.normalizer (KG : Set G) :=
-    hnormD.trans (normalizer_le_normalizer_map_of_characteristic (J := D) K)
+    hnormD.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := D) K)
   have hKH_normal : KH.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKGleH).mpr hnormKG
   have : KH.Normal := hKH_normal

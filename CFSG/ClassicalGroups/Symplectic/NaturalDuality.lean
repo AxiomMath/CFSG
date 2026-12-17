@@ -121,7 +121,7 @@ theorem exists_equiv_of_perfect (B : BilinForm K E) {W₁ W₂ : Submodule K E} 
     apply le_antisymm
     · calc Module.finrank K W₂ ≤ Module.finrank K (Fin m ⊕ Fin m → K) :=
             LinearMap.finrank_le_finrank_of_injective hcinj
-        _ = 2 * m := finrank_spSpace
+        _ = 2 * m := LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split
     · rw [← hr₁]
       let d : W₁ →ₗ[K] Module.Dual K W₂ := B.compl₁₂ W₁.subtype W₂.subtype
       have hd : Function.Injective d := by
@@ -136,7 +136,7 @@ theorem exists_equiv_of_perfect (B : BilinForm K E) {W₁ W₂ : Submodule K E} 
         _ = Module.finrank K W₂ := Subspace.dual_finrank_eq
   have hcsurj : Function.Surjective c :=
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-      (hr₂.trans finrank_spSpace.symm)).mp hcinj
+      (hr₂.trans LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split.symm)).mp hcinj
   have hJinv : Invertible (spJ m K) :=
     ⟨-spJ m K, by rw [neg_mul, spJ_mul_spJ, neg_neg], by rw [mul_neg, spJ_mul_spJ, neg_neg]⟩
   let Jeq : (Fin m ⊕ Fin m → K) ≃ₗ[K] (Fin m ⊕ Fin m → K) := Matrix.toLinearEquiv' (spJ m K) hJinv

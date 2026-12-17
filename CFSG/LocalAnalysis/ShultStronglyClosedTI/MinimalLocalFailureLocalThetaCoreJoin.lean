@@ -75,7 +75,7 @@ theorem canonical_theta_join_properties {p : ℕ} (hp : p.Prime)
     rw [← hUcard]
     dsimp only [U]
     rw [Subgroup.subgroupOf_sup hTD hThetaD]
-    exact CFSG.ComponentClassification.OddCore.odd_card_sup _ _
+    exact GH74.GLS.SP.Local.zstar_odd_card_sup _ _
       (hTcard.symm ▸ hTodd) (hThetacard.symm ▸ hThetaodd)
   have hpart : primePart p (Nat.card U) = primePart p (Nat.card T) := by
     have h := normal_join_prime_part hp (T.subgroupOf D) (Theta.subgroupOf D)

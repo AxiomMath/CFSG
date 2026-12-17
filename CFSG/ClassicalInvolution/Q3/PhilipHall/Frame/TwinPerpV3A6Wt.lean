@@ -6,7 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6jB
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFD6
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFD5
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -176,7 +176,7 @@ theorem mem_tG_W {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R
   set J := conjSub m K with hJdef
   have hJΩ : J ∈ Ω[R] := hΩ.conjInvariant m K hd.mem
   have hJz : IsUniqueInvolution J w := by
-    have := A6jB.isUniqueInvolution_conjSub hd.hz m
+    have := IsUniqueInvolution.conj hd.hz m
     rwa [hm] at this
   have hJD : J ∈ DSet Ω[R] W := by
     have := hQ8.conjSub_mem_DSet H.hK m
@@ -243,7 +243,7 @@ theorem mem_tG_W {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R
       (ha i).1.1 (ha i).2
   have hcase : ∀ i, k i = ![a₁, a₂, a₃, a₄] i ∨ k i = ![a₁, a₂, a₃, a₄] i * t := by
     intro i
-    rcases Asc77.eq_or_eq_inv_of_orderOf_four_of_cyclic (hcyc (hMD i) (hmemM i).1) (ha i).1 (hk i).1
+    rcases eq_or_inv_of_orderOf_four (hcyc (hMD i) (hmemM i).1) (ha i).1 (hk i).1
       (ha i).2 (hord4 i) with h | h
     · exact Or.inl h
     · refine Or.inr ?_

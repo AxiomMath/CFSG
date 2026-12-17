@@ -107,7 +107,7 @@ theorem not_le_fsuM_ch82I_829 {M V : Subgroup G} {h : G} (hV : IsElemAbelian 2 V
     rw [hVh, sup_idem]
   have hP : IsPGroup 2 (ch82I V h) := by
     rw [hIV]
-    exact B2F.isPGroup_of_isElemAbelian hV
+    exact G92.isPGroup_two_of_elem hV
   have hpc : pCoreOf 2 (ch82I V h) = ch82I V h :=
     CFSG.QuasithinUnique.pCoreOf_eq_of_isPGroup hP
   change Nontrivial (↥(ch82I V h) ⧸ (kerIn (M ⊓ ch82I V h) (ch82I V h)).subgroupOf (ch82I V h))

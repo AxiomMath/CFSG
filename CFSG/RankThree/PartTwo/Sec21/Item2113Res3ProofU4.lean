@@ -89,7 +89,7 @@ theorem isSylow_of_normalizer_le {P H : Subgroup G} (hP : CFSG.ABGLocalTools.IsS
     intro r hr
     have : (⟨r, hr⟩ : R) ∈ P.subgroupOf R := htop ▸ mem_top _
     exact mem_subgroupOf.mp this
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt (hcond _ hPR')
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt (hcond _ hPR')
   have hyN' : (y : G) ∈ normalizer (P : Set G) := by
     rw [mem_normalizer_iff]
     intro p
@@ -113,7 +113,7 @@ theorem isSylow_of_normalizer_le {P H : Subgroup G} (hP : CFSG.ABGLocalTools.IsS
   apply hyP
   rw [mem_subgroupOf]
   rw [← hSeq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem exists_mem_normalizer_conj_eq {A : Subgroup G} (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (P : Sylow 3 G) (hAP : A ≤ P)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14333j
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -44,7 +45,7 @@ theorem card_TL_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) :
       calc 2 ^ m * (T ⊓ L).relIndex L = (T ⊓ L).relIndex L * 2 ^ m := mul_comm _ _
         _ = 168 * 64 := h
         _ = 2 ^ 9 * 21 := by norm_num
-    exact two_pow_eq_of_mul_odd hodd (by decide) h'
+    exact eq_of_pow_mul_odd hodd (by decide) h'
   rw [hm, hm9]
 
 theorem card_T_F4 (hTS : QuasithinUnique.IsSylowTwoOf T (l32nH T V)) :
@@ -65,7 +66,7 @@ theorem card_T_F4 (hTS : QuasithinUnique.IsSylowTwoOf T (l32nH T V)) :
       calc 2 ^ m * T.relIndex (l32nH T V) = T.relIndex (l32nH T V) * 2 ^ m := mul_comm _ _
         _ = 2 ^ q * 120 := hHT
         _ = 2 ^ (q + 3) * 15 := by rw [pow_add]; ring
-    exact two_pow_eq_of_mul_odd hoddH (by decide) h'
+    exact eq_of_pow_mul_odd hoddH (by decide) h'
   rw [hm, hq, hmq, pow_add]
   ring
 
@@ -265,7 +266,7 @@ theorem card_X_ge_F4 : 2 ^ 7 ≤ Nat.card ↥(T ⊓ Subgroup.centralizer ({r} : 
       Subgroup.mem_centralizer_singleton_iff.mpr (ι.r_V v hv).symm⟩
   have hXLN : XL ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := fun y hy =>
     le_normalizer_pCoreOf 2 L hy.1.2
-  have hcard := L32NSet14.card_sup_mul_card_inf hXLN
+  have hcard := L32A.TJ1.card_sup_mul_card_inf hXLN
   rw [sup_comm, inf_comm, hPcard] at hcard
   have h1 := Subgroup.card_le_of_le hle
   rw [ι.card_TL_F4 ι.hyp] at h1

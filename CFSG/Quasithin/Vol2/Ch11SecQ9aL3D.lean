@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3B
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -11,18 +14,8 @@ open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentI
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem isPSL_projectiveSL (hK : Nat.card K = 4) : IsPSL 3 2 2 (projectiveSL 3 K) :=
-  ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩, K, inferInstance,
-    inferInstance, by rw [hK]; norm_num,
-    ⟨(CFSG.QuasithinUnique.Setup.X7a.statedSLEquivProjectiveSL 3 K).symm⟩⟩
-
 theorem isSimpleGroup_projectiveSL_four (hK : Nat.card K = 4) : IsSimpleGroup (projectiveSL 3 K) :=
   (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 (isPSL_projectiveSL hK)).2
-
-theorem isSylowTwoOf_projU [CharP K 2] :
-    QuasithinUnique.IsSylowTwoOf (projUnitriangular 3 K) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  exact hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
 
 theorem residual_std [CharP K 2] (hK : Nat.card K = 4) :
     ResidualOvergroupsAt (projectiveSL 3 K) (projUnitriangular 3 K) (parab34 K) :=
@@ -34,7 +27,7 @@ theorem parab34_covBy [CharP K 2] (hK : Nat.card K = 4) (j : Fin 2) : parab34 K 
 theorem dInf_parab34 [CharP K 2] (hK : Nat.card K = 4) (j : Fin 2) :
     dInf (parab34 K j) = parab34 K j := by
   have := isSimpleGroup_projectiveSL_four hK
-  exact eq_of_le_of_card_eq_960 (card_projectiveSL_four hK) (dInf_le _) (parab34_covBy hK j).lt.ne
+  exact eq_of_le_of_card_eq_960 (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.card_projectiveSL_three_of_card_four hK) (dInf_le _) (parab34_covBy hK j).lt.ne
     (parab34_structure hK j).1
 
 theorem parab34_perfect [CharP K 2] (hK : Nat.card K = 4) (j : Fin 2) :
@@ -81,7 +74,7 @@ theorem classify_std [CharP K 2] (hK : Nat.card K = 4) (X : Subgroup (projective
       rw [← perfectCore_eq_self_of_perfect hXp]
       exact (isSolvable_iff_perfectCore_eq_bot X).mp hXs
     obtain ⟨j, -, hdj⟩ := hC2 (X ⊔ projUnitriangular 3 K) le_sup_right htop hns
-    rw [CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hcore, dInf_parab34 hK j]
+    rw [QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore', hcore, dInf_parab34 hK j]
       at hdj
     fin_cases j
     · exact Or.inl hdj

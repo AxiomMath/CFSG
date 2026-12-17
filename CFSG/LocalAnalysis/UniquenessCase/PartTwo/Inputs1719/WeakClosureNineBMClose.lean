@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Core
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -198,7 +199,7 @@ theorem exists_listed {Q : Subgroup ↥(GB i)} {qL : List (List ℕ)} (hQ : XDes
   · exact Or.inl (eq_of_le_of_card_ge hUQ (by rw [hQc, h16]))
   all_goals right
   all_goals
-    obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := NFF7.exists_ne_one_ne_of_four_le hU4
+    obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_ne_one_ne_of_four_le hU4
     obtain ⟨ia, hia, hiaa⟩ := List.getElem_of_mem ((hQ.mem a).1 (hUQ ha))
     obtain ⟨ib, hib, hibb⟩ := List.getElem_of_mem ((hQ.mem b).1 (hUQ hb))
     have hca : code a.1 ≠ cid := fun e => ha1 (Subtype.ext (code_injective (e.trans code_one.symm)))
@@ -225,7 +226,7 @@ theorem exists_listed {Q : Subgroup ↥(GB i)} {qL : List (List ℕ)} (hQ : XDes
       have := card_le_of_le hle
       rw [hW4c, hl4, h8] at this
       omega
-    obtain ⟨c, hcU, hcW⟩ := IsConcreteLE.not_le_iff_exists.1 hlt
+    obtain ⟨c, hcU, hcW⟩ := not_le_iff_exists_mem_notMem.1 hlt
     have hcq : code c.1 ∈ qL := (hQ.mem c).1 (hUQ hcU)
     rcases hcov _ hcq with h5 | ⟨k, hk, hck⟩
     · exact absurd ((hW4d.mem c).2 ((hs4 _).1 h5)) hcW

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCoreSChainOrbitsCore
 public import CFSG.Quasithin.H13.NQCoreSChainSylow
 public import CFSG.CharacterTheory.Wreathed.TwoCommutingComponentCoverConjugation
 public import CFSG.Quasithin.H13.NQRigidAsmPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -157,7 +158,7 @@ theorem sylow_normalized_prime_residual_nonnormal_overgroup_component_orbits
   ·
     right
     set N := normalizer (K : Set ↥H) with hNdef
-    have hh₀N : h₀ ∉ N := fun hm => hh₀ (conjugate_eq_self_iff.mpr hm)
+    have hh₀N : h₀ ∉ N := fun hm => hh₀ (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mpr hm)
     have hNidx : N.index = 2 := by
       rw [index_eq_two_iff']
       refine ⟨h₀, fun b => ?_⟩
@@ -168,15 +169,15 @@ theorem sylow_normalized_prime_residual_nonnormal_overgroup_component_orbits
       · refine Or.inl ⟨?_, hb⟩
         have hKb : CFSG.conjugate K b = CFSG.conjugate K h₀ := by
           rcases hdich b with h1 | h1
-          · exact absurd (conjugate_eq_self_iff.mp h1) hb
+          · exact absurd (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h1) hb
           · exact h1
         rcases hdich (h₀ * b) with h1 | h1
-        · exact conjugate_eq_self_iff.mp h1
+        · exact OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h1
         · exfalso
-          rw [← conjugate_conjugate] at h1
+          rw [← A7.conjugate_conjugate_eq_conjugate_mul] at h1
           have h2 : CFSG.conjugate (CFSG.conjugate K h₀) b = CFSG.conjugate K b := by
             rw [h1, hKb]
-          exact hh₀ (conjugate_injective h2)
+          exact hh₀ (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h2)
     obtain ⟨t₀, ht₀T, ht₀P, ht₀N⟩ : ∃ t₀ : G, ∃ h : t₀ ∈ T, t₀ ∈ normalizer (P : Set G) ∧
         (⟨t₀, hTH h⟩ : ↥H) ∉ N := by
       by_contra hall
@@ -198,7 +199,7 @@ theorem sylow_normalized_prime_residual_nonnormal_overgroup_component_orbits
       rw [← hNidx]
       exact index_dvd_of_le hTHN
     set t : ↥H := ⟨t₀, hTH ht₀T⟩ with ht
-    have hKt : CFSG.conjugate K t ≠ K := fun h1 => ht₀N (conjugate_eq_self_iff.mp h1)
+    have hKt : CFSG.conjugate K t ≠ K := fun h1 => ht₀N (OddStandard.SmallF3.Omega.sec63P_conjugate_eq_iff.mp h1)
     have htK₂ : CFSG.conjugate K t = CFSG.conjugate K h₀ := by
       rcases hdich t with h1 | h1
       · exact absurd h1 hKt
@@ -223,10 +224,10 @@ theorem sylow_normalized_prime_residual_nonnormal_overgroup_component_orbits
       have hKy := hdich' y
       have hK₂y : CFSG.conjugate (CFSG.conjugate K t) y = K ∨
           CFSG.conjugate (CFSG.conjugate K t) y = CFSG.conjugate K t := by
-        rw [conjugate_conjugate]
+        rw [A7.conjugate_conjugate_eq_conjugate_mul]
         exact hdich' (t * y)
       have hne : CFSG.conjugate K y ≠ CFSG.conjugate (CFSG.conjugate K t) y := fun h1 =>
-        hKt (conjugate_injective h1).symm
+        hKt (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h1).symm
       rcases hKy with h1 | h1 <;> rcases hK₂y with h2 | h2
       · exact absurd (h1.trans h2.symm) hne
       · rw [h1, h2]
@@ -246,7 +247,7 @@ theorem sylow_normalized_prime_residual_nonnormal_overgroup_component_orbits
     have hRYn : (RH.subgroupOf Y).Normal := by
       refine (normal_subgroupOf_iff_le_normalizer hRY).mpr ?_
       rw [← hXTsub]
-      exact subgroupOf_le_normalizer_of_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
+      exact subgroupOf_le_normalizer_subgroupOf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
     have hR2 : IsPGroup 2 RH := by
       rw [hRH, ← comap_subtype]
       exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (X ⊔ T)).comap_subtype

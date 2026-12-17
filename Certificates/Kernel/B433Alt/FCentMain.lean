@@ -5,6 +5,8 @@ public import Certificates.Kernel.B433Alt.FixLab
 public import Certificates.Kernel.B433Alt.FixMain
 public import CFSG.Certificates.Kernel.YModel.SchCard
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentSyl
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option maxRecDepth 100000
 
@@ -34,8 +36,6 @@ theorem fc_words : (∀ l ∈ [fiveWL, (List.replicate 5 fiveWL).flatten, CFSG.K
       wInH (wOfL l) = true ∧ wList (wOfL l) = l) ∧ (∀ c ∈ fiveWL, c < 10) := by
   decide +kernel
 
-theorem fc_ord : CFSG.KD.B4AZ.ordChk = true := CFSG.KD.B4AZ.ord_ok
-
 theorem testBit_ptSet (r : ℕ) : ∀ pts : List ℕ, (ptSet pts).testBit r = decide (r ∈ pts)
   | [] => by simp [ptSet]
   | p :: pts => by
@@ -49,7 +49,7 @@ theorem testBit_ptSet (r : ℕ) : ∀ pts : List ℕ, (ptSet pts).testBit r = de
 theorem testBit_sideAt (X b : ℕ) {r : ℕ} (hr : r < 31671) :
     (sideAt X b).testBit r = (X.testBit r == X.testBit b) := by
   unfold sideAt
-  rw [sN_eq', CFSG.KC.YModel.Chain.bitB_eq]
+  rw [B4A.sN_eq, CFSG.KC.YModel.Chain.bitB_eq]
   cases h : X.testBit b
   · change (Nat.xor allP X).testBit r = _
     rw [nxor, Nat.testBit_xor, testBit_allP hr]
@@ -59,7 +59,7 @@ theorem testBit_sideAt (X b : ℕ) {r : ℕ} (hr : r < 31671) :
 theorem testBit_sideAt_ge {X b r : ℕ} (hr : 31671 ≤ r) (hX : X.testBit r = false) :
     (sideAt X b).testBit r = false := by
   unfold sideAt
-  rw [sN_eq', CFSG.KC.YModel.Chain.bitB_eq]
+  rw [B4A.sN_eq, CFSG.KC.YModel.Chain.bitB_eq]
   have hA : allP.testBit r = false := testBit_ones_sub_ge hr
   cases X.testBit b
   · change (Nat.xor allP X).testBit r = _
@@ -83,7 +83,7 @@ theorem testBit_codeSet {r : ℕ} (hr : r < 31671) : ∀ taus : List (List ℕ),
   | τ :: taus => by
     change (sN (codeSet CFSG.KD.YMY432F.Nf F0 FS b taus pts) (fun acc => Nat.land acc
       (sideAt (apP CFSG.KD.YMY432F.Nf 1 τ.reverse F0) b))).testBit r = true ↔ _
-    rw [sN_eq', nland, Nat.testBit_and, Bool.and_eq_true, testBit_codeSet hr taus,
+    rw [B4A.sN_eq, nland, Nat.testBit_and, Bool.and_eq_true, testBit_codeSet hr taus,
       testBit_sideAt _ _ hr, beq_iff_eq]
     simp only [List.mem_cons, forall_eq_or_imp]
     tauto
@@ -96,7 +96,7 @@ theorem testBit_codeSet_ge (hFS : ∀ r, 31671 ≤ r → FS.testBit r = false) {
   | τ :: taus => by
     change (sN (codeSet CFSG.KD.YMY432F.Nf F0 FS b taus pts) (fun acc => Nat.land acc
       (sideAt (apP CFSG.KD.YMY432F.Nf 1 τ.reverse F0) b))).testBit r = false
-    rw [sN_eq', nland, Nat.testBit_and, testBit_codeSet_ge hFS hr taus, Bool.false_and]
+    rw [B4A.sN_eq, nland, Nat.testBit_and, testBit_codeSet_ge hFS hr taus, Bool.false_and]
 
 end
 
@@ -138,9 +138,9 @@ theorem fixW_spec {w : List ℕ} (hw : ∀ c ∈ w, c < 10) (x : Fin 31671) :
   unfold fixW
   rw [nland, Nat.testBit_and, testBit_allP x.2, Bool.and_true]
   unfold fixedSet
-  rw [shl1, nxor, Nat.testBit_xor, Sch.testBit_ones', decide_eq_true (by omega : (x : ℕ) < 2 ^ 15),
+  rw [shl1, nxor, Nat.testBit_xor, E8TenTwoBits.ones_testBit, decide_eq_true (by omega : (x : ℕ) < 2 ^ 15),
     Bool.true_xor]
-  have hrec := Sch.testBit_orRec (fun b => Nat.land (Nat.xor (Nat.shiftRight
+  have hrec := CFSG.orRec_bit (fun b => Nat.land (Nat.xor (Nat.shiftRight
     (apP CFSG.KD.YMY432F.Nf 15 w (idP 15)) (Nat.mul b (2 ^ 15))) (idPlane (2 ^ 15) b))
     (CFSG.KC.MonsterConv.Perm.ones (2 ^ 15))) x 15
   have hb : ∀ b < 15, (Nat.land (Nat.xor (Nat.shiftRight (apP CFSG.KD.YMY432F.Nf 15 w (idP 15))
@@ -149,7 +149,7 @@ theorem fixW_spec {w : List ℕ} (hw : ∀ c ∈ w, c < 10) (x : Fin 31671) :
     intro b hb
     have hm : b * 2 ^ 15 + (x : ℕ) = 2 ^ 15 * b + x := by ring
     rw [nland, nxor, nshr, nmul, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_shiftRight,
-      Sch.testBit_ones', decide_eq_true (by omega : (x : ℕ) < 2 ^ 15), Bool.and_true,
+      E8TenTwoBits.ones_testBit, decide_eq_true (by omega : (x : ℕ) < 2 ^ 15), Bool.and_true,
       idPlane_testBit hb, decide_eq_true (by omega : (x : ℕ) < 2 ^ 15), Bool.true_and,
       hm, apP_spec w hw 15 _ b x hb x.2,
       testBit_idP hb (by omega)]
@@ -160,7 +160,7 @@ theorem fixW_spec {w : List ℕ} (hw : ∀ c ∈ w, c < 10) (x : Fin 31671) :
     have : ∃ b < 15, (y : ℕ).testBit b ≠ (x : ℕ).testBit b := by
       by_contra hall
       push Not at hall
-      exact hfx (Fin.ext (eq_of_bits (k := 15) (by omega) (by omega) hall))
+      exact hfx (Fin.ext (CFSG.eq_of_testBit_lt (n := 15) (by omega) (by omega) hall))
     obtain ⟨b, hb', hne⟩ := this
     exact (hrec.2 ⟨b, hb', by rw [hb b hb']; cases h1 : (y : ℕ).testBit b <;>
       cases h2 : (x : ℕ).testBit b <;> simp_all⟩)
@@ -173,7 +173,7 @@ theorem fixW_spec {w : List ℕ} (hw : ∀ c ∈ w, c < 10) (x : Fin 31671) :
     simp at h1
 
 theorem testBit_FS_ge {r : ℕ} (hr : 31671 ≤ r) : CFSG.KD.B4AZ.FS.testBit r = false := by
-  change (Nat.land _ allP).testBit r = false
+  unfold CFSG.KD.B4AZ.FS fixW
   have hA : allP.testBit r = false := testBit_ones_sub_ge hr
   rw [nland, Nat.testBit_and, hA, Bool.and_false]
 
@@ -222,7 +222,7 @@ theorem step_spec {i : ℕ} (hi : i < 43) :
       (CFSG.KD.B4AZ.SK.getD i 0 = 1 → CFSG.KD.B4AZ.deriveChk i = true) := by
   have h := fc_ok i hi
   unfold CFSG.KD.B4AZ.stepChk at h
-  rw [andB_iff] at h
+  rw [B433Alt.stL_andB_eq_true] at h
   refine ⟨h.1, fun h0 => ?_, fun h1 => ?_⟩
   · have hb : Nat.beq (CFSG.KD.B4AZ.SK.getD i 0) 0 = true := by rw [h0]; rfl
     rw [hb] at h
@@ -316,7 +316,7 @@ theorem orbit_level {l : ℕ} (hl : l < 43) :
 theorem fix_derived {l : ℕ} (hl : l < 43) (hd : CFSG.KD.B4AZ.deriveChk l = true)
     {c : Equiv.Perm (Fin 31671)} (hc : c ∈ chainStab CF βF l) : c (βF l) = βF l := by
   unfold CFSG.KD.B4AZ.deriveChk at hd
-  rw [andB_iff, andB_iff] at hd
+  rw [B433Alt.stL_andB_eq_true, B433Alt.stL_andB_eq_true] at hd
   obtain ⟨hx, hp, he⟩ := hd
   have hx' : CFSG.KD.B4AZ.SA.getD l 0 < l := Nat.blt_eq.mp hx
   have hp' : CFSG.KD.B4AZ.SP.getD l 0 ≤ l := Nat.ble_eq.mp hp
@@ -399,9 +399,9 @@ theorem card_centralizer_five :
       ∃ e : YGroup 4 3 2, orderOf (rho432F e) = 7 ∧
         rho432F e * rho432F (evalWord (yGen 4 3 2) [1, 2, 0, 5]) =
           rho432F (evalWord (yGen 4 3 2) [1, 2, 0, 5]) * rho432F e := by
-  have ho := fc_ord
+  have ho := CFSG.KD.B4AZ.ord_ok
   unfold CFSG.KD.B4AZ.ordChk at ho
-  simp only [andB_iff] at ho
+  simp only [B433Alt.stL_andB_eq_true] at ho
   obtain ⟨h5, h2, h7, h0, hcm⟩ := ho
   have hw := fc_words.1
   have w1 := hw fiveWL (by simp)

@@ -29,7 +29,7 @@ private theorem minusQuandleOfNat_val {n : ℕ} (hn : n < 65) :
   show n % 65 = n
   rw [Nat.mod_eq_of_lt hn]
 
-private theorem minusQuandleTf_val (i j : Fin 65) :
+public theorem minusQuandleTf_val (i j : Fin 65) :
     ((minusQuandleTf i j : Fin 65) : ℕ) = minusQuandleT (i : ℕ) (j : ℕ) := by
   have hlt : minusQuandleT (i : ℕ) (j : ℕ) < 65 := by
     show (minusTable[(i : ℕ)]!)[(j : ℕ)]! < 65
@@ -38,7 +38,7 @@ private theorem minusQuandleTf_val (i j : Fin 65) :
   show minusQuandleT (i : ℕ) (j : ℕ) % 65 = minusQuandleT (i : ℕ) (j : ℕ)
   rw [Nat.mod_eq_of_lt hlt]
 
-private theorem minusQuandleTf_eq (i j : Fin 65) : minusQuandleTf i j = minusRefl i j := by
+public theorem minusQuandleTf_eq (i j : Fin 65) : minusQuandleTf i j = minusRefl i j := by
   apply Fin.ext
   exact (minusQuandleTf_val i j).trans (minusRefl_apply i j).symm
 

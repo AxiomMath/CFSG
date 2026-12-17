@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Lhat
 import all CFSG.Certificates.Kernel.EvenSporSuz.SylowSound
 import all Init.Data.List.SplitOn.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.InnerAbs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -166,9 +167,6 @@ theorem gi_length : gi.length = 4 := by
 
 theorem jGS_mats' : jGS.mats = jMats := rfl
 
-theorem getD_indep {l : List ℕ} {i : ℕ} (h : i < l.length) (a b : ℕ) : l.getD i a = l.getD i b := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-
 theorem evalL_congr {M I M' I' : List ℕ} : ∀ (w : List ℕ) (acc : ℕ),
     (∀ c ∈ w, M.getD (c / 2) one3 = M'.getD (c / 2) one3 ∧
       I.getD (c / 2) one3 = I'.getD (c / 2) one3) →
@@ -189,7 +187,7 @@ theorem evalL_gs {w : List ℕ} (hw : lettersLt 4 w = true) :
   simp only [lettersLt, List.all_eq_true, decide_eq_true_eq] at hw
   have hk := hw c hc
   rw [lanes_getD, lanes_getD, jGS_mats', ← gs_getD hk, ← gi_getD hk]
-  exact ⟨getD_indep (by rw [gs_length]; exact hk) _ _, getD_indep (by rw [gi_length]; exact hk) _ _⟩
+  exact ⟨CFSG.getD_irrel (by rw [gs_length]; exact hk) _ _, CFSG.getD_irrel (by rw [gi_length]; exact hk) _ _⟩
 
 theorem letters_x : (lettersLt 4 (lettersK (swL 5)) && lettersLt 4 (lettersK (swL 6))) = true := by
   decide +kernel

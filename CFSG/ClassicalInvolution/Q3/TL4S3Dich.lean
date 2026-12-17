@@ -29,7 +29,7 @@ theorem invDich_of_q8Shape {c : CompData} (hZ : Subgroup.center c.G = ⊥)
     convert Subgroup.map_id R
     ext x
     exact e.symm_apply_apply x
-  have h1 := isSylow2In_map e.symm hLR
+  have h1 := Q8P.Asc77.P25R.EndL.isSylow2In_map_equiv e.symm hLR
   rw [hRe] at h1
   have h2 := (hrow R hR _ h1).map e
   have hL' : (L.map e.symm.toMonoidHom).map e.toMonoidHom = L := by

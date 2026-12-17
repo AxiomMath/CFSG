@@ -20,7 +20,7 @@ theorem false_of_isKLConfig_of_lieModel_E6
     (h : IsKLConfig t a N A) : False := by
   have hU : UntwistedChevalleyModel X .E6 (2 ^ x) := (hX.chevalleyExceptionalModel (by decide)).2
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.Chevalley.exists_mulEquiv_adjointGroup_of_untwisted hU
-  have : CharP K 2 := CFSG.RankThree.Chevalley.charP_two_of_natCard hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨g, hg⟩ := EPilot.exists_conj_eq_pinnedElt_highRoot_E6 (h.map e.symm).involution
   have h' := (h.map e.symm).map (MulAut.conj g)
   rw [MulAut.conj_apply, hg] at h'
@@ -33,7 +33,7 @@ theorem false_of_isKLConfig_of_lieModel_E7
     (h : IsKLConfig t a N A) : False := by
   have hU : UntwistedChevalleyModel X .E7 (2 ^ x) := (hX.chevalleyExceptionalModel (by decide)).2
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.Chevalley.exists_mulEquiv_adjointGroup_of_untwisted hU
-  have : CharP K 2 := CFSG.RankThree.Chevalley.charP_two_of_natCard hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨g, hg⟩ := EPilot.exists_conj_eq_pinnedElt_highRoot_E7 (h.map e.symm).involution
   have h' := (h.map e.symm).map (MulAut.conj g)
   rw [MulAut.conj_apply, hg] at h'
@@ -46,7 +46,7 @@ theorem false_of_isKLConfig_of_lieModel_E8
     (h : IsKLConfig t a N A) : False := by
   have hU : UntwistedChevalleyModel X .E8 (2 ^ x) := (hX.chevalleyExceptionalModel (by decide)).2
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.Chevalley.exists_mulEquiv_adjointGroup_of_untwisted hU
-  have : CharP K 2 := CFSG.RankThree.Chevalley.charP_two_of_natCard hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨g, hg⟩ := EPilot.exists_conj_eq_pinnedElt_highRoot_E8 (h.map e.symm).involution
   have h' := (h.map e.symm).map (MulAut.conj g)
   rw [MulAut.conj_apply, hg] at h'

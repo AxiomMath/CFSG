@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.Lattice.SteinbergBIE6QplusData
 public import CFSG.LieType.Chevalley.C2E6NativeF4Coxeter
 public import CFSG.RankThree.Lattice.SteinbergBIE6OrderFourStab
+import CFSG.Init.Prelude
+import CFSG.Shared.LieType.Chevalley.FoldedWeylIdentification
 
 public noncomputable section
 
@@ -17,7 +19,7 @@ theorem mem_e6WGamma {w : WeylGroup Tag.E6} : w ∈ e6WGamma ↔ e6WeylTwist w =
   Iff.rfl
 
 theorem card_e6WGamma : Nat.card e6WGamma = 1152 :=
-  CFSG.LieType.Chevalley.C2E6Std.card_relWeylTwist_E6
+  HardMathSupport.Curtis.UnitaryLevi.card_relWeylTwist
 
 theorem e6WeylTwist_simple_eq (i : Fin Tag.E6.rank) :
     e6WeylTwist (simple Tag.E6 i) = simple Tag.E6 (e6Rho i) :=
@@ -75,20 +77,6 @@ theorem e6WGamma_eq_closure :
     · exact ⟨2, e2⟩
     · exact ⟨3, e3⟩
 
-theorem iform_permLattice_e6Rho' (x y : Fin Tag.E6.rank → ℤ) :
-    iform (permLattice e6Rho x) (permLattice e6Rho y) = iform x y := by
-  have hB : ∀ i j, Tag.E6.symmetrizedCartan (e6Rho i) (e6Rho j) =
-      Tag.E6.symmetrizedCartan i j := fun i j => by
-    rw [symmetrizedCartan_E6]
-    exact TwistTag.cartan_perm TwistTag.E6 i j
-  simp only [iform, permLattice, Function.comp_apply]
-  rw [← Equiv.sum_comp e6Rho (fun i => ∑ j, x (e6Rho.symm i) * Tag.E6.symmetrizedCartan i j *
-    y (e6Rho.symm j))]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [← Equiv.sum_comp e6Rho (fun j => x (e6Rho.symm (e6Rho i)) *
-    Tag.E6.symmetrizedCartan (e6Rho i) j * y (e6Rho.symm j))]
-  simp [hB]
-
 theorem permLattice_e6Rho_injective : Function.Injective (permLattice e6Rho) := fun x y h => by
   rw [← permLattice_e6Rho_e6Rho x, h, permLattice_e6Rho_e6Rho]
 
@@ -102,8 +90,8 @@ theorem e6WeylTwist_rootReflection {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot 
   rw [e6WeylTwist_smul, rootReflection_smul hα, rootReflection_smul (isRoot_permLattice_e6Rho hα),
     permLattice_sub, permLattice_e6Rho_e6Rho, permLattice_zsmul]
   congr 2
-  rw [corootPair, corootPair, ← iform_permLattice_e6Rho' α, permLattice_e6Rho_e6Rho,
-    iform_permLattice_e6Rho']
+  rw [corootPair, corootPair, ← iform_permLattice_e6Rho α, permLattice_e6Rho_e6Rho,
+    iform_permLattice_e6Rho]
 
 theorem rootReflection_mem_relWeylTwist {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
     (hρ : permLattice e6Rho α = α) : rootReflection α ∈ e6WGamma := by
@@ -114,7 +102,7 @@ theorem rootReflection_mul_mem_relWeylTwist {α : Fin Tag.E6.rank → ℤ} (hα 
     rootReflection α * rootReflection (permLattice e6Rho α) ∈ e6WGamma := by
   rw [mem_e6WGamma, map_mul, e6WeylTwist_rootReflection hα,
     e6WeylTwist_rootReflection (isRoot_permLattice_e6Rho hα), permLattice_e6Rho_e6Rho]
-  exact (commute_rootReflection_of_iform_eq_zero hα (isRoot_permLattice_e6Rho hα) h0).symm.eq
+  exact (LieType.Chevalley.rootReflection_commute hα (isRoot_permLattice_e6Rho hα) h0).symm.eq
 
 theorem iform_rho_eq_zero {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α)
     (hne : permLattice e6Rho α ≠ α) : iform α (permLattice e6Rho α) = 0 := by
@@ -158,7 +146,7 @@ theorem simple_mul_rho_mem_relWeylTwist (i : Fin Tag.E6.rank) :
   have hc := cartan_rho_eq_zero_of_ne hi
   have hcomm : Commute (rootReflection (Pi.single i 1 : Fin Tag.E6.rank → ℤ))
       (rootReflection (Pi.single (e6Rho i) 1)) :=
-    commute_rootReflection_of_iform_eq_zero (isRoot_single _ _) (isRoot_single _ _) (by
+    LieType.Chevalley.rootReflection_commute (isRoot_single _ _) (isRoot_single _ _) (by
       rw [iform_single_left]
       simp [Pi.single_apply, hc])
   rw [simple_eq_rootReflection, simple_eq_rootReflection]
@@ -518,20 +506,20 @@ theorem eq_one_of_mem_dualWeylStabilizer_five {z : Fin Tag.E6.rank → ZMod 5}
       (lform (List.ofFn (g • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)))
         (List.ofFn (g • (Pi.single j 1 : Fin Tag.E6.rank → ℤ))) == c) = true :=
     fun i j c h => beq_iff_eq.2 ((hf i j).trans h)
-  have g0 := bor_of_not (List.all_eq_true.1 hS' _ (hr 0)) (by
+  have g0 := imp_of_or (List.all_eq_true.1 hS' _ (hr 0)) (by
     simp only [v0, p0, Bool.and_true])
-  have g1 := bor_of_not (List.all_eq_true.1 g0 _ (hr 1)) (by
+  have g1 := imp_of_or (List.all_eq_true.1 g0 _ (hr 1)) (by
     simp only [v1, p1, hfc 0 1 (0) (by decide), Bool.and_true])
-  have g2 := bor_of_not (List.all_eq_true.1 g1 _ (hr 2)) (by
+  have g2 := imp_of_or (List.all_eq_true.1 g1 _ (hr 2)) (by
     simp only [v2, p2, hfc 0 2 (-1) (by decide), hfc 1 2 (0) (by decide),
       Bool.and_true])
-  have g3 := bor_of_not (List.all_eq_true.1 g2 _ (hr 3)) (by
+  have g3 := imp_of_or (List.all_eq_true.1 g2 _ (hr 3)) (by
     simp only [v3, p3, hfc 0 3 (0) (by decide), hfc 1 3 (-1) (by decide), hfc 2 3 (-1) (by decide),
       Bool.and_true])
-  have g4 := bor_of_not (List.all_eq_true.1 g3 _ (hr 4)) (by
+  have g4 := imp_of_or (List.all_eq_true.1 g3 _ (hr 4)) (by
     simp only [v4, p4, hfc 0 4 (0) (by decide), hfc 1 4 (0) (by decide), hfc 2 4 (0) (by decide),
       hfc 3 4 (-1) (by decide), Bool.and_true])
-  have g5 := bor_of_not (List.all_eq_true.1 g4 _ (hr 5)) (by
+  have g5 := imp_of_or (List.all_eq_true.1 g4 _ (hr 5)) (by
     simp only [v5, p5, hfc 0 5 (0) (by decide), hfc 1 5 (0) (by decide), hfc 2 5 (0) (by decide),
       hfc 3 5 (0) (by decide), hfc 4 5 (-1) (by decide), Bool.true_and, Bool.and_true]
     rw [hc]

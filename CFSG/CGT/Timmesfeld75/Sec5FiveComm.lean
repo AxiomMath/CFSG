@@ -199,7 +199,7 @@ theorem commutator_conj_secA_mem (h1 : Sec4NoA) (h3 : Sec4Nine) (hy : StepHyp T 
   · rw [ha1]
     simp [T.one_mem]
   by_cases hA1 : secA T T₁ = ⊥
-  · exact absurd ((conjSubgroup_eq_bot_iff.2 hA1 : conjSubgroup g (secA T T₁) = ⊥) ▸ ha |>
+  · exact absurd ((LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.2 hA1 : conjSubgroup g (secA T T₁) = ⊥) ▸ ha |>
       Subgroup.mem_bot.1) ha1
   have hT4 : 4 < Nat.card T := by
     have hsec := hP.sec3 hS
@@ -295,7 +295,7 @@ theorem isPGroup_secR₁ (h1 : Sec4NoA) (h3 : Sec4Nine) (hy : StepHyp T T₁)
   refine isPGroup_two_iSup_of_commutator hP.wc.1 (fun i => i.2.conj_secA_le_normalizer hP hS)
     (fun i x hx => ?_) hcomm
   have hxT : x ∈ conjSubgroup (i : G) T := conjSubgroup_mono secA_le_left hx
-  exact elemAbelian_mul_self (isElemAbelian_conjSubgroup hP.wc.1 i) hxT
+  exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hP.wc.1 i) hxT
 
 end R1
 

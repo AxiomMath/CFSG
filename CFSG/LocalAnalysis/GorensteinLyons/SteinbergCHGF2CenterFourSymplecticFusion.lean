@@ -19,10 +19,6 @@ open scoped IsMulCommutative commutatorElement
 
 namespace SteinbergCH
 
-theorem isElementaryAbelian_of_mulEquiv {X Y : Type*} [Group X] [Group Y] {p : ℕ} (e : X ≃* Y)
-    [hY : CFSG.IsElementaryAbelian p Y] : CFSG.IsElementaryAbelian p X :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm inferInstance
-
 theorem core_symplectic_package {G : Type*} [Group G] [Finite G] {M B : Subgroup G}
     (hBM : B ≤ M) (hcharM : IsCharacteristicP 2 M) (hBodd : Odd (Nat.card B))
     (hQnab : ∃ x y : CFSG.pCore 2 M, x * y ≠ y * x) [hcyc : IsCyclic (center (CFSG.pCore 2 M))]

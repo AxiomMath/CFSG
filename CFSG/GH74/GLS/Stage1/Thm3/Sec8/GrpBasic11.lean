@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic7
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import Mathlib.GroupTheory.Perm.Closure
 
 public section
 
@@ -36,21 +42,10 @@ theorem zmodPow_one (hρ : ρ ^ n = 1) : zmodPow ρ n 1 = ρ := by
   unfold zmodPow
   rw [ZMod.val_one_eq_one_mod, ← pow_eq_pow_mod _ hρ, pow_one]
 
-theorem pow_mul_comm_σ (hσ : σ * σ = 1) (hc : σ * ρ * σ⁻¹ = ρ⁻¹) (k : ℕ) :
-    ρ ^ k * σ = σ * (ρ ^ k)⁻¹ := by
-  have hσi : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right hσ
-  have h1 : σ * ρ ^ k * σ = (ρ ^ k)⁻¹ := by
-    have := map_pow (MulAut.conj σ) ρ k
-    simp only [MulAut.conj_apply, hc, inv_pow] at this
-    rwa [hσi] at this
-  calc ρ ^ k * σ = (σ * σ) * ρ ^ k * σ := by rw [hσ, one_mul]
-    _ = σ * (σ * ρ ^ k * σ) := by group
-    _ = σ * (ρ ^ k)⁻¹ := by rw [h1]
-
 theorem zmodPow_mul_comm_σ (hρ : ρ ^ n = 1) (hσ : σ * σ = 1) (hc : σ * ρ * σ⁻¹ = ρ⁻¹)
     (i : ZMod n) : zmodPow ρ n i * σ = σ * zmodPow ρ n (-i) := by
   rw [zmodPow_neg hρ]
-  exact pow_mul_comm_σ hσ hc _
+  exact dihPow_comm_w hσ hc _
 
 @[expose] def dihedralHom (hρ : ρ ^ n = 1) (hσ : σ * σ = 1) (hc : σ * ρ * σ⁻¹ = ρ⁻¹) :
     DihedralGroup n →* Q :=
@@ -106,7 +101,7 @@ theorem dihedral3_mulEquiv_perm : Nonempty (DihedralGroup 3 ≃* Equiv.Perm (Fin
   · exact Equiv.swap_mul_self _ _
   · decide
   · have := Equiv.Perm.closure_cycle_adjacent_swap (σ := finRotate 3)
-      (isCycle_finRotate (n := 1)) (support_finRotate (n := 1)) 0
+      (isCycle_finRotate (n := 1)) (supportFinset_finRotate (n := 1)) 0
     have h0 : (finRotate 3) 0 = 1 := by decide
     rwa [h0] at this
   · rw [Nat.card_eq_fintype_card, Fintype.card_perm]
@@ -193,7 +188,7 @@ theorem zpowers_inf_zpowers_eq_bot {h t : G} {m : ℕ} (hord : orderOf h = 3 ^ (
     (ht2 : t * t = 1) (hth : t * h * t⁻¹ = h⁻¹) : zpowers h ⊓ zpowers t = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
-  rcases (mem_zpowers_of_sq' ht2).1 hx.2 with h1 | h1
+  rcases (mem_zpowers_iff_of_mul_self ht2).1 hx.2 with h1 | h1
   · rw [h1]
     exact one_mem _
   · exfalso
@@ -211,7 +206,7 @@ theorem zpowers_inf_zpowers_eq_bot {h t : G} {m : ℕ} (hord : orderOf h = 3 ^ (
 theorem card_zpowers_sup_zpowers {h t : G} {m : ℕ} (hord : orderOf h = 3 ^ (m + 1))
     (ht2 : t * t = 1) (hth : t * h * t⁻¹ = h⁻¹) :
     Nat.card ↥(zpowers h ⊔ zpowers t) = 2 * 3 ^ (m + 1) := by
-  have h1 := card_sup_mul_card_inf' (A := zpowers h) (B := zpowers t)
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers h) (B := zpowers t)
     (zpowers_t_le_normalizer ht2 hth)
   rw [zpowers_inf_zpowers_eq_bot hord ht2 hth, Subgroup.card_bot, mul_one, Nat.card_zpowers,
     Nat.card_zpowers, hord,
@@ -265,15 +260,15 @@ theorem card_zpowers_sup_zpowers_klein {t w : G} (ht2 : t * t = 1) (hw2 : w * w 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_zpow (show Commute t w from htw) i j).eq
-  have h1 := card_sup_mul_card_inf' (A := zpowers t) (B := zpowers w) (le_normalizer_of_commute' hc)
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers t) (B := zpowers w) (le_normalizer_of_elementwise_commute hc)
   have hbot : zpowers t ⊓ zpowers w = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases (mem_zpowers_of_sq' ht2).1 hx.1 with h2 | h2
+    rcases (mem_zpowers_iff_of_mul_self ht2).1 hx.1 with h2 | h2
     · rw [h2]
       exact one_mem _
     · exfalso
-      rcases (mem_zpowers_of_sq' hw2).1 hx.2 with h3 | h3
+      rcases (mem_zpowers_iff_of_mul_self hw2).1 hx.2 with h3 | h3
       · exact ht1 (h2.symm.trans h3)
       · exact hwt (h3.symm.trans h2)
   rw [hbot, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
@@ -289,12 +284,12 @@ theorem card_zpowers_sup_klein {h t w : G} {m : ℕ} (hord : orderOf h = 3 ^ (m 
   have hnorm : zpowers t ⊔ zpowers w ≤ normalizer ((zpowers h : Subgroup G) : Set G) := by
     apply sup_le
     · exact zpowers_t_le_normalizer ht2 hth
-    · apply le_normalizer_of_commute'
+    · apply le_normalizer_of_elementwise_commute
       intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute h w from hwh.symm) i j).eq
-  have h1 := card_sup_mul_card_inf' (A := zpowers h) (B := zpowers t ⊔ zpowers w) hnorm
+  have h1 := Sec4.M.card_sup_mul_card_inf (A := zpowers h) (B := zpowers t ⊔ zpowers w) hnorm
   have hbot : zpowers h ⊓ (zpowers t ⊔ zpowers w) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -359,18 +354,6 @@ theorem dvd_sub_one_or_add_one_of_dvd_sq_sub_one {m : ℕ} {j : ℤ}
     exact hcop.dvd_of_dvd_mul_right hmul
 
 variable {G : Type*} [Group G]
-
-theorem conj_pow_eq_zpow {h d : G} {j : ℤ} (hj : d * h * d⁻¹ = h ^ j) (k : ℕ) :
-    d ^ k * h * (d ^ k)⁻¹ = h ^ (j ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    calc d ^ (k + 1) * h * (d ^ (k + 1))⁻¹ = d * (d ^ k * h * (d ^ k)⁻¹) * d⁻¹ := by
-          rw [pow_succ', mul_inv_rev]; group
-      _ = d * h ^ (j ^ k) * d⁻¹ := by rw [ih]
-      _ = (d * h * d⁻¹) ^ (j ^ k) := by simp
-      _ = (h ^ j) ^ (j ^ k) := by rw [hj]
-      _ = h ^ (j ^ (k + 1)) := by rw [← zpow_mul, pow_succ']
 
 end TwoPower
 
@@ -517,7 +500,7 @@ theorem normalizing_two_power_inv {G : Type*} [Group G] {h d : G} {m e : ℕ}
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hn
   have hj' : d * h * d⁻¹ = h ^ j := hj.symm
   have h1 : h ^ (j ^ (2 ^ e)) = h := by
-    have := SigmaDihedral.conj_pow_eq_zpow hj' (2 ^ e)
+    have := conj_pow_eq_zpow hj' (2 ^ e)
     rwa [hd, inv_one, mul_one, one_mul, eq_comm] at this
   have h2 : ((3 ^ (m + 1) : ℕ) : ℤ) ∣ j ^ (2 ^ e) - 1 := by
     rw [← hord]

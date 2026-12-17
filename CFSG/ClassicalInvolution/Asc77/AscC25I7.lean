@@ -47,7 +47,7 @@ theorem twinSwapQ5_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieTag
         y * (z' * s) = (z' * s) * y) ∧
       ∀ w : Y, (∀ v : Y, v * w = w * v) → w = 1 := by
   subst ht hk
-  have h2 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   obtain ⟨P, hP, hRP⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R).mp hR
   obtain ⟨P', hP', hRP'⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R').mp hR'
   obtain ⟨i, hi⟩ := (exists_isLongRootSp2_iff h2 R).mpr ⟨P, hP, hRP⟩

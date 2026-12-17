@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B69AltNorm
 public import CFSG.Quasithin.Background.B69Done
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem natKer_inf_eq_bot (hn : Odd n) :
     intro i
     rw [← hj, toAdd_zpow]
     simp [allOnes]
-  rcases zmod_two_cases (j : ZMod 2) with h0 | h1
+  rcases zmod2_cases (j : ZMod 2) with h0 | h1
   · apply Multiplicative.toAdd.injective
     funext i
     rw [hcoord i, h0]
@@ -112,8 +113,8 @@ theorem altBlock_of_ctx (hV : ∀ v : V, v ^ 2 = 1) (hP4 : AsB15Part4) (hctx : S
   have hAW := a_stab_irr hV hA hL.2.2 hLA hW
   have hA'W := a_stab_irr hV hA' hL.2.2 hLA' hW
   have hLinv := (mem_irrPlus_top_iff.1 hW).1
-  have hLst : L ≤ stabSub W := B1.le_stabSub_of_invariant hLinv
-  have hAst : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
+  have hLst : L ≤ stabSub W := le_stabSub_of_forall hLinv
+  have hAst : A ≤ stabSub W := le_stabSub_of_forall hAW
   have hLAst : L ⊔ A ≤ stabSub W := sup_le hLst hAst
   have hLAB : L ⊔ A ≤ blk X L := sup_le le_blk_self (le_blk_of hA hLA)
   have hA'B : A' ≤ blk X L := le_blk_of hA' hLA'
@@ -121,7 +122,7 @@ theorem altBlock_of_ctx (hV : ∀ v : V, v ^ 2 = 1) (hP4 : AsB15Part4) (hctx : S
   have hAn' : ∀ b ∈ A', ∀ l ∈ L, b * l * b⁻¹ ∈ L := fun b hb l hl =>
     B19Aux.conj_mem_of_le_normalizer hA'n hb hl
   intro a' ha'
-  have ha'st : a' ∈ stabSub W := B1.le_stabSub_of_invariant hA'W ha'
+  have ha'st : a' ∈ stabSub W := le_stabSub_of_forall hA'W ha'
   let rg : ↥W ≃* ↥W := resAut W ⟨a', ha'st⟩
   have hrg : ∀ w : ↥W, ((rg w : ↥W) : V) = a' (w : V) := fun w => rfl
   let ψ : MulAut ↥(coreMod (2 * k + 1)) := (e.symm.trans rg).trans e

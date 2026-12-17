@@ -57,7 +57,7 @@ theorem exists_G3_map_conj_eq {g : G} (hg : c.E.map (MulAut.conj g).toMonoidHom 
   have hP2 : IsPGroup 2 ↥P := c.E_elem.isPGroup.map (MulAut.conj g).toMonoidHom
   have hTH : (c.T : Subgroup G) ≤ c.G3 := c.T_le.trans (le_inf_iff.mp c.G13_le_inf).2
   obtain ⟨c₀, hc₀G3, hc₀P⟩ :=
-    CFSG.QuasiDihedralFusion.exists_conj_le_sylow (K := c.G3) (S := c.T) hTH P hg hP2
+    Asc75.exists_conj_le_sylow (K := c.G3) (S := c.T) hTH P hg hP2
   set A : Subgroup G := P.map (MulAut.conj c₀).toMonoidHom with hA
   have hAeq : A = c.E.map (MulAut.conj (c₀ * g)).toMonoidHom := by
     rw [hA, hP, Subgroup.map_map]
@@ -93,7 +93,7 @@ theorem map_conj_E_eq_of_le_G1 {g : G} (hg : c.E.map (MulAut.conj g).toMonoidHom
   have hP2 : IsPGroup 2 ↥P := c.E_elem.isPGroup.map (MulAut.conj g).toMonoidHom
   have hTG1 : (c.T : Subgroup G) ≤ c.G1 := c.T_le.trans (le_inf_iff.mp c.G13_le_inf).1
   obtain ⟨c₀, hc₀G1, hc₀P⟩ :=
-    CFSG.QuasiDihedralFusion.exists_conj_le_sylow (K := c.G1) (S := c.T) hTG1 P hg hP2
+    Asc75.exists_conj_le_sylow (K := c.G1) (S := c.T) hTG1 P hg hP2
   set A : Subgroup G := P.map (MulAut.conj c₀).toMonoidHom with hA
   have hAeq : A = c.E.map (MulAut.conj (c₀ * g)).toMonoidHom := by
     rw [hA, hP, Subgroup.map_map]

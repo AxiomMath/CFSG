@@ -43,7 +43,7 @@ theorem comp25List_of (hlist : Lemma115_3_List) (htab : TabKc3) : Comp25List := 
   obtain ⟨TI, hTI⟩ := exists_isSylowTwoOf Gi
   have hφTI : s2Phi S L ≤ TI :=
     pCoreOf_two_le_of_sylowIn hTI.1 hTI.2.1 hTI.2.2 |> fun h =>
-      (le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hφ2).trans h
+      (GroupTheory.le_pCoreOf_of_le_normalizer' Subgroup.le_normalizer le_rfl hφ2).trans h
   obtain ⟨T', hTIT', hT'⟩ := exists_isSylowTwoOf_of_le (le_top : TI ≤ ⊤) hTI.2.1
   have hT'2 : IsPGroup 2 ↥T' := hT'.2.1
   have hT'1 : T' ≠ ⊥ := by

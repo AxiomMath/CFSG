@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -35,7 +36,7 @@ theorem uc22p2213e_exists_centralizesBar {K : Subgroup G} {n p : ℕ} (hL2 : IsL
     ∃ C : Subgroup G, C ≤ B ∧ (∀ c ∈ C, CentralizesBar c K) ∧ Nat.card B ≤ p * Nat.card C := by
   let φ : ↥B →* MulAut (Bar2 K) := (UC6S846.rhoL K).comp (Subgroup.inclusion hBN)
   have hinj : Function.Injective (MulAut.conj : Bar2 K →* MulAut (Bar2 K)) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot (uc22p22g_center_bot hL2)
+    conj_injective_of_center_bot (uc22p22g_center_bot hL2)
   have hpow : ∀ b : ↥B, φ b ^ p = 1 := by
     intro b
     rw [← map_pow]
@@ -105,7 +106,7 @@ theorem uc22p2213e_comm_mem_pCoreOf {M K₁ K₂ : Subgroup G} (h₁ : K₁ ∈ 
     (he : e ∈ K₁ ⊔ K₂) : e * a * e⁻¹ * a⁻¹ ∈ pCoreOf 2 M := by
   set O : Subgroup G := pCoreOf 2 M with hO
   have hMO : M ≤ normalizer (O : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   let S : Subgroup G :=
     { carrier := {g | g ∈ M ∧ g * a * g⁻¹ * a⁻¹ ∈ O}
       mul_mem' := fun {g h} hg hh => ⟨M.mul_mem hg.1 hh.1, by
@@ -123,7 +124,7 @@ theorem uc22p2213e_comm_mem_pCoreOf {M K₁ K₂ : Subgroup G} (h₁ : K₁ ∈ 
   have hK : ∀ {K : Subgroup G}, K ∈ calC M → CentralizesBar a K → K ≤ S := by
     intro K hK ha k hk
     refine ⟨uc22p22a_le_of_isSubnormal hK.1 hk, ?_⟩
-    have h1 := O.inv_mem (uc22p22r_pCoreOf_le_of_isSubnormal hK.1 (ha.2 k hk))
+    have h1 := O.inv_mem (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK.1 (ha.2 k hk))
     have e : (a * k * a⁻¹ * k⁻¹)⁻¹ = k * a * k⁻¹ * a⁻¹ := by group
     rwa [e] at h1
   exact (sup_le (hK h₁ ha₁) (hK h₂ ha₂) he).2
@@ -234,7 +235,7 @@ theorem r8100E_of_conclusion76 (D : Data G) (hx : DataExt D) (hSg : UC6S846.Sigm
     sup_le_sup (zpowers_le.2 (Subgroup.mem_inf.1 ha₁).2) (zpowers_le.2 (Subgroup.mem_inf.1 ha₂).2)
   have hEM : E ≤ D.M := hEZ.trans (inf_le_left.trans hRM)
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   obtain ⟨A', hA'C, hA'le, ⟨eA⟩⟩ := UC6S846.exists_centralizing_copy Nat.prime_three
     (by norm_num) hpp hp2 (pCoreOf 2 D.M) A E (UC6S846.isPGroup_pCoreOf D.M) (hAM.trans hMO)
     (hEM.trans hMO) hAel.isPGroup hEel.isPGroup (fun e he a ha =>
@@ -243,8 +244,8 @@ theorem r8100E_of_conclusion76 (D : Data G) (hx : DataExt D) (hSg : UC6S846.Sigm
   have hA'el : IsElemAbelian p A' := UC6S846.isElemAbelian_of_mulEquiv eA hAel
   have hA'c : Nat.card A' = p ^ 2 := by rw [Nat.card_congr eA.toEquiv, hAc]
   have hΓ := h76p 3 Nat.prime_three E hEM hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp (le_inf hA'M hA'C) hA'el hA'c))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA'M hA'C) hA'el hA'c))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (le_inf hA'M (hA'C.trans ((Subgroup.centralizer_le hXE).trans
         (Subgroup.centralizer_le_normalizer _)))) hA'el hA'c))
   exact h3 (h614 (UC6S846.sig_subset_sig1 hSg hns) 3 Nat.prime_three (by norm_num) h3σ R hR E hEZ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E57G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -104,23 +105,6 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
   {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))} {g : G} {s : ℕ} {y t₁ : G}
 
 omit [Finite G] in
-theorem isMulCommutative_of_sq_eq_one {E : Subgroup G} (h : ∀ x ∈ E, x ^ 2 = 1) :
-    IsMulCommutative ↥E := by
-  refine ⟨⟨fun a b => ?_⟩⟩
-  have h1 : (a : G) * b * ((a : G) * b) = 1 := by
-    rw [← pow_two]
-    exact h _ (E.mul_mem a.2 b.2)
-  have ha : (a : G) * a = 1 := by rw [← pow_two]; exact h _ a.2
-  have hb : (b : G) * b = 1 := by rw [← pow_two]; exact h _ b.2
-  have e1 : ((a : G) * b)⁻¹ = (a : G) * b := inv_eq_of_mul_eq_one_right h1
-  have e2 : (a : G)⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have e3 : (b : G)⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  apply Subtype.ext
-  calc (a : G) * b = ((a : G) * b)⁻¹ := e1.symm
-    _ = (b : G)⁻¹ * (a : G)⁻¹ := mul_inv_rev _ _
-    _ = (b : G) * a := by rw [e2, e3]
-
-omit [Finite G] in
 theorem card_of_sq_eq_one {E : Subgroup G} (h : ∀ x ∈ E, x ^ 2 = 1) [Finite G]
     (hZ : Nat.card ↥(quasithinOmegaOneCenter T) = 2) (hZE : quasithinOmegaOneCenter T ≤ E) {r : ℕ}
     (hr : mIdx E (quasithinOmegaOneCenter T) = r) : Nat.card ↥E = 2 ^ (r + 1) := by
@@ -139,7 +123,7 @@ theorem isExtraspecialPlus_U (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 
     (hext : CFSG.IsExtraspecial 2 ↥(UH153 T M V₁ Mc)) (hs : s = 1) :
     E2.IsExtraspecialPlus 3 (UH153 T M V₁ Mc) := by
   subst hs
-  refine ⟨hext, ?_, Egp153 T M V₁ Mc y, ?_, ⟨isMulCommutative_of_sq_eq_one c.h56.E_sing.2.1,
+  refine ⟨hext, ?_, Egp153 T M V₁ Mc y, ?_, ⟨isMulCommutative_of_forall_sq_eq_one c.h56.E_sing.2.1,
     c.h56.E_sing.2.1⟩, ?_⟩
   · have hmul := Subgroup.relIndex_mul_card (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)
     have hZU : quasithinOmegaOneCenter T ≤ UH153 T M V₁ Mc :=

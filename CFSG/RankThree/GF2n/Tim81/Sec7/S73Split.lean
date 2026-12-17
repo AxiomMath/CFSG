@@ -30,12 +30,12 @@ theorem odd_card_oOf (M : Subgroup G) (h : G) : Odd (Nat.card (oOf M h)) := by
 omit [Finite G] in
 theorem rOf_le_normalizer_oOf (M : Subgroup G) (h : G) :
     rOf M h ≤ Subgroup.normalizer (oOf M h : Set G) :=
-  CFSG.ABGLocalTools.le_normalizer_map_subtype (rOf M h) (pPrimeCore 2 ↥(rOf M h))
+  le_normalizer_map_subtype' (rOf M h) (pPrimeCore 2 ↥(rOf M h))
 
 omit [Finite G] in
 theorem rOf_le_normalizer_Op_p'p (M : Subgroup G) (h : G) :
     rOf M h ≤ Subgroup.normalizer (inSubgroup (Op_p'p 2) (rOf M h) : Set G) :=
-  CFSG.ABGLocalTools.le_normalizer_map_subtype (rOf M h) (Op_p'p 2 ↥(rOf M h))
+  le_normalizer_map_subtype' (rOf M h) (Op_p'p 2 ↥(rOf M h))
 
 omit [Finite G] in
 theorem oOf_le_Op_p'p (M : Subgroup G) (h : G) :
@@ -132,7 +132,7 @@ theorem rOf_le_normalizer_p0 (hS : Sec6Hyp M V) (_hD : L2Datum M V A B h)
     mem_normalizer_centralizer
       (Subgroup.centralizer_le_normalizer _ hyC)
   rw [← hS1, p0Of]
-  exact mem_normalizer_inf h1 h2
+  exact ABGLocalTools.mem_normalizer_inf h1 h2
 
 theorem rOf_le_normalizer_r0 (hS : Sec6Hyp M V) (_hD : L2Datum M V A B h)
     (hS6 : {C | C ∈ sigmaSet M V ∧ C ≤ cenOf (Subgroup.zpowers h)} =
@@ -219,7 +219,7 @@ theorem conj (hS : Sec6Hyp M V) (hD : L2Datum M V A B h) {g : G} (hg : g ∈ M) 
   memB := hS.sec5.conj_mem_sigmaSet hg hD.memB
   l2 := hD.l2.conj g
   mem := by
-    rw [← conjSubgroup_sup]
+    rw [← CGT.Timmesfeld75.conjSubgroup_sup_eq_sup]
     exact Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hD.mem
   order := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hD.order]

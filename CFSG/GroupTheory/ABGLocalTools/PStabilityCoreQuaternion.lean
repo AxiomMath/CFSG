@@ -6,6 +6,9 @@ import CFSG.GroupTheory.ABGLocalTools.PStabilityDGroup
 import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralClassification
 import CFSG.GroupTheory.QuasiDihedralFusion.Structure
 import CFSG.GroupTheory.QuasiDihedralFusion.WreathedSupport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,42 +17,7 @@ open CFSG.QuasiDihedralFusion
 
 namespace CFSG.ABGLocalTools
 
-theorem quaternionGroup_eq_a_of_orderOf_eq_two {n : ℕ} [NeZero n] {c : QuaternionGroup n}
-    (hc : orderOf c = 2) : c = QuaternionGroup.a n := by
-  cases c with
-  | a i =>
-    have h2 : QuaternionGroup.a (i + i) = QuaternionGroup.a (0 : ZMod (2 * n)) := by
-      rw [← QuaternionGroup.a_mul_a, ← QuaternionGroup.one_def, ← sq, ← hc, pow_orderOf_eq_one]
-    have hii : i + i = 0 := QuaternionGroup.a.inj h2
-    have hi0 : i ≠ 0 := by
-      rintro rfl
-      rw [← QuaternionGroup.one_def, orderOf_one] at hc
-      exact absurd hc (by norm_num)
-    have hval := ZMod.val_add i i
-    rw [hii, ZMod.val_zero] at hval
-    have hpos : i.val ≠ 0 := fun h => hi0 ((ZMod.val_eq_zero i).mp h)
-    have hn : i.val = n := by
-      have h1 : 2 * n ∣ 2 * i.val := by
-        rw [two_mul i.val]
-        exact Nat.dvd_of_mod_eq_zero hval.symm
-      exact Nat.eq_of_dvd_of_lt_two_mul hpos (Nat.dvd_of_mul_dvd_mul_left (by norm_num) h1)
-        (ZMod.val_lt i)
-    rw [← ZMod.natCast_zmod_val i, hn]
-  | xa i =>
-    rw [QuaternionGroup.orderOf_xa] at hc
-    exact absurd hc (by norm_num)
-
 variable {H : Type*} [Group H] [Finite H]
-
-theorem exists_mem_orderOf_eq_two {X : Subgroup H} (hX : IsPGroup 2 X) (hX1 : X ≠ ⊥) :
-    ∃ x ∈ X, orderOf x = 2 := by
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hX1 (card_eq_one.mp (by simpa using hn))
-  have h2 : 2 ∣ Nat.card X := by rw [hn]; exact dvd_pow_self 2 hn0
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  exact ⟨c, c.2, by rw [orderOf_coe]; exact hc⟩
 
 theorem inf_centerOf_ne_bot {R N : Subgroup H} (hR : IsPGroup 2 R) [N.Normal]
     (hNR : N ⊓ R ≠ ⊥) : N ⊓ centerOf R ≠ ⊥ := by
@@ -81,12 +49,12 @@ theorem inf_inf_ne_bot_of_isCyclic {R A B : Subgroup H} (hR : IsPGroup 2 R)
     [IsCyclic (centerOf R)] (hA : A ⊓ centerOf R ≠ ⊥) (hB : B ⊓ centerOf R ≠ ⊥) :
     A ⊓ B ⊓ R ≠ ⊥ := by
   have hZ : centerOf R ≤ R := inf_le_left
-  obtain ⟨a, ha, hao⟩ := exists_mem_orderOf_eq_two
+  obtain ⟨a, ha, hao⟩ := ABGTheoremB.exists_orderOf_eq_two
     (hR.to_le (inf_le_right.trans hZ)) hA
-  obtain ⟨b, hb, hbo⟩ := exists_mem_orderOf_eq_two
+  obtain ⟨b, hb, hbo⟩ := ABGTheoremB.exists_orderOf_eq_two
     (hR.to_le (inf_le_right.trans hZ)) hB
   have hab : (⟨a, ha.2⟩ : centerOf R) = ⟨b, hb.2⟩ :=
-    eq_of_orderOf_eq_two_of_isCyclic (by rw [← orderOf_coe]; exact hao)
+    Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (by rw [← orderOf_coe]; exact hao)
       (by rw [← orderOf_coe]; exact hbo)
   have hab' : a = b := congrArg Subtype.val hab
   rw [ne_bot_iff_exists_ne_one]
@@ -119,7 +87,7 @@ theorem quaternion_involution_mem {R : Sylow 2 H} {K : Subgroup H} (hRK : IsQGro
   have hLR : L ⊓ (R : Subgroup H) ≠ ⊥ := by
     intro hbot
     apply hL
-    refine le_oddCore_of_normal inferInstance (Nat.odd_iff.mpr ?_)
+    refine ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance (Nat.odd_iff.mpr ?_)
     have hidx := not_dvd_relIndex_of_normal R L
     have hsub : (R : Subgroup H).subgroupOf L = ⊥ := by
       rw [subgroupOf_eq_bot, disjoint_iff, inf_comm]
@@ -136,7 +104,7 @@ theorem quaternion_involution_mem {R : Sylow 2 H} {K : Subgroup H} (hRK : IsQGro
   have hA := inf_centerOf_ne_bot hR hLR
   have hB := inf_centerOf_ne_bot hR hKR
   have hLKR := inf_inf_ne_bot_of_isCyclic hR hA hB
-  obtain ⟨c, hc, hco⟩ := exists_mem_orderOf_eq_two (hR.to_le inf_le_right) hLKR
+  obtain ⟨c, hc, hco⟩ := ABGTheoremB.exists_orderOf_eq_two (hR.to_le inf_le_right) hLKR
   set c' : (K ⊓ (R : Subgroup H) : Subgroup H) := ⟨c, hc.1.2, hc.2⟩
   have hc'o : orderOf (eY c') = 2 := by
     rw [MulEquiv.orderOf_eq, ← orderOf_coe]

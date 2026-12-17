@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.FixedSubgroupData
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Main
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -29,7 +30,7 @@ private theorem exists_singular_of_plane {K : Type} [Field K]
     CFSG.Blueprint.Chevalley.mem_rootFinset.2 (CFSG.Blueprint.Chevalley.isRoot_single _ 0)
   obtain ⟨z, hz, hzβ⟩ := exists_planeElt_kernel hp hp2 P hβ
   obtain ⟨A', Sg, -, -, -, hsup, -, hty⟩ :=
-    plane_layer hK hp hp3 P hz (Set.nonempty_iff_ne_empty.1 ⟨_, hzβ⟩)
+    plane_layer hK hp hp3 P hz (Set.ne_empty_iff_nonempty.2 ⟨_, hzβ⟩)
   have h2 : 2 ∣ Nat.card Sg := by
     have hQ : 2 ∣ 2 ^ (2 * a + 1) := dvd_pow_self 2 (by omega)
     rcases hty with he | he
@@ -105,7 +106,7 @@ theorem exists_singular_reeF4_E2 {k : Type} [Field k] [Finite k]
       obtain ⟨P⟩ := exists_plane_phi4p hk hp hp3 hmM
       exact exists_singular_of_plane hk hp hp3 ⟨_, hsh⟩ P hA hAc
     · have hmM : (p : ℤ) ∣ 2 ^ (2 * b + 1) - 2 ^ (b + 1) + 1 := by
-        have := CFSG.RankThree.PartOne.K128.int_dvd_sub_add_one' hle h1
+        have := int_dvd_sub_add_one hle h1
         exact_mod_cast this
       obtain ⟨P⟩ := exists_plane_phi4m hk hp hp3 hmM
       exact exists_singular_of_plane hk hp hp3 ⟨_, hsh⟩ P hA hAc

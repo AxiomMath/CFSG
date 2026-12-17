@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base8Fac
 public import CFSG.Quasithin.Background.SmithB51LnRealB
 public import CFSG.Quasithin.Background.SmithB51LnSum
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -136,7 +138,7 @@ theorem exists_realM_of_card (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injecti
       B5.Ln.RealM (altPre ψ) W Y π B5.Ln.mat := by
   classical
   set L := altPre ψ with hLdef
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := Sec W Y)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := Sec W Y)
     (fun a b => mul_comm a b) (sq_eq_one_sec hV W Y) (n := 4) (by rw [h16]; norm_num)
   let act : ↥L →* MulAut (Sec W Y) := secHom hLY hLW
   have hfaith : L ⊓ centSec W Y = ⊥ := by
@@ -149,7 +151,7 @@ theorem exists_realM_of_card (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injecti
   have hρinj : Function.Injective ρ :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).injective.comp hact
   have hρbij : Function.Bijective ρ := hρinj.bijective_of_nat_card_le
-    (by rw [CFSG.GH74.Exceptional.card_GL_four_two, card_altPre_eight hψ hA])
+    (by rw [card_GL_four_two, card_altPre_eight hψ hA])
   let ρe := MulEquiv.ofBijective ρ hρbij
   let ι : ↥(StatedSL 4 (ZMod 2)) →* GL (Fin 4) (ZMod 2) := (StatedSL 4 (ZMod 2)).subtype
   have hιbij : Function.Bijective ι := ⟨Subtype.val_injective, fun M => ⟨B5.Ln.ofGL M, rfl⟩⟩

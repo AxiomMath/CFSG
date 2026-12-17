@@ -22,13 +22,6 @@ namespace Core
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α : Geo H M}
 
-omit [Finite G] in
-theorem conjSub_eq_of_commute {z : G} {U : Subgroup G} (h : ∀ u ∈ U, z * u = u * z) :
-    conjSub z U = U := by
-  refine conjSub_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ ?_)
-  rw [Subgroup.mem_centralizer_iff]
-  exact fun u hu => (h u hu).symm
-
 theorem mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) {α' ν : Geo H M} (hc : IsCritPair₁ α α') (hν : ν ∈ nbrs α')
     (hdν : dist α ν + 1 = bMin H M) (hV : Vn α' ≤ stab α) {z x : G} (hz : z ∈ Zv α)
@@ -40,7 +33,7 @@ theorem mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
   obtain ⟨hz', hsw, -⟩ := smul_swap_of_crit hA hs h29 hdν hz hzQ
   have hconj := (conj_swap_of_crit hA hs h29 hdν hz hzQ).1
   have hνα : Zv ν ≤ Qv α := Zv_nu_le_Qv hA hs ho hc hν hdν
-  have hlα : Zv l ≤ stab α := (Zv_le_Vn h29.n₂).trans hV
+  have hlα : Zv l ≤ stab α := (Sit43.Zv_le_Vn_nbrs h29.n₂).trans hV
   have hnα : stab α ≤ Subgroup.normalizer (Zv α : Set G) := stab_le_normalizer_Zv hA α
   have hK : Zv ν ⊔ Zv l ≤ Subgroup.normalizer (Zv α : Set G) :=
     (sup_le (hνα.trans (pCoreOf_le 2 _)) hlα).trans hnα
@@ -70,7 +63,7 @@ theorem mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
         (Subgroup.mem_sup_right (Subgroup.mem_sup_right hg))
   obtain ⟨t, ht, y, hy, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hK).mp (hcover hx)
   obtain ⟨a, ha, u, hu, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hlν).mp hy
-  have hzt : z * t = t * z := isElemAbelian_comm (isElemAbelian_Zv hA α) hz ht
+  have hzt : z * t = t * z := StandardType.a8nr_comm_of_mem (isElemAbelian_Zv hA α) hz ht
   have hza : z * a = a * z :=
     Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA ν ha).2 z hzν
   have hzu : z * u = u * z := by
@@ -88,7 +81,7 @@ theorem mem_Qv_of_commute (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
     refine hs.le_Yv_of_normalizes hA h26 hα'v h29.n₂ inf_le_left hzst ?_ ?_
     · intro h
       exact h29.ne₂₃ (hsw.symm.trans h).symm
-    · exact conjSub_eq_of_commute fun v hv =>
+    · exact Stroth.str86_conjSub_eq_of_forall_commute fun v hv =>
         (Subgroup.mem_centralizer_singleton_iff.mp hv.2).symm
   have huQ : u ∈ Qv α := hνα (Yv_le_Zv hν (hUY huU))
   exact Subgroup.mul_mem _ (Zv_le_Qv hA α ht) (Subgroup.mul_mem _ (hνα ha) huQ)
@@ -99,7 +92,7 @@ theorem not_Vn_le_Qv_crit (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
   intro hV
   obtain ⟨ν, hν, hdν, -⟩ := exists_nu hA hs hc hβ hdβ
   have hα'v := vtype_crit hA hs ho hc
-  have hVα : Vn α' ≤ stab α := hV.trans (Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ))
+  have hVα : Vn α' ≤ stab α := hV.trans (Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ))
   have hVS : Vn α' ≤ stab α ⊓ stab β := le_inf hVα (hV.trans (pCoreOf_le 2 _))
   obtain ⟨D⟩ := hs.exists_dict5 hA hβ
   have hVab : IsElemAbelian 2 (Vn α') := isElemAbelian_Vn hA hb α'
@@ -127,23 +120,23 @@ theorem not_Vn_le_Qv_crit (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit
           (y : G) * (D.φ w * (y : G)⁻¹ * (D.φ w)⁻¹) := by group
       rw [e]
       exact (Vn α').mul_mem hy h1
-    rw [isElemAbelian_comm hVab hx hc']
+    rw [StandardType.a8nr_comm_of_mem hVab hx hc']
     group
   have hcard : 4 ≤ Nat.card (D.bar (Vn α')) := by
     obtain ⟨l, l', h29⟩ := exists_sit29_nu hA h26 hs ho hc hν
     obtain ⟨hz', hsw, -⟩ := smul_swap_of_crit hA hs h29 hdν hz₀ hz₀Q
-    have hlα : Zv l ≤ stab α := (Zv_le_Vn h29.n₂).trans hVα
+    have hlα : Zv l ≤ stab α := (Sit43.Zv_le_Vn_nbrs h29.n₂).trans hVα
     have hUY : Qv α ⊓ Zv l ≤ Yv α' := by
       refine hs.le_Yv_of_normalizes hA h26 hα'v h29.n₂ inf_le_right (hZα' hz₀) ?_ ?_
       · intro h
         exact h29.ne₂₃ (hsw.symm.trans h).symm
-      · exact conjSub_eq_of_commute fun v hv =>
+      · exact Stroth.str86_conjSub_eq_of_forall_commute fun v hv =>
           (Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA α hz₀).2 v hv.1).symm
     have h4 := hs.four_le_relIndex hA h26 hα'v h29.n₂ inf_le_right hUY
     have hle : D.bar (Zv l) ≤ D.bar (Vn α') := by
       unfold Dict5.bar
       exact Subgroup.map_mono fun x hx =>
-        Subgroup.mem_subgroupOf.mpr (Zv_le_Vn h29.n₂ (Subgroup.mem_subgroupOf.mp hx))
+        Subgroup.mem_subgroupOf.mpr (Sit43.Zv_le_Vn_nbrs h29.n₂ (Subgroup.mem_subgroupOf.mp hx))
     calc 4 ≤ (Qv α ⊓ Zv l).relIndex (Zv l) := h4
       _ = Nat.card (D.bar (Zv l)) := (D.card_bar hlα).symm
       _ ≤ Nat.card (D.bar (Vn α')) := Subgroup.card_le_of_le hle
@@ -177,7 +170,7 @@ theorem crit3_symm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   obtain ⟨l, hl, hlv, hc⟩ := Core.exists_crit_of_crit3 hA hs h
   obtain ⟨hδ, hδ', hd, -⟩ := h
   refine ⟨hδ', hδ, by rw [CosetGeom.dist_comm]; exact hd, ?_⟩
-  exact Core.not_Vn_le_Qv_crit hA h26 (hs.of_vtype_false hlv) ho hb hc (nbrs_symm hl) hd
+  exact Core.not_Vn_le_Qv_crit hA h26 (hs.of_vtype_false hlv) ho hb hc (S42B1.nbrs_symm hl) hd
 
 end Odd
 

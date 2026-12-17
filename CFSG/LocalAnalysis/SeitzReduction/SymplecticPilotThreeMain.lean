@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCTField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeMainSwap
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamiliesXCharCat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,7 +32,7 @@ theorem false_of_working_three_of_clauses (hcat2 : Sp2mCatalogueClausesAt 2)
     (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) : False := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hsplit : UnitaryPilot.OddCentralSplit (siegelLevi K 3) :=
     oddCentralSplit_siegelLevi (by norm_num)
   obtain ⟨κ, hκ, hfield, hswap⟩ := exists_rootKindSp_param (m := 2) hcat2 hset hKc hf le_rfl e

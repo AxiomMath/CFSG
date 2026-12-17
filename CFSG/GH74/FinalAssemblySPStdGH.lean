@@ -4,7 +4,6 @@ public import CFSG.GH74.FinalAssemblyDeep6
 public import CFSG.GH74.Generic.GKFFinal
 public import CFSG.GH74.Generic.S45.PumpC2
 public import CFSG.GH74.Generic.S45.KFactsProof
-public import CFSG.GH74.M12.AscFinal
 public import Mathlib
 public import CFSG.GH74.GLS.Stage4.RestCases
 public import CFSG.GH74.GLS.Stage4.Q3n.Setting
@@ -52,6 +51,7 @@ public import CFSG.GH74.GLS.LU.Local.FiveAssemblyGH
 public import CFSG.CharacterTheory.BrauerSplittingField
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem
 public import CFSG.CharacterTheory.Wreathed.FullDefectCanonicalStructure
+public import CFSG.Quasithin.Recognition.M12AscMain
 
 public section
 
@@ -92,10 +92,10 @@ theorem GLS.Stage12.S_C2starFour_Std_of_stage5_localStdGH' (h2 : Stage12.S_stage
     · exact GLS.C2StarList.of_Ly (hLy G hStd.kps.1 hStd.kps.2.1 h)
   · rcases hcl with ⟨p, f, hp, hp2, h3, hL⟩ | ⟨p, f, hp, hp2, h5, hL, h6⟩
     · obtain ⟨e⟩ := hSP G hStd Gs ⟨p, f, hp, hp2, h3, hL⟩ hc
-      exact GLS.C2StarList.of_psp4 hp hp2 h3 (lieModel_of_mulEquiv e.symm hL)
+      exact GLS.C2StarList.of_psp4 hp hp2 h3 (LieModel.of_mulEquiv e.symm hL)
     · obtain ⟨e⟩ := GLS.LU.nonempty_mulEquiv_of_local'_gh hT0 hT1 hStd.kps hStd.kgh hc hp hp2 h5 hL h6
       rcases hL with ⟨h8, hL⟩ | ⟨h8, hL⟩
-      · exact GLS.C2StarList.of_psl4 hp hp2 (by omega) h8 (lieModel_of_mulEquiv e.symm hL)
-      · exact GLS.C2StarList.of_psu4 hp hp2 (by omega) h8 (lieModel_of_mulEquiv e.symm hL)
+      · exact GLS.C2StarList.of_psl4 hp hp2 (by omega) h8 (LieModel.of_mulEquiv e.symm hL)
+      · exact GLS.C2StarList.of_psu4 hp hp2 (by omega) h8 (LieModel.of_mulEquiv e.symm hL)
 
 end CFSG.GH74

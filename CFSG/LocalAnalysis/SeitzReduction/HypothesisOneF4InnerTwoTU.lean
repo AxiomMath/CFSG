@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4InnerTwo
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -94,7 +95,7 @@ theorem mem_of_mem_parabolicRadical_mid_of_forall_xr (hK : Nat.card K = 2)
       (f4_even_positive_root_commutator_table.{0}.1 β).1 ⟨(mem_parabolicRadicalRoots_iff.1 hβ).1,
         (mem_parabolicRadicalRoots_iff.1 hβ).2.1⟩
     have hpR := (orbitCertRoot_mem_parabolicRadicalRoots_mid_iff ⟨hp, hp'⟩).1 hβ
-    rcases eq_zero_or_eq_one_of_card_eq_two hK d with rfl | rfl
+    rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK d with rfl | rfl
     · rw [pinnedX_zero]
       exact one_mem _
     · exact ⟨_, h p hpR, rfl⟩
@@ -164,7 +165,7 @@ theorem f4_kill_sound [Finite K] [CharP K 2] {KO : List ℕ} {rows : List (ℕ �
       have hw : ⁅(f4PosList.map fun i => f4x K i (c i)).prod,
           ([(rows.getD n (0, 0)).2].map fun p => f4x K p ((fun _ => (1 : K)) p)).prod⁆ = 1 := by
         simpa using hcomm n (by omega)
-      rw [← list_prod_map_filter_of_eq_one f4PosList (fun i => decide (i ∉ KO.take n)) _
+      rw [← classDescent_prod_map_filter f4PosList (fun i => decide (i ∉ KO.take n)) _
         (fun i _ hi => by
           simp only [decide_eq_false_iff_not, not_not] at hi
           rw [hD i hi, f4x_zero])] at hw
@@ -201,7 +202,7 @@ theorem exists_of_commute_parabolicRadical_mid [Finite K] [CharP K 2] {z : ModGL
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact hc _ (hrows n hn)
   refine ⟨c 44, c 47, ?_⟩
-  rw [← list_prod_map_filter_of_eq_one f4PosList (fun i => decide (i = 44 ∨ i = 47)) _
+  rw [← classDescent_prod_map_filter f4PosList (fun i => decide (i = 44 ∨ i = 47)) _
     (fun i hi hne => by rw [h0 i (hcover i hi hne), f4x_zero]),
     show f4PosList.filter (fun i => decide (i = 44 ∨ i = 47)) = [44, 47] by decide]
   simp
@@ -253,7 +254,7 @@ theorem parabolicSubgroup_mid_le_centralizer [CharP K 2] (hK : Nat.card K = 2) :
     rw [mem_centralizer_iff]
     rintro _ rfl
     have e := conj_pinnedX_of_mem_torusGroup hh hroot 1
-    rcases eq_zero_or_eq_one_of_card_eq_two hK (torusRootChar h (orbitCertRoot .F4 44)) with
+    rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK (torusRootChar h (orbitCertRoot .F4 44)) with
       h0 | h1
     · exfalso
       rw [h0, zero_mul, pinnedX_zero, mul_inv_eq_one, mul_eq_left] at e

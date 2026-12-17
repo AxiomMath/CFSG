@@ -101,7 +101,7 @@ variable {p q : ℕ}
 
 theorem eq_geomSum_of_eq_div (hp : p.Prime) (hmdef : m = (p ^ q - 1) / (p - 1)) :
     m = ∑ i ∈ range q, p ^ i := by
-  rw [hmdef, sum_range_pow_eq_div hp.two_le q]
+  rw [hmdef, Nat.geomSum_eq hp.two_le q]
 
 theorem ne_zero_of_eq_div (hp : p.Prime) (hq : 0 < q) (hmdef : m = (p ^ q - 1) / (p - 1)) :
     m ≠ 0 := by

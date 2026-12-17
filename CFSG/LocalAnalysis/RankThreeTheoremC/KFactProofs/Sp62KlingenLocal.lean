@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62AutElemRank
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62FrameScan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -126,13 +128,6 @@ theorem a3pInSitu_W0 :
     (dichotomy_W0 W hWW hWN).imp_right fun h => B0_le_T0.trans (T0_le_V0.trans h)
   centralizer_le := fun x hx => B0_le_T0 (centralizer_B0_le (Subgroup.mem_inf.1 hx).2)
 
-theorem sp62_map_ne_top {X Y : Type} [Group X] [Group Y] (f : X ≃* Y) {A : Subgroup X}
-    (h : A ≠ ⊤) : A.map f.toMonoidHom ≠ ⊤ := by
-  intro htop
-  apply h
-  apply Subgroup.map_injective (show Function.Injective f.toMonoidHom from f.injective)
-  rw [htop, Subgroup.map_top_of_surjective _ f.surjective]
-
 theorem N0_le_map_of_weakCore
     {Y : Type} [Group Y] [Finite Y] (Ψ : Y ≃* H6)
     {T : Sylow 3 Y} (hT : (T : Subgroup Y).map Ψ.toMonoidHom = T0) {Y₀ : Subgroup Y}
@@ -178,7 +173,7 @@ theorem kFactKlingenLocal_inSitu_sp62 :
   obtain ⟨Ψ, hT⟩ := exists_equiv_H6_sylow K d hd e hC T
   have hBΨ := map_eq_B0 Ψ hT hBT hBe hBc
   have hN := N0_le_map_of_weakCore Ψ hT hW
-  rcases eq_N0_or_W0 hN (sp62_map_ne_top Ψ hY₀) with h | h
+  rcases eq_N0_or_W0 hN (map_ne_top_equiv Ψ hY₀) with h | h
   · exact sp62_a3pInSitu_of_map Ψ.toMonoidHom Ψ.injective hT hBΨ h a3pInSitu_N0
   · exact sp62_a3pInSitu_of_map Ψ.toMonoidHom Ψ.injective hT hBΨ h a3pInSitu_W0
 
@@ -196,7 +191,7 @@ theorem kFactKlingenThreeLocal_sp62 :
   have hN := N0_le_map_of_weakCore Ψ hT hW
   have hK' : HasKlingenData 3 T0S (Y₀.map Ψ.toMonoidHom) :=
     hasKlingenData_of_mulEquiv Ψ (T := T) (T' := T0S) (by rw [coe_T0S, hT]) hKl
-  rcases eq_N0_or_W0 hN (sp62_map_ne_top Ψ hY₀) with h | h
+  rcases eq_N0_or_W0 hN (map_ne_top_equiv Ψ hY₀) with h | h
   · refine ⟨A9InSitu.of_map Ψ.toMonoidHom Ψ.injective hBΨ h a9InSitu_N0, ?_, ?_⟩
     · have h1 := card_T0
       rw [← hT, Subgroup.card_map_of_injective Ψ.injective] at h1
@@ -204,7 +199,7 @@ theorem kFactKlingenThreeLocal_sp62 :
     · have hZ : (centerOf (T : Subgroup Y)).map Ψ.toMonoidHom =
           T0 ⊓ Subgroup.centralizer (T0 : Set H6) := by
         unfold centerOf
-        rw [Subgroup.map_inf _ _ _ Ψ.injective, sp62_map_centralizer Ψ (T : Subgroup Y), hT]
+        rw [Subgroup.map_inf _ _ _ Ψ.injective, map_centralizer_subgroup Ψ (T : Subgroup Y), hT]
       have h1 := card_inf_centralizer_T0
       rw [← hZ, Subgroup.card_map_of_injective Ψ.injective] at h1
       exact h1

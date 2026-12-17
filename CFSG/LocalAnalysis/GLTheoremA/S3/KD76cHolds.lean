@@ -53,11 +53,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -65,8 +62,16 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec19.Step1914E
 public import CFSG.RankThree.PartTwo.Sec19.Steps195
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -123,9 +128,6 @@ private theorem kd76c_transport {S C : Type} [Group S] [Group C] (e : S ≃* C) 
   ext s
   simp [hφ, MulAut.congr_apply]
 
-private theorem kd76c_lt_sq {p : ℕ} (hp : p.Prime) : p < p ^ 2 := by
-  nlinarith [hp.two_le]
-
 private theorem kd76c_card_map_eq {A Q : Type} [Group A] [Group Q] (ψ : A →* Q)
     (S : Subgroup A) : Nat.card S = Nat.card ↥(S ⊓ ψ.ker) * Nat.card ↥(S.map ψ) := by
   have h := Subgroup.card_ker_mul_card_range (ψ.comp S.subtype)
@@ -160,7 +162,7 @@ section AType
 open Matrix CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL (mem_semilinearAutGroup_of_odd)
-open CFSG.HardMathSupport.Timmesfeld.DefChar (card_le_mul_card_ker conjAut_mem_inner_of_det_mem)
+open CFSG.HardMathSupport.Timmesfeld.DefChar (conjAut_mem_inner_of_det_mem)
 
 theorem kd76c_card_linearQuot_dvd {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n) :
     Nat.card (linearAutGroup n K ⧸
@@ -303,7 +305,7 @@ theorem kd76cLieP_A {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   rw [TauCeti.LieTypeIndex.characteristic_A] at hchar'
   subst hchar'
   obtain ⟨e0⟩ := hiso
-  have hlt : q.p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : q.p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   rcases Nat.lt_or_ge r 2 with h1 | h2
   · have hr : r = 1 := by omega
     subst hr
@@ -386,7 +388,7 @@ theorem kd76c_ambiguous {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨i, hi, ⟨e⟩⟩ := hS
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have h9 : 9 ≤ p ^ 2 := by nlinarith
-  have hlt : p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   cases i with
   | cyclic r hr => simp [ambiguousChev] at hi
   | alternating n hn =>
@@ -497,7 +499,7 @@ theorem kd76c_exists_of_cyclic {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p
   classical
   let α : D →* Q := F.comp D.subtype
   have hexp' : ∀ x : D, x ^ p = 1 := fun x => Subtype.ext (hexp x x.2)
-  have h1 := CFSG.HardMathSupport.Timmesfeld.DefChar.card_le_mul_card_ker hp hexp' α
+  have h1 := card_le_mul_card_ker hp hexp' α
   have hk1 : 1 < Nat.card α.ker := by
     by_contra hle
     have : Nat.card D ≤ p * 1 := h1.trans (Nat.mul_le_mul_left _ (by omega))
@@ -619,7 +621,7 @@ theorem kd76cLieP_C {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   rw [TauCeti.LieTypeIndex.characteristic_C] at hchar'
   subst hchar'
   obtain ⟨e0⟩ := hiso
-  have hfin := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have hfin := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex)
   let K := ↥(TauCeti.ValidLieTypeIndex.fixedField (⟨.C r q, hv⟩ : TauCeti.ValidLieTypeIndex))
   have hKch : CharP K q.p := by
@@ -631,7 +633,7 @@ theorem kd76cLieP_C {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     exact (fun (c : ℕ) (hc : CharP K c) (hcp : c = q.p) => hcp ▸ hc) _ h hq
   let e : S ≃* StatedProj (StatedSp r K) :=
     e0.trans (CFSG.QuasithinUnique.SQTK.typeCGroupEquivStatedProj r q hv)
-  have hlt : q.p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : q.p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   obtain ⟨x, hx, hx1⟩ := kd76c_transport e D (fun a ha => hD.2 a ha) hlt
     (fun D' hexp hc => kd76c_exists_inner_projectiveSp hp (K := K) (r := r) hrange.1 D' hexp hc)
   exact kd76c_absurd hDI hx hx1
@@ -670,7 +672,7 @@ theorem kd76c_exists_inner_primeFormP {p : ℕ} (hp : p.Prime) {ℓ f n : ℕ} {
   have hIN : IT.Normal := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   set F := primeFormFieldFactor h hC hn hq with hF
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcop : Nat.Coprime p (Nat.card (Dl ⧸ IT.subgroupOf Dl)) := by
     let c : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) →* Dl :=
       (primeFormConjHom h _).rangeRestrict
@@ -730,7 +732,7 @@ theorem kd76cLieP_twistedA {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨eP⟩ := nonempty_primeFormP_mulEquiv h (isPrimeFormGram_one (n := r + 1) (K := K))
   let e : S ≃* primeFormP h ((1 : GL (Fin (r + 1)) K) : Matrix (Fin (r + 1)) (Fin (r + 1)) K) :=
     (eT.trans (unitaryPSUEquiv h (by omega)).symm).trans eP.symm
-  have hlt : q.p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : q.p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   obtain ⟨x, hx, hx1⟩ := kd76c_transport e D (fun a ha => hD.2 a ha) hlt
     (fun D' hexp hc => kd76c_exists_inner_primeFormP hp h (by omega) hq' D' hexp hc)
   exact kd76c_absurd hDI hx hx1
@@ -760,7 +762,7 @@ theorem kd76c_two_step_coprime {M : Type} [Group M] [Finite M] (I : Subgroup M) 
     ∃ x ∈ D ⊓ I, x ≠ 1 := by
   classical
   let α : D →* Q := Θ.comp D.subtype
-  have h1 := CFSG.HardMathSupport.Timmesfeld.DefChar.card_le_mul_card_ker hp
+  have h1 := card_le_mul_card_ker hp
     (fun x : D => Subtype.ext (hexp x x.2)) α
   have hk : 1 < Nat.card α.ker := by
     by_contra h
@@ -800,13 +802,13 @@ theorem kd76cLieP_F4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨e0⟩ := hiso
   obtain ⟨e⟩ := nonempty_mulEquiv_adjoint_of_bridge
     CFSG.TauCetiBridge.Even.chevalleyBridgesAll.f4 q hv e0
-  have hlt : p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   set K := GaloisField q.p q.exponent with hKdef
   have hK : Nat.card K = q.p ^ q.exponent := GaloisField.card _ _ q.exponent_pos.ne'
   have hfin : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form
     q.prime_p hodd q.exponent_pos K hK .F4 (Or.inl rfl)
   obtain ⟨x, hx, hx1⟩ := exists_inner_of_cyclic_quotient e Θ hker hp D hD.2 hlt
@@ -827,13 +829,13 @@ theorem kd76cLieP_G2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨e0⟩ := hiso
   obtain ⟨e⟩ := nonempty_mulEquiv_adjoint_of_bridge
     CFSG.TauCetiBridge.Even.chevalleyBridgesAll.g2 q hv e0
-  have hlt : p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   set K := GaloisField q.p q.exponent with hKdef
   have hK : Nat.card K = q.p ^ q.exponent := GaloisField.card _ _ q.exponent_pos.ne'
   have hfin : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   by_cases h3 : q.p = 3
   · have hK3 : Nat.card K = 3 ^ q.exponent := by rw [hK, h3]
     have hchar3 : CharP K 3 := by
@@ -883,7 +885,7 @@ theorem kd76cLieP_reeG2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     (K := GaloisField 3 (2 * m + 1)) hm1 hK
   let e : S ≃* ReeTag.G2.reeGamma (GaloisField 3 (2 * m + 1)) m :=
     ((e0.trans b.symm).trans e1).trans E
-  have hlt : 3 < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : 3 < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   obtain ⟨x, hx, hx1⟩ := kd76c_transport e D (fun a ha => hD.2 a ha) hlt
     (fun D' hexp hc => exists_inner_of_elemAbelian_of_outerCyclic
       (frobeniusΓ : MulAut (ReeTag.G2.reeGamma (GaloisField 3 (2 * m + 1)) m))
@@ -913,7 +915,7 @@ theorem kd76cLieP_trialityD4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have hfin : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.D4 q.prime_p hf K hKc
   have hK3 : Nat.card K = (q.p ^ q.exponent) ^ 3 := hKc
   obtain ⟨-, -, ⟨Θ, -, -, hΘker, -⟩, -, -, -, -, heC⟩ :=
@@ -924,7 +926,7 @@ theorem kd76cLieP_trialityD4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     (by rw [hqc]; exact hK3) σ.toRingHom (fun x => by rw [hqc]; exact hσ x)
   have e : S ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
     e0.trans (eB.symm.trans eC)
-  have hlt : p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   obtain ⟨x, hx, hx1⟩ := kd76c_transport e D (fun a ha => hD.2 a ha) hlt
     (fun D' hexp hc => exists_inner_of_cyclic_hom Θ hp
       (fun x hx _ => by
@@ -964,7 +966,7 @@ theorem kd76c_exists_inner_adjointE_charp {τ : Tag} (hτ : τ = .E6 ∨ τ = .E
   let α : D →* RingAut K := (MonoidHom.fst _ _).comp (Φ.comp ρ)
   have hexpD : ∀ x : D, x ^ p = 1 := fun x => Subtype.ext (hexp x x.2)
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) DFunLike.coe_injective
   have hrange : Nat.card α.range ≤ p := card_range_le_of_cyclic α hp hexpD
@@ -1051,7 +1053,7 @@ theorem kd76cLieP_E6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨e0⟩ := hiso
   obtain ⟨x, hx, hx1⟩ := kd76c_bridge_E_charp (Or.inl rfl)
     CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e6 q hv S e0 hp hp2 hchar' D hD
-    (by rw [hcard]; exact kd76c_lt_sq hp)
+    (by rw [hcard]; exact lt_pow_two_of_prime hp)
   exact kd76c_absurd hDI hx hx1
 
 theorem kd76cLieP_E7 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -1067,7 +1069,7 @@ theorem kd76cLieP_E7 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨e0⟩ := hiso
   obtain ⟨x, hx, hx1⟩ := kd76c_bridge_E_charp (Or.inr (Or.inl rfl))
     CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e7 q hv S e0 hp hp2 hchar' D hD
-    (by rw [hcard]; exact kd76c_lt_sq hp)
+    (by rw [hcard]; exact lt_pow_two_of_prime hp)
   exact kd76c_absurd hDI hx hx1
 
 theorem kd76cLieP_E8 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -1083,7 +1085,7 @@ theorem kd76cLieP_E8 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   obtain ⟨e0⟩ := hiso
   obtain ⟨x, hx, hx1⟩ := kd76c_bridge_E_charp (Or.inr (Or.inr rfl))
     CFSG.TauCetiBridge.Even.chevalleyBridgesAll.e8 q hv S e0 hp hp2 hchar' D hD
-    (by rw [hcard]; exact kd76c_lt_sq hp)
+    (by rw [hcard]; exact lt_pow_two_of_prime hp)
   exact kd76c_absurd hDI hx hx1
 
 theorem kd76cLieP_twistedE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -1116,7 +1118,7 @@ theorem kd76cLieP_twistedE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have e : S ≃* graphFixedRootGroup TwistTag.E6 K σ.toRingHom :=
     e0.trans (eB.symm.trans eC)
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hinn : (inner (twistedE6RootGroup K σ)).Normal :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_normal _
   have hψ := lot_card_range_diag_outer_le_three hK2 σ hσ
@@ -1140,7 +1142,7 @@ theorem kd76cLieP_twistedE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have hNp : ∀ y ∈ (Θ.ker).map (QuotientGroup.mk' (inner (twistedE6RootGroup K σ))),
       y ^ q.p = 1 → y = 1 :=
     fun y hy hyp => kd76c_no_p_torsion _ hcopDom (hN1 hy) hyp
-  have hlt : q.p < Nat.card D := by rw [hcard]; exact kd76c_lt_sq hp
+  have hlt : q.p < Nat.card D := by rw [hcard]; exact lt_pow_two_of_prime hp
   obtain ⟨x, hx, hx1⟩ := kd76c_transport e D (fun a ha => hD.2 a ha) hlt
     (fun D' hexp hc => kd76c_two_step_coprime (inner (twistedE6RootGroup K σ)) Θ hp hNp
       D' hexp hc)

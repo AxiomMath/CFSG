@@ -43,7 +43,7 @@ theorem inSubgroup_layer_eq_of_two_index [Finite A] {K K' : Subgroup A} (hKK : K
     exact hmap
   let e : ↥W ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKK
   have he : (CFSG.layer ↥W).map e.toMonoidHom = CFSG.layer ↥K :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm2.layer_map_mulEquiv e
+    ff_layer_map e
   have hhom : K.subtype.comp e.toMonoidHom = K'.subtype.comp W.subtype := by
     ext x
     rfl

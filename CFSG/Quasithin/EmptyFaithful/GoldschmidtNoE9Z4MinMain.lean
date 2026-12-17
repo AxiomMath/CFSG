@@ -9,6 +9,7 @@ import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4MinRpp
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4MinSetup
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4MinWt
 import CFSG.Quasithin.EmptyFaithful.S1422Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -31,7 +32,7 @@ theorem pairCtx_of_min (S : Setting146 G T M) (hH : IsHTM T M H)
       (quasithinOmegaOneCenter T) H z := by
   obtain ⟨-, h98⟩ := S.lemma_14_5_14 (S.isHz_iff.mpr hH)
   have h91 := h98.toHypF91
-  obtain ⟨z, hz, hz1, hZe⟩ := NoE9Z4MinGrp.exists_involution_of_card_two S.card_Z
+  obtain ⟨z, hz, hz1, hZe⟩ := exists_of_card_two S.card_Z
   have hUab := S.lemma_14_5_15_two hH
   have hZV : quasithinOmegaOneCenter T ≤ VZ T M := le_conjClosure _ _
   have hVU : VZ T M ≤ conjClosure (VZ T M) H := le_conjClosure _ _
@@ -72,7 +73,7 @@ theorem inf_centralizer_eq_pCoreOf (S : Setting146 G T M) :
   · rw [← hC]
     exact inf_le_inf_right _ le_sup_right
   · intro x hx
-    refine ⟨pCoreOf_two_le_of_isSylowTwoOf hTsyl hx, ?_⟩
+    refine ⟨F53Push.pCoreOf_le_of_sylow hTsyl hx, ?_⟩
     rw [← hC] at hx
     exact hx.2
 
@@ -89,7 +90,7 @@ theorem exists_y (S : Setting146 G T M) :
     rw [hbot] at hcard
     simp at hcard
   obtain ⟨σ, hσ, hσ1⟩ := hne
-  obtain ⟨y, hyN, hyY, rfl⟩ := mem_autOn_iff_exists_conj.mp hσ
+  obtain ⟨y, hyN, hyY, rfl⟩ := AutOn.mem_autOn_iff_exists.mp hσ
   refine ⟨y, hyN, ?_, ?_, ?_⟩
   · rw [inf_centralizer_eq_pCoreOf S]
     exact le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hyY)
@@ -136,7 +137,7 @@ theorem noE9Z4Min_of (h35 : Lemma1435) : NoE9Z4Min := by
       exact h1
   have hTH : T ≤ H := hH.1.1
   have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hTM : T ≤ M := S.hyp.m_max.1.2
   have hZV : quasithinOmegaOneCenter T ≤ VZ T M := le_conjClosure _ _
   have hVU : VZ T M ≤ conjClosure (VZ T M) H := le_conjClosure _ _

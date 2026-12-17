@@ -13,14 +13,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
 
 omit [Finite G] in
-private theorem fzc_base_le_wreath : baseGrp x₁ x₂ ≤ wreathGrp x₁ x₂ lam := by
-  rw [baseGrp, wreathGrp]
-  apply Subgroup.closure_mono
-  intro y hy
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy ⊢
-  tauto
-
-omit [Finite G] in
 private theorem fzc_four_le_base : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
   rw [fourGrp, baseGrp, Subgroup.closure_le]
   intro y hy
@@ -100,7 +92,7 @@ theorem fzc_K_inf_base (hs : FzCSteps t L S x₁ x₂ lam rho) :
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   have hxL : x ∈ L := by
-    have hxw : x ∈ wreathGrp x₁ x₂ lam := fzc_base_le_wreath hx.2
+    have hxw : x ∈ wreathGrp x₁ x₂ lam := fzrAux_base_le_wreath hx.2
     rw [← hs.ctx.inf_eq] at hxw
     exact hxw.2
   have hxKL : x ∈ twoCore t ⊓ L := ⟨hx.1, hxL⟩

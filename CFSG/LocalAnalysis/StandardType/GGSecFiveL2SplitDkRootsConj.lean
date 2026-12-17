@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRoots
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Timmesfeld.ARS.CaseOAWeyl
 
 public section
 
@@ -20,8 +24,8 @@ private theorem flip2_flip {k : ℕ} {x y a : Fin k} (hax : a ≠ x) (hay : a �
   by_cases hcx : c = x
   · rw [ite_eq_left (Or.inl hcx), hcx, ggDPair_apply_right hax, ggDPair_apply_right hax]
   by_cases hcy : c = y
-  · rw [ite_eq_left (Or.inr hcy), hcy, ggDPair_apply_of_ne (Ne.symm hay) (Ne.symm hxy),
-      ggDPair_apply_of_ne (Ne.symm hay) (Ne.symm hxy), neg_zero]
+  · rw [ite_eq_left (Or.inr hcy), hcy, single_add_single_apply_of_ne (Ne.symm hay) (Ne.symm hxy),
+      single_add_single_apply_of_ne (Ne.symm hay) (Ne.symm hxy), neg_zero]
   rw [ite_eq_right (not_or.2 ⟨hcx, hcy⟩)]
   simp only [Pi.add_apply, Pi.single_eq_of_ne hcx]
 
@@ -31,33 +35,6 @@ private theorem pair_comp {k : ℕ} (σ : Equiv.Perm (Fin k)) {a b p q : Fin k} 
   subst hσa hσb
   rw [Pi.add_comp, Pi.single_comp_equiv, Pi.single_comp_equiv, Equiv.symm_apply_apply,
     Equiv.symm_apply_apply]
-
-private theorem exists_perm_two {k : ℕ} {a b p q : Fin k} (hab : a ≠ b) (hpq : p ≠ q) :
-    ∃ σ : Equiv.Perm (Fin k), σ a = p ∧ σ b = q := by
-  have hba := hab.symm
-  have hqp := hpq.symm
-  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![a, b] ![p, q]
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-  exact ⟨σ, by simpa using hσ 0, by simpa using hσ 1⟩
-
-private theorem exists_perm_four {k : ℕ} {a b c d a' b' c' d' : Fin k} (hab : a ≠ b)
-    (hcd : c ≠ d) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hab' : a' ≠ b')
-    (hcd' : c' ≠ d') (hac' : a' ≠ c') (had' : a' ≠ d') (hbc' : b' ≠ c') (hbd' : b' ≠ d') :
-    ∃ σ : Equiv.Perm (Fin k), σ a = a' ∧ σ b = b' ∧ σ c = c' ∧ σ d = d' := by
-  have := hab.symm; have := hcd.symm; have := hac.symm; have := had.symm; have := hbc.symm
-  have := hbd.symm; have := hab'.symm; have := hcd'.symm; have := hac'.symm
-  have := had'.symm; have := hbc'.symm; have := hbd'.symm
-  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair ![a, b, c, d] ![a', b', c', d']
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all)
-  exact ⟨σ, by simpa using hσ 0, by simpa using hσ 1, by simpa using hσ 2, by simpa using hσ 3⟩
-
-private theorem exists_notMem {k : ℕ} (s : Finset (Fin k)) (hs : s.card < k) :
-    ∃ z : Fin k, z ∉ s := by
-  obtain ⟨z, -, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s)
-    (t := Finset.univ) (by rwa [Finset.card_univ, Fintype.card_fin])
-  exact ⟨z, hz⟩
 
 private theorem conj_mul {k : ℕ} {w g x : ggWeylD k} {γ : Fin k → ℤ}
     {f : (Fin k → ℤ) → Fin k → ℤ} (h : GGDReflRoot k (w * x * w⁻¹) γ)
@@ -81,7 +58,7 @@ theorem ggDk_sameSupp_conj {k : ℕ} (hk : 4 ≤ k) {t t' : ggWeylD k} (h : GGDS
       w * (coxeterMatrix (isFiniteType_cartanD k)).simple ⟨k - 1, by omega⟩ * w⁻¹ = t' := by
   obtain ⟨a, b, s, hab, hs, ht, ht'⟩ := h
   have hk2 : 2 ≤ k := by omega
-  obtain ⟨σ, hσa, hσb⟩ := exists_perm_two hab
+  obtain ⟨σ, hσa, hσb⟩ := exists_perm_pair hab
     (Fin.ne_of_val_ne (by simp only; omega) : (⟨k - 2, by omega⟩ : Fin k) ≠ ⟨k - 1, by omega⟩)
   obtain ⟨g, hg⟩ := ggD_exists_perm hk2 σ
   have hp : GGDReflRoot k
@@ -95,7 +72,7 @@ theorem ggDk_sameSupp_conj {k : ℕ} (hk : 4 ≤ k) {t t' : ggWeylD k} (h : GGDS
   rw [(fork_roots hk2).1, pair_comp σ hσa hσb] at hp
   rw [(fork_roots hk2).2, pair_comp σ hσa hσb] at hq
   rcases hs with rfl | rfl
-  · obtain ⟨z, hz⟩ := exists_notMem {a, b} (lt_of_le_of_lt Finset.card_le_two (by omega))
+  · obtain ⟨z, hz⟩ := exists_notMem_of_card_lt {a, b} (lt_of_le_of_lt Finset.card_le_two (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
     obtain ⟨g', hg'⟩ := ggD_exists_negPair hk2 (Ne.symm hz.2)
     have hg'' : ∀ v, toStdD k (weylAction (isFiniteType_cartanD k) g' v) =
@@ -156,7 +133,7 @@ theorem ggDk_disjSupp_conj {k : ℕ} (hk : 5 ≤ k) {t t' : ggWeylD k} (h : GGDD
     hCD, hAC, hAD, hBC, hBD, hS, hS', hU, hU', hsa, hsb⟩
   · rcases hfk with hfk | hfk
     exacts [absurd hfk hf, absurd hfk hf']
-  obtain ⟨z, hz⟩ := exists_notMem {a₁, b₁, c₁, d₁}
+  obtain ⟨z, hz⟩ := exists_notMem_of_card_lt {a₁, b₁, c₁, d₁}
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
   obtain ⟨hza, hzb, hzc, hzd⟩ := hz
@@ -174,10 +151,10 @@ theorem ggDk_disjSupp_conj {k : ℕ} (hk : 5 ≤ k) {t t' : ggWeylD k} (h : GGDD
     exists_signFix hk2 h2' (Ne.symm hzc) (Ne.symm hzd) hU hU' hu hu'
   have hp₁ := (conj_mul hp hg₁).of_pm hf₁
   have hq₁ := conj_mul hq hg₁
-  rw [hfix₁ _ (ggDPair_apply_of_ne h5 h6 U U') (ggDPair_apply_of_ne hzc hzd U U')] at hq₁
+  rw [hfix₁ _ (single_add_single_apply_of_ne h5 h6 U U') (single_add_single_apply_of_ne hzc hzd U U')] at hq₁
   have hp₂ := conj_mul hp₁ hg₂
-  rw [hfix₂ _ (ggDPair_apply_of_ne (Ne.symm h4) (Ne.symm h6) s s')
-    (ggDPair_apply_of_ne hza hzb s s')] at hp₂
+  rw [hfix₂ _ (single_add_single_apply_of_ne (Ne.symm h4) (Ne.symm h6) s s')
+    (single_add_single_apply_of_ne hza hzb s s')] at hp₂
   have hq₂ := (conj_mul hq₁ hg₂).of_pm hf₂
   exact ⟨g₂ * (g₁ * g), hp₂.unique hk2 ht (Or.inl rfl), hq₂.unique hk2 ht' (Or.inl rfl)⟩
 

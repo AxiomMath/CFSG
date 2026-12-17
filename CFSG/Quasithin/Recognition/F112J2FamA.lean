@@ -49,7 +49,7 @@ theorem conjSub_V (hVn : borelOf K1 S ≤ Subgroup.normalizer (V : Set G)) (k : 
   have h := D.mem_borelOf_of_pt_eq (k := D.kf j) (k' := k) (by rw [D.kf_spec])
   have hN : (((D.kf j)⁻¹ * k : ↥K1) : G) ∈ Subgroup.normalizer (V : Set G) := hVn h
   have e : (k : G) = (D.kf j : G) * (((D.kf j)⁻¹ * k : ↥K1) : G) := by simp
-  rw [e, conjSub_mul, conjSub_eq_of_mem_normalizer hN]
+  rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN]
   rfl
 
 theorem conjSub_Vf (hVn : borelOf K1 S ≤ Subgroup.normalizer (V : Set G)) (k : ↥K1) (j : Fin 5) :

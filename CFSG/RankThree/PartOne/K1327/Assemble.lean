@@ -141,7 +141,7 @@ theorem theta_Jof_eq_bot (hGA : CFSG.Open.GriessAllModelsStatement)
     rw [Subgroup.card_map_of_injective E.subtype_injective, h2]
   have hBE : autFixedInG E zs ≤ E := Subgroup.map_subtype_le _
   have hB : IsElemAbelian p (autFixedInG E zs) :=
-    ⟨(isElementaryAbelian_of_le' hE hBE).toIsMulCommutative, fun x hx =>
+    ⟨(AlphaTheory.isElementaryAbelian_of_le_alpha hE hBE).toIsMulCommutative, fun x hx =>
       Sec12Three.pow_eq_one_of_mem_E h (hBE hx)⟩
   have hBV : autFixedInG E zs ≤ Subgroup.normalizer (Vof p J : Set G) := fun b hb =>
     le_normalizer_Vof p J (hEJ b (hBE hb))
@@ -184,7 +184,7 @@ theorem statedModel_Jof (hGA : CFSG.Open.GriessAllModelsStatement)
     StatedClassicalModel ↥(Jof p (fr.lft (Rr K r))) .PSU 4 2 f := by
   have hθ := theta_Jof_eq_bot hGA hS hRe hTwo hFull h hF hF13 hT hEA hf2 hpf hz Bd fr hZ hr hrq hcore
     hR0 hR0' hRE hmodel
-  exact Equivariance.statedClassicalModel_of_mulEquiv
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot) hmodel
 
 end CFSG.RankThree.PartOne.K1327

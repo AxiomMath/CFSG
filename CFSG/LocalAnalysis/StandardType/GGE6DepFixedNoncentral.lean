@@ -19,7 +19,7 @@ theorem normalizes_of_fixed_noncentral {C Lc : Subgroup G} (hLc : IsComponentOf 
     have h := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_conj hLc y
     rwa [map_conj_eq_of_mem_normalizer hy] at h
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute h1 hLc with h | h
-  · exact mem_normalizer_iff_map_conj.mpr h
+  · exact sz32b_mem_normalizer_iff_map.mpr h
   · exfalso
     have hle : Lc.map (MulAut.conj y).toMonoidHom ≤ Subgroup.centralizer (Lc : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 h

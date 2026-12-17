@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ON7Extra
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -86,7 +87,7 @@ theorem isSolvable_normalizer_zpowers {G : Type} [Group G] [Finite G] {c : G}
   have : Group.IsSolvable ↥C := hCsolv
   have : IsCyclic ↥(Subgroup.zpowers c) := Subgroup.isCyclic_zpowers c
   have : Group.IsSolvable (MulAut ↥(Subgroup.zpowers c)) :=
-    CFSG.ProperTwoGeneratedCore.cyclic_automorphism_solvable _
+    cyclic_automorphism_solvable _
   exact Group.isSolvable_of_ker_le_range f ρ hker
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Fi24K

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWTrans
 public import CFSG.LargeExtraspecial.DWModelSplit
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem elt_conjLinear (g : normalizer (A : Set G)) (x : Additive (AN A)) :
 
 theorem elt_smul (c : ZMod 2) (x : Additive (AN A)) :
     elt (c • x) = if c = 0 then 1 else elt x := by
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · simp [elt_zero]
   · simp
 

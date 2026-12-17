@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.CertU33Faithful
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.Open.Catalog
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -161,7 +162,7 @@ theorem range_u33GLHom : u33GLHom.range = u33Group9 := by
 
 theorem u33GLHom_injective
     : Function.Injective u33GLHom := by
-  obtain ⟨hfin, hle⟩ := u33Pres_finite_card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C8081.card_le
   have hbij : Function.Bijective u33GLHom.rangeRestrict :=
     u33GLHom.rangeRestrict_surjective.bijective_of_nat_card_le (by
       rw [range_u33GLHom, card_u33Group9]; exact hle)

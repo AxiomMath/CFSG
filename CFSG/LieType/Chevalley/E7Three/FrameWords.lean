@@ -36,7 +36,7 @@ theorem diagonalWord_image (θ : SL(3, K) →* ModGL τ K) (j : Fin τ.rank)
     (hθ : θ.comp (blockSL K 3 2 1 (by omega)) = rootSL2 τ K (Pi.single j 1))
     (ζ : Kˣ) : θ (diagonalWord ζ) = torusElt τ K j ζ := by
   rw [diagonalWord, ← MonoidHom.comp_apply, hθ,
-    CFSG.RankThree.PartOne.KLAY.rootSL2_single]
+    HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]
   change simpleRootSL2 τ K j (HSL ζ) = torusElt τ K j ζ
   exact simpleRootSL2_HSL j ζ
 
@@ -46,8 +46,8 @@ theorem centralWord_image (θ : SL(3, K) →* ModGL τ K) (i j : Fin τ.rank)
     (h1 : θ.comp (blockSL K 3 2 1 (by omega)) = rootSL2 τ K (Pi.single j 1))
     (ζ : Kˣ) : θ (centralWord ζ) = torusElt τ K i ζ * torusElt τ K j (ζ ^ 2) := by
   rw [centralWord, map_mul, ← MonoidHom.comp_apply, h0,
-    ← MonoidHom.comp_apply, h1, CFSG.RankThree.PartOne.KLAY.rootSL2_single,
-    CFSG.RankThree.PartOne.KLAY.rootSL2_single]
+    ← MonoidHom.comp_apply, h1, HardMathSupport.Timmesfeld.CrossChar.rootSL2_single,
+    HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]
   change simpleRootSL2 τ K i (HSL ζ) * simpleRootSL2 τ K j (HSL (ζ ^ 2)) = _
   rw [simpleRootSL2_HSL, simpleRootSL2_HSL]
 

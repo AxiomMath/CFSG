@@ -13,8 +13,7 @@ open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat commute_signMat_iff
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat commute_signMat_iff)
 open scoped commutatorElement MatrixGroups
 
 variable {K : Type} [Field K] {d : ℕ} [Finite K]

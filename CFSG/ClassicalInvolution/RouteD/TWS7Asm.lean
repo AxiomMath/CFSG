@@ -56,6 +56,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsEnd4Aux
 
 public section
 
@@ -177,7 +178,7 @@ theorem partnerPatternD_four_of_model (hmodel : ModelLeafD p f) (hMFZ : FundNonc
       rw [map_pow, hr₀x, ← map_pow]
       have : (⟨x, hxL⟩ : ↥(locLayer Ω z)) ^ p = 1 := Subtype.ext (by simpa using hxp)
       rw [this, map_one]
-    exact CFSG.ClassicalInvolution.Asc77.fund_noncentral_modelUniv (p := p) (e := f)
+    exact Asc77.S28.fund_noncentral_center (p := p) (f := f)
       (t := .POmegaPlus) (n := 4) trivial hadm (by simp) RJ hRJ (r₀ ^ p) (pow_mem hr₀ p)
       (c.d.ker_le (MonoidHom.mem_ker.mpr h1))
   have hxtp : xt ^ p = 1 := by
@@ -252,7 +253,7 @@ theorem partnerPatternD_four_of_model (hmodel : ModelLeafD p f) (hMFZ : FundNonc
   obtain ⟨w₀, hw₀⟩ := hΩ.classical (j a0) (hj a0).1.1
   obtain ⟨cx₂⟩ := exists_ctx_member c hsingle hshape (hj a2).1.1 hw₂
   have hw₀t : Commute w₀ t :=
-    (commute_of_conjSub_eq' h2 (c.hex _ (hj a0).1.1) hw₀ hnorm).symm
+    (Gaps.commute_of_conjSub_eq h2 (c.hex _ (hj a0).1.1) hw₀ hnorm).symm
   have hβj0 : β ≠ j a0 := fun h => hnKβ (h ▸ hjK a0)
   have hpair0 : ∃ W', LinearBlockStandardPair (GaloisField p f) W' β (j a0) :=
     TWS6.sign_config' cx₂ (TWS6.signFacts_plus c.hp2 (le_refl 4) c.hq)

@@ -5,6 +5,14 @@ public import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.Quasithin.Background.A4Coprime
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L221Cases
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -12,9 +20,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.F3L226S
 
 open CFSG Subgroup
 open scoped MatrixGroups commutatorElement
-
-theorem sl23_pow_twelve : ∀ x : SL(2, ZMod 3), x ^ 12 = 1 := by
-  decide +kernel
 
 theorem sl23_two_cases : ∀ x : SL(2, ZMod 3), x ^ 4 = 1 → x = 1 ∨ x = -1 ∨ x ^ 2 = -1 := by
   decide +kernel
@@ -26,43 +31,11 @@ theorem sl23_conj : ∀ x y : SL(2, ZMod 3), x ^ 2 = -1 → y ^ 2 = -1 →
 theorem sl23_anticomm : ∃ a b : SL(2, ZMod 3), a ^ 2 = -1 ∧ b ^ 2 = -1 ∧ a * b = -1 * (b * a) := by
   decide +kernel
 
-theorem sl23_neg_one_ne_one : (-1 : SL(2, ZMod 3)) ≠ 1 := by
-  decide +kernel
-
-theorem sl23_pow_four {x : SL(2, ZMod 3)} {n : ℕ} (hx : x ^ 2 ^ n = 1) : x ^ 4 = 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx)
-  have h12 : 2 ^ j ∣ 12 := hj ▸ orderOf_dvd_of_pow_eq_one (sl23_pow_twelve x)
-  have hj2 : j ≤ 2 := by
-    by_contra hlt
-    have h8 : 2 ^ 3 ∣ 12 := (Nat.pow_dvd_pow 2 (by omega)).trans h12
-    norm_num at h8
-  exact orderOf_dvd_iff_pow_eq_one.mp (hj ▸ Nat.pow_dvd_pow 2 hj2)
-
 theorem sl23_eq_of_sq_eq_one {x : SL(2, ZMod 3)} (hx : x ^ 2 = 1) : x = 1 ∨ x = -1 := by
   rcases sl23_two_cases x (by rw [show 4 = 2 * 2 from rfl, pow_mul, hx, one_pow]) with h | h | h
   · exact Or.inl h
   · exact Or.inr h
   · exact absurd (h.symm.trans hx) sl23_neg_one_ne_one
-
-theorem exists_two_element_map {H Q : Type*} [Group H] [Finite H] [Group Q] (φ : H →* Q) (x : H)
-    {k : ℕ} (hk : φ x ^ 2 ^ k = 1) :
-    ∃ y ∈ zpowers x, (∃ m : ℕ, y ^ 2 ^ m = 1) ∧ φ y = φ x := by
-  set n := orderOf x with hn
-  set a := n.factorization 2 with ha
-  set o := n / 2 ^ a with ho
-  have hn0 : n ≠ 0 := (orderOf_pos x).ne'
-  have hno : 2 ^ a * o = n := Nat.ordProj_mul_ordCompl_eq_self n 2
-  have hc2o : Nat.Coprime 2 o := Nat.coprime_ordCompl Nat.prime_two hn0
-  have h1 : (x ^ o) ^ 2 ^ a = 1 := by
-    rw [← pow_mul, mul_comm, hno, hn, pow_orderOf_eq_one]
-  have hcop : Nat.Coprime o (orderOf (φ x)) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    rw [hj]
-    exact Nat.Coprime.pow_right j hc2o.symm
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  refine ⟨(x ^ o) ^ m, pow_mem (pow_mem (mem_zpowers x) _) _, ⟨a, ?_⟩, ?_⟩
-  · rw [← pow_mul, mul_comm, pow_mul, h1, one_pow]
-  · rw [map_pow, map_pow, hm]
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -70,52 +43,6 @@ omit [Finite X] in
 theorem mem_oPrimeResidualOf_of_pow {L : Subgroup X} {x : ↥L} {m : ℕ} (hx : x ^ 2 ^ m = 1) :
     (x : X) ∈ GH74.GLS.oPrimeResidualOf 2 L :=
   ⟨x, subset_closure ⟨m, hx⟩, rfl⟩
-
-omit [Finite X] in
-theorem exists_pow_eq_one_of_isPGroup {U : Subgroup X} (hU : IsPGroup 2 U) {u : X} (hu : u ∈ U) :
-    ∃ n : ℕ, u ^ 2 ^ n = 1 := by
-  obtain ⟨n, hn⟩ := hU ⟨u, hu⟩
-  exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-
-omit [Finite X] in
-theorem mem_normalizer_of_normal {N : Subgroup X} (hN : N.Normal) (g : X) :
-    g ∈ normalizer (N : Set X) := by
-  rw [normalizer_eq_top_iff.mpr hN]
-  exact mem_top g
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [mem_inf] at hA hB ⊢
-  exact and_congr (hA h) (hB h)
-
-omit [Finite X] in
-theorem isSubnormal_subgroupOf_of_le {A D C : Subgroup X} (hDC : D ≤ C)
-    (h : (A.subgroupOf C).IsSubnormal) : (A.subgroupOf D).IsSubnormal := by
-  have h1 := h.subgroupOf (K := D.subgroupOf C)
-  have heq : A.subgroupOf D = ((A.subgroupOf C).subgroupOf (D.subgroupOf C)).comap
-      (subgroupOfEquivOfLe hDC).symm.toMonoidHom := by
-    ext x
-    exact Iff.rfl
-  rw [heq]
-  exact h1.comap _
-
-theorem eq_one_of_mem_pPrimeCore {K : Subgroup X} {x : ↥K} (hx : x ∈ pPrimeCore 2 ↥K) {n : ℕ}
-    (hxn : x ^ 2 ^ n = 1) : x = 1 := by
-  have hodd := odd_card_pPrimeCore_two ↥K
-  have h1 : orderOf (⟨x, hx⟩ : ↥(pPrimeCore 2 ↥K)) ∣ 2 ^ n :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hxn))
-  have h2 : orderOf (⟨x, hx⟩ : ↥(pPrimeCore 2 ↥K)) ∣ Nat.card ↥(pPrimeCore 2 ↥K) :=
-    orderOf_dvd_natCard _
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases j with _ | j
-  · rw [pow_zero, orderOf_eq_one_iff] at hj
-    exact congrArg Subtype.val hj
-  · exfalso
-    rw [hj, pow_succ] at h2
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (dvd_trans (dvd_mul_left 2 _) h2))
 
 theorem mem_of_mk_eq {K T : Subgroup X} (hTn : ∀ k ∈ K, ∀ t ∈ T, k * t * k⁻¹ ∈ T) {x y : ↥K}
     (hyT : (y : X) ∈ T) (hxy : (QuotientGroup.mk x : ↥K ⧸ pPrimeCore 2 ↥K) = QuotientGroup.mk y)
@@ -132,42 +59,35 @@ theorem mem_of_mk_eq {K T : Subgroup X} (hTn : ∀ k ∈ K, ∀ t ∈ T, k * t *
       simpa [mul_assoc] using h1
   have hodd : Odd (Nat.card N) := by
     rw [hN, Subgroup.card_map_of_injective K.subtype_injective]
-    exact odd_card_pPrimeCore_two ↥K
+    exact OddStandard.ThmC.O2.A8.oc_odd_card ↥K
   have hmem : (y⁻¹ * x : ↥K) ∈ pPrimeCore 2 ↥K := by
     have h1 := QuotientGroup.eq.mp hxy.symm
     exact h1
   have hx : (x : X) ∈ T ⊔ N := by
     have h1 : (x : X) = (y : X) * ((y⁻¹ * x : ↥K) : X) := by simp
     rw [h1]
-    exact mul_mem (mem_sup_left hyT) (mem_sup_right ⟨_, hmem, rfl⟩)
-  exact F3L221.mem_of_mem_sup_of_odd hNT hodd hx hxn
+    exact mul_mem (Subgroup.mem_sup_left hyT) (Subgroup.mem_sup_right ⟨_, hmem, rfl⟩)
+  exact k631a_mem_of_mem_sup_odd hNT hodd hx hxn
 
 theorem psl23_lift_pow_four {α : SL(2, ZMod 3)} {n : ℕ}
     (h : (QuotientGroup.mk α : PSL(2, ZMod 3)) ^ 2 ^ n = 1) : α ^ 4 = 1 := by
   rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff,
     CFSG.ClassicalInvolution.mem_center_sl2_iff] at h
-  refine sl23_pow_four (n := n + 1) ?_
+  refine ClassicalInvolution.Q3.sl23_pow_four_of_two_power (k := n + 1) ?_
   rcases h with h | h
   · rw [pow_succ, pow_mul, h, one_pow]
   · rw [pow_succ, pow_mul, h]
     decide +kernel
 
-theorem mem_center_of_mulEquiv {Q R : Type*} [Group Q] [Group R] (e : Q ≃* R) {a : Q}
-    (h : e a ∈ center R) : a ∈ center Q := by
-  rw [mem_center_iff] at h ⊢
-  intro g
-  apply e.injective
-  rw [map_mul, map_mul, h (e g)]
-
 theorem sl23_quot_cases {Q : Type*} [Group Q] (e : Q ≃* SL(2, ZMod 3)) {a b : Q}
     (ha : a ∉ center Q) {na nb : ℕ} (han : a ^ 2 ^ na = 1) (hbn : b ^ 2 ^ nb = 1) :
     b = 1 ∨ b = a * a ∨ ∃ g : Q, b = g * a * g⁻¹ := by
-  have ha4 : e a ^ 4 = 1 := sl23_pow_four (n := na) (by rw [← map_pow, han, map_one])
-  have hb4 : e b ^ 4 = 1 := sl23_pow_four (n := nb) (by rw [← map_pow, hbn, map_one])
+  have ha4 : e a ^ 4 = 1 := ClassicalInvolution.Q3.sl23_pow_four_of_two_power (k := na) (by rw [← map_pow, han, map_one])
+  have hb4 : e b ^ 4 = 1 := ClassicalInvolution.Q3.sl23_pow_four_of_two_power (k := nb) (by rw [← map_pow, hbn, map_one])
   have hasq : e a ^ 2 = -1 := by
     rcases sl23_two_cases _ ha4 with h | h | h
-    · exact absurd (mem_center_of_mulEquiv e (by rw [h]; exact one_mem _)) ha
-    · refine absurd (mem_center_of_mulEquiv e ?_) ha
+    · exact absurd (mem_center_of_equiv e (by rw [h]; exact one_mem _)) ha
+    · refine absurd (mem_center_of_equiv e ?_) ha
       rw [h]
       exact (CFSG.ClassicalInvolution.mem_center_sl2_iff _).mpr (Or.inr rfl)
     · exact h
@@ -296,9 +216,9 @@ theorem exists_commutator_eq {L A U : Subgroup X} (hL : IsSolvableTwoComponentIn
   obtain ⟨x₀, hx₀⟩ := hφs α
   obtain ⟨y₀, hy₀⟩ := hφs β
   obtain ⟨a, -, ⟨ma, hma⟩, ha⟩ :=
-    exists_two_element_map φ x₀ (k := 2) (by rw [hx₀]; exact h4 α hα)
+    exists_twoPart_map φ x₀ (k := 2) (by rw [hx₀]; exact h4 α hα)
   obtain ⟨b, -, ⟨mb, hmb⟩, hb⟩ :=
-    exists_two_element_map φ y₀ (k := 2) (by rw [hy₀]; exact h4 β hβ)
+    exists_twoPart_map φ y₀ (k := 2) (by rw [hy₀]; exact h4 β hβ)
   have haO := mem_oPrimeResidualOf_of_pow hma
   have hbO := mem_oPrimeResidualOf_of_pow hmb
   have hzO : z ∈ GH74.GLS.oPrimeResidualOf 2 L :=
@@ -323,14 +243,6 @@ theorem exists_commutator_eq {L A U : Subgroup X} (hL : IsSolvableTwoComponentIn
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h5
   exact h5
 
-theorem commutator_le_of_isSubnormal {C H U : Subgroup X} (hHC : H ≤ C)
-    (hH : (H.subgroupOf C).IsSubnormal) (hUC : U ≤ C) (hCU : C ≤ normalizer (U : Set X))
-    (hU : IsPGroup 2 U) {ν : X} (hνH : ν ∈ H) (hν : Odd (orderOf ν)) :
-    ⁅U, zpowers ν⁆ ≤ H ⊓ U := by
-  have h1 := Components.chain_map C.subtype (Components.chain_of_mathlib_subnormal hH)
-  rw [map_subgroupOf_eq_of_le hHC, ← MonoidHom.range_eq_map, range_subtype] at h1
-  exact CFSG.ClassicalInvolution.commutator_zpowers_le_of_isSubnormal h1 hUC hCU hU hνH hν
-
 theorem centralizes_of_centralizes_commutator {U : Subgroup X} (hU : IsPGroup 2 U) {ν : X}
     (hν : Odd (orderOf ν)) (hνU : ν ∈ normalizer (U : Set X))
     (h : ∀ w ∈ ⁅U, zpowers ν⁆, w * ν = ν * w) : ∀ u ∈ U, ν * u = u * ν := by
@@ -340,7 +252,7 @@ theorem centralizes_of_centralizes_commutator {U : Subgroup X} (hU : IsPGroup 2 
     obtain ⟨k, hk⟩ := hU.exists_card_eq
     rw [Nat.card_zpowers, hk]
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hν)
-  have h1 := CFSG.ClassicalInvolution.commutator_le_commutator_commutator_of_coprime U
+  have h1 := LocalAnalysis.RankThreeUC.Section5.CharacteristicPrimeCoreDetectingAction.comm_le_comm_comm U
     (zpowers ν) hRW hcop
   have h2 : ⁅⁅U, zpowers ν⁆, zpowers ν⁆ = ⊥ := by
     rw [commutator_eq_bot_iff_le_centralizer]
@@ -416,8 +328,8 @@ theorem centralizes_pCore_of_centralizes_fixed {P : Subgroup X} (hPQ : P ≤ pCo
   have hP2 : IsPGroup 2 P := hQ2.to_le hPQ
   have hQn : (pCore 2 X).Normal := pCore_normal
   have h1 : ∀ u ∈ P, ν * u = u * ν := by
-    refine centralizes_of_axb (B := zpowers z) hP2 hν (mem_normalizer_of_normal hPn ν)
-      (fun b _ => mem_normalizer_of_normal hPn b) ?_ ?_ ?_
+    refine centralizes_of_axb (B := zpowers z) hP2 hν (normalizer_of_normal hPn ν)
+      (fun b _ => normalizer_of_normal hPn b) ?_ ?_ ?_
     · intro b hb
       have hb2 : b ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp
         ((orderOf_dvd_of_mem_zpowers hb).trans (orderOf_dvd_of_pow_eq_one hz))
@@ -427,10 +339,10 @@ theorem centralizes_pCore_of_centralizes_fixed {P : Subgroup X} (hPQ : P ≤ pCo
       exact ((show Commute ν z from hνz).zpow_right k).eq
     · intro v hv hvz
       exact hfix v hv (hvz z (mem_zpowers z))
-  refine centralizes_of_axb (B := P) hQ2 hν (mem_normalizer_of_normal hQn ν)
-    (fun b _ => mem_normalizer_of_normal hQn b) ?_ h1 ?_
+  refine centralizes_of_axb (B := P) hQ2 hν (normalizer_of_normal hQn ν)
+    (fun b _ => normalizer_of_normal hQn b) ?_ h1 ?_
   · intro b hb
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hP2 hb
+    obtain ⟨k, hk⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hP2 hb
     exact ⟨k, by rw [hk]; exact one_mem _⟩
   · intro v hv hvP
     exact h1 v (hPcen (mem_inf.mpr ⟨hv, mem_centralizer_iff.mpr fun b hb => (hvP b hb).symm⟩))
@@ -447,7 +359,7 @@ theorem oPrimeResidualOf_le_of_critical {P : Subgroup X} (hPQ : P ≤ pCore 2 X)
     mem_inf.mpr ⟨mul_mem (mul_mem hk (mem_inf.mp ht).1) (inv_mem hk),
       hPn.conj_mem t (mem_inf.mp ht).2 k⟩
   rcases central_or_le_of_normal_two hL inf_le_left hTn
-      (fun t ht => exists_pow_eq_one_of_isPGroup hP2 (mem_inf.mp ht).2) with hc | hc
+      (fun t ht => Quasithin.St84.Setup.exists_pow_two_of_mem hP2 (mem_inf.mp ht).2) with hc | hc
   · exfalso
     have hodd : ∀ ν ∈ L, Odd (orderOf ν) →
         ν ∈ centralizer (GH74.GLS.oPrimeResidualOf 2 L : Set X) := by
@@ -456,8 +368,8 @@ theorem oPrimeResidualOf_le_of_critical {P : Subgroup X} (hPQ : P ≤ pCore 2 X)
       have hU2 : IsPGroup 2 ↥(P ⊓ centralizer ({z} : Set X)) := hP2.to_le inf_le_left
       have hCU : centralizer ({z} : Set X) ≤
           normalizer ((P ⊓ centralizer ({z} : Set X) : Subgroup X) : Set X) := fun c hc' =>
-        mem_normalizer_inf (mem_normalizer_of_normal hPn c) (le_normalizer hc')
-      have hab := commutator_le_of_isSubnormal hL.1 hL.2.1 inf_le_right hCU hU2 hνL hν
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_of_normal hPn c) (le_normalizer hc')
+      have hab := F3L225.commutator_zpowers_le_of_isSubnormal hL.1 hL.2.1 inf_le_right hCU hU2 hνL hν
       have h1 : ∀ u ∈ P ⊓ centralizer ({z} : Set X), ν * u = u * ν :=
         centralizes_of_centralizes_commutator hU2 hν (hCU hνC) fun w hw =>
           hc w (mem_inf.mpr ⟨(mem_inf.mp (hab hw)).1, (mem_inf.mp (mem_inf.mp (hab hw)).2).1⟩)
@@ -469,7 +381,7 @@ theorem oPrimeResidualOf_le_of_critical {P : Subgroup X} (hPQ : P ≤ pCore 2 X)
       exact (h3 y (hL2 hy)).symm
     have hLc := F3L221.le_of_forall_odd hL hodd
     obtain ⟨a, ha, b, hb, hab⟩ := exists_commutator_eq hL hzL hz hzc hL2
-      fun u hu => exists_pow_eq_one_of_isPGroup hQ2 hu
+      fun u hu => Quasithin.St84.Setup.exists_pow_two_of_mem hQ2 hu
     have h1 : b * a = a * b := mem_centralizer_iff.mp (hLc (map_subtype_le _ ha)) b hb
     have h2 : z = 1 := by
       rw [← hab, ← h1]
@@ -483,7 +395,7 @@ theorem mem_commutator_of_le {P : Subgroup X} (hP2 : IsPGroup 2 P) {z : X} (hz :
     (hLP : GH74.GLS.oPrimeResidualOf 2 L ≤ P) : z ∈ ⁅P, P⁆ := by
   obtain ⟨a, ha, b, hb, hab⟩ := exists_commutator_eq hL hzL hz
     (fun l hl => mem_centralizer_singleton_iff.mp (hL.1 hl)) hLP
-    fun u hu => exists_pow_eq_one_of_isPGroup hP2 hu
+    fun u hu => Quasithin.St84.Setup.exists_pow_two_of_mem hP2 hu
   rw [← hab]
   exact commutator_mem_commutator (hLP ha) (hLP hb)
 
@@ -491,9 +403,9 @@ theorem centralizes_of_inf_central {z : X} {M Z : Subgroup X}
     (hM : IsSolvableTwoComponentIn M (centralizer {z})) (hZn : Z.Normal) (hZ2 : IsPGroup 2 Z)
     (hZC : Z ≤ centralizer {z}) (hc : ∀ t ∈ M ⊓ Z, ∀ k ∈ M, t * k = k * t) {ν : X}
     (hνM : ν ∈ M) (hν : Odd (orderOf ν)) : ∀ u ∈ Z, ν * u = u * ν := by
-  have hab := commutator_le_of_isSubnormal hM.1 hM.2.1 hZC
-    (fun c _ => mem_normalizer_of_normal hZn c) hZ2 hνM hν
-  exact centralizes_of_centralizes_commutator hZ2 hν (mem_normalizer_of_normal hZn ν)
+  have hab := F3L225.commutator_zpowers_le_of_isSubnormal hM.1 hM.2.1 hZC
+    (fun c _ => normalizer_of_normal hZn c) hZ2 hνM hν
+  exact centralizes_of_centralizes_commutator hZ2 hν (normalizer_of_normal hZn ν)
     fun w hw => hc w (hab hw) ν hνM
 
 theorem mem_centralizer_commutator_of_le {z : X} {M P : Subgroup X}
@@ -501,12 +413,12 @@ theorem mem_centralizer_commutator_of_le {z : X} {M P : Subgroup X}
     (hPC : P ≤ centralizer {z}) (hc : GH74.GLS.oPrimeResidualOf 2 M ≤ centralizer (P : Set X))
     {ν : X} (hνM : ν ∈ M) (hν : Odd (orderOf ν)) :
     ν ∈ centralizer ((⁅P, P⁆ : Subgroup X) : Set X) := by
-  have hab := commutator_le_of_isSubnormal hM.1 hM.2.1 hPC
-    (fun c _ => mem_normalizer_of_normal hPn c) hP2 hνM hν
+  have hab := F3L225.commutator_zpowers_le_of_isSubnormal hM.1 hM.2.1 hPC
+    (fun c _ => normalizer_of_normal hPn c) hP2 hνM hν
   have h1 : ⁅P, zpowers ν⁆ ≤ centralizer (P : Set X) := by
     intro w hw
     obtain ⟨hwM, hwP⟩ := mem_inf.mp (hab hw)
-    obtain ⟨n, hn⟩ := exists_pow_eq_one_of_isPGroup hP2 hwP
+    obtain ⟨n, hn⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hP2 hwP
     exact hc (mem_oPrimeResidualOf_of_pow (x := ⟨w, hwM⟩) (m := n)
       (Subtype.ext (by simpa using hn)))
   have h2 : ⁅⁅P, P⁆, zpowers ν⁆ = ⊥ := by
@@ -540,7 +452,7 @@ theorem isSubnormal_of_oPrimeResidualOf_le_pCore {z : X} (hz : orderOf z = 2) {L
       mem_inf.mpr ⟨mul_mem (mul_mem hk (mem_inf.mp ht).1) (inv_mem hk),
         hZn.conj_mem t (mem_inf.mp ht).2 k⟩
     rcases central_or_le_of_normal_two hM inf_le_left hMn
-        (fun t ht => exists_pow_eq_one_of_isPGroup hZ2 (mem_inf.mp ht).2) with hc | hc
+        (fun t ht => Quasithin.St84.Setup.exists_pow_two_of_mem hZ2 (mem_inf.mp ht).2) with hc | hc
     · have h1 := centralizes_of_inf_central hM hZn hZ2 (inf_le_left.trans hPC) hc hνM hν
       rw [mem_centralizer_iff]
       intro y hy
@@ -551,7 +463,7 @@ theorem isSubnormal_of_oPrimeResidualOf_le_pCore {z : X} (hz : orderOf z = 2) {L
   have hNC : centralizer ((⁅P, P⁆ : Subgroup X) : Set X) ≤ centralizer ({z} : Set X) := fun g hg =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hg z hzPP).symm
   have hNn : (centralizer ((⁅P, P⁆ : Subgroup X) : Set X)).Normal := inferInstance
-  exact Subgroup.IsSubnormal.trans hMN (isSubnormal_subgroupOf_of_le hNC hM.2.1)
+  exact Subgroup.IsSubnormal.trans hMN (isSubnormal_subgroupOf_mono hNC hM.2.1)
     hNn.isSubnormal
 
 end CFSG.ComponentClassification.HarrisLit.T1.F3L226S

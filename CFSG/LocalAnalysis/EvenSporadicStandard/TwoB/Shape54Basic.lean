@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.K54Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,7 +23,7 @@ theorem Level55.false_of_invariant_sup_zpowers (d : Level55 G t z) {y : G}
   have hWY : pair z t ⊔ zpowers y ≤ O2In (centPair z t) :=
     sup_le d.pair_le_O2K (zpowers_le.2 hyY)
   rcases d.irred _ le_sup_left hWY hWinv with h | h
-  · exact hyp (h ▸ mem_sup_right (mem_zpowers y))
+  · exact hyp (h ▸ Subgroup.mem_sup_right (mem_zpowers y))
   · obtain ⟨a, ha, b, hb, hab⟩ := d.exists_noncomm_O2K
     have hcen : pair z t ≤ centralizer ((zpowers y : Subgroup G) : Set G) := by
       intro p hp
@@ -89,12 +92,12 @@ theorem Level55.mem_O2K_of_comm_mem_zpowers (d : Level55 G t z) {k : G}
   obtain ⟨y, hyY, hyp⟩ := d.exists_mem_O2K_not_mem_pair
   refine d.false_of_invariant_sup_zpowers hyY hyp fun k' hk' => ?_
   have hk'N : k' ∈ N := by rw [hNeq]; exact hk'
-  refine conj_mem_sup_of_conj_mem (fun a ha => mem_sup_left (d.conj_pair hk' a ha))
+  refine conj_mem_sup_of_conj_mem (fun a ha => Subgroup.mem_sup_left (d.conj_pair hk' a ha))
     (conj_mem_zpowers_of_conj_mem ?_)
   have hc := hk'N.2 y hyY
   have e : k' * y * k'⁻¹ = (k' * y * k'⁻¹ * y⁻¹) * y := by group
   rw [e]
-  exact Subgroup.mul_mem_sup (mem_sup_left hc) (mem_zpowers y)
+  exact Subgroup.mul_mem_sup (Subgroup.mem_sup_left hc) (mem_zpowers y)
 
 end Certified
 

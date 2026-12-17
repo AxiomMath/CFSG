@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux10
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux6
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -74,9 +75,9 @@ theorem cyc_of_quotient {p : ℕ} {A X V V₁ : Subgroup Γ} (hA : IsElemAbelian
   obtain ⟨y, hyA, rfl⟩ := (mem_qimg_iff V A d').mp hd'A
   have hyD : (y : Γ) ∈ D := ⟨hyA, mem_qpre_iff.mpr ⟨y.2, hd'⟩⟩
   have hcomm : ∀ x ∈ D ⊓ sectionCentralizer V M, ∀ z ∈ Subgroup.zpowers n, Commute x z :=
-    fun x hx z hz => commute_of_mem hA.1 (hDA (Subgroup.mem_inf.mp hx).1)
+    fun x hx z hz => commute_of_mem_comm hA.1 (hDA (Subgroup.mem_inf.mp hx).1)
       ((Subgroup.zpowers_le.mpr (hDA hnD)) hz)
-  obtain ⟨c, hc, zz, hzz, hczz⟩ := (mem_sup_iff_of_commute hcomm).mp (hn hyD)
+  obtain ⟨c, hc, zz, hzz, hczz⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp (hn hyD)
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hzz
   obtain ⟨hcD, hcS⟩ := Subgroup.mem_inf.mp hc
   have hcA : c ∈ A := hDA hcD

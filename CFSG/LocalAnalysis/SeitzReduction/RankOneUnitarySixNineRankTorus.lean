@@ -282,7 +282,7 @@ theorem eq_or_eq_of_stable_two (hU : U3U1Data G L f t T R₂ U₁)
     {Y : Subgroup G} (hXY : szT₁ L T ⊔ R₂ ≤ Y) (hYU : Y ≤ U₁)
     (hPY : ∀ g ∈ P, g ∈ normalizer (Y : Set G)) : Y = szT₁ L T ⊔ R₂ ∨ Y = U₁ := by
   have htt : t * t = 1 := by rw [← sq, hR.t_sq]
-  have hT₁U : ∀ w ∈ szT₁ L T, w ∈ U₁ := fun w hw => hU.le (mem_sup_left hw)
+  have hT₁U : ∀ w ∈ szT₁ L T, w ∈ U₁ := fun w hw => hU.le (Subgroup.mem_sup_left hw)
   have hNR : ∀ g ∈ U₁, g ∈ normalizer (R₂ : Set G) := fun g hg =>
     centralizer_le_normalizer _ (hU.le_centralizer hg)
   have hconj : ∀ g ∈ U₁, ∀ r ∈ R₂, g * r * g⁻¹ ∈ R₂ := fun g hg r hr =>
@@ -380,7 +380,7 @@ theorem mem_of_fixedPointFree (hU : U3U1Data G L f t T R₂ U₁)
   have hsup : ∀ b ∈ szT₁ L T ⊔ R₂, ε * b * ε⁻¹ * b⁻¹ ∈ R₂ → b ∈ R₂ := by
     intro b hb hεb
     obtain ⟨w, hw, r, hr, rfl⟩ := hR.mem_sup_iff.mp hb
-    have hwU : w ∈ U₁ := hU.le (mem_sup_left hw)
+    have hwU : w ∈ U₁ := hU.le (Subgroup.mem_sup_left hw)
     have hwR : w ∈ normalizer (R₂ : Set G) := centralizer_le_normalizer _ (hU.le_centralizer hwU)
     have e : ε * (w * r) * ε⁻¹ * (w * r)⁻¹ =
         (ε * w * ε⁻¹ * w⁻¹) * (w * ((ε * r * ε⁻¹) * r⁻¹) * w⁻¹) := by group

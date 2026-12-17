@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S38OffIV
 public import CFSG.Quasithin.MS93.S4AH1
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -152,24 +153,6 @@ theorem exists_of_mem_sup (hZn : Z ≤ Subgroup.normalizer (U : Set G)) {w : G} 
   exact ⟨u, hu, by rw [mul_inv_cancel_right]; exact hz⟩
 
 end UPart
-
-theorem mem_or_mul_inv_mem {H K : Subgroup G} (h2 : H.relIndex K = 2) {x : G} (hxK : x ∈ K)
-    (hxH : x ∉ H) {y : G} (hyK : y ∈ K) : y ∈ H ∨ y * x⁻¹ ∈ H := by
-  obtain ⟨a, -, ha⟩ := Subgroup.relIndex_eq_two_iff.mp h2
-  by_cases hyH : y ∈ H
-  · exact Or.inl hyH
-  · right
-    have hxa : x * a ∈ H := by
-      rcases ha x hxK with ⟨h1, -⟩ | ⟨h1, -⟩
-      · exact h1
-      · exact absurd h1 hxH
-    have hya : y * a ∈ H := by
-      rcases ha y hyK with ⟨h1, -⟩ | ⟨h1, -⟩
-      · exact h1
-      · exact absurd h1 hyH
-    have e : y * a * (x * a)⁻¹ = y * x⁻¹ := by group
-    rw [← e]
-    exact H.mul_mem hya (H.inv_mem hxa)
 
 section Rho
 
@@ -327,10 +310,6 @@ theorem odd_smul_eq {m : ℕ} (hm : Odd m) (v : Fin 3 → ZMod 2) : m • v = v 
   rw [add_smul, one_smul, mul_comm, mul_smul, two_smul, CharTwo.add_self_eq_zero, smul_zero,
     zero_add]
 
-theorem zmod_two_units (u : (ZMod 2)ˣ) : (u : ZMod 2) = 1 := by
-  revert u
-  decide
-
 section Ker
 
 variable [Finite G] {M T L : Subgroup G} {α : ↥L →* ↥(StatedSL 3 (ZMod 2))}
@@ -338,14 +317,14 @@ variable [Finite G] {M T L : Subgroup G} {α : ↥L →* ↥(StatedSL 3 (ZMod 2)
 theorem rhoOf_eq_one_of_mem_pCoreOf (h : PUHyp M T L) (N : NatSec L (Uq M T L) ⊥ α false)
     (hMU : M ≤ Subgroup.normalizer (Uq M T L : Set G)) {q : G} (hq : q ∈ pCoreOf 2 M) :
     rhoOf (rhoU N hMU) q = 1 := by
-  rw [rhoOf_of_mem (pCoreOf_le' M hq)]
+  rw [rhoOf_of_mem (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq)]
   apply Units.ext
   apply Matrix.mulVec_injective
   funext v
   obtain ⟨u, hu, rfl⟩ := N.exists_coord_eq v
   rw [← coord_conj_rhoU N hMU _ hu, Units.val_one, Matrix.one_mulVec]
   show N.coord (q * u * q⁻¹) = N.coord u
-  rw [OffIV.commute_of_mem_pCoreOf hq (h.Uq_le_Xq hu), mul_inv_cancel_right]
+  rw [S33.pCoreOf_comm_xq hq (h.Uq_le_Xq hu), mul_inv_cancel_right]
 
 omit [Finite G] in
 theorem conj_eq_of_rhoOf_eq_one (N : NatSec L (Uq M T L) ⊥ α false)
@@ -473,7 +452,7 @@ theorem mem_Z0q_of_commutator_mem (h : PUHyp M T L) (hZ0 : Z0q M T = Zq M L ⊔ 
         (by rw [rhoOf_pow hd, hd1, one_pow])
     have hcm : c (d ^ m) = 0 := by
       show N.coord (uPart (Zq M L) (Uq M T L) (d ^ m * x * (d ^ m)⁻¹ * x⁻¹)) = 0
-      rw [OffIV.commute_of_mem_pCoreOf hdmQ hxX, mul_inv_cancel_right, mul_inv_cancel,
+      rw [S33.pCoreOf_comm_xq hdmQ hxX, mul_inv_cancel_right, mul_inv_cancel,
         uPart_of_mem_Z hZU (Subgroup.one_mem _), N.coord_one]
     rw [← odd_smul_eq hm (c d), ← hpow d hd hd1 m, hcm]
   have hfac : ∀ g ∈ M, ∀ g' ∈ M, rhoOf r g = rhoOf r g' → c g' = c g := by

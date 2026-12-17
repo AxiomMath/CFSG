@@ -17,26 +17,6 @@ open Subgroup Module CFSG.LargeExtraspecial
 open CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.Dict
 open CFSG.LieType.Multipliers.U43 (X₀)
 
-theorem eq_or_eq_inv_of_mem_zpowers {H : Type*} [Group H] {θ y : H} (hθ3 : θ ^ 3 = 1)
-    (hy : y ∈ zpowers θ) (hy1 : y ≠ 1) : y = θ ∨ y = θ⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h3 : θ ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact hθ3
-  have hk : θ ^ k = θ ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with h | h | h
-  · exact absurd (by rw [hk, h, zpow_zero]) hy1
-  · left
-    rw [hk, h, zpow_one]
-  · right
-    rw [hk, h]
-    refine eq_inv_of_mul_eq_one_left ?_
-    rw [← zpow_add_one]
-    exact h3
-
 theorem center_map_map_subtype {A B : Type*} [Group A] [Group B] {f : A →* B}
     (hf : Function.Injective f) (H : Subgroup A) :
     (center (H.map f)).map (H.map f).subtype = ((center H).map H.subtype).map f := by
@@ -165,7 +145,7 @@ theorem exists_isometry_map_eq_M0 (S : Setting G) (hw : S.width = 6) (E : Subgro
       apply hθ1
       rw [mul_inv_eq_one, mul_eq_left] at h
       exact h
-    rcases eq_or_eq_inv_of_mem_zpowers hθ3 hmem hne with h | h
+    rcases eq_or_eq_inv_of_mem_zpowers_of_pow_three hθ3 hmem hne with h | h
     · exact Or.inl (by simpa using congrArg (fun x : S.Mbar => (x : S.O)) h)
     · exact Or.inr (by simpa using congrArg (fun x : S.Mbar => (x : S.O)) h)
   have hXg : (⊤ : Subgroup S.Mbar).map (kappa S φ₀) ≤ gammaU := by

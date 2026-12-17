@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.VolIC113d1
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.Quasithin.H13.VolI
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique Equiv
 open CFSG.LocalAnalysis.ComponentInitial
   (unique_field_nine_projective_linear_alternating_six_isomorphism)
-
-theorem card_sl2_nine :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 2)) = 720 := by
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
-    GaloisField.card 3 2 (by norm_num)]
-  norm_num
 
 theorem exists_sl2_nine_alt6 :
     ∃ ψ : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 2) →* alternatingGroup (Fin 6),
@@ -94,7 +89,7 @@ theorem pCoreOf_le_centralizer_of_alt6 (hL : IsShort2 L) (hT : IsSylowTwoOf T (L
   rw [Subgroup.mem_centralizer_iff]
   intro n hn
   have hnQ : n ∈ blockQ L := hn
-  have hnL : n ∈ L := C1.blockQ_le L hnQ
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hnQ
   have hU : ∀ u ∈ blockU L, u * q = q * u := fun u hu =>
     (pCoreOf_comm_blockU hL hT hTN hq hu).symm
   interval_cases j

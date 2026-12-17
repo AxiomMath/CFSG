@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeR
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.Walter.Ree.Model.PSL2
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 

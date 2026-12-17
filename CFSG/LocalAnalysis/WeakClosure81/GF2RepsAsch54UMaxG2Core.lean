@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512WrAbs
 import CFSG.GroupTheory.CoprimeActionSupport.NormalPSubgroupMeetsCenter
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205GRow
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -24,7 +25,7 @@ variable {Y : Type} [Group Y]
 private theorem g2Core_exists_inv {E : Subgroup Y} {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hE : LieModel ↥E .G2 0 r 1) : ∃ x ∈ E, x * x = 1 ∧ x ≠ 1 := by
   obtain ⟨F, _, _, hcard, ⟨φ⟩⟩ := CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.exists_equiv_of_lieModel hE
-  have hchar : ringChar F ≠ 2 := CFSG.RankThree.PartOne.ringChar_ne_two_of_odd_card
+  have hchar : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card
     (CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.odd_card_of_model hr hr2 hcard)
   have ho := orderOf_z₀ hchar
   have h1 : z₀ F * z₀ F = 1 := by
@@ -91,20 +92,6 @@ private theorem g2Core_exists_central_inv [Finite Y] {T E : Subgroup Y} [E.Norma
     rw [mem_centralizer_singleton_iff]
     exact (Commute.pow_right (hkc t ht : Commute t (k : Y)) (2 ^ n)).eq
 
-private theorem g2Core_mem_normalizer {V : Subgroup Y} {c : Y}
-    (hmap : V.map (MulAut.conj c).toMonoidHom = V) : c ∈ normalizer (V : Set Y) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hmap]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hmap] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by simpa [MulAut.conj_apply] using hyx
-    rwa [← this]
-
 theorem eq_top_of_gen
     [Finite Y] {E T : Subgroup Y} {r : ℕ}
     (hEn : E.Normal) (hr : r.Prime) (hr2 : r ≠ 2) (hE : LieModel ↥E .G2 0 r 1)
@@ -161,7 +148,7 @@ theorem eq_top_of_gen
     (mem_centralizer_singleton_iff.1 (sqCent_le_centralizer E z hu)).symm
   have hsqV : ∀ g ∈ zpowers z ⊔ zpowers u, g * g = 1 := by
     intro g hg
-    rcases mem_sup_zpowers hz2 hu2 hzu hg with h | h | h | h <;> rw [h]
+    rcases GH74.GLS.Stage2.Local.P27.mem_sup_zpowers_invol hz2 hu2 hzu hg with h | h | h | h <;> rw [h]
     · exact one_mul 1
     · exact hz2
     · exact hu2
@@ -174,7 +161,7 @@ theorem eq_top_of_gen
     exact hsqV g g.2)⟩
   have hVE : zpowers z ⊔ zpowers u ≤ E := sup_le (zpowers_le.2 hzE) (zpowers_le.2 huE)
   have hV1 : zpowers z ⊔ zpowers u ≠ ⊥ := fun h => hz1 (by
-    have : z ∈ zpowers z ⊔ zpowers u := mem_sup_left (mem_zpowers z)
+    have : z ∈ zpowers z ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers z)
     rwa [h, mem_bot] at this)
   have hNV : normalizer ((zpowers z ⊔ zpowers u : Subgroup Y) : Set Y) ≤ M :=
     hNVM z hzE hz2 hz1 hTz u hu hu2 huz hTV
@@ -191,15 +178,15 @@ theorem eq_top_of_gen
     (hJ.not_mem_zpowers hu2 huz)
   have hcu' : c * u * c⁻¹ = u := by rw [hcu]; group
   have hcV : c ∈ normalizer ((zpowers z ⊔ zpowers u : Subgroup Y) : Set Y) := by
-    refine g2Core_mem_normalizer ?_
+    refine mem_normalizer_of_map_conj_eq_self ?_
     rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers,
       MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.conj_apply, hcz, hcu']
     apply le_antisymm
-    · exact sup_le (zpowers_le.2 (mul_mem (mem_sup_left (mem_zpowers z))
-        (mem_sup_right (mem_zpowers u)))) le_sup_right
+    · exact sup_le (zpowers_le.2 (mul_mem (Subgroup.mem_sup_left (mem_zpowers z))
+        (Subgroup.mem_sup_right (mem_zpowers u)))) le_sup_right
     · refine sup_le (zpowers_le.2 ?_) le_sup_right
       have h1 : z * u * u ∈ zpowers (z * u) ⊔ zpowers u :=
-        mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers u))
+        mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers u))
       rwa [mul_assoc, hu2, mul_one] at h1
   have hcM : c ∈ M := hNV hcV
   have hzu' : c⁻¹ * (z * u) * c = z := by rw [← hcz]; group
@@ -216,7 +203,7 @@ theorem eq_top_of_gen
     rw [h2]
     exact mul_mem (mul_mem hcM (hCz h1)) (inv_mem hcM)
   have hzu2 : z * u * (z * u) = 1 :=
-    hsqV _ (mul_mem (mem_sup_left (mem_zpowers z)) (mem_sup_right (mem_zpowers u)))
+    hsqV _ (mul_mem (Subgroup.mem_sup_left (mem_zpowers z)) (Subgroup.mem_sup_right (mem_zpowers u)))
   have hzu1 : z * u ≠ 1 := by
     intro h
     apply huz

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoEndNode
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,14 +102,14 @@ theorem largeEvenLayer_centralizer_eq_map_conj {t : G} (g : G) {D : Subgroup G}
     group
   have hC : Subgroup.centralizer ({t} : Set G) =
       (Subgroup.centralizer ({g * t * g⁻¹} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [TableBSymp.map_centralizer_singleton, ht]
+    rw [map_centralizer_singleton_eq, ht]
   rw [hC, largeEvenLayer_map_of_injective _ (MulAut.conj g⁻¹).injective, hlay]
 
 theorem prime_mul_card_le_of_lt [Finite G] {p : ℕ} [Fact p.Prime] {A As : Subgroup G}
     (hA : IsElemAbelian p A) (hAs : IsElemAbelian p As) (hAAs : A < As) :
     p * Nat.card A ≤ Nat.card As := by
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hAs)
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hA)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAs)
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   have hp1 : 0 < p := (Fact.out : p.Prime).pos
   have ham : a < m := by
     by_contra h
@@ -153,7 +154,7 @@ theorem ggEndNodeRootEltBigAs_of_rootFusion [Finite G] {r : ℕ} {J D : Subgroup
   have hX := TableBExcTwo.card_zpowers_conj_eq_three hA htA ht1 g
   obtain ⟨hcenX, hXD, hfac⟩ :=
     hcen (Subgroup.zpowers (g * t * g⁻¹)) (Subgroup.zpowers_le.mpr hg) hX inferInstance
-  rw [TableBExcTwo.centralizer_zpowers_eq] at hcenX hfac
+  rw [centralizer_zpowers'] at hcenX hfac
   have hend := TableBExcTwo.endNodeAt_of_conj_centralizer hA htA ht1 g hcenX hXD hD hZ
   have hlay := largeEvenLayer_centralizer_eq_map_conj g hcenX hXD hD
   have hx3 : (g * t * g⁻¹) ^ 3 = 1 := by
@@ -204,29 +205,6 @@ section Inner
 
 variable
   {τ : Tag} {K : Type} [Field K]
-
-theorem mem_range_conj_adjoint_E7_E8 (hτ : τ = .E7 ∨ τ = .E8) (hK : Nat.card K = 2)
-    (φ : MulAut (adjointGroup τ K)) :
-    φ ∈ (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)).range := by
-  obtain ⟨-, Θ, -, -, hker, -⟩ :=
-    CFSG.LieType.Chevalley.even_E7_E8_exact_inner_field_automorphism_normal_form (f := 1) le_rfl
-      K (by rw [hK]; norm_num) τ hτ
-  rw [← hker, MonoidHom.mem_ker]
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  have h01 : ∀ c : K, c = 0 ∨ c = 1 := by
-    intro c
-    by_cases hc : c = 0
-    · exact Or.inl hc
-    · right
-      have h := FiniteField.pow_card_sub_one_eq_one c hc
-      rw [← Nat.card_eq_fintype_card, hK] at h
-      simpa using h
-  refine RingEquiv.ext fun c => ?_
-  show (Θ φ) c = c
-  rcases h01 c with rfl | rfl
-  · exact map_zero _
-  · exact map_one _
 
 theorem ggOutdiagPrime_recipe_E7_E8 [Finite K] (hτ : τ = .E7 ∨ τ = .E8) (hK : Nat.card K = 2)
     (p : ℕ) : GGOutdiagPrime p (TableBExc.RecipeGroup τ K) Set.univ := by

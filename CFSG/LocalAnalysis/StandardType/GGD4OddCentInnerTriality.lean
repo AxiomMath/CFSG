@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentInnerToralCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -59,7 +61,7 @@ theorem exists_triality_centralizing_of_model
   have hγ : ∀ x, γ x = h * theta (h⁻¹ * x * h) * h⁻¹ := fun x => by
     simp [hγdef, MulAut.conj_apply]
   refine ⟨γ, ⟨h * theta h⁻¹, 1, ?_⟩, ?_, ?_, ?_⟩
-  · rw [hγdef, map_one, mul_one, pow_one, mul_assoc, mulAut_mul_conj', ← mul_assoc, ← map_mul]
+  · rw [hγdef, map_one, mul_one, pow_one, mul_assoc, aut_mul_conj, ← mul_assoc, ← map_mul]
   · rw [hγdef, map_inv, conj_pow, theta_cube, mul_one, mul_inv_cancel]
   · intro y hy
     rw [centDer_conj_eq] at hy

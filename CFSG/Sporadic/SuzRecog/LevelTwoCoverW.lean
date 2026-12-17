@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Sporadic.SuzRecog.LevelTwoGroups
-public import Certificates.Certificate15116
+import Certificates.Kernel.Sporadic.OddCore.SuzWF
+public import CFSG.Sporadic.SuzRecog.LevelTwoCoverWCheck
 
 public noncomputable section
 
@@ -12,13 +13,10 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Sporadi
 
 @[expose] def wC : Equiv.Perm (Fin 1782) := invInnerGen 1 3 * invInnerGen 1 6
 
-theorem invInnerGenArrs_one_size : (invInnerGenArrs 1).size = 10 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
-
 theorem rep_innerGen_one {j : ℕ} (hj : j < 10) :
     Rep 1782 (invInnerGenArrs 1)[j]! (invInnerGen 1 j) ∧
       Rep 1782 (invCand 1782 (invInnerGenArrs 1)[j]!) (invInnerGen 1 j)⁻¹ := by
-  have hj' : j < (invInnerGenArrs 1).size := by rw [invInnerGenArrs_one_size]; exact hj
+  have hj' : j < (invInnerGenArrs 1).size := by rw [CFSG.ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size]; exact hj
   have hk : invInnerStart 1 + j < invRunCount 1 := by
     have : j < invInnerGenCounts.getD 1 0 := by simpa [invInnerGenArrs] using hj'
     have h2 := invRunCount_ge 1
@@ -32,7 +30,7 @@ theorem innerGen_one_mem {j : ℕ} (hj : j < 10) :
     invInnerGen 1 j ∈ invE 1 := by
   have hj' : j < (invInnerChain 1).originalCount := by
     show j < (invInnerGenArrs 1).size
-    rw [invInnerGenArrs_one_size]
+    rw [CFSG.ComponentClassification.AS81.SuzB0.invInnerGenArrs_one_size]
     exact hj
   have hrep := (invInnerChain_arrays (by norm_num : 1 < 4)).orig ⟨j, hj'⟩
   rw [(rep_innerGen_one hj).1.unique hrep]
@@ -51,6 +49,6 @@ theorem w_eq_conj :
     convert this using 1
     unfold wC
     group
-  exact eq_of_eqA (rep_compA rep_t1 (rep_aP p1_lt_2835)) hc Certificates.certificate15116
+  exact eq_of_eqA (rep_compA rep_t1 (rep_aP p1_lt_2835)) hc CertificateChecks.KernelSpor.SuzWF.facts15116
 
 end CFSG.Sporadic.SuzRecog.LevelTwo

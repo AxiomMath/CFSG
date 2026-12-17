@@ -73,7 +73,7 @@ theorem famF_twistedG2 :
       refine mem_inf.2 ⟨hθΓ x, mem_centralizer_singleton_iff.2 ?_⟩
       change θ x * t = t * θ x
       rw [← hθz, ← map_mul, ← map_mul, mem_centralizer_singleton_iff.1 hx]
-    obtain ⟨k, ℓ, hℓ, hxe⟩ := exists_zpow_mul_of_mem_sup hcomm hxC
+    obtain ⟨k, ℓ, hℓ, hxe⟩ := AGLEmbeddingD2.Wilson.Coordinator.exists_zpow_mul_of_mem_sup hcomm hxC
     have hℓN : z ^ (-k) * x ∈ N := by
       show θ (z ^ (-k) * x) ∈ ψ.range
       rw [map_mul, map_zpow, hθz, hxe, ← mul_assoc, ← zpow_add, neg_add_cancel, zpow_zero,
@@ -81,7 +81,7 @@ theorem famF_twistedG2 :
       exact hℓ
     have hx' : x = z ^ k * (z ^ (-k) * x) := by group
     rw [hx']
-    exact mul_mem (mem_sup_left (zpow_mem (mem_zpowers z) k)) (mem_sup_right hℓN)
+    exact mul_mem (Subgroup.mem_sup_left (zpow_mem (mem_zpowers z) k)) (Subgroup.mem_sup_right hℓN)
   let eNL : N ≃* ψ.range :=
     (N.equivMapOfInjective θ hθ).trans (MulEquiv.subgroupCongr (map_comap_eq_self hLθ))
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=

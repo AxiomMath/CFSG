@@ -11,14 +11,12 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.WordSubgroupRel
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LieType.Multipliers.U42Bridge
 public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
@@ -29,7 +27,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzu
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -39,7 +36,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
@@ -49,7 +45,6 @@ public import CFSG.Monster.B.Classical.PlaneAut
 public import CFSG.Monster.B.TwoA.Amalgam.Data
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import CFSG.Monster.B.TwoA.Unitary.LinThree
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.LocalRank.SelectorCases
@@ -62,37 +57,22 @@ public import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Presentation.Common
 public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.Walter.Defs
 public import CFSG.YGroups.Y322Central
-public import Certificates.Certificate1
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -102,6 +82,19 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -118,7 +111,7 @@ theorem pow_le_card_torusSU [Finite K] {p : ℕ} (hp : p.Prime) (hrK : p ∣ Nat
     p ^ m ≤ Nat.card (torusSU p (m + 1) K) := by
   classical
   let μ := rootsOfUnity p K
-  have hμ : Nat.card μ = p := CFSG.RankThree.PartTwo.Census.card_rootsOfUnity_of_dvd hp hrK
+  have hμ : Nat.card μ = p := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hp hrK
   let d : (Fin m → μ) → (Fin (m + 1) → Kˣ) := fun t =>
     Fin.snoc (α := fun _ => Kˣ) (fun j => ((t j : μ) : Kˣ)) (∏ j : Fin m, ((t j : μ) : Kˣ))⁻¹
   have hd1 : ∀ t j, d t (Fin.castSucc j) = ((t j : μ) : Kˣ) := fun t j => by
@@ -208,7 +201,7 @@ theorem false_of_unitary_diag (hp : p.Prime) (hn : 4 ≤ n) (hf : 1 ≤ f)
       Ē ≤ F → F ≤ Ē ⊔ Subgroup.center Q) : False := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   have hfinK : Finite K := hU.finite
   obtain ⟨E₀, hE₀, hE₀card, hE₀map⟩ := exists_lift_elementaryAbelian π hp hker Ē
     (fun y _ => hπ y) hcard
@@ -389,23 +382,14 @@ section Unitary
 
 variable {K : Type} [Field K] [Finite K] {p f n : ℕ}
 
-theorem not_dvd_two_pow_add_one_of_dvd_sub_one (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ∣ 2 ^ f - 1) : ¬ p ∣ 2 ^ f + 1 := by
-  intro h'
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h2 : p ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub h' h
-  have h3 : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by omega
-  rw [h3] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-
 theorem card_dvd_eight_of_unitary {Y : Type} [Group Y] (hp : p.Prime) (hp2 : p ≠ 2) (hn1 : 1 ≤ n)
     (hn : n ≤ 5) (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) (hpq : p ∣ 2 ^ f - 1)
     (e : Y ≃* StatedProj (StatedSU n (2 ^ f) K)) {E : Subgroup Y} (hE : IsElementaryAbelian p E) :
     Nat.card E.normalizerMonoidHom.range ∣ 8 := by
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf
   have hchar : CharP K 2 := hU.charP
   have hpd : ¬ p ∣ Nat.gcd n (2 ^ f + 1) := fun hd =>
-    not_dvd_two_pow_add_one_of_dvd_sub_one hp hp2 hpq (hd.trans (Nat.gcd_dvd_right _ _))
+    not_dvd_two_pow_add_one_of_dvd_sub hp hp2 hpq (hd.trans (Nat.gcd_dvd_right _ _))
   have hpK : (p : K) ≠ 0 := by
     intro h0
     have := (CharP.cast_eq_zero_iff K 2 p).1 h0
@@ -455,7 +439,7 @@ variable {p g : ℕ} {Q : Type} [Group Q] [Finite Q] {Ē : Subgroup Q}
 theorem Row8Conf.two_le_pRank (h : Row8Conf p g Q Ē) :
     2 ≤ CFSG.pRank p (Q ⧸ Subgroup.center Q) := by
   obtain ⟨A, hA, hcard⟩ := h.exists_image
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card h.prime.one_lt A hA hcard
+  exact le_pRank_of_elementaryAbelian h.prime.one_lt A hA hcard
 
 end Conf
 

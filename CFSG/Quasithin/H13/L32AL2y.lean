@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL2x
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,7 +26,7 @@ theorem eq_utS_of_pow [Finite F] (h4 : Nat.card F = 4) {g : SpecialLinearGroup (
   rw [← map_pow, hk, map_one, Units.val_one, Matrix.one_apply_eq] at h1
   have h00 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := eq_one_of_pow_two_pow h4 h1.symm
   have h11 : (g : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    have := sl_ut_det hg
+    have := upper_det hg
     rwa [h00, one_mul] at this
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_utS, h00, h11, hg]
@@ -117,8 +118,8 @@ theorem sZero_le (C : L2Cfg F Hs Ts Ls Rs O Vs t a) : sZero ≤ Ls := by
 theorem exists_diag (C : L2Cfg F Hs Ts Ls Rs O Vs t a) :
     ∃ (α : F) (hα : α ≠ 0), α * α ≠ 1 ∧ rho (diagS α hα, diagS α hα) ∈ Ls := by
   obtain ⟨g, h, hg, hh, hy, hgh, hαα⟩ := C.exists_y
-  have hdet := sl_ut_det hg
-  have hdet' := sl_ut_det hh
+  have hdet := upper_det hg
+  have hdet' := upper_det hh
   obtain ⟨α, hα⟩ : ∃ α : F, α = (g : Matrix (Fin 2) (Fin 2) F) 0 0 := ⟨_, rfl⟩
   rw [← hα] at hdet hαα hgh
   rw [← hgh] at hdet'

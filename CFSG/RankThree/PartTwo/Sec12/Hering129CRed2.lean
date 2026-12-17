@@ -14,6 +14,12 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.Sec12.Hering129Defs
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.RankThree.PartTwo.KFacts.K71Coprime
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +44,7 @@ omit [Finite G] in
 theorem resI_le_L (L : Subgroup G) (b : G) : resI L b ≤ L := (resI_le_inf L b).trans inf_le_left
 
 theorem isPerfect_resI (L : Subgroup G) (b : G) : Group.IsPerfect (resI L b) :=
-  Sec6.isPerfect_inSubgroup_perfectResidual _
+  PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
 
 theorem le_normalizer_resI (L : Subgroup G) (b : G) :
     L ⊓ Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (resI L b : Set G) :=
@@ -293,13 +299,9 @@ theorem barK_zpow (hx : x ∈ K) (k : ℤ) :
   rw [← map_zpow]
   rfl
 
-theorem three_not_dvd_card_theta (K : Subgroup G) :
-    ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 ↥K) :=
-  three_not_dvd_card_aschbacherSolvableCore
-
 theorem orderOf_barK_eq_three (hx : x ∈ K) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
     orderOf (barK K x hx) = 3 :=
-  orderOf_mk_eq_three (aschbacherSolvableCore 3 ↥K) (three_not_dvd_card_theta K)
+  orderOf_mk_eq_three (aschbacherSolvableCore 3 ↥K) (KFacts.not_three_dvd_card_aschbacherSolvableCore K)
     (x := (⟨x, hx⟩ : ↥K)) (Subtype.ext (by simpa using hx3))
     (fun h => hx1 (congrArg Subtype.val h))
 
@@ -322,7 +324,7 @@ theorem barK_not_mem_zpowers (hx : x ∈ K) (hy : y ∈ K) (hx3 : x ^ 3 = 1)
   have hy3' : (x'⁻¹ * y' ^ k) ^ 3 = 1 := by
     rw [((hc.inv_left).zpow_right k).mul_pow, inv_pow, hx'3, inv_one, one_mul,
       ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy'3, one_zpow]
-  have h1 := eq_one_of_mk_eq_one (aschbacherSolvableCore 3 ↥K) (three_not_dvd_card_theta K) hy3'
+  have h1 := eq_one_of_mk_eq_one (aschbacherSolvableCore 3 ↥K) (KFacts.not_three_dvd_card_aschbacherSolvableCore K) hy3'
     hz
   have h2 : x' = y' ^ k := inv_mul_eq_one.mp h1
   have h3 : x = y ^ k := congrArg Subtype.val h2
@@ -432,7 +434,7 @@ theorem beta_lift (cfg : Cfg129 G A c L b a K S)
   set N : Subgroup G := inSubgroup (aschbacherSolvableCore 3) K with hN
   have hN3 : ¬ 3 ∣ Nat.card N := by
     rw [hN, inSubgroup, Subgroup.card_map_of_injective K.subtype_injective]
-    exact three_not_dvd_card_theta K
+    exact KFacts.not_three_dvd_card_aschbacherSolvableCore K
   have hinv : ∀ d ∈ A, ∀ n ∈ N, ∃ n' ∈ N, d * ((y : G) * n) * d⁻¹ = (y : G) * n' := by
     intro d hd n hn
     obtain ⟨j, x, hxAL, rfl⟩ := exists_decomp cfg hd
@@ -502,7 +504,7 @@ theorem beta_lift (cfg : Cfg129 G A c L b a K S)
       rw [← QuotientGroup.eq_one_iff]
       change QuotientGroup.mk' θK ((z ^ k) ^ 3) = 1
       rw [map_pow, hsπ, hπz, ht3]
-    refine eq_one_of_pow_three_pow_of_mem (three_not_dvd_card_theta K) h1 (r := r) ?_
+    refine eq_one_of_pow_three_pow_of_mem (KFacts.not_three_dvd_card_aschbacherSolvableCore K) h1 (r := r) ?_
     rw [← pow_mul, mul_comm, pow_mul]
     exact (by rw [hsr, one_pow])
   have hscomm : ∀ d ∈ A, d * ((z ^ k : ↥K) : G) = ((z ^ k : ↥K) : G) * d := fun d hd => by
@@ -554,7 +556,7 @@ theorem eps_lift (h125 : Item125BarC9) (cfg : Cfg129 G A c L b a K S)
   have hBM : Fb ≤ M.map π := (Ibar_eq_map hIK) ▸ hFbI
   have hcM : c' ∈ M := Subgroup.mem_subgroupOf.mpr (c_mem_resI cfg)
   obtain ⟨S₀, hcS, hS₀M, hS₀3, hS₀F⟩ := Sec13.exists_isPGroup_le_map_eq (M := M) hFbp hBM
-    (E := Subgroup.zpowers c') (isPGroup_zpowers_three hc'3) (Subgroup.zpowers_le.mpr hcM)
+    (E := Subgroup.zpowers c') (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hc'3) (Subgroup.zpowers_le.mpr hcM)
     (by rw [MonoidHom.map_zpowers]; exact Subgroup.zpowers_le.mpr hcFb)
   have hinj := CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hS₀3
   have hS₀ab : CFSG.Assembly.IsElemAbelian 3 S₀ :=
@@ -567,7 +569,7 @@ theorem eps_lift (h125 : Item125BarC9) (cfg : Cfg129 G A c L b a K S)
     exact Subgroup.mem_subgroupOf.mp (hS₀M hw)
   have hFtL : Ft ≤ L := hFtI.trans (resI_le_L L b)
   have hFtK : Ft ≤ K := Subgroup.map_subtype_le _
-  have hFtab : CFSG.Assembly.IsElemAbelian 3 Ft := Sec13.isElemAbelian_map hS₀ab K.subtype
+  have hFtab : CFSG.Assembly.IsElemAbelian 3 Ft := Quasithin.H.ZTrans.isElemAbelian_map_hom hS₀ab K.subtype
   have hFt9 : Nat.card Ft = 9 := by
     rw [hFt, Subgroup.card_map_of_injective K.subtype_injective, hS₀9]
   have hcFt : c ∈ Ft := ⟨c', hcS (Subgroup.mem_zpowers c'), rfl⟩
@@ -587,7 +589,7 @@ theorem eps_lift (h125 : Item125BarC9) (cfg : Cfg129 G A c L b a K S)
     have hbk : b ^ k ∈ Sec4.thetaQuotCentralizer L :=
       (Sec4.thetaQuotCentralizer L).zpow_mem cfg.hb.2 k
     have hbkH : b ^ k ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-      mem_normalizer_zpowers_of_commute (hbcomm' k)
+      LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hbcomm' k)
     have h1 := KS128NotHJTC.mul_mem_lcBar cfg.std.mem_thetaComponentsAt (hFtL hf) hbk hbkH
     have h2 : b ^ k * f = f * b ^ k := (Commute.zpow_left (hbcomm f hf) k).eq
     rw [h2]
@@ -627,7 +629,7 @@ theorem eps_lift (h125 : Item125BarC9) (cfg : Cfg129 G A c L b a K S)
   rw [hN] at hnb
   obtain ⟨n, hn, rfl⟩ := hnb
   have hnE : (n : G) ∈ Subgroup.normalizer (E : Set G) := by
-    have hnF : (n : G) ∈ Subgroup.normalizer (Ft : Set G) := Sec13.mem_normalizer_map_subtype hn
+    have hnF : (n : G) ∈ Subgroup.normalizer (Ft : Set G) := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hnF ⊢
     rw [hE, Subgroup.map_sup, hnF, MonoidHom.map_zpowers]
     congr 2
@@ -661,7 +663,7 @@ theorem resI_isSubnormal (cfg : Cfg129 G A c L b a K S) :
     cfg.std.mem_thetaComponentsAt
   have hLsub : (L.subgroupOf Cc).IsSubnormal := hL0.2.1
   have hLsubM : (L.subgroupOf M).IsSubnormal :=
-    isSubnormal_subgroupOf_of_le (inf_le_left : M ≤ Cc) hLsub
+    subgroupOf_isSubnormal_of_le (inf_le_left : M ≤ Cc) hLsub
   have hIL : resI L b ≤ L := resI_le_L L b
   have hle : (resI L b).subgroupOf M ≤ L.subgroupOf M := fun w hw =>
     Subgroup.mem_subgroupOf.mpr (hIL (Subgroup.mem_subgroupOf.mp hw))
@@ -678,7 +680,7 @@ theorem resI_isSubnormal (cfg : Cfg129 G A c L b a K S) :
     Subgroup.IsSubnormal.step _ _ hle hLsubM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr hnorm)
   have hKM : K ⊓ Cc ≤ M := fun x hx => ⟨hx.2, K_le_centralizer_b cfg hx.1⟩
-  exact isSubnormal_subgroupOf_of_le hKM hIsub
+  exact subgroupOf_isSubnormal_of_le hKM hIsub
 
 theorem Ibar_isSubnormal (cfg : Cfg129 G A c L b a K S) :
     ((Ibar L K b (hIK_cfg cfg)).subgroupOf (Subgroup.centralizer
@@ -704,7 +706,7 @@ theorem Ibar_isSubnormal (cfg : Cfg129 G A c L b a K S) :
       exact Subtype.ext h
     · intro h
       exact ⟨w.2, congrArg Subtype.val h⟩
-  rw [hV, Hering129HLift.map_centralizer_eq θK (three_not_dvd_card_theta K) hc'3,
+  rw [hV, Hering129HLift.map_centralizer_eq θK (KFacts.not_three_dvd_card_aschbacherSolvableCore K) hc'3,
     ← Ibar_eq_map (hIK_cfg cfg)] at h3
   exact h3
 

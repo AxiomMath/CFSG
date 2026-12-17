@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.L32AL2Ik
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2Id
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2Ii
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -73,7 +78,7 @@ theorem false_of_cComp_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
     apply hne
     rw [eq_bot_iff]
     intro φ hφ
-    obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+    obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
     rw [Subgroup.mem_bot]
     refine A1b.conjAct_eq_one_iff.mpr (Subgroup.mem_centralizer_iff.mpr fun v hv => ?_)
     have h1 := Subgroup.commutator_mem_commutator hv hkK
@@ -100,7 +105,7 @@ theorem false_of_cComp_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
     InternalSec.autOn_le_autOn_of_le hKI
   have hIKp : autOn (iI T L V z z') (vI T L V z z') ≤
       Subgroup.normalizer (autOn K (vI T L V z z') : Set (MulAut ↥(vI T L V z z'))) :=
-    le_normalizer_of_conj (InternalSec.autOn_normal_of hIK)
+    CFSG.le_normalizer_of_conj (InternalSec.autOn_normal_of hIK)
 
   have hO2K : pCoreOf 2 K ≤ Subgroup.centralizer (vI T L V z z' : Set G) := by
     refine hred.2.2.2 _ ((pCoreOf_le 2 K).trans hKI)
@@ -119,7 +124,7 @@ theorem false_of_cComp_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
       exact (MulEquiv.isSimpleGroup_congr e).mpr inferInstance
     · obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hlin
       exact (MulEquiv.isSimpleGroup_congr e).mpr
-        LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+        ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
 
   have hker : IsPGroup 2 ↥(K ⊓ Subgroup.centralizer (vI T L V z z' : Set G)) := by
     set M : Subgroup ↥K := (K ⊓ Subgroup.centralizer (vI T L V z z' : Set G)).subgroupOf K
@@ -128,7 +133,7 @@ theorem false_of_cComp_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
       refine ⟨fun n hn g => ?_⟩
       rw [hM, Subgroup.mem_subgroupOf] at hn ⊢
       refine Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem g.2 hn.1) (inv_mem g.2), ?_⟩
-      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hKW g.2)) _).mp hn.2
+      exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (hKW g.2)) _).mp hn.2
     have hMn' : (M.map (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).Normal :=
       Subgroup.Normal.map hMn _ (QuotientGroup.mk'_surjective _)
     have hmap := hsimp.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)))
@@ -151,7 +156,7 @@ theorem false_of_cComp_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334
       apply hne
       rw [eq_bot_iff]
       intro φ hφ
-      obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := Setup.mem_autOn_iff.mp hφ
+      obtain ⟨⟨k, hkN⟩, hkK, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
       rw [Subgroup.mem_bot]
       refine A1b.conjAct_eq_one_iff.mpr ?_
       have hk1 : QuotientGroup.mk' (CFSG.pCore 2 ↥K) ⟨k, hkK⟩ ∈

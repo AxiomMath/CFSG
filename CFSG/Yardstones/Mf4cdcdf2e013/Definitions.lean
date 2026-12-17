@@ -183,3 +183,35 @@ structure Setup4 (G : Type) [Group G] [Finite G] where
       CFSG.CGT.Timmesfeld75.IsTI (uCore S.M S.T) → False
 
 end CFSG.Yardstones.Mf4cdcdf2e013
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82
+open CFSG.Open
+open CFSG.Yardstones.Mf4cdcdf2e013
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem asc83CComponent_map_conj {M L : Subgroup G} (hL : Asc83CComponent M L) {m : G}
+    (hm : m ∈ M) :
+    Asc83CComponent M (L.map (MulAut.conj m).toMonoidHom) := by
+  obtain ⟨hLM, hsub, hperf, hq⟩ := hL
+  let f : G →* G := (MulAut.conj m).toMonoidHom
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rintro y ⟨x, hx, rfl⟩
+    exact M.mul_mem (M.mul_mem hm (hLM hx)) (M.inv_mem hm)
+  · have h := CFSG.Quasithin.A3.subnormal_map f hsub
+    rw [show Subgroup.map f M = M from
+      Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hm)] at h
+    exact h
+  · rw [← Subgroup.map_commutator, hperf]
+  · obtain ⟨hcore, hq'⟩ := hq
+    let := hcore
+    let equivalence := Subgroup.equivMapOfInjective L f (MulAut.conj m).injective
+    have coreMap : (CFSG.Open.pCore 2 ↥L).map equivalence.toMonoidHom =
+        CFSG.Open.pCore 2 ↥(L.map f) := CFSG.pCore_map_iso 2 equivalence
+    let quotientEquivalence := QuotientGroup.congr (CFSG.Open.pCore 2 ↥L)
+      (CFSG.Open.pCore 2 ↥(L.map f)) equivalence coreMap
+    exact ⟨inferInstance, (CFSG.Open.IsQuasisimple.congr quotientEquivalence).mp hq'⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82

@@ -10,7 +10,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.NormalQuaternion
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -22,7 +21,6 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P89Transfer
 public import CFSG.GH74.GLS.C3.Layer1.St1Prop810a
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -35,12 +33,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.IVK.Lifted.Rnormal4
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Prop41
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -67,7 +63,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.Asc75.Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingEscape
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
@@ -89,22 +84,27 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPri
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointClassFree
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Th.Max3.Core
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.Timmesfeld.Final.Simple
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
 public import CFSG.Walter.J1.Inv
-public import CFSG.Walter.PSL2Facts
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -175,7 +175,7 @@ theorem step_core {x t : G} {K K' : Subgroup G} (hlt : PumpUpLT 2 x K t K')
   have hker : ∀ (a : G) (haY : a ∈ centralizer ({t} : Set G)),
       a ∈ pPrimeCoreOf 2 Λ → barMk ↥(centralizer ({t} : Set G)) ⟨a, haY⟩ = 1 := by
     intro a haY hao
-    have ha : a ∈ Λ := pPrimeCoreOf_le Λ hao
+    have ha : a ∈ Λ := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Λ hao
     have hkh := ker_hatMap_eq_pPrimeCore hΛK hΛ.cover
     have hmem : (⟨a, ha⟩ : ↥Λ) ∈ pPrimeCore 2 ↥Λ := by
       obtain ⟨o, ho, hoa⟩ := hao
@@ -191,7 +191,7 @@ theorem step_core {x t : G} {K K' : Subgroup G} (hlt : PumpUpLT 2 x K t K')
   intro q hq hqC w hw
   have hqs : q ∈ centralizerSection K (pPrimeCoreOf 2 K) := hqC.2
   have hqX : q ∈ normalizer ((K ⊓ Y' : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hq)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hq)
   have hΛq : ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := fun a ha =>
     conj_mem_of_unique_isPCompIn hΛ.pc hΛ.uniq hqX ha
   have hstar : ∀ (a : G) (ha : a ∈ Λ), barMk ↥Y' (⟨q, hq⟩ * ⟨a, hΛY ha⟩ * ⟨q, hq⟩⁻¹) =

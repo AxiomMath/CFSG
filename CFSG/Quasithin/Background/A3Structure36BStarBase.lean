@@ -32,11 +32,11 @@ theorem not_dvd_card_fitting_of_pCore_eq_bot [Finite X] {p : ℕ} [Fact p.Prime]
 
 theorem fitting_le_pCore_sup_pPrimeCore [Finite X] (q : ℕ) [Fact q.Prime] :
     CFSG.fittingSubgroup X ≤ CFSG.pCore q X ⊔ CFSG.pPrimeCore q X := by
-  have h1 := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore
+  have h1 := GorensteinWalter.top_le_pCore_sup_pPrimeCore
     (Q := ↥(CFSG.fittingSubgroup X)) (p := q) inferInstance
   have h2 := Subgroup.map_mono (f := (CFSG.fittingSubgroup X).subtype) h1
   rw [Subgroup.map_sup, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-  refine h2.trans (sup_le_sup (map_pCore_le (CFSG.fittingSubgroup X) q) ?_)
+  refine h2.trans (sup_le_sup (GH74.GLS.Stage2.Signalizer.pCore_map_le (CFSG.fittingSubgroup X) q) ?_)
   have hn : ((CFSG.pPrimeCore q ↥(CFSG.fittingSubgroup X)).map
       (CFSG.fittingSubgroup X).subtype).Normal := inferInstance
   refine le_sSup ⟨hn, ?_⟩

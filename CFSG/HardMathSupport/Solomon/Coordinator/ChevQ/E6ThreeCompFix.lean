@@ -30,12 +30,12 @@ theorem pinnedX_rootVec_of_not_add_root {δ μ : Fin Tag.E6.rank → ℤ} (hδ :
   set j := (pinnedData Tag.E6 δ).1 with hj
   have hfold : wordReflect Tag.E6 w (Pi.single j 1) = δ := foldl_reflect_pinnedData hδ
   set μ' := wordReflectInv Tag.E6 w μ with hμ'
-  have hμ'r : IsRoot Tag.E6 μ' := E6PinnedAdjoint.wordReflectInv_isRoot w hμ
+  have hμ'r : IsRoot Tag.E6 μ' := Cooperstein.Coordinator.FFExc.wordReflectInv_isRoot w hμ
   have hback : wordReflect Tag.E6 w μ' = μ := wordReflect_wordReflectInv w μ
   have hsum : wordReflect Tag.E6 w (μ' + Pi.single j 1) = μ + δ := by
     rw [wordReflect_add, hback, hfold]
   have hroot : ¬IsRoot Tag.E6 (μ' + Pi.single j 1) := fun hr =>
-    h (by rw [← hsum]; exact E6PinnedAdjoint.wordReflect_isRoot w hr)
+    h (by rw [← hsum]; exact Cooperstein.Coordinator.FFExc.wordReflect_isRoot w hr)
   have hne₁ : μ' ≠ Pi.single j 1 := fun e => hne (by rw [← hback, e, hfold])
   have hne₂ : μ' ≠ -Pi.single j 1 := by
     intro e
@@ -88,7 +88,7 @@ theorem e6LineFactor_fix_rootVec {i j : Fin 3} (hij : i ≠ j) {μ : Fin Tag.E6.
       (isRoot_of_mem_e6LineRoots hμ) hnr hne hne' c
   exact hle hg
 
-private theorem hVec_fix_of_commute (i : Fin Tag.E6.rank) {u : ModGL Tag.E6 K}
+public theorem hVec_fix_of_commute (i : Fin Tag.E6.rank) {u : ModGL Tag.E6 K}
     (hc : u * xUnit Tag.E6 K i 1 = xUnit Tag.E6 K i 1 * u)
     (hp : (u : Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K (Pi.single i 1)) =
       rootVec Tag.E6 K (Pi.single i 1))
@@ -199,7 +199,7 @@ private theorem finrank_rootModule_e6Fix : Module.finrank K (RootModule Tag.E6 K
   rw [Module.finrank_finsupp_self, Fintype.card_sum, Fintype.card_fin, card_isRoot]
   rfl
 
-private theorem eight_le_finrank (W : Submodule K (RootModule Tag.E6 K))
+public theorem eight_le_finrank (W : Submodule K (RootModule Tag.E6 K))
     (h0 : hVec Tag.E6 K 0 ∈ W) (h2 : hVec Tag.E6 K 2 ∈ W)
     (hμ : ∀ μ ∈ e6LineRoots 0, rootVec Tag.E6 K μ ∈ W) : 8 ≤ Module.finrank K W := by
   classical
@@ -221,7 +221,7 @@ private theorem eight_le_finrank (W : Submodule K (RootModule Tag.E6 K))
       · exact h0
       · exact h2
     · have e : Finsupp.single (g (Sum.inr μ)) (1 : K) = rootVec Tag.E6 K μ.1 :=
-        (rootVec_eq_single_of_isRoot (isRoot_of_mem_e6LineRoots μ.2)).symm
+        (Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_of_mem_e6LineRoots μ.2)).symm
       rw [e]
       exact hμ μ.1 μ.2
   have hli : LinearIndependent K (fun k => (⟨_, hmem k⟩ : W)) :=

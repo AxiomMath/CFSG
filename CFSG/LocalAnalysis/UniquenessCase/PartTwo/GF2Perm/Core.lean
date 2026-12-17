@@ -7,6 +7,9 @@ import CFSG.ClassicalInvolution.ModelFacts.ChevAutBasic
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureRootQuotientClassesBasic
 import CFSG.GroupTheory.CommuteOfSqEqOne
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -227,7 +230,7 @@ private theorem pairwise_commute_iUnion_of_commute {H : Type*} [Group H] {ι : T
   obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hb
   by_cases hij : i = j
   · subst hij
-    exact CFSG.commute_of_sq_eq_one (hM2 i a hi) (hM2 i b hj)
+    exact mul_comm_of_sq (hM2 i a hi) (hM2 i b hj)
       (hM2 i (a * b) (Subgroup.mul_mem _ hi hj))
   · exact hcomm i j hij a hi b hj
 
@@ -424,8 +427,8 @@ private theorem nine_mul_card_le_of_sup_le [Finite G] {E R X : Subgroup G}
     rw [hE9, hn]
     exact Nat.Coprime.pow (k := 3) (l := 2) 2 n (by norm_num)
   have hdisj : E ⊓ R = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
-  have hcard := CFSG.ShultStronglyClosedTI.LinearChain.RootQuotientClasses.card_sup_mul_card_inf
-    (A := E) (B := R) hER
+  have hcard := card_sup_mul_card_inf_of_normalizes
+    (H := E) (N := R) hER
   rw [hdisj, Subgroup.card_bot, hE9, mul_one] at hcard
   have hle : E ⊔ R ≤ X := sup_le hEX hRX
   have := Subgroup.card_le_of_le hle
@@ -465,7 +468,7 @@ private theorem pow_three_mem_closure_torus_pCoreOf [Finite G] {T : Subgroup G} 
     ∀ x ∈ Subgroup.closure ((T : Set G) ∪
       ⋃ i, ((CFSG.Open.pCoreOf 3 (L i) : Subgroup G) : Set G)), x ^ 3 = 1 := by
   intro x hx
-  refine CFSG.AGLEmbeddingD2.AltFiveRankTools.pow_eq_one_of_mem_closure_of_pairwise_commute
+  refine pow_eq_one_of_mem_closure_of_pairwise_commute
     hcomm ?_ hx
   rintro x (hxT | hxU)
   · exact hT3 x hxT

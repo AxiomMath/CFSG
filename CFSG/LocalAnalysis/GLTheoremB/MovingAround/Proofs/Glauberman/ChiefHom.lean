@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Glauberman.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem pairing_identity {U W R : Subgroup H} (hUn : U.Normal) (hWn : W.Normal) 
     rw [← hRW r hr x hx]; group
   have hgv : g * v * g⁻¹ ∈ U := hUn.conj_mem v hv g
   have hgw : g * w * g⁻¹ ∈ W := hWn.conj_mem w hw g
-  have hvg : ⁅v, g⁆ ∈ U := comm_mem_of_normal hUn hv g
+  have hvg : ⁅v, g⁆ ∈ U := comm_mem_normal hUn hv g
   set w' := g * w * g⁻¹ with hw'
   have h1 : ⁅g * v * g⁻¹, ⁅w, g⁆⁆ = ⁅g * v * g⁻¹, w⁆ * ⁅g * v * g⁻¹, w'⁆⁻¹ := by
     have e : ⁅g * v * g⁻¹, ⁅w, g⁆⁆ = ⁅g * v * g⁻¹, w⁆ *
@@ -130,9 +131,9 @@ theorem weight_lemma {U U₁ W R : Subgroup H} (hUn : U.Normal) (hWn : W.Normal)
         have e2 : iterComm w g (m + 1) = ⁅w', g⁆ := iterComm_succ w g m
         rw [e1, e2, pairing_identity hUn hWn hRn hRU hRW hRR hUW g hv'U hw'W]
         have hx : ⁅v', w'⁆ ∈ R := hUW _ hv'U _ hw'W
-        have hvg : ⁅v', g⁆ ∈ U := comm_mem_of_normal hUn hv'U g
+        have hvg : ⁅v', g⁆ ∈ U := comm_mem_normal hUn hv'U g
         have hy : ⁅⁅v', g⁆, w'⁆ ∈ R := hUW _ hvg _ hw'W
-        rw [iterComm_mul_of_abelian hRn hRR (comm_mem_of_normal hRn hx g) (R.inv_mem hy),
+        rw [iterComm_mul_of_abelian hRn hRR (comm_mem_normal hRn hx g) (R.inv_mem hy),
           iterComm_inv_of_abelian hRn hRR hy, ← iterComm_succ']
         have hA : iterComm ⁅v', w'⁆ g (k + 1) = 1 := ih (b + 1) (k + 1) (by omega) v hv hvb w hw
         have hvgc : ⁅v', g⁆ = g ^ m * ⁅v, g⁆ * (g ^ m)⁻¹ := by
@@ -144,7 +145,7 @@ theorem weight_lemma {U U₁ W R : Subgroup H} (hUn : U.Normal) (hWn : W.Normal)
           group
         have hB : iterComm ⁅⁅v', g⁆, w'⁆ g k = 1 := by
           rw [hvgc]
-          refine ih b k (by omega) _ (comm_mem_of_normal hUn hv g) ?_ w hw
+          refine ih b k (by omega) _ (comm_mem_normal hUn hv g) ?_ w hw
           rw [← iterComm_succ']
           exact hvb
         rw [hA, hB, inv_one, mul_one]

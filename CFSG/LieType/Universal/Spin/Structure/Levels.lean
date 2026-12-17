@@ -181,11 +181,4 @@ theorem prod_diag_mul_of_isDiag {ι : Type*} (S : Finset ι) (e : ι → σ) {M 
 
 end Diagonal
 
-theorem prod_zpow_eq_zpow_sum {G : Type*} [CommGroup G] (a : G) {ι : Type*} (s : Finset ι)
-    (f : ι → ℤ) : ∏ i ∈ s, a ^ f i = a ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, ih, zpow_add]
-
 end CFSG.LieType.Universal.Spin

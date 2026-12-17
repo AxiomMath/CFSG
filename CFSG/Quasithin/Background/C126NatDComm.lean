@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C126NatDSub
 public import CFSG.Quasithin.Background.C126NatDSimple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,22 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 section Aut
 
 variable {V : Subgroup G} (hV : IsElemAbelian 2 V)
-
-omit [Finite G] in
-theorem autI_commutator {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G))
-    (hB : B ≤ Subgroup.normalizer (V : Set G)) :
-    autI hV ⁅A, B⁆ = ⁅autI hV A, autI hV B⁆ := by
-  have hAB : ⁅A, B⁆ ≤ Subgroup.normalizer (V : Set G) :=
-    Subgroup.commutator_le.2 fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hA ha) (hB hb))
-        (Subgroup.inv_mem _ (hA ha))) (Subgroup.inv_mem _ (hB hb))
-  unfold autI
-  rw [← Subgroup.map_commutator]
-  congr 1
-  apply Subgroup.map_injective (Subgroup.normalizer (V : Set G)).subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hAB]
 
 end Aut
 
@@ -62,7 +48,7 @@ theorem commutator_star_eq {L : Subgroup (MulAut (IntMod V hV))} (hL : L ∈ I) 
   have h1 := commutator_eq_of_ne_bot h4 e inf_le_right hne
   have hSn : autI hV (baum T) ≤ Subgroup.normalizer (L : Set (MulAut (IntMod V hV))) :=
     fun x hx => hnorm (hS.1 hx)
-  refine le_antisymm (commutator_le_left_of_le_normalizer hSn) ?_
+  refine le_antisymm (comm_le_of_le_normalizer hSn) ?_
   calc L = ⁅L, autI hV (baum T) ⊓ L⁆ := h1.symm
     _ ≤ ⁅L, autI hV (baum T)⁆ := Subgroup.commutator_mono le_rfl inf_le_left
 
@@ -74,16 +60,16 @@ theorem commutator_K1_eq (hRF : twoResidual H ⊓ Subgroup.centralizer (V : Set 
   have hSH : baum T ≤ H := inf_le_left.trans c.min.isSylow.1
   have hKSH : twoResidual H ⊔ baum T ≤ H := sup_le (twoResidual_le H) hSH
   have hPN : P ≤ Subgroup.normalizer (V : Set G) := (hPK.trans hKSH).trans c.hHN
-  have hJP : thompsonJ T ≤ P := (B6.thompsonJ_le_baum T).trans hSP
+  have hJP : thompsonJ T ≤ P := (C5.thompsonJ_le_baum' T).trans hSP
   have hK1P : twoResidual P ≤ P := twoResidual_le P
   have hJn : thompsonJ T ≤ Subgroup.normalizer (twoResidual P : Set G) := fun j hj =>
     le_normalizer_twoResidual P (hJP hj)
   set K₁ : Subgroup G := twoResidual P with hK₁
   set X : Subgroup G := ⁅K₁, thompsonJ T⁆ with hX
-  have hXK : X ≤ K₁ := commutator_le_left_of_le_normalizer hJn
-  have hKX : K₁ ≤ Subgroup.normalizer (X : Set G) := le_normalizer_commutator_left K₁ _
+  have hXK : X ≤ K₁ := comm_le_of_le_normalizer hJn
+  have hKX : K₁ ≤ Subgroup.normalizer (X : Set G) := Subgroup.normalizer_commutator_ge_left K₁ _
   have hρX : autI hV X = L := by
-    rw [hX, autI_commutator hV (hK1P.trans hPN) (hJP.trans hPN), hρ, ← c.sbj]
+    rw [hX, H13.autI_commutator_ch615 hV (hK1P.trans hPN) (hJP.trans hPN), hρ, ← c.sbj]
     exact c.commutator_star_eq hL
   have hKC : K₁ ⊓ Subgroup.centralizer (V : Set G) ≤ baum T := fun x hx =>
     c.kerK_le_baum hRF ⟨c.twoResidual_le_K hPK hx.1, hx.2⟩

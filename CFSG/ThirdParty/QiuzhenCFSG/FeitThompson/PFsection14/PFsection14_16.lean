@@ -207,7 +207,7 @@ public theorem section14_theorem_14_16_case_b_signed_remainder_data_of_norm_one
     ⟨horth_eta, horth_phi, horth_phibar, ε, hεsign,
       χ, hχVirt, hχSelf, hβrem, hsp⟩
   have hχSigned : Section3.IsSignedIrreducibleCharacter χ :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hχVirt hχSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hχVirt hχSelf
   exact ⟨horth_eta, horth_phi, horth_phibar, ε, hεsign,
     χ, hχSigned, hβrem, hsp⟩
 
@@ -298,7 +298,7 @@ public theorem section14_theorem_14_16_case_b_expansion_contradiction
         Section1.scalarProduct G
           (∑ i : Fin q, ∑ j : Fin p, ((ε i j : ℂ) • η i j)) ψτ = 0 :=
       section14_scalarProduct_signed_eta_sum_left_eq_zero ε horth_eta
-    rw [hβ, Section5.scalarProduct_sub_left, hsum_zero, horth_phi]
+    rw [hβ, Section5.scalarProduct_sub_left_pf53, hsum_zero, horth_phi]
     simp
   · apply hsp
     have hsum_zero :
@@ -362,7 +362,7 @@ public theorem section14_theorem_14_16_u_mod_p_eq_one
     (hu : u = (p ^ q - 1) / (p - 1)) :
     u % p = 1 := by
   rw [hu]
-  exact section14_theorem_14_15_geom_quotient_mod_p_eq_one hp hqpos
+  exact CFSG.Section14.section14_theorem_14_7_geom_quotient_mod_p_eq_one hp hqpos
 
 public theorem section14_theorem_14_16_x_mod_mul_of_mods
     {p q x : ℕ}
@@ -430,51 +430,6 @@ public theorem section14_theorem_14_16_x_ne_one_of_h_eq_u_mul
   have hUH_eq : U = H :=
     Subgroup.eq_of_le_of_card_ge hUH (by rw [hHcard_eq, hUcard_eq])
   exact hHU hUH_eq.symm
-
-public theorem section14_theorem_14_16_relIndex_eq_mul_of_theorem_14_5_data
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {Smax Tmax W W1 W2 P Q U V C D L H : Subgroup G}
-    {Sfam : Finset (Section1.ClassFunction Smax)}
-    {Tfam : Finset (Section1.ClassFunction Tmax)}
-    {τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G}
-    {τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G}
-    {p q u v c d : ℕ}
-    (hctx : hypothesis_14_context_data Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (h145 : theorem_14_5_data L H W1 W2 Q) :
-    H.relIndex L = p * q := by
-  classical
-  rcases h145 with ⟨y, hyQ, hsemi⟩
-  have hsource : Section13.hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d := hctx.1
-  rcases hsource with
-    ⟨hcase, _hSTypeP, _hTTypeP, hp_card, hq_card, _hC, _hD, _hc, _hd,
-      _hUcard, _hVcard, _hSfam, _hTfam, _hDadeS, _hDadeT, _hNotation, _hDadeDiff, _hZeroDegree, _hConjIndex, _hConjBetaTau, _hChoice, _hMin, _hFourSixS, _hFourSixT⟩
-  rcases hcase with
-    ⟨hprod, _hcyc, _hW1ne, _hW2ne, _hnorm, _hSmax, _hTmax, _hSFP,
-      _hTFQ, _hSdecomp, _hTdecomp, _hSdisj, _hTdisj, _hST, _hII,
-      _hSType, _hTType, _hmax⟩
-  rcases Section13.theorem_13_16 Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d hctx.1 with
-    ⟨_hnormW1, hcentW1⟩
-  have hycent : y ∈ Subgroup.centralizer (W1 : Set G) := by
-    have hySup : y ∈ Q ⊔ W2 := (show Q ≤ Q ⊔ W2 from le_sup_left) hyQ
-    have hyCentIn : y ∈ subgroupCentralizerIn (⊤ : Subgroup G) W1 := by
-      simpa [hcentW1] using hySup
-    exact hyCentIn.2
-  have hrel : H.relIndex L = Nat.card (W1 ⊔ W2.conjBy y : Subgroup G) :=
-    Section2.internalSemidirectProduct_left_relIndex_eq_card_right hsemi
-  have hcard :
-      Nat.card (W1 ⊔ W2.conjBy y : Subgroup G) = q * p := by
-    calc
-      Nat.card (W1 ⊔ W2.conjBy y : Subgroup G) =
-          Nat.card W1 * Nat.card W2 :=
-        section14_card_sup_conjBy_eq_mul_of_directProduct_of_mem_centralizer
-          hprod hycent
-      _ = q * p := by rw [hq_card, hp_card]
-  calc
-    H.relIndex L = Nat.card (W1 ⊔ W2.conjBy y : Subgroup G) := hrel
-    _ = p * q := by simpa [Nat.mul_comm] using hcard
 
 public theorem section14_theorem_14_16_pf13_19_second_of_ratio
     {G : Type u} [Group G] [Finite G]
@@ -818,7 +773,7 @@ public theorem section14_tauL1_phi_diff_conjugate_betaL_tau_scalar_of_hypothesis
   rcases Section7.theorem_7_8_beta_zeta_coeff_int h76L hDadeAgreeL h78L with
     ⟨a, hβφ⟩
   have hφchar : Section1.IsCharacter φ :=
-    Section12.isCharacter_of_isIrreducibleCharacterOnGroup hφirr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hφirr
   have hrel_ne : (H.relIndex L : ℂ) ≠ 0 := by
     have : (H.subgroupOf L).FiniteIndex := inferInstance
     have hrel : H.relIndex L ≠ 0 := by
@@ -859,7 +814,7 @@ public theorem section14_tauL1_phi_diff_conjugate_betaL_tau_scalar_of_hypothesis
             (τL₁ φ) -
           Section1.scalarProduct G (Section7.theorem_7_8_beta L H τL φ)
             (τL₁ (Section1.conjugateCharacter φ)) := by
-            rw [Section5.scalarProduct_sub_right]
+            rw [Section5.scalarProduct_sub_right_pf53]
       _ = ((a : ℂ) - 1) - (a : ℂ) := by
             rw [hβφ, hβφbar]
       _ = -1 := by ring
@@ -1035,7 +990,7 @@ public theorem section14_theorem_14_16_case_b_l_support_coherence_source_bridge
       ∀ i j, ∃ z : ℤ,
         Section1.scalarProduct G (τL βL) (σ (ωFin i j)) = (z : ℂ) := by
     intro i j
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hβVirt
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hβVirt
       (hσωVirt i j)
   let coeff : Fin q → Fin p → ℤ := fun i j =>
     Classical.choose (hcoeffInt i j)
@@ -1143,7 +1098,7 @@ public theorem section14_theorem_14_16_case_b_l_support_coherence_source_bridge
     section14_odd_integer_coefficients_of_row_col_exchange
       i0 j0 coeff h00 hrowOdd hcolOdd hexchange
   have hrel : H.relIndex L = p * q :=
-    section14_theorem_14_16_relIndex_eq_mul_of_theorem_14_5_data hctx h145
+    section14_relIndex_eq_mul_of_theorem_14_5_data hctx h145
   have hoff :
       (Finset.univ.erase (i0, j0) : Finset (Fin q × Fin p)).sum
           (fun ij => Complex.normSq (coeff ij.1 ij.2 : ℂ)) ≤
@@ -1324,8 +1279,8 @@ public theorem section14_theorem_14_16_case_b_l_support_coherence_source_bridge
   have hχSelf : Section1.scalarProduct G χ χ = 1 := by
     change Section1.scalarProduct G (Sigma - τL βL) (Sigma - τL βL) = 1
     rw [hSigma_eq_sigma]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [hSigmaSelf, hSigmaBeta, hBetaSigma, hBetaSelf]
     ring
   have hφbar_eta :
@@ -1348,7 +1303,7 @@ public theorem section14_theorem_14_16_case_b_l_support_coherence_source_bridge
   have hDiffSigma :
       Section1.scalarProduct G
           ((τL₁ φ) - Section1.conjugateCharacter (τL₁ φ)) Sigma = 0 := by
-    rw [Section5.scalarProduct_sub_left, hφSigma, hφbarSigma]
+    rw [Section5.scalarProduct_sub_left_pf53, hφSigma, hφbarSigma]
     ring
   have hConjTau :
       Section1.conjugateCharacter (τL₁ φ) =
@@ -1365,7 +1320,7 @@ public theorem section14_theorem_14_16_case_b_l_support_coherence_source_bridge
         ((τL₁ φ) - Section1.conjugateCharacter (τL₁ φ)) χ = 1 := by
     change Section1.scalarProduct G
       ((τL₁ φ) - Section1.conjugateCharacter (τL₁ φ)) (Sigma - τL βL) = 1
-    rw [Section5.scalarProduct_sub_right, hDiffSigma, hDiffBeta]
+    rw [Section5.scalarProduct_sub_right_pf53, hDiffSigma, hDiffBeta]
     ring
   have hφSigned :
       Section3.IsSignedIrreducibleCharacter (τL₁ φ) :=
@@ -1550,7 +1505,7 @@ public theorem section14_theorem_14_16_case_b_norm_one_remainder_of_pf13_19_sour
     exact section14_theorem_14_16_pf13_19_second_of_ratio
       h1413.2 hrel h1319 hbig hratio
   have hrel : H.relIndex L = p * q :=
-    section14_theorem_14_16_relIndex_eq_mul_of_theorem_14_5_data hctx h145
+    section14_relIndex_eq_mul_of_theorem_14_5_data hctx h145
   have hsecond :
       (∀ j : ℕ, 0 < j → j < p →
           Section13.oddScalarProduct

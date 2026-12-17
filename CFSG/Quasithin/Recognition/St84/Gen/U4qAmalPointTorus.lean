@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -11,16 +13,6 @@ open CFSG.Quasithin.H13.U4Par
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 
-omit [Field K] in
-private theorem eq_one_of_mul_self_pt {F : Type} [Field F] [CharP F 2] {x : F}
-    (hx : x * x = 1) : x = 1 :=
-  CharTwo.sq_inj.mp (by rw [one_pow, sq]; exact hx)
-
-private theorem prod_ix_pt (g : Ix → K) : ∏ a, g a = g ie1 * g ie2 * g if1 * g if2 := by
-  simp only [Fintype.prod_sum_type, Fin.prod_univ_two, Finset.univ_eq_empty, Finset.prod_empty,
-    one_mul, ie1, ie2, if1, if2]
-  ring
-
 private theorem ne_zero_of_diag_pt {d : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q) (i : Ix) : q i ≠ 0 :=
   CFSG.RankThree.CentralLiftU.diag_entry_ne_zero h hd i
@@ -30,7 +22,7 @@ private theorem exists_sq_eq_of_norm_eq_one {u : K} (hu : u * h.bar u = 1) :
   have := h.charP
   have := h.finite
   obtain ⟨s, hs⟩ := isSquare_of_charTwo' u
-  refine ⟨s, hs.symm, eq_one_of_mul_self_pt ?_⟩
+  refine ⟨s, hs.symm, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one ?_⟩
   calc s * h.bar s * (s * h.bar s) = s * s * h.bar (s * s) := by rw [map_mul]; ring
     _ = 1 := by rw [← hs, hu]
 
@@ -38,7 +30,7 @@ theorem mem_hypTorus_of_diag_u4 {d : hypSU h 2 0} {q : Ix → K}
     (hd : ((d : GL Ix K) : Matrix Ix Ix K) = diagonal q) : d ∈ hypTorus h 2 0 := by
   obtain ⟨-, -, b3, b4⟩ := diag_rel_u4 h hd
   have hdet := (mem_gramSU.mp d.2).2
-  rw [hd, det_diagonal, prod_ix_pt] at hdet
+  rw [hd, det_diagonal, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.lv_prod_ix] at hdet
   have hr : h.bar (q ie1 * q ie2) = q ie1 * q ie2 := by
     rw [map_mul, b3, b4, ← mul_inv]
     exact (eq_inv_of_mul_eq_one_left (by rw [← hdet]; ring)).symm
@@ -174,8 +166,8 @@ theorem u4PtKappa_injective : Function.Injective (u4PtKappa h) := by
       rw [← b1, ← e4, b2, hq]
     exact inv_injective h1'
   have hdet := (mem_gramSU.mp d.2).2
-  rw [hdq, det_diagonal, prod_ix_pt, e1, e2, e4] at hdet
-  have hl : q if1 = 1 := eq_one_of_mul_self_pt (eq_one_of_mul_self_pt (by rw [← hdet]; ring))
+  rw [hdq, det_diagonal, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.lv_prod_ix, e1, e2, e4] at hdet
+  have hl : q if1 = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← hdet]; ring))
   have hq1 : q = fun _ => 1 := by
     funext i
     rcases ix_cases i with rfl | rfl | rfl | rfl
@@ -235,35 +227,15 @@ theorem exists_mem_u4PtTorus_chi_eq {a : K} (ha : a ≠ 0) : ∃ d ∈ u4PtTorus
   obtain ⟨d, -, q, hdq, e1, e2, -, e4⟩ := exists_mem_hypTorus_u4 h ha hs0 hr
   exact ⟨d, ⟨q, hdq, by rw [e2, e4, hbs, inv_inv]⟩, by rw [chi, hdq, diagonal_apply_eq, e1]⟩
 
-private theorem exists_fixed_ne_zero_ne_one (hm : 2 ≤ m) :
-    ∃ c : K, h.bar c = c ∧ c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective fun c : h.fixedField => decide ((c : K) = 0) := by
-    intro a b hab
-    by_cases ha : (a : K) = 0
-    · have hb : (b : K) = 0 := by simpa [ha] using hab.symm
-      exact Subtype.ext (ha.trans hb.symm)
-    · have hb : (b : K) ≠ 0 := by simpa [ha] using hab.symm
-      exact Subtype.ext ((hcon a ((h.mem_fixedField).mp a.2) ha).trans
-        (hcon b ((h.mem_fixedField).mp b.2) hb).symm)
-  have hle := Nat.card_le_card_of_injective _ hinj
-  rw [h.card_fixedField, Nat.card_eq_fintype_card, Fintype.card_bool] at hle
-  have h4 : 4 ≤ 2 ^ m :=
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  omega
-
 theorem radQ_inf_centralizer_u4PtTorus (hm : 2 ≤ m) :
     radQ h ⊓ Subgroup.centralizer (u4PtTorus h : Set (hypSU h 2 0)) = ⊥ := by
   have := h.charP
-  obtain ⟨c, hc, hc0, hc1⟩ := exists_fixed_ne_zero_ne_one h hm
+  obtain ⟨c, hc, hc0, hc1⟩ := exists_fixed_ne_zero_ne_one_tor h hm
   obtain ⟨⟨d, hd⟩, hdk⟩ := u4PtKappa_surjective h (Units.mk0 c hc0)
   have hκ : u4PtKappaVal h d = c := congrArg Units.val hdk
   have hN : h.norm c ≠ 1 := by
     rw [UnitaryFieldData.norm, hc]
-    exact fun e => hc1 (eq_one_of_mul_self_pt e)
+    exact fun e => hc1 (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one e)
   rw [eq_bot_iff]
   rintro g ⟨⟨x, y, z, -, hg⟩, hgC⟩
   have hcomm : d * g * d⁻¹ = g := by
@@ -281,7 +253,7 @@ theorem radQ_inf_centralizer_u4PtTorus (hm : 2 ≤ m) :
     have e : (h.norm c - 1) * z = 0 := by linear_combination -hz
     exact (mul_eq_zero.mp e).resolve_left (sub_ne_zero.mpr hN)
   rw [Subgroup.mem_bot]
-  exact hypSU_ext h (by rw [hg, hx0, hy0, hz0, sMat_zero_u4]; rfl)
+  exact hypSU_ext h (by rw [hg, hx0, hy0, hz0, H13.Sec53F.Unit.sMat_zero_zero_zero]; rfl)
 
 end CFSG.Quasithin.F112R.St84
 

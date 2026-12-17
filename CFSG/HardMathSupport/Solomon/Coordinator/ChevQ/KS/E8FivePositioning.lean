@@ -14,6 +14,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Mathlib.GroupTheory.NormalizerActionTransport
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8FiveFourLift
 public import CFSG.RankThree.PartOne.KE8F.E8Frame
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public noncomputable section
 
@@ -117,7 +118,7 @@ theorem algebraicClosure_primeField_positioning
     rw [← hmap] at he
     exact Subgroup.mem_map.1 he
   obtain ⟨cF, hcN, hcW⟩ := exists_conj_monomialN_weyl_le (K := F) h5F
-    (CFSG.StandardType.TableB.isPGroup_of_isElemAbelian hE0)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE0)
   refine ⟨f cF, fun e he => ?_⟩
   obtain ⟨eF, heF, hfe⟩ := hmemE e he
   let mF : ModGL Tag.E8 F := ((cF * eF * cF⁻¹ : adjointGroup Tag.E8 F) : ModGL Tag.E8 F)
@@ -201,7 +202,7 @@ theorem universal_positioning
     refine ⟨g, g.2, fun a => ?_⟩
     exact hgcomm (f a) (MonoidHom.mem_range.mpr ⟨a, rfl⟩)
   have hzL : baseChangeGL ι (griessZ hζk) = griessZ hζL := by
-    rw [griessZ, baseChangeGL_rootDiagUnit, griessZ]
+    rw [griessZ, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, griessZ]
     congr 1
     funext i
     rw [map_pow]

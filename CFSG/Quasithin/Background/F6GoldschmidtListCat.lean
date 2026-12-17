@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F6Amalgams
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem isGoldCaseVICat_of_charTwo [Finite D] {H₁ H₂ : Subgroup D} (h : IsGo
 
 theorem atMostOneInvolution_of_card_eq_two {S : Subgroup D} (hS : Nat.card ↥S = 2) :
     AtMostOneInvolution S :=
-  fun _ hx _ hy _ _ hx1 hy1 => eq_of_card_eq_two hS hx hy hx1 hy1
+  fun _ hx _ hy _ _ hx1 hy1 => LieType.Multipliers.L34Upper.eq_of_card_two hS hx hy hx1 hy1
 
 theorem isGoldCaseSp42Cat_of_card_omegaOneCenter [Finite D] {H₁ H₂ : Subgroup D}
     (hG : IsGoldschmidtTriple H₁ H₂) (h : IsGoldCaseVICat H₁ H₂) (h₁ : CharTwo H₁)

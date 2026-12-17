@@ -37,7 +37,7 @@ theorem s16e_star_equiv (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   have hM : D.M ≤ normalizer (V : Set G) := h.hyp125.pairFacts.le_normalizer
   have hM₀ : D.M ≤ normalizer (V₀ : Set G) := h.hyp125.pairFacts.le_normalizer₀
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h.hyp125 hV
+    s15_LP_le_normalizer_v1Sub h.hyp125 hV
   have hs₀ : D.M ≤ stabTil V₀ V := le_stabTil hM hM₀
   have hs₁ : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V := le_stabTil hM hM₁
   have hker : (barHom V₀ V hV hs₀).ker = (barHom (v1Sub D.M V₀ V hV L) V hV hs₁).ker := by

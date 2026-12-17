@@ -2,6 +2,8 @@ module
 
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Thompson
 public import CFSG.Certificates.Kernel.Th.S.Hsw
+import CFSG.Init.Prelude
+import CFSG.TauCeti.GroupTheory.Presentation.Relator
 
 public section
 
@@ -34,21 +36,6 @@ private theorem wordNat_cast {n m : Nat} (h : n = m) (w : List (Fin n × Bool)) 
 private theorem ent_cast {n m : Nat} (h : n = m) (w : List (Fin n × Bool)) :
     ent (w.map (Prod.map (Fin.cast h) id)) = ent w := by
   simp only [ent, List.length_map, wordNat_cast h w]
-
-/-- Transporting a relator expression along an equality of generator counts transports its compiled
-word letterwise. -/
-private theorem toWord_cast {n m : Nat} (h : n = m) (r : Relator (Fin n)) :
-    (cast (congrArg (fun k => Relator (Fin k)) h) r : Relator (Fin m)).toWord =
-      r.toWord.map (Prod.map (Fin.cast h) id) := by
-  cases h
-  simp
-
-/-- Mapping over a list transported along an equality of element types maps the transported
-function. -/
-private theorem map_cast_list {α β γ : Type} (h : α = β) (l : List α) (f : β → γ) :
-    (cast (congrArg List h) l).map f = l.map fun a => f (cast h a) := by
-  cases h
-  rfl
 
 theorem relatorList_eq : (Sporadic.Thompson.relatorList.map fun r => ent r.toWord) = list := by
   simp only [Sporadic.Thompson.relatorList, Sporadic.Thompson.relatorsOne,

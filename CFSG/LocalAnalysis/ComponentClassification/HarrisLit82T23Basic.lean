@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerMod
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35Rows
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieInputs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Models.Blueprint
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -29,7 +34,7 @@ theorem isChevalleyOver_of_mulEquiv {p : ℕ} {A B : Type} [Group A] [Group B] (
     (h : IsChevalleyOver p A) : IsChevalleyOver p B := by
   rcases h with ⟨hq, τ, n, f, hm⟩ | ⟨hp3, h⟩
   · refine .inl ⟨LocalCores.isQuasisimple_of_mulEquiv e hq, τ, n, f, ?_⟩
-    exact GSThmB.OddQuot.lieModel_of_equiv
+    exact Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e (OuterAutomorphisms.center_map_equiv e)) hm
   · refine .inr ⟨hp3, ?_⟩
     rcases h with h | h
@@ -68,7 +73,7 @@ theorem lieModel_of_theorem1 {Y : Type} [Group Y] [Finite Y] (hY : IsTwoQuasisim
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
   rcases h with (⟨-, τ, n, f, hm⟩ | ⟨-, hS⟩) | hM11
-  · exact ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hm⟩
+  · exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ.symm hm⟩
   · exfalso
     have h60 := GroupTheory.nonabelian_simple_order_at_least_sixty
       (G := (Y ⧸ pPrimeCore 2 Y) ⧸ center (Y ⧸ pPrimeCore 2 Y)) hq.2.1 hq.2.2
@@ -78,9 +83,9 @@ theorem lieModel_of_theorem1 {Y : Type} [Group Y] [Finite Y] (hY : IsTwoQuasisim
     have h24 : Nat.card (Y ⧸ pPrimeCore 2 Y) ≤ 24 := by
       rcases hS with hS | hS
       · obtain ⟨e⟩ := hS
-        rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_two_zmod_three]
+        rw [Nat.card_congr e.toEquiv, sl23_card]
       · obtain ⟨e⟩ := hS
-        rw [Nat.card_congr e.toEquiv, ← card_specialLinearGroup_two_zmod_three]
+        rw [Nat.card_congr e.toEquiv, ← sl23_card]
         exact Nat.card_le_card_of_surjective _ QuotientGroup.mk_surjective
     omega
   · exfalso
@@ -89,7 +94,7 @@ theorem lieModel_of_theorem1 {Y : Type} [Group Y] [Finite Y] (hY : IsTwoQuasisim
       ClassicalInvolution.Q3.isSimpleGroup_m11_kernel
     have : IsSimpleGroup (Y ⧸ pPrimeCore 2 Y) := eM.isSimpleGroup
     obtain ⟨c, hcZ, hc1⟩ := hc
-    rw [CatLeaf.center_eq_bot_of_simple hnab, mem_bot] at hcZ
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, mem_bot] at hcZ
     exact hc1 hcZ
 
 variable {G : Type} [Group G] [Finite G]
@@ -144,7 +149,7 @@ theorem exists_pumpup {w v : G} (hv2 : orderOf v = 2) (hvM : v ∈ centralizer {
     rw [L35.twoLayer_eq_pLayer]
     rfl
   have hconj : ∀ g : ↥M, (L'.map (MulAut.conj g).toMonoidHom).map M.subtype =
-      L.map (MulAut.conj (g : G)).toMonoidHom := fun g => Cor441.map_map_conj_subgroupOf hLM g
+      L.map (MulAut.conj (g : G)).toMonoidHom := fun g => LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hLM g
   have hiSup : (⨆ g : ↥(twoLayer ↥M), L'.map (MulAut.conj (g : ↥M)).toMonoidHom).map M.subtype =
       GSThmB.conjClosure L (GSThmB.layerIn M) := by
     rw [Subgroup.map_iSup]
@@ -186,7 +191,7 @@ theorem exists_pumpup_of_mem {w v : G} (hv2 : orderOf v = 2) (hvM : v ∈ centra
     rw [hLeq] at hvL'
     have hv'N : v' ∈ normalizer (K₀ : Set ↥(centralizer ({w} : Set G))) :=
       sup_le le_normalizer hn (centralizerResidual_le.trans inf_le_left hvL')
-    exact L35.map_conj_eq_of_mem_normalizer hv'N
+    exact map_conj_eq_self hv'N
 
 theorem slTwo_of_lieModel (hGA : TBLit.GriessMultipliersAllModels) {L : Type} [Group L]
     [Finite L] (hL : IsTwoQuasisimple L) {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -195,14 +200,14 @@ theorem slTwo_of_lieModel (hGA : TBLit.GriessMultipliersAllModels) {L : Type} [G
     1 ≤ k ∧ 5 ≤ p ^ k ∧ IsSLTwoOver (p ^ k) (L ⧸ pPrimeCore 2 L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv L
-  have hmQ := GSThmB.OddQuot.lieModel_of_equiv eZ hm
-  have hadm := N36.admissible_of_lieModel' hm
+  have hmQ := Blueprint.LieModel.of_mulEquiv eZ hm
+  have hadm := Blueprint.LieModel.admissible hm
   have hk : 1 ≤ k := hadm.2.1
   have h3 : p ^ k ≠ 3 := fun h => hadm.2.2.2.2 (by rw [h])
-  have h5 : 5 ≤ p ^ k := CatLeafProof.OddInner.five_le_pow hp hp2 hk h3
+  have h5 : 5 ≤ p ^ k := five_le_pow_of_ne_three hp hp2 hk h3
   rcases GH74.Generic.psl2_cover_of_griess hGA hp hp2 hL.2
-      (N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2))
-      (GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hmQ) with hbot | ⟨F, _, _, hF, he⟩
+      (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2))
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hmQ) with hbot | ⟨F, _, _, hF, he⟩
   · exact absurd hbot hc
   · obtain ⟨e⟩ := he
     let := Fintype.ofFinite F

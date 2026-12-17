@@ -1,10 +1,11 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Comp
-public import Certificates.Certificate15028
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoB
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi24
 public import Certificates.Data.Fi24Rank.KCheck
+import Certificates.Kernel.Sporadic.Fi24F4.JFinal
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoBJFacts
 
 public section
 
@@ -172,7 +173,7 @@ theorem le_range_jR_of_elemAbelian {E T : Subgroup R} (hEJ : E ≤ jR.range)
       _ = 1 := by rw [hτ1]; group
   rw [hτ, show (⟨jR g * tR, hTz htT⟩ : Z) = ⟨jR g, hgZ⟩ * ⟨tR, htRZ⟩ from rfl, map_mul,
     hρJ g (hZC g hgZ) hgZ] at hτ'
-  refine not_mem_fi24K_of_tR Certificates.certificate15028 (fun j => hρR' ⟨tR, htRZ⟩ j) ?_
+  refine not_mem_fi24K_of_tR KD.Fi24F4.twoBJFacts_of (fun j => hρR' ⟨tR, htRZ⟩ j) ?_
   rw [eq_inv_of_mul_eq_one_right hτ', ← fi24Rho_range_card.1]
   exact inv_mem ⟨_, rfl⟩
 

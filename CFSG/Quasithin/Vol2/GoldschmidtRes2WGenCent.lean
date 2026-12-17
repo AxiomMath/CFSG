@@ -264,7 +264,7 @@ theorem commutator_kerIn_mem_Z (h : E2.Pair X T M V g) (hchar : CharTwo X)
         rw [e, conj_eq_of_mem_Z h (hpj _ hj') hx]
         exact hpj _ hj'
     intro x hx
-    exact mem_normalizer_of_forall_mem (key x hx) (fun p hp => by
+    exact r5e_mem_normalizer_of_conj (key x hx) (fun p hp => by
       simpa using key x⁻¹ (X.inv_mem hx) p hp)
   have hcases := eq_or_eq_P h hchar hBZ hcX hco (S := C) hZC hCP hXC
   obtain ⟨p₀, hp₀P, hp₀Z, hp₀j⟩ := exists_mem_P_centralizes h hJ hBZ

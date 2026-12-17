@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalLemmas1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
 
 public section
 
@@ -13,36 +20,17 @@ variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ}
 
 @[expose] def Kp (σ : Setting G) (r : ℕ) : Subgroup G := Subgroup.normalizer (σ.Ps r 0 : Set G)
 
-theorem lt_inf_normalizer {p : ℕ} [Fact p.Prime] {Y V : Subgroup G}
-    (hV : IsPGroup p V) (hYV : Y < V) : Y < V ⊓ Subgroup.normalizer (Y : Set G) := by
-  have hnil : Group.IsNilpotent V := hV.isNilpotent
-  have hlt : Y.subgroupOf V < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply hYV.ne
-    apply le_antisymm hYV.le
-    intro x hx
-    have : (⟨x, hx⟩ : V) ∈ Y.subgroupOf V := htop ▸ Subgroup.mem_top _
-    exact this
-  have hnorm := Group.normalizerCondition_of_isNilpotent (G := V) _ hlt
-  rw [← Subgroup.subgroupOf_normalizer_eq hYV.le] at hnorm
-  obtain ⟨⟨n, hnV⟩, hnN, hnY⟩ := IsConcreteLE.exists_of_lt hnorm
-  refine lt_of_le_of_ne (le_inf hYV.le Subgroup.le_normalizer) fun h => hnY ?_
-  have : n ∈ V ⊓ Subgroup.normalizer (Y : Set G) := ⟨hnV, hnN⟩
-  rw [← h] at this
-  exact this
-
 section K
 
 omit [Finite G] in
-theorem N_le_Kp : σ.N ≤ Kp σ r := le_normalizer_pCoreIn r σ.N
+theorem N_le_Kp : σ.N ≤ Kp σ r := Conjugacy.le_normalizer_pCoreIn r σ.N
 
 omit [Finite G] in
 theorem C_le_Kp : σ.C ≤ Kp σ r := σ.C_le_N.trans (N_le_Kp (σ := σ))
 
 theorem Ps_le_oddCore_Kp (Δ : Data σ r) : σ.Ps r 0 ≤ oddCoreIn (Kp σ r) :=
   le_oddCoreIn Subgroup.le_normalizer le_rfl
-    (odd_card_of_isPGroup Δ.prime Δ.ne_two (isPGroup_Ps 0))
+    (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (isPGroup_Ps 0))
 
 theorem oddCore_Kp_ne_bot (Δ : Data σ r) : oddCoreIn (Kp σ r) ≠ ⊥ := fun h =>
   Ps_zero_ne_bot Δ (eq_bot_iff.mpr (h ▸ Ps_le_oddCore_Kp Δ))
@@ -75,7 +63,7 @@ theorem le_Ps_of_le_ON (Δ : Data σ r) {X : Subgroup G} (hXO : X ≤ σ.ON) (hX
     X ≤ σ.Ps r 0 := by
   have : Fact r.Prime := ⟨Δ.prime⟩
   have hXN : X ≤ Subgroup.normalizer (σ.Ps r 0 : Set G) :=
-    (hXO.trans σ.ON_le_N).trans (le_normalizer_pCoreIn r σ.N)
+    (hXO.trans σ.ON_le_N).trans (Conjugacy.le_normalizer_pCoreIn r σ.N)
   have hsup : IsPGroup r (X ⊔ σ.Ps r 0 : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' hX (isPGroup_Ps 0) hXN
   have heq := Δ.P_sylow.eq_of_le le_sup_right (sup_le hXO (Ps_zero_le_ON Δ)) hsup
@@ -97,7 +85,7 @@ theorem isPGroup_V (hV : V ∈ maximals (signalizersPerm (Kp σ r) σ.T σ.C r))
 
 theorem odd_card_V (Δ : Data σ r) (hV : V ∈ maximals (signalizersPerm (Kp σ r) σ.T σ.C r)) :
     Odd (Nat.card V) :=
-  odd_card_of_isPGroup Δ.prime Δ.ne_two (isPGroup_V hV)
+  odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two (isPGroup_V hV)
 
 omit [Finite G] in
 theorem T_le_normalizer_V (hV : V ∈ maximals (signalizersPerm (Kp σ r) σ.T σ.C r)) :
@@ -156,8 +144,8 @@ theorem comp_zero_eq_R (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ)
       intro u hu
       have hu1 : u ∈ comp σ V 0 := by rw [← hW]; exact hu.1
       exact eq_one_of_conj_eq_inv_of_commute
-        (odd_orderOf_of_mem (odd_card_V Δ hV) hu1.1) hu1.2.2
-        (Subgroup.mem_centralizer_iff.mp hu.2 _ (xs_mem_T 1))
+        (odd_orderOf_of_odd_card (odd_card_V Δ hV) hu1.1) hu1.2.2
+        (Subgroup.mem_centralizer_iff.mp hu.2 _ (Conjugacy.xs_mem_T 1))
   have hRW : R Δ 0 ≤ W := fun u hu => by
     rw [← SetLike.mem_coe, hW]
     exact R_subset_comp Δ hσ hRV hu
@@ -167,13 +155,13 @@ theorem comp_one_subset_oddCore (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ 
     (hV : V ∈ maximals (signalizersPerm (Kp σ r) σ.T σ.C r)) :
     comp σ V 1 ⊆ oddCoreIn (Kp σ r) := fun _ hu =>
   mem_oddCore_Kp_of_inverted Δ hσ hF (V_le_Kp hV hu.1)
-    (odd_orderOf_of_mem (odd_card_V Δ hV) hu.1) ((mem_comp_iff' hσ).mp hu).2.2
+    (odd_orderOf_of_odd_card (odd_card_V Δ hV) hu.1) ((mem_comp_iff' hσ).mp hu).2.2
 
 theorem comp_two_subset_oddCore (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r)
     (hV : V ∈ maximals (signalizersPerm (Kp σ r) σ.T σ.C r)) :
     comp σ V 2 ⊆ oddCoreIn (Kp σ r) := fun _ hu =>
   mem_oddCore_Kp_of_inverted Δ hσ hF (V_le_Kp hV hu.1)
-    (odd_orderOf_of_mem (odd_card_V Δ hV) hu.1) hu.2.2
+    (odd_orderOf_of_odd_card (odd_card_V Δ hV) hu.1) hu.2.2
 
 theorem T_le_normalizer_V_inf_oddCore (hσ : σ.IsValid)
     (hV : V ∈ maximals (signalizersPerm (Kp σ r) σ.T σ.C r)) :
@@ -191,7 +179,7 @@ theorem C_le_normalizer_V_inf_oddCore (hσ : σ.IsValid) (hF : σ.ChapterIIFacts
   have hYodd : Odd (Nat.card Y) :=
     (odd_card_V Δ hV).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   intro c hc
-  apply mem_normalizer_of_conj_mem
+  apply od_mem_normalizer_of_conj_subset
   intro y hy
   obtain ⟨y₀, h₀, y₁, h₁, y₂, h₂, y₃, h₃, rfl⟩ :=
     exists_mul_comp hσ hYodd (T_le_normalizer_V_inf_oddCore hσ hV) hy
@@ -246,8 +234,8 @@ theorem lemma11_3_iv (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ)
       rw [h]
       exact (le_sup_right : Y ≤ R Δ 0 ⊔ Y) hy
     exact hRY ⟨hyR, hy.2⟩
-  obtain ⟨g, hg, hgR⟩ := IsConcreteLE.exists_of_lt (lt_inf_normalizer hsupp hlt)
-  obtain ⟨ρ, hρ, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer hRnY).mp hg.1
+  obtain ⟨g, hg, hgR⟩ := exists_mem_notMem_of_lt (fail614_lt_inf_normalizer hsupp hlt)
+  obtain ⟨ρ, hρ, y, hy, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hRnY).mp hg.1
   have hyN : y ∈ Subgroup.normalizer (R Δ 0 : Set G) := by
     have := (Subgroup.normalizer _).mul_mem
       (Subgroup.inv_mem _ (Subgroup.le_normalizer hρ)) hg.2
@@ -258,8 +246,8 @@ theorem lemma11_3_iv (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ)
     (odd_card_V Δ hV).of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_left.trans inf_le_left))
   have hTN : σ.T ≤ Subgroup.normalizer
       ((Subgroup.normalizer (R Δ 0 : Set G) : Subgroup G) : Set G) := fun t ht => by
-    rw [← conjSub_eq_self_iff, ← normalizer_conjSub,
-      conjSub_eq_self_iff.mpr (C_le_normalizer_R Δ 0 (σ.T_le_C hσ ht))]
+    rw [← DataConstruction.conjSub_eq_self_iff, ← normalizer_conjSub,
+      DataConstruction.conjSub_eq_self_iff.mpr (C_le_normalizer_R Δ 0 (σ.T_le_C hσ ht))]
   have hTY' : σ.T ≤ Subgroup.normalizer (Y' : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨T_le_normalizer_V_inf_oddCore hσ hV ht, hTN ht⟩
@@ -273,7 +261,7 @@ theorem lemma11_3_iv (hσ : σ.IsValid) (Δ : Data σ r) (homni : Omnibus Δ)
       Subgroup.mem_centralizer_singleton_iff.mpr h₁.2.1.symm⟩, h₁.1.1.2⟩
   have hcent : ∀ {u : G}, u ∈ Y' → σ.x * u * σ.x⁻¹ = u⁻¹ →
       u ∈ Subgroup.centralizer (R Δ 0 : Set G) := fun hu hinv =>
-    mem_centralizer_of_inverted (odd_orderOf_of_mem hY'odd hu) hinv
+    mem_centralizer_of_inverted (odd_orderOf_of_odd_card hY'odd hu) hinv
       (fun _ ha => R_centralized Δ hσ 0 ha) hu.2
   by_contra hcon
   rw [not_or] at hcon
@@ -297,7 +285,7 @@ theorem lemma11_4 (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r)
   set X : Subgroup G := W ⊓ Subgroup.centralizer (R Δ 0 : Set G) with hXdef
   have hCX : σ.C ≤ Subgroup.normalizer (X : Set G) := fun c hc =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hCW hc, normalizer_le_normalizer_centralizer (R Δ 0) (C_le_normalizer_R Δ 0 hc)⟩
+      ⟨hCW hc, normalizer_le_normalizer_CE (R Δ 0) (C_le_normalizer_R Δ 0 hc)⟩
   have hXset : (X : Set G) = comp σ V 1 ∩ Subgroup.centralizer (R Δ 0 : Set G) := by
     rw [hXdef, Subgroup.coe_inf, hW]
   have hX1 : X ≠ ⊥ := by
@@ -319,7 +307,7 @@ theorem lemma11_4 (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r)
         have hRQ : R Δ 0 ≤ Subgroup.centralizer (Δ.Q 1 : Set G) :=
           Subgroup.le_centralizer_iff.mp (hXQ ▸ hXcent)
         exact lemma11_1 hσ Δ homni (C_le_normalizer_Q Δ 1)
-          (hRQ.trans (centralizer_le_normalizer _))
+          (hRQ.trans (centralizer_le_normalizer' _))
           (R_le_oddCore_normalizer_Q Δ hδq hσ hI.ii_4_4 1) (isPGroup_R Δ hσ 0)
           (isPGroup_R Δ hσ 1) (C_le_normalizer_R Δ 0) (C_le_normalizer_R Δ 1)
       · right
@@ -328,7 +316,7 @@ theorem lemma11_4 (hσ : σ.IsValid) (hF : σ.ChapterIIFacts) (Δ : Data σ r)
           Subgroup.le_centralizer_iff.mp (hXQ ▸ hXcent)
         refine ⟨hδq.1, hδq.2, by rw [← hXQ, hXset], ?_⟩
         exact lemma11_1 hσ Δ homni (C_le_normalizer_Qs Δ 1)
-          (hRQ.trans (centralizer_le_normalizer _))
+          (hRQ.trans (centralizer_le_normalizer' _))
           (Rs_le_oddCore_normalizer_Qs Δ hδq hσ hI.ii_4_4 1) (isPGroup_R Δ hσ 0)
           (isPGroup_Rs Δ hσ 1) (C_le_normalizer_R Δ 0) (C_le_normalizer_Rs Δ 1)
     · exfalso

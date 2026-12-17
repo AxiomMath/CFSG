@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Transfer.FixedPoints
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 

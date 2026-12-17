@@ -58,7 +58,7 @@ theorem burnsideK4s_j2_model
     have h1 : Nat.card (MulAut ↥L6) = Nat.card (MulAut (NativeSporadic.Carrier .J2)) :=
       Nat.card_congr (MulAut.congr (φ.symm.trans θ)).toEquiv
     have h2 : Nat.card (MulAut (NativeSporadic.Carrier .J2)) = 1209600 := by
-      rw [← Nat.card_congr Φ.toEquiv, CFSG.QuasithinUnique.Bridge.J2Excl.card_j2R]
+      rw [← Nat.card_congr Φ.toEquiv, KD.J2Five.card_j2R]
     rw [h1, h2, hcardL6]
   have hZ : Subgroup.center ↥L = ⊥ := by
     rw [eq_bot_iff]
@@ -181,7 +181,7 @@ theorem burnsideK4s_j2_exists_inv :
     rw [← hxe] at h
     have hmem : ∀ v : ↥(fixM (x : M6)),
         Multiplicative.ofAdd v.1 ∈ fixV (Subgroup.zpowers (matHom x)) := fun v => by
-      rw [H.Mathieu.mem_fixV_zpowers_iff]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       apply Multiplicative.toAdd.injective
       rw [toAdd_matHom, toAdd_ofAdd]
       exact mem_fixM.1 v.2

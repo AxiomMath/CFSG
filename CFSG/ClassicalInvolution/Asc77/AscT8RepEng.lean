@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenRep
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,13 +50,6 @@ end OfCtx
 section Alg
 
 variable {G : Type} [Group G]
-
-theorem mul_inv_inv_sqE {a b c : G} (hab : Commute a b) (hac : Commute a c)
-    (hbc : Commute b c) :
-    (a * b⁻¹ * c⁻¹) * (a * b⁻¹ * c⁻¹) = (a * a) * ((b * b)⁻¹ * (c * c)⁻¹) := by
-  have h1 : Commute (a * b⁻¹) c⁻¹ := (hac.inv_right).mul_left (hbc.inv_inv)
-  rw [← pow_two, h1.mul_pow, (hab.inv_right).mul_pow, pow_two, pow_two, pow_two, mul_inv_rev,
-    mul_inv_rev, mul_assoc]
 
 end Alg
 
@@ -167,7 +161,7 @@ theorem exists_y_bothE (H : RepHooks Ω W) (ρ₁ ρ₂ σ : Rep Ω W) {z₁ z�
   have hz12 : Commute z₁ z₂ := H.comm_W z₁ hz₁W z₂ hz₂W
   have hyW : v * g⁻¹ * h⁻¹ ∈ W := W.mul_mem hyW1 (W.inv_mem hh.2)
   refine ⟨v * g⁻¹ * h⁻¹, hyW, rfl, ?_, fun x hx => ?_, fun x hx => ?_⟩
-  · rw [mul_inv_inv_sqE hvg hvh hgh, hv.sq, hgg, hhh, one_mul]
+  · rw [mul_inv_inv_sq hvg hvh hgh, hv.sq, hgg, hhh, one_mul]
     have i1 : z₁⁻¹ = z₁ := inv_eq_of_mul_eq_one_right hz₁.sq
     have i2 : z₂⁻¹ = z₂ := inv_eq_of_mul_eq_one_right hz₂.sq
     rw [i1, i2]

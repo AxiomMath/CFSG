@@ -2,10 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32NMat8
 public import CFSG.Quasithin.H13.L32NItems1442Models
-public import Certificates.Certificate7176
 public import Mathlib.Tactic.Basify
 public import Std.Data.HashSet.Lemmas
 public import Std.Tactic.BVDecide.Normalize.Prop
+import Certificates.Kernel.H13.S7Facts
+public import CFSG.Quasithin.H13.L32NS7Inputs
 
 public section
 
@@ -13,13 +14,10 @@ namespace CFSG.Quasithin.H13.S7Cert
 
 open Mat8Cert CFSG.Quasithin.H13.L1442M
 
-theorem s7Check_eq : s7Check = true :=
-  Certificates.certificate7176
-
 theorem s7Check_parts :
     s7BasicB = true ∧ pB = true ∧ cvB = true ∧ eWB = true ∧ ovB = true ∧ oB = true ∧
       m12B = true := by
-  have h := s7Check_eq
+  have h := CertificateChecks.KernelH13.s7Check_true
   simp only [s7Check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩

@@ -10,6 +10,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofSp4
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 public import CFSG.RankThree.PartTwo.Sec8.Item86Res2ProofIndep
 public import CFSG.LieType.SeitzGeneration.UnitarySplit
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -17,14 +25,12 @@ namespace CFSG.RankThree.PartTwo.Sec4.RonanK423
 
 open CFSG Matrix
 open CFSG.RankThree.PartTwo.Sec21.U4Lines
-open CFSG.RankThree.PartTwo.Sec21.Item228Census3Proof
-  (exists_normal_form_SU ne_inv_of_cube mem_centralizer_zpowers_of_commute)
+open CFSG.RankThree.PartTwo.Sec21.Item228Census3Proof (exists_normal_form_SU ne_inv_of_cube)
 open CFSG.LieType.Universal.Unitary (SU)
 open CFSG.LieType.BorelTits (unitaryInvolution)
 open CFSG.Assembly.RankThreeEven (projSU projSL)
 open CFSG.RankThree.PartOne.KFU (diagU diagU_val)
 open CFSG.GH74.GLS.IVK.GHInv (isQuasisimple_sl2)
-open CFSG.RankThree.PartTwo.Sec8.Item86ResProof (center_specialLinearGroup_two_eq_bot)
 open CFSG.AGLEmbeddingD2.Wilson.Census423Three (census423_of_equiv_alpha closure_centralizers_of_map)
 open CFSG.ClassicalGroups.UnitaryFlag (unitarySU)
 open scoped commutatorElement MatrixGroups
@@ -47,7 +53,7 @@ theorem centralizer_eq_subgroupOf (σ : F ≃+* F) (y : ↥(SU σ 4)) :
     refine ⟨x.2, ?_⟩
     have h' : (x : GL (Fin 4) F) * (y : GL (Fin 4) F) = (y : GL (Fin 4) F) * (x : GL (Fin 4) F) :=
       congrArg Subtype.val h
-    exact mem_centralizer_zpowers_of_commute h'
+    exact mem_centralizer_zpowers_of_mul_comm h'
   · rintro ⟨-, h⟩
     apply Subtype.ext
     exact (Subgroup.mem_centralizer_iff.mp h (y : GL (Fin 4) F) (Subgroup.mem_zpowers _)).symm
@@ -113,7 +119,7 @@ theorem longSL_data {b : ℕ} (hb : 2 ≤ b) (hF : Nat.card F = (2 ^ b) ^ 2) :
   have hP := Sec8.Item87Proof.isQuasisimple_projSL_two hb
   have := Sec21.isSimpleGroup_projSL_two hb
   refine ⟨(CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2 hP, fun z hz => ?_⟩
-  have hc := center_eq_bot_of_mulEquiv e (center_eq_bot_of_simple hP)
+  have hc := GorensteinWalter.center_eq_bot_of_mulEquiv e (EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hP)
   rw [hc, Subgroup.mem_bot] at hz
   exact ⟨0, by simp [hz]⟩
 
@@ -123,7 +129,7 @@ theorem shortSL_data (σ : F ≃+* F) (hF4 : 4 ≤ Nat.card F) :
   have e : ↥(shortSL σ) ≃* SL(2, F) := (MonoidHom.ofInjective (iotaS_injective σ)).symm
   refine ⟨(CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2 (isQuasisimple_sl2 hF4),
     fun z hz => ?_⟩
-  have hc := center_eq_bot_of_mulEquiv e center_specialLinearGroup_two_eq_bot
+  have hc := GorensteinWalter.center_eq_bot_of_mulEquiv e ShultStronglyClosedTI.linearCover_sl_center_eq_bot
   rw [hc, Subgroup.mem_bot] at hz
   exact ⟨0, by simp [hz]⟩
 
@@ -136,8 +142,8 @@ theorem census423_of_u4 {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
   have hn2 : 2 ≤ n := by
     obtain ⟨k, hk⟩ := hev
     omega
-  have hF : Nat.card (GaloisField 2 (2 * n)) = (2 ^ n) ^ 2 := CFSG.RankThree.PartTwo.Sec4.Res417Six.card_galoisField_two_mul hn
-  have h3 : 3 ∣ 2 ^ n - 1 := CFSG.RankThree.PartTwo.Sec4.Res417Six.three_dvd_two_pow_sub_one hev
+  have hF : Nat.card (GaloisField 2 (2 * n)) = (2 ^ n) ^ 2 := card_galoisField_two_mul' hn
+  have h3 : 3 ∣ 2 ^ n - 1 := three_dvd_two_pow_sub_one_of_even hev
   have hF4 : 4 ≤ Nat.card (GaloisField 2 (2 * n)) := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
@@ -151,7 +157,7 @@ theorem census423_of_u4 {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
   intro D hDc hDexp hD9
   have hq' : CFSG.IsQuasisimple ↥(SU σ 4) :=
     (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr (e.trans eS)).1 hq
-  have hZ' : Subgroup.center ↥(SU σ 4) = ⊥ := center_eq_bot_of_mulEquiv (e.trans eS).symm hZ
+  have hZ' : Subgroup.center ↥(SU σ 4) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv (e.trans eS).symm hZ
   refine alphaVanishes_of_centralProduct hq' hZ' hDc hDexp hD9 (fun b hbD hb1 => ?_) ?_
   · have hb3 : b ^ 3 = 1 := hDexp b hbD
     have hA3 : (b : GL (Fin 4) (GaloisField 2 (2 * n))) ^ 3 = 1 := by

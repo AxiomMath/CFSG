@@ -4,6 +4,7 @@ public import Certificates.Kernel.EvenSporSuz.SylowGlue25002
 public import Certificates.Kernel.EvenSporSuz.SylowTree25002
 public import CFSG.Certificates.Kernel.EvenSporSuz.SylowTreeSound
 import all Init.Data.List.SplitOn.Basic
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -20,7 +21,7 @@ theorem treeGlob : bindTP tp tokT = true ∧ tp.length = 16383 ∧ ps.length = 1
 
 theorem lineT : treeLines.getD 1 "" = String.ofList ((linesK ST.chars).getD 1 []) := by
   unfold treeLines linesK
-  rw [ST.eq, nl_eq, splitOn_ofList, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
+  rw [ST.eq, CFSG.nl_eq, splitOn_ofList, Array.getD_eq_getD_getElem?, List.getElem?_toArray,
     List.getElem?_map, List.getD_eq_getElem?_getD]
   cases (ST.chars.splitOn '\n')[1]? <;> simp
 

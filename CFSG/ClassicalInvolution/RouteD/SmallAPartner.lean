@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_partner_one (h2 : (2 : F) ≠ 0) {hn2 : 2 ≤ 3 + 1} {R₀ R₁ :
       (g : Matrix (Fin (3 + 1)) (Fin (3 + 1)) F) * zMat F (3 + 1) T2.1 := by
     rw [hmat, hi1, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       coe_rootInv, ← hneg, Matrix.neg_mul, Matrix.mul_neg, neg_inj, Matrix.mul_assoc,
-      coe_inv_mul_coe, Matrix.mul_one]
+      sl_coe_inv_mul, Matrix.mul_one]
   have hcinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   have hi0 : i₀ = g * zElt F T2 * g⁻¹ := by
     have h' : i₀ * g = g * zElt F T2 := by
@@ -96,7 +97,7 @@ theorem exists_partner_one (h2 : (2 : F) ≠ 0) {hn2 : 2 ≤ 3 + 1} {R₀ R₁ :
     rw [hi1, this]
   have hcz : ∀ T' : Pair (3 + 1),
       Commute (g * zElt F Tb * g⁻¹) (g * zElt F T' * g⁻¹) := fun T' =>
-    commute_conj (signGroup_comm (zElt_mem_signGroup Tb) (zElt_mem_signGroup T')) g
+    Commute.conj (signGroup_comm (zElt_mem_signGroup Tb) (zElt_mem_signGroup T')) g
   have hmemb : ∀ {T' : Pair (3 + 1)} (x : Fin (3 + 1)), x ∈ Tb.1 → x ∉ T'.1 →
       g * zElt F Tb * g⁻¹ ≠ g * zElt F T' * g⁻¹ := fun {T'} x hx hx' h =>
     zElt_ne_of_mem h2 hx hx' (mul_left_cancel (mul_right_cancel h))

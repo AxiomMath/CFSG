@@ -12,6 +12,7 @@ import CFSG.Assembly.GL83StatedBridge
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -163,15 +164,6 @@ private theorem kgLangS1AUniTransferAux_projConj_mul_inv_eq
       TableB.projConj H (A * B * A⁻¹) := by
   rw [← map_inv, ← map_mul, ← map_mul]
 
-private theorem kgLangS1AUniTransferAux_scalar_comm
-    {d : ℕ} {K : Type} [Field K] (u : Kˣ) (X : GL (Fin d) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin d) u * X =
-      X * Matrix.GeneralLinearGroup.scalar (Fin d) u := by
-  apply Units.ext
-  simp only [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_scalar]
-  exact Matrix.scalar_comm (u : K) (fun r' => Commute.all (u : K) r')
-    (X : Matrix (Fin d) (Fin d) K)
-
 private theorem kgLangS1AUniTransferAux_exists_scalar_of_projConj_eq
     {d m : ℕ} {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = (2 ^ m) ^ 2) (hm : 1 ≤ m) (hd : 3 ≤ d)
@@ -198,7 +190,7 @@ private theorem kgLangS1AUniTransferAux_exists_scalar_of_projConj_eq
   calc X = Y * (Y⁻¹ * X) := by group
     _ = Y * Matrix.GeneralLinearGroup.scalar (Fin d) u := by rw [hYX]
     _ = Matrix.GeneralLinearGroup.scalar (Fin d) u * Y :=
-        (kgLangS1AUniTransferAux_scalar_comm u Y).symm
+        (scalar_comm_gl u Y).symm
 
 private theorem kgLangS1AUniTransferAux_commute_of_scalar_mul
     {d : ℕ} {K : Type} [Field K] {X Y : GL (Fin d) K} (u v : Kˣ)
@@ -217,7 +209,7 @@ private theorem kgLangS1AUniTransferAux_commute_of_scalar_mul
             (X * Matrix.GeneralLinearGroup.scalar (Fin d) v) * Y := by group
       _ = Matrix.GeneralLinearGroup.scalar (Fin d) u *
             (Matrix.GeneralLinearGroup.scalar (Fin d) v * X) * Y := by
-          rw [← kgLangS1AUniTransferAux_scalar_comm v X]
+          rw [← scalar_comm_gl v X]
       _ = Matrix.GeneralLinearGroup.scalar (Fin d) u *
             Matrix.GeneralLinearGroup.scalar (Fin d) v * (X * Y) := by group
   have key2 : (Matrix.GeneralLinearGroup.scalar (Fin d) v * Y) *
@@ -230,7 +222,7 @@ private theorem kgLangS1AUniTransferAux_commute_of_scalar_mul
             (Y * Matrix.GeneralLinearGroup.scalar (Fin d) u) * X := by group
       _ = Matrix.GeneralLinearGroup.scalar (Fin d) v *
             (Matrix.GeneralLinearGroup.scalar (Fin d) u * Y) * X := by
-          rw [← kgLangS1AUniTransferAux_scalar_comm u Y]
+          rw [← scalar_comm_gl u Y]
       _ = Matrix.GeneralLinearGroup.scalar (Fin d) v *
             Matrix.GeneralLinearGroup.scalar (Fin d) u * (Y * X) := by group
   have h1 : Matrix.GeneralLinearGroup.scalar (Fin d) u *

@@ -2,30 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Malle.SeitzCube.D4PlaneGen
 public import CFSG.LieType.SeitzGeneration.HyperEx
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
 namespace CFSG.HardMathSupport.Malle.SeitzCube
 
 open CFSG.LieType.SeitzGeneration
-
-theorem card_sup_of_commute {G : Type*} [Group G] (H K : Subgroup G)
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, Commute h k) (hdisj : Disjoint H K) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let φ : H × K →* G := MonoidHom.noncommCoprod H.subtype K.subtype
-    (fun h k => hcomm h.1 h.2 k.1 k.2)
-  have hr : φ.range = H ⊔ K := by
-    have := MonoidHom.noncommCoprod_range H.subtype K.subtype (fun h k => hcomm h.1 h.2 k.1 k.2)
-    rw [Subgroup.range_subtype, Subgroup.range_subtype] at this
-    exact this
-  have hinj : Function.Injective φ := by
-    refine (MonoidHom.noncommCoprod_injective H.subtype K.subtype
-      (fun h k => hcomm h.1 h.2 k.1 k.2)).2 ⟨Subtype.val_injective, Subtype.val_injective, ?_⟩
-    simpa only [Subgroup.range_subtype] using hdisj
-  have h1 : Nat.card ↥(H ⊔ K) = Nat.card (H × K) := by
-    rw [← hr]
-    exact (Nat.card_congr (Equiv.ofInjective φ hinj)).symm
-  rw [h1, Nat.card_prod]
 
 theorem relIndex_eq_of_card {G : Type*} [Group G] {F cube : Subgroup G} (hle : F ≤ cube) {p : ℕ}
     (hp : 0 < p) (hF : Nat.card F = p ^ 2) (hcube : Nat.card cube = p ^ 3) :
@@ -79,7 +62,7 @@ theorem le_hyperClosure_of_planeGen {G : Type} [Group G] {p : ℕ} [hp : Fact p.
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
         exact (hcomm h (hBle hh) (x : G) hxcube).zpow_right n
       have hFcard : Nat.card ↥(B ⊔ Subgroup.zpowers (x : G)) = p ^ 2 := by
-        rw [card_sup_of_commute B _ hcommBZ hdisj, hB, hzp]; ring
+        rw [card_join_of_commuting_disjoint B _ hcommBZ hdisj, hB, hzp]; ring
       have hFle : B ⊔ Subgroup.zpowers (x : G) ≤ cube :=
         sup_le hBle (Subgroup.zpowers_le.2 hxcube)
       have hFcent : B ⊔ Subgroup.zpowers (x : G) ≤ Subgroup.centralizer {(k : G)} := by

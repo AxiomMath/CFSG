@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTQuotRo
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphUnitaryNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitary
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryShape
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,7 +74,7 @@ theorem spCosetCardOn_nsUnitaryQuot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 ≤ 
   set fb := primeFormFieldHom h hC₀ (UnitaryPilot.barRingEquiv h) with hfb
   set α := MulAut.congr ε (MulAut.conj y * θt) with hαdef
   have hα : α = MulAut.conj (ε y) * fb := by
-    rw [hαdef, map_mul, congr_conj_eq_conj_apply, hε]
+    rw [hαdef, map_mul, congr_conj_eq, hε]
   have hα2 : α * α = 1 := by rw [hαdef, ← map_mul, hy2, map_one]
   have hm' : 3 ≤ 2 * (m + 1) := by omega
   have hα1 : α ≠ 1 := by
@@ -101,9 +104,9 @@ theorem spCosetCardOn_nsUnitaryQuot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 ≤ 
   rcases hcase₁ with h1 | ⟨r, hr, hJ⟩
   · right
     refine ⟨⟨0, by omega⟩, ?_⟩
-    rw [← LinearPilot.card_fixedSubgroup_congr ε, ← hαdef, hαθ,
-      LinearPilot.card_fixedSubgroup_congr]
-    have := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+    rw [← HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr ε, ← hαdef, hαθ,
+      HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
+    have := Quasithin.H13.U4Par.charP_fixedField h
     have := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
     obtain ⟨Cl, hCl, ⟨Φ⟩⟩ := UnitaryPilot.fixedSubgroup_primeFormFieldHom_equiv h hm' hq hC₁
       (Or.inl h1) _ (fun x => UnitaryPilot.barRingEquiv_apply h x)
@@ -129,7 +132,7 @@ theorem spCosetCardOn_nsUnitaryQuot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 ≤ 
     obtain rfl : r = m + 1 := by omega
     obtain rfl : C₁ = C₀ := Units.ext (hJ.trans hJ₀.symm)
     refine exists_mulAut_mul_eq_of_congr ε (γ := θ') ?_
-    rw [hε, ← hαdef, hαθ, LinearPilot.mulAut_congr_eq_mul, hfb]
+    rw [hε, ← hαdef, hαθ, mulAut_congr_eq, hfb]
     group
 
 end Coset
@@ -156,11 +159,11 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
   obtain ⟨K', _, h, C₀, hC, hq, ε, hJ₀, hε⟩ := exists_unitary_coords_nsQuot e ht hglob htN
   have : CharP K' 2 := h.charP
   have : Finite K' := h.finite
-  have : CharP h.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
   have : Finite h.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
   have : CharP K'' 2 := h''.charP
   have : Finite K'' := h''.finite
-  have : CharP h''.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h''
+  have : CharP h''.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h''
   have : Finite h''.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h''
   have hm' : 3 ≤ 2 * (m + 1) := by omega
   have hq'' : ¬(2 * (m + 1) = 3 ∧ 2 ^ 1 = 2) := by omega
@@ -169,7 +172,7 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
   set fJ := primeFormFieldHom h hC (UnitaryPilot.barRingEquiv h) with hfJ
   have hαout : α ∉ (MulAut.conj : nsGlobal e ⧸ center (nsGlobal e) →* MulAut _).range := by
     rintro ⟨y, rfl⟩
-    rw [congr_conj_eq_conj_apply] at he
+    rw [congr_conj_eq] at he
     have h1 : fI = MulAut.conj (θ⁻¹ (ψ y)) := by
       calc fI = θ⁻¹ * (θ * fI * θ⁻¹) * θ := by group
         _ = θ⁻¹ * MulAut.conj (ψ y) * θ := by rw [← he]
@@ -194,7 +197,7 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
     rintro ⟨y, hy⟩
     apply hαout
     refine ⟨ε.symm y, ?_⟩
-    rw [← congr_conj_eq_conj_apply, hy, hβdef, mulAut_congr_symm_congr_apply]
+    rw [← congr_conj_eq, hy, hβdef, congr_symm_congr]
   have hβ1 : β ≠ 1 := fun h1 => hβout ⟨1, by rw [map_one, h1]⟩
   have hβo : orderOf β = 2 := orderOf_eq_prime (by rw [sq]; exact hβ2) hβ1
   obtain ⟨hcases, hinn, -, -⟩ := even_unitary_involution_matrix_lifts h hC hm' hq β hβo
@@ -221,8 +224,8 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
   have hp0 : 0 < m + 1 := by omega
   have hcardα : Nat.card (fixedSubgroup α) =
       Nat.card (centralizer ({siegDiag K ⟨0, hp0⟩ 1} : Set (StatedSp (m + 1) K))) := by
-    rw [← LinearPilot.card_fixedSubgroup_congr ψ, he, ← LinearPilot.mulAut_congr_eq_mul,
-      LinearPilot.card_fixedSubgroup_congr]
+    rw [← HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr ψ, he, ← mulAut_congr_eq,
+      HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     obtain ⟨Cl, hCl, ⟨Φ⟩⟩ := UnitaryPilot.fixedSubgroup_primeFormFieldHom_equiv h'' hm' hq'' hC1
       (Or.inl (by rw [Units.val_one])) _ (fun x => UnitaryPilot.barRingEquiv_apply h'' x)
     obtain rfl : Cl = 1 := by
@@ -244,8 +247,8 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
     subst hrn
     obtain rfl : C₁ = C₀ := Units.ext (hJ.trans hJ₀.symm)
     have h2 : Nat.card (fixedSubgroup α) = Nat.card (StatedSp (m + 1) K) := by
-      rw [← LinearPilot.card_fixedSubgroup_congr ε, ← hβdef, hβθ,
-        LinearPilot.card_fixedSubgroup_congr, ← range_uModelP (by omega) hq hC₁ hJ₀,
+      rw [← HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr ε, ← hβdef, hβθ,
+        HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr, ← range_uModelP (by omega) hq hC₁ hJ₀,
         ← Nat.card_congr (MonoidHom.ofInjective (uModelP_injective (by omega) hJ₀)).toEquiv,
         card_statedSp_eq_of_ringEquiv σ]
     have h3 := card_centralizer_siegDiag_lt (K := K) (⟨0, hp0⟩ : Fin (m + 1))
@@ -260,9 +263,9 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
       nsGlobal e ⧸ center (nsGlobal e), Ξ = Γ.trans ε.symm := ⟨_, rfl⟩
   obtain ⟨Zp, hZp⟩ : ∃ Zp, Zp = uModelP h hJ₀ (siegDiag h.fixedField p 1) := ⟨_, rfl⟩
   have hβΓ : β = MulAut.congr Γ (MulAut.conj Zp * fJ) := by
-    rw [hβθ, hZp, hfJ, hθ', hΓ, mulAut_congr_trans_apply, mulAut_congr_symm_congr_apply]
+    rw [hβθ, hZp, hfJ, hθ', hΓ, congr_trans_apply, congr_symm_congr]
   have hαΞ : α = MulAut.congr Ξ (MulAut.conj Zp * fJ) := by
-    rw [hΞ, mulAut_congr_trans_apply, ← hβΓ, hβdef, mulAut_congr_symm_congr_apply]
+    rw [hΞ, congr_trans_apply, ← hβΓ, hβdef, congr_symm_congr]
   obtain ⟨ψ₀, hψ₀⟩ : ∃ ψ₀ : StatedSp (m + 1) K →* nsGlobal e ⧸ center (nsGlobal e), ψ₀ =
     Ξ.toMonoidHom.comp ((uModelP h hJ₀).comp
       (CFSG.SeitzReduction.F4Pilot.statedSpMap (σ : K →+* h.fixedField) (m + 1))) := ⟨_, rfl⟩
@@ -278,7 +281,7 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
   obtain ⟨η, hη⟩ : ∃ η : MulAut (nsGlobal e ⧸ center (nsGlobal e)), η = MulAut.congr Ξ fJ :=
     ⟨_, rfl⟩
   refine ⟨ψ₀, η, p, hψ₀inj, ?_, ?_, ?_, ?_⟩
-  · rw [hψ₀z, hαΞ, map_mul, congr_conj_eq_conj_apply, hη]
+  · rw [hψ₀z, hαΞ, map_mul, congr_conj_eq, hη]
   · intro y
     rw [hη, hψ₀]
     change Ξ (fJ (Ξ.symm (Ξ (uModelP h hJ₀ (CFSG.SeitzReduction.F4Pilot.statedSpMap
@@ -286,10 +289,10 @@ theorem nsPartnerShapeOn_of_iType_quot (hK : Nat.card K = 2) {m : ℕ} (hm : 3 �
         (CFSG.SeitzReduction.F4Pilot.statedSpMap (σ : K →+* h.fixedField) (m + 1) y))
     rw [MulEquiv.symm_apply_apply, hfJ, fieldBar_uModelP hC hJ₀]
   · refine exists_mulAut_mul_eq_of_congr ε (γ := Γ) ?_
-    rw [hε, hη, hΞ, mulAut_congr_trans_apply, mulAut_congr_congr_symm_apply,
-      LinearPilot.mulAut_congr_eq_mul]
+    rw [hε, hη, hΞ, congr_trans_apply, congr_congr_symm,
+      mulAut_congr_eq]
     group
-  · rw [hαΞ, LinearPilot.fixedSubgroup_congr_eq_map, hZp, hfJ,
+  · rw [hαΞ, TwistedE6Pilot.fixedSubgroup_mulAutCongr, hZp, hfJ,
       fixedSubgroup_conj_uModel_siegDiag_mul_fieldBar (by omega) hC hJ₀ p, hψ₀,
       ← Subgroup.map_map, ← Subgroup.map_map, map_statedSpMap_centralizer_siegDiag σ p]
 
@@ -297,14 +300,14 @@ theorem spTwoUnitaryEvenSecondClassQuotInput_holds : SpTwoUnitaryEvenSecondClass
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt _ hglob g hg hchar
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK, pow_one]
   have hm : 3 ≤ n := by omega
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hm e
   have hperf : Group.IsPerfect (nsGlobal e) := hglob.1.1.1
   have hZ : Odd (Nat.card (center (nsGlobal e))) := hglob.1.2.1
   have hty' : LieModel (nsGlobal e ⧸ center (nsGlobal e)) .PSU (2 * (n + 1)) 2 1 := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSU (2 * (n + 1)) 2 1 :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have : CharP K' 2 := h.charP
@@ -318,7 +321,7 @@ theorem spTwoUnitaryEvenSecondClassQuotInput_holds : SpTwoUnitaryEvenSecondClass
     set φ := CFSG.ComponentClassification.OutcomeLocal.primeFormOneEquiv h (2 * (n + 1))
     have h1 := unitaryEvenInnerTwoPart_holds 1 K' h (n + 1) (by omega) (φ y)
       (by rw [MulEquiv.orderOf_eq, hy])
-    rw [card_centralizer_map_mulEquiv] at h1
+    rw [card_centralizer_equiv] at h1
     have h0 : (1 : ℕ).factorization 2 = 0 := by simp
     rw [h0]
     simp only [one_mul] at h1 ⊢
@@ -332,7 +335,7 @@ theorem spTwoUnitaryEvenSecondClassQuotInput_holds : SpTwoUnitaryEvenSecondClass
   have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ
       (centerQuotAction (nsGlobal e) ⟨g⁻¹ * t * g, hg⟩)))).factorization 2 ≤
         1 * (n + 1) ^ 2 + 1 + (1 : ℕ).factorization 2 := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
       (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
   obtain ⟨C₀, hC₀, hc, θ, he⟩ :=
@@ -341,7 +344,7 @@ theorem spTwoUnitaryEvenSecondClassQuotInput_holds : SpTwoUnitaryEvenSecondClass
   ·
     have hC1 : C₀ = 1 := Units.ext h1
     subst hC1
-    rw [LinearPilot.mulAut_congr_eq_mul] at he
+    rw [mulAut_congr_eq] at he
     have hsh := nsPartnerShapeOn_of_iType_quot hK hm e ht hglob htN h ψ θ he
     have htZ : t ∉ centralizer (nsGlobal e : Set G) := by
       intro htZ
@@ -363,7 +366,7 @@ theorem spTwoUnitaryEvenSecondClassQuotInput_holds : SpTwoUnitaryEvenSecondClass
       (spCosetCardOn_nsUnitaryQuot hK hm e ht hglob htN) hg hsh
   ·
     obtain rfl : r = n + 1 := by omega
-    have : CharP h.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+    have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
     have : Finite h.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
     have hF2 : Nat.card h.fixedField = 2 := by rw [h.card_fixedField, pow_one]
     have Φ := (fixedSubgroupCongrEquiv ψ _).trans ((MulEquiv.subgroupCongr

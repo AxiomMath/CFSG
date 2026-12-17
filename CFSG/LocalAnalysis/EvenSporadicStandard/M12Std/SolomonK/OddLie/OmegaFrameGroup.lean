@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.OddLie.OmegaFrame
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -84,14 +85,14 @@ theorem polar_v (i j : Fin 7) :
     polar Q (Fr.v i) (Fr.v j) = if i = j then 2 * Fr.ν else 0 := by
   by_cases h : i = j
   · subst h
-    rw [ite_eq_left rfl, polar_self_eq_two_mul, Fr.Q_v]
+    rw [ite_eq_left rfl, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, Fr.Q_v]
   · rw [ite_eq_right h, Fr.orth i j h]
 
 @[expose] def sgn (K : Type*) [Field K] (i j : Fin 7) : K := if i = j then -1 else 1
 
 theorem reflect_apply_v (i j : Fin 7) : reflect Q (Fr.v i) (Fr.v j) = sgn K i j • Fr.v j := by
   rcases eq_or_ne i j with rfl | h
-  · simp [sgn, reflect_apply_self (Fr.Q_ne_zero i)]
+  · simp [sgn, ComponentClassification.HarrisLit.Hin.reflect_self_eq (Fr.Q_ne_zero i)]
   · simp [sgn, h, reflect_apply_of_polar_eq_zero (Fr.orth i j h)]
 
 theorem reflect_comm_v (i j : Fin 7) :

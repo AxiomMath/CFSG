@@ -64,7 +64,7 @@ private theorem s16t3_third_eq_of_char (h : ThreeNat A L T)
   exact (ExistsUnique.unique hexu hspec hz).symm
 
 omit [Finite W] in
-private theorem s16t3_map_mem_irrSet_of_mem {A L : Subgroup (MulAut W)}
+public theorem s16t3_map_mem_irrSet_of_mem {A L : Subgroup (MulAut W)}
     (hA : A ≤ Subgroup.normalizer (L : Set (MulAut W))) {g : MulAut W} (hg : g ∈ A)
     {I : Subgroup W} (hI : I ∈ irrSet L) : I.map g.toMonoidHom ∈ irrSet L :=
   CFSG.LocalAnalysis.WeakClosure81.map_mem_irrSet

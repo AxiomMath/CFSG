@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -19,46 +20,13 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem tightlyEmbedded_centralizer {A : Subgroup G} (hA : standardComponentIsStandard A) :
-    TightlyEmbedded (centralizer (A : Set G)) :=
-  hA.tightlyEmbedded_centralizer
-
 theorem normalizer_centralizer_eq {A : Subgroup G} (hA : standardComponentIsStandard A) :
     normalizer (centralizer (A : Set G) : Set G) = normalizer (A : Set G) :=
   hA.2.2.2.1
 
-theorem IsElemAbelian.mono {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
 end Group
 
 section Quaternion
-
-theorem QuaternionGroup.eq_a_of_orderOf_eq_two {n : ℕ} [NeZero n] {x : QuaternionGroup n}
-    (hx : orderOf x = 2) : x = QuaternionGroup.a n := by
-  rcases x with i | i
-  · have h1 : QuaternionGroup.a i ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one _
-    have h2 : QuaternionGroup.a i ≠ 1 := fun h => by rw [h, orderOf_one] at hx; norm_num at hx
-    rw [sq, QuaternionGroup.a_mul_a, QuaternionGroup.one_def, QuaternionGroup.a.injEq] at h1
-    rw [QuaternionGroup.one_def, ne_eq, QuaternionGroup.a.injEq] at h2
-    congr 1
-    have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-    have hval := congrArg ZMod.val h1
-    rw [ZMod.val_add, ZMod.val_zero] at hval
-    have hlt := ZMod.val_lt i
-    have hi0 : i.val ≠ 0 := fun h => h2 ((ZMod.val_eq_zero i).mp h)
-    have hin : i.val = n := by
-      have h2n : (i.val + i.val) % (2 * n) = 0 := hval
-      rcases Nat.lt_or_ge (i.val + i.val) (2 * n) with h | h
-      · rw [Nat.mod_eq_of_lt h] at h2n
-        omega
-      · have : (i.val + i.val) % (2 * n) = i.val + i.val - 2 * n := by
-          rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
-        omega
-    apply ZMod.val_injective
-    rw [hin, ZMod.val_natCast_of_lt (by omega)]
-  · rw [QuaternionGroup.orderOf_xa] at hx
-    norm_num at hx
 
 end Quaternion
 
@@ -76,16 +44,6 @@ theorem isSylowOf_ne_bot_of_even {P K : Subgroup G} (hP : IsSylowOf 2 P K)
   have h3 : 2 ∣ (2 : ℕ) ^ (Nat.card K).factorization 2 := dvd_pow_self 2 hf.ne'
   rw [← hcard] at h3
   omega
-
-theorem exists_elemAbelian_four {H : Subgroup G} (h : 1 < Open.pRank 2 H) :
-    ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
-  obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank one_lt_two H
-  have hdiv : 2 ^ 2 ∣ Nat.card E := by
-    rw [hcard]
-    exact Nat.pow_dvd_pow 2 h
-  obtain ⟨F, hFcard, -, hFE⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
-    (H := (⊥ : Subgroup G)) (L := E) (by simp) hdiv bot_le
-  exact ⟨F, hFE.trans hEH, IsElemAbelian.mono hE hFE, by simpa using hFcard⟩
 
 omit [Finite G] in
 theorem exists_two_involutions {E : Subgroup G} (hE : IsElemAbelian 2 E) (h4 : Nat.card E = 4) :
@@ -131,8 +89,8 @@ theorem false_of_le_cyclic_or_quaternion {S E : Subgroup G} (hES : E ≤ S)
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hxo
     have hy' : orderOf (e ⟨y, hES hyE⟩) = 2 := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hyo
-    have h := (QuaternionGroup.eq_a_of_orderOf_eq_two hx').trans
-      (QuaternionGroup.eq_a_of_orderOf_eq_two hy').symm
+    have h := (quaternionGroup_eq_a_of_orderOf_eq_two hx').trans
+      (quaternionGroup_eq_a_of_orderOf_eq_two hy').symm
     exact hxy (congrArg Subtype.val (e.injective h))
 
 theorem eq_bot_of_odd_normal {L : Subgroup G} [L.Normal] (hO : standardComponentOddCore G = ⊥)
@@ -147,19 +105,6 @@ theorem eq_bot_of_odd_normal {L : Subgroup G} [L.Normal] (hO : standardComponent
   have hle : (oddCore L).map L.subtype ≤ standardComponentOddCore G := le_sSup ⟨hnorm, hodd'⟩
   rw [hO, le_bot_iff, map_eq_bot_iff_of_injective _ L.subtype_injective] at hle
   exact le_bot_iff.mp (hle ▸ hMle)
-
-omit [Finite G] in
-theorem mem_of_two_element_of_odd_index {N : Subgroup G} [N.Normal] (hN : Odd N.index) {x : G}
-    {k : ℕ} (hx : x ^ (2 ^ k) = 1) : x ∈ N := by
-  have hdvd1 : orderOf (QuotientGroup.mk' N x) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx, map_one])
-  have hdvd2 : orderOf (QuotientGroup.mk' N x) ∣ N.index := by
-    rw [Subgroup.index]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) N.index := Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hN)
-  have h1 : orderOf (QuotientGroup.mk' N x) = 1 := Nat.eq_one_of_dvd_coprimes hcop hdvd1 hdvd2
-  rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact h1
 
 omit [Finite G] in
 theorem closure_twoElements_normal {L : Subgroup G} [hL : L.Normal] :

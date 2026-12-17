@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecG31H
 public import CFSG.Quasithin.Vol2.Ch10SecG31C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -11,42 +14,25 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Quasithin.G31
 
 open Module CFSG.GroupTheory.GLnTwoSplitting CFSG.Open CFSG.Quasithin.ASInputs
-open CFSG.Quasithin.Vol2.Ch10.SecD (mem_zpowers_iff_of_sq card_zpowers_of_sq map_zpowers_mulAut)
+open CFSG.Quasithin.Vol2.Ch10.SecD (map_zpowers_mulAut)
 
 section Group
 
 variable {G : Type*} [Group G]
 
-theorem le_pCoreOf_two {N H : Subgroup G} (hNH : N ≤ H)
-    (hnorm : ∀ h ∈ H, ∀ n ∈ N, h * n * h⁻¹ ∈ N) (hp : IsPGroup 2 N) : N ≤ pCoreOf 2 H := by
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNH (fun h hh => ?_) hp
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => hnorm h hh n hn, fun hn => ?_⟩
-  have := hnorm h⁻¹ (H.inv_mem hh) _ hn
-  simpa [mul_assoc] using this
-
 end Group
 
 variable {V : Type} [CommGroup V]
 
-omit [CommGroup V] in
-theorem exists_ne_one_of_card_two {G : Type*} [Group G] {X : Subgroup G} (hX : Nat.card X = 2) :
-    ∃ x ∈ X, x ≠ 1 := by
-  by_contra! h
-  have : X = ⊥ := (Subgroup.eq_bot_iff_forall X).2 h
-  rw [this, Subgroup.card_bot] at hX
-  omega
-
 theorem eq_zpowers_of_card_two [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup V}
     (hX : Nat.card X = 2) {x : V} (hx : x ∈ X) (hx1 : x ≠ 1) : X = Subgroup.zpowers x := by
   refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hx) ?_).symm
-  rw [hX, card_zpowers_of_sq (hV x) hx1]
+  rw [hX, FFC.card_zpowers_of_sq (hV x) hx1]
 
 theorem eq_of_zpowers_eq (hV : ∀ v : V, v ^ 2 = 1) {a b : V} (ha : a ≠ 1)
     (h : Subgroup.zpowers a = Subgroup.zpowers b) : a = b := by
   have : a ∈ Subgroup.zpowers b := h ▸ Subgroup.mem_zpowers a
-  rcases (mem_zpowers_iff_of_sq (hV b)).1 this with h1 | h1
+  rcases (Subgroup.mem_zpowers_iff_of_sq_eq_one (hV b)).1 this with h1 | h1
   · exact absurd h1 ha
   · exact h1
 
@@ -61,7 +47,7 @@ theorem mem_subE {X : Subgroup V} {w : Additive V} : w ∈ subE X ↔ Additive.t
 theorem subE_zpowers (hV : ∀ v : V, v ^ 2 = 1) (x : V) :
     subE (Subgroup.zpowers x) = Submodule.span (ZMod 2) {Additive.ofMul x} := by
   ext w
-  rw [mem_subE, mem_zpowers_iff_of_sq (hV x), mem_span_singleton_iff_two]
+  rw [mem_subE, Subgroup.mem_zpowers_iff_of_sq_eq_one (hV x), mem_span_singleton_iff]
   constructor
   · rintro (h | h)
     · left
@@ -94,11 +80,6 @@ theorem mem_g31V_iff [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Δ : Set (Subgroup 
     v ∈ g31V Δ ↔ Additive.ofMul v ∈ Submodule.span (ZMod 2) (vecs Δ) := by
   rw [← subE_g31V hV hΔ, mem_subE]
   rfl
-
-theorem natCard_eq_two_pow (U : Type) [AddCommGroup U] [Module (ZMod 2) U] [Finite U] :
-    Nat.card U = 2 ^ finrank (ZMod 2) U := by
-  have := Fintype.ofFinite U
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2) (V := U), ZMod.card]
 
 omit [CommGroup V] [Module (ZMod 2) (Additive V)] in
 theorem transvection_comp_mem {E : Type} [AddCommGroup E] [Module (ZMod 2) E]
@@ -158,7 +139,7 @@ theorem O2_of_pCoreOf {Gm : Subgroup (MulAut V)} (hO2 : pCoreOf 2 Gm = ⊥)
     (hnorm : ∀ k ∈ Gm.map linAutHom, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (h4 : ∀ n ∈ N, n ^ 4 = 1) :
     N = ⊥ := by
   have hle : N.comap linAutHom ⊓ Gm ≤ pCoreOf 2 Gm := by
-    refine le_pCoreOf_two inf_le_right (fun h hh n hn => ⟨?_,
+    refine LocalAnalysis.UniquenessCase.PartTwo.s16c7_le_pCoreOf inf_le_right (fun h hh n hn => ⟨?_,
       Gm.mul_mem (Gm.mul_mem hh hn.2) (Gm.inv_mem hh)⟩) ?_
     · show linAutHom (h * n * h⁻¹) ∈ N
       rw [map_mul, map_mul, map_inv]
@@ -200,7 +181,7 @@ theorem card_transvGroup [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Gm : Subgroup (
       2 ^ finrank (ZMod 2) (forms Gm (Additive.ofMul x)) := by
   have hx' : Additive.ofMul x ≠ 0 := by simpa using hx1
   have : Finite (Dual (ZMod 2) (Additive V)) := Module.finite_of_finite (ZMod 2)
-  rw [← natCard_eq_two_pow (forms Gm (Additive.ofMul x)),
+  rw [← HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base (forms Gm (Additive.ofMul x)),
     ← Subgroup.card_map_of_injective (f := linAutHom)
     linAutHom_injective]
   symm

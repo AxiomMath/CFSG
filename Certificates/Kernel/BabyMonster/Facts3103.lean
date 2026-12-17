@@ -7,7 +7,6 @@ public import Certificates.Data.CFSGNative.MonsterB.BinaryFiles
 public import CFSG.Certificates.Kernel.BabyMonster.CensusSound
 public import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.Ring
-public import CFSG.Certificates.Kernel.BabyMonster.LatBind.All
 
 public section
 
@@ -26,7 +25,7 @@ theorem zeroBits_sound {x : Nat} : ∀ {n : Nat}, zeroBits x n = true → ∀ i 
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
   | n + 1, h, i, hi => by
     have e : zeroBits x (n + 1) = andB (zeroBits x n) (notB (bitAt x n)) := rfl
-    obtain ⟨h1, h2⟩ := andB_eq_true (e ▸ h)
+    obtain ⟨h1, h2⟩ := Lat.latAndB_true (e ▸ h)
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact zeroBits_sound h1 i hi
     · cases hb : bitAt x i
@@ -37,7 +36,7 @@ theorem zeroBits_sound {x : Nat} : ∀ {n : Nat}, zeroBits x n = true → ∀ i 
 theorem fixed_bits : CFSG.Monster.B.Binary.Native.fixedVector.testBit 1197 = true ∧
     ∀ i < 1197, CFSG.Monster.B.Binary.Native.fixedVector.testBit i = false := by
   have h : fixedBitsOK = true := by quickRfl
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := Lat.latAndB_true h
   refine ⟨(bitAt_eq _ _).symm.trans h1, fun i hi => ?_⟩
   rw [← bitAt_eq]
   exact zeroBits_sound h2 i hi
@@ -67,14 +66,14 @@ theorem stats_of_digits {e : Array Nat} {N : Nat} (he : ∀ i < 4371, e[i]! = ch
     (h : statsOK N = true) :
     (List.range 8).map (expCountOf e) = [0, 12, 284, 993, 1782, 1035, 243, 22] ∧
       expDefectOf e = 13123 := by
-  obtain ⟨h0, h⟩ := andB_eq_true h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h⟩ := andB_eq_true h
-  obtain ⟨h6, h⟩ := andB_eq_true h
-  obtain ⟨h7, h8⟩ := andB_eq_true h
+  obtain ⟨h0, h⟩ := Lat.latAndB_true h
+  obtain ⟨h1, h⟩ := Lat.latAndB_true h
+  obtain ⟨h2, h⟩ := Lat.latAndB_true h
+  obtain ⟨h3, h⟩ := Lat.latAndB_true h
+  obtain ⟨h4, h⟩ := Lat.latAndB_true h
+  obtain ⟨h5, h⟩ := Lat.latAndB_true h
+  obtain ⟨h6, h⟩ := Lat.latAndB_true h
+  obtain ⟨h7, h8⟩ := Lat.latAndB_true h
   have c : ∀ k, expCountOf e k = digCountN N k 4371 := fun k => count_eq 4371 le_rfl he
   refine ⟨?_, ?_⟩
   · simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons,

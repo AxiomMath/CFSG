@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeULift
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,16 +25,6 @@ theorem oddCoverSU3_three : OddCoverSU3 (GaloisField 3 2) 3 1 := by
     exact CFSG.SectionRank.OddCover.prime_classical_three_perfect_odd_extension_trivial
       Nat.prime_three (by norm_num) (Or.inr ⟨rfl, by simpa using hK, rfl⟩) π hπ hC hodd
   exact NoCover.of_mulEquiv (conjEquiv P hP) (NoCover.of_mulEquiv (equivStatedSU hK 3).symm hnc)
-
-theorem isPerfect_su_three_le {n : ℕ} (hn3 : 3 ≤ n) :
-    Group.IsPerfect (Su (GaloisField 3 2) 3 1 n) := by
-  have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=
-    CFSG.LieType.Universal.card_galoisField_two_mul 3 1 le_rfl
-  have h := (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (n := n) hK hn3
-    (by intro h; have := congrArg Prod.snd h; norm_num at this)).1
-  have h2 := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
-    (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK n)).symm h
-  exact h2.1
 
 theorem su2_pow_twelve : ∀ x : Su (GaloisField 3 2) 3 1 2, x ^ 12 = 1 := by
   have hK : Nat.card (GaloisField 3 2) = (3 ^ 1) ^ 2 :=

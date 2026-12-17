@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoFrame
 public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6TwoSpine
 public import CFSG.LieType.SeitzGeneration.ExcTorusTw
 public import CFSG.RankThree.Chevalley.SteinbergBTTwistedE6ModelCover
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -73,9 +74,9 @@ theorem two_mul_factorization_le_card_torusG {n : ℕ} (hn : n ∣ Nat.card (nor
   have hn0 : Nat.card (normOne σ) ≠ 0 := Nat.card_pos.ne'
   have hn0' : n ≠ 0 := fun h' => hn0 (by simpa [h'] using hn)
   have h2 := congrArg (fun m => m.factorization p) h
-  simp only [Nat.factorization_mul h0 h1, Finsupp.add_apply,
+  simp only [Nat.factorization_mul h0 h1, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hker, zero_add] at h2
-  rw [h2, Nat.factorization_mul hn0 hn0, Finsupp.add_apply]
+  rw [h2, Nat.factorization_mul hn0 hn0, add_apply]
   have := (Nat.factorization_le_iff_dvd hn0' hn0).2 hn p
   omega
 
@@ -118,9 +119,9 @@ theorem factorization_card_twistedE6_of_seven_le_of_dvd_add_one {ℓ f : ℕ} (h
   obtain ⟨n2, n5, n6, n8, n9, n12⟩ := not_dvd_degreesE6 hp hp7
   simp only [degreesE, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   rw [hlte 2 (by norm_num), hlte 5 (by norm_num), hlte 6 (by norm_num), hlte 8 (by norm_num),
-    hlte 9 (by norm_num), hlte 12 (by norm_num), ordProj_eq_one_of_not_dvd' n2,
-    ordProj_eq_one_of_not_dvd' n5, ordProj_eq_one_of_not_dvd' n6, ordProj_eq_one_of_not_dvd' n8,
-    ordProj_eq_one_of_not_dvd' n9, ordProj_eq_one_of_not_dvd' n12, hQ1] at h
+    hlte 9 (by norm_num), hlte 12 (by norm_num), ordProj_eq_one n2,
+    ordProj_eq_one n5, ordProj_eq_one n6, ordProj_eq_one n8,
+    ordProj_eq_one n9, ordProj_eq_one n12, hQ1] at h
   refine Nat.pow_right_injective hp.two_le ?_
   change p ^ _ = p ^ _
   rw [h]

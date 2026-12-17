@@ -125,7 +125,7 @@ theorem false_of_tcWitness {P : Type} [Group P] [Finite P] {φ : MulAut P}
     refine mem_inf.mpr ⟨?_, ?_⟩
     · exact mul_mem (mul_mem x.2 hyX) (inv_mem x.2)
     · exact (mem_normalizer_iff.mp (hXN0 x x.2) y).mp hyM
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hXq hnorm.isSubnormal
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hXq hnorm.isSubnormal
     with htop | hcen
   ·
     apply hnotcomm
@@ -172,7 +172,7 @@ theorem isComponentOf_of_cf23 {G : Type} [Group G] {N J : Subgroup G} {α : G}
     (hJN : J ≤ N) (hJα : J ≤ centralizer ({α} : Set G))
     (hJ : IsComponent (J.subgroupOf (centralizer ({α} : Set G)))) :
     CFSG.Assembly.IsComponentOf J (N ⊓ centralizer {α}) :=
-  LocalAnalysis.ComponentInitial.isComponentOf_of_le
+  Assembly.IsComponentOf.of_le_of_le
     ((LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJα).mpr hJ)
     (le_inf hJN hJα) inf_le_right
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S4Split
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 
 open Subgroup Wreath Open
 open scoped commutatorElement
-
-theorem odd_card_fusionOddCore_s4 (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 theorem s4 : StepS4 := by
   intro G _ _ L t E W z hb a
@@ -60,7 +51,7 @@ theorem s4 : StepS4 := by
     obtain ⟨q, hq⟩ := a.ι_alt u v
     obtain ⟨g, rfl⟩ := oMk_surjective C q
     exact ⟨g, hq⟩
-  have hodd : Odd (Nat.card O) := odd_card_fusionOddCore_s4 ↥C
+  have hodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_fusionOddCore ↥C
   obtain ⟨K₁C, K₂C, hK1O, hK12, hK1K2, hK1t, hK2t, ⟨e, he⟩, hdec, hsup⟩ :=
     s4_split O Y hodd hYc hOcomm htt hOinv f hker ht hbase
   have hsubinj : Function.Injective C.subtype := Subtype.val_injective

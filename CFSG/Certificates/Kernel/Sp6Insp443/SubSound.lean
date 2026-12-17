@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.Sp6Insp443.Sub
 public import CFSG.Certificates.Kernel.KGC31PSound
 public import CFSG.Certificates.Kernel.Sp6Insp443.CentSound
 public import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -27,7 +29,7 @@ theorem tabK_spec (hsz : szOK n w = true) {T : Table} (h : tabK n w T = true) :
   obtain ⟨hs, ht, hp⟩ := h
   have hn : n < 2 ^ 32 := by have := (szOK_facts' hsz).1; omega
   obtain ⟨g, hg⟩ := SporSch.MOC.exists_prep hp
-  exact ⟨eq_tabP_of_rep hn (Nat.eq_of_beq_eq_true hs) (rep_of_tabPK hg ht) (imageList_of_prep hg),
+  exact ⟨eq_tabP_of_rep hn (Nat.eq_of_beq_eq_true hs) (rep_of_tabPK hg ht) (SporSch.MOC.imageList_of_prep hg),
     PP_of_permOK hsz hp⟩
 
 theorem tabsK_spec (hsz : szOK n w = true) : ∀ {Ts : List Table}, tabsK n w Ts = true →
@@ -54,7 +56,7 @@ theorem tabsOK_of_reps (hn : n < 2 ^ 32) {Ts : List Table}
   obtain ⟨g, hg⟩ := h T hT
   have hR := rep_invT_of_rep hn hg
   unfold tabOK
-  refine allIn_eq_true.mpr fun i _ hi => ?_
+  refine PK.mth_allIn_iff.mpr fun i _ hi => ?_
   rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hg i hi]
   refine ⟨idx_lt _ hi, ?_⟩
   rw [hR _ (idx_lt _ hi), idx_inv_idx]
@@ -68,12 +70,12 @@ theorem tabsOK_tabP {bs : List Nat} (hb : ∀ b ∈ bs, PP n w b) (hn : n < 2 ^ 
 theorem inSp_tabP (hsz : szOK n w = true) {bs : List Nat} (hb : ∀ b ∈ bs, PP n w b) {t : Nat}
     (ht : PP n w t) : inSp n (spanTabs n (bs.map (tabP n w))) (tabP n w t) = pinSp n w bs t := by
   rw [inSp, spanTabs_tabP hsz hb, pinSp]
-  exact any_map_congr fun s hs => tblEq_tabP (PP_pspan hsz hb s hs) ht
+  exact any_mapL fun s hs => tblEq_tabP (PP_pspan hsz hb s hs) ht
 
 theorem commAllT_tabP {bs : List Nat} (hb : ∀ b ∈ bs, PP n w b) {t : Nat} (ht : PP n w t) :
     commAllT n (bs.map (tabP n w)) (tabP n w t) = pcommL n w bs t := by
   rw [commAllT, pcommL]
-  refine all_map_congr fun b hbb => ?_
+  refine all_mapL fun b hbb => ?_
   change tblEq n (compT n (tabP n w t) (tabP n w b)) (compT n (tabP n w b) (tabP n w t)) = _
   rw [compT_tabP' ht (hb b hbb), compT_tabP' (hb b hbb) ht,
     tblEq_tabP (ht.pc (hb b hbb)) ((hb b hbb).pc ht)]
@@ -91,7 +93,7 @@ theorem conjIn_tabP (hsz : szOK n w = true) {bs cs : List Nat} (hb : ∀ b ∈ b
     conjIn n (bs.map (tabP n w)) (spanTabs n (cs.map (tabP n w))) (tabP n w t) =
       pconjL n w bs cs t := by
   rw [conjIn, pconjL, spanTabs_tabP hsz hc]
-  exact all_map_congr fun b hbb => any_map_congr fun u hu =>
+  exact all_mapL fun b hbb => any_mapL fun u hu =>
     compEqN_tabP ht (hb b hbb) (PP_pspan hsz hc u hu)
 
 theorem spanEq_tabP (hsz : szOK n w = true) {bs cs : List Nat} (hb : ∀ b ∈ bs, PP n w b)
@@ -99,8 +101,8 @@ theorem spanEq_tabP (hsz : szOK n w = true) {bs cs : List Nat} (hb : ∀ b ∈ b
     spanEq n (bs.map (tabP n w)) (cs.map (tabP n w)) = pspanEq n w bs cs := by
   rw [spanEq, pspanEq]
   congr 1
-  · exact all_map_congr fun b hbb => inSp_tabP hsz hc (hb b hbb)
-  · exact all_map_congr fun c hcc => inSp_tabP hsz hb (hc c hcc)
+  · exact all_mapL fun b hbb => inSp_tabP hsz hc (hb b hbb)
+  · exact all_mapL fun c hcc => inSp_tabP hsz hb (hc c hcc)
 
 theorem invoOK_tabP (hsz : szOK n w = true) {a : Nat} (ha : PP n w a) :
     Native.invoOK n (tabP n w a) = Nat.beq (pc n w a a) (pidn n w) := by
@@ -108,7 +110,7 @@ theorem invoOK_tabP (hsz : szOK n w = true) {a : Nat} (ha : PP n w a) :
   have hR := rep_tabP ha
   have e : Native.invoOK n (tabP n w a) =
       tblEq n (compT n (tabP n w a) (tabP n w a)) (idT n) := by
-    rw [Bool.eq_iff_iff, Native.invoOK, tblEq, allIn_eq_true, allIn_eq_true]
+    rw [Bool.eq_iff_iff, Native.invoOK, tblEq, PK.mth_allIn_iff, PK.mth_allIn_iff]
     refine forall_congr' fun i => forall_congr' fun _ => forall_congr' fun hi => ?_
     rw [beq_iff_eq, beq_iff_eq, Rep.compT hR hR i hi, (Rep.idT hn : Rep n (idT n) (1 : Equiv.Perm (Fin n))) i hi,
       hR i hi, hR _ (idx_lt _ hi), idx_mul, idx_one]
@@ -120,10 +122,9 @@ theorem subOK_tabP (hsz : szOK n w = true) {us ws : List Nat} (hu : ∀ b ∈ us
   have hn : n < 2 ^ 32 := by have := (szOK_facts' hsz).1; omega
   rw [subOK, psubOK, tabsOK_tabP hu hn, tabsOK_tabP hw hn, ebasisOK_tabP hsz hu,
     ebasisOK_tabP hsz hw, Bool.true_and, Bool.and_true]
-  congr 1
-  · congr 1
-    exact all_map_congr fun b hbb => inSp_tabP hsz hw (hu b hbb)
-  · exact all_map_congr fun b hbb => commAllT_tabP hu (hw b hbb)
+  dsimp only
+  rw [all_mapL fun b hbb => inSp_tabP hsz hw (hu b hbb),
+    all_mapL fun b hbb => commAllT_tabP hu (hw b hbb)]
 
 theorem pinSp_of_hits {L ws rs : List Nat} (h : hitsL n w L ws rs = true) :
     ∀ b ∈ ws, pinSp n w L b = true := by
@@ -141,9 +142,6 @@ theorem pinSp_of_hits {L ws rs : List Nat} (h : hitsL n w L ws rs = true) :
   obtain ⟨hr, he⟩ := h1
   rw [pinSp, List.any_eq_true]
   refine ⟨pmask n w L rs[i], List.mem_map.mpr ⟨rs[i], List.mem_range.mpr hr, rfl⟩, he⟩
-
-theorem PP_porb {m x xi t : Nat} (hx : PP n w x) (hxi : PP n w xi) (ht : PP n w t) :
-    ∀ s ∈ porbTabs n w m x xi t, PP n w s := PP_porbTabs hx hxi ht
 
 theorem irrOK_of_pirrW (hsz : szOK n w = true) {m x : Nat} {us ws : List Nat}
     {R : List (List Nat)} (hx : PP n w x) (hu : ∀ b ∈ us, PP n w b) (hw : ∀ b ∈ ws, PP n w b)
@@ -165,7 +163,7 @@ theorem irrOK_of_pirrW (hsz : szOK n w = true) {m x : Nat} {us ws : List Nat}
     intro b hb
     rcases List.mem_append.mp hb with hb | hb
     · exact hu b hb
-    · exact PP_porb hx hxi hpv b hb
+    · exact CFSG.KC.KGC31P.PP_porbTabs hx hxi hpv b hb
   rw [Bool.or_eq_true] at hk' ⊢
   rcases hk' with h1 | h1
   · exact Or.inl h1

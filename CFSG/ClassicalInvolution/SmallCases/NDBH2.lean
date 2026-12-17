@@ -102,10 +102,6 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (S
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G} {Q : Subgroup G}
 
 
-omit [Finite G] in
-theorem natCard_conjSub' (g : G) (A : Subgroup G) : Nat.card ↥(conjSub g A) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem Std8Core.symm' (hs : Std8Core p f Ω K J S R T W z t) :
     Std8Core p f Ω J K S T R W t z := by
   have hp : p ≠ 2 := hs.stand.odd
@@ -161,7 +157,7 @@ theorem Loc26.conj (hΩ : HypOmegaMod p f Ω) (hX : Loc26 Ω K J S R T z t Q) (n
   have hcl := hΩ.conjInvariant
   have hback : ∀ {A B : Subgroup G}, conjSub n⁻¹ A = B → A = conjSub n B := fun {A B} h => by
     rw [← h, conjSub_conjSub_inv]
-  refine ⟨by rw [natCard_conjSub']; exact hX.odd, fun {P} hP hPS => ?_, fun {M} hM h4 hMJ => ?_,
+  refine ⟨by rw [NDB.NDBG.card_conjSub]; exact hX.odd, fun {P} hP hPS => ?_, fun {M} hM h4 hMJ => ?_,
     fun {L} hL {y} hy => ?_, fun {y} hy => ?_⟩
   · have hPS' : conjSub n⁻¹ P ≤ (S : Subgroup G) := by
       have := conjSub_mono (n := n⁻¹) hPS
@@ -180,7 +176,7 @@ theorem Loc26.conj (hΩ : HypOmegaMod p f Ω) (hX : Loc26 Ω K J S R T z t Q) (n
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj n).injective]
       show conjSub n (conjSub n⁻¹ M) ⊓ conjSub n (S : Subgroup G) = _
       rw [conjSub_conjSub_inv]
-    have hc := natCard_conjSub' n (conjSub n⁻¹ M ⊓ (S : Subgroup G))
+    have hc := NDB.NDBG.card_conjSub n (conjSub n⁻¹ M ⊓ (S : Subgroup G))
     rw [e] at hc
     omega
   · have h1 : conjSub n⁻¹ L ∈ omegaNbr Ω K := by

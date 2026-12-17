@@ -5,6 +5,7 @@ public import Certificates.Kernel.H13.S7OvS
 import Certificates.Kernel.H13.ElemsS7
 import CFSG.Certificates.Kernel.Mat8SSound
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem s7_ovB_true : CFSG.Quasithin.H13.S7Cert.ovB = true := by
   rw [ovB_split, ovHead_true, Bool.true_and]
   have hf : ovY ∘ unpackM = s7OvYS ∘ unpackM := funext fun X => ovY_eq _ (validB_unpackM X)
   rw [CertificateChecks.KernelH13.s7E_eq, List.all_map, hf, ← List.all_map]
-  apply CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 48 105
+  apply CFSG.all_of_keyChunks _ _ 48 105
     (by rw [← CertificateChecks.KernelH13.s7E_eq, s7E_length])
   intro j hj
   have h : s7OvChunkS j = true := by

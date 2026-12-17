@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,13 +20,6 @@ set_option linter.unusedSectionVars false
 theorem sl23_q8 : ∀ x y : SL23, x ^ 4 = 1 → x ^ 2 ≠ 1 → y ^ 4 = 1 → y ^ 2 ≠ 1 →
     (x * y * x⁻¹ * y⁻¹) ^ 2 = 1 ∧ (x * y = y * x → y = x ∨ y = x⁻¹) := by
   decide +kernel
-
-theorem pow_four_of_orderOf {G : Type*} [Monoid G] {x : G} (hx : orderOf x = 4) :
-    x ^ 4 = 1 ∧ x ^ 2 ≠ 1 := by
-  refine ⟨by rw [← hx]; exact pow_orderOf_eq_one x, fun h => ?_⟩
-  have := orderOf_dvd_of_pow_eq_one h
-  rw [hx] at this
-  norm_num at this
 
 theorem sl3_q8 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) {J : Type*} [Group J]
     (e : J ≃* SL(2, K)) : ∀ x y : J, orderOf x = 4 → orderOf y = 4 →
@@ -100,15 +95,6 @@ theorem q8_conj {Q : Type*} [Group Q] (e : Q ≃* QuaternionGroup 2) {x : Q} (hx
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
-theorem eq_one_of_mul_self_odd {G : Type*} [Group G] {M : Subgroup G} (hMo : Odd (Nat.card M))
-    {m : G} (hm : m ∈ M) (hmm : m * m = 1) : m = 1 := by
-  have h2 : orderOf m ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hmm])
-  have hodd : Odd (orderOf m) := hMo.of_dvd_nat (Subgroup.orderOf_dvd_natCard M hm)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
 theorem uniqueInv_conj (h : PerpHypS n Y R S t) {g : Y}
     (hgc : g ∈ Subgroup.centralizer ({t} : Set Y)) :
     IsUniqueInvolution (conjSub g (tightCore R)) t := by
@@ -149,7 +135,7 @@ theorem false_of_twin_hom (h : PerpHypS n Y R S t) {H : Type*} [Group H] {θ : H
   have hsq : ⁅θ x, θ y⁆ * ⁅θ x, θ y⁆ = 1 := by
     rw [commutatorElement_def, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, ← map_mul,
       ← pow_two, h2, map_one]
-  have h1 : ⁅θ x, θ y⁆ = 1 := eq_one_of_mul_self_odd (oddCoreOf_odd_natCard K) hodd hsq
+  have h1 : ⁅θ x, θ y⁆ = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (oddCoreOf_odd_natCard K) hodd hsq
   have hxy : x * y = y * x := by
     apply hθ
     rw [map_mul, map_mul]

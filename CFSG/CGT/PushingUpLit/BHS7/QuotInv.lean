@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.CGT.PushingUpLit.BHS.Prelim
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,31 +45,11 @@ theorem eq_empty_of_conj_closed [Finite Y] {K P E R : Subgroup Y} (hK2 : pCoreOf
     exact iSup_le fun B =>
       le_iSup (fun B : ↥𝒮 => (B : Subgroup Y)) ⟨conjSub g B, (hKCl hg).1 B B.2⟩
   have hKN : K ≤ Subgroup.normalizer (N : Set Y) := fun g hg =>
-    BHS.mem_normalizer_of_conjSub_le (hkey g hg) (hkey g⁻¹ (K.inv_mem hg))
+    FourTwoTools.mem_normalizer_of_conjSub_le (hkey g hg) (hkey g⁻¹ (K.inv_mem hg))
   have hN2 : IsPGroup 2 ↥N := hR2.to_le hNR
   have hNbot : N ≤ ⊥ := hK2 ▸ le_pCoreOf_of_le_normalizer 2 hNK hKN hN2
   refine Set.eq_empty_iff_forall_notMem.mpr fun B hB => (hmem B hB).2.2 ?_
   exact le_bot_iff.mp ((le_iSup (fun B : ↥𝒮 => (B : Subgroup Y)) ⟨B, hB⟩).trans hNbot)
-
-theorem conjSub_eq_of_commute {g : Y} {B : Subgroup Y} (h : ∀ b ∈ B, g * b = b * g) :
-    conjSub g B = B := by
-  ext x
-  rw [mem_conjSub_iff]
-  have key : ∀ b ∈ B, g⁻¹ * b * g = b := fun b hb => by
-    have := h b hb
-    calc g⁻¹ * b * g = g⁻¹ * (b * g) := by rw [mul_assoc]
-      _ = g⁻¹ * (g * b) := by rw [this]
-      _ = b := by rw [← mul_assoc, inv_mul_cancel, one_mul]
-  constructor
-  · intro hx
-    have h1 := h _ hx
-    have e : x = g⁻¹ * x * g := by
-      calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-        _ = (g⁻¹ * x * g) * g * g⁻¹ := by rw [h1]
-        _ = g⁻¹ * x * g := by group
-    exact e ▸ hx
-  · intro hx
-    rwa [key x hx]
 
 end Generic
 

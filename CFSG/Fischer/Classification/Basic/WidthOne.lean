@@ -58,8 +58,8 @@ end WidthOne
 section Abelian
 
 theorem isSwap_iff_orderOf_eq_two (σ : Equiv.Perm (Fin 3)) : σ.IsSwap ↔ orderOf σ = 2 := by
-  have key : ∀ τ : Equiv.Perm (Fin 3), τ.support.card = 2 ↔ (τ ≠ 1 ∧ τ * τ = 1) := by decide
-  rw [← Equiv.Perm.card_support_eq_two, key]
+  have key : ∀ τ : Equiv.Perm (Fin 3), τ.supportFinset.card = 2 ↔ (τ ≠ 1 ∧ τ * τ = 1) := by decide
+  rw [← Equiv.Perm.card_supportFinset_eq_two, key]
   constructor
   · rintro ⟨h1, h2⟩
     exact orderOf_eq_prime (by rw [sq, h2]) h1

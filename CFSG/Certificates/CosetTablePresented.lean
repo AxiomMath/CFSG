@@ -328,13 +328,6 @@ theorem card_le_of_subsetCheck {m : ℕ} (ws : List (List (Fin m × Bool))) (S :
   u.all (fun c => decide (c < 2 * m)) && (codes ws).contains (List.replicate k u).flatten &&
     check (mkParams (2 * m) (invArr m) (codes ws) [u]) cap n
 
-theorem evalWord_flatten_replicate {G : Type*} [Group G] (gen : ℕ → G) (u : List ℕ) :
-    ∀ k : ℕ, evalWord gen (List.replicate k u).flatten = evalWord gen u ^ k := by
-  intro k
-  induction k with
-  | zero => simp [evalWord]
-  | succ k ih => rw [List.replicate_succ, List.flatten_cons, evalWord_append', ih, pow_succ']
-
 theorem card_le_of_cyclicCheck {m : ℕ} (ws : List (List (Fin m × Bool))) (u : List ℕ)
     {k cap n : ℕ} (hk0 : 0 < k) (h : cyclicCheck ws u k cap n = true) :
     Finite (PG m ws) ∧ Nat.card (PG m ws) ≤ n * k := by
@@ -366,7 +359,7 @@ theorem card_le_of_cyclicCheck {m : ℕ} (ws : List (List (Fin m × Bool))) (u :
     have := closure_presLetter rels
     simpa [mkParams] using this) hc
   have hg : g ^ k = 1 := by
-    rw [← hrel _ hk, evalWord_flatten_replicate]
+    rw [← hrel _ hk, YGroups.Y443.evalWord_replicate_flatten]
   have hord : orderOf g ∣ k := orderOf_dvd_of_pow_eq_one hg
   have hpos : 0 < orderOf g := Nat.pos_of_dvd_of_pos hord hk0
   have hfinz : Finite (Subgroup.zpowers g) :=
@@ -389,3 +382,36 @@ theorem card_le_of_subsetCheck_nil {m : ℕ} (ws : List (List (Fin m × Bool))) 
   exact card_le_of_check_trivial ws h
 
 end CFSG.CosetTable
+
+end
+
+namespace CFSG.KD.ONCoverDce3
+open CFSG.CosetTable
+
+public theorem onS_length : (subsetOf 4 [0, 1, 2]).length = 3 := by decide
+
+end CFSG.KD.ONCoverDce3
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs
+
+public theorem k91c3_hom {ws : List (List (Fin 3 × Bool))} (f : Fin 3 → Multiplicative (ZMod 6))
+    (h : ∀ w ∈ ws, (w.map fun x => cond x.2 (f x.1) (f x.1)⁻¹).prod = 1) (i : Fin 3)
+    (hi : f i ≠ 1) :
+    ∃ χ : CFSG.CosetTable.PG 3 ws →* Multiplicative (ZMod 6), χ ≠ 1 := by
+  refine ⟨PresentedGroup.toGroup (f := f) ?_, fun hχ => hi ?_⟩
+  · intro r hr
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
+    rw [FreeGroup.lift_mk]
+    exact h w hw
+  · have := DFunLike.congr_fun hχ (PresentedGroup.of i)
+    rwa [PresentedGroup.toGroup.of, MonoidHom.one_apply] at this
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs
+
+namespace CFSG.Sporadic.Recognition.Co2Multiplier
+
+public theorem lift_of_eq_mk {m : ℕ} (R : Set (FreeGroup (Fin m))) (x : FreeGroup (Fin m)) :
+    FreeGroup.lift (fun i => (PresentedGroup.of i : PresentedGroup R)) x = PresentedGroup.mk R x :=
+  (FreeGroup.lift_unique (PresentedGroup.mk R) fun _ => rfl).symm
+
+end CFSG.Sporadic.Recognition.Co2Multiplier

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21D4
 public import CFSG.Sporadic.GLQ.RegisterProgram
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
 public import Certificates.Certificate13502
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -69,7 +71,7 @@ theorem i1021_omegaT_two_rank_four :
   · rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact (i1021_d4Perm_spec i).2
-  · refine i1020_isElemAbelian_closure ?_ ?_
+  · refine Open.IsElemAbelian.closure_of_commute ?_ ?_
     · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
       exact hcomm' i j
     · rintro _ ⟨i, rfl⟩
@@ -84,7 +86,7 @@ theorem i1021_d4_two_rank_four
   obtain ⟨E, hEΩ, hE, hEc⟩ := i1021_omegaT_two_rank_four
   refine ⟨(E.subgroupOf omegaT).map φ.symm.toMonoidHom, ?_, ?_⟩
   · refine CFSG.SectionRank.isElemAbelian_map ?_ _
-    exact i1021_isElemAbelian_subgroupOf hE omegaT
+    exact Open.IsElemAbelian.subgroupOf hE omegaT
   · rw [Subgroup.card_map_of_injective φ.symm.injective,
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEΩ).toEquiv), hEc]
 

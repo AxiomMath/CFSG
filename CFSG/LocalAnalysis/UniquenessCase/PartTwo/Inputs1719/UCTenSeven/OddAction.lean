@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddDefs
 import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -100,39 +101,12 @@ theorem fixes_of_fixes_isSylowOf {X : Type} [Group X] [Finite X] {p : ℕ} {S S�
   rw [hact x hx, ← hcomm]
   group
 
-private theorem mem_of_conjNormal_mem_inner {A : Type} [Group A] {L : Subgroup A} [L.Normal]
-    (hCL : centralizer (L : Set A) = ⊥) {a : A} (ha : (MulAut.conjNormal a : MulAut ↥L) ∈ inner ↥L) :
-    a ∈ L := by
-  obtain ⟨y, hy⟩ := MonoidHom.mem_range.mp
-    (show (MulAut.conjNormal a : MulAut ↥L) ∈
-      (MulAut.conj : ↥L →* MulAut ↥L).range from ha)
-  have hcomm : ∀ x : ↥L, (x : A) * ((y : A)⁻¹ * a) = ((y : A)⁻¹ * a) * (x : A) := by
-    intro x
-    have h := congrArg (fun (f : MulAut ↥L) => ((f x : ↥L) : A)) hy
-    simp only [MulAut.conj_apply, MulAut.conjNormal_apply, Subgroup.coe_mul,
-      Subgroup.coe_inv] at h
-    calc (x : A) * ((y : A)⁻¹ * a)
-        = (y : A)⁻¹ * ((y : A) * (x : A) * (y : A)⁻¹) * a := by group
-      _ = (y : A)⁻¹ * (a * (x : A) * a⁻¹) * a := by rw [h]
-      _ = ((y : A)⁻¹ * a) * (x : A) := by group
-  have hz : ((y : A)⁻¹ * a) ∈ centralizer (L : Set A) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact hcomm ⟨w, hw⟩
-  rw [hCL, Subgroup.mem_bot] at hz
-  have ha' : a = (y : A) := by
-    calc a = (y : A) * ((y : A)⁻¹ * a) := by group
-      _ = (y : A) * 1 := by rw [hz]
-      _ = (y : A) := mul_one _
-  rw [ha']
-  exact y.2
-
 theorem kOddLieNormSylowAlpha_of_aut_out (hA : KOddLieAutSylow) (hO : KOddLieOutCentral) :
     KOddLieNormSylowAlpha := by
   intro A _ _ L hLn hLs hCL t n r f hr2 hadm hmod ht s p T B hs hp hdvd hT hBT hBp
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp7 : 7 ≤ p := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_seven_le_of_dvd hs hp hdvd
+  have hp7 : 7 ≤ p := seven_le_of_prime_dvd_two_pow_sub_one hs hp hdvd
   have hp5 : 5 ≤ p := by omega
   have hp2 : p ≠ 2 := by omega
   have hbpow : ∀ b ∈ B, b ^ p = 1 := by

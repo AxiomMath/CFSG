@@ -3,43 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsSLBasic
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.StandardType
 
 namespace LayerFacts
-
-theorem exists_mul_ne_of_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-theorem ggIsPerfect_of_commutator_eq {L : Type*} [Group L] {H : Subgroup L} (hH : ⁅H, H⁆ = H) :
-    Group.IsPerfect H := by
-  rw [Group.isPerfect_def]
-  apply Subgroup.map_injective H.subtype_injective
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype, hH]
-
-theorem ggCommutator_eq_of_isQuasisimple {L : Type*} [Group L] {K : Subgroup L}
-    (hq : CFSG.IsQuasisimple K) : ⁅K, K⁆ = K := by
-  have h := congrArg (Subgroup.map K.subtype) (Group.isPerfect_def.mp hq.1)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-theorem odd_card_of_forall_sq_eq_one {L : Type*} [Group L] [Finite L]
-    (h : ∀ x : L, x ^ 2 = 1 → x = 1) : Odd (Nat.card L) := by
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hx1 := h x (by rw [← hx]; exact pow_orderOf_eq_one x)
-  rw [hx1, orderOf_one] at hx
-  exact absurd hx (by norm_num)
 
 open CFSG.Assembly in
 theorem ggLayer_of_core {L : Type*} [Group L] [Finite L] {G : Type*} [Group G] (ψ : L →* G)
@@ -57,7 +28,7 @@ theorem ggLayer_of_core {L : Type*} [Group L] [Finite L] {G : Type*} [Group G] (
     have hKq : CFSG.Assembly.IsQuasisimple ((S b).map ψ) := by
       refine (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
         (CFSG.LocalCores.isQuasisimple_map (hSq b) ψ fun hle => ?_)
-      obtain ⟨a, a', haa⟩ := exists_mul_ne_of_isQuasisimple (hSq b)
+      obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hSq b)
       exact haa (Subtype.ext (Subgroup.mem_center_iff.mp (hker (hle a.2)) a').symm)
     have hnormal : (((S b).map ψ).subgroupOf (C₀.map ψ)).Normal := by
       constructor
@@ -84,7 +55,7 @@ theorem ggLayer_of_core {L : Type*} [Group L] [Finite L] {G : Type*} [Group G] (
       _ ≤ Ñ.map ψ := Subgroup.map_mono hk
   have hlayer : LargeEvenLayer H = Ñ.map ψ := by
     refine le_antisymm (sSup_le fun K hK => hperf K hK.1 ?_) hÑlayer
-    exact ggCommutator_eq_of_isQuasisimple
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK.2.2)
   refine ⟨hlayer, ?_, fun X hXH hX => (hperf X hXH hX).trans hlayer.ge⟩
   rw [hlayer]
@@ -92,7 +63,7 @@ theorem ggLayer_of_core {L : Type*} [Group L] [Finite L] {G : Type*} [Group G] (
     refine le_antisymm (Subgroup.commutator_le.mpr fun _ hg _ hh =>
       Ñ.mul_mem (Ñ.mul_mem (Ñ.mul_mem hg hh) (Ñ.inv_mem hg)) (Ñ.inv_mem hh))
       (iSup_le fun b => ?_)
-    rw [← ggCommutator_eq_of_isQuasisimple (hSq b)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hSq b)]
     exact Subgroup.commutator_mono (le_iSup S b) (le_iSup S b)
   have hZodd : Odd (Nat.card (Subgroup.center ↥Ñ)) := by
     refine odd_card_of_forall_sq_eq_one fun z hz2 => ?_
@@ -108,7 +79,7 @@ theorem ggLayer_of_core {L : Type*} [Group L] [Finite L] {G : Type*} [Group G] (
     have hx1 : ψ (x : L) = 1 := by
       simpa using congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
     exact Subtype.ext (Subgroup.mem_center_iff.mp (hker (MonoidHom.mem_ker.mpr hx1)) y)
-  have hc := CFSG.LocalCores.comap_center_eq_of_perfect (ggIsPerfect_of_commutator_eq hÑperf) _
+  have hc := CFSG.LocalCores.comap_center_eq_of_perfect (isPerfect_of_comm_eq hÑperf) _
     hsurj hkerN
   have hc2 : Subgroup.center ↥(Ñ.map ψ) = (Subgroup.center ↥Ñ).map (ψ.subgroupMap Ñ) := by
     rw [← hc, Subgroup.map_comap_eq_self_of_surjective hsurj]

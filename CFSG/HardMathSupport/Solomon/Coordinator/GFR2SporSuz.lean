@@ -5,6 +5,12 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCrit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
 public import CFSG.RankThree.Native.SuzFiveCentralizers
 public import Certificates.Certificate36907
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.HardMathSupport.Timmesfeld.SporadicBalance.SuzThree
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,172 +28,10 @@ section Generic
 
 open scoped Pointwise
 
-private theorem exists_conj_le_sylow_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P K : Subgroup G) (hP : Nat.card P = p ^ (Nat.card G).factorization p)
-    (hK : IsPGroup p K) : ∃ g : G, ∀ k ∈ K, g * k * g⁻¹ ∈ P := by
-  obtain ⟨Q, hKQ⟩ := hK.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (Sylow.ofCard P hP)
-  have hP' : (P : Subgroup G) = MulAut.conj g • (Q : Subgroup G) := by
-    have := congrArg (fun S : Sylow p G => (S : Subgroup G)) hg
-    simpa [Sylow.coe_subgroup_smul, Sylow.coe_ofCard] using this.symm
-  refine ⟨g, fun k hk => ?_⟩
-  rw [hP']
-  exact (Subgroup.mem_smul_pointwise_iff_exists _ (MulAut.conj g) _).2
-    ⟨k, hKQ hk, by simp [MulAut.smul_def]⟩
-
-private theorem map_conj_inv_centralizer_inf_suz {G : Type*} [Group G] {P : Subgroup G} {k y : G}
-    (hk : k ∈ P) :
-    (Subgroup.centralizer ({k * y * k⁻¹} : Set G) ⊓ P).map (MulAut.conj k⁻¹).toMonoidHom =
-      Subgroup.centralizer ({y} : Set G) ⊓ P := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨w, ⟨hwc, hwP⟩, rfl⟩
-    refine ⟨?_, P.mul_mem (P.mul_mem (P.inv_mem hk) hwP) hk⟩
-    calc k⁻¹ * w * k * y = k⁻¹ * (w * (k * y * k⁻¹)) * k := by group
-      _ = k⁻¹ * ((k * y * k⁻¹) * w) * k := by rw [hwc]
-      _ = y * (k⁻¹ * w * k) := by group
-  · rintro ⟨hzc, hzP⟩
-    refine ⟨k * z * k⁻¹, ⟨?_, P.mul_mem (P.mul_mem hk hzP) (P.inv_mem hk)⟩, by group⟩
-    calc k * z * k⁻¹ * (k * y * k⁻¹) = k * (z * y) * k⁻¹ := by group
-      _ = k * (y * z) * k⁻¹ := by rw [hzc]
-      _ = k * y * k⁻¹ * (k * z * k⁻¹) := by group
-
-private theorem mem_zpowers_cases_of_pow_three {G : Type*} [Group G] {a b : G} (ha : a ^ 3 = 1)
-    (hb : b ∈ Subgroup.zpowers a) : b = 1 ∨ b = a ∨ b = a ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have h3 : a ^ (3 : ℤ) = 1 := by exact_mod_cast ha
-  rw [zpow_eq_zpow_emod k h3]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have h1 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  obtain h | h | h : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  · left; rw [h]; simp
-  · right; left; rw [h]; simp
-  · right; right; rw [h]; simp [sq]
-
-private theorem commutator_eq_top_of_mulEquiv_suz {X X' : Type*} [Group X] [Group X']
-    (f : X ≃* X') (h : commutator X = ⊤) : commutator X' = ⊤ := by
-  rw [commutator_def] at h ⊢
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup X) ⊤ f.toMonoidHom
-  rw [h, Subgroup.map_top_of_surjective _ f.surjective] at h1
-  exact h1.symm
-
-private theorem map_center_mulEquiv_suz {X X' : Type*} [Group X] [Group X'] (f : X ≃* X') :
-    (Subgroup.center X).map f.toMonoidHom = Subgroup.center X' := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩ g
-    obtain ⟨g', rfl⟩ := f.surjective g
-    show f g' * f x = f x * f g'
-    rw [← map_mul, ← map_mul, hx g']
-  · intro h
-    refine ⟨f.symm y, fun g => ?_, by simp⟩
-    apply f.injective
-    simp [h (f g)]
-
-private theorem isHatSix_of_mulEquiv_suz {X X' : Type*} [Group X] [Group X'] (f : X ≃* X')
-    (h : IsHatSix X) : IsHatSix X' := by
-  obtain ⟨hc, hz, ⟨g⟩⟩ := h
-  refine ⟨commutator_eq_top_of_mulEquiv_suz f hc, ?_,
-    ⟨(QuotientGroup.congr (Subgroup.center X) (Subgroup.center X') f
-      (map_center_mulEquiv_suz f)).symm.trans g⟩⟩
-  rw [← map_center_mulEquiv_suz f, Subgroup.card_map_of_injective f.injective, hz]
-
-private theorem isComponentOf_map_inj {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) {K C : Subgroup G} (hK : IsComponentOf K C) :
-    IsComponentOf (K.map f) (C.map f) :=
-  ⟨Subgroup.map_mono hK.1, isSubnormal_map_open f hK.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (K.equivMapOfInjective f hf).symm hK.2.2⟩
-
 end Generic
 
 section Checks
 
-
-private theorem okP_spec {g : Array ℕ} (h : okP (levels ()) g = true) :
-    Rep 1782 g (permOfArr 1782 g) ∧ permOfArr 1782 g ∈ suzM := by
-  simp only [okP, Bool.and_eq_true] at h
-  exact ⟨rep_of_validA h.1, mem_suzM_of_inP (rep_of_validA h.1) h.2⟩
-
-private theorem validA_of_okP {L : Array Level} {g : Array ℕ} (h : okP L g = true) :
-    validA 1782 g = true := by
-  simp only [okP, Bool.and_eq_true] at h
-  exact h.1
-
-private theorem fuseCheckG_sound {tab ts ns : Array (Array ℕ)} {xA y x1 : Array ℕ}
-    {Y X1 : Equiv.Perm (Fin 1782)} (hY : Rep 1782 y Y) (hX1 : Rep 1782 x1 X1)
-    {cs : ℕ → ArrCert} (h : fuseCheckG (levels ()) tab ts ns xA y x1 cs = true) :
-    Rep 1782 xA (permOfArr 1782 xA) ∧ permOfArr 1782 xA ∈ suzM ∧ permOfArr 1782 xA ^ 3 = 1 ∧
-    permOfArr 1782 xA ≠ 1 ∧
-    (∀ i < 6, ∀ k < (cs i).pts.size, ∀ p : Equiv.Perm (Fin 1782),
-      Rep 1782 (cs i).pts[k]! p → p ^ 3 = 1 → p ≠ 1 →
-        ∃ n ∈ suzM, n * p * n⁻¹ = permOfArr 1782 xA ∨ n * p * n⁻¹ = Y) ∧
-    (∀ k < (cs 0).pts.size, ∀ p : Equiv.Perm (Fin 1782), Rep 1782 (cs 0).pts[k]! p →
-      p ^ 3 = 1 → p ≠ 1 → p * X1 ≠ X1 * p) := by
-  simp only [fuseCheckG, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨hxA, hx3⟩, hx1⟩, hrows⟩, hcov⟩ := h
-  obtain ⟨hXr, hXm⟩ := okP_spec hxA
-  have hX3 : permOfArr 1782 xA ^ 3 = 1 :=
-    (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hXr 3) rep_idA).1 hx3
-  have hXne : permOfArr 1782 xA ≠ 1 := fun h1 => by
-    have := (eqA_iff hXr rep_idA).2 h1
-    rw [this] at hx1
-    exact absurd hx1 (by decide)
-  have hrow : ∀ j < tab.size, ∃ T N : Equiv.Perm (Fin 1782), Rep 1782 ts[j]! T ∧ N ∈ suzM ∧
-      (N * T * N⁻¹ = permOfArr 1782 xA ∨ N * T * N⁻¹ = Y) := by
-    intro j hj
-    have hr := allLt_spec hrows hj
-    simp only [Bool.and_eq_true] at hr
-    obtain ⟨⟨hts, hns⟩, heq⟩ := hr
-    obtain ⟨hTr, -⟩ := okP_spec hts
-    obtain ⟨hNr, hNm⟩ := okP_spec hns
-    have hc := rep_conjA (g := ns[j]!) (y := ts[j]!) (validA_of_okP hns) hTr
-    refine ⟨permOfArr 1782 ts[j]!, permOfArr 1782 ns[j]!, hTr, hNm, ?_⟩
-    unfold repOf at heq
-    split_ifs at heq with hr0
-    · exact Or.inl ((eqA_iff hc hXr).1 heq)
-    · exact Or.inr ((eqA_iff hc hY).1 heq)
-  refine ⟨hXr, hXm, hX3, hXne, ?_, ?_⟩
-  · intro i hi k hk p hp hp3 hp1
-    have hik := allLt_spec (allLt_spec hcov hi) hk
-    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hik
-    rcases hik with (h1 | h2) | ⟨h3, -⟩
-    · rw [(eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hp 3) rep_idA).2 hp3] at h1
-      exact absurd h1 (by decide)
-    · exact absurd ((eqA_iff hp rep_idA).1 h2) hp1
-    · obtain ⟨j, hj, hjj⟩ := Co2T.anyLt_true h3
-      simp only [Bool.and_eq_true, beq_iff_eq] at hjj
-      obtain ⟨T, N, hTr, hNm, hNT⟩ := hrow j hj
-      have hpT : p = T := (eqA_iff hp hTr).1 hjj.2
-      subst hpT
-      exact ⟨N, hNm, hNT⟩
-  · intro k hk p hp hp3 hp1 hcomm
-    have hik := allLt_spec (allLt_spec hcov (by norm_num : 0 < 6)) hk
-    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at hik
-    rcases hik with (h1 | h2) | ⟨-, h4⟩
-    · rw [(eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hp 3) rep_idA).2 hp3] at h1
-      exact absurd h1 (by decide)
-    · exact absurd ((eqA_iff hp rep_idA).1 h2) hp1
-    · simp only [bne_iff_ne, ne_eq, not_true_eq_false, false_or] at h4
-      have hc := (commA_iff hp hX1).2 hcomm
-      rw [hc] at h4
-      exact absurd h4 (by decide)
-
-private theorem permsA_two_suz {n : ℕ} {gs : Array (Array ℕ)} (h : gs.size = 2) :
-    permsA n gs = {permOfArr n gs[0]!, permOfArr n gs[1]!} := by
-  ext x
-  simp only [permsA, h, Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, rfl⟩
-    · exact ⟨1, by norm_num, rfl⟩
 
 private theorem pairCheckG_sound {xA : Array ℕ} {X : Equiv.Perm (Fin 1782)} (hX : Rep 1782 xA X)
     {gs : Array (Array ℕ)} {fuel : ℕ} (h : pairCheckG (levels ()) xA gs fuel = true) :
@@ -196,7 +40,7 @@ private theorem pairCheckG_sound {xA : Array ℕ} {X : Equiv.Perm (Fin 1782)} (h
       1080 < Nat.card (Subgroup.closure ({g₁, g₂} : Set (Equiv.Perm (Fin 1782)))) := by
   simp only [pairCheckG, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨hsz, hall⟩, henum, hbig⟩ := h
-  have hspec := enumOK_spec suzFiveKeys_lt henum
+  have hspec := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt henum
   have hcard : Nat.card (Subgroup.closure (permsA 1782 gs)) =
       (enumBfs 1782 gs suzFiveKeys fuel).pts.size := hspec.2.1
   have hone : ∀ k, k < 2 → orderOf (permOfArr 1782 gs[k]!) = 5 ∧ permOfArr 1782 gs[k]! ∈ suzM ∧
@@ -205,7 +49,7 @@ private theorem pairCheckG_sound {xA : Array ℕ} {X : Equiv.Perm (Fin 1782)} (h
     have := allLt_spec hall hk
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at this
     obtain ⟨⟨⟨hok, hcm⟩, hpow⟩, hne⟩ := this
-    obtain ⟨hrep, hmem⟩ := okP_spec hok
+    obtain ⟨hrep, hmem⟩ := YS08.SuzCopy.okP_spec hok
     refine ⟨?_, hmem, (commA_iff hrep hX).1 hcm⟩
     have h5 : permOfArr 1782 gs[k]! ^ 5 = 1 :=
       (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hrep 5) rep_idA).1 hpow
@@ -218,7 +62,7 @@ private theorem pairCheckG_sound {xA : Array ℕ} {X : Equiv.Perm (Fin 1782)} (h
   obtain ⟨o1, m1, c1⟩ := hone 1 (by norm_num)
   refine ⟨_, _, m0, m1, c0, c1, o0, o1, ?_⟩
   have hs : Subgroup.closure (permsA 1782 gs) = Subgroup.closure ({permOfArr 1782 gs[0]!,
-      permOfArr 1782 gs[1]!} : Set (Equiv.Perm (Fin 1782))) := by rw [permsA_two_suz hsz]
+      permOfArr 1782 gs[1]!} : Set (Equiv.Perm (Fin 1782))) := by rw [permsA_two hsz]
   rw [← hs, hcard]
   exact hbig
 
@@ -233,27 +77,27 @@ private theorem yCheckG_sound {y : Array ℕ} {Y : Equiv.Perm (Fin 1782)} (hY : 
       G * B * G⁻¹ = B⁻¹ := by
   simp only [yCheckG, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨hsz, hall⟩, ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨henum, hcnt⟩, hoka⟩, hokb⟩, hokg⟩, hanya⟩, hanyb⟩, hpa⟩, hna⟩, hpb⟩, hnb⟩, hcab⟩, hnba⟩, hnbp⟩, hga⟩, hgb⟩⟩ := h
-  have hspec := enumOK_spec suzFiveKeys_lt henum
+  have hspec := enumOK_spec CertificateChecks.KernelSpor.S8147.keys_lt henum
   have hone : ∀ k, k < 2 → permOfArr 1782 ts[k]! ∈ suzM ∧
       permOfArr 1782 ts[k]! * Y = Y * permOfArr 1782 ts[k]! ∧ permOfArr 1782 ts[k]! ^ 10 = 1 := by
     intro k hk
     have := allLt_spec hall hk
     simp only [Bool.and_eq_true] at this
     obtain ⟨⟨hok, hcm⟩, hpow⟩ := this
-    obtain ⟨hrep, hmem⟩ := okP_spec hok
+    obtain ⟨hrep, hmem⟩ := YS08.SuzCopy.okP_spec hok
     exact ⟨hmem, (commA_iff hrep hY).1 hcm,
       (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hrep 10) rep_idA).1 hpow⟩
   obtain ⟨m0, c0, p0⟩ := hone 0 (by norm_num)
   obtain ⟨m1, c1, p1⟩ := hone 1 (by norm_num)
-  obtain ⟨hra, hma⟩ := okP_spec hoka
-  obtain ⟨hrb, hmb⟩ := okP_spec hokb
-  obtain ⟨hrg, hmg⟩ := okP_spec hokg
+  obtain ⟨hra, hma⟩ := YS08.SuzCopy.okP_spec hoka
+  obtain ⟨hrb, hmb⟩ := YS08.SuzCopy.okP_spec hokb
+  obtain ⟨hrg, hmg⟩ := YS08.SuzCopy.okP_spec hokg
   have hs : Subgroup.closure (permsA 1782 ts) = Subgroup.closure ({permOfArr 1782 ts[0]!,
-      permOfArr 1782 ts[1]!} : Set (Equiv.Perm (Fin 1782))) := by rw [permsA_two_suz hsz]
+      permOfArr 1782 ts[1]!} : Set (Equiv.Perm (Fin 1782))) := by rw [permsA_two hsz]
   have hA : permOfArr 1782 a ∈ Subgroup.closure (permsA 1782 ts) :=
-    enumOK_mem_of_any suzFiveKeys_lt henum hra hanya
+    enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt henum hra hanya
   have hB : permOfArr 1782 b ∈ Subgroup.closure (permsA 1782 ts) :=
-    enumOK_mem_of_any suzFiveKeys_lt henum hrb hanyb
+    enumOK_mem_of_any CertificateChecks.KernelSpor.S8147.keys_lt henum hrb hanyb
   have hA3 : permOfArr 1782 a ^ 3 = 1 :=
     (eqA_iff (CFSG.Monster.B.Mathieu.rep_powArr hra 3) rep_idA).1 hpa
   have hB3 : permOfArr 1782 b ^ 3 = 1 :=
@@ -278,8 +122,8 @@ private theorem yCheckG_sound {y : Array ℕ} {Y : Equiv.Perm (Fin 1782)} (hY : 
   · intro h1
     rw [(eqA_iff hrb (CFSG.Monster.B.Mathieu.rep_powArr hra 2)).2 h1] at hnbp
     exact absurd hnbp (by decide)
-  · exact (eqA_iff (rep_conjA (validA_of_okP hokg) hra) hra).1 hga
-  · have := (eqA_iff (rep_conjA (validA_of_okP hokg) hrb)
+  · exact (eqA_iff (rep_conjA (YS08.SuzCopy.validA_of_okP hokg) hra) hra).1 hga
+  · have := (eqA_iff (rep_conjA (YS08.SuzCopy.validA_of_okP hokg) hrb)
       (CFSG.Monster.B.Mathieu.rep_powArr hrb 2)).1 hgb
     rw [this, hB2]
 
@@ -328,17 +172,6 @@ end Facts
 section Classes
 
 
-private theorem orderOf_conj_eq {G : Type*} [Group G] (h s : G) :
-    orderOf (h * s * h⁻¹) = orderOf s := by
-  have := (MulAut.conj h : G ≃* G).orderOf_eq s
-  simpa [MulAut.conj_apply] using this
-
-private theorem card_suzFiveQ_sylow :
-    Nat.card (suzFiveQ.subgroupOf suzM) = 5 ^ (Nat.card suzM).factorization 5 := by
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe suzFiveQ_le_M).toEquiv, suzFiveQ_spec.2.1,
-    factorization_card_suzM_five]
-  norm_num
-
 private theorem exists_conj_into_C {s g : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hg : g ∈ suzM)
     (hg5 : orderOf g = 5) (hcomm : g * s = s * g) :
     ∃ h ∈ suzM, ∃ i : Fin 6, h * s * h⁻¹ ∈ suzFiveC i := by
@@ -351,12 +184,12 @@ private theorem exists_conj_into_C {s g : Equiv.Perm (Fin 1782)} (hs : s ∈ suz
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEP).toEquiv, hEcard]
     norm_num
   obtain ⟨k, hk⟩ := exists_conj_le_sylow_of_card (suzFiveQ.subgroupOf suzM) (E.subgroupOf suzM)
-    card_suzFiveQ_sylow hEG
+    YS08.SuzCopy.card_suzFiveQ_sylow hEG
   set kP : Equiv.Perm (Fin 1782) := (k : Equiv.Perm (Fin 1782)) with hkP
   have hgq : kP * g * kP⁻¹ ∈ suzFiveQ :=
     Subgroup.mem_subgroupOf.1 (hk ⟨g, hg⟩ (Subgroup.mem_subgroupOf.2 (Subgroup.mem_zpowers g)))
   set g' := kP * g * kP⁻¹ with hg'
-  have hg'5 : orderOf g' = 5 := by rw [hg', orderOf_conj_eq, hg5]
+  have hg'5 : orderOf g' = 5 := by rw [hg', Monster.GMS.orderOf_conj_aux, hg5]
   have hH : Subgroup.zpowers g' ∈
       {H : Subgroup (Equiv.Perm (Fin 1782)) | H ≤ suzFiveQ ∧ Nat.card H = 5} :=
     ⟨(Subgroup.zpowers_le).2 hgq, by rw [Nat.card_zpowers, hg'5]⟩
@@ -381,10 +214,6 @@ private theorem exists_conj_into_C {s g : Equiv.Perm (Fin 1782)} (hs : s ∈ suz
   rw [hC]
   exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 hxs.symm, suzM_le_suzT hs'M⟩
 
-private theorem exists_rep_of_mem_C {i : Fin 6} {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzFiveC i) :
-    ∃ k < (suzFiveCCert i).pts.size, Rep 1782 (suzFiveCCert i).pts[k]! s :=
-  enumOK_exists_rep suzFiveKeys_lt (suzFiveC_check_spec i.2).1 hs
-
 private theorem no_order25_centralized {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM)
     (hs3 : orderOf s = 3) {E : Subgroup (Equiv.Perm (Fin 1782))} (hEP : E ≤ suzM)
     (hE : Nat.card E = 25) (hcomm : ∀ e ∈ E, e * s = s * e) : False := by
@@ -394,7 +223,7 @@ private theorem no_order25_centralized {s : Equiv.Perm (Fin 1782)} (hs : s ∈ s
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEP).toEquiv, hE]
     norm_num
   obtain ⟨k, hk⟩ := exists_conj_le_sylow_of_card (suzFiveQ.subgroupOf suzM) (E.subgroupOf suzM)
-    card_suzFiveQ_sylow hEG
+    YS08.SuzCopy.card_suzFiveQ_sylow hEG
   set kP : Equiv.Perm (Fin 1782) := (k : Equiv.Perm (Fin 1782)) with hkP
   set E' : Subgroup (Equiv.Perm (Fin 1782)) := E.map (MulAut.conj kP).toMonoidHom with hE'
   have hE'Q : E' ≤ suzFiveQ := by
@@ -424,12 +253,12 @@ private theorem no_order25_centralized {s : Equiv.Perm (Fin 1782)} (hs : s ∈ s
     rw [hC0]
     exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 (hcomm' _ hx0).symm,
       suzM_le_suzT hs'M⟩
-  obtain ⟨j, hj, hjrep⟩ := exists_rep_of_mem_C hs'C
+  obtain ⟨j, hj, hjrep⟩ := YS08.SuzCopy.exists_rep_of_mem_C hs'C
   have hs'3 : s' ^ 3 = 1 := by
     have := pow_orderOf_eq_one s'
-    rwa [hs', orderOf_conj_eq, hs3] at this
+    rwa [hs', Monster.GMS.orderOf_conj_aux, hs3] at this
   have hs'1 : s' ≠ 1 := fun h1 => by
-    have : orderOf s' = 3 := by rw [hs', orderOf_conj_eq, hs3]
+    have : orderOf s' = 3 := by rw [hs', Monster.GMS.orderOf_conj_aux, hs3]
     rw [h1, orderOf_one] at this
     omega
   exact fuse_facts.2.2.2.2.2 j hj s' hjrep hs'3 hs'1 (hcomm' _ hx1).symm
@@ -465,12 +294,12 @@ private theorem classes_of_order_three {s : Equiv.Perm (Fin 1782)} (hs : s ∈ s
     have hg5 : orderOf (x : Equiv.Perm (Fin 1782)) = 5 := by rw [Subgroup.orderOf_coe]; exact hx
     obtain ⟨h, hh, i, hi⟩ := exists_conj_into_C hs hxc.2 hg5
       (Subgroup.mem_centralizer_singleton_iff.1 hxc.1)
-    obtain ⟨j, hj, hjrep⟩ := exists_rep_of_mem_C hi
+    obtain ⟨j, hj, hjrep⟩ := YS08.SuzCopy.exists_rep_of_mem_C hi
     have hs'3 : (h * s * h⁻¹) ^ 3 = 1 := by
       have := pow_orderOf_eq_one (h * s * h⁻¹)
-      rwa [orderOf_conj_eq, hs3] at this
+      rwa [Monster.GMS.orderOf_conj_aux, hs3] at this
     have hs'1 : h * s * h⁻¹ ≠ 1 := fun h1 => by
-      have : orderOf (h * s * h⁻¹) = 3 := by rw [orderOf_conj_eq, hs3]
+      have : orderOf (h * s * h⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, hs3]
       rw [h1, orderOf_one] at this
       omega
     obtain ⟨n, hn, hcase⟩ := fuse_facts.2.2.2.2.1 i i.2 j hj _ hjrep hs'3 hs'1
@@ -495,15 +324,6 @@ section Components
 private theorem xA_ord : orderOf xA = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact orderOf_eq_prime fuse_facts.2.2.1 fuse_facts.2.2.2.1
-
-private theorem yPerm_ne_one : yPerm ≠ 1 := fun h1 => by
-  have := (eqA_iff rep_y rep_idA).2 h1
-  rw [cCheck_parts.2.2.2.1] at this
-  exact absurd this (by decide)
-
-private theorem yPerm_ord : orderOf yPerm = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime yPerm_pow yPerm_ne_one
 
 private theorem card_Cy : Nat.card (Subgroup.centralizer ({yPerm} : Set (Equiv.Perm (Fin 1782))) ⊓
     suzM : Subgroup (Equiv.Perm (Fin 1782))) = 3 ^ 1 * 1080 := by
@@ -563,7 +383,7 @@ private theorem reflect_y {K : Subgroup (Equiv.Perm (Fin 1782))}
     Subgroup.centralizer ({yPerm} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM with hCdef
   have hcardK : Nat.card K = 360 := by
     obtain ⟨e⟩ := hA6
-    rw [Nat.card_congr e.toEquiv, CFSG.RankThree.PartTwo.KFacts.K426.card_A6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hCcard : Nat.card C = 3240 := by
     rw [hCdef, card_Cy]
     norm_num
@@ -590,7 +410,7 @@ private theorem reflect_y {K : Subgroup (Equiv.Perm (Fin 1782))}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine ⟨A, heq ▸ hAD, B, heq ▸ hBD, G, hG, hAB, orderOf_eq_prime hA3 hA1,
     orderOf_eq_prime hB3 hB1, fun hmem => ?_, hGA, hGB⟩
-  rcases mem_zpowers_cases_of_pow_three hA3 hmem with h | h | h
+  rcases mem_zpowers_cube hA3 hmem with h | h | h
   · exact hB1 h
   · exact hBA h
   · exact hBA2 h
@@ -601,8 +421,8 @@ private theorem conj_component {c k : Equiv.Perm (Fin 1782)} (hk : k ∈ suzM)
       suzM)) :
     IsComponentOf (K.map (MulAut.conj k⁻¹).toMonoidHom)
       (Subgroup.centralizer ({c} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) := by
-  have := isComponentOf_map_inj (MulAut.conj k⁻¹).toMonoidHom (MulAut.conj k⁻¹).injective hK
-  rwa [map_conj_inv_centralizer_inf_suz hk] at this
+  have := StandardType.TableCRes.isComponentOf_map_injective (MulAut.conj k⁻¹).toMonoidHom (MulAut.conj k⁻¹).injective hK
+  rwa [map_conj_inv_centralizer_inf hk] at this
 
 private theorem not_hatSix_P {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hs3 : orderOf s = 3)
     {K : Subgroup (Equiv.Perm (Fin 1782))}
@@ -610,9 +430,9 @@ private theorem not_hatSix_P {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hs3 
     (h : IsHatSix ↥K) : False := by
   rcases classes_of_order_three hs hs3 with h5 | ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩
   · exact false_of_isHatSix_of_not_five hK.1 (Or.inl h) h5
-  · exact not_hatSix_xA (conj_component hk hK) (isHatSix_of_mulEquiv_suz
+  · exact not_hatSix_xA (conj_component hk hK) (gfr1_isHatSix_of_equiv
       (K.equivMapOfInjective _ (MulAut.conj k⁻¹).injective) h)
-  · exact not_hatSix_y (conj_component hk hK) (isHatSix_of_mulEquiv_suz
+  · exact not_hatSix_y (conj_component hk hK) (gfr1_isHatSix_of_equiv
       (K.equivMapOfInjective _ (MulAut.conj k⁻¹).injective) h)
 
 private theorem reflect_P {s : Equiv.Perm (Fin 1782)} (hs : s ∈ suzM) (hs3 : orderOf s = 3)
@@ -690,13 +510,13 @@ private theorem not_hatSix_of_mulEquiv {G : Type*} [Group G] (φ : G ≃* ↥suz
     (hK : IsComponentOf K (Subgroup.centralizer ({s} : Set G))) (h : IsHatSix ↥K) : False := by
   have hι : Function.Injective (suzM.subtype.comp φ.toMonoidHom) :=
     suzM.subtype_injective.comp φ.injective
-  have hK' := isComponentOf_map_inj _ hι hK
+  have hK' := StandardType.TableCRes.isComponentOf_map_injective _ hι hK
   rw [map_centralizer_suz φ s] at hK'
   have hts : orderOf ((suzM.subtype.comp φ.toMonoidHom) s) = 3 := by
     rw [orderOf_injective _ hι s]
     exact hs
   exact not_hatSix_P (φ s).2 hts hK'
-    (isHatSix_of_mulEquiv_suz (K.equivMapOfInjective _ hι) h)
+    (gfr1_isHatSix_of_equiv (K.equivMapOfInjective _ hι) h)
 
 private theorem reflect_of_mulEquiv {G : Type*} [Group G] (φ : G ≃* ↥suzM) {s : G}
     (hs : orderOf s = 3) {K : Subgroup G}
@@ -706,7 +526,7 @@ private theorem reflect_of_mulEquiv {G : Type*} [Group G] (φ : G ≃* ↥suzM) 
       b ∉ Subgroup.zpowers a ∧ g * a * g⁻¹ = a ∧ g * b * g⁻¹ = b⁻¹ := by
   set ι : G →* Equiv.Perm (Fin 1782) := suzM.subtype.comp φ.toMonoidHom with hιdef
   have hι : Function.Injective ι := suzM.subtype_injective.comp φ.injective
-  have hK' := isComponentOf_map_inj ι hι hK
+  have hK' := StandardType.TableCRes.isComponentOf_map_injective ι hι hK
   rw [hιdef, map_centralizer_suz φ s] at hK'
   have hts : orderOf (ι s) = 3 := by
     rw [orderOf_injective _ hι s]

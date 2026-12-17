@@ -28,7 +28,7 @@ theorem nestedAt_of_mulEquiv_psl2 {X : Type*} [Group X] [Finite X] {f : ℕ} (hf
     (e : X ≃* PSL(2, GaloisField 2 f)) (T : Sylow 2 X) : NestedAt (T : Subgroup X) := by
   have : Finite PSL(2, GaloisField 2 f) := Finite.of_surjective e e.surjective
   exact nestedAt_of_mulEquiv e (nestedAt_of_benderBorel_rank_one
-    (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf)) T
+    (Open.bender_psl2_borel_full f hf)) T
 
 end Bender
 

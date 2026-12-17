@@ -10,28 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.SignalizerFunctorTheorem.Quadratic
 
-private theorem fixSub_sup {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    (A B : Subgroup (LGL 2 V)) : fixSub (A ⊔ B) = fixSub A ⊓ fixSub B := by
-  refine le_antisymm (le_inf (fixSub_anti A (A ⊔ B) le_sup_left)
-    (fixSub_anti B (A ⊔ B) le_sup_right)) ?_
-  intro v hv
-  rw [Submodule.mem_inf] at hv
-  have hvA : ∀ a ∈ A, a v = v := hv.1
-  have hvB : ∀ b ∈ B, b v = v := hv.2
-  rw [mem_fixSub]
-  intro g hg
-  let K : Subgroup (LGL 2 V) :=
-    { carrier := {a | a v = v}
-      one_mem' := rfl
-      mul_mem' := fun {a b} ha hb => by
-        change a (b v) = v
-        rw [hb, ha]
-      inv_mem' := fun {a} ha => by
-        change a⁻¹ v = v
-        exact (congrArg (fun w => a⁻¹ w) ha).symm.trans (a.symm_apply_apply v) }
-  have hK : A ⊔ B ≤ K := sup_le (fun a ha => hvA a ha) (fun b hb => hvB b hb)
-  exact hK hg
-
 private theorem zpowers_conj {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (g b : LGL 2 V) :
     Subgroup.zpowers (g * b * g⁻¹) = cj g (Subgroup.zpowers b) := by
@@ -346,7 +324,7 @@ theorem two_mul_le_finrank_range_sub_of_conj {F : Type} [AddCommGroup F] [Module
       refine le_inf ?_ ?_
       · exact inf_le_left.trans inf_le_left
       · exact inf_le_right.trans inf_le_left
-    rw [← fixSub_sup B1 B2, hsup12] at hsub
+    rw [← w183b2_fixSub_sup B1 B2, hsup12] at hsub
     exact hsub
   have hinf_le_comm : (fixSub B1 ⊓ commSub E) ⊓ (fixSub B2 ⊓ commSub E) ≤ commSub E :=
     inf_le_left.trans inf_le_right

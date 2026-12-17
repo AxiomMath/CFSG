@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.EvenBN.TwoF4.Exclusion
 public import CFSG.LocalAnalysis.EvenBN.U5.Main
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialSmall
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatDispatch
+import CFSG.LocalAnalysis.SeitzReduction.SeitzFamiliesFinalHolds
 
 public section
 
@@ -89,6 +90,6 @@ theorem ct_even_standard_residual_reduction_of_yardstones
         (trialityD4CenterlessExclusion_of_cases h12 h13))
       TwoF4.bnFamily_twistedF4 (Tits.bnFamily_Tits_of_exclusion hTits)
   exact CFSG.LocalAnalysis.ComponentInitial.EvenResidual.even_standard_residual_of_frontiers
-    CFSG.Milestones.ct_seitz_centerless_reduction_frontier hBN
+    SeitzReduction.seitz_reduction_holds hBN
 
 end CFSG.Yardstones.M41b0c98b3153

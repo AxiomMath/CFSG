@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S412Pair
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,19 +18,16 @@ section SL2
 
 variable {K : Type*} [Field K] [CharP K 2]
 
-theorem weylElt_inv' : (weylElt K)⁻¹ = weylElt K :=
-  inv_eq_of_mul_eq_one_right weylElt_mul_self
-
 theorem weyl_conj_upper' {x : Matrix.SpecialLinearGroup (Fin 2) K} (hx : x ∈ upperUnipotent K) :
     (weylElt K)⁻¹ * x * weylElt K ∈ lowerUnipotent K := by
   obtain ⟨t, rfl⟩ := (mem_upperUnipotent_iff K).mp hx
-  rw [weylElt_inv', weylElt_mul_upperElt_mul_weylElt]
+  rw [LocalAnalysis.ComponentInitial.EvenLinearTwoModule.weylElt_inv_eq, weylElt_mul_upperElt_mul_weylElt]
   exact (mem_lowerUnipotent_iff K).mpr ⟨t, rfl⟩
 
 theorem weyl_conj_lower' {x : Matrix.SpecialLinearGroup (Fin 2) K} (hx : x ∈ lowerUnipotent K) :
     (weylElt K)⁻¹ * x * weylElt K ∈ upperUnipotent K := by
   obtain ⟨t, rfl⟩ := (mem_lowerUnipotent_iff K).mp hx
-  rw [weylElt_inv', ← weylElt_mul_upperElt_mul_weylElt t]
+  rw [LocalAnalysis.ComponentInitial.EvenLinearTwoModule.weylElt_inv_eq, ← weylElt_mul_upperElt_mul_weylElt t]
   have : weylElt K * (weylElt K * upperElt K t * weylElt K) * weylElt K = upperElt K t := by
     calc _ = (weylElt K * weylElt K) * upperElt K t * (weylElt K * weylElt K) := by group
       _ = upperElt K t := by rw [weylElt_mul_self]; group
@@ -50,7 +50,7 @@ theorem diag_conj_lower' (c : Kˣ) {x : Matrix.SpecialLinearGroup (Fin 2) K}
 
 theorem weyl_diag_weyl' (c : Kˣ) :
     (weylElt K)⁻¹ * diagElt c * weylElt K = diagElt c⁻¹ := by
-  rw [weylElt_inv']
+  rw [LocalAnalysis.ComponentInitial.EvenLinearTwoModule.weylElt_inv_eq]
   calc weylElt K * diagElt c * weylElt K = (diagElt c⁻¹ * weylElt K) * weylElt K := by
         rw [weylElt_mul_diagElt]
     _ = diagElt c⁻¹ := by rw [mul_assoc, weylElt_mul_self, mul_one]
@@ -73,15 +73,10 @@ section Data
 
 variable {G : Type} [Group G]
 
-theorem mem_conjSubgroup_of_mem {X : Subgroup G} {w x : G} (hx : x ∈ X) :
-    w * x * w⁻¹ ∈ conjSubgroup w X := by
-  rw [mem_conjSubgroup, show w⁻¹ * (w * x * w⁻¹) * w = x by group]
-  exact hx
-
 theorem conjSubgroup_eq_of_forall_mem [Finite G] {X Y : Subgroup G} (z : G)
     (h : ∀ x ∈ X, z * x * z⁻¹ ∈ Y) (hcard : Nat.card Y ≤ Nat.card X) :
     conjSubgroup z X = Y := by
-  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_conjSubgroup]; exact hcard)
+  refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [Stroth80.natCard_conjSubgroup]; exact hcard)
   have := h _ (mem_conjSubgroup.mp hx)
   rwa [show z * (z⁻¹ * x * z) * z⁻¹ = x by group] at this
 
@@ -180,8 +175,8 @@ theorem outer_centralizer_L (hg : OuterPFull M B P g) (hCen : BenderCenterInput)
     (hU : UnitaryTwoGenerationInput) {l : G} (hl : l ∈ B ⊔ conjSubgroup g B)
     (hc : ∀ p ∈ P, p * l = l * p) : l ∈ B := by
   have hAB : conjSubgroup g B ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
-  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_mem_sup hAB hl
+    shift_le_normalizer_of_comm fun a ha b hb => (H.outer_comm_B hg b hb a ha).symm
+  obtain ⟨b, hb, a, ha, rfl⟩ := exists_mul_of_sup hAB hl
   by_cases ha1 : a = 1
   · rw [ha1, mul_one]
     exact hb
@@ -224,8 +219,8 @@ theorem pair_swap {n : ℕ} (D : PairData P B g n) (hCen : BenderCenterInput)
     conjSubgroup (w : G) B = conjSubgroup g B ∧ conjSubgroup (w : G) (conjSubgroup g B) = B := by
   have hwN : (w : G) ∈ Subgroup.normalizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) :=
     H.pair_le_normalizer_L hmut w.2
-  refine ⟨conjSubgroup_eq_of_forall_mem _ (fun b hb => ?_) (card_conjSubgroup g B).le,
-    conjSubgroup_eq_of_forall_mem _ (fun a ha => ?_) (card_conjSubgroup g B).symm.le⟩
+  refine ⟨conjSubgroup_eq_of_forall_mem _ (fun b hb => ?_) (Stroth80.natCard_conjSubgroup g B).le,
+    conjSubgroup_eq_of_forall_mem _ (fun a ha => ?_) (Stroth80.natCard_conjSubgroup g B).symm.le⟩
   · obtain ⟨hl, hc⟩ := conj_comm_of_factor hwN (D.weyl_Pg_factor hw) (Subgroup.mem_sup_left hb)
       (fun y hy => (H.center_Q hb (H.P_le_Q hy)).symm)
     exact H.pair_centralizer_Pg hmut hCen hU hl (fun u hu => hc u hu)

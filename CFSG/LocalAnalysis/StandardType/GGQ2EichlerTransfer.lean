@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2EichlerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTableBI1
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggTrE_range_reflection {U : Type} [AddCommGroup U] [Module (ZMod 3) U] {ι : Type}
-    (h : ι → U) (α : ι → Module.Dual (ZMod 3) U) (s : ι → U ≃ₗ[ZMod 3] U)
-    (hs : ∀ i v, s i v = v - α i v • h i) :
-    Set.range s = {t : U ≃ₗ[ZMod 3] U | ∃ j, ∀ v, t v = v - α j v • h j} := by
-  ext t
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨i, hs i⟩
-  · rintro ⟨j, hj⟩
-    exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, hs j v]⟩
 
 @[expose] def GGWeylNoEichlerRhoOn {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     (C : Matrix Λ Λ ℤ) : Prop :=

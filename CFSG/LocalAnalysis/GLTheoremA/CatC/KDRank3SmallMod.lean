@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -26,25 +27,6 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_comm {p : ℕ} {E A B : Subgroup G} (hE : IsElemAbelian p E)
-    (hA : A ≤ E) (hB : B ≤ E) : B ≤ Subgroup.normalizer (A : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  by_cases hh : h ∈ E
-  · have hcomm : c * h = h * c := isElemAbelian_commute hE (hB hc) hh
-    have hconj : c * h * c⁻¹ = h := by rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
-    rw [hconj]
-  · constructor
-    · intro hA'
-      exact (hh (hA hA')).elim
-    · intro hc'
-      have hE' : h ∈ E := by
-        have : h = c⁻¹ * (c * h * c⁻¹) * c := by group
-        rw [this]
-        exact E.mul_mem (E.mul_mem (E.inv_mem (hB hc)) (hA hc')) (hB hc)
-      exact (hh hE').elim
-
 theorem eq_one_of_comm {E U : Subgroup G} (hE : IsElemAbelian 3 E)
     (hnorm : ∀ e ∈ E, ∀ u ∈ U, e * u * e⁻¹ ∈ U)
     (hirr : ∀ V : Subgroup G, V ≤ U → (∀ e ∈ E, ∀ v ∈ V, e * v * e⁻¹ ∈ V) → V = ⊥ ∨ V = U)
@@ -56,8 +38,8 @@ theorem eq_one_of_comm {E U : Subgroup G} (hE : IsElemAbelian 3 E)
     have hvU : v ∈ U := hv.1
     have hvk : v * k = k * v := Subgroup.mem_centralizer_singleton_iff.1 hv.2
     refine ⟨hnorm e he v hvU, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    have hek : k * e = e * k := isElemAbelian_commute hE hk he
-    have hek' : k * e⁻¹ = e⁻¹ * k := isElemAbelian_commute hE hk (E.inv_mem he)
+    have hek : k * e = e * k := RankThreeUC.S15.tiPair_comm hE hk he
+    have hek' : k * e⁻¹ = e⁻¹ * k := RankThreeUC.S15.tiPair_comm hE hk (E.inv_mem he)
     calc e * v * e⁻¹ * k = e * v * (e⁻¹ * k) := by group
       _ = e * v * (k * e⁻¹) := by rw [hek']
       _ = e * (v * k) * e⁻¹ := by group
@@ -114,15 +96,15 @@ theorem exists_gens [Finite G] {E C : Subgroup G} (hE : IsElemAbelian 3 E)
   have hEC : ¬ E ≤ C := fun h => by
     have := Subgroup.card_le_of_le h
     omega
-  obtain ⟨a, haE, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hEC
+  obtain ⟨a, haE, haC⟩ := not_le_iff_exists_mem_notMem.1 hEC
   have ha3 : a ^ 3 = 1 := hE.2 a haE
   have ha1 : a ≠ 1 := fun h => haC (h ▸ C.one_mem)
   set Z : Subgroup G := Subgroup.zpowers a with hZdef
   have hZE : Z ≤ E := Subgroup.zpowers_le.2 haE
   have hZcard : Nat.card Z = 3 := by
     rw [hZdef, Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
-  have hCnorm : C ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_comm hE hZE hCE
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCnorm
+  have hCnorm : C ≤ Subgroup.normalizer (Z : Set G) := ComponentClassification.Asc75Lemma31.le_normalizer_of_le hE hZE hCE
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCnorm
   have hpos : 0 < Nat.card ↥(Z ⊓ C) := Nat.card_pos
   have hZC : Nat.card ↥(Z ⊔ C) ≤ 9 := by
     rw [hZcard] at hprod
@@ -130,7 +112,7 @@ theorem exists_gens [Finite G] {E C : Subgroup G} (hE : IsElemAbelian 3 E)
   have hEZC : ¬ E ≤ Z ⊔ C := fun h => by
     have := Subgroup.card_le_of_le h
     omega
-  obtain ⟨b, hbE, hbZC⟩ := IsConcreteLE.not_le_iff_exists.1 hEZC
+  obtain ⟨b, hbE, hbZC⟩ := not_le_iff_exists_mem_notMem.1 hEZC
   have hb3 : b ^ 3 = 1 := hE.2 b hbE
   have hbC : b ∉ C := fun h => hbZC (Subgroup.mem_sup_right h)
   have haZ : a ∈ Z := Subgroup.mem_zpowers a
@@ -161,7 +143,7 @@ theorem identity_one {E U : Subgroup G} (hE : IsElemAbelian 3 E)
     (hAB2 : a * b ^ 2 ∉ Subgroup.centralizer (U : Set G))
     {w : G} (hw : w ∈ U) : w = 1 := by
   have hb3 : b ^ 3 = 1 := hE.2 b hb
-  have hcommab : Commute a b := isElemAbelian_commute hE ha hb
+  have hcommab : Commute a b := RankThreeUC.S15.tiPair_comm hE ha hb
   have hbE2 : b ^ 2 ∈ E := E.pow_mem hb 2
   have haE2 : a ^ 2 ∈ E := E.pow_mem ha 2
   have hab_E : a * b ∈ E := E.mul_mem ha hb
@@ -240,7 +222,7 @@ theorem card_centralizer_ge_nine {G : Type} [Group G] [Finite G] {E U : Subgroup
   by_contra hlt
   rw [not_le] at hlt
   have hcommU : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_commute hU hx hy
+    RankThreeUC.S15.tiPair_comm hU hx hy
   have hsqU : ∀ x ∈ U, x * x = 1 := fun x hx => by rw [← pow_two]; exact hU.2 x hx
   set C : Subgroup G := E ⊓ Subgroup.centralizer (U : Set G) with hCdef
   have hCE : C ≤ E := inf_le_left

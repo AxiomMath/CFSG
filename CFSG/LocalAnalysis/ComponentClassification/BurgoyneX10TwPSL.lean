@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Typed
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -45,7 +46,7 @@ theorem excCompModel_psl_field {n : ℕ} (hn68 : n = 6 ∨ n = 8) {K : Type} [Fi
     Ψ.trans ((MulEquiv.subgroupCongr (congrArg fixedSubgroup hc)).symm.trans
       (fixedSubgroupCongrEquiv _ _).symm)
   have hL' : IsComponent (L.map Ψ'.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψ' hL
-  have hL2 := isPComponent_two_of_isComponent hL'
+  have hL2 := GH74.E2.isPComponent_two_of_component hL'
   obtain ⟨hcard, -, hsmall, hiso⟩ :=
     CatalogueBHigherLinearField.linear_field_involution_fixed_p_components n hn K σ hσ2 hσ
   have hcardk : Nat.card (CatalogueBHigherLinearField.fixedField K σ) = p ^ (f / 2) := by
@@ -93,7 +94,7 @@ theorem excCompModel_psl_graphField {n : ℕ} (hn68 : n = 6 ∨ n = 8) {K : Type
       hpodd hf hK hn A σ hσ hne1 hsq
   let Ψt : X ≃* CatalogueBGraphField.twistedFixedPSL n K A σ := Ψ
   have hL' : IsComponent (L.map Ψt.toMonoidHom) := LocalCores.isComponent_map_mulEquiv Ψt hL
-  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (isPComponent_two_of_isComponent hL')
+  obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two _ (GH74.E2.isPComponent_two_of_component hL')
   obtain ⟨eQ⟩ := nonempty_projectiveSpecialUnitary_equiv_statedProj (n := n) hunitary
   have hadm : StatedLieAdmissible .PSU n p (f / 2) := by
     refine ⟨hp, hhalf, hn, fun h => ?_⟩

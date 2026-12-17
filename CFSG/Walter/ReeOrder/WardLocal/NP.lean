@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.N1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,7 +37,7 @@ theorem coe_sylP : ((sylP hq hG hPc : Sylow 3 G) : Subgroup G) = P := by
 omit [CharP K 3] in
 include hPn in
 theorem NN1_le_normalizer : NN1 S ≤ Subgroup.normalizer (P : Set G) := fun n hn =>
-  mem_normalizer_of_conj_mem (fun x hx => hPn n hn x hx)
+  mem_normalizer_of_forall (fun x hx => hPn n hn x hx)
 
 omit [Fintype G] in
 theorem conj_mem_zcen {P : Subgroup G} {n z : G} (hn : n ∈ Subgroup.normalizer (P : Set G))

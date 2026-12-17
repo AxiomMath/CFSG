@@ -10,6 +10,7 @@ import CFSG.GroupTheory.PRankBound
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneAbar
 import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -65,14 +66,14 @@ private theorem factorization_card_L_of_l62 (c : Ctx82E3 D) (hlie : IsLie811 c.L
     rw [Ctx82E3.card_lbar_of_l62 c hlie hZ]
     have h : 2 ^ 15 * 3 ^ 4 * 5 * 7 ^ 2 * 31 = 3 ^ 4 * (2 ^ 15 * 5 * 7 ^ 2 * 31) := by
       ring
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
   have hcardL : Nat.card ↥c.L = Nat.card c.Lbar * Nat.card O :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup O
   rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero, hfacLbar]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hN3, add_zero, hfacLbar]
 
 theorem Case811Sylow.card_P_of_l62 {c : Ctx82E3 D} (h : Case811Sylow c)
     (hlie : IsLie811 c.Lbar .l6 2 1) (hZ : Subgroup.center c.Lbar = ⊥) : Nat.card h.P = 81 := by

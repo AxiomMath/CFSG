@@ -63,11 +63,4 @@ theorem exists_sylow_subgroupOf_eq (K : Subgroup X) [K.Normal] (S : Sylow p X) :
     rw [h1, h2]
   exact ⟨Sylow.ofCard _ (hcardS.trans hcardQ), rfl⟩
 
-omit [Finite X] in
-omit [Fact (Nat.Prime p)] in
-theorem mem_smul_sylow_iff (g : X) (P : Sylow p X) (x : X) :
-    x ∈ ((g • P : Sylow p X) : Subgroup X) ↔ g⁻¹ * x * g ∈ (P : Subgroup X) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 end CFSG.HardMathSupport.Foote.E27

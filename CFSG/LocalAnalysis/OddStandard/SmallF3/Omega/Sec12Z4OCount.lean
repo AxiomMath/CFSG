@@ -143,7 +143,7 @@ theorem z4o_not_sq_mul_t [Finite G] {t : G} {L S : Subgroup G} {z : G}
     obtain ⟨u, hu, rfl⟩ := hφ.onto x hx
     have hinv : (φ u)⁻¹ = φ u :=
       inv_eq_of_mul_eq_one_right (hφ.mul_self_eq_one (hφ.mem u hu))
-    rw [hcσ u hu, hinv, ← hφ.mul _ _ (isEvenVec_permVec _ hu) hu]
+    rw [hcσ u hu, hinv, ← hφ.mul _ _ (permVec_even _ hu) hu]
     rcases z4o_swap_add a b hab u with h | h
     · left
       rw [h, hφ.map_zero]

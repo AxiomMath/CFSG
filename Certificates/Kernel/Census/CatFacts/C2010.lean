@@ -39,7 +39,7 @@ theorem img_y00 : imageList y00 = (unpack 240 8 (QA.S 0)).toList := by
   obtain ⟨r1, k1⟩ := repG (j := 1) (by decide)
   have h := rep_pcomp c2 k1 (rep_pcomp c1 k4 (rep_pcomp k3 k8 r3 r8) r4) r1
   rw [Nat.eq_of_beq_eq_true e] at h
-  exact imageList_of_rep (unpack_size' _ _ _) h
+  exact imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) h
 
 theorem img_y01 : imageList y01 = (unpack 240 8 (QA.S 1)).toList := by
   obtain ⟨c1, c2, c3, c4, e, -⟩ := eA1
@@ -51,7 +51,7 @@ theorem img_y01 : imageList y01 = (unpack 240 8 (QA.S 1)).toList := by
   have h := rep_pcomp c4 k5 (rep_pcomp c3 k4 (rep_pcomp c2 k7 (rep_pcomp c1 k1
     (rep_pcomp k6 k4 r6 r4) r1) r7) r4) r5
   rw [Nat.eq_of_beq_eq_true e] at h
-  exact imageList_of_rep (unpack_size' _ _ _) h
+  exact imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) h
 
 theorem img_yu0 : imageList yu0 = (unpack 98 7 (QB.S 0)).toList := by
   obtain ⟨c1, c2, c3, c4, c5, e, -⟩ := eB0
@@ -60,7 +60,7 @@ theorem img_yu0 : imageList yu0 = (unpack 98 7 (QB.S 0)).toList := by
   have h := rep_pcomp c5 k1 (rep_pcomp c4 k2 (rep_pcomp c3 k1 (rep_pcomp c2 k1
     (rep_pcomp c1 k2 (rep_pcomp k2 k1 r2 r1) r2) r1) r1) r2) r1
   rw [Nat.eq_of_beq_eq_true e] at h
-  exact imageList_of_rep (unpack_size' _ _ _) h
+  exact imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) h
 
 theorem img_yu1 : imageList yu1 = (unpack 98 7 (QB.S 1)).toList := by
   obtain ⟨c1, c2, c3, c4, c5, e, -⟩ := eB1
@@ -69,7 +69,7 @@ theorem img_yu1 : imageList yu1 = (unpack 98 7 (QB.S 1)).toList := by
   have h := rep_pcomp c5 k1 (rep_pcomp c4 k2 (rep_pcomp c3 k1 (rep_pcomp c2 k2
     (rep_pcomp c1 k1 (rep_pcomp k2 k1 r2 r1) r1) r2) r1) r2) r1
   rw [Nat.eq_of_beq_eq_true e] at h
-  exact imageList_of_rep (unpack_size' _ _ _) h
+  exact imageList_of_rep (SporSch.RuOrbKS.unpack_sizeR _ _ _) h
 
 theorem order5 {n w P : Nat} {g : Equiv.Perm (Fin n)} (hsz : szOK n w = true)
     (hg : imageList g = (unpack n w P).toList) (hc : canonK n w (mask w) (n * w) P = true)

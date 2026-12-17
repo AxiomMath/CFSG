@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt75.Sec41e
 public import CFSG.Goldschmidt.Final
 public import CFSG.Goldschmidt.Steps.GoldTypeBender
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,19 +68,19 @@ theorem MinCE.omega1_not_comm
   have hAT : Omega1 S₁ ≤ T := hAS.trans h.le₁
   have hcl : fusionStronglyClosed ((Omega1 S₁ : Subgroup G) : Set G) T := by
     intro a ha g hg
-    refine GoldType.mem_omega1 (h.sc₁ a (hAS ha) g hg) ?_
+    refine G310.mem_omega1 (h.sc₁ a (hAS ha) g hg) ?_
     have e : (g⁻¹ * a * g) ^ 2 = g⁻¹ * a ^ 2 * g := by rw [pow_two, pow_two]; group
     rw [e, sq_eq_one_of_mem_omega1 hA ha, mul_one, inv_mul_cancel]
   obtain ⟨z₁, hz₁S, hz₁2, -⟩ := exists_central_involution T h.le₁ h.sc₁ h.ne_bot
   have hz₁A : z₁ ∈ Omega1 S₁ :=
-    GoldType.mem_omega1 hz₁S (by rw [← hz₁2]; exact pow_orderOf_eq_one z₁)
+    G310.mem_omega1 hz₁S (by rw [← hz₁2]; exact pow_orderOf_eq_one z₁)
   have htop : normalClosure ((Omega1 S₁ : Subgroup G) : Set G) = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
         (normalClosure ((Omega1 S₁ : Subgroup G) : Set G)) with h0 | h0
     · exfalso
       have h1 : z₁ ∈ normalClosure ((Omega1 S₁ : Subgroup G) : Set G) := subset_normalClosure hz₁A
       rw [h0, mem_bot] at h1
-      exact ne_one_of_orderOf_eq_two hz₁2 h1
+      exact OddStandard.Solomon75.sca_ne_one hz₁2 h1
     · exact h0
   obtain ⟨h1, h2, -⟩ := CFSG.Goldschmidt.coreStatement G T (Omega1 S₁) hAT hA hcl htop hO
   obtain ⟨z₂, hz₂S, hz₂2, -⟩ := exists_central_involution T h.le₂ h.sc₂ h.symm.ne_bot
@@ -89,10 +92,10 @@ theorem MinCE.omega1_not_comm
     · rw [hP, bot_sup_eq] at h1 ⊢
       exact subset_closure ⟨⟨h.le₂ hz₂S, by rw [h1]; exact mem_top z₂⟩, hz₂sq⟩
     · rw [hP]
-      exact mem_sup_left (mem_top z₂)
+      exact Subgroup.mem_sup_left (mem_top z₂)
   have h3 : z₂ ∈ S₁ ⊓ S₂ := ⟨hAS hz₂A, hz₂S⟩
   rw [h.disj, mem_bot] at h3
-  exact ne_one_of_orderOf_eq_two hz₂2 h3
+  exact OddStandard.Solomon75.sca_ne_one hz₂2 h3
 
 theorem MinCE.exists_isKleinFour
     (h : MinCE G T S₁ S₂) : ∃ V ≤ S₁, IsKleinFour V := by
@@ -100,7 +103,7 @@ theorem MinCE.exists_isKleinFour
   push Not at hno
   apply h.omega1_not_comm
   obtain ⟨z, hzS, hz2, hzc⟩ :=
-    exists_central_involution_of_isPGroup (T.isPGroup.to_le h.le₁) h.ne_bot
+    exists_central_involution_of_ne_bot (T.isPGroup.to_le h.le₁) h.ne_bot
   have hall : ∀ t ∈ S₁, t ^ 2 = 1 → t ∈ zpowers z := by
     intro t ht ht2
     by_cases ht1 : t = 1

@@ -50,7 +50,7 @@ theorem mem_scriptQ_of_le_centralizer (h142 : Concl142 A LB) {a : G}
     X ∈ scriptQ A LB := by
   have hXN : X ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers a : Set G)) A
       (piCompl 3) :=
-    ⟨hXa.trans (centralizer_singleton_le_normalizer_zpowers a),
+    ⟨hXa.trans (ggCentralizer_le_normalizer_zpowers a),
       (isPiSubgroup_piCompl_iff Nat.prime_three X).mpr hX3, hAX⟩
   obtain ⟨Q', hQ', hXQ'⟩ := exists_le_mem_maxInvariantPiSubgroups hXN
   exact mem_scriptQ_of_le (h142 a ha Q' hQ').1 hXQ' hAX
@@ -87,7 +87,7 @@ theorem commutator_le_left {b : G} (hb : b ∈ A) {X : Subgroup G}
 omit [Finite G] in
 theorem le_normalizer_zpowers (hA : IsE27 A) {b : G} (hb : b ∈ A) :
     A ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := fun a ha =>
-  centralizer_singleton_le_normalizer_zpowers b (Subgroup.mem_centralizer_singleton_iff.mpr
+  ggCentralizer_le_normalizer_zpowers b (Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)))
 
 omit [Finite G] in

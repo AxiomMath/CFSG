@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma6One
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -128,10 +130,10 @@ theorem autOn_p128_eq_top_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n : �
     autOn (p128 T L V) V₂ = ⊤ := by
   refine eq_top_iff.2 fun α _ => ?_
   obtain ⟨p, hp, hpα⟩ := exists_mem_p128_F4 h1222 h hV₂ α
-  have hpN : p ∈ Subgroup.normalizer (V₂ : Set G) := p128_le_normalizer le_rfl hV₂ hp
+  have hpN : p ∈ Subgroup.normalizer (V₂ : Set G) := L128P.p128_le_normalizer le_rfl hV₂ hp
   refine Subgroup.mem_map.2 ⟨⟨p, hpN⟩, Subgroup.mem_subgroupOf.2 hp, ?_⟩
   ext x
-  rw [A1b.conjAct_coe]
+  rw [AutOn.coe_conjAct_apply]
   exact hpα x.1 x.2
 
 theorem isPGroup_p128_inf_centralizer_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} {n : ℕ}
@@ -168,9 +170,9 @@ theorem isPGroup_p128_inf_centralizer_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgro
       have hyC := ih (by omega) W hW
       set y := (x : G) ^ (2 ^ (i - 2)) with hy
       have hyW : y ∈ Subgroup.normalizer (W : Set G) :=
-        Subgroup.pow_mem _ (p128_le_normalizer hi hW hxP) _
+        Subgroup.pow_mem _ (L128P.p128_le_normalizer hi hW hxP) _
       have hyW' : y ∈ Subgroup.normalizer (W' : Set G) :=
-        Subgroup.pow_mem _ (p128_le_normalizer (by omega) hW' hxP) _
+        Subgroup.pow_mem _ (L128P.p128_le_normalizer (by omega) hW' hxP) _
 
       have hidx' : W.relIndex W' = 2 := by
         have h1 := Subgroup.relIndex_mul_card W W'
@@ -251,22 +253,22 @@ theorem lemma12_9_6_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38F
   set I₂ := conjClosure R G₂ with hI₂
   set P := p128 T L V with hP
   have hsq₂ : ∀ w ∈ V₂, w ^ 2 = 1 := fun w hw => hsq w (hV₂.1 hw)
-  have : IsKleinFour ↥V₂ := L1296.isKleinFour_of_card (by rw [hV₂.2.1]; norm_num) hsq₂
+  have : IsKleinFour ↥V₂ := isKleinFour_of_card_four_ch62 (by rw [hV₂.2.1]; norm_num) hsq₂
   have hCG₁ : Subgroup.centralizer (V₂ : Set G) ≤ G₁ :=
     (Subgroup.centralizer_le hV₁₂).trans (Subgroup.centralizer_le_normalizer _)
   have hG₁R : G₁ ≤ Subgroup.normalizer (R : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hRT : R ≤ T :=
-    L1296.le_of_isPGroup hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 _) (hV₁.2.2.trans hG₁R)
-  have hTP : T ≤ P := L1296.le_p128
-  have hPG₂ : P ≤ G₂ := L1296.p128_le_normalizer le_rfl hV₂
+    le_of_le_normalizer_82 hyp.sylow (LieType.BorelTits.pCoreOf_isPGroup 2 _) (hV₁.2.2.trans hG₁R)
+  have hTP : T ≤ P := L128P.le_p128
+  have hPG₂ : P ≤ G₂ := L128P.p128_le_normalizer le_rfl hV₂
   have hG₂C : G₂ ≤ Subgroup.normalizer (Subgroup.centralizer (V₂ : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer' V₂
+    normalizer_le_normalizer_CE V₂
 
   have hfac : ∀ g ∈ G₂, ∃ p ∈ P, p⁻¹ * g ∈ Subgroup.centralizer (V₂ : Set G) := by
     intro g hg
     obtain ⟨p, hp, hpg⟩ := L1296.exists_mem_p128_F4 h1222 h hV₂ (conjAct V₂ ⟨g, hg⟩)
     refine ⟨p, hp, Subgroup.mem_centralizer_iff.2 fun x hx => ?_⟩
-    have h1 : p * x * p⁻¹ = g * x * g⁻¹ := by rw [hpg x hx, A1b.conjAct_coe]
+    have h1 : p * x * p⁻¹ = g * x * g⁻¹ := by rw [hpg x hx, AutOn.coe_conjAct_apply]
     calc x * (p⁻¹ * g) = p⁻¹ * (p * x * p⁻¹) * g := by group
       _ = p⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
       _ = p⁻¹ * g * x := by group
@@ -283,7 +285,7 @@ theorem lemma12_9_6_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38F
 
   have hPCp := L1296.isPGroup_p128_inf_centralizer_F4 h1222 h hV₂
   have hPCT : P ⊓ Subgroup.centralizer (V₂ : Set G) ≤ T := by
-    refine L1296.le_of_isPGroup hyp.sylow hPCp fun t ht => ?_
+    refine le_of_le_normalizer_82 hyp.sylow hPCp fun t ht => ?_
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hTP ht),
       hG₂C (hV₂.2.2 ht)⟩
 
@@ -334,7 +336,7 @@ theorem lemma12_9_6_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38F
       rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hAtop]
       exact L1296.autOn_le_normalizer (LieType.BorelTits.le_normalizer_pCoreOf 2 I₂)
     have hbot := L1296.eq_bot_of_normal_of_isPGroup ↥V₂ hnorm
-      (isPGroup_autOn (LieType.BorelTits.pCoreOf_isPGroup 2 I₂))
+      (autOn_isPGroup (LieType.BorelTits.pCoreOf_isPGroup 2 I₂))
     intro x hx
     have hxN : x ∈ G₂ := hIG₂ (LieType.BorelTits.pCoreOf_le 2 I₂ hx)
     have h1 : conjAct V₂ ⟨x, hxN⟩ ∈ autOn (pCoreOf 2 I₂) V₂ := L1296.conjAct_mem_autOn hx hxN
@@ -473,7 +475,7 @@ theorem lemma12_9_6_of_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38F
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hyb] at h1
     calc π e * yb = (yb * π e * yb⁻¹ * (π e)⁻¹)⁻¹ * (yb * π e) := by group
       _ = yb * π e := by rw [h1, inv_one, one_mul]
-  have hrankQ := L1296.succ_le_pRank_of_commute Nat.prime_three hĒ hĒcard
+  have hrankQ := ComponentClassification.FooteLit.succ_le_open_pRank_of_commute Nat.prime_three hĒ hĒcard
     (fun e he => Subgroup.mem_centralizer_iff.1 hybC e he) hyb3 hybE le_top
     (Subgroup.mem_top yb)
   have hNp : ¬ 3 ∣ Nat.card ↥(N.subgroupOf G₂) := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotCentralizerHighBasic
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotFusionEntrywise
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCentralizerTUStd
+import CFSG.FeitThompson.Local.CriticalRegularComplementFixedPoints
 
 public section
 
@@ -62,7 +63,7 @@ theorem centralizer_pinnedX_highRoot_inf_eq (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
       posUnipotent_le_adjointGroup (parabolicRadical_le_posUnipotent _ hq)⟩
     rintro _ rfl
     exact (commute_pinnedX_highRoot_of_mem_parabolicRadical hq c).symm
-  · refine mem_inf.2 ⟨mem_centralizer_iff.2 ?_, rootSpan_le_adjointGroup' _ hl⟩
+  · refine mem_inf.2 ⟨mem_centralizer_iff.2 ?_, HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hl⟩
     rintro _ rfl
     exact (commute_pinnedX_highRoot_of_mem_perpLevi hτ hl c).symm
 
@@ -182,11 +183,11 @@ theorem isTwoRadicalDecomp_highRoot [Finite K] [CharP K 2] (hτ : τ = .E6 ∨ �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQC : parabolicRadical τ K (perpNodes τ) ≤ adjointGroup τ K :=
     (parabolicRadical_le_posUnipotent _).trans posUnipotent_le_adjointGroup
-  obtain ⟨h1, h2, h3⟩ := F4Pilot.decomp_subgroupOf hQC (rootSpan_le_adjointGroup' _)
+  obtain ⟨h1, h2, h3⟩ := F4Pilot.decomp_subgroupOf hQC (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
     (pinnedElt τ (highRoot τ) c) (centralizer_pinnedX_highRoot_inf_eq hτ hc)
     parabolicRadical_perpNodes_inf_rootSpan_perpRoots
     rootSpan_perpRoots_le_normalizer_parabolicRadical
-  exact ⟨F4Pilot.isPGroup_subgroupOf_of_le hQC (isPGroup_parabolicRadical 2 _), h1, h2, h3⟩
+  exact ⟨FeitThompson.isPGroup_subgroupOf hQC (isPGroup_parabolicRadical 2 _), h1, h2, h3⟩
 
 theorem factF3_highRoot [Finite K] [CharP K 2] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
     ∃ Q : Subgroup (adjointGroup τ K), IsPGroup 2 Q ∧
@@ -320,11 +321,11 @@ theorem isTwoRadicalDecomp_root [Finite K] [CharP K 2] (hτ : τ = .E6 ∨ τ = 
     {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) {c : K} (hc : c ≠ 0) :
     F4Pilot.IsTwoRadicalDecomp (pinnedElt τ γ c) (rootRadical τ K γ) (rootPerpLevi τ K γ) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨h1, h2, h3⟩ := F4Pilot.decomp_subgroupOf (rootSpan_le_adjointGroup' _)
-    (rootSpan_le_adjointGroup' _) (pinnedElt τ γ c) (centralizer_pinnedX_inf_eq hτ hγ hc)
+  obtain ⟨h1, h2, h3⟩ := F4Pilot.decomp_subgroupOf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
+    (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _) (pinnedElt τ γ c) (centralizer_pinnedX_inf_eq hτ hγ hc)
     (rootSpan_radicalRoots_inf_rootSpan_rootPerp hτ hγ)
     (rootSpan_rootPerp_le_normalizer_radicalRoots hτ hγ)
-  exact ⟨F4Pilot.isPGroup_subgroupOf_of_le (rootSpan_le_adjointGroup' _)
+  exact ⟨FeitThompson.isPGroup_subgroupOf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _)
     (isPGroup_rootSpan_radicalRoots 2 hτ hγ), h1, h2, h3⟩
 
 theorem factF3_root [Finite K] [CharP K 2] (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -359,3 +360,42 @@ theorem pinnedElt_mem_perpLevi {γ : Fin τ.rank → ℤ} (hγ : γ ∈ perpRoot
 end Levi
 
 end CFSG.SeitzReduction.EPilot
+
+end
+
+namespace CFSG.SeitzReduction.E7Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem radicalRoots_highRoot_pos :
+    ∀ β ∈ EPilot.radicalRoots .E7 (highRoot .E7), IsRoot .E7 β ∧ 0 < height β := by
+  rintro β ⟨hβ, hpos⟩
+  refine ⟨hβ, (IsRoot.height_pos_iff hβ).2 ?_⟩
+  rw [iform_comm, EPilot.iform_highRoot (Or.inr (Or.inl rfl))] at hpos
+  rcases hβ.nonneg_or_nonpos with h | h
+  · exact h
+  · exact absurd (h (highNode .E7)) (not_le.2 hpos)
+
+end CFSG.SeitzReduction.E7Pilot
+
+namespace CFSG.SeitzReduction.E7Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem radicalRoots_highRoot_closed : ∀ α ∈ EPilot.radicalRoots .E7 (highRoot .E7),
+    ∀ β ∈ EPilot.radicalRoots .E7 (highRoot .E7), ∀ a b : ℕ, 1 ≤ a → 1 ≤ b →
+      IsRoot .E7 (a • α + b • β) → a • α + b • β ∈ EPilot.radicalRoots .E7 (highRoot .E7) := by
+  rintro α ⟨-, hα⟩ β ⟨-, hβ⟩ a b ha hb hr
+  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
+  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
+  refine ⟨hr, ?_⟩
+  rw [iform_add_left, ← Nat.cast_smul_eq_nsmul ℤ a α, ← Nat.cast_smul_eq_nsmul ℤ b β,
+    iform_smul_left, iform_smul_left]
+  nlinarith
+
+end CFSG.SeitzReduction.E7Pilot

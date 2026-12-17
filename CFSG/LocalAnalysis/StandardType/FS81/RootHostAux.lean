@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,47 +14,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open CFSG.Assembly
 open scoped commutatorElement Pointwise
-
-theorem map_conj_mul {G : Type} [Group G] (L : Subgroup G) (a b : G) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      L.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem zpowers_le_normalizer_of_le_centralizer {G : Type} [Group G] {x : G} {L : Subgroup G}
-    (hL : L ≤ Subgroup.centralizer ({x} : Set G)) :
-    Subgroup.zpowers x ≤ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro h hh l hl
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hh
-  have hcomm : Commute l x := Subgroup.mem_centralizer_singleton_iff.mp (hL hl)
-  have hxl : Commute (x ^ m) l := (hcomm.symm).zpow_left m
-  rw [← hm, hxl.eq]
-  simpa using hl
-
-theorem commutator_sup_zpowers_le_of_centralizer {G : Type} [Group G] {x : G} {L : Subgroup G}
-    (hL : L ≤ Subgroup.centralizer ({x} : Set G)) :
-    ⁅Subgroup.zpowers x ⊔ L, Subgroup.zpowers x ⊔ L⁆ ≤ L := by
-  let K : Subgroup G := Subgroup.zpowers x ⊔ L
-  have hzpN : Subgroup.zpowers x ≤ Subgroup.normalizer (L : Set G) :=
-    zpowers_le_normalizer_of_le_centralizer hL
-  have hNnormal : (L.subgroupOf K).Normal :=
-    Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := Subgroup.zpowers x) (N := L) hzpN
-  have htop : L.subgroupOf K ⊔ (Subgroup.zpowers x).subgroupOf K = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup (A := L) (A' := Subgroup.zpowers x) (B := K)
-      le_sup_right le_sup_left, sup_comm, Subgroup.subgroupOf_self]
-  have : IsMulCommutative ((Subgroup.zpowers x).subgroupOf K) := inferInstance
-  have hcomm : _root_.commutator ↥K ≤ L.subgroupOf K :=
-    Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (N := L.subgroupOf K)
-      (H := (Subgroup.zpowers x).subgroupOf K) htop
-  calc ⁅K, K⁆ = (_root_.commutator ↥K).map K.subtype :=
-        (Subgroup.map_subtype_commutator K).symm
-    _ ≤ (L.subgroupOf K).map K.subtype := Subgroup.map_mono hcomm
-    _ = L := by
-        rw [Subgroup.subgroupOf_map_subtype, inf_eq_left]
-        exact le_sup_right
 
 theorem isPerfect_of_isSimpleGroup_of_center_eq_bot {G : Type} [Group G] [IsSimpleGroup G]
     (hZ : Subgroup.center G = ⊥) : Group.IsPerfect G := by

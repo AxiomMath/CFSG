@@ -159,7 +159,7 @@ theorem exists_hc_twistedD
   have hn : 3 ≤ n := by omega
   let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.twistedD (n + 1) Q, hv⟩
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField d)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype F := Fintype.ofFinite F
   let D := (TauCeti.CFSGIndex.lie d).Group
   have hQcardpow : Q.card = 2 ^ Q.exponent := by
@@ -258,7 +258,7 @@ theorem exists_hc_twistedD
       (orthogonal_geometry_tail_Sylow_flag_normalizer (p := 2) hn hani hreg
         (Or.inr finrank_fin_two_fun)).2.2.1
     rw [show Ubar = (S : Subgroup _) from hS.symm]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hUsylP : CFSG.QuasithinUnique.IsSylowTwoOf (U.map eM.toMonoidHom) ⊤ := by
     have h := CFSG.QuasithinUnique.IsSylowTwoOf.map_mulEquiv eM hUmax
     rwa [Subgroup.map_top_of_surjective _ eM.surjective] at h
@@ -328,7 +328,7 @@ theorem isSolvable_normalizer_sylow_of_component_twistedD
   have hn : 3 ≤ n := by omega
   let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.twistedD (n + 1) Q, hv⟩
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField d)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype F := Fintype.ofFinite F
   let D := (TauCeti.CFSGIndex.lie d).Group
   have hQcardpow : Q.card = 2 ^ Q.exponent := by
@@ -427,7 +427,7 @@ theorem isSolvable_normalizer_sylow_of_component_twistedD
       (orthogonal_geometry_tail_Sylow_flag_normalizer (p := 2) hn hani hreg
         (Or.inr finrank_fin_two_fun)).2.2.1
     rw [show Ubar = (S : Subgroup _) from hS.symm]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hUsylP : CFSG.QuasithinUnique.IsSylowTwoOf (U.map eM.toMonoidHom) ⊤ := by
     have h := CFSG.QuasithinUnique.IsSylowTwoOf.map_mulEquiv eM hUmax
     rwa [Subgroup.map_top_of_surjective _ eM.surjective] at h
@@ -472,7 +472,7 @@ theorem isMulCommutative_normalizer_quotient_pCore_of_component_twistedD
   have hn : 3 ≤ n := by omega
   let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.twistedD (n + 1) Q, hv⟩
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField d)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype F := Fintype.ofFinite F
   let D := (TauCeti.CFSGIndex.lie d).Group
   have hQcardpow : Q.card = 2 ^ Q.exponent := by
@@ -571,7 +571,7 @@ theorem isMulCommutative_normalizer_quotient_pCore_of_component_twistedD
       (orthogonal_geometry_tail_Sylow_flag_normalizer (p := 2) hn hani hreg
         (Or.inr finrank_fin_two_fun)).2.2.1
     rw [show Ubar = (S : Subgroup _) from hS.symm]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hUsylP : CFSG.QuasithinUnique.IsSylowTwoOf (U.map eM.toMonoidHom) ⊤ := by
     have h := CFSG.QuasithinUnique.IsSylowTwoOf.map_mulEquiv eM hUmax
     rwa [Subgroup.map_top_of_surjective _ eM.surjective] at h

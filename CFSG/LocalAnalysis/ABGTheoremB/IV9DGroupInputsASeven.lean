@@ -4,14 +4,16 @@ public import CFSG.GroupTheory.ABGDGroups.LinearASeven
 public import Certificates.Certificate7
 public import CFSG.Adapters.QiuzhenLegacy.Compat.G7.ASeven
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenPermTable
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.ABGTheoremB.IV9DGroups
 
 open CFSG.ABGDGroups
-open CFSG.GorensteinWalter (a7t a7a a7v a7s a7S a7U a7V
-  aSeven_structure_fact_1_8_ii_centralizer factorization_two_2520)
+open CFSG.GorensteinWalter (a7t a7a a7v a7s a7S a7U a7V aSeven_structure_fact_1_8_ii_centralizer)
 
 local notation "A₇" => alternatingGroup (Fin 7)
 
@@ -55,16 +57,12 @@ theorem mem_normalizer_a7U_of_commute {y : A₇} (hy : y * a7t = a7t * y) :
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem card_of_aSeven (e : Q ≃* A₇) : Nat.card Q = 2520 := by
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_seven]
-
 theorem exists_sylow_eq_of_aSeven (e : Q ≃* A₇) {D : Subgroup Q} (hD : IsPGroup 2 D)
     (h4 : 4 < Nat.card D) : ∃ P : Sylow 2 Q, (P : Subgroup Q) = D := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hD.exists_card_eq
   have hdvd : 2 ^ k ∣ 2 ^ 3 * 315 := by
-    rw [← hk, show (2 ^ 3 * 315 : ℕ) = 2520 by norm_num, ← card_of_aSeven e]
+    rw [← hk, show (2 ^ 3 * 315 : ℕ) = 2520 by norm_num, ← card_of_iso e]
     exact Subgroup.card_subgroup_dvd_card D
   have hcop : Nat.Coprime (2 ^ k) 315 :=
     Nat.Coprime.pow_left k (by norm_num)
@@ -76,15 +74,8 @@ theorem exists_sylow_eq_of_aSeven (e : Q ≃* A₇) {D : Subgroup Q} (hD : IsPGr
     have : 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
     omega
   have hcard : Nat.card D = 2 ^ (Nat.card Q).factorization 2 := by
-    rw [hk, card_of_aSeven e, factorization_two_2520, show k = 3 by omega]
+    rw [hk, card_of_iso e, factorization_two_2520, show k = 3 by omega]
   exact ⟨Sylow.ofCard D hcard, Sylow.coe_ofCard _ _⟩
-
-theorem inf_eq_bot_of_odd_of_isPGroup {X D : Subgroup Q} (hX : Odd (Nat.card X))
-    (hD : IsPGroup 2 D) : X ⊓ D = ⊥ := by
-  obtain ⟨k, hk⟩ := hD.exists_card_eq
-  refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
-  rw [hk]
-  exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hX)
 
 theorem exists_odd_le_centralizer_of_aSeven (e : Q ≃* A₇) {D : Subgroup Q}
     (hD : IsPGroup 2 D) (h4 : 4 < Nat.card D) {x : Q} (hxD : x ∈ D) (hx1 : x ≠ 1)
@@ -96,7 +87,7 @@ theorem exists_odd_le_centralizer_of_aSeven (e : Q ≃* A₇) {D : Subgroup Q}
   obtain ⟨P, hP⟩ := exists_sylow_eq_of_aSeven e hD h4
   subst hP
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_aSeven_map_sylow_eq e P
-  have hZU := map_le_a7U_of_sylow_signalizer φ hφ hZD (inf_eq_bot_of_odd_of_isPGroup hZ hD)
+  have hZU := map_le_a7U_of_sylow_signalizer φ hφ hZD (LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hZ hD)
   have hmem : ∀ s ∈ a7S, φ x * s = s * φ x := by
     intro s hs
     rw [← hφ] at hs

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.BenderOutcomesExclusions
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.Open (IsElemAbelian)
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem semilinear_conj_mem (γ : MulAut (projectiveSL 3 K)) {x : MulAut (projectiveSL 3 K)}
-    (hx : x ∈ semilinearAutGroup 3 K) : γ * x * γ⁻¹ ∈ semilinearAutGroup 3 K := by
-  obtain ⟨hR, -⟩ := automorphism_generation (K := K) (n := 3) le_rfl
-  have hN := (standard_outer_quotients (K := K) (n := 3)).2.2.2.1
-  have hγ : γ ∈ standardAutGroup 3 K := by
-    rw [hR]
-    exact Subgroup.mem_top γ
-  have := hN.conj_mem ⟨x, semilinearAutGroup_le_standardAutGroup hx⟩ (mem_subgroupOf.2 hx)
-    ⟨γ, hγ⟩
-  exact mem_subgroupOf.1 this
 
 theorem swap_of_stab_unip [CharP K 2] (α : MulAut (projectiveSL 3 K))
     (hα : α ∉ semilinearAutGroup 3 K) (hU : (projUnip K).map α.toMonoidHom = projUnip K) :
@@ -50,7 +40,7 @@ theorem swap_of_stab_unip [CharP K 2] (α : MulAut (projectiveSL 3 K))
     refine hrad.eq_of_card _ ?_ ?_ ?_
     · rw [← hU]
       exact Subgroup.map_mono hle
-    · exact isElemAbelian_map _ hel
+    · exact KC.FixBoundK.isElemAbelian_map _ hel
     · rw [Subgroup.card_map_of_injective α.injective]
       exact hcard
   have h0 : (projRad K 0).map α.toMonoidHom ≠ projRad K 0 := fun h =>
@@ -90,7 +80,7 @@ theorem swap_radicals [CharP K 2] (y : MulAut (projectiveSL 3 K))
   have hτ'E : τ' ∉ semilinearAutGroup 3 K := by
     intro h
     apply hy
-    have := semilinear_conj_mem φe h
+    have := RankThree.PartTwo.Sec21.Item211Res6Proof.conj_mem_semilinear φe h
     rwa [hτ', show φe * (φe⁻¹ * y * φe) * φe⁻¹ = y by group] at this
   have hτ'U : (projUnip K).map τ'.toMonoidHom = projUnip K := by
     ext x

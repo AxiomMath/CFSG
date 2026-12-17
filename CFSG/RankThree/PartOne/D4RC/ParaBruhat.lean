@@ -141,7 +141,7 @@ theorem rcp_weylElt_conj_highRoot [CharP K 2] {j : Fin (Tag.rank D4T)} (hj : j ‚
       pinnedX D4T K (highRoot D4T) c := by
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   rw [‚Üê canonicalRep_simple (coxeterSystem D4T) K j,
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_highRoot D4T) c]
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 _ (isRoot_highRoot D4T) c]
   congr 1
   exact (simple_smul j _).trans (rcp_reflect_highRoot j hj)
 

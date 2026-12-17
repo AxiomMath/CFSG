@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21U34
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115EvenUnitary
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -129,7 +130,7 @@ theorem false_of_autConf_u34
         exact orderOf_dvd_iff_pow_eq_one.mp (by rw [ht2])
       refine mul_ne_mul_u34 hM ha3 htt ht1 ?_
       exact Subgroup.mem_center_iff.mp (ht ▸ Subgroup.mem_top t) a
-  have hcj := conj_injective_of_center_eq_bot hZ
+  have hcj := conj_inj_of_center_bot hZ
   obtain ⟨S, hS, hSν⟩ := h.sylow
   obtain ⟨x, hx⟩ := CFSG.QuasithinUnique.Ch1.evenUnitaryAutInner M 2 le_rfl hM S hS ν hSν
   have hν : ν = MulAut.conj x⁻¹ := MulEquiv.ext fun y => by

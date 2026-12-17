@@ -32,7 +32,7 @@ theorem fuse_normGens (v w : V6) (hv0 : v ≠ 0) (hvt : v ≠ tv) (hw0 : w ≠ 0
     hwt (codeOfVec_injective (by rw [h, codeOfVec_tv]))
   have htype' : typeIdx (codeOfVec v) = typeIdx (codeOfVec w) :=
     (typeIdx_codeOfVec_eq_iff v w).2 ⟨hl, hq⟩
-  obtain ⟨n, hnH, hn_eq⟩ := aFacts.fuse _ hkv _ hkw hv0' hvt' hw0' hwt' htype'
+  obtain ⟨n, hnH, hn_eq⟩ := Certificates.certificate441663.fuse _ hkv _ hkw hv0' hvt' hw0' hwt' htype'
   refine ⟨⟨n, wordSubgroup_le normGens hnH⟩, ?_, ?_⟩
   · rw [mem_wordSubgroupP]; exact hnH
   · apply Subtype.ext

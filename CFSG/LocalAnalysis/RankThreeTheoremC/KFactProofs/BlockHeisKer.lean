@@ -255,7 +255,7 @@ theorem heis_sylow_ker_data {G C : Type*} [Group G] [Finite G] [Group C] (p : �
       rw [h, mul_comm]
     have h4 : (Nat.card G).factorization p =
         (Nat.card δ.ker).factorization p + a := by
-      rw [h3, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hrange]
+      rw [h3, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hrange]
     rw [h2, hTcard, hPcard, h4, pow_add] at h1
     have hpos : 0 < p ^ (Nat.card δ.ker).factorization p := pow_pos hp.pos _
     have h5 : Nat.card φ.range * p ^ (Nat.card δ.ker).factorization p =

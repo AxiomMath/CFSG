@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -55,20 +57,12 @@ variable {K : Type*} [Field K] [CharP K 3] (σ : K ≃+* K)
 
 @[expose] def wAct (k s : K) (z : K × K) : K × K := rConj σ s (tAct σ k z)
 
-theorem three_eq_zero : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-
 theorem two_eq_neg_one : (2 : K) = -1 := by
   have := three_eq_zero (K := K)
   linear_combination this
 
 omit [CharP K 3] in
 theorem cube_eq_zero {x : K} (h : x ^ 3 = 0) : x = 0 := pow_eq_zero_iff (by norm_num) |>.mp h
-
-theorem eq_one_of_pow_three {x : K} (h : x ^ 3 = 1) : x = 1 := by
-  have h3 := three_eq_zero (K := K)
-  have : (x - 1) ^ 3 = 0 := by
-    linear_combination h + (-x ^ 2 + x) * h3
-  exact sub_eq_zero.mp (cube_eq_zero this)
 
 theorem kappa_injective (hσ : ∀ x, σ (σ x) = x) {k k' : K} (hk : k ≠ 0) (hk' : k' ≠ 0)
     (h : k * (σ k)⁻¹ ^ 2 = k' * (σ k')⁻¹ ^ 2) : k = k' := by
@@ -95,7 +89,7 @@ theorem kappa_injective (hσ : ∀ x, σ (σ x) = x) {k k' : K} (hk : k ≠ 0) (
     have : u * (u ^ 3 - 1) = 0 := by linear_combination -h4
     have := (mul_eq_zero.mp this).resolve_left hu0
     exact sub_eq_zero.mp this
-  have : u = 1 := eq_one_of_pow_three hu3
+  have : u = 1 := cube_eq_one_imp_eq_one_charThree hu3
   rw [hu, div_eq_one_iff_eq hk'] at this
   exact this
 

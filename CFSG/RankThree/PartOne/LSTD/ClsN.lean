@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -105,15 +106,6 @@ theorem exists_perm_cases (m : Fin 5 → Fin 5) (hsum : (∑ i, (m i : ℕ)) % 5
 section Units
 
 variable {K : Type} [Field K]
-
-theorem exists_pow_lt_five {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 5) {u : Kˣ} (hu : u ^ 5 = 1) :
-    ∃ m < 5, ζ ^ m = u := by
-  have hζK : IsPrimitiveRoot (ζ : K) 5 := IsPrimitiveRoot.coe_units_iff.mpr hζ
-  have hu' : (u : K) ^ 5 = 1 := by
-    have := congrArg (fun w : Kˣ => (w : K)) hu
-    simpa using this
-  obtain ⟨m, hm, hmu⟩ := hζK.eq_pow_of_pow_eq_one hu'
-  exact ⟨m, hm, Units.ext (by simpa using hmu)⟩
 
 theorem exists_perm_cases_units {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 5) (v : Fin 5 → Kˣ)
     (hv5 : ∀ i, v i ^ 5 = 1) (hprod : ∏ i, v i = 1) (hnc : ∃ i j, v i ≠ v j) :

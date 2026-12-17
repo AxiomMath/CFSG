@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co1B.Chk27202
 public import Certificates.Kernel.Co1B.C27207
 public import CFSG.Certificates.Kernel.Co1BPairSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -115,11 +116,6 @@ theorem dec2_eq : cpDec 2 = T.D2.toArray := by
   rw [h, tw2_eq, cpNums_eq, e, hn0, hn1, hn, ← List.length_append, ← List.length_append,
     extract_mid]
 
-theorem arr_get! (a : Array (Array Nat)) (j : Nat) : a[j]! = a.toList.getD j #[] := by
-  cases a
-  simp [List.getD_eq_getElem?_getD]
-  rfl
-
 theorem getL_G7 {j : Nat} (hj : j < 7) : getL 0 G7 j = P.M j := by
   rw [getL_eq, G7, List.getElem?_map, List.getElem?_range hj]
   rfl
@@ -141,7 +137,7 @@ theorem xy_get {l : Nat} (hl : l < 2) :
 theorem ss_get {j : Nat} (hj : j < 7) : cpSs[j]! = unpackR 24 (getL 0 G7 j) := by
   have ht : cpSs.toList = [cpX, cpY] ++ T.SW.map (cpWord #[cpX, cpY]) := by
     simp [cpSs, ss_eq]
-  rw [arr_get!, ht, getL_G7 hj]
+  rw [CFSG.arr_get!, ht, getL_G7 hj]
   rcases Nat.lt_or_ge j 2 with h | h
   · interval_cases j
     · rw [x_eq]
@@ -172,7 +168,7 @@ theorem tm_get' {i : Nat} (hi : i < 3) {TW : List (List Nat)} (htw : cpTw i = TW
     change Bool.rec (motive := fun _ => Nat) oneK (P.M (Nat.add (offK i) k)) (Nat.blt i 3) = _
     rw [hlt]
     rfl
-  rw [tms_get hi, htw, ht, arr_get!]
+  rw [tms_get hi, htw, ht, CFSG.arr_get!]
   rw [Array.toList_map, List.toList_toArray, List.getD_eq_getElem _ _ (by simpa using hkl),
     List.getElem_map, cpWord_eq (Gk := G7) (fun l hl => ss_get (by simpa [G7] using hl))
       (fun l hl => by simpa [G7] using (hw.1 l hl).2), ← hw.2, Nat.zero_add]
@@ -234,7 +230,7 @@ theorem level_ok {i : Nat} (_hi : i < 3) {TW : List (List Nat)} {D : List Nat}
     obtain ⟨hb, he⟩ := andB_true hc
     have hb' := Eq.mp Nat.blt_eq hb
     have hp : D.toArray[k * (7 - cpF i) + jj]! = D[k * (7 - cpF i) + jj] := by
-      rw [get!_toArray, List.getD_eq_getElem]
+      rw [CFSG.arr_get, List.getD_eq_getElem]
     rw [hp]
     refine ⟨hb', ?_⟩
     rw [ss_get (by omega), getL_G7 (by omega), tm_get (i := i) (k := k) (fun _ => hk),

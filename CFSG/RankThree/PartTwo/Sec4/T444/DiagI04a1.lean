@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,23 +17,10 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open CFSG.RankThree.PartTwo.KFacts.KS18 CFSG.RankThree.PartTwo.KFacts.L34
 open scoped commutatorElement
 
-theorem I04a1_exists_mul {Y : Type} [Group Y] {A' L' : Subgroup Y}
-    (hAL : A' ≤ Subgroup.normalizer (L' : Set Y)) {x : Y} (hx : x ∈ A' ⊔ L') :
-    ∃ a ∈ A', ∃ l ∈ L', a * l = x := by
-  have hx' : x ∈ ((A' ⊔ L' : Subgroup Y) : Set Y) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A' L' hAL] at hx'
-  obtain ⟨a, ha, l, hl, hal⟩ := hx'
-  exact ⟨a, ha, l, hl, hal⟩
-
-theorem I04a1_conj_mem {Y : Type} [Group Y] {A' L' : Subgroup Y}
-    (hAL : A' ≤ Subgroup.normalizer (L' : Set Y)) {a : Y} (ha : a ∈ A') {n : Y} (hn : n ∈ L') :
-    a * n * a⁻¹ ∈ L' :=
-  (Subgroup.mem_normalizer_iff.mp (hAL ha) n).mp hn
-
 theorem I04a1_conj_inv_mem {Y : Type} [Group Y] {A' L' : Subgroup Y}
     (hAL : A' ≤ Subgroup.normalizer (L' : Set Y)) {a : Y} (ha : a ∈ A') {n : Y} (hn : n ∈ L') :
     a⁻¹ * n * a ∈ L' := by
-  have h := I04a1_conj_mem hAL (A'.inv_mem ha) hn
+  have h := ksm_sig_mem hAL (A'.inv_mem ha) hn
   rwa [inv_inv] at h
 
 theorem I04a1_comm {Y : Type} [Group Y] {A' : Subgroup Y}
@@ -57,28 +48,15 @@ theorem I04a1_commutator_mem {Y : Type} [Group Y] {A' L' : Subgroup Y}
       ((a⁻¹ * l' * a) * l)⁻¹) * (a * a')⁻¹ := by
     rw [hcomm_eq, hxy, hyx]; group
   rw [hdecomp]
-  exact I04a1_conj_mem hAL hc (L'.mul_mem hn1 (L'.inv_mem hn2))
-
-theorem I04a1_commutator_self {Y : Type} [Group Y] {L : Subgroup Y} (hLp : Group.IsPerfect L) :
-    ⁅L, L⁆ = L := by
-  have hmap : (⊤ : Subgroup L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hc : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤ := by
-    rw [← _root_.commutator_def, Group.IsPerfect.commutator_eq_top]
-  calc ⁅L, L⁆ = ⁅(⊤ : Subgroup L).map L.subtype, (⊤ : Subgroup L).map L.subtype⁆ := by
-        rw [hmap]
-    _ = (⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆).map L.subtype := by
-        rw [Subgroup.map_commutator]
-    _ = (⊤ : Subgroup L).map L.subtype := by rw [hc]
-    _ = L := hmap
+  exact ksm_sig_mem hAL hc (L'.mul_mem hn1 (L'.inv_mem hn2))
 
 theorem I04a1_commutator_le {Y : Type} [Group Y] {A' L' S : Subgroup Y}
     (hAL : A' ≤ Subgroup.normalizer (L' : Set Y)) (hAc : ∀ a ∈ A', ∀ a' ∈ A', a * a' = a' * a)
     (hS : S ≤ A' ⊔ L') : ⁅S, S⁆ ≤ L' := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  obtain ⟨a, ha, l, hl, rfl⟩ := I04a1_exists_mul hAL (hS hx)
-  obtain ⟨a', ha', l', hl', rfl⟩ := I04a1_exists_mul hAL (hS hy)
+  obtain ⟨a, ha, l, hl, rfl⟩ := mem_sup_prod hAL (hS hx)
+  obtain ⟨a', ha', l', hl', rfl⟩ := mem_sup_prod hAL (hS hy)
   exact I04a1_commutator_mem hAL hAc ha hl ha' hl'
 
 theorem I04a1_card_projectiveSL :
@@ -113,7 +91,7 @@ theorem I04a1_L_eq_range {Y : Type} [Group Y] {A' L' S : Subgroup Y}
     L' = (inrY e).range := by
   apply le_antisymm
   · rw [← commutator_eq_range e]
-    calc L' = ⁅L', L'⁆ := (I04a1_commutator_self hLp).symm
+    calc L' = ⁅L', L'⁆ := (commutator_eq_self_of_perfect hLp).symm
       _ ≤ ⁅S, S⁆ := Subgroup.commutator_mono hL'S hL'S
   · rw [← commutator_eq_range e]
     exact I04a1_commutator_le hAL hAc hS

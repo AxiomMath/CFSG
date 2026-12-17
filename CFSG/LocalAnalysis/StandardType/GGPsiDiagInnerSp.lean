@@ -64,7 +64,7 @@ theorem exists_mem_centralizer [Finite F] [CharP F 2] (hn : 2 ≤ n) {G : Type*}
   have hE := CFSG.LieType.Steinberg.Sp.chevalleyExtras hn O CFSG.LieType.Steinberg.Sp.commC
     (CFSG.LieType.Steinberg.Sp.commutatorFormula O)
   exact exists_mem_centralizer_of_ggPsiInnerDiag hE rfl (isCTGroupDatum n F).iSup_eq_top
-    (det_cartanC (by omega)) (fun i h hh => ggTorus_conj_x _ (single_mem_roots i) h hh) ψ
+    (det_cartanC (by omega)) (fun i h hh => ggTorus_conj_x _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) h hh) ψ
     hker hc
 
 end PsiDiag.Symp

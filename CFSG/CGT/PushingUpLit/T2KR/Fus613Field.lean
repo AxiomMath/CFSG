@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -10,8 +13,6 @@ namespace CFSG.CGT.PushingUpLit.T2KR.P613
 section F4
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem two_eq_zero : (2 : F) = 0 := CharP.cast_eq_zero F 2
 
 theorem f4_cases [Fintype F] (hF : Fintype.card F = 4) (a : F) :
     a = 0 ∨ a = 1 ∨ a ^ 2 + a + 1 = 0 := by
@@ -29,30 +30,13 @@ theorem f4_cases [Fintype F] (hF : Fintype.card F = 4) (a : F) :
   have hne : a + 1 ≠ 0 := by
     intro h
     apply ha1
-    linear_combination h - (two_eq_zero (F := F))
+    linear_combination h - (RankThree.GF2n.Smith81.seg_two (K := F))
   have : (a + 1) * (a ^ 2 + a + 1) = (a + 1) * 0 := by
-    linear_combination h3 + (a ^ 2 + a + 1) * (two_eq_zero (F := F))
+    linear_combination h3 + (a ^ 2 + a + 1) * (RankThree.GF2n.Smith81.seg_two (K := F))
   exact mul_left_cancel₀ hne this
 
-omit [CharP F 2] in
-theorem root_cases {ω y : F} (hω : ω ^ 2 + ω + 1 = 0) (hy : y ^ 2 + y + 1 = 0) :
-    y = ω ∨ y = ω ^ 2 := by
-  have : (y - ω) * (y - ω ^ 2) = 0 := by linear_combination hy + (ω - 1 - y) * hω
-  rcases mul_eq_zero.1 this with h | h
-  · exact Or.inl (sub_eq_zero.1 h)
-  · exact Or.inr (sub_eq_zero.1 h)
-
 theorem root_sq {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 2 = ω + 1 := by
-  linear_combination hω - (ω + 1) * (two_eq_zero (F := F))
-
-omit [CharP F 2] in
-theorem root_cube {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
-omit [CharP F 2] in
-theorem root_ne_zero {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  rintro rfl
-  simp at hω
+  linear_combination hω - (ω + 1) * (RankThree.GF2n.Smith81.seg_two (K := F))
 
 theorem frob_eq_sq [Fintype F] (hF : Fintype.card F = 4) (σ : F ≃+* F) (hσ : σ ≠ 1) {ω : F}
     (hω : ω ^ 2 + ω + 1 = 0) : σ ω = ω ^ 2 := by
@@ -80,7 +64,7 @@ variable {F W : Type} [Field F] [CharP F 2] [AddCommGroup W] [Module F W]
 theorem exists_fixed_decomp (σ : F ≃+* F) {ω : F} (hω : ω + σ ω = 1) (β : W →+ W)
     (hβ : ∀ (c : F) (w : W), β (c • w) = σ c • β w) (hββ : ∀ w, β (β w) = w) (w : W) :
     ∃ c c' : W, β c = c ∧ β c' = c' ∧ w = c + ω • c' := by
-  have h2 : (2 : F) = 0 := two_eq_zero
+  have h2 : (2 : F) = 0 := RankThree.GF2n.Smith81.seg_two
   have hσω : σ ω = 1 + ω := by linear_combination hω - ω * h2
   have h3 : ∀ x : W, (2 : F) • x = 0 := fun x => by rw [h2, zero_smul]
   refine ⟨(1 + ω) • w + ω • β w, w + β w, ?_, ?_, ?_⟩

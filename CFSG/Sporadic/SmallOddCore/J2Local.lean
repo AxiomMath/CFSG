@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.J2CentralizerD
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sporadic.OddCore.J2LocF
 
 public section
 
@@ -27,36 +29,10 @@ theorem not_le_of_isPGroup {M : Type*} [Group M] [Finite M] {B K : Subgroup M}
     exact hab (Subsingleton.elim _ _)
   exact Group.IsPerfect.not_isSolvable B inferInstance
 
-theorem isPGroup_two_of_card {M : Type*} [Group M] {K : Subgroup M} {k : ℕ}
-    (hK : Nat.card K = 2 ^ k) : IsPGroup 2 K :=
-  IsPGroup.of_card hK
-
-theorem isComponentOf_le_or_commute {M : Type*} [Group M] [Finite M] {B H N : Subgroup M}
-    (hB : CFSG.Assembly.IsComponentOf B H) (hNH : N ≤ H) (hN : H ≤ normalizer (N : Set M)) :
-    B ≤ N ∨ ⁅B, N⁆ = ⊥ := by
-  have hBH := hB.1
-  have hc := (isComponentOf_iff_isComponent_subgroupOf hBH).1 hB
-  have hNn : (N.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hNH).2 hN
-  rcases CFSG.LocalCores.component_normal_subgroup hc hNn with h | h
-  · left
-    intro x hx
-    have := h (mem_subgroupOf.mpr hx : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H)
-    exact mem_subgroupOf.mp this
-  · right
-    rw [commutator_eq_bot_iff_le_centralizer]
-    intro x hx
-    rw [mem_centralizer_iff]
-    intro y hy
-    have h1 := (commutator_eq_bot_iff_le_centralizer.mp h)
-      (mem_subgroupOf.mpr hx : (⟨x, hBH hx⟩ : H) ∈ B.subgroupOf H)
-    rw [mem_centralizer_iff] at h1
-    have := h1 ⟨y, hNH hy⟩ (mem_subgroupOf.mpr hy)
-    exact congrArg Subtype.val this
-
 theorem j2DReps_mem :
     ∀ r ∈ j2DReps, tp 315 r ∈ genOf 315 j2DGens := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have h := j2_DOK
+  have h := CertificateChecks.KernelSpor.J2Loc.dok
   simp only [j2DOK, Bool.and_eq_true, List.all_eq_true] at h
   have hRp := h.1.1.1.1.2
   intro r hr
@@ -72,7 +48,7 @@ theorem j2_D_facts :
       Nat.card ↥(genOf 315 j2C1Gens ⊓
         centralizer (genOf 315 j2DGens : Set (Equiv.Perm (Fin 315)))) = 4 := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have h := j2_DOK
+  have h := CertificateChecks.KernelSpor.J2Loc.dok
   simp only [j2DOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hDenum, hC1enum⟩, hC1p⟩, hDp⟩, hRp⟩, hnorm⟩, hcov⟩, hreps⟩, hcent⟩ := h
   rw [List.all_eq_true] at hC1p hDp hRp
@@ -159,7 +135,7 @@ theorem j2_D_facts :
         exact hc
       have hNnodup := nodup_of_hkeysDistinct (forall₂_tablePerm hNrep) hNdist
       have hKcard : 60 ≤ Nat.card K := by
-        have := length_le_card_of_nodup hNnodup (K := K) fun x hx => by
+        have := card_ge_of_nodup hNnodup (K := K) fun x hx => by
           obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hNrep hx
           obtain ⟨c, hc, hcrep⟩ := hN k hk
           rw [tablePerm_eq hcrep]
@@ -191,7 +167,7 @@ theorem j2_Q_facts :
       Nat.card ↥(genOf 315 j2C2Gens ⊓
         centralizer (genOf 315 j2QGens : Set (Equiv.Perm (Fin 315)))) = 2 := by
   have hn : 315 < 2 ^ 32 := by norm_num
-  have h := j2_QOK
+  have h := CertificateChecks.KernelSpor.J2Loc.qok
   simp only [j2QOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hQenum, hC2enum⟩, hC2p⟩, hQp⟩, hnorm⟩, hcent⟩ := h
   rw [List.all_eq_true] at hC2p hQp
@@ -241,8 +217,6 @@ theorem map_conj_inf_centralizer {M : Type*} [Group M] (H : Subgroup M) {g : M} 
       group
   rw [hH, MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective, top_inf_eq]
 
-theorem j2P_le_j2R : j2P ≤ j2R := le_sup_left
-
 theorem j2P_local_components
     {τ : Equiv.Perm (Fin 315)} (hτP : τ ∈ j2P) (hτ : orderOf τ = 2)
     {B : Subgroup (Equiv.Perm (Fin 315))}
@@ -251,7 +225,7 @@ theorem j2P_local_components
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ :=
     ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (j2P_le_j2R hτP) hτ
+  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hτP) hτ
   set f := (MulAut.conj g⁻¹).toMonoidHom
   have hfinj : Function.Injective f := (MulAut.conj g⁻¹).injective
   have hBr : CFSG.Assembly.IsComponentOf (B.map f)
@@ -283,11 +257,11 @@ theorem j2P_local_components
       exact h
     dsimp only at hBr
     rw [← hC1] at hBr
-    rcases isComponentOf_le_or_commute hBr hDC1 hC1D with hle | hcomm
+    rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hDC1 hC1D with hle | hcomm
     ·
       have hBD : B' = genOf 315 j2DGens := by
         set D := genOf 315 j2DGens
-        have hBDc := isComponentOf_of_le hBr hle hDC1
+        have hBDc := Assembly.IsComponentOf.of_le_of_le hBr hle hDC1
         have hc := (isComponentOf_iff_isComponent_subgroupOf hle).1 hBDc
         have hn : 315 < 2 ^ 32 := by norm_num
         have hm1 : wordTbl 315 j2C1Gens [3, 2] ∈ j2DGens := by simp [j2DGens]
@@ -296,11 +270,11 @@ theorem j2P_local_components
           refine ⟨⟨_, tp_mem_genOf hm1⟩, ⟨_, tp_mem_genOf hm2⟩, fun h => ?_⟩
           have h' := congrArg Subtype.val h
           have := (commTT_iff (rep_tp (j2_DGens_perm _ hm1)) (rep_tp (j2_DGens_perm _ hm2))).2 h'
-          rw [j2_D_noncomm] at this
+          rw [CertificateChecks.KernelSpor.J2Loc.notcomm] at this
           exact Bool.noConfusion this
         have : IsSimpleGroup ↥D := hDsimple
         obtain ⟨hDq, hDZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
-        rcases quasisimple_subnormal_subgroups hDq hc.2 with htop | hcen
+        rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hDq hc.2 with htop | hcen
         · apply le_antisymm hle
           intro x hx
           have : (⟨x, hx⟩ : ↥D) ∈ B'.subgroupOf D := by rw [htop]; trivial
@@ -348,7 +322,7 @@ theorem j2P_local_components
       exact h
     dsimp only at hBr
     rw [← hC2] at hBr
-    rcases isComponentOf_le_or_commute hBr hQC2 hC2Q with hle | hcomm
+    rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hQC2 hC2Q with hle | hcomm
     · exact not_le_of_isPGroup hBq (isPGroup_two_of_card (k := 5) (by rw [hQcard]; norm_num)) hle
     · have hle : B' ≤ genOf 315 j2C2Gens ⊓
           centralizer (genOf 315 j2QGens : Set (Equiv.Perm (Fin 315))) := by

@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.LRed6G2
 public import CFSG.Quasithin.EmptyFaithful.LRed6Hat
 public import CFSG.Quasithin.EmptyFaithful.LRed6Orders
 public import CFSG.Quasithin.EmptyFaithful.LRed4Irr
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,7 +35,7 @@ theorem pow_index_of_sup_two {G : Type*} [Group G] [Finite G] {H L T : Subgroup 
     intro q
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     have hx : (x : G) ∈ L ⊔ T := hHT ▸ x.2
-    obtain ⟨l, hl, t, ht, hlt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).1 hx
+    obtain ⟨l, hl, t, ht, hlt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).1 hx
     refine ⟨⟨t, ht⟩, ?_⟩
     show (QuotientGroup.mk (⟨t, hTH ht⟩ : ↥H) : ↥H ⧸ L.subgroupOf H) = QuotientGroup.mk x
     rw [QuotientGroup.eq]
@@ -82,11 +84,6 @@ theorem mem_of_pow_three {G : Type*} [Group G] [Finite G] {H L : Subgroup G} (hL
   have h6 := (QuotientGroup.eq_one_iff (⟨a, haH⟩ : ↥H)).mp h5
   exact Subgroup.mem_subgroupOf.mp h6
 
-theorem card_eq_of_faithful {V : Type*} [CommGroup V] {D : FFModel} (hD : D.Faithful)
-    {L : Subgroup (MulAut V)} {U Z : Subgroup V} {π : D.Gam →* ↥L} (h : D.RealizesVia L U Z π) :
-    Nat.card ↥L = Nat.card D.Gam :=
-  (Nat.card_congr (Equiv.ofBijective π ⟨FFC.injective_of_faithful_sec hD h, h.1⟩)).symm
-
 theorem not_naturalList2_of_card_1080
     {V : Type} [CommGroup V] {L : Subgroup (MulAut V)} {U Z : Subgroup V}
     (hL : Nat.card ↥L = 1080) : ¬ B51NaturalList2 L U Z := by
@@ -94,7 +91,7 @@ theorem not_naturalList2_of_card_1080
   rintro (⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ | ⟨n, F, _, _, hF, π, hπ⟩ | ⟨π, hπ⟩ | ⟨π, hπ⟩ |
     ⟨F, _, _, hF, π, hπ⟩ | ⟨F, _, _, hF, π, hπ⟩)
   · have hc := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hF] at hc
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at hc
     exact sl2_num hS hc.symm
   · have hc := card_eq_of_nat_realizes1527d hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
@@ -105,19 +102,19 @@ theorem not_naturalList2_of_card_1080
     rw [hX] at hc
     exact sp4_num hS hc.symm
   · have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-      have := FFC.charP_two_of_card_pow hF
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       exact (Nat.card_congr (Equiv.ofBijective π
-        ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+        ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
     rw [card_quasithinG2_1527d hF, hF] at hcard
     exact g2_num hS hcard.symm
   · have h1 : Nat.card ↥L ≤ Nat.card ↥(alternatingGroup (Fin 6)) :=
       Nat.card_le_card_of_surjective π hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   · have h1 : Nat.card ↥L ∣ Nat.card ↥(alternatingGroup (Fin 8)) :=
       Subgroup.card_dvd_of_surjective hπ.1
-    rw [card_alternatingGroup1527d 8 (by norm_num), hL] at h1
+    rw [Vol2.Ch10.SecA.card_alt 8 (by norm_num), hL] at h1
     norm_num [Nat.factorial] at h1
   · have hF2 : Nat.card F = 2 := by simpa using hF
     have h1 : Nat.card ↥L ∣ Nat.card ↥⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ :=
@@ -224,9 +221,9 @@ theorem b51RemMod
     exfalso
     obtain ⟨π, hπ⟩ := hA6
     have hc : Nat.card ↥L = 360 := by
-      rw [card_eq_of_faithful (FFC.altDn_faithful (by norm_num)) hπ]
+      rw [card_eq_of_realizesVia_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ]
       show Nat.card ↥(alternatingGroup (Fin 6)) = 360
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       norm_num [Nat.factorial]
     rw [hc, pv_360] at hcnt
     obtain ⟨x, hx1⟩ := exists_ne_one_of_card (S := R ⊓ L) (by omega)
@@ -235,9 +232,9 @@ theorem b51RemMod
     exfalso
     obtain ⟨π, hπ⟩ := hA7
     have hc : Nat.card ↥L = 2520 := by
-      rw [card_eq_of_faithful (FFC.altDn_faithful (by norm_num)) hπ]
+      rw [card_eq_of_realizesVia_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ]
       show Nat.card ↥(alternatingGroup (Fin 7)) = 2520
-      rw [card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial]
     rw [hc, pv_2520] at hcnt
     obtain ⟨x, hx1⟩ := exists_ne_one_of_card (S := R ⊓ L) (by omega)
@@ -247,9 +244,9 @@ theorem b51RemMod
     exfalso
     obtain ⟨α, π, hπ⟩ := hA7F
     have hc : Nat.card ↥L = 2520 := by
-      rw [card_eq_of_faithful (FFC.a7Four_faithful α) hπ]
+      rw [card_eq_of_realizesVia_faithful_sec (FFC.a7Four_faithful α) hπ]
       show Nat.card ↥(alternatingGroup (Fin 7)) = 2520
-      rw [card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial]
     rw [hc, pv_2520] at hcnt
     obtain ⟨x, hx1⟩ := exists_ne_one_of_card (S := R ⊓ L) (by omega)
@@ -257,12 +254,12 @@ theorem b51RemMod
   ·
     obtain ⟨K, hK, hKf, Γ₀, hK4, hdet, hhat, hsc, π, hπ⟩ := hHat
     have hc : Nat.card ↥L = 1080 := by
-      have h1 := card_eq_of_faithful (FFModel.nat_faithful _) hπ
+      have h1 := card_eq_of_realizesVia_faithful_sec (FFModel.nat_faithful _) hπ
       rw [h1]
       have : Finite ↥Γ₀ := inferInstance
       show Nat.card ↥Γ₀ = 1080
       exact card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
     have hdirect : IsIntDirect (commV L) (fixV L) ⊤ := by
       by_contra hnd
@@ -301,7 +298,7 @@ theorem b51RemMod
     have hG2'' := hG2'
     obtain ⟨F, _, _, hF, π, hπ⟩ := hG2'
     have hF2 : Nat.card F = 2 := by simpa using hF
-    have hcp : CharP F 2 := FFC.charP_two_of_card_pow hF
+    have hcp : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have hle : ⁅CFSG.Open.quasithinG2 F, CFSG.Open.quasithinG2 F⁆ ≤ CFSG.Open.quasithinG2 F :=
       Subgroup.commutator_le.mpr fun a ha b hb => by
         rw [commutatorElement_def]
@@ -309,7 +306,7 @@ theorem b51RemMod
           ((CFSG.Open.quasithinG2 F).mul_mem ha hb) ((CFSG.Open.quasithinG2 F).inv_mem ha))
           ((CFSG.Open.quasithinG2 F).inv_mem hb)
     have hc : Nat.card ↥L = 6048 := by
-      have h1 := card_eq_of_faithful (FFC.zornQ_faithful _ hle) hπ
+      have h1 := card_eq_of_realizesVia_faithful_sec (FFC.zornQ_faithful _ hle) hπ
       rw [h1]
       exact card_commutator_quasithinG2 hF2
     rw [hc, pv_6048] at hcnt

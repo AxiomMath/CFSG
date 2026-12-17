@@ -16,7 +16,7 @@ open CFSG.Sporadic.SuzOddCore CFSG.Certificates CFSG.Certificates.Native
 theorem invE1_eq_one {h : Equiv.Perm (Fin 1782)} (hh : h ∈ invE 1)
     (hfix : ∀ t, h (c1Base t) = c1Base t) : h = 1 := by
   have hA := invInnerChain_arrays (i := 1) (by norm_num)
-  have hV := (validSchreier_of_chainOK hA (by norm_num) invChain_check_1.2.2.1).1
+  have hV := (validSchreier_of_chainOK hA (by norm_num) Certificates.certificate2298.2.2.1).1
   refine (invInnerChain 1).eq_one_of_fixes_base hV hh fun i => ?_
   have hi : (i : ℕ) < 3 := by
     have := hA.base_size

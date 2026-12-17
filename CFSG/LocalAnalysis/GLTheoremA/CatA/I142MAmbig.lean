@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142CMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142Abs
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -11,16 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.Yardstones.Md0ec504
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.I142C
 open CFSG.LocalAnalysis.GLTheoremA.AltDown CFSG.LocalAnalysis.GLTheoremA.I142
 open scoped commutatorElement
-
-theorem isSolvable_of_card_dvd_pow_mul_pow {P : Type*} [Group P] [Finite P] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card P ∣ p ^ a * q ^ b) :
-    Group.IsSolvable P := by
-  obtain ⟨x, y, hx, hy, hxy⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow hp).1 hx
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow hq).1 hy
-  have : Fintype P := Fintype.ofFinite P
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card, ← hxy])
 
 theorem card_eq_sixty_of_perfect {P : Type*} [Group P] [Finite P] [Nontrivial P]
     [Group.IsPerfect P] (h : Nat.card P ∣ 60) : Nat.card P = 60 := by
@@ -128,7 +121,7 @@ theorem perfect_alt_equiv_alt5 {S : Type} [Group S] (n : ℕ) (hn : n = 5 ∨ n 
   have hσ1 : (y : Equiv.Perm (Fin n)) ≠ 1 := fun h => hy1 (Subtype.ext h)
   have : Fact q.Prime := ⟨hq⟩
   have hord : orderOf (y : Equiv.Perm (Fin n)) = q := orderOf_eq_prime hσq hσ1
-  obtain ⟨k, hk, hkn⟩ := cq_cycleType_of_prime_order (y : Equiv.Perm (Fin n)) hq hord
+  obtain ⟨k, hk, hkn⟩ := cycleType_of_prime_order (y : Equiv.Perm (Fin n)) hq hord
   have hk1 : 1 ≤ k := by
     rcases Nat.eq_zero_or_pos k with h0 | h0
     · exfalso
@@ -145,8 +138,8 @@ theorem perfect_alt_equiv_alt5 {S : Type} [Group S] (n : ℕ) (hn : n = 5 ∨ n 
     have hcyc : σ.IsCycle := Equiv.Perm.card_cycleType_eq_one.1 (by rw [hσ]; rfl)
     have hfac : σ.cycleFactorsFinset = {σ} := hcyc.cycleFactorsFinset_eq_singleton
     have hcomm : ∀ a ∈ L, Commute (a : Equiv.Perm (Fin 8)) σ := fun a ha =>
-      cq_commute_coe (Subgroup.mem_centralizer_singleton_iff.1 (hLC ha))
-    have hLF : L ≤ (alternatingGroup.ofSubtype σ.supportᶜ).range := by
+      commute_coe (Subgroup.mem_centralizer_singleton_iff.1 (hLC ha))
+    have hLF : L ≤ (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range := by
       calc L = ⁅L, L⁆ := hLperf.symm
         _ ≤ _ := by
           refine Subgroup.commutator_le.2 fun a ha b hb => ?_
@@ -156,25 +149,25 @@ theorem perfect_alt_equiv_alt5 {S : Type} [Group S] (n : ℕ) (hn : n = 5 ∨ n 
             (fun c hc => by rw [hfac, Finset.mem_singleton] at hc; rw [hc]; exact hcomm a ha)
             (fun c hc => by rw [hfac, Finset.mem_singleton] at hc; rw [hc]; exact hcomm b hb) hu
           simpa [commutatorElement_def] using h
-    have hcard5 : (σ.supportᶜ).card = 5 := by
-      have h1 : σ.support.card = 3 := by rw [← Equiv.Perm.sum_cycleType, hσ]; rfl
+    have hcard5 : (σ.supportFinsetᶜ).card = 5 := by
+      have h1 : σ.supportFinset.card = 3 := by rw [← Equiv.Perm.sum_cycleType, hσ]; rfl
       rw [Finset.card_compl, h1]
       simp
-    obtain ⟨e5⟩ := nonempty_range_ofSubtype_equiv σ.supportᶜ 5 hcard5
-    have hF60 : Nat.card ↥(alternatingGroup.ofSubtype σ.supportᶜ).range = 60 := by
+    obtain ⟨e5⟩ := nonempty_range_ofSubtype_equiv σ.supportFinsetᶜ 5 hcard5
+    have hF60 : Nat.card ↥(alternatingGroup.ofSubtype σ.supportFinsetᶜ).range = 60 := by
       rw [Nat.card_congr e5.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
         Fintype.card_fin]
       rfl
     have h60 : Nat.card ↥L = 60 :=
       card_eq_sixty_of_perfect (hF60 ▸ Subgroup.card_dvd_of_le hLF)
-    have hLeq : L = (alternatingGroup.ofSubtype σ.supportᶜ).range :=
+    have hLeq : L = (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range :=
       Subgroup.eq_of_le_of_card_ge hLF (by rw [h60, hF60])
     obtain ⟨eKL⟩ := hKL
     exact ⟨eKL.trans ((MulEquiv.subgroupCongr hLeq).trans e5)⟩
   · exfalso
     have hdiv : Nat.card L ∣ (n - k * q).factorial * q ^ k * k.factorial := by
       rw [← cq_card_centralizer_replicate (y : Equiv.Perm (Fin n)) hk1 hk]
-      exact (Subgroup.card_dvd_of_le hLC).trans (cq_card_centralizer_dvd_alt y)
+      exact (Subgroup.card_dvd_of_le hLC).trans (card_centralizer_dvd_alt y)
     have hq3 : 3 ≤ q := by
       have := hq.two_le
       omega
@@ -220,7 +213,7 @@ section Cert
 theorem chevCompTypesAmbig_holds : ChevCompTypesAmbig := by
   intro S _ _ hS hnc hamb p hp hp2 β hβ hβ1 K hK
   have := hS
-  rw [centFix_zpowers'] at hK
+  rw [I142.centFix_zpowers] at hK
   have hz : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnc
   have hKperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.1 ⟨hK.2.2.1⟩
   have hKnt : Nontrivial ↥K := by
@@ -246,10 +239,10 @@ theorem chevCompTypesAmbig_holds : ChevCompTypesAmbig := by
       exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 p hp hp2
     obtain ⟨x, rfl⟩ := exists_conj_of_pow_eq_one hp hO hβ
     have hxp : x ^ p = 1 :=
-      conj_injective_of_center hz (by rw [map_pow, map_one]; exact hβ)
+      conj_inj_of_center_bot hz (by rw [map_pow, map_one]; exact hβ)
     have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
     have hKC := hK.1
-    rw [fixSubgroup_conj_eq_centralizer'] at hKC
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hKC
     obtain ⟨e5⟩ := perfect_alt_equiv_alt5 n hn e' hp hp2 hxp hx1 hKC hKperf hKne
     exact isChevSimple_two_of_equiv_alt5 e5
   | lie d =>
@@ -278,7 +271,7 @@ theorem chevCompTypesAmbig_holds : ChevCompTypesAmbig := by
         · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hpd)
       obtain ⟨x, rfl⟩ := exists_conj_of_pow_eq_one hp hO hβ
       have hxp : x ^ p = 1 :=
-        conj_injective_of_center hz (by rw [map_pow, map_one]; exact hβ)
+        conj_inj_of_center_bot hz (by rw [map_pow, map_one]; exact hβ)
       have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
       have : Fact p.Prime := ⟨hp⟩
       have hord : orderOf x = p := orderOf_eq_prime hxp hx1
@@ -287,7 +280,7 @@ theorem chevCompTypesAmbig_holds : ChevCompTypesAmbig := by
         rw [hord, hcard] at this
         simpa using this
       have hKC := hK.1
-      rw [fixSubgroup_conj_eq_centralizer'] at hKC
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hKC
       rcases (Nat.Prime.dvd_mul hp).1 hpd with h23 | h7'
       · rcases (Nat.Prime.dvd_mul hp).1 h23 with h2 | h3
         · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2))

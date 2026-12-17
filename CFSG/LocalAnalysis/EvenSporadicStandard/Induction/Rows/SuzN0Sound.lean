@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate27216
 public import CFSG.Sporadic.SuzOddCore.OddCore
+import Certificates.Kernel.Sporadic.OddCore.Suz27216G
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzN0Defs
 
 public noncomputable section
 
@@ -14,9 +15,6 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.Sporadic.Su
 open scoped commutatorElement
 
 section Mem
-
-theorem size_inner0 : (invInnerGenArrs 0).size = 22 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
 
 theorem xElt_mem (j : ℕ) (hj : j < 20) : xElt j ∈ invE 0 := by
   have h1 : invInnerGen 0 1 ∈ invE 0 :=
@@ -54,7 +52,7 @@ theorem oddWords_exp_odd : ∀ p ∈ oddWords, p.2 % 2 = 1 := by decide
 theorem odd_orderOf {k : ℕ} (hk : k < 9) :
     Odd (orderOf (oddElt k)) :=
   (Nat.odd_iff.2 (oddWords_exp_odd _ (mem_oddWords hk))).of_dvd_nat
-    (orderOf_dvd_of_pow_eq_one (Certificates.certificate27216.1 k hk))
+    (orderOf_dvd_of_pow_eq_one (CertificateChecks.KernelSpor.N27216.facts.1 k hk))
 
 theorem oddElt_mem (k : ℕ) (hk : k < 9) : oddElt k ∈ invE 0 :=
   wordElt_mem fun l hl => oddWords_letters _ (mem_oddWords hk) l hl
@@ -67,15 +65,15 @@ theorem RR_le {S : Subgroup (Equiv.Perm (Fin 1782))} (h : ∀ i < 4, rElt i ∈ 
 
 section R0
 
-theorem card_RR : Nat.card RR = 64 := Certificates.certificate27216.2.1
+theorem card_RR : Nat.card RR = 64 := CertificateChecks.KernelSpor.N27216.facts.2.1
 
-theorem zElt_mem_RR : zElt ∈ RR := Certificates.certificate27216.2.2.1
+theorem zElt_mem_RR : zElt ∈ RR := CertificateChecks.KernelSpor.N27216.facts.2.2.1
 
 theorem wElt_conj_RR {x : Equiv.Perm (Fin 1782)} (hx : x ∈ RR) : wElt * x * wElt⁻¹ ∈ RR := by
   have key : RR.map (MulAut.conj wElt).toMonoidHom ≤ RR := by
     refine Subgroup.map_le_iff_le_comap.2 (RR_le fun i hi => ?_)
     rw [Subgroup.mem_comap]
-    simpa [MulAut.conj_apply] using Certificates.certificate27216.2.2.2.1 i hi
+    simpa [MulAut.conj_apply] using CertificateChecks.KernelSpor.N27216.facts.2.2.2.1 i hi
   exact key ⟨x, hx, by simp [MulAut.conj_apply]⟩
 
 end R0

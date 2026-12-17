@@ -41,7 +41,7 @@ theorem image {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
     rw [hkernel]
     exact OddKernel.odd_card_restriction_kernel quotient hoddKernel component
   have hquasisimple : IsQuasisimple (image ⧸ componentClassificationOddCore image) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (OddKernel.coreQuotientEquiv restriction hrestriction hoddRestriction).symm
       (TwoComponents.quasisimple_quotient hcomponent)
   have hgenerated : TwoResidual.subgroup image = ⊤ := by
@@ -50,8 +50,8 @@ theorem image {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
       Subgroup.map_top_of_surjective restriction hrestriction] at hmap
     exact hmap.symm
   apply (TwoComponentConvention.twoComponent_iff _).mpr
-  exact ⟨Components.chain_of_mathlib_subnormal
-    ((Components.mathlib_subnormal_of_chain hcomponent.1
+  exact ⟨IsSubnormal.of_mathlib
+    ((IsSubnormal.mathlib hcomponent.1
       Subgroup.IsSubnormal.top).map hsurjective), hgenerated, hquasisimple⟩
 
 theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
@@ -78,13 +78,13 @@ theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
     rw [hkernel]
     exact OddKernel.odd_card_restriction_kernel quotient hoddKernel preimage
   have hquasisimple : IsQuasisimple (preimage ⧸ componentClassificationOddCore preimage) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (OddKernel.coreQuotientEquiv restriction hrestriction hoddRestriction)
       (TwoComponents.quasisimple_quotient hcomponent)
   let residual := TwoResidual.subgroup preimage
   let : residual.Characteristic := TwoResidual.characteristic preimage
   have hresidualChain : IsSubnormal residual ⊤ :=
-    Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (Subgroup.IsSubnormal.step residual ⊤ le_top Subgroup.IsSubnormal.top inferInstance)
   let coreQuotient := QuotientGroup.mk' (componentClassificationOddCore preimage)
   have hresidualMap : residual.map coreQuotient = ⊤ := by
@@ -95,7 +95,7 @@ theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
     let equivalence := Components.oddCore_image_equiv residual hresidualChain
     let imageEquivalence : (residual.map coreQuotient) ≃* (preimage ⧸ componentClassificationOddCore preimage) :=
       (MulEquiv.subgroupCongr hresidualMap).trans Subgroup.topEquiv
-    exact Components.quasisimple_of_equiv (equivalence.trans imageEquivalence) hquasisimple
+    exact Open.IsQuasisimple.of_mulEquiv (equivalence.trans imageEquivalence) hquasisimple
   have hresidualGenerated : TwoResidual.subgroup residual = ⊤ := by
     have hidempotent := TwoResidual.idempotent preimage
     apply top_unique
@@ -106,10 +106,10 @@ theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
     obtain ⟨member, hmember, hvalue⟩ := Subgroup.mem_map.mp hmem
     exact (Subtype.ext hvalue : member = element) ▸ hmember
   let lift := residual.map preimage.subtype
-  have hpreimageChain := (Components.mathlib_subnormal_of_chain hcomponent.1
+  have hpreimageChain := (IsSubnormal.mathlib hcomponent.1
     Subgroup.IsSubnormal.top).comap quotient
-  have hliftChain : IsSubnormal lift ⊤ := Components.chain_of_mathlib_subnormal
-    ((Components.mathlib_subnormal_of_chain hresidualChain Subgroup.IsSubnormal.top).trans'
+  have hliftChain : IsSubnormal lift ⊤ := IsSubnormal.of_mathlib
+    ((IsSubnormal.mathlib hresidualChain Subgroup.IsSubnormal.top).trans'
       hpreimageChain)
   let equivalence : residual ≃* lift :=
     residual.equivMapOfInjective preimage.subtype preimage.subtype_injective
@@ -118,7 +118,7 @@ theorem exists_lift {G H : Type*} [Group G] [Finite G] [Group H] [Finite H]
     rw [hresidualGenerated, Subgroup.map_top_of_surjective _ equivalence.surjective] at hmap
     exact hmap.symm
   have hliftQuasisimple : IsQuasisimple (lift ⧸ componentClassificationOddCore lift) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (OddKernel.coreQuotientEquiv equivalence.toMonoidHom equivalence.surjective
         (by rw [(MonoidHom.ker_eq_bot_iff _).mpr equivalence.injective]; simp)).symm
       hresidualQuasisimple
@@ -174,8 +174,8 @@ theorem lift_subgroupOf_eq_residual {G H : Type*} [Group G] [Finite G] [Group H]
       Subgroup.map_top_of_surjective _ equivalence.symm.surjective] at hmap
     exact hmap.symm
   have hlocalChain : IsSubnormal (component.subgroupOf preimage) ⊤ :=
-    Components.chain_of_mathlib_subnormal
-      ((Components.mathlib_subnormal_of_chain hcomponent.1
+    IsSubnormal.of_mathlib
+      ((IsSubnormal.mathlib hcomponent.1
         Subgroup.IsSubnormal.top).subgroupOf)
   have hcovering : Function.Surjective
       (restriction.domRestrict (component.subgroupOf preimage)) := by

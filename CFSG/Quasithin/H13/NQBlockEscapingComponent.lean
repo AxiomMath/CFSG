@@ -15,22 +15,6 @@ theorem isCComponent_of_isComponent {G : Type*} [Group G] [Finite G] {K : Subgro
     (hK : CFSG.IsComponent K) : CFSG.IsCComponent K :=
   mem_cComp_top_iff_isCComponent.mp (mem_cComp_top_of_isComponent hK)
 
-theorem commutator_eq_bot_of_component_le_normalizer {G : Type*} [Group G] [Finite G]
-    {J Y : Subgroup G} (hJ : CFSG.IsComponent J) (hYs : Group.IsSolvable Y)
-    (hJY : J ≤ normalizer (Y : Set G)) : ⁅J, Y⁆ = ⊥ := by
-  have hYN : Y ≤ J ⊔ Y := le_sup_right
-  have hJN : J ≤ J ⊔ Y := le_sup_left
-  have hnorm : (Y.subgroupOf (J ⊔ Y)).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hYN).mpr (sup_le hJY le_normalizer)
-  have hRs : Group.IsSolvable (Y.subgroupOf (J ⊔ Y)) :=
-    Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hYN).toMonoidHom)
-      (subgroupOfEquivOfLe hYN).injective
-  have h := (CFSG.LocalCores.component_solvable_centralizer hRs hnorm.isSubnormal).1
-    (J.subgroupOf (J ⊔ Y)) (CFSG.LocalCores.component_overgroup hJ hJN)
-  have h2 := congrArg (Subgroup.map (J ⊔ Y).subtype) h
-  rwa [map_commutator, subgroupOf_map_subtype, subgroupOf_map_subtype, inf_eq_left.mpr hJN,
-    inf_eq_left.mpr hYN, Subgroup.map_bot] at h2
-
 theorem le_generalizedFitting_inf_centralizer {E : Type*} [Group E] [Finite E] {Y : Subgroup E}
     (hYs : Group.IsSolvable Y) (hcomm : ⁅Y, CFSG.fittingSubgroup E⁆ = ⊥)
     (hall : ∀ J : Subgroup E, CFSG.IsComponent J → J ≤ normalizer (Y : Set E)) :

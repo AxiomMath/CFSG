@@ -5,6 +5,7 @@ public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Outer
 import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
 import CFSG.SignalizerFunctorTheorem.NonLocal.UHeisenberg
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -45,7 +46,7 @@ theorem commutator_fixSubgroup_primeFormFieldHom_le (h : UnitaryFieldData ℓ f 
   obtain ⟨z', hz', hgz'⟩ := hfix g' hy
   have key : primeFormFieldSU h isPrimeFormGram_one σ ⁅g, g'⁆ = ⁅g, g'⁆ := by
     rw [map_commutatorElement, hgz, hgz']
-    exact commutatorElement_mul_mul_of_central (Subgroup.mem_center_iff.1 hz)
+    exact commutator_mul_central (Subgroup.mem_center_iff.1 hz)
       (Subgroup.mem_center_iff.1 hz')
   have hcσ : glAut σ ((⁅g, g'⁆ : gramSU h _) : GL (Fin n) K) = ⁅g, g'⁆ :=
     congrArg Subtype.val key

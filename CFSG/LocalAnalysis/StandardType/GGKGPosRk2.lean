@@ -20,44 +20,6 @@ section Helpers
 
 variable {K G : Type} [Group K] [Group G]
 
-private lemma rootGroup_map_conj_weylLift (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
-    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (γ : Fin D.rank → ℤ)
-    (hγ : γ ∈ D.roots) :
-    (D.rootGroup (weylAction D.isFiniteType u γ)).map ψ =
-      (D.rootGroup γ).map ((MulAut.conj (ψ (ν u))).toMonoidHom.comp ψ) := by
-  apply le_antisymm
-  · rintro x ⟨y, hy, rfl⟩
-    refine ⟨(ν u)⁻¹ * y * ν u, ?_, ?_⟩
-    · have h := hν.conj_mem (u⁻¹) (weylAction D.isFiniteType u γ)
-        (weylAction_mem_roots D.isFiniteType u hγ) y hy
-      rw [map_inv ν u, inv_inv, weylAction_inv_apply_apply] at h
-      exact h
-    · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-        map_inv]
-      group
-  · rintro x ⟨z, hz, rfl⟩
-    refine ⟨ν u * z * (ν u)⁻¹, hν.conj_mem u γ hγ z hz, ?_⟩
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
-
-private lemma ggRootLevi_map_conj_weylLift (D : UniversalRootDatum K) (ν : GGWeyl D →* K)
-    (hν : GGWeylLift D ν) (ψ : K →* G) (u : GGWeyl D) (i : Fin D.rank) :
-    (ggRootLevi D (weylAction D.isFiniteType u (Pi.single i 1))).map ψ =
-      ((ggRootLevi D (Pi.single i 1 : Fin D.rank → ℤ)).map ψ).map
-        (MulAut.conj (ψ (ν u))).toMonoidHom := by
-  have hsingle : (Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-    (isCTRootSystem D.isFiniteType D.divisible).single_mem i
-  have h1 := rootGroup_map_conj_weylLift D ν hν ψ u (Pi.single i 1) hsingle
-  have hsingle' : -(Pi.single i 1 : Fin D.rank → ℤ) ∈ D.roots :=
-    CFSG.LieType.Steinberg.OfCartan.neg_mem_roots D.isFiniteType hsingle
-  have h2 := rootGroup_map_conj_weylLift D ν hν ψ u (-(Pi.single i 1)) hsingle'
-  change (D.rootGroup (weylAction D.isFiniteType u (Pi.single i 1)) ⊔
-      D.rootGroup (-(weylAction D.isFiniteType u (Pi.single i 1)))).map ψ =
-    ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-(Pi.single i 1))).map ψ).map
-      (MulAut.conj (ψ (ν u))).toMonoidHom
-  rw [← map_neg (weylAction D.isFiniteType u) (Pi.single i 1)]
-  rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_map, Subgroup.map_map,
-    h1, h2]
-
 end Helpers
 
 section Rk2
@@ -171,7 +133,7 @@ private lemma ggRk2_core {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgr
     have : NeZero f := ⟨by omega⟩
     refine ⟨GaloisField 2 f, inferInstance, inferInstance,
       W₀.map (MulAut.conj (ψ (ν u))).toMonoidHom, inferInstance, ?_⟩
-    have hpair := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₀
+    have hpair := ggLinearBlockPair_map_conj hW₀
       (ψ (ν u))
     rw [hr_eq, hconj_a, hr'_eq, hconj_b]
     exact hpair

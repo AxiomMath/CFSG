@@ -36,3 +36,18 @@ structure G23Two (M : Subgroup G) : Prop where
   ∀ (G : Type) [Group G] [Finite G], IsG23Type G → LieModel G .G2 0 3 1
 
 end CFSG.Quasithin.G23Type
+
+end
+
+namespace CFSG.GH74.QTGen4.Recog.G23
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.G23Type
+open scoped MatrixGroups
+variable {G : Type*} [Group G]
+
+public theorem G23Two.comm_fitting {M : Subgroup G} (hM : G23Two M) {x y : G}
+    (hx : x ∈ quasithinGenFitting M) (hy : y ∈ quasithinGenFitting M) : x * y = y * x :=
+  congrArg Subtype.val (hM.elem.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
+
+end CFSG.GH74.QTGen4.Recog.G23

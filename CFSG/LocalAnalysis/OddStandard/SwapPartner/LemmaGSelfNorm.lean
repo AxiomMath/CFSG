@@ -134,7 +134,7 @@ theorem liftS8_mem_of_normalizes {Q : Subgroup (Perm (Fin 10))} (hQ : GoodQ Q) {
       · rw [h2, card_cycleType_of_isSwap isSwap_τ₀] at hcard_c
         omega
       · exact h3
-      · rw [h4, card_cycleType_τ₀_mul_ρ₄] at hcard_c
+      · rw [h4, SwapPattern.card_cycleType_tau0_mul_rho_four] at hcard_c
         omega
     rwa [mul_inv_eq_iff_eq_mul] at hc
   have hρC : ρ ∈ centralizer ({ρ₄'} : Set (Perm (Fin 8))) := by

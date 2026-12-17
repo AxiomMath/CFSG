@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec9.Item95
 import CFSG.RankThree.PartTwo.Sec10.Sec10XProofThirteen
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,12 +80,12 @@ theorem exists_mem_of_mem_thetaComponentsIn₂₁₁₀ (h48 : Sec4.Item4_8)
   set D := Subgroup.centralizer ({b} : Set G) with hD
   have hS4 : SectionFourHyp ↥D :=
     hst.toTheoremFourHyp.sectionFourHyp
-      (Sec6.centralizer_ne_top_of_ne_one hst.toTheoremFourHyp hb1)
+      (Sec17.Proof1711.centralizer_ne_top hst.toTheoremFourHyp hb1)
   set c' : ↥D := ⟨c, Subgroup.mem_centralizer_singleton_iff.mpr hcb⟩ with hc'
   set Z₂ := Subgroup.centralizer ({c'} : Set ↥D) with hZ₂
   set CB := Subgroup.centralizer ((Subgroup.closure {c, b} : Subgroup G) : Set G) with hCB
   have hZ₂map : Z₂.map D.subtype = CB := by
-    rw [hZ₂, SteinbergBY.map_subtype_centralizer_singleton D c', hCB,
+    rw [hZ₂, map_subtype_centralizer D c', hCB,
       Subgroup.centralizer_closure]
     ext x
     simp only [hD, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
@@ -110,10 +112,10 @@ theorem exists_mem_of_mem_thetaComponentsIn₂₁₁₀ (h48 : Sec4.Item4_8)
   have hID : I ≤ D := hK'map ▸ Subgroup.map_subtype_le K'
   have hAD : A ≤ D := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (hcomm a ha b hbA)
   have hA'el : IsElemAbelian 3 (A.subgroupOf D) :=
-    Sec10.Sec10XProof.isElemAbelian_subgroupOf D hAe
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf D hAe
   have hA'card : ∃ n : ℕ, 3 ≤ n ∧ Nat.card (A.subgroupOf D) = 3 ^ n := by
     obtain ⟨n, hn, hAcard⟩ := hAn
-    exact ⟨n, hn, by rw [Sec10.Sec10XProof.card_subgroupOf_of_le hAD, hAcard]⟩
+    exact ⟨n, hn, by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hAD, hAcard]⟩
   have hc'1 : c' ≠ 1 := fun h1 => hc1 (congrArg Subtype.val h1)
   obtain ⟨X₀, hX₀, hK'X₀⟩ := h48 ↥D hS4 (A.subgroupOf D) hA'el hA'card c'
     (Subgroup.mem_subgroupOf.mpr hcA) hc'1 K' hK'at
@@ -132,19 +134,19 @@ theorem exists_mem_of_mem_thetaComponentsIn₂₁₁₀ (h48 : Sec4.Item4_8)
       Sec4.IsTripleCover (K' ⧸ aschbacherSolvableCore 3 K') NativeSporadic.M22 ∨
       Sec4.IsSLThreePi (K' ⧸ aschbacherSolvableCore 3 K') := by
     rcases htype with h | h | h | h
-    · exact Or.inl (Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK).symm h)
-    · exact Or.inr (Or.inl (Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK).symm h))
+    · exact Or.inl (KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK).symm h)
+    · exact Or.inr (Or.inl (KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK).symm h))
     · exact Or.inr (Or.inr (Or.inl
-        (Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK).symm h)))
+        (KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK).symm h)))
     · exact Or.inr (Or.inr (Or.inr
-        (Sec13.isSLThreePi_of_mulEquiv (Sec14.quotThetaEquiv eK).symm h)))
+        (Sec19.SimsC198.iso_isSLThreePi (Sec14.quotThetaEquiv eK).symm h)))
   have hK'eq : K' = I.subgroupOf D := by
     rw [← hK'map, Subgroup.subgroupOf,
       Subgroup.comap_map_eq_self_of_injective D.subtype_injective]
   have hYmap : (K' ⊓ Subgroup.centralizer (K' : Set ↥D)).map D.subtype =
       I ⊓ Subgroup.centralizer (I : Set G) := by
     rw [Subgroup.map_inf_eq _ _ D.subtype D.subtype_injective, hK'map, hK'eq,
-      Sec10.Sec10XProof.centralizer_subgroupOf hID, Subgroup.subgroupOf_map_subtype,
+      partIM_centralizer_subgroupOf hID, Subgroup.subgroupOf_map_subtype,
       inf_comm (Subgroup.centralizer (I : Set G)) D, ← inf_assoc, inf_eq_left.mpr hID]
   have hpmap : (inSubgroup (CFSG.pCore 3) (K' ⊓ Subgroup.centralizer (K' : Set ↥D))).map
       D.subtype = inSubgroup (CFSG.pCore 3) (I ⊓ Subgroup.centralizer (I : Set G)) := by
@@ -182,11 +184,11 @@ theorem exists_mem_of_mem_thetaComponentsIn₂₁₁₀ (h48 : Sec4.Item4_8)
     rw [Subgroup.map_sup, hK'map, ← inSubgroup_theta_map_subtype] at h2
     exact h2
   ·
-    exact Or.inr (Or.inl ⟨m, hm, Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eX) hX₀m,
-      Sec9.isSLThreePiAt_of_mulEquiv (Sec14.quotThetaEquiv eK) hK'm⟩)
+    exact Or.inr (Or.inl ⟨m, hm, Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eX) hX₀m,
+      Sec12.isSLThreePiAt_congr (Sec14.quotThetaEquiv eK) hK'm⟩)
   ·
-    exact Or.inr (Or.inr ⟨Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eX) hX₀ON,
-      Sec13.isTripleCover_of_mulEquiv (Sec14.quotThetaEquiv eK) hK'A6⟩)
+    exact Or.inr (Or.inr ⟨KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eX) hX₀ON,
+      KFacts.KS14.isTripleCover_congr (Sec14.quotThetaEquiv eK) hK'A6⟩)
 
 theorem mem_thetaQuotCentralizer_of_eq_sup {I J : Subgroup G} {c : G}
     (hcN : c ∈ Subgroup.normalizer (J : Set G)) (hcI : ∀ x ∈ I, x * c = c * x)

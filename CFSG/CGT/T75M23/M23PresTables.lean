@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75M23.M23PresInputs
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Mathieu.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -169,7 +170,7 @@ theorem lift_m23Gen_mem_closure (v : FreeGroup (Fin 7)) :
 theorem closure_m23Gen (h : m23TabCheck = true) :
     Subgroup.closure (Set.range m23Gen) = ⊤ := by
   have hab : Subgroup.closure ({m23a, m23b} : Set NativeSporadic.M23) = ⊤ :=
-    closure_pair_eq_top m23_eq _ _
+    closure_pair_top m23_eq _ _
   rw [eq_top_iff, ← hab, Subgroup.closure_le]
   have hA : m23a = FreeGroup.lift m23Gen (FreeGroup.mk (m23OfCodes m23SurjACodes)) := by
     rw [← wordG_m23ImgG_map_letterZ]

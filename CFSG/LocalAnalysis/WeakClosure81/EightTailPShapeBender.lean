@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSixteenL2
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveConfPSU
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
 public import CFSG.GroupTheory.CardMapInfKer
+import CFSG.Shared.GH74.Uniqueness.Bender.Models
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,18 +17,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open CFSG.GH74.Uniqueness.Bender
-
-private theorem wc85bd_odd_card_center {X : Type} [Group X] [Finite X]
-    (hp : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) :=
-  CFSG.CGT.Timmesfeld75.odd_card_center fun N hN h2 =>
-    le_bot_iff.mp (by simpa [hp] using CFSG.LieType.BorelTits.le_pCore 2 hN h2)
-
-private theorem wc85bd_sylowTwoTI_of_benderType
-    {K : Type} [Group K] [Finite K] {n i e : ℕ} (h : BenderType K n i e) : SylowTwoTI K := by
-  intro P Q hPQ
-  obtain ⟨t, hc⟩ := h.exists_benderCore P
-  by_contra hne
-  exact hPQ (hc.sylow_eq_of_ne_bot hne inf_le_left inf_le_right).symm
 
 private theorem wc85bd_benderType_of_isSzGp {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (h : IsSzGp Y n) : BenderType Y n 2 1 :=
@@ -43,7 +33,7 @@ private theorem wc85bd_benderType_of_isPSUGp {Y : Type} [Group Y] [Finite Y] {n 
     · exact hge
   have hcl : StatedClassicalModel Y .PSU 3 2 n :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  obtain ⟨e⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn2 hcl
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn2 hcl
   exact BenderType.unitary n hn2 (e.trans (MulEquiv.subgroupCongr
     (show CFSG.Open.PSU3 2 n = CFSG.Theory.Comparator.PSU3Model n from rfl)))
 
@@ -111,7 +101,7 @@ theorem exists_sylow_weaklyClosed_of_bender_root {X : Type}
     ∃ P : Sylow 2 X, S ≤ (P : Subgroup X) ∧ IsWeaklyClosedIn S (P : Subgroup X) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card (Subgroup.center X)) := wc85bd_odd_card_center hp
+  have hodd : Odd (Nat.card (Subgroup.center X)) := GroupTheory.odd_card_center_of_pCore hp
   let π : X →* X ⧸ Subgroup.center X := QuotientGroup.mk' (Subgroup.center X)
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker = Subgroup.center X := QuotientGroup.ker_mk' _
@@ -159,7 +149,7 @@ theorem exists_sylow_weaklyClosed_of_bender_root {X : Type}
       have hSylCard : Nat.card (Pbar : Subgroup (X ⧸ Subgroup.center X)) = 2 ^ n :=
         wc85bd_card_sylow_eq hcardY hoddY Pbar
       have hPinf : (P : Subgroup X) ⊓ Subgroup.center X = ⊥ :=
-        CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd P.isPGroup hodd
+        RankThree.OddKernel.inf_eq_bot_of_odd P.isPGroup hodd
       have hPcard : Nat.card (P : Subgroup X) = 2 ^ n := by
         have h1 : Nat.card ((P : Subgroup X).map π) = Nat.card (P : Subgroup X) :=
           CFSG.card_map_eq_card_of_inf_ker_eq_bot π (by rw [hker]; exact hPinf)
@@ -178,7 +168,7 @@ theorem exists_sylow_weaklyClosed_of_bender_root {X : Type}
       have hB : BenderType (X ⧸ Subgroup.center X) n 3
           ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1)) := wc85bd_benderType_of_isPSUGp hPSU
       have hTIY : SylowTwoTI (X ⧸ Subgroup.center X) :=
-        wc85bd_sylowTwoTI_of_benderType hB
+        Stroth.BenderType.sylowTwoTI hB
       have hTIX : SylowTwoTI X :=
         SylowTwoTI.of_central_odd_ker π hπ (by rw [hker])
           (by rw [hker]; exact hodd) hTIY
@@ -189,9 +179,9 @@ theorem exists_sylow_weaklyClosed_of_bender_root {X : Type}
         Sylow.coe_mapSurjective hπ P
       obtain ⟨t, hc⟩ := hB.exists_benderCore Pbar
       have hPinf : (P : Subgroup X) ⊓ Subgroup.center X = ⊥ :=
-        CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd P.isPGroup hodd
+        RankThree.OddKernel.inf_eq_bot_of_odd P.isPGroup hodd
       have hSinf : S ⊓ Subgroup.center X = ⊥ :=
-        CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hS2 hodd
+        RankThree.OddKernel.inf_eq_bot_of_odd hS2 hodd
       have hSle : S ≤ rootCenter (P : Subgroup X) := by
         intro s hs
         rw [rootCenter, Subgroup.mem_inf]
@@ -326,7 +316,7 @@ theorem exists_sylow_weaklyClosed_of_bender_root {X : Type}
           exact (hT x).2 ⟨hxT, fun y hy => (hxc y hy).symm⟩
       have hB : BenderType (X ⧸ Subgroup.center X) n 2 1 := wc85bd_benderType_of_isSzGp hSz
       have hTIY : SylowTwoTI (X ⧸ Subgroup.center X) :=
-        wc85bd_sylowTwoTI_of_benderType hB
+        Stroth.BenderType.sylowTwoTI hB
       have hTIX : SylowTwoTI X :=
         SylowTwoTI.of_central_odd_ker π hπ (by rw [hker])
           (by rw [hker]; exact hodd) hTIY

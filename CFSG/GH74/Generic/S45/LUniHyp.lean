@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LUniFix
 public import CFSG.GH74.Generic.S45.LUniSymp
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_eig_hyp_pair (hEp2 : Ep * Ep = Ep) (hEm2 : Em * Em = Em) (hne : E
   have : ∃ z, Ep *ᵥ z ≠ 0 := by
     by_contra hcon
     push Not at hcon
-    exact hne (matrix_ext_mulVec fun z => by rw [hcon z, zero_mulVec])
+    exact hne (matrix_eq_of_mulVec_eq fun z => by rw [hcon z, zero_mulVec])
   obtain ⟨z, hz⟩ := this
   set e := Ep *ᵥ z with he
   obtain ⟨i, hi⟩ : ∃ i, e i ≠ 0 := by
@@ -82,7 +83,7 @@ theorem sub_swap {e f : Fin n → K} (z w : Fin n → K) :
 theorem sub_idem_p {e f : Fin n → K} (hEp2 : Ep * Ep = Ep) (hee : Ep *ᵥ e = e)
     (hff : Em *ᵥ f = f) (hef : stdHermForm h n e f = 1) :
     (Ep - outerVec h e f) * (Ep - outerVec h e f) = Ep - outerVec h e f := by
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro z
   have h0 := sub_orth_f h hswap hff hef z
   rw [← mulVec_mulVec, sub_mulVec Ep (outerVec h e f) ((Ep - outerVec h e f) *ᵥ z),
@@ -92,7 +93,7 @@ theorem sub_idem_p {e f : Fin n → K} (hEp2 : Ep * Ep = Ep) (hee : Ep *ᵥ e = 
 theorem sub_idem_m {e f : Fin n → K} (hEm2 : Em * Em = Em) (hee : Ep *ᵥ e = e)
     (hff : Em *ᵥ f = f) (hef : stdHermForm h n e f = 1) :
     (Em - outerVec h f e) * (Em - outerVec h f e) = Em - outerVec h f e := by
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro z
   have h0 := sub_orth_e h hswap hee hef z
   rw [← mulVec_mulVec, sub_mulVec Em (outerVec h f e) ((Em - outerVec h f e) *ᵥ z),
@@ -416,7 +417,7 @@ section Assembly
 theorem fixed_class1b_four (hp : p ≠ 2) (A : Matrix (Fin 4) (Fin 4) K) (l : K)
     (hAu : (A.map h.bar)ᵀ * A = 1) (hAA : A * A = (l * l) • 1) (hN : h.bar l * l = -1) :
     FixConcl h 4 A id := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_ne h hp
+  have h2 : (2 : K) ≠ 0 := BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hl0 : l ≠ 0 := by
     rintro rfl
     rw [map_zero, zero_mul] at hN

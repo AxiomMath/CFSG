@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21Cl2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.TightEmbedding
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -43,7 +44,7 @@ theorem Lv2520.K_normal_Kplus
     (hcomm : ∀ k ∈ N.K, ∀ k' ∈ CFSG.conjugate N.K N.x, k * k' = k' * k) :
     ∀ w ∈ N.Kplus, ∀ k ∈ N.K, w * k * w⁻¹ ∈ N.K := by
   intro w hw k hk
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (A := N.K) (B := CFSG.conjugate N.K N.x) hcomm hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm (H := N.K) (K := CFSG.conjugate N.K N.x) hcomm hw
   have hbk : b * k = k * b := (hcomm k hk b hb).symm
   have e : a * b * k * (a * b)⁻¹ = a * k * a⁻¹ := by
     calc a * b * k * (a * b)⁻¹ = a * (b * k) * b⁻¹ * a⁻¹ := by group
@@ -56,7 +57,7 @@ theorem Lv2520.Kx_normal_Kplus
     (hcomm : ∀ k ∈ N.K, ∀ k' ∈ CFSG.conjugate N.K N.x, k * k' = k' * k) :
     ∀ w ∈ N.Kplus, ∀ k ∈ CFSG.conjugate N.K N.x, w * k * w⁻¹ ∈ CFSG.conjugate N.K N.x := by
   intro w hw k hk
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (A := N.K) (B := CFSG.conjugate N.K N.x) hcomm hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm (H := N.K) (K := CFSG.conjugate N.K N.x) hcomm hw
   have hak : a * (b * k * b⁻¹) = (b * k * b⁻¹) * a :=
     hcomm a ha _ ((CFSG.conjugate N.K N.x).mul_mem
       ((CFSG.conjugate N.K N.x).mul_mem hb hk) ((CFSG.conjugate N.K N.x).inv_mem hb))
@@ -128,8 +129,8 @@ theorem Lv2520.eq_K_or_Kx (h : Lv2520 N t zK)
         _ = k * y := by rw [hc, one_mul]
     have hJKx : J ≤ CFSG.conjugate N.K N.x := by
       intro y hy
-      obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute (A := N.K)
-        (B := CFSG.conjugate N.K N.x) hcomm (hJle hy)
+      obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm (H := N.K)
+        (K := CFSG.conjugate N.K N.x) hcomm (hJle hy)
       have haz : a = 1 := by
         refine h.centerless_K a ha (fun k hk => ?_)
         have h1 := hcJK y hy k hk
@@ -145,7 +146,7 @@ theorem Lv2520.eq_K_or_Kx (h : Lv2520 N t zK)
       rw [haz, one_mul] at hab
       rw [← hab]
       exact hb
-    exact Subgroup.eq_of_le_of_card_ge hJKx (by rw [BenderBranch.card_conjugate]; exact hcard.ge)
+    exact Subgroup.eq_of_le_of_card_ge hJKx (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hcard.ge)
   · left
     rw [Subgroup.subgroupOf_eq_top] at htop
     have hKJ : N.K ≤ J := fun k hk => (htop hk).1
@@ -170,20 +171,20 @@ theorem Lv2520.x_mem_Mplus (h : Lv2520 N t zK)
   intro y
   constructor
   · intro hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (A := N.K)
-      (B := CFSG.conjugate N.K N.x) hcomm hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm (H := N.K)
+      (K := CFSG.conjugate N.K N.x) hcomm hy
     have e : N.x * (a * b) * N.x⁻¹ = (N.x * a * N.x⁻¹) * (N.x * b * N.x⁻¹) := by group
     rw [e]
     refine N.Kplus.mul_mem ?_ ?_
     · refine Subgroup.mem_sup_right ?_
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have e2 : N.x * (N.x * a * N.x⁻¹) * N.x⁻¹ = (N.x * N.x) * a * (N.x * N.x)⁻¹ := by group
       rw [e2]
       exact hx2' a ha
-    · exact Subgroup.mem_sup_left (BenderBranch.mem_conjugate_iff.mp hb)
+    · exact Subgroup.mem_sup_left (ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb)
   · intro hy
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute (A := N.K)
-      (B := CFSG.conjugate N.K N.x) hcomm hy
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm (H := N.K)
+      (K := CFSG.conjugate N.K N.x) hcomm hy
     have e : y = (N.x⁻¹ * a * N.x) * (N.x⁻¹ * b * N.x) := by
       calc y = N.x⁻¹ * (N.x * y * N.x⁻¹) * N.x := by group
         _ = N.x⁻¹ * (a * b) * N.x := by rw [hab]
@@ -191,11 +192,11 @@ theorem Lv2520.x_mem_Mplus (h : Lv2520 N t zK)
     rw [e]
     refine N.Kplus.mul_mem ?_ ?_
     · refine Subgroup.mem_sup_right ?_
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have e2 : N.x * (N.x⁻¹ * a * N.x) * N.x⁻¹ = a := by group
       rw [e2]; exact ha
     · refine Subgroup.mem_sup_left ?_
-      have hb' : N.x * b * N.x⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hb
+      have hb' : N.x * b * N.x⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
       have e2 : N.x⁻¹ * b * N.x = (N.x * N.x)⁻¹ * (N.x * b * N.x⁻¹) * (N.x * N.x) := by group
       rw [e2]
       exact hx2'' _ hb'
@@ -207,7 +208,7 @@ theorem mem_normalizer_conjugate_of_aux {K : Subgroup G} {x s : G}
   rw [Subgroup.mem_normalizer_iff]
   intro y
   have h1 := Subgroup.mem_normalizer_iff.mp h (x * y * x⁻¹)
-  rw [BenderBranch.mem_conjugate_iff, BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have e : x * (s * y * s⁻¹) * x⁻¹ = (x * s * x⁻¹) * (x * y * x⁻¹) * (x * s * x⁻¹)⁻¹ := by group
   rw [e]
   exact h1
@@ -244,7 +245,7 @@ theorem Lv2520.centralizer_t_le_Mplus (h : Lv2520 N t zK)
 
 theorem Lv2520.t_mem_Kx (h : Lv2520 N t zK) (hp : CaseCParams N t zK R) :
     t ∈ CFSG.conjugate N.K N.x := by
-  rw [BenderBranch.mem_conjugate_iff]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have hzK : zK ∈ N.K := h.hK0 ▸ h.facts2511.zK_mem
   have e : N.x * t * N.x⁻¹ = (N.x * N.x) * zK * (N.x * N.x)⁻¹ := by
     rw [← hp.htx]; group
@@ -267,7 +268,7 @@ theorem Lv2520.involution_conj_t
     refine ⟨N.x * k⁻¹, N.Mplus.mul_mem hxM (N.Mplus.inv_mem (hKM hk)), ?_⟩
     rw [← hkj, ← hp.htx]
     group
-  · have hj' : N.x * j * N.x⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hjKx
+  · have hj' : N.x * j * N.x⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hjKx
     have hj'1 : N.x * j * N.x⁻¹ ≠ 1 := by
       intro h1
       apply hj1
@@ -289,9 +290,9 @@ theorem Lv2520.T_inf_K (_h : Lv2520 N t zK) : T ⊓ N.K = N.SK :=
 
 theorem Lv2520.conjugate_SK_le_S (_h : Lv2520 N t zK) : CFSG.conjugate N.SK N.x ≤ N.S := by
   have hSx : CFSG.conjugate N.S N.x = N.S :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr N.x_mem.2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr N.x_mem.2
   calc CFSG.conjugate N.SK N.x ≤ CFSG.conjugate N.S N.x :=
-        BenderBranch.conjugate_mono N.SK_le_S N.x
+        LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_S N.x
     _ = N.S := hSx
 
 theorem Lv2520.T_inf_Kx (h : Lv2520 N t zK) :
@@ -299,19 +300,19 @@ theorem Lv2520.T_inf_Kx (h : Lv2520 N t zK) :
   have hsyl : IsSylowTwoOf (CFSG.conjugate N.SK N.x) (CFSG.conjugate N.K N.x) :=
     N.SK_sylow.map_equiv (MulAut.conj N.x⁻¹)
   exact hsyl.eq_of_le (le_inf (h.conjugate_SK_le_S.trans N.S_le_T)
-    (BenderBranch.conjugate_mono N.SK_le_K N.x)) inf_le_right
+    (LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_K N.x)) inf_le_right
     (hs.setting.isPGroup.to_le inf_le_left)
 
 theorem Lv2520.conj_K_eq (h : Lv2520 N t zK)
     (hcomm : ∀ k ∈ N.K, ∀ k' ∈ CFSG.conjugate N.K N.x, k * k' = k' * k) {g : G}
     (hg : g ∈ N.Mplus) :
     CFSG.conjugate N.K g = N.K ∨ CFSG.conjugate N.K g = CFSG.conjugate N.K N.x := by
-  refine h.eq_K_or_Kx hcomm (fun y hy => ?_) (fun z hz y hy => ?_) (BenderBranch.card_conjugate _ _)
-  · have h1 : g * y * g⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hy
+  refine h.eq_K_or_Kx hcomm (fun y hy => ?_) (fun z hz y hy => ?_) (LocalAnalysis.GorensteinLyons.card_conjugate_wc _ _)
+  · have h1 : g * y * g⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
     exact (Subgroup.mem_normalizer_iff.mp hg y).mpr (Subgroup.mem_sup_left h1)
-  · have h1 : g * y * g⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hy
+  · have h1 : g * y * g⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
     have hz' : g * z * g⁻¹ ∈ N.Kplus := (Subgroup.mem_normalizer_iff.mp hg z).mp hz
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have e : g * (z * y * z⁻¹) * g⁻¹ = (g * z * g⁻¹) * (g * y * g⁻¹) * (g * z * g⁻¹)⁻¹ := by group
     rw [e]
     exact Lv2520.K_normal_Kplus hcomm _ hz' _ h1
@@ -322,12 +323,12 @@ theorem Lv2520.conj_Kx_eq (h : Lv2520 N t zK)
     CFSG.conjugate (CFSG.conjugate N.K N.x) g = N.K ∨
       CFSG.conjugate (CFSG.conjugate N.K N.x) g = CFSG.conjugate N.K N.x := by
   refine h.eq_K_or_Kx hcomm (fun y hy => ?_) (fun z hz y hy => ?_)
-    (by rw [BenderBranch.card_conjugate, BenderBranch.card_conjugate])
-  · have h1 : g * y * g⁻¹ ∈ CFSG.conjugate N.K N.x := BenderBranch.mem_conjugate_iff.mp hy
+    (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, LocalAnalysis.GorensteinLyons.card_conjugate_wc])
+  · have h1 : g * y * g⁻¹ ∈ CFSG.conjugate N.K N.x := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
     exact (Subgroup.mem_normalizer_iff.mp hg y).mpr (Subgroup.mem_sup_right h1)
-  · have h1 : g * y * g⁻¹ ∈ CFSG.conjugate N.K N.x := BenderBranch.mem_conjugate_iff.mp hy
+  · have h1 : g * y * g⁻¹ ∈ CFSG.conjugate N.K N.x := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hy
     have hz' : g * z * g⁻¹ ∈ N.Kplus := (Subgroup.mem_normalizer_iff.mp hg z).mp hz
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have e : g * (z * y * z⁻¹) * g⁻¹ = (g * z * g⁻¹) * (g * y * g⁻¹) * (g * z * g⁻¹)⁻¹ := by group
     rw [e]
     exact Lv2520.Kx_normal_Kplus hcomm _ hz' _ h1
@@ -386,7 +387,7 @@ theorem Lv2520.caseC_global_of_fusion
       rcases ha with ha | ha
       · exact Or.inl (N.K.pow_mem (N.SK_le_K ha) n)
       · exact Or.inr ((CFSG.conjugate N.K N.x).pow_mem
-          (BenderBranch.conjugate_mono N.SK_le_K N.x ha) n)
+          (LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_K N.x ha) n)
     have hpow : g⁻¹ * a ^ n * g ∈ N.Mplus := by
       have e : g⁻¹ * a ^ n * g = (g⁻¹ * a * g) ^ n := by
         simpa using (conj_pow (a := g⁻¹) (b := a) (i := n)).symm
@@ -405,7 +406,7 @@ theorem Lv2520.caseC_global_of_fusion
     have hgM : g ∈ N.Mplus := hfixA a ha ha1 g (hTM hg)
     rcases ha with ha | ha
     · have hb : g⁻¹ * a * g ∈ CFSG.conjugate N.K g := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have e : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
         rw [e]; exact N.SK_le_K ha
       rcases h.conj_K_eq hcomm hgM with h1 | h1
@@ -418,9 +419,9 @@ theorem Lv2520.caseC_global_of_fusion
         have : g⁻¹ * a * g ∈ T ⊓ CFSG.conjugate N.K N.x := ⟨hg, hb⟩
         rwa [h.T_inf_Kx] at this
     · have hb : g⁻¹ * a * g ∈ CFSG.conjugate (CFSG.conjugate N.K N.x) g := by
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have e : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-        rw [e]; exact BenderBranch.conjugate_mono N.SK_le_K N.x ha
+        rw [e]; exact LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_K N.x ha
       rcases h.conj_Kx_eq hcomm hgM with h1 | h1
       · rw [h1] at hb
         left
@@ -432,9 +433,9 @@ theorem Lv2520.caseC_global_of_fusion
         rwa [h.T_inf_Kx] at this
   obtain ⟨E, hESK, hE4⟩ := h.exists_four_SK
   have hE4x : IsFourSubgroup (CFSG.conjugate E N.x) :=
-    ⟨isElemAbelian_conjugate hE4.1 N.x, by rw [BenderBranch.card_conjugate]; exact hE4.2⟩
+    ⟨isElemAbelian_conjugate hE4.1 N.x, by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hE4.2⟩
   have hESKx : CFSG.conjugate E N.x ≤ CFSG.conjugate N.SK N.x :=
-    BenderBranch.conjugate_mono hESK N.x
+    LocalAnalysis.GorensteinLyons.conjugate_mono_wc hESK N.x
   have hSKbot : N.SK ≠ ⊥ := by
     intro hbot
     have := hE4.2
@@ -450,7 +451,7 @@ theorem Lv2520.caseC_global_of_fusion
   have hA1T : N.SK ≤ T := N.SK_le_S.trans N.S_le_T
   have hA2T : CFSG.conjugate N.SK N.x ≤ T := h.conjugate_SK_le_S.trans N.S_le_T
   have hAcomm : ∀ a ∈ N.SK, ∀ b ∈ CFSG.conjugate N.SK N.x, a * b = b * a := fun a ha b hb =>
-    hcomm a (N.SK_le_K ha) b (BenderBranch.conjugate_mono N.SK_le_K N.x hb)
+    hcomm a (N.SK_le_K ha) b (LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_K N.x hb)
   have hr1 : 1 < CFSG.Open.pRank 2 N.SK := two_le_pRank_of_four hESK hE4
   have hr2 : 1 < CFSG.Open.pRank 2 (CFSG.conjugate N.SK N.x) := two_le_pRank_of_four hESKx hE4x
   obtain ⟨H, hHdef⟩ : ∃ H : Subgroup G, H = Subgroup.closure {g : G |
@@ -463,7 +464,7 @@ theorem Lv2520.caseC_global_of_fusion
     obtain ⟨a₀, ha₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne'
     have ha₀i : (a₀ : G) ∈ CFSG.conjugate Ai g := a₀.2.1
     have ha₀j : (a₀ : G) ∈ Aj := a₀.2.2
-    have hb : g * (a₀ : G) * g⁻¹ ∈ Ai := BenderBranch.mem_conjugate_iff.mp ha₀i
+    have hb : g * (a₀ : G) * g⁻¹ ∈ Ai := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp ha₀i
     have hb1 : g * (a₀ : G) * g⁻¹ ≠ 1 := by
       intro h1
       apply ha₀
@@ -491,14 +492,14 @@ theorem Lv2520.caseC_global_of_fusion
       rw [hHdef]
       refine Subgroup.subset_closure (Or.inl ?_)
       have : CFSG.conjugate N.SK a = N.SK :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer ha)
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer ha)
       rw [this, inf_idem]
       exact hSKbot
     · refine ⟨?_, hA2T ha⟩
       rw [hHdef]
       refine Subgroup.subset_closure (Or.inr (Or.inr (Or.inr ?_)))
       have : CFSG.conjugate (CFSG.conjugate N.SK N.x) a = CFSG.conjugate N.SK N.x :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer ha)
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer ha)
       rw [this, inf_idem]
       exact hSKxbot
   have hsc' : ∀ a ∈ (N.SK : Set G) ∪ (CFSG.conjugate N.SK N.x : Set G), ∀ g : G,
@@ -511,7 +512,7 @@ theorem Lv2520.caseC_global_of_fusion
   have hSKinf : N.SK ⊓ CFSG.conjugate N.SK N.x = ⊥ := by
     refine le_bot_iff.mp ?_
     calc N.SK ⊓ CFSG.conjugate N.SK N.x ≤ N.K ⊓ CFSG.conjugate N.K N.x :=
-          inf_le_inf N.SK_le_K (BenderBranch.conjugate_mono N.SK_le_K N.x)
+          inf_le_inf N.SK_le_K (LocalAnalysis.GorensteinLyons.conjugate_mono_wc N.SK_le_K N.x)
       _ = ⊥ := hbotle
   have hres := hAsc G T N.SK (CFSG.conjugate N.SK N.x) H hSKinf hs.setting.sylow hA1T hA2T hAcomm hr1 hr2
     hHdef hsub (fun a ha h' _ hh' => hsc' a ha h' hh')
@@ -532,7 +533,7 @@ theorem Lv2520.caseC_global_of_fusion
       · exact hKbot hb
       · apply hne
         have hcard : Nat.card ↥(CFSG.conjugate N.K N.x) = Nat.card G := by
-          rw [BenderBranch.card_conjugate, ht, Subgroup.card_top]
+          rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, ht, Subgroup.card_top]
         rw [Subgroup.card_eq_iff_eq_top] at hcard
         rw [hcard, ht]
   · apply hSKbot
@@ -580,7 +581,7 @@ theorem Lv2520.diag_conj_z
   have hzK : zK ∈ N.K := h.hK0 ▸ hf.zK_mem
   obtain ⟨k, hk, hka⟩ := outOneClass G N.K N.H N.S (h.outSetting hfam) zK a hzK ha hf.zK_sq ha2
     h.zK_ne_one ha1
-  have hb' : N.x * b * N.x⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hb
+  have hb' : N.x * b * N.x⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
   have hb'1 : N.x * b * N.x⁻¹ ≠ 1 := by
     intro h1
     apply hb1
@@ -603,7 +604,7 @@ theorem Lv2520.diag_conj_z
       _ = (N.x * N.x)⁻¹ * ((N.x * N.x) * t) := by rw [hc]
       _ = t := by group
   have hk'mem : N.x⁻¹ * k₁ * N.x ∈ CFSG.conjugate N.K N.x := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : N.x * (N.x⁻¹ * k₁ * N.x) * N.x⁻¹ = k₁ := by group
     rw [this]; exact hk₁
   have hbk : b = (N.x⁻¹ * k₁ * N.x) * t * (N.x⁻¹ * k₁ * N.x)⁻¹ := by
@@ -644,8 +645,8 @@ theorem caseCFusion_of_outside
     calc t = g * (g⁻¹ * t * g) * g⁻¹ := by group
       _ = 1 := by rw [h1]; group
   by_cases hiK : g⁻¹ * t * g ∈ N.Kplus
-  · obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute (A := N.K)
-      (B := CFSG.conjugate N.K N.x) hcomm hiK
+  · obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm (H := N.K)
+      (K := CFSG.conjugate N.K N.x) hcomm hiK
     have hinf := h.K_inf_conjugate_eq_bot (Lv2520.K_le_normalizer_Kx_of_commute (N := N) hcomm)
     have hba : a * b = b * a := hcomm a ha b hb
     have hsq : (a * a) * (b * b) = 1 := by

@@ -44,3 +44,11 @@ theorem Om_iso_qNorm3 : ∃ φ : F6 ≃ₗ[ZMod 2] (Fin 3 → Fin 2 → ZMod 2),
 end CFSG.RankThree.PartTwo.Sec21.FF84.S4
 
 end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+public theorem add_self_F6 (w : F6) : w + w = 0 := by
+  funext k
+  exact CharTwo.add_self_eq_zero (w k)
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec4CStruct
 public import CFSG.LocalAnalysis.GH72.DDStructure
 public import CFSG.LocalAnalysis.GH72.G3b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -13,7 +18,6 @@ open scoped commutatorElement
 
 namespace G4c
 
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff comm_of_mul_self)
 
 section Basic
 
@@ -60,15 +64,15 @@ theorem le_O_of_sup_eq {H L D E : Subgroup G} (hH : O2 H = (L ⊓ O2 H) ⊔ O H)
       rw [show K = L' ⊔ O H from hH]
       exact sup_le hL'Q (le_sup_left.trans le_normalizer)
     have hodd : Odd (Nat.card (O H ⊔ Q : Subgroup G)) :=
-      odd_card_sup (odd_card_O H) hQ ((hQK.trans hKH).trans (le_normalizer_O H))
+      odd_card_sup (card_O_odd H) hQ ((hQK.trans hKH).trans (le_normalizer_O H))
     have hle : O H ⊔ Q ≤ O K := le_O_of_le_normalizer (sup_le hOK hQK) hnorm hodd
     exact le_sup_right.trans (hle.trans hOKO)
   have hD₁E : ⁅D, L'⁆ ≤ E :=
-    (commutator_mono hDE le_rfl).trans (commutator_le_left_of_le_normalizer hLE)
+    (commutator_mono hDE le_rfl).trans (comm_le_of_le_normalizer hLE)
   have hD₁O : ⁅D, L'⁆ ≤ O H := by
-    refine hcrit _ (commutator_le_of_le hDK hL'K) (odd_card_of_le hD₁E hE) ?_
+    refine hcrit _ (Subgroup.commutator_le_of_le hDK hL'K) (odd_card_of_le hD₁E hE) ?_
     exact le_trans (le_inf ((hL'K.trans hKH).trans (le_normalizer_O H))
-      (le_normalizer_commutator_right D L')) (inf_normalizer_le_normalizer_sup _ _)
+      (Subgroup.normalizer_commutator_ge_right D L')) (inf_normalizer_le_normalizer_sup _ _)
   refine hcrit D hDK hD (le_normalizer_O_sup (hL'K.trans hKH) ?_)
   rwa [commutator_comm]
 
@@ -113,12 +117,12 @@ theorem inf_le_O_of_covers {H Cx M M₀ : Subgroup G}
   have hL : ⁅O2 Cx, O2 Cx⁆ ≤ (M₀ ⊓ ⁅O2 Cx, O2 Cx⁆) ⊔ O Cx :=
     (le_sup_left : _ ≤ ⁅O2 Cx, O2 Cx⁆ ⊔ O Cx).trans h5.le
   have hOM : O M ≤ O Cx :=
-    hz _ _ (inf_le_right.trans (commutator_le_of_le (O2_le _) (O2_le _))) hL
-      ((O_le M).trans hMC) (odd_card_O M) (inf_le_left.trans (hM₀.trans (le_normalizer_O M)))
+    hz _ _ (inf_le_right.trans (Subgroup.commutator_le_of_le (O2_le _) (O2_le _))) hL
+      ((G4b.O_le_self M).trans hMC) (card_O_odd M) (inf_le_left.trans (hM₀.trans (le_normalizer_O M)))
   have hcov2 : ⁅O2 Cx, O2 Cx⁆ ≤ (H ⊓ M₀) ⊔ O Cx :=
     hL.trans (sup_le (inf_le_left.trans (hcov.trans (sup_le_sup_left hOM _))) le_sup_right)
   exact hz _ _ (inf_le_right.trans (hM₀.trans hMC)) hcov2 inf_le_right
-    (odd_card_of_le inf_le_left (odd_card_O H))
+    (odd_card_of_le inf_le_left (card_O_odd H))
     (le_trans (le_inf (inf_le_left.trans (le_normalizer_O H))
       (inf_le_right.trans ((hM₀.trans hMC).trans le_normalizer))) inf_normalizer_le_normalizer_inf)
 
@@ -157,7 +161,7 @@ theorem eq_bot_of_le_of_isSimpleGroup {X : Type*} [Group X] [Finite X] {L P N : 
   · rwa [subgroupOf_eq_bot, disjoint_iff, inf_eq_left.mpr hNL] at h
   · rw [subgroupOf_eq_top] at h
     have hNL' : N = L := le_antisymm hNL h
-    have := inf_eq_bot_of_odd_of_isPGroup hN hP
+    have := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hN hP
     rw [hNL', inf_eq_right.mpr hPL] at this
     exact absurd this hP1
 
@@ -165,7 +169,7 @@ theorem bar_ne_bot {H P : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) {z : G
     (hz2 : orderOf z = 2) : bar H P ≠ ⊥ := by
   intro h
   rw [bar_eq_bot_iff hPH] at h
-  have h1 := inf_eq_bot_of_odd_of_isPGroup (odd_card_O H) hP
+  have h1 := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (card_O_odd H) hP
   rw [inf_eq_right.mpr h] at h1
   have hz1 : z = 1 := by
     rw [← mem_bot, ← h1]
@@ -203,35 +207,6 @@ theorem S₂_le_C_z₁ : 𝔖.S₂ ≤ C 𝔖.z₁ := fun _ hs =>
 theorem S₁_le_C_z₂ : 𝔖.S₁ ≤ C 𝔖.z₂ := fun _ hs =>
   mem_centralizer_singleton_iff.mpr (𝔖.decomp.comm hs 𝔖.hz₂.1)
 
-theorem S_le_C_z₁ : (𝔖.S : Subgroup G) ≤ C 𝔖.z₁ := by
-  rw [S_eq]
-  exact sup_le 𝔖.hz₁.2.2 (S₂_le_C_z₁ 𝔖)
-
-theorem S_le_C_z₂ : (𝔖.S : Subgroup G) ≤ C 𝔖.z₂ := by
-  rw [S_eq]
-  exact sup_le (S₁_le_C_z₂ 𝔖) 𝔖.hz₂.2.2
-
-theorem z₁z₂_mem : 𝔖.z₁ * 𝔖.z₂ ∈ 𝔖.S₁ ⊔ 𝔖.S₂ ∧ 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₁ ∧ 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₂ ∧
-    orderOf (𝔖.z₁ * 𝔖.z₂) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨h₁, ho₁, -⟩ := 𝔖.hz₁
-  obtain ⟨h₂, ho₂, -⟩ := 𝔖.hz₂
-  have hne : ∀ {z : G}, z ∈ 𝔖.S₁ → z ∈ 𝔖.S₂ → orderOf z = 2 → False := by
-    intro z hz₁ hz₂ hz
-    have : z ∈ 𝔖.S₁ ⊓ 𝔖.S₂ := ⟨hz₁, hz₂⟩
-    rw [𝔖.decomp.inf_eq, mem_bot] at this
-    rw [this, orderOf_one] at hz
-    exact absurd hz (by norm_num)
-  have hn₁ : 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₁ := fun h =>
-    hne (by simpa using 𝔖.S₁.mul_mem (𝔖.S₁.inv_mem h₁) h) h₂ ho₂
-  have hn₂ : 𝔖.z₁ * 𝔖.z₂ ∉ 𝔖.S₂ := fun h =>
-    hne h₁ (by simpa using 𝔖.S₂.mul_mem h (𝔖.S₂.inv_mem h₂)) ho₁
-  refine ⟨mul_mem_sup h₁ h₂, hn₁, hn₂, orderOf_eq_prime ?_ fun h => hn₁ (h ▸ one_mem _)⟩
-  have hs : ∀ {z : G}, orderOf z = 2 → z * z = 1 := fun hz => by
-    rw [← pow_two, ← hz, pow_orderOf_eq_one]
-  rw [pow_two]
-  exact (𝔖.decomp.mul_self_iff h₁ h₂).mpr ⟨hs ho₁, hs ho₂⟩
-
 variable {𝔖}
 
 theorem X_le_A : 𝔖.X A ≤ A := inf_le_left
@@ -248,9 +223,9 @@ theorem M_le_C {x : G} (hx : x ∈ 𝔖.X A) : 𝔖.M A ≤ C x :=
 theorem N_le_C {y : G} (hy : y ∈ 𝔖.Y A) : 𝔖.N A ≤ C y :=
   centralizer_le (Set.singleton_subset_iff.mpr hy)
 
-theorem M₀_le_M : 𝔖.M₀ A ≤ 𝔖.M A := sup_le (commutator_le_of_le (O2_le _) (O2_le _)) (O_le _)
+theorem M₀_le_M : 𝔖.M₀ A ≤ 𝔖.M A := sup_le (Subgroup.commutator_le_of_le (O2_le _) (O2_le _)) (G4b.O_le_self _)
 
-theorem N₀_le_N : 𝔖.N₀ A ≤ 𝔖.N A := sup_le (commutator_le_of_le (O2_le _) (O2_le _)) (O_le _)
+theorem N₀_le_N : 𝔖.N₀ A ≤ 𝔖.N A := sup_le (Subgroup.commutator_le_of_le (O2_le _) (O2_le _)) (G4b.O_le_self _)
 
 variable (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
 
@@ -258,7 +233,7 @@ omit [Finite G] in
 include hA in
 theorem orderOf_eq_two {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) : orderOf a = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two]; exact isElemAbelian_two_iff.1 hA.1 a ha) ha1
+  exact orderOf_eq_prime (by rw [pow_two]; exact KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1 a ha) ha1
 
 include hAS hA in
 theorem isKleinFour_X : IsKleinFour (𝔖.X A) := (dd_e16_split _ _ _ 𝔖.decomp A hAS hA).2.1
@@ -269,7 +244,7 @@ theorem isKleinFour_Y : IsKleinFour (𝔖.Y A) := (dd_e16_split _ _ _ 𝔖.decom
 include hAS hA in
 theorem isConj_z₁z₂ {a : G} (ha : a ∈ A) (haX : a ∉ 𝔖.X A) (haY : a ∉ 𝔖.Y A) :
     IsConj a (𝔖.z₁ * 𝔖.z₂) := by
-  obtain ⟨hm, h1, h2, ho⟩ := z₁z₂_mem 𝔖
+  obtain ⟨hm, h1, h2, ho⟩ := Sec4Setting.z_mul_z_spec 𝔖
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact haX (one_mem _)
@@ -283,7 +258,7 @@ theorem exists_conj_align {x z : G} (hxA : x ∈ A) (hxz : IsConj x z)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c, hc⟩ := isConj_iff.mp hxz
   have hAx : A ≤ C x := fun a ha => mem_centralizer_singleton_iff.mpr
-    (comm_of_mul_self (isElemAbelian_two_iff.1 hA.1) ha hxA)
+    (comm_of_sq (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1) ha hxA)
   have hAc : A.map (cj c) ≤ C z := by
     rw [← hc, ← map_cj_C]
     exact map_mono hAx
@@ -343,19 +318,19 @@ theorem lemma_4_10_of (h317 : HasNormalTwoComplement (C (𝔖.z₁ * 𝔖.z₂))
         rintro rfl
         exact haY (one_mem _)
       exact le_O_of_sup_eq (h47.2.2.2.2.1 a haX ha1) inf_le_right
-        (odd_card_of_le inf_le_left (odd_card_O _)) inf_le_left (odd_card_O _)
+        (odd_card_of_le inf_le_left (card_O_odd _)) inf_le_left (card_O_odd _)
         (inf_le_left.trans ((O2_le _).trans ((M_le_C hx).trans (le_normalizer_O _))))
     · exact le_O_C_of_isConj (isConj_z₁z₂ hAS hA ha haX haY) h317 inf_le_right
-        (odd_card_of_le inf_le_left (odd_card_O _))
+        (odd_card_of_le inf_le_left (card_O_odd _))
   · by_cases haY : a ∈ 𝔖.Y A
     · have ha1 : a ≠ 1 := by
         rintro rfl
         exact haX (one_mem _)
       exact le_O_of_sup_eq (h48.2.2.2.2.1 a haY ha1) inf_le_right
-        (odd_card_of_le inf_le_left (odd_card_O _)) inf_le_left (odd_card_O _)
+        (odd_card_of_le inf_le_left (card_O_odd _)) inf_le_left (card_O_odd _)
         (inf_le_left.trans ((O2_le _).trans ((N_le_C hy).trans (le_normalizer_O _))))
     · exact le_O_C_of_isConj (isConj_z₁z₂ hAS hA ha haX haY) h317 inf_le_right
-        (odd_card_of_le inf_le_left (odd_card_O _))
+        (odd_card_of_le inf_le_left (card_O_odd _))
 
 include hAS hA in
 theorem lemma_4_11_of
@@ -387,13 +362,13 @@ theorem lemma_4_11_of
       (map_cj_le_normalizer (Y_le_A.trans hAD)) fun K hK hKo hYK =>
         hP2b5 (isL2PGL2OrA7OrV4_of_isL2OrA7 (by norm_num) hL₁)
           (isKleinFour_bar (hYg.trans (S₂_le_C_z₁ 𝔖)) (isKleinFour_map_cj (isKleinFour_Y hAS hA) g))
-          ((bar_mono hYg).trans hTL₁) hK hKo hYK
+          ((G4b.bar_mono hYg).trans hTL₁) hK hKo hYK
     refine le_O_C_of_map_le hg ?_
     simp only [map_cj_sup, map_cj_commutator]
     exact sup_le h1 h2
   · obtain ⟨g, hg, hXg, hYg⟩ := exists_conj_align hA ((mem_Y 𝔖).mp hy).1
       (𝔖.fusion.conj₂ y ((mem_Y 𝔖).mp hy).2 _ 𝔖.hz₂.1
-        (orderOf_eq_two hA ((mem_Y 𝔖).mp hy).1 hy1) 𝔖.hz₂.2.1) (S_le_C_z₂ 𝔖)
+        (orderOf_eq_two hA ((mem_Y 𝔖).mp hy).1 hy1) 𝔖.hz₂.2.1) (CFSG.GH72.Sec4Setting.S_le_C_z₂ 𝔖)
     have hCy : (C y).map (cj g) = C 𝔖.z₂ := by rw [map_cj_C, hg]
     have hDg : D.map (cj g) ≤ C 𝔖.z₂ := hCy ▸ map_mono hDy
     have hDo : Odd (Nat.card (D.map (cj g))) := by rwa [card_map_cj]
@@ -405,8 +380,8 @@ theorem lemma_4_11_of
         · exact hP2b5 (isL2PGL2OrA7OrV4_of_isL2OrA7 le_rfl hL₂)
             (isKleinFour_bar (hXg.trans (S₁_le_C_z₂ 𝔖))
               (isKleinFour_map_cj (isKleinFour_X hAS hA) g))
-            ((bar_mono hXg).trans hTL₂) hK hKo hXK
-        · have hbot := inf_eq_bot_of_odd_of_isPGroup hKo
+            ((G4b.bar_mono hXg).trans hTL₂) hK hKo hXK
+        · have hbot := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hKo
             (isPGroup_bar (H := C 𝔖.z₂) (isPGroup_S₁ 𝔖))
           rw [inf_eq_left.mpr (hK.trans hL₂.le)] at hbot
           rw [hbot]
@@ -451,13 +426,13 @@ theorem lemma_4_13_of
       (K := K) (D := D)
   have hz₂ : ∀ K D : Subgroup G, K ≤ C 𝔖.z₂ → ⁅O2 (C 𝔖.z₂), O2 (C 𝔖.z₂)⁆ ≤ K ⊔ O (C 𝔖.z₂) →
       D ≤ C 𝔖.z₂ → Odd (Nat.card D) → K ≤ normalizer (D : Set G) → D ≤ O (C 𝔖.z₂) := by
-    refine fun K D => le_O_of_covers 𝔖.S ((S_eq 𝔖).trans (sup_comm _ _)) (S_le_C_z₂ 𝔖)
+    refine fun K D => le_O_of_covers 𝔖.S ((S_eq 𝔖).trans (sup_comm _ _)) (CFSG.GH72.Sec4Setting.S_le_C_z₂ 𝔖)
       (isPGroup_S₂ 𝔖) hRF₂ hRF₂' hFR₂ hTL₂ (fun N hN hLN hNo => ?_) (K := K) (D := D)
     rcases hL₂ with hL₂ | hL₂
     · exact eq_bot_of_le_of_isSimpleGroup (isSimpleGroup_of_isL2OrA7' le_rfl hL₂) hTL₂
         (isPGroup_bar (isPGroup_S₁ 𝔖))
         (bar_ne_bot (S₁_le_C_z₂ 𝔖) (isPGroup_S₁ 𝔖) 𝔖.hz₁.1 𝔖.hz₁.2.1) hN hLN hNo
-    · have hbot := inf_eq_bot_of_odd_of_isPGroup hNo
+    · have hbot := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hNo
         (isPGroup_bar (H := C 𝔖.z₂) (isPGroup_S₁ 𝔖))
       rwa [inf_eq_left.mpr (hN.trans hL₂.le)] at hbot
   refine ⟨fun hcov x hx hx1 _ => ?_, fun hcov y hy hy1 _ => ?_⟩

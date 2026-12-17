@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S45IV
 import CFSG.Quasithin.MS93.S4AVtx
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -125,7 +127,7 @@ theorem zm_le_vhat_left (hZV : c.HZV) (hp : IsGoodPath _ p N) {x : ℕ} (hx : Ev
   have hn : stab (puAmalgam c.hyp.le) (p (x + 6)) ≤ Subgroup.normalizer
       ((Vcirc c.hyp.le L (p (x + 6)) ⊔ ZM (puAmalgam c.hyp.le) (p (x + 6)) : Subgroup _) :
         Set (puAmalgam c.hyp.le).Universal) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   rw [← hgx, zm_smul]
   rintro _ ⟨z, hz, rfl⟩
   exact (Subgroup.mem_normalizer_iff.mp (hn hg) z).mp (h1 hz)
@@ -227,7 +229,7 @@ theorem commutator_vhat_qv_le_zm (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ}
       ZM _ (p (x + 8)) := by
     have hV6 : Vv (puAmalgam h.le) (p (x + 6)) ≤ stab _ (p (x + 8)) :=
       (c.vv_le_qv' hM6).trans ((qv_le_qv _ h20 hM6 ha67).trans hT8)
-    refine commutator_sup_left_le ((c.vcirc_le_vv _).trans (hV6.trans hZ8n))
+    refine CFSG.commutator_sup_le_of ((c.vcirc_le_vv _).trans (hV6.trans hZ8n))
       ((zm_le_vv h hM6).trans (hV6.trans hZ8n)) ?_ ?_
     · rw [← Hloc, c.hloc_eq_usup' hp (x := x) hx (by omega) (by omega)]
       rw [c.usup_eq_uloc_inf_centralizer (exists_natural_Uloc h c.via hM8).choose_spec.2 hM8 ha87]
@@ -251,7 +253,7 @@ theorem commutator_vhat_qv_le_zm (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ}
       have hn10 : stab (puAmalgam h.le) (p (x + 10)) ≤ Subgroup.normalizer
           ((Vcirc h.le L (p (x + 10)) ⊔ ZM (puAmalgam h.le) (p (x + 10)) : Subgroup _) :
             Set (puAmalgam h.le).Universal) :=
-        le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+        A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
       have hV8s :
           Vcirc h.le L (p (x + 8)) ⊔ ZM (puAmalgam h.le) (p (x + 8)) ≤ stab _ (p (x + 10)) :=
         sup_le ((c.vcirc_le_vv _).trans (vi_le_qv _ (by
@@ -283,7 +285,7 @@ theorem commutator_vhat_qv_le_zm (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ}
       (zm_le_qv_of_dist_lt _ hM8 hd86).trans ((qv_le_stab _ _).trans (stab_le_normalizer_zm _ _))
     have hcap : (ZM (puAmalgam h.le) (p (x + 8)) ⊔ ZM _ (p (x + 6))) ⊓
         (Vcirc h.le L (p (x + 10)) ⊔ ZM _ (p (x + 10))) ≤ ZM _ (p (x + 8)) := by
-      rw [sup_inf_eq_of_le hZ8V hZ8n6]
+      rw [CFSG.sup_inf_eq_of_le' hZ8V hZ8n6]
       refine sup_le le_rfl ?_
       intro z hz
       have hc := c.isCritical_of_isGoodPath hp (y := x + 6) ha (by omega)
@@ -311,7 +313,7 @@ theorem commutator_vhat_qv_le_zm (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ}
     exact le_inf h1 h2 |>.trans hcap
   refine (Subgroup.commutator_mono le_rfl (hQ8.trans hiv)).trans ?_
   rw [Subgroup.commutator_comm]
-  refine commutator_sup_left_le (hWT.trans (hT8.trans hZ8n))
+  refine CFSG.commutator_sup_le_of (hWT.trans (hT8.trans hZ8n))
     ((qv_le_qv _ h20 hM6 ha67).trans (hT8.trans hZ8n)) hWa ?_
   rw [Subgroup.commutator_comm]
   exact hHa

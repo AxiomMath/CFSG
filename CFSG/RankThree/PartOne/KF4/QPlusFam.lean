@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF4.QPlusFamily
 public import CFSG.RankThree.PartOne.KF4.EvenDescent
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -41,7 +42,7 @@ theorem qpFam_of_factor {K : Type} [Field K] [Algebra K L] (f : ℕ) {J : Finset
     hP.isSigmaFamily (S := parabolicRoots Tag.F4 (J : Set (Fin Tag.F4.rank)))
       (fun α hα => hα.1), ?_, ?_, ?_⟩
   · rw [iSup_const]; exact hP.eq
-  · rw [iSup_const]; exact layer_eq_top_of_isQuasisimple hP.quasi
+  · rw [iSup_const]; exact WholeGroup.layer_eq_top_of_isQuasisimple hP.quasi
   · rw [iSup_const]; exact hroot
 
 theorem exists_corestriction {K : Type} [Field K] [Algebra K L] (f : ℕ)
@@ -212,7 +213,7 @@ theorem qp_hcen_single {a : Fin Tag.F4.rank} (h : qpA1B a = true) :
       (({a} : Finset (Fin Tag.F4.rank)) : Set (Fin Tag.F4.rank))) =
         rootRankOneGroup Tag.F4 L (Pi.single a 1) := by
     rw [hset, rootSpan, iSup_insert, iSup_singleton, rootRankOneGroup,
-      range_rootSL2_of_isRoot (isRoot_single Tag.F4 a)]
+      ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single Tag.F4 a)]
   intro g hg hc
   rw [hspan] at hg hc
   exact qp_center_rootSL2 hg hc

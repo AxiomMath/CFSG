@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F45.Lie
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4A2CardU
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,16 +22,10 @@ variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {p f : ℕ} (hp : p.Pr
 
 include hp hf hK hσq
 
-omit [Finite K] hK hσq in
-theorem burnsideF45_two_le_q : 2 ≤ p ^ f :=
-  calc 2 ≤ p := hp.two_le
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ f := Nat.pow_le_pow_right hp.pos hf
-
 theorem burnsideF45_d4Model_equiv :
     Nonempty ((twistedGroup σ.toRingHom ⧸ Subgroup.center (twistedGroup σ.toRingHom)) ≃*
       ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
-  have hq : 2 ≤ p ^ f := burnsideF45_two_le_q hp hf
+  have hq : 2 ≤ p ^ f := triOdd_two_le_pow hp hf
   have hZ := CFSG.LieType.Steinberg.CentralExt.TrialityClosed.twistedGroup_center_eq_bot_of_card
     (σ := σ.toRingHom) hq hK hσq
   have hm : (twistedGroup σ.toRingHom).map (adjointGroup d4 K).subtype =
@@ -145,7 +140,7 @@ theorem burnsideF45_facts45L_D4tw {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂
       ⟨RingEquiv.ofBijective sigma ⟨sigma.injective,
         Finite.surjective_of_injective sigma.injective⟩, rfl⟩
     have hσ' : ∀ c, σ.toRingHom c = c ^ (p ^ f) := hσ
-    have hq : 2 ≤ p ^ f := burnsideF45_two_le_q hp hd
+    have hq : 2 ≤ p ^ f := triOdd_two_le_pow hp hd
     obtain ⟨f₀, hf₀, hrange, -⟩ := burnsideF4h_tri_exists_embedding hp hd hK σ hσ
     let e₁ : CFSG.Blueprint.DerivedCentralQuotient
         (CFSG.Blueprint.twistedFixedGroup TwistTag.D4 K σ.toRingHom) ≃*

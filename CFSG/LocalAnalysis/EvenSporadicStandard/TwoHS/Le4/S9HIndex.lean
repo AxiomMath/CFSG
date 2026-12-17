@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S7Fusion
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem relindex_le_four {L N : Subgroup G} {f y : G}
   have hyL : ∀ l ∈ L, y * l * y⁻¹ ∈ L := fun l hl => (mem_normalizer_iff.1 hyn l).1 hl
   have hA : ∀ a ∈ L ⊔ zpowers f, y * a * y⁻¹ ∈ L ⊔ zpowers f := by
     intro a ha
-    obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom ha
+    obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom ha
     have e : y * (l * f ^ i) * y⁻¹ = (y * l * y⁻¹) * (y * f * y⁻¹) ^ i := by
       rw [conj_zpow]; group
     rw [e]
@@ -29,13 +30,13 @@ theorem relindex_le_four {L N : Subgroup G} {f y : G}
   have hdec : ∀ x ∈ N, ∃ l ∈ L, x = l ∨ x = l * f ∨ x = l * y ∨ x = l * f * y := by
     intro x hx
     rw [hN] at hx
-    rcases mem_or_exists_of_mem_sup_zpowers hyy hA hx with h | ⟨a, ha, rfl⟩
-    · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom h
+    rcases mem_sup_zpowers_of_sq hyy hA hx with h | ⟨a, ha, rfl⟩
+    · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom h
       rcases Int.even_or_odd' i with ⟨k, rfl | rfl⟩
       · exact ⟨l * f ^ (2 * k), L.mul_mem hl (hf2z k), Or.inl rfl⟩
       · refine ⟨l * f ^ (2 * k), L.mul_mem hl (hf2z k), Or.inr (Or.inl ?_)⟩
         rw [zpow_add_one, mul_assoc]
-    · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup hcom ha
+    · obtain ⟨l, hl, i, rfl⟩ := exists_mul_zpow_of_mem_sup_zpowers hcom ha
       rcases Int.even_or_odd' i with ⟨k, rfl | rfl⟩
       · exact ⟨l * f ^ (2 * k), L.mul_mem hl (hf2z k), Or.inr (Or.inr (Or.inl rfl))⟩
       · refine ⟨l * f ^ (2 * k), L.mul_mem hl (hf2z k), Or.inr (Or.inr (Or.inr ?_))⟩

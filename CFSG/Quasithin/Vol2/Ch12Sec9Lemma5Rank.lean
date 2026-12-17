@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Rank
 public import CFSG.Quasithin.EmptyFaithful.S153DGen
 public import CFSG.Quasithin.Background.F918P3
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -116,7 +119,7 @@ theorem psi_spec (h1222 : Stmt12_2_2) (h : Hyp1281One G T L V n) (hn : n ≠ 3)
     rw [Nat.card_congr e.toEquiv, h2]
     exact h1
   have hle2 : Nat.card (↥(lOne L V₁) ⧸ CFSG.pCore 2 ↥(lOne L V₁)) ≤
-      Nat.card (↥(lOne L V₁) ⧸ ψ.ker) := L1295A.card_quotient_le_of_le hkerle
+      Nat.card (↥(lOne L V₁) ⧸ ψ.ker) := card_quotient_le_of_le hkerle
   have hcardR : Nat.card (↥(lOne L V₁) ⧸ ψ.ker) = Nat.card ψ.range :=
     Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv
   have hle3 : Nat.card ψ.range ≤ Nat.card (MulAut ↥(tildeOf V₁ V)) :=
@@ -212,16 +215,6 @@ theorem actH_eq_one (h1222 : Stmt12_2_2) (h : Hyp1281One G T L V n) (hn : n ≠ 
       g x) hid
     simpa using this
 
-omit [Finite G] in
-theorem eq_one_of_two_pow_of_three {x : G} {k : ℕ} (h2 : x ^ 2 ^ k = 1) (h3 : x ^ 3 = 1) :
-    x = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one h2
-  have h3' := orderOf_dvd_of_pow_eq_one h3
-  have h4 : orderOf x ∣ Nat.gcd (2 ^ k) 3 := Nat.dvd_gcd h1 h3'
-  have hg : Nat.gcd (2 ^ k) 3 = 1 := Nat.Coprime.pow_left k (by norm_num)
-  rw [hg] at h4
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
-
 theorem mem_centralizer (h1222 : Stmt12_2_2) (hcx : Cx1291 G T L V n) (hV₁ : IsTSub T V V₁ 1)
     {y : G} (hyM : y ∈ Subgroup.normalizer (L : Set G))
     (hyN₁ : y ∈ Subgroup.normalizer (V₁ : Set G)) (hy3 : y ^ 3 = 1)
@@ -233,10 +226,10 @@ theorem mem_centralizer (h1222 : Stmt12_2_2) (hcx : Cx1291 G T L V n) (hV₁ : I
   have hV₁2 : Nat.card V₁ = 2 := by simpa using hV₁.2.1
   have hyN : y ∈ Subgroup.normalizer (V : Set G) := by
     rcases h.hyp.ti_of_1222 h1222 hyM with h1 | h1
-    · exact SteinbergBS.mem_normalizer_of_conjugate_eq h1
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
     · exfalso
       have hle : V₁ ≤ V ⊓ CFSG.conjugate V y := le_inf hV₁.1 fun x hx => by
-        rw [SteinbergBS.mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact hV₁.1 ((Subgroup.mem_normalizer_iff.1 hyN₁ x).1 hx)
       rw [h1, le_bot_iff] at hle
       rw [hle, Subgroup.card_bot] at hV₁2
@@ -278,10 +271,6 @@ theorem mem_centralizer (h1222 : Stmt12_2_2) (hcx : Cx1291 G T L V n) (hV₁ : I
       _ = v := by group
   calc v * y = (y * v * y⁻¹) * y := by rw [h4]
     _ = y * v := by group
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup G} (hF : IsElemAbelian p F) (hEF : E ≤ F) :
-    IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hF hEF
 
 omit [Finite G] in
 theorem mem_normalizer_of_comap {N : Subgroup G} {g : G}
@@ -336,7 +325,7 @@ theorem false_of_order_three (h1222 : Stmt12_2_2) (hcx : Cx1291 G T L V n)
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     have hw3 : (y ^ m) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3', one_zpow]
-    exact eq_one_of_two_pow_of_three hk' hw3
+    exact cube_two_pow_eq_one hk' hw3
   set N := pCoreOf 2 L ⊔ Subgroup.zpowers y with hN
   set X := L ⊔ Subgroup.zpowers y with hX
   have hyO : Subgroup.zpowers y ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
@@ -393,7 +382,7 @@ theorem false_of_order_three (h1222 : Stmt12_2_2) (hcx : Cx1291 G T L V n)
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd
   set E := K.map E₀.subtype with hE
   have hEE₀ : E ≤ E₀ := Subgroup.map_subtype_le K
-  have hEab : IsElemAbelian 3 E := isElemAbelian_of_le hE₀ hEE₀
+  have hEab : IsElemAbelian 3 E := S153D.isElemAbelian_mono_152 hE₀ hEE₀
   have hEcard : Nat.card E = 9 := by
     rw [hE, Subgroup.card_map_of_injective E₀.subtype_injective, hK]
     norm_num
@@ -416,7 +405,7 @@ theorem false_of_order_three (h1222 : Stmt12_2_2) (hcx : Cx1291 G T L V n)
     rw [mul_one]
     obtain ⟨k, hk⟩ := LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨q, hq⟩
     have hk' : q ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact Subgroup.mem_bot.2 (eq_one_of_two_pow_of_three hk' (hEab.2 q heE'))
+    exact Subgroup.mem_bot.2 (cube_two_pow_eq_one hk' (hEab.2 q heE'))
   have h3N : 3 ∣ Nat.card N := by
     have hyN' : y ∈ N := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
     have := orderOf_dvd_natCard (⟨y, hyN'⟩ : ↥N)

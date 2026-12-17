@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173Facts
 public import CFSG.LocalAnalysis.StandardType.ChevTwoMarking
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
-public import Certificates.Certificate8064
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
@@ -37,7 +36,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.LocalAnalysis.LargeEvenClassification.TopScalarLiftSquare
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
@@ -49,6 +47,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -71,7 +71,7 @@ theorem ext_u33_label {X : Type} [Group X] (hX : commutator X = ⊤)
   have hnab := exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance
   have : IsSimpleGroup ↥⁅adjointGroup .G2 (ZMod 2), adjointGroup .G2 (ZMod 2)⁆ :=
     φ.symm.isSimpleGroup
-  have hZ := center_eq_bot_of_isSimpleGroup_of_nonabelian (nonabelian_of_mulEquiv φ hnab)
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_noncomm_of_mulEquiv' φ hnab)
   let ψ : CFSG.Blueprint.DerivedCentralQuotient (adjointGroup .G2 (ZMod 2)) ≃*
       ↥⁅adjointGroup .G2 (ZMod 2), adjointGroup .G2 (ZMod 2)⁆ :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot

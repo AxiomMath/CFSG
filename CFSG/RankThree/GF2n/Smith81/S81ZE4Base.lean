@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81ZPts
 public import CFSG.RankThree.GF2n.Smith81.S81QM2
 public import CFSG.RankThree.GF2n.Smith81.S81QGraphAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -17,35 +20,6 @@ section Transport
 
 variable {𝔾 : Type*} [Group 𝔾] {E : Subgroup 𝔾}
 
-theorem mem_normalizer_map_subtype {H : Subgroup ↥E} {g : ↥E}
-    (hg : g ∈ Subgroup.normalizer (H : Set ↥E)) :
-    (g : 𝔾) ∈ Subgroup.normalizer ((H.map E.subtype : Subgroup 𝔾) : Set 𝔾) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g * y * g⁻¹, (hg y).1 hy, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have hy' : g⁻¹ * y * g ∈ H := (hg _).2 (by simpa [mul_assoc] using hy)
-    refine ⟨g⁻¹ * y * g, hy', ?_⟩
-    have hyx' : (y : 𝔾) = (g : 𝔾) * x * (g : 𝔾)⁻¹ := hyx
-    show (g : 𝔾)⁻¹ * (y : 𝔾) * (g : 𝔾) = x
-    rw [hyx']
-    group
-
-theorem mem_normalizer_of_map_subtype {H : Subgroup ↥E} {g : ↥E}
-    (hg : (g : 𝔾) ∈ Subgroup.normalizer ((H.map E.subtype : Subgroup 𝔾) : Set 𝔾)) :
-    g ∈ Subgroup.normalizer (H : Set ↥E) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  have h1 := hg (x : 𝔾)
-  have e1 : (x : 𝔾) ∈ (H.map E.subtype : Subgroup 𝔾) ↔ x ∈ H :=
-    Subgroup.mem_map_iff_mem E.subtype_injective
-  have e2 : (g : 𝔾) * (x : 𝔾) * (g : 𝔾)⁻¹ ∈ (H.map E.subtype : Subgroup 𝔾) ↔ g * x * g⁻¹ ∈ H :=
-    Subgroup.mem_map_iff_mem (f := E.subtype) (x := g * x * g⁻¹) E.subtype_injective
-  rw [← e1, ← e2]
-  exact h1
-
 end Transport
 
 section Fixed
@@ -53,23 +27,11 @@ section Fixed
 variable {K : Type} [Field K] [CharP K 2] {X : Type} [AddCommGroup X] [Module K X]
   {Γ : Type*} [Group Γ]
 
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup Γ} {t : Γ}
-    (ht : t ∈ Subgroup.normalizer (H : Set Γ)) :
-    H.map (MulAut.conj t).toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_normalizer_iff] at ht
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (ht y).1 hy
-  · intro hx
-    refine ⟨t⁻¹ * x * t, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    exact (ht _).2 (by simpa [mul_assoc] using hx)
-
 omit [CharP K 2] in
 theorem fixP_map_of_mem_normalizer [Finite K] (A : Γ →* (X ≃ₗ[K] X)) {H : Subgroup Γ} {t : Γ}
     (ht : t ∈ Subgroup.normalizer (H : Set Γ)) :
     (fixP A H).map (A t : X →ₗ[K] X) = fixP A H := by
-  rw [← fixP_map_conj, map_conj_eq_of_mem_normalizer ht]
+  rw [← fixP_map_conj, map_conj_eq_of_mem_normalizer' ht]
 
 omit [CharP K 2] in
 theorem fixP_map_of_mem [Finite K] (A : Γ →* (X ≃ₗ[K] X)) {H : Subgroup Γ} {u : Γ} (hu : u ∈ H) :
@@ -84,27 +46,12 @@ theorem fixP_map_of_mem [Finite K] (A : Γ →* (X ≃ₗ[K] X)) {H : Subgroup �
   · intro hv
     exact ⟨v, hv, hv u hu⟩
 
-theorem isElemAbelian_of_sq {H : Type*} [Group H] (A : Subgroup H) (hsq : ∀ a ∈ A, a ^ 2 = 1) :
-    IsElemAbelian 2 A := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, hsq⟩
-  have h1 : (a : H) * a = 1 := by rw [← pow_two]; exact hsq a a.2
-  have h2 : (b : H) * b = 1 := by rw [← pow_two]; exact hsq b b.2
-  have h3 : (a : H) * b * ((a : H) * b) = 1 := by rw [← pow_two]; exact hsq _ (mul_mem a.2 b.2)
-  apply Subtype.ext
-  show (a : H) * b = b * a
-  rw [eq_inv_of_mul_eq_one_left h3, mul_inv_rev, inv_eq_of_mul_eq_one_left h1,
-    inv_eq_of_mul_eq_one_left h2]
-
 end Fixed
 
 section Base
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {K : Type} [Field K] [Finite K] [CharP K 2] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ}
-
-theorem isPGroup_of_sq {H : Type*} [Group H] (A : Subgroup H) (hsq : ∀ a ∈ A, a ^ 2 = 1) :
-    IsPGroup 2 A := fun x =>
-  ⟨1, Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one, pow_one]; exact hsq x x.2)⟩
 
 theorem sq_of_map_subtype {𝔾 : Type*} [Group 𝔾] {E : Subgroup 𝔾} {H : Subgroup ↥E}
     (hsq : ∀ h ∈ H, h ^ 2 = 1) : ∀ a ∈ H.map E.subtype, a ^ 2 = 1 := by
@@ -153,7 +100,7 @@ theorem exists_base_E4
     rintro _ ⟨s, hs, rfl⟩
     exact hsqθ θ₀ hθ₀k s hs
   obtain ⟨g, hgE, hgU⟩ := exists_conj_le_posU0 (A := P₀.map (EAut0 K).subtype)
-    (Subgroup.map_subtype_le P₀) (isPGroup_of_sq _ hP₀sq)
+    (Subgroup.map_subtype_le P₀) (LocalAnalysis.GLTheoremA.kd_isPGroup_two _ hP₀sq)
   set g₁ : ↥(EAut0 K) := ⟨g, hgE⟩ with hg₁
   let θ₁ : Lgen M (LB M Q B) →* ↥(EAut0 K) := (MulAut.conj g₁).toMonoidHom.comp θ₀
   have hθ₁s : Function.Surjective θ₁ := (MulAut.conj g₁).surjective.comp hθ₀s
@@ -193,7 +140,7 @@ theorem exists_base_E4
   have hU''N : ∀ t : ↥(EAut0 K), (t : W K ≃ₗ[K] W K) ∈ T0 K →
       t ∈ Subgroup.normalizer (U'' : Set ↥(EAut0 K)) := by
     intro t ht
-    apply mem_normalizer_of_map_subtype (E := EAut0 K) (H := U'')
+    apply mem_normalizer_of_map_subtype (H := EAut0 K) (L := U'')
     rw [hU'', Subgroup.map_subgroupOf_eq_of_le (posU0_le_EAut0 (K := K))]
     exact hTnorm _ ht
   have hstabT : ∀ t : ↥(EAut0 K), (t : W K ≃ₗ[K] W K) ∈ T0 K →
@@ -223,12 +170,12 @@ theorem exists_base_E4
   have hT : ∀ t ∈ T0 K, t ∈ Subgroup.normalizer (P₁V : Set (W K ≃ₗ[K] W K)) := by
     intro t ht
     have htE : t ∈ EAut0 K := hT0E ht
-    exact mem_normalizer_map_subtype (hnorm ⟨t, htE⟩ (hstabT ⟨t, htE⟩ ht))
+    exact coe_mem_normalizer_map (hnorm ⟨t, htE⟩ (hstabT ⟨t, htE⟩ ht))
   have hU : ∀ u ∈ posU0 K, u ∈ Subgroup.normalizer (P₁V : Set (W K ≃ₗ[K] W K)) := by
     intro u hu
     have huE : u ∈ EAut0 K := posU0_le_EAut0 hu
     have hu'' : (⟨u, huE⟩ : ↥(EAut0 K)) ∈ U'' := Subgroup.mem_subgroupOf.2 hu
-    exact mem_normalizer_map_subtype (hnorm ⟨u, huE⟩ (hstabU _ hu''))
+    exact coe_mem_normalizer_map (hnorm ⟨u, huE⟩ (hstabU _ hu''))
   have hM2 := eq_rootRad0_or_rootRadν_of_torus hq hP₁VU (isElemAbelian_of_sq _ hP₁Vsq)
     hP₁Vcard hT hU
   have hP₁eq : ∀ R : Subgroup (W K ≃ₗ[K] W K), P₁V = R → P₁ = R.subgroupOf (EAut0 K) := by

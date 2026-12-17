@@ -111,7 +111,7 @@ theorem tE_step : ∀ k, 1 ≤ k → k < R2.cnt →
     compT Ly243.deg (Array.ofFn (n := k) fun i => tabT (unpack 243 8 (R2.T i.val)))[Tau.yEnum.2.1[k]!]!
       Ly243.txyTabs[Tau.yEnum.2.2[k]!]! = tabT (unpack 243 8 (R2.T k)) := by
   intro k hk1 hk
-  obtain ⟨-, hs, -, -⟩ := penumPt_specH (r2_pe k hk)
+  obtain ⟨-, hs, -, -⟩ := PEnum.penumPt_spec (r2_pe k hk)
   obtain ⟨hp, hl, he, -⟩ := hs (by omega)
   have ep : Tau.yEnum.2.1[k]! = parOf R2.PL k := by
     rw [yEnum_eq, hRec_snd, getElem!_pos _ k (by simp [hRec]; omega)]
@@ -246,7 +246,7 @@ theorem succ1 {k l : Nat} (hk : k < R1.cnt) (hl : l < 5) :
     r32 R1.POS (k * 5 + l) < R1.cnt ∧
       tabT (unpack 1080 11 (R1.T (r32 R1.POS (k * 5 + l)))) =
         compT 1080 (tabT (unpack 1080 11 (R1.T k))) Ly1080.txyTabs[l]! := by
-  obtain ⟨-, -, hp, -⟩ := penumPt_specH (r1_pe k hk)
+  obtain ⟨-, -, hp, -⟩ := PEnum.penumPt_spec (r1_pe k hk)
   obtain ⟨hq, he, -⟩ := hp l hl
   refine ⟨hq, ?_⟩
   rw [he, txy1080T hl]
@@ -258,7 +258,7 @@ theorem succ2 {k l : Nat} (hk : k < R2.cnt) (hl : l < 5) :
     r32 R2.POS (k * 5 + l) < R2.cnt ∧
       tabT (unpack 243 8 (R2.T (r32 R2.POS (k * 5 + l)))) =
         compT 243 (tabT (unpack 243 8 (R2.T k))) Ly243.txyTabs[l]! := by
-  obtain ⟨-, -, hp, -⟩ := penumPt_specH (r2_pe k hk)
+  obtain ⟨-, -, hp, -⟩ := PEnum.penumPt_spec (r2_pe k hk)
   obtain ⟨hq, he, -⟩ := hp l hl
   refine ⟨hq, ?_⟩
   rw [he, txy243T hl]

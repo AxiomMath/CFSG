@@ -18,17 +18,6 @@ namespace Proof1520
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_pCore_iff {Y : Subgroup G} {y : ↥Y} :
-    y ∈ CFSG.pCore 2 ↥Y ↔ (y : G) ∈ CFSG.Open.pCoreOf 2 Y := (CFSG.mem_openPCoreOf_iff y).symm
-
-theorem not_dvd_card_of_isPGroup_two {H : Type*} [Group H] [Finite H] (hH : IsPGroup 2 H)
-    {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card H := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hH
-  rw [hk]
-  intro hd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd))
-
 theorem not_le_normalizer_of_ctx (h1517 : Step1517R) (hKT : KS1521TorusCent)
     {A : Subgroup G} {c : G} {L Y : Subgroup G} (h : Sec15R G A c L)
     (hctx : Ctx1514 A (lB A) c L Y) {p : ℕ} {P : Subgroup G} (hP : Data1519 A (lB A) L p P) :
@@ -58,7 +47,7 @@ theorem not_le_normalizer_of_ctx (h1517 : Step1517R) (hKT : KS1521TorusCent)
       (hKY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))] at hy
     obtain ⟨k, hk, o, ho, hko⟩ := hy
     refine ⟨⟨k, hk⟩, ?_⟩
-    rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, mem_pCore_iff]
+    rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.H13.KGFFZ.mem_pCore_iff']
     simp only [Subgroup.coe_inclusion, Subgroup.coe_mul, Subgroup.coe_inv]
     rw [← hko]
     simpa using ho
@@ -69,17 +58,17 @@ theorem not_le_normalizer_of_ctx (h1517 : Step1517R) (hKT : KS1521TorusCent)
   have hker2 : IsPGroup 2 ↥φ.ker := by
     rw [hφ, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup.comap_of_injective _ (Subgroup.inclusion_injective hKY)
-  have hker : ¬ p ∣ Nat.card ↥φ.ker := not_dvd_card_of_isPGroup_two hker2 hp (by omega)
+  have hker : ¬ p ∣ Nat.card ↥φ.ker := LieType.CentralExt.not_dvd_card_of_isPGroup_two hker2 hp (by omega)
   have hfix := exists_centralizer_with_same_image_of_trivial_quotient_action
     p hp P K hPp hPK φ hker (fun g k => by
       rw [hφ, MonoidHom.comp_apply, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-        QuotientGroup.mk'_apply, QuotientGroup.eq, mem_pCore_iff]
+        QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.H13.KGFFZ.mem_pCore_iff']
       have h1 := (hcent g.2).2 ((k : G)⁻¹) (Y.inv_mem (hKY k.2))
       simp only [Subgroup.coe_inclusion, Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev,
         inv_inv] at h1 ⊢
       simpa [mul_assoc] using h1)
   have hCab := hKT ↥L m hm1 hisoL p hp hp3 (P.subgroupOf L)
-    (isElemAbelian_subgroupOf L hP.2.2.2.1)
+    (LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf L hP.2.2.2.1)
     (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPL).toEquiv, hP.2.2.2.2.1])
   have hcomm : ∀ a b : ↥K, (a : G) ∈ Subgroup.centralizer (P : Set G) →
       (b : G) ∈ Subgroup.centralizer (P : Set G) → (a : G) * b = b * a := by

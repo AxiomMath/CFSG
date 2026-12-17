@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisTransport
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -26,11 +30,11 @@ theorem cfAutPSL2Centralizer : HarrisLit.AutPSL2CentralizerInput := by
     have hv' := SylowShape.pushforward Φ hI hFA hFAany hv
     have hkK' : Φ k ∈ K.map Φ.toMonoidHom := Subgroup.mem_map_of_mem Φ.toMonoidHom hkK
     have hQC' : Q.map Φ.toMonoidHom ≤ centralizer {Φ k} := by
-      rw [← map_centralizer_singleton]
+      rw [← map_centralizer_singleton_eq]
       exact Subgroup.map_mono hQC
     have h := hH.card_le_of_centralizer hK' hT' hv' hkK' ((hFA k).mp hk)
       (Q := Q.map Φ.toMonoidHom) (Subgroup.map_mono hQK) (hQ.map _) hQC'
-    rwa [card_map_mulEquiv, ← hI, ← map_inf_mulEquiv, ← map_zpowers_mulEquiv,
+    rwa [card_map_mulEquiv, ← hI, ← map_equiv_inf, ← map_zpowers_mulEquiv,
       ← Subgroup.map_sup, card_map_mulEquiv] at h
 
 end CFSG.ComponentClassification.AutL2Facts

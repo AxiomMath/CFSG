@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.T2P52Done
 public import CFSG.GH74.GLS.Stage4.T2P51
 public import CFSG.GH74.GLS.Stage4.T2HOdd9
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -109,7 +110,7 @@ theorem t2_C_eq_C₁_nine
     have hc₂ := t2_odd_cent_K₂_nine hSet hRem ctx.Sctx hSet.card₂ hn₂ hodd hfS
     refine t2C_R_odd_trivial hSet hRem ctx f hfC' hodd ?_
     intro k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm k).1 hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm k).1 hk
     have e1 := hc₁ a ha
     have e2 := hc₂ b hb
     calc f * (a * b) = (f * a * f⁻¹) * (f * b * f⁻¹) * f := by group

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneIso
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmas
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageSplit
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -206,43 +207,11 @@ theorem iota₂_apply_mem (B : Matrix.SpecialLinearGroup (Fin 2) K) (r : ↥(U�
   rw [MonoidHom.comp_apply, MonoidHom.comp_apply, factorHom_apply_mem]
   simp [specialRho_apply]
 
-omit h hc hNc in
-theorem specialRho_inl_injective :
-    Function.Injective (specialRho.comp (MonoidHom.inl (Matrix.SpecialLinearGroup (Fin 2) K)
-      (Matrix.SpecialLinearGroup (Fin 2) K))) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  obtain ⟨c, -, h1, h2⟩ := (specialRho_eq_one_iff (A, 1)).mp hA
-  have hc1 : (c : K) = 1 := by
-    have := congrArg (fun g : GL (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h2
-    simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this.symm
-  have hc : c = 1 := Units.ext hc1
-  subst hc
-  have := congrArg (fun g : GL (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K)) h1
-  ext i j
-  simpa using congrFun (congrFun this i) j
-
-omit h hc hNc in
-theorem specialRho_inr_injective :
-    Function.Injective (specialRho.comp (MonoidHom.inr (Matrix.SpecialLinearGroup (Fin 2) K)
-      (Matrix.SpecialLinearGroup (Fin 2) K))) := by
-  rw [injective_iff_map_eq_one]
-  intro B hB
-  obtain ⟨c, -, h1, h2⟩ := (specialRho_eq_one_iff (1, B)).mp hB
-  have hc1 : (c : K) = 1 := by
-    have := congrArg (fun g : GL (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K) 0 0) h1
-    simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] using this.symm
-  have hc : c = 1 := Units.ext hc1
-  subst hc
-  have := congrArg (fun g : GL (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K)) h2
-  ext i j
-  simpa using congrFun (congrFun this i) j
-
 theorem iota₁_injective : Function.Injective (h.iota₁ hc hNc) :=
-  (h.factorHom_injective hc hNc).comp specialRho_inl_injective
+  (h.factorHom_injective hc hNc).comp LocalAnalysis.ComponentInitial.specialRho_inl_injective
 
 theorem iota₂_injective : Function.Injective (h.iota₂ hc hNc) :=
-  (h.factorHom_injective hc hNc).comp specialRho_inr_injective
+  (h.factorHom_injective hc hNc).comp LocalAnalysis.ComponentInitial.specialRho_inr_injective
 
 theorem iota_commute (A B : Matrix.SpecialLinearGroup (Fin 2) K) :
     h.iota₁ hc hNc A * h.iota₂ hc hNc B = h.iota₂ hc hNc B * h.iota₁ hc hNc A := by

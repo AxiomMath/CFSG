@@ -32,7 +32,7 @@ theorem repsAG_mem : ∀ r ∈ repsAG, r ∈ ruP := by
   intro r hr
   rcases List.mem_append.mp hr with hr | hr
   · obtain ⟨w, -, rfl⟩ := List.mem_map.mp hr
-    exact ruP.mul_mem (ruP.mul_mem (abG_mem w) ruA0_mem) (ruP.inv_mem (abG_mem w))
+    exact ruP.mul_mem (ruP.mul_mem (abG_mem w) EvenSporadicStandard.Induction.TMemRu.tmA0_mem) (ruP.inv_mem (abG_mem w))
   · obtain ⟨w, -, rfl⟩ := List.mem_map.mp hr
     exact abG_mem w
 

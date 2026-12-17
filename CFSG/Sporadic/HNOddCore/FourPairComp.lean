@@ -3,16 +3,8 @@ module
 public import CFSG.Sporadic.HNOddCore.FourPair
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIBasic
 public import CFSG.GroupTheory.SubnormalJoin
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2089
-public import Certificates.Certificate2091
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 
@@ -22,22 +14,12 @@ namespace CFSG.Sporadic.HNOddCore
 
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.LocalCores
 
-theorem jR_range_normal :
-    jR.range.Normal := by
-  refine ⟨fun n hn x => ?_⟩
-  obtain ⟨h, rfl⟩ := hn
-  rcases exists_jR_or x with ⟨g, rfl⟩ | ⟨g, rfl⟩
-  · exact ⟨g * h * g⁻¹, by rw [map_mul, map_mul, map_inv]⟩
-  · refine ⟨g * conjC h * g⁻¹, ?_⟩
-    rw [map_mul, map_mul, map_inv, ← cR_conj_jR, mul_inv_rev]
-    simp only [mul_assoc]
-
 abbrev C4J :
     Subgroup C4 := jR.range.subgroupOf C4
 
 theorem C4J_normal :
     C4J.Normal := by
-  have := jR_range_normal
+  have := CFSG.Sporadic.HNOddCore.range_jR_normal
   infer_instance
 
 theorem jR_comm_t4_iff
@@ -79,7 +61,7 @@ theorem not_isComponent_of_mulEquiv_normal {G M : Type*} [Group G] [Group M] {N 
   have h2 := isComponent_map_mulEquiv e hK
   apply hM ((K.map e.toMonoidHom).map N.subtype)
   exact ⟨isQuasisimple_of_mulEquiv (Subgroup.equivMapOfInjective _ _ N.subtype_injective) h2.1,
-    CFSG.GroupTheory.isSubnormal_map_subtype h2.2 hN.isSubnormal⟩
+    Subgroup.IsSubnormal.trans' h2.2 hN.isSubnormal⟩
 
 theorem cti_hn_four_pair_centralizer_has_no_components :
     (∀ K : Subgroup (Subgroup.centralizer {jR t4J} : Subgroup RH), ¬ CFSG.IsComponent K) ∧

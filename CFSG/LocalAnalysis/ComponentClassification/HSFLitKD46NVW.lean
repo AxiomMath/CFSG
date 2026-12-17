@@ -115,7 +115,7 @@ theorem exists_tCols (H : Hyp S R) {g : X} (hg : g ∈ R) {e f : Fin 2}
     ∃ p q a : Fin 2, ∀ i, I.μ ⟨g, I.R_le H hg⟩ (bas i) = tCols e f p q a i := by
   have hgN := H.le_normalizer hg
   have hgE := I.R_le H hg
-  have hz : g * S.z * g⁻¹ = S.z := conj_z_eq S hgN
+  have hz : g * S.z * g⁻¹ = S.z := conj_z_of_mem_normalizer S hgN
   have hk : ∃ a : Fin 2, g * I.ki * g⁻¹ = I.wV (a, 0, 0, 1) := by
     obtain ⟨w, hw⟩ := I.eq_wV (I.conj_wV_mem hgE (0, 0, 0, 1))
     have hkw : I.wV (0, 0, 0, 1) = I.ki := by simp [wV]
@@ -138,7 +138,7 @@ theorem exists_tCols (H : Hyp S R) {g : X} (hg : g ∈ R) {e f : Fin 2}
       rcases Fin.exists_fin_two.mp ⟨d, rfl⟩ with rfl | rfl
       · exfalso
         have hza : I.wV (a, 0, 0, 0) = S.z ^ (a : ℕ) := by simp [wV]
-        have hz' : g⁻¹ * S.z * g = S.z := by simpa using conj_z_eq S (inv_mem hgN)
+        have hz' : g⁻¹ * S.z * g = S.z := by simpa using conj_z_of_mem_normalizer S (inv_mem hgN)
         have hza' : g⁻¹ * S.z ^ (a : ℕ) * g = S.z ^ (a : ℕ) := by
           have : g⁻¹ * S.z ^ (a : ℕ) * g = (g⁻¹ * S.z * g) ^ (a : ℕ) := by
             rw [show g⁻¹ * S.z * g = MulAut.conj g⁻¹ S.z by simp, ← map_pow]
@@ -271,7 +271,7 @@ theorem exists_v (H : Hyp S R) : ∃ v ∈ R, v * t * v⁻¹ = t * I.ki ∧
       calc v₀ * S.x * I.yi * (v₀ * S.x)⁻¹ = v₀ * (S.x * I.yi * S.x⁻¹) * v₀⁻¹ := by group
         _ = (v₀ * S.z * v₀⁻¹) * (v₀ * I.yi * v₀⁻¹) := by rw [I.x_conj_yi]; group
         _ = I.yi := by
-            rw [hz', hy', ← mul_assoc, ← pow_two, z_sq S, one_mul]
+            rw [hz', hy', ← mul_assoc, ← pow_two, KD7.z_sq S, one_mul]
     · calc v₀ * S.x * I.ki * (v₀ * S.x)⁻¹ = v₀ * (S.x * I.ki * S.x⁻¹) * v₀⁻¹ := by group
         _ = I.ki := by rw [hxk]; simpa using hk
 
@@ -328,7 +328,7 @@ theorem caseI_of_realizes {g : X} {a b : Fin 2} (h : I.Realizes g a b 0) (hab : 
         _ = (d⁻¹ * S.z * d) * (d⁻¹ * I.yi * d) := by rw [hz, hy]; group
         _ = I.yi := by
             rw [hdzi, hdyi, mul_assoc, ← z_comm S I.yi_mem.1, ← mul_assoc, ← pow_two,
-              z_sq S, one_mul]
+              KD7.z_sq S, one_mul]
     · calc d⁻¹ * g * d * I.ki * (d⁻¹ * g * d)⁻¹ = d⁻¹ * (g * (d * I.ki * d⁻¹) * g⁻¹) * d := by
             group
         _ = I.ki := by rw [hdk, hk, hdki]

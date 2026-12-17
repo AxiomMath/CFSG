@@ -99,7 +99,7 @@ theorem comp_eq_of_extRoot_mem {p : ℕ} {μ : Fin τ.rank → ℤ} {x y : Optio
         rw [show -K.combo n = (-1 : ℤ) • K.combo n by rw [neg_one_smul]]
         rw [iform_smul_right]
         rw [hzero, mul_zero]
-    have hext_zero : K.extRoot x = 0 := eq_zero_of_iform_self hzero_self
+    have hext_zero : K.extRoot x = 0 := StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero hzero_self
     exfalso
     exact (K.isRoot_extRoot x).ne_zero hext_zero
 
@@ -184,7 +184,7 @@ theorem rootsOf_comp_eq_span (hK : K.Facts) {p : ℕ} (hp : 0 < p) {μ : Fin τ.
           rw [show -K.combo n₁ = (-1 : ℤ) • K.combo n₁ by rw [neg_one_smul]]
           rw [iform_smul_right]
           rw [hzero_v, mul_zero]
-      have hv_zero : v = 0 := eq_zero_of_iform_self hzero_self
+      have hv_zero : v = 0 := StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero hzero_self
       exact hv.ne_zero hv_zero
 
 section Classes

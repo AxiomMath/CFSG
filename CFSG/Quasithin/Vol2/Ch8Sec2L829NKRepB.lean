@@ -26,7 +26,7 @@ theorem nk_adj_fixed_le {U : Type} [AddCommGroup U] [Module (ZMod 2) U] [Finite 
       (ttSL : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
     have : (ttGS : VS →ₗ[ZMod 2] VS) = Matrix.toLin' (ttSL : Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
       rfl
-    rw [this, LinearMap.toMatrix'_toLin']
+    rw [this, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   rw [← card_comm_tt, ← Fintype.card_coe, ← Nat.card_eq_fintype_card]
   refine Nat.card_le_card_of_injective (fun u => ⟨LinearMap.toMatrix'
     ((f u.1 : traceZeroEnd VS) : Module.End (ZMod 2) VS), ?_⟩) ?_

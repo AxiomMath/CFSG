@@ -745,7 +745,7 @@ public theorem lemma9_maximal_abelian_contains_frattini
           rw [← hADmap, hADtop, htopmap]
         exact hAD.ne hAeqD
       have hPhiD_not_le_Asq : ¬ PhiD ≤ Asq := by
-        obtain ⟨b, hbB, hbA⟩ := IsConcreteLE.not_le_iff_exists.mp hB_not_le
+        obtain ⟨b, hbB, hbA⟩ := not_le_iff_exists_mem_notMem.mp hB_not_le
         have hbD : b ∈ D := by
           rw [hD_eq]
           exact (le_sup_right : B ≤ A ⊔ B) hbB

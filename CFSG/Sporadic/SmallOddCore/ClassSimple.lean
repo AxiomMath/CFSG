@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutionsBase
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -19,16 +21,12 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 @[expose] def commAll (n : Nat) (gs : Array Tab) (t : Tab) : Bool :=
   allBelow gs.size fun i => comp n t gs[i]! == comp n gs[i]! t
 
-theorem getElem!_map_eq {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (A : Array α)
-    {l : ℕ} (hl : l < A.size) : (A.map f)[l]! = f A[l]! := by
-  rw [getElem!_pos _ l (by simpa using hl), Array.getElem_map, ← getElem!_pos A l hl]
-
 theorem cover_of_coverAllOK {T : Array Tab} {O : Array Enum} (h : coverAllOK T O = true) :
     ∀ k < T.size, ∃ l < O.size, found (indexOf O[l]!.tabs) O[l]!.tabs T[k]! = true := by
   intro k hk
-  simp only [coverAllOK, allBelow_eq_true, anyBelow_eq_true] at h
+  simp only [coverAllOK, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff] at h
   obtain ⟨l, hl, hf⟩ := h k hk
-  rw [getElem!_map_eq _ _ hl] at hf
+  rw [getElem!_map_of_lt _ _ hl] at hf
   exact ⟨l, hl, hf⟩
 
 theorem tabRep_wordTabS {m : ℕ} {gs : Array Tab} {f : ℕ → Equiv.Perm (Fin m)}
@@ -202,7 +200,7 @@ theorem commAll_iff {n : ℕ} {gs : Array Tab} {f : ℕ → Equiv.Perm (Fin n)}
     (ht : TabRep t g) :
     commAll n gs t = true ↔
       g ∈ Subgroup.centralizer (genGroup n gs f : Set (Equiv.Perm (Fin n))) := by
-  rw [commAll, allBelow_eq_true, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
+  rw [commAll, KS.BfsReplay.allBelow_iff, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
   constructor
   · rintro h _ ⟨j, hj, rfl⟩
     exact ((ht.comp (hgs j hj)).beq_iff ((hgs j hj).comp ht)).1 (h j hj) |>.symm

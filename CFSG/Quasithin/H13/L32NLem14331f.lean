@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14331d
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -9,17 +14,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 
 namespace L14331
-
-theorem perm3_sq_of_two_pow {σ : Equiv.Perm (Fin 3)} {k : ℕ} (h : σ ^ (2 ^ k) = 1) :
-    σ ^ 2 = 1 := by
-  have key : ∀ σ : Equiv.Perm (Fin 3), σ ^ 2 = 1 ∨ (σ ^ 3 = 1 ∧ σ ≠ 1) := by decide
-  rcases key σ with h2 | ⟨h3, h1⟩
-  · exact h2
-  · exfalso
-    have ho : orderOf σ = 3 := orderOf_eq_prime h3 h1
-    have hd : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-    rw [ho] at hd
-    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd) (by norm_num)
 
 theorem eq_bot_of_normal_isPGroup_perm3 {K : Subgroup (Equiv.Perm (Fin 3))} (hKn : K.Normal)
     (hK2 : IsPGroup 2 K) : K = ⊥ := by
@@ -133,8 +127,8 @@ theorem mem_of_pow_mem_of_coprime {K : Subgroup G} {t : G} {m : ℕ}
 theorem mem_of_odd_of_mem_sup {K T : Subgroup G} (hT : IsPGroup 2 T)
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ T) {m : ℕ} (hm : Odd m)
     (hxm : x ^ m = 1) : x ∈ K := by
-  obtain ⟨k, hk, t, ht, rfl⟩ := L14328.exists_mul_of_mem_sup hTK hx
-  have h1 := L32NSet14.pow_mul_inv_mem hk (hTK ht) m
+  obtain ⟨k, hk, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTK hx
+  have h1 := mul_pow_mul_inv_mem hk (hTK ht) m
   rw [hxm, one_mul] at h1
   have htm : t ^ m ∈ K := by simpa using K.inv_mem h1
   obtain ⟨j, hj⟩ := hT ⟨t, ht⟩
@@ -142,16 +136,6 @@ theorem mem_of_odd_of_mem_sup {K T : Subgroup G} (hT : IsPGroup 2 T)
   have hcop : Nat.Coprime m (orderOf t) := Nat.Coprime.coprime_dvd_right
     (orderOf_dvd_of_pow_eq_one hj') (Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hm))
   exact K.mul_mem hk (mem_of_pow_mem_of_coprime hcop htm)
-
-theorem eq_one_or_eq_of_card_two {W : Type*} [Group W] {A : Subgroup W} (hA : Nat.card A = 2)
-    {t x : W} (ht : t ∈ A) (ht1 : t ≠ 1) (hx : x ∈ A) : x = 1 ∨ x = t := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (⟨1, A.one_mem⟩ : A)).mp hA
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · right
-    have h1 := hy ⟨x, hx⟩ (fun h => hx1 (congrArg Subtype.val h))
-    have h2 := hy ⟨t, ht⟩ (fun h => ht1 (congrArg Subtype.val h))
-    exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem exists_two_pow_of_odd {W : Type*} [Group W] [Finite W] {S : Subgroup W}
     (h : ∀ s ∈ S, Odd (orderOf s) → s = 1) {s : W} (hs : s ∈ S) : ∃ n : ℕ, s ^ 2 ^ n = 1 := by
@@ -287,7 +271,7 @@ theorem caseI_img_kA (X : CaseI T L V g D e) :
     have hZ2 : ∀ x ∈ CFSG.conjugate (centerOf (fsuU T V)) g,
         ∀ hxN : x ∈ Subgroup.normalizer (fsuU T V : Set G),
         D.ρ ⟨x, hxN⟩ = 1 ∨ D.ρ ⟨x, hxN⟩ = D.ρ ⟨l⁻¹ * e * l, haN⟩ := fun x hx hxN =>
-      eq_one_or_eq_of_card_two h2 (L128A.HatU.rho_mem_img D ha.1 haN) (C.caseI_rho_ne D X)
+      eq_one_or_eq_of_mem_of_card_eq_two h2 (L128A.HatU.rho_mem_img D ha.1 haN) (C.caseI_rho_ne D X)
         (L128A.HatU.rho_mem_img D hx hxN)
     have hK'S : conjClosure (CFSG.conjugate (centerOf (fsuU T V)) g) (l32nH T V) ≤ S := by
       refine conjClosure_le fun h hh x hx => ?_

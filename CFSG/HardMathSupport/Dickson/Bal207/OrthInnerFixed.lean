@@ -92,7 +92,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
@@ -106,6 +105,7 @@ import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -238,16 +238,6 @@ private theorem nq_of_data {n : ℕ} {G : Type} [Group G] (h : FixData n G) : Fi
   rw [hZ, Subgroup.mem_bot] at hxG
   exact Subgroup.mem_bot.2 (Subtype.ext hxG)
 
-private theorem center_eq_bot_of_simple {G : Type} [Group G] [IsSimpleGroup G]
-    (hq : CFSG.IsQuasisimple G) : Subgroup.center G = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)).resolve_right
-    fun h => ?_
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  have h1 : ∀ z : G ⧸ Subgroup.center G, z = 1 := fun z => by
-    induction z using QuotientGroup.induction_on with
-    | H x => exact (QuotientGroup.eq_one_iff x).2 (by rw [h]; exact Subgroup.mem_top x)
-  exact hab (by rw [h1 a, h1 b])
-
 section Cases
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {W : Type} [AddCommGroup W] [Module F W]
@@ -267,7 +257,7 @@ private theorem sl_two_part (hF8 : Nat.card F = 8) (n : ℕ) {N : Type} [Group N
     Subgroup.center N = ⊥ ∧ ∃ i : TauCeti.ValidLieTypeIndex, OrthFixedIdx n i.1 ∧
       Nonempty ((N ⧸ Subgroup.center N) ≃* (TauCeti.CFSGIndex.lie i).Group) := by
   refine ⟨?_, ?_⟩
-  · rw [← Subgroup.map_center_eq ψ, CFSG.RankThree.PartOne.K1214.center_SL2_eq_bot,
+  · rw [← Subgroup.map_center_eq ψ, center_SL2_eq_bot',
       Subgroup.map_bot]
   · obtain ⟨i, hi, ⟨eL⟩⟩ := exists_lie_A_one hF8 n
     exact ⟨i, hi, ⟨(QuotientGroup.congr _ _ ψ.symm (Subgroup.map_center_eq _)).trans eL⟩⟩
@@ -371,7 +361,7 @@ private theorem six_minus (hF : Nat.card F = 2 ∨ Nat.card F = 8)
   have hq : CFSG.IsQuasisimple ↥(orthDerived R) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e5 hSq
   obtain ⟨i, hi, ⟨eL⟩⟩ := exists_lie_twistedA_three hNat (exp_cases hF hcard) hn
-  exact ⟨hq, center_eq_bot_of_simple hq, i, hi,
+  exact ⟨hq, EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hq, i, hi,
     ⟨(QuotientGroup.congr _ _ e5.symm (Subgroup.map_center_eq _)).trans eL⟩⟩
 
 open CFSG.GroupTheory.WeirSylow CFSG.LieType.Universal.Spin

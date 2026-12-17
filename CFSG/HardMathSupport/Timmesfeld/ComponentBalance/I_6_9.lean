@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 public import CFSG.LocalAnalysis.GLTheoremB.UniqInputs
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Elem
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -16,7 +18,7 @@ theorem mem_of_mem_centralizer_orderOf_eq_prime {X : Type*} [Group X] {p : ℕ}
   have hxp : x ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one x
   have hc : ∀ b ∈ B, ∀ k ∈ Subgroup.zpowers x, b * k = k * b :=
     GL83.CompFam.zpowers_commute fun b hb => Subgroup.mem_centralizer_iff.1 hx b hb
-  have hE := GL83.PiGen.isElemAbelian_sup hB.2.1 (GL83.PiGen.isElemAbelian_zpowers hxp) hc
+  have hE := IsElemAbelian.sup_of_commute hB.2.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) hc
   have hEB := hB.2.2 _ (le_top) hE le_sup_left
   rw [← hEB]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)

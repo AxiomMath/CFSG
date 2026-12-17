@@ -14,6 +14,10 @@ public import CFSG.RankThree.PartTwo.Sec14.Item143DescProofFix
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148DTwoPair
 public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec6.BThreeFromLBalance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -30,7 +34,7 @@ theorem map_conj_mem_lbMembers_of_mem_normalizer {A : Subgroup G} {a g : G}
     {K : Subgroup G} (hK : K ∈ lbMembers A a) :
     K.map (MulAut.conj g).toMonoidHom ∈ lbMembers A a := by
   obtain ⟨hKa, D, b, d, Lb, hD, haD, hc, hDK⟩ := hK
-  refine ⟨Sec6.map_conj_mem_thetaComponentsAt hga hKa, D.map (MulAut.conj g).toMonoidHom,
+  refine ⟨Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hga hKa, D.map (MulAut.conj g).toMonoidHom,
     MulAut.conj g b, MulAut.conj g d, Lb.map (MulAut.conj g).toMonoidHom, hD.map_conj hgA, ?_, ?_,
     ?_⟩
   · have hag : (MulAut.conj g) a = a := by
@@ -47,8 +51,8 @@ theorem inf_normalizer_le_normalizer_sup_sSup {A : Subgroup G} {a : G} :
       ((pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ sSup (lbMembers A a) :
         Subgroup G) : Set G) := by
   rintro g ⟨hga, hgA⟩
-  refine Desc143X.mem_normalizer_sup (le_normalizer_pPrimeCoreOf 3 _ hga) ?_
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_sup_of_mem (le_normalizer_pPrimeCoreOf 3 _ hga) ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hle : (sSup (lbMembers A a)).map (MulAut.conj g).toMonoidHom ≤ sSup (lbMembers A a) := by
     rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun K hK y hy => ?_
@@ -62,8 +66,8 @@ theorem le_normalizer_sup_sSup_of {A : Subgroup G} {a : G}
       ((pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ sSup (lbMembers A a) :
         Subgroup G) : Set G) := by
   intro g hg
-  refine Desc143X.mem_normalizer_sup (le_normalizer_pPrimeCoreOf 3 _ hg) ?_
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_sup_of_mem (le_normalizer_pPrimeCoreOf 3 _ hg) ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have hle : (sSup (lbMembers A a)).map (MulAut.conj g).toMonoidHom ≤ sSup (lbMembers A a) := by
     rw [Subgroup.map_le_iff_le_comap]
     refine sSup_le fun K hK y hy => ?_
@@ -87,7 +91,7 @@ theorem map_mem_lbMembers_or_single (h134 : Item134) {A L : Subgroup G} {c a : G
   have hKX' := hKX
   obtain ⟨hK, D, b, d, Lb, hD, haD, hc, hDK⟩ := hKX'
   have hne : K' ≠ K := fun heq => hK'X (heq ▸ hKX)
-  have hK' : K' ∈ thetaComponentsAt 3 a := Sec6.map_conj_mem_thetaComponentsAt hg hK
+  have hK' : K' ∈ thetaComponentsAt 3 a := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hK
   have hKC : K ≤ Subgroup.centralizer ({a} : Set G) := le_centralizer_of_mem_thetaComponentsAt hK
   by_cases htwo : ∃ K₁ ∈ lbMembers A a, K₁ ≠ K
   ·
@@ -170,7 +174,7 @@ theorem step143HJDescTwoQ_of (h425 : Sec4.Item4_25Fix) (h134 : Item134) (h48 : S
       have hθO : inSubgroup (aschbacherSolvableCore 3) K ≤
           pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) := by
         rw [Sec6.theta_eq_inf_of_mem_thetaComponentsAt hKa]
-        exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
+        exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
       have hmem := sup_pPrimeCoreOf_mem_scriptQ (LB := lB A) hA hS.maximal_isElemAbelian ha
       exact hθO.trans (le_sup_left.trans (le_delta hmem.1 hmem.2))
     · exact le_delta_of_on hON h134 h48 hS ha ha1 hΩ hD haD hc' (hI D b' d' L' hD haD hc') h12

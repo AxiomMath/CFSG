@@ -36,7 +36,7 @@ theorem IsGomiChevTwo.quotient_center [Finite X] (h : IsGomiChevTwo X) :
       have hQp : IsPGroup 2 (X ⧸ center X) := htop.of_equiv Subgroup.topEquiv
       have : Group.IsNilpotent (X ⧸ center X) := hQp.isNilpotent
       exact Group.IsNilpotent.center_ne_bot (X ⧸ center X) hZ
-  · exact CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevTwo_of_mulEquiv eZ.symm hC
+  · exact AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr eZ.symm hC
 
 end Quotient
 
@@ -74,22 +74,6 @@ theorem nonempty_mulEquiv_quotient_center_map_mk' {L Z : Subgroup G} [Z.Normal]
   have hZbar : center (↥(L.map (QuotientGroup.mk' Z))) = ⊥ := by
     rw [← Subgroup.map_center_eq e.symm, hZ, Subgroup.map_bot]
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hZbar).trans QuotientGroup.quotientBot).trans e⟩
-
-theorem map_conj_inf_centralizer_eq_bot {L : Subgroup G}
-    (hZ : L ⊓ centralizer (L : Set G) = ⊥) (g : G) :
-    L.map (MulAut.conj g).toMonoidHom ⊓
-      centralizer (L.map (MulAut.conj g).toMonoidHom : Set G) = ⊥ := by
-  refine eq_bot_iff.mpr fun z hz => ?_
-  obtain ⟨⟨y, hy, rfl⟩, hzc⟩ := mem_inf.mp hz
-  have hyc : y ∈ L ⊓ centralizer (L : Set G) := by
-    refine mem_inf.mpr ⟨hy, mem_centralizer_iff.mpr fun w hw => ?_⟩
-    have h1 : g * w * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * w * g⁻¹) :=
-      mem_centralizer_iff.mp hzc _ ⟨w, hw, rfl⟩
-    calc w * y = g⁻¹ * (g * w * g⁻¹ * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * y * g⁻¹ * (g * w * g⁻¹)) * g := by rw [h1]
-      _ = y * w := by group
-  rw [hZ, mem_bot] at hyc
-  simp [hyc]
 
 end Map
 

@@ -56,18 +56,6 @@ section Rho
 variable {X : Type} [Group X] {A : Subgroup X} {n : ℕ} (e : A ≃* alternatingGroup (Fin n))
   (hn : 8 ≤ n)
 
-theorem rho_conj_apply {x : X} (hx : x ∈ normalizer (A : Set X)) (a b : A)
-    (hab : (b : X) = x * a * x⁻¹) :
-    rho e hn ⟨x, hx⟩ * (e a : Equiv.Perm (Fin n)) * (rho e hn ⟨x, hx⟩)⁻¹ =
-      (e b : Equiv.Perm (Fin n)) := by
-  have h1 := rho_conj e hn ⟨x, hx⟩ (e a)
-  have h2 : (⟨x * ((e.symm (e a) : A) : X) * x⁻¹,
-      (mem_normalizer_iff.mp hx _).mp (e.symm (e a)).2⟩ : A) = b := by
-    apply Subtype.ext
-    simp [hab]
-  rw [h2] at h1
-  exact h1
-
 theorem mem_normalizer_corr {T : Subgroup (Equiv.Perm (Fin n))} {c : X}
     (hc : c ∈ normalizer (A : Set X))
     (hT : rho e hn ⟨c, hc⟩ ∈ normalizer (T : Set (Equiv.Perm (Fin n)))) :
@@ -79,14 +67,14 @@ theorem mem_normalizer_corr {T : Subgroup (Equiv.Perm (Fin n))} {c : X}
     obtain ⟨hxA, hxT⟩ := mem_corr.1 hx
     have hcx : c * x * c⁻¹ ∈ A := (mem_normalizer_iff.1 hc x).1 hxA
     refine mem_corr.2 ⟨hcx, ?_⟩
-    have h1 := rho_conj_apply e hn hc ⟨x, hxA⟩ ⟨c * x * c⁻¹, hcx⟩ rfl
+    have h1 := AltStdSmall4.rho_conj_eq e hn hc ⟨x, hxA⟩ ⟨c * x * c⁻¹, hcx⟩ rfl
     rw [← h1]
     exact (mem_normalizer_iff.1 hT _).1 hxT
   · intro hx
     obtain ⟨hcx, hxT⟩ := mem_corr.1 hx
     have hxA : x ∈ A := (mem_normalizer_iff.1 hc x).2 hcx
     refine mem_corr.2 ⟨hxA, ?_⟩
-    have h1 := rho_conj_apply e hn hc ⟨x, hxA⟩ ⟨c * x * c⁻¹, hcx⟩ rfl
+    have h1 := AltStdSmall4.rho_conj_eq e hn hc ⟨x, hxA⟩ ⟨c * x * c⁻¹, hcx⟩ rfl
     rw [← h1] at hxT
     exact (mem_normalizer_iff.1 hT _).2 hxT
 
@@ -106,7 +94,7 @@ theorem rho_mem_centralizer {T : Subgroup (Equiv.Perm (Fin n))}
   have hab : (a₀ : X) = c * a₀ * c⁻¹ := by
     rw [eq_mul_inv_iff_mul_eq]
     exact hcomm
-  have h1 := rho_conj_apply e hn hc a₀ a₀ hab
+  have h1 := AltStdSmall4.rho_conj_eq e hn hc a₀ a₀ hab
   rw [hea₀] at h1
   have h2 : rho e hn ⟨c, hc⟩ * g = g * rho e hn ⟨c, hc⟩ := by
     have h3 : rho e hn ⟨c, hc⟩ * g * (rho e hn ⟨c, hc⟩)⁻¹ = g := h1

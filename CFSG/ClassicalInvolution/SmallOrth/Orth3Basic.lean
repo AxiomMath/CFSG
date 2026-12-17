@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallOrth.Scalar
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_smul_eq_of_commute_eichler (h2 : (2 : K) ≠ 0) (hQ : (polarBilin
     have := congrArg (fun m => m x) (hcomm P.e a P.Q_e hea)
     exact this
   have hga : g a = a - (2 * Q a) • P.e := by
-    rw [hgx, polar_comm Q a P.e, hea, polar_self_eq_two_mul]
+    rw [hgx, polar_comm Q a P.e, hea, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     module
   have he : P.e = (-(2 * Q a)⁻¹) • (g a - a) := by
     rw [hga, show a - (2 * Q a) • P.e - a = (-(2 * Q a)) • P.e by module, smul_smul]
@@ -48,7 +49,7 @@ theorem exists_smul_eq_of_commute_eichler (h2 : (2 : K) ≠ 0) (hQ : (polarBilin
       P.polar_ee]
     ring
   have hpa : polar Q (ν P.e) a = α * (2 * Q a) := by
-    rw [hνe', polar_add_left, polar_smul_left_eq, polar_smul_left_eq, polar_self_eq_two_mul,
+    rw [hνe', polar_add_left, polar_smul_left_eq, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       hea]
     ring
   have h3 : polar Q (ν P.e) a • P.e = 0 := by

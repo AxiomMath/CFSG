@@ -104,17 +104,6 @@ theorem le_centralizer_of_isUniqueInvolution {G : Type*} [Group G] {K : Subgroup
   · calc w * z = w * z * w⁻¹ * w := by group
       _ = z * w := by rw [h]
 
-theorem not_isSolvable_of_mem {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
-    {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
-    (hz : IsUniqueInvolution K z) : ¬ Group.IsSolvable ↥K := by
-  intro hsolv
-  obtain ⟨z', hz'⟩ := hΩ.classical K hK
-  have hperf : Group.IsPerfect ↥K := hz'.perfect
-  have hnt : Nontrivial ↥K := ⟨⟨⟨z, hz.mem⟩, 1, fun h => hz.ne_one (congrArg Subtype.val h)⟩⟩
-  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (G := ↥K)
-  rw [hperf.commutator_eq_top] at hlt
-  exact lt_irrefl _ hlt
-
 @[expose] def E18_endC (p f : ℕ) [Fact p.Prime] : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (Ω : Set (Subgroup G)) (K : Subgroup G) (S : Sylow 2 G)
     (R W H : Subgroup G), MinCex p f Ω K S R W H →

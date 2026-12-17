@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.AUTSL.L4Parabolic
 public import CFSG.RankThree.PartOne.AUTSL.Narrow
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -115,7 +116,7 @@ theorem l4_of_equiv (e : X ≃* SpecialLinearGroup (Fin 4) K) [Finite X]
 
 theorem kf1511BTEL4_holds : KF1511BTEL4 := by
   intro X _ _ f hmodel S _ hS2 _ _ hsyl E hE _ B hBE hBN hBcard α _ hαB hα3 hα1 Q _ _ ρ _ _ hρB
-  obtain ⟨K, hF, hFin, hcard, ⟨e₀⟩⟩ := exists_projectiveSL_equiv_of_lieModel hmodel
+  obtain ⟨K, hF, hFin, hcard, ⟨e₀⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
   have hchar : CharP K 2 := by
     have : Fintype K := Fintype.ofFinite K
     obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)

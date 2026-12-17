@@ -43,7 +43,6 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
@@ -53,7 +52,6 @@ import CFSG.Goldschmidt.Steps.G37Transport
 import CFSG.HardMathSupport.Solomon.Coordinator.I23_26Comp
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsAlt
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsHatSixCore
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacD
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacF4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
@@ -67,8 +65,9 @@ import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
-import Certificates.Certificate10050
 import Certificates.Certificate8117
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 

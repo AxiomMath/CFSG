@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.StationaryOddLocalization
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -13,19 +14,9 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem sup_eq_of_mul_eq {H O C : Subgroup G} (hOH : O ≤ H) (hCH : C ≤ H)
-    (h : (O : Set G) * (C : Set G) = H) : O ⊔ C = H := by
-  apply le_antisymm (sup_le hOH hCH)
-  intro g hg
-  have hg' : g ∈ (O : Set G) * (C : Set G) := by
-    rw [h]
-    exact hg
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hg'
-  exact Subgroup.mul_mem_sup ha hb
-
 theorem ambientOddCore_eq_pPrimeCore (H : Subgroup G) :
     ambientOddCore H = (CFSG.pPrimeCore 2 H).map H.subtype := by
-  rw [ambientOddCore, original_oddCore_eq_twoPrimeCore]
+  rw [ambientOddCore, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
 
 theorem stationary_normalizer_factorizations_force_local_prime_centralization [Finite G]
     (T : Subgroup G) [IsKleinFour T] (x y : G) (hxT : x ∈ T) (hyT : y ∈ T)

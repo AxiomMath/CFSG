@@ -9,7 +9,7 @@ public section
 namespace CFSG.KC.J4FixCE
 
 open CFSG.KC.J4Q (vecJ)
-open CFSG.KC.J4FixC (nth notK bAnd_eq notK_eq)
+open CFSG.KC.J4FixC (nth notK notK_eq)
 
 theorem fixAllJ_spec {rm M : Nat} {L : List Nat} (h : fixAllJ rm M L = true) :
     ∀ p ∈ L, p < 2 ^ 112 ∧ vecJ rm p M = p := by
@@ -18,7 +18,7 @@ theorem fixAllJ_spec {rm M : Nat} {L : List Nat} (h : fixAllJ rm M L = true) :
   | cons q t ih =>
     change bAnd(Nat.blt q (Nat.pow 2 112), bAnd(Nat.beq (vecJ rm q M) q, fixAllJ rm M t)) = true
       at h
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
     intro p hp
     rcases List.mem_cons.1 hp with rfl | hp
     · exact ⟨Nat.le_of_ble_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1⟩
@@ -30,7 +30,7 @@ theorem nodupK_spec {L : List Nat} (h : nodupK L = true) : L.Nodup := by
   | cons p t ih =>
     change bAnd(List.rec (motive := fun _ => Bool) true
       (fun q _ ih' => bAnd(notK (Nat.beq p q), ih')) t, nodupK t) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [C690.gcBA, Bool.and_eq_true] at h
     refine List.nodup_cons.2 ⟨fun hp => ?_, ih h.2⟩
     have h1 := h.1
     clear h ih
@@ -38,7 +38,7 @@ theorem nodupK_spec {L : List Nat} (h : nodupK L = true) : L.Nodup := by
     | nil => simp at hp
     | cons q t ih2 =>
       change bAnd(notK (Nat.beq p q), _) = true at h1
-      rw [bAnd_eq, Bool.and_eq_true, notK_eq, Bool.not_eq_true'] at h1
+      rw [C690.gcBA, Bool.and_eq_true, notK_eq, Bool.not_eq_true'] at h1
       rcases List.mem_cons.1 hp with rfl | hp
       · rw [Nat.beq_refl] at h1
         exact Bool.noConfusion h1.1
@@ -63,7 +63,7 @@ theorem treeAt_spec {rm : Nat} {GM PT : List Nat} {PAR : List (Nat × Nat)} {i :
   obtain ⟨p, g⟩ := q
   change bAnd(Nat.blt p i, bAnd(Nat.blt g 2, bAnd(eqB (Nat.blt p 77) (Nat.blt i 77),
     Nat.beq (vecJ rm (nth 0 PT p) (nth 0 GM g)) (nth 0 PT i)))) = true at h
-  rw [bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [C690.gcBA, C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   have e3 := eqB_spec h3
   refine ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, ?_, Nat.eq_of_beq_eq_true h4⟩

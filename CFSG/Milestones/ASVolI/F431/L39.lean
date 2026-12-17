@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F431.Odd
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Quasithin.Vol2.KGNatSL3Point
 
 public section
 
@@ -167,8 +168,8 @@ theorem burnsideF4m_F_4_39_K {K' : Type} [Group K'] [Finite K']
   have hmapZ : ∀ (P : Subgroup E) (N : Subgroup K'), P.map θ.toMonoidHom = N →
       θ u ∈ centerOf (perfectCore N) → (u : E) ∈ centerOf (perfectCore P) := by
     intro P N hPN hmem
-    rw [← hPN, G2.OutK.perfectCore_map_inj θ.toMonoidHom θ.injective,
-      G2.OutK.centerOf_map_inj θ.toMonoidHom θ.injective] at hmem
+    rw [← hPN, H13.F431.perfectCore_map_of_injective θ.toMonoidHom θ.injective,
+      burnsideB46_centerOf_map θ.toMonoidHom θ.injective] at hmem
     obtain ⟨e, he, hee⟩ := Subgroup.mem_map.mp hmem
     have : e = (u : E) := θ.injective hee
     rw [← this]

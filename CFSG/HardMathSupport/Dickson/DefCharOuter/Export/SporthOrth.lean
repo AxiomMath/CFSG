@@ -15,7 +15,7 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Timmesfeld.ComponentBalance CFSG.LocalAnalysis.GLTheoremA
   CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv)
 open CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
@@ -60,7 +60,7 @@ theorem outerCentData_of_fieldAutT (S : SubfieldSetup k Q₀ Q σ p)
     rw [← hfixJ]
     exact (mem_fixingSubgroup_iff _).mpr fun t ht => by simpa using hw t ht
   exact OuterCentData.of_fieldType_of_fix_eq S.hp hap hout hZ hfix' hJN hJnorm inferInstance hsimp
-    hnab (isChevSimple_of_mulEquiv (inclEquiv k S.hext hd) hchev)
+    hnab (I141F.isChevSimple_congr' (inclEquiv k S.hext hd) hchev)
     (by rw [← Nat.card_congr (inclEquiv k S.hext hd).toEquiv]; exact hdvd)
     (fun h => hL27 (isLTwoTwentySeven_of_mulEquiv (inclEquiv k S.hext hd).symm h)) hfix
 
@@ -98,31 +98,6 @@ end Field
 section Gates
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {f p : ℕ}
-
-omit [Finite K] in
-theorem mem_E_of_pow_eq_one_of_three_lt (hg : OrthogonalGates Q f) (hp : p.Prime) (hp3 : 3 < p)
-    {β : MulAut (matrixProjectiveDerived Q)} (hβp : β ^ p = 1) : β ∈ matrixProjectiveImage Q := by
-  have hpg : IsPGroup p (Subgroup.zpowers β) := by
-    intro g
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-    refine ⟨1, Subtype.ext ?_⟩
-    rw [pow_one, Subgroup.coe_pow, ← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
-      zpow_natCast, hβp, one_zpow]
-    rfl
-  have hK0 := hg.2.2.2.2.2.2.1 p hp hp3 _ hpg
-  have h1 : β ∈ projectivePointFamilyAut Q := hg.2.2.2.2.1 (hK0 (Subgroup.mem_zpowers β))
-  rw [hg.2.2.2.2.2.1] at h1
-  exact h1
-
-theorem exists_conj_of_mem_D_of_pow_eq_one (hg : OrthogonalGates Q f) (hp : p.Prime)
-    (hp2 : p ≠ 2) {β : MulAut (matrixProjectiveDerived Q)}
-    (hβD : β ∈ (linearConjugationHom Q).range) (hβp : β ^ p = 1) :
-    ∃ t : matrixProjectiveDerived Q, MulAut.conj t = β := by
-  obtain ⟨-, k, hk⟩ := hg.2.2.1
-  have : (OuterAutomorphisms.inner (matrixProjectiveDerived Q)).Normal :=
-    OuterAutomorphisms.inner_normal _
-  exact CFSG.RankThree.PartOne.KCOrthogonalNoninner.mem_of_pow_eq_one_of_relIndex_eq_two_pow hk hp
-    hp2 hβD hβp
 
 theorem outer_order_prime {G : Type} [Group G] (e : G ≃* matrixProjectiveDerived Q)
     (hg : OrthogonalGates Q f) (hp : p.Prime) (hp2 : p ≠ 2) {β : MulAut G} (hβ : β ^ p = 1)
@@ -347,7 +322,7 @@ theorem outerCentData_pomegaPlus {G : Type} [Group G] [Finite G] {n ℓ f : ℕ}
       have := hp.two_le
       have := hD4 h4
       omega
-    exact mem_E_of_pow_eq_one_of_three_lt hgates hp hp3 (by rw [← map_pow, hβ, map_one])
+    exact FOC.mem_E_of_pow_eq_one hgates hp hp3 (by rw [← map_pow, hβ, map_one])
   · rw [matrixProjectiveImage_eq_top_plus K n h5]
     exact Subgroup.mem_top _
 

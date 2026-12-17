@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6NatFacts
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -26,12 +27,12 @@ theorem π_injective : Function.Injective D.π := by
     rw [← D.inter γ v, hγ]
     rfl
   have hm : ((γ : Matrix.GeneralLinearGroup (Fin 2) D.K) : Matrix (Fin 2) (Fin 2) D.K) = 1 :=
-    matrix_eq_of_mulVec_eq fun w => by rw [hfix, Matrix.one_mulVec]
+    mat_ext_of_mulVec fun w => by rw [hfix, Matrix.one_mulVec]
   apply Subtype.ext
   exact Units.ext hm
 
 @[expose] noncomputable def toAut : ↥L →* ↥(autOn L V) where
-  toFun ℓ := ⟨conjAct V ⟨ℓ, D.le_normalizer ℓ.2⟩, mem_autOn_iff.mpr ⟨_, ℓ.2, rfl⟩⟩
+  toFun ℓ := ⟨conjAct V ⟨ℓ, D.le_normalizer ℓ.2⟩, Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨_, ℓ.2, rfl⟩⟩
   map_one' := Subtype.ext (map_one (conjAct V))
   map_mul' ℓ ℓ' := Subtype.ext
     (map_mul (conjAct V) ⟨ℓ, D.le_normalizer ℓ.2⟩ ⟨ℓ', D.le_normalizer ℓ'.2⟩)
@@ -65,7 +66,7 @@ theorem rho_surjective : Function.Surjective D.rho := by
   intro A
   obtain ⟨g, hgL, hg⟩ := D.exists_mem_of_matrix A
   refine ⟨⟨g, hgL⟩, Subtype.ext ?_⟩
-  apply matrix_eq_of_mulVec_eq
+  apply mat_ext_of_mulVec
   intro w
   rw [← D.conj_eq_rho]
   exact hg w
@@ -81,7 +82,7 @@ theorem mem_ker_rho_iff (ℓ : ↥L) :
     simp
   · intro h
     apply Subtype.ext
-    apply matrix_eq_of_mulVec_eq
+    apply mat_ext_of_mulVec
     intro w
     rw [← D.conj_eq_rho, D.conj_eq_of_mem_centralizer _ h]
     simp
@@ -97,7 +98,7 @@ theorem fixed_iff {X : Subgroup G} (hXL : X ≤ L) (v : ↥V) :
     rw [← D.conj_eq_rho, D.conj_apply]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have := h x hx
     calc (x : G) * v * (x : G)⁻¹ = v * x * (x : G)⁻¹ := by rw [this]
       _ = v := by group
@@ -105,7 +106,7 @@ theorem fixed_iff {X : Subgroup G} (hXL : X ≤ L) (v : ↥V) :
     have h1 := h ⟨x, hXL hx⟩ hx
     rw [← D.conj_eq_rho, D.conj_apply] at h1
     have h2 := congrArg Subtype.val (D.E.injective (Multiplicative.toAdd.injective h1))
-    rw [conjAct_apply_coe] at h2
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h2
     calc x * (v : G) = (x * v * x⁻¹) * x := by group
       _ = v * x := by rw [h2]
 

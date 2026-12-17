@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionElem
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

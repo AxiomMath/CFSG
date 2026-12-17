@@ -11,9 +11,6 @@ variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
 theorem mul_inv_apply (g : V ≃ₗ[F] V) (y : V) : g (g⁻¹ y) = y :=
   congrArg (fun e : V ≃ₗ[F] V => e y) (mul_inv_cancel g)
 
-theorem inv_mul_apply (g : V ≃ₗ[F] V) (y : V) : g⁻¹ (g y) = y :=
-  congrArg (fun e : V ≃ₗ[F] V => e y) (inv_mul_cancel g)
-
 theorem transv_mul_self [CharP F 2] (g : V ≃ₗ[F] V) (hg : IsTransv g) : g * g = 1 := by
   obtain ⟨-, h2⟩ := hg
   have hvv : ∀ v : V, v + v = 0 := fun v => by
@@ -22,7 +19,7 @@ theorem transv_mul_self [CharP F 2] (g : V ≃ₗ[F] V) (hg : IsTransv g) : g * 
   intro x
   have hx := LinearMap.congr_fun h2 x
   simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply, LinearMap.zero_apply,
-    LinearEquiv.coe_coe, map_sub] at hx
+    LinearEquiv.coe_toLinearMap, map_sub] at hx
   have h3 : g (g x) + x = 0 := by
     calc g (g x) + x = (g (g x) - g x - (g x - x)) + (g x + g x) := by abel
       _ = 0 := by rw [hx, hvv (g x), add_zero]
@@ -48,7 +45,7 @@ theorem isTransv_conj (g d : V ≃ₗ[F] V) (hd : IsTransv d) : IsTransv (g * d 
     apply LinearMap.ext
     intro x
     simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe, mul_apply_eq_comp, map_sub, mul_inv_apply]
+      LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, map_sub, mul_inv_apply]
   refine ⟨?_, ?_⟩
   · rw [hkey, LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range (g⁻¹ : V ≃ₗ[F] V)),
       LinearMap.range_comp, LinearEquiv.finrank_map_eq]
@@ -58,7 +55,7 @@ theorem isTransv_conj (g d : V ≃ₗ[F] V) (hd : IsTransv d) : IsTransv (g * d 
     intro x
     have hMM := LinearMap.congr_fun h2 ((g⁻¹ : V ≃ₗ[F] V) x)
     simp only [LinearMap.comp_apply, LinearMap.zero_apply] at hMM
-    simp only [LinearMap.comp_apply, LinearMap.zero_apply, LinearEquiv.coe_coe, inv_mul_apply]
+    simp only [LinearMap.comp_apply, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap, inv_mul_apply]
     rw [hMM, map_zero]
 
 theorem conj_mem_transvSet {G₀ : Subgroup (V ≃ₗ[F] V)} {g : V ≃ₗ[F] V} (hg : g ∈ G₀)

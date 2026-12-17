@@ -363,6 +363,6 @@ theorem centralizer_e7Rep_three_eq [CharP K 2] :
       radicalU K ⊔ (leviU K ⊓ centralizer ({e7Rep K 3} : Set (adjointGroup .E7 K))) := by
   refine le_antisymm (fun g hg => ?_) (sup_le radicalU_le_centralizer inf_le_right)
   obtain ⟨q, hq, m, hm, hmC, rfl⟩ := exists_mul_eq_of_mem_centralizer_e7Rep_three hg
-  exact mul_mem (mem_sup_left hq) (mem_sup_right (mem_inf.2 ⟨hm, hmC⟩))
+  exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mem_inf.2 ⟨hm, hmC⟩))
 
 end CFSG.SeitzReduction.E7Pilot

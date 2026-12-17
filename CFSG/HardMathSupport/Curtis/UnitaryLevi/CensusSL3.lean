@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.CensusNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -109,26 +112,6 @@ section Witness
 
 variable (h : UnitaryFieldData 2 f K)
 
-theorem mem_normalizer_zpowers {G : Type*} [Group G] {g z : G} (hc : Commute g z) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  have key : ∀ y ∈ Subgroup.zpowers z, g * y * g⁻¹ = y := by
-    intro y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [(hc.zpow_right n).eq, mul_inv_cancel_right]
-  have key' : ∀ y ∈ Subgroup.zpowers z, g⁻¹ * y * g = y := by
-    intro y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [(hc.inv_left.zpow_right n).eq, inv_mul_cancel_right]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rwa [key x hx]
-  · intro hx
-    have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    rw [this, key' _ hx]
-    exact hx
-
 theorem pow_three_of_mem_zpowers {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
     ∀ y ∈ Subgroup.zpowers x, y ^ 3 = 1 := by
   intro y hy
@@ -158,8 +141,8 @@ theorem exists_sl3_witness {I : Set ℕ} (hI : I ⊆ {3}) :
   have := h.finite
   set ρ : Matrix.SpecialLinearGroup (Fin 3) K →* hypSU h 3 0 := leviSLHom (ε := 0) h 3 with hρ
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
-  refine ⟨ρ.range, ?_, commutator_range_self ρ, ?_⟩
+    ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
+  refine ⟨ρ.range, ?_, range_perfect ρ, ?_⟩
   · rintro _ ⟨A, rfl⟩
     rw [mem_flagStabilizer]
     intro i hi
@@ -185,7 +168,7 @@ theorem exists_sl3_witness {I : Set ℕ} (hI : I ⊆ {3}) :
       (isPGroup_three_of_pow_three _ (pow_three_of_mem_zpowers ht3))
       (isPGroup_three_of_pow_three _ (pow_three_of_mem_zpowers hz3)) ?_
     refine Subgroup.zpowers_le.mpr ?_
-    exact mem_normalizer_zpowers hzt.symm
+    exact zElement_mem_normalizer_zpowers_of_commute hzt.symm
   have hzc' : c⁻¹ * z * c = z := by
     calc c⁻¹ * z * c = c⁻¹ * (z * c) := by group
       _ = c⁻¹ * (c * z) := by rw [hzc.eq]

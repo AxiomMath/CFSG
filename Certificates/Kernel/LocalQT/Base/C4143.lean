@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalQT.Base.C4143H
-public import CFSG.Certificates.Kernel.LocalQTBaseSSound
 public import Certificates.Kernel.SporSch.Ru.Sig2251P
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.GroupTheory.PerfectResidualNodes
@@ -21,7 +20,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -30,7 +28,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+public import CFSG.Certificates.Kernel.LocalQTBaseSProved
 
 set_option maxRecDepth 100000
 
@@ -40,8 +38,6 @@ namespace CFSG.KD.LQT.C4143
 
 open CFSG.KC.LQT.BT CFSG.QuasithinUnique.K1.SporadicPerm
 open CFSG.Sporadic.Ru.Native (ruData)
-
-theorem n_eq : (ruData ()).n = 4060 := rfl
 
 theorem ta_eq : ruTa = ta.toArray := by
   unfold ruTa ta
@@ -59,7 +55,7 @@ theorem cert : BaseCertS (ruData ()).n ruB ruSLP ruQp 154 187 191 189 193 ruEnum
     ruEnum.2.2 14 := by
   unfold ruEnum ruSLP
   rw [n_eq, ta_eq, tb_eq]
-  exact CFSG.KC.LQT.BS.baseS_sound (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ PG
+  exact CFSG.KC.LQT.BS.baseS_sound_proved (by norm_num) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ PG
     hd N.all S.all
 
 end CFSG.KD.LQT.C4143

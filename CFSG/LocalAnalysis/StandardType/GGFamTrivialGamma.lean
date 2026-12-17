@@ -34,9 +34,8 @@ namespace CFSG.StandardType.TableCRes
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.Open CFSG.StandardType
 open CFSG.HardMathSupport.Dickson.Sec6 (ssTw_exists_f)
-open CFSG.HardMathSupport.Timmesfeld.CrossChar
-  (commutator_adjointGroup_E6_eq_top commutator_adjointGroup_E7_eq_top
-    commutator_adjointGroup_E8_eq_top)
+open CFSG.HardMathSupport.Timmesfeld.CrossChar (commutator_adjointGroup_E7_eq_top
+  commutator_adjointGroup_E8_eq_top)
 open scoped commutatorElement
 
 attribute [local instance] ZMod.algebra algebraicClosure.isAlgClosure IsAlgClosure.isAlgClosed
@@ -144,7 +143,7 @@ theorem famTrivial_Γ_data_tag
       obtain ⟨f', hf1', hqf'⟩ := ssTw_exists_f S5 (ℓ := 2)
       obtain ⟨K, hKf, hKfin, hKa, e, hKq, he⟩ :=
         S5.descends_of_untw 3 (Or.inl ⟨rfl, rfl⟩) (by norm_num) hΦ5 hAlg5
-          (fun K' _ _ => commutator_adjointGroup_E6_eq_top K')
+          (fun K' _ _ => HardMathSupport.Dickson.Sec6.I923.commutator_adjointGroup_e6 K')
       let : Field K := hKf
       let : Finite K := hKfin
       have hk : Nat.card K = 2 ^ f' := hKq.trans hqf'
@@ -152,7 +151,7 @@ theorem famTrivial_Γ_data_tag
       have hLie : LieModel (S5.Γ ⧸ Subgroup.center S5.Γ) .E6 0 2 f' :=
         CFSG.ComponentClassification.CatLeafProof.lieModel_centralQuotient_of_mulEquiv_adjointGroup
           (by decide) hadm hk e.symm
-      have : Group.IsPerfect ↥(adjointGroup .E6 K) := ⟨commutator_adjointGroup_E6_eq_top K⟩
+      have : Group.IsPerfect ↥(adjointGroup .E6 K) := ⟨HardMathSupport.Dickson.Sec6.I923.commutator_adjointGroup_e6 K⟩
       have : Group.IsPerfect ↥S5.Γ :=
         Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
       have hCE : ChevalleyExceptionalModel (S5.Γ ⧸ Subgroup.center S5.Γ) .E6 2 f' :=

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.Data.ZMod.Basic
 
 namespace CFSG.FeitThompson
 
@@ -14,10 +15,6 @@ open Subgroup
 
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem zmod_smul_eq_val_nsmul [NeZero p] {W : Type*} [AddCommGroup W] [Module (ZMod p) W]
-    (a : ZMod p) (w : W) : a • w = a.val • w := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod p) a.val w, ZMod.natCast_val, ZMod.cast_id]
-
 theorem nsmul_eq_zero_of_module_zmod [NeZero p] {W : Type*} [AddCommGroup W] [Module (ZMod p) W]
     (w : W) : p • w = 0 := by
   rw [← Nat.cast_smul_eq_nsmul (ZMod p) p w, ZMod.natCast_self, zero_smul]
@@ -25,7 +22,7 @@ theorem nsmul_eq_zero_of_module_zmod [NeZero p] {W : Type*} [AddCommGroup W] [Mo
 theorem ofMul_pow_val_eq_smul [NeZero p] {A : Type*} [CommGroup A]
     [Module (ZMod p) (Additive A)] (a : ZMod p) (v : A) :
     Additive.ofMul (v ^ a.val) = a • Additive.ofMul v := by
-  rw [ofMul_pow, zmod_smul_eq_val_nsmul]
+  rw [ofMul_pow, zmod_smul_eq_val]
 
 theorem mem_normalizer_zpowers_of_conj_eq_pow (hp : p.Prime) {x g : G} (hx : x ≠ 1)
     (hxp : x ^ p = 1) {k : ℕ} (hconj : g⁻¹ * x * g = x ^ k) :
@@ -103,7 +100,7 @@ theorem not_exists_smul_eq_conj (hp : p.Prime) {H E L M : Subgroup G}
     rw [← map_pow, hw, map_one]
   · rintro v ⟨w, rfl⟩
     have h := ha (Multiplicative.toAdd w)
-    rwa [zmod_smul_eq_val_nsmul, ofAdd_nsmul, map_pow] at h
+    rwa [zmod_smul_eq_val, ofAdd_nsmul, map_pow] at h
 
 end
 

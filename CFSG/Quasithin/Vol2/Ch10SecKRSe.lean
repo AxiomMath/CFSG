@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H45
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H29
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +15,7 @@ theorem det_blk23 {g : SL5} (hg : g ∈ P2) : (blk23 g).det = 1 := by
   rw [mul_inv_cancel, blk23_one] at h
   have h2 := congrArg Matrix.det h
   rw [Matrix.det_one, Matrix.det_mul] at h2
-  exact eq_one_of_mul_eq_one h2.symm
+  exact zmod_two_eq_one_of_mul_eq_one h2.symm
 
 @[expose] def mu3 : ↥P2 →* Matrix.SpecialLinearGroup (Fin 2) (ZMod 2) where
   toFun g := ⟨blk23 g, det_blk23 g.2⟩

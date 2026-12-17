@@ -119,7 +119,6 @@ theorem inPT : inPK Fi22Q2T.S 8 = true := by quickRfl
 theorem inPZ : inPK Fi22Q0T.S 14 = true := by quickRfl
 theorem bpT : baseK Fi22Q2T.BP = true := by quickRfl
 theorem bpZ : baseK Fi22Q0T.BP = true := by quickRfl
-theorem cnI : Fi22X.cn (pidn 3510 12) = true := by quickRfl
 theorem odT : Nat.beq (ordK Fi22Q2T.LR) 64 = true := by quickRfl
 theorem odZ : Nat.beq (ordK Fi22Q0T.LR) 8192 = true := by quickRfl
 theorem pkT : allN 8 (fun j => permOK 3510 12 (mask 12) (3510 * 12) (Fi22Q2T.S j)

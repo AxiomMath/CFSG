@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOutCharTwo
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutSp
+import CFSG.Shared.RankThree.PartOne.S11d.OutLinear
 
 public section
 
@@ -134,7 +135,7 @@ theorem lieSOut_B (hD : LieSOutType T tm tf tN) :
     have hninn : ¬ IsInnerAut (MulAut.congr e0 α) := fun h =>
       hα ((mem_innAutDerived_congr e0).mp (inner_le_innAutDerived _ h))
     obtain ⟨γ, σ, hσ, hψγ⟩ :=
-      CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2.psp_field_descent hr2 Nat.prime_two hadm.2.1 hK
+      HardMathSupport.Dickson.Sec6.OutSpOrth.psp_field_descent hr2 Nat.prime_two hadm.2.1 hK
         hψ3 hninn
     have h1 : TypeLayer T (MulAut.congr e0 α) (r = tm ∧ q.exponent = 3 * tf) := by
       rw [hψγ]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ACtxNorm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ATauC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AE4T
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -105,10 +106,10 @@ theorem ctx_normal_W (h : Ctx0 t L S x₁ x₂ lam rho)
   have hWn : ctxW t x₁ x₂ ≤ normalizer ((ctxW t x₁ x₂ : Subgroup G) : Set G) :=
     Subgroup.le_normalizer
   have hlam : lam ∈ normalizer ((ctxW t x₁ x₂ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem (conj_mem_sup (K₁ := twoCore t) (K₂ := baseGrp x₁ x₂)
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (keyRR_fwd (X := twoCore t) (X' := baseGrp x₁ x₂)
       (fun p hp => twoCore_conj_mem t hlamH hp) hlamN)
   have htau : tau ∈ normalizer ((ctxW t x₁ x₂ : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem (conj_mem_sup (K₁ := twoCore t) (K₂ := baseGrp x₁ x₂)
+    refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (keyRR_fwd (X := twoCore t) (X' := baseGrp x₁ x₂)
       (fun p hp => twoCore_conj_mem t hτH hp) (fun b hb => ?_))
     rw [tau_inv_base h ht hb]
     exact Subgroup.inv_mem _ hb
@@ -155,7 +156,7 @@ theorem ctx_center_le (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L S
     · apply ht.tau_not_mem
       have h2 := (twoCore t ⊔ wreathGrp x₁ x₂ lam).inv_mem h1
       rw [inv_inv] at h2
-      exact sup_le_sup_left (wreathGrp_le_L_ctx0 h) _ h2
+      exact sup_le_sup_left (pt_wreath_le_L h) _ h2
     · obtain ⟨p, hp, u, hu, hpu⟩ := (mem_sup_iff_of_commute (pt_comm_wreath h)).mp h1
       have hc_eq : c = p * u * tau := by
         calc c = (c * tau⁻¹) * tau := by group
@@ -164,7 +165,7 @@ theorem ctx_center_le (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L S
         have h3 := hcC' x₁ (wreathGrp_le_S h hx₁T)
         calc c * x₁ * c⁻¹ = (x₁ * c) * c⁻¹ := by rw [h3]
           _ = x₁ := by group
-      have huL : u ∈ L := wreathGrp_le_L_ctx0 h hu
+      have huL : u ∈ L := pt_wreath_le_L h hu
       have hxL : u * x₁⁻¹ * u⁻¹ ∈ L :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ huL (Subgroup.inv_mem _ hx₁L))
           (Subgroup.inv_mem _ huL)

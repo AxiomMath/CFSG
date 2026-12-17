@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.AltEven
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.AltSylow
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.OrbitCount
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.PartA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -27,11 +27,11 @@ theorem not_surjective
   have hg : orderOf (u : Equiv.Perm E) = 7 := (Subgroup.orderOf_coe u).trans hu
   have hc : (u : Equiv.Perm E).IsCycle := Equiv.Perm.isCycle_of_prime_order
     (by rw [hg]; decide) (by
-      have hs := Finset.card_le_univ (u : Equiv.Perm E).support
+      have hs := Finset.card_le_univ (u : Equiv.Perm E).supportFinset
       rw [← Nat.card_eq_fintype_card] at hs
       rw [hg]
       omega)
-  have hs : (u : Equiv.Perm E).support.card = 7 := hc.orderOf.symm.trans hg
+  have hs : (u : Equiv.Perm E).supportFinset.card = 7 := hc.orderOf.symm.trans hg
   have hp := LargePrimeCyclePrimitive.isPreprimitive B u.property hc
     (by rw [hs]; decide) (by rw [hs]; omega)
   have halt := OddOrder.Isaacs.Ch08.alternatingGroup_le_of_isPreprimitive_of_isCycle_mem

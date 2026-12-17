@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.J4Q.RepConjClos
 public import CFSG.Certificates.Kernel.J4Q.RepPack
 public import Certificates.Kernel.J4Q.X0Orb
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.J4Q.X0Orb
 
 public section
 
@@ -33,8 +35,6 @@ open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KD.IS CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
 
 theorem compT_U (a b : Nat) : compT (unpackP a) (unpackP b) = unpackP (compB a b) := (compB_sound a b).symm
 
-theorem actT_U (a c : Nat) : actT (unpackP a) c = actB a c := actB_sound a c
-
 theorem beq_U (a b : Nat) : (unpackP a == unpackP b) = eqP a b := by
   unfold eqP
   rw [← unpackP_low a, ← unpackP_low b]
@@ -51,8 +51,6 @@ theorem contains_U (L : List Nat) (x : Nat) : (L.map unpackP).contains (unpackP 
   | nil => rfl
   | cons y L ih =>
     rw [List.map_cons, List.contains_cons, List.any_cons, ih, beq_U]
-
-theorem idT_U : idT = unpackP idP := beq_iff_eq.1 (by quickRfl)
 
 theorem xk_chk : ((List.range 5).all fun k => xiK k == unpackP (xkP k)) = true := by quickRfl
 
@@ -84,16 +82,6 @@ theorem foldr_U (l : List Nat) :
   induction l with
   | nil => rfl
   | cons x l ih => rw [List.map_cons, List.foldr_cons, List.foldr_cons, ih, compT_U]
-
-theorem allC {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.all f = l.all g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.all_cons, List.all_cons, h x List.mem_cons_self, allC fun y hy => h y (List.mem_cons_of_mem _ hy)]
-
-theorem anyC {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.any f = l.any g
-  | [], _ => rfl
-  | x :: l, h => by
-    rw [List.any_cons, List.any_cons, h x List.mem_cons_self, anyC fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
 theorem commProd_U (p : Nat) : commProd (unpackP p) = commB p := by
   unfold commProd commB
@@ -127,7 +115,7 @@ theorem spanT_U (p : Nat) : spanT (unpackP p) = (spanB p).map unpackP := by
 theorem any_contains_U (acc : List (List Nat)) (p : Nat) :
     ((acc.map (List.map unpackP)).any fun G => G.contains (unpackP p)) = acc.any fun G => hasP G p := by
   rw [List.any_map]
-  exact anyC fun G _ => contains_U G p
+  exact CFSG.any_congr_mem4 fun G _ => contains_U G p
 
 theorem vStep_U (acc : List (List Nat)) (p : Nat) :
     vStep (acc.map (List.map unpackP)) (unpackP p) = (vStepB acc p).map (List.map unpackP) := by
@@ -154,12 +142,12 @@ theorem cubeT_U (t : Nat) : cubeT (unpackP t) = unpackP (cubeB t) := by
 theorem cI_U {k : Nat} (hk : k < 5) (p : Nat) : cI k (unpackP p) = cIB k p := by
   unfold cI cIB VGL
   rw [List.all_map]
-  refine allC fun G _ => ?_
-  simp only [Function.comp_def, List.all_map, cjT, compT_U, contains_U, xiK_U hk, cubeT_U, actT_U]
+  refine CFSG.mkAll_congr fun G _ => ?_
+  simp only [Function.comp_def, List.all_map, cjT, compT_U, contains_U, xiK_U hk, cubeT_U, CFSG.KC.J4Q.actB_sound]
 
 theorem cII_U {k : Nat} (hk : k < 5) (p : Nat) : cII k (unpackP p) = cIIB k p := by
   unfold cII cIIB
-  simp only [xiK_U hk, compT_U, cubeT_U, beq_U, idT_U, actT_U]
+  simp only [xiK_U hk, compT_U, cubeT_U, beq_U, idT_U, CFSG.KC.J4Q.actB_sound]
 
 end CertificateChecks.KernelJ4Q
 

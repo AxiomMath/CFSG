@@ -26,9 +26,9 @@ private theorem two_le_of_qhatOf_le (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
   have hLY : L ≤ Y := le_conjClosure L T
   have hIU : I ≤ U := le_orbSup T I
   have hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I := fun y hy w hw => hI.1.2.1 ⟨y, hy⟩ w hw
-  have hYs : Y ≤ stabSub U := H13.le_stabSub_orbSup hTY hIY
+  have hYs : Y ≤ stabSub U := D36.le_stabSub_orbSup_Mp hTY hIY
   have hTs : T ≤ stabSub U :=
-    le_stabSub_of_forall_mem fun t ht w hw => mem_orbSup_of_mem_map ht hw
+    RonanD34.leStab_of_inv fun t ht w hw => mem_orbSup_of_mem_map ht hw
   have hLs : L ≤ stabSub U := hLY.trans hYs
   have hstd := d3Std_of_irrPlusOn hW hXq hT hL hLq hI hLU
     (hs.trans (WithTop.coe_le_coe.mpr hs2))
@@ -50,7 +50,7 @@ private theorem two_le_of_qhatOf_le (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
       exact h1
     have hker := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hLq hψ1
     have e := CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hLq hψs hker
-    exact ⟨n, suzukiModel_of_mulEquiv e.symm hn⟩
+    exact ⟨n, H13.suzukiModel_congr e.symm hn⟩
   have htop : orbSup (autSub T U) (I.subgroupOf U) = ⊤ :=
     orbSup_autSub_subgroupOf_eq_top hIU hTs le_rfl
   have h2 := h38 _ _ _ _ _ _ hstd htop hSz'
@@ -82,7 +82,7 @@ theorem sz_comp_le_centralizer (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
   obtain ⟨r', -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA
   have hAM : A ≤ M := hA2.1
   have hA2p : IsPGroup 2 ↥A := hA2.2.2.isPGroup
-  obtain ⟨T, hT, hAT⟩ := A4.exists_isSylowTwoOf_ge hAM hA2p
+  obtain ⟨T, hT, hAT⟩ := Loc442Q.exists_sylowTwo_ge hAM hA2p
   have hTM : T ≤ M := hT.1
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   set Y := conjClosure K T with hYdef
@@ -111,9 +111,9 @@ theorem sz_comp_le_centralizer (h38 : D38Top) (hW : ∀ w : W, w ^ 2 = 1)
   have hIU' : I ∈ IrrPlusOn Y U T := by rw [hUdef, orbSup_eq_biSup_smul]; exact hI'
   have hIU : I ≤ U := le_orbSup T I
   have hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I := fun y hy w hw => hIU'.1.2.1 ⟨y, hy⟩ w hw
-  have hYs : Y ≤ stabSub U := H13.le_stabSub_orbSup hTY hIY
+  have hYs : Y ≤ stabSub U := D36.le_stabSub_orbSup_Mp hTY hIY
   have hTs : T ≤ stabSub U :=
-    le_stabSub_of_forall_mem fun t ht w hw => mem_orbSup_of_mem_map ht hw
+    RonanD34.leStab_of_inv fun t ht w hw => mem_orbSup_of_mem_map ht hw
   have hKs : K ≤ stabSub U := hKY.trans hYs
   have hKnot : ¬ K ≤ centSub U := by
     intro hKU

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotPositionBSp4B1
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_injective)
 open scoped MatrixGroups commutatorElement
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem commutatorElement_mul_mul_of_commute {G : Type*} [Group G] {q₁ q₂ m₁ m₂ : G}
-    (h₁ : Commute q₁ m₁) (h₂ : Commute q₁ m₂) (h₃ : Commute q₁ q₂) (h₄ : Commute q₂ m₁)
-    (h₅ : Commute q₂ m₂) : ⁅q₁ * m₁, q₂ * m₂⁆ = ⁅m₁, m₂⁆ := by
-  have hX : Commute q₁ (m₁ * q₂ * m₂ * m₁⁻¹) :=
-    ((h₁.mul_right h₃).mul_right h₂).mul_right h₁.inv_right
-  have hY : Commute q₂ (m₂ * m₁⁻¹ * m₂⁻¹) := (h₅.mul_right h₄.inv_right).mul_right h₅.inv_right
-  calc ⁅q₁ * m₁, q₂ * m₂⁆ = (q₁ * (m₁ * q₂ * m₂ * m₁⁻¹) * q₁⁻¹) * (m₂⁻¹ * q₂⁻¹) := by
-        rw [commutatorElement_def]; group
-    _ = m₁ * (q₂ * (m₂ * m₁⁻¹ * m₂⁻¹) * q₂⁻¹) := by rw [hX.eq, mul_inv_cancel_right]; group
-    _ = ⁅m₁, m₂⁆ := by rw [hY.eq, mul_inv_cancel_right, commutatorElement_def]; group
 
 theorem mem_longRootSp2_sup_complSp_of_block {k : Fin n} {x : StatedSp n K}
     (hx : ∀ a b, a ∈ coords k → b ∉ coords k → mat n K x a b = 0 ∧ mat n K x b a = 0) :
@@ -61,7 +52,7 @@ theorem mem_longRootSp2_sup_complSp_of_block {k : Fin n} {x : StatedSp n K}
     rw [e, inv_mul_cancel, map_one]
   have hxa : x = a * (a⁻¹ * x) := by group
   rw [hxa]
-  exact mul_mem (mem_sup_left ⟨A, rfl⟩) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left ⟨A, rfl⟩) (Subgroup.mem_sup_right hy)
 
 theorem spEmbed_succAbove_one_diagSp (t : Fin 2 → Kˣ) :
     spEmbed (Fin.succAbove (1 : Fin 3)) Fin.succAbove_right_injective (diagSp K 2 t) =
@@ -286,7 +277,7 @@ theorem le_complSp_of_perfect_of_le_centralizer_threeTorus {κ : Kˣ} (hκ : κ 
   obtain ⟨c₂, m₂, hm₂, rfl⟩ := hdec p₂ hp₂
   have hm₁C := complSp_le_centralizer_siegDiag hm₁
   have hm₂C := complSp_le_centralizer_siegDiag hm₂
-  rw [commutatorElement_mul_mul_of_commute (hC c₁ _ hm₁C) (hC c₁ _ hm₂C) (hC c₁ _ (hsC c₂))
+  rw [commutatorElement_central_mul (hC c₁ _ hm₁C) (hC c₁ _ hm₂C) (hC c₁ _ (hsC c₂))
     (hC c₂ _ hm₁C) (hC c₂ _ hm₂C), commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hm₁ hm₂) (inv_mem hm₁)) (inv_mem hm₂)
 

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HePres
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeTransport
 public import Certificates.Certificate15087
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -18,48 +23,6 @@ open scoped commutatorElement
 section Group
 
 variable {M : Type*} [Group M]
-
-theorem mul_mul_self_eq_one {a b : M} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a) :
-    a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = a * a * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
-
-theorem mem_closure_pair_of_comm {a b : M} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : M} (hx : x ∈ closure {a, b}) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have e1 : b * a = a * b := hab.symm
-  have e2 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have e3 : b * (a * b) = a := by rw [← mul_assoc, e1, mul_assoc, hb, mul_one]
-  have e4 : a * b * a = b := by rw [mul_assoc, e1, ← mul_assoc, ha, one_mul]
-  have e5 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-  have e6 : a * b * (a * b) = 1 := mul_mul_self_eq_one ha hb hab
-  let H : Subgroup M :=
-    { carrier := {x | x = 1 ∨ x = a ∨ x = b ∨ x = a * b}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro x y hx hy
-        rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;>
-          (rw [hx, hy]
-           show _ = 1 ∨ _ = a ∨ _ = b ∨ _ = a * b
-           simp only [one_mul, mul_one, ha, hb, e1, e2, e3, e4, e5, e6, true_or, or_true])
-      inv_mem' := by
-        intro x hx
-        rcases hx with hx | hx | hx | hx <;> rw [hx] <;> show _ = 1 ∨ _ = a ∨ _ = b ∨ _ = a * b
-        · exact Or.inl inv_one
-        · exact Or.inr (Or.inl hai)
-        · exact Or.inr (Or.inr (Or.inl hbi))
-        · exact Or.inr (Or.inr (Or.inr (by rw [mul_inv_rev, hai, hbi, e1]))) }
-  have hle : closure {a, b} ≤ H := by
-    rw [closure_le]
-    intro y hy
-    rcases hy with hy | hy <;> rw [hy]
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  exact hle hx
 
 theorem inf_centralizer_map_conj {H : Subgroup M} {d : M} (hd : d ∈ H) (K : Subgroup M) :
     H ⊓ centralizer (K.map (MulAut.conj d).toMonoidHom : Set M) =
@@ -153,13 +116,13 @@ theorem heRP_class :
   obtain ⟨h11, h22, h12, h1, h2, h3, f1, f2, f3⟩ := heR_facts
   have m1 := (hePiEquivP (heRPi 0)).2
   have m2 := (hePiEquivP (heRPi 1)).2
-  rcases mem_closure_pair_of_comm h11 h22 h12 hx with rfl | rfl | rfl | rfl
+  rcases closure_pair_subset h11 h22 h12 hx with rfl | rfl | rfl | rfl
   · exact absurd rfl hx1
-  · exact AS81.HeEnd.mem_conjClass_heA0_of_fixCard m1
+  · exact GrSLit.HeGS.mem_conjClass_t0_of_fixCard m1
       (orderOf_eq_prime (by rw [sq]; exact h11) h1) f1
-  · exact AS81.HeEnd.mem_conjClass_heA0_of_fixCard m2
+  · exact GrSLit.HeGS.mem_conjClass_t0_of_fixCard m2
       (orderOf_eq_prime (by rw [sq]; exact h22) h2) f2
-  · exact AS81.HeEnd.mem_conjClass_heA0_of_fixCard (heP.mul_mem m1 m2)
+  · exact GrSLit.HeGS.mem_conjClass_t0_of_fixCard (heP.mul_mem m1 m2)
       (orderOf_eq_prime (by rw [sq]; exact mul_mul_self_eq_one h11 h22 h12) h3) f3
 
 theorem mem_inf_centralizer_heRP
@@ -248,8 +211,8 @@ theorem card_closure_heRComm :
   obtain ⟨-, -, -, -, hc, hord, hsize, horig⟩ := Certificates.certificate15087
   simp only [Bool.and_eq_true] at horig
   obtain ⟨o0, o1⟩ := horig
-  rw [heRChainOrig, CFSG.Sporadic.HeldB.arr2_get0] at o0
-  rw [heRChainOrig, CFSG.Sporadic.HeldB.arr2_get1] at o1
+  rw [heRChainOrig, getElem!_pair_zero] at o0
+  rw [heRChainOrig, getElem!_pair_one] at o1
   have hk : 2 ≤ heRStrong.size := by rw [hsize]; norm_num
   have hb : heRChainBase.Nodup := by decide
   have hA : ChainArrays (RawSchreierDatum.ofArrays 8330 (by norm_num) heRStrong 2 hk heRChainBase hb

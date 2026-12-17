@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec11.SimsR1BlackburnSmall
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1BlackburnOmega
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1BlackburnOut
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,59 +36,6 @@ private theorem eq_of_lt_of_card_mul {p : ℕ} (hp : p.Prime) {G : Type*} [Group
   · exact absurd (Subgroup.eq_of_le_of_card_ge hAB.le (le_of_eq (by rw [hm, h, mul_one]))) hAB.ne
   · exact Subgroup.eq_of_le_of_card_ge hBK (le_of_eq (by rw [hm, h, hA]))
 
-private theorem exists_zpowers_eq {P : Type*} [Group P] {C : Subgroup P} (hC : IsCyclic C) :
-    ∃ c : P, C = zpowers c := by
-  obtain ⟨g, hg⟩ := hC.exists_generator
-  refine ⟨g, le_antisymm (fun y hy => ?_) (zpowers_le.2 g.2)⟩
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (hg ⟨y, hy⟩)
-  exact mem_zpowers_iff.2 ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-private theorem relIndex_zpowers_dvd {p : ℕ} {P : Type*} [Group P] (F : Subgroup P) [F.Normal]
-    (c : P) (hc : c ^ p ∈ F) : F.relIndex (zpowers c) ∣ p := by
-  let N : Subgroup (zpowers c) := F.subgroupOf (zpowers c)
-  let g : zpowers c := ⟨c, mem_zpowers c⟩
-  have hgen : ∀ y : zpowers c ⧸ N, y ∈ zpowers (QuotientGroup.mk g : zpowers c ⧸ N) := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hx
-    refine mem_zpowers_iff.2 ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_zpow]
-    exact congrArg QuotientGroup.mk (Subtype.ext (by simpa [g] using hk))
-  have h1 : Nat.card (zpowers c ⧸ N) = orderOf (QuotientGroup.mk g : zpowers c ⧸ N) :=
-    (orderOf_eq_card_of_forall_mem_zpowers hgen).symm
-  have h2 : (QuotientGroup.mk g : zpowers c ⧸ N) ^ p = 1 := by
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hc
-  change Nat.card (zpowers c ⧸ N) ∣ p
-  rw [h1]
-  exact orderOf_dvd_of_pow_eq_one h2
-
-private theorem card_zpowers_sup_center {p : ℕ} (hp : p.Prime) {D : Type*} [Group D] [Finite D]
-    (hexp : ∀ x : D, x ^ p = 1) (hcZ : Nat.card (center D) = p) {w : D} (hw : w ∉ center D) :
-    Nat.card ↥(zpowers w ⊔ center D) = p ^ 2 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hw1 : w ≠ 1 := fun h => hw (h ▸ one_mem _)
-  have hord : orderOf w = p := orderOf_eq_prime (hexp w) hw1
-  have hzp : Nat.card (zpowers w) = p := by rw [Nat.card_zpowers, hord]
-  have hrel : (center D).relIndex (zpowers w) = p := by
-    have hdvd : (center D).relIndex (zpowers w) ∣ p := by
-      rw [← hzp]
-      exact Subgroup.index_dvd_card _
-    rcases (Nat.dvd_prime hp).1 hdvd with h | h
-    · exact absurd ((Subgroup.relIndex_eq_one.1 h) (mem_zpowers w)) hw
-    · exact h
-  have h2 : (center D).relIndex (zpowers w ⊔ center D) = p := by
-    rw [Subgroup.relIndex_sup_right, hrel]
-  have h3 : ((center D).subgroupOf (zpowers w ⊔ center D)).index *
-      Nat.card ((center D).subgroupOf (zpowers w ⊔ center D)) =
-        Nat.card ↥(zpowers w ⊔ center D) := Subgroup.index_mul_card _
-  have h4 : Nat.card ((center D).subgroupOf (zpowers w ⊔ center D)) = Nat.card (center D) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [← h3, h4, hcZ]
-  change (center D).relIndex (zpowers w ⊔ center D) * p = p ^ 2
-  rw [h2]
-  ring
-
 private theorem exists_two_gen {p : ℕ} (hp : p.Prime) {D : Type*} [Group D] [Finite D]
     (hcard : Nat.card D = p ^ 3) (hexp : ∀ x : D, x ^ p = 1) (hcZ : Nat.card (center D) = p) :
     ∃ u₁ u₂ : D, zpowers u₁ ⊔ center D ⊔ zpowers u₂ = ⊤ := by
@@ -108,7 +57,7 @@ private theorem exists_two_gen {p : ℕ} (hp : p.Prime) {D : Type*} [Group D] [F
     have : p ^ 2 < p ^ 3 := Nat.pow_lt_pow_right hp1 (by norm_num)
     omega
   refine ⟨u₁, u₂, eq_of_lt_of_card_mul hp (A := zpowers u₁ ⊔ center D) (K := ⊤) ?_ le_top ?_⟩
-  · exact lt_of_le_of_ne le_sup_left fun h => hu₂ (h ▸ mem_sup_right (mem_zpowers u₂))
+  · exact lt_of_le_of_ne le_sup_left fun h => hu₂ (h ▸ Subgroup.mem_sup_right (mem_zpowers u₂))
   · rw [hA, Subgroup.card_top, hcard]
     ring
 
@@ -235,7 +184,7 @@ theorem blackburn_of_extraspecial {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {P : T
     have hHx : E ⊔ C ⊔ zpowers x = ⊤ := by
       refine eq_of_lt_of_card_mul hpp (A := E ⊔ C) (K := ⊤) ?_ le_top ?_
       · exact lt_of_le_of_ne le_sup_left fun h =>
-          hx (by rw [h]; exact mem_sup_right (mem_zpowers x))
+          hx (by rw [h]; exact Subgroup.mem_sup_right (mem_zpowers x))
       · have h := index_mul_card (E ⊔ C)
         rw [hindex] at h
         rw [Subgroup.card_top, mul_comm]
@@ -250,7 +199,7 @@ theorem blackburn_of_extraspecial {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {P : T
     have hEu : zpowers u ⊔ A₁ = E := by
       refine eq_of_lt_of_card_mul hpp (A := A₁) (K := E) ?_ ?_ ?_
       · exact lt_of_le_of_ne le_sup_right fun h =>
-          huA (by rw [h]; exact mem_sup_left (mem_zpowers u))
+          huA (by rw [h]; exact Subgroup.mem_sup_left (mem_zpowers u))
       · exact sup_le (zpowers_le.2 huE) hA₁E
       · rw [hA₁card, hEcard]
         ring
@@ -259,11 +208,11 @@ theorem blackburn_of_extraspecial {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {P : T
       refine top_unique ?_
       rw [← hHx]
       refine sup_le (sup_le ?_ ?_) ?_
-      · exact hEu.ge.trans (sup_le (zpowers_le.2 (mem_sup_left (subset_closure (by simp))))
+      · exact hEu.ge.trans (sup_le (zpowers_le.2 (Subgroup.mem_sup_left (subset_closure (by simp))))
           (hA₁Φ.trans le_sup_right))
       · rw [hcC]
-        exact zpowers_le.2 (mem_sup_left (subset_closure (by simp)))
-      · exact zpowers_le.2 (mem_sup_left (subset_closure (by simp)))
+        exact zpowers_le.2 (Subgroup.mem_sup_left (subset_closure (by simp)))
+      · exact zpowers_le.2 (Subgroup.mem_sup_left (subset_closure (by simp)))
     · refine ⟨E ⊔ frattini P, inferInstance, le_sup_right, ?_⟩
       rw [relIndex_sup_right]
       have hrel : A₁.relIndex E = p := by
@@ -281,8 +230,8 @@ theorem blackburn_of_extraspecial {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {P : T
           refine sup_le (sup_le ?_ ?_) ?_
           · exact hEΦ.trans le_sup_right
           · rw [hcC]
-            exact zpowers_le.2 (mem_sup_left (subset_closure (by simp)))
-          · exact zpowers_le.2 (mem_sup_left (subset_closure (by simp)))
+            exact zpowers_le.2 (Subgroup.mem_sup_left (subset_closure (by simp)))
+          · exact zpowers_le.2 (Subgroup.mem_sup_left (subset_closure (by simp)))
         exact hno {c, x} Finset.card_le_two (frattini_nongenerating hT)
       · exact h1
 

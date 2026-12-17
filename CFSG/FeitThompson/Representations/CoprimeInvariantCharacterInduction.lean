@@ -6,6 +6,11 @@ public import CFSG.FeitThompson.Representations.AbelianNormalDetectingRestrictio
 public import CFSG.FeitThompson.Representations.FreeCentralSectionInducedLayerIrreducible
 public import CFSG.FeitThompson.Foundations.SolvableHallExistence
 public import CFSG.FeitThompson.Representations.AbelianPointStabilizersCharacterStabilizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_2
 
 public section
 
@@ -44,10 +49,6 @@ theorem coreCentralizer_le_coreProduct (N U : Subgroup L) :
 theorem coreProduct_le_sup (N U : Subgroup L) : coreProduct N U ≤ N ⊔ U :=
   sup_le le_sup_left ((coreCentralizer_le_left N U).trans le_sup_right)
 
-private theorem mul_comm_of_mem (U : Subgroup L) [IsMulCommutative ↥U] {a b : L} (ha : a ∈ U)
-    (hb : b ∈ U) : a * b = b * a :=
-  congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨a, ha⟩ : ↥U) ⟨b, hb⟩)
-
 theorem sup_le_centralizer_coreCentralizer (N U : Subgroup L) [N.Normal] [IsMulCommutative ↥U] :
     (N ⊔ U : Subgroup L) ≤ centralizer ((coreCentralizer N U : Subgroup L) : Set L) := by
   rw [le_centralizer_iff]
@@ -59,7 +60,7 @@ theorem sup_le_centralizer_coreCentralizer (N U : Subgroup L) [N.Normal] [IsMulC
   obtain ⟨n, hn, u, hu, rfl⟩ := hk'
   obtain ⟨hcU, hcN⟩ := mem_coreCentralizer.1 hc
   have h1 : n * c = c * n := hcN n hn
-  have h2 : u * c = c * u := mul_comm_of_mem U hu hcU
+  have h2 : u * c = c * u := comm_mem_of_isMulCommutative U hu hcU
   calc n * u * c = n * (u * c) := mul_assoc ..
     _ = n * (c * u) := by rw [h2]
     _ = n * c * u := (mul_assoc ..).symm
@@ -80,8 +81,8 @@ instance isMulCommutative_coreProduct (N U : Subgroup L) [N.Normal] [IsMulCommut
   obtain ⟨m, hm, d, hd, rfl⟩ := hyset
   obtain ⟨hcU, hcN⟩ := mem_coreCentralizer.1 hc
   obtain ⟨hdU, hdN⟩ := mem_coreCentralizer.1 hd
-  have hnm : n * m = m * n := mul_comm_of_mem N hn hm
-  have hcd : c * d = d * c := mul_comm_of_mem U hcU hdU
+  have hnm : n * m = m * n := comm_mem_of_isMulCommutative N hn hm
+  have hcd : c * d = d * c := comm_mem_of_isMulCommutative U hcU hdU
   calc m * d * (n * c) = m * (d * n) * c := by group
     _ = m * (n * d) * c := by rw [← hdN n hn]
     _ = m * n * (d * c) := by group
@@ -90,15 +91,10 @@ instance isMulCommutative_coreProduct (N U : Subgroup L) [N.Normal] [IsMulCommut
     _ = n * (c * m) * d := by rw [hcN m hm]
     _ = n * c * (m * d) := by group
 
-private theorem mem_normalizer_sup {A B : Subgroup L} {g : L} (hA : g ∈ normalizer (A : Set L))
-    (hB : g ∈ normalizer (B : Set L)) : g ∈ normalizer ((A ⊔ B : Subgroup L) : Set L) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem sup_le_normalizer_coreProduct (N U : Subgroup L) [N.Normal] [IsMulCommutative ↥U] :
     (N ⊔ U : Subgroup L) ≤ normalizer ((coreProduct N U : Subgroup L) : Set L) := by
   intro k hk
-  refine mem_normalizer_sup ?_ ?_
+  refine mem_normalizer_sup' ?_ ?_
   · rw [mem_normalizer_iff]
     refine fun n => ⟨fun h => ‹N.Normal›.conj_mem _ h k, fun h => ?_⟩
     have h2 := ‹N.Normal›.conj_mem _ h k⁻¹
@@ -155,15 +151,6 @@ theorem card_coreProduct_mul_relIndex [Finite L] (N U : Subgroup L) [N.Normal]
     _ = Nat.card N * Nat.card U := by rw [hidx]
     _ = Nat.card (N ⊔ U : Subgroup L) := hK
 
-theorem indClassFun_one_eq_index {K : Type*} [Group K] [Fintype K] (H : Subgroup K)
-    {θ : ↥H → ℂ} (h1 : θ 1 = 1) : indClassFun H θ 1 = (H.index : ℂ) := by
-  have hHcard : (Nat.card ↥H : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
-  have h : ((H.index * Nat.card ↥H : ℕ) : ℂ) = (Nat.card K : ℂ) := by
-    rw [Subgroup.index_mul_card H]
-  rw [indClassFun_one, h1, mul_one, div_eq_iff hHcard, ← h]
-  push_cast
-  ring
-
 theorem mem_coreProduct_iff {N U : Subgroup L} [N.Normal] {x : L} :
     x ∈ coreProduct N U ↔ ∃ n ∈ N, ∃ c ∈ coreCentralizer N U, x = n * c := by
   have h : x ∈ ((coreProduct N U : Subgroup L) : Set L) ↔
@@ -185,7 +172,7 @@ theorem subgroupOf_le_coreProduct_subgroupOf (N U : Subgroup L) :
 instance isMulCommutative_coreProduct_subgroupOf (N U : Subgroup L) [N.Normal]
     [IsMulCommutative ↥N] [IsMulCommutative ↥U] :
     IsMulCommutative ↥((coreProduct N U).subgroupOf (N ⊔ U)) :=
-  isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (coreProduct_le_sup N U))
+  Proofs.isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe (coreProduct_le_sup N U))
 
 theorem mem_inertiaGroup_subgroupOf_iff {N K : Subgroup L} [N.Normal] (hNK : N ≤ K)
     {lam : ↥N →* ℂˣ} {k : ↥K} :
@@ -195,7 +182,7 @@ theorem mem_inertiaGroup_subgroupOf_iff {N K : Subgroup L} [N.Normal] (hNK : N �
   rw [mem_inertiaGroup_iff_forall_conj, mem_charInertia]
   constructor
   · intro h
-    refine ⟨mem_normalizer_coe_of_normal N _, fun m n hmn => ?_⟩
+    refine ⟨Quasithin.A10.mem_normalizer_of_normal N _, fun m n hmn => ?_⟩
     set y : ↥(N.subgroupOf K) := ⟨⟨(n : L), hNK n.2⟩, Subgroup.mem_subgroupOf.2 n.2⟩ with hy
     have hval := h y
     have hc : (((MulAut.conjNormal (H := N.subgroupOf K) k⁻¹) y : ↥(N.subgroupOf K)) : ↥K)
@@ -304,8 +291,8 @@ theorem exists_linearChar_eq_indClassFun_coreProduct {N U Q : Subgroup L} [Finit
   have hAfin : Fintype ↥A := Fintype.ofFinite _
   have hTfin : Fintype ↥T := Fintype.ofFinite _
   have hQle : Q ≤ normalizer (N : Set L) ⊓ normalizer ((N ⊔ U : Subgroup L) : Set L) := fun t ht =>
-    mem_inf.2 ⟨mem_normalizer_coe_of_normal N t,
-      mem_normalizer_sup' (mem_normalizer_coe_of_normal N t) (hQU ht)⟩
+    mem_inf.2 ⟨Quasithin.A10.mem_normalizer_of_normal N t,
+      mem_normalizer_sup' (Quasithin.A10.mem_normalizer_of_normal N t) (hQU ht)⟩
   set γ : ↥Q →* MulAut ↥A :=
     (conjAutSubgroupOfHom N (N ⊔ U)).comp (Subgroup.inclusion hQle) with hγdef
   have hγcoe : ∀ (t : ↥Q) (x : ↥A), (((γ t x : ↥A) : ↥(N ⊔ U)) : L)
@@ -336,7 +323,7 @@ theorem exists_linearChar_eq_indClassFun_coreProduct {N U Q : Subgroup L} [Finit
       (⟨x, Subgroup.mem_subgroupOf.2 hxN⟩ : ↥A)
     rw [resClassFun_apply, resClassFun_apply] at hconst
     exact hconst
-  have hAcomm : IsMulCommutative ↥A := isMulCommutative_of_mulEquiv (subgroupOfEquivOfLe hNK)
+  have hAcomm : IsMulCommutative ↥A := Proofs.isMulComm_of_mulEquiv (subgroupOfEquivOfLe hNK)
   obtain ⟨ν, hν⟩ := exists_monoidHom_coe_eq_of_mem_Irr hlamIrr
   set mu : ↥N →* ℂˣ := ν.comp (subgroupOfEquivOfLe hNK).symm.toMonoidHom with hmudef
   have hmulam : (fun y : ↥A => (mu ((subgroupOfEquivOfLe hNK) y) : ℂ)) = lam := by
@@ -401,7 +388,7 @@ theorem apply_one_eq_relIndex_coreCentralizer {N U Q : Subgroup L} [Finite L]
     hN hNU hL hKQ hQU hq hQcard hqU hmin hχ hker hQinv
   have hTK : coreProduct N U ≤ N ⊔ U := coreProduct_le_sup N U
   have hdeg : χ 1 = (((coreProduct N U).subgroupOf (N ⊔ U)).index : ℂ) := by
-    rw [hind]; exact indClassFun_one_eq_index _ hψ1
+    rw [hind]; exact SolvableNormalLayer.indClassFun_one_eq_index _ hψ1
   have hidx : ((coreProduct N U).subgroupOf (N ⊔ U)).index * Nat.card (coreProduct N U)
       = Nat.card ↥(N ⊔ U) := by
     have h := Subgroup.index_mul_card ((coreProduct N U).subgroupOf (N ⊔ U))

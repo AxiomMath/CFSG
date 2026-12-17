@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofL3PlusInn
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -50,10 +52,10 @@ theorem SL2Like.of_mulEquiv {L L' : Type*} [Group L] [Group L'] {z₀ : L} (e : 
 theorem sl2Like_specialLinear {F : Type} [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
     SL2Like SL(2, F) (-1) where
   gen N h3 hz := eq_top_of_three hF N h3 fun A hA => by
-    rcases eq_one_or_eq_neg_one_of_mem_center hA with rfl | rfl
+    rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hA with rfl | rfl
     · exact N.one_mem
     · exact hz
-  norm N hN h2 a ha := eq_one_or_eq_neg_one_of_mem_center (le_center_of_normal_two hF N h2 ha)
+  norm N hN h2 a ha := GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center (le_center_of_normal_two hF N h2 ha)
   perf := CFSG.LinearGroups.special_linear_dimension_two_perfect
     (CFSG.LinearGroups.exists_finset_card_eq_four hF)
 

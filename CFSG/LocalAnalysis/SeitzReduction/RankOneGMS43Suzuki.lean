@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.SelfCentralizingFour
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndingsTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -71,21 +72,11 @@ theorem exists_pow_central_of_ne (hQ : IsPGroup 2 Q) {j j' : Q} (hj : j * j = 1)
       have h5 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
 
-omit [Finite Q] in
-theorem comm_of_mul_self {V : Subgroup Q} (hV2 : ∀ v ∈ V, v * v = 1) :
-    ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := by
-  intro a ha b hb
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hV2 a ha)
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hV2 b hb)
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hV2 _ (mul_mem ha hb))
-  rw [mul_inv_rev, h1, h2] at h3
-  exact h3.symm
-
 theorem card_le_four_of_centralizer_le (hQ : IsPGroup 2 Q) {V : Subgroup Q} {j : Q}
     (hV4 : Nat.card V = 4) (hV2 : ∀ v ∈ V, v * v = 1) (hjV : j ∈ V)
     (hC : centralizer ({j} : Set Q) ≤ V) {B : Subgroup Q} (hB : ∀ b ∈ B, b * b = 1) :
     Nat.card B ≤ 4 := by
-  have hVcomm := comm_of_mul_self hV2
+  have hVcomm := comm_of_sq_one hV2
   have hVab : IsMulCommutative V := ⟨⟨fun a b => Subtype.ext (hVcomm _ a.2 _ b.2)⟩⟩
   have hVexp : ∀ v ∈ V, v ^ 2 = 1 := fun v hv => by rw [sq]; exact hV2 v hv
   have hcent : centralizer (V : Set Q) = V := by
@@ -149,7 +140,7 @@ theorem card_le_two_of_inf_eq_bot (hQ : IsPGroup 2 Q) {V : Subgroup Q} {j : Q}
   have hne : Nat.card B ≠ Nat.card (B ⊔ zpowers (z : Q) : Subgroup Q) := by
     intro heq
     have := Subgroup.eq_of_le_of_card_ge (le_sup_left : B ≤ B ⊔ zpowers (z : Q)) heq.ge
-    exact hzB (this ▸ mem_sup_right (mem_zpowers _))
+    exact hzB (this ▸ Subgroup.mem_sup_right (mem_zpowers _))
   obtain ⟨c, hc⟩ := hdvd
   have hpos : 0 < Nat.card B := Nat.card_pos
   rcases c with _ | _ | c

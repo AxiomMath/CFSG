@@ -42,23 +42,18 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -85,6 +80,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.Monster.B.E6.StdF4Radical
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -127,7 +124,7 @@ theorem IsCompatLocal.conj
     refine ⟨y, ?_⟩
     rw [conjRho_apply, hy]
     group
-  · rw [conjRho_apply, conj_inv_eq_one_iff]
+  · rw [conjRho_apply, conj_eq_one_iff_gen]
     exact hker y
   · exact (inl_rootClassConj g _).trans ((congrArg (fun r => (SemidirectProduct.inl g)⁻¹ * r *
       SemidirectProduct.inl g) (hcomp y z)).trans ((conj_conj_eq _ _ _).trans
@@ -177,15 +174,6 @@ theorem mem_jStar_or_of_commute
     · rw [SemidirectProduct.mul_left, SemidirectProduct.left_inr, map_one, mul_one]
       exact hγ
 
-theorem clabelS_mul_clabelS
-    (v : CVert) : clabelS v * clabelS v = 1 := by
-  rw [← sq, ← orderOf_clabelS v, pow_orderOf_eq_one]
-
-theorem clabelS_mem_vStab_self
-    (v : CVert) : clabelS v ∈ vStab v := by
-  obtain ⟨-, -, -, -, hker, -⟩ := native_local_label_root v
-  exact ((hker (clabelS v)).2 (by rw [coe_clabelS]; exact Subgroup.mem_zpowers _)).1
-
 theorem fix_neighborSet_iff
     (v : CVert) (y : Shat) :
     (cvMul v y = v ∧ ∀ u ∈ cgraph.neighborSet v, cvMul u y = u) ↔
@@ -206,7 +194,7 @@ theorem orderOf_cStab
 theorem mem_zpowers_cStab_iff
     {v : CVert} (y : vStab v) :
     y ∈ Subgroup.zpowers (cStab v) ↔ ((y : Shat) : Dfull) ∈ Subgroup.zpowers (clabel v) := by
-  rw [mem_zpowers_subtype_iff, mem_zpowers_subtype_iff]
+  rw [mem_zpowers_sub, mem_zpowers_sub]
   rfl
 
 theorem commute_clabelS_of_mem_vStab

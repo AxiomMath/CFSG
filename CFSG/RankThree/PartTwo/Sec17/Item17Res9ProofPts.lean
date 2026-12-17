@@ -14,6 +14,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofLoc
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -27,19 +29,6 @@ open scoped Pointwise
 namespace Proof17Res9
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_pow_eq {N : Subgroup G} {s o : G} (hs : s ∈ Subgroup.normalizer (N : Set G))
-    (ho : o ∈ N) (n : ℕ) : ∃ o' ∈ N, (s * o) ^ n = s ^ n * o' := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨o', ho', he⟩ := ih
-    refine ⟨(s⁻¹ * o' * s) * o, mul_mem ?_ ho, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hs) o').mp ho'
-      simpa using this
-    · rw [pow_succ, he, pow_succ]
-      group
 
 theorem le_sup_of_fusionIsSylowIn {p : ℕ} [hp : Fact p.Prime] {K N S : Subgroup G}
     (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hS : CFSG.Open.fusionIsSylowIn p S K)
@@ -149,10 +138,10 @@ theorem not_three_dvd_card_sup_inf_cQuot
     have := (Subgroup.mem_normalizer_iff.mp (hON (inv_mem y.2)) _).mp h2
     simpa using this
   rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    Sec16.Step163Alt.mem_pCore_two_iff] at hrcen
+    Quasithin.szN4_mem_pCore_iff] at hrcen
   obtain ⟨j, hj⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) L) ⟨(r : G), hrcen⟩
   have hj' : (r : G) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have h1 : (r : G) = 1 := Sec16.Step163Alt.eq_one_of_two_three hj' (by rwa [pow_one])
+  have h1 : (r : G) = 1 := Quasithin.He9.WrH.eq_one_of_pow_two_three hj' (by rwa [pow_one])
   rw [h1, orderOf_one] at hro
   omega
 
@@ -209,7 +198,7 @@ theorem exists_threePrime_envelope
     rw [hΩ] at hbΩ
     exact hbΩ
   have hLLb : L = Lb := by
-    have hL' : L ∈ lA A b := (lA_eq_of_zpowers_eq hbc) ▸ hD13.mem_lA
+    have hL' : L ∈ lA A b := (Sec13.lA_congr hbc) ▸ hD13.mem_lA
     rw [hLb] at hL'
     exact hL'
   subst hLLb
@@ -219,7 +208,7 @@ theorem exists_threePrime_envelope
   have hd'B : d' ∈ B := hBeq' ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers d')
   have hd'A : d' ∈ A := hB.1 hd'B
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d' : Set G) :=
-    Subgroup.zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers d'
+    Subgroup.zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers d'
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm c hcA d' hd'A)))
   have haB' : a ∈ ((Subgroup.zpowers c ⊔ Subgroup.zpowers d' : Subgroup G) : Set G) := by
     rw [← hBeq']
@@ -282,7 +271,7 @@ theorem exists_threePrime_envelope
   have hO'L : O' ≤ Subgroup.normalizer (L : Set G) :=
     ((pPrimeCoreOf_le 3 _).trans hCAc).trans (centralizer_le_normalizer_of_three_dvd h14 h3L)
   have hO'Ld : O' ≤ Subgroup.normalizer (Ld : Set G) :=
-    (Late.le_normalizer_inf hO'L (((pPrimeCoreOf_le 3 _).trans hCAd').trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hO'L (((pPrimeCoreOf_le 3 _).trans hCAd').trans
       Subgroup.le_normalizer)).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
@@ -292,7 +281,7 @@ theorem exists_threePrime_envelope
     Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm z hz d' hd'A)
   have hACa : A ≤ Ca := fun z hz => Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm z hz a ha)
   have hALd : A ≤ Subgroup.normalizer (Ld : Set G) :=
-    (Late.le_normalizer_inf hAL (hACd'.trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAL (hACd'.trans Subgroup.le_normalizer)).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
   have hAO' : A ≤ Subgroup.normalizer (O' : Set G) :=
@@ -310,11 +299,11 @@ theorem exists_threePrime_envelope
   set R₀ := V ⊓ cQuot L with hR₀def
   have hR₀3 : ¬ 3 ∣ Nat.card R₀ :=
     Proof17Res9.not_three_dvd_card_sup_inf_cQuot hJ2 hLdL hO'Ld hO'L hO'3
-  have hAV : A ≤ Subgroup.normalizer (V : Set G) := Sec14.le_normalizer_sup hALd hAO'
+  have hAV : A ≤ Subgroup.normalizer (V : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hALd hAO'
   have hAR₀ : A ≤ Subgroup.normalizer (R₀ : Set G) :=
-    Late.le_normalizer_inf hAV (hAL.trans (Proof17Res.le_normalizer_cQuot L))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAL.trans (Proof17Res.le_normalizer_cQuot L))
   refine ⟨Oa ⊔ R₀, sup_le (pPrimeCoreOf_le 3 _) (inf_le_left.trans hVCa),
-    Sec14.le_normalizer_sup hAOa hAR₀, ?_, ?_⟩
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAOa hAR₀, ?_, ?_⟩
   · rw [sup_comm]
     exact Sec6.not_dvd_card_sup Nat.prime_three ((inf_le_left.trans hVCa).trans hCaOa) hR₀3 hOa3
   intro S' hS'
@@ -348,7 +337,7 @@ theorem exists_threePrime_envelope
     rw [← hov]
     exact mul_mem (Subgroup.mem_sup_left ho) (Subgroup.mem_sup_right hvK)
   have hAK₁ : A ≤ Subgroup.normalizer (K₁ : Set G) :=
-    Late.le_normalizer_inf hAV (Sec14.le_normalizer_sup hAS' hAOa)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAS' hAOa)
   have hZ3 : ¬ 3 ∣ Nat.card (S' ⊔ Oa : Subgroup G) :=
     Sec6.not_dvd_card_sup Nat.prime_three hS'Oa hS'3 hOa3
   have hK₁3 : ¬ 3 ∣ Nat.card K₁ := fun h3 => hZ3 (h3.trans (Subgroup.card_dvd_of_le inf_le_right))
@@ -359,7 +348,7 @@ theorem exists_threePrime_envelope
     obtain ⟨s, hs, o, ho, rfl⟩ := Set.mem_mul.mp hk'
     obtain ⟨n, hn⟩ := hS'p ⟨s, hs⟩
     have hsn : s ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
-    obtain ⟨o', ho', he⟩ := Proof17Res9.exists_mul_pow_eq (hS'Oa hs) ho (p ^ n)
+    obtain ⟨o', ho', he⟩ := exists_pow_mul_eq_pow_mul (hS'Oa hs) ho (p ^ n)
     exact ⟨n, by rw [he, hsn, one_mul]; exact ho'⟩
   obtain ⟨S'', hS''syl, -, hAS''⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing
     Nat.prime_three hp hA.isPGroup hK₁3 hAK₁ (bot_le : (⊥ : Subgroup G) ≤ K₁) IsPGroup.of_bot

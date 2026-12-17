@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.LangAssembly
 public import CFSG.HardMathSupport.Timmesfeld.Torality.SylowNormalizer
 public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyOrder
 public import CFSG.HardMathSupport.Timmesfeld.Torality.DescentCongruence
+import CFSG.Mathlib.Algebra.CharP.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -17,23 +19,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley IntermediateField
 
 variable {τ : Tag}
-
-theorem isAlgebraic_zmod_algebraicClosure_of_finite (K : Type) [Field K] [Finite K] (ℓ : ℕ)
-    [Fact ℓ.Prime] [CharP (AlgebraicClosure K) ℓ] :
-    letI := ZMod.algebra (AlgebraicClosure K) ℓ
-    Algebra.IsAlgebraic (ZMod ℓ) (AlgebraicClosure K) := by
-  let _ : Algebra (ZMod ℓ) (AlgebraicClosure K) := ZMod.algebra (AlgebraicClosure K) ℓ
-  refine ⟨fun y => ?_⟩
-  have hint : IsIntegral K y := Algebra.IsIntegral.isIntegral y
-  have := IntermediateField.adjoin.finiteDimensional hint
-  have : Finite K⟮y⟯ := Module.finite_of_finite K
-  let : Fintype K⟮y⟯ := Fintype.ofFinite _
-  have hpow : y ^ Fintype.card K⟮y⟯ = y :=
-    congrArg Subtype.val (FiniteField.pow_card (⟨y, IntermediateField.mem_adjoin_simple_self K y⟩ :
-      K⟮y⟯))
-  refine ⟨Polynomial.X ^ Fintype.card K⟮y⟯ - Polynomial.X,
-    Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card, ?_⟩
-  rw [map_sub, map_pow, Polynomial.aeval_X, hpow, sub_self]
 
 section Descent
 
@@ -78,13 +63,6 @@ theorem isPGroup_comap {K₁ L : Type} [Field K₁] [Field L] (ι : K₁ →+* L
   apply baseChangeGL_injective ι
   rw [pow_one]
   simpa using hexp _ hy
-
-theorem not_dvd_of_modEq_pow {p q M : ℕ} (hp : p.Prime) (hM : 1 ≤ M) (hq : q ≡ 1 [MOD p ^ M]) :
-    ¬ p ∣ q := by
-  intro h
-  have h1 : q % p = 1 % p := Nat.ModEq.of_dvd (dvd_pow_self p (by omega)) hq
-  rw [Nat.mod_eq_zero_of_dvd h, Nat.mod_eq_of_lt hp.one_lt] at h1
-  exact zero_ne_one h1
 
 end Descent
 
@@ -142,7 +120,7 @@ theorem exists_conj_le_monomial_centralizer_bar {L : Type} [Field L] [IsAlgClose
     funext i
     exact Units.ext rfl
   have hda : baseChangeGL ι (rootDiagUnit τ a') = rootDiagUnit τ a := by
-    rw [baseChangeGL_rootDiagUnit, ha']
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha']
   set B' := B.comap (baseChangeGL ι) with hB'
   have hB'C : B' ≤ familyCentralizer τ K₁ (fun _ : Unit => a') := by
     intro y hy
@@ -245,12 +223,6 @@ theorem conj_pow_eq_one' {G : Type*} [Group G] (c : G) {x : G} {p : ℕ} (hx : x
     (c * x * c⁻¹) ^ p = 1 := by
   rw [conj_pow, hx, mul_one, mul_inv_cancel]
 
-theorem rootDiagUnit_pow' {L : Type} [Field L] (a : Fin τ.rank → Lˣ) (p : ℕ) :
-    rootDiagUnit τ (a ^ p) = rootDiagUnit τ a ^ p := by
-  induction p with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ k ih => rw [pow_succ, pow_succ, rootDiagUnit_mul, ih]
-
 theorem exists_conj_le_torusGroup_of_plane {p : ℕ} [hp : Fact p.Prime]
     (hmon : MonomialToralAt τ p) {L : Type} [Field L] [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime]
     (hℓ : ℓ ≠ p) [CharP L ℓ] (halg : letI := ZMod.algebra L ℓ; Algebra.IsAlgebraic (ZMod ℓ) L)
@@ -282,9 +254,9 @@ theorem exists_conj_le_torusGroup_of_plane {p : ℕ} [hp : Fact p.Prime]
     group
   have hap : ∀ i, a i ^ p = 1 := by
     have h : rootDiagUnit τ (a ^ p) = rootDiagUnit τ 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀A)]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hda, conj_pow_eq_one' c (hexp x₀ hx₀A)]
     intro i
-    have := congrFun (rootDiagUnit_injective h) i
+    have := congrFun (C14W1.rootDiagUnit_injective' h) i
     simpa using this
   set A' := A.map (MulAut.conj c).toMonoidHom with hA'
   have hA'mem : ∀ x ∈ A, c * x * c⁻¹ ∈ A' := fun x hx => ⟨x, hx, rfl⟩
@@ -393,7 +365,7 @@ theorem planesToralBar_of_monomialToral {p : ℕ} (hp : p.Prime) (hmon : Monomia
     rw [Nat.card_eq_fintype_card, hn]
     exact dvd_pow_self ℓ n.ne_zero
   obtain ⟨C, hC, hCA⟩ := exists_conj_le_torusGroup_of_plane hmon hℓ
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) (hstab (AlgebraicClosure K)) hA hcomm
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) (hstab (AlgebraicClosure K)) hA hcomm
     hexp hcard
   refine ⟨C⁻¹, inv_mem hC, fun x hx => ?_⟩
   rw [inv_inv]
@@ -408,3 +380,28 @@ theorem planesToralBar_three_of_block (hblk : A2BlockToral τ)
 end
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+set_option linter.unusedSectionVars false
+
+public theorem d4t2Cube_weyl_mem_kernelReflectionGroup {L : Type} [Field L] [IsAlgClosed L]
+    {a : Fin Tag.E6.rank → Lˣ} {n : ModGL Tag.E6 L} (hn : n ∈ monomialSubgroup .E6 L)
+    (hnM : n ∈ toralRootGroup .E6 L a) :
+    weylQuotientHom .E6 L ⟨n, hn⟩ ∈ kernelReflectionGroup a := by
+  obtain ⟨w, k, hk, rfl⟩ := monomialSubgroup_le_torusWeylCosets hn
+  rw [weylQuotientHom_torus_mul hk w hn]
+  refine mem_kernelReflectionGroup_of_canonicalRep_mem_gen ?_
+  have hkM : k ∈ toralRootGroup .E6 L a := Subgroup.mem_sup_left hk
+  have e : canonicalRep (coxeterSystem Tag.E6) L w =
+      k⁻¹ * (k * canonicalRep (coxeterSystem Tag.E6) L w) := by group
+  rw [e]
+  exact mul_mem (inv_mem hkM) hnM
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three

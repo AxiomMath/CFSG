@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInvolutionSplitMatrix
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -16,15 +17,6 @@ variable {K : Type} [Field K] {n : ℕ}
 
 @[expose] def sndSL (r s : ℕ) : Subgroup (GL (Fin r) K × GL (Fin s) K) :=
   ((MonoidHom.inr _ _).comp Matrix.SpecialLinearGroup.toGL).range
-
-theorem toGL_conj_mem {s : ℕ} (g : GL (Fin s) K) (w : SpecialLinearGroup (Fin s) K) :
-    ∃ w' : SpecialLinearGroup (Fin s) K,
-      Matrix.SpecialLinearGroup.toGL w' = g * Matrix.SpecialLinearGroup.toGL w * g⁻¹ := by
-  have hN : (Matrix.SpecialLinearGroup.toGL :
-      SpecialLinearGroup (Fin s) K →* GL (Fin s) K).range.Normal := by
-    rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det]
-    infer_instance
-  exact hN.conj_mem _ ⟨w, rfl⟩ g
 
 instance fstSL_normal (r s : ℕ) : (fstSL (K := K) r s).Normal := ⟨fun x hx g => by
   obtain ⟨w, rfl⟩ := hx
@@ -51,13 +43,6 @@ theorem isQuasisimple_sndSL [Finite K] (h4 : 4 ≤ Nat.card K) (r : ℕ) {s : �
     fun _ _ h => Matrix.SpecialLinearGroup.toGL_injective (congrArg Prod.snd h)
   exact LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective hinj)
     (RankThree.CALinearPlane.isQuasisimple_SL_of_two_le hs h4)
-
-theorem eq_one_of_scalar_eq_one {r : ℕ} (hr : 1 ≤ r) {u : Kˣ}
-    (h : GeneralLinearGroup.scalar (Fin r) u = 1) : u = 1 := by
-  have h1 := congrArg (fun g : GL (Fin r) K => (g : Matrix (Fin r) (Fin r) K) ⟨0, hr⟩ ⟨0, hr⟩) h
-  simp only [GeneralLinearGroup.coe_scalar, scalar_apply, diagonal_apply_eq, Units.val_one,
-    one_apply_eq] at h1
-  exact Units.ext h1
 
 section split
 

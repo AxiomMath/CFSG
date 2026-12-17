@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwap
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.SeitzReduction.F4Pilot
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf_of_mem_normalizers {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [mem_inf, mem_inf]
-  exact and_congr (hA x) (hB x)
 
 theorem eq_or_le_centralizer_of_perfect {A N : Subgroup G}
     (hA : ∀ M : Subgroup G, M ≤ A → A ≤ normalizer (M : Set G) →
@@ -30,7 +23,7 @@ theorem eq_or_le_centralizer_of_perfect {A N : Subgroup G}
   have hNab : ¬ N ≤ centralizer (N : Set G) := fun h =>
     hNbot (by rw [← hNperf, commutator_eq_bot_iff_le_centralizer.2 h])
   rcases hN (N ⊓ A) inf_le_left
-    (fun n hn => mem_normalizer_inf_of_mem_normalizers (le_normalizer hn) (hNA hn)) with hc | he
+    (fun n hn => mem_normalizer_inf_of_mem (le_normalizer hn) (hNA hn)) with hc | he
   ·
     right
     have hNA' : ⁅N, A⁆ ≤ N ⊓ A := by
@@ -151,7 +144,7 @@ theorem perfect_ne_bot_dichotomy_of_isQuasisimple {A : Subgroup G}
       ⟨fun x hx a => by
         rw [mem_subgroupOf] at hx ⊢
         exact (mem_normalizer_iff.1 (hAM a.2) x).1 hx⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (M.subgroupOf A) with h | h
     · left
       intro m hm
@@ -170,3 +163,25 @@ theorem false_of_simple_of_swap_of_isQuasisimple [Finite G] [IsSimpleGroup G] (h
   exact false_of_simple_of_swap_of_perfect ht hperf hbot hn₁ h₁₂ hswap huniq
 
 end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.SeitzReduction.E6Pilot
+open Subgroup
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G]
+
+public theorem dichotomy_map_conj {F : Subgroup G} (t : G)
+    (hF : ∀ M : Subgroup G, M ≤ F → F ≤ normalizer (M : Set G) →
+      M ≤ centralizer (F : Set G) ∨ F ≤ M) :
+    ∀ M : Subgroup G, M ≤ F.map (MulAut.conj t).toMonoidHom →
+      F.map (MulAut.conj t).toMonoidHom ≤ normalizer (M : Set G) →
+      M ≤ centralizer (F.map (MulAut.conj t).toMonoidHom : Set G) ∨
+        F.map (MulAut.conj t).toMonoidHom ≤ M := by
+  have hF' : ∀ M : Subgroup G, M ≤ F → F ≤ normalizer (M : Set G) →
+      M ≤ centralizer (F : Set G) ∨ M = F :=
+    fun M hMF hFM => (hF M hMF hFM).imp id fun h => le_antisymm hMF h
+  intro M hMF hFM
+  exact (F4Pilot.dichotomy_map_mulAut (MulAut.conj t) hF' M hMF hFM).imp id fun h => h.ge
+
+end CFSG.SeitzReduction.E6Pilot

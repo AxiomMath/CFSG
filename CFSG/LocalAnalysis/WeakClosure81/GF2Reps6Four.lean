@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6Props
 public import Certificates.Certificate745101
-public import Certificates.Certificate2022
-public import Certificates.Certificate23204
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6FourReduce
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6U34Facts
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Facts
@@ -14,6 +12,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.U34InvolutionGenModel
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealDefs
+public import Certificates.Data.FooteLitL34FUCheck
 
 public section
 

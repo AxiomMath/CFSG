@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6Amalgam
 public import CFSG.Quasithin.Background.F9Eighteen
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Quasithin.Vol2.Ch12Sec6Lemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -127,15 +128,11 @@ end S126
 
 namespace S126
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem not_case1_of_alt5 {T L H K : Subgroup G} (h1 : Case1 T L H K)
     (hA : Nonempty (↥(star H K) ≃* alternatingGroup (Fin 5))) : False := by
   obtain ⟨eA⟩ := hA
   have h60 : Nat.card ↥(star H K) = 60 := by
-    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five]
   obtain ⟨-, ⟨F, _, _, hF, ⟨e⟩, -⟩ | ⟨F, _, _, hF, ⟨e⟩, -⟩, -⟩ := h1
   · have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := F) (n := 3)
       (by norm_num)
@@ -174,3 +171,18 @@ theorem elim126_of_lemmas (hex : Frame126Exists) (h1223 : Lemma12_6_23) (hdisp :
   · exact hfin G T L V F hH hZ _ K hIs h3 hA
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L1233
+open CFSG.Quasithin
+open S126
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
+
+omit [Finite G] in
+public theorem star_mono {X Y : Subgroup G} (h : X ≤ Y) : S126.star H X ≤ S126.star H Y := by
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨x, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx)), rfl⟩
+
+end CFSG.Quasithin.H13.L1233

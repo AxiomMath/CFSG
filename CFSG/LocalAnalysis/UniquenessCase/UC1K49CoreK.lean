@@ -3,6 +3,8 @@ module
 import all CFSG.LocalAnalysis.UniquenessCase.UC1K49Setup
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreKModel
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49Count
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -63,10 +65,10 @@ private lemma commutator_mem_Q_of_mem_sup {H X L Q I : Subgroup G} (h : Setup49 
   have hLjLk_le_I : Lc L x j ⊔ Lc L x k ≤ I := sup_le (Lc_le_I h hj) (Lc_le_I h hk)
   have hnorm : Lc L x j ⊔ Lc L x k ≤ Subgroup.normalizer (K49P I Q : Set G) :=
     hLjLk_le_I.trans hPN
-  obtain ⟨v, hv, p, hp, hvp⟩ := (mem_sup_of_le_normalizer hnorm).mp huSup
+  obtain ⟨v, hv, p, hp, hvp⟩ := (mem_sup_iff_mul_of_le_normalizer hnorm).mp huSup
   have hLjNLk : Lc L x j ≤ Subgroup.normalizer (Lc L x k : Set G) :=
     conjugate_normalize_of_ne h hj hk hjk
-  obtain ⟨lj, hlj, lk, hlk, hlk_eq⟩ := (mem_sup_of_le_normalizer hLjNLk).mp hv
+  obtain ⟨lj, hlj, lk, hlk, hlk_eq⟩ := (mem_sup_iff_mul_of_le_normalizer hLjNLk).mp hv
   intro m hm
   have hikQ : ⁅lk, m⁆ ∈ Q :=
     (Subgroup.commutator_le.mp (commutator_conjugate_le h hk hi (Ne.symm hik))) lk hlk m hm
@@ -199,10 +201,10 @@ private lemma prodThree_surjective {Γ : Type} [Group Γ] [Finite Γ] {M : Fin 3
   have hN2 : M 0 ⊔ M 1 ≤ Subgroup.normalizer (M 2 : Set Γ) :=
     sup_le (factor_le_normalizer hcomm (i := 0) (j := 2) (by decide))
       (factor_le_normalizer hcomm (i := 1) (j := 2) (by decide))
-  obtain ⟨v, hv, c, hc, hvc⟩ := (mem_sup_of_le_normalizer hN2).mp hx
+  obtain ⟨v, hv, c, hc, hvc⟩ := (mem_sup_iff_mul_of_le_normalizer hN2).mp hx
   have hN1 : M 0 ≤ Subgroup.normalizer (M 1 : Set Γ) :=
     factor_le_normalizer hcomm (i := 0) (j := 1) (by decide)
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_le_normalizer hN1).mp hv
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_mul_of_le_normalizer hN1).mp hv
   exact ⟨(⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩), by
     change (a : Γ) * (b : Γ) * (c : Γ) = x
     rw [← hvc, ← hab]⟩
@@ -240,14 +242,6 @@ private noncomputable def diagVec {Γ : Type*} [Group Γ] {M : Fin 3 → Subgrou
   toFun m := (m, θ0 m, θ1 (θ0 m))
   map_one' := by ext <;> simp
   map_mul' a b := by ext <;> simp [map_mul]
-
-private lemma commute_rotate_left {Γ : Type*} [Group Γ] {a b c : Γ}
-    (hab : Commute a b) (hac : Commute a c) : b * c * a = a * b * c := by
-  calc b * c * a = b * (c * a) := by group
-    _ = b * (a * c) := by rw [← hac.eq]
-    _ = (b * a) * c := by group
-    _ = (a * b) * c := by rw [← hab.eq]
-    _ = a * b * c := by group
 
 private noncomputable def shiftVec {Γ : Type*} [Group Γ] {M : Fin 3 → Subgroup Γ}
     (θ : MulAut Γ) (hθ0 : (M 0).map θ.toMonoidHom = M 1)
@@ -296,7 +290,7 @@ private lemma theta_prodEquiv_apply {Γ : Type} [Group Γ] [Finite Γ] {M : Fin 
       rwa [hθ1] at hm)
   calc θ ((p.1 : Γ) * (p.2.1 : Γ) * (p.2.2 : Γ))
       = θ (p.1 : Γ) * θ (p.2.1 : Γ) * θ (p.2.2 : Γ) := by rw [map_mul, map_mul]
-    _ = θ (p.2.2 : Γ) * θ (p.1 : Γ) * θ (p.2.1 : Γ) := commute_rotate_left hab hac
+    _ = θ (p.2.2 : Γ) * θ (p.1 : Γ) * θ (p.2.1 : Γ) := mul_comm_rotate hab hac
     _ = (shiftVec θ hθ0 hθ1 hθ2 p).1 * (shiftVec θ hθ0 hθ1 hθ2 p).2.1 *
         (shiftVec θ hθ0 hθ1 hθ2 p).2.2 := by rfl
 
@@ -457,7 +451,7 @@ private lemma K49M_sup_top {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x :
   have hI : I = L ⊔ Lc L x 1 ⊔ Lc L x 2 := eq_sup_Lc h hxX hgen hord
   have h0 : K49M L x I 0 = (L.subgroupOf I).map (QuotientGroup.mk' (CFSG.pCore 2 ↥I)) := by
     show ((Lc L x 0).subgroupOf I).map _ = _
-    rw [show Lc L x 0 = L from by rw [Lc, pow_zero, conjugate_one]]
+    rw [show Lc L x 0 = L from by rw [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]]
   have h1 : K49M L x I 1 =
       ((Lc L x 1).subgroupOf I).map (QuotientGroup.mk' (CFSG.pCore 2 ↥I)) := rfl
   have h2 : K49M L x I 2 =
@@ -502,7 +496,7 @@ private lemma conj_inv_mem_Lc_succ {L : Subgroup G} {x : G} {i : ℕ} {l : G}
     (hl : l ∈ Lc L x i) : x⁻¹ * l * x ∈ Lc L x (i + 1) := by
   have hmap : (Lc L x i).map (MulAut.conj x⁻¹).toMonoidHom = Lc L x (i + 1) := by
     show CFSG.conjugate (CFSG.conjugate L (x ^ i)) x = CFSG.conjugate L (x ^ (i + 1))
-    rw [conjugate_conjugate, ← pow_succ]
+    rw [GF2Type.CenterFour.cj_conj_conj, ← pow_succ]
   rw [← hmap]
   exact Subgroup.mem_map.mpr ⟨l, hl, by
     change (MulAut.conj x⁻¹) l = x⁻¹ * l * x
@@ -513,7 +507,7 @@ private lemma exists_conj_inv_eq_of_mem_Lc_succ {L : Subgroup G} {x : G} {i : �
     (hb : b ∈ Lc L x (i + 1)) : ∃ l ∈ Lc L x i, x⁻¹ * l * x = b := by
   have hmap : (Lc L x i).map (MulAut.conj x⁻¹).toMonoidHom = Lc L x (i + 1) := by
     show CFSG.conjugate (CFSG.conjugate L (x ^ i)) x = CFSG.conjugate L (x ^ (i + 1))
-    rw [conjugate_conjugate, ← pow_succ]
+    rw [GF2Type.CenterFour.cj_conj_conj, ← pow_succ]
   rw [← hmap] at hb
   obtain ⟨l, hl, hlb⟩ := Subgroup.mem_map.mp hb
   refine ⟨l, hl, ?_⟩
@@ -573,7 +567,7 @@ private lemma K49M_map_theta {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x
   · simpa using K49M_map_theta_step h hxX hgen (i := 1) (by norm_num) 2 rfl
   · refine (K49M_map_theta_step h hxX hgen (i := 2) (by norm_num) 0 ?_).trans ?_
     · change CFSG.conjugate L (x ^ 3) = CFSG.conjugate L (x ^ (0 : Fin 3).val)
-      rw [show (0 : Fin 3).val = 0 from rfl, hx3, pow_zero, conjugate_one]
+      rw [show (0 : Fin 3).val = 0 from rfl, hx3, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
     · rfl
 
 private lemma K49Theta_cube {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {x : G}
@@ -604,7 +598,7 @@ private lemma K49M_inf_sup_eq_bot {H X L Q I : Subgroup G} (h : Setup49 H X L Q 
   have haL : (a : G) ∈ Lc L x i.val := haa
   have hN : K49M L x I j ≤ Subgroup.normalizer (K49M L x I k : Set (Bar2 I)) :=
     factor_le_normalizer (K49M_comm h hxX hgen hord) hjk
-  obtain ⟨wj, hwj, wk, hwk, hwjwk⟩ := (mem_sup_of_le_normalizer hN).mp hwjk
+  obtain ⟨wj, hwj, wk, hwk, hwjwk⟩ := (mem_sup_iff_mul_of_le_normalizer hN).mp hwjk
   obtain ⟨b, hbb, rfl⟩ := Subgroup.mem_map.mp hwj
   obtain ⟨c, hcc, rfl⟩ := Subgroup.mem_map.mp hwk
   have hbc : (b : G) * (c : G) ∈ Lc L x j.val ⊔ Lc L x k.val :=
@@ -832,7 +826,7 @@ private noncomputable def K49FixedEquiv {H X L Q I : Subgroup G} (h : Setup49 H 
 private lemma L_inf_Q_eq_pCoreOf {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) :
     L ⊓ Q = CFSG.Open.pCoreOf 2 L := by
   have h1 := conjugate_inf_pCoreOf_eq h (X.one_mem : (1 : G) ∈ X)
-  simpa only [conjugate_one] using h1
+  simpa only [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using h1
 
 omit [Finite G] in
 private lemma K49M_zero_range {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) (x : G) :
@@ -841,7 +835,7 @@ private lemma K49M_zero_range {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) (
   have h0 : K49M L x I 0 =
       (L.subgroupOf I).map (QuotientGroup.mk' (CFSG.pCore 2 ↥I)) := by
     show ((Lc L x 0).subgroupOf I).map _ = _
-    rw [show Lc L x 0 = L from by rw [Lc, pow_zero, conjugate_one]]
+    rw [show Lc L x 0 = L from by rw [Lc, pow_zero, OddStandard.SmallF3.Omega.sec5b517_conjugate_one]]
   rw [h0]
   ext y
   constructor
@@ -1034,7 +1028,7 @@ private lemma K49CI_le_KI_sup_CP {H X L Q I : Subgroup G} (h : Setup49 H X L Q I
   rwa [KI_eq_perfectCore]
 
 omit [Finite G] in
-private lemma KI_le_I (X I : Subgroup G) : KI X I ≤ I := by
+public lemma KI_le_I (X I : Subgroup G) : KI X I ≤ I := by
   rw [KI_eq_perfectCore]
   exact (CFSG.Quasithin.perfectCore_le _).trans inf_le_right
 
@@ -1136,7 +1130,7 @@ private lemma K49KItoFixed_surjective {H X L Q I : Subgroup G} (h : Setup49 H X 
       ((le_inf Subgroup.le_normalizer
         ((inf_le_right.trans (I_le_H h)).trans (H_le_normalizer_Q h))).trans
         (Subgroup.inf_normalizer_le_normalizer_inf (H := K49CI X I) (K := Q)))
-  obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_of_le_normalizer hnorm).mp hle
+  obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_iff_mul_of_le_normalizer hnorm).mp hle
   have hpker : K49CItoFixed h hxX hgen hord ⟨p, hp.1⟩ = 1 := by
     rw [← MonoidHom.mem_ker, K49CItoFixed_ker h hxX hgen hord]
     exact Subgroup.mem_subgroupOf.mpr hp
@@ -1229,7 +1223,7 @@ private lemma K49CI_quot_KI_isPGroup {H X L Q I : Subgroup G} (h : Setup49 H X L
   intro g
   obtain ⟨c, rfl⟩ := QuotientGroup.mk'_surjective _ g
   obtain ⟨k, hk, p, hp, hkp⟩ :=
-    (mem_sup_of_le_normalizer (KI_le_normalizer_CP h)).mp
+    (mem_sup_iff_mul_of_le_normalizer (KI_le_normalizer_CP h)).mp
       (K49CI_le_KI_sup_CP h hxX hgen hord c.2)
   have hkCI : k ∈ K49CI X I := (le_inf (KI_le_centralizer X I) (KI_le_I X I)) hk
   have hk1 : (QuotientGroup.mk' ((KI X I).subgroupOf (K49CI X I)))
@@ -1277,16 +1271,6 @@ private lemma Z49_le_KI {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {A : Su
   have h3dvd : orderOf (π ⟨z, hzCI⟩) ∣ 3 := orderOf_dvd_of_pow_eq_one hpow
   have h2dvd : 2 ∣ orderOf (π ⟨z, hzCI⟩) := hP.dvd_orderOf hgne
   exact absurd (Nat.dvd_trans h2dvd h3dvd) (by norm_num)
-
-omit [Finite G] in
-private lemma centralizer_sup_eq_inf (H K : Subgroup G) :
-    Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) =
-      Subgroup.centralizer (H : Set G) ⊓ Subgroup.centralizer (K : Set G) := by
-  ext g
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  exact ⟨fun h => ⟨fun x hx => h x (Or.inl hx), fun x hx => h x (Or.inr hx)⟩,
-    fun h x hx => hx.elim (fun hx => h.1 x hx) (fun hx => h.2 x hx)⟩
 
 theorem kbasic49 {H X L Q I : Subgroup G} (h : Setup49 H X L Q I) {A : Subgroup G}
     (hA : XReg49 X A) (hAI : A ≤ I) :

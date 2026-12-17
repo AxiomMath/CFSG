@@ -30,9 +30,9 @@ end Valid
 
 end MinData
 
-private theorem e6Data_checkExtra : e6Data.checkExtra = true := by decide +kernel
+public theorem e6Data_checkExtra : e6Data.checkExtra = true := by decide +kernel
 
-private theorem e7Data_checkExtra : e7Data.checkExtra = true := by decide +kernel
+public theorem e7Data_checkExtra : e7Data.checkExtra = true := by decide +kernel
 
 end CertificateChecks.Batch116
 

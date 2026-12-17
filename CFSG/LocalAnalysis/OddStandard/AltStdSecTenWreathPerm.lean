@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarPerm
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -74,10 +75,10 @@ theorem card_alt_inf_centralizer_cases {a : Perm (Fin 8)} (ha : a * a = 1) :
   generalize hk : Multiset.card a.cycleType = k
   have hct : a.cycleType = Multiset.replicate k 2 := by
     rw [cycleType_eq_replicate_two ha, hk]
-  have hsupp : a.support.card = 2 * k := by
+  have hsupp : a.supportFinset.card = 2 * k := by
     rw [card_support_eq_two_mul_card_cycleType ha, hk]
   have hle : k ≤ 4 := by
-    have h := Finset.card_le_univ a.support
+    have h := Finset.card_le_univ a.supportFinset
     simp only [Fintype.card_fin] at h
     omega
   have hsign : sign a = (-1 : ℤˣ) ^ k := by

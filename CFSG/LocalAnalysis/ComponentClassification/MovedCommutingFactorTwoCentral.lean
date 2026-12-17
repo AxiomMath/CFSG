@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,14 +19,14 @@ theorem central {G : Type*} [Group G] [Finite G]
   let image := acting.map (MulAut.conj actor).toMonoidHom
   let product := acting ⊔ image
   have himage : image ≤ factor.map (MulAut.conj actor).toMonoidHom := Subgroup.map_mono hacting
-  have hproductTwo : IsPGroup 2 product := BlockTwoProductAction.two_join acting image htwo
+  have hproductTwo : IsPGroup 2 product := two_join acting image htwo
     (htwo.map (MulAut.conj actor).toMonoidHom) (by
       apply le_antisymm _ bot_le
       rw [← hcommutes]
       exact Subgroup.commutator_mono hacting himage)
   have hproductBound : product ≤ factor ⊔ factor.map (MulAut.conj actor).toMonoidHom :=
     sup_le (hacting.trans le_sup_left) (himage.trans le_sup_right)
-  have hbot := TwoActionOddIntersection.two_in_odd_eq_bot (ambient ⊓ product)
+  have hbot := two_in_odd_eq_bot (ambient ⊓ product)
     (ambient ⊓ (factor ⊔ factor.map (MulAut.conj actor).toMonoidHom))
       (hproductTwo.to_le inf_le_right) hodd (inf_le_inf_left _ hproductBound)
   intro member hmember

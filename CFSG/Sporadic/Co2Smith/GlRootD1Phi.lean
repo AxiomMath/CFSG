@@ -80,7 +80,7 @@ theorem phiK_eq_root {s q : K} {S Q : Array ℕ} (hs : s.val.val = rowsMatrix 22
     (hq : q.val.val = rowsMatrix 22 Q) {r : ℕ} (h : Native.d1InX r (Native.d1Phi S Q) = true) :
     ∃ t < 4, phiK s q = xRootK r t := by
   obtain ⟨t, ht, hR⟩ := d1InX_spec h
-  exact ⟨t, ht, eq_of_val_rows (phiK_val hs hq) (xRootK_val r t) hR⟩
+  exact ⟨t, ht, eq_of_rows (phiK_val hs hq) (xRootK_val r t) hR⟩
 
 
 theorem phiK_x34_Qx25 {q : K} (hq : q ∈ Qx25) : ∃ t < 4, phiK x34K q = xRootK 1 t := by
@@ -105,12 +105,12 @@ theorem phiK_wit {t : ℕ} (ht : t ∈ [1, 2, 3]) :
       (∃ f ∈ F0c 1, phiK x34K f = xRootK 4 t) ∧ ∃ f ∈ F0c 1, phiK x43K f = xRootK 5 t := by
   obtain ⟨⟨e1, he1, h1⟩, ⟨e2, he2, h2⟩, ⟨e4, he4, h4⟩, ⟨e5, he5, h5⟩⟩ := d1Phi_spec.2 t ht
   refine ⟨⟨qElt e1, (qElt_mem_Qx25_iff (lt_of_mem_d1QD he1)).2 he1,
-      eq_of_val_rows (phiK_val x34K_val (glQRows_val (lt_of_mem_d1QD he1))) (xRootK_val 1 t) h1⟩,
+      eq_of_rows (phiK_val x34K_val (glQRows_val (lt_of_mem_d1QD he1))) (xRootK_val 1 t) h1⟩,
     ⟨qElt e2, (qElt_mem_Qx25_iff (lt_of_mem_d1QD he2)).2 he2,
-      eq_of_val_rows (phiK_val x43K_val (glQRows_val (lt_of_mem_d1QD he2))) (xRootK_val 2 t) h2⟩,
+      eq_of_rows (phiK_val x43K_val (glQRows_val (lt_of_mem_d1QD he2))) (xRootK_val 2 t) h2⟩,
     ⟨_, mem_F0c_one_iff.2 ⟨e4, he4, rfl⟩,
-      eq_of_val_rows (phiK_val x34K_val (d1FR_val (lt_of_mem_d1QD he4))) (xRootK_val 4 t) h4⟩,
+      eq_of_rows (phiK_val x34K_val (d1FR_val (lt_of_mem_d1QD he4))) (xRootK_val 4 t) h4⟩,
     ⟨_, mem_F0c_one_iff.2 ⟨e5, he5, rfl⟩,
-      eq_of_val_rows (phiK_val x43K_val (d1FR_val (lt_of_mem_d1QD he5))) (xRootK_val 5 t) h5⟩⟩
+      eq_of_rows (phiK_val x43K_val (d1FR_val (lt_of_mem_d1QD he5))) (xRootK_val 5 t) h5⟩⟩
 
 end CFSG.Sporadic.Co2Smith

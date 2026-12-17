@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015OneRes
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp48TwentySeven
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -22,9 +23,9 @@ theorem sp4eight_equiv {K : Type} [Group K] (h : catalogIs K S9.isSp4eight) :
     · exact hP.elim
     · exact hP.elim
     · have hq : q.card = 2 ^ 3 := hP
-      obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num) hq
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num) hq
       have : Finite ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) :=
-        CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+        ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
       have hcardF : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩) = 2 ^ 3 := by
         rw [ValidLieTypeIndex.card_fixedField, ValidLieTypeIndex.fieldOrder_eq_characteristic_pow,
           show ValidLieTypeIndex.characteristic ⟨.B 2 q, hv⟩ = q.p from

@@ -63,6 +63,4 @@ theorem G211_of : S_G211 := by
     Subgroup.comap_map_eq_self_of_injective ρ.range.subtype_injective _]
   exact hidx2
 
-theorem G211 : S_G211 := G211_of
-
 end CFSG.Goldschmidt

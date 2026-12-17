@@ -9,6 +9,8 @@ import CFSG.GroupTheory.SteinbergBSQuotientLifting
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Nongeneration
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -61,7 +63,7 @@ theorem exists_centralizer_map_eq_of_model
   obtain ⟨g, hg⟩ := UniqueElemSylow.exists_conj_eq hU hA₀' h27₀' hA' h27'
   refine ⟨g, ?_⟩
   rw [hg]
-  exact CoprimeTransport.centralizer_map_mulEquiv (MulAut.conj g) _
+  exact StandardSubgroupAPI.centralizer_map_mulEquiv (MulAut.conj g) _
 
 theorem pRank_centralizer_map_eq_of_model {ℓ : ℕ} [Fact ℓ.Prime]
     (hU : UniqueElemSylow 3 3 (H ⧸ N)) (hN : ¬ 3 ∣ Nat.card N) (hZ : ¬ 3 ∣ Nat.card Z)
@@ -214,7 +216,7 @@ theorem dvd_card_centralizer_image_iff_of_model {ℓ : ℕ} [Fact ℓ.Prime]
   have hcard : Nat.card (centralizer (QuotientGroup.mk' Z '' (c '' S))) =
       Nat.card (centralizer (QuotientGroup.mk' N '' (c₀ '' S))) := by
     rw [← Subgroup.card_map_of_injective e.injective (f := e.toMonoidHom),
-      ← CoprimeTransport.centralizer_image_mulEquiv e, himg, himg₀, hg,
+      ← centralizer_image_mulEquiv e, himg, himg₀, hg,
       Subgroup.card_map_of_injective (MulAut.conj g).injective]
   rw [← CoprimeTransport.dvd_card_map_mk_iff (N := Z) hZℓ (centralizer (c '' S)),
     ← CoprimeTransport.dvd_card_map_mk_iff (N := N) hNℓ (centralizer (c₀ '' S)),

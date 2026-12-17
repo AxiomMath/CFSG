@@ -18,15 +18,6 @@ set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-omit [Finite G] in
-private theorem comm_of_elem' {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
-
-private theorem vtype_of_mem_nbrs' {H M : Subgroup G} {u v : Geo H M} (h : v ∈ nbrs u) :
-    vtype v = !vtype u := by
-  have := vtype_ne_of_adj (show (graph _ _ _).Adj u v from h)
-  cases h1 : vtype u <;> cases h2 : vtype v <;> simp_all
-
 section CaseII
 
 variable (F : Frame L1 L2 S D X) (hT1 : ConfigT1 L1 L2 S)
@@ -64,7 +55,7 @@ theorem comm_mem_Zv_of_full {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ n
   have hA := Amal.of_frame F
   obtain ⟨hα, hβ, hα', -, hb3⟩ := t1II_setup F hT1 hc hII
   obtain ⟨-, hWβ⟩ := t1II_Vn_le_stab F hT1 hc hII
-  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs' hμ, hα']; rfl
+  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs hμ, hα']; rfl
   have hα'μ : α' ∈ nbrs μ := mem_nbrs_symm hμ
   have hU2 := hA.isElemAbelian_Vball (n := 3) (by omega) β
   obtain ⟨hyU, hyQ⟩ := Subgroup.mem_inf.mp hy
@@ -83,7 +74,7 @@ theorem comm_mem_Zv_of_full {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ n
   refine Subgroup.mem_inf.mpr ⟨hwZ, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
   have key : ∀ e ∈ Vball 3 β, ∀ m ∈ Qv μ, (e * m) * w = w * (e * m) := by
     intro e he m hm
-    have h1 : e * w = w * e := comm_of_elem' hU2 he hwU
+    have h1 : e * w = w * e := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hU2 he hwU
     have h2 : m * w = w * m := Subgroup.mem_centralizer_iff.mp (hA.Zv_le_centerOf_Qv μ hwZ).2 m hm
     calc e * m * w = e * (m * w) := by group
       _ = e * (w * m) := by rw [h2]
@@ -111,7 +102,7 @@ theorem Zv_le_Vn_of_full {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ nbrs
   have hA := Amal.of_frame F
   obtain ⟨hα, hβ, hα', -, hb3⟩ := t1II_setup F hT1 hc hII
   obtain ⟨-, hWβ⟩ := t1II_Vn_le_stab F hT1 hc hII
-  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs' hμ, hα']; rfl
+  have hμt : vtype μ = true := by rw [vtype_of_mem_nbrs hμ, hα']; rfl
   have hα'μ : α' ∈ nbrs μ := mem_nbrs_symm hμ
   obtain ⟨hkV, hkα'⟩ := Subgroup.mem_inf.mp hk
   have hkU : k₀ ∈ Vball 3 β := (Vn_le_Vball_one β).trans (Vball_mono (by norm_num) β) hkV
@@ -123,7 +114,7 @@ theorem Zv_le_Vn_of_full {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ nbrs
   have : Nontrivial ↥(nbrs μ) := Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
   obtain ⟨⟨d, hd⟩, hne⟩ := exists_ne (⟨α', hα'μ⟩ : ↥(nbrs μ))
   have hdα' : d ≠ α' := fun h => hne (Subtype.ext h)
-  have hdf : vtype d = false := by rw [vtype_of_mem_nbrs' hd, hμt]; rfl
+  have hdf : vtype d = false := by rw [vtype_of_mem_nbrs hd, hμt]; rfl
   have hkd : k₀ ∉ stab d := fun h => hkQ (mem_Qv_of_fix_two F hμt hα'μ hd hdα' hkμ hkα's h hk2)
   set kk : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S) := ⟨k₀, (mem_stab.mp hkμ).1⟩ with hkk
   have hkkμ : kk • μ = μ := smul_eq_of_mem_stab (g := kk) hkμ
@@ -134,7 +125,7 @@ theorem Zv_le_Vn_of_full {μ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : μ ∈ nbrs
   have hbot := hF1 μ hμt d hd (kk • d) hd' hdd'
   have hZdμ : Zv d ≤ Zv μ := by rw [Zv_eq_inf_centralizer F hT1 hμt hd]; exact inf_le_left
   have hZab : ∀ a ∈ Zv μ, ∀ b ∈ Zv μ, a * b = b * a := fun a ha b hb =>
-    comm_of_elem' (hA.isElemAbelian_Zv μ) ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hA.isElemAbelian_Zv μ) ha hb
   have hkN : k₀ ∈ Subgroup.normalizer (Zv μ : Set G) := hA.stab_le_normalizer_Zv μ hkμ
   set σ := commMap hZab hkN with hσ
   let f : ↥(Zv d) → ↥(Zv α') := fun z =>

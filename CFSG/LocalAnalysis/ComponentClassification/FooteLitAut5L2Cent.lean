@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Fix
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFooteGen
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Model
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_conj_stdT (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (
     (hq4 : Nat.card F % 4 = 1) (D : Sylow 2 (PSL2 F)) :
     ∃ h : PSL2 F, ∀ d : PSL2 F, d ∈ (D : Subgroup (PSL2 F)) ↔ h⁻¹ * d * h ∈ stdT F := by
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq (PSL2 F) (stdSylow F hodd hsq hq4) D
-  exact ⟨h, fun d => by rw [← hh, mem_smul_sylow_iff, coe_stdSylow]⟩
+  exact ⟨h, fun d => by rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow]⟩
 
 theorem centralizes_stdT_of_conj {D : Subgroup (PSL2 F)} {h : PSL2 F}
     (hh : ∀ d : PSL2 F, d ∈ D ↔ h⁻¹ * d * h ∈ stdT F) {x : PGammaL2 F}
@@ -91,7 +93,7 @@ theorem centralizer_sylow_l2 {p f : ℕ}
       obtain ⟨k, hk⟩ := h2k α hα
       have hr : (autEquiv e α).right = 1 := right_eq_one_of_odd hp hF hfo _ (k := k)
         (by rw [← map_pow, hk, map_one])
-      have hxg := eq_inl_of_right_eq_one hr
+      have hxg := HSDihedral.Model.eq_inl_of_right hr
       have hgC : (autEquiv e α).left ∈ centralizer (V : Set (PGL2 F)) := by
         rw [mem_centralizer_iff]
         rintro _ ⟨d, hd, rfl⟩

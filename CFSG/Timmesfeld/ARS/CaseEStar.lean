@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseENonSph
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 

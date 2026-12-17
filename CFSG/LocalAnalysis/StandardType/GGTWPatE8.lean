@@ -41,6 +41,7 @@ private def l05nT8_E8_hyp (a0 a1 a2 a3 a4 a5 a6 : Fin 8) : Prop :=
   a2 ≠ a3 ∧ a2 ≠ a4 ∧ a2 ≠ a5 ∧ a2 ≠ a6 ∧
   a3 ≠ a4 ∧ a3 ≠ a5 ∧ a3 ≠ a6 ∧ a4 ≠ a5 ∧ a4 ≠ a6 ∧ a5 ≠ a6
 
+set_option maxHeartbeats 1600000 in
 private theorem l05nT8_E8_path (a0 a1 a2 a3 a4 a5 a6 : Fin 8)
     (hh : l05nT8_E8_hyp a0 a1 a2 a3 a4 a5 a6) :
     (a0 = 0 ∧ a1 = 2 ∧ a2 = 3 ∧ a3 = 4 ∧ a4 = 5 ∧ a5 = 6 ∧ a6 = 7) ∨

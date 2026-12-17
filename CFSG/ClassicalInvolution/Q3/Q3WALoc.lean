@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.WeakCT.TwistedTransport
 public import CFSG.ClassicalInvolution.Q3.Q3WStd
 public import CFSG.ClassicalInvolution.RouteD.LocalMembers
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -22,16 +25,6 @@ open scoped MatrixGroups commutatorElement
 theorem card_gf3 : Nat.card (GaloisField 3 1) = 3 := by
   rw [GaloisField.card 3 1 one_ne_zero]
   norm_num
-
-theorem odd_gf3 : Odd (Nat.card (GaloisField 3 1)) := by
-  rw [card_gf3]
-  decide
-
-theorem card_sl2_gf3 : Nat.card SL(2, GaloisField 3 1) = 24 := by
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, card_gf3]
-  norm_num
-
-theorem two_ne_zero_gf3 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_of_odd_natCard odd_gf3
 
 theorem linearBlockStandardPair_of_locImg3' {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
     (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω) {x : G} (hP1 : LocalOddCentral Ω {x})
@@ -63,7 +56,7 @@ theorem card_locImg3 [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass3 Ω) (hex
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
   have hinf := inf_oddCore_eq_bot hO
   unfold locImg
-  rw [card_map_of_inf_ker_eq_bot _ _ (by rwa [QuotientGroup.ker_mk'])]
+  rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot _ _ (by rwa [QuotientGroup.ker_mk'])]
   rw [Nat.card_congr e.toEquiv]
   obtain ⟨e'⟩ := hz.nonempty_equiv_sl2 (hex L hL.1)
   rw [Nat.card_congr e'.toEquiv]

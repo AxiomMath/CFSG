@@ -15,6 +15,9 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.Quasithin.Background.D36GluedNDEven
 public import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07_2
+import CFSG.Shared.Quasithin.Vol2.Ch5Sec1L34QDiag
 
 public section
 
@@ -27,76 +30,6 @@ open CFSG.Blueprint (LieModel)
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem not_dvd_card_quotient_pElementSubgroup_simple {X : Type} [Group X] [Finite X]
-    {p : ℕ} (hp : p.Prime) :
-    ¬ p ∣ Nat.card (X ⧸ CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)) := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  let L : Subgroup X := CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)
-  have hLn : L.Normal := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_pElementSubgroup_normal
-  intro hdvd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective L x
-  obtain ⟨e, m, hpm, hm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos g).ne' p hp.ne_one
-  set n := m ^ Nat.totient (p ^ e) with hn
-  have hφpos : 0 < Nat.totient (p ^ e) := Nat.totient_pos.mpr (pow_pos hp.pos e)
-  have hmn : m ∣ n := dvd_pow_self m hφpos.ne'
-  have hpn : ¬ p ∣ n := fun h => hpm (hp.dvd_of_dvd_pow h)
-  have hgn : (QuotientGroup.mk' L g) ^ n = 1 := by
-    rw [← map_pow]
-    refine (QuotientGroup.eq_one_iff (N := L) (x := g ^ n)).mpr ?_
-    refine Subgroup.subset_closure ⟨Subgroup.mem_top _, ?_⟩
-    have hpow : (g ^ n) ^ p ^ e = 1 := by
-      obtain ⟨j, hj⟩ := hmn
-      rw [hj, ← pow_mul, show m * j * p ^ e = (p ^ e * m) * j by ring, ← hm,
-        pow_mul, pow_orderOf_eq_one, one_pow]
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hpow)
-    exact ⟨k, hk⟩
-  have hpdvdn : p ∣ n := by
-    rw [← hx]
-    exact orderOf_dvd_of_pow_eq_one hgn
-  exact hpn hpdvdn
-
-private theorem imageModK_opp_eq_pElementSubgroup_simple {p : ℕ} (hp : p.Prime)
-    (H : Subgroup G) :
-    ImageModK p H (Opp p H) =
-      CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup (QuotK7 p H)) := by
-  have htop : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    ext x
-    exact ⟨fun hx => (Subgroup.mem_map.mp hx).elim fun y hy => hy.2 ▸ y.2,
-      fun hx => Subgroup.mem_map.mpr ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩⟩
-  have hmap : CFSG.RankThree.PartOne.pElementSubgroup p H =
-      (CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup ↥H)).map H.subtype := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map hp H.subtype ⊤, htop]
-  have hsub : (CFSG.RankThree.PartOne.pElementSubgroup p H).subgroupOf H =
-      CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup ↥H) := by
-    rw [hmap, Subgroup.subgroupOf,
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  unfold ImageModK Opp
-  rw [hsub]
-  refine (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map hp
-    (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H)) ⊤).trans ?_
-  rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-
-theorem ordTwistedA_two_pow_three_dvd {q : ℕ} (hq1 : 1 ≤ q) :
-    q ^ 3 ∣ CFSG.Open.ordTwistedA 2 q := by
-  have h1 : q + 1 ∣ q ^ 2 - 1 := by
-    obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-    refine ⟨r, ?_⟩
-    have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-    omega
-  have hg : Nat.gcd 3 (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) :=
-    (Nat.gcd_dvd_right 3 (q + 1)).trans
-      (h1.trans (dvd_mul_right (q ^ 2 - 1) (q ^ 3 + 1)))
-  rw [CFSG.Quasithin.H13.ordTwistedA_two_eq q hq1, Nat.mul_div_assoc _ hg]
-  exact dvd_mul_right _ _
-
-theorem pow_three_dvd_card_of_PSU_model {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {L : Type} [Group L] (h : LieModel L .PSU 3 p m) : p ^ 3 ∣ Nat.card L := by
-  rw [CFSG.GH74.card_of_lieModel_PSU (n := 3) (by norm_num) hp2 h]
-  exact (pow_dvd_pow_of_dvd (dvd_pow_self p (by have := h.admissible.2.1; omega)) 3).trans
-    (ordTwistedA_two_pow_three_dvd (Nat.one_le_pow _ _ hp.pos))
 
 theorem not_isSimple_section_of_sec7Hyp
     {D : Data G} {p : ℕ} {H : Subgroup G}
@@ -147,12 +80,12 @@ theorem not_isSimple_section_of_sec7Hyp
   have hLnorm : (Opp p (⊤ : Subgroup (QuotK7 p H))).Normal := by
     simpa [Opp] using CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_pElementSubgroup_normal
   have hbridge : LKQuot7 p H ≃* ↥(Opp p (⊤ : Subgroup (QuotK7 p H))) :=
-    MulEquiv.subgroupCongr (imageModK_opp_eq_pElementSubgroup_simple hp H)
+    MulEquiv.subgroupCongr (imageModK_opp_eq_pElementSubgroup hp H)
   have hSL : Nat.card (↥Y ⧸ N) ∣ Nat.card ↥(Opp p (⊤ : Subgroup (QuotK7 p H))) :=
     CFSG.GroupTheory.card_dvd_of_isSimpleGroup_quotient_of_isPPrimeQuotient
       (L := Opp p (⊤ : Subgroup (QuotK7 p H)))
       (by simpa [Opp] using
-        not_dvd_card_quotient_pElementSubgroup_simple (X := QuotK7 p H) hp)
+        not_dvd_card_quotient_pElementSubgroup (X := QuotK7 p H) hp)
       (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) hSsimple hpS
   rcases hcases with hMps | hAlt | ⟨hp5, hFi⟩
   ·
@@ -190,7 +123,7 @@ theorem not_isSimple_section_of_sec7Hyp
       have h5dvd : 5 ^ m ∣ 64561751654400 := by
         have hodd : Odd (5 ^ m) := (by norm_num : Odd 5).pow
         have hdvd : 5 ^ m ∣ 2 * CFSG.Open.ordA 1 (5 ^ m) := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hodd]
+          rw [ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd]
           exact dvd_mul_right _ _
         rw [← hcard] at hdvd
         rw [hcardFi] at hdvd
@@ -202,13 +135,13 @@ theorem not_isSimple_section_of_sec7Hyp
         norm_num at this
       interval_cases m
       · have h60 : CFSG.Open.ordA 1 5 = 60 := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]; norm_num
+          rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]; norm_num
         have : Nat.card (LKQuot7 5 H) = 60 := by
           rw [hcard]; simpa using h60
         rw [this] at hcardFi
         norm_num at hcardFi
       · have h7800 : CFSG.Open.ordA 1 25 = 7800 := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]; norm_num
+          rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]; norm_num
         have : Nat.card (LKQuot7 5 H) = 7800 := by
           rw [hcard]; simpa using h7800
         rw [this] at hcardFi
@@ -216,7 +149,7 @@ theorem not_isSimple_section_of_sec7Hyp
     ·
       obtain ⟨m, hPSU⟩ := hPSU
       have h125 : 5 ^ 3 ∣ Nat.card (LKQuot7 5 H) :=
-        pow_three_dvd_card_of_PSU_model Nat.prime_five (by norm_num) hPSU
+        pow_three_dvd_card_of_lieModel_PSU Nat.prime_five (by norm_num) hPSU
       rw [hcardFi] at h125
       norm_num at h125
     · omega
@@ -239,7 +172,7 @@ theorem not_isSimple_section_of_sec7Hyp
           norm_num at hpS
         have hdvdS : Nat.card S ∣ Nat.card (MulAut S) :=
           Subgroup.card_dvd_of_injective (MulAut.conj : S →* MulAut S)
-            (CFSG.Quasithin.conj_injective_of_simple hSsimple hSnonab)
+            (conj_injective_of_isSimpleGroup hSsimple hSnonab)
         have hcardAut : Nat.card (MulAut S) = Nat.card (LKQuot7 5 H) := by
           rw [Nat.card_congr eAut.symm.toEquiv]
         have h41S : 41 ∣ Nat.card S := by

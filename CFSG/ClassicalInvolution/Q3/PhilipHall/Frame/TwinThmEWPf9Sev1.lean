@@ -22,10 +22,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE
 section Pre
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem mem_kPerp_of_twin_gen (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
-    {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.mem_kPerp_of_twin_gen hΩ hK hL hzK hzL
-
 end Pre
 
 section
@@ -39,11 +35,6 @@ theorem MinCexQ8.exists_z (c : MinCexQ8 Ω K S R W H) :
     ∃ z : G, IsUniqueInvolution K z ∧ z ∈ W ∧ Subgroup.centralizer ({z} : Set G) ≤ H := by
   obtain ⟨z, hz, hzW⟩ := c.exists_zW
   exact ⟨z, hz, hzW, c.centralizer_le hz⟩
-
-theorem inf_S_eq_of_mem_RSet (hΩ : HypOmegaGen Ω) {S : Sylow 2 G}
-    {M R' : Subgroup G} (hM : M ∈ Ω) (hR' : R' ∈ RSet Ω) (hR'M : R' ≤ M)
-    (hR'S : R' ≤ (S : Subgroup G)) : M ⊓ (S : Subgroup G) = R' :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE.inf_S_eq_of_mem_RSet hΩ hM hR' hR'M hR'S
 
 theorem MinCexQ8.inf_W_mem_USet (c : MinCexQ8 Ω K S R W H) (hA : EtaAbelian Ω) (hM : EtaMeet Ω)
     {M R' : Subgroup G} (hMΩ : M ∈ Ω) (hR' : R' ∈ RSet Ω) (hR'M : R' ≤ M)
@@ -72,7 +63,7 @@ theorem MinCexQ8.exists_order_four_of_inf_W (c : MinCexQ8 Ω K S R W H) (hA : Et
 theorem MinCexQ8.hbad_of_conj (c : MinCexQ8 Ω K S R W H) (_hA : EtaAbelian Ω) (_hM : EtaMeet Ω)
     {z g : G} (hz : IsUniqueInvolution K z) (hg : g ∉ H) :
     ∀ M ∈ Ω, IsUniqueInvolution M (g * z * g⁻¹) → ∀ u ∈ M, orderOf u = 4 → u ∉ H := by
-  exact E187C.hbad_of_conj_of c.stand.hyp.conjInvariant (fun _hM => mem_dstarComp_of_twin_gen c.stand.hyp c.stand.mem _hM)
+  exact E187C.hbad_of_conj_of c.stand.hyp.conjInvariant (fun _hM => TwinDisc.mem_dstarComp_of_twin_gen c.stand.hyp c.stand.mem _hM)
     (fun hMS hu hu4 hx => c.mem_of_conj_mem_dstar hMS hu hu4 hx) hz hg
 
 theorem MinCexQ8.hC_of_conj (c : MinCexQ8 Ω K S R W H) (_hA : EtaAbelian Ω) (_hM : EtaMeet Ω)
@@ -80,7 +71,7 @@ theorem MinCexQ8.hC_of_conj (c : MinCexQ8 Ω K S R W H) (_hA : EtaAbelian Ω) (_
     (hg : g ∉ H) :
     ∀ M ∈ Ω, IsUniqueInvolution M z → ∀ x ∈ M, orderOf x = 4 →
       (g * z * g⁻¹) * x ≠ x * (g * z * g⁻¹) := by
-  exact E187C.hC_of_conj_of (fun _hM => mem_dstarComp_of_twin_gen c.stand.hyp c.stand.mem _hM)
+  exact E187C.hC_of_conj_of (fun _hM => TwinDisc.mem_dstarComp_of_twin_gen c.stand.hyp c.stand.mem _hM)
     (fun hMS hu hu4 hx => c.mem_of_conj_mem_dstar hMS hu hu4 hx) hz hzH hg
 
 end

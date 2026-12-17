@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue79
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,19 +16,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {t u : G} {q : ℕ}
-
-omit [Finite G] in
-theorem sq_three {a b c : G} (ha : a * a = 1) (hb : b * b = 1) (hc : c * c = 1)
-    (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) :
-    a * b * c * (a * b * c) = 1 := by
-  calc a * b * c * (a * b * c) = a * b * (c * a) * b * c := by group
-    _ = a * b * (a * c) * b * c := by rw [hac]
-    _ = a * (b * a) * c * b * c := by group
-    _ = a * (a * b) * c * b * c := by rw [hab]
-    _ = (a * a) * b * (c * b) * c := by group
-    _ = (a * a) * b * (b * c) * c := by rw [hbc]
-    _ = (a * a) * (b * b) * (c * c) := by group
-    _ = 1 := by rw [ha, hb, hc]; simp
 
 namespace Cfg7
 
@@ -45,18 +36,18 @@ theorem concl72_one (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) (hS1
     rintro x ⟨hxP, hxt⟩
     rw [Subgroup.mem_bot]
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hxt
-    rcases B.zpow_of_sq_eq_one ht2 k with h' | h'
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 k with h' | h'
     · exact h'
     · exact absurd (h' ▸ hxP) htP
   · rw [hY]
     apply le_antisymm
     · intro s hs
-      rcases A.relIndex_two_pigeon h.S1_relIndex htS hs with h1 | h1 | h1
+      rcases relIndex_two_pigeon h.S1_relIndex htS hs with h1 | h1 | h1
       · exact absurd h1 h.t_nS1
-      · exact mem_sup_left (hS1 ▸ h1)
+      · exact Subgroup.mem_sup_left (hS1 ▸ h1)
       · have e : s = t * (t⁻¹ * s) := by group
         rw [e]
-        exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (hS1 ▸ h1))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (hS1 ▸ h1))
     · exact sup_le hPS (zpowers_le.2 htS)
   · rw [Subgroup.zpowers_one_eq_bot, sup_bot_eq]
     exact hS1
@@ -69,7 +60,7 @@ theorem prop_7_2 (hII : II4_4_4_center) (h73 : Lemma7_3) (h74 : Lemma7_4) (h77 :
   have hc73 := h73 G z S K₁ K₂ t u q h
   obtain ⟨⟨D, hD⟩, hc74⟩ := h74 G z S K₁ K₂ t u q h hc73
   have hle := hc73.1
-  have hpos := C73.relIndex_pos (Pz S z) (S1 S K₁)
+  have hpos := relIndex_pos_of_finite (Pz S z) (S1 S K₁)
   rcases (show (Pz S z).relIndex (S1 S K₁) = 1 ∨ (Pz S z).relIndex (S1 S K₁) = 2 by omega) with
     h1 | hidx
   · exact ⟨1, h.concl72_one hII
@@ -85,11 +76,11 @@ theorem prop_7_2 (hII : II4_4_4_center) (h73 : Lemma7_3) (h74 : Lemma7_4) (h77 :
     have hw2 : w * w = 1 := by
       rcases hc78.2.1 with h1 | h1
       · rw [h1, mul_one]
-      · exact mul_self_eq_one_of_orderOf_eq_two h1
+      · exact mul_self_of_orderOf_eq_two h1
     have hwt : t * w = w * t := hc78.2.2.1
     have hwz : w * z = z * w := Subgroup.mem_centralizer_singleton_iff.1 (h.S_le_C hII hwS)
     have htz : t * z = z * t := h.t_mul_z hII
-    have hwS1 : w ∈ S1 S K₁ := hc78.2.2.2.2.1 ▸ mem_sup_right (mem_zpowers w)
+    have hwS1 : w ∈ S1 S K₁ := hc78.2.2.2.2.1 ▸ Subgroup.mem_sup_right (mem_zpowers w)
     have hord : orderOf (t * w * z) = 2 := by
       refine orderOf_eq_prime (p := 2) ?_ ?_
       · rw [pow_two]

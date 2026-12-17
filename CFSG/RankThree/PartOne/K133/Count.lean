@@ -36,28 +36,14 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
 namespace CFSG.RankThree.PartOne.K133
 
 variable {G : Type} [Group G]
-
-theorem card_sup_of_commute_disjoint {H K : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hdisj : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hcomm' : ∀ (m : ↥H) (n : ↥K), Commute (H.subtype m) (K.subtype n) :=
-    fun m n => hcomm m.1 m.2 n.1 n.2
-  let φ := MonoidHom.noncommCoprod H.subtype K.subtype hcomm'
-  have hinj : Function.Injective φ := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H.subtype_injective, K.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-    exact disjoint_iff.2 hdisj
-  have hrange : φ.range = H ⊔ K := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 theorem card_sup_zpowers {Y : Subgroup G} {b : G} {p : ℕ} (hp : p.Prime) (hb : orderOf b = p)
     (hcomm : ∀ y ∈ Y, y * b = b * y) (hbY : b ∉ Y) :
@@ -69,7 +55,7 @@ theorem card_sup_zpowers {Y : Subgroup G} {b : G} {p : ℕ} (hp : p.Prime) (hb :
     rcases Subgroup.eq_bot_or_eq_top_of_prime_card (Y.subgroupOf (Subgroup.zpowers b)) with h | h
     · exact disjoint_iff.1 (Subgroup.subgroupOf_eq_bot.1 h)
     · exact absurd ((Subgroup.subgroupOf_eq_top.1 h) (Subgroup.mem_zpowers b)) hbY
-  rw [card_sup_of_commute_disjoint ?_ hdisj, hcardz]
+  rw [card_sup_eq_mul ?_ hdisj, hcardz]
   intro y hy z hz
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
   exact ((Commute.zpow_right (show Commute y b from hcomm y hy) n)).eq

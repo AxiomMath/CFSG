@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockAFiveDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28OrthPlus
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockDefs
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs (isElemAbelian_range_of_pow
   plus_exists_torus_of_borel_le)
-
-private theorem sixty_mem_of_isFiveComponent (hLB : LeviBlocksOfFiveComponents) {Y : Type}
-    [Group Y] [Finite Y] {L P : Subgroup Y} (hPL : P ≤ L) {K : Type} [Group K] [Finite K]
-    (ρ : K →* ↥L) (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ Subgroup.center K) {𝒯 : Set ℕ}
-    (hQ : HasLeviBlocks ↥((P.subgroupOf L).comap ρ) 𝒯) {C : Subgroup (↥P ⧸ CFSG.pCore 2 ↥P)}
-    (hC : IsFiveComponent P C) : 60 ∈ 𝒯 := by
-  obtain ⟨k, G, _, _, S, β, hkerβ, hpi, hcomm, hS, h𝒯⟩ := hQ
-  obtain ⟨j, hq, h60⟩ := (hLB Y L P hPL K ρ hρ hker (Fin k) G S β hkerβ hpi hcomm hS).1 C hC
-  exact h60 ▸ h𝒯 j hq
 
 private theorem e9_of_torus {Y : Type} [Group Y] {L : Subgroup Y} {M : Type} [CommGroup M]
     (hM : Nat.card M = 3) (f : (Fin 2 → M) →* Y) (hf : Function.Injective f)

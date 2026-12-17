@@ -15,12 +15,6 @@ namespace FzCSy3bStr
 
 variable {x₁ x₂ t a b c : G} {Wp F P M₂ M₃ U : Subgroup G}
 
-private theorem fzc_sy3_sm_x1_mem : x₁ ∈ baseGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
-private theorem fzc_sy3_sm_x2_mem : x₂ ∈ baseGrp x₁ x₂ :=
-  Subgroup.subset_closure (by simp)
-
 private theorem fzc_sy3_sm_ζ4 (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) :
     (x₁ * x₂) ^ 4 = 1 := by
   have h1 : x₁ ^ 4 = 1 := by rw [← hs.ord₁]; exact pow_orderOf_eq_one x₁
@@ -39,9 +33,6 @@ private theorem fzc_sy3_sm_ζ_mem (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂
     x₁ * x₂ ∈ Wp :=
   hs.E_le_Wp (mul_mem (Subgroup.subset_closure (by simp))
     (Subgroup.subset_closure (by simp)))
-
-private theorem fzc_sy3_sm_aU (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U) : a ∈ U :=
-  hs.chain.2.2.1 (hs.chain.2.1 hs.a_mem)
 
 private theorem fzc_sy3_sm_sq_factor (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M₃ U)
     {g w : G} (hg2 : g * g ∈ Wp) (hw : w ∈ Wp) :
@@ -145,7 +136,7 @@ private theorem fzc_sy3_sm_x_sq (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M
     have hwe : w = e * t := by rw [he]; exact hs.fzc_eq_mul_t htw
     obtain ⟨m, hm⟩ := fzc_sy3_sm_a_conj hs e heE
     refine ⟨m + 1, ?_⟩
-    have haeE : a * e * a⁻¹ ∈ baseGrp x₁ x₂ := hs.nrm_E a (fzc_sy3_sm_aU hs) e heE
+    have haeE : a * e * a⁻¹ ∈ baseGrp x₁ x₂ := hs.nrm_E a (fzc_sy3_h_aU hs) e heE
     have haeW : a * e * a⁻¹ ∈ Wp := hs.E_le_Wp haeE
     have heW : e ∈ Wp := hs.E_le_Wp heE
     have htW : t ∈ Wp := hs.t_mem
@@ -233,8 +224,8 @@ private theorem fzc_sy3_sm_a2t (hs : FzCSy3bStr x₁ x₂ t a b c Wp F P M₂ M�
     calc x₁ ^ 3 * x₂ = x₁ ^ 3 * (x₂ ^ 2 * x₂ ^ 3) := by rw [h25]
       _ = (x₁ ^ 3 * x₂ ^ 2) * x₂ ^ 3 := by group
       _ = (x₂ ^ 2 * x₁ ^ 3) * x₂ ^ 3 := by
-            rw [hs.E_comm (x₁ ^ 3) (pow_mem fzc_sy3_sm_x1_mem 3) (x₂ ^ 2)
-              (pow_mem fzc_sy3_sm_x2_mem 2)]
+            rw [hs.E_comm (x₁ ^ 3) (pow_mem fzc_sy3_h_x1_mem 3) (x₂ ^ 2)
+              (pow_mem fzc_sy3_h_x2_mem 2)]
       _ = x₂ ^ 2 * (x₁ ^ 3 * x₂ ^ 3) := by group
       _ = x₂ ^ 2 * (x₁ * x₂) ^ 3 := by rw [← hcom.mul_pow 3]
 

@@ -44,7 +44,7 @@ theorem exists_cover_of_line (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
     rw [hLconj]
     exact hy
   rcases line_orbit_of_geom hc hh hline y hy' with h1 | ⟨ε, hε, h2⟩
-  · exact Or.inl (conjSubgroup_eq_self_iff.mp h1)
+  · exact Or.inl (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h1)
   · right
     refine ⟨ε, hε, ?_⟩
     rw [hLconj, ← hw, ← conjSubgroup_mul] at h2
@@ -85,7 +85,7 @@ theorem card_LB_sup_Fhat_eq (h34 : Stroth34Statement) {hc : Ctx M Q Z B}
     Nat.card ↥(LB M Q B ⊔ Fhat M Q B h) = Nat.card ↥(Fhat M Q B h) * Nat.card Z := by
   have hrel := (normalizer_inf_le_Fhat_and_relIndex h34 cfg hq hline).2
   have hLn : LB M Q B ≤ Subgroup.normalizer (Fhat M Q B h : Set G) :=
-    (le_sup_left : LB M Q B ≤ Xhat M Q B h).trans (le_normalizer_pCoreIn _)
+    (le_sup_left : LB M Q B ≤ Xhat M Q B h).trans (PartTwo.Sec4.Item462Proof.le_normalizer_inSubgroup_pCore _)
   have h1 := relIndex_mul_card_eq_card_sup hLn
   rw [hrel] at h1
   rw [← h1]

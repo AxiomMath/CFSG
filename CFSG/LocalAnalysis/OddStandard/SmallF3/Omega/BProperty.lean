@@ -9,16 +9,9 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem pPrimeCore_two_eq_oddCore (X : Type*) [Group X] :
-    pPrimeCore 2 X = oddCore X := by
-  unfold pPrimeCore oddCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem isComponent_of_isPComponent_two_of_oddCore_eq_bot {X : Type} [Group X] [Finite X]
     (hO : oddCore X = ⊥) {K : Subgroup X} (hK : IsPComponent 2 K) : IsComponent K := by
-  have hcore : pPrimeCore 2 X = ⊥ := by rw [pPrimeCore_two_eq_oddCore X, hO]
+  have hcore : pPrimeCore 2 X = ⊥ := by rw [ClassicalInvolution.pPrimeCore_two_eq_oddCore X, hO]
   obtain ⟨K', hK'comp, hKsub, hmap, -⟩ := hK
   have hinj : Function.Injective (QuotientGroup.mk' (pPrimeCore 2 X)) :=
     (MonoidHom.ker_eq_bot_iff _).1 (by rw [QuotientGroup.ker_mk']; exact hcore)

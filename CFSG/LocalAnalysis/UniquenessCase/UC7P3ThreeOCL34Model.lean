@@ -9,15 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC
 
 open CFSG.ComponentClassification.PSL3Four
 
-theorem g₄_mul_r₄ : g₄ * r₄ = r₄ * g₄ :=
-  ((tabRep_g₄.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₄)).1 (by decide)
-
-theorem g₅_mul_r₄ : g₅ * r₄ = r₄ * g₅ :=
-  ((tabRep_g₅.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₅)).1 (by decide)
-
-theorem g₆_mul_r₄ : g₆ * r₄ = r₄ * g₆ :=
-  ((tabRep_g₆.comp tabRep_r₄).eq_iff (tabRep_r₄.comp tabRep_g₆)).1 (by decide)
-
 theorem commutator_r₄_mem_S {c : Equiv.Perm (Fin 42)} (hc : c ∈ R) :
     c * r₄ * c⁻¹ * r₄⁻¹ ∈ S := by
   have hS : ∀ s ∈ S, s * r₄ * s⁻¹ * r₄⁻¹ ∈ S := fun s hs => by

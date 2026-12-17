@@ -135,3 +135,159 @@ end Notation
 @[expose] def signMul (a b : Bool) : Bool := decide (a = b)
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimTool
+open CFSG
+open CFSG.Open hiding StatedLieTag
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+set_option linter.unusedSectionVars false
+
+public theorem orth_ne_g2d4 {d : ℕ} {ε : Bool} {tag : CFSG.Assembly.LowTwoRank.StatedLieTag} {k : ℕ}
+    (h : IsOrthTag d ε tag k) : tag ≠ .G2 ∧ tag ≠ .trialityD4 := by
+  rcases h with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩ | ⟨-, -, rfl, -⟩ | ⟨-, -, rfl, -⟩ | ⟨-, -, -, rfl, -⟩ |
+    ⟨-, -, -, rfl, -⟩ <;> exact ⟨by decide, by decide⟩
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimTool
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.S19R
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem not_muIsoZ2_of_muIsoS3 {Ω : Set (Subgroup G)} {W : Subgroup G} (h3 : MuIsoS3 Ω W) :
+    ¬ MuIsoZ2 Ω W := by
+  rintro ⟨e2⟩
+  obtain ⟨e3⟩ := h3
+  have h := (Nat.card_congr e2.toEquiv).symm.trans (Nat.card_congr e3.toEquiv)
+  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_perm, Nat.card_fin] at h
+  norm_num [Nat.factorial] at h
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.S19R
+
+namespace CFSG.ClassicalInvolution.Asc77.T7D
+open CFSG.ClassicalInvolution
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+omit [Finite G] in
+public theorem muGroup_comm_of_E4 (h : MuIsoE4 Ω W) (a b : ↥(muGroup Ω W)) : a * b = b * a := by
+  obtain ⟨e⟩ := h
+  apply e.injective
+  rw [map_mul, map_mul]
+  exact mul_comm _ _
+
+end CFSG.ClassicalInvolution.Asc77.T7D
+
+namespace CFSG.ClassicalInvolution.Asc77.T7A
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Disconnected
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem mem_of_mem_dComp {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ dComp Ω K) : J ∈ Ω := by
+  induction hJ with
+  | refl => exact hK
+  | tail _ hbc _ => exact hbc.1
+
+end CFSG.ClassicalInvolution.Asc77.T7A
+
+namespace CFSG.ClassicalInvolution.Asc77.T7A
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Disconnected
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem mem_dComp_of_mem_omegaNbr {K J : Subgroup G} (hJ : J ∈ omegaNbr Ω K) :
+    J ∈ dComp Ω K :=
+  Relation.ReflTransGen.single ⟨hJ.1, Or.inl hJ⟩
+
+end CFSG.ClassicalInvolution.Asc77.T7A
+
+namespace CFSG.ClassicalInvolution.Asc77.C25W
+open CFSG.Open (classicalInvolutionOddCore)
+open CFSG.ClassicalInvolution
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_zStarOf_iff (H : Subgroup G) {x : G} :
+    x ∈ zStarOf H ↔ x ∈ H ∧ ∀ y ∈ H, x⁻¹ * y⁻¹ * x * y ∈ oddCoreOf H := by
+  unfold zStarOf
+  constructor
+  · rintro ⟨h, hh, rfl⟩
+    refine ⟨h.2, fun y hy => ?_⟩
+    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff] at hh
+    have h1 := hh (QuotientGroup.mk (⟨y, hy⟩ : ↥H))
+    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) (⟨y, hy⟩ : ↥H), ← map_mul,
+      ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
+    exact Subgroup.mem_map.mpr ⟨_, h1, by simp [mul_assoc]⟩
+  · rintro ⟨hx, hc⟩
+    refine ⟨⟨x, hx⟩, ?_, rfl⟩
+    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff]
+    intro q
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
+    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) y, ← map_mul, ← map_mul,
+      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
+    obtain ⟨w, hw, hwv⟩ := Subgroup.mem_map.mp (hc (y : G) y.2)
+    have hwv' : (w : G) = x⁻¹ * (y : G)⁻¹ * x * y := hwv
+    have : (y * (⟨x, hx⟩ : ↥H))⁻¹ * ((⟨x, hx⟩ : ↥H) * y) = w := by
+      apply Subtype.ext
+      rw [hwv']
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, mul_assoc]
+    rw [this]
+    exact hw
+
+end CFSG.ClassicalInvolution.Asc77.C25W
+
+namespace CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem commutator_oddCore_le_alphaOf {c : G} (hc1 : c ≠ 1) (A₀ : Subgroup G) (hcA : c ∈ A₀) :
+    ⁅oddCoreOf (Subgroup.centralizer ({c} : Set G)), A₀⁆ ≤ alphaOf A₀ := by
+  unfold alphaOf
+  exact le_sup_of_le_left (le_iSup₂_of_le c hcA (le_iSup_of_le hc1 le_rfl))
+
+end CFSG.ClassicalInvolution.Asc77
+
+namespace CFSG.ClassicalInvolution.Q3.Disc3
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem alphaOf_eq_bot_of_oddCentralizers {A : Subgroup G} (hA : ∃ a ∈ A, a ≠ 1)
+    (h : ∀ a ∈ A, a ≠ 1 → oddCoreOf (Subgroup.centralizer ({a} : Set G)) = ⊥) :
+    alphaOf A = ⊥ := by
+  unfold alphaOf
+  have h1 : (⨆ a ∈ A, ⨆ (_ : a ≠ 1), ⁅oddCoreOf (Subgroup.centralizer ({a} : Set G)), A⁆) =
+      ⊥ := by
+    refine le_bot_iff.mp (iSup₂_le fun a ha => iSup_le fun hne => ?_)
+    exact (by rw [h a ha hne, Subgroup.commutator_bot_left] :
+      ⁅oddCoreOf (Subgroup.centralizer ({a} : Set G)), A⁆ = ⊥).le
+  have h2 : (⨅ a ∈ A, ⨅ (_ : a ≠ 1), oddCoreOf (Subgroup.centralizer ({a} : Set G))) = ⊥ := by
+    obtain ⟨a, ha, hne⟩ := hA
+    exact le_bot_iff.mp ((iInf₂_le a ha).trans ((iInf_le _ hne).trans (h a ha hne).le))
+  rw [h1, h2, sup_bot_eq]
+
+end CFSG.ClassicalInvolution.Q3.Disc3
+
+namespace CFSG.ClassicalInvolution.Hat2A7S8.T21
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem mem_of_mem_dComp {K M : Subgroup G} (hK : K ∈ Ω) (hM : M ∈ dComp Ω K) : M ∈ Ω := by
+  induction hM with
+  | refl => exact hK
+  | tail _ hbc _ => exact hbc.1
+
+end CFSG.ClassicalInvolution.Hat2A7S8.T21

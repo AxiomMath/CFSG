@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Rank
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,41 +14,6 @@ namespace ExcF4Nons
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.StandardType
-
-private theorem ggKGF4s_exists_conj_map_le_of_not_dvd_index {G : Type*} [Group G] [Finite G]
-    {p : ℕ} [Fact p.Prime] {H : Subgroup G} (hH : ¬ p ∣ H.index) {P : Subgroup G}
-    (hP : IsPGroup p P) : ∃ g : G, P.map (MulAut.conj g).toMonoidHom ≤ H := by
-  obtain ⟨S⟩ : Nonempty (Sylow p H) := inferInstance
-  set S' := (S : Subgroup H).map H.subtype with hS'
-  have hS'p : IsPGroup p S' := S.isPGroup.map H.subtype
-  have hS'idx : ¬ p ∣ S'.index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Fact.out : p.Prime).dvd_mul.1 h).elim S.not_dvd_index hH
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (hS'p.toSylow hS'idx)
-  refine ⟨g, ?_⟩
-  calc P.map (MulAut.conj g).toMonoidHom
-      ≤ (Q : Subgroup G).map (MulAut.conj g).toMonoidHom := Subgroup.map_mono hPQ
-    _ = S' := by
-        have h := congrArg (fun T : Sylow p G => (T : Subgroup G)) hg
-        simp only [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at h
-        rw [← h, Subgroup.pointwise_smul_def]
-        rfl
-    _ ≤ H := Subgroup.map_subtype_le _
-
-private theorem ggKGF4s_sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  calc q ^ 2 - 1 = q ^ 2 - 1 ^ 2 := by rw [one_pow]
-    _ = (q + 1) * (q - 1) := Nat.sq_sub_sq q 1
-    _ = (q - 1) * (q + 1) := by ring
-
-private theorem ggKGF4s_not_dvd_six {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 6 := by
-  intro h
-  rw [show (6 : ℕ) = 2 * 3 by norm_num] at h
-  rcases hp.dvd_mul.mp h with h | h
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h
-    omega
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h
-    omega
 
 private theorem ggKGF4s_not_dvd_four {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 4 := by
   intro h
@@ -70,7 +38,7 @@ private theorem ggKGF4s_val_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp5 : 5 �
   have h1 : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
   have hpq2 : p ∣ q ^ 2 - 1 := by
     have h : p ∣ (q + 1) * (q - 1) := dvd_mul_of_dvd_left hpq _
-    rwa [ggKGF4s_sq_sub_one q, mul_comm]
+    rwa [sq_sub_one' q, mul_comm]
   have hp_not_dvd_q : ¬ p ∣ q := by
     intro h
     have h1 : p ∣ (q + 1) - q := Nat.dvd_sub hpq h
@@ -82,7 +50,7 @@ private theorem ggKGF4s_val_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp5 : 5 �
   have hq2e : q ^ (2 * e) = (q ^ 2) ^ e := by rw [pow_mul]
   rw [hq2e, show (q ^ 2) ^ e - 1 = (q ^ 2) ^ e - 1 ^ e by rw [one_pow], hval]
   have hq2minus : multiplicity p (q ^ 2 - 1) = multiplicity p (q + 1) := by
-    rw [ggKGF4s_sq_sub_one q, Nat.multiplicity_mul (by omega) (by omega)]
+    rw [sq_sub_one' q, Nat.multiplicity_mul (by omega) (by omega)]
     have hzero : multiplicity p (q - 1) = 0 := multiplicity_eq_zero_of_not_dvd (by
       intro h
       have hd : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub hpq h
@@ -100,7 +68,7 @@ private theorem ggKGF4s_padicValNat_ordF4 {p q : ℕ} (hp : p.Prime) (hp5 : 5 �
   rw [Nat.padicValNat_def, Nat.padicValNat_def]
   have h12 : multiplicity p (q ^ 12 - 1) = multiplicity p (q + 1) := by
     have h := ggKGF4s_val_pow_sub_one (e := 6) hp hp5 hq hpq
-      (ggKGF4s_not_dvd_six hp hp5) (by norm_num)
+      (not_dvd_six hp hp5) (by norm_num)
     simpa [Nat.padicValNat_def] using h
   have h8 : multiplicity p (q ^ 8 - 1) = multiplicity p (q + 1) := by
     have h := ggKGF4s_val_pow_sub_one (e := 4) hp hp5 hq hpq
@@ -179,7 +147,7 @@ theorem ggF4Nons_selfCentralizing_rank
   have hvalC : padicValNat p (Nat.card (adjointGroup .F4 K)) = 4 * a := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4]
     exact ggKGF4s_padicValNat_ordF4 hp hp5 hq2 hpq
-  have hEp : IsPGroup p E := TableB.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   obtain ⟨P, hEP⟩ := hEp.exists_le_sylow
   have hPcard : Nat.card (P : Subgroup (adjointGroup .F4 K)) = p ^ (4 * a) := by
     rw [P.card_eq_multiplicity, Nat.factorization_def (Nat.card (adjointGroup .F4 K)) hp,
@@ -194,11 +162,11 @@ theorem ggF4Nons_selfCentralizing_rank
   have hpq₂ : p ∣ Nat.card (FiniteField.Extension K 2 2) - 1 := by
     rw [hcardK₂]
     have hfac : Nat.card K ^ 2 - 1 = (Nat.card K - 1) * (Nat.card K + 1) :=
-      ggKGF4s_sq_sub_one (Nat.card K)
+      sq_sub_one' (Nat.card K)
     rw [hfac]
     exact dvd_mul_of_dvd_right hpq _
   have hK₂val : padicValNat p (Nat.card (FiniteField.Extension K 2 2) - 1) = a := by
-    rw [Nat.padicValNat_def, hcardK₂, ggKGF4s_sq_sub_one (Nat.card K),
+    rw [Nat.padicValNat_def, hcardK₂, sq_sub_one' (Nat.card K),
       Nat.multiplicity_mul (by omega) (by omega),
       multiplicity_eq_zero_of_not_dvd hp_not_dvd_qm, zero_add, ha, Nat.padicValNat_def]
   have hvalC₂ : padicValNat p (Nat.card (adjointGroup .F4 (FiniteField.Extension K 2 2))) = 4
@@ -226,7 +194,7 @@ theorem ggF4Nons_selfCentralizing_rank
     rw [hHdef]
     exact TableBF4.not_dvd_index_torusGroup hp hp5 hpq₂
   obtain ⟨g, hg⟩ :=
-    ggKGF4s_exists_conj_map_le_of_not_dvd_index
+    exists_conj_map_le
       (G := adjointGroup .F4 (FiniteField.Extension K 2 2))
       hidx hP'p
   set ψ : adjointGroup .F4 K →* adjointGroup .F4 (FiniteField.Extension K 2 2) :=

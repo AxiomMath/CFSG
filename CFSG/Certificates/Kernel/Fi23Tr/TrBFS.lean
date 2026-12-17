@@ -4,6 +4,12 @@ public import Certificates.Data.CFSGNative.Fi23.Tr
 public import CFSG.Certificates.Kernel.Fi23Tr.Bits
 import CFSG.Certificates.Kernel.Fi22LH.Loops
 import CFSG.Certificates.Kernel.Fi22LH.TreeSpec
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat_3
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat
 
 public section
 
@@ -28,22 +34,10 @@ abbrev BSt := Array PBits × Std.HashMap PBits Nat × Table × Table
   | none => ((s.1.push X, s.2.1.insert X s.1.size, s.2.2.1.push (UInt32.ofNat h), s.2.2.2.push lv),
       s.1.size)
 
-theorem ap_push_lt' {a : Table} {x : UInt32} {k : Nat} (hk : k < a.size) :
-    ap (a.push x) k = ap a k := by
-  unfold ap
-  rw [get!_push_lt _ _ hk]
-
-theorem ap_push_eq'' (a : Table) (x : UInt32) : ap (a.push x) a.size = x.toNat := by
-  unfold ap
-  rw [get!_push_eq]
-
-theorem toNat_ofNat' {x : Nat} (hx : x < 2 ^ 32) : (UInt32.ofNat x).toNat = x := by
-  rw [UInt32.toNat_ofNat', Nat.mod_eq_of_lt hx]
-
 theorem ap_push_of {a : Table} {x : UInt32} {k : Nat} (hk : a.size = k) :
     ap (a.push x) k = x.toNat := by
   subst hk
-  exact ap_push_eq'' a x
+  exact KC.VecK.ap_push_eq a x
 
 theorem get!_push_of {α : Type} [Inhabited α] {a : Array α} {x : α} {k : Nat} (hk : a.size = k) :
     (a.push x)[k]! = x := by
@@ -122,7 +116,7 @@ theorem ins_spec {z : PBits} {alpha beta : Table} {S0 X : PBits} {h : Nat} {lv :
         rwa [get!_push_lt _ _ hk] at this
     · rw [Array.size_push] at hk
       rcases Nat.lt_or_ge k sets.size with hk' | hk'
-      · rw [ap_push_lt' (by rw [c3]; exact hk'), ap_push_lt' (by rw [c4]; exact hk'),
+      · rw [KC.VecK.ap_push_lt (by rw [c3]; exact hk'), KC.VecK.ap_push_lt (by rw [c4]; exact hk'),
           get!_push_lt _ _ hk']
         obtain ⟨p1, p2⟩ := c8 k hk0 hk'
         refine ⟨p1, ?_⟩
@@ -130,7 +124,7 @@ theorem ins_spec {z : PBits} {alpha beta : Table} {S0 X : PBits} {h : Nat} {lv :
         exact p2
       · have e : k = sets.size := by omega
         subst e
-        rw [ap_push_of c3, ap_push_of c4, get!_push_eq, toNat_ofNat' (by omega),
+        rw [ap_push_of c3, ap_push_of c4, get!_push_eq, toNat_ofNat_lt (by omega),
           get!_push_lt _ _ hh]
         exact ⟨hh, hX⟩
 
@@ -221,16 +215,16 @@ theorem trBFS_spec (z : PBits) (alpha beta : Table) (S0 : PBits) (limit : Nat)
       obtain ⟨t1, t2, t3⟩ := hT
       refine ⟨b1, Nat.lt_of_lt_of_le hlt (Nat.le_trans a4 b4), Nat.le_trans b5 (by omega), by rw [Array.size_push, t1], by rw [Array.size_push, t2],
         fun k hk => ?_⟩
-      try dsimp only
+      dsimp only
       rcases Nat.lt_or_ge k q with hk' | hk'
-      · rw [ap_push_lt' (by rw [t1]; exact hk'), ap_push_lt' (by rw [t2]; exact hk')]
+      · rw [KC.VecK.ap_push_lt (by rw [t1]; exact hk'), KC.VecK.ap_push_lt (by rw [t2]; exact hk')]
         obtain ⟨u1, u2, u3, u4⟩ := t3 k hk'
         refine ⟨by omega, ?_, by omega, ?_⟩
         · rw [b6 k (by omega), a6 k (by omega), u2, b6 _ (by omega), a6 _ u1]
         · rw [b6 k (by omega), a6 k (by omega), u4, b6 _ (by omega), a6 _ u3]
       · have ek : k = q := by omega
         subst ek
-        rw [ap_push_of t1, toNat_ofNat' (by omega), ap_push_of t2, toNat_ofNat' (by omega)]
+        rw [ap_push_of t1, toNat_ofNat_lt (by omega), ap_push_of t2, toNat_ofNat_lt (by omega)]
         refine ⟨by omega, ?_, b2, ?_⟩
         · rw [b6 _ (by omega), a6 k hlt, b6 _ a2, a3]
         · rw [b6 _ (by omega), a6 k hlt, b3]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.LayerPair
 public import CFSG.GH74.Generic.S1.QuatRank
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -18,21 +19,6 @@ namespace CFSG.GH74.Generic.S1
           P = ⊤ ∨
             ((∀ α : MulAut M, Odd (orderOf α) → (∀ p ∈ P, α p = p) → α = 1) ∧
               ∃ E : Subgroup (M ⧸ center M), CFSG.Open.IsElemAbelian 2 E ∧ 4 < Nat.card E)
-
-theorem isSolvable_of_forall_perfect {X : Type*} [Group X] [Finite X]
-    (h : ∀ Q : Subgroup X, ⁅Q, Q⁆ = Q → Q = ⊥) : Group.IsSolvable X := by
-  classical
-  obtain ⟨_, ⟨m, rfl⟩, hmin⟩ := WellFounded.has_min (wellFounded_lt (α := Subgroup X))
-    (Set.range (Subgroup.derivedSeries X)) ⟨Subgroup.derivedSeries X 0, 0, rfl⟩
-  have hperf : ⁅Subgroup.derivedSeries X m, Subgroup.derivedSeries X m⁆ = Subgroup.derivedSeries X m := by
-    have hle : Subgroup.derivedSeries X (m + 1) ≤ Subgroup.derivedSeries X m := by
-      rw [Subgroup.derivedSeries_succ]
-      exact Subgroup.commutator_le_self _
-    rcases lt_or_eq_of_le hle with hlt | heq
-    · exact absurd hlt (hmin _ ⟨m + 1, rfl⟩)
-    · rw [← Subgroup.derivedSeries_succ]
-      exact heq
-  exact (Group.isSolvable_def X).2 ⟨m, h _ hperf⟩
 
 section Vertical
 
@@ -91,7 +77,7 @@ theorem vertical_case (hH : Gen4 H) (hK : KL3Table) {F : Type} [Field F] [Finite
     have hMnorm : ∀ g ∈ J', g ∈ normalizer (M : Set H) := by
       intro g hg
       have hM' : IsComponent (M.map (MulAut.conj g).toMonoidHom) :=
-        CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent (MulAut.conj g) hM
+        LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hM
       rcases distinct_components_commute hM hM' with h | h
       · rw [Subgroup.mem_normalizer_iff]
         intro x
@@ -102,7 +88,7 @@ theorem vertical_case (hH : Gen4 H) (hK : KL3Table) {F : Type} [Field F] [Finite
         rw [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
         exact this.symm
       · exfalso
-        refine quasisimple_not_commutative hAq (fun a b => ?_)
+        refine Quasithin.Insp9.qs_not_commutative hAq (fun a b => ?_)
         have hbM' : (b : H) ∈ M.map (MulAut.conj g).toMonoidHom := by
           rw [hconjmem]
           have hc := hJA b b.2 g hg

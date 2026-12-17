@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.CentralizerOdd
 public import CFSG.Quasithin.Background.A3StructureListNative
 public import CFSG.Quasithin.Background.SzG11SectionSQT
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSQTK
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -15,30 +17,12 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.G11 CFSG.Quasithin.G11.Harris CFSG.
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨Group.isPerfect_def.mpr h.1, h.2, exists_noncomm_quotient_center h⟩
-
-theorem odd_card_center_of_irr [Finite V] {L : Subgroup (GLV V)} (hL : IsIrr L ⊤) :
-    Odd (Nat.card (Subgroup.center ↥L)) := by
-  have hodd := OrdinaryProofs.centralizer_card_odd hL
-  have hle : (Subgroup.center ↥L).map L.subtype ≤ Subgroup.centralizer (L : Set (GLV V)) := by
-    rintro _ ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    have := congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
-    simpa using this
-  have hdvd : Nat.card ((Subgroup.center ↥L).map L.subtype) ∣
-      Nat.card (Subgroup.centralizer (L : Set (GLV V))) := Subgroup.card_dvd_of_le hle
-  rw [Subgroup.card_map_of_injective L.subtype_injective] at hdvd
-  exact hodd.of_dvd_nat hdvd
-
 theorem isSQTKCat_of_component
     [Finite V] {Γ L : Subgroup (GLV V)} (hq : IsQuotientOfSQTKTauCeti ↥Γ)
     (hL : IsComponentOf L Γ) : IsSQTKCat ↥L := by
   have : Finite (GLV V) :=
     Finite.of_injective (fun f : GLV V => (f : V → V)) DFunLike.coe_injective
-  have hQ := isQuasisimple_of_open hL.2.2
+  have hQ := B1Red.isQuasisimple_of_open hL.2.2
   obtain ⟨S, _, _, hst, hkg, φ, hφ⟩ := hq.of_le hL.1
   have hS : IsSQTKCat S := ⟨G11.isStronglyQuasithin_of_tc hst, hkg⟩
   have hsurj : Function.Surjective (φ.comp (⊤ : Subgroup S).subtype) := by
@@ -56,7 +40,7 @@ theorem descentOne_of_threeCover
   intro V _ _ _ Γ A L m h
   have : Finite (GLV V) :=
     Finite.of_injective (fun f : GLV V => (f : V → V)) DFunLike.coe_injective
-  have hQ : CFSG.IsQuasisimple ↥L := isQuasisimple_of_open h.L_comp.2.2
+  have hQ : CFSG.IsQuasisimple ↥L := B1Red.isQuasisimple_of_open h.L_comp.2.2
   have hSQTK : IsSQTKCat ↥L := isSQTKCat_of_component h.quotient h.L_comp
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) := odd_card_center_of_irr h.H_irr
   have hSQTK' : SQTKGroup ↥L :=
@@ -69,7 +53,7 @@ theorem descentOne_of_threeCover
     let e : ↥L ⧸ Subgroup.center ↥L ≃* ↥L :=
       (QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot
     have := hQ.2.1
-    exact ⟨e.symm.isSimpleGroup, CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv e.symm hlist⟩
+    exact ⟨e.symm.isSimpleGroup, F6.sqtkSimpleList_of_mulEquiv e.symm hlist⟩
   · exact Or.inr ⟨h3, hT ↥L hQ h3 hlist⟩
 
 end CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsTau
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -21,25 +22,25 @@ theorem exists_generator_of_finrank_eq_one {W : Submodule F (Fin 3 → F)}
 theorem exists_tauGL_eq_of_orderOf (hF : Nat.card F = 9) {g : GL (Fin 3) F}
     (hgK : g ∈ StatedSU 3 3 F) (hg2 : orderOf g = 2) :
     ∃ v, ∃ hv : gramForm h (1 : Matrix (Fin 3) (Fin 3) F) v v ≠ 0, g = tauGL v hv := by
-  have h2 := two_ne_zero' h
+  have h2 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h
   rw [statedSU_eq_gramSU hF h, mem_gramSU_iff_isometry] at hgK
   obtain ⟨hiso, hdet⟩ := hgK
   set a := Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F) with ha
   have hg2' : g * g = 1 := by rw [← sq, ← hg2, pow_orderOf_eq_one]
   have haa : ∀ y, a (a y) = y := fun y => by
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Units.val_mul, hg2',
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Units.val_mul, hg2',
       Units.val_one, Matrix.one_mulVec]
   have hiso' : ∀ x y, gramForm h (1 : Matrix (Fin 3) (Fin 3) F) (a x) (a y) =
       gramForm h (1 : Matrix (Fin 3) (Fin 3) F) x y := fun x y => by
-    rw [ha, Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact hiso x y
-  have hdet' : LinearMap.det a = 1 := by rw [ha, LinearMap.det_toLin']; exact hdet
+  have hdet' : LinearMap.det a = 1 := by rw [ha, Matrix.toLin'_apply', Matrix.det_mulVecLin]; exact hdet
   have hne : a ≠ LinearMap.id := by
     intro h1
     have hg1 : g = 1 := by
       apply Units.ext
       apply Matrix.toLin'.injective
-      rw [← ha, h1, Units.val_one, Matrix.toLin'_one]
+      rw [← ha, h1, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rw [hg1, orderOf_one] at hg2
     exact absurd hg2 (by norm_num)
   have hneg1 : (-1 : F) ≠ 1 := fun h1 => h2 (by linear_combination -h1)
@@ -117,8 +118,8 @@ theorem exists_tauGL_eq_of_orderOf (hF : Nat.card F = 9) {g : GL (Fin 3) F}
       rw [hBy y, hc, map_smul, hvv, smul_zero]
     refine ⟨v, hv, Units.ext ?_⟩
     rw [coe_tauGL]
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_toMatrix', ← ha]
+    apply Matrix.mulVecLin_injective
+    rw [LinearMap.mulVecLin_toMatrix', ← Matrix.toLin'_apply', ← ha]
     refine LinearMap.ext fun y => ?_
     obtain ⟨c, hc⟩ := hgen _ (hyp y)
     have hcB : c = gramForm h (1 : Matrix (Fin 3) (Fin 3) F) v y /

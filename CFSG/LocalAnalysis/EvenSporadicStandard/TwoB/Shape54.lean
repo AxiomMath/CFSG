@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Shape54Good
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Shape54Quot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Lemma210Two
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Lemma57
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -107,7 +108,7 @@ theorem Level55.exists_involution_shape (d : Level55 G t z)
           ↥Q ⧸ (zpowers z).subgroupOf Q) = 1 := h1
       rw [QuotientGroup.eq_one_iff, mem_subgroupOf] at this
       exact this
-    exact mem_subgroupOf.2 (hg.O2K_le (d.pair_le_O2K (mem_sup_left h2)))
+    exact mem_subgroupOf.2 (hg.O2K_le (d.pair_le_O2K (Subgroup.mem_sup_left h2)))
   have hcomm : ∀ a ∈ Y₀.subgroupOf N, ∀ b ∈ Y₀.subgroupOf N, ψ a * ψ b = ψ b * ψ a := by
     intro a ha b hb
     apply Subtype.ext

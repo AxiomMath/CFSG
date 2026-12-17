@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NStep
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NChain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NOrbit
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I142N
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open scoped commutatorElement
-
-theorem eq_bot_of_le_solvable {S : Type} [Group S] {C P : Subgroup S} [Group.IsSolvable ↥C]
-    (hPC : P ≤ C) (hPp : ⁅P, P⁆ = P) : P = ⊥ := by
-  have : Group.IsSolvable ↥P :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hPC)
-  by_contra hne
-  have : Nontrivial ↥P := (Subgroup.nontrivial_iff_ne_bot P).2 hne
-  have : Group.IsPerfect ↥P := ⟨commutator_top_of_comm_self_eq hPp⟩
-  exact (Group.IsPerfect.not_isSolvable (G := ↥P)) inferInstance
 
 theorem fixSubgroup_map_conj {S : Type} [Group S] {z : MulAut S} {g : S} (hg : z g = g) :
     (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup z).map
@@ -294,7 +286,7 @@ theorem goodA_all (hK : CompTypesCyc) (hT : TitsCentSolv) (p : ℕ) (hp : p.Prim
       exact I142.perfect_le_layer_top hsimp hnc P
     · intro P hP hPp
       have := hT S hTits p hp hp2 E hE hbot
-      have hPb := eq_bot_of_le_solvable (C := I142.centFix E) hP hPp
+      have hPb := eq_bot_of_le_solvable (N := I142.centFix E) hP hPp
       rw [hPb]
       exact bot_le
   · have hchev : IsChevSimple 2 S := hcl.resolve_right hTits

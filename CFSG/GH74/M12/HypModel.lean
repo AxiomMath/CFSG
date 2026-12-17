@@ -4,6 +4,7 @@ public import CFSG.GH74.M12.HypTbl
 public import CFSG.GH74.M12.HypCore
 public import CFSG.GH74.M12.Statements
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -226,7 +227,7 @@ theorem tauC_mem
   have h1 := hlt 1 (by decide)
   have h2 := hlt 2 (by decide)
   have h3 := hlt 3 (by decide)
-  obtain ⟨t, htHT, htake⟩ := HT_cover (g.1 0).val (List.mem_range.2 h0) (g.1 1).val
+  obtain ⟨t, htHT, htake⟩ := CFSG.GH74.M12.Hyp.hyp_core_checks_2 (g.1 0).val (List.mem_range.2 h0) (g.1 1).val
     (List.mem_range.2 h1) (g.1 2).val (List.mem_range.2 h2) (g.1 3).val (List.mem_range.2 h3)
     (g.1 4).val (List.mem_range.2 (g.1 4).isLt)
     (fun h => hinj 0 1 (by decide) (Fin.ext h)) (fun h => hinj 0 2 (by decide) (Fin.ext h))
@@ -250,13 +251,6 @@ theorem tauC_mem
     rw [hgy]
   rw [this]
   exact htHT
-
-theorem card_mem_list {α : Type*} [DecidableEq α] (L : List α) (h : L.Nodup) :
-    Nat.card {x // x ∈ L} = L.length := by
-  have := List.ncard_ofPred_mem (l := L)
-  rw [h.dedup] at this
-  rw [← this]
-  exact Nat.card_coe_set_eq {a | a ∈ L}
 
 @[expose] def bfElt (i j k m : Nat) : Equiv.Perm (Fin 12) :=
   bfE ^ i * bfN ^ j * (bfX ^ k * bfF ^ m)
@@ -336,7 +330,7 @@ theorem card_bfS : Nat.card ↥bfS = 64 := by
         show tbl _ = t
         rw [tbl_bfElt]
         exact hn.symm⟩
-  rw [Nat.card_congr e, card_mem_list BT BT_nodup, BT_length]
+  rw [Nat.card_congr e, nat_card_mem_list BT BT_nodup, BT_length]
 
 theorem bfS_le_M12 : bfS ≤ NativeSporadic.M12 := by
   intro σ hσ
@@ -356,14 +350,8 @@ theorem card_bfS' : Nat.card ↥bfS' = 64 := by
 theorem card_G12 :
     Nat.card G12 = 95040 := CFSG.Sporadic.Mathieu.card_M12
 
-theorem factorization_95040 : Nat.factorization 95040 2 = 6 := by
-  rw [Nat.factorization_def _ Nat.prime_two]
-  have h : (95040 : ℕ) = 2 ^ 6 * 1485 := by norm_num
-  rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 @[expose] def bfSylow : Sylow 2 G12 :=
-  Sylow.ofCard bfS' (by rw [card_bfS', card_G12, factorization_95040]; norm_num)
+  Sylow.ofCard bfS' (by rw [card_bfS', card_G12, EvenSporadicStandard.Co3Std.CentT.factorization_95040_two]; norm_num)
 
 theorem coe_bfSylow
     : (bfSylow : Subgroup G12) = bfS' := Sylow.coe_ofCard _ _

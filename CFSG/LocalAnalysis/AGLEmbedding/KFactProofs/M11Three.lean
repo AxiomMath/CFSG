@@ -4,9 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TorusLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
 public import CFSG.Sporadic.Schreier.M11
 public import Certificates.Certificate19762
-public import Certificates.Certificate19763
 import CFSG.RankThree.PartOne.KP.SporadicDefs
 import CFSG.Sporadic.Bridge.M11
+import Certificates.Kernel.MaxD2.M11.Glue
+public import Certificates.Data.M11ThreeLocal
 
 public section
 
@@ -115,9 +116,6 @@ theorem orderOf_two_zmod_three : orderOf ((2 : ℕ) : ZMod 3) = 3 - 1 := by
   rw [orderOf_eq_iff (by norm_num)]
   decide
 
-theorem m11_three_local_check : check m11ThreeData = true :=
-  Certificates.certificate19763
-
 theorem m11_three_localData :
     ∃ R : Subgroup (Equiv.Perm (Fin 11)), LocalData 3 4 2 12 NativeSporadic.M11 R := by
   have hG : Subgroup.closure {g | g ∈ [m11gA, m11gB]} = NativeSporadic.M11 := by
@@ -132,7 +130,7 @@ theorem m11_three_localData :
       have h2 : m11ThreeData.gT.size = 2 := rfl
       rw [h1, h2])
     (by rw [hG]; exact card_M11)
-    ⟨4, 0, by show (144 : ℕ) = 3 ^ 2 * (2 ^ 4 * 3 ^ 0); norm_num⟩ m11_three_local_check
+    ⟨4, 0, by show (144 : ℕ) = 3 ^ 2 * (2 ^ 4 * 3 ^ 0); norm_num⟩ CertificateChecks.KernelMaxD2.M11.m11_check
   rwa [hG] at h
 
 theorem kFactM11Three :

@@ -4,6 +4,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLie
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofSmall
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -20,25 +21,11 @@ section Odd
 
 variable {H : Type*} [Group H]
 
-theorem eq_one_of_sq_eq_one_of_odd {θ : Subgroup H} (hθo : Odd (Nat.card θ)) {z : H} (hz : z ∈ θ)
-    (h2 : z ^ 2 = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have h3 : orderOf z ∣ Nat.card θ := Subgroup.orderOf_dvd_natCard θ hz
-  have hcop : Nat.Coprime 2 (Nat.card θ) := Nat.coprime_two_left.mpr hθo
-  have hdvd : orderOf z ∣ Nat.gcd 2 (Nat.card θ) := Nat.dvd_gcd h1 h3
-  rw [hcop] at hdvd
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
-
 theorem eq_one_of_pow_four_eq_one_of_odd {θ : Subgroup H} (hθo : Odd (Nat.card θ)) {z : H}
     (hz : z ∈ θ) (h4 : z ^ 4 = 1) : z = 1 := by
   have hz2 : z ^ 2 ∈ θ := θ.pow_mem hz 2
   have h22 : (z ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact h4
-  exact eq_one_of_sq_eq_one_of_odd hθo hz (eq_one_of_sq_eq_one_of_odd hθo hz2 h22)
-
-theorem pow_natCard_eq_one {θ : Subgroup H} [Finite θ] {y : H} (hy : y ∈ θ) :
-    y ^ Nat.card θ = 1 := by
-  have := orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard θ hy)
-  exact this
+  exact secTwo_eq_one_of_sq hθo hz (secTwo_eq_one_of_sq hθo hz2 h22)
 
 theorem commute_of_sq_mem {θ : Subgroup H} (hθo : Odd (Nat.card θ))
     (hθc : θ ≤ Subgroup.center H) {x y : H} (hx : x ^ 2 ∈ θ) (hz : x * y * x⁻¹ * y⁻¹ ∈ θ) :
@@ -62,7 +49,7 @@ theorem commute_of_sq_mem {θ : Subgroup H} (hθo : Odd (Nat.card θ))
   have h3 : z ^ 2 = 1 := by
     have := h2
     exact (mul_eq_right.mp this)
-  have h4 : z = 1 := eq_one_of_sq_eq_one_of_odd hθo hz h3
+  have h4 : z = 1 := secTwo_eq_one_of_sq hθo hz h3
   rw [h4, one_mul] at hxy
   exact hxy
 
@@ -106,7 +93,7 @@ theorem exists_lift_four {q : H →* Q} (hq : Function.Surjective q)
     intro x hx
     obtain ⟨hxW, hx4⟩ := hx
     have h22 : (x ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact hx4
-    exact eq_one_of_sq_eq_one_of_odd hKo (hsq x hxW) h22
+    exact secTwo_eq_one_of_sq hKo (hsq x hxW) h22
   have hSsurj : ∀ w ∈ W, ∃ x ∈ S, q x = w := by
     intro w hw
     obtain ⟨y, rfl⟩ := hq w

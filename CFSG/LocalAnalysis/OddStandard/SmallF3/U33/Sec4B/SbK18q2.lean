@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18n
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC17
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbS18e
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -109,7 +110,7 @@ theorem k18_C_sylow (hc : Ctx18A t L S x₁ x₂ lam rho tau om 𝒮) :
   have hc18S := hc.toCtx18S
   have h𝒮N : 𝒮 ≤ normalizer ((ctxYq t tau x₁ x₂ rho : Subgroup G) : Set G) := by
     intro k hk
-    exact mem_normalizer_of_conj_le (A := ctxYq t tau x₁ x₂ rho)
+    exact CFSG.mem_normalizer_of_forall_conj_mem (H := ctxYq t tau x₁ x₂ rho)
       ((k18_sylow_normalizes hc18S).2 k hk)
   have h𝒮2 : IsPGroup 2 𝒮 := hc.sylow.2.1
   obtain ⟨ℰ, hℰsylow, h𝒮ℰ⟩ := exists_isSylowIn_of_le

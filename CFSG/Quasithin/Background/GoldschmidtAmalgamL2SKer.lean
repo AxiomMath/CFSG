@@ -33,7 +33,7 @@ theorem Hyp2.QB_inf_centralizer_eq_coreIn :
   apply le_antisymm
   · have hBN : B ≤ Subgroup.normalizer
         ((pCoreOf 2 B ⊓ Subgroup.centralizer (conjClosure V B : Set D) : Subgroup D) : Set D) :=
-      le_normalizer_inf (le_normalizer_pCoreOf 2 B)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_pCoreOf 2 B)
         ((le_normalizer_conjClosure V B).trans (normalizer_le_normalizer_centralizer _))
     refine le_coreIn (inf_le_left.trans (pCoreOf_le 2 B)) hBN fun x hx => ⟨?_, hx.1⟩
     have hmem : x ∈ A ⊓ B ⊓ Subgroup.centralizer (V : Set D) :=

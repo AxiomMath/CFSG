@@ -41,3 +41,23 @@ noncomputable abbrev tauAut : MulAut (C0 σ) := fieldActor (t := TwistTag.D4) σ
 end Model
 
 end CFSG.RankThree.PartTwo.Sec19
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {X : Type} [Field X] [Finite X] (σ : X ≃+* X)
+
+omit [Finite X] in
+public theorem conj_mul_pow_three (g : C0 σ) (φ : MulAut (C0 σ)) (hφ : φ ^ 3 = 1) :
+    (MulAut.conj g * φ) ^ 3 = MulAut.conj (g * φ g * φ (φ g)) := by
+  refine MulEquiv.ext fun k => ?_
+  have h3 : ∀ x : C0 σ, φ (φ (φ x)) = x := fun x => by
+    have := congrArg (fun ψ : MulAut (C0 σ) => ψ x) hφ
+    simpa [pow_succ, MulAut.mul_apply] using this
+  simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, h3]
+
+end CFSG.RankThree.PartTwo.Sec19

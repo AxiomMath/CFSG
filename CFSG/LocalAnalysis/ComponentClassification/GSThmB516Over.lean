@@ -7,6 +7,8 @@ public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516
 public import CFSG.Open.QuasithinDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +24,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem normalizer_le_normalizer_oddCoreIn (L : Subgroup G) :
     normalizer (L : Set G) ≤ normalizer (oddCoreIn L : Set G) :=
-  UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L (pPrimeCore 2 ↥L)
+  normalizer_le_normalizer_map_characteristic L (pPrimeCore 2 ↥L)
 
 theorem coprime_card_oddCoreIn (L : Subgroup G) : Nat.Coprime 2 (Nat.card (oddCoreIn L)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -103,11 +105,11 @@ theorem mem_normalizer_of_isPComponent_of_le {C K L : Subgroup G} (hLC : L ≤ C
     (hL : IsPComponent 2 (L.subgroupOf C)) (hKL : K ≤ L) (hK : ⁅K, K⁆ = K)
     (hKO : ¬ K ≤ oddCoreIn L) {g : G} (hgC : g ∈ C) (hgK : g ∈ normalizer (K : Set G)) :
     g ∈ normalizer (L : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   by_contra hne
   set L' := conjugate L g with hL'
   have hL'C : L' ≤ C := fun v hv => by
-    rw [hL', mem_conjugate_iff] at hv
+    rw [hL', SolAltLit.mem_conjugate_iff_conj] at hv
     have h1 := mul_mem (mul_mem (inv_mem hgC) (hLC hv)) hgC
     rwa [show g⁻¹ * (g * v * g⁻¹) * g = v by group] at h1
   have hne' : L.subgroupOf C ≠ L'.subgroupOf C := fun he => by
@@ -121,7 +123,7 @@ theorem mem_normalizer_of_isPComponent_of_le {C K L : Subgroup G} (hLC : L ≤ C
     (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two _ _ hL
       hL1').2 hne'
   have hKL' : K ≤ L' := fun k hk => by
-    rw [hL', mem_conjugate_iff]
+    rw [hL', SolAltLit.mem_conjugate_iff_conj]
     exact hKL ((mem_normalizer_iff.mp hgK k).mp hk)
   apply hKO
   rw [← hK, commutator_le]
@@ -157,7 +159,7 @@ theorem exists_sylow_of_normalizer {A B : Subgroup G} (hBA : B ≤ A) (hB : IsPG
       exact mem_subgroupOf.mp this
     have : Group.IsNilpotent ↥P := hP2.isNilpotent
     have hnc : NormalizerCondition ↥P := Group.normalizerCondition_of_isNilpotent (G := ↥P)
-    obtain ⟨x, hxN, hxB⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+    obtain ⟨x, hxN, hxB⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
     have hxN' : (x : G) ∈ normalizer (B : Set G) := by
       have : x ∈ (normalizer (B : Set G)).subgroupOf P := by
         rw [subgroupOf_normalizer_eq hBP]
@@ -167,42 +169,13 @@ theorem exists_sylow_of_normalizer {A B : Subgroup G} (hBA : B ≤ A) (hB : IsPG
     have hEP : E ≤ P := sup_le hBP (zpowers_le.mpr x.2)
     have hEB := hN E (hP2.to_le hEP) le_sup_left (hEP.trans hPA)
       (sup_le le_normalizer (zpowers_le.mpr hxN'))
-    have hxE : (x : G) ∈ E := mem_sup_right (mem_zpowers _)
+    have hxE : (x : G) ∈ E := Subgroup.mem_sup_right (mem_zpowers _)
     rw [hEB] at hxE
     exact hxB (mem_subgroupOf.mpr hxE)
   have h1 : (R : Subgroup ↥A) = P.comap A.subtype := by
     rw [hP, comap_map_eq_self_of_injective A.subtype_injective]
   rw [h1, hPB]
   rfl
-
-theorem map_centralizerCore516 {Y Y' : Type*} [Group Y] [Group Y'] [Finite Y] [Finite Y']
-    (e : Y ≃* Y') (q : ℕ) (ℓ : Y) :
-    (centralizerCore516 q ℓ).map e.toMonoidHom = centralizerCore516 q (e ℓ) := by
-  unfold centralizerCore516
-  split_ifs with hq
-  · rw [MonoidHom.map_closure]
-    congr 1
-    ext y
-    constructor
-    · rintro ⟨x, ⟨hx, hxo⟩, rfl⟩
-      refine ⟨?_, ?_⟩
-      · rw [← OddQuot.map_centralizer_singleton_equiv]
-        exact ⟨x, hx, rfl⟩
-      · show Odd (orderOf (e x))
-        rwa [MulEquiv.orderOf_eq]
-    · rintro ⟨hy, hyo⟩
-      refine ⟨e.symm y, ⟨?_, ?_⟩, e.apply_symm_apply y⟩
-      · rw [← OddQuot.map_centralizer_singleton_equiv] at hy
-        obtain ⟨x, hx, hxe⟩ := hy
-        rw [← hxe]
-        simpa using hx
-      · rwa [← MulEquiv.orderOf_eq e, MulEquiv.apply_symm_apply]
-  · rw [Quasithin.map_perfectCore, OddQuot.map_centralizer_singleton_equiv]
-
-theorem congr_conj {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y') (m : Y) :
-    MulAut.congr e (MulAut.conj m) = MulAut.conj (e m) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply, map_mul, map_inv]
 
 end Over516
 

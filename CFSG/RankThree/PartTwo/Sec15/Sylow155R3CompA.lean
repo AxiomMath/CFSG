@@ -7,18 +7,13 @@ import CFSG.RankThree.PartTwo.Sec21.FF84S23Sub
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Quasithin.Vol2.Ch11SKFIto
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
 
 variable {Q : Type} [Group Q]
-
-private theorem zpow_cases_of_pow_three {u : Q} (hu3 : u ^ 3 = 1) (j : ℤ) :
-    u ^ j = 1 ∨ u ^ j = u ∨ u ^ j = u ^ 2 := by
-  rw [zpow_eq_zpow_emod' j hu3]
-  have hj : j % ((3 : ℕ) : ℤ) = 0 ∨ j % ((3 : ℕ) : ℤ) = 1 ∨ j % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hj with hj | hj | hj <;> rw [hj] <;> simp
 
 private theorem zpow_eq_one_of_commute {u x : Q} (hu3 : u ^ 3 = 1) (hux : u * x ≠ x * u) (j : ℤ)
     (hj : u ^ j * x = x * u ^ j) : u ^ j = 1 := by
@@ -48,15 +43,6 @@ private theorem mem_zpowers_of_mem_zpowers_of_pow_three {z d : Q} (hz3 : z ^ 3 =
     have h5 := Subgroup.pow_mem (Subgroup.zpowers (z ^ 2)) (Subgroup.mem_zpowers (z ^ 2)) 2
     rwa [h4] at h5
 
-private theorem exists_mul_of_mem_sup {H N : Subgroup Q}
-    (hHN : ∀ a ∈ H, ∀ b ∈ N, a * b = b * a) {x : Q} (hx : x ∈ H ⊔ N) :
-    ∃ a ∈ H, ∃ b ∈ N, a * b = x := by
-  have hN : N ≤ Subgroup.normalizer (H : Set Q) := fun b hb =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun a ha => hHN a ha b hb)
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H N hN] at hx
-  exact Set.mem_mul.mp hx
-
 private theorem mem_zpowers_of_mem_sup {z u x d : Q} (hzu : z * u = u * z) (hu3 : u ^ 3 = 1)
     (hxz : x * z = z * x) (hxd : x * d = d * x) (hux : u * x ≠ x * u)
     (hd : d ∈ Subgroup.zpowers z ⊔ Subgroup.zpowers u) : d ∈ Subgroup.zpowers z := by
@@ -65,7 +51,7 @@ private theorem mem_zpowers_of_mem_sup {z u x d : Q} (hzu : z * u = u * z) (hu3 
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow (show Commute z u from hzu) i j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hd
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm hd
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   have hxzi : x * z ^ i = z ^ i * x := (Commute.zpow_right (show Commute x z from hxz) i).eq
@@ -78,14 +64,6 @@ private theorem mem_zpowers_of_mem_sup {z u x d : Q} (hzu : z * u = u * z) (hu3 
       _ = z ^ i * (x * u ^ j) := by rw [mul_assoc]
   rw [zpow_eq_one_of_commute hu3 hux j hxuj, mul_one]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers z) i
-
-private theorem comm_of_ne [Finite Q] {J₁ J₂ : Subgroup Q} (h₁ : CFSG.IsComponent J₁)
-    (h₂ : CFSG.IsComponent J₂) (hne : J₁ ≠ J₂) : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a := by
-  rcases CFSG.LocalCores.distinct_components_commute h₁ h₂ with h | h
-  · exact absurd h hne
-  · intro a ha b hb
-    exact (Subgroup.mem_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h ha) b hb).symm
 
 namespace Res3QBase
 
@@ -123,7 +101,7 @@ private theorem mem_zpowers_of_mem_centralizer (h : Res3QBase c d A B₀ K) {x :
 private theorem exists_mul_of_mem_A (h : Res3QBase c d A B₀ K) {x : Q} (hx : x ∈ A) :
     ∃ b ∈ B₀, ∃ z ∈ Subgroup.zpowers c, b * z = x := by
   rw [h.A_eq] at hx
-  refine exists_mul_of_mem_sup (fun a ha b hb => ?_) hx
+  refine exists_mul_of_mem_sup' (fun a ha b hb => ?_) hx
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
   exact (Commute.zpow_right
     (show Commute a c from Subgroup.mem_centralizer_iff.mp h.c_cent a (h.B₀_le ha)) k).eq
@@ -275,7 +253,7 @@ theorem eq_of_isComponent (h : Res3QBase c d A B₀ K) {J₁ J₂ : Subgroup Q}
   by_contra hne
   obtain ⟨u₁, hu₁J, hu₁3, x₁, hx₁J, hx₁⟩ := h.exists_pow_three_noncomm_of_isComponent h₁
   obtain ⟨u₂, hu₂J, hu₂3, x₂, hx₂J, hx₂⟩ := h.exists_pow_three_noncomm_of_isComponent h₂
-  have hcomm := comm_of_ne h₁ h₂ hne
+  have hcomm := GF2n.Stroth80.comm_of_ne_component h₁ h₂ hne
   have hu₁₂ : u₁ * u₂ = u₂ * u₁ := hcomm u₁ hu₁J u₂ hu₂J
   have hu₁1 : u₁ ≠ 1 := fun h1 => hx₁ (by rw [h1, one_mul, mul_one])
   have hu₂1 : u₂ ≠ 1 := fun h1 => hx₂ (by rw [h1, one_mul, mul_one])
@@ -288,7 +266,7 @@ theorem eq_of_isComponent (h : Res3QBase c d A B₀ K) {J₁ J₂ : Subgroup Q}
     rw [hj] at h1
     exact hu₂1 h1
   obtain ⟨hE, hEc⟩ := Sec5.isElemAbelian_sup_zpowers (p := 3)
-    (CFSG.Open.isElemAbelian_zpowers hu₁3) hu₂n hu₂3 fun a ha => by
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu₁3) hu₂n hu₂3 fun a ha => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       exact (Commute.zpow_left (show Commute u₁ u₂ from hu₁₂) i).eq
   have hE9 : Nat.card ↥(Subgroup.zpowers u₁ ⊔ Subgroup.zpowers u₂) = 9 := by
@@ -327,7 +305,7 @@ theorem mem_zpowers_of_mem_center (h : Res3QBase c d A B₀ K) {J : Subgroup Q}
     rw [← hj]
     exact (Commute.zpow_right (show Commute x z from hzc x hxJ) j).eq.symm
   obtain ⟨hE, hEc⟩ := Sec5.isElemAbelian_sup_zpowers (p := 3)
-    (CFSG.Open.isElemAbelian_zpowers hz3) hun hu3 fun a ha => by
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3) hun hu3 fun a ha => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       exact (Commute.zpow_left (show Commute z u from hzu) i).eq
   have hE9 : Nat.card ↥(Subgroup.zpowers z ⊔ Subgroup.zpowers u) = 9 := by

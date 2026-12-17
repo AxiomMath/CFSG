@@ -102,6 +102,16 @@ public import CFSG.RankThree.ThinCatalog.EvenLinearTwoLocal
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCalculus_2
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -117,30 +127,12 @@ open scoped commutatorElement
 
 section Elementary
 
-theorem three_not_dvd_two_pow_sub_one {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  omega
-
-theorem three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [h]
-  simpa using Nat.sub_dvd_pow_sub_pow 4 1 k
-
 theorem factorization_three_mul_mul {a b c : ℕ} (ha : ¬ 3 ∣ a) (hb : ¬ 3 ∣ b) (hc : c ≠ 0) :
     (a * b * c).factorization 3 = c.factorization 3 := by
   have ha0 : a ≠ 0 := by rintro rfl; exact ha (dvd_zero 3)
   have hb0 : b ≠ 0 := by rintro rfl; exact hb (dvd_zero 3)
   rw [Nat.factorization_mul (mul_ne_zero ha0 hb0) hc, Nat.factorization_mul ha0 hb0,
-    Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd ha,
+    add_apply, add_apply, Nat.factorization_eq_zero_of_not_dvd ha,
     Nat.factorization_eq_zero_of_not_dvd hb, zero_add, zero_add]
 
 open scoped MatrixGroups in
@@ -160,38 +152,11 @@ theorem card_SL2_eq {K : Type} [Field K] [Finite K] :
   zify [h1, Nat.one_le_pow 2 _ (by omega : 0 < Nat.card K)]
   ring
 
-theorem map_centralizer_mulEquiv {A S : Type*} [Group A] [Group S] (Φ : A ≃* S) (X : Set A) :
-    (Subgroup.centralizer X).map Φ.toMonoidHom = Subgroup.centralizer (Φ '' X) := by
-  ext s
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨x, hx, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hc x hx]
-  · intro hs
-    refine ⟨Φ.symm s, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro x hx
-    apply Φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hs (Φ x) ⟨x, hx, rfl⟩
-
-theorem map_map_symm_mulEquiv {A S : Type*} [Group A] [Group S] (Φ : A ≃* S) (D : Subgroup S) :
-    (D.map Φ.symm.toMonoidHom).map Φ.toMonoidHom = D := by
-  rw [Subgroup.map_map]
-  have h : Φ.toMonoidHom.comp Φ.symm.toMonoidHom = MonoidHom.id S := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
 theorem nonempty_pSimple_equiv_of_simple_three {X : Type} [Group X] [Finite X] {J : Subgroup X}
     (hJ : IsSimpleGroup ↥J) (hna : ∃ x y : ↥J, x * y ≠ y * x) (h3 : 3 ∣ Nat.card J) :
     Nonempty (PSimple 3 J ≃* ↥J) := by
   have := hJ
-  have hcop := GL83.PiGen.coprime_card_glaPPrimeCore Nat.prime_three ↥J
+  have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore Nat.prime_three ↥J
   have hN : GLAPPrimeCore 3 ↥J = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥J) with h0 | h0
     · exact h0
@@ -211,11 +176,6 @@ theorem nonempty_pSimple_equiv_of_simple_three {X : Type} [Group X] [Finite X] {
       have := congrArg e₁ hc
       simpa using this
   exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e₁⟩
-
-theorem quaternion_two_not_comm :
-    (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
-      QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
-  decide
 
 section SL2
 
@@ -392,7 +352,7 @@ theorem card_le_three_of_le_parabolic_of_not_dvd [Finite K] [CharP K 2] (hK3 : �
       exact hP0 hmul.symm
     have hv : (Nat.card R₁ * R₁.index).factorization 3 = (Nat.card P).factorization 3 := by
       rw [hmul]
-    rw [Nat.factorization_mul (by rw [hR₁card]; positivity) hidx0, Finsupp.add_apply, hR₁card,
+    rw [Nat.factorization_mul (by rw [hR₁card]; positivity) hidx0, add_apply, hR₁card,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same, hvP] at hv
     have h0 : R₁.index.factorization 3 = 0 := by omega
     rw [Nat.factorization_eq_zero_iff] at h0
@@ -535,7 +495,7 @@ theorem exists_conj_torus_of_elemAbelian [Finite K] (h31 : 3 ∣ Nat.card K - 1)
     exact congrArg Subtype.val (hE.1.is_comm.comm ⟨e, he⟩ ⟨e', he'⟩)
   obtain ⟨ζ, hζ⟩ :=
     CFSG.RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one Nat.prime_three h31
-  obtain ⟨hω, hω1⟩ := primitive_cube_root_of_orderOf hζ
+  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   obtain ⟨Y, hY⟩ := CFSG.GH74.GLS.Stage2.Bender.Thm1.exists_diagonalizing_of_commuting_cube_one
     (ζ : K) hω hω1 X hX3 hXc
   refine ⟨φ Y * y, fun x hx => ?_⟩
@@ -671,24 +631,6 @@ theorem isSolvable_centralizer_of_torus3 {ζ : Kˣ} (hζ : orderOf ζ = 3)
   rw [show (2 : ℕ) = 1 + 1 from rfl, Subgroup.derivedSeries_succ, Subgroup.derivedSeries_one, eq_bot_iff, ← hTcomm]
   exact Subgroup.commutator_mono hle hle
 
-theorem rhoV_mem_adjointGroup (M : SL2 K) : rhoV K M ∈ adjointGroup .G2 K := by
-  have hM : rhoV K M ∈ (rhoV K).range := ⟨M, rfl⟩
-  rw [range_rhoV] at hM
-  exact sup_le (rootSubgroup_le_adjointGroup _) (rootSubgroup_le_adjointGroup _) hM
-
-theorem nonempty_sl2_equiv_g2ShortSL2 : Nonempty (SL2 K ≃* ↥(g2ShortSL2 K)) := by
-  let ρ : SL2 K →* ↥(adjointGroup .G2 K) := (rhoV K).codRestrict _ rhoV_mem_adjointGroup
-  have hρ : Function.Injective ρ := fun a b h => rhoV_injective (congrArg Subtype.val h)
-  have hr : ρ.range = g2ShortSL2 K := by
-    ext x
-    rw [mem_g2ShortSL2_iff]
-    constructor
-    · rintro ⟨M, rfl⟩
-      exact ⟨M, rfl⟩
-    · rintro ⟨M, hM⟩
-      exact ⟨M, Subtype.ext hM⟩
-  exact ⟨(MonoidHom.ofInjective hρ).trans (MulEquiv.subgroupCongr hr)⟩
-
 theorem g2ShortSL2_le_centralizer {ζ : Kˣ} (hζ : orderOf ζ = 3) {z₀ : ↥(adjointGroup .G2 K)}
     (hz₀ : (z₀ : ModGL .G2 K) = rootDiagUnit .G2 (fun j => ζ ^ Tag.G2.cartan g2ia j)) :
     g2ShortSL2 K ≤ Subgroup.centralizer ({z₀} : Set ↥(adjointGroup .G2 K)) := by
@@ -789,7 +731,7 @@ theorem commutator_rootSubgroup_ne_bot {ζ : Kˣ} (hζ : orderOf ζ = 3) {E' : S
   rw [rootDiagUnit_conj_pinnedX _ isRoot_g2δ 1, mul_one] at h1
   have h2 := pinnedX_injective .G2 K g2δ h1
   have h3 : rootChar (Pi.mulSingle g2ir ζ) g2δ = 1 := Units.ext (by rw [Units.val_one]; exact h2)
-  rw [rootChar_g2] at h3
+  rw [RankThree.PartOne.KFU.rootChar_g2] at h3
   have e0 : g2δ g2ia = 1 := rfl
   have e1 : g2δ g2ir = 2 := rfl
   rw [e0, e1, Pi.mulSingle_eq_of_ne (by decide), Pi.mulSingle_eq_same, one_zpow, one_mul,
@@ -867,7 +809,7 @@ theorem t266G2Odd_holds : ∀ n, T266G2Odd n := by
   have hn0 : n ≠ 0 := by rintro rfl; exact absurd hodd (by decide)
   have hK : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n hn0
   have hK3 : ¬ 3 ∣ Nat.card (GaloisField 2 n) - 1 := by
-    rw [hK]; exact three_not_dvd_two_pow_sub_one hodd
+    rw [hK]; exact not_three_dvd_two_pow_sub_one hodd
   set E : Subgroup ↥(adjointGroup .G2 (GaloisField 2 n)) := D.map e.symm.toMonoidHom with hE
   set T' : Subgroup ↥(adjointGroup .G2 (GaloisField 2 n)) := T.map e.symm.toMonoidHom with hT'
   have hT'1 : T' ≠ ⊥ := by
@@ -896,7 +838,7 @@ theorem t266G2Layer_holds : ∀ n, T266G2Layer n := by
   have hK : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
   have h31 : 3 ∣ Nat.card (GaloisField 2 n) - 1 := by
     rw [hK]
-    exact three_dvd_two_pow_sub_one hEven
+    exact three_dvd_two_pow_sub_one_of_even hEven
   obtain ⟨ζ, Φ, hζ, -, ⟨z₀, hz₀E, hz₀⟩, ⟨z₁, hz₁E, hz₁⟩⟩ := exists_torus_frame h31 e hD hD9
   have hsol := isSolvable_centralizer_of_torus3 hζ hz₀E hz₁E hz₀ hz₁
   have hmem : ∀ s ∈ Subgroup.centralizer (D : Set S),
@@ -926,14 +868,14 @@ theorem t266G2Key_holds : ∀ n, T266G2Key n := by
   have hK : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
   have h31 : 3 ∣ Nat.card (GaloisField 2 n) - 1 := by
     rw [hK]
-    exact three_dvd_two_pow_sub_one hEven
+    exact three_dvd_two_pow_sub_one_of_even hEven
   have hK4 : 4 ≤ Nat.card (GaloisField 2 n) := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   obtain ⟨ζ, Φ, hζ, hall, ⟨z₀, hz₀E, hz₀⟩, ⟨z₁, hz₁E, hz₁⟩⟩ := exists_torus_frame h31 e hD hD9
-  have hDE := map_map_symm_mulEquiv Φ D
-  obtain ⟨eJ⟩ := nonempty_sl2_equiv_g2ShortSL2 (K := GaloisField 2 n)
+  have hDE := map_symm_map' Φ D
+  obtain ⟨eJ⟩ := RankThree.PartTwo.Sec11.KS11Lie4Proof.nonempty_mulEquiv_g2ShortSL2 (K := GaloisField 2 n)
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 n)) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hK4
   have : IsSimpleGroup (SL2 (GaloisField 2 n)) :=
@@ -960,7 +902,7 @@ theorem t266G2Key_holds : ∀ n, T266G2Key n := by
   have hJS := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map Nat.prime_three Φ.toMonoidHom hker hJcomp
   have hCS : (Subgroup.centralizer ({z₀} : Set ↥(adjointGroup .G2 (GaloisField 2 n)))).map
       Φ.toMonoidHom = Subgroup.centralizer ({Φ z₀} : Set S) := by
-    rw [map_centralizer_mulEquiv, Set.image_singleton]
+    rw [map_centralizer_set, Set.image_singleton]
   rw [hCS] at hJS
   set JS : Subgroup S := (g2ShortSL2 (GaloisField 2 n)).map Φ.toMonoidHom with hJSdef
   let eJS : ↥(g2ShortSL2 (GaloisField 2 n)) ≃* ↥JS :=
@@ -1012,7 +954,7 @@ theorem t266G2Key_holds : ∀ n, T266G2Key n := by
     intro h0
     exact commutator_rootSubgroup_ne_bot hζ hz₁E hz₁
       ((Subgroup.map_eq_bot_iff_of_injective _ Φ.injective).1 h0)
-  · refine ⟨fun f => quaternion_two_not_comm ?_⟩
+  · refine ⟨fun f => q8_noncomm ?_⟩
     let eT : ↥T₀ ≃* ↥(T₀.map Φ.toMonoidHom) :=
       Subgroup.equivMapOfInjective _ Φ.toMonoidHom Φ.injective
     have hcomm : ∀ x y : QuaternionGroup 2, x * y = y * x := by

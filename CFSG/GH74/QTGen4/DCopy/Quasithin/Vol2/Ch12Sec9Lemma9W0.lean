@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma9W0
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma4Four
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,7 +42,7 @@ theorem inf_centralizer_eq_sup_inf_centralizer_F4 (h1222 : Stmt12_2_2_F4) {T L V
   have hEV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   have hCN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    (le_inf Subgroup.le_normalizer (hEV.trans (normalizer_le_normalizer_centralizer' V))).trans
+    (le_inf Subgroup.le_normalizer (hEV.trans (normalizer_le_normalizer_CE V))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hCO : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hCN hC2
@@ -75,7 +77,7 @@ theorem isUniqueM_normalizer_inf_centralizer_F4 (h1222 : Stmt12_2_2_F4) (h37 : A
     rw [hb, Subgroup.card_bot] at this
     have h2 := Nat.one_lt_two_pow (n := n) (by rcases h.n_mem with rfl | rfl | rfl <;> omega)
     omega
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G))
     ⟨T ⊓ Subgroup.centralizer (V : Set G), fun hb => hVne (le_bot_iff.1 (hb ▸ hVP)),
       hyp.sylow.1.to_le inf_le_left, rfl⟩

@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.Glue
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSRT
 import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +62,7 @@ theorem excRee_clauses {G : ∀ (S : Type) [Group S], MulAut S → Prop} {X : Ty
       rw [ctx.scp.2.1.2 a₀ haB]
       exact one_mem _
     have haK : a₀ ∉ Subgroup.centralizer (K : Set X) :=
-      not_mem_centralizer_of_inf_eq_bot ctx.disj ha₀ ha₀1
+      not_mem_centralizer_of_faithful ctx.disj ha₀ ha₀1
     exact compShape_lift (excReeType_isoInvariant K') ctx.prime ctx.comp.2.2 e
       (fun β hβ hβ1 => excRee_compShape hK' hβ hβ1) (ctx.norm haB) hap haK hJ
   have hb1 : ∀ a₀ ∈ A, a₀ ≠ 1 → ∀ J : Subgroup X,

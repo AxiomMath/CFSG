@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsU33
 public import CFSG.Quasithin.Background.SmithB42L2L32
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.AGL81I542
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -36,10 +37,6 @@ theorem nonempty_gl32_of_statedClassicalModel {K : Type} [Group K]
         simp))
   exact ⟨e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 F).symm.trans
     ((e₂.trans e₃).trans CFSG.Quasithin.B42L2.slEquivGL32))⟩
-
-theorem natCard_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 section AutIn
 
@@ -78,11 +75,11 @@ theorem agl81I542 :
     exact Subgroup.index_ne_zero_of_finite
   have hcardA6 : Nonempty (↥L ≃* alternatingGroup (Fin 6)) → Nat.card ↥L = 360 := by
     rintro ⟨e⟩
-    rw [Nat.card_congr e.toEquiv, natCard_alt6]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hcardL32 : StatedClassicalModel ↥L .PSL 3 2 1 → Nat.card ↥L = 168 := by
     intro h
     obtain ⟨e⟩ := nonempty_gl32_of_statedClassicalModel h
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H13.NQTerm.natCard_GL32]
+    rw [Nat.card_congr e.toEquiv, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
   rcases hType with hA6 | hL32 | hU33
   ·
     obtain ⟨eL⟩ := hA6

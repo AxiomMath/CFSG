@@ -47,22 +47,25 @@ private theorem dro_ggDeps_toStdD {n : ℕ} (hn : 3 ≤ n) (u : ℕ → ℤ) {k 
 
 private theorem dro_sum_ggSRefl {n : ℕ} (k j : Fin n) (m : Option (Fin n) → ℤ)
     (hm : m none = 0) :
-    (∑ o, ggAttachCartan (CartanMatrix.D n) k (some j) o * m o) =
-      ∑ i : Fin n, CartanMatrix.D n j i * m (some i) := by
+    (∑ o, ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k (some j) o * m o) =
+      ∑ i : Fin n, (CartanMatrix.D n).submatrix Fin.rev Fin.rev j i * m (some i) := by
   rw [Fintype.sum_option, ggAttachCartan_some_none, hm, mul_zero, zero_add]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [ggAttachCartan_some_some]
 
 private theorem dro_sRefl_none {n : ℕ} (k j : Fin n) (m : Option (Fin n) → ℤ)
     (hm : m none = 0) :
-    ggSRefl (ggAttachCartan (CartanMatrix.D n) k) (some j) m none = 0 := by
+    ggSRefl (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k) (some j) m
+        none = 0 := by
   rw [ggSRefl]
   simp [Pi.sub_apply, hm]
 
 private theorem dro_sRefl_some {n : ℕ} (k j : Fin n) (m : Option (Fin n) → ℤ)
     (hm : m none = 0) :
-    (fun l : Fin n => ggSRefl (ggAttachCartan (CartanMatrix.D n) k) (some j) m (some l)) =
-      reflection (CartanMatrix.D n) j (fun l : Fin n => m (some l)) := by
+    (fun l : Fin n => ggSRefl (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k)
+        (some j) m (some l)) =
+      reflection ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) j
+          (fun l : Fin n => m (some l)) := by
   funext l
   have hs : (Pi.single (some j) (1 : ℤ) : Option (Fin n) → ℤ) (some l) =
       (Pi.single j (1 : ℤ) : Fin n → ℤ) l := by
@@ -74,14 +77,10 @@ private theorem dro_sRefl_some {n : ℕ} (k j : Fin n) (m : Option (Fin n) → �
   simp only [Pi.sub_apply, Pi.smul_apply]
   rw [hs]
 
-private theorem dro_roots_single {n : ℕ} (i : Fin n) :
-    Pi.single i (1 : ℤ) ∈ roots (isFiniteType_cartanD n) ∅ := by
-  refine Or.inl ⟨1, i, ?_⟩
-  rw [map_one, one_apply_eq_self]
-
 private theorem dro_roots_reflection {n : ℕ} (j : Fin n) {γ : Fin n → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartanD n) ∅) :
-    reflection (CartanMatrix.D n) j γ ∈ roots (isFiniteType_cartanD n) ∅ := by
+    reflection ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) j γ ∈ roots
+        (isFiniteType_cartanD n) ∅ := by
   have h := weylAction_mem_roots (isFiniteType_cartanD n)
     ((coxeterMatrix (isFiniteType_cartanD n)).toCoxeterSystem.simple j) hγ
   rw [weylAction_simple] at h
@@ -105,9 +104,10 @@ private theorem dro_ggDRoot_of_roots {n : ℕ} (hn : 5 ≤ n) {γ : Fin n → �
     simp [ha', hb']
 
 private theorem dro_aux {n : ℕ} (k i : Fin n) (ψ : List (Fin n)) :
-    (ggSWord (ggAttachCartan (CartanMatrix.D n) k) (ψ.map some)
+    (ggSWord (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k) (ψ.map some)
       (Pi.single (some i) 1)) none = 0 ∧
-      (fun l : Fin n => ggSWord (ggAttachCartan (CartanMatrix.D n) k) (ψ.map some)
+      (fun l : Fin n => ggSWord (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k)
+          (ψ.map some)
         (Pi.single (some i) 1) (some l)) ∈ roots (isFiniteType_cartanD n) ∅ := by
   induction ψ with
   | nil =>
@@ -131,7 +131,8 @@ private theorem dro_aux {n : ℕ} (k i : Fin n) (ψ : List (Fin n)) :
       exact dro_roots_reflection j hmroots
 
 theorem ggDRoot_of_mem_ggLCoroots {n : ℕ} (hn : 5 ≤ n) (k : Fin n)
-    {v : Option (Fin n) → ℤ} (hv : v ∈ ggLCoroots (ggAttachCartan (CartanMatrix.D n) k)) :
+    {v : Option (Fin n) → ℤ}
+        (hv : v ∈ ggLCoroots (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k)) :
     v none = 0 ∧ GGDRoot n (fun i => if h : i < n then v (some ⟨i, h⟩) else 0) := by
   obtain ⟨ψ, i, rfl⟩ := hv
   obtain ⟨h0, hroots⟩ := dro_aux k i ψ

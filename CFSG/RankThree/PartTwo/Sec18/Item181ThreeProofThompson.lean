@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec3.TwoOfThreeNormal
 public import CFSG.RankThree.PartTwo.Sec18.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -80,7 +83,7 @@ theorem jG_eq_bot_of_pRank_sub_eq_zero {S : Subgroup G} {i : ℕ}
 theorem normalizer_le_normalizer_omegaG (J : Subgroup G) :
     normalizer (J : Set G) ≤ normalizer (omegaG J : Set G) := by
   intro g hg
-  refine Sec3.mem_normalizer_of_conj_mem fun z hz => conj_mem_omegaG (fun x hx => ?_)
+  refine mem_normalizer_of_forall fun z hz => conj_mem_omegaG (fun x hx => ?_)
     (fun x hx => ?_) hz
   · exact (Subgroup.mem_normalizer_iff.mp hg x).mp hx
   · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
@@ -89,7 +92,7 @@ theorem normalizer_le_normalizer_omegaG (J : Subgroup G) :
 theorem normalizer_le_normalizer_jG (S : Subgroup G) (i : ℕ) :
     normalizer (S : Set G) ≤ normalizer (jG S i : Set G) := by
   intro g hg
-  refine Sec3.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hle : (jG S i).map (MulAut.conj g).toMonoidHom ≤ jG S i := by
     rw [jG, (Subgroup.gc_map_comap (MulAut.conj g).toMonoidHom).l_sSup]
     exact iSup₂_le fun A hA => le_sSup (map_conj_mem_famG hA g
@@ -100,7 +103,7 @@ theorem le_normalizer_jG_of_le {H S Q : Subgroup G} {i : ℕ} (hQS : Q ≤ S)
     (hHQ : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q) (hle : ∀ B ∈ famG S i, B ≤ Q) :
     H ≤ normalizer (jG S i : Set G) := by
   intro h hh
-  refine Sec3.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hle' : (jG S i).map (MulAut.conj h).toMonoidHom ≤ jG S i := by
     rw [jG, (Subgroup.gc_map_comap (MulAut.conj h).toMonoidHom).l_sSup]
     exact iSup₂_le fun A hA => le_sSup (map_conj_mem_famG hA h
@@ -109,7 +112,7 @@ theorem le_normalizer_jG_of_le {H S Q : Subgroup G} {i : ℕ} (hQS : Q ≤ S)
 
 theorem mem_normalizer_of_forall_conj_eq {X : Subgroup G} {g : G}
     (h : ∀ x ∈ X, g * x * g⁻¹ = x) : g ∈ normalizer (X : Set G) :=
-  Sec3.mem_normalizer_of_conj_mem fun x hx => by rw [h x hx]; exact hx
+  mem_normalizer_of_forall fun x hx => by rw [h x hx]; exact hx
 
 omit [Finite G] in
 theorem fourChar_zero (S : Subgroup G) : fourChar S 0 = omegaG S := by
@@ -135,48 +138,6 @@ theorem threeOfFourNormal_of_ne {H : Subgroup G} {T : Fin 4 → Subgroup G} (k :
   · subst hik
     exact Or.inr (h j (Ne.symm hij))
   · exact Or.inl (h i hik)
-
-omit [Finite G] in
-theorem mem_omegaOneCenter_top_iff {S : Type*} [Group S] (z : S) :
-    z ∈ CFSG.omegaOneCenter (⊤ : Subgroup S) ↔ z ∈ Subgroup.center S ∧ z ^ 2 = 1 := by
-  constructor
-  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
-    refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, hz⟩
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hw ⟨y, Subgroup.mem_top y⟩)
-  · rintro ⟨hz, hz2⟩
-    refine ⟨⟨⟨z, Subgroup.mem_top z⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩,
-      hz2⟩
-    exact Subgroup.mem_center_iff.mp hz y
-
-omit [Finite G] in
-theorem omegaOneCenter_top_characteristic {S : Type*} [Group S] :
-    (CFSG.omegaOneCenter (⊤ : Subgroup S)).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_le]
-  rintro φ _ ⟨z, hz, rfl⟩
-  rw [SetLike.mem_coe, mem_omegaOneCenter_top_iff] at hz
-  rw [mem_omegaOneCenter_top_iff]
-  refine ⟨Subgroup.mem_center_iff.mpr fun y => ?_, by
-    change φ z ^ 2 = 1
-    rw [← map_pow, hz.2, map_one]⟩
-  obtain ⟨y, rfl⟩ := φ.surjective y
-  change φ y * φ z = φ z * φ y
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz.1 y]
-
-omit [Finite G] in
-theorem higherElemThompson_characteristic {S : Type*} [Group S] [Finite S] (j : ℕ) :
-    (CFSG.higherElemThompson S j).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_le]
-  intro ϕ
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun A hA => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  refine le_sSup ?_
-  rw [CFSG.mem_higherElemThompsonFamily_iff] at hA ⊢
-  obtain ⟨hAe, hAc⟩ := hA
-  have := hAe
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨IsElementaryAbelian.map ϕ.toMonoidHom,
-    by rw [Subgroup.card_map_of_injective ϕ.injective, hAc]⟩
 
 theorem omegaG_ne_bot {S : Subgroup G} (hS2 : IsPGroup 2 S) (hS1 : S ≠ ⊥) : omegaG S ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -236,15 +197,6 @@ theorem jG_zero_ne_bot {S : Subgroup G} (hS2 : IsPGroup 2 S) (hS1 : S ≠ ⊥) :
   omega
 
 omit [Finite G] in
-theorem inv_mul_mem_of_relIndex_eq_two {Q S : Subgroup G} (hrel : Q.relIndex S = 2) {x y : G}
-    (hx : x ∈ S) (hy : y ∈ S) (hxQ : x ∉ Q) (hyQ : y ∉ Q) : x⁻¹ * y ∈ Q := by
-  have hidx : (Q.subgroupOf S).index = 2 := hrel
-  have h := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨x⁻¹, S.inv_mem hx⟩)
-    (b := ⟨y, hy⟩)).mpr ⟨fun h => absurd (by simpa using Q.inv_mem (Subgroup.mem_subgroupOf.mp h))
-      hxQ, fun h => absurd (Subgroup.mem_subgroupOf.mp h) hyQ⟩
-  exact Subgroup.mem_subgroupOf.mp h
-
-omit [Finite G] in
 theorem card_le_two_mul_card_inf {Q S A : Subgroup G} (hrel : Q.relIndex S = 2) (hAS : A ≤ S) :
     Nat.card A ≤ 2 * Nat.card ↥(A ⊓ Q) := by
   have h1 := Subgroup.relIndex_mul_card Q A
@@ -263,9 +215,9 @@ theorem relIndex_centralizer_mul_card_le {S W D : Subgroup G} (hWS : W ≤ S) (h
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (haD d hd).symm
   have h1 : (centralizer ({a} : Set G)).relIndex W ≤ D.relIndex W :=
-    Subgroup.relIndex_le_of_le_left hDC (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hDC (relIndex_ne_zero_of_finite' _ _)
   have h2 := Subgroup.relIndex_mul_card D W
-  have h3 := card_sup_mul_card_inf_of_commute hWD
+  have h3 := card_sup_mul_card_inf_of_forall_commute hWD
   have h4 := card_le_two_pow_pRank (sup_le hDS hWS) (isElemTwo_sup hD hW hWD)
   have hpos : 0 < Nat.card ↥(D ⊓ W) := Nat.card_pos
   have key : D.relIndex W * Nat.card D * Nat.card ↥(D ⊓ W) ≤
@@ -351,7 +303,7 @@ theorem Setting.le_of_mem_famG_of_bound (hs : Setting H Q S L) {i k : ℕ} (hk :
     (hV : ∀ a ∈ S, a ∉ Q → k ≤ (centralizer ({a} : Set G)).relIndex (omegaG Q))
     {A : Subgroup G} (hA : A ∈ famG S i) : A ≤ Q := by
   by_contra hAQ
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hk' := hV a (hA.1 haA) haQ
   have hDel : IsElemTwo (A ⊓ Q) :=
     ⟨fun x hx y hy => hA.2.1.1 x hx.1 y hy.1, fun x hx => hA.2.1.2 x hx.1⟩
@@ -383,7 +335,7 @@ theorem Setting.centralizes_omegaG_pAt (hs : Setting H Q S L) {i k : ℕ} (hk : 
     ∀ l ∈ L, ∀ w ∈ omegaG (pAt S Q i), l * w * l⁻¹ = w := by
   by_contra hnc
   push Not at hnc
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hWQ : omegaG (pAt S Q i) ≤ Q := (omegaG_le _).trans (pAt_le S Q i)
   have hk' := hMB _ hWQ (fun h hh w hw => hs.conj_mem_omegaG_pAt hh hw) (isElemTwo_omegaG _)
     hnc a (hAS haA) haQ
@@ -564,13 +516,13 @@ theorem Setting.le_normalizer_omegaG_jG (hs : Setting H Q S L) {i : ℕ}
       exact W.mul_mem hyW hy
   have hEQ : E ≤ Q := by
     by_contra hEQ
-    obtain ⟨e₀, he₀, he₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hEQ
+    obtain ⟨e₀, he₀, he₀Q⟩ := not_le_iff_exists_mem_notMem.mp hEQ
     apply hs.not_le_normalizer
     intro l hl
-    refine Sec3.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     by_cases hxQ : x ∈ Q
     · exact hs.le_S (hs.conj_mem l (hs.L_le hl) x hxQ)
-    · have h1 := inv_mul_mem_of_relIndex_eq_two hs.relIndex_eq (hES he₀) hx he₀Q hxQ
+    · have h1 := index_two_inv_mul_mem hs.relIndex_eq (hES he₀) hx he₀Q hxQ
       have h2 := hLE l hl e₀ he₀
       rw [show l * x * l⁻¹ = (l * e₀ * l⁻¹ * e₀⁻¹) * e₀ * (l * (e₀⁻¹ * x) * l⁻¹) by group]
       exact S.mul_mem (S.mul_mem (hs.le_S h2) (hES he₀))
@@ -652,7 +604,7 @@ theorem Setting.part_one (hs : Setting H Q S L) (hMB : ModuleBound H Q S L 4) :
       hMB _ (omegaG_le Q) (fun h hh w hw => hs.conj_mem_omegaG_Q hh hw) (isElemTwo_omegaG Q) hL
     have hle : ∀ A ∈ famG S 0, A ≤ Q := fun A hA =>
       hs.le_of_mem_famG_of_bound (by norm_num) hV hA
-    refine ⟨CFSG.higherElemThompson S 0, higherElemThompson_characteristic 0, ?_, ?_⟩
+    refine ⟨CFSG.higherElemThompson S 0, Quasithin.SteinbergBK.higherElemThompson_characteristic 0, ?_, ?_⟩
     · intro hbot
       apply jG_zero_ne_bot hs.isPGroup_S hS1
       rw [← map_higherElemThompson, hbot, Subgroup.map_bot]

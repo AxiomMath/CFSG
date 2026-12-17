@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13End12
 import CFSG.ClassicalInvolution.Q3.Sec13EndDEBasic
 import CFSG.ClassicalInvolution.Q3.TL3T29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,28 +20,6 @@ structure TwinSit (Ω : Set (Subgroup G)) (K K' : Subgroup G) (z : G) : Prop whe
   isInv : IsUniqueInvolution K z
   twin : twinSet Ω K = {K, K'}
   ne : K ≠ K'
-
-omit [Finite G] in
-theorem zGroup_normal_of_conjInvariant {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) :
-    (zGroup Ω).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : n ∈ Subgroup.closure {u : G | ∃ L ∈ Ω, IsUniqueInvolution L u} := hn
-  clear hn
-  induction hn' using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨L, hL, hu⟩ := hx
-    exact Subgroup.subset_closure ⟨conjSub g L, hΩ g L hL, hu.conj g⟩
-  | one =>
-    rw [mul_one, mul_inv_cancel]
-    exact (zGroup Ω).one_mem
-  | mul x y _ _ hx hy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact (zGroup Ω).mul_mem hx hy
-  | inv x _ hx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact (zGroup Ω).inv_mem hx
 
 namespace TwinSit
 
@@ -99,8 +78,8 @@ theorem commutes (s : TwinSit Ω K K' z) (h : EndHyp Ω) : Commutes K K' := by
   have h4 := (h.thmD.hyp.omega4 K s.mem K' hK'.1 s.ne).2
     (by rw [e15a_card_inf h s, Nat.padicValNat_def]; exact Nat.Prime.multiplicity_self)
   have hO : oddCoreOf K ⊓ oddCoreOf K' = ⊥ := by
-    rw [TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two K s.mem),
-      TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two K' hK'.1), inf_idem]
+    rw [TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.thmD.two K s.mem),
+      TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.thmD.two K' hK'.1), inf_idem]
   rw [hO] at h4
   exact fun x hx y hy =>
     commutatorElement_eq_one_iff_mul_comm.mp
@@ -117,7 +96,7 @@ theorem inf_eq_zpowers (s : TwinSit Ω K K' z) (h : EndHyp Ω) : K ⊓ K' = Subg
 theorem card_sup (s : TwinSit Ω K K' z) (h : EndHyp Ω) : Nat.card ↥(K ⊔ K') = 32 := by
   have hN : K' ≤ Subgroup.normalizer (K : Set G) :=
     Asc77.AscL62.le_normalizer_of_commutes (s.commutes h).symm
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hN
+  have hprod := nfCard_sup_mul_card_inf hN
   rw [sup_comm, inf_comm, e15a_card_inf h s, h.card_eq_eight s.mem,
     h.card_eq_eight s.mem_twin.1] at hprod
   omega
@@ -158,9 +137,9 @@ private theorem e15a_mem_of_four_le {Ω : Set (Subgroup G)} (h : EndHyp Ω) (h9 
     omega
   · have hJK : J ≠ K := fun e => htw (by rw [e]; exact ⟨hK, z, hz, hz⟩)
     exact Or.inl ⟨hJ, hJK, V, hVU, hVJ, hVN⟩
-  · have hVJ' : V = J := ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ hVR hVJ).eq_of_le
+  · have hVJ' : V = J := ((Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hVR hVJ).eq_of_le
       (h.thmD.two J hJ) le_rfl hVJ).symm
-    rw [hVJ', TL4.oddCoreOf_eq_bot_of_isPGroup (h.thmD.two K hK)] at hVK
+    rw [hVJ', TL4.E3S3O.oddCoreOf_eq_bot_of_two (h.thmD.two K hK)] at hVK
     have hcomm : Commutes J K := fun x hx y hy =>
       commutatorElement_eq_one_iff_mul_comm.mp
         (Subgroup.mem_bot.mp (hVK (Subgroup.commutator_mem_commutator hx hy)))
@@ -183,7 +162,7 @@ theorem kPerp_eq_twinSet_of_perp9 (h : EndHyp Ω) (h9 : Perp9 Ω) {L : Subgroup 
     · rw [hJL]
       exact ⟨hL, z, hz, hz⟩
     · obtain ⟨hJΩ, hJne, R, hR, hRJ, hRN⟩ := hJN
-      have hRs : IsSylow2In R J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.thmD.hyp hJΩ hR hRJ
+      have hRs : IsSylow2In R J := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.thmD.hyp hJΩ hR hRJ
       have hJR : J = R := hRs.eq_of_le (h.thmD.two J hJΩ) le_rfl hRJ
       have hJN' : J ≤ Subgroup.normalizer (L : Set G) := by
         rw [hJR]

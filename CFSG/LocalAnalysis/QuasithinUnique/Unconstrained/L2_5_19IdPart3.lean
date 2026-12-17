@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdCase1
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdCase2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,7 +39,7 @@ theorem part3_case1 (hI : Inputs2519) (h : Lv2518 N t zK) (hK0 : N.K0 = N.K) (hi
   obtain ⟨x, hx, hxz⟩ := c.exists_diag' hzKK
   have hy : t * x * t ∈ CFSG.conjugate Ki t := conj_involution_mem c.t_sq rfl hx
   have hxy : x * (t * x * t) = (t * x * t) * x :=
-    BenderBranch.commute_of_commutator_eq_bot c.comm hx hy
+    commute_of_commutator_eq_bot c.comm hx hy
   have hzz := zK_sq h
   have hxx : x * x = 1 := by
     have h1 : (x * x) * ((t * x * t) * (t * x * t)) = 1 * 1 := by
@@ -46,7 +49,7 @@ theorem part3_case1 (hI : Inputs2519) (h : Lv2518 N t zK) (hK0 : N.K0 = N.K) (hi
         _ = (x * (t * x * t)) * (x * (t * x * t)) := by group
         _ = zK * zK := by rw [hxz]
         _ = 1 * 1 := by rw [hzz, one_mul]
-    exact (eq_and_eq_of_mul_eq_mul c.inf (Ki.mul_mem hx hx) Ki.one_mem
+    exact (eq_of_mul_eq_mul c.inf (Ki.mul_mem hx hx) Ki.one_mem
       ((CFSG.conjugate Ki t).mul_mem hy hy) (CFSG.conjugate Ki t).one_mem h1).1
   have hcomm : zK * t = t * zK := Subgroup.mem_centralizer_singleton_iff.mp (c.K_cent hzKK)
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
@@ -64,8 +67,8 @@ theorem part3_case1 (hI : Inputs2519) (h : Lv2518 N t zK) (hK0 : N.K0 = N.K) (hi
   · obtain ⟨e⟩ := c.iso
     rcases c.type with ⟨p, hp, h7, hm⟩ | hm
     · exact ⟨p, hp, h7.le, hm, Unc25Small.statedClassicalModel_psl_of_mulEquiv e hm⟩
-    · exact ⟨7, isFermatOrMersenne_seven, le_rfl, psl2_seven_of_psl3_two hm,
-        Unc25Small.statedClassicalModel_psl_of_mulEquiv e (psl2_seven_of_psl3_two hm)⟩
+    · exact ⟨7, isFermatOrMersenne_seven, le_rfl, StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hm,
+        Unc25Small.statedClassicalModel_psl_of_mulEquiv e (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hm)⟩
 
 theorem part3_case2 (hI : Inputs2519Three) (h : Lv2518 N t zK) (hK0 : N.K0 = N.K)
     (hR : ∀ i' : G, Hyp2519 N i' → Rgrp2519 N i' = Subgroup.closure ({t, i'} : Set G))

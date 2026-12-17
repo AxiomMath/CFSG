@@ -3,7 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWAdmBase
 
-public import Certificates.Certificate27825
+import Certificates.Kernel.Census.Pg.AdmGlue
 
 public section
 
@@ -20,7 +20,7 @@ theorem admCheck_facts :
     (∀ i < 60, admTabOK i = true) ∧ (∀ i < 60, admIsoOK i = true) ∧
       (∀ i < 60, ∀ j < 60, i ≠ j → eqA 128 admArr[i]! admArr[j]! = false) ∧
       countW admW blocksPg [] = 60 := by
-  have h := Certificates.certificate27825
+  have h := CertificateChecks.KernelPgAdm.facts27825
   unfold admCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
     beq_iff_eq] at h
@@ -30,11 +30,6 @@ theorem admCheck_facts :
   have hne : (i == j) = false := beq_eq_false_iff_ne.2 hij
   rw [hne, Bool.false_or] at h'
   simpa using h'
-
-theorem card_adm : Nat.card {x : ↥Pg // AdmPred x} = 60 := by
-  classical
-  rw [card_eq_countW_Pg (f := admW) (Pr := AdmPred) fun w g hw hg => admW_iff hw hg]
-  exact admCheck_facts.2.2.2
 
 theorem adm_rep {i : ℕ} (hi : i < 60) : Rep 128 admArr[i]! (permOfArr 128 admArr[i]!) := by
   have hTab := admCheck_facts.1 i hi
@@ -69,10 +64,10 @@ theorem adm_complete (g : ↥Pg) (hg : AdmPred g) :
         ((x.1 : ↥Pg) : Equiv.Perm (Fin 128))) hij
     exact Fin.ext (hne i i.2 j j.2 h1)
   have hfin : Finite {x : ↥Pg // AdmPred (x : Equiv.Perm (Fin 128))} :=
-    Nat.finite_of_card_ne_zero (by rw [card_adm]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelPgAdm.card_adm']; norm_num)
   have hfin36 : Nat.card (Fin 60) = 60 := Nat.card_eq_fintype_card.trans (Fintype.card_fin 60)
   have hbij : Function.Bijective F :=
-    Function.Injective.bijective_of_nat_card_le hinj (by rw [card_adm, hfin36])
+    Function.Injective.bijective_of_nat_card_le hinj (by rw [CertificateChecks.KernelPgAdm.card_adm', hfin36])
   obtain ⟨i, hi⟩ := hbij.2 ⟨g, hg⟩
   refine ⟨(i : ℕ), i.isLt, ?_⟩
   have h2 : ((((F i).1 : ↥Pg)) : Equiv.Perm (Fin 128)) = (g : Equiv.Perm (Fin 128)) :=

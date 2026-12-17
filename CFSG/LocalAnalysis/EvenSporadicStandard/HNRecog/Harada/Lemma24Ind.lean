@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra.ThreeCycle
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G}
-
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
-
-private lemma add_self_eq_zero_V6 (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-private lemma eq_of_add_eq_zero_V6 {u c : V6} (h : u + c = 0) : u = c := by
-  calc u = u + 0 := (add_zero u).symm
-    _ = u + (c + c) := by rw [add_self_eq_zero_V6]
-    _ = (u + c) + c := (add_assoc u c c).symm
-    _ = 0 + c := by rw [h]
-    _ = c := zero_add c
 
 @[expose] def Induces (ι : Elem2 6 →* G) (x : G) (g : Equiv.Perm V6) : Prop :=
   ∀ v : V6, x * coordElt ι v * x⁻¹ = coordElt ι (g v)
@@ -157,7 +141,7 @@ theorem exists_mul_comm_of_induces {a x : G} {w g : Equiv.Perm V6}
   have hzero : w α₀ + α₀ + w (w α₀) = 0 := by
     rw [add_comm (w α₀) α₀]
     exact hsum
-  have hvec : w α₀ + α₀ = w (w α₀) := eq_of_add_eq_zero_V6 hzero
+  have hvec : w α₀ + α₀ = w (w α₀) := L27.v6_eq_of_add_eq_zero hzero
   refine ⟨w α₀, ?_⟩
   calc coordElt ι (w α₀) * x * a
       = coordElt ι (w α₀) * (x * a * x⁻¹) * x := by group

@@ -37,12 +37,7 @@ theorem adj_rt (hT : Chk.tabsOK m T = true) (u i j : Root m) :
   rw [Bool.eq_iff_iff, ← rtR_val hT u i, ← rtR_val hT u j, adj_bit_iff hT, adj_bit_iff hT,
     adj_rtR_iff]
 
-private theorem ofMask_or (a b : ℕ) :
-    ofMask m (a ||| b) = ofMask m a ∪ ofMask m b := by
-  ext t
-  simp [ofMask, Nat.testBit_or]
-
-private theorem ofMask_one (i : Root m) :
+public theorem ofMask_one (i : Root m) :
     ofMask m (1 <<< i.val) = {i} := by
   ext t
   rw [mem_ofMask, Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq,
@@ -64,7 +59,7 @@ private theorem eq_of_ofMask_eq {a b : ℕ} (ha : a < 2 ^ nroots m) (hb : b < 2 
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le ha hpow),
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hb hpow)]
 
-private theorem imgN_or (hT : Chk.tabsOK m T = true) (u : Root m) (a b : ℕ) :
+public theorem imgN_or (hT : Chk.tabsOK m T = true) (u : Root m) (a b : ℕ) :
     Chk.imgN T (nroots m) u (a ||| b) =
       Chk.imgN T (nroots m) u a ||| Chk.imgN T (nroots m) u b := by
   refine eq_of_ofMask_eq (imgN_lt hT u _) (Nat.or_lt_two_pow (imgN_lt hT u a) (imgN_lt hT u b))
@@ -161,7 +156,7 @@ theorem exists_growC_imgW (hT : Chk.tabsOK m T = true) {G : Root m → Prop} {ι
         congr 2
       rw [← himg, growC_imgN hT (rt_rt hT u) (adj_rt hT u) hcand, hgr, imgW_cons]
 
-private theorem le_cent_of_vanish {U : Submodule (ZMod 3) (V m)} {Y : Finset (Root m)}
+public theorem le_cent_of_vanish {U : Submodule (ZMod 3) (V m)} {Y : Finset (Root m)}
     (h : ∀ i ∈ Y, Vanish m U i) : U ≤ cent m Y := by
   intro u hu
   simp only [cent, Submodule.mem_iInf, LinearMap.mem_ker]

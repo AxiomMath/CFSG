@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Fi24Inputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Cover
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,18 +80,6 @@ theorem LocalAt.map {t z : X} (h : LocalAt X t z) (e : X ≃* Y) : LocalAt Y (e 
     refine ⟨(QuotientGroup.congr _ _ (centralizerEquiv e z).symm ?_).trans f⟩
     exact CFSG.pCore_map_iso 2 (centralizerEquiv e z).symm
 
-theorem map_centralizer_singleton {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (z : X) :
-    (centralizer ({z} : Set X)).map e.toMonoidHom = centralizer ({e z} : Set Y) := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact h.map e.toMonoidHom
-  · intro h
-    exact Commute.of_map e.injective h
-
 theorem LocalR0.map {t z : X} (h : LocalR0 X t z) (e : X ≃* Y) : LocalR0 Y (e t) (e z) where
   r0 := by
     obtain ⟨R₀, hle, hext, hcard, hcen, hO2, hdisj, hcomm⟩ := h.r0
@@ -98,7 +87,7 @@ theorem LocalR0.map {t z : X} (h : LocalR0 X t z) (e : X ≃* Y) : LocalR0 Y (e 
     · rintro _ ⟨r, hr, rfl⟩
       rw [mem_centralizer_singleton_iff]
       exact (mem_centralizer_singleton_iff.1 (hle hr)).map e.toMonoidHom
-    · exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
         (R₀.equivMapOfInjective e.toMonoidHom e.injective) hext
     · rw [Subgroup.card_map_of_injective e.injective]; exact hcard
     · have := RankThree.PartOne.Torsion37.inSubgroup_center_map e.toMonoidHom e.injective R₀
@@ -114,7 +103,7 @@ theorem LocalR0.map {t z : X} (h : LocalR0 X t z) (e : X ≃* Y) : LocalR0 Y (e 
       have h0 := Subgroup.disjoint_def.1 hdisj hr (hrt ▸ zpow_mem (mem_zpowers t) k)
       show e r = 1
       rw [h0, map_one]
-    · rw [← map_centralizer_singleton e z, ← Subgroup.map_commutator]
+    · rw [← lmap_centralizer e z, ← Subgroup.map_commutator]
       exact Subgroup.mem_map_of_mem _ hcomm
   irreducible := by
     intro W' hW1 hW2 hW3
@@ -137,7 +126,7 @@ theorem LocalR0.map {t z : X} (h : LocalR0 X t z) (e : X ≃* Y) : LocalR0 Y (e 
         g * w * g⁻¹ ∈ W'.comap e.toMonoidHom := by
       intro g hg w hw
       have hg' : e g ∈ centralizer ({e z} : Set Y) := by
-        rw [← map_centralizer_singleton e z]; exact Subgroup.mem_map_of_mem _ hg
+        rw [← lmap_centralizer e z]; exact Subgroup.mem_map_of_mem _ hg
       have := hW3 (e g) hg' (e w) hw
       show e (g * w * g⁻¹) ∈ W'
       rwa [map_mul, map_mul, map_inv]

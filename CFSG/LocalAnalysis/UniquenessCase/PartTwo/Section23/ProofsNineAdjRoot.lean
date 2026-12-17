@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.FixedPointQuotientCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveLine
 public import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 public import CFSG.SignalizerFunctorTheorem.Quadratic.ThompsonJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -241,11 +242,11 @@ structure S23_9_AdjRootData (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch)
 
 theorem rootLift_le_K (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (Xstar : Subgroup ↥(c.H hV)) : rootLift c hV Xstar ≤ Hinf (D.M ⊓ c.L) :=
-  (uc22p21c_Hinf_le _).trans inf_le_left
+  (uc22s209_hinf_le _).trans inf_le_left
 
 theorem rootLift_le_L (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (Xstar : Subgroup ↥(c.H hV)) : rootLift c hV Xstar ≤ c.L :=
-  (rootLift_le_K c hV Xstar).trans ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right)
+  (rootLift_le_K c hV Xstar).trans ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right)
 
 theorem rootLift_perfect (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (Xstar : Subgroup ↥(c.H hV)) :
@@ -261,13 +262,13 @@ theorem map_rootLift_subgroupOf (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
   let Y : Subgroup ↥c.L := Xstar.comap (c.phiL hV)
   let A : Subgroup G := Hinf (D.M ⊓ c.L) ⊓ Y.map c.L.subtype
   have hAcL : A ≤ c.L :=
-    inf_le_left.trans ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right)
+    inf_le_left.trans ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right)
   have hAeq : A.subgroupOf c.L = K' ⊓ Y := by
     apply Subgroup.map_subtype_inj.mp
     rw [Subgroup.map_subgroupOf_eq_of_le hAcL,
       Subgroup.map_inf _ _ _ (Subgroup.subtype_injective _),
       Subgroup.map_subgroupOf_eq_of_le
-        ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right)]
+        ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right)]
   have hsub : (rootLift c hV Xstar).subgroupOf c.L = Hinf (K' ⊓ Y) := by
     rw [rootLift]
     change (CFSG.inSubgroup CFSG.perfectResidual A).subgroupOf c.L = Hinf (K' ⊓ Y)
@@ -277,7 +278,7 @@ theorem map_rootLift_subgroupOf (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     have hle : Xstar ≤ K'.map (c.phiL hV) := by
       simpa only [K'] using hXle
     simpa only [Y] using
-      CFSG.SignalizerFunctorTheorem.Quadratic.ThompsonJAux.map_inf_comap_of_le
+      map_inf_comap_of_le
         (T := K') (E := Xstar) (f := c.phiL hV) hle
   have hHinf : Hinf Xstar = Xstar :=
     CFSG.RankThree.inSubgroup_perfectResidual_of_isPerfect
@@ -521,7 +522,7 @@ theorem isSLn_bar2_rootLift (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (hm2 : 2 ≤ m) (hXsl : IsSLn Xstar 2 m) :
     IsSLn (Bar2 (rootLift c hV Xstar)) 2 m := by
   obtain ⟨e⟩ := rootLift_quotient_equiv c hV hK hnat hS hXle hm2 hXsl
-  exact IsSLn.of_mulEquiv e.symm hXsl
+  exact KAdjE.isSLn_of_mulEquiv_A01 e.symm hXsl
 
 private noncomputable def rootLiftCoset (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     {m : ℕ} {Xstar : Subgroup ↥(c.H hV)}
@@ -874,3 +875,24 @@ end Ctx23L
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 
 end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.S23_9_AdjData
+open PartTwo
+open Subgroup
+open scoped Pointwise commutatorElement
+
+public theorem center_eq_bot_of_isSLn_two {X : Type} [Group X] [Finite X] {m : ℕ}
+    (hm : 2 ≤ m) (h : IsSLn X 2 m) : Subgroup.center X = ⊥ := by
+  have : IsSimpleGroup X := CFSG.GroupTheory.isSimpleGroup_of_isSLn_two hm h
+  have : Group.IsPerfect X := CFSG.GroupTheory.isPerfect_of_isSLn_two hm h
+  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center X) with hbot | htop
+  · exact hbot
+  · exfalso
+    have hcomm : ∀ a b : X, a * b = b * a := by
+      intro a b
+      have ha : a ∈ Subgroup.center X := htop ▸ Subgroup.mem_top a
+      exact (Subgroup.mem_center_iff.mp ha b).symm
+    have : IsMulCommutative X := ⟨⟨hcomm⟩⟩
+    exact (Group.IsPerfect.not_isMulCommutative X) inferInstance
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.S23_9_AdjData

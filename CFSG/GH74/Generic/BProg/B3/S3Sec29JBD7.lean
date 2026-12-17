@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29JBD6
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D7
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,16 +34,16 @@ theorem exists_B0_not_mem_normalizer_L (hK31e : Kg31e G) (hK21d : Kg21d) (hKS : 
     ∃ g ∈ B ⊓ cSec K, g ∉ normalizer (J : Set G) := by
   by_contra hall
   push Not at hall
-  have hJ := S3Sec29D2.J_comp h
+  have hJ := S3Sec29Cw.J_comp h
   set JS := Jss y L with hJS
   set B0 := B ⊓ cSec K with hB0
   have hB0N : B0 ≤ normalizer (J : Set G) := fun g hg => hall g hg
   have hBy := S3Sec29D2.B_le_centralizer_y h
   have hB0y : B0 ≤ centralizer ({y} : Set G) := inf_le_left.trans hBy
-  have hy2 : y * y = 1 := S3Sec29D6.mul_self_of_orderOf_two h.y_ord
+  have hy2 : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two h.y_ord
   have hyC : y ∈ centralizer ({y} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   obtain ⟨g₀, hg₀B, hg₀N⟩ := S3Sec29D2.exists_not_mem_normalizer hK31e h hsl
-  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := S3Sec29D2.exists_E h
+  obtain ⟨E, hEK, hAE, -, hEel, hE4, -⟩ := Ctx29w.exists_E h
   obtain ⟨-, -, -, -, hB04⟩ := S3Sec29D2.B_decomp h ⟨hEK, hAE, hEel, hE4⟩
   obtain ⟨z, hz⟩ := S3Sec29D5.exists_sl2Data hJ hsl
   have hzy := piC_y_eq_central_L hKS h hBL hQL hyL hJL hR hRB h297a h297c hMu hz
@@ -124,10 +131,10 @@ theorem exists_B0_not_mem_normalizer_L (hK31e : Kg31e G) (hK21d : Kg21d) (hKS : 
     rfl
   have hbL : (b : G) ∈ normalizer ((L : Subgroup G) : Set G) := hBL hbB
   have hbT : (b : G) ∈ normalizer ((T : Subgroup G) : Set G) := by
-    refine S3Sec29D7.mem_normalizer_sup ?_ ?_
+    refine mem_normalizer_sup_of_mem ?_ ?_
     · exact S3Sec29D5.le_normalizer_Jss (T := zpowers (b : G)) (Subgroup.zpowers_le.2 hbC)
         (Subgroup.zpowers_le.2 hbL) (Subgroup.mem_zpowers _)
-    · refine S3Theta52.mem_normalizer_of_le_centralizer ?_
+    · refine e16k_mem_normalizer ?_
       rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.2
         (Subgroup.mem_centralizer_singleton_iff.1 hbC).symm
@@ -146,7 +153,7 @@ theorem exists_B0_not_mem_normalizer_L (hK31e : Kg31e G) (hK21d : Kg21d) (hKS : 
   have hZ := B1.PilotS3.center_trivial_of_shape3 hM h3
   have hyMc : y ∉ cSec M := fun hc => by
     have h1 : y = 1 := S3Ctx29.eq_one_of_mem_cSec hZ (Subgroup.zpowers_le.2 hyM)
-      (S3Sec29D6.isPGroup_zpowers_of_orderOf_two h.y_ord) (Subgroup.mem_zpowers y) hc
+      (isPGroup_zpowers_of_two h.y_ord) (Subgroup.mem_zpowers y) hc
     have := h.y_ord
     rw [h1, orderOf_one] at this
     omega

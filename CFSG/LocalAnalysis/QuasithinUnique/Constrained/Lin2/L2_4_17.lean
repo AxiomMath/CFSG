@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.CfgBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,7 +17,7 @@ theorem lemma2_4_17 (hSing : SingerNormalizerCyclic) (h8 : Lemma2_4_8) (h12 : Le
   intro G _ _ T M H S L D n hcfg Z hZ
   obtain ⟨⟨hTS, hTnS, hTnR⟩, -, -, -, ⟨B, hB⟩, h6, -, hDcyc, -⟩ := h8 G T M H S L D n hcfg
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   have hn2 : 2 ≤ n := hcfg.one_lt
   obtain ⟨x₀, hx₀T, hx₀S⟩ : ∃ x ∈ T, x ∉ S := by
@@ -107,7 +108,7 @@ theorem lemma2_4_17 (hSing : SingerNormalizerCyclic) (h8 : Lemma2_4_8) (h12 : Le
         · exact le_inf hRT hRC
       have hu2 : u ^ 2 ∈ thompsonJ S := by
         rw [← hCSR]
-        exact ⟨sq_mem_of_relIndex_two hTS huK.1, pow_mem huK.2 2⟩
+        exact ⟨sq_mem_of_relIndex_eq_two hTS huK.1, pow_mem huK.2 2⟩
       obtain ⟨⟨i, hi, hi2⟩, -, -⟩ := h14 G T M H S L D n hcfg u huK.1 huS hu2
       have e : u * (u⁻¹ * i) = i := by group
       have hiT : i ∈ T := by rw [← e]; exact T.mul_mem huK.1 (hRT hi)
@@ -124,7 +125,7 @@ theorem lemma2_4_17 (hSing : SingerNormalizerCyclic) (h8 : Lemma2_4_8) (h12 : Le
         · intro k hk
           by_cases hkS : k ∈ S
           · exact Subgroup.mem_sup_left (by rw [← hCSR]; exact ⟨hkS, hk.2⟩)
-          · have h1 := inv_mul_mem_of_relIndex_two hTS hiT hk.1 hiS hkS
+          · have h1 := index_two_inv_mul_mem hTS hiT hk.1 hiS hkS
             have h2 : i⁻¹ * k ∈ Subgroup.centralizer (Z : Set G) :=
               (Subgroup.centralizer (Z : Set G)).mul_mem
                 ((Subgroup.centralizer (Z : Set G)).inv_mem hiC) hk.2

@@ -4,28 +4,26 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowBase
 
 public import CFSG.Sporadic.FischerOddCore.Fi22Ext
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public import CFSG.Sporadic.FischerOddCore.EmbAction
 public import CFSG.Monster.B.Fischer.Fi22ModelBase1
 public import CFSG.Monster.B.Fischer.Fi22CoverBase1
 public import Mathlib.GroupTheory.Sylow
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheckBase
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Monster.B.Fischer.Fi22GraphCheckInputs
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
 public import CFSG.Monster.B.Fischer.Fi22OrderCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22OuterArrays
 public import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Monster.B.Fischer.Fi22CentralizerBase1
 public import CFSG.Monster.B.Fischer.Fi22GraphAutBase1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.Fi22.C3150
+import Certificates.Kernel.Sporadic.Fi22.E2067
+import Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 public noncomputable section
 
@@ -41,10 +39,10 @@ theorem rep_fi22ExtV :
     Rep 3510 (fi22ExtArr 1) fi22ExtV := rep_fi22ExtPerm (by norm_num)
 
 theorem rep_fi22ExtQi : Rep 3510 fi22ExtQiArr fi22ExtQ⁻¹ :=
-  rep_inv_of_isInvA rep_fi22ExtQ (fi22Ext_check.2.2.1 0 (by norm_num))
+  rep_inv_of_isInvA rep_fi22ExtQ (CertificateChecks.KernelSpor.Fi22E2067.facts2067.2.2.1 0 (by norm_num))
 
 theorem rep_fi22ExtVi : Rep 3510 fi22ExtViArr fi22ExtV⁻¹ :=
-  rep_inv_of_isInvA rep_fi22ExtV (fi22Ext_check.2.2.1 1 (by norm_num))
+  rep_inv_of_isInvA rep_fi22ExtV (CertificateChecks.KernelSpor.Fi22E2067.facts2067.2.2.1 1 (by norm_num))
 
 theorem rep_fi22ExtSubGen {k : ℕ} (hk : k < 9) :
     Rep 3510 (fi22ExtArr (2 + k)) (fi22ExtSubGen k) :=
@@ -57,41 +55,41 @@ theorem rep_fi22ExtFullGen {k : ℕ} (hk : k < 10) :
 theorem fi22InT_iff
     {g : Array ℕ} {G : Equiv.Perm (Fin 3510)} (hG : Rep 3510 g G) :
     fi22InT g = true ↔ G ∈ fi22OuterT :=
-  siftA_iff_mem_originalSubgroup fi22OuterChainT_arrays (by norm_num) fi22Local_check.2.2.1 hG
+  siftA_iff_mem_originalSubgroup fi22OuterChainT_arrays (by norm_num) CertificateChecks.KernelSpor.Fi22C3150.facts3150.2.2.1 hG
 
 theorem rep_fi22TSeed
     {k : ℕ} (hk : k < 9) : Rep 3510 (fi22OuterStrong3510 4)[k]! (fi22TSeed k) :=
   rep_fi22OuterTStrong (by omega)
 
 theorem fi22ExtQ_mem :
-    fi22ExtQ ∈ fi22P := (fi22InP_iff rep_fi22ExtQ).1 fi22ExtSylow_check.1
+    fi22ExtQ ∈ fi22P := (fi22InP_iff rep_fi22ExtQ).1 CertificateChecks.KernelSpor.Fi22X.facts.1
 
 theorem fi22ExtV_not_mem :
     fi22ExtV ∉ fi22P := fun h => by
   have := (fi22InP_iff rep_fi22ExtV).2 h
-  rw [fi22ExtSylow_check.2.1] at this
+  rw [CertificateChecks.KernelSpor.Fi22X.facts.2.1] at this
   exact Bool.false_ne_true this
 
 theorem fi22ExtV_mem_R :
     fi22ExtV ∈ fi22R :=
   (mem_fi22R_iff _).2 (Or.inr ((fi22InP_iff (rep_compA rep_fi22U rep_fi22ExtV)).1
-    fi22ExtSylow_check.2.2.1))
+    CertificateChecks.KernelSpor.Fi22X.facts.2.2.1))
 
 theorem fi22ExtSubGen_eq
     {k : ℕ} (hk : k < 9) :
     fi22ExtSubGen k = fi22ExtQ * fi22TSeed k * fi22ExtQ⁻¹ := by
   have h := eq_of_eqA (rep_compA (rep_fi22ExtSubGen hk) rep_fi22ExtQ)
-    (rep_compA rep_fi22ExtQ (rep_fi22TSeed hk)) (fi22ExtSylow_check.2.2.2.1 k hk)
+    (rep_compA rep_fi22ExtQ (rep_fi22TSeed hk)) (CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.1 k hk)
   rw [← h, mul_inv_cancel_right]
 
 theorem fi22ExtFullGen_eq
     {k : ℕ} (hk : k < 9) : fi22ExtFullGen k = fi22ExtSubGen k :=
   eq_of_eqA (rep_fi22ExtFullGen (by omega)) (rep_fi22ExtSubGen hk)
-    (fi22ExtSylow_check.2.2.2.2.1 k hk)
+    (CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.1 k hk)
 
 theorem fi22ExtFullGen_nine :
     fi22ExtFullGen 9 = fi22ExtV :=
-  eq_of_eqA (rep_fi22ExtFullGen (by norm_num)) rep_fi22ExtV fi22ExtSylow_check.2.2.2.2.2.1
+  eq_of_eqA (rep_fi22ExtFullGen (by norm_num)) rep_fi22ExtV CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.1
 
 theorem fi22ExtT0_eq_closure :
     fi22ExtT0 = Subgroup.closure {g | ∃ k < 9, fi22ExtSubGen k = g} := by
@@ -120,7 +118,7 @@ theorem fi22ExtV_not_mem_T0 :
 theorem fi22ExtV_sq_mem :
     fi22ExtV ^ 2 ∈ fi22ExtT0 := by
   have h := (fi22InT_iff (rep_compA rep_fi22ExtQi (rep_compA rep_fi22ExtV
-    (rep_compA rep_fi22ExtV rep_fi22ExtQ)))).1 fi22ExtSylow_check.2.2.2.2.2.2.1
+    (rep_compA rep_fi22ExtV rep_fi22ExtQ)))).1 CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.1
   refine ⟨_, h, ?_⟩
   rw [conj_apply_eq, pow_two]
   group
@@ -130,7 +128,7 @@ theorem fi22ExtV_conj_mem
     fi22ExtV * fi22ExtSubGen k * fi22ExtV⁻¹ ∈ fi22ExtT0 := by
   have h := (fi22InT_iff (rep_compA rep_fi22ExtQi (rep_compA rep_fi22ExtV
     (rep_compA (rep_fi22ExtSubGen hk) (rep_compA rep_fi22ExtVi rep_fi22ExtQ))))).1
-    (fi22ExtSylow_check.2.2.2.2.2.2.2.1 k hk)
+    (CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.1 k hk)
   refine ⟨_, h, ?_⟩
   rw [conj_apply_eq]
   group
@@ -235,7 +233,7 @@ theorem fi22ExtS_le_R :
 theorem factorization_card_fi22R_two :
     (Nat.card fi22R).factorization 2 = 18 := by
   rw [card_fi22R, show (129123503308800 : ℕ) = 2 ^ 18 * 492567075 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -265,12 +263,12 @@ theorem fi22ExtS_eq_closure_full :
 theorem fi22ExtDArr_get
     (i : Fin 256) : fi22ExtDArr[(i : ℕ)]! = (fi22ExtDeltaPt i : ℕ) := by
   rw [fi22ExtDeltaPt_val, fi22ExtDArr, fi22ExtSmallPointsNat_getD,
-    getElem!_pos _ _ (by simp [fi22ExtSmallPointsNat_length]), List.getElem_toArray]
+    getElem!_pos _ _ (by simp [CertificateChecks.KernelSpor.Fi22E2067.pts_len]), List.getElem_toArray]
 
 theorem fi22ExtFullGen_apply
     {k : ℕ} (hk : k < 10) (i : Fin 256) :
     fi22ExtFullGen k (fi22ExtDeltaPt i) = fi22ExtDeltaPt (fi22ExtPerm256 k i) := by
-  obtain ⟨-, heq⟩ := fi22ExtSylow_check.2.2.2.2.2.2.2.2.1 k hk i i.2
+  obtain ⟨-, heq⟩ := CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.2.1 k hk i i.2
   apply Fin.ext
   have h1 := rep_fi22ExtFullGen hk (fi22ExtDeltaPt i)
   have h2 := rep_fi22ExtPerm256 (L := k) (by omega) i
@@ -319,7 +317,7 @@ theorem fi22ExtSmallChain_arrays :
     (hk := by rw [fi22ExtSmallStrong, Array.size_ofFn]; decide)
     (base := fi22FinList 256 (by decide) fi22ExtSmallBase) (hb := by decide)
     (W := fi22WordsArr fi22ExtSmallGenCount 18 fi22ExtSmallDerivations)
-    (chainCheckFacts fi22ExtSylow_check.2.2.2.2.2.2.2.2.2.2.1).strong_inv
+    (chainCheckFacts CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.2.2.2.1).strong_inv
   have hb : ((fi22FinList 256 (by decide) fi22ExtSmallBase).map Fin.val).toArray =
       #[0, 1, 2, 3, 4, 6] := rfl
   rw [hb] at h
@@ -327,12 +325,12 @@ theorem fi22ExtSmallChain_arrays :
 
 theorem fi22ExtSmallChain_valid : ValidSchreier fi22ExtSmallChain :=
   (validSchreier_of_chainOK fi22ExtSmallChain_arrays (by norm_num)
-    fi22ExtSylow_check.2.2.2.2.2.2.2.2.2.2.1).1
+    CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.2.2.2.1).1
 
 theorem card_fi22ExtSmallChain :
     Nat.card fi22ExtSmallChain.originalSubgroup = 262144 := by
   rw [card_originalSubgroup_of_chainOK fi22ExtSmallChain_arrays (by norm_num)
-    fi22ExtSylow_check.2.2.2.2.2.2.2.2.2.2.1, fi22ExtSylow_check.2.2.2.2.2.2.2.2.2.2.2]
+    CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.2.2.2.1, CertificateChecks.KernelSpor.Fi22X.facts.2.2.2.2.2.2.2.2.2.2.2]
   rfl
 
 theorem fi22ExtRes_range :

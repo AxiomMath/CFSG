@@ -94,9 +94,9 @@ public theorem hhat_conjugate_TI_of_normal_in_both
   classical
   let Hg : Subgroup G := conjugateSubgroup c.Hhat g
   have hHhat_le_N : c.Hhat ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_isNormalIn hXnH
+    le_normalizer_of_isNormalIn_local hXnH
   have hHg_le_N : Hg ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_isNormalIn hXnHg
+    le_normalizer_of_isNormalIn_local hXnHg
   have hXleHhat : X ≤ c.Hhat :=
     hXleF.trans (fittingSubgroupOf_isNormalIn c.Hhat).1
   have hNne : Subgroup.normalizer (X : Set G) ≠ ⊤ := by

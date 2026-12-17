@@ -13,22 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem exists_three_elt {G : Type} [Group G] [Finite G] {K A : Subgroup G}
-    (hK : SecProp K A (fun Y _ _ _ => Nonempty (Y ≃* Equiv.Perm (Fin 3)))) :
-    ∃ k ∈ K, orderOf k = 3 := by
-  obtain ⟨hn, ⟨e⟩⟩ := hK
-  have hcard : Nat.card (↥K ⧸ A.subgroupOf K) = 6 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-    norm_num
-  have hdvd : 3 ∣ Nat.card ↥K := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf K)
-    rw [hcard] at h
-    rw [h]
-    exact dvd_mul_of_dvd_left (by norm_num : 3 ∣ 6) _
-  obtain ⟨k₀, hk₀⟩ :=
-    exists_prime_orderOf_dvd_card' (G := ↥K) 3 (hp := ⟨Nat.prime_three⟩) hdvd
-  exact ⟨k₀, k₀.2, (Subgroup.orderOf_coe k₀).trans hk₀⟩
-
 lemma fpf_of_trans' {G : Type} [Group G] [Finite G] {F : Subgroup G} {z k : G}
     (hz2 : orderOf z = 2) (_hzc : ∀ f ∈ F, f * z = z * f) (hF8 : Nat.card F = 8)
     (hk3 : k ^ 3 = 1) (hkz : k * z * k⁻¹ = z)
@@ -113,20 +97,6 @@ lemma fpf_of_trans' {G : Type} [Group G] [Finite G] {F : Subgroup G} {z k : G}
       ((fun w => f * w) '' (zpowers z : Set G)).ncard :=
     (Set.ncard_le_ncard hsub).trans (Set.ncard_union_le _ _)
   omega
-
-lemma map_conj_zpowers_le {G : Type} [Group G] {x u : G}
-    (h : x * u * x⁻¹ ∈ zpowers u) : (zpowers u).map (MulAut.conj x) ≤ zpowers u := by
-  rw [Subgroup.zpowers_eq_closure, MonoidHom.map_closure, Subgroup.closure_le]
-  rintro y ⟨z, hz, rfl⟩
-  rw [Set.mem_singleton_iff] at hz
-  rw [hz]
-  simpa [MulAut.conj_apply, Subgroup.zpowers_eq_closure] using h
-
-lemma mem_normalizer_zpowers_of_conj_mem {G : Type} [Group G] [Finite G] {x u : G}
-    (h : x * u * x⁻¹ ∈ zpowers u) : x ∈ normalizer (zpowers u : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge (map_conj_zpowers_le h) ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 lemma y6b_conj_u_of_mem_E (c : Ctx6 G L) (hH : F33Hyp c.s c.e) (_hF : c.toCtx5.Facts5)
     (hRT : c.s.R ≠ c.s.T) {e : G} (he : e ∈ y6bE c.toCtx5) :

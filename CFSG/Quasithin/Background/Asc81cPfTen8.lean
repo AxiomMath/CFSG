@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.Asc81cPfBasic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,29 +16,11 @@ variable {W : Type*} [CommGroup W] {G X Y : Subgroup (MulAut W)}
 
 section Aux
 
-theorem map_conj_map_conj (X : Subgroup (MulAut W)) (y z : MulAut W) :
-    (X.map (MulAut.conj z).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      X.map (MulAut.conj (y * z)).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem map_conj_one (X : Subgroup (MulAut W)) :
-    X.map (MulAut.conj (1 : MulAut W)).toMonoidHom = X := by
-  rw [map_one]
-  exact Subgroup.map_id X
-
 theorem mem_commSub_map_conj (X : Subgroup (MulAut W)) (y : MulAut W) {u : W}
     (hu : u ∈ commSub (⊤ : Subgroup W) X) :
     y u ∈ commSub (⊤ : Subgroup W) (X.map (MulAut.conj y).toMonoidHom) := by
-  rw [commSub_map_conj]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj]
   exact ⟨u, hu, rfl⟩
-
-theorem zpow_apply_eq {a : MulAut W} {u : W} (h : a u = u) (k : ℤ) : (a ^ k) u = u := by
-  have h1 : a ∈ MulAction.stabilizer (MulAut W) u := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have h2 := (MulAction.stabilizer (MulAut W) u).zpow_mem h1 k
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at h2
 
 theorem apply_ne_of_fixes {x : MulAut W} {a b c : W} (ha : x a ≠ a) (hb : x b = b)
     (hc : x c = c) : x (a * b * c) ≠ a * b * c := by
@@ -68,7 +52,7 @@ theorem ten_eight (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X) (hY : Hyp101 G Y
     fun z hz z' hz' hne =>
       commSub_inf_commSub_eq_bot hW (hXc z hz) (hXc z' hz') hne (hab z hz z' hz')
   have h1Y : (1 : MulAut W) ∈ Y := Y.one_mem
-  have hX0 := map_conj_one X
+  have hX0 := map_conj_one_mulAut X
   have hmove : ∀ z ∈ Y, ∀ v ∈ commSub (⊤ : Subgroup W) (X.map (MulAut.conj z).toMonoidHom),
       v ≠ 1 → ∃ x ∈ X.map (MulAut.conj z).toMonoidHom, x v ≠ v := by
     intro z hz v hv hv1
@@ -101,7 +85,7 @@ theorem ten_eight (hW : ∀ w : W, w ^ 2 = 1) (hX : Hyp102 G X) (hY : Hyp101 G Y
         rw [← fixV_eq_of_le hW hY ((Subgroup.zpowers_le).2 ha) hzp]
         intro b hb
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-        exact zpow_apply_eq hau k
+        exact zpow_apply_eq_of_apply_eq hau k
       have hy₀u : y₀ u = u := hufix y₀ hy₀
       have h1 : u ∈ commSub (⊤ : Subgroup W) (X.map (MulAut.conj y₀).toMonoidHom) ⊓
           commSub ⊤ (X.map (MulAut.conj 1).toMonoidHom) := by

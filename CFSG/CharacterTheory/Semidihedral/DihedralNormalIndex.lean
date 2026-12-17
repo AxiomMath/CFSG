@@ -7,6 +7,7 @@ import all CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.RingTheory.WittVector.IsPoly
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -231,7 +232,7 @@ theorem noncyclic_normal_dihedral_fills_index_two
     have hmul := Subgroup.relIndex_mul_index hLJ
     rw [hJindex] at hmul
     rw [← hmul, Nat.factorization_mul hodd.pos.ne' (by norm_num : 2 ≠ 0),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat,
       Nat.prime_two.factorization_self, zero_add]
   refine ⟨hk3, hPI, hPindex, hodd, ⟨eP⟩, hfactorization, ?_⟩
   rw [hfactorization]

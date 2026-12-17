@@ -12,6 +12,8 @@ public import CFSG.LieType.BorelTits.Suzuki
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import Certificates.Certificate43
 public import Certificates.Certificate113
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 
 public section
 
@@ -40,13 +42,6 @@ theorem stated_psl2_of_mulEquiv {m : ℕ} (hm : 3 ≤ m) (e : Q ≃* PSL(2, Galo
   have h8 : 2 ^ 3 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
   exact statedClassicalModel_psl_two_of_mulEquiv Q 2 m (by omega) e
 
-theorem nonempty_mulEquiv_psu3_of_stated {m : ℕ} (hm : 2 ≤ m)
-    (h : StatedClassicalModel Q .PSU 3 2 m) : Nonempty (Q ≃* PSU3 2 m) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have hcard : Nat.card K = 2 ^ (2 * m) := by rw [hK, ← pow_mul, mul_comm]
-  let e' : Q ≃* GLAProj (GLASUGroup (Fin 3) K (2 ^ m)) := e
-  exact ⟨e'.trans (CFSG.ShultStronglyClosedTI.glaSU3EquivNative m hm hcard)⟩
-
 theorem stated_psu3_of_mulEquiv {m : ℕ} (hm : 2 ≤ m) (e : Q ≃* PSU3 2 m) :
     StatedClassicalModel Q .PSU 3 2 m := by
   have hcard : Nat.card (GaloisField 2 (2 * m)) = 2 ^ (2 * m) := GaloisField.card 2 _ (by omega)
@@ -54,7 +49,7 @@ theorem stated_psu3_of_mulEquiv {m : ℕ} (hm : 2 ≤ m) (e : Q ≃* PSU3 2 m) :
     rw [hcard, ← pow_mul, mul_comm]
   let e' : Q ≃* StatedProj (StatedSU 3 (2 ^ m) (GaloisField 2 (2 * m))) :=
     e.trans (CFSG.ShultStronglyClosedTI.glaSU3EquivNative m hm hcard).symm
-  exact ⟨CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible m hm, GaloisField 2 (2 * m),
+  exact ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two m hm, GaloisField 2 (2 * m),
     inferInstance, inferInstance, hc, ⟨e'⟩⟩
 
 theorem exists_mulEquiv_sz_of_suzukiModel {f : ℕ} (h : CFSG.Blueprint.SuzukiModel Q 2 f) :
@@ -123,12 +118,6 @@ theorem suzukiModel_two_three_of_mulEquiv {Q : Type} [Group Q] (e : Q ≃* Sz 1)
 end Models
 
 section Center
-
-theorem commutator_eq_top_of_surjective {X Y : Type*} [Group X] [Group Y] {f : X →* Y}
-    (hf : Function.Surjective f) (hX : commutator X = ⊤) : commutator Y = ⊤ := by
-  have h : (commutator X).map f = commutator Y := by
-    rw [commutator_def, commutator_def, map_commutator, map_top_of_surjective f hf]
-  rw [← h, hX, map_top_of_surjective f hf]
 
 variable {A : Type} [Group A] [Finite A]
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCRankOneCenter
+import CFSG.Mathlib.Data.Array
 
 public noncomputable section
 
@@ -180,11 +181,6 @@ theorem Rep.pow {g : G} {X : M × M} (hg : Rep Sp φ g X) (e : ℕ) :
   ⟨(Sp.pow_spec hg.1 e).1, (Sp.pow_spec hg.2.1 e).1,
     by rw [(Sp.pow_spec hg.1 e).2, hg.2.2.1, map_pow],
     by rw [(Sp.pow_spec hg.2.1 e).2, hg.2.2.2, ← map_pow, inv_pow]⟩
-
-theorem getElem!_setIfInBounds_of_lt' [Inhabited M] {R : Array M} {k r : ℕ} (hr : r < R.size)
-    (x : M) : (R.setIfInBounds k x)[r]! = if k = r then x else R[r]! := by
-  rw [getElem!_pos _ r (by simpa using hr), Array.getElem_setIfInBounds,
-    getElem!_pos R r hr]
 
 theorem regsRep_initRegs [Inhabited M] {n : ℕ} {x y : G} {X Y : M × M} (hx : Rep Sp φ x X)
     (hy : Rep Sp φ y Y) : RegsRep Sp φ n (initRegs x y) (initRegsN O n X Y) := by

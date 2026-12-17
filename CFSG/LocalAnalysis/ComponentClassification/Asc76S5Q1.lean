@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Assem
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21L2
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -46,37 +49,14 @@ theorem twoElements_le_of_layer_eq_bot' {K R : Subgroup G} (hR : IsSylowOf 2 R K
   intro k hk n hkn
   apply mem_sup_of_mk_mem hk
   rw [← hS]
-  have hz := isPGroup_zpowers_of_pow_eq_one
-    (x := QuotientGroup.mk' N (⟨k, hk⟩ : K)) (n := n) (by
+  have hz := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two
+    (a := QuotientGroup.mk' N (⟨k, hk⟩ : K)) (k := n) (by
       rw [← map_pow]
       have : (⟨k, hk⟩ : K) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hkn)
       rw [this, map_one])
   have heq := S.maximal_isPGroup.eq_of_ge (hz.to_sup_of_normal_right S.isPGroup) le_sup_right
   rw [← heq]
-  exact mem_sup_left (mem_zpowers _)
-
-theorem not_isCyclic_of_isPerfect {Q : Type*} [Group Q] [Finite Q] [Nontrivial Q]
-    [Group.IsPerfect Q] (P : Sylow 2 Q) : ¬ IsCyclic P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hPcyc
-  have h2 : 2 ∣ Nat.card Q := by
-    have h4 := four_dvd_card_of_isPerfect (Q := Q)
-    exact (show 2 ∣ 4 by norm_num).trans h4
-  have hmin : (Nat.card Q).minFac = 2 := (Nat.minFac_eq_two_iff _).mpr h2
-  have hcomp := IsCyclic.isComplement' hmin hPcyc
-  have : Group.IsSolvable (P : Subgroup Q) := by
-    have := P.isPGroup.isNilpotent
-    infer_instance
-  rw [CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one
-    (MonoidHom.transferSylow P (hPcyc.normalizer_le_centralizer hmin)), MonoidHom.ker_one]
-    at hcomp
-  have h := hcomp.card_mul_card
-  rw [card_top] at h
-  have hP1 : Nat.card (P : Subgroup Q) = 1 := by
-    have hpos : 0 < Nat.card Q := Nat.card_pos
-    have : Nat.card Q * Nat.card (P : Subgroup Q) = Nat.card Q * 1 := by rw [h, mul_one]
-    exact Nat.eq_of_mul_eq_mul_left hpos this
-  exact Sylow.ne_bot_of_dvd_card P h2 (card_eq_one.mp hP1)
+  exact Subgroup.mem_sup_left (mem_zpowers _)
 
 theorem false_of_pRank_twoPrimeLayerIn_eq_one' {K R : Subgroup G} (hR : IsSylowOf 2 R K)
     (hRc : IsMulCommutative R) (hne : twoPrimeLayerIn K ≠ oddCoreIn K)
@@ -126,7 +106,7 @@ theorem false_of_pRank_twoPrimeLayerIn_eq_one' {K R : Subgroup G} (hR : IsSylowO
     have hN0 : Nat.card N ≠ 0 := Nat.card_pos.ne'
     have hE0 : Nat.card E ≠ 0 := Nat.card_pos.ne'
     have hnd : ¬ 2 ∣ Nat.card N := by omega
-    rw [hL, Nat.factorization_mul hN0 hE0, Finsupp.add_apply,
+    rw [hL, Nat.factorization_mul hN0 hE0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnd, zero_add]
   have hS₀syl : IsSylowOf 2 S₀ E := by
     refine isSylowOf_of_card hS₀E ?_
@@ -153,10 +133,10 @@ theorem isElemAbelian_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
   set a := (Nat.card K).factorization 2 with ha
   have han : a ≤ n := factorization_le_of_caseD hK hg hT hTN hY hn0 φ hφ hker
   have hRa : Nat.card R = 2 ^ a := hR.card_eq
-  have hK₂K : K₂ ≤ K := oUpperTwoPrime_le K
+  have hK₂K : K₂ ≤ K := AS81.oUpper_le' K
   have hK₂Y : K₂ ≤ Y := by
     rw [hY]
-    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨mem_sup_left hx, k, hk⟩
+    exact closure_mono fun x ⟨hx, k, hk⟩ => ⟨Subgroup.mem_sup_left hx, k, hk⟩
   have hRK₂ : R ≤ K₂ := fun r hr => by
     obtain ⟨m, hm⟩ := hR.isPGroup ⟨r, hr⟩
     exact mem_oUpperTwoPrime (hR.le hr) (n := m) (by simpa using congrArg Subtype.val hm)
@@ -179,7 +159,7 @@ theorem isElemAbelian_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
     intro y hy
     have h2 : (φ y).2 = 1 := by simpa [ψ] using hy
     ext1
-    · exact sq_eq_one_multiplicative _
+    · exact sq_eq_one_pi _
     · simp [h2]
   have hL : IsSimpleGroup PSL(2, GaloisField 2 n) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
@@ -187,9 +167,9 @@ theorem isElemAbelian_of_caseD {K R T Y : Subgroup G} {g : G} (hK : TightlyEmbed
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
   have hcardL : Nat.card PSL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-    CFSG.Walter.psl2_even_card hn0
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0
   have hK₂n : (K₂.subgroupOf Y).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (oUpperTwoPrime_le _)).trans
+    (normal_subgroupOf_iff_le_normalizer hK₂Y).mpr ((hY.le.trans (AS81.oUpper_le' _)).trans
       ((sup_le le_normalizer hTN).trans (normalizer_le_normalizer_oUpperTwoPrime K)))
   have hJn : ((K₂.subgroupOf Y).map ψ).Normal := hK₂n.map ψ hψ
   refine ⟨hRc, fun r hr => ?_⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FOEich
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,16 +20,11 @@ section Inv
 variable [CharP K 2] {T : V ≃ₗ[K] V} (hT : ∀ x, Q (T x) = Q x) (hTT : ∀ x, T (T x) = x)
 
 omit [CharP K 2] in
-include hT in
-theorem polar_map_inv (x y : V) : polar Q (T x) (T y) = polar Q x y := by
-  rw [polar, polar, ← map_add, hT, hT, hT]
-
-omit [CharP K 2] in
 include hT hTT in
 theorem polar_invNil_left (u v : V) : polar Q (invNil T u) v = polar Q u (invNil T v) := by
   rw [invNil_apply, invNil_apply, polar_sub_left, polar_sub_right]
   congr 1
-  rw [← polar_map_inv hT u (T v), hTT]
+  rw [← StandardType.QuadChar2.polar_map hT u (T v), hTT]
 
 include hTT in
 theorem invNil_invNil (v : V) : invNil T (invNil T v) = 0 := by
@@ -42,7 +38,7 @@ include hT in
 theorem map_invNil (x : V) : Q (invNil T x) = polar Q x (invNil T x) := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   rw [invNil_apply, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg Q, hT,
-    polar_neg_right, polar_add_right, polar_neg_right, polar_self_eq_two_mul, h2, zero_mul,
+    polar_neg_right, polar_add_right, polar_neg_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul,
     neg_zero, add_zero, polar_comm Q (T x) x]
   linear_combination (Q x - polar Q x (T x)) * h2
 
@@ -68,11 +64,11 @@ theorem exists_pairs_of_no [Finite K] [CharP K 2] [FiniteDimensional K V] {n : �
   obtain ⟨r, hr⟩ := isSquare_of_charTwo' (Q (N x₀'))⁻¹
   obtain ⟨x₀, hx₀def⟩ : ∃ x, x = r • x₀' := ⟨_, rfl⟩
   have hQx₀ : Q (N x₀) = 1 := by
-    rw [hx₀def, map_smul, map_smul_eq_sq Q, pow_two, ← hr, inv_mul_cancel₀ hx₀']
+    rw [hx₀def, map_smul, ClassicalGroups.Orthogonal.map_smul_eq_sq Q, pow_two, ← hr, inv_mul_cancel₀ hx₀']
   obtain ⟨t, ht⟩ : ∃ t, t = N x₀ := ⟨_, rfl⟩
   have hQt : Q t = 1 := by rw [ht, hQx₀]
   have hNt : N t = 0 := by rw [ht, hNN]
-  have htt : polar Q t t = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have htt : polar Q t t = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hx₀0 : x₀ ≠ 0 := fun h0 => by
     rw [h0, map_zero, QuadraticMap.map_zero] at hQx₀
     exact zero_ne_one hQx₀
@@ -86,13 +82,13 @@ theorem exists_pairs_of_no [Finite K] [CharP K 2] [FiniteDimensional K V] {n : �
         rw [map_zero, QuadraticMap.map_zero]
       smul_mem' := fun c x (hx : Q (N x) = 0) => by
         change Q (N (c • x)) = 0
-        rw [map_smul, map_smul_eq_sq Q, hx, mul_zero] }
+        rw [map_smul, ClassicalGroups.Orthogonal.map_smul_eq_sq Q, hx, mul_zero] }
   have hdec : ∀ y, ∃ c : K, y - c • x₀ ∈ K₀ := fun y => by
     obtain ⟨c, hc⟩ := isSquare_of_charTwo' (Q (N y))
     refine ⟨c, ?_⟩
     change Q (N (y - c • x₀)) = 0
     rw [map_sub, map_smul, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg Q,
-      map_smul_eq_sq Q, hQx₀, polar_neg_right, polar_smul_right_eq, hpNN, mul_zero, neg_zero,
+      ClassicalGroups.Orthogonal.map_smul_eq_sq Q, hQx₀, polar_neg_right, polar_smul_right_eq, hpNN, mul_zero, neg_zero,
       add_zero, hc, mul_one, pow_two]
     linear_combination (c * c) * h2
   let S : Submodule K V := K₀ ⊓ LinearMap.ker (polarBilin Q t)
@@ -189,7 +185,7 @@ theorem exists_pairs_of_no [Finite K] [CharP K 2] [FiniteDimensional K V] {n : �
     obtain ⟨c, hc⟩ := isSquare_of_charTwo' (Q w)
     have hwt : polar Q w t = 0 := by rw [polar_comm]; exact (hmemS w hw).2
     refine ⟨c, ?_, ?_⟩
-    · rw [QuadraticMap.map_add Q, map_smul_eq_sq Q, hQt, polar_smul_right_eq, hwt, mul_zero,
+    · rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq Q, hQt, polar_smul_right_eq, hwt, mul_zero,
         add_zero, mul_one, hc, pow_two]
       linear_combination (c * c) * h2
     · rw [map_add, map_smul, hNt, smul_zero, add_zero]
@@ -255,7 +251,7 @@ theorem exists_eichler_pair_commuting [Finite K] [CharP K 2] [FiniteDimensional 
   ·
     obtain ⟨x₁, x₂', hx₁, hx₂', hne⟩ := hyes
     obtain ⟨x₂, hx₂def⟩ : ∃ x, x = (polar Q x₁ (N x₂'))⁻¹ • x₂' := ⟨_, rfl⟩
-    have hx₂ : Q (N x₂) = 0 := by rw [hx₂def, map_smul, map_smul_eq_sq Q, hx₂', mul_zero]
+    have hx₂ : Q (N x₂) = 0 := by rw [hx₂def, map_smul, ClassicalGroups.Orthogonal.map_smul_eq_sq Q, hx₂', mul_zero]
     have h12 : polar Q x₁ (N x₂) = 1 := by
       rw [hx₂def, map_smul, polar_smul_right_eq, inv_mul_cancel₀ hne]
     have h21 : polar Q x₂ (N x₁) = 1 := by rw [← hNadj, polar_comm, h12]
@@ -269,12 +265,12 @@ theorem exists_eichler_pair_commuting [Finite K] [CharP K 2] [FiniteDimensional 
       rw [hu₂, map_add, map_add, map_smul, map_smul, hNN, hNN, smul_zero, smul_zero, add_zero,
         add_zero]
     have hQu₁ : Q u₁ = 0 := by
-      rw [hu₁, QuadraticMap.map_add Q, map_smul_eq_sq Q, hx₂, mul_zero, add_zero,
+      rw [hu₁, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq Q, hx₂, mul_zero, add_zero,
         polar_smul_right_eq, h12, mul_one]
       linear_combination (Q x₁) * h2
     have hQu₂ : Q u₂ = 0 := by
-      rw [hu₂, QuadraticMap.map_add Q, QuadraticMap.map_add Q, map_smul_eq_sq Q,
-        map_smul_eq_sq Q, hx₁,
+      rw [hu₂, QuadraticMap.map_add Q, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq Q,
+        ClassicalGroups.Orthogonal.map_smul_eq_sq Q, hx₁,
         hx₂, polar_smul_left_eq, polar_smul_right_eq, hpNN, polar_add_right, polar_smul_right_eq,
         polar_smul_right_eq, h21, hp₂]
       linear_combination (Q x₂) * h2

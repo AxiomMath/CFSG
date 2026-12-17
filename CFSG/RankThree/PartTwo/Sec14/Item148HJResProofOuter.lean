@@ -19,6 +19,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -80,7 +82,7 @@ theorem mem_normalizer_alpha_of {A Y : Subgroup G} [(ker148 A Y).Normal] (hA3 : 
     (Subgroup.mem_normalizer_iff.mp hoxa a).mp (Subgroup.mem_zpowers a)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hoxa'
   have hoα : QuotientGroup.mk' C o = 1 := (QuotientGroup.eq_one_iff o).mpr ho
-  refine Item148HJ.mem_normalizer_of_conj_mem fun u hu => ?_
+  refine mem_normalizer_of_forall fun u hu => ?_
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   refine Subgroup.mem_zpowers_iff.mpr ⟨k * m, ?_⟩
   have hconj : QuotientGroup.mk' C x * alpha148 A Y a ha * (QuotientGroup.mk' C x)⁻¹ =
@@ -211,8 +213,8 @@ theorem theta_commutator_le (hGW : Sec6.GWLBalanceStatement) {A Y : Subgroup G}
       (sup_le Subgroup.le_normalizer hAY)
   have hJYA : J ∈ thetaComponentsIn (Y ⊔ A) :=
     Sec6.mem_thetaComponentsIn_of (hJY.trans le_sup_left) (isPerfect_of_mem_thetaComponentsIn hJ)
-      (isSubnormal_subgroupOf_trans148 hJY le_sup_left hJ'.2.1 hYn.isSubnormal)
-      (Sec6.isQuasisimple_of_mem_thetaComponentsIn hJ)
+      (isSubnormal_subgroupOf_trans' hJY le_sup_left hJ'.2.1 hYn.isSubnormal)
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hJ)
   have hYdsubJ : (Yd.subgroupOf (J ⊓ Subgroup.centralizer {d})).IsSubnormal := by
     have h1 := (mem_thetaComponentsIn_iff.mp hYd).2.2.1
     have hle' : J ⊓ Subgroup.centralizer {d} ≤ Y ⊓ Subgroup.centralizer ({d} : Set G) :=
@@ -225,9 +227,9 @@ theorem theta_commutator_le (hGW : Sec6.GWLBalanceStatement) {A Y : Subgroup G}
     rwa [heq] at h2
   have hB3 := Sec6.bThreeProperty_of_three_dvd hGW hM4 hJYA (Subgroup.mem_sup_right hd) hd3
     (le_inf hYdJ hYde) (isPerfect_of_mem_thetaComponentsIn hYd) hYdsubJ
-    (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd) h3Yd
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hYd) h3Yd
   refine hB3.trans ((Sec13.inSubgroup_theta_le_of_isSubnormal hJY hJ'.2.1).trans ?_)
-  exact inSubgroup_theta_le_pPrimeCoreOf Y
+  exact Ronan148B.PS.inSubgroup_theta_le Y
 
 theorem ydAlpha_facts {A Y : Subgroup G} [(ker148 A Y).Normal]
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) {d : G} (hd : d ∈ A) (hd3 : d ^ 3 = 1)
@@ -249,7 +251,7 @@ theorem ydAlpha_facts {A Y : Subgroup G} [(ker148 A Y).Normal]
   have hYde : Yd ≤ Subgroup.centralizer {d} := hYdYC.trans inf_le_right
   have hYdp : Group.IsPerfect Yd := isPerfect_of_mem_thetaComponentsIn hYd
   have hYdq : IsQuasisimple (↥Yd ⧸ aschbacherSolvableCore 3 ↥Yd) :=
-    Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd
+    Sec18.quasisimple_of_mem_thetaComponentsIn hYd
   have hYdαp : Group.IsPerfect ↥(img148 A Y Yd) := isPerfect_img148 hYdM
   have hCJ := img148_inf_centralizer_alpha148 hAY hJM hAJ hd hd3
   have hYdsubJ : (Yd.subgroupOf (J ⊓ Subgroup.centralizer {d})).IsSubnormal := by

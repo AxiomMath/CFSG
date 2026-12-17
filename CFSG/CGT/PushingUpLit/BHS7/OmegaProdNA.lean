@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS7.AltAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,18 +13,6 @@ open scoped commutatorElement
 open Equiv Equiv.Perm
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {G T E : Subgroup Γ} {m : ℕ}
-
-omit [Finite Γ] in
-theorem exists_mul_of_mem_sup_of_commute {K E : Subgroup Γ}
-    (hc : ∀ k ∈ K, ∀ e ∈ E, k * e = e * k) {x : Γ} (hx : x ∈ K ⊔ E) :
-    ∃ k ∈ K, ∃ e ∈ E, x = k * e := by
-  have hK : K ≤ Subgroup.centralizer (E : Set Γ) := fun k hk =>
-    Subgroup.mem_centralizer_iff.mpr fun e he => (hc k hk e he).symm
-  have hn : K ≤ Subgroup.normalizer (E : Set Γ) := hK.trans (Subgroup.centralizer_le_normalizer _)
-  have hx' : x ∈ ((K ⊔ E : Subgroup Γ) : Set Γ) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right K E hn] at hx'
-  obtain ⟨k, hk, e, he, rfl⟩ := hx'
-  exact ⟨k, hk, e, he, rfl⟩
 
 theorem omega_comm' (h : MinCex G T) {E E' : Subgroup Γ} (hE : E ∈ omegaSet G T)
     (hE' : E' ∈ omegaSet G T) (hne : E' ≠ E) : ∀ x ∈ E', ∀ y ∈ E, x * y = y * x := by
@@ -70,7 +59,7 @@ theorem mem_cStarIn_of_normalizes (h : MinCex G T) (hms : OmegaMaxSwap G T) {E :
   classical
   have hEb : IsBTBlock G T E := omega_isBTBlock h hE
   have hS : IsSylowTwoOf (T ⊓ E) E :=
-    isSylowTwoOf_inf_of_isSubnormal hE.2 (isSylowTwoOf_of_isSylowOf h.sylow)
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' hE.2 (isSylowTwoOf_of_isSylowOf h.sylow)
   rcases hEb.type with ⟨n, hn2, hnat⟩ | ⟨m, hm, hmat⟩
   ·
     have hK := omega_cstar_sl h hE hn2 hnat
@@ -139,7 +128,7 @@ theorem mem_iSup_cStarIn_of_na (h : MinCex G T) (hms : OmegaMaxSwap G T)
       exact (Subgroup.mem_centralizer_iff.mp (hle hq') e he).symm
     rw [Finset.iSup_insert] at hq
     have hq2 : q ∈ (⨆ F ∈ s, F : Subgroup Γ) ⊔ E := by rwa [sup_comm]
-    obtain ⟨q', hq', e, he, rfl⟩ := exists_mul_of_mem_sup_of_commute hQE hq2
+    obtain ⟨q', hq', e, he, rfl⟩ := exists_mul_of_mem_sup_of_comm hQE hq2
     have hrE : ∀ f ∈ E, r * f = f * r := hr E (Finset.mem_insert_self E s)
     have hxz : ∀ z ∈ E, x * z * x⁻¹ = e * z * e⁻¹ := by
       intro z hz

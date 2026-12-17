@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd16B1
 public import CFSG.Quasithin.EmptyFaithful.SBd16B4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,17 +13,6 @@ open CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Quasithin
 
 section Generic
-
-theorem le_oddCoreIn_of_normalizer {G : Type*} [Group G] {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
-    K ≤ oddCoreIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-  have hle : K.subgroupOf H ≤ CFSG.Open.fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
 
 theorem exists_conj_action {G : Type*} [Group G] {H L : Subgroup G}
     (hHL : H ≤ Subgroup.normalizer (L : Set G)) :
@@ -232,7 +223,7 @@ theorem RestHyp.centralizer_I_L (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : 
   have hC : I ⊓ Subgroup.centralizer (L : Set G) ≤ I := inf_le_left
   have hIC : I ≤ Subgroup.normalizer ((I ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      S153F.mem_normalizer_centralizer_of_mem_normalizer (r.hNL hg)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (r.hNL hg)⟩
   have hSC : Sgp153 T V₁ ⊓ (I ⊓ Subgroup.centralizer (L : Set G)) = V₁ := by
     rw [← inf_assoc, inf_eq_left.2 hSI]
     exact r.CSL_eq h113
@@ -255,7 +246,7 @@ theorem RestHyp.relIndex_L_S (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : Sta
 
 theorem RestHyp.relIndex_L_LS (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : StageLemma14113) :
     L.relIndex (L ⊔ Sgp153 T V₁) = 4 := by
-  rw [sup_comm, A4.relIndex_sup_eq_of_le_normalizer' r.S_le_L]
+  rw [sup_comm, relIndex_sup_of_le_normalizer_ctl r.S_le_L]
   exact r.relIndex_L_S h113
 
 theorem RestHyp.exists_d (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : StageLemma14113) :
@@ -295,7 +286,7 @@ theorem RestHyp.relIndex_sup_I (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : S
     have hdN : Subgroup.zpowers d ≤ Subgroup.normalizer (L : Set G) :=
       Subgroup.zpowers_le.mpr (r.Yp_le_L hdYp)
     have h1 : L.relIndex (Subgroup.zpowers d ⊔ L) = 3 := by
-      rw [A4.relIndex_sup_eq_of_le_normalizer' hdN]
+      rw [relIndex_sup_of_le_normalizer_ctl hdN]
       exact relIndex_zpowers_eq_three hd3 hdL
     have hle2 : Subgroup.zpowers d ⊔ L ≤ N :=
       sup_le ((Subgroup.zpowers_le.mpr hdYp).trans (le_sup_right.trans le_sup_left)) hLN

@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,10 +60,6 @@ theorem map_smul_of_map_add_zmod2 {A : Type*} [AddCommGroup A] [Module (ZMod 2) 
   rcases hc with rfl | rfl
   · rw [zero_smul, zero_mul, h0]
   · rw [one_smul, one_mul]
-
-theorem zmod2_mul_add_mul_comm (u v : ZMod 2) : u * v + v * u = 0 := by
-  revert u v
-  decide
 
 variable {K : Type*} [AddCommGroup K]
 
@@ -221,40 +218,40 @@ theorem exists_radical_of_finrank_eq_four [Module.Finite (ZMod 2) K]
       | exact e₀₂₃
   · set x := t₁₂₃ • b 0 + t₀₂₃ • b 1 + t₀₁₃ • b 2 + t₀₁₂ • b 3 with hx
     refine ⟨x, fun hx0 => hall ?_, h.radical_of_basis_lt b fun j k hjk => ?_⟩
-    · have hrep : ∀ i, b.repr x i = 0 := fun i => by rw [hx0, map_zero, Finsupp.zero_apply]
+    · have hrep : ∀ i, b.repr x i = 0 := fun i => by rw [hx0, map_zero, zero_apply]
       have r0 := hrep 0
       have r1 := hrep 1
       have r2 := hrep 2
       have r3 := hrep 3
-      simp only [hx, map_add, map_smul, Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
+      simp only [hx, map_add, map_smul, Basis.repr_self, add_apply, _root_.smul_apply,
         Finsupp.single_apply, smul_eq_mul] at r0 r1 r2 r3
       simp at r0 r1 r2 r3
       exact ⟨r0, r1, r2, r3⟩
     · have e01 : T x (b 0) (b 1) = 0 := by
         rw [hx, h.apply_add_four, h.self₁₂ (b 0), h.self₁₃ (b 1), h.cyc (b 2), h.cyc (b 3)]
         simp only [mul_zero, zero_add]
-        exact zmod2_mul_add_mul_comm _ _
+        exact zmod_two_mul_add_mul _ _
       have e02 : T x (b 0) (b 2) = 0 := by
         rw [hx, h.apply_add_four, h.self₁₂ (b 0), h.swap₁₂ (b 1), h.self₁₃ (b 2), h.cyc (b 3)]
         simp only [mul_zero, zero_add, add_zero]
-        exact zmod2_mul_add_mul_comm _ _
+        exact zmod_two_mul_add_mul _ _
       have e03 : T x (b 0) (b 3) = 0 := by
         rw [hx, h.apply_add_four, h.self₁₂ (b 0), h.swap₁₂ (b 1), h.swap₁₂ (b 2),
           h.self₁₃ (b 3)]
         simp only [mul_zero, zero_add, add_zero]
-        exact zmod2_mul_add_mul_comm _ _
+        exact zmod_two_mul_add_mul _ _
       have e12 : T x (b 1) (b 2) = 0 := by
         rw [hx, h.apply_add_four, h.self₁₂ (b 1), h.self₁₃ (b 2), h.cyc (b 3)]
         simp only [mul_zero, add_zero]
-        exact zmod2_mul_add_mul_comm _ _
+        exact zmod_two_mul_add_mul _ _
       have e13 : T x (b 1) (b 3) = 0 := by
         rw [hx, h.apply_add_four, h.self₁₂ (b 1), h.swap₁₂ (b 2), h.self₁₃ (b 3)]
         simp only [mul_zero, add_zero]
-        exact zmod2_mul_add_mul_comm _ _
+        exact zmod_two_mul_add_mul _ _
       have e23 : T x (b 2) (b 3) = 0 := by
         rw [hx, h.apply_add_four, h.self₁₂ (b 2), h.self₁₃ (b 3)]
         simp only [mul_zero, add_zero]
-        exact zmod2_mul_add_mul_comm _ _
+        exact zmod_two_mul_add_mul _ _
       fin_cases j <;> fin_cases k
       all_goals first
         | exact absurd hjk (by decide)

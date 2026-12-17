@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXQS
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.LocalAnalysis.ABGTheoremB.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -140,7 +142,7 @@ theorem odd_core_le_normalizer {K : Subgroup Γ} {r z : Γ} (h1 : r * r = 1) (h2
     Subgroup.normalizer_eq_top_iff.mpr inferInstance
   have hAX : fourGroup h1 h2 h3 ≤ Subgroup.normalizer ((CFSG.oddCore Γ : Subgroup Γ) : Set Γ) :=
     hNO ▸ le_top
-  have hodd := CFSG.ABGTheoremB.odd_card_oddCore Γ
+  have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Γ
   have hX : Nat.Coprime 2 (Nat.card (CFSG.oddCore Γ)) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr (by
       intro h
@@ -174,8 +176,8 @@ theorem odd_core_centralizes {K : Subgroup Γ} (hK : CFSG.IsQuasisimple ↥K)
       have hdvd : Nat.card ↥K ∣ Nat.card ↥(CFSG.oddCore Γ) := by
         have hle : K ≤ CFSG.oddCore Γ := hKO.trans inf_le_left
         exact Subgroup.card_dvd_of_le hle
-      exact hKe ((CFSG.ABGTheoremB.odd_card_oddCore Γ).of_dvd_nat hdvd)
-    have hcenK := normal_le_center_or_top hK ((CFSG.oddCore Γ ⊓ K).subgroupOf K)
+      exact hKe ((ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Γ).of_dvd_nat hdvd)
+    have hcenK := LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hK ((CFSG.oddCore Γ ⊓ K).subgroupOf K)
     have hmem : (⟨g, (Subgroup.mem_inf.mp hg).2⟩ : ↥K) ∈ Subgroup.center ↥K := by
       rcases hcenK with h | h
       · exact h (Subgroup.mem_subgroupOf.mpr hg)
@@ -202,7 +204,7 @@ theorem odd_core_centralizes {K : Subgroup Γ} (hK : CFSG.IsQuasisimple ↥K)
       intro a b
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
-      rw [commutatorElement_mul_expand]
+      rw [cmE_mul_right]
       congr 1
       have := hcentral (b : Γ) b.2 (a : Γ) a.2
       calc (a : Γ) * ⁅o, (b : Γ)⁆ * (a : Γ)⁻¹ = ⁅o, (b : Γ)⁆ := by

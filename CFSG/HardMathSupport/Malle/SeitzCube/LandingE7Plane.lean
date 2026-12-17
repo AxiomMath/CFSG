@@ -80,7 +80,7 @@ theorem exists_plane_cat_E7_of_twisted (q : TauCeti.PrimePower)
     exact (hoddK hK').pow
   have hφ : Function.Injective (ε.symm.toMonoidHom) := ε.symm.injective
   obtain ⟨hE', hc', hR0, hRp, hN⟩ := ((hER.map c hc).comap ι hι hE hR).map _ hφ
-  have hinj := conj_injective_cat_E7 q hv
+  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_cat_E7 q hv
   have hn' : ((E.map c).comap ι).map ε.symm.toMonoidHom ≤
       Subgroup.normalizer ((((R.map c).comap ι).map ε.symm.toMonoidHom : Subgroup _) : Set _) := by
     intro x hx

@@ -159,7 +159,7 @@ private theorem exists_conj_of_comm_eq (hs : Sit M Q Z X x) {z h : G}
         _ = x * z := by group
 
 omit [Finite G] in
-private theorem mem_Ut_of_mem_range_sub_one (hs : Sit M Q Z X x)
+public theorem mem_Ut_of_mem_range_sub_one (hs : Sit M Q Z X x)
     {K : Type} [Field K] {γ : G → K} {M₀ : Tim79.QuadModel Q Z K γ} (A : XAct M₀ x)
     {α : G} (hαQ : α ∈ Q) {f : M₀.E}
     (hf : (A.T : M₀.E →ₗ[K] M₀.E) f - f = M₀.π α) : α ∈ Ut Q Z x := by

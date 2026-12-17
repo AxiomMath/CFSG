@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveEnd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,7 +62,7 @@ theorem smallAltFiveCyclicAt_of_inputs
   obtain ⟨θ⟩ := hθ
   have := hS.simple
   have hL := hS.standard
-  have : Group.IsPerfect G := isPerfect_of_simple_nonabelian' hS.nonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hS.nonab
   have hcard2 := small_alt_five_original_cyclic_sylow_centralizer_has_order_two hL hodd θ S hcyc
   by_cases hbal : ∀ z : G, orderOf z = 2 → CFSG.oddCore (centralizer ({z} : Set G)) = ⊥
   swap
@@ -100,9 +106,9 @@ theorem smallAltFiveCyclicAt_of_inputs
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp hp2 (by decide)))
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp hp2 (by decide)))
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp
-      (ne_two_of_pow_mod_four' hf (Or.inl hm)) (by decide)))
+      (ne_two_of_pow_mod_four hf (Or.inl hm)) (by decide)))
   · exact Or.inr (Or.inl (oddLieType_of_lieModel_odd h1 hp
-      (ne_two_of_pow_mod_four' hf (Or.inr hm)) (by decide)))
+      (ne_two_of_pow_mod_four hf (Or.inr hm)) (by decide)))
   · exact (fiveConfig_false_of_even_items h1 t hF).elim
   · by_cases h9 : 9 ≤ n
     · exact Or.inl ⟨n, h9, ⟨eA⟩⟩

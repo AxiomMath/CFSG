@@ -159,10 +159,6 @@ section SylowTypes
 
 variable {G : Type u} [Group G] [Finite G]
 
-theorem two_le_two_pow {k : ℕ} (hk : 1 ≤ k) : 2 ≤ 2 ^ k := by
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-
 omit [Finite G] in
 theorem not_hasSemidihedralSylow_and_dihedral {n : ℕ} (hSD : HasSemidihedralSylow G n)
     (hD : HasDihedralSylowTwo G) : False := by
@@ -227,11 +223,6 @@ theorem IsMaximalQuaternionIn.exists_quaternion_equiv {R Y : Subgroup G}
     rw [hhalf] at eQ
     exact ⟨n - 1, by omega, ⟨eY.trans (((Y.subgroupOf R).equivMapOfInjective ι hι).trans
       ((MulEquiv.subgroupCongr himg).trans eQ.symm))⟩⟩
-
-theorem card_quaternionGroup_two_pow (k : ℕ) :
-    Nat.card (QuaternionGroup (2 ^ k)) = 4 * 2 ^ k := by
-  have : NeZero (2 ^ k) := ⟨by positivity⟩
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 end SylowTypes
 

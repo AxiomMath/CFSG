@@ -55,7 +55,7 @@ theorem PR_eq_of_beq {g h : J} {a b : ℕ} (hg : PR g a) (hh : PR h b) (e : Nat.
 theorem row_toVec (a : V2) : toRow a.toVec = toRow (toVecD 112 (v2N a)) := by
   funext j
   change a.toVec j = toVecD 112 (v2N a) j
-  rw [V2.toVec_apply, toVecD_apply, testBit_v2N a (by omega)]
+  rw [V2.toVec_apply, toVecD_apply, CFSG.KC.J4Q.testBit_V2 a (by omega)]
 
 theorem inv_smul_PR {g : J} {m : ℕ} (hg : PR g m) {p : ℕ} (hp : p < 2 ^ 112) :
     g⁻¹ • toRow (toVecD 112 p) = toRow (toVecD 112 (vecJ rm p m)) := by
@@ -81,10 +81,6 @@ theorem inv_eq_sq {g : J} {m : ℕ} (hg : PR g m) (h3 : Nat.beq (powJ c rm one m
   have e : g ^ 3 = 1 := PR_eq_of_beq (PR_pow hg 3) PR_one h3
   refine inv_eq_of_mul_eq_one_left ?_
   rw [← e, pow_succ, pow_two]
-
-theorem rootBits_lt : CFSG.Sporadic.J4Schreier.rootBits < 2 ^ 112 := by
-  unfold CFSG.Sporadic.J4Schreier.rootBits
-  norm_num
 
 section H
 

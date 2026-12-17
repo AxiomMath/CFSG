@@ -15,25 +15,16 @@ section Hrm
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
 
-theorem conjV_mk7 (a b c d e f g : K) :
-    conjV D (mk7 a b c d e f g) =
-      mk7 (D.τ a) (D.τ b) (D.τ c) (D.τ d) (D.τ e) (D.τ f) (D.τ g) := by
-  funext s
-  rcases s with i | i | u
-  · fin_cases i <;> simp [conjV_apply, mk7]
-  · fin_cases i <;> simp [conjV_apply, mk7]
-  · simp [conjV_apply, mk7]
-
 theorem conjV_vXi : conjV D (vXi D) = mk7 1 0 0 1 0 0 (-D.θ) := by
-  rw [vXi, conjV_mk7]
+  rw [vXi, HA1.conjV_mk7]
   simp [D.tau_theta]
 
 theorem conjV_vE2 : conjV D (vE2 D) = mk7 0 1 D.θ 0 (-1) (-D.θ) 0 := by
-  rw [vE2, conjV_mk7]
+  rw [vE2, HA1.conjV_mk7]
   simp [D.tau_theta]
 
 theorem conjV_vE3 : conjV D (vE3 D) = mk7 0 1 (-D.θ) 0 1 (-D.θ) 0 := by
-  rw [vE3, conjV_mk7]
+  rw [vE3, HA1.conjV_mk7]
   simp [D.tau_theta]
 
 theorem hrm_vXi_vXi : hrm D (vXi D) (vXi D) = 4 := by
@@ -112,12 +103,6 @@ theorem emb_injective : Function.Injective (emb (F := F) (K := K)) := by
   funext s
   exact (algebraMap F K).injective (congrFun h s)
 
-theorem theta_ne_zero : D.θ ≠ 0 := by
-  intro h
-  have := D.theta_sq
-  rw [h] at this
-  simp at this
-
 theorem two_smul_emb_a :
     (2 : K) • emb (K := K) (mk7 1 0 0 1 0 0 0 : W7 F) = vXi D + conjV D (vXi D) := by
   rw [conjV_vXi, vXi]
@@ -166,7 +151,7 @@ theorem fix_P_of_fix_vXi (h2 : (2 : K) ≠ 0) {g : spinGroup (quadOdd 3 F)}
     spinAction (quadOdd 3 F) g (mk7 1 0 0 1 0 0 0) = mk7 1 0 0 1 0 0 0 ∧
       spinAction (quadOdd 3 F) g (mk7 0 0 0 0 0 0 1) = mk7 0 0 0 0 0 0 1 := by
   have hc : actK g (conjV D (vXi D)) = conjV D (vXi D) := by rw [actK_conjV, h]
-  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (theta_ne_zero D)
+  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (A0.theta_ne D)
   constructor
   · apply emb_injective (K := K)
     rw [← actK_emb]
@@ -186,7 +171,7 @@ theorem fix_Pp_of_fix_vE2 (h2 : (2 : K) ≠ 0) {g : spinGroup (quadOdd 3 F)}
     spinAction (quadOdd 3 F) g (mk7 0 1 0 0 (-1) 0 0) = mk7 0 1 0 0 (-1) 0 0 ∧
       spinAction (quadOdd 3 F) g (mk7 0 0 1 0 0 (-1) 0) = mk7 0 0 1 0 0 (-1) 0 := by
   have hc : actK g (conjV D (vE2 D)) = conjV D (vE2 D) := by rw [actK_conjV, h]
-  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (theta_ne_zero D)
+  have h2θ : (2 * D.θ : K) ≠ 0 := mul_ne_zero h2 (A0.theta_ne D)
   constructor
   · apply emb_injective (K := K)
     rw [← actK_emb]

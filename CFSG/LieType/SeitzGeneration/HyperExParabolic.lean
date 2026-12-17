@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.LieType.SeitzGeneration.ExcParabolicModel
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -39,7 +40,7 @@ theorem hyperGen_of_native {C G : Type*} [Group C] [Group G] {N : Subgroup G} (e
     rintro _ ⟨c, -, rfl⟩
     exact hιN c
   have hAel : IsElementaryAbelian p ↥A :=
-    isElementaryAbelian_of_isElemAbelian (elementary_abelian_map p hE ι)
+    IsElemAbelian.isElementaryAbelian (elementary_abelian_map p hE ι)
   have hA1 : A ≠ ⊥ := fun h => hE1 ((Subgroup.map_eq_bot_iff_of_injective E hι).mp h)
   have hR'p : IsPGroup r ↥R' :=
     hRp.of_surjective (ι.subgroupMap R) (ι.subgroupMap_surjective R)

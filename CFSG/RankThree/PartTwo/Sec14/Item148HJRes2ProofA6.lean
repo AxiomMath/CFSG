@@ -17,6 +17,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJResProofYd
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem isTripleCover_yb_of_isTripleCover {Y B YB Yd : Subgroup G} {b d : G} (hb
     have hyB : y ∈ Subgroup.centralizer (B : Set G) := (hYBC hy).2
     exact Subgroup.mem_centralizer_iff.mp hyB b hbB
   have hbc := forall_mem_theta_of_isTripleCover hb3 hbYd
-    (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd) hA6 hYBYd
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hYd) hA6 hYBYd
     (isPerfect_of_mem_thetaComponentsIn hYB) h3YB hbH
   obtain ⟨η⟩ := HJRes148.nonempty_theta_quot_equiv_of_mem_sectionCentralizer hb3 hCB hYB h3YB hYd
     hYBYd hbYd hbc
@@ -197,12 +198,12 @@ theorem mem_yb_of_isTripleCover {A L : Subgroup G} {c : G} (h : Sec14Std G A c L
         (centralizer_le_normalizer_of_j2 hS (Item148HJ.j2_of_isLBConfig hc))
     have hθn : C ≤ Subgroup.normalizer
         ((inSubgroup (aschbacherSolvableCore 3) Lb : Subgroup G) : Set G) :=
-      hCLb.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      hCLb.trans (normalizer_le_normalizer_characteristic_map
         Lb _ (solvable_prime_complement_core_characterization Nat.prime_three).2.1)
     obtain ⟨-, -, hθ3, -⟩ :=
       solvable_prime_complement_core_characterization (H := ↥Lb) Nat.prime_three
     have hle' : inSubgroup (aschbacherSolvableCore 3) Lb ⊓ C ≤ N :=
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf hθn Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hθn Subgroup.le_normalizer)
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h3 => hθ3 (h3.trans (by
           refine (Subgroup.card_dvd_of_le inf_le_left).trans ?_
           rw [inSubgroup, Subgroup.card_map_of_injective Lb.subtype_injective])))
@@ -265,7 +266,7 @@ theorem mem_yb_of_isTripleCover {A L : Subgroup G} {c : G} (h : Sec14Std G A c L
       (Subgroup.center (↥YB ⧸ aschbacherSolvableCore 3 ↥YB)), Nat.card_congr e.toEquiv, hcz,
       KFacts.KS14.card_alternatingGroup_six]
   have hcardψ : 1080 ≤ Nat.card ψ.range := by
-    have hYBq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB
+    have hYBq := Sec18.quasisimple_of_mem_thetaComponentsIn hYB
     have hYBp : Group.IsPerfect YB := isPerfect_of_mem_thetaComponentsIn hYB
     have hrp : Group.IsPerfect ψ.range :=
       Group.IsPerfect.ofSurjective (f := ψ.rangeRestrict) ψ.rangeRestrict_surjective

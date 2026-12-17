@@ -3,7 +3,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSetting
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSAut
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchT1CheckBase
+import Certificates.Kernel.OmegaEight.SB3872C
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchT1Data
+public import Certificates.Data.CFSGNative.Mathieu.M12
 
 @[expose] public section
 
@@ -45,7 +47,7 @@ theorem not_max_S
     (hGt : ∀ K : Subgroup G, K.index = 2 → t ∈ K) :
     ¬ ∀ P : Subgroup G, IsPGroup 2 P → S ≤ P → P = S := by
   obtain ⟨e, he⟩ := hH.sylow.iso
-  have hS := t1Enum_check
+  have hS := CertificateChecks.KernelO8.SB3872.enum_check
   unfold t1EnumCheck at hS
   simp only [Bool.and_eq_true] at hS
   obtain ⟨hinv, hcls, hchi, hts⟩ := groupKillC_spec hS.2
@@ -67,7 +69,7 @@ theorem sF_lt (k : ℕ) (ds : List ℕ) (c : ℕ) :
 theorem mem_sLeaves {k : ℕ}
     (hk : k < 8) {ds : List ℕ} (hds : ds ∈ sAutData.fSearch sMul sInv k) :
     ∃ m, m < (sLeaves k).length ∧ (sLeaves k).getD m [] = ds := by
-  have h := t1Enum_check
+  have h := CertificateChecks.KernelO8.SB3872.enum_check
   unfold t1EnumCheck sLeavesCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have hL : sLeaves k = sAutData.fSearch sMul sInv k := h.1.1.1 k hk

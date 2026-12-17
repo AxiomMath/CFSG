@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -34,7 +37,7 @@ theorem nu_sup_add_nu_inf {A B : Subgroup G} (hB : B ≤ normalizer (A : Set G))
     padicValNat p (Nat.card (A ⊔ B : Subgroup G)) +
         padicValNat p (Nat.card (A ⊓ B : Subgroup G)) =
       padicValNat p (Nat.card A) + padicValNat p (Nat.card B) := by
-  have h := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hB
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   have h' : multiplicity p (Nat.card (A ⊔ B : Subgroup G)) +
         multiplicity p (Nat.card (A ⊓ B : Subgroup G)) =
       multiplicity p (Nat.card A) + multiplicity p (Nat.card B) := by
@@ -68,39 +71,12 @@ section Diagonal
 
 variable {G : Type*} [Group G]
 
-theorem conj_mem_map_conj {W : Subgroup G} {t x : G} (hx : x ∈ W) :
-    t * x * t⁻¹ ∈ W.map (MulAut.conj t).toMonoidHom :=
-  ⟨x, hx, rfl⟩
-
-theorem map_conj_map_conj {t : G} (ht : t * t = 1) (W : Subgroup G) :
-    (W.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = W := by
-  rw [map_map]
-  have h : (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom = MonoidHom.id G := by
-    ext x
-    have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      MonoidHom.id_apply]
-    calc t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ := by group
-      _ = x := by rw [ht]; group
-  rw [h, map_id]
-
-theorem map_conj_eq_of_mem_normalizer {W : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (W : Set G)) : W.map (MulAut.conj g).toMonoidHom = W := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    rwa [inv_inv] at this
-
 @[expose] def diagHom (t : G) {W : Subgroup G}
     (hc : ∀ x ∈ W, ∀ y ∈ W.map (MulAut.conj t).toMonoidHom, x * y = y * x) : W →* G where
   toFun x := (x : G) * (t * x * t⁻¹)
   map_one' := by simp
   map_mul' x y := by
-    have h1 := hc y y.2 (t * x * t⁻¹) (conj_mem_map_conj x.2)
+    have h1 := hc y y.2 (t * x * t⁻¹) (conj_mem_map x.2)
     simp only [Subgroup.coe_mul]
     calc (x : G) * y * (t * (x * y) * t⁻¹)
         = x * (y * (t * x * t⁻¹)) * (t * y * t⁻¹) := by group
@@ -124,10 +100,10 @@ theorem exists_eq_mul_diag {t : G} (ht : t * t = 1) {W : Subgroup G}
   rw [← hrange] at hmW
   obtain ⟨⟨w, w'⟩, hww⟩ := hmW
   simp only [MonoidHom.noncommCoprod_apply, coe_subtype] at hww
-  have hu : t * (w : G) * t⁻¹ ∈ W' := conj_mem_map_conj w.2
+  have hu : t * (w : G) * t⁻¹ ∈ W' := conj_mem_map w.2
   have hu' : t * (w' : G) * t⁻¹ ∈ W := by
-    have h1 : t * (w' : G) * t⁻¹ ∈ W'.map (MulAut.conj t).toMonoidHom := conj_mem_map_conj w'.2
-    have h2 : W'.map (MulAut.conj t).toMonoidHom = W := map_conj_map_conj ht W
+    have h1 : t * (w' : G) * t⁻¹ ∈ W'.map (MulAut.conj t).toMonoidHom := conj_mem_map w'.2
+    have h2 : W'.map (MulAut.conj t).toMonoidHom = W := map_conj_map_conj_of_mul_self ht W
     rwa [h2] at h1
   have hfix : (t * (w : G) * t⁻¹) * (t * (w' : G) * t⁻¹) = w * w' := by
     rw [hww]
@@ -152,49 +128,6 @@ theorem exists_eq_mul_diag {t : G} (ht : t * t = 1) {W : Subgroup G}
     _ = (c * w) * (t * (w : G) * t⁻¹) := by rw [hwc]
     _ = c * ((w : G) * (t * w * t⁻¹)) := by group
 
-theorem commutatorElement_mul_mul {a b c d : G} (h1 : c * a = a * c) (h2 : c * b = b * c)
-    (h3 : c * d = d * c) (h4 : d * a = a * d) (h5 : d * b = b * d) :
-    ⁅c * a, d * b⁆ = ⁅a, b⁆ := by
-  have k1 : (c * a) * (d * b) = (a * b) * (c * d) := by
-    calc c * a * (d * b) = c * (a * d) * b := by group
-      _ = c * (d * a) * b := by rw [h4]
-      _ = c * d * (a * b) := by group
-      _ = c * (d * a) * b := by group
-      _ = c * (a * d) * b := by rw [h4]
-      _ = (c * a) * (d * b) := by group
-      _ = (a * c) * (d * b) := by rw [h1]
-      _ = a * (c * d) * b := by group
-      _ = a * (d * c) * b := by rw [h3]
-      _ = a * d * (c * b) := by group
-      _ = a * d * (b * c) := by rw [h2]
-      _ = a * (d * b) * c := by group
-      _ = a * (b * d) * c := by rw [h5]
-      _ = a * b * (d * c) := by group
-      _ = (a * b) * (c * d) := by rw [h3]
-  have k2 : (d * b) * (c * a) = (b * a) * (d * c) := by
-    calc d * b * (c * a) = d * (b * c) * a := by group
-      _ = d * (c * b) * a := by rw [h2]
-      _ = (d * c) * (b * a) := by group
-      _ = (c * d) * (b * a) := by rw [h3]
-      _ = c * (d * b) * a := by group
-      _ = c * (b * d) * a := by rw [h5]
-      _ = (c * b) * (d * a) := by group
-      _ = (b * c) * (d * a) := by rw [h2]
-      _ = b * (c * d) * a := by group
-      _ = b * (d * c) * a := by rw [h3]
-      _ = b * d * (c * a) := by group
-      _ = b * d * (a * c) := by rw [h1]
-      _ = b * (d * a) * c := by group
-      _ = b * (a * d) * c := by rw [h4]
-      _ = (b * a) * (d * c) := by group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * a * (d * b) * (c * a)⁻¹ * (d * b)⁻¹ =
-        ((c * a) * (d * b)) * ((d * b) * (c * a))⁻¹ := by group
-    _ = ((a * b) * (c * d)) * ((b * a) * (d * c))⁻¹ := by rw [k1, k2]
-    _ = (a * b) * ((c * d) * (d * c)⁻¹) * (b * a)⁻¹ := by group
-    _ = (a * b) * (b * a)⁻¹ := by rw [h3, mul_inv_cancel, mul_one]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem le_range_diagHom {t : G} (ht : t * t = 1) {W M : Subgroup G}
     (hc : ∀ x ∈ W, ∀ y ∈ W.map (MulAut.conj t).toMonoidHom, x * y = y * x)
     (hMt : M ≤ centralizer ({t} : Set G))
@@ -206,7 +139,7 @@ theorem le_range_diagHom {t : G} (ht : t * t = 1) {W M : Subgroup G}
     obtain ⟨hcW, hcW'⟩ := mem_inf.mp hc'
     rw [diagHom_apply]
     have h1 := hc x x.2 c hcW'
-    have h2 := hc c hcW (t * x * t⁻¹) (conj_mem_map_conj x.2)
+    have h2 := hc c hcW (t * x * t⁻¹) (conj_mem_map x.2)
     calc c * ((x : G) * (t * x * t⁻¹)) = (c * x) * (t * x * t⁻¹) := by group
       _ = (x * c) * (t * x * t⁻¹) := by rw [h1]
       _ = x * (c * (t * x * t⁻¹)) := by group
@@ -229,7 +162,7 @@ theorem le_range_diagHom {t : G} (ht : t * t = 1) {W M : Subgroup G}
   have e3 := hcent c₂ hc₂ w₁
   have e4 := hcent c₂ hc₂ w₂
   have e5 := hcc c₁ hc₁ c₂ hc₂
-  exact (commutatorElement_mul_mul e1 e2 e5 e3 e4).symm
+  exact (commutator_mul_mul_of_comm e1 e2 e5 e3 e4).symm
 
 theorem nu_le_of_diag [Finite G] (p : ℕ) [Fact p.Prime] {t : G} {W M : Subgroup G}
     (hc : ∀ x ∈ W, ∀ y ∈ W.map (MulAut.conj t).toMonoidHom, x * y = y * x)
@@ -249,13 +182,13 @@ theorem commute_of_mem_inf {t : G} {W M X : Subgroup G}
   have hwX : (w : G) ∈ X := by
     have h1 : (w : G) = m * (t * w * t⁻¹)⁻¹ := by rw [← hw]; group
     rw [h1]
-    exact mul_mem hmX (inv_mem (hWX (conj_mem_map_conj w.2)))
+    exact mul_mem hmX (inv_mem (hWX (conj_mem_map w.2)))
   have hwc : ∀ y ∈ W, (w : G) * y = y * w := fun y hy =>
     (mem_centralizer_iff.mp (hXW hwX) y hy).symm
   have hC : W ⊔ W.map (MulAut.conj t).toMonoidHom ≤ centralizer ({m} : Set G) := by
     refine sup_le (fun y hy => ?_) ?_
     · rw [mem_centralizer_singleton_iff, ← hw]
-      have h1 := hc y hy (t * w * t⁻¹) (conj_mem_map_conj w.2)
+      have h1 := hc y hy (t * w * t⁻¹) (conj_mem_map w.2)
       calc y * ((w : G) * (t * w * t⁻¹)) = (y * w) * (t * w * t⁻¹) := by group
         _ = (w * y) * (t * w * t⁻¹) := by rw [hwc y hy]
         _ = w * (y * (t * w * t⁻¹)) := by group
@@ -264,7 +197,7 @@ theorem commute_of_mem_inf {t : G} {W M X : Subgroup G}
     · rintro _ ⟨y, hy, rfl⟩
       show t * y * t⁻¹ ∈ centralizer ({m} : Set G)
       rw [mem_centralizer_singleton_iff, ← hw]
-      have h1 := hc w w.2 (t * y * t⁻¹) (conj_mem_map_conj hy)
+      have h1 := hc w w.2 (t * y * t⁻¹) (conj_mem_map hy)
       have h2 : (t * w * t⁻¹) * (t * y * t⁻¹) = (t * y * t⁻¹) * (t * w * t⁻¹) := by
         calc (t * (w : G) * t⁻¹) * (t * y * t⁻¹) = t * (w * y) * t⁻¹ := by group
           _ = t * (y * w) * t⁻¹ := by rw [hwc y hy]

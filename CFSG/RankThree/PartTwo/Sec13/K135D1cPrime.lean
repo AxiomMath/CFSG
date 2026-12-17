@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.K135D1cA
 public import CFSG.RankThree.PartTwo.Sec13.K135D1cBC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -27,7 +30,7 @@ theorem r3_u_normalizes {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime)
   by_contra hu
   have : Fact p.Prime := ⟨hp⟩
   have hne : J₀.map (MulAut.conj u).toMonoidHom ≠ J₀ := fun h =>
-    hu (r3e_mem_normalizer_of_map_eq h)
+    hu (mem_normalizer_of_map_conj_eq_self h)
   have hm₀ := hmult J₀ hJ₀
   refine r3_swap_false hp hno hY hYc hmult hJ₀ hne (hfix J₀ hJ₀) hŪJ hŪ2 hŪF hŪcomm hŪnc ?_
   intro f hf
@@ -63,7 +66,7 @@ theorem r3_u_normalizes {N : Type} [Group N] [Finite N] {p : ℕ} (hp : p.Prime)
   ·
     have hYcomm : ∀ y ∈ Y, ∀ g ∈ Subgroup.zpowers ((w' : N) * (u * (w' : N) * u⁻¹)),
         y * g = g * y := fun y hy g _ => ((Subgroup.mem_center_iff.1 (hYc hy)) g).symm
-    obtain ⟨y, hy, g, hg, hyg⟩ := r2a_mem_sup hYcomm hfA
+    obtain ⟨y, hy, g, hg, hyg⟩ := mem_sup_of_comm hYcomm hfA
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     have hwp : (w' : N) ^ p = 1 := by
       have := pow_orderOf_eq_one (w' : N)

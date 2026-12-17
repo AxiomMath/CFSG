@@ -18,10 +18,10 @@ import CFSG.Quasithin.Background.A1cRank
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
 import TauCeti.Algebra.Group.Coprime
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Pattern
 import CFSG.LocalAnalysis.RankThreeTheoremC.RelativePairInputs
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenComp
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -364,7 +364,7 @@ theorem le_normalizer_S (h : NineSevenRed p X E Y S) (h5c : KFactCenterRankFive)
     {L : Subgroup X} (hL : CFSG.IsComponent L) (hLY : ¬ L ≤ Y) :
     S ≤ Subgroup.normalizer (L : Set X) := by
   by_contra hSN
-  obtain ⟨s, hsS, hsN⟩ := IsConcreteLE.not_le_iff_exists.mp hSN
+  obtain ⟨s, hsS, hsN⟩ := not_le_iff_exists_mem_notMem.mp hSN
   let L' : Subgroup X := L.map (MulAut.conj s).toMonoidHom
   have hL' : CFSG.IsComponent L' := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj s) hL
   have hne : L ≠ L' := fun heq => hsN (Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm)
@@ -434,7 +434,7 @@ theorem rankThreeGamma_subgroupOf_le (h : NineSevenRed p X E Y S) (X' : Subgroup
     rankThreeGamma 1 p (E.subgroupOf X') ≤ Y.subgroupOf X' := by
   let E' : Subgroup X' := E.subgroupOf X'
   change CFSG.Open.GLBCore p 1 E' ≤ Y.subgroupOf X'
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro Q hQE' hQrank
   let Q0 : Subgroup X := Q.map X'.subtype
   have hQ0E : Q0 ≤ E := by
@@ -444,7 +444,7 @@ theorem rankThreeGamma_subgroupOf_le (h : NineSevenRed p X E Y S) (X' : Subgroup
     hQrank.trans (CFSG.SectionRank.pRank_le_map h.prime.one_lt X'.subtype
       X'.subtype_injective Q)
   have hNQ0 : Subgroup.normalizer (Q0 : Set X) ≤ Y :=
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hQ0E hQ0rank).trans
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hQ0E hQ0rank).trans
       h.gamma_le
   have hmapN : (Subgroup.normalizer (Q : Set X')).map X'.subtype ≤
       Subgroup.normalizer (Q0 : Set X) :=
@@ -493,25 +493,6 @@ theorem pRank_rankThreeGamma_subgroupOf_le (h : NineSevenRed p X E Y S) (X' : Su
     exact h1.trans ((CFSG.SectionRank.pRank_mono h.prime.one_lt inf_le_left).trans hYrankY)
   rw [CFSG.SectionRank.pRank_coe_eq_openPRank]
   exact (CFSG.SectionRank.pRank_mono h.prime.one_lt hΓle).trans hYrank
-
-omit [Finite X] in
-theorem subgroupOf_normalizer_not_le_centralizer {S L : Subgroup X}
-    (hSL : ¬ S ≤ Subgroup.centralizer (L : Set X))
-    (hSN : S ≤ Subgroup.normalizer (L : Set X)) :
-    ¬ S.subgroupOf (Subgroup.normalizer (L : Set X)) ≤
-      Subgroup.centralizer ((L.subgroupOf (Subgroup.normalizer (L : Set X))) :
-        Set (Subgroup.normalizer (L : Set X))) := by
-  let X' : Subgroup X := Subgroup.normalizer (L : Set X)
-  have hLX' : L ≤ X' := Subgroup.le_normalizer
-  change ¬ S.subgroupOf X' ≤ Subgroup.centralizer ((L.subgroupOf X' : Subgroup X') : Set X')
-  intro hSC
-  apply hSL
-  intro s hs
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hs' : (⟨s, hSN hs⟩ : X') ∈ S.subgroupOf X' := hs
-  have hcent := Subgroup.mem_centralizer_iff.mp (hSC hs') (⟨l, hLX' hl⟩ : X') hl
-  exact congrArg Subtype.val hcent
 
 theorem fi22_of_kFact (h : NineSevenRed p X E Y S) (hB5 : KFactThreeSevenTwoGe5) (h5 : 5 ≤ p)
     {L : Subgroup X} (hL : CFSG.IsComponent L) (hLY : ¬ L ≤ Y)

@@ -6,6 +6,7 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs2
 public import CFSG.Walter.J1Props.Elt
 public import CFSG.Walter.Models
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

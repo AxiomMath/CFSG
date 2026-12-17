@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Sp62Pk.Sound
 public import Certificates.Data.Kernel.Sp6TwoK
 public import Certificates.Data.Kernel.Sp6TwoT
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
 
 public section
 
@@ -31,8 +32,8 @@ theorem tableG {start : List ℕ} {mul : List ℕ → List ℕ → List ℕ} {ge
         (fun i => (PA i, PB i)))).getD t []) = true ∧
       pk ((build start mul gens ((List.range (n - 1)).map
         (fun i => (PA i, PB i)))).getD t []) = X t := by
-  have hBi := build_at6 hB hBm
-  obtain ⟨hC0, hCn, hSi⟩ := step_facts6 hS hSm
+  have hBi := BfsK.buildG_at hB hBm
+  obtain ⟨hC0, hCn, hSi⟩ := BfsK.stepG_facts hS hSm
   have hX := CFSG.KC.G2Three.sort_inj hT hTm
   generalize hPL : (List.range (n - 1)).map (fun i => (PA i, PB i)) = PL
   have hPLlen : PL.length = n - 1 := by rw [← hPL]; simp

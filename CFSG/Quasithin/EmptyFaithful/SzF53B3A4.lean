@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3A3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,32 +13,6 @@ open CFSG.Quasithin.CosetGeom CFSG.LieType.BorelTits
 namespace F53B3
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem comm_mem_of_card {U W : Subgroup G} (hUW : U ≤ W) (hcard : Nat.card W = 2 * Nat.card U)
-    {s : G} (hsU : s ∈ Subgroup.normalizer (U : Set G)) (hsW : s ∈ Subgroup.normalizer (W : Set G))
-    {z : G} (hz : z ∈ W) : s * z * s⁻¹ * z⁻¹ ∈ U := by
-  have hidx : (U.subgroupOf W).index = 2 := by
-    have h1 := (U.subgroupOf W).card_mul_index
-    have h2 : Nat.card (U.subgroupOf W) = Nat.card U :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUW).toEquiv
-    rw [h2, hcard] at h1
-    have hpos : 0 < Nat.card U := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans (mul_comm 2 _))
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.mp hidx
-  have hmem : ∀ x : G, x ∈ W → (x * (a : G) ∈ U ↔ x ∉ U) := by
-    intro x hx
-    have := xor_iff_iff_not.mp (ha ⟨x, hx⟩)
-    simpa only [Subgroup.mem_subgroupOf, Subgroup.coe_mul] using this
-  have hsz : s * z * s⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hsW z).mp hz
-  by_cases hzU : z ∈ U
-  · have : s * z * s⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hsU z).mp hzU
-    exact U.mul_mem this (U.inv_mem hzU)
-  · have hsU' : s * z * s⁻¹ ∉ U := fun h => hzU ((Subgroup.mem_normalizer_iff.mp hsU z).mpr h)
-    have h1 : z * (a : G) ∈ U := (hmem z hz).mpr hzU
-    have h2 : s * z * s⁻¹ * (a : G) ∈ U := (hmem _ hsz).mpr hsU'
-    have h3 := U.mul_mem h2 (U.inv_mem h1)
-    have e : s * z * s⁻¹ * (a : G) * (z * (a : G))⁻¹ = s * z * s⁻¹ * z⁻¹ := by group
-    rwa [e] at h3
 
 omit [Finite G] in
 theorem not_le_of_isModelSec {n : ℕ} {M' : Model n} [Nontrivial M'.W] {F L X : Subgroup G}

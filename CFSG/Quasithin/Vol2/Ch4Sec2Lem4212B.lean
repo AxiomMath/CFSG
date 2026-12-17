@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212A
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,26 +23,8 @@ namespace L4212
 
 theorem le_oTwoUpper_of_perfect {X Y : Subgroup G} (hXY : X ≤ Y) (hX : ⁅X, X⁆ = X) :
     X ≤ oTwoUpper Y := calc
-  X = oTwoUpper X := (C2Nine.oTwoUpper_eq_of_perfect hX).symm
+  X = oTwoUpper X := (A5.oTwoUpper_eq_of_perfect' hX).symm
   _ ≤ oTwoUpper Y := oTwoUpper_mono hXY
-
-omit [Finite G] in
-theorem oTwoUpper_sup_le {A P : Subgroup G} (hPA : P ≤ Subgroup.normalizer (A : Set G))
-    (hP : IsPGroup 2 ↥P) : oTwoUpper (A ⊔ P) ≤ A := by
-  refine oTwoUpper_le_of_pow_mem fun y hy => ?_
-  rw [sup_comm] at hy
-  obtain ⟨p, hp, a, ha, rfl⟩ := (mem_sup_of_le_normalizer hPA).mp hy
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨p, hp⟩
-  refine ⟨k, ?_⟩
-  have hpa : p * a * p⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hPA hp) a).mp ha
-  obtain ⟨x', hx', he⟩ := A4.exists_pow_mul_eq hpa (hPA hp) (2 ^ k)
-  have e : p * a = p * a * p⁻¹ * p := by group
-  have hpk : p ^ 2 ^ k = 1 := by
-    have := pow_orderOf_eq_one (⟨p, hp⟩ : ↥P)
-    rw [hk] at this
-    exact congrArg Subtype.val this
-  rw [e, he, hpk, mul_one]
-  exact hx'
 
 theorem eq_of_isSubnormal_of_eq_sup {K Y P : Subgroup G} (hK : IsSubnormal K Y)
     (hP : IsPGroup 2 ↥P) (hYP : Y ≤ Subgroup.normalizer (P : Set G)) (hY : Y = K ⊔ P)
@@ -53,10 +40,10 @@ theorem eq_of_isSubnormal_of_eq_sup {K Y P : Subgroup G} (hK : IsSubnormal K Y)
     have hK₁n : M₁ ≤ Subgroup.normalizer (K₁ : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
     have h1 : oTwoUpper M₁ ≤ K₁ := by
-      have := oTwoUpper_sup_le (hPY.trans hK₁n) hP
+      have := S1567.oTwoUpper_sup_le (hPY.trans hK₁n) hP
       rwa [← hY] at this
     refine le_antisymm hle ?_
-    calc M₁ = oTwoUpper M₁ := (C2Nine.oTwoUpper_eq_of_perfect hYp).symm
+    calc M₁ = oTwoUpper M₁ := (A5.oTwoUpper_eq_of_perfect' hYp).symm
       _ ≤ K₁ := h1
 
 theorem mem_cComp_of_le_sup {X X' L Y : Subgroup G} (hLc : L ∈ cComp X)
@@ -69,7 +56,7 @@ theorem mem_cComp_of_le_sup {X X' L Y : Subgroup G} (hLc : L ∈ cComp X)
   have hYne : Y ≠ ⊥ := by
     rintro rfl
     rw [bot_sup_eq] at hLY
-    exact ne_bot_of_mem_cComp hLc (eq_bot_of_commutator_eq_self_of_isPGroup_two
+    exact ne_bot_of_mem_cComp hLc (eq_bot_of_perfect_two
       (perfect_of_mem_cComp hLc) (hO2.to_le hLY))
   refine ⟨hYne, hYp, hYsub, fun K hKY hKne hKp hKsub => ?_⟩
   have hKY' : IsSubnormal K Y := A3.subnormal_of_le_of_le hKsub hKY.le (A3.subnormal_le hYsub)
@@ -84,7 +71,7 @@ theorem mem_cComp_of_le_sup {X X' L Y : Subgroup G} (hLc : L ∈ cComp X)
     rw [eq_top_iff]
     rintro z -
     obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) z
-    obtain ⟨y, hy, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hYO).mp (hLY hl)
+    obtain ⟨y, hy, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hYO).mp (hLY hl)
     have hyL : y ∈ L := hYL hy
     have hoL : o ∈ L := pCoreOf_le 2 L ho
     refine ⟨⟨y, hyL⟩, hy, ?_⟩
@@ -98,7 +85,7 @@ theorem mem_cComp_of_le_sup {X X' L Y : Subgroup G} (hLc : L ∈ cComp X)
   have hsubQ : IsSubnormal ((K.subgroupOf L).map π) ⊤ := by
     have := A3.subnormal_map π hsubL
     rwa [hYtop] at this
-  rcases A3.eq_top_or_le_center_of_subnormal hq (A3.subnormal_top_iff.mp hsubQ) with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq (IsSubnormal.top_iff.mp hsubQ) with htop | hcen
   ·
     have hLK : L ≤ K ⊔ pCoreOf 2 L := by
       intro l hl
@@ -132,7 +119,7 @@ theorem mem_cComp_of_le_sup {X X' L Y : Subgroup G} (hLc : L ∈ cComp X)
       have h1 : π ⟨k, hkL⟩ ∈ (K.subgroupOf L).map π := ⟨⟨k, hkL⟩, hk, rfl⟩
       rw [hKmap, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
       exact (hmem _).mpr h1
-    exact hKne (eq_bot_of_commutator_eq_self_of_isPGroup_two hKp (hO2.to_le hKO))
+    exact hKne (eq_bot_of_perfect_two hKp (hO2.to_le hKO))
 
 theorem le_oTwoUpper_sup_pCoreOf {L B P : Subgroup G} (hLp : ⁅L, L⁆ = L) (hP : IsPGroup 2 ↥P)
     (hPL : P ≤ Subgroup.normalizer (L : Set G)) (hLP : L ≤ Subgroup.normalizer (P : Set G))
@@ -153,12 +140,12 @@ theorem le_oTwoUpper_sup_pCoreOf {L B P : Subgroup G} (hLp : ⁅L, L⁆ = L) (hP
     oTwoUpper_le_sup_of_le_sup (_root_.sup_le h1 le_sup_right) (inf_le_right.trans hYP)
       le_sup_right
   rw [inf_eq_right.mpr inf_le_right] at h2
-  have h3 : oTwoUpper Y ≤ L := oTwoUpper_sup_le hPL hP
+  have h3 : oTwoUpper Y ≤ L := S1567.oTwoUpper_sup_le hPL hP
   set J := oTwoUpper (B ⊓ Y) with hJ
   have hJL : J ≤ L := (oTwoUpper_mono inf_le_right).trans h3
   have hJB : J ≤ B := (oTwoUpper_le _).trans inf_le_left
   have h4 : L ≤ J ⊔ P := calc
-    L = oTwoUpper L := (C2Nine.oTwoUpper_eq_of_perfect hLp).symm
+    L = oTwoUpper L := (A5.oTwoUpper_eq_of_perfect' hLp).symm
     _ ≤ oTwoUpper Y := oTwoUpper_mono le_sup_left
     _ ≤ J ⊔ P := h2
   refine ⟨le_inf hJB hJL, ?_⟩
@@ -183,7 +170,7 @@ theorem le_of_perfect_of_le_sup {Y X W : Subgroup G} (hYp : ⁅Y, Y⁆ = Y) (hWY
     rw [eq_top_iff]
     rintro z -
     obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk'_surjective W' z
-    obtain ⟨x, hx, w, hw, rfl⟩ := (mem_sup_of_le_normalizer hXW').mp (hY hy)
+    obtain ⟨x, hx, w, hw, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hXW').mp (hY hy)
     refine ⟨⟨x, hXY hx⟩, hx, ?_⟩
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     have e : (⟨x, hXY hx⟩ : ↥Y)⁻¹ * ⟨x * w, hy⟩ = ⟨w, hWY hw⟩ := by
@@ -237,7 +224,7 @@ theorem exists_conj_I (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) {
   have hMN : M ≤ Subgroup.normalizer (Mp : Set G) := h.le_normalizer_conjClosure h37 h38 h39
   have hIC : I ≤ Subgroup.normalizer (C : Set G) := fun i hi =>
     le_normalizer_centralizerSection M Mp ⟨h.I_le hi, hMN (h.I_le hi)⟩
-  obtain ⟨i, hi, c, hc, rfl⟩ := (mem_sup_of_le_normalizer hIC).mp hm
+  obtain ⟨i, hi, c, hc, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hIC).mp hm
   refine ⟨i, hi, he.trans (conjugate_mul_eq_of_mem_normalizer ?_)⟩
   exact h.centralizerSection_le_normalizer h37 h39
     ((Subgroup.mem_normalizer_iff.mp (hIC hi) c).mp hc)
@@ -261,7 +248,7 @@ theorem le_perfectCore_sup (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQ
     ((oTwoUpper_le _).trans (inf_le_left.trans hMpM)).trans
       (hMN.trans (normalizer_le_normalizer_pCoreOf 2 Mp))
   have hcov : ∀ l ∈ L, ∃ b ∈ Hp, ∃ q ∈ Q, b * q = l := fun l hl =>
-    (mem_sup_of_le_normalizer hHpQ).mp (hMpeq ▸ hLMp hl)
+    (mem_sup_iff_mul_of_le_normalizer hHpQ).mp (hMpeq ▸ hLMp hl)
   obtain ⟨hJ, hLJ⟩ :=
     L4212.le_oTwoUpper_sup_pCoreOf h.perfect (pCoreOf_isPGroup 2 Mp) hQN hLQ hcov
   have hJLH : oTwoUpper (Hp ⊓ (L ⊔ Q)) ≤ L ⊓ H :=
@@ -275,7 +262,7 @@ theorem le_perfectCore_sup (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQ
     (perfectCore_le _).trans hLHO
   have hWN : L ≤ Subgroup.normalizer (W : Set G) := by
     intro l hl
-    obtain ⟨a, ha, q, hq, rfl⟩ := (mem_sup_of_le_normalizer hLHO).mp (hL1 hl)
+    obtain ⟨a, ha, q, hq, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLHO).mp (hL1 hl)
     refine Subgroup.mul_mem _ ?_ ?_
     ·
       have h1 : a ∈ Subgroup.normalizer (perfectCore (L ⊓ H) : Set G) :=
@@ -285,7 +272,7 @@ theorem le_perfectCore_sup (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQ
       rw [hW, Subgroup.map_sup, h1, h2]
     ·
       refine A4.mem_normalizer_of_conj_mem fun w hw => ?_
-      obtain ⟨x, hx, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hcoreO).mp hw
+      obtain ⟨x, hx, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hcoreO).mp hw
       have hxL : x ∈ L := (perfectCore_le _).trans inf_le_left hx
       have hq1 : x⁻¹ * q * x * q⁻¹ ∈ pCoreOf 2 L := by
         have h1 : x⁻¹ * q * x ∈ pCoreOf 2 L := by
@@ -356,7 +343,7 @@ theorem conjClosure_LH_eq (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQT
       obtain ⟨l', hl', hl'e⟩ := hmem
       replace hl'e : i⁻¹ * l' * i = t * l * t⁻¹ := by simpa [MulAut.conj_apply] using hl'e
       obtain ⟨a, ha, o, ho, rfl⟩ :=
-        (mem_sup_of_le_normalizer hLHO).mp (h.le_perfectCore_sup h37 h38 h39 hIH hl')
+        (mem_sup_iff_mul_of_le_normalizer hLHO).mp (h.le_perfectCore_sup h37 h38 h39 hIH hl')
       have hiHM : i⁻¹ ∈ H ⊓ M := ⟨H.inv_mem (hIH hi), M.inv_mem (h.I_le hi)⟩
       have haM0 : i⁻¹ * a * i ∈ M0 := by
         have := mem_conjClosure hiHM ha
@@ -373,7 +360,7 @@ theorem conjClosure_LH_eq (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQT
       hM0M.trans (hMN.trans (normalizer_le_normalizer_pCoreOf 2 Mp))
     have h1 : Mp ⊓ H ≤ M0 ⊔ (Q ⊓ H) := by
       rintro y ⟨hyMp, hyH⟩
-      obtain ⟨a, ha, q, hq, rfl⟩ := (mem_sup_of_le_normalizer hM0Q).mp (hMp0 hyMp)
+      obtain ⟨a, ha, q, hq, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hM0Q).mp (hMp0 hyMp)
       have hqH : q ∈ H := by
         have := H.mul_mem (H.inv_mem (hM0H ha)) hyH
         simpa using this
@@ -382,7 +369,7 @@ theorem conjClosure_LH_eq (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQT
       le_normalizer_conjClosure LH (H ⊓ M) ⟨hq.2, (pCoreOf_le 2 Mp).trans
         h.toHyp4_2_1.conjClosure_le hq.1⟩
     exact (oTwoUpper_mono h1).trans
-      (L4212.oTwoUpper_sup_le hQHN ((pCoreOf_isPGroup 2 Mp).to_le inf_le_left))
+      (S1567.oTwoUpper_sup_le hQHN ((pCoreOf_isPGroup 2 Mp).to_le inf_le_left))
 
 theorem conjClosure_perfect :
     ⁅conjClosure L T, conjClosure L T⁆ = conjClosure L T := by
@@ -403,16 +390,16 @@ theorem pCoreOf_sup_eq_inf :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Mp := conjClosure L T with hMp
   set C := centralizerSection M Mp (pCoreOf 2 Mp) with hC
-  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_le h.sylow le_sup_right
+  have hTsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hTMp : T ≤ Subgroup.normalizer (Mp : Set G) := CFSG.Quasithin.le_normalizer_conjClosure L T
   have hO2T : pCoreOf 2 Mp ≤ T := by
-    have hTsyl' : IsSylowTwoOf T (Mp ⊔ T) := isSylowTwoOf_of_le h.sylow le_sup_right
+    have hTsyl' : IsSylowTwoOf T (Mp ⊔ T) := isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
     refine (le_of_normal_of_isSylowTwoOf hTsyl' ((pCoreOf_le 2 Mp).trans le_sup_left) ?_
       (pCoreOf_isPGroup 2 Mp))
     refine Subgroup.normal_subgroupOf_of_le_normalizer ((_root_.sup_le Subgroup.le_normalizer
       hTMp).trans (normalizer_le_normalizer_pCoreOf 2 Mp))
   apply le_antisymm
-  · exact le_inf (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+  · exact le_inf (F53Push.pCoreOf_le_of_sylow hTsyl)
       h.toHyp4_2_1.pCoreOf_sup_le_centralizerSection
   · refine le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right) (_root_.sup_le ?_ ?_)
       (h.sylow.1.to_le inf_le_left)
@@ -460,7 +447,7 @@ theorem lemma_4_2_4 (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hsyl : IsSylowTwoOf R (centralizerSection (H ⊓ M) Hp (pCoreOf 2 Hp)) :=
     (lemma_4_1_4_four h41 hS hI hH hHM).2
   have hRp : IsSylowTwoOf Rp C :=
-    isSylowTwoOf_inf_centralizerSection (isSylowTwoOf_of_le h.sylow
+    isSylowTwoOf_inf_centralizerSection (isSylowTwoOf_of_isSylowTwo h.sylow
       (le_inf h.T_le (CFSG.Quasithin.le_normalizer_conjClosure L T)))
   have hRpN : Mp ≤ Subgroup.normalizer (Rp : Set G) := by
     rw [hRpdef, ← h.pCoreOf_sup_eq_inf]
@@ -472,7 +459,7 @@ theorem lemma_4_2_4 (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     commutator_le_left_of_le_normalizer (hRpN.trans (normalizer_le_normalizer_omegaOneCenterOf _))
   have hVne : V ≠ ⊥ := h.V_ne_bot h36 h37 h39
   have hΩMp : omegaOneCenterOf Rp ≤ Subgroup.normalizer (Mp : Set G) :=
-    (omegaOneCenterOf_le _).trans (inf_le_left.trans (CFSG.Quasithin.le_normalizer_conjClosure L T))
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans (inf_le_left.trans (CFSG.Quasithin.le_normalizer_conjClosure L T))
   have hVeq : V = ⁅V, Mp⁆ :=
     commutator_eq_commutator_commutator_of_perfect h.conjClosure_perfect hΩMp
       (hRpN.trans (normalizer_le_normalizer_omegaOneCenterOf _))
@@ -511,14 +498,14 @@ theorem lemma_4_2_4 (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     exact le_sup_left.trans hle
   have hVO : V ≤ pCoreOf 2 (Hp ⊔ R) := by
     have hRV : R ≤ Subgroup.normalizer (V : Set G) := fun r hr =>
-      mem_normalizer_commutator ((normalizer_le_normalizer_omegaOneCenterOf Rp)
+      mem_normalizer_commutator' ((normalizer_le_normalizer_omegaOneCenterOf Rp)
         (Subgroup.le_normalizer (hRRp hr))) ((CFSG.Quasithin.le_normalizer_conjClosure L T)
           ((inf_le_left : Rp ≤ T) (hRRp hr)))
     have hHpV : Hp ≤ Subgroup.normalizer (V : Set G) := by
       rw [hVHp]
       exact Subgroup.normalizer_commutator_ge_right _ _
     refine le_pCoreOf_of_le_normalizer 2 (hVle0.trans le_sup_left) (_root_.sup_le ?_ hRV)
-      (h.sylow.1.to_le (hVle.trans ((omegaOneCenterOf_le Rp).trans inf_le_left)))
+      (h.sylow.1.to_le (hVle.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le Rp).trans inf_le_left)))
     exact hHpV
   refine
     { sqtk := sqtkGroup_of_pCoreOf_ne_bot h.qtke h.simple h.nonabelian hH.2

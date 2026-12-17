@@ -16,10 +16,6 @@ section Involution
 
 variable {K : Type} [Field K] [CharP K 2] (σ : K ≃+* K)
 
-theorem matrix_add_self {n : ℕ} (A : Matrix (Fin n) (Fin n) K) : A + A = 0 := by
-  ext i j
-  simp [CharTwo.add_self_eq_zero]
-
 theorem conjTr_add_one_of_unitary_involution {n : ℕ} {z : Matrix (Fin n) (Fin n) K}
     (hzu : conjTr σ z * z = 1) (hz2 : z * z = 1) :
     conjTr σ (z + 1) = z + 1 ∧ (z + 1) * (z + 1) = 0 := by
@@ -27,14 +23,14 @@ theorem conjTr_add_one_of_unitary_involution {n : ℕ} {z : Matrix (Fin n) (Fin 
     have e : (z + 1) * (z + 1) = (z + z) + (1 + 1) := by
       rw [add_mul, mul_add, mul_add, hz2, one_mul, mul_one, mul_one]
       abel
-    rw [e, matrix_add_self, matrix_add_self, add_zero]
+    rw [e, ASVolI.burnsideF4f_add_self_matrix, ASVolI.burnsideF4f_add_self_matrix, add_zero]
   have h1 : conjTr σ (z + 1) * (z + 1) + conjTr σ (z + 1) + (z + 1) = 0 := by
     have e : conjTr σ (z + 1) * (z + 1) + conjTr σ (z + 1) + (z + 1) =
         (conjTr σ z + conjTr σ z) + (z + z) + ((1 + 1) + (1 + 1)) := by
       rw [conjTr_add, conjTr_one, add_mul, mul_add, mul_add, hzu, mul_one, one_mul, one_mul]
       abel
     rw [e]
-    simp only [matrix_add_self, add_zero]
+    simp only [ASVolI.burnsideF4f_add_self_matrix, add_zero]
   have h2 : conjTr σ (z + 1) * (z + 1) = 0 := by
     have h := congrArg (· * (z + 1)) h1
     simp only [add_mul, zero_mul, Matrix.mul_assoc, hN2, Matrix.mul_zero, zero_add,
@@ -44,7 +40,7 @@ theorem conjTr_add_one_of_unitary_involution {n : ℕ} {z : Matrix (Fin n) (Fin 
   rw [h2, zero_add] at h1
   calc conjTr σ (z + 1) = conjTr σ (z + 1) + (conjTr σ (z + 1) + (z + 1)) := by
         rw [h1, add_zero]
-    _ = z + 1 := by rw [← add_assoc, matrix_add_self, zero_add]
+    _ = z + 1 := by rw [← add_assoc, ASVolI.burnsideF4f_add_self_matrix, zero_add]
 
 end Involution
 
@@ -122,7 +118,7 @@ theorem eq_one_of_commute_conj_diagonal {d e : Fin 3 → K} (hde : ∀ i, d i * 
     (hc : z * (diagonal d * z * diagonal e) = (diagonal d * z * diagonal e) * z) : z = 1 := by
   obtain ⟨hNh, hN2⟩ := conjTr_add_one_of_unitary_involution σ hzu hz2
   set N := z + 1 with hNdef
-  have hz : z = N + 1 := by rw [hNdef, add_assoc, matrix_add_self, add_zero]
+  have hz : z = N + 1 := by rw [hNdef, add_assoc, ASVolI.burnsideF4f_add_self_matrix, add_zero]
   have hDE : diagonal d * diagonal e = 1 := by
     rw [diagonal_mul_diagonal, ← diagonal_one]
     exact congrArg diagonal (funext hde)

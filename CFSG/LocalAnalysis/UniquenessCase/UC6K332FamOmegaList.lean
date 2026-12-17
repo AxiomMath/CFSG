@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K332WreathFrame
 import CFSG.LocalAnalysis.UniquenessCase.UC6K332FamSp6
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePOmegaFrameData
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -63,7 +64,7 @@ theorem listRow_statedProj_omegaOdd_three {K : Type} [Field K] [Finite K] (h2 : 
   have hdim : finrank K (Fin 3 ⊕ Fin 3 ⊕ Unit → K) = 2 * 3 + 1 := by
     rw [Module.finrank_fintype_fun_eq_card]
     simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
-  have he : weirE 3 K = 1 ∨ weirE 3 K = 2 := orderOf_natCast_mod_three hpK
+  have he : weirE 3 K = 1 ∨ weirE 3 K = 2 := orderOf_natCast_three hpK
   have hfr : OmegaFrameData (quadOdd 3 K) 3 (weirA 3 K) 3 (Fintype.card K : ℤ) := by
     rcases he with h | h
     · exact omegaFrameData_split_odd hpK hc2 hQ hdim (r := 3) (by omega)
@@ -82,7 +83,7 @@ theorem listRow_statedProj_omegaMinus_four {K : Type} [Field K] [Finite K] {b c 
   have hdim : finrank K (Fin (4 - 1) ⊕ Fin (4 - 1) ⊕ Fin 2 → K) = 2 * 4 :=
     finrank_quadMinus_space (by omega)
   have hnp : ¬ IsPlusType (quadMinus 4 K b c) := not_isPlusType_quadMinus (by omega) hirr
-  have he : weirE 3 K = 1 ∨ weirE 3 K = 2 := orderOf_natCast_mod_three hpK
+  have he : weirE 3 K = 1 ∨ weirE 3 K = 2 := orderOf_natCast_three hpK
   obtain ⟨k, hk3, hk4, hcard, hts, hta⟩ :=
     even_dim_params (by decide) hpK le_rfl hdim hQ (ε := -1) (Or.inr ⟨rfl, hnp⟩)
   obtain rfl : k = 3 := by
@@ -108,7 +109,7 @@ theorem listRow_pomegaOdd7 (S : Type) [Group S] [Finite S] (p f : ℕ)
     (((Nat.coprime_primes Nat.prime_three hadm.1).2 hp3.symm).pow_right f)
   exact CFSG.RankThree.PartTwo.Sec4.RonanK432.ListRow.of_mulEquiv e.symm
     (listRow_statedProj_omegaOdd_three
-      (CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hadm.1 hadm.2.2.2 hK) hK3)
+      (two_ne_zero_of_card_eq hadm.1 hadm.2.2.2 hK) hK3)
 
 theorem listRow_pomegaMinus8 (S : Type) [Group S] [Finite S] (p f : ℕ)
     (h : LieModel S .POmegaMinus 4 p f) (hp3 : p ≠ 3) : ListRow S := by

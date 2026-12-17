@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeAdic
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueThreeSylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_exceptional (hext : D.CharacterExtend) (htriv : D.CharacterTrivia
 
 theorem t_pow_conj_mod {u : G} (hu : u ∈ D.C) (j r : ℕ) :
     D.t ^ (3 * j + r) * u * (D.t ^ (3 * j + r))⁻¹ = D.t ^ r * u * (D.t ^ r)⁻¹ := by
-  rw [pow_add, conj_mul_eq, pow_mul]
+  rw [pow_add, conj_frob_eq, pow_mul]
   exact D.C_conj (D.C.pow_mem D.t_cube_mem_C j)
     (D.conj_mem_C (pow_mem D.t_mem_normalizer_T r) hu)
 
@@ -53,7 +54,7 @@ theorem tThree_pow_conj_C {u : G} (hu : u ∈ D.C) (n : ℕ) :
   induction n generalizing u with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ', pow_succ', conj_mul_eq, conj_mul_eq, ih hu,
+    rw [pow_succ', pow_succ', conj_frob_eq, conj_frob_eq, ih hu,
       D.tThree_conj_C (D.conj_mem_C (pow_mem D.t_mem_normalizer_T n) hu)]
 
 @[expose] def QT : Subgroup G where
@@ -310,7 +311,7 @@ theorem t_conj_Z {z : G} (hz : z ∈ E.Z) : D.t * z * D.t⁻¹ = z :=
   (E.mem_Z_iff (E.Z_le_P hz)).mp hz
 
 theorem t_comm_Z {z : G} (hz : z ∈ E.Z) : D.t * z = z * D.t :=
-  comm_of_conj_eq (E.t_conj_Z hz)
+  commute_of_conj_eq (E.t_conj_Z hz)
 
 theorem cube_mem_Z {u : G} (hu : u ∈ D.primaryPart 3) : u ^ 3 ∈ E.Z := by
   obtain ⟨a, b, rfl⟩ := E.exists_coord hu
@@ -331,7 +332,7 @@ theorem mem_Z_of_t_pow_fix {u : G} (hu : u ∈ D.primaryPart 3) {m : ℕ} (hm : 
     have h3 : D.t ^ 3 * u * (D.t ^ 3)⁻¹ = u := D.C_conj D.t_cube_mem_C huC
     calc D.t * u * D.t⁻¹ = D.t * (D.t ^ 2 * u * (D.t ^ 2)⁻¹) * D.t⁻¹ := by rw [hfix]
       _ = D.t ^ 3 * u * (D.t ^ 3)⁻¹ := by
-          rw [show (3 : ℕ) = 1 + 2 by norm_num, pow_add, pow_one, conj_mul_eq]
+          rw [show (3 : ℕ) = 1 + 2 by norm_num, pow_add, pow_one, conj_frob_eq]
       _ = u := h3
 
 theorem tThree_conj_Z {z : G} (hz : z ∈ E.Z) : D.tThree * z * D.tThree⁻¹ = z := by
@@ -339,7 +340,7 @@ theorem tThree_conj_Z {z : G} (hz : z ∈ E.Z) : D.tThree * z * D.tThree⁻¹ = 
 
 theorem tThree_zpow_comm_Z {z : G} (hz : z ∈ E.Z) (i : ℤ) :
     D.tThree ^ i * z = z * D.tThree ^ i :=
-  (Commute.zpow_left (comm_of_conj_eq (E.tThree_conj_Z hz) : Commute D.tThree z) i).eq
+  (Commute.zpow_left (commute_of_conj_eq (E.tThree_conj_Z hz) : Commute D.tThree z) i).eq
 
 theorem Z_comm_QT {z : G} (hz : z ∈ E.Z) {g : G} (hg : g ∈ D.QT) : g * z = z * g := by
   obtain ⟨u, hu, i, rfl⟩ := hg
@@ -369,7 +370,7 @@ theorem conj_fix_iff {v : G} (hv : v ∈ D.QT) (hvP : v ∉ D.primaryPart 3) {p 
   have hτp : D.tThree ^ i * p * (D.tThree ^ i)⁻¹ ∈ D.C :=
     D.conj_mem_C (zpow_mem D.tThree_mem_normalizer_T i) (D.primaryPart_le_C 3 hp)
   have e : u * D.tThree ^ i * p * (u * D.tThree ^ i)⁻¹ = D.tThree ^ i * p * (D.tThree ^ i)⁻¹ := by
-    rw [conj_mul_eq]
+    rw [conj_frob_eq]
     exact D.C_conj (D.primaryPart_le_C 3 hu) hτp
   rw [e]
   constructor

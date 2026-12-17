@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4Model
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -60,13 +61,6 @@ theorem mem_sup₃_iff_of_commute {G : Type*} [Group G] {A B C : Subgroup G}
   · rintro ⟨a, ha, b, hb, c, hc, rfl⟩
     exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha))
       (Subgroup.mem_sup_left (Subgroup.mem_sup_right hb))) (Subgroup.mem_sup_right hc)
-
-theorem mul_comm_rotate {G : Type*} [Group G] {x0 x1 x2 : G} (h01 : Commute x0 x1)
-    (h02 : Commute x0 x2) : x1 * x2 * x0 = x0 * x1 * x2 :=
-  calc x1 * x2 * x0 = x1 * (x2 * x0) := mul_assoc _ _ _
-    _ = x1 * (x0 * x2) := by rw [h02.eq]
-    _ = (x1 * x0) * x2 := (mul_assoc _ _ _).symm
-    _ = (x0 * x1) * x2 := by rw [h01.eq]
 
 end Generic
 

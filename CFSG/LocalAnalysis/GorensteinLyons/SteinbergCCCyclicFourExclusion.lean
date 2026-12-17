@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticCentralProduct
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLOrderFourCompression
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -84,7 +86,7 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     rintro rfl
     simp at hz
   have hpair : ∀ x : Q, x ∈ zpowers z → x = 1 ∨ x = z := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz hx
+    ProperTwoGeneratedCore.involution_zpowers_elements hz hx
   have hzZ : z ∈ center Q := by
     rw [mem_center_iff]
     intro g
@@ -298,7 +300,7 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     by_cases hsub : fixSub (Te ^ 2) ≤ fixSub Te
     · have := Submodule.finrank_mono hsub
       omega
-    · obtain ⟨v₀, hv₀2, hv₀1⟩ := IsConcreteLE.not_le_iff_exists.mp hsub
+    · obtain ⟨v₀, hv₀2, hv₀1⟩ := not_le_iff_exists_mem_notMem.mp hsub
       have hv₀ne : v₀ ≠ 0 := fun h => hv₀1 (h ▸ Submodule.zero_mem _)
       have hnfix : ∀ y : Q, π y ∈ fixSub (Te ^ 2) → π y ∉ fixSub Te → cj (cj y) = y * z := by
         intro y hy2 hy1
@@ -340,9 +342,9 @@ theorem cyclic_four_normalizer_excludes_order_four_central_quotient_action
     have hTe4 : orderOf Te = 4 := hordTe.trans hT4o
     have hb : b.IsAlt := hC.commForm_isAlt
     have hnd : b.Nondegenerate := hC.commForm_nondegenerate
-    have hTeiso : Te ∈ LinearMap.BilinForm.isometryGroup b :=
-      LinearMap.BilinForm.mem_isometryGroup_iff.mpr fun u v => hbiso u v
-    have hHle : zpowers Te ≤ LinearMap.BilinForm.isometryGroup b := zpowers_le.mpr hTeiso
+    have hTeiso : Te ∈ LinearMap.isometryGroup b :=
+      LinearMap.mem_isometryGroup_iff.mpr fun u v => hbiso u v
+    have hHle : zpowers Te ≤ LinearMap.isometryGroup b := zpowers_le.mpr hTeiso
     have hUfix : ∀ h ∈ zpowers Te, ∀ u ∈ fixSub Te, h u = u := by
       intro h hh u hu
       have hst : zpowers Te ≤ MulAction.stabilizer

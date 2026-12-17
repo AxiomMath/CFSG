@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.SemilinearInvolutions
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ConjugacyClasses
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

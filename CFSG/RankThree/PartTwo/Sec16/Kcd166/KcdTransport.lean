@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Kcd166.ThetaTriple
 public import CFSG.RankThree.PartTwo.Sec16.Kcd166.IOne
 public import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,26 +20,6 @@ section General
 
 variable {G : Type} [Group G]
 
-private theorem commutator_zpowers_le_self {Q : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (Q : Set G)) : ⁅Q, Subgroup.zpowers c⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq y hy
-  have hyN : y ∈ Subgroup.normalizer (Q : Set G) := (Subgroup.zpowers_le.mpr hc) hy
-  have h1 : y * q⁻¹ * y⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hyN q⁻¹).mp (inv_mem hq)
-  rw [commutatorElement_def, show q * y * q⁻¹ * y⁻¹ = q * (y * q⁻¹ * y⁻¹) by group]
-  exact mul_mem hq h1
-
-private theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
-
-private theorem mem_normalizer_inSubgroup_perfectResidual {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer (inSubgroup perfectResidual K : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (perfectResidual ↥K) hg
-
 private theorem commutator_le_inf_centralizer {P : Subgroup G} {b c : G}
     (hcP : c ∈ Subgroup.normalizer (P : Set G)) (hcb : Commute c b) :
     ⁅P ⊓ Subgroup.centralizer ({b} : Set G), Subgroup.zpowers c⁆ ≤
@@ -45,28 +27,6 @@ private theorem commutator_le_inf_centralizer {P : Subgroup G} {b c : G}
   refine commutator_zpowers_le_self ?_
   refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hcP, ?_⟩
   exact Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hcb.eq)
-
-private theorem le_normalizer_of_commutator_le {P J : Subgroup G} (h : ⁅P, J⁆ ≤ J) :
-    P ≤ Subgroup.normalizer (J : Set G) := by
-  have key : ∀ y ∈ P, ∀ j ∈ J, y * j * y⁻¹ ∈ J := by
-    intro y hy j hj
-    have h1 : ⁅y, j⁆ ∈ J := h (Subgroup.commutator_mem_commutator hy hj)
-    rw [show y * j * y⁻¹ = ⁅y, j⁆ * j by rw [commutatorElement_def]; group]
-    exact mul_mem h1 hj
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro j
-  refine ⟨key x hx j, fun hj => ?_⟩
-  have := key x⁻¹ (inv_mem hx) _ hj
-  simpa [mul_assoc] using this
-
-private theorem mem_normalizer_subgroupOf {X U : Subgroup G} {g : G} (hgX : g ∈ X)
-    (hg : g ∈ Subgroup.normalizer (U : Set G)) :
-    (⟨g, hgX⟩ : ↥X) ∈ Subgroup.normalizer ((U.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp hg (x : G)
 
 end General
 
@@ -132,16 +92,16 @@ theorem exists_iOne_at (h : Sec17Std G A c L Y₀)
     congr 1
     simp [MulAut.conj_apply, hdcomm.eq]
   have hdNU : d ∈ Subgroup.normalizer (U : Set G) :=
-    mem_normalizer_commutator (Subgroup.inf_normalizer_le_normalizer_inf ⟨hAP hdA, hdNb⟩) hdNc
+    mem_normalizer_commutator_of_mem (Subgroup.inf_normalizer_le_normalizer_inf ⟨hAP hdA, hdNb⟩) hdNc
   have hdNI : d ∈ Subgroup.normalizer (I : Set G) :=
-    mem_normalizer_inSubgroup_perfectResidual
+    Kd166.mem_normalizer_inSubgroup_perfectResidual'
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨hAJ hdA, hdNb⟩)
   have hPJn : P ≤ Subgroup.normalizer (J : Set G) :=
-    le_normalizer_of_commutator_le (hPJ.trans (Subgroup.map_subtype_le _))
+    late_le_normalizer_of_comm_le (hPJ.trans (Subgroup.map_subtype_le _))
   have hUNI : ∀ u ∈ U, u ∈ Subgroup.normalizer (I : Set G) := by
     intro u hu
     have hu' := hUPb hu
-    refine mem_normalizer_inSubgroup_perfectResidual
+    refine Kd166.mem_normalizer_inSubgroup_perfectResidual'
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨hPJn hu'.1, ?_⟩)
     exact Subgroup.le_normalizer hu'.2
   set U' := U.subgroupOf X with hU'
@@ -157,11 +117,11 @@ theorem exists_iOne_at (h : Sec17Std G A c L Y₀)
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, hU'map, MonoidHom.map_zpowers]
     exact hUidem
-  have hdU' : d' ∈ Subgroup.normalizer (U' : Set ↥X) := mem_normalizer_subgroupOf hdX hdNU
-  have hdI' : d' ∈ Subgroup.normalizer (I' : Set ↥X) := mem_normalizer_subgroupOf hdX hdNI
+  have hdU' : d' ∈ Subgroup.normalizer (U' : Set ↥X) := mem_normalizer_subgroupOf' hdX hdNU
+  have hdI' : d' ∈ Subgroup.normalizer (I' : Set ↥X) := mem_normalizer_subgroupOf' hdX hdNI
   have hUI' : U' ≤ Subgroup.normalizer (I' : Set ↥X) := by
     intro x hx
-    have := mem_normalizer_subgroupOf x.2 (hUNI x (Subgroup.mem_subgroupOf.mp hx))
+    have := mem_normalizer_subgroupOf' x.2 (hUNI x (Subgroup.mem_subgroupOf.mp hx))
     simpa using this
   have hIA5' : Nonempty (↥I' ⧸ CFSG.pCore 2 ↥I' ≃* alternatingGroup (Fin 5)) := by
     obtain ⟨e⟩ := hIA5
@@ -179,7 +139,7 @@ theorem exists_iOne_at (h : Sec17Std G A c L Y₀)
     rw [QuotientGroup.ker_mk']
     exact hUD'
   obtain ⟨I₁, -, hI₁p, hI₁d, hI₁U, hI₁2, hI₁A5⟩ :=
-    exists_iOne (QuotientGroup.mk' θ') hT hkerS hd3 hdZ hIA5' hdI' hp (by omega) hUp'
+    exists_iOne_core (QuotientGroup.mk' θ') hT hkerS hd3 hdZ hIA5' hdI' hp (by omega) hUp'
       hUker hUI' hdU'
   refine ⟨hUp', hUD', hUd', I₁, hI₁p, hI₁d, ?_, ?_, hI₁A5⟩
   · intro u hu

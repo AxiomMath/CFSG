@@ -306,10 +306,6 @@ theorem card_Usp [Finite K] : Nat.card (Usp K) = Nat.card K ^ 4 := by
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, Nat.card_prod, Nat.card_prod]
   ring
 
-theorem card_sp_four [Finite K] :
-    Nat.card (StatedSp 2 K) = Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) :=
-  CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two K
-
 theorem isPGroup_Usp [Finite K] {p f : ℕ} [Fact p.Prime] (hK : Nat.card K = p ^ f) :
     IsPGroup p (Usp K) := by
   apply IsPGroup.of_card (n := 4 * f)
@@ -320,7 +316,7 @@ theorem not_dvd_index_Usp [Finite K] {p f : ℕ} [hp : Fact p.Prime] (hK : Nat.c
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   have h1 : (Usp K).index = (Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1) := by
     have h := (Usp K).card_mul_index
-    rw [card_Usp, card_sp_four] at h
+    rw [card_Usp, Quasithin.SmithC27.card_statedSp_two'] at h
     exact Nat.eq_of_mul_eq_mul_left (pow_pos (by omega) 4) h
   have hpq : p ∣ Nat.card K := by
     rw [hK]
@@ -341,3 +337,25 @@ theorem not_dvd_index_Usp [Finite K] {p f : ℕ} [hp : Fact p.Prime] (hK : Nat.c
 end Subgroups
 
 end CFSG.ClassicalInvolution.ModelFacts.OddCover
+
+end
+
+namespace CFSG.Quasithin.Vol2.KGNat
+open CFSG.Open
+open Matrix
+open CFSG.ClassicalInvolution.ModelFacts.OddCover
+variable {K : Type} [Field K]
+
+public theorem nSp_mem_Usp (r : K) : nSp r ∈ Usp K := ⟨0, 0, 0, r, by rw [qSp_zero, one_mul]⟩
+
+end CFSG.Quasithin.Vol2.KGNat
+
+namespace CFSG.Quasithin.Vol2.KGNat
+open CFSG.Open
+open Matrix
+open CFSG.ClassicalInvolution.ModelFacts.OddCover
+variable {K : Type} [Field K]
+
+public theorem qSp_mem_Usp (x y z : K) : qSp x y z ∈ Usp K := ⟨x, y, z, 0, by rw [nSp_zero, mul_one]⟩
+
+end CFSG.Quasithin.Vol2.KGNat

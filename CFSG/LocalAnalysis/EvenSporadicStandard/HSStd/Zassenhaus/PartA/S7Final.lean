@@ -55,7 +55,7 @@ theorem s7
   have hn : ∀ x ∈ centralizer (a.F₀ : Set G), ∀ e ∈ E'.map a.s7_N₁.subtype,
       x * e * x⁻¹ ∈ E'.map a.s7_N₁.subtype := fun x hx e he =>
     s7tg_conj_mem_map a.s7_N₁ E' (PA5.s7_cent_F₀_le_N₁ hb a.toPA5 hx) he
-  have hO := s7tg_oddCore_bot (PA5.s7_simple hb) hb.t_ord
+  have hO := asm_oddCore_eq_bot (PA5.s7_simple hb) hb.t_ord
   have hlayer := le_componentLayer_of_balance (h15.sec hG) hb.setting.1.kProper hO a.ub a.F₀
     (a.toPA5.s7_F₀_isPGroup hb) (a.toPA5.s7_ub_mem_F₀ hb) _ hEperf hEcent hn f' hf' hker'
   obtain ⟨M, hMle, hMperf, ⟨f₁, hf₁, hker₁⟩, hMcomm⟩ :=

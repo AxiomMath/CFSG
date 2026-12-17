@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatScalarsPlusTwo
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -104,19 +105,6 @@ theorem s16e_omc_centralizer_hom_units {W : Type} [CommGroup W] {ι : Type} [Fin
   have h4 := eβ.injective h3
   simpa using h4
 
-private theorem s16e_omc_exists_ne_zero_ne_one {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 4) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  have := Fintype.ofFinite K
-  have h2 : 2 < Fintype.card K := by rw [← Nat.card_eq_fintype_card, h]; norm_num
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.1 h2
-  by_contra hcon
-  have h01 : ∀ x : K, x = 0 ∨ x = 1 := fun x => by
-    by_cases h0 : x = 0
-    · exact Or.inl h0
-    · exact Or.inr (by_contra fun h1 => hcon ⟨x, h0, h1⟩)
-  rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl <;> rcases h01 c with rfl | rfl <;>
-    simp_all
-
 theorem s16e_omc_centralizer_embeds_units {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     (h : NatOmegaPlus H (⊤ : Subgroup W) ⊥ 4 2) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 4 ∧
@@ -124,6 +112,6 @@ theorem s16e_omc_centralizer_embeds_units {W : Type} [CommGroup W] {H : Subgroup
   obtain ⟨-, K, hKf, hKfin, hK, π, hπ⟩ := h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   exact ⟨K, hKf, hKfin, hK4, s16e_omc_centralizer_hom_units
-    (addCommutantScalar_statedOmegaPlus_two (s16e_omc_exists_ne_zero_ne_one hK4)) hπ⟩
+    (addCommutantScalar_statedOmegaPlus_two (exists_ne_zero_one_of_card_four hK4)) hπ⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

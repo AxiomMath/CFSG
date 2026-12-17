@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -97,40 +98,6 @@ theorem r116b_mul_right_step {G : Type*} [Group G] {x u v c1 c2 : G} (hc1 : Comm
     _ = u * (v * x * c2) * c1 := by rw [h2]
     _ = u * v * x * (c2 * c1) := by simp only [mul_assoc]
 
-theorem r116b_cube_aux {G : Type*} [Group G] {u v e : G} (hA : v * u = u * v * e)
-    (hEu : e * u = u * e) (hEv : e * v = v * e) : (u * v) ^ 3 = u ^ 3 * v ^ 3 * e ^ 3 := by
-  have hcEv : Commute e v := hEv
-  have hsq : (u * v) ^ 2 = u ^ 2 * v ^ 2 * e := by
-    calc (u * v) ^ 2 = u * (v * u) * v := by simp only [pow_two, mul_assoc]
-      _ = u * (u * v * e) * v := by rw [hA]
-      _ = u * u * v * (e * v) := by simp only [mul_assoc]
-      _ = u * u * v * (v * e) := by rw [hEv]
-      _ = u ^ 2 * v ^ 2 * e := by simp only [pow_two, mul_assoc]
-  have hv2u : v ^ 2 * u = u * v ^ 2 * e ^ 2 := by
-    calc v ^ 2 * u = v * (v * u) := by simp only [pow_two, mul_assoc]
-      _ = v * (u * v * e) := by rw [hA]
-      _ = v * u * v * e := by simp only [mul_assoc]
-      _ = u * v * e * v * e := by rw [hA]
-      _ = u * v * (e * v) * e := by simp only [mul_assoc]
-      _ = u * v * (v * e) * e := by rw [hEv]
-      _ = u * v ^ 2 * e ^ 2 := by simp only [pow_two, mul_assoc]
-  have hevu : e * (u * v) = u * v * e := by
-    calc e * (u * v) = e * u * v := by rw [mul_assoc]
-      _ = u * e * v := by rw [hEu]
-      _ = u * (e * v) := by rw [mul_assoc]
-      _ = u * (v * e) := by rw [hEv]
-      _ = u * v * e := by rw [mul_assoc]
-  have hEv2 : e ^ 2 * v = v * e ^ 2 := (hcEv.pow_left 2).eq
-  have hcube2 : (u * v) ^ 3 = (u * v) ^ 2 * (u * v) := pow_succ (u * v) 2
-  rw [hcube2, hsq]
-  calc u ^ 2 * v ^ 2 * e * (u * v) = u ^ 2 * v ^ 2 * (e * (u * v)) := by simp only [mul_assoc]
-    _ = u ^ 2 * v ^ 2 * (u * v * e) := by rw [hevu]
-    _ = u ^ 2 * (v ^ 2 * u) * v * e := by simp only [mul_assoc]
-    _ = u ^ 2 * (u * v ^ 2 * e ^ 2) * v * e := by rw [hv2u]
-    _ = u ^ 3 * v ^ 2 * (e ^ 2 * v) * e := by group
-    _ = u ^ 3 * v ^ 2 * (v * e ^ 2) * e := by rw [hEv2]
-    _ = u ^ 3 * v ^ 3 * e ^ 3 := by group
-
 theorem r116b_cube {G : Type*} [Group G] {u v c : G} (hcu : Commute c u) (hcv : Commute c v)
     (h : u * v = v * u * c) : (u * v) ^ 3 = u ^ 3 * v ^ 3 * (c ^ 3)⁻¹ := by
   have hA : v * u = u * v * c⁻¹ := by
@@ -138,7 +105,7 @@ theorem r116b_cube {G : Type*} [Group G] {u v c : G} (hcu : Commute c u) (hcv : 
     group
   have hEu : c⁻¹ * u = u * c⁻¹ := hcu.inv_left.eq
   have hEv : c⁻¹ * v = v * c⁻¹ := hcv.inv_left.eq
-  rw [r116b_cube_aux hA hEu hEv, inv_pow]
+  rw [mul_pow_three_of_comm hA hEu hEv, inv_pow]
 
 theorem isPGroup_closure_heisenberg {G : Type*} [Group G] [Finite G] {d P z : G}
     (hd : d ^ 3 = 1) (hP : P ^ 3 = 1) (hz : z ^ 3 = 1)

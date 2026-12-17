@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixN
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSixNThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFourteenSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem Hyp146N.commutator_pCoreOf_eq (h : Hyp146N N T A r) :
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
     (le_sup_left : A ≤ A ⊔ T).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (A ⊔ T))
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hNH : N ≤ Subgroup.normalizer (H : Set G) :=
     UC22.uc22p22v_le_normalizer_conjClosure N A
   have hXH : ⁅X, A⁆ ≤ H := by
@@ -38,7 +40,7 @@ theorem Hyp146N.commutator_pCoreOf_eq (h : Hyp146N N T A r) :
       (Subgroup.le_normalizer_iff.mp hNH) x hxN a haH
     exact H.mul_mem hconj (H.inv_mem haH)
   have hXinf : ⁅X, A⁆ ≤ X ⊓ H :=
-    le_inf (CFSG.HardMathSupport.Solomon.Coordinator.Generation228.comm_le_of_le_normalizer
+    le_inf (comm_le_of_le_normalizer
       hAX) hXH
   have hnot : ¬ r ∣ Nat.card X := by
     obtain ⟨k, hk⟩ := hX2.exists_card_eq
@@ -98,7 +100,7 @@ theorem Hyp146N.commutator_inf_le_OInf (h : Hyp146N N T A r)
   have hS2 : IsPGroup 2 S :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (A ⊔ T)).to_le inf_le_left
   have hSH : S ≤ H := inf_le_right
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
     (le_sup_left : A ≤ A ⊔ T).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (A ⊔ T))
@@ -110,9 +112,9 @@ theorem Hyp146N.commutator_inf_le_OInf (h : Hyp146N N T A r)
     (hS2.comap_subtype (K := H)).map f
   have hnorm : barIn H A ≤
       Subgroup.normalizer (barIn H S : Set (UC22.BarInf H)) := by
-    exact CFSG.GroupTheory.map_subgroupOf_le_normalizer (M := H) f hAS
+    exact Quasithin.J4L4.map_le_normalizer_map (H := H) f hAS
   have hbar : ((⁅S, A⁆).subgroupOf H).map f = ⊥ := by
-    rw [← CFSG.GroupTheory.commutator_subgroupOf_eq hSH hAH, Subgroup.map_commutator]
+    rw [← qd46_commutator_subgroupOf hSH hAH, Subgroup.map_commutator]
     change ⁅barIn H S, barIn H A⁆ = ⊥
     exact hC (barIn H S) hQS hnorm
   have hle : (⁅S, A⁆).subgroupOf H ≤ f.ker :=
@@ -141,7 +143,7 @@ theorem Hyp146N.commutator_inf_le_pCoreOf_OInf (h : Hyp146N N T A r)
   have hX2 : IsPGroup 2 X := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (A ⊔ T)
   have hS2 : IsPGroup 2 S := hX2.to_le inf_le_left
   have hSH : S ≤ H := inf_le_right
-  have hAH : A ≤ H := UC22.uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := UC22.InS3.Campbell340.le_conjClosure_self N A
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
     (le_sup_left : A ≤ A ⊔ T).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (A ⊔ T))

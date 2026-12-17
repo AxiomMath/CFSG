@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 import CFSG.RankThree.PartTwo.KFacts.K72Omega
 import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
 import CFSG.GroupTheory.MulAutCongr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,7 +44,7 @@ theorem eq_one_of_map_eq_of_pow_prime_projectiveSL {k : Type*} [Field k]
     omega
   have : I.Normal := by
     rw [hI]
-    exact CFSG.RankThree.PartTwo.KFacts.range_conj_normal
+    exact mulAut_conj_range_normal
   have hpow12 : α ^ 12 ∈ I := by
     have h := Subgroup.pow_index_mem I α
     rwa [hInnIndex] at h
@@ -53,7 +55,7 @@ theorem eq_one_of_map_eq_of_pow_prime_projectiveSL {k : Type*} [Field k]
   have hcop12 : Nat.Coprime 12 q :=
     (hcop72.coprime_dvd_right (by norm_num : 12 ∣ 72)).symm
   have hαInn : α ∈ I :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem hcop12 hpow12 hpowq
+    mem_of_pow_mem_of_pow_mem hcop12 hpow12 hpowq
   rw [hI] at hαInn
   obtain ⟨y, rfl⟩ := hαInn
   have hyq : y ^ q = 1 := by
@@ -91,7 +93,7 @@ theorem eq_one_of_map_eq_of_pow_prime {X : Type*} [Group X]
     dsimp [E']
     rw [Subgroup.card_map_of_injective ψ.injective, hE]
   have hα'E' : E'.map α'.toMonoidHom = E' := by
-    have h := CFSG.map_mulAut_congr ψ α E
+    have h := burnsideF411a_map_map_congr ψ α E
     rw [hαE] at h
     simpa [E', α'] using h
   have hα'q : α' ^ q = 1 := by

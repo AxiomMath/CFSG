@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourOneA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -30,7 +33,7 @@ theorem eq_or_inf_eq_bot (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈
   have hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a :=
     commute_of_commV_le ((h.quad A hA).trans hf.le) ((h.quad B hB).trans hf.ge)
   have hcard := h.card_prod A hA B hB (Ne.symm hAB) hcomm
-  rw [fixV_sup, ← hf, inf_idem] at hcard
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, ← hf, inf_idem] at hcard
   have hAeq := h.card_eq A hA
   have hpos : 0 < Nat.card A * Nat.card (fixV A) := Nat.mul_pos Nat.card_pos Nat.card_pos
   have hB1 : Nat.card B = 1 := by
@@ -44,10 +47,10 @@ theorem eq_or_inf_eq_bot (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈
 theorem sup_fixV_eq_top (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈ D) (hB : B ∈ D)
     (hne : A ≠ B) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : fixV A ⊔ fixV B = ⊤ := by
   have hcard := h.card_prod A hA B hB (Ne.symm hne) hcomm
-  rw [fixV_sup] at hcard
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf] at hcard
   have hAeq := h.card_eq A hA
   have hBeq := h.card_eq B hB
-  have hprod := card_sup_mul_card_inf' (X := fixV A) (Y := fixV B) fun x _ y _ => mul_comm x y
+  have hprod := card_sup_mul_card_inf_of_forall_commute (H := fixV A) (K := fixV B) fun x _ y _ => mul_comm x y
   have hb : 0 < Nat.card B := Nat.card_pos
   have hi : 0 < Nat.card ↥(fixV A ⊓ fixV B) := Nat.card_pos
   have h1 : Nat.card (fixV B) = Nat.card A * Nat.card ↥(fixV A ⊓ fixV B) := by
@@ -71,7 +74,7 @@ theorem commV_le_fixV_inf (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A �
 theorem isQuadratic_sup (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈ D) (hB : B ∈ D)
     (hne : A ≠ B) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsQuadratic (A ⊔ B) := by
   show commV (A ⊔ B) ≤ fixV (A ⊔ B)
-  rw [B19.commV_sup, fixV_sup]
+  rw [B19.commV_sup, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   refine sup_le (h.commV_le_fixV_inf hA hB hne hcomm) ?_
   rw [inf_comm]
   exact h.commV_le_fixV_inf hB hA hne.symm fun b hb a ha => (hcomm a ha b hb).symm
@@ -79,7 +82,7 @@ theorem isQuadratic_sup (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈ 
 theorem card_mul_card_inf_fixV (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hB : B ∈ D)
     (hsup : fixV A ⊔ fixV B = ⊤) :
     Nat.card B * Nat.card ↥(fixV A ⊓ fixV B) = Nat.card (fixV A) := by
-  have hprod := card_sup_mul_card_inf' (X := fixV A) (Y := fixV B) fun x _ y _ => mul_comm x y
+  have hprod := card_sup_mul_card_inf_of_forall_commute (H := fixV A) (K := fixV B) fun x _ y _ => mul_comm x y
   rw [hsup, Subgroup.card_top, h.card_eq B hB] at hprod
   have hc : 0 < Nat.card (fixV B) := Nat.card_pos
   refine Nat.eq_of_mul_eq_mul_right hc ?_
@@ -113,10 +116,10 @@ theorem four_seven_count (h : Hyp41 P D) {A₁ A₂ : Subgroup (MulAut V)} (h₁
     rw [hq']
     have e : p * a c = p * c * (a c * c⁻¹) := by comm_group
     rw [e]
-    exact Subgroup.mul_mem_sup ((fixV A₁).mul_mem hp hcmem) (hq₂ (G6.mem_commV_of_mem ha c))
+    exact Subgroup.mul_mem_sup ((fixV A₁).mul_mem hp hcmem) (hq₂ (AGLEmbeddingD2.GN.mem_commV_gen' ha c))
   have e₂ := h.card_mul_card_inf_fixV h₂ hsup₂
   have e₁ := h.card_mul_card_inf_fixV hB hsup
-  rw [show Nat.card ↥(conjSub a A₁) = Nat.card A₁ from Glauberman.card_map_conj a A₁] at e₁
+  rw [show Nat.card ↥(conjSub a A₁) = Nat.card A₁ from LocalAnalysis.GLTheoremA.H1017.card_map_conj a A₁] at e₁
   have hpos₁ : 0 < Nat.card ↥(fixV A₁ ⊓ fixV (conjSub a A₁)) := Nat.card_pos
   have hposA : 0 < Nat.card A₁ := Nat.card_pos
   have hle₁ : Nat.card A₁ ≤ Nat.card A₂ := by
@@ -132,7 +135,7 @@ theorem four_seven_count (h : Hyp41 P D) {A₁ A₂ : Subgroup (MulAut V)} (h₁
       Nat.eq_of_mul_eq_mul_left hposA (e₁.trans e₂.symm)
     have heq := Subgroup.eq_of_le_of_card_ge hincl hii.le
     exact (h.commV_le_fixV_inf h₁ hB hne.symm hc).trans (by rw [← heq]; exact inf_le_right)
-  · rw [fixV_sup] at hle'
+  · rw [RankThree.S4Free.Stell.fixV_sup_eq_inf] at hle'
     have heq : fixV A₁ ⊓ fixV A₂ = fixV A₁ ⊓ fixV (conjSub a A₁) :=
       le_antisymm hincl (le_inf inf_le_left hle')
     have hii : Nat.card ↥(fixV A₁ ⊓ fixV A₂) = Nat.card ↥(fixV A₁ ⊓ fixV (conjSub a A₁)) := by

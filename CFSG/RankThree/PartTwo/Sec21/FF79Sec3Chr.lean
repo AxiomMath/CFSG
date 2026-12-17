@@ -6,19 +6,18 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -110,7 +109,7 @@ omit [Finite G] in
 theorem u_pow_eq_v_pow {i j : ZMod 3} (h : u ^ i.val = v ^ j.val) : i = 0 ∧ j = 0 := by
   have h' : ψ u v (i, -j) = 1 := by
     show u ^ i.val * v ^ (-j).val = 1
-    rw [h, ← pow_val_add K.toCtx.E.b3, add_neg_cancel, ZMod.val_zero, pow_zero]
+    rw [h, ← pow_val_add_eq K.toCtx.E.b3, add_neg_cancel, ZMod.val_zero, pow_zero]
   have := ψ_eq_one K.toCtx.E h'
   exact ⟨(Prod.ext_iff.mp this).1, neg_eq_zero.mp (Prod.ext_iff.mp this).2⟩
 

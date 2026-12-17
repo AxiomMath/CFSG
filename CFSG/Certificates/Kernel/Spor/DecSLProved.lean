@@ -5,6 +5,7 @@ public import CFSG.Sporadic.ONOddCore.LocalAutPayload
 import CFSG.Certificates.Kernel.Spor.DecLinesRead
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 public import Std.Data.DTreeMap.Internal.Balancing
+import CFSG.Init.Data.String.Defs
 
 namespace CFSG.KS.DecSL
 
@@ -161,6 +162,6 @@ public theorem natsOf_ofList_proved {cs : List Char} (h : digitsSLOK cs = true) 
     · rw [h2] at h3
       exact absurd h3 Bool.false_ne_true
     · exact h3
-  exact toNat!_of (toNat_digits hdq (by simpa using hq2))
+  exact KC.YModel.TextSem.toNat!_of (toNat_digits hdq (by simpa using hq2))
 
 end CFSG.KS.DecSL

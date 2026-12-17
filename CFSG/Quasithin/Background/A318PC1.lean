@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Background.A318PHat
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiField
 public import CFSG.RankThree.Asc83Table.Reduction
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -45,27 +50,6 @@ theorem false_of_centralized_pair {X : Type} [Group X] [Finite X] {S : Subgroup 
 section SlPi
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem det_scalar_three (s : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) s) = s ^ 3 :=
-  Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
-
-theorem diagTau_ne_scalar {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (s : Kˣ) :
-    diagTau hτ ≠ GeneralLinearGroup.scalar (Fin 3) s := by
-  intro h
-  have h00 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  have h22 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) h
-  simp [coe_diagTau, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] at h00 h22
-  exact hτ1 (h00.trans h22.symm)
-
-theorem eq_scalar_of_conj_eq_scalar {g D : GL (Fin 3) K} {s : Kˣ}
-    (h : g * D * g⁻¹ = GeneralLinearGroup.scalar (Fin 3) s) :
-    D = GeneralLinearGroup.scalar (Fin 3) s := by
-  have hc := (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar s g).eq
-  calc D = g⁻¹ * (g * D * g⁻¹) * g := by group
-    _ = g⁻¹ * GeneralLinearGroup.scalar (Fin 3) s * g := by rw [h]
-    _ = GeneralLinearGroup.scalar (Fin 3) s := by
-      rw [mul_assoc, ← hc, ← mul_assoc, inv_mul_cancel, one_mul]
 
 theorem exists_E9_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K} (hτ : τ ^ 3 = 1)
     (hτ1 : τ ≠ 1) {g : GL (Fin 3) K} (hg : g ∈ glPi π 3 (p ^ f) K) :
@@ -183,7 +167,7 @@ theorem piCard_mod_three {f₀ : ℕ} (hq : ModThree π (p ^ (3 * f₀))) :
     piCard π (p ^ f₀) % 3 = 1 := by
   have h1 : p ^ (3 * f₀) = (p ^ f₀) ^ 3 := by rw [pow_mul']
   rw [h1] at hq
-  have h2 := pow_three_mod_three (p ^ f₀)
+  have h2 := CFSG.pow_three_mod_three (p ^ f₀)
   cases π
   · change (p ^ f₀) ^ 3 % 3 = 2 at hq
     change (p ^ f₀) ^ 2 % 3 = 1
@@ -193,29 +177,12 @@ theorem piCard_mod_three {f₀ : ℕ} (hq : ModThree π (p ^ (3 * f₀))) :
     change p ^ f₀ % 3 = 1
     omega
 
-theorem pow_eq_self_of_pow_three {c : K} (hc : c ^ 3 = 1) {r : ℕ} (hr : r % 3 = 1) : c ^ r = c := by
-  rw [pow_eq_pow_mod r hc, hr, pow_one]
-
-theorem eq_or_eq_sq_of_pow' {r : ℕ} {φ ψ : K ≃+* K} (hφ : ∀ c, φ c = c ^ r)
-    (hψ : (∀ c, ψ c = c ^ r) ∨ ∀ c, ψ c = c ^ (r ^ 2)) : ψ = φ ∨ ψ = φ ^ 2 := by
-  rcases hψ with h | h
-  · exact Or.inl (RingEquiv.ext fun c => by rw [h, hφ])
-  · refine Or.inr (RingEquiv.ext fun c => ?_)
-    rw [h, ringAut_sq_apply, hφ, hφ, ← pow_mul, pow_two]
-
 theorem frobGL_scalar {ψ : K ≃+* K} {u : Kˣ} (hu : ψ (u : K) = u) :
     frobGL ψ (GeneralLinearGroup.scalar (Fin 3) u) = GeneralLinearGroup.scalar (Fin 3) u := by
   apply Units.ext
   rw [coe_frobGL]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, hu]
-
-theorem frobGL_diagTau {ψ : K ≃+* K} {τ : K} (hτ : τ ^ 3 = 1) (hψτ : ψ τ = τ) :
-    frobGL ψ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_frobGL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_diagTau, hψτ]
 
 variable {X : Type} [Group X] [Finite X] {S : Subgroup X} [hSn : S.Normal]
 
@@ -236,7 +203,7 @@ theorem false_of_field (hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 2) {x : X}
     exact frobGL_scalar hψu
   · apply Subtype.ext
     rw [hxψ, hb, one_mul, inv_one, mul_one]
-    exact frobGL_diagTau hτ hψτ
+    exact LocalAnalysis.RankThreeTheoremC.SL3E27.frobGL_diagTau_eq hτ hψτ
 
 end Field
 
@@ -244,16 +211,6 @@ section Lifts
 
 variable {G : Type} [Group G] {L : Subgroup G} [hLn : L.Normal] {K : Type} [Field K]
   {p f : ℕ} {π : Bool} {e : L ≃* slPi π 3 (p ^ f) K}
-
-theorem isPGLAt_pow {g : G} {y : GL (Fin 3) K} (hy : IsPGLAt e g y) (n : ℕ) :
-    IsPGLAt e (g ^ n) (y ^ n) := by
-  induction n with
-  | zero =>
-    simpa using isPGLAt_of_mem_centralizer e
-      (Subgroup.one_mem _ : (1 : G) ∈ Subgroup.centralizer (L : Set G))
-  | succ n ih =>
-    rw [pow_succ, pow_succ]
-    exact isPGLAt_mul e ih hy
 
 theorem isPGLAt_mul_scalar {g : G} {y z : GL (Fin 3) K} (hy : IsPGLAt e g y)
     (hzs : z ∈ StatedScalars (Fin 3) K) (hzH : z ∈ glPi π 3 (p ^ f) K) :
@@ -270,15 +227,6 @@ end Lifts
 section Diagonal
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem commute_of_coe_diagonal {M N : GL (Fin 3) K} {d₁ d₂ : Fin 3 → K}
-    (hM : (M : Matrix (Fin 3) (Fin 3) K) = diagonal d₁)
-    (hN : (N : Matrix (Fin 3) (Fin 3) K) = diagonal d₂) : M * N = N * M := by
-  apply Units.ext
-  simp only [Units.val_mul, hM, hN, diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
 
 theorem coe_diagonal_mul_scalar {D : GL (Fin 3) K} {d : Fin 3 → K}
     (hD : (D : Matrix (Fin 3) (Fin 3) K) = diagonal d) (s : Kˣ) :
@@ -397,8 +345,8 @@ theorem central_type_iii
     have hψc : ∀ c : K, c ^ 3 = 1 → ψ c = c := by
       intro c hc
       rcases hψ with rfl | rfl
-      · rw [hφ, pow_eq_self_of_pow_three hc hr]
-      · rw [ringAut_sq_apply, hφ, hφ, ← pow_mul, pow_eq_self_of_pow_three hc]
+      · rw [hφ, pow_eq_self_of_cube hc hr]
+      · rw [ringAut_sq_apply, hφ, hφ, ← pow_mul, pow_eq_self_of_cube hc]
         rw [Nat.mul_mod, hr]
     exact false_of_field hX hx hxS hK hq e' hψc he'
   have hxy : IsPGLAt e x y₀ := ⟨hy₀, hy₀s⟩
@@ -410,7 +358,7 @@ theorem central_type_iii
     exact hxS (mem_of_centralizes_of_orderOf_three hS2 hX hx
       (fun s hs => ((Subgroup.mem_centralizer_iff.1 hc s hs).symm)))
   have hy₀3 : y₀ ^ 3 ∈ zPi π 3 (p ^ f) K := by
-    have h1 := isPGLAt_pow hxy 3
+    have h1 := RankThree.PartTwo.Sec4.isPGLAt_pow hxy 3
     rw [hx3] at h1
     have h2 := (isPGLAt_one_iff e h1.1).1 h1
     have hscal : y₀ ^ 3 ∈ StatedScalars (Fin 3) K := by

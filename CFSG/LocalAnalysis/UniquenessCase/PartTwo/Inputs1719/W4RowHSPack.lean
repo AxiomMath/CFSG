@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45ExcHSClass
-public import Certificates.Certificate725004
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowConjInvSound
+import Certificates.Kernel.W4Row.HSE9
+public import Certificates.Data.W4RowHSE9
 
 public section
 
@@ -60,7 +61,7 @@ theorem hs_e9_package :
   obtain ⟨h12, h12P, h12r⟩ := regIn_hsP.word hsE9WH12
   obtain ⟨h21, h21P, h21r⟩ := regIn_hsP.word hsE9WH21
   obtain ⟨h34, h34P, h34r⟩ := regIn_hsP.word hsE9WH34
-  have hc := Certificates.certificate725004
+  have hc := KD.W4E.HSE9.check
   simp only [hsE9Check, Bool.and_eq_true] at hc
   obtain ⟨⟨⟨⟨he9, hc5⟩, hc12⟩, hc21⟩, hc34⟩ := hc
   obtain ⟨hx3, hy3, hxne, hcomm, hnotmem, hm1e, hm2e, hm3e, hb5, hbne⟩ :=

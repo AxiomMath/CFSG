@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapReps
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_sq_of_sign_eq_one {ρ : Perm (Fin 8)} (h2 : ρ * ρ = 1) (hs : si
     cycleType_eq_replicate_two h2
   have hle : Multiset.card ρ.cycleType ≤ 4 := by
     have h := card_support_eq_two_mul_card_cycleType h2
-    have hcard : ρ.support.card ≤ 8 := by simpa using Finset.card_le_univ ρ.support
+    have hcard : ρ.supportFinset.card ≤ 8 := by simpa using Finset.card_le_univ ρ.supportFinset
     omega
   have heven : Even (Multiset.card ρ.cycleType) := by
     have h := hs
@@ -154,9 +155,9 @@ theorem exists_conj_of_sign_neg_one {ρ : Perm (Fin 8)} (h2 : ρ * ρ = 1) (hs :
     rw [hb', u_liftS8_apply_castLE, hfixb]
   set c : Perm (Fin 10) := swap a' 8 * swap b' 9 with hc
   have hcomm1 : swap a' 8 * liftS8 ρ' = liftS8 ρ' * swap a' 8 :=
-    swap_comm_of_fixed hfix_a' (liftS8_apply_eight ρ')
+    swap_mul_comm_of_fix hfix_a' (liftS8_apply_eight ρ')
   have hcomm2 : swap b' 9 * liftS8 ρ' = liftS8 ρ' * swap b' 9 :=
-    swap_comm_of_fixed hfix_b' (liftS8_apply_nine ρ')
+    swap_mul_comm_of_fix hfix_b' (liftS8_apply_nine ρ')
   have hc_comm : c * liftS8 ρ' = liftS8 ρ' * c := by
     calc c * liftS8 ρ' = swap a' 8 * (swap b' 9 * liftS8 ρ') := by rw [hc]; group
       _ = swap a' 8 * (liftS8 ρ' * swap b' 9) := by rw [hcomm2]
@@ -182,17 +183,5 @@ theorem exists_conj_of_sign_neg_one {ρ : Perm (Fin 8)} (h2 : ρ * ρ = 1) (hs :
       = (c * swap a' b' * c⁻¹) * (c * liftS8 ρ' * c⁻¹) := by group
     _ = τ₀ * (c * liftS8 ρ' * c⁻¹) := by rw [hswapconj]
     _ = τ₀ * liftS8 ρ' := by rw [hc_comm]; group
-
-theorem liftS8_swap_zero_one : liftS8 (swap (0 : Fin 8) 1) = swap (0 : Fin 10) 1 := by
-  rw [liftS8_swap]
-  congr 1
-
-theorem liftS8_apply_zero {ρ : Perm (Fin 8)} (h0 : ρ 0 = 0) : liftS8 ρ 0 = 0 := by
-  have h : (0 : Fin 10) = Fin.castLE (by norm_num : 8 ≤ 10) (0 : Fin 8) := Fin.ext rfl
-  rw [h, u_liftS8_apply_castLE, h0]
-
-theorem liftS8_apply_one {ρ : Perm (Fin 8)} (h1 : ρ 1 = 1) : liftS8 ρ 1 = 1 := by
-  have h : (1 : Fin 10) = Fin.castLE (by norm_num : 8 ≤ 10) (1 : Fin 8) := Fin.ext rfl
-  rw [h, u_liftS8_apply_castLE, h1]
 
 end CFSG.OddStandard.AltStdSec.SwapPartner

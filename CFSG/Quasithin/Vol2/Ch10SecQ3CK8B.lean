@@ -79,7 +79,7 @@ theorem not_sl2 (hN : Nat.card ↥L = 2520 ∨ Nat.card ↥L = 7560) {n : ℕ}
     (h : BinaryNaturalSL L U Z 2 n) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hc := card_eq_of_nat_realizes1527d hπ
-  rw [card_statedSL_two1527d, hF] at hc
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF] at hc
   exact sl2_ne hN hc.symm
 
 theorem not_sl3 (hN : Nat.card ↥L = 2520 ∨ Nat.card ↥L = 7560) {n : ℕ}
@@ -105,9 +105,9 @@ theorem not_g2 (hN : Nat.card ↥L = 2520 ∨ Nat.card ↥L = 7560) {n : ℕ}
     (h : G2Natural L U Z n) : False := by
   obtain ⟨F, _, _, hF, π, hπ⟩ := h
   have hcard : Nat.card ↥L = Nat.card ↥(CFSG.Open.quasithinG2 F) := by
-    have := FFC.charP_two_of_card_pow hF
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact (Nat.card_congr (Equiv.ofBijective π
-      ⟨FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ, hπ.1⟩)).symm
   rw [card_quasithinG2_1527d hF, hF] at hcard
   exact g2_ne hN hcard.symm
 
@@ -143,9 +143,9 @@ theorem not_surj_sl {d : ℕ} (hd : d = 4 ∨ d = 5) (hN : Nat.card ↥L = 2520 
   · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).mp hk
     have hc := (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ⟩)).symm
     rcases hd with rfl | rfl
-    · rw [card_statedSL_four_zmod1527d] at hc
+    · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at hc
       omega
-    · rw [card_statedSL_five_zmod1527d] at hc
+    · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at hc
       omega
   · have h1 : Nat.card ↥L = 1 := by
       refine Nat.card_eq_one_iff_unique.mpr ⟨⟨fun x y => ?_⟩, ⟨1⟩⟩

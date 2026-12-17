@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1bLemma126
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -105,7 +106,7 @@ theorem centralizes_pCoreOf_of_mem_commutator (hK : quasithinIsQTKECat G) {H U :
   have hV2 : IsPGroup 2 (⁅U, X⁆ : Subgroup G) := fun x =>
     ⟨1, Subtype.ext (by simpa using hU.2 x (hVU x.2))⟩
   have hVX : ⁅⁅U, X⁆, X⁆ = ⁅U, X⁆ := commutator_commutator_eq_of_opResidual hU hXU hX
-  have hVel : IsElemAbelian 2 (⁅U, X⁆ : Subgroup G) := A1b.isElemAbelian_of_le hVU hU
+  have hVel : IsElemAbelian 2 (⁅U, X⁆ : Subgroup G) := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hVU hU
   have hVH : ⁅U, X⁆ ≤ H := hVU.trans hUH
   have hr : CFSG.Open.pRank q (pCoreOf q H) ≤ 2 :=
     (CFSG.SectionRank.pRank_mono hq.one_lt (CFSG.LieType.BorelTits.pCoreOf_le q H)).trans

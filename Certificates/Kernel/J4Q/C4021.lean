@@ -5,6 +5,7 @@ public import Certificates.Kernel.J4Q.CommBase
 public import Certificates.Kernel.J4Q.C4023
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -46,22 +47,16 @@ theorem qRows_enc {u0 u1 : V2} (h0 : u0.wf = true) (h1 : u1.wf = true) :
 
 @[expose] noncomputable def selK (b : Bool) (x : Nat) : Nat := Bool.rec (motive := fun _ => Nat) (nat_lit 0) x b
 
-theorem v2N_zero : v2N V2.zero = 0 := Nat.eq_of_beq_eq_true (by quickRfl)
-
-theorem zero_wf : V2.zero.wf = true := by decide
-
-theorem orB_eq' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem selV_enc (b : Bool) {x : V2} (hx : x.wf = true) :
     (selV b x).wf = true ∧ v2N (selV b x) = selK b (v2N x) := by
   cases b
-  · exact ⟨zero_wf, v2N_zero⟩
+  · exact ⟨CFSG.Sporadic.J4.Native.V2.zero_wf, CFSG.KC.J4Q.v2N_zero⟩
   · exact ⟨hx, rfl⟩
 
 theorem u1s_chk : allR 4 (fun i => Nat.blt (v2N (u1s[i]!)) (Nat.shiftLeft 1 112)) = true := by quickRfl
 
 theorem u1s_wf {i : Nat} (hi : i < 4) : (u1s[i]!).wf = true :=
-  wf_of_lt (lt_of_blt (allR_spec u1s_chk i hi))
+  wf_of_lt (CFSG.lt_of_blt (allR_spec u1s_chk i hi))
 
 @[expose] noncomputable def cmKapK (b0 b1 b2 b3 : Bool) : Nat :=
   Nat.xor (Nat.xor (selK b0 (rowJ rm BK 0)) (selK b1 (rowJ rm BK 1)))
@@ -80,7 +75,7 @@ theorem bf_row (i : Nat) : (bfRows[i]!).wf = true ∧ v2N (bfRows[i]!) = rowJ rm
 
 theorem xor_enc {a b : V2} {x y : Nat} (ha : a.wf = true ∧ v2N a = x) (hb : b.wf = true ∧ v2N b = y) :
     (a.xor b).wf = true ∧ v2N (a.xor b) = Nat.xor x y :=
-  ⟨wf_xor ha.1 hb.1, by rw [v2N_xor, ha.2, hb.2]⟩
+  ⟨V2.xor_wf ha.1 hb.1, by rw [v2N_xor, ha.2, hb.2]⟩
 
 theorem sel_enc (b : Bool) {x : V2} {n : Nat} (h : x.wf = true ∧ v2N x = n) :
     (selV b x).wf = true ∧ v2N (selV b x) = selK b n := by
@@ -116,12 +111,12 @@ theorem jgen_enc (g : Nat) : WfA (jgen g) ∧ encR (jgen g) = cmJgK g := by
   by_cases h0 : g = 0
   · subst h0
     exact rowsA_enc
-  · rw [nbeq_false h0]
+  · rw [CFSG.KC.SlpM.chk_beq_false h0]
     simp only [h0, ↓reduceIte]
     by_cases h1 : g = 1
     · subst h1
       exact rowsB_enc
-    · rw [nbeq_false h1]
+    · rw [CFSG.KC.SlpM.chk_beq_false h1]
       simp only [h1, ↓reduceIte]
       exact base_invs 1
 
@@ -160,11 +155,11 @@ theorem comb_ok (b0 b1 b2 b3 d0 d1 : Bool) :
         (tcomb b0 b1 b2 b3 d0 d1)) 86775571046077562880) idRows = false) := by
   obtain ⟨hlt, e0, e1, e2, e3, e4, e5⟩ := comb_bits b0 b1 b2 b3 d0 d1
   have h := CB.all _ hlt
-  rw [cbK, e0, e1, e2, e3, e4, e5, strictB_eq] at h
+  rw [cbK, e0, e1, e2, e3, e4, e5, CFSG.KC.J4NPV.vj_strictB_eq] at h
   have hT := tcomb_enc b0 b1 b2 b3 d0 d1
   have hX := mul_enc hK (jword_enc (witWords.getD (combIdx b0 b1 b2 b3 d0 d1) [])) hT
   have hP := enc_powFuel hK 128 _ _ 86775571046077562880 hX
-  rw [orB_eq', Bool.or_eq_true] at h
+  rw [orB_eq'', Bool.or_eq_true] at h
   rcases h with h | h
   · left
     rw [eqRows_of hT (id_enc hK)]

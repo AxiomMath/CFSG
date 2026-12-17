@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidMinusSyl
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOCoords
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.LieType.BorelTits
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-
-theorem ne_zero_of_irr (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  rintro rfl
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) c
-  apply hirr r
-  rw [hr]
-  linear_combination r ^ 2 * CharTwo.two_eq_zero (R := K)
-
-omit [Finite K] [CharP K 2] in
-theorem ne_zero_of_irr' (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : c ≠ 0 := by
-  intro h
-  apply hirr 0
-  rw [h]
-  ring
 
 theorem isSimpleGroup_statedOmega_quadMinus_of_two_le {m : ℕ} (hm : 2 ≤ m)
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :

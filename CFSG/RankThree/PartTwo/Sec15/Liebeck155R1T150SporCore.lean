@@ -125,7 +125,7 @@ theorem k150s_goodFor_of_mulEquiv_centralizer (e : S ≃* G') {s : S}
     (h : GoodFor J (Subgroup.centralizer ({e s} : Set G'))) :
     GoodFor J (Subgroup.centralizer ({s} : Set S)) := by
   refine k150s_goodFor_of_map e.toMonoidHom e.injective ?_
-  have hm := RonanK429H.map_centralizer_singleton e.toMonoidHom e.injective s
+  have hm := k329o3f_centralizer_map e.toMonoidHom e.injective s
   rw [MonoidHom.range_eq_top_of_surjective _ e.surjective, inf_top_eq] at hm
   rw [hm]
   exact h
@@ -175,7 +175,7 @@ theorem k150s_noCfg_of_subgroupModel {P : Subgroup G'} (e : S ≃* P)
     · intro hy
       exact ⟨e.symm ⟨y, hy⟩, by simp [f]⟩
   refine k150s_goodFor_of_map f hf ?_
-  rw [RonanK429H.map_centralizer_singleton f hf s, hr]
+  rw [k329o3f_centralizer_map f hf s, hr]
   exact h (f s) (e s).2 (by rw [orderOf_injective f hf s]; exact hs)
 
 theorem k150s_noCfg_of_model (e : S ≃* G') (hZ : Subgroup.center S = ⊥)
@@ -232,7 +232,7 @@ theorem k150s_goodFor_of_isQuasisimple [Nontrivial J] {S : Type} [Group S] {C : 
   refine ⟨fun e => ?_⟩
   have : Nontrivial (P ⧸ N) := e.toEquiv.nontrivial
   have : Nontrivial P := (QuotientGroup.mk'_surjective N).nontrivial
-  rcases Res429.eq_top_or_le_center_of_isSubnormal hC hPs with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hC hPs with htop | hcen
   · have hPeq : P = C := le_antisymm hPC (Subgroup.subgroupOf_eq_top.mp htop)
     subst hPeq
     exact hZ h3

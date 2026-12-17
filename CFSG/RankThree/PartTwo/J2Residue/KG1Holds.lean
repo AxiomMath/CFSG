@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.GroupTheory.SupCommute
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.RankThree.LocalRank.DihedralNormalPrimeComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,19 +17,12 @@ open CFSG CFSG.Blueprint.NativeSporadic
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_inf_centralizer_eq_three {S : Subgroup G} (hS : Sec4.IsHeisThree S) :
-    Nat.card ↥(S ⊓ Subgroup.centralizer (S : Set G)) = 3 := by
-  rw [← CFSG.center_map_subtype_eq_inf_centralizer S,
-    Subgroup.card_map_of_injective S.subtype_injective]
-  exact hS.1.2.2.2
-
 theorem card_zpowers_sup_eq_nine {S : Subgroup G} (hS : Sec4.IsHeisThree S) {s : G}
     (hs : s ∈ S) (hsZ : s ∉ S ⊓ Subgroup.centralizer (S : Set G)) :
     Subgroup.zpowers s ⊔ (S ⊓ Subgroup.centralizer (S : Set G)) ≤ S ∧
       Nat.card ↥(Subgroup.zpowers s ⊔ (S ⊓ Subgroup.centralizer (S : Set G))) = 9 := by
   let Z := S ⊓ Subgroup.centralizer (S : Set G)
-  have hZcard : Nat.card Z = 3 := card_inf_centralizer_eq_three hS
+  have hZcard : Nat.card Z = 3 := Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hS
   have hZle : Z ≤ S := inf_le_left
   have hspow : s ^ 3 = 1 := by
     have h : (⟨s, hs⟩ : ↥S) ^ 3 = 1 := by
@@ -129,26 +124,6 @@ theorem monoidHom_eq_id_or_inv_of_pow_three {A : Type*} [Group A] [IsMulCommutat
       · exact absurd ⟨t, ht1, h'⟩ h
     · exact h'
 
-theorem eq_or_eq_inv_of_mem_zpowers_of_pow_three {H : Type*} [Group H] {a b : H}
-    (ha : a ^ 3 = 1) (hb : b ∈ Subgroup.zpowers a) (hb1 : b ≠ 1) :
-    b = a ∨ b = a⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hz : a ^ (3 : ℤ) = 1 := by simpa using ha
-  have hk' : a ^ (k % 3) = b := by rw [← zpow_eq_zpow_emod k hz]; exact hk
-  have hlt : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  have hge : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  interval_cases h : k % 3
-  · exfalso; apply hb1; rw [← hk', zpow_zero]
-  · left; rw [← hk', zpow_one]
-  · right
-    rw [← hk', zpow_two]
-    have h3 : a * a * a = 1 := by
-      simpa [pow_succ, pow_two, mul_assoc] using ha
-    have h2 : a * a = a⁻¹ := by
-      have := congrArg (fun x => x * a⁻¹) h3
-      simpa [mul_assoc] using this
-    exact h2
-
 theorem mem_normalizer_sup_zpowers_of_mem_conj {Z : Subgroup G} {g w : G}
     (hgZ : g ∈ Subgroup.normalizer (Z : Set G))
     (h : g * w * g⁻¹ ∈ Subgroup.zpowers w ⊔ Z) :
@@ -173,7 +148,7 @@ theorem mem_normalizer_sup_zpowers_of_mem_conj {Z : Subgroup G} {g w : G}
     rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj g).injective]
   exact Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
 
-private theorem inv_of_sq_normalizes_aux {S : Subgroup G}
+public theorem inv_of_sq_normalizes_aux {S : Subgroup G}
     (hS : Sec4.IsHeisThree S) {γ : G}
     (hγ : γ ∈ Subgroup.normalizer (S : Set G))
     (h1 : ∀ s ∈ S, s ∉ S ⊓ Subgroup.centralizer (S : Set G) →
@@ -298,7 +273,7 @@ private theorem inv_of_sq_normalizes_aux {S : Subgroup G}
     have hnotle : ¬ S ≤ Z := by
       intro hle
       have hcardS : Nat.card ↥S = 27 := hS.2.1
-      have hcardZ : Nat.card ↥Z = 3 := card_inf_centralizer_eq_three hS
+      have hcardZ : Nat.card ↥Z = 3 := Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hS
       have := Subgroup.card_le_of_le hle
       omega
     obtain ⟨s, hsS, hsZ⟩ : ∃ s, s ∈ S ∧ s ∉ Z := by
@@ -370,17 +345,6 @@ private theorem inv_of_sq_normalizes_aux {S : Subgroup G}
     exact hval ▸ Subgroup.mem_map_of_mem S.subtype hmem
 
 
-theorem inv_of_sq_normalizes {S : Subgroup G} (hS : Sec4.IsHeisThree S) {γ : G}
-    (hγ : γ ∈ Subgroup.normalizer (S : Set G))
-    (h1 : ∀ s ∈ S, s ∉ S ⊓ Subgroup.centralizer (S : Set G) →
-      γ ∉ Subgroup.normalizer
-        ((Subgroup.zpowers s ⊔ (S ⊓ Subgroup.centralizer (S : Set G)) : Subgroup G) : Set G))
-    (h2 : ∀ s ∈ S, s ∉ S ⊓ Subgroup.centralizer (S : Set G) →
-      γ ^ 2 ∈ Subgroup.normalizer
-        ((Subgroup.zpowers s ⊔ (S ⊓ Subgroup.centralizer (S : Set G)) : Subgroup G) : Set G)) :
-    ∀ s ∈ S, γ ^ 2 * s * (γ ^ 2)⁻¹ * s ∈ S ⊓ Subgroup.centralizer (S : Set G) :=
-  inv_of_sq_normalizes_aux hS hγ h1 h2
-
 omit [Finite G] in
 private theorem normalizer_iff_of_order_nine {S B B' : Subgroup G}
     (hS : Sec4.IsHeisThree S)
@@ -408,7 +372,7 @@ private theorem normalizer_iff_of_order_nine {S B B' : Subgroup G}
       rwa [show (y * g * y⁻¹ * g⁻¹)⁻¹ * (y * g * y⁻¹) = g from by group] at this
   have hyBiff : ∀ x, x ∈ B' ↔ y * x * y⁻¹ ∈ B := by
     intro x
-    rw [hyB, CFSG.mem_conjugate_iff]
+    rw [hyB, ComponentClassification.LiteratureLocal.mem_conjugate_iff']
   have step2 : y * g * y⁻¹ ∈ Subgroup.normalizer (B : Set G) ↔
       g ∈ Subgroup.normalizer (B' : Set G) := by
     rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
@@ -438,7 +402,7 @@ theorem exists_inv_of_transitive {S : Subgroup G}
   let N := Subgroup.normalizer (S : Set G)
   have hScard : Nat.card ↥S = 27 := hS.2.1
   have hZcard : Nat.card ↥Z = 3 :=
-    card_inf_centralizer_eq_three hS
+    Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hS
   have hnotle : ¬ S ≤ Z := by
     intro hle
     have := Subgroup.card_le_of_le hle
@@ -473,7 +437,7 @@ theorem exists_inv_of_transitive {S : Subgroup G}
     le_normalizer_of_card_eq_nine hS hB0S hB0card
   have hnNot : n ∉ Subgroup.normalizer (B0 : Set G) := by
     intro hn
-    have hconj : conjugate B0 n = B0 := CFSG.conjugate_eq_self_of_mem_normalizer hn
+    have hconj : conjugate B0 n = B0 := Quasithin.SteinbergBS.conjugate_of_mem_normalizer hn
     have hB1eq : B1 = B0 := by rw [hnB, hconj]
     exact hy0B0 (hB1eq ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers y0))
   have key : ∀ B : Subgroup G, B ≤ S → Nat.card ↥B = 9 → ∀ g ∈ N,
@@ -505,7 +469,7 @@ theorem exists_inv_of_transitive {S : Subgroup G}
     have hBs := card_zpowers_sup_eq_nine hS hsS hsZ
     exact (key (Subgroup.zpowers s ⊔ Z) hBs.1 hBs.2 (γ ^ 2) (pow_mem hγN 2)).mpr hγ2N
   refine ⟨γ ^ 2, pow_mem hγN 2, ?_⟩
-  exact inv_of_sq_normalizes hS hγN h1 h2
+  exact inv_of_sq_normalizes_aux hS hγN h1 h2
 
 
 omit [Finite G] in
@@ -578,7 +542,7 @@ theorem kg1_holds :
   have hexp := (comm_mem_and_pow_eight_mem e).2
   have htr := h123.2.1
   let Z : Subgroup J2 := S ⊓ Subgroup.centralizer (S : Set J2)
-  have hZcard : Nat.card ↥Z = 3 := card_inf_centralizer_eq_three hS
+  have hZcard : Nat.card ↥Z = 3 := Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hS
   have hd3 : d ^ 3 = 1 := by
     have h : (⟨d, hdS⟩ : ↥S) ^ 3 = 1 := by
       have := Monoid.pow_exponent_eq_one (⟨d, hdS⟩ : ↥S)

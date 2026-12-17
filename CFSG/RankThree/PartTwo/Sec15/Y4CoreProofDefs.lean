@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec16.Item169StepsProofY4
 import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,24 +36,10 @@ variable {G : Type} [Group G] [Finite G]
 namespace Y4Core
 
 omit [Finite G] in
-theorem map_conj_map_conj (X : Subgroup G) (g h : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      X.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-omit [Finite G] in
-theorem map_conj_one (X : Subgroup G) : X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  simp
-
-omit [Finite G] in
 theorem map_conj_pow_succ (X : Subgroup G) (g : G) (k : ℕ) :
     X.map (MulAut.conj (g ^ (k + 1))).toMonoidHom =
       (X.map (MulAut.conj (g ^ k)).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [map_conj_map_conj, pow_succ']
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, pow_succ']
 
 omit [Finite G] in
 theorem map_conj_eq_of_odd {S : Set (Subgroup G)} {J₁ J₂ : Subgroup G}
@@ -78,15 +66,15 @@ theorem map_conj_eq_of_odd {S : Set (Subgroup G)} {J₁ J₂ : Subgroup G}
   have heven : ∀ k : ℕ, J.map (MulAut.conj (g ^ (2 * k))).toMonoidHom = J := by
     intro k
     induction k with
-    | zero => rw [Nat.mul_zero, pow_zero, map_conj_one]
+    | zero => rw [Nat.mul_zero, pow_zero, conj_map_one]
     | succ k ih =>
-      rw [Nat.mul_succ, pow_add, ← map_conj_map_conj, hsq, ih]
+      rw [Nat.mul_succ, pow_add, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, hsq, ih]
   obtain ⟨k, rfl⟩ := hn
   apply hne
   calc σ J = (J.map (MulAut.conj (g ^ (2 * k))).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
         rw [heven k]
     _ = J.map (MulAut.conj (g ^ (2 * k + 1))).toMonoidHom := (map_conj_pow_succ J g (2 * k)).symm
-    _ = J := by rw [hg, map_conj_one]
+    _ = J := by rw [hg, conj_map_one]
 
 omit [Finite G] in
 theorem le_of_mem_comp3In {Y J : Subgroup G} (hJ : J ∈ comp3In Y) : J ≤ Y :=
@@ -95,7 +83,7 @@ theorem le_of_mem_comp3In {Y J : Subgroup G} (hJ : J ∈ comp3In Y) : J ≤ Y :=
 theorem ne_bot_of_mem_thetaComponentsIn {Y J : Subgroup G} (hJ : J ∈ thetaComponentsIn Y) :
     J ≠ ⊥ := by
   rintro rfl
-  have hq := isQuasisimple_theta_of_mem_thetaComponentsIn hJ
+  have hq := Sec18.quasisimple_of_mem_thetaComponentsIn hJ
   have : Nontrivial (↥(⊥ : Subgroup G) ⧸ aschbacherSolvableCore 3 ↥(⊥ : Subgroup G)) :=
     CFSG.LocalCores.isQuasisimple_nontrivial hq
   obtain ⟨x, y, hxy⟩ :=
@@ -116,7 +104,7 @@ theorem not_le_pPrimeCoreOf {Y J : Subgroup G} (hJ : J ∈ comp3In Y) :
       (h3.trans (Subgroup.card_dvd_of_le hle))
   apply ne_bot hJ
   rw [hJ.2]
-  exact Sec16.Proof1610.oPrimeResidualOf_eq_bot_of_coprime h3
+  exact Sec17.Proof176Steps.oPrimeResidualOf_eq_bot h3
 
 theorem pPrimeCoreOf_le_normalizer {Y J : Subgroup G} (hJ : J ∈ comp3In Y) :
     pPrimeCoreOf 3 Y ≤ Subgroup.normalizer (J : Set G) := by
@@ -140,7 +128,7 @@ theorem three_dvd_card {Y J : Subgroup G} (hJ : J ∈ comp3In Y) : 3 ∣ Nat.car
 
 theorem map_conj_mem {Y J : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (Y : Set G))
     (hJ : J ∈ comp3In Y) : J.map (MulAut.conj g).toMonoidHom ∈ comp3In Y := by
-  refine ⟨map_conj_mem_thetaComponentsIn hg hJ.1, ?_⟩
+  refine ⟨Proof1423.map_conj_mem_thetaComponentsIn1423 hg hJ.1, ?_⟩
   rw [← Sec17.HeadProof.map_oPrimeResidualOf (MulAut.conj g) 3 J, ← hJ.2]
 
 theorem mem_normalizer_of_odd {Y J₁ J₂ : Subgroup G} (hS : ∀ J ∈ comp3In Y, J = J₁ ∨ J = J₂)

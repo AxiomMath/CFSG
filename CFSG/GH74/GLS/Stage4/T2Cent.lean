@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.RestSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -12,17 +15,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type} [Group G]
-
-theorem t2C_oPrimeResidualOf_eq_closure (p : ℕ) (K : Subgroup G) :
-    oPrimeResidualOf p K = Subgroup.closure {x | x ∈ K ∧ ∃ k : ℕ, x ^ p ^ k = 1} := by
-  rw [oPrimeResidualOf, oPrimeResidual, MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨y, ⟨k, hk⟩, rfl⟩
-    exact ⟨y.2, k, by rw [Subgroup.coe_subtype, ← Subgroup.coe_pow, hk, Subgroup.coe_one]⟩
-  · rintro ⟨hx, k, hk⟩
-    exact ⟨⟨x, hx⟩, ⟨k, Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one, hk])⟩, rfl⟩
 
 theorem t2C_oPrimeResidualOf_conj (p : ℕ) {X : Subgroup G} {c : G} (hc : c ∈ X) {x : G}
     (hx : x ∈ oPrimeResidualOf p X) : c * x * c⁻¹ ∈ oPrimeResidualOf p X := by
@@ -40,20 +32,6 @@ theorem t2C_oPrimeResidualOf_conj (p : ℕ) {X : Subgroup G} {c : G} (hc : c ∈
   | inv y _ h1 =>
     have e : c * y⁻¹ * c⁻¹ = (c * y * c⁻¹)⁻¹ := by group
     rw [e]; exact Subgroup.inv_mem _ h1
-
-theorem t2C_odd_mem_of_index_two {N M : Subgroup G} (hidx : N.relIndex M = 2)
-    {x : G} (hx : x ∈ M) (hodd : Odd (orderOf x)) : x ∈ N := by
-  have hsq : x * x ∈ N := by
-    have := Subgroup.mul_self_mem_of_index_two hidx ⟨x, hx⟩
-    rwa [Subgroup.mem_subgroupOf] at this
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : x ^ (2 * k + 1) = 1 := by rw [← hk]; exact pow_orderOf_eq_one x
-  have h2 : x = (x * x) ^ (k + 1) := by
-    have : (x * x) ^ (k + 1) = x ^ (2 * k + 1) * x := by
-      rw [← pow_two, ← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ]
-    rw [this, h1, one_mul]
-  rw [h2]
-  exact Subgroup.pow_mem _ hsq _
 
 theorem t2C_exists_odd_normal {X : Type} [Group X] [Finite X] (Z : Subgroup X) (hZ : IsPGroup 2 ↥Z)
     (hZidx : ¬ 2 ∣ Z.index) (hZc : ∀ a ∈ Z, ∀ x : X, a * x = x * a) :
@@ -122,7 +100,7 @@ omit [Finite G] in
 theorem t2C_K₁_normal_K (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
     ∀ k ∈ K₁ ⊔ K₂, ∀ x ∈ K₁, k * x * k⁻¹ ∈ K₁ := by
   intro k hk x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm k).1 hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm k).1 hk
   have : a * b * x * (a * b)⁻¹ = a * x * a⁻¹ := by
     have hbx : b * x = x * b := (hcomm x hx b hb).symm
     calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
@@ -135,7 +113,7 @@ omit [Finite G] in
 theorem t2C_K₂_normal_K (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) :
     ∀ k ∈ K₁ ⊔ K₂, ∀ x ∈ K₂, k * x * k⁻¹ ∈ K₂ := by
   intro k hk x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm k).1 hk
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm k).1 hk
   have : a * b * x * (a * b)⁻¹ = b * x * b⁻¹ := by
     have hax : a * x = x * a := hcomm a ha x hx
     calc a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by group
@@ -146,20 +124,9 @@ theorem t2C_K₂_normal_K (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x
   exact K₂.mul_mem (K₂.mul_mem hb hx) (K₂.inv_mem hb)
 
 omit [Finite G] in
-theorem t2C_zpowers_cases (hzz : z * z = 1) {g : G} (hg : g ∈ Subgroup.zpowers z) : g = 1 ∨ g = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have key : z ^ n = (z * z) ^ (n / 2) * z ^ (n % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod n 2]
-    rw [zpow_add, zpow_mul, zpow_two]
-  rw [key, hzz, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
-
-omit [Finite G] in
 theorem t2C_commute_odd (hz : z * z = 1) (hz1 : z ≠ 1) {l k : G} (hkz : k * z = z * k)
     (hc : l * k * l⁻¹ * k⁻¹ ∈ Subgroup.zpowers z) (hodd : Odd (orderOf k)) : l * k = k * l := by
-  rcases t2C_zpowers_cases hz hc with h | h
+  rcases zpowers_cases hz hc with h | h
   · have : l * k * l⁻¹ = k := by
       calc l * k * l⁻¹ = (l * k * l⁻¹ * k⁻¹) * k := by group
         _ = k := by rw [h, one_mul]
@@ -178,13 +145,6 @@ theorem t2C_commute_odd (hz : z * z = 1) (hz1 : z ≠ 1) {l k : G} (hkz : k * z 
     have h3 : z ^ (2 * j + 1) = z := by
       rw [pow_succ, pow_mul, pow_two, hz, one_pow, one_mul]
     exact hz1 (h3.symm.trans h2)
-
-omit [Finite G] in
-theorem t2C_conj_zpowers {m : G} (hmz : m * z = z * m) {g : G} (hg : g ∈ Subgroup.zpowers z) :
-    m * g * m⁻¹ = g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have : m * z * m⁻¹ = z := by rw [hmz]; group
-  rw [← conj_zpow, this]
 
 theorem t2C_conj_K₁ (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * m)
     (hK : ∀ x ∈ K₁ ⊔ K₂, m * x * m⁻¹ ∈ K₁ ⊔ K₂) (hK' : ∀ x ∈ K₁ ⊔ K₂, m⁻¹ * x * m ∈ K₁ ⊔ K₂) :
@@ -277,7 +237,7 @@ theorem t2C_conj_K₁ (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * m)
       obtain ⟨x, hx, rfl⟩ := (hLmem y).1 hy
       have hx2 : x ∈ N₂' := (hN₂'mem x).2 ⟨hx, hy2⟩
       have := hz2 hx2
-      rw [t2C_conj_zpowers hmz this]; exact this
+      rw [conj_of_commute_zpowers hmz this]; exact this
     have hsub : K₂ ≤ Subgroup.centralizer ({l} : Set G) := by
       refine le_trans hC.gen₂ ?_
       rw [Subgroup.closure_le]
@@ -293,7 +253,7 @@ theorem t2C_conj_K₁ (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * m)
     exact (Subgroup.mem_centralizer_singleton_iff.1 (hsub hk)).symm
   have hLz : L ≤ Subgroup.zpowers z := by
     intro l hl
-    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hC.comm l).1 (hLK hl)
+    obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hC.comm l).1 (hLK hl)
     have ha1 : a ∈ Subgroup.zpowers z := by
       refine hC.Z₁ a ha (fun k hk => ?_)
       have h1 := hLc₁ l hl k hk
@@ -319,7 +279,7 @@ theorem t2C_conj_K₁ (hC : T2Comp z K₁ K₂) {m : G} (hmz : m * z = z * m)
   apply hC.nab₁
   intro x hx
   have hx' := hLz ((hLmem _).2 ⟨x, hx, rfl⟩)
-  have h5 := t2C_conj_zpowers hmz' hx'
+  have h5 := conj_of_commute_zpowers hmz' hx'
   rw [inv_inv] at h5
   have e : m⁻¹ * (m * x * m⁻¹) * m = x := by group
   rw [e] at h5

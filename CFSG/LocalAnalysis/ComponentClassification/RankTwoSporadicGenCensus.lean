@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicSLP
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard17U
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicM24Tests
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

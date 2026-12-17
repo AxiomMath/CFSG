@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.BHS7.Basic
 public import CFSG.CGT.PushingUpLit.BHS6.SixFour
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ThompsonPQ
 public import CFSG.CGT.PushingUpLit.BHS6.Conj
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,34 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.QuasithinUnique CFSG.RankT
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem isPGroup_two_of_forall_odd {D : Subgroup Γ} (h : ∀ x ∈ D, Odd (orderOf x) → x = 1) :
-    IsPGroup 2 ↥D := by
-  intro x
-  obtain ⟨a, m, hm, hdec⟩ := Nat.exists_eq_two_pow_mul_odd (n := orderOf (x : Γ))
-    (orderOf_pos _).ne'
-  refine ⟨a, ?_⟩
-  have hy : ((x : Γ) ^ 2 ^ a) ∈ D := D.pow_mem x.2 _
-  have hord : orderOf ((x : Γ) ^ 2 ^ a) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero a two_ne_zero) ⟨m, hdec⟩, hdec,
-      Nat.mul_div_cancel_left _ (pow_pos two_pos a)]
-  exact Subtype.ext (h _ hy (hord ▸ hm))
-
-omit [Finite Γ] in
-theorem eq_one_of_odd_of_mem_isPGroup {B : Subgroup Γ} (hB : IsPGroup 2 ↥B) {x : Γ} (hx : x ∈ B)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨n, hn⟩ := hB ⟨x, hx⟩
-  have hn' : x ^ 2 ^ n = 1 := congrArg Subtype.val hn
-  have hd : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn'
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  have hj0 : j = 0 := by
-    by_contra hne
-    have : Even (orderOf x) := by
-      rw [hj]
-      exact (Nat.even_pow.2 ⟨even_two, hne⟩)
-    exact (Nat.not_even_iff_odd.2 hodd) this
-  rw [hj0, pow_zero] at hj
-  exact orderOf_eq_one_iff.1 hj
 
 section Finite
 
@@ -56,9 +30,9 @@ theorem two_three_a {G T Q : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowTwoOf T 
   set B : Subgroup Γ := pCoreOf 2 G with hB
   have hB2 : IsPGroup 2 ↥B := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G
   have hBT : B ≤ T := hT.pCoreOf_le
-  have hGB : G ≤ Subgroup.normalizer (B : Set Γ) := BHS6.le_normalizer_pCoreOf_self' G
+  have hGB : G ≤ Subgroup.normalizer (B : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore G
   have hD2 : IsPGroup 2 ↥D := by
-    refine isPGroup_two_of_forall_odd fun x hx hodd => ?_
+    refine isPGroup_two_of_odd_eq_one fun x hx hodd => ?_
     have hxQ : ∀ q ∈ Q, q * x = x * q := fun q hq =>
       Subgroup.mem_centralizer_iff.1 hx.2 q hq
     have hzx : ∀ (q : Γ), q ∈ Q → ∀ y ∈ Subgroup.zpowers x, q * y = y * q := by
@@ -86,7 +60,7 @@ theorem two_three_a {G T Q : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowTwoOf T 
         Subgroup.commutator_mem_commutator hb (Subgroup.mem_zpowers x)
       rw [hpq, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1
-    exact eq_one_of_odd_of_mem_isPGroup hB2 hxB hodd
+    exact F53Push.eq_one_of_odd_of_mem hB2 hxB hodd
   have hTD : T ≤ Subgroup.normalizer (D : Set Γ) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer (hT.1 ht), B6.le_normalizer_centralizer hQn ht⟩
@@ -102,11 +76,7 @@ theorem inf_centralizer_baum_le (T : Subgroup Γ) :
     T ⊓ Subgroup.centralizer (baum T : Set Γ) ≤ baum T := by
   intro x hx
   refine ⟨hx.1, Subgroup.centralizer_le ?_ hx.2⟩
-  exact (C1GN.omegaOneCenterOf_le_self (thompsonJ T)).trans (B6.thompsonJ_le_baum T)
-
-omit [Finite Γ] in
-theorem le_normalizer_baum (T : Subgroup Γ) : T ≤ Subgroup.normalizer (baum T : Set Γ) :=
-  Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
+  exact (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (thompsonJ T)).trans (C5.thompsonJ_le_baum' T)
 
 omit [Finite Γ] in
 @[expose] def conjClosureIn (L Q : Subgroup Γ) : Subgroup Γ :=
@@ -137,7 +107,7 @@ theorem le_normalizer_conjClosureIn (L Q : Subgroup Γ) :
     rw [← conjSub_mul]
     exact le_iSup (fun e : L => conjSub (e : Γ) Q) ⟨l * e, L.mul_mem hl e.2⟩
   intro l hl
-  exact mem_normalizer_of_conjSub_le (key l hl) (key l⁻¹ (L.inv_mem hl))
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key l hl) (key l⁻¹ (L.inv_mem hl))
 
 omit [Finite Γ] in
 def commutatorSub (L R : Subgroup Γ) (hR : L ≤ Subgroup.normalizer (R : Set Γ)) (x : Γ) :
@@ -171,11 +141,11 @@ theorem two_three_b {G T Q L : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowTwoOf 
   have hL₀L : L₀ ≤ L := conjClosureIn_le hQL
   have hOn : pCoreOf 2 G ≤ Subgroup.normalizer (L₀ : Set Γ) :=
     le_normalizer_iSup_conj (E := L) (B := Q) (Q := pCoreOf 2 G)
-      (hLG.trans (BHS6.le_normalizer_pCoreOf_self' G)) (hT.pCoreOf_le.trans hQn)
+      (hLG.trans (AGLEmbeddingD2.le_normalizer_twoCore G)) (hT.pCoreOf_le.trans hQn)
   have hchar₀ : CharTwo L₀ := two_two_normalizes hG (hL₀L.trans hLG) hOn
   set R : Subgroup Γ := pCoreOf 2 L with hR
   have hR2 : IsPGroup 2 ↥R := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L
-  have hLR : L ≤ Subgroup.normalizer (R : Set Γ) := le_normalizer_pCoreOf_self L
+  have hLR : L ≤ Subgroup.normalizer (R : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore L
   have hRL : R ≤ L := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L
   set C : Subgroup Γ := L ⊓ Subgroup.centralizer (R : Set Γ) with hCdef
   have hLC : L ≤ Subgroup.normalizer (C : Set Γ) := fun l hl =>
@@ -189,7 +159,7 @@ theorem two_three_b {G T Q L : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowTwoOf 
     have h1 : conjSub l L₀ = L₀ := conjSub_eq_of_mem_normalizer (le_normalizer_conjClosureIn L Q hl)
     have h2 := pCoreOf_conjSub l L₀
     rw [h1] at h2
-    exact mem_normalizer_of_conjSub_eq h2.symm
+    exact FourOneTools.mem_normalizer_of_conjSub_eq h2.symm
   have hcomm : ∀ c ∈ C, ∀ q ∈ Q, ⁅c, q⁆ ∈ R := by
     intro c hc q hq
     have hcL : c ∈ L := hc.1
@@ -209,7 +179,7 @@ theorem two_three_b {G T Q L : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowTwoOf 
       simpa [commutatorElement_def, mul_assoc] using this
     exact hO₀ (hchar₀ ⟨h1, Subgroup.centralizer_le hO₀ h2.2⟩)
   have hC2 : IsPGroup 2 ↥C := by
-    refine isPGroup_two_of_forall_odd fun x hx hodd => ?_
+    refine isPGroup_two_of_odd_eq_one fun x hx hodd => ?_
     have hRQ : IsPGroup 2 ↥(R ⊔ Q) :=
       IsPGroup.to_sup_of_normal_left' hR2 hQ2 (hQL.trans hLR)
     have hsub : R ⊔ Q ≤ commutatorSub L R hLR x := by
@@ -229,7 +199,7 @@ theorem two_three_b {G T Q L : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowTwoOf 
           _ = q * x := by rw [hfix]
       exact this.symm
     have hxQ' : x ∈ Q := two_three_a hG hT hQT hQn hC ⟨hLG hx.1, hxQ⟩
-    exact eq_one_of_odd_of_mem_isPGroup hQ2 hxQ' hodd
+    exact F53Push.eq_one_of_odd_of_mem hQ2 hxQ' hodd
   intro x hx
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hLC hC2 hx
 
@@ -243,9 +213,9 @@ theorem cStarIn_eq_of_baum_eq {G T T' : Subgroup Γ} (hT : IsSylowTwoOf T G)
     cStarIn G T' = cStarIn G T := by
   set N : Subgroup Γ := G ⊓ Subgroup.normalizer (baum T : Set Γ) with hN
   have hTN : IsSylowTwoOf T N :=
-    isSylowTwoOf_of_le_of_le hT (le_inf hT.1 (le_normalizer_baum T)) inf_le_left
+    Quasithin.ya7_isSylowTwoOf_restrict hT (le_inf hT.1 (le_normalizer_baum T)) inf_le_left
   have hT'N : IsSylowTwoOf T' N :=
-    isSylowTwoOf_of_le_of_le hT' (le_inf hT'.1 (hb ▸ le_normalizer_baum T')) inf_le_left
+    Quasithin.ya7_isSylowTwoOf_restrict hT' (le_inf hT'.1 (hb ▸ le_normalizer_baum T')) inf_le_left
   obtain ⟨n, hn, hnT⟩ := B6.isSylowTwoOf_exists_conj hTN hT'N
   have hnG : n ∈ G := hn.1
   have hnC : n ∈ cStarIn G T := inf_normalizer_baum_le_cStarIn hb0 hn
@@ -279,7 +249,7 @@ theorem two_three_d {G T P T₀ : Subgroup Γ} (hT : IsSylowTwoOf T G) (hb0 : ba
     le_trans (inf_le_inf hPG (Subgroup.centralizer_le hZ)) (centralizer_le_cStarIn G T')
   have h2 : cgsIn P (baum T₀) ≤ cStarIn G T' := by
     rw [hb₀, ← hb']
-    exact (cgsIn_mono hPG).trans le_sup_right
+    exact (AGLEmbedding.AscEightFour.cgsIn_mono hPG).trans le_sup_right
   rw [← hcs]
   exact sup_le h1 h2
 

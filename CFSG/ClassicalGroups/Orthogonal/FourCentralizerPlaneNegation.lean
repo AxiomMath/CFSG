@@ -3,7 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.ThreeDimensionalPlaneSylow
 public import CFSG.ClassicalGroups.Orthogonal.PlaneSignChangeSylow
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.CLSFourGroupOddOrthogonal
 
 public noncomputable section

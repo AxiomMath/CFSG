@@ -26,7 +26,7 @@ theorem exists_three_conj_mem_borel (F : Frame L1 L2 S D X) {l : G} (hl : l ∈ 
   have hker : π.ker ≤ B2 := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact F1.sylow_le_borelOf L2 S (isSylowTwoOf_pCoreOf_le hsyl h1)
   have hT' : IsPGroup 2 (Tb.map e.toMonoidHom) := hp.map e.toMonoidHom
   have hodd' : ¬ 2 ∣ (Tb.map e.toMonoidHom).index := by
@@ -65,7 +65,7 @@ theorem exists_three_conj_mem_borel (F : Frame L1 L2 S D X) {l : G} (hl : l ∈ 
     rw [MonoidHom.mem_ker, map_pow, hcy]
     have : e (ye ^ 3) = 1 := by rw [map_pow, hye, MulEquiv.apply_symm_apply]; exact hy3
     exact (MulEquiv.map_eq_one_iff e).mp this
-  have hc3' : ((c ^ 3 : ↥L2) : G) ∈ pCoreOf 2 L2 := (F1.mem_pCore_iff_coe _).mp (by
+  have hc3' : ((c ^ 3 : ↥L2) : G) ∈ pCoreOf 2 L2 := (A38c8.mem_pCore_iff_coe' _).mp (by
     rwa [hπ, QuotientGroup.ker_mk'] at hc3)
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 L2 ⟨(c ^ 3 : ↥L2), hc3'⟩
   have hk' : ((c : G) ^ 3) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk

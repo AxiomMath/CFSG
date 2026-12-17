@@ -77,7 +77,7 @@ theorem rank_sub_one_le_of_commute_orderOf_five (hι : Fintype.card ι ≤ 8)
       Matrix.GeneralLinearGroup.coe_toLin]
   have hrank : ((g : Matrix ι ι (ZMod 2)) - 1).rank =
       Module.finrank (ZMod 2) (LinearMap.range B) := by
-    rw [Matrix.rank, hBlin]
+    rw [← Matrix.finrank_range_mulVecLin, hBlin]
   have hd5 : d ^ 5 = 1 := by rw [← hd]; exact pow_orderOf_eq_one d
   have hu5 : (Matrix.GeneralLinearGroup.toLin d) ^ 5 = 1 := by
     rw [← map_pow, hd5, map_one]

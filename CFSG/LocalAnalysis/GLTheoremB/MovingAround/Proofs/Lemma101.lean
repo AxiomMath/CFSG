@@ -12,28 +12,6 @@ section Conj
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem gLBConj_eq_self_of_mem {M : Subgroup G} {y : G} (hy : y ∈ M) : GLBConj y M = M :=
-  gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hy)
-
-omit [Finite G] in
-theorem isSCp_gLBConj_of_mem {p : ℕ} {M A : Subgroup G} {y : G} (hy : y ∈ M)
-    (hA : IsSCp p M A) : IsSCp p M (GLBConj y A) := by
-  refine ⟨?_, CFSG.SectionRank.isElemAbelian_map hA.2.1 _, ?_⟩
-  · calc GLBConj y A ≤ GLBConj y M := gLBConj_mono y hA.1
-      _ = M := gLBConj_eq_self_of_mem hy
-  · intro E hEM hE hAE
-    have hE' : GLBConj y⁻¹ E ≤ M := by
-      calc GLBConj y⁻¹ E ≤ GLBConj y⁻¹ M := gLBConj_mono _ hEM
-        _ = M := gLBConj_eq_self_of_mem (M.inv_mem hy)
-    have hA' : A ≤ GLBConj y⁻¹ E := by
-      have h := gLBConj_mono y⁻¹ hAE
-      rwa [gLBConj_inv_gLBConj] at h
-    have heq : GLBConj y⁻¹ E = A :=
-      hA.2.2 _ hE' (CFSG.SectionRank.isElemAbelian_map hE _) hA'
-    calc E = GLBConj y (GLBConj y⁻¹ E) := (gLBConj_gLBConj_inv y E).symm
-      _ = GLBConj y A := by rw [heq]
-
 end Conj
 
 theorem lemma101_i_of_conj (hconj : IsUniquenessTwoLocal_conjStatement) : Lemma101_iStatement := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.AutB1
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.QSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 @[expose] public section
 
@@ -107,24 +110,6 @@ private theorem commutator_sup_le_of_comm {G : Type} [Group G] {A Q : Subgroup G
   rw [Subgroup.map_subtype_commutator S, Subgroup.map_subgroupOf_eq_of_le hA_le_S] at h1
   simpa only [S] using h1
 
-private theorem conj_mem_normalizer {G : Type} [Group G] {A : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) (hx : x ∈ Subgroup.normalizer (A : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg hx ⊢
-  intro y
-  constructor
-  · intro hy
-    have h1 : g⁻¹ * y * g ∈ A := (hg (g⁻¹ * y * g)).mpr (by convert hy using 1; group)
-    have h2 : x * (g⁻¹ * y * g) * x⁻¹ ∈ A := (hx (g⁻¹ * y * g)).mp h1
-    have h3 : g * (x * (g⁻¹ * y * g) * x⁻¹) * g⁻¹ ∈ A := (hg _).mp h2
-    convert h3 using 1; group
-  · intro hy
-    have h3 : g * (x * (g⁻¹ * y * g) * x⁻¹) * g⁻¹ ∈ A := by convert hy using 1; group
-    have h2 : x * (g⁻¹ * y * g) * x⁻¹ ∈ A := (hg (x * (g⁻¹ * y * g) * x⁻¹)).mpr h3
-    have h1 : g⁻¹ * y * g ∈ A := (hx _).mpr h2
-    have h0 : g * (g⁻¹ * y * g) * g⁻¹ ∈ A := (hg _).mp h1
-    convert h0 using 1; group
-
 private theorem conj_max {G : Type} [Group G] {S : Subgroup G} (m : G)
     (hmax : ∀ P : Subgroup G, IsPGroup 3 P → S ≤ P → P = S) :
     ∀ P : Subgroup G, IsPGroup 3 P → S.map (MulAut.conj m).toMonoidHom ≤ P →
@@ -150,57 +135,6 @@ private theorem conj_max {G : Type} [Group G] {S : Subgroup G} (m : G)
     group,
     Subgroup.map_id] at h2
   exact h2
-
-private theorem centralizer_map_of_bijective {G H : Type} [Group G] [Group H]
-    (f : G ≃* H) (S : Subgroup G) :
-    Subgroup.centralizer ((S.map f.toMonoidHom : Subgroup H) : Set H) =
-      (Subgroup.centralizer (S : Set G)).map f.toMonoidHom := by
-  ext x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_map]
-    refine ⟨f.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro s hs
-    have h := hx (f s) (Subgroup.mem_map_of_mem f.toMonoidHom hs)
-    simpa using congrArg f.symm h
-  · intro hx
-    rw [Subgroup.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hz
-    have hz'' : z ∈ Subgroup.map f.toMonoidHom S := hz
-    rw [Subgroup.mem_map] at hz''
-    obtain ⟨s, hs, rfl⟩ := hz''
-    simpa using congrArg f (hy s hs)
-
-private theorem mem_normalizer_centralizer {G : Type} [Group G] {B : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro b hb
-    have hb' : g⁻¹ * b * g ∈ B := by
-      apply (hg (g⁻¹ * b * g)).mpr
-      rw [show g * (g⁻¹ * b * g) * g⁻¹ = b by group]
-      exact hb
-    have h := hx (g⁻¹ * b * g) hb'
-    calc b * (g * x * g⁻¹) = g * ((g⁻¹ * b * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * b * g)) * g⁻¹ := by rw [h]
-      _ = (g * x * g⁻¹) * b := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro b hb
-    have hb' : g * b * g⁻¹ ∈ B := (hg b).mp hb
-    have h := hx (g * b * g⁻¹) hb'
-    have h' : g * (b * x) * g⁻¹ = g * (x * b) * g⁻¹ := by
-      calc g * (b * x) * g⁻¹ = (g * b * g⁻¹) * (g * x * g⁻¹) := by group
-        _ = (g * x * g⁻¹) * (g * b * g⁻¹) := h
-        _ = g * (x * b) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h')
 
 private theorem zpow_eq_pow_toNat_emod_orderOf {G : Type} [Group G] (x : G)
     (hfin : orderOf x ≠ 0) (j : ℤ) :
@@ -261,8 +195,8 @@ theorem not_conj_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgr
   have hQab : CFSG.Open.IsElemAbelian 3 Q := by
     have hb3 : b ^ 3 = 1 := by rw [← h.hypA.ord]; exact pow_orderOf_eq_one b
     exact CFSG.Open.IsElemAbelian.sup_of_commute
-      (CFSG.Open.isElemAbelian_zpowers hb3)
-      (CFSG.Open.isElemAbelian_zpowers hτc.c_cube)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hτc.c_cube)
       (fun x hx y hy => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -309,7 +243,7 @@ theorem not_conj_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgr
   have hS'_N₂ : S' ≤ N₂ := by
     intro d hd
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hd
-    exact conj_mem_normalizer hmN (hS_N₂ hx)
+    exact normalizer_normalizer_fwd hmN (hS_N₂ hx)
   have hS'_cen : S' ≤ Subgroup.centralizer ({z0} : Set G) := by
     intro d hd
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hd
@@ -412,7 +346,7 @@ theorem not_conj_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgr
         have hmem := hcommut (Subgroup.commutator_mem_commutator hy hyb)
         simpa only [commutatorElement_def] using hmem
       have hcommC₂ : y * yb * y⁻¹ * yb⁻¹ ∈ C₂ := hA.le_cen hcommA
-      have hu'C₂ : u' ∈ Subgroup.normalizer (C₂ : Set G) := mem_normalizer_centralizer hu'N₂
+      have hu'C₂ : u' ∈ Subgroup.normalizer (C₂ : Set G) := mem_normalizer_centralizer_of_mem_normalizer hu'N₂
       rw [hw_eq]
       exact (Subgroup.mem_normalizer_iff.mp hu'C₂
         (y * yb * y⁻¹ * yb⁻¹)).mp hcommC₂
@@ -543,7 +477,7 @@ theorem not_conj_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgr
   have hC_eq : Subgroup.centralizer (P₁ : Set G) =
       (Subgroup.centralizer (S : Set G)).map (MulAut.conj u').toMonoidHom := by
     rw [hP₁_eq]
-    exact centralizer_map_of_bijective (MulAut.conj u') S
+    exact fiCentralizer_map_mulEquiv (MulAut.conj u') S
   have hB₂map : B₂.map (MulAut.conj u').toMonoidHom = B₂ :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hu'N₂
   have hcard_eq : Nat.card ↥(Subgroup.centralizer (P₁ : Set G) ⊓ B₂) =

@@ -18,6 +18,8 @@ import CFSG.Sporadic.SuzOddCore.InvArrays
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.HeAutKSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -39,11 +41,11 @@ theorem cn_iff (p : Nat) : cn p = canonK 1782 11 (mask 11) (1782 * 11) p := rfl
 
 theorem gen_parts : SOA.k = 5 ∧ ∀ j < 5, SOA.G j = SuzInvT3.F (20 + j) ∧ cn (SOA.G j) = true ∧
     cn (SOA.GI j) = true ∧ pc (SOA.G j) (SOA.GI j) = e := by
-  obtain ⟨h1, h2⟩ := andT kGens
+  obtain ⟨h1, h2⟩ := CFSG.KC.Co1LeafP.lp_andB kGens
   refine ⟨Nat.eq_of_beq_eq_true h1, fun j hj => ?_⟩
-  obtain ⟨a, h⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 h2 j hj)
-  obtain ⟨b, h⟩ := andT h
-  obtain ⟨c, d⟩ := andT h
+  obtain ⟨a, h⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 h2 j hj)
+  obtain ⟨b, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨c, d⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨Nat.eq_of_beq_eq_true a, b, c, Nat.eq_of_beq_eq_true d⟩
 
 theorem gensC_size : gensC.size = 5 := by
@@ -88,30 +90,30 @@ theorem letK_parts {j : Nat} (hj : j < 10) :
     rw [ite_eq_right h, hb]
     have h5 : j - 5 < 5 := by omega
     have e2 : Nat.sub j 5 = j - 5 := rfl
-    rw [e2, ← map_get (invTab 1782) (by rw [gensC_size]; exact h5), ginv_parts.1 _ h5]
+    rw [e2, ← CFSG.map_get! (invTab 1782) (by rw [gensC_size]; exact h5), ginv_parts.1 _ h5]
     exact ⟨rfl, (gen_parts.2 _ h5).2.2.1⟩
 
 theorem wfK_cons (G : Nat → Nat) (l : Nat) (w : List Nat) :
     wfK G (l :: w) = pc (G l) (wfK G w) := by
   change strictN (wfK G w) (fun acc => pc (G l) acc) = _
-  rw [CFSG.KS.PEnum.strictN_app']
+  rw [QMdlK.strictN_q]
 
 theorem wordTab_eq {gs : Nat → Tab} {G : Nat → Nat} :
     ∀ w : List Nat, (∀ j ∈ w, gs j = unpack 1782 11 (G j) ∧ cn (G j) = true) →
       wordTab gs w = unpack 1782 11 (wfK G w) ∧ cn (wfK G w) = true
-  | [], _ => ⟨idTab_unpack' hsz, canon_pidn hsz⟩
+  | [], _ => ⟨PEnum.idTab_unpack hsz, canon_pidn hsz⟩
   | l :: w, h => by
     obtain ⟨ih1, ih2⟩ := wordTab_eq w fun j hj => h j (List.mem_cons_of_mem _ hj)
     obtain ⟨hl1, hl2⟩ := h l List.mem_cons_self
     have e1 : wordTab gs (l :: w) = comp 1782 (gs l) (wordTab gs w) := rfl
-    rw [e1, ih1, hl1, wfK_cons, comp_unpack' hl2 ih2]
+    rw [e1, ih1, hl1, wfK_cons, CFSG.KD.LQT.HO.comp_unp hl2 ih2]
     exact ⟨rfl, canonK_pcomp hl2 ih2⟩
 
 theorem p_parts : SOP.k = 3 ∧ ∀ j < 3, SOP.G j = wfK letK (wordsP.getD j []) ∧
     cn (SOP.G j) = true := by
-  obtain ⟨h1, h2⟩ := andT kP
+  obtain ⟨h1, h2⟩ := CFSG.KC.Co1LeafP.lp_andB kP
   refine ⟨Nat.eq_of_beq_eq_true h1, fun j hj => ?_⟩
-  obtain ⟨a, b⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 h2 j hj)
+  obtain ⟨a, b⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 h2 j hj)
   exact ⟨Nat.eq_of_beq_eq_true a, b⟩
 
 theorem gensP_size : gensP.size = 3 := by simp [gensP, wordsP]
@@ -141,31 +143,31 @@ theorem hd_parts : (SOP.cnt = 256 ∧ penumHdK e SOP.cnt 256 SOP.T SOP.PL = true
     (SOE.cnt = 128 ∧ SOE.k = 4 ∧ penumHdK e SOE.cnt 128 SOE.T SOE.PL = true) ∧
     ∀ j < 4, cn (SOE.G j) = true ∧
       SOE.G j = pc (SOA.T (pairsE.getD j (0, 0)).1) (SOA.T (pairsE.getD j (0, 0)).2) := by
-  obtain ⟨hP, h⟩ := andT kHd
-  obtain ⟨hA, h⟩ := andT h
-  obtain ⟨hB, h⟩ := andT h
-  obtain ⟨hC, h⟩ := andT h
-  obtain ⟨hE, hEG⟩ := andT h
-  obtain ⟨p1, p2⟩ := andT hP
-  obtain ⟨a1, a2⟩ := andT hA
-  obtain ⟨b1, b2⟩ := andT hB
-  obtain ⟨c1, c2⟩ := andT hC
-  obtain ⟨e1, h⟩ := andT hE
-  obtain ⟨e2, e3⟩ := andT h
+  obtain ⟨hP, h⟩ := CFSG.KC.Co1LeafP.lp_andB kHd
+  obtain ⟨hA, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hB, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hC, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨hE, hEG⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨p1, p2⟩ := CFSG.KC.Co1LeafP.lp_andB hP
+  obtain ⟨a1, a2⟩ := CFSG.KC.Co1LeafP.lp_andB hA
+  obtain ⟨b1, b2⟩ := CFSG.KC.Co1LeafP.lp_andB hB
+  obtain ⟨c1, c2⟩ := CFSG.KC.Co1LeafP.lp_andB hC
+  obtain ⟨e1, h⟩ := CFSG.KC.Co1LeafP.lp_andB hE
+  obtain ⟨e2, e3⟩ := CFSG.KC.Co1LeafP.lp_andB h
   refine ⟨⟨Nat.eq_of_beq_eq_true p1, p2⟩, ⟨Nat.eq_of_beq_eq_true a1, a2⟩,
     ⟨Nat.eq_of_beq_eq_true b1, b2⟩, ⟨Nat.eq_of_beq_eq_true c1, c2⟩,
     ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2, e3⟩, fun j hj => ?_⟩
-  obtain ⟨g1, g2⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 hEG j hj)
+  obtain ⟨g1, g2⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 hEG j hj)
   exact ⟨g1, Nat.eq_of_beq_eq_true g2⟩
 
 theorem share_parts : SOB.k = 5 ∧ SOC.k = 5 ∧ ∀ j < 5, SOB.G j = SOA.G j ∧ SOB.GI j = SOA.GI j ∧
     SOC.G j = SOA.G j ∧ SOC.GI j = SOA.GI j := by
-  obtain ⟨h1, h2⟩ := andT kShare
-  obtain ⟨b, c⟩ := andT h1
+  obtain ⟨h1, h2⟩ := CFSG.KC.Co1LeafP.lp_andB kShare
+  obtain ⟨b, c⟩ := CFSG.KC.Co1LeafP.lp_andB h1
   refine ⟨Nat.eq_of_beq_eq_true b, Nat.eq_of_beq_eq_true c, fun j hj => ?_⟩
-  obtain ⟨x1, h⟩ := andT (CFSG.KS.Raw.Orb.allN_iff.1 h2 j hj)
-  obtain ⟨x2, h⟩ := andT h
-  obtain ⟨x3, x4⟩ := andT h
+  obtain ⟨x1, h⟩ := CFSG.KC.Co1LeafP.lp_andB (CFSG.KS.Raw.Orb.allN_iff.1 h2 j hj)
+  obtain ⟨x2, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+  obtain ⟨x3, x4⟩ := CFSG.KC.Co1LeafP.lp_andB h
   exact ⟨Nat.eq_of_beq_eq_true x1, Nat.eq_of_beq_eq_true x2, Nat.eq_of_beq_eq_true x3,
     Nat.eq_of_beq_eq_true x4⟩
 
@@ -256,8 +258,8 @@ theorem gensOK_E : GensOK 1782 11 4 SOE.G (gensE (penumRec 1782 11 SOA.cnt SOA.T
   unfold gensE
   rw [map_toArray_get _ _ (by simpa [pairsE] using hj) (0, 0), (hd_parts.2.2.2.2.2 j hj).2]
   simp only [penumRec_tabs]
-  rw [CFSG.KC.L34Scan.pts_get' (by rw [hc]; exact h1), CFSG.KC.L34Scan.pts_get' (by rw [hc]; exact h2)]
-  exact comp_unpack' ca cb
+  rw [CFSG.KC.L34Inv.pts_get' (by rw [hc]; exact h1), CFSG.KC.L34Inv.pts_get' (by rw [hc]; exact h2)]
+  exact CFSG.KD.LQT.HO.comp_unp ca cb
 
 theorem eE : enumBFS 1782 (gensE (penumRec 1782 11 SOA.cnt SOA.T SOA.PL)) 128 =
       penumRec 1782 11 SOE.cnt SOE.T SOE.PL ∧

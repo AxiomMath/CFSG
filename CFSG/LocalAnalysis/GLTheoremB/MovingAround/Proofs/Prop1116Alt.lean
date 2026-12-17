@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1116Design
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,21 +14,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (barAut autBar barOf innerAut)
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple)
 
 namespace Prop1116Design
-
-theorem alt_iso_degree {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
-    (f : alternatingGroup (Fin m) ≃* alternatingGroup (Fin n)) : m = n := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have h1 : Nat.card (alternatingGroup (Fin m)) = Nat.card (alternatingGroup (Fin n)) :=
-    Nat.card_congr f.toEquiv
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, card_alternatingGroup,
-    card_alternatingGroup] at h1
-  simp only [Fintype.card_fin] at h1
-  have h2 : 2 ∣ Nat.factorial m := Nat.dvd_factorial (by norm_num) (by omega)
-  have h3 : 2 ∣ Nat.factorial n := Nat.dvd_factorial (by norm_num) (by omega)
-  have h4 : Nat.factorial m = Nat.factorial n := by
-    rw [← Nat.div_mul_cancel h2, ← Nat.div_mul_cancel h3, h1]
-  exact (Nat.factorial_inj (by omega)).mp h4
 
 @[expose] def InputAltNotLie : Prop :=
   ∀ (m : ℕ) (idx : TauCeti.ValidLieTypeIndex), 5 ≤ m →
@@ -42,7 +30,7 @@ theorem alt_chev_cases (hnl : InputAltNotLie) {q m : ℕ} (hq2 : q ≠ 2) (hm : 
     · exact hi.elim
   · rcases i with ⟨p, hp⟩ | ⟨n, hn⟩ | idx | s
     · exact hi.elim
-    · have hmn : m = n := alt_iso_degree hm hn (f.symm.trans g)
+    · have hmn : m = n := Prop95Iv.alt_deg_eq hm hn (f.symm.trans g)
       subst hmn
       rcases hi with ⟨h5, h2 | h5'⟩ | ⟨h6, h2 | h3⟩ | ⟨h8, h2⟩
       · exact absurd h2 hq2
@@ -66,23 +54,6 @@ theorem alt_chev_cases (hnl : InputAltNotLie) {q m : ℕ} (hq2 : q ≠ 2) (hm : 
     Kx p J0 e = ⨆ g ∈ Subgroup.zpowers a, GLBConj g J1 →
     ∀ n : ℕ, IsAltType n (barOf p J1 ⧸ Subgroup.center (barOf p J1)) →
       ∃ m : ℕ, 5 ≤ m ∧ IsAltType m (barOf p J0 ⧸ Subgroup.center (barOf p J0)) ∧ m % p = n % p
-
-theorem prime_dvd_threesixty {p : ℕ} (hp : p.Prime) (h : p ∣ 360) : p = 2 ∨ p = 3 ∨ p = 5 := by
-  have h1 : p ∣ 2 * 2 * 2 * 3 * 3 * 5 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-  · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-    · rcases (Nat.Prime.dvd_mul hp).mp h3 with h4 | h4
-      · rcases (Nat.Prime.dvd_mul hp).mp h4 with h5 | h5
-        · rcases (Nat.Prime.dvd_mul hp).mp h5 with h6 | h6
-          · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h6)
-          · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h6)
-        · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h5)
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h4))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h2))
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]; decide
 
 
 theorem gLBConj_cg_eq {G : Type} [Group G] {g e : G} (h : g * e = e * g) :
@@ -120,7 +91,7 @@ theorem prop1116_alt_of_inputs (hnl : InputAltNotLie) (hschur : InputSchurAltCom
   have hAel : IsElemAbelian p A := sec11_isElemAbelian_A P.toSec11
   have ha : a ∈ A := P.ha.1
   have heA : e ∈ A := (Subgroup.mem_inf.1 P.he.1).2
-  have hea : a * e = e * a := elemAbelian_comm hAel ha heA
+  have hea : a * e = e * a := StandardType.a8nr_comm_of_mem hAel ha heA
   have hap : a ^ p = 1 := hAel.2 a ha
   obtain ⟨m', hm5, hm', hmod⟩ := hdown hp hp2 hea hap P.hJ1 P.hJ0' P.hJstar n hn
   have hcases := alt_chev_cases hnl P.hq.2.1 hm5 hm' P.hJ0chev
@@ -140,13 +111,13 @@ theorem prop1116_alt_of_inputs (hnl : InputAltNotLie) (hschur : InputSchurAltCom
     rw [hcard] at hdvd
     rcases hcases with ⟨h5, hq5⟩ | ⟨h6, hq3⟩
     · subst h5
-      rw [card_alt_five] at hdvd
+      rw [card_alternatingGroup_fin_five] at hdvd
       rcases prime_dvd_sixty hp hdvd with h | h | h
       · exact absurd h hp2
       · exact Or.inl ⟨rfl, h⟩
       · exact absurd (h.trans hq5.symm) P.hq.2.2.symm
     · subst h6
-      rw [card_alt_six] at hdvd
+      rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
       rcases prime_dvd_threesixty hp hdvd with h | h | h
       · exact absurd h hp2
       · exact absurd (h.trans hq3.symm) P.hq.2.2.symm
@@ -169,7 +140,7 @@ theorem prop1116_alt_of_inputs (hnl : InputAltNotLie) (hschur : InputSchurAltCom
   have hconj : ∀ g ∈ Subgroup.zpowers a, GLBConj g J1 ≤ M ⊓ Cg e := by
     intro g hg
     have hgA : g ∈ A := (Subgroup.zpowers_le.mpr ha) hg
-    have hgcomm : g * e = e * g := elemAbelian_comm hAel hgA heA
+    have hgcomm : g * e = e * g := StandardType.a8nr_comm_of_mem hAel hgA heA
     have hK : GLAPComponent p (Cg e) (GLBConj g J1) := by
       have := glaPComponent_gLBConj P.hJ1 g
       rwa [gLBConj_cg_eq hgcomm] at this

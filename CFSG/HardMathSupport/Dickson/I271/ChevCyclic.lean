@@ -44,7 +44,7 @@ theorem chevCyclicCase_of_kdata (hK65 : ∀ p : ℕ, p.Prime → p ≠ 2 → KD6
   have hsimpQ : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hsimp : IsSimpleGroup ↥K := eS.symm.isSimpleGroup
   have hnc : ∃ a b : ↥K, a * b ≠ b * a := by
-    obtain ⟨u, v, huv⟩ := exists_noncomm_of_isQuasisimple hq
+    obtain ⟨u, v, huv⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
     exact ⟨eS u, eS v, fun h => huv (eS.injective (by rw [map_mul, map_mul]; exact h))⟩
   have hLie' : LieCharOf p ↥K := by
     obtain ⟨idx, ⟨e⟩, hchar⟩ := hLie

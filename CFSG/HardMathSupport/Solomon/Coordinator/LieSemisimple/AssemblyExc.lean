@@ -12,12 +12,6 @@ open TauCeti CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 
-theorem congr_pow_ne_one {S T : Type*} [Group S] [Group T] (e : S ≃* T) {β : MulAut S} {p : ℕ}
-    (hβ : β ^ p = 1) (hβ1 : β ≠ 1) :
-    MulAut.congr e β ^ p = 1 ∧ MulAut.congr e β ≠ 1 := by
-  refine ⟨by rw [← map_pow, hβ, map_one], fun h => hβ1 ?_⟩
-  exact (MulAut.congr e).injective (h.trans (map_one _).symm)
-
 theorem perfectInLayer_untw_cat {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {c : PrimePower → LieTypeIndex}
     (hB : CFSG.TauCetiBridge.Even.UntwistedBridgeAll τ c) (q : PrimePower) (hv : (c q).Valid)

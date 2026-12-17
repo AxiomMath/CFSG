@@ -17,13 +17,9 @@ variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G}
   {D : HatModelU (fsuU T V)} {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)}
 
 omit [Finite G] in
-theorem L1H : lOne L (fsuV1 T V) ≤ l32nH T V :=
-  (oTwoUpper_le _).trans inf_le_right
-
-omit [Finite G] in
 theorem L1_eq : lOne L (fsuV1 T V) = oTwoUpper (lOne L (fsuV1 T V)) := by
   unfold lOne
-  exact (oTwoUpper_idem _).symm
+  exact (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
 
 namespace Ctx
 
@@ -42,9 +38,9 @@ theorem relIndex_L1_inf : (lOne L (fsuV1 T V) ⊓ T).relIndex (lOne L (fsuV1 T V
     exact S.Lp3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hPT : pCoreOf 2 (lOne L (fsuV1 T V)) ≤ T :=
-    le_of_normalizes (isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow C.TH)
+    le_of_normalizes (isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow C.TH)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) _)
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans L1H)
+      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans L14332.lOne_le_l32nH)
       (C.T_L1.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
   have hPle : pCoreOf 2 (lOne L (fsuV1 T V)) ≤ lOne L (fsuV1 T V) ⊓ T :=
     le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 _) hPT
@@ -65,7 +61,7 @@ theorem relIndex_L1_inf : (lOne L (fsuV1 T V) ⊓ T).relIndex (lOne L (fsuV1 T V
   · exact h3
 
 theorem relIndex_L1T : T.relIndex (lOne L (fsuV1 T V) ⊔ T) = 3 := by
-  have h1 := L32NSet14.card_sup_mul_card_inf C.T_L1
+  have h1 := L32A.TJ1.card_sup_mul_card_inf C.T_L1
   rw [sup_comm, inf_comm] at h1
   have h2 := Subgroup.relIndex_mul_card (lOne L (fsuV1 T V) ⊓ T) (lOne L (fsuV1 T V))
   rw [C.relIndex_L1_inf, inf_right_comm, inf_idem] at h2
@@ -80,15 +76,15 @@ theorem relIndex_L1T : T.relIndex (lOne L (fsuV1 T V) ⊔ T) = 3 := by
   rw [h4] at h3
   exact Nat.eq_of_mul_eq_mul_right hTpos (by rw [h3])
 
-theorem L1TH : lOne L (fsuV1 T V) ⊔ T ≤ l32nH T V := sup_le L1H C.TH
+theorem L1TH : lOne L (fsuV1 T V) ⊔ T ≤ l32nH T V := sup_le L14332.lOne_le_l32nH C.TH
 
 theorem exists_L1_move {a : G} (ha : a ∈ V₂) (haV : a ∉ fsuV1 T V) :
-    ∃ l, ∃ hl : l ∈ lOne L (fsuV1 T V), D.ρ ⟨l, HN (L1H hl)⟩ (D.π a) ≠ D.π a := by
+    ∃ l, ∃ hl : l ∈ lOne L (fsuV1 T V), D.ρ ⟨l, HN (L14332.lOne_le_l32nH hl)⟩ (D.π a) ≠ D.π a := by
   obtain ⟨_, S⟩ := C.set14
   by_contra hall
   push Not at hall
   have hN : ∀ l ∈ lOne L (fsuV1 T V), l ∈ Subgroup.normalizer (V₂ : Set G) := fun l hl =>
-    C.mem_normalizer_of_fix ha haV (L1H hl) (hall l hl)
+    C.mem_normalizer_of_fix ha haV (L14332.lOne_le_l32nH hl) (hall l hl)
   have hle : conjClosure V₂ (L₁Of L (fsuV1 T V)) ≤ V₂ :=
     conjClosure_le fun x hx v hv =>
       (Subgroup.mem_normalizer_iff.mp (hN x (by rw [lOne_eq_L₁Of]; exact hx)) v).mp hv
@@ -130,7 +126,7 @@ theorem xk_le_H (k : ℕ) : xk (T := T) (V := V) D e k ≤ l32nH T V :=
 
 omit [Finite G] in
 theorem oTwoUpper_xk (k : ℕ) : oTwoUpper (xk (T := T) (V := V) D e k) = xk D e k :=
-  oTwoUpper_idem _
+  Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
 
 namespace Ctx
 
@@ -178,7 +174,7 @@ theorem exists_j : ∃ j, (j = 1 ∨ j = 2) ∧ img8 D e (lOne L (fsuV1 T V) ⊔
   rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2) with rfl | h | h
   · exfalso
     obtain ⟨l, hl, hmove⟩ := C.exists_L1_move ha haV
-    have hmem : matOf e (D.ρ ⟨l, HN (L1H hl)⟩) ∈ M7 0 := by
+    have hmem : matOf e (D.ρ ⟨l, HN (L14332.lOne_le_l32nH hl)⟩) ∈ M7 0 := by
       rw [← hjeq]
       exact (mem_img8 D e).mpr ⟨l, Subgroup.mem_sup_left hl, _, rfl⟩
     have := M7_zero_fix hmem

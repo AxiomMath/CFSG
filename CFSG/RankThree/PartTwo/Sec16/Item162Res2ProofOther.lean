@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item162ResProofConf
 import CFSG.RankThree.PartTwo.Sec16.Item162StepsProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsQProof
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0Proof
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -53,7 +54,7 @@ theorem step162A7Other_of (h1444 : Item1444S14) (h146 : Item146S14) (hbot : Item
   have hLbY₁ : Lb ≤ Y₁ := by
     rw [← hLLb]
     have := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hLY₁
-    rwa [Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyY)] at this
+    rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyY)] at this
   obtain ⟨φLb⟩ := nonempty_a7_of_map_conj hLLb ⟨φL⟩
   have hbA : b ∈ A := (zpowers_mem_omegaA_iff.mp hb).1
   have hb3 : b ^ 3 = 1 := hD.isElemAbelian.2 b hbA

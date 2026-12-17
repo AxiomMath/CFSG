@@ -34,9 +34,9 @@ theorem parrottThKP_holds : ParrottThKP :=
                                                             MFactsB.e8_injective
                                                             MFactsB.nE_comm_tLetter
                                                             MFactsB.nE_conj_e₀ MFactsB.nE_conj_e₁
-                                                            MFactsB.eq_e8_of_commute_pre_mul
+                                                            MFactsB.check_CE_sound
                                                             MFactsB.cE_comm_e₀ MFactsB.cN_comm_e₀
-                                                            MFactsB.of_commute_e₀⟩,
+                                                            MFactsB.check_A_sound⟩,
                                                         seven := seven_of_card_Q_inf_centralizer_s
                                                             MFactsB.card_Q_inf_centralizer_s,
                                                         card_D8 := card_D8M })

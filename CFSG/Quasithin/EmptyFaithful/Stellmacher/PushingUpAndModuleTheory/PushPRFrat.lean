@@ -80,17 +80,6 @@ section Phi
 
 variable [Finite G] {X P Z : Subgroup G}
 
-omit [Finite G] in
-theorem eq_one_of_odd_of_mem {R : Subgroup G} (hR : IsPGroup 2 R) {x : G} (hx : x ∈ R)
-    (ho : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hR ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr ho)
-  have h := Nat.dvd_gcd (dvd_refl (orderOf x)) (orderOf_dvd_of_pow_eq_one hk')
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h
-  exact h
-
 theorem PushHyp.pCore_isPGroup (h : PushHyp X P Z) : IsPGroup 2 (pCoreOf 2 X) :=
   h.sylow.2.1.to_le h.core_le
 
@@ -121,7 +110,7 @@ theorem not_le_phi_sup (h : PushHyp X P Z) (hB : BaumannC X Z) (hN : NatFacts X 
       have h1 : ⁅q, u⁆ ∈ ⁅pCoreOf 2 X, pResidualOf 2 X⁆ := Subgroup.commutator_mem_commutator hq huL
       have h2 := Z.inv_mem (hB h1)
       rwa [commutatorElement_inv] at h2
-    obtain ⟨f, hf, k, hk, hfk⟩ := mem_sup_of_le_normalizer hZ₀n (hZ hc)
+    obtain ⟨f, hf, k, hk, hfk⟩ := ABGTheoremB.exists_mul_of_mem_sup hZ₀n (hZ hc)
     have hkZ : k ∈ Z := hk.1
     have hfQ : f ∈ Q := phi_le_self Q hf
     have hkf : k * f = f * k := hQZ k hkZ f hfQ

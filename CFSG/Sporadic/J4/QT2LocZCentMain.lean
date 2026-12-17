@@ -26,10 +26,6 @@ theorem zcGen_acts
   rw [zcGenTabs_getD hk, el5, wordProd_gen5_xJ _ hl]
   exact Acts_wordProd hM _ hl
 
-theorem el5_append (w w' : List ℤ) : el5 (w ++ w') = el5 w * el5 w' := by
-  unfold el5
-  exact wordProd_append _ _ _
-
 theorem wf_getD_append {A B : Array (Array V2)} (hA : A.size = 3) (hAw : A.all wfRows = true)
     {k : ℕ} (hk : k < 3) : wfRows ((A ++ B)[k]?.getD idRows) = true := by
   have hk' : k < A.size := by omega

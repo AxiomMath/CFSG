@@ -67,7 +67,7 @@ theorem Cfg.induces_iff_mem [Finite L'] (h : Cfg ψ A As)
   refine ⟨fun hind => ?_, fun haA => h.induces a haA⟩
   set S : Subgroup (MulAut L') := As ⊓ inducedSub ψ with hS
   have hAS : A ≤ S := fun x hx => ⟨h.lt.le hx, mem_inducedSub.2 (h.induces x hx)⟩
-  have hSel : IsElemAbelian 3 S := TableB.isElemAbelian_mono h.hAs inf_le_left
+  have hSel : IsElemAbelian 3 S := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.hAs inf_le_left
   have hSA : S ≤ A := by
     by_contra hnle
     have hlt : A < S := lt_of_le_of_ne hAS (fun heq => hnle (heq ▸ le_rfl))

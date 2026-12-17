@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Prop46d
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R9Quat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -54,7 +58,7 @@ namespace Cfg1
 theorem decomp_four' (h : Cfg1 G z S P Q F FA) (hQinv : ∀ q ∈ Q, q * q = 1 → q = 1 ∨ q = z) {u : G}
     (huR : u ∈ P ⊔ Q) (hu2 : u * u = 1) (hu1 : u ≠ 1) (huz : u ≠ z) :
     ∃ u₁ ∈ P, ∃ u₂ ∈ Q, u = u₁ * u₂ ∧ u₁ * u₁ = z ∧ u₂ * u₂ = z := by
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute (fun a ha b hb => h.PQ_comm a ha b hb) huR
+  obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.PQ_comm a ha b hb) huR
   have hcomm : q * p = p * q := (h.PQ_comm p hp q hq).symm
   have hpq : (p * p) * (q * q) = 1 := by
     calc (p * p) * (q * q) = p * (p * q) * q := by group
@@ -200,7 +204,7 @@ theorem conj_yu9 (h : Cfg1 G z S P Q F FA) {y u u₁ u₂ : G} (hy2 : y * y = 1)
       _ = 1 := by rw [hi₂, hy2]; group
   obtain ⟨p, hp, hpy⟩ := hP u₁ hu₁P h1
   obtain ⟨q, hq, hqy⟩ := hQ u₂ hu₂Q h2
-  refine ⟨p * q, mul_mem (mem_sup_left hp) (mem_sup_right hq), ?_⟩
+  refine ⟨p * q, mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq), ?_⟩
   have hcomm : q⁻¹ * u₁ * q = u₁ := by
     have := h.PQ_comm u₁ hu₁P q hq
     calc q⁻¹ * u₁ * q = q⁻¹ * (u₁ * q) := by group
@@ -236,7 +240,7 @@ theorem caseA (h : Cfg1K G z S P Q Q FA) {nQ : ℕ} (hQq : IVK.IsQuaternionTwoGr
   have hQinv := quat_invol_sub hQq h.z_Q h.z_sq h.z_ne
   have hyR : y ∉ P ⊔ Q := fun hm => hR y hm hy2 hy1 hyz hzy
   have hy : Is47b S P Q y := h.toCfg1.is47b_of hyS hy2 hyR
-  have hyQ : y ∉ Q := fun hm => hyR (mem_sup_right hm)
+  have hyQ : y ∉ Q := fun hm => hyR (Subgroup.mem_sup_right hm)
   obtain ⟨hCP, hPconj, -⟩ := h.sdf_of_Y hy
   have hZy := hZsq y hyS hy2 hyR hzy
   have hcent : ∀ q ∈ Q, y * q = q * y → q = 1 ∨ q = z := by
@@ -255,7 +259,7 @@ theorem caseA (h : Cfg1K G z S P Q Q FA) {nQ : ℕ} (hQq : IVK.IsQuaternionTwoGr
     have h8 := card_ge_of_quat hQq
     have : Nat.card ↥Q = 2 := by
       rw [hQz, Nat.card_zpowers]
-      exact orderOf_two_of_sq_one h.z_sq h.z_ne
+      exact OddStandard.Solomon75.sca_orderOf_two h.z_sq h.z_ne
     omega
   obtain ⟨U, hUR, hU4, hUn⟩ := h.rn4 hQne
   obtain ⟨u, huU, hu1, huz⟩ : ∃ u ∈ U, u ≠ 1 ∧ u ≠ z := by
@@ -268,7 +272,7 @@ theorem caseA (h : Cfg1K G z S P Q Q FA) {nQ : ℕ} (hQq : IVK.IsQuaternionTwoGr
       by_cases he1 : e = 1
       · exact Or.inl he1
       · exact Or.inr (hcon e he he1)
-    have h1 := B.card_subgroup_le_finset U _ hsub
+    have h1 := card_subgroup_le_finset U _ hsub
     have h2 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
     have h3 := hU4.2
     omega

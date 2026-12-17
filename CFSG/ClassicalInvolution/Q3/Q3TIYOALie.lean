@@ -16,10 +16,6 @@ open scoped MatrixGroups
 
 section Conj
 
-theorem natCard_conjSub' {G : Type} [Group G] (n : G) (K : Subgroup G) :
-    Nat.card ↥(conjSub n K) = Nat.card ↥K :=
-  Subgroup.card_map_of_injective (MulAut.conj n).injective
-
 theorem conjSub_mem_fund_of_not_a1 {c : CompData}
     (hc : (∃ (t : CFSG.Assembly.LowTwoRank.StatedLieTag) (n : ℕ), c = CompData.model t n) ∨
       c = CompData.m11)
@@ -110,7 +106,7 @@ theorem exists_centerQuotient_system (D : LieSystemData3 ι Y Λ) (j : ι)
   have hXq : CFSG.Open.IsQuasisimple (Q ⧸ Subgroup.center Q) :=
     CFSG.ComponentClassification.Quasisimple.central_quotient hQq (Subgroup.center Q) le_rfl
   have hXZ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ :=
-    Q3NM.center_quotient_center_eq_bot_of_isQuasisimple hQq
+    LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hQq
   have hKQ : R.map (D.hom j) ≤ Q := Subgroup.map_le_range _ _
   have hRψ : (R.map (D.hom j)).subgroupOf Q = R.map ψ := by
     ext x
@@ -142,7 +138,7 @@ theorem exists_centerQuotient_system (D : LieSystemData3 ι Y Λ) (j : ι)
   have hcard : ∀ L ∈ Set.range (fun x : Q ⧸ Subgroup.center Q =>
       conjSub x (R.map (centerQuotHom D j))), Nat.card L = 24 := by
     rintro _ ⟨x, rfl⟩
-    rw [natCard_conjSub']
+    rw [NDB.NDBG.card_conjSub]
     have h1 : Nat.card (R.map (centerQuotHom D j)) ≥ 24 := hcl'.card_ge
     have h2 : Nat.card (R.map (centerQuotHom D j)) ∣ Nat.card (R.map ψ) := by
       rw [hK'eq]

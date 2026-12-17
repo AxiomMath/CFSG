@@ -15,12 +15,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem s15_Two_imgTil_iSup {ι : Sort*} (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (U : ι → Subgroup G) (hU : ∀ i, U i ≤ V) :
-    imgTil V₀ V hV (⨆ i, U i) = ⨆ i, imgTil V₀ V hV (U i) :=
-  s15_Core_imgTil_iSup V₀ V hV U hU
-
-omit [Finite G] in
 theorem s15_Two_eq_of_imgTil_eq_top {V₀ V U : Subgroup G} (hV : IsElemAbelian 2 V)
     (hUV : U ≤ V) (hV₀ : V₀ ≤ U) (h : imgTil V₀ V hV U = ⊤) : U = V := by
   refine le_antisymm hUV fun v hv => ?_
@@ -163,7 +157,7 @@ theorem s15_Two_barSub_cTilde_normal {D : Data G} {V₀ V L : Subgroup G} (h : H
       (Mbar D.M V₀ V h.isElemAbelian)).Normal := by
   have hM : D.M ≤ normalizer (V : Set G) := h.hyp125.pairFacts.le_normalizer
   have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V h.isElemAbelian L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h.hyp125 h.isElemAbelian
+    s15_LP_le_normalizer_v1Sub h.hyp125 h.isElemAbelian
   have hconj : ∀ φ ∈ Mbar D.M V₀ V h.isElemAbelian,
       ∀ ψ ∈ barSub V₀ V h.isElemAbelian
         (F11.CTilde D.M (v1Sub D.M V₀ V h.isElemAbelian L) V),
@@ -235,7 +229,7 @@ theorem s15_Two_inf_barSub_cTilde_eq_bot {D : Data G} {V₀ V L : Subgroup G}
   have h2 : IsPGroup 2 ↥((⨆ m : D.M, barSub V₀ V hV (conjSubgroup L (m : G))) ⊓
       barSub V₀ V hV (F11.CTilde D.M (v1Sub D.M V₀ V hV L) V)) := by
     refine s15_Lin_isPGroup_two_of_acts_trivially
-      (C := imgTil V₀ V hV (v1Sub D.M V₀ V hV L)) (s15_Infra_vtil_sq_eq_one V₀ V hV) ?_ ?_
+      (C := imgTil V₀ V hV (v1Sub D.M V₀ V hV L)) (s15_LP_vtil_sq_eq_one V₀ V hV) ?_ ?_
     · refine le_trans inf_le_left ?_
       refine iSup_le fun m => ?_
       intro k hk c hc
@@ -251,9 +245,9 @@ theorem s15_Two_rk_wStarConj {D : Data G} {V₀ V L : Subgroup G} (h : Hyp151 D 
     (hU : U ∈ wStarConj D.M V₀ V hV L) : rk ↥U = gamma15 D.M V₀ V hV L := by
   obtain ⟨m, hm, rfl⟩ := hU
   have hm_st : (m : G) ∈ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV) hm
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV) hm
   rw [s15_Infra_imgTil_conjSubgroup (v1Sub D.M V₀ V hV L) V (wSub V₀ V hV L) hV hm_st]
-  rw [s15_Lin_rk_map]
+  rw [Quasithin.rk_map_aut_eq]
   rfl
 
 theorem s15_Two_iSup_commSub_eq_top (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
@@ -293,7 +287,7 @@ private theorem s15_Two_iSup_conjSubgroup_wSub_eq (D : Data G) (h1217 : R1217 D)
       simpa [conjSubgroup_one] using
         (le_iSup (fun m : D.M => conjSubgroup (wSub V₀ V hV L) (m : G)) (1 : D.M))
     exact hW₀.trans h1
-  · rw [s15_Two_imgTil_iSup V₀ V hV
+  · rw [s15_Core_imgTil_iSup V₀ V hV
       (fun m : D.M => conjSubgroup (wSub V₀ V hV L) (m : G)) hUle]
     refine (iSup_congr ?_).trans (s15_Two_iSup_commSub_eq_top D h1217 h hL)
     intro m
@@ -313,7 +307,7 @@ theorem fifteen_two_directSum (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgrou
     exact preTil_le V₀ V hV _
   refine ⟨sSupIndep_wStarConj D h hV hL, ?_⟩
   rw [s15_Two_wStarConj_eq_range D.M V₀ V L hV, sSup_range]
-  rw [← s15_Two_imgTil_iSup (v1Sub D.M V₀ V hV L) V hV
+  rw [← s15_Core_imgTil_iSup (v1Sub D.M V₀ V hV L) V hV
     (fun m : D.M => conjSubgroup (wSub V₀ V hV L) (m : G)) hUle]
   rw [s15_Two_iSup_conjSubgroup_wSub_eq D h1217 h hV hL]
   exact s15_Infra_imgTil_top (v1Sub D.M V₀ V hV L) V hV
@@ -357,7 +351,7 @@ theorem fifteen_two_cent (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
       obtain ⟨hgM, ⟨hgs₀, hact₀⟩⟩ := (mem_cTilde_iff (M := D.M) (V₀ := V₀) (V := V)
         hV hM).1 hg
       have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-        s15_Infra_le_normalizer_v1Sub h.hyp125 hV
+        s15_LP_le_normalizer_v1Sub h.hyp125 hV
       refine (mem_cTilde_iff (M := D.M) (V₀ := v1Sub D.M V₀ V hV L) (V := V)
         hV hM).2 ⟨hgM, ⟨le_stabTil hM hM₁ hgM, ?_⟩⟩
       rw [actTil_eq_one_iff]
@@ -375,7 +369,7 @@ theorem mSub_eq_s15_mul_gamma15_add (D : Data G) (h1217 : R1217 D) {V₀ V L : S
     (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥) :
     mSub V = s15 D.M V₀ V hV L * gamma15 D.M V₀ V hV L + mSub (v1Sub D.M V₀ V hV L) := by
   obtain ⟨hind, hspan⟩ := fifteen_two_directSum D h1217 h hV hL
-  have hV₁ : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+  have hV₁ : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
   have hmain : mSub V = rk ↥(⊤ : Subgroup (vStar D.M V₀ V hV L)) +
       mSub (v1Sub D.M V₀ V hV L) := by
     have h := s15_Infra_mSub_eq_rk_imgTil_add (v1Sub D.M V₀ V hV L) V V hV le_rfl
@@ -392,5 +386,46 @@ theorem mSub_eq_s15_mul_gamma15_add (D : Data G) (h1217 : R1217 D) {V₀ V L : S
       _ = s15 D.M V₀ V hV L * gamma15 D.M V₀ V hV L := by
           rw [ncard_wStarConj D h hV]
   rw [hmain, htop]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ : Subgroup G} {V : Subgroup G} {L : Subgroup G}
+
+public theorem s15_Three_commute_star (D : Data G) (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
+    (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ D.M) (hb : b ∈ D.M)
+    (ha0 : a ∈ stabTil V₀ V) (hb0 : b ∈ stabTil V₀ V)
+    (ha1 : a ∈ stabTil (v1Sub D.M V₀ V hV L) V) (hb1 : b ∈ stabTil (v1Sub D.M V₀ V hV L) V)
+    (hab : actTil V₀ V hV ⟨a, ha0⟩ * actTil V₀ V hV ⟨b, hb0⟩ =
+      actTil V₀ V hV ⟨b, hb0⟩ * actTil V₀ V hV ⟨a, ha0⟩) :
+    actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ * actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ =
+      actTil (v1Sub D.M V₀ V hV L) V hV ⟨b, hb1⟩ *
+        actTil (v1Sub D.M V₀ V hV L) V hV ⟨a, ha1⟩ := by
+  have hM := h.hyp125.pairFacts.le_normalizer
+  have hc := fifteen_two_cent D h1217 h hV
+  have hs0 : a * b * a⁻¹ * b⁻¹ ∈ stabTil V₀ V :=
+    (stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem ha0 hb0)
+      ((stabTil V₀ V).inv_mem ha0)) ((stabTil V₀ V).inv_mem hb0)
+  have hmem : a * b * a⁻¹ * b⁻¹ ∈ F11.CTilde D.M V₀ V := by
+    rw [mem_cTilde_iff hV hM]
+    refine ⟨D.M.mul_mem (D.M.mul_mem (D.M.mul_mem ha hb) (D.M.inv_mem ha)) (D.M.inv_mem hb),
+      hs0, ?_⟩
+    have : (⟨a * b * a⁻¹ * b⁻¹, hs0⟩ : stabTil V₀ V) =
+        ⁅(⟨a, ha0⟩ : stabTil V₀ V), ⟨b, hb0⟩⁆ := rfl
+    rw [this, map_commutatorElement]
+    exact commutatorElement_eq_one_iff_mul_comm.2 hab
+  rw [← hc, mem_cTilde_iff hV hM] at hmem
+  obtain ⟨-, hs1, h1⟩ := hmem
+  have : (⟨a * b * a⁻¹ * b⁻¹, hs1⟩ : stabTil (v1Sub D.M V₀ V hV L) V) =
+      ⁅(⟨a, ha1⟩ : stabTil (v1Sub D.M V₀ V hV L) V), ⟨b, hb1⟩⁆ := rfl
+  rw [this, map_commutatorElement] at h1
+  exact commutatorElement_eq_one_iff_mul_comm.1 h1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -19,22 +19,6 @@ section SL2
 
 variable {F : Type} [Field F]
 
-private theorem coe_sl2Upper' (c : F) :
-    (sl2Upper c : Matrix (Fin 2) (Fin 2) F) = !![1, c; 0, 1] := rfl
-
-private theorem coe_sl2Lower' (c : F) :
-    (sl2Lower c : Matrix (Fin 2) (Fin 2) F) = !![1, 0; c, 1] := rfl
-
-private theorem sl2Upper_add (a b : F) : sl2Upper (a + b) = sl2Upper a * sl2Upper b := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper', coe_sl2Upper', coe_sl2Upper']
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
-private theorem coe_W₂ : ((W₂ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0] := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper', coe_sl2Lower']
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 private theorem conj_upper_of_coe {w : SL(2, F)}
     (hw : (w : Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0]) (c : F) :
     w * sl2Upper c * w⁻¹ = sl2Lower (-c) := by
@@ -55,11 +39,11 @@ private theorem conj_lower_of_coe {w : SL(2, F)}
 
 private theorem W₂_conj_upper (c : F) :
     (W₂ : SL(2, F)) * sl2Upper c * (W₂ : SL(2, F))⁻¹ = sl2Lower (-c) :=
-  conj_upper_of_coe coe_W₂ c
+  conj_upper_of_coe ClassicalInvolution.Phan.PhanE.q2nPE_weylMat c
 
 private theorem W₂_conj_lower (c : F) :
     (W₂ : SL(2, F)) * sl2Lower c * (W₂ : SL(2, F))⁻¹ = sl2Upper (-c) :=
-  conj_lower_of_coe coe_W₂ c
+  conj_lower_of_coe ClassicalInvolution.Phan.PhanE.q2nPE_weylMat c
 
 end SL2
 
@@ -67,15 +51,10 @@ section Frame
 
 variable {F : Type} [Field F] {G : Type} [Group G]
 
-private theorem map_zero_of_add {f : F → G} (hf : ∀ a b, f (a + b) = f a * f b) : f 0 = 1 := by
-  have h := hf 0 0
-  rw [add_zero] at h
-  exact mul_eq_left.mp h.symm
-
 private theorem map_neg_of_add {f : F → G} (hf : ∀ a b, f (a + b) = f a * f b) (a : F) :
     f (-a) = (f a)⁻¹ := by
   refine eq_inv_of_mul_eq_one_left ?_
-  rw [← hf, neg_add_cancel, map_zero_of_add hf]
+  rw [← hf, neg_add_cancel, RankThree.PartTwo.Sec21.Hering214.rootFam_zero hf]
 
 private theorem heis_mul {P₁ P₂ P₃ : F → G} (h₁ : ∀ a b, P₁ (a + b) = P₁ a * P₁ b)
     (h₂ : ∀ a b, P₂ (a + b) = P₂ a * P₂ b) (h₃ : ∀ a b, P₃ (a + b) = P₃ a * P₃ b)
@@ -168,9 +147,9 @@ private theorem exists_hom_upper {P₁ P₂ P₃ : F → G} (h₁ : ∀ a b, P�
     (h13 : ∀ u w, P₁ u * P₃ w = P₃ w * P₁ u) (h23 : ∀ u w, P₂ u * P₃ w = P₃ w * P₂ u) :
     ∃ θ : utri F →* G, (∀ c, θ ⟨T01 c, T01_mem_utri c⟩ = P₁ c) ∧
       (∀ c, θ ⟨T12 c, T12_mem_utri c⟩ = P₂ c) ∧ (∀ c, θ ⟨T02 c, T02_mem_utri c⟩ = P₃ c) := by
-  have z₁ := map_zero_of_add h₁
-  have z₂ := map_zero_of_add h₂
-  have z₃ := map_zero_of_add h₃
+  have z₁ := RankThree.PartTwo.Sec21.Hering214.rootFam_zero h₁
+  have z₂ := RankThree.PartTwo.Sec21.Hering214.rootFam_zero h₂
+  have z₃ := RankThree.PartTwo.Sec21.Hering214.rootFam_zero h₃
   refine ⟨{ toFun := fun g => P₁ (g.1 0 1) * P₃ (g.1 0 2 - g.1 0 1 * g.1 1 2) * P₂ (g.1 1 2)
             map_one' := ?_
             map_mul' := ?_ }, ?_, ?_, ?_⟩
@@ -595,22 +574,22 @@ private def Pf (γ : Fin 2 → ℤ) (g : SL(3, F)) : G :=
 variable {P₁ P₂ P₃ M₁ M₂ M₃}
 
 private theorem Pf_T01 (c : F) : Pf P₁ P₂ P₃ M₁ M₂ M₃ ![1, 0] (T01 c) = P₁ c := by
-  simp [Pf, Matrix.SpecialLinearGroup.transvection_coe]
+  simp [Pf]
 
 private theorem Pf_T12 (c : F) : Pf P₁ P₂ P₃ M₁ M₂ M₃ ![0, 1] (T12 c) = P₂ c := by
-  simp [Pf, Matrix.SpecialLinearGroup.transvection_coe]
+  simp [Pf]
 
 private theorem Pf_T02 (c : F) : Pf P₁ P₂ P₃ M₁ M₂ M₃ ![1, 1] (T02 c) = P₃ c := by
-  simp [Pf, Matrix.SpecialLinearGroup.transvection_coe]
+  simp [Pf]
 
 private theorem Pf_T10 (c : F) : Pf P₁ P₂ P₃ M₁ M₂ M₃ ![-1, 0] (T10 c) = M₁ c := by
-  simp [Pf, Matrix.SpecialLinearGroup.transvection_coe]
+  simp [Pf]
 
 private theorem Pf_T21 (c : F) : Pf P₁ P₂ P₃ M₁ M₂ M₃ ![0, -1] (T21 c) = M₂ c := by
-  simp [Pf, Matrix.SpecialLinearGroup.transvection_coe]
+  simp [Pf]
 
 private theorem Pf_T20 (c : F) : Pf P₁ P₂ P₃ M₁ M₂ M₃ ![-1, -1] (T20 c) = M₃ c := by
-  simp [Pf, Matrix.SpecialLinearGroup.transvection_coe]
+  simp [Pf]
 
 private theorem Pf_weyl {ñ : Fin 2 → G}
     (w0P1 : ∀ c, ñ 0 * P₁ c * (ñ 0)⁻¹ = M₁ (-c)) (w0P2 : ∀ c, ñ 0 * P₂ c * (ñ 0)⁻¹ = P₃ c)
@@ -780,9 +759,9 @@ theorem exists_hom_sl3_of_frame {F : Type} [Field F] {G : Type} [Group G]
       (∀ c, ψ (Matrix.SpecialLinearGroup.transvection (show (2 : Fin 3) ≠ 0 by decide) c) =
         M₃ c) := by
   have hP₁ : ∀ a b, P₁ (a + b) = P₁ a * P₁ b := fun a b => by
-    rw [← hθ₁u, sl2Upper_add, map_mul, hθ₁u, hθ₁u]
+    rw [← hθ₁u, ClassicalInvolution.Balance.steinberg_sl2Upper_add, map_mul, hθ₁u, hθ₁u]
   have hP₂ : ∀ a b, P₂ (a + b) = P₂ a * P₂ b := fun a b => by
-    rw [← hθ₂u, sl2Upper_add, map_mul, hθ₂u, hθ₂u]
+    rw [← hθ₂u, ClassicalInvolution.Balance.steinberg_sl2Upper_add, map_mul, hθ₂u, hθ₂u]
   have w0P1 : ∀ c, θ₁ W₂ * P₁ c * (θ₁ W₂)⁻¹ = M₁ (-c) := fun c => by
     rw [← hθ₁u, ← hθ₁l, map_conj, W₂_conj_upper]
   have w0M1 : ∀ c, θ₁ W₂ * M₁ c * (θ₁ W₂)⁻¹ = P₁ (-c) := fun c => by

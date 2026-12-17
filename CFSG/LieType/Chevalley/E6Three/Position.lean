@@ -5,6 +5,8 @@ public import CFSG.LieType.Chevalley.MaxTorusPart
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxToral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -401,7 +403,7 @@ theorem exists_position_of_card_inf_torus_nine [IsAlgClosed L] {ζ : Lˣ}
   · refine (not_reflections_of_max hζ hexp hmax (fun p : ZMod 3 × ZMod 3 => p.1 • x₀ + p.2 • y₀)
       hplane hnF hnT hnN R (by rw [← hq, mW_eq]; exact hR) fun r hr p => ?_).elim
     change triPairing (p.1 • x₀ + p.2 • y₀) _ = 0
-    rw [triPairing_add_left, triPairing_smul_left, triPairing_smul_left, (hR0 r hr).1,
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.d4t2c_triPairing_add_left, triPairing_smul_left, triPairing_smul_left, (hR0 r hr).1,
       (hR0 r hr).2, mul_zero, mul_zero, add_zero]
   refine ⟨ω, k, ?_, n, hnF, hnN, by rw [← hq, mW_eq]; exact hω⟩
   set nω := canonicalRep (coxeterSystem .E6) L ((coxeterSystem .E6).wordProd ω) with hnω
@@ -501,24 +503,24 @@ theorem exists_conj_position_of_not_toral [IsAlgClosed L]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hidx : ¬ 3 ∣ modelHomE6.range.index := by
     rw [CFSG.StandardType.NoOffExc.index_eq_of_card card_range_modelHomE6
-      CFSG.StandardType.NoOffExc.card_weyl_E6 (show 81 * 640 = 51840 by norm_num) (by norm_num)]
+      HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6 (show 81 * 640 = 51840 by norm_num) (by norm_num)]
     norm_num
   obtain ⟨g₀, hg₀G, hmax⟩ := exists_max_card_inf_torus E
   have := finite_map_conj E g₀
   obtain ⟨c, hcG, hcN, hcS, hcle⟩ := exists_conj_monomial_sylow (ℓ := 2) (p := 3) (by norm_num)
-    halg hidx (map_conj_le hEG hg₀G) (map_conj_comm hcomm g₀) (map_conj_pow_eq_one hexp g₀)
-  rw [map_conj_map_conj] at hcN hcS hcle
+    halg hidx (map_conj_le hEG hg₀G) (mul_comm_of_mem_map_conj_D4 hcomm g₀) (map_conj_pow_eq_one hexp g₀)
+  rw [ct2_map_map] at hcN hcS hcle
   have hg₁G : c * g₀ ∈ adjointGroup .E6 L := mul_mem hcG hg₀G
   have := finite_map_conj E (c * g₀)
   obtain ⟨g, hgG, k, hN, hT, n, hn, hnN, hw⟩ := exists_position_of_max hζ
-    (map_conj_comm hcomm _) (map_conj_pow_eq_one hexp _)
+    (mul_comm_of_mem_map_conj_D4 hcomm _) (map_conj_pow_eq_one hexp _)
     ((Subgroup.card_map_of_injective (MulAut.conj (c * g₀)).injective).trans hcard) hcN hcS
     (fun h => hnt ⟨c * g₀, hg₁G, fun x hx => h ⟨x, hx, rfl⟩⟩)
     (fun g hg hlt => by
-      rw [map_conj_map_conj] at hlt
+      rw [ct2_map_map] at hlt
       have := hmax _ (mul_mem hg hg₁G)
       omega)
-  rw [map_conj_map_conj] at hN hT hn
+  rw [ct2_map_map] at hN hT hn
   exact ⟨g * (c * g₀), mul_mem hgG hg₁G, k, hN, hT, n, hn, hnN, hw⟩
 
 end Procedure
@@ -559,7 +561,7 @@ theorem exists_conj_position_inndiag_image_of_not_toral {K : Type} [Field K] [Fi
     let := hEB.1
     intro x hx y hy
     exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : A.map f) ⟨y, hy⟩)
-  exact exists_conj_position_of_not_toral (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hζ hEG
+  exact exists_conj_position_of_not_toral (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hζ hEG
     hcomm hEB.2 ((Subgroup.card_map_of_injective hfi).trans hcard)
     fun ⟨g, hg, h⟩ => hnt ⟨g⁻¹, inv_mem hg, fun x hx => by rw [inv_inv]; exact h x hx⟩
 

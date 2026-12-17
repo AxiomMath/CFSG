@@ -2,6 +2,12 @@ module
 
 public import CFSG.Open.Defs
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -43,22 +49,12 @@ structure Profile (m N : ℕ) (Z : ℕ → Prop) : Prop where
   two : ∃ r, Odd r ∧ m = 2 ^ N * r
   prim : ∀ p k, IsPrimitivePrimeDivisor p k → 0 < k → (p ∣ m ↔ Z k)
 
-theorem eq_of_two_pow_mul_odd {a b r s : ℕ} (hr : Odd r) (hs : Odd s)
-    (h : 2 ^ a * r = 2 ^ b * s) : a = b := by
-  have h2 := congrArg (fun n => multiplicity 2 n) h
-  have hr2 : ¬ 2 ∣ r := by have := Nat.odd_iff.mp hr; omega
-  have hs2 : ¬ 2 ∣ s := by have := Nat.odd_iff.mp hs; omega
-  rwa [Nat.multiplicity_mul (by positivity) hr.pos.ne',
-    Nat.multiplicity_mul (by positivity) hs.pos.ne',
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hr2,
-    multiplicity_eq_zero_of_not_dvd hs2, add_zero, add_zero] at h2
-
 theorem Profile.transfer {m N N' : ℕ} {Z Z' : ℕ → Prop} (h : Profile m N Z)
     (h' : Profile m N' Z') : N = N' ∧ ∀ k, 2 ≤ k → k ≠ 6 → (Z k ↔ Z' k) := by
   refine ⟨?_, fun k hk h6 => ?_⟩
   · obtain ⟨r, hr, hm⟩ := h.two
     obtain ⟨r', hr', hm'⟩ := h'.two
-    exact eq_of_two_pow_mul_odd hr hr' (hm.symm.trans hm')
+    exact eq_of_pow_mul_odd hr hr' (hm.symm.trans hm')
   · obtain ⟨p, hp⟩ := exists_isPrimitivePrimeDivisor hk h6
     exact (h.prim p k hp (by omega)).symm.trans (h'.prim p k hp (by omega))
 
@@ -66,7 +62,7 @@ theorem Profile.ne_of_ne {m N a r : ℕ} {Z : ℕ → Prop} (h : Profile m N Z) 
     (ha : N ≠ a) : m ≠ 2 ^ a * r := by
   rintro rfl
   obtain ⟨r', hr', hm⟩ := h.two
-  exact ha (eq_of_two_pow_mul_odd hr' hr hm.symm)
+  exact ha (eq_of_pow_mul_odd hr' hr hm.symm)
 
 theorem Profile.of_eq {m N r : ℕ} {Z : ℕ → Prop} (hm : m = 2 ^ N * r) (hr : Odd r)
     (hZ : ∀ p k, IsPrimitivePrimeDivisor p k → 0 < k → (p ∣ r ↔ Z k)) : Profile m N Z := by
@@ -103,31 +99,15 @@ theorem Profile.of_div {m N P c d : ℕ} {Z : ℕ → Prop} (hm : m = 2 ^ N * P 
   rw [prime_dvd_div_iff hp.prime hdc hcP hd]
   exact hZ p k hp hk
 
-theorem odd_two_pow_sub_one {a : ℕ} (ha : 0 < a) : Odd (2 ^ a - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' ha.ne').mpr even_two) odd_one
-
 theorem odd_pow_sub_one {f a : ℕ} (hf : 0 < f) (ha : 0 < a) : Odd ((2 ^ f) ^ a - 1) := by
   rw [← pow_mul]; exact odd_two_pow_sub_one (Nat.mul_pos hf ha)
 
 theorem odd_pow_add_one {f a : ℕ} (hf : 0 < f) (ha : 0 < a) : Odd ((2 ^ f) ^ a + 1) := by
   rw [← pow_mul]; exact ((Nat.even_pow' (Nat.mul_pos hf ha).ne').mpr even_two).add_one
 
-theorem odd_prod {s : Finset ℕ} {g : ℕ → ℕ} (h : ∀ i ∈ s, Odd (g i)) : Odd (∏ i ∈ s, g i) :=
-  Finset.prod_induction _ _ (fun _ _ => Odd.mul) odd_one h
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by rw [← one_pow 2, Nat.sq_sub_sq, one_pow]⟩
-
-theorem add_one_dvd_pow_add_one (q : ℕ) {a : ℕ} (ha : Odd a) : q + 1 ∣ q ^ a + 1 := by
-  simpa using Odd.nat_add_dvd_pow_add_pow q 1 ha
-
 namespace PrimDiv
 
 variable {p k : ℕ}
-
-theorem dvd_pow_sub_one_iff (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (f a : ℕ) :
-    p ∣ (2 ^ f) ^ a - 1 ↔ k ∣ f * a := by
-  rw [← pow_mul]; exact h.dvd_sub_one_iff hk _
 
 theorem dvd_pow_add_one_iff (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (f a : ℕ) :
     p ∣ (2 ^ f) ^ a + 1 ↔ k ∣ 2 * (f * a) ∧ ¬ k ∣ f * a := by
@@ -143,13 +123,13 @@ theorem index_of_dvd_triality (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (f 
     zify [h4, h12]; ring
   by_cases h4k : k ∣ f * 4
   · right
-    have hp4 := (dvd_pow_sub_one_iff h hk f 4).mpr h4k
+    have hp4 := (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff h hk f 4).mpr h4k
     have hrel : (2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1 = ((2 ^ f) ^ 4 - 1) * ((2 ^ f) ^ 4 + 2) + 3 := by
       zify [h4]; ring
     rw [hrel] at hp
     exact h.eq_two_of_dvd_three hk ((Nat.dvd_add_right (dvd_mul_of_dvd_left hp4 _)).mp hp)
   · left
-    refine ⟨(dvd_pow_sub_one_iff h hk f 12).mp ?_, h4k⟩
+    refine ⟨(SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff h hk f 12).mp ?_, h4k⟩
     rw [hfac]; exact dvd_mul_of_dvd_right hp _
 
 theorem dvd_triality_of (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (f : ℕ)
@@ -159,10 +139,10 @@ theorem dvd_triality_of (h : IsPrimitivePrimeDivisor p k) (hk : 0 < k) (f : ℕ)
   have h12' : 1 ≤ (2 ^ f) ^ 12 := Nat.one_le_pow _ _ hq
   have hfac : (2 ^ f) ^ 12 - 1 = ((2 ^ f) ^ 4 - 1) * ((2 ^ f) ^ 8 + (2 ^ f) ^ 4 + 1) := by
     zify [h4', h12']; ring
-  have hp := (dvd_pow_sub_one_iff h hk f 12).mpr h12
+  have hp := (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff h hk f 12).mpr h12
   rw [hfac] at hp
   rcases h.prime.dvd_mul.mp hp with hp | hp
-  · exact absurd ((dvd_pow_sub_one_iff h hk f 4).mp hp) h4
+  · exact absurd ((SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff h hk f 4).mp hp) h4
   · exact hp
 
 end PrimDiv
@@ -177,7 +157,7 @@ theorem profile_ordA {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
       (p ∣ ∏ i ∈ Finset.Icc 2 (n + 1), ((2 ^ f) ^ i - 1) ↔ zA n f k) := by
     intro p k hp hk
     rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
-    exact exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f i
+    exact exists_congr fun i => and_congr_right fun _ => SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f i
   have hm : ordA n (2 ^ f) = 2 ^ (f * (n * (n + 1) / 2)) *
       (∏ i ∈ Finset.Icc 2 (n + 1), ((2 ^ f) ^ i - 1)) / Nat.gcd (n + 1) (2 ^ f - 1) := by
     rw [ordA, pow_mul]
@@ -197,19 +177,6 @@ theorem profile_ordA {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
     exact (mul_dvd_mul (Nat.sub_one_dvd_pow_sub_one _ 2) (Nat.sub_one_dvd_pow_sub_one _ 3)).trans
       this
 
-theorem toNat_pow_sub_neg_one_pow_of_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow, ← Nat.cast_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  generalize q ^ i = x at *
-  omega
-
-theorem toNat_pow_sub_neg_one_pow_of_odd {q i : ℕ} (hi : Odd i) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, ← Nat.cast_pow]
-  generalize q ^ i = x
-  omega
-
 def zU (n g k : ℕ) : Prop :=
   ∃ i ∈ Finset.Icc 2 (n + 1), (Even i ∧ k ∣ g * i) ∨ (Odd i ∧ k ∣ 2 * (g * i) ∧ ¬ k ∣ g * i)
 
@@ -218,9 +185,9 @@ theorem profile_ordTwistedA {n g : ℕ} (hn : 2 ≤ n) (hg : 1 ≤ g) :
   set F : ℕ → ℕ := fun i => (((2 ^ g : ℕ) : ℤ) ^ i - (-1) ^ i).toNat
   have hq : 1 ≤ 2 ^ g := Nat.one_le_two_pow
   have hFe : ∀ i, Even i → F i = (2 ^ g) ^ i - 1 := fun i hi =>
-    toNat_pow_sub_neg_one_pow_of_even hq hi
+    toNat_even hq hi
   have hFo : ∀ i, Odd i → F i = (2 ^ g) ^ i + 1 := fun i hi =>
-    toNat_pow_sub_neg_one_pow_of_odd hi
+    toNat_odd hi
   have hP : Odd (∏ i ∈ Finset.Icc 2 (n + 1), F i) := odd_prod fun i hi => by
     have hi0 : 0 < i := by simp at hi; omega
     rcases Nat.even_or_odd i with h | h
@@ -236,14 +203,14 @@ theorem profile_ordTwistedA {n g : ℕ} (hn : 2 ≤ n) (hg : 1 ≤ g) :
       simp only [Finset.mem_Icc]; omega
     have := Finset.prod_dvd_prod_of_subset _ _ F h23
     rw [Finset.prod_pair (by norm_num), hFe 2 even_two, hFo 3 (by decide)] at this
-    exact (mul_dvd_mul (add_one_dvd_sq_sub_one _) (add_one_dvd_pow_add_one _ (by decide))).trans
+    exact (mul_dvd_mul (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _) (add_one_dvd_pow_add_one _ (by decide))).trans
       this
   refine Profile.of_div hm hP (Nat.gcd_dvd_right _ _) hsq (Nat.gcd_pos_of_pos_left _ (by omega))
     (fun p k hp hk => ?_)
   rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
   refine exists_congr fun i => and_congr_right fun _ => ?_
   rcases Nat.even_or_odd i with h | h
-  · rw [hFe i h, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  · rw [hFe i h, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
     exact ⟨fun h' => Or.inl ⟨h, h'⟩, fun h' => h'.elim (fun h'' => h''.2)
       (fun h'' => absurd h (Nat.not_even_iff_odd.mpr h''.1))⟩
   · rw [hFo i h, PrimDiv.dvd_pow_add_one_iff hp hk]
@@ -261,7 +228,7 @@ theorem profile_ordBC {n f : ℕ} (hf : 1 ≤ f) :
       pow_mul 2 f (n * n)]
   refine Profile.of_eq hm hP (fun p k hp hk => ?_)
   rw [(Nat.Prime.prime hp.prime).dvd_finsetProd_iff]
-  exact exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _
+  exact exists_congr fun i => and_congr_right fun _ => SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _
 
 def zD (n f k : ℕ) : Prop := k ∣ f * n ∨ ∃ i ∈ Finset.Icc 1 (n - 1), k ∣ f * (2 * i)
 
@@ -276,9 +243,9 @@ theorem profile_ordD {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
       pow_mul 2 f (n * (n - 1)), mul_assoc]
   refine Profile.of_eq hm (h1.mul hP) (fun p k hp hk => ?_)
   rw [hp.prime.dvd_mul, (Nat.Prime.prime hp.prime).dvd_finsetProd_iff,
-    PrimDiv.dvd_pow_sub_one_iff hp hk]
+    SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   exact or_congr_right
-    (exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _)
+    (exists_congr fun i => and_congr_right fun _ => SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _)
 
 def z2D (n f k : ℕ) : Prop :=
   (k ∣ 2 * (f * n) ∧ ¬ k ∣ f * n) ∨ ∃ i ∈ Finset.Icc 1 (n - 1), k ∣ f * (2 * i)
@@ -296,7 +263,7 @@ theorem profile_ordTwistedD {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) :
   rw [hp.prime.dvd_mul, (Nat.Prime.prime hp.prime).dvd_finsetProd_iff,
     PrimDiv.dvd_pow_add_one_iff hp hk]
   exact or_congr_right
-    (exists_congr fun i => and_congr_right fun _ => PrimDiv.dvd_pow_sub_one_iff hp hk f _)
+    (exists_congr fun i => and_congr_right fun _ => SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk f _)
 
 def zList (f : ℕ) (L : List ℕ) (k : ℕ) : Prop := ∃ a ∈ L, k ∣ f * a
 
@@ -310,7 +277,7 @@ theorem profile_ordG2 {f : ℕ} (hf : 1 ≤ f) : Profile (ordG2 (2 ^ f)) (f * 6)
   refine Profile.of_eq (ordG2_eq f)
     ((odd_pow_sub_one hf (by norm_num)).mul (odd_pow_sub_one hf (by norm_num)))
     (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  rw [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   simp [zG2, zList]
 
 def zD4 (f k : ℕ) : Prop := (k ∣ f * 12 ∧ ¬ k ∣ f * 4) ∨ k ∣ f * 6 ∨ k ∣ f * 2
@@ -327,8 +294,8 @@ theorem profile_ordTrialityD4 {f : ℕ} (hf : 1 ≤ f) :
     exact he.add_one
   refine Profile.of_eq hm (h1.mul ((odd_pow_sub_one hf (by norm_num)).mul
     (odd_pow_sub_one hf (by norm_num)))) (fun p k hp hk => ?_)
-  rw [hp.prime.dvd_mul, hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk,
-    PrimDiv.dvd_pow_sub_one_iff hp hk]
+  rw [hp.prime.dvd_mul, hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk,
+    SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   constructor
   · rintro (h | h | h)
     · rcases PrimDiv.index_of_dvd_triality hp hk f h with h' | rfl
@@ -350,7 +317,7 @@ theorem profile_ordF4 {f : ℕ} (hf : 1 ≤ f) : Profile (ordF4 (2 ^ f)) (f * 24
   refine Profile.of_eq hm (by
     repeat' apply Odd.mul
     all_goals exact odd_pow_sub_one hf (by norm_num)) (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   simp [zF4, zList]
 
 def zE6 (f : ℕ) : ℕ → Prop := zList f [12, 9, 8, 6, 5, 2]
@@ -371,7 +338,7 @@ theorem profile_ordE6 {f : ℕ} (hf : 1 ≤ f) : Profile (ordE6 (2 ^ f)) (f * 36
         ((q ^ 8 - 1) * ((q ^ 6 - 1) * ((q ^ 5 - 1) * (q ^ 2 - 1))))) by ring,
         Nat.mul_div_cancel' (Nat.sub_one_dvd_pow_sub_one q 12),
         Nat.mul_div_cancel' (Nat.sub_one_dvd_pow_sub_one q 9)]⟩
-  · simp only [hp.prime.dvd_mul, hq, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  · simp only [hp.prime.dvd_mul, hq, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
     simp [zE6, zList]
 
 def z2E6 (f k : ℕ) : Prop :=
@@ -393,7 +360,7 @@ theorem profile_ordTwistedE6 {f : ℕ} (hf : 1 ≤ f) :
     have h5 := add_one_dvd_pow_add_one q (by decide : Odd 5)
     exact (mul_dvd_mul h9 h5).trans ⟨(q ^ 12 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1),
       by ring⟩
-  · simp only [hp.prime.dvd_mul, hq, PrimDiv.dvd_pow_sub_one_iff hp hk,
+  · simp only [hp.prime.dvd_mul, hq, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk,
       PrimDiv.dvd_pow_add_one_iff hp hk]
     rfl
 
@@ -407,7 +374,7 @@ theorem profile_ordE7 {f : ℕ} (hf : 1 ≤ f) : Profile (ordE7 (2 ^ f)) (f * 63
   refine Profile.of_eq hm (by
     repeat' apply Odd.mul
     all_goals exact odd_pow_sub_one hf (by norm_num)) (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   simp [zE7, zList]
 
 def zE8 (f : ℕ) : ℕ → Prop := zList f [30, 24, 20, 18, 14, 12, 8, 2]
@@ -420,7 +387,7 @@ theorem profile_ordE8 {f : ℕ} (hf : 1 ≤ f) : Profile (ordE8 (2 ^ f)) (f * 12
   refine Profile.of_eq hm (by
     repeat' apply Odd.mul
     all_goals exact odd_pow_sub_one hf (by norm_num)) (fun p k hp hk => ?_)
-  simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk]
+  simp only [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
   simp [zE8, zList]
 
 def zSz (f k : ℕ) : Prop := (k ∣ 2 * (f * 2) ∧ ¬ k ∣ f * 2) ∨ k ∣ f
@@ -446,7 +413,7 @@ theorem profile_ordTwistedF4 {f : ℕ} (hf : 1 ≤ f) :
     ((odd_pow_sub_one hf (by norm_num)).mul ((odd_pow_add_one hf (by norm_num)).mul
     (odd_two_pow_sub_one hf)))) (fun p k hp hk => ?_)
   simp only [hp.prime.dvd_mul, PrimDiv.dvd_pow_add_one_iff hp hk,
-    PrimDiv.dvd_pow_sub_one_iff hp hk, hp.dvd_sub_one_iff hk]
+    SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, hp.dvd_sub_one_iff hk]
   rfl
 
 theorem ordTits_eq : ordTits = 2 ^ 11 * 8775 := by decide
@@ -1231,3 +1198,178 @@ theorem evenOrdersExceptUnitarySp4_spec {m : ℕ} (hm : m ∈ evenOrdersExceptUn
   ⟨evenOrdersExceptUnitarySp4_subset hm, evenOrdersExceptUnitarySp4_ne hm⟩
 
 end CFSG.Timmesfeld
+
+end
+
+namespace CFSG.Quasithin.H13.L1295B
+open CFSG.Open
+open CFSG.Timmesfeld.Orders
+
+public theorem two_part_ordA_two {n : ℕ} (hn : 1 ≤ n) : ∃ r, Odd r ∧ ordA 2 (2 ^ n) = 2 ^ (n * 3) * r :=
+  (profile_ordA (n := 2) (by norm_num) hn).two
+
+end CFSG.Quasithin.H13.L1295B
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Open
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Orders
+
+public theorem ordA_two_ne_360 {m : ℕ} (hm : 1 ≤ m) : ordA 2 (2 ^ m) ≠ 360 := by
+  intro h
+  obtain ⟨r, hr, hm'⟩ := (profile_ordA (n := 2) (f := m) (by norm_num) hm).two
+  rw [h] at hm'
+  have h3 : m * (2 * (2 + 1) / 2) = 3 :=
+    eq_of_pow_mul_odd hr (by decide : Odd 45) (hm'.symm.trans (by norm_num))
+  have hm1 : m = 1 := by norm_num at h3; omega
+  subst hm1
+  revert h
+  decide
+
+end CFSG.Quasithin.MS93
+
+namespace CFSG.LocalAnalysis.GLTheoremA.TriD4
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Orders
+
+public theorem exp_twelve {m N : ℕ} {Z : ℕ → Prop} (hP : Profile m N Z)
+    (hm : m = 174182400) : N = 12 := by
+  obtain ⟨r, hr, hmr⟩ := hP.two
+  exact eq_of_pow_mul_odd hr (by decide : Odd 42525)
+    ((hmr.symm.trans hm).trans (by norm_num : (174182400 : ℕ) = 2 ^ 12 * 42525))
+
+end CFSG.LocalAnalysis.GLTheoremA.TriD4
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item8ModelProof
+open CFSG.Open (ordA ordTwistedA ordBC ordG2 ordTrialityD4 ordSuzuki ordTwistedF4)
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Orders
+
+public theorem profG2 {f : ℕ} (hf : 1 ≤ f) :
+    Profile (ordG2 (2 ^ f)) (f * 6) (fun k => k ∣ f * 6 ∨ k ∣ f * 2) := by
+  refine Profile.of_eq (ordG2_eq f)
+    ((odd_pow_sub_one hf (by norm_num)).mul (odd_pow_sub_one hf (by norm_num)))
+    (fun p k hp hk => ?_)
+  rw [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
+
+end CFSG.RankThree.PartTwo.Sec8.Item8ModelProof
+
+namespace CFSG.StandardType
+
+public theorem l05nL4h_factorization_two_of_profile {m N : ℕ} {Z : ℕ → Prop}
+    (h : CFSG.Timmesfeld.Orders.Profile m N Z) : m.factorization 2 = N := by
+  obtain ⟨r, hr, hm⟩ := h.two
+  have hr2 : ¬ 2 ∣ r := by
+    rw [← even_iff_two_dvd]
+    exact Nat.not_even_iff_odd.mpr hr
+  have h2 : (2 ^ N * r).factorization 2 = N := by
+    rw [Nat.factorization_mul (pow_ne_zero N (by norm_num)) hr.pos.ne']
+    change (2 ^ N).factorization 2 + r.factorization 2 = N
+    rw [Nat.factorization_pow_self Nat.prime_two,
+      Nat.factorization_eq_zero_of_not_dvd hr2, add_zero]
+  rwa [hm]
+
+end CFSG.StandardType
+
+namespace CFSG.RankThree.GF2n.Smith81.Insp
+open CFSG
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Orders
+
+public theorem le_of_two_pow_dvd_of_profile {m N a : ℕ} {Z : ℕ → Prop} (h : Profile m N Z)
+    (hd : 2 ^ a ∣ m) : a ≤ N := by
+  obtain ⟨r, hr, rfl⟩ := h.two
+  have hcop : Nat.Coprime (2 ^ a) r := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hr)
+  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp (hcop.dvd_of_dvd_mul_right hd)
+
+end CFSG.RankThree.GF2n.Smith81.Insp
+
+namespace CFSG.Quasithin.H13.L1295B
+open CFSG.Open
+open CFSG.Timmesfeld.Orders
+
+public theorem two_part_ordG2 {n : ℕ} (hn : 1 ≤ n) : ∃ r, Odd r ∧ ordG2 (2 ^ n) = 2 ^ (n * 6) * r :=
+  (profile_ordG2 hn).two
+
+end CFSG.Quasithin.H13.L1295B
+
+namespace CFSG.Quasithin.H13.L1295B
+open CFSG.Open
+open CFSG.Timmesfeld.Orders
+
+public theorem two_part_ordSuzuki {n : ℕ} (hn : 1 ≤ n) :
+    ∃ r, Odd r ∧ ordSuzuki (2 ^ n) = 2 ^ (n * 2) * r :=
+  (profile_ordSuzuki hn).two
+
+end CFSG.Quasithin.H13.L1295B
+
+namespace CFSG.GroupTheory
+open CFSG.Open
+open CFSG.Timmesfeld.Orders
+
+public theorem two_part_ordBC_two {e : ℕ} (he : 1 ≤ e) :
+    ∃ r, Odd r ∧ ordBC 2 (2 ^ e) = 2 ^ (e * 4) * r :=
+  (profile_ordBC (n := 2) he).two
+
+end CFSG.GroupTheory
+
+namespace CFSG.GroupTheory
+open CFSG.Open
+open CFSG.Timmesfeld.Orders
+
+public theorem ordBC_two_two_pow {e : ℕ} (he : 1 ≤ e) :
+    ordBC 2 (2 ^ e) = (2 ^ e) ^ 4 * (((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 4 - 1)) := by
+  have h : Nat.gcd 2 (2 ^ e - 1) = 1 :=
+    Nat.coprime_two_left.mpr (odd_two_pow_sub_one he)
+  unfold ordBC
+  rw [h, Nat.div_one, show 2 * 2 = 4 by rfl, show Finset.Icc 1 2 = {1, 2} by rfl,
+    Finset.prod_pair (by norm_num)]
+
+end CFSG.GroupTheory
+
+namespace CFSG.StandardType.TableCRes
+
+public theorem tcDict_exp_eq {m N a r : ℕ} {Z : ℕ → Prop}
+    (h : CFSG.Timmesfeld.Orders.Profile m N Z) (hr : Odd r) (hm : m = 2 ^ a * r) : N = a := by
+  by_contra hne
+  exact h.ne_of_ne hr hne hm
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+
+public theorem ordBC_two_ne_ordTwistedA_two_pow {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g) :
+    ordBC 2 (2 ^ f) ≠ ordTwistedA 2 (2 ^ g) :=
+  CFSG.Timmesfeld.Orders.ne_ordTwistedA_of_dvd_closed (CFSG.Timmesfeld.Orders.profile_ordBC hf)
+    CFSG.Timmesfeld.Orders.zBC_dvd_closed
+    ((CFSG.Timmesfeld.Orders.profile_ordBC hf).ne_small (by omega) (by omega)) le_rfl hg
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.GroupTheory
+open CFSG.Open
+open CFSG.Timmesfeld.Orders
+
+public theorem two_part_ordTwistedA_two {e : ℕ} (he : 1 ≤ e) :
+    ∃ r, Odd r ∧ ordTwistedA 2 (2 ^ e) = 2 ^ (e * 3) * r := by
+  obtain ⟨r, hr, hm⟩ := (profile_ordTwistedA (n := 2) (by norm_num) he).two
+  exact ⟨r, hr, by simpa [show 2 * (2 + 1) / 2 = 3 by norm_num] using hm⟩
+
+end CFSG.GroupTheory
+
+namespace CFSG.RankThree.PartOne.S12K
+open CFSG.Open
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.Orders
+
+public theorem ordTwistedA_two_inj {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
+    (h : ordTwistedA 2 (2 ^ f) = ordTwistedA 2 (2 ^ g)) : f = g := by
+  have hX := profile_ordTwistedA (n := 2) le_rfl hf
+  have hY := profile_ordTwistedA (n := 2) le_rfl hg
+  rw [← h] at hY
+  have := (hX.transfer hY).1
+  norm_num at this
+  omega
+
+end CFSG.RankThree.PartOne.S12K

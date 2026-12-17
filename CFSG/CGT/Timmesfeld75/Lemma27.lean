@@ -4,6 +4,8 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithful
 public import CFSG.Timmesfeld.Orders.Bang
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonNonsplitTorus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_7
 
 public section
 
@@ -129,18 +131,6 @@ theorem card_dvd_card_sub_of_fixed_subset {K β : Type*} [Group K] [Finite K] [M
   rw [← hS, Nat.card_eq_fintype_card (α := S), Nat.card_eq_fintype_card (α := K)]
   exact ⟨Fintype.card (Quotient (MulAction.orbitRel K S)), by rw [h, mul_comm]⟩
 
-theorem six_dvd_of_nine_dvd_two_pow_sub_one {m : ℕ} (h : 9 ∣ 2 ^ m - 1) : 6 ∣ m := by
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have h2 : 2 ^ m % 9 = 1 := by omega
-  have h3 : 2 ^ m % 9 = 2 ^ (m % 6) % 9 := by
-    conv_lhs => rw [← Nat.div_add_mod m 6, pow_add, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [h3] at h2
-  have h4 : m % 6 < 6 := Nat.mod_lt _ (by norm_num)
-  have h5 : m % 6 = 0 := by
-    interval_cases hr : m % 6 <;> simp_all
-  omega
-
 theorem exists_pow_eq_pow_three_of_orderOf_nine {X : Type*} [Group X] {c : X}
     (hc : orderOf c = 9) {k : X} (hk : k ∈ Subgroup.zpowers c) (hk1 : k ≠ 1) :
     ∃ j : ℕ, k ^ j = c ^ 3 := by
@@ -252,7 +242,7 @@ theorem exists_orderOf_nine_of_surjective_psl2_eight {X : Type*} [Group X] [Fini
     (hπ : Function.Surjective π) : ∃ c : X, orderOf c = 9 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (GaloisField 2 3) = 2 ^ 3 := GaloisField.card 2 3 (by norm_num)
-  obtain ⟨S, hS, hScard, -⟩ := CFSG.Glauberman.Dickson.h84_nonsplit_torus_data
+  obtain ⟨S, hS, hScard, -⟩ := BenderSuzuki.External.h84_nonsplit_torus_data
     (F := GaloisField 2 3) (p := 2) (f := 3) hcard
   rw [hcard] at hScard
   obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := S)

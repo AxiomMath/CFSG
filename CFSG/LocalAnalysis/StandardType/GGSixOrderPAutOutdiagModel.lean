@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutDefs
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 namespace OutdiagModel
-
-theorem isElemAbelian_comm {H : Type*} [Group H] {p : ℕ} {E : Subgroup H} (h : IsElemAbelian p E)
-    {a b : H} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val ((isMulCommutative_iff.mp h.1) ⟨a, ha⟩ ⟨b, hb⟩)
 
 section Induces
 
@@ -142,7 +139,7 @@ theorem isElemAbelian_inducedSub {p : ℕ} (hχ : Function.Injective χ) {E : Su
     obtain ⟨β, e', he', hb⟩ := b
     have h1 : Induces χ (e * e') (α * β) := ha.mul hb
     have h2 : Induces χ (e * e') (β * α) := by
-      rw [isElemAbelian_comm hE he he']
+      rw [Open.IsElemAbelian.comm hE he he']
       exact hb.mul ha
     exact Induces.unique hχ h1 h2
   · rintro _ ⟨e, he, h⟩
@@ -157,7 +154,7 @@ theorem isElemAbelian_liftSub {p : ℕ} (hC : Subgroup.centralizer (χ.range : S
     obtain ⟨b', β, hβ, hb⟩ := b
     have h1 : Induces χ (a' * b') (α * β) := ha.mul hb
     have h2 : Induces χ (b' * a') (α * β) := by
-      rw [isElemAbelian_comm hX hα hβ]
+      rw [Open.IsElemAbelian.comm hX hα hβ]
       exact hb.mul ha
     exact Induces.inj hC h1 h2
   · rintro _ ⟨α, hα, h⟩

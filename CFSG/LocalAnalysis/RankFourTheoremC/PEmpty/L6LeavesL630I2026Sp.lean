@@ -52,9 +52,9 @@ theorem exists_hom_perm_six {X S : Subgroup G} {α β γ δ z : G} (hpres : QDPr
       ∀ g : ↥X, ι g = 1 → (g : G) ∈ rankThreePrimeCore 2 X ⊔ pCoreOf 2 X := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTX : pCoreOf 2 X ≤ X := pCoreOf_le_self 2 X
+  have hTX : pCoreOf 2 X ≤ X := RankThreeUC.Section5.uc59_pCoreOf_le 2 X
   set D : Subgroup ↥X := (pCoreOf 2 X).subgroupOf X with hDdef
-  have hDn : D.Normal := pCoreOf_subgroupOf_normal 2 X
+  have hDn : D.Normal := StandardType.pCoreOf_normal_subgroupOf' 2 X
   have hDmem : ∀ x : ↥D, ((x : ↥X) : G) ∈ pCoreOf 2 X := fun x => x.2
   have hDmk : ∀ (t : G) (ht : t ∈ pCoreOf 2 X), (⟨t, hTX ht⟩ : ↥X) ∈ D := fun t ht => ht
   let sD : ∀ s ∈ S, ↥D := fun s hs => ⟨⟨s, hTX (hST hs)⟩, hDmk s (hST hs)⟩
@@ -220,11 +220,11 @@ theorem exists_hom_perm_six {X S : Subgroup G} {α β γ δ z : G} (hpres : QDPr
       Additive (↥D ⧸ Subgroup.center ↥D)) :=
     (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
       (Additive (↥D ⧸ Subgroup.center ↥D))).toMonoidHom.comp ρ
-  have hρ₂ : ∀ g, ρ₂ g ∈ LinearMap.BilinForm.isometryGroup b := fun g =>
-    LinearMap.BilinForm.mem_isometryGroup_iff.mpr (fun x y => hiso g x y)
-  refine ⟨Φ.toMonoidHom.comp (ρ₂.codRestrict (LinearMap.BilinForm.isometryGroup b) hρ₂),
+  have hρ₂ : ∀ g, ρ₂ g ∈ LinearMap.isometryGroup b := fun g =>
+    LinearMap.mem_isometryGroup_iff.mpr (fun x y => hiso g x y)
+  refine ⟨Φ.toMonoidHom.comp (ρ₂.codRestrict (LinearMap.isometryGroup b) hρ₂),
     fun g hg => ?_⟩
-  have h1 : ρ₂.codRestrict (LinearMap.BilinForm.isometryGroup b) hρ₂ g = 1 := by
+  have h1 : ρ₂.codRestrict (LinearMap.isometryGroup b) hρ₂ g = 1 := by
     apply Φ.injective
     rw [map_one]
     exact hg

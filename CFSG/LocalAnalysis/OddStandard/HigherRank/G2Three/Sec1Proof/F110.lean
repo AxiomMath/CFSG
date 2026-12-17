@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.F18a
+import Certificates.Kernel.G2Three.Sec1T1Glue
 
 public section
 
@@ -16,11 +17,8 @@ local notation "D1" => (t1G ()).tab
 set_option quotPrecheck false in
 local notation "I1" => idx1 (t1G ()).tab
 
-theorem z_mem_A (m : G23Model G) : (frameOf m).z ∈ (frameOf m).A :=
-  pow_mem (subset_closure (by simp)) 2
-
 theorem z_mem_EF (m : G23Model G) : (frameOf m).z ∈ (frameOf m).E ⊔ (frameOf m).F :=
-  mem_sup_left (subset_closure (by simp))
+  Subgroup.mem_sup_left (subset_closure (by simp))
 
 theorem G23LCtx.card_T1 (X : G23LCtx m) : Nat.card (g23T1 m) = 1152 := X.f1.card_T1
 
@@ -71,7 +69,7 @@ theorem G23LCtx.fact110 (X : G23LCtx m) : (frameOf m).Fact110 m.L := by
   · ext g
     constructor
     · rintro ⟨-, hP⟩
-      exact X.commMod_A.subset ⟨X.mem_T1_of_comm (hP _ (z_mem_A m)), hP⟩
+      exact X.commMod_A.subset ⟨X.mem_T1_of_comm (hP _ (KD.G2Three.Sec1.T1Glue.z_mem_A m)), hP⟩
     · intro hg
       obtain ⟨-, hP⟩ := X.commMod_A.superset hg
       exact ⟨by rw [hsup]; exact mem_top g, hP⟩

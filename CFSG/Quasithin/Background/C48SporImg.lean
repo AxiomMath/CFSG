@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN17Aut
 public import CFSG.Quasithin.Background.A3Structure312Defs
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,35 +35,15 @@ theorem mk_mem_img {Y : Subgroup G} {x : ↥X} (hx : (x : G) ∈ Y) :
 theorem img_mono {Y Y' : Subgroup G} (h : Y ≤ Y') : img N Y ≤ img N Y' :=
   Subgroup.map_mono fun _ hx => h hx
 
-omit [N.Normal] in
-theorem subgroupOf_sup_of_le {Y Y' : Subgroup G} (hY : Y ≤ X) (hY' : Y' ≤ X) :
-    (Y ⊔ Y').subgroupOf X = Y.subgroupOf X ⊔ Y'.subgroupOf X :=
-  Subgroup.subgroupOf_sup hY hY'
-
-omit [N.Normal] in
-theorem commutator_le_of_le {Y Y' : Subgroup G} (hY : Y ≤ X) (hY' : Y' ≤ X) : ⁅Y, Y'⁆ ≤ X :=
-  Subgroup.commutator_le.2 fun g hg g' hg' => by
-    rw [commutatorElement_def]
-    exact X.mul_mem (X.mul_mem (X.mul_mem (hY hg) (hY' hg')) (X.inv_mem (hY hg)))
-      (X.inv_mem (hY' hg'))
-
-omit [N.Normal] in
-theorem commutator_subgroupOf_of_le {Y Y' : Subgroup G} (hY : Y ≤ X) (hY' : Y' ≤ X) :
-    (⁅Y, Y'⁆).subgroupOf X = ⁅Y.subgroupOf X, Y'.subgroupOf X⁆ := by
-  apply Subgroup.map_injective X.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hY,
-    Subgroup.map_subgroupOf_eq_of_le hY',
-    Subgroup.map_subgroupOf_eq_of_le (commutator_le_of_le hY hY')]
-
 theorem img_sup {Y Y' : Subgroup G} (hY : Y ≤ X) (hY' : Y' ≤ X) :
     img N (Y ⊔ Y') = img N Y ⊔ img N Y' := by
   unfold img
-  rw [subgroupOf_sup_of_le hY hY', Subgroup.map_sup]
+  rw [OddStandard.SmallF3.Omega.sec8t84_subgroupOf_sup hY hY', Subgroup.map_sup]
 
 theorem img_commutator {Y Y' : Subgroup G} (hY : Y ≤ X) (hY' : Y' ≤ X) :
     img N ⁅Y, Y'⁆ = ⁅img N Y, img N Y'⁆ := by
   unfold img
-  rw [commutator_subgroupOf_of_le hY hY', Subgroup.map_commutator]
+  rw [commutator_subgroupOf_insp hY hY', Subgroup.map_commutator]
 
 @[expose] noncomputable def imgHom {Y : Subgroup G} (hY : Y ≤ X) : ↥Y →* ↥(img N Y) :=
   ((QuotientGroup.mk' N).comp (Subgroup.inclusion hY)).codRestrict (img N Y)
@@ -202,18 +184,12 @@ theorem map_conjClosure {A B : Type} [Group A] [Group B] (f : A →* B) (Z H : S
   · rintro ⟨_, ⟨h, hh, rfl⟩, _, ⟨z, hz, rfl⟩, rfl⟩
     exact ⟨h * z * h⁻¹, ⟨h, hh, z, hz, rfl⟩, by simp⟩
 
-omit [N.Normal] in
-theorem conjClosure_le_of_le {L M : Subgroup G} (hL : L ≤ X) (hM : M ≤ X) :
-    conjClosure L M ≤ X :=
-  Subgroup.closure_le _ |>.2 fun _ ⟨_, hh, _, hz, hx⟩ => hx ▸
-    X.mul_mem (X.mul_mem (hM hh) (hL hz)) (X.inv_mem (hM hh))
-
 theorem img_conjClosure {L M : Subgroup G} (hL : L ≤ X) (hM : M ≤ X) :
     img N (conjClosure L M) = conjClosure (img N L) (img N M) := by
   have hsub : (conjClosure L M).subgroupOf X = conjClosure (L.subgroupOf X) (M.subgroupOf X) := by
     apply Subgroup.map_injective X.subtype_injective
     rw [map_conjClosure, Subgroup.map_subgroupOf_eq_of_le hL, Subgroup.map_subgroupOf_eq_of_le hM,
-      Subgroup.map_subgroupOf_eq_of_le (conjClosure_le_of_le hL hM)]
+      Subgroup.map_subgroupOf_eq_of_le (SimsD1.Transport.conjClosure_le_of_le hL hM)]
   unfold img
   rw [hsub, map_conjClosure]
 

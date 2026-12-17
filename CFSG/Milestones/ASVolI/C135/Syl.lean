@@ -19,21 +19,6 @@ section Fix
 
 variable {F : Type} [Field F]
 
-theorem burnsideC135_transvection_mem_ut {i j : Fin 3} (hij : i < j) (b : F) :
-    Matrix.SpecialLinearGroup.transvection (ne_of_lt hij) b ∈
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 F := by
-  refine ⟨fun k l hlk => ?_, fun k => ?_⟩
-  · rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_ne
-      (ne_of_gt hlk), Matrix.single_apply]
-    rw [ite_eq_right]
-    · rw [zero_add]
-    · rintro ⟨rfl, rfl⟩
-      exact absurd (hij.trans hlk) (lt_irrefl _)
-  · rw [Matrix.SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_eq,
-      Matrix.single_apply, ite_eq_right, add_zero]
-    rintro ⟨rfl, rfl⟩
-    exact lt_irrefl _ hij
-
 theorem burnsideC135_sylow_fix [Finite F] [CharP F 2]
     (T : Sylow 2 (Matrix.SpecialLinearGroup (Fin 3) F)) :
     ∃ y₀ y₁ : Fin 3 → F,
@@ -81,12 +66,12 @@ theorem burnsideC135_sylow_fix [Finite F] [CharP F 2]
       exact h2
     have hy1 : y 1 = 0 := by
       have h1 := hfix _ (burnsideC135_transvection_mem_ut h01 1)
-      rw [CFSG.Quasithin.H13.Ch4.transvection_mulVec] at h1
+      rw [transvection_mulVec_hom] at h1
       have h2 := congrFun h1 0
       simpa using h2
     have hy2 : y 2 = 0 := by
       have h1 := hfix _ (burnsideC135_transvection_mem_ut h12 1)
-      rw [CFSG.Quasithin.H13.Ch4.transvection_mulVec] at h1
+      rw [transvection_mulVec_hom] at h1
       have h2 := congrFun h1 1
       simpa using h2
     refine ⟨y 0, ?_⟩

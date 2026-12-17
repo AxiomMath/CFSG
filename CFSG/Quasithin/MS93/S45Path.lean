@@ -153,7 +153,7 @@ theorem IsGoodPath.extend {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   have hZ' : ¬ ZM (puAmalgam h.le) (t • p (N - 2)) ≤ Qv (puAmalgam h.le) (p (N - 6)) := by
     rw [zm_smul]; exact htZ
   have hMN2 : IsMVtx (puAmalgam h.le) (t • p (N - 2)) := by
-    rw [isMVtx_smul, hp'.isMVtx_iff (by omega)]
+    rw [PU.isMVtx_smul, hp'.isMVtx_iff (by omega)]
     have : Even (N - 2) := by rcases hNe with ⟨k, hk⟩; exact ⟨k - 1, by omega⟩
     exact ⟨fun _ => this, fun _ => hp.mvtx⟩
   have hadj1 : (puAmalgam h.le).treeGraph.Adj (p (N - 2)) (p (N - 1)) := by

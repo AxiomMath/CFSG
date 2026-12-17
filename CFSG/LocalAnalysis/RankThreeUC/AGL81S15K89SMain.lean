@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.FamilyL3Prov
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddProved
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankOneFinal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

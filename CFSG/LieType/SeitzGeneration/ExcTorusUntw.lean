@@ -7,6 +7,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusLang
 public import CFSG.RankThree.PartOne.KE.CTLangData
 public import CFSG.RankThree.PartOne.KE.CTStatement
 public import CFSG.RankThree.PartOne.KE.CTTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -145,7 +146,7 @@ theorem sylowTorus_untwisted {τ : Tag} (d : ℕ)
       (Units.map (entrywiseHom Fr))) := by
     show IsMulCommutative (twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr)
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ :=
     M - (Nat.card K : ℤ) • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval (Nat.card K : ℤ)).natAbs :=
@@ -185,3 +186,24 @@ theorem sylowTorus_untwisted {τ : Tag} (d : ℕ)
 end Main
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.StandardType.ExcTwE6Nons
+
+public theorem ggKGTt_charpoly_neg_one_eval_natAbs {r : ℕ} (q : ℕ) :
+    ((-1 : Matrix (Fin r) (Fin r) ℤ).charpoly.eval (q : ℤ)).natAbs = (q + 1) ^ r := by
+  rw [CFSG.LieType.SeitzGeneration.natAbs_eval_charpoly]
+  have hM : (-1 : Matrix (Fin r) (Fin r) ℤ) - (q : ℤ) • (1 : Matrix (Fin r) (Fin r) ℤ) =
+      (-(q + 1 : ℤ)) • (1 : Matrix (Fin r) (Fin r) ℤ) := by
+    ext i j
+    simp only [Matrix.sub_apply, Matrix.neg_apply, Matrix.smul_apply, Matrix.one_apply]
+    split_ifs with hij
+    · ring
+    · ring
+  rw [hM, Matrix.det_smul, Matrix.det_one, mul_one]
+  rw [Int.natAbs_pow, Int.natAbs_neg]
+  have hcast : (q + 1 : ℤ) = ((q + 1 : ℕ) : ℤ) := by norm_num
+  rw [hcast, Int.natAbs_natCast, Fintype.card_fin]
+
+end CFSG.StandardType.ExcTwE6Nons

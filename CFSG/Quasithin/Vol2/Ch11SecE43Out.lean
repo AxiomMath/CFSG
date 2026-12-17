@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecE41Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,13 +45,13 @@ theorem normAut_mk (K : Subgroup G) (g : ↥(Subgroup.normalizer (K : Set G))) (
 
 theorem mk_eq_one_iff (K : Subgroup G) (k : ↥K) :
     (QuotientGroup.mk k : ↥K ⧸ CFSG.pCore 2 ↥K) = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [QuotientGroup.eq_one_iff, ← SecD.pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+  rw [QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
 
 theorem normAut_eq_one_iff [Finite G] (K : Subgroup G) (g : ↥(Subgroup.normalizer (K : Set G))) :
     normAut K g = 1 ↔ ∀ k ∈ K, (g : G) * k * (g : G)⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hmem : ∀ y : ↥K, y ∈ CFSG.pCore 2 ↥K ↔ (y : G) ∈ pCoreOf 2 K := fun y => by
-    rw [← SecD.pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+    rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
   have hQn : ∀ y ∈ K, ∀ c ∈ pCoreOf 2 K, y * c * y⁻¹ ∈ pCoreOf 2 K := fun y hy c hc =>
     (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K hy) c).mp hc
   have hgk : ∀ k ∈ K, (g : G) * k * (g : G)⁻¹ ∈ K := fun k hk =>
@@ -203,7 +206,7 @@ theorem exists_mul_of_out2Closed {N K T : Subgroup G} (hKN : K ≤ N)
   have hTÑ : T ≤ Ñ := fun t ht => by
     have htN := hT.1 ht
     rw [hmemÑ _ htN]
-    obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one_of_mem hT.2.1 ht
+    obtain ⟨a, ha⟩ := exists_pow_two_pow_eq_one hT.2.1 ht
     obtain ⟨m, hm, hmA⟩ := hAodd (φ ⟨t, hNK htN⟩)
     refine mem_of_pow_odd_mem hm hmA (a := a) ?_
     rw [← map_pow]
@@ -235,7 +238,7 @@ theorem exists_mul_of_out2Closed {N K T : Subgroup G} (hKN : K ≤ N)
     rw [e]
     exact (K ⊔ Y).mul_mem (Subgroup.mem_sup_right hy) (Subgroup.mem_sup_left k0.2)
   have hYn : N ≤ Subgroup.normalizer (Y : Set G) := fun g hg =>
-    SecD.mem_normalizer_inf (Subgroup.le_normalizer hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg)
       (SecD.mem_normalizer_sectionCentralizer (hNK hg) (hNO hg))
   have hQn : N ≤ Subgroup.normalizer ((K ⊔ Y : Subgroup G) : Set G) := fun g hg =>
     mem_normalizer_sup_of (hNK hg) (hYn hg)

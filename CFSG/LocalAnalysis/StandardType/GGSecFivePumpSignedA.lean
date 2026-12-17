@@ -4,18 +4,12 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDefs
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRootsPairs
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpSignedAPath
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem share {k : ℕ} {γ δ : Fin k → ℤ} (h : ggDDot γ δ ≠ 0) :
-    ∃ y, γ y ≠ 0 ∧ δ y ≠ 0 := by
-  by_contra hno
-  refine h (Finset.sum_eq_zero fun y _ => ?_)
-  by_cases hy : γ y = 0
-  · rw [hy, zero_mul]
-  · rw [show δ y = 0 from by_contra fun hδ => hno ⟨y, hy, hδ⟩, mul_zero]
 
 private theorem same_supp {k : ℕ} {γ δ : Fin k → ℤ} (hγ : γ ∈ ggDRootSet k)
     (hδ : δ ∈ ggDRootSet k) {y z : Fin k} (hyz : y ≠ z) (hγy : γ y ≠ 0) (hγz : γ z ≠ 0)
@@ -30,33 +24,6 @@ private theorem same_supp {k : ℕ} {γ δ : Fin k → ℤ} (hγ : γ ∈ ggDRoo
     | (left; rfl)
     | (right; simp only [Pi.single_neg, neg_add, neg_neg]; done)
     | (norm_num at h0)
-
-private theorem orth_disj {k : ℕ} {Φ : Set (Fin k → ℤ)} (hΦ : GGDSubsys k Φ)
-    (hss : ∀ a b : Fin k, a ≠ b →
-      ¬ (Pi.single a 1 + Pi.single b 1 ∈ Φ ∧ Pi.single a 1 - Pi.single b 1 ∈ Φ))
-    {γ δ : Fin k → ℤ} (hγ : γ ∈ Φ) (hδ : δ ∈ Φ) (h0 : ggDDot γ δ = 0) (x : Fin k) :
-    γ x = 0 ∨ δ x = 0 := by
-  rcases ggDRootSet_orth (hΦ.1 hγ) (hΦ.1 hδ) h0 with ⟨a, b, s, hab, hs, hγ', hδ'⟩ |
-    ⟨a, b, c, d, s, s', u, u', -, -, hac, had, hbc, hbd, -, -, -, -, rfl, rfl⟩
-  · exfalso
-    have h1 : Pi.single a 1 + Pi.single b s ∈ Φ := by
-      rcases hγ' with rfl | rfl
-      · exact hγ
-      · simpa using hΦ.neg_mem hγ
-    have h2 : Pi.single a 1 - Pi.single b s ∈ Φ := by
-      rcases hδ' with rfl | rfl
-      · exact hδ
-      · simpa using hΦ.neg_mem hδ
-    rcases hs with rfl | rfl
-    · exact hss a b hab ⟨h1, h2⟩
-    · rw [Pi.single_neg, ← sub_eq_add_neg] at h1
-      rw [Pi.single_neg, sub_neg_eq_add] at h2
-      exact hss a b hab ⟨h2, h1⟩
-  · by_cases hxa : x = a
-    · exact Or.inr (hxa ▸ ggDPair_apply_of_ne hac had u u')
-    by_cases hxb : x = b
-    · exact Or.inr (hxb ▸ ggDPair_apply_of_ne hbc hbd u u')
-    exact Or.inl (ggDPair_apply_of_ne hxa hxb s s')
 
 private theorem no_branch {k ℓ m : ℕ} {Φ : Set (Fin k → ℤ)} (hΦ : GGDSubsys k Φ)
     (hss : ∀ a b : Fin k, a ≠ b →
@@ -142,7 +109,7 @@ theorem ggDk_signedA_of_weyl {k ℓ : ℕ} {Φ : Set (Fin k → ℤ)}
     refine (no_branch hΦ hss (hl hD) η hηΦ hdot2 hdot3 (u := ⟨n - 3, by omega⟩)
       (v₁ := ⟨n - 4, by omega⟩) (v₂ := ⟨n - 2, by omega⟩) (v₃ := ⟨n - 1, by omega⟩) ?_).elim
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · simp only [ggCoxeterMatrixD_apply, CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    · simp only [ggCoxeterMatrixD_apply, D_rev_rev_apply, Fin.ext_iff]
       split_ifs <;> first | omega | contradiction
   all_goals first
     | exact (no_branch hΦ hss (hl hE) η hηΦ hdot2 hdot3 (u := 3) (v₁ := 1) (v₂ := 2) (v₃ := 4)

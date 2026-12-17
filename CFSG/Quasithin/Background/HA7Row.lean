@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.HA7Alpha
-public import CFSG.Quasithin.Background.HA7RowData
+public import Certificates.Certificate7024
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -57,7 +59,7 @@ theorem card_fix_natAut_le_of_odd
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) h3
   have hsq : γ * γ = 1 := by
-    rcases sq_eq_of_card_fix M h8 with h | h
+    rcases Certificates.certificate7024 M h8 with h | h
     · exact Subtype.ext (Units.ext h)
     · have h' : (γ : GL (Fin 4) (ZMod 2)) * γ = (γ : GL (Fin 4) (ZMod 2)) * 1 := by
         rw [mul_one]
@@ -158,7 +160,7 @@ theorem pRank_le
     {X : Subgroup (MulAut (PairMod (Fin 4) (ZMod 2)))} (hXN : X ≤ pairNormA7 α) :
     CFSG.Open.pRank 2 X ≤ 3 := by
   have : Finite (MulAut (PairMod (Fin 4) (ZMod 2))) := MulEquiv.finite_left
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank X
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness X
   have hE2 : IsElemAbelian2 E := isElemAbelian2_iff.mpr hE
   have h8 := card_le_eight α (hEX.trans hXN) fun x hx => by rw [← sq]; exact hE2.2 x hx
   rw [hEc] at h8
@@ -242,7 +244,7 @@ theorem not_mem_aSet
   have hA1' : A ≠ (⊥ : Subgroup (MulAut (PairMod (Fin 4) (ZMod 2)))) := hA1
   have hAN : A ≤ pairNormA7 α := hAX.trans hXN
   have hsq : ∀ x ∈ A, x * x = 1 := fun x hx => by rw [← sq]; exact hA2.2 x hx
-  have hpg : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA2
+  have hpg : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA2
   have h8 := card_le_eight α hAN hsq
   by_cases h4 : Nat.card A ≤ 4
   ·
@@ -253,7 +255,7 @@ theorem not_mem_aSet
       push Not at h
       have : 2 ^ 3 ≤ 2 ^ rk ↥A := Nat.pow_le_pow_right (by norm_num) h
       omega
-    have h1 := hB' ⊥ bot_le (by rw [mQuot_bot_eq_rk]; omega)
+    have h1 := hB' ⊥ bot_le (by rw [E3.mQuot_bot_eq_rk]; omega)
     refine hA1' ((Subgroup.eq_bot_iff_forall A).mpr fun a ha => MulEquiv.ext fun v => ?_)
     have hv0 : v ∈ fixV (⊥ : Subgroup (MulAut (PairMod (Fin 4) (ZMod 2)))) := fun x hx => by
       rw [Subgroup.mem_bot.mp hx]

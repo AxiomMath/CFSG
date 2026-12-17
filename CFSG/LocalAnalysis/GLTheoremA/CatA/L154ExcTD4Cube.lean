@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTD4Iso
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleOrbit
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -63,7 +64,7 @@ theorem l154td4_three_blocks_absurd (hΨ : IsRootComponent Ψ) (hr : compRank Ψ
       have h1 : iform (X k) (∑ l, X l) = 0 := by rw [hsum]; simp [iform]
       rw [iform_finset_sum_right, Finset.sum_eq_single k
         (fun l _ hl => hXorth k l (Ne.symm hl)) (by simp)] at h1
-      exact eq_zero_of_iform_self_eq_zero h1
+      exact StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h1
     have hYzero : ∀ k : Fin 3, ∑ β : simpleRoots Ψ, g (k, β) • (β : Fin τ.rank → ℤ) = 0 := by
       intro k
       have e1 := iform_sum_smul_sum_smul (Finset.univ : Finset (simpleRoots Ψ))
@@ -75,7 +76,7 @@ theorem l154td4_three_blocks_absurd (hΨ : IsRootComponent Ψ) (hr : compRank Ψ
       have h4 : iform (∑ β : simpleRoots Ψ, g (k, β) • f^[k] (β : Fin τ.rank → ℤ))
           (∑ β : simpleRoots Ψ, g (k, β) • f^[k] (β : Fin τ.rank → ℤ)) = 0 := h3
       rw [e1, ← e2] at h4
-      exact eq_zero_of_iform_self_eq_zero h4
+      exact StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h4
     intro p
     obtain ⟨k, β⟩ := p
     set cfun : (Fin τ.rank → ℤ) → ℤ :=
@@ -124,27 +125,12 @@ section Orbit
 
 variable {τ : Tag} {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
 
-theorem l154td4_iform_eq_zero_of_ne {j j' : KernelComponent χ} (hjj' : j ≠ j')
-    {α β : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ j) (hβ : β ∈ componentRoots χ j') :
-    iform α β = 0 := by
-  obtain ⟨hα1, hαj⟩ := hα
-  obtain ⟨hβ1, hβj⟩ := hβ
-  exact iform_eq_zero_of_mk_ne (α := ⟨α, hα1⟩) (β := ⟨β, hβ1⟩) (by rw [hαj, hβj]; exact hjj')
-
 end Orbit
 
 section Roots
 
 variable {τ : Tag} {L : Type}
   [Field L] [IsAlgClosed L] {p p' : ℕ}
-
-theorem l154td4_iterate_isRoot (S₀ : LangSetup τ L p') (k : ℕ) {γ : Fin τ.rank → ℤ}
-    (hγ : IsRoot τ γ) : IsRoot τ ((S₀.ρ : (Fin τ.rank → ℤ) → _)^[k] γ) := by
-  induction k with
-  | zero => exact hγ
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact (S₀.frob.isRoot_iff _).2 ih
 
 theorem l154td4_rho_iterate_eq (S : LangSetup τ L p) (S₀ : LangSetup τ L p')
     (hcube : ∀ γ, IsRoot τ γ → S₀.ρ (S₀.ρ (S₀.ρ γ)) = S.ρ γ) (k : ℕ)
@@ -154,37 +140,9 @@ theorem l154td4_rho_iterate_eq (S : LangSetup τ L p) (S₀ : LangSetup τ L p')
   | zero => rfl
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih]
-    have hr := l154td4_iterate_isRoot S₀ (3 * k) hγ
+    have hr := LangSetup.iterate_isRoot S₀ (3 * k) hγ
     rw [← hcube _ hr, show 3 * (k + 1) = 3 + 3 * k by ring, Function.iterate_add_apply]
     rfl
-
-theorem l154td4_isIsometry_of_period (S₀ : LangSetup τ L p') {Ψ : Set (Fin τ.rank → ℤ)} {m : ℕ}
-    (hm : (S₀.ρ : (Fin τ.rank → ℤ) → _)^[m] '' Ψ = Ψ) :
-    IsIsometry Ψ ((S₀.ρ : (Fin τ.rank → ℤ) → _)^[m]) := by
-  have hform : ∀ (k : ℕ) (γ δ : Fin τ.rank → ℤ),
-      iform ((S₀.ρ : (Fin τ.rank → ℤ) → _)^[k] γ) ((S₀.ρ : (Fin τ.rank → ℤ) → _)^[k] δ) =
-        iform γ δ := by
-    intro k
-    induction k with
-    | zero => exact fun γ δ => rfl
-    | succ k ih =>
-      intro γ δ
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-      exact (S₀.frob.iform_eq _ _).trans (ih γ δ)
-  have hneg : ∀ (k : ℕ) (γ : Fin τ.rank → ℤ),
-      (S₀.ρ : (Fin τ.rank → ℤ) → _)^[k] (-γ) = -(S₀.ρ : (Fin τ.rank → ℤ) → _)^[k] γ := by
-    intro k
-    induction k with
-    | zero => exact fun γ => rfl
-    | succ k ih =>
-      intro γ
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, S₀.frob.neg_eq]
-  refine ⟨⟨fun x hx => ?_, (S₀.ρ.injective.iterate m).injOn, fun y hy => ?_⟩,
-    fun γ _ δ _ => hform m γ δ, fun γ _ => hneg m γ⟩
-  · rw [← hm]
-    exact Set.mem_image_of_mem _ hx
-  · rw [← hm] at hy
-    exact hy
 
 end Roots
 
@@ -244,7 +202,7 @@ theorem l154td4_twistInner_of_cube (S : LangSetup τ L p) (S₀ : LangSetup τ L
       · exact l154td4_image_ne_of_lt S₀.ρ.injective hmmin hlt (by omega) hsets.symm
     refine l154td4_three_blocks_absurd hΨ hr S₀.ρ S₀.frob.iform_eq
       fun k l hkl γ hγ δ hδ => ?_
-    refine l154td4_iform_eq_zero_of_ne (hjne k l hkl) ?_ ?_
+    refine LieType.Chevalley.iform_eq_zero_of_ne_class (hjne k l hkl) ?_ ?_
     · rw [hj k]
       exact ⟨γ, hγ, rfl⟩
     · rw [hj l]
@@ -263,7 +221,7 @@ theorem l154td4_twistInner_of_cube (S : LangSetup τ L p) (S₀ : LangSetup τ L
       exact hsmin _ hpos (Nat.mod_lt _ hs0) h2.symm
     have hsm' : s = m := Nat.dvd_antisymm hsm hms
     obtain ⟨u, hu, huγ⟩ := l154td4_twistInner_iterate_six hΨ hne hr
-      (l154td4_isIsometry_of_period S₀ hmΨ)
+      (HardMathSupport.Timmesfeld.LangTorus.outer_isIsometry_rho S₀ hmΨ)
     refine ⟨u, hu, fun γ hγ => ?_⟩
     rw [← huγ γ hγ, l154td4_rho_iterate_eq S S₀ hcube _ (hroot γ hγ), ← Function.iterate_mul, hsm',
       show 3 * (2 * m) = m * 6 by ring]

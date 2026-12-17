@@ -38,10 +38,10 @@ theorem certificate21275 :
   refine ⟨hI.1, hI.2, fun j hj => ?_, hR⟩
   obtain ⟨ha, hb, hc⟩ := KernelSmithEK.liftFacts j hj
   refine ⟨fun x hx => ?_, fun p hp x hx => ?_, hc⟩
-  · have := (allIn_eq_true.1 ha) x (Nat.zero_le _) hx
+  · have := (CFSG.KS.PK.mth_allIn_iff.1 ha) x (Nat.zero_le _) hx
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
-  · exact beq_iff_eq.1 ((allIn_eq_true.1 ((allIn_eq_true.1 hb) p (Nat.zero_le _) hp)) x
+  · exact beq_iff_eq.1 ((CFSG.KS.PK.mth_allIn_iff.1 ((CFSG.KS.PK.mth_allIn_iff.1 hb) p (Nat.zero_le _) hp)) x
       (Nat.zero_le _) hx)
 
 end Certificates

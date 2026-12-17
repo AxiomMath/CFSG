@@ -113,12 +113,6 @@ private theorem mem_normalizer_pCoreOf_inf_centralizer {M B : Subgroup G} {x : G
   rw [Subgroup.mem_inf, Subgroup.mem_inf]
   exact and_congr (h1 y) (h2 y)
 
-private theorem mem_normalizer_commutator {H₁ H₂ : Subgroup G} {x : G}
-    (h₁ : x ∈ Subgroup.normalizer (H₁ : Set G)) (h₂ : x ∈ Subgroup.normalizer (H₂ : Set G)) :
-    x ∈ Subgroup.normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h₁ h₂ ⊢
-  rw [Subgroup.map_commutator, h₁, h₂]
-
 private theorem exists_fixed_lift [Finite G] {c : G} (hc : c ∈ res3C d) (hc3 : c ^ 3 = 1)
     {X : Subgroup G} (hXC : X ≤ res3C d) (hX2 : IsPGroup 2 X)
     (hcX : c ∈ Subgroup.normalizer (X : Set G))
@@ -328,7 +322,7 @@ theorem Res3Ctx.obs_U_ne (h : Res3Ctx A c L d K) {X K' Y M T : Subgroup G}
   have hAW : A ≤ Subgroup.normalizer
       ((⁅CFSG.Open.pCoreOf 2 M, Subgroup.zpowers g⁆ : Subgroup G) : Set G) := by
     intro a ha
-    refine mem_normalizer_commutator (hVN (hAM ha)) ?_
+    refine mem_normalizer_commutator_of_mem (hVN (hAM ha)) ?_
     apply Subgroup.centralizer_le_normalizer
     rw [Subgroup.mem_centralizer_iff]
     intro y hy

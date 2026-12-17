@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45Phi1
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -55,7 +56,7 @@ theorem commutator_vsix_le_vhat (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (h
   set Wγ := whv h (p (k + 34 + 2)) (p (k + 34)) with hWγ
   set Tβ := Qv (puAmalgam h.le) (p (k + 34 + 1)) with hTβ
   have hKVh : stab (puAmalgam h.le) (p (k + 34)) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hWγQ : Wγ ≤ Qv (puAmalgam h.le) (p (k + 34)) :=
     c.whv_le_qv_of_dist hα hd2' (by rw [hd2']; decide)
   have hWγs : Wγ ≤ stab (puAmalgam h.le) (p (k + 34)) := hWγQ.trans (qv_le_stab _ _)
@@ -103,7 +104,7 @@ theorem commutator_vsix_le_vhat (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (h
       have h2 : (puAmalgam h.le).treeGraph.dist (p (k + 34)) (g⁻¹ • p (k + 34 + 1)) = 1 := by
         have hgα' : g⁻¹ • p (k + 34) = p (k + 34) := by
           rw [← hgα, inv_smul_smul, hgα]
-        rw [← hgα', dist_smul]
+        rw [← hgα', PU.dist_smul]
         exact SimpleGraph.dist_eq_one_iff_adj.mpr hαβ
       omega
     have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom)
@@ -169,7 +170,7 @@ theorem commutator_vsix_le_vhat (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (h
       refine le_inf hWγg ?_
       have hA : Wγ.map (MulAut.conj g).toMonoidHom ≤
           Subgroup.centralizer (ZM (puAmalgam h.le) (p (k + 34)) : Set _) :=
-        (Subgroup.map_mono hWγQ).trans ((map_conj_eq_of_mem_normalizer
+        (Subgroup.map_mono hWγQ).trans ((LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
           (stab_le_normalizer_qv _ _ hg)).le.trans (Subgroup.le_centralizer_iff.mp
           (zm_le_centralizer_qv _ h20 hα)))
       have hB : Wγ.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer
@@ -197,19 +198,19 @@ theorem commutator_vsix_le_vhat (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (h
       refine (Subgroup.commutator_mono le_rfl (hWγTγ.trans hTγ.ge)).trans ?_
       rw [← Subgroup.map_commutator]
       refine (Subgroup.map_mono hkey).trans ?_
-      rw [Subgroup.map_sup Vh Vγ, map_conj_eq_of_mem_normalizer (hKVh hg)]
+      rw [Subgroup.map_sup Vh Vγ, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKVh hg)]
     have hVhs : Vh ≤ stab (puAmalgam h.le) (p (k + 34)) :=
       (c.vhat_le_vv hα).trans ((c.vv_le_qv' hα).trans (qv_le_stab _ _))
     have hWhs : Wh ≤ stab (puAmalgam h.le) (p (k + 34)) :=
       (c.whv_le_qv_of_dist hγ hd2 (by simp)).trans (qv_le_stab _ _)
     have hC₁ : ⁅Vh ⊔ Vγ, Tβ⁆ ≤ Vh :=
-      commutator_sup_left_le (hVhs.trans hKVh) ((hVγW.trans hWhs).trans hKVh) hVhT hA1
+      CFSG.commutator_sup_le_of (hVhs.trans hKVh) ((hVγW.trans hWhs).trans hKVh) hVhT hA1
     have hC₂ : ⁅Vh ⊔ Vγ.map (MulAut.conj g).toMonoidHom, Qv (puAmalgam h.le) γ⁆ ≤ Vh := by
       have e1 : Vh ⊔ Vγ.map (MulAut.conj g).toMonoidHom =
           (Vh ⊔ Vγ).map (MulAut.conj g).toMonoidHom := by
-        rw [Subgroup.map_sup Vh Vγ, map_conj_eq_of_mem_normalizer (hKVh hg)]
+        rw [Subgroup.map_sup Vh Vγ, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKVh hg)]
       rw [e1, ← hTγ, ← Subgroup.map_commutator]
-      exact (Subgroup.map_mono hC₁).trans (map_conj_eq_of_mem_normalizer (hKVh hg)).le
+      exact (Subgroup.map_mono hC₁).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKVh hg)).le
     intro x hx
     have hxW : x ∈ Wh := sup_le hVhW hVγW (hP₁ hx)
     rw [← hsup2] at hxW

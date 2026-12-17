@@ -7,6 +7,12 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreM22
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
 public import CFSG.Sporadic.Schreier.MathieuOddCoreTransport
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -24,10 +30,10 @@ theorem m11_innerRecordsValid :
   have hB : m11gB ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11b.2
   have hcardG : Nat.card m11Certificate.originalSubgroup = 7920 := by
-    rw [m11Certificate_originalSubgroup]; exact m11_card
-  obtain ⟨hok, hsz, -⟩ := m11_oddcore_cover
+    rw [m11Certificate_originalSubgroup]; exact CFSG.Sporadic.Mathieu.card_M11
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
   obtain ⟨hr, hro, hK, hKc, -⟩ := m11_rep_data
-  obtain ⟨hc, hco, -, -⟩ := m11_oddcore_cent1
+  obtain ⟨hc, hco, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cent1
   rw [← m11Certificate_originalSubgroup]
   refine innerRecordsValid_of_checks hn m11Certificate hQ hA hB m11Records 400 hok hsz ?_
   intro r hr'
@@ -47,16 +53,16 @@ theorem m11_innerRecordsValid :
 theorem m12_innerRecordsValid :
     InnerClassRecordsValid NativeSporadic.M12 m12Records := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
   have hA : m12gA ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
   have hB : m12gB ∈ m12Certificate.originalSubgroup := m12_gens_mem _ (by simp)
   have hcardG : Nat.card m12Certificate.originalSubgroup = 95040 := by
-    rw [m12Certificate_originalSubgroup]; exact m12_card
-  obtain ⟨hok, hsz, -⟩ := m12_oddcore_cover
+    rw [m12Certificate_originalSubgroup]; exact CFSG.Sporadic.Mathieu.card_M12
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M12OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m12_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m12_rep_data2
-  obtain ⟨hc1, hco1, -, -⟩ := m12_oddcore_cent1
-  obtain ⟨hc2, hco2, -, -⟩ := m12_oddcore_cent2
+  obtain ⟨hc1, hco1, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cent1
+  obtain ⟨hc2, hco2, -, -⟩ := CertificateChecks.KernelSporSch.M12OC.cent2
   rw [← m12Certificate_originalSubgroup]
   refine innerRecordsValid_of_checks hn m12Certificate hQ hA hB m12Records 1000 hok hsz ?_
   intro r hr'
@@ -88,10 +94,10 @@ theorem m22_innerRecordsValid :
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hcardG : Nat.card m22Certificate.originalSubgroup = 443520 := by
-    rw [m22Certificate_originalSubgroup]; exact m22_card
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+    rw [m22Certificate_originalSubgroup]; exact CFSG.Sporadic.Mathieu.card_M22
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr, hro, hK, hKc, -⟩ := m22_rep_data1
-  obtain ⟨hc, hco, -, -⟩ := m22_oddcore_cent1
+  obtain ⟨hc, hco, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cent1
   rw [← m22Certificate_originalSubgroup]
   refine innerRecordsValid_of_checks hn m22Certificate hQ hA hB m22Records 2000 hok hsz ?_
   intro r hr'
@@ -115,9 +121,9 @@ theorem m23_innerRecordsValid :
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hcardG : Nat.card m23Certificate.originalSubgroup = 10200960 := by
     rw [m23Certificate_originalSubgroup]; exact m23_card
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr, hro, hK, hKc, -⟩ := m23_rep_data1
-  obtain ⟨hc, hco, -, -⟩ := m23_oddcore_cent1
+  obtain ⟨hc, hco, -, -⟩ := CertificateChecks.KernelSporSch.M23OC.cent1
   rw [← m23Certificate_originalSubgroup]
   refine innerRecordsValid_of_checks hn m23Certificate hQ hA hB m23Records 4000 hok hsz ?_
   intro r hr'
@@ -140,12 +146,12 @@ theorem m24_innerRecordsValid_checked :
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
   have hB : m24gB ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
   have hcardG : Nat.card m24Certificate.originalSubgroup = 244823040 := by
-    rw [m24Certificate_originalSubgroup]; exact m24_card
-  obtain ⟨hok, hsz, -⟩ := m24_oddcore_cover
+    rw [m24Certificate_originalSubgroup]; exact CFSG.Sporadic.Mathieu.card_M24
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m24_rep_data2
-  obtain ⟨hc1, hco1, -, -⟩ := m24_oddcore_cent1
-  obtain ⟨hc2, hco2, -, -⟩ := m24_oddcore_cent2
+  obtain ⟨hc1, hco1, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cent1
+  obtain ⟨hc2, hco2, -, -⟩ := CertificateChecks.KernelSporSch.M24OC.cent2
   rw [← m24Certificate_originalSubgroup]
   refine innerRecordsValid_of_checks hn m24Certificate hQ hA hB [m24Rec1, m24Rec2] 40000 hok hsz ?_
   intro r hr'

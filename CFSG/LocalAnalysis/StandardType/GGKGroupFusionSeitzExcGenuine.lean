@@ -95,7 +95,7 @@ theorem ggKGroupFusionAt_spEightTwo
   refine Or.inr (Or.inr (Or.inl ⟨hP (hC _ d q hq2 hq1 hd ⟨e⟩ E' hE'el hE'card hD'),
     Or.inl ⟨rfl, ggLieModel_symplectic_two d q hq2 hq1 4 (by norm_num) hd e, fun C hCc => ?_⟩⟩))
   obtain ⟨eC⟩ := ggSeitzExc_component_quot_equiv hs hXns hCc
-  exact lieModel_of_mulEquiv' eC.symm hmod
+  exact LieModel.of_mulEquiv eC.symm hmod
 
 theorem ggKGroupFusionAt_spSixTwo
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor InCatalog)
@@ -115,7 +115,7 @@ theorem ggKGroupFusionAt_spSixTwo
     Or.inr (Or.inl ⟨rfl, ggLieModel_symplectic_two d q hq2 hq1 3 le_rfl hd e,
       fun C hCc => ?_⟩)⟩))
   obtain ⟨eC⟩ := ggSeitzExc_component_quot_equiv hs hXns hCc
-  exact lieModel_of_mulEquiv' eC.symm hmod
+  exact LieModel.of_mulEquiv eC.symm hmod
 
 theorem ggKGroupFusionAt_lThreeFour
     (hSch : CFSG.LocalAnalysis.ComponentInitial.SchreierFor InCatalog)

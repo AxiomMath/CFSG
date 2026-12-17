@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S12.Sec15Final
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.GH74.EvenRank
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -74,10 +77,10 @@ theorem sec8_reduction [Finite G] [IsSimpleGroup G] (hPU : PushingUpCorollary)
       (T₁.subgroupOf (pushingUpS (T : Subgroup G))).Characteristic →
         Subgroup.normalizer (T₁ : Set G) ≤ M := by
     intro T₁ hT₁1 hT₁S hT₁char
-    have hT₁2 : IsPGroup 2 T₁ := (T.isPGroup.to_le (pushingUpS_le _)).to_le hT₁S
+    have hT₁2 : IsPGroup 2 T₁ := (T.isPGroup.to_le (CGT.PushingUp.pushingUpS_le _)).to_le hT₁S
     have hXT₁ : (T : Subgroup G) ≤ Subgroup.normalizer (T₁ : Set G) :=
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_pushingUpS _)).trans
-        (normalizer_le_normalizer_of_characteristic hT₁S hT₁char)
+        (normalizer_le_normalizer_of_characteristic_subgroupOf hT₁S hT₁char)
     exact normalizer_le_of_forall_maximal hT₁1 hT₁2 hXT₁
       (fun M' hM' => (hMTeq M' hM'.1 hM'.2).le)
   have hT₂ : ∀ T₂ : Subgroup G, T₂ ≠ ⊥ → T₂ ≤ omegaOneCenterIn (T : Subgroup G) →
@@ -88,7 +91,7 @@ theorem sec8_reduction [Finite G] [IsSimpleGroup G] (hPU : PushingUpCorollary)
     have hY : (T : Subgroup G) ≤
         Subgroup.centralizer (omegaOneCenterIn (T : Subgroup G) : Set G) :=
       fun t ht => Subgroup.mem_centralizer_iff.mpr fun _ hz =>
-        ((mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
+        ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
     have hYT₂ : (T : Subgroup G) ≤ Subgroup.normalizer (T₂ : Set G) :=
       hY.trans ((Subgroup.centralizer_le (fun x hx => hT₂le hx)).trans
         (Subgroup.centralizer_le_normalizer _))
@@ -100,6 +103,6 @@ theorem sec8_reduction [Finite G] [IsSimpleGroup G] (hPU : PushingUpCorollary)
   refine ⟨⟨T, hTM, hMTeq⟩, ?_⟩
   exact hPU G
     (CFSG.ComponentClassification.CatalogueKProper.kProper_of_isKProper hK)
-    (CFSG.GH74.isCharTwoType_iff.mpr hchar) T M hMtop hT₁ hT₂
+    (Assembly.isCharTwoType_iff_isCharacteristicPType.mpr hchar) T M hMtop hT₁ hT₂
 
 end CFSG.RankThree.GF2n.Tim81

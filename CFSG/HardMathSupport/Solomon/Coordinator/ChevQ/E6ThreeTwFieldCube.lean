@@ -4,55 +4,17 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeFieldCubeE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwFixed
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwOvergroup
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.LieType.SeitzGeneration.ExcOuterLeOne
   CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.CTP
-open CFSG.HardMathSupport.Timmesfeld.CrossChar
-  (exists_conj_fieldActor_of_not_mem_twistedE6Inndiag mem_zpowers_of_pow_eq_one_of_isCyclic')
+open CFSG.HardMathSupport.Timmesfeld.CrossChar (exists_conj_fieldActor_of_not_mem_twistedE6Inndiag)
 open CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc
   (not_isD2SeitzException_of_chevalleyExc isChevalleyExcIndex_twistedE6)
 
 public section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
-
-private theorem card_inf_eq_sq_of_decomp {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    {E D : Subgroup X} (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ 3) {φ : X} (hφE : φ ∈ E)
-    (hφD : φ ∉ D) (hdec : ∀ x ∈ E, ∃ j : ℤ, x * (φ ^ j)⁻¹ ∈ D) :
-    Nat.card (E ⊓ D : Subgroup X) = p ^ 2 := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  set B : Subgroup X := E ⊓ D with hB
-  have hφ1 : φ ≠ 1 := fun h => hφD (h ▸ one_mem _)
-  have hord : orderOf φ = p := orderOf_eq_prime (hE.2 _ hφE) hφ1
-  let ψ : B × Subgroup.zpowers φ → E := fun bz =>
-    ⟨(bz.1 : X) * bz.2, E.mul_mem bz.1.2.1 (Subgroup.zpowers_le.2 hφE bz.2.2)⟩
-  have hsurj : Function.Surjective ψ := by
-    rintro ⟨x₀, hx₀⟩
-    obtain ⟨j, hj⟩ := hdec x₀ hx₀
-    refine ⟨(⟨x₀ * (φ ^ j)⁻¹, E.mul_mem hx₀ (E.inv_mem (E.zpow_mem hφE j)), hj⟩,
-      ⟨φ ^ j, Subgroup.zpow_mem_zpowers _ j⟩), ?_⟩
-    apply Subtype.ext
-    show x₀ * (φ ^ j)⁻¹ * φ ^ j = x₀
-    group
-  have h1 := Nat.card_le_card_of_surjective ψ hsurj
-  rw [Nat.card_prod, Nat.card_zpowers, hord, hc] at h1
-  have hBE : B ≤ E := inf_le_left
-  obtain ⟨i, hi3, hBi⟩ := (Nat.dvd_prime_pow hp).1 (hc ▸ Subgroup.card_dvd_of_le hBE)
-  have hBne : Nat.card B ≠ p ^ 3 := by
-    intro h3
-    have hBeq : B = E := Subgroup.eq_of_le_of_card_ge hBE (by rw [hc, h3])
-    exact hφD (hBeq ▸ hφE : φ ∈ B).2
-  rw [hBi] at h1 hBne ⊢
-  have hp1 := hp.one_lt
-  have h12 : p ^ 1 < p ^ 2 := Nat.pow_lt_pow_right hp1 (by norm_num)
-  interval_cases i
-  · rw [pow_zero] at h1
-    nlinarith
-  · rw [pow_one] at h1
-    nlinarith
-  · rfl
-  · exact absurd rfl hBne
 
 
 
@@ -146,7 +108,7 @@ theorem card_inf_twistedE6Inndiag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f
   refine card_inf_eq_sq_of_decomp Nat.prime_three hE hEc hx₀E hx₀D fun y hy => ?_
   have hy3 : Θ y ^ 3 = 1 := by rw [← map_pow, hE.2 y hy, map_one]
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic' (by norm_num) hΘx₀ hy3)
+    (mem_zpowers_of_pow_eq_one (by norm_num) hΘx₀ hy3)
   refine ⟨j, ?_⟩
   rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, map_zpow, hj, mul_inv_cancel]
 

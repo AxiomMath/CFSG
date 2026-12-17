@@ -10,9 +10,4 @@ public section
 
 namespace CFSG.QuasithinUnique.Ch1
 
-theorem lemma115_3_List_proved :
-    Lemma115_3_List :=
-  lemma115_3_List_of_rest_inputs' K1.titsSylowCentralizingAutInner
-    (sporadicRestAutInner_of_J4OutOdd Setup.X1.j4OuterOdd) titsTwoCoverTrivial
-
 end CFSG.QuasithinUnique.Ch1

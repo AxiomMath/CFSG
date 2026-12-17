@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Delta
 public import CFSG.Quasithin.Recognition.Stroth.Str83CartanTools
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -85,7 +88,7 @@ theorem str83G4_d2_inf_h2_eq_bot {L1 L2 S : Subgroup G} {a : ℕ}
       intro g
       obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective _ g
       have hcomm_el : (⟨c, hcL⟩ * l * ⟨c, hcL⟩⁻¹ * l⁻¹ : ↥L2) ∈ CFSG.Open.pCore 2 ↥L2 := by
-        rw [CFSG.Quasithin.F1.mem_pCore_iff_coe]
+        rw [A38c8.mem_pCore_iff_coe']
         simpa using hcH2.2.2 l l.2
       have hcommq : π (⟨c, hcL⟩ * l * ⟨c, hcL⟩⁻¹ * l⁻¹) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr hcomm_el
@@ -108,7 +111,7 @@ theorem str83G4_d2_inf_h2_eq_bot {L1 L2 S : Subgroup G} {a : ℕ}
     rw [hZ, Subgroup.mem_bot] at hcent
     have hmemCore : (⟨c, hcL⟩ : ↥L2) ∈ CFSG.Open.pCore 2 ↥L2 :=
       (QuotientGroup.eq_one_iff _).mp hcent
-    exact (CFSG.Quasithin.F1.mem_pCore_iff_coe _).mp hmemCore
+    exact (A38c8.mem_pCore_iff_coe' _).mp hmemCore
   have hbot : c ∈ pCoreOf 2 L2 ⊓ d.D2 := ⟨hcV, hcD⟩
   rw [RonanF13.inf_eq_bot_of_odd (pCoreOf_isPGroup 2 L2) d.hD2hall.2.1] at hbot
   exact Subgroup.mem_bot.mp hbot
@@ -350,8 +353,8 @@ theorem str83G4_exists_data_centralizer
     exact Subgroup.card_map_of_injective (f := (MulAut.conj w1⁻¹).toMonoidHom)
       (MulAut.conj w1⁻¹).injective
   have hE_eq_conj_m : E = CFSG.conjugate d.D2 m := by
-    rw [hEdef, hw1eq, ← CFSG.conjugate_conjugate,
-      CFSG.conjugate_eq_self_of_mem_normalizer d.hwD2]
+    rw [hEdef, hw1eq, ← H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      SteinbergBS.conjugate_of_mem_normalizer d.hwD2]
   have hE_le_D2Q2 : E ≤ Q2' ⊔ d.D2 := by
     have hmQ2 : m ∈ Q2' ⊔ d.D2 := Subgroup.mem_sup_left hmQ
     have hfix : Subgroup.map (MulAut.conj m⁻¹).toMonoidHom (Q2' ⊔ d.D2) = Q2' ⊔ d.D2 :=
@@ -392,7 +395,7 @@ theorem str83G4_exists_data_centralizer
     have hxE : x ∈ E := hx.2
     rw [hPdef] at hxP
     have hxQ : x ∈ Q2' := hxP.1
-    have hxE' : w1 * x * w1⁻¹ ∈ d.D2 := (CFSG.mem_conjugate_iff d.D2 w1 x).mp hxE
+    have hxE' : w1 * x * w1⁻¹ ∈ d.D2 := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' d.D2 w1 x).mp hxE
     have hxQ' : w1 * x * w1⁻¹ ∈ Q2' :=
       (Subgroup.mem_normalizer_iff.mp hw1NQ2 x).mp hxQ
     have hbot : w1 * x * w1⁻¹ ∈ d.D2 ⊓ Q2' := ⟨hxE', hxQ'⟩
@@ -481,12 +484,12 @@ theorem str83G4_exists_data_centralizer
   have hE_as : E = CFSG.conjugate d.D2 x⁻¹ := by
     simpa [CFSG.conjugate, inv_inv] using hEeq
   have hconjE : CFSG.conjugate E x = d.D2 := by
-    rw [hE_as, CFSG.conjugate_conjugate, inv_mul_cancel]
-    exact CFSG.conjugate_eq_self_of_mem_normalizer
+    rw [hE_as, H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel]
+    exact SteinbergBS.conjugate_of_mem_normalizer
       (Subgroup.one_mem (Subgroup.normalizer (d.D2 : Set G)))
   have hwD2 : w ∈ Subgroup.normalizer (d.D2 : Set G) := by
     have hconj_w : CFSG.conjugate d.D2 w = d.D2 := by
-      rw [hweq, ← CFSG.conjugate_conjugate, ← hEdef]
+      rw [hweq, ← H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hEdef]
       exact hconjE
     have hmap : Subgroup.map (MulAut.conj w⁻¹).toMonoidHom d.D2 = d.D2 := by
       simpa [CFSG.conjugate] using hconj_w
@@ -506,7 +509,7 @@ theorem str83G4_exists_data_centralizer
     let qP : ↥(P2 L1 L2 S) := ⟨m * x, hqP2⟩
     have hπq : π qP = 1 :=
       (QuotientGroup.eq_one_iff qP).mpr
-        ((F1.mem_pCore_iff_coe qP).mpr (by rwa [hQ2def] at hqQ))
+        ((A38c8.mem_pCore_iff_coe' qP).mpr (by rwa [hQ2def] at hqQ))
     have hwP_eq : wP = w0P * qP := Subtype.ext hwq
     have hπw_eq : π wP = π w0P := by
       rw [hwP_eq, map_mul, hπq, mul_one]
@@ -529,7 +532,7 @@ theorem str83G4_exists_data_centralizer
     have hmemCore : (wP * δP * wP⁻¹ * δP : ↥(P2 L1 L2 S)) ∈
         CFSG.Open.pCore 2 ↥(P2 L1 L2 S) := (QuotientGroup.eq_one_iff _).mp hπmain
     have hmemQ : w * δ * w⁻¹ * δ ∈ Q2' := by
-      have h := (F1.mem_pCore_iff_coe (wP * δP * wP⁻¹ * δP)).mp hmemCore
+      have h := (A38c8.mem_pCore_iff_coe' (wP * δP * wP⁻¹ * δP)).mp hmemCore
       rwa [hQ2def]
     have hwδD : w * δ * w⁻¹ ∈ d.D2 :=
       (Subgroup.mem_normalizer_iff.mp hwD2 δ).mp hδ
@@ -568,9 +571,9 @@ theorem str83G4_exists_data_centralizer
   have hwTop : S ⊔ CFSG.conjugate S w = L2 ⊔ S := by
     calc S ⊔ CFSG.conjugate S w
         = S ⊔ CFSG.conjugate (CFSG.conjugate S d.w) (m * x) := by
-            rw [hwq, ← CFSG.conjugate_conjugate]
+            rw [hwq, ← H13.A7.conjugate_conjugate_eq_conjugate_mul]
       _ = CFSG.conjugate S (m * x) ⊔ CFSG.conjugate (CFSG.conjugate S d.w) (m * x) := by
-            rw [CFSG.conjugate_eq_self_of_mem_normalizer (Subgroup.le_normalizer hqS)]
+            rw [SteinbergBS.conjugate_of_mem_normalizer (Subgroup.le_normalizer hqS)]
       _ = CFSG.conjugate (S ⊔ CFSG.conjugate S d.w) (m * x) := hcs.symm
       _ = S ⊔ CFSG.conjugate S d.w := hfixinv
       _ = L2 ⊔ S := d.hwTop

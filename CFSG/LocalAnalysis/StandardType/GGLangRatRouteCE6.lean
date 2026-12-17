@@ -23,7 +23,7 @@ theorem langRatRouteC_e6_pinned
   obtain ⟨N, hN, hNL, hTN⟩ := CFSG.LocalAnalysis.GLTheoremA.T171Sh.excTri_exists_order S hb
   rcases hτ with rfl | rfl
   · obtain ⟨v, μ, -, hpinned⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.T171Sh.excTri_exists_pinned_of_pos hN hNL
+      HardMathSupport.Timmesfeld.LangTorus.exists_pinnedT_of_pos hN hNL
         CFSG.HardMathSupport.Timmesfeld.CrossChar.facts_E7 hTN
     obtain ⟨x, C, -, -, hi, hr, hc⟩ := hpinned i
     have hC := CFSG.HardMathSupport.Timmesfeld.LangTorus.kacCount_E7_six C (hr ▸ hrank)
@@ -37,7 +37,7 @@ theorem langRatRouteC_e6_pinned
     simp only [Set.mem_ofPred_eq, CFSG.RankThree.PartOne.KE6.e6Nodes]
     fin_cases j <;> decide
   · obtain ⟨v, μ, -, hpinned⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.T171Sh.excTri_exists_pinned_of_pos hN hNL
+      HardMathSupport.Timmesfeld.LangTorus.exists_pinnedT_of_pos hN hNL
         CFSG.HardMathSupport.Timmesfeld.CrossChar.facts_E8 hTN
     obtain ⟨x, C, -, -, hi, hr, hc⟩ := hpinned i
     have hC := CFSG.HardMathSupport.Timmesfeld.LangTorus.kacCount_E8_six C (hr ▸ hrank)

@@ -40,10 +40,6 @@ theorem ih8_le_of_map_le (ψ : K →* X) (hker : ψ.ker ≤ Subgroup.center K) {
     CFSG.ClassicalInvolution.Balance.StrongBalance.aux_central_commutator c₁ c₂ s s' h1 h2]
   exact S.mul_mem (S.mul_mem (S.mul_mem hs hs') (S.inv_mem hs)) (S.inv_mem hs')
 
-theorem ih8_eq_of_map_eq (ψ : K →* X) (hker : ψ.ker ≤ Subgroup.center K) {R S : Subgroup K}
-    (hR : R ≤ ⁅R, R⁆) (hS : S ≤ ⁅S, S⁆) (h : R.map ψ = S.map ψ) : R = S :=
-  le_antisymm (ih8_le_of_map_le ψ hker hR h.le) (ih8_le_of_map_le ψ hker hS h.ge)
-
 theorem ih8_commutes_of_commutes_map (ψ : K →* X) (hker : ψ.ker ≤ Subgroup.center K)
     {R S : Subgroup K} (hR : R ≤ ⁅R, R⁆) (h : Commutes (R.map ψ) (S.map ψ)) : Commutes R S := by
   intro r hr s hs
@@ -79,7 +75,7 @@ theorem ih8_inClass_restrict_omegaGen {Ω : Set (Subgroup G)} (hconj : ConjInvar
       mem := hz.mem
       perfect := hz.perfect
       subnormal := by
-        have := isSubnormal_inf hz.subnormal (omegaGen Ω)
+        have := IsSubnormal.inf hz.subnormal (omegaGen Ω)
         rwa [inf_eq_left.mpr (le_omegaGen hL)] at this
       nonempty_equiv := hz.nonempty_equiv }
   exact ⟨z, hsec.toIn⟩
@@ -151,17 +147,6 @@ theorem ih8_exists_omegaLie [Finite G] {n : ℕ} (hn : CITBelowU p f n) {Ω : Se
     refine ⟨R, hR, ?_⟩
     rw [Subgroup.map_map] at hLR
     simpa [Subgroup.map_map, hLR] using hL
-
-theorem ih8_oddCore_eq_bot_of_simple [Finite G] [IsSimpleGroup G] {z : G} (hz : orderOf z = 2) :
-    classicalInvolutionOddCore G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (classicalInvolutionOddCore G) with h | h
-  · exact h
-  · exfalso
-    have hodd : Odd (Nat.card (classicalInvolutionOddCore G)) :=
-      CFSG.ComponentClassification.OddCore.odd_card G
-    rw [h, Subgroup.card_top] at hodd
-    have h2 : 2 ∣ Nat.card G := hz ▸ orderOf_dvd_natCard z
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
 theorem ih8_member_ne_bot {L : Subgroup G} {z : G} (hz : IsClassicalMember p f L z) : L ≠ ⊥ := by
   intro h
@@ -281,7 +266,7 @@ theorem cls_single (i : Fin D.card) (hsurj : Function.Surjective (D.hom i))
     ∃ k : (D.model i).K, S = conjSub k R := by
   obtain ⟨g, hg⟩ := htrans _ hR.2 _ hS.2
   obtain ⟨k, rfl⟩ := hsurj g
-  refine ⟨k, (ih8_eq_of_map_eq (D.hom i) (D.ker_le_center i) (hperf _ (D.cls_conj hconj i hR k))
+  refine ⟨k, (RouteD.eq_of_map_eq_of_perfect (D.hom i) (D.ker_le_center i) (hperf _ (D.cls_conj hconj i hR k))
     (hperf S hS) ?_).symm⟩
   have := map_conj_eq_conjSub_map (D.hom i) k R
   rw [show Subgroup.map (D.hom i) (conjSub k R) = conjSub (D.hom i k) (R.map (D.hom i)) from this]

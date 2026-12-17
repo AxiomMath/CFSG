@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmega
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -54,7 +55,7 @@ theorem exists_injective_of_ctDataFor {D : UniversalRootDatum S} {τ : StatedLie
   refine ⟨G₀.subtype.comp ψ₀, G₀.subtype_injective.comp hinj₀, ?_, ?_⟩
   · rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hsurj, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot) hLM
 
 end Data
@@ -62,13 +63,6 @@ end Data
 section Center
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem q2Omega_center_spinGroup_quadPlus_eq_bot {n : ℕ} (hn : 3 ≤ n) :
-    center (spinGroup (quadPlus n K)) = ⊥ := by
-  obtain ⟨-, h1, h2⟩ := spinToStatedProj_quadPlus (n := n) (K := K) hn
-  rw [← h2, h1]
-  exact CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.comap_statedScalars_quadPlus_eq_bot hn
-    CharTwo.two_eq_zero
 
 theorem q2Omega_irreducible_one_one (hK : Nat.card K = 2) :
     ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.CentralNonbotBranch
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.BottomAbelianImageByDeterminant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,35 +24,7 @@ theorem Tstar_eq {P T : Subgroup G} (hP : P.Normal) :
   · rintro ⟨n, hn, rfl⟩
     exact ⟨n.1, hn, rfl⟩
   · rintro ⟨t, ht, rfl⟩
-    exact ⟨⟨t, FaithfulPImageVocabulary.mem_normalizer hP t⟩, ht, rfl⟩
-
-private theorem normalizes_image {p : ℕ} {P T B : Subgroup G} {e : ℕ}
-    {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}
-    (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e) :
-    Bstar P B ≤ Subgroup.normalizer
-      ((T.map (FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal) :
-        Subgroup (MulAut ↥P)) : Set (MulAut ↥P)) := by
-  have hBT := hc.oddPrimeClassTwoAction.normalizes he
-  have key : ∀ b ∈ B, ∀ t ∈ T, b * t * b⁻¹ ∈ T := fun b hb t ht =>
-    (Subgroup.mem_normalizer_iff.mp (hBT hb) t).mp ht
-  rintro _ ⟨⟨b, hbN⟩, hb, rfl⟩
-  have hb' : b ∈ B := Subgroup.mem_subgroupOf.mp hb
-  have hφ : Subgroup.normalizerMonoidHom P ⟨b, hbN⟩ =
-      FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal b := rfl
-  rw [hφ, Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨b * t * b⁻¹, key b hb' t ht, by simp⟩
-  · rintro ⟨t, ht, hth⟩
-    refine ⟨b⁻¹ * t * b, ?_, ?_⟩
-    · have := key b⁻¹ (B.inv_mem hb') t ht
-      simpa using this
-    · have : h = (FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal b)⁻¹ *
-          (FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal t) *
-          FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal b := by
-        rw [hth]; group
-      rw [this]; simp [map_mul, map_inv]
+    exact ⟨⟨t, normalizer_of_normal hP t⟩, ht, rfl⟩
 
 private theorem splitting_of_comm {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}
@@ -71,7 +44,7 @@ private theorem splitting_of_comm {p : ℕ} {P T B : Subgroup G} {e : ℕ}
     (CoprimeStarSubgroupStructure.structure hc.oddPrimeClassTwoAction hc.faithfulBinaryIrreducibleAction).2.2.1
   have hR2 : IsPGroup 2 (T.map (FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal)) :=
     hc.oddPrimeClassTwoAction.setting.twoGroup.map _
-  have hnorm := normalizes_image hc he
+  have hnorm := CentralBinarySubgroup.normalizes_image hc he
   have h := CFSG.GroupTheory.AutomorphismAction.abelian_twoGroup_splitting
     (T.map (FaithfulPImageVocabulary.conjOnP P hc.faithfulBinaryIrreducibleAction.normal)) (Bstar P B) hR2 hodd
     hnorm hTab

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.WeylLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,11 +32,11 @@ theorem commutatorElement_mem_zpowers_of_add (hk : Nat.card k = 3)
     rw [add_zero] at h
     exact left_eq_mul.1 h
   have hneg1 : ∀ t, ⁅Y (-1), Y' t⁆ = ⁅Y 1, Y' t⁆⁻¹ := fun t => by
-    have h := TorusLift.commutatorElement_mul_left_of_central (a := Y 1) (hc (-1) t)
+    have h := commutatorElement_mul_left_of_mem_center (a := Y 1) (hc (-1) t)
     rw [← hY, add_neg_cancel, hY0, commutatorElement_one_left] at h
     exact eq_inv_of_mul_eq_one_right h.symm
   have hneg2 : ∀ s, ⁅Y s, Y' (-1)⁆ = ⁅Y s, Y' 1⁆⁻¹ := fun s => by
-    have h := TorusLift.commutatorElement_mul_right_of_central (b := Y' 1) (hc s (-1))
+    have h := commutatorElement_mul_right_of_mem_center (v := Y' 1) (hc s (-1))
     rw [← hY', add_neg_cancel, hY'0, commutatorElement_one_right] at h
     exact eq_inv_of_mul_eq_one_right h.symm
   have hm := Subgroup.mem_zpowers ⁅Y 1, Y' 1⁆
@@ -64,10 +66,10 @@ theorem commutatorElement_pow_three_of_add (hk : Nat.card k = 3)
     exact left_eq_mul.1 h
   have hadd : ∀ s s', ⁅Y (s + s'), Y' 1⁆ = ⁅Y s, Y' 1⁆ * ⁅Y s', Y' 1⁆ := fun s s' => by
     rw [hY]
-    exact TorusLift.commutatorElement_mul_left_of_central (hc s' 1)
+    exact commutatorElement_mul_left_of_mem_center (hc s' 1)
   have h3 : ⁅Y (1 + 1 + 1), Y' 1⁆ = ⁅Y 1, Y' 1⁆ ^ 3 := by
     rw [hadd, hadd, pow_three, mul_assoc]
-  rw [← h3, show (1 : k) + 1 + 1 = 3 by norm_num, three_eq_zero hk, hY0,
+  rw [← h3, show (1 : k) + 1 + 1 = 3 by norm_num, three_eq_zero_of_card hk, hY0,
     commutatorElement_one_left]
 
 end Pairing

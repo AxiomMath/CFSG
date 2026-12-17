@@ -16,21 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section Certificates
 
 
-private theorem center_native_mcl :
-    Subgroup.center CFSG.Blueprint.NativeSporadic.McL = ⊥ := by
-  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.McL :=
-    CFSG.Sporadic.McL.isSimpleGroup_McL
-  have hnoncomm : ¬ IsMulCommutative CFSG.Blueprint.NativeSporadic.McL := by
-    intro hcomm
-    have := hcomm
-    have hp : (Nat.card CFSG.Blueprint.NativeSporadic.McL).Prime :=
-      (Group.is_simple_iff_prime_card).mp (CFSG.Sporadic.McL.isSimpleGroup_McL)
-    rw [CFSG.Sporadic.McL.card_McL] at hp
-    have h2dvd : 2 ∣ (898128000 : ℕ) := by norm_num
-    have h := (Nat.dvd_prime (p := 898128000) (m := 2) hp).mp h2dvd
-    omega
-  exact TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnoncomm
-
 private theorem exists_conj_of_pow_three_native {β : MulAut CFSG.Blueprint.NativeSporadic.McL}
     (hβ3 : β ^ 3 = 1) (hβ1 : β ≠ 1) :
     ∃ y : CFSG.Blueprint.NativeSporadic.McL, β = MulAut.conj y ∧ orderOf y = 3 ∧

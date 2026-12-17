@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TROne
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRMoveGen
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -18,21 +23,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.QuasithinUnique CFSG.RankThreeCoreUniquene
   ∀ (X : Type) [Group X] [Finite X] (Lb S : Subgroup X), IsOmegaEightPlus ↥Lb →
     IsSylowTwoOf S Lb → Lb ⊓ Subgroup.normalizer (S : Set X) ≤ S
 
-theorem le_normalizer_of_characteristic' {X : Type} [Group X] {T K : Subgroup X} (hKT : K ≤ T)
-    (hc : (K.subgroupOf T).Characteristic) : T ≤ Subgroup.normalizer (K : Set X) := by
-  have key : ∀ t ∈ T, ∀ k ∈ K, t * k * t⁻¹ ∈ K := by
-    intro t ht k hk
-    have h := Subgroup.characteristic_iff_le_comap.mp hc (MulAut.conj (⟨t, ht⟩ : ↥T))
-      (show (⟨k, hKT hk⟩ : ↥T) ∈ K.subgroupOf T from hk)
-    have h' : (MulAut.conj (⟨t, ht⟩ : ↥T)) ⟨k, hKT hk⟩ ∈ K.subgroupOf T := h
-    simpa using Subgroup.mem_subgroupOf.mp h'
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => key t ht y hy, fun hy => ?_⟩
-  have := key t⁻¹ (T.inv_mem ht) _ hy
-  simpa [mul_assoc] using this
-
 theorem isOmegaEightPlus_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     (h : IsOmegaEightPlus Y) : IsOmegaEightPlus Y' := by
   obtain ⟨d, hd, ⟨f⟩⟩ := h
@@ -43,50 +33,15 @@ section Transport
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_iff_map {X₀ : Subgroup G} (K : Subgroup ↥X₀) (x : ↥X₀) :
-    x ∈ Subgroup.normalizer (K : Set ↥X₀) ↔
-      (x : G) ∈ Subgroup.normalizer ((K.map X₀.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hx y
-    constructor
-    · rintro ⟨y', hy', rfl⟩
-      exact ⟨x * y' * x⁻¹, (hx y').mp hy', by simp⟩
-    · rintro ⟨z, hz, hzy⟩
-      have hzy' : (z : G) = (x : G) * y * (x : G)⁻¹ := hzy
-      have hz' : (x⁻¹ * z * x : ↥X₀) ∈ K := by
-        refine (hx (x⁻¹ * z * x)).mpr ?_
-        have e1 : x * (x⁻¹ * z * x) * x⁻¹ = z := by group
-        rw [e1]
-        exact hz
-      refine ⟨x⁻¹ * z * x, hz', ?_⟩
-      show (((x⁻¹ * z * x : ↥X₀)) : G) = y
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, hzy']
-      group
-  · intro hx y
-    constructor
-    · intro hy
-      have h1 := (hx (y : G)).mp ⟨y, hy, rfl⟩
-      obtain ⟨z, hz, hzy⟩ := h1
-      have : z = x * y * x⁻¹ := Subtype.ext (by simpa using hzy)
-      rwa [← this]
-    · intro hy
-      have h1 := (hx (y : G)).mpr (by
-        refine ⟨x * y * x⁻¹, hy, ?_⟩
-        simp)
-      obtain ⟨z, hz, hzy⟩ := h1
-      have : z = y := Subtype.ext hzy
-      rwa [← this]
-
 theorem map_normalizer_eq_inf {X₀ : Subgroup G} (K : Subgroup ↥X₀) :
     (Subgroup.normalizer (K : Set ↥X₀)).map X₀.subtype =
       Subgroup.normalizer ((K.map X₀.subtype : Subgroup G) : Set G) ⊓ X₀ := by
   ext z
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨(mem_normalizer_iff_map K x).mp hx, x.2⟩
+    exact ⟨(mem_normalizer_map_subtype_iff K x).mp hx, x.2⟩
   · rintro ⟨hz, hzX⟩
-    exact ⟨⟨z, hzX⟩, (mem_normalizer_iff_map K ⟨z, hzX⟩).mpr hz, rfl⟩
+    exact ⟨⟨z, hzX⟩, (mem_normalizer_map_subtype_iff K ⟨z, hzX⟩).mpr hz, rfl⟩
 
 theorem char_map_subtype {T X₀ : Subgroup G} (hTX : T ≤ X₀) {Ti : Subgroup ↥X₀} (hb : Ti ≠ ⊥)
     (hle : Ti ≤ T.subgroupOf X₀) (hc : (Ti.subgroupOf (T.subgroupOf X₀)).Characteristic) :
@@ -107,7 +62,7 @@ theorem char_map_subtype {T X₀ : Subgroup G} (hTX : T ≤ X₀) {Ti : Subgroup
   let e := Subgroup.subgroupOfEquivOfLe hTX
   have h1 : ((Ti.subgroupOf (T.subgroupOf X₀)).map e.toMonoidHom).Characteristic := by
     have := hc
-    exact characteristic_map_mulEquiv e
+    exact Quasithin.H13.NQRigid.characteristic_map_mulEquiv e
   have h2 : (Ti.subgroupOf (T.subgroupOf X₀)).map e.toMonoidHom = T''.subgroupOf T := by
     ext y
     constructor
@@ -251,7 +206,7 @@ theorem omega8_exists_Y (hD2 : D1NoXBlock) (hGN : GlaubermanNilesInput)
   set N : Subgroup ↥X₀ := Subgroup.normalizer (Ti : Set ↥X₀) with hN₀
   set Ai : Subgroup (↥X₀ ⧸ gnC T₀) := gnA T₀ Ti Ls with hAi
   have hTiN : T₀ ≤ N :=
-    le_normalizer_of_characteristic' hTiT hTiC
+    le_normalizer_of_pair_char hTiT hTiC
   have hAiN : Ai ≤ N.map f := inf_le_left
   have hAiL : Ai ≤ Ls := inf_le_right
   obtain ⟨D₁, hD₁N, hD₁p, hD₁3⟩ := exists_perfect_of_le_map f (hJsA.trans hAiN) hJsp hJs3
@@ -316,9 +271,9 @@ theorem omega8_exists_Y (hD2 : D1NoXBlock) (hGN : GlaubermanNilesInput)
       Subgroup.map_subgroupOf_eq_of_le hJX, inf_assoc, inf_eq_right.mpr hJX]
   refine ⟨Ti.map X₀.subtype, hTiG_b, hTiG_T, hTiG_c, Y₂.map X₀.subtype, ?_, ?_, ?_⟩
   · rintro _ ⟨y, hy, rfl⟩
-    exact ⟨(mem_normalizer_iff_map Ti y).mp hy.1.1, hXM y.2⟩
+    exact ⟨(mem_normalizer_map_subtype_iff Ti y).mp hy.1.1, hXM y.2⟩
   ·
-    have hsubJ := isSubnormal_inf' (isSubnormal_trJ hL hL) (Subgroup.normalizer
+    have hsubJ := ComponentClassification.GSThmB.Eight2.Three.open_inf (isSubnormal_trJ hL hL) (Subgroup.normalizer
       ((Ti.map X₀.subtype : Subgroup G) : Set G))
     rw [inf_comm (trJ M L L), inf_comm M, ← hN₁map] at hsubJ
     refine IsSubnormal.step (Subgroup.map_mono hY₂N₁) ?_ hsubJ
@@ -367,9 +322,9 @@ theorem isLThreeTwo_commutator_top {S : Type} [Group S] (h : IsLThreeTwo S) :
       rw [h0, Subgroup.mem_bot] at h1
       exact commutatorElement_eq_one_iff_mul_comm.mp h1
     let : CommGroup S := { ‹Group S› with mul_comm := hcomm }
-    have hfin : Finite S := Nat.finite_of_card_ne_zero (by rw [isLThreeTwo_card_eq h]; norm_num)
+    have hfin : Finite S := Nat.finite_of_card_ne_zero (by rw [LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo h]; norm_num)
     have := IsSimpleGroup.prime_card (α := S)
-    rw [isLThreeTwo_card_eq h] at this
+    rw [LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo h] at this
     exact absurd this (by norm_num)
   · exact h0
 
@@ -393,9 +348,9 @@ theorem false_of_omega8_of_sylowM (hD2 : D1NoXBlock) (hGN : GlaubermanNilesInput
   set NG : Subgroup G := Subgroup.normalizer (Ti : Set G) with hNG
   have hTi2 : IsPGroup 2 Ti :=
     IsPGroup.of_injective hT2 (Subgroup.inclusion hTiT) (Subgroup.inclusion_injective hTiT)
-  have hTNG : T ≤ NG := le_normalizer_of_characteristic' hTiT hTiC
+  have hTNG : T ≤ NG := le_normalizer_of_pair_char hTiT hTiC
   have hNC : Subgroup.normalizer (T : Set G) ≤ NG := by
-    have := @CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic G _ T
+    have := @Holt.General.NoRelevant.normalizer_le_normalizer_map G _ T
       (Ti.subgroupOf T) hTiC
     rwa [Subgroup.map_subgroupOf_eq_of_le hTiT] at this
   have hNGM : ¬ NG ≤ M := fun h => hNT (hNC.trans h)
@@ -428,7 +383,7 @@ theorem false_of_omega8_of_sylowM (hD2 : D1NoXBlock) (hGN : GlaubermanNilesInput
       by_contra hlt
       push Not at hlt
       exact hnp hlt _ hD'le hD'p hD'3
-    have h2' := CFSG.AGLEmbeddingD2.one_le_pRank_of_dvd Nat.prime_three h3NM
+    have h2' := KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd Nat.prime_three h3NM
     omega
   have hrk' : Open.pRank 3 ((NG ⊓ M).subgroupOf NG) = 1 := by
     rw [← CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective 3 Nat.prime_three NG.subtype
@@ -457,7 +412,7 @@ theorem false_of_omega8_of_sylowM (hD2 : D1NoXBlock) (hGN : GlaubermanNilesInput
     have h1 := Subgroup.relIndex_mul_relIndex T (H ⊓ M) H hT.1 inf_le_left
     exact hS.2.2 (hev.trans (Dvd.intro_left _ h1))
   obtain ⟨W, hTW, hWH, hW2, hne⟩ := normEsc_exists_two_group_strict (hT.1.trans inf_le_left) hT2 hnH
-  obtain ⟨w, hwW, hwN, hwT⟩ := normEsc_exists_mem_normalizer_of_two_group hW2 hTW hne
+  obtain ⟨w, hwW, hwN, hwT⟩ := exists_mem_normalizer_not_mem_of_pGroup hW2 hTW hne
   have hKW : T ⊔ Subgroup.zpowers w ≤ W := sup_le hTW (Subgroup.zpowers_le.mpr hwW)
   have hK2 : IsPGroup 2 (T ⊔ Subgroup.zpowers w : Subgroup G) :=
     hW2.of_injective (Subgroup.inclusion hKW) (Subgroup.inclusion_injective hKW)

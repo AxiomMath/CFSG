@@ -28,13 +28,6 @@ theorem glMat_tvElt (v : Fin 4 → K) (t : K) : glMat (tvElt v t : antiSp K).1 =
   glMat_tvGL v t
 
 omit [CharP K 2] in
-theorem transvMat_mulVec (v : Fin 4 → K) (t : K) (x : Fin 4 → K) :
-    transvMat v t *ᵥ x = x + (t * minorForm K x v) • v := by
-  ext i
-  fin_cases i <;>
-    simp [transvMat, minorForm_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four] <;> ring
-
-omit [CharP K 2] in
 theorem minorForm_mulVec {M : Matrix (Fin 4) (Fin 4) K} (hM : Mᵀ * minorJ K * M = minorJ K)
     (x y : Fin 4 → K) : minorForm K (M *ᵥ x) (M *ᵥ y) = minorForm K x y := by
   have h : minorForm K (M *ᵥ x) (M *ᵥ y) = Matrix.toBilin' (Mᵀ * minorJ K * M) x y := by
@@ -45,9 +38,9 @@ theorem minorForm_mulVec {M : Matrix (Fin 4) (Fin 4) K} (hM : Mᵀ * minorJ K * 
 omit [CharP K 2] in
 theorem mul_transvMat_eq {M : Matrix (Fin 4) (Fin 4) K} (hM : Mᵀ * minorJ K * M = minorJ K)
     (v : Fin 4 → K) (t : K) : M * transvMat v t = transvMat (M *ᵥ v) t * M := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     transvMat_mulVec, transvMat_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul,
     minorForm_mulVec hM]
 

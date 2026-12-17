@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma96A
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -11,14 +14,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_two_zpowers {u : G} (hu : u ^ 2 = 1) : IsPGroup 2 (Subgroup.zpowers u) := by
-  intro g
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hu, one_zpow]
 
 theorem exists_minimal_Q2 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T Q : Subgroup G} {z : G}
     (hzT : z ∈ T ⊓ Subgroup.centralizer (T : Set G)) (hz2 : z ^ 2 = 1)
@@ -53,9 +48,9 @@ theorem exists_minimal_Q2 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {T Q : Subgro
       ⁅Q, Subgroup.zpowers z⁆ :=
     GL83.commutator_double_eq_self (Subgroup.zpowers z) Q hzN hcop hsolv
   set Q₀ : Subgroup G := ⁅Q, Subgroup.zpowers z⁆ with hQ₀
-  have hQ₀le : Q₀ ≤ Q := CFSG.LocalAnalysis.GLTheoremA.commutator_le_left_of_normalizes hzN
+  have hQ₀le : Q₀ ≤ Q := commutator_le_left_of_le_normalizer hzN
   have hQ₀N : T ≤ Subgroup.normalizer (Q₀ : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.le_normalizer_commutator hTQ hTz
+    le_normalizer_commutator_of hTQ hTz
   let P : Subgroup G → Prop := fun Q' =>
     Q' ≤ Q ∧ Q' ≠ ⊥ ∧ T ≤ Subgroup.normalizer (Q' : Set G) ∧
       (⁅Q', Subgroup.zpowers z⁆ : Subgroup G) = Q'
@@ -75,7 +70,7 @@ theorem pRank_le_twoLocalRank_of_involution {q : ℕ} (hq : q.Prime) {t : G} (ht
   have hES : E ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
     rw [← S3.centralizer_zpowers] at hR
     exact (hER.trans hR).trans (Subgroup.centralizer_le_normalizer _)
-  have h1 := card_le_pow_glaTwoLocalRank hq hE hne (isPGroup_two_zpowers ht2) hES
+  have h1 := card_le_pow_glaTwoLocalRank hq hE hne (frattini_isPGroup_zpowers ht2) hES
   rw [hcard] at h1
   exact (Nat.pow_le_pow_iff_right hq.one_lt).1 h1
 
@@ -134,7 +129,7 @@ theorem five_le_pRank (h314 : I314At) {q : ℕ} (hq : q.Prime) {Q R : Subgroup G
     5 ≤ CFSG.Open.pRank q R := by
   have h := h314 G q 8 R (R ⊓ (⁅Q, Q⁆ : Subgroup G)) hq (fun g hg => hexp g (hRQ hg))
     (fun a ha b hb c hc => hcl a (hRQ ha) b (hRQ hb) c (hRQ hc))
-    (le_inf (CFSG.LocalAnalysis.GLTheoremA.commutator_self_le R)
+    (le_inf (Subgroup.commutator_le_self R)
       (Subgroup.commutator_mono hRQ hRQ)) inf_le_left h8
   by_contra hlt
   have hlt' := not_le.1 hlt
@@ -186,7 +181,7 @@ theorem case_TD4 {q : ℕ} {B : Subgroup G} {x : G} {L Q₁ : Subgroup G} (hc : 
   have hq := hC.setup.prime
   have hq2 := hC.setup.ne_two
   have hX : CFSG.Open.IsKGroup ↥(S9.cx x) := isKGroup_cx hc hC.h.ne_one
-  have hB := card_B_eq_of_aut hc hC haut (catalogIs_mono (fun i hi => Or.inl hi) hL)
+  have hB := card_B_eq_of_aut hc hC haut (S10.catalogIs_imp (fun i hi => Or.inl hi) hL)
   have hm : GLATwoLocalRank 3 G = 4 := twoLocalRank_eq_four hC.h.bmax hB
   obtain ⟨T, hTL, hT, t, htT, ht2, htZ⟩ := (hext (S9.cx x) L hX hC.h.comp hodd).2 hL
   obtain ⟨z, hzZ, hz1, hz2⟩ := exists_central_involution hT
@@ -225,7 +220,7 @@ theorem case_U38 {q : ℕ} {B : Subgroup G} {x : G} {L Q₁ : Subgroup G} (hc : 
   have hq := hC.setup.prime
   have hq2 := hC.setup.ne_two
   have hX : CFSG.Open.IsKGroup ↥(S9.cx x) := isKGroup_cx hc hC.h.ne_one
-  have hB := card_B_eq_of_aut hc hC haut (catalogIs_mono (fun i hi => Or.inr hi) hL)
+  have hB := card_B_eq_of_aut hc hC haut (S10.catalogIs_imp (fun i hi => Or.inr hi) hL)
   have hm : GLATwoLocalRank 3 G = 4 := twoLocalRank_eq_four hC.h.bmax hB
   obtain ⟨T, hTL, hT2, hTcard, hZcard, hZsq, hV⟩ := hsyl (S9.cx x) L hX hC.h.comp hodd hL
   have hfaith := inf_centralizer_eq_bot hc hC hodd hTL hT2

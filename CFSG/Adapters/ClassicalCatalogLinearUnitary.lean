@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedReverse
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -89,15 +90,6 @@ theorem statedClassicalModel_PSL_inCatalog (G : Type) [Group G] (n p f : ℕ) (h
   · exact h32 (by rw [show n = 3 by omega, hq])
   · exact h42 (by rw [show n = 4 by omega, hq])
 
-theorem eq_two_one_of_pow_eq_two {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (h : p ^ f = 2) :
-    p = 2 ∧ f = 1 := by
-  have hp2 : p = 2 := by
-    have hle : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-    have := hp.two_le
-    omega
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (h.trans (pow_one 2).symm)⟩
-
 theorem statedClassicalModel_PSL_inCatalog_all
     (G : Type) [Group G] (n p f : ℕ)
     (h : StatedClassicalModel G .PSL n p f) : CFSG.Assembly.InCatalog G := by
@@ -109,14 +101,14 @@ theorem statedClassicalModel_PSL_inCatalog_all
   · exact statedClassicalModel_PSL_two_inCatalog G p f h
   by_cases h32 : (n, p ^ f) = (3, 2)
   · obtain ⟨rfl, hq⟩ := Prod.mk.inj h32
-    obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp hf hq
+    obtain ⟨rfl, rfl⟩ := prime_pow_eq_two hp hf hq
     rcases CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism G
         (Or.inl ⟨hmem, h⟩) with ⟨-, h7⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact statedClassicalModel_PSL_two_inCatalog G 7 1 h7
     all_goals exact absurd h0 (by norm_num)
   by_cases h42 : (n, p ^ f) = (4, 2)
   · obtain ⟨rfl, hq⟩ := Prod.mk.inj h42
-    obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp hf hq
+    obtain ⟨rfl, rfl⟩ := prime_pow_eq_two hp hf hq
     obtain ⟨e⟩ := CFSG.GH74.Exceptional.nonempty_mulEquiv_alternating_eight_of_lieModel
       (Or.inl ⟨hmem, h⟩)
     have h8 : 5 ≤ 8 := by norm_num
@@ -147,7 +139,7 @@ theorem statedClassicalModel_PSp_inCatalog (G : Type) [Group G] (n p f : ℕ)
         LieTypeIndex.isDuplicateRepresentative_iff]
       exact ⟨⟨hn3, hp2⟩, not_false⟩
     let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.C n q, hv⟩)
-    have _ : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    have _ : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     let _ : Fintype Fd := Fintype.ofFinite Fd
     have hcard : Fintype.card K = Fintype.card Fd := by
       rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,
@@ -167,7 +159,7 @@ theorem statedClassicalModel_PSp_inCatalog (G : Type) [Group G] (n p f : ℕ)
       simp only [PrimePower.card_def, true_and, le_refl]
       exact ⟨hq2, hq3⟩
     let Fd := ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩)
-    have _ : Finite Fd := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    have _ : Finite Fd := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     let _ : Fintype Fd := Fintype.ofFinite Fd
     have hcard : Fintype.card K = Fintype.card Fd := by
       rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hK,

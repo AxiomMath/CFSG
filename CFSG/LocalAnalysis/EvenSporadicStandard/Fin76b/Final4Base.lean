@@ -19,8 +19,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaJ3
 public import CFSG.Sporadic.SmallOddCore.J3DataInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaA5J2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaA5J3
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
+public import CFSG.Foundations.Catalog
 
 @[expose] public section
 

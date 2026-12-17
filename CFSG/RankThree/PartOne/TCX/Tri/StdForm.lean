@@ -29,11 +29,11 @@ theorem stdForm_trialityD4
         Subgroup.zpowers (MulAut.congr φ α) = Subgroup.zpowers (fieldActor σ δ₀) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact p.Prime := ⟨hp⟩
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hm1 : 1 ≤ p * f₀ := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   obtain ⟨K, hKf, hKfin, σ, hK, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hm1 hch.2
   have hK3 : Nat.card K = (2 ^ (p * f₀)) ^ 3 := hK

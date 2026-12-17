@@ -183,7 +183,7 @@ theorem item2128_of (hC : Item2128Card) : Item2128 := by
       simpa [mul_assoc] using this
     have e1 : ((x⁻¹ * (F e).normalizerMonoidHom ⟨g, hgN⟩ x : F e) : G) =
         ((x : G)⁻¹ * g * x) * g⁻¹ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       group
     rw [e1]
     exact (Lf e).mul_mem h1 ((Lf e).inv_mem hgL)
@@ -194,7 +194,7 @@ theorem item2128_of (hC : Item2128Card) : Item2128 := by
     intro x
     have e1 : ((x⁻¹ * (F e).normalizerMonoidHom ⟨q, hQNF hq⟩ x : F e) : G) =
         (x : G)⁻¹ * (q * x * q⁻¹) := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe]
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rw [e1]
     exact (Subgroup.zpowers_le.mpr hdLe) (hcommQ x (hFQ x.2) q hq)
   have hYK : y2128Of (Lf e) (F e) Q ≤ K := sup_le hLK hQK

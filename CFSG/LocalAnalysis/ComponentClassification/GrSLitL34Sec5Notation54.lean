@@ -60,7 +60,7 @@ theorem commutator_le_of_ne {C K K' : Subgroup G} (hKC : K ≤ C) (hK'C : K' ≤
 theorem layerIn_le_normalizer {C K : Subgroup G} (hKC : K ≤ C)
     (hK : IsPComponent 2 (K.subgroupOf C)) : layerIn C ≤ normalizer (K : Set G) := by
   rintro _ ⟨p, hp, rfl⟩
-  have h1 := pLayer_le_normalizer_of_isPComponent hK hp
+  have h1 := FooteLit.pLayer_le_normalizer_of_isPComponent hK hp
   rw [mem_normalizer_iff] at h1 ⊢
   intro y
   constructor
@@ -141,30 +141,6 @@ theorem isSubnormal_l34K (L : Subgroup G) (u : G) :
     simpa using this
   exact Subgroup.IsSubnormal.trans (fun x hx => hKP hx) hKn.isSubnormal hP
 
-omit [Finite G] in
-theorem conjugate_eq_self {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    conjugate H g = H := by
-  ext y
-  simp only [conjugate, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    have := (mem_normalizer_iff.mp (inv_mem hg) h).mp hh
-    simpa using this
-  · intro hy
-    exact ⟨g * y * g⁻¹, (mem_normalizer_iff.mp hg y).mp hy, by group⟩
-
-omit [Finite G] in
-theorem conjugate_conjugate'' (H : Subgroup G) (a b : G) :
-    conjugate (conjugate H a) b = conjugate H (a * b) := by
-  ext y
-  simp only [conjugate, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv,
-    exists_exists_and_eq_and]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h, hh, by group⟩
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h, hh, by group⟩
-
 theorem commutator_l34K_le {L H : Subgroup G} {u : G}
     (h : ∀ K₁ : Subgroup G, K₁ ≤ centralizer ({u} : Set G) →
       IsPComponent 2 (K₁.subgroupOf (centralizer ({u} : Set G))) →
@@ -196,39 +172,6 @@ theorem commutator_l34K_le {L H : Subgroup G} {u : G}
   intro x hx g hg
   rw [commutatorElement_def]
   exact (hKM hg).2 x hx
-
-omit [Finite G] in
-theorem ne_bot_of_isPComponent {X : Type*} [Group X] {K : Subgroup X} (hK : IsPComponent 2 K) :
-    K ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨K', hK', -, hmap, -⟩ := hK
-  rw [Subgroup.map_bot] at hmap
-  subst hmap
-  obtain ⟨⟨-, hs, -⟩, -⟩ := hK'
-  obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
-  apply hab
-  induction a using QuotientGroup.induction_on
-  induction b using QuotientGroup.induction_on
-  congr 1
-  exact Subsingleton.elim _ _
-
-omit [Finite G] in
-theorem ne_bot_of_isPComponent_subgroupOf {C K : Subgroup G}
-    (hK : IsPComponent 2 (K.subgroupOf C)) : K ≠ ⊥ := by
-  rintro rfl
-  exact ne_bot_of_isPComponent hK (by rw [bot_subgroupOf])
-
-omit [Finite G] in
-theorem conjugate_conjugate_inv'' (X : Subgroup G) (g : G) :
-    conjugate (conjugate X g) g⁻¹ = X := by
-  rw [conjugate_conjugate'', mul_inv_cancel]
-  ext y
-  simp [conjugate]
-
-omit [Finite G] in
-theorem conjugate_commutator (A B : Subgroup G) (x : G) :
-    conjugate ⁅A, B⁆ x = ⁅conjugate A x, conjugate B x⁆ :=
-  map_commutator _ _ _
 
 theorem conjugate_l34K_le {L : Subgroup G} {u g : G}
     (hg : ∀ K₁ : Subgroup G, K₁ ≤ centralizer ({u} : Set G) →
@@ -269,7 +212,7 @@ theorem not_commutator_le_of_le_l34K {L K₁ : Subgroup G} {u : G} (hK₁K : K�
     have h2 : Group.IsPerfect K₁ := Group.IsPerfect.ofSurjective
       (f := (subgroupOfEquivOfLe hK₁C).toMonoidHom) (subgroupOfEquivOfLe hK₁C).surjective
     exact h2.commutator_eq_top
-  exact ne_bot_of_isPComponent_subgroupOf hK₁
+  exact GH74.GLS.Stage2.Final.Thm6.L2011.CFT.ne_bot_of_pCompIn' hK₁
     (ClassicalInvolution.Balance.eq_bot_of_perfect_of_odd hperf' hodd)
 
 theorem l34Notation54_of_inputs (hS : SchreierFor Blueprint.Catalog)
@@ -311,7 +254,7 @@ theorem l34Notation54_of_inputs (hS : SchreierFor Blueprint.Catalog)
     intro hbot
     have h1 : K₁ ≤ l34K L u := le_l34K hK₁C hK₁ hK₁Y
     rw [hbot, le_bot_iff] at h1
-    exact ne_bot_of_isPComponent_subgroupOf hK₁ h1
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.CFT.ne_bot_of_pCompIn' hK₁ h1
   ·
     intro K₁ hK₁K hK₁
     have hK₁C : K₁ ≤ C := hK₁K.trans hKC
@@ -347,21 +290,38 @@ theorem l34Notation54_of_inputs (hS : SchreierFor Blueprint.Catalog)
       refine le_l34K h1 h2 fun hle => hK₁Y ?_
       have h3 := map_mono (f := (MulAut.conj g⁻¹⁻¹).toMonoidHom) hle
       change conjugate ⁅conjugate K₁ g, Y⁆ g⁻¹ ≤ conjugate (oddIn (conjugate K₁ g)) g⁻¹ at h3
-      rw [conjugate_commutator, conjugate_conjugate_inv'', conjugate_eq_self (inv_mem hgY)] at h3
+      rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm, Quasithin.H13.conjugate_conjugate_inv', CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (inv_mem hgY)] at h3
       have hO : conjugate (oddIn (conjugate K₁ g)) g⁻¹ = oddIn K₁ := by
         have h4 := GSLit.conjugate_map_pPrimeCore (conjugate K₁ g) g⁻¹
-        rw [conjugate_conjugate_inv''] at h4
+        rw [Quasithin.H13.conjugate_conjugate_inv'] at h4
         exact h4
       rw [hO] at h3
       exact h3
     have hle := hconj c hcY hcu
     have hle' := hconj c⁻¹ (inv_mem hcY) (inv_mem hcu)
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     refine le_antisymm hle ?_
     calc l34K L u = conjugate (conjugate (l34K L u) c⁻¹) c := by
-          rw [conjugate_conjugate'', inv_mul_cancel]
+          rw [GF2Type.CenterFour.cj_conj_conj, inv_mul_cancel]
           ext y
           simp [conjugate]
       _ ≤ conjugate (l34K L u) c := map_mono hle'
+
+end CFSG.ComponentClassification.GrSLit.GrS5
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.GrS5
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjugate_conjugate_self {K : Subgroup G} {t : G} (ht : t * t = 1) :
+    conjugate (conjugate K t) t = K := by
+  rw [GF2Type.CenterFour.cj_conj_conj, ht]
+  ext y
+  simp [conjugate]
 
 end CFSG.ComponentClassification.GrSLit.GrS5

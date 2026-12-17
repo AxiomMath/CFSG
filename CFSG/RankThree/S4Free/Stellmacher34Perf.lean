@@ -48,7 +48,7 @@ theorem comm_mem_X (h : SzCfg T W R φ) {u : Λ} (hc : LCfgCore (⊤ : Subgroup 
     rw [hC, mem_comap, mem_centralizer_singleton_iff, commute_iff_eq, QuotientGroup.mk'_apply,
       QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
     rw [show (g * r)⁻¹ * (r * g) = r⁻¹ * g⁻¹ * r * g by group]
-  have hWC : W ≤ C := fun w hw => (hmem w).mpr (mem_sup_left (h.comm_mem_A hr hw))
+  have hWC : W ≤ C := fun w hw => (hmem w).mpr (Subgroup.mem_sup_left (h.comm_mem_A hr hw))
   have hWuC : Wu W u ≤ C := by
     rintro _ ⟨w, hw, rfl⟩
     rw [hmem]
@@ -58,13 +58,13 @@ theorem comm_mem_X (h : SzCfg T W R φ) {u : Λ} (hc : LCfgCore (⊤ : Subgroup 
     have ha := h.comm_mem_A hr' hw
     have hb : u * ((u⁻¹ * r * u)⁻¹ * w⁻¹ * (u⁻¹ * r * u) * w) * u⁻¹ ∈ B W (oTwo Λ) u := by
       rw [← hc.map_conj_A]
-      exact Stell33.conj_mem_map_conj ha
+      exact CGT.Foote81L6.TStruct.conj_mem_map_conj ha
     have e : u * ((u⁻¹ * r * u)⁻¹ * w⁻¹ * (u⁻¹ * r * u) * w) * u⁻¹ =
         r⁻¹ * ((MulAut.conj u).toMonoidHom w)⁻¹ * r * (MulAut.conj u).toMonoidHom w := by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     rw [e] at hb
-    exact mem_sup_right hb
+    exact Subgroup.mem_sup_right hb
   have htop : (⊤ : Subgroup Λ) ≤ C := by
     rw [← hc.sup_eq]
     exact sup_le hWC hWuC
@@ -159,12 +159,12 @@ theorem le_commutator_sup (h : SzCfg T W R φ) {u : Λ}
       inv_mul_cancel]
   have hρW : ⁅w', k⁆⁻¹ * w ∈ W := mul_mem (inv_mem hcw) hw
   have hρX : ⁅w', k⁆⁻¹ * w ∈ X W (oTwo Λ) u :=
-    mem_sup_left ⟨hρW, h.inf_ker_le_oTwo ⟨hρW, hρR⟩⟩
+    Subgroup.mem_sup_left ⟨hρW, h.inf_ker_le_oTwo ⟨hρW, hρR⟩⟩
   have hcomm : ⁅w', k⁆ ∈ commutator Λ := by
     rw [_root_.commutator_def]
     exact commutator_mem_commutator (mem_top _) (mem_top _)
-  have := mul_mem (mem_sup_left hcomm : ⁅w', k⁆ ∈ commutator Λ ⊔ X W (oTwo Λ) u)
-    (mem_sup_right hρX)
+  have := mul_mem (Subgroup.mem_sup_left hcomm : ⁅w', k⁆ ∈ commutator Λ ⊔ X W (oTwo Λ) u)
+    (Subgroup.mem_sup_right hρX)
   rwa [mul_inv_cancel_left] at this
 
 theorem commutator_sup_eq_top (h : SzCfg T W R φ) {u : Λ}
@@ -237,7 +237,7 @@ theorem eq_oTwo_and_eq_X (h : SzCfg T W R φ) {u : Λ}
     have hwO : w ∈ oTwo Λ := by
       have := mul_mem hg (inv_mem (CFSG.RankThree.S4Free.Stell33.LCfgCore.X_le_P hx))
       rwa [mul_inv_cancel_right] at this
-    exact mul_mem (mem_sup_left ⟨hw, hwO⟩) hx
+    exact mul_mem (Subgroup.mem_sup_left ⟨hw, hwO⟩) hx
   ·
     exfalso
     have hWR : W ≤ R := by

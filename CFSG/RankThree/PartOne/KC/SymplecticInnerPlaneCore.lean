@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneDefs
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicOrbits
 public import CFSG.RankThree.PartOne.KC.OrthogonalProjectiveCore
 public import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,7 +48,7 @@ theorem spProj_facts {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.c
       have hv : e b ∈ Subgroup.center (StatedProj (StatedSp r K)) := h ▸ Subgroup.mem_top _
       exact hab (e.injective (by rw [map_mul, map_mul]; exact (Subgroup.mem_center_iff.mp hv
         (e a))))
-  exact ⟨hsimple, hcenter, KCOrthogonal.conj_injective_of_center_eq_bot hcenter⟩
+  exact ⟨hsimple, hcenter, conj_injective_of_center_bot hcenter⟩
 
 end Model
 
@@ -69,17 +71,6 @@ theorem not_le_ker_proj_of_isQuasisimple {P : Subgroup (StatedSp r K)}
   refine Subtype.ext ?_
   have := Subgroup.mem_center_iff.mp (hker (hle a.2)) (b : StatedSp r K)
   exact this.symm
-
-theorem normal_subgroupOf_map {S T : Type*} [Group S] [Group T] (ρ : S →* T) {M P : Subgroup S}
-    (hnorm : ∀ m ∈ M, ∀ g ∈ P, m * g * m⁻¹ ∈ P) :
-    ((P.map ρ).subgroupOf (M.map ρ)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : (n : T) ∈ P.map ρ := hn
-  obtain ⟨j, hj, hjn⟩ := hn'
-  obtain ⟨m, hm, hmg⟩ := g.2
-  show (g : T) * (n : T) * (g : T)⁻¹ ∈ P.map ρ
-  refine ⟨m * j * m⁻¹, hnorm m hm j hj, ?_⟩
-  rw [map_mul, map_mul, map_inv, hjn, hmg]
 
 variable [Finite K]
 
@@ -115,7 +106,7 @@ theorem spListed_facts {p : ℕ} (hp : p.Prime)
   have hN : ((P.map (proj r K)).subgroupOf
       (Subgroup.centralizer ({a} : Set (StatedProj (StatedSp r K))))).Normal := by
     rw [hcent]
-    exact normal_subgroupOf_map (proj r K) hnorm
+    exact normal_map_subgroupOf_map_c2 (proj r K) hnorm
   refine ⟨hle, hqm, hN, KCOrthogonal.isComponent_conj_subgroupOf hB a hinj hle hN hqm, ?_⟩
   have hcore := KCOrthogonal.commutator_core_map_conj_eq_bot hp hB a hinj hle hN hqm
   have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcore
@@ -171,3 +162,31 @@ theorem spPull_isQuasisimple {x : StatedSp r K} {h : primaryFactors (spEnd x)}
 end Pull
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.StandardType.SpNsCont
+open Polynomial
+open Module
+open Multiplicative
+open CFSG.Assembly
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal.Symplectic
+open CFSG.RankThree.Classical (spForm spLin spLin_injective spEnd spSupported mem_spSupported SpPrimaryBlocks altPrimaryData_spLin)
+open CFSG.RankThree.PartOne (spPull)
+open CFSG.RankThree.PartOne.KCPrimary (primaryFactors primaryComponent mem_primaryComponent apply_mem_primaryComponent)
+open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
+open scoped commutatorElement
+
+public theorem commute_spEnd {F : Type} [Field F] {n : ℕ} {Y x : StatedSp n F} (h : Y * x = x * Y) :
+    Commute (spEnd Y) (spEnd x) := by
+  have h2 : spEnd (Y * x) = spEnd (x * Y) := by rw [h]
+  change ((spLin n F (Y * x) : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
+      Module.End F (Fin n ⊕ Fin n → F)) =
+    ((spLin n F (x * Y) : LinearMap.GeneralLinearGroup F (Fin n ⊕ Fin n → F)) :
+      Module.End F (Fin n ⊕ Fin n → F)) at h2
+  rw [map_mul, map_mul, Units.val_mul, Units.val_mul] at h2
+  exact h2
+
+end CFSG.StandardType.SpNsCont

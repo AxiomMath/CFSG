@@ -45,3 +45,26 @@ structure TypeRHyp (Ω : Set (Subgroup Y)) : Prop where
 end Rows
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {Y : Type} [Group Y] [Finite Y] {Φ : Set (Subgroup Y)}
+
+public theorem closure_twoElts_eq_of_typeRHyp (hΦ : FrameAEmptyPf.TypeRHyp Φ) {K : Subgroup Y}
+    (hK : K ∈ Φ) : Subgroup.closure {x : Y | x ∈ K ∧ IsPGroup 2 (Subgroup.zpowers x)} = K := by
+  rcases hΦ.hyp.omega2 K hK with h1 | hne
+  · exact h1
+  · exfalso
+    obtain ⟨e⟩ := hne
+    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp ((hΦ.twoGroup K hK).of_equiv e)
+    rw [natCard_sl2Three] at hk
+    have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 24)
+    exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3Quot

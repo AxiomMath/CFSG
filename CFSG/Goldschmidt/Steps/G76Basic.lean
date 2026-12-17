@@ -6,6 +6,7 @@ import CFSG.Walter.Bender1970
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.Walter.SimpleCase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem not_isStronglyEmbeddedOrder (hG : GoldSetting G S A) (M : Subgroup G) :
   have ha2 : orderOf a = 2 := orderOf_eq_prime (hG.elem.2 a haA) ha1'
   obtain ⟨-, -, hconj⟩ := N9 G M hM
   obtain ⟨x, hx⟩ := isConj_iff.mp (hconj (t : G) a ht2 ha2)
-  refine G74.not_forall_centralizer_le hG (H := M.map (MulAut.conj x).toMonoidHom) ?_ ?_
+  refine Sec8.false_of_centralizer_le hG (X := M.map (MulAut.conj x).toMonoidHom) ?_ ?_
   · intro htop
     apply hM.1
     rw [eq_top_iff]
@@ -103,7 +104,7 @@ theorem le_centralizer_of_odd_index (hG : GoldSetting G S A)
     rw [hC]
     exact Subgroup.normal_subgroupOf_iff_le_normalizer
       (Subgroup.centralizer_le_normalizer (A : Set G)) |>.mpr
-      (GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup A)
+      (normalizer_le_centralizer_normalizer A)
   intro s hs
   set s' : N := ⟨s, hSN hs⟩ with hs'
   have h1 : s' ^ C.index ∈ C := Subgroup.pow_index_mem C s'

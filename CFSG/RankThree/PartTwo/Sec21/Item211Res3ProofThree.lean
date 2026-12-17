@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res3ProofChoice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.RankThree.PartTwo.Sec11.Item113
 
 public section
 
@@ -84,14 +86,14 @@ theorem item2130LocalThree_of (h45 : Sec4.Item4_5) (h3Y : Item2130ThreeY) :
     have hBe : ∀ x ∈ A ⊓ L, x ^ 3 = 1 := fun x hx => hAe.2 x hx.1
     obtain ⟨w, hwW, hwB, hwc⟩ := hcfg.full b' hb'
     obtain ⟨k, hk3, hkc⟩ := exists_pow_conj_of_isPGroup hBe hb' hwB hwc
-    have hwkB := pow_conj_eq_of_conj_eq hwB k
+    have hwkB := opx3_pow_cent hwB k
     have hle : Subgroup.zpowers (w ^ k) ≤ Subgroup.centralizer ({b} : Set G) := by
       rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
       have h1 := hwkB b hbB
       calc w ^ k * b = w ^ k * b * (w ^ k)⁻¹ * w ^ k := by group
         _ = b * w ^ k := by rw [h1]
     have hwY : w ^ k ∈ Subgroup.normalizer (Y : Set G) :=
-      le_normalizer_of_isPGroup h45 hG hb3 hb1 hk3 hle Y hYb (Subgroup.mem_zpowers _)
+      Sec11.le_normalizer_of_isPGroup_of_le_centralizer h45 hG hb3 hb1 hk3 hle Y hYb (Subgroup.mem_zpowers _)
     have hwA : w ^ k ∈ Subgroup.normalizer (A : Set G) := Subgroup.pow_mem _ hwW k
     have h1 : w ^ k * c * (w ^ k)⁻¹ ∈ D :=
       ⟨(Subgroup.mem_normalizer_iff.mp hwA c).mp hcA,

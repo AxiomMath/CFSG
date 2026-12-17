@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsStmt
 public import CFSG.RankThree.GF2n.Stroth80.Sec7RootLemma
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,12 +22,6 @@ open scoped commutatorElement Matrix
       ⁅l, v⁆ ∉ Vt M (LB M Q B) B Z t) → False
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-omit [Finite G] in
-theorem conj_commutator_eq (g a b : G) :
-    ⁅g * a * g⁻¹, g * b * g⁻¹⁆ = g * ⁅a, b⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem sec7Q7Fixed_of_inputs (hA : Sec7AExistsStatement) (hPts : Sec5NatPointsOmegaStatement)
     (hCV : Sec7CVStatement) :
@@ -58,7 +53,7 @@ theorem sec7Q7Fixed_of_inputs (hA : Sec7AExistsStatement) (hPts : Sec5NatPointsO
       exact hv
     have h1 := hcase _ hgv _ (hLn l hl)
     have e : g * ⁅v, l⁆ * g⁻¹ = ⁅g * l * g⁻¹, g * v * g⁻¹⁆⁻¹ := by
-      rw [commutatorElement_inv, conj_commutator_eq]
+      rw [commutatorElement_inv, comm_conj_conj]
     rw [e]
     exact (Vt M (LB M Q B) B Z t).inv_mem h1
   have hle : conjSubgroup g (Vt M (LB M Q B) B Z t) ≤ Vt M (LB M Q B) B Z t := by
@@ -84,7 +79,7 @@ theorem sec7Q7Fixed_of_inputs (hA : Sec7AExistsStatement) (hPts : Sec5NatPointsO
       group
     rw [e]
     exact hZn g hg _ ((Ctx.mem_CN.mp hl₀N).2 _ hx')
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
 
 theorem sec7Q7_of_moved (hA : Sec7AExistsStatement) (hPts : Sec5NatPointsOmegaStatement)
     (hCV : Sec7CVStatement) (hB : Sec7Q7MovedStatement) : Sec7Q7Statement := by

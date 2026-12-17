@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45M0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,12 +14,6 @@ open scoped commutatorElement
 section Group
 
 variable {𝔾 : Type} [Group 𝔾]
-
-theorem mem_sup_iff_mul_of_le_normalizer {A B : Subgroup 𝔾}
-    (hAB : A ≤ Subgroup.normalizer (B : Set 𝔾)) {z : 𝔾} :
-    z ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = z := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAB, Set.mem_mul]
-  simp only [SetLike.mem_coe]
 
 theorem commutator_mul_left_mem {H : Subgroup 𝔾} {x y q : 𝔾}
     (hx : x ∈ Subgroup.normalizer (H : Set 𝔾)) (hxq : ⁅x, q⁆ ∈ H) (hyq : ⁅y, q⁆ ∈ H) :

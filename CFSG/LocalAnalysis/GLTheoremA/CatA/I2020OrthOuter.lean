@@ -111,7 +111,7 @@ private theorem false_of_pComponent_subfield {K : Type} [Field K] [Finite K] {d 
         Quotient.instSubsingletonQuotient _
       exact (not_subsingleton_iff_nontrivial.mpr hqJ.2.toNontrivial) hsub
   have hZ : Subgroup.center ↥(subfieldDerivedImage k hext) = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnonab
+    center_eq_bot_of_nonabelian hnonab
   have hmodel' : StatedClassicalModel (PSimple p (subfieldDerivedImage k hext)) t n q f :=
     statedClassicalModel_of_mulEquiv
       ((inclEquiv k hext hd).trans
@@ -135,7 +135,7 @@ private theorem false_of_fieldModel {X : Type} [Group X] [Finite X] {K : Type} [
   have hJ''0 : GLAPComponent p ((fixSubgroup β').map Θ.toMonoidHom)
       (J'.map Θ.toMonoidHom) :=
     CFSG.LocalAnalysis.GLTheoremA.glaPComponent_map_mulEquiv hp Θ hJ'
-  have hfixΘ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr Θ β'
+  have hfixΘ := MovingAround.Inputs256k.fixSubgroup_congr_k Θ β'
   have hJ'' : GLAPComponent p (fixSubgroup (fieldAutT Q σ hQσ)) (J'.map Θ.toMonoidHom) := by
     rw [← hcongr, hfixΘ]
     exact hJ''0
@@ -164,7 +164,7 @@ private theorem orthOuter_odd (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq : q
     mem_E_of_pow_eq_one_omega hgates hp (Or.inr htop) hβ'
   have hD : β' ∉ (linearConjugationHom (coordinateQuadOdd 3 K)).range := by
     intro hmem
-    obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega hgates hp hp2 hmem hβ'
+    obtain ⟨t, ht⟩ := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hgates hp hp2 hmem hβ'
     apply hnot (e'.symm t)
     have hcongr : MulAut.congr e' (MulAut.conj (e'.symm t)) = MulAut.congr e' β := by
       rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ht]
@@ -175,7 +175,7 @@ private theorem orthOuter_odd (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq : q
   have hJ' : GLAPComponent p (fixSubgroup β') J' := by
     have h1 := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_map_mulEquiv hp e' hJ
     have hfix : fixSubgroup β' = (fixSubgroup β).map e'.toMonoidHom :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e' β
+      MovingAround.Inputs256k.fixSubgroup_congr_k e' β
     rw [hfix]
     exact h1
   have hJT' : JType p q J' := (jType_map_mulEquiv hp e').1 hJT
@@ -239,7 +239,7 @@ theorem orthOuter_plus_of_mem_image (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (
   have hE' : β' ∈ matrixProjectiveImage (coordinateQuadPlus 4 K) := hE
   have hD : β' ∉ (linearConjugationHom (coordinateQuadPlus 4 K)).range := by
     intro hmem
-    obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega hgates hp hp2 hmem hβ'
+    obtain ⟨t, ht⟩ := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hgates hp hp2 hmem hβ'
     apply hnot (e'.symm t)
     have hcongr : MulAut.congr e' (MulAut.conj (e'.symm t)) = MulAut.congr e' β := by
       rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ht]
@@ -250,7 +250,7 @@ theorem orthOuter_plus_of_mem_image (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (
   have hJ' : GLAPComponent p (fixSubgroup β') J' := by
     have h1 := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_map_mulEquiv hp e' hJ
     have hfix : fixSubgroup β' = (fixSubgroup β).map e'.toMonoidHom :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e' β
+      MovingAround.Inputs256k.fixSubgroup_congr_k e' β
     rw [hfix]
     exact h1
   have hJT' : JType p q J' := (jType_map_mulEquiv hp e').1 hJT
@@ -342,7 +342,7 @@ private theorem orthOuter_minus (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq :
     mem_E_of_pow_eq_one_omega hgates hp (Or.inr htop) hβ'
   have hD : β' ∉ (linearConjugationHom (coordinateQuadMinus 4 K hn1 b c)).range := by
     intro hmem
-    obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega hgates hp hp2 hmem hβ'
+    obtain ⟨t, ht⟩ := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hgates hp hp2 hmem hβ'
     apply hnot (e'.symm t)
     have hcongr : MulAut.congr e' (MulAut.conj (e'.symm t)) = MulAut.congr e' β := by
       rw [OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply, ht]
@@ -354,7 +354,7 @@ private theorem orthOuter_minus (p q : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hq :
   have hJ' : GLAPComponent p (fixSubgroup β') J' := by
     have h1 := CFSG.LocalAnalysis.GLTheoremA.glaPComponent_map_mulEquiv hp e' hJ
     have hfix : fixSubgroup β' = (fixSubgroup β).map e'.toMonoidHom :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e' β
+      MovingAround.Inputs256k.fixSubgroup_congr_k e' β
     rw [hfix]
     exact h1
   have hJT' : JType p q J' := (jType_map_mulEquiv hp e').1 hJT

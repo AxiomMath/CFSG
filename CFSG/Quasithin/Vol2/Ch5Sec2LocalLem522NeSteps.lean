@@ -55,18 +55,6 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_le_of_isPGroup_of_quasithinIsSylowTwo {T P : Subgroup G}
-    (hT : quasithinIsSylowTwo T) (hP : IsPGroup 2 P) : Nat.card P ≤ Nat.card T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hP
-  have hdvd : Nat.card P ∣ Nat.card T * T.index := by
-    rw [Subgroup.card_mul_index]
-    exact Subgroup.card_subgroup_dvd_card P
-  have hcop : Nat.Coprime (Nat.card P) T.index := by
-    rw [hb]
-    exact Nat.Coprime.pow_left b ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hT.2)
-  exact Nat.le_of_dvd Nat.card_pos (hcop.dvd_of_dvd_mul_right hdvd)
-
 theorem quasithinIsSylowTwo_of_card_eq {T P : Subgroup G} (hT : quasithinIsSylowTwo T)
     (hP : IsPGroup 2 P) (hcard : Nat.card P = Nat.card T) : quasithinIsSylowTwo P := by
   refine ⟨hP, ?_⟩
@@ -91,7 +79,7 @@ theorem stmt5_2_2_ne_core_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1) (hR : L2Rank
   set X₀ := Dp ⊔ (L₂ ⊔ S) ⊔ T₀ ⊔ B with hX₀def
   have hT₀X₀ : T₀ ≤ X₀ := le_sup_right.trans le_sup_left
   have hT₀2 : IsPGroup 2 ↥T₀ := h.sylow.1.to_le inf_le_left
-  obtain ⟨T₁, hT₁, hT₀T₁⟩ := A4.exists_isSylowTwoOf_ge hT₀X₀ hT₀2
+  obtain ⟨T₁, hT₁, hT₀T₁⟩ := Loc442Q.exists_sylowTwo_ge hT₀X₀ hT₀2
   rcases eq_or_lt_of_le hT₀T₁ with heq | hlt
   · rw [← heq] at hT₁
     exact hD G T M L V H B D L₂ Dp n p hyp hO hOX hHX hT₀ hL₂K hDp hT₁

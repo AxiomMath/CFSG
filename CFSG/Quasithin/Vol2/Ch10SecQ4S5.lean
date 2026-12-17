@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S1
 public import CFSG.Quasithin.Vol2.Ch10SecEBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem not_le_normalizer_of_char (hyp : Hyp10 G T L I) {H : Subgroup G}
   apply hC
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : Subgroup.normalizer (baum T : Set G) ⊔ H ≤ Subgroup.normalizer (C : Set G) :=
-    sup_le (normalizer_le_normalizer_of_characteristic hCS hch) hHN
+    sup_le (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hCS hch) hHN
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hCS.trans (Subgroup.le_normalizer.trans le_sup_left)) hN
     (hyp.fsu.sylow.1.to_le (hCS.trans inf_le_left))
@@ -53,7 +54,7 @@ theorem isSolvable_of_subnormal_sup {H K T : Subgroup G} (hKH : K ≤ H)
   set R := CFSG.solvableRadical ↥H with hR
   have hKR : K.subgroupOf H ≤ R := by
     rw [hR, A3.solvableRadical_eq_solvRad_top]
-    exact le_solvRad_of_subnormal (A3.subnormal_top_iff.mpr hsub) hsol'
+    exact le_solvRad_of_subnormal (IsSubnormal.top_iff.mpr hsub) hsol'
   have htop : R ⊔ T.subgroupOf H = ⊤ := by
     rw [eq_top_iff]
     calc (⊤ : Subgroup ↥H) = (K ⊔ T).subgroupOf H := by rw [← heq, Subgroup.subgroupOf_self]
@@ -89,7 +90,7 @@ theorem exists_block_H (he23 : E2.E23Statement) (he234 : E2.E23FourStatement)
   have hn3' : ¬ IsAltType K 3 := by
     intro h3
     have hsol := isSolvable_of_subnormal_sup hKb.1.2.1 hKb.1.2.2
-      (SecE.isSolvable_of_isAltType_three h3) hyp.fsu.sylow.1 hKT
+      (A5.isSolvable_of_isAltType_three h3) hyp.fsu.sylow.1 hKT
     obtain ⟨hel, hc⟩ := C10E4.e23Concl_H he23 h1021 h331 hyp hH hZH hn3
     obtain ⟨I', hcard, hJ, -, -, hA5⟩ := C10E4.isA5Module_of_not_isSylowTwoOf hc hsyl
     obtain ⟨K₀, hK₀⟩ := Finset.card_pos.mp (by omega : 0 < I'.card)

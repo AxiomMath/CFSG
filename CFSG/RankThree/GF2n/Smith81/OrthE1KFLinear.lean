@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthE1Steps
 import CFSG.RankThree.GF2n.Stroth80.Hom24Omega
 import CFSG.RankThree.GF2n.Stroth80.Hom24Minus
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -18,21 +19,10 @@ section Matrices
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
-theorem matrix_eq_of_dotProduct {M N : Matrix ι ι K}
-    (h : ∀ v w : ι → K, v ⬝ᵥ (M *ᵥ w) = v ⬝ᵥ (N *ᵥ w)) : M = N := by
-  ext i j
-  have := h (Pi.single i 1) (Pi.single j 1)
-  simpa [Matrix.mulVec_single_one] using this
-
 omit [DecidableEq ι] in
 theorem mulVec_dotProduct' (a : Matrix ι ι K) (v x : ι → K) :
     (a *ᵥ v) ⬝ᵥ x = v ⬝ᵥ (aᵀ *ᵥ x) := by
   rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose]
-
-omit [DecidableEq ι] in
-theorem dotProduct_conj (a J : Matrix ι ι K) (v w : ι → K) :
-    (a *ᵥ v) ⬝ᵥ (J *ᵥ (a *ᵥ w)) = v ⬝ᵥ ((aᵀ * J * a) *ᵥ w) := by
-  rw [mulVec_dotProduct', Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
 omit [DecidableEq ι] in
 theorem dotProduct_ofMul (u v w : ι → K) :
@@ -40,23 +30,6 @@ theorem dotProduct_ofMul (u v w : ι → K) :
   simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-
-theorem isometry_of_mem_statedOmega {f : (ι → K) → K} {g : GL ι K} (hg : g ∈ StatedOmega f)
-    (v : ι → K) : f ((g : Matrix ι ι K) *ᵥ v) = f v := by
-  let I : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {a b} ha hb v => by
-        simp only [Units.val_mul, ← Matrix.mulVec_mulVec]
-        rw [ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have := ha (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-        simpa [Matrix.mulVec_mulVec, ← Units.val_mul] using this.symm }
-  have hcl : Subgroup.closure {A : GL ι K | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v} ≤ I :=
-    (Subgroup.closure_le I).mpr fun A hA => hA
-  have hg' : g ∈ Subgroup.closure {A : GL ι K | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v} :=
-    Subgroup.commutator_le_self _ hg
-  exact hcl hg' v
 
 end Matrices
 
@@ -122,11 +95,11 @@ theorem commutant_scalar_of_linear {f₀ : (ι → K) → K}
         ∃ c : K, A = c • (1 : Matrix ι ι K) := by
   intro A hA
   obtain ⟨c, hc⟩ := h (Matrix.toLin' A) (fun g hg v => by
-    simp [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hA g hg])
+    simp [Matrix.toLin'_apply', Matrix.mulVec_mulVec, hA g hg])
   refine ⟨c, ?_⟩
   ext i j
   have := congrFun (hc (Pi.single j 1)) i
-  simpa [Matrix.toLin'_apply, Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply,
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.one_apply, Pi.single_apply,
     eq_comm] using this
 
 theorem natIrredFor_of_form {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀)
@@ -145,7 +118,7 @@ theorem natIrredFor_of_form {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) 
   have hcomm' : ∀ g ∈ StatedOmega ⇑Q, (J⁻¹ * b) * (g : Matrix ι ι K) =
       (g : Matrix ι ι K) * (J⁻¹ * b) := by
     intro g hg
-    have hJg : (g : Matrix ι ι K)ᵀ * J * g = J := gram_invariant (isometry_of_mem_statedOmega hg)
+    have hJg : (g : Matrix ι ι K)ᵀ * J * g = J := gram_invariant (LieType.Steinberg.preserves_of_mem_statedOmega hg)
     have hbg := hb g hg
     set h := ((g⁻¹ : GL ι K) : Matrix ι ι K) with hh
     have hgh : (g : Matrix ι ι K) * h = 1 := by rw [hh, ← Units.val_mul, mul_inv_cancel]; rfl
@@ -216,7 +189,7 @@ theorem normalizerOmegaFor_of_form [Finite K] [CharP K 2] [Nonempty ι]
   have hinv : ∀ g ∈ StatedOmega ⇑Q, ∀ v,
       Q (a *ᵥ ((g : Matrix ι ι K) *ᵥ v)) = Q (a *ᵥ v) := by
     intro g hg v
-    have hω := isometry_of_mem_statedOmega (hN g hg) (a *ᵥ v)
+    have hω := LieType.Steinberg.preserves_of_mem_statedOmega (hN g hg) (a *ᵥ v)
     have h : ((A * g * A⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ (a *ᵥ v) =
         a *ᵥ ((g : Matrix ι ι K) *ᵥ v) := by
       rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
@@ -268,7 +241,7 @@ theorem normalizerOmegaFor_of_form [Finite K] [CharP K 2] [Nonempty ι]
     ring
   have hDinv : ∀ g ∈ StatedOmega ⇑Q, ∀ v, D ((g : Matrix ι ι K) *ᵥ v) = D v := by
     intro g hg v
-    simp only [D, hinv g hg, isometry_of_mem_statedOmega hg]
+    simp only [D, hinv g hg, LieType.Steinberg.preserves_of_mem_statedOmega hg]
   let L : (ι → K) →ₗ[K] K :=
     { toFun := fun v => sqrt (D v)
       map_add' := fun u w => by rw [hDadd, map_add]
@@ -354,23 +327,13 @@ theorem B_eq_Qf (e f : S.E) : S.B e f = S.Qf (e + f) - S.Qf e - S.Qf f := by
   rw [S.Qf_add]
   ring
 
-theorem B_zero_of_isTS {V : Submodule K S.E} (hV : S.IsTS V) {v w : S.E} (hv : v ∈ V)
-    (hw : w ∈ V) : S.B v w = 0 := by
-  rw [B_eq_Qf, hV (v + w) (V.add_mem hv hw), hV v hv, hV w hw]
-  ring
-
-theorem B_isometry {g : S.E ≃ₗ[K] S.E} (hg : g ∈ S.O) (e f : S.E) :
-    S.B (g e) (g f) = S.B e f := by
-  have hg' : ∀ x, S.Qf (g x) = S.Qf x := hg
-  rw [B_eq_Qf, B_eq_Qf, ← map_add, hg', hg', hg']
-
 theorem B_nondegenerate : S.B.Nondegenerate :=
   ⟨fun e he => S.nondeg e he, fun f hf => S.nondeg f fun e => by rw [B_swap, hf e, neg_zero]⟩
 
 theorem perp_le {V : Submodule K S.E} (hV : S.IsTS V) (h8 : Module.finrank K S.E = 8)
     (h4 : Module.finrank K V = 4) : ∀ e, (∀ v ∈ V, S.B e v = 0) → e ∈ V := by
   have hle : V ≤ LinearMap.BilinForm.orthogonal S.B V := fun v hv n hn =>
-    B_zero_of_isTS S hV hn hv
+    QSpace.B_zero_of_ts S hV hn hv
   have hfin : Module.finrank K (LinearMap.BilinForm.orthogonal S.B V) = 4 := by
     rw [LinearMap.BilinForm.finrank_orthogonal (B_nondegenerate S) V, h8, h4]
   have heq : V = LinearMap.BilinForm.orthogonal S.B V :=
@@ -408,7 +371,7 @@ theorem exists_isCompl_isTS {V : Submodule K S.E} (hV : S.IsTS V)
     refine S.nondeg _ fun e => ?_
     obtain ⟨v', hv', w, hw, rfl⟩ := hdec e
     rw [map_add, B_swap S v' (v : S.E), B_swap S w (v : S.E)]
-    have h1 : S.B v' (v : S.E) = 0 := B_zero_of_isTS S hV hv' v.2
+    have h1 : S.B v' (v : S.E) = 0 := QSpace.B_zero_of_ts S hV hv' v.2
     have h2 : S.B w (v : S.E) = 0 := by
       have := LinearMap.congr_fun hv ⟨w, hw⟩
       simpa [hΨ] using this
@@ -462,7 +425,7 @@ theorem U_iff {V : Submodule K S.E} (hV : S.IsTS V)
       apply hperp
       intro v hv
       have h1 : S.B (g e) v = S.B e v := by
-        have := B_isometry S hgO e v
+        have := QSpace.B_isometry S hgO e v
         rwa [hgV v hv] at this
       rw [map_sub, LinearMap.sub_apply, h1, sub_self]
     refine ⟨(g : S.E →ₗ[K] S.E) - LinearMap.id, hrange, ?_, ?_, ?_⟩
@@ -517,3 +480,22 @@ theorem normalizerOmega_holds : NormalizerOmegaStatement := by
     fun b c hirr => KFLin.normalizerOmegaFor_minus K b c hirr⟩
 
 end CFSG.RankThree.GF2n.Smith81.Smith23E1
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Open (StatedSp StatedOmega)
+
+public lemma omegaPolarGram_isometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+    (Φ : QuadraticForm K (ι → K)) {b : GL ι K} (hb : b ∈ StatedOmega ⇑Φ) :
+    Matrix.transpose ((b : Matrix ι ι K).map (RingHom.id K)) *
+      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) * (b : Matrix ι ι K) =
+      LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) := by
+  have hg : ∀ v : ι → K, Φ (Matrix.mulVec (b : Matrix ι ι K) v) = Φ v :=
+    fun v => LieType.Steinberg.preserves_of_mem_statedOmega
+      (Q₀ := ⇑Φ) hb v
+  have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
+  simpa [Matrix.map_id,
+    CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
+
+end CFSG.StandardType

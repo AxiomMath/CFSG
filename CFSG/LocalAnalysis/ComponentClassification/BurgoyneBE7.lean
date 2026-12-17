@@ -69,7 +69,7 @@ theorem false_of_L2_of_quat {S : Type} [Group S] [Finite S] {v : MulAut S}
 
 theorem burgoynePropBE7S_of_fieldQuat (hfq : BurgoyneE7FieldQuatInput) : BurgoynePropBE7S := by
   intro S _ _ n p f hp2 hL v hv2 R hRv hRc p₁ n₁ _ hp₁2 hn₁ N _ hN ⟨e⟩
-  have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
   have hp : p.Prime := hm.1.1
   obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := nonempty_mulEquiv_adjointGroup .E7
     (hm.2 : UntwistedChevalleyModel S .E7 (p ^ f))

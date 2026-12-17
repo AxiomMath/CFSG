@@ -35,19 +35,10 @@ theorem normalizer_le_of_max {M : Subgroup G} (hM : rankThreeIsMaxTwoLocal M) :
   exact (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 M).trans heq.le
 
 omit [Finite G] in
-theorem isTwoLocal_map_conj {K : Subgroup G} (hK : IsTwoLocal K) (g : G) :
-    IsTwoLocal (K.map (MulAut.conj g).toMonoidHom) := by
-  obtain ⟨P, hP, hP2, rfl⟩ := hK
-  refine ⟨P.map (MulAut.conj g).toMonoidHom, ?_, hP2.map _, ?_⟩
-  · intro hb
-    exact hP ((Subgroup.map_eq_bot_iff_of_injective P (MulAut.conj g).injective).mp hb)
-  · exact Subgroup.map_normalizer_eq_of_bijective P (MulAut.conj g).bijective
-
-omit [Finite G] in
 theorem max_map_conj {K : Subgroup G} (hK : rankThreeIsMaxTwoLocal K) (g : G) :
     rankThreeIsMaxTwoLocal (K.map (MulAut.conj g).toMonoidHom) := by
-  refine ⟨isTwoLocal_map_conj hK.1 g, fun H hH hKH => ?_⟩
-  have hH' := isTwoLocal_map_conj hH g⁻¹
+  refine ⟨Quasithin.H13.isTwoLocal_map_conj' hK.1 g, fun H hH hKH => ?_⟩
+  have hH' := Quasithin.H13.isTwoLocal_map_conj' hH g⁻¹
   have e : ∀ L : Subgroup G, (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = L := by
     intro L
     rw [Subgroup.map_map]
@@ -61,12 +52,6 @@ theorem max_map_conj {K : Subgroup G} (hK : rankThreeIsMaxTwoLocal K) (g : G) :
     rwa [e] at this
   have h1 := hK.2 _ hH' hKH'
   rw [← e' H, h1]
-
-theorem exists_max_above {H0 : Subgroup G} (h0 : IsTwoLocal H0) :
-    ∃ N, rankThreeIsMaxTwoLocal N ∧ H0 ≤ N := by
-  obtain ⟨W, ⟨hW, hH0⟩, hWmax⟩ := exists_maximal_of_wellFoundedGT
-    (fun W : Subgroup G => IsTwoLocal W ∧ H0 ≤ W) ⟨H0, h0, le_rfl⟩
-  exact ⟨W, ⟨hW, fun H hH hWH => le_antisymm (hWmax ⟨hH, hH0.trans hWH⟩ hWH) hWH⟩, hH0⟩
 
 theorem cent_le_max {u : G} (hu1 : u ≠ 1) (hu2 : u ^ 2 = 1) :
     ∃ N, rankThreeIsMaxTwoLocal N ∧ Subgroup.centralizer ({u} : Set G) ≤ N := by

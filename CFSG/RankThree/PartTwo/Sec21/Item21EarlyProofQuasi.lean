@@ -13,6 +13,15 @@ import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartTwo.Sec21.Item21Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -117,25 +126,6 @@ theorem not_dvd_card_centerPre [Finite X] (T : Subgroup X) [T.Normal] {p : ℕ} 
   · exact hT h1
   · exact hZ (h1.trans hR)
 
-theorem le_center_of_commutator_le [Group.IsPerfect X] {N : Subgroup X}
-    (hN : ⁅N, (⊤ : Subgroup X)⁆ ≤ Subgroup.center X) : N ≤ Subgroup.center X := by
-  have hZ : ∀ M : Subgroup X, M ≤ Subgroup.center X → ⁅M, (⊤ : Subgroup X)⁆ = ⊥ := by
-    intro M hM
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.coe_top,
-      Subgroup.centralizer_univ]
-    exact hM
-  have h1 : ⁅⁅(⊤ : Subgroup X), N⁆, (⊤ : Subgroup X)⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm ⊤ N]
-    exact hZ _ hN
-  have h := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := ⊤) (H₂ := ⊤) (H₃ := N) h1
-    (hZ _ hN)
-  have hp : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
-    rw [← commutator_def]
-    exact Group.IsPerfect.commutator_eq_top
-  rw [hp, Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer,
-    Subgroup.coe_top, Subgroup.centralizer_univ] at h
-  exact h
-
 theorem isQuasisimple_of_le_center [Group.IsPerfect X] {K : Subgroup X} [K.Normal]
     [IsSimpleGroup (X ⧸ K)] (hnc : ∃ a b : X ⧸ K, a * b ≠ b * a)
     (hK : K ≤ Subgroup.center X) : IsQuasisimple X := by
@@ -234,12 +224,12 @@ theorem pCore_two_le_center [Finite G] (h45 : Sec4.Item4_5) {A E U L : Subgroup 
   have hQT : Q ≤ T := hpT 2 Nat.prime_two (by norm_num)
   have hQ2 : IsPGroup 2 QG := CFSG.pCore_isPGroup.map _
   have hAQ : A ≤ Subgroup.normalizer (QG : Set G) :=
-    hAL.trans (SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L Q)
+    hAL.trans (normalizer_le_normalizer_map_characteristic L Q)
   have hQθ : QG ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({c} : Set G)) :=
     (Subgroup.map_mono hQT).trans (theta_le_theta_centralizer hLc)
   have hcomm : ⁅QG, A⁆ = ⊥ :=
     Sec6.commutator_eq_bot_of_mem_partTwoS hpair.mem_S hcA hc1 le_rfl hQθ hQ2 hAQ
-  have hLQ : L ≤ Subgroup.normalizer (QG : Set G) := Sec6.le_normalizer_map_subtype Q
+  have hLQ : L ≤ Subgroup.normalizer (QG : Set G) := burnsideA315y_le_normalizer_map Q
   have h3 : ⁅⁅L, A⁆, QG⁆ = ⊥ := by
     refine Subgroup.commutator_commutator_eq_bot_of_rotate ?_ ?_
     · rw [Subgroup.commutator_comm A QG, hcomm, Subgroup.commutator_bot_left]
@@ -384,19 +374,19 @@ theorem item213_of (h211 : Item211) (h44 : Sec4.Item4_4)
     obtain ⟨-, -, a, b, hab⟩ := hLq
     refine ⟨(centerPreEquiv T).symm a, (centerPreEquiv T).symm b, fun h => hab ?_⟩
     simpa using congrArg (centerPreEquiv T) h
-  have hZK : Subgroup.center (L ⧸ K₀) = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hZK : Subgroup.center (L ⧸ K₀) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hbig : 5616 < Nat.card (L ⧸ K₀) := by
     rw [Nat.card_congr (centerPreEquiv T).toEquiv]
     exact hOrd _ hX
   have hL4 : SectionFourHyp L := by
     have hLtop : L ≠ ⊤ := fun hLt =>
-      Sec6.centralizer_ne_top_of_ne_one hpair.standing.toTheoremFourHyp hc1
+      Sec17.Proof1711.centralizer_ne_top hpair.standing.toTheoremFourHyp hc1
         (top_le_iff.mp (hLt ▸ Sec6.le_centralizer_of_mem_thetaComponentsAt hLc))
     exact hpair.standing.toTheoremFourHyp.sectionFourHyp hLtop
   have hcardA : ∀ n : ℕ, 5 ≤ n → n ≤ 6 →
       1 < Nat.card (alternatingGroup (Fin n)) ∧ Nat.card (alternatingGroup (Fin n)) < 5616 := by
     intro n hn5 hn6
-    rw [KFacts.KS14.card_alternatingGroup_fin (by omega)]
+    rw [card_altGroup (by omega)]
     interval_cases n <;> decide
   rcases h44 L hL4 hLp K₀ hK₀s inferInstance with
     h1 | he2 | ⟨p, hp, hp3, he3⟩ | (he4 | h4b) | ⟨hO2, h5⟩
@@ -421,7 +411,7 @@ theorem item213_of (h211 : Item211) (h44 : Sec4.Item4_4)
     exfalso
     obtain ⟨e4⟩ := he4
     have hc : Nat.card (projSL 3 (GaloisField 3 1)) = 5616 := by
-      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, Sec4.Census.card_SL3_three]
+      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
     exact Sec13.false_of_surjective_of_card_lt hK₀s (e4.toMonoidHom.comp (QuotientGroup.mk' _))
       (e4.surjective.comp (QuotientGroup.mk'_surjective _)) (by omega) (by omega)
   ·
@@ -440,13 +430,13 @@ theorem item213_of (h211 : Item211) (h44 : Sec4.Item4_4)
         (QuotientGroup.quotientMulEquivOfEq hZ).trans
           (QuotientGroup.quotientQuotientEquivQuotient _ _ hOK)
       have hZ2 : IsPGroup 2 (Subgroup.center (L ⧸ CFSG.oddCore L)) :=
-        Sec4.Census.isPGroup_two_center_of_oddCore_eq_bot
-          (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot L)
+        QuasithinUnique.isPGroup_two_center_of_oddCore_eq_bot
+          (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot L)
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hrank : CFSG.Open.pRank 2 (⊤ : Subgroup (L ⧸ CFSG.oddCore L)) =
           CFSG.Open.pRank 2 (⊤ : Subgroup L) :=
         CFSG.SectionRank.pRank_quotient_eq (CFSG.oddCore L) (fun h2 =>
-          (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore L))
+          (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L))
             (even_iff_two_dvd.mpr h2))
       have := hTwo (lBar L) hX (L ⧸ CFSG.oddCore L) hO hZ2 ⟨e.trans (centerPreEquiv T)⟩
       omega

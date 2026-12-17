@@ -6,9 +6,10 @@ import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.Sporadic.M23.M23Group
-public import CFSG.Sporadic.Presentation.M23
 public import CFSG.Sporadic.Schreier.M23
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Presentation.Common
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 

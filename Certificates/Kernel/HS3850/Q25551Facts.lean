@@ -20,7 +20,7 @@ theorem ok25551_parts : Nat.beq (wfoldR (fun _ => q1A) (List.replicate 5 0)) idn
     Nat.beq (wfoldR (fun _ => q1B) (List.replicate 5 0)) idn = true ∧
     Nat.beq (wfoldR (fun _ => pc q1A q1B) (List.replicate 10 0)) (HC.F 5) = true := by
   have h := ok25551
-  simp only [CFSG.KS.PEnum.strictB_app', bAnd_iff] at h
+  simp only [KC.C690.gcSB, bAnd_iff] at h
   exact h
 
 theorem tabA_eq : hsOdd1TabA = unpack 3850 12 q1A ∧ Cn q1A := by
@@ -38,7 +38,7 @@ theorem powA_true : hsOdd1PowA = true := by
       rw [List.eq_of_mem_replicate hl]
       exact ⟨by rw [ha]; rfl, ca⟩)
   unfold hsOdd1PowA
-  rw [w.1, idTab_idn, beq_pc' w.2 cIdn]
+  rw [w.1, CFSG.KD.LQT.HN.idTab_eq, beq_pc' w.2 cIdn]
   exact ok25551_parts.1
 
 theorem powB_true : hsOdd1PowB = true := by
@@ -48,7 +48,7 @@ theorem powB_true : hsOdd1PowB = true := by
       rw [List.eq_of_mem_replicate hl]
       exact ⟨by rw [hb]; rfl, cb⟩)
   unfold hsOdd1PowB
-  rw [w.1, idTab_idn, beq_pc' w.2 cIdn]
+  rw [w.1, CFSG.KD.LQT.HN.idTab_eq, beq_pc' w.2 cIdn]
   exact ok25551_parts.2.1
 
 theorem powAB_true : hsOdd1PowAB = true := by
@@ -97,7 +97,7 @@ theorem quart_of {W G0 G1 X : Nat} (hW : Cn W) (h0 : Cn G0) (h1 : Cn G1) (hX : C
     ((!(cmK X G0 && cmK X G1) || sqK (pc X X)) &&
       (!(cmK (pc W X) G0 && cmK (pc W X) G1) || sqK (pc (pc W X) (pc W X)))) = true := by
   unfold qF at h
-  rw [CFSG.KS.PEnum.strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨ha, hb⟩ := (bAnd_iff _ _).1 h
   rw [Bool.and_eq_true]
   exact ⟨half_of _ _ _ _ _ (cmK_of_ptc hX h0) (cmK_of_ptc hX h1) ha,
@@ -109,7 +109,7 @@ theorem ptQ25551_of {i : Nat} (hi : i < 7680) : ptQ25551 i = true := by
   have e : Nat.add (Nat.mul (i / 32) 32) (i % 32) = i := by
     change i / 32 * 32 + i % 32 = i
     omega
-  rw [CFSG.KS.PEnum.strictB_app', e] at h
+  rw [KC.C690.gcSB, e] at h
   have hb : Nat.blt i 7680 = true := Nat.blt_eq.mpr hi
   rw [hb] at h
   exact h
@@ -131,7 +131,7 @@ theorem quart_true : hsOdd1Quart = true := by
   have hX := canonA hi'
   have hq := ptQ25551_of (cnt_A ▸ hi')
   unfold ptQ25551 at hq
-  rw [CFSG.KS.PEnum.strictB_app'] at hq
+  rw [KC.C690.gcSB] at hq
   unfold quartPt quartPt2
   rw [all_two hgs, all_two hgs, commPt_eq hX ca, commPt_eq hX cb, commPt2_eq hW hX ca,
     commPt2_eq hW hX cb, comp_pc' hX hX, sqPt_eq (cn_pc hX hX), comp_pc' hW hX,

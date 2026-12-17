@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435Chev.Weir
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,26 +14,20 @@ open CFSG.HardMathSupport.Dickson.Sec6.I1431 (NoE27)
 
 section Cyclic
 
-theorem card_le_three_of_isCyclic {W : Type*} [Group W] [Finite W] [IsCyclic W]
-    (h3 : ∀ w : W, w ^ 3 = 1) : Nat.card W ≤ 3 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := W)
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (h3 g))
-
 theorem card_le_nine_of_pow_three {S : Type*} [Group S] [Finite S] [IsCyclic S]
     (E : Subgroup (S × S)) (hE : ∀ e ∈ E, e ^ 3 = 1) : Nat.card E ≤ 9 := by
   set E₁ := E.map (MonoidHom.fst S S)
   set E₂ := E.map (MonoidHom.snd S S)
   have h₁ : Nat.card E₁ ≤ 3 := by
     have : IsCyclic E₁ := Subgroup.isCyclic E₁
-    refine card_le_three_of_isCyclic ?_
+    refine Quasithin.card_le_three_OrbI151c ?_
     rintro ⟨_, e, he, rfl⟩
     apply Subtype.ext
     have := congrArg Prod.fst (hE e he)
     simpa using this
   have h₂ : Nat.card E₂ ≤ 3 := by
     have : IsCyclic E₂ := Subgroup.isCyclic E₂
-    refine card_le_three_of_isCyclic ?_
+    refine Quasithin.card_le_three_OrbI151c ?_
     rintro ⟨_, e, he, rfl⟩
     apply Subtype.ext
     have := congrArg Prod.snd (hE e he)
@@ -52,7 +48,7 @@ theorem card_le_three_mul_of_cube_mem {T : Type*} [Group T] [Finite T] [IsCyclic
   set χ : T →* T := powMonoidHom 3
   have hker : Nat.card χ.ker ≤ 3 := by
     have : IsCyclic χ.ker := Subgroup.isCyclic χ.ker
-    refine card_le_three_of_isCyclic ?_
+    refine Quasithin.card_le_three_OrbI151c ?_
     intro w
     exact Subtype.ext (w.2 : χ w = 1)
   have hrange : Nat.card χ.range ≤ Nat.card N := by
@@ -510,7 +506,7 @@ theorem not_elemAbelian_27_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f
     have : IsCyclic ↥(E ⊓ StatedScalars (Fin 3) K) :=
       isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom
         (Subgroup.subgroupOfEquivOfLe hle).surjective
-    refine card_le_three_of_isCyclic ?_
+    refine Quasithin.card_le_three_OrbI151c ?_
     intro w
     exact Subtype.ext (hE.2 _ w.2.1)
   have hnot : ¬ E ≤ StatedScalars (Fin 3) K := by

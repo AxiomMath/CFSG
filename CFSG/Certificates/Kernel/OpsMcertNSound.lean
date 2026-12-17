@@ -24,11 +24,11 @@ theorem runN_eq (O : Ops Nat V) : ∀ (prog : List Op) (R : List Nat) (k : List 
     cases op with
     | mul i j t =>
       change forceB _ (fun a => forceL (R.set t a) fun R' => runN O prog R' k) = _
-      rw [forceB_eq, forceL_eq, runN_eq O prog]
+      rw [J3Rec.forceB_eq, CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, runN_eq O prog]
       rfl
     | pow e i t =>
       change forceB _ (fun a => forceL (R.set t a) fun R' => runN O prog R' k) = _
-      rw [forceB_eq, forceL_eq, powN_eq O _ _ _ (Nat.lt_succ_self e), runN_eq O prog]
+      rw [J3Rec.forceB_eq, CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, powN_eq O _ _ _ (Nat.lt_succ_self e), runN_eq O prog]
       rfl
 
 @[expose] def Rel (Ra : Array M) (Rl : List Nat) : Prop :=

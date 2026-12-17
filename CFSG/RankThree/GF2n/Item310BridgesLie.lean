@@ -55,15 +55,11 @@ import CFSG.StronglyEmbedded.Catalog.Suzuki
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructureTransport
 public import CFSG.Adapters.TauCetiExceptional.Interface
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartTwo.Sec6.Statements
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import Certificates.Certificate110
 public import Certificates.Certificate43
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.SpinOmega
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness

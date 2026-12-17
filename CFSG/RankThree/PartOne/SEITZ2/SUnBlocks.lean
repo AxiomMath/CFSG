@@ -17,13 +17,6 @@ section Emb
 
 variable {K : Type} [Field K] {σ : K ≃+* K} {m : ℕ}
 
-theorem pi_single_mem {k : Subfield K} {n : ℕ} (j i : Fin n) {c : K} (hc : c ∈ k) :
-    (Pi.single j c : Fin n → K) i ∈ k := by
-  rcases eq_or_ne i j with rfl | h
-  · simpa using hc
-  · rw [Pi.single_eq_of_ne h]
-    exact k.zero_mem
-
 theorem embVec_isRat {k : Subfield K} {i : ℕ} {v : Fin 2 → K} (hv : ∀ x, v x ∈ k) :
     ∀ l : Fin m, embVec m i v l ∈ k := by
   intro l

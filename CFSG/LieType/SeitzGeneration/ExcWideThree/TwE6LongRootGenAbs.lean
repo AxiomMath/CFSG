@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,21 +12,13 @@ section Pure
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj_iff (Q : Subgroup G) (n h : G) :
-    h ∈ Q.map (MulAut.conj n).toMonoidHom ↔ n⁻¹ * h * n ∈ Q := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h'
-    exact ⟨n⁻¹ * h * n, h', by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem conj_mem_normalizer_of_mem_normalizer_map (X : Subgroup G) (n g : G)
     (hg : g ∈ Subgroup.normalizer ((X.map (MulAut.conj n).toMonoidHom : Subgroup G) : Set G)) :
     n⁻¹ * g * n ∈ Subgroup.normalizer (X : Set G) := by
   rw [Subgroup.mem_normalizer_iff] at hg ⊢
   intro h
   have key := hg (n * h * n⁻¹)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at key
+  rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff] at key
   have e1 : n⁻¹ * (n * h * n⁻¹) * n = h := by group
   have e2 : n⁻¹ * (g * (n * h * n⁻¹) * g⁻¹) * n = n⁻¹ * g * n * h * (n⁻¹ * g * n)⁻¹ := by group
   rw [e1, e2] at key
@@ -50,12 +43,12 @@ theorem normal_closure_union_conj {P Q : Subgroup G} {n : G}
       rcases hx with hx | hx
       · exact Or.inl ((Subgroup.mem_normalizer_iff.1 (hPQ hmP) x).1 hx)
       · refine Or.inr ?_
-        have hx' : n⁻¹ * x * n ∈ Q := (mem_map_conj_iff Q n x).1 hx
+        have hx' : n⁻¹ * x * n ∈ Q := (ffTorus_mem_map_conj_iff Q n x).1 hx
         have h3 := (Subgroup.mem_normalizer_iff.1 (hPQ hnm) (n⁻¹ * x * n)).1 hx'
         have e : n⁻¹ * m * n * (n⁻¹ * x * n) * (n⁻¹ * m * n)⁻¹ = n⁻¹ * (m * x * m⁻¹) * n := by
           group
         rw [e] at h3
-        exact (mem_map_conj_iff Q n _).2 h3
+        exact (ffTorus_mem_map_conj_iff Q n _).2 h3
     have h2 : q * (m * x * m⁻¹) * q⁻¹ ∈ H :=
       H.mul_mem (H.mul_mem (hQH hq) (Subgroup.subset_closure hmx)) (H.inv_mem (hQH hq))
     have e3 : q * m * x * (q * m)⁻¹ = q * (m * x * m⁻¹) * q⁻¹ := by group
@@ -65,7 +58,7 @@ theorem normal_closure_union_conj {P Q : Subgroup G} {n : G}
     have hconj : (MulAut.conj n) '' (Qn : Set G) = (Q : Set G) := by
       have h := Subgroup.mem_normalizer_iff_conj_image_eq.1 (hPQ hn2)
       rw [← h, hQn, Subgroup.coe_map, Set.image_image]
-      exact Set.image_congr' fun y => by simp [MulAut.conj_apply, mul_assoc]
+      exact Set.image_congr' rfl fun y => by simp [MulAut.conj_apply, mul_assoc]
     have hQ' : (MulAut.conj n) '' (Q : Set G) = (Qn : Set G) := by
       rw [hQn, Subgroup.coe_map]
       rfl

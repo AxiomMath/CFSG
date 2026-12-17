@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieQuasi
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -25,15 +29,6 @@ structure CompShape (T : ∀ (Q : Type) [Group Q], Prop) {S : Type} [Group S] (�
 section Congr
 
 variable {S G : Type} [Group S] [Group G]
-
-theorem fixSubgroup_mulAutCongr (e : S ≃* G) (β : MulAut S) :
-    fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* G) := by
-  ext x
-  rw [mem_fixSubgroup]
-  refine Iff.trans ?_ (Subgroup.mem_map_equiv (f := e)).symm
-  rw [mem_fixSubgroup]
-  show e (β (e.symm x)) = x ↔ β (e.symm x) = e.symm x
-  exact e.eq_symm_apply.symm
 
 noncomputable def centerQuotientCongr {L M : Type*} [Group L] [Group M] (g : L ≃* M) :
     (L ⧸ Subgroup.center L) ≃* (M ⧸ Subgroup.center M) :=
@@ -62,29 +57,6 @@ theorem CompShape.of_congr {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvaria
 
 end Congr
 
-theorem mulAut_eq_one_of_forall_mem_center {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
-    (α : MulAut Y) (h : ∀ x : Y, x⁻¹ * α x ∈ Subgroup.center Y) : α = 1 := by
-  let c : Y →* Subgroup.center Y :=
-    { toFun := fun x => ⟨x⁻¹ * α x, h x⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        have hx := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        change (x * y)⁻¹ * α (x * y) = (x⁻¹ * α x) * (y⁻¹ * α y)
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by rw [map_mul]; group
-          _ = (x⁻¹ * α x) * y⁻¹ * α y := by rw [hx]
-          _ = (x⁻¹ * α x) * (y⁻¹ * α y) := by group }
-  have hle : commutator Y ≤ c.ker := Group.Abelianization.commutator_le_ker c
-  rw [hperf] at hle
-  ext x
-  have h1 : c x = 1 := hle (Subgroup.mem_top x)
-  have h2 : x⁻¹ * α x = 1 := congrArg Subtype.val h1
-  rw [MulAut.one_apply]
-  calc α x = x * (x⁻¹ * α x) := by group
-    _ = x := by rw [h2, mul_one]
-
 theorem le_of_perfect_of_le_sup_center {Y : Type*} [Group Y] {J P : Subgroup Y}
     (hJ : ⁅J, J⁆ = J) (hP : ⁅P, P⁆ = P) (hle : P ≤ J ⊔ Subgroup.center Y) : P ≤ J := by
   have hZ : ∀ z ∈ Subgroup.center Y, ∀ y : Y, z * y = y * z := fun z hz y =>
@@ -109,29 +81,9 @@ theorem le_of_perfect_of_le_sup_center {Y : Type*} [Group Y] {J P : Subgroup Y}
     _ ≤ ⁅J, J⁆ := hcomm
     _ = J := hJ
 
-theorem mem_normalizer_of_map_conj_eq {Y : Type*} [Group Y] {J : Subgroup Y} {g : Y}
-    (h : J.map (MulAut.conj g).toMonoidHom = J) : g ∈ Subgroup.normalizer (J : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    rw [← h]
-    exact ⟨n, hn, rfl⟩
-  · intro hn
-    rw [← h] at hn
-    obtain ⟨m, hm, hmn⟩ := hn
-    have : m = n := by
-      have h1 : g * m * g⁻¹ = g * n * g⁻¹ := hmn
-      exact mul_left_cancel (mul_right_cancel h1)
-    rw [← this]
-    exact hm
-
 section Lift
 
 variable {X : Type} [Group X]
-
-theorem normalizerMonoidHom_coe {K : Subgroup X} {g : X} (hg : g ∈ Subgroup.normalizer (K : Set X))
-    (k : ↥K) : ((K.normalizerMonoidHom ⟨g, hg⟩ k : ↥K) : X) = g * k * g⁻¹ := rfl
 
 theorem normalizerMonoidHom_commute {K : Subgroup X} {g a : X}
     (hg : g ∈ Subgroup.normalizer (K : Set X)) (ha : a ∈ Subgroup.normalizer (K : Set X))
@@ -139,8 +91,8 @@ theorem normalizerMonoidHom_commute {K : Subgroup X} {g a : X}
     K.normalizerMonoidHom ⟨g, hg⟩ * K.normalizerMonoidHom ⟨a, ha⟩ =
       K.normalizerMonoidHom ⟨a, ha⟩ * K.normalizerMonoidHom ⟨g, hg⟩ := by
   ext k
-  rw [MulAut.mul_apply, MulAut.mul_apply, normalizerMonoidHom_coe, normalizerMonoidHom_coe,
-    normalizerMonoidHom_coe, normalizerMonoidHom_coe]
+  rw [MulAut.mul_apply, MulAut.mul_apply, coe_normalizerMonoidHom_apply, coe_normalizerMonoidHom_apply,
+    coe_normalizerMonoidHom_apply, coe_normalizerMonoidHom_apply]
   have hmem : a * (g * (k : X) * g⁻¹) * a⁻¹ ∈ K :=
     (Subgroup.mem_normalizer_iff.1 ha _).1 ((Subgroup.mem_normalizer_iff.1 hg _).1 k.2)
   have hcomm := Subgroup.mem_centralizer_iff.1 hc _ hmem
@@ -189,13 +141,13 @@ theorem compShape_lift {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvariant T
   have hβp : β ^ p = 1 := by
     refine MulEquiv.ext fun q => ?_
     obtain ⟨k, rfl⟩ := hπ q
-    rw [← b3Lie_intertwine_pow π α₀ β (hbar α₀), hα₀p]
+    rw [← intertwine_pow π α₀ β (hbar α₀), hα₀p]
     rfl
   have hβ1 : β ≠ 1 := by
     intro h1
     apply haK
     have hα1 : α₀ = 1 := by
-      refine mulAut_eq_one_of_forall_mem_center hK.1 α₀ fun k => hker ?_
+      refine AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hK.1 α₀ fun k => hker ?_
       rw [MonoidHom.mem_ker, map_mul, map_inv, hbar, ← hβdef, h1, MulAut.one_apply,
         inv_mul_cancel]
     rw [Subgroup.mem_centralizer_iff]
@@ -254,7 +206,7 @@ theorem compShape_lift {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvariant T
   let e₂ : ↥J₁ ≃* ↥J :=
     (J₁.equivMapOfInjective K.subtype K.subtype_injective).trans
       (MulEquiv.subgroupCongr hJ₁map)
-  refine ⟨⟨hJ.1, hJ.2.1, CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂
+  refine ⟨⟨hJ.1, hJ.2.1, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂
     hQ1'⟩, ?_, fun g hg hga => ?_⟩
   ·
     obtain ⟨e₃⟩ := LieComp.nonempty_centralQuotient_mulEquiv hQ1'.1 (π.subgroupMap J₁)
@@ -283,12 +235,60 @@ theorem compShape_lift {T : ∀ (Q : Type) [Group Q], Prop} (hT : IsoInvariant T
     have h5 : J₁.map γ₀.toMonoidHom = J₁ := by
       refine Subgroup.eq_of_le_of_card_ge h4 ?_
       exact (Subgroup.card_map_of_injective (f := γ₀.toMonoidHom) γ₀.injective).ge
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     have hcomp : (MulAut.conj g).toMonoidHom.comp K.subtype = K.subtype.comp γ₀.toMonoidHom := by
       ext k
       rfl
     rw [← hJ₁map, Subgroup.map_map, hcomp, ← Subgroup.map_map, h5]
 
 end Lift
+
+end CFSG.HardMathSupport.Dickson.Bal207
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Bal207
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+variable {S : Type} [Group S]
+
+public theorem isComponentOf_map_of_commute_w {β ω : MulAut S} (h : ω * β = β * ω) {L : Subgroup S}
+    (hL : IsComponentOf L (fixSubgroup β)) :
+    IsComponentOf (L.map ω.toMonoidHom) (fixSubgroup β) := by
+  have hc : MulAut.congr ω β = β := by
+    ext y
+    rw [MulAut.congr_apply]
+    have := congrArg (fun φ : MulAut S => φ (ω.symm y)) h
+    simp only [MulAut.mul_apply, MulEquiv.apply_symm_apply] at this
+    exact this
+  have h2 : (fixSubgroup β).map (ω : S →* S) = fixSubgroup β := by
+    have h3 := fixSubgroup_mulAutCongr ω β
+    rw [hc] at h3
+    exact h3.symm
+  have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map ω hL
+  rw [h2] at h1
+  exact h1
+
+end CFSG.HardMathSupport.Dickson.Bal207
+
+namespace CFSG.HardMathSupport.Dickson.Bal207
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+
+public theorem excRee_compShape_of_unique {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
+    (β : MulAut S) (N : Subgroup S) (hlayer : PerfectInLayer β)
+    (hall : ∀ L : Subgroup S, CFSG.Open.IsComponentOf L (fixSubgroup β) → L = N)
+    (hT : T (↥N ⧸ Subgroup.center ↥N)) : CompShape T β where
+  layer := hlayer
+  type := fun L hL => by
+    rw [hall L hL]
+    exact hT
+  norm := fun ω hω L hL => by
+    have h1 : CFSG.Open.IsComponentOf (L.map ω.toMonoidHom) ((fixSubgroup β).map ω.toMonoidHom) :=
+      CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (ω : S ≃* S) hL
+    rw [excRee_map_fixSubgroup_of_commute β ω hω] at h1
+    rw [hall _ h1, hall L hL]
 
 end CFSG.HardMathSupport.Dickson.Bal207

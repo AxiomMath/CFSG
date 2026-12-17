@@ -117,13 +117,6 @@ theorem piSU_scalar {c : F4} (hc : c ≠ 0) {g : SU0}
     exact (scalarGL_central _ _).symm
   exact MonoidHom.mem_ker.1 (center_le_ker hz)
 
-theorem card_ker_le : Nat.card piSU.ker ≤ 3 := by
-  have h1 := card_SU0_eq
-  rw [range_piSU, card_T46] at h1
-  have h2 := card_SU0_mul_three_le
-  have h3 := card_GU0_le
-  omega
-
 theorem ker_scalar {g : SU0} (h : piSU g = 1) :
     ∃ c : F4, c ≠ 0 ∧ ((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) = c • 1 := by
   let f : F4ˣ → piSU.ker := fun c => ⟨⟨scalarGL c, scalarGL_mem c⟩,
@@ -137,7 +130,7 @@ theorem ker_scalar {g : SU0} (h : piSU g = 1) :
   have hcard : Nat.card piSU.ker ≤ Nat.card F4ˣ := by
     have h4 : Nat.card F4 = 4 := by rw [Nat.card_eq_fintype_card, F4.card]
     rw [Nat.card_units, h4]
-    have := card_ker_le
+    have := GGQ2Prime.rhoTFrame_card_ker_le
     omega
   obtain ⟨c, hc⟩ := (hinj.bijective_of_nat_card_le hcard).2 ⟨g, MonoidHom.mem_ker.2 h⟩
   refine ⟨c, c.ne_zero, ?_⟩
@@ -186,10 +179,6 @@ theorem isScal_iff {M : ℕ} {g : SU0} (hg : RepSU M g)
   · intro h
     exact eqP_of_piSU_eq hg RepSU_ONE hM ONE_lt (by rw [h, map_one])
 
-theorem piSU_val (g : SU0) (p : Fin 693) :
-    (piSU g p).val = ptIdx (((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) *ᵥ uVec p) :=
-  piSU_apply g p
-
 theorem fieldPerm_val (p : Fin 693) :
     (fieldPerm frob4 p).val = ptIdx (fvec frob4 (uVec p)) := rfl
 
@@ -207,7 +196,7 @@ theorem piSU_fix_iff (g : SU0) (p : Fin 693) :
   · intro h
     have h1 : ptOf _ hw hiso = ptOf (uVec p) h0 hi0 := by
       apply Fin.ext
-      rw [ptOf_val, ptOf_val, ptIdx_uVec ptsFacts p.2, ← piSU_val, h]
+      rw [ptOf_val, ptOf_val, ptIdx_uVec ptsFacts p.2, ← Fischer.piSU_apply, h]
     obtain ⟨c, hc, hcv⟩ := (ptOf_eq_ptOf_iff hw hiso h0 hi0).1 h1
     refine ⟨c⁻¹, inv_ne_zero hc, ?_⟩
     calc ((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) *ᵥ uVec p
@@ -216,7 +205,7 @@ theorem piSU_fix_iff (g : SU0) (p : Fin 693) :
       _ = c⁻¹ • uVec p := by rw [← hcv]
   · rintro ⟨c, hc, h⟩
     apply Fin.ext
-    rw [piSU_val, h, ptIdx_smul hc, ptIdx_uVec ptsFacts p.2]
+    rw [Fischer.piSU_apply, h, ptIdx_smul hc, ptIdx_uVec ptsFacts p.2]
 
 theorem piSU_eq_phi_iff (g : SU0) (p : Fin 693) :
     piSU g p = fieldPerm frob4 p ↔ ∃ c : F4, c ≠ 0 ∧
@@ -232,7 +221,7 @@ theorem piSU_eq_phi_iff (g : SU0) (p : Fin 693) :
   · intro h
     have h1 : ptOf _ hw hiso = ptOf (fvec frob4 (uVec p)) h0 hi0 := by
       apply Fin.ext
-      rw [ptOf_val, ptOf_val, ← piSU_val, ← fieldPerm_val, h]
+      rw [ptOf_val, ptOf_val, ← Fischer.piSU_apply, ← fieldPerm_val, h]
     obtain ⟨c, hc, hcv⟩ := (ptOf_eq_ptOf_iff hw hiso h0 hi0).1 h1
     refine ⟨c⁻¹, inv_ne_zero hc, ?_⟩
     calc ((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4) *ᵥ uVec p
@@ -241,7 +230,7 @@ theorem piSU_eq_phi_iff (g : SU0) (p : Fin 693) :
       _ = c⁻¹ • fvec frob4 (uVec p) := by rw [← hcv]
   · rintro ⟨c, hc, h⟩
     apply Fin.ext
-    rw [piSU_val, h, ptIdx_smul hc, fieldPerm_val]
+    rw [Fischer.piSU_apply, h, ptIdx_smul hc, fieldPerm_val]
 
 end Perm
 
@@ -260,7 +249,7 @@ theorem RepSU_powK {A : ℕ} {g : SU0} (hg : RepSU A g) (m : ℕ) : RepSU (powK 
   | zero => exact RepSU_ONE
   | succ m ih =>
     change RepSU (strictN (powK A m) fun a => mulK a A) _
-    rw [strictN_eq, pow_succ]
+    rw [KS.Ord.strictN_eqO, pow_succ]
     exact RepSU_mul ih hg
 
 theorem RepSU_prodK (b : ℕ) {F : ℕ → ℕ} (Q : SU0 → Prop) (hQm : ∀ x y, Q x → Q y → Q (x * y))
@@ -272,7 +261,7 @@ theorem RepSU_prodK (b : ℕ) {F : ℕ → ℕ} (Q : SU0 → Prop) (hQm : ∀ x 
     obtain ⟨g, hg, hQg⟩ := hF len (Nat.lt_succ_self len)
     refine ⟨γ * g, hQm _ _ hQγ hQg, ?_⟩
     change RepSU (strictN (prodK b F len) fun a => mulK a (F (Nat.add b len))) _
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact RepSU_mul hγ hg
 
 theorem RepSU_prodK_prodRK (b : ℕ) {F : ℕ → ℕ} (Q : SU0 → Prop)
@@ -287,11 +276,11 @@ theorem RepSU_prodK_prodRK (b : ℕ) {F : ℕ → ℕ} (Q : SU0 → Prop)
     obtain ⟨g, hg, hQg⟩ := hF len (Nat.lt_succ_self len)
     refine ⟨γ * g, hQm _ _ hQγ hQg, ?_, ?_⟩
     · change RepSU (strictN (prodK b F len) fun a => mulK a (F (Nat.add b len))) _
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact RepSU_mul hγ hg
     · change RepSU (strictN (prodRK b (fun u => invK (F u)) len)
         fun a => mulK (invK (F (Nat.add b len))) a) _
-      rw [strictN_eq, _root_.mul_inv_rev]
+      rw [KS.Ord.strictN_eqO, _root_.mul_inv_rev]
       exact RepSU_mul (RepSU_inv hg) hγi
 
 end CFSG.KC.U62P.Snd

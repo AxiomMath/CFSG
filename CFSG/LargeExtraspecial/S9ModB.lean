@@ -4,6 +4,9 @@ public import CFSG.LargeExtraspecial.S9Mod
 public import CFSG.LargeExtraspecial.S4Defs
 public import CFSG.LargeExtraspecial.S4SpU
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -39,11 +42,11 @@ end Comm
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {f : BilinForm (ZMod 2) V}
 variable [FiniteDimensional (ZMod 2) V]
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZMod 2) M]
-variable (ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
+variable (ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M))
 
 theorem two_mul_finrank_commSpace (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
     (hdim : finrank (ZMod 2) V = 2 * m) {p p₁ : V} (hpp₁ : f p p₁ = 1)
-    (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) (x : LinearMap.BilinForm.isometryGroup f)
+    (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) (x : LinearMap.isometryGroup f)
     (hx : (x : V ≃ₗ[ZMod 2] V) ∈ spPointRadical f p₁) (hx1 : (x : V ≃ₗ[ZMod 2] V) ≠ 1)
     (hxa : ¬ IsSpTypeA f x 2) : 2 * finrank (ZMod 2) (commSpace (ρ x)) = finrank (ZMod 2) M := by
   have hb0 := sp_timmesfeld_2_1_b0 ρ hf hnd (F := ⊥) (bot_inf_eq _) (m := m)
@@ -63,13 +66,13 @@ theorem not_isSpTypeA_spRho_one (hf : f.IsAlt) (hnd : f.Nondegenerate) {c e : V}
   obtain ⟨v, hv⟩ : ∃ v, f v c ≠ 0 := by
     by_contra! h
     exact hc (hnd.2 c h)
-  have hv1 : f v c = 1 := zmod2_eq_one_of_ne_zero hv
+  have hv1 : f v c = 1 := zmod_two_eq_one hv
   have key : f v (spRho hf hce 1 v) = 1 := by
     rw [spRho_apply, map_add, map_add, map_smul, map_smul, hf.self_eq_zero, hv1, smul_eq_mul,
       smul_eq_mul]
     ring_nf
     generalize f v e = a
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;> decide
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;> decide
   refine ⟨fun h1 => ?_, fun ha => ?_⟩
   · rw [h1, FunLike.coe_one_eq_id, id, hf.self_eq_zero] at key
     exact zero_ne_one key
@@ -87,7 +90,7 @@ theorem commSpace_spRho_le (hf : f.IsAlt) {c d : V} (hcd : f c d = 0) (l : ZMod 
 
 theorem le_four_mul_finrank_commSpace (hf : f.IsAlt) (hnd : f.Nondegenerate) {m : ℕ}
     (hdim : finrank (ZMod 2) V = 2 * m) {p p₁ : V} (hpp₁ : f p p₁ = 1)
-    (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) (x : LinearMap.BilinForm.isometryGroup f)
+    (hD : SpRadDecomp ρ ⊥ ⊤ p p₁) (x : LinearMap.isometryGroup f)
     (hx : (x : V ≃ₗ[ZMod 2] V) ∈ spPointRadical f p₁) (hx1 : (x : V ≃ₗ[ZMod 2] V) ≠ 1) :
     finrank (ZMod 2) M ≤ 4 * finrank (ZMod 2) (commSpace (ρ x)) := by
   by_cases hxa : IsSpTypeA f x 2
@@ -117,15 +120,15 @@ theorem le_four_mul_finrank_commSpace (hf : f.IsAlt) (hnd : f.Nondegenerate) {m 
   obtain ⟨d', -, hd'd, hd'p⟩ := exists_mem_spPerp_eq_one_eq_zero hf hnd hF
     (v := d) (w := p₁) (by rw [spPerp_bot]; exact Submodule.mem_top)
     (by rw [spPerp_bot]; exact Submodule.mem_top) (linearIndependent_pair_iff.mpr ⟨hd0, hp₁0, hdne⟩)
-  have hp₁d' : f p₁ d' = 0 := by rw [isAlt_symm hf, hd'p]
-  have hdd' : f d d' = 1 := by rw [isAlt_symm hf, hd'd]
-  set y : LinearMap.BilinForm.isometryGroup f := spTv hf (d + d') with hy
+  have hp₁d' : f p₁ d' = 0 := by rw [alt_comm hf, hd'p]
+  have hdd' : f d d' = 1 := by rw [alt_comm hf, hd'd]
+  set y : LinearMap.isometryGroup f := spTv hf (d + d') with hy
   have hyp₁ : (y : V ≃ₗ[ZMod 2] V) p₁ = p₁ := by
     rw [hy, coe_spTv, spTransvection_apply, map_add, hd, hp₁d', add_zero, zero_smul, add_zero]
   have hyd : (y : V ≃ₗ[ZMod 2] V) d = d' := by
     rw [hy, coe_spTv, spTransvection_apply, map_add, hf.self_eq_zero, hdd', zero_add, one_smul,
-      ← add_assoc, vec_add_self, zero_add]
-  have hconj : ((y * x * y⁻¹ : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
+      ← add_assoc, f2_add_self, zero_add]
+  have hconj : ((y * x * y⁻¹ : LinearMap.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
       spRho hf hp₁d' l := by
     have h1 : f ((y : V ≃ₗ[ZMod 2] V) p₁) ((y : V ≃ₗ[ZMod 2] V) d) = 0 := by
       rw [hyp₁, hyd]
@@ -135,9 +138,9 @@ theorem le_four_mul_finrank_commSpace (hf : f.IsAlt) (hnd : f.Nondegenerate) {m 
     ext v
     rw [spRho_apply, spRho_apply, hyp₁, hyd]
   have hpd : f p₁ (d + d') = 0 := by rw [map_add, hd, hp₁d', add_zero]
-  have hprod : ((x * (y * x * y⁻¹) : LinearMap.BilinForm.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
+  have hprod : ((x * (y * x * y⁻¹) : LinearMap.isometryGroup f) : V ≃ₗ[ZMod 2] V) =
       spRho hf hpd 1 := by
-    rw [Subgroup.coe_mul, hconj, hxe, spRho_mul hf hd hp₁d' l l hpd, hdd', vec_add_self,
+    rw [Subgroup.coe_mul, hconj, hxe, spRho_mul hf hd hp₁d' l l hpd, hdd', f2_add_self,
       zero_add]
   obtain ⟨hz1, hza⟩ := not_isSpTypeA_spRho_one hf hnd hp₁0 hpd
   have hz := two_mul_finrank_commSpace ρ hf hnd hdim hpp₁ hD (x * (y * x * y⁻¹))

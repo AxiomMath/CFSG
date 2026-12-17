@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartOne.S11d.OutOrthogonal
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescent
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBY
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldOrthogonal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs
 
 public section
 
@@ -27,67 +32,6 @@ open CFSG.RankThree.PartOne (SubfieldConclusion)
 open CFSG.RankThree.PartOne.KCOrthogonalSubfield (IsExtension fieldAutT inclEquiv)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (orthPlus_hyps orthMinus_hyps congr_eq_fieldAutT)
-
-theorem no_plane_of_outPChain {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime)
-    (h : OutStructure.OutPChain p T) (E : Subgroup (MulAut T)) (hE : IsElementaryAbelian p ↥E)
-    (hcard : Nat.card E = p ^ 2) (hEinn : E ⊓ innerAut T = ⊥) : False := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hnc : ¬ IsCyclic E := IsElementaryAbelian.not_isCyclic_of_card_eq_prime_sq hcard
-  have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero 2 hp.ne_zero)
-  obtain ⟨β, hβ1⟩ : ∃ β : E, β ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : Subsingleton E := ⟨fun a b => by rw [hcon a, hcon b]⟩
-    have h1 : Nat.card E = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨1⟩⟩
-    rw [hcard] at h1
-    have := hp.one_lt
-    nlinarith
-  obtain ⟨α, hαβ⟩ : ∃ α : E, α ∉ Subgroup.zpowers β := by
-    by_contra hcon
-    push Not at hcon
-    exact hnc ⟨⟨β, fun x => hcon x⟩⟩
-  have hαp : (α : MulAut T) ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian _ α.2
-  have hβp : (β : MulAut T) ^ p = 1 := elemPow_eq_one_of_isElementaryAbelian _ β.2
-  have hα1 : α ≠ 1 := fun h => hαβ (h ▸ (Subgroup.zpowers β).one_mem)
-  have hαord : orderOf α = p := orderOf_eq_prime (Subtype.ext hαp) hα1
-  have hβord : orderOf β = p := orderOf_eq_prime (Subtype.ext hβp) hβ1
-  have hcomm : (α : MulAut T) * β = β * α :=
-    congrArg Subtype.val (IsMulCommutative.is_comm.comm α β)
-  have hsubInn : ∀ x : E, (x : MulAut T) ∈ OutStructure.Inn T → x = 1 := by
-    intro x hx
-    have hxm : (x : MulAut T) ∈ E ⊓ innerAut T := ⟨x.2, hx⟩
-    rw [hEinn, Subgroup.mem_bot] at hxm
-    exact Subtype.ext hxm
-  have hαI : (α : MulAut T) ^ (p ^ 1) ∈ OutStructure.Inn T := by
-    rw [pow_one, hαp]
-    exact (OutStructure.Inn T).one_mem
-  have hβI : (β : MulAut T) ^ (p ^ 1) ∈ OutStructure.Inn T := by
-    rw [pow_one, hβp]
-    exact (OutStructure.Inn T).one_mem
-  rcases h.comparable hcomm hαI hβI with ⟨m, hm⟩ | ⟨m, hm⟩
-  ·
-    have hγ1 := hsubInn (α * β ^ m) (by simpa using hm)
-    apply hαβ
-    have hαeq : α = β ^ (-m) := by
-      rw [mul_eq_one_iff_eq_inv] at hγ1
-      rw [hγ1, zpow_neg]
-    rw [hαeq]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers β) _
-  ·
-    have hγ1 := hsubInn (β * α ^ m) (by simpa using hm)
-    have hβα : β = α ^ (-m) := by
-      rw [mul_eq_one_iff_eq_inv] at hγ1
-      rw [hγ1, zpow_neg]
-    have hβmem : β ∈ Subgroup.zpowers α := by
-      rw [hβα]
-      exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers α) _
-    have hle : Subgroup.zpowers β ≤ Subgroup.zpowers α := (Subgroup.zpowers_le).mpr hβmem
-    have hcα : Nat.card (Subgroup.zpowers α) = p := by rw [Nat.card_zpowers, hαord]
-    have hcβ : Nat.card (Subgroup.zpowers β) = p := by rw [Nat.card_zpowers, hβord]
-    have heq : Subgroup.zpowers β = Subgroup.zpowers α :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [hcα, hcβ])
-    exact hαβ (heq ▸ Subgroup.mem_zpowers α)
 
 section ImageAndLinear
 
@@ -124,8 +68,8 @@ theorem orth_lieModel_fixRes_of_simple_normal {C : Type} [Group C] [Finite C] (�
     LieModel (↥(fixRes β) ⧸ Subgroup.center ↥(fixRes β)) t n 2 f := by
   have hNeq : fixSub β = N := Subgroup.ext hfix
   subst hNeq
-  have hperf : Group.IsPerfect ↥J := isPerfect_of_simple_nonabelian hnab
-  have hZ : Subgroup.center ↥J = ⊥ := center_eq_bot_of_simple' hnab
+  have hperf : Group.IsPerfect ↥J := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
+  have hZ : Subgroup.center ↥J = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hsolv : Group.IsSolvable (↥(fixSub β) ⧸ J.subgroupOf (fixSub β)) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hpg : IsPGroup 2 (↥(fixSub β) ⧸ J.subgroupOf (fixSub β)) := @hq hJnorm
@@ -180,7 +124,7 @@ theorem sec66T_K2_POmegaPlus : Sec66T_K2 .POmegaPlus := by
       (OutStructure.outPNice_POmegaPlus_ge_five hp (by omega) hn5 hC) E hE hcard hEinn
   · have hn4 : n = 4 := by omega
     subst hn4
-    exact no_plane_of_outPChain hp (OutStructure.outPChain_POmegaPlus_four hp (by omega) hC) E hE
+    exact PlaneCases.no_plane_of_outPChain hp (OutStructure.outPChain_POmegaPlus_four hp (by omega) hC) E hE
       hcard hEinn
 
 theorem sec66T_K2_POmegaMinus : Sec66T_K2 .POmegaMinus := by

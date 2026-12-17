@@ -1,9 +1,11 @@
 module
 
-public import CFSG.Sporadic.FischerOddCore.Fi22SylowCheck
-public meta import CFSG.Sporadic.FischerOddCore.Fi22SylowCheck
 public import Certificates.Kernel.Sporadic.Fi22.C3151
 public import Certificates.Kernel.Sporadic.Fi22.C2068
+public import CFSG.Sporadic.FischerOddCore.Fi22SylowCheckInputs
+public meta import CFSG.Sporadic.FischerOddCore.Fi22SylowCheckInputs
+public import CFSG.Sporadic.FischerOddCore.Fi22SylowWit
+public meta import CFSG.Sporadic.FischerOddCore.Fi22SylowWit
 
 public section
 

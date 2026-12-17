@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.LieType.Ree.LargeReeExceptionalFullCentralizer
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.RankTwoHypI
 open CFSG.ComponentClassification.OuterAutomorphisms (inner_normal)
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
-
-theorem finiteReeFixedGroup_eq_reeFixed
-    (m : ℕ) :
-    ReeTag.F4.finiteReeFixedGroup K m = reeFixed ReeTag.F4 K m := by
-  apply map_injective (adjointGroup ReeTag.F4.tag K).subtype_injective
-  change ReeTag.F4.reeGamma K m = _
-  rw [ReeTag.reeGamma_eq_reeFixedGroup, reeFixedGroup_eq_map_reeFixed]
 
 theorem forall_comm_finiteReeFixedGroup
     {m : ℕ}
@@ -73,7 +67,7 @@ theorem commutator_finiteReeFixedGroup_tits
     ((commutator R).equivMapOfInjective R.subtype Subtype.val_injective).trans
       (MulEquiv.subgroupCongr R.map_subtype_commutator)
   have hs := CFSG.Sporadic.Schreier.Tits.commutator_reeFixed_simple hK
-  have hZ := CFSG.Sporadic.Schreier.Tits.center_commutator_reeFixed hK
+  have hZ := LocalAnalysis.ComponentInitial.center_commutator_reeFixed_eq_bot hK
   refine ⟨e.symm.isSimpleGroup, fun h => ?_, ?_⟩
   ·
     obtain ⟨a, b, hab⟩ := hs.exists_pair_ne
@@ -111,7 +105,7 @@ theorem rigidInvolution_F4
         Nat.prime_two hf hK
     obtain ⟨-, -, -, -, hJC, -, ⟨-, hJs, hJe, -⟩, -, -, -, hNη, hNnorm, hcent⟩ :=
       even_F4_canonical_field_full_centralizer (by omega) K hK (fr ^ e)
-        (ringAut_pow_apply_of_frobenius hfr e)
+        (pow_apply_eq_pow_of_frobenius hfr e)
     exact rigidInvolution_of_simple' hZ hηX hη2 hJC hJs hJe hNη hNnorm hcent.le
   ·
     obtain ⟨-, -, -, -, -, hNη, hNnorm, hcent⟩ :=

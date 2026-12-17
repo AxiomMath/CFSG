@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAAltPerm
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +25,7 @@ theorem core_card_bounds {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} 
     3 ≤ Nat.card {a : α // y a = a} ∧ Nat.card {a : α // y a = a} ≤ 4 := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hyy : ∀ w, y (y w) = w := yy hy
+  have hyy : ∀ w, y (y w) = w := apply_apply_of_mul_self hy
   let Φ := {a : α // y a = a}
   let ι : Perm Φ →* Perm α := Equiv.Perm.ofSubtype
   have hι : Function.Injective ι := Equiv.Perm.ofSubtype_injective
@@ -71,7 +74,7 @@ theorem core_card_bounds {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : Perm α} 
     exact hv _
   have hoddP' : ∀ x ∈ P', Odd (orderOf x) := by
     intro x hx
-    have := odd_orderOf_of_mem_pGroup hp hp2 hPp (show ι x ∈ P from hx)
+    have := odd_orderOf_of_mem_isPGroup hp hp2 hPp (show ι x ∈ P from hx)
     rwa [orderOf_injective ι hι] at this
   have h3 : Nat.card (Perm Φ) = (Nat.card Φ).factorial := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.card_eq_fintype_card]
@@ -150,14 +153,14 @@ theorem sign_eq_one_of_seven (hc : Fintype.card α = 7) {p : ℕ} (hp : p.Prime)
       v ∈ normalizer (P : Set (Perm α))) : Perm.sign y = 1 := by
   obtain ⟨h3, h4⟩ := card_fix_bounds hp hp2 hy hPp hP1 hcomm hD
   have hy2 : y ^ 2 = 1 := by rw [pow_two]; exact hy
-  have hN : Nat.card {a : α // y a = a} = y.supportᶜ.card := by
+  have hN : Nat.card {a : α // y a = a} = y.supportFinsetᶜ.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext a
     simp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod : y.supportᶜ.card ≡ Fintype.card α [MOD 2] :=
-    card_compl_support_modEq (p := 2) (n := 1) (σ := y) (by simpa using hy2)
+  have hmod : y.supportFinsetᶜ.card ≡ Fintype.card α [MOD 2] :=
+    card_compl_supportFinset_modEq (p := 2) (n := 1) (σ := y) (by simpa using hy2)
   unfold Nat.ModEq at hmod
   rw [hc] at hmod
   have hN3 : Nat.card {a : α // y a = a} = 3 := by omega

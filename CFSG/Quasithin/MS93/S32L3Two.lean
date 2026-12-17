@@ -65,7 +65,7 @@ theorem exists_orderOf_four {V : Type*} [CommGroup V] [Finite V] {K : Subgroup (
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) (e : ↥(StatedSL 3 F) ≃* ↥K)
     {S : Subgroup (MulAut V)} (hS : IsSylowTwoOf S K) : ∃ y ∈ S, orderOf y = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F 2 := FFC.charP_two_of_card_pow (hF.trans (pow_one 2).symm)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hF.trans (pow_one 2).symm)
   set P : Subgroup ↥(StatedSL 3 F) := (S.subgroupOf K).comap e.toMonoidHom with hPdef
   have hP2 : IsPGroup 2 P :=
     (hS.2.1.comap_of_injective K.subtype K.subtype_injective).comap_of_injective
@@ -199,7 +199,7 @@ theorem s32PartL3Two_of (h51 : AsB51) (hSQ : SQTKQuot)
     have hZt : Subgroup.zpowers t ≤ Subgroup.normalizer (Uq M T L : Set G) :=
       (Subgroup.zpowers_le).2 htN
     have hle' : commV (Subgroup.zpowers t') ≤ commV (autI hU (Subgroup.zpowers t)) :=
-      commV_mono ((Subgroup.zpowers_le).2 (convI_mem_autI hU (Subgroup.mem_zpowers t) htN))
+      H13.Mat.commV_mono_mat ((Subgroup.zpowers_le).2 (convI_mem_autI hU (Subgroup.mem_zpowers t) htN))
     have := (C124.toG_le_iff hU).2 (hle.trans hle')
     rw [htoGM, C124.toG_commV hU hZt, Subgroup.commutator_comm] at this
     exact this

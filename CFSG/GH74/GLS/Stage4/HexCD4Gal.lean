@@ -101,7 +101,7 @@ theorem fixed_card_le (G : GalData F K) (S : Finset K) (hS : ∀ x ∈ S, x ^ G.
   have hc : (X ^ G.q - X : K[X]).coeff G.q = 1 := by
     rw [coeff_sub, coeff_X_pow, coeff_X]
     have : G.q ≠ 1 := by omega
-    simp [Ne.symm this]
+    simp [this]
   have hne : (X ^ G.q - X : K[X]) ≠ 0 := by
     intro h
     rw [h] at hc
@@ -193,7 +193,7 @@ theorem trF_ne_zero (G : GalData F K) : ∃ s, G.trF s ≠ 0 := by
     simp [P, h x]
   have hc : P.coeff (G.q * G.q) = 1 := by
     have h1 : G.q * G.q ≠ G.q := by nlinarith
-    have h2 : 1 ≠ G.q * G.q := by nlinarith
+    have h2 : G.q * G.q ≠ 1 := by nlinarith
     simp [P, coeff_X_pow, coeff_X, h1, h2]
   rw [hzero] at hc
   simp at hc
@@ -308,9 +308,9 @@ theorem indep3 (G : GalData F K) (a₀ a₁ a₂ : K)
   have hc1 : P.coeff 1 = a₀ := by
     simp [P, coeff_X_pow, coeff_C_mul, Ne.symm hq1, Ne.symm hqq1]
   have hcq : P.coeff G.q = a₁ := by
-    simp [P, coeff_X_pow, coeff_C_mul, coeff_X, Ne.symm hq1, Ne.symm hqqq]
+    simp [P, coeff_X_pow, coeff_C_mul, coeff_X, hq1, Ne.symm hqqq]
   have hcqq : P.coeff (G.q * G.q) = a₂ := by
-    simp [P, coeff_X_pow, coeff_C_mul, coeff_X, Ne.symm hqq1, hqqq]
+    simp [P, coeff_X_pow, coeff_C_mul, coeff_X, hqq1, hqqq]
   rw [hzero] at hc1 hcq hcqq
   simp at hc1 hcq hcqq
   exact ⟨hc1.symm, hcq.symm, hcqq.symm⟩

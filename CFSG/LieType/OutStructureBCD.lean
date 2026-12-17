@@ -4,6 +4,8 @@ public import CFSG.LieType.OutStructureA1
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.Symplectic
 public import CFSG.Adapters.CatalogueFieldBridges.Symplectic
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4AI
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -71,7 +73,7 @@ theorem exists_fieldPart_statedProj_sp {r : ℕ} (hr : 3 ≤ r) (k : Type) [Fiel
   have htop : (I ⊔ F) ⊔ D = ⊤ := by
     rw [sup_assoc, ← hDF, hE, sup_top_eq]
   have hidx_eq : (I ⊔ F).relIndex ((I ⊔ F) ⊔ D) = ((I ⊔ F) ⊓ D).relIndex D :=
-    CFSG.Quasithin.H13.relIndex_sup_eq_inf_ch6 (H := I ⊔ F) (K := D) hHnormD
+    relIndex_sup_eq_relIndex_inf_of_normalizes (H := I ⊔ F) (K := D) hHnormD
   have hidx_dvd : (I ⊔ F).index ∣ I.relIndex D := by
     rw [← Subgroup.relIndex_top_right (H := I ⊔ F), ← htop, hidx_eq]
     exact Subgroup.relIndex_dvd_of_le_left (H := I) (K := (I ⊔ F) ⊓ D) D
@@ -222,7 +224,7 @@ theorem exists_fieldPart_statedProj_sp_two (k : Type) [Field k] [Finite k]
     rw [sup_assoc, ← hDF, sup_eq_right.mpr (hID.trans hDleE)]
   have hidx_eq : (I ⊔ F).relIndex E = ((I ⊔ F) ⊓ D).relIndex D := by
     rw [← htop]
-    exact CFSG.Quasithin.H13.relIndex_sup_eq_inf_ch6 (H := I ⊔ F) (K := D) hHnormD
+    exact relIndex_sup_eq_relIndex_inf_of_normalizes (H := I ⊔ F) (K := D) hHnormD
   have hHrel_dvd : (I ⊔ F).relIndex E ∣ I.relIndex D := by
     rw [hidx_eq]
     exact Subgroup.relIndex_dvd_of_le_left (H := I) (K := (I ⊔ F) ⊓ D) D

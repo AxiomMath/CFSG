@@ -76,7 +76,7 @@ public theorem secondCase_fitting_inter_M_not_cyclic
   have hNFU_le_M : Subgroup.normalizer (fittingSubgroupOf c.U : Set G) ≤ w.M :=
     hNFU_le_NX.trans w.normalizer_X_le_M
   have hH_le_M : c.H ≤ w.M :=
-    (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn_H c)).trans hNFU_le_M
+    (le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn_H c)).trans hNFU_le_M
   exact secondCase_H_not_le_M hmin c w hH_le_M
 
 end CFSG.GorensteinWalter

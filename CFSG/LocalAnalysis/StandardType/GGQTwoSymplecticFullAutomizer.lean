@@ -116,7 +116,7 @@ theorem four_dvd_image_of_full_symplectic
       exists_symplectic_full_component hS hq2 htag hmark hidx hN
   let : Field K := hField
   let : Finite K := hFinite
-  let : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hK)
+  let : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK)
   have hr : 3 ≤ lab.rank := QTwoCav.three_le_exponent_of_beta_index hS Nat.prime_three θ hN hidx
   rcases hJ with hfixed | hmoving
   · have hQ := isQuasisimple_of_symplectic_projective_image hK hQJ hfixed

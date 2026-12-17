@@ -12,20 +12,13 @@ public import Mathlib.FieldTheory.KummerPolynomial
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition
 
 section HeisK
-
-private lemma tcPSL_natCast_ne_zero {K : Type} [Field K] {p : ℕ} (hp : (p : K) ≠ 0) :
-    (p : AlgebraicClosure K) ≠ 0 := by
-  intro h
-  apply hp
-  apply (algebraMap K (AlgebraicClosure K)).injective
-  rw [← map_natCast (algebraMap K (AlgebraicClosure K)) p] at h
-  simpa using h
 
 private noncomputable def tcPSL_Psi (K U : Type) [Field K] [AddCommGroup U] [Module K U]
     [FiniteDimensional K U] : (U ≃ₗ[K] U) ≃* GL (Fin (Module.finrank K U)) K :=
@@ -371,7 +364,7 @@ theorem card_le_pow_finrank {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0) [Fini
   let A₁ : Subgroup E := (HeisRank.scalarAut K V).comap Φ
   let A₀ : Subgroup E := (scalarEquiv F V).range.subgroupOf E
   have hA₀ : ∀ a : E, a ∈ A₀ ↔ ∃ u : Fˣ, scalarEquiv F V u = a.1 := fun a => by
-    simp [A₀, Subgroup.mem_subgroupOf, MonoidHom.mem_range]
+    simp [A₀, Subgroup.mem_subgroupOf]
   have hA₀₁ : A₀ ≤ A₁ := by
     intro a ha
     obtain ⟨u, hu⟩ := (hA₀ a).mp ha

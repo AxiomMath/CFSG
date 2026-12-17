@@ -13,6 +13,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Prop43
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop47
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -23,18 +24,6 @@ open Subgroup CFSG CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups
 
 namespace StepH3L
-
-theorem card_center_dvd_hopf {L X : Type} [Group L] [Group X] [Group.IsPerfect L]
-    (e : L ⧸ center L ≃* X) : Nat.card (center L) ∣ Nat.card (hopfMultiplier X) := by
-  let q : L →* X := e.toMonoidHom.comp (QuotientGroup.mk' (center L))
-  have hq : Function.Surjective q := e.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : q.ker = center L := by
-    ext x
-    rw [MonoidHom.mem_ker]
-    change e (QuotientGroup.mk' (center L) x) = 1 ↔ _
-    rw [map_eq_one_iff _ e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  rw [← hker, ← map_hopfMultiplier_hopfLift q hq hker.le]
-  exact Subgroup.card_map_dvd (H := hopfMultiplier X) (hopfLift q hq hker.le)
 
 theorem odd_card_hopf_psl3 {K : Type} [Field K] [Fintype K] (hK3 : 3 ≤ Fintype.card K)
     (hodd : Odd (Fintype.card K)) : Odd (Nat.card (hopfMultiplier PSL(3, K))) := by
@@ -72,7 +61,7 @@ theorem noR_two_of_fl3d_closed {r : ℕ} {Y : Type} [Group Y] (hr : r.Prime) (hr
   have : Group.IsPerfect L := hL.1
   let e2 : projectiveSL 3 K ≃* PSL(3, K) :=
     QuotientGroup.quotientMulEquivOfEq (scalars_eq_center 3 K)
-  have hd := StepH3L.card_center_dvd_hopf ((e.trans e').trans e2)
+  have hd := StandardType.l05nL4s_card_center_dvd_hopfMultiplier ((e.trans e').trans e2)
   intro h2
   exact (Nat.not_even_iff_odd.2 (StepH3L.odd_card_hopf_psl3 hK3 hodd))
     (even_iff_two_dvd.2 (h2.trans hd))

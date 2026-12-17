@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -25,10 +26,10 @@ theorem autOn_eq_of_not_le
   have hQab : ∀ a ∈ qL L T, ∀ b ∈ qL L T, a * b = b * a := fun a ha b hb => by
     have := hQe.1
     exact setLike_mul_comm ha hb
-  obtain ⟨k, hkK, hkQ⟩ := IsConcreteLE.not_le_iff_exists.mp hKQ
+  obtain ⟨k, hkK, hkQ⟩ := not_le_iff_exists_mem_notMem.mp hKQ
   refine le_antisymm (InternalSec.autOn_le_autOn_of_le hK) ?_
   intro φ hφ
-  obtain ⟨⟨x, hxN⟩, hxT₀, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.mp hφ
+  obtain ⟨⟨x, hxN⟩, hxT₀, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hφ
   have hxQC : ∀ y ∈ qL L T, y ∈ Subgroup.centralizer (qL L T : Set G) := fun y hy =>
     Subgroup.mem_centralizer_iff.mpr fun z hz => hQab z hz y hy
   by_cases hxQ : x ∈ qL L T
@@ -45,7 +46,7 @@ theorem autOn_eq_of_not_le
       rw [map_mul, map_inv] at h1
       exact (inv_mul_eq_one.mp h1)
     rw [he]
-    exact CFSG.QuasithinUnique.Setup.mem_autOn_iff.mpr ⟨⟨k, hkN⟩, hkK, rfl⟩
+    exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨k, hkN⟩, hkK, rfl⟩
 
 end Hyp331
 
@@ -69,7 +70,7 @@ theorem stmt3_3_29_of
   obtain ⟨-, -, hFQ⟩ := h28 G T M L D h hP
   have hred := Hyp331.vPlus_reduced h.toSetup331
   have hQ2 : IsPGroup 2 ↥(qL L T) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
-  have hQe : IsElemAbelian 2 (qL L T) := isElemAbelian_of_frattini_eq_bot hQ2 hFQ
+  have hQe : IsElemAbelian 2 (qL L T) := ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot hQ2 hFQ
   obtain ⟨hQT₀, -, hidx⟩ := h.preCenterAut_of_isPSL h38 h39 hTL hP
   have hCQ : T ⊓ Subgroup.centralizer (vPlus L T : Set G) = qL L T :=
     (h.centralizer_vPlus h38 h39).2.1
@@ -95,7 +96,7 @@ theorem stmt3_3_29_of
       IsMaxElemAbelian (preCenterAut T (vPlus L T)) (B.map (MulAut.conj g).toMonoidHom) := by
     intro g hg B hB
     have hT₀g : (preCenterAut T (vPlus L T)).map (MulAut.conj g).toMonoidHom =
-        preCenterAut T (vPlus L T) := A38.map_conj_eq_iff.mpr (hDT₀ hg)
+        preCenterAut T (vPlus L T) := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hDT₀ hg)
     have := (isMaxElemAbelian_map_mulEquiv (MulAut.conj g)).mpr hB
     rwa [hT₀g] at this
   have hinQ : ∀ B, IsMaxElemAbelian (preCenterAut T (vPlus L T)) B → B ≤ qL L T →
@@ -104,14 +105,14 @@ theorem stmt3_3_29_of
   apply hDQ
   by_cases hall : ∀ B, IsMaxElemAbelian (preCenterAut T (vPlus L T)) B → B ≤ qL L T
   ·
-    obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian (preCenterAut T (vPlus L T))
+    obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian (preCenterAut T (vPlus L T))
     have hQmax := (hinQ A₀ hA₀ (hall A₀ hA₀)) ▸ hA₀
     intro g hg
-    exact A38.map_conj_eq_iff.mp (hinQ _ (hperm g hg _ hQmax) (hall _ (hperm g hg _ hQmax)))
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hinQ _ (hperm g hg _ hQmax) (hall _ (hperm g hg _ hQmax)))
   ·
     push Not at hall
     obtain ⟨A, hA, hAQ⟩ := hall
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have hCA : qL L T ⊓ Subgroup.centralizer (A : Set G) =
         qL L T ⊓ Subgroup.centralizer ({a} : Set G) := by
       refine le_antisymm (inf_le_inf_left _ (Subgroup.centralizer_le
@@ -181,7 +182,7 @@ theorem stmt3_3_29_of
       exact Odd.of_dvd_nat h.Dodd h1
     have hQg := hperm g hg _ hQmax
     by_cases hgQ : (qL L T).map (MulAut.conj g).toMonoidHom ≤ qL L T
-    · exact A38.map_conj_eq_iff.mp (hinQ _ hQg hgQ)
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hinQ _ hQg hgQ)
     ·
       have h1 := hAeq _ hQg hgQ
       have hAg := hperm g hg _ hA
@@ -193,7 +194,7 @@ theorem stmt3_3_29_of
         have : qL L T = A := Subgroup.map_injective (MulAut.conj g).injective (h1.trans h3.symm)
         rw [← this]
       have hg2 : g ^ 2 ∈ Subgroup.normalizer (qL L T : Set G) := by
-        refine A38.map_conj_eq_iff.mp ?_
+        refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
         have e : (MulAut.conj (g ^ 2)).toMonoidHom =
             (MulAut.conj g).toMonoidHom.comp (MulAut.conj g).toMonoidHom := by
           ext x
@@ -202,7 +203,7 @@ theorem stmt3_3_29_of
           rw [pow_two]
           group
         rw [e, ← Subgroup.map_map, h1, h2]
-      exact (Subgroup.zpowers_le.mpr hg2) (mem_zpowers_sq_of_odd hodd)
+      exact (Subgroup.zpowers_le.mpr hg2) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux.mem_zpowers_sq_of_odd hodd)
 
 theorem stmt3_3_28_of (h28b : Stmt3_3_28U33) (h29 : Stmt3_3_29) :
     ∀ (G : Type) [Group G] [Finite G] (T M L D : Subgroup G), Hyp331 G T M L D →

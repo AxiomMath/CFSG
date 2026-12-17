@@ -14,6 +14,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockMovedFactorSylowCe
 public import CFSG.LocalAnalysis.ComponentClassification.BlockNormalizerOrder
 public import CFSG.LocalAnalysis.ComponentClassification.FittingNilpotence
 public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,7 +68,7 @@ theorem card_g2D0Hr (hK : Nat.card K = 4) :
     Nat.card (g2ShortParabolicRadical K ⊔ g2TorusR K : Subgroup (ModGL .G2 K)) = 2 ^ 10 * 3 := by
   have hN : g2TorusR K ≤ normalizer (g2ShortParabolicRadical K : Set (ModGL .G2 K)) :=
     (le_sup_right : g2TorusR K ≤ g2Para K).trans g2Para_le_normalizer
-  have h := card_sup_mul_card_inf hN
+  have h := card_sup_mul_card_inf_ch62 hN
   have hD : Nat.card (g2ShortParabolicRadical K) = 2 ^ 10 := by
     rw [card_g2ShortParabolicRadical, hK]
     norm_num
@@ -138,7 +142,7 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
   set K := centralizer (A : Set G) with hKdef
   set O := AS76b.oddCoreIn K with hOdef
   set C := A ⊓ centralizer ((E ⊓ A : Subgroup G) : Set G) with hCdef
-  have hK := AS76b.tightlyEmbedded_centralizer hstd
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hRK : R ≤ K := hS.sylowR.le
   obtain ⟨⟨hXo, hEX⟩, hmax⟩ := id hX
@@ -164,7 +168,7 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
   have hEO : E ≤ normalizer (O : Set G) := hEN.trans hNO
   have hXNA : X ≤ normalizer (A : Set G) := by
     refine le_of_forall_inf_centralizer_le
-      (CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.isElementaryAbelian_of_sq_eq_one
+      (LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one
         hS.elemR.2) (by rw [hFr.cardR]; norm_num) hX2 hRX ?_
     intro r hr hr1 y hy
     rw [← hNK]
@@ -191,7 +195,7 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
       rw [← Finite.one_lt_card_iff_nontrivial, hFr.cardE]
       norm_num
     refine le_of_forall_inf_centralizer_hyperplane_le
-      (CFSG.LocalAnalysis.ComponentInitial.FieldFourCover.isElementaryAbelian_of_sq_eq_one
+      (LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one
         hFr.elemE.2) hEn hX2 hEX ?_
     intro B hBE hB2 y hy
     have hyN := hXNA hy.1
@@ -206,7 +210,7 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
       (inf_le_inf_right A hBE) hB8
       (Subgroup.centralizer_le (show ((B ⊓ A : Subgroup G) : Set G) ⊆ B from fun z hz => hz.1)
         hy.2)
-    exact mul_mem (mem_sup_right hk) (mem_sup_left (hfC hc))
+    exact mul_mem (Subgroup.mem_sup_right hk) (Subgroup.mem_sup_left (hfC hc))
   have hCK : ∀ w ∈ C ⊔ K, ∃ c ∈ C, ∃ k ∈ K, w = c * k := by
     intro w hw
     have hw' : w ∈ ((C ⊔ K : Subgroup G) : Set G) := hw
@@ -215,12 +219,12 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
     exact ⟨c, hc, k, hk, rfl⟩
   have hOX : O ≤ X := by
     have hP : Odd (Nat.card (O ⊔ X : Subgroup G)) := by
-      have h := card_sup_mul_card_inf hXO
+      have h := card_sup_mul_card_inf_ch62 hXO
       have h1 : Nat.card (O ⊔ X : Subgroup G) ∣ Nat.card O * Nat.card X := ⟨_, h.symm⟩
       exact ((AS76b.odd_card_oddCoreIn K).mul hXo).of_dvd_nat h1
     have hEOX : E ≤ normalizer ((O ⊔ X : Subgroup G) : Set G) := by
       intro e he
-      refine AS76b.mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rw [Subgroup.map_sup]
       refine sup_le_sup ?_ ?_
       · rintro _ ⟨o, ho, rfl⟩
@@ -265,29 +269,29 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
         (by rw [hFr.cardR]; norm_num) hFs hKn
         (sup_le (Subgroup.map_subtype_le _) (zpowers_le.mpr hk)) ?_ ?_
       · intro r hr
-        refine AS76b.mem_normalizer_of_map_conj_le ?_
+        refine mem_normalizer_of_map_le ?_
         rw [Subgroup.map_sup]
         refine sup_le ?_ ?_
         · rintro _ ⟨o, ho, rfl⟩
-          exact mem_sup_left ((mem_normalizer_iff.mp (hKO (hRK hr)) o).mp ho)
+          exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hKO (hRK hr)) o).mp ho)
         · rw [MonoidHom.map_zpowers, zpowers_le]
           have e : r * k * r⁻¹ = k * (k⁻¹ * (r * k * r⁻¹)) := by group
           show r * k * r⁻¹ ∈ O ⊔ zpowers k
           rw [e]
-          exact mul_mem (mem_sup_right (mem_zpowers k)) (mem_sup_left (hkr r hr))
-      · have h := card_sup_mul_card_inf hkN
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers k)) (Subgroup.mem_sup_left (hkr r hr))
+      · have h := card_sup_mul_card_inf_ch62 hkN
         have h1 : Nat.card (O ⊔ zpowers k : Subgroup G) ∣ Nat.card O * Nat.card (zpowers k) :=
           ⟨_, h.symm⟩
         rw [Nat.card_zpowers] at h1
         exact ((AS76b.odd_card_oddCoreIn K).mul hko).of_dvd_nat h1
-    have hkO : k ∈ O := hY (mem_sup_right (mem_zpowers k))
+    have hkO : k ∈ O := hY (Subgroup.mem_sup_right (mem_zpowers k))
     refine ⟨c, ⟨?_, hc.1⟩, k, hkO, rfl⟩
     have := mul_mem hw (inv_mem (hOX hkO))
     rwa [mul_inv_cancel_right] at this
   have hXeq : X = (X ⊓ A) ⊔ O := by
     refine le_antisymm (fun w hw => ?_) (sup_le inf_le_left hOX)
     obtain ⟨c, hc, k, hk, rfl⟩ := hdec w hw
-    exact mul_mem (mem_sup_left hc) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hk)
   have hXAC : X ⊓ A ≤ C := by
     intro w hw
     obtain ⟨c, hc, k, hk, rfl⟩ := hCK w (hXCK hw.1)
@@ -340,25 +344,25 @@ theorem step17G24Odd_of (h4 : AS76b.Asc75Theorem4) (h34 : AS76b.Asc08Lemma34) (h
       have hxN : zpowers x ≤ normalizer (O : Set G) :=
         (zpowers_le.mpr (le_normalizer hxA)).trans hNO
       have hP : Odd (Nat.card (O ⊔ zpowers x : Subgroup G)) := by
-        have h := card_sup_mul_card_inf hxN
+        have h := card_sup_mul_card_inf_ch62 hxN
         have h1 : Nat.card (O ⊔ zpowers x : Subgroup G) ∣ Nat.card O * Nat.card (zpowers x) :=
           ⟨_, h.symm⟩
         rw [Nat.card_zpowers, hS.order_x] at h1
         exact ((AS76b.odd_card_oddCoreIn K).mul (by decide : Odd 3)).of_dvd_nat h1
       have hEOx : E ≤ normalizer ((O ⊔ zpowers x : Subgroup G) : Set G) := by
         intro e he
-        refine AS76b.mem_normalizer_of_map_conj_le ?_
+        refine mem_normalizer_of_map_le ?_
         rw [Subgroup.map_sup]
         refine sup_le ?_ ?_
         · rintro _ ⟨o, ho, rfl⟩
-          exact mem_sup_left ((mem_normalizer_iff.mp (hEO he) o).mp ho)
+          exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hEO he) o).mp ho)
         · rw [MonoidHom.map_zpowers, zpowers_le]
-          refine mem_sup_right ?_
+          refine Subgroup.mem_sup_right ?_
           show e * x * e⁻¹ ∈ zpowers x
           rw [mem_centralizer_singleton_iff.mp (hEx he), mul_inv_cancel_right]
           exact mem_zpowers x
       have hle := hmax ⟨hP, hEOx⟩ (hXO'.trans le_sup_left)
-      have hxX : x ∈ X ⊓ A := ⟨hle (mem_sup_right (mem_zpowers x)), hxA⟩
+      have hxX : x ∈ X ⊓ A := ⟨hle (Subgroup.mem_sup_right (mem_zpowers x)), hxA⟩
       rw [hbot, mem_bot] at hxX
       exact hx1 hxX
     rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h | h

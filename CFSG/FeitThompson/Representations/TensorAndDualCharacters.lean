@@ -2,6 +2,7 @@ module
 public import CFSG.FeitThompson.Representations.FiniteOrderTraceCharacters
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Complex.Order
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -37,10 +38,6 @@ def equivSubrepresentationOrderIso {ρ : Representation k G V} {σ : Representat
   right_inv _ :=
     Subrepresentation.ext (Submodule.map_comap_eq_of_surjective e.toLinearEquiv.surjective _)
   map_rel_iff' := Submodule.map_le_map_iff_of_injective e.toLinearEquiv.injective _ _
-
-theorem isIrreducible_of_equiv {ρ : Representation k G V} {σ : Representation k G W}
-    (e : ρ.Equiv σ) (h : ρ.IsIrreducible) : σ.IsIrreducible :=
-  (equivSubrepresentationOrderIso e).symm.isSimpleOrder
 
 theorem exists_monoidHom_units_of_finrank_eq_one (σ : Representation k G L)
     (h : finrank k L = 1) : ∃ χ : G →* kˣ, ∀ (g : G) (v : L), σ g v = (χ g : k) • v := by

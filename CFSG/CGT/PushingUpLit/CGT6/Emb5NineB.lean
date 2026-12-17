@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +40,7 @@ theorem Emb5Cfg.card_commV_lift_le (cfg : Emb5Cfg G T Y) {t g : MulAut V}
     rw [CGT6E.card_commV_conjSub]; exact hY4
   have hXt4 : Nat.card ↥(commV (CGT6E.conjSub t (CGT6E.conjSub g Y))) = 4 :=
     (CGT6E.card_commV_conjSub t _).trans hX4
-  exact (Subgroup.card_le_of_le (commV_mono hBM)).trans (card_commV_triple_le hX4 hXt4 hY4)
+  exact (Subgroup.card_le_of_le (GroupTheory.commV_mono_g7m hBM)).trans (card_commV_triple_le hX4 hXt4 hY4)
 
 theorem Emb5Cfg.normalizes_of_lift' (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2 = 1) {t g : MulAut V}
     (htY : ∀ y ∈ Y, t * y = y * t) (ht2 : t ^ 2 = 1) {B : Subgroup (MulAut V)}
@@ -62,7 +65,7 @@ theorem Emb5Cfg.normalizes_of_lift' (cfg : Emb5Cfg G T Y) (hV : ∀ v : V, v ^ 2
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     exact (Subgroup.mem_normalizer_iff.mp hxn _).mp (hBM hb)
   have hle : commV B ⊔ commV (CGT6E.conjSub x B) ≤ commV M₀ :=
-    sup_le (commV_mono hBM) (commV_mono hB'M)
+    sup_le (GroupTheory.commV_mono_g7m hBM) (GroupTheory.commV_mono_g7m hB'M)
   have hY4 := cfg.adm.h4
   have hX4 : Nat.card ↥(commV X) = 4 := by rw [hX, CGT6E.card_commV_conjSub]; exact hY4
   have hXt4 : Nat.card ↥(commV Xt) = 4 := by
@@ -110,17 +113,17 @@ theorem Emb5Cfg.adm_zpowers (cfg : Emb5Cfg G T Y) {t : MulAut V}
   have hcent := cfg.cent t ht ht1 ht2
   exact
     { hTG := Subgroup.zpowers_le.mpr htH
-      hT1 := zpowers_ne_bot ht1
-      hT2 := isPGroup_zpowers_of_sq ht2
+      hT1 := zpowers_ne_bot_of_ne_one ht1
+      hT2 := GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2
       hYC := by
         refine fun y hy => ⟨hYH hy, ?_⟩
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers_om]
         exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
           rw [Set.mem_singleton_iff] at hh
           subst hh
           exact htY y hy
       hsub := by
-        rw [centralizer_zpowers_eq]
+        rw [centralizer_zpowers_om]
         exact CFSG.GroupTheory.isSubnormal_subgroupOf_of_le (inf_le_inf_right _ hHG) hcent
       h3 := cfg.adm.h3
       h4 := cfg.adm.h4 }

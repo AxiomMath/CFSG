@@ -15,7 +15,7 @@ theorem innerOnModO2_of_overgroups
     (hB : HasA8 B) : ∀ x ∈ P0, A38c8.InnerOnModO2 B x := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨f, hf, hker⟩ := exists_hom_of_hasA8 hB
   have hker' : ∀ x : ↥B, f x = 1 → ∃ k : ℕ, x ^ 2 ^ k = 1 := fun x hx => by

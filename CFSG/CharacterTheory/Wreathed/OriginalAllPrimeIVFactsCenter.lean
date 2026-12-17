@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsFrobenius
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -73,7 +74,7 @@ theorem modelC_le_normalizer_map_W (hW : IsWModel σ φ)
     ModelSignalizers.modelC b m hm heven Sigma hSigma ≤
       Subgroup.normalizer ((W.map (iota b m hm heven Sigma hSigma) : Subgroup _) : Set _) := by
   intro c hc
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨w, hw, rfl⟩
   have hxC : iota b m hm heven Sigma hSigma w ∈ ModelSignalizers.modelC b m hm heven Sigma hSigma :=
     map_W_le_modelC hW' ⟨w, hw, rfl⟩

@@ -28,7 +28,7 @@ theorem exists_kleinFour_of_hasL2Model {L : Type} [Group L] [Finite L] (h : HasL
   have hp2 : p ≠ 2 := by
     rintro rfl
     exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := B2.T4.T4OutCore.stated_PSL hL
   have hoddF : IsOddPrimePower (Nat.card F) := isOddPrimePower_of hp hp2 hf hF
   let e' : L ≃* PSL2 F := e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   have hd : HasDihedralSylowTwo L :=

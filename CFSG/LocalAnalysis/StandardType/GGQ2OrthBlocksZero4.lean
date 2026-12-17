@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2OrthBlocksZero3
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResU3ThreeSolv
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthBlocksDefs
 
 public section
 
@@ -46,7 +47,7 @@ theorem liftV_apply_of_mem_liftSupport {t : ℕ} {δ : Fin 2} {S : Finset (Fin t
   induction j using Fin.addCases with
   | left i =>
     rw [liftV_apply_castAdd]
-    exact hu i (mem_liftSupport_castAdd.1 hj)
+    exact hu i (otb_mem_liftSupport_castAdd.1 hj)
   | right k => exact liftV_apply_natAdd t δ u k
 
 theorem restrV_eq_zero {t : ℕ} (S : Finset (Fin t)) {u : PlaneRaw.V t}
@@ -85,7 +86,7 @@ theorem mem_oYcode_zero_iff (hτ : OrthTauMemOmega) (hK : Nat.card K = 2)
     by_contra hiS
     have hzero : u i = 0 := by
       let j : Fin (t + δ.val) := Fin.castAdd δ.val i
-      have hj : j ∉ liftSupport t δ S := fun h => hiS (mem_liftSupport_castAdd.1 h)
+      have hj : j ∉ liftSupport t δ S := fun h => hiS (otb_mem_liftSupport_castAdd.1 h)
       have hblock : ∀ a b : Fin 2,
           (((ζ (Multiplicative.ofAdd (u i)) : SpecialLinearGroup (Fin 2) K) :
             Matrix (Fin 2) (Fin 2) K) a b) = (1 : Matrix (Fin 2) (Fin 2) K) a b := by
@@ -288,7 +289,7 @@ theorem commute_oYcode_zero_iff (hτ : OrthTauMemOmega) (hK : Nat.card K = 2)
       have := congrFun hzero
       simpa [liftV] using hzero
     have hr0 : restrV t S u₁ = 0 :=
-      liftV_injective S.card δ (by rw [hlift0, map_zero])
+      OrthPlacement.oef_liftV_injective S.card δ (by rw [hlift0, map_zero])
     have hu₁zero : ∀ i ∈ S, u₁ i = 0 := restrV_eq_zero S hr0
     rw [PlaneRaw.mem_cent_zero]
     intro i hi

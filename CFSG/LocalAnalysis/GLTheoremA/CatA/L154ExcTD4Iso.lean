@@ -126,7 +126,7 @@ theorem l154td4_map_rootReflection (hΨ : IsRootComponent Ψ) (hf : IsIsometry �
     have : δ - γ + c • β = 0 := by rw [e1]; abel
     rw [this]
     exact iform_self_eq_zero_of_zero
-  have h1 := eq_zero_of_iform_self_eq_zero h0
+  have h1 := StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h0
   calc f δ = (f δ - f γ + c • f β) + (f γ - c • f β) := by abel
     _ = f γ - c • f β := by rw [h1, zero_add]
 

@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Act
 public import CFSG.Quasithin.Background.A3Structure36AList
 public import CFSG.Quasithin.Background.A3StructureFacts
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -11,24 +16,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement
-
-theorem mem_of_pow_mem_of_coprime {X : Type*} [Group X] {A : Subgroup X} {x : X} {a b : ℕ}
-    (ha : x ^ a ∈ A) (hb : x ^ b ∈ A) (hab : Nat.Coprime a b) : x ∈ A := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ a) ^ Nat.gcdA a b * (x ^ b) ^ Nat.gcdB a b := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e]
-  exact A.mul_mem (A.zpow_mem ha _) (A.zpow_mem hb _)
-
-theorem center_eq_bot_of_simple_ch625 {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : b ∈ Subgroup.center Q := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp this a)
 
 theorem isSylowTwoOf_map_top {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
     (hf : Function.Surjective f) {P : Subgroup X} (hP : IsSylowTwoOf P ⊤) :
@@ -41,16 +28,6 @@ theorem isSylowTwoOf_map_top {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X
   rw [h1] at h2
   rw [h3]
   exact h2.trans (Subgroup.index_map_dvd P hf)
-
-theorem isSylowTwoOf_subgroupOf_top {G : Type*} [Group G] {K P : Subgroup G}
-    (h : IsSylowTwoOf P K) : IsSylowTwoOf (P.subgroupOf K) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact h.2.1.comap_of_injective K.subtype K.subtype_injective
-  · intro h2
-    apply h.2.2
-    have e : ((P.subgroupOf K).subgroupOf ⊤).index = (P.subgroupOf K).index := by
-      rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-    rwa [e] at h2
 
 theorem mem_of_isSylowTwoOf_of_mem_normalizer {Q : Type*} [Group Q] [Finite Q]
     {P : Subgroup Q} (hP : IsSylowTwoOf P ⊤) {x : Q} (hx : ∃ m : ℕ, x ^ (2 ^ m) = 1)
@@ -75,15 +52,6 @@ theorem innAut_normal (S : Type) [Group S] : (innAut S).Normal := by
   ext x
   simp only [MulAut.conj_apply, MulAut.mul_apply]
   rw [map_mul, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem mem_center_of_conj_eq_one {S : Type*} [Group S] {z : S} (h : MulAut.conj z = 1) :
-    z ∈ Subgroup.center S := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have h1 := congrArg (fun α : MulAut S => α x) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc x * z = (z * x * z⁻¹) * z := by rw [h1]
-    _ = z * x := by group
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -157,14 +125,14 @@ theorem a23List_KBar (h23 : A23SQTKListFact) : A23List (KBar K) := by
 
 theorem isSylowTwoOf_SK (hI432 : Stmt4_3_2) : IsSylowTwoOf (ch6S T L V ⊓ K) K := by
   have hS := (stmt6_1_9 hI432 G T M L V n d.hyp.toHyp611Nat).1.2
-  exact A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp d.comp) hS
+  exact L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp d.comp) hS
 
 theorem isSylowTwoOf_SBar (h432 : Stmt4_3_2) : IsSylowTwoOf (SBar T L V K) ⊤ :=
   isSylowTwoOf_map_top (piK K) (piK_surjective K)
-    (isSylowTwoOf_subgroupOf_top (d.isSylowTwoOf_SK h432))
+    (AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf (d.isSylowTwoOf_SK h432))
 
 theorem center_KBar : Subgroup.center (KBar K) = ⊥ :=
-  center_eq_bot_of_simple_ch625 (isSimpleGroup_KBar d.quasi).1 (isSimpleGroup_KBar d.quasi).2
+  sd_center_eq_bot_of_simple (isSimpleGroup_KBar d.quasi).1 (isSimpleGroup_KBar d.quasi).2
 
 include hI in
 theorem exists_phi_R_eq_conj (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact) {r : G}
@@ -185,7 +153,7 @@ theorem exists_phi_R_eq_conj (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
       have e : (⟨x, d.DL_le_NK hI hx⟩ : ↥(Subgroup.normalizer (K : Set G))) ^ orderOf x = 1 :=
         Subtype.ext (by simp [pow_orderOf_eq_one])
       rw [e, map_one]
-    refine mem_of_pow_mem_of_coprime (hpow ▸ N.one_mem) hk ?_
+    refine mem_of_coprime_pow_pow (hpow ▸ N.one_mem) hk ?_
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd')
   set P : Subgroup G := (N.comap (phiK K)).map (Subgroup.normalizer (K : Set G)).subtype with hP
   have hmemP : ∀ (y : G) (hy : y ∈ Subgroup.normalizer (K : Set G)),
@@ -239,7 +207,7 @@ theorem exists_phi_R_eq_conj (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
     have h3 := Subgroup.pow_index_mem ((innAut (KBar K)).subgroupOf N)
       (⟨phiK K ⟨r, d.R_le_NK hI hr⟩, hrN⟩ : ↥N)
     rw [Subgroup.mem_subgroupOf] at h3
-    refine mem_of_pow_mem_of_coprime (by simpa using h3) (hφm ▸ Subgroup.one_mem _) ?_
+    refine mem_of_coprime_pow_pow (by simpa using h3) (hφm ▸ Subgroup.one_mem _) ?_
     exact Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hodd)
   obtain ⟨kb, hkb⟩ := hInn
   have hkb2 : kb ^ (2 ^ m) = 1 := by
@@ -253,7 +221,7 @@ theorem exists_phi_R_eq_conj (kf1 : OutTwoNilpotentFact) (h23 : A23SQTKListFact)
       ⟨Subgroup.le_normalizer (d.hyp.R_le_S hI.h432 hI.h6111 hI.h6119 d.l_mem d.l_not hr),
         d.R_le_NK hI hr⟩
   have hkbN : kb ∈ Subgroup.normalizer (SBar T L V K : Set (KBar K)) := by
-    apply mem_normalizer_of_map_conj_eq_ch625
+    apply mem_normalizer_of_map_conj_eq_self
     have h6 := phi_mem_normalizer_SBar (d.R_le_NK hI hr) hrS
     rwa [← hkb] at h6
   exact ⟨kb, mem_of_isSylowTwoOf_of_mem_normalizer (d.isSylowTwoOf_SBar hI.h432) ⟨m, hkb2⟩ hkbN,

@@ -20,7 +20,7 @@ theorem sec5b513_decomp {K₃ K₄ : Subgroup G} (e₃ : ↥K₃ ≃* SL23) (e�
     (hz2 : z * z = 1) (hz1 : z ≠ 1) {t : G} (ht : t ∈ K₃ ⊔ K₄) (ht2 : t * t = 1) (ht1 : t ≠ 1)
     (htz : t ≠ z) :
     ∃ a₀ ∈ K₃, ∃ b₀ ∈ K₄, t = a₀ * b₀ ∧ a₀ * a₀ = z ∧ b₀ * b₀ = z := by
-  obtain ⟨a₀, ha₀, b₀, hb₀, ht_eq⟩ := sec5b_mem_sup_of_comm hcomm ht
+  obtain ⟨a₀, ha₀, b₀, hb₀, ht_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm ht
   subst ht_eq
   have hww : a₀ * a₀ * (b₀ * b₀) = 1 := by
     rw [← sec5b513_mul_comm_prod hcomm ha₀ hb₀]

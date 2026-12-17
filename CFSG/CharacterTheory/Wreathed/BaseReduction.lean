@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.BaseNormalizer
 public import CFSG.CharacterTheory.Wreathed.BaseFrattini
 public import CFSG.GroupTheory.SylowActionKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -56,7 +57,7 @@ theorem base_action_on_sylow_kernel_of_reduction
     modelBaseAction S e ⟨s.val, sylow_le_modelBase_normalizer S e s.property⟩ = 1 := by
   obtain ⟨⟨i, j, f⟩, hs⟩ := (coordinateEquiv (2 ^ n)).symm.surjective (e s)
   change element (2 ^ n) i j f = e s at hs
-  rcases swap_exponent_cases f with rfl | rfl
+  rcases zmod2_cases f with rfl | rfl
   · apply MulEquiv.ext
     intro b
     apply Subtype.ext

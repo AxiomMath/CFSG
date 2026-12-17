@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsGroup
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,14 +46,6 @@ omit [Finite X] in
 theorem isC2_normalizer_aux0 {N : Subgroup X} [N.Normal] (hN : IsPGroup 2 N) : N ≤ CFSG.pCore 2 X :=
   le_sSup ⟨inferInstance, hN⟩
 
-omit [Finite X] in
-theorem isC2_normalizer_aux1 {N : Subgroup X} {n g : X} (hn : n ∈ N)
-    (hg : g ∈ Subgroup.normalizer (N : Set X)) : ⁅n, g⁆ ∈ N := by
-  have h1 : g * n⁻¹ * g⁻¹ ∈ N := ((Subgroup.mem_normalizer_iff.1 hg) n⁻¹).1 (N.inv_mem hn)
-  have h2 : ⁅n, g⁆ = n * (g * n⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group
-  rw [h2]
-  exact N.mul_mem hn h1
-
 theorem isC2_normalizer_aux2 {H K : Subgroup X} (hHK : CFSG.Open.IsSubnormal H K) :
     ∀ N : Subgroup X, K ≤ Subgroup.normalizer (N : Set X) → N ≤ K → IsPGroup 2 N →
       ∀ h ∈ H, Odd (orderOf h) → ⁅N, Subgroup.zpowers h⁆ ≤ H := by
@@ -60,7 +55,7 @@ theorem isC2_normalizer_aux2 {H K : Subgroup X} (hHK : CFSG.Open.IsSubnormal H K
     refine le_trans ?_ hNK
     rw [Subgroup.commutator_le]
     intro n hn g hg
-    exact isC2_normalizer_aux1 hn (hKN ((Subgroup.zpowers_le.2 hh) hg))
+    exact comm_mem_of_normalizer hn (hKN ((Subgroup.zpowers_le.2 hh) hg))
   | @step H M K hHM hnorm hMK ih =>
     intro N hKN hNK hN h hh hodd
     have hMK' : M ≤ K := hMK.le
@@ -69,7 +64,7 @@ theorem isC2_normalizer_aux2 {H K : Subgroup X} (hHK : CFSG.Open.IsSubnormal H K
     have h2 : ⁅N, Subgroup.zpowers h⁆ ≤ N := by
       rw [Subgroup.commutator_le]
       intro n hn g hg
-      exact isC2_normalizer_aux1 hn (hKN (hMK' (hHM ((Subgroup.zpowers_le.2 hh) hg))))
+      exact comm_mem_of_normalizer hn (hKN (hMK' (hHM ((Subgroup.zpowers_le.2 hh) hg))))
     have h3 : ⁅⁅N, Subgroup.zpowers h⁆, Subgroup.zpowers h⁆ = ⁅N, Subgroup.zpowers h⁆ :=
       (kCop_holds X N h hN hh_norm hodd).2
     have h4 : ⁅N ⊓ M, Subgroup.zpowers h⁆ ≤ H := by
@@ -120,19 +115,6 @@ theorem isC2_normalizer {L : Subgroup X} (hL : IsC2 L) (N : Subgroup X) [N.Norma
     exact L.mul_mem hx (fwd n hn x⁻¹ (L.inv_mem hx))
   · exact le_trans (Subgroup.commutator_le_right L N) (isC2_normalizer_aux0 hN)
 
-omit [Finite X] in
-theorem isC2_eq_of_barO2_eq_aux1 {L : Subgroup X} {l c : X} (hl : l ∈ L)
-    (hc : c ∈ Subgroup.normalizer (L : Set X)) (n : ℕ) : ∃ l' ∈ L, (l * c) ^ n = l' * c ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨l', hl', h⟩ := ih
-    have hcn : c ^ n ∈ Subgroup.normalizer (L : Set X) := Subgroup.pow_mem _ hc n
-    have h1 : c ^ n * l * (c ^ n)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 hcn l).1 hl
-    refine ⟨l' * (c ^ n * l * (c ^ n)⁻¹), L.mul_mem hl' h1, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem isC2_eq_of_barO2_eq_aux2 {L : Subgroup X} (hL : IsC2 L) {x : X}
     (hx : x ∈ L ⊔ CFSG.pCore 2 X) (hodd : Odd (orderOf x)) : x ∈ L := by
   have hnorm : CFSG.pCore 2 X ≤ Subgroup.normalizer (L : Set X) :=
@@ -142,7 +124,7 @@ theorem isC2_eq_of_barO2_eq_aux2 {L : Subgroup X} (hL : IsC2 L) {x : X}
   have hck : c ^ (2 ^ k) = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  obtain ⟨l', hl', hpow⟩ := isC2_eq_of_barO2_eq_aux1 hl (hnorm hc) (2 ^ k)
+  obtain ⟨l', hl', hpow⟩ := exists_pow_eq_mul hl (hnorm hc) (2 ^ k)
   rw [hck, mul_one] at hpow
   have hxk : (l * c) ^ (2 ^ k) ∈ L := hpow ▸ hl'
   have hcop : Nat.Coprime (2 ^ k) (orderOf (l * c)) :=
@@ -208,13 +190,6 @@ theorem liftOf_unique_aux1 {G : Type*} [Group G] {A : Subgroup G}
   obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
   exact hab (Subsingleton.elim a b)
 
-theorem liftOf_unique_aux2 {G : Type*} [Group G] {A : Subgroup G}
-    (hA : CFSG.Open.IsComponentOf A ⊤) : A ≠ ⊥ := by
-  intro h
-  apply liftOf_unique_aux1 hA
-  rw [h]
-  exact Subgroup.commutator_bot_left _
-
 theorem liftOf_unique {T L L' : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : GNSetting X T) (hLs : CFSG.Open.IsComponentOf Ls ⊤) (h : LiftOf T L Ls) (h' : LiftOf T L' Ls) : L = L' := by
   by_contra hne
   have hcomm := isC2_commute_of_ne h.1 h'.1 hne
@@ -230,23 +205,6 @@ theorem liftOf_unique {T L L' : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : 
   rw [Subgroup.map_commutator, hφ, hφ, h.2, h'.2, Subgroup.map_bot] at h1
   exact liftOf_unique_aux1 hLs h1
 
-theorem liftOf_central_ext_aux1 {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {M : Subgroup Q} (hM : M.Normal) : M ≤ Subgroup.center Q ∨ M = ⊤ := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hM.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (M.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · left
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · right
-    have hsup : M ⊔ Subgroup.center Q = ⊤ := by
-      have h2 := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) M
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at h2
-      exact h2.symm
-    have hcomm : commutator Q ≤ M :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 theorem liftOf_central_ext {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : GNSetting X T) (hLs : CFSG.Open.IsComponentOf Ls ⊤) (h : LiftOf T L Ls) : (L ⊓ gnC T).map (QuotientGroup.mk' (CFSG.pCore 2 X)) ≤ (Subgroup.center ↥(barO2 L)).map (barO2 L).subtype ∧ Ls.comap (toStar T) = L ⊔ gnC T := by
   refine ⟨?_, ?_⟩
   · have hMQ : (L ⊓ gnC T).map (QuotientGroup.mk' (CFSG.pCore 2 X)) ≤ barO2 L :=
@@ -257,7 +215,7 @@ theorem liftOf_central_ext {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX 
       rintro n g ⟨b, hb, rfl⟩ ⟨a, ha, rfl⟩
       refine ⟨a * b * a⁻¹, ⟨L.mul_mem (L.mul_mem ha hb.1) (L.inv_mem ha), ?_⟩, by simp⟩
       exact (gnC_normal T).conj_mem b hb.2 a
-    rcases liftOf_central_ext_aux1 h.1.component.2.2 hnormal with hcen | htop
+    rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs h.1.component.2.2 hnormal with hcen | htop
     · intro m hm
       have hmQ : m ∈ barO2 L := hMQ hm
       have hm' : (⟨m, hmQ⟩ : ↥(barO2 L)) ∈
@@ -279,24 +237,10 @@ theorem liftOf_central_ext {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX 
         rw [← h.2, eq_bot_iff]
         rintro _ ⟨a, ha, rfl⟩
         exact (QuotientGroup.eq_one_iff a).2 (hLC ha)
-      exact liftOf_unique_aux2 hLs hLs_bot
+      exact AGLEmbedding.ne_bot_of_component hLs hLs_bot
   · have h2 := Subgroup.comap_map_eq (toStar T) L
     rw [h.2, QuotientGroup.ker_mk'] at h2
     exact h2
-
-theorem liftOf_conj_aux1 {G : Type*} [Group G] {A : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (A : Set G)) : A.map (MulAut.conj y).toMonoidHom = A := by
-  ext z
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hy a).1 ha
-  · intro hz
-    have h1 : y⁻¹ * z * y ∈ A := by
-      have h2 := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (A : Set G)).inv_mem hy) z).1 hz
-      simpa using h2
-    refine ⟨y⁻¹ * z * y, h1, ?_⟩
-    show y * (y⁻¹ * z * y) * y⁻¹ = z
-    group
 
 omit [Finite X] in
 theorem liftOf_conj_aux2 {L : Subgroup X} (σ : X ≃* X) :
@@ -348,7 +292,7 @@ theorem liftOf_conj {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)} (hX : GNSet
       ext a
       simp [MulAut.conj_apply]
     rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, h.2]
-    exact liftOf_conj_aux1 hx
+    exact map_conj_eq_of_mem_normalizer' hx
   exact liftOf_unique hX hLs hL' h
 
 theorem centre_barO2_odd {L : Subgroup X} (hL : IsC2 L) : Odd (Nat.card (Subgroup.center ↥(barO2 L))) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCSteps
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem pCoreOf_L_le614 {T M L V : Subgroup G} (h : Hyp611 G T M L V 4) :
     (h.toHyp5_0_1.sup_le_M).trans h.toHyp5_0_1.normal
   have hS : IsSylowTwoOf T (L ⊔ T) := h.toHyp5_0_1.isSylowTwoOf le_sup_right
   have hSL : IsSylowTwoOf (T ⊓ L) L := A4.isSylowTwoOf_inf_normal hS le_sup_left hLT
-  exact B6.pCoreOf_two_le_of_isSylowTwoOf hSL
+  exact pCoreOf_le_of_isSylowTwoOf hSL
 
 theorem oTwoUpper_hImg614 {K T X : Subgroup G} (hXK : X ≤ K)
     (hsyl : IsSylowTwoOf T (K ⊔ T)) (hTX : T ≤ Subgroup.normalizer (X : Set G))
@@ -28,7 +29,7 @@ theorem oTwoUpper_hImg614 {K T X : Subgroup G} (hXK : X ≤ K)
   have hO : oTwoUpper (X ⊔ (T ⊓ K)) = X := by
     apply le_antisymm
     · exact oTwoUpper_le_of_pow_mem fun x hx =>
-        CFSG.Quasithin.E1.exists_pow_mem_of_mem_sup (hsyl.2.1.to_le inf_le_left)
+        RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup (hsyl.2.1.to_le inf_le_left)
           (inf_le_left.trans hTX) hx
     · exact (le_of_eq hX2).trans (oTwoUpper_mono le_sup_left)
   rw [oTwoUpper_map, A4.oTwoUpper_subgroupOf hH₀K, hO]
@@ -56,7 +57,7 @@ theorem conj_normalizes_TL614 {T M L V : Subgroup G} (h : Hyp611 G T M L V 4)
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have hv' := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) hwm
-    simp only [conjAct_apply614, Subgroup.coe_mul, Subgroup.coe_inv] at hv'
+    simp only [Ch4.G2Ru.conjAct_apply_coe, Subgroup.coe_mul, Subgroup.coe_inv] at hv'
     have key : (w : G)⁻¹ * (m * v * m⁻¹) * (w : G) = v := by
       rw [hmdef, ← hv']
       group
@@ -136,7 +137,7 @@ theorem exists_cartan_three614 (hO2 : L216ModuleFact) (hO4 : L216NormalizerFact)
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have h1 := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) hℓ3
-    simp only [conjAct_apply614, MulAut.one_apply, Subgroup.coe_pow] at h1
+    simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply, Subgroup.coe_pow] at h1
     rw [mul_inv_eq_iff_eq_mul] at h1
     exact h1.symm
   have hℓ3P : (ℓ : G) ^ 3 ∈ pCoreOf 2 L :=

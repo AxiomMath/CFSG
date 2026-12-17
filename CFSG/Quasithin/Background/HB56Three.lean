@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN17Dig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,7 +59,7 @@ theorem digest3_case1 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (h : B
   obtain ⟨hq, ⟨⟨-, hcase⟩, -⟩, -⟩ := h
   have hE : quasithinGenFitting H ≤ H := quasithinGenFitting_le H
   have hper : ⁅quasithinGenFitting H, quasithinGenFitting H⁆ = quasithinGenFitting H :=
-    comp_perfect_of_isQuasisimple hq
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
   have hEc : quasithinGenFitting H ≤ perfectCore H := le_perfectCore_of_perfect hE hper
   have hHE : H ≤ quasithinGenFitting H ⊔ P := by
     rcases hcase with ⟨-, -, hT⟩ | ⟨hGL, -⟩ | ⟨n, hGL, -⟩ | ⟨hGL, -⟩
@@ -105,7 +111,7 @@ theorem digest3_case4 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (hffJ 
     (h : B56Case4 H) : ∃ Z₁ Z₂, Digest3 H P Z₁ Z₂ := by
   obtain ⟨G₁, G₂, t, hJt, hinf, hc, ⟨e₁⟩, hc₂, -, -, -, -, -, ht₁, ht₂, -⟩ := h
   have htK₀ : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) :=
-    InternalSec.mem_normalizer_sup ht₁ ht₂
+    mem_normalizer_sup_of_mem ht₁ ht₂
   have hK₀H : G₁ ⊔ G₂ ≤ H := by rw [hJt]; exact le_sup_left
   have hG₁H : G₁ ≤ H := le_sup_left.trans hK₀H
   have hG₂H : G₂ ≤ H := le_sup_right.trans hK₀H
@@ -115,16 +121,16 @@ theorem digest3_case4 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (hffJ 
     calc H = ffJ H := hffJ
       _ ≤ (G₁ ⊔ G₂) ⊔ P := iSup₂_le fun A hA =>
         le_of_isPGroup_of_normal hP le_sup_right hnormH' hA.1
-          (B6.isPGroup_two_of_isElemAbelian2 hA.2.2.1)
+          (IsElemAbelian2.isPGroup hA.2.2.1)
   have hs₁ : IsSimpleGroup ↥G₁ := by
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact e₁.isSimpleGroup
   have hnp₁ : ¬ (Nat.card ↥G₁).Prime := by
-    rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    rw [Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     norm_num [Nat.factorial]
   obtain ⟨hgood₁, hcen₁⟩ := goodFactor_of_simple (H := H) (P := P) hs₁ hnp₁
   have hq₁ : CFSG.IsQuasisimple ↥G₁ := comp_quasisimple_of_simple hs₁ hnp₁
-  have hperf₁ : ⁅G₁, G₁⁆ = G₁ := comp_perfect_of_isQuasisimple hq₁
+  have hperf₁ : ⁅G₁, G₁⁆ = G₁ := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq₁
   have hG₁core : G₁ ≤ perfectCore H := le_perfectCore_of_perfect hG₁H hperf₁
   have hHN₂ : H ≤ Subgroup.normalizer (G₂ : Set (MulAut V)) := by
     rw [hJt]
@@ -145,17 +151,17 @@ theorem digest3_case4 {H P : Subgroup (MulAut V)} (hP : IsSylowTwoOf P H) (hffJ 
     obtain ⟨hQH, hQn, hQc⟩ := hQ
     have hQK : Q ≤ G₁ ⊔ G₂ := by
       intro q hq
-      obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_iff_of_right_le_normalizer hPN).1 (hH2 (hQH hq))
+      obtain ⟨k, hk, p, hp, hkp⟩ := (mem_sup_of_le_normalizer_he_kz hPN).1 (hH2 (hQH hq))
       obtain ⟨m, hm⟩ := hP.2.1 ⟨p, hp⟩
       have hpm : p ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-      obtain ⟨k', hk', hpow⟩ := pow_mul_mem hk (hPN hp) (2 ^ m)
+      obtain ⟨k', hk', hpow⟩ := exists_pow_eq_mul hk (hPN hp) (2 ^ m)
       have hq2 : q ^ 2 ^ m ∈ G₁ ⊔ G₂ := by
         rw [← hkp, hpow, hpm, mul_one]; exact hk'
       have hq3 : q ^ 3 = 1 := by
         have h1 : (⟨q, hq⟩ : ↥Q) ^ Nat.card ↥Q = 1 := pow_card_eq_one'
         rw [hQc] at h1
         simpa using congrArg Subtype.val h1
-      exact mem_of_pow_mem_of_coprime' (Nat.Coprime.pow_right m (by norm_num : Nat.Coprime 3 2))
+      exact mem_of_pow_mem_of_coprime_GB1 (Nat.Coprime.pow_right m (by norm_num : Nat.Coprime 3 2))
         (by rw [hq3]; exact one_mem _) hq2
     have hQ' : IsNormalThree (G₁ ⊔ G₂) Q :=
       ⟨hQK, fun x hx q hq => hQn x (hK₀H hx) q hq, hQc⟩

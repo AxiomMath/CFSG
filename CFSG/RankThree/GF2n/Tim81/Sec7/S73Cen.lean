@@ -40,8 +40,8 @@ theorem EpsIn.mem_normalizer_conj_of_forall_mk_eq (hE : EpsIn M V h) {t : G}
       calc t * w * t⁻¹ * (t * w * t⁻¹) = t * (w * w) * t⁻¹ := by group
         _ = 1 := by rw [← pow_two, hw2, mul_one, mul_inv_cancel]
     exact hE.mem_conj_of_mul_self_eq_one_of_mem_sup hx hmem hsq
-  exact conjSubgroup_eq_self_iff.mp
-    (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (card_conjSubgroup _ _).symm))
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
+    (Subgroup.eq_of_le_of_card_ge hle (le_of_eq (Stroth80.natCard_conjSubgroup _ _).symm))
 
 theorem EpsIn.conj_le_cenOf_of_inv (hE : EpsIn M V h) {P : Subgroup G}
     (hP : inSubgroup (pCore 2) (barY h (rOf M h)) = barY h P)

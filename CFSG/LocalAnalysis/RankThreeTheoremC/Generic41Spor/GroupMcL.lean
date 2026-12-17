@@ -29,7 +29,7 @@ theorem mcl_data {K : Type} [Group K] (hK : IsMcLType 5 K) :
       Subgroup.center K = ⊥ := by
   obtain ⟨-, ⟨e⟩⟩ := hK
   obtain ⟨eC⟩ := CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
-  exact ⟨⟨e⟩, center_eq_bot_of_mulEquiv_mcl (e.trans eC.symm)⟩
+  exact ⟨⟨e⟩, Sporadic.Recognition.LyonsSims.center_eq_bot_of_equiv_mcl (e.trans eC.symm)⟩
 
 theorem mcl_extra :
     (∀ (K : Type) [Group K] [Finite K], IsMcLType 5 K → SylowIsHeisenberg 5 K) ∧

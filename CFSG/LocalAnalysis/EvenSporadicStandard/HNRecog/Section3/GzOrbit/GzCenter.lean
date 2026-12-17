@@ -8,24 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private lemma centerOf_eq_map_center {C : Type*} [Group C] (Q : Subgroup C) :
-    centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxQ⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxc (g : C) g.2)
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-    rw [← hyx]
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
-
 theorem centerOf_eq_zpowers {G : Type} [Group G] {z : G} (hz2 : orderOf z = 2)
     {Q : Subgroup ↥(Gx z)} [Q.Normal] (hQ : IsExtraspecialPlusByA5WrTwoWith ↥(Gx z) Q) :
     centerOf Q = Subgroup.zpowers (GxSelf z) := by

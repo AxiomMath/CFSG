@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Data
 public import CFSG.Sporadic.J4.BasicFacts
 import Certificates.Kernel.J4Pent.Cover
 public import CFSG.Sporadic.J4.QT2LocX0MainBase
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 

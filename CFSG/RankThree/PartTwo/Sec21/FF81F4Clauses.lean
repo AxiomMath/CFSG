@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81F4L3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -65,7 +66,7 @@ theorem clause_Syl2 [Finite X] (e : ↥Y ≃* F42C) :
   · have e2 : ↥(toC e U) ≃* ↥U :=
       (Subgroup.equivMapOfInjective (toC e U) (ιY e) (ιY_injective e)).trans
         (MulEquiv.subgroupCongr hmap)
-    rw [card_center_congr e2]
+    rw [natCard_center_congr e2]
     exact h1
   · apply le_antisymm
     · intro x hx

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoChars
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -13,23 +16,6 @@ namespace CFSG.StandardType
 namespace ChoiceTwo
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card H ≤ Nat.card (H.map (MulAut.conj g).toMonoidHom) :=
-    (Nat.card_congr (H.equivMapOfInjective _ (MulAut.conj g).injective).toEquiv).le
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => h x hx, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by
-    have h1 : g * y * g⁻¹ = g * x * g⁻¹ := by simpa using hyx
-    simpa using h1
-  rw [← this]
-  exact hy
 
 theorem exists_sgnZ_of_ne_zero : ∀ a a' : ZMod 3, a ≠ 0 → a' ≠ 0 →
     a = sgnZ false a' ∨ a = sgnZ true a' := by
@@ -98,7 +84,7 @@ theorem psi_move_conj (hζ : ζ ^ 3 = 1) (π : Equiv.Perm (Fin F.s)) (η : Fin F
 theorem psi_move_inv_mem_normalizer (hζ : ζ ^ 3 = 1)
     (hBs : ∀ g, g ∈ Bs ↔ ∃ f, ψ (F.tor f) = g) (π : Equiv.Perm (Fin F.s)) (η : Fin F.s → Bool) :
     (ψ (F.move π η))⁻¹ ∈ Subgroup.normalizer (Bs : Set G) := by
-  refine Subgroup.inv_mem _ (mem_normalizer_of_conj_mem fun x hx => ?_)
+  refine Subgroup.inv_mem _ (mem_normalizer_of_forall fun x hx => ?_)
   obtain ⟨f, rfl⟩ := (hBs x).mp hx
   rw [F.psi_move_conj hζ]
   exact (hBs _).mpr ⟨_, rfl⟩
@@ -150,7 +136,7 @@ theorem choice_of_swap (hζo : IsPrimitiveRoot ζ 3) (hψ : Function.Injective �
     refine (F.swap_comm_tor hζ bsw ?_).symm
     rw [moveExp_apply, moveExp_apply, hπ1, hπ2, hε a]
     simp only [hη, Ne.symm h12, ↓reduceIte]
-    rw [sgnZ_sgnZ_xor, bxor_bxor_cancel, sgnZ_false]
+    rw [FrameRoute.sgnZ_xor, bxor_bxor_cancel, sgnZ_false]
   · rw [← map_mul, F.swap_mul_self h12, map_one]
 
 theorem choice_of_zero [Finite K] [CharP K 2] (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)

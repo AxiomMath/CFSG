@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13OneBetaCA
 public import CFSG.Quasithin.Background.Asc81cTenFourA
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,12 +27,6 @@ open CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations (hyperplanes)
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-theorem f4e_commute_zpowers_of {a b : MulAut W} (hab : a * b = b * a) {g : MulAut W}
-    (hg : g ∈ Subgroup.zpowers b) : a * g = g * a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  exact ((show Commute a b from hab).zpow_right k).eq
 
 omit [Finite W] in
 theorem f4e_stable_commSub {A G : Subgroup (MulAut W)} {U : Subgroup W}
@@ -54,33 +49,6 @@ theorem f4e_stable_commSub {A G : Subgroup (MulAut W)} {U : Subgroup W}
   · intro b _ ihb
     rw [map_inv]
     exact (commSub U G).inv_mem ihb
-
-omit [Finite W] in
-theorem f4e_map_conj_eq {E : Subgroup (MulAut W)} {n : MulAut W}
-    (hn : n ∈ normalizer (E : Set (MulAut W))) :
-    E.map (MulAut.conj n).toMonoidHom = E := by
-  refine le_antisymm ?_ ?_
-  · rintro x ⟨y, hy, rfl⟩
-    have h := (Subgroup.mem_normalizer_iff.mp hn y).mp hy
-    simpa [MulAut.conj_apply] using h
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨n⁻¹ * x * n, ?_, ?_⟩
-    · simpa using (Subgroup.mem_normalizer_iff.mp
-        ((normalizer (E : Set (MulAut W))).inv_mem hn) x).mp hx
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-omit [Finite W] in
-theorem f4e_map_hypPart_conj {E D : Subgroup (MulAut W)} {n : MulAut W}
-    (hn : n ∈ normalizer (E : Set (MulAut W))) :
-    (hypPart E D).map n.toMonoidHom = hypPart E (D.map (MulAut.conj n).toMonoidHom) := by
-  have hEimg := f4e_map_conj_eq (E := E) hn
-  have hU : (commSub ⊤ E).map n.toMonoidHom = commSub ⊤ E := by
-    have h := CFSG.Quasithin.Asc81c.commSub_map_conj E n
-    rw [hEimg] at h
-    exact h.symm
-  unfold hypPart
-  rw [Subgroup.map_inf _ _ _ n.injective, hU, ← CFSG.Quasithin.Asc81c.fixV_map_conj D n]
 
 theorem f4e_three_dvd_component (hW : ∀ w : W, w ^ 2 = 1)
     {E : Subgroup (MulAut W)} {M : Subgroup W}
@@ -134,7 +102,7 @@ theorem f4e_three_dvd_component (hW : ∀ w : W, w ^ 2 = 1)
       hEcomm d (hD.1 hd) z' (Subgroup.zpowers_le.mpr hyE hz')
     rw [← MulAut.mul_apply, hcomm, MulAut.mul_apply, hm.2 d hd]
   have hfix : (M ⊓ fixV D) ⊓ fixV (Subgroup.zpowers y) = ⊥ := by
-    rw [inf_assoc, ← w16g_fixV_sup D (Subgroup.zpowers y), hsup, hMfix]
+    rw [inf_assoc, ← RankThree.S4Free.Stell.fixV_sup_eq_inf D (Subgroup.zpowers y), hsup, hMfix]
   have hdvd := dParam_dvd_rk hW Nat.prime_seven (by norm_num) hyord
     (fun m hm => hUy y (Subgroup.mem_zpowers y) m hm) hfix
   have hdp : dParam 7 = 3 := by

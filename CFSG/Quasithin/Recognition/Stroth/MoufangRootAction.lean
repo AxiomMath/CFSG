@@ -460,7 +460,7 @@ theorem meet_one_moufang {t : ZMod (2 * n) → V} (ht : IsPolygonApartment Γ n 
   let l : List ℤ := (intList 1 (n : ℤ)).map Neg.neg
   have hlnd : l.Nodup := by
     dsimp [l]
-    exact (chain_intList_nodup 1 (n : ℤ)).map (fun a b h => neg_inj.mp h)
+    exact (GH74.BNPair.intList_nodup 1 (n : ℤ)).map (fun a b h => neg_inj.mp h)
   obtain ⟨f, hf, hfx⟩ := (chain_mem_chainProd_iff (rootL (D := D) (Γ := Γ) (n := n) t)
     l hlnd x).1 hx
   let g : ℤ → ↥(littleGroup D Γ n) := fun k => f (-k)

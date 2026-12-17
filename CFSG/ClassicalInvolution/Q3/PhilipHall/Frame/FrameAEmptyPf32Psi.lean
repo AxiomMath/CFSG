@@ -308,3 +308,23 @@ theorem frame203Psi_of (hC : Frame203Cent) (hO : Frame203Outer) : Frame203Psi :=
       ((psiK_eq_one_iff K e ⟨v₀, hXN hv₀X⟩).mp h1)
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
+open CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge (FrameCore)
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Asc77.T3CII
+open scoped commutatorElement
+open Out
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] [FrameCore G] {K : Subgroup G} {K' : Subgroup G} {J : Subgroup G} {S : Sylow 2 G} {R : Subgroup G} {R' : Subgroup G} {W : Subgroup G} {V : Subgroup G} {z : G} {t : G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Std20Frame.M_le_kerG (d : Std20Frame K K' J S R R' W V z t) :
+    oddCoreOf (sec20X (CoreAssembly.conjClass K) z K K') ⊔ (K ⊔ K') ≤ kerG K :=
+  sup_le (fun _ hy => oddCoreX_le_kerG d hy)
+    (sup_le (fun _ hy => K_le_kerG d hy) (fun _ hy => K'_le_kerG d hy))
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

@@ -65,12 +65,6 @@ theorem orderOf_proj_m3 : orderOf (proj 3 k (m3 : SpecialLinearGroup (Fin 3) k))
   · rw [Ne, proj_eq_one_iff]
     exact m3_not_mem_scalars
 
-omit [CharP k 2] in
-theorem betaAut_proj {σ : k ≃+* k} (g : SpecialLinearGroup (Fin 3) k) :
-    L34.betaAut σ (proj 3 k g) =
-      proj 3 k (SpecialLinearGroup.map σ.toRingHom (g⁻¹).transpose) := by
-  rw [L34.betaAut, MulAut.mul_apply, dualAut_proj, fieldAut_proj]
-
 theorem betaAut_proj_m3 {σ : k ≃+* k} :
     L34.betaAut σ (proj 3 k (m3 : SpecialLinearGroup (Fin 3) k)) =
       (proj 3 k (m3 : SpecialLinearGroup (Fin 3) k))⁻¹ := by

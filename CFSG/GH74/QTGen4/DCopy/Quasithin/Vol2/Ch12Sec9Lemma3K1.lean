@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma3K1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Final1291
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9List
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -46,8 +47,8 @@ theorem lemma12_9_3K1_of_inputs_F4
     left
     refine eq_of_modO2Image_eq hLK hK₁G₁ (perfect_of_mem_cComp hKc) ?_ heq
     have hP : pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) ≤ T :=
-      pCoreOf_two_le_of_isSylowTwoOf hS
-    exact L1295.oTwoUpper_le_of_normal_sup le_sup_left
+      F53Push.pCoreOf_le_of_sylow hS
+    exact oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer (hP.trans hTL₁)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl

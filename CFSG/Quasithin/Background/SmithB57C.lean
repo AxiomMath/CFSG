@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB57B
 public import CFSG.Quasithin.Background.HSL
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -46,26 +48,9 @@ theorem cs_conj (g y : MulAut V) : cs (g * y * g⁻¹) = (cs y).map g.toMonoidHo
 variable [Finite V]
 
 omit [Finite V] in
-theorem commV_inv_of_comm {L : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ l ∈ L, g * l = l * g) : ∀ w ∈ commV L, g w ∈ commV L := by
-  intro w hw
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, v, rfl⟩ := hx
-    refine Subgroup.subset_closure ⟨l, hl, g v, ?_⟩
-    rw [map_mul, map_inv, ← MulAut.mul_apply, ← hg l hl, MulAut.mul_apply]
-  | one => rw [map_one]; exact Subgroup.one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx => rw [map_inv]; exact Subgroup.inv_mem _ hx
-
-omit [Finite V] in
 theorem rk_cs_conj (g y : MulAut V) : rk (cs (g * y * g⁻¹)) = rk (cs y) := by
   unfold rk
   rw [cs_conj, Subgroup.card_map_of_injective g.injective]
-
-theorem rk_sup_le (H K : Subgroup V) : rk ↥(H ⊔ K) ≤ rk H + rk K := by
-  have := rk_sup_add_rk_inf H K
-  omega
 
 theorem rk_cs_add_le {y : MulAut V} {A : Subgroup (MulAut V)} (hy : y ∈ A) :
     rk (cs y) + rk (fixV A) ≤ rk V := by
@@ -86,20 +71,6 @@ end Helpers
 section Transport
 
 variable {V : Type} [CommGroup V]
-
-theorem charP_two_of_card {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (hF : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have hpp : p.Prime := CharP.char_is_prime F p
-  have : Fact p.Prime := ⟨hpp⟩
-  obtain ⟨k, hk, hpk⟩ := FiniteField.card F p
-  have h1 : p ^ (k : ℕ) = 2 ^ n := by rw [← hpk, hF]
-  have : p ∣ 2 ^ n := by
-    rw [← h1]
-    exact dvd_pow_self p k.pos.ne'
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow this)
-  subst hp2
-  exact hp
 
 theorem card_le_of_elemAbelian_sub {L E : Subgroup (MulAut V)} {F : Type} [Field F] [Fintype F]
     [CharP F 2] (πL : ↥(StatedSL 3 F) ≃* ↥L) (hEL : E ≤ L) (hE : IsElemAbelian2 E) :
@@ -132,10 +103,6 @@ theorem card_le_of_elemAbelian_sub {L E : Subgroup (MulAut V)} {F : Type} [Field
   have := H.card_le_of_elemAbelian_GL3 E₃ hsq hcomm
   rw [hc1, Nat.card_eq_fintype_card (α := F)] at this
   exact this
-
-theorem mem_statedSL_of_det {F : Type} [Field F] {g : GL (Fin 3) F}
-    (h : (g : Matrix (Fin 3) (Fin 3) F).det = 1) : g ∈ StatedSL 3 F :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
 
 end Transport
 
@@ -178,14 +145,14 @@ theorem centralizes_of_rk_le (hV : ∀ v : V, v ^ 2 = 1) (hm : 0 < m)
     (hsz : ∃ l ∈ L, l * s ≠ s * l) (hrk : rk (cs s) ≤ 6 * m) :
     ∀ x ∈ K, ∀ w ∈ commV L, x w = w := by
   let t : ∀ (i j : Fin 3), i ≠ j → MulAut V := fun i j h =>
-    ((πK ⟨tv i j h, mem_statedSL_of_det (det_tv i j h)⟩ : ↥K) : MulAut V)
+    ((πK ⟨tv i j h, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (det_tv i j h)⟩ : ↥K) : MulAut V)
   have htK : ∀ i j h, t i j h ∈ K := fun i j h => (πK _).2
   have ht_mul : ∀ (a b : ↥(StatedSL 3 F')), ((πK (a * b) : ↥K) : MulAut V) =
       (πK a : MulAut V) * (πK b : MulAut V) := fun a b => by rw [map_mul, Subgroup.coe_mul]
   have hsq : ∀ i j h, t i j h * t i j h = 1 := by
     intro i j h
-    have : (⟨tv i j h, mem_statedSL_of_det (det_tv i j h)⟩ : ↥(StatedSL 3 F')) *
-        ⟨tv i j h, mem_statedSL_of_det (det_tv i j h)⟩ = 1 :=
+    have : (⟨tv i j h, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (det_tv i j h)⟩ : ↥(StatedSL 3 F')) *
+        ⟨tv i j h, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (det_tv i j h)⟩ = 1 :=
       Subtype.ext (tv_mul_self i j h)
     show ((πK _ : ↥K) : MulAut V) * (πK _ : MulAut V) = 1
     rw [← ht_mul, this, map_one, Subgroup.coe_one]
@@ -227,7 +194,7 @@ theorem centralizes_of_rk_le (hV : ∀ v : V, v ^ 2 = 1) (hm : 0 < m)
   have h3K₀ : (⟨t 0 2 (by decide), htK 0 2 _⟩ : ↥K) ∈ K₀ := by
     rw [hK₀, Subgroup.mem_subgroupOf]
     exact hfix3
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKq K₀ with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKq K₀ with h | h
   · exfalso
     have hc := Subgroup.mem_center_iff.mp (h h3K₀) ⟨t 2 1 (by decide), htK 2 1 _⟩
     exact hnc (congrArg Subtype.val hc).symm
@@ -276,8 +243,8 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
     (hW0 : ∀ w : V, (∀ a : ↥A, ((φ a : MulAut V)⁻¹ * a) w = w) → ∀ l ∈ L, l w * w⁻¹ ∈ U)
     (hAU : ∃ a : ↥A, φ a ≠ 1) (hnc : ¬ ∀ x ∈ K, ∀ w ∈ commV L, x w = w) : False := by
   have hm0 : 0 < m := hm.pos
-  have : CharP F 2 := charP_two_of_card hF
-  have : CharP F' 2 := charP_two_of_card hF'
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
+  have : CharP F' 2 := SBc17.charP_two_of_card_eq_pow hF'
   obtain ⟨r, hr⟩ := exists_isPrimitivePrimeDivisor (k := 3 * m) (by omega) (by
     obtain ⟨j, hj⟩ := hm
     omega)
@@ -380,8 +347,8 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
     simpa using this
   obtain ⟨g, h, hgd, hhd, hord⟩ := exists_conj_product hF hm0 hr hτ2 hτ1
   set τ' : ↥(StatedSL 3 F) := πL.symm (φ a₀) with hτ'
-  set gS : ↥(StatedSL 3 F) := ⟨g, mem_statedSL_of_det hgd⟩ with hgS
-  set hS : ↥(StatedSL 3 F) := ⟨h, mem_statedSL_of_det hhd⟩ with hhS
+  set gS : ↥(StatedSL 3 F) := ⟨g, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det hgd⟩ with hgS
+  set hS : ↥(StatedSL 3 F) := ⟨h, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det hhd⟩ with hhS
   set y' : ↥(StatedSL 3 F) := τ' * (gS * τ' * gS⁻¹) * (hS * τ' * hS⁻¹) with hy'
   have hy'ord : orderOf y' = r := by
     rw [← Subgroup.orderOf_coe, ← hord]
@@ -398,13 +365,13 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
     rw [hs, Subgroup.orderOf_coe, hsL, MulEquiv.orderOf_eq, hy'ord]
   have hspow : s ^ r = 1 := by rw [← hsord]; exact pow_orderOf_eq_one s
   have hsz : ∃ l ∈ L, l * s ≠ s * l := by
-    refine ⟨(πL ⟨E02, mem_statedSL_of_det (det_tv 0 2 (by decide))⟩ : MulAut V),
+    refine ⟨(πL ⟨E02, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (det_tv 0 2 (by decide))⟩ : MulAut V),
       (πL _).2, ?_⟩
     intro hc
     have hyord : orderOf (y' : GL (Fin 3) F) = r := by rw [Subgroup.orderOf_coe, hy'ord]
     apply not_comm_E02 hF hm0 hr hyord
-    have h1 : πL ⟨E02, mem_statedSL_of_det (det_tv 0 2 (by decide))⟩ * sL =
-        sL * πL ⟨E02, mem_statedSL_of_det (det_tv 0 2 (by decide))⟩ := Subtype.ext hc
+    have h1 : πL ⟨E02, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (det_tv 0 2 (by decide))⟩ * sL =
+        sL * πL ⟨E02, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det (det_tv 0 2 (by decide))⟩ := Subtype.ext hc
     rw [hsL, ← map_mul, ← map_mul] at h1
     have h2 := congrArg Subtype.val (πL.injective h1)
     exact h2.symm
@@ -455,8 +422,8 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
       rw [hx₃]
       exact (cs_mul_le _ _).trans (sup_le_sup_right (cs_mul_le _ _) _)
     have h2 := rk_mono (hcs_le.trans h1)
-    have h3 := rk_sup_le (cs a ⊔ cs (gg * a * gg⁻¹)) (cs (hh * a * hh⁻¹))
-    have h4 := rk_sup_le (cs a) (cs (gg * a * gg⁻¹))
+    have h3 := LocalAnalysis.WeakClosure81.w107t_rk_sup_le (cs a ⊔ cs (gg * a * gg⁻¹)) (cs (hh * a * hh⁻¹))
+    have h4 := LocalAnalysis.WeakClosure81.w107t_rk_sup_le (cs a) (cs (gg * a * gg⁻¹))
     rw [rk_cs_conj] at h3 h4
     omega
   have hrk_a : rk (cs a) + rk (fixV A) ≤ rk V := rk_cs_add_le a₀.2
@@ -497,7 +464,7 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
       rw [hK₁, Subgroup.mem_subgroupOf]
       intro w hw
       exact hle hw b hbB
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hKq K₁ with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKq K₁ with h | h
     ·
       have hbc := Subgroup.mem_center_iff.mp (h hbK₁)
       set z : GL (Fin 3) F' := (πK.symm ⟨b, hBK hbB⟩).1 with hz
@@ -513,7 +480,7 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
         have := congrArg (fun x => ((πK x : ↥K) : MulAut V)) h1
         simpa using this
       · intro g hg
-        have h1 := hbc (πK ⟨g, mem_statedSL_of_det hg⟩)
+        have h1 := hbc (πK ⟨g, HardMathSupport.Solomon.Coordinator.mem_statedSL_of_det hg⟩)
         have h2 := congrArg (fun x => ((πK.symm x : ↥(StatedSL 3 F')) : GL (Fin 3) F')) h1
         simpa [hz] using h2
     · apply hnc
@@ -548,7 +515,7 @@ theorem counting_false (hV : ∀ v : V, v ^ 2 = 1) {L K A : Subgroup (MulAut V)}
     have hp1 : p ≠ 1 := fun h => ha₀ (Subtype.ext h)
     have hUA : U ⊓ fixV A ≤ U ⊓ fixV (Subgroup.zpowers p) := by
       rintro u ⟨hu, huA⟩
-      refine ⟨hu, mem_fixV_zpowers.mpr ?_⟩
+      refine ⟨hu, mem_fixV_zpowers_iff_apply.mpr ?_⟩
       rw [← hφU a₀ u hu]
       exact huA _ a₀.2
     have h1 : rk ↥(U ⊓ fixV A) ≤ rk ↥(U ⊓ fixV (Subgroup.zpowers p)) := rk_mono hUA

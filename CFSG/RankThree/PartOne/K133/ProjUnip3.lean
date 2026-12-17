@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.K133.PerfectUnip
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.RankThree.PartOne.KF.ClsLift
 public import CFSG.RankThree.SubgroupLists.CentralThreeLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.RankThree.PartOne.K133
 
 open CFSG.Assembly.LowTwoRank Matrix Module
 open scoped commutatorElement
-
-theorem isPerfect_of_simple_nonabelian {H : Type*} [Group H] [IsSimpleGroup H]
-    (hne : ∃ a b : H, a * b ≠ b * a) : Group.IsPerfect H := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hne
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator H := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-      (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 this
-  · exact h
 
 theorem scalar_eq_smul_one' {n : Type*} [Fintype n] [DecidableEq n] {K : Type*} [Field K] (r : K) :
     (Matrix.scalar n r : Matrix n n K) = r • (1 : Matrix n n K) := by
@@ -122,7 +111,7 @@ theorem statedProj_three_no_config {K : Type} [Field K] [Finite K] {p : ℕ} [Fa
     rw [StatedScalars, ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hz'
     exact Subtype.ext (Subgroup.mem_center_iff.1 hz' (m : GL (Fin 3) K))
   let mk : M →* StatedProj M := QuotientGroup.mk' Z
-  have hKperf : Group.IsPerfect Kb := isPerfect_of_simple_nonabelian hKn
+  have hKperf : Group.IsPerfect Kb := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hKn
   set P₀ : Subgroup M := ⁅Kb.comap mk, Kb.comap mk⁆ with hP₀
   have hP₀perf : Group.IsPerfect P₀ := CFSG.RankThree.SubgroupLists.isPerfect_commutator_comap hZc Kb
   have hP₀map : P₀.map mk = Kb := CFSG.RankThree.SubgroupLists.map_commutator_comap Kb

@@ -89,7 +89,7 @@ theorem isPGroup_quot_of_central {P : Subgroup G} [P.Normal] (hP : IsPGroup 2 P)
   have hZp : IsPGroup 2 ↥(P.subgroupOf H) := hP.comap_subtype
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.mp hZp)
   have hZcard : Nat.card ↥(P.subgroupOf H) = 2 ^ (Nat.card ↥H).factorization 2 := by
-    rw [← hcardH, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hcardH, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hrange_odd)
         (even_iff_two_dvd.mpr h2)), add_zero, ha, Nat.Prime.factorization_pow Nat.prime_two]
     simp

@@ -206,7 +206,7 @@ theorem Hyp.s56_J_conj_S (h49 : d.Thm49Statement) (hd : d.Hyp) {z₁ : G}
     (hj : j ∈ d.s56J) {s : G} (hs : s ∈ d.E ⊔ zpowers z₁) : j * s * j⁻¹ ∈ d.E ⊔ zpowers z₁ := by
   have hcen : ∀ e ∈ d.E, z₁ * e = e * z₁ := fun e he => (((s56_mem_Q2_iff).1 hz₁).2 e he).symm
   have hES : d.E ≤ d.E ⊔ zpowers z₁ := le_sup_left
-  have hz₁S : z₁ ∈ d.E ⊔ zpowers z₁ := mem_sup_right (mem_zpowers _)
+  have hz₁S : z₁ ∈ d.E ⊔ zpowers z₁ := Subgroup.mem_sup_right (mem_zpowers _)
   have hjE : ∀ e ∈ d.E, j * e * j⁻¹ ∈ d.E := fun e he =>
     (mem_normalizer_iff.1 (hd.s56_ME (hd.s56_J_le_M hj)) e).1 he
   rcases s56y_mem_sup_zpowers (A := d.E) hcen hz₁sq hs with h | ⟨e, he, rfl⟩
@@ -226,7 +226,7 @@ theorem Hyp.s56_J_comm_Q2_mem (h49 : d.Thm49Statement) (hd : d.Hyp) {z₁ : G}
   have hz₁sq := hd.s56_Q2_sq_mem_E_all h49 z₁ hz₁
   set S : Subgroup G := d.E ⊔ zpowers z₁ with hS
   have hES : d.E ≤ S := le_sup_left
-  have hz₁S : z₁ ∈ S := mem_sup_right (mem_zpowers _)
+  have hz₁S : z₁ ∈ S := Subgroup.mem_sup_right (mem_zpowers _)
   have hSmem : ∀ s ∈ S, s ∈ d.E ∨ ∃ e ∈ d.E, s = z₁ * e := fun s hs =>
     s56y_mem_sup_zpowers (A := d.E) hcen hz₁sq hs
   have hJS : ∀ j ∈ d.s56J, ∀ s ∈ S, j * s * j⁻¹ ∈ S := fun j hj s hs =>

@@ -9,6 +9,7 @@ import CFSG.Quasithin.Vol2.Ch11SKFIto
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.HardMathSupport.Foote.E27.LieTwo.SylowNormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,25 +55,6 @@ private theorem exists_isPGroup_two_ne_bot_of_isComponent {Q : Type*} [Group Q] 
   · intro h
     refine P.ne_bot_of_dvd_card h2 ?_
     exact Subgroup.map_injective Y.subtype_injective (by rw [h, Subgroup.map_bot])
-
-private theorem exists_pow_three_mem_center_of_normal {P : Type*} [Group P] [Finite P]
-    (hP : IsPGroup 3 P) {V : Subgroup P} [V.Normal] (hV : V ≠ ⊥) :
-    ∃ w ∈ V, w ≠ 1 ∧ w ^ 3 = 1 ∧ w ∈ Subgroup.center P := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have h1 : V ⊓ Subgroup.center P ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hV
-  have : Nontrivial ↥(V ⊓ Subgroup.center P) := (Subgroup.nontrivial_iff_ne_bot _).mpr h1
-  obtain ⟨n, hn, hcard⟩ :=
-    (hP.to_subgroup (V ⊓ Subgroup.center P)).nontrivial_iff_card.mp inferInstance
-  have h3 : 3 ∣ Nat.card ↥(V ⊓ Subgroup.center P) := hcard ▸ dvd_pow_self 3 hn.ne'
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  refine ⟨(x : P), x.2.1, ?_, ?_, x.2.2⟩
-  · intro h
-    have hx1 : x = 1 := Subtype.ext h
-    rw [hx1, orderOf_one] at hx
-    omega
-  · have := pow_orderOf_eq_one x
-    rw [hx] at this
-    simpa using congrArg Subtype.val this
 
 private theorem exists_pow_three_commute_of_le_normalizer {G : Type*} [Group G] [Finite G]
     {V A : Subgroup G} (hV3 : 3 ∣ Nat.card V) (hA : IsPGroup 3 A)

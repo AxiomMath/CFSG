@@ -23,7 +23,7 @@ theorem iform_d6HighRoot_single_check : ∀ j : Fin (Tag.rank .E7),
   decide +kernel
 
 theorem iform_d6HighRoot (v : Fin (Tag.rank .E7) → ℤ) : iform d6HighRoot v = v 5 - v 0 := by
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   simp only [iform_d6HighRoot_single_check, mul_sub, mul_ite, mul_one, mul_zero,
     Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
@@ -168,9 +168,6 @@ theorem d4EmbedE7_single_check :
     ∀ i : Fin 4, d4EmbedE7 (Pi.single i 1) = Pi.single (d4NodeE7 i) 1 := by
   decide
 
-theorem d4EmbedE7_single (i : Fin 4) : d4EmbedE7 (Pi.single i 1) = Pi.single (d4NodeE7 i) 1 :=
-  d4EmbedE7_single_check i
-
 theorem cartan_E7_d4NodeE7_check : ∀ p : Fin 4 × Fin 4,
     Tag.cartan .E7 (d4NodeE7 p.1) (d4NodeE7 p.2) = cartanD 4 p.1 p.2 := by
   decide
@@ -190,7 +187,7 @@ theorem sum_cartan_E7_mul_d4EmbedE7 (i : Fin 4) (v : Fin 4 → ℤ) :
 
 theorem d4EmbedE7_reflection (i : Fin 4) (v : Fin 4 → ℤ) :
     d4EmbedE7 (reflection (cartanD 4) i v) = reflect .E7 (d4NodeE7 i) (d4EmbedE7 v) := by
-  rw [reflection_apply, reflect, d4EmbedE7_sub, d4EmbedE7_smul, d4EmbedE7_single,
+  rw [reflection_apply, reflect, d4EmbedE7_sub, d4EmbedE7_smul, CFSG.SeitzReduction.E7Pilot.d4EmbedE7_single_check,
     sum_cartan_E7_mul_d4EmbedE7]
 
 theorem isRoot_d4EmbedE7 {v : Fin 4 → ℤ} (hv : v ∈ roots (isFiniteType_cartanD 4) ∅) :
@@ -200,7 +197,7 @@ theorem isRoot_d4EmbedE7 {v : Fin 4 → ℤ} (hv : v ∈ roots (isFiniteType_car
       (coxeterMatrix (isFiniteType_cartanD 4)).toCoxeterSystem.wordProd_surjective w
     induction ω with
     | nil =>
-      rw [CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self, d4EmbedE7_single]
+      rw [CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self, CFSG.SeitzReduction.E7Pilot.d4EmbedE7_single_check]
       exact IsRoot.basis _
     | cons j ω ih =>
       rw [CoxeterSystem.wordProd_cons, weylAction_mul_apply, weylAction_simple,
@@ -238,7 +235,7 @@ theorem add_self_not_mem_rootsD4_E7
 
 theorem iform_single_six (γ : Fin (Tag.rank .E7) → ℤ) :
     iform (Pi.single 6 1) γ = 2 * γ 6 - γ 5 := by
-  rw [F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   have h : ∀ j : Fin (Tag.rank .E7), iform (Pi.single 6 1 : Fin (Tag.rank .E7) → ℤ)
       (Pi.single j 1) = (if j = 6 then 2 else 0) - (if j = 5 then 1 else 0) := by
     decide +kernel

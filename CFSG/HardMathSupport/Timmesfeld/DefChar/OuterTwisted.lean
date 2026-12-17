@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -167,7 +168,7 @@ theorem defCharOuterRankFamTwistedE6 : DefCharOuterRankFam .twistedE6 := by
   have e : S ≃* graphFixedRootGroup TwistTag.E6 K σ.toRingHom :=
     e0.trans (eB.symm.trans eC)
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hpK : ¬ q.p ∣ Nat.card K - 1 := by
     intro h
     have h1 : q.p ∣ Nat.card K := by

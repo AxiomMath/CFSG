@@ -266,3 +266,23 @@ theorem ncard_blockLine_le (h89 : PartThree.Lemma8_9) (h113 : PartThree.Theorem1
   rwa [ncard_blockLine_eq hC hβ.1 hγDβ hδ] at hle
 
 end CFSG.OddTranspositions.PartFour
+
+end
+
+namespace CFSG.OddTranspositions.PartThree
+open CFSG.OddTranspositions.PartFour
+variable {G : Type} [Group G] {D : Set G}
+
+public theorem self_mem_lineMem {D : Set G} {v w : G} (hv : v ∈ D) : v ∈ lineMem D v w :=
+  mem_lineMem.mpr ⟨hv, fun _ hy => hy.1⟩
+
+end CFSG.OddTranspositions.PartThree
+
+namespace CFSG.OddTranspositions.PartThree
+open CFSG.OddTranspositions.PartFour
+variable {G : Type} [Group G] {D : Set G}
+
+public theorem right_mem_lineMem {D : Set G} {v w : G} (hw : w ∈ D) : w ∈ lineMem D v w :=
+  mem_lineMem.mpr ⟨hw, fun _ hy => hy.2⟩
+
+end CFSG.OddTranspositions.PartThree

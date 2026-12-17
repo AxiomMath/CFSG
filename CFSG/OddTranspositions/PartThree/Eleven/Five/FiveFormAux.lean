@@ -14,11 +14,6 @@ theorem fiveForm_add_right (n : ℕ) (ε : Bool) (x y z : Fin (n + 1) → ZMod 5
   simp only [fiveForm, Pi.add_apply, mul_add, Finset.sum_add_distrib]
   ring
 
-theorem fiveForm_neg_right (n : ℕ) (ε : Bool) (x y : Fin (n + 1) → ZMod 5) :
-    fiveForm n ε x (-y) = -fiveForm n ε x y := by
-  simp only [fiveForm, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-  ring
-
 theorem fiveForm_neg_left (n : ℕ) (ε : Bool) (x y : Fin (n + 1) → ZMod 5) :
     fiveForm n ε (-x) y = -fiveForm n ε x y := by
   simp only [fiveForm, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
@@ -26,11 +21,11 @@ theorem fiveForm_neg_left (n : ℕ) (ε : Bool) (x y : Fin (n + 1) → ZMod 5) :
 
 theorem fiveForm_sub_left (n : ℕ) (ε : Bool) (x y z : Fin (n + 1) → ZMod 5) :
     fiveForm n ε (x - y) z = fiveForm n ε x z - fiveForm n ε y z := by
-  rw [sub_eq_add_neg, fiveForm_add_left, fiveForm_neg_left, sub_eq_add_neg]
+  rw [sub_eq_add_neg, fiveForm_add_left', fiveForm_neg_left, sub_eq_add_neg]
 
 theorem fiveForm_sub_right (n : ℕ) (ε : Bool) (x y z : Fin (n + 1) → ZMod 5) :
     fiveForm n ε x (y - z) = fiveForm n ε x y - fiveForm n ε x z := by
-  rw [sub_eq_add_neg, fiveForm_add_right, fiveForm_neg_right, sub_eq_add_neg]
+  rw [sub_eq_add_neg, fiveForm_add_right, fiveForm_neg_right', sub_eq_add_neg]
 
 theorem fiveForm_smul_right (n : ℕ) (ε : Bool) (c : ZMod 5)
     (x y : Fin (n + 1) → ZMod 5) :
@@ -56,5 +51,31 @@ theorem zmod5_two_mul_eq_zero {a : ZMod 5} (h : (2 : ZMod 5) * a = 0) : a = 0 :=
   exact h' a h
 
 end FiveAux
+
+end CFSG.OddTranspositions.PartThree
+
+end
+
+namespace CFSG.OddTranspositions.PartThree
+open FiveAux
+
+public lemma fiveQ_sub (x y : V5) :
+    fiveForm 4 true (x - y) (x - y) =
+      fiveForm 4 true x x - 2 * fiveForm 4 true x y + fiveForm 4 true y y := by
+  rw [fiveForm_sub_left, fiveForm_sub_right, fiveForm_sub_right,
+    fiveForm_comm 4 true y x]
+  ring
+
+end CFSG.OddTranspositions.PartThree
+
+namespace CFSG.OddTranspositions.PartThree
+open FiveAux
+
+public lemma fiveQ_add (x y : V5) :
+    fiveForm 4 true (x + y) (x + y) =
+      fiveForm 4 true x x + 2 * fiveForm 4 true x y + fiveForm 4 true y y := by
+  rw [fiveForm_add_left', fiveForm_add_right, fiveForm_add_right,
+    fiveForm_comm 4 true y x]
+  ring
 
 end CFSG.OddTranspositions.PartThree

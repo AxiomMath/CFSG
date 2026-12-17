@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.OuterFiveFixed
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -69,27 +73,6 @@ theorem exists_conj_mem_normalizer_of_pow [Finite G] {M P : Subgroup G} (hPM : P
     show (m⁻¹ * q * m : G) * y * (m⁻¹ * q * m)⁻¹ = _
     rfl
   · rw [Subgroup.card_map_of_injective (MulAut.conj _).injective]
-
-theorem card_inf_centralizer_conj {M : Subgroup G} {c : G} (hc : c ∈ M) (g : G) :
-    Nat.card (M ⊓ Subgroup.centralizer ({c * g * c⁻¹} : Set G) : Subgroup G) =
-      Nat.card (M ⊓ Subgroup.centralizer ({g} : Set G) : Subgroup G) := by
-  have h : (M ⊓ Subgroup.centralizer ({g} : Set G)).map (MulAut.conj c).toMonoidHom =
-      M ⊓ Subgroup.centralizer ({c * g * c⁻¹} : Set G) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-      MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, ⟨hyM, hyg⟩, rfl⟩
-      refine ⟨M.mul_mem (M.mul_mem hc hyM) (M.inv_mem hc), ?_⟩
-      calc c * y * c⁻¹ * (c * g * c⁻¹) = c * (y * g) * c⁻¹ := by group
-        _ = c * (g * y) * c⁻¹ := by rw [hyg]
-        _ = c * g * c⁻¹ * (c * y * c⁻¹) := by group
-    · rintro ⟨hxM, hxg⟩
-      refine ⟨c⁻¹ * x * c, ⟨M.mul_mem (M.mul_mem (M.inv_mem hc) hxM) hc, ?_⟩, by group⟩
-      calc c⁻¹ * x * c * g = c⁻¹ * (x * (c * g * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * g * c⁻¹) * x) * c := by rw [hxg]
-        _ = g * (c⁻¹ * x * c) := by group
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj c).injective]
 
 theorem card_modEq_card_inf_centralizer [Finite G] {S : Subgroup G} {q : G}
     (hqS : q ∈ Subgroup.normalizer (S : Set G)) {k : ℕ} (hq : q ^ (5 ^ k) = 1) :
@@ -201,7 +184,7 @@ theorem mem_of_mul_pow_eq_one [Finite G] {K M : Subgroup G} (hPM : P ≤ M) (hMK
     apply hidx
     rw [← Subgroup.relIndex_mul_relIndex P NM M hPNM inf_le_left]
     exact Dvd.dvd.mul_right h _
-  exact mem_of_pow_mem_of_coprime hcop hn5 hnr
+  exact mem_of_pow_mem_of_pow_mem hcop hn5 hnr
 
 end OuterFiveData
 
@@ -319,7 +302,7 @@ theorem exists_card_modEq_of_sylow [Finite G] {K M : Subgroup G}
   have hqq' : q = m₁ * q' * m₁⁻¹ := by rw [hq']; group
   have hcardq : Nat.card (M ⊓ Subgroup.centralizer ({q} : Set G) : Subgroup G) =
       Nat.card (M ⊓ Subgroup.centralizer ({q'} : Set G) : Subgroup G) := by
-    rw [hqq', card_inf_centralizer_conj hm₁]
+    rw [hqq', ru_card_inf_centralizer_conj hm₁]
   rw [hcardq] at hSq
   set n := q' * φ⁻¹ with hn
   have hnM : n ∈ M := conj_inv_mul_mem hφM hm₁ hqM
@@ -327,7 +310,7 @@ theorem exists_card_modEq_of_sylow [Finite G] {K M : Subgroup G}
     Subgroup.mul_mem _ hq'P (Subgroup.inv_mem _ D.mem_normalizer)
   have hq'k : (n * φ) ^ (5 ^ k) = 1 := by
     have : n * φ = q' := by rw [hn]; group
-    rw [this, hq', inv_conj_pow, hqk]
+    rw [this, hq', Wreathed.BrauerWong.inv_conj_pow, hqk]
     group
   have hnmem : n ∈ P := D.mem_of_mul_pow_eq_one hPM hMK hφK hCZ hidx hnM hnP hq'k
   set y := φ⁻¹ * n * φ with hy
@@ -341,7 +324,7 @@ theorem exists_card_modEq_of_sylow [Finite G] {K M : Subgroup G}
     have hcard' : Nat.card (M ⊓ Subgroup.centralizer ({q'} : Set G) : Subgroup G) =
         Nat.card (M ⊓ Subgroup.centralizer ({φ} : Set G) : Subgroup G) := by
       have : q' = p₀⁻¹ * φ * p₀⁻¹⁻¹ := by rw [inv_inv]; exact hq'φ
-      rw [this, card_inf_centralizer_conj (M.inv_mem (hPM hp₀))]
+      rw [this, ru_card_inf_centralizer_conj (M.inv_mem (hPM hp₀))]
     rw [← hcard']
     exact hSq
   ·

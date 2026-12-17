@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.F918U2
 public import CFSG.Quasithin.Background.F918U6
 public import CFSG.Quasithin.Background.F918U7
 public import CFSG.Quasithin.Background.F918U8
+import CFSG.Shared.Quasithin.Background.F918U1
 
 public section
 
@@ -20,49 +21,16 @@ open scoped Matrix
 
 attribute [local irreducible] D35Chk.invMask D35Chk.cmTab D35Chk.fxTab D35Chk.fdTab D35Chk.nbTab D35Chk.full
 
-private theorem isSub_land {a b : ℕ} (ha : D35Chk.IsSub a) (hb : D35Chk.IsSub b) :
-    D35Chk.IsSub (a &&& b) := by
-  refine ⟨Nat.and_lt_two_pow a hb.1, fun c d hc hd => ?_⟩
-  rw [Nat.testBit_and, Bool.and_eq_true] at hc hd ⊢
-  exact ⟨ha.2 c d hc.1 hd.1, hb.2 c d hc.2 hd.2⟩
-
-private theorem testBit_full (c : ℕ) : D35Chk.full.testBit c = decide (c < 1024) := by
-  unfold D35Chk.full
-  simp only [Nat.sub_eq, Nat.pow_eq]
-  exact Nat.testBit_two_pow_sub_one 1024 c
-
 private theorem isSub_full : D35Chk.IsSub D35Chk.full ∧ D35Chk.full.testBit 0 = true := by
   refine ⟨⟨?_, fun c d hc hd => ?_⟩, ?_⟩
   · unfold D35Chk.full
     simp only [Nat.sub_eq, Nat.pow_eq]
     exact Nat.sub_lt (Nat.two_pow_pos _) Nat.one_pos
-  · rw [testBit_full] at hc hd ⊢
+  · rw [D35Chk.testBit_full] at hc hd ⊢
     simp only [decide_eq_true_eq] at hc hd ⊢
     exact Nat.xor_lt_two_pow (n := 10) hc hd
-  · rw [testBit_full]
+  · rw [D35Chk.testBit_full]
     decide
-
-private theorem card_le_pivot {α : Type*} [Finite α] {S : ℕ} (hS : D35Chk.IsSub S)
-    (h0 : S.testBit 0 = true) (f : α → ℕ) (hf : Function.Injective f)
-    (hmem : ∀ a, S.testBit (f a) = true) : Nat.card α ≤ 2 ^ D35Chk.pivotDim S := by
-  have hlt : ∀ a, f a < 1024 := by
-    intro a
-    by_contra hge
-    have hge := Nat.le_of_not_lt hge
-    have hS' : S < 2 ^ f a :=
-      lt_of_lt_of_le hS.1 (Nat.pow_le_pow_right Nat.two_pos hge)
-    have := Nat.testBit_lt_two_pow hS'
-    rw [hmem a] at this
-    exact Bool.noConfusion this
-  have hcard := D35Chk.card_filter_eq_two_pow_pivotDim hS h0
-  let g : α → ((Finset.range 1024).filter fun c => S.testBit c = true) :=
-    fun a => ⟨f a, by simp [hlt a, hmem a]⟩
-  have hg : Function.Injective g := fun a b h => hf (congrArg Subtype.val h)
-  calc Nat.card α ≤ Nat.card ((Finset.range 1024).filter fun c => S.testBit c = true) :=
-        Nat.card_le_card_of_injective g hg
-    _ = ((Finset.range 1024).filter fun c => S.testBit c = true).card := by
-        rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-    _ = 2 ^ D35Chk.pivotDim S := hcard
 
 private structure Corr (E F : Subgroup ↥(StatedSL 5 (ZMod 2))) (nd : D35Chk.Node) : Prop where
   reach : D35Chk.Reach nd
@@ -78,15 +46,6 @@ private structure Corr (E F : Subgroup ↥(StatedSL 5 (ZMod 2))) (nd : D35Chk.No
   subD : D35Chk.IsSub nd.FD ∧ nd.FD.testBit 0 = true
   cand : ∀ x ∈ E, x ∉ F → (∀ y ∈ F, codeOf x ≤ codeOf (x * y)) → nd.M.testBit (codeOf x) = true
 
-private theorem exists_min_code {S : Set ↥(StatedSL 5 (ZMod 2))} (hS : S.Nonempty) :
-    ∃ g ∈ S, ∀ y ∈ S, codeOf g ≤ codeOf y := by
-  classical
-  have h : ∃ n, ∃ x ∈ S, codeOf x = n := ⟨_, hS.some, hS.some_mem, rfl⟩
-  obtain ⟨x, hx, hxn⟩ := Nat.find_spec h
-  refine ⟨x, hx, fun y hy => ?_⟩
-  rw [hxn]
-  exact Nat.find_min' h ⟨y, hy, rfl⟩
-
 private theorem corr_root {E : Subgroup ↥(StatedSL 5 (ZMod 2))} (hEU : E ≤ unitri5)
     (hsq : ∀ a ∈ E, a * a = 1) : Corr E ⊥ D35Chk.root where
   reach := Relation.ReflTransGen.refl
@@ -97,11 +56,11 @@ private theorem corr_root {E : Subgroup ↥(StatedSL 5 (ZMod 2))} (hEU : E ≤ u
     rfl
   fs := fun B _ => by
     show D35Chk.full.testBit _ = true
-    rw [testBit_full]
+    rw [D35Chk.testBit_full]
     simpa using codeOfMat_lt _
   fd := fun B _ => by
     show D35Chk.full.testBit _ = true
-    rw [testBit_full]
+    rw [D35Chk.testBit_full]
     simpa using codeOfMat_lt _
   subS := isSub_full
   subD := isSub_full

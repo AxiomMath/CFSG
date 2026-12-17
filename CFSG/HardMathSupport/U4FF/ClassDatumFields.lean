@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.U4FF.ClassDatumBruhat
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.CoverLift
 public import CFSG.HardMathSupport.U4FF.ClassUminusB
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -134,7 +135,7 @@ theorem exists_y0 (hK : Nat.card K = (2 ^ n) ^ 2) {y : G4 K n} (hy : y ∈ Jconj
     ext a b
     rw [gm_entry_via_J, ht, gm_y0 hK]
     fin_cases a <;> fin_cases b <;>
-      simp [x0Mat, y0Mat, rev1, rev2, rev3, pow_pow_of_card hK]
+      simp [x0Mat, y0Mat, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3, pow_pow_of_card hK]
   have hw0 : t ^ 2 ^ n ≠ 0 := by
     intro h0
     apply hy1
@@ -149,7 +150,7 @@ theorem exists_y1 (hK : Nat.card K = (2 ^ n) ^ 2) {y : G4 K n} (hy : y ∈ Jconj
     apply eq_of_gm_eq
     ext a b
     rw [gm_entry_via_J, ht, gm_y1 hK]
-    fin_cases a <;> fin_cases b <;> simp [x1Mat, y1Mat, rev1, rev2, rev3]
+    fin_cases a <;> fin_cases b <;> simp [x1Mat, y1Mat, CFSG.fin4_rev1, CFSG.fin4_rev2, CFSG.fin4_rev3]
   have hw0 : (⟨t, htq⟩ : Fq K n) ≠ 0 := by
     intro h0
     apply hy1

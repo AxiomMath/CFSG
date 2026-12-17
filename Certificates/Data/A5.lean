@@ -226,3 +226,23 @@ end GorensteinWalter
 end
 
 end CFSG
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem kdamb_perm5 : ∀ σ : Equiv.Perm (Fin 5), σ ^ 15 = 1 → σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
+  decide +kernel
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19
+
+public theorem fin5_facts :
+    (finRotate 5) ^ 5 = 1 ∧ Equiv.Perm.sign (finRotate 5) = 1 ∧
+      Equiv.Perm.sign (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 0 2) = 1 ∧
+      finRotate 5 * (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 0 2) ≠
+        (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 0 2) * finRotate 5 := by
+  decide
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.RawSchOSound
 public import Certificates.Data.Kernel.Spor.RawSchW
 import all CFSG.Certificates.Kernel.Spor.RawSch3GSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,12 +32,12 @@ theorem stw_facts {n w kS T TJ : Nat} {S SI : Nat → Nat} (hn24 : n < 16777216)
     rcases Nat.eq_or_lt_of_le h1 with rfl | hlt
     · obtain ⟨g, hg, hm⟩ := wv_facts hn24 hw hp wd h1'
       have hjT : j < stCnt T := by
-        rw [shr_eq] at h2
+        rw [sh_div] at h2
         exact Nat.lt_of_lt_of_le h2 (Nat.div_le_self _ _)
       have hg' : PRep n w (letterK S SI kS (stAt T j)) g := by
         rw [Nat.eq_of_beq_eq_true h2']
         exact hg
-      rw [prep_unique (prep_lp hp (hT j hjT)) hg']
+      rw [Suz27216.suzPrep_eq (prep_lp hp (hT j hjT)) hg']
       exact hm
     · exact stw_facts hn24 hw hp hT W (Nat.succ j) h3' j' hlt h2
 
@@ -49,13 +50,13 @@ theorem steps_mem_stw {n w kS T TJ TS : Nat} {S SI : Nat → Nat} {WS : List (Li
   have hsub : LJ n w S kS TJ ⊆ LT n w S kS TS := by
     rintro g ⟨a, ha, -, rfl⟩
     have ha' : a < stCnt TJ := by
-      rw [shr_eq] at ha
+      rw [sh_div] at ha
       exact Nat.lt_of_lt_of_le ha (Nat.div_le_self _ _)
     exact inc_sub (n := n) (w := w) (kS := kS) (S := S) hJ ⟨a, ha', rfl⟩
   have hT := letter_lt hinv
   obtain ⟨q, hq, hf⟩ := invTab_facts hinv
   have hq' : Nat.shiftRight (stCnt T) (nat_lit 1) = q := by
-    rw [shr_eq, hq, Nat.pow_one]
+    rw [sh_div, hq, Nat.pow_one]
     omega
   have hF : ∀ j' < q, lp n w S kS (stAt T j') ∈ Submonoid.closure (LT n w S kS TS) :=
     fun j' hj' => Submonoid.closure_mono hsub

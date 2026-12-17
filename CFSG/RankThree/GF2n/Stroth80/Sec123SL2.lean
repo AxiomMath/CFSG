@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec123SL2Coord
 public import CFSG.RankThree.GF2n.Stroth80.Sec123Fpf
 public import CFSG.RankThree.GF2n.Stroth80.Satz5Stroth
 public import CFSG.RankThree.GF2n.Stroth80.Sec11Ebar
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -443,14 +444,6 @@ namespace ActionData
 
 variable {hc : Ctx M Q Z B} (D : ActionData hc M₀)
 
-theorem Lgen_le_H0 (hc : Ctx M Q Z B) : Lgen M (LB M Q B) ≤ H0 M Z := by
-  refine iSup₂_le fun m hm x hx => ?_
-  rw [mem_conjSubgroup] at hx
-  have h1 : (m : G)⁻¹ * x * m ∈ H0 M Z := hc.LB_le_H0' hx
-  have h2 := hc.conj_mem_H0 hm h1
-  have e : (m : G) * ((m : G)⁻¹ * x * (m : G)) * (m : G)⁻¹ = x := by group
-  rwa [e] at h2
-
 omit [Finite K] [CharP K 2] in
 theorem eq_bot_of_normal_pGroup (R : Subgroup (M₀.E ≃ₗ[K] M₀.E))
     (hRS : R ≤ D.img (Lgen M (LB M Q B)))
@@ -462,7 +455,7 @@ theorem eq_bot_of_normal_pGroup (R : Subgroup (M₀.E ≃ₗ[K] M₀.E))
   have hLgH0 : Lg ≤ H0 M Z := Lgen_le_H0 hc
   have hLgM : Lg ≤ M := Lgen_le hc.LB_le_M
   have hLgn : ∀ m ∈ M, conjSubgroup m Lg = Lg := fun m hm =>
-    conjSubgroup_eq_self_iff.mpr (Lgen_normalizes M _ hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Lgen_normalizes M _ hm)
   have hSinv : ∀ m : ↥M, S.map (D.C m).toMonoidHom = S := by
     intro m
     rw [hS, ← D.img_conj hLgH0 m, hLgn m m.2]
@@ -622,7 +615,7 @@ theorem sl2_core (hw : Width Q Z 2) (h : GlobalModelData M Q Z γ M₀)
   have h4 : 4 ≤ Nat.card K := by omega
   have hK1 : 1 < Nat.card K := by omega
   have hdim : Module.finrank K M₀.E = 4 := h.finrank_E hw hK1
-  have hnd := polarBilin_toQuadraticForm_nondegenerate M₀
+  have hnd := nondegenerate_polarBilin_of_model M₀
   obtain ⟨S₁, S₂, hS12, hS₁, hS₂⟩ := h.hyperbolic
   have hS1dim : Module.finrank K S₁ = 2 := by
     have h1 := Tim79.QuadModel.two_mul_finrank_le_of_totallySingular M₀ S₁ hS₁
@@ -660,9 +653,9 @@ theorem sl2_core (hw : Width Q Z 2) (h : GlobalModelData M Q Z γ M₀)
     D.img_LB_le hw hL hτM hord hτL hfree ρ.range (fun g hg => by
       obtain ⟨z, rfl⟩ := hg
       exact hφ ⟨τ, hτM⟩ z) (fun T hT => hidx T (hΛO T hT))
-  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := SL2Grp.sl2_isSimpleGroup h4
+  have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := isSimpleGroup_SL_two_of_charTwo h4
   have : Finite (Matrix.SpecialLinearGroup (Fin 2) K) := SL2Grp.sl2_finite K
-  have hX := SL2Grp.sl2_nonabelian (K := K)
+  have hX := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := K)
   have hnot := SL2Grp.sl2_not_isPGroup h4
   have hgen : ∀ P P' : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K), IsPGroup 2 ↥P →
       IsPGroup 2 ↥P' → Nat.card ↥P = Nat.card K → Nat.card ↥P' = Nat.card K → P ≠ P' →
@@ -789,9 +782,9 @@ theorem stroth123SL2_holds : Stroth123SL2Statement := by
   obtain ⟨D⟩ := exists_actionData hc h
   obtain ⟨τ, hτM, hord, hτL, hfree⟩ := stroth123Fpf_holds G M Q Z B hc hw
   obtain ⟨e⟩ := D.sl2_core hw h hL hτM hord hτL hfree
-  have hLgH0 : Lgen M (LB M Q B) ≤ H0 M Z := ActionData.Lgen_le_H0 hc
+  have hLgH0 : Lgen M (LB M Q B) ≤ H0 M Z := Lgen_le_H0 hc
   have hLgM : Lgen M (LB M Q B) ≤ M := Lgen_le hc.LB_le_M
-  have hQLg : Q ≤ Lgen M (LB M Q B) := sec39_Q_le_LB.trans (le_Lgen_self M _)
+  have hQLg : Q ≤ Lgen M (LB M Q B) := sec39_Q_le_LB.trans (Smith81.le_Lgen_aux M _)
   have hnorm : (Q.subgroupOf (Lgen M (LB M Q B))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQLg]
     exact fun x hx => hc.hyp.Q_normal.2 (hLgM hx)

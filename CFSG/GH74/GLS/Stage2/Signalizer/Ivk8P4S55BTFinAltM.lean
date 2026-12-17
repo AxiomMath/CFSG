@@ -35,11 +35,6 @@ theorem mem_closure_four {a b c d : Perm α} {l : List (Perm α)} :
     d ∈ closure {x | x ∈ a :: b :: c :: d :: l} :=
   subset_closure (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))
 
-theorem sign_swap_mul_swap {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    Perm.sign (swap a b * swap c d) = 1 := by
-  rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  rfl
-
 theorem altWit_m4 : AltWit 2 (swap (0 : Fin 4) 2 * swap 0 1) := by
   refine altWit_of_gens [swap 0 1 * swap 2 3, swap 1 2 * swap 0 3] ?_ ?_ ?_ ?_
     ⟨_, List.Mem.head _, by decide⟩
@@ -138,10 +133,10 @@ theorem altWit_m10 : AltWit 2 (c10) := by
         mem_closure_four
 
 theorem altWit_of_three {n : ℕ} (hn : 9 ≤ n) {σ : Perm (Fin n)} (hσ : orderOf σ = 3)
-    (hs : σ.support.card ≤ 9) : AltWit 2 σ := by
+    (hs : σ.supportFinset.card ≤ 9) : AltWit 2 σ := by
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [hσ]; exact Nat.prime_three)
   rw [hσ] at hm
-  have hsc : σ.support.card = (m + 1) * 3 := by
+  have hsc : σ.supportFinset.card = (m + 1) * 3 := by
     rw [← sum_cycleType, hm, Multiset.sum_replicate, smul_eq_mul]
   have hm2 : m ≤ 2 := by omega
   interval_cases m
@@ -154,7 +149,7 @@ theorem altWit_of_three {n : ℕ} (hn : 9 ≤ n) {σ : Perm (Fin n)} (hσ : orde
 
 set_option maxRecDepth 4000 in
 theorem altWit_of_five {n : ℕ} (hn : 10 ≤ n) {σ : Perm (Fin n)} (hσ : orderOf σ = 5)
-    (hs : σ.support.card = 10) : AltWit 2 σ := by
+    (hs : σ.supportFinset.card = 10) : AltWit 2 σ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   exact altWit_m10.of_cycleType hn (cycleType_eq_of_prime (by norm_num) hσ
     (orderOf_eq_prime (by decide) (by decide)) (by rw [hs]; decide))

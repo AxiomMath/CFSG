@@ -19,6 +19,8 @@ public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -68,7 +70,7 @@ theorem isCyclic_and_isPiSubgroup_tauTwoPrimes
   refine ⟨?_, hXτ⟩
   have _i : Group.IsSolvable ↥M := hsolv M hM.1
   have hXσ : IsPiSubgroup (sigmaPrimes M)ᶜ (X.subgroupOf M) := isPiSubgroup_iff.2 fun q hq => by
-    rw [natCard_subgroupOf_of_le hXM] at hq
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hXM] at hq
     exact notMem_sigmaPrimes_of_mem_tauTwoPrimes (isPiSubgroup_iff.1 hXτ q hq)
   obtain ⟨E', hE', hXE'⟩ := exists_isHallSubgroup_ge_of_isPiSubgroup hXσ
   have hEM : E'.map M.subtype ≤ M := Subgroup.map_subtype_le _
@@ -86,7 +88,7 @@ theorem isCyclic_and_isPiSubgroup_tauTwoPrimes
   have _i : Group.IsSolvable ↥(E'.map M.subtype) := hsolv _ hEtop
   have hXτE : IsPiSubgroup (tauTwoPrimes M) (X.subgroupOf (E'.map M.subtype)) :=
     isPiSubgroup_iff.2 fun q hq => by
-      rw [natCard_subgroupOf_of_le hXE] at hq
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hXE] at hq
       exact isPiSubgroup_iff.1 hXτ q hq
   obtain ⟨E₂', hE₂', hXE₂'⟩ := exists_isHallSubgroup_ge_of_isPiSubgroup hXτE
   have hXE₂ : X ≤ E₂'.map (E'.map M.subtype).subtype := by
@@ -126,7 +128,7 @@ theorem isCyclic_and_isPiSubgroup_tauTwoPrimes
     have hBcard : Nat.card ↥((A.map (P : Subgroup ↥X).subtype).map X.subtype) = q ^ 2 := by
       rw [Subgroup.card_subtype, Subgroup.card_subtype]
       obtain ⟨f⟩ := hAiso
-      rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+      rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
     have hplane : CFSG.FeitThompson.Prep08.IsPlaneAt q
         ((A.map (P : Subgroup ↥X).subtype).map X.subtype) :=
       ⟨((isElementaryAbelian_of_nonempty_mulEquiv_pi hAiso).map _).map _, hBcard⟩

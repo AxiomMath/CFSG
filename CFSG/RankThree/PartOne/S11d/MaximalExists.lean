@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S11d.LiftC
 import CFSG.RankThree.PartOne.S10.ThetaNodesUnconditional
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -64,10 +65,10 @@ theorem maximalExists_of (hS : SchreierFor InCatalog) (hbranch : MaximalBranchTh
           exact inf_le_right.trans inf_le_right
         exact vanishing_centralizes_invariant_two_subgroups hp (sectionTenSetup_vanishing hsetup)
           hAe h.A_card hbA hb1 hU (hW.S_two.to_le inf_le_left)
-          (le_normalizer_inf_of_le_normalizer hW.S_norm hAθ)
+          (le_normalizer_inf_of_le hW.S_norm hAθ)
       obtain ⟨T, hTM, hT1, hT2, hAT, hTc⟩ := S11d.ambient_two_commutator_lift_c hp
         (by omega) (IsElementaryAbelian.isPGroup p A) h.A_comm h.c_mem hAK hθK hθn hAθ hθp
-        (inf_le_left : K ⊓ K' ≤ K) (le_normalizer_inf_of_le_normalizer hAK hAK') (hKK')
+        (inf_le_left : K ⊓ K' ≤ K) (le_normalizer_inf_of_le hAK hAK') (hKK')
         hSK hW.S_ne_bot hW.S_two hW.S_norm hW.S_comm.symm hRN
       have hTK' : T ≤ K' := hTM.trans inf_le_right
       have hK'C : K' ≤ centralizer ({a'} : Set G) := (mem_thetaComponentsAt_iff.mp hK'a).1

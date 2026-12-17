@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModel
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCover
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_isClassicalMember_of_lieModel (hI : OddLieInputs) (h4 : TrialityD
     intro hzc
     have h1 : centralInv eR = 1 := by
       refine ModelFacts.fundNoncentral_generic p t n f hfund hadm hne _
-        ⟨1, γ, Or.inl hγ, (ModelFacts.map_conj_one _).symm⟩ _ hzR (fun y => ?_)
+        ⟨1, γ, Or.inl hγ, (LieType.Steinberg.map_conj_one _).symm⟩ _ hzR (fun y => ?_)
       rw [← Subgroup.mem_center_iff.mp hzc y, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _
     rw [h1, orderOf_one] at hz2

@@ -21,24 +21,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem nsLT2_map_ggAutFixedSubgroup {R R' : Type*} [Group R] [Group R']
-    (e : R ≃* R') (σ : MulAut R) :
-    (ggAutFixedSubgroup σ).map e.toMonoidHom =
-      CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.congr e σ) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup]
-    have hy' : σ y = y := (mem_ggAutFixedSubgroup σ y).mp hy
-    simp [MulAut.congr_apply, hy']
-  · intro hx
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup] at hx
-    have hx' : e (σ (e.symm x)) = x := by simpa [MulAut.congr_apply] using hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    apply e.injective
-    rw [MulEquiv.apply_symm_apply]
-    exact hx'
-
 theorem nsLT2_primary_factor_classification {N : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
     (hF : Nat.card F = 2) {g : GL (Fin N) F} (hg : g ^ 3 = 1)
     {h : F[X]} (hh : h ∈ primaryFactors (glA g : Module.End F (Fin N → F))) :
@@ -54,10 +36,10 @@ theorem nsLT2_primary_factor_classification {N : ℕ} {F : Type} [Field F] [Fini
     refine minpoly.dvd F _ ?_
     have h1 : ((glA g : LinearMap.GeneralLinearGroup F (Fin N → F)) :
         Module.End F (Fin N → F)) = Matrix.toLin' (g : Matrix (Fin N) (Fin N) F) := rfl
-    rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow,
+    rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow,
       ← Units.val_pow_eq_pow_val, hg]
     rw [show ((1 : GL (Fin N) F) : Matrix (Fin N) (Fin N) F) = 1 from rfl,
-      Matrix.toLin'_one, map_one]
+      Matrix.mulVecLin_one, map_one]
     exact sub_self (1 : Module.End F (Fin N → F))
   have hdvd : h ∣ X ^ 3 - C (1 : F) := (mem_primaryFactors.mp hh).2.2.trans hmin
   exact CFSG.HardMathSupport.Curtis.Coordinator.eq_X_sub_one_or_eq_quad_of_dvd hF

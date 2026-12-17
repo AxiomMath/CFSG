@@ -60,14 +60,8 @@ include ht
 omit ha in
 theorem zr_map : f (zr o) = zr o' := by simp only [zr, hx, ht]
 
-omit ha in
-theorem bnot_map' (p : α) : f (bnot o p) = bnot o' (f p) := by simp only [bnot, hx, ht]
-
-omit ht in
-theorem bor_map' (p q : α) : f (bor o p q) = bor o' (f p) (f q) := by simp only [bor, ha, hx]
-
 theorem eqE_map (p q : α × α) : f (eqE o p q) = eqE o' (pm f p) (pm f q) := by
-  simp only [eqE, pm, ha, hx, bnot_map' o o' f hx ht]
+  simp only [eqE, pm, ha, hx, CFSG.KC.F4M3B.bnot_map o o' f hx ht]
 
 theorem eqM_map (A B : Q4 α) : f (eqM o A B) = eqM o' (A.map f) (B.map f) := by
   simp only [eqM, Q4.map, ha, eqE_map o o' f ha hx ht]
@@ -107,7 +101,7 @@ theorem anyA_map (L : List α) : f (anyA o L) = anyA o' (L.map f) := by
   | nil => exact zr_map o o' f hx ht
   | cons p L ih =>
     change f (bor o p (anyA o L)) = bor o' (f p) (anyA o' (L.map f))
-    rw [bor_map' o o' f ha hx, ih]
+    rw [CFSG.KC.F4M3B.bor_map o o' f ha hx, ih]
 
 theorem finK_map (b : R4) (C : List R4) (A : Q4 α) (P Q : List (Q4 α)) :
     f (finK o b C A P Q) = finK o' b C (A.map f) (P.map (Q4.map f)) (Q.map (Q4.map f)) := by
@@ -118,7 +112,7 @@ theorem finK_map (b : R4) (C : List R4) (A : Q4 α) (P Q : List (Q4 α)) :
     · exact zr_map o o' f hx ht
     · change f (eqM o A (cQ o c)) = eqM o' (A.map f) (cQ o' c)
       rw [eqM_map o o' f ha hx ht, cQ_map o o' f hx ht]
-  simp only [finK, bor_map' o o' f ha hx, bnot_map' o o' f hx ht, ha,
+  simp only [finK, CFSG.KC.F4M3B.bor_map o o' f ha hx, CFSG.KC.F4M3B.bnot_map o o' f hx ht, ha,
     eqV_map o o' f ha hx ht, mvM_map o o' f ha hx, cV_map o o' f hx ht,
     allA_map o o' f ha ht, anyA_map o o' f ha hx ht, List.map_map, Function.comp_def,
     eqM_map o o' f ha hx ht, hc]

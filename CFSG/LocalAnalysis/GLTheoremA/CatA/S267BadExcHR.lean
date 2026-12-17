@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.ToralCentralizerQuotient
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotRoots
 import CFSG.LieType.Chevalley.ParabolicRadicalLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction CFSG.Se
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem rootChar_mulSingle (j : Fin τ.rank) (c : Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (Pi.mulSingle j c) v = c ^ (v j) := by
-  unfold rootChar
-  rw [Finset.prod_eq_single j (fun i _ hij => by rw [Pi.mulSingle_eq_of_ne hij, one_zpow])
-    (fun h => absurd (Finset.mem_univ j) h), Pi.mulSingle_eq_same]
 
 theorem eq_zero_of_zpow_eq_one {c : Kˣ} (hc1 : c ≠ 1) (hc2 : c ^ 2 ≠ 1) {n : ℤ} (hn : |n| ≤ 2)
     (h : c ^ n = 1) : n = 0 := by
@@ -36,23 +31,14 @@ theorem rootCharKernel_mulSingle {c : Kˣ} (hc1 : c ≠ 1) (hc2 : c ^ 2 ≠ 1)
   ext γ
   constructor
   · rintro ⟨hγ, h⟩
-    rw [rootChar_mulSingle] at h
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv] at h
     exact ⟨hγ, eq_zero_of_zpow_eq_one hc1 hc2 (hk γ hγ) h⟩
   · rintro ⟨hγ, h⟩
-    exact ⟨hγ, by rw [rootChar_mulSingle, h, zpow_zero]⟩
+    exact ⟨hγ, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, h, zpow_zero]⟩
 
 theorem perpRoots_subset_rootCharKernel (c : Kˣ) :
     perpRoots τ ⊆ rootCharKernel (Pi.mulSingle (highNode τ) c) := fun _ ⟨hγ, h⟩ =>
-  ⟨hγ, by rw [rootChar_mulSingle, h, zpow_zero]⟩
-
-theorem weyl_smul_eq_sum (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
-    w • v = ∑ i, v i • (w • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-  have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    ext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ => smul_comm w (v i) _
+  ⟨hγ, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, h, zpow_zero]⟩
 
 theorem smul_apply_highNode_eq {c : Kˣ} (hc1 : c ≠ 1)
     (hc2 : c ^ 2 ≠ 1) (hk : ∀ γ, IsRoot τ γ → |γ (highNode τ)| ≤ 2)
@@ -63,12 +49,12 @@ theorem smul_apply_highNode_eq {c : Kˣ} (hc1 : c ≠ 1)
   have hoff : ∀ i, i ≠ j₀ → (w • (Pi.single i 1 : Fin τ.rank → ℤ)) j₀ = 0 := by
     intro i hi
     have h := hw (Pi.single i 1)
-    rw [rootChar_mulSingle, rootChar_mulSingle, Pi.single_eq_of_ne' hi, zpow_zero] at h
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, Pi.single_eq_of_ne' hi, zpow_zero] at h
     exact eq_zero_of_zpow_eq_one hc1 hc2 (hk _ (IsRoot.smul (IsRoot.basis i) w)) h
   set m := (w • (Pi.single j₀ 1 : Fin τ.rank → ℤ)) j₀ with hm
   have hlin : ∀ u : Fin τ.rank → ℤ, (w • u) j₀ = u j₀ * m := by
     intro u
-    rw [weyl_smul_eq_sum, Finset.sum_apply, Finset.sum_eq_single j₀]
+    rw [LieType.Chevalley.smul_eq_sum_smul_single, Finset.sum_apply, Finset.sum_eq_single j₀]
     · rw [Pi.smul_apply, smul_eq_mul]
     · intro i _ hi
       rw [Pi.smul_apply, hoff i hi, smul_zero]
@@ -84,7 +70,7 @@ theorem smul_apply_highNode_eq {c : Kˣ} (hc1 : c ≠ 1)
   have hm1 : m ≠ -1 := by
     intro h1
     have h := hw (Pi.single j₀ 1)
-    rw [rootChar_mulSingle, rootChar_mulSingle, Pi.single_eq_same, ← hm, h1, zpow_neg,
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, Pi.single_eq_same, ← hm, h1, zpow_neg,
       zpow_one] at h
     apply hc2
     rw [sq]
@@ -100,7 +86,7 @@ theorem mem_rootCharStabilizer_mulSingle {c : Kˣ} (hc1 : c ≠ 1)
     (hθk : highRoot τ (highNode τ) = 2) {w : WeylGroup τ}
     (hw : w ∈ rootCharStabilizer (Pi.mulSingle (highNode τ) c)) (c' : Kˣ) :
     w ∈ rootCharStabilizer (Pi.mulSingle (highNode τ) c') := fun v => by
-  rw [rootChar_mulSingle, rootChar_mulSingle, smul_apply_highNode_eq hc1 hc2 hk hθk hw]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, smul_apply_highNode_eq hc1 hc2 hk hθk hw]
 
 section Centralizer
 
@@ -126,7 +112,7 @@ theorem toralCentralizer_le_normalizer_rootSpan_rootCharKernel (a : Fin τ.rank 
     Subgroup.le_normalizer) ?_
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨w, hw, rfl⟩
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [(canonical_weyl_root_transport τ K).1 w (rootCharKernel a) fun _ hα => hα.1,
     image_rootCharKernel hw]
 
@@ -151,7 +137,7 @@ theorem mem_rootCharKernel_neg_one (hK : ringChar K ≠ 2)
     (hγ : γ ∈ rootCharKernel (Pi.mulSingle (highNode τ) (-1 : Kˣ))) :
     γ ∈ perpRoots τ ∨ γ = highRoot τ ∨ γ = -highRoot τ := by
   obtain ⟨hr, h⟩ := hγ
-  rw [rootChar_mulSingle] at h
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv] at h
   have hne : (-1 : Kˣ) ≠ 1 := fun h1 =>
     hK ((neg_one_eq_one_iff (R := K)).1 (by simpa using congrArg Units.val h1))
   rcases abs_le.1 (hk γ hr) with ⟨h1, h2⟩
@@ -223,7 +209,7 @@ theorem image_perpRoots_of_mem_rootCharStabilizer_neg_one
         · exact hsep i i' hii' ε ε' hε hε' h h'
     intro γ ⟨hγ, hγ0⟩
     refine ⟨IsRoot.smul hγ u, ?_⟩
-    rw [weyl_smul_eq_sum, Finset.sum_apply, Finset.sum_eq_single j₀]
+    rw [LieType.Chevalley.smul_eq_sum_smul_single, Finset.sum_apply, Finset.sum_eq_single j₀]
     · rw [Pi.smul_apply, hγ0, zero_smul]
     · intro i _ hi
       rw [Pi.smul_apply, hoff i hi, smul_zero]
@@ -315,7 +301,7 @@ theorem toralCentralizer_neg_one_le_normalizer (hK : ringChar K ≠ 2)
       exact this.trans (Subgroup.centralizer_le_normalizer _)
   · refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨w, hw, rfl⟩
-    refine mem_normalizer_of_map_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     rw [(canonical_weyl_root_transport τ K).1 w (perpRoots τ) fun _ hα => hα.1,
       image_perpRoots_of_mem_rootCharStabilizer_neg_one hK hk hθ2 hθform hnbr hw]
 

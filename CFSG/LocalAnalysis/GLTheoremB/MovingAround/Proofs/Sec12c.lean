@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed3
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointRankFour
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.PGroupNormalE4
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,28 +19,6 @@ namespace Sec12c
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_isSylowIn_above {p : ℕ} [Fact p.Prime] {X P : Subgroup G} (hPX : P ≤ X)
-    (hP : IsPGroup p ↥P) : ∃ Q : Subgroup G, IsSylowIn p X Q ∧ P ≤ Q := by
-  obtain ⟨Q, hPQ, hQmax⟩ :=
-    (Set.toFinite {R : Subgroup G | R ≤ X ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPX, hP⟩
-  exact ⟨Q, ⟨hQmax.1.1, hQmax.1.2, fun R' hR'X hR'p hQR' =>
-    le_antisymm (hQmax.2 ⟨hR'X, hR'p⟩ hQR') hQR'⟩, hPQ⟩
-
-omit [Finite G] in
-theorem join_zpowers_isElemAbelian {C : Subgroup G} {x : G} (hC : CFSG.Open.IsElemAbelian 3 C)
-    (hx3 : x ^ 3 = 1) (hCx : ∀ c ∈ C, c * x = x * c) :
-    CFSG.Open.IsElemAbelian 3 (C ⊔ Subgroup.zpowers x : Subgroup G) := by
-  have : IsElementaryAbelian 3 C :=
-    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 C).2 hC
-  have : IsElementaryAbelian 3 (Subgroup.zpowers x) :=
-    CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hx3
-  have hle : Subgroup.zpowers x ≤ Subgroup.centralizer (C : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_centralizer_iff.2 fun c hc => hCx c hc
-  have hY : IsElementaryAbelian 3 (C ⊔ Subgroup.zpowers x : Subgroup G) :=
-    CFSG.IsElementaryAbelian.sup_of_le_centralizer hle
-  exact (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1 hY
 
 theorem join_zpowers_card {C : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxC : x ∉ C)
     (hCx : ∀ c ∈ C, c * x = x * c) :
@@ -83,30 +62,6 @@ theorem nine_le_card_inf_centralizer {F : Subgroup G} {x : G} (hFel : CFSG.Open.
         calc (f : G) * x = (x * (f : G) * x⁻¹) * x := by rw [this]
           _ = x * (f : G) := by group
 
-omit [Finite G] in
-theorem pCoreOf_conj_mem {M : Subgroup G} {g n : G} (hg : g ∈ M) (hn : n ∈ pCoreOf 2 M) :
-    g * n * g⁻¹ ∈ pCoreOf 2 M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.1 hn
-  have hc := (CFSG.pCore_normal (p := 2) (G := ↥M)).conj_mem q hq ⟨g, hg⟩
-  exact Subgroup.mem_map.2 ⟨_, hc, by simp⟩
-
-omit [Finite G] in
-theorem centralizer_conj_mem' {x g c : G} (hg : g ∈ Subgroup.centralizer ({x} : Set G))
-    (hc : c ∈ Subgroup.centralizer ({x} : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer ({x} : Set G) := by
-  have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.1 hg
-  have hgi : g⁻¹ * x = x * g⁻¹ := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.inv_mem _ hg)
-  have hcx : c * x = x * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc g * c * g⁻¹ * x = g * c * (g⁻¹ * x) := by group
-    _ = g * c * (x * g⁻¹) := by rw [hgi]
-    _ = g * (c * x) * g⁻¹ := by group
-    _ = g * (x * c) * g⁻¹ := by rw [hcx]
-    _ = (g * x) * c * g⁻¹ := by group
-    _ = (x * g) * c * g⁻¹ := by rw [hgx]
-    _ = x * (g * c * g⁻¹) := by group
-
 theorem pCore_inter_le_alpha (M : Subgroup G) (x : G) :
     pCoreOf 2 M ⊓ Subgroup.centralizer ({x} : Set G) ≤
       pCoreOf 2 (alphaOf 3 M ⊓ Subgroup.centralizer ({x} : Set G)) := by
@@ -124,12 +79,12 @@ theorem pCore_inter_le_alpha (M : Subgroup G) (x : G) :
     intro n
     constructor
     · intro hn
-      exact ⟨pCoreOf_conj_mem hgM hn.1, centralizer_conj_mem' hgC hn.2⟩
+      exact ⟨Quasithin.H13.kzPCoreOfConj_kz3 hgM hn.1, l2c_conj_mem_cent hgC hn.2⟩
     · intro hn
       have hgi : g⁻¹ ∈ M := M.inv_mem hgM
       have hgiC : g⁻¹ ∈ Subgroup.centralizer ({x} : Set G) := Subgroup.inv_mem _ hgC
       have h : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ ∈ pCoreOf 2 M ⊓ Subgroup.centralizer ({x} : Set G) :=
-        ⟨pCoreOf_conj_mem hgi hn.1, centralizer_conj_mem' hgiC hn.2⟩
+        ⟨Quasithin.H13.kzPCoreOfConj_kz3 hgi hn.1, l2c_conj_mem_cent hgiC hn.2⟩
       have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
       rw [e] at h
       exact h
@@ -154,7 +109,7 @@ theorem inD_of_rank4 {m : ℕ} {B M E A : Subgroup G} (h : Sec11 G m 3 B M E A)
     (hWel : CFSG.Open.IsElemAbelian 3 W) (hWc : Nat.card W = 3 ^ 4) :
     ∃ A₁ : Subgroup G, inD 3 M A₁ ∧ W ≤ A₁ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨R, hR, hWR⟩ := exists_isSylowIn_above hWM (CFSG.Open.IsElemAbelian.isPGroup hWel)
+  obtain ⟨R, hR, hWR⟩ := Claims1110.exists_sylowIn_above'' hWM (CFSG.Open.IsElemAbelian.isPGroup hWel)
   have hW4 : IsEkIn 3 4 R W := ⟨hWR, hWel, hWc⟩
   obtain ⟨hW0, -⟩ := lemma104_v_holds h.toSec10Fails h.pair (Or.inr hA) hR
   obtain ⟨-, -, A₁, hA₁, hWA₁⟩ := hW0 W hW4
@@ -173,7 +128,7 @@ theorem prop126_exists_sylow (h : Sec11 G m 3 B M E A) :
   have hEA : IsDDpStar 3 M E A := h.pair
   have hp : IsPGroup 3 ↥(E ⊔ A) := lemma104_i_holds h.toSec10Fails hEA
   have hEAM : E ⊔ A ≤ M := sup_le hEA.1.1.1.1.1 hEA.1.2.1.1.1.1
-  exact exists_isSylowIn_above hEAM hp
+  exact Claims1110.exists_sylowIn_above'' hEAM hp
 
 theorem prop126_central_mem (h : Sec11 G m 3 B M E A) {R : Subgroup G} (hER : E ⊔ A ≤ R)
     {z : G} (hz : z ∈ centerOf R) (hz3 : orderOf z = 3) : z ∈ E ⊓ A := by
@@ -191,13 +146,13 @@ theorem prop126_central_mem (h : Sec11 G m 3 B M E A) {R : Subgroup G} (hER : E 
     rw [← hc']
     exact h3
   have hEz : z ∈ E := by
-    have hjoin := join_zpowers_isElemAbelian (x := z) hscE.2.1 hz3'
+    have hjoin := join_zpowers_isElemAbelian (z := z) hscE.2.1 hz3'
       (fun c hc => hcent c (hER (Subgroup.mem_sup_left hc)))
     have hmax := hscE.2.2 (E ⊔ Subgroup.zpowers z) le_top hjoin le_sup_left
     have hmem : z ∈ E ⊔ Subgroup.zpowers z := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
     rwa [hmax] at hmem
   have hAz : z ∈ A := by
-    have hjoin := join_zpowers_isElemAbelian (x := z) hscA.2.1 hz3'
+    have hjoin := join_zpowers_isElemAbelian (z := z) hscA.2.1 hz3'
       (fun c hc => hcent c (hER (Subgroup.mem_sup_right hc)))
     have hmax := hscA.2.2 (A ⊔ Subgroup.zpowers z) le_top hjoin le_sup_left
     have hmem : z ∈ A ⊔ Subgroup.zpowers z := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
@@ -235,7 +190,7 @@ theorem lemma128_of_inputs (h121 : Prop121_corStatement) : Lemma128Statement := 
     IsPGroup.iff_card.2 ⟨1, by rw [Nat.card_zpowers, hx3]; norm_num⟩
   obtain ⟨y, -, S, hSp, hSM, hzS, hBS⟩ :=
     exists_conj_le_pGroup' (p := 3) hzM hzp hBM (CFSG.Open.IsElemAbelian.isPGroup hBel)
-  obtain ⟨R, hR, hSR⟩ := Sec12c.exists_isSylowIn_above hSM hSp
+  obtain ⟨R, hR, hSR⟩ := Claims1110.exists_sylowIn_above'' hSM hSp
   have hxR : x ∈ R := hSR (hzS (Subgroup.mem_zpowers x))
   have hBy : CFSG.Open.IsElemAbelian 3 (GLBConj y B) :=
     CFSG.Open.IsElemAbelian.map hBel _
@@ -291,7 +246,7 @@ theorem lemma128_of_inputs (h121 : Prop121_corStatement) : Lemma128Statement := 
     have hCF : C ≤ F := inf_le_left
     have hCx : ∀ c ∈ C, c * x = x * c := fun c hc => Subgroup.mem_centralizer_singleton_iff.1 hc.2
     have hxC : x ∉ C := fun hh => hxF hh.1
-    have hCel : CFSG.Open.IsElemAbelian 3 C := isElemAbelian_mono hFel hCF
+    have hCel : CFSG.Open.IsElemAbelian 3 C := RankFourTheoremC.crossRank_isElemAbelian_of_le hFel hCF
     set As : Subgroup G := C ⊔ Subgroup.zpowers x
     have hAsel : CFSG.Open.IsElemAbelian 3 As := join_zpowers_isElemAbelian hCel hx3' hCx
     have hAsc : Nat.card As = Nat.card C * 3 := join_zpowers_card hx3' hxC hCx

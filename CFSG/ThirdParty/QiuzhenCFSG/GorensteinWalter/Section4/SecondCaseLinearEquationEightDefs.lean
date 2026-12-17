@@ -400,7 +400,7 @@ public theorem conjugate_orbit_le_p_add_one
   have hQpg : IsPGroup p (↥Q) := by
     exact IsPGroup.of_card (n := 3) hQcard
   have hUleNQ : U ≤ Subgroup.normalizer (Q : Set G) :=
-    le_normalizer_of_isNormalIn hQnormalU
+    le_normalizer_of_isNormalIn_local hQnormalU
   have hAconj (u : ↥U) : conjugateSubgroup A (u : G) ≤ Q := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨a, ha, rfl⟩
@@ -887,7 +887,7 @@ public theorem secondCase_linear_omega_NU_P_eq_U_inter_M
   · intro u hu
     refine ⟨hu.1, ?_⟩
     have huF : u ∈ Subgroup.normalizer (od.F : Set G) :=
-      (le_normalizer_of_isNormalIn od.F_normal_M) hu.2
+      (le_normalizer_of_isNormalIn_local od.F_normal_M) hu.2
     exact prime_order_subgroup_fixed_by_normalizer_of_cyclic od.F_cyclic od.P_le_F
       od.hp_prime od.P_card huF
 
@@ -909,12 +909,12 @@ public theorem secondCase_linear_omega_NU_P_le_NU_A
   have hUodd : Odd (Nat.card (↥c.U)) := by
     change Odd (Nat.card (↥(oddCoreOf c.H)))
     exact odd_card_oddCoreOf c.H
-  have hUleH : c.U ≤ c.H := (centralizerSetup_U_isNormalIn_H c).1
+  have hUleH : c.U ≤ c.H := (U_isNormalIn_H c).1
   have hsM : (od.s : G) ∈ w.M := d.E_component.1 od.s.2
   have hsX : ∀ x : G, x ∈ c.U ⊓ w.M →
       (od.s : G) * x * (od.s : G)⁻¹ ∈ c.U ⊓ w.M := by
     intro x hx
-    exact ⟨(centralizerSetup_U_isNormalIn_H c).2
+    exact ⟨(U_isNormalIn_H c).2
         (od.s : G) od.s_mem_H x hx.1,
       w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)⟩
   have hcopX : Nat.Coprime 2 (Nat.card (↥(c.U ⊓ w.M))) :=
@@ -930,10 +930,10 @@ public theorem secondCase_linear_omega_NU_P_le_NU_A
     rw [← secondCase_linear_omega_NU_P_eq_U_inter_M c w d od]
     exact hv
   have hvFU : v ∈ Subgroup.normalizer (c.FU : Set G) :=
-    (le_normalizer_of_isNormalIn (centralizerSetup_FU_isNormalIn_H c))
+    (le_normalizer_of_isNormalIn_local (centralizerSetup_FU_isNormalIn_H c))
       (hUleH hvX.1)
   have hvK : v ∈ Subgroup.normalizer (od.K : Set G) :=
-    (le_normalizer_of_isNormalIn hK_normal_X) hvX
+    (le_normalizer_of_isNormalIn_local hK_normal_X) hvX
   have hvK0 : v ∈ Subgroup.normalizer (od.K0 : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
@@ -952,5 +952,57 @@ public theorem secondCase_linear_omega_NU_P_le_NU_A
   have hvJoin : v ∈ Subgroup.normalizer ((od.P ⊔ od.P0 : Subgroup G) : Set G) :=
     Subgroup.inf_normalizer_le_normalizer_sup od.P od.P0 ⟨hv.2, hvP0⟩
   simpa [od.A_eq] using hvJoin
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+open CFSG
+open scoped Pointwise commutatorElement
+universe u
+variable {G : Type u} [Group G] [Finite G] (c : CentralizerSetup G) (w : SecondCaseWitness c) (d : SecondCaseComponentData w) (od : SecondCaseLinearOmegaData c w d)
+
+public theorem _root_.CFSG.GorensteinWalter.secondCase_linear_omega_F_order_p_eq_P :
+    {x : G | x ∈ od.F ∧ x ^ od.p = 1} = (od.P : Set G) := by
+  classical
+  let S : Set G := {x : G | x ∈ od.F ∧ x ^ od.p = 1}
+  let : Fintype (↥od.F) := Fintype.ofFinite (↥od.F)
+  let : IsCyclic (↥od.F) := od.F_cyclic
+  have hp_pos : 0 < od.p := od.hp_prime.pos
+  have hPsubS : (od.P : Set G) ⊆ S := by
+    intro x hx
+    exact ⟨od.P_le_F hx,
+      (orderOf_dvd_iff_pow_eq_one (x := x) (n := od.p)).mp (by
+        simpa [od.P_card] using (Subgroup.orderOf_dvd_natCard od.P hx))⟩
+  have hScard : Nat.card {x : G // x ∈ S} = od.p := by
+    apply le_antisymm
+    · let e : {x : G // x ∈ S} ≃ {a : (↥od.F) // a ^ od.p = 1} :=
+        { toFun := fun x => ⟨⟨x.1, x.2.1⟩, by
+            apply Subtype.ext
+            simpa using x.2.2⟩
+          invFun := fun a => ⟨(a.1 : G), ⟨a.1.2, by
+            exact congrArg Subtype.val a.2⟩⟩
+          left_inv := by intro x; rfl
+          right_inv := by intro a; rfl }
+      calc
+        Nat.card {x : G // x ∈ S} = Nat.card {a : (↥od.F) // a ^ od.p = 1} := Nat.card_congr e
+        _ = Fintype.card {a : (↥od.F) // a ^ od.p = 1} := by rw [Nat.card_eq_fintype_card]
+        _ ≤ od.p := by
+          simpa [Fintype.card_subtype] using
+            (IsCyclic.card_pow_eq_one_le (α := (↥od.F)) (n := od.p) hp_pos)
+    · have hle : Nat.card od.P ≤ Nat.card {x : G // x ∈ S} :=
+        Nat.card_le_card_of_injective (fun x : od.P => ⟨(x : G), hPsubS x.2⟩) (by
+          intro a b h
+          simpa using congrArg Subtype.val h)
+      simpa [od.P_card] using hle
+  have hcard : Nat.card {x : G // x ∈ S} ≤ Nat.card {x : G // x ∈ (od.P : Set G)} := by
+    exact le_of_eq (by
+      change Nat.card {x : G // x ∈ S} = Nat.card (↥od.P)
+      rw [hScard, od.P_card])
+  let : Fintype (↥od.P) := Fintype.ofFinite (↥od.P)
+  exact (Set.eq_of_subset_of_card_le hPsubS (by
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card]
+    exact hcard)).symm
 
 end CFSG.GorensteinWalter

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerYCen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONanProps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.StdKGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,7 +18,7 @@ theorem pgl29_center_trivial (z : ↥A6Models.pgl29) (hz : ∀ g : ↥A6Models.p
   have hA : A6Models.tAdd ∈ A6Models.pgl29 :=
     Out21.A6.psl29_le_pgl29 Out21.A6.tAdd_mem_psl29
   have hI : A6Models.tInv ∈ A6Models.pgl29 :=
-    Out21.A6.psl29_le_pgl29 Out21.A6.tInv_mem_psl29
+    Out21.A6.psl29_le_pgl29 A6Fusion.tInv_mem
   have hM : A6Models.tMul ∈ A6Models.pgl29 := Out21.A6.tMul_mem_pgl29
   have key : ∀ g ∈ A6Models.pgl29, ∀ x : Fin 10, (z : Equiv.Perm (Fin 10)) (g x) =
       g ((z : Equiv.Perm (Fin 10)) x) := by
@@ -85,7 +87,7 @@ section KGroup
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} (c : InnerD8ConfigC L t)
 
 theorem isKGroupCat_Yq (hStd : StdHyp G L) : CFSG.SectionRank.IsKGroupCat c.Yq := by
-  have hu₁Zc : c.u₁ ∈ c.Zc := mem_sup_right (mem_zpowers _)
+  have hu₁Zc : c.u₁ ∈ c.Zc := Subgroup.mem_sup_right (mem_zpowers _)
   have hJle : c.Jc ≤ centralizer ({c.u₁} : Set G) :=
     centralizer_le (Set.singleton_subset_iff.2 hu₁Zc)
   exact ((hStd.isKGroupCat_centralizer_of_orderOf (n := 2) le_rfl c.u₁_ord).of_injective
@@ -123,7 +125,7 @@ theorem u_not_mem_Zc : c.u ∉ c.Zc := by
     omega
   obtain ⟨a, ha, w, hw, hauw⟩ := c.mem_Zc_iff.1 h
   have ha3 := c.X_cube ha
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.u₁_sq hw with rfl | rfl
+  rcases mem_zpowers_involution c.u₁_sq hw with rfl | rfl
   · rw [mul_one] at hauw
     subst hauw
     apply hu1

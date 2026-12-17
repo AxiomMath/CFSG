@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtHSRuLocSimple
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_17
 
 public section
 
@@ -12,21 +14,6 @@ namespace CFSG.Quasithin.HSRuLoc.Mod
 open CFSG.Quasithin CFSG.Quasithin.A312Ru
 
 variable {H : Type} [Group H]
-
-theorem isPerfect_of_comm_eq_self {K : Subgroup H} (h : ⁅K, K⁆ = K) : Group.IsPerfect ↥K := by
-  rw [Group.isPerfect_def]
-  have h1 : (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  have h2 : (commutator ↥K).map K.subtype = (⊤ : Subgroup ↥K).map K.subtype := by
-    rw [h1, h, Subgroup.map_top, Subgroup.range_subtype]
-  exact Subgroup.map_injective K.subtype_injective h2
-
-theorem nonempty_statedSL_of_isPSL {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
-    Nonempty (X ≃* CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
-  obtain ⟨-, F, _, _, hcard, ⟨e₀⟩⟩ := h
-  exact ⟨(e₀.trans (CFSG.QuasithinUnique.Setup.Family.statedProjSL_equiv_of_card_two 3 F
-    (by rw [hcard]; norm_num))).trans
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 (ZMod 2))⟩
 
 variable [Finite H]
 

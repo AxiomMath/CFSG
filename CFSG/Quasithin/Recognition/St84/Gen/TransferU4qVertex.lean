@@ -50,6 +50,8 @@ import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
 import CFSG.Quasithin.Vol2.KGFact3312A5
 import CFSG.RankThree.PartTwo.Sec15.Item153PushProofTools
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -99,7 +101,7 @@ theorem f112ll_u4q_exists_torus_right (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (hn
     hDB.trans (le_sup_right.trans le_sup_left)
   have hDLβ : D ≤ oTwoPrime (f112saP2' L1 L2 S) :=
     (hDX2.trans (f112sa_X2_le_oTwoRes L1 L2 S)).trans
-      (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2)
+      (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2)
   have hTL2 : S ⊓ f112saK L1 L2 S ≤ L2 :=
     (f112sa_T_le_oTwoPrime_P2'_of_hyp111R hF hR).trans
       (f112ll_u4q_oTwoPrime_le_L2 hF hm hn h1 h2 hd)
@@ -124,7 +126,7 @@ theorem f112ll_u4q_pCoreOf_L2_le (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (hn : 2 
   classical
   let Lβ := oTwoPrime (f112saP2' L1 L2 S)
   intro c hc
-  obtain ⟨hcS, -⟩ := Subgroup.mem_inf.mp (B6.pCoreOf_two_le_of_isSylowTwoOf hF.1.h2.sylow hc)
+  obtain ⟨hcS, -⟩ := Subgroup.mem_inf.mp (pCoreOf_le_of_isSylowTwoOf hF.1.h2.sylow hc)
   have hSNβ : S ≤ Subgroup.normalizer (f112saP2' L1 L2 S : Set H) :=
     ((le_sup_right : S ≤ bigB L1 L2 S).trans
       (le_sup_right : bigB L1 L2 S ≤ f112P2 L1 L2 S)).trans
@@ -167,7 +169,7 @@ theorem f112ll_u4q_pCoreOf_L1_le (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (hn : 2 
   let T := S ⊓ f112saK L1 L2 S
   intro c hc
   have hR : Hyp111R L1 L2 S := hyp111R_of_isL2Quot (by omega) (by omega) hF.1 h1 h2
-  obtain ⟨hcS, -⟩ := Subgroup.mem_inf.mp (B6.pCoreOf_two_le_of_isSylowTwoOf hF.1.h1.sylow hc)
+  obtain ⟨hcS, -⟩ := Subgroup.mem_inf.mp (pCoreOf_le_of_isSylowTwoOf hF.1.h1.sylow hc)
   have hSNK : S ≤ Subgroup.normalizer (f112saK L1 L2 S : Set H) :=
     (le_sup_right : S ≤ bigB L1 L2 S).trans (f112sa_bigB_le_normalizer_K hF)
   have hSNβ : S ≤ Subgroup.normalizer (f112saP2' L1 L2 S : Set H) :=
@@ -196,7 +198,7 @@ theorem f112ll_u4q_pCoreOf_L1_le (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (hn : 2 
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L1
           ((F1.bigB_le_normalizer_left hR).1 hdBigB)) c).mp hc
     have hconjS : d * c * d⁻¹ ∈ S :=
-      (Subgroup.mem_inf.mp (B6.pCoreOf_two_le_of_isSylowTwoOf hF.1.h1.sylow hconjO)).1
+      (Subgroup.mem_inf.mp (pCoreOf_le_of_isSylowTwoOf hF.1.h1.sylow hconjO)).1
     have hKcomm : c * d⁻¹ * c⁻¹ ∈ f112saK L1 L2 S :=
       (Subgroup.mem_normalizer_iff.mp (hSNK hcS) d⁻¹).mp ((f112saK L1 L2 S).inv_mem hdK)
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩

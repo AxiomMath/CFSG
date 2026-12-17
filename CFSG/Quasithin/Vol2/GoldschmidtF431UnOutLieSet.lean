@@ -172,3 +172,78 @@ theorem Ssd_le {K₀ : Subgroup (MulAut (Xg h))}
 end Vocabulary
 
 end CFSG.Quasithin.H13.F431.Un.OL
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.EvenBN.U4
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem vee_A1X_sq {a : Xg h} (ha : a ∈ A1X h) : a ^ 2 = 1 := by
+  have := isElementaryAbelian_miyamotoA1 h
+  have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := miyamotoA1 h)
+    (a : GL (Fin 4) K) ha
+  exact Subtype.ext (by simpa using this)
+
+end CFSG.Quasithin.H13.F431.Un.OL
+
+namespace CFSG.Quasithin.H13.F431.Un.LL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.Quasithin.H13.F431.Un.OL
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem card_sg {M : Subgroup (GL (Fin 4) K)} (hM : M ≤ gramSU h (miyamotoJ4 K)) :
+    Nat.card (sg h M) = Nat.card M :=
+  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hM).toEquiv
+
+end CFSG.Quasithin.H13.F431.Un.LL
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem vee_cj_of_mem_Ssd_bot {B : Subgroup (Xg h)} {hB : FStab h B} {α : MulAut (Xg h)}
+    (hα : α ∈ Ssd h B hB ⊥) : ∃ s ∈ B, α = cj h s := by
+  obtain ⟨s, hs, φ, hφ, rfl⟩ := hα
+  rw [Subgroup.mem_bot] at hφ
+  subst hφ
+  exact ⟨s, hs, by rw [fa_one, mul_one]⟩
+
+end CFSG.Quasithin.H13.F431.Un.OL
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.EvenBN.U4
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem card_A1X : Nat.card (A1X h) = (2 ^ f) ^ 4 := by
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
+    (miyamotoUnipotent_le_SU h true false)).toEquiv]
+  exact card_miyamotoA1 h
+
+end CFSG.Quasithin.H13.F431.Un.OL

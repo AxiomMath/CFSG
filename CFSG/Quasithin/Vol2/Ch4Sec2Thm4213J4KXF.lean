@@ -5,47 +5,16 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KA
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXS1
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXS4
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXS3B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.J4_4
 
 public section
 
 namespace CFSG.Quasithin.H13.Ch4.J4KX
 
 open CFSG.Open
-
-theorem eq_one_of_central_simple {K : Type} [Group K] (hK : IsSimpleGroup K)
-    (hnab : ∃ a b : K, a * b ≠ b * a) {k : K} (hk : ∀ g : K, g * k = k * g) : k = 1 := by
-  rcases hK.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · have hkZ : k ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr hk
-    rw [h] at hkZ
-    exact Subgroup.mem_bot.mp hkZ
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center K := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-theorem centralizer_ne_top_of_simple {G : Type} [Group G] (hsimp : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) {x : G} (hx : x ≠ 1) :
-    Subgroup.centralizer ({x} : Set G) ≠ ⊤ := by
-  intro htop
-  apply hx
-  apply eq_one_of_central_simple hsimp hnab
-  intro g
-  have hg : g ∈ Subgroup.centralizer ({x} : Set G) := by
-    rw [htop]
-    exact Subgroup.mem_top g
-  exact Subgroup.mem_centralizer_singleton_iff.mp hg
-
-theorem mem_normalizer_subgroupOf {G : Type} [Group G] {C KX : Subgroup G} (_hKX : KX ≤ C)
-    {g : G} (hg : g ∈ C) (hN : g ∈ Subgroup.normalizer (KX : Set G)) :
-    (⟨g, hg⟩ : C) ∈ Subgroup.normalizer ((KX.subgroupOf C : Subgroup C) : Set C) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_normalizer_iff] at hN
-  have hh := hN (h : G)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact hh
 
 theorem isKGroupCat_of_sub {G : Type} [Group G] [Finite G]
     (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G) {C : Subgroup G} (hC : C ≠ ⊤)
@@ -63,7 +32,7 @@ theorem isKGroupCat_of_sub {G : Type} [Group G] [Finite G]
     obtain ⟨y, hy⟩ := hg
     rw [← hy]
     exact (f y).2
-  have hY := isKGroupCat_of_proper hK hH
+  have hY := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hH
   exact CFSG.SectionRank.IsKGroupCat.of_mulEquiv hY (MonoidHom.ofInjective hinj)
 
 theorem isQuasithin_of_sub {G : Type} [Group G] [Finite G] (hG : CFSG.Open.evenRank G ≤ 2)
@@ -116,7 +85,7 @@ theorem j4KXNormal6_of
   have hKXK : KX ≤ K := (perfectCore_le _).trans inf_le_left
   have hKXC : KX ≤ Subgroup.centralizer ({x} : Set G) := (perfectCore_le _).trans inf_le_right
   set CG : Subgroup G := Subgroup.centralizer ({x} : Set G) with hCG
-  have hCGne : CG ≠ ⊤ := centralizer_ne_top_of_simple hsimp hnab hx1
+  have hCGne : CG ≠ ⊤ := asm_centralizer_ne_top hsimp hnab hx1
   have hLI : perfectCore (L ⊓ H) ≤ I := NoJ4.LH_le hy hIH c
   have hxI : x ∈ I := hLI hxLH
   have hxr : x * r = r * x := Subgroup.mem_centralizer_singleton_iff.mp (hrI hxI)
@@ -160,7 +129,7 @@ theorem j4KXNormal6_of
     have hrK' : r ∈ K := by
       rw [h]
       exact hKXK hzKX
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple hq
+    obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq
     have hKnab : ∃ a b : ↥K, a * b ≠ b * a :=
       ⟨⟨a.1, hKXK a.2⟩, ⟨b.1, hKXK b.2⟩,
         fun h' => hab (Subtype.ext (show (a.1 : G) * b.1 = b.1 * a.1 from congrArg Subtype.val h'))⟩
@@ -244,7 +213,7 @@ theorem j4KXNormal6_of
       simpa [hrΓ] using h
     have hgC : (g : G) ∈ Subgroup.centralizer ({r} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hgr
-    exact J4KX.mem_normalizer_subgroupOf hKXC g.2 (hN (Subgroup.mem_inf.mpr ⟨g.2, hgC⟩))
+    exact tnc_mem_normalizer_subgroupOf hKXC g.2 (hN (Subgroup.mem_inf.mpr ⟨g.2, hgC⟩))
   have hNzΓ : Subgroup.centralizer ({zΓ} : Set CG) ≤
       Subgroup.normalizer ((KX.subgroupOf CG : Subgroup CG) : Set CG) := by
     intro g hg
@@ -253,7 +222,7 @@ theorem j4KXNormal6_of
       simpa [hzΓ] using h
     have hgC : (g : G) ∈ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hgz
-    exact J4KX.mem_normalizer_subgroupOf hKXC g.2 (hS1z (Subgroup.mem_inf.mpr ⟨g.2, hgC⟩))
+    exact tnc_mem_normalizer_subgroupOf hKXC g.2 (hS1z (Subgroup.mem_inf.mpr ⟨g.2, hgC⟩))
   have hNrzΓ : Subgroup.centralizer ({rΓ * zΓ} : Set CG) ≤
       Subgroup.normalizer ((KX.subgroupOf CG : Subgroup CG) : Set CG) := by
     intro g hg
@@ -262,7 +231,7 @@ theorem j4KXNormal6_of
       simpa [hrΓ, hzΓ] using h
     have hgC : (g : G) ∈ Subgroup.centralizer ({r * z} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hgrz
-    exact J4KX.mem_normalizer_subgroupOf hKXC g.2 (hS1rz (Subgroup.mem_inf.mpr ⟨g.2, hgC⟩))
+    exact tnc_mem_normalizer_subgroupOf hKXC g.2 (hS1rz (Subgroup.mem_inf.mpr ⟨g.2, hgC⟩))
   have hON : CFSG.oddCore CG ≤ Subgroup.normalizer ((KX.subgroupOf CG : Subgroup CG) : Set CG) :=
     odd_core_le_normalizer h1Γ h2Γ h3Γ hr1Γ hz1Γ hrzΓ hNrΓ hNzΓ hNrzΓ
   have hKΓq : CFSG.IsQuasisimple ↥(KX.subgroupOf CG) := isQuasisimple_subgroupOf hKXC hq
@@ -324,7 +293,7 @@ theorem j4KXNormal6_of
       · show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y
         rw [inv_inv]
         group
-  exact normalizer_of_map_eq hmapEq
+  exact mem_normalizer_of_map_conj_eq_self hmapEq
 
 end CFSG.Quasithin.H13.Ch4
 

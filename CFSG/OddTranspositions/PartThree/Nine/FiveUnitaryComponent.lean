@@ -16,8 +16,6 @@ public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelInterface
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
-import CFSG.Foundations
 import CFSG.Goldschmidt.Statements
 import CFSG.Goldschmidt.StatementsG4
 import CFSG.Goldschmidt.StatementsH
@@ -40,14 +38,11 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryPartition
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
 import CFSG.Sporadic.Schreier.J4SSylow
-import CFSG.Walter.J1Recog
 import CFSG.Walter.Ree.Thompson2.BaseFin
-import CFSG.Walter.ReeOrder.WardLocal
 import CFSG.Walter.W67.Section8.Prop83
 import CFSG.Walter.W67.W2Lemma26A
 import Certificates.Certificate7000
@@ -62,7 +57,12 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
-import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -292,11 +292,6 @@ theorem exists_complement_of_dihedral_ker {m : ℕ} (hm : Odd m) {B T N : Subgro
     rw [this]
     exact ⟨y, hy, rfl⟩
 
-theorem dihedral_sr_ne_one {m : ℕ} (j : ZMod m) : DihedralGroup.sr j ≠ 1 := by
-  intro h
-  rw [DihedralGroup.one_def] at h
-  cases h
-
 omit [Finite G] in
 theorem exists_dihedral_sup_of_complement {m : ℕ} {B T L : Subgroup G}
     (hTB : T ≤ B) (χ : B →* DihedralGroup m) (hχ : ∀ b, χ b = 1 ↔ (b : G) ∈ T)
@@ -331,7 +326,7 @@ theorem exists_dihedral_sup_of_complement {m : ℕ} {B T L : Subgroup G}
   have hχa : χ a = DihedralGroup.sr j := by
     rw [ha, map_mul, (hχ _).mpr ht, one_mul, hj]
   have haN : (a : G) ∈ Subgroup.normalizer (L : Set G) := htN
-  have haT : (a : G) ∉ T := fun h => dihedral_sr_ne_one j (hχa ▸ (hχ a).mpr h)
+  have haT : (a : G) ∉ T := fun h => sr_ne_one j (hχa ▸ (hχ a).mpr h)
   have hasq : (a : G) * a ∈ T := by
     have : χ (a * a) = 1 := by rw [map_mul, hχa, DihedralGroup.sr_mul_self]
     exact (hχ _).mp this
@@ -399,7 +394,7 @@ theorem exists_dihedral_sup_of_complement {m : ℕ} {B T L : Subgroup G}
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L _ hzN] at hx'
     obtain ⟨l, hl, z, hz, hlz⟩ := hx'
     have hχx : χ ⟨x, hL₀B x.2⟩ = 1 := hx
-    rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq ha2' hz with
+    rcases mem_zpowers_of_sq ha2' hz with
       rfl | rfl
     · have hxl : (x : G) = l := by rw [← hlz]; simp only [mul_one]
       have h1 : χ ⟨l, hLB hl⟩ = 1 := by
@@ -411,7 +406,7 @@ theorem exists_dihedral_sup_of_complement {m : ℕ} {B T L : Subgroup G}
       obtain ⟨i, hi⟩ := hLrot l hl
       have e : (⟨x, hL₀B x.2⟩ : B) = ⟨l, hLB hl⟩ * a := Subtype.ext hlz.symm
       rw [e, map_mul, hi, hχa, DihedralGroup.r_mul_sr] at hχx
-      exact dihedral_sr_ne_one _ hχx
+      exact sr_ne_one _ hχx
 
 theorem le_of_le_sup_of_le_commutator {R C U : Subgroup G} (hCR : C ≤ R) (hUR : U ≤ R)
     (hUc : ∀ z ∈ U, ∀ r ∈ R, z * r = r * z) (hUcomm : U ≤ ⁅R, R⁆) (h : R ≤ C ⊔ U) :
@@ -565,15 +560,6 @@ theorem centralizer_sylow_inter_le_normalizer_pResidualOf (hU : DeltaSetup hC T 
   exact CFSG.Quasithin.normalizer_le_normalizer_pResidualOf 2 _
     (normalizer_le_normalizer_Halpha hC.setup.normal hcα)
 
-theorem exists_mem_sylow_inter_eq_or_eq (h3 : Conclusion9_3 D hC) {t : G}
-    (ht : t ∈ (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype) :
-    ∃ r ∈ (T : Subgroup (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype ⊓
-      CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha), t = r ∨ t = hC.d * r := by
-  rcases mem_or_mul_mem_of_conclusion9_3 hC h3 (Subgroup.map_subtype_le _ ht) with htJ | htJ
-  · exact ⟨t, ⟨ht, htJ⟩, Or.inl rfl⟩
-  · refine ⟨hC.d * t, ⟨mul_mem (d_mem_sylow_map hC h3 T) ht, htJ⟩, Or.inr ?_⟩
-    rw [← mul_assoc, hC.setup.oddT.mul_self_eq_one hC.hd, one_mul]
-
 theorem mem_zpowers_of_commute_pResidualOf (h3 : Conclusion9_3 D hC)
     (hCH : Subgroup.centralizer (Halpha D hC.alpha : Set G) = Subgroup.zpowers hC.d) {g : G}
     (hgJ : ∀ j ∈ CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha), j * g = g * j)
@@ -724,7 +710,7 @@ theorem sylow_map_le_centralizer_and_mul_self_mem
   obtain ⟨e₀, hBT, Q, -, hmemQ, hZQ⟩ := exists_benderType_sylow_rootCenter hH h3 hU hCH eH
   have hu2 : hC.d * hC.d = 1 := hC.setup.oddT.mul_self_eq_one hC.hd
   have hdec : ∀ t ∈ TG, ∃ r ∈ TG ⊓ J, t = r ∨ t = hC.d * r := fun t ht =>
-    exists_mem_sylow_inter_eq_or_eq h3 ht
+    exists_mem_inf_of_mem_sylow_map h3 ht
   have hut : ∀ t ∈ TG, hC.d * t = t * hC.d := fun t ht =>
     (Subgroup.mem_centralizer_singleton_iff.mp
       (PartThree.Halpha_le_centralizer_d hC (Subgroup.map_subtype_le _ ht))).symm
@@ -785,7 +771,7 @@ theorem centralizer_inf_of_odd (hH : Th91Hyp D hC)
   intro x hx
   constructor
   · intro hxL
-    obtain ⟨r, hr, hxr⟩ := exists_mem_sylow_inter_eq_or_eq h3 hx
+    obtain ⟨r, hr, hxr⟩ := exists_mem_inf_of_mem_sylow_map h3 hx
     have hrL : ∀ l ∈ L, Commute r l := by
       intro l hl
       rcases hxr with rfl | rfl
@@ -917,7 +903,7 @@ theorem conj_mem_sylow_inter_pResidualOf_of_commutator_eq (h3 : Conclusion9_3 D 
     refine ⟨?_, ?_⟩
     · rw [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc b]
       exact mul_mem ht (hBT b hb _ (inv_mem ht))
-    · obtain ⟨r, hr, htr⟩ := exists_mem_sylow_inter_eq_or_eq h3 ht
+    · obtain ⟨r, hr, htr⟩ := exists_mem_inf_of_mem_sylow_map h3 ht
       have hw : r * (b * r⁻¹ * b⁻¹) ∈ J :=
         mul_mem hr.2 ((Subgroup.mem_normalizer_iff.mp (hBNJ hb) r⁻¹).mp (inv_mem hr.2))
       rcases htr with rfl | rfl
@@ -976,7 +962,7 @@ theorem mul_self_eq_one_of_commute_of_odd (hH : Th91Hyp D hC)
     Subgroup.mem_centralizer_iff.mp hU.d_mem_centralizer v hv
   by_cases hv1 : v = 1
   · subst hv1
-    rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq hu2' hz with
+    rcases mem_zpowers_of_sq hu2' hz with
       rfl | rfl
     · rw [← hvz, one_mul]
     · exfalso
@@ -999,7 +985,7 @@ theorem mul_self_eq_one_of_commute_of_odd (hH : Th91Hyp D hC)
   · exfalso
     apply hbnT
     refine hSF b hb v hv hv1 ?_
-    rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq hu2' hz with
+    rcases mem_zpowers_of_sq hu2' hz with
       rfl | rfl
     · left
       rw [← hvz, mul_one]
@@ -1019,7 +1005,7 @@ theorem exists_unitaryCentralizerData (hH : Th91Hyp D hC)
   set B := Subgroup.centralizer ((S : Set G) ∩ D) with hB
   set N := Subgroup.normalizer ((S : Set G) ∩ D) with hN
   have hn2 : 2 ≤ n := (DeltaSetup.two_le_and_card_eq_of_psu3 hH hU ⟨eH⟩).1
-  have hm : Odd (2 ^ n + 1) := CFSG.SeitzReduction.RankOne.rankOne_odd_two_pow_add_one (by omega)
+  have hm : Odd (2 ^ n + 1) := odd_two_pow_add_one_of_pos (by omega)
   obtain ⟨hTB, hTsq⟩ := sylow_map_le_centralizer_and_mul_self_mem hH h3 hU hCH eH
   have hTp : IsPGroup 2 TG := T.isPGroup.map _
   have hBN : B ≤ N := Subgroup.centralizer_le_normalizer _
@@ -1096,28 +1082,6 @@ theorem conj_mem_centralizer_inter_of_mem_normalizer (hD : IsNormalSet D) {L : S
     _ = g * x * g⁻¹ * l := by group
 
 omit [Finite G] in
-theorem closure_orderOf_eq_two_eq_top {K : Type*} [Group K] [IsSimpleGroup K] {x₀ : K}
-    (hx₀ : orderOf x₀ = 2) : Subgroup.closure {x : K | orderOf x = 2} = ⊤ := by
-  have hle : Subgroup.normalClosure {x : K | orderOf x = 2} ≤
-      Subgroup.closure {x : K | orderOf x = 2} := by
-    rw [Subgroup.normalClosure, Subgroup.closure_le]
-    intro y hy
-    obtain ⟨a, ha, hay⟩ := Group.mem_conjugatesOfSet_iff.mp hy
-    obtain ⟨c, rfl⟩ := isConj_iff.mp hay
-    apply Subgroup.subset_closure
-    show orderOf (c * a * c⁻¹) = 2
-    rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-    exact ha
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.normalClosure {x : K | orderOf x = 2}) with h | h
-  · exfalso
-    have : x₀ ∈ Subgroup.normalClosure {x : K | orderOf x = 2} := Subgroup.subset_normalClosure hx₀
-    rw [h, Subgroup.mem_bot] at this
-    rw [this, orderOf_one] at hx₀
-    exact absurd hx₀ (by decide)
-  · exact eq_top_iff.mpr (h ▸ hle)
-
-omit [Finite G] in
 theorem eq_and_commute_of_mk_of_odd_center {K : Type*} [Group K] [Finite K]
     (hZ : Odd (Nat.card (Subgroup.center K))) {a b : K} (ha : a * a = 1) (hb : b * b = 1) :
     (QuotientGroup.mk' (Subgroup.center K) a = QuotientGroup.mk' (Subgroup.center K) b →
@@ -1178,30 +1142,6 @@ theorem eq_and_commute_of_mk_of_odd_center {K : Type*} [Group K] [Finite K]
     calc a * b = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left h9
       _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
       _ = b * a := by rw [ha', hb']
-
-omit [Finite G] in
-theorem odd_card_center_of_pCore_eq_bot {K : Type*} [Group K] [Finite K]
-    (h : CFSG.pCore 2 K = ⊥) : Odd (Nat.card (Subgroup.center K)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hev
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center K) 2
-    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev))
-  have hzK : orderOf (z : K) = 2 := by rw [Subgroup.orderOf_coe]; exact hz
-  have hn : (Subgroup.zpowers (z : K)).Normal :=
-    Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr z.2)
-  have hp : IsPGroup 2 (Subgroup.zpowers (z : K)) := by
-    rintro ⟨g, hg⟩
-    refine ⟨1, Subtype.ext ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    have h2 : (z : K) ^ 2 = 1 := by rw [← hzK, pow_orderOf_eq_one]
-    change ((z : K) ^ k) ^ 2 ^ 1 = 1
-    rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h2, one_zpow]
-  have hle : Subgroup.zpowers (z : K) ≤ CFSG.pCore 2 K := le_sSup ⟨hn, hp⟩
-  rw [h] at hle
-  have h1 := hle (Subgroup.mem_zpowers (z : K))
-  rw [Subgroup.mem_bot] at h1
-  rw [h1, orderOf_one] at hzK
-  exact absurd hzK (by decide)
 
 omit [Finite G] in
 theorem solvableRadical_eq_center_of_sup_zpowers {K : Type} [Group K] [Finite K] {z : K}
@@ -1302,7 +1242,7 @@ theorem solvableRadical_eq_center_of_sup_zpowers {K : Type} [Group K] [Finite K]
     rw [injective_iff_map_eq_one]
     intro x hx
     rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hcen] at hx
-    rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq hz2' hx with h | h
+    rcases mem_zpowers_of_sq hz2' hx with h | h
     · exact hι (by rw [h, map_one])
     · exact absurd ⟨x, h⟩ hzX
   have hφs : Function.Surjective φ := by
@@ -1363,7 +1303,7 @@ theorem d_mem_sylow_map_of_center_eq
     have hz : ((z : Halpha D hC.alpha) : G) ∈ Subgroup.zpowers hC.d := by
       rw [← hZ]
       exact ⟨z, z.2, rfl⟩
-    rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq hu2 hz with h | h
+    rcases mem_zpowers_of_sq hu2 hz with h | h
     · simp [h]
     · simp [h, hu2]
   have hu : hC.d ∈ (Subgroup.center (Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype := by
@@ -2073,20 +2013,6 @@ theorem solvableRadical_centralizerComponent_eq_center
   exact (Subgroup.mem_centralizer_iff.1 (hF (Subgroup.mem_top g)) y
     (Subgroup.mem_map.2 ⟨⟨y, hy⟩, hyF, rfl⟩)).symm
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_odd_of_isPGroup {L P : Subgroup G} (hL : Odd (Nat.card L))
-    (hP : IsPGroup 2 P) {x : G} (hxL : x ∈ L) (hxP : x ∈ P) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf x ∣ Nat.card L := by
-    have := Subgroup.orderOf_dvd_natCard L hxL
-    exact this
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card L) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hL)
-  have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h2 hcop) h1
-  rwa [orderOf_eq_one_iff] at this
-
 theorem UnitaryCentralizerData.mem_of_commute_of_pow_eq_one
     (hL : UnitaryCentralizerData hC T S U n L L₀) {w : G}
     (hwB : w ∈ Subgroup.centralizer ((S : Set G) ∩ D)) (hwL : ∀ l ∈ L, Commute w l) {k : ℕ}
@@ -2145,7 +2071,7 @@ theorem UnitaryCentralizerData.mem_of_commute_of_pow_eq_one
     have ha' : a ∈ ((L ⊔ Subgroup.zpowers a₀ : Subgroup G) : Set G) := ha
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L _ hzN] at ha'
     obtain ⟨l, hl, z, hz, hlz⟩ := ha'
-    rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq ha₀2' hz with
+    rcases mem_zpowers_of_sq ha₀2' hz with
       hz1 | hz1
     · exact hcaseL t ht l hl (by rw [← hta, ← hlz, hz1]; simp)
     · exfalso
@@ -2232,7 +2158,7 @@ theorem pCore_two_centralizerComponent_eq_bot (hH : Th91Hyp D hC)
   rw [sup_comm] at hwA
   obtain ⟨v, hv, c, hc, hvc⟩ :=
     CFSG.SeitzReduction.RankOne.exists_mul_eq_of_mem_sup_zpowers hU.d_mem_centralizer hwA
-  rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq hu2' hc with
+  rcases mem_zpowers_of_sq hu2' hc with
     hc1 | hc1
   ·
     rw [hc1, mul_one] at hvc
@@ -2425,7 +2351,7 @@ theorem exists_hypothesisC_quotient_centralizerComponent
   obtain ⟨X, ⟨eX⟩, hXu, hXD, hloc, hZX, hXcl, huX⟩ :=
     exists_psl2_component hH h3 hU hCH eH hUn hL hΓ
   have hn2 : 2 ≤ n := (DeltaSetup.two_le_and_card_eq_of_psu3 hH hU ⟨eH⟩).1
-  have hZodd := odd_card_center_of_pCore_eq_bot hO2
+  have hZodd := Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot hO2
   have hu2 := hC.setup.oddT.mul_self_eq_one hC.hd
   have huΓ : hC.d ∈ Γ := by
     rw [hΓ]
@@ -2626,7 +2552,7 @@ theorem exists_hypothesisC_quotient_centralizerComponent
           _ = k * ((c : G) * hC.d * (c : G)⁻¹) := by group
       have hu2' : hC.d ^ 2 = 1 := by rw [sq, hu2]
       have hwu : (c : G) * hC.d * (c : G)⁻¹ = hC.d := by
-        rcases CFSG.SeitzReduction.RankOne.mem_zpowers_involution_eq_one_or_eq hu2' hw with
+        rcases mem_zpowers_of_sq hu2' hw with
           h | h
         · exfalso
           apply hC.setup.oddT.ne_one hC.hd

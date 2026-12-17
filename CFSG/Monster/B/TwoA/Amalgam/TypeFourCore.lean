@@ -3,7 +3,6 @@ module
 public import CFSG.Monster.B.TwoA.Amalgam.OrderFourCore
 public import CFSG.Monster.B.TwoA.Sp8.Par1Center
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
@@ -11,13 +10,10 @@ public import Certificates.Certificate3057
 public import Certificates.Certificate3058
 public import Certificates.Certificate3060
 public import Certificates.Certificate16022
-public import Certificates.Certificate3025
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
 public import Certificates.Certificate3061
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3076
@@ -228,7 +224,7 @@ theorem cNEEquiv_apply
 include hk0 hk in
 theorem cNE_extraspecial :
     CFSG.IsExtraspecialPGroup 2 (cNE k) :=
-  isExtraspecialPGroup_of_mulEquiv (cNEEquiv hk0 hk).symm N1_quot_extraspecial
+  RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (cNEEquiv hk0 hk).symm N1_quot_extraspecial
 
 include hk0 hk in
 theorem natCard_cNE :

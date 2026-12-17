@@ -1,5 +1,7 @@
 module
 
+import CFSG.Shared.Init.Data.List.Lemmas
+
 public section
 
 namespace CFSG.KTabPack
@@ -152,14 +154,6 @@ theorem memN_eq (y : Nat) (l : List Nat) : memN y l = decide (y ∈ l) := by
     rw [ih]
     apply Bool.eq_iff_iff.2
     simp [Nat.beq_eq]
-
-theorem any_congr_mem {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.any p = l.any q := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    rw [List.any_cons, List.any_cons, h x (List.mem_cons_self ..),
-      ih fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
 theorem nodupN_eq (l : List Nat) : nodupN l = true ↔ l.Nodup := by
   induction l with

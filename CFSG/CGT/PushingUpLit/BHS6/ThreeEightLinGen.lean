@@ -45,12 +45,12 @@ theorem three_eight_linear_gen {G T V M : Subgroup Γ}
   obtain ⟨P', hP'G, hSP', hVP', hSylP', hminP', hcharP', hαP', hnc, hTSC, hJS⟩ :=
     exists_pushUp_parabolics_gen hG hT hMG hne hN hchN hC hVn hVQ α hα hαk β hβ hβe hβk
   have hT2 : IsPGroup 2 T := hT.2.1
-  have hVe : IsElemAbelian 2 V := isElemAbelian_of_le' hVQ (isElemAbelian_omegaOneCenterOf' _)
+  have hVe : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hVQ (isElemAbelian_omegaOneCenterOf' _)
   have hVnP' : P' ≤ Subgroup.normalizer (V : Set Γ) := hP'G.trans hVn
   obtain ⟨hαP'', hαkP', hβeP', hβkP'⟩ := natural_data_restrict α hαk β hβe hβk hP'G hαP'
   obtain ⟨M', ρ', hρ', hset⟩ := exists_natQuotSetting_of_isMinParabolic2 hminP' hVP' hVe hVnP'
     (α.comp (Subgroup.inclusion hP'G)) hαP'' hαkP' β hβ hβeP' hβkP'
-  have hchar : CharTwo (⊤ : Subgroup ↥P') := charTwo_top_of_charTwo' hcharP'
+  have hchar : CharTwo (⊤ : Subgroup ↥P') := F112R.St84.f112_charTwo_top hcharP'
   have hnc' : NoCharNormal ((baum T).subgroupOf P') (⊤ : Subgroup ↥P') :=
     noCharNormal_top_subgroupOf' hSP' hnc
   have hJ' : ⁅elemThompsonIn 2 ((baum T).subgroupOf P'), V.subgroupOf P'⁆ ≠ ⊥ :=
@@ -66,7 +66,7 @@ theorem three_eight_linear_gen {G T V M : Subgroup Γ}
     unfold baumannOvergroup
     rw [hBB]
     apply Subgroup.map_injective P'.subtype_injective
-    rw [Subgroup.map_sup, map_oddOrderSubgroup_top, Subgroup.map_subgroupOf_eq_of_le hSP',
+    rw [Subgroup.map_sup, Wreath.oddOrderSubgroup_top_map, Subgroup.map_subgroupOf_eq_of_le hSP',
       ← twoResidual_eq_oddOrderSubgroup, sup_comm, sup_twoResidual_eq hSylP']
     exact (Subgroup.range_subtype P').symm.trans (MonoidHom.range_eq_map _)
   obtain ⟨hchi, hlin, halt, hQL, -⟩ :=
@@ -74,13 +74,13 @@ theorem three_eight_linear_gen {G T V M : Subgroup Γ}
   set L' : Subgroup ↥P' := oddOrderSubgroup (⊤ : Subgroup ↥P') with hL'
   have hf : Function.Injective P'.subtype := P'.subtype_injective
   have hEeq : L'.map P'.subtype = twoResidual P' := by
-    rw [hL', map_oddOrderSubgroup_top, twoResidual_eq_oddOrderSubgroup]
+    rw [hL', Wreath.oddOrderSubgroup_top_map, twoResidual_eq_oddOrderSubgroup]
   have htop : (⊤ : Subgroup ↥P').map P'.subtype = P' :=
     (MonoidHom.range_eq_map _).symm.trans (Subgroup.range_subtype P')
   have hchiG : IsChi0Block P' (twoResidual P') := by
     have := IsChi0Block.map_of_injective P'.subtype hf hchi
     rwa [htop, hEeq] at this
-  have hYS : omegaOneCenterOf (baum T) ≤ baum T := C1GN.omegaOneCenterOf_le_self _
+  have hYS : omegaOneCenterOf (baum T) ≤ baum T := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hYc : omegaOneCenterOf (baum T) ≤ Subgroup.centralizer (baum T : Set Γ) :=
     (Subgroup.closure_le _).mpr fun x hx => hx.1.2
   have hQS : pCoreOf 2 P' ≤ baum T := hSylP'.pCoreOf_le
@@ -93,7 +93,7 @@ theorem three_eight_linear_gen {G T V M : Subgroup Γ}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQP').mpr
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P')
   have hQ'' : (pCoreOf 2 P').subgroupOf P' ≤ pCoreOf 2 (⊤ : Subgroup ↥P') :=
-    le_pCoreOf_of_normalizes (p := 2) le_top (top_le_iff.mpr (Subgroup.normalizer_eq_top_iff.mpr
+    GroupTheory.le_pCoreOf_of_le_normalizer' (p := 2) le_top (top_le_iff.mpr (Subgroup.normalizer_eq_top_iff.mpr
       hQn)) ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 P').of_equiv
         (Subgroup.subgroupOfEquivOfLe hQP').symm)
   have hcomm1 : ⁅(pCoreOf 2 P').subgroupOf P', L'⁆ ≤ V.subgroupOf P' := by

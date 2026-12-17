@@ -160,3 +160,73 @@ section Abstract
 end Abstract
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness.Sec148
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {t : X} {n : ℕ} {r : ℕ} {L : Subgroup X} {K : Subgroup X} {J : Subgroup X} {Mo : Subgroup X} {P : Subgroup X} {U : Subgroup X} {T : Subgroup X} {S2 : Subgroup X}
+
+omit [Finite X] in
+public theorem U_le_T (F : Facts14 Z M t n r L K J Mo P U T S2) : U ≤ T := by
+  rw [F.T_eq]
+  exact le_sup_right
+
+end CFSG.GH74.Uniqueness.Sec148
+
+namespace CFSG.GH74.Uniqueness.Sec148
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {t : X} {n : ℕ} {r : ℕ} {L : Subgroup X} {K : Subgroup X} {J : Subgroup X} {Mo : Subgroup X} {P : Subgroup X} {U : Subgroup X} {T : Subgroup X} {S2 : Subgroup X}
+
+omit [Finite X] in
+public theorem P_le_T (F : Facts14 Z M t n r L K J Mo P U T S2) : P ≤ T := by
+  rw [F.T_eq]
+  exact le_sup_left
+
+end CFSG.GH74.Uniqueness.Sec148
+
+namespace CFSG.GH74.Uniqueness.Sec148
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {t : X} {n : ℕ} {r : ℕ} {L : Subgroup X} {K : Subgroup X} {J : Subgroup X} {Mo : Subgroup X} {P : Subgroup X} {U : Subgroup X} {T : Subgroup X} {S2 : Subgroup X}
+
+omit [Finite X] in
+public theorem Mo_le_T (F : Facts14 Z M t n r L K J Mo P U T S2) : Mo ≤ T := by
+  rw [F.T_eq]
+  exact F.Mo_le_P.trans le_sup_left
+
+end CFSG.GH74.Uniqueness.Sec148
+
+namespace CFSG.GH74.Uniqueness.Sec148
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {t : X} {n : ℕ} {r : ℕ} {L : Subgroup X} {K : Subgroup X} {J : Subgroup X} {Mo : Subgroup X} {P : Subgroup X} {U : Subgroup X} {T : Subgroup X} {S2 : Subgroup X}
+
+omit [Finite X] in
+public theorem Mo_inf_U (F : Facts14 Z M t n r L K J Mo P U T S2) : Mo ⊓ U = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  have h1 : x ∈ L ⊓ J := ⟨F.P_le_L (F.Mo_le_P hx.1), F.U_le_J hx.2⟩
+  rw [F.L_inf_J] at h1
+  exact h1
+
+end CFSG.GH74.Uniqueness.Sec148
+
+namespace CFSG.GH74.Uniqueness.Sec148
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {t : X} {n : ℕ} {r : ℕ} {L : Subgroup X} {K : Subgroup X} {J : Subgroup X} {Mo : Subgroup X} {P : Subgroup X} {U : Subgroup X} {T : Subgroup X} {S2 : Subgroup X}
+
+omit [Finite X] in
+public theorem K_le_M (F : Facts14 Z M t n r L K J Mo P U T S2) : K ≤ M := by
+  rw [F.K_eq]
+  exact inf_le_left.trans inf_le_left
+
+end CFSG.GH74.Uniqueness.Sec148
+
+namespace CFSG.GH74.Uniqueness.Sec148
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {t : X} {n : ℕ} {r : ℕ} {L : Subgroup X} {K : Subgroup X} {J : Subgroup X} {Mo : Subgroup X} {P : Subgroup X} {U : Subgroup X} {T : Subgroup X} {S2 : Subgroup X}
+
+omit [Finite X] in
+public theorem U_comm (F : Facts14 Z M t n r L K J Mo P U T S2) : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a :=
+  abelian_of_sq F.U_sq
+
+end CFSG.GH74.Uniqueness.Sec148

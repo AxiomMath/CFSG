@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote81L6.DescentTools
 public import CFSG.CGT.Foote81L6.Star
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,12 +21,6 @@ private noncomputable def mapEquivOfInjOn (f : G →* H) {X : Subgroup G}
 theorem nonempty_mulEquiv_map_of_injOn (f : G →* H) {X : Subgroup G} {K : Type*} [Group K]
     (hf : ∀ x ∈ X, f x = 1 → x = 1) (e : Nonempty (↥X ≃* K)) : Nonempty (↥(X.map f) ≃* K) :=
   ⟨(mapEquivOfInjOn f hf).trans e.some⟩
-
-theorem eq_of_map_eq_of_injOn (f : G →* H) {X : Subgroup G}
-    (hf : ∀ x ∈ X, f x = 1 → x = 1) {x y : G} (hx : x ∈ X) (hy : y ∈ X) (h : f x = f y) :
-    x = y := by
-  have := hf (x⁻¹ * y) (mul_mem (inv_mem hx) hy) (by rw [map_mul, map_inv, h, inv_mul_cancel])
-  rw [← mul_inv_cancel_left x y, this, mul_one]
 
 theorem orderOf_map_of_injOn (f : G →* H) {X : Subgroup G} (hf : ∀ x ∈ X, f x = 1 → x = 1)
     {x : G} (hx : x ∈ X) : orderOf (f x) = orderOf x := by

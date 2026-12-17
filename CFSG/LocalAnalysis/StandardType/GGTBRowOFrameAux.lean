@@ -24,7 +24,7 @@ theorem ggO1Row_recipe_signedFrame
   have hp2 : p ≠ 2 := by
     rcases hpn with h | ⟨-, h⟩
     · exact ne_two_of_dvd_two_pow_sub_one hn h
-    · exact TableBU.ne_two_of_dvd_two_pow_add_one hn h
+    · exact ne_two_of_dvd_two_pow_add_one hn h
   obtain ⟨hZ, hcp⟩ := center_data_omegaMinus (K := K) hp hp2 hm hbc
   refine ⟨K, inferInstance, inferInstance, hK, b, c, hbc, hQ', 0,
     TypeA.ggTorusLift_zero (ggKGOrth_two_dvd_card_minus hm b c hbc),
@@ -57,7 +57,7 @@ theorem ggO1Row_labelAllGuard_frame
     (h : GGTBRowR5O1 p lab) :
     LargeEvenLabelAll lab (LargeEvenSimpleGuard fun R _ I _ =>
       ∃ r, GGTorusLift p r R ∧ GGTorusSignedFrameW p r R I) :=
-  nbrC_labelAll_guard (ggO1Row_labelAll_frame hp hlab h)
+  tm_labelAll_guard (ggO1Row_labelAll_frame hp hlab h)
 
 end CFSG.StandardType
 

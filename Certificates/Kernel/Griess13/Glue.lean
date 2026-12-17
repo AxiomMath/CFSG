@@ -65,10 +65,8 @@ theorem freeCheck_true : freeCheck = true := by
   rw [trows_eq i.isLt]
   exact freeCheckK i j
 
-theorem freePos_lt : ∀ j : Fin 8, freePos.getD j.val 0 < 576 := by decide
-
 theorem oneCheck_true : oneCheck = true := by
-  rw [oneCheck, trows_eq (by norm_num), idRows_eq, eqRows_unpackR]
+  rw [oneCheck, trows_eq (by norm_num), CFSG.KC.Co1BSpin.idRows_eq', eqRows_unpackR]
   decide +kernel
 
 theorem commuteK : ∀ i : Fin 8, ∀ k : Fin 3,
@@ -93,39 +91,18 @@ theorem spanCheck_true : spanCheckWith (eqsOf xRows) (fmaskOf freePos) certTab =
   rw [xRows_eq, eqsOf_map_unpackR (by decide) el_len elW_all, spanCheckWith_toArray]
   exact span_ok
 
-theorem freePos_surj : ∀ a ∈ freePos, ∃ j : Fin 8, freePos.getD j.val 0 = a := by decide
-
 theorem seventh_aux : ∀ c : Fin 8 → ZMod 2,
     eqRows (powRows 24 (mulRows 24 prG.r (comboRows c)) 7) (idRows 24) = true →
       eqRows (comboRows c) (idRows 24) = true := by
   intro c
   rw [comboRows_eq (fun i hi => trows_eq hi), prG_eq]
   change eqRows (powRows 24 (mulRows 24 (unpackR 24 _) _) 7) _ = true → _
-  rw [mulWK_unpack, powRows_unpackR, idRows_eq, eqRows_unpackR, eqRows_unpackR]
+  rw [mulWK_unpack, powRows_unpackR, CFSG.KC.Co1BSpin.idRows_eq', eqRows_unpackR, eqRows_unpackR]
   exact seventh_ok c
 
 theorem abCheck_true : abCheck = true := by
   simp only [abCheck, prAB_eq, getD_toPR, prA_eq, prB_eq, toPR_eq]
   decide +kernel
-
-open Certificates in
-open CFSG.Monster.GMS.Griess13.Co1Data in
-open scoped Matrix in
-open CFSG.Sporadic.SmallF2.Native (mulRows idRows powRows rowsOfPayload ofBits) in
-theorem facts10033 :
-    (gCheck = true)
-    ∧ (freeCheck = true)
-    ∧ (∀ j : Fin 8, freePos.getD j.val 0 < 576)
-    ∧ (oneCheck = true)
-    ∧ (commuteCheck = true)
-    ∧ (spanCheckWith (eqsOf xRows) (fmaskOf freePos) certTab = true)
-    ∧ (∀ a ∈ freePos, ∃ j : Fin 8, freePos.getD j.val 0 = a)
-    ∧ (∀ c : Fin 8 → ZMod 2,
-      eqRows (powRows 24 (mulRows 24 prG.r (comboRows c)) 7) (idRows 24) = true →
-        eqRows (comboRows c) (idRows 24) = true)
-    ∧ (abCheck = true) :=
-  ⟨gCheck_true, freeCheck_true, freePos_lt, oneCheck_true, commuteCheck_true, spanCheck_true,
-    freePos_surj, seventh_aux, abCheck_true⟩
 
 end CertificateChecks.KernelG13
 

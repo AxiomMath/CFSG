@@ -18,15 +18,15 @@ theorem desc_lie
       (IsPSL 3 2 2 ↥L ∨ IsSL3 4 ↥L ∨ IsPSp4 2 2 ↥L ∨ IsG2 2 2 ↥L ∨ Is3D4 2 2 ↥L) := by
   rcases hrk with ⟨f, ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨hf, hm⟩ | ⟨-, hf, hm⟩⟩ | hT
   · obtain ⟨hc, rfl⟩ := lieP_l3 L P f hf (Or.inl hm) hP hA
-    exact ⟨generalizedFitting_eq_of_charTwo hc, Or.inl hm⟩
+    exact ⟨AGLEmbeddingD2.Tits.MsidePrelim.generalizedFitting_eq_pCore_of_charTwo hc, Or.inl hm⟩
   · obtain ⟨hc, rfl⟩ := lieP_l3 L P f hf (Or.inr hm) hP hA
-    exact ⟨generalizedFitting_eq_of_charTwo hc, Or.inr (Or.inl hm)⟩
+    exact ⟨AGLEmbeddingD2.Tits.MsidePrelim.generalizedFitting_eq_pCore_of_charTwo hc, Or.inr (Or.inl hm)⟩
   · obtain ⟨hc, rfl⟩ := lieP_sp4 L P f hf hm hP hA
-    exact ⟨generalizedFitting_eq_of_charTwo hc, Or.inr (Or.inr (Or.inl hm))⟩
+    exact ⟨AGLEmbeddingD2.Tits.MsidePrelim.generalizedFitting_eq_pCore_of_charTwo hc, Or.inr (Or.inr (Or.inl hm))⟩
   · obtain ⟨hc, rfl⟩ := lieP_g2 L P f hf hm hP hA
-    exact ⟨generalizedFitting_eq_of_charTwo hc, Or.inr (Or.inr (Or.inr (Or.inl hm)))⟩
+    exact ⟨AGLEmbeddingD2.Tits.MsidePrelim.generalizedFitting_eq_pCore_of_charTwo hc, Or.inr (Or.inr (Or.inr (Or.inl hm)))⟩
   · obtain ⟨hc, rfl⟩ := lieP_d4 L P f hf hm hP hA
-    exact ⟨generalizedFitting_eq_of_charTwo hc, Or.inr (Or.inr (Or.inr (Or.inr hm)))⟩
+    exact ⟨AGLEmbeddingD2.Tits.MsidePrelim.generalizedFitting_eq_pCore_of_charTwo hc, Or.inr (Or.inr (Or.inr (Or.inr hm)))⟩
   · exact (lieP_f4 L P f hf hm hP hA).2.elim
   · exact (lieP_tits L P hT hP hA).2.elim
 

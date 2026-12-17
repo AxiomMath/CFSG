@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76N3j
 public import CFSG.Quasithin.H13.U3S1348S
 public import CFSG.Quasithin.H13.L32NLem14413i
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -175,7 +179,7 @@ theorem C3Hom.d2a (h13314 : Stmt13_3_14)
           (normalizer_le_normalizer_pCoreOf 2 I₂)))
         (pCoreOf_isPGroup 2 I₂)
     exact h1.trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
-  obtain ⟨q₀, hq₀G, hq₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hI9
+  obtain ⟨q₀, hq₀G, hq₀C⟩ := not_le_iff_exists_mem_notMem.1 hI9
   have hq₀T : q₀ ∈ T := hO2T hq₀G
   have hq₀I : q₀ ∈ I₂ := by
     rw [hI2]
@@ -280,11 +284,11 @@ theorem C3Hom.d2a (h13314 : Stmt13_3_14)
     have h1 : e ∈ Subgroup.normalizer
         ((S.e1C3 K ⊓ Subgroup.centralizer (S.V2 : Set G) : Subgroup G) : Set G) :=
       mem_normalizer_inf_of (Subgroup.le_normalizer he)
-        (normalizes_of_conj_mem (X := S.e1C3 K) (fun g hg y hy => conj_centralizer_mem (hEN hg) hy)
+        (le_normalizer_of_conj (T := S.e1C3 K) (fun g hg y hy => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hEN hg) hy)
           he)
     rwa [hEC] at h1
   have hOB : pCoreOf 2 C = pCoreOf 2 (S.e1C3 K) := by
-    refine le_antisymm (U3.pCoreOf_le_pCoreOf hCE hENC) fun x hx => ?_
+    refine le_antisymm (S1549D.pCoreOf_le_pCoreOf_of_normalizes hCE hENC) fun x hx => ?_
     have hxC : x ∈ C := by
       rw [← hEC]
       exact ⟨pCoreOf_le 2 _ hx, hO2EC hx⟩

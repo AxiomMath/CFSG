@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2TorusA
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2GenDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,11 +20,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G}
-
-private theorem isPGroup_zpowers_of_pow_eq_one' {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] {g : Y}
-    {k : ℕ} (hg : g ^ (p ^ k) = 1) : IsPGroup p (Subgroup.zpowers g) := by
-  obtain ⟨m, -, hm'⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hg)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm'])
 
 private theorem two_le_pRank_of_typeTStruct {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
     (hc : PointConfig Typ G p P M x J) (hTstr : TypeTStruct p P x J) :
@@ -84,7 +81,7 @@ theorem u3_pElement_MJ_core (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCore
       have : (⟨g, hgJ⟩ : J) ^ (p ^ k) = 1 := Subtype.ext (by simpa using hk)
       rw [this, map_one]
     have hzp : IsPGroup p (Subgroup.zpowers (ψ ⟨g, hgJ⟩)) :=
-      isPGroup_zpowers_of_pow_eq_one' hp hpe
+      FeitThompson.isPGroup_zpowers_of_pow_eq_one hp hpe
     have hmem : ψ ⟨g, hgJ⟩ ∈ (Tsyl' : Subgroup Q) := by
       have h1 : ψ ⟨g, hgJ⟩ ∈ Subgroup.zpowers (ψ ⟨g, hgJ⟩) ⊓
           Subgroup.normalizer ((Tsyl' : Subgroup Q) : Set Q) := ⟨Subgroup.mem_zpowers _, hψg⟩

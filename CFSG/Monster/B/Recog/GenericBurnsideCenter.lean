@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -49,24 +50,6 @@ namespace CFSG.Monster.B.Recog
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem natCard_centralizer_conj (g x : G) :
-    Nat.card (Subgroup.centralizer {g * x * g⁻¹}) = Nat.card (Subgroup.centralizer {x}) := by
-  refine Nat.card_congr
-    { toFun := fun z => ⟨g⁻¹ * z * g, ?_⟩
-      invFun := fun z => ⟨g * z * g⁻¹, ?_⟩
-      left_inv := fun z => Subtype.ext (by simp only; group)
-      right_inv := fun z => Subtype.ext (by simp only; group) }
-  · have hz := Subgroup.mem_centralizer_singleton_iff.1 z.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * z * g * x = g⁻¹ * (z * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹ * z) * g := by rw [hz]
-      _ = x * (g⁻¹ * z * g) := by group
-  · have hz := Subgroup.mem_centralizer_singleton_iff.1 z.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g * z * g⁻¹ * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-      _ = g * (x * z) * g⁻¹ := by rw [hz]
-      _ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
 
 theorem relIndex_mul_natCard [Finite G] {T K : Subgroup G} (hTK : T ≤ K) :
     T.relIndex K * Nat.card T = Nat.card K := by

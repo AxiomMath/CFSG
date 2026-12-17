@@ -39,14 +39,6 @@ theorem exists_conj_comm_ne (hs : IsSimpleGroup X) (hnab : ∃ x y : X, x * y �
     have h2 : 2 ∣ Nat.card X := ha ▸ orderOf_dvd_natCard a
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
-omit [Finite X] in
-theorem centralizer_le_normalizer {L : Subgroup X} (hstd : IsStandardSubgroup L) {c : X}
-    (hc : c ∈ centralizer (L : Set X)) (hc2 : orderOf c = 2) :
-    centralizer ({c} : Set X) ≤ normalizer (L : Set X) :=
-  fun _ hy => CFSG.Open.standardComponentIsStandard.mem_normalizer_of_commute
-    (CFSG.IsStandardSubgroup.standardComponentIsStandard hstd) hc hc2
-    (mem_centralizer_singleton_iff.1 hy)
-
 theorem false_of_pair {C : Subgroup X} (hC : pRank 2 ↥C = 1) {y₁ y₂ : X} (h₁ : y₁ ∈ C)
     (h₂ : y₂ ∈ C) (hy₁ : y₁ * y₁ = 1) (hy₂ : y₂ * y₂ = 1) (h1 : y₁ ≠ 1) (h2 : y₂ ≠ 1)
     (hne : y₁ ≠ y₂) (hc : y₁ * y₂ = y₂ * y₁) : False := by

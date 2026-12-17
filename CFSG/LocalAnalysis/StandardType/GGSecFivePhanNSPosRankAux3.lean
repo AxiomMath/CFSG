@@ -21,29 +21,6 @@ noncomputable def ggNSPosPC_subgroupOfEquiv {G : Type*} [Group G] (H K : Subgrou
   left_inv x := by apply Subtype.ext; apply Subtype.ext; rfl
   right_inv y := by apply Subtype.ext; rfl
 
-theorem ggNSPosPC_card_map_mul_card_inf_ker {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (H0 : Subgroup G) :
-    Nat.card ↥H0 = Nat.card ↥(H0.map f) * Nat.card ↥(H0 ⊓ f.ker) := by
-  let φ : ↥H0 →* H := f.comp H0.subtype
-  have hker : φ.ker = (H0 ⊓ f.ker).subgroupOf H0 := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
-  have hrange : φ.range = H0.map f := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x.1, x.2, rfl⟩
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨⟨g, hg⟩, rfl⟩
-  calc Nat.card ↥H0 = Nat.card (↥H0 ⧸ φ.ker) * Nat.card ↥(φ.ker) :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
-    _ = Nat.card ↥φ.range * Nat.card ↥(φ.ker) := by
-        rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv]
-    _ = Nat.card ↥(H0.map f) * Nat.card ↥(H0 ⊓ f.ker) := by
-        rw [hrange, hker, Nat.card_congr (ggNSPosPC_subgroupOfEquiv (H0 ⊓ f.ker) H0),
-          show (H0 ⊓ f.ker) ⊓ H0 = H0 ⊓ f.ker from inf_eq_left.mpr inf_le_left]
-
 theorem ggNSPosPC_pow_pi_zmod {p n : ℕ} [NeZero p] (x : Fin n → Multiplicative (ZMod p)) :
     x ^ p = 1 := by
   funext l

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.ExactG2FiniteOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -41,20 +42,8 @@ theorem factorization_three_g2_eq_sl3 {q : ℕ} (h3 : 3 ∣ q - 1) (hq : 2 ≤ q
     have : 0 < q ^ 3 - 1 := by omega
     positivity
   have hB : q ^ 3 * (q ^ 3 + 1) ≠ 0 := by positivity
-  rw [hdecomp, Nat.factorization_mul hA hB, Finsupp.add_apply,
+  rw [hdecomp, Nat.factorization_mul hA hB, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, add_zero]
-
-open scoped Pointwise in
-theorem exists_conj_le_sylow_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (Q : Sylow p G) (E : Subgroup G) (hE : IsPGroup p E) :
-    ∃ y : G, E.map (MulAut.conj y).toMonoidHom ≤ Q := by
-  obtain ⟨S, hES⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
-  refine ⟨g, ?_⟩
-  have hgS : (g • S : Sylow p G).toSubgroup = S.toSubgroup.map (MulAut.conj g).toMonoidHom := rfl
-  rw [hg] at hgS
-  rw [hgS]
-  exact Subgroup.map_mono hES
 
 open scoped MatrixGroups in
 theorem exists_conj_le_range_of_three_dvd_sub_one {K : Type} [Field K] [Finite K]

@@ -14,11 +14,11 @@ open scoped Matrix
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 abbrev isometryGroup (B : BilinForm K V) : Subgroup (V ≃ₗ[K] V) :=
-  LinearMap.BilinForm.isometryGroup B
+  LinearMap.isometryGroup B
 
 theorem mem_isometryGroup_iff (B : BilinForm K V) (g : V ≃ₗ[K] V) :
     g ∈ isometryGroup B ↔ ∀ x y, B (g x) (g y) = B x y :=
-  LinearMap.BilinForm.mem_isometryGroup_iff
+  LinearMap.mem_isometryGroup_iff
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -86,9 +86,6 @@ theorem exists_symplectic_basis (B : BilinForm K V) (hB : B.IsAlt)
   obtain ⟨m, b, hb⟩ := hB.exists_basis_toMatrix_eq_J hnd
   refine ⟨m, b, ?_, hb⟩
   rw [Module.finrank_eq_card_basis b, Fintype.card_sum, Fintype.card_fin, two_mul]
-
-theorem even_finrank (B : BilinForm K V) (hB : B.IsAlt) (hnd : B.Nondegenerate) :
-    Even (Module.finrank K V) := hB.even_finrank hnd
 
 theorem exists_blueprint_symplectic_basis (B : BilinForm K V) (hB : B.IsAlt)
     (hnd : B.Nondegenerate) :

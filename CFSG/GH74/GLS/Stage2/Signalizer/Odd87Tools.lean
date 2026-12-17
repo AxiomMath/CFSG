@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.SectionalRank
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -121,24 +122,12 @@ section InnerAction
 
 variable {A : Type} [Group A] [Finite A]
 
-omit [Finite A] in
-theorem normal_centralizer_of_normal (K : Subgroup A) [hK : K.Normal] :
-    (centralizer (K : Set A)).Normal := by
-  refine ⟨fun d hd g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hd ⊢
-  intro k hk
-  have h1 : g⁻¹ * k * g ∈ K := by simpa using hK.conj_mem k hk g⁻¹
-  have h2 := hd _ h1
-  calc k * (g * d * g⁻¹) = g * ((g⁻¹ * k * g) * d) * g⁻¹ := by group
-    _ = g * (d * (g⁻¹ * k * g)) * g⁻¹ := by rw [h2]
-    _ = g * d * g⁻¹ * k := by group
-
 theorem le_of_le_sup_centralizer {p : ℕ} [hp : Fact p.Prime] (K : Subgroup A) [hK : K.Normal]
     (hop : CFSG.pCore p A = ⊥) {X : Subgroup A} (hXp : IsPGroup p ↥X) (hXn : (K ⊔ X).Normal)
     (hXle : X ≤ K ⊔ centralizer (K : Set A)) : X ≤ K := by
   classical
   set D : Subgroup A := centralizer (K : Set A) with hD
-  have hDn : D.Normal := normal_centralizer_of_normal K
+  have hDn : D.Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal K
   set T : Subgroup A := D ⊓ (K ⊔ X) with hT
   have hTn : T.Normal := inferInstance
   let π : A →* A ⧸ K := QuotientGroup.mk' K

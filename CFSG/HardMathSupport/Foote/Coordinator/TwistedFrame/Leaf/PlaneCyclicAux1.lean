@@ -34,24 +34,6 @@ theorem exists_hom_SL_of_map {G : Type*} [Group G] {R S : Type*} [Field R] [Fiel
     apply hinj
     rw [map_mul, hf, hf, hf, map_mul]
 
-theorem isCyclic_centralizer_of_injective_hom {G : Type*} [Group G] {F : Type*} [Field F]
-    [Fintype F] {ν p : ℕ} (hp : p.Prime) (hν : 2 ≤ ν)
-    (hord : orderOf ((Fintype.card F : ℕ) : ZMod p) = ν)
-    (Λ : G →* SL(ν, F)) (hΛ : Function.Injective Λ) {g : G} (hg : orderOf g = p) :
-    IsCyclic ↥(Subgroup.centralizer ({g} : Set G)) := by
-  have h1 : orderOf (Λ g) = p := by rw [orderOf_injective Λ hΛ g, hg]
-  have hc := isCyclic_centralizer_of_orderOf_eq F hp hν hord h1
-  let φ : ↥(Subgroup.centralizer ({g} : Set G)) →*
-      ↥(Subgroup.centralizer ({Λ g} : Set SL(ν, F))) :=
-    (Λ.comp (Subgroup.centralizer ({g} : Set G)).subtype).codRestrict _ (by
-      rintro ⟨x, hx⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      simpa only [MonoidHom.comp_apply, Subgroup.coe_subtype] using hx.map Λ)
-  refine isCyclic_of_injective φ ?_
-  rintro ⟨x, hx⟩ ⟨y, hy⟩ h
-  apply Subtype.ext
-  exact hΛ (congrArg Subtype.val h)
-
 end Generic
 
 
@@ -467,28 +449,6 @@ open Matrix CFSG.RankThree.Lattice CFSG.RankThree.PartOne.KE CFSG.LieType.Steinb
 open CFSG.RankThree.E6 (chainRoot)
 
 
-theorem sigmaSetE8A4_e8VA : sigmaSetE8A4 e8VA = {r | r ∈ e8ListA} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VA_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8A_img i j hij
-  · intro hr
-    obtain ⟨i, j, hij, h⟩ := e8A_cover r hr
-    exact ⟨i, j, hij, h⟩
-
-theorem sigmaSetE8A4_e8VB : sigmaSetE8A4 e8VB = {r | r ∈ e8ListB} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VB_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8B_img i j hij
-  · intro hr
-    obtain ⟨i, j, hij, h⟩ := e8B_cover r hr
-    exact ⟨i, j, hij, h⟩
-
 theorem e8Ten_S₂_support : ∀ m : Fin 240,
     (∀ i : Fin Tag.E8.rank, i.val ∉ TwClass.e8Ten.J₂ → e8RootVec m i = 0) →
       e8RootVec m ∈ e8ListA := by
@@ -539,7 +499,7 @@ theorem e8Ten_UFrame₂ (L : Type) [Field L] :
     UFrame Tag.E8 L 5 TwClass.e8Ten.S₂
       (canonicalRep (coxeterSystem Tag.E8) L TwClass.e8Ten.w) := by
   have hS : (TwClass.e8Ten.S₂ : Set (Fin Tag.E8.rank → ℤ)) = sigmaSetE8A4 e8VA := by
-    rw [sigmaSetE8A4_e8VA]
+    rw [QuasiE8Ten.sigmaSet_A]
     exact Set.ext fun r => e8Ten_S₂_mem_iff
   rw [hS]
   refine UFrame.of_data TwClass.e8Ten.w (rhoSigmaE8A4 L e8VA) (rhoSigmaE8A4_injective e8VA)
@@ -556,7 +516,7 @@ theorem e8Ten_UFrame₁ (L : Type) [Field L] :
     UFrame Tag.E8 L 5 TwClass.e8Ten.S₁
       (canonicalRep (coxeterSystem Tag.E8) L TwClass.e8Ten.w) := by
   have hS : (TwClass.e8Ten.S₁ : Set (Fin Tag.E8.rank → ℤ)) = sigmaSetE8A4 e8VB := by
-    rw [sigmaSetE8A4_e8VB]
+    rw [QuasiE8Ten.sigmaSet_B]
     exact Set.ext fun r => e8Ten_S₁_mem_iff
   rw [hS]
   refine UFrame.of_data TwClass.e8Ten.w (rhoSigmaE8A4 L e8VB) (rhoSigmaE8A4_injective e8VB)

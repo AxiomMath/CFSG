@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.AE6Tri.DefsTA
 public import CFSG.Certificates.Kernel.AE6TriSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -69,9 +71,6 @@ theorem eqPC_iff : ∀ (pre : List Nat) (r : Nat) (h : List Nat), eqPC pre r h =
     rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, eqPC_iff pre r t, List.cons_append,
       List.cons.injEq]
     exact and_congr eq_comm Iff.rfl
-
-theorem getD_tail' (B : List Nat) (i : Nat) : B.tail.getD i 0 = B.getD (i + 1) 0 := by
-  cases B <;> simp
 
 theorem allZ_iff {α : Type} (f : Nat → α → Nat → Bool) : ∀ (A : List α) (B : List Nat) (i₀ : Nat),
     allZ A B f i₀ = true ↔ ∀ i (hi : i < A.length), f (i₀ + i) A[i] (B.getD i 0) = true
@@ -444,7 +443,7 @@ theorem witOK_false {LB : List Nat} {ℓ : Nat → Equiv.Perm (Fin 360)} (hℓ :
       rw [← hK]
       exact Nat.eq_of_beq_eq_true (Orb.allN_iff.1 h.2 z z.2))
     have hd := orderOf_dvd_of_pow_eq_one hpw
-    rw [ho, Orb.shr_eq, pow_one] at hd
+    rw [ho, sh_div, pow_one] at hd
     have := Nat.le_of_dvd (by omega) hd
     omega
   rw [Orb.bIf_eq (Nat.beq tag 2), ite_eq_right h2] at h
@@ -621,7 +620,7 @@ theorem tOK_sound {LB : List Nat} {ℓ : Nat → Equiv.Perm (Fin 360)} (hℓ : L
       simp only [Nat.blt_eq, notB_eq, Bool.not_eq_true'] at hwit
       obtain ⟨hx, hne⟩ := hwit
       have h1' : P ^ (Nat.shiftRight (nthN PO a) 1) = 1 := by
-        rw [Orb.shr_eq, pow_one]
+        rw [sh_div, pow_one]
         exact h1
       have e2 := hK (Nat.shiftRight (nthN PO a) 1) ⟨_, hx⟩
       rw [h1'] at e2
@@ -729,7 +728,7 @@ theorem sOK_sound (_hG : GRep G g) {LB : List Nat} {ℓ : Nat → Equiv.Perm (Fi
       · exfalso
         refine witOK_false hℓ hB (σ := fun j => ℓ (tw TAU W (y j))) (i := i) ?_ ?_ e
         · intro j hj
-          rw [Orb.nIf_eq]
+          rw [SlpM.chk_nIf]
           split_ifs with hji
           · rw [Nat.eq_of_beq_eq_true hji]
             exact hℓ _ hc.1

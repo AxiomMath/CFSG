@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleSym
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAInnerPhi
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,34 +17,9 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 private abbrev ggQ2xS_GL (m : ℕ) : Type := GGBCV m ≃ₗ[ZMod 3] GGBCV m
 
-private lemma ggQ2xS_fin_eq_castSucc_or_last {m : ℕ} (i : Fin (m + 1)) :
-    (∃ i' : Fin m, i = Fin.castSucc i') ∨ i = Fin.last m := by
-  by_cases h : (i : ℕ) < m
-  · exact Or.inl ⟨⟨i, h⟩, by ext; rfl⟩
-  · refine Or.inr ?_
-    ext
-    rw [Fin.val_last]
-    have := i.isLt
-    omega
-
-private lemma ggQ2xS_last_ne_castSucc {m : ℕ} (i : Fin m) :
-    (Fin.last m : Fin (m + 1)) ≠ Fin.castSucc i := by
-  intro h
-  have := congrArg Fin.val h
-  rw [Fin.val_last, Fin.val_castSucc] at this
-  omega
-
-private lemma ggQ2xS_castSucc_ne_last {m : ℕ} (i : Fin m) :
-    (Fin.castSucc i : Fin (m + 1)) ≠ Fin.last m :=
-  (ggQ2xS_last_ne_castSucc i).symm
-
 private lemma ggQ2xS_castSucc_inj {m : ℕ} {i j : Fin m}
     (h : (Fin.castSucc i : Fin (m + 1)) = Fin.castSucc j) : i = j :=
   Fin.ext (by simpa using congrArg Fin.val h)
-
-private lemma ggQ2xS_castSucc_ne_castSucc {m : ℕ} {i j : Fin m} (h : i ≠ j) :
-    (Fin.castSucc i : Fin (m + 1)) ≠ Fin.castSucc j :=
-  fun hc => h (ggQ2xS_castSucc_inj hc)
 
 private lemma ggQ2xS_swap_castSucc {m : ℕ} (i j k : Fin m) :
     (Equiv.swap (Fin.castSucc i) (Fin.castSucc j)) (Fin.castSucc k)
@@ -57,13 +36,13 @@ private lemma ggQ2xS_swap_castSucc {m : ℕ} (i j k : Fin m) :
 
 private lemma ggQ2xS_swap_castSucc_last {m : ℕ} (i j : Fin m) :
     (Equiv.swap (Fin.castSucc i) (Fin.castSucc j)) (Fin.last m) = Fin.last m :=
-  Equiv.swap_apply_of_ne_of_ne (ggQ2xS_castSucc_ne_last i).symm
-    (ggQ2xS_castSucc_ne_last j).symm
+  Equiv.swap_apply_of_ne_of_ne (Fin.castSucc_ne_last i).symm
+    (Fin.castSucc_ne_last j).symm
 
 private lemma ggQ2xS_swap_last_castSucc {m : ℕ} (i k : Fin m) :
     (Equiv.swap (Fin.last m) (Fin.castSucc i)) (Fin.castSucc k)
       = if k = i then Fin.last m else Fin.castSucc k := by
-  rw [Equiv.swap_apply_def, ite_eq_right (ggQ2xS_castSucc_ne_last k)]
+  rw [Equiv.swap_apply_def, ite_eq_right (Fin.castSucc_ne_last k)]
   by_cases h : k = i
   · rw [ite_eq_left (by rw [h]), ite_eq_left h]
   · rw [ite_eq_right (fun hc => h (ggQ2xS_castSucc_inj hc)), ite_eq_right h]
@@ -72,68 +51,11 @@ private lemma ggQ2xS_swap_last_last {m : ℕ} (i : Fin m) :
     (Equiv.swap (Fin.last m) (Fin.castSucc i)) (Fin.last m) = Fin.castSucc i :=
   Equiv.swap_apply_left _ _
 
-private lemma ggQ2xS_swap_eq_iff {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b)
-    (hcd : c ≠ d) :
-    Equiv.swap a b = Equiv.swap c d ↔ (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
-  constructor
-  · intro h
-    have ha := congrArg (fun e : Equiv.Perm α => e a) h
-    rw [Equiv.swap_apply_left, Equiv.swap_apply_def] at ha
-    by_cases hac : a = c
-    · left
-      exact ⟨hac, by rw [ite_eq_left hac] at ha; exact ha⟩
-    · by_cases had : a = d
-      · right
-        exact ⟨had, by rw [ite_eq_right hac, ite_eq_left had] at ha; exact ha⟩
-      · rw [ite_eq_right hac, ite_eq_right had] at ha
-        exact absurd ha.symm hab
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · rfl
-    · rw [Equiv.swap_comm]
-
-private lemma ggQ2xS_dot_smul {m : ℕ} (a : ZMod 3) (v w : GGBCV m) :
-    (a • v) ⬝ᵥ w = a * (v ⬝ᵥ w) := by
-  simp only [dotProduct, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring_nf
-
-private lemma ggQ2xS_dot_smul_right {m : ℕ} (a : ZMod 3) (v w : GGBCV m) :
-    v ⬝ᵥ (a • w) = a * (v ⬝ᵥ w) := by
-  simp only [dotProduct, Pi.smul_apply, smul_eq_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  ring_nf
-
-private lemma ggQ2xS_norm_smul {m : ℕ} (a : ZMod 3) (ha : a ≠ 0) (c : GGBCV m) :
-    (a • c) ⬝ᵥ (a • c) = c ⬝ᵥ c := by
-  rw [ggQ2xS_dot_smul, ggQ2xS_dot_smul_right]
-  rw [show a * (a * (c ⬝ᵥ c)) = c ⬝ᵥ c from by
-    rw [← mul_assoc, ggQ2x_mul_self_eq_one a ha, one_mul]]
-
-private lemma ggQ2xS_scalar_smul {m : ℕ} (a x y : ZMod 3) (ha : a ≠ 0) (c : GGBCV m) :
-    ((a * x) * y) • (a • c) = (x * y) • c := by
-  rw [smul_smul]
-  congr 1
-  calc (a * x) * y * a = (a * a) * (x * y) := by ring
-    _ = 1 * (x * y) := by rw [ggQ2x_mul_self_eq_one a ha]
-    _ = x * y := by rw [one_mul]
-
-private lemma ggQ2xS_refl_smul {m : ℕ} (a : ZMod 3) (ha : a ≠ 0) (c : GGBCV m)
-    (hc : c ⬝ᵥ c ≠ 0) (hac : (a • c) ⬝ᵥ (a • c) ≠ 0) :
-    ggBCRefl (a • c) hac = ggBCRefl c hc := by
-  apply LinearEquiv.ext
-  intro v
-  rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply, ggQ2xS_dot_smul,
-    ggQ2xS_norm_smul a ha c, ggQ2xS_scalar_smul a (c ⬝ᵥ v) (c ⬝ᵥ c) ha c]
-
 private lemma ggQ2xS_dot_neg {m : ℕ} (c : GGBCV m) : (-c) ⬝ᵥ (-c) = c ⬝ᵥ c := by
   have h : (-c : GGBCV m) = (-1 : ZMod 3) • c :=
     (neg_one_smul (R := ZMod 3) (x := c)).symm
   rw [h]
-  exact ggQ2xS_norm_smul (-1) (by decide) c
+  exact ggQ2xP_norm_smul (-1) (by decide) c
 
 private lemma ggQ2xS_refl_neg {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
     (hn : (-c) ⬝ᵥ (-c) ≠ 0) : ggBCRefl (-c) hn = ggBCRefl c hc := by
@@ -143,13 +65,13 @@ private lemma ggQ2xS_refl_neg {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
     rw [← h1]; exact hn
   calc ggBCRefl (-c) hn
       = ggBCRefl ((-1 : ZMod 3) • c) hn' := by congr 1
-    _ = ggBCRefl c hc := ggQ2xS_refl_smul (-1) (by decide) c hc hn'
+    _ = ggBCRefl c hc := ggQ2xQD_refl_smul (-1) (by decide) c hc hn'
 
 private lemma ggQ2xS_refl_inv {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0) :
     (ggBCRefl c hc)⁻¹ = ggBCRefl c hc :=
   Module.reflection_inv _
 
-private lemma ggQ2xS_refl_proof_irrel {m : ℕ} (c : GGBCV m) (h1 h2 : c ⬝ᵥ c ≠ 0) :
+public lemma ggQ2xS_refl_proof_irrel {m : ℕ} (c : GGBCV m) (h1 h2 : c ⬝ᵥ c ≠ 0) :
     ggBCRefl c h1 = ggBCRefl c h2 := by
   rw [Subsingleton.elim h1 h2]
 
@@ -186,19 +108,6 @@ private lemma ggQ2xS_conj_refl' {m : ℕ} (b : ggQ2xS_GL m)
     ggQ2x_ggBCRefl_apply, map_add, map_smul, LinearEquiv.apply_symm_apply]
   rw [hbc, hbv]
 
-private lemma ggQ2xS_iso_scalar : ∀ r d p q : ZMod 3, d * d = 1 →
-    r + p * d * q + q * d * (p + p * d * d) = r := by decide
-
-private lemma ggQ2xS_refl_isometry {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
-    (x y : GGBCV m) :
-    (ggBCRefl c hc x) ⬝ᵥ (ggBCRefl c hc y) = x ⬝ᵥ y := by
-  have hcast : ∀ z : ZMod 3, z ≠ 0 → z * z = 1 := by decide
-  have hdd : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := hcast _ hc
-  rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply]
-  simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
-  rw [dotProduct_comm (c : GGBCV m) x, dotProduct_comm (c : GGBCV m) y]
-  rw [ggQ2xS_iso_scalar (x ⬝ᵥ y) (c ⬝ᵥ c) (x ⬝ᵥ c) (y ⬝ᵥ c) hdd]
-
 private lemma ggQ2xS_dot_one {m : ℕ} (v : GGBCV m) :
     (1 : GGBCV m) ⬝ᵥ v = ∑ i, v i := by
   simp only [dotProduct, Pi.one_apply, one_mul]
@@ -232,22 +141,13 @@ private lemma ggQ2xS_dot_type1_type1 (m : ℕ) (i k : Fin m) (hik : i ≠ k) :
     single_one_dotProduct, Pi.add_apply, Pi.one_apply, Pi.single_eq_of_ne (M := fun _ => ZMod 3) (Ne.symm hik)]
   ring_nf
 
-private lemma ggQ2xS_sum_pi_single {m : ℕ} (i : Fin m) :
-    (∑ x, (Pi.single i (1 : ZMod 3) : GGBCV m) x) = 1 := by
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro k _ hk
-    rw [Pi.single_eq_of_ne (M := fun _ => ZMod 3) hk]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
-
 private lemma ggQ2xS_sum_sub_single {m : ℕ} (k l : Fin m) :
     (∑ x, (Pi.single k (1 : ZMod 3) - Pi.single l (1 : ZMod 3) : GGBCV m) x) = 0 := by
   rw [show (∑ x, (Pi.single k (1 : ZMod 3) - Pi.single l (1 : ZMod 3) : GGBCV m) x)
       = (∑ x, (Pi.single k (1 : ZMod 3) : GGBCV m) x) -
         (∑ x, (Pi.single l (1 : ZMod 3) : GGBCV m) x) from
     Finset.sum_sub_distrib _ _]
-  rw [ggQ2xS_sum_pi_single, ggQ2xS_sum_pi_single, sub_self]
+  rw [ggQ2xP_sum_pi_single, ggQ2xP_sum_pi_single, sub_self]
 
 private lemma ggQ2xS_dot_type1_sub (m : ℕ) (i k l : Fin m) :
     (1 + Pi.single i (1 : ZMod 3) : GGBCV m) ⬝ᵥ
@@ -255,11 +155,6 @@ private lemma ggQ2xS_dot_type1_sub (m : ℕ) (i k l : Fin m) :
         = ((Pi.single k (1 : ZMod 3) - Pi.single l (1 : ZMod 3) : GGBCV m) i) := by
   rw [add_dotProduct, ggQ2xS_dot_one, single_one_dotProduct]
   rw [ggQ2xS_sum_sub_single, zero_add]
-
-private lemma ggQ2xS_natCast_eq_two {m : ℕ} (h : m % 3 = 2) : (m : ZMod 3) = 2 := by
-  apply ZMod.val_injective
-  rw [ZMod.val_natCast, h]
-  decide
 
 private lemma ggQ2xS_sub_single_norm_ne {m : ℕ} (i j : Fin m) (hij : i ≠ j) :
     (Pi.single i (1 : ZMod 3) - Pi.single j (1 : ZMod 3) : GGBCV m) ⬝ᵥ
@@ -270,7 +165,7 @@ private lemma ggQ2xS_sub_single_norm_ne {m : ℕ} (i j : Fin m) (hij : i ≠ j) 
 private lemma ggQ2xS_one_add_single_norm_ne {m : ℕ} (hm : m % 3 = 2) (i : Fin m) :
     (1 + Pi.single i (1 : ZMod 3) : GGBCV m) ⬝ᵥ
       (1 + Pi.single i (1 : ZMod 3) : GGBCV m) ≠ 0 := by
-  rw [ggQ2xS_dot_one_add_single, ggQ2xS_natCast_eq_two hm]
+  rw [ggQ2xS_dot_one_add_single, ggQ2xA_natCast_eq_two hm]
   decide
 
 @[irreducible] private def ggQ2xS_t1v (m : ℕ) (i : Fin m) : GGBCV m :=
@@ -299,13 +194,13 @@ private lemma ggQ2xS_type1_type1_dot {m : ℕ} (hm : m % 3 = 2) (i k : Fin m)
     (hik : i ≠ k) :
     (1 + Pi.single i (1 : ZMod 3) : GGBCV m) ⬝ᵥ
       (1 + Pi.single k (1 : ZMod 3) : GGBCV m) = 1 := by
-  rw [ggQ2xS_dot_type1_type1 m i k hik, ggQ2xS_natCast_eq_two hm]
+  rw [ggQ2xS_dot_type1_type1 m i k hik, ggQ2xA_natCast_eq_two hm]
   decide
 
 private lemma ggQ2xS_dot_one_add_single_eq {m : ℕ} (hm : m % 3 = 2) (i : Fin m) :
     (1 + Pi.single i (1 : ZMod 3) : GGBCV m) ⬝ᵥ
       (1 + Pi.single i (1 : ZMod 3) : GGBCV m) = -1 := by
-  rw [ggQ2xS_dot_one_add_single, ggQ2xS_natCast_eq_two hm]
+  rw [ggQ2xS_dot_one_add_single, ggQ2xA_natCast_eq_two hm]
   decide
 
 private lemma ggQ2xS_refl_type1_apply {m : ℕ} (hm : m % 3 = 2) (i : Fin m)
@@ -469,21 +364,10 @@ private lemma ggQ2xS_perm_one (m : ℕ) (σ : Equiv.Perm (Fin m)) :
   rw [ggPermHom_apply]
   rfl
 
-private lemma ggQ2xS_perm_single (m : ℕ) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
-    ggPermHom m σ (Pi.single i (1 : ZMod 3)) = Pi.single (σ i) 1 := by
-  funext j
-  rw [ggPermHom_apply]
-  by_cases h : j = σ i
-  · subst h
-    rw [Equiv.symm_apply_apply, Pi.single_eq_same, Pi.single_eq_same]
-  · rw [Pi.single_eq_of_ne (M := fun _ => ZMod 3) h,
-      Pi.single_eq_of_ne (M := fun _ => ZMod 3)
-        (fun hc => h (by rw [← hc, Equiv.apply_symm_apply]))]
-
 private lemma ggQ2xS_perm_one_add_single (m : ℕ) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     ggPermHom m σ (1 + Pi.single i (1 : ZMod 3) : GGBCV m)
       = 1 + Pi.single (σ i) (1 : ZMod 3) := by
-  rw [map_add, ggQ2xS_perm_one, ggQ2xS_perm_single]
+  rw [map_add, ggQ2xS_perm_one, ggQ2xP_perm_single]
 
 private lemma ggQ2xS_perm_t1v (m : ℕ) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     ggPermHom m σ (ggQ2xS_t1v m i) = ggQ2xS_t1v m (σ i) := by
@@ -557,30 +441,20 @@ private lemma ggQ2xS_phiP_lc (m : ℕ) (hm : m % 3 = 2) (i : Fin m) :
   simp only [ggQ2xS_phiP, ggQ2xS_type1, Fin.val_castSucc, Fin.val_last, dite_eq_right (lt_irrefl m),
     dite_eq_left i.isLt]
 
-private lemma ggQ2xS_phiP_cl_t1v (m : ℕ) (hm : m % 3 = 2) (i : Fin m) :
-    ggQ2xS_phiP m hm (Fin.castSucc i) (Fin.last m)
-      = ggBCRefl (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm i) :=
-  ggQ2xS_phiP_cl m hm i
-
-private lemma ggQ2xS_phiP_lc_t1v (m : ℕ) (hm : m % 3 = 2) (i : Fin m) :
-    ggQ2xS_phiP m hm (Fin.last m) (Fin.castSucc i)
-      = ggBCRefl (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm i) :=
-  ggQ2xS_phiP_lc m hm i
-
 private lemma ggQ2xS_phiP_comm (m : ℕ) (hm : m % 3 = 2) (i j : Fin (m + 1)) :
     ggQ2xS_phiP m hm i j = ggQ2xS_phiP m hm j i := by
-  rcases ggQ2xS_fin_eq_castSucc_or_last i with ⟨i', rfl⟩ | rfl
-  · rcases ggQ2xS_fin_eq_castSucc_or_last j with ⟨j', rfl⟩ | rfl
+  rcases Fin.eq_castSucc_or_eq_last i with ⟨i', rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last j with ⟨j', rfl⟩ | rfl
     · rw [ggQ2xS_phiP_cc, ggQ2xS_phiP_cc, Equiv.swap_comm]
     · rw [ggQ2xS_phiP_cl, ggQ2xS_phiP_lc]
-  · rcases ggQ2xS_fin_eq_castSucc_or_last j with ⟨j', rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last j with ⟨j', rfl⟩ | rfl
     · rw [ggQ2xS_phiP_lc, ggQ2xS_phiP_cl]
     · rfl
 
 private lemma ggQ2xS_phiP_of_swap_eq {m : ℕ} (hm : m % 3 = 2) {a b c d : Fin (m + 1)}
     (hab : a ≠ b) (hcd : c ≠ d) (h : Equiv.swap a b = Equiv.swap c d) :
     ggQ2xS_phiP m hm a b = ggQ2xS_phiP m hm c d := by
-  rcases (ggQ2xS_swap_eq_iff hab hcd).mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  rcases (swap_eq_swap_iff' hab hcd).mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rfl
   · rw [ggQ2xS_phiP_comm]
 
@@ -609,8 +483,8 @@ private lemma ggQ2xS_phiP_mem {m : ℕ} (hm : m % 3 = 2) {a b : Fin (m + 1)} (ha
     ggQ2xS_phiP m hm a b ∈ ggQ2xS_T m := by
   change ggQ2xS_phiP m hm a b ∈
     ggBCReflSet (ggARoots m ∪ {z : GGBCV m | ggAType1 z})
-  rcases ggQ2xS_fin_eq_castSucc_or_last a with ⟨i, rfl⟩ | rfl
-  · rcases ggQ2xS_fin_eq_castSucc_or_last b with ⟨j, rfl⟩ | rfl
+  rcases Fin.eq_castSucc_or_eq_last a with ⟨i, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last b with ⟨j, rfl⟩ | rfl
     · have hij : i ≠ j := fun h => hab (by rw [h])
       rw [ggQ2xS_phiP_cc, ggPermHom_swap i j hij (ggQ2xS_sub_single_norm_ne i j hij)]
       exact ggQ2xS_reflSet_mem
@@ -620,69 +494,12 @@ private lemma ggQ2xS_phiP_mem {m : ℕ} (hm : m % 3 = 2) {a b : Fin (m + 1)} (ha
       exact ggQ2xS_reflSet_mem
         (Or.inr (ggQ2xS_t1v_mem_type1 i))
         (ggQ2xS_t1v_norm_ne hm i)
-  · rcases ggQ2xS_fin_eq_castSucc_or_last b with ⟨j, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last b with ⟨j, rfl⟩ | rfl
     · rw [ggQ2xS_phiP_lc]
       exact ggQ2xS_reflSet_mem
         (Or.inr (ggQ2xS_t1v_mem_type1 j))
         (ggQ2xS_t1v_norm_ne hm j)
     · exact absurd rfl hab
-
-private lemma ggQ2xS_sum_single {m : ℕ} (k : Fin m) (a : ZMod 3) :
-    ∑ i, (a • (Pi.single k 1 : GGBCV m)) i = a := by
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [← Finset.mul_sum, Fintype.sum_pi_single', mul_one]
-
-private lemma ggQ2xS_sum_pair {m : ℕ} (k l : Fin m) (a b : ZMod 3) :
-    ∑ i, (a • (Pi.single k 1 : GGBCV m) + b • (Pi.single l 1 : GGBCV m)) i = a + b := by
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, ggQ2xS_sum_single, ggQ2xS_sum_single]
-
-private lemma ggQ2xS_weight_two {m : ℕ} {v : GGBCV m} (hv : ggBCWt v = 2) :
-    ∃ (i j : Fin m) (a b : ZMod 3), i ≠ j ∧ a ≠ 0 ∧ b ≠ 0 ∧
-      v = a • (Pi.single i 1 : GGBCV m) + b • (Pi.single j 1 : GGBCV m) := by
-  unfold ggBCWt at hv
-  obtain ⟨i, j, hij, hS⟩ := Finset.card_eq_two.mp hv
-  have hvi : v i ≠ 0 := by
-    have hmem : i ∈ Finset.univ.filter (fun k => v k ≠ 0) := by rw [hS]; simp
-    simpa using hmem
-  have hvj : v j ≠ 0 := by
-    have hmem : j ∈ Finset.univ.filter (fun k => v k ≠ 0) := by rw [hS]; simp
-    simpa using hmem
-  refine ⟨i, j, v i, v j, hij, hvi, hvj, ?_⟩
-  funext k
-  by_cases hki : k = i
-  · subst hki
-    simp only [Pi.add_apply, Pi.smul_apply, Pi.single_eq_same,
-      Pi.single_eq_of_ne (M := fun _ => ZMod 3) hij, smul_eq_mul, mul_one, mul_zero, add_zero]
-  · by_cases hkj : k = j
-    · subst hkj
-      simp only [Pi.add_apply, Pi.smul_apply, Pi.single_eq_same,
-        Pi.single_eq_of_ne (M := fun _ => ZMod 3) (Ne.symm hij), smul_eq_mul, mul_one,
-        mul_zero, zero_add]
-    · have hvk : v k = 0 := by
-        by_contra hne
-        have hmem : k ∈ Finset.univ.filter (fun k => v k ≠ 0) := by simp [hne]
-        rw [hS] at hmem
-        simp [hki, hkj] at hmem
-      rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply,
-        Pi.single_eq_of_ne (M := fun _ => ZMod 3) hki,
-        Pi.single_eq_of_ne (M := fun _ => ZMod 3) hkj, smul_zero, smul_zero, add_zero]
-      exact hvk
-
-private lemma ggQ2xS_aroots_classify {m : ℕ} {v : GGBCV m} (hv : v ∈ ggARoots m) :
-    ∃ (i j : Fin m), i ≠ j ∧ ∃ a : ZMod 3, a ≠ 0 ∧
-      v = a • (Pi.single i 1 - Pi.single j 1 : GGBCV m) := by
-  obtain ⟨hw, hsum⟩ := hv
-  obtain ⟨i, j, a, b, hij, ha, hb, hvij⟩ := ggQ2xS_weight_two hw
-  have hab : a + b = 0 := by
-    rw [hvij] at hsum
-    rw [ggQ2xS_sum_pair] at hsum
-    exact hsum
-  refine ⟨i, j, hij, a, ha, ?_⟩
-  have hb_eq : b = -a := (neg_eq_of_add_eq_zero_right hab).symm
-  rw [hvij, hb_eq, smul_sub, sub_eq_add_neg]
-  congr 1
-  exact neg_smul a (Pi.single j 1 : GGBCV m)
 
 private lemma ggQ2xS_type1_classify {m : ℕ} {z : GGBCV m} (hz : ggAType1 z) :
     ∃ (c : ZMod 3), c ≠ 0 ∧ ∃ i : Fin m,
@@ -713,18 +530,18 @@ private lemma ggQ2xS_mem_param {m : ℕ} (hm : m % 3 = 2) {t : ggQ2xS_GL m}
   rw [ggQ2xS_T] at ht
   obtain ⟨c, hcS, hc, rfl⟩ := ht
   rcases hcS with hcroot | hctype
-  · obtain ⟨i, j, hij, a, ha, hceq⟩ := ggQ2xS_aroots_classify hcroot
+  · obtain ⟨i, j, hij, a, ha, hceq⟩ := ggQ2xP_aroots_classify hcroot
     subst hceq
-    refine ⟨Fin.castSucc i, Fin.castSucc j, ggQ2xS_castSucc_ne_castSucc hij, ?_⟩
+    refine ⟨Fin.castSucc i, Fin.castSucc j, castSucc_ne_castSucc' hij, ?_⟩
     have hfij := ggQ2xS_sub_single_norm_ne i j hij
     rw [ggQ2xS_phiP_cc, ggPermHom_swap i j hij hfij]
-    exact ggQ2xS_refl_smul a ha _ hfij hc
+    exact ggQ2xQD_refl_smul a ha _ hfij hc
   · obtain ⟨c0, hc0, i, hceq⟩ := ggQ2xS_type1_classify_v hctype
     subst hceq
-    refine ⟨Fin.last m, Fin.castSucc i, ggQ2xS_last_ne_castSucc i, ?_⟩
+    refine ⟨Fin.last m, Fin.castSucc i, fin_last_ne_castSucc' i, ?_⟩
     have hfij := ggQ2xS_t1v_norm_ne hm i
     rw [ggQ2xS_phiP_lc]
-    exact ggQ2xS_refl_smul c0 hc0 (ggQ2xS_t1v m i) hfij hc
+    exact ggQ2xQD_refl_smul c0 hc0 (ggQ2xS_t1v m i) hfij hc
 
 
 private lemma ggQ2xS_wt_neg {m : ℕ} (v : GGBCV m) : ggBCWt (-v) = ggBCWt v := by
@@ -752,20 +569,11 @@ private lemma ggQ2xS_wt_t1v {m : ℕ} (i : Fin m) : ggBCWt (ggQ2xS_t1v m i) = m 
   unfold ggQ2xS_t1v
   exact ggQ2xS_wt_t1 i
 
-private lemma ggQ2xS_exists_fresh {m : ℕ} (hm : 3 ≤ m) (i k : Fin m) :
-    ∃ t : Fin m, t ≠ i ∧ t ≠ k := by
-  have hcard : ({i, k} : Finset (Fin m)).card < (Finset.univ : Finset (Fin m)).card := by
-    calc ({i, k} : Finset (Fin m)).card ≤ 2 := Finset.card_le_two
-      _ < m := by omega
-      _ = (Finset.univ : Finset (Fin m)).card := by rw [Finset.card_univ, Fintype.card_fin]
-  obtain ⟨t, _, ht⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  exact ⟨t, by simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using ht⟩
-
 private lemma ggQ2xS_refl_eq_refl {m : ℕ} {c d : GGBCV m} (hc : c ⬝ᵥ c ≠ 0)
     (hd : d ⬝ᵥ d ≠ 0) (h : ggBCRefl c hc = ggBCRefl d hd) : d = c ∨ d = -c := by
   have h1 := congrArg (fun e => e c) h
   rw [ggQ2x_ggBCRefl_apply, ggQ2x_ggBCRefl_apply] at h1
-  have hcc : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := ggQ2x_mul_self_eq_one _ hc
+  have hcc : (c ⬝ᵥ c) * (c ⬝ᵥ c) = 1 := zmod3_sq_eq_one _ hc
   rw [hcc, one_smul] at h1
   set t : ZMod 3 := (d ⬝ᵥ c) * (d ⬝ᵥ d) with ht
   have h2 : t • d = c := (add_left_cancel h1).symm
@@ -773,7 +581,7 @@ private lemma ggQ2xS_refl_eq_refl {m : ℕ} {c d : GGBCV m} (hc : c ⬝ᵥ c ≠
     intro ht0
     have hc0 : c = 0 := by rw [← h2, ht0, zero_smul]
     exact hc (by rw [hc0]; exact zero_dotProduct (0 : GGBCV m))
-  have ht_sq : t * t = 1 := ggQ2x_mul_self_eq_one t ht_ne
+  have ht_sq : t * t = 1 := zmod3_sq_eq_one t ht_ne
   have hdc : d = t • c := by
     calc d = (1 : ZMod 3) • d := (one_smul _ _).symm
       _ = (t⁻¹ * t) • d := by rw [inv_mul_cancel₀ ht_ne]
@@ -799,7 +607,7 @@ private lemma ggQ2xS_type1_eq_of_eq {m : ℕ} {i k : Fin m}
 private lemma ggQ2xS_type1_ne_neg {m : ℕ} (hm : 3 ≤ m) {i k : Fin m}
     (h : (1 + Pi.single k (1 : ZMod 3) : GGBCV m)
       = -(1 + Pi.single i (1 : ZMod 3))) : False := by
-  obtain ⟨t, hti, htk⟩ := ggQ2xS_exists_fresh hm i k
+  obtain ⟨t, hti, htk⟩ := exists_ne_ne hm i k
   have ht := congrFun h t
   simp only [Pi.neg_apply, Pi.add_apply, Pi.one_apply,
     Pi.single_eq_of_ne (M := fun _ => ZMod 3) htk,
@@ -821,15 +629,15 @@ private lemma ggQ2xS_phiP_inj {m : ℕ} (hm8 : 8 ≤ m) (hm3 : m % 3 = 2)
     (h : ggQ2xS_phiP m hm3 a b = ggQ2xS_phiP m hm3 c d) :
     (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
   have hm3' : 3 ≤ m := by omega
-  rcases ggQ2xS_fin_eq_castSucc_or_last a with ⟨i, rfl⟩ | rfl
-  · rcases ggQ2xS_fin_eq_castSucc_or_last b with ⟨j, rfl⟩ | rfl
+  rcases Fin.eq_castSucc_or_eq_last a with ⟨i, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last b with ⟨j, rfl⟩ | rfl
     · have hij : i ≠ j := fun hh => hab (by rw [hh])
-      rcases ggQ2xS_fin_eq_castSucc_or_last c with ⟨k, rfl⟩ | rfl
-      · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+      rcases Fin.eq_castSucc_or_eq_last c with ⟨k, rfl⟩ | rfl
+      · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
         · rw [ggQ2xS_phiP_cc, ggQ2xS_phiP_cc] at h
           have hkl : k ≠ l := fun hh => hcd (by rw [hh])
           have hswap : Equiv.swap i j = Equiv.swap k l := ggPermHom_injective m h
-          rcases (ggQ2xS_swap_eq_iff hij hkl).mp hswap with ⟨hik, hjl⟩ | ⟨hil, hjk⟩
+          rcases (swap_eq_swap_iff' hij hkl).mp hswap with ⟨hik, hjl⟩ | ⟨hil, hjk⟩
           · exact Or.inl ⟨by rw [hik], by rw [hjl]⟩
           · exact Or.inr ⟨by rw [hil], by rw [hjk]⟩
         · exfalso
@@ -845,7 +653,7 @@ private lemma ggQ2xS_phiP_inj {m : ℕ} (hm8 : 8 ≤ m) (hm3 : m % 3 = 2)
             · rw [h', ggQ2xS_wt_neg]
           rw [ggQ2xS_wt_t1v, ggQ2x_wt_sub_single i j hij] at hwt
           omega
-      · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+      · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
         · exfalso
           rw [ggQ2xS_phiP_cc] at h
           rw [ggQ2xS_phiP_lc] at h
@@ -860,8 +668,8 @@ private lemma ggQ2xS_phiP_inj {m : ℕ} (hm8 : 8 ≤ m) (hm3 : m % 3 = 2)
           rw [ggQ2xS_wt_t1v, ggQ2x_wt_sub_single i j hij] at hwt
           omega
         · exact absurd rfl hcd
-    · rcases ggQ2xS_fin_eq_castSucc_or_last c with ⟨k, rfl⟩ | rfl
-      · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last c with ⟨k, rfl⟩ | rfl
+      · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
         · exfalso
           rw [ggQ2xS_phiP_cl] at h
           rw [ggQ2xS_phiP_cc] at h
@@ -884,7 +692,7 @@ private lemma ggQ2xS_phiP_inj {m : ℕ} (hm8 : 8 ≤ m) (hm3 : m % 3 = 2)
           · have hik : k = i := ggQ2xS_type1_eq_of_eq_v h'
             exact Or.inl ⟨by rw [hik], rfl⟩
           · exact (ggQ2xS_type1_ne_neg_v hm3' h').elim
-      · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+      · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
         · rw [ggQ2xS_phiP_cl, ggQ2xS_phiP_lc] at h
           have hline := ggQ2xS_refl_eq_refl (ggQ2xS_t1v_norm_ne hm3 i)
             (ggQ2xS_t1v_norm_ne hm3 l) h
@@ -894,12 +702,12 @@ private lemma ggQ2xS_phiP_inj {m : ℕ} (hm8 : 8 ≤ m) (hm3 : m % 3 = 2)
           · exact (ggQ2xS_type1_ne_neg_v hm3' h').elim
         · exact absurd rfl hcd
   · have hb : ∃ j : Fin m, b = Fin.castSucc j := by
-      rcases ggQ2xS_fin_eq_castSucc_or_last b with ⟨j, hj⟩ | hb
+      rcases Fin.eq_castSucc_or_eq_last b with ⟨j, hj⟩ | hb
       · exact ⟨j, hj⟩
       · exact absurd hb.symm hab
     obtain ⟨j, rfl⟩ := hb
-    rcases ggQ2xS_fin_eq_castSucc_or_last c with ⟨k, rfl⟩ | rfl
-    · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+    rcases Fin.eq_castSucc_or_eq_last c with ⟨k, rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
       · exfalso
         rw [ggQ2xS_phiP_lc] at h
         rw [ggQ2xS_phiP_cc] at h
@@ -922,7 +730,7 @@ private lemma ggQ2xS_phiP_inj {m : ℕ} (hm8 : 8 ≤ m) (hm3 : m % 3 = 2)
         · have hkj : k = j := ggQ2xS_type1_eq_of_eq_v h'
           exact Or.inr ⟨rfl, by rw [hkj]⟩
         · exact (ggQ2xS_type1_ne_neg_v hm3' h').elim
-    · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+    · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
       · rw [ggQ2xS_phiP_lc, ggQ2xS_phiP_lc] at h
         have hline := ggQ2xS_refl_eq_refl (ggQ2xS_t1v_norm_ne hm3 j)
           (ggQ2xS_t1v_norm_ne hm3 l) h
@@ -940,8 +748,8 @@ private lemma ggQ2xS_quandle_cc {m : ℕ} (hm3 : m % 3 = 2) {i j : Fin m} (_hij 
       = ggQ2xS_phiP m hm3
           ((Equiv.swap (Fin.castSucc i) (Fin.castSucc j)) c)
           ((Equiv.swap (Fin.castSucc i) (Fin.castSucc j)) d) := by
-  rcases ggQ2xS_fin_eq_castSucc_or_last c with ⟨k, rfl⟩ | rfl
-  · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+  rcases Fin.eq_castSucc_or_eq_last c with ⟨k, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
     · rw [ggQ2xS_phiP_cc, ggQ2xS_phiP_cc, ggQ2xS_swap_castSucc, ggQ2xS_swap_castSucc,
         ggQ2xS_phiP_cc]
       rw [← map_inv, ← map_mul, ← map_mul]
@@ -951,7 +759,7 @@ private lemma ggQ2xS_quandle_cc {m : ℕ} (hm3 : m % 3 = 2) {i j : Fin m} (_hij 
         ggQ2xS_phiP_cl]
       rw [ggQ2xS_conj_refl (ggPermHom m (Equiv.swap i j)) (ggQ2xS_perm_isometry m _) _ _]
       simp only [ggQ2xS_perm_t1v]
-  · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
     · rw [ggQ2xS_phiP_cc, ggQ2xS_phiP_lc, ggQ2xS_swap_castSucc, ggQ2xS_swap_castSucc_last,
         ggQ2xS_phiP_lc]
       rw [ggQ2xS_conj_refl (ggPermHom m (Equiv.swap i j)) (ggQ2xS_perm_isometry m _) _ _]
@@ -963,7 +771,7 @@ private lemma ggQ2xS_quandle_T_ii {m : ℕ} (hm3 : m % 3 = 2) {i l : Fin m} (hil
         ggQ2xS_phiP m hm3 (Fin.castSucc i) (Fin.castSucc l) *
         (ggQ2xS_phiP m hm3 (Fin.last m) (Fin.castSucc i))⁻¹
       = ggQ2xS_phiP m hm3 (Fin.last m) (Fin.castSucc l) := by
-  rw [ggQ2xS_phiP_lc_t1v, ggQ2xS_phiP_cc, ggQ2xS_phiP_lc_t1v]
+  rw [ggQ2xS_phiP_lc, ggQ2xS_phiP_cc, ggQ2xS_phiP_lc]
   rw [ggQ2xS_rv_perm (m := m) i l hil]
   have hb := ggQ2xS_refl_isometry (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm3 i)
   have hc' : (ggBCRefl (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm3 i) (ggQ2xS_rv m i l)) ⬝ᵥ
@@ -996,7 +804,7 @@ private lemma ggQ2xS_quandle_T_t1 {m : ℕ} (hm3 : m % 3 = 2) {i k : Fin m} (hik
         ggQ2xS_phiP m hm3 (Fin.castSucc k) (Fin.last m) *
         (ggQ2xS_phiP m hm3 (Fin.last m) (Fin.castSucc i))⁻¹
       = ggQ2xS_phiP m hm3 (Fin.castSucc k) (Fin.castSucc i) := by
-  rw [ggQ2xS_phiP_lc_t1v, ggQ2xS_phiP_cl_t1v, ggQ2xS_phiP_cc,
+  rw [ggQ2xS_phiP_lc, ggQ2xS_phiP_cl, ggQ2xS_phiP_cc,
     ggQ2xS_rv_perm (m := m) (i := k) (l := i) (fun h => hik h.symm)]
   have hb := ggQ2xS_refl_isometry (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm3 i)
   have hc' : (ggBCRefl (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm3 i) (ggQ2xS_t1v m k)) ⬝ᵥ
@@ -1014,8 +822,8 @@ private lemma ggQ2xS_quandle_T {m : ℕ} (hm3 : m % 3 = 2) (i : Fin m)
       = ggQ2xS_phiP m hm3
           ((Equiv.swap (Fin.last m) (Fin.castSucc i)) c)
           ((Equiv.swap (Fin.last m) (Fin.castSucc i)) d) := by
-  rcases ggQ2xS_fin_eq_castSucc_or_last c with ⟨k, rfl⟩ | rfl
-  · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+  rcases Fin.eq_castSucc_or_eq_last c with ⟨k, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
     · have hkl : k ≠ l := fun h => hcd (by rw [h])
       by_cases hki : k = i
       · subst k
@@ -1036,7 +844,7 @@ private lemma ggQ2xS_quandle_T {m : ℕ} (hm3 : m % 3 = 2) (i : Fin m)
             ite_eq_right hli]
           rw [show ggQ2xS_phiP m hm3 (Fin.last m) (Fin.castSucc i)
               = ggBCRefl (ggQ2xS_t1v m i) (ggQ2xS_t1v_norm_ne hm3 i) from
-              ggQ2xS_phiP_lc_t1v m hm3 i,
+              ggQ2xS_phiP_lc m hm3 i,
             show ggQ2xS_phiP m hm3 (Fin.castSucc k) (Fin.castSucc l)
               = ggPermHom m (Equiv.swap k l) from ggQ2xS_phiP_cc m hm3 k l]
           have hcomm := ggQ2xS_perm_t1v_comm hm3 hik hil
@@ -1059,7 +867,7 @@ private lemma ggQ2xS_quandle_T {m : ℕ} (hm3 : m % 3 = 2) (i : Fin m)
         exact ggQ2xS_quandle_T_self hm3 i
       · rw [ggQ2xS_swap_last_castSucc, Equiv.swap_apply_left, ite_eq_right hki]
         exact ggQ2xS_quandle_T_t1 hm3 (fun h => hki h.symm)
-  · rcases ggQ2xS_fin_eq_castSucc_or_last d with ⟨l, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last d with ⟨l, rfl⟩ | rfl
     · by_cases hli : l = i
       · subst l
         rw [Equiv.swap_apply_left, ggQ2xS_swap_last_castSucc, ite_eq_left rfl,
@@ -1076,13 +884,13 @@ private lemma ggQ2xS_quandle {m : ℕ} (hm3 : m % 3 = 2) {a b c d : Fin (m + 1)}
     (hab : a ≠ b) (hcd : c ≠ d) :
     ggQ2xS_phiP m hm3 a b * ggQ2xS_phiP m hm3 c d * (ggQ2xS_phiP m hm3 a b)⁻¹
       = ggQ2xS_phiP m hm3 ((Equiv.swap a b) c) ((Equiv.swap a b) d) := by
-  rcases ggQ2xS_fin_eq_castSucc_or_last a with ⟨i, rfl⟩ | rfl
-  · rcases ggQ2xS_fin_eq_castSucc_or_last b with ⟨j, rfl⟩ | rfl
+  rcases Fin.eq_castSucc_or_eq_last a with ⟨i, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last b with ⟨j, rfl⟩ | rfl
     · exact ggQ2xS_quandle_cc hm3 (fun hh => hab (by rw [hh])) c d hcd
     · rw [ggQ2xS_phiP_comm m hm3 (Fin.castSucc i) (Fin.last m),
         Equiv.swap_comm (Fin.castSucc i) (Fin.last m)]
       exact ggQ2xS_quandle_T hm3 i c d hcd
-  · rcases ggQ2xS_fin_eq_castSucc_or_last b with ⟨j, rfl⟩ | rfl
+  · rcases Fin.eq_castSucc_or_eq_last b with ⟨j, rfl⟩ | rfl
     · exact ggQ2xS_quandle_T hm3 j c d hcd
     · exact absurd rfl hab
 

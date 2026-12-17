@@ -29,7 +29,7 @@ include h
 
 theorem aa : a * a = 1 := h.ha.transv.2.1
 
-theorem bb : b * b = 1 := elemAbelian_mul_self h.sec.cfg.wc₁.1 (mem_normIn.1 h.hb).1
+theorem bb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.sec.cfg.wc₁.1 (mem_normIn.1 h.hb).1
 
 theorem hbT₁ : b ∈ T₁ := (mem_normIn.1 h.hb).1
 
@@ -70,7 +70,7 @@ theorem z_comm_b : (a * b * (a * b)) * b = b * (a * b * (a * b)) := by
   exact e1.trans e2.symm
 
 theorem z_comm_T {t : G} (ht : t ∈ T) : (a * b * (a * b)) * t = t * (a * b * (a * b)) :=
-  IsTransv.mul_mul_comm (isElemAbelian_of_le h.sec.cfg.wc.1 (normIn_le T T₁)) h.ha.transv
+  IsTransv.mul_mul_comm (Quasithin.S153D.isElemAbelian_mono_152 h.sec.cfg.wc.1 (normIn_le T T₁)) h.ha.transv
     h.hbL.transv ht
 
 theorem z_mem_normalizer_T : a * b * (a * b) ∈ Subgroup.normalizer (T : Set G) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelFiveTwo
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryAutomorphismCover
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -14,25 +15,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type*} [Group G] {H : Subgroup G}
-
-theorem conj_mem_commutator_self {n k : G} (hn : n ∈ H) (hk : k ∈ ⁅H, H⁆) :
-    n * k * n⁻¹ ∈ ⁅H, H⁆ := by
-  have hH : H.map (MulAut.conj n).toMonoidHom = H := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact mul_mem (mul_mem hn hy) (inv_mem hn)
-    · intro hx
-      exact ⟨n⁻¹ * x * n, mul_mem (mul_mem (inv_mem hn) hx) hn, by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        group⟩
-  have : n * k * n⁻¹ ∈ (⁅H, H⁆).map (MulAut.conj n).toMonoidHom := ⟨k, hk, rfl⟩
-  rwa [Subgroup.map_commutator, hH] at this
-
-theorem commutator_le_self' (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  (Subgroup.commutator_le).2 fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
 
 theorem inv_mul_conj_mem_commutator {x t : G} (hx : x ∈ H) (ht : t ∈ H) :
     x⁻¹ * (t * x * t⁻¹) ∈ ⁅H, H⁆ := by
@@ -98,14 +80,14 @@ theorem commutator_A₂sub_sup_N₂sub (hf : 2 ≤ f) :
   have := h.finite
   set H := A₂sub h ⊔ N₂sub h with hH
   set C := ⁅H, H⁆ with hC
-  refine le_antisymm (commutator_le_self' H) (sup_le ?_ ?_)
+  refine le_antisymm (Subgroup.commutator_le_self H) (sup_le ?_ ?_)
   ·
     have hZ : ZPsub h ≤ C ⊓ A₂sub h :=
       le_inf (ZPsub_le_commutator_A₂sub.trans (Subgroup.commutator_mono le_sup_left le_sup_left))
         (ZPsub_le_Z₂Psub.trans Z₂Psub_le_A₂sub)
     have hinv : ∀ n ∈ N₂sub h, ∀ x ∈ C ⊓ A₂sub h, n * x * n⁻¹ ∈ C ⊓ A₂sub h :=
-      fun n hn x hx => ⟨conj_mem_commutator_self (mem_sup_right hn) hx.1,
-        (mem_normalizer_iff.1 (N₂sub_sup_Isub_le_normalizer_A₂sub (mem_sup_left hn)) x).1 hx.2⟩
+      fun n hn x hx => ⟨conj_mem_commutator_self (Subgroup.mem_sup_right hn) hx.1,
+        (mem_normalizer_iff.1 (N₂sub_sup_Isub_le_normalizer_A₂sub (Subgroup.mem_sup_left hn)) x).1 hx.2⟩
     rcases A₂sub_irreducible hZ inf_le_right hinv with e | e
     · exfalso
       obtain ⟨a, ha⟩ := h.exists_bar_ne
@@ -115,7 +97,7 @@ theorem commutator_A₂sub_sup_N₂sub (hf : 2 ≤ f) :
       obtain ⟨x, hx, x1, -, -⟩ := exists_A₂sub_coord h 1 0 0
       obtain ⟨htx, t1, -, -⟩ := ht x hx
       have hk : x⁻¹ * (t * x * t⁻¹) ∈ C ⊓ A₂sub h :=
-        Subgroup.mem_inf.2 ⟨inv_mul_conj_mem_commutator (mem_sup_left hx) (mem_sup_right htN),
+        Subgroup.mem_inf.2 ⟨inv_mul_conj_mem_commutator (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right htN),
           mul_mem (inv_mem hx) htx⟩
       rw [e] at hk
       have hα := (A₂_inv_mul hx htx).1
@@ -197,10 +179,10 @@ theorem commutator_Ssub_sup_N₁sub (hf : 2 ≤ f) :
   obtain ⟨α, hα0, hαb, hαN⟩ := exists_not_fixed_norm_ne_one h hf
   obtain ⟨t, htN, ht, e1, e2, e3, e4, e5⟩ := exists_torus_N₁sub h hα0
   have hbα : h.bar α ≠ 0 := (map_ne_zero h.bar).2 hα0
-  have htH : t ∈ H := mem_sup_right htN
+  have htH : t ∈ H := Subgroup.mem_sup_right htN
   have hUH : hypUnitriangular h 2 1 ≤ H := by
     rw [U_eq_sup_Ssub_I₁.1]
-    exact sup_le_sup_left patSub_sI₁_le_N₁sub _
+    exact sup_le_sup_left patSub_I₁_le_N₁sub _
   have hk : ∀ x ∈ hypUnitriangular h 2 1, x⁻¹ * (t * x * t⁻¹) ∈ C := fun x hx =>
     inv_mul_conj_mem_commutator (hUH hx) htH
   have hZ : ZPsub h ≤ C := by
@@ -314,10 +296,10 @@ theorem commutator_Ssub_sup_N₁sub (hf : 2 ≤ f) :
     intro y hy
     have hry : rSU h * y * (rSU h)⁻¹ ∈ C := hI₅ (conj_perm_mem_patSub σr_σr σr_partner mat_rSU
       isPattern_sI₂ isPattern_sI₅ (by decide) hy)
-    have hrH : (rSU h)⁻¹ ∈ H := inv_mem (mem_sup_right rSU_mem_N₁sub)
+    have hrH : (rSU h)⁻¹ ∈ H := inv_mem (Subgroup.mem_sup_right rSU_mem_N₁sub)
     have := conj_mem_commutator_self hrH hry
     rwa [show (rSU h)⁻¹ * (rSU h * y * (rSU h)⁻¹) * (rSU h)⁻¹⁻¹ = y by group] at this
-  refine le_antisymm (commutator_le_self' H) (sup_le ?_ ?_)
+  refine le_antisymm (Subgroup.commutator_le_self H) (sup_le ?_ ?_)
   · rw [Ssub_eq_sup_Vsub, Vsub_eq_sup_I₆.1, Z₂Psub_eq_sup_I₄.1]
     exact sup_le (sup_le (sup_le (sup_le hZ hI₄) hI₆) hI₂) hI₅
   · rw [← commutator_N₁sub (h := h)]

@@ -109,7 +109,7 @@ theorem maximalTwoComponentSimple_at_of_solomonMaximal
     have hMJ : ∀ {L CL : Subgroup G}, IsTwoComponentIn L CL → IsSolomonMaximal L →
         (∃ b ∈ L, orderOf b = 2) → L ≤ C → L ≤ solomonKStarOf C → L ⊔ oddCoreIn M = M := by
       intro L CL hL hLmax hLinv hLC hLK
-      have hLperf : ⁅L, L⁆ = L := UnbalancedCorr.commutator_eq_of_isPComponent hL.1 hL.2
+      have hLperf : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hL.1 hL.2
       have hLM : L ≤ M := hKM ▸ hLK
       have hequiv := solomonEquiv_of_not_le_coreActionKernel ht hL hLmax hLC (hLK.trans hKTL)
         hMC.1 (not_le_coreActionKernel_of_le hLM hLperf hLinv)

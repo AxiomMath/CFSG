@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingFixedPoints
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeometry
+import CFSG.Mathlib.Algebra.Group.Action.Units
 
 public noncomputable section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.A6Concl
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.CentConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,19 +43,10 @@ theorem sig_eq {g : ↥(Subgroup.normalizer (W : Set G))} {r s : Fin 6}
   hd.inj (by rw [← hd.sig_spec, h])
 
 omit [Finite G] in
-theorem map_conj_mul (a b : G) (K : Subgroup G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
 theorem sig_mul (g h : ↥(Subgroup.normalizer (W : Set G))) (r : Fin 6) :
     hd.sig (g * h) r = hd.sig g (hd.sig h r) := by
   apply hd.sig_eq
-  rw [Subgroup.coe_mul, map_conj_mul, hd.sig_spec h r, hd.sig_spec g]
+  rw [Subgroup.coe_mul, swap_map_conj_mul, hd.sig_spec h r, hd.sig_spec g]
 
 omit [Finite G] in
 theorem sig_one (r : Fin 6) : hd.sig 1 r = r := by
@@ -106,7 +99,7 @@ theorem psi_surjective : Function.Surjective hd.psi := by
   have e₂ : hd.psi ⟨g₂, hg₂⟩ = finRotate 6 :=
     Equiv.ext fun r => hd.sig_eq (h₂ r)
   have hcl := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 4))
-    (support_finRotate (n := 4)) 0
+    (supportFinset_finRotate (n := 4)) 0
   rw [eq_top_iff, ← hcl, Subgroup.closure_le]
   rintro σ (rfl | rfl)
   · exact ⟨_, e₂⟩
@@ -166,7 +159,7 @@ theorem KConfig.false_of_sixData {G : Type} [Group G] [Finite G] {L V MK W : Sub
     have h1 : φ ⟨l, hl⟩ ∈ φ.range := ⟨_, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     exact (hd.psi_eq_one_iff _).mp h1
-  have hL1 : L = ⊥ := eq_bot_of_perfect_of_isPGroup h.perfect (hW2.to_le hLW)
+  have hL1 : L = ⊥ := eq_bot_of_perfect_two h.perfect (hW2.to_le hLW)
   apply h.ne_bot
   rw [h.eq_commutator, hL1, Subgroup.commutator_bot_right]
 

@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.CF23L34.HeGSR1
 public import Certificates.Kernel.LocalComp.HeGS36Glue
 public import CFSG.Certificates.Kernel.CF23L34.RegRunSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -38,7 +41,7 @@ theorem init_rel : RegRel (unpack 8330 14) (fun p => cn p = true) R0 heGSInit :=
   have e1 : heGSInit[i]! = (if i < 5 then (heGSKTab (ew i), heGSKTab (ew i).reverse) else
       (comp 8330 (comp 8330 heGSGTab (heGSKTab (ew i))) (invCand 8330 heGSGTab),
         comp 8330 (comp 8330 heGSGTab (heGSKTab (ew i).reverse)) (invCand 8330 heGSGTab))) := by
-    rw [heGSInit, ofFn_get _ hi10]
+    rw [heGSInit, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi10]
     rfl
   have e2 : R0[i]'hi = (if i < 5 then (K (ew i), K (ew i).reverse)
       else (pc (pc gT (K (ew i))) gI, pc (pc gT (K (ew i).reverse)) gI)) := by
@@ -61,13 +64,6 @@ theorem pc_id {p : Nat} (hp : cn p = true) : pc p (pidn 8330 14) = p := by
   exact CFSG.KC.L34KSnd.eq_of_pg (canonK_pcomp hp (CFSG.KC.L34KSnd.canon_pidn hsz)) hp
     fun i hi => by rw [pc, CFSG.KC.L34KSnd.pg_pcomp' hp hi, CFSG.KC.L34KSnd.pg_pidn' hsz hi]
 
-theorem id_pc {p : Nat} (hp : cn p = true) : pc (pidn 8330 14) p = p := by
-  have hsz := CFSG.KC.L34KSnd.canon_sz hp
-  exact CFSG.KC.L34KSnd.eq_of_pg (canonK_pcomp (CFSG.KC.L34KSnd.canon_pidn hsz) hp) hp
-    fun i hi => by
-      rw [pc, CFSG.KC.L34KSnd.pg_pcomp' (CFSG.KC.L34KSnd.canon_pidn hsz) hi,
-        CFSG.KC.L34KSnd.pg_pidn' hsz (CFSG.KC.L34KSnd.canon_lt hp hi)]
-
 theorem check22702 :
     heGSOK 10 heGSProg = true ∧ permChk 8330 heGSGTab = true ∧
       comp 8330 heGSGTab (heGen 0) = comp 8330 heGSVTab heGSGTab ∧
@@ -78,7 +74,7 @@ theorem check22702 :
   have hlen : R0.length = 10 := by simp [R0]
   have hrel := run_rel (n := 8330) (φ := unpack 8330 14) (m := pc) (e := pidn 8330 14)
     (C := fun p => cn p = true) (fun p q hp hq => cmp hp hq) (fun p q hp hq => cnpc hp hq)
-    (by rw [idTab_eq, hidA]) hid (fun p hp => pc_id hp) (fun p hp => id_pc hp) heGSProg init_rel
+    (by rw [CFSG.KC.SuzCentreK.idTab_eq_idA, hidA]) hid (fun p hp => pc_id hp) (fun p hp => HeGS36.pc_idL hp) heGSProg init_rel
     (by rw [hlen]; exact hok)
   have i134 : 134 < (rRun1 pc (pidn 8330 14) R0 heGSProg).length := by
     rw [rRun_length, hlen]

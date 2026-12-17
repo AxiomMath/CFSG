@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7C22B
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7C22F
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E1
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S3Main
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -38,11 +39,11 @@ theorem exists_frame3 (hΩ : HypOmegaGen Ω) {K₁ K₂ K₃ : Subgroup G} (h₁
     (h₃ : K₃ ∈ Ω) (hz₁ : IsUniqueInvolution K₁ z) (hz₂ : IsUniqueInvolution K₂ z)
     (hz₃ : IsUniqueInvolution K₃ z) (n₁₂ : K₂ ≠ K₁) (n₁₃ : K₃ ≠ K₁) (n₂₃ : K₃ ≠ K₂) :
     ∃ (R₁ R₂ R₃ : Subgroup G) (u₁ u₂ u₃ : G), Frame3 Ω z K₁ K₂ K₃ R₁ R₂ R₃ u₁ u₂ u₃ := by
-  obtain ⟨R₁, R₂, hR₁, hR₂, hc⟩ := T7X.exists_commuting_sylow_twin hΩ h₁ h₂ n₁₂ hz₁ hz₂
+  obtain ⟨R₁, R₂, hR₁, hR₂, hc⟩ := A7Q.Gen.exists_commuting_sylow_twin hΩ h₁ h₂ n₁₂ hz₁ hz₂
   obtain ⟨u₁, hu₁, ho₁⟩ :=
-    Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In h₁ hR₁)
+    T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In h₁ hR₁)
   obtain ⟨u₂, hu₂, ho₂⟩ :=
-    Hat2A7M.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In h₂ hR₂)
+    T7F25.P25.exists_orderOf_eq_four_of_mem_RSet hΩ (mem_RSet_of_isSylow2In h₂ hR₂)
   obtain ⟨R₃, u₃, F⟩ := exists_frame3_extend hΩ h₁ h₂ h₃ hz₁ hz₂ hz₃ n₁₂ n₁₃ n₂₃ hR₁ hR₂ hc
     hu₁ ho₁ hu₂ ho₂
   exact ⟨R₁, R₂, R₃, u₁, u₂, u₃, F⟩

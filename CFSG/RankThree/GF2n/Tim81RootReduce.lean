@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Tim81RootCase2
 public import CFSG.RankThree.GF2n.Tim78S4LemA
 import CFSG.RankThree.GF2n.Tim77Prop24Inv
 public import CFSG.RankThree.GF2n.Tim77Prop24Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,23 +38,6 @@ private theorem mem_normalizer_of_conj_le {L : Subgroup G} {q : G}
   · intro hh
     exact h2 (mem_conjSubgroup.mpr (by rwa [inv_inv]))
 
-private theorem conj_mono {y : G} {X Y : Subgroup G} (h : X ≤ Y) :
-    conjSubgroup y X ≤ conjSubgroup y Y :=
-  Subgroup.map_mono h
-
-private theorem mem_normalizer_of_comm {A : Subgroup G} {t : G} (h : ∀ u ∈ A, t * u = u * t) :
-    t ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    rw [h u hu, mul_inv_cancel_right]
-    exact hu
-  · intro hu
-    have e : t * u * t⁻¹ = u :=
-      mul_left_cancel ((h _ hu).trans (show t * u * t⁻¹ * t = t * u by group))
-    rwa [e] at hu
-
 theorem exists_isMaxRootWitness_of_not_rootTypeStep [Finite G] {M B : Subgroup G}
     (hRT : ¬ RootTypeStep M B) : ∃ g : G, IsMaxRootWitness M B g := by
   classical
@@ -81,11 +67,6 @@ namespace RootCore
 
 variable [Finite G] {M B Q : Subgroup G} (H : RootCore M B Q)
 include H
-
-omit H in
-theorem exists_isMaxRootWitness (hRT : ¬ RootTypeStep M B) :
-    ∃ g : G, IsMaxRootWitness M B g :=
-  exists_isMaxRootWitness_of_not_rootTypeStep hRT
 
 omit [Finite G] in
 theorem comm_conj_self_of_rootStep1 {g : G} (h1 : RootStep1 M B Q g) {a y : G}
@@ -125,7 +106,7 @@ theorem comm_conj_of_rootStep1 {g : G} (hgM : ¬ conjSubgroup g B ≤ M) (h1 : R
   obtain ⟨haA, haM⟩ := Subgroup.mem_inf.mp ha
   obtain ⟨hxA, hxM⟩ := Subgroup.mem_inf.mp hx
   have hE := isElemAbelian_conjSubgroup H.elemAb g
-  have hax : a * x = x * a := comm_of_isElemAbelian hE haA hxA
+  have hax : a * x = x * a := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE haA hxA
   set s := y⁻¹ * a * y with hs
   have hsa := H.comm_conj_self_of_rootStep1 h1 ha hy
   have hsN : s ∈ Subgroup.normalizer (conjSubgroup g B : Set G) := by
@@ -185,7 +166,7 @@ theorem commutator_mem_of_isMaxRootWitness {g : G} (hW : IsMaxRootWitness M B g)
     intro h; apply ha₀1
     calc a₀ = y⁻¹ * (y * a₀ * y⁻¹) * y := by group
       _ = 1 := by rw [h]; group
-  have hconjA₀ : conjSubgroup y A₀ ≤ A' := conj_mono inf_le_left
+  have hconjA₀ : conjSubgroup y A₀ ≤ A' := Stroth80.aux_conj_mono inf_le_left
   have hA₀yN : ∀ t ∈ conjSubgroup y A₀, t ∈ Subgroup.normalizer (A : Set G) := by
     intro t ht
     have hct := H.comm_of_mem_conj_of_rootStep1 hgM h1 ha₀ hy ht
@@ -204,7 +185,7 @@ theorem commutator_mem_of_isMaxRootWitness {g : G} (hW : IsMaxRootWitness M B g)
   ·
     have hel := Tim77.tim77_2_3 hE hti hA'N
     have hxs : x * s = s * x :=
-      comm_of_isElemAbelian hel (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hsA')
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hel (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hsA')
     rw [show x * s * x⁻¹ * s⁻¹ = 1 by rw [hxs]; group]
     exact one_mem _
   have hLne : A ⊓ Subgroup.normalizer (A' : Set G) ≠ A := by
@@ -215,8 +196,8 @@ theorem commutator_mem_of_isMaxRootWitness {g : G} (hW : IsMaxRootWitness M B g)
       hconj ▸ (hL ▸ inf_le_right)
     have hel' := Tim77.tim77_2_3 (isElemAbelian_conjSubgroup hE y) (isTI_conjSubgroup hti y) hAN
     rw [hconj] at hel'
-    exact hA'N fun t ht => mem_normalizer_of_comm fun u hu =>
-      comm_of_isElemAbelian hel' (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hu)
+    exact hA'N fun t ht => normalizer_of_commute fun u hu =>
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hel' (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hu)
   have hLbot : A ⊓ Subgroup.normalizer (A' : Set G) ≠ ⊥ := by
     rw [Subgroup.ne_bot_iff_exists_ne_one]
     exact ⟨⟨a₀, Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp ha₀).1, hA₀N a₀ ha₀⟩⟩,
@@ -236,7 +217,7 @@ theorem commutator_mem_of_isMaxRootWitness {g : G} (hW : IsMaxRootWitness M B g)
     intro hle
     apply hA'N
     rw [hA'g, show y * g = g * h' by rw [hh']; group, conjSubgroup_mul, hA, H.normalizer_conj_eq]
-    exact conj_mono hle
+    exact Stroth80.aux_conj_mono hle
   have hh'bot : conjSubgroup h' B ⊓ M ≠ ⊥ := by
     intro hbot
     have hmem : y * a₀ * y⁻¹ ∈ A' ⊓ Subgroup.normalizer (A : Set G) :=
@@ -249,7 +230,7 @@ theorem commutator_mem_of_isMaxRootWitness {g : G} (hW : IsMaxRootWitness M B g)
     calc y * a₀ * y⁻¹ = g * (g⁻¹ * (y * a₀ * y⁻¹) * g) * g⁻¹ := by group
       _ = 1 := by rw [this]; group
   have hcard : Nat.card ↥(A ⊓ Subgroup.normalizer (A' : Set G)) ≤ Nat.card ↥A₀ := by
-    rw [← S.card_Lb_eq, hLb, card_conjSubgroup]
+    rw [← S.card_Lb_eq, hLb, Stroth80.natCard_conjSubgroup]
     exact hmax h' hh'M hh'bot
   have heq : A₀ = A ⊓ Subgroup.normalizer (A' : Set G) :=
     Subgroup.eq_of_le_of_card_ge hA₀le hcard
@@ -262,7 +243,7 @@ theorem rootTypeStep_of_rootStep1 (h1 : ∀ g : G, IsMaxRootWitness M B g → Ro
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hRT
-  obtain ⟨g, hW⟩ := RootCore.exists_isMaxRootWitness hRT
+  obtain ⟨g, hW⟩ := exists_isMaxRootWitness_of_not_rootTypeStep hRT
   have h1g := h1 g hW
   have hgM := hW.1
   have hA0 := hW.2.1
@@ -336,13 +317,13 @@ theorem rootTypeStep_of_rootStep1 (h1 : ∀ g : G, IsMaxRootWitness M B g → Ro
   obtain ⟨a, haA, haM⟩ := Set.not_subset.mp hgM
   have haL : a ∉ A ⊓ Subgroup.normalizer (B : Set G) := by
     rw [hLAB]; exact fun h => haM (Subgroup.mem_inf.mp h).2
-  obtain ⟨b, hbB, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨b, hbB, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hodd := S.odd_orderOf_mul haA haL hbB hbL
   obtain ⟨hO2p, -, hKO⟩ := inSubgroup_pCore_two K
   have hAO2 : IsPGroup 2 (A ⊔ inSubgroup (pCore 2) K : Subgroup G) :=
     (H.isPGroup_B.map (MulAut.conj g).toMonoidHom).to_sup_of_normal_right' hO2p
       ((le_sup_left : A ≤ K).trans hKO)
-  have hab : a * b = 1 := eq_one_of_odd_of_isPGroup hAO2
+  have hab : a * b = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem hAO2
     (mul_mem (Subgroup.mem_sup_left haA) (Subgroup.mem_sup_right (hBO hbB))) hodd
   have hb1 : b ≠ 1 := fun h => hbL (h ▸ one_mem _)
   have hbA : b ∈ A := by
@@ -352,7 +333,7 @@ theorem rootTypeStep_of_rootStep1 (h1 : ∀ g : G, IsMaxRootWitness M B g → Ro
   intro u hu
   refine H.normalizer_eq_and_centralizer_le.2 b hbB hb1
     (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
-  exact comm_of_isElemAbelian hE hu hbA
+  exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hu hbA
 
 theorem rootStep1_of_not_le_M {g : G} (hgM : ¬ conjSubgroup g B ≤ M) : RootStep1 M B Q g :=
   H.rootStep1_of_case2 hgM (H.rootStep1Case2_of_not_le_M hgM)

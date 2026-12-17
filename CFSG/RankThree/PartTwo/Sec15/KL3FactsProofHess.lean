@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.KFacts.KP4
 import CFSG.RankThree.PartTwo.Sec17.Item17Res2ProofL3Two
 import CFSG.RankThree.PartTwo.Sec19.Item19ResProofAutCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -26,21 +29,10 @@ open Matrix
 
 namespace KL3FactsProof
 
-theorem conj_injective_of_center {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro y hy
-  rw [Subgroup.mem_center_iff]
-  intro z
-  have h := congrArg (fun α : MulAut X => α z) ((MonoidHom.mem_ker).mp hy)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc z * y = (y * z * y⁻¹) * y := by rw [h]
-    _ = y * z := by group
-
 theorem inner_inf_centralizer_conj {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) (x : X) :
     OuterAutomorphisms.inner X ⊓ Subgroup.centralizer ({MulAut.conj x} : Set (MulAut X)) =
       (Subgroup.centralizer ({x} : Set X)).map MulAut.conj := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   ext α
   rw [Subgroup.mem_inf, Subgroup.mem_map]
   constructor
@@ -63,7 +55,7 @@ theorem card_centralizer_conj_dvd {X : Type*} [Group X] [Finite X]
       Subgroup.centralizer ({MulAut.conj x} : Set (MulAut X)) : Subgroup (MulAut X)) =
       Nat.card (Subgroup.centralizer ({x} : Set X)) := by
     rw [inner_inf_centralizer_conj hZ x,
-      Subgroup.card_map_of_injective (conj_injective_of_center hZ)]
+      Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)]
   have h3 := Subgroup.relIndex_mul_card (OuterAutomorphisms.inner X)
     (Subgroup.centralizer ({MulAut.conj x} : Set (MulAut X)))
   have h4 : (OuterAutomorphisms.inner X).relIndex
@@ -72,32 +64,7 @@ theorem card_centralizer_conj_dvd {X : Type*} [Group X] [Finite X]
   rw [← h3, h2, mul_comm]
   exact Nat.mul_dvd_mul_left _ h4
 
-theorem conj_map_eq_mul {X : Type*} [Group X] (σ : MulAut X) (x : X) :
-    MulAut.conj (σ x) = σ * MulAut.conj x * σ⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
-theorem apply_eq_of_commute_conj {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
-    {σ : MulAut X} {x : X} (h : σ * MulAut.conj x = MulAut.conj x * σ) : σ x = x := by
-  apply conj_injective_of_center hZ
-  rw [conj_map_eq_mul, h, mul_inv_cancel_right]
-
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
-
-theorem card_centMod_diagTau (hK : PiField π p f K) (hq : ModThree π (p ^ f))
-    {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    Nat.card (centMod (slPi π 3 (p ^ f) K) (diagTau hτ)) = 3 * qSubPi π (p ^ f) ^ 2 := by
-  have := hK.finite
-  have : NeZero (qSubPi π (p ^ f)) := ⟨qSubPi_ne_zero hK hq⟩
-  have h1 := Subgroup.relIndex_mul_card (slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagTau hτ})
-    (centMod (slPi π 3 (p ^ f) K) (diagTau hτ))
-  rw [relindex_centralizer_diagTau hK hq hτ hτ1,
-    inf_eq_left.mpr (centralizer_le_centMod _ _)] at h1
-  obtain ⟨e⟩ := centralizer_diagTau_mulEquiv hK hq hτ hτ1
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_eq_fintype_card,
-    Fintype.card_multiplicative, ZMod.card] at h1
-  rw [← h1, sq]
 
 theorem card_centralizer_mk_dvd {L : Subgroup (GL (Fin 3) K)} {y : GL (Fin 3) K} (hy : y ∈ L)
     [Finite (GL (Fin 3) K)] :
@@ -212,7 +179,7 @@ theorem not_dvd_centralizer_conj_of_eq_one {X : Type} [Group X] [Finite X]
     (G := ↥(Subgroup.centralizer ({MulAut.conj x} : Set (MulAut X)))) r hdvd
   have hαc : (α : MulAut X) * MulAut.conj x = MulAut.conj x * α :=
     Subgroup.mem_centralizer_singleton_iff.mp α.2
-  have hαx : (α : MulAut X) x = x := apply_eq_of_commute_conj hZ hαc
+  have hαx : (α : MulAut X) x = x := fix_of_commute_conj hZ hαc
   have hαo : orderOf (α : MulAut X) = r := by rw [Subgroup.orderOf_coe, hα]
   have hαr : (α : MulAut X) ^ r = 1 := by
     rw [← hαo]
@@ -306,7 +273,7 @@ theorem ks1519HessCentAut : KS1519HessCentAut := by
   have hq2 : 2 < 2 ^ f := by
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model hf hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hf hiso
   have hZM := Sec13.center_projImage_slPi hK hq hq2
   have hZX : Subgroup.center X = ⊥ := by
     have h := OuterAutomorphisms.center_map_equiv ψ.symm
@@ -315,7 +282,7 @@ theorem ks1519HessCentAut : KS1519HessCentAut := by
   have h1 := card_centralizer_conj_dvd hZX x
   have h2 : Nat.card (Subgroup.centralizer ({x} : Set X)) =
       Nat.card (Subgroup.centralizer ({ψ x} : Set (projImage (slPi π 3 (2 ^ f) K)))) := by
-    rw [← KFacts.KP4.map_centralizer_singleton ψ x,
+    rw [← map_centralizer_singleton_eq ψ x,
       Subgroup.card_map_of_injective ψ.injective]
   have h3 := card_centralizer_dvd_of_orderOf_eq_three hK hq
     (Proof1513Res3.not_nine_dvd_card_sub_one' hK h9) (ψ x)

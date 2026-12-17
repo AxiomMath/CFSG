@@ -8,6 +8,10 @@ public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -66,12 +70,6 @@ private lemma qForm_single {κ : Type} [Fintype κ] [DecidableEq κ]
     (i : κ) (a : ZMod 3) : qForm (Pi.single i a) = a * a := by
   rw [qForm, bForm_single_single, ite_eq_left rfl]
 
-private lemma sq_eq_one_of_ne_zero (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
-  · decide
-
 private lemma qForm_add {κ : Type} [Fintype κ] (v w : κ → ZMod 3) :
     qForm (v + w) = qForm v + qForm w + 2 * bForm v w := by
   simp only [qForm, bForm, Pi.add_apply]
@@ -98,7 +96,7 @@ private lemma qForm_eq_card_supp {κ : Type} [Fintype κ] [DecidableEq κ]
     ← Finset.sum_subset
       (Finset.filter_subset (fun c => v c ≠ 0) (Finset.univ : Finset κ)) hzero]
   rw [Finset.sum_congr rfl (fun c hc =>
-    sq_eq_one_of_ne_zero (v c) (Finset.mem_filter.mp hc).2)]
+    zmod3_sq_eq_one (v c) (Finset.mem_filter.mp hc).2)]
   rw [Finset.sum_const]
   simp only [supp]
   simp
@@ -199,23 +197,12 @@ private lemma support_case_arith {κ : Type} [DecidableEq κ] {A B : Finset κ}
     exact (Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)).symm.trans
       (Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by omega))
 
-private lemma exists_fin_five_ne (i j : Fin 5) :
-    ∃ k : Fin 5, k ≠ i ∧ k ≠ j := by
-  revert i j
-  decide
-
 private lemma exists_ne_ne_of_card_eq_five {ι : Type*} [Fintype ι]
     (hι : Fintype.card ι = 5) (a b : ι) : ∃ c : ι, c ≠ a ∧ c ≠ b := by
   let e : ι ≃ Fin 5 := Fintype.equivFinOfCardEq hι
-  obtain ⟨k, hki, hkj⟩ := exists_fin_five_ne (e a) (e b)
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne_five (e a) (e b)
   exact ⟨e.symm k, fun h => hki (by simpa using congrArg e h),
     fun h => hkj (by simpa using congrArg e h)⟩
-
-private lemma eq_one_or_neg_one_of_ne_zero {x : ZMod 3} (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  revert hx
-  revert x
-  decide
 
 private lemma eq_single_of_supp_eq_singleton {κ : Type} [Fintype κ] [DecidableEq κ]
     {v : κ → ZMod 3} {c : κ} (h : supp v = {c}) : v = Pi.single c (v c) := by
@@ -433,7 +420,7 @@ private lemma exists_equiv_of_forall_supp_eq_singleton {ι κ : Type} [Fintype �
   let s : ι → ZMod 3 := fun a => u a (πfun a)
   have hs : ∀ a : ι, s a = 1 ∨ s a = -1 := by
     intro a
-    apply eq_one_or_neg_one_of_ne_zero
+    apply eq_one_or_of_ne_zero
     have hmem : πfun a ∈ supp (u a) := by
       rw [hπ_spec a]
       simp

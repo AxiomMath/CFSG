@@ -40,17 +40,6 @@ section BarX
 
 variable {G : Type*} [Group G]
 
-theorem barX_le_gLBConj (p : ℕ) {C : Subgroup G} {j : G} (hj : j ∈ C) (T : Subgroup G) :
-    barX p C (GLBConj j T) ≤
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨j, hj⟩) (barX p C T) := by
-  rintro _ ⟨c, hc, rfl⟩
-  have hc' : (c : G) ∈ GLBConj j T := (Subgroup.mem_subgroupOf).1 hc
-  rw [mem_gLBConj, ← map_inv, ← map_mul, ← map_mul]
-  refine ⟨⟨j, hj⟩ * c * ⟨j, hj⟩⁻¹, ?_, rfl⟩
-  show (⟨j, hj⟩ * c * ⟨j, hj⟩⁻¹ : ↥C) ∈ T.subgroupOf C
-  rw [Subgroup.mem_subgroupOf]
-  simpa using mem_gLBConj.1 hc'
-
 theorem barX_iSup_conj_le (p : ℕ) {C Js S : Subgroup G} (hJs : Js ≤ C) (hS : S ≤ C) :
     barX p C (⨆ j ∈ Js, GLBConj j S) ≤
       ⨆ y ∈ barX p C Js, GLBConj y (barX p C S) := by
@@ -107,13 +96,13 @@ theorem barX_perfect (p : ℕ) {C T : Subgroup G} (hT : T ≤ C) (hperf : ⁅T, 
 
 theorem isSubnormal_barX (p : ℕ) {C A B : Subgroup G} (h : IsSubnormal A B) :
     IsSubnormal (barX p C A) (barX p C B) :=
-  isSubnormal_map' _ (isSubnormal_comap' C.subtype h)
+  IsSubnormal.map _ (IsSubnormal.comap C.subtype h)
 
 theorem isSubnormal_preimage_barX (p : ℕ) {C : Subgroup G}
     {A : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C)} (h : IsSubnormal A ⊤) :
     IsSubnormal ((A.comap (QuotientGroup.mk' (GLAPPrimeCore p ↥C))).map C.subtype) C := by
-  have h1 := isSubnormal_map' C.subtype
-    (isSubnormal_comap' (QuotientGroup.mk' (GLAPPrimeCore p ↥C)) h)
+  have h1 := IsSubnormal.map C.subtype
+    (IsSubnormal.comap (QuotientGroup.mk' (GLAPPrimeCore p ↥C)) h)
   rwa [Subgroup.comap_top, Subgroup.map_top, Subgroup.range_subtype] at h1
 
 end BarX
@@ -133,16 +122,10 @@ theorem pCoreOf_le_of_normal (r : ℕ) [Fact r.Prime] {H M : Subgroup G} (hHM : 
   rw [mem_normalizer_iff_gLBConj_eq] at hgH ⊢
   rw [← pCoreOf_gLBConj, hgH]
 
-theorem pCoreOf_le_of_isSubnormal (r : ℕ) [Fact r.Prime] {L T : Subgroup G}
-    (h : IsSubnormal L T) : pCoreOf r L ≤ pCoreOf r T := by
-  induction h with
-  | refl => exact le_rfl
-  | step hHM hn _ ih => exact (pCoreOf_le_of_normal r hHM hn).trans ih
-
 theorem inf_pCoreOf_eq_of_isSubnormal (r : ℕ) [Fact r.Prime] {L T : Subgroup G}
     (h : IsSubnormal L T) (hLT : L ≤ T) : L ⊓ pCoreOf r T = pCoreOf r L := by
   refine le_antisymm ?_ (le_inf (CFSG.LieType.BorelTits.pCoreOf_le r L)
-    (pCoreOf_le_of_isSubnormal r h))
+    (Quasithin.B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal r h))
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer r inf_le_left ?_
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup r T).to_le inf_le_right)
   intro x hx
@@ -195,8 +178,8 @@ theorem isTwoPrimeComp_of_le {X T J : Subgroup G} (hJX : IsTwoPrimeComp X J) (hX
   obtain ⟨hJX', hsnX, hperf, hcomp⟩ := hJX
   have hJT' : J ≤ T := hJX'.trans hXT
   refine ⟨hJT', hJT, hperf, le_top, ?_, ?_⟩
-  · have h1 := isSubnormal_map' (QuotientGroup.mk' (CFSG.pCore 2 ↥T))
-      (isSubnormal_comap' T.subtype hJT)
+  · have h1 := IsSubnormal.map (QuotientGroup.mk' (CFSG.pCore 2 ↥T))
+      (IsSubnormal.comap T.subtype hJT)
     rw [show T.comap T.subtype = ⊤ from Subgroup.subgroupOf_self T,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h1
     exact h1
@@ -215,7 +198,7 @@ theorem isTwoPrimeComp_of_le {X T J : Subgroup G} (hJX : IsTwoPrimeComp X J) (hX
       (QuotientGroup.quotientKerEquivOfSurjective _ (imageHom_surjective J X hJX')).symm.trans
         ((QuotientGroup.quotientMulEquivOfEq hker).trans
           (QuotientGroup.quotientKerEquivOfSurjective _ (imageHom_surjective J T hJT')))
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm hcomp.2.2
+    exact Open.IsQuasisimple.of_mulEquiv e.symm hcomp.2.2
 
 end TwoPrime
 
@@ -256,5 +239,34 @@ theorem barX_two_subgroup_props (i20 : Input20_1) (i11 : Input11_6) (l23 : Lemma
     (l23 G m p hS B hB) hrank hS2 hBS hL)
 
 end TwoSubgroup
+
+end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma210Ns
+open CFSG.Open
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+variable {Lb : Type} [Group Lb] [Finite Lb]
+
+public theorem KQ1_pCore_le_center (hq : CFSG.Open.IsQuasisimple Lb) :
+    CFSG.pCore 3 Lb ≤ Subgroup.center Lb := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
+      (CFSG.pCore 3 Lb) with h | h
+  · exact h
+  · exfalso
+    have hpg : IsPGroup 3 (⊤ : Subgroup Lb) := h ▸ CFSG.pCore_isPGroup (p := 3) (G := Lb)
+    have := (hpg.of_equiv Subgroup.topEquiv).isNilpotent
+    have : Group.IsPerfect Lb := ⟨hq.1⟩
+    have : Nontrivial Lb := CFSG.ComponentClassification.Quasisimple.nontrivial hq
+    exact Group.IsPerfect.not_isSolvable Lb inferInstance
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma210Ns
+
+namespace CFSG.LocalAnalysis.GLTheoremB
+open CFSG.Open
+variable {G : Type*} [Group G] [Finite G]
 
 end CFSG.LocalAnalysis.GLTheoremB

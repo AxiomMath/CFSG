@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActio
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeS
 public import CFSG.LargeExtraspecial.S63CD4Iso
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.D4TwoSylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -261,7 +262,7 @@ theorem exists_noncomm_threeGroup_E6 :
   have hf2 : [⟨1, by decide⟩, ⟨0, by decide⟩].foldl
       (fun v a => TwistTag.E6.orbitReflection a • v) (e6Vec ![1, 0, 1, 1, 1, 1]) =
       e6Vec ![0, 0, 1, 1, 1, 0] := by
-    simp only [TwistTag.orbitReflection, wordProd_smul]
+    simp only [TwistTag.orbitReflection, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel
   have hconjL : ∀ {β : Fin TwistTag.E6.tag.rank → ℤ}, IsRoot TwistTag.E6.tag β →
       ∀ g ∈ rootSubgroup TwistTag.E6.tag K β ⊔ rootSubgroup TwistTag.E6.tag K (-β),
@@ -424,43 +425,12 @@ theorem n1E6_holds : N1E6 := by
     exact hne (hφ (by simpa using h))
 
 
-theorem not_isMulCommutative_sylow_of_perfect_center {R : Type*} [Group R] [Finite R] {p : ℕ}
-    [Fact p.Prime] (hperf : commutator R = ⊤) {z : R} (hz : z ∈ Subgroup.center R)
-    (hzp : orderOf z = p) (P : Sylow p R) : ¬ IsMulCommutative (P : Subgroup R) := by
-  intro hcomm
-  classical
-  let H : Subgroup R := P
-  have : H.FiniteIndex := inferInstance
-  let ϕ : H →* Group.Abelianization H := Group.Abelianization.of
-  let T : R →* Group.Abelianization H := MonoidHom.transfer ϕ
-  have hT : T z = 1 := by
-    have hz' : z ∈ commutator R := by rw [hperf]; trivial
-    exact MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker T hz')
-  have key : ∀ (k : ℕ) (g₀ : R), g₀⁻¹ * z ^ k * g₀ ∈ H → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    have hc : z ^ k ∈ Subgroup.center R := Subgroup.pow_mem _ hz k
-    rw [Subgroup.mem_center_iff] at hc
-    rw [hc g₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
-  have h1 := MonoidHom.transfer_eq_pow ϕ z key
-  have hinj : Function.Injective ϕ := by
-    rw [← MonoidHom.ker_eq_bot_iff, Group.Abelianization.ker_of]
-    exact (commutator_eq_bot_iff H).2 hcomm
-  have hpow : ((⟨z ^ H.index, MonoidHom.transfer_eq_pow_aux z key⟩ : H)) = 1 := by
-    apply hinj
-    rw [← h1, map_one]
-    exact hT
-  have hdvd : p ∣ H.index := by
-    have h2 : z ^ H.index = 1 := congrArg Subtype.val hpow
-    rw [← hzp]
-    exact orderOf_dvd_of_pow_eq_one h2
-  exact Sylow.not_dvd_index P hdvd
-
 theorem exists_noncomm_pSubgroup_of_perfect_center {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] (R : Subgroup G) (hperf : commutator R = ⊤) {z : R}
     (hz : z ∈ Subgroup.center R) (hzp : orderOf z = p) :
     ∃ H : Subgroup G, IsPGroup p H ∧ ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
   obtain ⟨P⟩ : Nonempty (Sylow p R) := inferInstance
-  have hnc := not_isMulCommutative_sylow_of_perfect_center hperf hz hzp P
+  have hnc := not_isMulCommutative_sylow_of_perfect hperf hz hzp P
   refine ⟨(P : Subgroup R).map R.subtype, P.isPGroup.map _, ?_⟩
   by_contra hcon
   push Not at hcon
@@ -595,7 +565,7 @@ theorem exists_noncomm_three_of_ne_three {ℓ f : ℕ} (hℓ3 : ℓ ≠ 3) (hq2 
 theorem d4_orbitReflection_zero_single_two :
     TwistTag.D4.orbitReflection ⟨0, by decide⟩ • (Pi.single (⟨2, by decide⟩ : Fin TwistTag.D4.tag.rank) 1 :
       Fin TwistTag.D4.tag.rank → ℤ) = threeSixVec 1 1 1 1 := by
-  simp only [TwistTag.orbitReflection, wordProd_smul]
+  simp only [TwistTag.orbitReflection, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 theorem pi_single_two_eq : (Pi.single (⟨2, by decide⟩ : Fin TwistTag.D4.tag.rank) 1 :

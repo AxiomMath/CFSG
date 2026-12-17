@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3D
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Step3Proj3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S27Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -51,7 +55,7 @@ theorem Ctilde_smul (g : ↥(H ⊔ M)) (ν : Geo H M) :
 theorem mem_oTwoRes_sup_of_even {F Q : Subgroup G} {θ : ↥F →* Perm (Fin 5)}
     (hθs : Function.Surjective θ) (hk : ∀ x : ↥F, θ x = 1 ↔ (x : G) ∈ Q) {f : G}
     (hf : f ∈ F) (hA : θ ⟨f, hf⟩ ∈ alternatingGroup (Fin 5)) : f ∈ oTwoRes F ⊔ Q := by
-  obtain ⟨o, hoO, hoθ⟩ := alt_le_img_oTwoRes hθs hA
+  obtain ⟨o, hoO, hoθ⟩ := S43.alt_le_map_oTwoRes hθs hA
   have hoF : (o : G) ∈ oTwoRes F := Subgroup.mem_subgroupOf.mp hoO
   have hcf : f * (o : G)⁻¹ ∈ Q := by
     have h1 : θ (⟨f, hf⟩ * o⁻¹) = 1 := by rw [map_mul, map_inv, hoθ]; simp
@@ -82,7 +86,7 @@ theorem card_fixW_modA5_eight (P : CritPath α β α') (V : VhatData β) {D : Su
 theorem card_img_Qv_alpha (V : VhatData β) : Nat.card (V.img (Qv α)) = 8 := by
   have hb := C.hb6
   have hβα : β ∈ nbrs α := C.hc.adj
-  have hαβ : α ∈ nbrs β := mem_nbrs_comm hβα
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβα
   have hQα : Qv α ≤ stab β := Qv_le_stab_of_mem_nbrs C.hA hβα
   have hQβ : Qv β ≤ stab β := pCoreOf_le 2 _
   have hedge := C.Qv_sup_Qv_eq_edge C.hv hβα
@@ -98,10 +102,10 @@ theorem not_Zv_alpha_le_Ctilde_beta : ¬ Zv α ≤ Ctilde β := by
   have := V.norm
   have hV : Vn β ≤ Ctilde β := by
     refine iSup₂_le fun ε hε => ?_
-    obtain ⟨g, hg, hgε⟩ := stab_transitive_on_nbrs (show α ∈ nbrs β from mem_nbrs_comm C.hc.adj) hε
+    obtain ⟨g, hg, hgε⟩ := stab_transitive_on_nbrs (show α ∈ nbrs β from S42B1.nbrs_symm C.hc.adj) hε
     rw [← hgε, Zv_smul]
     calc conjSub (g : G) (Zv α) ≤ conjSub (g : G) (Ctilde β) := conjSub_mono _ h
-      _ = Ctilde β := conjSub_eq_of_mem_normalizer (C.Ctilde_normal β hg)
+      _ = Ctilde β := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.Ctilde_normal β hg)
   apply fixW_alt5_ne_top_of_faithful V.faithful
   rw [eq_top_iff]
   intro u _
@@ -117,9 +121,9 @@ theorem mem_sup_of_comm_Qv_alpha (P : CritPath α β α') {x : G} (hx : x ∈ Vn
   have hQα : Qv α ≤ stab β := Qv_le_stab_of_mem_nbrs C.hA hβα
   have hD := C.card_img_Qv_alpha V
   have h2 := C.card_fixW_modA5_eight P V hD
-  obtain ⟨w0, hw0m, hw0, hw0u⟩ := exists_unique_ne_one h2
-  obtain ⟨z, hzZ, hzC⟩ := IsConcreteLE.not_le_iff_exists.mp C.not_Zv_alpha_le_Ctilde_beta
-  have hzV : z ∈ Vn β := Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hβα) hzZ
+  obtain ⟨w0, hw0m, hw0, hw0u⟩ := exists_gen_of_card_two h2
+  obtain ⟨z, hzZ, hzC⟩ := not_le_iff_exists_mem_notMem.mp C.not_Zv_alpha_le_Ctilde_beta
+  have hzV : z ∈ Vn β := Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hβα) hzZ
   have hzq : ∀ q ∈ Qv α, q * z * q⁻¹ * z⁻¹ ∈ Zv β := by
     intro q hq
     have h := comm_Zv_eq_bot_of_le_Qv C.hA (K := Qv α) le_rfl
@@ -164,7 +168,7 @@ theorem Ctilde_le_Vn_nbr_alpha {ν ν' : Geo H M} (hν : ν ∈ nbrs α) (hν' :
     Ctilde ν ≤ Vn ν' := by
   have hb := C.hb6
   by_cases hνν : ν = ν'
-  · subst hνν; exact fixSecIn_le_sec _ _ _
+  · subst hνν; exact S43.Even.EvenMod.fixSecIn_le _ _ _
   let P := C.path
   have hβ : β ∈ nbrs α := C.hc.adj
   have base : ∀ l ∈ nbrs α, l ≠ β → Ctilde β ≤ Vn l := by
@@ -197,9 +201,9 @@ theorem exists_even_smul {ν ε ε' : Geo H M} (hν : vtype ν = false) (hε : �
     have hnA : ¬ V.img (stab ν ⊓ stab ε) ≤ alternatingGroup (Fin 5) := by
       intro hle
       have := Subgroup.card_dvd_of_le hle
-      rw [hD, card_alternatingGroup_five] at this
+      rw [hD, card_alternatingGroup_fin_five] at this
       omega
-    obtain ⟨d, hdD, hdA⟩ := IsConcreteLE.not_le_iff_exists.mp hnA
+    obtain ⟨d, hdD, hdA⟩ := not_le_iff_exists_mem_notMem.mp hnA
     obtain ⟨s, hs, rfl⟩ := hdD
     have hs' := Subgroup.mem_subgroupOf.mp hs
     let h' : ↥(H ⊔ M) := h
@@ -243,23 +247,23 @@ theorem exists_complement (hU : ∀ ν ∈ nbrs α, ⁅Ctilde ν, Qv α⁆ = ⊥
     ∃ K' : Subgroup G, K' ≤ Ctilde β ⊔ Zv α ∧ stab α ≤ Subgroup.normalizer (K' : Set G) ∧
       Zv α ⊓ K' = ⊥ ∧ Zv α ⊔ K' = Ctilde β ⊔ Zv α := by
   have hβα : β ∈ nbrs α := C.hc.adj
-  have hαβ : α ∈ nbrs β := mem_nbrs_comm hβα
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβα
   have hcomm1 : ∀ ν : Geo H M, ν ∈ nbrs α → ∀ x ∈ Ctilde ν, ∀ q ∈ Qv α, q * x * q⁻¹ * x⁻¹ = 1 := by
     intro ν hν x hx q hq
     have h := Subgroup.commutator_mem_commutator hq hx
     rw [Subgroup.commutator_comm, hU ν hν] at h
     simpa [commutatorElement_def] using h
-  have hCV : Ctilde β ≤ Vn β := fixSecIn_le_sec _ _ _
+  have hCV : Ctilde β ≤ Vn β := S43.Even.EvenMod.fixSecIn_le _ _ _
   have hZV : Zv α ≤ Vn β := Zv_le_Vn_of_mem_nbrs hαβ
   have hVab := C.isElemAbelian_Vn' β
   have hCZ : ∀ c ∈ Ctilde β, ∀ z ∈ Zv α, c * z = z * c := fun c hc z hz =>
-    isMulCommutative_subgroup_iff.mp hVab.1 c (hCV hc) z (hZV hz)
+    wsup_isMulCommutative_iff.mp hVab.1 c (hCV hc) z (hZV hz)
   have hCcent : Ctilde β ≤ Subgroup.normalizer (Zv α : Set G) := fun c hc =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => (hCZ c hc z hz).symm)
   have hK2V : Ctilde β ⊔ Zv α ≤ Vn β := sup_le hCV hZV
   have hK2ab : IsElemAbelian 2 (Ctilde β ⊔ Zv α) :=
-    ⟨isMulCommutative_subgroup_iff.mpr fun x hx y hy =>
-      isMulCommutative_subgroup_iff.mp hVab.1 x (hK2V hx) y (hK2V hy),
+    ⟨wsup_isMulCommutative_iff.mpr fun x hx y hy =>
+      wsup_isMulCommutative_iff.mp hVab.1 x (hK2V hx) y (hK2V hy),
      fun x hx => hVab.2 x (hK2V hx)⟩
   have hsub : ∀ ν ∈ nbrs α, Ctilde ν ≤ Ctilde β ⊔ Zv α := by
     intro ν hν x hx
@@ -268,8 +272,8 @@ theorem exists_complement (hU : ∀ ν ∈ nbrs α, ⁅Ctilde ν, Qv α⁆ = ⊥
     rw [hcomm1 ν hν x hx q hq]
     exact one_mem _
   have hN : stab α ≤ Subgroup.normalizer ((Ctilde β ⊔ Zv α : Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun g hg k hk => ?_
-    obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hCcent k hk
+    refine CFSG.le_normalizer_of_conj fun g hg k hk => ?_
+    obtain ⟨c, hc, z, hz, rfl⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hCcent k hk
     let g' : ↥(H ⊔ M) := ⟨g, stab_le α hg⟩
     have hgβ : g' • β ∈ nbrs α := smul_mem_nbrs hg hβα
     have hc' : g * c * g⁻¹ ∈ Ctilde (g' • β) := by
@@ -282,7 +286,7 @@ theorem exists_complement (hU : ∀ ν ∈ nbrs α, ⁅Ctilde ν, Qv α⁆ = ⊥
     intro q hq
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
-    obtain ⟨c, hc, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hCcent k hk
+    obtain ⟨c, hc, z, hz, rfl⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hCcent k hk
     have h1 := hcomm1 β hβα c hc q hq
     have h2 := comm_Zv_eq_bot_of_le_Qv C.hA (K := Qv α) le_rfl
     have hqz : q * z = z * q := by
@@ -314,20 +318,20 @@ theorem Ctilde_beta_eq_Zv (hU : ∀ ν ∈ nbrs α, ⁅Ctilde ν, Qv α⁆ = ⊥
   have hb := C.hb6
   let P := C.path
   have hβα : β ∈ nbrs α := C.hc.adj
-  have hαβ : α ∈ nbrs β := mem_nbrs_comm hβα
+  have hαβ : α ∈ nbrs β := S42B1.nbrs_symm hβα
   have hvβ := C.vtype_beta
   obtain ⟨K', hK'K, hK'N, hdisj, hsup⟩ := C.exists_complement hU
-  have hCV : Ctilde β ≤ Vn β := fixSecIn_le_sec _ _ _
+  have hCV : Ctilde β ≤ Vn β := S43.Even.EvenMod.fixSecIn_le _ _ _
   have hZβC : Zv β ≤ Ctilde β := C.Zv_le_Ctilde β
   have hK'Q : ∀ ν ∈ nbrs α, ∀ q ∈ Qv ν, ∀ k ∈ K', q * k = k * q := by
     intro ν hν q hq k hk
-    have hvν := vtype_false_of_mem_nbrs_true hν C.hv
+    have hvν := F53B3.vtype_nbr_of_true hν C.hv
     have hkK : k ∈ Ctilde β ⊔ Zv α := hK'K hk
     have hkV : k ∈ Vn ν := by
       have : Ctilde β ⊔ Zv α ≤ Vn ν :=
-        sup_le (C.Ctilde_le_Vn_nbr_alpha hβα hν) (Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hν))
+        sup_le (C.Ctilde_le_Vn_nbr_alpha hβα hν) (Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hν))
       exact this hkK
-    have hqα : q ∈ stab α := Qv_le_stab_of_mem_nbrs C.hA (mem_nbrs_comm hν) hq
+    have hqα : q ∈ stab α := Qv_le_stab_of_mem_nbrs C.hA (S42B1.nbrs_symm hν) hq
     have h1 : q * k * q⁻¹ ∈ K' := (Subgroup.mem_normalizer_iff.mp (hK'N hqα) k).mp hk
     have h2 : q * k * q⁻¹ * k⁻¹ ∈ K' := Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hk)
     have h3 : q * k * q⁻¹ * k⁻¹ ∈ Zv α := by
@@ -373,14 +377,14 @@ theorem Ctilde_beta_eq_Zv (hU : ∀ ν ∈ nbrs α, ⁅Ctilde ν, Qv α⁆ = ⊥
     exact sup_le hZβC ((Subgroup.zpowers_le).mpr hx)
   ·
     exfalso
-    obtain ⟨k', hk'K', hk'C⟩ := IsConcreteLE.not_le_iff_exists.mp hKC
+    obtain ⟨k', hk'K', hk'C⟩ := not_le_iff_exists_mem_notMem.mp hKC
     have hk'K2 : k' ∈ Ctilde β ⊔ Zv α := hK'K hk'K'
     have hZV : Zv α ≤ Vn β := Zv_le_Vn_of_mem_nbrs hαβ
     have hVab := C.isElemAbelian_Vn' β
     have hCcent : Ctilde β ≤ Subgroup.normalizer (Zv α : Set G) := fun c hc =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz =>
-        (isMulCommutative_subgroup_iff.mp hVab.1 c (hCV hc) z (hZV hz)).symm)
-    obtain ⟨x, hx, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hCcent k' hk'K2
+        (wsup_isMulCommutative_iff.mp hVab.1 c (hCV hc) z (hZV hz)).symm)
+    obtain ⟨x, hx, z, hz, rfl⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hCcent k' hk'K2
     have hzβ : z ∉ Zv β := fun h => hk'C (Subgroup.mul_mem _ hx (hZβC h))
     have hZZ := C.Zv_beta_sup_zpowers hz hzβ
     have hdist : dist α' β < bMin H M := by
@@ -403,12 +407,12 @@ theorem Ctilde_beta_eq_Zv (hU : ∀ ν ∈ nbrs α, ⁅Ctilde ν, Qv α⁆ = ⊥
     have hp2 : P.p 2 ∈ nbrs β := by
       have h1 : P.p 1 ∈ nbrs (P.p 2) := P.isGeodesic.mem_nbrs_pred (i := 1) (by omega)
       rw [P.p_one] at h1
-      exact mem_nbrs_comm h1
+      exact S42B1.nbrs_symm h1
     obtain ⟨g, hgs, hgE, hgα⟩ := C.exists_even_smul hvβ hαβ hp2
     generalize hg0 : (g : G) = g0 at hgs hgE
     have hoN : oTwoRes (stab β) ≤ Subgroup.normalizer (Qv β : Set G) :=
       (oTwoRes_le _).trans (le_normalizer_pCoreOf 2 (stab β))
-    obtain ⟨o, ho, r, hr, hgor⟩ := exists_mul_of_mem_sup_of_le_normalizer hoN _ hgE
+    obtain ⟨o, ho, r, hr, hgor⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hoN _ hgE
     have hxo : o * x * o⁻¹ = x := by
       have h := C.comm_Ctilde_oTwoRes hvβ
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
@@ -470,7 +474,7 @@ theorem Ctilde_eq_Zv
     (hU1 : ∀ ν : Geo H M, vtype ν = false → ∀ ξ ∈ nbrs ν, ⁅Ctilde ν, Qv ξ⁆ = ⊥)
     {ν : Geo H M} (hν : vtype ν = false) : Ctilde ν = Zv ν := by
   have hU : ∀ μ ∈ nbrs α, ⁅Ctilde μ, Qv α⁆ = ⊥ := fun μ hμ =>
-    hU1 μ (vtype_false_of_mem_nbrs_true hμ C.hv) α (mem_nbrs_comm hμ)
+    hU1 μ (F53B3.vtype_nbr_of_true hμ C.hv) α (S42B1.nbrs_symm hμ)
   obtain ⟨g, rfl⟩ := exists_smul_of_vtype_eq (δ := β) (δ' := ν) (by rw [C.vtype_beta, hν])
   rw [Ctilde_smul, C.Ctilde_beta_eq_Zv hU, Zv_smul]
 

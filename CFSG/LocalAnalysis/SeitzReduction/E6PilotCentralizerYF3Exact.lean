@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYF3Done
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYLeviUnip
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem factF3y_lieModel {f : ℕ} (hK : Nat.card K = 2 ^ f) :
       (∀ N : Subgroup (yLevi K), N.Normal → IsPGroup 2 N → N = ⊥) ∧
       (EPilot.highRootSL2 .E6 K).subgroupOf (adjointGroup .E6 K) ≤ yLevi K ∧
       CFSG.Blueprint.LieModel (yLevi K) .PSp 3 2 f := by
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   exact factF3y_lieModel_of_P4 hK fun _ hu hc =>
     mem_yLeviF4_of_mem_parabolicLeviUnipotent hu (mem_centralizer_singleton_iff.1 hc)
 

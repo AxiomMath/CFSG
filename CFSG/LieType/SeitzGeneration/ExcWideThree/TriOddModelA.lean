@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralRankOne
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddShape
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofNorm
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -85,7 +86,7 @@ theorem triOdd_asub_chart {ℓ f : ℕ} (_hℓ : ℓ.Prime) (_hℓ2 : ℓ ≠ 2)
   · intro M N h
     have h1 : R (Matrix.SpecialLinearGroup.map f₁ M) = R (Matrix.SpecialLinearGroup.map f₁ N) := by
       rw [← hcoe, ← hcoe, h]
-    exact KS11Lie6Proof.map_SL2_injective f₁ (hRinj h1)
+    exact sl2_map_injective f₁ (hRinj h1)
   · intro x
     constructor
     · intro hx

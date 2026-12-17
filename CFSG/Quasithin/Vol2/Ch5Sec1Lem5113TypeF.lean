@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112A5
 public import CFSG.Quasithin.EmptyFaithful.SBc5Three
 public import CFSG.Quasithin.EmptyFaithful.T1515eD
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112M23
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -159,16 +160,6 @@ section Elem
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_of_pow_mem_of_coprime_5113 {H : Subgroup G} {x : G} {a b : ℕ} (ha : x ^ a ∈ H)
-    (hb : x ^ b ∈ H) (hab : Nat.Coprime a b) : x ∈ H := by
-  have h1 : ((Nat.gcd a b : ℕ) : ℤ) = a * Nat.gcdA a b + b * Nat.gcdB a b := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h1
-  have e : x = (x ^ a) ^ Nat.gcdA a b * (x ^ b) ^ Nat.gcdB a b := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h1, zpow_one]
-  rw [e]
-  exact H.mul_mem (H.zpow_mem ha _) (H.zpow_mem hb _)
-
 theorem exists_conj_eq_of_card_three {U V P : Subgroup G} (hU : Nat.card U = 3)
     (hV : Nat.card V = 3) (hP : IsPGroup 2 P) (hUP : U ≤ Subgroup.normalizer (P : Set G))
     (hVY : V ≤ U ⊔ P) : ∃ p ∈ P, V = U.map (MulAut.conj p).toMonoidHom := by
@@ -181,7 +172,7 @@ theorem exists_conj_eq_of_card_three {U V P : Subgroup G} (hU : Nat.card U = 3)
     rw [hm, hU]
     exact Nat.Coprime.pow_left m (by norm_num)
   have hcardY : Nat.card Y = 3 * Nat.card P := by
-    have h1 : P.relIndex (U ⊔ P) = P.relIndex U := A4.relIndex_sup_eq_of_le_normalizer' hUP
+    have h1 : P.relIndex (U ⊔ P) = P.relIndex U := relIndex_sup_of_le_normalizer_ctl hUP
     have h2 := Subgroup.relIndex_mul_card P U
     rw [hUP1, Subgroup.card_bot, mul_one, hU] at h2
     have h3 := Subgroup.relIndex_mul_card P (U ⊔ P)
@@ -221,7 +212,7 @@ theorem exists_conj_eq_of_card_three {U V P : Subgroup G} (hU : Nat.card U = 3)
   obtain ⟨p, hp, u, hu, hgpu⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hUP).mp hgY
   refine ⟨p, hp, ?_⟩
   have hUu : U.map (MulAut.conj u).toMonoidHom = U :=
-    A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hu)
+    LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hu)
   have hconj : U.map (MulAut.conj (g : G)).toMonoidHom = U.map (MulAut.conj p).toMonoidHom := by
     have e1 : (MulAut.conj (g : G)).toMonoidHom =
         (MulAut.conj p).toMonoidHom.comp (MulAut.conj u).toMonoidHom := by
@@ -337,7 +328,7 @@ theorem type513_of_data
       x ∈ pCoreOf 2 X := by
     intro x hx h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, h1, rfl⟩
   have hDb : ∀ (d : G) (hd : d ∈ D ⊓ X),
       QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨d, hd.2⟩ ∈ modO2Image X (D ⊓ X) :=
@@ -355,7 +346,7 @@ theorem type513_of_data
         Subgroup.centralizer ((modO2Image X Kh₁ : Subgroup (O2Q X)) : Set (O2Q X)) →
       d ∈ Subgroup.normalizer (oTwoUpper H : Set G) := by
     intro d hd hc
-    refine mem_normalizer_of_modO2Image hKX hKperf (hOT.trans hTK) hd.2 ?_
+    refine mem_normalizer_of_mk_mem_normalizer hKX hKperf (hOT.trans hTK) hd.2 ?_
     exact (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hRQ)).trans
       (Subgroup.centralizer_le_normalizer _) hc
   set D₃ := D ⊓ Kh₁ with hD₃def
@@ -393,7 +384,7 @@ theorem type513_of_data
       QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨d, hd.2⟩ ∈
         Subgroup.centralizer ((modO2Image X Kh₁ : Subgroup (O2Q X)) : Set (O2Q X)) :=
     fun d hd r h3r hr => mem_of_pow_mem_of_coprime_5113 (hexp _ (hDb d hd)) hr h3r
-  obtain ⟨y, hy, hyN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hy, hyN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨⟨d₀, hd₀X⟩, hd₀, rfl⟩ := hy
   have hd₀' : d₀ ∈ D ⊓ X := Subgroup.mem_subgroupOf.mp hd₀
   have hd₀C : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨d₀, hd₀X⟩ ∉

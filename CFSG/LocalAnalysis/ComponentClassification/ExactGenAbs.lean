@@ -38,6 +38,10 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -56,9 +60,6 @@ theorem mem_conjSub {μ x : Γ} {H : Subgroup Γ} : x ∈ conjSub μ H ↔ μ⁻
     simpa [mul_assoc] using hy
   · intro h
     exact ⟨μ⁻¹ * x * μ, h, by simp [mul_assoc]⟩
-
-theorem orderOf_conj_eq (μ x : Γ) : orderOf (μ * x * μ⁻¹) = orderOf x :=
-  MulEquiv.orderOf_eq (MulAut.conj μ) x
 
 @[expose] def Normalizes (μ : Γ) (P : Subgroup Γ) : Prop := ∀ x, x ∈ P ↔ μ * x * μ⁻¹ ∈ P
 
@@ -88,7 +89,7 @@ theorem eq_of_forall_odd_mem [Finite Γ] {P G : Subgroup Γ} (hP : ⁅P, P⁆ = 
     have hx' : x = c * a * c⁻¹ := hc.symm
     have : x ∈ S := by
       show Odd (orderOf x)
-      rw [hx', orderOf_conj_eq]
+      rw [hx', Monster.GMS.orderOf_conj_aux]
       exact ha
     exact hSG this
   have hQ : IsPGroup 2 (P ⧸ N) := by
@@ -141,17 +142,6 @@ structure CoreHyp (P : Subgroup Γ) (ν ε : Γ) (E G : Subgroup Γ) : Prop wher
   g1 : ∀ g ∈ P, ν * g = g * ν → Odd (orderOf g) → g ∈ G
   g2 : ∀ g ∈ P, (ε * ν) * g = g * (ε * ν) → Odd (orderOf g) → g ∈ G
 
-theorem conj_comm_iff (μ ν g : Γ) : (μ * ν * μ⁻¹) * (μ * g * μ⁻¹) = (μ * g * μ⁻¹) * (μ * ν * μ⁻¹) ↔
-    ν * g = g * ν := by
-  have e1 : (μ * ν * μ⁻¹) * (μ * g * μ⁻¹) = μ * (ν * g) * μ⁻¹ := by group
-  have e2 : (μ * g * μ⁻¹) * (μ * ν * μ⁻¹) = μ * (g * ν) * μ⁻¹ := by group
-  rw [e1, e2]
-  constructor
-  · intro h
-    have := mul_left_cancel (mul_right_cancel h)
-    exact this
-  · intro h; rw [h]
-
 theorem CoreHyp.conj {P : Subgroup Γ} {ν ε : Γ} {E G : Subgroup Γ} (h : CoreHyp P ν ε E G)
     {μ : Γ} (hμ : Normalizes μ P) :
     CoreHyp P (μ * ν * μ⁻¹) (μ * ε * μ⁻¹) (conjSub μ E) (conjSub μ G) := by
@@ -187,9 +177,9 @@ theorem CoreHyp.conj {P : Subgroup Γ} {ν ε : Γ} {E G : Subgroup Γ} (h : Cor
     have hg' : μ⁻¹ * g * μ ∈ P := (hμ.inv_conj g).1 hg
     have hg1 : μ * (μ⁻¹ * g * μ) * μ⁻¹ = g := by group
     have hcomm' : ν * (μ⁻¹ * g * μ) = (μ⁻¹ * g * μ) * ν := by
-      rw [← conj_comm_iff μ, hg1]; exact hcomm
+      rw [← HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff μ, hg1]; exact hcomm
     refine h.g1 _ hg' hcomm' ?_
-    have := orderOf_conj_eq μ⁻¹ g
+    have := Monster.GMS.orderOf_conj_aux μ⁻¹ g
     rw [inv_inv] at this
     rw [this]; exact hodd
   · intro g hg hcomm hodd
@@ -199,9 +189,9 @@ theorem CoreHyp.conj {P : Subgroup Γ} {ν ε : Γ} {E G : Subgroup Γ} (h : Cor
     have e : (μ * ε * μ⁻¹) * (μ * ν * μ⁻¹) = μ * (ε * ν) * μ⁻¹ := by group
     rw [e] at hcomm
     have hcomm' : (ε * ν) * (μ⁻¹ * g * μ) = (μ⁻¹ * g * μ) * (ε * ν) := by
-      rw [← conj_comm_iff μ, hg1]; exact hcomm
+      rw [← HardMathSupport.Solomon.Coordinator.Fi24PumpProof.conj_comm_iff μ, hg1]; exact hcomm
     refine h.g2 _ hg' hcomm' ?_
-    have := orderOf_conj_eq μ⁻¹ g
+    have := Monster.GMS.orderOf_conj_aux μ⁻¹ g
     rw [inv_inv] at this
     rw [this]; exact hodd
 

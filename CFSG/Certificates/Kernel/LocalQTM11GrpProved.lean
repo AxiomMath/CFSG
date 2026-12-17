@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
 import CFSG.Certificates.Kernel.LocalQTLatKSound
 public import CFSG.Certificates.Kernel.LocalQTSmallSound
 public import Certificates.Data.Kernel.LocalQT.M11
+import CFSG.Init.Core
 
 public section
 
@@ -15,24 +16,10 @@ namespace GrpP
 
 theorem h11 : (11 : ℕ) ≤ 32 := by norm_num
 
-theorem invS (σ : Perm (Fin 11)) (x : Fin 11) : σ⁻¹ (σ x) = x := σ.symm_apply_apply x
-
 theorem codeS (σ : Perm (Fin 11)) : CFSG.KC.LQT.S.code σ = P.code σ := rfl
 
 theorem img_fin (σ : Perm (Fin 11)) {i : ℕ} (hi : i < 11) : img (P.code σ) i = σ ⟨i, hi⟩ :=
   img_code h11 σ ⟨i, hi⟩
-
-theorem evalW_mem' {G : Type*} [Group G] (gs : List G) (w : List ℕ) :
-    evalW gs w ∈ Subgroup.closure {g | g ∈ gs} := by
-  induction w with
-  | nil => exact Subgroup.one_mem _
-  | cons i w ih =>
-    refine Subgroup.mul_mem _ ?_ ih
-    rcases Nat.lt_or_ge i gs.length with hi | hi
-    · rw [List.getD_eq_getElem _ _ hi]
-      exact Subgroup.subset_closure (List.getElem_mem hi)
-    · rw [List.getD_eq_default _ _ hi]
-      exact Subgroup.one_mem _
 
 theorem repsOK_spec {G : List ℕ} {k : ℕ} {R : List ℕ} {W : List (List ℕ)} (h : repsOK G k R W = true)
     {j : ℕ} (hj : j < 11) (hk : k ≤ j) :
@@ -41,9 +28,9 @@ theorem repsOK_spec {G : List ℕ} {k : ℕ} {R : List ℕ} {W : List (List ℕ)
   unfold repsOK at h
   rw [allN_iff] at h
   have h1 := (impB_iff.1 (h j hj)) (Nat.ble_eq.mpr hk)
-  rw [letB_eq, andB_iff, andB_iff, andB_iff, allN_iff] at h1
+  rw [Misc.E6Std.letB_eq', andB_iff, andB_iff, andB_iff, allN_iff] at h1
   obtain ⟨-, h2, h3, h4⟩ := h1
-  exact ⟨fun i hi => beq_iff.1 (h2 i hi), beq_iff.1 h3, beq_iff.1 h4⟩
+  exact ⟨fun i hi => beq_eq_true.1 (h2 i hi), beq_eq_true.1 h3, beq_eq_true.1 h4⟩
 
 noncomputable def rho (gA gB : Perm (Fin 11)) (W : List (List ℕ)) (j : ℕ) : Perm (Fin 11) :=
   evalW [gA, gB] (getW W j)
@@ -61,7 +48,7 @@ theorem rep_code (ha : P.code gA = CA) (hb : P.code gB = CB) {k : ℕ} {R : List
 
 theorem rho_mem (W : List (List ℕ)) (j : ℕ) :
     rho gA gB W j ∈ Subgroup.closure ({gA, gB} : Set (Perm (Fin 11))) := by
-  have := evalW_mem' [gA, gB] (getW W j)
+  have := QuasithinUnique.Vol2Native.A312L.PermLat.evalW_mem_closure [gA, gB] (getW W j)
   have e : {g | g ∈ [gA, gB]} = ({gA, gB} : Set (Perm (Fin 11))) := by
     ext g
     simp
@@ -96,11 +83,11 @@ theorem allM_spec {f : ℕ → Bool} (h : allM R1 R2 R3 R4 f = true) {a b c d : 
   rw [allN_iff] at h
   have h1 := h a ha
   unfold allMa at h1
-  rw [letB_eq, allN_iff] at h1
+  rw [Misc.E6Std.letB_eq', allN_iff] at h1
   have h2 := (impB_iff.1 (h1 b hb)) (Nat.ble_eq.mpr hb1)
-  rw [letB_eq, allN_iff] at h2
+  rw [Misc.E6Std.letB_eq', allN_iff] at h2
   have h3 := (impB_iff.1 (h2 c hc)) (Nat.ble_eq.mpr hc2)
-  rw [letB_eq, allN_iff] at h3
+  rw [Misc.E6Std.letB_eq', allN_iff] at h3
   exact (impB_iff.1 (h3 d hd)) (Nat.ble_eq.mpr hd3)
 
 theorem allM_inS (ha : P.code gA = CA) (hb : P.code gB = CB)
@@ -121,7 +108,7 @@ theorem siftM_spec (ha : P.code gA = CA) (hb : P.code gB = CB)
     (hG : GF gA gB CA CB R1 R2 R3 R4 W1 W2 W3 W4) {g : Perm (Fin 11)}
     (h : siftM R1 R2 R3 R4 (P.code g) = true) : InS gA gB W1 W2 W3 W4 g := by
   unfold siftM at h
-  rw [letB_eq, letB_eq, letB_eq] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   have hga : img (P.code g) 0 < 11 := by rw [img_fin g (by norm_num)]; exact (g _).isLt
   generalize hav : img (P.code g) 0 = a at h hga
   obtain ⟨e1, -, f1⟩ := rep_code ha hb hG.r1 hga (Nat.zero_le _)
@@ -132,7 +119,7 @@ theorem siftM_spec (ha : P.code gA = CA) (hb : P.code gB = CB)
     have g0 : (g ⟨0, h0⟩ : ℕ) = a := by rw [← hav, img_fin g h0]
     have r0 : (rho gA gB W1 a ⟨0, h0⟩ : ℕ) = a := by rw [← img_fin _ h0, ← e1]; exact f1
     have : g ⟨0, h0⟩ = rho gA gB W1 a ⟨0, h0⟩ := Fin.ext (g0.trans r0.symm)
-    rw [hh1, Perm.mul_apply, this, invS]
+    rw [hh1, Perm.mul_apply, this, QuasithinUnique.Unc25G2.perm_inv_apply_self]
   have hgb : img (P.code h1) 1 < 11 := by rw [img_fin h1 (by norm_num)]; exact (h1 _).isLt
   have hgb1 : 1 ≤ img (P.code h1) 1 := by
     rw [img_fin h1 (by norm_num)]
@@ -149,10 +136,10 @@ theorem siftM_spec (ha : P.code gA = CA) (hb : P.code gB = CB)
     intro i hi
     rcases (by omega : i = 0 ∨ i = 1) with rfl | rfl
     · have e0 : h1 ⟨0, by norm_num⟩ = ⟨0, by norm_num⟩ := Fin.ext (h10 (by norm_num))
-      rw [hh2, Perm.mul_apply, e0, ← r20 (by norm_num), invS]
+      rw [hh2, Perm.mul_apply, e0, ← r20 (by norm_num), QuasithinUnique.Unc25G2.perm_inv_apply_self]
     · have b1 : h1 ⟨1, by norm_num⟩ = rho gA gB W2 b ⟨1, by norm_num⟩ := Fin.ext (by
         rw [← img_fin (rho gA gB W2 b) (by norm_num), ← e2, f2, ← hbv, img_fin h1 (by norm_num)])
-      rw [hh2, Perm.mul_apply, b1, invS]
+      rw [hh2, Perm.mul_apply, b1, QuasithinUnique.Unc25G2.perm_inv_apply_self]
   have hgc : img (P.code h2) 2 < 11 := by rw [img_fin h2 (by norm_num)]; exact (h2 _).isLt
   have hgc2 : 2 ≤ img (P.code h2) 2 := by
     rw [img_fin h2 (by norm_num)]
@@ -170,10 +157,10 @@ theorem siftM_spec (ha : P.code gA = CA) (hb : P.code gB = CB)
     rcases (by omega : i < 2 ∨ i = 2) with hi2 | rfl
     · have r3 : rho gA gB W3 c ⟨i, by omega⟩ = h2 ⟨i, by omega⟩ := Fin.ext (by
         rw [← img_fin (rho gA gB W3 c) (by omega), ← e3, z3 i (by omega), h2fix i hi2])
-      rw [hh3, Perm.mul_apply, ← r3, invS]
+      rw [hh3, Perm.mul_apply, ← r3, QuasithinUnique.Unc25G2.perm_inv_apply_self]
     · have c2 : h2 ⟨2, by norm_num⟩ = rho gA gB W3 c ⟨2, by norm_num⟩ := Fin.ext (by
         rw [← img_fin (rho gA gB W3 c) (by norm_num), ← e3, f3, ← hcv, img_fin h2 (by norm_num)])
-      rw [hh3, Perm.mul_apply, c2, invS]
+      rw [hh3, Perm.mul_apply, c2, QuasithinUnique.Unc25G2.perm_inv_apply_self]
   have hgd : img (P.code h3) 3 < 11 := by rw [img_fin h3 (by norm_num)]; exact (h3 _).isLt
   have hgd3 : 3 ≤ img (P.code h3) 3 := by
     rw [img_fin h3 (by norm_num)]
@@ -246,10 +233,6 @@ theorem mem_codes {L : List (Perm (Fin 11))} {x : Perm (Fin 11)} :
     rwa [code_inj h11 e] at hy
   · exact fun h => List.mem_map.2 ⟨x, h, rfl⟩
 
-theorem img_lt32 (s i : ℕ) : img s i < 32 := by
-  unfold img
-  exact Nat.lt_succ_of_le Nat.and_le_right
-
 theorem img_mul (s t : ℕ) {i : ℕ} (hi : i < 11) : img (mul 11 s t) i = img s (img t i) := by
   unfold mul
   rw [img_eq, ofFn_eq, E_digit (fun j _ => img_lt32 _ _) hi]
@@ -285,7 +268,7 @@ theorem digits_inj {A B C D t : ℕ}
 theorem sift_inj {y : ℕ} (h : siftM R1 R2 R3 R4 y = true) :
     ∀ i < 11, ∀ j < 11, img y i = img y j → i = j := by
   unfold siftM at h
-  rw [letB_eq, letB_eq, letB_eq, beq_iff] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', beq_eq_true] at h
   exact digits_inj h
 
 theorem witness_of (ha : P.code gA = CA) (hb : P.code gB = CB)
@@ -325,9 +308,6 @@ theorem witness_of (ha : P.code gA = CA) (hb : P.code gB = CB)
   change (φ (gA i) : ℕ) = (u (φ i) : ℕ)
   change img y (gA i) = (u ⟨img y i, _⟩ : ℕ)
   rw [e1, img_fin u]
-
-theorem iffB_iff' {p q : Bool} : CFSG.KC.LQT.S.iffB p q = true ↔ (p = true ↔ q = true) := by
-  cases p <;> cases q <;> simp [CFSG.KC.LQT.S.iffB, CFSG.KC.Ord.notB]
 
 end GrpP
 
@@ -432,7 +412,7 @@ theorem s4144_proved (gA gB : Perm (Fin 11)) (Tl E : List (Perm (Fin 11)))
     obtain ⟨w, -, hw⟩ := k4 h1 h2
     rw [andB_iff, andB_iff] at hw
     obtain ⟨-, hs, he⟩ := hw
-    obtain ⟨g, hgc, hgg⟩ := witness_of ha hb (gf_of hg) hs (beq_iff.1 he)
+    obtain ⟨g, hgc, hgg⟩ := witness_of ha hb (gf_of hg) hs (beq_eq_true.1 he)
     exact ⟨g, (hE g).2 hgc, hgg⟩
 
 

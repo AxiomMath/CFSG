@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape2
 public import CFSG.LieType.Ree.SuzukiBorelHall
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -61,7 +62,7 @@ theorem str83G4_mem_x1_of_commutator_mem_x1
           rw [MonoidHom.mem_ker]
           exact hq
         rwa [QuotientGroup.ker_mk'] at hker
-      exact (CFSG.Quasithin.F1.mem_pCore_iff_coe yH).mp hmem
+      exact (A38c8.mem_pCore_iff_coe' yH).mp hmem
     rw [str83G4_pCoreOf_sup_left hfr] at hyCore
     have hbot : d.D1 ⊓ Q1 L1 L2 S = ⊥ := by
       rw [inf_comm]

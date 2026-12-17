@@ -49,13 +49,13 @@ public theorem componentLayerOf_conjugateSubgroup_le_of_minimalCounterexample_of
       A S hSF hSsub hCS).trans hSB
   have hFBsolv : Group.IsSolvable (fittingSubgroupOf B) := by
     let : Group.IsNilpotent (fittingSubgroupOf B) :=
-      fittingSubgroupOf_isNilpotent B
+      OddStandard.HigherRank.YamadaG23.litFit_nilpotent B
     infer_instance
   have hEAnormFB :
       componentLayerOf A ≤
         Subgroup.normalizer (fittingSubgroupOf B : Set G) :=
     hEAleB.trans
-      (le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn B))
+      (le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn B))
   have hEAFB : ⁅componentLayerOf A, fittingSubgroupOf B⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       A (fittingSubgroupOf B) hFB hFBsolv hEAnormFB

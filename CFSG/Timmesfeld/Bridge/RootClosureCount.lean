@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.Bridge.RootClosureLocal
 public import CFSG.Timmesfeld.Bridge.RootClosureRankOne
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

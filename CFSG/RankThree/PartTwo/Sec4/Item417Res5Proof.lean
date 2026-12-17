@@ -46,10 +46,6 @@ theorem item417InU43McLRest_of_mcl
     (hMcL : K417E81McL) : Item417InU43McLRest :=
   item417InU43McLRest_of (k417CoverE35_of hMcL k417E81U43_holds)
 
-theorem item417OutMcL_of_mcl
-    (hMcL : K417E81McL) : Item417OutMcL :=
-  item417OutMcL_of hMcL
-
 theorem item4_17_of_res5
     (h45 : Item4_5) (h47 : Item4_7) (h43 : Item4_3) (h46 : Item4_6)
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
@@ -64,7 +60,7 @@ theorem item4_17_of_res5
       (item417OutL3Eps_of k417RankOneL3_holds k417RankOneU3_holds)
       (item417OutLieP_of k417RankTwoLieP_holds (k417CenterLieP_of_griess hGA))
       (item417OutAlt_of k417OutA8_holds k417OutA9_holds)
-      (item417OutSpor_of k417OutJ3_holds (item417OutMcL_of_mcl hMcL))
+      (item417OutSpor_of k417OutJ3_holds (item417OutMcL_of hMcL))
       (item417OutChevTwo_of k417RankOneU3_holds (k417CenterChevTwo_of_griess hGA)
           (k417DatumChevTwo_of hSpOdd hSpEven hUEven hUOdd hGOdd hGEven hF4))
       (item417OutSmallTwo_of (k417CenterSmallTwo_of_griess hGA k417CenterU54_holds)

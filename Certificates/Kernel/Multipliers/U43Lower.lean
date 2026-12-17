@@ -78,9 +78,9 @@ theorem zk_eq (k : ℕ) (hk : k < rels.length) :
 theorem kernel_model : ∃ (E : Type) (_ : Group E) (ψ : PG 2 coverWs →* E)
     (τ : Multiplicative (ZMod 12 × ZMod 3) →* E), Function.Injective τ ∧
       ψ (zk 5) = τ (Multiplicative.ofAdd (4, 0)) ∧ ψ (zk 6) = τ (Multiplicative.ofAdd (9, 1)) := by
-  obtain ⟨E₁, _, ψ₁, τ₁, hτ₁, h₁⟩ := CFSG.Certificates.Mono.mono_sound (N := 540) rels
+  obtain ⟨E₁, _, ψ₁, τ₁, hτ₁, h₁⟩ := CFSG.Certificates.Mono.mono_sound_proved (N := 540) rels
     (fun i => commWords (coverPairs i)) relCodes_eq coverCodes_eq CFSG.KD.U43M12.sQ points12
-  obtain ⟨E₂, _, ψ₂, τ₂, hτ₂, h₂⟩ := CFSG.Certificates.Mono.mono_sound (N := 540) rels
+  obtain ⟨E₂, _, ψ₂, τ₂, hτ₂, h₂⟩ := CFSG.Certificates.Mono.mono_sound_proved (N := 540) rels
     (fun i => commWords (coverPairs i)) relCodes_eq coverCodes_eq CFSG.KD.U43M3.sQ points3
   let f₁ : Multiplicative (ZMod 12 × ZMod 3) →* Multiplicative (ZMod 12) :=
     AddMonoidHom.toMultiplicative (AddMonoidHom.fst _ _)

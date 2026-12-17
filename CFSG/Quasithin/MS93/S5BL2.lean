@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S5BBasic
 public import CFSG.Quasithin.MS93.S5BEqv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,58 +19,6 @@ open scoped commutatorElement Pointwise
 
 namespace S5B
 
-theorem commutator_commutator_le_of_rotate {Γ : Type*} [Group Γ] {N H₁ H₂ H₃ : Subgroup Γ}
-    (hn₁ : H₁ ≤ Subgroup.normalizer (N : Set Γ)) (hn₂ : H₂ ≤ Subgroup.normalizer (N : Set Γ))
-    (hn₃ : H₃ ≤ Subgroup.normalizer (N : Set Γ)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N)
-    (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) : ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  have hconj : ∀ g ∈ Subgroup.normalizer (N : Set Γ), ∀ n ∈ N, g * n * g⁻¹ ∈ N :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp hg n).mp hn
-  have key : ∀ w ∈ ⁅H₁, H₂⁆, w ∈ Subgroup.normalizer (N : Set Γ) ∧ ∀ z ∈ H₃, ⁅w, z⁆ ∈ N := by
-    intro w hw
-    have hw' : w ∈ Subgroup.closure {g : Γ | ∃ g₁ ∈ H₁, ∃ g₂ ∈ H₂, ⁅g₁, g₂⁆ = g} := hw
-    clear hw
-    induction hw' using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨x, hx, y, hy, rfl⟩ := hw
-      refine ⟨?_, fun z hz => ?_⟩
-      · have hxN := hn₁ hx
-        have hyN := hn₂ hy
-        rw [commutatorElement_def]
-        exact mul_mem (mul_mem (mul_mem hxN hyN) (inv_mem hxN)) (inv_mem hyN)
-      · have hu : ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ ∈ N := by
-          rw [← commutatorElement_inv]
-          exact N.inv_mem (h2 (Subgroup.commutator_mem_commutator
-            (Subgroup.commutator_mem_commutator (H₃.inv_mem hz) (H₁.inv_mem hx)) hy))
-        have hv : ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ ∈ N := by
-          rw [← commutatorElement_inv]
-          exact N.inv_mem (h1 (Subgroup.commutator_mem_commutator
-            (Subgroup.commutator_mem_commutator (H₂.inv_mem hy) hz) (H₁.inv_mem hx)))
-        have hxz := mul_mem (hn₁ hx) (hn₃ hz)
-        have hxy := mul_mem (hn₁ hx) (hn₂ hy)
-        have e1 : ⁅⁅x, y⁆, z⁆ = (x * y * ⁅x⁻¹, ⁅y⁻¹, z⁆⁆ * (x * y)⁻¹) *
-            (x * z * ⁅y, ⁅z⁻¹, x⁻¹⁆⁆ * (x * z)⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e1]
-        exact mul_mem (hconj _ hxy _ hv) (hconj _ hxz _ hu)
-    | one => exact ⟨one_mem _, fun z _ => by simp⟩
-    | mul a b _ _ iha ihb =>
-      refine ⟨mul_mem iha.1 ihb.1, fun z hz => ?_⟩
-      have e1 : ⁅a * b, z⁆ = (a * ⁅b, z⁆ * a⁻¹) * ⁅a, z⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      exact mul_mem (hconj _ iha.1 _ (ihb.2 z hz)) (iha.2 z hz)
-    | inv a _ iha =>
-      refine ⟨inv_mem iha.1, fun z hz => ?_⟩
-      have e1 : ⁅a⁻¹, z⁆ = a⁻¹ * (⁅a, z⁆)⁻¹ * a := by
-        simp only [commutatorElement_def]
-        group
-      rw [e1]
-      have := hconj _ (inv_mem iha.1) _ (N.inv_mem (iha.2 z hz))
-      simpa using this
-  exact Subgroup.commutator_le.mpr fun w hw z hz => (key w hw).2 z hz
-
 theorem commutator_le_of_perfect {Γ : Type*} [Group Γ] {W L X U : Subgroup Γ}
     (hL : ⁅L, L⁆ = L) (hWU : W ≤ Subgroup.normalizer (U : Set Γ))
     (hLU : L ≤ Subgroup.normalizer (U : Set Γ)) (hWL : ⁅W, L⁆ ≤ X) (hXL : ⁅X, L⁆ ≤ U) :
@@ -74,7 +27,7 @@ theorem commutator_le_of_perfect {Γ : Type*} [Group Γ] {W L X U : Subgroup Γ}
     rw [Subgroup.commutator_comm L W]
     exact (Subgroup.commutator_mono hWL le_rfl).trans hXL
   have h2 : ⁅⁅W, L⁆, L⁆ ≤ U := (Subgroup.commutator_mono hWL le_rfl).trans hXL
-  have key := commutator_commutator_le_of_rotate (N := U) (H₁ := L) (H₂ := L) (H₃ := W)
+  have key := commutator_commutator_le_of_le_normalizer (N := U) (H₁ := L) (H₂ := L) (H₃ := W)
     hLU hLU hWU h1 h2
   rwa [hL, Subgroup.commutator_comm] at key
 
@@ -91,7 +44,7 @@ theorem commutator_le_of_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h
     ⁅Y ⊔ Z₀, puTrans h.le L (baseA _)⁆ ≤ Z₀ := by
   have hyp := h.hyp20
   have hC := h.centHyp
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hμM : IsMVtx _ μ := ((even_dist_iff _ _ μ).1 (by rw [hμ]; exact even_two)).1 hα
   have hLα : puTrans h.le L (baseA _) = imM h.le L :=
     puTrans_baseA h.le ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer)
@@ -190,27 +143,27 @@ theorem commutator_le_uSub_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam
   have hb0 := h.critDist_pos
   have hXU : ⁅XM _ (baseA (puAmalgam h.le)), puTrans h.le L (baseA _)⁆ ≤
       S5.uSub h.le L (baseA _) := by
-    rw [xm_baseA_eq h, puTrans_L_baseA h, uSub_baseA h]
+    rw [S5.xm_baseA_eq h, S5.puTrans_L_baseA h, uSub_baseA h]
     exact (commutator_imM_le_iff h.le (Xq_le M) h.L_le).2 h32
   have hUX : S5.uSub h.le L (baseA (puAmalgam h.le)) ≤ XM _ (baseA _) :=
     (commutator_le_left_of_le_normalizer ((puTrans_le_stab h.le L (baseA _)).trans
-      (stab_le_normalizer_zm _ _))).trans (zm_le_xm _ h.hyp20 hb0 (isMVtx_baseA _))
+      (stab_le_normalizer_zm _ _))).trans (zm_le_xm _ h.hyp20 hb0 (PU.isMVtx_baseA _))
   have hW := commutator_le_of_baseA h hb (Z₀ := XM _ (baseA (puAmalgam h.le)))
     (stab_le_normalizer_xm _ _) le_rfl (hXU.trans hUX) hμ hY hn
   have hLst := puTrans_le_stab h.le L (baseA (puAmalgam h.le))
   have hUn : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer (S5.uSub h.le L (baseA _) : Set _) :=
-    le_normalizer_commutator (stab_le_normalizer_zm _ _)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
       (stab_le_normalizer_puTrans h.le
         ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer) _)
   have hXμst : XM _ μ ≤ stab _ (baseA (puAmalgam h.le)) := by
     have hμM : IsMVtx _ μ :=
-      ((even_dist_iff _ _ μ).1 (by rw [hμ]; exact even_two)).1 (isMVtx_baseA _)
-    exact (ms22_i _ h.hyp20 h.centHyp hμM (isMVtx_baseA _)
+      ((even_dist_iff _ _ μ).1 (by rw [hμ]; exact even_two)).1 (PU.isMVtx_baseA _)
+    exact (ms22_i _ h.hyp20 h.centHyp hμM (PU.isMVtx_baseA _)
       (by rw [SimpleGraph.dist_comm, hμ]; exact hb)).trans (qv_le_stab _ _)
   have hperf : ⁅puTrans h.le L (baseA (puAmalgam h.le)), puTrans h.le L (baseA _)⁆ =
       puTrans h.le L (baseA _) := by
-    rw [puTrans_L_baseA h, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
+    rw [S5.puTrans_L_baseA h, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
   have key := commutator_le_of_perfect (W := Y ⊔ XM _ (baseA (puAmalgam h.le)))
     (L := puTrans h.le L (baseA _)) (X := XM _ (baseA (puAmalgam h.le)))
     (U := S5.uSub h.le L (baseA _)) hperf ?_ (hLst.trans hUn) hW hXU
@@ -223,14 +176,14 @@ theorem commutator_le_uSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)
     {Y : Subgroup (puAmalgam h.le).Universal} (hY : Y ≤ XM _ μ)
     (hn : puTrans h.le L δ ≤ Subgroup.normalizer ((Y ⊔ XM _ δ : Subgroup _) : Set _)) :
     ⁅Y, puTrans h.le L δ⁆ ≤ S5.uSub h.le L δ := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hLg := puTrans_smul (hTM := h.le) hLn g (baseA _)
   have hXg := xm_smul (puAmalgam h.le) g (baseA _)
   have hUg := uSub_smul h.le hLn g (baseA (puAmalgam h.le))
   have hμ' : (puAmalgam h.le).treeGraph.dist (baseA _) (g⁻¹ • μ) = 2 := by
-    rw [← dist_smul _ g, smul_inv_smul]
+    rw [← PU.dist_smul _ g, smul_inv_smul]
     exact hμ
   have hXμ : XM (puAmalgam h.le) μ = (XM _ (g⁻¹ • μ)).map (MulAut.conj g).toMonoidHom := by
     rw [← xm_smul, smul_inv_smul]
@@ -240,12 +193,12 @@ theorem commutator_le_uSub (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)
   have hn' : puTrans h.le L (baseA _) ≤ Subgroup.normalizer
       ((Y.map (MulAut.conj g⁻¹).toMonoidHom ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) :
         Set _) := by
-    rw [hLg, hXg, map_conj_le_iff, ← normalizer_map_conj, Subgroup.map_sup,
-      map_conj_inv_map_conj] at hn
+    rw [hLg, hXg, map_conj_le_iff, ← burnsideJ4NP_normalizer_map_conj, Subgroup.map_sup,
+      conj_conj_inv] at hn
     exact hn
   have key := commutator_le_uSub_baseA h hb h32 hμ' hY' hn'
   have := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) key
-  rwa [Subgroup.map_commutator, map_conj_map_conj_inv, ← hLg, ← hUg] at this
+  rwa [Subgroup.map_commutator, conj_inv_conj, ← hLg, ← hUg] at this
 
 theorem le_bSub_of_xm (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le))
     (h32 : ⁅Xq M, L⁆ ≤ Uq M T L) {δ μ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ)

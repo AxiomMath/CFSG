@@ -29,7 +29,7 @@ variable [Finite G]
 
 omit [Finite G] in
 theorem Sec57Cfg.conj_secA_ne_bot (c : Sec57Cfg T T₁ g) : conjSubgroup g (secA T T₁) ≠ ⊥ :=
-  fun h => c.hA (conjSubgroup_eq_bot_iff.1 h)
+  fun h => c.hA (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
 
 omit [Finite G] in
 theorem Sec57Cfg.normIn_ne_bot (c : Sec57Cfg T T₁ g) : normIn (conjSubgroup g T) T ≠ ⊥ := by

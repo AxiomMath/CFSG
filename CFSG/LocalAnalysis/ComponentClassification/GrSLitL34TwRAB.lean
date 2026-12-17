@@ -1,16 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRA
+import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRAFacts
 
 public section
 
 namespace CFSG.ComponentClassification.GrSLit.L34Tw
 
 open CFSG Subgroup CFSG.ComponentClassification.PSL3Four
-
-theorem mem_wrR_iff {x : WrE} : x ∈ wrR ↔ x.a ∈ R ∧ x.b ∈ R := Iff.rfl
-
-theorem mem_ssS_iff {x : WrE} : x ∈ ssS ↔ x.e = false ∧ x.a ∈ S ∧ x.b ∈ S := Iff.rfl
 
 theorem mem_Pw_iff {x : WrE} : x ∈ Pw ↔ x.a ∈ RA ∧ x.b ∈ RA := Iff.rfl
 
@@ -47,22 +44,22 @@ theorem card_wrR : Nat.card wrR = 2 * Nat.card R ^ 2 := card_wreath R wrR fun _ 
 theorem card_Pw : Nat.card Pw = 2 * Nat.card RA ^ 2 := card_wreath RA Pw fun _ => Iff.rfl
 
 theorem Pw_le_wrR : Pw ≤ wrR := fun _ hx =>
-  mem_wrR_iff.2 ⟨RA_le_R (mem_Pw_iff.1 hx).1, RA_le_R (mem_Pw_iff.1 hx).2⟩
+  Map.mem_wrR_iff.2 ⟨RA_le_R (mem_Pw_iff.1 hx).1, RA_le_R (mem_Pw_iff.1 hx).2⟩
 
 theorem Pw_inf_ssS :
     Pw ⊓ ssS = N0w := by
   ext x
-  rw [Subgroup.mem_inf, mem_Pw_iff, mem_ssS_iff, mem_N0w_iff]
+  rw [Subgroup.mem_inf, mem_Pw_iff, mem_ssS, mem_N0w_iff]
   have key : ∀ y : Equiv.Perm (Fin 42), (y ∈ RA ∧ y ∈ S) ↔ y ∈ L34Facts.T0 := fun y => by
     rw [← Subgroup.mem_inf, RA_inf_S]
   constructor
   · rintro ⟨⟨ha, hb⟩, he, haS, hbS⟩
     exact ⟨he, (key _).1 ⟨ha, haS⟩, (key _).1 ⟨hb, hbS⟩⟩
   · rintro ⟨he, ha, hb⟩
-    exact ⟨⟨T0_le_RA ha, T0_le_RA hb⟩, he, L34Facts.T0_le_S ha, L34Facts.T0_le_S hb⟩
+    exact ⟨⟨RAHyp.T0_le_RA ha, RAHyp.T0_le_RA hb⟩, he, L34Facts.T0_le_S ha, L34Facts.T0_le_S hb⟩
 
 theorem card_N0w : Nat.card N0w = 2 ^ 12 := by
-  rw [card_noSwap L34Facts.T0 N0w fun _ => Iff.rfl, card_T0_ra]
+  rw [card_noSwap L34Facts.T0 N0w fun _ => Iff.rfl, CFSG.ComponentClassification.GrSLit.L34Facts.card_T0]
   norm_num
 
 end CFSG.ComponentClassification.GrSLit.L34Tw

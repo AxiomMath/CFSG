@@ -2,7 +2,6 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeAbs
-public import CFSG.Sporadic.Schreier.TitsStabCheck
 public import CFSG.Certificates.NativeInvariantMerge
 public import CFSG.Sporadic.Schreier.TitsLocal
 public import CFSG.Sporadic.Schreier.TitsPrim
@@ -13,15 +12,14 @@ public meta import CFSG.Sporadic.Schreier.TitsBasic
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Data
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public import CFSG.Sporadic.Schreier.TitsCertCheckInputs
 public import CFSG.Sporadic.Schreier.TitsLocalCheckInputs
 public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
-public meta import CFSG.Sporadic.Schreier.TitsActionCheck
 public meta import CFSG.Sporadic.Schreier.TitsOrbit
 public import CFSG.Sporadic.Schreier.TitsStab
 public import Mathlib.Algebra.AffineMonoid.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public noncomputable section
 
@@ -38,14 +36,10 @@ theorem titsFlagStab_le_point
   rw [h1, titsBeta_zero] at hb
   exact hb.symm
 
-theorem card_subgroupOf_le {P : Type*} [Group P] {X Y : Subgroup P} (h : X ≤ Y) :
-    Nat.card (X.subgroupOf Y) = Nat.card X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem index_flag_point
     : (titsFlagStab.subgroupOf titsPointStab).index = 5 := by
   have h := Subgroup.card_mul_index (titsFlagStab.subgroupOf titsPointStab)
-  rw [card_subgroupOf_le titsFlagStab_le_point, card_titsFlagStab, card_titsPointStab] at h
+  rw [natCard_subgroupOf titsFlagStab_le_point, card_titsFlagStab, card_titsPointStab] at h
   have h' : 2048 * (titsFlagStab.subgroupOf titsPointStab).index = 2048 * 5 := by omega
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) h'
 

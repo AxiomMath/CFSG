@@ -57,31 +57,6 @@ theorem g119_le_of_perfect_of_sup_zpowers {G : Type*} [Group G] {A N P : Subgrou
       rw [commutatorElement_def]
       exact g119_commutator_mem_of_sup_zpowers hNA hnorm hA (hPA hg₁) (hPA hg₂)
 
-theorem g119_mem_or_mul_mem_of_sup_zpowers {G : Type*} [Group G] {N : Subgroup G} {a : G}
-    (ha : a * a = 1) (hnorm : ∀ n ∈ N, a * n * a⁻¹ ∈ N) {g : G}
-    (hg : g ∈ N ⊔ Subgroup.zpowers a) : g ∈ N ∨ g * a ∈ N := by
-  have hinv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have haN : a ∈ Subgroup.normalizer (N : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    refine ⟨hnorm h, fun hh => ?_⟩
-    have := hnorm _ hh
-    rwa [hinv, show a * (a * h * a) * a = (a * a) * h * (a * a) by group, ha, one_mul,
-      mul_one] at this
-  have hzN : Subgroup.zpowers a ≤ Subgroup.normalizer (N : Set G) :=
-    Subgroup.zpowers_le.mpr haN
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left N (Subgroup.zpowers a) hzN]
-    at hg
-  obtain ⟨n, hn, y, hy, rfl⟩ := Set.mem_mul.mp hg
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rwa [zpow_mul, h2, one_zpow, mul_one]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one, mul_assoc, ha, mul_one]
-    exact hn
-
 theorem g119_finrank_permCore {n : ℕ} (hn : 1 ≤ n) :
     Module.finrank (ZMod 2) ↥(permCore n) = n - 1 := by
   let s : (Fin n → ZMod 2) →ₗ[ZMod 2] ZMod 2 := ∑ i, LinearMap.proj i

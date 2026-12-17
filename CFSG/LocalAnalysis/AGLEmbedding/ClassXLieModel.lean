@@ -19,7 +19,7 @@ theorem lieModel_PSL_two_of_isLin2Type {G : Type} [Group G] {L : Subgroup G} {n 
   let : Field F := instF
   let : Fintype F := instFinF
   have hF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hFcard]
-  have hchar : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hn2 : 2 ≤ n := hn
   have h2n : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
@@ -52,7 +52,7 @@ theorem lieModel_PSL_two_two_two_of_isAltType_five {G : Type} [Group G] {L : Sub
     rw [GaloisField.card 2 2 (by norm_num)]
     norm_num
   have hchar : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2) (by rw [hK]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hK]; norm_num)
   have hK' : Nat.card K = 2 ^ 2 := by rw [hK]; norm_num
   have hcardSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 60 := by
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hK]

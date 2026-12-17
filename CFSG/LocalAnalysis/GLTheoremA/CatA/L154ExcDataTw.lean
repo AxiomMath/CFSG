@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwE6Datum
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTriD4Conj
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestTriDiag
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveAmbient
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,20 +32,6 @@ section Centerless
 theorem excTw_mk_injective {M : Type} [Group M] {H : Subgroup M} (hZ : Subgroup.center H = ⊥) :
     Function.Injective (LargeEvenCenterMk H) := fun a b hab => by
   simpa only [centerQuotEquivOfBot_mk] using congrArg (centerQuotEquivOfBot hZ) hab
-
-theorem excTw_conj_injective {H : Type} [Group H] (hZ : Subgroup.center H = ⊥) :
-    Function.Injective (MulAut.conj : H →* MulAut H) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro a ha
-  rw [Subgroup.mem_bot]
-  have hc : a ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut H => φ g) (MonoidHom.mem_ker.1 ha)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * a = (a * g * a⁻¹) * a := by rw [h1]
-      _ = a * g := by group
-  rwa [hZ, Subgroup.mem_bot] at hc
 
 end Centerless
 
@@ -99,12 +89,12 @@ theorem excTw_tag_of_hasLabel (hR : GGLabelRigidInput) {X : Type} [Group X] (hs 
     (hm : ∃ f, LieModel X t 0 2 f) {labK : GLALabel} (hK : Y10F.HasLabel X (· = labK)) :
     labK.tag = tg := by
   have hcen : Subgroup.center X = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have hperf : commutator X = ⊤ := (K144I.openQuasisimple_of_simple hs hnab).1
   obtain ⟨f, hm'⟩ := hm
   have hmark := Canonical.largeEvenMarking_of_lieModel_centerQuot hperf
     (LieModel.of_mulEquiv (CanonInn.quotCenterEquivOfBot hcen).symm hm')
-  obtain ⟨lab, ⟨hlt, -, -, -⟩, hlab⟩ := K144I.exists_label_of_hasLabel hmark
+  obtain ⟨lab, ⟨hlt, -, -, -⟩, hlab⟩ := K1419.exists_label_of_marking_aux hmark
   have hE := K1419E.excGLATag_of_markTag hexc hlt
   obtain ⟨hlam, -, hGlab⟩ := Y10GInnLin.ggHasLabel_of_hasLabel hlab
   obtain ⟨hlamK, -, hGlabK⟩ := Y10GInnLin.ggHasLabel_of_hasLabel hK
@@ -198,13 +188,6 @@ section FieldAut
 
 variable {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem excTw_pow_sq_apply {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ 2) (k : ℕ) (c : K) :
-    (φ ^ k) c = c ^ (2 ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
-
 theorem excTw_frob_root {n m a p : ℕ} (hp : p.Prime) (hmp : ¬ p ∣ m) (hn : 1 ≤ n) (hm : 1 ≤ m)
     (hK : Nat.card K = (2 ^ n) ^ m) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ n))
     (hap : m ∣ a * p + 1) (δ : K ≃+* K) (hδ : orderOf δ = p) :
@@ -294,7 +277,7 @@ theorem excTwE6_exists_twConj_of_mem_markID (σ : K ≃+* K)
     · refine ⟨⟨(centerQuotEquivOfBot hZ x : ModGL TwistTag.E6.tag K),
         graphFixedRootGroup_le_twInndiag σ (centerQuotEquivOfBot hZ x).2⟩, ?_⟩
       rw [twConj_of_mem_C0]
-      exact (CFSG.StandardType.mulAut_congr_conj (centerQuotEquivOfBot hZ) x).symm
+      exact (congr_conj_eq (centerQuotEquivOfBot hZ) x).symm
     · have hconj : ∀ g ∈ twistedE6RootGroup K σ, rootDiagUnit TwistTag.E6.tag a * g *
           (rootDiagUnit TwistTag.E6.tag a)⁻¹ ∈ twistedE6RootGroup K σ := by
         intro g hg
@@ -462,8 +445,8 @@ theorem excTriD4_normalize {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n)
     rw [← excTriD4_orderOf_fieldActor hn hK σ hσ δ, ← hδ, MulEquiv.orderOf_eq, hord]
   have h1x := excUntw_induces_trans θ₀ (centerQuotEquivOfBot hZ) hix
   have h1y := excUntw_induces_trans θ₀ (centerQuotEquivOfBot hZ) hiy
-  rw [CFSG.StandardType.mulAut_congr_conj] at h1x
-  rw [map_mul, map_mul, map_inv, CFSG.StandardType.mulAut_congr_conj, hδ] at h1y
+  rw [congr_conj_eq] at h1x
+  rw [map_mul, map_mul, map_inv, congr_conj_eq, hδ] at h1y
   have h2x := excUntw_induces_conj _ (MulAut.conj (centerQuotEquivOfBot hZ ru))⁻¹ h1x
   have h2y := excUntw_induces_conj _ (MulAut.conj (centerQuotEquivOfBot hZ ru))⁻¹ h1y
   have e2x : (MulAut.conj (centerQuotEquivOfBot hZ ru))⁻¹ *
@@ -530,12 +513,12 @@ theorem excTriD4_data_of_induces {n p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) (hn 
     have h1 : MulAut.conj (fieldActor σ (σ ^ (2 * (p % 3)) * T) c) =
         MulAut.conj c := by
       refine mul_right_cancel (b := fieldActor σ (σ ^ (2 * (p % 3)) * T)) ?_
-      rw [← CFSG.LieType.Chevalley.mulAut_mul_conj, ← hcomm]
-    exact excTw_conj_injective hZ h1
+      rw [← aut_mul_conj, ← hcomm]
+    exact conj_inj_of_center_bot hZ h1
   have hcp : c ^ p = 1 := by
     have h1 := excUntw_induces_pow_eq_one hxN hxp θ hix
     rw [← map_pow] at h1
-    exact excTw_conj_injective hZ (h1.trans (map_one _).symm)
+    exact conj_inj_of_center_bot hZ (h1.trans (map_one _).symm)
   refine ⟨e, p % 3, k, MulAut.conj c, fieldActor σ (σ ^ (2 * (p % 3)) * T),
     (c : ModGL TwistTag.D4.tag K), T.toRingHom, he1, hep, hjp, fun c => hT c, c.2, ?_, ?_, hcop,
     fun c' => ?_, fun c' => excTriD4_coe_fieldActor_mul hK σ hσ (p % 3) T c', hix, hiy'⟩

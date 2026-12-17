@@ -38,7 +38,7 @@ theorem count_main (H : Hyps56 cx N₁ N₂ g s y) :
   have hsup : Fgp153 T M V₁ Mc y ⊔ Xgp153 T M V₁ Mc y = pCoreOf 2 (Jgp153 T M V₁ Mc y) :=
     H.iJ.R_eq.symm
   have hcard : Nat.card (Fgp153 T M V₁ Mc y) = Nat.card (Xgp153 T M V₁ Mc y) :=
-    (card_conjSubgroup _ y).symm
+    (H13.Sec1217.card_conj1217 _ y).symm
   have hF := h.card_F hFR hXR hFX hsup hcard
   rw [card_F_eq H] at hF
   have hEle : Nat.card (Egp153 T M V₁ Mc y) ≤ 2 ^ (s + 3) := by
@@ -163,7 +163,7 @@ theorem X_rank_aux (H : Hyps56 cx N₁ N₂ g s y) :
     rw [inf_eq_left.2 (E_le_X H), hcardE] at e1
     have hX : Nat.card (Xgp153 T M V₁ Mc y) = 2 ^ (2 * s + 4) := by
       show Nat.card (conjSubgroup (Fgp153 T M V₁ Mc y) y) = _
-      rw [card_conjSubgroup, card_F_eq H]
+      rw [H13.Sec1217.card_conj1217, card_F_eq H]
     rw [hX] at e1
     have e2 : (Egp153 T M V₁ Mc y).relIndex (Xgp153 T M V₁ Mc y) * 2 ^ (s + 3) =
         2 ^ (s + 1) * 2 ^ (s + 3) := by

@@ -172,7 +172,7 @@ private def lemma4_commutatorLeftHom
   map_one' := by
     apply MonoidHom.ext
     intro yq
-    refine Quotient.inductionOn' yq ?_
+    refine Quotient.inductionOn yq ?_
     intro y
     change QuotientGroup.mk' (lowerCentralFactorKernel H 1)
       (lemma4_commutatorLift 1 y) = 1
@@ -183,7 +183,7 @@ private def lemma4_commutatorLeftHom
   map_mul' x z := by
     apply MonoidHom.ext
     intro yq
-    refine Quotient.inductionOn' yq ?_
+    refine Quotient.inductionOn yq ?_
     intro y
     have hfactor :
         lemma4_commutatorLift (x * z) y =
@@ -228,7 +228,7 @@ private theorem lemma4_commutatorLeftHom_kernel
     change lemma4_commutatorLeftHom (H := H) c = 1
     apply MonoidHom.ext
     intro yq
-    refine Quotient.inductionOn' yq ?_
+    refine Quotient.inductionOn yq ?_
     intro y
     change QuotientGroup.mk' (lowerCentralFactorKernel H 1)
       (lemma4_commutatorLift c y) = 1

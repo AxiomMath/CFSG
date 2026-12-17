@@ -35,16 +35,6 @@ theorem qTwoFront_esuLabel
   obtain ⟨hcfg, -, hL, ι, M, e, hpres, hA, -⟩ := hG
   exact ggX_esu_of_nonSplit hEn hcfg hL hpres hA (Or.inl rfl) hL
 
-theorem qTwoFront_lieModel {H : Type} [Group H] [Finite H] {m f : ℕ} {K : Type} [Field K]
-    [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2) (hm : 4 ≤ m) (hf : 1 ≤ f)
-    (e : H ⧸ Subgroup.center H ≃* LargeEvenProj (LargeEvenSUGroup (Fin m) K (2 ^ f))) :
-    LieModel (H ⧸ Subgroup.center H) .PSU m 2 f := by
-  refine Or.inl ⟨by decide, ⟨Nat.prime_two, hf, by omega, ?_⟩, K, inferInstance, inferInstance,
-    hK, ?_⟩
-  · intro h
-    exact absurd (congrArg Prod.fst h) (by omega)
-  · exact ⟨show H ⧸ Subgroup.center H ≃* StatedProj (StatedSU m (2 ^ f) K) from e⟩
-
 omit [Finite G] in
 theorem qTwoFront_esuTied {p : ℕ} {Bs X : Subgroup G}
     (h : GGInnerDiagOnLabel ggRowP_ESU p Bs X) :
@@ -77,7 +67,7 @@ theorem qTwo_front
   have hf1 : f = 1 := qTwoFront_q_eq_one hG hlabelT hK hm4 hperf hdvd e
   have hm5 : 5 ≤ m := qTwoFront_m_ge_five hG hK hm4 hf1 hperf e
   subst hf1
-  exact ⟨hp, m, hm5, qTwoFront_lieModel hK hm4 (le_refl 1) e⟩
+  exact ⟨hp, m, hm5, qTwoNbrLabel_lieModel_of_su hK hm4 (le_refl 1) e⟩
 
 end CFSG.StandardType.QTwo
 

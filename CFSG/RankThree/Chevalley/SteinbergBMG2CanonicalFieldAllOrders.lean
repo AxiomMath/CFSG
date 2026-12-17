@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -10,7 +12,6 @@ namespace CFSG.RankThree.Chevalley
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.UnbalancedCatalog (ringAut_commute mem_zpowers_of_fixed
   entrywiseFixedGroup_eq_fixedFieldImage entrywise_baseChangeGL_restrict
-  ringEquiv_eq_refl_of_card_two units_map_entrywise_refl_k
   even_G2_exact_automorphism_normal_form)
 
 variable {K : Type} [Field K]
@@ -45,7 +46,7 @@ theorem eq_one_of_forall_fixedFieldImage_of_card [Finite K] {d : ℕ} (hd : 1 �
       obtain ⟨q, -, hq⟩ := hNF 1
       have h1 := hq (1, RingEquiv.refl k) fun h => by
         simp only [MulAut.one_apply, OneMemClass.coe_one, inv_one, one_mul, mul_one]
-        exact (units_map_entrywise_refl_k (h : ModGL .G2 k)).symm
+        exact (ComponentClassification.UnbalancedCatalog.units_map_entrywise_refl (h : ModGL .G2 k)).symm
       have h2 := hq (⟨g', hg'⟩, ψ) fun h => (hid h h.2).symm
       have h3 := h2.trans h1.symm
       exact ⟨congrArg Prod.snd h3, congrArg (fun x => (x.1 : ModGL .G2 k)) h3⟩
@@ -58,7 +59,7 @@ theorem eq_one_of_forall_fixedFieldImage_of_card [Finite K] {d : ℕ} (hd : 1 �
       have hc : (⟨g', hg'⟩ : adjointGroup .G2 k) ∈ Subgroup.center (adjointGroup .G2 k) := by
         refine Subgroup.mem_center_iff.2 fun j => Subtype.ext ?_
         have h1 := hid j j.2
-        rw [hψ1, units_map_entrywise_refl_k] at h1
+        rw [hψ1, ComponentClassification.UnbalancedCatalog.units_map_entrywise_refl] at h1
         change (j : ModGL .G2 k) * g' = g' * j
         rw [← mul_inv_eq_iff_eq_mul.1 h1]
       rw [hZ, Subgroup.mem_bot] at hc
@@ -137,7 +138,7 @@ theorem even_G2_canonical_field_centralizer_all_orders {f : ℕ} (hf : 2 ≤ f)
   have hconjδ : ∀ (g : adjointGroup .G2 K) (η : K ≃+* K),
       δ * (MulAut.conj g * entrywiseAdjointAut .G2 η) =
         MulAut.conj (δ g) * (δ * entrywiseAdjointAut .G2 η) := fun g η => by
-    rw [← mul_assoc, mulAut_mul_conj, mul_assoc]
+    rw [← mul_assoc, aut_mul_conj, mul_assoc]
   have hcentJ : ∀ β ∈ Subgroup.centralizer {δ}, ∀ (g : adjointGroup .G2 K) (η : K ≃+* K),
       (∀ h : adjointGroup .G2 K, (β h : ModGL .G2 K) = (g : ModGL .G2 K) *
         Units.map (entrywiseHom η.toRingHom) (h : ModGL .G2 K) * (g : ModGL .G2 K)⁻¹) →
@@ -158,7 +159,7 @@ theorem even_G2_canonical_field_centralizer_all_orders {f : ℕ} (hf : 2 ≤ f)
       Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   have hpoint : ∀ β ∈ Subgroup.centralizer {δ} ⊓ Subgroup.centralizer
       (((J.subgroupOf (adjointGroup .G2 K)).map MulAut.conj : Subgroup _) :
@@ -177,7 +178,7 @@ theorem even_G2_canonical_field_centralizer_all_orders {f : ℕ} (hf : 2 ≤ f)
       have h1 : MulAut.conj j * β = β * MulAut.conj j :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β j) = MulAut.conj j := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       rw [← hgη j, hinj h2]
     obtain ⟨hg1, hηk⟩ := eq_one_of_forall_fixedFieldImage_of_card hd hk hgJ η hfix
     refine ⟨η, hηk, ?_⟩
@@ -228,7 +229,7 @@ theorem even_G2_canonical_field_centralizer_all_orders {f : ℕ} (hf : 2 ≤ f)
         _ = (g : MulAut (adjointGroup .G2 K)) j := by
             rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     ext β
     constructor

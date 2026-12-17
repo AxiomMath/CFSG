@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingDecompLift
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -48,8 +51,8 @@ theorem exists_product_of_comm [Finite G] {U R A J₁ J₂ : Subgroup G} {t d e 
     rw [← hU', commutator_le]
     intro x hx y hy
     rw [← hJ] at hx hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hc12 hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hc12 hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hc12 hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_comm hc12 hy
     have hX : b * b' * b⁻¹ ∈ J₂ := mul_mem (mul_mem hb hb') (inv_mem hb)
     have hX' : b * b' * b⁻¹ * b'⁻¹ ∈ J₂ := mul_mem hX (inv_mem hb')
     have e : ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ * ⁅b, b'⁆ := by
@@ -65,9 +68,9 @@ theorem exists_product_of_comm [Finite G] {U R A J₁ J₂ : Subgroup G} {t d e 
             rw [← hc12 a'⁻¹ (inv_mem ha') _ hX']
         _ = a * a' * a⁻¹ * a'⁻¹ * (b * b' * b⁻¹ * b'⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (commutator_mem_commutator ha ha'))
-      (mem_sup_right (commutator_mem_commutator hb hb'))
-  have hdZ₁ : d ∈ normalizer (Z₁ : Set G) := mem_normalizer_commutator hdJ₁
+    exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator ha ha'))
+      (Subgroup.mem_sup_right (commutator_mem_commutator hb hb'))
+  have hdZ₁ : d ∈ normalizer (Z₁ : Set G) := mem_normalizer_commutator_self hdJ₁
   have hD : Z₁ ⊓ A = ⊥ := by
     have hdD : d ∈ normalizer ((Z₁ ⊓ A : Subgroup G) : Set G) := by
       refine mem_normalizer_iff.mpr fun z => ?_
@@ -142,7 +145,7 @@ theorem exists_product_of_comm [Finite G] {U R A J₁ J₂ : Subgroup G} {t d e 
     apply sup_le
     · intro x hx
       obtain ⟨y, hy, r, hr, rfl⟩ := hY₁sur x hx
-      exact mul_mem (mem_sup_left hy) (hRY hr)
+      exact mul_mem (Subgroup.mem_sup_left hy) (hRY hr)
     · intro x hx
       obtain ⟨y, hy, r, hr, hxyr⟩ := hY₁sur _ (ht₂ x hx)
       have e : x = (t * y * t⁻¹) * (t * r * t⁻¹) := by
@@ -151,7 +154,7 @@ theorem exists_product_of_comm [Finite G] {U R A J₁ J₂ : Subgroup G} {t d e 
           _ = (t⁻¹ * y * t) * (t⁻¹ * r * t) := by group
           _ = (t * y * t⁻¹) * (t * r * t⁻¹) := by rw [htinv]
       rw [e]
-      exact mul_mem (mem_sup_right ((hmemY₂ _).mpr ⟨y, hy, rfl⟩)) (hRY (htR r hr))
+      exact mul_mem (Subgroup.mem_sup_right ((hmemY₂ _).mpr ⟨y, hy, rfl⟩)) (hRY (htR r hr))
   · rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx₁, hx₂⟩ := mem_inf.mp hx

@@ -41,6 +41,6 @@ public theorem CFSG.proposition_10_14_b
     theorem_9_6_in_particular (G := G)
       ⟨p.val, p.property, hArankTwo, hAnonmax⟩
   exact section9_unique_of_le hAR
-    (section10_pSubgroup_proper_of_min_ce (G := G) (p := p.val) hRp) hAunique
+    (CFSG.section10_global_pSubgroup_proper_of_min_ce (G := G) (p := p.val) hRp) hAunique
 
 end Section10

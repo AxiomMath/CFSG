@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.U3S13473C
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,10 +24,10 @@ theorem s1347_Y_cent_F4 (h139 : A6.Stmt13_3_9_F4) (S : A6.Setting134 G T L V)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hred : IsTwoReducedIn Y (VZ T Y) :=
     C1GN.isTwoReducedIn_VZ (s134_charTwo_of_inH S hY) (A5.isSylowTwoOf_of_le S.h13.sylow hY.1)
-  refine ⟨hred, le_antisymm ?_ (le_inf (pCoreOf_le 2 Y) (pCoreOf_le_centralizer_of_reduced' hred))⟩
+  refine ⟨hred, le_antisymm ?_ (le_inf (pCoreOf_le 2 Y) (pCoreOf_le_centralizer_of_reduced hred))⟩
   have hCN : Y ≤ normalizer ((Y ⊓ centralizer (VZ T Y : Set G) : Subgroup G) : Set G) :=
     fun g hg =>
-      mem_normalizer_inf_of (le_normalizer hg) (mem_normalizer_centralizer_of_mem (hred.2.1 hg))
+      mem_normalizer_inf_of (le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hred.2.1 hg))
   have hYN : Y ≤ normalizer (oTwoRes (Y ⊓ centralizer (VZ T Y : Set G)) : Set G) :=
     hCN.trans (normalizer_le_normalizer_oTwoRes _)
 
@@ -46,7 +48,7 @@ theorem s1347_Y_cent_F4 (h139 : A6.Stmt13_3_9_F4) (S : A6.Setting134 G T L V)
   rcases h139 G T L V Y _ _ S.h13 S.irr (s134_isA6On S) hY hYM (S14.oTwoRes_idem _)
       ((oTwoRes_le _).trans inf_le_left) hYN hvV1 (s134_e45_not_mem_centralizer S) hCle with
     hbot | ⟨-, hL1, -⟩
-  · exact le_pCoreOf_of_le_normalizer 2 inf_le_left hCN (isPGroup_of_oTwoRes_eq_bot hbot)
+  · exact le_pCoreOf_of_le_normalizer 2 inf_le_left hCN (A5.isPGroup_of_oTwoRes_eq_bot hbot)
   · exfalso
     obtain ⟨h3, hO, -⟩ := s134_L1T_a6 S he
     have hYL : Y₂ ≤ normalizer (L₁Of L (fsuV1 T V) : Set G) := by

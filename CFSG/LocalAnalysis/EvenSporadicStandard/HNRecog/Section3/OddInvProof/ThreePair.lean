@@ -8,13 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem isElemAbelian_two_of_le {G : Type} [Group G] {A H : Subgroup G}
-    (hA : CFSG.Open.IsElemAbelian 2 A) (hHA : H ≤ A) : CFSG.Open.IsElemAbelian 2 H := by
-  have : IsMulCommutative ↥A := hA.1
-  refine ⟨IsMulCommutative.of_comm (fun x y => Subtype.ext ?_), fun x hx => hA.2 x (hHA hx)⟩
-  exact congrArg (Subtype.val : ↥A → G)
-    (mul_comm' (⟨(x : G), hHA x.2⟩ : ↥A) ⟨(y : G), hHA y.2⟩)
-
 theorem oddInv_three_exists_pair {G : Type} [Group G] [Finite G] {C W A : Subgroup G}
     (hCA : C ≤ A) (hWA : W ≤ A) (hA : IsElemTwo 5 A) (hW : IsElemTwo 4 W)
     (hC : 8 ≤ Nat.card ↥C) : ∃ E : Subgroup G, E ≤ C ⊓ W ∧ IsElemTwo 2 E := by
@@ -71,7 +64,7 @@ theorem oddInv_three_exists_pair {G : Type} [Group G] [Finite G] {C W A : Subgro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥(C ⊓ W)) 2 (n := 2) hdvd4
   refine ⟨K.map (C ⊓ W).subtype, Subgroup.map_subtype_le K, ?_⟩
-  refine ⟨isElemAbelian_two_of_le hA.1 ((Subgroup.map_subtype_le K).trans hInfA), ?_⟩
+  refine ⟨OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA.1 ((Subgroup.map_subtype_le K).trans hInfA), ?_⟩
   rw [Subgroup.card_subtype, hK]
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

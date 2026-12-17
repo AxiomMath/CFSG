@@ -71,7 +71,7 @@ theorem commutator_le_primeFormD {p f n : ℕ} {K : Type} [Field K] (h : Unitary
   rw [commutator, Subgroup.commutator_le]
   intro α _ β _
   rw [commutatorElement_def]
-  exact OuterDerived.commutator_mem_primeFormD h hn hq α β
+  exact GH74.Generic.BProg.B2.T4.T4OutCore.commutator_mem_primeFormD' h hn hq α β
 
 theorem exists_primeFormConjHom_of_mem_commutator {p f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2))

@@ -36,7 +36,7 @@ namespace P58b3
 theorem harris82Lemma58bThreeRow_of_at {τ : StatedLieTag} {n : ℕ}
     (h : ∀ f : ℕ, 1 ≤ f → Harris82Lemma58bThreeRowAt τ n f) : Harris82Lemma58bThreeRow τ n := by
   intro G _ _ z₁ z₂ hz₁ hz₂ hne hc L₁ L₂ K hL₁ hL₂ hz₁L hz₂L he₁ hKc hO₁ hO₂ hN hz₂K hz₂Z f hm
-  exact h f (P58b.admissible_of_lieModel hm).2.1 G z₁ z₂ hz₁ hz₂ hne hc L₁ L₂ K hL₁ hL₂ hz₁L hz₂L
+  exact h f (Blueprint.LieModel.admissible hm).2.1 G z₁ z₂ hz₁ hz₂ hne hc L₁ L₂ K hL₁ hL₂ hz₁L hz₂L
     he₁ hKc hO₁ hO₂ hN hz₂K hz₂Z hm
 
 end P58b3

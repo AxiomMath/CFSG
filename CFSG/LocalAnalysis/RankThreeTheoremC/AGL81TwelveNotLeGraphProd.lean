@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphSymSub
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphSymCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreeBase
 import CFSG.GroupTheory.ABGLocalTools.RelativeStability
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,11 +16,6 @@ open CFSG.Open Subgroup
 
 @[expose] def ProdFactor (G : Type) [Group G] : Prop :=
   Nonempty (G ≃* Equiv.Perm (Fin 3)) ∨ (CFSG.pCore 2 G = ⊥ ∧ CFSG.pCore 3 G = ⊥)
-
-theorem exists_conj_mul_order_three :
-    ∀ x : Equiv.Perm (Fin 3), x ≠ 1 →
-      ∃ g : Equiv.Perm (Fin 3), x * (g * x * g⁻¹) ≠ 1 ∧ (x * (g * x * g⁻¹)) ^ 3 = 1 := by
-  decide +kernel
 
 theorem perm3_invol_inv_of_order_three :
     ∀ x : Equiv.Perm (Fin 3), x ^ 2 = 1 → x ≠ 1 →
@@ -42,13 +40,6 @@ theorem pCore_two_eq_bot_of_prodFactor {G : Type} [Group G] (h : ProdFactor G) :
   rcases h with ⟨⟨e⟩⟩ | ⟨h2, -⟩
   · exact SymThree.pCore_eq_bot_of_mulEquiv 2 e pCore_two_perm_three
   · exact h2
-
-theorem isPGroup_two_zpowers {K : Type*} [Group K] {x : K} (hx : x ^ 2 = 1) :
-    IsPGroup 2 (zpowers x) := by
-  have hd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
 
 section Basic
 
@@ -101,7 +92,7 @@ theorem coord_eq_one_of_pCore_two {X : Subgroup (∀ i, G i)} (hXs : IsSubnormal
     · rw [h]
       exact mem_zpowers _
   have hp : IsPGroup 2 (X.map (Pi.evalMonoidHom G i)) :=
-    (isPGroup_two_zpowers hsi2).to_le hle
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one hsi2).to_le hle
   have h1 : X.map (Pi.evalMonoidHom G i) ≤ CFSG.pCore 2 (G i) :=
     Sym.le_pCore_of_subnormal 2 hsub hp
   rw [hO2] at h1
@@ -190,7 +181,7 @@ theorem exists_mulSingle_eq_of_subnormal_symThree (hG : ∀ i, ProdFactor (G i))
   have hinj : Function.Injective (MonoidHom.mulSingle G i) := Pi.mulSingle_injective i
   have hAcard : Nat.card A = 6 := by
     rw [hA, Subgroup.card_map_of_injective hinj, Subgroup.card_top,
-      SymThree.card_eq_six_of_mulEquiv e]
+      card_six_of_equiv e]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hAcard, Sym.card_symThree hX])
 
 end Product

@@ -21,7 +21,6 @@ import CFSG.RankThree.PartTwo.Sec8.Hering418V2
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -37,7 +36,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenRankOneDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -67,7 +65,6 @@ import CFSG.Certificates.CentralKernel
 import CFSG.Certificates.CosetTableWalkC
 import CFSG.Certificates.FusionF2
 import CFSG.Certificates.WordSubgroupHom
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.Statements
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Defs
@@ -84,7 +81,6 @@ import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Setup
 import CFSG.HardMathSupport.Timmesfeld.Proving.ExistsOrderPCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPrimeCoreCentralizer
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicHolds
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
 import CFSG.LargeExtraspecial.S5Defs
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
@@ -121,19 +117,27 @@ import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item65One
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.Schreier.TitsOther
 import CFSG.YGroups.DCE.B433Check
-import Certificates.Certificate2202
-import Certificates.Certificate2283
-import Certificates.Certificate2288
 import Certificates.Certificate9124
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Sporadic.Schreier.M22
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Sporadic.Schreier.PairMcLPairs
+import CFSG.Sporadic.SmallOddCore.CountSplit
+import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+import CFSG.Sporadic.SmallOddCore.McL
+import CFSG.Sporadic.SmallOddCore.McLWords
+meta import CFSG.Sporadic.SmallOddCore.McLWords
 
 public section
 
@@ -197,7 +201,7 @@ theorem exists_surjective_of_le {I J : Subgroup G} (hIJ : I ≤ J) :
     ext x
     simp [hf, QuotientGroup.eq_one_iff]
   have hker : f.ker ≤ CFSG.pCore 2 ↥I := by
-    refine CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (MonoidHom.normal_ker f) ?_
+    refine Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (MonoidHom.normal_ker f) ?_
     rw [hk]
     exact CFSG.pCore_isPGroup.comap_of_injective _ (Subgroup.inclusion_injective hIJ)
   refine ⟨f.range, (QuotientGroup.map f.ker (CFSG.pCore 2 ↥I) (MonoidHom.id _)
@@ -218,7 +222,7 @@ theorem two_le_pRank_of_su {I : Subgroup G} {K : Type} [Field K] [Finite K]
       (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (by simpa using hE.2 a a.2))
       (by rw [hE9]; norm_num) (e.symm.toMonoidHom.comp E.subtype)
       (e.symm.injective.comp E.subtype_injective) le_top
-  rw [CFSG.SectionRank.pRank_quotient_two_group (CFSG.pCore 2 ↥I) CFSG.pCore_isPGroup
+  rw [Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (CFSG.pCore 2 ↥I) CFSG.pCore_isPGroup
     Nat.prime_three (by norm_num)] at h1
   obtain ⟨F, -, hF, hFc⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num)
     (⊤ : Subgroup ↥I)

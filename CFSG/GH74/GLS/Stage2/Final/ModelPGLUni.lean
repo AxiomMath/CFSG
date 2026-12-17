@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SteinbergBRUnitaryPlaneQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphField
 public import CFSG.GH74.GLS.Stage2.Final.ModelPGLGen
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_norm_one_sq (hF : Nat.card F = (p ^ f) ^ 2) (hq4 : p ^ f % 4 = 1)
   have key : ∀ δ : Fˣ, δ ^ (p ^ f + 1) = 1 → δ ^ (2 * m + 1) = 1 →
       ∃ c : Fˣ, c ^ (p ^ f + 1) = 1 ∧ c * c * δ = 1 := by
     intro δ hδ hδ'
-    obtain ⟨u, hu⟩ := exists_pow_pred_eq hF (hq_one p f) hδ
+    obtain ⟨u, hu⟩ := exists_pow_pred_eq hF (one_le_prime_pow p f) hδ
     have hu' : u ^ (4 * m) = δ := by
       rw [← hu, hm]
       simp

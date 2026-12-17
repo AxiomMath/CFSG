@@ -22,7 +22,7 @@ theorem linearSuzukiHullOddCoreTrivial
   obtain ⟨T₁⟩ : Nonempty (Sylow 2 ↥(H ⊓ Subgroup.centralizer ({w} : Set G))) := inferInstance
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hodd, -⟩ :=
     RankOnePair.linear_Suzuki_pair_centralizer_point_kernel_is_root_product h
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) hgen beta hbeta ht hrank
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) hgen beta hbeta ht hrank
       hwE hw hwz hwt hi hfix R Rv T₁
   exact hodd
 
@@ -35,7 +35,7 @@ theorem linearSuzukiPointKernelRootClauses
   obtain ⟨T₁⟩ : Nonempty (Sylow 2 ↥(H ⊓ Subgroup.centralizer ({w} : Set G))) := inferInstance
   have key := fun R : Sylow 2 ↥(localInvolutionPointHull z w ⊓ H) =>
     RankOnePair.linear_Suzuki_pair_centralizer_point_kernel_is_root_product h
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) hgen beta hbeta ht hrank
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) hgen beta hbeta ht hrank
       hwE hw hwz hwt hi hfix R Rv T₁
   obtain ⟨-, -, -, -, -, -, -, -, hK, -⟩ := key R₀
   refine ⟨hK, fun R => ?_⟩

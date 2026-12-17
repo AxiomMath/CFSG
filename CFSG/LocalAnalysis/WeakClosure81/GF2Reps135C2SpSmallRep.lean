@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpNatural
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallL4Label
 import CFSG.HardMathSupport.GuralnickMalle.EndFieldDescent
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Spin
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -94,7 +95,7 @@ theorem sp_small_natural_or_four_le {K : Type} [Field K] [Finite K] [CharP K 2] 
     (∃ β : V ≃+ (Fin n ⊕ Fin n → K), ∀ (g : StatedSp n K) (v : V),
         β (ρ g v) = mat n K g *ᵥ β v) ∨
       4 ≤ Module.finrank (ZMod 2) (LinearMap.range (ρ y - 1)) := by
-  have hρirr : ρ.IsIrreducible := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).2 hρ
+  have hρirr : ρ.IsIrreducible := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).2 hρ
   have : ρ.IsIrreducible := hρirr
   let D := CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.spCurtisDatum n K
   let E := Module.End (MonoidAlgebra (ZMod 2) (StatedSp n K)) ρ.asModule

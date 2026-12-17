@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofUniOrder
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofLinFix
 import CFSG.RankThree.PartTwo.Sec4.Item4Res7ProofTrialityPGL
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 

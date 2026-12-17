@@ -220,7 +220,7 @@ theorem exists_mem_Lbar_inv (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : 
   have hAcomm : ∀ a ∈ ψ.range, ∀ b ∈ ψ.range, a * b = b * a := by
     rintro a ⟨l, rfl⟩ b ⟨m, rfl⟩
     have hlm : (l * m : S.Lbar g) = m * l :=
-      Subtype.ext (S4.Lbar_comm S H.conj_mem l.2 m.2)
+      Subtype.ext (Setting.Lbar_comm S H.conj_mem l.2 m.2)
     calc ψ l * ψ m = ψ (l * m) := (map_mul ψ l m).symm
       _ = ψ (m * l) := by rw [hlm]
       _ = ψ m * ψ l := map_mul ψ m l

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFixRMod2
 public import CFSG.Quasithin.Background.D2Coprime
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
 
 public section
 
@@ -18,20 +21,8 @@ variable {W : Type} [CommGroup W]
 
 theorem nu3Hom_apply (g : MulAut W) (w : W) : nu3Hom g w = w * g w * g (g w) := rfl
 
-theorem apply_three {g : MulAut W} (hg : g ^ 3 = 1) (w : W) : g (g (g w)) = w := by
-  have h := congrArg (fun f : MulAut W => f w) hg
-  simpa only [pow_three, MulAut.mul_apply, MulAut.one_apply] using h
-
-theorem mul_self_eq_one (hW : ∀ w : W, w ^ 2 = 1) (a : W) : a * a = 1 := by
-  rw [← sq]
-  exact hW a
-
-theorem apply_comm {g h : MulAut W} (hc : h * g = g * h) (v : W) : h (g v) = g (h v) := by
-  have := congrArg (fun f : MulAut W => f v) hc
-  simpa only [MulAut.mul_apply] using this
-
 theorem nu3_fixed {g : MulAut W} (hg : g ^ 3 = 1) (w : W) : g (nu3Hom g w) = nu3Hom g w := by
-  rw [nu3Hom_apply, map_mul, map_mul, apply_three hg]
+  rw [nu3Hom_apply, map_mul, map_mul, z_cube_apply hg]
   ac_rfl
 
 theorem nu3_comm {g h : MulAut W} (hc : h * g = g * h) (w : W) :
@@ -45,17 +36,17 @@ theorem nu3_nu3 {x y : MulAut W} (hxy : x * y = y * x) (w : W) :
 
 theorem nu3_nu3_self (hW : ∀ w : W, w ^ 2 = 1) {g : MulAut W} (hg : g ^ 3 = 1) (w : W) :
     nu3Hom g (nu3Hom g w) = nu3Hom g w := by
-  rw [nu3Hom_apply g (nu3Hom g w), nu3_fixed hg, nu3_fixed hg, mul_self_eq_one hW, one_mul]
+  rw [nu3Hom_apply g (nu3Hom g w), nu3_fixed hg, nu3_fixed hg, mul_self_eq_one' hW, one_mul]
 
 theorem mem_commSub_of_nu3_eq_one (hW : ∀ w : W, w ^ 2 = 1) {g : MulAut W} {U : Subgroup W}
     {w : W} (hwU : w ∈ U) (hw : nu3Hom g w = 1) : w ∈ commSub U (Subgroup.zpowers g) := by
-  have hinv : ∀ a : W, a⁻¹ = a := fun a => inv_eq_self_of_sq hW a
+  have hinv : ∀ a : W, a⁻¹ = a := fun a => inv_eq_self_of_exp hW a
   have h2 : w * (g w * g (g w)) = 1 := by rw [← mul_assoc]; exact hw
   have h3 : w = g w * g (g w) := (eq_inv_of_mul_eq_one_left h2).trans (hinv _)
   have h1 : w = g w * w⁻¹ * ((g * g) w * w⁻¹) := by
     rw [hinv w, MulAut.mul_apply]
     calc w = g w * g (g w) := h3
-      _ = g w * g (g w) * (w * w) := by rw [mul_self_eq_one hW w, mul_one]
+      _ = g w * g (g w) * (w * w) := by rw [mul_self_eq_one' hW w, mul_one]
       _ = g w * w * (g (g w) * w) := by rw [mul_mul_mul_comm]
   rw [h1]
   refine (commSub U _).mul_mem (Subgroup.subset_closure ⟨g, Subgroup.mem_zpowers g, w, hwU, rfl⟩)
@@ -74,7 +65,7 @@ theorem commV_le_ker_nu3 {g : MulAut W} (hg : g ^ 3 = 1) :
   rw [SetLike.mem_coe, MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one]
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← nu3_comm ((Commute.zpow_left (Commute.refl g) k).eq) v]
-  exact (mem_fixV_zpowers_iff.mpr (nu3_fixed hg v)) _
+  exact (mem_fixV_zpowers_iff_apply.mpr (nu3_fixed hg v)) _
     (Subgroup.zpow_mem _ (Subgroup.mem_zpowers g) k)
 
 theorem nu3_mem_commV (P : Subgroup (MulAut W)) {g : MulAut W} (hg : g ∈ P) {w : W}
@@ -83,11 +74,6 @@ theorem nu3_mem_commV (P : Subgroup (MulAut W)) {g : MulAut W} (hg : g ∈ P) {w
   have h2 : g (g w) ∈ commV P := apply_mem_commV P (Subgroup.le_normalizer hg) h1
   rw [nu3Hom_apply]
   exact (commV P).mul_mem ((commV P).mul_mem hw h1) h2
-
-theorem commV_mono' {P Q : Subgroup (MulAut W)} (h : P ≤ Q) : commV P ≤ commV Q := by
-  refine Subgroup.closure_mono ?_
-  rintro _ ⟨x, hx, v, rfl⟩
-  exact ⟨x, h hx, v, rfl⟩
 
 theorem eq_one_of_fixed_of_mem_commV9 (hW : ∀ w : W, w ^ 2 = 1) (P : Subgroup (MulAut W))
     [Fintype ↥P] (hP : Fintype.card ↥P = 9) {w : W} (hw : w ∈ commV P)
@@ -133,20 +119,6 @@ theorem sup_eq_of_ne9 [Finite W] {P L L' : Subgroup (MulAut W)} [Fintype ↥P]
     have e1 : L = L ⊔ L' := Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [h3, h3s])
     have e2 : L' = L ⊔ L' := Subgroup.eq_of_le_of_card_ge le_sup_right (by rw [h3', h3s])
     exact absurd (e1.trans e2.symm) hne
-
-theorem zpowers_eq_of_card_three [Finite W] {L : Subgroup (MulAut W)} (h3 : Nat.card L = 3)
-    {κ : MulAut W} (hκ : κ ∈ L) (hκ1 : κ ≠ 1) : Subgroup.zpowers κ = L := by
-  have hle : Subgroup.zpowers κ ≤ L := (Subgroup.zpowers_le).mpr hκ
-  have hdvd : Nat.card ↥(Subgroup.zpowers κ) ∣ 3 := by
-    have := Subgroup.card_dvd_of_le hle
-    rwa [h3] at this
-  have hne : Nat.card ↥(Subgroup.zpowers κ) ≠ 1 := by
-    intro h1
-    rw [Nat.card_zpowers] at h1
-    exact hκ1 (orderOf_eq_one_iff.mp h1)
-  have h3' : Nat.card ↥(Subgroup.zpowers κ) = 3 :=
-    ((Nat.dvd_prime Nat.prime_three).mp hdvd).resolve_left hne
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [h3, h3'])
 
 theorem exists_ne_one_of_card_three {L : Subgroup (MulAut W)} (h3 : Nat.card L = 3) :
     ∃ κ ∈ L, κ ≠ 1 := by
@@ -243,7 +215,7 @@ theorem tp_sup_inf9 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {P L₁ L₂ L₃ : S
     rw [hbot23] at this
     exact Subgroup.mem_bot.mp this
   have hκw₂ : κ w₂ = w₂ := mul_inv_eq_one.mp hc
-  have hzp : Subgroup.zpowers κ = L₁ := zpowers_eq_of_card_three c₁ hκL hκ1
+  have hzp : Subgroup.zpowers κ = L₁ := LocalAnalysis.UniquenessCase.PartTwo.s16e_d5_zpowers_eq_of_card_three c₁ hκL hκ1
   have hfL₁ : ∀ x ∈ L₁, x w₂ = w₂ := by
     have : Subgroup.zpowers κ ≤ MulAction.stabilizer (MulAut W) w₂ :=
       (Subgroup.zpowers_le).mpr hκw₂
@@ -264,8 +236,8 @@ theorem tp_sup_inf9 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {P L₁ L₂ L₃ : S
 theorem fixed_mul_nu3 (hW : ∀ w : W, w ^ 2 = 1) {x y : MulAut W} (hy : y ^ 3 = 1)
     (hxy : x * y = y * x) {u : W} (hux : nu3Hom x u = 1) (huy : nu3Hom y u = 1) :
     (x * y * y) (u * nu3Hom (x * y) u) = u * nu3Hom (x * y) u := by
-  have hsq := mul_self_eq_one hW
-  have hinv : ∀ a : W, a⁻¹ = a := fun a => inv_eq_self_of_sq hW a
+  have hsq := mul_self_eq_one' hW
+  have hinv : ∀ a : W, a⁻¹ = a := fun a => inv_eq_self_of_exp hW a
   have hc : ∀ v, x (y v) = y (x v) := apply_comm hxy
   have key : ∀ (g : MulAut W) (v : W), nu3Hom g v = 1 → g (g v) = v * g v := by
     intro g v h
@@ -288,7 +260,7 @@ theorem fixed_mul_nu3 (hW : ∀ w : W, w ^ 2 = 1) {x y : MulAut W} (hy : y ^ 3 =
   have e1 : x (y (y u)) = x u * x (y u) := by rw [hR2, map_mul]
   have e2 : x (y (y (x u))) = u * x u * (y u * x (y u)) := by
     rw [← hc u, ← hc (y u), hxxyy]
-  have e3 : x (y (y (y u))) = x u := by rw [apply_three hy]
+  have e3 : x (y (y (y u))) = x u := by rw [z_cube_apply hy]
   have hgoal : (x * y * y) (u * x u * y u) =
       x (y (y u)) * x (y (y (x u))) * x (y (y (y u))) := by
     simp only [MulAut.mul_apply, map_mul]
@@ -305,7 +277,7 @@ theorem decomp (hW : ∀ w : W, w ^ 2 = 1) {x y : MulAut W} (hx : x ^ 3 = 1) (hy
         w * nu3Hom y w * nu3Hom (x * y) (w * nu3Hom y w) ∧
       w = nu3Hom y w * nu3Hom (x * y) (w * nu3Hom y w) *
         (w * nu3Hom y w * nu3Hom (x * y) (w * nu3Hom y w)) := by
-  have hsq := mul_self_eq_one hW
+  have hsq := mul_self_eq_one' hW
   have hxy3 : (x * y) ^ 3 = 1 := by rw [(Commute.mul_pow hxy 3), hx, hy, one_mul]
   have hux : nu3Hom x (w * nu3Hom y w) = 1 := by
     rw [map_mul, hw, nu3_nu3 hxy, hw, map_one, one_mul]
@@ -323,24 +295,24 @@ theorem false_of_tp_eq_bot [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {P : Subgroup 
     (hxP : x ∈ P) (hyP : y ∈ P) (hyx : y ∉ Subgroup.zpowers x)
     (h1 : tp P (Subgroup.zpowers x) = ⊥) (h2 : tp P (Subgroup.zpowers y) = ⊥)
     (h3 : tp P (Subgroup.zpowers (x * y)) = ⊥) : False := by
-  have hsq := mul_self_eq_one hW
+  have hsq := mul_self_eq_one' hW
   have hxy : x * y = y * x := hPc x hxP y hyP
   have hx3 := hP3 x hxP
   have hy3 := hP3 y hyP
   have hxyP : x * y ∈ P := P.mul_mem hxP hyP
   have hyxP : y * x ∈ P := P.mul_mem hyP hxP
   have hc : ∀ v, x (y v) = y (x v) := apply_comm hxy
-  have hx3' : ∀ v, x (x (x v)) = v := apply_three hx3
+  have hx3' : ∀ v, x (x (x v)) = v := z_cube_apply hx3
   have piece : ∀ {g : MulAut W}, g ∈ P → tp P (Subgroup.zpowers g) = ⊥ → ∀ {v : W},
       v ∈ commV P → g (nu3Hom g v) = nu3Hom g v → nu3Hom g v = 1 := by
     intro g hg hbot v hv hfix
     have hm : nu3Hom g v ∈ tp P (Subgroup.zpowers g) :=
-      ⟨mem_fixV_zpowers_iff.mpr hfix, nu3_mem_commV P hg hv⟩
+      ⟨mem_fixV_zpowers_iff_apply.mpr hfix, nu3_mem_commV P hg hv⟩
     rw [hbot] at hm
     exact Subgroup.mem_bot.mp hm
   have hA : ∀ w ∈ commV (Subgroup.zpowers x), (x * y * y) w = w := by
     intro w hw
-    have hwP : w ∈ commV P := commV_mono' ((Subgroup.zpowers_le).mpr hxP) hw
+    have hwP : w ∈ commV P := GroupTheory.commV_mono_g7m ((Subgroup.zpowers_le).mpr hxP) hw
     obtain ⟨d1, d2, d3, -⟩ := decomp hW hx3 hy3 hxy (commV_le_ker_nu3 hx3 hw)
     have e1 : nu3Hom y w = 1 := piece hyP h2 hwP d1
     have e2 : nu3Hom (x * y) (w * nu3Hom y w) = 1 :=
@@ -349,7 +321,7 @@ theorem false_of_tp_eq_bot [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {P : Subgroup 
     simpa only [mul_one] using d3
   have hB : ∀ w ∈ commV (Subgroup.zpowers y), (x * y * y) w = w := by
     intro w hw
-    have hwP : w ∈ commV P := commV_mono' ((Subgroup.zpowers_le).mpr hyP) hw
+    have hwP : w ∈ commV P := GroupTheory.commV_mono_g7m ((Subgroup.zpowers_le).mpr hyP) hw
     obtain ⟨d1, d2, d3, -⟩ := decomp hW hy3 hx3 hxy.symm (commV_le_ker_nu3 hy3 hw)
     have h3' : tp P (Subgroup.zpowers (y * x)) = ⊥ := by rw [← hxy]; exact h3
     have e1 : nu3Hom x w = 1 := piece hxP h1 hwP d1

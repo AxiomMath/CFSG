@@ -36,7 +36,7 @@ theorem Conf166A5.comp3In_eq_of_ks
     (hC : Conf166A5 A c L Y₀ X J) (hRead : Sec15.Y4CoreReadR)
     (hMem : Sec15.Y4CoreMemR) (h1523 : Item1523R) (hK : KFacts.KS166J2A5) :
     Sec15.comp3In X = {J} := by
-  have hperf : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hC.mem_theta
+  have hperf : Group.IsPerfect ↥J := Sec18.isPerfect_of_mem_thetaComponentsIn189 hC.mem_theta
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hC.mem_y0.1.1.2
   exact hC.comp3In_eq hRead hMem
     (pCoreOf_le_pCoreOf_y0 hC.std hC.j2 h1523 hK hC.le_y0 hperf hC.quot_a5 hAJ)
@@ -155,7 +155,7 @@ theorem pCoreOf_le
   set T := delta A (lB A) (pPrimeCoreOf 3 X) with hT
   have hJQ : R ≤ CFSG.Open.pCoreOf 2 Y₀ :=
     pCoreOf_le_pCoreOf_y0 hM.conf.std hM.conf.j2 h1523 hK hM.conf.le_y0
-      (isPerfect_of_mem_thetaComponentsIn hM.conf.mem_theta) hM.conf.quot_a5
+      (Sec18.isPerfect_of_mem_thetaComponentsIn189 hM.conf.mem_theta) hM.conf.quot_a5
       hM.conf.mem_y0.1.1.2
   have hRQ : R ∈ scriptQ A (lB A) := by
     refine mem_scriptQ_of_le (hQ0 G A c L Y₀ hM.conf.std) hJQ ?_

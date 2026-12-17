@@ -1,6 +1,13 @@
 module
 
 public import CFSG.RankThree.Native.ONTripleAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,42 +17,6 @@ attribute [local irreducible] dotProduct
 
 open CFSG.RankThree.Native.ONTriple Subgroup
 open scoped commutatorElement
-
-theorem on25_perfect_of_simple {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) : (⁅(⊤ : Subgroup H), ⊤⁆ : Subgroup H) = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup H), ⊤⁆ : Subgroup H) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have : ⁅a, b⁆ ∈ (⁅(⊤ : Subgroup H), ⊤⁆ : Subgroup H) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h
-
-theorem on25_center_eq_bot_of_simple {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) : Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    apply hab
-    have : a ∈ Subgroup.center H := by rw [h]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 this b).symm
-
-theorem on25_alt6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem on25_alt6_nonabelian : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  have h1 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  have h2 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 3 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  have hne : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 * (Equiv.swap 0 1 * Equiv.swap 1 3) ≠
-      Equiv.swap 0 1 * Equiv.swap 1 3 * (Equiv.swap 0 1 * Equiv.swap 1 2) := by decide
-  exact ⟨⟨_, h1⟩, ⟨_, h2⟩, fun h => hne (congrArg Subtype.val h)⟩
 
 section
 
@@ -101,10 +72,10 @@ theorem on25_K0_perfect : (⁅(⊤ : Subgroup ↥K0G), ⊤⁆ : Subgroup ↥K0G)
     rwa [this] at hd
   have hA6 : ⁅alternatingGroup (Fin 6), alternatingGroup (Fin 6)⁆ =
       alternatingGroup (Fin 6) := by
-    have := on25_alt6_simple
+    have := isSimpleGroup_alt6
     have h1 := Subgroup.map_commutator (f := (alternatingGroup (Fin 6)).subtype)
       (⊤ : Subgroup ↥(alternatingGroup (Fin 6))) ⊤
-    rw [on25_perfect_of_simple on25_alt6_nonabelian, Subgroup.map_top,
+    rw [SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, Subgroup.map_top,
       Subgroup.range_subtype] at h1
     exact h1.symm
   have hmap : D.map actK = alternatingGroup (Fin 6) := by
@@ -136,10 +107,10 @@ theorem on25_center_K0 : Subgroup.center ↥K0G = actK.ker := by
       apply Subtype.ext
       show actK c * y = y * actK c
       rw [← hk, ← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hc k).symm]
-    have := on25_alt6_simple
+    have := isSimpleGroup_alt6
     have hmem : (⟨actK c, by rw [← range_actK]; exact ⟨c, rfl⟩⟩ : alternatingGroup (Fin 6)) ∈
         Subgroup.center (alternatingGroup (Fin 6)) := Subgroup.mem_center_iff.2 fun y => (hz y).symm
-    rw [on25_center_eq_bot_of_simple on25_alt6_nonabelian, Subgroup.mem_bot] at hmem
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   · intro c hc
     rw [ker_actK] at hc
@@ -156,7 +127,7 @@ theorem on25_K0_quasisimple : CFSG.Open.IsQuasisimple ↥K0G := by
   have e : (↥K0G ⧸ Subgroup.center ↥K0G) ≃* alternatingGroup (Fin 6) :=
     (QuotientGroup.quotientMulEquivOfEq on25_center_K0).trans
       ((QuotientGroup.quotientKerEquivRange actK).trans (MulEquiv.subgroupCongr range_actK))
-  have := on25_alt6_simple
+  have := isSimpleGroup_alt6
   exact e.isSimpleGroup
 
 end

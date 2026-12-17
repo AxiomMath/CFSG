@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront11
 public import CFSG.Quasithin.Background.E3Basic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -44,7 +45,7 @@ theorem normalizer_le_of_gamma_le {p : ℕ} (hp : p.Prime) {X Y M : Subgroup G}
     exact orderOf_eq_prime hyp hy1'
   have h1 : 1 ≤ CFSG.Open.pRank p Y :=
     CFSG.SectionRank.le_pRank hp.one_lt ((Subgroup.zpowers_le).2 hyY) hE hcard
-  exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hYX h1).trans hΓ
+  exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hYX h1).trans hΓ
 
 theorem normalizer_le_of_uniqueMax_le (D : Data G) {E P : Subgroup G} (hE : UniqueMax D.M E)
     (hEP : E ≤ P) (hPM : P ≤ D.M) : normalizer (P : Set G) ≤ D.M := by
@@ -90,7 +91,7 @@ theorem inf_conjSubgroup_eq_bot (D : Data G) (h63 : UC6.R6_3 D) {X : Subgroup G}
     have hNP : normalizer (P : Set G) ≤ D.M := normalizer_le_of_uniqueMax_le D hEU hEP hPM
     have hPG : ¬ p ∣ P.index := by
       have h := (CFSG.ABGLocalTools.isSylowOf_iff.1
-        (uc22p22q_isSylowOf_top_of_normalizer hPsyl hNP)).2.2
+        (RankThreeUC.isSylowOf_top_of_normalizer_le hPsyl hNP)).2.2
       rwa [Subgroup.relIndex_top_right] at h
     set P' : Sylow p G := hPp.toSylow hPG with hP'
     have hP'P : (P' : Subgroup G) = P := IsPGroup.toSylow_coe _ _
@@ -99,7 +100,7 @@ theorem inf_conjSubgroup_eq_bot (D : Data G) (h63 : UC6.R6_3 D) {X : Subgroup G}
       exact (Subgroup.normal_subgroupOf_iff_le_normalizer hEP).2 hPE
     have hX1 : X ⊓ conjSubgroup D.M g ≤ X := inf_le_left
     have h610 := PartTwo.r6_10_of_r6_3 D h63 p hp hp2 P' E (hP'P ▸ hEP) hEnorm
-      (uc22p22n_not_isCyclic_of_card hp hEel hEcard.ge) hEexp hΓE (X ⊓ conjSubgroup D.M g)
+      (s16k_not_isCyclic_of_elemAbelian hp hEel hEcard.ge) hEexp hΓE (X ⊓ conjSubgroup D.M g)
       (hX1.trans hXM) (hXp.to_le hX1) (normalizer_le_of_gamma_le hp hexp hΓX hX1 hne) g hg
       inf_le_right
     exact h610.2 W hW hWg
@@ -112,7 +113,7 @@ theorem le_conjSubgroup_of_isTI (D : Data G) {V : Subgroup G} (hV : InCalV D.M V
     rw [hN, inf_eq_left.2 hVg]
     intro h
     apply hV.1
-    have h1 := E3.card_conjSubgroup V g
+    have h1 := S153E.card_conjSubgroup153 V g
     rw [h, Subgroup.card_bot] at h1
     exact Subgroup.card_eq_one.1 h1.symm
   rcases two_conj_eq_or_comm hV.2.2.2 hTI ⟨g, rfl⟩ ⟨1, (conjSubgroup_one V).symm⟩ hne with

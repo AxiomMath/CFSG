@@ -14,7 +14,6 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.F07
 
 open Subgroup CFSG.Open
-open CFSG.LocalAnalysis.RankThreeUC (le_sup_inf_normalizer_of_isSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -37,13 +36,13 @@ theorem pRank_pPrimeCoreIn_le_three {M H : Subgroup G} {p q : ℕ} (hHM : ¬ H �
   by_contra hlt
   have h4K : 4 ≤ Open.pRank q (PPrimeCoreIn p H) := by omega
   obtain ⟨E, hEK, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt (PPrimeCoreIn p H)
-  obtain ⟨S, hS, hES⟩ := UC6.exists_isSylowOf_ge hEK hEel.isPGroup
+  obtain ⟨S, hS, hES⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEK hEel.isPGroup
   have h4S : 4 ≤ Open.pRank q S :=
     h4K.trans (CFSG.SectionRank.le_pRank hq.one_lt hES hEel hEcard)
   have hNS : normalizer (S : Set G) ≤ M := hN S (hS.le.trans hKM) hS.isPGroup h4S
   have hfr : H ≤ PPrimeCoreIn p H ⊔ (H ⊓ normalizer (S : Set G)) :=
-    le_sup_inf_normalizer_of_isSylowOf (Subgroup.map_subtype_le _)
-      (CFSG.ABGLocalTools.le_normalizer_map_subtype H (CFSG.pPrimeCore p ↥H)) hS
+    RankThreeUC.AGL81C.frattini_le_sup_normalizer (Subgroup.map_subtype_le _)
+      (le_normalizer_map_subtype' H (CFSG.pPrimeCore p ↥H)) hS
   exact hHM (hfr.trans (sup_le hKM (inf_le_right.trans hNS)))
 
 theorem r71_of_r6_3 (D : Data G) (h63 : UC6.R6_3 D)

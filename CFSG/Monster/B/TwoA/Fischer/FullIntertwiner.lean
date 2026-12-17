@@ -243,7 +243,7 @@ theorem exists_intertwiner
         hexadOf z = (T₀.image (setStabPerm act lab Y C f)).image (fun z => (η z : Fin 24)) := by
     intro f
     refine ⟨_, smul_inr_inr_eq _ _, ?_⟩
-    rw [hexadOf_zW, zK_mk, hexadOf_zMk, mul_one, H.alpha_right, H.map_B₀_eq hT₀ f]
+    rw [hexadOf_zW, zK_mk, CFSG.Monster.B.Fischer.hexadOf_mk, mul_one, H.alpha_right, H.map_B₀_eq hT₀ f]
   have hfiber : ∀ T : Finset C, Subtype.val '' (T : Set C) ∈ cliqueBlocks lab C →
       Φ '' {v : Y | (v : V) ∈ hexadFiber lab Y C (Subtype.val '' (T : Set C))} =
         {y | ∃ z, y = Sum.inr (Sum.inr z) ∧ hexadOf z = T.image fun z => (η z : Fin 24)} := by

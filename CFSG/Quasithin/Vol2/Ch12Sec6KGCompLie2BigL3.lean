@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompLie2BigL2
 public import CFSG.Quasithin.H13.L32ACSkPfL3
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -241,7 +242,7 @@ theorem false_of_autConf_psl3 {M : Type} [Group M] {f : ℕ} (hf : 3 ≤ f)
     have h1 := card_of_isPSL34 h34
     rw [← Nat.card_congr e'.toEquiv, hcard] at h1
     exact ordA_two_ne h8 h1
-  exact not_autConf_of_at isSylowTwoOf_projUnitriangular_three (n4At_psl3 hF4) h34 cbAt_psl3
+  exact not_autConf_of_at Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU (n4At_psl3 hF4) h34 cbAt_psl3
     (invAt_psl3 hF hf) (h.map e')
 
 end CFSG.Quasithin.H13.S126C

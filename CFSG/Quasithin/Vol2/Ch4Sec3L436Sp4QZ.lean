@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4Star
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436NatAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint L436 L436NA
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mul_comm_of_exp_two {V : Subgroup G} (hV : ∀ v ∈ V, v ^ 2 = 1) :
-    ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := by
-  intro a ha b hb
-  have h1 : a * a = 1 := by rw [← sq]; exact hV a ha
-  have h2 : b * b = 1 := by rw [← sq]; exact hV b hb
-  have h3 : a * b * (a * b) = 1 := by rw [← sq]; exact hV _ (mul_mem ha hb)
-  calc a * b = a * b * (a * b) * (b * a) := by
-        rw [h3, one_mul]
-        have : b * a = (a * b)⁻¹ := by
-          rw [mul_inv_rev, inv_eq_of_mul_eq_one_right h1, inv_eq_of_mul_eq_one_right h2]
-        rw [this, inv_eq_of_mul_eq_one_right h3]
-    _ = b * a := by rw [h3, one_mul]
 
 namespace Setting436Sp4
 
@@ -52,7 +39,7 @@ theorem exists_mul_mem_centralizer {x : G} (hxL : x ∈ Subgroup.normalizer (L :
   have hLV : perfectCore P ≤ Subgroup.normalizer (V : Set G) := by
     have h := le_normalizer_pCoreOf 2 (perfectCore P)
     rwa [← s.concl.V_eq] at h
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := mul_comm_of_exp_two s.concl.V_sq
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := sq_eq_one_comm s.concl.V_sq
   have hCL : ∀ c ∈ C, ∀ ℓ ∈ perfectCore P, c * ℓ = ℓ * c := fun c hc ℓ hℓ =>
     ((Subgroup.mem_centralizer_iff.mp hc.2) ℓ hℓ).symm
   have hSCZ : ∀ y ∈ S, ∀ c ∈ C ⊔ Z, y * c * y⁻¹ = c := by
@@ -171,7 +158,7 @@ theorem starstar {x : G} (hx : x ∈ pCoreOf 2 (Subgroup.normalizer
       ← s.concl.S_eq]
     exact hyS
   obtain ⟨v', hv', q, hq, rfl⟩ := hyVQ
-  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := mul_comm_of_exp_two s.concl.V_sq
+  have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := sq_eq_one_comm s.concl.V_sq
   refine ⟨q, hq, fun v hv => ?_⟩
   have hw : q⁻¹ * v'⁻¹ * q ∈ V := by
     have h := (Subgroup.mem_normalizer_iff.mp (hQ₁V (inv_mem hq)) v'⁻¹).mp (inv_mem hv')

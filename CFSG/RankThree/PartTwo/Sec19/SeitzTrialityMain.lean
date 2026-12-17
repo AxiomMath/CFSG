@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF4
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNFX
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityQ2Model
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -32,7 +33,7 @@ theorem trialityThreeOuterBig_of_model (h : TrialityThreeOuterModelBig) :
   obtain ⟨X, hF, hfin, σ, hcardX, hσ, -, ⟨e⟩⟩ :=
     CFSG.RankThree.PartOne.CTP.exists_trialityD4_model hq hiso
   have hE' : CFSG.IsElementaryAbelian 3 (E.map (MulAut.congr e).toMonoidHom) :=
-    CFSG.LieType.SeitzGeneration.isElementaryAbelian_of_isElemAbelian
+    Open.IsElemAbelian.isElementaryAbelian
       (CFSG.LieType.SeitzGeneration.isElemAbelian_map_congr e
         (CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr hE))
   have hcard' : Nat.card (E.map (MulAut.congr e).toMonoidHom) = 3 ^ 2 :=

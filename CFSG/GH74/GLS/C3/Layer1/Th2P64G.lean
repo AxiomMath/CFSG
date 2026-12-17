@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P64F
 public import CFSG.GH74.GLS.C3.Layer1.Th2P617B
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR2
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cor6R4B
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -63,7 +64,7 @@ theorem Obstr52.ne_x_of_shape (hG : C3Hyp G) (hs : Th2Std x y K T S) (hcen : Cen
   refine hobs.false_of_image_le hG4 hBel (A := E₁) hE₁card hE₁N ?_
   intro g hg
   have hg' : g ∈ U ⊔ E₁ := hBdef ▸ hg
-  obtain ⟨u, hu, q, hq, hgq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨u, hu, q, hq, hgq⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu q hq => hPQ.comm u (hU.1 hu) q (hEqQ hq)) hg'
   have huK : u ∈ K := (hU.1 hu).2
   have hus : u ∈ centralizerSection J (pPrimeCoreOf 2 J) := hKJ huK
@@ -128,7 +129,7 @@ theorem b_prop64_rank4_ne5_of_lemma66
   have hPQ := hs.commDisj hcen
   obtain ⟨U, hU, E₁, hE₁S, hE₁2, hBdef⟩ := (isS_sup_iff hPQ hP B).1 hB
   have hEqQ : E₁ ≤ T ⊓ CxK x K := hE₁S.1
-  obtain ⟨u, hu, q, hq, hbuq⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨u, hu, q, hq, hbuq⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu q hq => hPQ.comm u (hU.1 hu) q (hEqQ hq)) (hBdef ▸ hobs.mem : b ∈ U ⊔ E₁)
   have hbdec : ∃ a ∈ K, ∃ e ∈ CxK x K, a ∈ B ∧ e ∈ B ∧ a * e = b :=
     ⟨u, (hU.1 hu).2, q, (hEqQ hq).2, hBdef ▸ Subgroup.mem_sup_left hu,

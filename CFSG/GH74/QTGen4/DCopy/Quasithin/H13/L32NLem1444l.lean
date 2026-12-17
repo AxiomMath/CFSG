@@ -305,10 +305,6 @@ include S
 
 omit [CFSG.GH74.QTGen4.Finite4 G] S in
 
-theorem conj_conj (x y v : G) : (x * y) * v * (x * y)⁻¹ = x * (y * v * y⁻¹) * x⁻¹ := by group
-
-omit [CFSG.GH74.QTGen4.Finite4 G] S in
-
 theorem conj_mul' (x u v : G) : x * (u * v) * x⁻¹ = (x * u * x⁻¹) * (x * v * x⁻¹) := by group
 
 theorem exists_splitModel_F4 {X : Subgroup G} (hXL : X ≤ L) (hXV : X ⊓ V = ⊥) (hXsup : X ⊔ V = L) :
@@ -340,20 +336,20 @@ theorem exists_splitModel_F4 {X : Subgroup G} (hXL : X ≤ L) (hXV : X ⊓ V = �
   have htaa := htaV₂ a ha
 
   have htz2 : tz * tz = 1 := by
-    have h := hX (X.mul_mem htzX htzX) X.one_mem (by rw [conj_conj, htzz, htzz]; group)
-      (by rw [conj_conj, htza, htza]; group)
-      (by rw [conj_conj, htzb, conj_mul', htzb, htzz, mul_assoc, hzz, mul_one]; group)
+    have h := hX (X.mul_mem htzX htzX) X.one_mem (by rw [Setup5.conj_conj, htzz, htzz]; group)
+      (by rw [Setup5.conj_conj, htza, htza]; group)
+      (by rw [Setup5.conj_conj, htzb, conj_mul', htzb, htzz, mul_assoc, hzz, mul_one]; group)
     exact h
   have hta2 : ta * ta = 1 := by
-    have h := hX (X.mul_mem htaX htaX) X.one_mem (by rw [conj_conj, htaz, htaz]; group)
-      (by rw [conj_conj, htaa, htaa]; group)
-      (by rw [conj_conj, htab, conj_mul', htab, htaa, mul_assoc, haa, mul_one]; group)
+    have h := hX (X.mul_mem htaX htaX) X.one_mem (by rw [Setup5.conj_conj, htaz, htaz]; group)
+      (by rw [Setup5.conj_conj, htaa, htaa]; group)
+      (by rw [Setup5.conj_conj, htab, conj_mul', htab, htaa, mul_assoc, haa, mul_one]; group)
     exact h
   have htzta : tz * ta = ta * tz := hX (X.mul_mem htzX htaX) (X.mul_mem htaX htzX)
-    (by simp only [conj_conj, htaz, htzz])
-    (by simp only [conj_conj, htaa, htza])
+    (by simp only [Setup5.conj_conj, htaz, htzz])
+    (by simp only [Setup5.conj_conj, htaa, htza])
     (by
-      simp only [conj_conj, conj_mul', htab, htzb, htza, htaz]
+      simp only [Setup5.conj_conj, conj_mul', htab, htzb, htza, htaz]
       rw [mul_assoc, mul_assoc, hza])
 
   have htzV : tz ∉ V := fun h => htz1 (by
@@ -374,33 +370,33 @@ theorem exists_splitModel_F4 {X : Subgroup G} (hXL : X ≤ L) (hXV : X ⊓ V = �
 
   have hrtz : r * tz * r⁻¹ = ta := by
     have h : r * tz = ta * r := hX (X.mul_mem hrX htzX) (X.mul_mem htaX hrX)
-      (by simp only [conj_conj, htzz, hrz, htaa])
-      (by simp only [conj_conj, conj_mul', htza, hra, htaz, htaa])
-      (by simp only [conj_conj, conj_mul', htzb, hrb, hrz, htab])
+      (by simp only [Setup5.conj_conj, htzz, hrz, htaa])
+      (by simp only [Setup5.conj_conj, conj_mul', htza, hra, htaz, htaa])
+      (by simp only [Setup5.conj_conj, conj_mul', htzb, hrb, hrz, htab])
     rw [h]
     group
   have hrta : r * ta * r⁻¹ = tz * ta := by
     have h : r * ta = (tz * ta) * r := hX (X.mul_mem hrX htaX)
       (X.mul_mem (X.mul_mem htzX htaX) hrX)
-      (by simp only [conj_conj, htaz, hrz, htaa, htza])
-      (by simp only [conj_conj, conj_mul', htaa, hra, htaz, htzz, htza])
-      (by simp only [conj_conj, conj_mul', htab, hrb, hra, htzb, htza]; group)
+      (by simp only [Setup5.conj_conj, htaz, hrz, htaa, htza])
+      (by simp only [Setup5.conj_conj, conj_mul', htaa, hra, htaz, htzz, htza])
+      (by simp only [Setup5.conj_conj, conj_mul', htab, hrb, hra, htzb, htza]; group)
     rw [h]
     group
 
   have hutz : u * tz * u⁻¹ = tz := by
     have h : u * tz = tz * u := hX (X.mul_mem huX htzX) (X.mul_mem htzX huX)
-      (by simp only [conj_conj, htzz, huz])
-      (by simp only [conj_conj, conj_mul', htza, hua, htzz])
-      (by simp only [conj_conj, conj_mul', htzb, hub, huz])
+      (by simp only [Setup5.conj_conj, htzz, huz])
+      (by simp only [Setup5.conj_conj, conj_mul', htza, hua, htzz])
+      (by simp only [Setup5.conj_conj, conj_mul', htzb, hub, huz])
     rw [h]
     group
   have huta : u * ta * u⁻¹ = tz * ta := by
     have h : u * ta = (tz * ta) * u := hX (X.mul_mem huX htaX)
       (X.mul_mem (X.mul_mem htzX htaX) huX)
-      (by simp only [conj_conj, htaz, huz, htzz])
-      (by simp only [conj_conj, conj_mul', htaa, hua, htaz, htzz, htza])
-      (by simp only [conj_conj, conj_mul', htab, hub, hua, htzb, htza]; group)
+      (by simp only [Setup5.conj_conj, htaz, huz, htzz])
+      (by simp only [Setup5.conj_conj, conj_mul', htaa, hua, htaz, htzz, htza])
+      (by simp only [Setup5.conj_conj, conj_mul', htab, hub, hua, htzb, htza]; group)
     rw [h]
     group
   exact ⟨⟨z, a, b, tz, ta, r, u, hz, hz1, ha, haV, hb, hbV, htzW, htzV, htaW, htaU, huU, huW,

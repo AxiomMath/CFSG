@@ -38,7 +38,7 @@ theorem sym_normalizer_le (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} {E : Subgroup (M
     autSub K (commV E) ≤ autSub E (commV E) := by
   classical
   have hEst : E ≤ stabSub (commV E) :=
-    Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+    Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   obtain ⟨φE, -⟩ := exists_mulEquiv_autSub hEst (symDat_inf_centSub_eq_bot D)
   have hcardE : Nat.card ↥(autSub E (commV E)) = Nat.card (Equiv.Perm (Fin m)) :=
     (Nat.card_congr φE.symm.toEquiv).trans (Nat.card_congr D.θ.toEquiv)
@@ -51,15 +51,15 @@ theorem sym_normalizer_le (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} {E : Subgroup (M
     obtain ⟨D'⟩ := exists_altNatData_autSub h5 rfl θ' β' hβs hβk hβe
     rw [← D.commV_altOf] at hcardE ⊢
     have hEst' : E ≤ stabSub (commV (altOf D.θ)) :=
-      (Subgroup.le_normalizer.trans hE'N).trans (normalizer_commV_le_stabSub (altOf D.θ))
+      (Subgroup.le_normalizer.trans hE'N).trans (Quasithin.d321p_normalizer_le_stabSub_commV (altOf D.θ))
     have hKst' : K ≤ stabSub (commV (altOf D.θ)) :=
-      (hKN.trans hE'N).trans (normalizer_commV_le_stabSub (altOf D.θ))
+      (hKN.trans hE'N).trans (Quasithin.d321p_normalizer_le_stabSub_commV (altOf D.θ))
     have hEN' : autSub E (commV (altOf D.θ)) ≤ Subgroup.normalizer
         (autSub (altOf D.θ) (commV (altOf D.θ)) : Set (MulAut ↥(commV (altOf D.θ)))) :=
-      autSub_le_normalizer (Subgroup.le_normalizer.trans hE'N)
+      LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer (Subgroup.le_normalizer.trans hE'N)
     have hKN' : autSub K (commV (altOf D.θ)) ≤ Subgroup.normalizer
         (autSub (altOf D.θ) (commV (altOf D.θ)) : Set (MulAut ↥(commV (altOf D.θ)))) :=
-      autSub_le_normalizer (hKN.trans hE'N)
+      LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer (hKN.trans hE'N)
     generalize commV (altOf D.θ) = W at *
     have hn : Odd m := D.odd
     have hinj := D'.psi_injective hn h5
@@ -79,7 +79,7 @@ theorem sym_normalizer_le (hV : ∀ v : V, v ^ 2 = 1) {m : ℕ} {E : Subgroup (M
     have hW' : ∀ w : ↥(commV E), w ^ 2 = 1 := fun w => Subtype.ext (by simpa [sq] using hV w)
     have hcard : Nat.card ↥(commV E) = 4 := by
       rw [Nat.card_congr (Equiv.ofBijective D.β ⟨D.injective_β, D.surj⟩)]
-      exact card_coreMod_three'
+      exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
     have hrk : rk ↥(commV E) = 2 := by
       have h := card_eq_two_pow_rk hW'
       rw [hcard] at h

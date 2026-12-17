@@ -52,7 +52,7 @@ theorem s168e3_false_of_hat_u43_component
       have hmap := congrArg (Subgroup.map f) htop
       rwa [Subgroup.map_comap_eq_self_of_surjective hf,
         Subgroup.map_top_of_surjective f hf] at hmap
-    exact CFSG.Quasithin.Insp9.qs_center_ne_top hHat.1 hct
+    exact StandardType.TwoThreeOrth.center_ne_top_of_isQuasisimple hHat.1 hct
   have := hNnormal
   have hNle : (Subgroup.center ↥(lBar V₀ V hV L)).comap f ≤ Subgroup.center ↥C :=
     CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top hCq _ hNproper
@@ -64,7 +64,7 @@ theorem s168e3_false_of_hat_u43_component
     exact Subgroup.one_mem _
   have hcenterC : (Subgroup.center ↥(lBar V₀ V hV L)).comap f =
       Subgroup.center ↥C :=
-    CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel f hf hker_le
+    comap_center_eq_center f hf hker_le
   have hcenter_map : (Subgroup.center ↥C).map f =
       Subgroup.center ↥(lBar V₀ V hV L) := by
     rw [← hcenterC, Subgroup.map_comap_eq_self_of_surjective hf]

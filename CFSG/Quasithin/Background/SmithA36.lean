@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithA36Lift
 public import CFSG.Quasithin.Background.B5NonInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.Quasithin
 open Matrix
 
 namespace SmithA36
-
-theorem ringChar_eq_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (h : Nat.card K = 2 ^ n) : ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rw [FiniteField.even_card_iff_char_two, Fintype.card_eq_nat_card, h]
-  rcases n with _ | n
-  · rw [h, pow_zero] at h1
-    exact absurd h1 (lt_irrefl 1)
-  · rw [pow_succ, Nat.mul_mod_left]
 
 theorem injective_of_isQuasisimple_statedSL {L H : Type*} [Group L] [Group H]
     (hL : CFSG.IsQuasisimple L) {m : ℕ} (hm : 2 ≤ m) {K : Type} [Field K] [Finite K]
@@ -41,7 +32,7 @@ theorem injective_of_isQuasisimple_statedSL {L H : Type*} [Group L] [Group H]
     refine ⟨k, fun h => ?_⟩
     have h' := congrArg (fun A : SpecialLinearGroup (Fin (m + 1)) K =>
       (A : Matrix (Fin (m + 1)) (Fin (m + 1)) K) ⟨0, by omega⟩ ⟨1, by omega⟩) (hk.symm.trans h)
-    simp [SpecialLinearGroup.transvection_coe] at h'
+    simp at h'
   have hcen : π.ker ≤ Subgroup.center L :=
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hL hne
   have hinj : Function.Injective π :=
@@ -55,10 +46,10 @@ theorem asA36NoOddCover_holds : AsA36NoOddCover := by
   intro L H _ _ _ hL _ f hf hodd hH
   rcases hH with ⟨n, K, _, _, hcard, ⟨e⟩⟩ | ⟨K, _, _, hcard, ⟨e⟩⟩ | ⟨K, _, _, hcard, ⟨e⟩⟩
   · exact SmithA36.injective_of_isQuasisimple_statedSL hL (m := 2) le_rfl
-      (SmithA36.ringChar_eq_two_of_card hcard) e hf hodd
+      (exc_ringChar_two hcard) e hf hodd
   · exact SmithA36.injective_of_isQuasisimple_statedSL hL (m := 3) (by norm_num)
-      (SmithA36.ringChar_eq_two_of_card (n := 1) hcard) e hf hodd
+      (exc_ringChar_two (n := 1) hcard) e hf hodd
   · exact SmithA36.injective_of_isQuasisimple_statedSL hL (m := 4) (by norm_num)
-      (SmithA36.ringChar_eq_two_of_card (n := 1) hcard) e hf hodd
+      (exc_ringChar_two (n := 1) hcard) e hf hodd
 
 end CFSG.Quasithin

@@ -50,7 +50,7 @@ theorem cube_mem_zPi_of_isPGLAt (hK : PiField π p f K) (hq : ModThree π (p ^ f
   have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
   have hq' : π = false → ModThree false (p ^ f) := fun h => by subst h; exact hq
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
-  have h1 := isPGLAt_pow hy 3
+  have h1 := RankThree.PartTwo.Sec4.isPGLAt_pow hy 3
   rw [hg3] at h1
   have h2 := (isPGLAt_one_iff e h1.1).1 h1
   have hscal : y ^ 3 ∈ StatedScalars (Fin 3) K := by

@@ -265,3 +265,53 @@ theorem Hinf_map (f : X →* Y) (H : Subgroup X) : (Hinf H).map f = Hinf (H.map 
 end HinfMap
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+
+public theorem kDiag_transport_strong {X Y : Type} [Group X] [Group Y] [Finite X]
+    (e : X ≃* Y)
+    (hY : ∀ (θ : MulAut Y),
+      ∀ S : Sylow 2 Y, (∀ x ∈ (S : Subgroup Y), θ x ∈ (S : Subgroup Y)) →
+      ∀ P : Subgroup Y, IsParabolicTwo Y P →
+        (S : Subgroup Y) ≤ Subgroup.normalizer (P : Set Y) →
+        ∀ x ∈ P, θ x ∈ P) :
+    ∀ (θ : MulAut X),
+    ∀ S : Sylow 2 X, (∀ x ∈ (S : Subgroup X), θ x ∈ (S : Subgroup X)) →
+    ∀ P : Subgroup X, IsParabolicTwo X P →
+      (S : Subgroup X) ≤ Subgroup.normalizer (P : Set X) →
+      ∀ x ∈ P, θ x ∈ P := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Finite Y := Finite.of_surjective e e.surjective
+  intro θ S hSθ P hP hSP x hx
+  let θ' : MulAut Y := MulAut.congr e θ
+  let S' : Sylow 2 Y := S.mapSurjective (f := e.toMonoidHom) e.surjective
+  have hS'coe : (S' : Subgroup Y) = (S : Subgroup X).map e.toMonoidHom :=
+    Sylow.coe_mapSurjective (f := e.toMonoidHom) e.surjective S
+  have hS'θ : ∀ y ∈ (S' : Subgroup Y), θ' y ∈ (S' : Subgroup Y) := by
+    intro y hy
+    rw [hS'coe] at hy ⊢
+    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hy
+    have happ : θ' (e.toMonoidHom s) = e.toMonoidHom (θ s) := by
+      simp [θ', MulAut.congr_apply]
+    rw [happ]
+    exact Subgroup.mem_map_of_mem e.toMonoidHom (hSθ s hs)
+  have hP' : IsParabolicTwo Y (P.map e.toMonoidHom) :=
+    IsParabolicTwo.map hP e.toMonoidHom e.surjective
+  have hSP' : (S' : Subgroup Y) ≤
+      Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup Y) : Set Y) := by
+    rw [hS'coe]
+    intro y hy
+    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hy
+    exact Subgroup.le_normalizer_map (f := e.toMonoidHom) (H := P)
+      (Subgroup.mem_map_of_mem e.toMonoidHom (hSP hs))
+  have hmem : θ' (e x) ∈ (P.map e.toMonoidHom : Subgroup Y) :=
+    hY θ' S' hS'θ (P.map e.toMonoidHom) hP' hSP' (e x)
+      (Subgroup.mem_map_of_mem e.toMonoidHom hx)
+  have happx : θ' (e x) = e (θ x) := by
+    simp [θ', MulAut.congr_apply]
+  rw [happx] at hmem
+  exact (Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective).mp hmem
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

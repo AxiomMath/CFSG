@@ -167,7 +167,7 @@ theorem phi3_D4_layer_data' {K : Type} [Field K] [Finite K] [Algebra K Ω]
   have : Finite (ModGL TwistTag.D4.tag (cubicSubfield (Ω := Ω) ℓ f)) := finite_modGL
   have : Finite ↥(graphFixedRootGroup TwistTag.D4 (cubicSubfield (Ω := Ω) ℓ f) σ) := inferInstance
   have hqsΘ : CFSG.IsQuasisimple ↥(d4ThetaFixed Ω Fr e) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv φ.symm
+    LocalCores.isQuasisimple_of_mulEquiv φ.symm
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
   have hequiv : ↥P ≃* ↥(d4ThetaFixed Ω Fr e) :=
     (((Subgroup.equivMapOfInjective P (MulAut.conj n).toMonoidHom
@@ -180,7 +180,7 @@ theorem phi3_D4_layer_data' {K : Type} [Field K] [Finite K] [Algebra K Ω]
     have : Finite ↥(d4ThetaFixed Ω Fr e) := Finite.of_equiv _ φ.symm.toEquiv
     exact Finite.of_equiv _ hequiv.symm.toEquiv
   have hqsP : CFSG.IsQuasisimple ↥P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv hequiv.symm hqsΘ
+    LocalCores.isQuasisimple_of_mulEquiv hequiv.symm hqsΘ
   refine ⟨hQ, hfinP, hqsP, hcomm, ⟨n⁻¹ * g⁻¹, fun B => ?_⟩, e, g, he, hconjL, ⟨hequiv⟩⟩
   have hι : ∀ b : K, algebraMap K Ω b ^ (ℓ ^ f) = algebraMap K Ω b := fun b => by
     rw [← map_pow]

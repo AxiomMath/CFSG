@@ -11,7 +11,9 @@ import CFSG.ClassicalInvolution.Balance.WeakFrameExistsBasic
 import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
-import CFSG.ClassicalInvolution.Balance.WeakFrame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 
@@ -43,7 +45,7 @@ theorem exists_order_four {N : Subgroup G} {w : G} (hN : IsClassicalMember p f N
       (x : Matrix (Fin 2) (Fin 2) (GaloisField p f)) 0 0) h
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at this
     simp [slW, hB₀, Matrix.mul_apply, Fin.sum_univ_two] at this
-  have hw2 : w * w = 1 := (isCentralInvolution_of_isClassicalMember hN).sq
+  have hw2 : w * w = 1 := (IsClassicalMember.isCentralInvolution hN).sq
   set wq : ↥N ⧸ classicalInvolutionOddCore ↥N := QuotientGroup.mk ⟨w, hN.mem⟩ with hwq
   have hord : orderOf wq = 2 := by
     refine orderOf_eq_prime ?_ ?_
@@ -89,23 +91,6 @@ theorem exists_order_four {N : Subgroup G} {w : G} (hN : IsClassicalMember p f N
         = (slW (GaloisField p f) * B₀ * (slW (GaloisField p f))⁻¹ * B₀⁻¹) *
             (B₀ * slW (GaloisField p f)) := by group
       _ = B₀ * slW (GaloisField p f) := by rw [h3, one_mul]
-
-omit [Finite G] in
-theorem exists_zpowers_involution_of_sq_mem {x : G} {N : Subgroup G} (hN : Odd (Nat.card N))
-    (hx2 : x * x ∈ N) : ∃ u ∈ Subgroup.zpowers x, u * u = 1 ∧ u * x⁻¹ ∈ N := by
-  obtain ⟨k, hk⟩ := hN
-  have h1 : (⟨x * x, hx2⟩ : N) ^ Nat.card N = 1 := pow_card_eq_one'
-  have h2 : (x * x) ^ Nat.card N = 1 := congrArg Subtype.val h1
-  refine ⟨x ^ Nat.card N, Subgroup.pow_mem _ (Subgroup.mem_zpowers x) _, ?_, ?_⟩
-  · calc x ^ Nat.card N * x ^ Nat.card N = (x * x) ^ Nat.card N := by
-          rw [← pow_add, ← two_mul, pow_mul, sq]
-      _ = 1 := h2
-  · have : x ^ Nat.card N * x⁻¹ = (x * x) ^ k := by
-      rw [hk, pow_succ, mul_inv_cancel_right, pow_mul, sq]
-    rw [this]
-    exact Subgroup.pow_mem _ (by
-      have : (x * x) ∈ N := hx2
-      exact this) _
 
 end Elements
 
@@ -228,7 +213,7 @@ variable (C : TwinShapeCtxCore p f Ω z)
 
 theorem exists_lift (S : C.Spec) : Nonempty (TwinLiftCore C) := by
   classical
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField C.hp C.hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField C.hp C.hq
   have hzC := XCtx.hzC z
   have hz2 : z * z = 1 := C.hKz.sq
   obtain ⟨T, hTΩ, hTcl, hTmod⟩ := C.exists_twin S
@@ -360,7 +345,7 @@ theorem exists_lift (S : C.Spec) : Nonempty (TwinLiftCore C) := by
   obtain ⟨w, hw⟩ := C.hΩ.classical N hN.1
   have hwC := C.involution_mem_centralizer hN hw
   have hwE := C.involution_mem_exactCore hN hw
-  have hwsq := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hwsq := (IsClassicalMember.isCentralInvolution hw).sq
   have hwbar : oddQuotMk z ⟨w, hwC⟩ ∈ (C.psi C.i₁).range := by
     have := oddQuotMk_mem_modOdd hwE hwC
     rw [hNmod] at this
@@ -403,7 +388,7 @@ theorem exists_lift (S : C.Spec) : Nonempty (TwinLiftCore C) := by
     rw [this]
     exact modOdd_conjSub_of_mem_oddCoreIn ho
   have hzfix : ∀ o : G, o ∈ Subgroup.centralizer ({z} : Set G) → o * z * o⁻¹ = z :=
-    fun o ho => conj_eq_of_mem_centralizer_singleton ho
+    fun o ho => t_conj_of_mem_C ho
   have hubar : oddQuotMk z ⟨o₁ * u₀ * o₁⁻¹, huC⟩ =
       oddQuotMk z ⟨a, haC⟩ * oddQuotMk z ⟨a', ha'C⟩ :=
     (hbar o₁ u₀ ho₁ ho₁C hu₀C huC).trans hu₀bar

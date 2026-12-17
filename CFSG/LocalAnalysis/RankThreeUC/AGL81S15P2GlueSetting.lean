@@ -5,6 +5,7 @@ import CFSG.Quasithin.H13.NQCatA314ShortMap
 import CFSG.Quasithin.Background.SimsD1TransBlock
 import CFSG.Quasithin.H13.NQS1312H
 import CFSG.Quasithin.H13.LocDblCriterion
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -34,10 +35,10 @@ theorem gnSetting_subgroupOf_of_noXBlock {X : Type} [Group X] [Finite X] {T M : 
     (hNB : ∀ B : Subgroup X, B ≤ M → IsSubnormal B M → InClassXBlock B → False) :
     GNSetting ↥M (T.subgroupOf M) where
   kGroup := CFSG.IsKGroup.subgroup hX.kGroup M
-  sylow := CFSG.Quasithin.H13.LocDbl.isSylowTwoOf_subgroupOf_top
-    (CFSG.Quasithin.H13.U3.NLine.isSylowTwoOf_of_le_top hX.sylow hTM)
+  sylow := Quasithin.isSylowTwoOf_subgroupOf_top''
+    (QuasithinUnique.Fin257.isSylowTwoOf_of_le hX.sylow hTM)
   charTwo := CFSG.AGLEmbeddingD2.McLaughlin.charTwo_top_of_le hX.charTwo
-    ((CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans hTM) le_top
+    ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans hTM) le_top
   noXBlock := noXBlock_subgroupOf_of_noXBlock hNB
 
 theorem gnSetting_oddHull_sup_gnImg {X : Type} [Group X] [Finite X] {T : Subgroup X}

@@ -67,12 +67,8 @@ theorem not_isNilpotent_sl2 : ¬ Group.IsNilpotent SL2F2 := by
   intro h
   exact Group.IsNilpotent.center_ne_bot (G := SL2F2) center_sl2_eq_bot
 
-theorem layer_eq_bot_of_isSolvable' {G : Type*} [Group G] [Group.IsSolvable G] :
-    CFSG.layer G = ⊥ :=
-  CFSG.WholeGroup.layer_eq_bot_of_isSolvable
-
 theorem generalizedFitting_sl2 : CFSG.generalizedFitting SL2F2 = commutator SL2F2 := by
-  rw [CFSG.generalizedFitting, layer_eq_bot_of_isSolvable', sup_bot_eq,
+  rw [CFSG.generalizedFitting, WholeGroup.layer_eq_bot_of_isSolvable, sup_bot_eq,
     commutator_sl2_eq]
   have hA : IsPGroup 3 sl2A3 := fun x => ⟨1, by
     apply Subtype.ext

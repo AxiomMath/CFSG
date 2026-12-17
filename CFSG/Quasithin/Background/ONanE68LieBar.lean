@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.GoldschmidtTDE68Bar
 public import CFSG.Quasithin.Background.ONanE68LieFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Families
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 
@@ -27,13 +29,6 @@ theorem piBar_surjective : Function.Surjective (piBar L) := QuotientGroup.mk'_su
 
 theorem ker_piBar : (piBar L).ker = Subgroup.center ↥L := QuotientGroup.ker_mk' _
 
-theorem center_qbar_eq_bot (hq : CFSG.IsQuasisimple ↥L) : Subgroup.center (Bar.Qbar L) = ⊥ := by
-  rcases hq.2.1.eq_bot_or_eq_top_of_normal (Subgroup.center (Bar.Qbar L)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-
 theorem pre_img_eq {Y : Subgroup G} (hYL : Y ≤ L) (hZ : ∀ z ∈ Subgroup.center ↥L, (z : G) ∈ Y) :
     Fin257.pre (piBar L) ((Y.subgroupOf L).map (piBar L)) = Y := by
   ext x
@@ -49,14 +44,6 @@ theorem pre_img_eq {Y : Subgroup G} (hYL : Y ≤ L) (hZ : ∀ z ∈ Subgroup.cen
   · intro hx
     exact ⟨hYL hx, ⟨x, hYL hx⟩, hx, rfl⟩
 
-theorem isSylowTwoOf_subgroupOf_top_of {P K : Subgroup G} (hP : IsSylowTwoOf P K) :
-    IsSylowTwoOf (P.subgroupOf K) ⊤ := by
-  refine ⟨le_top, hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm, ?_⟩
-  have h : ((P.subgroupOf K).subgroupOf (⊤ : Subgroup K)).index = (P.subgroupOf K).index :=
-    Subgroup.relIndex_top_right (P.subgroupOf K)
-  rw [h]
-  exact hP.2.2
-
 end Basic
 
 section Sylow
@@ -70,7 +57,7 @@ omit [Finite G] in
 theorem isSylowTwoOf_map_piBar {P : Subgroup G} (hP : IsSylowTwoOf P L)
     (hZ : ∀ z ∈ Subgroup.center ↥L, (z : G) ∈ P) :
     IsSylowTwoOf ((P.subgroupOf L).map (piBar L)) ⊤ := by
-  have hP0 := isSylowTwoOf_subgroupOf_top_of hP
+  have hP0 := isSylowTwoOf_top_subgroupOf hP
   have hker : (piBar L).ker ≤ P.subgroupOf L := by
     rw [ker_piBar]
     intro z hz
@@ -184,7 +171,7 @@ theorem exists_theta (hInn : Ch1.EvenLieAutInner) (hmod : Ch1.SQTKCharTwoLie (Ba
   choose g hg using hinner
   have hg_mul : ∀ a b : ↥V, g (a * b) = g a * g b := by
     intro a b
-    apply conj_injective_of_center hZ0
+    apply conj_inj_of_center_bot hZ0
     rw [map_mul, ← (hg a).1, ← (hg b).1, ← (hg (a * b)).1]
     have e : (⟨((a * b : ↥V) : G), hVN' (a * b)⟩ : ↥(Subgroup.normalizer (L : Set G))) =
         ⟨(a : G), hVN' a⟩ * ⟨(b : G), hVN' b⟩ := Subtype.ext rfl
@@ -213,7 +200,7 @@ theorem theta_eq_one_iff (hZ0 : Subgroup.center (Bar.Qbar L) = ⊥) (hperf : Gro
     constructor
     · intro h; rw [h, map_one]
     · intro h
-      exact conj_injective_of_center hZ0 (h.trans (map_one _).symm)
+      exact conj_inj_of_center_bot hZ0 (h.trans (map_one _).symm)
   rw [h1, ← hθ a, CFSG.Quasithin.E6.Bar.barHom_eq_one_iff hperf, Subgroup.mem_centralizer_iff]
   constructor
   · intro h x hx
@@ -224,7 +211,7 @@ theorem theta_eq_one_iff (hZ0 : Subgroup.center (Bar.Qbar L) = ⊥) (hperf : Gro
 theorem theta_equivariant (hZ0 : Subgroup.center (Bar.Qbar L) = ⊥) (x : ↥L) (a b : ↥V)
     (hb : (b : G) = (x : G) * a * (x : G)⁻¹) :
     θ b = piBar L x * θ a * (piBar L x)⁻¹ := by
-  apply conj_injective_of_center hZ0
+  apply conj_inj_of_center_bot hZ0
   rw [map_mul, map_mul, map_inv, ← hθ a, ← hθ b]
   have e : (⟨(b : G), hVN b.2⟩ : ↥(Subgroup.normalizer (L : Set G))) =
       ⟨(x : G), Subgroup.le_normalizer x.2⟩ * ⟨(a : G), hVN a.2⟩ *

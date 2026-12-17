@@ -253,7 +253,7 @@ theorem twistedParabolicSum_eq_of_chainCheck [Fintype (WeylGroup t.tag)] (q : �
       exact mem_maskSet.2 (by simpa using this)
     obtain ⟨hL, hlens⟩ := s.cert.isOrbitList hJ hcert
     have hlamρ : permLattice t.perm (decodeVec (τ := t.tag) s.cert.lam) =
-        decodeVec s.cert.lam := OrbitCert.eq_of_ofFn_beq hlam
+        decodeVec s.cert.lam := CFSG.Blueprint.Chevalley.RootCertificate.eq_of_ofFn_beq hlam
     rw [twistedParabolicSum_eq_mul (Finset.coe_subset.2 hJ) hJ'ρ hJ'ρ',
       hL.twistedCosetSum_eq_sum hJρ hJ'ρ' hlamρ,
       twistedParabolicSum_eq_of_chainCheck q ss s.prev hss, List.map_cons, List.prod_cons]

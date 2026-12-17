@@ -104,7 +104,7 @@ theorem isElemAbelian_sup_zpowers_and_exists_card [Finite Y] {p : ℕ} (hp : p.P
   have hcomm : B₀ ≤ Subgroup.centralizer ((Subgroup.zpowers w : Subgroup Y) : Set Y) := by
     rw [Subgroup.le_centralizer_iff]
     exact Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_iff.mpr fun b hb => hwB b hb)
-  have hE := elementary_abelian_sup_of_commuting p hB₀ (isElemAbelian_zpowers hw) hcomm
+  have hE := elementary_abelian_sup_of_commuting p hB₀ (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw) hcomm
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hB₀.isPGroup
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hE.isPGroup
   refine ⟨hE, b, a, ?_, hb, ha⟩
@@ -123,7 +123,7 @@ theorem isElemAbelian_zpowers_sup_zpowers_and_two_le_pRank [Finite Y] {p : ℕ} 
     IsElemAbelian p (Subgroup.zpowers z ⊔ Subgroup.zpowers w) ∧
       2 ≤ pRank p (Subgroup.zpowers z ⊔ Subgroup.zpowers w) := by
   obtain ⟨hE, b, a, hba, hb, ha⟩ := isElemAbelian_sup_zpowers_and_exists_card hp
-    (isElemAbelian_zpowers (hz ▸ pow_orderOf_eq_one z)) hw
+    (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hz ▸ pow_orderOf_eq_one z)) hw
     (fun n hn => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
       exact (Commute.zpow_left (show Commute z w from hzw) k).eq) hwz
@@ -145,7 +145,7 @@ theorem mem_sylow_of_mem_of_commute_of_isSubnormal {X : Type*} [Group X] [Finite
     rw [(hg.zpow_right k).mul_inv_cancel]
     exact hn⟩
   have hNp : IsPGroup p (Subgroup.zpowers v') :=
-    (isElemAbelian_zpowers (x := v') (p := p) (Subtype.ext hvp)).isPGroup
+    (CFSG.Quasithin.isElemAbelian_zpowers_of_pow_eq_one (x := v') (p := p) (Subtype.ext hvp)).isPGroup
   have hNP : Subgroup.zpowers v' ≤ (P : Subgroup K) := hNp.le_sylow_of_normal P
   have hmem : v ∈ (P : Subgroup K).map K.subtype := ⟨v', hNP (Subgroup.mem_zpowers v'), rfl⟩
   rw [hP] at hmem

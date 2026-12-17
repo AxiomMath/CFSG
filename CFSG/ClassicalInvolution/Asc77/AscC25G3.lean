@@ -138,7 +138,7 @@ theorem tau0_conj_R0' : conjSub (tau0 : Su K p f 4) (R0' K p f) = R0' K p f := b
 
 theorem s0_mul_x0 : (s0 : Su K p f 4) * x0 K p f = tau0 * s0 := by
   apply suMat_injective
-  rw [suMat_mul, suMat_mul, s0, suMat_blockEmb, suMat_jSU, L4.blockMat_four_one', suMat_x0,
+  rw [suMat_mul, suMat_mul, s0, suMat_blockEmb, suMat_jSU, T8W.blockMat_four_one, suMat_x0,
     suMat_tau0]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
@@ -170,7 +170,7 @@ theorem twinCent6_psu4 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {Y : Type}
     (hz' : IsUniqueInvolution (R'.map θ) z') :
     ∃ τ y : Y, τ ≠ z' ∧ τ * z' = z' * τ ∧ τ * τ = 1 ∧ y * z' * y⁻¹ = τ ∧
       conjSub τ (R.map θ) = R.map θ ∧ conjSub τ (R'.map θ) = R'.map θ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨i, hi⟩ := hR
   obtain ⟨i', hi'⟩ := hR'
   have hRR : R ≠ R' := fun h => hne (by rw [h])

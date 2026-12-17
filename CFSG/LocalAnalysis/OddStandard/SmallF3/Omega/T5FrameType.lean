@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Frame
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaInvol
+import CFSG.Mathlib.Data.ZMod.IntUnitsPower
 
 public section
 
@@ -40,7 +41,7 @@ private theorem NFrame.commSp_signChange (fr : NFrame Q ι c) (J : Finset ι) :
     by_contra hiJ
     have h1 : fr.b.repr (((fr.signChange J : OGroup Q) : V ≃ₗ[ZMod 3] V) v) i =
         fr.b.repr (-v) i := by rw [hv]
-    rw [fr.repr_signChange J v i, map_neg, Finsupp.neg_apply,
+    rw [fr.repr_signChange J v i, map_neg, neg_apply,
       ite_eq_right (by simpa only [Finset.mem_coe] using hiJ)] at h1
     have h2 : (2 : ZMod 3) * fr.b.repr v i = 0 := by
       rw [two_mul]
@@ -49,7 +50,7 @@ private theorem NFrame.commSp_signChange (fr : NFrame Q ι c) (J : Finset ι) :
   · intro hsupp
     apply fr.b.repr.injective
     ext i
-    rw [fr.repr_signChange J v i, map_neg, Finsupp.neg_apply]
+    rw [fr.repr_signChange J v i, map_neg, neg_apply]
     by_cases hiJ : i ∈ J
     · simp [hiJ]
     · have h0 : fr.b.repr v i = 0 := by
@@ -58,21 +59,6 @@ private theorem NFrame.commSp_signChange (fr : NFrame Q ι c) (J : Finset ι) :
           Finset.mem_coe.mpr (Finsupp.mem_support_iff.mpr hne)
         exact hiJ (by simpa only [Finset.mem_coe] using hsupp hmem)
       simp [hiJ, h0]
-
-omit [FiniteDimensional (ZMod 3) V] [DecidableEq ι] in
-private theorem NFrame.finrank_span_frame (fr : NFrame Q ι c) (J : Finset ι) :
-    Module.finrank (ZMod 3) (Submodule.span (ZMod 3) (fr.b '' (J : Set ι))) = J.card := by
-  have hli : LinearIndependent (ZMod 3) (fun i : J => fr.b (i : ι)) :=
-    fr.b.linearIndependent.comp _ Subtype.val_injective
-  have hrange : Set.range (fun i : J => fr.b (i : ι)) = fr.b '' (J : Set ι) := by
-    rw [show Set.range (fun i : J => fr.b (i : ι)) = Set.range (fr.b ∘ Subtype.val) from rfl,
-      Set.range_comp, Subtype.range_coe]
-  rw [← hrange, finrank_span_eq_card hli, Fintype.card_coe]
-
-private theorem neg_one_pow_units_of_even {n : ℕ} (hn : Even n) : (-1 : ℤˣ) ^ n = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [show k + k = 2 * k from (two_mul k).symm, pow_mul, show (-1 : ℤˣ) ^ 2 = 1 by decide,
-    one_pow]
 
 private theorem NFrame.quadSign_span_frame (hQ : Q.Nondegenerate) (fr : NFrame Q ι c)
     (J : Finset ι) (hJ : Even J.card)
@@ -124,7 +110,7 @@ private theorem NFrame.quadSign_span_frame (hQ : Q.Nondegenerate) (fr : NFrame Q
       rw [← hrepr]
       exact quadSign_congr hnd' ⟨QuadraticMap.isometryEquivBasisRepr _ B⟩
     have hndw : (QuadraticMap.weightedSumSquares (ZMod 3) (fun _ : J => c)).Nondegenerate :=
-      QuadraticMap.nondegenerate_weightedSumSquares (fun _ => isRegular_iff_ne_zero.mpr hc)
+      QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr (fun _ => isRegular_iff_ne_zero.mpr hc)
     have heq : QuadraticMap.weightedSumSquares (ZMod 3) (fun _ : Fin J.card => c) =
         TauCeti.presentedForm ⟨J.card, fun _ : Fin J.card => c'⟩ := by
       rw [TauCeti.presentedForm_eq_weightedSumSquares_coe]
@@ -167,15 +153,12 @@ theorem NFrame.signChange_mem_omegaGroup (hQ : Q.Nondegenerate) (fr : NFrame Q �
     simpa only [invType] using congrArg Prod.snd h
   exact ⟨by rw [hdim]; exact hJ, by rw [hsign, hdim]⟩
 
-private theorem toSign_neg_one : toSign (-1 : (ZMod 3)ˣ) = -1 := by
-  simp [toSign, show (-1 : (ZMod 3)ˣ) ≠ 1 by decide]
-
 theorem exists_nframe_six (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hs : quadSign Q = -1) : Nonempty (NFrame Q (Fin 6) 1) := by
   let Q₀ : QuadraticForm (ZMod 3) (Fin 6 → ZMod 3) :=
     QuadraticMap.weightedSumSquares (ZMod 3) fun _ : Fin 6 => (1 : ZMod 3)
   have hQ₀ : Q₀.Nondegenerate := by
-    refine QuadraticMap.nondegenerate_weightedSumSquares fun _ => ?_
+    refine QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr fun _ => ?_
     rw [isRegular_iff_ne_zero]
     exact one_ne_zero
   have hdim₀ : Module.finrank (ZMod 3) (Fin 6 → ZMod 3) = 6 := by
@@ -211,7 +194,7 @@ theorem exists_nframe_five (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
   let Q₀ : QuadraticForm (ZMod 3) (Fin 5 → ZMod 3) :=
     QuadraticMap.weightedSumSquares (ZMod 3) fun _ : Fin 5 => (c' : ZMod 3)
   have hQ₀ : Q₀.Nondegenerate := by
-    refine QuadraticMap.nondegenerate_weightedSumSquares fun _ => ?_
+    refine QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr fun _ => ?_
     rw [isRegular_iff_ne_zero]
     exact c'.ne_zero
   have hdim₀ : Module.finrank (ZMod 3) (Fin 5 → ZMod 3) = 5 := by
@@ -253,7 +236,7 @@ theorem exists_nframe_five (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
       · subst hmi
         rw [Pi.single_eq_same, Pi.single_eq_of_ne hij, mul_zero, mul_zero]
       · rw [Pi.single_eq_of_ne hmi, zero_mul, mul_zero]
-    rw [hsum, smul_zero]
+    simp only [smul_eq_mul, hsum, mul_zero]
   have hsign₀ : quadSign Q₀ = quadSign Q := by
     have heq : Q₀ = TauCeti.presentedForm ⟨5, fun _ : Fin 5 => c'⟩ :=
       (TauCeti.presentedForm_eq_weightedSumSquares_coe (fun _ : Fin 5 => c')).symm

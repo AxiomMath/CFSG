@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.H13.NQS1312O
 public import CFSG.Quasithin.MS93.Burnside.C134Big
 public import CFSG.Quasithin.H13.NQS1312N
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -46,7 +52,7 @@ theorem false_of_c27SL3_even_lineW [Finite G]
   set VK := omegaOneCenterOf (pCoreOf 2 (K ⊔ Q)) with hVK
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQC : Q ≤ centralizer (V : Set G) := hTC ▸ inf_le_right
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hKH : K ≤ lineH Φ := le_of_mem_cComp hK
   have hyp : HypC23 (lineH Φ) Q (lineH Φ ⊓ normalizer (L : Set G)) :=
     hypC23_line h1332 hH hF hΦLs hΦN
@@ -78,21 +84,21 @@ theorem false_of_c27SL3_even_lineW [Finite G]
     lineN_le_normalizer_lineH hKN hKH hK3 hxN (lineH_le_lineN hk₁H) hx3 hk₁3 hxk hk₁H hxH
   have hxK : x ∈ normalizer (K : Set G) := hNK hxN
   have hxQ : x ∈ normalizer (Q : Set G) :=
-    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) (mem_sup_left hxL)
+    CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) (Subgroup.mem_sup_left hxL)
   have hxP : x ∈ normalizer (pCoreOf 2 (K ⊔ Q) : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup_line hxK hxQ)
+    CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup_of_mem hxK hxQ)
   have hxQc : x ∈ normalizer (c134Q (K ⊔ Q) K : Set G) :=
-    mem_normalizer_commutator_line hxP hxK
+    mem_normalizer_commutator_of_mem hxP hxK
   have hxZ : x ∈ normalizer (centerOf (c134Q (K ⊔ Q) K) : Set G) :=
     A4.normalizer_le_normalizer_centerOf _ hxQc
   have hxU : x ∈ normalizer ((⁅centerOf (c134Q (K ⊔ Q) K), K⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator_line hxZ hxK
+    mem_normalizer_commutator_of_mem hxZ hxK
   have hPK : pCoreOf 2 (K ⊔ Q) ≤ normalizer (K : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (sup_le Subgroup.le_normalizer hQK)
-  have hQcK : c134Q (K ⊔ Q) K ≤ K := commutator_le_of_le_normalizer_line hPK
+  have hQcK : c134Q (K ⊔ Q) K ≤ K := commutator_le_right_of_le_normalizer hPK
   have hZK : centerOf (c134Q (K ⊔ Q) K) ≤ K := inf_le_left.trans hQcK
   have hUK : ⁅centerOf (c134Q (K ⊔ Q) K), K⁆ ≤ K :=
-    commutator_le_of_le_normalizer_line (hZK.trans Subgroup.le_normalizer)
+    commutator_le_right_of_le_normalizer (hZK.trans Subgroup.le_normalizer)
   have hQH : Q ≤ lineH Φ :=
     hQC.trans (Subgroup.centralizer_le (by
       intro y hy
@@ -127,7 +133,7 @@ theorem false_of_c27SL3_even_lineW [Finite G]
     have hn' := even_of_quot_statedSL3 hn hn1 hcard hcard' hαs hker hα's hα'ker
     have hβi : Function.Injective β := by
       rw [← MonoidHom.ker_eq_bot_iff, hβker, Subgroup.bot_subgroupOf]
-    exact hfin hQcK hKW hxQc (isElemAbelian_of_injective_line add_self_eq_zero_line' β hβi)
+    exact hfin hQcK hKW hxQc (isElemAbelian_of_injective_line kpgl_add_self β hβi)
       fun H hKH' hWH => Vol2.Ch11.SecA.a319Hyp_one hKH' hWH hKW hn'
         (by rw [Nat.card_eq_fintype_card, hcard'])
         (natOn_of_isNaturalSection hα's hα'ker hβs hβker hβeq)

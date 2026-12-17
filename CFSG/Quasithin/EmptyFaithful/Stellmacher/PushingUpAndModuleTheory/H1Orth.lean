@@ -86,7 +86,7 @@ private theorem pB_eq : pB = finRotate 5 := by decide +kernel
 
 private theorem closure_pA_pB : Subgroup.closure ({pA, pB} : Set (Perm (Fin 5))) = ⊤ := by
   have h := Equiv.Perm.closure_cycle_adjacent_swap (σ := pB) (x := 0)
-    (by rw [pB_eq]; exact isCycle_finRotate) (by rw [pB_eq]; exact support_finRotate)
+    (by rw [pB_eq]; exact isCycle_finRotate) (by rw [pB_eq]; exact supportFinset_finRotate)
   have e : swap (0 : Fin 5) (pB 0) = pA := by decide
   rw [e, Set.pair_comm] at h
   exact h

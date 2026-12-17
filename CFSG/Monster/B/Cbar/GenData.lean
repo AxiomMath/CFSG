@@ -73,12 +73,9 @@ theorem tStar_mem_rhoCQ : tStar ∈ rhoCQ := mem_rhoCQ.2 ⟨rStar, rStar_mem_cen
 instance : Finite Cgen :=
   Finite.of_injective (Subgroup.inclusion Cgen_le_Gmat) (Subgroup.inclusion_injective _)
 
-theorem rhoEquiv_one' : rhoEquiv 1 = 1 :=
-  (congrArg thetaEquiv (map_one rhoPair)).trans thetaEquiv_one
-
 theorem tStar_ne_one : tStar ≠ 1 := by
   intro h
-  have h1 : rStar = 1 := rhoEquiv_injective (h.trans rhoEquiv_one'.symm)
+  have h1 : rStar = 1 := rhoEquiv_injective (h.trans Short.rhoEquiv_one.symm)
   have hc : rStar ∈ Subgroup.center Q := by rw [h1]; exact Subgroup.one_mem _
   exact Short.not_mem_center_of_isShortCoord isShortCoord_rStar hc
 
@@ -87,7 +84,7 @@ theorem tStar_mul_self : tStar * tStar = 1 := by
     have := sq_eq_one_of_isShort isShortCoord_rStar
     rwa [pow_two] at this
   change rhoEquiv rStar * rhoEquiv rStar = 1
-  rw [← rhoEquiv_mul, h, rhoEquiv_one']
+  rw [← rhoEquiv_mul, h, Short.rhoEquiv_one]
 
 theorem orderOf_tStar : orderOf tStar = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact tStar_mul_self) tStar_ne_one
@@ -159,5 +156,27 @@ theorem short_centralizer_generated_subgroup_data :
   ⟨rfl, rfl, fun _ => mem_rhoCQ, tStar_mem_Jstar, xmat_mem_Jstar, rhoCQ_le_Jstar, Jstar_le_Cgen,
     tauB_mem_Cgen, Cgen_le, inferInstance, rfl, natCard_Zstar, Zstar_le_center, inferInstance, rfl,
     ker_kappa, rfl, rfl, rfl, rfl, Ebar_le_Jbar, xbar_mem_Ebar⟩
+
+end CFSG.Monster.B
+
+end
+
+namespace CFSG.Monster.B
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.B.Short
+open CFSG.Monster.ScalarKernel
+
+public theorem conjQ_rStar_of_mem_Jstar {p : Pvis} (hp : thetaEquiv p ∈ Jstar) :
+    conjQ p rStar = rStar := by
+  have hc : thetaEquiv p * tStar = tStar * thetaEquiv p :=
+    Subgroup.mem_centralizer_singleton_iff.1 hp.2
+  have h1 := Visible.thetaEquiv_conj_rhoEquiv p rStar
+  have h2 : thetaEquiv p * rhoEquiv rStar * (thetaEquiv p)⁻¹ = rhoEquiv rStar :=
+    (congrArg (· * (thetaEquiv p)⁻¹) hc).trans (mul_inv_cancel_right tStar (thetaEquiv p))
+  exact rhoEquiv_injective (h1.symm.trans h2)
 
 end CFSG.Monster.B

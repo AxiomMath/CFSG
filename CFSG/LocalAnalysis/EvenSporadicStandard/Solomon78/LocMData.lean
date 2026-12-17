@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1Slim
 public import CFSG.Monster.Existence.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterTransfer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,16 +26,6 @@ structure MonsterFacts (Y : Type) [Group Y] : Prop where
 theorem outTwo_of_allInner {Y : Type} [Group Y] (h : AllInner Y) : OutTwo Y :=
   fun α _ => Or.inl (h α)
 
-theorem exists_inner_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
-    (h : ∀ α : MulAut X', ∃ c : X', ∀ x : X', α x = c * x * c⁻¹) (α : MulAut X) :
-    ∃ c : X, ∀ x : X, α x = c * x * c⁻¹ := by
-  obtain ⟨c, hc⟩ := h (e.symm.trans (α.trans e))
-  refine ⟨e.symm c, fun x => ?_⟩
-  have := hc (e x)
-  apply e.injective
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at this
-  simpa using this
-
 theorem allInner_of_quotient {C B : Type} [Group C] [Group B] (hperf : Group.IsPerfect C)
     (e : C ⧸ center C ≃* B) (hB : AllInner B) (α : MulAut C) :
     ∃ c : C, ∀ k, α k = c * k * c⁻¹ := by
@@ -49,7 +40,7 @@ theorem factorization_two_monsterOrder : monsterOrder.factorization 2 = 46 := by
       31 * 41 * 47 * 59 * 71) := by
     unfold monsterOrder
     ring
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -58,7 +49,7 @@ theorem factorization_two_double_baby : (2 * monsterBabyOrder).factorization 2 =
       47) := by
     unfold monsterBabyOrder
     ring
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

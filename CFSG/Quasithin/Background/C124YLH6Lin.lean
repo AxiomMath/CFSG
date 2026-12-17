@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.Quasithin.C124.YL.H6
 open Matrix
 
 variable {K : Type} [Field K]
-
-theorem exists_dot_one {v : Fin 3 → K} (hv : v ≠ 0) : ∃ y : Fin 3 → K, v ⬝ᵥ y = 1 := by
-  obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hv (funext h)
-  refine ⟨(v i)⁻¹ • Pi.single i 1, ?_⟩
-  simp [dotProduct_smul, dotProduct_single, hi]
 
 theorem eq_one_add_vecMulVec {v : Fin 3 → K} (hv : v ≠ 0) {x : Matrix (Fin 3) (Fin 3) K}
     (hx : ∀ y, v ⬝ᵥ y = 0 → x.mulVec y = y) :

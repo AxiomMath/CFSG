@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.SteinbergCAF4NonregularSp4
 public import CFSG.RankThree.Chevalley.SteinbergBNF4NativeB2
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusTorus
 public import CFSG.RankThree.Lattice.SteinbergBIListMatrix
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -82,13 +83,13 @@ theorem exists_rootDiagUnit_conj_eq_on_subsystemGroup
         g = xUnit .F4 L i a ∨ g = yUnit .F4 L i a} := by
     rintro _ ⟨j, hj, a, rfl | rfl⟩
     · obtain ⟨A, hA⟩ : xUnit .F4 L j a ∈ (rootSL2 .F4 L (Pi.single j 1)).range := by
-        rw [range_rootSL2_of_isRoot (isRoot_single .F4 j)]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single .F4 j)]
         exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨a, pinnedX_single .F4 L j a⟩)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← hA]
       exact key j hj A
     · obtain ⟨A, hA⟩ : yUnit .F4 L j a ∈ (rootSL2 .F4 L (Pi.single j 1)).range := by
-        rw [range_rootSL2_of_isRoot (isRoot_single .F4 j)]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single .F4 j)]
         exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨a, pinnedX_neg_single .F4 L j a⟩)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← hA]
@@ -214,7 +215,7 @@ theorem exists_subsystemGroup_inf_fixed_eq
       B * Matrix.GeneralLinearGroup.map F (f4B2Rep Ω z : GL (Fin 4) Ω) * B⁻¹ := fun z => by
     obtain ⟨hσ, hFz⟩ := hrbc Ω F z
     have hzσ : Units.map (entrywiseHom F) (z : ModGL .F4 Ω) = baseChangeGL F (z : ModGL .F4 Ω) :=
-      units_map_entrywiseHom_eq_baseChangeGL_self F _
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL F _
     have e1 : (⟨twistedEntrywise m F z, hθQ z z.2⟩ : Q) =
         ⟨v, hvQ⟩ * ⟨h₀ * baseChangeGL F (z : ModGL .F4 Ω) * h₀⁻¹, hN _ hσ⟩ *
           ⟨v, hvQ⟩⁻¹ := by
@@ -321,8 +322,8 @@ theorem subsystemGroup_le_centralizer_of_torusRootChar
   obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hz
   have hneg : ∀ j, torusRootChar (rootDiagUnit .F4 c) (Pi.single j 1) = 1 →
       torusRootChar (rootDiagUnit .F4 c) (-Pi.single j 1) = 1 := fun j hj => by
-    rw [torusRootChar_rootDiagUnit c (isRoot_single .F4 j)] at hj
-    rw [torusRootChar_rootDiagUnit c (IsRoot.neg (isRoot_single .F4 j)), rootChar_neg',
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c (isRoot_single .F4 j)] at hj
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c (IsRoot.neg (isRoot_single .F4 j)), ClassicalInvolution.G2D4Models.rootChar_neg_inv,
       Units.val_inv_eq_inv_val, hj, inv_one]
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨j, hj, a, rfl | rfl⟩

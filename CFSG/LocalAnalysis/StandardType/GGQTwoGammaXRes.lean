@@ -22,7 +22,7 @@ open Module
     {y : G} {K : Subgroup G}, GGNbr p B x D J y K →
     ∀ M : GGQTwoModel p Bs x y D L J K,
       (∃ k : ℕ, 2 ≤ k ∧ ∃ f : Fin (2 * k) ≃ {i // i ≠ M.a},
-        ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) →
+        ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) →
       Submodule.span (ZMod p) (insert M.xV (Set.range fun i : {k // k ≠ M.a} => M.coroot i)) = ⊤ →
       ∀ φ ∈ ggAutomizer ⊤ Bs,
         ggLin (p := p) M.model φ M.xV ∈ Submodule.span (ZMod p) {M.xV} →

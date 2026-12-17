@@ -103,7 +103,7 @@ private lemma le3e6_smallA_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hE : labX.tag = .twE6 := by rw [hX]
     rcases htag with h | h <;> rw [hE] at h <;> exact absurd h (by decide)
 
-private lemma le3e6_nine_tag {p : ℕ} {labJ labX : LargeEvenLabel}
+public lemma le3e6_nine_tag {p : ℕ} {labJ labX : LargeEvenLabel}
     (hr : ggRowTwoNode p labJ labX) (h8 : labX.rank = 8) :
     labX.tag = .A ∨ labX.tag = .twA := by
   rcases hr with ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩ | ⟨-, -, -, hX⟩
@@ -116,12 +116,7 @@ private lemma le3e6_nine_tag {p : ℕ} {labJ labX : LargeEvenLabel}
     have : labX.rank = 0 := by rw [hX]
     omega
 
-private theorem le3e6_xdatum_of_A {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime]
-    {Bs X : Subgroup G} (h : GGResXDatumA p Bs X n) : GGResXDatum p Bs X := by
-  obtain ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, e, hM, hW, hC, hlin, hrefl, hpair, hf, hcl⟩ := h
-  exact ⟨Λ, i1, i2, M, C, V, i3, i4, ι, φ, h, α, hW, hC, hlin, hrefl, hpair, hf, hcl⟩
-
-private theorem le3e6_xdatumA {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem le3e6_xdatumA {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
     (hD : GGTwoNodeIndepDatum) (hH : GGResHyp p B Bs x L D J y K)
     (X : Subgroup G) (z : G) (hXz : (X = L ∧ z = x) ∨ (X = K ∧ z = y)) (hz : z ∈ X)
@@ -204,7 +199,7 @@ theorem ggResTwoNodeIndepLE3Rest_of_E6 (hE6 : GGResTwoNodeIndepLE3E6Input)
     by_cases hK2 : GGResTwoNodeSideDatum p Bs K J
     · exact hTwo G p B Bs x L D J y K hH hF hS hE (Or.inr (Or.inr (Or.inl ⟨hrowL0, hxL, hK2⟩)))
     · have hXs : GGResTwoNodeSideDatum p Bs L J :=
-        (hJ2 G p B Bs x L D J y K hH).1 (le3e6_xdatum_of_A hXdA) hrow2
+        (hJ2 G p B Bs x L D J y K hH).1 (l6a_xdatum_of_A hXdA) hrow2
       have hle : Nat.card Bs ≤ p ^ (labX.rank + 1) :=
         ggLE3_card_le_of_fix (N := labX.rank + 1) (by omega)
           (by simpa [Nat.add_sub_cancel] using hXdA) hxp hfixL
@@ -228,7 +223,7 @@ theorem ggResTwoNodeIndepLE3Rest_of_E6 (hE6 : GGResTwoNodeIndepLE3E6Input)
     by_cases hL2 : GGResTwoNodeSideDatum p Bs L J
     · exact hTwo G p B Bs x L D J y K hH hF hS hE (Or.inr (Or.inr (Or.inr ⟨hrowK0, hyK, hL2⟩)))
     · have hXs : GGResTwoNodeSideDatum p Bs K J :=
-        (hJ2 G p B Bs x L D J y K hH).2 (le3e6_xdatum_of_A hXdK) hrow2
+        (hJ2 G p B Bs x L D J y K hH).2 (l6a_xdatum_of_A hXdK) hrow2
       have hXI : GGResXDatumAIndep p Bs K labX.rank :=
         le3e6_xdatumAIndep_K hD hH hJΛ hXΛ hJlab hXlab hr.1.1 hyK hr hr.2
       have hrowN : GGResRowAt (fun p labJ labK => ggRowTwoNode p labJ labK ∧
@@ -265,7 +260,7 @@ theorem ggResTwoNodeIndepLE3Rest_of_E6 (hE6 : GGResTwoNodeIndepLE3E6Input)
       have hN5 : 5 ≤ labX.rank + 1 := by omega
       have hpN : p ∣ labX.rank + 1 := by rw [hN, hp3]; norm_num
       have hXs : GGResTwoNodeSideDatum p Bs L J :=
-        (hJ2 G p B Bs x L D J y K hH).1 (le3e6_xdatum_of_A hXdA) hrow2
+        (hJ2 G p B Bs x L D J y K hH).1 (l6a_xdatum_of_A hXdA) hrow2
       have hle : Nat.card Bs ≤ p ^ (labX.rank + 1) :=
         ggLE3_card_le_of_fix (N := labX.rank + 1) (by omega)
           (by simpa [Nat.add_sub_cancel] using hXdA) hxp hfixL
@@ -291,7 +286,7 @@ theorem ggResTwoNodeIndepLE3Rest_of_E6 (hE6 : GGResTwoNodeIndepLE3E6Input)
       have hN5 : 5 ≤ labX.rank + 1 := by omega
       have hpN : p ∣ labX.rank + 1 := by rw [hN, hp3]; norm_num
       have hXs : GGResTwoNodeSideDatum p Bs K J :=
-        (hJ2 G p B Bs x L D J y K hH).2 (le3e6_xdatum_of_A hXdK) hrow2
+        (hJ2 G p B Bs x L D J y K hH).2 (l6a_xdatum_of_A hXdK) hrow2
       have h3card := ggLE3_three_card_fixY hp2 hBs hN5 hpN
         (by simpa [Nat.add_sub_cancel] using hXdK) hXs hL3n hL2 hxBs hx1 hxp hfixx hfixL
       rcases h3card with ⟨-, hN6, -⟩ | hcard

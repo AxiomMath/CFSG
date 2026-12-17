@@ -243,8 +243,8 @@ theorem decomp_of_fixed {U X : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤
     U ⊓ ⁅V, X⁆ = ⊥ ∧ U ⊔ ⁅V, X⁆ = V := by
   classical
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := IntMod.sq_eq_one
-  have hdec1 := Asc81c.fixV_inf_commSub_eq_bot' hW hodd
-  have hdec2 := Asc81c.fixV_sup_commSub_eq_top' hW hodd
+  have hdec1 := EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd
+  have hdec2 := EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hodd
   have hcomm := map_valHom_commSub_eq hV hXN
   have hfixU : ∀ w ∈ fixV (autI hV X), E3.valHom hV w ∈ U := by
     intro w hw

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFact12618b
 public import CFSG.Quasithin.Vol2.KGFact12614Cases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -85,15 +88,6 @@ theorem imgA_conj {K : Subgroup Γ} {n : ℕ} (e : ↥K ≃* ↥(alternatingGrou
     simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
       Subgroup.coe_subtype, MulAut.conj_apply, hxy, map_mul, map_inv]
 
-omit [Finite Γ] in
-theorem map_conj_map_conj (X : Subgroup Γ) (a b : Γ) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem a7_branch {Y K T B : Subgroup Γ} (hYK : Y ≤ Subgroup.normalizer (K : Set Γ))
     (hKY : K ≤ Y) (hKs : IsSimpleGroup ↥K) (hA7 : IsAlt 7 ↥K) (hT : IsSylowTwoOf T Y)
     (hYeq : Y = K ⊔ T) (hO2 : pCoreOf 2 Y = ⊥) (hBK : B < K)
@@ -155,7 +149,7 @@ theorem a7_branch {Y K T B : Subgroup Γ} (hYK : Y ≤ Subgroup.normalizer (K : 
     have hBys : IsSimpleGroup ↥By := (MulEquiv.isSimpleGroup_congr eBy).1 hBs
     have hByc : Nat.card ↥By = 360 := by rw [← Nat.card_congr eBy.toEquiv, ha]
     obtain ⟨q, hq⟩ := exists_imgA_eq_stab7 e hByK hBys hByc
-    obtain ⟨g, hg, hgq⟩ := exists_alt7_apply_eq p q
+    obtain ⟨g, hg, hgq⟩ := sec4F_exists_alt p q
     set k : Γ := ((e.symm ⟨g, hg⟩ : ↥K) : Γ) with hkdef
     have hk : k ∈ K := (e.symm ⟨g, hg⟩).2
     have hek : ((e ⟨k, hk⟩ : ↥(alternatingGroup (Fin 7))) : Perm (Fin 7)) = g := by
@@ -169,7 +163,7 @@ theorem a7_branch {Y K T B : Subgroup Γ} (hYK : Y ≤ Subgroup.normalizer (K : 
     refine ⟨k, hk, ?_⟩
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show B.map (MulAut.conj (k⁻¹ * y)).toMonoidHom = B
-    rw [← map_conj_map_conj B y k⁻¹, ← hBy, ← hBk, map_conj_map_conj, inv_mul_cancel]
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj B y k⁻¹, ← hBy, ← hBk, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
     ext x
     simp
   set N := Y ⊓ Subgroup.normalizer (B : Set Γ) with hN

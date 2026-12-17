@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptOrth
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptOrder
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptSign
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptSkew
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -82,7 +83,7 @@ theorem eq_one_of_central_of_mem_planeGroupU (hf : 1 ≤ f) (hp2 : p ≠ 2) (hq 
     (hP2 : finrank (GaloisField p (2 * f)) P = 2) {ζ : Su (GaloisField p (2 * f)) p f 6}
     (hζ : ζ ∈ Subgroup.center (Su (GaloisField p (2 * f)) p f 6))
     (hζP : ζ ∈ planeGroupU (GaloisField p (2 * f)) p f P) : ζ = 1 := by
-  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_K hq
   have hσ := isUnitaryInvolution_unitaryInvolution (p := p) (f := f) hK
   obtain ⟨a, ha⟩ := eq_smul_one_of_commute (unitaryFieldData_te6 hf) hp2 (by norm_num : 3 ≤ 6)
     (suMat ζ) (by
@@ -261,7 +262,7 @@ theorem te6NotGraphField_of_partner (hMFZ : Gaps.FundNoncentral p) (hIH : LocalL
       intro h
       obtain ⟨W, hW⟩ := hlin
       exact not_commutes_of_linearBlockStandardPair hW
-        (commutes_map_of_commutes (D.hom i) (h ▸ hcKL))
+        (commutes_map_hom (D.hom i) (h ▸ hcKL))
     have hv2 : orderOf v = 2 := hv.orderOf_eq_two
     have hvv : v * v = 1 := by
       have := pow_orderOf_eq_one v
@@ -287,7 +288,7 @@ theorem te6NotGraphField_of_partner (hMFZ : Gaps.FundNoncentral p) (hIH : LocalL
     obtain ⟨W, hW⟩ := hSign (D.hom i) (D.ker_le_center i) R_K hRK.2.1 R_N hRN.2.1 R_L hRL.2.1
       hlin hcKL hcLN hneLN _ hybN hyb2 hnorm
     obtain ⟨ρ, hρ⟩ := exists_unit_orderOf_card_sub_one (F := GaloisField p f)
-    have h2F : (2 : GaloisField p f) ≠ 0 := two_ne_zero_of_charP_ne_two (K := GaloisField p f)
+    have h2F : (2 : GaloisField p f) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField p f)
       (p := p) hp2
     obtain ⟨t, htL, htv, hto⟩ := exists_pair_torus_element h2F hW hybN hyb2 ρ
     rw [← hRL.2.2] at htL

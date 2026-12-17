@@ -25,32 +25,10 @@ theorem unpack_powWK (M : Nat) : ∀ e : Nat, U (powWK M e) = pow (U M) e
     exact CFSG.KC.Co1B.one_eq.symm
   | e + 1 => by
     change U (strictN (powWK M e) fun a => mulWK a M) = mul (pow (U M) e) (U M)
-    rw [MatL.strictN_eq, ← mul_unpackW, unpack_powWK M e]
-
-theorem foldr_rowV (X : Nat) : ∀ m j : Nat,
-    ((List.range' j m).map (MatL.rowV X)).foldr (fun r acc => r + 16777216 * acc) 0 =
-      X / 2 ^ (24 * j) % 2 ^ (24 * m)
-  | 0, j => by simp only [List.range'_zero, List.map_nil, List.foldr_nil, Nat.mul_zero,
-      Nat.pow_zero, Nat.mod_one]
-  | m + 1, j => by
-    rw [List.range'_succ, List.map_cons, List.foldr_cons, foldr_rowV X m (j + 1)]
-    unfold MatL.rowV
-    have e1 : 2 ^ (24 * (j + 1)) = 2 ^ (24 * j) * 2 ^ 24 := by
-      rw [← Nat.pow_add, Nat.mul_succ]
-    have e2 : 2 ^ (24 * (m + 1)) = 2 ^ 24 * 2 ^ (24 * m) := by
-      rw [← Nat.pow_add, Nat.mul_succ, Nat.add_comm]
-    rw [e1, e2, ← Nat.div_div_eq_div_mul, Nat.mod_mul]
-    rfl
-
-theorem unpack_toList (X : Nat) : (U X).toList = (List.range' 0 24).map (MatL.rowV X) := by
-  apply List.ext_getElem
-  · simp [MatL.unpack_size]
-  · intro i h1 h2
-    rw [Array.getElem_toList, MatL.unpack_getElem, List.getElem_map, List.getElem_range']
-    simp
+    rw [QMdlK.strictN_q, ← mul_unpackW, unpack_powWK M e]
 
 theorem key_unpack (X : Nat) : (U X).toList.foldr (fun r acc => r + 16777216 * acc) 0 = X % 2 ^ 576 := by
-  rw [unpack_toList, foldr_rowV]
+  rw [co1Bfs_unpack_toList, co1Bfs_foldr_rowV]
   simp
 
 theorem eqU_of {X Y : Nat} (h : U X = U Y) : eqU X Y = true := by
@@ -75,7 +53,7 @@ theorem tgtK_of {x : Nat} (h1 : U x ≠ one)
   rw [hx]
   change (strictB (mulWK x x) fun x2 => strictB (mulWK x2 x) fun x3 =>
     bIf(eqU x2 idM, true, bIf(eqU x3 idM, true, eqU (mulWK (mulWK x2 x2) x) idM))) = true
-  rw [MatL.strictB_eq, MatL.strictB_eq]
+  rw [KC.C690.gcSB, KC.C690.gcSB]
   rcases hq with h | h | h
   · have e : eqU (mulWK x x) idM = true := eqU_one_of (by rw [← mul_unpackW]; exact h)
     simp only [e]
@@ -100,7 +78,7 @@ theorem wit7K_sound {P : Nat → Nat} {N x w : Nat} (h : wit7K P N x w = true) :
       witY (U x) (U (P a)) (U (P ai)) (U (P b)) (U (P bi)) ≠ one ∧
       pow (witY (U x) (U (P a)) (U (P ai)) (U (P b)) (U (P bi))) 7 = one := by
   unfold wit7K at h
-  simp only [MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at h
   obtain ⟨ha, hai, hb, hbi, hia, hib, hy1, hy7⟩ := h
   have hY : U (mulWK (mulWK x (mulWK (mulWK (P (fld16 w 0)) x) (P (fld16 w 1))))
       (mulWK (mulWK (P (fld16 w 2)) x) (P (fld16 w 3)))) =
@@ -122,19 +100,19 @@ theorem closK_sound {P : Nat → Nat} {N : Nat} {R C W : Nat → Nat} (h : closK
   unfold closK at h
   have hall := MatL.allN_iff.1 h
   have hk' := hall k hk
-  rw [MatL.strictB_eq, MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true, ht] at hk'
-  simp only [MatL.strictB_eq] at hk'
+  rw [KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, ht] at hk'
+  simp only [KC.C690.gcSB] at hk'
   obtain ⟨hA, -⟩ := hk'
-  simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hA
+  simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.blt_eq] at hA
   obtain ⟨hr0, hr, hc, hrr, hm⟩ := hA
   have hR := hall (R k) hr
-  rw [MatL.strictB_eq, MatL.strictB_eq, MatL.bAnd_eq, Bool.and_eq_true] at hR
+  rw [KC.C690.gcSB, KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true] at hR
   obtain ⟨-, hW⟩ := hR
   have hrr' : R (R k) = R k := Nat.eq_of_beq_eq_true hrr
   have hcond : (Nat.beq (R (R k)) (R k) && Nat.blt 0 (R k)) = true := by
     rw [hrr', Bool.and_eq_true, Nat.blt_eq]
     exact ⟨Nat.beq_refl _, hr0⟩
-  rw [MatL.bAnd_eq, hcond] at hW
+  rw [KC.C690.gcBA, hcond] at hW
   simp only at hW
   refine ⟨R k, C k, hr, hc, ?_, hW⟩
   rw [mul_unpackW, mul_unpackW, Nat.eq_of_beq_eq_true hm]
@@ -150,7 +128,7 @@ theorem centK_sound {P : Nat → Nat} {N Z : Nat} (h : centK P N Z = true) :
   have hk' := MatL.allN_iff.1 h k hk
   have e : eqU (mulWK (P k) Z) (mulWK Z (P k)) = true :=
     eqU_of (by rw [← mul_unpackW, ← mul_unpackW]; exact hc)
-  rw [MatL.strictB_eq, e] at hk'
+  rw [KC.C690.gcSB, e] at hk'
   simp only at hk'
   rw [← unpack_powWK, Nat.eq_of_beq_eq_true hk', MatL.unpack_idM]
 

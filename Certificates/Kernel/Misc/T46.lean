@@ -179,10 +179,6 @@ theorem evalXY_eq (X Y : Nat) (w : List Nat) (x : Nat) :
       andB (Nat.blt G (Nat.shiftLeft 1 (Nat.mul 10 693)))
         (allN 693 fun x => Nat.beq (evalSy X Y A B (sylXY w) x) (at' 10 G x))
 
-theorem fdComp (t u : Nat) {v : Nat} (hv : v < 693) :
-    CFSG.KS.PK.fd 10 (compP 693 10 t u) v = CFSG.KS.PK.fd 10 t (CFSG.KS.PK.fd 10 u v) := by
-  rw [CFSG.KS.PK.compP_eq, CFSG.KS.PK.fd_enc (fun i _ => CFSG.KS.PK.fd_lt _ _ _) hv]
-
 section Syl
 
 variable {X Y : Nat} (hX : ∀ v < 693, CFSG.KS.PK.fd 10 X v < 693)
@@ -317,8 +313,6 @@ theorem f4K_lt4 (x y : Nat) : f4K x y < 4 := by
     omega
   exact h1 _ _
 
-theorem crdK_lt4 (c i : Nat) : crdK c i < 4 := Nat.mod_lt _ (by decide)
-
 theorem t46F4_eq {x y : Nat} (hx : x < 4) (hy : y < 4) : t46F4 x y = f4K x y := by
   interval_cases x <;> interval_cases y <;> rfl
 
@@ -331,10 +325,10 @@ theorem hermK_lt4 (c d : Nat) : hermK c d < 4 := by
   exact h 6
 
 theorem t46Herm_eq (c d : Nat) : t46Herm c d = hermK c d := by
-  simp only [t46Herm, hermK, CFSG.KS.PK.letN_eq, t46F4_eq, crdK_lt4, f4K_lt4]
+  simp only [t46Herm, hermK, CFSG.KS.PK.letN_eq, t46F4_eq, Lines.crdK_lt, f4K_lt4]
 
 theorem t46Scale_eq {a : Nat} (c : Nat) (ha : a < 4) : t46Scale a c = scaleK a c := by
-  simp only [t46Scale, scaleK, t46F4_eq, ha, crdK_lt4]
+  simp only [t46Scale, scaleK, t46F4_eq, ha, Lines.crdK_lt]
 
 theorem t46Norm_eq (c : Nat) : t46Norm c = normK c := by
   simp only [t46Norm, normK, CFSG.KS.PK.letN_eq, t46Scale_eq _ (f4K_lt4 _ _)]

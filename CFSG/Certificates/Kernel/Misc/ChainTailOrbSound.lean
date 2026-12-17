@@ -8,6 +8,7 @@ import CFSG.Certificates.NativeSchreierArrays
 import CFSG.Certificates.Kernel.Spor.RawOrbSize
 import CFSG.Certificates.Kernel.Spor.RawAgree
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -155,7 +156,7 @@ theorem ptailBranchK_soundR {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ
   rw [hrel0, Bool.not_true, Bool.false_or] at h
   have hag : Ag n w (compA n (idA n) (((rawLevels n S base)[0]!).tr[k]!))
       (TR (roff n (n * w) (LR 0) + k)) := fun y hy => by
-    rw [compA_get hy, hp4 y hy, idA_get (hp3.2.1 y hy)]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hy, hp4 y hy, idA_get (hp3.2.1 y hy)]
   have e : Nat.sub (m + 1) 1 = m := Nat.add_sub_cancel m 1
   rw [e] at h
   exact key m 1 (by omega) _ _ hp3 hag h
@@ -233,7 +234,7 @@ theorem ptailOK_of_orbK1 {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {
     CFSG.Monster.B.Co2.rep_compA CFSG.Monster.B.Co2.rep_idA (hA.rep_levT hF h0 hq0')
   have hag : Ag n w (compA n (idA n) (((rawLevels n S base)[0]!).tr[q0]!))
       (TR (roff n (n * w) (LR 0) + q0)) := fun y hy => by
-    rw [CFSG.Monster.B.Co2.compA_get hy, hq4 y hy, CFSG.Monster.B.Co2.idA_get (hq3.2.1 y hy)]
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get hy, hq4 y hy, CFSG.Monster.B.Co2.idA_get (hq3.2.1 y hy)]
   have hq1' : (lev n S base 0).pts[q0]! = rpt w (mask w) (LR 0) q0 := hq1
   have hb0 : levPts Q S base 0 q0 = Q.base.get ⟨0, h0⟩ := by
     apply Fin.ext
@@ -284,11 +285,11 @@ theorem ptailOK_of_orbK1 {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {
   · apply Fin.ext
     rw [← hrepE, hA.base_val]
     change (unpack n w (EP (EK k)))[base[0]!]! = base[0]!
-    rw [hbase 0 (by omega), Orb.unpack_get (hbn 0 (by omega))]
+    rw [hbase 0 (by omega), SporSch.unpack_getT (hbn 0 (by omega))]
     exact hfix
   · apply Fin.ext
     rw [← hrepE, ← hacc, ← hacc, hA.levPts_val hF h1 hr', hA.levPts_val hF h1 hk, hr1', hk1',
-      hag _ hr2, hag _ hk2, Orb.unpack_get (hq3.2.1 _ hr2)]
+      hag _ hr2, hag _ hk2, SporSch.unpack_getT (hq3.2.1 _ hr2)]
     exact himg
   · have hbr := hrep _ hR
     unfold repBranchK1 at hbr
@@ -346,7 +347,7 @@ theorem centOKP_of_orbR {p N kS nb BP ng : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
     have hk' := hcomm k hk
     rw [Bool.and_eq_true] at hk'
     rw [hg.2 k hk, commA, comp_unpack' hw hk'.1 hX, comp_unpack' hw hX hk'.1,
-      eqA_unpack' hw (permB_pcomp hw hk'.1 hX) (permB_pcomp hw hX hk'.1)]
+      eqA_unpack' hw (Wit3.permB_mul hw hk'.1 hX) (Wit3.permB_mul hw hX hk'.1)]
     exact hk'.2
   have hsiftA : ∀ k < gs.size, siftA n (rawLevels n S base) base 0 gs[k]! = true := by
     intro k hk
@@ -408,7 +409,7 @@ theorem centOKP_of_orbR {p N kS nb BP ng : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
         rw [hA.levPts_val hF h0 hRl]
         exact (A0.pt _ hRl).symm
       rw [hA.levPts_val hF h0 hk, ← hrepE (levPts Q S base 0 (RK k)), hq,
-        Orb.unpack_get (hR0.pt _ hR).1, hpg]
+        SporSch.unpack_getT (hR0.pt _ hR).1, hpg]
       exact A0.pt k hk
     · have := ptailBranchK_soundR hb hp hl rfl hX (powPA_get hw hX) hrels (toList_of hN hT)
         hTp hnb hR hrr hbr
@@ -474,7 +475,7 @@ theorem centOKP_of_orbR1 {p N kS nb BP ng : ℕ} {PS PSI LR TR TRI : ℕ → ℕ
     have hk' := hcomm k hk
     rw [Bool.and_eq_true] at hk'
     rw [hg.2 k hk, commA, comp_unpack' hw hk'.1 hX, comp_unpack' hw hX hk'.1,
-      eqA_unpack' hw (permB_pcomp hw hk'.1 hX) (permB_pcomp hw hX hk'.1)]
+      eqA_unpack' hw (Wit3.permB_mul hw hk'.1 hX) (Wit3.permB_mul hw hX hk'.1)]
     exact hk'.2
   have hsiftA : ∀ k < gs.size, siftA n (rawLevels n S base) base 0 gs[k]! = true := by
     intro k hk
@@ -539,7 +540,7 @@ theorem centOKP_of_orbR1 {p N kS nb BP ng : ℕ} {PS PSI LR TR TRI : ℕ → ℕ
         rw [hA.levPts_val hF h0 hRl]
         exact (A0.pt _ hRl).symm
       rw [hA.levPts_val hF h0 hk, ← hrepE (levPts Q S base 0 (RK k)), hq,
-        Orb.unpack_get (hR0.pt _ hR).1, hpg]
+        SporSch.unpack_getT (hR0.pt _ hR).1, hpg]
       exact A0.pt k hk
     · rw [← hnbQ]
       rcases hbr with h0q | ⟨hrr, hbr⟩

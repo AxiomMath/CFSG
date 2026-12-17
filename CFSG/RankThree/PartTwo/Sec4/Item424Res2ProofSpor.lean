@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423ResProofCensusAlt
 public import CFSG.RankThree.Asc83Table.M22
 public import CFSG.RankThree.Asc83Table.M23
 public import CFSG.RankThree.Asc83Table.HS
+import CFSG.Shared.RankThree.Asc83Table.Reduction
 
 public section
 
@@ -78,9 +79,9 @@ omit [Finite X] in
 theorem exists_pow_four_j4
     (e : X ≃* NativeSporadic.Carrier .J4) {D : Subgroup X} (hD9 : Nat.card D = 9) :
     ∃ σ ∈ autIn (⊤ : Subgroup X) D, σ ^ 4 = 1 ∧ σ ^ 2 ≠ 1 := by
-  obtain ⟨-, -, h₃⟩ := ex27_transport (J4.facts.x_cube (spec2fr 112) J4.j4_check)
-    (J4.facts.y_cube (spec2fr 112) J4.j4_check) (J4.facts.z_x (spec2fr 112) J4.j4_check)
-    (J4.facts.z_y (spec2fr 112) J4.j4_check) (J4.facts.z_ne (spec2fr 112) J4.j4_check)
+  obtain ⟨-, -, h₃⟩ := ex27_transport (J4.facts.x_cube (spec2fr 112) Certificates.certificate8002)
+    (J4.facts.y_cube (spec2fr 112) Certificates.certificate8002) (J4.facts.z_x (spec2fr 112) Certificates.certificate8002)
+    (J4.facts.z_y (spec2fr 112) Certificates.certificate8002) (J4.facts.z_ne (spec2fr 112) Certificates.certificate8002)
     J4.factorization_card (e : X ≃* NativeSporadic.J4)
   obtain ⟨i, ⟨f⟩⟩ := h₃ D hD9
   obtain ⟨q⟩ := J4.automizer_B i
@@ -90,9 +91,9 @@ omit [Finite X] in
 theorem exists_pow_four_ru
     (e : X ≃* NativeSporadic.Carrier .Ru) {D : Subgroup X} (hD9 : Nat.card D = 9) :
     ∃ σ ∈ autIn (⊤ : Subgroup X) D, σ ^ 4 = 1 ∧ σ ^ 2 ≠ 1 := by
-  obtain ⟨-, -, h₃⟩ := ex27_transport (Ru.facts.x_cube (spec2fr 28) Ru.ru_check)
-    (Ru.facts.y_cube (spec2fr 28) Ru.ru_check) (Ru.facts.z_x (spec2fr 28) Ru.ru_check)
-    (Ru.facts.z_y (spec2fr 28) Ru.ru_check) (Ru.facts.z_ne (spec2fr 28) Ru.ru_check)
+  obtain ⟨-, -, h₃⟩ := ex27_transport (Ru.facts.x_cube (spec2fr 28) Certificates.certificate8003)
+    (Ru.facts.y_cube (spec2fr 28) Certificates.certificate8003) (Ru.facts.z_x (spec2fr 28) Certificates.certificate8003)
+    (Ru.facts.z_y (spec2fr 28) Certificates.certificate8003) (Ru.facts.z_ne (spec2fr 28) Certificates.certificate8003)
     Ru.factorization_card (e : X ≃* NativeSporadic.Ru)
   obtain ⟨i, ⟨f⟩⟩ := h₃ D hD9
   obtain ⟨q⟩ := Ru.automizer_B i

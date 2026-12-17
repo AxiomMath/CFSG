@@ -7,6 +7,7 @@ import CFSG.Sporadic.Schreier.RuAutInner
 import CFSG.Sporadic.FischerOddCore.Fi23Aut
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueOuterTwoPartSporadicCases
 public import CFSG.Sporadic.Schreier.RuDefs
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -15,10 +16,6 @@ namespace CFSG.RankThree.PartOne
 open CFSG CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 
 namespace OuterPrimeTwoBridge
-
-theorem card_outer_eq {T T' : Type*} [Group T] [Group T'] (e : T ≃* T') :
-    Nat.card (Outer T) = Nat.card (Outer T') :=
-  Nat.card_congr (equivalence e).toEquiv
 
 end OuterPrimeTwoBridge
 
@@ -42,7 +39,7 @@ theorem sporadicOuterSmall_Ru : SporadicOuterSmall .Ru := by
   refine Or.inl ?_
   rw [show Nat.card (Outer (NativeSporadic.Carrier .Ru)) =
       Nat.card (Outer Sporadic.RuSchreier.ruP) from
-    OuterPrimeTwoBridge.card_outer_eq Sporadic.RuSchreier.ruEquivP,
+    card_outer_eq_of_mulEquiv Sporadic.RuSchreier.ruEquivP,
     Sporadic.RuSchreier.card_outer_ruP]
   norm_num
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaLow
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalScalarSquareStructure
 public import CFSG.RankThree.PartOne.K159.RowFourType
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorSU
+import CFSG.Mathlib.LinearAlgebra.Matrix.PosDef
 
 public section
 
@@ -49,17 +50,6 @@ end Sum
 section ClassI
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem omega_polarBilin_comp_nondeg {Q : QuadraticForm K V} {W : Submodule K V}
-    (h : (LinearMap.BilinForm.restrict Q.polarBilin W).Nondegenerate) :
-    (Q.comp W.subtype).polarBilin.Nondegenerate := by
-  have heq : (Q.comp W.subtype).polarBilin = LinearMap.BilinForm.restrict Q.polarBilin W := by
-    rw [QuadraticMap.polarBilin_comp]
-    ext x y
-    rfl
-  rw [heq]
-  exact h
 
 theorem omega_classI {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
     (Q : QuadraticForm K V) (hQ : Q.polarBilin.Nondegenerate) (A : V ≃ₗ[K] V) (c μ : Kˣ)
@@ -125,7 +115,7 @@ theorem omega_classI {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 3 ^ f)
             Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.subtype)) := by
           intro W hW hpW hndW
           obtain ⟨S, hS, hSQ⟩ := hpW
-          exact ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+          exact ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
             hodd (Q.comp W.subtype) hndW hW ⟨S, by omega, hSQ⟩).2 hK3).1
         have h1 := hsol V₁ h41 hp₁ hnd₁'
         have h2 := hsol V₂ h42 hp₂ hnd₂'
@@ -216,7 +206,7 @@ theorem omega_unitary_obstruction {E W : Type} [Field E] [Finite E] [AddCommGrou
   have hnq2 : Nat.card (CatalogueBLinearTwoDescent.fixedSubfield E sigma) ≠ 2 := by
     intro h2
     have : Fintype (CatalogueBLinearTwoDescent.fixedSubfield E sigma) := Fintype.ofFinite _
-    have h0 := FiniteField.cast_card_eq_zero (CatalogueBLinearTwoDescent.fixedSubfield E sigma)
+    have h0 := Nat.cast_card_eq_zero (CatalogueBLinearTwoDescent.fixedSubfield E sigma)
     rw [← Nat.card_eq_fintype_card, h2] at h0
     have h3 := congrArg (CatalogueBLinearTwoDescent.fixedSubfield E sigma).subtype h0
     rw [map_natCast, map_zero] at h3

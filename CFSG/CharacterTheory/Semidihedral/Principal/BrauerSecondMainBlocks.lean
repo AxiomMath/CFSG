@@ -15,14 +15,6 @@ namespace BrauerSecondMain
 
 variable {G : Type*} [Group G] [Fintype G]
 
-theorem characterSubsetProjection_apply_sum (basis : FiniteIrreducibleCharacterBasis G)
-    (support : Finset basis.index) (function : G → ℂ) (element : G) :
-    characterSubsetProjection basis support function element =
-      ∑ label ∈ support, characterPairing function (basis.representation label).character *
-        (basis.representation label).character element := by
-  simp only [characterSubsetProjection, LinearMap.coe_mk, AddHom.coe_mk, Finset.sum_apply,
-    Pi.smul_apply, smul_eq_mul]
-
 theorem characterSubsetProjection_restrict_inv (basis : FiniteIrreducibleCharacterBasis G)
     (χ : basis.index) (H : Subgroup G) (localBasis : FiniteIrreducibleCharacterBasis H)
     (support : Finset localBasis.index) (x : H) :
@@ -36,7 +28,7 @@ theorem characterSubsetProjection_restrict_inv (basis : FiniteIrreducibleCharact
   have hres : restricted.character = fun h : H => (basis.representation χ).character h := rfl
   rw [characterSubsetProjection_apply_sum, characterSubsetProjection_apply_sum, map_sum]
   refine Finset.sum_congr rfl fun θ _ => ?_
-  obtain ⟨m, hm⟩ := characterPairing_basis_natural localBasis restricted θ
+  obtain ⟨m, hm⟩ := CyclicInversion.character_pairing_nat localBasis restricted θ
   rw [hres] at hm
   rw [hm, map_mul, Complex.conj_natCast, finite_character_conjugate_inverse]
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C1PackS15205F
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +20,7 @@ omit [Finite G] in
 theorem Y2of_idem (T Mc M₁ Yh : Subgroup G) :
     oTwoUpper (Y2of T Mc M₁ Yh) = Y2of T Mc M₁ Yh := by
   unfold Y2of
-  exact C1Pack153.oTwoUpper_idem' _
+  exact S15221.oTwoUpper_idem_eq _
 
 theorem Ctr5.exists_QD5 (hOm : Om4IsoStatement) (c : Ctr5 T Mc M M₁) :
     ∃ Q : Subgroup (MulAut (V154 T Mc M)), QD5 T Mc M M₁ Q := by
@@ -34,7 +35,7 @@ theorem Ctr5.Y2_le_Yh (c : Ctr5 T Mc M M₁) (hY : Yd5 T Mc M M₁ Yh) :
     Y2of T Mc M₁ Yh ≤ Yh := by
   have h := (c.Y2_le_comm hY).trans (c.comm_le hY)
   refine (Y2of_idem T Mc M₁ Yh).symm.le.trans (oTwoUpper_le_of_pow_mem fun y hy => ?_)
-  exact C1Pack153.exists_pow_mem_of_mem_sup_two (pCoreOf_isPGroup 2 _)
+  exact exists_two_pow_mem_of_mem_sup (pCoreOf_isPGroup 2 _)
     (c.pCoreOf_M₁_le_normalizer hY) (h hy)
 
 theorem Ctr5.Y2_eq_of_two_group (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁)
@@ -47,8 +48,8 @@ theorem Ctr5.Y2_eq_of_two_group (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁)
   have hyN : y ∈ Subgroup.normalizer (VZ T M₁ : Set G) := le_normalizer_VZ T M₁ hyM₁
   have hmem : conjAct (VZ T M₁) ⟨y, hyN⟩ ∈ autOn (Y2of T Mc M₁ Yh) (VZ T M₁) := by
     rw [c.Y2_autOn h113 hY]
-    exact mem_autOn_iff_exists.mpr ⟨y, hyN, hy, rfl⟩
-  obtain ⟨w, hwN, hwY, hwy⟩ := mem_autOn_iff_exists.mp hmem
+    exact FLc.mem_autOn_iff.mpr ⟨y, hyN, hy, rfl⟩
+  obtain ⟨w, hwN, hwY, hwy⟩ := FLc.mem_autOn_iff.mp hmem
   have hκ : w⁻¹ * y ∈ Subgroup.centralizer (VZ T M₁ : Set G) := by
     have h3 : conjAct (VZ T M₁) ((⟨w, hwN⟩ : Subgroup.normalizer (VZ T M₁ : Set G))⁻¹ *
         ⟨y, hyN⟩) = 1 := by
@@ -60,7 +61,7 @@ theorem Ctr5.Y2_eq_of_two_group (h113 : StageLemma14113) (c : Ctr5 T Mc M M₁)
   obtain ⟨k, hk⟩ := h2 _ ⟨hκY, hκ⟩
   have hκN : w⁻¹ * y ∈ Subgroup.normalizer (Y2of T Mc M₁ Yh : Set G) :=
     c.Y2_normal hY (hY.le_H hκY).1
-  obtain ⟨x', hx', hpow⟩ := A4.exists_pow_mul_eq hwY hκN (2 ^ k)
+  obtain ⟨x', hx', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hwY hκN (2 ^ k)
   refine ⟨k, ?_⟩
   have e : y = w * (w⁻¹ * y) := by group
   rw [e, hpow, hk, mul_one]
@@ -72,7 +73,7 @@ theorem Ctr5.false_of_Six (h113 : StageLemma14113) (hOm : Om4IsoStatement) (c : 
   obtain ⟨hY, hC1⟩ := yd5_of_Six hOm c hSix hQ
   have hO : oTwoUpper (yOf152 T Mc M) = yOf152 T Mc M := by
     unfold yOf152
-    exact C1Pack153.oTwoUpper_idem' _
+    exact S15221.oTwoUpper_idem_eq _
   have hY2 : Y2of T Mc M₁ (yOf152 T Mc M) = yOf152 T Mc M := by
     refine c.Y2_eq_of_two_group h113 hY hO fun κ hκ => ?_
     exact (pCoreOf_isPGroup 2 M ⟨κ, hC1 hκ⟩).imp (fun k hk => by simpa using congrArg Subtype.val hk)

@@ -46,13 +46,11 @@ section Main
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem isRoot_rC' : IsRoot Tag.G2 rC := (pos_TC rC (Set.mem_singleton _)).1
-
 theorem torusGroup_le_XcScalars : torusGroup Tag.G2 K ≤ XcScalars K := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨⟨i, t⟩, rfl⟩
   exact ⟨((t ^ ∑ j, Tag.G2.cartan i j * rC j : Kˣ) : K), Units.ne_zero _, fun s =>
-    CFSG.Quasithin.H13.Sec53F.G2.conj_torus i isRoot_rC' t s⟩
+    CFSG.Quasithin.H13.Sec53F.G2.conj_torus i RootData.G2.rC_isRoot t s⟩
 
 theorem posUnipotent_le_XcScalars : posUnipotent Tag.G2 K ≤ XcScalars K := by
   intro q hq
@@ -70,7 +68,7 @@ theorem posUnipotent_le_XcScalars : posUnipotent Tag.G2 K ≤ XcScalars K := by
   exact mul_inv_eq_iff_eq_mul.2 hc.eq
 
 theorem weylElt_r_mem_XcScalars : weylElt Tag.G2 K i1 1 ∈ XcScalars K :=
-  ⟨1, one_ne_zero, fun s => by rw [weylElt_conj_gX i1 isRoot_rC' s, reflect_r_c, one_mul]⟩
+  ⟨1, one_ne_zero, fun s => by rw [NQCat.G2Rad.weyl_conj i1 RootData.G2.rC_isRoot s, reflect_r_c, one_mul]⟩
 
 theorem parabolic_r_le_XcScalars : parabolicSubgroup Tag.G2 K {i1} ≤ XcScalars K :=
   sup_le (sup_le torusGroup_le_XcScalars posUnipotent_le_XcScalars)

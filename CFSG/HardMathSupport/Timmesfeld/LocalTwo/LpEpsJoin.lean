@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,13 +14,9 @@ open Subgroup
 
 variable {M : Type*} [Group M]
 
-private theorem join_comm_aux {A B : Subgroup M} (h : A ≤ centralizer (B : Set M)) :
-    ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n =>
-  (h m.2 n n.2).symm
-
 private theorem join_range {A B : Subgroup M} (h : A ≤ centralizer (B : Set M)) :
-    (MonoidHom.noncommCoprod A.subtype B.subtype (join_comm_aux h)).range = A ⊔ B := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (join_comm_aux h)
+    (MonoidHom.noncommCoprod A.subtype B.subtype (Balance.Alt.join_comm_aux h)).range = A ⊔ B := by
+  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (Balance.Alt.join_comm_aux h)
   rwa [Subgroup.range_subtype, Subgroup.range_subtype] at hr
 
 private theorem join_facts {A B : Subgroup M} {p : ℕ} (h : A ≤ centralizer (B : Set M))
@@ -27,7 +24,7 @@ private theorem join_facts {A B : Subgroup M} {p : ℕ} (h : A ≤ centralizer (
     (hB : IsMulCommutative B ∧ ∀ x ∈ B, x ^ p = 1) :
     IsMulCommutative (A ⊔ B : Subgroup M) ∧ (∀ x ∈ A ⊔ B, x ^ p = 1) ∧
       (Finite A → Finite B → Nat.card (A ⊔ B : Subgroup M) = Nat.card A * Nat.card B) := by
-  set φ := MonoidHom.noncommCoprod A.subtype B.subtype (join_comm_aux h) with hφ
+  set φ := MonoidHom.noncommCoprod A.subtype B.subtype (Balance.Alt.join_comm_aux h) with hφ
   have hrange := join_range h
   have hinj : Function.Injective φ := by
     rw [hφ, MonoidHom.noncommCoprod_injective]

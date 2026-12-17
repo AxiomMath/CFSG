@@ -79,3 +79,21 @@ theorem not_isCand_of_classCertW (hE : enumOK gs E = true) {reps good : List ℕ
   exact Bool.false_ne_true this
 
 end CFSG.EvenSmallLie.OmegaEight.N3Split
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.N3Split.Plus
+open CFSG.EvenSmallLie.OmegaEight.Stage2
+open Subgroup
+open Matrix
+
+public theorem cand_classes1 {gs : Array (ℕ × ℕ)} {E : Enum} (hE : enumOK gs E = true) {rs : List ℕ}
+    {B : ℕ → List ℕ} {R Y : ℕ → ℕ} (hcl : classCertW E rs [phiK] B R Y = true) :
+    ∀ s ∈ grpOf gs, IsCand (grpOf gs) s → ∃ y ∈ grpOf gs, s = y * tbarG * y⁻¹ := by
+  intro s hs hc
+  obtain ⟨r, hr, rG, hrG, -, y, hy, e⟩ := cand_of_classCertW hE hcl hs hc
+  rw [List.mem_singleton] at hr
+  rw [hr] at hrG
+  exact ⟨y, hy, by rw [e, hrG.unique CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG]⟩
+
+end CFSG.EvenSmallLie.OmegaEight.N3Split.Plus

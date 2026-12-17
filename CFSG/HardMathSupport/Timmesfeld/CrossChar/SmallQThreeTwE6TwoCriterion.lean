@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoCore
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsBalanceCop
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -16,26 +20,10 @@ set_option linter.unusedSectionVars false
 
 section Generic
 
-private theorem twE6Two_map_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg e h
-    simpa only [map_mul, MulEquiv.apply_symm_apply, Commute, SemiconjBy] using this
-  · intro h
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact h
-
 theorem gLAPPrimeCoreOf_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G)
     (h : GLAPPrimeCoreOf 3 (Subgroup.centralizer ({e x} : Set H)) = ⊥) :
     GLAPPrimeCoreOf 3 (Subgroup.centralizer ({x} : Set G)) = ⊥ := by
-  rw [← twE6Two_map_centralizer_equiv,
+  rw [← map_centralizer_singleton_eq,
     gLAPPrimeCoreOf_map_of_injective 3 e.toMonoidHom e.injective] at h
   exact eq_bot_of_map_eq_bot e.injective h
 
@@ -75,28 +63,6 @@ theorem innerOneBalanceThree_of_toral_aut {K : Type*} [Group K] [Finite K]
     have h2 : α = φ⁻¹ * (φ * α * φ⁻¹) * φ := by group
     rw [h2, ← hg, h1]
 
-theorem twE6Two_conj_mem_commutator {G : Type*} [Group G] {M : Subgroup G} {m : G} (hm : m ∈ M)
-    {x : G} (hx : x ∈ ⁅M, M⁆) : m * x * m⁻¹ ∈ ⁅M, M⁆ := by
-  rw [Subgroup.commutator_def] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨g₁, h₁, g₂, h₂, rfl⟩ := hx
-    have : m * ⁅g₁, g₂⁆ * m⁻¹ = ⁅m * g₁ * m⁻¹, m * g₂ * m⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [this]
-    exact Subgroup.commutator_mem_commutator (mul_mem (mul_mem hm h₁) (inv_mem hm))
-      (mul_mem (mul_mem hm h₂) (inv_mem hm))
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : m * (x * y) * m⁻¹ = (m * x * m⁻¹) * (m * y * m⁻¹) := by group
-    rw [this]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    have : m * x⁻¹ * m⁻¹ = (m * x * m⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem hx
-
 @[expose] noncomputable def conjCommutator {G : Type*} [Group G] (M : Subgroup G) {m : G}
     (hm : m ∈ M) : ↥⁅M, M⁆ ≃* ↥⁅M, M⁆ where
   toFun x := ⟨m * x * m⁻¹, twE6Two_conj_mem_commutator hm x.2⟩
@@ -120,13 +86,13 @@ theorem innerOneBalanceThree_twE6_two
     ∀ (K : Type) [Field K] [Finite K], Nat.card K = 4 → ∀ σ : K ≃+* K, (∀ c, σ c = c ^ 2) →
       InnerOneBalanceThree (twistedE6RootGroup K σ) := by
   intro K _ _ hK σ hσ
-  have hchar : CharP K 2 := charP_two_of_card_four hK
+  have hchar : CharP K 2 := FieldFourCover.charP_two_of_card hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   obtain ⟨g0, hg0C, hg0⟩ := exists_twE6Two_lang K
   have hcL : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hAC : IsAlgClosed (AlgebraicClosure K) := inferInstance
-  obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_four hK])
+  obtain ⟨ω₀, hω₀⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [card_units_three hK])
   set ω : (AlgebraicClosure K)ˣ := Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom ω₀
     with hωdef
   have hω : orderOf ω = 3 := by

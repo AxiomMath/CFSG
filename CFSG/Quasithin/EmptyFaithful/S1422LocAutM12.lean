@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422LocAutDefs
 public import CFSG.Quasithin.EmptyFaithful.S1422LocG2M12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,47 +20,12 @@ section Stab
 
 variable {G : Type*} [Group G]
 
-theorem conj_comm_mem_of_relIndex_two {A B : Subgroup G} (hidx : A.relIndex B = 2) {g : G}
-    (hgA : g ∈ Subgroup.normalizer (A : Set G)) (hgB : g ∈ Subgroup.normalizer (B : Set G))
-    {b : G} (hb : b ∈ B) : (g * b * g⁻¹) * b⁻¹ ∈ A := by
-  by_cases hbA : b ∈ A
-  · have h1 : g * b * g⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hgA b).mp hbA
-    exact A.mul_mem h1 (A.inv_mem hbA)
-  · have hcB : g * b * g⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hgB b).mp hb
-    have hcA' : g * b * g⁻¹ ∉ A := fun h => hbA ((Subgroup.mem_normalizer_iff.mp hgA b).mpr h)
-    obtain ⟨a, ha⟩ := (Subgroup.index_eq_two_iff).mp (show (A.subgroupOf B).index = 2 from hidx)
-    have hb' : (⟨b, hb⟩ : B) ∉ A.subgroupOf B := fun h => hbA (Subgroup.mem_subgroupOf.mp h)
-    have hc' : (⟨g * b * g⁻¹, hcB⟩ : B) ∉ A.subgroupOf B := fun h =>
-      hcA' (Subgroup.mem_subgroupOf.mp h)
-    have e1 : (⟨b, hb⟩ : B) * a ∈ A.subgroupOf B := ((ha ⟨b, hb⟩).resolve_right
-      (fun h => hb' h.1)).1
-    have e2 : (⟨g * b * g⁻¹, hcB⟩ : B) * a ∈ A.subgroupOf B := ((ha ⟨g * b * g⁻¹, hcB⟩).resolve_right
-      (fun h => hc' h.1)).1
-    have := (A.subgroupOf B).mul_mem e2 ((A.subgroupOf B).inv_mem e1)
-    have e3 : ((⟨g * b * g⁻¹, hcB⟩ : B) * a) * ((⟨b, hb⟩ : B) * a)⁻¹ =
-        ⟨(g * b * g⁻¹) * b⁻¹, B.mul_mem hcB (B.inv_mem hb)⟩ := by
-      apply Subtype.ext
-      simp [mul_assoc]
-    rw [e3] at this
-    exact Subgroup.mem_subgroupOf.mp this
-
-theorem eq_one_of_pow_odd {A : Subgroup G} (hA : IsPGroup 2 A) {x : G} (hx : x ∈ A) {m : ℕ}
-    (hm : Odd m) (hxm : x ^ m = 1) : x = 1 := by
-  obtain ⟨j, hj⟩ := hA ⟨x, hx⟩
-  have hj' : x ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have hd1 : orderOf x ∣ m := orderOf_dvd_of_pow_eq_one hxm
-  have hd2 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hj'
-  have hcop : Nat.Coprime m (2 ^ j) :=
-    Nat.Coprime.pow_right _ ((Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      (by rcases hm with ⟨t, ht⟩; omega))))
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hd1 hd2)
-
 theorem commutes_of_relIndex_two_of_odd {A B : Subgroup G} (hidx : A.relIndex B = 2) {g : G}
     (hodd : Odd (orderOf g)) (hA2 : IsPGroup 2 A)
     (hgA : g ∈ Subgroup.normalizer (A : Set G)) (hgB : g ∈ Subgroup.normalizer (B : Set G))
     (hcA : ∀ a ∈ A, g * a = a * g) : ∀ b ∈ B, g * b = b * g := by
   intro b hb
-  have h1 := conj_comm_mem_of_relIndex_two hidx hgA hgB hb
+  have h1 := comm_mem_of_relIndex_two hidx hgA hgB hb
   obtain ⟨a', ha'⟩ : ∃ a' : G, a' = (g * b * g⁻¹) * b⁻¹ := ⟨_, rfl⟩
   rw [← ha'] at h1
   have hc : g * b * g⁻¹ = a' * b := by rw [ha']; group
@@ -78,7 +48,7 @@ theorem commutes_of_relIndex_two_of_odd {A B : Subgroup G} (hidx : A.relIndex B 
   have h3 : a' ^ orderOf g = 1 := by
     have : a' ^ orderOf g * b = 1 * b := by simpa using h2.symm
     exact mul_right_cancel this
-  have h4 : a' = 1 := eq_one_of_pow_odd hA2 h1 hodd h3
+  have h4 : a' = 1 := eq_one_of_pgroup_of_pow hA2 h1 hodd h3
   rw [h4] at hc
   calc g * b = (g * b * g⁻¹) * g := by group
     _ = b * g := by rw [hc]; simp
@@ -390,7 +360,7 @@ theorem autM12_local (hVQ : Stage1426VleQ) (hL : AutM12AmalgamLocal)
     have hinvQ : ∀ x ∈ P, x ^ 2 = 1 → x ∈ Q := fun x hx hx2 =>
       hUQ (Subgroup.subset_closure ⟨hx, hx2⟩)
     have hMcU : Mc ≤ Subgroup.normalizer (U : Set G) := by
-      refine le_normalizer_of_forall_conj_mem fun g hg x hx => ?_
+      refine CFSG.le_normalizer_of_conj fun g hg x hx => ?_
       induction hx using Subgroup.closure_induction with
       | mem y hy =>
         obtain ⟨hyP, hy2⟩ := hy
@@ -415,7 +385,7 @@ theorem autM12_local (hVQ : Stage1426VleQ) (hL : AutM12AmalgamLocal)
           intro q hq
           exact hxc q (hQU ▸ hq)
         · have hidx : U.relIndex Q = 2 := by
-            have := card_eq_card_mul_relIndex hUQ
+            have := C5.card_eq_card_mul_relIndex hUQ
             rw [h64, hU32] at this
             omega
           exact commutes_of_relIndex_two_of_odd hidx hodd (hP2.to_le hUP) (hMcU hx) (hMcQ hx) hxc

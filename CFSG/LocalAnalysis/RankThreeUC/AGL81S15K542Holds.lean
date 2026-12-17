@@ -9,11 +9,16 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.Harris.Interfaces
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Bridge
 public import CFSG.Quasithin.H13.J4Classes
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -82,13 +87,6 @@ end Schur
 
 section Linear
 
-theorem perfect_hom_eq_one {G M : Type*} [Group G] [Group.IsPerfect G] [CommMonoid M]
-    (f : G →* M) (g : G) : f g = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f.toHomUnits
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  have hg : f.toHomUnits g = 1 := h (Subgroup.mem_top g)
-  rw [← MonoidHom.coe_toHomUnits, hg, Units.val_one]
-
 theorem exists_sl_embedding {E : Type} [Field E] {Q : Type} [AddCommGroup Q] [Module E Q]
     [Module.Finite E Q] {H : Type} [Group H] [Group.IsPerfect H] (g : H →* Module.End E Q)
     (hg : Function.Injective g) :
@@ -99,7 +97,7 @@ theorem exists_sl_embedding {E : Type} [Field E] {Q : Type} [AddCommGroup Q] [Mo
   have hdet : ∀ h, ((ρ h : Matrix.GeneralLinearGroup (Fin (finrank E Q)) E) :
       Matrix (Fin (finrank E Q)) (Fin (finrank E Q)) E).det = 1 := by
     intro h
-    have := perfect_hom_eq_one (Matrix.GeneralLinearGroup.det.comp ρ) h
+    have := ext_perfect_hom_eq_one (Matrix.GeneralLinearGroup.det.comp ρ) h
     simpa using congrArg Units.val this
   let s : H →* Matrix.SpecialLinearGroup (Fin (finrank E Q)) E :=
     { toFun := fun h => ⟨(ρ h : Matrix (Fin (finrank E Q)) (Fin (finrank E Q)) E), hdet h⟩
@@ -321,31 +319,6 @@ theorem secRep_apply (π : H →* Module.End (ZMod 2) W) (U C : Submodule (ZMod 
     secRep π U C hU hC h (Submodule.Quotient.mk u) = Submodule.Quotient.mk ⟨π h u, hU h u u.2⟩ :=
   rfl
 
-open scoped commutatorElement in
-theorem isPerfect_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) ⊤).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hm : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [commutator_def, hb, Subgroup.mem_bot] at hm
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 hm)
-  · rw [commutator_def]
-    exact ht
-
-theorem center_trivial_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) (g : G) (hg : ∀ g', g * g' = g' * g) : g = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hb | ht
-  · have : g ∈ Subgroup.center G := Subgroup.mem_center_iff.mpr fun g' => (hg g').symm
-    rw [hb, Subgroup.mem_bot] at this
-    exact this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have : a ∈ Subgroup.center G := ht ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp this b).symm
-
 theorem finrank_sec [Finite W] (U C : Submodule (ZMod 2) W) (hCU : C ≤ U) :
     finrank (ZMod 2) (↥U ⧸ subq U C) + finrank (ZMod 2) C = finrank (ZMod 2) U := by
   have h := Submodule.finrank_quotient_add_finrank (subq U C)
@@ -448,8 +421,8 @@ theorem endo_rel [Finite W] [IsSimpleGroup H] (hnab : ∃ a b : H, a * b ≠ b *
         Submodule.Quotient.mk ⟨ξ (π h u), hξU _ (hU h u u.2)⟩
       congr 1
       exact Subtype.ext (hcomm h u)
-  have := isPerfect_of_simple hnab
-  rcases endo_zero_or_one hQcard hn (center_trivial_of_simple hnab) hcard hirrQ hinjQ hcommQ with
+  have := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
+  rcases endo_zero_or_one hQcard hn (trivial_center_of_simple hnab) hcard hirrQ hinjQ hcommQ with
     h | h
   · exfalso
     obtain ⟨q, hq⟩ := exists_ne (0 : ↥U ⧸ subq U C)
@@ -634,7 +607,7 @@ theorem u33_simple_card {Y : Type} [Group Y] {d : TauCeti.ValidLieTypeIndex}
   have hm : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSU 3 3 1 := hm0
   obtain ⟨eU⟩ := nonempty_mulEquiv_u33G_of_statedClassicalModel hm
   have : IsSimpleGroup U33G := isSimpleGroup_u33Pres
-  exact ⟨eU.isSimpleGroup, CFSG.Quasithin.G11.Harris.G2.card_of_statedModel hm⟩
+  exact ⟨eU.isSimpleGroup, StatedAPI.card_of_statedClassicalModel_psu_three_three hm⟩
 
 end Certified
 
@@ -654,7 +627,7 @@ theorem K542_holds : K542 := by
   have hC : CharTwo (⊤ : Subgroup X) := hX.charTwo
   have hT2 : IsPGroup 2 T := hX.sylow.isPGroup
   have hQT : pCoreOf 2 (⊤ : Subgroup X) ≤ T :=
-    CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow
+    Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow
   have hV := isElemAbelian_gnV_of_le hC hQT
   let : Module (ZMod 2) (Additive (IntMod (gnV T) hV)) :=
     binModule (fun v : IntMod (gnV T) hV => IntMod.sq_eq_one v)

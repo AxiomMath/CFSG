@@ -5,6 +5,10 @@ public import Certificates.Kernel.RuFive.K1
 public import CFSG.Certificates.Kernel.HeLoc.GroupConjSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -19,18 +23,12 @@ open CFSG.Certificates CFSG.Certificates.Native
 open scoped commutatorElement
 
 
-theorem lit3_0' (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[0]! = a := rfl
-theorem lit3_1' (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[1]! = b := rfl
-theorem lit3_2' (a b c : Array Nat) : (#[a, b, c] : Array (Array Nat))[2]! = c := rfl
-theorem lit2_0 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[0]! = a := rfl
-theorem lit2_1 (a b : Array Nat) : (#[a, b] : Array (Array Nat))[1]! = b := rfl
-
 theorem c1gens_eq (k : Nat) (hk : k < 3) : ruFiveC1Gens[k]! = unpack 4060 12 (F (67 + k)) := by
   rw [ruFiveC1Gens]
   interval_cases k
-  · exact (lit3_0' _ _ _).trans (arr_eq 67 (by norm_num))
-  · exact (lit3_1' _ _ _).trans (arr_eq 68 (by norm_num))
-  · exact (lit3_2' _ _ _).trans (arr_eq 69 (by norm_num))
+  · exact (CFSG.lit3_0 _ _ _).trans (arr_eq 67 (by norm_num))
+  · exact (CFSG.lit3_1 _ _ _).trans (arr_eq 68 (by norm_num))
+  · exact (CFSG.lit3_2 _ _ _).trans (arr_eq 69 (by norm_num))
 
 @[expose] noncomputable def gpC1 (k : Nat) : Equiv.Perm (Fin 4060) := gp (67 + k)
 
@@ -44,7 +42,7 @@ theorem c1g_mem : ∀ k < 3, gpC1 k ∈ ruP := fun k hk => gp_mem _ (by omega)
 
 theorem c1tree : TreeOK 3 300 C1.P C1.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kC1Tree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem c1edges : ∀ i < 300, ∀ k < 3, CE1 i k < 300 ∧
     treeArr 4060 ruFiveC1Gens C1.P C1.L (CE1 i k) =
@@ -85,7 +83,7 @@ theorem c1_mem {k : Nat} (hk : k < 300) : treePerm gpC1 C1.P C1.L k ∈ ruP :=
   (trQ_spec c1tree hmul c1g_mem (fun k hk => iff_of_true (c1g_mem k hk) rfl) (fun _ _ => by decide)
     300 k hk.le hk).1
 
-theorem c1sk_lt : ∀ j < 300, C1.SK j < 300 := sk_lt fun j hj => by
+theorem c1sk_lt : ∀ j < 300, C1.SK j < 300 := CFSG.sk_lt fun j hj => by
   have h := Orb.allN_iff.1 kC1Sort j hj
   unfold sortAtK at h
   rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h
@@ -98,13 +96,13 @@ theorem dgs : ∀ l < 2, Rep 4060 ruFiveDGens[l]! (gpD l) := by
   intro l hl
   rw [ruFiveDGens]
   interval_cases l
-  · rw [lit2_0, gpD, ite_eq_left rfl]
+  · rw [CFSG.KC.Co2SmithS.get2_zero, gpD, ite_eq_left rfl]
     have h1 := c1gs 1 (by norm_num)
     have h2 := c1gs 2 (by norm_num)
     have h := rep_commutatorA (F2.validA_of_rep h1) (F2.validA_of_rep h2)
     rwa [CFSG.RankThree.Native.permOfArr_eq_of_rep h1,
       CFSG.RankThree.Native.permOfArr_eq_of_rep h2] at h
-  · rw [lit2_1, gpD, ite_eq_right (by norm_num)]
+  · rw [CFSG.KC.Co2SmithS.get2_one, gpD, ite_eq_right (by norm_num)]
     exact c1gs 2 (by norm_num)
 
 theorem dg : ∀ l < 2, RepF 4060 (gD l) (gpD l) := by
@@ -132,7 +130,7 @@ theorem dg_mem : ∀ l < 2, gpD l ∈ ruP := by
 
 theorem dtree : TreeOK 2 60 D0.P D0.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kDTree i hi
-  rwa [beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem dedges : ∀ i < 60, ∀ k < 2, DE i k < 60 ∧
     treeArr 4060 ruFiveDGens D0.P D0.L (DE i k) =
@@ -201,7 +199,7 @@ theorem mt_spec {a b : Nat} (ha : a < 60) (hb : b < 60) :
     · have e : Nat.beq (mt 0 b) b = true := h
       have d0 : dT 0 = 1 := treePerm_zero
       rw [Nat.eq_of_beq_eq_true e, d0, one_mul]
-    · rw [beq_zero_false h0] at h
+    · rw [CFSG.tree_ne h0] at h
       have e : Nat.beq (mt a b) (DE (mt (D0.P a) b) (D0.L a)) = true := h
       obtain ⟨hp, hl⟩ := dtree a ha h0
       obtain ⟨h1, h2⟩ := ih (D0.P a) hp (by omega)
@@ -233,7 +231,7 @@ theorem conjSimple : conjSimpleOK 4060 ruFiveKeys ruFiveDCert = true := by
   · right
     have hbt := Orb.allN_iff.1 kBT k hk
     unfold btB at hbt
-    rw [beq_zero_false (Nat.pos_of_ne_zero hk0)] at hbt
+    rw [CFSG.tree_ne (Nat.pos_of_ne_zero hk0)] at hbt
     refine conjPointOK_of_table (N := 60) d_size (fun i hi => d_rep hi) (fun i hi => d_psize hi)
       (by norm_num) d_idA
       (fun a ha b hb e => dkeys_inj a ha b hb (by rwa [d_get ha, d_get hb] at e))
@@ -243,7 +241,7 @@ theorem conjSimple : conjSimpleOK 4060 ruFiveKeys ruFiveDCert = true := by
     by_cases hi0 : i = 0
     · exact Or.inl hi0
     · right
-      rw [beq_zero_false (Nat.pos_of_ne_zero hi0)] at h
+      rw [CFSG.tree_ne (Nat.pos_of_ne_zero hi0)] at h
       simp only [bAnd_iff, Nat.blt_eq] at h
       obtain ⟨h1, h2, h3, h4⟩ := h
       exact ⟨h1, h2, Nat.eq_of_beq_eq_true h3, (Nat.eq_of_beq_eq_true h4).symm⟩
@@ -257,8 +255,8 @@ theorem x1_mem : gp 3 ∈ ruP := gp_mem 3 (by norm_num)
 theorem wit_eq (i : Nat) (hi : i < 2) : ruFiveDWit[i]! = unpack 4060 12 (F (73 + i)) := by
   rw [ruFiveDWit]
   interval_cases i
-  · exact (lit2_0 _ _).trans (arr_eq 73 (by norm_num))
-  · exact (lit2_1 _ _).trans (arr_eq 74 (by norm_num))
+  · exact (CFSG.KC.Co2SmithS.get2_zero _ _).trans (arr_eq 73 (by norm_num))
+  · exact (CFSG.KC.Co2SmithS.get2_one _ _).trans (arr_eq 74 (by norm_num))
 
 theorem wit_rep (i : Nat) (hi : i < 2) : Rep 4060 ruFiveDWit[i]! (gp (73 + i)) := by
   rw [wit_eq i hi]
@@ -270,7 +268,7 @@ theorem wit_mem (i : Nat) (hi : i < 2) :
   rw [bAnd_iff, Nat.blt_eq] at h
   obtain ⟨h1, h3⟩ := h
   exact any_mem (by rw [c1_size]; exact h1) (eqA_R (wit_rep i hi) (c1_rep h1)
-    (repF_pa (73 + i) (by omega)) (c1_repF h1) (gp_mem _ (by omega)) (c1_mem h1) (eqOnL_symm h3))
+    (repF_pa (73 + i) (by omega)) (c1_repF h1) (gp_mem _ (by omega)) (c1_mem h1) (KernelHeLoc.FiveL.eqOnL_symm h3))
 
 theorem base1_lt : ∀ t < 5, ruCase1BaseArr[t]! < 4060 := by decide
 
@@ -389,7 +387,7 @@ theorem derived : derivedOK 4060 ruFiveC1Gens ruFiveDGens ruFiveKeys ruFiveC1Cer
       exact this
     exact eqA_R hc (d_rep h1) hcf (d_repF h1)
       (ruP.mul_mem (ruP.mul_mem (c1g_mem k hk) (dg_mem l hl)) (ruP.inv_mem (c1g_mem k hk)))
-      (d_mem h1) (eqOnL_symm h2)
+      (d_mem h1) (KernelHeLoc.FiveL.eqOnL_symm h2)
   ·
     rw [hgC] at hk hl
     have h := Orb.allN_iff.1 kDC (3 * k + l) (by omega)
@@ -409,7 +407,7 @@ theorem derived : derivedOK 4060 ruFiveC1Gens ruFiveDGens ruFiveKeys ruFiveC1Cer
         (repF_pi (67 + l) (by omega))))
       rw [← mul_assoc, ← mul_assoc] at this
       exact this
-    exact eqA_R hc (d_rep h1) hcf (d_repF h1) hP (d_mem h1) (eqOnL_symm h2)
+    exact eqA_R hc (d_rep h1) hcf (d_repF h1) hP (d_mem h1) (KernelHeLoc.FiveL.eqOnL_symm h2)
   ·
     have h := kNC
     rw [Bool.not_eq_true'] at h
@@ -422,7 +420,7 @@ theorem derived : derivedOK 4060 ruFiveC1Gens ruFiveDGens ruFiveKeys ruFiveC1Cer
     rw [c1_size] at hk
     have hz := Orb.allN_iff.1 kZ1 k hk
     unfold zAt1 at hz
-    rw [CFSG.KS.SporSch.strictB_val] at hz
+    rw [CFSG.KS.PF.strictB_eqP] at hz
     rw [Bool.or_eq_true]
     by_cases hw : ZW1.getD k 0 < 100
     · rw [show Nat.blt (ZW1.getD k 0) 100 = true from Nat.blt_eq.mpr hw] at hz

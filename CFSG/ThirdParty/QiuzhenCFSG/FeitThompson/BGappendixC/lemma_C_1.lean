@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGappendixC.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 namespace CFSG
 end CFSG
@@ -820,7 +825,7 @@ public theorem CFSG.appendixC_character_group_natCard :
   have hexp : Monoid.ExponentExists (ZMod p)ˣ := Monoid.ExponentExists.of_finite
   have : NeZero (Monoid.exponent (ZMod p)ˣ) := ⟨(Monoid.exponent_ne_zero.2 hexp)⟩
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent (ZMod p)ˣ) :=
-    appendixC_complex_hasEnoughRootsOfUnity (Monoid.exponent (ZMod p)ˣ)
+    CFSG.complex_hasEnoughRootsOfUnity (Monoid.exponent (ZMod p)ˣ)
   calc
     Nat.card ((ZMod p)ˣ →* ℂˣ) = Nat.card (ZMod p)ˣ :=
       CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity (ZMod p)ˣ ℂ
@@ -3585,54 +3590,6 @@ public theorem CFSG.appendixCPInH_eq_commutator_of_nontrivial_normOneUnit
   · exact htop.symm
 
 
-/-- Any element normalizing a subgroup also normalizes that subgroup's
-commutator subgroup. -/
-public theorem CFSG.appendixC_normalizer_le_normalizer_commutator
-    {G : Type u} [Group G] (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  intro t ht
-  have hmapH : Subgroup.map (MulAut.conj t).toMonoidHom H = H := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp ht y).1 hy
-    · intro hx
-      refine ⟨t⁻¹ * x * t, ?_, ?_⟩
-      · have htinv : t⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-          (Subgroup.normalizer (H : Set G)).inv_mem ht
-        simpa using ((Subgroup.mem_normalizer_iff.mp htinv x).1 hx)
-      · simp [MulAut.conj_apply, mul_assoc]
-  have hmapComm : Subgroup.map (MulAut.conj t).toMonoidHom ⁅H, H⁆ = ⁅H, H⁆ := by
-    rw [Subgroup.map_commutator, hmapH]
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have hmem : (MulAut.conj t).toMonoidHom k ∈ ⁅H, H⁆ := by
-      rw [← hmapComm]
-      exact ⟨k, hk, rfl⟩
-    simpa [MulAut.conj_apply] using hmem
-  · intro hk
-    have htinv : t⁻¹ ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normalizer (H : Set G)).inv_mem ht
-    have hmapHinv : Subgroup.map (MulAut.conj t⁻¹).toMonoidHom H = H := by
-      ext x
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp htinv y).1 hy
-      · intro hx
-        refine ⟨t * x * t⁻¹, ?_, ?_⟩
-        · simpa using ((Subgroup.mem_normalizer_iff.mp ht x).1 hx)
-        · simp [mul_assoc]
-    have hmapComminv :
-        Subgroup.map (MulAut.conj t⁻¹).toMonoidHom ⁅H, H⁆ = ⁅H, H⁆ := by
-      rw [Subgroup.map_commutator, hmapHinv]
-    have hpre : (MulAut.conj t⁻¹).toMonoidHom (t * k * t⁻¹) ∈ ⁅H, H⁆ := by
-      rw [← hmapComminv]
-      exact ⟨t * k * t⁻¹, hk, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hpre
-
 /-- Embedded form of `P = [PU, PU]`, using a nontrivial member of `E`. -/
 public theorem CFSG.appendixCEmbedding_CPInH_eq_commutator_of_mem_appendixCE_ne_one
     {G : Type u} [Group G] [Fact q.Prime]
@@ -3669,7 +3626,7 @@ public theorem CFSG.appendixCEmbedding_image_top_normalizer_le_CPInH_normalizer_
       t ∈ Subgroup.normalizer
         ((⁅Subgroup.map σ (⊤ : Subgroup (appendixCH p q)),
             Subgroup.map σ (⊤ : Subgroup (appendixCH p q))⁆ : Subgroup G) : Set G) :=
-    appendixC_normalizer_le_normalizer_commutator
+    CFSG.normalizer_commutator_le_normalizer
       (Subgroup.map σ (⊤ : Subgroup (appendixCH p q))) ht
   simpa [hComm] using htcomm
 
@@ -4545,54 +4502,6 @@ public theorem CFSG.appendixCRightConjugate_natCard
     (K := A) (f := (MulAut.conj y⁻¹).toMonoidHom)
     (MulAut.conj y⁻¹).injective
 
-/-- If `P₀` normalizes `Q` and `Q ∩ P₀ = 1`, then `|QP₀| = |Q| * |P₀|`. -/
-public theorem CFSG.appendixC_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer
-    {G : Type u} [Group G] {Q P0 : Subgroup G}
-    (hP0Q : P0 ≤ Subgroup.normalizer (Q : Set G))
-    (hinf : Q ⊓ P0 = ⊥) :
-    Nat.card (Q ⊔ P0 : Subgroup G) = Nat.card Q * Nat.card P0 := by
-  let R : Subgroup G := P0 ⊔ Q
-  let Qs : Subgroup R := Q.subgroupOf R
-  let P0s : Subgroup R := P0.subgroupOf R
-  have : Qs.Normal := by
-    simpa [R, Qs] using
-      (Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := P0) (N := Q) hP0Q)
-  have hcomp : Qs.IsComplement' P0s := by
-    refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-    · rw [Subgroup.disjoint_def]
-      intro x hxQ hxP0
-      apply Subtype.ext
-      have hxinf : ((x : R) : G) ∈ Q ⊓ P0 := ⟨hxQ, hxP0⟩
-      have hxbot : ((x : R) : G) ∈ (⊥ : Subgroup G) := by
-        simpa [hinf] using hxinf
-      simpa using hxbot
-    · rw [Set.eq_univ_iff_forall]
-      intro x
-      have htop : Qs ⊔ P0s = ⊤ := by
-        calc
-          Qs ⊔ P0s = (Q ⊔ P0).subgroupOf R := by
-            symm
-            simpa [R, Qs, P0s] using
-              (Subgroup.subgroupOf_sup (A := Q) (A' := P0) (B := R)
-                le_sup_right le_sup_left)
-          _ = ⊤ := by
-            exact Subgroup.subgroupOf_eq_top.mpr (by simp [R, sup_comm])
-      have hx_top : x ∈ Qs ⊔ P0s := by simp [htop]
-      rcases (Subgroup.mem_sup_of_normal_left (x := x) (s := Qs) (t := P0s)).1
-          hx_top with
-        ⟨q, hqQ, p0, hp0P0, hmul⟩
-      exact ⟨q, hqQ, p0, hp0P0, hmul⟩
-  have hmul := hcomp.card_mul_card
-  have hQcard : Nat.card Qs = Nat.card Q :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H := Q) (K := R)
-      le_sup_right).toEquiv
-  have hP0card : Nat.card P0s = Nat.card P0 :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H := P0) (K := R)
-      le_sup_left).toEquiv
-  have hR : Nat.card R = Nat.card Q * Nat.card P0 := by
-    simpa [R, Qs, P0s, hQcard, hP0card, mul_comm] using hmul.symm
-  simpa [R, sup_comm] using hR
-
 /-- Sylow/cardinality core for Appendix C Step 3. If `P₀` and `P₁` both have
 order `p`, `P₁ ≤ QP₀`, and `P₁` normalizes `P₀`, then the coprime `Q` factor
 forces `P₁ = P₀`. -/
@@ -4610,7 +4519,7 @@ public theorem CFSG.appendixC_prime_order_subgroup_eq_of_le_sup_of_normalizes
   let S : Subgroup G := P1 ⊔ P0
   have hRcard : Nat.card R = Nat.card Q * p := by
     dsimp [R]
-    rw [appendixC_sup_natCard_eq_mul_of_inf_eq_bot_of_le_normalizer hP0Q hinf,
+    rw [CFSG.inv_card_sup hP0Q hinf,
       hP0card]
   have hRcard_ne_zero : Nat.card R ≠ 0 := by
     rw [hRcard]

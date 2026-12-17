@@ -77,6 +77,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public noncomputable section
 
@@ -110,7 +113,7 @@ theorem exists_of_commute_conj_pinnedX {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K
   have hZ : Subgroup.center (adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   set z : adjointGroup .G2 K := ⟨X γ 1, pinnedX_mem_adjointGroup γ 1⟩
   have h1 : MulAut.conj (β z) = MulAut.conj z := by
-    rw [← mulAut_mul_conj_mul_inv, hβ.eq, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hβ.eq, mul_inv_cancel_right]
   have h2 := mulAut_conj_injective_of_center_eq_bot hZ h1
   have h3 := congrArg Subtype.val h2
   rw [hgσ z] at h3
@@ -118,14 +121,6 @@ theorem exists_of_commute_conj_pinnedX {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K
     (g : ModGL .G2 K)⁻¹ = X γ 1 at h3
   rw [units_map_entrywise_pinnedX, map_one] at h3
   exact mul_inv_eq_iff_eq_mul.1 h3
-
-omit [Field K] in
-theorem finite_mulAut_of_finite {G : Type*} [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun σ : MulAut G => (σ : G → G)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem units_map_entrywise_refl (h : ModGL .G2 K) :
-    Units.map (entrywiseHom (RingEquiv.refl K).toRingHom) h = h :=
-  Units.ext (entrywise_id (h : Module.End K (RootModule .G2 K)))
 
 theorem conj_commute_of_commute {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
     Commute (MulAut.conj a) (MulAut.conj b) := by
@@ -169,7 +164,7 @@ theorem mem_g2LongRadicalInn {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     intro q hq
     have hn : MulAut.conj q ∈ g2LongRadicalInn K := ⟨q, hq, rfl⟩
     have h1 : MulAut.conj (β q) = MulAut.conj q := by
-      rw [← mulAut_mul_conj_mul_inv, hN _ hn, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, hN _ hn, mul_inv_cancel_right]
     exact mulAut_conj_injective_of_center_eq_bot hZ h1
   have hσ : σ = RingEquiv.refl K := by
     refine RingEquiv.ext fun x => ?_
@@ -214,7 +209,7 @@ theorem oddCore_inf_centralizer_conj_pinnedX_c {f : ℕ} (hf : 2 ≤ f) (hK : Na
       {MulAut.conj (⟨X g2c 1, pinnedX_mem_adjointGroup g2c 1⟩ : adjointGroup .G2 K)}) = ⊥ := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have : Finite (adjointGroup .G2 K) := generated_group_finite .G2 K
-  have : Finite (MulAut (adjointGroup .G2 K)) := finite_mulAut_of_finite
+  have : Finite (MulAut (adjointGroup .G2 K)) := finite_mulAut_82
   set z : adjointGroup .G2 K := ⟨X g2c 1, pinnedX_mem_adjointGroup g2c 1⟩
   refine SpChain.oddCore_eq_bot_of_centralizer (N := g2LongRadicalInn K) ?_ ?_ ?_ ?_
   · rintro _ ⟨q, hq, rfl⟩
@@ -225,7 +220,7 @@ theorem oddCore_inf_centralizer_conj_pinnedX_c {f : ℕ} (hf : 2 ≤ f) (hK : Na
     have hcz : Commute c (MulAut.conj z) :=
       (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hc).2)
     refine ⟨c q, apply_mem_g2LongRadical hf hK hcz hq, ?_⟩
-    exact (mulAut_mul_conj_mul_inv c q).symm
+    exact (Fischer.mul_conj_mul_inv c q).symm
   · intro Y hY _ hodd
     exact SpChain.eq_bot_of_isPGroup_two g2LongRadicalInn_isPGroup hY hodd
   · intro c hc hcN
@@ -278,7 +273,7 @@ theorem mem_g2ShortRadicalInn {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     intro q hq
     have hn : MulAut.conj q ∈ g2ShortRadicalInn K := ⟨q, hq, rfl⟩
     have h1 : MulAut.conj (β q) = MulAut.conj q := by
-      rw [← mulAut_mul_conj_mul_inv, hN _ hn, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, hN _ hn, mul_inv_cancel_right]
     exact mulAut_conj_injective_of_center_eq_bot hZ h1
   have hσ : σ = RingEquiv.refl K := by
     refine RingEquiv.ext fun x => ?_
@@ -321,7 +316,7 @@ theorem oddCore_inf_centralizer_conj_pinnedX_v {f : ℕ} (hf : 2 ≤ f) (hK : Na
       {MulAut.conj (⟨X g2v 1, pinnedX_mem_adjointGroup g2v 1⟩ : adjointGroup .G2 K)}) = ⊥ := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have : Finite (adjointGroup .G2 K) := generated_group_finite .G2 K
-  have : Finite (MulAut (adjointGroup .G2 K)) := finite_mulAut_of_finite
+  have : Finite (MulAut (adjointGroup .G2 K)) := finite_mulAut_82
   set z : adjointGroup .G2 K := ⟨X g2v 1, pinnedX_mem_adjointGroup g2v 1⟩
   refine SpChain.oddCore_eq_bot_of_centralizer (N := g2ShortRadicalInn K) ?_ ?_ ?_ ?_
   · rintro _ ⟨q, hq, rfl⟩
@@ -332,7 +327,7 @@ theorem oddCore_inf_centralizer_conj_pinnedX_v {f : ℕ} (hf : 2 ≤ f) (hK : Na
     have hcz : Commute c (MulAut.conj z) :=
       (Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hc).2)
     refine ⟨c q, apply_mem_g2ShortRadical hf hK hcz hq, ?_⟩
-    exact (mulAut_mul_conj_mul_inv c q).symm
+    exact (Fischer.mul_conj_mul_inv c q).symm
   · intro Y hY _ hodd
     exact SpChain.eq_bot_of_isPGroup_two g2ShortRadicalInn_isPGroup hY hodd
   · intro c hc hcN

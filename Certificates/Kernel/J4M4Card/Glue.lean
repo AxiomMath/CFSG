@@ -4,6 +4,7 @@ public import Certificates.Kernel.J4M4Card.Checks
 public import Certificates.Certificate7253
 public import Certificates.Kernel.J4Q.QTBase
 public import CFSG.Certificates.Kernel.J4M4Card.Sound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,12 +15,6 @@ open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KD.J4NPV CFSG.KD.J4M4F CFSG.KD.J4M4Card CFSG.K
   CFSG.Quasithin.KGC31.J4M4 CFSG.Quasithin.J4M4Card CFSG.Sporadic.J4.Native
 
 open CFSG.Sporadic.J4.QT (uTab etaRows)
-
-theorem strictB_eq7256 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem shl_one (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := by
-  change 1 <<< k = 2 ^ k
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
 
 theorem g_enc : WfA (gRows ()) ∧ encR (gRows ()) = G7256 := by
   unfold gRows
@@ -89,9 +84,9 @@ theorem chkMasks_ok : chkMasks () = true := by
   rw [hh, hhi, eqRows_eq m1 f1, m2, h2, e2, i2, f2]
   have hs := mk_all i hi
   unfold masksAt at hs
-  rw [strictB_eq7256, strictB_eq7256] at hs
+  rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at hs
   have := allR_spec hs k hk
-  rw [getN_eq', getLL_eq, shl_one] at this
+  rw [getN_eq', getLL_eq, CFSG.shl_one] at this
   exact this
 
 @[expose] noncomputable def wE7256 : Nat :=
@@ -102,7 +97,7 @@ theorem wit_all : ∀ x < 1024, neN (mulJ c rm (mulJ c rm wE7256 (getN one FMs72
   intro x hx
   have key := fun lo n (h : wtK 2 0 lo n = true) => by
     unfold wtK witChk at h
-    rw [strictB_eq7256, strictB_eq7256] at h
+    rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq] at h
     exact slice (f := fun x => neN (mulJ c rm (mulJ c rm wE7256 (getN one FMs7256 0)) wE7256)
       (fRK c rm one FMs7256 x)) h
   rcases (by omega : x < 128 ∨ (128 ≤ x ∧ x < 256) ∨ (256 ≤ x ∧ x < 384) ∨ (384 ≤ x ∧ x < 512) ∨
@@ -137,8 +132,8 @@ theorem chkWit_ok : chkWit () = true := by
   rw [x2, w2, e2, g2, i2, t2, r2]
   have := wit_all x hx
   unfold wE7256 at this
-  rw [shl_one] at this
-  exact neN_spec this
+  rw [CFSG.shl_one] at this
+  exact CFSG.KC.J4Row.neN_ne this
 
 theorem chkKE_ok : chkKE () = true := by
   unfold chkKE chkKEWith

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR7iiiAut
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionPerfectOdd
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -304,7 +306,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_levi (hset : StandardSetti
     obtain ⟨-, hΛP, -, -, -⟩ := P.centralizer_inv_perfectCore hq hJ2
     refine mem_map_of_mem φ ?_
     rw [hΛP]
-    exact mem_sup_left P.elt_mem_radicalP
+    exact Subgroup.mem_sup_left P.elt_mem_radicalP
   have hy₁L' : y₁ ∈ CFSG.conjugate L g₁ := by
     rw [hΛeq] at hy₁Λ
     exact ((perfectCore_le _).trans inf_le_left) hy₁Λ
@@ -412,7 +414,7 @@ theorem not_normal_map_oddCore_of_conj_eq_mul_levi (hset : StandardSetting G L)
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have hDt : ((blockSL (K := K) ({a}ᶜ : Finset (Fin 4))).map e.symm.toMonoidHom).map
       L.subtype ≤ centralizer ({t} : Set G) :=
-    (map_subtype_le _).trans (le_centralizer_of_mem_centralizer htK.1)
+    (map_subtype_le _).trans (le_centralizer_singleton_of_mem htK.1)
   have htX : t ∈ centralizer (X : Set G) := by
     rw [mem_centralizer_iff]
     intro x hx

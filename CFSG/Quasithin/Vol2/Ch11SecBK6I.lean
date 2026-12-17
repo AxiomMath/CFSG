@@ -75,7 +75,7 @@ theorem le_mQuot_of_aSet [IsMulCommutative ↥V] (hV : IsElemAbelian 2 V) {A : S
   have hA' : autOn A V ∈ E3.aSet n (autOn X V) := hA
   have hm : E3.mQuot (autOn A V) ⊥ < n := by
     unfold E3.mQuot at hlt ⊢
-    rwa [Subgroup.relIndex_bot_left, card_autOn_eq_relIndex hAV]
+    rwa [Subgroup.relIndex_bot_left, AutOn.card_autOn_eq_relIndex hAV]
   have hfix := hA'.2.2.2 ⊥ bot_le hm
   apply hA'.2.1
   rw [eq_bot_iff]

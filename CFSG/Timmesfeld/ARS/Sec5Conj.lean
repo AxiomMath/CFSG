@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec5Elation
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -14,15 +15,6 @@ namespace Sec5
 
 theorem card_conjSet (Δ : Set (Subgroup G)) (g : G) : Nat.card (conjSet Δ g) = Nat.card Δ :=
   Nat.card_image_of_injective (fun _ _ h => RankOne.map_conj_inj.1 h) Δ
-
-theorem card_gen_conjSet (Δ : Set (Subgroup G)) (g : G) :
-    Nat.card ↥(gen (conjSet Δ g)) = Nat.card ↥(gen Δ) := by
-  rw [← conjSub_gen]
-  exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem conjSet_inter (Δ Δ' : Set (Subgroup G)) (g : G) :
-    conjSet (Δ ∩ Δ') g = conjSet Δ g ∩ conjSet Δ' g :=
-  Set.image_inter fun _ _ h => RankOne.map_conj_inj.1 h
 
 theorem isWeakTI_conjSet (hR : IsRootClass R) {Δ : Set (Subgroup G)} (hΔ : IsWeakTI R Δ)
     (g : G) : IsWeakTI R (conjSet Δ g) := by
@@ -51,7 +43,7 @@ theorem isWeakTI_conjSet (hR : IsRootClass R) {Δ : Set (Subgroup G)} (hΔ : IsW
         rw [this, h, mul_one, mul_inv_cancel]
     have e : conjSet (conjSet Δ g) d = conjSet (conjSet Δ (g⁻¹ * d * g)) g := by
       rw [← conjSet_mul, ← conjSet_mul, show g * (g⁻¹ * d * g) = d * g by group]
-    rw [e, ← conjSet_inter]
+    rw [e, ← Linear.conjSet_inter]
     rcases h4 _ hd' with h | h
     · left
       rw [h]

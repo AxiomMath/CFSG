@@ -3,10 +3,10 @@ module
 public import Certificates.Kernel.SporSch.PairJ3.CntFns
 public meta import Certificates.Kernel.Misc.Perm.HexCmd
 public meta import Certificates.Kernel.Misc.Perm.Cmd
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import Certificates.Kernel.Misc.Perm.Cmd
 public import Certificates.Kernel.Misc.Perm.HexCmd
+public import CFSG.Certificates.Kernel.SporSch.PairClTDefs
 
 namespace CertificateChecks.KernelSporSch.C81In
 

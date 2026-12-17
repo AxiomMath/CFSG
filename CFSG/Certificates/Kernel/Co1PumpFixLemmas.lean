@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Co1PumpFix
 public import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
+import CFSG.Init.Prelude
 
 public section
 
@@ -71,10 +72,6 @@ theorem pf_actK_xor (M u w : ℕ) : actK M (u ^^^ w) = actK M u ^^^ actK M w := 
   rw [Nat.testBit_xor, pf_testBit_actK, pf_testBit_actK, pf_testBit_actK, pfPar_xor_right]
   by_cases hi : i < 24 <;> simp [hi]
 
-theorem pf_actK_lt (M v : ℕ) : actK M v < 2 ^ 24 :=
-  Nat.lt_pow_two_of_testBit _ fun i hi => by
-    rw [pf_testBit_actK, decide_eq_false (by omega : ¬ i < 24), Bool.false_and]
-
 theorem pf_actK_zero (M : ℕ) : actK M 0 = 0 :=
   Nat.eq_of_testBit_eq fun i => by
     rw [pf_testBit_actK, pfPar_zero_right, Bool.and_false, Nat.zero_testBit]
@@ -91,7 +88,7 @@ theorem pf_selK {M v : ℕ} (c : ℕ) (hv : actK M v = v) : pfPar (selK M c) v =
   have e : selK M c = (List.range 24).foldr
       (fun i s => if c.testBit i = true then s ^^^ nrowK M i else s) 0 := by
     refine (MatL.foldN_eq _ _).trans ?_
-    simp only [MatL.nIf_eq, MatL.hasBit_eq]
+    simp only [nIf_eq, PK.hasBit_eq]
     rfl
   rw [e]
   suffices h : ∀ l : List ℕ, (∀ i ∈ l, i < 24) → pfPar (l.foldr
@@ -115,16 +112,16 @@ theorem pf_entK {M J q : ℕ} {e : ℕ × ℕ × ℕ} (h : entK M J q e = true) 
   unfold entK at h
   generalize actK M e.2.2 = A at h ⊢
   generalize selK M e.1 = S at h ⊢
-  rw [MatL.hasBit_eq] at h
+  rw [PK.hasBit_eq] at h
   cases hq : J.testBit q
   · rw [hq] at h
-    simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
     refine ⟨fun h' => absurd h' (by decide), fun _ => ⟨h.1, ?_⟩⟩
     rw [h.2]
     change (1 <<< q) ^^^ e.2.1 = _
     rw [Nat.one_shiftLeft]
   · rw [hq] at h
-    simp only [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+    simp only [KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
     refine ⟨fun _ => ⟨h.1, ?_⟩, fun h' => absurd h' (by decide)⟩
     have h2 := h.2
     change e.2.2 &&& J = 1 <<< q at h2
@@ -137,7 +134,7 @@ theorem pf_entsK_nil {M J q : ℕ} (h : entsK M J [] q = true) : q = 24 := by
 theorem pf_entsK_cons {M J q : ℕ} {e : ℕ × ℕ × ℕ} {F : List (ℕ × ℕ × ℕ)}
     (h : entsK M J (e :: F) q = true) : entK M J q e = true ∧ entsK M J F (q + 1) = true := by
   have h' : bAnd(entK M J q e, entsK M J F (q + 1)) = true := h
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h'
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h'
   exact h'
 
 theorem pf_entsK {M J : ℕ} : ∀ {F : List (ℕ × ℕ × ℕ)} {q : ℕ}, entsK M J F q = true →
@@ -170,7 +167,7 @@ theorem pf_cntK (mem : ℕ → Bool) (J : ℕ) : ∀ (F : List (ℕ × ℕ × �
     have hx : Nat.xor x e.2.2 = x ^^^ e.2.2 := rfl
     change Bool.rec (motive := fun _ => ℕ) (cntK mem J F (q + 1) x acc)
       (cntK mem J F (q + 1) (Nat.xor x e.2.2) (cntK mem J F (q + 1) x acc)) (hasBit J q) = _
-    rw [MatL.hasBit_eq, hx]
+    rw [PK.hasBit_eq, hx]
     simp only [ih, pfL]
     cases J.testBit q
     · simp
@@ -317,7 +314,7 @@ theorem pf_popK (J : ℕ) : popK J = (List.range' 0 24).countP fun j => J.testBi
   have e : popK J = (List.range 24).foldr
       (fun i s => if J.testBit i = true then Nat.succ s else s) 0 := by
     refine (MatL.foldN_eq _ _).trans ?_
-    simp only [MatL.nIf_eq, MatL.hasBit_eq]
+    simp only [nIf_eq, PK.hasBit_eq]
   rw [e, ← List.range_eq_range']
   generalize List.range 24 = l
   induction l with
@@ -337,12 +334,12 @@ theorem entsK_fixed {M J : ℕ} {F : List (ℕ × ℕ × ℕ)} (h : entsK M J F 
     fun mem => ?_⟩
   · rw [pf_L_length h, hlen, pf_popK]
   · rw [← hfix x hx]
-    exact pf_actK_lt M x
+    exact SporSch.M24.actK_lt M x
   · obtain ⟨y, hy, hvy⟩ := pf_L_exists (x := 0) (v := v) h fun j _ hj => absurd hj (by omega)
     have hyf := hfix y hy
     have hy24 : y < 2 ^ 24 := by
       rw [← hyf]
-      exact pf_actK_lt M y
+      exact SporSch.M24.actK_lt M y
     have hu : v ^^^ y = 0 := pf_zero h (by rw [pf_actK_xor, hfv, hyf])
       (Nat.xor_lt_two_pow hv hy24) fun j hj hJj => by
         rw [Nat.testBit_xor, hvy j hJj hj, Bool.xor_self]

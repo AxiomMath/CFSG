@@ -66,7 +66,7 @@ theorem s16c167_eighteen_u (D : Data G) {V L : Subgroup G}
     rw [hU]
     exact inf_le_inf_left V (Subgroup.centralizer_le hBA)
   have hlt : V ⊓ centralizer (A : Set G) < U := lt_of_le_of_ne hleU (Ne.symm hUne)
-  obtain ⟨u, huU, huNotA⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, huU, huNotA⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hUV : U ≤ V := by rw [hU]; exact inf_le_left
   have huV : u ∈ V := hUV huU
   have huCA : u ∉ centralizer (A : Set G) :=

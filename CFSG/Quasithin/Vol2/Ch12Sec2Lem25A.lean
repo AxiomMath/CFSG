@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem24
 public import CFSG.Quasithin.Background.MulAutTwo
 public import CFSG.GroupTheory.GLnTwoSplitting.FirstCohomology
 public import CFSG.Quasithin.Background.BlueprintB2Frattini
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,7 +29,7 @@ theorem exists_mem_centralizer_of_conj {U : Subgroup G} {h x : G} {p : ℕ} (hp 
     (Subgroup.zpowers_le).mpr hhU
   have hconjU : ∀ g ∈ Subgroup.normalizer (U : Set G), ∀ u ∈ U, g * u * g⁻¹ ∈ U :=
     fun g hg u hu => (Subgroup.mem_normalizer_iff.mp hg u).mp hu
-  obtain ⟨w, hw, t, ht, hwt⟩ := Lem24.exists_mul_of_mem_sup_normal hPU hxh
+  obtain ⟨w, hw, t, ht, hwt⟩ := sixK_mem_sup_factor hPU hxh
   have hy : h⁻¹ * t ∈ Subgroup.centralizer (U : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
@@ -127,7 +129,7 @@ theorem exists_mul_mem_centralizer_of_cocycle {L V : Subgroup G} [IsMulCommutati
   let _ := MulAutTwo.zmod2Module hV2
   have : Module.Finite (ZMod 2) (Additive ↥V) := Module.Finite.of_finite
   have hfin : Module.finrank (ZMod 2) (Additive ↥V) = n :=
-    Nat.pow_right_injective le_rfl (MulAutTwo.card_eq_pow_finrank.symm.trans hVn)
+    Nat.pow_right_injective le_rfl (card_eq_pow_finrank_fag.symm.trans hVn)
   set ρ : ↥L →* (Additive ↥V ≃ₗ[ZMod 2] Additive ↥V) :=
     MulAutTwo.linEquiv.toMonoidHom.comp (A4.actionOn V L hLV) with hρ
   have hρ1 : ∀ (l : ↥L) (v : ↥V), ρ l (Additive.ofMul v) =
@@ -241,9 +243,9 @@ theorem mem_normalizer_of_TI' {V : Subgroup G}
     g ∈ Subgroup.normalizer (V : Set G) := by
   rcases hTI g with h | h
   · refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
-    rw [← BlueprintB2.mem_conjugate_iff, h]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
   · exfalso
-    have : x ∈ V ⊓ CFSG.conjugate V g := ⟨hx, BlueprintB2.mem_conjugate_iff.mpr hgx⟩
+    have : x ∈ V ⊓ CFSG.conjugate V g := ⟨hx, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr hgx⟩
     rw [h, Subgroup.mem_bot] at this
     exact hx1 this
 
@@ -255,8 +257,8 @@ theorem isTISetIn_conjugate {V : Subgroup G}
   obtain ⟨hx1, hx2⟩ := hx
   rw [Subgroup.mem_bot]
   by_contra hne
-  have hx1' := BlueprintB2.mem_conjugate_iff.mp hx1
-  have hx2' := BlueprintB2.mem_conjugate_iff.mp (mem_conjSubgroup_iff.mp hx2)
+  have hx1' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx1
+  have hx2' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp (mem_conjSubgroup_iff.mp hx2)
   apply hg
   have hN : k * g * k⁻¹ ∈ Subgroup.normalizer (V : Set G) := by
     refine mem_normalizer_of_TI' hTI hx1' ?_ ?_
@@ -267,14 +269,9 @@ theorem isTISetIn_conjugate {V : Subgroup G}
       calc x = k⁻¹ * (k * x * k⁻¹) * k := by group
         _ = 1 := by rw [h1]; group
   refine Subgroup.mem_normalizer_iff.mpr fun z => ?_
-  rw [BlueprintB2.mem_conjugate_iff, BlueprintB2.mem_conjugate_iff,
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
     Subgroup.mem_normalizer_iff.mp hN]
   rw [show k * g * k⁻¹ * (k * z * k⁻¹) * (k * g * k⁻¹)⁻¹ = k * (g * z * g⁻¹) * k⁻¹ by group]
-
-omit [Finite G] in
-theorem conjugate_one (V : Subgroup G) : CFSG.conjugate V 1 = V := by
-  ext x
-  rw [BlueprintB2.mem_conjugate_iff, one_mul, inv_one, mul_one]
 
 theorem center_mulAut_eq_bot {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v * v = 1)
     (h2 : 2 ≤ Nat.card V) : Subgroup.center (MulAut V) = ⊥ := by
@@ -285,7 +282,7 @@ theorem center_mulAut_eq_bot {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V
   have hm1 : 1 ≤ m := by
     by_contra h0
     have h00 : m = 0 := by omega
-    have := MulAutTwo.card_eq_pow_finrank (V := V)
+    have := card_eq_pow_finrank_fag (V := V)
     rw [← hm, h00, pow_zero] at this
     omega
   let e : MulAut V ≃* Matrix.SpecialLinearGroup (Fin m) (ZMod 2) :=
@@ -299,7 +296,7 @@ theorem center_mulAut_eq_bot {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V
     have h' := congrArg e this
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
     exact h'
-  rw [MulAutTwo.center_SL_eq_bot hm1, Subgroup.mem_bot] at hex
+  rw [center_SL_eq_bot hm1, Subgroup.mem_bot] at hex
   rw [Subgroup.mem_bot]
   exact e.injective (by rw [hex, map_one])
 
@@ -307,14 +304,14 @@ omit [Finite G] in
 theorem isElemAbelian_conjugate' {V : Subgroup G} (hV : IsElemAbelian 2 V) (g : G) :
     IsElemAbelian 2 (CFSG.conjugate V g) := by
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hx := BlueprintB2.mem_conjugate_iff.mp x.2
-    have hy := BlueprintB2.mem_conjugate_iff.mp y.2
+  · have hx := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp x.2
+    have hy := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp y.2
     have h := congrArg Subtype.val (hV.1.is_comm.comm ⟨_, hx⟩ ⟨_, hy⟩)
     simp only [Subgroup.coe_mul] at h ⊢
     calc (x : G) * y = g⁻¹ * (g * x * g⁻¹ * (g * y * g⁻¹)) * g := by group
       _ = g⁻¹ * (g * y * g⁻¹ * (g * x * g⁻¹)) * g := by rw [h]
       _ = y * x := by group
-  · have h := hV.2 _ (BlueprintB2.mem_conjugate_iff.mp hx)
+  · have h := hV.2 _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx)
     rw [conj_pow, conj_eq_one_iff] at h
     exact h
 
@@ -418,7 +415,7 @@ theorem eq_of_fixed_of_odd_index {V : Type} [CommGroup V] [Finite V] (hV : ∀ v
     rw [Set.ncard_pair (Ne.symm hx1)] at this
     omega
   have hVeven : 2 ∣ Nat.card V - 2 := by
-    have hcard := MulAutTwo.card_eq_pow_finrank (V := V)
+    have hcard := card_eq_pow_finrank_fag (V := V)
     have h1 : 1 < Nat.card V := Finite.one_lt_card_iff_nontrivial.mpr ⟨⟨x, 1, hx1⟩⟩
     rw [hcard] at h1 ⊢
     have hm : Module.finrank (ZMod 2) (Additive V) ≠ 0 := by

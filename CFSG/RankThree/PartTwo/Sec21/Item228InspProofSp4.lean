@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228ResProofOne
 public import CFSG.RankThree.PartTwo.KFacts.KS222Sp4
 import CFSG.RankThree.PartTwo.Sec21.Item228InspProofRefl
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.RankThree.PartTwo.Sec6.Statements
 
 public section
 
@@ -69,7 +72,7 @@ theorem innerData_of_Sp4 [Finite G] (hNF : Item228NoFieldThree) (h45 : Sec4.Item
   have : IsSimpleGroup (projSp 2 (GaloisField 2 m)) := isSimpleGroup_projSp_two hm
   have : IsSimpleGroup X := eX.isSimpleGroup
   have hperf : Group.IsPerfect X := isPerfect_of_mem_thetaComponentFamily hX.1
-  have hZ := Item223PrintProof.center_eq_bot_of_isSimpleGroup_of_isPerfect hperf
+  have hZ := center_eq_bot_of_simple_perfect hperf
   have hθ := inSubgroup_theta_eq_bot_of_mulEquiv hperf eX
   have hθ' : aschbacherSolvableCore 3 X = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp hθ

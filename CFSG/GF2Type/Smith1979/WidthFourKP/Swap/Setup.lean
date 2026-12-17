@@ -4,6 +4,7 @@ public import CFSG.GF2Type.Smith1979.W4AsSel
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaMinusSchur
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.GF2Type.Smith1979.W4FiveSwap
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -137,7 +138,7 @@ theorem SwapW4.exists_form_minus (W : SwapW4 D) :
   push Not at hcon
   have hplus : CFSG.GroupTheory.WeirSylow.IsPlusType Q :=
     ⟨U, by rw [hU, W.h4], hcon⟩
-  have : Finite (Vt S g D.t ≃ₗ[ZMod 2] Vt S g D.t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g D.t ≃ₗ[ZMod 2] Vt S g D.t) := finite_linEquiv
   have hcardZ := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_of_type
     (K := ZMod 2) (V := Vt S g D.t) hQ (m := 1) (by rw [W.h4]) (ε := 1)
     (Or.inl ⟨rfl, hplus⟩)

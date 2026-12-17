@@ -37,7 +37,7 @@ theorem fzl_tau_sq {t tau lam rho : G} {Z E W Q R T : Subgroup G}
       have hc : Nat.card W = Nat.card Q := by rw [heq]
       rw [h.card_W, h.card_Q] at hc
       norm_num at hc
-    obtain ⟨n, hnQ, hnW⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.WQ hne)
+    obtain ⟨n, hnQ, hnW⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne h.WQ hne)
     refine h.Q_t n hnQ hnW ?_
     have hc : t * n * t⁻¹ = n := hconj n hnQ
     have hcomm : t * n = n * t := by

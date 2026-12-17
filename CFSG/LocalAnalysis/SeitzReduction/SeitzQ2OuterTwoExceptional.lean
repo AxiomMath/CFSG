@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OuterTwo
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -77,7 +78,7 @@ theorem card_outer_adjointGroup_E6_two_le
     (fun b => exactNormalAut .E6 K (fun _ => 1) (RingEquiv.refl K) (if b then 1 else 0))
     fun α => ?_
   obtain ⟨g, a, σ, ε, hα⟩ := (ordinary_E_exact_automorphism_normal_form .E6 (Or.inl rfl) K).2.2 α
-  have ha : a = fun _ => 1 := funext fun i => units_eq_one_of_natCard_eq_two hK (a i)
+  have ha : a = fun _ => 1 := funext fun i => EvenSmallLie.Child3.SelOmega.units_eq_one_of_card_eq_two hK (a i)
   have hσ : σ = RingEquiv.refl K := ringEquiv_eq_refl_of_card_eq_two hK σ
   subst ha hσ
   have hαe : α = MulAut.conj g * exactNormalAut .E6 K (fun _ => 1) (RingEquiv.refl K) ε := by

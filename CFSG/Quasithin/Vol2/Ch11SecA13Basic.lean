@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA14Conj
 public import CFSG.Quasithin.Vol2.Ch11SecAVi
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,25 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_sup {A B : Subgroup G} {t : G} (hA : t ∈ Subgroup.normalizer (A : Set G))
-    (hB : t ∈ Subgroup.normalizer (B : Set G)) :
-    t ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_le ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {t : G} (hA : t ∈ Subgroup.normalizer (A : Set G))
-    (hB : t ∈ Subgroup.normalizer (B : Set G)) :
-    t ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_le ?_
-  intro x hx
-  rw [mem_map_conj] at hx
-  obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp hx
-  refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-  · have := (Subgroup.mem_normalizer_iff.mp hA _).mp h1
-    simpa [mul_assoc] using this
-  · have := (Subgroup.mem_normalizer_iff.mp hB _).mp h2
-    simpa [mul_assoc] using this
 
 theorem exists_hall_of_normal_sylow' {K P : Subgroup G} (hP : QuasithinUnique.IsSylowTwoOf P K)
     (hN : K ≤ Subgroup.normalizer (P : Set G)) :
@@ -72,7 +56,7 @@ theorem exists_isCartanX (h : Hyp11 G T L I n) : ∃ X : Subgroup G, IsCartanX T
     have htL : t ∈ Subgroup.normalizer (L : Set G) := h.normal htT
     have htO : t ∈ Subgroup.normalizer ((pCoreOf 2 (L ⊔ T) : Subgroup G) : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T) (Subgroup.mem_sup_right htT)
-    exact mem_normalizer_inf (Subgroup.le_normalizer htT) (mem_normalizer_sup htL htO)
+    exact mem_normalizer_inf_C (Subgroup.le_normalizer htT) (mem_normalizer_sup_of htL htO)
   have hle : T ⊓ L ≤ L ⊓ Subgroup.normalizer ((TL T L : Subgroup G) : Set G) :=
     le_inf inf_le_right hTnL
   have hS' := A4.isSylowTwoOf_mono hS hle inf_le_left
@@ -83,7 +67,7 @@ theorem exists_isCartanX (h : Hyp11 G T L I n) : ∃ X : Subgroup G, IsCartanX T
     have e : TL T L ⊓ L = T ⊓ L := by
       rw [TL, inf_assoc, inf_eq_right.mpr (le_sup_left : L ≤ L ⊔ pCoreOf 2 (L ⊔ T))]
     rw [← e]
-    exact mem_normalizer_inf hxN (Subgroup.le_normalizer hxL)
+    exact mem_normalizer_inf_C hxN (Subgroup.le_normalizer hxL)
   exact exists_hall_of_normal_sylow' hS' hN
 
 theorem commutator_fsuV_eq (h : Hyp11 G T L I n) : ⁅fsuV T I, L⁆ = fsuV T I := by
@@ -101,7 +85,7 @@ theorem commutator_fsuV_eq (h : Hyp11 G T L I n) : ⁅fsuV T I, L⁆ = fsuV T I 
     refine conjClosure_le fun t ht z hz => ?_
     have htL : t ∈ Subgroup.normalizer (L : Set G) := h.normal ht
     have h1 : (⁅I, L⁆).map (MulAut.conj t).toMonoidHom ≤ ⁅fsuV T I, L⁆ := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer htL]
+      rw [Subgroup.map_commutator, map_conj_eq_self htL]
       refine Subgroup.commutator_mono (Subgroup.map_le_iff_le_comap.mpr fun i hi => ?_) le_rfl
       show t * i * t⁻¹ ∈ fsuV T I
       exact mem_conjClosure ht hi

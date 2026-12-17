@@ -2,6 +2,7 @@ module
 
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.NormalSylowIntersection
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 open scoped Classical Pointwise
@@ -67,21 +68,6 @@ theorem normal_subgroup_Sylow_intersection (U : Subgroup B) [U.Normal] (S : Sylo
 omit [Finite B] in
 theorem oddKernelIntersection_normal (O U : Subgroup B) [O.Normal] [U.Normal] :
     (U ⊓ O).Normal := inferInstance
-
-omit [Finite B] in
-theorem oddKernelIntersection_subgroupOf_normal (O U : Subgroup B)
-    [O.Normal] : ((U ⊓ O).subgroupOf U).Normal := by
-  have h : (U ⊓ O).subgroupOf U = O.subgroupOf U := by
-    ext t
-    exact and_iff_right t.property
-  rw [h]
-  infer_instance
-
-omit [Finite B] in
-theorem oddKernelIntersection_subgroupOf (O U : Subgroup B) :
-    (U ⊓ O).subgroupOf U = O.subgroupOf U := by
-  ext t
-  exact and_iff_right t.property
 
 omit [Finite B] in
 theorem quotientImage_isTwoGroup (O A U : Subgroup B) [O.Normal]
@@ -157,7 +143,7 @@ theorem odd_kernel_Sylow_factorization (O A U : Subgroup B) [O.Normal] [U.Normal
     ∃ P : Sylow 2 U, (P : Subgroup U) = (S : Subgroup B).subgroupOf U ∧
       (P : Subgroup U).map U.subtype = U ⊓ (S : Subgroup B) := by
   refine ⟨oddKernelIntersection_normal O U, oddKernelIntersection_odd O U hO,
-    oddKernelIntersection_subgroupOf_normal O U, oddKernelQuotient_isTwoGroup O A U hA hU,
+    originalIntersectionKernel_normal O U, oddKernelQuotient_isTwoGroup O A U hA hU,
     oddKernel_sup_SylowIntersection O A U hA hU S,
     oddKernel_mul_SylowIntersection O A U hA hU S, normalIntersectionSylow U S,
     normalIntersectionSylow_coe U S, ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -140,21 +142,6 @@ theorem eq_scalar_of_pow_eq_scalar {M : Matrix (Fin 3) (Fin 3) K}
   fin_cases i <;> fin_cases j <;> simp [scalar_apply, diagonal, h10, h20, h21, h01, h12, ht,
     ← h0011, ← h1122]
 
-theorem conjAut_toGL (G : SpecialLinearGroup (Fin 3) K) :
-    conjAut 3 K (SpecialLinearGroup.toGL G) = MulAut.conj (proj 3 K G) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective 3 K x
-  rw [conjAut_proj, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation]
-  simp [SpecialLinearGroup.toGL]
-
-theorem inv_mul_mul_pow {G : Type*} [Group G] (x y : G) (n : ℕ) :
-    (x⁻¹ * y * x) ^ n = x⁻¹ * y ^ n * x := by
-  have h := conj_pow (a := x⁻¹) (b := y) (i := n)
-  rwa [inv_inv] at h
-
 theorem conjAut_eq_one_of_fixes [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (h3 : (3 : K) ≠ 0)
     (B : GL (Fin 3) K) {n : ℕ} (hn : (n : K) ≠ 0) (hBn : conjAut 3 K B ^ n = 1)
     (R : Subgroup (projectiveSL 3 K)) (hR : IsPGroup p R)
@@ -168,7 +155,7 @@ theorem conjAut_eq_one_of_fixes [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] 
   set A : GL (Fin 3) K := SpecialLinearGroup.toGL G with hA
   set B' : GL (Fin 3) K := A⁻¹ * B * A with hB'
   have hcB' : conjAut 3 K B' = (MulAut.conj g)⁻¹ * conjAut 3 K B * MulAut.conj g := by
-    rw [hB', map_mul, map_mul, map_inv, hA, conjAut_toGL]
+    rw [hB', map_mul, map_mul, map_inv, hA, LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq]
   have hmem : ∀ x ∈ R, g⁻¹ * x * g ∈ projUnitriangular 3 K := by
     intro x hx
     have hxS : x ∈ (S : Subgroup _) := hRS hx
@@ -241,7 +228,7 @@ theorem conjAut_eq_one_of_fixes [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] 
   have hent := eq_of_commute_unitriangular (M := (B' : Matrix (Fin 3) (Fin 3) K)) hU.1 hU.2
     hV.1 hV.2 hUV hBU hBV
   have hpow : conjAut 3 K (B' ^ n) = 1 := by
-    rw [map_pow, hcB', inv_mul_mul_pow, hBn, mul_one, inv_mul_cancel]
+    rw [map_pow, hcB', Wreathed.BrauerWong.inv_conj_pow, hBn, mul_one, inv_mul_cancel]
   obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (le_refl 3) (B' ^ n) 1
     (by rw [map_one, mul_one, hpow])
   have hcm : (B' : Matrix (Fin 3) (Fin 3) K) ^ n = scalar (Fin 3) (c : K) := by

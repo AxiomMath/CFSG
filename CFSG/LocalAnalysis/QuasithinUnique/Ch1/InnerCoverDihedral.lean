@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankTwoCoverSetup
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
 public import CFSG.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -15,11 +16,6 @@ open scoped commutatorElement
 section Dihedral
 
 variable {n : ℕ}
-
-theorem sr_zero_mul_r_one_mul_inv : (sr 0 : DihedralGroup n) * r 1 * (sr 0)⁻¹ = (r 1)⁻¹ := by
-  rw [inv_sr, sr_mul_r, sr_mul_sr, inv_r]
-  congr 1
-  ring
 
 theorem inv_sq_r_one_zpow_eq_one_iff (j : ℤ) :
     ((r 1 : DihedralGroup n)⁻¹ * (r 1)⁻¹) ^ j = 1 ↔ (n : ℤ) ∣ 2 * j := by
@@ -46,7 +42,7 @@ theorem map_eq_one_of_mem_center_of_dihedral_cover (ψ : P →* DihedralGroup n)
   obtain ⟨a, ha⟩ := hψ (sr 0)
   have hidx : (Subgroup.zpowers (ψ u)).index = 2 := by
     rw [hu]
-    exact dihedral_index_zpowers_r_one
+    exact index_zpowers_r_one
   have hnot : ψ a ∉ Subgroup.zpowers (ψ u) := by
     rw [ha, hu]
     exact dihedral_sr_not_mem_zpowers

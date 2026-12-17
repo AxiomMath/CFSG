@@ -133,7 +133,7 @@ theorem chainBlock_of_std (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8
       ∀ t ∈ torusGroup τ L, ∃ y ∈ rootSpan τ L (aChainRoots β),
         y * (m * t) * y⁻¹ ∈ torusGroup τ L := by
   have hSL : ∀ γ, IsRoot τ γ → iform γ γ = 2 := fun γ hγ =>
-    EvenOddRadical.iform_self_eq_two hτ hγ
+    Dickson.Sec6.I1431.excOth_iform_self hτ hγ
   have hG := iform_chainGram_of_isAChain hSL hβ₀
   obtain ⟨ψ, hψ⟩ := exists_chainHom hτ β₀ hβ₀.isRoot hG hθ
   have hSLF : IsSLFrame ψ (chainσ β₀) := isSLFrame_chainHom hτ hβ₀.isRoot hG hψ
@@ -482,23 +482,6 @@ open CFSG.RankThree.PartOne.KE CFSG.RankThree.PartOne.KF4 CFSG.ClassicalInvoluti
 open scoped MatrixGroups
 
 
-theorem e7FiveFrame {L : Type} [Field L] : IsA2Frame (rhoSigma L 1) (sigmaRoot 1) where
-  injective := rhoSigma_injective 1
-  isRoot _ _ hij := isRoot_sigmaRoot 1 hij
-  neg i j := (sigmaRoot_neg 1 i j).symm
-  add := sigmaRoot_add 1
-  transv := rhoSigma_transvection 1
-  range := by rw [rhoSigma_range, sigmaSet_eq]
-  diag := rhoSigma_diagonal 1
-
-theorem e7FiveRoot01 : sigmaRoot 1 0 1 = (Pi.single 0 1 : Fin Tag.E7.rank → ℤ) := by
-  rw [sigmaRoot_eq_smul, one_smul, chainRoot13_values.1]
-  rfl
-
-theorem e7FiveRoot12 : sigmaRoot 1 1 2 = (Pi.single 2 1 : Fin Tag.E7.rank → ℤ) := by
-  rw [sigmaRoot_eq_smul, one_smul, chainRoot13_values.2.1]
-  rfl
-
 theorem e7FiveFrames {L : Type} [Field L] {β₀ : Fin 4 → Fin Tag.E7.rank → ℤ}
     (hβ₀ : IsAChain β₀) (c : Fin 4) (h : (c : ℕ) + 1 < 4) :
     ∃ θ : SL(3, L) →* ModGL Tag.E7 L,
@@ -514,11 +497,11 @@ theorem e7FiveFrames {L : Type} [Field L] {β₀ : Fin 4 → Fin Tag.E7.rank →
   refine ⟨θ, ?_, ?_⟩
   · rw [h1]
     show rootSL2 Tag.E7 L (v • sigmaRoot 1 0 1) = _
-    rw [e7FiveRoot01]
+    rw [Timmesfeld.CrossChar.e7_base_01]
     exact congrArg _ hv0
   · rw [h2]
     show rootSL2 Tag.E7 L (v • sigmaRoot 1 1 2) = _
-    rw [e7FiveRoot12]
+    rw [Timmesfeld.CrossChar.e7_base_12]
     exact congrArg _ hv2
 
 theorem chainBlockToral_E7_four : ChainBlockToral Tag.E7 4 := by
@@ -530,7 +513,7 @@ theorem chainBlockToral_E7_four : ChainBlockToral Tag.E7 4 := by
 
 theorem monomialToralAt_E7_five : MonomialToralAt Tag.E7 5 :=
   monomialToralAt_five_of_chainBlock
-    (fun _ hγ => EvenOddRadical.iform_self_eq_two (Or.inr (Or.inr (Or.inl rfl))) hγ)
+    (fun _ hγ => Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inr (Or.inl rfl))) hγ)
     chainBlockToral_E7_four
 
 end Frames
@@ -692,18 +675,6 @@ theorem e6FiveCastSucc : ∀ i j : Fin 3,
     chainRoot chain134 (Fin.castSucc i) (Fin.castSucc j) = chainRoot chain13 i j := by
   decide +kernel
 
-theorem e6FiveRoot13_apply : ∀ i j : Fin 3, ∀ l : Fin Tag.E6.rank, l ∉ support13 →
-    chainRoot chain13 i j l = 0 := by
-  intro i j l hl
-  simp only [chainRoot]
-  refine Finset.sum_eq_zero fun k _ => ?_
-  have hk : chain13 k ≠ l := fun h => hl (by
-    rw [← h]
-    fin_cases k
-    · exact (mem_support13 _).2 (Or.inl rfl)
-    · exact (mem_support13 _).2 (Or.inr rfl))
-  simp [hk]
-
 theorem e6FiveExistsRoot13 : ∀ m : Fin 72,
     (∀ i, ¬(i = e6Index 0 ∨ i = e6Index 2) → e6RootVec m i = 0) →
       ∃ k l : Fin 3, k ≠ l ∧ chainRoot chain13 k l = e6RootVec m := by
@@ -727,7 +698,7 @@ theorem e6FiveRoot13_mem {i j : Fin 3} (hij : i ≠ j) :
   have h := chainRoot134_mem_parabolicRoots (k := Fin.castSucc i) (l := Fin.castSucc j)
     (fun h => hij (Fin.castSucc_injective _ h))
   rw [e6FiveCastSucc] at h
-  exact ⟨h.1, fun l hl => e6FiveRoot13_apply i j l hl⟩
+  exact ⟨h.1, fun l hl => RankThree.Classical2.chainRoot13_apply_eq_zero i j l hl⟩
 
 theorem e6FivePinnedX_mem {L : Type} [Field L] {i j : Fin 3} (hij : i ≠ j) (t : L) :
     pinnedX Tag.E6 L (chainRoot chain13 i j) t ∈ subsystemGroup Tag.E6 L support13 :=
@@ -865,7 +836,7 @@ theorem chainBlockToral_E6_four : ChainBlockToral Tag.E6 4 := by
 
 theorem monomialToralAt_E6_five : MonomialToralAt Tag.E6 5 :=
   monomialToralAt_five_of_chainBlock
-    (fun _ hγ => EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hγ)
+    (fun _ hγ => Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hγ)
     chainBlockToral_E6_four
 
 end Frames

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBadDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeSU
 import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
 import CFSG.LieType.Steinberg.CentralExt.SUTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -79,9 +81,9 @@ theorem five_dvd_sq_sub_one {q : ℕ} (h : 5 ∣ q + 1) : 5 ∣ q ^ 2 - 1 := by
 
 theorem isQuasisimple_sl2 {k : Type} [Field k] [CharP k 2] (h4 : 4 ≤ Nat.card k) :
     CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) k) := by
-  have := sl2_isSimpleGroup h4
+  have := Quasithin.H.Om4.sl2_isSimple h4
   exact ⟨(sl2_isPerfect h4).commutator_eq_top,
-    ((QuotientGroup.quotientMulEquivOfEq sl2_center_eq_bot).trans
+    ((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
       QuotientGroup.quotientBot).isSimpleGroup⟩
 
 theorem exists_quasisimple_of_node_sl2 {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
@@ -104,19 +106,19 @@ theorem exists_quasisimple_of_node_sl2 {Y : Type} [Group Y] [Finite Y] {L J : Su
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k))
     have h1 : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k)) = 1 := by
-      rw [sl2_center_eq_bot, Subgroup.card_bot]
+      rw [center_SL2_eq_bot', Subgroup.card_bot]
     rw [h1, mul_one] at h
     exact h.symm
   refine exists_quasisimple_of_node_equiv hZ h hker hiJ (p := 5) (by norm_num) e
     (isQuasisimple_sl2 h4) ?_ ?_ ?_
-  · rw [card_sl2]
+  · rw [card_specialLinearGroup_two]
     exact Dvd.dvd.mul_left hk5 _
-  · rw [sl2_center_eq_bot, Subgroup.card_bot]
+  · rw [center_SL2_eq_bot', Subgroup.card_bot]
     norm_num
   · refine NoAp.of_dvd (r := 8) ?_ ?_
-    · rw [nat_card_alt_five]
+    · rw [card_alternatingGroup_fin_five]
       norm_num
-    · rw [hcq, card_sl2]
+    · rw [hcq, card_specialLinearGroup_two]
       exact Dvd.dvd.mul_right h8 _
 
 
@@ -195,7 +197,7 @@ theorem exists_quasisimple_of_node_su {Y : Type} [Group Y] [Finite Y] {L J : Sub
       · rw [card_SU_three hF]
         exact (Dvd.dvd.mul_left hq2 _).mul_right _
       · refine NoAp.of_dvd (r := 8) ?_ ?_
-        · rw [nat_card_alt_five]
+        · rw [card_alternatingGroup_fin_five]
           norm_num
         · have h8 : 8 ∣ Nat.card (SU (unitaryInvolution F 2 f) 3) := by
             rw [card_SU_three hF]

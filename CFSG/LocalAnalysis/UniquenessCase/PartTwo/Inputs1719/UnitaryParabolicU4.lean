@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UnitaryParabolicGen
 import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieLab
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.MaxParabolicTransport
 import CFSG.Quasithin.Background.RonanF918Four
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ theorem map_parP2_of_map_hypUnitriangular {m : ℕ} {K : Type} [Field K]
     rw [← hN, Subgroup.map_equiv_normalizer_eq, hθ]
   have hP := CFSG.Quasithin.H13.U4Par.map_parP_of_map_hypUnitriangular h hm hθ
   have hco : IsCoatom ((CFSG.Quasithin.H13.U4Par.parP2 h).map θ.toMonoidHom) :=
-    CFSG.Quasithin.H13.F431.Un.OL5.lab5_isCoatom_map θ
+    isCoatom_map_equiv θ
       (CFSG.Quasithin.H13.U4Par.isCoatom_parP2 h)
   have hB2 : hypBorel h 2 0 ≤ CFSG.Quasithin.H13.U4Par.parP2 h :=
     hN ▸ (CFSG.Quasithin.H13.Sec53F.Unit.u4_yamStd h).le₁
@@ -93,7 +94,7 @@ theorem k_U4ParabolicGen_holds :
       (CFSG.Quasithin.H13.U4Par.lieModel_modO2_perfectCore_parP h hn)
   · obtain ⟨e2⟩ :=
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.nonempty_bar2_map φ (perfectCore P2)
-    exact LieModel.of_mulEquiv e2.symm (CFSG.Quasithin.RonanF918.lieModel_of_isPSL
+    exact LieModel.of_mulEquiv e2.symm (Quasithin.H13.T326.lieModel_of_isPSL
       (CFSG.Quasithin.H13.U4Par.isPSL_modO2_perfectCore_parP2 h))
   · rw [← hφ, ← Subgroup.map_sup, ← Subgroup.map_sup, hgen, top_sup_eq,
       Subgroup.map_top_of_surjective _ φ.surjective]

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelKernelCore
 import CFSG.LieType.Steinberg.TwistedE6.Clause0
 import CFSG.LieType.Steinberg.CentralExt.TwistedE6Torus
 import CFSG.RankThree.PartOne.S11d.PerfectCentral
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 set_option linter.style.haveILetI false
 
@@ -43,7 +44,7 @@ theorem exists_twE6_sc_aut_lift (δ : MulAut ↥(twistedE6RootGroup K σ)) :
     rw [hK]
     nlinarith
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c :=
-    TwistedE6Closed.theta_theta_of_card (θ := σ.toRingHom) (q := 2 ^ n) hK hσ
+    TwistedE6Closed.theta_theta_of_card (σ := σ.toRingHom) (q := 2 ^ n) hK hσ
   have hperf : commutator ↥(fixedGroup K σ.toRingHom) = ⊤ :=
     Group.isPerfect_def.1
       (CFSG.LieType.Steinberg.TwistedE6.fixedGroup_isPerfect_of_four_le_card
@@ -77,14 +78,14 @@ theorem twE6_sc_aut_lift_unique {β γ : MulAut ↥(fixedGroup K σ.toRingHom)}
     rw [hK]
     nlinarith
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c :=
-    TwistedE6Closed.theta_theta_of_card (θ := σ.toRingHom) (q := 2 ^ n) hK hσ
+    TwistedE6Closed.theta_theta_of_card (σ := σ.toRingHom) (q := 2 ^ n) hK hσ
   have hperf : Group.IsPerfect ↥(fixedGroup K σ.toRingHom) :=
     CFSG.LieType.Steinberg.TwistedE6.fixedGroup_isPerfect_of_four_le_card
       σ.toRingHom hθ h4
   have hker : (twistedIsogenyC (f := n) (by omega) hK σ.toRingHom hσ).ker ≤
       Subgroup.center ↥(fixedGroup K σ.toRingHom) :=
     le_of_eq (ker_twistedIsogenyC (f := n) (by omega) hK σ.toRingHom hσ)
-  have heq := CFSG.RankThree.PartOne.hom_eq_of_div_central hperf β.toMonoidHom γ.toMonoidHom
+  have heq := hom_eq_of_perfect hperf β.toMonoidHom γ.toMonoidHom
     (fun u => by
       apply hker
       change twistedIsogenyC (f := n) (by omega) hK σ.toRingHom hσ (β u / γ u) = 1

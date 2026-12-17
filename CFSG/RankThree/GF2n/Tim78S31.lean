@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim78S31Split
 public import CFSG.RankThree.GF2n.Tim78C4C4
 public import CFSG.RankThree.GF2n.Tim78S31Model
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,13 +14,6 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem comm_of_mul_mul_self {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  calc a * b = (a * b) * (a * (b * b) * a) := by rw [hb, mul_one, ha, mul_one]
-    _ = ((a * b) * (a * b)) * (b * a) := by group
-    _ = b * a := by rw [hab, one_mul]
 
 omit [Finite G] in
 theorem iSup_isElemAbelian {ι : Type*} (S : ι → Subgroup G) (hS : ∀ i, ∀ x ∈ S i, x * x = 1)
@@ -83,7 +78,7 @@ theorem orderOf_mul_eq_four_left {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1)
   have hgne : conjSubgroup (e * g) V ≠ conjSubgroup g V := by
     intro heq
     have hN : e ∈ Subgroup.normalizer (conjSubgroup g V : Set G) := by
-      rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_mul]
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← conjSubgroup_mul]
       exact heq
     have hc := commute_of_isRootTypeTI hV (g := h) (h := g) (fun hbot => he1 (by
       have : e ∈ conjSubgroup h V ⊓ Subgroup.normalizer (conjSubgroup g V : Set G) := ⟨he, hN⟩
@@ -96,7 +91,7 @@ theorem orderOf_mul_eq_four_left {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1)
     rw [hde] at this
     exact absurd this (by norm_num)
   have hdd : d * (e * d * e⁻¹) = (e * d * e⁻¹) * d := by
-    refine comm_of_mul_mul_self (mul_self_of_mem_conj hVe hd)
+    refine comm_of_mul_self_eq_one (mul_self_of_mem_conj hVe hd)
       (mul_self_of_mem_conj hVe (hconj d hd)) ?_
     have e1 : d * (e * d * e⁻¹) = (d * e) ^ 2 := by
       rw [hei, sq]
@@ -117,7 +112,7 @@ theorem orderOf_mul_eq_four_left {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1)
       calc e * x * e⁻¹ = x⁻¹ * (x * (e * x * e⁻¹)) := by group
         _ = x := by rw [h1, mul_one, inv_eq_of_mul_eq_one_right (mul_self_of_mem_conj hVe hx)]
     apply hgne
-    refine conjSubgroup_eq_of_inf_ne_bot hV.1 fun hbot => hx1 ?_
+    refine Tim77.conjSubgroup_eq_of_inf_ne_bot hV.1 fun hbot => hx1 ?_
     have : x ∈ conjSubgroup (e * g) V ⊓ conjSubgroup g V :=
       Subgroup.mem_inf.mpr ⟨by rw [← hxe]; exact hconj x hx, hx⟩
     rwa [hbot, Subgroup.mem_bot] at this
@@ -138,10 +133,10 @@ theorem orderOf_mul_eq_four {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1)
     orderOf (x * y) = 4 := by
   have h1 := orderOf_mul_eq_four_left hVe hV hd hd1 he hde hx hx1
   have h2 : orderOf (e * x) = 4 := by
-    rw [orderOf_mul_comm']
+    rw [burnsideF4n_orderOf_mul_comm]
     exact h1
   have h3 := orderOf_mul_eq_four_left hVe hV he he1 hx h2 hy hy1
-  rw [orderOf_mul_comm']
+  rw [burnsideF4n_orderOf_mul_comm]
   exact h3
 
 omit [Finite G] in
@@ -210,7 +205,7 @@ theorem exists_pair_four {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1) {R : Su
       calc e = d⁻¹ * (d * e) := by group
         _ = d := by rw [hm, mul_one, inv_eq_of_mul_eq_one_right hdd]
     rw [this]
-  · refine comm_of_mul_mul_self hdd hee ?_
+  · refine comm_of_mul_self_eq_one hdd hee ?_
     rw [← sq, ← pow_one 2, ← hm]
     exact pow_orderOf_eq_one _
 

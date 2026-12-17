@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.GapFinalDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
 section Transport
 
 variable {X Y S : Type*} [Group X] [Group Y] [Group S]
-
-theorem hat_of_mulEquiv (e : X ≃* Y)
-    (h : commutator X = ⊤ ∧ Nat.card (Subgroup.center X) = 3 ∧
-      Nonempty ((X ⧸ Subgroup.center X) ≃* S)) :
-    commutator Y = ⊤ ∧ Nat.card (Subgroup.center Y) = 3 ∧
-      Nonempty ((Y ⧸ Subgroup.center Y) ≃* S) := by
-  obtain ⟨hc, hcard, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ?_, ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
-  · have h1 := congrArg (Subgroup.map e.toMonoidHom) hc
-    rw [commutator, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
-    rw [commutator]
-    exact h1
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem isHatON_or_isHatSix_of_mulEquiv (e : X ≃* Y) (h : IsHatON X ∨ IsHatSix X) :
     IsHatON Y ∨ IsHatSix Y :=
@@ -81,7 +66,7 @@ theorem mem_of_mem_barX_of_central {L J : Subgroup G} {b : G} (hbL : b ∈ L) (h
     rw [mem_gLAPPrimeCoreOf_iff]
     exact ⟨L.mul_mem (L.inv_mem hjH) hbL, hn⟩
   have hbn : b = j * n := by simp [hn_def]
-  have hnH : n ∈ L := gLAPPrimeCoreOf_le 3 L hnM
+  have hnH : n ∈ L := LocalAnalysis.ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 3 L hnM
   have hcomm : j * n = n * j := by
     have h1 : b * n = n * b := hc n hnH
     have hj : j = b * n⁻¹ := by rw [hbn]; group
@@ -150,11 +135,11 @@ theorem gapFinalSetup_of_layer (hR1 : GapFinalLayerON) (h183 : Lemma512Ns.Input1
   have hLle : L ≤ GLAPLayer 3 (Cen b) := le_sSup hL
   have hLayer_le : ∀ X : Subgroup G, GLAPLayer 3 X ≤ X := fun X => sSup_le fun K hK => hK.1
   have hLsn : CFSG.Open.IsSubnormal L (GLAPLayer 3 (Cen b)) :=
-    isSubnormal_of_le_of_le hL.2.1 hLle (hLayer_le _)
+    Quasithin.A3.subnormal_of_le_of_le hL.2.1 hLle (hLayer_le _)
   have hHsnM : CFSG.Open.IsSubnormal (L ⊓ Cen a) (GLAPLayer 3 (Cen b) ⊓ Cen a) :=
-    isSubnormal_inf hLsn (Cen a)
+    IsSubnormal.inf hLsn (Cen a)
   have hJ0snM : CFSG.Open.IsSubnormal J₀ (GLAPLayer 3 (Cen b) ⊓ Cen a) :=
-    isSubnormal_trans' hJ0c.2.1 hHsnM
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hJ0c.2.1 hHsnM
   have hJ0M : GLAPComponent 3 (GLAPLayer 3 (Cen b) ⊓ Cen a) J₀ :=
     glaPComponent_up Nat.prime_three hJ0c (inf_le_inf_right _ hLle) hJ0snM
   have hJ0Mle : J₀ ≤ GLAPLayer 3 (GLAPLayer 3 (Cen b) ⊓ Cen a) := le_sSup hJ0M

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -226,12 +228,6 @@ omit [Finite G] in
 lemma pim_commute {d e x : G} (hde : Commute d e) (hdx : Commute d x) :
     Commute d (pim e x) :=
   (hdx.mul_right (commute_sg hde hdx)).mul_right (commute_sg hde (commute_sg hde hdx))
-
-omit [Finite G] in
-lemma commute_of_sg {e y : G} (h : e * y * e⁻¹ = y) : Commute e y := by
-  show e * y = y * e
-  calc e * y = e * y * e⁻¹ * e := by group
-    _ = y * e := by rw [h]
 
 omit [Finite G] in
 lemma commute_of_mem_cen {c x : G} (h : x ∈ Cen c) : Commute c x :=

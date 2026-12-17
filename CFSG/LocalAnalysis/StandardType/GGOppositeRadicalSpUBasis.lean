@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUOpp
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagExtension
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagData
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

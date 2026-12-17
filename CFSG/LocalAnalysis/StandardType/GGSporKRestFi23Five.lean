@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
-public import Certificates.Certificate1023008
 public import CFSG.Sporadic.Bridge.Fi23Surj
+import Certificates.Kernel.Fi23Cov.GlueFive
 
 public section
 
@@ -13,7 +13,7 @@ open CFSG.Sporadic.Fi23
 theorem sporKRest_cover_Fi23_5_carrier :
     SporKRestCover 5 Blueprint.NativeSporadic.Fi23 :=
   @SporKRestCover.of_mulEquiv ↥J Blueprint.NativeSporadic.Fi23 inferInstance inferInstance
-    fi23EquivJ.symm 5 Certificates.certificate1023008
+    fi23EquivJ.symm 5 KD.Fi23Cov.sporKRestCover_five_J
 
 theorem sporKRest_cover_Fi23_5 :
     SporKRestCover 5 (TauCeti.CFSGIndex.sporadic .Fi23).Group := by

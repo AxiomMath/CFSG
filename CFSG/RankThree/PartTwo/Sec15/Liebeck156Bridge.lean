@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.FixedLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,13 +109,6 @@ private theorem le_ker_of_typeK156 (hK : TypeK156)
 
 end Abstract
 
-private theorem normalizerMonoidHom_pow_three {G : Type} [Group G] {N : Subgroup G} {c : G}
-    (hc : c ∈ Subgroup.normalizer (N : Set G)) (h3 : c ^ 3 = 1) :
-    N.normalizerMonoidHom ⟨c, hc⟩ ^ 3 = 1 := by
-  rw [← map_pow]
-  have h : (⟨c, hc⟩ : Subgroup.normalizer (N : Set G)) ^ 3 = 1 := Subtype.ext (by simpa using h3)
-  rw [h, map_one]
-
 theorem pCoreOf_le_theta_of_typeK156 (hK : TypeK156) {G : Type} [Group G] [Finite G]
     {X Y : Subgroup G} {c₀ : G}
     (htype : Sec4.IsTripleCover (↥X ⧸ aschbacherSolvableCore 3 ↥X)
@@ -134,12 +128,12 @@ theorem pCoreOf_le_theta_of_typeK156 (hK : TypeK156) {G : Type} [Group G] [Finit
     ⟨(QuotientGroup.mk' _).comp ι, fun _ => rfl⟩
   obtain ⟨τ, hτ, hτ3⟩ : ∃ τ : MulAut ↥Y,
       (∀ y, ((τ y : ↥Y) : G) = c₀ * y * c₀⁻¹) ∧ τ ^ 3 = 1 :=
-    ⟨Y.normalizerMonoidHom ⟨c₀, hc₀Y⟩, fun y => Sec4.normalizerMonoidHom_apply_coe hc₀Y y,
-      normalizerMonoidHom_pow_three hc₀Y hc₀3⟩
+    ⟨Y.normalizerMonoidHom ⟨c₀, hc₀Y⟩, fun y => StandardType.GGRootNorm.coe_normalizerMonoidHom hc₀Y y,
+      normalizerConj_pow_three hc₀Y hc₀3⟩
   obtain ⟨σ, hσ, hσ3⟩ : ∃ σ : MulAut ↥X,
       (∀ x, ((σ x : ↥X) : G) = c₀ * x * c₀⁻¹) ∧ σ ^ 3 = 1 :=
-    ⟨X.normalizerMonoidHom ⟨c₀, hc₀X⟩, fun x => Sec4.normalizerMonoidHom_apply_coe hc₀X x,
-      normalizerMonoidHom_pow_three hc₀X hc₀3⟩
+    ⟨X.normalizerMonoidHom ⟨c₀, hc₀X⟩, fun x => StandardType.GGRootNorm.coe_normalizerMonoidHom hc₀X x,
+      normalizerConj_pow_three hc₀X hc₀3⟩
   obtain ⟨γ, hγ, hγ3⟩ : ∃ γ : MulAut (↥X ⧸ aschbacherSolvableCore 3 ↥X),
       (∀ x : ↥X, γ (x : ↥X ⧸ aschbacherSolvableCore 3 ↥X) =
         ((σ x : ↥X) : ↥X ⧸ aschbacherSolvableCore 3 ↥X)) ∧ γ ^ 3 = 1 :=

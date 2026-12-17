@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneA7Syl
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -163,7 +164,7 @@ theorem Y9_facts (h : A7Raw) :
       ((mem_Y9_iff h b).1 b.2))⟩⟩, fun y hy => (hall y ((mem_Y9_iff h y).1 hy)).1⟩, ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup]
     exact (hall y ((mem_Y9_iff h y).1 hy)).2.1
-  · rw [card_eq_length (mem_Y9_iff h) hnd, hlen]
+  · rw [card_eq_length8 (mem_Y9_iff h) hnd, hlen]
 
 theorem exists_concl_base (h : A7Raw) {K : Subgroup (Equiv.Perm (Fin 7))}
     (hAK : alternatingGroup (Fin 7) ≤ K) (v : V7) (hv0 : v ≠ 0)

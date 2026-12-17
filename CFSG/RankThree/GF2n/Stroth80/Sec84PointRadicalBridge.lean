@@ -65,7 +65,7 @@ theorem card_le_of_no_nonA2 {m : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2
     rcases mul_eq_zero.mp (hzero y0) with h | h
     · exact h
     · exact absurd h (pow_ne_zero 2 hy0)
-  have hcard := card_le_of_no_c2 spForm_isAlt spForm_nondegenerate hu hm finrank_spSpace P' hP'le
+  have hcard := card_le_of_no_c2 spForm_isAlt spForm_nondegenerate hu hm LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split P' hP'le
     hno'
   rw [hcardEq] at hcard
   exact hcard

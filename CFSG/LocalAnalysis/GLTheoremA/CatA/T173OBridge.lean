@@ -93,7 +93,7 @@ private theorem rank_bound_of_raw
   obtain ⟨R, hR, I, F, hQ, hbound⟩ := rk2_rawDatum_exists (htab _ hraw)
   obtain ⟨θ, hs, hN, hind⟩ := hdata R I F hQ
   obtain ⟨E, hEle, hEel, hEcard⟩ :=
-    exists_elemAbelian_image_of_innerDiag hp hB hB4 hxB hx1 hcent hS θ hN hind
+    T173A.ext_image_card hp hB hB4 hxB hx1 hcent hS θ hN hind
   have hb := hbound hs E hEle hEel
   exact (Nat.pow_le_pow_iff_right hp.one_lt).1 (hEcard.trans hb)
 

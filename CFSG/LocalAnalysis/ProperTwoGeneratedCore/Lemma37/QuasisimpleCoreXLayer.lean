@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseTwoComponent
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXConfig
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_4
 
 public section
 
@@ -34,7 +36,7 @@ theorem isPGroup_zpowers (hc : BaseConfig Y e) (hv : v * v = e) :
 
 theorem mem_twoCore_of_sq (hc : BaseConfig Y e) (hv : v * v = e)
     (hvn : (Subgroup.zpowers v).Normal) : v ∈ CFSG.Open.pCore 2 X :=
-  TheoremC.le_twoCore hvn (hc.isPGroup_zpowers hv) (Subgroup.mem_zpowers v)
+  Quasithin.Stellmacher.PU.L3YC.le_pCore_two' hvn (hc.isPGroup_zpowers hv) (Subgroup.mem_zpowers v)
 
 theorem mem_sylow_of_sq (hc : BaseConfig Y e) (hv : v * v = e)
     (hvn : (Subgroup.zpowers v).Normal) (P : Sylow 2 X) : v ∈ (P : Subgroup X) :=
@@ -54,7 +56,7 @@ theorem mem_centralizer_component (hvn : (Subgroup.zpowers v).Normal)
     {L : Subgroup X} (hL : CFSG.IsComponent L) : v ∈ Subgroup.centralizer (L : Set X) := by
   have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal L
     (Subgroup.zpowers v) ((CFSG.isComponent_iff_open L).mp hL)
-    (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hvn.isSubnormal)
+    (IsSubnormal.of_mathlib hvn.isSubnormal)
   have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
   exact Subgroup.mem_centralizer_iff.mpr fun l hl =>
     (Subgroup.mem_centralizer_iff.mp (hle hl) v (Subgroup.mem_zpowers v)).symm
@@ -120,11 +122,6 @@ theorem exists_component (hc : BaseConfig Y e) (hrank : 3 ≤ twoRank X) :
   rw [htop] at hcore
   exact hc.ne_top (top_le_iff.mp hcore)
 
-omit [Finite X] in
-theorem layer_normal : (CFSG.layer X).Normal := by
-  rw [CFSG.layer_eq_componentClassification]
-  exact CFSG.ComponentClassification.Layer.normal X
-
 theorem exists_component_not_le (hc : BaseConfig Y e) (hrank : 3 ≤ twoRank X)
     (hv : v * v = e) (hvn : (Subgroup.zpowers v).Normal) :
     ∃ L : Subgroup X, CFSG.IsComponent L ∧ ¬ L ≤ Y := by
@@ -133,7 +130,7 @@ theorem exists_component_not_le (hc : BaseConfig Y e) (hrank : 3 ≤ twoRank X)
   push Not at hall
   set N := CFSG.layer X ⊔ CFSG.Open.pCore 2 X with hN
   have : N.Normal := by
-    have := layer_normal (X := X)
+    have := ClassicalInvolution.Asc77.AscThmA.normal_layer (X := X)
     have := TheoremC.twoCore_normal (X := X)
     infer_instance
   have hNY : N ≤ Y := sup_le (sSup_le fun L hL => hall L hL) hc.twoCore_le
@@ -142,7 +139,7 @@ theorem exists_component_not_le (hc : BaseConfig Y e) (hrank : 3 ≤ twoRank X)
   have hNrank : CFSG.Open.pRank 2 N ≤ 1 := by
     by_contra hlt
     have h2 : 2 ≤ CFSG.Open.pRank 2 ((P₀ : Subgroup N).map N.subtype) := by
-      rw [sylow_image_two_rank_eq]
+      rw [ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq]
       omega
     have hnorm := hc.normalizer_le _ hP₀Y h2
     have hfrat := Sylow.normalizer_sup_eq_top P₀

@@ -219,3 +219,28 @@ theorem fixed_solvable
 end Consequences
 
 end CFSG.GH74.KGroups.A6
+
+end
+
+namespace CFSG.GH74.GLS.C3.Layer1.P89
+open Subgroup
+open CFSG
+open CFSG.GH74.KGroups
+open CFSG.GH74.KGroups.A6
+open CFSG.Certificates
+
+public theorem centA : ∀ σ ∈ QA.originalSubgroup, (∀ x ∈ QP.originalSubgroup, σ * x = x * σ) → σ = 1 := by
+  intro σ hσ hc
+  by_contra hne
+  have h1 := List.all_eq_true.1 cent_ok σ ((mem_elemsT QA QA_ok σ).2 hσ)
+  have hpa : pa ∈ QP.originalSubgroup := by
+    rw [QP_closure]
+    exact Subgroup.subset_closure (Set.mem_insert _ _)
+  have hpb : pb ∈ QP.originalSubgroup := by
+    rw [QP_closure]
+    exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
+  have hA' : σ * pa = pa * σ := hc pa hpa
+  have hB' : σ * pb = pb * σ := hc pb hpb
+  simp [hA', hB', hne] at h1
+
+end CFSG.GH74.GLS.C3.Layer1.P89

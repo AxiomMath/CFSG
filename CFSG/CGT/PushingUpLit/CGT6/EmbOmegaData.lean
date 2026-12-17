@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbHolTop
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltSL
 public import CFSG.CGT.PushingUpLit.CGT6.EmbOmega
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightMinus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -65,21 +66,12 @@ theorem sl2_not_isSolvable {k : ℕ} (hk : 2 ≤ k) :
   have hS := isSimpleGroup_sl2_gf hk
   have hcomm := (IsSimpleGroup.comm_iff_isSolvable
     (G := Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k))).mpr hsolv
-  have hc := center_sl2_eq_bot (GaloisField 2 k)
+  have hc := center_specialLinear_two_eq_bot (GaloisField 2 k)
   obtain ⟨s, hs1⟩ := exists_ne (1 : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k))
   have : s ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k)) :=
     Subgroup.mem_center_iff.mpr fun g => hcomm g s
   rw [hc] at this
   exact hs1 (Subgroup.mem_bot.mp this)
-
-theorem isPerfect_sl2 {k : ℕ} (hk : 2 ≤ k) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k)) := by
-  have hS := isSimpleGroup_sl2_gf hk
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (commutator (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 k))) with h | h
-  · exact absurd ⟨⟨1, by rw [Subgroup.derivedSeries_succ, Subgroup.derivedSeries_zero]; exact h⟩⟩
-      (sl2_not_isSolvable hk)
-  · exact Group.isPerfect_def.mpr h
 
 end SL2
 
@@ -213,9 +205,9 @@ theorem NatOmegaN.commutator_eq_self {n : ℕ} (hn : 2 ≤ n) {X : Subgroup (Mul
     (h : NatOmegaN n X) : ⁅X, X⁆ = X := by
   have : Group.IsPerfect ↥X := by
     rcases h.cases hn with ⟨⟨θ⟩, -⟩ | ⟨⟨θ⟩, -⟩
-    · have := isPerfect_prod (isPerfect_sl2 hn) (isPerfect_sl2 hn)
+    · have := isPerfect_prod (BHS6.isPerfect_sl2_galoisField hn) (BHS6.isPerfect_sl2_galoisField hn)
       exact Group.IsPerfect.ofSurjective (f := θ.symm.toMonoidHom) θ.symm.surjective
-    · have := isPerfect_sl2 (by omega : 2 ≤ 2 * n)
+    · have := BHS6.isPerfect_sl2_galoisField (by omega : 2 ≤ 2 * n)
       exact Group.IsPerfect.ofSurjective (f := θ.symm.toMonoidHom) θ.symm.surjective
   exact Subgroup.isPerfect_iff.mp this
 

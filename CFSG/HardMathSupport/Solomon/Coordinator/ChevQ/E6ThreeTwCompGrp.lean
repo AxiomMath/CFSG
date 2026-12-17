@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCompInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCompQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem twCard_three_mul_le {G : Type*} [Group G] {T S : Subgroup G} [Finite S] 
         exact h1
       rw [h2]
       exact T.mul_mem x'.2.1 (T.inv_mem x.2.1)
-    have h3 := twCompQuot_dvd_of_pow_mem he3 heT hmem
+    have h3 := three_dvd_of_pow_mem he3 heT hmem
     have hk : k = k' := by
       apply Fin.ext
       have := k.isLt

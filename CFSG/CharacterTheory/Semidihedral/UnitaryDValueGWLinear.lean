@@ -2,6 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueGWCycle
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourSelfCentralizer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -12,27 +17,6 @@ namespace CFSG.Semidihedral.UnitaryDValue.GW
 open CFSG.GorensteinWalter
 
 variable {X : Type*} [Group X]
-
-theorem factorization_two_card_of_odd_index [Finite X] {L : Subgroup X} (hL : Odd L.index) :
-    (Nat.card L).factorization 2 = (Nat.card X).factorization 2 := by
-  rw [← L.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' (Nat.pos_of_ne_zero
-      (fun h => by rw [h] at hL; exact absurd hL (by decide))).ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hL)
-      (even_iff_two_dvd.mpr h)), add_zero]
-
-theorem mem_of_odd_index {L : Subgroup X} [L.Normal] (hL : Odd L.index) {v : X} {k : ℕ}
-    (hv : orderOf v = 2 ^ k) : v ∈ L := by
-  have h1 : orderOf (QuotientGroup.mk' L v) ∣ 2 ^ k := hv ▸ orderOf_map_dvd _ v
-  have h2 : orderOf (QuotientGroup.mk' L v) ∣ L.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard _
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hi0 : i = 0 := by
-    by_contra hne
-    have h2' : 2 ∣ L.index := (dvd_pow_self 2 hne).trans (hi ▸ h2)
-    exact (Nat.not_even_iff_odd.mpr hL) (even_iff_two_dvd.mpr h2')
-  rw [hi0, pow_zero, orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hi
-  exact hi
 
 theorem eq_one_of_commute_of_psl2
     {F : Type} [Field F] [Finite F]
@@ -64,11 +48,6 @@ theorem eq_one_of_commute_of_psl2
       change eL y' * eL v = eL v * eL y'
       rw [← map_mul, ← map_mul, this]
     exact (hc'.zpow_left n).eq
-
-theorem factorization_two_twelve : (12 : ℕ).factorization 2 = 2 := by
-  rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem eq_of_card_four_of_psl2_three {F : Type} [Field F] [Finite F] (hF3 : Nat.card F = 3)
     {L : Subgroup X} (eL : L ≃* PSL2 F) {H₁ H₂ : Subgroup X} (h1 : H₁ ≤ L) (h2 : H₂ ≤ L)
@@ -156,7 +135,7 @@ theorem exists_mem_cycle_of_psl2 [Finite X] {F : Type} [Field F] [Finite F]
   have hL2 : (Nat.card L).factorization 2 = 2 :=
     (factorization_two_card_of_odd_index hLi).trans hX2
   have hVmem : ∀ v ∈ Subgroup.closure ({a, b} : Set X), v = 1 ∨ v = a ∨ v = b ∨ v = a * b :=
-    fun v hv => mem_closure_pair ha hb hab hv
+    fun v hv => closure_pair_subset ha hb hab hv
   have haV : a ∈ Subgroup.closure ({a, b} : Set X) := Subgroup.subset_closure (Set.mem_insert _ _)
   have hbV : b ∈ Subgroup.closure ({a, b} : Set X) :=
     Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)

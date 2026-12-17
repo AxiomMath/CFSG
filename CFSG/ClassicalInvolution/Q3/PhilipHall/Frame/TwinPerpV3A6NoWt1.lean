@@ -58,7 +58,7 @@ theorem exists_cent_conj_twin (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ 
   obtain ⟨m₁, -, hm₁⟩ := A6jB.exists_M_conj_of_twin H hJ₁
   obtain ⟨m₂, -, hm₂⟩ := A6jB.exists_M_conj_of_twin H hK₃
   refine ⟨m₂ * m₁⁻¹, ?_, by rw [conjSub_mul, ← hm₁, conjSub_inv_conjSub, hm₂]⟩
-  have h1 := A6jB.isUniqueInvolution_conjSub (isUniqueInvolution_of_mem_twinSet hd.hz hJ₁)
+  have h1 := IsUniqueInvolution.conj (isUniqueInvolution_of_mem_twinSet hd.hz hJ₁)
     (m₂ * m₁⁻¹)
   rw [conjSub_mul, ← hm₁, conjSub_inv_conjSub, hm₂] at h1
   have h2 : (m₂ * m₁⁻¹) * t * (m₂ * m₁⁻¹)⁻¹ = t :=
@@ -128,7 +128,7 @@ theorem v3AE6NoWt1_proved : V3AE6NoWt1 n := by
   have hStd := H.ex.1
   have hd := hStd.datum
   have hF := H.ex.2.1
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   have hKV : K ∈ twinSet Ω[R] K := mem_twinSet_self hd.mem hd.hz
   have hK₄V : K₄ ∈ twinSet Ω[R] K := hF.1
   obtain ⟨J₁, hJ₁eq⟩ := Set.ncard_eq_one.mp hcard
@@ -150,7 +150,7 @@ theorem v3AE6NoWt1_proved : V3AE6NoWt1 n := by
       conjSub h J ∈ twinSet Ω[R] K := by
     intro h hht J hJ
     refine ⟨hinv h J hJ.1, t, hd.hz, ?_⟩
-    have h1 := A6jB.isUniqueInvolution_conjSub (isUniqueInvolution_of_mem_twinSet hd.hz hJ) h
+    have h1 := IsUniqueInvolution.conj (isUniqueInvolution_of_mem_twinSet hd.hz hJ) h
     rwa [hht] at h1
   have hgit : g⁻¹ * t * g⁻¹⁻¹ = t := by
     have h1 : g⁻¹ * (g * t * g⁻¹) * g = t := by group

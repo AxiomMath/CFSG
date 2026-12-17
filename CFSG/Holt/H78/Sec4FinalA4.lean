@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalA3
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 

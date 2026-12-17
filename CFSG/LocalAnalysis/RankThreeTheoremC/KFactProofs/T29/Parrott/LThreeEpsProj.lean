@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsCases
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsLifts
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -154,8 +155,8 @@ theorem LModel.false_of_proj_inner (h : T29Setup X L x) (M : LModel L π p f K �
       exact (isPairMod_diagTau_diag hτ hτ1 he3' he1 (ζ := ξ⁻¹)).conj H
     have hfix : frobGL σ D₀ * D₀⁻¹ ∈ StatedScalars (Fin 3) K := by
       have hσe : Units.map (σ : K →* K) e = e :=
-        Units.ext (ringAut_apply_eq_of_pow_three hσ he3)
-      rw [hD₀, frobGL_diagUnits, diagUnits_inv, diagUnits_mul, map_mul, hσe,
+        Units.ext (apply_eq_of_pow_three_eq_one hσ he3)
+      rw [hD₀, RankThree.PartTwo.Sec15.F153L3K.FusTor.frobGL_diagUnits_fus, diagUnits_inv, diagUnits_mul, map_mul, hσe,
         diagUnits_mem_statedScalars_iff]
       have key : Units.map (σ : K →* K) ξ⁻¹ * ξ⁻¹⁻¹ =
           e * Units.map (σ : K →* K) ξ⁻¹ * (e * ξ⁻¹)⁻¹ := by

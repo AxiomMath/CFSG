@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.LocalAnalysis.SignalizerFunctor.LocalSylowIntersections
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.Open CFSG.SignalizerFunctor.Helpers
 namespace CFSG.SignalizerFunctorTheorem.Glauberman.Steps678
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem primeCoreIn_le (π : Set ℕ) (H : Subgroup G) : primeCoreIn π H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem le_normalizer_primeCoreIn (π : Set ℕ) {B H : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (H : Set G)) :
-    B ≤ Subgroup.normalizer (primeCoreIn π H : Set G) := by
-  let _ := prime_set_core_characteristic (GroupType := H) π
-  exact characteristic_subgroup_map_normalized B H h (primeSetCore (GroupType := H) π)
 
 theorem primeSupported_primeCoreIn (π : Set ℕ) (H : Subgroup G) :
     primeSupported π (Nat.card (primeCoreIn π H)) := by
@@ -46,11 +37,6 @@ theorem le_primeCoreIn {π : Set ℕ} {N H : Subgroup G} (hNH : N ≤ H)
 theorem isPGroup_primeCoreIn {q : ℕ} (hq : q.Prime) (H : Subgroup G) :
     IsPGroup q (primeCoreIn {q} H) :=
   (prime_supported_singleton_iff_pgroup q hq _).mp (primeSupported_primeCoreIn {q} H)
-
-theorem coprime_primeCoreIn {q : ℕ} (hq : q.Prime) (H : Subgroup G) :
-    Nat.Coprime q (Nat.card (primeCoreIn ({q}ᶜ : Set ℕ) H)) :=
-  (prime_supported_complement_singleton_iff_coprime q hq _).mp
-    (primeSupported_primeCoreIn ({q}ᶜ : Set ℕ) H)
 
 omit [Finite G] in
 theorem le_primeCoreIn_compl {q : ℕ} (hq : q.Prime) {N H : Subgroup G} (hNH : N ≤ H)
@@ -98,18 +84,6 @@ theorem sylowOf_isPGroup {q : ℕ} {T U : Subgroup G} (h : IsSylowOf q T U) : Is
   exact P.isPGroup.map U.subtype
 
 omit [Finite G] in
-theorem sylowOf_eq_of_le {q : ℕ} {T U Y : Subgroup G} (h : IsSylowOf q T U)
-    (hY : IsPGroup q Y) (hTY : T ≤ Y) (hYU : Y ≤ U) : Y = T := by
-  obtain ⟨P, rfl⟩ := h
-  have hY' : IsPGroup q (Y.subgroupOf U) :=
-    hY.of_equiv (Subgroup.subgroupOfEquivOfLe hYU).symm
-  have hPY : (P : Subgroup U) ≤ Y.subgroupOf U := Subgroup.map_le_iff_le_comap.mp hTY
-  have heq : Y.subgroupOf U = (P : Subgroup U) := P.maximal_isPGroup.eq_of_ge hY' hPY
-  have hmap := congrArg (Subgroup.map U.subtype) heq
-  rw [Subgroup.map_subgroupOf_eq_of_le hYU] at hmap
-  exact hmap
-
-omit [Finite G] in
 theorem sylowOf_le_of_normal {q : ℕ} {T U Y : Subgroup G} (h : IsSylowOf q T U)
     (hYU : Y ≤ U) (hY : IsPGroup q Y) (hN : U ≤ Subgroup.normalizer (Y : Set G)) : Y ≤ T := by
   obtain ⟨P, rfl⟩ := h
@@ -120,34 +94,6 @@ theorem sylowOf_le_of_normal {q : ℕ} {T U Y : Subgroup G} (h : IsSylowOf q T U
   have hmap := Subgroup.map_mono (f := U.subtype) hle
   rw [Subgroup.map_subgroupOf_eq_of_le hYU] at hmap
   exact hmap
-
-theorem sylowOf_card_eq {q : ℕ} (hq : q.Prime) {T T' U : Subgroup G} (h : IsSylowOf q T U)
-    (h' : IsSylowOf q T' U) : Nat.card T = Nat.card T' := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨P, rfl⟩ := h
-  obtain ⟨P', rfl⟩ := h'
-  have e1 : Nat.card (P : Subgroup U) = q ^ (Nat.card U).factorization q :=
-    Sylow.card_eq_multiplicity P
-  have e2 : Nat.card (P' : Subgroup U) = q ^ (Nat.card U).factorization q :=
-    Sylow.card_eq_multiplicity P'
-  rw [Subgroup.card_map_of_injective U.subtype_injective,
-    Subgroup.card_map_of_injective U.subtype_injective, e1, e2]
-
-theorem sylowOf_card_le {q : ℕ} (hq : q.Prime) {T U Y : Subgroup G} (h : IsSylowOf q T U)
-    (hY : IsPGroup q Y) (hYU : Y ≤ U) : Nat.card Y ≤ Nat.card T := by
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨P, rfl⟩ := h
-  have hY' : IsPGroup q (Y.subgroupOf U) :=
-    hY.of_equiv (Subgroup.subgroupOfEquivOfLe hYU).symm
-  obtain ⟨P', hle⟩ := hY'.exists_le_sylow
-  have e1 : Nat.card (P : Subgroup U) = q ^ (Nat.card U).factorization q :=
-    Sylow.card_eq_multiplicity P
-  have e2 : Nat.card (P' : Subgroup U) = q ^ (Nat.card U).factorization q :=
-    Sylow.card_eq_multiplicity P'
-  have h3 : Nat.card (Y.subgroupOf U) ≤ Nat.card (P' : Subgroup U) := Subgroup.card_le_of_le hle
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYU).toEquiv] at h3
-  rw [Subgroup.card_map_of_injective U.subtype_injective, e1, ← e2]
-  exact h3
 
 theorem isSylowOf_of_card {q : ℕ} (hq : q.Prime) {T T₀ U : Subgroup G} (h : IsSylowOf q T₀ U)
     (hTU : T ≤ U) (hT : IsPGroup q T) (hcard : Nat.card T = Nat.card T₀) : IsSylowOf q T U := by

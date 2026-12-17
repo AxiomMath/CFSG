@@ -116,7 +116,7 @@ theorem one_add_pow_of_mul_self_eq_zero {R : Type*} [Ring R] {N : R} (hN : N * N
 theorem five_ne_zero_of_card_mod (hq : Fintype.card K % 5 = 2 ∨ Fintype.card K % 5 = 3) :
     (5 : K) ≠ 0 := by
   intro h5
-  have hc := FiniteField.cast_card_eq_zero K
+  have hc := Nat.cast_card_eq_zero K
   rw [← Nat.div_add_mod (Fintype.card K) 5] at hc
   push_cast at hc
   rw [h5, zero_mul, zero_add] at hc

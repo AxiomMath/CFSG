@@ -47,7 +47,7 @@ theorem s16h_sl28_sylow_normalizer_shape
   have hfixA : Nat.card ↥(autSub (Subgroup.centralizer (A : Set (MulAut W)))
       (commSub ⊤ A)) ∣ 7 :=
     s16h_sl28_centralizer_aut_card_dvd_seven (L := A)
-      (fun w => s15_Infra_vtil_sq_eq_one ⊥ V hV w) hrow
+      (fun w => s15_LP_vtil_sq_eq_one ⊥ V hV w) hrow
   have hSL_A : IsSLn ↥A 2 3 := hrow.1
   have hSL_B : IsSLn ↥B 2 3 := s16h_sl28_isSLn_conj D S h hrow hxM
   have hfixB : Nat.card ↥(autSub (Subgroup.centralizer (B : Set (MulAut W)))
@@ -68,7 +68,7 @@ theorem s16h_sl28_sylow_normalizer_shape
   have hPN : CFSG.ABGLocalTools.IsSylowOf 2 P N :=
     CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hT inf_le_left hNnorm
   have hcore : P = (P ⊓ A) ⊔ (P ⊓ B) :=
-    s16h_sylow_two_eq_sup_of_aut_card (_hW := fun w => s15_Infra_vtil_sq_eq_one ⊥ V hV w)
+    s16h_sylow_two_eq_sup_of_aut_card (_hW := fun w => s15_LP_vtil_sq_eq_one ⊥ V hV w)
       hPN hAN hBN hNA hNB hAB hSL_A hSL_B hfixA hfixB hsup
   have hP_eq : P = T ⊓ Subgroup.normalizer (A : Set (MulAut W)) := by
     show T ⊓ N = T ⊓ Subgroup.normalizer (A : Set (MulAut W))

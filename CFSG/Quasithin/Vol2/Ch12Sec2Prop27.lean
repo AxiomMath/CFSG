@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Affine
 public import CFSG.Quasithin.Vol2.Ch12Sec2SettingK
 public import CFSG.Quasithin.Vol2.Ch12Sec2Cases
 public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,10 +54,6 @@ theorem eq_one_of_mulVec_eq_self {n : ℕ} {K : Type} [Field K] (A : Matrix (Fin
     (h : ∀ v, A.mulVec v = v) : A = 1 :=
   Matrix.ext_of_mulVec_single fun i => by rw [h, Matrix.one_mulVec]
 
-theorem mem_statedSL_zmod_two {n : ℕ} (g : GL (Fin n) (ZMod 2)) :
-    g ∈ Assembly.LowTwoRank.StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
-
 @[expose] def tr10M : Matrix (Fin 4) (Fin 4) (ZMod 2) :=
   !![1, 0, 0, 0; 1, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1]
 
@@ -65,10 +62,6 @@ theorem mem_statedSL_zmod_two {n : ℕ} (g : GL (Fin n) (ZMod 2)) :
 
 theorem tr10_mulVec : tr10M.mulVec (Pi.single 0 1) ≠ Pi.single 0 1 := by
   decide
-
-theorem card_multiplicative_fin_four : Nat.card (Multiplicative (Fin 4 → ZMod 2)) = 16 := by
-  rw [Nat.card_congr Multiplicative.toAdd]
-  simp
 
 theorem stmt12_2_27_four (hAsc : Asc94_M24He_L52TypeK) (h1226 : Stmt12_2_6) {G : Type} [Group G]
     [Finite G] {T L V : Subgroup G} (hH : Hyp1223 G T L V) (hE : NoEscape12_2_13 L V)
@@ -128,7 +121,7 @@ theorem stmt12_2_27_four (hAsc : Asc94_M24He_L52TypeK) (h1226 : Stmt12_2_6) {G :
     intro v hv
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp (hVC hv) (z : G) hzV).symm
-  obtain ⟨ℓ, hℓ⟩ := hαs ⟨tr10, mem_statedSL_zmod_two tr10⟩
+  obtain ⟨ℓ, hℓ⟩ := hαs ⟨tr10, StatedAPI.mem_statedSL_zmod_two tr10⟩
   have hwmem : (ℓ : G) * z * (ℓ : G)⁻¹ ∈ blockU L :=
     (Subgroup.mem_normalizer_iff.mp (hLU ℓ.2) z).mp z.2
   have hβw : Multiplicative.toAdd (β ⟨_, hwmem⟩) = tr10M.mulVec (Pi.single 0 1) := by
@@ -178,7 +171,7 @@ theorem stmt12_2_27_four (hAsc : Asc94_M24He_L52TypeK) (h1226 : Stmt12_2_6) {G :
       hV.trans (by norm_num), (Assembly.LowTwoRank.StatedSL 4 (ZMod 2)).subtype.comp
         (α.comp (Subgroup.inclusion hNL)), ?_, ?_⟩
     · intro g
-      obtain ⟨l, hl⟩ := hαs ⟨g, mem_statedSL_zmod_two g⟩
+      obtain ⟨l, hl⟩ := hαs ⟨g, StatedAPI.mem_statedSL_zmod_two g⟩
       refine ⟨⟨l, hLV l.2⟩, ?_⟩
       have h1 : Subgroup.inclusion hNL ⟨(l : G), hLV l.2⟩ = l := Subtype.ext rfl
       show ((α (Subgroup.inclusion hNL ⟨(l : G), hLV l.2⟩) : GL (Fin 4) (ZMod 2))) = g

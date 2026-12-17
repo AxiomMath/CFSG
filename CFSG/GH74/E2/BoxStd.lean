@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.E2.ComponentsUnique
 public import CFSG.GH74.E2.TermBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,22 +16,10 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conj_mul (H : Subgroup G) (a b : G) :
-    conjugate H (a * b) = conjugate (conjugate H a) b := by
-  ext x
-  rw [AS16.mem_conjugate_iff', AS16.mem_conjugate_iff', AS16.mem_conjugate_iff']
-  have : (a * b) * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by group
-  rw [this]
-
-theorem conj_one (H : Subgroup G) : conjugate H 1 = H := by
-  ext x
-  rw [AS16.mem_conjugate_iff']
-  simp
-
 theorem conj_inv_eq {H K : Subgroup G} {a : G} (h : conjugate H a = K) :
     conjugate K a⁻¹ = H := by
-  have := conj_mul H a a⁻¹
-  rw [mul_inv_cancel, conj_one, h] at this
+  have := C3.Layer1.Back.conjugate_mul' H a a⁻¹
+  rw [mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one, h] at this
   exact this.symm
 
 @[expose] def swapGrp (A B : Subgroup G) : Subgroup G where
@@ -37,14 +28,14 @@ theorem conj_inv_eq {H K : Subgroup G} {a : G} (h : conjugate H a = K) :
   mul_mem' := by
     rintro a b (⟨ha1, ha2⟩ | ⟨ha1, ha2⟩) (⟨hb1, hb2⟩ | ⟨hb1, hb2⟩)
     · left
-      exact ⟨by rw [conj_mul, ha1, hb1], by rw [conj_mul, ha2, hb2]⟩
+      exact ⟨by rw [C3.Layer1.Back.conjugate_mul', ha1, hb1], by rw [C3.Layer1.Back.conjugate_mul', ha2, hb2]⟩
     · right
-      exact ⟨by rw [conj_mul, ha1, hb1], by rw [conj_mul, ha2, hb2]⟩
+      exact ⟨by rw [C3.Layer1.Back.conjugate_mul', ha1, hb1], by rw [C3.Layer1.Back.conjugate_mul', ha2, hb2]⟩
     · right
-      exact ⟨by rw [conj_mul, ha1, hb2], by rw [conj_mul, ha2, hb1]⟩
+      exact ⟨by rw [C3.Layer1.Back.conjugate_mul', ha1, hb2], by rw [C3.Layer1.Back.conjugate_mul', ha2, hb1]⟩
     · left
-      exact ⟨by rw [conj_mul, ha1, hb2], by rw [conj_mul, ha2, hb1]⟩
-  one_mem' := Or.inl ⟨conj_one A, conj_one B⟩
+      exact ⟨by rw [C3.Layer1.Back.conjugate_mul', ha1, hb2], by rw [C3.Layer1.Back.conjugate_mul', ha2, hb1]⟩
+  one_mem' := Or.inl ⟨OddStandard.SmallF3.Omega.sec5b517_conjugate_one A, OddStandard.SmallF3.Omega.sec5b517_conjugate_one B⟩
   inv_mem' := by
     rintro a (⟨ha1, ha2⟩ | ⟨ha1, ha2⟩)
     · exact Or.inl ⟨conj_inv_eq ha1, conj_inv_eq ha2⟩
@@ -54,8 +45,8 @@ theorem conj_inv_eq {H K : Subgroup G} {a : G} (h : conjugate H a = K) :
   carrier := {h | conjugate A h = A ∧ conjugate B h = B}
   mul_mem' := by
     rintro a b ⟨ha1, ha2⟩ ⟨hb1, hb2⟩
-    exact ⟨by rw [conj_mul, ha1, hb1], by rw [conj_mul, ha2, hb2]⟩
-  one_mem' := ⟨conj_one A, conj_one B⟩
+    exact ⟨by rw [C3.Layer1.Back.conjugate_mul', ha1, hb1], by rw [C3.Layer1.Back.conjugate_mul', ha2, hb2]⟩
+  one_mem' := ⟨OddStandard.SmallF3.Omega.sec5b517_conjugate_one A, OddStandard.SmallF3.Omega.sec5b517_conjugate_one B⟩
   inv_mem' := by
     rintro a ⟨ha1, ha2⟩
     exact ⟨conj_inv_eq ha1, conj_inv_eq ha2⟩
@@ -89,7 +80,7 @@ theorem false_of_three_commuting [Finite G] (hG : Gen4 G) {K1 K2 K3 : Subgroup G
   have hQ : IsPGroup 2 ↥(A1 ⊔ A2) := isPGroup_sup_of_commute A1 A2 p1 p2 hc12
   have hcQ3 : ∀ q ∈ A1 ⊔ A2, ∀ t ∈ A3, q * t = t * q := by
     intro q hq t ht
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc12 hq
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 hq
     have e1 := c13 a (h1 ha) t (h3 ht)
     have e2 := c23 b (h2 hb) t (h3 ht)
     calc a * b * t = a * (b * t) := by group
@@ -101,7 +92,7 @@ theorem false_of_three_commuting [Finite G] (hG : Gen4 G) {K1 K2 K3 : Subgroup G
     rw [eq_bot_iff]
     rintro x ⟨hxQ, hx3⟩
     rw [Subgroup.mem_bot]
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc12 hxQ
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 hxQ
     have hxK3 := h3 hx3
     have ha1 : a = 1 := by
       refine z1 a (h1 ha) fun y hy => ?_
@@ -141,7 +132,7 @@ end Three
 
 theorem ShapeLM.of_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L) :
     ShapeLM K → ShapeLM L :=
-  Or.imp (fun h => lieModel_of_mulEquiv e h) (fun h => isSporadic_of_mulEquiv e h)
+  Or.imp (fun h => Blueprint.LieModel.of_mulEquiv e h) (fun h => ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h)
 
 theorem ShapeLM.k0 {K : Type} [Group K] (h : ShapeLM K) : K0Shape K := by
   rcases h with h | h
@@ -167,7 +158,7 @@ theorem shapeLM_conj {K : Subgroup G} (h : ShapeLM ↥K) (g : G) : ShapeLM ↥(c
 theorem TermComp.conj {K : Subgroup G} (h : TermComp K) (g : G) : TermComp (conjugate K g) := by
   intro t ht ht2
   have ht' : g * t * g⁻¹ ∈ centralizer (K : Set G) := by
-    rw [← AS16.mem_conjugate_iff' (centralizer (K : Set G)) g t, AS16.conjugate_centralizer]
+    rw [← OddStandard.SmallF3.Omega.mem_conjugate_iff (centralizer (K : Set G)) g t, OddStandard.ChengHeld.conjugate_centralizer]
     exact ht
   have ho : orderOf (g * t * g⁻¹) = 2 := by
     rw [← ht2]

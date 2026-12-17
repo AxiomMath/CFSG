@@ -1,21 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
-
-theorem exists_sylow_le_of_odd_index {G : Type*} [Group G] [Finite G] {N : Subgroup G}
-    (hN : Odd N.index) : ∃ P : Sylow 2 G, (P : Subgroup G) ≤ N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q⟩ := Sylow.nonempty (p := 2) (G := N)
-  have hQodd : Odd (Q : Subgroup N).index :=
-    Nat.not_even_iff_odd.mp fun h => Q.not_dvd_index (even_iff_two_dvd.mp h)
-  refine ⟨IsPGroup.toSylow (Q.isPGroup.map N.subtype) ?_, ?_⟩
-  · rw [Subgroup.index_map_subtype, ← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.mpr (hQodd.mul hN)
-  · exact Subgroup.map_subtype_le (Q : Subgroup N)
 
 theorem exists_conj_of_odd_index_normalizer {G : Type*} [Group G] [Finite G] {E F : Subgroup G}
     (hodd : Odd (Subgroup.normalizer (E : Set G)).index) (hF : IsPGroup 2 F)

@@ -21,15 +21,10 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FunHypOmegaHolds
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20e
 import CFSG.Adapters.TauCetiExceptional.ReeCatalog
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
@@ -73,7 +68,6 @@ import CFSG.Quasithin.Background.B1More13Defs
 import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.C124B51Hyp
 import CFSG.Quasithin.Background.C124Core
@@ -94,7 +88,6 @@ import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
 import CFSG.RankThree.PartOne.Q1327T.Defs
 import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1115
 import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -113,10 +106,17 @@ import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupGlobal
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.Walter.Bender1970.S3.OStar
-import CFSG.Walter.PSL2Facts
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 

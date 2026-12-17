@@ -6,6 +6,8 @@ public import CFSG.GH74.QTGen4.Recog.G23.MSylowC
 public import CFSG.GH74.QTGen4.Recog.G23.MLettersD
 public import CFSG.GH74.QTGen4.Recog.G23.HLettersB
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,10 +20,6 @@ open CFSG.Open CFSG.Quasithin.G23Type CFSG.GH74.QTGen4.Recog.G23 CFSG.CosetTable
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-theorem orderOf_conj_aux (x t : G) : orderOf (x⁻¹ * t * x) = orderOf t := by
-  have h := orderOf_injective (MulAut.conj x⁻¹).toMonoidHom (MulAut.conj x⁻¹).injective t
-  simpa [MulAut.conj_apply] using h
 
 theorem exists_conj_mem_of_isPGroup [Finite G] {T : Subgroup G} (hT2 : IsPGroup 2 T)
     (hTidx : ¬ 2 ∣ T.index) {u : G} (hu : orderOf u = 2) : ∃ g : G, g⁻¹ * u * g ∈ T := by
@@ -257,13 +255,13 @@ theorem oneClass_of_setup [Finite G] {T H H₁ H₂ M : Subgroup G} {e : Fin 6 �
     intro t htT ht2
     obtain ⟨x, hx⟩ := exists_conj_mem_of_thompson hT2 hTidxG hUT hU2 hO2 htT ht2
     have hv2 : orderOf (x⁻¹ * t * x) = 2 := by
-      rw [orderOf_conj_aux]
+      rw [orderOf_kconj]
       exact ht2
     exact (hUconj _ hx hv2).trans (isConj_iff.2 ⟨x, by group⟩)
   intro u hu2
   obtain ⟨g, hg⟩ := exists_conj_mem_of_isPGroup hT2 hTidxG hu2
   have hg2 : orderOf (g⁻¹ * u * g) = 2 := by
-    rw [orderOf_conj_aux]
+    rw [orderOf_kconj]
     exact hu2
   exact (hTconj _ hg hg2).trans (isConj_iff.2 ⟨g, by group⟩)
 

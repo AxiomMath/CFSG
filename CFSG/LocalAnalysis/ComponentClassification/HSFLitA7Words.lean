@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7TFacts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem W_mul {yi : X} (hyi : yi ∈ S.data.R) (hyi2 : yi ^ 2 = 1) (a b c d a' b
 theorem conjTo_W_xy (a c d : Fin 2) :
     ConjTo S.t (S.W (S.x * S.y) a 1 c d) ↔ ConjTo S.t (S.W (S.x * S.y) 1 0 c d) := by
   have hf : S.t ^ (c : ℕ) * S.k ^ (d : ℕ) ∈ (zpowers S.t ⊔ zpowers S.k : Subgroup X) :=
-    mul_mem (mem_sup_left (pow_mem (mem_zpowers _) _)) (mem_sup_right (pow_mem (mem_zpowers _) _))
+    mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _)) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))
   have h1 : S.W (S.x * S.y) 1 0 c d = S.z * (S.t ^ (c : ℕ) * S.k ^ (d : ℕ)) := by
     simp [W, mul_assoc]
   rw [h1]

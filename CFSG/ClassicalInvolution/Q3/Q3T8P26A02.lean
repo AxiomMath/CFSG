@@ -29,12 +29,6 @@ open CFSG.ClassicalInvolution.Asc77.T8YY
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
-theorem frame_prod_eq_one (c : Q3CL.Thompson.Ctx Ω W) (hclC : Q3CL.ClassicalClause Ω)
-    (hnc : ¬ DbarConnected Ω W) (ρ : Fin 4 → Rep Ω W) (hne : ∀ i j, i ≠ j → (ρ i).K ≠ (ρ j).K)
-    (hadj : ∀ i j, i ≠ j → (ρ j).K ∈ omegaNbr Ω (ρ i).K) {zz : Fin 4 → G}
-    (hz : ∀ i, IsUniqueInvolution (ρ i).K (zz i)) : zz 0 * zz 1 * zz 2 * zz 3 = 1 :=
-  Q3CL.Wyl.frame_prod_eq_one c hclC hnc ρ hne hadj hz
-
 theorem exists_rep_not_mem_dComp (hs : Std8 Ω K J S R T W z t)
     (hne : dComp Ω K ≠ dstarComp Ω K) : ∃ σ : Rep Ω W, σ.K ∉ dComp Ω K :=
   Q3CL.Wyl.exists_rep_not_mem_dComp hs.toStd8Core hne

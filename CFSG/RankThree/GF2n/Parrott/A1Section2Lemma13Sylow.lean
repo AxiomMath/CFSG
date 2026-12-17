@@ -6,7 +6,8 @@ public import CFSG.GroupTheory.CentralizerSylowFusion
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -280,14 +281,14 @@ theorem isPGroup_T2 {t₁ : G} (htC : ∀ c ∈ CJ z (s1 * s2⁻¹), t₁ * c = 
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
     norm_num [h4]
   exact hC2.to_sup_of_normal_left' hτ2
-    (le_normalizer_of_commute fun τ hτ c hc => Hyp.zpowers_commute_CJs htC τ hτ c hc)
+    (q_normalizes_of_comm fun τ hτ c hc => Hyp.zpowers_commute_CJs htC τ hτ c hc)
 
 theorem comm_mem_T2 {t₁ : G} (htC : ∀ c ∈ CJ z (s1 * s2⁻¹), t₁ * c = c * t₁) {a b : G}
     (ha : a ∈ CJ z (s1 * s2⁻¹) ⊔ zpowers t₁) (hb : b ∈ CJ z (s1 * s2⁻¹) ⊔ zpowers t₁) :
     a * b * a⁻¹ * b⁻¹ ∈ zpowers z := by
   have hτc := Hyp.zpowers_commute_CJs htC
   have hn : zpowers t₁ ≤ Subgroup.normalizer (CJ z (s1 * s2⁻¹) : Set G) :=
-    le_normalizer_of_commute fun τ hτ c hc => hτc τ hτ c hc
+    q_normalizes_of_comm fun τ hτ c hc => hτc τ hτ c hc
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hn] at ha hb
   obtain ⟨c1, hc1, τ1, hτ1, rfl⟩ := ha
   obtain ⟨c2, hc2, τ2, hτ2, rfl⟩ := hb
@@ -349,7 +350,7 @@ theorem not_mem_J_of_mem_tJ {t₁ : G} (ht₁J : ((tHP D : ↥(H z)) : G)⁻¹ *
     exact Subgroup.mem_subgroupOf.mpr httJ
   have hq : qHP D (tHP D) = 1 := hk
   rw [qHP_tHP] at hq
-  exact t_ne_one (congrArg Subtype.val hq)
+  exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq)
 
 variable (hy : Hyp z ((s1HP D : ↥(H z)) : G) ((s2HP D : ↥(H z)) : G))
 include hy

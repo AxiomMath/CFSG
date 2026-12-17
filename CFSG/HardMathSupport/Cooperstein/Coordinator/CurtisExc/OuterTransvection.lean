@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OuterTransv
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OffenderUnits
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorBinary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 
@@ -25,11 +27,11 @@ theorem natCard_ker_opA_eq_fix {W : Type} [CommGroup W] {V : Type} [AddCommGroup
   constructor
   · intro h
     rw [h]
-    exact vec_add_self _
+    exact add_self_V _
   · intro h
     have h' : Multiplicative.toAdd (θ (x w)) = Multiplicative.toAdd (θ w) := by
       have := congrArg (fun y => y + Multiplicative.toAdd (θ w)) h
-      simpa [add_assoc, vec_add_self] using this
+      simpa [add_assoc, add_self_V] using this
     exact θ.injective (Multiplicative.toAdd.injective h')
 
 

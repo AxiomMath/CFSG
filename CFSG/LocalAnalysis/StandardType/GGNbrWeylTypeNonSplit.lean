@@ -41,7 +41,7 @@ theorem ggNbrWeylTypeNonSplitInput_of_weylType
           exact ⟨hF4, hN', hind⟩)
         (ggInnerDiagOn_relabel hRig hInnK hlab hhas)
     obtain ⟨R, _, θ, I, F, hBsI, hWR⟩ :=
-      exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas
+      exists_datum_of_label hRig hInnK hlab hhas
         (hF4W lab hlab hF4) hN
     exact ggWeylReflectionGroup_of_ggTorusWeylTypeW_card hcfg (by norm_num) hNoTr hK hInnK.1 θ hN hBsI
       (hF4R G 3 B Bs x L D J hcfg hNoTr rfl y K hK hInnL hN
@@ -52,7 +52,7 @@ theorem ggNbrWeylTypeNonSplitInput_of_weylType
     have hInnL := ggInnerDiagOnLab_of_hasLabel hRig hInnK hlab hhas hU6
       (Or.inr (Or.inl ⟨by simp [LargeEvenUntwisted, hU6.1], by simp [hU6.1], hU6.2.2.2⟩))
     obtain ⟨R, _, θ, I, F, hBsI, hWR⟩ :=
-      exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas (hU6W lab hlab hU6) hN
+      exists_datum_of_label hRig hInnK hlab hhas (hU6W lab hlab hU6) hN
     exact ggWeylReflectionGroup_of_ggTorusWeylTypeW_card hcfg (by norm_num) hNoTr hK hInnK.1 θ hN hBsI
       (ggUSixThreeNbrRankInput_of_balance hL hPJ G 3 B Bs x L D J hcfg hNoTr rfl y K hK hInnL hN
         (ggTorusSelfCent_ggGamma hN hcfg.2.1.2.2.2)) hWR hZK
@@ -107,7 +107,7 @@ theorem ggNbrWeylReflGroup_of_twE6Three (hR : GGTwE6ThreeNbrRankInput)
   have h5 := hR G 3 B Bs x L D J hcfg rfl y K hnb hInnL hN
     (ggTorusSelfCent_ggGamma hN hcfg.2.1.2.2.2)
   obtain ⟨R, _, θ, I, F, hBsI, hWR⟩ :=
-    exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas (hW lab hlab hbl) hN
+    exists_datum_of_label hRig hInnK hlab hhas (hW lab hlab hbl) hN
   exact ggWeylReflectionGroup_of_ggTorusWeylTypeW_card hcfg (by norm_num) hNoTr hnb hInnK.1 θ hN
     hBsI h5 hWR hZ
 

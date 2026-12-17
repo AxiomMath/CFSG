@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3TB
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269Sec
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -31,7 +32,7 @@ theorem twKindL3_proved : TwKindL3 := by
   · exact absurd (E3C269.tightActs3_of_psl3_three hm hl hq3) h3
   obtain ⟨K, _, _, hK, ⟨e⟩, -⟩ := E3C269.exists_psl3_equiv hl
   set N := genFittingFStar X with hNdef
-  have hNn : N.Normal := genFittingFStar_normal X
+  have hNn : N.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hD := hm.datum
   have hoddK : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have hf : 1 ≤ f := by

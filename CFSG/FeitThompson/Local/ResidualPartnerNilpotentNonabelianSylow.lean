@@ -35,6 +35,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -76,12 +77,6 @@ theorem commutator_inf_eq_bot_of_isMulCommutative_of_normal_sylow {X : Type*} [G
   have hQinf : pComplCore q X ⊓ Q = ⊥ := inf_pComplCore_eq_bot hQp
   exact le_bot_iff.1 (hQinf ▸ le_inf (inf_le_left.trans hle) inf_le_right)
 
-omit [Finite G] in
-theorem map_subtype_commutator (S : Subgroup G) :
-    (_root_.commutator ↥S).map S.subtype = ⁅S, S⁆ := by
-  rw [commutator_def, Subgroup.map_commutator]
-  congr 1 <;> rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem inf_commutator_eq_bot_of_isMulCommutative (hq : q.Prime) {S Q : Subgroup G}
     (hnil : Group.IsNilpotent ↥S) (hQS : Q ≤ S) (hnorm : S ≤ normalizer (Q : Set G))
     (hQcard : Nat.card ↥Q = q ^ (Nat.card ↥S).factorization q)
@@ -96,7 +91,7 @@ theorem inf_commutator_eq_bot_of_isMulCommutative (hq : q.Prime) {S Q : Subgroup
   have hkey := commutator_inf_eq_bot_of_isMulCommutative_of_normal_sylow hq hcard hab
   have hmap : ((_root_.commutator ↥S) ⊓ Q.subgroupOf S).map S.subtype = ⊥ := by
     rw [hkey, Subgroup.map_bot]
-  rwa [Subgroup.map_inf _ _ _ S.subtype_injective, map_subtype_commutator,
+  rwa [Subgroup.map_inf _ _ _ S.subtype_injective, Subgroup.map_subtype_commutator,
     Subgroup.map_subgroupOf_eq_of_le hQS] at hmap
 
 theorem partner_structure_of_kappa_residual
@@ -153,10 +148,10 @@ theorem partner_structure_of_kappa_residual
     isHallPiSubgroupOf_of_isHallPiOf hAhall' (fun _ _ => Iff.rfl)
   have hKS : K ≤ sigmaCore Mstar := by rw [← hCA]; exact inf_le_left
   have hqσ : q ∈ sigmaPrimes Mstar :=
-    mem_sigmaPrimes_of_prime_dvd_natCard_sigmaCore hq (hqdef ▸ Subgroup.card_dvd_of_le hKS)
+    mem_sigmaPrimes_of_dvd_natCard_sigmaCore hq (hqdef ▸ Subgroup.card_dvd_of_le hKS)
   have hσβ : sigmaPrimes Mstar ≠ betaPrimes ↥Mstar := fun h => hβ (h ▸ hqσ)
   have hκ : (kappaPrimes Mstar).Nonempty :=
-    kappaPrimes_nonempty_of_ne_bot hAhall.1 hAhall.2 hAne
+    kappaPrimes_nonempty_of_isHallPiSubgroup_ne_bot hAhall.1 hAhall.2 hAne
   have hsemi : FreeCore.IsInternalSemidirectProduct Mstar (sigmaCore Mstar) A :=
     isInternalSemidirectProduct_sigmaCore_of_sigmaPrimes_ne_betaPrimes
       (FBG_kappa_nontrivial_complement_structure h₂ h₄ h₅ h₇ h₈) h₄ hG.odd_natCard

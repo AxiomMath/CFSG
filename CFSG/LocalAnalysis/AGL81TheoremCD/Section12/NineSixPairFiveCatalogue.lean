@@ -10,6 +10,7 @@ import CFSG.RankThree.PartOne.S8.ResidualBound
 import CFSG.LocalAnalysis.UniquenessCase.UC6K36Comp
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.StarQuot
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -36,14 +37,14 @@ theorem map_gammaOver_subgroupOf_le {Y : Type} [Group Y] [Finite Y] {p : ℕ} (h
       (Subgroup.mem_map_of_mem N.subtype hx1)
   have hk' : 1 ≤ CFSG.Open.pRank p (F.map N.subtype) :=
     hk.trans (CFSG.SectionRank.pRank_le_map hp.one_lt N.subtype N.subtype_injective F)
-  exact CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hFR hk' hxN
+  exact GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hFR hk' hxN
 
 theorem pPrimeCore_eq_bot_of_isComponent_of_prime {Y : Type} [Group Y] [Finite Y] {p : ℕ}
     (hp : p.Prime) (hY : CFSG.pPrimeCore p Y = ⊥) {C : Subgroup Y} (hC : CFSG.IsComponent C) :
     CFSG.pPrimeCore p ↥C = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
-  have h := CFSG.LocalAnalysis.UniquenessCase.UCK.map_pPrimeCore_le_of_isSubnormal_of_prime
-    (s := p) hC.2
+  have h := RankThree.PartTwo.Sec16.ProofDeltaSz166.map_pPrimeCore_le_pPrimeCore_of_isSubnormal
+    (p := p) hC.2
   rw [hY, le_bot_iff] at h
   exact (Subgroup.map_eq_bot_iff_of_injective (CFSG.pPrimeCore p ↥C)
     C.subtype_injective).mp h
@@ -54,7 +55,7 @@ theorem isKGroupCat_starGroup_of_nineSettingGen
     (hbridge : CFSG.RankThree.PartOne.TauCetiCatalogBridge) {k : ℕ}
     (h : NineSettingGen G M p Q H E k) : CFSG.SectionRank.IsKGroupCat (StarGroup p H) :=
   CFSG.RankThree.PartOne.isKGroupCat_of_isKGroup hbridge
-    (CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.isKGroup_catalog_of_open (h.isKGroup_quotient p))
+    (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (h.isKGroup_quotient p))
 
 theorem kGroupLowRank24_12_subgroupOf_normalizer
     (hCat : CFSG.LocalAnalysis.AGL81I.Section3.Catalogue24_12Five)

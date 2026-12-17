@@ -26,7 +26,7 @@ include C
 theorem pi_mem_span_F4 {v : G} (hv : v ∈ V) :
     D.π v ∈ Submodule.span (ZMod 2) {D.π (g⁻¹ * z * g), D.π (z * b)} := by
   by_cases hv1 : v ∈ fsuV1 T V
-  · rw [(L128A.HatU.π_eq_zero_iff D (V_le_U hv)).mpr (C.lt.le hv1)]
+  · rw [(L128A.HatU.π_eq_zero_iff D (L1447.V_le_U hv)).mpr (C.lt.le hv1)]
     exact Submodule.zero_mem _
   · rcases C.pi_mem_plane_F4 D hv hv1 with h | h | h <;> rw [h]
     · exact Submodule.subset_span (Set.mem_insert _ _)
@@ -71,7 +71,7 @@ theorem caseI_not_fix_alpha_F4 (X : CaseI_F4 T L V g D e) :
     have e2 : D.π (h * v * h⁻¹) = ρk (ρh u₀) - ρh u₀ := by
       have h1 : ρk (ρh u₀) = ρh u₀ + D.π (h * v * h⁻¹) := by
         rw [← mul_apply_eq_comp, e1, mul_apply_eq_comp, hu₀, map_add, hρh,
-          D.ρ_π _ v (V_le_U hv)]
+          D.ρ_π _ v (L1447.V_le_U hv)]
       rw [h1]
       abel
     have hB : D.B (D.π (h * v * h⁻¹)) (D.π (g⁻¹ * z * g)) = 0 := by
@@ -79,7 +79,7 @@ theorem caseI_not_fix_alpha_F4 (X : CaseI_F4 T L V g D e) :
         (D.π (g⁻¹ * z * g))
       rw [← hρk, hfix _ hkK (hN hkH)] at h1
       rw [e2, LinearMap.BilinForm.sub_left, h1, sub_self]
-    have hcomm := (D.B_spec _ hvU _ (V_le_U C.a_V_F4)).mp hB
+    have hcomm := (D.B_spec _ hvU _ (L1447.V_le_U C.a_V_F4)).mp hB
     refine C.mem_W_F4 hvU ?_
     calc h * v * h⁻¹ * (g⁻¹ * z * g) =
         h * v * h⁻¹ * (g⁻¹ * z * g) * (h * v * h⁻¹)⁻¹ * (g⁻¹ * z * g)⁻¹ *
@@ -93,7 +93,7 @@ theorem caseI_not_fix_alpha_F4 (X : CaseI_F4 T L V g D e) :
   have hcomm : u * (g⁻¹ * z * g) * u⁻¹ * (g⁻¹ * z * g)⁻¹ = 1 := by
     rw [← Subgroup.mem_centralizer_iff.mp (hUW hu).2 _ C.a_mem_F4]
     group
-  have h0 := (D.B_spec u hu _ (V_le_U C.a_V_F4)).mpr hcomm
+  have h0 := (D.B_spec u hu _ (L1447.V_le_U C.a_V_F4)).mpr hcomm
   rw [h0] at hua
   exact zero_ne_one hua
 
@@ -260,7 +260,7 @@ theorem caseI_exists_y_F4 (X : CaseI_F4 T L V g D e) :
           (fsuU T V).mul_mem ((Subgroup.mem_normalizer_iff.mp hyN u).mp hu) ((fsuU T V).inv_mem hu)
         have hc := hall u hu
         have h0 : D.B (D.π (y * u * y⁻¹ * u⁻¹)) α = 0 := by
-          refine (D.B_spec _ hcU _ (V_le_U C.a_V_F4)).mpr ?_
+          refine (D.B_spec _ hcU _ (L1447.V_le_U C.a_V_F4)).mpr ?_
           rw [← Subgroup.mem_centralizer_iff.mp hc _ C.a_mem_F4]
           group
         rw [← L128A.HatU.rho_sub_π D hyN hu, LinearMap.BilinForm.sub_left, sub_eq_zero] at h0
@@ -279,7 +279,7 @@ theorem caseI_exists_y_F4 (X : CaseI_F4 T L V g D e) :
       exact hyα_ne hyα
     · intro h
       apply hyα_ne
-      rw [hρy, hα, D.ρ_π ⟨y, hyN⟩ _ (V_le_U C.a_V_F4), h]
+      rw [hρy, hα, D.ρ_π ⟨y, hyN⟩ _ (L1447.V_le_U C.a_V_F4), h]
 
 end Ctx_F4
 

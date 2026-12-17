@@ -7,6 +7,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.E4QuatCheck
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -34,18 +35,9 @@ theorem any_eq_of_forall₂ {f : α → Bool} {g : β → Bool} {l₁ : List α}
 
 end Lists
 
-theorem rep_inv {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ :=
-  CFSG.Sporadic.SuzRecog.ModelGroups.rep_invCand ht
-
-theorem eqA_eq {a b : Array ℕ} {g h : Equiv.Perm (Fin n)} (ha : Rep n a g) (hb : Rep n b h) :
-    eqA n a b = decide (g = h) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  exact eqA_iff ha hb
-
 theorem rep_conjA {h x : Array ℕ} {a b : Equiv.Perm (Fin n)} (hh : Rep n h a) (hx : Rep n x b) :
     Rep n (conjA n h x) (a * b * a⁻¹) :=
-  rep_compA (rep_compA hh hx) (rep_inv hh)
+  rep_compA (rep_compA hh hx) (KS.Raw.rep_invCand hh)
 
 theorem rep_getD {LA : List (Array ℕ)} {LP : List (Equiv.Perm (Fin n))}
     (h : List.Forall₂ (Rep n) LA LP) (k : ℕ) : Rep n (LA.getD k (idA n)) (LP.getD k 1) := by
@@ -63,7 +55,7 @@ theorem memA_eq {LA : List (Array ℕ)} {LP : List (Equiv.Perm (Fin n))} {x : Ar
   | nil => simp [memA]
   | cons hab _ ih =>
     simp only [memA] at ih ⊢
-    rw [List.any_cons, ih, eqA_eq hx hab]
+    rw [List.any_cons, ih, GH74.KGroups.NativeChecks.eqA_eq_decide hx hab]
     simp [List.mem_cons]
 
 theorem forall₂_q8A {r i j : Array ℕ} {R I J : Equiv.Perm (Fin n)} (hr : Rep n r R)

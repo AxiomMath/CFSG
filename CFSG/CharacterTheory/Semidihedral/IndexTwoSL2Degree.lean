@@ -15,12 +15,6 @@ namespace CFSG.Semidihedral.IndexTwoSL2Degree
 open CFSG.TwoRankLowerBound.Helpers CFSG.Semidihedral.OddFieldSL2Degree
   CFSG.Semidihedral.NormalInductionConstituent CFSG.Section1
 
-theorem blocksInnerProduct_sum_left {G : Type} [Group G] [Fintype G] {ι : Type*} (s : Finset ι)
-    (f : ι → G → ℂ) (g : G → ℂ) :
-    BlocksInnerProduct (∑ i ∈ s, f i) g = ∑ i ∈ s, BlocksInnerProduct (f i) g := by
-  simp only [BlocksInnerProduct, Finset.sum_apply, Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_comm
-
 theorem degree_dvd_card_complement {L : Type} [Group L] [Fintype L] (H E : Subgroup L)
     [H.Normal] (hHE : H.IsComplement' E) (hcop : (Nat.card H).Coprime (Nat.card E))
     [IsMulCommutative H] (hE : IsMulCommutative E) {η : L → ℂ} (hη : η ∈ BlocksIrr L) :
@@ -41,7 +35,7 @@ theorem degree_dvd_card_complement {L : Type} [Group L] [Fintype L] (H E : Subgr
     refine ⟨lam, lam.2, ?_⟩
     rw [blocksInnerProduct_inducedFunction_left H lam _
       (fun g h => Representation.char_conj ρ g h),
-      CFSG.OddOrderBasics.blocksInnerProduct_eq_conj_swap]
+      Wreathed.bip_comm]
     change starRingEnd ℂ (BlocksInnerProduct (Representation.character (ρ.comp H.subtype)) lam) ≠ 0
     rw [← hcoef m hm lam, Complex.conj_natCast]
     exact_mod_cast Finsupp.mem_support_iff.mp hlamm
@@ -55,10 +49,10 @@ theorem degree_dvd_card_complement {L : Type} [Group L] [Fintype L] (H E : Subgr
   have hηB : η ∈ B := by
     by_contra hnot
     apply hne
-    rw [hind, blocksInnerProduct_sum_left]
+    rw [hind, Wreathed.blocksInnerProduct_finset_sum_left]
     apply Finset.sum_eq_zero
     intro χ hχ
-    rw [CFSG.DirectProduct.blocksInnerProduct_of_mem (hBirr χ hχ) hη]
+    rw [SmallDefect.blocksInnerProduct_irr (hBirr χ hχ) hη]
     simp [show χ ≠ η from fun h => hnot (h ▸ hχ)]
   have hlam1 : lam 1 = 1 := isIrreducibleCharacterOnGroup_degree_eq_one_of_commutative
     (isIrreducibleCharacterOnGroup_of_mem_blocksIrr hlam)
@@ -133,7 +127,7 @@ theorem index_two_SL2_times_odd_abelian_by_abelian_group_has_no_four_characteris
       ring
   refine ⟨hpart1, hpart2, fun χ hχ n hn => ?_⟩
   obtain ⟨θ, hθ, η, hη, r, hr, hχ1⟩ := hpart2 χ hχ
-  obtain ⟨t, -, hθt⟩ := CFSG.Wreathed.CentralSL2.blocksIrr_one_eq_natCast hθ
+  obtain ⟨t, -, hθt⟩ := Walter.Ward.exists_deg hθ
   obtain ⟨k, hηk, hkA⟩ := hpart1 η hη
   have hnrtk : n = r * t * k := by
     have h : ((n : ℕ) : ℂ) = ((r * t * k : ℕ) : ℂ) := by

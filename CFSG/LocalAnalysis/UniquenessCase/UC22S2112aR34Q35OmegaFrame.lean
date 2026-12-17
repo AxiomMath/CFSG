@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35OmegaBlock
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IBInv
 
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IBProj
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -47,37 +48,6 @@ theorem isPGroup_frameSignGroup (fr : Sec4IFrame Q) : IsPGroup 2 (frameSignGroup
     apply Subtype.ext
     simpa only [Subgroup.coe_pow, Subgroup.coe_one, pow_one] using hg2⟩
 
-private theorem sec4ISgn_eq_neg_one_of_ne_zero {u : ZMod 2} (hu : u ≠ 0) :
-    sec4ISgn u = -1 := by
-  revert u
-  decide
-
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem mem_commSp_sec4IT_iff (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) (v : V) :
-    v ∈ commSp (sec4IT fr s) ↔ ∀ i, s i = 0 → fr.b.repr v i = 0 := by
-  rw [mem_commSp_iff (sec4IT_mul_self fr s)]
-  constructor
-  · intro hv i hi
-    have h := congrArg (fun w => fr.b.repr w i) hv
-    simp only [map_neg] at h
-    rw [sec4IT_repr] at h
-    rw [hi, sec4ISgn_zero] at h
-    have hx : fr.b.repr v i = -fr.b.repr v i := by simpa using h
-    have h2 : (2 : ZMod 3) * fr.b.repr v i = 0 := by
-      rw [two_mul]
-      exact eq_neg_iff_add_eq_zero.mp hx
-    exact (mul_eq_zero.mp h2).resolve_left (by decide)
-  · intro hv
-    apply fr.b.ext_elem
-    intro i
-    rw [sec4IT_repr, map_neg]
-    by_cases hi : s i = 0
-    · have hx : (fr.b.repr v) i = 0 := hv i hi
-      rw [hi, sec4ISgn_zero, Units.val_one, one_mul]
-      rw [Finsupp.neg_apply, hx, neg_zero]
-    · rw [sec4ISgn_eq_neg_one_of_ne_zero hi]
-      simp
-
 omit [FiniteDimensional (ZMod 3) V] in
 theorem commSp_sec4IT (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) :
     commSp (sec4IT fr s) = Submodule.span (ZMod 3) (fr.b '' {i | s i ≠ 0}) := by
@@ -87,11 +57,11 @@ theorem commSp_sec4IT (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) :
     intro i hi
     by_contra hsi
     have h0 : fr.b.repr v i = 0 :=
-      (mem_commSp_sec4IT_iff fr s v).mp hv i (not_not.mp hsi)
+      (OddStandard.SmallF3.Omega.sec4IT_mem_commSp_iff fr s v).mp hv i (not_not.mp hsi)
     exact (Finsupp.mem_support_iff.mp (by simpa using hi)) h0
   · rw [Submodule.span_le]
     rintro _ ⟨i, hi, rfl⟩
-    exact (mem_commSp_sec4IT_iff fr s (fr.b i)).mpr fun j hj => by
+    exact (OddStandard.SmallF3.Omega.sec4IT_mem_commSp_iff fr s (fr.b i)).mpr fun j hj => by
       rw [Module.Basis.repr_self, Finsupp.single_apply]
       split_ifs with hji
       · exact absurd (show s i = 0 from hji.symm ▸ hj) hi
@@ -104,7 +74,7 @@ private theorem mem_fixSp_sec4IT_iff (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) 
   constructor
   · intro hv i hi
     have h := congrArg (fun w => fr.b.repr w i) hv
-    rw [sec4IT_repr, sec4ISgn_eq_neg_one_of_ne_zero hi] at h
+    rw [sec4IT_repr, OddStandard.SmallF3.Omega.sec4ISgn_eq_neg_one_of_ne_zero hi] at h
     have hx : fr.b.repr v i = -fr.b.repr v i := by simpa using h.symm
     have h2 : (2 : ZMod 3) * fr.b.repr v i = 0 := by
       rw [two_mul]
@@ -116,7 +86,7 @@ private theorem mem_fixSp_sec4IT_iff (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) 
     rw [sec4IT_repr]
     by_cases hi : s i = 0
     · rw [hi, sec4ISgn_zero, Units.val_one, one_mul]
-    · rw [sec4ISgn_eq_neg_one_of_ne_zero hi, hv i hi]
+    · rw [OddStandard.SmallF3.Omega.sec4ISgn_eq_neg_one_of_ne_zero hi, hv i hi]
       simp
 
 omit [FiniteDimensional (ZMod 3) V] in
@@ -169,7 +139,7 @@ omit [FiniteDimensional (ZMod 3) V] in
 private theorem repr_sub_sec4IT (fr : Sec4IFrame Q) (s : Fin 7 → ZMod 2) (x : V) (l : Fin 7) :
     fr.b.repr (x - (sec4IT fr s : V ≃ₗ[ZMod 3] V) x) l =
       (1 - ((sec4ISgn (s l) : (ZMod 3)ˣ) : ZMod 3)) * fr.b.repr x l := by
-  rw [map_sub, Finsupp.sub_apply, sec4IT_repr]
+  rw [map_sub, sub_apply, sec4IT_repr]
   ring
 
 private theorem zmod3_one_sub_neg_one (a : ZMod 3) :
@@ -193,7 +163,7 @@ private theorem frameSign_coord_eq (fr : Sec4IFrame Q) (w : V) (i : Fin 7) :
       (w - (sec4IT fr (Pi.single i 1 + Pi.single (i + 1) 1) :
         V ≃ₗ[ZMod 3] V) w) l,
     repr_sub_sec4IT fr (Pi.single i 1 + Pi.single (i + 1) 1) w l,
-    map_smul, Finsupp.smul_apply, Module.Basis.repr_self_apply, smul_eq_mul]
+    map_smul, smul_apply, Module.Basis.repr_self_apply, smul_eq_mul]
   by_cases hli : l = i
   · rw [hli]
     rw [sec4ISgn_add_single_eq_neg (a := i) (b := i + 1) h1 (Or.inl rfl),
@@ -291,9 +261,6 @@ private theorem zmod2_add_one_ne_zero_iff (x : ZMod 2) : x + 1 ≠ 0 ↔ x = 0 :
   decide
 
 private theorem neg_one_sq : (-1 : ℤˣ) ^ 2 = 1 := by
-  decide
-
-private theorem neg_one_cube : (-1 : ℤˣ) ^ 3 = -1 := by
   decide
 
 theorem exists_split_of_frameSignGroup_invariant

@@ -9,6 +9,8 @@ public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeNormalForm
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.Sporadic.Schreier.J4SFrattini
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -21,10 +23,10 @@ open CFSG.Open CFSG.QuasithinUnique Matrix CFSG.LieType.Chevalley CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.LieType.Ree.LargeReeInvolution CFSG.QuasithinUnique.Vol2Native.A312L
   CFSG.QuasithinUnique.Setup.X6
-open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (fam fuel comm_famL₂ fam_zero fam_mem_U
-  fam_mem_V0 fam_mem_V1 sylowV_zero_split sylowV_one_split center_V0_forced center_V1_forced
-  testsV0 testsV1 rad_le_parabolic parabolic_le_normalizer_rad isPGroup_rad perfectCore_parabolic
-  levi_hom generation_zero generation_one sylowV_zero_zero weylTwo_conj_fam)
+open CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4 (fam fuel comm_famL₂ fam_zero fam_mem_U fam_mem_V0
+  fam_mem_V1 sylowV_zero_split sylowV_one_split center_V0_forced center_V1_forced testsV0 testsV1
+  rad_le_parabolic isPGroup_rad perfectCore_parabolic levi_hom generation_zero generation_one
+  sylowV_zero_zero weylTwo_conj_fam)
 open scoped commutatorElement
 
 section F4
@@ -200,30 +202,14 @@ theorem pCoreOf_perfectCore_f4
     obtain ⟨g, hg, hk⟩ := (levi_hom ha hK ⟨0, by decide⟩ (M := rankOneGroupOne K a) h0eq
       (isSimpleGroup_rankOneGroupOne ha hK).2).1
     exact H13.NQCat.G2Rad.pCoreOf_perfectCore_eq (rad_le_parabolic _)
-      (parabolic_le_normalizer_rad _) (isPGroup_rad ha hK _)
+      (LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _) (isPGroup_rad ha hK _)
       ⟨generation_zero ha hK, ↥(rankOneGroupOne K a), inferInstance, g, inferInstance, hg, hk⟩
   · have : IsSimpleGroup ↥(rankOneGroupTwo K a) := (isSimpleGroup_rankOneGroupTwo ha hK).1
     obtain ⟨g, hg, hk⟩ := (levi_hom ha hK ⟨1, by decide⟩ (M := rankOneGroupTwo K a) h1eq
       (isSimpleGroup_rankOneGroupTwo ha hK).2).1
     exact H13.NQCat.G2Rad.pCoreOf_perfectCore_eq (rad_le_parabolic _)
-      (parabolic_le_normalizer_rad _) (isPGroup_rad ha hK _)
+      (LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _) (isPGroup_rad ha hK _)
       ⟨generation_one ha hK, ↥(rankOneGroupTwo K a), inferInstance, g, inferInstance, hg, hk⟩
-
-theorem rankOneGroupTwo_centralizes_centralZ
-    (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (c : K) :
-    rankOneGroupTwo K a ≤ Subgroup.centralizer {centralZ K a c} := by
-  rw [rankOneGroupTwo, Subgroup.closure_le]
-  have hcomm : ∀ {g x : ModGL F4.tag K}, g * x * g⁻¹ = x → g * x = x * g := fun {g x} h => by
-    calc g * x = g * x * g⁻¹ * g := by group
-      _ = x * g := by rw [h]
-  rintro g ((hg | ⟨v, rfl⟩) | rfl) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-  · exact commute_centralZ ha hK (reeFixedOrbitUnipotent_le _ hg) c
-  · have h := torusPair_conj_centralZ hK 1 v c
-    rw [Units.val_one, one_pow, one_mul, rankOneTorusPair_right] at h
-    exact hcomm h
-  · have h := weylTwo_conj_fam (m := a) (K := K) (n := 8) (n' := 8) (by decide +kernel) c
-    rw [show fam a K 8 c = centralZ K a c from sylowH_zero_eq_centralZ c] at h
-    exact hcomm h
 
 theorem perfectCore_P1_le_centralizer
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (c : K) :
@@ -234,7 +220,7 @@ theorem perfectCore_P1_le_centralizer
   obtain ⟨-, -, hsup, -⟩ := ree_structure (K := K) (a := a) ⟨1, by decide⟩
   obtain ⟨-, ⟨h1eq, -, -⟩⟩ := large_Ree_opposite_simple_blocks_generate_rank_one_model ha hK
   rw [← hsup, h1eq]
-  refine sup_le (fun v hv => ?_) (rankOneGroupTwo_centralizes_centralZ ha hK c)
+  refine sup_le (fun v hv => ?_) (LargeReeInvolution.rankOneGroupTwo_le_centralizer ha hK c)
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact commute_centralZ ha hK (reeFixedOrbitComplementUnipotent_le _ hv) c
 
@@ -247,13 +233,6 @@ theorem a1Hom_uSL_f4
       canonicalRep_one]
   rw [largeReeA1Hom_uSL, sylowA_eq, twoCoordG, h0, one_mul, inv_one, mul_one, stdTwoG_eq_xUnit,
     largeReeRhoHom_apply, largeReeSigma_pow hK]
-
-omit [Finite K] in
-theorem a1Hom_WSL_f4 :
-    largeReeA1Hom K a WSL = weylOne K := by
-  change largeReeA1Hom K a WSL =
-    canonicalRep (coxeterSystem F4.tag) K (F4.fixedOrbitElement ⟨0, by decide⟩)
-  rw [largeReeA1Hom_WSL, canonicalRep_F4_fixedOrbitElement_zero]
 
 theorem levi_proj_f4
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -275,7 +254,7 @@ theorem levi_proj_f4
     ⟨⟨_, x, rfl⟩, ⟨_, y, rfl⟩, fun h => hxy (largeReeA1Hom_injective (by
       rw [map_mul, map_mul]
       exact congrArg Subtype.val h))⟩
-  have hMperf := perfect_of_isSimpleGroup_nonabelian hnab
+  have hMperf := commutator_eq_of_simple hnab
   have hVM := inf_eq_bot_of_simple hMnorm hV2 hMperf
   obtain ⟨g, hg, hk⟩ := exists_levi_proj hVN hNV hVM hsup le_rfl hMperf (perfectCore_le _)
   have hpc := perfectCore_parabolic (K := K) (a := a) ⟨0, by decide⟩
@@ -345,7 +324,7 @@ theorem f4_action
     rw [e2]
     rfl
   · intro w
-    rw [hR, a1Hom_WSL_f4 (K := K) (a := a)]
+    rw [hR, RankThree.PartOne.SEITZRF.LeviRat.largeReeA1Hom_WSL_eq (K := K) (a := a)]
     have hneg : ∀ x : K, -x = x := by
       have : CharP K 2 := ‹CharP K F4.prime›
       exact fun x => CharTwo.neg_eq x

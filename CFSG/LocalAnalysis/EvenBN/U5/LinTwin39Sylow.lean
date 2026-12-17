@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.LinS2aBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.LinS2aTI
 public import CFSG.LocalAnalysis.EvenBN.U5.LinS2aZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -37,13 +39,13 @@ theorem lin_s39a1_card_Q (hl : d.LinCtx) :
   have hCN : C₂ ≤ normalizer (d.M₂ : Set G) := d.s39a1_centralizer_le_normalizer_M₂
   have hQY : Q ≤ Y := fun x hx => ⟨hDB hx.1.1, hx.1.2⟩
   have hYQ : Y ≤ normalizer (Q : Set G) := fun y hy =>
-    s39a1_cardQ_mem_normalizer_inf
-      (s39a1_cardQ_mem_normalizer_inf (hBD hy.1) (le_normalizer hy.2)) (hCN hy.2)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBD hy.1) (le_normalizer hy.2)) (hCN hy.2)
   have hTY : T ≤ normalizer (Y : Set G) := fun x hx =>
-    s39a1_cardQ_mem_normalizer_inf (hIB (hTI hx)) (le_normalizer (hTC hx))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hIB (hTI hx)) (le_normalizer (hTC hx))
   have hTQ : T ≤ normalizer (Q : Set G) := fun x hx =>
-    s39a1_cardQ_mem_normalizer_inf
-      (s39a1_cardQ_mem_normalizer_inf (hID (hTI hx)) (le_normalizer (hTC hx))) (hCN (hTC hx))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf
+      (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hID (hTI hx)) (le_normalizer (hTC hx))) (hCN (hTC hx))
   have hY2 : IsPGroup 2 Y := d.isPGroup_B₆_caseB.to_le inf_le_left
   have hTodd : Odd (Nat.card T) := Odd.of_dvd_nat d.odd_card_I (Subgroup.card_dvd_of_le hTI)
   have hfix : ∀ y ∈ Y, ∀ s ∈ T, y⁻¹ * (s * y * s⁻¹) ∈ Q := by
@@ -74,7 +76,7 @@ theorem lin_s39a1_card_Q (hl : d.LinCtx) :
       exact ⟨⟨d.A₃_le_P hx.1, centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hx.2⟩,
         centralizer_le (SetLike.coe_subset_coe.2 le_sup_right) hx.2⟩
     refine le_trans ?_ (hd.s39a1_centralizer_B₆_le hGMS hS hA)
-    exact fun x hx => ⟨hx.1.1, s39a1_cardQ_mem_centralizer_sup hx.1.2 hx.2⟩
+    exact fun x hx => ⟨hx.1.1, mem_centralizer_sup hx.1.2 hx.2⟩
   have hlift : ∀ y ∈ Y, ∃ c ∈ Y ⊓ centralizer (T : Set G), ∃ n ∈ Q, y = c * n :=
     fun y hy => s39a1_lift hQY hYQ hTY hTQ hY2 hTodd hy (hfix y hy)
   let φ : (Y ⊓ centralizer (T : Set G) : Subgroup G) × Q → Y := fun p =>

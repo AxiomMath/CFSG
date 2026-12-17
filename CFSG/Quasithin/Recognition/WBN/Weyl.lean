@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.Quasithin.Vol2.Ch5Sec1Hall
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -132,7 +134,7 @@ private theorem exists_conj_pair_of_isYAmalgamPair {C : Type} [Group C] [Finite 
   have h'' := IsYAmalgamPair.map φ h'
   have hU : (T.map e.toMonoidHom).map φ.toMonoidHom = U := by
     rw [hc]
-    exact CFSG.Quasithin.H13.Sec53F.Yam.map_symm_map (MulAut.conj c) U
+    exact OddStandard.Solomon75.map_symm_map_mulEquiv (MulAut.conj c) U
   rw [hU] at h''
   obtain ⟨hM1, hN1⟩ := (h''.2.2 ((M₁.map e.toMonoidHom).map φ.toMonoidHom)).2 (Or.inl rfl)
   obtain ⟨hM2, hN2⟩ := (h''.2.2 ((M₂.map e.toMonoidHom).map φ.toMonoidHom)).2 (Or.inr rfl)
@@ -145,7 +147,7 @@ private theorem exists_conj_pair_of_isYAmalgamPair {C : Type} [Group C] [Finite 
       M = X.map (MulAut.conj c).toMonoidHom := by
     intro M X hX
     rw [← hX]
-    exact (CFSG.Quasithin.H13.Sec53F.Yam.map_symm_map φ M).symm
+    exact (OddStandard.Solomon75.map_symm_map_mulEquiv φ M).symm
   refine ⟨c, hc, ?_⟩
   rcases hEqOr _ hM1 hN1 with a | a <;> rcases hEqOr _ hM2 hN2 with b | b
   · exact absurd (a.trans b.symm) hne
@@ -315,7 +317,7 @@ theorem InvertsByWeyl.of_torus_closure [Finite Y] {U H P₀ P₁ : Subgroup Y} {
   have hEodd : Odd (Nat.card E) := torus_odd_card hm hmE
   have hEU : E ⊓ U = ⊥ := by
     rw [inf_comm]
-    exact CFSG.Quasithin.H13.inf_eq_bot_of_odd_of_isPGroup hU hEodd
+    exact inf_eq_bot_of_two hU hEodd
   obtain ⟨x, hxU, hxconj⟩ := of_torus_exists_conj hU hUn hUH hH hE hEodd hEU
   have hw' : w ∈ (Subgroup.closure X).toSubmonoid := hw
   rw [Subgroup.closure_toSubmonoid] at hw'

@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3Rk1Four
 public import CFSG.GH74.Generic.BProg.B3.S3Rk1Orbit
 public import CFSG.GH74.Generic.BProg.B3.S3PumpFinal
 public import CFSG.GH74.Generic.S3.LyRank3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,12 +23,6 @@ namespace S3Rk1Main2
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mul_comm_of_commutator_eq_bot {X : Type} [Group X] {A B : Subgroup X} (h : ⁅A, B⁆ = ⊥) {a b : X}
-    (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a := by
-  have := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-  exact this
-
 theorem false_of_three_components (hG : Gen4 G) {y : G} {L₁ L₂ L₃ : Subgroup G}
     (h₁ : IsPCompIn 2 (centralizer ({y} : Set G)) L₁) (h₂ : IsPCompIn 2 (centralizer ({y} : Set G)) L₂)
     (h₃ : IsPCompIn 2 (centralizer ({y} : Set G)) L₃) (h12 : L₁ ≠ L₂) (h13 : L₁ ≠ L₃) (h23 : L₂ ≠ L₃) :
@@ -40,9 +35,9 @@ theorem false_of_three_components (hG : Gen4 G) {y : G} {L₁ L₂ L₃ : Subgro
     (A := PumpCalc.bar y L₁) (B := PumpCalc.bar y L₂) (J := PumpCalc.bar y L₃)
     (FalseCtxS45Comp.isComponent_bar h₁).1 (FalseCtxS45Comp.isComponent_bar h₂).1
     (FalseCtxS45Comp.isComponent_bar h₃).1
-    (fun a ha b hb => mul_comm_of_commutator_eq_bot c12 ha hb)
-    (fun a ha b hb => mul_comm_of_commutator_eq_bot c13 ha hb)
-    (fun a ha b hb => mul_comm_of_commutator_eq_bot c23 ha hb) hY
+    (fun a ha b hb => comm_of_commutator_eq_bot c12 ha hb)
+    (fun a ha b hb => comm_of_commutator_eq_bot c13 ha hb)
+    (fun a ha b hb => comm_of_commutator_eq_bot c23 ha hb) hY
 
 theorem prop312a_aux {x a : G} {K A D J : Subgroup G} (h306 : Prop306aBarAt x K A) (hc : Ctx21 G x K A a D J)
     (h3 : QShape3 (↥K ⧸ pPrimeCore 2 ↥K)) (hC : pRank 2 ↥(CxK x K) ≤ 1) :
@@ -156,14 +151,14 @@ theorem prop312a_aux {x a : G} {K A D J : Subgroup G} (h306 : Prop306aBarAt x K 
       have h1 := hb₀cSecH'
       rwa [← h] at h1
     have hzC : z ∈ centralizer ({y} : Set G) :=
-      Subgroup.mem_centralizer_singleton_iff.2 (S3Rk1Four.comm_of_isElementaryAbelian hEel z hzE y hyE)
+      Subgroup.mem_centralizer_singleton_iff.2 (Thm1.comm_of_isElementaryAbelian' hEel z hzE y hyE)
     have hzN : z ∈ normalizer ((K ⊓ centralizer ({y} : Set G) : Subgroup G) : Set G) :=
       Subgroup.le_normalizer (Subgroup.mem_inf.2 ⟨hEK hzE, hzC⟩)
     have hxN : x ∈ normalizer ((Ly K y : Subgroup G) : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun k hk =>
         Subgroup.mem_centralizer_singleton_iff.1 (hKC (hLK hk)))
     have hb₀N : z * x ∈ normalizer ((Ly K y : Subgroup G) : Set G) :=
-      (normalizer ((Ly K y : Subgroup G) : Set G)).mul_mem (S3Pump305.mem_normalizer_pLayerOf hzN) hxN
+      (normalizer ((Ly K y : Subgroup G) : Set G)).mul_mem (S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer hzN) hxN
     have hb₀L : z * x ∈ centralizerSection (Ly K y) (pPrimeCoreOf 2 (Ly K y)) := by
       refine ⟨hb₀N, TwoThin.mem_normalizer_pPrimeCoreOf hb₀N, fun l hl => ?_⟩
       have h1 : ⁅l, z * x⁆ ∈ pPrimeCoreOf 2 H := hb₀H.2.2 l (hLH hl)
@@ -174,7 +169,7 @@ theorem prop312a_aux {x a : G} {K A D J : Subgroup G} (h306 : Prop306aBarAt x K 
           simp only [commutatorElement_def]; group
         rw [this]
         exact mul_mem hl hl'
-      exact S3Pump305.inf_pPrimeCoreOf_le hLH (Subgroup.mem_inf.2 ⟨h2, h1⟩)
+      exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hLH (Subgroup.mem_inf.2 ⟨h2, h1⟩)
     exact hbad (Setup30.omega_CTL hset hT (z * x) (hAT hb₀A) hb₀L hb₀sq)
   have hHJ : H ≠ J := by
     intro h
@@ -191,10 +186,5 @@ theorem prop312a_aux {x a : G} {K A D J : Subgroup G} (h306 : Prop306aBarAt x K 
   exact false_of_three_components hc.hyp.gen4 hH hH' hJ hHH' hHJ hH'J
 
 end S3Rk1Main2
-
-theorem prop312a_of_barAt {G : Type} [Group G] [Finite G] {x a : G} {K A D J : Subgroup G}
-    (h306 : Prop306aBarAt x K A) (hc : Ctx21 G x K A a D J) (h3 : QShape3 (↥K ⧸ pPrimeCore 2 ↥K))
-    (hC : pRank 2 ↥(CxK x K) ≤ 1) : ∀ g ∈ normalizer (A : Set G), g * x = x * g :=
-  S3Rk1Main2.prop312a_aux h306 hc h3 hC
 
 end CFSG.GH74.Generic.BProg.B3

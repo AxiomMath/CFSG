@@ -40,3 +40,10 @@ end E6Dep
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem ggTP_gS_fix_xs : ∀ i : Fin 5,
+    (E6Dep.gS i).mulVec (E6Dep.xs : E6Dep.Vec6) = E6Dep.xs := by decide +kernel
+
+end CFSG.StandardType

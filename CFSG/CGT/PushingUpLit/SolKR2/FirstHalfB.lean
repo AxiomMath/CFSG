@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.SolKR2.WeakF0Core
 public import CFSG.CGT.PushingUpLit.SolKR2.WeakSigAlg
 public import CFSG.CGT.PushingUpLit.SolKR2.Pair
 public import CFSG.CGT.PushingUpLit.SolKR2.TorusData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,11 +30,11 @@ variable {V : Subgroup G} {g α x : G} (D : Data31 V g α x) (hCen : BenderCente
 include D hCen hU
 
 theorem card_C : Nat.card ↥(conjSubgroup x V) = 16 := by
-  rw [card_conjSubgroup]
+  rw [Stroth80.natCard_conjSubgroup]
   exact D.card_eq_sixteen hCen hU
 
 theorem card_C₀ : Nat.card ↥(omegaOneSub (conjSubgroup x V)) = 4 := by
-  rw [omegaOneSub_conj D.core.comm x, card_conjSubgroup]
+  rw [omegaOneSub_conj D.core.comm x, Stroth80.natCard_conjSubgroup]
   exact D.card_omega_four hCen hU
 
 theorem card_dN_sixteen : Nat.card ↥(dN V x) = 16 := by
@@ -53,7 +57,7 @@ theorem C_le_normalizer_dN : conjSubgroup x V ≤ Subgroup.normalizer (dN V x : 
 
 theorem cent_N_of_not_mem {s n : G} (hs : s ∈ dS2 V x) (hsN : s ∉ dN V x) (hn : n ∈ dN V x)
     (hsn : s * n = n * s) : n ∈ omegaOneSub (conjSubgroup x V) := by
-  obtain ⟨n₁, hn₁, c, hc, rfl⟩ := exists_mul_of_mem_sup (C_le_normalizer_dN D hCen hU) hs
+  obtain ⟨n₁, hn₁, c, hc, rfl⟩ := exists_mul_of_sup (C_le_normalizer_dN D hCen hU) hs
   have hcC₀ : c ∉ omegaOneSub (conjSubgroup x V) := fun hc0 =>
     hsN ((dN V x).mul_mem hn₁
       ((show omegaOneSub (conjSubgroup x V) ≤ dN V x from le_sup_right) hc0))
@@ -67,7 +71,7 @@ theorem cent_N_of_not_mem {s n : G} (hs : s ∈ dS2 V x) (hsN : s ∉ dN V x) (h
 theorem mem_normalizer_dS2 {k : G} (hkN : k ∈ Subgroup.normalizer (dN V x : Set G))
     (hkC : k ∈ Subgroup.normalizer (conjSubgroup x V : Set G)) {s : G} (hs : s ∈ dS2 V x) :
     k * s * k⁻¹ ∈ dS2 V x := by
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup (C_le_normalizer_dN D hCen hU) hs
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup (C_le_normalizer_dN D hCen hU) hs
   have e : k * (n * c) * k⁻¹ = (k * n * k⁻¹) * (k * c * k⁻¹) := by group
   rw [e]
   exact (dS2 V x).mul_mem (dN_le_dS2 V x ((Subgroup.mem_normalizer_iff.mp hkN n).mp hn))
@@ -115,7 +119,7 @@ theorem mem_normalizer_dS {k : G} (hkN : k ∈ Subgroup.normalizer (dN V x : Set
     (card_dS2_sixtyfour D hCen hU) (card_C₀ D hCen hU) (dS_le_dS2 V g x) hSsq
     (by rw [inf_comm]; exact Inner.inf_dN_dS D hCen hU) (card_dS_sixteen D hCen hU)
     (fun s hs hsN n hn hsn => cent_N_of_not_mem D hCen hU hs hsN hn hsn) (dN_le_dS2 V x)
-    hE'S2 hE'c hE'2 (by rw [card_conjSubgroup]; exact card_dS_sixteen D hCen hU) hne
+    hE'S2 hE'c hE'2 (by rw [Stroth80.natCard_conjSubgroup]; exact card_dS_sixteen D hCen hU) hne
   have : k * s * k⁻¹ ∈ conjSubgroup k (dS V g x) := by
     rw [mem_conjSubgroup, show k⁻¹ * (k * s * k⁻¹) * k = s by group]
     exact hs
@@ -143,7 +147,7 @@ theorem eq_one_of_comm_mem {a k : G} (ha : a ∈ omegaOneSub (conjSubgroup g V))
     (hak : a * k * a⁻¹ * k⁻¹ ∈ dN V x) : a = 1 := by
   by_contra ha1
   obtain ⟨y, hy, hay⟩ := Inner.inner_mem_S D hCen hU ha
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup (C_le_normalizer_dN D hCen hU)
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup (C_le_normalizer_dN D hCen hU)
     (dS_le_dS2 V g x hy)
   have h1 : (n * c) * k * (n * c)⁻¹ * k⁻¹ ∈ dN V x := by
     have := hay k hkX
@@ -174,7 +178,7 @@ theorem eq_one_of_comm_mem {a k : G} (ha : a ∈ omegaOneSub (conjSubgroup g V))
 theorem exists_act_D {a : G} (ha : a ∈ omegaOneSub (conjSubgroup g V)) :
     ∃ d ∈ omegaOneSub V, ∀ u ∈ conjSubgroup x V, a * u * a⁻¹ = d * u * d⁻¹ := by
   obtain ⟨y, hy, hay⟩ := Inner.inner_mem_S D hCen hU ha
-  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup (C_le_normalizer_dN D hCen hU)
+  obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_sup (C_le_normalizer_dN D hCen hU)
     (dS_le_dS2 V g x hy)
   obtain ⟨d, hd, b, hb, rfl⟩ := (D.pairUC hCen hU).exists_mul hCen hU hn
   refine ⟨d, hd, fun u hu => ?_⟩
@@ -411,7 +415,7 @@ theorem dS_eq_sup {M B V : Subgroup G} {g α x : G} (hCen : BenderCenterInput)
       z * a = a * z := fun z hz a ha => (D.comm_C₀_A₀ hCen hU ha hz).symm
   have hC₀N : omegaOneSub (conjSubgroup x V) ≤
       Subgroup.normalizer (omegaOneSub (conjSubgroup g V) : Set G) :=
-    le_normalizer_of_comm hAcomm
+    shift_le_normalizer_of_comm hAcomm
   have hinf : omegaOneSub (conjSubgroup g V) ⊓ omegaOneSub (conjSubgroup x V) = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -428,7 +432,7 @@ theorem dS_eq_sup {M B V : Subgroup G} {g α x : G} (hCen : BenderCenterInput)
     exact D.card_omega_four hCen hU
   have hW16 : Nat.card ↥(omegaOneSub (conjSubgroup g V) ⊔ omegaOneSub (conjSubgroup x V)) =
       16 := by
-    have := card_sup_mul_card_inf_of_normalizes hC₀N
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hC₀N
     rw [hinf, Subgroup.card_bot, mul_one, hA₀card, card_C₀ D hCen hU] at this
     omega
   have hsurj : ∀ s ∈ dS V g x, ∃ a ∈ omegaOneSub (conjSubgroup g V),

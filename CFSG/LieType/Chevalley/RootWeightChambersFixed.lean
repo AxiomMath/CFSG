@@ -12,9 +12,6 @@ open scoped RealInnerProductSpace
 
 variable (t : TwistTag)
 
-theorem symmetrizedCartan_twist : t.tag.symmetrizedCartan = t.tag.cartan := by
-  cases t <;> exact Matrix.one_mul _
-
 theorem symmetrizer_twist (i : Fin t.tag.rank) : t.tag.symmetrizer i i = 1 := by
   cases t <;> exact Matrix.one_apply_eq i
 
@@ -38,7 +35,7 @@ theorem inner_single_perm
     (i : Fin t.tag.rank) :
     ⟪ofLattice (Pi.single (t.perm i) 1), x⟫ = ⟪ofLattice (Pi.single i 1), x⟫ := by
   have hρ := mem_twistFixedSpace_iff.1 hx
-  rw [inner_single_left, inner_single_left, symmetrizedCartan_twist,
+  rw [inner_single_left, inner_single_left, TwistTag.symmetrizedCartan_tag,
     ← Equiv.sum_comp t.perm (fun l => (t.tag.cartan (t.perm i) l : ℝ) * x l)]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [t.cartan_perm, hρ]
@@ -76,14 +73,14 @@ theorem inner_single_orbitSum
     (hj : j ∈ t.orbit a) : ⟪ofLattice (Pi.single j 1), ofLattice (t.orbitSum a)⟫ = 2 := by
   rw [ofLattice_orbitSum, inner_sum, Finset.sum_eq_single j]
   · rw [inner_single_left, Finset.sum_eq_single j]
-    · simp [symmetrizedCartan_twist, Tag.cartan_self]
+    · simp [TwistTag.symmetrizedCartan_tag, Tag.cartan_self]
     · intro k _ hk
       simp [hk]
     · intro h
       exact absurd (Finset.mem_univ j) h
   · intro k hk hkj
     rw [inner_single_left, Finset.sum_eq_single k]
-    · simp [symmetrizedCartan_twist, t.cartan_eq_zero_of_mem_orbit hj hk (Ne.symm hkj)]
+    · simp [TwistTag.symmetrizedCartan_tag, t.cartan_eq_zero_of_mem_orbit hj hk (Ne.symm hkj)]
     · intro l _ hl
       simp [hl]
     · intro h
@@ -139,7 +136,7 @@ theorem weylIsometry_wordProd_orbit
       rw [inner_sum]
       refine Finset.sum_eq_zero fun k hk => ?_
       have hkj : j ≠ k := fun h => hjL (h ▸ hk)
-      rw [inner_single_single, symmetrizedCartan_twist,
+      rw [inner_single_single, TwistTag.symmetrizedCartan_tag,
         t.cartan_eq_zero_of_mem_orbit hj (hLa k (List.mem_cons_of_mem _ (List.mem_toFinset.1 hk)))
           hkj, Int.cast_zero]
     rw [CoxeterSystem.wordProd_cons, map_mul, LinearIsometryEquiv.coe_mul, Function.comp_apply,
@@ -225,7 +222,7 @@ theorem heightVec_mem_twistFixedSpace
   refine Finset.sum_congr rfl fun l _ => ?_
   have hc := t.cartan_perm (t.perm.symm j) l
   rw [Equiv.apply_symm_apply] at hc
-  rw [symmetrizedCartan_twist, hc]
+  rw [TwistTag.symmetrizedCartan_tag, hc]
 
 theorem inner_orbitSum_heightVec_pos
     (a : Fin t.foldedTag.rank) :

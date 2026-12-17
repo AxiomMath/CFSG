@@ -15,21 +15,6 @@ section SylowConj
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_conj_mem_sylow (S : Sylow 2 G) {y : G} (hy : y * y = 1) :
-    ∃ g : G, g * y * g⁻¹ ∈ (S : Subgroup G) := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 ↥(zpowers y) := by
-    have h2 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hy)
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h1 | h1
-    · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h1]; rfl)
-    · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h1]; rfl)
-  obtain ⟨Q, hQ⟩ := hp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q S
-  refine ⟨g, ?_⟩
-  have hyQ : y ∈ (Q : Subgroup G) := hQ (Subgroup.mem_zpowers y)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  exact ⟨y, hyQ, by simp [MulAut.conj_apply]⟩
-
 end SylowConj
 
 section Thompson

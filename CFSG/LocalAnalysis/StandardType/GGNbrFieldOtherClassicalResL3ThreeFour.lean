@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212In
 public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCore
 public import CFSG.Open.StatedCenterThree
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_slHom_of_card_four
     (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤) (h3 : Nat.card ψ.ker ∣ 3) :
     ∃ φ : SpecialLinearGroup (Fin 3) K →* L', ∀ g, ψ (φ g) = proj 3 K g := by
   classical
-  have hZ0 := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := K) le_rfl
+  have hZ0 := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := K) le_rfl
   have hZ : Subgroup.center L' = ψ.ker := by
     refine le_antisymm (fun z hz => ?_) hker
     rw [MonoidHom.mem_ker]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A5S1327i
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -43,15 +46,6 @@ theorem isUniqueMaxOver_of_card_three {G : Type*} [Group G] [Finite G] {W T : Su
     rcases hdich K hTK.le hKW with h | h
     · exact absurd h hTK.ne'
     · exact h
-
-theorem lieModel_of_alternating_five {X : Type} [Group X]
-    (e : X ≃* alternatingGroup (Fin 5)) : LieModel X .PSL 2 2 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (Or.inl (by rw [hK]; norm_num))
-  exact Or.inl ⟨by decide, ⟨Nat.prime_two, by norm_num, by decide⟩, GaloisField 2 2,
-    inferInstance, inferInstance, hK, ⟨e.trans e5.symm⟩⟩
 
 namespace Setting
 
@@ -143,7 +137,7 @@ theorem exists_d_mem_M (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     S.lemma_13_2_4_two_b (S.thompsonJ_not_le_centralizer h5172 hH hHZ)
   have hjT : j ∈ T := thompsonJ_le_self T hjJ
   have hOR : pCoreOf 2 (S.H0 H) ≤ S.R1 := S.pCoreOf_H0_le_R1 hTH hjT hjN hj
-  have hOT : pCoreOf 2 (S.H0 H) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylI
+  have hOT : pCoreOf 2 (S.H0 H) ≤ T := F53Push.pCoreOf_le_of_sylow hsylI
   have hO2W : ∀ k ∈ oTwoUpper W, (∃ b : ℕ, k ^ 2 ^ b = 1) →
       k ∈ pCoreOf 2 (S.H0 H) := by
     have hle : oTwoUpper W ≤ (Zc.comap π).map (S.H0 H).subtype := by
@@ -285,7 +279,7 @@ theorem pCoreOf_L_le_centralizer_UH {H : Subgroup G} (hTH : T ≤ H)
   have hFc2 : (F u' * F d * (F u')⁻¹ * (F d)⁻¹) ^ 2 ^ b = 1 := by
     rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, ← map_pow, hcb, map_one]
   have hFc3 : (F u' * F d * (F u')⁻¹ * (F d)⁻¹) ^ 3 = 1 := by
-    refine perm3_cube_mul _ _ ?_ ?_
+    refine perm_three_mul_cube _ _ ?_ ?_
     · rw [conj_pow, hFd3]
       group
     · rw [inv_pow, hFd3, inv_one]
@@ -356,10 +350,10 @@ theorem false_of_T_inf_L_le (h432 : Stmt4_3_2) {H : Subgroup G}
     obtain ⟨φ, hφ, hker⟩ := S.a5
     have hker' : φ.ker = CFSG.pCore 2 ↥L := by
       rw [hker]
-    exact lieModel_of_alternating_five ((QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
+    exact OddStandard.Seitz77.lieModel_of_alt ((QuotientGroup.quotientMulEquivOfEq hker'.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ))
   have hOT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH)
   have hinf : pCoreOf 2 H ⊓ L = T ⊓ L :=
     le_antisymm (inf_le_inf_right L hOT) (le_inf hTL inf_le_right)
   have hsyl : IsSylowTwoOf (pCoreOf 2 H ⊓ L) L := hinf ▸ S.sylow_inf_L

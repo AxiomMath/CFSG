@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -44,19 +50,19 @@ theorem le_iSup_of_isKleinFour' {M V L₀ W' F : Subgroup G} (hF : IsKleinFour F
     exact hKF w hw hw1 (mul_mem ((mem_normalizer_iff.mp hzN l).mp (hK₀ w hw hw1 hl))
       (inv_mem (hK₀ w hw hw1 hl)))
   have hL₀Y : L₀ ≤ normalizer (Y : Set G) := fun l hl => by
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     simp only [hY, Subgroup.map_iSup]
     refine iSup_congr fun w => iSup_congr fun hw => iSup_congr fun hw1 => ?_
     rw [Subgroup.map_commutator, map_inf_eq _ _ _ (MulAut.conj l).injective,
-      map_conj_eq_of_mem_normalizer (hL₀X hl), map_conj_eq_self_of_mem hl,
-      map_conj_eq_of_mem_normalizer (mem_normalizer_centralizer_singleton
+      map_conj_eq_self (hL₀X hl), ggRCS_map_conj_eq_of_mem hl,
+      map_conj_eq_self (LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer
         ((mem_centralizer_iff.mp (hL₀F hl)) w hw).symm)]
   have hXT : ∀ g ∈ W', ⁅X, V.map (MulAut.conj g).toMonoidHom⁆ ≤ Y := by
     intro g hg
     set T := V.map (MulAut.conj g).toMonoidHom with hT
     have hTp : IsPGroup 2 T := hVp.map _
     have hFel : CFSG.Open.IsElemAbelian 2 F :=
-      ⟨@IsKleinFour.isMulCommutative F _ hF, fun x hx => sq_eq_one_of_isKleinFour hF hx⟩
+      ⟨@IsKleinFour.isMulCommutative F _ hF, fun x hx => kleinFour_sq hF hx⟩
     have hTX : T ≤ normalizer (X : Set G) := (hW'L₀ g hg).trans hL₀X
     have hFT : F ≤ centralizer (T : Set G) := fun x hx => mem_centralizer_iff.mpr
       fun y hy => ((mem_centralizer_iff.mp (hL₀F (hW'L₀ g hg hy))) x hx).symm
@@ -99,7 +105,7 @@ theorem le_iSup_of_isKleinFour' {M V L₀ W' F : Subgroup G} (hF : IsKleinFour F
       rw [e1]
       exact (mem_normalizer_iff.mp (hL₀Y (L₀.inv_mem (hSL hy))) _).mp (inv_mem py)
   set R := L₀ ⊔ ⁅X, L₀⁆ with hR
-  have hXR : X ≤ normalizer (R : Set G) := fun x hx => mem_normalizer_of_map_conj_le (by
+  have hXR : X ≤ normalizer (R : Set G) := fun x hx => mem_normalizer_of_map_le (by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [Subgroup.map_le_iff_le_comap]
@@ -107,8 +113,8 @@ theorem le_iSup_of_isKleinFour' {M V L₀ W' F : Subgroup G} (hF : IsKleinFour F
       show x * l * x⁻¹ ∈ R
       have e1 : x * l * x⁻¹ = ⁅x, l⁆ * l := by rw [commutatorElement_def]; group
       rw [e1]
-      exact mul_mem (mem_sup_right (commutator_mem_commutator hx hl)) (mem_sup_left hl)
-    · rw [map_conj_eq_of_mem_normalizer (le_normalizer_commutator X L₀ hx)]
+      exact mul_mem (Subgroup.mem_sup_right (commutator_mem_commutator hx hl)) (Subgroup.mem_sup_left hl)
+    · rw [map_conj_eq_self (Subgroup.normalizer_commutator_ge_left X L₀ hx)]
       exact le_sup_right)
   have hMR : M ≤ R := by
     refine hMres.trans ((closure_le _).mpr fun g hg => ?_)
@@ -152,21 +158,21 @@ theorem le_footeME_of_isKleinFour (h : FooteSec4 G L) {M : Subgroup G} (hM : IsF
   obtain ⟨-, hL₀gen⟩ := le_closure_conjugates hWp hWC hVp hV1 hVC
   have hW'L₀ : ∀ g ∈ C, V.map (MulAut.conj g).toMonoidHom ≤ L₀ := fun g hg => by
     rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hVp hy
+    obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hVp hy
     refine mem_oddResidualIn (C.mul_mem (C.mul_mem hg (hVC hy)) (C.inv_mem hg)) ⟨k, ?_⟩
     rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hk]
   have hK₀ : ∀ w ∈ W, w ≠ 1 → L₀ ≤ footeF L w := by
     intro w hw hw1
-    have hw2 : orderOf w = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hW hw) hw1
+    have hw2 : orderOf w = 2 := orderOf_eq_prime (kleinFour_sq hW hw) hw1
     rw [← (foote_lemma_4_5_i h hM hw2 (hWC hw)).1]
     refine (closure_le _).mpr fun g hg => subset_closure ⟨?_, hg.2⟩
     have hgC := hg.1
-    refine mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hgC).1, ?_⟩)
+    refine Subgroup.mem_sup_left (mem_inf.mpr ⟨(mem_inf.mp hgC).1, ?_⟩)
     exact centralizer_le (Set.singleton_subset_iff.mpr hw) (mem_inf.mp hgC).2
   have hKN : ∀ w ∈ W, w ≠ 1 →
       centralizer ({w} : Set G) ≤ normalizer (footeF L w : Set G) := by
     intro w hw hw1
-    have hw2 : orderOf w = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hW hw) hw1
+    have hw2 : orderOf w = 2 := orderOf_eq_prime (kleinFour_sq hW hw) hw1
     obtain ⟨-, -, hBmax, hBF⟩ := foote_lemma_4_5_i h hM hw2 (hWC hw)
     exact le_normalizer_of_mem_footeFamilyOf h.huniq hBmax.1 hBF
   have hFX : W ≤ normalizer ((oddCoreIn M : Subgroup G) : Set G) := fun x hx =>

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL4546Homocyclic
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseXL48Homocyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,21 +16,6 @@ open CFSG CFSG.Assembly
 section General
 
 variable {G : Type} [Group G]
-
-theorem mul_pow_mul_inv_pow_mem {H : Subgroup G} {w x : G} (hw : w ∈ H)
-    (hx : x ∈ Subgroup.normalizer (H : Set G)) : ∀ j : ℕ, (w * x) ^ j * (x ^ j)⁻¹ ∈ H := by
-  intro j
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have hc : x ^ j * w * (x ^ j)⁻¹ ∈ H :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hx j) w).mp hw
-    have e : (w * x) ^ (j + 1) * (x ^ (j + 1))⁻¹ =
-        ((w * x) ^ j * (x ^ j)⁻¹) * (x ^ j * w * (x ^ j)⁻¹) := by
-      rw [pow_succ, pow_succ, mul_inv_rev]
-      simp only [mul_assoc, inv_mul_cancel_left, mul_inv_cancel_left]
-    rw [e]
-    exact H.mul_mem ih hc
 
 end General
 
@@ -54,8 +43,8 @@ theorem GGL45Config.exists_moving_ct (hcfg : GGL45Config p B Bs x L D J X B₂ d
     Subgroup.le_normalizer_iff.mpr hconj ht.2
   have htB₁ : t ∈ Subgroup.normalizer
       ((Bs ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨ht.2, ggNormalizer_le_normalizer_centralizer X htX⟩
-  have htC := ggNormalizer_le_normalizer_centralizer _ htB₁
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨ht.2, normalizer_le_centralizer_normalizer X htX⟩
+  have htC := normalizer_le_centralizer_normalizer _ htB₁
   have hsetup := hcfg.2.2.2.2.2.2.1
   obtain ⟨c, hc, hcU⟩ :=
     exists_mul_mem_normalizer_of_maxPSubgroup htC hsetup.2.1 hsetup.1 hsetup.2.2.1
@@ -130,7 +119,7 @@ theorem ggL46_torus (hraw : GGRawInnFieldInput) (hcen : GGRawFieldCentralInput)
     (mem_powers_iff_mem_zpowers.mpr (hx'x ▸ Subgroup.mem_zpowers x'))
   have hxN : x ∈ Subgroup.normalizer (U₁ : Set G) := hcfg.le_normalizer_part hxU
   have hw' : (c * t) * x ^ j * (c * t)⁻¹ * (x ^ j)⁻¹ ∈ U₁ := by
-    have h := mul_pow_mul_inv_pow_mem hw₀ hxN j
+    have h := mul_pow_mul_inv_mem hw₀ hxN j
     rw [show (c * t) * x * (c * t)⁻¹ * x⁻¹ * x = (c * t) * x * (c * t)⁻¹ by group,
       conj_pow] at h
     exact h
@@ -190,7 +179,7 @@ theorem ggL46_omega (hraw : GGRawInnFieldInput) (hiso : GGRawInndiagIsoInput)
         Subgroup.normalizer (Subgroup.zpowers x : Set G) := fun b hb =>
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-        exact (Commute.zpow_left (mul_comm_of_isElemAbelian hcfg.isElemAbelian hcfg.x_mem hb.1)
+        exact (Commute.zpow_left (Open.IsElemAbelian.comm hcfg.isElemAbelian hcfg.x_mem hb.1)
           k).eq)
     have hb' : b ∈ ((Bs ⊓ Subgroup.centralizer (X : Set G) ⊔ Subgroup.zpowers x : Subgroup G) :
         Set G) := by

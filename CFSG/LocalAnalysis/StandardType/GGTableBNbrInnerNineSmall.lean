@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.KE.SuzukiPlane
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
 public import CFSG.RankThree.PartOne.KE.Basic
 public import CFSG.RankThree.PartOne.S8.Statements
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +23,7 @@ theorem card_lt_of_not_pow_dvd {G : Type*} [Group G] [Finite G] {p k : ℕ} (hp 
     (hG : ¬ p ^ k ∣ Nat.card G) {E : Subgroup G} (hE : IsElemAbelian p E) :
     Nat.card E < p ^ k := by
   have := Fact.mk hp
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hdvd : p ^ n ∣ Nat.card G := hn ▸ Subgroup.card_subgroup_dvd_card E
   rw [hn]
   by_contra h
@@ -70,16 +71,6 @@ theorem dvd_two_pow_pow_sub_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (m : �
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub h1, Nat.cast_pow, ZMod.pow_card_sub_one_eq_one h2,
     Nat.cast_one, sub_self]
 
-theorem baseChangeGL_mem_adjointGroup
-    {K K' : Type} [Field K] [Field K'] {τ : Tag} (f : K →+* K')
-    {g : ModGL τ K} (hg : g ∈ adjointGroup τ K) : baseChangeGL f g ∈ adjointGroup τ K' := by
-  have h1 : baseChangeGL f g ∈ (adjointGroup τ K).map (baseChangeGL f) := ⟨g, hg, rfl⟩
-  rw [map_baseChangeGL_adjointGroup] at h1
-  refine (Subgroup.closure_le _).mpr ?_ h1
-  rintro _ ⟨i, c, rfl | rfl⟩
-  · exact Subgroup.subset_closure ⟨i, f c, Or.inl rfl⟩
-  · exact Subgroup.subset_closure ⟨i, f c, Or.inr rfl⟩
-
 
 section G2
 
@@ -99,7 +90,7 @@ theorem card_lt_cube_G2_all [Finite K] [CharP K 2] {m : ℕ} (hK : Nat.card K = 
     exact dvd_two_pow_pow_sub_one hp hp2 m
   let ψ : adjointGroup .G2 K →* adjointGroup .G2 K' :=
     ((baseChangeGL f).comp (adjointGroup .G2 K).subtype).codRestrict _
-      fun g => baseChangeGL_mem_adjointGroup f g.2
+      fun g => LocalAnalysis.ComponentInitial.baseChangeGL_mem_adjointGroup f g.2
   have hψ : Function.Injective ψ := fun x y hxy =>
     Subtype.ext (baseChangeGL_injective f (congrArg Subtype.val hxy))
   have h1 := TableBExc.card_lt_cube_G2 hp hp2 hpK' (TableB.isElemAbelian_map hE ψ)
@@ -151,9 +142,9 @@ theorem largeEvenLabelAll_card_lt_G2der_ne_three
   have : Finite (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true)) :=
     Finite.of_equiv _ e.symm.toEquiv
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
-  have hI := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanG2)
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanG2)
     (LargeEvenChevH LargeEvenCartanG2 K true)
-  refine card_lt_of_subset_inn (center_eq_bot_of_mulEquiv e center_su3_eq_bot)
+  refine card_lt_of_subset_inn (GorensteinWalter.center_eq_bot_of_mulEquiv e center_su3_eq_bot)
     (fun A hA => card_lt_of_mulEquiv e (fun E hE => card_lt_of_not_pow_dvd hp ?_ hE) hA)
     (fun φ hφ => ?_) hX
   · rw [CFSG.LinearGroups.UnitaryThreeOverNine.card_statedSU card_F9]
@@ -190,10 +181,10 @@ theorem largeEvenLabelAll_card_lt_twF4der_ne_three {p : ℕ} {lab : LargeEvenLab
     Nat.finite_of_card_ne_zero fun h => by have := card_titsD_dvd; rw [h] at this; norm_num at this
   have : Finite (LargeEvenCenterQuot (LargeEvenTwF4H 0 K)) := Finite.of_equiv _ e.symm.toEquiv
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK2
-  have hI := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanF4)
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanF4)
     (LargeEvenTwF4H 0 K)
   refine card_lt_of_subset_inn
-    (center_eq_bot_of_mulEquiv e CFSG.Sporadic.Schreier.Tits.titsD_center)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e CFSG.Sporadic.Schreier.Tits.titsD_center)
     (fun A hA => card_lt_of_mulEquiv e (fun E hE => card_lt_of_not_pow_dvd hp
       (fun h => not_pow_three_dvd_tits hp hp2 hp3 (h.trans card_titsD_dvd)) hE) hA)
     (fun φ hφ => ?_) hX
@@ -280,8 +271,8 @@ theorem largeEvenLabelAll_card_lt_twB2_all {p : ℕ}
   refine ⟨K, i1, i2, hK, hq', fun X hXI hX => ?_⟩
   have : CharP K 2 := charP_two_of_card hK
   have hZ : Subgroup.center (LargeEvenSzGroup ((n - 1) / 2) K) = ⊥ := by
-    rw [largeEvenSzGroup_eq]
-    exact CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+    rw [Assembly.largeEvenSzGroup_eq_suzukiGroup]
+    exact Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   let e : LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K) ≃*
       LargeEvenSzGroup ((n - 1) / 2) K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
@@ -289,10 +280,10 @@ theorem largeEvenLabelAll_card_lt_twB2_all {p : ℕ}
   have : Finite (LargeEvenCenterQuot (LargeEvenSzGroup ((n - 1) / 2) K)) :=
     Finite.of_equiv _ e.symm.toEquiv
   have hH : LargeEvenSzGroup ((n - 1) / 2) K ≤ SpChain.antiSp K := by
-    rw [largeEvenSzGroup_eq]
+    rw [Assembly.largeEvenSzGroup_eq_suzukiGroup]
     exact SpChain.suzukiGroup_le_antiSp hK
   exact TableBExcSmallRest.card_lt_of_subset_inn
-    (TableBExcSmallRest.center_eq_bot_of_mulEquiv e hZ)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e hZ)
     (fun A hA => TableBExcSmallRest.card_lt_of_mulEquiv e (fun E hE =>
       (card_le_sq_of_le_antiSp hH hp hp2 hE).trans_lt
         (Nat.pow_lt_pow_right hp.one_lt (by norm_num))) hA) hXI hX
@@ -346,7 +337,7 @@ theorem largeEvenLabelAll_card_lt_triD4_of {p : ℕ} {lab : LargeEvenLabel} (hp 
       exact (TableBExcSmallRest.card_le_sq_D4_split hn K hK σ hσ hp hp5 hd hE).trans_lt
         (Nat.pow_lt_pow_right hp.one_lt (by norm_num))
   refine TableBExcSmallRest.card_lt_of_subset_inn
-    (TableBExcSmallRest.center_eq_bot_of_mulEquiv e hZC)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e hZC)
     (fun A hA => TableBExcSmallRest.card_lt_of_mulEquiv e hbound hA) (fun φ hφ => ?_) hX
   obtain ⟨r, hr⟩ := hI (hXI hφ)
   exact ⟨r, hr⟩

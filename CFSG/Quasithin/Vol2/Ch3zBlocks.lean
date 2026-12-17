@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3zCoreMod2
 public import CFSG.Quasithin.Background.B69SolvStruct
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -175,25 +176,6 @@ theorem natBlockData_of_binaryNatural {H : Subgroup (MulAut V)} {U : Subgroup V}
     rw [key, ← hm, quotTopBotEquiv_mk, quotTopBotEquiv_mk]
     rfl
 
-theorem zpowers_allOnes_inf_core_eq_bot {n : ℕ} (hn : Odd n) :
-    Subgroup.zpowers (allOnes n) ⊓ coreMod n = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hx1, hx2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx1
-  have h1 : ∀ i : Fin n, Multiplicative.toAdd (allOnes n ^ j) i = (j : ZMod 2) := by
-    intro i
-    simp [allOnes, toAdd_zpow]
-  have hx2' : allOnes n ^ j ∈ coreMod n := hx2
-  rw [mem_coreMod] at hx2'
-  simp only [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hx2'
-  have hn1 : (n : ZMod 2) = 1 := hn.natCast_zmod_two
-  rw [hn1, one_mul] at hx2'
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [h1 i, hx2']
-  rfl
-
 @[expose] noncomputable def coreQuotEquiv {n : ℕ} (hn : Odd n) :
     (↥(coreMod n) ⧸ (Subgroup.zpowers (allOnes n) ⊓ coreMod n).subgroupOf (coreMod n)) ≃*
       ↥(coreMod n) :=
@@ -302,18 +284,6 @@ theorem isSymCore_of_realizes {H : Subgroup (MulAut V)} {U : Subgroup V} {k : �
   obtain ⟨θ, β, -, h1, h2, h3⟩ := isSymCore_of_realizes' h
   exact ⟨θ, β, h1, h2, h3⟩
 
-theorem pow_val_add {A : Type*} [CommGroup A] (g : A) (hg : g * g = 1) (a b : ZMod 2) :
-    g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  fin_cases a <;> fin_cases b
-  · show g ^ 0 = g ^ 0 * g ^ 0
-    simp
-  · show g ^ 1 = g ^ 0 * g ^ 1
-    simp
-  · show g ^ 1 = g ^ 1 * g ^ 0
-    simp
-  · show g ^ 0 = g ^ 1 * g ^ 1
-    simp [hg]
-
 @[expose] noncomputable def evalHom {A : Type*} [CommGroup A] {n : ℕ} (f : Fin n → A)
     (hf : ∀ i, f i * f i = 1) : PermMod n →* A where
   toFun x := ∏ i, f i ^ (Multiplicative.toAdd x i).val
@@ -322,7 +292,7 @@ theorem pow_val_add {A : Type*} [CommGroup A] (g : A) (hg : g * g = 1) (a b : ZM
     rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i _ => ?_
     simp only [toAdd_mul, Pi.add_apply]
-    exact pow_val_add (f i) (hf i) _ _
+    exact CGT.PushingUpLit.SYMB.Split5.pow_val_add (f i) (hf i) _ _
 
 theorem evalHom_apply {A : Type*} [CommGroup A] {n : ℕ} (f : Fin n → A) (hf : ∀ i, f i * f i = 1)
     (x : PermMod n) : evalHom f hf x = ∏ i, f i ^ (Multiplicative.toAdd x i).val := rfl
@@ -450,13 +420,6 @@ theorem isSymCore_three_of_klein {U : Subgroup V} {H : Subgroup (MulAut V)}
       intro v hv
       rw [Subgroup.mem_bot]
       exact h v hv
-
-theorem sl2_eq_one_of_mulVec {K : Type} [Field K] (γ : Matrix.SpecialLinearGroup (Fin 2) K)
-    (h : ∀ w : Fin 2 → K, (γ : Matrix (Fin 2) (Fin 2) K).mulVec w = w) : γ = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simp at this
-  rw [this, Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply, Pi.single_apply]
 
 theorem isSymCore_three_of_natBlock {H : Subgroup (MulAut V)} {U : Subgroup V}
     (hV : ∀ v : V, v ^ 2 = 1) (hUinv : ∀ h ∈ H, ∀ u ∈ U, h u ∈ U)

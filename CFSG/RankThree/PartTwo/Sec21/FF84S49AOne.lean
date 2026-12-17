@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S49AInv
 public import CFSG.RankThree.PartTwo.Sec21.FF84S47Model
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3M0
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF84S47Model
 
 public section
 
@@ -12,8 +15,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 open CFSG.RankThree.PartTwo.Sec21.FF84.S3 (P8 A8s card_inf_of_cycleType3 cycleType_c M0_card_cen)
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B K : Subgroup G} {b₁ b₂ : G}
-
-private theorem cc_eq_formPerm' : cc = (List.formPerm [0, 1, 2] : P8) := by decide +kernel
 
 theorem A49_card_cen_b₁ (hA : A8Model L)
     (h : FF84Post b L B K b₁ b₂) : Nat.card ↥(L ⊓ Cen b₁) = 180 := by
@@ -63,7 +64,7 @@ theorem A49_K_equiv_A5 (hA : A8Model L)
   obtain ⟨-, hKmod, -, -, -⟩ := h.sec.hK
   obtain ⟨e5⟩ := CFSG.ComponentClassification.RankTwoClassical.nonempty_equiv_a5_of_psl hKmod
   have h2 : Nat.card (↥K ⧸ Subgroup.center ↥K) = 60 := by
-    rw [Nat.card_congr e5.toEquiv, card_alt5]
+    rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five]
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K)
   have hle := A49_card_K_le hA h
   have hpos : 0 < Nat.card (Subgroup.center ↥K) := Nat.card_pos

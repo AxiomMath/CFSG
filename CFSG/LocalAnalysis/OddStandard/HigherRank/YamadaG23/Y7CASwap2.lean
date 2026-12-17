@@ -48,7 +48,7 @@ theorem y7c_swap_quot_equiv (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent 
     (hJK : J ≤ K ⊔ conjSub t K) (hne : conjSub t K ≠ K) :
     Nonempty (↥K ⧸ Subgroup.center ↥K ≃* Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) := by
   have hcomm : ∀ a ∈ K, ∀ b ∈ conjSub t K, a * b = b * a :=
-    y7c_comm_of_components hK (y7c_isComponent_conjSub hK t) hne.symm
+    RankThree.GF2n.Stroth80.comm_of_ne_component hK (y7c_isComponent_conjSub hK t) hne.symm
   let ψ : ↥K →* ↥J := (y7cPhi t K hcomm).codRestrict J
     (fun k => y7c_phi_mem_J c hK hcomm k)
   have hψ : Function.Surjective ψ := by
@@ -88,7 +88,7 @@ theorem y7c_swap_center_card (c : K7Abs ρ t J Q P M6 M7) (hK : CFSG.IsComponent
   have hperf : Group.IsPerfect ↥K := hK.1.1
   obtain ⟨e⟩ := y7c_swap_quot_equiv c hK hJK hne
   exact dvd_trans
-    (CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess
+    (AGLEmbedding.KlingenSpFour.card_center_dvd_griess
       (S := Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) hperf e) hSM
 
 end CFSG.OddStandard.HigherRank.YamadaG23

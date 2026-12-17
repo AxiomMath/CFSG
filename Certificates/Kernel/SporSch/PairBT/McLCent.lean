@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporSch.ChainSProof
 public import CFSG.Certificates.Kernel.SporSch.ChainKCount
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.SporSch.Pair.McLCheck
 
 public section
 
@@ -134,8 +135,6 @@ theorem mcl_base_nodup : CFSG.Sporadic.Schreier.PairMcL.baseArr.toList.Nodup := 
 
 theorem ordH0 : Nat.beq (ordK McLCentC.LR 3) 40320 = true := by quickRfl
 
-theorem ordK0 : Nat.beq (ordK PMcL.LR 5) 898128000 = true := by quickRfl
-
 theorem c0 : canonK 275 9 (mask 9) (275 * 9) (McLCentC.S 0) = true := by quickRfl
 
 theorem c1 : canonK 275 9 (mask 9) (275 * 9) (McLCentC.S 1) = true := by quickRfl
@@ -164,7 +163,7 @@ theorem ncard_le {gA gB : Equiv.Perm (Fin 275)}
     exact Nat.eq_of_beq_eq_true ordH0
   have hK : Nat.card (gen2 gA gB) = 898128000 := by
     rw [chainS_card_proved mclChainS hA hB mcl_base_nodup]
-    exact Nat.eq_of_beq_eq_true ordK0
+    exact Nat.eq_of_beq_eq_true McLSylChk.ord0
   have hcomm : ∀ {h : Equiv.Perm (Fin 275)} {X : Nat}, imageList h = (unpack 275 9 X).toList →
       Nat.beq (pcomp 275 9 (mask 9) (PMcL.S 0) X) (pcomp 275 9 (mask 9) X (PMcL.S 0)) = true →
       h ∈ Subgroup.centralizer ({gA} : Set (Equiv.Perm (Fin 275))) := fun hX e => by

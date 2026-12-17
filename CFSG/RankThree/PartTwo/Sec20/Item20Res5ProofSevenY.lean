@@ -5,6 +5,12 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res3ProofComm
 import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res4ProofSevenCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LieType.BorelTits.Basic_2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -41,14 +47,14 @@ theorem wc_conj {c : G}
     have : (Subgroup.zpowers c).map (MulAut.conj (a⁻¹ * g * a)).toMonoidHom =
         (((Subgroup.zpowers c).map (MulAut.conj a).toMonoidHom).map
           (MulAut.conj g).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom := by
-      rw [map_conj_map_conj, map_conj_map_conj, mul_assoc]
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_assoc]
     rw [this, ← hza]
     exact Subgroup.map_mono hgR
   have h1 := hwc _ hR' hcR' _ hle
   calc (Subgroup.zpowers (a * c * a⁻¹)).map (MulAut.conj g).toMonoidHom
       = ((Subgroup.zpowers c).map (MulAut.conj (a⁻¹ * g * a)).toMonoidHom).map
           (MulAut.conj a).toMonoidHom := by
-        rw [hza, map_conj_map_conj, map_conj_map_conj]
+        rw [hza, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
         congr 3
         group
     _ = Subgroup.zpowers (a * c * a⁻¹) := by rw [h1, hza]
@@ -93,16 +99,16 @@ theorem mem_normalClosureIn_of_pRank_le_one {D : Subgroup G} (hD : CFSG.Open.pRa
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc, pow_one])
   have ha3 : IsPGroup 3 (Subgroup.zpowers a) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
-  obtain ⟨P₁, hP₁, hcP₁⟩ := Sec20.exists_isSylowOf_le hc3 (Subgroup.zpowers_le.mpr hcD)
-  obtain ⟨P₂, hP₂, haP₂⟩ := Sec20.exists_isSylowOf_le ha3 (Subgroup.zpowers_le.mpr haD)
-  obtain ⟨k, hkD, rfl⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hP₁ hP₂
+  obtain ⟨P₁, hP₁, hcP₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hc3 (Subgroup.zpowers_le.mpr hcD)
+  obtain ⟨P₂, hP₂, haP₂⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le ha3 (Subgroup.zpowers_le.mpr haD)
+  obtain ⟨k, hkD, rfl⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hP₁ hP₂
   have hkc : k * c * k⁻¹ ∈ P₁.map (MulAut.conj k).toMonoidHom :=
     ⟨c, hcP₁ (Subgroup.mem_zpowers c), rfl⟩
   have haP : a ∈ P₁.map (MulAut.conj k).toMonoidHom := haP₂ (Subgroup.mem_zpowers a)
   have hcyc : IsCyclic ↥(P₁.map (MulAut.conj k).toMonoidHom) := by
     obtain ⟨Q, hQ⟩ := hP₂
     rw [← hQ]
-    have := Sec16.Proof1622.isCyclic_of_open_pRank_le_one hD Q
+    have := LocalAnalysis.RankThreeUC.isCyclic_sylow_three_of_pRank_le_one hD Q
     exact isCyclic_of_surjective
       ((Q : Subgroup ↥D).equivMapOfInjective D.subtype D.subtype_injective).toMonoidHom
       (MulEquiv.surjective _)
@@ -185,14 +191,14 @@ theorem fTwenty_ne_bot_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     le_normalizer_normalClosureIn_of_pRank hrank ⟨hcK, hcN⟩ hc hTD
   have hTZ : T ≤ Subgroup.normalizer (Z : Set G) :=
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_fourChar T 0)
-  have hTE : T ≤ Subgroup.normalizer (E : Set G) := Res3.le_normalizer_commutator hTZ hTI
+  have hTE : T ≤ Subgroup.normalizer (E : Set G) := LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hTZ hTI
   set Q := CFSG.Open.pCoreOf 2 (K ⊔ T) with hQdef
   have hXM : K ⊔ T ≤ M := sup_le hKM hTM
   have hZQ : Z ≤ Q := fun z hz => (mem_center_pCoreOf_of_mem_zTwenty_core hT hz).1
   have hIK : I ≤ K := (normalClosureIn_le (show c ∈ K ⊓ N from ⟨hcK, hcN⟩)).trans inf_le_left
   have hEQ : E ≤ Q := Res3.commutator_le_of_le_of_le_normalizer hZQ
     ((hIK.trans le_sup_left).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
-  have hQT : Q ≤ T := pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right hXM)
+  have hQT : Q ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right hXM)
   have hET : E ≤ T := hEQ.trans hQT
   have hnil : Group.IsNilpotent ↥T := hT2.isNilpotent
   have hnorm : (E.subgroupOf T).Normal :=
@@ -231,7 +237,7 @@ theorem fTwenty_ne_bot_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hyE : ((y : ↥T) : G) ∈ E := (Subgroup.mem_subgroupOf.mp y.2.1)
   have hyZ : ((y : ↥T) : G) ∈ Z := by
     refine ⟨(y : ↥T), ?_, rfl⟩
-    rw [SetLike.mem_coe, Sec20.mem_omegaOneCenter_top_iff]
+    rw [SetLike.mem_coe, Sec18.Item181ThreeProof.mem_omegaOneCenter_top_iff]
     refine ⟨y.2.2, Subtype.ext ?_⟩
     simpa using hy2
   intro hF

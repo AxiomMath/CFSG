@@ -12,7 +12,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem pow_eq_one_of_mem_cycleFactorsFinset {σ c : Perm α} {p : ℕ} (hσ : σ ^ p = 1)
     (hc : c ∈ σ.cycleFactorsFinset) : c ^ p = 1 := by
-  obtain ⟨a, ha⟩ := (mem_cycleFactorsFinset_iff.1 hc).1.nonempty_support
+  obtain ⟨a, ha⟩ := (mem_cycleFactorsFinset_iff.1 hc).1.nonempty_supportFinset
   rw [cycle_is_cycleOf ha hc]
   exact orderOf_dvd_iff_pow_eq_one.1
     ((orderOf_cycleOf_dvd_orderOf σ a).trans (orderOf_dvd_of_pow_eq_one hσ))
@@ -24,17 +24,17 @@ theorem mul_mul_inv_mem_cycleFactorsFinset {σ g c : Perm α} (hg : Commute g σ
   rwa [e] at h
 
 theorem apply_mem_support_of_commute {σ g : Perm α} (hg : Commute g σ) {u : α}
-    (hu : u ∈ σ.support) : g u ∈ σ.support := by
-  rw [mem_support] at hu ⊢
+    (hu : u ∈ σ.supportFinset) : g u ∈ σ.supportFinset := by
+  rw [mem_supportFinset_iff] at hu ⊢
   intro h
   apply hu
   have h1 : g (σ u) = σ (g u) := congrArg (fun f : Perm α => f u) hg.eq
   apply g.injective
   rw [h1, h]
 
-theorem exists_pow_apply_eq_of_commute {σ g : Perm α} {u : α} (hu : u ∈ σ.support)
+theorem exists_pow_apply_eq_of_commute {σ g : Perm α} {u : α} (hu : u ∈ σ.supportFinset)
     (hg : Commute g (σ.cycleOf u)) : ∃ j : ℕ, g u = ((σ.cycleOf u) ^ j) u := by
-  have hu' : σ u ≠ u := mem_support.1 hu
+  have hu' : σ u ≠ u := mem_supportFinset_iff.1 hu
   have hcyc : (σ.cycleOf u).IsCycle := isCycle_cycleOf σ hu'
   have hcu : σ.cycleOf u u ≠ u := by rwa [cycleOf_apply_self]
   have hgu : σ.cycleOf u (g u) ≠ g u := by
@@ -48,7 +48,7 @@ theorem exists_pow_apply_eq_of_commute {σ g : Perm α} {u : α} (hu : u ∈ σ.
 
 theorem apply_comm_of_mem_support {σ g g' : Perm α}
     (hg : ∀ c ∈ σ.cycleFactorsFinset, Commute g c) (hg' : ∀ c ∈ σ.cycleFactorsFinset, Commute g' c)
-    {u : α} (hu : u ∈ σ.support) : g (g' u) = g' (g u) := by
+    {u : α} (hu : u ∈ σ.supportFinset) : g (g' u) = g' (g u) := by
   have hc : σ.cycleOf u ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.2 hu
   obtain ⟨j, hj⟩ := exists_pow_apply_eq_of_commute hu (hg _ hc)
   obtain ⟨j', hj'⟩ := exists_pow_apply_eq_of_commute hu (hg' _ hc)
@@ -67,10 +67,10 @@ theorem apply_comm_of_mem_support {σ g g' : Perm α}
 
 theorem commutator_apply_of_mem_support {σ g g' : Perm α} (hgσ : Commute g σ)
     (hg'σ : Commute g' σ) (hg : ∀ c ∈ σ.cycleFactorsFinset, Commute g c)
-    (hg' : ∀ c ∈ σ.cycleFactorsFinset, Commute g' c) {u : α} (hu : u ∈ σ.support) :
+    (hg' : ∀ c ∈ σ.cycleFactorsFinset, Commute g' c) {u : α} (hu : u ∈ σ.supportFinset) :
     (g * g' * g⁻¹ * g'⁻¹) u = u := by
-  have h1 : g'⁻¹ u ∈ σ.support := apply_mem_support_of_commute hg'σ.inv_left hu
-  have h2 : g⁻¹ (g'⁻¹ u) ∈ σ.support := apply_mem_support_of_commute hgσ.inv_left h1
+  have h1 : g'⁻¹ u ∈ σ.supportFinset := apply_mem_support_of_commute hg'σ.inv_left hu
+  have h2 : g⁻¹ (g'⁻¹ u) ∈ σ.supportFinset := apply_mem_support_of_commute hgσ.inv_left h1
   have h3 := apply_comm_of_mem_support hg hg' h2
   have e : (g * g' * g⁻¹ * g'⁻¹) u = g (g' (g⁻¹ (g'⁻¹ u))) := rfl
   rw [e, h3]
@@ -143,11 +143,11 @@ theorem mem_range_ofSubtype_compl_iff (T : Finset α) (k : alternatingGroup α) 
   constructor
   · intro h u hu
     by_contra hne
-    exact (Finset.mem_compl.1 (h (mem_support.2 hne))) hu
+    exact (Finset.mem_compl.1 (h (mem_supportFinset_iff.2 hne))) hu
   · intro h u hu
     rw [Finset.mem_compl]
     intro huT
-    exact (mem_support.1 hu) (h u huT)
+    exact (mem_supportFinset_iff.1 hu) (h u huT)
 
 theorem nonempty_range_ofSubtype_equiv (s : Finset α) (m : ℕ) (h : s.card = m) :
     Nonempty ((alternatingGroup.ofSubtype s).range ≃* alternatingGroup (Fin m)) := by
@@ -155,26 +155,26 @@ theorem nonempty_range_ofSubtype_equiv (s : Finset α) (m : ℕ) (h : s.card = m
   exact ⟨(MonoidHom.ofInjective alternatingGroup.ofSubtype_injective).symm.trans e.altCongrHom⟩
 
 theorem le_card_support_of_pow_eq_one {p : ℕ} (hp : p.Prime) {σ : Perm α} (hσp : σ ^ p = 1)
-    (hσ1 : σ ≠ 1) : p ≤ σ.support.card := by
-  obtain ⟨u, hu⟩ : σ.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    (hσ1 : σ ≠ 1) : p ≤ σ.supportFinset.card := by
+  obtain ⟨u, hu⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
-    exact hσ1 (support_eq_empty_iff.1 h)
+    exact hσ1 (supportFinset_eq_empty_iff.1 h)
   have hc : σ.cycleOf u ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.2 hu
-  have hcyc : (σ.cycleOf u).IsCycle := isCycle_cycleOf _ (mem_support.1 hu)
+  have hcyc : (σ.cycleOf u).IsCycle := isCycle_cycleOf _ (mem_supportFinset_iff.1 hu)
   have hcp : σ.cycleOf u ^ p = 1 := pow_eq_one_of_mem_cycleFactorsFinset hσp hc
   have hne1 : orderOf (σ.cycleOf u) ≠ 1 := fun h => hcyc.ne_one (orderOf_eq_one_iff.1 h)
   have hord : orderOf (σ.cycleOf u) = p :=
     ((Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hcp)).resolve_left hne1
-  calc p = (σ.cycleOf u).support.card := by rw [← hord, hcyc.orderOf]
-    _ ≤ σ.support.card := Finset.card_le_card (support_cycleOf_le σ u)
+  calc p = (σ.cycleOf u).supportFinset.card := by rw [← hord, hcyc.orderOf]
+    _ ≤ σ.supportFinset.card := Finset.card_le_card (supportFinset_cycleOf_le σ u)
 
 theorem commute_of_mem_range_ofSubtype_compl {σ : Perm α} {k : alternatingGroup α}
-    (hk : k ∈ (alternatingGroup.ofSubtype σ.supportᶜ).range) : Commute (k : Perm α) σ := by
-  have hsupp : (k : Perm α).support ⊆ σ.supportᶜ :=
+    (hk : k ∈ (alternatingGroup.ofSubtype σ.supportFinsetᶜ).range) : Commute (k : Perm α) σ := by
+  have hsupp : (k : Perm α).supportFinset ⊆ σ.supportFinsetᶜ :=
     (alternatingGroup.mem_range_ofSubtype_iff _ k).1 hk
   have hdisj : Disjoint (k : Perm α) σ := by
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     exact Finset.disjoint_of_subset_left hsupp disjoint_compl_left
   exact hdisj.commute
 

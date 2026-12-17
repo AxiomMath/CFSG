@@ -25,6 +25,9 @@ public import Certificates.Kernel.TitsOver.TitsBase
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
 public import Certificates.Kernel.EvenBN.DWord
 public import CFSG.Certificates.Kernel.TitsOver.Pair
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Sporadic.Schreier.TitsCert_2
 
 public section
 
@@ -327,7 +330,7 @@ theorem hCP : HypsC PkP pairData.fpPts pairData.nOrder pairData.gOrder where
   hMd := by
     intro i hi j hj hij
     refine Or.inl fun e => ?_
-    have h := bnot_e (bif_t (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_mkd) i hi)) j hj))
+    have h := bnot_e (Raw.bIf_of_true (Nat.blt_eq.mpr hij) ((PK.allN_iff.1 ((PK.allN_iff.1 k_mkd) i hi)) j hj))
     change (rg 4096 (mask 4096) MK 0 i).beq (rg 4096 (mask 4096) MK 0 j) = false at h
     change rg 4096 (mask 4096) MK 0 i = rg 4096 (mask 4096) MK 0 j at e
     rw [e, Nat.beq_refl] at h
@@ -372,7 +375,7 @@ theorem hGen : checkGen pairData = true :=
     ((Nat.eq_of_beq_eq_true k_glen).trans (Nat.eq_of_beq_eq_true k_rlen).symm) fun i hi hk => by
     have h := gen_all i hi
     unfold genK at h
-    have h' := band_e (bif_t (by rw [hk]; rfl) h)
+    have h' := band_e (Raw.bIf_of_true (by rw [hk]; rfl) h)
     exact ⟨Nat.eq_of_beq_eq_true h'.1, fun j hj => (PK.allN_iff.1 h'.2) j hj⟩
 
 theorem hSideMem : checkSideMem pairData = true := by
@@ -383,7 +386,7 @@ theorem hSideMem : checkSideMem pairData = true := by
   have h := (PK.allN_iff.1 k_sm) i hi
   have hf : Nat.beq (pairData.kind[i]!) 0 = false := Bool.eq_false_iff.2 fun e => hk
     (Nat.eq_of_beq_eq_true e)
-  have h' := band_e (bif_f hf h)
+  have h' := band_e (CFSG.bif_f hf h)
   exact ⟨by change pairData.kind[i]! - 1 < 4; omega, r32 SMQ i, Nat.blt_eq.mp h'.1,
     Nat.eq_of_beq_eq_true h'.2⟩
 
@@ -672,7 +675,7 @@ theorem hyps1 : Hyps (lLocalData 1 ()) PkC1 := by
     exact ⟨Nat.eq_of_beq_eq_true c1_gen1, fun j hj => (PK.allN_iff.1 c1_gen2) j hj⟩
 
 theorem hLoc : allBelow 2 (fun k => Certificates.MaxD2Perm.check (lLocalData k ())) = true := by
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   interval_cases k
   · exact check_of hyps0

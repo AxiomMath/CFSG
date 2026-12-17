@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaCentral
 public import CFSG.CGT.PushingUpLit.BHS7.BaumSylow
 public import CFSG.CGT.PushingUpLit.BHS7.BorelMax
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,20 +16,6 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {G T E : Subgroup Γ}
 
-theorem isSylowTwoOf_inf_of_isSubnormal {T H L : Subgroup Γ}
-    (h : CFSG.Open.IsSubnormal L H) : IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set Γ) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := B6.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
-
 theorem baum_le_autPre_sylow (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E)
     {n : ℕ} (hn2 : 2 ≤ n) (hn : IsNaturalSLTwoModule ↥E n) (hS : IsSylowTwoOf (T ⊓ E) E) :
     baum T ≤ autPre (pCoreOf 2 E) (autOn (T ⊓ E) (pCoreOf 2 E)) := by
@@ -35,7 +23,7 @@ theorem baum_le_autPre_sylow (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTB
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
   set S : Subgroup Γ := T ⊓ E with hSdef
   have hT2 : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
   have hBW : baum T ≤ Subgroup.normalizer (W : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -107,7 +95,7 @@ theorem exists_pow_two_eq_one_of_centralizes {E B : Subgroup Γ} [Finite Γ] (hc
     rw [hy, orderOf_pow_of_dvd (pow_ne_zero a two_ne_zero) ⟨m, hord⟩, hord]
     simp [Nat.mul_div_cancel_left _ (pow_pos two_pos a)]
   have hyH : y ∈ E ⊔ B := pow_mem hc _
-  have hyE : y ∈ E := mem_of_odd_orderOf_sup hB hBE hyH (hyord ▸ hm)
+  have hyE : y ∈ E := odd_mem_of_sup hB hBE hyH (hyord ▸ hm)
   have hyW : y ∈ E ⊓ Subgroup.centralizer (pCoreOf 2 E : Set Γ) :=
     ⟨hyE, Subgroup.pow_mem _ hcW _⟩
   rw [inf_centralizer_pCoreOf_eq hchar hW] at hyW
@@ -144,7 +132,7 @@ theorem isPGroup_inf_autPre (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBl
       simpa using this)
     rw [this, map_one]
   have hc : (x : Γ) ^ (2 ^ k) ∈ Subgroup.centralizer (W : Set Γ) :=
-    (conjAct_eq_one_iff W _).mp h1
+    (Quasithin.conjAct_eq_one_iff''' W _).mp h1
   obtain ⟨j, hj⟩ := exists_pow_two_eq_one_of_centralizes hchar hE.elemAbelian.1 hB2 hBE
     (pow_mem hxH _) hc
   refine ⟨k + j, Subtype.ext ?_⟩
@@ -163,10 +151,10 @@ theorem omega_cstar_sl (h : MinCex G T) {E : Subgroup Γ} (hE : E ∈ omegaSet G
   have hEG : E ≤ G := hEb.le
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
   set S : Subgroup Γ := T ⊓ E with hSdef
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hchar : CharTwo E := charTwo_of_isBTBlock hG hT hEb
   have hb0 : baum T ≠ ⊥ := fun h0 => h.ne (cStarIn_eq_of_baum_eq_bot h0)
-  have hS : IsSylowTwoOf S E := isSylowTwoOf_inf_of_isSubnormal hE.2 hT2
+  have hS : IsSylowTwoOf S E := L246C127.isSylowTwoOf_inf_of_isSubnormal' hE.2 hT2
   have hWS : W ≤ S :=
     le_inf (pCoreOf_le_sylow hG hT hEb hT) (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 E)
   have hnat := isNatSL_of_isBTBlock hG hT hEb hn

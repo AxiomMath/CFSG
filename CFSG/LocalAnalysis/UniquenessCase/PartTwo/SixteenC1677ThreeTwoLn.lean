@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonF
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTwoLnA
 public import CFSG.Quasithin.AppendixH.H9.GLAutomorphisms
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightRowCtx
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 
 public section
 
@@ -42,7 +43,7 @@ theorem s168e3_ln_fix_order_of {W : Type} [CommGroup W] [Finite W]
   obtain ⟨I, hZI, hind, hsup, hN⟩ := hsum
   have hsup' : (⨆ i : Fin 2, I i) = ⊤ := by simpa using hsup
   have hTop : StatedSL m (ZMod 2) = ⊤ :=
-    le_antisymm le_top (fun x _ => FFC.mem_statedSL_zmod x)
+    le_antisymm le_top (fun x _ => StatedAPI.mem_statedSL_zmod_two x)
   let ι : GL (Fin m) (ZMod 2) ≃* ↥(StatedSL m (ZMod 2)) :=
     Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hTop).symm
   have hι : ∀ δ : GL (Fin m) (ZMod 2),
@@ -312,7 +313,7 @@ theorem s168e3_pointFix_of_star {D : Data G} {V₀ V L : Subgroup G} {hV : IsEle
       fun z hz => mem_fixV.1 hz b₀ b₀.2
     have hmain : b x * x⁻¹ ∈ fixV (lBar V₀ V hV L) := hk
     have hbx : b x = x :=
-      s16g_apply_eq_of_odd (s15_Infra_vtil_sq_eq_one V₀ V hV) hodd hpow hZ hmain
+      s16g_apply_eq_of_odd (s15_LP_vtil_sq_eq_one V₀ V hV) hodd hpow hZ hmain
     exact ⟨b, hmono b₀.2, hborder, hbx⟩
 
 theorem s168e3_two_ln_three_dvd_kbar {D : Data G} {V₀ V L : Subgroup G}
@@ -344,7 +345,7 @@ theorem s168e3_two_ln_three_dvd_kbar {D : Data G} {V₀ V L : Subgroup G}
       Nat.Coprime.pow_left 3 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hK)
     have h27aut : 27 ∣ Nat.card (MulAut ↥(lStar D.M V₀ V hV L)) :=
       hcop.dvd_of_dvd_mul_left h27''
-    obtain ⟨e⟩ := s16e_two_lStar_equiv D c.std.h1217 c.setting.hyp151 hV
+    obtain ⟨e⟩ := Sixteen21.nonempty_lStar_equiv_lBar D c.std.h1217 c.setting.hyp151 hV
     have h27bar : 27 ∣ Nat.card (MulAut ↥(lBar V₀ V hV L)) := by
       rwa [Nat.card_congr (MulAut.congr e).toEquiv] at h27aut
     exact s16e_two_ln_not_cube (by omega) hm5 hLm

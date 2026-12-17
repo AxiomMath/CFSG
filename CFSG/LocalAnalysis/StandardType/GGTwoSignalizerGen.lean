@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwoSignalizerRadical
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem ggOppositeRadicalInput_iff : GGOppositeRadicalInput ↔
       obtain ⟨u, hu, rfl⟩ := htr V hV
       obtain ⟨u', hu', rfl⟩ := htr V' hV'
       refine ⟨u' * u⁻¹, Q.mul_mem hu' (Q.inv_mem hu), ?_⟩
-      rw [← GGTwoSig.map_conj_mul, mul_assoc, inv_mul_cancel, mul_one]
+      rw [← map_conj_mul_eq, mul_assoc, inv_mul_cancel, mul_one]
   · rintro ⟨hex, hconj⟩ G _ _ t n f ψ G₀ hpres Q hQ hrad
     obtain ⟨V, hV, hgen⟩ := hex G t n f ψ G₀ hpres Q hQ hrad
     exact ⟨V, hV, hgen, fun V' hV' => hconj G t n f ψ G₀ hpres Q hQ hrad V hV V' hV'⟩

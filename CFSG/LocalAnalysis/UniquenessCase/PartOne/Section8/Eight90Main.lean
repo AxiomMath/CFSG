@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.List880Center
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCOneFourTen
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90T7Uc410
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight.Shape
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -45,42 +46,11 @@ theorem r890_lnormal : LNormal_890 := by
     rcases h with ⟨-, h3, -⟩ | ⟨-, h3, -⟩ | ⟨-, h3, -⟩ <;>
       exact (hno (Dvd.intro 1 (by omega))).elim
 
-theorem r890_pCoreOf_ne_bot_of_fstar {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hF : Fstar K = pCoreOf 2 K) (hK : K ≠ ⊥) : pCoreOf 2 K ≠ ⊥ := by
-  intro hbot
-  rw [hbot] at hF
-  have hF1 : genFittingFStar ↥K = ⊥ := by
-    have h : (genFittingFStar ↥K).map K.subtype = ⊥ := hF
-    rw [Subgroup.map_eq_bot_iff, K.ker_subtype] at h
-    exact le_bot_iff.mp h
-  have hc := CFSG.Adapters.generalized_fitting_self_centralizing ↥K
-  rw [hF1] at hc
-  refine hK (Subgroup.eq_bot_of_card_eq K ?_)
-  have : Subsingleton ↥K := by
-    refine ⟨fun a b => ?_⟩
-    have ha : a ∈ Subgroup.centralizer ((⊥ : Subgroup ↥K) : Set ↥K) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [SetLike.mem_coe, Subgroup.mem_bot] at hh
-      rw [hh]
-      simp
-    have hb : b ∈ Subgroup.centralizer ((⊥ : Subgroup ↥K) : Set ↥K) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [SetLike.mem_coe, Subgroup.mem_bot] at hh
-      rw [hh]
-      simp
-    have ha' := hc ha
-    have hb' := hc hb
-    rw [Subgroup.mem_bot] at ha' hb'
-    rw [ha', hb']
-  exact Nat.card_unique
-
 theorem r890_fstarNeBot :
     ∀ (G : Type) [Group G] [Finite G] (K : Subgroup G) (n : ℕ), IsSz (Bar2 K) n →
       Fstar K = pCoreOf 2 K → pCoreOf 2 K ≠ ⊥ := by
   intro G _ _ K n hSz hF
-  refine r890_pCoreOf_ne_bot_of_fstar hF fun h0 => ?_
+  refine PartTwo.pCoreOf_ne_bot_of_fstar hF fun h0 => ?_
   have h5 := PartTwo.Inputs1719.FourteenEight.five_dvd_card_of_isSz hSz
   have h5' : 5 ∣ Nat.card ↥K := h5.trans (Subgroup.card_quotient_dvd_card _)
   rw [h0, Subgroup.card_bot] at h5'

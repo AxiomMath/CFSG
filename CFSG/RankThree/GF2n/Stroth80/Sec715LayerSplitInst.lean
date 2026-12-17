@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec715LayerDim
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
 public import CFSG.RankThree.GF2n.Stroth80.Sec37CommTrans
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmts
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 

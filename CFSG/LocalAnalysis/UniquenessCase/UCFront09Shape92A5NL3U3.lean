@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.L3OvContra
 import CFSG.LocalAnalysis.UniquenessCase.UC22L3U3Torus
 import CFSG.Quasithin.Vol2.KGFactInspModelU
 import TauCeti.GroupTheory.QuotientGroup.MulAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -39,7 +41,7 @@ theorem exists_le_centralizer_of_isAlt_five {P D C : Subgroup S} (hA5 : IsAlt (B
     have hq : MulAut.mapQuotient (CFSG.pCore 2 P) (γ c) = 1 :=
       (autPerm5 e).injective ((MonoidHom.mem_ker.mp hc).trans (map_one _).symm)
     have h1 : γ c = 1 := by
-      refine CFSG.HardMathSupport.Timmesfeld.Balance.Alt.mulAut_eq_one_of_central _ fun x => ?_
+      refine RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central _ fun x => ?_
       have hx : x⁻¹ * γ c x ∈ CFSG.pCore 2 P :=
         QuotientGroup.eq.mp ((MulAut.mem_ker_mapQuotient_iff _).mp hq x).symm
       exact mem_center_iff.mpr fun g => Subtype.ext (hZ _ (mem_map_of_mem _ hx) g g.2).symm

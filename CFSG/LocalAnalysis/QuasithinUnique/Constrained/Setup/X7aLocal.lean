@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -93,8 +94,6 @@ end Coordinates
 section Adjoint
 
 variable {F : Type*} [Field F] (k : Type*) [Field k] [Algebra F k] [CharP k 2]
-
-theorem two_eq_zero_k : (2 : k) = 0 := by exact_mod_cast CharP.cast_eq_zero k 2
 
 theorem trace_Xm (c : Fin 8 → k) : (Xm c).trace = 0 := by
   simp only [Matrix.trace, Matrix.diag, Xm, Fin.sum_univ_three]

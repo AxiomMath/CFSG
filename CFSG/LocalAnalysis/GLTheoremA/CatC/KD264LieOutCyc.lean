@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInputs
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuter
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterA
 public import CFSG.Walter.Bender1970.S3.TransitivityTools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +46,7 @@ theorem outCycAt_of_cyclic {p : ℕ} (hp : p.Prime) {S : Type} [Group S] [Finite
   have hhexp : ∀ x : D, x ^ p = 1 := fun x => Subtype.ext (by
     show ((x : D) : MulAut S) ^ p = 1
     exact hD.2 x x.2)
-  have hcard := CFSG.HardMathSupport.Timmesfeld.DefChar.card_le_mul_card_ker hp hhexp φ'
+  have hcard := card_le_mul_card_ker hp hhexp φ'
   let ψ : φ'.ker → ↥(D ⊓ innAutDerived S) := fun x =>
     ⟨(x.1 : MulAut S), Subgroup.mem_inf.mpr ⟨x.1.2,
       hker (Subgroup.inclusion hDE x.1) x.2 (by simpa using hD.2 x.1 x.1.2)⟩⟩

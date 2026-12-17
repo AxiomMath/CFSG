@@ -19,6 +19,7 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Walter.Cited.PSL2Small
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem d4_holds_base :
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem TwistTag.D4.tag).length
   obtain ⟨PU, hPU⟩ := (exceptional_fixed_Sylow_opposition TwistTag.D4 F 2 σ w₀ hw₀).1
   have hU₀ : IsSylowTwoOf ((graphFixedPosUnipotent TwistTag.D4 F σ.toRingHom).subgroupOf C) ⊤ :=
-    hPU ▸ isSylowTwoOf_top_of_sylow PU
+    hPU ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow PU
   obtain ⟨g, hNY, hne, hns⟩ := hD.exists_conj_normalizer φ hφker.le hφs hU₀
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp φ with hθ
   have hθker : θ.ker = Subgroup.center ↥K := by
@@ -236,7 +237,7 @@ theorem d4_holds_base :
   have hVQ : ∀ v (hv : v ∈ V), θ' ⟨v, hVK hv⟩ ∈
       graphFixedParabolicRadical TwistTag.D4 F σ.toRingHom {a} := by
     intro v hv
-    have h := img_le_pCoreOf θ' hD.V_le (le_normalizer_of_comm hD.V_comm) hV2 hVK
+    have h := img_le_pCoreOf θ' hD.V_le (le_normalizer_of_commutator_eq1521 hD.V_comm) hV2 hVK
       ⟨⟨v, hVK hv⟩, Subgroup.mem_subgroupOf.2 hv, rfl⟩
     rw [hMa] at h
     exact hOQ h
@@ -454,7 +455,7 @@ theorem d4_holds_base :
             Multiplicative.ofAdd (c u) * Multiplicative.ofAdd (c v)
           rw [hcmul]
           rfl }
-    have hMV := le_normalizer_of_comm hD.V_comm
+    have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
     have hVZ : ¬ V ≤ V ⊓ centerOf K := fun h => hVZ' fun v hv => (h hv).2
     have hβker : β.ker = (V ⊓ centerOf K).subgroupOf V := by
       ext v

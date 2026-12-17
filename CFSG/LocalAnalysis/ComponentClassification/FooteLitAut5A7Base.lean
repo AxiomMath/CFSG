@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupA7
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Inputs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -80,11 +83,11 @@ theorem mem_sylow_of_commute {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.
   have hsup := IsPGroup.to_sup_of_normal_right' hsp R.isPGroup hle
   have heq := R.maximal_isPGroup.eq_of_ge hsup le_sup_right
   rw [← heq]
-  exact mem_sup_left (mem_zpowers s)
+  exact Subgroup.mem_sup_left (mem_zpowers s)
 
 theorem d8_index_odd : ¬ 2 ∣ D8.index := by
   have h1 := D8.card_mul_index
-  rw [card_D8, show Nat.card A7 = 2520 from AutL2Facts.card_alternatingGroup_seven] at h1
+  rw [card_D8, show Nat.card A7 = 2520 from card_alt7] at h1
   omega
 
 theorem d8_isPGroup : IsPGroup 2 D8 := IsPGroup.of_card (n := 3) (by rw [card_D8]; norm_num)
@@ -102,7 +105,7 @@ theorem exists_conj_d8 (R : Sylow 2 A7) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq A7 d8Sylow R
   refine ⟨h, fun r => ?_⟩
-  rw [← hh, AutL2Facts.mem_smul_sylow_iff_conj, coe_d8Sylow]
+  rw [← hh, mem_sylow_smul_iff, coe_d8Sylow]
 
 theorem commute_d8_of_gens {t : Perm (Fin 7)}
     (hs : (sD : Perm (Fin 7)) * t = t * (sD : Perm (Fin 7)))
@@ -163,29 +166,8 @@ theorem exists_odd_central (R : Sylow 2 A7) :
       _ = H * (swap 4 5 * (H⁻¹ * (r : Perm (Fin 7)) * H)) * H⁻¹ := by rw [h1]
       _ = H * swap 4 5 * H⁻¹ * (r : Perm (Fin 7)) := by group
 
-theorem cycleType_of_odd_involution {π : Perm (Fin 7)} (h2 : π * π = 1)
-    (hodd : Perm.sign π = -1) : π.cycleType = {2} ∨ π.cycleType = {2, 2, 2} := by
-  have hpow : π ^ 2 = 1 := by rw [sq]; exact h2
-  have htypes : ∀ n, n ∈ cycleType π → n = 2 := pow_prime_eq_one_iff.mp hpow
-  rw [← Multiset.eq_replicate_card] at htypes
-  have hsupport := π.support.card_le_univ
-  rw [← sum_cycleType, htypes, Multiset.sum_replicate, smul_eq_mul] at hsupport
-  norm_num at hsupport
-  have hcard : Multiset.card π.cycleType ≤ 3 := by omega
-  rw [sign_of_cycleType, htypes] at hodd
-  simp only [Multiset.sum_replicate, smul_eq_mul, Multiset.card_replicate] at hodd
-  interval_cases h : Multiset.card π.cycleType
-  · exact absurd hodd (by decide)
-  · left
-    rw [htypes]
-    rfl
-  · exact absurd hodd (by decide)
-  · right
-    rw [htypes]
-    rfl
-
 theorem cycleType_swap45 : (swap (4 : Fin 7) 5).cycleType = {2} := by
-  rw [(isCycle_swap (by decide)).cycleType, card_support_swap (by decide)]
+  rw [(isCycle_swap (by decide)).cycleType, card_supportFinset_swap (by decide)]
 
 theorem cycleType_triple : (swap (0 : Fin 7) 2 * swap 1 3 * swap 4 5).cycleType = {2, 2, 2} := by
   have h1 : Perm.Disjoint (swap (0 : Fin 7) 2) (swap 1 3) := by
@@ -196,8 +178,8 @@ theorem cycleType_triple : (swap (0 : Fin 7) 2 * swap 1 3 * swap 4 5).cycleType 
     fin_cases x <;> decide
   rw [Perm.Disjoint.cycleType_mul h2, Perm.Disjoint.cycleType_mul h1,
     (isCycle_swap (by decide)).cycleType, (isCycle_swap (by decide)).cycleType,
-    (isCycle_swap (by decide)).cycleType, card_support_swap (by decide),
-    card_support_swap (by decide), card_support_swap (by decide)]
+    (isCycle_swap (by decide)).cycleType, card_supportFinset_swap (by decide),
+    card_supportFinset_swap (by decide), card_supportFinset_swap (by decide)]
   rfl
 
 theorem exists_conj_central (R : Sylow 2 A7) {π : Perm (Fin 7)} (h2 : π * π = 1)

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Lifted.PNoncyclic
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.IVK.Lifted.SLSign
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -323,7 +325,7 @@ theorem QB_dihedral52
     Subtype.ext (noCommInv_of_pRank hmQ u.1 v.1 u.2 v.2 huv)
   have hnc : ¬ IsCyclic ↥(Qof S B) := by
     intro hcyc
-    exact p_noncyclic G z S K₁ K₂ hC.std A (by simpa using hAc) (isCyclic_of_le' hPQ hcyc)
+    exact p_noncyclic G z S K₁ K₂ hC.std A (by simpa using hAc) (isCyclic_of_le_of_isCyclic hPQ hcyc)
   obtain ⟨n, hn1, ⟨ε⟩⟩ : ∃ n : ℕ, 1 ≤ n ∧ Nonempty (QuaternionGroup (2 ^ n) ≃* ↥(Qof S B)) := by
     rcases rank_one_two_cyclic_or_quaternion hQp hnocomm with hc | h
     · exact absurd hc hnc
@@ -400,7 +402,7 @@ theorem ivk_1_2j_52_of_II4
   rcases sl_or_a7 hOK.sl2 with ⟨F, hFf, hFin, hodd, h3, ⟨e⟩⟩ | h7
   · intro x hx
     obtain ⟨hxX, hxQA⟩ := hx
-    have haa : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two ha.inv
+    have haa : a * a = 1 := mul_self_of_orderOf_eq_two ha.inv
     have haNQ : a ∈ normalizer ((Qof S B : Subgroup G) : Set G) := normalizes_Q ha.mem haNB
     rcases CFSG.GH74.GLS.Stage1.Thm3.Sec5.mem_or_mul_inv_mem haNQ (by rw [haa]; exact one_mem _)
       hxX with hxB | hxB

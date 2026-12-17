@@ -24,7 +24,7 @@ theorem localDatum_tGriess_xGriess : LocalDatum MGriess tGriess xGriess := by
   have htQ : tGriess ∈ leechQ xGriess :=
     h.mem_leechQ_of_isConj_mul (IsConj.refl _) (IsConj.refl _) xGriess_comm_tGriess.symm
       tGriess_mul_xGriess_mem_twoBNbr.1
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness hG.2
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness hG.2
   have htL : tGriess ∈ L.typeSet 0 :=
     L.isLeechTwo_iff.mp (h.isLeechTwo_of_mem (IsConj.refl _) htQ (IsConj.refl _))
   have hF : Co2McLFacts := co2McLFacts
@@ -51,7 +51,7 @@ theorem localDatum_tGriess_xGriess : LocalDatum MGriess tGriess xGriess := by
     exact h1
   refine ⟨orderOf_tGriess, orderOf_xGriess, ?_, xGriess_comm_tGriess, ?_, ?_, htQ, ?_, ?_, ?_, ?_⟩
   · exact fun hx => not_isConj_xGriess_tGriess (hx ▸ IsConj.refl _)
-  · exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (Subgroup.equivMapOfInjective (CFSG.pCore 2 ↥(centZ xGriess)) (centZ xGriess).subtype
         (Subgroup.subtype_injective _)) hxB.1
   · exact (Subgroup.card_map_of_injective (Subgroup.subtype_injective _)).trans hxB.2.1
@@ -60,7 +60,7 @@ theorem localDatum_tGriess_xGriess : LocalDatum MGriess tGriess xGriess := by
   · have hcent : Nat.card ↥(centZ tGriess) = twoBabyOrder := natCard_cent_tGriess_of hA
     rw [hcent, show twoBabyOrder = 2 ^ 42 * (3 ^ 13 * 5 ^ 6 * 7 ^ 2 * 11 * 13 * 17 * 19 * 23 * 31 *
       47) by unfold twoBabyOrder; ring]
-    exact factorization_two_pow_mul (by norm_num) (by norm_num)
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul (by norm_num) (by norm_num)
   · exact fun W htW hzW hWle hinv => L.irreducible_centralizer_inf_one hF htL W htW hzW hWle hinv
   · exact L.mem_commutator_centralizer_inf_one hF htL
 

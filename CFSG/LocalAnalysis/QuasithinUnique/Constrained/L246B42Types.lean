@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A3Type
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,7 +49,7 @@ theorem chiOrExc {KP : ∀ (Y : Type) [Group Y], Prop} (hK : Bridge.KClosed KP)
     · exact ⟨2, by omega⟩
     · exact ⟨3, by omega⟩
   have hm3 : 3 ≤ m := by rcases D.m_cases with h | h <;> omega
-  rcases Bridge.Alt57.classification h42 facts (Bridge.sec_sq_eq_one hV2 _ _) C hHyp hA₂ with
+  rcases Bridge.Alt57.classification h42 facts (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV2 _ _) C hHyp hA₂ with
     ⟨-, hSL⟩ | halt | ⟨hm7, -, hcard⟩
   · obtain ⟨K, hKf, hKfin, hKcard, π, hπ⟩ := hSL
     have hπinj : Function.Injective π := hπ.injective_of_faithful (FFModel.nat_faithful _)
@@ -58,7 +59,7 @@ theorem chiOrExc {KP : ∀ (Y : Type) [Group Y], Prop} (hK : Bridge.KClosed KP)
     have := Hs.isSimple_autSec
     have : IsSimpleGroup (alternatingGroup (Fin m)) := Bridge.alt_isSimple Hs.five_le
     have hπinj : Function.Injective π :=
-      Bridge.injective_of_surjective_of_simple (Γ := ↥(alternatingGroup (Fin m))) π hπ.1
+      injective_of_simple (X := ↥(alternatingGroup (Fin m))) π hπ.1
     exact Or.inl ⟨D.block, Or.inr ⟨m, hodd, hm3,
       D.trData.isAltType_of_altDn hodd Hs.secRestrict_injective D.hpc hπ hπinj⟩⟩
   · subst hm7

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtM12SylowCore
 public import CFSG.Quasithin.Background.GoldschmidtAutM12L3Even
 public import CFSG.Quasithin.Background.GoldschmidtAutM12L3U3
 public import CFSG.Quasithin.Background.GoldschmidtAutM12U3Four
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem excl64_psl_three_four {S : Type} [Group S] [Finite S]
   refine Excl64.of_equiv ?_ e'
   refine excl64_of_hasE16 fun Q => ?_
   obtain ⟨B, -, hB, -, hc, -⟩ := Tab.hasTwoE16_of_surjective (proj 3 K) (proj_surjective 3 K)
-    (fun z hz => CFSG.Quasithin.SteinbergCD.pow_three_eq_one_of_mem_scalars
+    (fun z hz => LocalAnalysis.SteinbergCD.scalars_pow_three
       (proj_eq_one_iff.mp hz)) (hasTwoE16_specialLinear_three hK4) Q
   exact ⟨B, hB, hc⟩
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourModel
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotPosition
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,8 +29,8 @@ theorem not_normal_neighbour_E7_holds {G : Type} [Group G] [Finite G] {L : Subgr
       Nat.card U ≤ 2) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   exact not_normal_neighbour_E7 hset hf hK e ht hKt isQuasisimple_open_perpLevi_E7
     isSolvable_outer_perpLevi_E7 hXodd hXJ hDe hsyl
 

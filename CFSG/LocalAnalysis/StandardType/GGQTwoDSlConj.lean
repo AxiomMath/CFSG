@@ -10,9 +10,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 namespace Sl
 
-theorem dBasis_apply (m : ℕ) (j i : Fin m) : dBasis m j i = if i = j then 1 else 0 := by
-  simp [dBasis, Pi.single_apply]
-
 @[expose] def sg (ε : Bool) : ZMod 3 := if ε then -1 else 1
 
 theorem sg_cases (ε : Bool) : sg ε = 1 ∨ sg ε = -1 := by
@@ -119,13 +116,6 @@ theorem dSign_conj (m : ℕ) {p q a b : Fin m} (hab : a ≠ b) (ε ε' : Bool)
       rw [dSign_apply]; rfl) hab ε ε' hε
   exact h
 
-theorem dSign_mem_dEven (m : ℕ) {a b : Fin m} (hab : a ≠ b) : dSign m a b ∈ dEven m := by
-  have h := (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m (Equiv.swap a b)))
-    (dTau_mem_dEven m true hab)
-  have hdt : (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b = dSign m a b := by
-    simp [dTau]
-  rwa [hdt] at h
-
 theorem dSign_diag (m : ℕ) (p q k : Fin m) :
     ∃ κ : ZMod 3, (κ = 1 ∨ κ = -1) ∧ dSign m p q (dBasis m k) = κ • dBasis m k := by
   rw [dSign_apply]
@@ -140,17 +130,17 @@ theorem exists_conj_pair (m : ℕ) {p₀ p₁ p₂ p₃ : Fin m} (h01 : p₀ ≠
       D * dTau m false p₁ p₂ * D⁻¹ = dTau m ε₂ p₁ p₂ := by
   cases ε₁ <;> cases ε₂
   · exact ⟨1, (dEven m).one_mem, fun k => ⟨1, Or.inl rfl, by simp⟩, by simp, by simp⟩
-  · refine ⟨dSign m p₂ p₃, dSign_mem_dEven m h23, dSign_diag m p₂ p₃, ?_, ?_⟩
+  · refine ⟨dSign m p₂ p₃, qtwoDB20_dSign_mem_dEven m h23, dSign_diag m p₂ p₃, ?_, ?_⟩
     · exact dSign_conj m h01 false false
         (by simp [sg, h02, h03, h12, h13])
     · exact dSign_conj m h12 false true
         (by simp [sg, h12, h13])
-  · refine ⟨dSign m p₀ p₃, dSign_mem_dEven m h03, dSign_diag m p₀ p₃, ?_, ?_⟩
+  · refine ⟨dSign m p₀ p₃, qtwoDB20_dSign_mem_dEven m h03, dSign_diag m p₀ p₃, ?_, ?_⟩
     · exact dSign_conj m h01 false true
         (by simp [sg, h03, h13, h01.symm])
     · exact dSign_conj m h12 false false
         (by simp [sg, h13, h23, h01.symm, h02.symm])
-  · refine ⟨dSign m p₀ p₂, dSign_mem_dEven m h02, dSign_diag m p₀ p₂, ?_, ?_⟩
+  · refine ⟨dSign m p₀ p₂, qtwoDB20_dSign_mem_dEven m h02, dSign_diag m p₀ p₂, ?_, ?_⟩
     · exact dSign_conj m h01 false true
         (by simp [sg, h02, h12, h01.symm])
     · exact dSign_conj m h12 false true

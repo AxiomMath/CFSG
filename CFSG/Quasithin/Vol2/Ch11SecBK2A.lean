@@ -24,7 +24,7 @@ theorem inf_le_centralizer_of {L V T U : Subgroup G} [IsMulCommutative ↥V]
     T ⊓ L ≤ Subgroup.centralizer (U : Set G) := by
   have : Finite (MulAut ↥V) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have hfix := KGNat.fix_of_perfect (perfectCore_perfect _)
-    (fun h hh z hz => SecA.autOn_fixes_cV h
+    (fun h hh z hz => K7.fix_of_autOn h
       (Subgroup.mem_inf.mp (perfectCore_le (autOn L V ⊓ SecA.stabW (U.subgroupOf V)) hh)).1
       z hz) hpt
   intro t ht

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepZLFinite
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKMatrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelActs
 
 public section
 
@@ -24,7 +25,7 @@ theorem isRefl6_of_ggIsReflection {Bs : Subgroup G} {ι : Additive ↥Bs ≃+ Ve
   have hgg : g * g = 1 := by
     have h1 : ActsAs ι (φ * φ) (g * g) := ActsAs.mul hact hact
     rw [show φ * φ = 1 from by rw [← pow_two]; exact hφ2] at h1
-    exact actsAs_inj h1 (ActsAs.one ι)
+    exact actsAs_eq_of h1 (ActsAs.one ι)
   have hfix : ∀ b : ↥Bs,
       (φ b = b) ↔ g.mulVec (ι (Additive.ofMul b)) = ι (Additive.ofMul b) := by
     intro b
@@ -88,7 +89,7 @@ theorem closure_of_automizer_gen {Bs L : Subgroup G} {ι : Additive ↥Bs ≃+ V
   obtain ⟨φ, hφA, hφm⟩ := hM m hm
   rw [hgen] at hφA
   obtain ⟨m₀, hm₀P, hm₀act⟩ := key φ hφA
-  have hm_eq : m = m₀ := actsAs_inj hφm hm₀act
+  have hm_eq : m = m₀ := actsAs_eq_of hφm hm₀act
   rwa [hm_eq]
 
 end ZL

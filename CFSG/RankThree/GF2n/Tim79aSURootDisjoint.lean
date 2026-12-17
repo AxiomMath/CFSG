@@ -146,7 +146,7 @@ theorem conjSub_inf_pCoreOf_eq_bot_su [CharP F 2] (hσ : ∀ c, σ (σ c) = c) {
     simp [uForm_eq] at had
   rw [hcore]
   obtain ⟨γ, rfl⟩ := hsurj g
-  rw [conjSub_map] at hcent hne ⊢
+  rw [CaseH.conjSub_map] at hcent hne ⊢
   have hx0 : suMat σ m γ *ᵥ a ≠ 0 := suMat_mulVec_ne_zero σ γ ha
   have hxx : uForm σ (suMat σ m γ *ᵥ a) (suMat σ m γ *ᵥ a) = 0 :=
     (uForm_mulVec σ γ a a).trans haa
@@ -222,19 +222,19 @@ theorem exists_conjSub_not_commute_su [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
   have ht₀T : t₀ ∈ conjSub T (γ₂ * γ₁) := (hTe.1 t₀).2 ⟨1, h1, ht₀⟩
   refine ⟨Φ (γ₂ * γ₁), ?_, ?_, Φ z, ⟨z, hz, rfl⟩, Φ t₀, ?_, ?_⟩
   ·
-    rw [conjSub_map]
+    rw [CaseH.conjSub_map]
     intro k hk
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact (commuting_map Φ (hTe.commuting hσ hT hea) k hk l hl).eq.symm
   ·
-    rw [conjSub_map]
+    rw [CaseH.conjSub_map]
     intro hmap
     obtain ⟨l, hl⟩ := suMapEqStmt_holds hσ htr hker hT hTe ha he0 haa hee hmap.symm
     have h2 := he.2
     rw [hl, uForm_smul_right, hda, mul_one] at h2
     exact he0 (by rw [hl, h2, zero_smul])
-  · rw [conjSub_map]
+  · rw [CaseH.conjSub_map]
     exact ⟨t₀, ht₀T, rfl⟩
   ·
     intro hcomm

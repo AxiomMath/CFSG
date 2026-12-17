@@ -5,6 +5,9 @@ public import CFSG.Walter.Bender1970.S3.InvolutionClasses
 public import CFSG.Walter.Bender1970.S3.Singleton
 public import CFSG.Walter.Bender1970.S2.Layer
 public import CFSG.Walter.Bender1970.S38.Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
@@ -193,7 +196,7 @@ theorem card_centralizer_inf_le
   have hWyT : W.map (MulAut.conj y).toMonoidHom ≤ (T : Subgroup G) := by
     rintro _ ⟨w, hw, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hyN w).mp hw.1
-  have h1 := card_mul_card_le_of_inf_eq_bot hWyT inf_le_left hWy
+  have h1 := card_mul_le_of_inf_eq_bot hWyT inf_le_left hWy
   rw [Subgroup.card_map_of_injective (MulAut.conj y).injective,
     card_sylow_eq_mul hHA hK T hTH hKQ] at h1
   exact Nat.le_of_mul_le_mul_left h1 Nat.card_pos
@@ -204,7 +207,7 @@ theorem map_conj_eq_iff_mem_normalizer {K : Subgroup G} {g : G} :
     K.map (MulAut.conj g).toMonoidHom = K ↔ g ∈ Subgroup.normalizer (K : Set G) := by
   constructor
   · intro h
-    refine mem_normalizer_of_conj_mem' fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     rw [← h]
     exact ⟨x, hx, rfl⟩
   · intro h

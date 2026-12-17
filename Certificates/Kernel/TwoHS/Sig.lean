@@ -30,11 +30,6 @@ theorem sigP3 : Nat.beq (wfC L (sigWords.getD 3 []) idK) SigV3 = true := by quic
 theorem sigP4 : Nat.beq (wfC L (sigWords.getD 4 []) idK) SigV4 = true := by quickRfl
 theorem sigP5 : Nat.beq (wfC L (sigWords.getD 5 []) idK) SigV5 = true := by quickRfl
 
-theorem sigWK {wd : List Nat} {v : Nat} (h : Nat.beq (wfC L wd idK) v = true) : WK wd = v := by
-  have e := Nat.eq_of_beq_eq_true h
-  rw [← wfoldK_eq_C] at e
-  exact e
-
 @[expose] noncomputable def SGV (i : Fin 6) : Nat := [SigV0, SigV1, SigV2, SigV3, SigV4, SigV5].getD i.val idK
 
 theorem SG_V : SG = SGV := by
@@ -60,7 +55,7 @@ theorem sig_pc_of_permOK {n w p r : Nat} (hp : canonK n w (mask w) (n * w) p = t
   obtain ⟨-, -, ha⟩ := h
   refine CFSG.KS.PF.eq_of_fields hw0 (CFSG.KS.PF.pcomp_shr _ _ (by omega) hw0) hi0 fun i hi => ?_
   have e := allN_spec ha i hi
-  rw [CFSG.KS.PEnum.strictB_app'] at e
+  rw [KC.C690.gcSB] at e
   simp only [bAnd_iff, Nat.beq_eq] at e
   rw [CFSG.KS.PF.pg_pcomp (by omega) hi, e.2]
   exact (CFSG.KS.PF.pg_pidn hn hw hi).symm
@@ -73,7 +68,7 @@ theorem sig_permOK_of_pc {n w p r : Nat} (hp : canonK n w (mask w) (n * w) p = t
   unfold CFSG.KC.Enum.permOK
   simp only [bAnd_iff]
   refine ⟨by simpa using h0, by simpa using hr0, CFSG.KS.PackFld.allN_of_forall fun i hi => ?_⟩
-  rw [CFSG.KS.PEnum.strictB_app']
+  rw [KC.C690.gcSB]
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq]
   refine ⟨hlt i hi, ?_⟩
   rw [← CFSG.KS.PF.pg_pcomp (by omega) hi, h]
@@ -111,7 +106,7 @@ theorem sig_WK_rev : ∀ wd : List Nat, (∀ l ∈ wd, 1 ≤ l ∧ l ≤ 6) → 
       rw [List.reverse_cons, wfoldK_append, CFSG.KS.MulH.wfoldK_cons]
       rfl
     unfold WKI at ih
-    rw [e1, e2, pc_assoc (wkPc_cn cR cA), ← pc_assoc cA, ih, pc_idK_left cA]
+    rw [e1, e2, pc_assoc (cPc cR cA), ← pc_assoc cA, ih, pc_idK_left cA]
     exact sig_L_sq ha.1 ha.2
 
 theorem sigLetRange (i : Fin 6) : ∀ l ∈ sigWords.getD i.val [], 1 ≤ l ∧ l ≤ 6 := by

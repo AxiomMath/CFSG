@@ -66,9 +66,9 @@ theorem w16f_isL3_of_surj (hGA : GriessAllModelsStatement)
       (show (CFSG.pCore 2 ↥Y).map Y.subtype = ⊥ from hcoreY)
   have hKtop : CFSG.Open.IsComponentOf (K.subgroupOf Y) (⊤ : Subgroup ↥Y) :=
     ⟨le_top,
-      CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
-        (CFSG.AGLEmbedding.NoXBlock.isSubnormal_subgroupOf_of_open hK.2.1),
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      IsSubnormal.of_mathlib
+        (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf hK.2.1),
+      Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hK.1) hK.2.2⟩
   have hodd_sub : Odd (Nat.card (Subgroup.center ↥(K.subgroupOf Y))) :=
     CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore.odd_card_center_of_component
@@ -82,7 +82,7 @@ theorem w16f_isL3_of_surj (hGA : GriessAllModelsStatement)
       (CFSG.Models.LieModel.of_blueprint (by decide)
         CFSG.OddStandard.HigherRank.YamadaG23.y7c_lieModel_gl3)
     rw [Nat.card_congr eM.toEquiv,
-      CFSG.ComponentClassification.HarrisLit.T1.P54.card_generic_prod_exceptional]
+      GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     decide
   let e : (↥K ⧸ Subgroup.center ↥K) ≃* Matrix.GeneralLinearGroup (Fin 3) (ZMod 2) :=
     (QuotientGroup.quotientMulEquivOfEq hker).symm.trans

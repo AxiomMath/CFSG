@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418FDich
 public import CFSG.RankThree.PartTwo.Sec8.Item8ModelProofTransport
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofSL34
 public import CFSG.RankThree.PartTwo.Sec8.Hering418FSplit
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -47,7 +51,7 @@ theorem dichotomy_slThreeSixEven {G : Type} [Group G] [Finite G] {L : Subgroup G
           (rho L ⟨x, hx⟩ ∉ N ∧ (KFacts.InducesStdKind L x .field ∨
             KFacts.InducesStdKind L x .graphField)) := by
   obtain ⟨k, hk, ⟨m, rfl⟩, he, K, hKf, hKfin, hK, ⟨φ⟩⟩ := hX
-  have hq1 : 2 ^ (3 * m) % 3 = 1 := two_pow_mod_three_of_even' he
+  have hq1 : 2 ^ (3 * m) % 3 = 1 := two_pow_mod_three_even he
   have hIso : ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ (3 * m) ∧
       Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* StatedSL 3 K) := ⟨K, hKf, hKfin, hK, ⟨φ⟩⟩
   have hm3 : 3 ≤ 3 * m := by omega
@@ -58,12 +62,12 @@ theorem dichotomy_slThreeSixEven {G : Type} [Group G] [Finite G] {L : Subgroup G
   let φ' : MulAut (L ⧸ aschbacherSolvableCore 3 L) →* MulAut (projectiveSL 3 K) :=
     (descendAut 3 K).comp (MulAut.congr e').toMonoidHom
   have hφ' : Function.Injective φ' :=
-    Sec4.descendAut_three_injective.comp (MulAut.congr e').injective
+    Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr e').injective
   refine ⟨(linearAutGroup 3 K).comap φ', ?_, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     change φ' (MulAut.conj y) ∈ linearAutGroup 3 K
     simp only [φ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-    rw [KFacts.congr_mulAutConj, KFacts.descendAut_conj]
+    rw [congr_mulAutConj, KFacts.descendAut_conj]
     exact KFacts.innAut_le_linearAutGroup 3 K ⟨_, rfl⟩
   · intro F hF hFN
     have hle : F.map φ' ≤ linearAutGroup 3 K := by
@@ -96,13 +100,13 @@ theorem kF418OuterOn_slThreeSixEven : KF418OuterOn (fun X _ => IsSLThreeSixEven 
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa hbk
   obtain ⟨k, hk, ⟨m, rfl⟩, he, F, hFf, hFfin, hF, ⟨φ⟩⟩ := hl
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hm1 : 1 ≤ m := by omega
   have hme : Even m := (Nat.even_mul.mp he).resolve_left (by decide)
   have hm2 : 2 ≤ m := by
     obtain ⟨j, hj⟩ := hme
     omega
-  have hq1 : 2 ^ (3 * m) % 3 = 1 := two_pow_mod_three_of_even' he
+  have hq1 : 2 ^ (3 * m) % 3 = 1 := two_pow_mod_three_even he
   have hIso : ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ (3 * m) ∧
       Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* StatedSL 3 K) := ⟨F, hFf, hFfin, hF, ⟨φ⟩⟩
   have hbF : KFacts.InducesStdKind L b .field :=
@@ -146,7 +150,7 @@ theorem kF418OuterOn_slThreeSixEven : KF418OuterOn (fun X _ => IsSLThreeSixEven 
     · rw [Sec13.Res5Proof.center_eq_bot_of_projSL (admissible_psl (Or.inr rfl) hn) hKq ψ,
         Subgroup.card_bot] at hcardK
       omega
-  · have := two_pow_mod_three_of_even' hme
+  · have := two_pow_mod_three_even hme
     omega
 
 theorem kF418ModelOn_slThreeSixEven : KF418ModelOn (fun X _ => IsSLThreeSixEven X) :=

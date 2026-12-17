@@ -97,7 +97,7 @@ theorem exists_sign_model [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
     hT1 ((oTransport S 1 hS).injective (by rw [h1, map_one]))
   refine ⟨_, hw, famJ hab, hJ, oTransport S 1 hS, hker.transport S 1 hS, ?_, ?_, ?_, hθt,
     fun g => ⟨transPair S 1 hS g, oTransport_kappa S 1 hS g⟩⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]
@@ -109,7 +109,7 @@ theorem exists_sign_model [Finite K] (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       ext i j
       simp [signMat, Matrix.diagonal_apply, Matrix.one_apply]
     rw [e, map_one]
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]

@@ -5,6 +5,7 @@ public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.GroupTheory.GLnTwoSplitting.Main
 public import CFSG.LargeExtraspecial.DW4Burn
 public import CFSG.LargeExtraspecial.DW4Data
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -130,7 +131,7 @@ theorem surjective_res (A : W4Loc.Act T R π) (hcard : Nat.card T.Qt = 2 ^ 8)
       ← Nat.card_congr (QuotientGroup.quotientKerEquivRange p).toEquiv]
     exact Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hker).toEquiv
   have hGL : Nat.card (W₁ ≃ₗ[ZMod 2] W₁) = 20160 := by
-    rw [card_linearEquiv_eq hl.finrank₁, CFSG.GH74.Exceptional.card_GL_four_two]
+    rw [card_linearEquiv hl.finrank₁, card_GL_four_two]
   have : Finite (W₁ ≃ₗ[ZMod 2] W₁) := Nat.finite_of_card_ne_zero (by rw [hGL]; norm_num)
   have hle : Nat.card f.range ≤ 20160 := hGL ▸ Subgroup.card_le_card_group f.range
   have h20160 : Nat.card f.range = Nat.card (W₁ ≃ₗ[ZMod 2] W₁) := by

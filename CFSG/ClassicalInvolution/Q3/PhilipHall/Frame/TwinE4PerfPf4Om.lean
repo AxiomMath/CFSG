@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4PerfPf2Fin
+import Certificates.Kernel.OmegaEight.Quat125Cert
 
 public section
 
@@ -78,7 +79,7 @@ theorem fin3ActsOm_of_certs : Fin3ActsOm := by
       rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       rw [← map_mul, ← map_mul, h x hx y hy]
   obtain ⟨g, hg, hgK⟩ := ident_omega hd
-  obtain ⟨h3, hK3, hnc⟩ := three_facts
+  obtain ⟨h3, hK3, hnc⟩ := CertificateChecks.KernelO8.Q125.q125c_three
   have hthree : three ∈ omegaT := three_spec.2
   have hxmem : g⁻¹ * three * g ∈ omegaT :=
     omegaT.mul_mem (omegaT.mul_mem (omegaT.inv_mem hg) hthree) hg

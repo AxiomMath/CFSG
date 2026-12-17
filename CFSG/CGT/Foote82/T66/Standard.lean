@@ -6,6 +6,8 @@ public import CFSG.CGT.Foote82.T66.Overgroup
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Main
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidPlusFacts
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidMinusFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,50 +20,6 @@ section GroupTheory
 
 variable {Γ : Type*} [Group Γ]
 
-private theorem isComponentOf_map_conj {L X : Subgroup Γ} (hL : IsComponentOf L X) (k : Γ) :
-    IsComponentOf (L.map (MulAut.conj k).toMonoidHom) (X.map (MulAut.conj k).toMonoidHom) :=
-  ⟨Subgroup.map_mono hL.1, hL.2.1.map _,
-    CFSG.Open.IsQuasisimple.of_mulEquiv
-      (L.equivMapOfInjective _ (MulAut.conj k).injective).symm hL.2.2⟩
-
-private theorem map_conj_eq_of_mem_centralizer {L : Subgroup Γ} {k : Γ}
-    (hk : k ∈ Subgroup.centralizer (L : Set Γ)) : L.map (MulAut.conj k).toMonoidHom = L := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [(Subgroup.mem_centralizer_iff.mp hk y hy).symm, mul_inv_cancel_right]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, by rw [(Subgroup.mem_centralizer_iff.mp hk x hx).symm, mul_inv_cancel_right]⟩
-
-private theorem map_conj_inf_centralizer {G : Subgroup Γ} {k : Γ} (hk : k ∈ G) (t : Γ) :
-    (G ⊓ Subgroup.centralizer ({t} : Set Γ)).map (MulAut.conj k).toMonoidHom =
-      G ⊓ Subgroup.centralizer ({k * t * k⁻¹} : Set Γ) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, ⟨hyG, hyt⟩, rfl⟩
-    refine ⟨G.mul_mem (G.mul_mem hk hyG) (G.inv_mem hk), ?_⟩
-    calc k * y * k⁻¹ * (k * t * k⁻¹) = k * (y * t) * k⁻¹ := by group
-      _ = k * (t * y) * k⁻¹ := by rw [hyt]
-      _ = k * t * k⁻¹ * (k * y * k⁻¹) := by group
-  · rintro ⟨hxG, hxt⟩
-    refine ⟨k⁻¹ * x * k, ⟨G.mul_mem (G.mul_mem (G.inv_mem hk) hxG) hk, ?_⟩, by group⟩
-    calc k⁻¹ * x * k * t = k⁻¹ * (x * (k * t * k⁻¹)) * k := by group
-      _ = k⁻¹ * ((k * t * k⁻¹) * x) * k := by rw [hxt]
-      _ = t * (k⁻¹ * x * k) := by group
-
-private theorem centralizer_zpowers_eq (s : Γ) :
-    Subgroup.centralizer ((Subgroup.zpowers s : Subgroup Γ) : Set Γ) =
-      Subgroup.centralizer ({s} : Set Γ) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-private theorem isPGroup_zpowers_of_orderOf {s : Γ} (hs : orderOf s = 2) :
-    IsPGroup 2 (Subgroup.zpowers s) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs, pow_one])
-
 private theorem inf_centralizer_singleton_subgroupOf {G : Subgroup Γ} (a : ↥G) :
     (G ⊓ Subgroup.centralizer ({(a : Γ)} : Set Γ)).subgroupOf G =
       Subgroup.centralizer ({a} : Set ↥G) := by
@@ -73,47 +31,15 @@ private theorem inf_centralizer_singleton_subgroupOf {G : Subgroup Γ} (a : ↥G
   · intro hx
     exact ⟨x.2, congrArg Subtype.val hx⟩
 
-private theorem map_subtype_map_conj {G : Subgroup Γ} (A : Subgroup ↥G) (g : ↥G) :
-    (A.map (MulAut.conj g).toMonoidHom).map G.subtype =
-      (A.map G.subtype).map (MulAut.conj (g : Γ)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-private theorem map_conj_eq_self_of_mem_normalizer {L : Subgroup Γ} {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (L : Set Γ)) : L.map (MulAut.conj g).toMonoidHom = L := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * x * g)).mpr ?_, by group⟩
-    rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-    exact hx
-
-private theorem mem_normalizer_of_map_conj_eq {L : Subgroup Γ} {g : Γ}
-    (h : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ Subgroup.normalizer (L : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_left_inj, mul_right_inj] at hyx
-    rwa [← hyx]
-
 private theorem mem_normalizer_inf_centralizer {Γ : Type} [Group Γ] {G L : Subgroup Γ} {g : Γ}
     (hgG : g ∈ G) (hgN : g ∈ Subgroup.normalizer (L : Set Γ)) :
     g ∈ Subgroup.normalizer
       ((G ⊓ Subgroup.centralizer (L : Set Γ) : Subgroup Γ) : Set Γ) := by
-  apply CFSG.CGT.PushingUpLit.CGT6.Nine7.mem_normalizer_of_conjugate_eq
+  apply PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   have hinf : CFSG.conjugate (G ⊓ Subgroup.centralizer (L : Set Γ)) g =
       CFSG.conjugate G g ⊓ CFSG.conjugate (Subgroup.centralizer (L : Set Γ)) g :=
     Subgroup.map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective
-  rw [hinf, CFSG.CGT.PushingUpLit.CGT6.Nine7.conjugate_centralizer,
+  rw [hinf, OddStandard.ChengHeld.conjugate_centralizer,
     CFSG.CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hgN,
     CFSG.CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer hgG)]
 
@@ -240,7 +166,7 @@ private theorem eq_one_of_mem_centralizer_of_mul_self {L : Subgroup (GLV V)} (hp
     simpa using this
   apply hf z hzL
   intro w hw
-  rcases trivial_or_commSpace_le hperf hirr hU with htriv | hle
+  rcases trivial_or_commSpace_le_inh hperf hirr hU with htriv | hle
   · have hzw : z w - w ∈ U := by
       rw [hmemU, map_sub, hzz, ← neg_sub, ZModModule.neg_eq_self]
     intro k hk
@@ -308,7 +234,7 @@ private theorem glaubermanAt_of_isFModule (hgl : GlaubermanF) {L : Subgroup (GLV
       (hα.comp e.surjective)⟩)
   · have : IsSimpleGroup ↥(CFSG.RankThree.PartTwo.omegaMinusTwo m) :=
       isSimpleGroup_statedOmega_quadMinus_of_two_le (K := ZMod 2) (m := m + 1) (by omega)
-        CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
+        omHirrZ
     exact Or.inr (Or.inr ⟨m, hm, nonempty_center_quotient_mulEquiv hP (α.comp e.toMonoidHom)
       (hα.comp e.surjective)⟩)
   · have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
@@ -329,8 +255,8 @@ private theorem Extremal.component_of_inv (hclimb : Climb66) {G S L : Subgroup (
       IsComponentOf L (G ⊓ Subgroup.centralizer ({t} : Set (GLV V))) →
       IsComponentOf L (G ⊓ Subgroup.centralizer ({k * t * k⁻¹} : Set (GLV V))) := by
     intro k hk t ht
-    have := isComponentOf_map_conj ht k
-    rwa [map_conj_eq_of_mem_centralizer hk.2, map_conj_inf_centralizer hk.1] at this
+    have := StandardType.TwE6Coroot.isComponentOf_map_conj' ht k
+    rwa [map_conj_eq_of_le_centralizer hk.2, map_conj_inf_centralizer_singleton hk.1] at this
   have hres : ∀ R : Subgroup (GLV V), R ≤ K → ∀ t ∈ R,
       IsComponentOf L (G ⊓ Subgroup.centralizer ({t} : Set (GLV V))) →
       IsComponentOf L (G ⊓ Subgroup.centralizer (R : Set (GLV V))) := by
@@ -346,8 +272,8 @@ private theorem Extremal.component_of_inv (hclimb : Climb66) {G S L : Subgroup (
   let s' : ↥K := ⟨s, hsG, hsL⟩
   have hu'2 : orderOf u' = 2 := by rw [← Subgroup.orderOf_coe]; exact hu2
   have hs'2 : orderOf s' = 2 := by rw [← Subgroup.orderOf_coe]; exact hs2
-  obtain ⟨T, hT⟩ := (isPGroup_zpowers_of_orderOf hu'2).exists_le_sylow
-  obtain ⟨T', hT'⟩ := (isPGroup_zpowers_of_orderOf hs'2).exists_le_sylow
+  obtain ⟨T, hT⟩ := (isPGroup_zpowers_of_orderOf_two hu'2).exists_le_sylow
+  obtain ⟨T', hT'⟩ := (isPGroup_zpowers_of_orderOf_two hs'2).exists_le_sylow
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq ↥K T' T
   have hks : k * s' * k⁻¹ ∈ (T : Subgroup ↥K) := by
     have h1 : MulAut.conj k • s' ∈ MulAut.conj k • (T' : Subgroup ↥K) :=
@@ -435,7 +361,7 @@ private theorem Extremal.commutator_ne_bot
     rw [Subgroup.map_commutator, Subgroup.map_bot]
     show ⁅A.map G.subtype,
       (A.map (MulAut.conj (⟨g, hg⟩⁻¹ : ↥G)⁻¹).toMonoidHom).map G.subtype⁆ = ⊥
-    rw [inv_inv, map_subtype_map_conj, hAL]
+    rw [inv_inv, map_subtype_conj, hAL]
     exact hbot
   · exfalso
     have h2 := CFSG.CGT.PushingUpLit.CGT6.Nine7.two_le_pRank_of_no_central_involution hAq
@@ -447,7 +373,7 @@ private theorem Extremal.commutator_ne_bot
           have := pow_orderOf_eq_one u
           rwa [hu2, pow_two] at this
         have hu1 := eq_one_of_mem_centralizer_of_mul_self
-          (commutator_eq_self_of_isQuasisimple hLq) h.setup.irrTilde h.faithful huL hucL
+          (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hLq) h.setup.irrTilde h.faithful huL hucL
           (by rw [← Subgroup.coe_mul, hu', Subgroup.coe_one])
         have : u = 1 := Subtype.ext hu1
         rw [this, orderOf_one] at hu2
@@ -492,10 +418,10 @@ private theorem tight_of_component_of_inv {G L : Subgroup (GLV V)}
     rw [MulAut.conj_apply, ht₀', ht2] at this
     exact this.symm
   have h1 := hstar _ htK.1 ht2 htK.2
-  have h2 := isComponentOf_map_conj (hstar t₀ ht₀K.1 ht₀2 ht₀K.2) g
-  rw [map_conj_inf_centralizer hg, ht₀'] at h2
+  have h2 := StandardType.TwE6Coroot.isComponentOf_map_conj' (hstar t₀ ht₀K.1 ht₀2 ht₀K.2) g
+  rw [map_conj_inf_centralizer_singleton hg, ht₀'] at h2
   have hne : L ≠ L.map (MulAut.conj g).toMonoidHom := fun heq =>
-    hgN (mem_normalizer_of_map_conj_eq heq.symm)
+    hgN (mem_normalizer_of_map_conj_eq' heq.symm)
   exact hcomm g hg (CFSG.CGT.PushingUpLit.CGT6.Nine7.commute_of_isCompIn_ne
     ⟨h1.1, h1.2.1.subgroupOf, h1.2.2⟩ ⟨h2.1, h2.2.1.subgroupOf, h2.2.2⟩ hne)
 
@@ -514,7 +440,7 @@ private theorem normalizer_eq_of_tight {G L : Subgroup (GLV V)} {s : GLV V} (hsG
     refine Subgroup.mem_inf.2 ⟨hgG, ?_⟩
     by_contra hgN
     have hodd := htight g hgG hgN
-    rw [map_conj_eq_self_of_mem_normalizer hgK, inf_idem] at hodd
+    rw [map_conj_eq_of_mem_normalizer' hgK, inf_idem] at hodd
     have hdvd := orderOf_dvd_natCard
       (⟨s, Subgroup.mem_inf.2 ⟨hsG, hsL⟩⟩ : ↥(G ⊓ Subgroup.centralizer (L : Set (GLV V))))
     rw [Subgroup.orderOf_mk, hs2] at hdvd
@@ -571,11 +497,11 @@ private theorem Extremal.quasisimple_of_four_dvd {G L : Subgroup (GLV V)} {s : G
   have hZt : Subgroup.zpowers t ≤ layerIn G := Subgroup.zpowers_le.2 htE
   have hLE : L ≤ layerIn G := h.setup.toSetup6.le_layerIn
   have hEG : layerIn G = G := by
-    refine h.eq_of_le (layerIn_le G) le_rfl (isPGroup_zpowers_of_orderOf ht2) hZt ?_
+    refine h.eq_of_le (BranchB.layerIn_le G) le_rfl (isPGroup_zpowers_of_orderOf_two ht2) hZt ?_
       (sup_eq_left.2 hZt).symm
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     exact isComponentOf_of_le_of_le hcompt (le_inf hLE (hcompt.1.trans inf_le_right))
-      (inf_le_inf_right _ (layerIn_le G))
+      (inf_le_inf_right _ (BranchB.layerIn_le G))
   refine ⟨hEG.symm, ?_⟩
   have hlayer : CFSG.layer ↥G = ⊤ := by
     apply Subgroup.map_injective G.subtype_injective
@@ -595,7 +521,7 @@ private theorem Extremal.quasisimple_of_four_dvd {G L : Subgroup (GLV V)} {s : G
   have hL'perf : ⁅L', L'⁆ = L' := by
     apply Subgroup.map_injective G.subtype_injective
     rw [Subgroup.map_commutator, hL'L]
-    exact commutator_eq_self_of_isQuasisimple hLq
+    exact AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hLq
   have hL'comp : CFSG.IsComponent (L'.subgroupOf C') := by
     have hq : CFSG.Open.IsQuasisimple ↥(L'.subgroupOf C') :=
       CFSG.Open.IsQuasisimple.of_mulEquiv
@@ -709,11 +635,11 @@ theorem Extremal.exists_stdForm (hclimb : Climb66)
     hclimb V G S L S s h hS h.setup.S_le h.setup.component hsS hsc hs2
   have hsL : s ∈ Subgroup.centralizer (L : Set (GLV V)) :=
     Subgroup.le_centralizer_iff.mp (h.setup.component.1.trans inf_le_right) hsS
-  have hZp : IsPGroup 2 (Subgroup.zpowers s) := isPGroup_zpowers_of_orderOf hs2
+  have hZp : IsPGroup 2 (Subgroup.zpowers s) := isPGroup_zpowers_of_orderOf_two hs2
   have hZG : Subgroup.zpowers s ≤ G := Subgroup.zpowers_le.2 hsG
   have hcompZ : IsComponentOf L
       (G ⊓ Subgroup.centralizer ((Subgroup.zpowers s : Subgroup (GLV V)) : Set (GLV V))) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     exact hcomps
   have hext : Extremal G (Subgroup.zpowers s) L := h.of_isComponentOf hZp hZG hcompZ
   have hb := h.component_of_inv hclimb hsG hs2 hsL hcomps

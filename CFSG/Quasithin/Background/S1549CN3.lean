@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.S1549CN2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,26 +20,6 @@ section Gen
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem claimN_le_normalizer_of_conj {K S : Subgroup G}
-    (h : ∀ ℓ ∈ K, ∀ y ∈ S, ℓ * y * ℓ⁻¹ ∈ S) : K ≤ Subgroup.normalizer (S : Set G) := by
-  intro ℓ hℓ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h ℓ hℓ y, fun hy => ?_⟩
-  have := h ℓ⁻¹ (K.inv_mem hℓ) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem claimN_exists_mul_of_mem_sup {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left A B hB
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨a, ha, b, hb, hab⟩ := hx'
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
 theorem claimN_Uγ_le_K1 {T V L V₁ Vp H : Subgroup G} (h : HypF98 T V L V₁ Vp H)
     {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)} (s : F8Setup T V L H γ γ' g)
     (hEV : ⁅F9.EH V Vp V₁ H (g : G), F8.Uγ V H (g : G)⁆ = ⊥)
@@ -48,7 +32,7 @@ theorem claimN_Uγ_le_K1 {T V L V₁ Vp H : Subgroup G} (h : HypF98 T V L V₁ V
   intro u hu
   have huH : u ∈ H := h.Uγ_le_H s hu
   refine ⟨huH, le_normalizer_conjClosure Vp H huH, fun v hv => ?_⟩
-  obtain ⟨a, ha, e, he, rfl⟩ := claimN_exists_mul_of_mem_sup hEN (hVU hv)
+  obtain ⟨a, ha, e, he, rfl⟩ := SBd8.mem_sup_of_le_normalizer hEN (hVU hv)
   have hcomm : u * e = e * u := Subgroup.mem_centralizer_iff.mp
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hEV he) u (h.Uγ_le_Vγ hu)
   have hue : u * e * u⁻¹ = e := by rw [hcomm]; group
@@ -96,10 +80,10 @@ theorem claimN_le_of_perfect_of_le_sup {L K Q : Subgroup G} (hL : ⁅L, L⁆ = L
     (hQ : IsPGroup 2 Q) (hQK : Q ≤ Subgroup.normalizer (K : Set G)) (hLKQ : L ≤ K ⊔ Q) :
     L ≤ K := by
   refine (eq_oTwoUpper_of_perfect hL).le.trans (oTwoUpper_le_of_pow_mem fun x hx => ?_)
-  obtain ⟨a, ha, q, hq, rfl⟩ := claimN_exists_mul_of_mem_sup hQK (hLKQ hx)
+  obtain ⟨a, ha, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer hQK (hLKQ hx)
   obtain ⟨m, hm⟩ := hQ ⟨q, hq⟩
   have hq1 : q ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-  obtain ⟨a', ha', hpow⟩ := A4.exists_pow_mul_eq ha (hQK hq) (2 ^ m)
+  obtain ⟨a', ha', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hQK hq) (2 ^ m)
   exact ⟨m, by rw [hpow, hq1, mul_one]; exact ha'⟩
 
 omit [Finite G] in
@@ -112,8 +96,8 @@ theorem claimN_VH_le_sup {T V L V₁ Vp H : Subgroup G} (h : HypF91 T V L V₁ V
   have hUN := le_normalizer_conjClosure Vp H
   have hVN : V ≤ Subgroup.normalizer (conjClosure Vp H : Set G) := h.V_le_H.trans hUN
   have hK : K ≤ Subgroup.normalizer ((conjClosure Vp H ⊔ V : Subgroup G) : Set G) := by
-    refine claimN_le_normalizer_of_conj fun ℓ hℓ y hy => ?_
-    obtain ⟨u, hu, v, hv, rfl⟩ := claimN_exists_mul_of_mem_sup hVN hy
+    refine CFSG.le_normalizer_of_conj fun ℓ hℓ y hy => ?_
+    obtain ⟨u, hu, v, hv, rfl⟩ := SBd8.mem_sup_of_le_normalizer hVN hy
     have h1 : ℓ * u * ℓ⁻¹ ∈ conjClosure Vp H :=
       (Subgroup.mem_normalizer_iff.mp (hUN (hKH hℓ)) u).mp hu
     have e : ℓ * (u * v) * ℓ⁻¹ = (ℓ * u * ℓ⁻¹) * (ℓ * v * ℓ⁻¹ * v⁻¹) * v := by group
@@ -176,7 +160,7 @@ theorem claim_n (h11 : StageLemma14111) (h113 : StageLemma14113) (cx : Ctx49 G T
     hVγ.le.trans (sup_le (hUK.trans le_sup_left) (hEγQ.trans le_sup_right))
   have hWN : conjSub c (F8.Uγ (VZ T M) H (g : G)) ≤ K₁ ⊔ pCoreOf 2 H := by
     have := conjSub_mono c hVN
-    rwa [F7.conjSub_eq_of_mem_normalizer (hHN hcH)] at this
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHN hcH)] at this
   have hJN : Jgrp hb B ≤ K₁ ⊔ pCoreOf 2 H := by
     unfold Jgrp
     exact claimN_preStar_le hF91 hNH hHN le_sup_right hWN od.B_le

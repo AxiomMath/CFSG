@@ -33,13 +33,6 @@ theorem exists_chart3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) {K : Subgroup G} (hK : 
   rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, ← map_one e, e.injective.eq_iff,
     QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
-theorem exists_orderOf_eq_four_of_mem_RSet [Finite G] (hΩ : HypOmegaGen Ω) {R : Subgroup G}
-    (hR : R ∈ RSet Ω) : ∃ u ∈ R, orderOf u = 4 := by
-  obtain ⟨k, -, ⟨e⟩⟩ := Sec6Gen.isQuatSub_of_mem_RSet hΩ hR
-  have : NeZero (2 ^ k) := ⟨by positivity⟩
-  refine ⟨((e.symm (QuaternionGroup.xa 0) : ↥R) : G), (e.symm _).2, ?_⟩
-  rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, QuaternionGroup.orderOf_xa]
-
 theorem natCard_isSylow2In_member [Finite G] (hΩ : HypOmegaModU (.sl2 3 1) Ω) {K P : Subgroup G}
     (hK : K ∈ Ω) (hP : IsSylow2In P K) : Nat.card P = 8 := by
   obtain ⟨z, hz⟩ := hΩ.classical K hK

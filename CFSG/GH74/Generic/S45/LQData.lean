@@ -3,24 +3,12 @@ module
 public import CFSG.GH74.Uniqueness.Bender.AutFixed
 public import CFSG.Blueprint.Catalog
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.GH74.Generic.S45.LQ
-
-theorem isPerfect_of_simple_nonab {F : Type} [Group F] (hs : IsSimpleGroup F)
-    (hnab : ∃ a b : F, a * b ≠ b * a) : Group.IsPerfect F := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator F) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (((commutator_eq_bot_iff F).1 h).is_comm.comm a b)
-  · exact h
-
-theorem stated_of_lieModel_PSL {S : Type} [Group S] {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel S .PSL n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel S .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
 
 end CFSG.GH74.Generic.S45.LQ
 
@@ -28,23 +16,6 @@ namespace CFSG.GH74.Generic.S45.LAlt
 
 open CFSG CFSG.Blueprint Subgroup
 open CFSG.GH74.Uniqueness.Bender
-
-theorem isSubnormal_map_of_normal_range {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hfn : f.range.Normal) {H : Subgroup G} (hH : H.IsSubnormal) : (H.map f).IsSubnormal := by
-  have h1 : H.map f ≤ f.range := Subgroup.map_le_range f H
-  have h2 : ((H.map f).subgroupOf f.range).IsSubnormal := by
-    have : (H.map f).subgroupOf f.range = H.map f.rangeRestrict := by
-      ext ⟨x, hx⟩
-      obtain ⟨g, rfl⟩ := hx
-      simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-      constructor
-      · rintro ⟨h, hh, hf⟩
-        exact ⟨h, hh, Subtype.ext hf⟩
-      · rintro ⟨h, hh, hf⟩
-        exact ⟨h, hh, congrArg Subtype.val hf⟩
-    rw [this]
-    exact hH.map f.rangeRestrict_surjective
-  exact Subgroup.IsSubnormal.trans h1 h2 hfn.isSubnormal
 
 end CFSG.GH74.Generic.S45.LAlt
 
@@ -67,35 +38,10 @@ structure QData (S : Type) [Group S] (ya : MulAut S) (Lb : Subgroup S) (q : ℕ)
   card : Nat.card ↥Lb * 2 = q * (q ^ 2 - 1)
   model : ∀ P : ℕ → Prop, P q → ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ P (p ^ f) ∧ LieModel ↥Lb .PSL 2 p f
 
-theorem center_eq_bot_of_simple_nonab {F : Type} [Group F] (hs : IsSimpleGroup F)
-    (hnab : ∃ a b : F, a * b ≠ b * a) : Subgroup.center F = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
-theorem isQuasisimple_of_simple_nonab {F : Type} [Group F] (hs : IsSimpleGroup F)
-    (hnab : ∃ a b : F, a * b ≠ b * a) : CFSG.IsQuasisimple F := by
-  have hperf : Group.IsPerfect F := LQ.isPerfect_of_simple_nonab hs hnab
-  have hcenter : Subgroup.center F = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  let e : F ⧸ Subgroup.center F ≃* F :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  refine ⟨hperf, MulEquiv.isSimpleGroup e, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
-
 theorem QData.isComponent {S : Type} [Group S] {ya : MulAut S} {Lb : Subgroup S} {q : ℕ}
     (hQ : QData S ya Lb q) : CFSG.IsComponent (Lb.subgroupOf (autFixed ya)) := by
   refine ⟨?_, hQ.sub⟩
-  have hq : CFSG.IsQuasisimple ↥Lb := isQuasisimple_of_simple_nonab hQ.simple hQ.nonab
+  have hq : CFSG.IsQuasisimple ↥Lb := OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hQ.simple hQ.nonab
   exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
     (Subgroup.subgroupOfEquivOfLe hQ.le)).2 hq
 
@@ -177,6 +123,6 @@ theorem exists_component_conj {S : Type} [Group S] (hZ : Subgroup.center S = ⊥
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
   refine ⟨L', ?_, ⟨eLb⟩⟩
   rw [CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL'D]
-  exact ⟨isQuasisimple_of_simple_nonab hs2 hnab2, by rw [← heq]; exact hsubD⟩
+  exact ⟨OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hs2 hnab2, by rw [← heq]; exact hsubD⟩
 
 end CFSG.GH74.Generic.S45

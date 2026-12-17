@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
-import CFSG.Quasithin.AppendixH.Common.InducedAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,7 +22,7 @@ theorem SevenK.IsBarMap.exists_mulAut {K N : Subgroup G} {X : Type} [Group X]
     intro k
     rw [hφ.ker_iff (c k), hφ.ker_iff k, hc k]
     exact (Subgroup.mem_normalizer_iff.mp haN (k : G)).symm
-  obtain ⟨α, hα⟩ := CFSG.ASVolI.AppH.exists_induced_mulAut φ hφ.surjective c hker
+  obtain ⟨α, hα⟩ := exists_induced_aut φ hφ.surjective c hker
   refine ⟨α, fun k k' hkk' => ?_⟩
   have hck : c k = k' := Subtype.ext (by rw [hc k]; exact hkk'.symm)
   rw [hα k, hck]

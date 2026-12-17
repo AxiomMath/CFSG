@@ -64,7 +64,7 @@ theorem commOrEq_of_normalizes (core : A7FusionCore) (hnab : ∃ a b : F, a * b 
     (hzJ : z ∈ Subgroup.normalizer ((K.map (MulAut.conj g).toMonoidHom : Subgroup F) : Set F)) :
     CommOrEq K (K.map (MulAut.conj g).toMonoidHom) := by
   by_contra hbad
-  have hZ : CenterTrivial F := fun x hx => center_trivial_of_simple hnab x hx
+  have hZ : CenterTrivial F := fun x hx => LargeExtraspecial.AS35W.eq_one_of_central hnab x hx
   set J : Subgroup F := K.map (MulAut.conj g).toMonoidHom with hJdef
   set u : F := g * z * g⁻¹ with hudef
   have hJ : IsClassical2A7 ⊤ J u := isClassical2A7_map_conj hK g
@@ -135,7 +135,7 @@ theorem twinPairExclusion_of_core_of_swap
   intro F _ _ _ hnab IH P1 K K' z hK hK' hne hcomm
   by_cases ht : Subgroup.centralizer ({z} : Set F) ≤ Subgroup.normalizer (K : Set F)
   · exact TightSetting.false_of_goldschmidt hnab GS
-      ⟨⟨hK, ht⟩, center_trivial_of_simple hnab, IH, P1⟩
+      ⟨⟨hK, ht⟩, LargeExtraspecial.AS35W.eq_one_of_central hnab, IH, P1⟩
   · exact twinExclusion_of_core_of_swap GS core hS F hnab IH P1 K z hK ht
 
 end CFSG.ClassicalInvolution.Hat2A7T

@@ -10,7 +10,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Enc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoInputs
 public import Certificates.Certificate4083
-public import Certificates.Certificate4083Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,11 +53,6 @@ theorem D7_le_A7s : D7 ≤ A7s := by
   intro g hg
   have : ∀ g ∈ dGens, Perm.sign g = 1 := D7_le_A7s_this
   exact Equiv.Perm.mem_alternatingGroup.mpr (this g hg)
-
-theorem card_D7 : Nat.card D7 = 8 := by
-  have hG : dGens ∈ latGens := by simp [latGens]
-  have := card_Z (i := 0) (by norm_num)
-  simpa [Z, D7, latGens] using this
 
 theorem isSylowTwoOf_T7 : CFSG.QuasithinUnique.IsSylowTwoOf T7 ⊤ :=
   isSylowTwoOf_top_of_card (a := 3) (m := 315)
@@ -114,7 +113,7 @@ theorem alt7_core (hq : CFSG.IsQuasisimple ↥A7s) {B : Subgroup ↥A7s} (hB : B
   have hcardM : Nat.card ↥(B ⊔ T7) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
     rw [← card_map_subtype, hMi]
-    exact card_Z hi
+    exact Quasithin.H23P4.card_lat_a7 hi
   interval_cases i
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 0) (by rw [hcardM]; decide)) hMns
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hcardM]; decide)) hMns
@@ -124,17 +123,17 @@ theorem alt7_core (hq : CFSG.IsQuasisimple ↥A7s) {B : Subgroup ↥A7s} (hB : B
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hcardM]; decide)) hMns
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 2) (by rw [hcardM]; decide)) hMns
   ·
-    have := alt5_simple
+    have := isSimpleGroup_alt5
     have hle : rng5 ≤ B ⊔ T7 := by
       intro k hk
       obtain ⟨h4, h5⟩ := (mem_rng5 k).mp hk
       exact (mem_of_map_eq hMi k).mpr
         ((mem_Z7 (Equiv.Perm.mem_alternatingGroup.mp k.2)).mpr ⟨Or.inl h4, Or.inr h5⟩)
-    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple alt5_nonabelian rng5Equiv
+    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian rng5Equiv
     have hpc : perfectCore (B ⊔ T7) = rng5 :=
       le_antisymm ((perfectCore_le_commutator (B ⊔ T7)).trans (commutator_le_rng5 hMi))
         (le_perfectCore_of_perfect hle hperf5)
-    obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB alt5_nonabelian
+    obtain ⟨eB⟩ := lFamily_equiv_of_perfectCore_equiv hB RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
       ((MulEquiv.subgroupCongr hpc).trans rng5Equiv)
     have hL : IsAlt 7 ↥(⊤ : Subgroup ↥A7s) := ⟨Subgroup.topEquiv⟩
     iterate 4 right

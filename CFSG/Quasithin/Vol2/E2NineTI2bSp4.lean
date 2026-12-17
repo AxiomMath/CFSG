@@ -66,7 +66,7 @@ theorem sp4Leaf_holds : Sp4Leaf := by
   intro A _ _ Ts Ms K Es _ n hn2 hE28 hker hC hLT hSp hMK hMsE
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTs : IsSylowTwoOf Ts ⊤ := hE28.minParabolic.isSylow
-  have hEsP : IsPGroup 2 Es := B6.isPGroup_of_isElemAbelian hE28.elem
+  have hEsP : IsPGroup 2 Es := G92.isPGroup_two_of_elem hE28.elem
   have hV4 : 4 ≤ Nat.card Es := four_le_card_of_sp4 hn2 hTs hC hSp hMK hMsE hEsP hE28.ne_bot
   have hKN : Subgroup.normalizer (K : Set A) = ⊤ := Subgroup.normalizer_eq_top_iff.mpr inferInstance
   have hXN : (⊤ : Subgroup A) ≤ Subgroup.normalizer (K : Set A) := by rw [hKN]

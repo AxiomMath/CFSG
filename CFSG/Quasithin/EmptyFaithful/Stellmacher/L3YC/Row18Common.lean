@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,7 +46,7 @@ theorem card_eq_pow_of_isSylowTwoOf {N S : Subgroup K} (hS : IsSylowTwoOf S N) {
 theorem le_of_normalizes_of_card_dvd {N Lb S₀ : Subgroup K} (hS : IsSylowTwoOf S₀ N)
     (hLN : Lb ≤ N) (hnorm : S₀ ≤ Subgroup.normalizer (Lb : Set K))
     (hdvd : Nat.card S₀ ∣ Nat.card Lb) : S₀ ≤ Lb := by
-  have h1 : Lb.relIndex (S₀ ⊔ Lb) = Lb.relIndex S₀ := B6.relIndex_sup_eq_of_le_normalizer hnorm
+  have h1 : Lb.relIndex (S₀ ⊔ Lb) = Lb.relIndex S₀ := relIndex_sup_of_le_normalizer_ctl hnorm
   obtain ⟨n, hn⟩ := B6.exists_relIndex_eq_two_pow_of_isPGroup hS.2.1 Lb
   have hW : S₀ ⊔ Lb ≤ N := sup_le hS.1 hLN
   have e1 : Lb.relIndex (S₀ ⊔ Lb) * Nat.card ↥(Lb ⊓ (S₀ ⊔ Lb)) = Nat.card ↥(S₀ ⊔ Lb) :=
@@ -113,25 +114,6 @@ theorem three_conj_inner_of_outer_le_two {N : Subgroup K} [N.Normal]
 end Outer
 
 section Center
-
-theorem eq_one_of_central_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnab : ∃ a b : X, a * b ≠ b * a) {z : X} (hz : ∀ a, z * a = a * z) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · have : z ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun g => (hz g).symm
-    rw [h, Subgroup.mem_bot] at this
-    exact this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : a ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp this b).symm
-
-theorem exists_noncomm_of_simple_not_prime {X : Type*} [Group X] [Finite X] [IsSimpleGroup X]
-    (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup X := { ‹Group X› with mul_comm := fun a b => h a b }
-  exact hp (IsSimpleGroup.prime_card (α := X))
 
 end Center
 
@@ -203,7 +185,7 @@ theorem exists_bar_overgroup {H L S : Subgroup G} {t' x : G} {p : ℕ} (hp : p.P
       exact (le_sup_left : L ≤ L ⊔ S) hxL
   have hcardSup : Nat.card ↥(L ⊔ S) = 2 ^ (Classical.choose
       (B6.exists_relIndex_eq_two_pow_of_isPGroup hS2 L)) * Nat.card L := by
-    have h1 : L.relIndex (S ⊔ L) = L.relIndex S := B6.relIndex_sup_eq_of_le_normalizer hSL
+    have h1 : L.relIndex (S ⊔ L) = L.relIndex S := relIndex_sup_of_le_normalizer_ctl hSL
     have e1 : L.relIndex (S ⊔ L) * Nat.card ↥(L ⊓ (S ⊔ L)) = Nat.card ↥(S ⊔ L) :=
       Subgroup.relIndex_mul_card L (S ⊔ L)
     rw [inf_eq_left.mpr le_sup_right, h1,

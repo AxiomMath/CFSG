@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S14SMELocal
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GF2Type.SmithTypeE.E7.IdMod
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,20 +15,6 @@ namespace CFSG.GF2Type.SmithTypeE.E7
 open Subgroup QuadraticMap CFSG.Open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S14
   CFSG.GF2Type.SmithTypeE.DMod CFSG.SmithD6
 open CFSG.LargeExtraspecial.S14.SMK (Inputs10)
-
-theorem card_range_eq_index {H X : Type*} [Group H] (f : H → X) (K : Subgroup H)
-    (hK : ∀ a b, f a = f b ↔ a⁻¹ * b ∈ K) : Nat.card (Set.range f) = K.index := by
-  rw [Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H ⧸ K => (⟨Quotient.liftOn' q f
-    (fun a b hab => (hK a b).mpr (QuotientGroup.leftRel_apply.mp hab)), by
-      induction q using QuotientGroup.induction_on with | H a => exact ⟨a, rfl⟩⟩ :
-      Set.range f)) ⟨fun q q' hqq => ?_, fun y => ?_⟩).symm
-  · induction q using QuotientGroup.induction_on with | H a => ?_
-    induction q' using QuotientGroup.induction_on with | H b => ?_
-    have e : f a = f b := congrArg Subtype.val hqq
-    exact QuotientGroup.eq.mpr ((hK a b).mp e)
-  · obtain ⟨_, a, rfl⟩ := y
-    exact ⟨QuotientGroup.mk a, rfl⟩
 
 theorem card_conj_orbit {H P : Type*} [Group H] [Group P] (σ : H →* P) (F : P) :
     Nat.card (Set.range fun c : H => σ c * F * (σ c)⁻¹) =
@@ -43,20 +30,6 @@ theorem card_conj_orbit {H P : Type*} [Group H] [Group P] (σ : H →* P) (F : P
     calc σ a * F * (σ a)⁻¹ = σ a * (F * ((σ a)⁻¹ * σ b)) * (σ b)⁻¹ := by group
       _ = σ a * ((σ a)⁻¹ * σ b * F) * (σ b)⁻¹ := by rw [h]
       _ = σ b * F * (σ b)⁻¹ := by group
-
-theorem card_perm_orbit {H X : Type*} [Group H] (τ : H →* Equiv.Perm X) (x : X) :
-    Nat.card (Set.range fun c : H => τ c x) =
-      ((MulAction.stabilizer (Equiv.Perm X) x).comap τ).index := by
-  refine card_range_eq_index _ _ fun a b => ?_
-  rw [mem_comap, MulAction.mem_stabilizer_iff, map_mul, map_inv, Equiv.Perm.smul_def,
-    Equiv.Perm.mul_apply]
-  constructor
-  · intro h
-    rw [← h]
-    exact (τ a).symm_apply_apply x
-  · intro h
-    calc τ a x = τ a ((τ a)⁻¹ (τ b x)) := by rw [h]
-      _ = τ b x := (τ a).apply_symm_apply _
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 

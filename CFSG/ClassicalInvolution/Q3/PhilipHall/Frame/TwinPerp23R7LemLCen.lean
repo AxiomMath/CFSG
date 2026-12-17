@@ -3,6 +3,7 @@ module
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LL2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -84,8 +85,8 @@ theorem inf_oddCoreOf_le_of_cover {X E H : Subgroup G} (hHE : H ≤ E) (hHX : H 
     (hcov : E ≤ oddCoreOf E ⊔ H) : oddCoreOf X ⊓ H ≤ oddCoreOf E := by
   refine F7L.le_oddCoreOf_of_cover hHE hcov inf_le_right ?_ ?_
   · intro g hg
-    exact mem_normalizer_inf' (Sec7.le_normalizer_oddCoreOf X (hHX hg)) (Subgroup.le_normalizer hg)
-  · exact (odd_natCard_oddCoreOf X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Sec7.le_normalizer_oddCoreOf X (hHX hg)) (Subgroup.le_normalizer hg)
+  · exact (Asc77.oddCoreOf_odd_natCard X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
 
 theorem comm_mem_oddCore_of_central {X : Subgroup G} {y h : ↥X}
     (hy : QuotientGroup.mk' (classicalInvolutionOddCore ↥X) y ∈ Subgroup.center (SecQuot X)) :

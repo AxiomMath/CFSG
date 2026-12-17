@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3AutL3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC15TCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBCase9B
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,25 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private theorem s1611e3_nine_isElemAbelian2_of_le {A B : Subgroup (MulAut W)}
-    (hA : IsElemAbelian2 A) (hBA : B ≤ A) : IsElemAbelian2 B :=
-  ⟨fun a ha b hb => hA.1 a (hBA ha) b (hBA hb), fun a ha => hA.2 a (hBA ha)⟩
-
-omit [Finite W] in
-private theorem s1611e3_nine_abs_map_conj_map_conj (A : Subgroup (MulAut W))
-    (x y : MulAut W) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      A.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-omit [Finite W] in
-private theorem s1611e3_nine_abs_map_conj_one (A : Subgroup (MulAut W)) :
-    A.map (MulAut.conj (1 : MulAut W)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
 
 private def s1611e3_nine_eqSub {W : Type*} [Group W] (f g : MulAut W) : Subgroup W where
   carrier := {v | f v = g v}
@@ -48,12 +30,6 @@ private theorem s1611e3_nine_eq_on_sup {A B : Subgroup W} {f g : MulAut W}
     (hA : ∀ a ∈ A, f a = g a) (hB : ∀ b ∈ B, f b = g b) :
     ∀ _v ∈ A ⊔ B, f _v = g _v :=
   fun _v hv => (sup_le hA hB : A ⊔ B ≤ s1611e3_nine_eqSub f g) hv
-
-omit [Finite W] in
-private theorem s1611e3_nine_aut_eq_of_eq_on_sup {A B : Subgroup W} (hsup : A ⊔ B = ⊤)
-    {f g : MulAut W} (hA : ∀ a ∈ A, f a = g a) (hB : ∀ b ∈ B, f b = g b) :
-    f = g :=
-  MulEquiv.ext fun v => s1611e3_nine_eq_on_sup hA hB v (by rw [hsup]; trivial)
 
 omit [Finite W] in
 private theorem s1611e3_nine_map_commSub_eq {L : Subgroup (MulAut W)} {x : MulAut W}
@@ -76,20 +52,20 @@ theorem s1611e3_nine_abs_normalizes_conj {X L : Subgroup (MulAut W)} {g : MulAut
   show (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj x).toMonoidHom =
     L.map (MulAut.conj g).toMonoidHom
   have hconj := hg.conj (x * g) (X.mul_mem hxX hg.mem)
-  rw [← s1611e3_nine_abs_map_conj_map_conj L g x] at hconj
+  rw [← burnsideK312_AS_map_conj_mul L g x] at hconj
   rcases hconj with h | h
   · exfalso
     have hxN'' : L.map (MulAut.conj x⁻¹).toMonoidHom = L := by
       have h2 := congrArg (fun A : Subgroup (MulAut W) =>
         A.map (MulAut.conj x⁻¹).toMonoidHom) hxN'
-      rw [s1611e3_nine_abs_map_conj_map_conj, inv_mul_cancel,
-        s1611e3_nine_abs_map_conj_one] at h2
+      rw [burnsideK312_AS_map_conj_mul, inv_mul_cancel,
+        s16h_sl24_map_conj_one] at h2
       exact h2.symm
     have h3 : L.map (MulAut.conj g).toMonoidHom = L := by
       have h2 := congrArg (fun A : Subgroup (MulAut W) =>
         A.map (MulAut.conj x⁻¹).toMonoidHom) h
-      rwa [s1611e3_nine_abs_map_conj_map_conj, inv_mul_cancel,
-        s1611e3_nine_abs_map_conj_one, hxN''] at h2
+      rwa [burnsideK312_AS_map_conj_mul, inv_mul_cancel,
+        s16h_sl24_map_conj_one, hxN''] at h2
     exact hg.ne h3
   · exact h
 
@@ -230,7 +206,7 @@ theorem s1611e3_nine_abs_card_le_sixteen {X L : Subgroup (MulAut W)} {g : MulAut
   · have hE₀eq : E₀ = E := by rw [hE₀def]; exact inf_eq_left.mpr hEN
     have h16 := s1611e3_nine_abs_card_normalizer_le_sixteen hg hL3 hcard4 hE₀X hab₀ hE₀N
     rwa [hE₀eq] at h16
-  · rw [_root_.IsConcreteLE.le_iff] at hEN
+  · rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hEN
     push Not at hEN
     obtain ⟨t, htE, htN⟩ := hEN
     have htL : L.map (MulAut.conj t).toMonoidHom =
@@ -284,13 +260,13 @@ theorem s1611e3_nine_abs_card_le_sixteen {X L : Subgroup (MulAut W)} {g : MulAut
           · exact h
         have hxt : (L.map (MulAut.conj t).toMonoidHom).map
             (MulAut.conj (x : MulAut W)).toMonoidHom = L := by
-          rw [htL, ← hxL, s1611e3_nine_abs_map_conj_map_conj L (x : MulAut W) (x : MulAut W),
+          rw [htL, ← hxL, burnsideK312_AS_map_conj_mul L (x : MulAut W) (x : MulAut W),
             show (x : MulAut W) * (x : MulAut W) = 1 from hab.2 x x.2,
-            s1611e3_nine_abs_map_conj_one]
+            s16h_sl24_map_conj_one]
         have hnorm : (x : MulAut W) * t ∈ Subgroup.normalizer (L : Set (MulAut W)) := by
           rw [Subgroup.mem_normalizer_iff_map_conj_eq]
           show L.map (MulAut.conj ((x : MulAut W) * t)).toMonoidHom = L
-          rw [← s1611e3_nine_abs_map_conj_map_conj L t (x : MulAut W)]
+          rw [← burnsideK312_AS_map_conj_mul L t (x : MulAut W)]
           exact hxt
         exact ⟨E.mul_mem x.2 htE, hnorm⟩
     have hcard_sub : Nat.card ↥(E₀.subgroupOf E) = Nat.card ↥E₀ :=
@@ -376,7 +352,7 @@ theorem s1611e3_nine_abs_five_le_rkIdx_of_stab {X L : Subgroup (MulAut W)} {g : 
     have hx2 : x * x = 1 := hab.2 x hxE
     have hxinv_eq : (x⁻¹ : MulAut W) = x := inv_eq_of_mul_eq_one_right hx2
     have hconj : x * a * x⁻¹ = a := by
-      apply s1611e3_nine_aut_eq_of_eq_on_sup hsup
+      apply mulAut_eq_of_eqOn_sup hsup
       · intro w hw
         have haW₀' : a w ∈ W₀ := by
           have := Subgroup.mem_map_of_mem a.toMonoidHom hw
@@ -412,7 +388,7 @@ theorem s1611e3_nine_abs_five_le_rkIdx_of_stab {X L : Subgroup (MulAut W)} {g : 
     have hx2 : x * x = 1 := hab.2 x hxE
     have hxinv_eq : (x⁻¹ : MulAut W) = x := inv_eq_of_mul_eq_one_right hx2
     have hconj : x * a * x⁻¹ = a := by
-      apply s1611e3_nine_aut_eq_of_eq_on_sup hsup
+      apply mulAut_eq_of_eqOn_sup hsup
       · intro w hw
         have hxw : x w ∈ W₀ := by
           have := Subgroup.mem_map_of_mem x.toMonoidHom hw

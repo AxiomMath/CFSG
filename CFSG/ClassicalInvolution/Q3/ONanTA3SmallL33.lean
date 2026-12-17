@@ -2,22 +2,14 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import Certificates.Certificate9741
-public import Certificates.Certificate9742
+import Certificates.Kernel.PermCent.KL33Glue
+public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallInner
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.TA3
 
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.L33 Check
-
-theorem l33_check_9741 :
-    goodCheck 100 (elemsT QP) = true :=
-  Certificates.certificate9741
-
-theorem l33_goodOrInner :
-    ∀ t : QA.originalSubgroup, orderOf t = 2 →
-      GoodOrInnerPred (QP.originalSubgroup.subgroupOf QA.originalSubgroup) t :=
-  Certificates.certificate9742
 
 theorem concreteLeaf_l33 :
     ConcreteLeaf (Equiv.Perm (Fin 26)) QP.originalSubgroup QA.originalSubgroup := by
@@ -35,7 +27,7 @@ theorem concreteLeaf_l33 :
       Subgroup.eq_of_le_of_card_ge hPX (by rw [hk, hP])
     subst hXP
     refine Or.inr (good_of_goodCheck (ι := QP.originalSubgroup.subtype) Subtype.val_injective
-      (fun m => ?_) l33_check_9741 hd hc.1)
+      (fun m => ?_) Certificates.certificate9741 hd hc.1)
     rw [mem_elemsT QP QP_ok m]
     exact ⟨fun hm => ⟨⟨m, hm⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
   ·
@@ -54,7 +46,7 @@ theorem concreteLeaf_l33 :
     have hNtop : N ≠ ⊤ := fun h => by
       rw [h, Subgroup.index_top] at hidx
       omega
-    exact Or.inr (good_of_goodOrInner hN hNtop hd hc (l33_goodOrInner t hd.order))
+    exact Or.inr (good_of_goodOrInner hN hNtop hd hc (Certificates.Kernel.PkCV.L33R.Glue.l33_goodOrInner t hd.order))
 
 section Leaf
 

@@ -41,38 +41,6 @@ theorem exists_minimal_invariant {G : Type*} [Group G] [Finite G] (z : G) (U : S
     by_contra hne
     exact hmin T₁ ⟨hle.trans hT.1, h, hinv₁⟩ (lt_of_le_of_ne hle hne)
 
-theorem mem_normalizer_of_commute {G : Type*} [Group G] {T : Subgroup G} {y : G}
-    (h : ∀ t ∈ T, y * t = t * y) : y ∈ normalizer (T : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have hg' : g ∈ T := hg
-    show y * g * y⁻¹ ∈ T
-    rw [h g hg']
-    simpa using hg'
-  · intro hg
-    have hg' : y * g * y⁻¹ ∈ T := hg
-    have h1 : y * (y * g * y⁻¹) = y * g := by rw [h _ hg']; group
-    have h2 : y * g * y⁻¹ = g := mul_left_cancel h1
-    show g ∈ T
-    rw [← h2]
-    exact hg'
-
-theorem mem_normalizer_of_forward {G : Type*} [Group G] {T : Subgroup G} {y : G}
-    (h1 : ∀ t ∈ T, y * t * y⁻¹ ∈ T) (h2 : ∀ t ∈ T, y⁻¹ * t * y ∈ T) :
-    y ∈ normalizer (T : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact h1 g hg
-  · intro hg
-    have := h2 _ hg
-    have e : y⁻¹ * (y * g * y⁻¹) * y = g := by group
-    rw [e] at this
-    exact this
-
 theorem isSimpleSection_bot {A : Type} [Group A] [Finite A] {Y : Subgroup A}
     (hY : IsSimpleGroup ↥Y) {p : ℕ} (hp5 : 5 ≤ p) (hpY : p ∣ Nat.card ↥Y)
     (h3 : 3 ∣ Nat.card ↥Y) : S622IsSimpleSection Y ⊥ := by

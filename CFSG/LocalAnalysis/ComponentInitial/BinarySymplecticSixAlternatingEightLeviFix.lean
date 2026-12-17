@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightPointAction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -36,8 +38,8 @@ theorem eq_comb (w : 𝔼) :
   apply Subtype.ext
   apply e.repr.injective
   ext i
-  simp only [Submodule.coe_add, Submodule.coe_smul, map_add, map_smul, Finsupp.add_apply,
-    Finsupp.smul_apply, Basis.repr_self, smul_eq_mul]
+  simp only [Submodule.coe_add, Submodule.coe_smul, map_add, map_smul, add_apply,
+    _root_.smul_apply, Basis.repr_self, smul_eq_mul]
   rcases i with i | i <;> fin_cases i
   · simp [repr_inl_zero he w]
   · simp
@@ -83,9 +85,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2)
 local notation "𝔼" => pairOrth b (e (Sum.inl 0)) (e (Sum.inr 0))
 local notation "sE" => OddQuadraticFive.sE
 
-theorem zmod_two_eq_of_add_eq_zero : ∀ x y : ZMod 2, x + y = 0 → x = y := by
-  decide
-
 theorem bilin_sE (S : bilinIsometryGroup (b.restrict 𝔼)) (x y : 𝔼) :
     b (sE S x) (sE S y) = b x y :=
   OddQuadraticFive.b_sE S x y
@@ -95,7 +94,7 @@ theorem bilin_e_add_of_fix {S : bilinIsometryGroup (b.restrict 𝔼)} {u : 𝔼}
   have h := bilin_sE S u x
   rw [hu] at h
   rw [map_add, h]
-  exact OddQuadraticFive.zmod2_add_self _
+  exact two_add_self _
 
 include hb he in
 theorem bilin_symm_of_fix {S : bilinIsometryGroup (b.restrict 𝔼)}
@@ -104,9 +103,9 @@ theorem bilin_symm_of_fix {S : bilinIsometryGroup (b.restrict 𝔼)}
   set v₂ := sE S (ptF₂ he) + ptF₂ he with hv₂
   set v₃ := sE S (ptF₃ he) + ptF₃ he with hv₃
   have hSf₂ : sE S (ptF₂ he) = ptF₂ he + v₂ := by
-    rw [hv₂, add_left_comm, add_self_eq_zero_zmod_two, add_zero]
+    rw [hv₂, add_left_comm, f2_add_self, add_zero]
   have hSf₃ : sE S (ptF₃ he) = ptF₃ he + v₃ := by
-    rw [hv₃, add_left_comm, add_self_eq_zero_zmod_two, add_zero]
+    rw [hv₃, add_left_comm, f2_add_self, add_zero]
   have hvv : b v₂ v₃ = 0 := bilin_eq_zero_of_perp he
     (bilin_e_add_of_fix h₂ _) (bilin_e_add_of_fix h₃ _)
     (bilin_e_add_of_fix h₂ _) (bilin_e_add_of_fix h₃ _)
@@ -121,7 +120,7 @@ theorem bilin_symm_of_fix {S : bilinIsometryGroup (b.restrict 𝔼)}
     b (e (Sum.inr 1)) (e (Sum.inr 2)) + b v₂ (e (Sum.inr 2))
   rw [hff, hvv, add_zero, zero_add] at hiso
   rw [hff, hff', zero_add, zero_add, BinarySymplecticTransvection.symm_apply hb]
-  exact (zmod_two_eq_of_add_eq_zero _ _ hiso).symm
+  exact (zmod_two_eq_of_add _ _ hiso).symm
 
 include hb he in
 theorem eq_of_fix {S S' : bilinIsometryGroup (b.restrict 𝔼)}
@@ -136,8 +135,8 @@ theorem eq_of_fix {S S' : bilinIsometryGroup (b.restrict 𝔼)}
     have h1 := bilin_e_add_of_fix hu x
     have h2 := bilin_e_add_of_fix hu' x
     rw [map_add] at h1 h2 ⊢
-    rw [zmod_two_eq_of_add_eq_zero _ _ h1, zmod_two_eq_of_add_eq_zero _ _ h2]
-    exact OddQuadraticFive.zmod2_add_self _
+    rw [zmod_two_eq_of_add _ _ h1, zmod_two_eq_of_add _ _ h2]
+    exact two_add_self _
   have hf : ∀ j : Fin 3, ∀ y : 𝔼,
       b (e (Sum.inr j)) (sE S y + sE S' y) = b (sE S y) (e (Sum.inr j)) +
         b (sE S' y) (e (Sum.inr j)) := by
@@ -145,21 +144,21 @@ theorem eq_of_fix {S S' : bilinIsometryGroup (b.restrict 𝔼)}
     rw [map_add]
     congr 1 <;> exact BinarySymplecticTransvection.symm_apply hb _ _
   have hF₂ : sE S (ptF₂ he) = sE S' (ptF₂ he) := by
-    apply OddQuadraticFive.eq_of_add_eq_zero_zmod2
+    apply eq_of_add_eq_zero_V
     refine eq_zero_of_forall_bilin he (hsame (ptE₂ he) h₂ h₂' _) (hsame (ptE₃ he) h₃ h₃' _) ?_ ?_
     · rw [Submodule.coe_add, hf, k₁]
-      exact OddQuadraticFive.zmod2_add_self _
+      exact two_add_self _
     · rw [Submodule.coe_add, hf, k₂]
-      exact OddQuadraticFive.zmod2_add_self _
+      exact two_add_self _
   have hF₃ : sE S (ptF₃ he) = sE S' (ptF₃ he) := by
-    apply OddQuadraticFive.eq_of_add_eq_zero_zmod2
+    apply eq_of_add_eq_zero_V
     refine eq_zero_of_forall_bilin he (hsame (ptE₂ he) h₂ h₂' _) (hsame (ptE₃ he) h₃ h₃' _) ?_ ?_
     · rw [Submodule.coe_add, hf]
       change b (sE S (ptF₃ he)) (ptF₂ he) + b (sE S' (ptF₃ he)) (ptF₂ he) = 0
       rw [bilin_symm_of_fix hb he h₂ h₃, bilin_symm_of_fix hb he h₂' h₃', k₂]
-      exact OddQuadraticFive.zmod2_add_self _
+      exact two_add_self _
     · rw [Submodule.coe_add, hf, k₃]
-      exact OddQuadraticFive.zmod2_add_self _
+      exact two_add_self _
   refine Subtype.ext (Units.ext (LinearMap.ext fun w => ?_))
   change sE S w = sE S' w
   rw [eq_comb he w]

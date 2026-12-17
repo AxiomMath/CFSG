@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshStep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshQCert
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,10 +22,6 @@ set_option linter.unusedSectionVars false
 
 variable {d : G} {α : ℕ}
 
-theorem comm_of_conj_eq {X y : G} (h : X * y * X⁻¹ = y) : X * y = y * X := by
-  calc X * y = (X * y * X⁻¹) * X := by group
-    _ = y * X := by rw [h]
-
 theorem tblEq_conj_of_valG {X : G} {a : Multiplicative (ZMod 2)} {σ : G12}
     (hX : X = jH e₀ (a, σ)) {T : Table} (hT : Rep 14 T (kapP (a, (σ : Equiv.Perm (Fin 12)))))
     {y f : List (Fin 5 × Bool)} (h : valG e₀ f = X * valG e₀ y * X⁻¹) :
@@ -39,7 +36,7 @@ theorem tblEq_conj_of_valG {X : G} {a : Multiplicative (ZMod 2)} {σ : G12}
   rw [map_mul, map_mul] at h3
   have r1 := Rep.compT hT (rep_tblW y)
   have r2 := Rep.compT (rep_tblW f) hT
-  exact (tblEq_iff_eq r1 r2).2 h3.symm
+  exact (KS.Tbl.tblEq_iff_eq r1 r2).2 h3.symm
 
 section Cert
 
@@ -68,7 +65,7 @@ theorem xElt_eq_zWord (he2 : orderOf e = 2) (hd : CentralSwap e₀ α d) (hα : 
       have h1 := xAct_sound e₀ hd hws hxa
       have h2 := valG_eq_of_tblEq e₀ hxe
       rw [hvE] at h1 h2
-      exact comm_of_conj_eq (h1.symm.trans h2)
+      exact comm_of_conj' (h1.symm.trans h2)
   have hcommC : X * cG e₀ = cG e₀ * X := by
     unfold xIs at hxc
     cases hxa : xAct α wS wJ with
@@ -78,7 +75,7 @@ theorem xElt_eq_zWord (he2 : orderOf e = 2) (hd : CentralSwap e₀ α d) (hα : 
       have h1 := xAct_sound e₀ hd hws hxa
       have h2 := valG_eq_of_tblEq e₀ hxc
       rw [hvJ] at h1 h2
-      exact comm_of_conj_eq (h1.symm.trans h2)
+      exact comm_of_conj' (h1.symm.trans h2)
   have hXHc : X ∈ HcG e₀ :=
     ⟨mem_centralizer_iff.2 fun h hh => by
         rw [Set.mem_singleton_iff] at hh; rw [hh]; exact hcommE.symm,
@@ -161,14 +158,14 @@ theorem xElt_eq_zWord (he2 : orderOf e = 2) (hd : CentralSwap e₀ α d) (hα : 
       ((Multiplicative.toAdd a).val + α * lamP ((μ⁻¹ * σ * μ : G12) : Equiv.Perm (Fin 12)))
     have r2 := Rep.compT hrep hpow
     rw [hval] at r2
-    refine (tblEq_iff_eq hrepq r2).2 ?_
+    refine (KS.Tbl.tblEq_iff_eq hrepq r2).2 ?_
     have h7 := congrArg kapM hq2
     rw [map_mul, map_pow] at h7
     exact h7
   simp only [hsEqn, Bool.not_true, Bool.false_or] at hrest
   obtain ⟨β, hβ, hβt⟩ := List.any_eq_true.1 hrest
   refine ⟨β, by simpa using hβ, ?_⟩
-  have h5 := (tblEq_iff_eq hrep (rep_tblW (zWord α β))).1 hβt
+  have h5 := (KS.Tbl.tblEq_iff_eq hrep (rep_tblW (zWord α β))).1 hβt
   have h6 : (a, σ) = wordVal (zWord α β) := kapM_injective h5
   rw [hXj, h6]
   rfl

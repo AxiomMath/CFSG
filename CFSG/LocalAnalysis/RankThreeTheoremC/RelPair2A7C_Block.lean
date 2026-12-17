@@ -15,14 +15,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup Equiv
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem a7b_normalizer_le {C V : Subgroup G} (hCV : C ≤ V)
-    (hC : (C.subgroupOf V).Characteristic) :
-    normalizer (V : Set G) ≤ normalizer (C : Set G) := by
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    (C.subgroupOf V)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCV] at h
-
 section Frame
 
 variable {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
@@ -33,12 +25,6 @@ theorem a7b_V_le (hF : A7Frame D H V ι) : V ≤ a7I H ι := by
   have hmem : ι ⟨v, hF.V_le hv⟩ ∈ (V.subgroupOf H).map ι := ⟨⟨v, hF.V_le hv⟩, hv, rfl⟩
   rw [hF.V_img] at hmem
   exact mem_a7I_iff.2 ⟨⟨v, hF.V_le hv⟩, a7Four_le_a7Five (a7b_vOne_le_a7Four hmem), rfl⟩
-
-omit [Finite G] in
-theorem a7b_K_le (hF : A7Frame D H V ι) : a7K H ≤ a7I H ι := by
-  rintro _ ⟨k, hk, rfl⟩
-  have hk' : k ∈ ι.ker := hF.ker_eq ▸ hk
-  exact mem_a7I_iff.2 ⟨k, (MonoidHom.mem_ker.1 hk').symm ▸ one_mem _, rfl⟩
 
 omit [Finite G] in
 theorem a7b_inf_normalizer_le (hF : A7Frame D H V ι) {C : Subgroup G} (hCV : C ≤ V)
@@ -85,7 +71,7 @@ omit [Finite G] in
 theorem a7b_card_I (hF : A7Frame D H V ι) : Nat.card (a7I H ι) = 60 * Nat.card (a7K H) := by
   have h1 : Nat.card (a7I H ι) = Nat.card (a7Five.comap ι) :=
     Subgroup.card_map_of_injective H.subtype_injective
-  have h2 := card_eq_card_map_mul_card_inf_ker ι (a7Five.comap ι)
+  have h2 := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul ι (a7Five.comap ι)
   rw [Subgroup.map_comap_eq, inf_eq_right.2 (a7Five_le_alternatingGroup.trans hF.A7_le),
     inf_eq_right.2 (MonoidHom.ker_le_comap ι a7Five), a7b_card_a7Five, hF.ker_eq] at h2
   have h3 : Nat.card (a7K H) = Nat.card (primeComplementCore (G := H) 3) :=
@@ -124,7 +110,7 @@ theorem A7Frame.cgsIn_ne {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
   intro heq
   have hle : CFSG.Quasithin.cgsIn (a7I H ι) V ≤ (a7Four.comap ι).map H.subtype :=
     iSup_le fun C => iSup_le fun hCV => iSup_le fun hC0 => iSup_le fun hC =>
-      a7b_inf_normalizer_le hF hCV hC0 (a7b_normalizer_le hCV hC)
+      a7b_inf_normalizer_le hF hCV hC0 (CGT.PushingUp.normalizer_le_normalizer_of_characteristic' hCV hC)
   obtain ⟨hσ5, hσ4⟩ := a7b_mem_a7Five_not_mem_a7Four
   obtain ⟨h, hh⟩ := MonoidHom.mem_range.1 (hF.A7_le (a7Five_le_alternatingGroup hσ5))
   have hI : (h : G) ∈ a7I H ι := mem_a7I_iff.2 ⟨h, hh ▸ hσ5, rfl⟩

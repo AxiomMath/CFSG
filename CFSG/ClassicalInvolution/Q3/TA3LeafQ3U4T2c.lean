@@ -65,7 +65,7 @@ theorem eq_of_comm_range_U4 (hq3 : p ^ f = 3) (hp2 : p ≠ 2) (ht0 : t ≠ 0)
     (hg : ∀ x ∈ ((QuotientGroup.mk' (scal p f K)).comp (bdHomU h hR)).range, g * x = x * g) :
     g = 1 ∨ g = QuotientGroup.mk X := by
   obtain ⟨G, rfl⟩ := QuotientGroup.mk_surjective g
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     rw [show (4 : K) = 2 * 2 by norm_num]
     exact mul_ne_zero h2K h2K

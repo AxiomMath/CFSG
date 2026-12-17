@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.FusionDefs_2
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P6
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 
 variable {G : Type*} [Group G]
-
-theorem mem_of_pow_mem_of_coprime {K : Subgroup G} {x : G} {a b : ℕ} (hab : a.Coprime b)
-    (ha : x ^ a ∈ K) (hb : x ^ b ∈ K) : x ∈ K := by
-  obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime hab
-  have h1 : (x ^ a) ^ u * (x ^ b) ^ v = x := by
-    rw [← zpow_natCast x a, ← zpow_natCast x b, ← zpow_mul, ← zpow_mul, ← zpow_add]
-    have : (a : ℤ) * u + b * v = 1 := by linarith [huv]
-    rw [this, zpow_one]
-  rw [← h1]
-  exact mul_mem (zpow_mem ha u) (zpow_mem hb v)
 
 theorem pow_relIndex_mem_of_normal {K H : Subgroup G} [(K.subgroupOf H).Normal] {x : G}
     (hx : x ∈ H) : x ^ K.relIndex H ∈ K := by
@@ -54,26 +46,20 @@ theorem exists_isPGroup_three_not_mem [Finite G] {K H : Subgroup G} [(K.subgroup
     have hyb : y ^ (3 ^ b) = 1 := congrArg Subtype.val hb
     have hcop : m.Coprime (3 ^ b) :=
       Nat.Coprime.pow_right _ ((Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hm3)))
-    exact hyK (mem_of_pow_mem_of_coprime hcop hym (by rw [hyb]; exact K.one_mem))
-
-theorem exists_isSylowOf_ge [Finite G] {p : ℕ} [Fact p.Prime] {Q K : Subgroup G} (hQ : IsPGroup p Q)
-    (hQK : Q ≤ K) : ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ P := by
-  obtain ⟨S, hS⟩ := (hQ.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, fun q hq => ?_⟩
-  exact ⟨⟨q, hQK hq⟩, hS (Subgroup.mem_subgroupOf.2 hq), rfl⟩
+    exact hyK (mem_of_pow_mem_of_pow_mem hcop hym (by rw [hyb]; exact K.one_mem))
 
 theorem mem_of_isPGroup_three_of_card [Finite G] {I Λ : Subgroup G} (hΛI : Λ ≤ I)
     (hΛn : ∀ i ∈ I, ∀ l ∈ Λ, i * l * i⁻¹ ∈ Λ) (h9 : 9 ∣ Nat.card Λ)
     (hI : Nat.card I ∣ 2 ^ 5 * 3 ^ 2 * 5 ^ 2) {g : G} (hg : g ∈ I) (hg3 : IsPGroup 3 (zpowers g)) :
     g ∈ Λ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hP, hgP⟩ := exists_isSylowOf_ge hg3 (zpowers_le.2 hg)
+  obtain ⟨P, hP, hgP⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hg3 (zpowers_le.2 hg)
   have hnorm : I ≤ normalizer (Λ : Set G) := fun i hi =>
     mem_normalizer_iff.2 fun l => ⟨fun hl => hΛn i hi l hl, fun hl => by
       have := hΛn i⁻¹ (inv_mem hi) _ hl
       simpa [mul_assoc] using this⟩
   have hPΛ := isSylowOf_of_fusionIsSylowIn
-    (fusionIsSylowIn_inf_of_normal (fusionIsSylowIn_of_isSylowOf hP) hΛI hnorm)
+    (fusionIsSylowIn_inf_of_normal (Holt.fusionIsSylowIn_of_isSylowOf hP) hΛI hnorm)
   have hcΛ := hPΛ.card_eq
   have hcP := hP.card_eq
   have hΛpos : 0 < Nat.card Λ := Nat.card_pos

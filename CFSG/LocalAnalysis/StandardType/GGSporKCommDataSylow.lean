@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKCommDataF
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,7 +13,7 @@ namespace CFSG.StandardType.SporadicShape
 open CFSG CFSG.StandardType CFSG.Monster.B.Pinned
 open scoped Pointwise
 
-private theorem commData_actMat_pow {G : Type} [Group G] {p n : ℕ} [NeZero p] {q : Fin n → G}
+public theorem commData_actMat_pow {G : Type} [Group G] {p n : ℕ} [NeZero p] {q : Fin n → G}
     {z : G} {M : Matrix (Fin n) (Fin n) (ZMod p)} (hD : CommData p q z M) {x : G}
     (hx : ∀ i, x⁻¹ * q i * x ∈ Subgroup.closure (Set.range q)) (k : ℕ) :
     CommData.actMat p q z M (x ^ k) = CommData.actMat p q z M x ^ k := by
@@ -123,7 +124,7 @@ theorem commData_sup_zpowers_inf_centralizer {G : Type} [Group G] [Finite G] {p 
   set Q : Subgroup G := Subgroup.closure (Set.range q) with hQ
   have hxQ : ∀ g ∈ Q, x⁻¹ * g * x ∈ Q := fun g hg => CommData.conj_mem hx hg
   have hxN : Subgroup.zpowers x ≤ Subgroup.normalizer (Q : Set G) :=
-    Subgroup.zpowers_le.2 (mem_normalizer_of_conj hxQ)
+    Subgroup.zpowers_le.2 (mem_normalizer_of_forall_conj_mem hxQ)
   apply le_antisymm
   · rintro s ⟨hsQx, hsC⟩
     have hsup : ((Q ⊔ Subgroup.zpowers x : Subgroup G) : Set G) =

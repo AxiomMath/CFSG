@@ -3,6 +3,8 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Quasithin.SteinbergBSEscapingOvergroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,15 +29,6 @@ variable {G : Type*} [Group G]
     induction x using QuotientGroup.induction_on with | H l => ?_
     rw [QuotientGroup.congr_mk, map_mul]
     rfl
-
-theorem normalizer_le_normalizer_map_characteristic (L : Subgroup G) (K : Subgroup L)
-    [hK : K.Characteristic] :
-    normalizer (L : Set G) ≤ normalizer (K.map L.subtype : Set G) := by
-  refine le_normalizer_iff.2 fun g hg x hx => ?_
-  obtain ⟨y, hy, rfl⟩ := hx
-  refine ⟨normalizerMonoidHom L ⟨g, hg⟩ y, ?_, normalizerMonoidHom_apply_apply_coe L ⟨g, hg⟩ y⟩
-  rw [← characteristic_iff_map_eq.mp hK (normalizerMonoidHom L ⟨g, hg⟩)]
-  exact mem_map_of_mem _ hy
 
 @[expose] noncomputable def quotientCentralizer (X L : Subgroup G) (K : Subgroup L)
     [K.Characteristic] : Subgroup G :=

@@ -124,7 +124,7 @@ theorem sec85_exists_fpf (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   have hinf : fixedSub Mo {la} ⊓ fixedSub Mo {lb} = ⊥ := by
     rw [hka, hkb]
     exact hdec.inf_eq_bot
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hker_mem : ∀ g : ↥(Rt M (LB M Q B) t), (g : G) ∈ hc.CN t → ∀ a' : Mo, g • a' = a' :=
     fun g hg a' => hkerAct g (by rw [hpts.ker]; exact Subgroup.mem_subgroupOf.mpr hg) a'
   have hlaa : ∀ a' : Mo, la • la • a' = a' := by

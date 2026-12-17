@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.PerpProof.PerpBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

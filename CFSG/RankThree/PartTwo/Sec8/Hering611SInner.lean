@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering611SMax
 public import CFSG.RankThree.PartTwo.Sec8.Hering611Lift
 public import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 import CFSG.RankThree.PartTwo.KFacts.K71Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec4
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conj_injective_of_center_eq_bot' {K : Type*} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := congrArg (fun γ : MulAut K => γ z) hg
-    exact (mul_inv_eq_iff_eq_mul.mp (by simpa [MulAut.conj_apply] using this)).symm
-  rwa [hZ, Subgroup.mem_bot] at this
 
 theorem qL_injective_on_inf {A L : Subgroup G} (hAe : CFSG.Assembly.IsElemAbelian 3 A) {a b : L}
     (ha : (a : G) ∈ A) (hb : (b : G) ∈ A) (hab : qL L a = qL L b) : a = b := by
@@ -49,7 +40,7 @@ theorem exists_mem_inf_of_conj_mem {A L : Subgroup G}
     {x : L ⧸ aschbacherSolvableCore 3 L}
     (hx : (MulAut.conj x : MulAut (L ⧸ aschbacherSolvableCore 3 L)) ∈ autThetaQuot A L) :
     ∃ a : L, (a : G) ∈ A ∧ qL L a = x := by
-  have hinj := conj_injective_of_center_eq_bot' hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨g, hgN, hgA, hg⟩ := mem_autThetaQuot_iff.mp hx
   have hgg : actHom L ⟨g, hgN⟩ = MulAut.conj x := hg
   have hfix : ∀ b (hb : b ∈ A), actHom L ⟨b, hAN hb⟩ x = x := by
@@ -64,7 +55,7 @@ theorem exists_mem_inf_of_conj_mem {A L : Subgroup G}
         actHom L ⟨b, hAN hb⟩ * MulAut.conj x := by
       rw [← hgg, ← map_mul, ← map_mul, hgb]
     apply hinj
-    rw [← KFacts.mul_mulAutConj_mul_inv, ← hc, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← hc, mul_inv_cancel_right]
   have hg3 : (⟨g, hgN⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
     Subtype.ext (hAe.2 g hgA)
   have hx3 : x ^ 3 = 1 := by
@@ -103,7 +94,7 @@ theorem card_inf_L_of {A L : Subgroup G} (hAe : CFSG.Assembly.IsElemAbelian 3 A)
     (hn : Nat.card (autThetaQuot A L ⊓ (MulAut.conj : (L ⧸ aschbacherSolvableCore 3 L) →*
       MulAut (L ⧸ aschbacherSolvableCore 3 L)).range : Subgroup _) = n) :
     Nat.card ↥(A ⊓ L) = n := by
-  have hinj := conj_injective_of_center_eq_bot' hZ
+  have hinj := conj_injective_of_center_bot hZ
   set ιc : (L ⧸ aschbacherSolvableCore 3 L) →* MulAut (L ⧸ aschbacherSolvableCore 3 L) :=
     MulAut.conj with hιc
   set X : Subgroup (L ⧸ aschbacherSolvableCore 3 L) :=

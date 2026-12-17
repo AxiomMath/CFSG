@@ -2,30 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckAut
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup
-
-theorem sup_comm_of {X : Type*} [Group X] {H K : Subgroup X}
-    (hH : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) (hK : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a)
-    (hHK : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) :
-    ∀ x ∈ H ⊔ K, ∀ y ∈ H ⊔ K, x * y = y * x := by
-  have hCH : ∀ h ∈ H, H ⊔ K ≤ centralizer ({h} : Set X) := fun h hh =>
-    sup_le (fun h' hh' => mem_centralizer_singleton_iff.2 (hH h' hh' h hh))
-      (fun k hk => mem_centralizer_singleton_iff.2 (hHK h hh k hk).symm)
-  have hCK : ∀ k ∈ K, H ⊔ K ≤ centralizer ({k} : Set X) := fun k hk =>
-    sup_le (fun h' hh' => mem_centralizer_singleton_iff.2 (hHK h' hh' k hk))
-      (fun k' hk' => mem_centralizer_singleton_iff.2 (hK k' hk' k hk))
-  have hT : H ⊔ K ≤ centralizer ((H ⊔ K : Subgroup X) : Set X) :=
-    sup_le (fun h hh => mem_centralizer_iff.2 fun g hg =>
-      mem_centralizer_singleton_iff.1 (hCH h hh hg))
-      (fun k hk => mem_centralizer_iff.2 fun g hg =>
-        mem_centralizer_singleton_iff.1 (hCK k hk hg))
-  intro x hx y hy
-  exact mem_centralizer_iff.1 (hT hy) x hx
 
 theorem fld_fix_ZX₁sub : ∀ g ∈ ZX₁sub, fld g = g := by
   intro g hg
@@ -56,12 +42,12 @@ theorem fld_fix_X₃zsub : ∀ g ∈ X₃zsub, fld g = g := by
   obtain ⟨a, ha, hg⟩ := mem_x₃Sub.1 hg
   exact ext_mat (by rw [mat_fld, hg, x₃Mat_map_bar, ha])
 
-theorem ZX₁sub_le_Fsub : ZX₁sub ≤ Fsub := fun _g hg => mem_sup_left (mem_sup_left hg)
+theorem ZX₁sub_le_Fsub : ZX₁sub ≤ Fsub := fun _g hg => Subgroup.mem_sup_left (Subgroup.mem_sup_left hg)
 
 theorem X₃zsub_le_Fsub : X₃zsub ≤ Fsub :=
-  fun _g hg => mem_sup_left (mem_sup_right (X₃zsub_le_X₃sub hg))
+  fun _g hg => Subgroup.mem_sup_left (Subgroup.mem_sup_right (X₃zsub_le_X₃sub hg))
 
-theorem ZX₄sub_le_Fsub : ZX₄sub ≤ Fsub := fun _g hg => mem_sup_right hg
+theorem ZX₄sub_le_Fsub : ZX₄sub ≤ Fsub := fun _g hg => Subgroup.mem_sup_right hg
 
 theorem exists_elemAb_fixed_fld :
     ∃ E : Subgroup SU52, (∀ x ∈ E, x * x = 1) ∧ (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) ∧
@@ -76,8 +62,8 @@ theorem exists_elemAb_fixed_fld :
       y₁ * y₂ * y₃ * y₄ ∈ ZX₁sub ⊔ X₃zsub ⊔ ZX₄sub := by
     intro y₁ hy₁ y₂ hy₂ y₃ hy₃ y₄ hy₄
     rw [Subgroup.mem_bot.1 hy₂, mul_one]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left hy₁))
-      (mem_sup_left (mem_sup_right hy₃))) (mem_sup_right hy₄)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy₁))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy₃))) (Subgroup.mem_sup_right hy₄)
   have hsurj : ∀ g ∈ ZX₁sub ⊔ X₃zsub ⊔ ZX₄sub, ∃ y₁ ∈ ZX₁sub, ∃ y₂ ∈ (⊥ : Subgroup SU52),
       ∃ y₃ ∈ X₃zsub, ∃ y₄ ∈ ZX₄sub, g = y₁ * y₂ * y₃ * y₄ := by
     intro g hg
@@ -227,10 +213,10 @@ theorem elemAb_centralizer_ssub {s : SU52} (hss : s * s = 1) (hsS : s ∈ Ssub) 
     exact (mem_centralizer_singleton_iff.1 (hsub hx)).symm
   have hmemE : ∀ (b : Bool) (c : E₀), (if b then s else 1) * (c : SU52) ∈ zpowers s ⊔ E₀ := by
     intro b c
-    refine mul_mem ?_ (mem_sup_right c.2)
+    refine mul_mem ?_ (Subgroup.mem_sup_right c.2)
     cases b
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers s)
+    · exact Subgroup.mem_sup_left (mem_zpowers s)
   have hinj : Function.Injective (fun p : Bool × E₀ =>
       (⟨(if p.1 then s else 1) * (p.2 : SU52), hmemE p.1 p.2⟩ : ↥(zpowers s ⊔ E₀))) := by
     rintro ⟨b, c⟩ ⟨b', c'⟩ h
@@ -260,13 +246,13 @@ theorem elemAb_centralizer_ssub {s : SU52} (hss : s * s = 1) (hsS : s ∈ Ssub) 
   have hcard2 : Nat.card (Bool × E₀) ≤ Nat.card ↥(zpowers s ⊔ E₀) :=
     Nat.card_le_card_of_injective _ hinj
   rw [Nat.card_prod, h2B, hE₀card] at hcard2
-  refine ⟨zpowers s ⊔ E₀, hsq, sup_comm_of hcomm_zpowers hcomm_E₀ hcommHK, ?_, hcentr⟩
+  refine ⟨zpowers s ⊔ E₀, hsq, comm_sup_of_comm hcomm_zpowers hcomm_E₀ hcommHK, ?_, hcentr⟩
   omega
 
 theorem exists_elemAb_centralizer_involution (s : SU52) (hs : s * s = 1) :
     ∃ E : Subgroup SU52, (∀ x ∈ E, x * x = 1) ∧ (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) ∧
       8 ≤ Nat.card E ∧ ∀ x ∈ E, s * x = x * s := by
-  have hzs : IsPGroup 2 (zpowers s) := isPGroup_two_of_sq fun y hy => by
+  have hzs : IsPGroup 2 (zpowers s) := isPGroup_of_mul_self fun y hy => by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hs, one_zpow]
   obtain ⟨g, hg⟩ := exists_conj_le_Ssub hzs

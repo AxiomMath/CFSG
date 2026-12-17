@@ -50,7 +50,7 @@ theorem ggR1AD_det
       GGIntCartan (coxeterMatrix (Spin.isFiniteType_cartanD n)) C →
         ((C.det : ℤ) : ZMod p) ≠ 0
     intro C hC
-    have h1 : GGIntCartan (ggCoxeterMatrixD n) (CartanMatrix.D n) := ggIntCartan_D n
+    have h1 : GGIntCartan (ggCoxeterMatrixD n) ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) := ggIntCartan_D n
     have hM : coxeterMatrix (Spin.isFiniteType_cartanD n) = ggCoxeterMatrixD n := by
       refine coxeterMatrix_eq_of_ggIntCartan (Spin.isFiniteType_cartanD n) ?_
       rw [Spin.cartanD_eq]
@@ -60,8 +60,10 @@ theorem ggR1AD_det
       intro i j hij
       rw [ggCoxeterMatrixD_apply]
       split_ifs <;> omega
-    have hCD : C = CartanMatrix.D n := GGIntCartan.eq_of_le_three hC h1 hle
-    rw [hCD]
+    have hCD : C = (CartanMatrix.D n).submatrix Fin.rev Fin.rev := GGIntCartan.eq_of_le_three hC h1 hle
+    rw [hCD, show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self]
     exact ggCartanD_det_ne_zero hp2 (by omega)
 
 end CFSG.StandardType

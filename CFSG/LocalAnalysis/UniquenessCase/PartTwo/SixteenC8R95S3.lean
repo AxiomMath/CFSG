@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95S2D
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95A1
 import CFSG.RankThree.GroupTheory.SteinbergBMCrossPrimeLocalCore
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.FOCD.CompSimple
 public import CFSG.RankThree.PartOne.FOCD.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,7 +18,7 @@ theorem compDvdAt_of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (φ :
     (h : CompDvdAt p (φ b)) : CompDvdAt p b := by
   intro E hE
   have hE' := isComponentOf_map_mulEquiv φ hE
-  rw [map_centralizer_singleton_mulEquiv_good φ b] at hE'
+  rw [lmap_centralizer φ b] at hE'
   have := h _ hE'
   rwa [Subgroup.card_map_of_injective φ.injective] at this
 

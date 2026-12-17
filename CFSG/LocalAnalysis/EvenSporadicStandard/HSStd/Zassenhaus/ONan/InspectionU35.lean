@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cent
 import CFSG.Quasithin.H13.NQCatA314SL3
 import CFSG.GH74.Generic.BProg.B2.PumpupTableOutU3
 import CFSG.GH74.KGroups.L3EpsUniInv
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,11 +38,6 @@ theorem exists_subgroup_card_sixty_of_outer_involution {N : Type} [Group N]
   rw [Nat.card_congr eM.toEquiv]
   exact card_projectiveSpecialLinearGroup_two_of_card_eq_five (F := ↥hU.fixedField)
     (by rw [hU.card_fixedField]; norm_num)
-
-theorem commutator_subgroupOf_eq_self_of_le {Y : Type*} [Group Y] {N A : Subgroup Y} (hAN : A ≤ N)
-    (hA : ⁅A, A⁆ = A) : ⁅A.subgroupOf N, A.subgroupOf N⁆ = A.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hAN, hA]
 
 theorem false_of_perfect_le_centralizer_psu_three_five {N : Type} [Group N] [Finite N]
     (hN : LieModel N .PSU 3 5 1) {z : N} (hz : orderOf z = 2) {A : Subgroup N}
@@ -77,7 +73,7 @@ theorem inspectionArm_psu_three_five : InspectionArm fun N _ => LieModel N .PSU 
   have hAcard : Nat.card (A.subgroupOf N) = 360 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv, hA]
   have hAperf : ⁅A.subgroupOf N, A.subgroupOf N⁆ = A.subgroupOf N :=
-    commutator_subgroupOf_eq_self_of_le hAN hperf
+    commutator_subgroupOf_self hAN hperf
   have hAw : A ≤ centralizer ({w} : Set Y) := hAH.trans hH
   by_cases hwN : w ∈ N
   · refine false_of_perfect_le_centralizer_psu_three_five hQ (z := ⟨w, hwN⟩) ?_

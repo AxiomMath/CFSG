@@ -2,6 +2,10 @@ module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.Lemma9
 public import CFSG.Milestones.ASVolI.C31.J4NP.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Sporadic.J4_5
 
 public section
 
@@ -11,38 +15,13 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2
 open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.J4M4
 open CFSG.Quasithin.J4Loc (omegaZ)
 
-theorem burnsideJ4NP_map_conj_of_mem {G : Type*} [Group G] {K : Subgroup G} {c : G} (hc : c ∈ K) :
-    K.map (MulAut.conj c).toMonoidHom = K := by
-  ext y
-  rw [burnsideJ4NP_mem_map_conj]
-  constructor
-  · intro h
-    have e : y = c * (c⁻¹ * y * c) * c⁻¹ := by group
-    rw [e]
-    exact K.mul_mem (K.mul_mem hc h) (K.inv_mem hc)
-  · intro h
-    exact K.mul_mem (K.mul_mem (K.inv_mem hc) h) hc
-
-theorem burnsideJ4NP_map_conj_inf {G : Type*} [Group G] (X Y : Subgroup G) (c : G) :
-    (X ⊓ Y).map (MulAut.conj c).toMonoidHom =
-      X.map (MulAut.conj c).toMonoidHom ⊓ Y.map (MulAut.conj c).toMonoidHom := by
-  ext y
-  rw [burnsideJ4NP_mem_map_conj, Subgroup.mem_inf, Subgroup.mem_inf, burnsideJ4NP_mem_map_conj,
-    burnsideJ4NP_mem_map_conj]
-
-theorem burnsideJ4NP_map_conj_one {G : Type*} [Group G] (X : Subgroup G) :
-    X.map (MulAut.conj (1 : G)).toMonoidHom = X := by
-  ext x
-  rw [burnsideJ4NP_mem_map_conj]
-  simp
-
 theorem burnsideJ4NP_Eg_map_conj
     {h : J} (hh : h ∈ Hj) : (Eg uJ 11).map (MulAut.conj h).toMonoidHom = Eg uJ 11 := by
   have hN : h⁻¹ ∈ Subgroup.normalizer (Eg uJ 11 : Set J) := by
     rw [normalizer_Eg_eq_Hj j4Facts]
     exact Hj.inv_mem hh
   ext y
-  rw [burnsideJ4NP_mem_map_conj]
+  rw [mem_map_conj_iff']
   have := Subgroup.mem_normalizer_iff.mp hN y
   rw [inv_inv] at this
   exact this.symm
@@ -63,20 +42,20 @@ theorem burnsideJ4NP_IsHCl_map_conj {A B : Subgroup J} {h : J} (hh : h ∈ Hj)
   obtain ⟨P, hPK, hP2, hPmax, rfl⟩ := hB
   have hK : Hj ⊓ Subgroup.centralizer ((A.map (MulAut.conj h).toMonoidHom : Subgroup J) : Set J) =
       (Hj ⊓ Subgroup.centralizer (A : Set J)).map (MulAut.conj h).toMonoidHom := by
-    rw [burnsideJ4NP_centralizer_map_conj, burnsideJ4NP_map_conj_inf,
-      burnsideJ4NP_map_conj_of_mem hh]
+    rw [centralizer_map_conj_eq_map_centralizer, burnsideJ4NP_map_conj_inf,
+      map_conj_self_of_mem hh]
   refine ⟨P.map (MulAut.conj h).toMonoidHom, ?_, hP2.map _, fun Q hQK hQ2 hPQ => ?_,
     burnsideJ4NP_omegaZ_map_conj P h⟩
   · rw [hK]
     exact Subgroup.map_mono hPK
   · have h1 : Q.map (MulAut.conj h⁻¹).toMonoidHom ≤ Hj ⊓ Subgroup.centralizer (A : Set J) := by
       have := Subgroup.map_mono (f := (MulAut.conj h⁻¹).toMonoidHom) hQK
-      rwa [hK, burnsideJ4NP_map_conj_inv_map_conj] at this
+      rwa [hK, conj_conj_inv] at this
     have h2 : P ≤ Q.map (MulAut.conj h⁻¹).toMonoidHom := by
       have := Subgroup.map_mono (f := (MulAut.conj h⁻¹).toMonoidHom) hPQ
-      rwa [burnsideJ4NP_map_conj_inv_map_conj] at this
+      rwa [conj_conj_inv] at this
     have h3 := congrArg (Subgroup.map (MulAut.conj h).toMonoidHom) (hPmax _ h1 (hQ2.map _) h2)
-    have e := burnsideJ4NP_map_conj_inv_map_conj Q h⁻¹
+    have e := conj_conj_inv Q h⁻¹
     rw [inv_inv] at e
     rw [← h3, e]
 
@@ -112,7 +91,7 @@ theorem burnsideJ4NP_IsHCl_conj {A B B' : Subgroup J} (hB : burnsideJ4NP_IsHCl A
     have hte' : (g : J) * (t : J) * (g : J)⁻¹ = y := by
       have := congrArg Subtype.val hte
       simpa [MulAut.conj_apply] using this
-    rw [burnsideJ4NP_mem_map_conj, ← hte']
+    rw [mem_map_conj_iff', ← hte']
     simpa [mul_assoc] using ht'
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥K (mk P hPK hP2 hPmax) (mk P' hP'K hP'2 hP'max)
   have hg' : g⁻¹ • mk P' hP'K hP'2 hP'max = mk P hPK hP2 hPmax := by rw [← hg, inv_smul_smul]
@@ -123,7 +102,7 @@ theorem burnsideJ4NP_IsHCl_conj {A B B' : Subgroup J} (hB : burnsideJ4NP_IsHCl A
     apply le_antisymm h1
     have := Subgroup.map_mono (f := (MulAut.conj (g : J)).toMonoidHom) h2
     rwa [burnsideJ4KW_map_conj_map_conj, Subgroup.coe_inv, mul_inv_cancel,
-      burnsideJ4NP_map_conj_one] at this
+      map_conj_one'] at this
   rw [hP', burnsideJ4NP_omegaZ_map_conj]
 
 theorem burnsideJ4NP_exists_sylow_eq {G : Type*} [Group G] {K P : Subgroup G} (hPK : P ≤ K)
@@ -157,7 +136,7 @@ theorem burnsideJ4NP_cover_of_sylow
     obtain ⟨g, rfl⟩ := h2A
     calc g * CFSG.Quasithin.J4Loc.z0 * g⁻¹ * (g * CFSG.Quasithin.J4Loc.z0 * g⁻¹)
         = g * (CFSG.Quasithin.J4Loc.z0 * CFSG.Quasithin.J4Loc.z0) * g⁻¹ := by group
-      _ = 1 := by rw [burnsideJ4NP_z0_sq]; group
+      _ = 1 := by rw [Quasithin.H13.S126C.z0_mul_self]; group
   have hX2 : IsPGroup 2 ↥(Subgroup.zpowers x) := by
     have hord : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hsq)
     have hc : Nat.card (Subgroup.zpowers x) = orderOf x := Nat.card_zpowers x
@@ -190,7 +169,7 @@ theorem burnsideJ4NP_cover_of_sylow
       _ = b := by group
   have hAg : A.map (MulAut.conj (g : J)).toMonoidHom = A := by
     ext a
-    rw [burnsideJ4NP_mem_map_conj]
+    rw [mem_map_conj_iff']
     constructor
     · intro ha
       have h3 : (g : J) * ((g : J)⁻¹ * a * (g : J)) * (g : J)⁻¹ = a := by group
@@ -239,13 +218,13 @@ theorem burnsideJ4NP_classify_of_data
       obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.mp hx
       refine Subgroup.mem_inf.mpr ⟨Hj.mul_mem (Hj.mul_mem hhi hxH) hh, ?_⟩
       have := (Subgroup.map_mono (f := (MulAut.conj h⁻¹).toMonoidHom)
-        (le_of_eq (burnsideJ4NP_centralizer_map_conj (Rep k) h))) ⟨x, hxC, rfl⟩
-      rw [burnsideJ4NP_map_conj_inv_map_conj] at this
+        (le_of_eq (centralizer_map_conj_eq_map_centralizer (Rep k) h))) ⟨x, hxC, rfl⟩
+      rw [conj_conj_inv] at this
       simpa [MulAut.conj_apply] using this
     have h2A' : burnsideJ4NP_Is2A (h⁻¹ * x * h) := by
       have := (burnsideJ4NP_Is2A_conj h⁻¹).mpr h2A
       simpa using this
-    have hxA' : h⁻¹ * x * h ∉ Rep k := fun hm => hxA (burnsideJ4NP_mem_map_conj.mpr hm)
+    have hxA' : h⁻¹ * x * h ∉ Rep k := fun hm => hxA (mem_map_conj_iff'.mpr hm)
     have hsup : (Rep k).map (MulAut.conj h).toMonoidHom ⊔ Subgroup.zpowers x =
         (Rep k ⊔ Subgroup.zpowers (h⁻¹ * x * h)).map (MulAut.conj h).toMonoidHom := by
       have e : (MulAut.conj h).toMonoidHom (h⁻¹ * x * h) = x := by
@@ -254,7 +233,7 @@ theorem burnsideJ4NP_classify_of_data
     have hcl' : burnsideJ4NP_IsHCl (Rep k ⊔ Subgroup.zpowers (h⁻¹ * x * h))
         (B.map (MulAut.conj h⁻¹).toMonoidHom) := by
       have := burnsideJ4NP_IsHCl_map_conj hhi hcl
-      rwa [hsup, burnsideJ4NP_map_conj_inv_map_conj] at this
+      rwa [hsup, conj_conj_inv] at this
     have hB' : Nat.card ↥(B.map (MulAut.conj h⁻¹).toMonoidHom) ≤ 2 ^ 10 := by
       rw [burnsideJ4KW_card_map_conj]
       exact hB
@@ -263,7 +242,7 @@ theorem burnsideJ4NP_classify_of_data
       exact hBE
     obtain ⟨k', hk', h', hh', hBeq⟩ := hstep k hk _ hx' h2A' hxA' _ hcl' hB' hBE'
     refine ⟨k', hk', h * h', Hj.mul_mem hh hh', ?_⟩
-    have e := burnsideJ4NP_map_conj_inv_map_conj B h⁻¹
+    have e := conj_conj_inv B h⁻¹
     rw [inv_inv, hBeq, burnsideJ4KW_map_conj_map_conj] at e
     exact e.symm
 

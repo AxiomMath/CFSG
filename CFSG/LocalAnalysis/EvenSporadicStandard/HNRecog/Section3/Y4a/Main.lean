@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.Orbits
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.Cent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Y4a.NoPair
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -23,7 +24,7 @@ theorem y4a_struct_of_good (hI : TwoHSInterface) {G : Type} [Group G] [Finite G]
   have hMY : CFSG.Open.pCoreOf 2 (derivedOf (Gxy a₁ z)) ≤ derivedOf (Gxy a₁ z) :=
     Subgroup.map_subtype_le _
   have hQle : Qz z ≤ Gx z := Subgroup.map_subtype_le _
-  have hNot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hNot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have h1A : ∀ x : G, IsConj a x → x ≠ 1 := by
     rintro x hx rfl
     have ha1 : a = 1 := isConj_one_left.mp hx

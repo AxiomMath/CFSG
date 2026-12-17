@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.F134M23Check
 public import CFSG.Quasithin.Vol2.F134M23Cover
 public import CFSG.Quasithin.Vol2.F134M23Basic
 public import CFSG.Quasithin.Vol2.F134J2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -557,7 +561,7 @@ theorem m23_model_key {K : Subgroup (Perm (Fin 23))}
   refine exists_inv_of_sylow (m := 128) (fun z => m23Cnt K z = 9) (fun k hk z hz => ?_) hP0K hQK
     hP0 hQ (by rw [hcard]) (by norm_num) (Subgroup.mem_sup_left (Subgroup.mem_zpowers x1)) ho1
     hcx1 (fun z hz hcz => ?_)
-  · rw [m23Cnt, card_inf_centralizer_conj hk z]
+  · rw [m23Cnt, ru_card_inf_centralizer_conj hk z]
     exact hz
   · obtain ⟨a, ha, b, hb, rfl⟩ := hP0el z hz
     rcases Nat.eq_zero_or_pos b with rfl | hb0
@@ -651,7 +655,7 @@ theorem noE9Config_m23 :
   have htH : ∀ t ∈ T ⊓ Subgroup.normalizer (P : Set A), ∀ x ∈ P ⊔ (T ⊓ L),
       t * x * t⁻¹ ∈ P ⊔ (T ⊓ L) := by
     intro t ht
-    refine conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
+    refine mono_conj_mem_sup (fun p hp => Subgroup.mem_sup_left ?_)
       (fun s hs => Subgroup.mem_sup_right ?_)
     · exact (Subgroup.mem_normalizer_iff.mp ht.2 p).1 hp
     · exact ⟨T.mul_mem (T.mul_mem ht.1 hs.1) (T.inv_mem ht.1), hL.conj_mem s hs.2 t⟩
@@ -661,7 +665,7 @@ theorem noE9Config_m23 :
   refine E9Config.false_of_inv hcfg
     (fun y => Nat.card ↥((P ⊔ (T ⊓ L)) ⊓ Subgroup.centralizer ({y} : Set A)) = 9)
     (fun t ht y _ hy => ?_) hx₀P' (fun h => ?_) ?_ (fun y hyP hy => ?_)
-  · rw [card_inf_centralizer_conj' (H := P ⊔ (T ⊓ L)) (htH t ht)
+  · rw [card_inf_centralizer_conj_normalizing (H := P ⊔ (T ⊓ L)) (htH t ht)
       (fun x hx => by simpa using htH t⁻¹ (hinvT t ht) x hx) y]
     exact hy
   · have h1 : orderOf x₀ = 3 := by rw [← orderOf_injective φ hφ x₀]; exact hy₀'o

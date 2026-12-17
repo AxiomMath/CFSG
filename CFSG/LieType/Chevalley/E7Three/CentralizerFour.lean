@@ -23,7 +23,7 @@ variable (K) in
 @[expose] def diagSL2 : Kˣ →* SL(2, K) where
   toFun := HSL
   map_one' := Subtype.ext (by ext i j; fin_cases i <;> fin_cases j <;> simp [HSL])
-  map_mul' s t := (CFSG.RankThree.PartOne.KLAY.HSL_mul_HSL s t).symm
+  map_mul' s t := (RankThree.PartOne.HSL_mul_HSL' s t).symm
 
 omit [CharP K 2] in
 theorem coe_kronSL2_HSL (t : Kˣ) :

@@ -30,7 +30,7 @@ theorem rootSL2_neg_one_eq_rootDiagUnit {γ : Fin τ.rank → ℤ} (hγ : IsRoot
     change rootDiag a (rootVec τ K (Pi.single i 1)) = _ at h1
     rw [rootDiag_rootVec a (isRoot_single τ i)] at h1
     have hne : rootVec τ K (Pi.single i 1) ≠ 0 := by
-      rw [rootVec_eq_single_of_isRoot (isRoot_single τ i)]
+      rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i)]
       exact Finsupp.single_ne_zero.2 one_ne_zero
     have h3 := smul_left_injective K hne h1
     have h4 : rootChar a (Pi.single i 1) = (-1 : Kˣ) ^ corootPair γ (Pi.single i 1) :=
@@ -48,7 +48,7 @@ section Mask4
 theorem d4_corootPair_parity {γ : Fin Tag.D4.rank → ℤ}
     (hγ : γ ∈ kernelRoots (signMaskChar Tag.D4 4)) (i : Fin Tag.D4.rank) :
     corootPair γ (Pi.single i 1) % 2 = if (i : ℕ) = 2 then 1 else 0 := by
-  obtain ⟨j, hj, rfl, hker⟩ := (mem_kernelRoots_iff d4Certificate_check).1 hγ
+  obtain ⟨j, hj, rfl, hker⟩ := (mem_kernelRoots_iff CertificateChecks.Batch113.d4Certificate_check).1 hγ
   have h : ∀ j < d4Certificate.roots.length, inKernel d4Certificate 4 j = true →
       ∀ i : Fin Tag.D4.rank, corootPair (d4Certificate.root j) (Pi.single i 1) % 2 =
         if (i : ℕ) = 2 then 1 else 0 := by

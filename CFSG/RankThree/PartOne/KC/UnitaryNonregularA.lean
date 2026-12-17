@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryNonregularDefs
 public import CFSG.RankThree.PartOne.KC.UnitaryTransvection
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -257,7 +258,7 @@ theorem nrL_fix_comm {η : K} {r : gramSU h (nrGramA K)} (hr : r ∈ isotropicRa
     (nrL K)) :
     ((r : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * nrNilA η =
       nrNilA η * ((r : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
-  apply KCUnitaryTrv.matrix_eq_of_mulVec_eq
+  apply matrix_eq_of_mulVec_eq
   intro x
   obtain ⟨hr1, hr2, hr3⟩ := mem_isotropicRadical.mp hr
   rw [← mulVec_mulVec, ← mulVec_mulVec]

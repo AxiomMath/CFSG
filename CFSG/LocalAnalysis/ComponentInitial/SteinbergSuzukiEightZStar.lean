@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBMSuzukiEightCover
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCBShearAxis
 public import CFSG.LocalAnalysis.EvenSmallLie.Setup
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,30 +14,11 @@ namespace CFSG.LocalAnalysis.ComponentInitial.SuzukiEightZStar
 
 open Subgroup
 
-theorem eq_of_orderOf_eq_two_of_isCyclic {X : Type*} [Group X] [Finite X] [IsCyclic X]
-    {x y : X} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have := Fintype.ofFinite X
-  have hd : 2 ∣ Fintype.card X := hx ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset X) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset X) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
-
 section Automorphisms
 
 open CFSG.ComponentClassification.OuterAutomorphisms (inner congr_conj)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient
   onCenterQuotient_apply_mk centerQuotientHom_injective)
-
-theorem onCenterQuotient_conj {X : Type*} [Group X] (x : X) :
-    onCenterQuotient (MulAut.conj x) = MulAut.conj (QuotientGroup.mk' (center X) x) := by
-  ext q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (center X) q
-  rw [onCenterQuotient_apply_mk]
-  simp only [MulAut.conj_apply, map_mul, map_inv]
 
 theorem exists_inv_mul_mem_centralizer {G : Type*} [Group G] {L : Subgroup G}
     [Group.IsPerfect L] {Q : Type*} [Group Q] (φ : L ⧸ center L ≃* Q)
@@ -59,7 +43,7 @@ theorem exists_inv_mul_mem_centralizer {G : Type*} [Group G] {L : Subgroup G}
     change ρ n' = _
     rw [← hg]
     change MulAut.conj g = MulAut.congr φ (onCenterQuotient (MulAut.conj l))
-    rw [onCenterQuotient_conj, congr_conj, hl, MulEquiv.apply_symm_apply]
+    rw [ComponentClassification.GMS78.onCenterQuotient_conj, congr_conj, hl, MulEquiv.apply_symm_apply]
   have h2 := centerQuotientHom_injective L h1
   refine ⟨l, l.2, mem_centralizer_iff.2 fun x hx => ?_⟩
   have h3 : n * x * n⁻¹ = l * x * (l : G)⁻¹ := by
@@ -86,19 +70,11 @@ section Product
 
 variable {G : Type*} [Group G] {L : Subgroup G}
 
-theorem le_normalizer_centralizer :
-    L ≤ normalizer (centralizer (L : Set G) : Set G) :=
-  le_trans (le_centralizer_iff.2 le_rfl) (centralizer_le_normalizer _)
-
 theorem mem_sup_centralizer_iff {P : Subgroup G} (hP : P ≤ L) {x : G} :
     x ∈ P ⊔ centralizer (L : Set G) ↔ ∃ p ∈ P, ∃ c ∈ centralizer (L : Set G), p * c = x := by
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _
-    (le_trans hP le_normalizer_centralizer), Set.mem_mul]
+    (le_trans hP SeitzReduction.LinearPilot.le_normalizer_centralizer_self'), Set.mem_mul]
   simp only [SetLike.mem_coe]
-
-theorem mem_center_of_mem_centralizer {x : G} (hxL : x ∈ L)
-    (hxC : x ∈ centralizer (L : Set G)) : (⟨x, hxL⟩ : L) ∈ center L :=
-  mem_center_iff.2 fun y => Subtype.ext (mem_centralizer_iff.1 hxC y y.2)
 
 theorem mem_centralizer_of_forall_commute {P : Subgroup G} (hP : P ≤ L)
     (hZP : ∀ p ∈ P, (∀ q ∈ P, p * q = q * p) → p ∈ centralizer (L : Set G))
@@ -131,7 +107,7 @@ theorem conj_eq_of_normalizes [Finite G] {P : Subgroup G} (hP : P ≤ L)
       _ = p * c * z := by rw [h2, mul_assoc]
   have hyR : ∀ q ∈ P, n * z * n⁻¹ * q = q * (n * z * n⁻¹) := by
     intro q hq
-    have h := hzR _ (hn q (mem_sup_left hq))
+    have h := hzR _ (hn q (Subgroup.mem_sup_left hq))
     calc n * z * n⁻¹ * q = n * (z * (n⁻¹ * q * n)) * n⁻¹ := by group
       _ = n * ((n⁻¹ * q * n) * z) * n⁻¹ := by rw [h]
       _ = q * (n * z * n⁻¹) := by group
@@ -139,7 +115,7 @@ theorem conj_eq_of_normalizes [Finite G] {P : Subgroup G} (hP : P ≤ L)
     mem_centralizer_of_forall_commute hP hZP hnz hyR
   have hy2 : orderOf (n * z * n⁻¹) = 2 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hz2]
-  exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic (X := centralizer (L : Set G))
+  exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic (A := centralizer (L : Set G))
     (x := ⟨_, hyC⟩) (y := ⟨z, hzC⟩) (by rwa [orderOf_mk]) (by rwa [orderOf_mk]))
 
 theorem sup_centralizer_eq_sylow [Finite G] (P : Sylow 2 L) {z : G}
@@ -162,7 +138,7 @@ theorem sup_centralizer_eq_sylow [Finite G] (P : Sylow 2 L) {z : G}
     refine le_antisymm hRT fun x hx => ?_
     have : (⟨x, hx⟩ : (T : Subgroup G)) ∈ R.subgroupOf T := htop ▸ mem_top _
     exact this
-  obtain ⟨n, hn, hnU⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨n, hn, hnU⟩ := exists_mem_notMem_of_lt
     (p_group_normalizer_condition T.isPGroup hlt)
   have hnz : (n : G) * z * (n : G)⁻¹ ∈ R := by
     have := (mem_normalizer_iff.1 hn ⟨z, hRT hzR⟩).1 (mem_subgroupOf.2 hzR)
@@ -186,13 +162,13 @@ theorem sup_centralizer_eq_sylow [Finite G] (P : Sylow 2 L) {z : G}
     exact mul_mem n.2 (inv_mem (hCT hlC))
   have hTL : (T : Subgroup G).subgroupOf L = P :=
     P.maximal_isPGroup.eq_of_ge T.isPGroup.comap_subtype
-      (fun x hx => mem_subgroupOf.2 (hRT (mem_sup_left ⟨x, hx, rfl⟩)))
+      (fun x hx => mem_subgroupOf.2 (hRT (Subgroup.mem_sup_left ⟨x, hx, rfl⟩)))
   have hlP : (⟨l, hlL⟩ : L) ∈ (P : Subgroup L) := hTL ▸ mem_subgroupOf.2 hlT
   apply hnU
   rw [mem_subgroupOf]
   have h : (n : G) = l * (l⁻¹ * n) := by group
   rw [h]
-  exact mul_mem (mem_sup_left ⟨_, hlP, rfl⟩) (mem_sup_right hlC)
+  exact mul_mem (Subgroup.mem_sup_left ⟨_, hlP, rfl⟩) (Subgroup.mem_sup_right hlC)
 
 theorem closure_involutions_eq [Finite G] (P : Sylow 2 L) {A : Subgroup L}
     (hAP : A ≤ (P : Subgroup L)) (hA2 : ∀ a ∈ A, a ^ 2 = 1)
@@ -220,7 +196,7 @@ theorem closure_involutions_eq [Finite G] (P : Sylow 2 L) {A : Subgroup L}
     have hp2C : (p : G) ^ 2 ∈ centralizer (L : Set G) := by
       rw [eq_inv_of_mul_eq_one_left hx1]
       exact inv_mem (pow_mem hc 2)
-    have hp2Z : p ^ 2 ∈ center L := mem_center_of_mem_centralizer (pow_mem p.2 2) hp2C
+    have hp2Z : p ^ 2 ∈ center L := HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318E68Aux.mem_center_of_mem_centralizer (pow_mem p.2 2) hp2C
     have hpA : p ∈ A := hsq p hp hp2Z
     have hp1 : (p : G) ^ 2 = 1 := by
       have := congrArg Subtype.val (hA2 p hpA)
@@ -230,8 +206,8 @@ theorem closure_involutions_eq [Finite G] (P : Sylow 2 L) {A : Subgroup L}
       by_cases hc1 : c = 1
       · rw [hc1]
         exact one_mem _
-      · have hcz := congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic
-          (X := centralizer (L : Set G)) (x := ⟨c, hc⟩) (y := ⟨z, hzC⟩)
+      · have hcz := congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic
+          (A := centralizer (L : Set G)) (x := ⟨c, hc⟩) (y := ⟨z, hzC⟩)
           (by rw [orderOf_mk]; exact orderOf_eq_prime hx1 hc1) (by rwa [orderOf_mk]))
         change c = (z : G) at hcz
         rw [hcz]
@@ -242,7 +218,7 @@ theorem closure_involutions_eq [Finite G] (P : Sylow 2 L) {A : Subgroup L}
     · change (a : G) ∈ _
       rw [h1]
       exact one_mem _
-    · refine subset_closure ⟨mem_sup_left ⟨a, hAP ha, rfl⟩, orderOf_eq_prime ?_ h1⟩
+    · refine subset_closure ⟨Subgroup.mem_sup_left ⟨a, hAP ha, rfl⟩, orderOf_eq_prime ?_ h1⟩
       have := congrArg Subtype.val (hA2 a ha)
       simpa using this
 
@@ -292,7 +268,7 @@ theorem shear_image_eq {P A : Subgroup L} {z : L}
       have hea : e a = ⟨z, hzA⟩ := Subtype.ext (by rw [he', ha])
       rw [hea, hℓz]
     obtain ⟨p, hp⟩ := hmem
-    refine ⟨(p : L), mem_sup_left ⟨p, p.2, rfl⟩, fun b => ?_⟩
+    refine ⟨(p : L), Subgroup.mem_sup_left ⟨p, p.2, rfl⟩, fun b => ?_⟩
     rw [hf b]
     have h2 := congrArg (fun x : L => (x : G)) (congrFun hp (e.symm b))
     simp only [coe_mul, coe_inv, SubgroupClass.coe_pow, hes] at h2
@@ -324,7 +300,7 @@ theorem even_standard_Suzuki_eight_double_cover_Zstar
     rw [h, orderOf_one] at hz2
     exact absurd hz2 (by decide)
   have hzC : (z : G) ∈ centralizer (L : Set G) :=
-    CFSG.EvenSmallLie.mem_centralizer_of_mem_center hzZ
+    Goldschmidt.coe_mem_centralizer_of_mem_center hzZ
   obtain ⟨hC2, hCcyc⟩ :=
     CFSG.EvenSmallLie.centralizer_isPGroup_isCyclic_of_center hL hzZ hz2 hcore S hS
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := exists_mulEquiv_suzukiGroup hmod
@@ -358,12 +334,12 @@ theorem even_standard_Suzuki_eight_double_cover_Zstar
     have hpZL : p ∈ center L := by
       rw [← hZP]
       exact ⟨⟨p, hp⟩, hpZ, rfl⟩
-    exact CFSG.EvenSmallLie.mem_centralizer_of_mem_center hpZL
+    exact Goldschmidt.coe_mem_centralizer_of_mem_center hpZL
   set R := PG ⊔ centralizer (L : Set G) with hR
   have hRp : IsPGroup 2 R := (P.isPGroup.map L.subtype).to_sup_of_normal_right' hC2
-    (le_trans hPGL le_normalizer_centralizer)
+    (le_trans hPGL SeitzReduction.LinearPilot.le_normalizer_centralizer_self')
   obtain ⟨T, hRT⟩ := hRp.exists_le_sylow
-  have hRT' : R = T := sup_centralizer_eq_sylow P (mem_sup_right hzC)
+  have hRT' : R = T := sup_centralizer_eq_sylow P (Subgroup.mem_sup_right hzC)
     (fun n hnz hn => conj_eq_of_normalizes hPGL hZPG hCcyc z.2 hzC hz2 hnz hn)
     (fun n hn k hk => exists_inv_mul_mem_centralizer φ
       (CFSG.ProperTwoGeneratedCore.HighRankPair.suzuki_outer_automorphism_group_has_odd_order
@@ -382,7 +358,7 @@ theorem even_standard_Suzuki_eight_double_cover_Zstar
     rw [← map_pow, hA2 a ha, map_one]
   obtain ⟨hzT, hiso⟩ := even_four_dimensional_involution_shears_isolate_axis T hΩ.symm hAeG
     (by rw [card_map_of_injective L.subtype_injective, hA16]) hzAG hz1 hshear
-  have hzT' : (z : G) ∈ (T : Subgroup G) := hRT' ▸ mem_sup_right hzC
+  have hzT' : (z : G) ∈ (T : Subgroup G) := hRT' ▸ Subgroup.mem_sup_right hzC
   obtain ⟨w, hw, hwz⟩ := hzT
   have hwz' : w = ⟨z, hzT'⟩ := Subtype.ext hwz
   have hwc : ∀ g : G, g⁻¹ * (z : G) * g ∈ (T : Subgroup G) → g⁻¹ * (z : G) * g = z := by

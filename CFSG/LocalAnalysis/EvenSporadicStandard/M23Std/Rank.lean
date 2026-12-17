@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.Fusion
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem elemAb_sup_zpowers (h : OneClassData L z t) {A : Subgroup G}
     exact mem_centralizer_iff.2 fun a ha => mem_centralizer_singleton_iff.1 (hA ha)
   have hbc : ∀ b ∈ zpowers z, ∀ a ∈ A, a * b = b * a := fun b hb a ha =>
     mem_centralizer_iff.1 (hz hb) a ha
-  have hbb : ∀ b ∈ zpowers z, b = 1 ∨ b = z := fun b hb => mem_zpowers_involution h.z_mul_self hb
+  have hbb : ∀ b ∈ zpowers z, b = 1 ∨ b = z := fun b hb => zpowers_cases h.z_mul_self hb
   have hcom : ∀ b ∈ zpowers z, ∀ b' ∈ zpowers z, b * b' = b' * b := fun b hb b' hb' => by
     rcases hbb b hb with rfl | rfl <;> rcases hbb b' hb' with rfl | rfl <;> simp
   have hsq : ∀ b ∈ zpowers z, b * b = 1 := fun b hb => by

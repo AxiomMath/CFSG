@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Tactic.Group
 public import CFSG.Quasithin.MS93.S46I469Grp
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -191,7 +193,7 @@ theorem two_pow_card_le_relIndex_centralizer (𝒪 : Finset (Subgroup 𝔾))
   have hNV : N ≤ V := iSup_le fun i => hW i
   have : Finite ↥N := Finite.of_injective _ (Subgroup.inclusion_injective hNV)
   have h1 := two_pow_card_le_relIndex_radModSub h𝔷 W hW hgen P hKP 𝒪 hO1
-  rw [← hN, relIndex_sup_of_le_normalizer (hNV.trans (le_normalizer_radModSub h𝔷))] at h1
+  rw [← hN, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hNV.trans (le_normalizer_radModSub h𝔷))] at h1
   have h2 := inf_centralizer_le_radModSub h𝔷 W hW hgen P hKP hX𝔷 hperm (𝒪 : Set (Subgroup 𝔾))
     (fun s hs => hO2 s hs)
   rw [← hN] at h2

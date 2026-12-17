@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IL32Parab
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank618Point
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IIndex
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -152,7 +154,7 @@ theorem exists_fixed_of_coprime {Q : Subgroup G} {z q : G} (hz3 : z ^ 3 = 1)
         (q * z⁻¹ * (q * z⁻¹) * (q * z⁻¹)) * p * (z * z * z) := by group
     rw [e, hw', hz3']
     group
-  have hmod := card_modEq_three_of_iterate φ hφ
+  have hmod := fixed_modEq φ hφ
   have hne : Nonempty {p // φ p = p} := by
     by_contra hcon
     rw [not_nonempty_iff] at hcon
@@ -161,25 +163,6 @@ theorem exists_fixed_of_coprime {Q : Subgroup G} {z q : G} (hz3 : z ^ 3 = 1)
     exact hQ (Nat.modEq_zero_iff_dvd.1 hmod)
   obtain ⟨⟨p, hp⟩⟩ := hne
   exact ⟨p, p.2, congrArg Subtype.val hp⟩
-
-omit [Finite G] in
-theorem conj_pow_odd_eq_inv {t z : G} (ht : t * z * t⁻¹ = z⁻¹) {m : ℕ} (hm : Odd m) :
-    t ^ m * z * (t ^ m)⁻¹ = z⁻¹ := by
-  have hc2 : Commute (t * t) z := by
-    have e2 : (t * t) * z * (t * t)⁻¹ = z := by
-      have e : (t * t) * z * (t * t)⁻¹ = t * (t * z * t⁻¹) * t⁻¹ := by group
-      rw [e, ht, ← conj_inv, ht, inv_inv]
-    show t * t * z = z * (t * t)
-    calc t * t * z = (t * t) * z * (t * t)⁻¹ * (t * t) := by group
-      _ = z * (t * t) := by rw [e2]
-  obtain ⟨j, rfl⟩ := hm
-  have hcj : Commute ((t * t) ^ j) z := hc2.pow_left j
-  have e : t ^ (2 * j + 1) = (t * t) ^ j * t := by rw [pow_succ, pow_mul, sq]
-  rw [e]
-  calc (t * t) ^ j * t * z * ((t * t) ^ j * t)⁻¹ =
-        (t * t) ^ j * (t * z * t⁻¹) * ((t * t) ^ j)⁻¹ := by group
-    _ = (t * t) ^ j * z⁻¹ * ((t * t) ^ j)⁻¹ := by rw [ht]
-    _ = z⁻¹ := by rw [(hcj.inv_right).eq]; group
 
 variable {M B H S K : Subgroup G} {z b : G} {f : ↥K →* GL32}
 
@@ -211,7 +194,7 @@ theorem L32Data.exists_t (h : L32Data M B H S K z b f) :
   obtain ⟨o, ho, hob⟩ := exists_mul_mem_centralizer_of_coprime hb3 hbO
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hO3) hc
   set t₁ := o * (k₀ : G)
-  have ht₁X : t₁ ∈ K ⊔ O := mul_mem (mem_sup_right ho) (mem_sup_left k₀.2)
+  have ht₁X : t₁ ∈ K ⊔ O := mul_mem (Subgroup.mem_sup_right ho) (Subgroup.mem_sup_left k₀.2)
   have ht₁S : t₁ ∈ normalizer (S : Set G) := mul_mem (le_normalizer (h.core_le ho)) hk₀S
   set q := t₁ * z * t₁⁻¹ * z
   have hqO : q ∈ O := by
@@ -244,7 +227,7 @@ theorem L32Data.exists_t (h : L32Data M B H S K z b f) :
     calc t₂ * z * t₂⁻¹ = p⁻¹ * (t₁ * z * t₁⁻¹) * p := by simp only [t₂]; group
       _ = p⁻¹ * (q * z⁻¹ * p) := by rw [e1]; group
       _ = z⁻¹ := by rw [e2]; group
-  have ht₂X : t₂ ∈ K ⊔ O := mul_mem (mem_sup_right (O.inv_mem hpQ.1)) ht₁X
+  have ht₂X : t₂ ∈ K ⊔ O := mul_mem (Subgroup.mem_sup_right (O.inv_mem hpQ.1)) ht₁X
   have ht₂S : t₂ ∈ normalizer (S : Set G) :=
     mul_mem (le_normalizer (h.core_le (O.inv_mem hpQ.1))) ht₁S
   have ht₂b : t₂ ∈ centralizer ({b} : Set G) := mul_mem (inv_mem hpQ.2) hob
@@ -296,7 +279,7 @@ theorem L32Data.sylow_of_t (h : L32Data M B H S K z b f) {t : G}
   obtain ⟨c, hc⟩ := IsPGroup.iff_card.1 h.isPGroup_core
   have hS : Nat.card S = 2 ^ (c + 2) := by rw [h.card_S, hc]; ring
   have hlt : Nat.card S < Nat.card R :=
-    Subgroup.card_lt_of_lt (lt_of_le_of_ne hSR fun he => htnS (he ▸ mem_sup_left (mem_zpowers t)))
+    Subgroup.card_lt_of_lt (lt_of_le_of_ne hSR fun he => htnS (he ▸ Subgroup.mem_sup_left (mem_zpowers t)))
   have hdvd : Nat.card S ∣ Nat.card R := card_dvd_of_le hSR
   rw [hS, hr] at hdvd hlt
   have hr1 : c + 2 ≤ r := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 hdvd

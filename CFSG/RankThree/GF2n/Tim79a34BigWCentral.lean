@@ -49,7 +49,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -62,7 +61,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -84,11 +82,7 @@ public import CFSG.RankThree.GF2n.Tim79a34SpRad
 public import CFSG.RankThree.GF2n.Tim79aSec34Centre
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -163,10 +157,6 @@ theorem bigRW_psi_mul (u v : Fin n ⊕ Fin n → GaloisField 2 f) : ψG u * ψG 
   rw [map_add]
   rfl
 
-theorem bigRW_psi_injective {u v : Fin n ⊕ Fin n → GaloisField 2 f} (h : ψG u = ψG v) :
-    u = v :=
-  ψ.injective (Additive.toMul.injective (Subtype.ext h))
-
 theorem bigRW_psi_zero : ψG 0 = 1 := by simp
 
 theorem bigRW_vec_add_self (u : Fin n ⊕ Fin n → GaloisField 2 f) : u + u = 0 := by
@@ -224,13 +214,13 @@ theorem bigRW_spForm_eq_zero_of_commute [Finite G] (hc : MinCex M V Q P H)
     (hNat : BigNatCfg V H hc.V_le_H Φ ψ) (ha : a ≠ 0) (hT : CaseM.IsTransGroup a T)
     (hTV : T.map Φ.toMonoidHom = Vy V H) {w : Fin n ⊕ Fin n → GaloisField 2 f}
     (hw : ∀ v ∈ V, v * ψG w = ψG w * v) : CaseM.spForm a w = 0 := by
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   obtain ⟨μ, hμ, hact⟩ := bigRW_conj_act_eq_trans hc.V_le_H hNat hT hTV hvV hvW
   have h1 := hact 1 1 (by rw [map_one, map_one]) w
   simp only [OneMemClass.coe_one, one_mul, inv_one, mul_one, map_one, Matrix.one_mulVec] at h1
   have h2 : v * ψG w * v⁻¹ = ψG w := by rw [hw v hvV]; group
   rw [h2] at h1
-  have h3 := bigRW_psi_injective h1
+  have h3 := bigRI_psi_injective h1
   have h4 : (μ * CaseM.spForm a w) • a = 0 := by
     have := congrArg (fun y => y - w) h3
     simpa using this.symm
@@ -260,7 +250,7 @@ theorem bigRW_eq_smul_of_psi_mem_V [Finite G] (hH : BigEndHyp M V Q P H) (hf : 2
   have hθinj : Function.Injective θ := by
     intro l l' h
     have h1 : ψG (l • a) = ψG (l' • a) := congrArg (fun x : ↥(V ⊓ wOf V H) => (x : G)) h
-    have h2 := bigRW_psi_injective h1
+    have h2 := bigRI_psi_injective h1
     have h3 : (l - l') • a = 0 := by rw [sub_smul, h2, sub_self]
     rcases smul_eq_zero.mp h3 with h4 | h4
     · exact sub_eq_zero.mp h4
@@ -268,7 +258,7 @@ theorem bigRW_eq_smul_of_psi_mem_V [Finite G] (hH : BigEndHyp M V Q P H) (hf : 2
   have hθbij : Function.Bijective θ :=
     hθinj.bijective_of_nat_card_le (hH.module.trans hFcard.symm).le
   obtain ⟨l, hl⟩ := hθbij.2 ⟨ψG u, Subgroup.mem_inf.mpr ⟨hu, (Additive.toMul (ψ u)).2⟩⟩
-  exact ⟨l, (bigRW_psi_injective (congrArg (fun x : ↥(V ⊓ wOf V H) => (x : G)) hl)).symm⟩
+  exact ⟨l, (bigRI_psi_injective (congrArg (fun x : ↥(V ⊓ wOf V H) => (x : G)) hl)).symm⟩
 
 theorem bigRW_commute_conj [Finite G] (hc : MinCex M V Q P H) (hT : CaseM.IsTransGroup a T)
     (hTV : T.map Φ.toMonoidHom = Vy V H) {g : ↥(StatedSp n (GaloisField 2 f))}
@@ -358,7 +348,7 @@ theorem bigRNontrivialStatement_of_local (hZ : Sec34CentreTrivialStatement)
   have hgx : Φ.symm (xToXbar hVH x₀) = g := by
     rw [hx₀]
     exact Φ.symm_apply_apply g
-  obtain ⟨v, hvV, hvW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨v, hvV, hvW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   obtain ⟨μ, hμ, hact⟩ := bigRW_conj_act_eq_trans hVH hNat hT hTV hvV hvW
   have hrX : (x₀ : G) * v * (x₀ : G)⁻¹ ∈ xOf V H :=
     (xOf V H).mul_mem ((xOf V H).mul_mem x₀.2 (hVX hvV)) ((xOf V H).inv_mem x₀.2)

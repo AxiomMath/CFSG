@@ -6,6 +6,13 @@ public import CFSG.Quasithin.H13.A6S13813f
 public import CFSG.Quasithin.Background.C126RFCases
 public import CFSG.Quasithin.H13.A6Set14
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -59,7 +66,7 @@ theorem not_mem {c : ↥(Subgroup.normalizer (V : Set G))}
   intro h
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 Lp ⟨_, h⟩
   have hk' : (c : G) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : c = 1 := Subtype.ext (L32Comm.eq_one_of_pow_of_cube hk' hc3)
+  have h1 : c = 1 := Subtype.ext (eq_one_of_pow_two_pow_of_pow_three hk' hc3)
   rw [h1, map_one] at hρ
   exact absurd hρ.symm (by decide)
 
@@ -106,20 +113,6 @@ theorem exists_pow_mul {U : Subgroup Q} {x x' : Q} (hxN : x ∈ Subgroup.normali
     calc x' = x ^ 3 * x' := by rw [hx3, one_mul]
       _ = x ^ 2 * (x * (x' * x) * x⁻¹) := by group
 
-theorem map_conj_map_conj (A : Subgroup Q) (y y' : Q) :
-    (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj y').toMonoidHom =
-      A.map (MulAut.conj (y' * y)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_inv_map_conj (A : Subgroup Q) (y : Q) :
-    (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj y⁻¹).toMonoidHom = A := by
-  rw [map_conj_map_conj, inv_mul_cancel]
-  ext x
-  simp
-
 @[expose] def pairStab (A B : Subgroup Q) : Subgroup Q where
   carrier := {y | (A.map (MulAut.conj y).toMonoidHom = A ∧ B.map (MulAut.conj y).toMonoidHom = B) ∨
     (A.map (MulAut.conj y).toMonoidHom = B ∧ B.map (MulAut.conj y).toMonoidHom = A)}
@@ -129,38 +122,31 @@ theorem map_conj_inv_map_conj (A : Subgroup Q) (y : Q) :
   mul_mem' := by
     rintro y y' (⟨h1, h2⟩ | ⟨h1, h2⟩) (⟨h1', h2'⟩ | ⟨h1', h2'⟩)
     · left
-      rw [← map_conj_map_conj, ← map_conj_map_conj, h1', h2', h1, h2]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h1', h2', h1, h2]
       exact ⟨rfl, rfl⟩
     · right
-      rw [← map_conj_map_conj, ← map_conj_map_conj, h1', h2', h1, h2]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h1', h2', h1, h2]
       exact ⟨rfl, rfl⟩
     · right
-      rw [← map_conj_map_conj, ← map_conj_map_conj, h1', h2', h1, h2]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h1', h2', h1, h2]
       exact ⟨rfl, rfl⟩
     · left
-      rw [← map_conj_map_conj, ← map_conj_map_conj, h1', h2', h1, h2]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, h1', h2', h1, h2]
       exact ⟨rfl, rfl⟩
   inv_mem' := by
     rintro y (⟨h1, h2⟩ | ⟨h1, h2⟩)
     · left
       constructor
       · conv_lhs => rw [← h1]
-        exact map_conj_inv_map_conj A y
+        exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv A y
       · conv_lhs => rw [← h2]
-        exact map_conj_inv_map_conj B y
+        exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv B y
     · right
       constructor
       · conv_lhs => rw [← h2]
-        exact map_conj_inv_map_conj B y
+        exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv B y
       · conv_lhs => rw [← h1]
-        exact map_conj_inv_map_conj A y
-
-theorem map_map_conj {R : Type} [Group R] (ψ : Q →* R) (A : Subgroup Q) (y : Q) :
-    (A.map ψ).map (MulAut.conj (ψ y)).toMonoidHom = (A.map (MulAut.conj y).toMonoidHom).map ψ := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
+        exact StandardType.ggQ2s08t1c_map_conj_map_conj_inv A y
 
 theorem split_of [Finite Q] {K₁ X N U₁ U₂ : Subgroup Q} {t c : Q}
     (hcomm' : ⁅K₁, K₁.map (MulAut.conj t).toMonoidHom⁆ = ⊥)
@@ -177,21 +163,13 @@ theorem split_of [Finite Q] {K₁ X N U₁ U₂ : Subgroup Q} {t c : Q}
       b ∈ Subgroup.normalizer (U₂ : Set Q) := by
   obtain ⟨htwo, htwo', a, haK, b, hbK, hcab, ha3, ha1, hb3, hb1⟩ :=
     L2Comm.pair_split hcomm' hinf hX' htX hXN hN hc hc3 hc1 hdec
-  have hcomm := L32Comm.mul_comm_of_commutator_eq_bot hcomm'
+  have hcomm := nb_comm_of_commutator_eq_bot hcomm'
   have hcomm2 : ∀ x ∈ K₁.map (MulAut.conj t).toMonoidHom, ∀ y ∈ K₁, x * y = y * x :=
     fun x hx y hy => (hcomm y hy x hx).symm
   have haN := L2Comm.mem_normalizer_of_pair hcomm htwo hU₁ hU₁X hc haK hbK hcab ha3
   have hcba : c = b * a := by rw [hcab]; exact hcomm a haK b hbK
   have hbN := L2Comm.mem_normalizer_of_pair hcomm2 htwo' hU₂ hU₂X hc hbK haK hcba hb3
   exact ⟨a, haK, b, hbK, hcab, ha3, ha1, hb3, hb1, haN, hbN⟩
-
-theorem mem_normalizer_subgroupOf {K U : Subgroup Q} {x : Q} (hxK : x ∈ K)
-    (hxN : x ∈ Subgroup.normalizer (U : Set Q)) :
-    (⟨x, hxK⟩ : ↥K) ∈ Subgroup.normalizer ((U.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp hxN h
 
 end L2Hat
 
@@ -213,7 +191,7 @@ theorem bar_data {Q : Type} [Group Q] {H ℓ : Subgroup G} (π : ↥H →* Q)
   refine ⟨by rw [← map_pow, hcH3, map_one], fun h => ?_, ?_, ?_⟩
   · obtain ⟨k, hk⟩ := hπ _ h
     have hk' : c ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact hcO (by rw [L32Comm.eq_one_of_pow_of_cube hk' hc3]; exact Subgroup.one_mem _)
+    exact hcO (by rw [eq_one_of_pow_two_pow_of_pow_three hk' hc3]; exact Subgroup.one_mem _)
   · have h1 : IsPGroup 2 ((pCoreOf 2 ℓ).subgroupOf H) :=
       (pCoreOf_isPGroup 2 ℓ).of_equiv
         (Subgroup.subgroupOfEquivOfLe ((pCoreOf_le 2 ℓ).trans hℓH)).symm
@@ -234,17 +212,11 @@ namespace L2Hat
 
 variable {Q : Type} [Group Q]
 
-theorem conj_mul_of_comm {a b u : Q} (hbu : b * u = u * b) :
-    (a * b) * u * (a * b)⁻¹ = a * u * a⁻¹ :=
-  calc (a * b) * u * (a * b)⁻¹ = a * (b * u) * b⁻¹ * a⁻¹ := by group
-    _ = a * (u * b) * b⁻¹ * a⁻¹ := by rw [hbu]
-    _ = a * u * a⁻¹ := by group
-
 theorem eq_one_of_conj_eq_in {K U : Subgroup Q} {n : ℕ} (hK : IsPSL 2 2 n ↥K)
     (hU : IsSylowTwoOf U K) {x : Q} (hxK : x ∈ K) (hxN : x ∈ Subgroup.normalizer (U : Set Q))
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) {u : Q} (hu : u ∈ U) (hxu : x * u * x⁻¹ = u) : u = 1 := by
   have h := L2Borel.eq_one_of_conj_eq hK (isSylowTwoOf_top_subgroupOf hU)
-    (mem_normalizer_subgroupOf hxK hxN) (x := ⟨x, hxK⟩) (Subtype.ext (by simpa using hx3))
+    (mem_normalizer_subgroupOf' hxK hxN) (x := ⟨x, hxK⟩) (Subtype.ext (by simpa using hx3))
     (fun h => hx1 (congrArg Subtype.val h)) (u := ⟨u, hU.1 hu⟩) (Subgroup.mem_subgroupOf.mpr hu)
     (Subtype.ext (by simpa using hxu))
   exact congrArg Subtype.val h
@@ -253,8 +225,8 @@ theorem mul_mem_or_in {K U : Subgroup Q} {n : ℕ} (hK : IsPSL 2 2 n ↥K) (hU :
     {x x' : Q} (hxK : x ∈ K) (hx'K : x' ∈ K) (hxN : x ∈ Subgroup.normalizer (U : Set Q))
     (hx'N : x' ∈ Subgroup.normalizer (U : Set Q)) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     (hx'3 : x' ^ 3 = 1) (hx'1 : x' ≠ 1) : x' * x⁻¹ ∈ U ∨ x' * x ∈ U := by
-  rcases L2Borel.mul_mem_or hK (isSylowTwoOf_top_subgroupOf hU) (mem_normalizer_subgroupOf hxK hxN)
-    (mem_normalizer_subgroupOf hx'K hx'N) (Subtype.ext (by simpa using hx3))
+  rcases L2Borel.mul_mem_or hK (isSylowTwoOf_top_subgroupOf hU) (mem_normalizer_subgroupOf' hxK hxN)
+    (mem_normalizer_subgroupOf' hx'K hx'N) (Subtype.ext (by simpa using hx3))
     (fun h => hx1 (congrArg Subtype.val h)) (Subtype.ext (by simpa using hx'3))
     (fun h => hx'1 (congrArg Subtype.val h)) with h | h
   · exact Or.inl (Subgroup.mem_subgroupOf.mp h)
@@ -279,7 +251,7 @@ theorem case13816L2Hat_of
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hℓK : S.L1 ≤ conjClosure K T :=
     S.L1_le_conjClosure' h37 h38 h122 hH hK hne (L2Case.three_dvd_card hL2)
   have hℓH : S.L1 ≤ H := le_sup_left.trans hH.1.1
@@ -340,13 +312,13 @@ theorem case13816L2Hat_of
     rw [← hzy']
     exact hcl hz
   have hcomm : ∀ x ∈ Kb, ∀ y ∈ K₂, x * y = y * x :=
-    L32Comm.mul_comm_of_commutator_eq_bot hcomm'
+    nb_comm_of_commutator_eq_bot hcomm'
   have hcomm2 : ∀ x ∈ K₂, ∀ y ∈ Kb, x * y = y * x := fun x hx y hy => (hcomm y hy x hx).symm
   have hK₂c : K₂ ∈ cComp (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) := A38.cComp_conj hKbc
   have hU₁ : IsSylowTwoOf (Tb ⊓ Kb) Kb :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKbc) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKbc) hTbs
   have hU₂ : IsSylowTwoOf (Tb ⊓ K₂) K₂ :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₂c) hTbs
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₂c) hTbs
   have hK0N1 : Kb ⊔ K₂ ≤ Subgroup.normalizer (Kb : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     sup_le Subgroup.le_normalizer fun x hx => L2Comm.mem_normalizer_of_comm hcomm le_rfl hx
   have hK0N2 : Kb ⊔ K₂ ≤ Subgroup.normalizer (K₂ : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
@@ -393,22 +365,22 @@ theorem case13816L2Hat_of
   have hc₀X : π ⟨c₀, hL0H hc₀⟩ ∈ X₀ := ⟨⟨c₀, hL0H hc₀⟩, Subgroup.mem_subgroupOf.mpr hc₀, rfl⟩
   have hU₁L : Tb ⊓ Kb ≤ X₀ := by
     refine L2Hat.le_of_fpf hc₀X (fun u hu => ?_) (fun u hu h => ?_) (inf_le_left.trans hTX₀)
-    · rw [hcab, L2Hat.conj_mul_of_comm (hcomm u (hU₁.1 hu) b hbK).symm]
+    · rw [hcab, conj_mul_of_comm (hcomm u (hU₁.1 hu) b hbK).symm]
       exact (Subgroup.mem_normalizer_iff.mp haN u).mp hu
-    · rw [hcab, L2Hat.conj_mul_of_comm (hcomm u (hU₁.1 hu) b hbK).symm] at h
+    · rw [hcab, conj_mul_of_comm (hcomm u (hU₁.1 hu) b hbK).symm] at h
       exact L2Hat.eq_one_of_conj_eq_in hKbP hU₁ haK haN ha3 ha1 hu h
   have hU₂L : Tb ⊓ K₂ ≤ X₀ := by
     have hcba : π ⟨c₀, hL0H hc₀⟩ = b * a := by rw [hcab]; exact hcomm a haK b hbK
     refine L2Hat.le_of_fpf hc₀X (fun u hu => ?_) (fun u hu h => ?_) (inf_le_left.trans hTX₀)
-    · rw [hcba, L2Hat.conj_mul_of_comm (hcomm2 u (hU₂.1 hu) a haK).symm]
+    · rw [hcba, conj_mul_of_comm (hcomm2 u (hU₂.1 hu) a haK).symm]
       exact (Subgroup.mem_normalizer_iff.mp hbN u).mp hu
-    · rw [hcba, L2Hat.conj_mul_of_comm (hcomm2 u (hU₂.1 hu) a haK).symm] at h
+    · rw [hcba, conj_mul_of_comm (hcomm2 u (hU₂.1 hu) a haK).symm] at h
       exact L2Hat.eq_one_of_conj_eq_in hK₂P hU₂ hbK hbN hb3 hb1 hu h
   have hker : CFSG.pCore 2 ↥H ≤ (actH hV₁ hIH).ker := by
     intro x hx
     rw [MonoidHom.mem_ker, A6Tv.actH_eq_one_iff hV₁ hIHN hIH x]
     intro u hu
-    have hx' : (x : G) ∈ pCoreOf 2 H := (mem_pCore_iff x).1 hx
+    have hx' : (x : G) ∈ pCoreOf 2 H := (szN4_mem_pCore_iff x).1 hx
     have h1 := (fsuV1 T V).inv_mem (hF.commutator_conjClosure_le u hu x hx')
     have e : (u * (x : G) * u⁻¹ * (x : G)⁻¹)⁻¹ = (x : G) * u * (x : G)⁻¹ * u⁻¹ := by group
     rwa [e] at h1
@@ -482,16 +454,16 @@ theorem case13816L2Hat_of
     intro s hs
     have hA : Kb.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy Tb Kb := ⟨s, hs, rfl⟩
     have hB : K₂.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy Tb Kb :=
-      ⟨s * t, Tb.mul_mem hs htT, L2Hat.map_conj_map_conj Kb t s⟩
+      ⟨s * t, Tb.mul_mem hs htT, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj Kb t s⟩
     rw [hconj] at hA hB
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hA hB
     have hinj : Kb.map (MulAut.conj s).toMonoidHom ≠ K₂.map (MulAut.conj s).toMonoidHom := by
       intro h
       apply hKbne
       calc Kb = (Kb.map (MulAut.conj s).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom :=
-            (L2Hat.map_conj_inv_map_conj Kb s).symm
+            (StandardType.ggQ2s08t1c_map_conj_map_conj_inv Kb s).symm
         _ = (K₂.map (MulAut.conj s).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom := by rw [h]
-        _ = K₂ := L2Hat.map_conj_inv_map_conj K₂ s
+        _ = K₂ := StandardType.ggQ2s08t1c_map_conj_map_conj_inv K₂ s
     rcases hA with hA | hA <;> rcases hB with hB | hB
     · exact absurd (hA.trans hB.symm) hinj
     · exact Or.inl ⟨hA, hB⟩
@@ -499,7 +471,7 @@ theorem case13816L2Hat_of
     · exact absurd (hA.trans hB.symm) hinj
   have hstab : ∀ y : ↥H ⧸ CFSG.pCore 2 ↥H, y ∈ L2Hat.pairStab Kb K₂ := by
     have hK0stab : ∀ y ∈ Kb ⊔ K₂, y ∈ L2Hat.pairStab Kb K₂ := fun y hy =>
-      Or.inl ⟨A38.map_conj_eq_iff.mpr (hK0N1 hy), A38.map_conj_eq_iff.mpr (hK0N2 hy)⟩
+      Or.inl ⟨LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hK0N1 hy), LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hK0N2 hy)⟩
     have hle : (K ⊔ T) ⊔ S.L1 ≤ ((L2Hat.pairStab Kb K₂).comap π).map H.subtype := by
       refine sup_le (sup_le (fun x hx => ?_) (fun x hx => ?_)) (fun x hx => ?_)
       · exact ⟨⟨x, hKH hx⟩, hK0stab _ (Subgroup.mem_sup_left ⟨⟨x, hKH hx⟩, hx, rfl⟩), rfl⟩
@@ -520,7 +492,7 @@ theorem case13816L2Hat_of
         (Kb.map ψ).map (MulAut.conj h).toMonoidHom = K₂.map ψ) := by
     intro h hh
     obtain ⟨y, rfl⟩ := hHsψ h hh
-    rw [L2Hat.map_map_conj, L2Hat.map_map_conj]
+    rw [C2A3Orbits.map_conj_map, C2A3Orbits.map_conj_map]
     rcases hstab y with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
       rw [h1, h2]
@@ -551,11 +523,11 @@ theorem case13816L2Hat_of
             exact Wm.inv_mem hxW⟩ }
     have hV1W : fsuV1 T V ≤ W := fun v hv => ⟨hF.V₁_le_Vp hv,
       le_conjClosure _ _ (hF.V₁_le_Vp hv), by
-        rw [(A6Tv.modMk_eq_one_iff' hIHN _).2 hv]
+        rw [(S153M.modMk_eq_one_iff hIHN _).2 hv]
         exact Wm.one_mem⟩
     have hW3 : W ≤ S.V3 := fun g hg => hg.1
     have hWN : l1plus T L V ⊔ T ≤ Subgroup.normalizer (W : Set G) := by
-      refine A5.le_normalizer_of_forall_conj_mem fun x hx g hg => ?_
+      refine CFSG.le_normalizer_of_conj fun x hx g hg => ?_
       obtain ⟨hg3, hgU, hgW⟩ := hg
       have hxH : x ∈ H := sup_le hLpH hTH hx
       refine ⟨(Subgroup.mem_normalizer_iff.mp (sup_le hP.le_NV3 S.T_le_normalizer_V3 hx) g).mp
@@ -577,7 +549,7 @@ theorem case13816L2Hat_of
       obtain ⟨g, hgU, hg3, rfl⟩ := hmk z hz
       have hgW : g ∈ W := ⟨hg3, hgU, hzW⟩
       rw [h] at hgW
-      exact (A6Tv.modMk_eq_one_iff' hIHN hgU).2 hgW
+      exact (S153M.modMk_eq_one_iff hIHN hgU).2 hgW
     · exfalso
       apply hZ
       intro z hz

@@ -4,8 +4,9 @@ public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Bridge.M12
 public import CFSG.Sporadic.Bridge.TwoGen
-public import Certificates.Certificate9701
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Misc.TripleM12
+public import CFSG.Monster.Schur.TripleM12Data
 
 public section
 
@@ -19,10 +20,6 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.TwoGen
 
 @[expose] noncomputable def m12h2 : ↥CFSG.Blueprint.NativeSporadic.M24 :=
   wordProd (img2 m24a m24b) m12w2
-
-theorem rep_a_inv : CFSG.Sporadic.Th.Rep 24 m24Data.tA (m24a⁻¹) := by
-  unfold CFSG.Sporadic.Th.Rep
-  decide
 
 theorem rep_b_inv : CFSG.Sporadic.Th.Rep 24 m24TabBinv (m24b⁻¹) := by
   unfold CFSG.Sporadic.Th.Rep
@@ -38,7 +35,7 @@ theorem m12Check_parts :
     relCheck 24 m12TabH1 (invT 24 m12TabH1) m12TabH2 (invT 24 m12TabH2)
       [m12R1, m12R2, m12R3] = true ∧ invOK 24 m12TabH1 (invT 24 m12TabH1) = true ∧
     invOK 24 m12TabH2 (invT 24 m12TabH2) = true ∧ ap m12TabH1 1 ≠ 1 := by
-  have h := Certificates.certificate9701
+  have h := CertificateChecks.KernelMisc.TripleM12.m12Check_true
   unfold m12Check at h
   simp only [Bool.and_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -87,7 +84,7 @@ theorem m12Hom_injective :
   · exact h
   · exfalso
     have hgen : 0 < Sporadic.m12Presentation.generatorCount := by
-      rw [CFSG.Sporadic.Bridge.M12.generatorCount_eq]; norm_num
+      rw [TauCeti.Sporadic.m12Presentation_generatorCount]; norm_num
     have h0 : m12Hom (PresentedGroup.of ⟨0, hgen⟩) = 1 := by
       rw [← MonoidHom.mem_ker, h]
       exact Subgroup.mem_top _
@@ -110,7 +107,7 @@ theorem range_m12Hom :
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
     obtain ⟨i, hi⟩ := i
     have hi2 : i < 2 := by
-      rw [← CFSG.Sporadic.Bridge.M12.generatorCount_eq]; exact hi
+      rw [← TauCeti.Sporadic.m12Presentation_generatorCount]; exact hi
     show m12Hom (PresentedGroup.of ⟨i, hi⟩) ∈ _
     rw [m12Hom_of]
     interval_cases i
@@ -118,7 +115,7 @@ theorem range_m12Hom :
     · exact Subgroup.subset_closure (by simp [img2])
   · rw [Subgroup.closure_le]
     have hgen : 1 < Sporadic.m12Presentation.generatorCount := by
-      rw [CFSG.Sporadic.Bridge.M12.generatorCount_eq]; norm_num
+      rw [TauCeti.Sporadic.m12Presentation_generatorCount]; norm_num
     rintro _ (rfl | rfl)
     · exact ⟨PresentedGroup.of ⟨0, by omega⟩, by rw [m12Hom_of]; simp [img2]⟩
     · exact ⟨PresentedGroup.of ⟨1, hgen⟩, by rw [m12Hom_of]; simp [img2]⟩

@@ -8,6 +8,7 @@ public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem conjJ (hB : Bridge) : jR (wordElt G1 * wordElt [2]) = xFr * jR (wordElt 
     apply eq_of_base
     intro t ht
     apply Fin.ext
-    rw [← wordElt_append, word_val hB _ (by decide +kernel), mul_smul,
+    rw [← Fi24Pump.wordElt_append, word_val hB _ (by decide +kernel), mul_smul,
       ← CFSG.Sporadic.Fi24.jR_smul u, hu, xFr_val hB, word_val hB _ G1_lt]
     rw [frame_facts.conj _ (base_mem t ht), xP_eq]
   rw [e, map_mul, hu]
@@ -73,7 +74,7 @@ theorem conjJ (hB : Bridge) : jR (wordElt G1 * wordElt [2]) = xFr * jR (wordElt 
 theorem jR_xw (hB : Bridge) : jR (wordElt xw) = xFr := by
   have e : wordElt xw = wordElt G1 * wordElt [2] * (wordElt G1)⁻¹ := by
     unfold xw
-    rw [wordElt_append, show 2 :: invC G1 = [2] ++ invC G1 from rfl, wordElt_append,
+    rw [Fi24Pump.wordElt_append, show 2 :: invC G1 = [2] ++ invC G1 from rfl, Fi24Pump.wordElt_append,
       wordElt_invC hB G1_lt, mul_assoc]
   rw [e, map_mul, conjJ hB, map_inv, mul_inv_cancel_right]
 
@@ -115,14 +116,14 @@ theorem rl_eq : CFSG.GH74.QTGen4.Recog.G23.g23Words.map (fun r => r.map encL) = 
 
 theorem epsW_true (i : Fin 6) : epsW i.val = nthD [] eps i.val := by
   unfold epsW
-  rw [blt_of i.2]
+  rw [blt_t i.2]
 
 theorem epsW_false (i : Fin 6) : epsW (6 + i.val) = invC (nthD [] eps i.val) := by
   unfold epsW
   have : Nat.blt (6 + i.val) 6 = false := by
     cases h : Nat.blt (6 + i.val) 6
     · rfl
-    · exact absurd (blt_t h) (by omega)
+    · exact absurd (lt_of_blt h) (by omega)
   rw [this]
   change invC (nthD [] eps (6 + i.val - 6)) = _
   rw [Nat.add_sub_cancel_left]
@@ -133,7 +134,7 @@ theorem evalW_enc (hB : Bridge) :
   | x :: r => by
     rw [evalW_cons, evalW_enc hB r, List.map_cons]
     change _ = wordElt (epsW (encL x) ++ epsL (r.map encL))
-    rw [wordElt_append]
+    rw [Fi24Pump.wordElt_append]
     congr 1
     obtain ⟨i, b⟩ := x
     unfold frE
@@ -153,7 +154,7 @@ theorem epsL_lt : ∀ l : List ℕ, (∀ c ∈ l, c < 12) → ∀ x ∈ epsL l, 
       by_cases h6 : c < 6
       · have e : epsW c = nthD [] eps c := by
           unfold epsW
-          rw [blt_of h6]
+          rw [blt_t h6]
         rw [e] at hx
         exact eps_lt c h6 x hx
       · have e : epsW c = invC (nthD [] eps (c - 6)) := by
@@ -161,7 +162,7 @@ theorem epsL_lt : ∀ l : List ℕ, (∀ c ∈ l, c < 12) → ∀ x ∈ epsL l, 
           have : Nat.blt c 6 = false := by
             cases e' : Nat.blt c 6
             · rfl
-            · exact absurd (blt_t e') h6
+            · exact absurd (lt_of_blt e') h6
           rw [this]
           rfl
         rw [e] at hx
@@ -174,9 +175,9 @@ theorem freeFrameFacts_of (hB : Bridge) : FreeFrameFacts := by
   have hF := frame_facts
   have cv : ∀ k p : Fin 306936, (cls k • p).val = clsK OL NT k.val p.val := hB.cls
   have ncm : ∀ {k p : Fin 306936}, clsK OL NT k.val p.val ≠ p.val → cls k * cls p ≠ cls p * cls k :=
-    fun h e => h (by rw [← cv]; exact congrArg Fin.val ((comm_iff _ _).1 e))
+    fun h e => h (by rw [← cv]; exact congrArg Fin.val ((CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).1 e))
   have cm : ∀ {k p : Fin 306936}, clsK OL NT k.val p.val = p.val → cls k * cls p = cls p * cls k :=
-    fun h => (comm_iff _ _).2 (Fin.ext (by rw [cv]; exact h))
+    fun h => (CertificateChecks.KernelFi24G2g.cls_comm_iff _ _).2 (Fin.ext (by rw [cv]; exact h))
   have m1 : (cls fr0 • fr1).val = 73618 := by rw [cv]; exact hF.m1
   have m2 : (cls frA • frB).val = 65697 := by rw [cv, val_A hB, val_B hB]; exact hF.m2
   have ne : ∀ {p q : Fin 306936}, p.val ≠ q.val → p ≠ q := fun h e => h (congrArg Fin.val e)
@@ -280,12 +281,12 @@ theorem inw_commX (hB : Bridge) {v : List ℕ} (hv : InW hw v) :
   induction L with
   | nil => rw [List.flatten_nil, wordElt_nil, map_one, one_mul, mul_one]
   | cons w L ih =>
-    rw [List.flatten_cons, wordElt_append, map_mul, mul_assoc,
+    rw [List.flatten_cons, Fi24Pump.wordElt_append, map_mul, mul_assoc,
       ih (fun w' h' => hL w' (List.mem_cons_of_mem w h')), ← mul_assoc,
       hw_commX hB (hL w List.mem_cons_self), mul_assoc]
 
 theorem inw_lt {v : List ℕ} (hv : InW hw v) : ∀ l ∈ v, l < 26 :=
-  InW_lt CFSG.KD.Fi24FreeK.hw_lt hv
+  InW_lt Group.hw_lt hv
 
 theorem pp_pull {v : List ℕ} (hv : InW hw v) {x : ℕ} (hx : x < 306936)
     (h : PP.testBit (cP NW NT v x) = true) : PP.testBit x = true := by

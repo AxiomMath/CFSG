@@ -91,24 +91,13 @@ theorem kF418ModelOn_of_card {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   exfalso
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hT := type418Arith_of hn hKq htype
   obtain ⟨M, hM, hM'⟩ := hcard _ hl
   exact c.false_of_card hT (hinner _ hl _ c.alpha_pow_three) (hinner _ hl _ c.beta_pow_three)
     hM hM'
 
 end Model
-
-theorem card_SL_galoisField (n p e : ℕ) [Fact p.Prime] [NeZero n] (he : e ≠ 0) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin n) (GaloisField p e)) =
-      (∏ i : Fin n, ((p ^ e) ^ n - (p ^ e) ^ (i : ℕ))) / (p ^ e - 1) := by
-  have : Fintype (GaloisField p e) := Fintype.ofFinite _
-  rw [Matrix.card_SL_field, ← Nat.card_eq_fintype_card, GaloisField.card p e he]
-
-theorem card_projSU_three_three_dvd {e : ℕ} (he : 1 ≤ e) :
-    Nat.card (projSU 3 3 e) ∣ (3 ^ e) ^ 3 * (((3 ^ e) ^ 2 - 1) * ((3 ^ e) ^ 3 + 1)) := by
-  rw [← KFacts.KS14.card_projSU_three_mul_gcd 3 e he]
-  exact Dvd.intro _ rfl
 
 theorem not_dvd_projSL_five_two : ¬ 3 ^ 4 ∣ Nat.card (projSL 5 (GaloisField 2 1)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -171,7 +160,7 @@ theorem not_dvd_projSU_five_four : ¬ 3 ^ 4 ∣ Nat.card (projSU 5 2 2) := by
 
 theorem not_seven_dvd_projSU_three_nine : ¬ 7 ∣ Nat.card (projSU 3 3 2) := by
   intro h
-  have h1 := h.trans (card_projSU_three_three_dvd (e := 2) (by norm_num))
+  have h1 := h.trans (Sec6.BThreeCensus.card_projSU_three_three_dvd (e := 2) (by norm_num))
   norm_num at h1
 
 @[expose] def IsSevenEightByOrders (X : Type) [Group X] : Prop :=

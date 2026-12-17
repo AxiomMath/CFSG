@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithAltSpor
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieTwo
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -24,7 +25,7 @@ theorem hallTwoArith_lie_two_of_mul_eq {t : StatedLieTag} {m f c : ℕ}
     (H : HallTwoArith c) : t = .PSL ∧ m = 3 ∧ f = 1 := by
   obtain ⟨e, h, he1, rfl, hh, hdiv⟩ := H
   rw [lieOrderNumerator_eq hadm, ← pow_mul, mul_assoc] at hc
-  obtain ⟨rfl, h2⟩ := two_pow_mul_odd_inj (hh.mul (odd_lieOrderDivisor_two hadm))
+  obtain ⟨rfl, h2⟩ := two_pow_mul_odd_eq (hh.mul (odd_lieOrderDivisor_two hadm))
     (odd_lieOrderCofactor_two hadm) hc
   exact hallTwoArith_lie_two hadm h2.symm (mul_comm _ _) he1 hh hdiv
 

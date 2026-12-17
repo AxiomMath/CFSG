@@ -26,6 +26,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -51,7 +54,7 @@ theorem le_normalizer_sigmaCore_sup [Finite G] {M K U : Subgroup G}
     M ≤ normalizer ((sigmaCore M ⊔ U : Subgroup G) : Set G) := by
   have h : (sigmaCore M ⊔ U) ⊔ K ≤ normalizer ((sigmaCore M ⊔ U : Subgroup G) : Set G) := by
     refine sup_le Subgroup.le_normalizer (fun g hg => ?_)
-    exact CFSG.FeitThompson.mem_normalizer_sup
+    exact i183_mem_normalizer_sup
       (hdec.2.2.1 (hdec.2.1 (hdecE.2.1 hg))) (hdecE.2.2.1 (hdecE.2.1 hg))
   rwa [sup_eq_of_isSemidirect hdec] at h
 
@@ -62,7 +65,7 @@ theorem natCard_sigmaCore_sup_eq [Finite G] {M K U : Subgroup G}
   have hUS : U ≤ normalizer ((sigmaCore M : Subgroup G) : Set G) := hUM.trans hdec.2.2.1
   have hSU : sigmaCore M ⊓ U = ⊥ :=
     le_bot_iff.1 ((inf_le_inf_left _ (le_sup_left : U ≤ U ⊔ K)).trans hdec.2.2.2.2.le)
-  have h := CFSG.FeitThompson.natCard_mul_mul_natCard_inf (sigmaCore M) U
+  have h := card_setMul_mul_card_inf (sigmaCore M) U
   rw [hSU, ← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hUS] at h
   simpa using h
 
@@ -143,7 +146,7 @@ theorem normalizer_inf_eq_sup [Finite G] {M K U X : Subgroup G}
   have h1 : (sigmaCore M ⊔ U).subgroupOf M ⊓ centralizer ((X.subgroupOf M : Subgroup ↥M) : Set ↥M)
       = (sigmaCore M ⊓ centralizer (X : Set G)).subgroupOf M := by
     ext x
-    have hx := mem_centralizer_subgroupOf_iff hXM x
+    have hx := mem_centralizer_subgroupOf_iff_coe_mem hXM x
     constructor
     · intro hmem
       obtain ⟨hxD, hxC⟩ := Subgroup.mem_inf.1 hmem

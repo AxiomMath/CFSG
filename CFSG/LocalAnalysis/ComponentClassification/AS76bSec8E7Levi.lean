@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Levi
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE7Frame
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -59,11 +61,6 @@ theorem e7L_recognition
   rw [← e7L_eq_iSup] at hqs hlie
   exact ⟨⟨hqs.1.commutator_eq_top, hqs.2.1⟩, hlie⟩
 
-theorem statedClassicalModel_of_lieModel_POmegaPlus {S : Type} [Group S] {n p f : ℕ}
-    (h : LieModel S .POmegaPlus n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel S .POmegaPlus n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem pow_card_units_eq_one_of_mem_torusGroup_e7
     [Finite K]
     {t : ModGL .E7 K} (ht : t ∈ torusGroup .E7 K) : t ^ Nat.card Kˣ = 1 := by
@@ -102,7 +99,7 @@ theorem odd_card_center_e7L
       (MulEquiv.subgroupCongr hmap)
   have hE : ∀ z : ↥(e7L K),
       ((E z : ↥S) : ModGL .E7 K) = ((z : adjointGroup .E7 K) : ModGL .E7 K) := fun z => rfl
-  have hodd := E8.odd_card_units_e8 hm hK
+  have hodd := odd_card_units_e8 hm hK
   have hz : ∀ z ∈ Subgroup.center ↥(e7L K), z ^ Nat.card Kˣ = 1 := by
     intro z hz
     have hEz : E z ∈ Subgroup.center ↥S := by
@@ -157,7 +154,7 @@ theorem commutator_e7D
     [Finite K] (h4 : 4 ≤ Nat.card K) :
     ⁅e7D K, e7D K⁆ = e7D K := by
   have hP := CFSG.LinearGroups.special_linear_dimension_two_perfect
-    (CFSG.RankThree.Chevalley.exists_finset_card_four h4)
+    (exists_finset_card_four_of_le h4)
   rw [e7D, MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
     hP.commutator_eq_top]
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRootGen
 public import CFSG.LocalAnalysis.StandardType.GGTypeAReflOverCoord
 public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofLin
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,7 +71,7 @@ theorem ggFixG_mul_mem_of_commute {G : Type} [Group G] [Finite G] {p : ℕ} [Fac
       rw [two_smul]
       exact eq_neg_iff_add_eq_zero.mp hneg
     rcases smul_eq_zero.mp h2z with h2 | h0
-    · exact absurd h2 (zmod_two_ne_zero hp2)
+    · exact absurd h2 (two_ne_zero_of_ne_two hp2)
     · exact h0
   have hvw : v = w := sub_eq_zero.mp hz
   have hTv : T v = v := (show T v = w from rfl).trans hvw.symm

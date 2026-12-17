@@ -96,7 +96,7 @@ theorem s16c34_eleven_support (D : Data G) (h1217 : R1217 D) (h159 : R15_9Small 
   have hspan := s15_Glue3_wConjG_sSup D h1217 h.hyp151 hV hL g
   have hγ : ∀ X ∈ wConjG D.M V₀ V hV L g, rk ↥X = gamma15 D.M V₀ V hV L :=
     fun X hX => s15_Glue3_wConjG_rk D h.hyp151 hV hV1 g hX
-  have ht : v * v = 1 := s15_Eleven_sq hV hcfg.v_mem
+  have ht : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hcfg.v_mem
   have hperm : ∀ X ∈ wConjG D.M V₀ V hV L g, conjSubgroup X v ∈ wConjG D.M V₀ V hV L g :=
     fun X hX => s15_Glue3_wConjG_perm D hV hvg hX
   have hcard := s15_Support_ncard_act_le hY hind hspan hγ (two_le_gamma15 D h.hyp151 hV hL) ht hperm
@@ -132,7 +132,7 @@ theorem s16c34_eleven_s_two (D : Data G) (h1217 : R1217 D) (h159 : R15_9Small D)
   have hspan := s15_Glue3_wConjG_sSup D h1217 h.hyp151 hV hL g
   have hγΔ : ∀ E ∈ wConjG D.M V₀ V hV L g, rk ↥E = gamma15 D.M V₀ V hV L :=
     fun E hE => s15_Glue3_wConjG_rk D h.hyp151 hV hV1 g hE
-  have ht : v * v = 1 := s15_Eleven_sq hV hcfg.v_mem
+  have ht : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hcfg.v_mem
   have hperm : ∀ E ∈ wConjG D.M V₀ V hV L g, conjSubgroup E v ∈ wConjG D.M V₀ V hV L g :=
     fun E hE => s15_Glue3_wConjG_perm D hV hvg hE
   have hΔcard : (wConjG D.M V₀ V hV L g).ncard = 2 := by
@@ -177,7 +177,7 @@ theorem s16c34_eleven_s_two (D : Data G) (h1217 : R1217 D) (h159 : R15_9Small D)
     have hD := hγΔ (conjSubgroup X₀ g) ⟨X₀, hX₀, rfl⟩
     have h1 := E3.mQuot_add (V := conjSubgroup X₀ g) (U := ⊥)
       (U' := conjSubgroup X₀ g ⊓ centralizer ({v} : Set G)) bot_le inf_le_left
-    rw [s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at h1
+    rw [WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at h1
     omega
   have hF1 : conjSubgroup X₀ g ⊓ centralizer ({v} : Set G) ≠ ⊥ := by
     intro hbot
@@ -291,7 +291,7 @@ theorem s16c34_eleven_s_two (D : Data G) (h1217 : R1217 D) (h159 : R15_9Small D)
       calc x * k * x⁻¹ * k⁻¹ = k * x * x⁻¹ * k⁻¹ := by rw [hxk]
         _ = 1 := by group)
     (by
-      rw [s15_FiveTen_mQuot_bot_eq_rk]
+      rw [WeakClosure81.nineStep6b_mQuot_bot]
       omega)
   omega
 
@@ -308,7 +308,7 @@ theorem s16c34_eleven_s_four (D : Data G) (h1217 : R1217 D) (h159 : R15_9Small D
   have hspan := s15_Glue3_wConjG_sSup D h1217 h.hyp151 hV hL g
   have hγΔ : ∀ E ∈ wConjG D.M V₀ V hV L g, rk ↥E = gamma15 D.M V₀ V hV L :=
     fun E hE => s15_Glue3_wConjG_rk D h.hyp151 hV hV1 g hE
-  have ht : v * v = 1 := s15_Eleven_sq hV hcfg.v_mem
+  have ht : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hcfg.v_mem
   have hperm : ∀ E ∈ wConjG D.M V₀ V hV L g, conjSubgroup E v ∈ wConjG D.M V₀ V hV L g :=
     fun E hE => s15_Glue3_wConjG_perm D hV hvg hE
   have hfix := s15_Support_eq_of_ncard_eq hY hind hspan hγΔ hγ ht hperm hcard

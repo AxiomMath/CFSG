@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213HatH
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E17Trans
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E14Iso
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -146,13 +148,13 @@ theorem conclK_of_isHatA6
   have hcardX : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 1080 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L))
-    rw [hhat'.2.1, Nat.card_congr hhat'.2.2.some.toEquiv, M24.card_alt6] at h1
+    rw [hhat'.2.1, Nat.card_congr hhat'.2.2.some.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     omega
   let : IsMulCommutative ↥V := hEA.1
   have hFF : IsFFModule (autOn L V) := isFFModule_of_isHatA6 hEA hLV hVc hO hblock
   have hFFN : IsFFModule (V := ↥V)
       (autOn (Subgroup.normalizer (V : Set K)) V) :=
-    isFFModule_of_le (autOn_mono' hLV) hFF
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left hLV) hFF
   have hKtop : IsSporadic .M24 ↥(⊤ : Subgroup K) ∨ IsSporadic .He ↥(⊤ : Subgroup K) := by
     rcases hK with h | h
     · obtain ⟨e⟩ := h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec8Restrict
 public import CFSG.Timmesfeld.ARS.Sec8Levi
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem mem_leviSet_of_le_levi (hR : IsRootClass R) {A A₀ B : Subgroup G} (hA 
 theorem commutator_mem_leviSet (hR : IsRootClass R) {A A₀ B C : Subgroup G} (hA : A ∈ R)
     (hA₀ : A₀ ∈ omegaSet R A) (hB : B ∈ leviSet R A A₀) (hC : C ∈ leviSet R A A₀)
     (h : Special R B C) : ⁅B, C⁆ ∈ leviSet R A A₀ :=
-  mem_leviSet_of_le_levi hR hA hA₀ h.1 (QD.commutator_le_of_le (le_gen hB) (le_gen hC))
+  mem_leviSet_of_le_levi hR hA hA₀ h.1 (commutator_le_of_le1424 (le_gen hB) (le_gen hC))
 
 theorem exists_opposite_mem_leviSet (h : Hyp G R) {A A₀ E : Subgroup G} (hA : A ∈ R)
     (hAne : sigmaSet R A ≠ lambdaSet R A) (hA₀ : A₀ ∈ omegaSet R A)

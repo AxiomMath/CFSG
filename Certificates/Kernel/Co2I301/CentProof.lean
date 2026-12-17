@@ -9,6 +9,9 @@ public import Certificates.Kernel.SporSch.Co2M.Span
 public import CFSG.Sporadic.Co2I301.SpecAux
 public import CFSG.Sporadic.Co2I301.SpecSixAuxBase
 public import CFSG.Sporadic.Co2Schreier.Cores
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -17,7 +20,7 @@ namespace CertificateChecks.KernelCo2I301
 open CFSG.KC.Enum CFSG.KC.Co2I301 CFSG.KS CFSG.KS.Co2I301 CFSG.KS.MatRep CFSG.KS.Co2M
   CFSG.Sporadic.Co2I301 CFSG.Sporadic.Co2Schreier CFSG.Sporadic.Co2Cert CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
-open CertificateChecks.KernelSporSch.Co2M (PV V_get V_size isInvA_rep vok qrecs qgens QR)
+open CertificateChecks.KernelSporSch.Co2M (PV V_get isInvA_rep vok qrecs qgens QR)
 
 section Q
 
@@ -34,7 +37,7 @@ theorem q_cent : ∀ y ∈ locQ, Commute y (permOfArr 2300 (i301D ())) → y = 1
     exact eltE_Q_z
   exfalso
   have hck := allN_spec qnc_ok k hk
-  rw [beq_false h0, beq_false h23] at hck
+  rw [CFSG.nbeqF h0, CFSG.nbeqF h23] at hck
   have hf := CFSG.KS.Co2LE.leftEnum_facts vok qrecs qgens (le_refl 512)
   obtain ⟨E', hE⟩ := hf.2.2 k hk
   have he : enumQ.elems[k]! = (CFSG.KS.Co2LE.LL co2PackedVecs QR 512)[k]! := by
@@ -47,8 +50,8 @@ theorem q_cent : ∀ y ∈ locQ, Commute y (permOfArr 2300 (i301D ())) → y = 1
   have e0 : (compA 2300 enumQ.elems[k]! (i301D ()))[0]! =
       (compA 2300 (i301D ()) enumQ.elems[k]!)[0]! := by
     rw [rep_compA rY rD ⟨0, by norm_num⟩, rep_compA rD rY ⟨0, by norm_num⟩, hc.eq]
-  rw [compA_get (by norm_num), compA_get (by norm_num)] at e0
-  have h0V : 0 < co2PackedVecs.size := by rw [V_size]; norm_num
+  rw [KernelSpor.OddCore.compA_get (by norm_num), KernelSpor.OddCore.compA_get (by norm_num)] at e0
+  have h0V : 0 < co2PackedVecs.size := by rw [CertificateChecks.KernelSpor.Co2Faith.size_ok]; norm_num
   obtain ⟨d0l, d0v⟩ := get_rep hD h0V
   obtain ⟨y0l, y0v⟩ := get_rep hE h0V
   obtain ⟨-, a1⟩ := get_rep hE d0l
@@ -62,11 +65,6 @@ end Q
 
 section Cent
 
-/-- The `smallCheck` certificate holds, so the many auxiliary facts in
-`CFSG.Sporadic.Co2I301.SpecAux` are available without any instance assumption. -/
-instance CentProof_smallCheck : Fact (smallCheck () = true) :=
-  ⟨CertificateChecks.KernelCo2I301.small_check⟩
-
 @[expose] noncomputable def phi : locC →* Equiv.Perm (Fin 63) := toPerm63.comp sixAction
 
 theorem phi_mem (c : locC) : phi c ∈ G6 := by
@@ -78,29 +76,13 @@ theorem phi_mem (c : locC) : phi c ∈ G6 := by
   rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
   exact ⟨i, hi, (toPerm63_sixAction_cGen hi).symm⟩
 
-theorem gens_C : permOfArr 2300 (i301D ()) ∈ locC ∧ permOfArr 2300 (i301S ()) ∈ locC ∧
-    permOfArr 2300 (i301B2 ()) ∈ locC ∧ permOfArr 2300 (i301B3 ()) ∈ locC ∧
-    permOfArr 2300 (i301K1 ()) ∈ locC ∧ permOfArr 2300 (i301K2 ()) ∈ locC :=
-  SpecAux.gens_mem_locC rfl rfl rfl rfl rfl rfl
+@[expose] noncomputable def cD : locC := ⟨permOfArr 2300 (i301D ()), SpecAux.gens_mem_locC_aux.1⟩
 
-theorem comm_C : Commute (permOfArr 2300 (i301D ())) (permOfArr 2300 (i301S ())) ∧
-    Commute (permOfArr 2300 (i301D ())) (permOfArr 2300 (i301B2 ())) ∧
-    Commute (permOfArr 2300 (i301D ())) (permOfArr 2300 (i301B3 ())) ∧
-    Commute (permOfArr 2300 (i301D ())) (permOfArr 2300 (i301K1 ())) ∧
-    Commute (permOfArr 2300 (i301D ())) (permOfArr 2300 (i301K2 ())) ∧
-    Commute (permOfArr 2300 (i301B2 ())) (permOfArr 2300 (i301B3 ())) ∧
-    Commute locZ (permOfArr 2300 (i301D ())) ∧ Commute locZ (permOfArr 2300 (i301S ())) ∧
-    Commute locZ (permOfArr 2300 (i301B2 ())) ∧ Commute locZ (permOfArr 2300 (i301B3 ())) ∧
-    Commute locZ (permOfArr 2300 (i301K1 ())) ∧ Commute locZ (permOfArr 2300 (i301K2 ())) :=
-  SpecAux.commute_facts rfl rfl rfl rfl rfl rfl
+@[expose] noncomputable def cS : locC := ⟨permOfArr 2300 (i301S ()), SpecAux.gens_mem_locC_aux.2.1⟩
 
-@[expose] noncomputable def cD : locC := ⟨permOfArr 2300 (i301D ()), gens_C.1⟩
+@[expose] noncomputable def cK1 : locC := ⟨permOfArr 2300 (i301K1 ()), SpecAux.gens_mem_locC_aux.2.2.2.2.1⟩
 
-@[expose] noncomputable def cS : locC := ⟨permOfArr 2300 (i301S ()), gens_C.2.1⟩
-
-@[expose] noncomputable def cK1 : locC := ⟨permOfArr 2300 (i301K1 ()), gens_C.2.2.2.2.1⟩
-
-@[expose] noncomputable def cK2 : locC := ⟨permOfArr 2300 (i301K2 ()), gens_C.2.2.2.2.2⟩
+@[expose] noncomputable def cK2 : locC := ⟨permOfArr 2300 (i301K2 ()), SpecAux.gens_mem_locC_aux.2.2.2.2.2⟩
 
 theorem r7_phi {c : locC} {k : ℕ} (hk : k < 10) (hc : (c : Equiv.Perm (Fin 2300)) =
     permOfArr 2300 (i301Arr k)) (hok : sixColsOK (i301Arr k) = true) {F : ℕ}
@@ -140,11 +122,6 @@ theorem cK_mem {g : ℕ} (hg : g < 2) : ((cK g : locC) : Equiv.Perm (Fin 2300)) 
   · exact Subgroup.subset_closure (Set.mem_insert _ _)
   · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
-theorem fld_one_lt (r o : ℕ) : fld(r, o, 1) < 2 := by
-  have := Nat.and_le_right (n := Nat.shiftRight r o) (m := 1)
-  change Nat.shiftRight r o &&& 1 < 2
-  omega
-
 local notation "X" => phi cD
 
 theorem orbit_mem : ∀ j < 672, ∃ h ∈ G6, R7 (cd (OR j)) (h * X * h⁻¹) :=
@@ -155,7 +132,7 @@ theorem orbit_mem : ∀ j < 672, ∃ h ∈ G6, R7 (cd (OR j)) (h * X * h⁻¹) :
       exact r7_cD⟩)
     fun j hj e => by
       obtain ⟨hp, hd, hc⟩ := (oRec_spec (allN_spec o_ok j hj)).2.1 e
-      have hl : oLet (OR j) < 2 := fld_one_lt _ _
+      have hl : oLet (OR j) < 2 := CFSG.bit_lt_two _ _
       refine ⟨hp, hd, fun ⟨h, hh, hr⟩ => ⟨sixPi (oLet (OR j)) * h,
         Subgroup.mul_mem _ (sixPi_mem hl) hh, ?_⟩⟩
       rw [hc]
@@ -181,7 +158,7 @@ theorem k_mem : ∀ j < 360, ∃ k : locC, (k : Equiv.Perm (Fin 2300)) ∈ K0P �
       exact r7_idc⟩)
     fun j hj e => by
       obtain ⟨hp, hd, hc⟩ := (kRec_spec (allN_spec k_ok j hj)).2 e
-      have hl : kLet (KR j) < 2 := fld_one_lt _ _
+      have hl : kLet (KR j) < 2 := CFSG.bit_lt_two _ _
       refine ⟨hp, hd, fun ⟨k, hk, hr⟩ => ⟨k * cK (kLet (KR j)),
         Subgroup.mul_mem _ hk (cK_mem hl), ?_⟩⟩
       rw [hc, map_mul]
@@ -207,15 +184,15 @@ theorem commute_D_of_K0 {k : Equiv.Perm (Fin 2300)} (hk : k ∈ K0P) :
   have hle : K0P ≤ Subgroup.centralizer {permOfArr 2300 (i301D ())} := by
     rw [Subgroup.closure_le]
     rintro _ (rfl | rfl)
-    · exact Subgroup.mem_centralizer_singleton_iff.2 comm_C.2.2.2.1.eq.symm
-    · exact Subgroup.mem_centralizer_singleton_iff.2 comm_C.2.2.2.2.1.eq.symm
+    · exact Subgroup.mem_centralizer_singleton_iff.2 SpecAux.commute_facts_aux.2.2.2.1.eq.symm
+    · exact Subgroup.mem_centralizer_singleton_iff.2 SpecAux.commute_facts_aux.2.2.2.2.1.eq.symm
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hk))
 
 theorem commute_cD {c : locC} (h : Commute (c : Equiv.Perm (Fin 2300)) (cD : Equiv.Perm _)) :
     Commute c cD := Subtype.ext h.eq
 
 theorem au_comm (u : ℕ) : Commute (au u) cD := by
-  have hs : Commute cS cD := commute_cD comm_C.1.symm
+  have hs : Commute cS cD := commute_cD SpecAux.commute_facts_aux.1.symm
   exact ((Commute.refl cD).pow_left _).mul_left (hs.pow_left _)
 
 theorem exists_L : ∀ c ∈ G6 ⊓ Subgroup.centralizer {X}, ∃ i < 2160, ∃ k : locC,
@@ -262,7 +239,7 @@ theorem cent_facts : RowCentFacts := by
       (((k * au u)⁻¹ * gc : locC) : Equiv.Perm (Fin 2300)) := by
     have e : gc = k * au u * ((k * au u)⁻¹ * gc) := by group
     exact congrArg Subtype.val e
-  have hzS : Commute locZ (permOfArr 2300 (i301S ())) := comm_C.2.2.2.2.2.2.2.1
+  have hzS : Commute locZ (permOfArr 2300 (i301S ())) := SpecAux.commute_facts_aux.2.2.2.2.2.2.2.1
   have hauE : ∀ u, (au u : Equiv.Perm (Fin 2300)) =
       permOfArr 2300 (i301D ()) ^ (u % 3) * permOfArr 2300 (i301S ()) ^ (u / 3) := fun u => by
     rw [au, Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_pow]

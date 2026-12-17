@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCSylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCNSC
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,18 +56,18 @@ theorem eq_E_of (hU : ∀ F, IsNSC S₀ F 64 → F = Q) {F : Subgroup G}
   have hFeq : F = F ⊓ S₀ ⊔ zpowers t := by
     refine le_antisymm (fun f hf => ?_) (sup_le inf_le_left (zpowers_le.2 htF))
     obtain ⟨u, hu, h | h⟩ := hpart f hf
-    · exact h ▸ mem_sup_left hu
-    · exact h ▸ mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact h ▸ Subgroup.mem_sup_left hu
+    · exact h ▸ mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
   have hcard : Nat.card (F ⊓ S₀ : Subgroup G) = 64 := by
     have h := hS.shape.card_sup (inf_le_right.trans hS₀ : F ⊓ S₀ ≤ H₀)
     rw [← hFeq, hF.card_eq] at h
     omega
   have hF₀ : IsNSC S₀ (F ⊓ S₀) 64 := by
-    refine ⟨inf_le_right, fun s hs f hf => ⟨hF.normal s (mem_sup_left hs) f hf.1,
+    refine ⟨inf_le_right, fun s hs f hf => ⟨hF.normal s (Subgroup.mem_sup_left hs) f hf.1,
       S₀.mul_mem (S₀.mul_mem hs hf.2) (S₀.inv_mem hs)⟩, fun x hx y hy => hF.comm x hx.1 y hy.1,
       fun x hx => hF.mul_self x hx.1, hcard, ?_⟩
     intro s hs hc
-    refine ⟨hF.self_centralizing s (mem_sup_left hs) fun f hf => ?_, hs⟩
+    refine ⟨hF.self_centralizing s (Subgroup.mem_sup_left hs) fun f hf => ?_, hs⟩
     have hst : s * t = t * s := hS.shape.commute_of_mem (hS₀ hs)
     obtain ⟨u, hu, h | h⟩ := hpart f hf
     · exact h ▸ hc u hu
@@ -125,7 +127,7 @@ theorem exists_normalizer_E [Finite G] (hG : IsSimpleGroup G)
         _ = n * s * n⁻¹ * y := by group
   have htF : t ∈ F := by
     rw [hmemF, hnt]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hS.rad.a_mem_Q)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hS.rad.a_mem_Q)
   have hFE : F = E := hS.eq_E_of hU hF htF
   refine ⟨n, mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩, hnt⟩
   · have : x ∈ F := hFE ▸ hx
@@ -133,8 +135,8 @@ theorem exists_normalizer_E [Finite G] (hG : IsSimpleGroup G)
   · exact hFE ▸ hmemF.2 hx
 
 theorem P_le_normalizer_E : P ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-  fun _ hx => mem_normalizer_sup (hS.rad.P_le_normalizer hx)
-    (mem_normalizer_zpowers (hS.shape.commute_of_mem (hS.shape.L_le (hS.rad.P_le_L hx))))
+  fun _ hx => mem_normalizer_sup' (hS.rad.P_le_normalizer hx)
+    (normalizer_zpowers_of_commute (hS.shape.commute_of_mem (hS.shape.L_le (hS.rad.P_le_L hx))))
 
 theorem zero_mem_Zset : (0 : V6) ∈ Zset t Q ψ :=
   ⟨1, one_mem _, by rw [hS.rad.ψ_zero]; group⟩

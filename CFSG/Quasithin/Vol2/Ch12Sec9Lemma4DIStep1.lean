@@ -6,16 +6,13 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.Quasithin.H13.C1294
 
 open CFSG.Open CFSG.Quasithin
-
-theorem card_sl4_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_four, ZMod.card]
 
 section Step1
 
@@ -35,7 +32,7 @@ theorem index_pCore_eq {K₁ : Subgroup G}
     (hK4 : Nonempty (↥K₁ ⧸ CFSG.pCore 2 ↥K₁ ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2))) :
     (CFSG.pCore 2 ↥K₁).index = 20160 := by
   obtain ⟨e⟩ := hK4
-  rw [Subgroup.index, Nat.card_congr e.toEquiv, card_sl4_two]
+  rw [Subgroup.index, Nat.card_congr e.toEquiv, card_SL_four_two]
 
 omit [Finite G] in
 theorem perfect_top_of_cComp {K₁ H : Subgroup G} (hK : quasithinIsCComponent K₁ H) :

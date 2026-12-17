@@ -73,7 +73,7 @@ theorem exists_langTorus_E8_plus_of_family {K : Type} [Field K] [Finite K] [Char
       change iterateFrobenius L 2 f (ι t) = ι t
       rw [iterateFrobenius_def, ← map_pow, ← hKf]
       exact congrArg ι (FiniteField.pow_card t)
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hgx : ∀ x : E, g * rootDiagUnit .E8 (a x) * g⁻¹ = φ (x : adjointGroup .E8 K) := by
     intro x

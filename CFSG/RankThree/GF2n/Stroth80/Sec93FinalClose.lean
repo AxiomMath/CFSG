@@ -70,29 +70,29 @@ theorem close93FinalWithClaimThree_of_bound (hbound : ListWCBoundStatement) (hB 
       (x ∈ T ↔ (w : G) ∈ Z0) := by
     intro x w hxw
     rw [hT, Subgroup.mem_subgroupOf, hxw]
-    exact mk_mem_bar_iff_sec4 hQZ0 w
+    exact mk_mem_bar_iff hQZ0 w
   have memL : ∀ (x : ↥Hb) (w : M), (x : Mbar M Q) = QuotientGroup.mk' (Q.subgroupOf M) w →
       (x ∈ L ↔ (w : G) ∈ LB M Q B) := by
     intro x w hxw
     rw [hL, Subgroup.mem_subgroupOf, hxw]
-    exact mk_mem_bar_iff_sec4 hQLB w
+    exact mk_mem_bar_iff hQLB w
   have hqpos : 0 < Nat.card Q := Nat.card_pos
   have hTcard : Nat.card T = Nat.card Z := by
     rw [hT, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hbarZH).toEquiv]
-    have h1 := bar_card_mul_card_of_le (M := M) hQZ0 hZ0M
+    have h1 := Tim37.card_bar_mul_card_of_le (M := M) hQZ0 hZ0M
     have h2 := Subgroup.relIndex_mul_card (H := Q) (K := Z0)
     rw [inf_eq_left.mpr hQZ0, hrel] at h2
     exact Nat.eq_of_mul_eq_mul_right hqpos (h1.trans h2.symm)
   have hLcard : Nat.card L = Nat.card Z ^ (n - 1) := by
     rw [hL, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hΛH).toEquiv]
-    have h1 := bar_card_mul_card_of_le (M := M) hQLB hLBM
+    have h1 := Tim37.card_bar_mul_card_of_le (M := M) hQLB hLBM
     have h2 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.2.1
     exact Nat.eq_of_mul_eq_mul_right hqpos (h1.trans (h2.trans (mul_comm _ _)))
   have hTne : T ≠ ⊥ := by
     obtain ⟨s, hsZ, hsQ⟩ := hnQ
     have hsM : s ∈ M := hZ0M hsZ
     have hmem : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ Hb :=
-      (mk_mem_bar_iff_sec4 hQH ⟨s, hsM⟩).mpr (hZ0H hsZ)
+      (mk_mem_bar_iff hQH ⟨s, hsM⟩).mpr (hZ0H hsZ)
     have hmemT : (⟨_, hmem⟩ : ↥Hb) ∈ T := (memT _ ⟨s, hsM⟩ rfl).mpr hsZ
     intro h
     rw [h, Subgroup.mem_bot] at hmemT
@@ -142,7 +142,7 @@ theorem close93FinalWithClaimThree_of_bound (hbound : ListWCBoundStatement) (hB 
     obtain ⟨hzZ0, hzL, hzc⟩ := (Subgroup.mem_inf.mp hz).imp id Subgroup.mem_inf.mp
     have hzM : z ∈ M := hZ0M hzZ0
     have hzH : QuotientGroup.mk' (Q.subgroupOf M) ⟨z, hzM⟩ ∈ Hb :=
-      (mk_mem_bar_iff_sec4 hQH ⟨z, hzM⟩).mpr (hZ0H hzZ0)
+      (mk_mem_bar_iff hQH ⟨z, hzM⟩).mpr (hZ0H hzZ0)
     set zb : ↥Hb := ⟨_, hzH⟩ with hzb
     have hzT : zb ∈ T := (memT zb ⟨z, hzM⟩ rfl).mpr hzZ0
     have hzconj : zb ∈ conjSubgroup g L := by

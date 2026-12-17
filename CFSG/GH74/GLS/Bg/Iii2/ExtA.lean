@@ -34,7 +34,7 @@ theorem rr_normalized (hquat : II4_4_quat) (hG : IsKProperSimple G) {x : G} (hx 
   · exact mem_normalizer_of_cmap_eq h
   · exfalso
     have hK' : IsRigidRankOneComp x (cmap y K) := isRigidRankOneComp_cmap hK hyx
-    obtain ⟨n, hn⟩ := hquat G hG x hx T K hT (rr_pcomp hK) hK.2
+    obtain ⟨n, hn⟩ := hquat G hG x hx T K hT (IVK.Lifted.rigid_isPCompIn hK) hK.2
     obtain ⟨-, -, -, -, -, -, -, -, -, -, hnc⟩ := quat_data ⟨n, hn⟩
     apply hnc
     intro a ha b hb

@@ -25,7 +25,7 @@ theorem exists_embedding_of_six {H M A : Subgroup G} (h : Sec5Hyp H M A)
   by_contra hnot
   obtain ⟨hMmax, -, -⟩ := isUniqueMaxOver_iff.1 hM
   have hMH : M ≤ H := hMmax.le
-  have hFH : Fstar H ≤ H := fstar_le_group H
+  have hFH : Fstar H ≤ H := GF2Reps86.fstar_le H
   have haa : a * a = 1 := by
     apply Subtype.ext
     simpa [pow_two] using h.isElemAbelian.2 (a : G) ha

@@ -20,7 +20,7 @@ theorem exists_conj_sylow_le {G : Type} [Group G] [Finite G] (P : Sylow 3 G) (H 
   obtain ⟨R, hQR⟩ := IsPGroup.exists_le_sylow hQp
   have hfac : (Nat.card H).factorization 3 = (Nat.card G).factorization 3 := by
     rw [← H.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
   have hcard : Nat.card ((Q : Subgroup H).map H.subtype) = Nat.card (R : Subgroup G) := by
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective H),
       Sylow.card_eq_multiplicity Q, Sylow.card_eq_multiplicity R, hfac]
@@ -65,7 +65,7 @@ theorem outerRow_SUI : OuterRow SUI := by
     rwa [pow_one] at h
   set v : (Fin 3 → ZMod 9) × ZMod 9 := (![1, 0, 0], 0) with hv
   have hxP : τS (Multiplicative.ofAdd v) ∈ P₀ := ⟨v, 0, by rw [pow_zero, mul_one]⟩
-  have hE : A * glAut φ (TauCeti.diagGL (ev v)) * A⁻¹ = TauCeti.diagGL (ev v) := by
+  have hE : A * glAut φ (Matrix.GeneralLinearGroup.diagonal (ev v)) * A⁻¹ = Matrix.GeneralLinearGroup.diagonal (ev v) := by
     have h1 := hαA (τS (Multiplicative.ofAdd v))
     rw [hαy _ hxP, coe_τS'] at h1
     exact h1.symm
@@ -76,7 +76,7 @@ theorem outerRow_SUI : OuterRow SUI := by
     fin_cases i <;> simp [ev, e5, hv, hval1, hval0]
   have htr := congrArg (fun X : GL (Fin 5) K => (X : Matrix (Fin 5) (Fin 5) K).trace) hE
   simp only [Units.val_mul] at htr
-  rw [Matrix.trace_units_conj, glAut_diagGL, TauCeti.diagGL_coe, TauCeti.diagGL_coe,
+  rw [Matrix.trace_units_conj, glAut_diagGL, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.trace_diagonal, Matrix.trace_diagonal, hev] at htr
   simp [Fin.sum_univ_five] at htr
   have hz0 : (ζ9 : K) ≠ 0 := Units.ne_zero ζ9

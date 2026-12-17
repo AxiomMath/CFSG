@@ -10,7 +10,7 @@ open Equiv CFSG.LocalAnalysis.GLTheoremA.KD264Orbit
 namespace CFSG.LocalAnalysis.GLTheoremA.KD1426AltTenPerm
 
 theorem orbit_bound_A10 {P : Subgroup (Perm (Fin 10))} (hP : CFSG.Open.IsElemAbelian 3 P) :
-    Nat.card P ≤ 27 ∧ (27 ≤ Nat.card P → ∃ a ∈ P, (a.support).card = 3) := by
+    Nat.card P ≤ 27 ∧ (27 ≤ Nat.card P → ∃ a ∈ P, (a.supportFinset).card = 3) := by
   constructor
   · by_contra h
     push Not at h
@@ -21,9 +21,9 @@ theorem orbit_bound_A10 {P : Subgroup (Perm (Fin 10))} (hP : CFSG.Open.IsElemAbe
     obtain ⟨-, hex⟩ := orbit_pCycles (n := 10) Nat.prime_three (le_refl 3) P hP (by norm_num; exact hc)
     obtain ⟨a, b, ha, -, A, B, hA, -, -, hAs, -⟩ := hex (by norm_num)
     refine ⟨a, ha, ?_⟩
-    have hsupp : a.support = A := by
+    have hsupp : a.supportFinset = A := by
       ext t
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       have := hAs 1 (by norm_num) t
       simpa using this
     rw [hsupp, hA]
@@ -32,18 +32,18 @@ theorem cyc_apply_other {p q r t : Fin 10} (_hpq : p ≠ q) (_hqr : q ≠ r) (_h
     (ht1 : t ≠ p) (ht2 : t ≠ q) (ht3 : t ≠ r) : (swap p q * swap q r) t = t := by
   simp [Perm.mul_apply, swap_apply_of_ne_of_ne ht2 ht3, swap_apply_of_ne_of_ne ht1 ht2]
 
-theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support).card = 3)
+theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.supportFinset).card = 3)
     (hsg : Perm.sign σ = 1) (hx : Perm.sign x = 1)
-    (hcomm : ∀ f : Perm (Fin 10), Perm.sign f = 1 → (∀ t ∈ σ.support, f t = t) → x * f = f * x) :
+    (hcomm : ∀ f : Perm (Fin 10), Perm.sign f = 1 → (∀ t ∈ σ.supportFinset, f t = t) → x * f = f * x) :
     ∃ i : ℕ, i < 3 ∧ x = σ ^ i := by
   classical
-  have hfix : ∀ p, p ∉ σ.support → x p = p := by
+  have hfix : ∀ p, p ∉ σ.supportFinset → x p = p := by
     intro p hp
     by_contra hne
     have hpu : p ≠ x p := fun h => hne h.symm
-    have hcompc : 1 < (σ.support ∪ {p, x p})ᶜ.card := by
-      have h1 : (σ.support ∪ ({p, x p} : Finset (Fin 10))).card ≤ 5 := by
-        have h2 := Finset.card_union_le σ.support ({p, x p} : Finset (Fin 10))
+    have hcompc : 1 < (σ.supportFinset ∪ {p, x p})ᶜ.card := by
+      have h1 : (σ.supportFinset ∪ ({p, x p} : Finset (Fin 10))).card ≤ 5 := by
+        have h2 := Finset.card_union_le σ.supportFinset ({p, x p} : Finset (Fin 10))
         have h3' : ({p, x p} : Finset (Fin 10)).card ≤ 2 := Finset.card_le_two
         omega
       rw [Finset.card_compl, Fintype.card_fin]
@@ -56,7 +56,7 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
     have hpq : p ≠ q := fun h => hqp h.symm
     have hpr : p ≠ r := fun h => hrp h.symm
     set c : Perm (Fin 10) := swap p q * swap q r with hcdef
-    have hcfix : ∀ t ∈ σ.support, c t = t := by
+    have hcfix : ∀ t ∈ σ.supportFinset, c t = t := by
       intro t ht
       have ht1 : t ≠ p := fun h => hp (h ▸ ht)
       have ht2 : t ≠ q := fun h => hqs (h ▸ ht)
@@ -84,7 +84,7 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
     · push Not at hout
       apply hcxp
       exact cyc_apply_other hpq hqr hpr hpu.symm hout.2.1 hout.2.2
-  have hstab : ∀ t ∈ σ.support, x t ∈ σ.support := by
+  have hstab : ∀ t ∈ σ.supportFinset, x t ∈ σ.supportFinset := by
     intro t ht
     by_contra h
     have h1 := hfix (x t) h
@@ -94,22 +94,22 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
     apply h
     rw [h2]
     exact ht
-  obtain ⟨p0, hp0⟩ : σ.support.Nonempty := by
+  obtain ⟨p0, hp0⟩ : σ.supportFinset.Nonempty := by
     rw [← Finset.card_pos, hc]
     norm_num
   obtain ⟨i, hi3, hip⟩ := KD1426Perm3.three_cycle_orbit h3 hc hp0 (x p0) (hstab p0 hp0)
   set g : Perm (Fin 10) := (σ ^ i)⁻¹ * x with hg
   have hgp : g p0 = p0 := by
     rw [hg, Perm.mul_apply, ← hip, Equiv.Perm.inv_eq_iff_eq]
-  have hgfix : ∀ t, t ∉ σ.support → g t = t := by
+  have hgfix : ∀ t, t ∉ σ.supportFinset → g t = t := by
     intro t ht
     have ht' : σ t = t := by
-      simpa [Equiv.Perm.mem_support] using ht
+      simpa [Equiv.Perm.mem_supportFinset_iff] using ht
     have h1 : (σ ^ i)⁻¹ t = t := by
       rw [Equiv.Perm.inv_eq_iff_eq]
       exact (Equiv.Perm.pow_apply_eq_self_of_apply_eq_self ht' i).symm
     rw [hg, Perm.mul_apply, hfix t ht, h1]
-  have hgstab : ∀ t ∈ σ.support, g t ∈ σ.support := by
+  have hgstab : ∀ t ∈ σ.supportFinset, g t ∈ σ.supportFinset := by
     intro t ht
     by_contra h
     have h1 := hgfix (g t) h
@@ -119,12 +119,12 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
     apply h
     rw [h2]
     exact ht
-  have hcard2 : (σ.support.erase p0).card = 2 := by
+  have hcard2 : (σ.supportFinset.erase p0).card = 2 := by
     rw [Finset.card_erase_of_mem hp0, hc]
-  obtain ⟨q, hq, r, hr, hqr⟩ := Finset.one_lt_card.1 (show 1 < (σ.support.erase p0).card by omega)
+  obtain ⟨q, hq, r, hr, hqr⟩ := Finset.one_lt_card.1 (show 1 < (σ.supportFinset.erase p0).card by omega)
   obtain ⟨hqp, hqs⟩ := Finset.mem_erase.1 hq
   obtain ⟨hrp, hrs⟩ := Finset.mem_erase.1 hr
-  have hsub : ({q, r} : Finset (Fin 10)) ⊆ σ.support.erase p0 := by
+  have hsub : ({q, r} : Finset (Fin 10)) ⊆ σ.supportFinset.erase p0 := by
     intro t ht
     simp only [Finset.mem_insert, Finset.mem_singleton] at ht
     rcases ht with h | h
@@ -132,13 +132,13 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
       exact hq
     · rw [h]
       exact hr
-  have heq2 : ({q, r} : Finset (Fin 10)) = σ.support.erase p0 :=
+  have heq2 : ({q, r} : Finset (Fin 10)) = σ.supportFinset.erase p0 :=
     Finset.eq_of_subset_of_card_le hsub (by rw [hcard2, Finset.card_pair hqr])
-  have hS3 : ∀ t ∈ σ.support, t = p0 ∨ t = q ∨ t = r := by
+  have hS3 : ∀ t ∈ σ.supportFinset, t = p0 ∨ t = q ∨ t = r := by
     intro t ht
     by_cases h : t = p0
     · exact Or.inl h
-    · have hm : t ∈ σ.support.erase p0 := Finset.mem_erase.2 ⟨h, ht⟩
+    · have hm : t ∈ σ.supportFinset.erase p0 := Finset.mem_erase.2 ⟨h, ht⟩
       rw [← heq2] at hm
       simp only [Finset.mem_insert, Finset.mem_singleton] at hm
       exact Or.inr hm
@@ -160,7 +160,7 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
       · exact h
     have hg1 : g = 1 := by
       ext t
-      by_cases ht : t ∈ σ.support
+      by_cases ht : t ∈ σ.supportFinset
       · rcases hS3 t ht with h | h | h
         · rw [h, hgp]
           rfl
@@ -182,7 +182,7 @@ theorem fix_comm_pow {σ x : Perm (Fin 10)} (h3 : σ ^ 3 = 1) (hc : (σ.support)
       · exact absurd (g.injective (hgq.trans h.symm)) hqr
     have hgswap : g = swap q r := by
       ext t
-      by_cases ht : t ∈ σ.support
+      by_cases ht : t ∈ σ.supportFinset
       · rcases hS3 t ht with h | h | h
         · rw [h, hgp, swap_apply_of_ne_of_ne (Ne.symm hqp) (Ne.symm hrp)]
         · rw [h, hgq, swap_apply_left]

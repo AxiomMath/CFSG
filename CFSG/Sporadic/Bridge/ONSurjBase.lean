@@ -1,9 +1,7 @@
 
 module
 
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.ONan
 public import Certificates.Data.CFSGNative.Bridge.ONGPL
 public meta import Certificates.Data.CFSGNative.Bridge.ONGPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
@@ -13,11 +11,15 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Perm.ChainComplete
 public import CFSG.Sporadic.HS.Chain
 public import CFSG.Sporadic.ON.ActionBase
-public import CFSG.Sporadic.ON.CertificateBase
 public import CFSG.Sporadic.ON.ChainBase
 public import CFSG.Sporadic.ON.LinesBase
 public import CFSG.Sporadic.ON.PrimitiveBase
 public import CFSG.Sporadic.Th.F2Spec
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Presentation.Common
+public import Certificates.Certificate9127
+public meta import Mathlib
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 
@@ -61,9 +63,6 @@ private theorem presentation_eq : SporadicName.ONan.presentation = Sporadic.onan
 theorem relatorLetters_eq : Sporadic.onanPresentation.relatorLetters = rels := by
   rw [Sporadic.onanPresentation_relatorLetters]
   rfl
-
-theorem generatorCount_eq : Sporadic.onanPresentation.generatorCount = 7 := by
-  simp
 
 @[expose] noncomputable def presLetter (z : ℤ) : Sporadic.onanPresentation.Group :=
   if 0 < z then presGen Sporadic.onanPresentation (z - 1).toNat

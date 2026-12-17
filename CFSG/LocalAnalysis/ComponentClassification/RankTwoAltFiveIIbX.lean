@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbOuter
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -53,13 +55,13 @@ theorem exists_conj_mem_of_thompson {X : Subgroup G} (hXs : IsSimpleGroup X)
     refine ⟨u, huT, fun t ht => ?_⟩
     by_cases htU : t ∈ U
     · exact ⟨0, by simpa using htU⟩
-    · exact ⟨1, by simpa using CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx huT ht huU htU⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_not_mem hUidx huT ht huU htU⟩
   have hc : ∀ g : G, g⁻¹ * u * g ∈ T → IsExtremalIn 2 T (g⁻¹ * u * g) →
       g⁻¹ * u * g ∈ U ∨ u⁻¹ * (g⁻¹ * u * g) ∈ U := by
     intro g hgT _
     by_cases hgU : g⁻¹ * u * g ∈ U
     · exact Or.inl hgU
-    · exact Or.inr (CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hUidx huT hgT huU hgU)
+    · exact Or.inr (inv_mul_mem_of_not_mem hUidx huT hgT huU hgU)
   rcases thompson_transfer_1515 (p := 2) hT hTidx hQn hcyc huT huU hb hc with
     ⟨N, hN, -, hNp, huN⟩ | hg
   · exact absurd (le_of_isPGroup_quotient hXs hX2 hNp huX) huN
@@ -126,11 +128,11 @@ include hx
 theorem mul_mem_X_of_not_mem {u v : G} (hu : u ∉ rankTwoX A) (hv : v ∉ rankTwoX A) :
     u * v ∈ rankTwoX A := by
   have hXn : (rankTwoX A).Normal := normalClosure_normal
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   have hr₁X := h.outer_r_mem_X hx
   have hdec : ∀ w : G, ∃ y ∈ rankTwoX A, ∃ s ∈ R, w = y * s := fun w => by
     have hw : w ∈ rankTwoX A ⊔ R := by rw [h.sup_top]; exact mem_top w
-    exact AS76b.exists_mul_of_mem_sup_of_le_normalizer
+    exact ABGTheoremB.exists_mul_of_mem_sup
       (by rw [normalizer_eq_top_iff.mpr hXn]; exact le_top) hw
   obtain ⟨y₁, hy₁, s₁, hs₁, rfl⟩ := hdec u
   obtain ⟨y₂, hy₂, s₂, hs₂, rfl⟩ := hdec v
@@ -144,7 +146,7 @@ theorem mul_mem_X_of_not_mem {u v : G} (hu : u ∉ rankTwoX A) (hv : v ∉ rankT
     · exact absurd (e ▸ hr₁X) hs₂X
     · rw [e, hR2 s₁ hs₁]
       exact one_mem _
-    · rw [e, ← mul_assoc, h.comm (mem_sup_left hs₁) (mem_sup_left hx.r_mem), mul_assoc,
+    · rw [e, ← mul_assoc, h.comm (Subgroup.mem_sup_left hs₁) (Subgroup.mem_sup_left hx.r_mem), mul_assoc,
         hR2 s₁ hs₁, mul_one]
       exact hr₁X
   have e : y₁ * s₁ * (y₂ * s₂) = y₁ * (s₁ * y₂ * s₁⁻¹) * (s₁ * s₂) := by group

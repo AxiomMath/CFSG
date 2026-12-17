@@ -5,8 +5,12 @@ import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Commute.Basic
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.Algebra.Ring.Int.Parity
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -15,13 +19,6 @@ namespace CFSG.ClassicalInvolution.Asc77.T3CII
 section Q8
 
 variable {G : Type} [Group G]
-
-theorem z_zpow_cases {z : G} (hz2 : z * z = 1) (a : ℤ) : z ^ a = 1 ∨ z ^ a = z := by
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' a
-  · left
-    rw [zpow_mul, show z ^ (2 : ℤ) = 1 by rw [zpow_two, hz2], one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, show z ^ (2 : ℤ) = 1 by rw [zpow_two, hz2], one_zpow, one_mul]
 
 structure Q8Dat (R : Subgroup G) (z u r : G) : Prop where
   hu : u ∈ R
@@ -55,7 +52,7 @@ theorem Q8Dat.sq_cases {R : Subgroup G} {z u r : G} (D : Q8Dat R z u r) (hz2 : z
   rcases D.hcover x hx with h | ⟨y, hy, rfl⟩
   · obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp h
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, D.hu2]
-    exact z_zpow_cases hz2 a
+    exact zpow_eq_one_or_eq hz2 a
   · right
     obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     have h3 : r * u ^ a = u ^ (-a) * r := by
@@ -99,7 +96,7 @@ theorem Q8Dat.key {R : Subgroup G} {z u r v t : G} (D : Q8Dat R z u r) (hz2 : z 
     have h1 : u ^ a * u ^ a * u = z ^ a * u := by
       rw [← zpow_add, ← two_mul, hu2z]
     rw [h1]
-    rcases z_zpow_cases hz2 a with h | h
+    rcases zpow_eq_one_or_eq hz2 a with h | h
     · left
       rw [h, one_mul]
     · right
@@ -191,7 +188,7 @@ theorem Q8Dat.key {R : Subgroup G} {z u r v t : G} (D : Q8Dat R z u r) (hz2 : z 
             exact this.eq
           _ = z ^ (-m) * z * (u⁻¹ * u) := by group
       rw [h4, inv_mul_cancel, mul_one]
-      rcases z_zpow_cases hz2 (-m) with h | h
+      rcases zpow_eq_one_or_eq hz2 (-m) with h | h
       · right
         rw [h, one_mul]
       · left
@@ -334,3 +331,24 @@ theorem order_four_abstract {R R' W : Subgroup G} {z t u r u₂ r₂ v : G}
 end Q8
 
 end CFSG.ClassicalInvolution.Asc77.T3CII
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Z2W
+open CFSG
+open CFSG.ClassicalInvolution
+variable {G : Type} [Group G]
+
+public theorem exists_pow_involution {x : G} {k : ℕ} (hk : x ^ 2 ^ k = 1) (hx : x ≠ 1) :
+    ∃ m : ℕ, x ^ m * x ^ m = 1 ∧ x ^ m ≠ 1 := by
+  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
+  have hj0 : j ≠ 0 := by
+    rintro rfl
+    rw [pow_zero, orderOf_eq_one_iff] at hj
+    exact hx hj
+  refine ⟨2 ^ (j - 1), ?_, pow_ne_one_of_lt_orderOf (by positivity)
+    (by rw [hj]; exact Nat.pow_lt_pow_right (by norm_num) (by omega))⟩
+  rw [← pow_add, ← two_mul, ← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hj0),
+    ← hj, pow_orderOf_eq_one]
+
+end CFSG.ClassicalInvolution.Q3.TL4.Z2W

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergBSSolvableSignalizer
 public import CFSG.SignalizerFunctorTheorem.SolvableTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.RankThree.Theta
 open Subgroup CFSG.Open CFSG.GroupTheory.SteinbergBS
 
 universe u v
-
-theorem card_comap_mulEquiv {G₀ G : Type*} [Group G₀] [Group G] (e : G₀ ≃* G)
-    (K : Subgroup G) : Nat.card (K.comap e.toMonoidHom) = Nat.card K := by
-  have h := comap_equiv_eq_map_symm e K
-  change K.comap e.toMonoidHom = K.map e.symm.toMonoidHom at h
-  rw [h, card_map_of_injective e.symm.injective]
 
 theorem glauberman_solvable_signalizer_functor_univ {G : Type u} [Group G] [Finite G] {p : ℕ}
     (hp : p.Prime) (A : Subgroup G) (hA : IsMulCommutative A) (hexp : ∀ a ∈ A, a ^ p = 1)

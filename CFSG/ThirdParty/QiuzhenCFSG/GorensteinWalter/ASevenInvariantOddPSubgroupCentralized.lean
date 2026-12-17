@@ -9,6 +9,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenFixedCyclicSevenCertif
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenNoOrderNineNormalizedCertificate
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenCubeEqOneOfPowNine
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -38,7 +41,7 @@ private lemma aSeven_involution_cycleType
   have htypes : ∀ n, n ∈ Equiv.Perm.cycleType g → n = 2 :=
     Equiv.Perm.pow_prime_eq_one_iff.mp hgpow
   rw [← Multiset.eq_replicate_card] at htypes
-  have hsupport := g.support.card_le_univ
+  have hsupport := g.supportFinset.card_le_univ
   rw [← Equiv.Perm.sum_cycleType, htypes, Multiset.sum_replicate,
     smul_eq_mul] at hsupport
   norm_num at hsupport
@@ -70,7 +73,7 @@ public theorem aSeven_involutions_conjugate
       (y : Equiv.Perm (Fin 7)) :=
     Equiv.Perm.isConj_iff_cycleType_eq.mpr (hcx.trans hcy.symm)
   have hsupp :
-      (x : Equiv.Perm (Fin 7)).support.card + 2 ≤ Fintype.card (Fin 7) := by
+      (x : Equiv.Perm (Fin 7)).supportFinset.card + 2 ≤ Fintype.card (Fin 7) := by
     rw [← Equiv.Perm.sum_cycleType, hcx]
     decide
   have hc := alternatingGroup.isConj_of hcPerm hsupp
@@ -113,56 +116,6 @@ private lemma fixedSpanPow_of_mem_zpowers
   rw [← hk, zpow_eq_zpow_emod' k hx]
   rw [← zpow_natCast]
   exact congrArg (x ^ ·) (Int.toNat_of_nonneg hnonneg).symm
-
-private theorem card_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (A B : Subgroup G)
-    (hnormal : B ≤ Subgroup.normalizer (A : Set G))
-    (hdisjoint : Disjoint A B) :
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  let toSup : A × B → ↥(A ⊔ B) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.2 z.2.2⟩
-  have hinjective : Function.Injective toSup := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have hsurjective : Function.Surjective toSup := by
-    intro z
-    have hz : (z : G) ∈ (A : Set G) * (B : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnormal]
-      exact z.2
-    rcases hz with ⟨a, ha, b, hb, hab⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  calc
-    Nat.card (A ⊔ B : Subgroup G) = Nat.card (A × B) :=
-      Nat.card_congr (Equiv.ofBijective toSup ⟨hinjective, hsurjective⟩).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod A B
-
-private theorem disjoint_of_ne_of_card_eq_prime
-    {G : Type*} [Group G] [Finite G] (p : ℕ) [Fact p.Prime]
-    {L K : Subgroup G} (hLcard : Nat.card L = p)
-    (hKcard : Nat.card K = p) (hne : L ≠ K) : Disjoint L K := by
-  rw [disjoint_iff]
-  let I : Subgroup G := L ⊓ K
-  have hIleL : I ≤ L := inf_le_left
-  let IL : Subgroup L := I.subgroupOf L
-  let : Fact (Nat.Prime (Nat.card L)) :=
-    ⟨hLcard ▸ (Fact.out : Nat.Prime p)⟩
-  change I = ⊥
-  rcases IL.eq_bot_or_eq_top_of_prime_card with hbot | htop
-  · apply le_antisymm
-    · intro x hxI
-      let xL : L := ⟨x, hIleL hxI⟩
-      have hxIL : xL ∈ IL := hxI
-      rw [hbot] at hxIL
-      exact Subgroup.mem_bot.mpr
-        (congrArg Subtype.val (Subgroup.mem_bot.mp hxIL))
-    · exact bot_le
-  · exfalso
-    apply hne
-    have hLK : L ≤ K :=
-      (Subgroup.subgroupOf_eq_top.mp htop).trans inf_le_right
-    apply Subgroup.eq_of_le_of_card_ge hLK
-    rw [hLcard, hKcard]
 
 private theorem aSeven_fixed_invariant_oddP_subgroup_centralized
     (p : ℕ) (hp : p.Prime) (hpodd : Odd p)
@@ -286,7 +239,7 @@ private theorem aSeven_fixed_invariant_oddP_subgroup_centralized
         have hdvd := Subgroup.card_dvd_of_le hle
         rw [hPnine, hAcard] at hdvd
         norm_num at hdvd
-      obtain ⟨x, hxP, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hPnotA
+      obtain ⟨x, hxP, hxA⟩ := not_le_iff_exists_mem_notMem.mp hPnotA
       have hxne : x ≠ 1 := by
         intro hxone
         subst x
@@ -329,7 +282,7 @@ private theorem aSeven_fixed_invariant_oddP_subgroup_centralized
           ((IsMulCommutative.is_comm (M := P)).comm ⟨z, hzP⟩
             ⟨w, hXle hwX⟩)).symm
       have hjoinCard : Nat.card (X ⊔ A : Subgroup A7) = 9 := by
-        rw [card_sup_eq_mul_of_disjoint_of_le_normalizer X A hAnormX hdisjoint,
+        rw [lemma101_natCard_sup_eq_mul X A hAnormX hdisjoint,
           hXcard, hAcard]
       have hjoinLe : X ⊔ A ≤ P := sup_le hXle hAleP
       have hjoinEq : X ⊔ A = P := by

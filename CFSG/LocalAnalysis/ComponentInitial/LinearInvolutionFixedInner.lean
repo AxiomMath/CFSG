@@ -22,16 +22,16 @@ theorem isCompl_eigenspaces (hK : ringChar K ≠ 2) {B : Matrix (Fin n) (Fin n) 
   have hBB : ∀ v : Fin n → K, B *ᵥ (B *ᵥ v) = v := fun v => by
     rw [mulVec_mulVec, hB, one_mulVec]
   refine isCompl_iff.2 ⟨Submodule.disjoint_def.2 fun v h1 h2' => ?_, codisjoint_iff.2 ?_⟩
-  · rw [LinearMap.mem_ker, LinearMap.sub_apply, toLin'_apply, one_apply_eq_self,
+  · rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self,
       sub_eq_zero] at h1
-    rw [LinearMap.mem_ker, LinearMap.add_apply, toLin'_apply, one_apply_eq_self, h1] at h2'
+    rw [LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self, h1] at h2'
     have : (2 : K) • v = 0 := by rw [two_smul]; exact h2'
     exact (smul_eq_zero.1 this).resolve_left h2
   · refine eq_top_iff.2 fun v _ => Submodule.mem_sup.2 ⟨(2 : K)⁻¹ • (v + B *ᵥ v), ?_,
       (2 : K)⁻¹ • (v - B *ᵥ v), ?_, ?_⟩
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, toLin'_apply, one_apply_eq_self,
+    · rw [LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self,
         mulVec_smul, mulVec_add, hBB, add_comm (B *ᵥ v), sub_self]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, toLin'_apply, one_apply_eq_self,
+    · rw [LinearMap.mem_ker, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self,
         mulVec_smul, mulVec_sub, hBB, ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
     · rw [← smul_add, add_add_sub_cancel, ← two_smul K v, smul_smul, inv_mul_cancel₀ h2,
         one_smul]
@@ -60,7 +60,7 @@ theorem exists_eigenbasis (hK : ringChar K ≠ 2) {B : Matrix (Fin n) (Fin n) K}
     simp only [hlt, ↓reduceIte, one_smul, hv]
     have hmem : (toLin' B - 1) ((Module.finBasis K Vp j : Vp) : Fin n → K) = 0 :=
       (Module.finBasis K Vp j).2
-    rw [LinearMap.sub_apply, toLin'_apply, one_apply_eq_self, sub_eq_zero] at hmem
+    rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self, sub_eq_zero] at hmem
     exact hmem
   · have hv : b₀ (Sum.inr j) = ((Module.finBasis K Vm j : Vm) : Fin n → K) := by
       rw [hb₀, Basis.map_apply, Submodule.coe_prodEquivOfIsCompl', Basis.prod_apply_inr_fst,
@@ -69,7 +69,7 @@ theorem exists_eigenbasis (hK : ringChar K ≠ 2) {B : Matrix (Fin n) (Fin n) K}
     simp only [hlt, ↓reduceIte, neg_one_smul, hv]
     have hmem : (toLin' B + 1) ((Module.finBasis K Vm j : Vm) : Fin n → K) = 0 :=
       (Module.finBasis K Vm j).2
-    rw [LinearMap.add_apply, toLin'_apply, one_apply_eq_self] at hmem
+    rw [LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self] at hmem
     exact eq_neg_of_add_eq_zero_left hmem
 
 theorem conjAut_neg (B : GL (Fin n) K) : conjAut n K (-B) = conjAut n K B := by
@@ -104,12 +104,12 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_one (hK : ringChar K �
     have hDd : (D : Matrix (Fin (2 + m)) (Fin (2 + m)) K) = diagonal d := by
       rw [hD]
       ext a c
-      rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, map_smul, Basis.repr_self,
-        Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+      rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+        _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
       by_cases hac : a = c
       · subst hac
         simp [hd]
-      · simp [hac, Ne.symm hac]
+      · simp [hac]
     have hconj : conjAut (2 + m) K B' =
         conjAut (2 + m) K P * conjAut (2 + m) K D * (conjAut (2 + m) K P)⁻¹ := by
       rw [← hPD, ← map_inv, ← map_mul, ← map_mul]
@@ -155,7 +155,7 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_one (hK : ringChar K �
         Matrix (Fin (2 + m)) (Fin (2 + m)) K) - 1) =
           LinearMap.ker (toLin' (B : Matrix (Fin (2 + m)) (Fin (2 + m)) K) + 1) := by
       ext v
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     obtain ⟨P, hP, he, hfix⟩ := key (-B) (by rw [neg_mul_neg, hB]) (by rw [hker]; omega)

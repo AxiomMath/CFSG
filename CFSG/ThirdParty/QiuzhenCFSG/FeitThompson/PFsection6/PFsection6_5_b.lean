@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.BaerCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_5_a
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -31,27 +32,6 @@ universe u
       ¬ coherentFamily SM T →
         ∃ p : ℕ, nonabelianPQuotient M K p
 
-/-- Peterfalvi `(6.5)(c)`. -/
-
-
-theorem card_eq_one_of_isPGroup_of_coprime
-    {A : Type*} [Group A] [Finite A]
-    {p : ℕ} [Fact p.Prime]
-    (hA : IsPGroup p A) (hcop : Nat.Coprime p (Nat.card A)) :
-    Nat.card A = 1 := by
-  rcases hA.exists_card_eq with ⟨n, hn⟩
-  cases n with
-  | zero =>
-      simpa [Nat.card_eq_fintype_card] using hn
-  | succ n =>
-      have hpdvd : p ∣ Nat.card A := by
-        rw [hn]
-        refine ⟨p ^ n, ?_⟩
-        rw [pow_succ, mul_comm]
-      have hnot : ¬ p ∣ Nat.card A :=
-        (Nat.Prime.coprime_iff_not_dvd (Fact.out : Nat.Prime p)).mp hcop
-      exact False.elim (hnot hpdvd)
-
 theorem pPrimeCore_le_commutator_of_quotient_isPGroup
     {Q : Type*} [Group Q] [Finite Q]
     {p : ℕ} [Fact p.Prime]
@@ -77,41 +57,6 @@ theorem pPrimeCore_le_commutator_of_quotient_isPGroup
     (Subgroup.map_eq_bot_iff (f := q) (H := pPrimeCore p Q)).1 hmap_bot
   simpa [q, D, QuotientGroup.ker_mk'] using hle_ker
 
-theorem nilpotent_top_le_pCore_sup_pPrimeCore
-    {Q : Type*} [Group Q] [Finite Q]
-    {p : ℕ} [Fact p.Prime]
-    (hQnil : Group.IsNilpotent Q) :
-    (⊤ : Subgroup Q) ≤ pCore p Q ⊔ pPrimeCore p Q := by
-  classical
-  have : Group.IsNilpotent Q := hQnil
-  have hnilTop : Group.IsNilpotent (↥(⊤ : Subgroup Q)) := by
-    exact Group.nilpotent_of_mulEquiv
-      (G := Q) (G' := ↥(⊤ : Subgroup Q))
-      (Subgroup.topEquiv.symm : Q ≃* ↥(⊤ : Subgroup Q))
-  have hTop_le_iSup :
-      (⊤ : Subgroup Q) ≤ ⨆ q : (Nat.card Q).primeFactors.attach, pCore q.1 Q :=
-    normal_nilpotent_le_sup_pCore
-      (G := Q) (N := (⊤ : Subgroup Q)) (hN := inferInstance) hnilTop
-  refine hTop_le_iSup.trans ?_
-  refine iSup_le ?_
-  intro q
-  by_cases hqp : q.1 = p
-  · subst hqp
-    exact le_sup_left
-  · have hqprime : Nat.Prime q.1 := Nat.prime_of_mem_primeFactors q.1.2
-    let : Fact (Nat.Prime q.1) := ⟨hqprime⟩
-    obtain ⟨n, hn⟩ := (pCore_isPGroup (G := Q) (p := q.1)).exists_card_eq
-    have hcop : Nat.Coprime p (Nat.card (pCore q.1 Q)) := by
-      rw [hn]
-      have hpq : p ≠ q.1 := by
-        intro hpq'
-        exact hqp hpq'.symm
-      exact ((Nat.coprime_primes (Fact.out : Nat.Prime p) hqprime).2 hpq).pow_right n
-    exact
-      (le_sSup (show pCore q.1 Q ∈
-        {K : Subgroup Q | K.Normal ∧ Nat.Coprime p (Nat.card K)} from
-          ⟨inferInstance, hcop⟩)).trans le_sup_right
-
 set_option maxHeartbeats 160000000 in
 public theorem isPGroup_of_nilpotent_quotient_commutator_isPGroup
     {Q : Type*} [Group Q] [Finite Q]
@@ -131,7 +76,7 @@ public theorem isPGroup_of_nilpotent_quotient_commutator_isPGroup
       pPrimeCore_le_commutator_of_quotient_isPGroup (Q := Q) (p := p) hQab
   have htop_le : (⊤ : Subgroup Q) ≤ C ⊔ P' := by
     simpa [C, P'] using
-      nilpotent_top_le_pCore_sup_pPrimeCore (Q := Q) (p := p) hQnil
+      GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := Q) (p := p) hQnil
   have hsup_top : C ⊔ P' = (⊤ : Subgroup Q) := top_unique htop_le
   let q : Q →* Q ⧸ C := QuotientGroup.mk' C
   have hP_map_top : P'.map q = (⊤ : Subgroup (Q ⧸ C)) := by

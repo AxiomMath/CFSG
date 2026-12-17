@@ -83,7 +83,7 @@ variable (E : Frame P V z)
 include E
 
 theorem comm {a b : G} (ha : a ∈ conjClosure V P) (hb : b ∈ conjClosure V P) : a * b = b * a :=
-  F7.isElemAbelian_comm E.abel ha hb
+  StandardType.a8nr_comm_of_mem E.abel ha hb
 
 theorem mul_self {a : G} (ha : a ∈ conjClosure V P) : a * a = 1 := by
   rw [← pow_two]
@@ -249,7 +249,7 @@ theorem ker [Finite G] [DecidableEq (ConjSet P V)] (F : A5Facts P T V z)
     (fun a b ha hb => by
       obtain ⟨s, hs, hsab⟩ := F.l24.S_transitive a b ha hb
       exact ⟨s, Subgroup.mem_subgroupOf.mpr hs, hsab⟩)
-    hodd h (Finset.nonempty_iff_ne_empty.mp hne) hu
+    hodd h (Finset.ne_empty_iff_nonempty.mpr hne) hu
   have h1 : 1 < Fintype.card (ConjSet P V) := by
     rw [← Nat.card_eq_fintype_card, F.l24.card_five]
     decide

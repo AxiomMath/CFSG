@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
 import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -28,7 +31,7 @@ theorem invOver_alt
 theorem invOver_model_seven
     {S : Type} [Group S]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel S .PSL 2 7 1) : InvOver S := by
-  obtain ⟨e⟩ := nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   exact InvOver.of_mulEquiv (e.trans Vol2Native.A312L.Seven.z8Equiv).symm invOver_z8
 
 theorem invOver_lieModel_psu_three_three
@@ -43,8 +46,8 @@ theorem invOver_catalog_seven
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hp, hf] at h
   exact invOver_model_seven h
 
@@ -55,7 +58,7 @@ theorem invOver_catalog_psu_three_three
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hf] at h
   exact invOver_lieModel_psu_three_three (Or.inl ⟨by decide, h⟩)
@@ -117,7 +120,7 @@ open CFSG.AGLEmbedding.ParabHub.ParabThreeInv
 
 theorem kFactParabolicThreeInv_holds : KFactParabolicThreeInv := by
   intro Y _ _ hY T J hT hNJ hJ
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowTwoOf_top hT
+  obtain ⟨T', rfl⟩ := Quasithin.wj_sylow_of_top hT
   rcases hY with ⟨d, hd, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨d, ⟨q, hq, hd⟩ | ⟨q, hq, hd⟩, ⟨e⟩⟩
   · exact invThree_lieIndex d hd e T' J hNJ hJ
   · exact invOver_alt hn e _ J hT hNJ hJ

@@ -13,18 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup CFSG.ABGLocalTools
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem uc22p21b_conj_mem_centralizer {Z : Subgroup G} {n k : G}
-    (hn : n ∈ normalizer (Z : Set G)) (hk : k ∈ centralizer (Z : Set G)) :
-    n * k * n⁻¹ ∈ centralizer (Z : Set G) := by
-  rw [mem_centralizer_iff] at hk ⊢
-  intro z hz
-  have hz' : n⁻¹ * z * n ∈ Z := (mem_normalizer_iff''.1 hn z).1 hz
-  have h := hk _ hz'
-  calc z * (n * k * n⁻¹) = n * ((n⁻¹ * z * n) * k) * n⁻¹ := by group
-    _ = n * (k * (n⁻¹ * z * n)) * n⁻¹ := by rw [h]
-    _ = (n * k * n⁻¹) * z := by group
-
-omit [Finite G] in
 theorem uc22p21b_comm_mem {A : Subgroup G} {t u : G} (ht : ∀ a ∈ A, t * a * t⁻¹ = a⁻¹)
     (hu : u ∈ normalizer (A : Set G)) : t * u * t⁻¹ * u⁻¹ ∈ centralizer (A : Set G) := by
   rw [mem_centralizer_iff]
@@ -80,13 +68,13 @@ theorem uc22p21b_core {M A X : Subgroup G} (hMs : normalizer (M : Set G) = M) {q
     ∃ m ∈ M, ∀ a ∈ A, m * a * m⁻¹ = a⁻¹ := by
   have : Fact q.Prime := ⟨hq⟩
   have htN : t ∈ normalizer (A : Set G) := mem_normalizer_of_inverts le_rfl ht
-  obtain ⟨Q, hQN, hXQ⟩ := UC6.exists_isSylowOf_ge hXA hXq
+  obtain ⟨Q, hQN, hXQ⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hXA hXq
   have hQU : UC6.InU M Q :=
     UC6.InU.of_subnormal hMs (UC6.isSubnormal_of_isPGroup hq hQN.isPGroup hXQ) hXU
   have hNQ : normalizer (Q : Set G) ≤ M := hQU.normalizer_le hMs
   have hCN : centralizer (A : Set G) ≤ normalizer (A : Set G) := centralizer_le_normalizer _
   obtain ⟨H, hCH, hQH, hHdec⟩ := uc22p21b_exists_prod (centralizer (A : Set G)) Q
-    fun u hu c hc => uc22p21b_conj_mem_centralizer (hQN.le hu) hc
+    fun u hu c hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hQN.le hu) hc
   have hHN : H ≤ normalizer (A : Set G) := by
     intro g hg
     obtain ⟨c, hc, u, hu, rfl⟩ := hHdec g hg

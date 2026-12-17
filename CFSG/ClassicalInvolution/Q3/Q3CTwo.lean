@@ -30,7 +30,7 @@ theorem oddQuotMk_centralizes_of_mem_pair (he : IsEdge3 Ω K₁ K₂ z₁ z₂) 
   have hmem : ∀ {z : G}, z ∈ Subgroup.closure ({z₁, z₂} : Set G) →
       z ∈ Subgroup.centralizer ({a} : Set G) := fun hz =>
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (elem_comm he.isElemAbelian_pair hz ha)
+      (DeltaClosure.comm_of_mem_elemAbelian he.isElemAbelian_pair hz ha)
   let Q : Subgroup ↥(Subgroup.centralizer ({a} : Set G)) :=
     (Subgroup.centralizer ((L : Subgroup (OddQuot a)) : Set (OddQuot a))).comap (oddQuotMk a)
   have hsub : Subgroup.closure ({z₁, z₂} : Set G) ≤
@@ -79,12 +79,12 @@ theorem exists_mem_ne_one_centralizes_of_axis (he : IsEdge3 Ω K₁ K₂ z₁ z�
     ∃ f ∈ modOdd a F₀, f ≠ 1 ∧ ∀ y ∈ L, f * y = y * f := by
   obtain ⟨f, hfF, hfB, hf1⟩ := exists_mem_inf_ne_one hA hA8 hBA he.card_pair hF₀ h4
   have hfC : f ∈ Subgroup.centralizer ({a} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr (elem_comm hA (hBA hfB) (hBA ha))
+    Subgroup.mem_centralizer_singleton_iff.mpr (DeltaClosure.comm_of_mem_elemAbelian hA (hBA hfB) (hBA ha))
   refine ⟨oddQuotMk a ⟨f, hfC⟩, oddQuotMk_mem_modOdd hfF hfC, ?_,
     fun y hy => oddQuotMk_centralizes_of_mem_pair he ha hL hfB hfC y hy⟩
   intro h
   have hsq : (⟨f, hfC⟩ : ↥(Subgroup.centralizer ({a} : Set G))) * ⟨f, hfC⟩ = 1 :=
-    Subtype.ext (elem_sq hA (hF₀ hfF))
+    Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA (hF₀ hfF))
   exact hf1 (congrArg Subtype.val (eq_one_of_oddQuotMk_eq_one hsq h))
 
 theorem deltaCore_modOdd_eq_bot_of_classical (he : IsEdge3 Ω K₁ K₂ z₁ z₂) {A : Subgroup G}
@@ -99,8 +99,8 @@ theorem deltaCore_modOdd_eq_bot_of_classical (he : IsEdge3 Ω K₁ K₂ z₁ z�
   have hFC : F₀ ≤ Subgroup.centralizer ({a} : Set G) := by
     intro f hf
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact elem_comm hA (hF₀E hf) haA
-  have hF2 : ∀ f ∈ F₀, f * f = 1 := fun f hf => elem_sq hA (hF₀E hf)
+    exact DeltaClosure.comm_of_mem_elemAbelian hA (hF₀E hf) haA
+  have hF2 : ∀ f ∈ F₀, f * f = 1 := fun f hf => PhilipHall.Frame.FrameAEmptyPf.elem_sq hA (hF₀E hf)
   refine deltaCore_eq_bot_of_locallyTwoBalanced (pPrimeCore_oddQuot_eq_bot a) ?_ ?_ ?_
   · rw [card_modOdd_of_exponent_two hFC hF2, h4]
   · rintro _ ⟨x, hx, rfl⟩
@@ -128,7 +128,7 @@ theorem twoBalancedWrt_of_classical_and_datum (hMF : LieSystemOddCentralizer3)
   have hFC : F ≤ Subgroup.centralizer ({a} : Set G) := by
     intro f hf
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact elem_comm hA (hF.1 hf) ha
+    exact DeltaClosure.comm_of_mem_elemAbelian hA (hF.1 hf) ha
   by_cases haB : a ∈ Subgroup.closure ({z₁, z₂} : Set G)
   · exact deltaCore_inf_centralizer_le_involutionOddCore (IsPGroup.of_card hF.2) hFC
       (deltaCore_modOdd_eq_bot_of_classical he hA hA8 hBA haB (hcl a haB ha1) hF)

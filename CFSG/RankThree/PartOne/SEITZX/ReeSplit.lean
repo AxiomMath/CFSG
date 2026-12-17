@@ -6,6 +6,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 public import CFSG.LieType.Ree.LargeReeModelSchreier
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -128,7 +129,7 @@ theorem extSeitzAtInnerFor_reeF4_split (m : ℕ) :
   refine closure_fixUnion_eq_top_of_inner_equiv hnab e (p := p) ?_ E hcard hinner
   intro E₁ hE₁ hcard₁
   have := hE₁
-  apply closure_centralizers_of_iSup_eq (F4.reeGamma X m) E₁
+  apply closure_commute_eq_top_of_iSup (F4.reeGamma X m) E₁
   have : IsElementaryAbelian p (E₁.map (F4.reeGamma X m).subtype) := IsElementaryAbelian.map _
   refine le_antisymm (iSup₂_le fun x _ => iSup_le fun _ => inf_le_left) ?_
   exact reeGamma_le_iSup_centralizers hX (by omega) hpq _ (Subgroup.map_subtype_le _)

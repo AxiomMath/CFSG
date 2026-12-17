@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.KGFact68Spor
 public import CFSG.Quasithin.H13.KGFact68CSLin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedMain
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem relIndex_le_two_of_smallList (hb : E6.E68BaseHyp L A R)
     (hS : SmallListFacts ↥L) (hF : FixPointwiseInner ↥L) :
     (A ⊓ Subgroup.centralizer (L : Set Y)).relIndex A ≤ 2 := by
   set P := ((sylowInB hb : Sylow 2 ↥L) : Subgroup ↥L) with hPdef
-  have hPsyl : IsSylowTwoOf P ⊤ := isSylowTwoOf_top_of_sylow (sylowInB hb)
+  have hPsyl : IsSylowTwoOf P ⊤ := H13.L32A.C.SkPf.isSylowTwoOf_sylow (sylowInB hb)
   have hshape := hS.sylow_shape P hPsyl
   have hP2 : IsPGroup 2 P := (sylowInB hb).isPGroup
   have hcZ : Nat.card (Subgroup.center ↥P) = 2 := card_center_of_shape P hP2 hshape
@@ -85,17 +86,11 @@ section Numerics
 
 variable {G : Type} [Group G] [Finite G] {T M V U L : Subgroup G}
 
-omit [Finite G] in
-theorem le_centralizer_of_le_centralizer {V L : Subgroup G}
-    (h : V ≤ Subgroup.centralizer (L : Set G)) : L ≤ Subgroup.centralizer (V : Set G) :=
-  fun l hl => Subgroup.mem_centralizer_iff.2 fun _ hv =>
-    (Subgroup.mem_centralizer_iff.1 (h hv) l hl).symm
-
 theorem mQuot_ne_zero_of_not_le (h : HypE61 T M V) (hLM : ¬ L ≤ M) :
     E3.mQuot V (V ⊓ Subgroup.centralizer (L : Set G)) ≠ 0 := fun h0 => hLM (by
   have hV : V ⊓ Subgroup.centralizer (L : Set G) = V :=
     (E3.mQuot_eq_zero_iff h.isPGroup_V inf_le_left).1 h0
-  exact (le_centralizer_of_le_centralizer (hV ▸ inf_le_right)).trans h.centralizer_le)
+  exact (le_centralizer_symm (hV ▸ inf_le_right)).trans h.centralizer_le)
 
 theorem mQuot_eq_one_of_relIndex_le_two (h : HypE61 T M V) (hLM : ¬ L ≤ M)
     (hle : (V ⊓ Subgroup.centralizer (L : Set G)).relIndex V ≤ 2) :

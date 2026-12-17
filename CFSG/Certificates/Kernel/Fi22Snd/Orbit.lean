@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.CFSGNative.FischerOddCore.Checks
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -388,18 +389,6 @@ private structure OGI (n : Nat) (gens : Array (Array Nat)) (reps : List Nat) (oc
   rk : ∀ w, orbitRecOK gens reps oc w = true
   closed : ∀ x, (oc[x]!).1 ≠ 0 → oProc n gens oc x
 
-private theorem drop_cons_facts {reps : List Nat} {k a : Nat} {l : List Nat}
-    (h : reps.drop k = a :: l) : k < reps.length ∧ reps.getD k 0 = a ∧ reps.drop (k + 1) = l := by
-  have hk : k < reps.length := by
-    rcases Nat.lt_or_ge k reps.length with hk | hk
-    · exact hk
-    · rw [List.drop_of_length_le hk] at h
-      cases h
-  rw [List.drop_eq_getElem_cons hk] at h
-  obtain ⟨h1, h2⟩ := List.cons.inj h
-  refine ⟨hk, ?_, h2⟩
-  simp [List.getD_eq_getElem?_getD, hk, h1]
-
 private theorem rLoop_inv {n : Nat} {gens : Array (Array Nat)} {reps : List Nat} :
     ∀ (l : List Nat) (oc : Array OE) (k : Nat), reps.drop k = l → OGI n gens reps oc →
       ∃ oc' k', Id.run (forIn l (oc, k) (rBody n gens)) = (oc', k') ∧
@@ -411,7 +400,7 @@ private theorem rLoop_inv {n : Nat} {gens : Array (Array Nat)} {reps : List Nat}
     exact ⟨oc, k, rfl, hg, oext_refl oc, fun z hz => absurd hz List.not_mem_nil⟩
   | cons a l ih =>
     intro oc k hdrop hg
-    obtain ⟨hklt, hroot, hdrop'⟩ := drop_cons_facts hdrop
+    obtain ⟨hklt, hroot, hdrop'⟩ := getD_of_drop_eq_cons hdrop
     rw [List.forIn_cons]
     by_cases hc : (decide (a < n) && (oc[a]!).1 == 0) = true
     · obtain ⟨ha_lt, ha0⟩ := gcond_iff.1 hc

@@ -43,18 +43,6 @@ theorem normalizer_comap_le (homomorphism : GroupType →* ImageType)
   exact Subgroup.le_normalizer_iff.mp normalized (homomorphism actorElement)
     (Subgroup.mem_map_of_mem homomorphism actor_member) (homomorphism element) member
 
-theorem subgroup_actor_map (actor ambient : Subgroup GroupType) (contained : actor ≤ ambient) :
-    (actor.subgroupOf ambient).map ambient.subtype = actor := by
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr contained]
-
-theorem elementary_abelian_subgroupOf (prime : ℕ) (actor ambient : Subgroup GroupType)
-    (elementary : IsElemAbelian prime actor) : IsElemAbelian prime (actor.subgroupOf ambient) := by
-  let := elementary.1
-  refine ⟨inferInstance, ?_⟩
-  intro element member
-  apply Subtype.ext
-  exact elementary.2 element.val member
-
 theorem signalizer_subgroup_index_member (prime rank : ℕ)
     (actor ambient : Subgroup GroupType) (contained : actor ≤ ambient)
     (selected : Subgroup ambient)

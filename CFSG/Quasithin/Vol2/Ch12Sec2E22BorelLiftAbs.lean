@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftBasic
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,21 +18,6 @@ open scoped Pointwise
 namespace E2.BorelLift
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem eq_of_two_pow_mul_eq {k m c d : ℕ} (hc : Odd c) (hd : Odd d) (h : 2 ^ k * c = 2 ^ m * d) :
-    c = d := by
-  have h1 : c ∣ d := by
-    have : c ∣ 2 ^ m * d := ⟨2 ^ k, by rw [← h, mul_comm]⟩
-    exact (Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hc)).dvd_of_dvd_mul_left this
-  have h2 : d ∣ c := by
-    have : d ∣ 2 ^ k * c := ⟨2 ^ m, by rw [h, mul_comm]⟩
-    exact (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hd)).dvd_of_dvd_mul_left this
-  exact Nat.dvd_antisymm h1 h2
-
-omit [Finite Γ] in
-theorem exists_eq_two_pow_of_dvd {a b : ℕ} (h : a ∣ 2 ^ b) : ∃ k : ℕ, a = 2 ^ k := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h
-  exact ⟨k, hk⟩
 
 theorem lift_of_borel {H T M R₀ P₂ Y₀ : Subgroup Γ} {w₀ : Γ} {n : ℕ}
     (hT : IsSylowTwoOf T H) (hTM : T ≤ M) (hMH : M ≤ H)
@@ -82,7 +72,7 @@ theorem lift_of_borel {H T M R₀ P₂ Y₀ : Subgroup Γ} {w₀ : Γ} {n : ℕ}
   have hMeq : T ⊔ P = M := le_antisymm (sup_le hTM hPM) hMPT
   have hTP : T ≤ Subgroup.normalizer (P : Set Γ) := hTM.trans hMP
   obtain ⟨a, ha⟩ : ∃ a : ℕ, P.relIndex M = 2 ^ a := by
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' hTP
+    have h1 := relIndex_sup_of_le_normalizer_ctl hTP
     rw [hMeq] at h1
     rw [h1]
     obtain ⟨k, hk⟩ := hT2.exists_card_eq
@@ -99,7 +89,7 @@ theorem lift_of_borel {H T M R₀ P₂ Y₀ : Subgroup Γ} {w₀ : Γ} {n : ℕ}
   have hO2 : oTwoUpper H ≤ R₀ := by
     obtain ⟨c, hc⟩ : ∃ c : ℕ, R₀.relIndex H = 2 ^ c := by
       have hHeq : T ⊔ R₀ = H := le_antisymm (sup_le hT.1 hRH) (by rwa [sup_comm] at hHRT)
-      have h1 := A4.relIndex_sup_eq_of_le_normalizer' hTN
+      have h1 := relIndex_sup_of_le_normalizer_ctl hTN
       rw [hHeq] at h1
       rw [h1]
       obtain ⟨k, hk⟩ := hT2.exists_card_eq
@@ -158,12 +148,12 @@ theorem lift_of_borel {H T M R₀ P₂ Y₀ : Subgroup Γ} {w₀ : Γ} {n : ℕ}
   have hcC : Nat.card C = S.relIndex P := by
     have h1 := Subgroup.relIndex_mul_card C M
     rw [inf_eq_left.mpr hCM, hk, hcM] at h1
-    exact eq_of_two_pow_mul_eq (m := a + b) hCodd hSodd (by rw [h1, pow_add]; ring)
-  have hCS0 : C ⊓ S = ⊥ := inf_eq_bot_of_odd hCodd hS2
+    exact eq_of_two_pow_mul (b := a + b) hCodd hSodd (by rw [h1, pow_add]; ring)
+  have hCS0 : C ⊓ S = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hCodd hS2
   have hCN : C ≤ Subgroup.normalizer (S : Set Γ) := hCP.trans hPS
   have hCSP : C ⊔ S = P := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hCP hSP) ?_
-    have h1 := card_sup_mul_card_inf hCN
+    have h1 := nfCard_sup_mul_card_inf hCN
     rw [hCS0, Subgroup.card_bot, mul_one, hcC, hb] at h1
     rw [h1, hcP]
   refine ⟨hCSP ▸ hMP, ?_, ?_, ?_⟩
@@ -179,12 +169,12 @@ theorem lift_of_borel {H T M R₀ P₂ Y₀ : Subgroup Γ} {w₀ : Γ} {n : ℕ}
     calc (x : Γ) * y = ((x : Γ) * y * (x : Γ)⁻¹ * (y : Γ)⁻¹) * (y * x) := by group
       _ = y * x := by rw [h1, one_mul]
   ·
-    have hY₀odd : Odd (Nat.card Y₀) := by rw [hYcard]; exact odd_two_pow_sub_one hn
+    have hY₀odd : Odd (Nat.card Y₀) := by rw [hYcard]; exact odd_two_pow_sub_one' hn
     have hY₀S : Y₀ ≤ Subgroup.normalizer (S : Set Γ) := (hY₀.trans hPM).trans hMS
     set F : Subgroup Γ := Y₀ ⊔ S with hF
-    have hY₀S0 : Y₀ ⊓ S = ⊥ := inf_eq_bot_of_odd hY₀odd hS2
+    have hY₀S0 : Y₀ ⊓ S = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hY₀odd hS2
     have hcF : Nat.card F = Nat.card Y₀ * Nat.card S := by
-      have h1 := card_sup_mul_card_inf hY₀S
+      have h1 := nfCard_sup_mul_card_inf hY₀S
       rwa [hY₀S0, Subgroup.card_bot, mul_one] at h1
     set C' : Subgroup Γ := C ⊓ F with hC'
     have hC'S : C' ⊔ S = F := by
@@ -201,7 +191,7 @@ theorem lift_of_borel {H T M R₀ P₂ Y₀ : Subgroup Γ} {w₀ : Γ} {n : ℕ}
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hc, hcF⟩) (Subgroup.mem_sup_right hs)
     have hC'N : C' ≤ Subgroup.normalizer (S : Set Γ) := inf_le_left.trans hCN
     have hcC' : Nat.card C' = Nat.card Y₀ := by
-      have h1 := card_sup_mul_card_inf hC'N
+      have h1 := nfCard_sup_mul_card_inf hC'N
       have hC'S0 : C' ⊓ S = ⊥ := le_bot_iff.mp (hCS0 ▸ inf_le_inf_right S inf_le_left)
       rw [hC'S0, Subgroup.card_bot, mul_one, hC'S, hcF] at h1
       exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1.symm

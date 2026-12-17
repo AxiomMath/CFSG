@@ -37,7 +37,7 @@ theorem stage_three (F : FanTree Γ G) {v : ℕ → V} (hadj : ∀ j, Γ.Adj (v 
       (MulAction.mem_stabilizer_iff.1 hgj) (j - 1) (by omega)
   have hfin : Finite ↥(MulAction.stabilizer G (v j) ⊓ MulAction.stabilizer G (v (j - 1))) :=
     F.finite_stabilizer_inf (v j) (v (j - 1))
-  exact (Subgroup.relIndex_le_of_le_right hle (FanTree.relIndex_ne_zero_of_finite _ _)).trans
+  exact (Subgroup.relIndex_le_of_le_right hle (MS93.S512L.relIndex_ne_zero_of_finite _ _)).trans
     (edge_relIndex_le_two F hv hadj1)
 
 variable {F : FanTree Γ G} {L : ZLab Γ G} {T : Track Γ G} {a : ℤ}
@@ -158,7 +158,7 @@ theorem stage_x2 (S : B2Set F L T a) :
     have := F.finite_nbrStab (xv T a 4)
     exact Finite.of_injective (Subgroup.inclusion inf_le_left) (Subgroup.inclusion_injective _)
   have hmono := Subgroup.relIndex_le_of_le_right hle
-    (FanTree.relIndex_ne_zero_of_finite (nbrStab Γ G (xv T a 2)) _)
+    (MS93.S512L.relIndex_ne_zero_of_finite (nbrStab Γ G (xv T a 2)) _)
   have hconj := relIndex_conj F ρ (xv T a 4) (xv T a 2) (xv T a 4)
   rw [hρ4, hρ2] at hconj
   calc (nbrStab Γ G (xv T a 2)).relIndex

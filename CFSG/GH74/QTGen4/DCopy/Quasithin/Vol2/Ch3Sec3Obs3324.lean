@@ -4,6 +4,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3324
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3Obs3324
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 namespace CFSG.Quasithin.H13
@@ -92,7 +93,7 @@ theorem obs3_3_24_of_F4
   ·
     rcases h3 with ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩
     · rw [hML] at e
-      exact absurd (Obs3324.lieModel_of_alt5 e) (hnL2 2)
+      exact absurd (OddStandard.Seitz77.lieModel_of_alt e) (hnL2 2)
     · rw [hML] at e
       exact ((h22 G T M L D h).false e).elim
   ·
@@ -127,7 +128,7 @@ theorem obs3_3_24_of_F4
           have hc0 := SBc11.center_eq_bot_of_list (Or.inr (Or.inr hP))
           exact hfin (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
             (Obs3324.isPSU_of_equiv (eZ.trans (Obs3324.quotCenterEquiv hc0)) hP))))))))
-            (Or.inr (Or.inl (SBc11.card_of_isPSU_three_three hP)))
+            (Or.inr (Or.inl (Vol2.Ch11.SecA.card_of_isPSU_three hP)))
       · rw [Obs3324.commutator_quasithinG2_eq hn hK] at e
         exact ((h16 G T M L D h n K hn hK).2.2.false e).elim
   ·

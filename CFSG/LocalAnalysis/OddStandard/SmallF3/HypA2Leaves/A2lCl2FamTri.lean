@@ -41,6 +41,8 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3952
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -78,7 +80,7 @@ theorem cl24_triality_inner {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (hp2
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
@@ -170,7 +172,7 @@ theorem cl24_triality_inner {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (hp2
   have : Finite X₀ := Finite.of_equiv _ Φ.toEquiv
   set L' := L.map Θ.toMonoidHom with hL'def
   have hL' : IsComponent L' := LocalCores.isComponent_map_mulEquiv Θ hL
-  have hL'2 : IsPComponent 2 L' := CatLeafProof.isPComponent_two_of_isComponent hL'
+  have hL'2 : IsPComponent 2 L' := GH74.E2.isPComponent_two_of_component hL'
   have hof : (L'.map X₀.subtype).subgroupOf X₀ = L' :=
     Subgroup.comap_map_eq_self_of_injective X₀.subtype_injective L'
   obtain ⟨F₂, _, _, d, hd, hF₂, f₀, hf₀⟩ := exists_SL2_surjective_of_d4_involution_component p
@@ -197,8 +199,8 @@ theorem cl24_triality_inner {J : Type} [Group J] {p f : ℕ} (hp : p.Prime) (hp2
   have hr : (L.subtype.comp f₁).range = L := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 hf₁, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  obtain ⟨E⟩ := nonempty_centerQuotient_equiv_range hS (L.subtype.comp f₁)
-    (by rw [hr]; exact ne_bot_of_isQuasisimple hL.1)
+  obtain ⟨E⟩ := HarrisLit.T1.P51e.Orth.nonempty_centerQuotient_range hS (L.subtype.comp f₁)
+    (by rw [hr]; exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hL.1)
   let eM : L ≃* (L.subtype.comp f₁).range := MulEquiv.subgroupCongr hr.symm
   exact cl24_of_equiv_psl_two hp hd1 hF₂' hF₂2 hF₂3
     ((QuotientGroup.congr _ _ eM (Subgroup.map_center_eq eM)).trans E.symm)

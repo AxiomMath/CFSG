@@ -81,7 +81,7 @@ theorem apPowW_spec {w : List Table} {gs : List G} (h : List.Forall₂ (Rep n) w
 theorem powFixW_iff (hf : ∀ g : G, (∀ i : Fin n, g • i = i) → g = 1) {w : List Table}
     {gs : List G} (h : List.Forall₂ (Rep n) w gs) (e : ℕ) :
     powFixW n w e = true ↔ gs.prod ^ e = 1 := by
-  rw [powFixW, allIn_eq_true]
+  rw [powFixW, KS.PK.mth_allIn_iff]
   constructor
   · intro H
     apply hf

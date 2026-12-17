@@ -44,7 +44,7 @@ theorem exists_conj_le_PLam_of_quadratic {A : Subgroup Dfull} (hAX : A ≤ Xgrp)
     (hq : ⁅⁅A8, A⁆, A⁆ = ⊥) {Λ : Submodule (ZMod 2) V8}
     (hΛ : IsTotallyIsotropic b0 Λ) (hd : finrank (ZMod 2) Λ = 4) :
     ∃ x ∈ Xgrp, A.map (MulAut.conj x).toMonoidHom ≤ PLam Λ := by
-  let E : Subgroup (LinearMap.BilinForm.isometryGroup b0) := (A.subgroupOf Xgrp).map rhoXSp
+  let E : Subgroup (LinearMap.isometryGroup b0) := (A.subgroupOf Xgrp).map rhoXSp
   have hE : ∀ a ∈ E, ∀ c ∈ E, ∀ v : V8,
       (c : V8 ≃ₗ[ZMod 2] V8) ((a : V8 ≃ₗ[ZMod 2] V8) v - v) -
         ((a : V8 ≃ₗ[ZMod 2] V8) v - v) = 0 := by
@@ -67,8 +67,8 @@ theorem exists_conj_le_PLam_of_quadratic {A : Subgroup Dfull} (hAX : A ≤ Xgrp)
     have hfix : rhoX c0 (v - rhoX a0 v) = v - rhoX a0 v :=
       (sub_eq_zero.mp hzero).symm
     have hsymm : rhoX a0 v - v = v - rhoX a0 v := by
-      rw [sub_eq_add_zmod_two,
-        sub_eq_add_zmod_two, add_comm]
+      rw [ZModModule.sub_eq_add,
+        ZModModule.sub_eq_add, add_comm]
     rw [coe_rhoXSp, coe_rhoXSp, hsymm]
     exact sub_eq_zero.mpr hfix
   obtain ⟨W, hWiso, hWdim, hWfix⟩ :=
@@ -90,7 +90,7 @@ theorem exists_conj_le_PLam_of_quadratic {A : Subgroup Dfull} (hAX : A ≤ Xgrp)
     rw [← hg] at hwW
     obtain ⟨w0, hw0W, hgw0⟩ := Submodule.mem_map.1 hwW
     have hw_eq : rhoX x w0 = w := by
-      have h' : ((rhoXSp x : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8)
+      have h' : ((rhoXSp x : LinearMap.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8)
           w0 = w := by
         rw [hx]
         simpa using hgw0
@@ -146,17 +146,17 @@ theorem natCard_PLam {Λ : Submodule (ZMod 2) V8} (hΛ : IsTotallyIsotropic b0 �
     exists_basis_lagrangianOf
       (n := 4) b0_isAlt b0_nondegenerate finrank_V8 hΛ hd
   subst Λ
-  let R : Subgroup (LinearMap.BilinForm.isometryGroup b0) :=
+  let R : Subgroup (LinearMap.isometryGroup b0) :=
     { carrier := {g | ∀ w ∈ lagrangianOf e,
         (g : V8 ≃ₗ[ZMod 2] V8) w = w}
       one_mem' := by intro w _; rfl
       mul_mem' := by
         intro g h hg hh w hw
-        change ((g * h : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) w = w
+        change ((g * h : LinearMap.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) w = w
         rw [Subgroup.coe_mul, mul_apply_eq_comp, hh w hw, hg w hw]
       inv_mem' := by
         intro g hg w hw
-        change ((g⁻¹ : LinearMap.BilinForm.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) w = w
+        change ((g⁻¹ : LinearMap.isometryGroup b0) : V8 ≃ₗ[ZMod 2] V8) w = w
         rw [Subgroup.coe_inv]
         exact (Equiv.symm_apply_eq (g : V8 ≃ₗ[ZMod 2] V8) (x := w) (y := w)).2
           (hg w hw).symm }
@@ -265,7 +265,7 @@ theorem natCard_PLam {Λ : Submodule (ZMod 2) V8} (hΛ : IsTotallyIsotropic b0 �
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKle).toEquiv
   have hfsurj : Function.Surjective f := by
     intro r
-    obtain ⟨x, hx⟩ := rhoXSp_surjective (r : LinearMap.BilinForm.isometryGroup b0)
+    obtain ⟨x, hx⟩ := rhoXSp_surjective (r : LinearMap.isometryGroup b0)
     refine ⟨⟨x, ?_⟩, ?_⟩
     · rw [Subgroup.mem_comap, hx]
       exact r.2
@@ -273,7 +273,7 @@ theorem natCard_PLam {Λ : Submodule (ZMod 2) V8} (hΛ : IsTotallyIsotropic b0 �
   have hfrange : Nat.card f.range = Nat.card R :=
     (Subgroup.card_eq_iff_eq_top _).2 (MonoidHom.range_eq_top.2 hfsurj)
   have hcard : Nat.card (R.comap rhoXSp) = 2 ^ 25 * Nat.card R := by
-    rw [← natCard_ker_mul_range f, hfker_card, hfrange, hKcard]
+    rw [← Subgroup.card_ker_mul_card_range f, hfker_card, hfrange, hKcard]
   rw [hEqcard, hcard, hRcard]
   norm_num
 

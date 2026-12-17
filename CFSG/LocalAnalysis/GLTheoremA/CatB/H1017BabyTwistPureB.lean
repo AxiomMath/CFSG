@@ -40,13 +40,6 @@ private theorem pureB_injective_comp {H K P : Type*} [Group H] [Group K] [Group 
   rw [show Nat.gcd 3 (2 ^ 23) = 1 by norm_num, Nat.dvd_one, orderOf_eq_one_iff] at h4
   exact hφ (h4.trans (map_one φ).symm)
 
-private theorem pureB_isElemAbelian_range {G K : Type*} [Group G] [Group K] {D : Subgroup G}
-    (hD : IsElemAbelian 3 D) (f : D →* K) : IsElemAbelian 3 f.range := by
-  have := hD.1
-  refine ⟨Subgroup.range_isMulCommutative f, ?_⟩
-  rintro _ ⟨d, rfl⟩
-  rw [← map_pow, show d ^ 3 = 1 from Subtype.ext (by simpa using hD.2 d d.2), map_one]
-
 private theorem pureB_exists_isConj {H K P P₀ : Type*} [Group H] [Finite H] [Group K] [Group P]
     [Group P₀] {F : H →* K} (hF : Function.Surjective F) (hker : ¬ 3 ∣ Nat.card F.ker)
     (φ : P →* H) (φ₀ : P₀ →* H) (h3 : ∀ q : P₀, q ^ 3 = 1) {k : K}

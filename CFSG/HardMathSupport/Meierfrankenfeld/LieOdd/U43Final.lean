@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inputs
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.Small
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.RouteBGlue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

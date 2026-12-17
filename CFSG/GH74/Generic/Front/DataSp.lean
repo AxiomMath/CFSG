@@ -5,6 +5,8 @@ public import CFSG.GH74.Generic.Front.DataLin
 public import CFSG.GH74.Generic.Front.NoCentral
 public import CFSG.GH74.Generic.ClassicalCerts
 public import CFSG.ClassicalGroups.Symplectic.Model
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -62,17 +64,6 @@ theorem spDiagHom_val (g : SL(2, F) × SL(2, F)) :
     (((spDiagHom g : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
       sp2Diag g := rfl
 
-theorem statedSp_gram {n : ℕ} (x : StatedSp n F) :
-    ((x : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ *
-        fromBlocks 0 1 (-1) 0 *
-        ((x : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      fromBlocks 0 1 (-1) 0 := by
-  have hx : (x : GL (Fin n ⊕ Fin n) F) ∈ TauCeti.GLSymplectic (Fin n) F := by
-    rw [← CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic]
-    exact x.2
-  exact (CFSG.ClassicalGroups.Symplectic.blueprintGram_iff_mem_symplecticGroup _).2
-    (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.1 hx)
-
 theorem range_comp_le_range_aux {G N P : Type*} [Group G] [Group N] [Group P] (g : N →* P)
     (f : G →* N) : (g.comp f).range ≤ g.range := by
   rintro _ ⟨x, rfl⟩
@@ -93,8 +84,8 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem frontData0_statedSp2 (hF : Odd (Nat.card F)) : Nonempty (FrontData0 ↥(StatedSp 2 F)) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hF
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF
+  have hF2 : ringChar F ≠ 2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   obtain ⟨a, b, h⟩ := (odd_field_two_dimensional_quaternion_matrices hF2).1
   let qh : Q8 →* SL(2, F) := quatHom h
   have hqinj : Function.Injective qh := quatHom_injective hF2 h

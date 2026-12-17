@@ -103,7 +103,7 @@ theorem mem_permClosureList_of_K {ng N fuel : Nat} {G T E S D : Nat → Nat}
   refine ⟨fun h => roundL_subset gens fuel x h, fun hx => ?_⟩
   obtain ⟨i, hi, hr⟩ := ((enum_closure hk hl hG).1 x).1 hx
   obtain ⟨l, hls, hll, hlr⟩ := depthK_words hk hl hG hd i hi
-  rw [prep_unique hr hlr]
+  rw [Suz27216.suzPrep_eq hr hlr]
   exact roundL_mono gens hll (prod_mem_roundL gens l hls)
 
 theorem indexTwoCheck_of_K {gK gN KL : List (Equiv.Perm (Fin n))} {r : Equiv.Perm (Fin n)}
@@ -125,7 +125,7 @@ theorem indexTwoCheck_of_K {gK gN KL : List (Equiv.Perm (Fin n))} {r : Equiv.Per
     exact Nat.eq_of_beq_eq_true hcard
   · intro hr
     obtain ⟨i, hi, hTi⟩ := ((enum_closure hkN hlN hGN).1 r).1 hr
-    have e := eq_of_prep (bfsK_canon hkN i hi) hRc hTi hR
+    have e := KC.ThreeChain.code_eq_of_prep (bfsK_canon hkN i hi) hRc hTi hR
     have hin : inK NN TN R = true := by
       unfold inK
       rw [anyN_eq, List.any_eq_true]

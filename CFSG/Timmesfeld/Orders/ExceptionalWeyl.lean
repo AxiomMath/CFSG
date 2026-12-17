@@ -543,3 +543,36 @@ theorem cosetSum_eq_sum (q : ℕ) :
 end IsOrbitList
 
 end CFSG.Timmesfeld.ExceptionalOrders
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K155X
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem l154_ncard_isRoot_E6 : {γ : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 γ}.ncard = 72 := by
+  have h := CFSG.Timmesfeld.ExceptionalOrders.ncard_setOf_isRoot_and (τ := Tag.E6) fun _ => True
+  simp only [and_true, decide_true, List.countP_true] at h
+  rw [h, CFSG.Timmesfeld.ExceptionalOrders.rootList, List.length_map, List.length_range,
+    Tag.rootCertificate_length]
+  rfl
+
+end CFSG.LocalAnalysis.GLTheoremA.K155X
+
+namespace CFSG.RankThree.PartOne.KFU
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.Timmesfeld.ExceptionalOrders
+
+public theorem finsum_parabolicWeylGroup_eq_parabolicSum {τ : Tag} [Fintype (WeylGroup τ)]
+    (J : Set (Fin τ.rank)) (q : ℕ) :
+    ∑ᶠ w : parabolicWeylGroup τ J, q ^ (coxeterSystem τ).length w.1 = parabolicSum τ J q := by
+  classical
+  rw [parabolicSum, finsum_eq_sum_of_fintype]
+  simp only [parabolic_eq_parabolicWeylGroup]
+  exact (Finset.sum_subtype (Finset.univ.filter (· ∈ parabolicWeylGroup τ J))
+    (fun x => by simp) (fun w => q ^ (coxeterSystem τ).length w)).symm
+
+end CFSG.RankThree.PartOne.KFU

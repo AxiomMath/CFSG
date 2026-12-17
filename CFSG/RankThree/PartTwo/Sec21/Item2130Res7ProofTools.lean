@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLocal
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofAct
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofMat
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -28,11 +31,6 @@ theorem exists_pow_three_part {H : Type*} [Group H] [Finite H] (y : H) :
     rcases hm3 with h | h <;> rw [h]
   · rw [← pow_mul, show m * (m % 3) * 3 ^ k = (3 ^ k * m) * (m % 3) by ring, pow_mul, ← hn,
       pow_orderOf_eq_one, one_pow]
-
-omit [Finite G] in
-theorem pow_eq_self_of_pow_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) {r : ℕ}
-    (hr : r % 3 = 1) : x ^ r = x := by
-  rw [← Nat.div_add_mod r 3, hr, pow_add, pow_mul, hx, one_pow, one_mul, pow_one]
 
 theorem eq_one_of_mk_eq_one {Y : Subgroup G} {t : Y} (ht : (t : lBar Y) = 1) {k : ℕ}
     (htk : t ^ (3 ^ k) = 1) : t = 1 := by
@@ -142,7 +140,7 @@ theorem exists_mem_normalizer_of_conj_mem {A Y : Subgroup G} (hA : IsPGroup 3 A)
       rw [hj] at h2
       exact hT3 ((dvd_pow_self 3 (Nat.succ_ne_zero j)).trans h2)
   have hcardM : Nat.card (A ⊔ T : Subgroup G) = Nat.card A * Nat.card T := by
-    have := Sec6.card_sup_mul_card_inf hAT
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAT
     rwa [hinf, Subgroup.card_bot, mul_one] at this
   set A' := A.map (MulAut.conj y).toMonoidHom with hA'
   have hA'M : A' ≤ A ⊔ T := by
@@ -188,9 +186,9 @@ theorem mem_inf_of_mem (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c L 
     Item2130Proof.eq_zpowers_sup hcA inf_le_left (fun h => hcfg.not_mem h.2) hcfg.card_eq
   by_contra hdB
   have hd' : d ∈ Subgroup.zpowers c ⊔ (A ⊓ L) := hAB ▸ hdA
-  obtain ⟨k, β₀, hβ₀, hdk⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ L)
+  obtain ⟨k, β₀, hβ₀, hdk⟩ := exists_zpow_mul_of_mem_sup_zpowers (H := A ⊓ L)
     (fun h hh => hcomm h (Subgroup.mem_inf.mp hh).1 c hcA) hd'
-  obtain ⟨i, hi3, hci⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hc3
+  obtain ⟨i, hi3, hci⟩ := exists_pow_lt_three_of_mem_zpowers hc3
     (Subgroup.zpow_mem_zpowers c k)
   rw [hci] at hdk
   have hi0 : i ≠ 0 := by

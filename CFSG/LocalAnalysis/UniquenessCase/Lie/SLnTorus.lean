@@ -201,7 +201,7 @@ theorem uc22pwSLn_upper_sup_J [CharP K 2] :
   obtain ⟨hAeq, -⟩ := borel_overgroups A hBA
   have hcuts : borelOvergroupCuts A = ∅ := by
     by_contra hne
-    obtain ⟨k, hk⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨k, hk⟩ := Set.ne_empty_iff_nonempty.mp hne
     have hwA : uc22pwSLnJ m K ∈ A := Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     rw [hAeq] at hwA
     have hw' := (mem_flagStabilizer.mp hwA) k hk

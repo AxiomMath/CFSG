@@ -26,10 +26,6 @@ theorem Rt_inj_mod (n : ℕ) [NeZero n] {p p' : ℤ} (h : Rt n p = Rt n p') :
   generalize p' % (2 * (n : ℤ)) = v' at *
   split_ifs at h <;> omega
 
-private theorem Rt_one_six : Rt 6 1 = 2 := by decide
-
-private theorem Rt_five_six : Rt 6 5 = 6 := by decide
-
 private theorem intList_one_six : intList 1 ((6 : ℕ) : ℤ) = [1, 2, 3, 4, 5, 6] := by decide
 
 private theorem list_prod_map_ite_single {l : List ℤ} (hl : l.Nodup) {k : ℤ} (hk : k ∈ l)
@@ -64,7 +60,7 @@ theorem RGD2.eq_one_of_mem_root_root (R : RGD2 6 H r₁ r₂ U root) {k k' : ℤ
     have hxneg : x ∈ negGen 6 root :=
       mem_negGen_of_mem (k := -k') (by omega) (by omega) (by rw [neg_neg]; exact hx')
     exact R.meet_one x hxU hxneg
-  · have hnd := chain_intList_nodup 1 ((6 : ℕ) : ℤ)
+  · have hnd := BNPair.intList_nodup 1 ((6 : ℕ) : ℤ)
     have hkm : k ∈ intList 1 ((6 : ℕ) : ℤ) := mem_intList_iff.2 ⟨hk.1, by simpa using hk.2⟩
     have hkm' : k' ∈ intList 1 ((6 : ℕ) : ℤ) :=
       mem_intList_iff.2 ⟨by omega, by simpa using (by omega : k' ≤ 6)⟩
@@ -228,7 +224,7 @@ variable {R : RGD2 6 H r₁ r₂ U root} {z : X}
 theorem fixed_U (hz : LongCent R z) {u : X} (hu : u ∈ U) (hzu : z * u * z⁻¹ = u) :
     ∃ a ∈ root 2, ∃ b ∈ root 4, ∃ c ∈ root 6, u = a * b * c := by
   have hu' : u ∈ chainProd root (intList 1 ((6 : ℕ) : ℤ)) := by rw [← R.carrier_eq]; exact hu
-  obtain ⟨f, hf, hfu⟩ := (chain_mem_chainProd_iff root _ (chain_intList_nodup _ _) u).1 hu'
+  obtain ⟨f, hf, hfu⟩ := (chain_mem_chainProd_iff root _ (BNPair.intList_nodup _ _) u).1 hu'
   have hfix : (MulAut.conj z) ((intList 1 ((6 : ℕ) : ℤ)).map f).prod =
       ((intList 1 ((6 : ℕ) : ℤ)).map f).prod := by
     rw [hfu, MulAut.conj_apply]; exact hzu

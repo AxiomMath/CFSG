@@ -60,7 +60,7 @@ theorem outerCoreAt_toral_G2_three
         exact ⟨fun h => h.1, fun h => ⟨h, rfl⟩⟩
       obtain ⟨hsimp, hnab, -⟩ := odd_pinned_Chevalley_p_components Tag.G2 K hK2
       exact pPrimeCore_eq_bot_of_mulEquiv (MulEquiv.subgroupCongr htop)
-        (pPrimeCore_eq_bot_of_isSimpleGroup hnab)
+        (GH74.pPrimeCore_two_eq_bot_of_nonabelian_simple hnab)
     · exact CatLeafProof.pPrimeCore_toralCentralizer_G2 hK2 hc hc1
 
 theorem g2ThreeInnerCoreInput :
@@ -117,7 +117,7 @@ theorem outerCoreAt_G2_three_field
       adjointGroup Tag.G2 (fixSubfield δ) :=
     (Subgroup.subgroupOfEquivOfLe hJC).trans (fixedFieldImageEquiv δ).symm
   exact outerCoreAt_of_pPrimeCore center_adjointGroup_eq_bot hfix
-    (pPrimeCore_eq_bot_of_mulEquiv eJ (pPrimeCore_eq_bot_of_isSimpleGroup hJna0))
+    (pPrimeCore_eq_bot_of_mulEquiv eJ (GH74.pPrimeCore_two_eq_bot_of_nonabelian_simple hJna0))
     fun a b _ _ => commutator_mem_range_conj_G2_three hK3 a b
 
 theorem outerCoreAt_G2_three_ree

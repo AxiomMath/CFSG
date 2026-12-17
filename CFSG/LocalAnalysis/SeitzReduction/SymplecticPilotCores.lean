@@ -55,7 +55,7 @@ theorem commute_diagSp_of_mem_suppGroup {S : Set (Fin n ⊕ Fin n)} {t : Fin n �
     rw [hx a b h, Matrix.one_apply_ne hne]
 
 theorem commute_diagSp_leviEmbedGL {A : GL (Fin n) K} {t : Fin n → Kˣ}
-    (hA : Commute A (TauCeti.diagGL t)) : Commute (leviEmbedGL K n A) (diagSp K n t) := by
+    (hA : Commute A (Matrix.GeneralLinearGroup.diagonal t)) : Commute (leviEmbedGL K n A) (diagSp K n t) := by
   rw [diagSp_apply]
   exact hA.map (leviEmbedGL K n)
 
@@ -146,10 +146,10 @@ theorem commute_shortBlock_diagSp {j j' : Fin n} (hjj' : j ≠ j') (A : SL(2, K)
   refine commute_diagSp_leviEmbedGL (A := CFSG.LieType.Steinberg.Sp.blockHom K hjj' A) ?_
   refine Units.ext ?_
   change CFSG.LieType.Steinberg.Sp.blockMat j j' (A : Matrix (Fin 2) (Fin 2) K) *
-      (TauCeti.diagGL t : Matrix (Fin n) (Fin n) K) =
-    (TauCeti.diagGL t : Matrix (Fin n) (Fin n) K) *
+      (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin n) (Fin n) K) =
+    (Matrix.GeneralLinearGroup.diagonal t : Matrix (Fin n) (Fin n) K) *
       CFSG.LieType.Steinberg.Sp.blockMat j j' (A : Matrix (Fin 2) (Fin 2) K)
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   exact blockMat_mul_diagonal_comm _ (by rw [ht])
 
 theorem simpleRootSL2_le_centralizer_leviTorusSp {J : Finset (Fin n)} {j : Fin n} (hj : j ∈ J) :

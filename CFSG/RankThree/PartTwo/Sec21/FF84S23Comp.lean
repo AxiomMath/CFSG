@@ -6,6 +6,8 @@ import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFIdCyc
 public import CFSG.RankThree.PartTwo.Sec21.FF84S23Burnside
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -57,7 +59,7 @@ theorem comp_simple {C : Subgroup H} (hC : IsComponent C) (hcen : Subgroup.cente
   obtain ⟨-, hs, hnab⟩ := hC.1
   have : (Subgroup.center C).Normal := inferInstance
   let e : C ≃* C ⧸ Subgroup.center C := mulEquivQuotientOfEqBot _ hcen
-  exact ⟨e.isSimpleGroup, KCore.nonabelian_of_mulEquiv e hnab⟩
+  exact ⟨e.isSimpleGroup, nonabelian_of_mulEquiv e hnab⟩
 
 namespace Red3
 

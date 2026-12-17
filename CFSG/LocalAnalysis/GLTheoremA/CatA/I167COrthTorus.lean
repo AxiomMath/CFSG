@@ -91,28 +91,6 @@ theorem i167COrth_adapted_plane (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     exact ⟨hyW, hyN⟩
   exact (Submodule.mem_bot F).1 hbot
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem i167COrth_partial_rotation_aux1 {W : Submodule F V} {E : V ≃ₗ[F] V}
-    (h1 : ∀ x ∈ W, E x ∈ W) (h2 : ∀ x ∈ W, E.symm x ∈ W) (n : ℕ) (u : W) :
-    ((restrictEquiv W E h1 h2 ^ n) u : V) = (E ^ n) (u : V) := by
-  induction n generalizing u with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ (restrictEquiv W E h1 h2) n, mul_apply_eq_comp, ih, pow_succ E n,
-      mul_apply_eq_comp]
-    rfl
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem i167COrth_partial_rotation_aux2 {W : Submodule F V} {E : V ≃ₗ[F] V}
-    (hE : E ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (h1 : ∀ x ∈ W, E x ∈ W)
-    (h2 : ∀ x ∈ W, E.symm x ∈ W) :
-    restrictEquiv W E h1 h2 ∈ TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.subtype) := by
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
-  intro u
-  change Q ((restrictEquiv W E h1 h2 u : W) : V) = Q (u : V)
-  rw [coe_restrictEquiv]
-  exact TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hE (u : V)
-
 omit [Finite F] [CharP F 2] in
 private theorem i167COrth_partial_rotation_aux3 {A : Subgroup ↥(orthDerived Q)}
     {g : ↥(orthDerived Q)} (hA : IsElemAbelian p A) (hgA : g ∈ A) {P : Submodule F V}
@@ -133,7 +111,7 @@ private theorem i167COrth_partial_rotation_aux3 {A : Subgroup ↥(orthDerived Q)
     simpa using congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V)) (hA.2 g hgA)
   have hg'p : g' ^ p = 1 := by
     refine LinearEquiv.ext fun u => Subtype.ext ?_
-    rw [i167COrth_partial_rotation_aux1 (hPinv g hgA) hPinv' p u, hgVp]
+    rw [StandardType.RelDNs.restrictEquiv_pow_coe (hPinv g hgA) hPinv' p u, hgVp]
     rfl
   have hsub : (⟨g', hg'⟩ : ↥(TauCeti.QuadraticMap.orthogonalGroup (Q.comp P.subtype))) ^ p = 1 :=
     Subtype.ext hg'p
@@ -172,7 +150,7 @@ theorem i167COrth_partial_rotation (hQ : (QuadraticMap.polarBilin Q).Nondegenera
     i167COrth_partial_rotation_aux3 hA hgA hP hPinv hPinv'
   let h₀ : V ≃ₗ[F] V := extendHom hc ⟨g', hg'⟩
   have h0mem : h₀ ∈ orthDerived Q :=
-    CFSG.RankThree.PartOne.mem_orthDerived_of_pow_eq_one hQ hT (hp.odd_of_ne_two hp2)
+    SeitzReduction.SymplecticPilot.nm_mem_orthDerived_of_pow_eq_one hQ hT (hp.odd_of_ne_two hp2)
       (extendHom_mem hc ⟨g', hg'⟩) h0pow
   refine ⟨⟨h₀, h0mem⟩, ?_, ?_, ?_, ?_⟩
   · refine Subtype.ext ?_
@@ -188,7 +166,7 @@ theorem i167COrth_partial_rotation (hQ : (QuadraticMap.polarBilin Q).Nondegenera
       (i167COrth_partial_rotation_aux4 hA hgA hPinv hg'def a ha)
 
 omit [Finite F] [CharP F 2] in
-private theorem fixedSpace_le_polarPerp_aux1 {g : V ≃ₗ[F] V} {P : Submodule F V} (hP : RegOn Q P)
+public theorem fixedSpace_le_polarPerp_aux1 {g : V ≃ₗ[F] V} {P : Submodule F V} (hP : RegOn Q P)
     (hgP : ∀ y ∈ P, g y ∈ P) (hgP' : ∀ y ∈ polarPerp Q P, g y ∈ polarPerp Q P)
     (hfix : ∀ y ∈ P, g y = y → y = 0) : fixedSpace g ≤ polarPerp Q P := by
   intro w hw

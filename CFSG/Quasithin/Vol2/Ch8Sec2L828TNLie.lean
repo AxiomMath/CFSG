@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.B69Num
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Background.E2Pair
 public import CFSG.Quasithin.Background.F918Z4c1Sz
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -40,29 +43,10 @@ private theorem two_dvd_of_mul_gcd_828N {c m N : ℕ} (hc : c * Nat.gcd 3 m = N)
     (h2 : 2 ∣ N) : 2 ∣ c := by
   rcases gcd_three_cases_828N m with ⟨-, hg⟩ | ⟨-, hg⟩ <;> rw [hg] at hc <;> omega
 
-private theorem three_dvd_sq_sub_one_828N {q : ℕ} (h : q % 3 ≠ 0) : 3 ∣ q ^ 2 - 1 := by
-  have h2 : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod]
-    have hr : q % 3 = 1 ∨ q % 3 = 2 := by omega
-    rcases hr with hr | hr <;> simp [hr]
-  generalize q ^ 2 = r at h2 ⊢
-  omega
-
 private theorem three_dvd_cube_sub_one_828N {q : ℕ} (h : q % 3 = 1) : 3 ∣ q ^ 3 - 1 := by
   have h3 : q ^ 3 % 3 = 1 := by simp [Nat.pow_mod, h]
   generalize q ^ 3 = r at h3 ⊢
   omega
-
-private theorem three_dvd_cube_add_one_828N {q : ℕ} (h : q % 3 = 2) : 3 ∣ q ^ 3 + 1 := by
-  have h3 : q ^ 3 % 3 = 2 := by simp [Nat.pow_mod, h]
-  generalize q ^ 3 = r at h3 ⊢
-  omega
-
-private theorem two_pow_mod_three_ne_zero_828N (n : ℕ) : 2 ^ n % 3 ≠ 0 := by
-  intro h
-  have h3 : 3 ∣ 2 ^ n := Nat.dvd_of_mod_eq_zero h
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  norm_num at this
 
 private theorem two_dvd_cube_mul_sq_sub_one_828N (q k : ℕ) :
     2 ∣ q ^ 3 * ((q ^ 2 - 1) * k) := by
@@ -80,10 +64,10 @@ private theorem three_dvd_psl3_828N {q c : ℕ} (hq : 0 < q)
   refine three_dvd_of_mul_gcd_828N hc ?_ ?_
   · by_cases h0 : q % 3 = 0
     · exact Dvd.dvd.mul_right (dvd_pow (Nat.dvd_of_mod_eq_zero h0) (by norm_num)) _
-    · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one_828N h0) _) _
+    · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one_of_mod_ne_zero h0) _) _
   · intro h9
     have hr : q % 3 = 1 := by omega
-    have hA : 3 ∣ q ^ 2 - 1 := three_dvd_sq_sub_one_828N (by omega)
+    have hA : 3 ∣ q ^ 2 - 1 := three_dvd_sq_sub_one_of_mod_ne_zero (by omega)
     have hB : 3 ∣ q ^ 3 - 1 := three_dvd_cube_sub_one_828N hr
     exact Dvd.dvd.mul_left (Nat.mul_dvd_mul hA hB) _
 
@@ -92,11 +76,11 @@ private theorem three_dvd_psu3_828N {q c : ℕ}
   refine three_dvd_of_mul_gcd_828N hc ?_ ?_
   · by_cases h0 : q % 3 = 0
     · exact Dvd.dvd.mul_right (dvd_pow (Nat.dvd_of_mod_eq_zero h0) (by norm_num)) _
-    · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one_828N h0) _) _
+    · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (three_dvd_sq_sub_one_of_mod_ne_zero h0) _) _
   · intro h9
     have hr : q % 3 = 2 := by omega
-    have hA : 3 ∣ q ^ 2 - 1 := three_dvd_sq_sub_one_828N (by omega)
-    have hB : 3 ∣ q ^ 3 + 1 := three_dvd_cube_add_one_828N hr
+    have hA : 3 ∣ q ^ 2 - 1 := three_dvd_sq_sub_one_of_mod_ne_zero (by omega)
+    have hB : 3 ∣ q ^ 3 + 1 := three_dvd_cube_add_one hr
     exact Dvd.dvd.mul_left (Nat.mul_dvd_mul hA hB) _
 
 private theorem two_three_dvd_of_psl3_828N {X : Type} [Group X] {q : ℕ} (hq : 0 < q)
@@ -114,11 +98,11 @@ private theorem two_three_dvd_of_psu3_828N {X : Type} [Group X] {q : ℕ}
 private theorem two_three_dvd_psl3_two_828N {X : Type} [Group X] {n : ℕ}
     (h : IsPSL 3 2 n X) : 2 ∣ Nat.card X ∧ 3 ∣ Nat.card X :=
   two_three_dvd_of_psl3_828N (q := 2 ^ n) (by positivity)
-    (CFSG.Quasithin.B69.card_psl_three_mul h)
+    (Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h)
 
 private theorem two_three_dvd_psl3_prime_828N {X : Type} [Group X] {p : ℕ} (hp : p.Prime)
     (h : IsPSL 3 p 1 X) : 2 ∣ Nat.card X ∧ 3 ∣ Nat.card X := by
-  have hc := CFSG.Quasithin.B69.card_psl_three_mul h
+  have hc := Vol2.Ch11.SecA.C11P9B.card_mul_gcd_of_isPSL3' h
   rw [pow_one] at hc
   exact two_three_dvd_of_psl3_828N hp.pos hc
 
@@ -138,7 +122,7 @@ private theorem two_three_dvd_psp4_828N {X : Type} [Group X] {n : ℕ} (hn : 1 �
   have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
   refine ⟨Dvd.dvd.mul_right (dvd_pow h2 (by norm_num)) _, ?_⟩
   exact Dvd.dvd.mul_left
-    (Dvd.dvd.mul_right (three_dvd_sq_sub_one_828N (two_pow_mod_three_ne_zero_828N n)) _) _
+    (Dvd.dvd.mul_right (three_dvd_sq_sub_one_of_mod_ne_zero (two_pow_mod_three_ne_zero n)) _) _
 
 private theorem two_three_dvd_alt_six_828N {X : Type} [Group X] (h : IsAlt 6 X) :
     2 ∣ Nat.card X ∧ 3 ∣ Nat.card X := by
@@ -175,7 +159,7 @@ private theorem two_three_dvd_psl2_odd_828N {X : Type} [Group X] {p e : ℕ} (hp
     generalize (p ^ e) ^ 2 = r at hsq ⊢
     omega
   have h3 : 3 ∣ p ^ e * ((p ^ e) ^ 2 - 1) :=
-    Dvd.dvd.mul_left (three_dvd_sq_sub_one_828N hq3) _
+    Dvd.dvd.mul_left (three_dvd_sq_sub_one_of_mod_ne_zero hq3) _
   generalize p ^ e * ((p ^ e) ^ 2 - 1) = N at hc h4 h3
   constructor <;> omega
 
@@ -228,14 +212,6 @@ private theorem e22Simple_dvd_828N {X : Type} [Group X] (h : E22Simple X) :
     · exact Or.inr (two_three_dvd_psu3_prime_828N hp h1.2)
     · exact Or.inr (two_three_dvd_psl3_prime_828N hp h1.2)
 
-private theorem isSimpleGroup_of_isSp4Prime_828N {X : Type} [Group X] {n : ℕ}
-    (h : E2.IsSp4Prime n X) : IsSimpleGroup X := by
-  unfold E2.IsSp4Prime at h
-  split_ifs at h with hn
-  · obtain ⟨e⟩ := h
-    exact (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
-  · exact CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp X 2 2 n h
-
 private theorem e22Simple_isSimple_828N {X : Type} [Group X] (h : E22Simple X) :
     IsSimpleGroup X := by
   rcases h with h | h | h | h | h | h
@@ -268,20 +244,6 @@ private theorem not_prime_of_two_three_dvd_828N {c : ℕ} (h2 : 2 ∣ c) (h3 : 3
   subst h
   norm_num at h3
 
-private theorem not_prime_of_four_dvd_828N {c : ℕ} (h4 : 4 ∣ c) : ¬ c.Prime := by
-  intro hp
-  have h2 : 2 ∣ c := (by norm_num : (2 : ℕ) ∣ 4).trans h4
-  have h := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2
-  subst h
-  norm_num at h4
-
-private theorem nonabelian_of_simple_not_prime_828N {X : Type} [Group X]
-    (hs : IsSimpleGroup X) (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let : IsMulCommutative X := ⟨⟨fun a b => hc a b⟩⟩
-  exact hp (Group.is_simple_iff_prime_card.mp hs)
-
 theorem e22Simple_of_cases {Γ : Type} [Group Γ] {H T M K : Subgroup Γ}
     (h : E22CasesNoN H T M K) : E22Simple ↥(star M H K) := by
   unfold E22CasesNoN at h
@@ -305,9 +267,9 @@ theorem e22Simple_of_cases {Γ : Type} [Group Γ] {H T M K : Subgroup Γ}
 theorem e22Simple_simple {X : Type} [Group X] (h : E22Simple X) :
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   have hs : IsSimpleGroup X := e22Simple_isSimple_828N h
-  refine ⟨hs, nonabelian_of_simple_not_prime_828N hs ?_⟩
+  refine ⟨hs, exists_mul_ne_of_isSimpleGroup_of_not_prime hs ?_⟩
   rcases e22Simple_dvd_828N h with ⟨n, -, -, h4⟩ | ⟨h2, h3⟩
-  · exact not_prime_of_four_dvd_828N h4
+  · exact not_prime_of_four_dvd h4
   · exact not_prime_of_two_three_dvd_828N h2 h3
 
 @[expose] def SzCasesE22 {Γ : Type} [Group Γ] (H T M K : Subgroup Γ) : Prop :=

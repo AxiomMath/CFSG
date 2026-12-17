@@ -34,7 +34,7 @@ private theorem isQuasisimple_sl2_D05 (ha : 2 ≤ a) :
 theorem su4_isSLn_levHom_range : IsSLn ↥(levHom h).range 2 a := by
   have := h.finite
   refine ⟨h.fixedField, inferInstance, inferInstance, h.card_fixedField, ⟨?_⟩⟩
-  exact (MonoidHom.ofInjective (CFSG.Quasithin.F112R.St84.levHom_injective_u4 h)).symm.trans
+  exact (MonoidHom.ofInjective (levHom_injective h)).symm.trans
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 h.fixedField)
 
 theorem su4_commutator_levHom_range (ha : 2 ≤ a) :
@@ -59,7 +59,7 @@ theorem su4_not_isPGroup_levHom_range (ha : 2 ≤ a) : ¬ IsPGroup 2 ↥(levHom 
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) h.fixedField) :=
     Group.isPerfect_def.mpr hq.1
   let e : Matrix.SpecialLinearGroup (Fin 2) h.fixedField ≃* ↥(levHom h).range :=
-    MonoidHom.ofInjective (CFSG.Quasithin.F112R.St84.levHom_injective_u4 h)
+    MonoidHom.ofInjective (levHom_injective h)
   have : Group.IsPerfect ↥(levHom h).range :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
   have : Nontrivial ↥(levHom h).range := e.injective.nontrivial

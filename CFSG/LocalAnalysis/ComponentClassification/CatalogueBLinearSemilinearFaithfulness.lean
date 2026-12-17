@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearSemilinearAction
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,7 +31,7 @@ theorem slSemilinearAction_eq_one_of_eq_one
     (A : GeneralLinearGroup (Fin n) K) (sigma : K ≃+* K)
     (hidentity : semilinearAction n K A sigma = 1) :
     slSemilinearAction n K A sigma = 1 := by
-  apply CFSG.GorensteinWalter.perfect_central_automorphism_eq
+  apply perfect_central_automorphism_eq
     (specialLinear_perfect n K hn hparameter) (slSemilinearAction n K A sigma)
     (MulEquiv.refl (SpecialLinearGroup (Fin n) K))
   intro g

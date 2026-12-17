@@ -91,7 +91,7 @@ theorem uc22p2251j_uniqueMax (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D Ch
   have h1 := relIndex_mul_card B D.T
   have h2 := relIndex_mul_card B (D.T ⊔ B)
   rw [hBT] at h1
-  rw [inf_eq_left.2 (le_sup_right : B ≤ D.T ⊔ B), CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hTB,
+  rw [inf_eq_left.2 (le_sup_right : B ≤ D.T ⊔ B), QuasithinUnique.Lin2.relIndex_sup_of_le_normalizer hTB,
     hcardB] at h2
   have hXT : X ⊔ D.T = D.T ⊔ B :=
     le_antisymm (sup_le (hXB.trans le_sup_right) le_sup_left)

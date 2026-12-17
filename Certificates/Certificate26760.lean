@@ -31,7 +31,7 @@ theorem v_eq : h1408V = tabT (unpack 1408 11 V8) := h1408T_eq (by norm_num)
 
 theorem cV : Cn V8 := (h8 (j := 6) (by norm_num)).1
 
-theorem perm_ok : h1408PermOK = true := by
+public theorem perm_ok : h1408PermOK = true := by
   have c1 : (List.finRange 6).all (fun i =>
       permOK 1408 (h1408X i) && invOK 1408 (h1408X i) (h1408XI i)) = true := by
     rw [List.all_eq_true]
@@ -45,7 +45,7 @@ theorem perm_ok : h1408PermOK = true := by
   rw [c1, v_eq, permOK_unpack cV (h8 (j := 6) (by norm_num)).2, invoOK_eq cV, h.2.2]
   rfl
 
-theorem rel_ok : h1408RelOK = true := by
+public theorem rel_ok : h1408RelOK = true := by
   have c2 : hsRels.all (fun r => (List.finRange 6).all fun i =>
       commTT 1408 (h1408X i) (evalW 1408 h1408X h1408XI r)) = true := by
     rw [List.all_eq_true]
@@ -76,7 +76,7 @@ theorem xs_getD {l : Nat} (h1 : 1 ≤ l) (h6 : l ≤ 6) :
 
 theorem sig_letters : ∀ j < 6, ∀ l ∈ sigWords.getD j [], 1 ≤ l ∧ l ≤ 6 := by decide
 
-theorem sigma_ok : h1408SigmaOK = true := by
+public theorem sigma_ok : h1408SigmaOK = true := by
   unfold h1408SigmaOK
   rw [List.all_eq_true]
   intro i _
@@ -87,7 +87,7 @@ theorem sigma_ok : h1408SigmaOK = true := by
     tblEq_eq (CFSG.KC.BfsPin.canonK_pcomp (CFSG.KC.BfsPin.canonK_pcomp cV cx) cV) c]
   exact List.all_eq_true.1 sigma26760 i (List.mem_finRange i)
 
-theorem central_ok : h1408CentralOK = true := by
+public theorem central_ok : h1408CentralOK = true := by
   have h := central26760
   rw [bAnd_iff] at h
   obtain ⟨e, c⟩ := ev_parts h1408R25
@@ -101,7 +101,7 @@ theorem central_ok : h1408CentralOK = true := by
   rw [ep, Nat.beq_refl] at h2
   exact absurd h2 (by decide)
 
-theorem block_ok : h1408BlockOK = true := by
+public theorem block_ok : h1408BlockOK = true := by
   have h := block26760
   simp only [bAnd_iff] at h
   obtain ⟨hh, hs, -⟩ := h

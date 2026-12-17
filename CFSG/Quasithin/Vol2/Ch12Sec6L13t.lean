@@ -104,8 +104,8 @@ theorem comm_omega_ne_bot (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH : Hyp126
   have hW2 : IsPGroup 2 W := hP2.to_le hWP
   have hLP : Lv L v ≤ Subgroup.normalizer (P : Set G) := le_normalizer_pCoreOf 2 _
   have hLW : Lv L v ≤ Subgroup.normalizer (W : Set G) :=
-    hLP.trans (normalizer_le_normalizer_omega P)
-  have hRW : R ≤ Subgroup.normalizer (W : Set G) := hRP.trans (normalizer_le_normalizer_omega P)
+    hLP.trans (normalizer_le_normalizer_quasithinOmegaOneCenter P)
+  have hRW : R ≤ Subgroup.normalizer (W : Set G) := hRP.trans (normalizer_le_normalizer_quasithinOmegaOneCenter P)
   have hPV := pCoreOf_Lv_le h1222 F hH hv hβ
   have hVW : Vv L V v ≤ W := by
     intro x hx
@@ -176,7 +176,7 @@ theorem comm_omega_ne_bot (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH : Hyp126
       _ = c * w := by group
   have hLperf : Group.IsPerfect ↥(Lv L v) := Subgroup.isPerfect_iff.mpr (perfectCore_perfect _)
   have hLC : Lv L v ≤ Subgroup.centralizer (W : Set G) :=
-    (perfect_le_oTwoUpper le_rfl hLperf).trans
+    (B1Red.perfect_le_oTwoUpper' le_rfl hLperf).trans
       ((Subgroup.closure_le _).2 fun c hc => hodd c hc.1 hc.2)
   have hcomm : ⁅Vv L V v, Lv L v⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -199,7 +199,7 @@ theorem stmt12_6_13_three_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1)
     normalizer_le_normalizer_perfectCore _ (Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hH.hyp.normalizes ht.1, Subgroup.le_normalizer ht.2⟩)
   have hTvV : Tv T v ≤ Subgroup.normalizer (Vv L V v : Set G) :=
-    MS93.le_normalizer_commutator_of (inf_le_left.trans hTV) hTvL
+    le_normalizer_commutator_of (inf_le_left.trans hTV) hTvL
   set R := centralizerSection S (Lv L v) (pCoreOf 2 (Lv L v)) with hRdef
   by_cases hJ : thompsonJ (Tv T v) ≤ Qv T V
   · obtain ⟨hS, -⟩ := (hD3 G T L V F v Kv S hC).2.2.2.1 hJ
@@ -249,12 +249,12 @@ theorem stmt12_6_13_three_of (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1)
     set D : Subgroup G := ⁅quasithinOmegaOneCenter R, Lv L v⁆ with hD
     have hLR := S126VK.le_normalizer_of_comm_le h1222 hH v hQR hRL
     have hLΩ : Lv L v ≤ Subgroup.normalizer (quasithinOmegaOneCenter R : Set G) :=
-      hLR.trans (S126VK.normalizer_le_normalizer_omega R)
+      hLR.trans (normalizer_le_normalizer_quasithinOmegaOneCenter R)
     have hLD : Lv L v ≤ Subgroup.normalizer (D : Set G) :=
-      MS93.le_normalizer_commutator_of hLΩ Subgroup.le_normalizer
+      le_normalizer_commutator_of hLΩ Subgroup.le_normalizer
     have hRD : R ≤ Subgroup.normalizer (D : Set G) :=
-      MS93.le_normalizer_commutator_of
-        (Subgroup.le_normalizer.trans (S126VK.normalizer_le_normalizer_omega R)) hRN
+      le_normalizer_commutator_of
+        (Subgroup.le_normalizer.trans (normalizer_le_normalizer_quasithinOmegaOneCenter R)) hRN
     obtain ⟨x, hxD, l, hl, hxl⟩ : ∃ x ∈ D, ∃ l ∈ Lv L v, l * x * l⁻¹ ≠ x := by
       by_contra hcon
       push Not at hcon

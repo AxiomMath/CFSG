@@ -8,13 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 open CFSG.QuasithinUnique.Setup.X1 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem ne_of_eqA_eq_false {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)}
-    (ht : Rep n t g) (hu : Rep n u h) (he : eqA n t u = false) : g ≠ h := by
-  intro hgh
-  have htrue : eqA n t u = true := (eqA_iff ht hu).2 hgh
-  rw [htrue] at he
-  exact Bool.false_ne_true he.symm
-
 theorem inv_of_conjInvCheck {n : ℕ} {t h x : PArr} {gt gh gx : Equiv.Perm (Fin n)}
     (ht : PRep n t gt) (hh : PRep n h gh) (hx : PRep n x gx)
     (hc : conjInvCheck n t h x = true) :

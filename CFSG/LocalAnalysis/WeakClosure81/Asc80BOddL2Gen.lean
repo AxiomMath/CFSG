@@ -5,6 +5,9 @@ import CFSG.GH74.GLS.IVK.Proofs2.Ivk6Red
 import CFSG.GH74.GLS.C3.Layer1.Th2BalL2Local
 import CFSG.GH74.Generic.BProg.B2.GenLocPsl2Full
 import CFSG.Dihedral.Glauberman.DicksonMaxNode
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,19 +18,6 @@ open CFSG.GH74.GLS CFSG.GH74.GLS.IVK Subgroup Equiv
 theorem isCoatom_map_iff {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (H : Subgroup X) :
     IsCoatom (H.map (φ : X →* Y)) ↔ IsCoatom H :=
   φ.mapSubgroup.isCoatom_iff H
-
-theorem map_centralizer_singleton {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) (u : X) :
-    (centralizer ({u} : Set X)).map (φ : X →* Y) = centralizer ({φ u} : Set Y) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change φ x * φ u = φ u * φ x
-    rw [← map_mul, ← map_mul, hx]
-  · intro hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    apply φ.injective
-    simpa using hy.eq
 
 theorem dihedral_central_eq {k : ℕ} (hk : 3 ≤ k) {a b : DihedralGroup k}
     (ha : a ∈ center (DihedralGroup k)) (hb : b ∈ center (DihedralGroup k))
@@ -86,19 +76,7 @@ theorem dihedral3_facts : (DihedralGroup.r 1 : DihedralGroup 3) ≠ 1 ∧
     ∀ a : DihedralGroup 3, a * a = 1 → a ≠ 1 →
       a * DihedralGroup.r 1 * a⁻¹ = (DihedralGroup.r 1)⁻¹ := by decide
 
-theorem conj_apply_eq {K : Type} [Group K] (φ : MulAut K) (u : K) :
-    MulAut.conj (φ u) = φ * MulAut.conj u * φ⁻¹ := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
-
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
-
-theorem exists_eps (hF : L2Field F) :
-    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ (Nat.card F : ℤ) ≡ ε [ZMOD 4] := by
-  obtain ⟨t, ht⟩ := hF.1
-  by_cases h : t % 2 = 0
-  · exact ⟨1, Or.inl rfl, by unfold Int.ModEq; omega⟩
-  · exact ⟨-1, Or.inr rfl, by unfold Int.ModEq; omega⟩
 
 theorem inner_type (hF : L2Field F) (e : K ≃* L2 F) {ε : ℤ} (hε1 : ε = 1 ∨ ε = -1)
     (hε : (Nat.card F : ℤ) ≡ ε [ZMOD 4]) {σ : MulAut K} (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1)
@@ -113,7 +91,7 @@ theorem inner_type (hF : L2Field F) (e : K ≃* L2 F) {ε : ℤ} (hε1 : ε = 1 
   have hu : orderOf u = 2 := orderOf_eq_prime hu2 hu1
   obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F - ε :=
     ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by have := hF.2; omega)⟩
-  have hfix := Proofs2.Lemma118.fixedSubgroup_conj u
+  have hfix := Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u
   obtain ⟨k, hk, hk2, ⟨eD⟩⟩ := (ivk_1_3a F hF K e ε hε1 hε d hd u hu).2.1
   have : NeZero k := ⟨by omega⟩
   refine ⟨u, hu, rfl, hfix, ?_⟩
@@ -181,7 +159,7 @@ theorem isCoatom_centralizer (hF : L2Field F) (e : K ≃* L2 F)
   have ht : orderOf (φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
   have hco := CFSG.GH74.Generic.BProg.B2.psl2_isCoatom_centralizer_involution hcard hp2
     (hcard ▸ h11) ht
-  rw [← map_centralizer_singleton φ u] at hco
+  rw [← inv_map_centralizer φ u] at hco
   exact (isCoatom_map_iff φ _).mp hco
 
 theorem field_type (hF : L2Field F) (e : K ≃* L2 F)
@@ -228,7 +206,7 @@ theorem field_type (hF : L2Field F) (e : K ≃* L2 F)
 theorem eq_of_centralizer_eq (hF : L2Field F) (e : K ≃* L2 F) (h7 : 7 ≤ Nat.card F)
     {u v : K} (hu : orderOf u = 2) (hv : orderOf v = 2)
     (h : centralizer ({u} : Set K) = centralizer ({v} : Set K)) : u = v := by
-  obtain ⟨ε, hε1, hε⟩ := exists_eps hF
+  obtain ⟨ε, hε1, hε⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hF
   obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F - ε :=
     ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by have := hF.2; omega)⟩
   obtain ⟨k, hk, hk2, ⟨eD⟩⟩ := (ivk_1_3a F hF K e ε hε1 hε d hd u hu).2.1
@@ -261,7 +239,7 @@ theorem eq_of_centralizer_eq (hF : L2Field F) (e : K ≃* L2 F) (h7 : 7 ≤ Nat.
 theorem card_fixed_le_of_mem_innDiag (hF : L2Field F) (e : K ≃* L2 F) {σ : MulAut K}
     (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) (hσD : σ ∈ innDiagSub e) :
     Nat.card ↥(fixedSubgroup K σ) ≤ Nat.card F + 1 := by
-  obtain ⟨ε, hε1, hε⟩ := exists_eps hF
+  obtain ⟨ε, hε1, hε⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hF
   by_cases hI : σ ∈ innAut K
   · obtain ⟨u, -, -, -, hc⟩ := inner_type hF e hε1 hε hσ2 hσ1 hI
     have : (Nat.card ↥(fixedSubgroup K σ) : ℤ) ≤ Nat.card F + 1 := by
@@ -326,7 +304,7 @@ theorem sup_eq_top_of_inner_inner (hF : L2Field F)
   · exact h
   · exfalso
     have hle : centralizer ({v} : Set K) ≤ centralizer ({u} : Set K) := h ▸ le_sup_right
-    obtain ⟨ε, hε1, hε⟩ := exists_eps hF
+    obtain ⟨ε, hε1, hε⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hF
     have hcu := (inner_type hF e hε1 hε (σ := MulAut.conj u)
       (by rw [← map_pow, ← hu, pow_orderOf_eq_one, map_one])
       (fun h1 => by
@@ -339,7 +317,7 @@ theorem sup_eq_top_of_inner_inner (hF : L2Field F)
         rw [this, orderOf_one] at hv; exact absurd hv (by norm_num)) ⟨v, rfl⟩)
     obtain ⟨u', -, hu'σ, hfu, hcu⟩ := hcu
     obtain ⟨v', -, hv'σ, hfv, hcv⟩ := hcv
-    rw [Proofs2.Lemma118.fixedSubgroup_conj] at hcu hcv
+    rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer] at hcu hcv
     have heq : centralizer ({v} : Set K) = centralizer ({u} : Set K) :=
       Subgroup.eq_of_le_of_card_ge hle (by
         have : (Nat.card ↥(centralizer ({u} : Set K)) : ℤ) =
@@ -356,13 +334,13 @@ theorem sup_eq_top_of_inner_diag (hF : L2Field F)
   · exact h
   · exfalso
     have hle : fixedSubgroup K β ≤ centralizer ({u} : Set K) := h ▸ le_sup_right
-    obtain ⟨ε, hε1, hε⟩ := exists_eps hF
+    obtain ⟨ε, hε1, hε⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hF
     obtain ⟨u', -, -, hfu, hcu⟩ := inner_type hF e hε1 hε (σ := MulAut.conj u)
       (by rw [← map_pow, ← hu, pow_orderOf_eq_one, map_one])
       (fun h1 => by
         have := conj_injective_of_L2 e (h1.trans (map_one _).symm)
         rw [this, orderOf_one] at hu; exact absurd hu (by norm_num)) ⟨u, rfl⟩
-    rw [Proofs2.Lemma118.fixedSubgroup_conj] at hcu
+    rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer] at hcu
     have hcβ := diag_type hF e hε1 hε hβ2 hβ1 hβD hβI
     obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hle
     have hm' : ((Nat.card F : ℤ) - ε) = (Nat.card F + ε) * m := by
@@ -425,7 +403,7 @@ theorem fix_sup_eq_top (hF : L2Field F) (e : K ≃* L2 F)
     ·
       have h711 : Nat.card F = 7 ∨ 11 ≤ Nat.card F := by
         obtain ⟨t, ht⟩ := hqodd; omega
-      obtain ⟨ε, hε1, hε⟩ := exists_eps hF
+      obtain ⟨ε, hε1, hε⟩ := C3.Layer1.PumpL2.exists_eps_of_l2Field hF
       by_cases hσI : σ ∈ innAut K
       · obtain ⟨u, hu, rfl, hfu, -⟩ := inner_type hF e hε1 hε hσ2 hσ1 hσI
         by_cases hτI : τ ∈ innAut K
@@ -530,7 +508,7 @@ theorem small7 (hF : L2Field F) (e : K ≃* L2 F)
     rw [ivk_1_2b F hF K e, h7]; norm_num
   have huB : u ∈ fixedSubgroup K β := by
     have h1 : MulAut.conj (β u) = MulAut.conj u := by
-      rw [conj_apply_eq, ← hc, mul_assoc, mul_inv_cancel, mul_one]
+      rw [StandardType.conj_apply_mulAut, ← hc, mul_assoc, mul_inv_cancel, mul_one]
     exact conj_injective_of_L2 e h1
   by_contra hX
   set X := centralizer ({u} : Set K) ⊔ fixedSubgroup K β with hXdef

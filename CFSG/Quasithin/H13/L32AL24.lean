@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A5Props
 public import CFSG.Quasithin.H13.L32AHStr
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,11 +17,6 @@ theorem sl24_order_three : ∀ A : SL(2, F4), A ^ 3 = 1 → A ≠ 1 → ∀ v : 
   decide +kernel
 
 theorem sl24_two_elt : ∀ A : SL(2, F4), A ^ 4 = 1 → A ^ 2 = 1 := by
-  decide +kernel
-
-theorem sl24_card_fix : ∀ A : SL(2, F4), A ^ 2 = 1 → A ≠ 1 →
-    (Finset.univ.filter fun v : Fin 2 → F4 => (A : Matrix (Fin 2) (Fin 2) F4).mulVec v = v).card =
-      4 := by
   decide +kernel
 
 theorem sl24_fix_comm : ∀ A : SL(2, F4), A ^ 2 = 1 → ∀ v : Fin 2 → F4,
@@ -44,7 +40,7 @@ variable [Finite G] {T L V : Subgroup G}
 
 theorem isElemAbelian_fsuU_of (h : Hyp147 G T L V) (hMod : StmtL32NModule) :
     IsElemAbelian 2 (fsuU T V) := by
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   have hV := (hMod G T L V h.hyp h.fsu).1
   refine ⟨fun x hx y hy => fsuU_comm h hx hy, fun x hx => ?_⟩
   induction hx using Subgroup.closure_induction with
@@ -86,7 +82,7 @@ theorem hz_le_normalizer_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) :
     hz T V ≤ Subgroup.normalizer (u0 T V : Set G) := by
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   have hHN : hz T V = Subgroup.normalizer (fsuV1 T V : Set G) :=
-    (normalizer_eq_centralizer_of_card_two hV1).symm
+    (CFSG.normalizer_eq_centralizer_of_card_two hV1).symm
   exact le_normalizer_centralizerMod hHN.le (hHN.le.trans (le_normalizer_conjClosure V _))
     (le_normalizer_oTwoUpper (hz T V))
 
@@ -103,7 +99,7 @@ theorem l1_le_kz (h : Hyp147 G T L V) (hMod : StmtL32NModule) :
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   rw [← lOne_eq_L₁Of]
   refine oTwoUpper_mono (inf_le_right.trans ?_)
-  rw [normalizer_eq_centralizer_of_card_two hV1]
+  rw [CFSG.normalizer_eq_centralizer_of_card_two hV1]
 
 omit [Finite G] in
 theorem l24_ker_iff {X Y : Subgroup G} {β : ↥X →* Multiplicative (Fin 2 → F4)}
@@ -159,14 +155,14 @@ theorem relIndex_sup_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm1
     intro x
     constructor
     · intro hx
-      rw [F7.isElemAbelian_comm hUe (hVU hv) (hU0U hx), mul_inv_cancel_right]
+      rw [StandardType.a8nr_comm_of_mem hUe (hVU hv) (hU0U hx), mul_inv_cancel_right]
       exact hx
     · intro hx
       have hxU : x ∈ fsuU T V := by
         have := mul_mem (mul_mem (inv_mem (hVU hv)) (hU0U hx)) (hVU hv)
         rwa [show v⁻¹ * (v * x * v⁻¹) * v = x by group] at this
-      rwa [F7.isElemAbelian_comm hUe (hVU hv) hxU, mul_inv_cancel_right] at hx
-  have h1 := L32NSet14.card_sup_mul_card_inf hVN
+      rwa [StandardType.a8nr_comm_of_mem hUe (hVU hv) hxU, mul_inv_cancel_right] at hx
+  have h1 := TJ1.card_sup_mul_card_inf hVN
   rw [inf_u0_eq h hMod h63 hF, hV8, hV1] at h1
   have hpos : 0 < Nat.card ↥(u0 T V) := Nat.card_pos
   have h4 : (u0 T V).relIndex (V ⊔ u0 T V) = 4 := by
@@ -198,7 +194,7 @@ theorem commutator_le_sup_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
     (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) :
     ⁅fsuU T V, pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)⁆ ≤ V ⊔ u0 T V := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -239,7 +235,7 @@ theorem commutator_le_sup_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
       ((π k : SL(2, F4)) : Matrix (Fin 2) (Fin 2) F4).mulVec (Multiplicative.toAdd y) =
         Multiplicative.toAdd y
     have hFc : F.card = 4 := by
-      have := sl24_card_fix (π k) hk2 hk1
+      have := L14333.sl2_card_fix_of_sq (π k) hk2 hk1
       rw [← this]
       exact Finset.card_bij (fun y _ => Multiplicative.toAdd y)
         (fun y hy => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hy).2⟩)
@@ -293,7 +289,7 @@ theorem commutator_le_sup_u0 (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
   have hkc : k * (q * u⁻¹ * q⁻¹ * u) = (q * u⁻¹ * q⁻¹ * u) * k :=
     (Subgroup.mem_centralizer_iff.mp (oTwoUpper_le _ hk) _ hc).symm
   have hcomm : ∀ {x y : G}, x ∈ fsuU T V → y ∈ fsuU T V → x * y = y * x :=
-    fun hx hy => F7.isElemAbelian_comm hUe hx hy
+    fun hx hy => StandardType.a8nr_comm_of_mem hUe hx hy
   have e : ⁅u, k * q⁆ = (q * u⁻¹ * q⁻¹ * u) * (u * (k * u * k⁻¹)⁻¹) := by
     calc ⁅u, k * q⁆ = u * (k * (q * u⁻¹ * q⁻¹ * u)) * u⁻¹ * k⁻¹ := by
           simp only [commutatorElement_def]
@@ -345,7 +341,7 @@ theorem mem_sup_u0_of_comm (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : T
   obtain ⟨-, -, hLTV, -, -⟩ := hMod G T L V h.hyp h.fsu
   have hUe := isElemAbelian_fsuU_of h hMod
   have hcomm : ∀ {a b : G}, a ∈ fsuU T V → b ∈ fsuU T V → a * b = b * a :=
-    fun ha hb => F7.isElemAbelian_comm hUe ha hb
+    fun ha hb => StandardType.a8nr_comm_of_mem hUe ha hb
   have hsq : ∀ {a : G}, a ∈ fsuU T V → a * a = 1 := fun ha => by
     rw [← pow_two]
     exact F7.isElemAbelian_pow_eq_one hUe ha
@@ -357,10 +353,10 @@ theorem mem_sup_u0_of_comm (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : T
   have hxV : x ∈ Subgroup.normalizer (V : Set G) :=
     hLTV (Subgroup.mem_sup_left ((L32NSet14.Setting.L1_le.trans inf_le_left) hxL))
   have hxN : x ∈ Subgroup.normalizer ((V ⊔ u0 T V : Subgroup G) : Set G) := by
-    rw [← conjSub_eq_self_iff, conjSub, Subgroup.map_sup]
-    rw [show V.map (MulAut.conj x).toMonoidHom = V from conjSub_eq_self_iff.mpr hxV,
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub, Subgroup.map_sup]
+    rw [show V.map (MulAut.conj x).toMonoidHom = V from ASVolI.burnsideF437_conjSub_eq_iff.mpr hxV,
       show (u0 T V).map (MulAut.conj x).toMonoidHom = u0 T V from
-        conjSub_eq_self_iff.mpr (hz_le_normalizer_u0 h hMod hxH)]
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_u0 h hMod hxH)]
   have hπ3 : π ⟨x, hxK⟩ ^ 3 = 1 := by
     rw [← map_pow]
     have : (⟨x, hxK⟩ : ↥(kz T V)) ^ 3 = 1 := Subtype.ext (by simpa using hx3)

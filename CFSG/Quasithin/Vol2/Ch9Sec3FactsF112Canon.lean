@@ -11,8 +11,6 @@ public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2Cent
 public import CFSG.Sporadic.Schreier.J4SFrattini
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

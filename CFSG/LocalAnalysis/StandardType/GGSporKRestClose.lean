@@ -48,12 +48,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4RRepBa
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import Certificates.Certificate16005
@@ -70,8 +67,6 @@ public import Certificates.Certificate3179
 public import Certificates.Certificate6104
 public import Certificates.Certificate6105
 public import Certificates.Certificate6106
-public import Certificates.Certificate6108
-public import Certificates.Certificate6109
 public import Certificates.Certificate7000
 public import Certificates.Certificate7001
 public import Certificates.Certificate7002
@@ -84,6 +79,11 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.Sporadic.Recognition.LyonsAS44McLInputs
+public import CFSG.Sporadic.Recognition.LyonsLocalMcLInputs
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 

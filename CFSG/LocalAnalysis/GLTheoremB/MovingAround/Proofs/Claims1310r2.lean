@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310r
 public import CFSG.LocalAnalysis.StandardType.SpTwoThreeFixedPoints
 public import CFSG.HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.Holds
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Shared.RankThree.PartTwo.KFacts.AutPSp
 
 public section
 
@@ -113,8 +119,8 @@ end SpModule
 
 section LiftBot
 
-open CFSG.HardMathSupport.Dickson.I271 (actPre autImage actHom mem_actPre actHom_mk
-  coe_normalizerMonoidHom actPre_le_left eq_top_of_sup_center_eq_top pRank_actPre)
+open CFSG.HardMathSupport.Dickson.I271 (actPre autImage actHom mem_actPre actHom_mk actPre_le_left
+  eq_top_of_sup_center_eq_top pRank_actPre)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns (gammaPrimeIn)
 
 variable {X : Type} [Group X] [Finite X]
@@ -144,7 +150,7 @@ theorem le_gammaPrime_of_fixed_bot {k : ℕ} {B K : Subgroup X} (hperf : commuta
         have h2 := QuotientGroup.eq.1 h1
         rw [hZ, Subgroup.mem_bot] at h2
         exact inv_mul_eq_one.1 h2
-      have h4 : (k'' : X) = q * (k' : X) * q⁻¹ := coe_normalizerMonoidHom K ⟨q, hqN⟩ k'
+      have h4 : (k'' : X) = q * (k' : X) * q⁻¹ := actN_mk_coe K ⟨q, hqN⟩ k'
       have h5 : q * (k' : X) * q⁻¹ = (k' : X) := by rw [← h4, h3]
       calc q * (k' : X) = q * (k' : X) * q⁻¹ * q := by group
         _ = (k' : X) * q := by rw [h5]
@@ -231,7 +237,7 @@ theorem le_M_of_sp (hGA : GriessMultipliersAllModels) {m p : ℕ} {B M E A D T R
     have hZp : IsPGroup 3 ↥(Subgroup.center ↥(barX 3 (Cg u) Kc)) :=
       Inputs245b.isPGroup_center_of_component hp (glaPPrimeCore_quotient_eq_bot hp) hKt
     have hc := CFSG.LieType.SeitzGeneration.QuasiHigh.coverIndex_of_dvd_card_center hGA hp
-      (by norm_num) hKt.2.2 i eZ hpi3 (InputsSeitz6.dvd_card_of_isPGroup hZp hZ)
+      (by norm_num) hKt.2.2 i eZ hpi3 (dvd_card_of_isPGroup hZp hZ)
     rw [hi] at hc
     exact hc
   set Aim := autImage (barX 3 (Cg u) B) (barX 3 (Cg u) Kc) with hAim
@@ -360,16 +366,6 @@ theorem heisC_YXX (hκ : κ ^ 2 + κ + 1 = 0) (hXY : X * Y = κ • (Y * X)) :
     _ = κ ^ 2 • (X * (κ ^ 2 • (X * Y))) := by rw [hYX]
     _ = (κ ^ 2 * κ ^ 2) • (X * X * Y) := by rw [mul_smul_comm, smul_smul, mul_assoc]
     _ = κ • (X * X * Y) := by rw [e1]
-
-theorem heisC_XiY (hκ : κ ^ 2 + κ + 1 = 0) (hXY : X * Y = κ • (Y * X)) (hXXi : X * Xi = 1)
-    (hXiX : Xi * X = 1) : Xi * Y = κ ^ 2 • (Y * Xi) := by
-  have hYX := heisC_YX hκ hXY
-  calc Xi * Y = Xi * (Y * X) * Xi := by rw [mul_assoc, mul_assoc, hXXi, mul_one]
-    _ = Xi * (κ ^ 2 • (X * Y)) * Xi := by rw [hYX]
-    _ = κ ^ 2 • (Xi * X * (Y * Xi)) := by
-        rw [mul_smul_comm, smul_mul_assoc]
-        simp only [mul_assoc]
-    _ = κ ^ 2 • (Y * Xi) := by rw [hXiX, one_mul]
 
 theorem heisC_kappa_ne (h2 : (2 : K) = 0) (hκ : κ ^ 2 + κ + 1 = 0) : κ ≠ 1 ∧ κ ^ 2 ≠ 1 := by
   constructor
@@ -502,13 +498,13 @@ include hκ hXY hXXi hXiX in
 theorem heisC_MY : X * N * Xi * Y = κ ^ 2 • (X * N * Y * Xi) := by
   calc X * N * Xi * Y = X * N * (Xi * Y) := by simp only [mul_assoc]
     _ = κ ^ 2 • (X * N * Y * Xi) := by
-        rw [heisC_XiY hκ hXY hXXi hXiX, mul_smul_comm]
+        rw [HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.inv_mul_of_comm hκ hXY hXXi hXiX, mul_smul_comm]
         simp only [mul_assoc]
 
 include hκ hXY hXXi hXiX in
 theorem heisC_XiXiY : Xi * Xi * Y = κ • (Y * (Xi * Xi)) := by
   have h3 := cube_eq_one_of_sq_add hκ
-  have hXiY := heisC_XiY hκ hXY hXXi hXiX
+  have hXiY := HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.inv_mul_of_comm hκ hXY hXXi hXiX
   have e1 : κ ^ 2 * κ ^ 2 = κ := by
     calc κ ^ 2 * κ ^ 2 = κ ^ 3 * κ := by ring
       _ = κ := by rw [h3, one_mul]
@@ -543,7 +539,7 @@ theorem heisInvC_ne_smul (hN0 : N ≠ 0) (d : K) : heisInvC X Xi N ≠ d • 1 :
   intro hd
   have h3 := cube_eq_one_of_sq_add hκ
   have hYX := heisC_YX hκ hXY
-  have hXiY := heisC_XiY hκ hXY hXXi hXiX
+  have hXiY := HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof.inv_mul_of_comm hκ hXY hXXi hXiX
   set π : R := Y * Y + Y + 1 with hπ
   have hNπ : N * π = N := by
     have hNN' : N + N = 0 := by rw [← two_smul K N, h2, zero_smul]
@@ -826,7 +822,7 @@ theorem exists_swap_involution_ij [CharP K 2] (W : GL (Fin n) K)
   set s : GL (Fin n) K := CFSG.RankThree.Classical.unitaryPermGL (Equiv.swap i₀ i₁) with hsdef
   have hmap : ((Equiv.swap i₀ i₁).permMatrix K).map h.bar = (Equiv.swap i₀ i₁).permMatrix K :=
     Matrix.ext fun a b => by
-      rw [Matrix.map_apply, CFSG.RankThree.Classical.permMatrix_apply']
+      rw [Matrix.map_apply, permMatrix_apply]
       split_ifs <;> simp
   have hs : s ∈ gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
     refine mem_gramSU.2 ⟨?_, ?_⟩
@@ -849,7 +845,7 @@ theorem exists_swap_involution_ij [CharP K 2] (W : GL (Fin n) K)
       rw [e1, hc, (commute_scalar c W⁻¹).eq, mul_assoc, inv_mul_cancel, mul_one]
     have e2 := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) i₁ i₀) hsc
     simp only [hsdef, CFSG.RankThree.Classical.coe_unitaryPermGL,
-      CFSG.RankThree.Classical.permMatrix_apply', Equiv.swap_apply_right, ite_true,
+      permMatrix_apply, Equiv.swap_apply_right, ite_true,
       GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_ne _ h01.symm] at e2
     exact one_ne_zero e2
   · intro e hD hd
@@ -892,7 +888,7 @@ theorem exists_centralized_involution_three [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) 
     obtain ⟨c, hc⟩ := hcomm x hxP y hyP
     have hc' : (x : Matrix (Fin n) (Fin n) K) * y =
         (c : K) • ((y : Matrix (Fin n) (Fin n) K) * x) := by
-      rw [← Units.val_mul, hc, coe_scalar_mul, Units.val_mul]
+      rw [← Units.val_mul, hc, val_scalar_mul_eq_smul, Units.val_mul]
     have hc1 : (c : K) ≠ 1 := by
       intro h1
       apply hxy
@@ -929,9 +925,9 @@ theorem exists_centralized_involution_three [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) 
       exact cube_mul_of_comm hn1 hc (hcube g' hg')
     let ψ : ↥P →* Kˣ :=
       { toFun := fun g => (hcs g).choose
-        map_one' := scalar_injective hn1 (by
+        map_one' := l937z_suu_scalar_units_injective hn1 (by
           rw [← (hcs 1).choose_spec, Subgroup.coe_one, one_pow, map_one])
-        map_mul' := fun g g' => scalar_injective hn1 (by
+        map_mul' := fun g g' => l937z_suu_scalar_units_injective hn1 (by
           rw [map_mul, ← (hcs g).choose_spec, ← (hcs g').choose_spec, ← (hcs (g * g')).choose_spec,
             Subgroup.coe_mul, hmul3 g g.2 g' g'.2]) }
     have hψ : ∀ g : ↥P, (g : GL (Fin n) K) ^ 3 = GeneralLinearGroup.scalar (Fin n) (ψ g) :=
@@ -998,7 +994,7 @@ theorem exists_centralized_involution_three [CharP K 2] (hq3 : 3 ∣ p ^ f + 1) 
         simp only [mul_assoc]
       have hDg : D g = (d : K) • ((W⁻¹ * a * W : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
         simp only [hDdef]
-        rw [hconjga, coe_scalar_mul]
+        rw [hconjga, val_scalar_mul_eq_smul]
       rw [hDg]
       exact hDa.smul _
     have hDmul : ∀ g g' : ↥P, D (g * g') = D g * D g' := fun g g' => by
@@ -1156,7 +1152,7 @@ theorem star3Concl_of_le_primeFormD (h : UnitaryFieldData p f K) [CharP K 2] (hq
     congrArg Subtype.val (hD.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hZ : ∀ z : Kˣ, h.norm (z : K) = 1 → GeneralLinearGroup.scalar (Fin n) z ∈ P := by
     intro z hz
-    have hzU := scalar_mem_primeFormUnitary h (n := n) hz
+    have hzU := UnitaryHigher.scalar_mem_primeFormUnitary_one h (n := n) hz
     refine (hmemP ⟨_, hzU⟩).2 ?_
     rw [hcdef, CFSG.RankThree.Classical.primeFormConjHom_scalar h n z hzU]
     exact one_mem D
@@ -1660,7 +1656,7 @@ end PGU3
 
 section U38
 
-open CFSG.HardMathSupport.Dickson.I271 (autImage actHom mem_autImage actHom_mk coe_normalizerMonoidHom)
+open CFSG.HardMathSupport.Dickson.I271 (autImage actHom mem_autImage actHom_mk)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns (gammaPrimeIn fixedSubgroup)
 open CFSG.HardMathSupport.Solomon.LocalBalance (IsFieldAutThree IsThreeType)
 open CFSG.RankThree.PartTwo.KFacts (centerDescend psuField psuPrimeFormEquiv congr_psuField)
@@ -1824,7 +1820,7 @@ theorem le_gammaPrime_of_u38 {X : Type} [Group X] [Finite X] {B K : Subgroup X}
       rw [actHom_mk, MulAut.one_apply]
       congr 1
       apply Subtype.ext
-      rw [coe_normalizerMonoidHom]
+      rw [actN_mk_coe]
       have hzk : z ^ k ∈ Subgroup.centralizer (K : Set X) := zpow_mem hzK k
       have hc : (w : X) * z ^ k = z ^ k * (w : X) := Subgroup.mem_centralizer_iff.1 hzk w w.2
       rw [← hc, mul_inv_cancel_right]
@@ -1900,7 +1896,7 @@ theorem le_gammaPrime_of_u38 {X : Type} [Group X] [Finite X] {B K : Subgroup X}
           rw [hx]
           have h1 := hk e₀ he₀E
           have h2 : ((ρ e₀ k : ↥K) : X) = (e₀ : X) * k * (e₀ : X)⁻¹ :=
-            coe_normalizerMonoidHom K (Subgroup.inclusion hB₀N e₀) k
+            actN_mk_coe K (Subgroup.inclusion hB₀N e₀) k
           rw [h1] at h2
           calc (e₀ : X) * k = ((e₀ : X) * k * (e₀ : X)⁻¹) * e₀ := by group
             _ = k * e₀ := by rw [← h2]

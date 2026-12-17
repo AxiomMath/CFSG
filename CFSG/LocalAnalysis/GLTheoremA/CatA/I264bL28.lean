@@ -9,6 +9,7 @@ public import CFSG.GH74.KGroups.L28
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Adapters.LinearCatalogStated
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bInner
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -34,7 +35,7 @@ theorem statedClassicalModel_of_fL28 {S : Type} [Group S] (h : catalogIs S fL28)
       rcases r with _ | _ | r
       · exact hi.elim
       · have hq : q.card = 8 := hi
-        obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+        obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
           (hq.trans (by norm_num))
         have hm := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
         rw [h1, h2] at hm

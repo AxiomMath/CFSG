@@ -70,7 +70,7 @@ theorem ncard_join {P : Type u} [Finite P] (G : ProjectiveSpace P) {s : ℕ}
       finsum_mem_congr rfl fun q hq => hdiff q hq
     rw [h1, finsum_mem_eq_finite_toFinset_sum _ (Set.toFinite S), Finset.sum_const,
       ← Set.ncard_eq_toFinset_card S (Set.toFinite S)]
-    simp [smul_eq_mul, mul_comm]
+    simp [mul_comm]
   rw [hjoin, Set.ncard_insert_of_notMem hpU, hcount, hsum]
 
 private noncomputable def joinStep (G : ProjectiveSpace P) (S : Set P) : Set P := by

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixLinearModelMono
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.UnitaryModel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -19,43 +21,6 @@ open CFSG.ClassicalGroups.UnitaryFlag (unitarySU mem_unitarySU_iff)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 
 variable {F : Type} [Field F] [Finite F] {N : ℕ}
-
-omit [Finite F] in
-private theorem ggQ2s08rN_pow_three_eq_one (hF : Nat.card F = 4) (c : Fˣ) : c ^ 3 = 1 := by
-  have hcard : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have h := pow_card_eq_one' (G := Fˣ) (x := c)
-  rwa [hcard] at h
-
-omit [Finite F] in
-private theorem ggQ2s08rN_det_diagHom_units {n : ℕ} (d : Fin n → Fˣ) :
-    Matrix.GeneralLinearGroup.det (diagHom n d) = ∏ i, d i := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Units.coe_prod, det_diagHom]
-
-omit [Finite F] in
-private theorem ggQ2s08rN_diagHom_const (c : Fˣ) :
-    diagHom N (fun _ => c) = Matrix.GeneralLinearGroup.scalar (Fin N) c := by
-  apply Units.ext
-  rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-
-private theorem ggQ2s08rN_exists_omega (hF : Nat.card F = 4) :
-    ∃ ω : Fˣ, ω ≠ 1 ∧ ω ^ 3 = 1 ∧ ω ≠ ω⁻¹ := by
-  have hcard : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have : Nontrivial Fˣ :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; norm_num)
-  obtain ⟨ω, hω1⟩ := exists_ne (1 : Fˣ)
-  refine ⟨ω, hω1, ggQ2s08rN_pow_three_eq_one hF ω, ?_⟩
-  intro he
-  have h2 : ω ^ 2 = 1 := by
-    rw [pow_two]
-    calc ω * ω = ω⁻¹ * ω := congrArg (fun x : Fˣ => x * ω) he
-      _ = 1 := inv_mul_cancel ω
-  have h3 : ω ^ 3 = 1 := ggQ2s08rN_pow_three_eq_one hF ω
-  have h1 : ω = 1 := by
-    have h := (pow_gcd_eq_one (m := 3) (n := 2)).mpr ⟨h3, h2⟩
-    have hg : Nat.gcd 3 2 = 1 := by norm_num
-    rwa [hg, pow_one] at h
-  exact hω1 h1
 
 omit [Finite F] in
 private theorem ggQ2s08rN_prod_eq_one_of_conj {A : GL (Fin N) F} {t t' : Fin N → Fˣ}
@@ -90,7 +55,7 @@ theorem ggQ2s08rN_diagHom_mem_iff (hF : Nat.card F = 4) (t : Fin N → Fˣ) :
   · intro hprod
     have hnorm : ∀ k, (t k : F) ^ (2 ^ 1 + 1) = 1 := fun k => by
       rw [show 2 ^ 1 + 1 = 3 by norm_num, ← Units.val_pow_eq_pow_val,
-        ggQ2s08rN_pow_three_eq_one hF (t k), Units.val_one]
+        unit_pow_three hF (t k), Units.val_one]
     have hdet : (diagHom N t : Matrix (Fin N) (Fin N) F).det = 1 := by
       rw [det_diagHom, ← Units.coe_prod, hprod, Units.val_one]
     exact (mem_unitarySU_iff hunit).mpr ⟨hdet, diagHom_unitary hunit hnorm⟩

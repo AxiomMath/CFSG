@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -75,13 +78,6 @@ end CenterBot
 
 section Component
 
-theorem isComponentOf_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {J H : Subgroup X} (h : IsComponentOf J H) :
-    IsComponentOf (J.map e.toMonoidHom) (H.map e.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono h.1, IsSubnormal.map e.toMonoidHom h.2.1, ?_⟩
-  exact Assembly.IsQuasisimple.of_mulEquiv
-    (Subgroup.equivMapOfInjective J e.toMonoidHom e.injective).symm h.2.2
-
 end Component
 
 section Marking
@@ -95,7 +91,7 @@ theorem largeEvenMarking_D4_of_mulEquiv {X : Type} [Group X] (hX : commutator X 
     LargeEvenMarking X P := by
   have : IsSimpleGroup (D4Recipe K) := hs
   have hZ : Subgroup.center X = ⊥ :=
-    center_eq_bot_of_mulEquiv f (center_eq_bot_of_simple_nonabelian hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv f (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna)
   refine ⟨hX, ⟨.D, 4, n⟩, ⟨hn, by norm_num⟩, ?_⟩
   change LargeEvenRecipeOmegaPlus 4 (2 ^ n)
     (fun R _ I F => IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧

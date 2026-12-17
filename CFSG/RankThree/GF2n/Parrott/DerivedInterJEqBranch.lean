@@ -16,35 +16,6 @@ variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal]
 variable (D : QuotientData (z := z) hN)
 
-theorem P_H_conjV_fixes_Fsub (h : Tim79a.ParrottHyp z)
-    (hJ0 : (J0sub (z := z) (D := D)).Normal) {hH : ↥(H z)} (hhH : hH ∈ P_H (z := z) D)
-    {v : QuotientV.V z} (hv : v ∈ Fsub (z := z) (sigma1Nine (z := z) D)) :
-    conjV h hH v = v := by
-  have hq : qH (z := z) (D := D) hH ∈
-      QP45.originalSubgroup.subgroupOf QA45.originalSubgroup :=
-    (mem_P_H_iff (z := z) (D := D) hH).mp hhH
-  let a : QP45.originalSubgroup :=
-    ⟨qH (z := z) (D := D) hH, Subgroup.mem_subgroupOf.mp hq⟩
-  have hact : actFsub (z := z) (D := D) h hJ0
-      (QuotientGroup.mk' ((J z).subgroupOf (H z)) hH) = 1 := by
-    have h1 : actQFsub (z := z) (D := D) h hJ0 a = 1 := by
-      rw [actQFsub_eq_one (z := z) (D := D) h hJ0]
-      rfl
-    have h2 : (D.toQA45 (z := z) (hN := hN)).symm
-        (Subgroup.inclusion QP45_le_QA45 a) =
-        QuotientGroup.mk' ((J z).subgroupOf (H z)) hH := by
-      have h3 : Subgroup.inclusion QP45_le_QA45 a = qH (z := z) (D := D) hH := rfl
-      rw [h3, toQA45_symm_qH]
-    simpa [actQFsub, h2] using h1
-  have happ : actionA h (QuotientGroup.mk' ((J z).subgroupOf (H z)) hH) v = v := by
-    have hfix : actFsub (z := z) (D := D) h hJ0
-        (QuotientGroup.mk' ((J z).subgroupOf (H z)) hH) ⟨v, hv⟩ = ⟨v, hv⟩ := by
-      rw [hact]
-      rfl
-    exact congrArg Subtype.val hfix
-  rw [← actionA_mk (z := z) h hH]
-  exact happ
-
 theorem P_H_commutator_CJ_le_center (h : Tim79a.ParrottHyp z)
     (hJ0 : (J0sub (z := z) (D := D)).Normal) :
     ⁅(P_H (z := z) D).map (H z).subtype, CJ z (sigma1Nine (z := z) D : G)⁆ ≤ centerIn (J z) := by

@@ -8,8 +8,8 @@ public import CFSG.OddTranspositions.PartThree.Twelve.Four
 public import CFSG.OddTranspositions.PartThree.Nine.Setup
 public import CFSG.OddTranspositions.PartFour.LinePolar
 public import CFSG.OddTranspositions.PartFour.Fourteen.RootBlockFive
-public import CFSG.Mathlib.GroupTheory.ClosureSubgroupOf
 import CFSG.OddTranspositions.PartThree.CommSetConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,14 +66,6 @@ theorem perpMem_inter_perpMem_eq_commSet_inter {x y : G} (h : ¬ Commute x y) :
     exact ⟨⟨hzx.1, hzx.2.1⟩, ⟨hzy.1, hzy.2.1⟩⟩
 
 omit [Finite G] in
-theorem self_mem_lineMem_left {d w : G} (hd : d ∈ D) : d ∈ lineMem D d w :=
-  mem_lineMem.mpr ⟨hd, fun _ hz => hz.1⟩
-
-omit [Finite G] in
-theorem self_mem_lineMem_right {d w : G} (hw : w ∈ D) : w ∈ lineMem D d w :=
-  mem_lineMem.mpr ⟨hw, fun _ hz => hz.2⟩
-
-omit [Finite G] in
 theorem fiveLines_apply (hfl : FiveLines D) {v d w : G}
     (hvD : v ∈ D) (hdD : d ∈ D) (hwD : w ∈ D)
     (hvd : v ∈ commSet D d) (hvw : v ∈ commSet D w) (hwd : ¬ Commute d w) :
@@ -91,7 +83,7 @@ theorem perpMem_inter_eq_of_lineMem {d w x : G} (hwD : w ∈ D) (_hwd : ¬ Commu
     perpMem D d ∩ perpMem D x = perpMem D d ∩ perpMem D w := by
   have hxwSub : perpMem D d ∩ perpMem D w ⊆ perpMem D x := hxE.2
   have hxwMem : perpMem D d ∩ perpMem D x ⊆ perpMem D w := by
-    have hwmem : w ∈ lineMem D d x := by rw [hxline]; exact self_mem_lineMem_right hwD
+    have hwmem : w ∈ lineMem D d x := by rw [hxline]; exact right_mem_lineMem hwD
     exact hwmem.2
   exact Set.Subset.antisymm (fun z hz => ⟨hz.1, hxwMem hz⟩) (fun z hz => ⟨hz.1, hxwSub hz⟩)
 
@@ -253,11 +245,11 @@ theorem map_hypLineGroup_eq_fiveReflectionsFixing (hC : HypothesisC D)
       intro hyw
       have hyw' : (y : G) = w := hyw
       exact hwd (hyw' ▸ hd.2.1).symm
-  rw [Subgroup.closure_subgroupOf (H := Halpha D hC.alpha)
+  rw [closure_subgroupOf (H := Halpha D hC.alpha)
         (S := commSet D hC.d ∩ commSet D w)
         (fun x hx => hLH (Subgroup.subset_closure hx)),
       MonoidHom.map_closure, hgen,
-    Subgroup.closure_subgroupOf (fiveReflectionsFixing_subset_fiveReflectionGroup ε π z)]
+    closure_subgroupOf (fiveReflectionsFixing_subset_fiveReflectionGroup ε π z)]
   rfl
 
 omit [Finite G] in
@@ -398,7 +390,7 @@ theorem relIndex_centralizer_bound (hC : HypothesisC D) {w : G}
       (Halpha D hC.alpha ⊓ Subgroup.centralizer ({w} : Set G)).relIndex
         (Halpha D hC.alpha ⊓ Subgroup.normalizer (hypLineGroup D hC.d w : Set G)) := by
   classical
-  have hEd : hC.d ∈ lineMem D hC.d w := self_mem_lineMem_left hC.hd
+  have hEd : hC.d ∈ lineMem D hC.d w := self_mem_lineMem hC.hd
   let K := Halpha D hC.alpha ⊓ Subgroup.centralizer ({w} : Set G)
   let N := Halpha D hC.alpha ⊓ Subgroup.normalizer (hypLineGroup D hC.d w : Set G)
   let E := lineMem D hC.d w

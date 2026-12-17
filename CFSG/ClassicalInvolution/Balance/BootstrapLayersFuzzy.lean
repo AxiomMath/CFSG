@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.FuzzyAdjAxis
 public import CFSG.ClassicalInvolution.LBalance.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,7 +40,7 @@ theorem sq (h : IsSectionMember p f Y K z) : z * z = 1 := by
   exact pow_orderOf_eq_one z
 
 theorem central (h : IsSectionMember p f Y K z) {k : G} (hk : k ∈ K) : k * z = z * k :=
-  Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hk).1
+  Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hk).1
 
 theorem isCentralInvolution (h : IsSectionMember p f Y K z) : IsCentralInvolution K z where
   mem := h.mem
@@ -52,7 +57,7 @@ theorem restrict (h : IsSectionMember p f Y K z) {H : Subgroup G} (hHY : H ≤ Y
   { h with
     le := hKH
     subnormal := by
-      have h1 := isSubnormal_inf h.subnormal H
+      have h1 := IsSubnormal.inf h.subnormal H
       rwa [inf_eq_left.mpr hKH, inf_assoc, inf_eq_right.mpr hHY] at h1 }
 
 theorem conj (h : IsSectionMember p f Y K z) {n : G} (hn : n ∈ Y) :
@@ -100,7 +105,7 @@ theorem toIn (h : IsSectionMember p f Y K z) : IsClassicalMemberIn p f Y K z := 
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h.subnormal Y
+    exact LBalance.subnormal_subgroupOf h.subnormal Y
   · obtain ⟨e'⟩ := h.nonempty_equiv
     have hO : (classicalInvolutionOddCore (K.subgroupOf Y)).map e.toMonoidHom =
         classicalInvolutionOddCore K :=
@@ -449,11 +454,6 @@ section BProperty
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem modOdd_mono {b : G} {K K' : Subgroup G} (h : K ≤ K') : modOdd b K ≤ modOdd b K' := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, h hx, rfl⟩
-
 theorem hB_of_lieDecomposition {Φ : Set (Subgroup G)} {b : G}
     (D : LieDecomposition (memberImages Φ b) (memberJoin Φ b)) [(memberJoin Φ b).Normal]
     {L₁ : Subgroup G} (hL₁ : L₁ ∈ centMembers Φ b) {L₀ : Subgroup G} (hL₀₁ : L₀ ≤ L₁)
@@ -497,7 +497,7 @@ theorem hB_of_lieDecomposition {Φ : Set (Subgroup G)} {b : G}
         exact (oddQuotMk_centralizes_of_commutator_mem hL₁.2 htC hq hact q hq').symm
       have hRQ : CFSG.Open.IsQuasisimple
           ↥(D.Q i ⊓ Subgroup.centralizer ({t'} : Set (OddQuot b))) :=
-        Components.quasisimple_of_equiv
+        Open.IsQuasisimple.of_mulEquiv
           (MulEquiv.subgroupCongr (inf_eq_left.mpr hcent)) (D.quasisimple i)
       exact isQuasisimple_of_isTwoComponent_of_isQuasisimple hRQ hM₁
     · have hnorm : t' ∈ Subgroup.normalizer ((D.Q i : Subgroup (OddQuot b)) : Set (OddQuot b)) :=
@@ -505,7 +505,7 @@ theorem hB_of_lieDecomposition {Φ : Set (Subgroup G)} {b : G}
           (map_conj_eq_of_centralizes hQ hi hperf hne ht'L)
       exact involutionCentralizerB_of_isOddLieComponent (D.quasisimple i) hlie t' ht'1 ht'2
         hnorm M₁ hM₁
-  have hW := imageModOddCore_centralizer htC (isPGroup_zpowers_of_mul_self_eq_one ht2)
+  have hW := imageModOddCore_centralizer htC (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ht2)
   exact isQuasisimple_or_commutator_eq_bot_of_centralizes l2PrimeBalance
     (OddCore.quotient_corefree _) hQ hi hperf hne ht'2 ht'L hQB hW M hM
 
@@ -607,9 +607,9 @@ structure FuzzyTriangle (p f : ℕ) [Fact p.Prime] {G : Type} [Group G] (J₁ J�
 theorem FuzzyTriangle.toAxisTriangle {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z₃ : G}
     (hT : FuzzyTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃ := by
   obtain ⟨hcomm, -, hA₁, hA₂, hA₃⟩ := triangleAxis_data
-    (isCentralInvolution_of_isClassicalMember hT.cls₁)
-    (isCentralInvolution_of_isClassicalMember hT.cls₂)
-    (isCentralInvolution_of_isClassicalMember hT.cls₃) hT.e₁₂ hT.e₁₃ hT.e₂₃
+    (IsClassicalMember.isCentralInvolution hT.cls₁)
+    (IsClassicalMember.isCentralInvolution hT.cls₂)
+    (IsClassicalMember.isCentralInvolution hT.cls₃) hT.e₁₂ hT.e₁₃ hT.e₂₃
   have hz₁ : z₁ ∈ triangleAxis z₁ z₂ z₃ := Subgroup.subset_closure (by simp)
   have hz₂ : z₂ ∈ triangleAxis z₁ z₂ z₃ := Subgroup.subset_closure (by simp)
   have hz₃ : z₃ ∈ triangleAxis z₁ z₂ z₃ := Subgroup.subset_closure (by simp)
@@ -625,9 +625,9 @@ theorem axis_data (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) :
     (∀ a ∈ triangleAxis z₁ z₂ z₃, a * a = 1) ∧
     triangleAxis z₁ z₂ z₃ ≤ trivialOnQuot J₁ ∧ triangleAxis z₁ z₂ z₃ ≤ trivialOnQuot J₂ ∧
     triangleAxis z₁ z₂ z₃ ≤ trivialOnQuot J₃ := by
-  have c₁ := isCentralInvolution_of_isClassicalMember hT.cls₁
-  have c₂ := isCentralInvolution_of_isClassicalMember hT.cls₂
-  have c₃ := isCentralInvolution_of_isClassicalMember hT.cls₃
+  have c₁ := IsClassicalMember.isCentralInvolution hT.cls₁
+  have c₂ := IsClassicalMember.isCentralInvolution hT.cls₂
+  have c₃ := IsClassicalMember.isCentralInvolution hT.cls₃
   have hcen : ∀ {J : Subgroup G} {z : G}, IsCentralInvolution J z → ∀ x ∈ J, x * z = z * x :=
     fun h x hx => (h.central x hx).symm
   have hSc : ∀ s ∈ ({z₁, z₂, z₃} : Set G), ∀ t ∈ ({z₁, z₂, z₃} : Set G), s * t = t * s := by
@@ -641,7 +641,7 @@ theorem axis_data (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) :
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl
     exacts [c₁.sq, c₂.sq, c₃.sq]
-  refine ⟨closure_commute_of_commute hSc, mul_self_of_mem_closure hS2 hSc, ?_, ?_, ?_⟩
+  refine ⟨GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hSc, sq_closure hS2 hSc, ?_, ?_, ?_⟩
   · refine (Subgroup.closure_le _).mpr fun s hs => ?_
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl
@@ -667,11 +667,11 @@ theorem axisResidual (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) {A : 
     AxisResidual J₁ A (perfectResidualOf (J₁ ⊓ Subgroup.centralizer (A : Set G))) z₁ ∧
     AxisResidual J₂ A (perfectResidualOf (J₂ ⊓ Subgroup.centralizer (A : Set G))) z₂ ∧
     AxisResidual J₃ A (perfectResidualOf (J₃ ⊓ Subgroup.centralizer (A : Set G))) z₃ := by
-  have c₁ := isCentralInvolution_of_isClassicalMember hT.cls₁
-  have c₂ := isCentralInvolution_of_isClassicalMember hT.cls₂
-  have c₃ := isCentralInvolution_of_isClassicalMember hT.cls₃
+  have c₁ := IsClassicalMember.isCentralInvolution hT.cls₁
+  have c₂ := IsClassicalMember.isCentralInvolution hT.cls₂
+  have c₃ := IsClassicalMember.isCentralInvolution hT.cls₃
   obtain ⟨-, hsq, hA₁, hA₂, hA₃⟩ := hT.axis_data
-  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun x hx => hsq x (hA hx)
+  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq fun x hx => hsq x (hA hx)
   exact ⟨axisResidual_perfectResidual hT.cls₁.perfect hT.cls₁.mem c₁.sq
       (fun x hx => (c₁.central x hx).symm) hT.cls₁.subnormal hA2 (hA.trans hA₁),
     axisResidual_perfectResidual hT.cls₂.perfect hT.cls₂.mem c₂.sq
@@ -685,7 +685,7 @@ theorem axisResidual_at (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) {b
     AxisResidual J₂ (Subgroup.zpowers b) (triangleResidual J₂ b) z₂ ∧
     AxisResidual J₃ (Subgroup.zpowers b) (triangleResidual J₃ b) z₃ := by
   have h := hT.axisResidual (Subgroup.zpowers_le.mpr hb)
-  simpa only [triangleResidual, centralizer_zpowers_eq_singleton'] using h
+  simpa only [triangleResidual, centralizer_zpowers'] using h
 
 theorem isSectionMember_at (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) {b : G}
     (hb : b ∈ triangleAxis z₁ z₂ z₃) :
@@ -698,7 +698,7 @@ theorem isSectionMember_at (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃)
   have e1 := r₁.isSectionMember hT.cls₁ (hperf J₁)
   have e2 := r₂.isSectionMember hT.cls₂ (hperf J₂)
   have e3 := r₃.isSectionMember hT.cls₃ (hperf J₃)
-  simp only [centralizer_zpowers_eq_singleton'] at e1 e2 e3
+  simp only [centralizer_zpowers'] at e1 e2 e3
   exact ⟨e1, e2, e3⟩
 
 theorem secData (hT : AxisTriangle p f J₁ J₂ J₃ z₁ z₂ z₃) {b : G}
@@ -743,7 +743,7 @@ theorem commutator_mem_oddCoreIn_triangleResidual {J : Subgroup G} {g b z : G}
   have hlJ : l ∈ J := ((Subgroup.map_subtype_le _ : triangleResidual J b ≤ J ⊓
     Subgroup.centralizer ({b} : Set G)) hl).1
   have hnorm : g ∈ Subgroup.normalizer ((J ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) :
-      Set G) := mem_normalizer_inf hg.1 (Subgroup.le_normalizer hgb)
+      Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hg.1 (Subgroup.le_normalizer hgb)
   have hnorm' := perfectResidualOf_normalizer_contains (J ⊓ Subgroup.centralizer ({b} : Set G))
     hnorm
   have hconj : g * l * g⁻¹ ∈ triangleResidual J b :=
@@ -780,7 +780,7 @@ theorem commutator_oddCoreIn_le_of_vertex [IsSimpleGroup G]
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hb)
   have hCAz : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hz)
-  have hc := isCentralInvolution_of_isClassicalMember hJ
+  have hc := IsClassicalMember.isCentralInvolution hJ
   have hIb : I ≤ Subgroup.centralizer ({b} : Set G) := hIC.trans hCAb
   have hI₁ : I ≤ triangleResidual J b :=
     le_perfectResidualOf_of_perfect (le_inf (rA.le_inf.trans inf_le_left) hIb) hIperf
@@ -802,7 +802,7 @@ theorem commutator_oddCoreIn_le_of_vertex [IsSimpleGroup G]
   obtain ⟨φ⟩ := rA.nonempty_equiv
   refine commutator_oddCoreIn_le_of_l2PrimeBalance l2PrimeBalance hA hb (hAC a ha)
     (le_inf (hIC.trans hCAa) hIC) ?_ hIperf.commutator_eq_top
-    (Components.quasisimple_of_equiv (φ.trans e') (isQuasisimple_specialLinearGroup_two h4))
+    (Open.IsQuasisimple.of_mulEquiv (φ.trans e') (isQuasisimple_specialLinearGroup_two h4))
     fun M hM => hB_of_lieDecomposition D' hL₁ hI₁ hperfimg hne ha2 ha1 htI htb hact M hM
   rw [inf_eq_right.mpr hCAa]
   have h1 := rA.subnormal
@@ -837,7 +837,7 @@ theorem AxisTriangle.weakBalanced [IsSimpleGroup G] (hnab : ∃ a b : G, a * b �
   have hR : involutionOddCore a ⊓ Subgroup.centralizer {b} ≤
       oddCoreIn (Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b}) := by
     refine le_oddCoreIn_of_normalizes (inf_le_inf (involutionOddCore_le_centralizer a) le_rfl)
-      (fun x hx => mem_normalizer_inf (normalizer_oddCoreIn _ hx.1)
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_oddCoreIn _ hx.1)
         (Subgroup.le_normalizer hx.2)) ?_
     exact (odd_card_oddCoreIn (Subgroup.centralizer {a})).of_dvd_nat
       (Subgroup.card_dvd_of_le inf_le_left)

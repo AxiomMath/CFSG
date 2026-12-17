@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec7Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,22 +13,6 @@ variable {G : Type} [Group G]
 
 @[expose] def Data.Dsub (d : Data G) : Subgroup G :=
   ⨆ l ∈ d.L, d.K.map (MulAut.conj l).toMonoidHom
-
-theorem mem_normalizer_of_map_conj_eq {D : Subgroup G} {x : G}
-    (h : D.map (MulAut.conj x).toMonoidHom = D) : x ∈ normalizer (D : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      have : x * z * x⁻¹ = x * y * x⁻¹ := hzy
-      simpa using this
-    rwa [← this]
 
 theorem mem_Dsub_of_mem_conj {d : Data G} {l : G} (hl : l ∈ d.L) {y : G}
     (hy : y ∈ d.K.map (MulAut.conj l).toMonoidHom) : y ∈ d.Dsub := by
@@ -118,7 +103,7 @@ theorem H_le_normalizer_Dsub (h : d.Hyp) : d.H ≤ normalizer (d.Dsub : Set G) :
       (MulAut.conj l).toMonoidHom.comp (MulAut.conj n).toMonoidHom := by
     ext z
     simp [hxn, MulAut.conj_apply, mul_assoc]
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self
   rw [hcomp, ← Subgroup.map_map, map_conj_Dsub_eq (h.H_le_normalizer hnH) hn,
     map_conj_Dsub_eq_of_mem_L hl]
 

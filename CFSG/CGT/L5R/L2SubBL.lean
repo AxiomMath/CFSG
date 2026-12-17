@@ -2,7 +2,8 @@ module
 
 public import CFSG.CGT.L5R.L2SubL
 public import CFSG.CGT.M24R.L2Enum
-public import Certificates.Certificate21196
+import CFSG.Batteries.Data.List.Basic
+import Certificates.Kernel.M24L2.L5
 
 public section
 
@@ -39,7 +40,7 @@ section B
 theorem bCheckL_spec : b8List.Nodup ∧ (∀ X ∈ b8List, compT 16 X X = idT 16) ∧
     (∀ X ∈ b8List, ∀ Y ∈ b8List, compT 16 X Y ∈ b8List) ∧
     (∀ X ∈ b8List.tail, (mkCtx ()).isTt X = false) ∧ (mkCtx ()).isTt gamT = false := by
-  have h := Certificates.certificate21196.1
+  have h := CertificateChecks.KernelM24L2.l5_facts.1
   simp only [bCheckL, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq,
     List.contains_iff_mem, Bool.not_eq_true'] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -78,7 +79,7 @@ theorem mem_B8L_iff (x : N8) : x ∈ B8L ↔ x ∈ eightE (bL 0) (bL 1) (bL 2) :
       · exact ⟨_, Q_mem_eightT, isTab_betaT 1⟩
       · exact ⟨_, R_mem_eightT, isTab_betaT 2⟩
     obtain ⟨Y, hY, hYx⟩ := hle hx
-    obtain ⟨e, he, hYe⟩ := exists_of_forall₂' forall₂_b8 hY
+    obtain ⟨e, he, hYe⟩ := exists_of_forall₂ forall₂_b8 hY
     rw [hYx.eq_of_eq hcard hYe]
     exact he
   · intro hx
@@ -115,19 +116,19 @@ theorem isB8_iff {X : Table} {x : N8} (hX : IsTab X x) (hXs : X.size = 16) :
   rw [isB8, List.contains_iff_mem, mem_B8L_iff hcard]
   constructor
   · intro h
-    obtain ⟨e, he, hXe⟩ := exists_of_forall₂' forall₂_b8 h
+    obtain ⟨e, he, hXe⟩ := exists_of_forall₂ forall₂_b8 h
     rw [hX.eq_of_eq hcard hXe]
     exact he
   · intro h
-    obtain ⟨Y, hY, hYx⟩ := exists_of_forall₂ forall₂_b8 h
+    obtain ⟨Y, hY, hYx⟩ := exists_mem_of_forall₂ forall₂_b8 h
     rw [table_eq_of_rep hX hYx hXs (b8List_size Y hY)]
     exact hY
 
 theorem b8_spec : (∀ Y ∈ b8List, ∃ y ∈ B8L, IsTab Y y) ∧ ∀ y ∈ B8L, ∃ Y ∈ b8List, IsTab Y y := by
   refine ⟨fun Y hY => ?_, fun y hy => ?_⟩
-  · obtain ⟨e, he, hYe⟩ := exists_of_forall₂' forall₂_b8 hY
+  · obtain ⟨e, he, hYe⟩ := exists_of_forall₂ forall₂_b8 hY
     exact ⟨e, (mem_B8L_iff hcard e).2 he, hYe⟩
-  · exact exists_of_forall₂ forall₂_b8 ((mem_B8L_iff hcard y).1 hy)
+  · exact exists_mem_of_forall₂ forall₂_b8 ((mem_B8L_iff hcard y).1 hy)
 
 end B
 

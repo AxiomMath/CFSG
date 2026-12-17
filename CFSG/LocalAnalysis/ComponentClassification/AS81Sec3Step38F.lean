@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Span
 public import CFSG.LargeExtraspecial.S14C13Model
 public import CFSG.LargeExtraspecial.S45QOmegaMinus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -160,7 +161,7 @@ theorem Q₁_le_F : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q) := by
   have hXQ : (Q₀ ⊔ Q) ⊓ sec3F (Q₀ ⊔ Q) ≤ H.xsub.Q₁ := inf_le_left
   have htop := H.eq_top_of_invariant htrans (W := H.xsub.clSub ((Q₀ ⊔ Q) ⊓ sec3F (Q₀ ⊔ Q)))
     (H.clSub_invariant hΩ fun f hf =>
-      mem_normalizer_inf (H.F_le_N hf) (H.N_le_normalizer_F (H.F_le_N hf)))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (H.F_le_N hf) (H.N_le_normalizer_F (H.F_le_N hf)))
     (H.W₀_le_clSub hΩ hXQ fun f hf a ha => by
       have haQ : a ∈ H.xsub.Q₁ := H.Q₀_le ha
       have hfN := H.F_le_N hf
@@ -184,7 +185,7 @@ theorem le_zpowers_of_le_centralizer {S : Subgroup G} (hS2 : IsPGroup 2 S)
   have hQ₀C : Q₀ ≤ centralizer (Q : Set G) := le_centralizer_iff.mp H.Q_le_centralizer
   have heq := H.sylow.eq_of_le le_sup_left (sup_le hQ₀C hSQ) hsup
   intro s hs
-  have hsQ₀ : s ∈ Q₀ := heq ▸ mem_sup_right hs
+  have hsQ₀ : s ∈ Q₀ := heq ▸ Subgroup.mem_sup_right hs
   rw [← H.q0.dData.suz.Q_center, ← H.q0.center_Q₀]
   exact ⟨hsQ₀, hSQ₀ hs⟩
 
@@ -242,7 +243,7 @@ theorem ker_ρF (hQF : Q₀ ⊔ Q ≤ sec3F (Q₀ ⊔ Q)) :
       mem_inf.mpr ⟨mul_mem (inv_mem (hQF hcQ)) f.2, hcf⟩
     have h2 := H.centralizer_le_sup_oddCoreIn hcfC
     rw [show (f : G) = c * (c⁻¹ * f) by group]
-    exact mul_mem (mem_sup_left hcQ) h2
+    exact mul_mem (Subgroup.mem_sup_left hcQ) h2
   · intro hf
     show H.ρG (Subgroup.inclusion H.F_le_N f) = 1
     apply (H.ρG_eq_one_iff _).mpr

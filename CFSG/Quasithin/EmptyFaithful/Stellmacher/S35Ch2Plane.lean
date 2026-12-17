@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Mbl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -84,9 +87,9 @@ theorem Plane2_le_comm_sup (δ l : Geo H M) : Plane2 δ l ≤ ⁅Vn δ, stab δ�
 theorem UC.sup_inf_le (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) (hU : UC δ) :
     (⁅Vn δ, stab δ⁆ ⊔ Zv δ) ⊓ Cb δ ≤ Zv δ := by
   have hle : ⁅Vn δ, stab δ⁆ ≤ Subgroup.normalizer (Zv δ : Set G) := by
-    refine Chart2.le_normalizer_of_forall' fun y hy z hz => ?_
+    refine CFSG.le_normalizer_of_conj fun y hy z hz => ?_
     have hyS : y ∈ stab δ :=
-      Qv_le_stab' δ (Vn_le_Qv_self hS δ (comm_le_Vn (X := Vn δ) le_rfl le_rfl hy))
+      S29.S29Step5.Qv_le_stab_self δ (Vn_le_Qv_self hS δ (comm_le_Vn (X := Vn δ) le_rfl le_rfl hy))
     have := (hS.glob.central δ hδ hz).2 y hyS
     rw [this]
     simpa using hz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20p
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
+import CFSG.Blueprint.LieModelAPI
 
 public section
 
@@ -109,7 +110,7 @@ theorem uc22p20q_r1_cases (hG : Global22f) {X : Type} [Group X] [Finite X]
     · exact Or.inr (Or.inl ⟨t, m, n, Or.inl hex, hM⟩)
     · have hz := hG.center X hq hodd t m n hno hM
       exact Or.inl (uc22p20q_shapeOne_of_noOddMult hn hadm hno
-        (uc22p20p_lieModel_of_center_bot hz hM))
+        (GH74.E2.lieModel_of_center_bot hz hM))
     · have hSL : IsSL3 X n := ⟨hq, hM⟩
       refine Or.inl (Or.inl ⟨n, hn, ?_⟩)
       simp only [IsSz, IsL2, IsL3, IsU3, IsU4, IsG2, Is3D4, IsSp4, IsSU3, IsOmega8m, hSL, true_or,
@@ -120,18 +121,18 @@ theorem uc22p20q_r1_cases (hG : Global22f) {X : Type} [Group X] [Finite X]
         or_true]
   · have hz := hG.center X hq hodd .trialityD4 0 1 (Or.inr (Or.inr ⟨rfl, rfl⟩)) hM
     exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (uc22p20p_lieModel_of_center_bot hz hM))))))
+      (GH74.E2.lieModel_of_center_bot hz hM))))))
   · have hz := hG.center X hq hodd .trialityD4 0 2 (Or.inr (Or.inl ⟨rfl, Or.inr (Or.inl rfl)⟩)) hM
     exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (uc22p20p_lieModel_of_center_bot hz hM))))))
+      (GH74.E2.lieModel_of_center_bot hz hM))))))
   · have hz := hG.center X hq hodd .PSU 4 2 (Or.inr (Or.inl ⟨rfl, Or.inl ⟨rfl, rfl⟩⟩)) hM
-    exact Or.inl (Or.inr (Or.inl (uc22p20p_lieModel_of_center_bot hz hM)))
+    exact Or.inl (Or.inr (Or.inl (GH74.E2.lieModel_of_center_bot hz hM)))
   · by_cases hz : Subgroup.center X = ⊥
-    · exact Or.inl (Or.inr (Or.inr (Or.inl (uc22p20p_lieModel_of_center_bot hz hM))))
+    · exact Or.inl (Or.inr (Or.inr (Or.inl (GH74.E2.lieModel_of_center_bot hz hM))))
     · exact Or.inr (Or.inl ⟨.PSU, 5, 2, Or.inr ⟨rfl, rfl, rfl, hz⟩, hM⟩)
   · have hz := hG.center X hq hodd .POmegaMinus 4 2
       (Or.inr (Or.inl ⟨rfl, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩)) hM
-    exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inl (uc22p20p_lieModel_of_center_bot hz hM)))))
+    exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inl (GH74.E2.lieModel_of_center_bot hz hM)))))
   · exact Or.inr (Or.inr hM)
 
 
@@ -150,7 +151,7 @@ theorem uc22p20q_r2_cases (hG : Global22f) {X : Type} [Group X] [Finite X]
     rcases uc22p20q_tag_cases hn hadm with hex | hno | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨t, m, n, hex, hM⟩)))
     · have hz := hG.center X hq hodd t m n hno hM
-      have hMX := uc22p20p_lieModel_of_center_bot hz hM
+      have hMX := GH74.E2.lieModel_of_center_bot hz hM
       obtain ⟨-, -, hadm'⟩ := hadm
       rcases hno with ⟨-, h⟩ | ⟨h2, -⟩ | ⟨h1, -⟩
       · rcases h with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ | rfl | rfl | rfl | rfl | ⟨rfl, rfl | rfl⟩ |
@@ -223,7 +224,7 @@ theorem uc22p20q_s20_7_of (hG : Global22f) (hB : ListBNonabelian) (hQ : Quasisim
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hS)))))
     · exact (uc22p20o_excl_false_one hG hB D h20_1 h1930 hL hK hodd hex hM).elim
     · exact (h20_6 h1930 L hL
-        (uc22p20p_isAlt_of_center_bot (hG.a9 (Bar2 L) hq hodd hA).1 hA)).elim
+        (PartTwo.s15k_schur_isAlt_of_center_bot (hG.a9 (Bar2 L) hq hodd hA).1 hA)).elim
   ·
     obtain ⟨A₁, A₂, hcomm, hsup, ⟨e₁⟩, ⟨e₂⟩⟩ := uc22p20p_two_setup D hL hK hK₂ hne hLK2 hK₂t
     have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2

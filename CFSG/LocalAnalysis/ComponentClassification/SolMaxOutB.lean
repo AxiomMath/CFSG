@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutA
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36ZA
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem exists_layer_of_kernel [Finite X] {H M : Subgroup X} (hMH : M ≤ H)
   have hE : zpowers a ≤ UnbalancedLayer.coreActionKernel M := zpowers_le.mpr haK
   have hEX : zpowers a ≤ H := zpowers_le.mpr haH
   have hCE : centralizer ((zpowers a : Subgroup X) : Set X) = centralizer ({a} : Set X) :=
-    centralizer_zpowers_eq' a
+    centralizer_zpowers' a
   have hpc := GSLit.fixedLayer_isPComponent hMH hMsub hEX hE ha2 hMq
   rw [hCE, inf_eq_right.mpr hCa] at hpc
   have hle := GSLit.fixedLayer_le_inf M (zpowers a)
@@ -39,7 +42,7 @@ theorem exists_layer_of_kernel [Finite X] {H M : Subgroup X} (hMH : M ≤ H)
   have hLM : GSLit.fixedLayer M (zpowers a) ≤ M := hle.trans inf_le_left
   obtain ⟨θL, hθL⟩ := exists_coreQuot_of_sup hLM hsup θ
   exact ⟨GSLit.fixedLayer M (zpowers a), hLM, hle.trans inf_le_right, hpc,
-    UnbalancedCorr.commutator_eq_of_isPComponent (hle.trans inf_le_right) hpc,
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn (hle.trans inf_le_right) hpc,
     ⟨θL, fun x hxL _ => hθL ⟨x, hxL⟩⟩, fun g hg hga => mem_normalizer_fixedLayer hMq hE ha2 hg hga⟩
 
 namespace Sig36
@@ -59,7 +62,7 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
       UnbalancedLayer.coreActionKernel M) (hQ2 : IsPGroup 2 Q)
     (hQcard : Nat.card Q = 2 ^ (Nat.card ↥(normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
       UnbalancedLayer.coreActionKernel M)).factorization 2)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hNT : ∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
       normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X)) {a g : X}
@@ -91,7 +94,7 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
     group
   have hsk : (s * s) ^ 2 ^ k = 1 := by
     rw [← sq, ← pow_mul, mul_comm, pow_mul, hsk', one_pow]
-  have hss2 : IsPGroup 2 (zpowers (s * s)) := isPGroup_zpowers_of_pow_eq_one hsk
+  have hss2 : IsPGroup 2 (zpowers (s * s)) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hsk
   have hssQ : s * s ∈ Q := by
     have hP2 : IsPGroup 2 (zpowers (s * s) ⊔ Q : Subgroup X) :=
       hss2.to_sup_of_normal_right' hQ2 (zpowers_le.mpr (mul_mem hsNQ hsNQ))
@@ -107,7 +110,7 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
       exact Nat.pow_le_pow_right (by norm_num) h2
     have h4 := Subgroup.eq_of_le_of_card_ge (le_sup_right : Q ≤ zpowers (s * s) ⊔ Q) h3
     rw [h4]
-    exact mem_sup_left (mem_zpowers _)
+    exact Subgroup.mem_sup_left (mem_zpowers _)
   by_contra hss1
   have hT1 : zpowers (s * s) ≠ ⊥ := fun h => hss1 (zpowers_eq_bot.mp h)
   have hNss := hNT _ (zpowers_le.mpr hssQ) hT1
@@ -115,7 +118,7 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
     intro z hz
     apply hNss
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq', mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', mem_centralizer_singleton_iff]
     have h1 : z * s = s * z := mem_centralizer_singleton_iff.mp hz
     calc z * (s * s) = (z * s) * s := by group
       _ = (s * z) * s := by rw [h1]
@@ -133,13 +136,13 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   obtain ⟨La, hLaM, hLaC, -, hLaperf, ⟨θLa, hθLa⟩, -⟩ :=
     exists_layer_of_kernel hMH hMpc θ haH haK ha2 hCa
   set Ls := La.map (MulAut.conj g⁻¹).toMonoidHom with hLsdef
   have hLsC : Ls ≤ centralizer ({s} : Set X) := by
-    have h1 := map_conj_centralizer_singleton g⁻¹ a
+    have h1 := map_centralizer_conj g⁻¹ a
     rw [inv_inv] at h1
     rw [hsdef, ← h1]
     exact map_mono hLaC
@@ -154,7 +157,7 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
   obtain ⟨δ, hδA, hδ2, hδ4, -, -⟩ := exists_four_of_fix (1 : Perm (Fin n)) (by simp; omega)
   have hδ1 : δ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hδ4
+    rw [Perm.supportFinset_one, Finset.card_empty] at hδ4
     omega
   obtain ⟨f, hfLa, -, hf2, hρaf⟩ := hρa.exists_involution_lift (by omega) (one_mem _)
     (one_mul 1) hδA hδ2 hδ1 (by rw [show (⟨1, one_mem _⟩ : ↥(normalizer (La : Set X))) = 1 from
@@ -163,7 +166,7 @@ theorem mul_self_eq_one_of_conjugate (S : Sig36 X t J n e E D)
   have hρf : ρ ⟨f, le_normalizer hfM⟩ = δ := by
     rw [hρ.apply_of_mem (by omega) ⟨f, hfM⟩, ← hθLa f hfLa hfM, ← hρaf]
     exact (hρa.apply_of_mem (by omega) ⟨f, hfLa⟩).symm
-  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4 := by rw [hρf]; exact hδ4
+  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4 := by rw [hρf]; exact hδ4
   have hCf := hA f hfM hf2 hf4
   have hTg : (zpowers f).map (MulAut.conj g⁻¹).toMonoidHom ≤ Ls := map_mono (zpowers_le.mpr hfLa)
   exact hD2 X t J n e E D S M hMH hMpc hHN hsup θ ρ hρ f hfM (le_normalizer hfM) hf2 hf4 hCf g⁻¹

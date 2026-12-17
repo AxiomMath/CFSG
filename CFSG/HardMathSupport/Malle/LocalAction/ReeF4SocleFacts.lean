@@ -40,7 +40,7 @@ theorem sylowShape_five_of_catGroup {K : Type}
     (by norm_num)
   have hfac : ((2 ^ (2 * 2 + 1)) ^ 2 + 1).factorization 5 = 2 := by
     have h : (2 ^ (2 * 2 + 1)) ^ 2 + 1 = 5 ^ 2 * 41 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 41)]
   rw [hfac] at h
@@ -87,6 +87,6 @@ theorem card_mulAut_dvd_five_mul {K : Type}
   have h5 : Nat.card (Outer K) ∣ 5 := by
     rw [Nat.card_congr eO.toEquiv]
     simpa using hOutn
-  exact (KFactProofs.TargetTwo.card_mulAut_dvd (L := K)).trans (Nat.mul_dvd_mul_right h5 _)
+  exact (EvenSmallLie.UnitarySix.YamadaEnd.card_mulAut_dvd (X := K)).trans (Nat.mul_dvd_mul_right h5 _)
 
 end CFSG.HardMathSupport.Malle.LocalAction

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.TreeW
 public import CFSG.Milestones.ASVolI.C31.J4NP.VerdictDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem burnsideJ4NP_openReachP_of_tree (htop : burnsideJ4NP_TopFacts)
     ⟨0, by omega, 1, Hj.one_mem, ?_⟩ ?_ ?_
   · show Subgroup.zpowers CFSG.Quasithin.J4Loc.z0 =
       (burnsideJ4NP_Rep 1).map (MulAut.conj (1 : J)).toMonoidHom
-    rw [burnsideJ4NP_map_conj_one]
+    rw [map_conj_one']
     exact burnsideJ4NP_tree_h0
   · intro k hk x hx h2A hxA B hB hB10 hBE
     obtain ⟨k', hk1, hkN, h, hh, hBe⟩ :=
@@ -32,7 +33,7 @@ theorem burnsideJ4NP_openReachP_of_tree (htop : burnsideJ4NP_TopFacts)
       (fun k hk => hv (k + 1) (by omega) (by omega))
     show Subgroup.closure {x | x ∈ burnsideJ4NP_Rep (k + 1) ∧ burnsideJ4NP_Is2A x} =
       (burnsideJ4NP_Wv (k + 1)).map (MulAut.conj (1 : J)).toMonoidHom
-    rw [burnsideJ4NP_map_conj_one]
+    rw [map_conj_one']
     exact burnsideJ4NP_closure2A_Rep (by omega) (by omega)
 
 end CFSG.ASVolI

@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -152,7 +153,7 @@ theorem quat_outside_cyclic {G : Type} [Group G] {Y V : Subgroup G} {z : G} {n :
       rw [← map_mul]
       have : (⟨z, hz⟩ * ⟨z, hz⟩ : ↥Y) = 1 := Subtype.ext (by simpa using hz2)
       rw [this, map_one]
-    rcases B.quat_invol _ hsq with h1 | h1
+    rcases quat_invol _ hsq with h1 | h1
     · exfalso
       apply hz1
       have : (⟨z, hz⟩ : ↥Y) = 1 := ι.injective (by rw [h1, map_one])

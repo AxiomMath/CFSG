@@ -12,13 +12,6 @@ namespace CFSG.Quasithin.H13.D42
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 
-theorem center_eq_bot_of_isSimpleGroup {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-
 theorem eq_one_of_commutator_mem {K : Type*} [Group K] [Finite K]
     (hZ : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥) {c : K} (hc7 : c ^ 7 = 1)
     (hc : ∀ x : K, c * x * c⁻¹ * x⁻¹ ∈ CFSG.pCore 2 K) : c = 1 := by

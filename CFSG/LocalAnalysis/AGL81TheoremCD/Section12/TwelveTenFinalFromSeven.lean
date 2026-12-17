@@ -108,7 +108,7 @@ private theorem isThreeOnePlusTwo_H27 : IsThreeOnePlusTwo H27 :=
 
 theorem IsThreeOnePlusTwo.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsThreeOnePlusTwo X) : IsThreeOnePlusTwo Y :=
-  ⟨CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv e h.1,
+  ⟨RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e h.1,
     by rw [← Nat.card_congr e.toEquiv, h.2.1],
     fun y => by
       obtain ⟨x, rfl⟩ := e.surjective y

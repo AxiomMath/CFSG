@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralizerGeometry
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.QuotientGraph
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -31,28 +32,6 @@ theorem localCentralKernel_le_center (u : G) :
 
 instance localCentralKernel_normal (u : G) : (localCentralKernel u).Normal :=
   Subgroup.normal_of_le_center (localCentralKernel_le_center u)
-
-theorem normalizer_nonidentity (U : Subgroup G) :
-    Subgroup.normalizer ((U : Set G) \ {1}) = Subgroup.normalizer (U : Set G) := by
-  ext g
-  rw [Subgroup.mem_set_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hxone : x = 1
-    · simp only [hxone, mul_one, mul_inv_cancel]
-    · have hconjne : g * x * g⁻¹ ≠ 1 :=
-        fun heq => hxone ((MulAut.conj g).injective (heq.trans (map_one _).symm))
-      change (x ∈ (U : Set G) ↔ g * x * g⁻¹ ∈ (U : Set G))
-      simpa only [Set.mem_sdiff, Set.mem_singleton_iff, hxone, hconjne, not_false_eq_true,
-        and_true] using h x
-  · intro h x
-    have hne : x ≠ 1 ↔ g * x * g⁻¹ ≠ 1 := by
-      constructor
-      · intro hx heq
-        exact hx ((MulAut.conj g).injective (heq.trans (map_one _).symm))
-      · intro hx heq
-        exact hx (by simp only [heq, mul_one, mul_inv_cancel])
-    exact and_congr (h x) hne
 
 theorem quotient_injective_on_subgroup (U Z : Subgroup G) [Z.Normal]
     (hinj : Set.InjOn (QuotientGroup.mk' Z) ((U : Set G) \ {1}))
@@ -264,7 +243,7 @@ theorem localQuotient_normalizer_preimage (T : Sylow 2 G) (U : Subgroup G)
   rw [hcomp, quotient_nonidentity_image _ _ hWZ] at hqcomp
   have hpre := NormalGraph.quotient_component_normalizer_preimage D horder hconj hproduct
     hdis Z (localCentralKernel_le_center u) zD
-  rw [hqcomp, hcomp, normalizer_nonidentity, normalizer_nonidentity,
+  rw [hqcomp, hcomp, normalizer_diff_one, normalizer_diff_one,
     local_normalizer_eq U hTI hzU hzne hcomm] at hpre
   exact hpre
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaModel
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusPiecesEmbed
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCores
+import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 
 public section
 
@@ -157,12 +158,6 @@ theorem kOmMStab_submatrix_mul [CharP k 2] {b c : k} (hb : b ≠ 0)
   rw [hrow, hcol, zero_mul, mul_zero, add_zero, add_zero]
   rfl
 
-theorem kOmM_transpose_mul_spJ_mul_apply (N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k)
-    (a a' : Fin r ⊕ Fin r) :
-    (Nᵀ * (fromBlocks 0 1 (-1) 0 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) * N) a a' =
-      ∑ i : Fin r, (N (Sum.inl i) a * N (Sum.inr i) a' - N (Sum.inr i) a * N (Sum.inl i) a') :=
-  kOmega_transpose_mul_spJ_mul_apply N a a'
-
 theorem kOmMStab_submatrix_symplectic [CharP k 2] {b c : k} (hb : b ≠ 0)
     {A : GL (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2) k} (hA : A ∈ kOmMStab k r b c) :
     ((A : Matrix (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2)
@@ -172,7 +167,7 @@ theorem kOmMStab_submatrix_symplectic [CharP k 2] {b c : k} (hb : b ≠ 0)
           (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2) k).submatrix (kOmMEmb r) (kOmMEmb r) =
       fromBlocks 0 1 (-1) 0 := by
   ext a a'
-  rw [kOmM_transpose_mul_spJ_mul_apply, kOmega_spJ_apply]
+  rw [kOmega_transpose_mul_spJ_mul_apply, kOmega_spJ_apply]
   have h := kOmMPolar_mulVec hA.1 (Pi.single (kOmMEmb r a) 1) (Pi.single (kOmMEmb r a') 1)
   rw [mulVec_single_one, mulVec_single_one] at h
   unfold kOmMPolar at h
@@ -239,7 +234,7 @@ theorem coe_kOmMRes [CharP k 2] {b c : k} (hb : b ≠ 0) (A : kOmMStab k r b c) 
 
 @[expose] noncomputable def kOmMDiag :
     (Fin r → kˣ) →* GL (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2) k :=
-  TauCeti.diagGL.comp (kOmMDiagUnits k r)
+  Matrix.GeneralLinearGroup.diagonal.comp (kOmMDiagUnits k r)
 
 @[expose] def kOmMWeight (t : Fin r → kˣ) : Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2 → k :=
   Sum.elim (fun i => ((t i : kˣ) : k)) (Sum.elim (fun i => (((t i)⁻¹ : kˣ) : k)) fun _ => 1)
@@ -258,7 +253,7 @@ variable {k r}
 theorem kOmMDiag_coe (t : Fin r → kˣ) :
     (kOmMDiag k r t : Matrix (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2)
       (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2) k) = diagonal (kOmMWeight k r t) := by
-  rw [kOmMDiag, MonoidHom.comp_apply, TauCeti.diagGL_coe]
+  rw [kOmMDiag, MonoidHom.comp_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   congr 1
   funext a
   rcases a with i | i | j <;> rfl
@@ -321,4 +316,4 @@ theorem kOmM_isometry_of_mem {b c : k}
     (x : Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2 → k) :
     StatedQuadMinus (r + 1) k b c ((A : Matrix (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2)
       (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2) k) *ᵥ x) = StatedQuadMinus (r + 1) k b c x :=
-  F4Pilot.isometry_of_mem_statedOmega hA x
+  LieType.Steinberg.preserves_of_mem_statedOmega hA x

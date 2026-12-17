@@ -25,7 +25,7 @@ theorem mem_cComp_of_le_normal [Finite G] {X L K : Subgroup G} (hL : L ∈ cComp
   refine ⟨hL.1, hL.2.1, A3.subnormal_of_normal hLK
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hLK).2 hLn), ?_⟩
   intro K' hK'L hK'ne hK'perf hK'sub
-  exact hL.2.2.2 K' hK'L hK'ne hK'perf (A3.subnormal_trans hK'sub hsubK)
+  exact hL.2.2.2 K' hK'L hK'ne hK'perf (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hK'sub hsubK)
 
 theorem eq_of_isSylowTwoOf_le {A B D : Subgroup G} [Finite G] (hA : IsSylowTwoOf A D)
     (hAB : A ≤ B) (hBD : B ≤ D) (hB : IsPGroup 2 B) : B = A := by
@@ -84,7 +84,7 @@ theorem isMSPair_of_baumann [Finite G] {X T V L P : Subgroup G} {hV : IsElemAbel
   have hTnL : T ≤ normalizer (L : Set G) := hT.1.trans hn
   have hTnS : T ≤ normalizer (S : Set G) := hTP.trans hPnS
   have hTnLS : T ≤ normalizer ((L ⊔ S : Subgroup G) : Set G) :=
-    CFSG.Quasithin.B2F.le_normalizer_sup hTnL hTnS
+    A1a.le_normalizer_sup hTnL hTnS
   have hLnLS : L ≤ normalizer ((L ⊔ S : Subgroup G) : Set G) :=
     le_sup_left.trans Subgroup.le_normalizer
   have hXnLS : X ≤ normalizer ((L ⊔ S : Subgroup G) : Set G) := by
@@ -95,7 +95,7 @@ theorem isMSPair_of_baumann [Finite G] {X T V L P : Subgroup G} {hV : IsElemAbel
     Subgroup.coe_mul_of_right_le_normalizer_left L S hSnL
   have hLcomp : L ∈ cComp (L ⊔ S) :=
     mem_cComp_of_le_normal hL le_sup_left hLSX hXnLS (sup_le Subgroup.le_normalizer hSnL)
-  refine ⟨⟨⟨CFSG.Quasithin.B5.sqtk_of_le hSQ hLSX, ?_, L, hLcomp, hLS_set, hLie⟩, ?_, ?_⟩, hLcomp,
+  refine ⟨⟨⟨InternalSec.sqtkGroup_mono hSQ hLSX, ?_, L, hLcomp, hLS_set, hLie⟩, ?_, ?_⟩, hLcomp,
     hLS_set⟩
   · exact charTwo_sup_of_normalizes hS2 hSnL hL2
   · left
@@ -123,7 +123,7 @@ theorem isMSPair_of_baumann [Finite G] {X T V L P : Subgroup G} {hV : IsElemAbel
       have hKH' : K ≤ H' := CFSG.LieType.BorelTits.pCoreOf_le 2 H'
       have hK2 : IsPGroup 2 K := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H'
       have hTnH' : T ≤ normalizer (H' : Set G) :=
-        CFSG.Quasithin.B2F.le_normalizer_inf (hTP.trans Subgroup.le_normalizer) hTnLS
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hTP.trans Subgroup.le_normalizer) hTnLS
       have hPnK : P ≤ normalizer (K : Set G) := by
         intro x hx
         obtain ⟨l, hl, t, ht, rfl⟩ := hprod x (hPX.le hx)

@@ -6,6 +6,7 @@ import CFSG.Adapters.CatalogueFieldBridges.Symplectic
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SporthChev
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116e
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz3
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -160,7 +161,7 @@ theorem glbCore_eq_top_of_classical {L : Type} [Group L] [Finite L] (hL : IsSimp
       fun h => hab (congrArg Subtype.val h)⟩
   have hcent : Subgroup.centralizer ((⊤ : Subgroup L) : Set L) = ⊥ := by
     rw [Subgroup.coe_top, Subgroup.centralizer_univ]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.center_eq_bot_of_simple
+    exact center_eq_bot_of_simple'
       hL hnc
   have hBN : A ≤ Subgroup.normalizer ((⊤ : Subgroup L) : Set L) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr Subgroup.normal_top]

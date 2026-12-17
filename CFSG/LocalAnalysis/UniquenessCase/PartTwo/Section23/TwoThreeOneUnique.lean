@@ -53,7 +53,7 @@ theorem inf_centralizer_le_pCoreOf {L X : Subgroup G} (hL : L ∈ calL D.T D.M)
   let K : Subgroup G := (L ⊔ D.T) ⊓ centralizer (X : Set G)
   let R : Subgroup G := Subgroup.closure {x : G | x ∈ K ∧ ∃ n : ℕ, x ^ (2 ^ n) = 1}
   have hKn : L ⊔ D.T ≤ Subgroup.normalizer (K : Set G) :=
-    (le_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hX)).trans
+    (le_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hX)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hRn : L ⊔ D.T ≤ Subgroup.normalizer (R : Set G) :=
     le_normalizer_closure_twoElems_S03 (S := L ⊔ D.T) (K := K) hKn
@@ -83,7 +83,7 @@ theorem le_normalizer_inf_centralizer {L X : Subgroup G} (hL : L ∈ calL D.T D.
     · exact le_inf (inf_le_left.trans hO2) inf_le_right
   rw [h1]
   exact (le_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ D.T))
-    (B2F.le_normalizer_centralizer hX)).trans Subgroup.inf_normalizer_le_normalizer_inf
+    (B6.le_normalizer_centralizer hX)).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 theorem setting11 (c : Ctx23L D Ch) {V : Subgroup G} (hV : IsElemAbelian 2 V) (hVle : V ≤ c.V)
     (hVeq : V = conjClosure c.N (V ⊓ D.Z)) (hVne : V ≠ ⊥) :
@@ -97,7 +97,7 @@ theorem setting11 (c : Ctx23L D Ch) {V : Subgroup G} (hV : IsElemAbelian 2 V) (h
   · have hSylN : CFSG.ABGLocalTools.IsSylowOf 2 D.T c.N := D.sylowG.of_le hTleN le_top
     have hNnorm : c.N ≤ Subgroup.normalizer
         ((c.N ⊓ centralizer (V : Set G) : Subgroup G) : Set G) :=
-      (le_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hNnormV)).trans
+      (le_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hNnormV)).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have hsyl := hSylN.inf_of_le_normalizer (N := c.N ⊓ centralizer (V : Set G))
       inf_le_left hNnorm
@@ -158,7 +158,7 @@ theorem two_lt_rk (c : Ctx23L D Ch) {V : Subgroup G} (hV : IsElemAbelian 2 V)
     (mBarGT_iff_lt_mBar c.N ⊥ V hV bot_le hNnorm hN0 2).2 h2
   have hcard : 2 ^ 3 ≤ Nat.card V := by simpa using uc22p22ta_card_le hm2
   have hpow : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   rw [hpow] at hcard
   exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hcard
 

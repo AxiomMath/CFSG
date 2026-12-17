@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOut
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOutOrth
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,7 +49,7 @@ theorem autInner_psp_two {X : Type} [Group X] {r : ℕ} (hr : 3 ≤ r)
   rw [pow_one] at hK
   have h1 := CFSG.RankThree.PartTwo.Sec19.Step1919EndProof.card_outer_statedSp_le (r := r) hr
     (card_eq_two_units hK)
-  have hsub := subsingleton_ringEquiv_of_card_two hK
+  have hsub := fieldAut_subsingleton hK
   have h2 : Nat.card (K ≃+* K) ≤ 1 := by
     have := (Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨RingEquiv.refl K⟩⟩).le
     exact this

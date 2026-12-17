@@ -21,20 +21,8 @@ variable {ψ : ↥X →* GL32} {N : Type} [AddCommGroup N] [Finite N] [DistribMu
   {π : N →+ M} {D : Subgroup A} {d₀ : A}
 
 omit [Finite A] [Finite N] in
-theorem tr_iota_one (hι : IsTBridge X ψ ι) : ι 1 = 0 := by
-  have h := hι.mul 1 1
-  rw [mul_one] at h
-  simpa using h
-
-omit [Finite A] [Finite N] in
-theorem tr_iota_inv (hι : IsTBridge X ψ ι) (t : ↥(TT X)) : ι t⁻¹ = - ι t := by
-  have h := hι.mul t t⁻¹
-  rw [mul_inv_cancel, tr_iota_one hι] at h
-  exact eq_neg_of_add_eq_zero_right h.symm
-
-omit [Finite A] [Finite N] in
 theorem tr_iota_mul_inv (hι : IsTBridge X ψ ι) (a b : ↥(TT X)) : ι (a * b⁻¹) = ι a - ι b := by
-  rw [hι.mul, tr_iota_inv hι, sub_eq_add_neg]
+  rw [hι.mul, br_map_inv hι, sub_eq_add_neg]
 
 omit [Finite A] in
 theorem tr_conj_mem_TT {g : A} (hg : g ∈ normalizer (X : Set A)) {w : A} (hw : w ∈ TT X) :
@@ -65,13 +53,13 @@ theorem tr_exists_sub (hι : IsTBridge X ψ ι) (B : AddSubgroup N) :
        exact this
      one_mem' := by
        have : ι 1 ∈ B := by
-         rw [tr_iota_one hι]
+         rw [br_map_one hι]
          exact zero_mem _
        exact this
      inv_mem' := fun {a} ha => by
        have ha' : ι a ∈ B := ha
        have : ι a⁻¹ ∈ B := by
-         rw [tr_iota_inv hι]
+         rw [br_map_inv hι]
          exact neg_mem ha'
        exact this }, fun _ => Iff.rfl⟩
 
@@ -104,7 +92,7 @@ theorem tr_pi_mem_F (h : Hyp2813 X K R P) (hι : IsTBridge X ψ ι)
     π (ι ⟨w, hwT⟩) ∈
       fixSub M (Hbar X ψ (pCoreOf 2 P) ⊔ zpowers (ψ ⟨d₀, hDX hd₀D⟩)) := by
   have hd₀X : d₀ ∈ X := hDX hd₀D
-  have hSX : pCoreOf 2 P ≤ X := (pCoreOf_le_self P).trans h.P_le
+  have hSX : pCoreOf 2 P ≤ X := (UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans h.P_le
   have hwS := (h.mem_omegaCenter_S_iff.1 hw).2
   have hfix : ι ⟨w, hwT⟩ ∈ fixSub N (Hbar X ψ (pCoreOf 2 P)) :=
     (hι.mem_fixSub_iff hSX ⟨w, hwT⟩).2 fun x hx => hwS x hx
@@ -216,7 +204,7 @@ theorem Hyp2813.V1_le_T0 (h : Hyp2813 X K R P) (hψs : Function.Surjective ψ)
     v ∈ T0 X := by
   have hdbar3 : orderOf (ψ ⟨d₀, hDX hd₀D⟩) = 3 := dbar_order X hψk (hDX hd₀D) hd₀3
   obtain ⟨hzT, hzR⟩ := h.mem_omegaCenter_R_iff.1 hz
-  have hSX : pCoreOf 2 P ≤ X := (pCoreOf_le_self P).trans h.P_le
+  have hSX : pCoreOf 2 P ≤ X := (UniquenessCase.UC22.uc22p20b_pCoreOf_le P).trans h.P_le
   have hd₀X : d₀ ∈ X := hDX hd₀D
   have hd₀N : d₀ ∈ normalizer (X : Set A) := Subgroup.le_normalizer hd₀X
   have hzd₀ : z * d₀ ≠ d₀ * z := by

@@ -77,7 +77,7 @@ theorem eq_one_or_eq_t_of_conj {h : S.M} (hr : S.ρ h ∈ Rbar S g t) {z : S.O}
       (l' : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
     intro v hv
     have h1 : ((S.ρ h : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) :=
-      apply_mem_commSpace_of_commute hcomm hv.2
+      S7.apply_mem_commSpace_of_comm hcomm hv.2
     have h2 := hz.fix _ h1
     rw [hzl] at h2
     have h3 : l' = (S.ρ h)⁻¹ * z * S.ρ h := by rw [hzl]; group
@@ -122,7 +122,7 @@ theorem mem_Tk_gen {k : S.O} (hkM : k ∈ S.Mbar) (hk : IsK t k) {r l : S.O}
     refine ⟨mem_centralizer_singleton_iff.mp hcz, fun w hw => ?_⟩
     have hw1 : (((S.ρ h * l * (S.ρ h)⁻¹)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈
         commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) :=
-      apply_mem_commSpace_of_commute (commute_of_mem_Rbar D.H.conj_mem (inv_mem hRu)) hw
+      S7.apply_mem_commSpace_of_comm (commute_of_mem_Rbar D.H.conj_mem (inv_mem hRu)) hw
     have hk' := (IsK.inv hk).fix _ hw1
     rw [coe_mul_apply, coe_mul_apply, coe_mul_apply, hk', apply_inv_apply_O]
     exact hk.fix w hw

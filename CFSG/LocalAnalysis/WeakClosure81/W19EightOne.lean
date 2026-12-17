@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W19EightBasic
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -66,7 +67,7 @@ theorem commutator_eB_le {A V₀' E F B : Subgroup G} (hV : V₀' ≤ A)
         rw [eq]
         exact V₀'.mul_mem (key x hx _ (hy a ha)) (hx a ha)
       inv_mem' := fun {x} hx a ha => by
-        have hxn : x ∈ normalizer (V₀' : Set G) := E1.mem_normalizer_of_conj_mem (key x hx)
+        have hxn : x ∈ normalizer (V₀' : Set G) := mem_normalizer_of_forall (key x hx)
         have eq : ⁅x⁻¹, a⁆ = x⁻¹ * ⁅x, a⁆⁻¹ * x := by
           simp only [commutatorElement_def]
           group

@@ -38,9 +38,6 @@ theorem fixW_sup (M : Model n) (B C : Subgroup (Perm (Fin n))) :
     · exact hw.1 s hs
     · exact hw.2 s hs
 
-theorem fixW_antitone (M : Model n) {B C : Subgroup (Perm (Fin n))} (h : B ≤ C) :
-    fixW M C ≤ fixW M B := fun _ hw b hb => hw b (h hb)
-
 theorem index_fixW_sup_le (M : Model n) (B C : Subgroup (Perm (Fin n))) :
     (fixW M (B ⊔ C)).index ≤ (fixW M B).index * (fixW M C).index := by
   rw [fixW_sup]
@@ -50,7 +47,7 @@ theorem card_le_fidx_sq (M : Model n) {H B : Subgroup (Perm (Fin n))} (g : Perm 
     (hgen : H ≤ B ⊔ B.map (MulAut.conj g).toMonoidHom) (hfix : fixW M H = ⊥) :
     Nat.card M.W ≤ (fixW M B).index ^ 2 := by
   have h1 : fixW M (B ⊔ B.map (MulAut.conj g).toMonoidHom) = ⊥ :=
-    eq_bot_iff.mpr (hfix ▸ fixW_antitone M hgen)
+    eq_bot_iff.mpr (hfix ▸ F53Push.fixW_anti M hgen)
   have h2 := index_fixW_sup_le M B (B.map (MulAut.conj g).toMonoidHom)
   rw [h1, Subgroup.index_bot, fidx_conj, ← sq] at h2
   exact h2

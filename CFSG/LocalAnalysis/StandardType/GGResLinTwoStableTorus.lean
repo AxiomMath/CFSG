@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySplitRefl
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordAux
 public import CFSG.GroupTheory.IndexThreeCosets
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalAutAux2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,16 +15,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.StandardType.HdRo7C
-
-private theorem largeEvenRawDatumLegacy_exists_stable {lab : LargeEvenLabel} {Q : LargeEvenRawCont}
-    (h : LargeEvenRawDatumLegacy lab Q) :
-    ∃ (R : Type) (_ : Group R) (I F : Set (MulAut R)), Q R I F := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t <;> dsimp only [LargeEvenRawDatumLegacy] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, _, _, _, b, c, _, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
-    | (obtain ⟨K, _, _, _, hq⟩ := h; exact ⟨_, _, _, _, hq⟩)
 
 theorem GGResHyp.linTwo_stable_torus
     {G : Type} [Group G] [Finite G]
@@ -50,7 +41,7 @@ theorem GGResHyp.linTwo_stable_torus
             ∀ b ∈ Bs, ∃ φ ∈ I, LargeEvenInduces θ (fun l l' : ↥L =>
               (l' : G) = b⁻¹ * (l : G) * b) φ
   have hrawQ : LargeEvenRawDatumLegacy lab' Q := hraw
-  obtain ⟨R, hR, I, F, hQ⟩ := largeEvenRawDatumLegacy_exists_stable (Q := Q) hrawQ
+  obtain ⟨R, hR, I, F, hQ⟩ := GGQ2Prime.rawDatumLegacy_exists (Q := Q) hrawQ
   have hlab'_eq : lab' = lab := hQ.2.2.choose_spec.1.2
   subst lab'
   obtain ⟨t, l, n⟩ := lab
@@ -145,7 +136,7 @@ theorem GGResHyp.linTwo_stable_torus
     TwoThree.ggTorusLift_two hK2 hd5
   have hlift : GGTorusLift 3 (d / 2)
       (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K) hlift0
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv d K) hlift0
   have hTB := ggTorusTBGroup_of_L hH.1 hperf θ hBsN hBsI hlift
   have hr : 3 ^ (d / 2) ≤ Nat.card ↥A := hTB.2.2.2.2.2.1
   obtain ⟨s, e, T, wt, hZinj, hTA, hs, hwpos, hwt, hwinv⟩ :=

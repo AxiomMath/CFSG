@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22O
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -31,7 +32,7 @@ theorem QL_facts (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I h) :
   have hNN := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
   have hTN : T ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := e.hyp.normalizes.trans hNN
   have hTLT : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo e.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo e.hyp.sylow le_sup_right
   have h1 : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_left) (sup_le hLN hTN)
@@ -39,7 +40,7 @@ theorem QL_facts (h1222 : Stmt12_2_2) (e : Extra3 T L V H P U I h) :
   have hΦM : (frattini ↥P).map P.subtype ≤ Subgroup.normalizer (L : Set G) := by
     rw [← hPΦ]
     exact inf_le_right
-  exact ⟨h1.trans (pCoreOf_two_le_of_isSylowTwoOf hTLT), le_pCoreOf_L e.hyp hVT hV2, hLN, hTN,
+  exact ⟨h1.trans (F53Push.pCoreOf_le_of_sylow hTLT), le_pCoreOf_L e.hyp hVT hV2, hLN, hTN,
     hΦM.trans hNN⟩
 
 theorem zpowers_eq (e : Extra3 T L V H P U I h) {g : G} (hg : g ∈ (frattini ↥P).map P.subtype)

@@ -212,58 +212,6 @@ theorem nontrivial_of_isOmMA {X : Type} [Group X] {l q : ℕ} (hl : 4 ≤ l) (h 
     | _ => simp [P, isOmM, onLie] at hPd
   · omega
 
-private theorem splits_of_isOmPA_aux1 {Ω : Type} [Group Ω] [Finite Ω]
-    {S : Subgroup Ω} {p n k : ℕ} (hqs : CFSG.Open.IsQuasisimple ↥S) (hn : 4 ≤ n)
-    (hS : catalogIs (PSimple p S) (isOmPA n (2 ^ k))) :
-    StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) .POmegaPlus n 2 k := by
-  obtain ⟨i0, hi0, ⟨eCat⟩⟩ := hS
-  let P : TauCeti.LieTypeIndex → Prop :=
-    fun d => ∃ hv : d.Valid, isOmP n (2 ^ k) (.lie ⟨d, hv⟩)
-  have hS_onLie : catalogIs (PSimple p S) (onLie P) := by
-    refine ⟨i0, ?_, ⟨eCat⟩⟩
-    rcases hi0 with h1 | ⟨hn3, -⟩
-    · cases i0 with
-      | cyclic a b => simp [isOmP, onLie] at h1
-      | alternating a b => simp [isOmP, onLie] at h1
-      | sporadic s => simp [isOmP, onLie] at h1
-      | lie idx => exact ⟨idx.2, h1⟩
-    · omega
-  have hmodel : StatedClassicalModel (PSimple p S) .POmegaPlus n 2 k := by
-    obtain ⟨d, hv, hPd, ⟨e0⟩⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex hS_onLie
-    cases d with
-    | D r q =>
-      obtain ⟨hv', hPd'⟩ := hPd
-      have hrq : r = n ∧ q.card = 2 ^ k := by simpa [isOmP, onLie] using hPd'
-      obtain ⟨hr, hqc⟩ := hrq
-      have hcard2 : 2 ≤ q.card := q.isPrimePow_card.two_le
-      have hkpos : k ≠ 0 := by
-        intro hk
-        subst hk
-        rw [pow_zero] at hqc
-        omega
-      have hpow : q.p ^ q.exponent = 2 ^ k := by
-        rw [← TauCeti.PrimePower.card_def, hqc]
-      obtain ⟨hq2, hqexp⟩ :=
-        Nat.Prime.pow_inj' q.prime_p Nat.prime_two (Nat.ne_of_gt q.exponent_pos) hkpos hpow
-      have hM := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hq2 e0
-      simpa [hr, hq2, hqexp] using hM
-    | _ => simp [P, isOmP, onLie] at hPd
-  have hnt : Nontrivial (PSimple p S) :=
-    (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus
-      (PSimple p S) n 2 k hmodel).1
-  obtain ⟨ePZ⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter p S hqs hnt
-  exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ePZ hmodel
-
-private theorem splits_of_isOmPA_aux2 {n k : ℕ} (hn : 4 ≤ n) :
-    ∀ lab : CFSG.Assembly.LargeEvenLabel,
-      CFSG.StandardType.GGLabelIso lab ⟨.D, n, k⟩ → lab = ⟨.D, n, k⟩ := by
-  intro lab h
-  obtain ⟨t, r, m⟩ := lab
-  unfold CFSG.StandardType.GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
-
 private theorem splits_of_isOmPA_aux3 {p l f : ℕ}
     (h : GLASplit16 p (⟨.D, l, f⟩ : CFSG.Assembly.LargeEvenLabel)) :
     p ∣ 2 ^ f - 1 ∨ (f = 1 ∧ p = 3) := by
@@ -280,8 +228,8 @@ theorem splits_of_isOmPA (hRig : CFSG.StandardType.GGLabelRigidInput) {Ω : Type
     (hS : catalogIs (PSimple p S) (isOmPA l (2 ^ f))) (hsplit : SplitInnerDiagMarking16 p B S) :
     p ∣ 2 ^ f - 1 ∨ (f = 1 ∧ p = 3) := by
   have hqs' : CFSG.IsQuasisimple ↥S :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open hqs
-  have hmodelZ := splits_of_isOmPA_aux1 hqs hl hS
+    Quasithin.B1Red.isQuasisimple_of_open hqs
+  have hmodelZ := S172B.model_centerQuot_of_catalogIs_plus hqs hl hS
   have hHasTarget : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel ↥S (· = ⟨.D, l, f⟩) :=
     CFSG.LocalAnalysis.GLTheoremA.Y10F.hasLabel_of_statedClassicalModel_POmegaPlus hqs' hmodelZ
   obtain ⟨-, lab, hlab, hraw⟩ := hsplit
@@ -295,64 +243,11 @@ theorem splits_of_isOmPA (hRig : CFSG.StandardType.GGLabelRigidInput) {Ω : Type
     exact ⟨θ⟩
   have hIso : CFSG.StandardType.GGLabelIso lab ⟨.D, l, f⟩ :=
     hRig lab ⟨.D, l, f⟩ (↥S ⧸ Subgroup.center ↥S) hlab hlabT hHasLab hHasLabTarget
-  have hlab_eq : lab = ⟨.D, l, f⟩ := splits_of_isOmPA_aux2 hl lab hIso
+  have hlab_eq : lab = ⟨.D, l, f⟩ := S172B.eq_of_ggLabelIso_D hl lab hIso
   subst hlab_eq
   obtain ⟨R, _, I, F, hcont⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
   obtain ⟨-, -, θ, hsplit16, -⟩ := hcont
   exact splits_of_isOmPA_aux3 hsplit16
-
-private theorem splits_of_isOmMA_aux1 {Ω : Type} [Group Ω] [Finite Ω]
-    {S : Subgroup Ω} {p n k : ℕ} (hqs : CFSG.Open.IsQuasisimple ↥S) (hn : 4 ≤ n)
-    (hS : catalogIs (PSimple p S) (isOmMA n (2 ^ k))) :
-    StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) .POmegaMinus n 2 k := by
-  obtain ⟨i0, hi0, ⟨eCat⟩⟩ := hS
-  let P : TauCeti.LieTypeIndex → Prop :=
-    fun d => ∃ hv : d.Valid, isOmM n (2 ^ k) (.lie ⟨d, hv⟩)
-  have hS_onLie : catalogIs (PSimple p S) (onLie P) := by
-    refine ⟨i0, ?_, ⟨eCat⟩⟩
-    rcases hi0 with h1 | ⟨hn3, -⟩
-    · cases i0 with
-      | cyclic a b => simp [isOmM, onLie] at h1
-      | alternating a b => simp [isOmM, onLie] at h1
-      | sporadic s => simp [isOmM, onLie] at h1
-      | lie idx => exact ⟨idx.2, h1⟩
-    · omega
-  have hmodel : StatedClassicalModel (PSimple p S) .POmegaMinus n 2 k := by
-    obtain ⟨d, hv, hPd, ⟨e0⟩⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex hS_onLie
-    cases d with
-    | twistedD r q =>
-      obtain ⟨hv', hPd'⟩ := hPd
-      have hrq : r = n ∧ q.card = 2 ^ k := by simpa [isOmM, onLie] using hPd'
-      obtain ⟨hr, hqc⟩ := hrq
-      have hcard2 : 2 ≤ q.card := q.isPrimePow_card.two_le
-      have hkpos : k ≠ 0 := by
-        intro hk
-        subst hk
-        rw [pow_zero] at hqc
-        omega
-      have hpow : q.p ^ q.exponent = 2 ^ k := by
-        rw [← TauCeti.PrimePower.card_def, hqc]
-      obtain ⟨hq2, hqexp⟩ :=
-        Nat.Prime.pow_inj' q.prime_p Nat.prime_two (Nat.ne_of_gt q.exponent_pos) hkpos hpow
-      have hM :=
-        CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hq2 e0
-      simpa [hr, hq2, hqexp] using hM
-    | _ => simp [P, isOmM, onLie] at hPd
-  have hnt : Nontrivial (PSimple p S) :=
-    (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus
-      (PSimple p S) n 2 k hmodel).1
-  obtain ⟨ePZ⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter p S hqs hnt
-  exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ePZ hmodel
-
-private theorem splits_of_isOmMA_aux2 {n k : ℕ} (hn : 4 ≤ n) :
-    ∀ lab : CFSG.Assembly.LargeEvenLabel,
-      CFSG.StandardType.GGLabelIso lab ⟨.twD, n, k⟩ → lab = ⟨.twD, n, k⟩ := by
-  intro lab h
-  obtain ⟨t, r, m⟩ := lab
-  unfold CFSG.StandardType.GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
 private theorem splits_of_isOmMA_aux3 {p l f : ℕ}
     (h : GLASplit16 p (⟨.twD, l, f⟩ : CFSG.Assembly.LargeEvenLabel)) :
@@ -373,8 +268,8 @@ theorem splits_of_isOmMA (hRig : CFSG.StandardType.GGLabelRigidInput) {Ω : Type
     (hS : catalogIs (PSimple p S) (isOmMA l (2 ^ f))) (hsplit : SplitInnerDiagMarking16 p B S) :
     p ∣ 2 ^ f - 1 ∨ p ∣ 2 ^ f + 1 := by
   have hqs' : CFSG.IsQuasisimple ↥S :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open hqs
-  have hmodelZ := splits_of_isOmMA_aux1 hqs hl hS
+    Quasithin.B1Red.isQuasisimple_of_open hqs
+  have hmodelZ := S172C.model_centerQuot_of_catalogIs hqs hl hS
   have hHasTarget : CFSG.LocalAnalysis.GLTheoremA.Y10F.HasLabel ↥S (· = ⟨.twD, l, f⟩) :=
     CFSG.LocalAnalysis.GLTheoremA.Y10F.hasLabel_of_statedClassicalModel_POmegaMinus hqs' hmodelZ
   obtain ⟨-, lab, hlab, hraw⟩ := hsplit
@@ -388,55 +283,11 @@ theorem splits_of_isOmMA (hRig : CFSG.StandardType.GGLabelRigidInput) {Ω : Type
     exact ⟨θ⟩
   have hIso : CFSG.StandardType.GGLabelIso lab ⟨.twD, l, f⟩ :=
     hRig lab ⟨.twD, l, f⟩ (↥S ⧸ Subgroup.center ↥S) hlab hlabT hHasLab hHasLabTarget
-  have hlab_eq : lab = ⟨.twD, l, f⟩ := splits_of_isOmMA_aux2 hl lab hIso
+  have hlab_eq : lab = ⟨.twD, l, f⟩ := S172C.eq_of_ggLabelIso_twD hl lab hIso
   subst hlab_eq
   obtain ⟨R, _, I, F, hcont⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
   obtain ⟨-, -, θ, hsplit16, -⟩ := hcont
   exact splits_of_isOmMA_aux3 hsplit16
-
-private theorem isPGroup_two_center_of_isOmPA_aux1 {Ω : Type} [Group Ω] [Finite Ω]
-    {S : Subgroup Ω} {p n k : ℕ} (hqs : CFSG.Open.IsQuasisimple ↥S) (hn : 4 ≤ n)
-    (hS : catalogIs (PSimple p S) (isOmPA n (2 ^ k))) :
-    StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) .POmegaPlus n 2 k := by
-  obtain ⟨i0, hi0, ⟨eCat⟩⟩ := hS
-  let P : TauCeti.LieTypeIndex → Prop :=
-    fun d => ∃ hv : d.Valid, isOmP n (2 ^ k) (.lie ⟨d, hv⟩)
-  have hS_onLie : catalogIs (PSimple p S) (onLie P) := by
-    refine ⟨i0, ?_, ⟨eCat⟩⟩
-    rcases hi0 with h1 | ⟨hn3, -⟩
-    · cases i0 with
-      | cyclic a b => simp [isOmP, onLie] at h1
-      | alternating a b => simp [isOmP, onLie] at h1
-      | sporadic s => simp [isOmP, onLie] at h1
-      | lie idx => exact ⟨idx.2, h1⟩
-    · omega
-  have hmodel : StatedClassicalModel (PSimple p S) .POmegaPlus n 2 k := by
-    obtain ⟨d, hv, hPd, ⟨e0⟩⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex hS_onLie
-    cases d with
-    | D r q =>
-      obtain ⟨hv', hPd'⟩ := hPd
-      have hrq : r = n ∧ q.card = 2 ^ k := by simpa [isOmP, onLie] using hPd'
-      obtain ⟨hr, hqc⟩ := hrq
-      have hcard2 : 2 ≤ q.card := q.isPrimePow_card.two_le
-      have hkpos : k ≠ 0 := by
-        intro hk
-        subst hk
-        rw [pow_zero] at hqc
-        omega
-      have hpow : q.p ^ q.exponent = 2 ^ k := by
-        rw [← TauCeti.PrimePower.card_def, hqc]
-      obtain ⟨hq2, hqexp⟩ :=
-        Nat.Prime.pow_inj' q.prime_p Nat.prime_two (Nat.ne_of_gt q.exponent_pos) hkpos hpow
-      have hM := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hq2 e0
-      simpa [hr, hq2, hqexp] using hM
-    | _ => simp [P, isOmP, onLie] at hPd
-  have hnt : Nontrivial (PSimple p S) :=
-    (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaPlus
-      (PSimple p S) n 2 k hmodel).1
-  obtain ⟨ePZ⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter p S hqs hnt
-  exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ePZ hmodel
 
 private theorem isPGroup_two_center_of_isOmPA_aux3 {Ω : Type} [Group Ω] [Finite Ω]
     {S : Subgroup Ω} (hqs : CFSG.Open.IsQuasisimple ↥S) (Z₂ : Subgroup ↥S) [Z₂.Normal]
@@ -483,7 +334,7 @@ private theorem isPGroup_two_center_of_isOmPA_aux2
   let ψ : ↥S →* ↥S ⧸ Z₂ := QuotientGroup.mk' Z₂
   have : Group.IsPerfect ↥S := ⟨hqs.1⟩
   have hLq : CFSG.IsQuasisimple (↥S ⧸ Z₂) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open
+    Quasithin.B1Red.isQuasisimple_of_open
       (CFSG.ComponentClassification.Quasisimple.central_quotient hqs Z₂ hZ₂le)
   have hcenterL : Z.map ψ = Subgroup.center (↥S ⧸ Z₂) :=
     CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel ψ
@@ -509,52 +360,7 @@ theorem isPGroup_two_center_of_isOmPA
     {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω}
     (hqs : CFSG.Open.IsQuasisimple ↥S) {p l f : ℕ} (hl : 4 ≤ l) (_hf : 1 ≤ f)
     (hS : catalogIs (PSimple p S) (isOmPA l (2 ^ f))) : IsPGroup 2 (Subgroup.center ↥S) :=
-  isPGroup_two_center_of_isOmPA_aux2 hqs (isPGroup_two_center_of_isOmPA_aux1 hqs hl hS)
-
-private theorem isPGroup_two_center_of_isOmMA_aux1 {Ω : Type} [Group Ω] [Finite Ω]
-    {S : Subgroup Ω} {p n k : ℕ} (hqs : CFSG.Open.IsQuasisimple ↥S) (hn : 4 ≤ n)
-    (hS : catalogIs (PSimple p S) (isOmMA n (2 ^ k))) :
-    StatedClassicalModel (↥S ⧸ Subgroup.center ↥S) .POmegaMinus n 2 k := by
-  obtain ⟨i0, hi0, ⟨eCat⟩⟩ := hS
-  let P : TauCeti.LieTypeIndex → Prop :=
-    fun d => ∃ hv : d.Valid, isOmM n (2 ^ k) (.lie ⟨d, hv⟩)
-  have hS_onLie : catalogIs (PSimple p S) (onLie P) := by
-    refine ⟨i0, ?_, ⟨eCat⟩⟩
-    rcases hi0 with h1 | ⟨hn3, -⟩
-    · cases i0 with
-      | cyclic a b => simp [isOmM, onLie] at h1
-      | alternating a b => simp [isOmM, onLie] at h1
-      | sporadic s => simp [isOmM, onLie] at h1
-      | lie idx => exact ⟨idx.2, h1⟩
-    · omega
-  have hmodel : StatedClassicalModel (PSimple p S) .POmegaMinus n 2 k := by
-    obtain ⟨d, hv, hPd, ⟨e0⟩⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex hS_onLie
-    cases d with
-    | twistedD r q =>
-      obtain ⟨hv', hPd'⟩ := hPd
-      have hrq : r = n ∧ q.card = 2 ^ k := by simpa [isOmM, onLie] using hPd'
-      obtain ⟨hr, hqc⟩ := hrq
-      have hcard2 : 2 ≤ q.card := q.isPrimePow_card.two_le
-      have hkpos : k ≠ 0 := by
-        intro hk
-        subst hk
-        rw [pow_zero] at hqc
-        omega
-      have hpow : q.p ^ q.exponent = 2 ^ k := by
-        rw [← TauCeti.PrimePower.card_def, hqc]
-      obtain ⟨hq2, hqexp⟩ :=
-        Nat.Prime.pow_inj' q.prime_p Nat.prime_two (Nat.ne_of_gt q.exponent_pos) hkpos hpow
-      have hM :=
-        CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hq2 e0
-      simpa [hr, hq2, hqexp] using hM
-    | _ => simp [P, isOmM, onLie] at hPd
-  have hnt : Nontrivial (PSimple p S) :=
-    (CFSG.ClassicalGroups.Orthogonal.isSimpleGroup_of_statedClassicalModel_POmegaMinus
-      (PSimple p S) n 2 k hmodel).1
-  obtain ⟨ePZ⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter p S hqs hnt
-  exact CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv ePZ hmodel
+  isPGroup_two_center_of_isOmPA_aux2 hqs (S172B.model_centerQuot_of_catalogIs_plus hqs hl hS)
 
 private theorem isPGroup_two_center_of_isOmMA_aux2
     {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω}
@@ -571,7 +377,7 @@ private theorem isPGroup_two_center_of_isOmMA_aux2
   let ψ : ↥S →* ↥S ⧸ Z₂ := QuotientGroup.mk' Z₂
   have : Group.IsPerfect ↥S := ⟨hqs.1⟩
   have hLq : CFSG.IsQuasisimple (↥S ⧸ Z₂) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open
+    Quasithin.B1Red.isQuasisimple_of_open
       (CFSG.ComponentClassification.Quasisimple.central_quotient hqs Z₂ hZ₂le)
   have hcenterL : Z.map ψ = Subgroup.center (↥S ⧸ Z₂) :=
     CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel ψ
@@ -597,7 +403,7 @@ theorem isPGroup_two_center_of_isOmMA
     {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω}
     (hqs : CFSG.Open.IsQuasisimple ↥S) {p l f : ℕ} (hl : 4 ≤ l) (_hf : 1 ≤ f)
     (hS : catalogIs (PSimple p S) (isOmMA l (2 ^ f))) : IsPGroup 2 (Subgroup.center ↥S) :=
-  isPGroup_two_center_of_isOmMA_aux2 hqs (isPGroup_two_center_of_isOmMA_aux1 hqs hl hS)
+  isPGroup_two_center_of_isOmMA_aux2 hqs (S172C.model_centerQuot_of_catalogIs hqs hl hS)
 
 theorem exists_model_D
     (hRig : CFSG.StandardType.GGLabelRigidInput) (hb : CatDistinct.OrderBridge) (hOdd : Chev2OddAmb)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.Sec2Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -110,7 +112,7 @@ theorem isOffAt_smul {γ ρ : Vtx X} {F : Subgroup X.Universal} (hF : IsOffAt X 
   · rw [qv_smul]
     exact Subgroup.map_mono hFρ
   · rwa [qv_smul, map_conj_le_map_conj_iff]
-  · rw [← centralizer_map_mulEquiv, xm_smul, qv_smul,
+  · rw [← map_centralizer_mulAut, xm_smul, qv_smul,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
     exact hineq
@@ -123,19 +125,19 @@ theorem isOffAt_smul_iff {γ ρ : Vtx X} {F : Subgroup X.Universal} (g : X.Unive
     rwa [inv_smul_smul, inv_smul_smul] at this
   · intro hF
     have := isOffAt_smul X hF g
-    rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at this
+    rwa [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one] at this
 
 theorem OffDataAt.smul {γ ρ : Vtx X} (hO : OffDataAt X γ ρ) (g : X.Universal) :
     OffDataAt X (g • γ) (g • ρ) := by
   have back : ∀ K : Subgroup X.Universal,
       (K.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = K := fun K => by
-    rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one]
   refine ⟨fun F₁ F₂ h₁ h₂ => ?_, fun F hF => ?_, fun F hF => ?_⟩
   · have := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom)
       (hO.uniq _ _ ((isOffAt_smul_iff X g).mp h₁) ((isOffAt_smul_iff X g).mp h₂))
     rwa [Subgroup.map_sup, Subgroup.map_sup, back, back, ← qv_smul] at this
   · have h := hO.eq _ ((isOffAt_smul_iff X g).mp hF)
-    rw [← back F, ← centralizer_map_mulEquiv, xm_smul, qv_smul,
+    rw [← back F, ← map_centralizer_mulAut, xm_smul, qv_smul,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
     exact h
@@ -143,7 +145,7 @@ theorem OffDataAt.smul {γ ρ : Vtx X} (hO : OffDataAt X γ ρ) (g : X.Universal
     refine ⟨Z.map (MulAut.conj g).toMonoidHom, ?_, ?_, fun Y hYρ hYF => ?_⟩
     · rw [xm_smul]
       exact Subgroup.map_mono hZX
-    · rwa [← back F, ← centralizer_map_mulEquiv, map_conj_le_map_conj_iff]
+    · rwa [← back F, ← map_centralizer_mulAut, map_conj_le_map_conj_iff]
     · have hYρ' : Y.map (MulAut.conj g⁻¹).toMonoidHom ≤ Qv X ρ := by
         rw [qv_smul] at hYρ
         rw [← map_conj_le_map_conj_iff g, back]
@@ -151,12 +153,12 @@ theorem OffDataAt.smul {γ ρ : Vtx X} (hO : OffDataAt X γ ρ) (g : X.Universal
       have hYF' : Y.map (MulAut.conj g⁻¹).toMonoidHom ≤
           Subgroup.centralizer ((F.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup _) :
             Set X.Universal) := by
-        rw [← centralizer_map_mulEquiv]
+        rw [← map_centralizer_mulAut]
         exact Subgroup.map_mono hYF
       have key := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (hY _ hYρ' hYF')
       rw [Subgroup.map_commutator, back, Subgroup.map_sup, Subgroup.map_commutator,
         Subgroup.map_commutator, back, back, Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-        ← xm_smul, centralizer_map_mulEquiv, back] at key
+        ← xm_smul, map_centralizer_mulAut, back] at key
       exact key
 
 theorem offDataAt_of_edge {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGraph.Adj α β)
@@ -167,12 +169,12 @@ theorem offDataAt_of_edge {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGra
 
 variable {X}
 
-private theorem relIndex_ne_zero_of_le' {H K P : Subgroup X.Universal} (hKP : K ≤ P)
+public theorem relIndex_ne_zero_of_le' {H K P : Subgroup X.Universal} (hKP : K ≤ P)
     [Finite P] : H.relIndex K ≠ 0 := by
   have : Finite K := Finite.of_injective _ (Subgroup.inclusion_injective hKP)
   exact Subgroup.index_ne_zero_of_finite
 
-private theorem relIndex_centralizer_le' {Q V E P : Subgroup X.Universal} (hEP : E ≤ P)
+public theorem relIndex_centralizer_le' {Q V E P : Subgroup X.Universal} (hEP : E ≤ P)
     [Finite P] (hQV : Q ≤ Subgroup.centralizer (V : Set X.Universal)) :
     (Subgroup.centralizer (V : Set X.Universal)).relIndex E ≤ Q.relIndex E := by
   rw [← Subgroup.inf_relIndex_right, ← Subgroup.inf_relIndex_right (H := Q)]

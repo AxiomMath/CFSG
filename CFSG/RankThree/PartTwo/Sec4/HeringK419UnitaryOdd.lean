@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofLieP
 public import CFSG.RankThree.PartTwo.Sec21.Item223CensusResProofRankTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,10 +26,10 @@ theorem pRank_projSL_four_le_two {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) (hq3 
     have := CFSG.BenderSuzuki.External.huppert_II_6_13 (K := F) 4 (by norm_num)
       (Or.inl (by norm_num)) (Or.inl (by norm_num))
     exact (Sec4.projSLEquivPSLn 4 F).isSimpleGroup
-  exact Sec21.Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+  exact vacPRank_le_two_of_card_le fun B hB =>
     Sec4.card_le_of_projImage (GeneralLinearGroup.det : GL (Fin 4) F →* Fˣ).ker hs (m := 4)
       (by norm_num) (fun c hc => by
-        apply Sec4.pow_four_of_det_scalar
+        apply pow_four_of_det_scalar
         have := congrArg Units.val (MonoidHom.mem_ker.mp hc)
         rwa [GeneralLinearGroup.val_det_apply] at this) (by norm_num)
       (fun P hPH hcomm hexp => by
@@ -49,13 +50,13 @@ theorem pRank_projSU_four_le_two {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) (hf 
         intro h
         exact absurd (Prod.mk.inj h).1 (by norm_num))
     exact (Sec4.projSUEquivStatedProj 4 p f).isSimpleGroup
-  exact Sec21.Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+  exact vacPRank_le_two_of_card_le fun B hB =>
     Sec4.card_le_of_projImage (Subgroup.closure {A : GL (Fin 4) F |
       GeneralLinearGroup.det A = 1 ∧
       ((A : Matrix (Fin 4) (Fin 4) F).map (· ^ (p ^ f)))ᵀ *
         (A : Matrix (Fin 4) (Fin 4) F) = 1})
       hs (m := 4) (by norm_num)
-      (fun c hc => Sec4.pow_four_of_det_scalar (Sec4.det_of_mem_closure_su _ hc))
+      (fun c hc => pow_four_of_det_scalar (Sec4.det_of_mem_closure_su _ hc))
       (by norm_num) (fun P hPH hcomm hexp => by
         have : Finite F := inferInstance
         have : Finite P := Finite.of_injective _ Subtype.val_injective

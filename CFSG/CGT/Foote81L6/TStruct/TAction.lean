@@ -3,6 +3,11 @@ module
 public import CFSG.CGT.Foote81L6.TStruct.Lemma2One
 public import CFSG.CGT.Foote81L6.TStruct.SDFour
 public import CFSG.CGT.Foote81L6.TStruct.DihSub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -76,7 +81,7 @@ theorem eq_of_comm_B₀B₁ {z : G} (hz : z ∈ D.B₀ ⊔ D.B₁)
   obtain ⟨z₀, hz₀, z₁, hz₁, rfl⟩ := D.mem_B₀B₁_iff.1 hz
   have h₀ : ∀ y ∈ D.B₀, y * z₀ = z₀ * y := by
     intro y hy
-    have h1 := hc y (mem_sup_left hy)
+    have h1 := hc y (Subgroup.mem_sup_left hy)
     have h2 : y * z₁ = z₁ * y := D.B₀_comm_B₁ y hy z₁ hz₁
     have : y * z₀ * z₁ = z₀ * y * z₁ := by
       calc y * z₀ * z₁ = y * (z₀ * z₁) := mul_assoc _ _ _
@@ -87,7 +92,7 @@ theorem eq_of_comm_B₀B₁ {z : G} (hz : z ∈ D.B₀ ⊔ D.B₁)
     exact mul_right_cancel this
   have h₁ : ∀ y ∈ D.B₁, y * z₁ = z₁ * y := by
     intro y hy
-    have h1 := hc y (mem_sup_right hy)
+    have h1 := hc y (Subgroup.mem_sup_right hy)
     have h2 : z₀ * y = y * z₀ := D.B₀_comm_B₁ z₀ hz₀ y hy
     have : z₀ * (y * z₁) = z₀ * (z₁ * y) := by
       calc z₀ * (y * z₁) = (z₀ * y) * z₁ := (mul_assoc _ _ _).symm
@@ -117,7 +122,7 @@ theorem b₀_mul_b : D.b₀ * D.b = D.b₁ := by
 
 theorem conj_t_b₀ : D.t * D.b₀ * D.t⁻¹ = D.b₁ := by
   have hmem : D.t * D.b₀ * D.t⁻¹ ∈ D.B₀ ⊔ D.B₁ :=
-    D.conj_mem_B₀B₁ D.t_mem_T (mem_sup_left D.b₀_mem)
+    D.conj_mem_B₀B₁ D.t_mem_T (Subgroup.mem_sup_left D.b₀_mem)
   have hcen : ∀ w ∈ D.B₀ ⊔ D.B₁, w * (D.t * D.b₀ * D.t⁻¹) = (D.t * D.b₀ * D.t⁻¹) * w := by
     intro w hw
     have hw' : D.t⁻¹ * w * D.t ∈ D.B₀ ⊔ D.B₁ := by
@@ -153,14 +158,14 @@ theorem conj_t_b₀ : D.t * D.b₀ * D.t⁻¹ = D.b₁ := by
       card_zpowers_sup_zpowers D.b₀_mul_b₀ D.b₁_mul_b₁ D.b₀_ne_one D.b₁_ne_one D.b₀_ne_b₁ hb₀b₁
     have hVcen : ∀ v ∈ V, v ∈ D.B₀ ⊔ D.B₁ ∧ ∀ w ∈ D.B₀ ⊔ D.B₁, w * v = v * w := by
       intro v hv
-      refine ⟨(sup_le (zpowers_le.2 (mem_sup_left D.b₀_mem))
-        (zpowers_le.2 (mem_sup_right D.b₁_mem))) hv, fun w hw => ?_⟩
-      exact comm_of_mem_sup (fun x hx => by
-          rcases eq_one_or_eq_of_mem_zpowers D.b₀_mul_b₀ hx with rfl | rfl
+      refine ⟨(sup_le (zpowers_le.2 (Subgroup.mem_sup_left D.b₀_mem))
+        (zpowers_le.2 (Subgroup.mem_sup_right D.b₁_mem))) hv, fun w hw => ?_⟩
+      exact ineq_commute_sup (fun x hx => by
+          rcases mem_zpowers_involution D.b₀_mul_b₀ hx with rfl | rfl
           · rw [mul_one, one_mul]
           · exact (D.b₀_comm_B₀B₁ hw).symm)
         (fun x hx => by
-          rcases eq_one_or_eq_of_mem_zpowers D.b₁_mul_b₁ hx with rfl | rfl
+          rcases mem_zpowers_involution D.b₁_mul_b₁ hx with rfl | rfl
           · rw [mul_one, one_mul]
           · exact (D.b₁_comm_B₀B₁ hw).symm) hv |>.symm
     have hBV : ∀ g ∈ D.B, ∀ v ∈ V, g * v * g⁻¹ ∈ V := by
@@ -178,9 +183,9 @@ theorem conj_t_b₀ : D.t * D.b₀ * D.t⁻¹ = D.b₁ := by
           _ = (g * v * g⁻¹) * w := by group
       rcases D.eq_of_comm_B₀B₁ hmem' hcen' with h | h | h | h <;> rw [h]
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers _)
-      · exact mem_sup_right (mem_zpowers _)
-      · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
+      · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
     have hPN : D.B ⊓ centralizer ({D.t} : Set G) ≤
         D.B ⊓ centralizer ({D.t} : Set G) ⊓ normalizer (V : Set G) := by
       intro g hg
@@ -238,7 +243,7 @@ theorem conj_t_mem_B₀t {y : G} (hy : y ∈ D.B₀) : D.t * y * D.t⁻¹ ∈ D.
 
 theorem B₀t_le_B₀B₁ : D.B₀t ≤ D.B₀ ⊔ D.B₁ := by
   rintro _ ⟨y, hy, rfl⟩
-  exact D.conj_mem_B₀B₁ D.t_mem_T (mem_sup_left hy)
+  exact D.conj_mem_B₀B₁ D.t_mem_T (Subgroup.mem_sup_left hy)
 
 theorem b₀_mem_of_normal {X : Subgroup G} (hX : X ≤ D.B₀)
     (hn : ∀ h ∈ D.B₀, ∀ x ∈ X, h * x * h⁻¹ ∈ X) (hne : X ≠ ⊥) : D.b₀ ∈ X := by
@@ -266,7 +271,7 @@ theorem B₀_inf_B₀t : D.B₀ ⊓ D.B₀t = ⊥ := by
     refine mem_inf.2 ⟨mul_mem (mul_mem hh hx.1) (inv_mem hh), ?_⟩
     rw [mem_B₀t_iff]
     have hx' := (D.mem_B₀t_iff).1 hx.2
-    have hth : D.t * h * D.t⁻¹ ∈ D.B₀ ⊔ D.B₁ := D.conj_mem_B₀B₁ D.t_mem_T (mem_sup_left hh)
+    have hth : D.t * h * D.t⁻¹ ∈ D.B₀ ⊔ D.B₁ := D.conj_mem_B₀B₁ D.t_mem_T (Subgroup.mem_sup_left hh)
     have e : D.t * (h * x * h⁻¹) * D.t⁻¹ =
         (D.t * h * D.t⁻¹) * (D.t * x * D.t⁻¹) * (D.t * h * D.t⁻¹)⁻¹ := by group
     rw [e]
@@ -289,7 +294,7 @@ theorem B₀_comm_B₀t {x y : G} (hx : x ∈ D.B₀) (hy : y ∈ D.B₀t) : x *
   have h2 : x * y * x⁻¹ * y⁻¹ ∈ D.B₀t := by
     rw [mem_B₀t_iff]
     have hy' := (D.mem_B₀t_iff).1 hy
-    have hxt : D.t * x * D.t⁻¹ ∈ D.B₀ ⊔ D.B₁ := D.conj_mem_B₀B₁ D.t_mem_T (mem_sup_left hx)
+    have hxt : D.t * x * D.t⁻¹ ∈ D.B₀ ⊔ D.B₁ := D.conj_mem_B₀B₁ D.t_mem_T (Subgroup.mem_sup_left hx)
     have e : D.t * (x * y * x⁻¹ * y⁻¹) * D.t⁻¹ =
         ((D.t * x * D.t⁻¹) * (D.t * y * D.t⁻¹) * (D.t * x * D.t⁻¹)⁻¹) *
           (D.t * y * D.t⁻¹)⁻¹ := by group
@@ -310,14 +315,14 @@ theorem B₀_sup_B₀t : D.B₀ ⊔ D.B₀t = D.B₀ ⊔ D.B₁ := by
   have hle : D.B₀ ⊔ D.B₀t ≤ D.B₀ ⊔ D.B₁ := sup_le le_sup_left D.B₀t_le_B₀B₁
   have : Finite ↥(D.B₀ ⊔ D.B₁) := Nat.finite_of_card_ne_zero (by rw [D.card_B₀B₁]; positivity)
   refine eq_of_le_of_card_ge hle ?_
-  rw [D.card_B₀B₁, card_sup_of_le_normalizer (le_normalizer_of_comm fun x hx y hy =>
+  rw [D.card_B₀B₁, inv_card_sup (le_normalizer_of_elementwise_commute fun x hx y hy =>
     D.B₀_comm_B₀t hx hy) D.B₀_inf_B₀t, D.card_B₀, D.card_B₀t, ← pow_add, two_mul]
 
 theorem exists_At_conj_A {x : G} (hx : x ∈ T) :
     ∃ α ∈ D.A ⊔ zpowers D.t, (∀ u ∈ D.A, x * u * x⁻¹ = α * u * α⁻¹) ∧ (α ∈ D.A ↔ x ∈ D.T₀) := by
   by_cases h0 : x ∈ D.T₀
   · obtain ⟨y, hy, w, hw, rfl⟩ := D.mem_T₀_iff.1 h0
-    refine ⟨y, mem_sup_left hy, fun u hu => ?_, iff_of_true hy h0⟩
+    refine ⟨y, Subgroup.mem_sup_left hy, fun u hu => ?_, iff_of_true hy h0⟩
     have hwu : w * u = u * w := (D.A_comm_B u hu w hw).symm
     calc y * w * u * (y * w)⁻¹ = y * (w * u) * w⁻¹ * y⁻¹ := by group
       _ = y * (u * w) * w⁻¹ * y⁻¹ := by rw [hwu]
@@ -327,7 +332,7 @@ theorem exists_At_conj_A {x : G} (hx : x ∈ T) :
     have hx' : x = y * w * D.t := by
       calc x = x * D.t * D.t := by rw [mul_assoc, D.t_mul_t, mul_one]
         _ = y * w * D.t := by rw [hyw]
-    refine ⟨y * D.t, mul_mem (mem_sup_left hy) (mem_sup_right (mem_zpowers _)),
+    refine ⟨y * D.t, mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (mem_zpowers _)),
       fun u hu => ?_, iff_of_false (fun h => D.t_not_mem_A ?_) h0⟩
     · have htu : D.t * u * D.t⁻¹ ∈ D.A := D.conj_t_A u hu
       have hwu : w * (D.t * u * D.t⁻¹) = (D.t * u * D.t⁻¹) * w :=

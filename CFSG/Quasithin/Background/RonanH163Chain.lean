@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.RonanH163Gen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -55,23 +57,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Monster.Code CFSG.Quasithin.RonanH143 CFSG.Qu
 
 @[expose] def gensC10 : List (ℕ → ℕ) := [actC10 g1Arr, actC10 g2Arr]
 
-theorem ch_getD_T (T : ℕ → Prop) (h0 : T 0) (items : List ℕ) (hi : ∀ a ∈ items, T a) (k : ℕ) :
-    T (items.getD k 0) := by
-  by_cases hk : k < items.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hi _ (List.getElem_mem hk)
-  · rw [List.getD_eq_default _ _ (show items.length ≤ k by omega)]
-    exact h0
-
-theorem ch_getD_gen (gens : List (ℕ → ℕ)) (T : ℕ → Prop) (h0 : T 0)
-    (hg : ∀ f ∈ gens, ∀ a, T a → T (f a)) (k a : ℕ) (ha : T a) :
-    T ((gens.getD k (fun _ => 0)) a) := by
-  by_cases hk : k < gens.length
-  · rw [List.getD_eq_getElem _ _ hk]
-    exact hg _ (List.getElem_mem hk) a ha
-  · rw [List.getD_eq_default _ _ (show gens.length ≤ k by omega)]
-    exact h0
-
 theorem ch_slpRun_sound (gens : List (ℕ → ℕ)) (T : ℕ → Prop) (h0 : T 0)
     (hx : ∀ a b, T a → T b → T (a ^^^ b)) (hg : ∀ f ∈ gens, ∀ a, T a → T (f a)) :
     ∀ (prog : List (ℕ × ℕ × ℕ)) (items : List ℕ), (∀ a ∈ items, T a) →
@@ -87,18 +72,6 @@ theorem ch_slpRun_sound (gens : List (ℕ → ℕ)) (T : ℕ → Prop) (h0 : T 0
       split
       · exact hx _ _ (ch_getD_T T h0 items hi i) (ch_getD_T T h0 items hi j)
       · exact ch_getD_gen gens T h0 hg _ _ (ch_getD_T T h0 items hi i)
-
-theorem ch_xor_cancel (m r : ℕ) : m ^^^ (m ^^^ r) = r := by
-  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
-theorem ch_zero_mem (W' : Subgroup W10) : toW 10 0 ∈ W' := by
-  rw [toW_zero]
-  exact W'.one_mem
-
-theorem ch_xor_closed (W' : Subgroup W10) (a b : ℕ) (ha : toW 10 a ∈ W') (hb : toW 10 b ∈ W') :
-    toW 10 (a ^^^ b) ∈ W' := by
-  rw [toW_xor]
-  exact W'.mul_mem ha hb
 
 theorem ch_act_mem {W' : Subgroup W10}
     (hinv : IsActsInv (actsOnModule (rImg R (MY mog22plus Qstd))) W') {g : MulAut W10}
@@ -138,12 +111,6 @@ theorem ch_basis_of_slp (W' : Subgroup W10)
   fun b hb => ch_slpRun_sound gensC10 (fun a => toW 10 a ∈ W') (ch_zero_mem W')
     (ch_xor_closed W') (ch_gens_closed W' hinv) prog items hi b (hl b hb)
 
-theorem ch_maskSub_le (W' : Subgroup W10) (l : List ℕ) (hl : ∀ b ∈ l, toW 10 b ∈ W') :
-    maskSub 10 l ≤ W' := by
-  intro u hu
-  obtain ⟨m, hm, rfl⟩ := mem_maskSub.1 hu
-  exact mem_of_combos (fun a => toW 10 a ∈ W') (ch_zero_mem W') (ch_xor_closed W') l hl m hm
-
 theorem ch_cert4 : ∀ x ∈ combos b4, x ≠ 0 →
     ∃ p ∈ slp4, p.1 = x ∧ ∀ b ∈ b4, b ∈ slpRun gensC10 [x] p.2 := by
   decide +kernel
@@ -162,8 +129,6 @@ theorem ch_isActsInv_of_inv (U : Subgroup W10)
     IsActsInv (actsOnModule (rImg R (MY mog22plus Qstd))) U := by
   rintro f ⟨g, hg, rfl⟩ u hu
   exact h g hg u hu
-
-theorem ch_mulAut_map_one {V : Type*} [CommGroup V] (g : MulAut V) : g 1 = 1 := map_one g
 
 theorem ch_isActsInv_bot :
     IsActsInv (actsOnModule (rImg R (MY mog22plus Qstd))) (⊥ : Subgroup W10) := by
@@ -184,10 +149,6 @@ theorem ch_chief_of (X Y : Subgroup W10) (hlt : X < Y)
     IsChiefFactorUnder (actsOnModule (rImg R (MY mog22plus Qstd))) X Y := by
   unfold IsChiefFactorUnder
   exact ⟨hlt, hX, hY, hmin⟩
-
-theorem ch_card_W10 : Nat.card W10 = 2 ^ 10 := by
-  rw [Nat.card_eq_fintype_card]
-  exact card_Wn 10
 
 theorem ch_bot_lt_U4 : (⊥ : Subgroup W10) < U4 := by
   refine lt_of_le_of_ne bot_le (fun h => ?_)
@@ -242,7 +203,7 @@ theorem U8_minimal :
   by_cases heq : W' = U4
   · exact Or.inl heq
   right
-  obtain ⟨v, hvW, hvU4⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h4 (Ne.symm heq))
+  obtain ⟨v, hvW, hvU4⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h4 (Ne.symm heq))
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
   have hmU8 : m ∈ combos b8 := (toW_mem_U8_iff hm).1 (h8 hvW)
   have hmU4 : m ∉ combos b4 := fun h => hvU4 ((toW_mem_U4_iff hm).2 h)
@@ -250,7 +211,7 @@ theorem U8_minimal :
   have hrW : toW 10 r ∈ W' := by
     have hs : toW 10 (m ^^^ r) ∈ W' := h4 (toW_mem_maskSub (n := 10) hsr)
     have hid : toW 10 r = toW 10 m * toW 10 (m ^^^ r) := by
-      rw [← toW_xor, ch_xor_cancel]
+      rw [← toW_xor, Nat.xor_xor_cancel_left]
     rw [hid]
     exact W'.mul_mem hvW hs
   obtain ⟨p, _, _, hgen⟩ := ch_cert8 r hr

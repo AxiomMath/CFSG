@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Conj
 import CFSG.RankThree.GF2n.Stroth80.Sec103Root
 public import CFSG.RankThree.GF2n.Stroth80.Sec10Four
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -139,7 +140,7 @@ private theorem Vt_le_iSup_sup_Z (h57 : Stroth57Statement) {hc : Ctx M Q Z B} {n
     (hs : Sit M Q Z Y t) :
     Vt M (LB M Q B) B Z t ≤
       (⨆ (C : Subgroup G) (_ : Ctx M Q Z C) (_ : C ≤ QB Y), C) ⊔ Z := by
-  refine sec39_Vt_le (le_sup_right : Z ≤
+  refine aux_Vt_le (le_sup_right : Z ≤
     (⨆ (C : Subgroup G) (_ : Ctx M Q Z C) (_ : C ≤ QB Y), C) ⊔ Z) ?_
   intro m hm htm
   obtain ⟨w, hwQ, a, haX, ha1, haQB⟩ := H.exists_conj_mem_QB_zpowers h57 ht.1 hm htm
@@ -205,7 +206,7 @@ private theorem swap_opposite_ctx {Y : Subgroup G} {t : G} (hs : Sit M Q Z Y t) 
     obtain ⟨k, hk⟩ := hs.conj
     intro hbot
     have hcard : Nat.card Z = 1 := by
-      rw [← CFSG.RankThree.GF2n.card_conjSubgroup k Z, ← hk, hbot, Subgroup.card_bot]
+      rw [← natCard_conjSubgroup k Z, ← hk, hbot, Subgroup.card_bot]
     have := hC.hyp.q4
     omega
   have hCYne : C ≠ Y := by
@@ -251,7 +252,7 @@ private theorem conj_le_Vt_swap (h34 : Stroth34Statement) (hspread : StrothNoA2S
   have hzLBC : z ∈ conjSubgroup m' (LB (conjSubgroup g M) (conjSubgroup g Q) B) := by
     rw [hLBconj]
     exact Subgroup.mem_sup_right ⟨hZQBC hz, hsz.memM⟩
-  have hCV := sec39_conjB_le_Vt (M := conjSubgroup g M)
+  have hCV := aux_le_Vt (M := conjSubgroup g M)
     (L := LB (conjSubgroup g M) (conjSubgroup g Q) B) (B := B) (Z := Y) (t := z) hm'M hzLBC
   rwa [hm'C] at hCV
 
@@ -303,8 +304,8 @@ private theorem card_inf_QB_sup_Y {Y : Subgroup G} {t : G} (hs : Sit M Q Z Y t) 
     rwa [hs.X_inf_Q, Subgroup.mem_bot] at hmem
   have hYcard : Nat.card Y = Nat.card Z := by
     obtain ⟨k, hk⟩ := hs.conj
-    rw [hk, CFSG.RankThree.GF2n.card_conjSubgroup]
-  have h := card_sup_mul_card_inf_of_normalizer (A := Y) (C := Q ⊓ QB Y) hA_normY
+    rw [hk, natCard_conjSubgroup]
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := Q ⊓ QB Y) hA_normY
   rw [sup_comm, inf_comm Y (Q ⊓ QB Y), hAY, Subgroup.card_bot, mul_one, hYcard] at h
   exact h
 
@@ -314,14 +315,14 @@ private theorem card_inf_QB_le_card_Z {hc : Ctx M Q Z B} {Y : Subgroup G} {t : G
     Nat.card ↥(Q ⊓ QB Y) ≤ Nat.card Z := by
   have hYcard : Nat.card Y = Nat.card Z := by
     obtain ⟨k, hk⟩ := hs.conj
-    rw [hk, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [hk, natCard_conjSubgroup]
   have hBcard : Nat.card B = Nat.card Z := by
     obtain ⟨b, hb⟩ := hc.conj
-    rw [hb, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [hb, natCard_conjSubgroup]
   have hcardA := card_inf_QB_sup_Y hs
   have hB_normY : B ≤ Subgroup.normalizer (Y : Set G) := hBQBY.trans hs.QB_le_normalizer
   have hcardBY : Nat.card ↥(B ⊔ Y) ≤ Nat.card Z * Nat.card Z := by
-    have h := card_sup_mul_card_inf_of_normalizer (A := Y) (C := B) hB_normY
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := B) hB_normY
     have hpos : 0 < Nat.card ↥(Y ⊓ B) := Nat.card_pos
     have hle : Nat.card ↥(Y ⊔ B) ≤ Nat.card ↥(Y ⊔ B) * Nat.card ↥(Y ⊓ B) :=
       Nat.le_mul_of_pos_right _ hpos
@@ -363,10 +364,10 @@ private theorem Rt_ne_LB_swap (h34 : Stroth34Statement) (hspread : StrothNoA2Spr
         LB (conjSubgroup g M) (conjSubgroup g Q) B := by rwa [hRt] at h
     have heq : conjSubgroup m' (LB (conjSubgroup g M) (conjSubgroup g Q) B) =
         LB (conjSubgroup g M) (conjSubgroup g Q) B :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
     exact H'.conj_le_sup_of_conj_LB_eq h34 hm' heq
   have hVle : Vt (conjSubgroup g M) (LB (conjSubgroup g M) (conjSubgroup g Q) B) B Y z ≤
-      B ⊔ Y := sec39_Vt_le le_sup_right hBm
+      B ⊔ Y := aux_Vt_le le_sup_right hBm
   have hAle : Q ⊓ QB Y ≤ B ⊔ Y :=
     (inf_QB_le_Vt_swap h34 hspread H ht hs hgZ hcY H' hz hsz).trans hVle
   have hAleq := card_inf_QB_le_card_Z (hc := hc) hs hBQBY hAle
@@ -419,7 +420,7 @@ private theorem Vt_swap_eq (h34 : Stroth34Statement) (hspread : StrothNoA2Spread
     rw [inf_QB_zpowers_eq hsz, hQc, hc.hyp.QB_Z, inf_comm]
   rw [hInf] at hupper
   refine le_antisymm hupper ?_
-  refine sup_le ?_ sec39_Z_le_Vt
+  refine sup_le ?_ aux_Z_le_Vt
   exact inf_QB_le_Vt_swap h34 hspread H ht hs hgZ hcY H' hz hsz
 
 private theorem good103_swap (h34 : Stroth34Statement) (hspread : StrothNoA2SpreadStatement)
@@ -452,7 +453,7 @@ private theorem SLMNat_swap_eq (h34 : Stroth34Statement) (hspread : StrothNoA2Sp
     Good103.card_inf_QB_eq_pow hc ht hs (SLMNat.card_Vt hm)
   have hYcard : Nat.card Y = Nat.card Z := by
     obtain ⟨k, hk⟩ := hs.conj
-    rw [hk, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [hk, natCard_conjSubgroup]
   have hVcard : Nat.card ↥(Vt (conjSubgroup g M)
       (LB (conjSubgroup g M) (conjSubgroup g Q) B) B Y z) = Nat.card Z ^ (m + 1) := by
     rw [hVY, card_inf_QB_sup_Y hs, hA0card, pow_succ]

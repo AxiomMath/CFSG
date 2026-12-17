@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerSp
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -111,29 +114,16 @@ theorem coord_sign_ne_zero (hp : p.Prime) {ε : ZMod p} (h : ε = 1 ∨ ε = -1)
   · exact one_ne_zero
   · exact neg_ne_zero.mpr (one_ne_zero : (1 : ZMod p) ≠ 0)
 
-theorem coord_mul_eq_zero (hp : p.Prime) {a b : ZMod p} (h : a * b = 0) : a = 0 ∨ b = 0 := by
-  have := Fact.mk hp
-  exact mul_eq_zero.mp h
-
-theorem coord_mul_ne_zero (hp : p.Prime) {a b : ZMod p} (ha : a ≠ 0) (hb : b ≠ 0) : a * b ≠ 0 :=
-  fun h => (coord_mul_eq_zero hp h).elim ha hb
-
 theorem exists_natCast_mul_eq (hp : p.Prime) {a : ZMod p} (ha : a ≠ 0) (b : ZMod p) :
     ∃ n : ℕ, (n : ZMod p) * a = b := by
   have := Fact.mk hp
   refine ⟨(b * a⁻¹).val, ?_⟩
   rw [ZMod.natCast_zmod_val, mul_assoc, inv_mul_cancel₀ ha, mul_one]
 
-theorem coord_two_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
 theorem coord_eq_zero_of_eq_neg (hp : p.Prime) (hp2 : p ≠ 2) {x : ZMod p} (h : x = -x) : x = 0 := by
   have := Fact.mk hp
   have h2 : (2 : ZMod p) * x = 0 := by linear_combination h
-  exact (mul_eq_zero.mp h2).resolve_left (coord_two_ne_zero hp hp2)
+  exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_zmod hp hp2)
 
 theorem mulSingle_ofAdd_eq_iff {a b : Fin k} {x y : ZMod p} (hx : x ≠ 0) :
     (Pi.mulSingle a (ofAdd x) : Fin k → Multiplicative (ZMod p)) = Pi.mulSingle b (ofAdd y) →
@@ -152,17 +142,6 @@ theorem mulSingle_ofAdd_pow (i : Fin k) (c : ZMod p) (n : ℕ) :
     (Pi.mulSingle i (ofAdd c) : Fin k → Multiplicative (ZMod p)) ^ n =
       Pi.mulSingle i (ofAdd ((n : ZMod p) * c)) := by
   rw [← Pi.mulSingle_pow, ← ofAdd_nsmul, nsmul_eq_mul]
-
-theorem mulSingle_ofAdd_eq_pow [NeZero p] (i : Fin k) (c : ZMod p) :
-    (Pi.mulSingle i (ofAdd c) : Fin k → Multiplicative (ZMod p)) =
-      Pi.mulSingle i (ofAdd 1) ^ c.val := by
-  rw [mulSingle_ofAdd_pow, ZMod.natCast_zmod_val, mul_one]
-
-theorem hom_ext_mulSingle [NeZero p] {M : Type*} [Monoid M]
-    {F₁ F₂ : (Fin k → Multiplicative (ZMod p)) →* M}
-    (h : ∀ i, F₁ (Pi.mulSingle i (ofAdd 1)) = F₂ (Pi.mulSingle i (ofAdd 1))) : F₁ = F₂ := by
-  refine MonoidHom.pi_ext fun i x => ?_
-  rw [← ofAdd_toAdd x, mulSingle_ofAdd_eq_pow, map_pow, map_pow, h i]
 
 theorem isSignedPerm_sgnAut (i : Fin k) :
     IsSignedPerm (⇑(sgnAut i : MulAut (Fin k → Multiplicative (ZMod p)))) := by
@@ -367,7 +346,7 @@ theorem card_fix_sgnAut (hp : p.Prime) (hp2 : p ≠ 2) (i : Fin k) :
     have h1 := congrArg (fun f : Fin k → Multiplicative (ZMod p) => toAdd (f i)) h
     simp only [Pi.mulSingle_eq_same, Pi.one_apply, toAdd_one, toAdd_pow, toAdd_ofAdd,
       nsmul_eq_mul, mul_one] at h1
-    exact coord_two_ne_zero hp hp2 (by exact_mod_cast h1)
+    exact two_ne_zero_zmod hp hp2 (by exact_mod_cast h1)
 
 theorem card_fix_permAut_swap (hp : p.Prime) (hp2 : p ≠ 2) {a b : Fin k} (hab : a ≠ b) :
     Nat.card {f : Fin k → Multiplicative (ZMod p) // permAut (Equiv.swap a b) f = f} * p =
@@ -398,7 +377,7 @@ theorem card_fix_permAut_swap (hp : p.Prime) (hp2 : p ≠ 2) {a b : Fin k} (hab 
     simp only [Pi.mul_apply, Pi.inv_apply, Pi.one_apply, toAdd_mul, toAdd_inv, toAdd_one,
       toAdd_mulSingle, permAut_apply, Function.comp_apply, Equiv.swap_inv,
       Equiv.swap_apply_left, ↓reduceIte, hab, Ne.symm hab] at h1
-    exact coord_two_ne_zero hp hp2 (by linear_combination h1)
+    exact two_ne_zero_zmod hp hp2 (by linear_combination h1)
 
 theorem exists_pow_of_commute (hp : p.Prime) (hp2 : p ≠ 2) (hk : 0 < k)
     (F : (Fin k → Multiplicative (ZMod p)) →* (Fin k → Multiplicative (ZMod p)))
@@ -517,7 +496,7 @@ theorem exists_mulSingle_of_normalizes (hp : p.Prime) (hp2 : p ≠ 2) (hk : 3 �
       rw [h0, zero_mul, neg_eq_zero] at hea
       exact coord_zero_ne_one hp hea.symm
     have huc : toAdd (u c) = 0 :=
-      ((coord_mul_eq_zero hp hec.symm).resolve_left he0)
+      ((zmod_mul_eq_zero hp hec.symm).resolve_left he0)
     obtain ⟨e', he'⟩ := hF2 (Pi.mulSingle c (ofAdd 1))
     have hec' := congrArg (fun f : Fin k → Multiplicative (ZMod p) => toAdd (f c)) he'
     rw [hrδ, toAdd_pow_apply, huc, mul_zero, ite_eq_left rfl] at hec'
@@ -588,9 +567,9 @@ theorem exists_mulSingle_of_normalizes (hp : p.Prime) (hp2 : p ≠ 2) (hk : 3 �
       have hel := congrArg (fun f : Fin k → Multiplicative (ZMod p) => toAdd (f l)) he
       rw [hrδ, toAdd_pow_apply, hπ, ite_eq_left rfl, ite_eq_left rfl, hsupp l₀ hl₀] at hel₀
       rw [hrδ, toAdd_pow_apply, hπ, ite_eq_right hl, ite_eq_right hl, sub_zero] at hel
-      have he0 : (e : ZMod p) = 0 := (coord_mul_eq_zero hp hel.symm).resolve_right hul
+      have he0 : (e : ZMod p) = 0 := (zmod_mul_eq_zero hp hel.symm).resolve_right hul
       rw [he0, zero_mul] at hel₀
-      exact coord_two_ne_zero hp hp2 (by linear_combination -hel₀)
+      exact two_ne_zero_zmod hp hp2 (by linear_combination -hel₀)
 
 theorem exists_isSignedPerm_pow (hp : p.Prime) (hp2 : p ≠ 2) (hk : 3 ≤ k)
     {φ : MulAut (Fin k → Multiplicative (ZMod p))}
@@ -626,7 +605,7 @@ theorem exists_isSignedPerm_pow (hp : p.Prime) (hp2 : p ≠ 2) (hk : 3 ≤ k)
         Equiv.swap_apply_left]
     rw [hjc, hjc, IsSignedPerm.apply_mulSingle hq] at h1
     have h2 := (mulSingle_ofAdd_eq_iff
-      (coord_mul_ne_zero hp (coord_sign_ne_zero hp (hε _)) (hc i)) h1).2
+      (RankThree.PartOne.KFR4.Signs.zmod_mul_ne_zero hp (coord_sign_ne_zero hp (hε _)) (hc i)) h1).2
     rcases hε (j i) with h | h <;> rw [h] at h2
     · exact Or.inl (by rw [← h2, one_mul])
     · exact Or.inr (by rw [← h2, neg_one_mul])
@@ -669,3 +648,246 @@ end SpCoord
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.TypeDDatum
+open CFSG
+open SpCoord
+open Multiplicative
+
+public lemma tbD_permAut_conj_sgnAut {m p : ℕ} (τ : Equiv.Perm (Fin m)) (j : Fin m) :
+    (permAut (p := p) τ * sgnAut (p := p) j * (permAut (p := p) τ)⁻¹ :
+      MulAut (Fin m → Multiplicative (ZMod p))) = sgnAut (p := p) (τ j) := by
+  have hu : ∀ f i, toAdd (permAut (p := p) τ f (τ i)) = (1 : ZMod p) * toAdd (f i) := by
+    intro f i
+    rw [permAut_apply]; simp
+  have h := IsSignedPerm.mul_sgnAut (p := p) (u := permAut (p := p) τ) (π := τ)
+    (ε := fun _ => 1) hu j
+  rw [h, mul_assoc, mul_inv_cancel, mul_one]
+
+end CFSG.StandardType.TypeDDatum
+
+namespace CFSG.StandardType
+open SpCoord
+open Multiplicative
+open scoped BigOperators
+variable {n : ℕ} {p : ℕ}
+
+public theorem _root_.CFSG.StandardType.TypeDDatum.tbD3_diagAut_mul_self (d : Fin n → ZMod p) (hd : ∀ i, d i * d i = 1) :
+    diagAut d hd * diagAut d hd = 1 := by
+  refine MulEquiv.ext fun f => ?_
+  funext i
+  rw [MulAut.mul_apply, diagAut_apply, diagAut_apply, toAdd_ofAdd, ← mul_assoc, hd i,
+    one_mul, ofAdd_toAdd]
+  rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.OrthTorus
+open Multiplicative
+open SpCoord
+variable {p : ℕ} {r : ℕ}
+
+public theorem permAut_swap_eq_self {i k : Fin r} {f : Fin r → Multiplicative (ZMod p)}
+    (h : f i = f k) : permAut (Equiv.swap i k) f = f := by
+  funext j
+  simp only [permAut_apply, Function.comp_apply, Equiv.swap_inv]
+  by_cases hji : j = i
+  · rw [hji, Equiv.swap_apply_left]
+    exact h.symm
+  · by_cases hjk : j = k
+    · rw [hjk, Equiv.swap_apply_right]
+      exact h
+    · rw [Equiv.swap_apply_of_ne_of_ne hji hjk]
+
+end CFSG.StandardType.OrthTorus
+
+namespace CFSG.StandardType
+open CFSG
+open SpCoord
+open Multiplicative
+
+public lemma ggWTEven_permAut_mul {p k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
+    (permAut (σ * τ) : MulAut (Fin k → Multiplicative (ZMod p))) =
+      permAut σ * permAut τ := by
+  ext f i
+  simp [permAut_apply, MulAut.mul_apply, Equiv.Perm.mul_apply, Function.comp]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.OrthTorus
+
+public theorem plh_sgnAut_inv {p k : ℕ} (i : Fin k) :
+    (SpCoord.sgnAut (p := p) i)⁻¹ = SpCoord.sgnAut i := by
+  have h := SpCoord.sgnAut_sq (p := p) i
+  rw [pow_two] at h
+  exact inv_eq_of_mul_eq_one_right h
+
+end CFSG.StandardType.OrthTorus
+
+namespace CFSG.StandardType
+open SpCoord
+open Multiplicative
+
+public theorem eq_one_of_sgnAut_fix {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    {i : Fin n} {v : Fin n → Multiplicative (ZMod p)}
+    (h : SpCoord.sgnAut i v = v) : v i = 1 := by
+  have h1 := congrArg (fun g : Fin n → Multiplicative (ZMod p) => toAdd (g i)) h
+  rw [SpCoord.sgnAut_apply, Function.update_self, toAdd_inv] at h1
+  have hz : toAdd (v i) = 0 := SpCoord.coord_eq_zero_of_eq_neg hp hp2 h1.symm
+  exact toAdd.injective (by simpa using hz)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggKGOmM_permAut_mul_sgnAut {p m : ℕ} {a b : Fin m} :
+    (SpCoord.permAut (p := p) (Equiv.swap a b) : MulAut (Fin m → Multiplicative (ZMod p))) *
+        SpCoord.sgnAut (p := p) b =
+      SpCoord.sgnAut (p := p) a * SpCoord.permAut (p := p) (Equiv.swap a b) := by
+  have h := SpCoord.IsSignedPerm.mul_sgnAut
+    (u := SpCoord.permAut (p := p) (Equiv.swap a b)) (π := Equiv.swap a b)
+    (ε := fun _ => (1 : ZMod p))
+    (fun f i => by simp [SpCoord.permAut_apply, Function.comp_apply]) b
+  rwa [Equiv.swap_apply_right] at h
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open SpCoord
+open Multiplicative
+
+public theorem ggKGSpR_negSgn_eq {p k : ℕ} {a b : Fin k} :
+    (sgnAut (p := p) b * permAut (Equiv.swap a b) * sgnAut (p := p) b :
+        MulAut (Fin k → Multiplicative (ZMod p))) =
+      sgnAut (p := p) a * sgnAut (p := p) b * permAut (Equiv.swap a b) := by
+  have hcomm : (permAut (Equiv.swap a b) : MulAut (Fin k → Multiplicative (ZMod p))) *
+      sgnAut (p := p) b = sgnAut (p := p) a * permAut (Equiv.swap a b) := by
+    have h := IsSignedPerm.mul_sgnAut
+      (u := (permAut (Equiv.swap a b) : MulAut (Fin k → Multiplicative (ZMod p))))
+      (π := Equiv.swap a b) (ε := fun _ => (1 : ZMod p))
+      (by
+        intro f i
+        show toAdd ((permAut (Equiv.swap a b) f) ((Equiv.swap a b) i)) = 1 * toAdd (f i)
+        rw [permAut_apply, Function.comp_apply]
+        simp) b
+    rw [Equiv.swap_apply_right] at h
+    exact h
+  calc (sgnAut (p := p) b * permAut (Equiv.swap a b) * sgnAut (p := p) b :
+        MulAut (Fin k → Multiplicative (ZMod p)))
+      = sgnAut (p := p) b * (permAut (Equiv.swap a b) * sgnAut (p := p) b) := by group
+    _ = sgnAut (p := p) b * (sgnAut (p := p) a * permAut (Equiv.swap a b)) := by rw [hcomm]
+    _ = sgnAut (p := p) a * sgnAut (p := p) b * permAut (Equiv.swap a b) := by
+      rw [sgnAut_mul_comm]; group
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggKGOmM_fix_negswap {p m : ℕ} {a b : Fin m} :
+    (SpCoord.sgnAut (p := p) b : MulAut (Fin m → Multiplicative (ZMod p))) ''
+        {f | SpCoord.permAut (p := p) (Equiv.swap a b) f = f} =
+      {f | (SpCoord.sgnAut (p := p) a * SpCoord.sgnAut (p := p) b *
+        SpCoord.permAut (p := p) (Equiv.swap a b) :
+          MulAut (Fin m → Multiplicative (ZMod p))) f = f} := by
+  let V := Fin m → Multiplicative (ZMod p)
+  let A : MulAut V := SpCoord.sgnAut a
+  let B : MulAut V := SpCoord.sgnAut b
+  let P : MulAut V := SpCoord.permAut (Equiv.swap a b)
+  have hPB : P * B = A * P := ggKGOmM_permAut_mul_sgnAut (p := p) (a := a) (b := b)
+  have hAB : A * B = B * A := SpCoord.sgnAut_mul_comm (p := p) a b
+  have hAA : A * A = 1 := by
+    have := SpCoord.sgnAut_sq (p := p) a
+    simpa [sq] using this
+  have hBB : B * B = 1 := by
+    have := SpCoord.sgnAut_sq (p := p) b
+    simpa [sq] using this
+  have hBPB : B * P * B = A * B * P := by
+    calc B * P * B = B * (P * B) := by group
+      _ = B * (A * P) := by rw [hPB]
+      _ = (B * A) * P := by group
+      _ = (A * B) * P := by rw [← hAB]
+      _ = A * B * P := by group
+  have hAPB : A * B * P * B = B * P := by
+    calc A * B * P * B = A * (B * P * B) := by group
+      _ = A * (A * B * P) := by rw [hBPB]
+      _ = (A * A) * (B * P) := by group
+      _ = B * P := by rw [hAA, one_mul]
+  change B '' {f | P f = f} = {f | (A * B * P) f = f}
+  ext f
+  constructor
+  · rintro ⟨g, hg, rfl⟩
+    change (A * B * P * B) g = B g
+    rw [hAPB]
+    change B (P g) = B g
+    rw [hg]
+  · intro hf
+    refine ⟨B f, ?_, ?_⟩
+    · have h1 : B (P f) = A f := by
+        have h := congrArg (fun x => A x) hf
+        have h' : (A * A) (B (P f)) = A f := h
+        rw [hAA, MulAut.one_apply] at h'
+        exact h'
+      have h2 : P f = A (B f) := by
+        have h := congrArg (fun x => B x) h1
+        have h' : (B * B) (P f) = B (A f) := h
+        rw [hBB, MulAut.one_apply] at h'
+        calc P f = B (A f) := h'
+          _ = (B * A) f := rfl
+          _ = (A * B) f := by rw [← hAB]
+          _ = A (B f) := rfl
+      calc P (B f) = (P * B) f := rfl
+        _ = (A * P) f := by rw [hPB]
+        _ = A (P f) := rfl
+        _ = A (A (B f)) := by rw [h2]
+        _ = (A * A) (B f) := rfl
+        _ = B f := by rw [hAA, MulAut.one_apply]
+    · change (B * B) f = f
+      rw [hBB, MulAut.one_apply]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.SpAvoid
+open SpCoord
+open Multiplicative
+open scoped Matrix
+variable {p : ℕ} {k : ℕ}
+
+public theorem permAut_swap_eq_self_iff {a b : Fin k} (f : Fin k → Multiplicative (ZMod p)) :
+    permAut (Equiv.swap a b) f = f ↔ f a = f b := by
+  constructor
+  · intro h
+    have h1 := congrFun h a
+    rw [permAut_apply, Function.comp_apply, Equiv.swap_inv, Equiv.swap_apply_left] at h1
+    exact h1.symm
+  · intro h
+    funext j
+    rw [permAut_apply, Function.comp_apply, Equiv.swap_inv]
+    by_cases hja : j = a
+    · subst hja
+      rw [Equiv.swap_apply_left, h]
+    · by_cases hjb : j = b
+      · subst hjb
+        rw [Equiv.swap_apply_right, h]
+      · rw [Equiv.swap_apply_of_ne_of_ne hja hjb]
+
+end CFSG.StandardType.SpAvoid
+
+namespace CFSG.StandardType.SpAvoid
+open SpCoord
+open Multiplicative
+open scoped Matrix
+variable {p : ℕ} {k : ℕ}
+
+public theorem sgnAut_eq_self_iff (hp : p.Prime) (hp2 : p ≠ 2) (i : Fin k)
+    (f : Fin k → Multiplicative (ZMod p)) : sgnAut i f = f ↔ f i = 1 := by
+  constructor
+  · intro h
+    have h1 := congrFun h i
+    rw [sgnAut_apply, Function.update_self] at h1
+    have h2 : toAdd (f i) = -toAdd (f i) := by rw [← toAdd_inv, h1]
+    rw [← ofAdd_toAdd (f i), coord_eq_zero_of_eq_neg hp hp2 h2, ofAdd_zero]
+  · intro h
+    rw [sgnAut_apply, h, inv_one, ← h, Function.update_eq_self]
+
+end CFSG.StandardType.SpAvoid

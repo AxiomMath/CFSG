@@ -37,36 +37,15 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
 namespace CFSG.RankThree.PartOne.KLR
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G} (hg : g ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, A.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have h : b * a' = a' * b := (hAB a' ha' b hb).symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [h]
-      _ = a * a' * (b * b') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have h : Commute a b := hAB a ha b hb
-    rw [mul_inv_rev, h.inv_inv.eq]
 
 theorem commute_of_closure {s t : Set G} (h : ∀ x ∈ s, ∀ y ∈ t, x * y = y * x) :
     ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure t, x * y = y * x := by
@@ -82,19 +61,6 @@ theorem commute_of_closure {s t : Set G} (h : ∀ x ∈ s, ∀ y ∈ t, x * y = 
     exact Subgroup.mem_centralizer_singleton_iff.1 (h1 x hx hy)
   intro x hx y hy
   exact (Subgroup.mem_centralizer_iff.1 (h2 hx) y hy).symm
-
-theorem mul_inj_of_disjoint {A B : Subgroup G} (hdisj : A ⊓ B = ⊥) {a a' b b' : G} (ha : a ∈ A)
-    (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem ha') ha, h1 ▸ B.mul_mem hb' (B.inv_mem hb)⟩
-  rw [hdisj, Subgroup.mem_bot] at h2
-  refine ⟨(inv_mul_eq_one.1 h2).symm, ?_⟩
-  rw [h2] at h1
-  exact (mul_inv_eq_one.1 h1.symm).symm
 
 theorem fixed_swap {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hdisj : A ⊓ B = ⊥) (φ : G → G)
@@ -130,7 +96,7 @@ theorem fixed_swap {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b
     have hxA : (x : G) ∈ A := ((hX x).1 x.2).1
     have hφx : φ x ∈ B := hφA _ hxA
     rw [hΘ] at hx
-    have := (mul_inj_of_disjoint hdisj hxA A.one_mem hφx B.one_mem (by rw [hx, mul_one])).1
+    have := (eq_of_mul_eq_mul hdisj hxA A.one_mem hφx B.one_mem (by rw [hx, mul_one])).1
     exact Subtype.ext this
   · ext g
     rw [hP g]
@@ -145,7 +111,7 @@ theorem fixed_swap {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b
       · rw [hΘ, hmul _ (hAle hxA) _ (hBle hφx), hxφ]
         exact hcomm _ hxA _ hφx
     · rintro ⟨hgAB, hgφ⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB hgAB
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hgAB
       have h1 : φ (a * b) = φ a * φ b := hmul _ (hAle ha) _ (hBle hb)
       have hφa : φ a ∈ B := hφA _ ha
       have hφb : φ b ∈ A := hφB _ hb
@@ -153,7 +119,7 @@ theorem fixed_swap {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b
       have h2 : a * b = φ b * φ a := by
         rw [← hgφ]
         exact (hAB _ hφb _ hφa).symm
-      obtain ⟨hab, hbφ⟩ := mul_inj_of_disjoint hdisj ha hφb hb hφa h2
+      obtain ⟨hab, hbφ⟩ := eq_of_mul_eq_mul hdisj ha hφb hb hφa h2
       have hxX : a ∈ X := (hX a).2 ⟨ha, by rw [← hbφ, hab]⟩
       refine ⟨⟨a, hxX⟩, ?_⟩
       rw [hΘ]

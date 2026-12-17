@@ -12,7 +12,6 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
@@ -84,18 +83,6 @@ theorem szh1b_Z_le_pCore (hY : Sz32Case2Data Pb a c y) (hne : CFSG.pCore 5 Y ≠
   · exact absurd h hnz
   · exact inf_eq_right.mp h
 
-theorem szh1b_comp_le_centralizer_pCore {L : Subgroup Y} (hL : IsComponentOf L ⊤) :
-    L ≤ Subgroup.centralizer (CFSG.pCore 5 Y : Set Y) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hRn : (CFSG.pCore 5 Y).Normal := CFSG.pCore_normal
-  have : Group.IsNilpotent (CFSG.pCore 5 Y) := (CFSG.pCore_isPGroup (p := 5)).isNilpotent
-  have : Group.IsSolvable (CFSG.pCore 5 Y) := inferInstance
-  have hsub : IsSubnormal (CFSG.pCore 5 Y) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hRn.isSubnormal
-  exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    (CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal L
-      (CFSG.pCore 5 Y) hL hsub)
-
 theorem szh1_pCore_bot (hY : Sz32Case2Data Pb a c y) (_hI6103 : KFactI6103Five)
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) : CFSG.pCore 5 Y = ⊥ := by
   clear _hI6103
@@ -103,7 +90,7 @@ theorem szh1_pCore_bot (hY : Sz32Case2Data Pb a c y) (_hI6103 : KFactI6103Five)
   obtain ⟨S, hS⟩ := hY.sylow
   have hc5 : c ^ 5 ∈ CFSG.pCore 5 Y := szh1b_Z_le_pCore hY hne (szh1_c5_mem_Z a c)
   have hLW : L ≤ Subgroup.centralizer ({c ^ 5} : Set Y) :=
-    (szh1b_comp_le_centralizer_pCore hL).trans
+    (nf5_comp_le_centralizer_pCore hL).trans
       (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hc5))
   obtain ⟨N, hN⟩ := hY.series
   rw [← hS] at hN
@@ -117,46 +104,11 @@ theorem szh1b_mem_normalizer_zpowers {g h : Y} {n : ℤ} (hgh : g * h * g⁻¹ =
   rw [← conj_zpow, hgh, ← zpow_mul]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers h) _
 
-omit [Finite Y] in
-theorem szh1b_normal_of_unique {L : Subgroup Y} (hL : IsComponentOf L ⊤)
-    (hall : ∀ L' : Subgroup Y, IsComponentOf L' ⊤ → L' = L) : L.Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hc : IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ :=
-    (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g) L).mpr hL
-  have h := hall _ hc
-  have hmem : g * x * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-  rw [h] at hmem
-  exact hmem
-
-theorem szh1b_centralizer_eq_bot (hcore : primeComplementCore (G := Y) 5 = ⊥)
-    (hbot : CFSG.pCore 5 Y = ⊥) {L : Subgroup Y} (hL : IsComponentOf L ⊤)
-    (hall : ∀ L' : Subgroup Y, IsComponentOf L' ⊤ → L' = L) :
-    Subgroup.centralizer (L : Set Y) = ⊥ := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hlayer : CFSG.layer Y = L := by
-    rw [CFSG.layer.eq_sSup]
-    apply le_antisymm
-    · apply sSup_le
-      intro K hK
-      exact (hall K ((CFSG.isComponent_iff_open K).mp hK)).le
-    · exact le_sSup ((CFSG.isComponent_iff_open L).mpr hL)
-  have h := CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.centralizer_layer_inf_centralizer_pCore_le
-    (Y := Y) (p := 5) hcore
-  rw [hbot, hlayer] at h
-  rw [eq_bot_iff]
-  intro g hg
-  have h2 : g ∈ Subgroup.centralizer ((⊥ : Subgroup Y) : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    have : x = 1 := by simpa using hx
-    rw [this]; simp
-  exact h ⟨hg, h2⟩
-
 theorem szh1_one_comp_false (hY : Sz32Case2Data Pb a c y) (hI6103 : KFactI6103Five)
     (hI122 : KFactI122Five) {L : Subgroup Y} (hL : IsComponentOf L ⊤)
     (hall : ∀ L' : Subgroup Y, IsComponentOf L' ⊤ → L' = L) : False := by
   have hbot := szh1_pCore_bot hY hI6103 hL
-  have hLn := szh1b_normal_of_unique hL hall
+  have hLn := nf5_normal_of_unique hL hall
   have hC := szh1b_centralizer_eq_bot hY.core hbot hL hall
   obtain ⟨S, rfl⟩ := hY.sylow
   have hOm : ∀ g ∈ (S : Subgroup Y), ∀ h ∈ (S : Subgroup Y), g ^ 5 = 1 → h ^ 5 = 1 →

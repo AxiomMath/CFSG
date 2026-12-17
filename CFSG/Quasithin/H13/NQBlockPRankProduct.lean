@@ -82,14 +82,14 @@ theorem pRank_pi_eq {ι : Type} [Fintype ι] (G : ι → Type) [∀ i, Group (G 
     have : Fintype α := Fintype.ofEquiv β e.symm
     have h1 := hα (fun a => G (e a))
     have h2 : CFSG.pRank p (∀ b, G b) = CFSG.pRank p (∀ a, G (e a)) :=
-      pRank_mulEquiv (piCongrLeftMulEquiv' G e.symm) p
+      AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport (piCongrLeftMulEquiv' G e.symm) p
     rw [h2, h1]
     exact Fintype.sum_equiv e _ _ fun _ => rfl
   · intro _ G _ _
     rw [pRank_eq_zero_of_subsingleton hp.one_lt]
     simp
   · intro α _ hα _ G _ _
-    rw [pRank_mulEquiv (piOptionMulEquivProd G) p, pRank_prod_eq hp, hα]
+    rw [AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport (piOptionMulEquivProd G) p, pRank_prod_eq hp, hα]
     obtain rfl : ‹Fintype (Option α)› = instFintypeOption := Subsingleton.elim _ _
     exact (Fintype.sum_option (fun i => CFSG.pRank p (G i))).symm
 

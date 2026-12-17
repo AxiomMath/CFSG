@@ -151,3 +151,33 @@ theorem cells55_of_parts (h : Parts55) : Cells55 where
   ree := cell55_of_cross_def link_ree h.cross h.sl2five h.ree
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.Blueprint
+open scoped commutatorElement
+
+public theorem _root_.CFSG.OddStandard.GH71.S55.C5.oddChev_congr {r : ℕ} {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : OddChev r Y) : OddChev r Y' := by
+  obtain ⟨hr, hr2, h⟩ := h
+  refine ⟨hr, hr2, ?_⟩
+  rcases h with ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ | ⟨f, hf, h⟩ |
+    ⟨f, hf, h8, h⟩ | ⟨f, hf, h8, h⟩ | ⟨h3, f, hf, h⟩
+  · exact Or.inl ⟨f, hf, LieModel.of_mulEquiv e h⟩
+  · exact Or.inr (Or.inl ⟨f, hf, LieModel.of_mulEquiv e h⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, LieModel.of_mulEquiv e h⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, LieModel.of_mulEquiv e h⟩)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, LieModel.of_mulEquiv e h⟩))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨f, hf, LieModel.of_mulEquiv e h⟩)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨f, hf, h8, LieModel.of_mulEquiv e h⟩))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨f, hf, h8, LieModel.of_mulEquiv e h⟩)))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      ⟨h3, f, hf, LieModel.of_mulEquiv e h⟩)))))))
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

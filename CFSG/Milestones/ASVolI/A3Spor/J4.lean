@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A3Spor.Core
 public import CFSG.Quasithin.H13.NQCatT513J4
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 

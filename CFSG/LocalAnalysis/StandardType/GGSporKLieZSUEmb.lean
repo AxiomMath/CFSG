@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKLieZBlockO2
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockDefs
 import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpIsoUnitary
 import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -44,13 +46,6 @@ private lemma l937z_su_exists_mu {K : Type} [Field K] [Finite K] (q : ℕ)
     have h1 : 1 ≤ q := by omega
     nlinarith [Nat.sub_add_cancel h1, Nat.sq_sub_sq q 1]
   rw [h, Nat.mul_div_cancel_left _ hpos]
-
-private lemma l937z_sua_frob_pow {K : Type} [Field K] (σ : K ≃+* K)
-    (hσ : ∀ a, σ a = a ^ 2) (j : ℕ) (x : K) : (σ ^ j) x = x ^ 2 ^ j := by
-  induction j generalizing x with
-  | zero => simp
-  | succ j ih =>
-    rw [pow_succ, RingAut.mul_apply, ih (σ x), hσ, ← pow_mul, pow_succ, mul_comm]
 
 private lemma l937z_su_subfield {K : Type} [Field K] [Finite K] [CharP K 2] (q : ℕ)
     (hq2 : 2 ≤ q) (hK : Nat.card K = q ^ 2) :
@@ -208,19 +203,12 @@ private lemma l937z_sub_bMat_rel {k : Type} [Field k] [CharP k 2] (n : ℕ) (a :
     (l937z_sub_bMat n a) ^ 2 + a • (l937z_sub_bMat n a) + 1 = 0 := by
   rw [l937z_sub_bMat_sq_add, l937z_sub_add_self]
 
-private lemma l937z_sub_J_mul_J {k : Type} [Field k] [CharP k 2] (n : ℕ) :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  conv_rhs => rw [← Matrix.fromBlocks_one]
-  rw [l937z_sub_neg_one_eq_one n, Matrix.fromBlocks_multiply, Matrix.fromBlocks_inj]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp
-
 private lemma l937z_sub_formAdj_one {k : Type} [Field k] [CharP k 2] (n : ℕ) :
     formAdj (RingHom.id k)
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k) 1 = 1 := by
   have hdet : IsUnit (Matrix.fromBlocks 0 1 (-1) 0 :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) k).det :=
-    Matrix.isUnit_det_of_right_inverse (l937z_sub_J_mul_J n)
+    Matrix.isUnit_det_of_right_inverse (rckRPdp_J_mul_self n)
   rw [formAdj, Matrix.map_one (RingHom.id k) rfl rfl, Matrix.transpose_one, Matrix.mul_one]
   exact Matrix.nonsing_inv_mul _ hdet
 
@@ -564,7 +552,7 @@ theorem exists_guFull_equiv_centralizer_statedSp {K : Type} [Field K] [Finite K]
   have hfinrank : Module.finrank ↥k₀
       (LinearMap.range (Matrix.toLin' (1 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ↥k₀)))
       = 2 * n := by
-    rw [Matrix.toLin'_one, LinearMap.range_id, finrank_top,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.range_id, finrank_top,
       Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     omega
   have hm_eq : m = n := by

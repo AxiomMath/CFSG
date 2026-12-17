@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557B
 public import CFSG.Quasithin.EmptyFaithful.F112HypW
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -45,7 +46,7 @@ private theorem charTwo_sup_inf [Finite G] {L S B T : Subgroup G}
   have hLiN : L ≤ Subgroup.normalizer ((L ⊔ T ⊔ B : Subgroup G) : Set G) :=
     (le_sup_left.trans le_sup_left).trans Subgroup.le_normalizer
   have hSN : S ≤ Subgroup.normalizer ((L ⊔ T ⊔ B : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup hSL hST) hSB
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup hSL hST) hSB
   have hBN : B ≤ Subgroup.normalizer ((L ⊔ T ⊔ B : Subgroup G) : Set G) :=
     le_sup_right.trans Subgroup.le_normalizer
   have hKN : L ⊔ S ⊔ B ≤ Subgroup.normalizer ((L ⊔ T ⊔ B : Subgroup G) : Set G) :=
@@ -62,7 +63,7 @@ private theorem hyp111_sup_inf [Finite G] (hF : Hyp111 L1 L2 S) :
   have hB1 : borelOf L1 T = borelOf L1 S := borelOf_congr_inf hT1
   have hB2 : borelOf L2 T = borelOf L2 S := borelOf_congr_inf hT2
   have hST : S ≤ Subgroup.normalizer (T : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_inf_of_le hF.h1.normalizes)
+    A1a.le_normalizer_sup (F1.le_normalizer_inf_of_le hF.h1.normalizes)
       (F1.le_normalizer_inf_of_le hF.h2.normalizes)
   have hSB2 : S ≤ Subgroup.normalizer ((borelOf L2 S : Subgroup G) : Set G) :=
     F1.le_normalizer_borelOf hF.h2.normalizes
@@ -97,7 +98,7 @@ private theorem hyp111_sup_inf [Finite G] (hF : Hyp111 L1 L2 S) :
     (le_sup_right.trans le_sup_left).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L1 ⊔ L2 ⊔ T))
   have hSG : S ≤ Subgroup.normalizer ((L1 ⊔ L2 ⊔ T : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (F1.le_normalizer_sup hF.h1.normalizes hF.h2.normalizes) hST
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup hF.h1.normalizes hF.h2.normalizes) hST
   have hS' : S ≤ Subgroup.normalizer ((pCoreOf 2 (L1 ⊔ L2 ⊔ T) : Subgroup G) : Set G) :=
     CFSG.Quasithin.F7.le_normalizer_pCoreOf_of_le_normalizer hSG
   have hN : L1 ⊔ L2 ⊔ S ≤
@@ -129,7 +130,7 @@ theorem f112HypW_sup_inf [Finite G] (hF : F112HypW L1 L2 S) :
       have hB1S2 : borelOf L1 S ≤ Subgroup.normalizer ((S ⊓ L2 : Subgroup G) : Set G) :=
         fun b hb => CFSG.ABGLocalTools.mem_normalizer_inf (hB1S hb) (hF.1.h2.borel_le hb)
       have hB1T : borelOf L1 S ≤ Subgroup.normalizer (T : Set G) :=
-        F1.le_normalizer_sup (F1.borelOf_le_normalizer L1 S) hB1S2
+        A1a.le_normalizer_sup (F1.borelOf_le_normalizer L1 S) hB1S2
       refine (Subgroup.normal_subgroupOf_iff_le_normalizer
         (le_sup_left : T ≤ T ⊔ borelOf L1 S)).mpr ?_
       exact sup_le Subgroup.le_normalizer hB1T
@@ -141,7 +142,7 @@ theorem f112HypW_sup_inf [Finite G] (hF : F112HypW L1 L2 S) :
       have hB2S1 : borelOf L2 S ≤ Subgroup.normalizer ((S ⊓ L1 : Subgroup G) : Set G) :=
         fun b hb => CFSG.ABGLocalTools.mem_normalizer_inf (hB2S hb) (hF.1.h1.borel_le hb)
       have hB2T : borelOf L2 S ≤ Subgroup.normalizer (T : Set G) :=
-        F1.le_normalizer_sup hB2S1 (F1.borelOf_le_normalizer L2 S)
+        A1a.le_normalizer_sup hB2S1 (F1.borelOf_le_normalizer L2 S)
       refine (Subgroup.normal_subgroupOf_iff_le_normalizer
         (le_sup_left : T ≤ T ⊔ borelOf L2 S)).mpr ?_
       exact sup_le Subgroup.le_normalizer hB2T
@@ -166,7 +167,7 @@ theorem bigB_le_normalizer_of_sup_inf_eq [Finite G]
   have hR : Hyp111R L1 L2 S := Hyp111R.of_hyp111 rankOneListedFacts hF
   have h1 := (F1.bigB_le_normalizer_sylow hR).1
   have h2 := (F1.bigB_le_normalizer_sylow hR).2
-  have h := F1.le_normalizer_sup h1 h2
+  have h := A1a.le_normalizer_sup h1 h2
   rwa [hS] at h
 
 noncomputable def oTwoQuotConj (L : Subgroup G) :
@@ -177,17 +178,17 @@ noncomputable def oTwoQuotConj (L : Subgroup G) :
     · rintro _ ⟨w, hw, rfl⟩
       have hgN : (g : G) ∈ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
         CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L g.2
-      refine (F1.mem_pCore_iff_coe ((ρ g) w)).mpr ?_
+      refine (A38c8.mem_pCore_iff_coe' ((ρ g) w)).mpr ?_
       rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-      exact (Subgroup.mem_normalizer_iff.mp hgN (w : G)).mp ((F1.mem_pCore_iff_coe w).mp hw)
+      exact (Subgroup.mem_normalizer_iff.mp hgN (w : G)).mp ((A38c8.mem_pCore_iff_coe' w).mp hw)
     · intro z hz
       refine ⟨ρ g⁻¹ z, ?_, ?_⟩
       · have hgN : (g⁻¹ : G) ∈ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
           CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L
             ((Subgroup.normalizer _).inv_mem g.2)
-        refine (F1.mem_pCore_iff_coe ((ρ g⁻¹) z)).mpr ?_
+        refine (A38c8.mem_pCore_iff_coe' ((ρ g⁻¹) z)).mpr ?_
         rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-        exact (Subgroup.mem_normalizer_iff.mp hgN (z : G)).mp ((F1.mem_pCore_iff_coe z).mp hz)
+        exact (Subgroup.mem_normalizer_iff.mp hgN (z : G)).mp ((A38c8.mem_pCore_iff_coe' z).mp hz)
       · have h1 : ρ g * ρ g⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
         simp
   MonoidHom.mk' (fun g =>
@@ -241,7 +242,7 @@ theorem oTwoQuotConj_eq_one_iff (L : Subgroup G)
     rw [oTwoQuotConj_mk] at hfix
     have hfix' : QuotientGroup.mk a = QuotientGroup.mk (⟨x, hx⟩ : ↥L) := hfix
     have hmem : a⁻¹ * (⟨x, hx⟩ : ↥L) ∈ pCore 2 ↥L := QuotientGroup.eq.mp hfix'
-    have hmem' := (F1.mem_pCore_iff_coe (a⁻¹ * (⟨x, hx⟩ : ↥L))).mp hmem
+    have hmem' := (A38c8.mem_pCore_iff_coe' (a⁻¹ * (⟨x, hx⟩ : ↥L))).mp hmem
     have ha : (a : G) = (g : G) * x * (g : G)⁻¹ :=
       Subgroup.normalizerMonoidHom_apply_apply_coe L g (⟨x, hx⟩ : ↥L)
     simpa [ha, Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc] using hmem'
@@ -252,7 +253,7 @@ theorem oTwoQuotConj_eq_one_iff (L : Subgroup G)
     intro x
     rw [oTwoQuotConj_mk, MulAut.one_apply]
     apply QuotientGroup.eq.mpr
-    rw [F1.mem_pCore_iff_coe]
+    rw [A38c8.mem_pCore_iff_coe']
     have hnat : (g : G) * (x : G)⁻¹ * (g : G)⁻¹ * (x : G) ∈ pCoreOf 2 L := h (x : G) x.2
     simpa [Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc] using hnat
 
@@ -374,7 +375,7 @@ private theorem mem_pCoreOf_of_commutator_mem_of_eq_pCoreOf [Finite G] {S L B Q 
       have h1 := hRQN l⁻¹ (L.inv_mem hl) (l * y * l⁻¹) hy
       simpa [mul_assoc] using h1
   have hBN : B ≤ Subgroup.normalizer (RQ : Set G) :=
-    F1.le_normalizer_sup hBR ((le_sup_right : B ≤ P).trans hNQ)
+    A1a.le_normalizer_sup hBR ((le_sup_right : B ≤ P).trans hNQ)
   have hPN : P ≤ Subgroup.normalizer (RQ : Set G) := sup_le hL1N hBN
   have hSPP : S ≤ P := by rw [hPdef]; exact hSP
   have hQPP : Q ≤ P := by rw [hPdef]; exact hQle
@@ -419,7 +420,7 @@ theorem eq_sup_inf_centralizer_of_odd [Finite G] {S L D : Subgroup G}
     rw [hb]
     exact (Nat.coprime_two_left.mpr hDodd).symm.pow_right b
   have hdec : S ≤ ⁅S, D⁆ ⊔ (S ⊓ Subgroup.centralizer (D : Set G)) :=
-    CFSG.Quasithin.Vol2.Ch11.SecD.le_commutator_sup_centralizer hSD hsolv hcop
+    H13.S126Cop.le_comm_sup_inf hSD hsolv hcop
   have hcomm : ⁅S, D⁆ ≤ S ⊓ L := by
     refine le_inf ((Subgroup.le_normalizer_iff_commutator_le_left).mp hSD) ?_
     have hSL' : ⁅S, L⁆ ≤ L := by

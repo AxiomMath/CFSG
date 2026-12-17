@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerivedLinear
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinAut
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,15 +30,6 @@ theorem conjAut_mem_inner_of_det_eq_pow {n : ℕ} (A : GL (Fin n) K) {μ : Kˣ}
   rw [hA, map_mul, conjAut_scalar, one_mul, conjAut_toGL]
   exact ⟨proj n K g, rfl⟩
 
-theorem units_pow_card_sub_one [Finite K] (x : Kˣ) : x ^ (Nat.card K - 1) = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card_sub_one_eq_one _ x.ne_zero
-
-theorem zpow_pow_comm' (a : Kˣ) (k : ℤ) (n : ℕ) : (a ^ k) ^ n = (a ^ n) ^ k := by
-  rw [← zpow_natCast, ← zpow_mul, ← zpow_natCast, ← zpow_mul, mul_comm]
-
 theorem inner_of_pow_three_of_not_dvd {m : ℕ} (hm : 3 ≤ m) [Finite K]
     (hdiv : ¬ 3 ∣ Nat.gcd m (Nat.card K - 1))
     {a : MulAut (projectiveSL m K)} (ha : a ∈ innAutDerived (projectiveSL m K))
@@ -59,7 +51,7 @@ theorem inner_of_pow_three_of_not_dvd {m : ℕ} (hm : 3 ≤ m) [Finite K]
   have hbez : (d : ℤ) = (m : ℤ) * Nat.gcdA m N + (N : ℤ) * Nat.gcdB m N := Nat.gcd_eq_gcd_ab m N
   have hcN : c ^ (N : ℤ) = 1 := by
     rw [zpow_natCast]
-    exact units_pow_card_sub_one c
+    exact GroupTheory.WeirSylow.units_pow_card_sub_one c
   have hcd : c ^ (d : ℤ) = (c ^ Nat.gcdA m N) ^ m := by
     rw [hbez, zpow_add, zpow_mul, zpow_mul, hcN, one_zpow, mul_one]
     exact (zpow_pow_comm' c _ m).symm

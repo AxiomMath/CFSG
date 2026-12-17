@@ -3,6 +3,9 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -47,13 +50,6 @@ theorem nonempty_mulEquiv_of_injective {D : Type*} [Group D] [Finite D] (φ : D 
   have heq : φ.range = K := eq_of_le_of_card_ge hle (by omega)
   exact ⟨((MonoidHom.ofInjective hφ).trans (MulEquiv.subgroupCongr heq)).symm⟩
 
-private theorem prime_two_or_three {p : ℕ} (hp : p.Prime) (h : p ∣ 48) : p = 2 ∨ p = 3 := by
-  have h48 : (48 : ℕ) = 2 ^ 4 * 3 := by norm_num
-  rw [h48] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h2 | h3
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3)
-
 private theorem prime_two {p : ℕ} (hp : p.Prime) (h : p ∣ 16) : p = 2 := by
   have h16 : (16 : ℕ) = 2 ^ 4 := by norm_num
   rw [h16] at h
@@ -67,19 +63,6 @@ private abbrev Z3Z4Z4 : Type :=
 private theorem z4z4_involutions : ∀ d : Z4Z4, d ≠ 1 → d * d = 1 →
     d = (Multiplicative.ofAdd 2, 1) ∨ d = (1, Multiplicative.ofAdd 2) ∨
       d = (Multiplicative.ofAdd 2, Multiplicative.ofAdd 2) := by
-  decide
-
-private theorem m3_sq : ∀ a : Multiplicative (ZMod 3), a * a = 1 → a = 1 := by decide
-
-private theorem m4_cube : ∀ b : Multiplicative (ZMod 4), b * b * b = 1 → b = 1 := by decide
-
-private theorem m3_ne_one : ∀ a : Multiplicative (ZMod 3), a ≠ 1 →
-    a = Multiplicative.ofAdd 1 ∨ a = Multiplicative.ofAdd 2 := by
-  decide
-
-private theorem m4m4_sq : ∀ b c : Multiplicative (ZMod 4), ¬(b = 1 ∧ c = 1) → b * b = 1 →
-    c * c = 1 → b = Multiplicative.ofAdd 2 ∧ c = 1 ∨ b = 1 ∧ c = Multiplicative.ofAdd 2 ∨
-      b = Multiplicative.ofAdd 2 ∧ c = Multiplicative.ofAdd 2 := by
   decide
 
 private theorem z3z4z4_prime (d : Z3Z4Z4) (hd : d ≠ 1) (h : d * d = 1 ∨ d * d * d = 1) :
@@ -154,7 +137,7 @@ theorem nonempty_mulEquiv_zmod_three_four_four (K : Subgroup G) [Finite K]
   · refine injective_of_forall_prime_pow _ fun d hd p hp hpd hdp => ?_
     rw [hD] at hpd
     have h23 : d * d = 1 ∨ d * d * d = 1 := by
-      rcases prime_two_or_three hp hpd with rfl | rfl
+      rcases prime_dvd_forty_eight hp hpd with rfl | rfl
       · exact Or.inl (by rw [← sq]; exact hdp)
       · exact Or.inr (by rw [← hdp, pow_three, mul_assoc])
     have v1 : (1 : ZMod 3).val = 1 := rfl

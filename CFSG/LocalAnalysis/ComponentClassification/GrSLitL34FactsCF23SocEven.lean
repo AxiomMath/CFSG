@@ -22,35 +22,35 @@ theorem false_of_psl_two_sixteen (h : Hyp N α J)
     (hm : Blueprint.LieModel N .PSL 2 2 4) : False := by
   apply h.false_of_not_seven_dvd
   rw [(Timmesfeld.card_statedClassicalModel_two
-    (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm)).1 rfl]
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)).1 rfl]
   decide
 
 theorem false_of_psu_three_four (h : Hyp N α J)
     (hm : Blueprint.LieModel N .PSU 3 2 2) : False := by
   apply h.false_of_not_seven_dvd
   rw [(Timmesfeld.card_statedClassicalModel_two
-    (RestrictedStd.statedClassicalModel_of_lieModel (by decide) hm)).2.1 rfl]
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm)).2.1 rfl]
   decide
 
 theorem false_of_psp_four_four (h : Hyp N α J)
     (hm : Blueprint.LieModel N .PSp 2 2 2) : False := by
   apply h.false_of_not_seven_dvd
   rw [(Timmesfeld.card_statedClassicalModel_two
-    (RestrictedStd.statedClassicalModel_of_lieModel (by decide) hm)).2.2.1 rfl]
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm)).2.2.1 rfl]
   decide
 
 theorem false_of_psu_five_two (h : Hyp N α J)
     (hm : Blueprint.LieModel N .PSU 5 2 1) : False := by
   apply h.false_of_not_seven_dvd
   rw [(Timmesfeld.card_statedClassicalModel_two
-    (RestrictedStd.statedClassicalModel_of_lieModel (by decide) hm)).2.1 rfl]
+    (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm)).2.1 rfl]
   decide
 
 theorem false_of_psl_three_four [Finite G] (h : Hyp N α J)
     (hm : Blueprint.LieModel N .PSL 3 2 2) : False := by
   have hN : Nat.card N = 20160 := by
     rw [(Timmesfeld.card_statedClassicalModel_two
-      (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm)).1 rfl]
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm)).1 rfl]
     decide
   have hJpos : 0 < Nat.card J := Nat.card_pos
   have hJN : J = N := by

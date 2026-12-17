@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4O8f
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OIUj
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -36,10 +37,10 @@ theorem y_neg_one (c₀ : K) [Fact (¬ IsSquare c₀)] (δ : (extension c₀)ˣ)
 theorem eq_scalar_of_mulVec4 {k : Type*} [Field k] {U : GL (Fin 4) k} (u : kˣ)
     (h : ∀ w, U.val *ᵥ w = (u : k) • w) : U = GeneralLinearGroup.scalar (Fin 4) u := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro w
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, GeneralLinearGroup.coe_scalar,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply]
   funext i
   rw [Matrix.mulVec_diagonal]
@@ -96,7 +97,7 @@ theorem mul_self_eq_neg_one [Finite K] (hQ0 : ∃ v, Q8 K b c v ≠ 0) (hodd : O
       · right
         apply Subtype.ext
         rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-        exact CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq hE2 h (by rw [pow_two, hh]) h1'
+        exact SL2_coe_eq_neg_one_of_sq hE2 h (by rw [pow_two, hh]) h1'
     have hy1 : y h = 1 := by
       rcases hpm with rfl | rfl
       · exact map_one y

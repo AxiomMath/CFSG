@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTFourCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTOddParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlSiegel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -236,7 +238,7 @@ theorem spLinearOddCoverFourInput_of_orth
     (h : SpLinearFourOrthInput .linearOdd) : SpLinearOddCoverFourInput := by
   intro G _ _ L hset f K _ _ _ hKc hf e t ht hKt hroot
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP : ∀ k : Fin 4, Nonempty (CtLinParam 1 e k) := fun k =>
     nonempty_ctLinParam_linearOdd (m := 3) hset hKc hf le_rfl e htC ht k (hroot k)
   obtain ⟨Q, hQ⟩ := exists_ctLinParamAgree_odd hq le_rfl fun k => (hP k).some

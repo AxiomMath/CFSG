@@ -35,73 +35,7 @@ universe u
 
 /-! ## Membership in `centralizerIn` -/
 
-/-- Membership in the centralizer of `s` inside `X`. -/
-private theorem mem_centralizerIn_iff' {G : Type u} [Group G]
-    (X : Subgroup G) (s c : G) :
-    c ∈ centralizerIn X s ↔ c ∈ X ∧ s * c * s⁻¹ = c := by
-  constructor
-  · intro hc
-    refine ⟨hc.1, ?_⟩
-    have hcs : s * c = c * s :=
-      (Subgroup.mem_centralizer_iff (g := c) (s := ({s} : Set G))).1 hc.2 s (by simp)
-    calc
-      s * c * s⁻¹ = c * s * s⁻¹ := by rw [hcs]
-      _ = c := by simp
-  · intro hc
-    refine ⟨hc.1, ?_⟩
-    change c ∈ Subgroup.centralizer ({s} : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have hzs : z = s := by simpa using hz
-    rw [hzs]
-    have hcs : s * c = c * s := by
-      calc
-        s * c = (s * c * s⁻¹) * s := by group
-        _ = c * s := by rw [hc.2]
-    exact hcs
-
 /-! ## The index-two reflection congruence -/
-
-/-- The cyclic subgroup `S0` has index two in `S`. -/
-private lemma S0_index_of_centralizerSetup {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) :
-    ((c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)).index = 2 := by
-  classical
-  have hmap : (c.S0.subgroupOf (c.S : Subgroup G)).map (c.S : Subgroup G).subtype = c.S0 := by
-    ext y
-    constructor
-    · intro hy
-      rcases (Subgroup.mem_map.mp hy) with ⟨x, hx, rfl⟩
-      exact (Subgroup.mem_subgroupOf.mp hx)
-    · intro hy
-      refine Subgroup.mem_map.mpr ⟨⟨y, c.S0_le_S hy⟩, ?_, rfl⟩
-      exact (Subgroup.mem_subgroupOf (H := c.S0) (K := (c.S : Subgroup G))
-        (h := ⟨y, c.S0_le_S hy⟩)).mpr hy
-  have h1 := Subgroup.card_mul_index (c.S0.subgroupOf (c.S : Subgroup G))
-  have hc : Nat.card ↥(c.S0.subgroupOf (c.S : Subgroup G)) = Nat.card ↥c.S0 := by
-    have hcs := Subgroup.card_subtype (c.S : Subgroup G) (c.S0.subgroupOf (c.S : Subgroup G))
-    rw [hmap] at hcs
-    exact hcs.symm
-  rw [hc, c.S_index_two] at h1
-  have hpos : 0 < Nat.card ↥c.S0 := Nat.card_pos
-  exact Nat.mul_right_cancel hpos (by simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using h1)
-
-/-- The product of two elements of `S \ S0` lies in `S0` (index two). -/
-private lemma reflection_product_mem_S0 {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G)
-    {r s : G} (hrS : r ∈ (c.S : Subgroup G)) (hr0 : r ∉ c.S0)
-    (hsS : s ∈ (c.S : Subgroup G)) (hs0 : s ∉ c.S0) :
-    r * s ∈ c.S0 := by
-  classical
-  let K : Subgroup (↥(c.S : Subgroup G)) :=
-    (c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)
-  have hiff := Subgroup.mul_mem_iff_of_index_two (S0_index_of_centralizerSetup c)
-    (G := ↥(c.S : Subgroup G)) (H := K) (a := ⟨r, hrS⟩) (b := ⟨s, hsS⟩)
-  have hmem : (⟨r, hrS⟩ : ↥(c.S : Subgroup G)) * ⟨s, hsS⟩ ∈ K := by
-    rw [hiff]
-    dsimp [K]
-    simp [Subgroup.mem_subgroupOf, hr0, hs0]
-  simpa using (Subgroup.mem_subgroupOf.mp hmem)
 
 /-- For `u ∈ U`, centralizing one reflection of `S \ S0` is equivalent to
 centralizing any other: two reflections differ by an element of `S0`, and
@@ -118,7 +52,7 @@ private lemma reflection_fixed_subgroup_eq {G : Type u} [Group G] [Finite G]
   ext u
   constructor
   · intro hu
-    rw [mem_centralizerIn_iff'] at hu ⊢
+    rw [mem_centralizerIn_iff] at hu ⊢
     refine ⟨hu.1, ?_⟩
     have hwcom : (r * s) * (u : G) = (u : G) * (r * s) :=
       ((Subgroup.mem_centralizer_iff (g := r * s) (s := (c.U : Set G))).1 hwC (u : G) hu.1).symm
@@ -136,7 +70,7 @@ private lemma reflection_fixed_subgroup_eq {G : Type u} [Group G] [Finite G]
       _ = r⁻¹ * (u : G) * r := by rw [hwu]
       _ = (u : G) := hru
   · intro hu
-    rw [mem_centralizerIn_iff'] at hu ⊢
+    rw [mem_centralizerIn_iff] at hu ⊢
     refine ⟨hu.1, ?_⟩
     have hw2 : s * r ∈ c.S0 := reflection_product_mem_S0 c hsS hs0 hrS hr0
     have hw2C : s * r ∈ Subgroup.centralizer (c.U : Set G) := hS0centU hw2
@@ -172,7 +106,7 @@ private lemma centralizer_U_fixed_eq_B {G : Type u} [Group G] [Finite G]
   classical
   apply le_antisymm
   · intro u hu
-    rw [mem_centralizerIn_iff'] at hu
+    rw [mem_centralizerIn_iff] at hu
     have huU : u ∈ c.U := hu.1
     have huC : s * u * s⁻¹ = u := hu.2
     have huH : u ∈ c.H := by
@@ -185,7 +119,7 @@ private lemma centralizer_U_fixed_eq_B {G : Type u} [Group G] [Finite G]
       · intro hf
         change f ∈ centralizerIn c.FU (s : G) at hf
         change u * f * u⁻¹ ∈ centralizerIn c.FU (s : G)
-        rw [mem_centralizerIn_iff'] at hf ⊢
+        rw [mem_centralizerIn_iff] at hf ⊢
         refine ⟨?_, ?_⟩
         · exact (centralizerSetup_FU_isNormalIn_H c).2 u huH f hf.1
         · have huCinv : s * u⁻¹ * s⁻¹ = u⁻¹ := by
@@ -198,7 +132,7 @@ private lemma centralizer_U_fixed_eq_B {G : Type u} [Group G] [Finite G]
       · intro huf
         change u * f * u⁻¹ ∈ centralizerIn c.FU (s : G) at huf
         change f ∈ centralizerIn c.FU (s : G)
-        rw [mem_centralizerIn_iff'] at huf ⊢
+        rw [mem_centralizerIn_iff] at huf ⊢
         refine ⟨?_, ?_⟩
         · have huHinv : u⁻¹ ∈ c.H := c.H.inv_mem huH
           have hconj : u⁻¹ * (u * f * u⁻¹) * (u⁻¹)⁻¹ ∈ c.FU :=
@@ -218,11 +152,11 @@ private lemma centralizer_U_fixed_eq_B {G : Type u} [Group G] [Finite G]
       rw [hNF] at huNorm
       exact huNorm
     rw [hB_eq]
-    rw [mem_centralizerIn_iff']
+    rw [mem_centralizerIn_iff]
     exact ⟨⟨huU, huM⟩, huC⟩
   · intro u hu
     rw [hB_eq] at hu
-    rw [mem_centralizerIn_iff'] at hu ⊢
+    rw [mem_centralizerIn_iff] at hu ⊢
     exact ⟨hu.1.1, hu.2⟩
 
 /-! ## The uniform reflection identity -/

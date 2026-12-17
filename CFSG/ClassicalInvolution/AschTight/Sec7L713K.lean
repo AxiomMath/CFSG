@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713J
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713E
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -96,7 +97,7 @@ theorem case_three (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
   have h2u : 2 ∣ orderOf u := by
     obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := hΩ.exists_data_of_mem_USet hp hRWU
     obtain ⟨n, hn⟩ :=
-      ((isPGroup_of_mem_RSet hR.1).to_le (inf_le_left : R ⊓ W ≤ R)).exists_card_eq
+      ((isPGroup_of_mem_rSet hR.1).to_le (inf_le_left : R ⊓ W ≤ R)).exists_card_eq
     rw [← Nat.card_zpowers, hu, hn]
     rw [hn] at h4
     rcases n with _ | n

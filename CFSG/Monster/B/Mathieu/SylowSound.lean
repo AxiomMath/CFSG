@@ -50,35 +50,6 @@ theorem imageList_injective : Function.Injective (imageList (n := n)) := by
   have e' := List.ofFn_injective e
   exact Equiv.ext fun x => Fin.ext (congrFun e' x)
 
-theorem eq_of_rep_of_size {a b : Array ℕ} {g : Equiv.Perm (Fin n)} (ha : a.size = n)
-    (hb : b.size = n) (hra : Rep n a g) (hrb : Rep n b g) : a = b :=
-  Array.toList_inj.1 ((toList_eq_imageList ha hra).trans (toList_eq_imageList hb hrb).symm)
-
-theorem letterValue_def {G : Type*} [Group G] (gs : List G) (l : ℤ) :
-    letterValue gs l = if 0 < l then gs.getD (l.natAbs - 1) 1 else (gs.getD (l.natAbs - 1) 1)⁻¹ :=
-  rfl
-
-theorem wordValue_cons {G : Type*} [Group G] (gs : List G) (l : ℤ) (w : List ℤ) :
-    wordValue gs (l :: w) = letterValue gs l * wordValue gs w := by
-  simp [wordValue]
-
-theorem wordValue_mem {G : Type*} [Group G] (gs : List G) (H : Subgroup G)
-    (hgs : ∀ g ∈ gs, g ∈ H) (w : List ℤ) : wordValue gs w ∈ H := by
-  induction w with
-  | nil => exact H.one_mem
-  | cons l w ih =>
-    rw [wordValue_cons]
-    refine H.mul_mem ?_ ih
-    have hg : gs.getD (l.natAbs - 1) 1 ∈ H := by
-      rw [List.getD_eq_getElem?_getD]
-      cases h : gs[l.natAbs - 1]? with
-      | none => exact H.one_mem
-      | some g => exact hgs g (List.mem_of_getElem? h)
-    rw [letterValue_def]
-    split
-    · exact hg
-    · exact H.inv_mem hg
-
 theorem evalWord_toLetters {G : Type*} [Group G] (gs : List G) :
     ∀ w : List ℤ, lettersOK gs.length w = true →
       Quiver.SchreierGraph.evalWord (fun h : Fin gs.length => gs.getD h 1)
@@ -93,7 +64,7 @@ theorem evalWord_toLetters {G : Type*} [Group G] (gs : List G) :
     have hcons : toLetters gs.length (l :: w) = (⟨l.natAbs - 1, by omega⟩, decide (0 < l)) ::
         toLetters gs.length w := by
       simp [toLetters, hl0, hlj]
-    rw [hcons, wordValue_cons, letterValue_def, ← evalWord_toLetters gs w hw']
+    rw [hcons, wordValue_cons, Sporadic.Schreier.letterValue_eq, ← evalWord_toLetters gs w hw']
     by_cases hpos : 0 < l
     · rw [decide_eq_true hpos, Quiver.SchreierGraph.evalWord_cons_true, ite_eq_left hpos]
     · rw [show decide (0 < l) = false by simpa using hpos,
@@ -652,3 +623,20 @@ theorem prime_dvd_iff_mem {N : ℕ} {ps l : List ℕ} (hN : N ≠ 0) (hl : N.pri
   exact ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩
 
 end CFSG.Monster.B.Mathieu
+
+end
+
+namespace CFSG.Sporadic.Co2Schreier
+open CFSG.Monster.B.Mathieu
+
+public theorem nineLetterValue_map {G H : Type*} [Group G] [Group H] (f : G →* H) (gs : List G) (l : ℤ) :
+    f (letterValue gs l) = letterValue (gs.map f) l := by
+  have hget : (gs.map f).getD (l.natAbs - 1) 1 = f (gs.getD (l.natAbs - 1) 1) := by
+    rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
+    cases hh : gs[l.natAbs - 1]? with
+    | none => simp [List.getElem?_map, hh]
+    | some g => simp [List.getElem?_map, hh]
+  rw [Schreier.letterValue_eq, Schreier.letterValue_eq, hget]
+  by_cases h : 0 < l <;> simp [h, map_inv]
+
+end CFSG.Sporadic.Co2Schreier

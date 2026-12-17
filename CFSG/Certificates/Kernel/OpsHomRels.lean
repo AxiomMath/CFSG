@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.OpsHom
 public import CFSG.RankThree.PartOne.KS.HNFiveInputs
 public import CFSG.RankThree.PartOne.KS.ScalFiveDefs
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -78,8 +79,8 @@ theorem hnRelsOK_U [Inhabited M] [Inhabited M'] {R : Array (M' × M')}
     (hR : ∀ r < R.size, H.PP R[r]!) (hZ : iZ < R.size) (hX : iX < R.size)
     (hQ : ∀ j, iQ j < R.size) (hRr : ∀ j, iR j < R.size) :
     relsOK O (R.map H.UU) = relsOK O' R := by
-  have gQ : ∀ j, (R.map H.UU)[iQ j]! = H.UU R[iQ j]! := fun j => get_map R H.UU (hQ j)
-  have gR : ∀ j, (R.map H.UU)[iR j]! = H.UU R[iR j]! := fun j => get_map R H.UU (hRr j)
+  have gQ : ∀ j, (R.map H.UU)[iQ j]! = H.UU R[iQ j]! := fun j => getElem!_map_lt R H.UU (hQ j)
+  have gR : ∀ j, (R.map H.UU)[iR j]! = H.UU R[iR j]! := fun j => getElem!_map_lt R H.UU (hRr j)
   have pZ := (hR _ hZ).1
   have pX := hR _ hX
   have pQ : ∀ j, H.PP R[iQ j]! := fun j => hR _ (hQ j)
@@ -115,7 +116,7 @@ theorem hnRelsOK_U [Inhabited M] [Inhabited M'] {R : Array (M' × M')}
       obtain ⟨e2, p2⟩ := H.hnProdPow_U pq pZ (exR j i) (cr j i)
       rw [e1, e2, H.eq p1 p2]
   unfold relsOK
-  simp only [get_map R H.UU hZ, get_map R H.UU hX, gQ, gR]
+  simp only [getElem!_map_lt R H.UU hZ, getElem!_map_lt R H.UU hX, gQ, gR]
   simp only [UU_fst, powZ, neZ, powX, commXZ, powQ, commQZ, commRZ, bcQ, conjX, conjR]
 
 end HN
@@ -182,7 +183,7 @@ theorem scRelsOK_U [Inhabited M] [Inhabited M'] {n : ℕ} (D : Data n) {R : Arra
     (hR : ∀ r < R.size, H.PP R[r]!) (hZ : D.iZ < R.size) (hS : D.iS < R.size)
     (hT : D.iT < R.size) (hQ : ∀ j, D.iQ j < R.size) :
     relsOK O D (R.map H.UU) = relsOK O' D R := by
-  have gQ : ∀ j, (R.map H.UU)[D.iQ j]! = H.UU R[D.iQ j]! := fun j => get_map R H.UU (hQ j)
+  have gQ : ∀ j, (R.map H.UU)[D.iQ j]! = H.UU R[D.iQ j]! := fun j => getElem!_map_lt R H.UU (hQ j)
   have pZ := (hR _ hZ).1
   have pS := hR _ hS
   have pT := hR _ hT
@@ -233,7 +234,7 @@ theorem scRelsOK_U [Inhabited M] [Inhabited M'] {n : ℕ} (D : Data n) {R : Arra
     obtain ⟨e2, p2⟩ := H.scProdPow_U pq pZ D.eTS D.cTS
     rw [e1, e2, H.eq p1 p2]
   unfold relsOK
-  simp only [get_map R H.UU hZ, get_map R H.UU hS, get_map R H.UU hT, gQ]
+  simp only [getElem!_map_lt R H.UU hZ, getElem!_map_lt R H.UU hS, getElem!_map_lt R H.UU hT, gQ]
   simp only [UU_fst, powZ, neZ, powT, powQ, commQZ, bcQ, conjS, conjT, pow5, bcTS]
 
 end Scal

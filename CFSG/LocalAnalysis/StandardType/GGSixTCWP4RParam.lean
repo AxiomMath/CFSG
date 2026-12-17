@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UFrameD
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Plane
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -52,7 +53,7 @@ theorem tcRootChar_formula [NeZero p] (hζ : IsPrimitiveRoot ζ p) {τ : Tag}
     (a : Fin τ.rank → Lˣ) (ha : ∀ j, a j ^ p = 1) (γ : Fin τ.rank → ℤ) :
     rootChar a γ = ζ ^ (∑ j, γ j * (((tcExpVec hζ a ha) j).val : ℤ)) := by
   unfold rootChar
-  rw [← prod_zpow_eq_zpow_finset_sum]
+  rw [← prod_zpow_eq_zpow_finsetSum]
   refine Finset.prod_congr rfl fun j _ => ?_
   have h : a j = ζ ^ (((tcExpVec hζ a ha) j).val : ℤ) := by
     rw [zpow_natCast]

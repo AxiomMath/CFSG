@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Higman.lemma_1
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.RingTheory.Nilpotent.Basic
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 namespace CFSG
 end CFSG
@@ -101,22 +102,6 @@ public theorem lemma2_endomorphism_power_root_of_homocyclic
   apply Multiplicative.toAdd.injective
   simpa [dLin, dAdd, lemma2_transportEndomorphism,
     Nat.cast_smul_eq_nsmul] using ha.symm
-
-private theorem lemma2_powerClosure_eq_range
-    {P : Type*} [Group P] {A : Subgroup P}
-    (hA_abelian : IsMulCommutative A) (n : ℕ) :
-    Subgroup.closure {x : P | ∃ a : A, (a : P) ^ n = x} =
-      (powMonoidHom n : A →* A).range.map A.subtype := by
-  let : IsMulCommutative A := hA_abelian
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro x ⟨a, rfl⟩
-    exact Subgroup.mem_map.mpr
-      ⟨a ^ n, MonoidHom.mem_range.mpr ⟨a, rfl⟩, rfl⟩
-  · rintro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    rcases MonoidHom.mem_range.mp hy with ⟨a, rfl⟩
-    exact Subgroup.subset_closure ⟨a, rfl⟩
 
 private theorem lemma2_conj_defect_lift_fourth_power
     {X P : Type u} [Group X] [Group P] [MulDistribMulAction X P]

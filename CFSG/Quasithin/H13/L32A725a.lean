@@ -53,20 +53,9 @@ theorem comm_comm_eq (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {p 
       _ = f * u * (v⁻¹ * φ) * v * u⁻¹ := by rw [e3, e4]
       _ = f * ((u * v⁻¹) * φ * (u * v⁻¹)⁻¹) := by group
       _ = f * φ := by rw [conj_v1 C huvH hφV]
-      _ = φ * f := F7.isElemAbelian_comm D.elem_v (Subgroup.mem_inf.mp hfV).1
+      _ = φ * f := StandardType.a8nr_comm_of_mem D.elem_v (Subgroup.mem_inf.mp hfV).1
           (Subgroup.mem_inf.mp hφV).1
   rw [lhs, rhs]
-
-omit [Finite G] in
-theorem mem_pCore_iff {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    (⟨x, hx⟩ : ↥H) ∈ CFSG.pCore 2 ↥H ↔ x ∈ pCoreOf 2 H := by
-  rw [pCoreOf]
-  constructor
-  · intro h
-    exact ⟨⟨x, hx⟩, h, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rwa [← this]
 
 theorem exists_q_not_mem (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     ∃ q ∈ pCoreOf 2 (L ⊔ T), q ∉ conjSub (k : G) (F8.Uγ V H (g : G)) ⊔ pCoreOf 2 H := by
@@ -225,12 +214,12 @@ theorem exists_y (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     have hr2 : r ^ 2 = 1 := by
       rw [hr, ← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       have : (⟨q, hqH⟩ : ↥H) ^ 2 = ⟨q ^ 2, pow_mem hqH 2⟩ := rfl
-      rw [this, mem_pCore_iff]
+      rw [this, RankThree.PartTwo.Late.b8_mem_pCore_subtype_iff]
       exact hmspec
     obtain ⟨a, ha, har⟩ := Subgroup.mem_map.mp (C.ualpha_omega r hrR hr2)
     rw [hr, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at har
     have h1 : (a : G)⁻¹ * q ∈ pCoreOf 2 H := by
-      refine (mem_pCore_iff (H := H) (x := (a : G)⁻¹ * q) (mul_mem (inv_mem a.2) hqH)).mp ?_
+      refine (RankThree.PartTwo.Late.b8_mem_pCore_subtype_iff (K := H) (x := (a : G)⁻¹ * q) (mul_mem (inv_mem a.2) hqH)).mp ?_
       have h2 : (⟨(a : G)⁻¹ * q, mul_mem (inv_mem a.2) hqH⟩ : ↥H) = a⁻¹ * ⟨q, hqH⟩ :=
         Subtype.ext (by simp)
       rw [h2]

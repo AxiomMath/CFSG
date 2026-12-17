@@ -52,7 +52,7 @@ theorem alpha_zt : alphaOf (Subgroup.closure ({z, t} : Set G)) =
 theorem exists_mem_normalizer {M : Subgroup G} (hM : M ∈ dComp Ω K) :
     ∃ y ∈ Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G),
       conjSub y K = M := by
-  obtain ⟨y, hy⟩ := hs.trans K h.mem M (mem_of_mem_dComp h.mem hM)
+  obtain ⟨y, hy⟩ := hs.trans K h.mem M (Hat2A7S8.T21.mem_of_mem_dComp h.mem hM)
   exact ⟨y, mem_normalizer_alpha_of_mem_dComp hs.hyp hs.trans hs.hyp51 h (hy ▸ hM), hy⟩
 
 theorem centralizer_le :

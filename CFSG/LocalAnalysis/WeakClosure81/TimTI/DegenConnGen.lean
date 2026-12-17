@@ -39,7 +39,7 @@ theorem conn_gen
         Subtype.ext (Subgroup.mem_center_iff.mp a.2 b).symm)
   have hO2 : ∀ N : Subgroup (X ⧸ Subgroup.center X), N.Normal → IsPGroup 2 N → N = ⊥ := by
     intro N hN h2
-    have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hN h2
+    have hle := SteinbergCC.le_pCore_of_normal_of_isPGroup hN h2
     rw [hP] at hle
     exact le_bot_iff.mp hle
   have hset : CFSG.Timmesfeld.Bridge.Asc72.Setup (X ⧸ Subgroup.center X)
@@ -51,7 +51,7 @@ theorem conn_gen
   have hxtnc : ¬ Commute (QuotientGroup.mk' (Subgroup.center X) s) xt := by
     intro hc
     have hsq : (QuotientGroup.mk' (Subgroup.center X) s * xt) ^ 2 = 1 :=
-      (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one (hset.oddT.mul_self_eq_one hst)
+      (commute_iff_sq_eq_one (hset.oddT.mul_self_eq_one hst)
         (hset.oddT.mul_self_eq_one hxt)).1 hc
     have hdvd : orderOf (QuotientGroup.mk' (Subgroup.center X) s * xt) ∣ 2 :=
       orderOf_dvd_of_pow_eq_one hsq

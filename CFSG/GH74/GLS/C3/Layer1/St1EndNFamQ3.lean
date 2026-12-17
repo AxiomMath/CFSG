@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamL43Aux
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem q_eq_three_of_proj2 (h : Lem711Cfg X L K x y) {p f : ℕ} (hp : p.Prime)
     rw [hE] at hn
     have : (p ^ f) ^ 2 = 3 ^ 2 := by rw [hn]; norm_num
     exact Nat.pow_left_injective (by norm_num : 2 ≠ 0) this
-  rcases L3Aut.odd_prime_pow_eq_three_or_five_le hp hp2 hf with h3 | h5
+  rcases odd_prime_pow_eq_three_or_five_le hp hp2 hf with h3 | h5
   · exact h3
   · omega
 

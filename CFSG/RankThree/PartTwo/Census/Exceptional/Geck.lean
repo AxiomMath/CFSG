@@ -14,6 +14,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Unimodular
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 
 public section
 
@@ -68,7 +69,7 @@ theorem geckMatrixHom_mem_geckPoints (g : ↥(adjointGroup τ d.fixedField)) :
     geckMatrixHom d M g ∈ d.geckPoints :=
   M.map_toGeck_adjointGroup_le_geckPoints d.Closure
     ⟨baseChangeGL d.fixedField.subtype g,
-      map_baseChangeGL_adjointGroup_le d.fixedField.subtype ⟨g, g.2, rfl⟩, rfl⟩
+      BigCell.map_baseChangeGL_adjointGroup_le d.fixedField.subtype ⟨g, g.2, rfl⟩, rfl⟩
 
 theorem geckMatrixHom_apply_mem (g : ↥(adjointGroup τ d.fixedField))
     (r s : Fin (d.dynkinType.geckDim d.dynkinType_valid)) :
@@ -143,15 +144,11 @@ theorem four_le_twoLocalOddRank_geck_two
 
 end Embedding
 
-theorem fintype_card_fixedField (d : ValidLieTypeIndex) [Fintype d.fixedField] :
-    Fintype.card d.fixedField = d.fieldOrder := by
-  rw [← Nat.card_eq_fintype_card, ValidLieTypeIndex.card_fixedField]
-
 theorem ringChar_fixedField_eq_two {d : ValidLieTypeIndex} (h : d.fieldOrder = 2) :
     ringChar d.fixedField = 2 := by
   have : Fintype d.fixedField := Fintype.ofFinite _
   refine (FiniteField.even_card_iff_char_two (F := d.fixedField)).2 ?_
-  rw [fintype_card_fixedField, h]
+  rw [card_fixedField_eq, h]
 
 theorem four_le_twoLocalOddRank_E8 (q : PrimePower) (hv : (LieTypeIndex.E8 q).Valid)
     [Finite (CFSGIndex.lie ⟨.E8 q, hv⟩).Group] :

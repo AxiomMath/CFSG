@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -47,7 +52,7 @@ theorem Cfg2.w₁_NN (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) : w₁ ∈ N
     calc w₁ * z * w₁⁻¹ = (z * w₁) * w₁⁻¹ := by rw [this]
       _ = z := by group
   have hu : w₁ * u * w₁⁻¹ = u * z := c.b66.w₁_u
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have hle : UU z u ≤ (UU z u).comap (MulAut.conj w₁).toMonoidHom := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
@@ -98,7 +103,7 @@ theorem Cfg3.XX_comm (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
   fun a ha b hb => c.b83.XY_ab.1 a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb)
 
 theorem Cfg3.XX_card (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) : Nat.card ↥(XX t X₁) = 25 := by
-  have h := card_sup_mul_card_inf' (le_normalizer_of_commute c.XX_comm)
+  have h := nfCard_sup_mul_card_inf (q_normalizes_of_comm c.XX_comm)
   rw [c.b83.XY_card, c.b83.XY_disj, Subgroup.card_bot, c.b83.Y_card] at h
   omega
 
@@ -108,7 +113,7 @@ theorem Cfg3.X1_comm_X2 (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
     (Subgroup.mem_sup_left (Subgroup.mem_sup_right hb))
 
 theorem Cfg3.X1_inf_X2 (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) : X₁ ⊓ XB t X₁ = ⊥ := by
-  have h := card_sup_mul_card_inf' (le_normalizer_of_commute c.X1_comm_X2)
+  have h := nfCard_sup_mul_card_inf (q_normalizes_of_comm c.X1_comm_X2)
   have h25 : Nat.card ↥(X₁ ⊔ XB t X₁ : Subgroup G) = 25 := c.XX_card
   rw [h25, c.card_X1, c.card_X2] at h
   have : Nat.card ↥(X₁ ⊓ XB t X₁ : Subgroup G) = 1 := by omega
@@ -144,7 +149,7 @@ theorem Cfg2.X2_central (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
 theorem Cfg.R2_le_normalizer (c : Cfg G p f z S K₁ K₂ t u H w₁ X₁ Y v) {A : Subgroup G}
     (hA : XB t X₁ ≤ A) (hAR : A ≤ RR t X₁) : RR t X₁ ≤ normalizer (A : Set G) := by
   intro r hr
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro a ha
   have h1 : r * a * r⁻¹ * a⁻¹ ∈ A := hA (c.b85.R_cl2 r hr a (hAR ha))
   have : r * a * r⁻¹ = (r * a * r⁻¹ * a⁻¹) * a := by group
@@ -184,7 +189,7 @@ theorem Cfg3.X2_inf_Y (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) : XB t X�
     _ = ⊥ := c.b83.XY_disj
 
 theorem Cfg3.W_card (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) : Nat.card ↥(XB t X₁ ⊔ Y : Subgroup G) = 125 := by
-  have h := card_sup_of_commute_disjoint (A := XB t X₁) (B := Y)
+  have h := card_sup_eq_mul (A := XB t X₁) (B := Y)
     (fun a ha b hb => c.XX_comm a (Subgroup.mem_sup_right ha) b hb) c.X2_inf_Y
   rw [h, c.card_X2, c.Y_card]
 
@@ -194,7 +199,7 @@ theorem Cfg.W_inf_Y' (c : Cfg G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
   have hY'N : cjL w₁ Y ≤ normalizer ((XB t X₁ ⊔ Y : Subgroup G) : Set G) :=
     (cjL_mono w₁ le_rfl : cjL w₁ Y ≤ cjL w₁ Y).trans
       (c.Y'_le_R2.trans (c.R2_le_normalizer le_sup_left hWR))
-  have h := card_sup_mul_card_inf' hY'N
+  have h := nfCard_sup_mul_card_inf hY'N
   have hsup : cjL w₁ Y ⊔ (XB t X₁ ⊔ Y) = RR t X₁ := by
     rw [sup_comm]; exact c.b85.R_eq.symm
   rw [hsup, c.b85.R_card, c.Y'_card, c.W_card, inf_comm] at h

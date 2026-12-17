@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,15 +19,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16c6_aux_mem_centralizer_of_comm {w h : G} (hcw : h * w = w * h) :
-    h ∈ centralizer ({w} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  rw [Set.mem_singleton_iff] at hy
-  subst hy
-  exact hcw.symm
 
 theorem s16c6_centralizes_v0 (D : Data G) {V₀ V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hS : Sect16 D V₀ V L hV) {K : Subgroup G} (hKM : K ≤ D.M) (hK : ⁅K, K⁆ = K) :
@@ -157,6 +149,6 @@ theorem s16c6_le_centralizer_of_fix (D : Data G) {V₀ V L : Subgroup G} {hV : I
       rfl
     rw [← commutatorElement_eq_one_iff_mul_comm, commutatorElement_def]
     exact h1
-  exact s16c6_aux_mem_centralizer_of_comm hcw
+  exact mem_cent_of_comm hcw
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

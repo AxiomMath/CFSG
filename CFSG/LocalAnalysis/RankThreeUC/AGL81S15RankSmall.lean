@@ -9,6 +9,7 @@ import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Quasithin.Background.F918G2
 import CFSG.HardMathSupport.Timmesfeld.Tables.Alt.Rank
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -82,7 +83,7 @@ theorem lieOddRankSmall_of_griess (hG : CFSG.Open.GriessAllModelsStatement) : Li
   · rintro ⟨q, ⟨d1, hv⟩, hq7, hd, ⟨e⟩⟩
     simp only at hd
     subst hd
-    have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     obtain ⟨hp7, he1⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 7)).mp (ksm_card_eq hq7)
     rw [hp7, he1] at hm
     have hLM : LieModel (K ⧸ Subgroup.center K) .PSL (1 + 1) 7 1 := ⟨hm.1, Or.inl hm⟩

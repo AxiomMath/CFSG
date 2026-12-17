@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35G7W4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35G7Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,7 +66,7 @@ variable {H M S : Subgroup G}
 theorem wmoduleExists : WModuleExists H M S := by
   intro hS hI hZ hR h6b β hβ hsec c l₀ hl₀ hS5 E K hnE hVE hEW hEL horth y hy hyQ hV2 hVE2 hE2 hnK
     hVK hKE hKl hKQ
-  have hWX : Wb β ≤ stab β := (Std.Wb_le_Qv hS β).trans (Ch.Qv_le_stab' β)
+  have hWX : Wb β ≤ stab β := (Std.Wb_le_Qv hS β).trans (S29.S29Step5.Qv_le_stab_self β)
   obtain ⟨b⟩ := WM.exists_wbase hsec hWX hVK hKE hEW hnK hnE horth (S35.C56.quot_five hS hβ)
     c.surj (c.ker_eq_Qv hS hβ) hKQ hy hyQ hV2 hE2
   have hKU : ∀ x : ↥(Wb β), (x : G) ∈ Wl l₀ → (x : G) ∈ E → b.proj x = 1 := fun x h1 h2 =>
@@ -87,7 +88,7 @@ theorem wmoduleExists : WModuleExists H M S := by
     exact ⟨⟨_, hW⟩, Subgroup.mem_subgroupOf.mpr
       ((Subgroup.mem_normalizer_iff.mp (Std.Wl_normal l₀ hg') _).mp
         (Subgroup.mem_subgroupOf.mp hx)), rfl⟩
-  · rw [← WM.card_map_eq_of_inj b.π _ hinj, Subgroup.map_map]
+  · rw [← card_map_injOn b.π _ hinj, Subgroup.map_map]
     have := WM.image_Wl b hS hI h6b hβ hl₀ hS5 hnE hVE hEW hEL
     unfold WM.fm at this
     rw [this]

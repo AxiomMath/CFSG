@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Perm
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Orbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,26 +46,6 @@ theorem isMulCommutative_map {M M' : Type*} [Group M] [Group M'] (ι : M →* M'
   rw [← hxa, ← hyb, ← map_mul, ← map_mul]
   congr 1
   exact congrArg Subtype.val (h.is_comm.comm (⟨x, hx⟩ : A) ⟨y, hy⟩)
-
-theorem map_inf_centralizer_singleton {M M' : Type*} [Group M] [Group M'] (ι : M →* M')
-    (hι : Function.Injective ι) (H : Subgroup M) (d : M) :
-    (H ⊓ Subgroup.centralizer ({d} : Set M)).map ι =
-      H.map ι ⊓ Subgroup.centralizer ({ι d} : Set M') := by
-  ext y
-  constructor
-  · rintro ⟨k, ⟨hkH, hkc⟩, rfl⟩
-    refine ⟨⟨k, hkH, rfl⟩, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    rw [← map_mul, ← map_mul]
-    exact congrArg ι (Subgroup.mem_centralizer_iff.1 hkc d rfl)
-  · rintro ⟨⟨k, hkH, rfl⟩, hc⟩
-    refine ⟨k, ⟨hkH, Subgroup.mem_centralizer_iff.2 fun h hh => ?_⟩, rfl⟩
-    rw [Set.mem_singleton_iff] at hh
-    subst hh
-    apply hι
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.1 hc (ι h) rfl
 
 theorem upper_bound_of_delta {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M : Type*} [Group M] {n : ℕ}
     (ι : M →* Equiv.Perm (Fin n)) (hι : Function.Injective ι) (innerM : Subgroup M)

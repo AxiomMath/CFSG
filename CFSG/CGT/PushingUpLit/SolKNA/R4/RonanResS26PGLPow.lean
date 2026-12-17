@@ -7,20 +7,13 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Gam
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Mathlib.FieldTheory.Finite.Trace
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKNA.R4.RonanRes
 
 open CFSG.GorensteinWalter
-
-theorem pgl_units_eq_one_or_neg_one {K : Type} [Field K] {δ : Kˣ} (h : δ ^ 2 = 1) :
-    δ = 1 ∨ δ = -1 := by
-  have h10 : (δ : K) * (δ : K) = 1 := by
-    rw [← sq, ← Units.val_pow_eq_pow_val, h, Units.val_one]
-  rcases mul_self_eq_one_iff.mp h10 with h' | h'
-  · exact Or.inl (Units.ext (by rw [Units.val_one]; exact h'))
-  · exact Or.inr (Units.ext (by rw [Units.val_neg, Units.val_one]; exact h'))
 
 theorem pgl_mu_comm_Z {K : Type} [Field K] {C μ : PGammaL2 K} {γ : Kˣ}
     (hCZ : C * TwinSocF4.tor (-1) = TwinSocF4.tor (-1) * C) (hC : C = TwinSocF4.tor γ * μ) :
@@ -37,7 +30,7 @@ theorem pgl_card_ringEquiv {K : Type} [Field K] [Finite K] (p : ℕ) [Fact p.Pri
   have : Fintype K := Fintype.ofFinite K
   let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) K) :

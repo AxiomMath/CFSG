@@ -39,6 +39,8 @@ public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
 public import Certificates.Certificate5007
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,10 +55,6 @@ open CFSG.GH74.Filter.ClassicalOdd (Q8)
 open scoped MatrixGroups commutatorElement
 
 theorem q8_pow4 : ∀ g : Q8, g ^ (2 ^ 2) = 1 := by decide
-
-theorem q8_z_sq : (QuaternionGroup.a 2 : Q8) * QuaternionGroup.a 2 = 1 := by decide
-
-theorem q8_z_ne : (QuaternionGroup.a 2 : Q8) ≠ 1 := by decide
 
 theorem injective_comp_of_odd {H H' : Type*} [Group H] [Group H'] (f : Q8 →* H)
     (hf : Function.Injective f) (π : H →* H') (hπ : ∀ h, π h = 1 → Odd (orderOf h)) :
@@ -109,9 +107,9 @@ theorem exists_q8_of_sl23 {X : Type} [Group X] {J : Subgroup X} {F : Type} [Fiel
   have hut : u = t := (ht u hu huu).resolve_left hu1
   refine ⟨ψ, hψi, hψm, ?_⟩
   have hsq : ψ (QuaternionGroup.a 2) * ψ (QuaternionGroup.a 2) = 1 := by
-    rw [← map_mul, q8_z_sq, map_one]
+    rw [← map_mul, q8_a2_sq, map_one]
   rcases ht _ (hψm _) hsq with h1 | h1
-  · exact absurd (hψi (h1.trans (map_one ψ).symm)) q8_z_ne
+  · exact absurd (hψi (h1.trans (map_one ψ).symm)) q8_ne
   · rw [h1, hut]
 
 section Hom
@@ -293,8 +291,8 @@ theorem exists_s1ThreeData {x : G} {K A : Subgroup G} {a : G} {D J : Subgroup G}
       (∀ c ∈ imgBar x K, c * bar x a = bar x a * c → ∀ j ∈ Jb, c * j * c⁻¹ ∈ Jb) →
       (Jb.subgroupOf g.range).IsSubnormal := by
     intro Jb hle hn
-    refine CFSG.GH74.Generic.S1.Exo.isSubnormal_subgroupOf_of_two_step
-      (R := centralizer ({bar x a} : Set (CentralizerBar x)) ⊓ imgBar x K) hle ?_ ?_
+    refine isSubnormal_of_chain
+      (M₁ := centralizer ({bar x a} : Set (CentralizerBar x)) ⊓ imgBar x K) hle ?_ ?_
     · intro r hr j hj
       exact hn r hr.2 (Subgroup.mem_centralizer_singleton_iff.1 hr.1) j hj
     · intro t ht r hr

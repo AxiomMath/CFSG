@@ -116,3 +116,12 @@ theorem cert_perms : allN 12 (fun k =>
 end CertificateChecks.KernelSpor.OddCore
 
 end
+
+namespace CertificateChecks.KernelSpor.OddCore
+open CFSG.Sporadic.SuzOddCore
+set_option maxRecDepth 400000
+
+public theorem strong_get {j : Nat} (hj : j < 10) : certStrongArrs[j]! = certArr (j + 2) := by
+  interval_cases j <;> simp [certStrongArrs]
+
+end CertificateChecks.KernelSpor.OddCore

@@ -13,16 +13,13 @@ import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import all CFSG.LocalAnalysis.StandardType.GGZSKModelIso
 import CFSG.Mathlib.LinearAlgebra.Matrix.ReflectionClass
 import CFSG.Timmesfeld.Components
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 local instance factPrimeThirteenFamily : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-
-private lemma zmod_two_ne_zero_of_ne_two {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 :=
-  Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; exact hp)
 
 private lemma linearEquiv_neg_ne_one {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {U : Type}
     [AddCommGroup U] [Module (ZMod p) U] [Nontrivial U] :
@@ -34,7 +31,7 @@ private lemma linearEquiv_neg_ne_one {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {U 
   have h2 : (2 : ZMod p) • x = 0 := by
     rw [two_smul]
     exact (neg_eq_iff_add_eq_zero).mp h0
-  exact zmod_two_ne_zero_of_ne_two hp
+  exact two_ne_zero_of_ne_two hp
     ((smul_eq_zero.mp h2).resolve_right hx)
 
 private lemma coe_prod_map_subtype {m p : ℕ} {U : Type} [AddCommGroup U]
@@ -196,7 +193,7 @@ private lemma exists_n4_subtype_tuple {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {U
       (n4ZW.map s').prod ≠ 1 := by
   have : Nontrivial U := ⟨f 0, 0, Module.Basis.ne_zero f 0⟩
   obtain ⟨s, hsmat, hgen, hrel, hprod⟩ :=
-    exists_n4_tuple (zmod_two_ne_zero_of_ne_two hp) ht f
+    exists_n4_tuple (two_ne_zero_of_ne_two hp) ht f
   obtain ⟨s', htop, hcoe, hprod', hne⟩ :=
     exists_subtype_tuple_of_prod (A := basisClosure f (weylN4Mats t)) (w := n4ZW) hp hgen hprod
   have hrel' : N4Rel s' := by
@@ -221,7 +218,7 @@ private lemma exists_en4_subtype_tuple {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {
       (en4ZW.map s').prod ≠ 1 := by
   have : Nontrivial U := ⟨f 0, 0, Module.Basis.ne_zero f 0⟩
   obtain ⟨s, hsmat, hgen, hrel, hprod⟩ :=
-    exists_en4_tuple (zmod_two_ne_zero_of_ne_two hp) ht f
+    exists_en4_tuple (two_ne_zero_of_ne_two hp) ht f
   obtain ⟨s', htop, hcoe, hprod', hne⟩ :=
     exists_subtype_tuple_of_prod (A := basisClosure f (weylEN4Mats t)) (w := en4ZW) hp hgen hprod
   have hrel' : EN4Rel s' := by

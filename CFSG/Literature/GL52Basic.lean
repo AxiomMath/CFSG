@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Combinatorics.Matroid.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -149,7 +150,7 @@ theorem card_ker_eq {k : Type*} [Field k] [Fintype k] [DecidableEq k] {n : ℕ}
   classical
   have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
   rw [Module.finrank_fin_fun] at h
-  change A.rank + _ = n at h
+  rw [Matrix.finrank_range_mulVecLin] at h
   have hc := Module.card_eq_pow_finrank (K := k) (V := LinearMap.ker A.mulVecLin)
   have e : LinearMap.ker A.mulVecLin ≃ {v : Fin n → k // A *ᵥ v = 0} :=
     Equiv.subtypeEquivRight fun v => by rw [LinearMap.mem_ker, Matrix.mulVecLin_apply]
@@ -166,37 +167,10 @@ theorem two_pow_commDim (x : G) : 2 ^ (5 - commDim x) = 1 + fixCount x := by
   exact Fintype.card_congr (Equiv.subtypeEquivRight fun v => by
     rw [sub_mulVec, one_mulVec, sub_eq_zero])
 
-theorem bijective_toGL :
-    Function.Bijective (Matrix.SpecialLinearGroup.toGL :
-      SpecialLinearGroup (Fin 5) (ZMod 2) →* GL (Fin 5) (ZMod 2)) := by
-  refine ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => ?_⟩
-  have hdet : (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := by
-    have hu : IsUnit (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det := g.isUnit.map Matrix.detMonoidHom
-    obtain ⟨u, hu⟩ := hu
-    rw [← hu]
-    have : u = 1 := Subsingleton.elim _ _
-    rw [this, Units.val_one]
-  exact ⟨⟨g, hdet⟩, Units.ext (Matrix.SpecialLinearGroup.coe_GL_coe_matrix _)⟩
-
-theorem center_SL_eq_bot : Subgroup.center (SpecialLinearGroup (Fin 5) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Subgroup.mem_bot]
-  have key : ∀ s : ZMod 2, s ^ 5 = 1 → s = 1 := by
-    intro s hs
-    rcases (by decide : ∀ s : ZMod 2, s = 0 ∨ s = 1) s with rfl | rfl
-    · simp at hs
-    · rfl
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := key r hr
-  rw [hr1, map_one] at hA'
-  exact Subtype.ext hA'.symm
-
 theorem bijective_mk_center : Function.Bijective
     (QuotientGroup.mk' (Subgroup.center (SpecialLinearGroup (Fin 5) (ZMod 2)))) := by
   refine ⟨?_, QuotientGroup.mk'_surjective _⟩
-  rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_SL_eq_bot]
+  rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', GroupTheory.GL52.center_SL_five_two_eq_bot]
 
 theorem card_GL52 : Nat.card G = 2 ^ 10 * 3 ^ 2 * 5 * 7 * 31 := by
   rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_five]
@@ -212,3 +186,14 @@ theorem isSimpleGroup_GL52 : IsSimpleGroup G := by
   exact IsSimpleGroup.isSimpleGroup_of_surjective equivPSL.symm.toMonoidHom equivPSL.symm.surjective
 
 end CFSG.Literature.GL52
+
+end
+
+namespace CertificateChecks.KernelMisc.GL52K
+open CFSG.Literature.GL52
+
+public theorem card_G : Nat.card G = 9999360 := by
+  rw [card_GL52]
+  norm_num
+
+end CertificateChecks.KernelMisc.GL52K

@@ -165,21 +165,6 @@ private lemma nilpotencyClass_eq_of_mulEquiv {G H : Type*} [Group G] [Group H]
 
 /-! ## Machinery for the `O_p` step -/
 
-/-- The image of a Sylow `p`-subgroup of a normal nilpotent subgroup `N` of `G` is contained
-in `O_p(G)`.  (Re-derivation of the module-private `Sylow.map_le_pCore` from
-`FeitThompson/PCore/PCore.lean`, which is not exported.) -/
-private lemma sylow_map_le_pCore {G : Type*} [Group G] [Finite G] {N : Subgroup G}
-    (hN : N.Normal) (hnil : Group.IsNilpotent (↥N)) (p : ℕ) [Fact p.Prime]
-    (P : Sylow p (↥N)) : (P : Subgroup (↥N)).map N.subtype ≤ pCore p G := by
-  have hP_normal : (P : Subgroup (↥N)).Normal := Group.IsNilpotent.sylow_normal hnil p P
-  have hP_char : (P : Subgroup (↥N)).Characteristic :=
-    Sylow.characteristic_of_normal P hP_normal
-  have : N.Normal := hN
-  have : (P : Subgroup (↥N)).Characteristic := hP_char
-  have : ((P : Subgroup (↥N)).map N.subtype).Normal := inferInstance
-  have hpg : IsPGroup p ((P : Subgroup (↥N)).map N.subtype) := IsPGroup.map P.isPGroup N.subtype
-  exact le_sSup ⟨inferInstance, hpg⟩
-
 /-! ## Lemma 6.1 (Baer's lemma) -/
 
 /-- **Lemma 6.1 (Baer)** ([6], §6; `refs/glauberman-p-stable.tex` L1599–L1613): if `g` is a
@@ -241,5 +226,50 @@ public theorem baer_contrapositive {p : ℕ} [Fact p.Prime] {G : Type*} [Group G
 -- Axiom audit: both declarations are sorry-free.
 #print axioms lemma6_1
 #print axioms baer_contrapositive
+
+end CFSG.Glauberman
+
+namespace CFSG.Glauberman
+universe u
+
+public theorem exists_baer_witness_and_conjugate_double_commutator
+    {p : ℕ} [Fact p.Prime]
+    {Q : Type u} [Group Q] [Finite Q]
+    (H : Subgroup Q) (hHnormal : H.Normal)
+    (x : Q)
+    (hcomm :
+      ⁅⁅H, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ = ⊥)
+    (hxout :
+      QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) x ∉
+        pCore p (Q ⧸ Subgroup.centralizer (H : Set Q))) :
+    ∃ w : Q,
+      ¬ IsPGroup p
+        (Subgroup.closure
+          {QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) x,
+            QuotientGroup.mk' (Subgroup.centralizer (H : Set Q))
+              (w * x * w⁻¹)} :
+          Subgroup (Q ⧸ Subgroup.centralizer (H : Set Q))) ∧
+        ⁅⁅H, Subgroup.zpowers (w * x * w⁻¹)⁆,
+            Subgroup.zpowers (w * x * w⁻¹)⁆ = ⊥ := by
+  classical
+  let C : Subgroup Q := Subgroup.centralizer (H : Set Q)
+  have hCnormal : C.Normal := Subgroup.normal_centralizer (H := H)
+  let : C.Normal := hCnormal
+  have hnotall : ¬ ∀ w : Q,
+      IsPGroup p
+        (Subgroup.closure
+          {QuotientGroup.mk' C x,
+            QuotientGroup.mk' C (w * x * w⁻¹)} : Subgroup (Q ⧸ C)) := by
+    intro hall
+    exact hxout (by
+      simpa [C] using baer_contrapositive (p := p) C x hall)
+  push Not at hnotall
+  rcases hnotall with ⟨w, hw⟩
+  refine ⟨w, by simpa [C] using hw, ?_⟩
+  let : H.Normal := hHnormal
+  have hmap := congrArg
+    (fun K : Subgroup Q => K.map (MulAut.conj w).toMonoidHom) hcomm
+  simpa [Subgroup.map_commutator, MonoidHom.map_zpowers,
+    Subgroup.Normal.map_conj_eq] using hmap
 
 end CFSG.Glauberman

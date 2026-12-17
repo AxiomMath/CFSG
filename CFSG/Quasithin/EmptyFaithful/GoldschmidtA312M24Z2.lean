@@ -70,7 +70,7 @@ theorem y2_mem : y2 ∈ Z2 :=
   Subgroup.subset_closure (List.mem_append_right _ (List.mem_singleton_self _))
 
 theorem y2_pow : y2 ^ 21 = 1 := by
-  apply eq_of_tab_eq (n := 24)
+  apply KC.ConjCount.eq_of_tab (n := 24)
   rw [tab_pow_L, tab_y2, tab_one_L]
   decide +kernel
 

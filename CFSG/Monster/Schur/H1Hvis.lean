@@ -34,11 +34,6 @@ theorem irreducible_Hvis_L2 (W : Submodule (ZMod 2) L2)
   have hp : p.1.2 ∈ PvisLat := ⟨p.1, p.2, rfl⟩
   exact hW ⟨modTwoUnit p.1.2, modTwoUnit_mem_Hvis hp⟩ w hw
 
-theorem twoΩCls_ne_zero : twoΩCls ≠ 0 := by
-  intro h
-  rw [← dec_seed, ← dec_zero] at h
-  exact absurd (dec_injective (by norm_num) (by norm_num) h) (by norm_num)
-
 theorem end_Hvis_L2 (ψ : Module.End (ZMod 2) L2)
     (hψ : ∀ (g : Hvis) v, ψ (hvisRep g v) = hvisRep g (ψ v)) : ψ = 0 ∨ ψ = 1 := by
   have hw : ∀ g ∈ Nvis, (g : GLV) • twoΩCls = twoΩCls := fun g hg =>
@@ -57,7 +52,7 @@ theorem end_Hvis_L2 (ψ : Module.End (ZMod 2) L2)
       · exfalso
         have h2 : twoΩCls ∈ LinearMap.ker ψ := LinearMap.mem_ker.2 h
         rw [h1, Submodule.mem_bot] at h2
-        exact twoΩCls_ne_zero h2
+        exact CFSG.Monster.Visible.twoΩCls_ne_zero h2
       · exact h1
     exact LinearMap.ext fun v => LinearMap.mem_ker.1 (by rw [hker]; trivial)
   · right
@@ -74,7 +69,7 @@ theorem end_Hvis_L2 (ψ : Module.End (ZMod 2) L2)
         have h2 : twoΩCls ∈ LinearMap.ker (ψ - 1) := by
           rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
         rw [h1, Submodule.mem_bot] at h2
-        exact twoΩCls_ne_zero h2
+        exact CFSG.Monster.Visible.twoΩCls_ne_zero h2
       · exact h1
     refine LinearMap.ext fun v => ?_
     have := LinearMap.mem_ker.1 (by rw [hker]; trivial : v ∈ LinearMap.ker (ψ - 1))

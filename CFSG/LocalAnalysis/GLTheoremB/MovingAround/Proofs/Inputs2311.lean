@@ -18,18 +18,8 @@ section KStar
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conj_le {X K : Subgroup G} (hK : K ≤ X) {x : G} (hx : x ∈ X) : GLBConj x K ≤ X :=
-  (gLBConj_mono x hK).trans (gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)).le
-
-omit [Finite G] in
 theorem kstar_le {X A0 K : Subgroup G} (hA0 : A0 ≤ X) (hK : K ≤ X) : (⨆ x ∈ A0, GLBConj x K) ≤ X :=
-  iSup₂_le fun _ hx => conj_le hK (hA0 hx)
-
-omit [Finite G] in
-theorem glaPComponent_conj {p : ℕ} {X K : Subgroup G} (hK : GLAPComponent p X K) {x : G} (hx : x ∈ X) :
-    GLAPComponent p X (GLBConj x K) := by
-  have h := glaPComponent_gLBConj hK x
-  rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)] at h
+  iSup₂_le fun _ hx => Lemma136.l136_gLBConj_le hK (hA0 hx)
 
 theorem isSubnormal_kstar {p : ℕ} {X A0 K : Subgroup G} (hK : GLAPComponent p X K) (hA0 : A0 ≤ X) :
     IsSubnormal (⨆ x ∈ A0, GLBConj x K) X := by
@@ -37,30 +27,7 @@ theorem isSubnormal_kstar {p : ℕ} {X A0 K : Subgroup G} (hK : GLAPComponent p 
     refine le_antisymm (iSup₂_le fun x hx => le_iSup_of_le ⟨x, hx⟩ le_rfl)
       (iSup_le fun x => le_iSup₂_of_le (x : G) x.2 le_rfl)
   rw [e]
-  exact Claims126b.isSubnormal_iSup_glaPComponent _ fun x => glaPComponent_conj hK (hA0 x.2)
-
-omit [Finite G] in
-theorem mem_normalizer_kstar {A0 K : Subgroup G} {x : G} (hx : x ∈ A0) :
-    x ∈ Subgroup.normalizer ((⨆ y ∈ A0, GLBConj y K : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ A0, GLBConj g (⨆ y ∈ A0, GLBConj y K) ≤ ⨆ y ∈ A0, GLBConj y K := by
-    intro g hg
-    show (⨆ y ∈ A0, GLBConj y K).map (MulAut.conj g⁻¹).toMonoidHom ≤ _
-    rw [Subgroup.map_le_iff_le_comap]
-    refine iSup₂_le fun y hy => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    show GLBConj g (GLBConj y K) ≤ _
-    rw [gLBConj_gLBConj]
-    exact le_iSup₂_of_le (y * g) (A0.mul_mem hy hg) le_rfl
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm (key x hx) ?_
-  have h1 := gLBConj_mono x (key x⁻¹ (A0.inv_mem hx))
-  rwa [gLBConj_gLBConj_inv] at h1
-
-omit [Finite G] in
-theorem kstar_eq_of_le_normalizer {A0 K : Subgroup G} (hN : A0 ≤ Subgroup.normalizer (K : Set G)) :
-    (⨆ x ∈ A0, GLBConj x K) = K :=
-  le_antisymm (iSup₂_le fun _ hx => (gLBConj_eq_of_mem_normalizer (hN hx)).le)
-    (le_iSup₂_of_le (1 : G) A0.one_mem (gLBConj_one K).ge)
+  exact Claims126b.isSubnormal_iSup_glaPComponent _ fun x => Inputs1115.glaPComponent_conj_of_mem hK (hA0 x.2)
 
 omit [Finite G] in
 @[expose] def famConj (p : ℕ) (C K : Subgroup G) (A0 : Subgroup ↥C) :
@@ -71,12 +38,12 @@ omit [Finite G] in
 theorem barX_kstar_eq {p : ℕ} {a : G} {A0 K : Subgroup G} (hK : K ≤ Cg a) (hA0 : A0 ≤ Cg a) :
     barX p (Cg a) (⨆ x ∈ A0, GLBConj x K) = sSup (famConj p (Cg a) K (A0.subgroupOf (Cg a))) := by
   refine le_antisymm
-    (Claims1116.barX_iSup₂_le (fun x hx => conj_le hK (hA0 hx)) fun x hx => ?_) (sSup_le ?_)
+    (Claims1116.barX_iSup₂_le (fun x hx => Lemma136.l136_gLBConj_le hK (hA0 hx)) fun x hx => ?_) (sSup_le ?_)
   · rw [l119_barX_gLBConj (hA0 hx) hK]
     exact le_sSup ⟨⟨x, hA0 hx⟩, (Subgroup.mem_subgroupOf).2 hx, rfl⟩
   · rintro _ ⟨z, hz, rfl⟩
     rw [← l119_barX_gLBConj z.2 hK]
-    exact Claims1116.bar_mono (le_iSup₂_of_le (z : G) ((Subgroup.mem_subgroupOf).1 hz) le_rfl)
+    exact Lemma129.barX_mono129 (le_iSup₂_of_le (z : G) ((Subgroup.mem_subgroupOf).1 hz) le_rfl)
 
 end KStar
 
@@ -93,7 +60,7 @@ theorem dvd_card_barX {p : ℕ} (hp : p.Prime) {X K : Subgroup G} (hK : GLAPComp
   have hO : Nat.Coprime p (Nat.card (GLAPPrimeCore p ↥K)) := CFSG.pPrimeCore_coprime_card (p := p)
   have hcard : Nat.card ↥K = Nat.card (barOf p K) * Nat.card (GLAPPrimeCore p ↥K) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore p ↥K)
-  exact not_coprime_card_of_pComponent hp hK (by rw [hcard]; exact Nat.Coprime.mul_right hcop hO)
+  exact GLTheoremA.AltDown.not_coprime_card_of_glaPComponent hp hK (by rw [hcard]; exact Nat.Coprime.mul_right hcop hO)
 
 theorem centralizes_of_mem_centBar {p : ℕ} (hp : p.Prime) {a z : G} {K : Subgroup G}
     (hK : GLAPComponent p (Cg a) K) (hzC : z ∈ Cg a) (hz : z ∈ centBar p ⊤ K) :
@@ -123,11 +90,11 @@ theorem core_le {p : ℕ} (hp : p.Prime) {a : G} {L : Subgroup G} (hLC : L ≤ C
   have : Fact p.Prime := ⟨hp⟩
   have heq := barX_inf_centralizer hp z.2 hLC hzN hzp
   rw [← heq]
-  refine (Claims1314b.core_barX_le (inf_le_left.trans hLC)).trans (Claims1116.bar_mono ?_)
+  refine (Claims1314b.core_barX_le (inf_le_left.trans hLC)).trans (Lemma129.barX_mono129 ?_)
   have hsub : IsSubnormal (L ⊓ Subgroup.centralizer ({(z : G)} : Set G)) (Cg2 (z : G) a) := by
     unfold Cg2
     rw [l119_cg2_eq]
-    exact isSubnormal_inf hLsn _
+    exact IsSubnormal.inf hLsn _
   exact glaPPrimeCoreOf_le_of_isSubnormal hp hsub
 
 theorem exists_lift {p q : ℕ} (hp : p.Prime) {a : G} {L : Subgroup G} (hLC : L ≤ Cg a)
@@ -144,7 +111,7 @@ theorem exists_lift {p q : ℕ} (hp : p.Prime) {a : G} {L : Subgroup G} (hLC : L
   have hsub : IsSubnormal (L ⊓ Subgroup.centralizer ({(z : G)} : Set G)) (Cg2 (z : G) a) := by
     unfold Cg2
     rw [l119_cg2_eq]
-    exact isSubnormal_inf hLsn _
+    exact IsSubnormal.inf hLsn _
   have hPc : GLAPComponent p (Cg2 (z : G) a) P := l119_glaPComponent_of_isSubnormal hp hsub hP
   have hPq : CFSG.Open.IsQuasisimple (↥P ⧸ GLAPPrimeCore p ↥P) := l119_isQuasisimple_barOf hp hP
   have hQq : CFSG.Open.IsQuasisimple (↥Q ⧸ GLAPPrimeCore p ↥Q) := l119_isQuasisimple_barOf hp hQ
@@ -268,7 +235,7 @@ theorem gen_of_bad {p q : ℕ} (hp : p.Prime) {a : G} {K E A : Subgroup G}
     have hzeq : z = 1 := Subtype.ext h
     rw [hzeq, map_one]
   have hzpow : (z : G) ^ p = 1 := hApow _ hzA
-  have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := l119_isPGroup_zpowers hzpow
+  have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := ggIsPGroup_zpowers hzpow
   have hzpow' : z ^ p = 1 := by
     apply Subtype.ext
     simpa using hzpow
@@ -365,7 +332,7 @@ theorem input23_11GenFaithful_of_bar (h : Input23_11Bar) : Input23_11GenFaithful
   refine iSup_le fun z => iSup_le fun hzA => iSup_le fun hz1 => ?_
   have hz1' : (z : G) ≠ 1 := fun h1 => hz1 (Subtype.ext h1)
   have hzN : (z : G) ∈ Subgroup.normalizer (K : Set G) := hN hzA
-  have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := l119_isPGroup_zpowers (hA0el.2 _ hzA)
+  have hzp : IsPGroup p (Subgroup.zpowers (z : G)) := ggIsPGroup_zpowers (hA0el.2 _ hzA)
   refine le_trans ?_ (le_iSup₂_of_le (z : G) hzA (le_iSup_of_le hz1' le_rfl))
   refine sup_le_sup (core_le hp hK.1 hK.2.1 hzN hzp) (iSup₂_le fun Q hQ => ?_)
   obtain ⟨P, hPc, hPK, hPchev, hPQ⟩ := exists_lift hp hK.1 hK.2.1 hzN hzp hQ.1 hQ.2

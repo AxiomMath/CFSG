@@ -125,7 +125,7 @@ theorem stabCover_spec {MD ND AL : ℕ}
       · rcases orL_iff.1 h1 with e | e
         · exact Or.inl (Nat.eq_of_beq_eq_true e)
         rcases orL_iff.1 e with e | e
-        · exact Or.inr (Or.inl ((notL_eq _).1 e))
+        · exact Or.inr (Or.inl ((CFSG.Certificates.DS5.notL_iff _).1 e))
         rcases orL_iff.1 e with e | e
         · exact Or.inr (Or.inr (Or.inl (Nat.eq_of_beq_eq_true e)))
         · exact Or.inr (Or.inr (Or.inr e))

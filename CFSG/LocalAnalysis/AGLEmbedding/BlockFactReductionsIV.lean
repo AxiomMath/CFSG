@@ -108,15 +108,11 @@ theorem isElemAbelian_of_subgroupOf (hPL : P ≤ Lb)
   · have h1 := congrArg Subtype.val (hx3 ⟨x, hPL (hUP hx)⟩ hx)
     simpa using h1
 
-theorem le_pRank_of_elemAbelian_le {p : ℕ} (hp : 1 < p) {H E : Subgroup X} (hEH : E ≤ H)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ Open.pRank p H :=
-  CFSG.SectionRank.le_pRank hp hEH hE hk
-
 theorem pRank_three_subgroupOf_le : Open.pRank 3 (P.subgroupOf Lb) ≤ Open.pRank 3 P := by
   refine csSup_le' ?_
   rintro k ⟨E, hEP, hE, hk⟩
-  refine le_pRank_of_elemAbelian_le (by norm_num) (E := E.map Lb.subtype) ?_
-    (isElemAbelian_map_of_isElemAbelian _ hE)
+  refine SectionRank.le_pRank (by norm_num) (E := E.map Lb.subtype) ?_
+    (RankThree.PartTwo.Sec13.F135Last.r3_isElemAbelian_map _ hE)
     (by rw [Subgroup.card_map_of_injective Lb.subtype_injective, hk])
   rintro _ ⟨x, hx, rfl⟩
   exact hEP hx

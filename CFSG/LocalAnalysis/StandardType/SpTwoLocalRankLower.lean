@@ -41,7 +41,7 @@ theorem le_largeEvenTwoLocalRank_of_normalizes {H : Type} [Group H] (χ : H →*
       exact (hn (e⁻¹ * u' * e)).mpr (by
         rw [show e * (e⁻¹ * u' * e) * e⁻¹ = u' by group]
         exact hu')
-  refine TableB.le_twoLocalRank hq.one_lt hTL (TableB.le_pRank_of_le hq.one_lt hle
+  refine TableB.le_twoLocalRank hq.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hq.one_lt hle
     (TableB.isElemAbelian_map hE χ) ?_)
   rw [Subgroup.card_map_of_injective hχ, hc]
 

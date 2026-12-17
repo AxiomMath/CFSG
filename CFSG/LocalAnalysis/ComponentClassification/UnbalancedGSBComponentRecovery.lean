@@ -71,7 +71,7 @@ theorem component_recovery_from_covering_subgroup [Finite H] {p : ℕ} (hp : p.P
     exact hmin _ (lt_of_le_of_ne hRL hne) hRsub himage
   have hconjle : ∀ e ∈ E, conjugate T e ≤ L := by
     intro e he x hx
-    rw [mem_conjugate_iff_conj_mem] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h := (mem_normalizer_iff''.mp (hEnorm he) _).mp (hTL hx)
     rwa [show e⁻¹ * (e * x * e⁻¹) * e = x by group] at h
   have hclosure : (⨆ e ∈ E, conjugate T e) = L := by
@@ -83,7 +83,7 @@ theorem component_recovery_from_covering_subgroup [Finite H] {p : ℕ} (hp : p.P
     obtain ⟨c, rfl⟩ := isConj_iff.mp hax
     have hc : ((c : H))⁻¹ ∈ E := hLE (inv_mem c.2)
     apply le_iSup₂ (f := fun e (_ : e ∈ E) => conjugate T e) ((c : H))⁻¹ hc
-    rw [mem_conjugate_iff_conj_mem]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have ha' : (a : H) ∈ T := ha
     convert ha' using 1
     simp only [subtype_apply, coe_mul, coe_inv, inv_inv]
@@ -102,8 +102,8 @@ theorem component_recovery_from_covering_subgroup [Finite H] {p : ℕ} (hp : p.P
       exact mem_map_of_mem _ he
     refine le_trans ?_ (hconjle (α e) hαe)
     rintro _ ⟨y, hy, rfl⟩
-    have hy' : e * y * e⁻¹ ∈ T := mem_conjugate_iff_conj_mem.mp hy
-    rw [MulEquiv.coe_toMonoidHom, mem_conjugate_iff_conj_mem]
+    have hy' : e * y * e⁻¹ ∈ T := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hy
+    rw [MulEquiv.coe_toMonoidHom, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have hmem : α (e * y * e⁻¹) ∈ T.map α.toMonoidHom := mem_map_of_mem _ hy'
     rw [hα] at hmem
     simpa only [map_mul, map_inv] using hmem

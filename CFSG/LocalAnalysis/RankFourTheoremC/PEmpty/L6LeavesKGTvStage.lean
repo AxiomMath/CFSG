@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGTvSmall
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGTvSym
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGTvOrth
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGTvY
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,18 +16,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KGTv
 open Module CFSG.ComponentClassification.OutcomeLocal CFSG.Open CFSG.LocalAnalysis.GLTheoremB
   CFSG.HardMathSupport.Cooperstein.StructureLie
 open scoped commutatorElement
-
-theorem commutator_eq_top_of_simple_nonab {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ x y : G, x * y ≠ y * x) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h0 | h0
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    apply hxy
-    have : ⁅x, y⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-    rw [h0, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h0
 
 theorem stageL {X : Type} [Group X] [Finite X] {N : Subgroup X} [N.Normal]
     (hNs : IsSimpleGroup ↥N) (hNn : ∃ x y : ↥N, x * y ≠ y * x)
@@ -51,7 +40,7 @@ theorem stageL {X : Type} [Group X] [Finite X] {N : Subgroup X} [N.Normal]
   have hrel : (N.map ψ).relIndex ψ.range = 2 := by
     rw [MonoidHom.range_eq_map, Subgroup.relIndex_map_map_of_injective N ⊤ hinj,
       Subgroup.relIndex_top_right, hidx]
-  have : Group.IsPerfect ↥N := ⟨commutator_eq_top_of_simple_nonab hNn⟩
+  have : Group.IsPerfect ↥N := ⟨commutator_eq_top_of_simple hNn⟩
   have hperf : ⁅N.map ψ, N.map ψ⁆ = N.map ψ := by
     rw [← Subgroup.map_commutator, Subgroup.commutator_eq_self]
   have hL1 : N.map ψ ≠ ⊥ := by

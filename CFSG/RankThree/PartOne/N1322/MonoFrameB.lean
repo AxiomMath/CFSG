@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.N1322.MonoFrameA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem diag_refl_in_L (h2 : (2 : K) ≠ 0) {a : Fin 3 → Kˣ}
   · exfalso
     have : a 2 = -1 := by rw [h2']; simp [epsU]
     rw [ha2] at this
-    exact neg_one_ne_one h2 this.symm
+    exact neg_one_ne_one_units_of_two_ne_zero h2 this.symm
 
 theorem eps_mul_eps :
     (eps 0 * eps 1 : GL (Fin 3) K) = mono 1 (fun j => epsU 0 j * epsU 1 j) := by
@@ -221,24 +223,24 @@ theorem frame_b_core (h2 : (2 : K) ≠ 0) {d : CoreData K}
       · have hc := key (epsU 0) ((congrArg Subtype.val h).trans h1)
         have hq1 : q = 1 := inv_eq_one.mp (by rw [hc.2]; simp [epsU])
         rw [hc.1] at hq1
-        exact neg_one_ne_one h2 (by simpa [epsU] using hq1)
+        exact neg_one_ne_one_units_of_two_ne_zero h2 (by simpa [epsU] using hq1)
       · have hc := key (epsU 1) ((congrArg Subtype.val h).trans h1)
         have hq1 : q = 1 := by rw [hc.1]; simp [epsU]
         have h3 := hc.2
         rw [hq1, inv_one] at h3
-        exact neg_one_ne_one h2 (by simpa [epsU] using h3.symm)
+        exact neg_one_ne_one_units_of_two_ne_zero h2 (by simpa [epsU] using h3.symm)
     ·
       exfalso
       rcases e2 with h1 | h1
       · have hc := key (epsU 0) ((congrArg Subtype.val h).trans h1)
         have hq1 : q = 1 := inv_eq_one.mp (by rw [hc.2]; simp [epsU])
         rw [hc.1] at hq1
-        exact neg_one_ne_one h2 (by simpa [epsU] using hq1)
+        exact neg_one_ne_one_units_of_two_ne_zero h2 (by simpa [epsU] using hq1)
       · have hc := key (epsU 1) ((congrArg Subtype.val h).trans h1)
         have hq1 : q = 1 := by rw [hc.1]; simp [epsU]
         have h3 := hc.2
         rw [hq1, inv_one] at h3
-        exact neg_one_ne_one h2 (by simpa [epsU] using h3.symm)
+        exact neg_one_ne_one_units_of_two_ne_zero h2 (by simpa [epsU] using h3.symm)
 
 theorem frame_dichotomy (h2 : (2 : K) ≠ 0) {d : CoreData K} (h : MonoHyp d) (hm : MonoStd d.X)
     (hc2 : ∃ μ : K, μ ≠ 0 ∧ d.c = μ • Pi.single 2 1)
@@ -254,12 +256,12 @@ theorem frame_dichotomy (h2 : (2 : K) ≠ 0) {d : CoreData K} (h : MonoHyp d) (h
     exact ⟨σ, a, hxa⟩
   have hσρ2 : σρ 2 = 2 := (Lmono hL2 ρ hσρ).1
   have hσt2 : σt 2 = 2 := (Lmono hL2 t₀ hσt).1
-  rcases perm_fix2 σρ hσρ2 with rfl | rfl
-  · rcases perm_fix2 σt hσt2 with rfl | rfl
+  rcases perm_fin_three_fix_two σρ hσρ2 with rfl | rfl
+  · rcases perm_fin_three_fix_two σt hσt2 with rfl | rfl
     · exfalso
       exact hg.not_comm (Subtype.ext (HasPerm.comm_of_one hσt hσρ))
     · exact (frame_a_false h2 h hm hc2 hL2 hcover hg hσρ hσt).elim
-  · rcases perm_fix2 σt hσt2 with rfl | rfl
+  · rcases perm_fin_three_fix_two σt hσt2 with rfl | rfl
     · exact frame_b_core h2 hL2 h.refl hcover hg hσρ 0 (by simpa using hσt)
     · refine frame_b_core h2 hL2 h.refl hcover hg hσρ 1 ?_
       have := hσt.mul hσρ

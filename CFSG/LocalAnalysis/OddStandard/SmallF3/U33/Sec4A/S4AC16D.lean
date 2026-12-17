@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC16C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ15F
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -82,11 +84,11 @@ theorem c16_cent_Q_Y (h : L41GPh15 t L S x₁ x₂ lam rho)
     obtain ⟨hdQ, hdcent⟩ := Subgroup.mem_inf.mp hd
     have hdcentQ : d ∈ centralizer ({rho} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact n4_comm_of_conj_eq hfix
+      exact mul_comm_of_conj_eq hfix
     have hdt : d ∈ zpowers t := by
       rw [← q14_cent_Q_rho h.toL41GPh10]
       exact Subgroup.mem_inf.mpr ⟨hdQ, hdcentQ⟩
-    rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hdt with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hdt with h1 | h1
     · exact h1
     · exfalso
       obtain ⟨f, hf, hft⟩ := c16_t_not_cent h
@@ -99,7 +101,7 @@ theorem c16_cent_Q_Y (h : L41GPh15 t L S x₁ x₂ lam rho)
     by_cases hCR : C ≤ R
     · rw [Subgroup.relIndex_eq_one.mpr hCR]
       norm_num
-    · obtain ⟨a, haC, haR⟩ := IsConcreteLE.not_le_iff_exists.mp hCR
+    · obtain ⟨a, haC, haR⟩ := not_le_iff_exists_mem_notMem.mp hCR
       have haQ1 : a ∉ Q₁ := fun ha => haR (hCQ1R (Subgroup.mem_inf.mpr ⟨haC, ha⟩))
       refine relIndex_le_two_of_forall hRC a haC ?_
       intro n hn

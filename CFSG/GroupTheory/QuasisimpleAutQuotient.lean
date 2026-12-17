@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,7 +49,7 @@ theorem quasisimple_inf_actionKernel_map_eq_center (N K : Subgroup G) (hKN : K �
     K ⊓ (quasisimpleActionKernel N K hN).map N.subtype = (Subgroup.center ↥K).map K.subtype := by
   rw [quasisimpleActionKernel_eq_centralizer, Subgroup.subgroupOf_map_subtype]
   rw [← inf_assoc, inf_eq_left.mpr ((inf_le_left : K ⊓ _ ≤ K).trans hKN)]
-  exact CFSG.GroupTheory.inf_centralizer_eq_map_center K
+  exact inf_centralizer_self_eq K
 
 omit [Finite G] in
 theorem quasisimple_centralizer_image_eq_bot (N K : Subgroup G) (hKN : K ≤ N)
@@ -105,7 +108,7 @@ theorem quasisimple_centralizer_image_eq_bot (N K : Subgroup G) (hKN : K ≤ N)
     exact hz
   have hσone : σ = 1 := by
     have : Group.IsPerfect ↥K := hK.1
-    refine CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center σ
+    refine RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central σ
       fun k => ?_
     have hc := Subgroup.mem_center_iff.mp (hσ k) k
     have hk : k⁻¹ * σ k = σ k * k⁻¹ := by

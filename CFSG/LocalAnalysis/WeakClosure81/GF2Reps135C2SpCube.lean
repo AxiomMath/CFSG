@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpFourWeight
 public import CFSG.Quasithin.Background.SmithCurtisMain
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpGaussLong
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisInterp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,20 +13,9 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Open
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5 CFSG.Quasithin.SmithCurtis
 
-private theorem spCU_odd_card_sub_one {K : Type} [Field K] [Finite K] [CharP K 2] :
-    Odd (Nat.card K - 1) := by
-  classical
-  let F : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K 2
-  have hc : Nat.card K - 1 = 2 ^ (n : ℕ) - 1 := by
-    rw [Nat.card_eq_fintype_card, hcard]
-  rw [← Nat.not_even_iff_odd, hc, Nat.even_sub (Nat.one_le_two_pow)]
-  have h2n : Even (2 ^ (n : ℕ)) := (Nat.even_pow' n.pos.ne').mpr even_two
-  simp [h2n]
-
 private theorem spCU_natCard_sub_one_cast_eq_one {K : Type} [Field K] [Finite K] [CharP K 2] :
     ((Nat.card K - 1 : ℕ) : K) = 1 :=
-  natCast_eq_one_of_odd_of_two_eq_zero (spCU_odd_card_sub_one) (CharP.cast_eq_zero K 2)
+  natCast_eq_one_of_odd_of_two_eq_zero (odd_card_sub_one) (CharP.cast_eq_zero K 2)
 
 private def spCU_e {n : ℕ} (hn : 3 ≤ n) : Fin n → ℤ :=
   ((0 : Fin n → ℤ) + (1 : ℤ) • stdVec (.negativeLong (⟨1, by omega⟩ : Fin n))) +

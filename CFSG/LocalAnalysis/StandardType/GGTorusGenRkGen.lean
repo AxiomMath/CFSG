@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSuDvdRootGenWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitActCore
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -101,7 +103,7 @@ private theorem pairElem_mem_closure {K : Type} [Field K] {n d p : ℕ}
     (hpμ : ∃ k, pairElem hK a b μ hμ ^ p ^ k = 1) :
     pairElem hK a b μ hμ ∈ permConjClosure hK I p := by
   obtain ⟨i₀, hi₀, j₀, hj₀, hij₀⟩ := Finset.one_lt_card.mp (by omega : 1 < I.card)
-  obtain ⟨σ, hσa, hσb⟩ := TypeA.exists_perm_pair hij₀ hab
+  obtain ⟨σ, hσa, hσb⟩ := exists_perm_pair hij₀ hab
   have hconj : permSU hK σ * pairElem hK i₀ j₀ μ hμ * (permSU hK σ)⁻¹ =
       pairElem hK a b μ hμ := by
     rw [conj_pairElem hK σ i₀ j₀ μ hμ, hσa, hσb]

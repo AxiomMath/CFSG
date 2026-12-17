@@ -534,7 +534,7 @@ theorem twistInner_neg_iff {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 
     fun β γ => (corootPair_eq_iform_of_simplyLaced hτ (simpleRoots_isRoot β.2) γ).trans
       (hiform β γ)
   have hr : compRank Ψ = t.rank := (compRank_eq_card hΨ).trans hcard
-  have h8 : t.rank ≤ 8 := hr ▸ (compRank_le Ψ).trans (by
+  have h8 : t.rank ≤ 8 := hr ▸ (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (by
     rcases hτ with rfl | rfl | rfl | rfl <;> decide)
   rw [hr, hN]
   rcases mem_rigidTypes_or_mem_countTypes ht h8 with hmem | hmem
@@ -595,7 +595,7 @@ theorem twistInner_neg_iff {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 
     ·
       refine ⟨fun h => absurd h ?_, fun h => absurd h (by decide)⟩
       refine not_twistInner_neg_of_coord hτ hΨ e he' (M := (DynkinType.D 5).cartanMatrix)
-        (c := ![2, 4, 6, 3, 5]) 4 ?_ ?_
+        (c := ![5, 3, 6, 4, 2]) 4 ?_ ?_
       · rw [DynkinType.cartanMatrix_D]; decide
       · rw [DynkinType.cartanMatrix_D]; decide
     ·
@@ -604,7 +604,7 @@ theorem twistInner_neg_iff {τ : Tag} (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 
     ·
       refine ⟨fun h => absurd h ?_, fun h => absurd h (by decide)⟩
       refine not_twistInner_neg_of_coord hτ hΨ e he' (M := (DynkinType.D 7).cartanMatrix)
-        (c := ![2, 4, 6, 8, 10, 5, 7]) 4 ?_ ?_
+        (c := ![7, 5, 10, 8, 6, 4, 2]) 4 ?_ ?_
       · rw [DynkinType.cartanMatrix_D]; decide
       · rw [DynkinType.cartanMatrix_D]; decide
     ·
@@ -696,7 +696,7 @@ theorem ncard_orthPairs_of_ncard_eq_seventyTwo {τ : Tag}
   have hcomp : compRank Ψ = t.rank := by
     rw [CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_eq_card hΨ, hcard]
   have hr8 : t.rank ≤ 8 := hcomp ▸
-    (CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le Ψ).trans
+    (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans
       (CFSG.HardMathSupport.Timmesfeld.RootAut.rank_le_eight τ)
   have hcases := dynkinType_eq_A8_or_E6_of_numRoots_eq_seventyTwo ht hts hr8 hnum72
   have hsl : ∀ β ∈ simpleRoots Ψ, iform β β = 2 := fun β hβ => by
@@ -796,8 +796,8 @@ theorem iform_codeRootSign_eq_zero_iff (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7
       iform_comm]
   rw [hp]
   rcases b with _ | _ <;> rcases b' with _ | _ <;>
-    simp [codeRootSign, CFSG.LieType.Chevalley.SimplyLacedCover.iform_neg_left,
-      CFSG.LieType.Chevalley.SimplyLacedCover.iform_neg_right]
+    simp [codeRootSign, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst,
+      HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]
 
 theorem ncard_orthPairs_codeRoots (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (d : ExcCoordDatum S T₀ m) (c : Finset (ExcRaw.Root m)) :
@@ -871,7 +871,7 @@ theorem componentLabel_codeRoots_eq_labelSL (hτ : τ = .E6 ∨ τ = .E7 ∨ τ 
   have hkind := twistKindOf_of_neg hτ' hΨ hne hρΨ
   have hN : (codeRoots d.γ c).ncard = 2 * c.card := d.ncard_codeRoots c
   have hle : compRank (codeRoots d.γ c) ≤ 8 :=
-    (CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le _).trans
+    (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank _).trans
       (CFSG.HardMathSupport.Timmesfeld.RootAut.rank_le_eight τ)
   have hOP := ncard_orthPairs_codeRoots hτ' d c
   generalize hΨdef : codeRoots d.γ c = Ψ at *

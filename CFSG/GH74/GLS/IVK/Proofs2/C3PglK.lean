@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.PglKGamma
 public import CFSG.GH74.GLS.IVK.Proofs2.PglKCoatom
 public import CFSG.GH74.GLS.C3.Layer1.BkPglStmt
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,22 +14,12 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GorensteinWalter
 
-theorem mem_psl2Range_of_odd' {F : Type} [Field F] (t : PGL2 F) (ht : Odd (orderOf t)) :
-    t ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime (Nat.coprime_two_left.mpr ht)
-  rw [← hm]
-  apply Subgroup.pow_mem
-  obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective t
-  rw [← map_pow, pgl2_mk_mem_psl2_range_iff_det_isSquare, Matrix.GeneralLinearGroup.val_det_apply,
-    Units.val_pow_eq_pow_val, Matrix.det_pow]
-  exact ⟨_, sq _⟩
-
 theorem pgl2_nine_no_order_six {F₀ : Type} [Field F₀] [Finite F₀] (h9 : Nat.card F₀ = 9)
     {t u : PGL2 F₀} (ht : orderOf t = 2) (hu : orderOf u = 3) (hc : t * u = u * t) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hodd : IsOddPrimePower (Nat.card F₀) :=
     ⟨3, 2, Nat.prime_three, by decide, by norm_num, by rw [h9]; norm_num⟩
-  have huJ := mem_psl2Range_of_odd' u (by rw [hu]; decide)
+  have huJ := Generic.BProg.B2.GenLocL2Small.mem_psl2Range_of_odd u (by rw [hu]; decide)
   have h1 := CFSG.ABGDGroups.pgl2_eq_one_of_commute_of_orderOf_eq_prime_pow hodd
     (by rw [h9]; norm_num) (p := 3) (f := 2) (by rw [h9]; norm_num) (by norm_num) ht (k := 1)
     (by rw [hu]; norm_num) huJ hc
@@ -75,7 +68,7 @@ variable {K : Type} [Group K]
 
 theorem fixSub_conj (u : K) :
     CFSG.GH74.GLS.C3.Layer1.Bk.fixSub K (MulAut.conj u) = centralizer ({u} : Set K) :=
-  Lemma118.fixedSubgroup_conj u
+  Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u
 
 theorem centralizer_le_gammaAut {V : Subgroup (MulAut K)} {u : K} (hu : MulAut.conj u ∈ V)
     (hord : orderOf (MulAut.conj u) = 2) :
@@ -95,24 +88,6 @@ theorem centralizer_le_gammaAut {V : Subgroup (MulAut K)} {u : K} (hu : MulAut.c
 
 theorem mem_stabSub {X : Subgroup (MulAut K)} {Γ : Subgroup K} {ψ : MulAut K} :
     ψ ∈ stabSub X Γ ↔ ψ ∈ X ∧ (∀ k ∈ Γ, ψ k ∈ Γ) ∧ ∀ k ∈ Γ, ψ⁻¹ k ∈ Γ := Iff.rfl
-
-theorem inv_mem_of_forall_mem [Finite K] (Γ : Subgroup K) (ψ : MulAut K)
-    (h : ∀ k ∈ Γ, ψ k ∈ Γ) : ∀ k ∈ Γ, ψ⁻¹ k ∈ Γ := by
-  have hle : Γ.map (ψ : K ≃* K).toMonoidHom ≤ Γ := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have heq : Γ.map (ψ : K ≃* K).toMonoidHom = Γ :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [Subgroup.card_map_of_injective ψ.injective])
-  intro k hk
-  have hk' : k ∈ Γ.map (ψ : K ≃* K).toMonoidHom := by
-    rw [heq]
-    exact hk
-  obtain ⟨k', hk', hkk⟩ := hk'
-  have : ψ⁻¹ k = k' := by
-    rw [← hkk]
-    simp
-  rw [this]
-  exact hk'
 
 end GammaAut
 
@@ -241,7 +216,7 @@ theorem b_pgl_K : CFSG.GH74.GLS.C3.Layer1.Bk.B_pgl_K := by
   have hordconj : ∀ u : K, orderOf (MulAut.conj u) = orderOf u := fun u =>
     orderOf_injective _ hinj u
   obtain ⟨u₁, hu₁, u₂, hu₂, hu₁1, hu₂1, hu₁₂⟩ :=
-    CFSG.QuasithinUnique.Unc25Small.exists_two_nonid hV₀4
+    exists_two_nonid hV₀4
   have h₁ := hV₀ord u₁ hu₁ hu₁1
   have h₂ := hV₀ord u₂ hu₂ hu₂1
   have hcomm12 := hV₀comm u₁ hu₁ u₂ hu₂

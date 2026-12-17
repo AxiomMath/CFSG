@@ -20,7 +20,7 @@ theorem cube_centralizes {V : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normaliz
   have h1 : conjAct V ⟨c ^ 3, hc3N⟩ = conjAct V ⟨c, hcN⟩ ^ 3 := by
     rw [← map_pow]
     rfl
-  have h2 := conj_coe_apply V ⟨c ^ 3, hc3N⟩ ⟨a, ha⟩
+  have h2 := H13.M22F.conjAct_apply_m22f V ⟨c ^ 3, hc3N⟩ ⟨a, ha⟩
   rw [h1, hc3] at h2
   exact h2.symm
 
@@ -44,7 +44,7 @@ theorem normalizes_W {V W : Subgroup G} (hVe : IsElemAbelian 2 V) (hWV : W ≤ V
     rw [normOf_apply] at h1
     rw [h1, map_one]
   rw [hker] at hγu
-  have h3 := conj_coe_apply V ⟨c, hcN⟩ u
+  have h3 := H13.M22F.conjAct_apply_m22f V ⟨c, hcN⟩ u
   rw [← hγ] at h3
   have h4 : ((γ u : ↥V) : G) ∈ W := hγu
   rw [h3] at h4

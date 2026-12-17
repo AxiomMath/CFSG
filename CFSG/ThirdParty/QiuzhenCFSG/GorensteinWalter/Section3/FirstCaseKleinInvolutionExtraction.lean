@@ -230,12 +230,12 @@ public theorem firstCase_klein_extract_inverting_involution
   have hVindex : (V.subgroupOf P).index = 2 := by
     have hmul := (V.subgroupOf P).card_mul_index
     have hVsubcard : Nat.card (V.subgroupOf P) = 4 := by
-      rw [natCard_subgroupOf_eq V P le_sup_left, hVcard]
+      rw [rankThree_card_subgroupOf_eq V P le_sup_left, hVcard]
     rw [hVsubcard, hPcard] at hmul
     omega
   let V' : Subgroup S' := V.subgroupOf (S' : Subgroup A)
   have hV'card : Nat.card V' = 4 := by
-    rw [natCard_subgroupOf_eq V (S' : Subgroup A) (le_sup_left.trans hPS'), hVcard]
+    rw [rankThree_card_subgroupOf_eq V (S' : Subgroup A) (le_sup_left.trans hPS'), hVcard]
   have hV'neTop : V' ≠ ⊤ := by
     intro htop
     have hcardeq : Nat.card V' = Nat.card (S' : Subgroup A) := by

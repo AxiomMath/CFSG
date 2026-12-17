@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SuzukiModelSchreier
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -58,10 +59,6 @@ theorem localRank_three_of_mulEquiv {k : Type} [Field k] [Finite k] (hk : Nat.ca
   rw [CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e Nat.prime_three,
     localRank_three_projectiveSL hk]
 
-theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 theorem pRank_three_projSL :
     CFSG.pRank 3 (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 2)) = 2 :=
   pRank_three_of_mulEquiv card_galoisField_two_two (projSLEquivProjectiveSL 3 _)
@@ -99,7 +96,7 @@ theorem pRank_three_linearAutGroup (hk : Nat.card k = 4) :
       exact conjAut_mem_linearAutGroup _
     have := CFSG.RankThree.Asc83Table.IsElementaryAbelian.map_hom
       (MulAut.conj : projectiveSL 3 k →* MulAut (projectiveSL 3 k)) (isElementaryAbelian_eZero hk)
-    refine CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian (by norm_num)
+    refine GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num)
       (CFSG.IsElementaryAbelian.subgroupOf hle) ?_
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
       Subgroup.card_map_of_injective (conj_injective hk), card_eZero hk]
@@ -311,3 +308,15 @@ end Central
 
 
 end CFSG.RankThree.PartTwo.KFacts.L34
+
+end
+
+namespace CFSG.PGLModel
+open CFSG.Open.StatedAPI
+
+public theorem card_projSU_four_two : Nat.card (projSU 4 2 1) = 25920 :=
+  card_of_statedClassicalModel_psu_four_two
+    (statedClassicalModel_of_mulEquiv_projSU ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩
+      (MulEquiv.refl _))
+
+end CFSG.PGLModel

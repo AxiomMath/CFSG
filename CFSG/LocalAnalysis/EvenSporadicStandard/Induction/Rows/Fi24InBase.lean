@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,27 +38,9 @@ theorem Fi24InBase.card_centralizer_le [Finite Y] (h : Fi24InBase Y uY KY) :
     _ ≤ ({1, uY} : Set Y).ncard := Set.ncard_le_ncard h.cent_subset (Set.toFinite _)
     _ ≤ 2 := (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
 
-theorem fi24in_le_normalizer_of_card_le {G : Type} [Group G] [Finite G] {K C : Subgroup G}
-    (hle : K ≤ C) (hcard : Nat.card C ≤ 2 * Nat.card K) : C ≤ normalizer (K : Set G) := by
-  have hc : Nat.card ↥(K.subgroupOf C) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  have hmul := (K.subgroupOf C).card_mul_index
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have h0 : (K.subgroupOf C).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have hidx : (K.subgroupOf C).index ≤ 2 := by
-    rw [hc] at hmul
-    nlinarith
-  have hn : (K.subgroupOf C).Normal := by
-    rcases (by omega : (K.subgroupOf C).index = 1 ∨ (K.subgroupOf C).index = 2) with h1 | h1
-    · rw [Subgroup.index_eq_one] at h1
-      rw [h1]
-      infer_instance
-    · exact Subgroup.normal_of_index_eq_two h1
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hle).1 hn
-
 theorem Fi24InBase.centralizer_le_normalizer [Finite Y] (h : Fi24InBase Y uY KY) :
     centralizer ({uY} : Set Y) ≤ normalizer (KY : Set Y) :=
-  fi24in_le_normalizer_of_card_le h.le_centralizer h.card_le
+  le_normalizer_of_card_le_two_mul h.le_centralizer h.card_le
 
 theorem Fi24InBase.stdBare [Finite Y] (h : Fi24InBase Y uY KY) : StdBare KY := by
   have hN := h.centralizer_le_normalizer
@@ -124,10 +108,10 @@ theorem Fi24InBase.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y'
   u_ne_one := fun h1 => h.u_ne_one (e.injective (by rw [h1, map_one]))
   u_mem := Subgroup.mem_map_of_mem _ h.u_mem
   le_centralizer := by
-    rw [centralizer_singleton_map_mulEquiv e uY]
+    rw [centralizer_map e uY]
     exact Subgroup.map_mono h.le_centralizer
   card_le := by
-    rw [centralizer_singleton_map_mulEquiv e uY, Subgroup.card_map_of_injective e.injective,
+    rw [centralizer_map e uY, Subgroup.card_map_of_injective e.injective,
       Subgroup.card_map_of_injective e.injective]
     exact h.card_le
   perfect := by rw [← Subgroup.map_commutator, h.perfect]
@@ -147,7 +131,7 @@ theorem Fi24InBase.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y'
     let ε : ↥KY ≃* ↥(KY.map e.toMonoidHom) := e.subgroupMap KY
     obtain ⟨y, hy, hα⟩ := h.induced ((ε.trans α').trans ε.symm)
     refine ⟨e y, ?_, fun k' => ?_⟩
-    · rw [centralizer_singleton_map_mulEquiv e uY]
+    · rw [centralizer_map e uY]
       exact Subgroup.mem_map_of_mem _ hy
     · obtain ⟨k, rfl⟩ := ε.surjective k'
       have h1 := hα k

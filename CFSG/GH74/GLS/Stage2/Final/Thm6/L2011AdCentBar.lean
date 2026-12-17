@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L2012Lift
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +32,7 @@ theorem centralizes_of_comm_mem_odd [Finite Q] {L Y : Subgroup Q} {q : ℕ} (hq 
       rw [← Subgroup.orderOf_coe]
       exact hYodd _ (Subgroup.mem_subgroupOf.mp hy))
   have hle : Y.subgroupOf L ≤ pPrimeCore 2 ↥L :=
-    GroupTheory.le_pPrimeCore_of_normal hnorm (Nat.coprime_two_left.2 hodd)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hnorm (Nat.coprime_two_left.2 hodd)
   have hbot : pPrimeCore 2 ↥L = ⊥ :=
     IVK.Proofs2.Ivk93Adapt.pPrimeCore_eq_bot_of_hasSL2Model hq h5 hL
   intro l hl
@@ -70,7 +72,7 @@ theorem mem_inf_of_centralizes_sup {L₁ L₂ : Subgroup Q}
     (hZ₁ : Nat.card ↥(center ↥L₁) = 2) (hZ₂ : Nat.card ↥(center ↥L₂) = 2)
     (hI : Nat.card ↥(L₁ ⊓ L₂) = 2) {x : Q} (hx : x ∈ L₁ ⊔ L₂)
     (h₁ : ∀ l ∈ L₁, x * l = l * x) (h₂ : ∀ l ∈ L₂, x * l = l * x) : x ∈ L₁ ⊓ L₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.GLS.Stage2.Local.exists_mul_of_mem_sup_of_commute hcomm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
   have hacen : ∀ l ∈ L₁, l * a = a * l := by
     intro l hl
     have e : l * a * b = a * l * b := by

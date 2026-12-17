@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreeBase
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,13 +19,13 @@ theorem not_isSimpleGroup_perm_fin_three : ¬ IsSimpleGroup (Perm (Fin 3)) := by
     rw [h1, Subgroup.card_bot] at h2
     omega
   · have h2 := card_alternatingGroup_fin_three
-    rw [h1, Subgroup.card_top, card_perm_fin_three] at h2
+    rw [h1, Subgroup.card_top, card_perm_three] at h2
     omega
 
 theorem false_of_isSimpleGroup_of_isSubnormal {Q : Type*} [Group Q] [IsSimpleGroup Q]
     {X : Subgroup Q} (hX : X.IsSubnormal) (eX : X ≃* Perm (Fin 3)) : False := by
   rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance hX with h | h
-  · have h6 := card_eq_six_of_mulEquiv eX
+  · have h6 := card_six_of_equiv eX
     rw [h, Subgroup.card_bot] at h6
     omega
   · have e : Q ≃* Perm (Fin 3) :=

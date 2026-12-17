@@ -61,14 +61,9 @@ theorem notOdd_M22 : ¬ IsOddOrder (Nat.card NativeSporadic.M22) := by
   exact not_isOddOrder_of_cubeFree (cubeFree_of_primeFactors (by norm_num) {2, 3, 5, 7, 11}
     (by norm_num [Nat.primeFactors]) (by decide))
 
-theorem card_M23 :
-    Nat.card NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
-
 theorem notOdd_M23 :
     ¬ IsOddOrder (Nat.card NativeSporadic.M23) := by
-  rw [card_M23]
+  rw [Sporadic.Schreier.m23_card]
   exact not_isOddOrder_of_cubeFree (cubeFree_of_primeFactors (by norm_num) {2, 3, 5, 7, 11, 23}
     (by norm_num [Nat.primeFactors]) (by decide))
 

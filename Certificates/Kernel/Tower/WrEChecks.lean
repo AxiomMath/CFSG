@@ -13,6 +13,7 @@ public import Certificates.Data.Kernel.Tower.Cnt
 import CFSG.Certificates.Kernel.Common.Each
 import CFSG.Certificates.Kernel.Common.EachBy
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Init.Prelude
 
 public section
 
@@ -81,15 +82,6 @@ open Certificates.KernelTower
     !Nat.beq c 0 && Nat.blt 0 (oe OT c) && Nat.blt (mul c c) n &&
       Nat.beq (oe OT (mul c c)) (Nat.sub (oe OT c) 1)
 
-theorem ch36408_sqK_succ (mul : Nat → Nat → Nat) (x k : Nat) :
-    sqK mul x (k + 1) = sqK mul (mul x x) k := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    change mul (sqK mul x (k + 1)) (sqK mul x (k + 1)) =
-      mul (sqK mul (mul x x) k) (sqK mul (mul x x) k)
-    rw [ih]
-
 theorem ch36408_ordOK_of {n : Nat} {mul : Nat → Nat → Nat} {OT : Nat}
     (h : allB n (ch36408_ordS n mul OT) = true) : ordOK n mul OT = true := by
   have key : ∀ e c, c < n → oe OT c = e → ordC mul c e = true := by
@@ -148,10 +140,6 @@ theorem ch36408_ordOK_of {n : Nat} {mul : Nat → Nat → Nat} {OT : Nat}
         Nat.blt (lbD16 (wrED e 1) y) (lbD16 (wrED e 1) c))
       (wrEM e (wrEM e (l16 (wrED e 5) (lbG16 (wrED e 1) c)) c)
         (l16 (wrED e 6) (lbG16 (wrED e 1) c)))
-
-theorem ch36408_and_l {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
 
 @[expose] def wrPi (t : Nat) : Nat := Nat.add (Nat.mul 2 (Nat.shiftRight t 7)) (Nat.land t 1)
 
@@ -230,7 +218,7 @@ theorem ch36408_enl : allB 12 (fun e => Nat.ble (wrEP e 2) 256) = true := by
 
 theorem ch36408_hc_parts {e c : Nat} (h : wrHcU e c = true) :
     wrEhU e c = true ∧ wrCmU e c = true :=
-  ch36408_and_l h
+  CFSG.and_of h
 
 @[expose] noncomputable def wrLhU (e c : Nat) : Bool := (wrLcP e c && wrLtT e c) && wrHcU e c
 
@@ -276,17 +264,13 @@ theorem ch36408_of_blocks {p : Nat → Bool}
 #kc_forall_tree ch36408_ehH_all (fun e => ch36408_ehH e = true) 12
   Certificates.KernelTower.ch36408_ehH
 
-theorem chunk_div {e q : Nat} (hq : q < 32) : (32 * e + q) / 32 = e := by omega
-
-theorem chunk_mod {e q : Nat} (hq : q < 32) : (32 * e + q) % 32 = q := by omega
-
 theorem chunk_lt {e q : Nat} (he : e < 12) (hq : q < 32) : 32 * e + q < 384 := by omega
 
 theorem ch36408_eord_lt (e : Nat) (he : e < 12) : ch36408_eord e = true := by
   have hC : ∀ q < 32, chunkB (ch36408_ordS 16384 (wrEM e) (wrED e 0)) q = true := by
     intro q hq
     have h := ch36408_eordC_all (32 * e + q) (chunk_lt he hq)
-    rw [ch36408_eordC, chunk_div hq, chunk_mod hq] at h
+    rw [ch36408_eordC, CFSG.chunk_div hq, CFSG.chunk_mod hq] at h
     exact h
   rw [ch36408_eord]
   exact ch36408_ordOK_of (allB_of_chunks (m := 32) hC)
@@ -302,17 +286,17 @@ theorem ch36408_lhU_lt (e : Nat) (he : e < 12) : ∀ c < 16384, wrLhU e c = true
 
 theorem ch36408_lt_lt (e : Nat) (he : e < 12) :
     ∀ c < 16384, (wrLcP e c && wrLtT e c) = true := fun c hc =>
-  (ch36408_and_l (ch36408_lhU_lt e he c hc)).1
+  (CFSG.and_of (ch36408_lhU_lt e he c hc)).1
 
 theorem ch36408_hcU_lt (e : Nat) (he : e < 12) : ∀ c < 16384, wrHcU e c = true := fun c hc =>
-  (ch36408_and_l (ch36408_lhU_lt e he c hc)).2
+  (CFSG.and_of (ch36408_lhU_lt e he c hc)).2
 
 theorem ch36408_ct_lt (e : Nat) (he : e < 12) {l : Nat} (hl : l < wrEP e 2) :
     wrCtB e l = true := by
   have hn : wrEP e 2 ≤ 256 := Nat.le_of_ble_eq_true (allB_true_iff.1 ch36408_enl e he)
   have hq : l / 8 < 32 := by omega
   have h := ch36408_ectC_all (32 * e + l / 8) (chunk_lt he hq)
-  rw [ch36408_ectC, chunk_div hq, chunk_mod hq] at h
+  rw [ch36408_ectC, CFSG.chunk_div hq, CFSG.chunk_mod hq] at h
   have h2 : (Nat.ble (wrEP e 2) (Nat.add (Nat.mul 8 (l / 8)) (l % 8)) ||
       wrCtB e (Nat.add (Nat.mul 8 (l / 8)) (l % 8))) = true :=
     allB_true_iff.1 h (l % 8) (Nat.mod_lt _ (by decide))

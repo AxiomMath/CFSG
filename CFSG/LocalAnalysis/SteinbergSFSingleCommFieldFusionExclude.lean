@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionDefs
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,9 +18,6 @@ theorem sixFF_ff9_aux_lt_two_pow (m : ℕ) : m < 2 ^ m := by
   induction m with
   | zero => norm_num
   | succ m ih => rw [pow_succ]; omega
-
-theorem sixFF_ff9_aux_sq_inj {a b : ℕ} (h : a ^ 2 = b ^ 2) : a = b :=
-  Nat.pow_left_injective (show (2 : ℕ) ≠ 0 by norm_num) h
 
 theorem sixFF_ff9_aux_arith (q m n : ℕ) (hq : q = 2 ^ n) (hm : m ≤ n)
     (h : 2 * q ^ 5 ≤ 2 * q ^ 4 * m) : False := by
@@ -198,7 +196,7 @@ theorem sixFF_ff9
   have hA : Nat.card ↥(S φ t i ⊓ centralizer ({d⁻¹ * v * d} : Set G)) = Nat.card K ^ 5 := by
     have hc5 : Nat.card ↥(S φ t i ⊓ centralizer ({d⁻¹ * v * d} : Set G)) ^ 2 =
         Nat.card ↥(S φ t i) := hcardC 5
-    apply sixFF_ff9_aux_sq_inj
+    apply sq_eq_imp
     rw [hc5, hH.card_S]
     ring
   have hAS : S φ t i ⊓ centralizer ({d⁻¹ * v * d} : Set G) ≤ S φ t i := inf_le_left

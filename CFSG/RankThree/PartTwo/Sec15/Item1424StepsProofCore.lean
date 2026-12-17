@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Late.Transitivity
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -105,7 +106,7 @@ theorem isLThreePi_of_ctx {A L Y : Subgroup G} {c : G} {n : ℕ} (hctx : Ctx1424
     · exact Or.inr ⟨hq, ⟨e.symm.trans φ⟩⟩
   · obtain ⟨φ⟩ := hA7
     rw [Nat.card_congr (e.symm.trans φ).toEquiv,
-      KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at h12
+      card_altGroup (by norm_num)] at h12
     norm_num [Nat.factorial] at h12
   · obtain ⟨φ⟩ := hM22
     rw [Nat.card_congr (e.symm.trans φ).toEquiv, KFacts.KS14.card_nativeM22] at h12
@@ -140,7 +141,7 @@ theorem step1424Core_of (hK : KS1424Core) : Step1424Core := by
   have hHR : (Y ⊓ L).subgroupOf L ≤
       Subgroup.normalizer (((P ⊓ L).subgroupOf L : Subgroup ↥L) : Set ↥L) := by
     have hYLN : Y ⊓ L ≤ Subgroup.normalizer ((P ⊓ L : Subgroup G) : Set G) :=
-      Late.le_normalizer_inf (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))
         (inf_le_right.trans Subgroup.le_normalizer)
     intro h hh
     rw [Subgroup.mem_normalizer_iff]

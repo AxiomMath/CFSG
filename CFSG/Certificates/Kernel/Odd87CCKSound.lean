@@ -22,10 +22,6 @@ theorem PP_getD {G : List Nat} (hsz : szOK n w = true) (hG : ∀ g ∈ G, PP n w
   | none => exact PP.id hsz
   | some g => exact hG g (List.mem_of_getElem? h)
 
-theorem getD_map_tabP (hsz : szOK n w = true) (G : List Nat) (i : Nat) :
-    (G.map (tabP n w)).getD i (idT n) = tabP n w (G.getD i (pidn n w)) := by
-  rw [idT_tabP hsz, List.getD_map]
-
 theorem PP_pevK {G GI : List Nat} (hsz : szOK n w = true) (hG : ∀ g ∈ G, PP n w g)
     (hGI : ∀ g ∈ GI, PP n w g) : ∀ wd, PP n w (pevK n w G GI wd)
   | [] => PP.id hsz
@@ -52,8 +48,8 @@ theorem evalT_tabP {G : List Nat} (hsz : szOK n w = true) (hG : ∀ g ∈ G, PP 
   | cons z wd ih =>
     rw [evalT, ih, pevK, hinv]
     split
-    · rw [getD_map_tabP hsz, compT_tabP' (PP_getD hsz hG _) (PP_pevK hsz hG hGI wd)]
-    · rw [getD_map_tabP hsz, compT_tabP' (PP_getD hsz hGI _) (PP_pevK hsz hG hGI wd)]
+    · rw [KGC31P.getD_map_tabP hsz, compT_tabP' (PP_getD hsz hG _) (PP_pevK hsz hG hGI wd)]
+    · rw [KGC31P.getD_map_tabP hsz, compT_tabP' (PP_getD hsz hGI _) (PP_pevK hsz hG hGI wd)]
 
 theorem table_eq_tabP {T : Table} {X : Nat}
     (h : CFSG.Sporadic.SmallOddCore.Native.natArr T = CFSG.KS.Raw.unpack n w X) : T = tabP n w X := by

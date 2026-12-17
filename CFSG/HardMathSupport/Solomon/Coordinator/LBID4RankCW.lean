@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4RankSplit
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -15,7 +17,7 @@ theorem q_three (Q : QuadraticForm K V) (e : Fin 3 → V) (t : Fin 3 → K) :
       Q (e 0) * t 0 * t 0 + Q (e 1) * t 1 * t 1 + Q (e 2) * t 2 * t 2 +
         polar Q (e 0) (e 1) * t 0 * t 1 + polar Q (e 0) (e 2) * t 0 * t 2 +
           polar Q (e 1) (e 2) * t 1 * t 2 := by
-  simp only [q_add, q_smul, polar_add_left, polar_smul_left, polar_smul_right, smul_eq_mul]
+  simp only [q_add, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_add_left, polar_smul_left, polar_smul_right, smul_eq_mul]
   ring
 
 theorem totalDegree_CXX_le (a : K) (i j : Fin 3) :
@@ -141,7 +143,7 @@ theorem exists_frame_of_nDeg [Finite K] [FiniteDimensional K V] {M : Submodule K
   generalize y₀ + l = z at hzM hzv hl
   have hwM : z + ((Q v - Q z) / polar Q z u) • u ∈ M := M.add_mem hzM (M.smul_mem _ huM)
   have hQw : Q (z + ((Q v - Q z) / polar Q z u) • u) = Q v := by
-    rw [q_add, q_smul, htQ, polar_smul_right, smul_eq_mul]
+    rw [q_add, ClassicalGroups.Orthogonal.map_smul_eq_sq, htQ, polar_smul_right, smul_eq_mul]
     field_simp
     ring
   have hvw : polar Q v (z + ((Q v - Q z) / polar Q z u) • u) = -Q v := by

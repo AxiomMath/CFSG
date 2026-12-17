@@ -37,8 +37,6 @@ theorem sec7CVStatement_holds : Sec7CVStatement :=
     (stroth310Root_of_34 stroth34Statement_unconditional)
     sec7AExistsStatement_unconditional stroth52bStatement_holds
 
-theorem sec7VtIrredStatement_holds : Sec7VtIrredStatement := sec7VtIrred_holds
-
 theorem sec7NOrderStatement_holds : Sec7NOrderStatement :=
   sec7NOrder_of stroth34Statement_unconditional stroth51Statement_unconditional
     sec7AExistsStatement_unconditional sec5NatPointsOmegaStatement_unconditional

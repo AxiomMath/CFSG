@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F4TISets
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,19 +12,6 @@ open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithi
 
 section OTwoRes
 
-theorem burnsideF4j_oTwoRes_map {A B : Type} [Group A] [Group B] (φ : A →* B)
-    (hφ : Function.Injective φ) (X : Subgroup A) : oTwoRes (X.map φ) = (oTwoRes X).map φ := by
-  unfold oTwoRes
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨hy, m, hm, hym⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-    exact ⟨x, ⟨hx, m, hm, hφ (by rw [map_pow, hym, map_one])⟩, rfl⟩
-  · rintro ⟨x, ⟨hx, m, hm, hxm⟩, rfl⟩
-    exact ⟨Subgroup.mem_map_of_mem φ hx, m, hm, by rw [← map_pow, hxm, map_one]⟩
-
 theorem burnsideF4j_oTwoRes_subImg {Mb G : Type} [Group Mb] [Group G] {N : Subgroup Mb}
     (b : ↥N →* G) (hb : Function.Injective b) {X : Subgroup Mb} (hX : X ≤ N) :
     oTwoRes (subImg b X) = subImg b (oTwoRes X) := by
@@ -33,11 +21,7 @@ theorem burnsideF4j_oTwoRes_subImg {Mb G : Type} [Group Mb] [Group G] {N : Subgr
   have h1 : oTwoRes X = (oTwoRes (X.subgroupOf N)).map N.subtype := by
     rw [← burnsideF4j_oTwoRes_map N.subtype N.subtype_injective,
       Subgroup.map_subgroupOf_eq_of_le hX]
-  rw [h1, CFSG.Quasithin.H13.F431.L3.subgroupOf_map_subtype_self]
-
-theorem burnsideF4j_oTwoRes_mono {G : Type} [Group G] {X Y : Subgroup G} (h : X ≤ Y) :
-    oTwoRes X ≤ oTwoRes Y :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
+  rw [h1, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
 
 end OTwoRes
 
@@ -54,7 +38,7 @@ theorem burnsideF4j_le_pCoreOf_of_twoClosed {G : Type} [Group G] [Finite G]
     obtain ⟨c, hc, hle⟩ := F7.isSylowTwoOf_exists_conj_le hH hVH hVp
     have hcN : c ∈ Subgroup.normalizer (P : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (oTwoRes H) hc
-    have : conjSub c P = P := CFSG.Quasithin.H13.F431.L3.conjSub_eq_of_mem_normalizer hcN
+    have : conjSub c P = P := Quasithin.conjSub_eq_self152 hcN
     rwa [this] at hle
   have hHN : H ≤ Subgroup.normalizer (P : Set G) :=
     (le_normalizer_oTwoRes H).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)

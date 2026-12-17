@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Om6ParCA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGKind2I1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Center
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,7 +91,7 @@ theorem fx_aut6_of (hS : Asc82SchurU43) : Asc82FactAutOm6 := by
   have hzL : z ∈ L := (Subgroup.mem_inf.mp (hK₁.2.1 hK₁.1)).1
   have hbb : b * b = 1 := by rw [← pow_two, ← hb2]; exact pow_orderOf_eq_one b
   have hz' : (⟨z, hzL⟩ : ↥L) * ⟨z, hzL⟩ = 1 :=
-    t5_mul_self_eq_one_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
+    mul_self_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk, hz2])
   have htt : ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *
       ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, hz', map_one]

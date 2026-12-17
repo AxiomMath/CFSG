@@ -150,7 +150,7 @@ theorem linear_quadratic_field_full_centralizer_rigidity [Finite K] (σ : K ≃+
     · refine GeneralLinearGroup.ext fun i j => ?_
       have h1 := congrArg (fun A : GL (Fin n) K => A i j) hg2
       have h2 := DFunLike.congr_fun (ringAut_commute σ φ) (g i j)
-      simp only [GeneralLinearGroup.map_apply, RingEquiv.coe_toRingHom] at h1 ⊢
+      simp only [GeneralLinearGroup.map_apply, RingHom.coe_coe] at h1 ⊢
       rw [RingAut.mul_apply, RingAut.mul_apply, h1] at h2
       exact h2
   have hSδ : ∀ g ∈ fixedSL n σ, GeneralLinearGroup.inverseTranspose g ∈ fixedSL n σ := by
@@ -173,7 +173,7 @@ theorem linear_quadratic_field_full_centralizer_rigidity [Finite K] (σ : K ≃+
       TauCeti.transvectionUnit hij t ∈ fixedSL n σ := by
     intro i j hij t ht
     refine ⟨TauCeti.det_transvectionUnit hij t, ?_⟩
-    rw [map_transvectionUnit, RingEquiv.coe_toRingHom, ht]
+    rw [map_transvectionUnit, RingHom.coe_coe, ht]
   set i₀ : Fin n := ⟨0, by omega⟩ with hi₀
   set i₁ : Fin n := ⟨1, by omega⟩ with hi₁
   set i₂ : Fin n := ⟨2, by omega⟩ with hi₂

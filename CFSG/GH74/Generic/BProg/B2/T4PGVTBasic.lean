@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.T4PGVDefs
 public import CFSG.GH74.Generic.BProg.B2.PumpupOutOrders
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -82,7 +83,7 @@ theorem sixteen_dvd (hs : Q3Cent H t K) : 16 ∣ Nat.card ↥K := by
   decide
 
 theorem exists_q8 (hs : Q3Cent H t K) : ∃ ψ : QuaternionGroup 2 →* ↥K, Function.Injective ψ := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := PumpupTableBasic.stated_of_lieModel (Or.inl rfl) hs.type
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hs.type
   have hF2 : ringChar F ≠ 2 :=
     CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow Nat.prime_three (by norm_num) hF
   obtain ⟨ψ, hψ⟩ := PumpupTableBasic.exists_q8_statedProj_three hF2
@@ -98,12 +99,12 @@ theorem isQuasisimple (hs : Q3Cent H t K) : IsQuasisimple ↥K :=
 
 theorem isSimple (hs : Q3Cent H t K) : IsSimpleGroup ↥K :=
   (CFSG.LieType.Simplicity.fam_PSL_simplicity ↥K 3 3 1
-    (PumpupTableBasic.stated_of_lieModel (Or.inl rfl) hs.type)).2
+    (ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hs.type)).2
 
 theorem center_eq_bot (hs : Q3Cent H t K) : center ↥K = ⊥ := by
   have := hs.isSimple
   have : Group.IsPerfect ↥K := hs.isQuasisimple.1
-  exact PumpupTableTwoInv.center_eq_bot_of_perfect_of_simple
+  exact center_eq_bot_of_isSimpleGroup_of_isPerfect
 
 theorem exists_comp_fixSub (hs : Q3Cent H t K) [H.Normal] :
     ∃ K3 : Subgroup ↥H, IsCompIn (fixSub (MulAut.conjNormal t : MulAut ↥H)) K3 ∧
@@ -207,10 +208,5 @@ theorem lt_ordTrialityD4 {q : ℕ} (hq : 3 ≤ q) : 5616 < CFSG.Open.ordTriality
   calc 5616 < 531441 * 1 * 1 * 1 := by norm_num
     _ ≤ q ^ 12 * (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) :=
       Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h12 (by omega)) (by omega)) (by omega)
-
-theorem three_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have := hp.two_le
-  calc 3 ≤ p := by omega
-    _ ≤ p ^ f := Nat.le_self_pow (by omega) p
 
 end CFSG.GH74.Generic.BProg.B2.T4.PGV

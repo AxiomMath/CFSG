@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Four
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588C1
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,19 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Generic
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16e_sig_card_GL_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  norm_num [Fin.prod_univ_succ]
-
-private theorem s16e_sig_coprime_six {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
-    Nat.Coprime q 6 := by
-  rw [hq.coprime_iff_not_dvd]
-  intro hd
-  have hd' : q ∣ 2 * 3 := by simpa using hd
-  rcases hq.dvd_mul.mp hd' with h | h
-  · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h)
-  · exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp h)
 
 private theorem s16e_sig_not_cube_dvd_factorial_fourteen {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hq3 : q ≠ 3) : ¬ q ^ 3 ∣ Nat.factorial 14 := by
@@ -38,19 +26,6 @@ private theorem s16e_sig_not_cube_dvd_factorial_fourteen {q : ℕ} (hq : q.Prime
     | exact hq3 rfl
     | (norm_num at h; done)
     | (norm_num at hq)
-
-private theorem s16e_sig_stab_of_map_eq {T : Type} [CommGroup T] {U : Subgroup T}
-    {φ : MulAut T} (h : U.map φ.toMonoidHom = U) : φ ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]; exact hw
-  · intro hu
-    have hu' : φ u ∈ U.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'; exact hu'
 
 theorem s16e_pRank_lt_three_of_symSum_two [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {A : Subgroup (MulAut W)} {r : ℕ} (hr : r ≤ 13) (h : SymSumOfConj A ⊤ r 2) {q : ℕ}
@@ -123,7 +98,7 @@ theorem s16e_pRank_lt_three_of_symSum_two [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     intro g hg
     have hstab : ∀ i, (g.1 : MulAut W) ∈ stabSub (Y i) := by
       intro i
-      apply s16e_sig_stab_of_map_eq
+      apply s16e_twoO_mem_stabSub
       have h := hYρ g i
       rw [hg] at h
       simpa using h
@@ -138,7 +113,7 @@ theorem s16e_pRank_lt_three_of_symSum_two [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
       have hcardMulAut : Nat.card (MulAut ↥(Y i)) ∣ Nat.card (GL (Fin 2) (ZMod 2)) :=
         CFSG.LocalAnalysis.UniquenessCase.UC6.N588.card_mulAut_dvd_card_GL
           (fun a b => mul_comm a b) hYsq hYcard
-      rw [s16e_sig_card_GL_two] at hcardMulAut
+      rw [natCard_GL_two] at hcardMulAut
       have hresq : (resHom (Y i) ⟨g.1, hstab i⟩) ^ q = 1 := by
         rw [← map_pow]
         have hxq : (⟨g.1, hstab i⟩ : stabSub (Y i)) ^ q = 1 := by
@@ -198,7 +173,7 @@ theorem s16e_mem_sig_three_of_symSum (D : Data G) (hx : DataExt D)
   obtain ⟨hqp, hq2⟩ := D.sig_prime q hq
   by_cases hq3 : q = 3
   · rwa [hq3] at hq
-  · have hlt := s16e_pRank_lt_three_of_symSum_two (s15_Infra_vtil_sq_eq_one V₀ V hV) hr hsym
+  · have hlt := s16e_pRank_lt_three_of_symSum_two (s15_LP_vtil_sq_eq_one V₀ V hV) hr hsym
       hqp hq2 hq3
     omega
 

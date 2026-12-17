@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldNormalizeX
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotWeakCTNormalDescent
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -41,7 +43,7 @@ theorem ker_realizeA_eq_scalars [CharP K 2] (h2 : (2 : K) = 0) :
     refine ⟨(c : K), ?_, hB⟩
     have h6 : ((c : K) ^ 3) * ((c : K) ^ 3) = 1 := by
       rw [← pow_add, show 3 + 3 = 6 by norm_num, ← Units.val_pow_eq_pow_val, hc6, Units.val_one]
-    exact d4_eq_one_of_mul_self_eq_one h6
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h6
 
 @[expose] noncomputable def projectiveSLEquivA5 [CharP K 2] (h2 : (2 : K) = 0) :
     LinearFlag.projectiveSL 6 K ≃* subsystemGroup TwistTag.E6.tag K E6GraphLevi.setA :=
@@ -134,19 +136,6 @@ section Transport
 
 variable {A₁ A₂ M₁ M₂ : Type*} [Group A₁] [Group A₂] [Group M₁] [Group M₂]
 
-theorem autExtensionComm_of_mulEquiv (Ξ : M₁ ≃* M₂) {θ₁ : MulAut M₁} {θ₂ : MulAut M₂}
-    (hΞ : MulAut.congr Ξ θ₁ = θ₂) {j₁ : A₁ →* M₁} {j₂ : A₂ →* M₂} (e : A₁ ≃* A₂)
-    (hj : ∀ a, Ξ (j₁ a) = j₂ (e a)) (h : AutExtensionComm j₁ θ₁) : AutExtensionComm j₂ θ₂ := by
-  intro δ
-  obtain ⟨δ₁', hδ₁', hcomm⟩ := h (MulAut.congr e.symm δ)
-  refine ⟨MulAut.congr Ξ δ₁', fun b => ?_, ?_⟩
-  · obtain ⟨a, rfl⟩ := e.surjective b
-    change Ξ (δ₁' (Ξ.symm (j₂ (e a)))) = j₂ (δ (e a))
-    rw [← hj, MulEquiv.symm_apply_apply, hδ₁', hj]
-    change j₂ (e (e.symm (δ (e.symm.symm a)))) = j₂ (δ (e a))
-    rw [MulEquiv.symm_symm, MulEquiv.apply_symm_apply]
-  · rw [← hΞ, ← map_mul, ← map_mul, hcomm]
-
 theorem involutionDescentComp_of_mulEquiv (Ξ : M₁ ≃* M₂) {θ₁ : MulAut M₁} {θ₂ : MulAut M₂}
     (hΞ : MulAut.congr Ξ θ₁ = θ₂) (eA : A₁ ≃* A₂) (h : InvolutionDescentComp θ₁ A₁) :
     InvolutionDescentComp θ₂ A₂ := by
@@ -221,7 +210,7 @@ theorem involutionDescentComp_graphFieldAut (h : UnitaryFieldData 2 f K)
     InvolutionDescentComp (graphFieldAut h 6) (unitaryPSU h 6) := by
   intro β hββ ⟨C, hC, ⟨eC⟩⟩
   obtain ⟨H, hH⟩ := UnitaryPilot.eq_conj_graphFieldAut_conj_inv_of_isComponent h (n := 6)
-    (by norm_num) hββ hC (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eC.symm hlie)
+    (by norm_num) hββ hC (LieModel.of_mulEquiv eC.symm hlie)
   exact ⟨(LinearFlag.conjAut 6 K H)⁻¹, by rw [hH]; group⟩
 
 end Unitary
@@ -230,10 +219,6 @@ section Consequences
 
 variable
   {f : ℕ} {k K : Type} [Field k] [Field K] [Algebra k K]
-
-theorem unitaryFieldData_twistedE6Field (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) :
-    UnitaryFieldData 2 f K :=
-  ⟨Nat.prime_two, hf, by rw [hK, ← pow_mul, mul_comm]⟩
 
 theorem commutator_su6Levi_subgroupOf (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
@@ -290,7 +275,7 @@ theorem autExtensionComm_a5Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
       ((su6Levi σ).subgroupOf (subsystemGroup TwistTag.E6.tag K E6GraphLevi.setA)).subtype
       (a5LeviTwist (apply_apply_eq hK hσ)) := by
   obtain ⟨h, Ξ, eu, hc, hj⟩ := exists_model_equiv_a5Levi hf hk hK hσ
-  exact autExtensionComm_of_mulEquiv Ξ hc eu hj (autExtensionComm_toPSL h)
+  exact autExtensionComm_transport Ξ hc eu hj (autExtensionComm_toPSL h)
 
 theorem involutionDescentComp_a5Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K} (hσ : ∀ c, σ c = c ^ 2 ^ f) :
@@ -298,7 +283,7 @@ theorem involutionDescentComp_a5Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
       ((su6Levi σ).subgroupOf (subsystemGroup TwistTag.E6.tag K E6GraphLevi.setA)) := by
   obtain ⟨h, Ξ, eu, hc, hj⟩ := exists_model_equiv_a5Levi hf hk hK hσ
   have hlie : LieModel (unitaryPSU h 6) .PSU 6 2 f :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (eu.trans (subgroupOfEquivOfLe (su6Levi_le_subsystemGroup σ))).symm
       (lieModel_su6Levi hf hk hK hσ)
   exact involutionDescentComp_of_mulEquiv Ξ hc eu (involutionDescentComp_graphFieldAut h hlie)

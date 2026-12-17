@@ -22,7 +22,7 @@ theorem P2b.N_inf_C_F_le_P (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z
   have h1 := P2b.conj_t_mem_tF h49 hd hxN
   rw [← P2b.orbit_t_P1 h49 hd hz h07 h08 h11] at h1
   obtain ⟨p, hp, hpt⟩ := h1
-  have hpF : ∀ f ∈ d.F, f * p = p * f := (P2b.mem_P_iff.1 (P2b.P1_le_P hp)).2
+  have hpF : ∀ f ∈ d.F, f * p = p * f := (P2b.mem_P_iff.1 (Nd11.P1_le_P hp)).2
   have hqt : p⁻¹ * x * d.t = d.t * (p⁻¹ * x) := by
     have e1 : x * d.t * x⁻¹ = p * d.t * p⁻¹ := hpt.symm
     have e2 : x * d.t = p * d.t * p⁻¹ * x := by
@@ -47,7 +47,7 @@ theorem P2b.N_inf_C_F_le_P (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z
   rw [hd.centralizer_B] at hqC
   have hxe : x = p * (p⁻¹ * x) := by group
   rw [hxe]
-  exact mul_mem (P2b.P1_le_P hp) (hd.s56_B_le_P hqC)
+  exact mul_mem (Nd11.P1_le_P hp) (hd.s56_B_le_P hqC)
 
 theorem P2b.maxElemAbelian2_N_or (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀)
     (h07 : Node07 d) (h08 : Node08 d z₀) (h11 : Node11 d z₀) :
@@ -111,12 +111,12 @@ theorem P2b.maxElemAbelian2_N_or (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S
       exact inf_le_left
     have hDP : D ≤ d.s56P := fun a ha =>
       P2b.N_inf_C_F_le_P h49 hd hz h07 h08 h11 (hDN ha)
-        (fun f hf => P2b.elemAb_comm hDe (hFD hf) ha)
+        (fun f hf => RankThreeTheoremC.parity_comm hDe (hFD hf) ha)
     have hDP1 : D ≤ P1 d := by
       intro a ha
       by_contra haP1
       obtain ⟨f, hf, rfl⟩ := P2b.inv_P_not_P1 h49 hd hz h07 h08 h11 a (hDP ha) haP1
-        (P2b.elemAb_mul_self hDe ha)
+        (IsElemAbelian.mul_self_eq_one hDe ha)
       apply htD
       have e2 : d.t = d.t * f * f⁻¹ := by group
       rw [e2]
@@ -127,7 +127,7 @@ theorem P2b.maxElemAbelian2_N_or (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S
     obtain ⟨D, hDN, hDe, hDge⟩ := hex
     have hDeq : D = P1 d := hB D hDN hDe hDge
     have hP1e : IsElemAbelian 2 (P1 d) := hDeq ▸ hDe
-    have hP1N : P1 d ≤ d.N := P2b.P1_le_P.trans P2b.P_le_N
+    have hP1N : P1 d ≤ d.N := Nd11.P1_le_P.trans P2b.P_le_N
     refine ⟨hP1e, P2b.card_P1 h11, ?_⟩
     ext D'
     rw [Set.mem_singleton_iff]

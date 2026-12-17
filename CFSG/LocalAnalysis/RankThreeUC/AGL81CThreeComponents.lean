@@ -10,6 +10,7 @@ import CFSG.GroupTheory.DisjointSupCard
 import CFSG.GroupTheory.LocalCores.ComponentRank
 import CFSG.RankThree.PartTwo.Sec14.Ronan148JFix
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -18,12 +19,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open CFSG.Open Subgroup
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem component_le_centralizer_of_ne {C D : Subgroup X} (hC : CFSG.IsComponent C)
-    (hD : CFSG.IsComponent D) (hCD : C ≠ D) :
-    C ≤ Subgroup.centralizer (D : Set X) :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    ((CFSG.LocalCores.distinct_components_commute hC hD).resolve_left hCD)
 
 private theorem exists_isElemAbelian_card_sq_of_central {p : ℕ} (hp : p.Prime)
     {C : Subgroup X} {x : X} (z : ↥C) (hxC : x ∈ C) (hxord : orderOf x = p)
@@ -40,7 +35,7 @@ private theorem exists_isElemAbelian_card_sq_of_central {p : ℕ} (hp : p.Prime)
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hzcen ⟨l, hl⟩)
   obtain ⟨hBab, hBcard⟩ :=
     CFSG.LocalAnalysis.RankThreeUC.AGL81C.isElemAbelian_sup_zpowers hp
-      (CFSG.Open.isElemAbelian_zpowers hzpow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpow)
       (by rw [Nat.card_zpowers, hzXord, pow_one]) hzcent hxC hxXord hxnc
   refine ⟨Subgroup.zpowers (z : X) ⊔ Subgroup.zpowers x,
     sup_le (Subgroup.zpowers_le.mpr z.2) (Subgroup.zpowers_le.mpr hxC), hBab, ?_⟩
@@ -91,13 +86,13 @@ private theorem exists_isElemAbelian_card_sq_of_two_components {p : ℕ} (hp : p
     ∃ A : Subgroup X, IsElemAbelian p A ∧ Nat.card A = p ^ 2 ∧
       A ≤ Subgroup.centralizer (C₁ : Set X) ∧ A ≤ Subgroup.centralizer (F : Set X) ∧
       y₂ ∈ A ∧ y₃ ∈ A := by
-  have hC₂₁ := component_le_centralizer_of_ne h₂ h₁ h₁₂.symm
-  have hC₃₁ := component_le_centralizer_of_ne h₃ h₁ h₁₃.symm
-  have hC₃₂ := component_le_centralizer_of_ne h₃ h₂ h₂₃.symm
+  have hC₂₁ := RankThreeTheoremC.thc_le_centralizer h₂ h₁ h₁₂.symm
+  have hC₃₁ := RankThreeTheoremC.thc_le_centralizer h₃ h₁ h₁₃.symm
+  have hC₃₂ := RankThreeTheoremC.thc_le_centralizer h₃ h₂ h₂₃.symm
   have hy₃pow : y₃ ^ p = 1 := by rw [← hy₃ord]; exact pow_orderOf_eq_one y₃
   obtain ⟨hAab, hAcard⟩ :=
     CFSG.LocalAnalysis.RankThreeUC.AGL81C.isElemAbelian_sup_zpowers hp
-      (CFSG.Open.isElemAbelian_zpowers hy₃pow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy₃pow)
       (by rw [Nat.card_zpowers, hy₃ord, pow_one])
       (Subgroup.zpowers_le.mpr (hC₃₂ hy₃C)) hy₂C hy₂ord hy₂nc
   refine ⟨Subgroup.zpowers y₃ ⊔ Subgroup.zpowers y₂, hAab, ?_, ?_, ?_, ?_, ?_⟩
@@ -159,7 +154,7 @@ private theorem four_le_pRank_of_not_le_isElemAbelian_card_three {p : ℕ} (hp :
   have hf1 : f ≠ 1 := by rintro rfl; exact hfY (Y.one_mem)
   have hford : orderOf f = p := orderOf_eq_prime (hF.2 f hfF) hf1
   have hfpow : f ^ p = 1 := by rw [← hford]; exact pow_orderOf_eq_one f
-  have hA₀ab : IsElemAbelian p (Subgroup.zpowers f) := isElemAbelian_zpowers hfpow
+  have hA₀ab : IsElemAbelian p (Subgroup.zpowers f) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hfpow
   have hdisj : Subgroup.zpowers f ⊓ Y = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

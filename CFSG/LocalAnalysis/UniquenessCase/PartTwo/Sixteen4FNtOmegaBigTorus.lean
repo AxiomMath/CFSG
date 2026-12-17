@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailShortRootExchange
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,10 +42,6 @@ theorem w183El_mul {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {c u v : V} (hu : polar Q c u = 0) (hv : polar Q c v = 0) :
     w183El Q c u * w183El Q c v = w183El Q c (u + v) :=
   Subtype.ext (eichler_mul hu hv)
-
-theorem w183_self_add_eq_zero {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Module K V]
-    (m : V) : m + m = 0 := by
-  rw [← two_smul K m, CharTwo.two_eq_zero, zero_smul]
 
 @[expose] def W183Torus {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} (P : HypPair Q) (c : K) (d : V ≃ₗ[K] V) : Prop :=
@@ -85,7 +82,7 @@ theorem w183_torus_exists {K V : Type} [Field K] [Finite K] [CharP K 2] [AddComm
     rw [hw]
     have hwP : z - (polar Q z v * (Q v)⁻¹) • v ∈ P.perp :=
       P.perp.sub_mem hz (P.perp.smul_mem _ hv)
-    rw [shortWeyl_perp P hv hQv hwP, polar_sub_left, polar_smul_left_eq, polar_self_eq_two_mul,
+    rw [shortWeyl_perp P hv hQv hwP, polar_sub_left, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       CharTwo.two_eq_zero]
     simp only [zero_mul, mul_zero, sub_zero, sub_sub, ← add_smul]
     rw [CharTwo.add_self_eq_zero, zero_smul, sub_zero]

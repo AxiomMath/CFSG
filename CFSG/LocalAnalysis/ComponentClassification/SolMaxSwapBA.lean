@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapP3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +19,7 @@ theorem fixedLayer_fixedLayer_facts [Finite X] {C L : Subgroup X} {n : ℕ} (hLC
     {θ : ↥L ⧸ pPrimeCore 2 ↥L ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (L : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) {c r : X}
     (hcN : c ∈ normalizer (L : Set X)) (hc2 : c * c = 1)
-    (h4 : (ρ ⟨c, hcN⟩).support.card ≤ 4) (h5 : 5 ≤ n - (ρ ⟨c, hcN⟩).support.card)
+    (h4 : (ρ ⟨c, hcN⟩).supportFinset.card ≤ 4) (h5 : 5 ≤ n - (ρ ⟨c, hcN⟩).supportFinset.card)
     (hcC : centralizer ({c} : Set X) ≤ C) (hrc : r * c = c * r) (hr2 : r * r = 1) (hr1 : r ≠ 1)
     (hrN : r ∈ normalizer (L : Set X))
     (hrK : r ∈ UnbalancedLayer.coreActionKernel L ∨
@@ -29,7 +30,7 @@ theorem fixedLayer_fixedLayer_facts [Finite X] {C L : Subgroup X} {n : ℕ} (hLC
         (centralizer ({r} : Set X) ⊓ centralizer ({c} : Set X))) ∧
       GSLit.fixedLayer (GSLit.fixedLayer L (zpowers c)) (zpowers r) ≤ L ∧
       ∀ (x : X) (hx : x ∈ L), x * c = c * x → x * r = r * x → x * x = 1 →
-        (coreImage θ hx).support ⊆ (ρ ⟨c, hcN⟩).supportᶜ →
+        (coreImage θ hx).supportFinset ⊆ (ρ ⟨c, hcN⟩).supportFinsetᶜ →
         x ∈ GSLit.fixedLayer (GSLit.fixedLayer L (zpowers c)) (zpowers r) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -43,7 +44,7 @@ theorem fixedLayer_fixedLayer_facts [Finite X] {C L : Subgroup X} {n : ℕ} (hLC
     have hfl : A = (pLayer ↥Y 2).map Y.subtype := by
       rw [hAdef]
       unfold GSLit.fixedLayer
-      rw [centralizer_zpowers_eq' c]
+      rw [centralizer_zpowers' c]
     have hJbpc' : IsPComponent 2 (Jb.subgroupOf Y) :=
       CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hJb inf_le_right hJbpc
     have hle : Jb.subgroupOf Y ≤ pLayer ↥Y 2 := le_sSup hJbpc'
@@ -56,7 +57,7 @@ theorem fixedLayer_fixedLayer_facts [Finite X] {C L : Subgroup X} {n : ℕ} (hLC
   have hrcC : r ∈ centralizer ({c} : Set X) := mem_centralizer_singleton_iff.mpr hrc
   have hrA : r ∈ normalizer (A : Set X) := by
     refine GSLit.mem_normalizer_fixedLayer hrN (centralizer_le_normalizer _ ?_)
-    rw [centralizer_zpowers_eq' c]
+    rw [centralizer_zpowers' c]
     exact hrcC
   have hcA : c ∈ normalizer (A : Set X) :=
     GSLit.mem_normalizer_fixedLayer hcN (le_normalizer (mem_zpowers c))
@@ -80,21 +81,21 @@ theorem fixedLayer_fixedLayer_facts [Finite X] {C L : Subgroup X} {n : ℕ} (hLC
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr2', pow_one])
   have hArpc := GSLit.fixedLayer_isPComponent hAle hAsub (zpowers_le.mpr hrcC)
     (zpowers_le.mpr hrKA) hR2 hAq
-  rw [centralizer_zpowers_eq' r, inf_comm (centralizer ({c} : Set X))] at hArpc
+  rw [centralizer_zpowers' r, inf_comm (centralizer ({c} : Set X))] at hArpc
   have hArle : GSLit.fixedLayer A (zpowers r) ≤
       centralizer ({r} : Set X) ⊓ centralizer ({c} : Set X) := by
     have h1 := GSLit.fixedLayer_le_inf A (zpowers r)
-    rw [centralizer_zpowers_eq' r] at h1
+    rw [centralizer_zpowers' r] at h1
     exact le_inf (h1.trans inf_le_right) ((h1.trans inf_le_left).trans hAle)
   refine ⟨hArle, hArpc, (GSLit.fixedLayer_le_inf A (zpowers r)).trans (inf_le_left.trans hAL),
     fun x hx hxc hxr hx2 hsupp => ?_⟩
   have hxA : x ∈ A := hJbA (hmem x hx hxc ⟨1, by rw [pow_one, sq]; exact hx2⟩ hsupp)
   have hle : zpowers x ≤ GSLit.fixedLayer A (zpowers r) := by
     refine le_fixedLayer_of_primeResidual hAq (zpowers_le.mpr hrKA) hR2 ?_ ?_
-    · rw [zpowers_le, centralizer_zpowers_eq' r]
+    · rw [zpowers_le, centralizer_zpowers' r]
       exact ⟨hxA, mem_centralizer_singleton_iff.mpr hxr⟩
     · exact eq_top_iff.mpr (CatalogueBPrimeJoin.pSubgroup_le_residual 2 ⊤
-        ((isPGroup_zpowers_of_mul_self hx2).to_subgroup ⊤))
+        ((isPGroup_two_zpowers_of_mul_self hx2).to_subgroup ⊤))
   exact hle (mem_zpowers x)
 
 theorem le_coreActionKernel_of_commute_pump [Finite X] {r e₀ : X} {A B N : Subgroup X} {k m : ℕ}
@@ -138,17 +139,17 @@ theorem le_coreActionKernel_of_commute_pump [Finite X] {r e₀ : X} {A B N : Sub
   have hAN' : A ≤ normalizer (N : Set X) := hAN.trans hYN
   have hm6 : m ≠ 6 := by omega
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := N) (by omega) hm6 θN
-  have hAperf : ⁅A, A⁆ = A := UnbalancedCorr.commutator_eq_of_isPComponent hAC hApc
+  have hAperf : ⁅A, A⁆ = A := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hAC hApc
   obtain ⟨-, hAres, hAq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 A _ hAC).mp hApc
   have hne := exists_ne_one_of_pump hNC hNpc he₀r hAN (hAC.trans inf_le_right) hAperf
     (LocalCores.isQuasisimple_nontrivial hAq) (r := m) (by omega) hρ hAN'
   obtain ⟨τ, hτk, ψ, hψ⟩ := exists_image_equiv (M := N) (Je := A) hk hkm hm6 θN hρ hAN' hAres
     hAperf (Fintype.card_fin k) χ hne hcase'
-  have hsm : τ.support.card ≤ m := by
-    have h1 := Finset.card_le_univ τ.support
+  have hsm : τ.supportFinset.card ≤ m := by
+    have h1 := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at h1
-  have h4 : τ.support.card ≤ 4 := by omega
-  have h5 : 5 ≤ m - τ.support.card := by omega
+  have h4 : τ.supportFinset.card ≤ 4 := by omega
+  have h5 : 5 ≤ m - τ.supportFinset.card := by omega
   have hρO : ∀ (w : X) (hw : w ∈ (pPrimeCore 2 ↥A).map A.subtype),
       ρ ⟨w, hAN' (map_subtype_le _ hw)⟩ = 1 := by
     rintro _ ⟨w, hw, rfl⟩
@@ -183,7 +184,7 @@ theorem le_coreActionKernel_of_commute_pump [Finite X] {r e₀ : X} {A B N : Sub
       rw [h1, h, sup_comm] at hBN₃
       exact hBN₃.trans hYN
   set φ : ↥B →* Perm (Fin m) := ρ.comp (inclusion hBN) with hφdef
-  have hBperf : ⁅B, B⁆ = B := UnbalancedCorr.commutator_eq_of_isPComponent hBC hBpc
+  have hBperf : ⁅B, B⁆ = B := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hBC hBpc
   have htop : ⁅(⊤ : Subgroup ↥B), (⊤ : Subgroup ↥B)⁆ = ⊤ := by
     apply Subgroup.map_injective B.subtype_injective
     rw [map_commutator, ← MonoidHom.range_eq_map, range_subtype, hBperf]

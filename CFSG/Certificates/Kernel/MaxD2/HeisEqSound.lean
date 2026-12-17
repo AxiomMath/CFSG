@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveSound
 public import CFSG.Certificates.Kernel.MaxD2.BlockSound
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -26,7 +27,7 @@ theorem cover_of_dcoset_check (hcard : Nat.card (Gsub S) = D.gOrder) (hN : check
       ((nEnum D).tabs.map (fpTab D.fpPts)) (nEnum D).tabs (repT D) (repI D) = true) :
     ∀ y ∈ Gsub S, ∃ i ≤ D.repW.length, y ∈ dcoset (Nsub D S) ((repElts D S).getD i 1) := by
   have hN' := enum_N hgs hgi hN
-  simp only [dcDisjoint, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [dcDisjoint, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hdisj
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]

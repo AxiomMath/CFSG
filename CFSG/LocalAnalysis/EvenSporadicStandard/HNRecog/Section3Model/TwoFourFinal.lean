@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.SubModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TwoFourSpec
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem suborbitFacts_two_four :
     refine isConj_pZ₁_of_natCard hP (by rw [MulEquiv.orderOf_eq, hf.orderOf_z₁]) ?_
     rw [show Nat.card ↥(centralizer ({Ψ₀ z₁} : Set ↥P1408)) = Nat.card ↥(Gx z₁) from
       natCard_Gx_map Ψ₀ z₁]
-    exact natCard_of_isShapeTwoTwoTimesTwoFourA5 hf.cent_z₁
+    exact card_of_isShapeTwoTwoTimesTwoFourA5 hf.cent_z₁
   obtain ⟨g, hg⟩ := isConj_iff.mp hΨz₁.symm
   let Ψ : H ≃* ↥P1408 := Ψ₀.trans (MulAut.conj g)
   have hΨ : Ψ z₁ = pZ₁ := by simpa [Ψ] using hg
@@ -32,7 +33,7 @@ theorem suborbitFacts_two_four :
     P1408.subtype_injective.comp Ψ.injective
   have hmap : (Gx z₁).map (P1408.subtype.comp Ψ.toMonoidHom) =
       P1408 ⊓ centralizer ({elemZ₁} : Set (Equiv.Perm (Fin 1408))) := by
-    rw [← Subgroup.map_map, TwoHSData.map_centralizer_singleton Ψ z₁, hΨ]
+    rw [← Subgroup.map_map, lmap_centralizer Ψ z₁, hΨ]
     exact map_subtype_centralizer P1408 pZ₁
   have hmodel := twoFourData_model hP
   rw [← hmap] at hmodel

@@ -16,7 +16,7 @@ import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-import CFSG.Timmesfeld.RankOne
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 

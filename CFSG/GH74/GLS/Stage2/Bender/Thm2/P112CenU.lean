@@ -5,6 +5,12 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L129Grp
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Final19F
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Stmt12
 public import CFSG.GH74.GLS.Stage2.Signalizer.Kinds
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -31,7 +37,7 @@ theorem eq_one_of_cen_z' (h : Ctx10 G z k S M p Q T U t g) (hone : TypeOneCase G
     rw [← hyz]
     group
   have hCn : ∀ c ∈ Cen z, c ∈ normalizer (P₁ : Set G) := fun c hc =>
-    mem_normalizer_inf (le_normalizer_Op' p M (h.ctx9.cen_le hc)) (Subgroup.le_normalizer hc)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M (h.ctx9.cen_le hc)) (Subgroup.le_normalizer hc)
   have htN : t ∈ normalizer (P₁ : Set G) := hCn t (h.U_le_Cen h.t_mem_U)
   have hfix : ∀ y ∈ P₁, t * y * t⁻¹ = y → y = 1 := by
     intro y hy hty
@@ -91,7 +97,7 @@ theorem caseB' (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t g) (hone : T
   obtain ⟨n, hnU, hnz⟩ := h.exists_swap hone
   have hUS : U ≤ S := h.choice.U_le
   set H : Subgroup G := M.map (MulAut.conj n).toMonoidHom with hHdef
-  have hHmem : ∀ x, x ∈ H ↔ n⁻¹ * x * n ∈ M := fun x => mem_map_conj_iff M n x
+  have hHmem : ∀ x, x ∈ H ↔ n⁻¹ * x * n ∈ M := fun x => gamma_le_of_le_lift_aux_mem_map_conj M n x
   have hnU' : ∀ u ∈ U, n⁻¹ * u * n ∈ U := by
     intro u hu
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hnU) u).mp hu
@@ -124,13 +130,13 @@ theorem caseB' (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t g) (hone : T
     rw [MulAut.conj_apply, hnz] at this
     exact this
   have hzNPH : z ∈ normalizer (((Op p M ⊓ H : Subgroup G)) : Set G) :=
-    mem_normalizer_inf hzN (Subgroup.le_normalizer hzH)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hzN (Subgroup.le_normalizer hzH)
   have hXle : ⁅Op p M ⊓ H, zpowers z⁆ ≤ Op p M ⊓ H :=
-    commutator_le_of_normalizes (Subgroup.zpowers_le.mpr hzNPH)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzNPH)
   have hnormX : ∀ c : G, c ∈ M → c ∈ H → c * z = z * c →
       c ∈ normalizer ((⁅Op p M ⊓ H, zpowers z⁆ : Subgroup G) : Set G) := fun c hcM hcH hcz =>
-    mem_normalizer_commutator (mem_normalizer_inf (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcH))
-      (mem_normalizer_zpowers_of_comm hcz)
+    mem_normalizer_commutator_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcH))
+      (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hcz)
   have haH : a ∈ H := hCtH (Subgroup.mem_centralizer_singleton_iff.mpr hta.symm)
   have haX : a ∈ ⁅Op p M ⊓ H, zpowers z⁆ :=
     mem_commutator_of_inverts (hzinv a haP) (odd_orderOf_of_pgroup hp h.ctx9.odd_p (op_isPGroup M) a haP)
@@ -185,7 +191,7 @@ theorem p_dvd_card_oddCore (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t 
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp hxU z hzU).symm
   have hCM : Cen z ≤ M := h.ctx9.cen_le
-  have hMnorm : M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := le_normalizer_pPrimeCoreOf M
+  have hMnorm : M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
   have hPM : Op p M ≤ M := fun y hy => by obtain ⟨w, _, rfl⟩ := hy; exact w.2
   have hP3 : IsPGroup p ↥(Op p M) := op_isPGroup M
   have hPO : Op p M ≤ pPrimeCoreOf 2 M := by
@@ -203,10 +209,10 @@ theorem p_dvd_card_oddCore (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t 
       rw [Subgroup.mem_subgroupOf] at hq ⊢
       refine ⟨(Cen z).mul_mem ((Cen z).mul_mem c.2 hq.1) ((Cen z).inv_mem c.2), ?_⟩
       exact (Subgroup.mem_normalizer_iff.mp (hMnorm (hCM c.2)) _).mp hq.2
-    · refine L129.odd_card_of_forall_odd_orderOf fun y => ?_
+    · refine odd_card_of_forall_odd_orderOf fun y => ?_
       have h1 : orderOf y = orderOf (y : G) := (Subgroup.orderOf_coe y).symm
       rw [h1]
-      exact L129.odd_orderOf_of_mem_pPrimeCoreOf y.2.2
+      exact LU.Local.odd_orderOf_pPrimeCoreOf y.2.2
   have hxD : x ∈ OddCore z := hPT ⟨hxC, hPO hxP⟩
   obtain ⟨n, hn⟩ := hP3 ⟨x, hxP⟩
   have hord : orderOf x ∣ p ^ n := by

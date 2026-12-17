@@ -123,7 +123,7 @@ theorem det_signMap (ε : Fin 3 → K) : LinearMap.det (signMap h F ε) = ∏ j,
     ext i j
     have hb : hF.basis j = F j := congrFun hF.coe_basis j
     rw [LinearMap.toMatrix_apply, hb, hF.signMap_frame, map_smul, ← hb,
-      Module.Basis.repr_self, Finsupp.smul_apply, smul_eq_mul, diagonal_apply]
+      Module.Basis.repr_self, smul_apply, smul_eq_mul, diagonal_apply]
     by_cases hij : i = j
     · subst hij
       simp
@@ -246,18 +246,18 @@ theorem hhObs_of_frame (hp2 : p ≠ 2) {F : Fin 3 → Fin 3 → K} (hF : OFrame 
     simp only [LinearMap.comp_apply, hF.signMap_frame, map_smul]
     fin_cases k
     · change signTriple st 0 • α (F 0) = signMap h F (signTriple (sh st)) (α (F 0))
-      rw [hα, Matrix.toLin'_apply, h0, map_smul, hF.signMap_frame, smul_smul, smul_smul]
+      rw [hα, Matrix.toLin'_apply', Matrix.mulVecLin_apply, h0, map_smul, hF.signMap_frame, smul_smul, smul_smul]
       congr 1
       simp [signTriple, sh, mul_comm]
     · change signTriple st 1 • α (F 1) = signMap h F (signTriple (sh st)) (α (F 1))
-      rw [hα, Matrix.toLin'_apply, h1, map_smul, hF.signMap_frame, smul_smul, smul_smul]
+      rw [hα, Matrix.toLin'_apply', Matrix.mulVecLin_apply, h1, map_smul, hF.signMap_frame, smul_smul, smul_smul]
       congr 1
       simp only [signTriple, sh, Matrix.cons_val_two, Matrix.cons_val_one, Matrix.cons_val_zero,
         Matrix.tail_cons, Matrix.head_cons, Units.val_mul, Int.cast_mul]
       have := hu (st 0)
       linear_combination (-(l₁ * ((st 1 : ℤ) : K))) * this
     · change signTriple st 2 • α (F 2) = signMap h F (signTriple (sh st)) (α (F 2))
-      rw [hα, Matrix.toLin'_apply, h2, map_smul, hF.signMap_frame, smul_smul, smul_smul]
+      rw [hα, Matrix.toLin'_apply', Matrix.mulVecLin_apply, h2, map_smul, hF.signMap_frame, smul_smul, smul_smul]
       congr 1
       simp [signTriple, sh, Units.val_mul, Int.cast_mul, mul_comm]
   have hconj : ∀ st : Fin 2 → ℤˣ, uConjAut h (by norm_num) A (hF.frameHom st) =
@@ -274,7 +274,7 @@ theorem hhObs_of_frame (hp2 : p ≠ 2) {F : Fin 3 → Fin 3 → K} (hF : OFrame 
     have hm : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * hF.signMat st =
         hF.signMat (sh st) * ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
       have e := congrArg LinearMap.toMatrix' (hshift st)
-      rwa [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, hα, LinearMap.toMatrix'_toLin',
+      rwa [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp, hα, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin,
         ← OFrame.signMat, ← OFrame.signMat] at e
     rw [hm, Matrix.mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.mul_one]
   refine ⟨Nat.prime_two, by norm_num, hF.frameHom.range, ?_, ?_, ?_, ?_⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Item108
 public import CFSG.RankThree.PartTwo.Sec11.Final
 public import CFSG.RankThree.PartTwo.KFacts.K73Lines
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -99,7 +101,7 @@ theorem Sec11Data.htrans_of_mem_normalizer {A : Subgroup G} {c : G} {L : Subgrou
     calc g⁻¹ * d ^ m * g = g⁻¹ * (g * d ^ m * g⁻¹) * g := by rw [hgdm]
       _ = d ^ m := by group
   have hgc : g * c * g⁻¹ ∉ Subgroup.zpowers c := fun hmem =>
-    h.g_not_mem (Sec10.mem_normalizer_zpowers_of_conj_mem hmem)
+    h.g_not_mem (mem_normalizer_zpowers hmem)
   have hcd' : ∀ m : ℕ, c ≠ d ^ m := by
     intro m hm
     apply hgc
@@ -145,7 +147,7 @@ theorem Sec11Data.htrans_of_mem_normalizer {A : Subgroup G} {c : G} {L : Subgrou
     interval_cases j
     · exact absurd rfl hj0
     · rw [pow_one]
-    · exact KFacts.zpowers_sq_eq hd3
+    · exact zpowers_sq_eq hd3
   have hcl : Subgroup.closure ({c, d ^ j} : Set G) = Subgroup.closure {c, d} := by
     have hdj : d ^ j ∈ Subgroup.closure ({c, d} : Set G) :=
       Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) j

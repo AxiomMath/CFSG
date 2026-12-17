@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBJ2Cert
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma42C
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.Census.J2H.Facts
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -15,7 +22,7 @@ theorem map_conj_centralizerIn {M : Type*} [Group M] (H : Subgroup M) {g : M} (h
     (x : M) :
     (centralizerIn H x).map (MulAut.conj g).toMonoidHom = centralizerIn H (g * x * g⁻¹) := by
   rw [centralizerIn, centralizerIn, Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-    map_conj_centralizer]
+    map_conj_cen]
   congr 1
   apply le_antisymm
   · rintro _ ⟨y, hy, rfl⟩
@@ -24,13 +31,6 @@ theorem map_conj_centralizerIn {M : Type*} [Group M] (H : Subgroup M) {g : M} (h
     refine ⟨g⁻¹ * y * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hy) hg, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-
-theorem orderOf_conj' {M : Type*} [Group M] (c x : M) : orderOf (c * x * c⁻¹) = orderOf x :=
-  MulEquiv.orderOf_eq (MulAut.conj c) x
-
-theorem card_centralizerIn_conj {M : Type*} [Group M] (H : Subgroup M) {g : M} (hg : g ∈ H)
-    (x : M) : Nat.card (centralizerIn H (g * x * g⁻¹)) = Nat.card (centralizerIn H x) := by
-  rw [← map_conj_centralizerIn H hg x, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem card_centralizer_R (r : R) :
     Nat.card (centralizer ({r} : Set R)) =
@@ -49,22 +49,6 @@ theorem card_centralizer_R (r : R) :
 theorem index_innAut_P :
     (innAut P).index = 2 :=
   index_inner_P
-
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card (centralizer ({e a} : Set B)) = Nat.card (centralizer ({a} : Set A)) := by
-  have h : (centralizer ({a} : Set A)).map e.toMonoidHom = centralizer ({e a} : Set B) := by
-    ext b
-    constructor
-    · rintro ⟨a', ha', rfl⟩
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at ha'
-      rw [mem_centralizer_singleton_iff]
-      simpa using ha'.map e
-    · intro hb
-      refine ⟨e.symm b, ?_, by simp⟩
-      rw [mem_centralizer_singleton_iff] at hb
-      rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      simpa using hb.map e.symm
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 theorem rAutEquiv_of_mem (p : P) :
     rAutEquiv ⟨p, P_le_R p.2⟩ = MulAut.conj p := by
@@ -87,17 +71,17 @@ theorem card_centralizer_outer
     rw [← hrα, hr_eq, rAutEquiv_of_mem]
     exact ⟨_, rfl⟩
   obtain ⟨c, hc, hrc⟩ := outer_classes.1 r ((mem_P_or_coset r.2).resolve_left hrP) hr2
-  rw [← hrα, card_centralizer_mulEquiv, card_centralizer_R, hrc,
-    card_centralizerIn_conj R (P_le_R hc), centralizerIn_R_permU.2.1]
+  rw [← hrα, card_centralizer_equiv, card_centralizer_R, hrc,
+    Quasithin.AppendixH.H14.card_centralizerIn_conj R (P_le_R hc), centralizerIn_R_permU.2.1]
 
 theorem not_seven_dvd_centralizer_conj
     {x : P} (h2 : orderOf x = 2) :
     ¬ 7 ∣ Nat.card (centralizer ({MulAut.conj x} : Set (MulAut P))) := by
-  rw [← rAutEquiv_of_mem, card_centralizer_mulEquiv, card_centralizer_R]
+  rw [← rAutEquiv_of_mem, card_centralizer_equiv, card_centralizer_R]
   have h2' : orderOf (x : Equiv.Perm (Fin 315)) = 2 := by rw [Subgroup.orderOf_coe, h2]
   obtain ⟨r, hr, c, hc, hxc⟩ := inner_classes.1 x x.2 h2'
   change ¬ 7 ∣ Nat.card (centralizerIn R (x : Equiv.Perm (Fin 315)))
-  rw [hxc, card_centralizerIn_conj R (P_le_R hc)]
+  rw [hxc, Quasithin.AppendixH.H14.card_centralizerIn_conj R (P_le_R hc)]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
   · rw [centralizerIn_R_permA.2.1]
@@ -105,16 +89,11 @@ theorem not_seven_dvd_centralizer_conj
   · rw [centralizerIn_R_permTwoA.2.1]
     norm_num
 
-theorem map_conj_closure_pair {M : Type*} [Group M] (c x y : M) :
-    (closure {x, y}).map (MulAut.conj c).toMonoidHom = closure {c * x * c⁻¹, c * y * c⁻¹} := by
-  rw [MonoidHom.map_closure, Set.image_pair]
-  rfl
-
 theorem exists_perfect_conj
     {c : Equiv.Perm (Fin 315)} (hc : c ∈ P) :
     ∃ G : Subgroup (Equiv.Perm (Fin 315)), G ≤ centralizerIn P (c * permA * c⁻¹) ∧
       Nat.card G = 60 ∧ ⁅G, G⁆ = G := by
-  obtain ⟨G, hG, hG60, hGp⟩ := exists_perfect_sixty
+  obtain ⟨G, hG, hG60, hGp⟩ := CertificateChecks.KernelJ2H.a5_facts
   refine ⟨G.map (MulAut.conj c).toMonoidHom, ?_, ?_, ?_⟩
   · rw [← map_conj_centralizerIn P hc]
     exact map_mono hG
@@ -142,10 +121,10 @@ theorem sylow_centralizer_facts
       ∃ o₁ o₂ : Equiv.Perm (Fin 315), o₁ ∈ centralizerIn P ζ ∧ o₂ ∈ centralizerIn P ζ ∧
         Odd (orderOf o₁) ∧ Odd (orderOf o₂) ∧ closure {o₁, o₂} = centralizerIn P ζ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S₀, hS₀, hS₀c, hz₀, hcard⟩ := exists_s0
+  obtain ⟨S₀, hS₀, hS₀c, hz₀, hcard⟩ := CertificateChecks.KernelJ2H.s0_facts
   have hfact : (Nat.card P).factorization 2 = 7 := by
     rw [card_P, show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hsyl₀ : IsSylowOf 2 S₀ P := isSylowOf_of_card
@@ -202,20 +181,20 @@ theorem sylow_centralizer_facts
       calc r = c * r' * c⁻¹ := by rw [hr']; group
         _ = 1 := by rw [h1]; group
     · right
-      have heq := eq_of_card_eq_two hcard (hmem r' hr'R hr'c)
+      have heq := LieType.Multipliers.L34Upper.eq_of_card_two hcard (hmem r' hr'R hr'c)
         (hmem permTwoA (P_le_R permTwoA_mem) hz₀c) h1 hz1
       calc r = c * r' * c⁻¹ := by rw [hr']; group
         _ = c * permTwoA * c⁻¹ := by rw [heq]
-  · obtain ⟨o₁, o₂, h1, h2, o1, o2, hcl⟩ := exists_odd_gens_c2A
+  · obtain ⟨o₁, o₂, h1, h2, o1, o2, hcl⟩ := CertificateChecks.KernelJ2H.odd_gens
     have hmap := map_conj_centralizerIn P hc permTwoA
     refine ⟨c * o₁ * c⁻¹, c * o₂ * c⁻¹, ?_, ?_, ?_, ?_, ?_⟩
     · rw [← hmap]
       exact ⟨o₁, h1, rfl⟩
     · rw [← hmap]
       exact ⟨o₂, h2, rfl⟩
-    · rw [orderOf_conj', o1]
+    · rw [Monster.GMS.orderOf_conj_aux, o1]
       decide
-    · rw [orderOf_conj', o2]
+    · rw [Monster.GMS.orderOf_conj_aux, o2]
       decide
     · rw [← map_conj_closure_pair, hcl, hmap]
 

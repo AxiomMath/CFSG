@@ -20,8 +20,8 @@ theorem reach_conjugatesOf [IsSimpleGroup G]
     {d e : G} (hd : IsConj S.z d) (he : IsConj S.z e) (h4 : orderOf (d * e) = 4)
     {t : G} (ht : IsConj S.z t) : Reach (conjugatesOf S.z) S.z t := by
   by_contra hnt
-  have hd2 := SmithQ.mul_self_eq_one_of_isConj S hd
-  have he2 := SmithQ.mul_self_eq_one_of_isConj S he
+  have hd2 := Setting.mul_self_of_isConj S hd
+  have he2 := Setting.mul_self_of_isConj S he
   have hnonab : ∃ a b : G, a * b ≠ b * a := by
     refine ⟨d, e, fun hc => ?_⟩
     have h1 : (d * e) ^ 2 = 1 := by

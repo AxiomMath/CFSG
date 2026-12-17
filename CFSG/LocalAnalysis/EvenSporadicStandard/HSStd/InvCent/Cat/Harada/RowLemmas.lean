@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.OneStep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.TwoStep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HL34Action
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +45,7 @@ theorem sq_mem_centralizerDerived (htop : centralizer ({t} : Set G) ≠ ⊤) {c 
   obtain ⟨e⟩ := h.hJ
   rw [h.centralizerDerived_eq htop, commutator_eq_map_alt J e]
   rw [h.hC] at hc
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute h.hcomm).1 hc
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm h.hcomm).1 hc
   have hab : a * b = b * a := h.hcomm a ha b hb
   have haa := h.mul_self_of_mem_fourGroup ha
   have hsq : a * b * (a * b) = b * b := by

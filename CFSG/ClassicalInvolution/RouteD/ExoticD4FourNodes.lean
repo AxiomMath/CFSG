@@ -72,13 +72,6 @@ section Spin
 
 variable {F : Type} [Field F] [Finite F]
 
-omit [Finite F] in
-theorem diagSL2_neg_one : diagSL2 (-1 : Fˣ) = (-1 : SL(2, F)) := by
-  apply Subtype.ext
-  rw [coe_diagSL2, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 @[expose] noncomputable def cNode (F : Type) [Field F] (k : Fin 4) : spinGroup (quadPlus 4 F) :=
   rankOneD F (by norm_num : 3 ≤ 4) k (-1)
 
@@ -92,7 +85,7 @@ theorem spinAction_cNode (k : Fin 4) :
 omit [Finite F] in
 theorem cNode_eq_torusD (k : Fin 4) :
     cNode F k = torusD F (by norm_num : 3 ≤ 4) k (-1) := by
-  rw [torusD_apply, cNode, diagSL2_neg_one]
+  rw [torusD_apply, cNode, G2D4Models.Twin.diagSL2_neg_one_eq]
 
 omit [Finite F] in
 theorem commute_cNode (j k : Fin 4) : cNode F j * cNode F k = cNode F k * cNode F j := by
@@ -258,7 +251,7 @@ theorem exists_node_members (S : RouteDSetup p f K z)
         group
       rw [h2] at h1
       exact mul_eq_one_iff_eq_inv.mpr h1
-    have hA1 := eq_one_of_mem_oddCore_of_sq hO hAA
+    have hA1 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hO hAA
     have hcomm' : Zj * Zk = Zk * Zj := by
       have h3 : (Zj * Zk) * (Zj * Zk) = 1 := by
         have h4 := hA1

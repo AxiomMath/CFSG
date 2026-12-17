@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zQCent
 public import CFSG.Quasithin.EmptyFaithful.S146zHOfour
 public import CFSG.Quasithin.EmptyFaithful.S146zISw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -130,8 +131,8 @@ theorem IsDecP.card_Wsub₂ (S : Setting146 G T M) {PQ : Subgroup G}
     S.conjClosure_le_normalizer_Z hH
   have hi₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₁.trans h.le)
   have hi₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₂.trans h.le)
-  rw [card_Wsub h91 hi₁, card_tildeOf_eq_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ)] at hcard
-  rw [card_Wsub h91 hi₂, card_tildeOf_eq_relIndex (Z_le_uHi T M H H₂) (hi₂.trans hUZ),
+  rw [card_Wsub h91 hi₁, S146zU.UF3.card_tildeOf_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ)] at hcard
+  rw [card_Wsub h91 hi₂, S146zU.UF3.card_tildeOf_relIndex (Z_le_uHi T M H H₂) (hi₂.trans hUZ),
     ← h.relIndex_uHi_eq S hred]
   exact hcard
 
@@ -148,7 +149,7 @@ theorem IsDecP.cent_H₂_U₁ (S : Setting146 G T M) {PQ : Subgroup G}
   have hHZ := q_H_cent_Z h91
   refine qcent_of_trans (P := H₂) (R := H₁) (N := uHi T M H H₁)
     (Zs := quasithinOmegaOneCenter T) (Qs := pCoreOf 2 H)
-    (fun a ha a' ha' => isElemAbelian_comm hUab (hi₁ ha) (hi₁ ha'))
+    (fun a ha a' ha' => StandardType.a8nr_comm_of_mem hUab (hi₁ ha) (hi₁ ha'))
     (Z_le_uHi T M H H₁)
     (fun x hx z hz => hHZ x (h.le (h.le₂ hx)) z hz)
     (fun x hx z hz => hHZ x (h.le (h.le₁ hx)) z hz)
@@ -208,7 +209,7 @@ theorem IsDecP.exists_refl_fixing_sq (S : Setting146 G T M) {PQ : Subgroup G}
     have := congrArg (fun f : MulAut (UMod h91) => f v) hρbb
     simpa only [MulAut.mul_apply, MulAut.one_apply] using this
   have hinvb : conjSub (b : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ b.2))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ b.2))
   have hexb : ∀ v ∈ Wsub h91 (uHi T M H H₁), rhoH h91 ⟨(b : G), hbH⟩ v ∈ Wsub h91 (uHi T M H H₁) :=
     fun v hv => rhoH_mem_Wsub h91 ⟨(b : G), hbH⟩ hi₁ hinvb hv
   have hmv : ∃ u ∈ Wsub h91 (uHi T M H H₁), rhoH h91 ⟨(b : G), hbH⟩ u ≠ u := by
@@ -228,7 +229,7 @@ theorem IsDecP.exists_refl_fixing_sq (S : Setting146 G T M) {PQ : Subgroup G}
   obtain ⟨c, hcH₁, hcw⟩ := h.exists_rot_of_card_four S hred h91 hcard hw₀ hw₀1 hζ hζ1
   have hcH : (c : G) ∈ H := c.2
   have hcinv : conjSub (c : G) (uHi T M H H₁) = uHi T M H H₁ :=
-    conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₁ S hred (h.le₁ hcH₁))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₁ S hred (h.le₁ hcH₁))
   have hexc : ∀ v ∈ Wsub h91 (uHi T M H H₁), rhoH h91 c v ∈ Wsub h91 (uHi T M H H₁) :=
     fun v hv => rhoH_mem_Wsub h91 c hi₁ hcinv hv
   refine ⟨c * ⟨(b : G), hbH⟩ * c⁻¹, ?_, ?_, ?_, ?_⟩

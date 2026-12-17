@@ -97,29 +97,6 @@ theorem c8_exists_Y (D : Data G) (h127 : R127 D) (h119 : F11.R119 D) (h1217 : R1
     exact h2.trans hM
   exact ⟨Y, hY_le, hY.2.2.2.1, hY.2.1, hY.2.2.1, hY.2.2.2.2.1, hbarY⟩
 
-theorem c8_exists_hom_barSub {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
-    (hM : D.M ≤ stabTil V₀ V) {X : Subgroup G} (hXM : X ≤ D.M) :
-    ∃ φ : ↥X →* ↥(barSub V₀ V hV X), Function.Surjective φ ∧
-      φ.ker = (X ⊓ F11.CTilde D.M V₀ V).subgroupOf X := by
-  have hXs : X ≤ stabTil V₀ V := hXM.trans hM
-  let ψ : ↥X →* ↥(stabTil V₀ V) := Subgroup.inclusion hXs
-  let φ : ↥X →* ↥(barSub V₀ V hV X) :=
-    MonoidHom.codRestrict ((actTil V₀ V hV).comp ψ) (barSub V₀ V hV X)
-      (fun g => (mem_barSub V₀ V hV X _).2 ⟨ψ g, g.2, rfl⟩)
-  refine ⟨φ, ?_, ?_⟩
-  · rintro ⟨_, hφ⟩
-    obtain ⟨g, hg, rfl⟩ := (mem_barSub V₀ V hV X _).1 hφ
-    exact ⟨⟨(g : G), hg⟩, rfl⟩
-  · ext g
-    have hMn : D.M ≤ normalizer (V : Set G) := hM.trans (stabTil_le_normalizer V₀ V)
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_cTilde_iff hV hMn]
-    have hgX : (g : G) ∈ X := g.2
-    constructor
-    · intro h1
-      exact ⟨hgX, hXM hgX, hXs hgX, congrArg Subtype.val h1⟩
-    · rintro ⟨-, -, h, h1⟩
-      exact Subtype.ext h1
-
 theorem c8_pCore_le_of_simple_quot {Q S : Type} [Group Q] [Finite Q] [Group S] [IsSimpleGroup S]
     (hS2 : ¬ IsPGroup 2 S) (N : Subgroup Q) [N.Normal] (e : Q ⧸ N ≃* S) :
     CFSG.pCore 2 Q ≤ N := by

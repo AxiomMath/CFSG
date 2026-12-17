@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rh
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Borel
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_3
 
 public section
 

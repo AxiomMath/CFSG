@@ -119,7 +119,7 @@ theorem sum_character_eq_card_mul {N : Type} [Group N] [Fintype N]
   obtain ⟨p0, hp0⟩ := finiteIrreducibleCharacterBasis_contains_irreducible b
     (principalFiniteComplexRepresentation N) (principalFiniteComplexRepresentation_isIrreducible _)
   rw [principalFiniteComplexRepresentation_character] at hp0
-  obtain ⟨m, hm⟩ := characterPairing_basis_natural b τ p0
+  obtain ⟨m, hm⟩ := CyclicInversion.character_pairing_nat b τ p0
   refine ⟨m, ?_⟩
   unfold characterPairing at hm
   rw [hp0] at hm

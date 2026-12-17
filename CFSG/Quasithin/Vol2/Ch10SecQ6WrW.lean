@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrCl
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,23 +17,11 @@ variable {W : Type*} [CommGroup W] (ρ : SymFiveWrTwo →* MulAut W)
 @[expose] noncomputable def Phi (c : W) (p : PMod) : W :=
   ∏ z : Fin 5 × Fin 5, (ρ (rep z) c) ^ (p z.1 z.2).val
 
-theorem pow_val_add {w : W} (hw : w ^ 2 = 1) (a b : ZMod 2) :
-    w ^ (a + b).val = w ^ a.val * w ^ b.val := by
-  fin_cases a <;> fin_cases b
-  · change w ^ 0 = w ^ 0 * w ^ 0
-    simp
-  · change w ^ 1 = w ^ 0 * w ^ 1
-    simp
-  · change w ^ 1 = w ^ 1 * w ^ 0
-    simp
-  · change w ^ 0 = w ^ 1 * w ^ 1
-    rw [pow_zero, ← pow_add, hw]
-
 theorem Phi_add (hW : ∀ w : W, w ^ 2 = 1) (c : W) (p p' : PMod) :
     Phi ρ c (p + p') = Phi ρ c p * Phi ρ c p' := by
   unfold Phi
   rw [← Finset.prod_mul_distrib]
-  exact Finset.prod_congr rfl fun z _ => pow_val_add (hW _) _ _
+  exact Finset.prod_congr rfl fun z _ => C48Pf.FMod.pow_val_add (hW _) _ _
 
 theorem Phi_zero (c : W) : Phi ρ c 0 = 1 := by
   unfold Phi
@@ -75,7 +65,7 @@ theorem Phi_inj (hW : ∀ w : W, w ^ 2 = 1) {c : W} (hc : c ∈ fixV (Y0.map ρ)
         calc Phi ρ c (-a) = Phi ρ c a := by
               congr 1
               funext i j
-              exact zmod_two_neg (a i j)
+              exact neg_zmod2 (a i j)
           _ = 1 := ha.2⟩ }
   have hKbot : K = ⊥ := by
     by_contra hK

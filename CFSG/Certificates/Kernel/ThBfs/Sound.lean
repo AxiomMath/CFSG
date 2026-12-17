@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.ThBfs.Defs
 public import CFSG.Sporadic.Schreier.LyBFS
 import CFSG.Certificates.Kernel.Misc.PermClosSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -20,24 +22,24 @@ theorem bfsAt_spec {A : ℕ → ℕ → ℕ} {B nG n : ℕ} {R C S : ℕ → ℕ
       (0 < i → discAt R i < nG * i ∧ C (discAt R i) = i ∧
         (i + 1 < n → discAt R i < discAt R (i + 1))) := by
   unfold bfsAt at h
-  rw [letB_eq, letB_eq] at h
+  rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2, h3, h4⟩ := (andB_iff.1 h).imp_right fun h =>
     (andB_iff.1 h).imp_right fun h => andB_iff.1 h
-  refine ⟨blt_iff.1 h1, h2, fun k hk => ?_, fun hi => ?_⟩
+  refine ⟨blt_eq_true.1 h1, h2, fun k hk => ?_, fun hi => ?_⟩
   · have hk' := (allN_iff _ _).1 h3 k hk
     unfold imgAt at hk'
-    rw [letB_eq, letB_eq] at hk'
+    rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at hk'
     obtain ⟨a, hk'⟩ := andB_iff.1 hk'
     obtain ⟨b, c⟩ := andB_iff.1 hk'
-    refine ⟨blt_iff.1 a, beq_iff.1 b, ?_⟩
+    refine ⟨blt_eq_true.1 a, beq_eq_true.1 b, ?_⟩
     rcases orB_iff.1 c with c | c
-    · exact Or.inl (beq_iff.1 c)
+    · exact Or.inl (beq_eq_true.1 c)
     · exact Or.inr (Nat.le_of_ble_eq_true c)
   · unfold treeK at h4
-    have h5 := impB_iff.1 h4 (blt_iff.2 hi)
+    have h5 := impB_iff.1 h4 (blt_eq_true.2 hi)
     obtain ⟨a, h5⟩ := andB_iff.1 h5
     obtain ⟨b, c⟩ := andB_iff.1 h5
-    exact ⟨blt_iff.1 a, beq_iff.1 b, fun hn => blt_iff.1 (impB_iff.1 c (blt_iff.2 hn))⟩
+    exact ⟨blt_eq_true.1 a, beq_eq_true.1 b, fun hn => blt_eq_true.1 (impB_iff.1 c (blt_eq_true.2 hn))⟩
 
 theorem bfsAt_sound {M : Type*} [DecidableEq M] (gs : List (M → M)) (dec : ℕ → M)
     {A : ℕ → ℕ → ℕ} {B : ℕ}

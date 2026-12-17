@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C626Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C626Gen
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C636a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6L34C626
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC6
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data)
-open CFSG.LocalAnalysis.UniquenessCase.UC6.Mz614 (centralizer_singleton_le_normalizer_zpowers ne_bot_of_one_le_pRank_uc6)
+open CFSG.LocalAnalysis.UniquenessCase.UC6.Mz614 (ne_bot_of_one_le_pRank_uc6)
 
 namespace Mz614
 
@@ -109,9 +110,9 @@ theorem OL_le_gammaL_EL (h620 : m.C620) : m.OL ≤ gammaL m.L m.r m.EL := by
   have hzp : zpowers a ≤ m.EL := Subgroup.zpowers_le.2 haE
   have hzne : zpowers a ≠ ⊥ := fun h => ha1 (Subgroup.zpowers_eq_bot.1 h)
   have hxN : x ∈ normalizer ((zpowers a : Subgroup G) : Set G) :=
-    centralizer_singleton_le_normalizer_zpowers a hx.2
+    ggCentralizer_le_normalizer_zpowers a hx.2
   have hpr : 1 ≤ CFSG.Open.pRank m.r (zpowers a) :=
-    one_le_pRank_of_ne_bot m.hr ((IsElemAbelian.isPGroup m.isElemAbelian_EL').to_le hzp) hzne
+    RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr ((IsElemAbelian.isPGroup m.isElemAbelian_EL').to_le hzp) hzne
   exact Subgroup.mem_iSup_of_mem (zpowers a) (Subgroup.mem_iSup_of_mem hzp
     (Subgroup.mem_iSup_of_mem hpr
       (show x ∈ m.L ⊓ normalizer ((zpowers a : Subgroup G) : Set G) from ⟨m.OL_le_L hx.1, hxN⟩)))
@@ -156,7 +157,7 @@ theorem c626genEL_of_l34
     have h1 : y = 1 := Subgroup.zpowers_eq_bot.1 h
     rw [h1, orderOf_one] at hyo
     exact hpp.one_lt.ne hyo
-  have hpr : 1 ≤ CFSG.Open.pRank p Q := one_le_pRank_of_ne_bot hpp hQp hQne
+  have hpr : 1 ≤ CFSG.Open.pRank p Q := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hpp hQp hQne
   have hWle : m.L ⊓ normalizer (Q : Set G) ≤ gammaL m.L p P := fun x hx =>
     Subgroup.mem_iSup_of_mem Q (Subgroup.mem_iSup_of_mem hQP (Subgroup.mem_iSup_of_mem hpr hx))
   set J : Subgroup G := gammaL m.L p P ⊔ gammaL m.L m.r m.EL with hJ
@@ -170,7 +171,7 @@ theorem c626genEL_of_l34
       have := Nat.one_lt_pow (two_ne_zero) m.hr.one_lt (n := 2)
       omega
     have hpr' : 1 ≤ CFSG.Open.pRank m.r m.EL :=
-      one_le_pRank_of_ne_bot m.hr (IsElemAbelian.isPGroup m.isElemAbelian_EL') hEne
+      RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr (IsElemAbelian.isPGroup m.isElemAbelian_EL') hEne
     exact Subgroup.mem_sup_right (Subgroup.mem_iSup_of_mem m.EL (Subgroup.mem_iSup_of_mem le_rfl
       (Subgroup.mem_iSup_of_mem hpr' hx)))
   set π : ↥m.L →* m.Lbar := QuotientGroup.mk' (CFSG.pPrimeCore m.r ↥m.L) with hπ
@@ -188,7 +189,7 @@ theorem c626genEL_of_l34
     have hfix' := (m.actLbar_fix_iff ⟨y, hyNL⟩ l₀).1 hfix
     obtain ⟨l, hlC, hll⟩ := m.exists_mem_centralizer_L_mod_OL hpO hyNL hQp l₀ hfix'
     have hlJ : (l : G) ∈ J :=
-      Subgroup.mem_sup_left (hWle ⟨l.2, centralizer_singleton_le_normalizer_zpowers y hlC⟩)
+      Subgroup.mem_sup_left (hWle ⟨l.2, ggCentralizer_le_normalizer_zpowers y hlC⟩)
     have h1 := hJbar_mem l hlJ
     have heq : π l = π l₀ := (m.mk_eq_iff l l₀).2 hll
     rwa [heq] at h1

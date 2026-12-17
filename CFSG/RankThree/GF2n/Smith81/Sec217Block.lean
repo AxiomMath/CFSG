@@ -80,7 +80,7 @@ theorem mem_commComponent_of_normalizer [Finite G] {z y z₀ : G} {S : Sylow 2 G
   have hWN : Subgroup.zpowers y ≤ Subgroup.normalizer (commComponent z) := by
     rw [Subgroup.zpowers_le]
     exact hyN
-  obtain ⟨c, hcN, hcW⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
+  obtain ⟨c, hcN, hcW⟩ := Asc75.exists_conj_le_sylow
     (Subgroup.normalizer (commComponent z)) S hSN (Subgroup.zpowers y) hWN hW
   have hcy : c * y * c⁻¹ ∈ (S : Subgroup G) :=
     hcW ⟨y, Subgroup.mem_zpowers y, rfl⟩
@@ -106,7 +106,7 @@ theorem exists_sylow_le_M_of_strothHyp (H : StrothHyp M Q Z) :
     ∃ (S : Sylow 2 G) (z₀ : G), z₀ ∈ Z ∧ z₀ ≠ 1 ∧ (S : Subgroup G) ≤ M ∧
       ∀ s ∈ (S : Subgroup G), s * z₀ = z₀ * s := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hQS⟩ := (isPGroup_Q' H).exists_le_sylow
+  obtain ⟨S, hQS⟩ := (Stroth80.isPGroup_Q H).exists_le_sylow
   have hZQ : Z ≤ Q := H.Z_normal.1
   have hZne : Z ≠ ⊥ := by
     intro h
@@ -119,7 +119,7 @@ theorem exists_sylow_le_M_of_strothHyp (H : StrothHyp M Q Z) :
     rw [hQS, le_bot_iff] at hZQ
     exact hZne hZQ
   obtain ⟨⟨z₀, hz₀⟩, hz₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_centralizer_ne_bot_of_isPGroup S.isPGroup hSne)
+    (CGT.Foote82.inf_centralizer_ne_bot S.isPGroup hSne)
   have hz₀S : ∀ s ∈ (S : Subgroup G), s * z₀ = z₀ * s := fun s hs =>
     Subgroup.mem_centralizer_iff.mp hz₀.2 s hs
   have hz₀Z : z₀ ∈ Z := by

@@ -64,7 +64,7 @@ theorem a9_fusion_std {P E : Subgroup (alternatingGroup (Fin 9))} (hP : Group.Is
         w * a9fT0 * w⁻¹ ∈ E ∧ w * a9fT0 * w⁻¹ ≠ 1 := by
   have hEA : E ≤ a9fAlt6 := hEP.trans (mem_a9Alt6_of_perfect hP hPc)
   obtain ⟨g, hgA, hEg⟩ := exists_conj_a9E0 hE9 hEA
-  have hgsupp : (g : Perm (Fin 9)).support ⊆ a9fS :=
+  have hgsupp : (g : Perm (Fin 9)).supportFinset ⊆ a9fS :=
     (alternatingGroup.mem_range_ofSubtype_iff a9fS g).mp hgA
   have key2 : ∀ x : Fin 9, x ∈ a9fS → (a9fT0 : Perm (Fin 9)) x = x := by decide
   have hdisj : Equiv.Perm.Disjoint (g : Perm (Fin 9)) (a9fT0 : Perm (Fin 9)) := by
@@ -73,7 +73,7 @@ theorem a9_fusion_std {P E : Subgroup (alternatingGroup (Fin 9))} (hP : Group.Is
     · exact Or.inr (key2 x hx)
     · refine Or.inl ?_
       by_contra hne
-      exact hx (hgsupp (Equiv.Perm.mem_support.mpr hne))
+      exact hx (hgsupp (Equiv.Perm.mem_supportFinset_iff.mpr hne))
   have hcomm : (g : Perm (Fin 9)) * (a9fT0 : Perm (Fin 9)) = (a9fT0 : Perm (Fin 9)) * g :=
     (Equiv.Perm.Disjoint.commute hdisj).eq
   have hgt : g * a9fT0 = a9fT0 * g := Subtype.ext (by simp only [Subgroup.coe_mul]; exact hcomm)

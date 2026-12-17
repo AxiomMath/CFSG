@@ -159,7 +159,7 @@ theorem fuse_mem_D {i : Y} (hi : i ∈ C.I) {J : Subgroup Y} (hJ : J ∈ twinSet
       rw [conjSub_pCoreOf, conjSub_rLayer_eq hΩ]
     rw [e]
     rintro _ ⟨x, hx, rfl⟩
-    exact C.P.conj_mem_D hi (ae6E_le_ae6D _ _ _ hx)
+    exact C.P.conj_mem_D hi (A6d.ae6E_le_ae6D _ _ _ hx)
   exact h3 h2
 
 end A6eCtx

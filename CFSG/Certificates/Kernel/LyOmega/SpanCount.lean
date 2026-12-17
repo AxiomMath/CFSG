@@ -9,6 +9,8 @@ import all CFSG.Certificates.Kernel.LyOmega.SoundMulCore
 import all CFSG.Certificates.Kernel.LyOmega.SoundB1
 import all CFSG.Certificates.Kernel.LyOmega.SoundC1
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem bMul7_last_sound {C : BConsts} (hC : bConstsOK C = true) {N Y : ℕ}
   beta_reduce at e
   rw [e, ← sum_fin]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have hk : (111 * i.val + k.val) % 111 < 7 := by rw [(dm_eq (by omega)).2]; exact k.isLt
+  have hk : (111 * i.val + k.val) % 111 < 7 := by rw [(Ord.dm_eq (by omega)).2]; exact k.isLt
   rw [ite_eq_left hk, ent_pk (by norm_num) (fun t ht => lt_of_lt_of_le (hy t ht) (by norm_num))
       (show 111 * i.val + (104 + k.val) < 111 * 7 by omega),
     ent_pk (by norm_num) (fun t ht => lt_of_lt_of_le (hn t ht) (by norm_num)) (idx k.isLt l.isLt),
@@ -48,20 +50,16 @@ theorem sCountRange_sound {C : SConsts} {KX CT : ℕ → ℕ} {n b₀ c : ℕ}
     ∀ j < c, sCountLeaf C KX n (b₀ + j) = getRec CT 64 (b₀ + j) := by
   intro j hj
   have := CFSG.KS.LyOm.SB1.allBelow_spec h (by
-    rw [CFSG.KS.LyOm.SB1.shr6']
+    rw [shiftRight_one_eq_six]
     change c ≤ 64 * (c / 64 + 1)
     omega) j hj
   exact Nat.eq_of_beq_eq_true this
 
-theorem sumBelow_eq (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i :=
-  CFSG.KS.LyOm.SC1.sumBelow_eq' m hi f hm
-
 theorem sCountSum_eq (CT : ℕ → ℕ) (nl : ℕ) :
     sCountSum CT nl = ∑ b ∈ Finset.range nl, getRec CT 64 b := by
   unfold sCountSum
-  rw [CFSG.KS.LyOm.SB1.shr6']
-  exact CFSG.KS.LyOm.SC1.sumBelow_eq' nl _ _ (by change nl ≤ 64 * (nl / 64 + 1); omega)
+  rw [shiftRight_one_eq_six]
+  exact KC.Co2HeavyK.sumBelow_eq_sum nl _ _ (by change nl ≤ 64 * (nl / 64 + 1); omega)
 
 end CFSG.KS.LyOm.SpanC
 

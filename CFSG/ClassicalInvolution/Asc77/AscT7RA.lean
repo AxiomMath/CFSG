@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7FC
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,13 +17,6 @@ section PureGroup
 namespace T7R
 
 variable {G : Type} [Group G]
-
-theorem commute_of_comm_eq_one {n x : G} (h : n * x * n⁻¹ * x⁻¹ = 1) : n * x = x * n := by
-  have h1 : n * x * n⁻¹ = x := by
-    have := congrArg (fun y => y * x) h
-    simpa [mul_assoc] using this
-  calc n * x = (n * x * n⁻¹) * n := by group
-    _ = x * n := by rw [h1]
 
 theorem comm_mul_of_commute {n a b : G}
     (h : a * (n * b * n⁻¹ * b⁻¹) = (n * b * n⁻¹ * b⁻¹) * a) :
@@ -49,13 +45,6 @@ theorem exists_fourGroup_of_pair {B : Subgroup G} {x y n : G} (hxB : x ∈ B) (h
       · exact Subgroup.mem_centralizer_singleton_iff.mpr hnx.symm
       · exact Subgroup.mem_centralizer_singleton_iff.mpr hny.symm
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hw)).symm
-
-theorem mul_ne_one_of_ne {x y : G} (hx : x * x = 1) (hxy : x ≠ y) : x * y ≠ 1 := by
-  intro h
-  apply hxy
-  have h1 : y = x⁻¹ := eq_inv_of_mul_eq_one_right h
-  rw [h1]
-  exact (inv_eq_of_mul_eq_one_right hx).symm
 
 theorem exists_fourGroup_fixed {a b c n ζ : G}
     (ha2 : a * a = 1) (hb2 : b * b = 1) (hc2 : c * c = 1)
@@ -92,8 +81,8 @@ theorem exists_fourGroup_fixed {a b c n ζ : G}
     · exact ha2
     · exact hb2
     · exact hc2
-  have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := T7A.commutes_closure hgen
-  have hsq : ∀ x ∈ B, x * x = 1 := T7A.sq_closure hgen2 hgen
+  have hcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hgen
+  have hsq : ∀ x ∈ B, x * x = 1 := sq_closure hgen2 hgen
   have hc1 : c ≠ 1 := fun h => hc (h ▸ Subgroup.one_mem _)
   have hca : c ≠ a := fun h => hc (h ▸ haS)
   have hcb : c ≠ b := fun h => hc (h ▸ hbS)
@@ -141,7 +130,7 @@ theorem exists_fourGroup_fixed {a b c n ζ : G}
       ∃ A : Subgroup G, A ≤ B ∧ IsElemAbelian2 A 2 ∧ ∀ w ∈ A, n * w = w * n := by
     intro x y hx hy hx1 hy1 hxy hnx hny
     exact exists_fourGroup_of_pair hx hy (hsq x hx) (hsq y hy) hx1 hy1 hxy (hcomm x hx y hy)
-      (commute_of_comm_eq_one hnx) (commute_of_comm_eq_one hny)
+      (OddStandard.Harada75.caseIa_comm_of_eq_one hnx) (OddStandard.Harada75.caseIa_comm_of_eq_one hny)
   rcases hna with ha | ha <;> rcases hnb with hb | hb <;> rcases hnc with hc' | hc'
   · exact hfin a b haB hbB ha1 hb1 hab' ha hb
   · exact hfin a b haB hbB ha1 hb1 hab' ha hb

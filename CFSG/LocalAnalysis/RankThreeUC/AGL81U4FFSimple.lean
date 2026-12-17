@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,12 +53,6 @@ theorem isSimpleGroup_twistedA3 (q : TauCeti.PrimePower)
   (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ _ _ _
     (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 q hv (MulEquiv.refl _))).2
 
-theorem exists_noncomm_of_isPerfect (G : Type) [Group G] [Nontrivial G] [Group.IsPerfect G] :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isMulCommutative G ⟨⟨fun a b => h a b⟩⟩
-
 theorem isPerfect_twistedA3 (q : TauCeti.PrimePower) (hq : q.p = 2)
     (hv : (TauCeti.LieTypeIndex.twistedA 3 q).Valid) :
     Group.IsPerfect (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 3 q, hv⟩) := by
@@ -85,7 +80,7 @@ theorem u4Group_nonabelian : ∃ a b : (TauCeti.CFSGIndex.lie d).Group, a * b �
   subst hd'
   have := isSimpleGroup_twistedA3 q hv
   have := isPerfect_twistedA3 q hq hv
-  exact exists_noncomm_of_isPerfect (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 3 q, hv⟩)
+  exact noncomm_of_perfect_nontrivial (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 3 q, hv⟩)
 
 end Main
 

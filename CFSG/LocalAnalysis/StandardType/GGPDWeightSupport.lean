@@ -51,7 +51,7 @@ theorem ggPD_weight_support {K : Type} [Field K] {d : ℕ} {ζ : K} (hζ : IsPri
           exact hψ v
         rw [hTw, map_smul]
         ext j
-        rw [Finsupp.smul_apply, smul_eq_mul]
+        rw [smul_apply, smul_eq_mul]
       have hdiag : LinearMap.toMatrix b b
           (Matrix.mulVecLin ((ρ v) : Matrix (Fin d) (Fin d) K)) =
           Matrix.diagonal (fun j => ggPDChar ζ (u j ⬝ᵥ Multiplicative.toAdd v)) := by
@@ -84,10 +84,10 @@ theorem ggPD_weight_support {K : Type} [Field K] {d : ℕ} {ζ : K} (hζ : IsPri
     have hfix : ∀ v : Multiplicative (Fin 4 → ZMod 3), ρ v = 1 := by
       intro v
       apply Units.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply b.ext
       intro j
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hb v j, hall j]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hb v j, hall j]
       simp [Units.val_one, Matrix.one_mulVec, ggPDChar]
     have hcontr : Multiplicative.ofAdd
         (Pi.single (0 : Fin 4) (1 : ZMod 3) : Fin 4 → ZMod 3) = 1 := by

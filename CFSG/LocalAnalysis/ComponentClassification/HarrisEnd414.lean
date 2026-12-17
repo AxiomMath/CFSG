@@ -11,23 +11,6 @@ open CFSG Subgroup HarrisEnd Standing.Setup42
 
 namespace HarrisEnd
 
-theorem map_subtype_normal_of_characteristic {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
-    (K : Subgroup N) [hK : K.Characteristic] : (K.map N.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨k, hk, rfl⟩ := hx
-  have hfix := hK.fixed (MulAut.conjNormal (H := N) g⁻¹)
-  have hk' : MulAut.conjNormal (H := N) g k ∈ K := by
-    have he : (MulAut.conjNormal (H := N) g⁻¹).toMonoidHom (MulAut.conjNormal (H := N) g k) =
-        k := by
-      ext
-      simp
-    have h1 : (MulAut.conjNormal (H := N) g k) ∈
-        K.comap (MulAut.conjNormal (H := N) g⁻¹).toMonoidHom := by
-      rw [mem_comap, he]
-      exact hk
-    rwa [hfix] at h1
-  exact ⟨_, hk', by simp [MulAut.conjNormal_apply]⟩
-
 theorem isMType_of_surjective {A B : Type} [Group A] [Group B] [Finite A] [Finite B] {p : ℕ}
     (f : A →* B) (hf : Function.Surjective f) (hker : ¬ 2 ∣ Nat.card f.ker)
     (hA : Group.IsPerfect A) (hB : IsMType p B) : IsMType p A := by
@@ -54,17 +37,17 @@ theorem isMType_of_surjective {A B : Type} [Group A] [Group B] [Finite A] [Finit
     Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hker)
   have hfact : (Nat.card (Open.fusionZStar A)).factorization 2 =
       (Nat.card (Open.fusionZStar B)).factorization 2 := by
-    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
-  refine ⟨⟨hA, HarrisEnd.isQuasisimple_of_mulEquiv eO.symm hBq⟩,
-    ⟨tag, n, k, GSThmB.OddQuot.lieModel_of_equiv eZ.symm hL⟩, ?_, fun n k => ⟨fun h => ?_,
+  refine ⟨⟨hA, LocalCores.isQuasisimple_of_mulEquiv eO.symm hBq⟩,
+    ⟨tag, n, k, Blueprint.LieModel.of_mulEquiv eZ.symm hL⟩, ?_, fun n k => ⟨fun h => ?_,
       fun h => ?_⟩⟩
   · rw [hcard]
     exact Nat.even_mul.mpr (Or.inr hev)
   · rw [hfact]
-    exact (hcond n k).1 (GSThmB.OddQuot.lieModel_of_equiv eZ h)
+    exact (hcond n k).1 (Blueprint.LieModel.of_mulEquiv eZ h)
   · rw [hfact]
-    exact (hcond n k).2 (GSThmB.OddQuot.lieModel_of_equiv eZ h)
+    exact (hcond n k).2 (Blueprint.LieModel.of_mulEquiv eZ h)
 
 end HarrisEnd
 
@@ -73,19 +56,12 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S
 
 namespace Setting46e
 
-theorem pPrimeCore_MBar_eq_bot (β : X) : pPrimeCore 2 (MBar β) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := (prime_complement_kernel_core_preimage
-    (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({β} : Set X))))
-    (QuotientGroup.mk'_surjective _) GSThmB.OddQuot.not_two_dvd_card_ker).2
-  rw [← h, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-
 theorem pPrimeCore_layer_eq_bot (β : X) : pPrimeCore 2 ↥(layer (MBar β)) = ⊥ := by
-  have hn := HarrisEnd.map_subtype_normal_of_characteristic (N := layer (MBar β))
+  have hn := normal_map_of_characteristic (N := layer (MBar β))
     (pPrimeCore 2 ↥(layer (MBar β)))
   have hle : (pPrimeCore 2 ↥(layer (MBar β))).map (layer (MBar β)).subtype ≤
       pPrimeCore 2 (MBar β) := by
-    refine le_pPrimeCore_of_normal_coprime hn ?_
+    refine LocalAnalysis.ComponentInitial.le_pPrimeCore hn ?_
     rw [card_map_of_injective (layer (MBar β)).subtype_injective]
     exact pPrimeCore_coprime_card
   rw [pPrimeCore_MBar_eq_bot, le_bot_iff, map_eq_bot_iff_of_injective _
@@ -138,7 +114,7 @@ theorem beta_mem_of_mem_map {β : X} (hβ2 : β ^ 2 = 1) {J : Subgroup ↥(centr
     have hdvd : orderOf (⟨_, ho⟩ : pPrimeCore 2 ↥M) ∣ Nat.card (pPrimeCore 2 ↥M) :=
       orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at hdvd
-    exact Odd.of_dvd_nat (GSThmB.OddQuot.odd_card_pPrimeCore) hdvd
+    exact Odd.of_dvd_nat (Burgoyne.C.odd_card_pPrimeCore) hdvd
   have hbc : ∀ m : ↥M, b * m = m * b := fun m =>
     Subtype.ext (mem_centralizer_singleton_iff.mp m.2).symm
   have hb2 : b ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hβ2, Subgroup.coe_one])
@@ -292,7 +268,7 @@ theorem cases_of_isQuasisimple [IsSimpleGroup X] (hin : Harris36NonsimpleInput)
       eZ.trans (QuotientGroup.quotientMulEquivOfEq (fusionZStar_layer_eq_center β))
     have h2q : IsTwoQuasisimple ↥J :=
       ⟨ClassicalInvolution.LBalanceProof.isPerfect_of_isPComponent hJ,
-        HarrisEnd.isQuasisimple_of_mulEquiv eO'.symm hq⟩
+        LocalCores.isQuasisimple_of_mulEquiv eO'.symm hq⟩
     exact h47 J hJ k hk ⟨h2q, ↥E ⧸ center ↥E, inferInstance, hk', ⟨eZ'⟩⟩
 
 end Setting46e

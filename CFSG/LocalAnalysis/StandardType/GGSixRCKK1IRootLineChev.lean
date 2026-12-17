@@ -234,29 +234,6 @@ private def rckRLt1_toStdLin (n : ℕ) : (Fin n → ℤ) →ₗ[ℤ] (Fin n → 
 private theorem rckRLt1_toStdLin_apply (n : ℕ) (v : Fin n → ℤ) :
     rckRLt1_toStdLin n v = toStd n v := rfl
 
-private theorem rckRLt1_coroot_cartanC_of_lt {n : ℕ} {k : Fin n} (h : k.val + 1 < n)
-    (v : Fin n → ℤ) :
-    coroot (cartanC n) k v = toStd n v k - toStd n v ⟨k.val + 1, h⟩ := by
-  have key : coroot (cartanC n) k =
-      ((LinearMap.proj k : (Fin n → ℤ) →ₗ[ℤ] ℤ) -
-        LinearMap.proj (⟨k.val + 1, h⟩ : Fin n)).comp (rckRLt1_toStdLin n) := by
-    ext l
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.proj_apply,
-      LinearMap.coe_single, coroot_single, rckRLt1_toStdLin_apply, toStd, cartanC,
-      Matrix.of_apply, Pi.single_apply, Fin.ext_iff]
-    split_ifs <;> omega
-  exact LinearMap.congr_fun key v
-
-private theorem rckRLt1_coroot_cartanC_of_not_lt {n : ℕ} {k : Fin n} (h : ¬k.val + 1 < n)
-    (v : Fin n → ℤ) :
-    coroot (cartanC n) k v = toStd n v k := by
-  have key : coroot (cartanC n) k = (LinearMap.proj k).comp (rckRLt1_toStdLin n) := by
-    ext l
-    simp only [LinearMap.comp_apply, LinearMap.proj_apply, LinearMap.coe_single, coroot_single,
-      rckRLt1_toStdLin_apply, toStd, cartanC, Matrix.of_apply, Pi.single_apply, Fin.ext_iff]
-    split_ifs <;> omega
-  exact LinearMap.congr_fun key v
-
 private theorem rckRLt1_pair_cartanC {n : ℕ} (_hn : 2 ≤ n) {β : Fin n → ℤ}
     (hβ : β ∈ CFSG.LieType.RootSystem.roots (isFiniteType_cartanC n) ∅) :
     ∃ i : Fin n, (∑ j, cartanC n i j * β j) = 1 ∨
@@ -268,44 +245,44 @@ private theorem rckRLt1_pair_cartanC {n : ℕ} (_hn : 2 ≤ n) {β : Fin n → �
   | positiveLong a =>
     refine ⟨a, Or.inr (Or.inl ?_)⟩
     by_cases ha : a.val + 1 < n
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt ha, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_lt' ha, ← hr]
       simp [stdVec, Fin.ext_iff]
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt ha, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_not_lt' ha, ← hr]
       simp [stdVec]
   | negativeLong a =>
     refine ⟨a, Or.inr (Or.inr (Or.inr ?_))⟩
     by_cases ha : a.val + 1 < n
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt ha, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_lt' ha, ← hr]
       simp [stdVec, Fin.ext_iff]
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt ha, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_not_lt' ha, ← hr]
       simp [stdVec]
   | difference a b hab =>
     rcases lt_or_gt_of_ne hab with hlt | hgt
     · refine ⟨b, Or.inr (Or.inr (Or.inl ?_))⟩
       by_cases hb : b.val + 1 < n
-      · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt hb, ← hr]
+      · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_lt' hb, ← hr]
         simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
-      · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt hb, ← hr]
+      · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_not_lt' hb, ← hr]
         simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
     · refine ⟨a, Or.inl ?_⟩
       by_cases ha : a.val + 1 < n
-      · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt ha, ← hr]
+      · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_lt' ha, ← hr]
         simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
-      · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt ha, ← hr]
+      · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_not_lt' ha, ← hr]
         simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
   | positiveSum a b hab =>
     refine ⟨b, Or.inl ?_⟩
     by_cases hb : b.val + 1 < n
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt hb, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_lt' hb, ← hr]
       simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt hb, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_not_lt' hb, ← hr]
       simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
   | negativeSum a b hab =>
     refine ⟨b, Or.inr (Or.inr (Or.inl ?_))⟩
     by_cases hb : b.val + 1 < n
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_lt hb, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_lt' hb, ← hr]
       simp [stdVec, Pi.single_apply, Fin.ext_iff]; split_ifs <;> omega
-    · rw [← coroot_apply, rckRLt1_coroot_cartanC_of_not_lt hb, ← hr]
+    · rw [← coroot_apply, Timmesfeld.ARS.ExclNS.coroot_cartanC_of_not_lt' hb, ← hr]
       simp [stdVec, Pi.single_apply, Fin.ext_iff]; omega
 
 private theorem rckRLt1_PSp {n f : ℕ} (hn : 2 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2]

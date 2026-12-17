@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVIIProof.CoverUniq
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,10 +22,6 @@ omit [Finite Y] in
 private lemma tableVII_cover_hyp_zpowers_card (hC : TableVIICover Y w π) :
     Nat.card (Subgroup.zpowers w) = 2 := by
   rw [Nat.card_zpowers w, orderOf_eq_prime hC.sq hC.ne_one]
-
-private lemma tableVII_cover_hyp_card_perm : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  norm_num
 
 private lemma tableVII_cover_hyp_factorization : (240 : ℕ).factorization 2 = 4 := by
   have h240 : (240 : ℕ) = 2 ^ 4 * 15 := by norm_num
@@ -151,10 +149,10 @@ theorem tableVII_cover_normal (hC : TableVIICover Y w π) (N : Subgroup Y) (hN :
   have hcases : Nat.card (N.map π) = 60 ∨ Nat.card (N.map π) = 120 := by
     have h60dvd : 60 ∣ Nat.card (N.map π) := by
       have h := Subgroup.card_dvd_of_le hAlt_le
-      rwa [tableVII_perm_card_alternating] at h
+      rwa [card_alternatingGroup_fin_five] at h
     have hdvd : Nat.card (N.map π) ∣ 120 := by
       have h := Subgroup.card_subgroup_dvd_card (N.map π)
-      rwa [tableVII_cover_hyp_card_perm] at h
+      rwa [card_perm_five] at h
     obtain ⟨k, hk⟩ := h60dvd
     have hk_pos : 0 < k := by
       have : 0 < 60 * k := by rw [← hk]; exact Nat.card_pos

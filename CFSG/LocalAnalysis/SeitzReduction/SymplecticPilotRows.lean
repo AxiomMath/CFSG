@@ -58,18 +58,18 @@ theorem sp2mOvergroupType_of_sp2mKindType {S : Type} [Group S] {m f : ℕ} {κ :
 theorem sp2mKindType_of_mulEquiv {S S' : Type} [Group S] [Group S'] (φ : S ≃* S') {m f : ℕ}
     {κ : Sp2mKind} (h : Sp2mKindType S m f κ) : Sp2mKindType S' m f κ := by
   cases κ
-  · exact LieType.CurtisTits.lieModel_of_mulEquiv φ h
+  · exact LieModel.of_mulEquiv φ h
   · exact h.elim
-  all_goals exact LieType.CurtisTits.lieModel_of_mulEquiv φ h
+  all_goals exact LieModel.of_mulEquiv φ h
 
 theorem not_sp2mKindType_two_omegaPlus {S : Type} [Group S] {f : ℕ} :
     ¬ Sp2mKindType S 2 f .omegaPlus := fun h => by
-  have := (F4Pilot.statedLieAdmissible_of_lieModel h).2.2
+  have := (LieModel.admissible h).2.2
   simp at this
 
 theorem not_sp2mKindType_two_omegaMinus {S : Type} [Group S] {f : ℕ} :
     ¬ Sp2mKindType S 2 f .omegaMinus := fun h => by
-  have := (F4Pilot.statedLieAdmissible_of_lieModel h).2.2
+  have := (LieModel.admissible h).2.2
   simp at this
 
 section Kinds

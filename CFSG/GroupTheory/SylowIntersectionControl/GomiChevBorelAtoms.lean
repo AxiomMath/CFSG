@@ -17,17 +17,10 @@ open scoped Pointwise
 variable {K₀ K : Type} [Group K₀] [Finite K₀] [Group K] [Finite K] {D : UniversalRootDatum K₀}
   {n : Fin D.rank → K₀} {H : Fin D.rank → Subgroup K₀} {π : K₀ →* K} {M : ℕ}
 
-private theorem exists_sylow_of_isSylowOf_top' {G : Type*} [Group G] [Finite G] {T : Subgroup G}
-    (hT : IsSylowOf 2 T ⊤) : ∃ T' : Sylow 2 G, (T' : Subgroup G) = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, hT2, hdvd⟩ := isSylowOf_iff.1 hT
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hT2.toSylow hdvd, IsPGroup.toSylow_coe _ _⟩
-
 theorem exists_borelQuotient_map_posUnipotent_eq (h : BorelQuotient D n H π M) {S : Subgroup K}
     (hS : IsSylowOf 2 S ⊤) :
     ∃ π' : K₀ →* K, BorelQuotient D n H π' M ∧ (posUnipotent D).map π' = S := by
-  obtain ⟨Q, hQ⟩ := exists_sylow_of_isSylowOf_top' hS
+  obtain ⟨Q, hQ⟩ := isSylowOf_top_exists hS
   obtain ⟨π', hπ', hker, hconj⟩ := h.exists_conj_eq Q
   refine ⟨π', ⟨h.ct, h.extras, h.pGroup, hπ', h.odd, h.torus_pow,
     fun z hz => h.ker_central z (hker ▸ hz), fun z hz => h.ker_pow z (hker ▸ hz)⟩, ?_⟩

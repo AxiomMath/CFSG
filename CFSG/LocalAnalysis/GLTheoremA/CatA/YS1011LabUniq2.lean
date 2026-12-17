@@ -14,6 +14,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
 public import CFSG.Models.Transport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -193,20 +194,6 @@ theorem card_le_three_of_quot {Q : Type} [Group Q] [Finite Q] (hZ : Nat.card (Su
   have h := card_le_pow_statedProj hp hp2 hF hn H0 E' hE'
   rw [hcard] at h
   exact h.trans (Nat.pow_le_pow_right hp.pos (by omega))
-
-theorem natCast_ne_zero_of_card_two_pow {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hF : Nat.card F = 2 ^ f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (p : F) ≠ 0 := by
-  intro h
-  have := Fintype.ofFinite F
-  obtain ⟨m, hq, hcard⟩ := FiniteField.card F (ringChar F)
-  rw [← Nat.card_eq_fintype_card] at hcard
-  have hdvd : ringChar F ∣ p := (CharP.cast_eq_zero_iff F (ringChar F) p).1 h
-  have hpe : ringChar F = p := (Nat.prime_dvd_prime_iff_eq hq hp).1 hdvd
-  rw [hpe, hF] at hcard
-  have h2 : p ∣ 2 ^ f := by
-    rw [hcard]
-    exact dvd_pow_self p (by exact_mod_cast m.pos.ne')
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2))
 
 abbrev multProd (t : CFSG.Open.StatedLieTag) (n p f : ℕ) : ℕ :=
   (CFSG.Blueprint.Multiplier.genericOrders t n p f).1 *

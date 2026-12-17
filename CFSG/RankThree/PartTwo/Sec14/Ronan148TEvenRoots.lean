@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenBlock
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
 import CFSG.RankThree.PartTwo.Sec16.KL3SubProofMain
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148T
 open Matrix CFSG.RankThree.PartTwo.Sec16.KL3SubProof
 
 variable {F : Type} [Field F]
-
-theorem vecMulVec_mulVec' (u v w : Fin 3 → F) : vecMulVec u v *ᵥ w = (v ⬝ᵥ w) • u := by
-  ext i
-  simp only [mulVec, dotProduct, vecMulVec_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
-  exact Finset.sum_congr rfl fun j _ => by ring
 
 theorem vecMul_vecMulVec' (u v w : Fin 3 → F) : w ᵥ* vecMulVec u v = (w ⬝ᵥ u) • v :=
   vecMul_vecMulVec w u v

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRowKFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nFD_coxeterA_entry (m : ℕ) (i j : Fin m) :
-    (CoxeterMatrix.A m) i j =
-      if i = j then 1 else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 :=
-  rfl
 
 private theorem l05nFD_cartan_col {p N : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ} (e : Fin (N - 1) ≃ Λ)
@@ -30,7 +27,7 @@ private theorem l05nFD_cartan_col {p N : ℕ} [Fact p.Prime] {Λ : Type} [Fintyp
   · have hne : e a ≠ e k := fun h => hak (e.injective h)
     have hle : MK (e a) (e k) ≤ 3 := by
       rw [hMK, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply,
-        l05nFD_coxeterA_entry, ite_eq_right hak]
+        pjg_coxA_entry, ite_eq_right hak]
       split_ifs <;> omega
     have h1 : CK (e a) (e k) = CartanMatrix.A (N - 1) a k := by
       have := ((GGIntCartan.pair hCK hA hne).2 hle).1
@@ -152,149 +149,6 @@ private theorem l05nFD_ker_le_one {p N : ℕ} [Fact p.Prime] {Λ : Type} [Fintyp
       _ ≤ Module.finrank (ZMod p) (LinearMap.ker T) := Submodule.finrank_mono hspan2
   omega
 
-private theorem l05nFD_two_mul_pred_sub {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hN : 2 ≤ N) :
-    (2 : ZMod p) * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) = 0 := by
-  have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-  have hcast : ((N : ℕ) : ZMod p) = 2 * ((N - 1 : ℕ) : ZMod p) - ((N - 2 : ℕ) : ZMod p) := by
-    have h1 : ((N - 1 : ℕ) : ZMod p) = (N : ZMod p) - 1 := by
-      rw [Nat.cast_sub (show 1 ≤ N by omega)]; norm_num
-    have h2 : ((N - 2 : ℕ) : ZMod p) = (N : ZMod p) - 2 := by
-      rw [Nat.cast_sub (show 2 ≤ N by omega)]; norm_num
-    rw [h1, h2]; ring
-  rw [← hcast, hNcast]
-
-private theorem l05nFD_A_mul_d {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N)
-    (j : Fin (N - 1)) :
-    ∑ k : Fin (N - 1), (CartanMatrix.A (N - 1) j k : ZMod p) *
-      (((k : ℕ) + 1 : ℕ) : ZMod p) = 0 := by
-  let d : Fin (N - 1) → ZMod p := fun k => (((k : ℕ) + 1 : ℕ) : ZMod p)
-  change ∑ k, (CartanMatrix.A (N - 1) j k : ZMod p) * d k = 0
-  rw [cartanA_row d j]
-  have hc' : ∀ m : ℕ, (fun m => if hm : m < N - 1 then d ⟨m, hm⟩ else 0) m =
-      (if m < N - 1 then (((m : ℕ) + 1 : ℕ) : ZMod p) else 0) := by
-    intro m
-    by_cases hm : m < N - 1
-    · simp [d, hm]
-    · simp [hm]
-  have hprev : (j : ℕ) - 1 < N - 1 := by omega
-  simp only [hc']
-  by_cases hlast : (j : ℕ) + 1 < N - 1
-  · rw [ite_eq_left j.isLt, ite_eq_left hlast]
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]; norm_num
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hsub : ((↑j - 1 : ℕ) : ZMod p) = (↑j : ZMod p) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ (j : ℕ))]
-        norm_num
-      simp only [Nat.cast_add, Nat.cast_one]
-      rw [hsub]; ring
-  · rw [ite_eq_left j.isLt, ite_eq_right hlast]
-    have hlast' : (j : ℕ) + 1 = N - 1 := by omega
-    by_cases hj0 : (j : ℕ) = 0
-    · rw [ite_eq_left hj0, hj0]
-      have hN : N = 2 := by omega
-      have h2 : (2 : ZMod p) = 0 := by
-        have hNcast : ((N : ℕ) : ZMod p) = 0 := (CharP.cast_eq_zero_iff (ZMod p) p N).2 hpN
-        simpa [hN] using hNcast
-      norm_num
-      exact h2
-    · rw [ite_eq_right hj0, ite_eq_left hprev]
-      have hjval : (j : ℕ) = N - 2 := by omega
-      have e1 : (N - 2 : ℕ) + 1 = N - 1 := by omega
-      have e2 : (N - 2 : ℕ) - 1 + 1 = N - 2 := by omega
-      rw [hjval, e1, e2]
-      convert l05nFD_two_mul_pred_sub (p := p) (N := N) hpN (by omega) using 1
-      ring
-
-private theorem l05nFD_h_mem_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) {Λ : Type} {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ}
-    (hCK : GGIntCartan MK CK) {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {ι : Additive ↥Bs ≃+ V} {φ : Λ → MulAut ↥Bs} {h : Λ → V}
-    {α : Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ i w, ggLin (p := p) ι (φ i) w = w - α i w • h i)
-    (hpair : ∀ i j, α i (h j) = (CK i j : ZMod p))
-    (hAK : ggAutomizer K Bs = Subgroup.closure (Set.range φ)) :
-    ∀ i : Λ, ((Additive.toMul (ι.symm (h i)) : ↥Bs) : G) ∈ K := by
-  intro i
-  have hφi : φ i ∈ ggAutomizer K Bs := by
-    rw [hAK]
-    exact Subgroup.subset_closure (Set.mem_range_self i)
-  obtain ⟨g, hgK, hgN, hgconj⟩ :=
-    (mem_ggAutomizer_iff (H := K) (φ := φ i)).mp hφi
-  have hBsN : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn (hH.2.2.1.2 y K hH.2.2.2.2.1)
-  have hαii : α i (h i) = 2 := by
-    rw [hpair i i, hCK.1]
-    norm_num
-  let w : V := (-((2 : ZMod p)⁻¹)) • h i
-  let b : ↥Bs := Additive.toMul (ι.symm w)
-  have hbw : ι (Additive.ofMul b) = w := by
-    dsimp only [b]
-    rw [ofMul_toMul, AddEquiv.apply_symm_apply]
-  have hαb : α i (ι (Additive.ofMul b)) = -1 := by
-    rw [hbw]
-    show α i ((-((2 : ZMod p)⁻¹)) • h i) = -1
-    rw [map_smul, smul_eq_mul, hαii, neg_mul, inv_mul_cancel₀ (zmod_two_ne_zero hp2)]
-  have h1 : ggLin (p := p) ι (φ i) (ι (Additive.ofMul b)) = ι (Additive.ofMul b) + h i := by
-    have hh := hφ i (ι (Additive.ofMul b))
-    rw [hαb] at hh
-    simpa [neg_smul, one_smul, sub_neg_eq_add] using hh
-  have h2 : ι (Additive.ofMul (b⁻¹ * φ i b)) =
-      -ι (Additive.ofMul b) + ι (Additive.ofMul (φ i b)) := by
-    simp only [ofMul_mul, ofMul_inv, map_add, map_neg]
-  have hhi : h i = ι (Additive.ofMul (b⁻¹ * φ i b)) := by
-    rw [h2, ← ggLin_apply_ofMul (p := p), h1]
-    abel
-  have hmemK : ((b⁻¹ * φ i b : ↥Bs) : G) ∈ K := by
-    have hconj : ((φ i b : ↥Bs) : G) = g * (b : G) * g⁻¹ := hgconj b
-    have hbg : (b : G)⁻¹ * g * (b : G) ∈ K := by
-      have hbN : (b : G) ∈ Subgroup.normalizer (K : Set G) := hBsN b.2
-      simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hbN) g).mp hgK
-    have hEq2 : ((b⁻¹ * φ i b : ↥Bs) : G) = ((b : G)⁻¹ * g * (b : G)) * g⁻¹ := by
-      change (b : G)⁻¹ * ((φ i b : ↥Bs) : G) = ((b : G)⁻¹ * g * (b : G)) * g⁻¹
-      rw [hconj]
-      group
-    rw [hEq2]
-    exact K.mul_mem hbg (K.inv_mem hgK)
-  have hEq : (Additive.toMul (ι.symm (h i)) : ↥Bs) = b⁻¹ * φ i b := by
-    rw [hhi]
-    simp
-  rw [hEq]
-  exact hmemK
-
-private theorem l05nFD_alpha_y {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hp2 : p ≠ 2) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) (hy : y ∈ Bs)
-    {Λ : Type} {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ} {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] {ι : Additive ↥Bs ≃+ V} {φ : Λ → MulAut ↥Bs}
-    {h : Λ → V} {α : Λ → Module.Dual (ZMod p) V}
-    (hφ : ∀ o w, ggLin (p := p) ι (φ o) w = w - α o w • h o)
-    (hL : ∀ i j : Λ, α i (h j) = (CK i j : ZMod p))
-    (hCK : GGIntCartan MK CK)
-    (hAK : ggAutomizer K Bs = Subgroup.closure (Set.range φ)) :
-    ∀ j : Λ, α j (ι (Additive.ofMul ⟨y, hy⟩)) = 0 := by
-  intro j
-  have hfix := ggRC_automizer_fixes_y hy hH.2.2.2.2.1.1.2.2.2.1
-  have hmem : φ j ∈ ggAutomizer K Bs := by
-    rw [hAK]
-    exact Subgroup.subset_closure ⟨j, rfl⟩
-  have hfixj : φ j ⟨y, hy⟩ = ⟨y, hy⟩ := hfix (φ j) hmem
-  have hlin : ggLin (p := p) ι (φ j) (ι (Additive.ofMul ⟨y, hy⟩)) =
-      ι (Additive.ofMul ⟨y, hy⟩) :=
-    (ggLin_fix_iff (p := p) ι (φ j) ⟨y, hy⟩).mp hfixj
-  have h1 := hφ j (ι (Additive.ofMul ⟨y, hy⟩))
-  rw [hlin] at h1
-  have h2 : α j (ι (Additive.ofMul ⟨y, hy⟩)) • h j = 0 :=
-    sub_eq_self.mp h1.symm
-  have h3 : α j (α j (ι (Additive.ofMul ⟨y, hy⟩)) • h j) = 0 := by
-    rw [h2, map_zero]
-  have hpair : α j (h j) = (2 : ZMod p) := by
-    rw [hL j j, hCK.1 j]
-    norm_num
-  rw [map_smul, smul_eq_mul, hpair] at h3
-  exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero hp2)
-
 private theorem l05nFD_pow_eq_of_smul {p : ℕ} [NeZero p] {E : Type} [Group E] {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V) {a b : E} {c : ZMod p}
     (hb : ι (Additive.ofMul b) = c • ι (Additive.ofMul a)) : b = a ^ c.val := by
@@ -337,7 +191,7 @@ theorem ggXDatumA_dep_K_dim {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
         refine ⟨b⁻¹, K.inv_mem hb, ?_⟩
         rw [ofMul_inv, map_neg] }
   have hM : ∀ i : Λ, h i ∈ M := fun i => by
-    refine ⟨Additive.toMul (ι.symm (h i)), l05nFD_h_mem_K hp2 hH hCK hφ hpair hAK i, ?_⟩
+    refine ⟨Additive.toMul (ι.symm (h i)), l05nRC_h_mem_K hp2 hH hCK hφ hpair hAK i, ?_⟩
     rw [ofMul_toMul, AddEquiv.apply_symm_apply]
   let v : V := ∑ i : Fin (N - 1), (((i : ℕ) + 1 : ℕ) : ZMod p) • h (e i)
   let d : Fin (N - 1) → ZMod p := fun i => (((i : ℕ) + 1 : ℕ) : ZMod p)
@@ -359,7 +213,7 @@ theorem ggXDatumA_dep_K_dim {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [hcol j i]
     rw [hsum]
-    have hAd := l05nFD_A_mul_d (p := p) (N := N) hpN j
+    have hAd := l05nDF2_A_mul_d (p := p) (N := N) hpN j
     calc ∑ i : Fin (N - 1),
           (((i : ℕ) + 1 : ℕ) : ZMod p) * (CartanMatrix.A (N - 1) j i : ZMod p)
         = ∑ i : Fin (N - 1),
@@ -367,7 +221,7 @@ theorem ggXDatumA_dep_K_dim {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
           refine Finset.sum_congr rfl fun i _ => mul_comm _ _
       _ = 0 := hAd
   have hαy : ∀ j : Λ, α j (ι (Additive.ofMul (⟨y, hy⟩ : ↥Bs))) = 0 :=
-    l05nFD_alpha_y hp2 hH hy hφ hpair hCK hAK
+    l05nRC_alpha_y hp2 hH hy hφ hpair hCK hAK
   obtain ⟨c, hc⟩ := l05nFD_ker_le_one (p := p) (N := N) e hN hdim hpair hcol hαy hαv hv_ne
   have hc_ne : c ≠ 0 := by
     intro hc0
@@ -421,7 +275,7 @@ theorem ggXDatumA_frame_K_dim {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.
       simpa using this
     exact h2
   have hαy : ∀ j : Λ, α j (ι (Additive.ofMul (⟨y, hy⟩ : ↥Bs))) = 0 :=
-    l05nFD_alpha_y hp2 hH hy hφ hpair hCK hAK
+    l05nRC_alpha_y hp2 hH hy hφ hpair hCK hAK
   refine ⟨?_, hpN, hx_ne, ?_, ?_, ?_⟩
   · intro i j
     rw [hpair (e i) (e j), hcol i j]
@@ -469,7 +323,7 @@ theorem ggNbr_cent_le_of_fix {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.P
     have h3 : α j (α j (ι (Additive.ofMul bb)) • h j) = 0 := by
       rw [h2, map_zero]
     rw [map_smul, smul_eq_mul, hαh j] at h3
-    exact (mul_eq_zero.mp h3).resolve_right (zmod_two_ne_zero hp2)
+    exact (mul_eq_zero.mp h3).resolve_right (two_ne_zero_of_ne_two hp2)
   have hmem := hfix (ι (Additive.ofMul bb)) hαb
   rw [Submodule.mem_span_singleton] at hmem
   obtain ⟨c, hc⟩ := hmem

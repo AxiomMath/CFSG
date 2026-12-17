@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeFam
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocle
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -15,20 +18,13 @@ section Aut
 
 variable {Q : Type*} [Group Q]
 
-theorem mulAut_mem_center (φ : Q ≃* Q) {x : Q} (hx : x ∈ Subgroup.center Q) :
-    φ x ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff] at hx ⊢
-  intro g
-  have h2 := congrArg φ (hx (φ.symm g))
-  simpa using h2
-
 theorem map_center_mulAut (φ : Q ≃* Q) :
     (Subgroup.center Q).map φ.toMonoidHom = Subgroup.center Q := by
   refine le_antisymm ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩
-    exact mulAut_mem_center φ hx
+    exact mulEquiv_mem_center φ hx
   · intro x hx
-    exact ⟨φ.symm x, mulAut_mem_center φ.symm hx, by simp⟩
+    exact ⟨φ.symm x, mulEquiv_mem_center φ.symm hx, by simp⟩
 
 @[expose] def quotCenterAut (φ : Q ≃* Q) : (Q ⧸ Subgroup.center Q) ≃* (Q ⧸ Subgroup.center Q) :=
   QuotientGroup.congr (Subgroup.center Q) (Subgroup.center Q) φ (map_center_mulAut φ)
@@ -76,14 +72,6 @@ section Struct
 
 variable {r : ℕ} {Q : Type} [Group Q] [Finite Q] {R : Subgroup Q} {S : Sylow 2 R} {z : Q}
 
-theorem isQuasisimple_of_open_R {P : Type*} [Group P] (h : CFSG.Open.IsQuasisimple P) :
-    CFSG.IsQuasisimple P := by
-  have hp : Group.IsPerfect P := ⟨h.1⟩
-  have hs : IsSimpleGroup (P ⧸ Subgroup.center P) := h.2
-  refine ⟨hp, hs, ?_⟩
-  have := Group.IsPerfect.not_isMulCommutative (P ⧸ Subgroup.center P)
-  simpa only [isMulCommutative_iff, not_forall] using this
-
 theorem exists_normal_component (hd : TightDatum R S z) (hc : TightClsR r Q R S z)
     (hnO : ¬ TightInO2 z) :
     ∃ L : Subgroup Q, CFSG.IsQuasisimple ↥L ∧ L.Normal ∧
@@ -92,7 +80,7 @@ theorem exists_normal_component (hd : TightDatum R S z) (hc : TightClsR r Q R S 
     fun L x hx => Subgroup.mem_centralizer_iff.mpr fun g _ => Subgroup.mem_center_iff.mp hx g
   rcases tightDichotomyR_holds r (Nat.card Q) Q rfl R S z hd hc with h | hQ | ⟨L, hLc, hLn, hlayer, hzL, hLnc, hFZ, hFL⟩
   · exact absurd h hnO
-  · refine ⟨genFittingFStar Q, isQuasisimple_of_open_R hQ, genFittingFStar_normal Q, ?_⟩
+  · refine ⟨genFittingFStar Q, Quasithin.B1Red.isQuasisimple_of_open hQ, Quasithin.G11.SzG11S.B5b.fstar_normal Q, ?_⟩
     refine le_antisymm ?_ (hcent _)
     intro g hg
     have hgF : g ∈ genFittingFStar Q := CFSG.Adapters.generalized_fitting_self_centralizing Q hg

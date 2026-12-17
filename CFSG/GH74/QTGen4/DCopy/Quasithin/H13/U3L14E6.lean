@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.U3L14E6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14Blk
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14E5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -28,10 +33,10 @@ theorem block_of_stmt13_3_10_F4 (h1332 : Stmt13_3_2_F4) (h1310 : Stmt13_3_10_F4)
   have hchar : ¬ CharNormal (baum (pCoreOf 2 (Lp ⊔ T))) (L ⊔ T) := by
     rintro ⟨C, hCB, hC1, hc, hLTC⟩
     apply hB
-    refine (normalizer_le_of_characteristic hCB hc).trans ?_
+    refine (normalizer_le_normalizer_of_characteristic hCB hc).trans ?_
     have hC2 : IsPGroup 2 C := (LieType.BorelTits.pCoreOf_isPGroup 2 (Lp ⊔ T)).to_le
       (hCB.trans inf_le_left)
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨C, hC1, hC2, rfl⟩ : IsTwoLocal (normalizer (C : Set G)))
     have := S.uniq M' hM' (hLTC.trans hM'le)
     exact this ▸ hM'le
@@ -39,11 +44,11 @@ theorem block_of_stmt13_3_10_F4 (h1332 : Stmt13_3_2_F4) (h1310 : Stmt13_3_10_F4)
   obtain ⟨-, -, -, hab, hmod⟩ := hall V S.irr
   rcases hmod with ⟨h5, -⟩ | ⟨h6, -⟩ | ⟨-, hc2, -⟩ | ⟨hl, -, -⟩ | ⟨hu, -, -⟩
   ·
-    obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (A6.altDn_faithful (by norm_num)) h5
+    obtain ⟨e⟩ := A6.nonempty_mulEquiv_of_realizes (altDn_faithful_of_five_le (by norm_num)) h5
     exact (hA5.false e).elim
   ·
     obtain ⟨h1, h2⟩ := hA6 (Or.inl (A6.nonempty_mulEquiv_of_realizes
-      (A6.altDn_faithful (by norm_num)) h6))
+      (altDn_faithful_of_five_le (by norm_num)) h6))
     rcases h1 with h | h | h
     · exact (hchar h).elim
     · exact Or.inr h
@@ -60,8 +65,8 @@ theorem block_of_stmt13_3_10_F4 (h1332 : Stmt13_3_2_F4) (h1310 : Stmt13_3_10_F4)
     rcases h1 with h | ⟨-, ⟨e⟩, -⟩ | h
     · exact (hchar h).elim
     · exfalso
-      have h3 := card_of_statedClassicalModel_psu_three_three
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hu)
+      have h3 := StatedAPI.card_of_statedClassicalModel_psu_three_three
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hu)
       rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin] at h3
       exact absurd h3 (by decide)
     · exact (hB (h2 h)).elim
@@ -157,7 +162,7 @@ theorem false_of_A5_F4 (h1332 : Stmt13_3_2_F4) (h1310 : Stmt13_3_10_F4)
     by_cases hx1 : x = 1
     · rw [hx1]
       exact one_mem _
-    · exact ⟨mem_sup_left (mem_sup_right hx.1), S.comm_le_I hD hg hA5 hB hI hTI hIe hCK hLpI
+    · exact ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_right hx.1), S.comm_le_I hD hg hA5 hB hI hTI hIe hCK hLpI
         hx.1 hx.2 hx1⟩
   have hKC : K ≤ Csub := by
     rw [← hD.eqLp]
@@ -223,7 +228,7 @@ theorem false_of_A5_F4 (h1332 : Stmt13_3_2_F4) (h1310 : Stmt13_3_10_F4)
     simpa using hodd1 _ h1 h2
   have hDQ : D ≤ Q :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans hCsubJ)
-      (fun j hj => mem_normalizer_inf (hJC hj) (mem_normalizer_centralizer (hJI hj))) hD2
+      (fun j hj => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJC hj) (mem_normalizer_centralizer_of_mem_normalizer (hJI hj))) hD2
 
   apply hg
   rw [S.Lp_eq]
@@ -256,7 +261,7 @@ theorem false_of_A5_F4 (h1332 : Stmt13_3_2_F4) (h1310 : Stmt13_3_10_F4)
   have hxKQ : x ∈ K ⊔ Q := by
     have : x = (g : G) * c := by rw [hc]; group
     rw [this]
-    exact mul_mem (mem_sup_left hgK) (mem_sup_right hcQ)
+    exact mul_mem (Subgroup.mem_sup_left hgK) (Subgroup.mem_sup_right hcQ)
   obtain ⟨m, hm⟩ := pow_two_mem_of_sup ((LieType.BorelTits.pCoreOf_le 2 J).trans hJK)
     (LieType.BorelTits.pCoreOf_isPGroup 2 J) hxKQ
   have hcop : (2 ^ m).gcd (orderOf x) = 1 :=

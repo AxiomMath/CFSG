@@ -180,3 +180,16 @@ theorem exists_height_smul_highRoot_pos {s : Fin τ.rank → ℤ} (hs : IsRoot �
   (highRootCheck_sound τ.rootCertificate_check (highRootCheck_eq_true τ)).2.2 s hs hne
 
 end CFSG.SeitzReduction
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8.L5
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.SeitzReduction
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem isRoot_hr : IsRoot Tag.E8 (highRoot Tag.E8) := isRoot_highRoot Tag.E8
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8.L5

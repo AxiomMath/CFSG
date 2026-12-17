@@ -27,6 +27,11 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -80,7 +85,7 @@ theorem isNilpotent_of_inf_centralizer_eq_bot {V P : Subgroup G} [Group.IsSolvab
     refine le_bot_iff.1 (le_trans (le_inf inf_le_left ?_) (le_of_eq hVP))
     exact inf_le_right.trans (Subgroup.le_centralizer P)
   · intro u hu hu1
-    have hz : zpowers u = P := zpowers_eq_of_natCard_eq_prime hp hPcard hu hu1
+    have hz : zpowers u = P := CFSG.eq_zpowers_of_card_eq_prime hp hPcard hu hu1
     rw [← centralizer_coe_eq_of_zpowers_eq hz]
     exact hVP
 
@@ -94,10 +99,10 @@ theorem FTS_outside_sigma_fixed_free_line_commutator
   set S : Subgroup G := sigmaCore M with hSdef
   set K₀ : Subgroup G := ⁅K, P⁆ with hK₀def
   have hsolvM : Group.IsSolvable ↥M := hG.isSolvable_of_ne_top M hM.1
-  have hK₀K : K₀ ≤ K := commutator_le_left_of_le_normalizer hPK
+  have hK₀K : K₀ ≤ K := comm_le_of_le_normalizer hPK
   have hK₀M : K₀ ≤ M := hK₀K.trans hKM
   have hPK₀ : P ≤ normalizer ((K₀ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_of_le_normalizer hPK
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hPK
   have hcopPK : (Nat.card ↥P).Coprime (Nat.card ↥K) := by
     rw [hPcard]; exact (Nat.Prime.coprime_iff_not_dvd hp).2 hpK
   have hK₀P : K₀ ⊓ centralizer ((P : Subgroup G) : Set G) = ⊥ :=
@@ -114,7 +119,7 @@ theorem FTS_outside_sigma_fixed_free_line_commutator
     inf_centralizer_sup_eq_bot (hVM.trans hMS) hdisj (hPM.trans hMS) hPK₀ hSP hK₀P
   have hsolvV : Group.IsSolvable ↥V := isSolvable_of_le hVM
   have hPV : P ≤ normalizer ((V : Subgroup G) : Set G) :=
-    le_normalizer_sup (hPM.trans hMS) hPK₀
+    le_normalizer_sup' (hPM.trans hMS) hPK₀
   have hnil : Group.IsNilpotent ↥V := isNilpotent_of_inf_centralizer_eq_bot hp hPcard hPV hVP
   have hK₀S : K₀ ≤ centralizer ((S : Subgroup G) : Set G) :=
     le_centralizer_of_coprime_natCard_of_isNilpotent V hnil le_sup_right le_sup_left hcopSK₀.symm

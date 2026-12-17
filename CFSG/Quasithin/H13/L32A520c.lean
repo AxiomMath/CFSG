@@ -141,7 +141,7 @@ theorem relIndex_o2z {Y : Subgroup G}
     (hP : IsPOnePlusTwo 3 (↥Y ⧸ (pCoreOf 2 Y).subgroupOf Y)) :
     (pCoreOf 2 Y).relIndex (o2z Y) = 3 := by
   have := hP.1
-  rw [relIndex_eq_card_map (o2z_le Y)]
+  rw [relIndex_eq_card_map (R727.o2z_le Y)]
   have e : (o2z Y).subgroupOf Y = (Subgroup.center (↥Y ⧸ (pCoreOf 2 Y).subgroupOf Y)).comap
       (QuotientGroup.mk' ((pCoreOf 2 Y).subgroupOf Y)) :=
     Subgroup.comap_map_eq_self_of_injective Y.subtype_injective _

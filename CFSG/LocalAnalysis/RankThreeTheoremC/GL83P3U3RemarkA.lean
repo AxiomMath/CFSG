@@ -7,6 +7,8 @@ import CFSG.Walter.W67.CentralExt
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -367,24 +369,6 @@ namespace Case2Data3
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P T D F : Subgroup Y} {x : Y}
 
-omit [Finite Y] in
-private theorem mem_normalizer_of_pow_coprime {H : Subgroup Y} {y : Y} {n : ℕ}
-    (hy : y ^ n = 1) {m : ℕ} (hm : Nat.Coprime m n) (hym : y ^ m ∈ normalizer (H : Set Y)) :
-    y ∈ normalizer (H : Set Y) := by
-  rcases Nat.lt_or_ge 1 n with hn | hn
-  · obtain ⟨k, -, hk⟩ := Nat.exists_mul_mod_eq_one_of_coprime hm hn
-    have h1 : y = (y ^ m) ^ k := by
-      rw [← pow_mul, pow_eq_pow_mod (m * k) hy, hk, pow_one]
-    rw [h1]
-    exact pow_mem hym k
-  · rcases (show n = 0 ∨ n = 1 by omega) with rfl | rfl
-    · have hm1 : m = 1 := by simpa using hm
-      subst hm1
-      simpa using hym
-    · have hy1 : y = 1 := by simpa using hy
-      subst hy1
-      exact one_mem _
-
 theorem exists_mem_P_inf (h : Case2Data3 p P T D F x) {L : Subgroup Y} (hL : IsComponentOf L ⊤) :
     ∃ t ∈ P ⊓ L, orderOf t = p ∧ t ∉ centralizer (L : Set Y) := by
   obtain ⟨S, hS⟩ := h.sylow
@@ -423,7 +407,7 @@ theorem P_le_normalizer (h : Case2Data3 p P T D F x) {L : Subgroup Y} (hL : IsCo
   have key : ∀ i j : ℕ, i < j → j < 3 → f i ≠ f j := by
     intro i j hij hj hfij
     apply hyL
-    refine mem_normalizer_of_pow_coprime hk (m := j - i) ?_ ?_
+    refine case2ab_mem_normalizer_of_pow_coprime hk (m := j - i) ?_ ?_
     · have hcop : Nat.Coprime (j - i) p :=
         (Nat.coprime_of_lt_prime (by omega) (by omega) h.prime).symm
       exact Nat.Coprime.pow_right k hcop
@@ -474,51 +458,6 @@ theorem P_le_normalizer (h : Case2Data3 p P T D F x) {L : Subgroup Y} (hL : IsCo
   exact ((hlb.mul_right hlc.inv_right).mul_right hlb).eq
 
 end Case2Data3
-
-private lemma pow_mul_mem_of_conj_mem {Y : Type*} [Group Y] {N : Subgroup Y} {a : Y}
-    (ha : ∀ n ∈ N, a⁻¹ * n * a ∈ N) (n : Y) (hn : n ∈ N) (m : ℕ) :
-    ∃ n' ∈ N, (a * n) ^ m = a ^ m * n' := by
-  induction m with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    refine ⟨a⁻¹ * n' * a * n, N.mul_mem (ha n' hn') hn, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
-private lemma pow_mul_mem_of_pow_eq_one {Y : Type*} [Group Y] {N : Subgroup Y} {a : Y}
-    (ha : ∀ n ∈ N, a⁻¹ * n * a ∈ N) {m : ℕ} (hm : a ^ m = 1) (n : Y) (hn : n ∈ N) :
-    (a * n) ^ m ∈ N := by
-  obtain ⟨n', hn', h⟩ := pow_mul_mem_of_conj_mem ha n hn m
-  rw [h, hm, one_mul]
-  exact hn'
-
-private lemma not_isPGroup_quotient_center {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [hp : Fact p.Prime] (hc : commutator G = ⊤)
-    [hs : IsSimpleGroup (G ⧸ Subgroup.center G)] :
-    ¬ IsPGroup p (G ⧸ Subgroup.center G) := by
-  intro hpg
-  have hbot : (⊥ : Subgroup (G ⧸ Subgroup.center G)) < Subgroup.center (G ⧸ Subgroup.center G) :=
-    hpg.bot_lt_center
-  have htop : Subgroup.center (G ⧸ Subgroup.center G) = ⊤ :=
-    (hs.eq_bot_or_eq_top_of_normal (Subgroup.center (G ⧸ Subgroup.center G))).resolve_left hbot.ne'
-  have hcomm_bot : commutator (G ⧸ Subgroup.center G) = ⊥ :=
-    (commutator_eq_bot_iff_center_eq_top _).mpr htop
-  have hsurj : Function.Surjective
-      (QuotientGroup.mk' (Subgroup.center G) : G →* G ⧸ Subgroup.center G) :=
-    QuotientGroup.mk'_surjective _
-  have key : (commutator G).map (QuotientGroup.mk' (Subgroup.center G)) =
-      commutator (G ⧸ Subgroup.center G) := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hsurj, _root_.commutator_def]
-  have hcomm_top : commutator (G ⧸ Subgroup.center G) = ⊤ := by
-    rw [← key, hc]
-    exact Subgroup.map_top_of_surjective _ hsurj
-  have h1 : (⊤ : Subgroup (G ⧸ Subgroup.center G)) = ⊥ := hcomm_top.symm.trans hcomm_bot
-  obtain ⟨z, hz⟩ := exists_ne (1 : G ⧸ Subgroup.center G)
-  have hz' : z ∈ (⊥ : Subgroup (G ⧸ Subgroup.center G)) := by
-    rw [← h1]
-    exact Subgroup.mem_top z
-  exact hz (Subgroup.mem_bot.mp hz')
 
 namespace Case2Data3
 
@@ -632,7 +571,7 @@ theorem not_le_centralizer_x (h : Case2Data3 p P T D F x) {L : Subgroup Y}
       rw [hA₁, Subgroup.mem_bot] at h1
       rw [← map_pow]
       exact h1
-    exact not_isPGroup_quotient_center hcomm hPG
+    exact szh1c_not_isPGroup_quotient_center hcomm hPG
   ·
     have hmem : ρ t' ∈ (N.subgroupOf L).map ρ := by
       rw [hA₁]

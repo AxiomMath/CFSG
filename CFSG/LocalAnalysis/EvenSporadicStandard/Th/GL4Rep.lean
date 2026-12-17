@@ -68,7 +68,7 @@ theorem IsCoord.exists_rep (hc : IsCoord A c) {r : G} (hr : ∀ a ∈ A, r * a *
   let f : (Fin 4 → ZMod 2) →+ (Fin 4 → ZMod 2) := AddMonoidHom.mk' g hg
   refine ⟨LinearMap.toMatrix' (f.toZModLinearMap 2), fun a ha => ?_⟩
   have h2 : (LinearMap.toMatrix' (f.toZModLinearMap 2)) *ᵥ c a = g (c a) := by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     rfl
   rw [h2]
   simp only [g, hd a ha]

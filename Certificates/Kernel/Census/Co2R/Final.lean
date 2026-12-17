@@ -38,12 +38,6 @@ open CFSG.ComponentClassification.RankTwoSporadic.RootR CFSG.ComponentClassifica
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CertificateChecks.KernelSporSch
 open CFSG.Sporadic.Co2Schreier CFSG.Sporadic.Co2Cert
 
-theorem eqA_self (n : ℕ) (a : Array ℕ) : eqA n a a = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem pinvRest_append {n w : ℕ} (xs : List ℕ) : ∀ (l₁ l₂ : List ℕ) (m : ℕ) (im : List ℕ),
     pinvRest n w xs m im (l₁ ++ l₂) =
       (pinvRest n w xs m im l₁).bind fun im' => pinvRest n w xs (m + l₁.length) im' l₂
@@ -52,62 +46,6 @@ theorem pinvRest_append {n w : ℕ} (xs : List ℕ) : ∀ (l₁ l₂ : List ℕ)
     rw [List.cons_append]
     simp only [pinvRest, Bool.cond_eq_ite, List.length_cons]
     split_ifs <;> simp [pinvRest_append xs l₁, Nat.add_assoc, Nat.add_comm 1]
-
-theorem pinvRest_chunks {n w : ℕ} (xs wt : List ℕ) (S K : ℕ) (I : ℕ → List ℕ)
-    (hlen : wt.length = K * S)
-    (hc : ∀ c < K, pinvRest n w xs (c * S) (I c) ((wt.drop (c * S)).take S) = some (I (c + 1))) :
-    pinvRest n w xs 0 (I 0) wt = some (I K) := by
-  have key : ∀ k ≤ K,
-      pinvRest n w xs ((K - k) * S) (I (K - k)) (wt.drop ((K - k) * S)) = some (I K) := by
-    intro k
-    induction k with
-    | zero =>
-      intro _
-      rw [Nat.sub_zero, List.drop_eq_nil_of_le (by rw [hlen])]
-      rfl
-    | succ k ih =>
-      intro hk
-      have hc1 : K - (k + 1) + 1 = K - k := by omega
-      have hm : (K - (k + 1)) * S + S = (K - k) * S := by rw [← hc1, Nat.succ_mul]
-      have hle : (K - k) * S ≤ K * S := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
-      have hS : min S (wt.length - (K - (k + 1)) * S) = S := by
-        apply Nat.min_eq_left
-        rw [hlen]
-        omega
-      rw [← List.take_append_drop S (wt.drop ((K - (k + 1)) * S)), pinvRest_append,
-        hc _ (by omega), Option.bind_some, List.drop_drop, List.length_take, List.length_drop, hS,
-        hm, hc1]
-      exact ih (by omega)
-  simpa using key K le_rfl
-
-theorem pinvOK_of_chunks {m S K : ℕ} {r : RootR} (hh : invHead m r = true)
-    (hK : K * S = 2 ^ r.d.xs.length) (hc : ∀ c < K, invChunk m r S c = true) :
-    pinvOK m 5 r.d.xs r.d.us r.d.im r.d.wt = true := by
-  unfold invHead at hh
-  unfold pinvOK
-  simp only [Bool.and_eq_true] at hh ⊢
-  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hh
-  refine ⟨⟨⟨h1, h2⟩, h3⟩, ?_⟩
-  have hlen : r.d.wt.length = K * S := by rw [hK]; exact Nat.eq_of_beq_eq_true h3
-  have hw := pinvRest_chunks (n := m) (w := 5) r.d.xs r.d.wt S K (imFrom r S) hlen
-    fun c hc' => by
-      have := hc c hc'
-      unfold invChunk at this
-      exact beq_iff_eq.1 this
-  have h0 : imFrom r S 0 = r.d.im := by
-    unfold imFrom
-    exact List.filter_eq_self.2 fun x _ => by simp [Nat.ble_eq]
-  have hKe : imFrom r S K = [] := by
-    unfold imFrom
-    refine List.filter_eq_nil_iff.2 fun x hx => ?_
-    have := List.all_eq_true.1 h4 x hx
-    simp only [Nat.blt_eq] at this
-    rw [← hK] at this
-    simp only [Nat.ble_eq]
-    omega
-  rw [h0, hKe] at hw
-  rw [hw]
-  rfl
 
 theorem all_of_chunks {α : Type*} (f : α → Bool) (l : List α) (S K : ℕ) (hlen : l.length ≤ K * S)
     (hc : ∀ c < K, ((l.drop (c * S)).take S).all f = true) : l.all f = true := by
@@ -203,7 +141,7 @@ theorem root_ok {m : ℕ} (hm : m ≤ 2 ^ 5) {r : RootR} {i : ℕ}
     obtain ⟨⟨⟨ha, hb⟩, hc⟩, he⟩ := h3 j hj
     refine ⟨⟨⟨ha, ?_⟩, hc⟩, he⟩
     rw [Nat.eq_of_beq_eq_true hb, (SP.ppcA_eq G r.d.xs _ C.xs).1]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   unfold rootCheckR rootTreeR
   simp only [Bool.and_eq_true]
   exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨htree, kPs⟩, kPts⟩, kXl⟩, kXw⟩, kRel⟩, kRes⟩, kX⟩, hcls⟩, kLeaf⟩
@@ -226,36 +164,36 @@ theorem co2_census : ∃ (L : ℕ → ℕ) (pxs : List ℕ) (rs : List RootR), c
       rw [hb]
       rfl
     rw [hL, CertificateChecks.KernelSpor.Co2A.binds.2.2.2.2.1 k hk']
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   have hi' : i < 3 := List.mem_range.1 hi
   simp only [Bool.and_eq_true]
   interval_cases i
   · have hz : CFSG.KS.Raw.unpack 2300 12 (Co2M.WE 0) = zArr :=
       Co2M.unpack_eq Co2M.zRep (ztP_zero ▸ CFSG.KS.allN_spec Co2M.bind_e 0 (by norm_num))
-    have hInv := pinvOK_of_chunks (K := 16) Z.kIH
+    have hInv := CertificateChecks.KernelCensus.Co2R.pinvOKQ_of_chunks (K := 16) Z.kIH
       (by rw [Nat.eq_of_beq_eq_true Z.kLen]; norm_num) (all16 Z.kI0 Z.kI1 Z.kI2 Z.kI3)
     have hR := roots_of_chunks Z.kZl Z.kFitC Z.kFitI Z.kRL0 Z.kRL1 Z.kRL2 Z.kRL3
     refine ⟨⟨?_, Z.kLen⟩, root_ok (m := 32) (by norm_num) Z.kCanon Z.kPc hInv Z.kTab Z.kRl hR Z.kN
       Z.kPs Z.kPts Z.kXl Z.kXw Z.kRel Z.kRes Z.kX Z.kCls Z.kLeaf⟩
     simp only [co2Xs, List.getD_cons_zero, pxs]
     rw [← hz]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · have ht : CFSG.KS.Raw.unpack 2300 12 (Co2M.WE 1) = tArr :=
       Co2M.unpack_eq Co2M.tRep (ztP_one ▸ CFSG.KS.allN_spec Co2M.bind_e 1 (by norm_num))
-    have hInv := pinvOK_of_chunks (K := 8) T.kIH
+    have hInv := CertificateChecks.KernelCensus.Co2R.pinvOKQ_of_chunks (K := 8) T.kIH
       (by rw [Nat.eq_of_beq_eq_true T.kLen]; norm_num) (all8 T.kI0 T.kI1)
     have hR := roots_of_chunks T.kZl T.kFitC T.kFitI T.kRL0 T.kRL1 T.kRL2 T.kRL3
     refine ⟨⟨?_, T.kLen⟩, root_ok (m := 32) (by norm_num) T.kCanon T.kPc hInv T.kTab T.kRl hR T.kN
       T.kPs T.kPts T.kXl T.kXw T.kRel T.kRes T.kX T.kCls T.kLeaf⟩
     simp only [co2Xs, List.getD_cons_succ, List.getD_cons_zero, pxs]
     rw [← ht]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · refine ⟨⟨?_, U.kLen⟩, root_ok (m := 24) (by norm_num) U.kCanon U.kPc U.kInv U.kTab U.kRl U.kR U.kN
       U.kPs U.kPts U.kXl U.kXw U.kRel U.kRes U.kX U.kCls U.kLeaf⟩
     simp only [co2Xs, List.getD_cons_succ, List.getD_cons_zero, pxs, co2UArr]
-    rw [SP.unpackP_pc' (by norm_num) (by norm_num) kCanon8, Co2M.s_eq (by norm_num),
+    rw [CFSG.KC.Census.unpackP_pc (by norm_num) (by norm_num) kCanon8, Co2M.s_eq (by norm_num),
       Co2M.s_eq (by norm_num)]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
 
 end CertificateChecks.KernelCensus.Co2R
 

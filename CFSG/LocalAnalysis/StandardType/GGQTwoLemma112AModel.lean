@@ -13,6 +13,7 @@ public import TauCeti.LinearAlgebra.RootSystem.FiniteType.TripleEdge
 public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
 public import CFSG.LocalAnalysis.StandardType.GGForkCells
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -188,18 +189,6 @@ private lemma ggQ2xKDa_Pe_swap_fixed (K : Type) [Field K] (n : ℕ) (i : Fin n) 
     ggQ2xKDa_Pe K n (Equiv.swap i.castSucc i.succ) (Pi.single m c) = Pi.single m c := by
   rw [ggQ2xKDa_Pe_single, Equiv.swap_apply_of_ne_of_ne hm1 hm2]
 
-lemma ggQ2xKDa_coeff_self (n : ℕ) (i : Fin n) : CartanMatrix.A n i i = 2 := by
-  simp [CartanMatrix.A]
-
-private lemma ggQ2xKDa_coeff_adj (n : ℕ) {i j : Fin n} (hne : i ≠ j)
-    (h : i.val + 1 = j.val ∨ j.val + 1 = i.val) : CartanMatrix.A n i j = -1 := by
-  simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hne, ite_eq_left h]
-
-private lemma ggQ2xKDa_coeff_other (n : ℕ) {i j : Fin n} (hne : i ≠ j)
-    (h1 : i.val + 1 ≠ j.val) (h2 : j.val + 1 ≠ i.val) : CartanMatrix.A n i j = 0 := by
-  simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hne,
-    ite_eq_right (show ¬ (i.val + 1 = j.val ∨ j.val + 1 = i.val) from fun h => h.elim h1 h2)]
-
 private lemma ggQ2xKDa_Pe_swap_A (K : Type) [Field K] (n : ℕ) (i j : Fin n) :
     ggQ2xKDa_Pe K n (Equiv.swap i.castSucc i.succ) (ggQ2xKDa_A K n j : Fin (n+1) → K) =
       (ggQ2xKDa_A K n j : Fin (n+1) → K) -
@@ -218,7 +207,7 @@ private lemma ggQ2xKDa_Pe_swap_A (K : Type) [Field K] (n : ℕ) (i j : Fin n) :
   · by_cases h2 : j.castSucc = i.succ
     · have hne : i ≠ j := fun hh => h1 (by rw [hh])
       have hA : CartanMatrix.A n i j = -1 :=
-        ggQ2xKDa_coeff_adj n hne (Or.inl (by simpa using (congrArg Fin.val h2).symm))
+        ggHAM_A_offdiag n hne (Or.inl (by simpa using (congrArg Fin.val h2).symm))
       have hjc : j.succ ≠ i.castSucc := by
         intro hh
         have h3 := congrArg Fin.val hh
@@ -237,7 +226,7 @@ private lemma ggQ2xKDa_Pe_swap_A (K : Type) [Field K] (n : ℕ) (i j : Fin n) :
     · by_cases h3 : j.succ = i.castSucc
       · have hne : i ≠ j := fun hh => h1 (by rw [hh])
         have hA : CartanMatrix.A n i j = -1 :=
-          ggQ2xKDa_coeff_adj n hne (Or.inr (by simpa using congrArg Fin.val h3))
+          ggHAM_A_offdiag n hne (Or.inr (by simpa using congrArg Fin.val h3))
         have hjs : j.castSucc ≠ i.succ := by
           intro hh
           have h4 := congrArg Fin.val hh
@@ -249,7 +238,7 @@ private lemma ggQ2xKDa_Pe_swap_A (K : Type) [Field K] (n : ℕ) (i j : Fin n) :
         abel
       · have hne : i ≠ j := fun hh => h1 (by rw [hh])
         have hA : CartanMatrix.A n i j = 0 :=
-          ggQ2xKDa_coeff_other n hne
+          ggQ2sa_A_other n hne
             (fun hh => h2 (by
               apply Fin.ext
               simpa only [Fin.val_succ, Fin.val_castSucc] using hh.symm))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IK
 public import CFSG.Goldschmidt.Steps.Rank2List
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,26 +37,6 @@ theorem exists_equiv_zc (hp2 : p ≠ 2) {G : Type} [Group G] {L : Subgroup G} (e
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy2]
   obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_zc hp2 ht)
   exact ⟨e.trans (MulAut.conj g), by simpa [MulAut.conj_apply] using hg⟩
-
-omit [Fact p.Prime] in
-theorem mem_normalizer_commutator {G : Type} [Group G] {K : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (K : Set G)) :
-    n ∈ Subgroup.normalizer ((⁅K, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ m ∈ Subgroup.normalizer (K : Set G), ∀ g ∈ ⁅K, K⁆, m * g * m⁻¹ ∈ ⁅K, K⁆ := by
-    intro m hm g hg
-    have hle : ⁅K, K⁆ ≤ (⁅K, K⁆ : Subgroup G).comap (MulAut.conj m).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      show (MulAut.conj m) ⁅a, b⁆ ∈ ⁅K, K⁆
-      rw [map_commutatorElement]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hm a).mp ha)
-        ((Subgroup.mem_normalizer_iff.mp hm b).mp hb)
-    exact hle hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨key n hn g, fun hg => ?_⟩
-  have := key n⁻¹ (Subgroup.inv_mem _ hn) _ hg
-  simpa [mul_assoc] using this
 
 theorem inf_centralizer_eq_map_leviC (hp2 : p ≠ 2) {G : Type} [Group G] {L : Subgroup G}
     (e' : ↥L ≃* PSL3 p) {y : G} (hyL : y ∈ L) (he' : e' ⟨y, hyL⟩ = zc p) :
@@ -140,7 +121,7 @@ theorem exists_levi_data_L3 (hp5 : 5 ≤ p) (hp4 : p % 4 = 3) {G : Type} [Group 
     fun x hxL hx2 hxy hxne s hs c hc hxsc => ?_⟩
   ·
     rw [hYcomm]
-    refine mem_normalizer_commutator ?_
+    refine elemMod_normalizer_comm ?_
     rw [Subgroup.mem_normalizer_iff]
     intro g
     have hgy : ∀ m ∈ Subgroup.centralizer ({y} : Set G), ∀ g ∈

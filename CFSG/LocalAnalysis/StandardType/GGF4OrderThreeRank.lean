@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec21.HeringFFLLiftP
 import CFSG.LocalAnalysis.StandardType.GGKGAF4Holds
 import CFSG.LocalAnalysis.StandardType.GGLayerCycMInput
 import CFSG.Mathlib.GroupTheory.InnerElemAbelian
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -31,7 +32,7 @@ private theorem ggF4OrderThree_conj_ne_one {H : Type} [Group H] [Finite H] {z : 
     (MulAut.conj z : MulAut H) ≠ 1 := by
   intro hconj
   have hzc : z ∈ Subgroup.center H :=
-    CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt.mem_center_of_conj_eq_one hconj
+    mem_center_of_conj_eq_one hconj
   let zc : ↥(Subgroup.center H) := ⟨z, hzc⟩
   have hzc3 : zc ^ 3 = 1 := Subtype.ext hz3
   have hzc1 : zc ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
@@ -233,7 +234,7 @@ theorem ggF4OrderThree_inner {H : Type} [Group H] [Finite H] [Group.IsPerfect H]
       MulAut.conj r ∈ LargeEvenChevIDImage LargeEvenCartanF4 K
         (LargeEvenChevH LargeEvenCartanF4 K false) :=
     letI : Field K := hKfld
-    fun r => conj_mem_largeEvenChevIDImage LargeEvenCartanF4 K
+    fun r => LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage LargeEvenCartanF4 K
       (LargeEvenChevH LargeEvenCartanF4 K false) r
   exact ggF4OrderThree_inner_of_data hcent hI e hz3 hg hJc he1 hlabel
 

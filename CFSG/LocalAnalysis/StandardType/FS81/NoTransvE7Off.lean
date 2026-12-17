@@ -36,7 +36,7 @@ theorem e7_inner
   have hGF : Nat.card (GaloisField 2 1) = 2 := by
     simpa using GaloisField.card 2 1 (by omega)
   obtain ⟨y', hy'⟩ :=
-    TableBExcTwo.mem_range_conj_adjoint (Or.inl rfl) hGF (φ.symm.trans (ψ.trans φ))
+    ExcRootAs.mem_range_conj_adjoint_E7_E8 (Or.inl rfl) hGF (φ.symm.trans (ψ.trans φ))
   refine ⟨φ.symm y', fun x => φ.injective ?_⟩
   have h1 := congrArg (fun χ : MulAut _ => χ (φ x)) hy'
   simp only [MulAut.conj_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply] at h1

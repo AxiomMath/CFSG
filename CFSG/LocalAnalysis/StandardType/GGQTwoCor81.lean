@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoPairsLK
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,8 +18,8 @@ theorem ggQ2_normalizer_inf_le_of_dvd {G : Type} [Group G] [Finite G] (hLB : GGL
       Subgroup.normalizer (ggG0 p B x L D J : Set G) := by
   have hDJ : LargeEvenStdSub p B x L D J := hHyp.1.2.2
   have hx_D : x ∈ D := hDJ.1.2.2.2.1
-  refine le_normalizer_of_map_conj_le (S := Subgroup.normalizer (Bs : Set G) ⊓
-    Subgroup.normalizer (D : Set G)) (H := ggG0 p B x L D J) ?_
+  refine le_normalizer_of_map_conj_le (K := Subgroup.normalizer (Bs : Set G) ⊓
+    Subgroup.normalizer (D : Set G)) (N := ggG0 p B x L D J) ?_
   intro g hg
   have hgBs : g ∈ Subgroup.normalizer (Bs : Set G) := hg.1
   have hgD : g ∈ Subgroup.normalizer (D : Set G) := hg.2
@@ -73,8 +74,8 @@ theorem ggQ2_lemmaX {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
   have hRM : ggReflGp p Bs ≤
       ggAutomizer (Subgroup.normalizer (ggG0 p B x L D J : Set G)) Bs :=
     ggQ2r_reflGp_le_M hS hΓ
-  refine le_normalizer_of_map_conj_le (S := Subgroup.normalizer (Bs : Set G))
-    (H := ggG0 p B x L D J) ?_
+  refine le_normalizer_of_map_conj_le (K := Subgroup.normalizer (Bs : Set G))
+    (N := ggG0 p B x L D J) ?_
   intro g hg
   have hφA : ggConjAut Bs hg ∈ ggAutomizer ⊤ Bs :=
     ggConjAut_mem_ggAutomizer (Subgroup.mem_top g) hg
@@ -112,7 +113,7 @@ theorem ggQ2_lemmaX {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
     have hEq : X.map (MulAut.conj g).toMonoidHom =
         (X.map (MulAut.conj (m⁻¹ * g)).toMonoidHom).map
           (MulAut.conj m).toMonoidHom := by
-      rw [map_conj_map_conj, show m * (m⁻¹ * g) = g by group]
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, show m * (m⁻¹ * g) = g by group]
     calc X.map (MulAut.conj g).toMonoidHom
         = (X.map (MulAut.conj (m⁻¹ * g)).toMonoidHom).map
             (MulAut.conj m).toMonoidHom := hEq

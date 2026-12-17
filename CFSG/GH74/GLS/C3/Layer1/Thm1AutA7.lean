@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutModel
 public import CFSG.GH74.GLS.IVK.A7.Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,7 +69,7 @@ theorem perm7_level (B : Subgroup (Perm (Fin 7))) (hB : IsPGroup 2 ↥B)
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
     exact (Commute.zpow_right (hcentral p hp) j).eq
   obtain ⟨p, hpP, q, hq, hyq⟩ :=
-    Back.exists_mul_of_mem_sup_of_commute hcomm' (hsplit ▸ hyT)
+    exists_mul_of_mem_sup_of_comm hcomm' (hsplit ▸ hyT)
   have hf₀sq : f₀ * f₀ = 1 := by
     have := pow_orderOf_eq_one f₀
     rwa [hf₀2, sq] at this
@@ -214,7 +218,7 @@ theorem odd_involution_cycleType {u : Perm (Fin 7)} (hu2 : orderOf u = 2)
     exact absurd hsign (by decide)
   have hkle : 2 * k ≤ 7 := by
     rw [← hsum, Equiv.Perm.sum_cycleType]
-    calc u.support.card ≤ Fintype.card (Fin 7) := Finset.card_le_univ _
+    calc u.supportFinset.card ≤ Fintype.card (Fin 7) := Finset.card_le_univ _
       _ = 7 := Fintype.card_fin 7
   obtain ⟨m, hm⟩ := hkodd
   have hm' : m = 0 ∨ m = 1 := by omega
@@ -308,8 +312,8 @@ theorem perm7_fus (B : Subgroup (Perm (Fin 7))) (hB : IsPGroup 2 ↥B)
       intro p hp q hq
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
       exact (Commute.zpow_right (show Commute p f₀ from hcentral p hp) j).eq
-    obtain ⟨p, hpP, w, hw, hσ'eq⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm (hsplit ▸ hσ'T)
-    rcases mem_zpowers_of_mul_self hf₀sq hw with hw1 | hwf
+    obtain ⟨p, hpP, w, hw, hσ'eq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsplit ▸ hσ'T)
+    rcases mem_zpowers_involution hf₀sq hw with hw1 | hwf
     · exfalso
       apply hσ'odd
       rw [hσ'eq, hw1, mul_one]
@@ -346,8 +350,8 @@ theorem perm7_fus (B : Subgroup (Perm (Fin 7))) (hB : IsPGroup 2 ↥B)
       intro p hp q hq
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
       exact (Commute.zpow_right (show Commute p f₀ from hcentral p hp) j).eq
-    obtain ⟨p, hpP, w, hw, hueq⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm (hsplit ▸ huT)
-    rcases mem_zpowers_of_mul_self hf₀sq hw with hw1 | hwf
+    obtain ⟨p, hpP, w, hw, hueq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hsplit ▸ huT)
+    rcases mem_zpowers_involution hf₀sq hw with hw1 | hwf
     · left
       have huA : u ∈ alternatingGroup (Fin 7) := by
         rw [hueq, hw1, mul_one]
@@ -399,7 +403,7 @@ theorem perm7_solv (B : Subgroup (Perm (Fin 7))) (hB : IsPGroup 2 ↥B)
     rw [hPeq]
     exact hzP
   obtain ⟨⟨e⟩, -⟩ := (ivk_1_1d).2 T' z hzT hz2 (fun x hx => (hzc x (hPeq ▸ hx)).symm)
-  have h1 := isSolvable_dihedral 4
+  have h1 := isSolvable_dihedralGroup 4
   have h2 : Group.IsSolvable (Perm (Fin 3)) := Equiv.Perm.isSolvable (by simp)
   have h3 : Group.IsSolvable (DihedralGroup 4 × Perm (Fin 3)) := inferInstance
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective

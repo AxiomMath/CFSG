@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 
 public section
 
@@ -12,10 +17,6 @@ open CFSG CFSG.Open CFSG.LieType.BorelTits
 section GenFitting
 
 variable {B : Type*} [Group B]
-
-private theorem comap_map_subtype_eq (Y : Subgroup B) (c : Subgroup Y) :
-    (c.map Y.subtype).subgroupOf Y = c :=
-  Subgroup.comap_map_eq_self_of_injective Y.subtype_injective c
 
 theorem quasithinGenFitting_eq_map_subtype (Y : Subgroup B) :
     CFSG.Open.quasithinGenFitting Y =
@@ -38,7 +39,7 @@ theorem quasithinGenFitting_eq_map_subtype (Y : Subgroup B) :
       obtain ⟨hcn, hcnil⟩ := hc
       refine le_sSup ?_
       refine ⟨Subgroup.map_subtype_le c, ?_, ?_⟩
-      · rw [comap_map_subtype_eq]
+      · rw [subgroupOf_subtype_map]
         exact hcn
       · exact (Group.isNilpotent_congr (c.equivMapOfInjective Y.subtype Y.subtype_injective)).mp
           hcnil
@@ -52,7 +53,7 @@ theorem quasithinGenFitting_eq_map_subtype (Y : Subgroup B) :
     · rw [(Subgroup.gc_map_comap Y.subtype).l_sSup]
       refine iSup₂_le fun c hc => le_sSup ?_
       refine isComponentOf_iff_subgroupOf.mpr ⟨Subgroup.map_subtype_le c, ?_⟩
-      rw [comap_map_subtype_eq]
+      rw [subgroupOf_subtype_map]
       exact hc
 
 variable [Finite B]
@@ -76,44 +77,11 @@ theorem pCoreOf_two_eq_bot_of_normal (hB : CFSG.pCore 2 B = ⊥) (N : Subgroup B
   refine le_bot_iff.mp (hle.trans ?_)
   rw [hB]
 
-theorem eq_bot_of_isPGroup_of_le_fitting (hB : CFSG.pCore 2 B = ⊥) {S : Subgroup B}
-    (hS : IsPGroup 2 S) (hSF : S ≤ CFSG.fittingSubgroup B) : S = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N : Subgroup B := CFSG.fittingSubgroup B with hN
-  have : N.Normal := CFSG.fittingSubgroup_normal
-  have : Group.IsNilpotent N := CFSG.fittingSubgroup_nilpotent
-  have hS' : IsPGroup 2 (S.subgroupOf N) := hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSF).symm
-  obtain ⟨P, hSP⟩ := hS'.exists_le_sylow
-  have hPcore : (P : Subgroup N) ≤ CFSG.Open.pCore 2 ↥N :=
-    le_pCore 2 inferInstance P.isPGroup
-  have hbot : pCoreOf 2 N = ⊥ := pCoreOf_two_eq_bot_of_normal hB N
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hSF hx⟩ : N) ∈ S.subgroupOf N := hx
-  have h2 : (⟨x, hSF hx⟩ : N) ∈ CFSG.Open.pCore 2 ↥N := hPcore (hSP h1)
-  have h3 : x ∈ pCoreOf 2 N := ⟨_, h2, rfl⟩
-  rw [hbot] at h3
-  exact h3
-
 end GenFitting
 
 section FixedPoints
 
 variable {B : Type*} [Group B]
-
-private theorem le_normalizer_of_comm_elems {A V : Subgroup B}
-    (h : ∀ a ∈ A, ∀ v ∈ V, a * v = v * a) : A ≤ Subgroup.normalizer (V : Set B) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => ?_, fun hu => ?_⟩
-  · have : a * v * a⁻¹ = v := by rw [h a ha v hv]; group
-    rwa [this]
-  · have h2 : a * (a * v * a⁻¹) = a * v := by
-      calc a * (a * v * a⁻¹) = (a * v * a⁻¹) * a := h a ha _ hu
-        _ = a * v := by group
-    have h3 : a * v * a⁻¹ = v := mul_left_cancel h2
-    rwa [h3] at hu
 
 private theorem conj_mem_iSup' {ι : Type*} (X : ι → Subgroup B) {j : B}
     (hj : ∀ i, j ∈ Subgroup.normalizer (X i : Set B)) {v : B} (hv : v ∈ ⨆ i, X i) :
@@ -165,7 +133,7 @@ theorem fixed_eq_one_of_biSup {ι : Type*} [DecidableEq ι] (J : Subgroup B) (X 
           comm_of_mem_biSup' X S (fun i _ z hz => hcomm a i x hx z hz) hy
       have hmem : v ∈ ((X a ⊔ ⨆ i ∈ S, X i : Subgroup B) : Set B) := hv
       rw [Subgroup.coe_mul_of_left_le_normalizer_right (X a) (⨆ i ∈ S, X i)
-        (le_normalizer_of_comm_elems hcomm')] at hmem
+        (shift_le_normalizer_of_comm hcomm')] at hmem
       obtain ⟨x, hx, y, hy, hxy⟩ := hmem
       have hxy' : x * y = v := hxy
       subst hxy'
@@ -256,7 +224,7 @@ theorem le_centralizer_of_fixed (hB : CFSG.pCore 2 B = ⊥)
     intro a ha r hr
     set S : Subgroup B := CFSG.fittingSubgroup B ⊓ Rb with hS
     have hS2 : IsPGroup 2 S := hR2.to_le inf_le_right
-    have hS1 : S = ⊥ := eq_bot_of_isPGroup_of_le_fitting hB hS2 inf_le_left
+    have hS1 : S = ⊥ := SzQ.eq_bot_of_isPGroup_two_of_le_fitting hB hS2 inf_le_left
     have hcomm : a * r * a⁻¹ * r⁻¹ ∈ S := by
       refine ⟨?_, ?_⟩
       · have : a * r * a⁻¹ * r⁻¹ = a * (r * a⁻¹ * r⁻¹) := by group

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.SEITZQ3.SUConj
 public import CFSG.RankThree.PartOne.SEITZQ1.AmbientPlane
 public import CFSG.RankThree.PartTwo.Sec21.ReeF4Cent2Proof
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofReeConj
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -21,10 +22,6 @@ section Generic
 open CFSG.RankThree.PartOne.SEITZ3
 
 variable {S Γ : Type*} [Group S] [Group Γ]
-
-private theorem cj_cj_mul (E : Subgroup Γ) (g h : Γ) : cj (cj E g) h = cj E (h * g) := by
-  ext x
-  simp only [mem_cj, _root_.mul_inv_rev, mul_assoc]
 
 private theorem map_cj (φ : S →* Γ) (E : Subgroup S) (g : S) :
     (cj E g).map φ = cj (E.map φ) (φ g) := by
@@ -369,7 +366,7 @@ private theorem exists_gen_of_model (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m
   have hω : ι ω' ^ 2 + ι ω' + 1 = 0 := by
     rw [← map_pow, ← map_add, ← map_one ι, ← map_add, hω', map_zero]
   have hpq : 3 ∣ 2 ^ (2 * m + 1) + 1 :=
-    CFSG.RankThree.PartTwo.Sec8.ReeF4Cent2Proof.three_dvd_two_pow_odd_add_one m
+    three_dvd_two_pow_odd_add_one m
   have hq : 2 ^ (2 * m + 1) ≠ 2 := by
     have : 2 ^ 3 ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
@@ -504,7 +501,7 @@ theorem reeGamma_closure_cenGen_eq_top_three {m : ℕ} (hm : 1 ≤ m) {K : Type}
   obtain ⟨E, hEcomm, hEexp, hEcard, hEdiag, hEgen⟩ :=
     exists_gen_of_model hm hK D h ι hω' hbar Ψ hΨ hΨinj
   have hpq : 3 ∣ 2 ^ (2 * m + 1) + 1 :=
-    CFSG.RankThree.PartTwo.Sec8.ReeF4Cent2Proof.three_dvd_two_pow_odd_add_one m
+    three_dvd_two_pow_odd_add_one m
   obtain ⟨c, hc⟩ := exists_cj_eq_map_of_plane Ψ hΨinj y₀ hy₀ hcent
     (fun y y' hy hy' => CFSG.RankThree.PartTwo.Sec8.Item8KFacts3Ree.reeGamma_orderThree_conj m K
       hK y y' hy hy')

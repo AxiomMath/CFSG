@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBIn
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBIndexTwo
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedReverse
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourWitnesses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,7 +119,7 @@ theorem involutionFixedB_of_chevalleyExceptionalModel {G : Type} [Group G] [Fini
           CFSG.IsPComponent r L → CFSG.IsQuasisimple L) → InvolutionFixedB G := by
     intro τ hm hfix
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hm
-    have hKodd := CatalogueBOddLie.odd_card_of_card_eq_odd_prime_pow hp hp2 hK
+    have hKodd := odd_card hp hp2 hK
     have : Finite (adjointGroup τ K) := Finite.of_equiv _ e.toEquiv
     exact involutionFixedB_of_coordinate_model hnonab e fun α h2 _ r hr L hL =>
       hfix K hKodd α (by rw [pow_two]; exact h2) r hr L hL
@@ -182,33 +183,12 @@ theorem involutionCentralizerB_of_statedClassicalModel {X : Type} [Group X] [Fin
   involutionCentralizerB_of_involutionFixedB
     (involutionFixedB_of_statedClassicalModel hnonab hp hn hmodel)
 
-theorem exists_not_comm_of_isQuasisimple {L : Type*} [Group L] (hL : CFSG.Open.IsQuasisimple L) :
-    ∃ a b : L ⧸ Subgroup.center L, a * b ≠ b * a := by
-  obtain ⟨hperf, hsimple⟩ := hL
-  by_contra hcomm
-  push Not at hcomm
-  have hle : commutator L ≤ Subgroup.center L := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    have h : (QuotientGroup.mk' (Subgroup.center L)) ⁅x, y⁆ = 1 := by
-      rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-      exact hcomm _ _
-    exact (QuotientGroup.eq_one_iff _).mp h
-  rw [hperf, top_le_iff] at hle
-  have : Subsingleton (L ⧸ Subgroup.center L) := ⟨fun a b => by
-    induction a using QuotientGroup.induction_on with | H x =>
-    induction b using QuotientGroup.induction_on with | H y =>
-    refine QuotientGroup.eq.mpr ?_
-    rw [hle]
-    exact Subgroup.mem_top _⟩
-  exact not_subsingleton _ this
-
 theorem involutionCentralizerB_of_lieModel {X : Type} [Group X] [Finite X] {L : Subgroup X}
     (hL : CFSG.Open.IsQuasisimple ↥L) {t : StatedLieTag} {n p f : ℕ} (hp : p ≠ 2)
     (hn : t = .PSL → 3 ≤ n) (ht : t ∈ classicalTags ∨ t ∈ chevalleyExceptionalTags)
     (hmodel : LieModel (↥L ⧸ Subgroup.center ↥L) t n p f) : InvolutionCentralizerB L := by
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.2
   exact involutionCentralizerB_of_involutionFixedB
-    (involutionFixedB_of_lieModel (exists_not_comm_of_isQuasisimple hL) hp hn ht hmodel)
+    (involutionFixedB_of_lieModel (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hL) hp hn ht hmodel)
 
 end CFSG.ClassicalInvolution.Balance

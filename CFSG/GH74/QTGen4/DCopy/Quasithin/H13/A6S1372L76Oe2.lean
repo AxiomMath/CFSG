@@ -49,7 +49,7 @@ theorem exists_odd_config_of_F4 (h139 : Stmt13_3_9_F4)
   have hHV := S.le_normalizer_UV1 hH
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hXK := X1375_le_normalizer h38 hH hK
   have hgH : (g : G) ∈ H := X1375_le_H hH hgX
   have hgK : (g : G) ∈ Subgroup.normalizer (K : Set G) := hXK hgX
@@ -102,7 +102,7 @@ theorem exists_odd_config_of_F4 (h139 : Stmt13_3_9_F4)
         have hk' : (k : G) ∈ T ⊓ K := hk
         exact ⟨Subgroup.inclusion hKH k, (hk' : ((Subgroup.inclusion hKH k : ↥H) : G) ∈ T ⊓ K),
           rfl⟩
-    have hsyl := S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hTs
+    have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTs
     have hdvd := Subgroup.index_map_dvd ((T ⊓ K).subgroupOf K) hκ
     rw [heq]
     rw [Nat.odd_iff]

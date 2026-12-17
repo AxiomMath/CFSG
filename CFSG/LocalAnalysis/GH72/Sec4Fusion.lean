@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Balance
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -10,7 +12,6 @@ open Subgroup
 
 namespace G4c
 
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff)
 
 section Restrict
 
@@ -19,7 +20,7 @@ variable {G : Type*} [Group G]
 theorem ddDecomp_subgroupOf {S S₁ S₂ H : Subgroup G} (hd : DDDecomp S S₁ S₂) (hSH : S ≤ H) :
     DDDecomp (S.subgroupOf H) (S₁.subgroupOf H) (S₂.subgroupOf H) where
   sup_eq := by
-    rw [← subgroupOf_sup_of_le (hd.le_left.trans hSH) (hd.le_right.trans hSH), hd.sup_eq]
+    rw [← sup_subgroupOf (hd.le_left.trans hSH) (hd.le_right.trans hSH), hd.sup_eq]
   inf_eq := by
     rw [eq_bot_iff]
     rintro x ⟨h₁, h₂⟩
@@ -57,7 +58,7 @@ theorem noIndexTwo_of_le_O2 {H : Subgroup G} (S : Sylow 2 G) (hSH : (S : Subgrou
   have hN'H : N' ≤ H := map_subtype_le N
   have hsub : N'.subgroupOf H = N := by
     rw [hN', subgroupOf, comap_map_eq_self_of_injective H.subtype_injective]
-  have hnorm : H ≤ normalizer (N' : Set G) := CFSG.ABGLocalTools.le_normalizer_map_subtype H N
+  have hnorm : H ≤ normalizer (N' : Set G) := le_normalizer_map_subtype' H N
   have hidx : N'.relIndex H = 2 ^ 1 := by rw [relIndex, hsub, h2, pow_one]
   have hSN : (S : Subgroup G) ≤ N' := hSH.trans (O2_le_of_relIndex hN'H hnorm hidx)
   have hSH' : (S : Subgroup G) ≤ H := hSH.trans (O2_le H)
@@ -74,7 +75,6 @@ end G4c
 namespace Sec4Setting
 
 open G4c
-open CFSG.CGT.Foote81L6.TStruct (isElemAbelian_two_iff)
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G) {A : Subgroup G}
   (hAS : A ≤ 𝔖.S) (hA : IsE16 A)
@@ -109,8 +109,8 @@ theorem lemma_4_12_of
     rw [S_eq]
     refine sup_le ((h48.2.1.le.trans ?_).trans (O2_mono hN))
       ((h47.2.1.le.trans ?_).trans (O2_mono hM))
-    · exact sup_le (G4c.commutator_le_of_le le_rfl le_rfl) (O_le_O2 _)
-    · exact sup_le (G4c.commutator_le_of_le le_rfl le_rfl) (O_le_O2 _)
+    · exact sup_le (Subgroup.commutator_le_of_le le_rfl le_rfl) (O_le_O2 _)
+    · exact sup_le (Subgroup.commutator_le_of_le le_rfl le_rfl) (O_le_O2 _)
   have hSH : (𝔖.S : Subgroup G) ≤ H := hSO2.trans (O2_le H)
   have hAH : A ≤ H := hAS.trans hSH
   let 𝔗 : Sec3Setting H :=
@@ -127,9 +127,9 @@ theorem lemma_4_12_of
     show a ∈ (𝔖.S : Subgroup G).subgroupOf H
     exact hAS ha
   have hA'2 : ∀ b ∈ A', b * b = 1 := fun b hb =>
-    Subtype.ext (isElemAbelian_two_iff.1 hA.1 _ hb)
+    Subtype.ext (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hA.1 _ hb)
   have hA'16 : IsE16 A' :=
-    ⟨isElemAbelian_two_iff.2 hA'2, by rw [Nat.card_congr (subgroupOfEquivOfLe hAH).toEquiv]; exact hA.2⟩
+    ⟨KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hA'2, by rw [Nat.card_congr (subgroupOfEquivOfLe hAH).toEquiv]; exact hA.2⟩
   obtain ⟨-, hK₁, hK₂, -⟩ := dd_e16_split _ T₁ T₂ hd A' hA'S hA'16
   have hord : ∀ b ∈ A', b ≠ 1 → orderOf b = 2 := fun b hb hb1 =>
     orderOf_eq_prime (by rw [pow_two]; exact hA'2 b hb) hb1

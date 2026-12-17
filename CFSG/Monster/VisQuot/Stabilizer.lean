@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.VisQuot.Monomial
 public import CFSG.Monster.CodeAut.Bridge
+import CFSG.Shared.Monster.CodeAut.BridgeData
 
 public noncomputable section
 
@@ -12,12 +13,6 @@ namespace CFSG.Monster.VisQuot
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.SpinLattice CFSG.Monster.ScalarKernel
   CFSG.Monster.Lifts CFSG.Monster.Visible CFSG.Monster.VisCert
-
-private theorem pA_eq : pA = bridgePA :=
-  Equiv.ext fun i => Fin.ext ((pA_image i).trans (bridgePA_image i).symm)
-
-private theorem pB_eq : pB = bridgePB :=
-  Equiv.ext fun i => Fin.ext ((pB_image i).trans (bridgePB_image i).symm)
 
 theorem closure_pAAut_pBAut :
     Subgroup.closure {pAAut, pBAut} = (⊤ : Subgroup AutPerm) := by

@@ -19,22 +19,6 @@ theorem centOverO2_le (M L : Subgroup G) : F08.CentOverO2 M L ≤ M := by
   rw [F08.CentOverO2]
   exact (Subgroup.closure_le M).2 (by rintro x ⟨hxM, _⟩; exact hxM)
 
-theorem centOverO2_le_normalizer (M L : Subgroup G) :
-    F08.CentOverO2 M L ≤ normalizer (L : Set G) := by
-  rw [F08.CentOverO2]
-  apply (Subgroup.closure_le _).2
-  rintro x ⟨hxM, hx⟩
-  change x ∈ normalizer (L : Set G)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hmaple : L.map (MulAut.conj x).toMonoidHom ≤ L := by
-    rintro y ⟨l, hl, rfl⟩
-    have hmem : (MulAut.conj x).toMonoidHom l = (x * l * x⁻¹ * l⁻¹) * l := by
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [hmem]
-    exact L.mul_mem (CFSG.LieType.BorelTits.pCoreOf_le 2 L (hx l hl)) hl
-  exact Subgroup.eq_of_le_of_card_ge hmaple
-    (by rw [Subgroup.card_map_of_injective (MulAut.conj x).injective])
-
 theorem pCoreOf_le_centOverO2 {M L : Subgroup G} (hL : L ∈ calC M) :
     CFSG.Open.pCoreOf 2 M ≤ F08.CentOverO2 M L := by
   have hLM : L ≤ M := CFSG.Open.IsSubnormal.le hL.1
@@ -43,7 +27,7 @@ theorem pCoreOf_le_centOverO2 {M L : Subgroup G} (hL : L ∈ calC M) :
   have hN : CFSG.Open.pCoreOf 2 M ≤ normalizer (L : Set G) :=
     CFSG.LocalAnalysis.RankThreeTheoremC.TenTenNormI.pCoreOf_le_normalizer hLM hsub hperf
   intro x hx
-  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+  rw [mem_centOverO2_iff_uc410]
   constructor
   · exact CFSG.LieType.BorelTits.pCoreOf_le 2 M hx
   · intro l hl
@@ -146,9 +130,9 @@ theorem pCoreOf_le_of_isSylowOf {H M L R : Subgroup G} (hMH : M ≤ H) (hL : L �
 private theorem centOverO2_inf_eq {X Y L : Subgroup G} :
     F08.CentOverO2 (X ⊓ Y) L = F08.CentOverO2 X L ⊓ Y := by
   ext x
-  rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff,
+  rw [mem_centOverO2_iff_uc410,
     Subgroup.mem_inf, Subgroup.mem_inf,
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff]
+    mem_centOverO2_iff_uc410]
   constructor
   · rintro ⟨⟨hxX, hxY⟩, hxL⟩
     exact ⟨⟨hxX, hxL⟩, hxY⟩

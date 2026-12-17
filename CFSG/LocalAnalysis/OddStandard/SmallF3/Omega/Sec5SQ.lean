@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Z8Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Det
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SEFin1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Cover
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,10 +28,6 @@ private theorem sec5sq_det_orthToSim (g : OGroup Q) :
   rw [QuadraticMap.orthogonalDet_apply]
   rfl
 
-private theorem sec5sq_unit_sq (u : (ZMod 3)ˣ) : u * u = 1 := by
-  revert u
-  decide
-
 private theorem sec5sq_det_omega (hQ : Q.Nondegenerate) {ω : OGroup Q}
     (hω : ω ∈ omegaGroup hQ) : QuadraticMap.orthogonalDet Q ω = 1 := by
   exact congrArg Prod.fst ((mem_omegaGroup_iff hQ).mp hω)
@@ -44,7 +41,7 @@ theorem sec5sq_model (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 
   rw [projOrthToProjSim_toProj, ← QuotientGroup.mk_mul, QuotientGroup.eq] at hEq
   have hxx : sec5sq_det Q (x * x) = 1 := by
     rw [map_mul]
-    exact sec5sq_unit_sq _
+    exact aux_units_mul_self _
   have hdet : sec5sq_det Q (orthToSim Q (t₀ * ω)) = -1 := by
     rw [sec5sq_det_orthToSim, map_mul, orthogonalDet_involution h0, h01, sec5sq_det_omega hQ hω]
     simp

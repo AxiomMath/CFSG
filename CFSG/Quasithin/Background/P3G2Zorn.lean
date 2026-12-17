@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.JonesParshallG2Two
 public import Certificates.Certificate17028
 public import Certificates.Certificate8952
 public import Certificates.Certificate8953
+import CFSG.Shared.Quasithin.Background.B4ModelsAction
 
 public section
 
@@ -17,32 +18,6 @@ open scoped commutatorElement
 section
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem cayleyMul_eq (x y : quasithinZorn K) : cayleyMul x y = quasithinZornMul x y := by
-  simp only [cayleyMul, quasithinZornMul]
-  refine Prod.ext rfl (Prod.ext ?_ (Prod.ext ?_ rfl))
-  · funext i
-    simp [CharTwo.sub_eq_add]
-  · funext i
-    simp
-
-theorem zorn_sq (x : quasithinZorn K) :
-    quasithinZornMul x x = cayleyTr x • x + cayleyNorm x • (zornOne : quasithinZorn K) := by
-  rw [zornMul_self]
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  obtain ⟨r, u, v, s⟩ := x
-  simp only [cayleyTr, cayleyNorm, zornOne]
-  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  · simp only [Prod.smul_fst, Prod.fst_add, smul_eq_mul, mul_one]
-    linear_combination (-(r * s)) * h2
-  · funext i
-    simp
-  · funext i
-    simp
-  · simp only [Prod.smul_snd, Prod.snd_add, smul_eq_mul, mul_one]
-    have : ∑ i, v i * u i = ∑ i, u i * v i := Finset.sum_congr rfl fun i _ => mul_comm _ _
-    rw [this]
-    linear_combination (-(r * s)) * h2
 
 theorem zornAuto_tr_eq {g : quasithinZorn K ≃ₗ[K] quasithinZorn K} (hg : IsZornAuto g)
     (x : quasithinZorn K) : cayleyTr (g x) = cayleyTr x ∧ cayleyNorm (g x) = cayleyNorm x := by
@@ -127,3 +102,18 @@ noncomputable def commutatorG2Equiv :
       (MulEquiv.subgroupCongr ((map_cayley_commutator e).trans g2Two_commutator_eq)))
 
 end CFSG.Quasithin.G11.P3G2
+
+end
+
+namespace CFSG.Quasithin.B42U33
+open CFSG.Open
+open CFSG.Quasithin
+open JonesParshall
+open Explicit
+open scoped Pointwise
+
+public theorem subG2_eq_commutator :
+    subG2 = ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ := by
+  rw [← g2Two_commutator_eq, G11.P3G2.quasithinG2_eq_cayleyGroup]
+
+end CFSG.Quasithin.B42U33

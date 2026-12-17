@@ -93,14 +93,14 @@ theorem ggE6Dep_nonIso_of_prop {B Bs : Subgroup G} {x y : G} {L D J K : Subgroup
   rw [hac] at hJ'
   have hK' : IsComponentOf (J'.map L.subtype) (L ⊓ Subgroup.centralizer (D : Set G)) := by
     rw [← hfix]
-    exact isComponentOf_map_of_injective L.subtype hinj hJ'
+    exact E6ThreeModel.isComponentOf_map_of_injective L.subtype hinj hJ'
   have hle : J'.map L.subtype ≤ J := by
     have h1 : J'.map L.subtype ≤ LargeEvenLayer (L ⊓ Subgroup.centralizer (D : Set G)) :=
       le_sSup hK'
     rw [← hJlayer] at h1
     exact h1
   have heq : J'.map L.subtype = J :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hK' hJcomp hle
+    QTwo.plh_eq_of_isComponentOf_of_le hK' hJcomp hle
   apply hne
   have h2 := congrArg (Subgroup.comap L.subtype) heq
   rwa [Subgroup.comap_map_eq_self_of_injective hinj] at h2

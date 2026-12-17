@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.LeavesV
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.Blueprint.SourceClassicalTransport
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -10,35 +12,14 @@ namespace CFSG.OddStandard.SmallF3.HypA2
 
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification CFSG.Open
 
-private theorem exists_noncomm_of_simple_of_four_dvd {G : Type} [Group G] [Finite G]
-    [IsSimpleGroup G] (h : 2 ^ 2 ∣ Nat.card G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative G := ⟨⟨fun a b => hcon a b⟩⟩
-  have hprime : (Nat.card G).Prime := Group.is_simple_iff_prime_card.mp inferInstance
-  have hpd : 2 ∣ Nat.card G := (dvd_pow_self 2 (by norm_num)).trans h
-  rcases (Nat.dvd_prime hprime).1 hpd with h1 | h1
-  · exact one_lt_two.ne' h1
-  · rw [← h1] at h
-    have h2 := Nat.le_of_dvd (by norm_num : 0 < 2) h
-    omega
-
-private theorem center_eq_bot_of_simple' {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (mem_center_iff.mp (h ▸ mem_top b) a)
-
 private theorem center_eq_bot_of_lieModel {Q : Type} [Group Q] {t : StatedLieTag} {n p f : ℕ}
     (hn : n ≠ 0) (h : LieModel Q t n p f) (h4 : 4 ∣ Nat.card Q) : center Q = ⊥ := by
   obtain ⟨hfin, -, hsimp⟩ :=
     CFSG.LieType.Simplicity.fam_classical_converse Q
-      ⟨t, n, p, f, GH74.statedClassicalModel_of_lieModel hn h⟩
+      ⟨t, n, p, f, LieModel.statedClassicalModel_of_ne_zero hn h⟩
   have : Finite Q := hfin
   have : IsSimpleGroup Q := hsimp
-  exact center_eq_bot_of_simple' (exists_noncomm_of_simple_of_four_dvd (by simpa using h4))
+  exact center_eq_bot_of_nonabelian (exists_noncomm_of_simple_of_four_dvd (by simpa using h4))
 
 private theorem lieModel_fusionZStar_of_lieModel {X : Type} [Group X] {t : StatedLieTag}
     {n p f : ℕ} (hn : n ≠ 0) (h : LieModel (X ⧸ pPrimeCore 2 X) t n p f)
@@ -46,17 +27,6 @@ private theorem lieModel_fusionZStar_of_lieModel {X : Type} [Group X] {t : State
     LieModel (X ⧸ Open.fusionZStar X) t n p f :=
   LieModel.of_mulEquiv (Sol78.coreQuotientCenterEquiv X)
     (LieModel.quotient_center (center_eq_bot_of_lieModel hn h h4) h)
-
-private theorem smallF3OmegaQuotient_of_mulEquiv {A B : Type} [Group A] [Group B]
-    (e : A ≃* B) (h : SmallF3OmegaQuotient A) : SmallF3OmegaQuotient B := by
-  unfold SmallF3OmegaQuotient at h ⊢
-  rcases h with h1 | h2 | h3 | h4 | h5 | h6
-  · exact Or.inl (LieModel.of_mulEquiv e h1)
-  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h2))
-  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h3)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h4))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h5)))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e h6)))))
 
 private theorem center_eq_bot_of_smallF3OmegaQuotient {Q : Type} [Group Q]
     (h : SmallF3OmegaQuotient Q) : center Q = ⊥ := by
@@ -74,19 +44,19 @@ private theorem center_eq_bot_of_smallF3OmegaQuotient {Q : Type} [Group Q]
   · have hcard : Nat.card Q = ordBC 3 (3 ^ 1) :=
       (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q) (t := .POmegaOdd)
         (n := 3) (p := 3) (f := 1) (by norm_num)
-        (GH74.statedClassicalModel_of_lieModel (G := Q) (t := .POmegaOdd) (n := 3) (p := 3)
+        (LieModel.statedClassicalModel_of_ne_zero (G := Q) (t := .POmegaOdd) (n := 3) (p := 3)
           (f := 1) (by norm_num) h)).2.2.2.1 rfl
     exact center_eq_bot_of_lieModel (by norm_num) h (by rw [hcard]; decide)
   · have hcard : Nat.card Q = ordD 4 (3 ^ 1) :=
       (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q) (t := .POmegaPlus)
         (n := 4) (p := 3) (f := 1) (by norm_num)
-        (GH74.statedClassicalModel_of_lieModel (G := Q) (t := .POmegaPlus) (n := 4) (p := 3)
+        (LieModel.statedClassicalModel_of_ne_zero (G := Q) (t := .POmegaPlus) (n := 4) (p := 3)
           (f := 1) (by norm_num) h)).2.2.2.2.1 rfl
     exact center_eq_bot_of_lieModel (by norm_num) h (by rw [hcard]; decide)
   · have hcard : Nat.card Q = ordTwistedD 4 (3 ^ 1) :=
       (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := Q) (t := .POmegaMinus)
         (n := 4) (p := 3) (f := 1) (by norm_num)
-        (GH74.statedClassicalModel_of_lieModel (G := Q) (t := .POmegaMinus) (n := 4) (p := 3)
+        (LieModel.statedClassicalModel_of_ne_zero (G := Q) (t := .POmegaMinus) (n := 4) (p := 3)
           (f := 1) (by norm_num) h)).2.2.2.2.2 rfl
     exact center_eq_bot_of_lieModel (by norm_num) h (by rw [hcard]; decide)
 
@@ -110,7 +80,7 @@ private theorem fStarSimple_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A 
   · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h2))
   · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h3)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h4))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (smallF3OmegaQuotient_of_mulEquiv e h5))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Omega.smallF3OmegaQuotient_of_mulEquiv e h5))))
 
 theorem fStarSimple_of_isFStar {X : Type} [Group X] [Finite X] (h : IsFStar X) :
     FStarSimple (X ⧸ Open.fusionZStar X) := by
@@ -129,14 +99,14 @@ theorem fStarSimple_of_isFStar {X : Type} [Group X] [Finite X] (h : IsFStar X) :
       (by rw [GH74.card_of_lieModel_PSU (G := X ⧸ pPrimeCore 2 X) (n := 3) (p := 3) (f := 1)
         (by norm_num) (by norm_num) h4]; decide)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr
-      (smallF3OmegaQuotient_of_mulEquiv (Sol78.coreQuotientCenterEquiv X)
+      (Omega.smallF3OmegaQuotient_of_mulEquiv (Sol78.coreQuotientCenterEquiv X)
         (smallF3OmegaQuotient_center_quotient h5)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       (LieModel.of_mulEquiv (Sol78.coreQuotientCenterEquiv X) h6)))))))
 
 theorem fusionZStar_eq_center_of_pPrimeCore_eq_bot {K : Type} [Group K]
     (h : pPrimeCore 2 K = ⊥) : Open.fusionZStar K = center K := by
-  rw [Sol78.fusionZStar_eq_comap K]
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore K]
   ext x
   constructor
   · intro hx
@@ -169,7 +139,7 @@ theorem isFStar_of_fStarSimple {K : Type} [Group K] (hO : pPrimeCore 2 K = ⊥)
   · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e.symm h3)))
   · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e.symm h4))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr
-      (Or.inl (smallF3OmegaQuotient_of_mulEquiv e.symm h5)))))
+      (Or.inl (Omega.smallF3OmegaQuotient_of_mulEquiv e.symm h5)))))
 
 theorem isSimpleChevalleyOver_three_of_fStarSimple {S : Type} [Group S] (h : FStarSimple S) :
     HarrisLit.IsSimpleChevalleyOver 3 S := by
@@ -232,21 +202,21 @@ theorem false_of_fStarSimple_psl_two_seventeen {S : Type} [Group S] (h : FStarSi
     · have hcard : Nat.card S = ordBC 3 (3 ^ 1) :=
         (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S) (t := .POmegaOdd)
           (n := 3) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaOdd) (n := 3) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaOdd) (n := 3) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.1 rfl
       have hc : ¬ 17 ∣ Nat.card S := by rw [hcard]; decide
       exact hc h17dvd
     · have hcard : Nat.card S = ordD 4 (3 ^ 1) :=
         (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S) (t := .POmegaPlus)
           (n := 4) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaPlus) (n := 4) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaPlus) (n := 4) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.2.1 rfl
       have hc : ¬ 17 ∣ Nat.card S := by rw [hcard]; decide
       exact hc h17dvd
     · have hcard : Nat.card S = ordTwistedD 4 (3 ^ 1) :=
         (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S) (t := .POmegaMinus)
           (n := 4) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaMinus) (n := 4) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaMinus) (n := 4) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.2.2 rfl
       have hc : ¬ 17 ∣ Nat.card S := by rw [hcard]; decide
       exact hc h17dvd

@@ -16,15 +16,11 @@ namespace Suzuki
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K] {X : Type*} [Group X]
 
-theorem suzukiB_le_normalizer_suzukiU (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    suzukiB a K ≤ normalizer (suzukiU a K : Set (suzukiGroup a K)) :=
-  sup_le le_normalizer (suzuki_borel_structure hK).2.2.2.1
-
 theorem exists_mem_sylow_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) (e : X ≃* suzukiGroup a K)
     (S : Sylow 2 X) :
     ∃ g : suzukiGroup a K, ∀ x : X, x ∈ (S : Subgroup X) ↔ g⁻¹ * e x * g ∈ suzukiU a K := by
   have hUX : IsPGroup 2 ((suzukiU a K).comap e.toMonoidHom) :=
-    (isPGroup_suzukiU hK).comap_of_injective e.toMonoidHom e.injective
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar.suzukiU_isPGroup hK).comap_of_injective e.toMonoidHom e.injective
   have hidx : ¬ 2 ∣ ((suzukiU a K).comap e.toMonoidHom).index := by
     rw [index_comap_of_surjective _ e.surjective]
     exact not_two_dvd_index_suzukiU hK
@@ -90,7 +86,7 @@ theorem mem_normalizer_of_conj_mem_suzukiB (hK : Nat.card K = 2 ^ (2 * a + 1))
     rw [map_mul, map_mul, map_inv]
     group
   rw [hS, hS, hconj]
-  exact mem_normalizer_iff.1 (suzukiB_le_normalizer_suzukiU hK hn) _
+  exact mem_normalizer_iff.1 (Quasithin.H.Sz.suzukiB_le_normalizer hK hn) _
 
 theorem normalizer_eq_map_suzukiB (hK : Nat.card K = 2 ^ (2 * a + 1))
     (e : X ≃* suzukiGroup a K) {S : Subgroup X} {g : suzukiGroup a K}

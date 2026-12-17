@@ -45,7 +45,7 @@ private theorem pRank_three_barM_le_two (hm3 : CFSG.Open.pRank 3 M ≤ 3)
     {t : ↥M ⧸ CFSG.pCore 2 ↥M} (ht : orderOf t = 3) (htL : t ∉ barM M L)
     (htc : ∀ x ∈ barM M L, x * t = t * x) : CFSG.Open.pRank 3 (barM M L) ≤ 2 := by
   obtain ⟨E, hEL, hE, hEc⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) (barM M L)
-  obtain ⟨hE', hc⟩ := CFSG.StandardType.isElemAbelian_sup_zpowers_of_card Nat.prime_three hE
+  obtain ⟨hE', hc⟩ := GLTheoremA.isElemAbelian_sup_zpowers_of_card Nat.prime_three hE
     hEc (ht ▸ pow_orderOf_eq_one t) (fun h => htL (hEL h)) (fun e he => htc e (hEL he))
   have hle : E ⊔ Subgroup.zpowers t ≤ barM M M := by
     rw [barM, Subgroup.subgroupOf_self,
@@ -65,8 +65,8 @@ private theorem not_dvd_card_inf (hLM : L ≤ M) (hd : d.Prime) (hd2 : d ≠ 2)
     (dvd_card_barM_of_dvd (inf_le_left.trans hLM) hd hd2 hdvd)
   have huL : Subgroup.zpowers (u : ↥M ⧸ CFSG.pCore 2 ↥M) ≤ barM M L :=
     Subgroup.zpowers_le.mpr (barM_mono inf_le_left u.2)
-  obtain ⟨hE', hc⟩ := CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hd
-    (CFSG.Open.isElemAbelian_zpowers
+  obtain ⟨hE', hc⟩ := GLTheoremA.isElemAbelian_sup_zpowers_of_card hd
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one
       (by rw [← Subgroup.orderOf_coe] at hu; exact hu ▸ pow_orderOf_eq_one _))
     (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hu, pow_one])
     (hs ▸ pow_orderOf_eq_one s) (fun h => hsL (huL h)) (fun e he => hsc e (huL he))

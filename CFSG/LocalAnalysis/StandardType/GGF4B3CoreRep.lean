@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4WeylMat
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,10 +17,6 @@ structure F4Rep (W : Type) [Group W] where
   inj : Function.Injective ρ
   hs : ∀ i, ρ (s i) = (Sm i).toMat
   gen : Subgroup.closure (Set.range s) = ⊤
-
-theorem pow_four_eq {M : Type*} [Monoid M] (z : M) : z ^ 4 = z * z * (z * z) := by
-  have e1 : z ^ 4 = z ^ 2 * z ^ 2 := pow_add z 2 2
-  rw [e1, pow_two]
 
 namespace F4Rep
 
@@ -111,20 +110,6 @@ theorem refl_rep {t : W} (ht : R.IsRefl t) : ∃ x, x < 24 ∧ R.ρ t = (Rm x).t
   refine ⟨y, hy, ?_⟩
   rw [map_mul, map_mul, R.hs j, hxj, ← e]
 
-theorem orderOf_conj_eq (g a : W) : orderOf (g * a * g⁻¹) = orderOf a := by
-  rw [orderOf_eq_orderOf_iff]
-  intro n
-  rw [conj_pow]
-  constructor
-  · intro h
-    have h2 : g * a ^ n = g := mul_inv_eq_one.mp h
-    calc a ^ n = g⁻¹ * (g * a ^ n) := (inv_mul_cancel_left g (a ^ n)).symm
-      _ = g⁻¹ * g := by rw [h2]
-      _ = 1 := inv_mul_cancel g
-  · intro h
-    rw [h]
-    simp
-
 theorem relM_of_orders {a0 a1 a2 : W} {x0 x1 x2 : M4} (h0 : R.ρ a0 = x0.toMat)
     (h1 : R.ρ a1 = x1.toMat) (h2 : R.ρ a2 = x2.toMat) (o01 : orderOf (a0 * a1) = 3)
     (o12 : orderOf (a1 * a2) = 4) (o02 : orderOf (a0 * a2) = 2) : relM x0 x1 x2 := by
@@ -147,7 +132,7 @@ theorem relM_of_orders {a0 a1 a2 : W} {x0 x1 x2 : M4} (h0 : R.ρ a0 = x0.toMat)
   · apply M4.toMat_injective
     rw [M4.toMat_pw4, M4.toMat_one]
     have h := pow_orderOf_eq_one ((x1.mul x2).toMat)
-    rw [ord12, pow_four_eq] at h
+    rw [ord12, kl_pow_four] at h
     exact h
   · intro h
     have h' := congrArg M4.toMat h
@@ -193,13 +178,13 @@ theorem classify {a0 a1 a2 : W} (h0 : R.IsRefl a0) (h1 : R.IsRefl a1) (h2 : R.Is
   obtain ⟨g1, T, hT, e1⟩ := R.stage1_conj h1
   have o01' : orderOf (g1 * a0 * g1⁻¹ * R.s T) = 3 := by
     rw [← e1, show g1 * a0 * g1⁻¹ * (g1 * a1 * g1⁻¹) = g1 * (a0 * a1) * g1⁻¹ by group,
-      orderOf_conj_eq, o01]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o01]
   have o12' : orderOf (R.s T * (g1 * a2 * g1⁻¹)) = 4 := by
     rw [← e1, show g1 * a1 * g1⁻¹ * (g1 * a2 * g1⁻¹) = g1 * (a1 * a2) * g1⁻¹ by group,
-      orderOf_conj_eq, o12]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o12]
   have o02' : orderOf (g1 * a0 * g1⁻¹ * (g1 * a2 * g1⁻¹)) = 2 := by
     rw [show g1 * a0 * g1⁻¹ * (g1 * a2 * g1⁻¹) = g1 * (a0 * a2) * g1⁻¹ by group,
-      orderOf_conj_eq, o02]
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o02]
   rcases hT with rfl | rfl
   · obtain ⟨g2, c0, c1, c2⟩ := R.stage2B_conj (h0.conj g1) (h2.conj g1) o01' o12' o02'
     refine ⟨g2 * g1, Or.inl ⟨?_, ?_, ?_⟩⟩

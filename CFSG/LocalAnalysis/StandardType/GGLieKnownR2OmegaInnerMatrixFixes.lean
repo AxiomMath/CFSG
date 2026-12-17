@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaInnerMatrixFrameAux
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
 
 public section
 
@@ -58,12 +61,12 @@ private theorem imat_stabilizes_siegelY {ι F : Type} [Fintype ι] [DecidableEq 
   intro x hx
   have hx' : x ∈ Submodule.span F {w : ι → F | ∃ g ∈ siegelGroup Q P.e P'.e,
       ∃ v, g v - v = w} := by
-    rw [siegelMovedSpace_eq h]; exact hx
+    rw [Radical.frame_movedSpace_eq h]; exact hx
   have hx'' : A' x ∈ Submodule.map (A' : (ι → F) →ₗ[F] (ι → F))
       (Submodule.span F {w : ι → F | ∃ g ∈ siegelGroup Q P.e P'.e, ∃ v, g v - v = w}) :=
     Submodule.mem_map_of_mem hx'
   have hthis := hmap hx''
-  rwa [siegelMovedSpace_eq h] at hthis
+  rwa [Radical.frame_movedSpace_eq h] at hthis
 
 private theorem imat_fixes_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [Finite F] [CharP F 2] {Q : QuadraticForm F (ι → F)} (hS : SpinOmegaData Q)
@@ -131,14 +134,14 @@ private theorem imat_fixes_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι] [
     have h1 : (A' : (ι → F) →ₗ[F] (ι → F)) x0 - x0 ∈ (⊥ : Submodule F (ι → F)) :=
       hx0fix A' (Subgroup.mem_zpowers A')
     have h2 : (A' : (ι → F) →ₗ[F] (ι → F)) x0 - x0 = 0 := imat_mem_bot_eq_zero h1
-    simpa only [LinearEquiv.coe_coe] using sub_eq_zero.mp h2
+    simpa only [LinearEquiv.coe_toLinearMap] using sub_eq_zero.mp h2
   let X : Submodule F (ι → F) :=
     LinearMap.ker ((A' : (ι → F) →ₗ[F] (ι → F)) - LinearMap.id) ⊓ siegelY F P.e P'.e
   have hXle : X ≤ siegelY F P.e P'.e := inf_le_right
   have hx0X : x0 ∈ X := by
     refine ⟨LinearMap.mem_ker.mpr ?_, hx0Y⟩
     rw [LinearMap.sub_apply, LinearMap.id_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [hx0A', sub_self]
   have hXne : X ≠ ⊥ := by
     intro hbot
@@ -150,10 +153,10 @@ private theorem imat_fixes_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι] [
       have h2 := imat_mem_ker_eq_zero hx.1
       have h3 : (A' : (ι → F) →ₗ[F] (ι → F)) x - x = 0 := by
         rwa [LinearMap.sub_apply, LinearMap.id_apply] at h2
-      simpa only [LinearEquiv.coe_coe] using sub_eq_zero.mp h3
+      simpa only [LinearEquiv.coe_toLinearMap] using sub_eq_zero.mp h3
     refine ⟨LinearMap.mem_ker.mpr ?_, hstabE1 x hx.2⟩
     rw [LinearMap.sub_apply, LinearMap.id_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [hcomm1 x hx.2, hxA', sub_self]
   have hX2 : ∀ x ∈ X, eichler Q P'.e P.f x ∈ X := by
     intro x hx
@@ -161,10 +164,10 @@ private theorem imat_fixes_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι] [
       have h2 := imat_mem_ker_eq_zero hx.1
       have h3 : (A' : (ι → F) →ₗ[F] (ι → F)) x - x = 0 := by
         rwa [LinearMap.sub_apply, LinearMap.id_apply] at h2
-      simpa only [LinearEquiv.coe_coe] using sub_eq_zero.mp h3
+      simpa only [LinearEquiv.coe_toLinearMap] using sub_eq_zero.mp h3
     refine ⟨LinearMap.mem_ker.mpr ?_, hstabE2 x hx.2⟩
     rw [LinearMap.sub_apply, LinearMap.id_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [hcomm2 x hx.2, hxA', sub_self]
   have hXY : X = siegelY F P.e P'.e := by
     rcases imat_submodule_eq_bot_or_siegelY h hXle hX1 hX2 with hbot | htop
@@ -175,7 +178,7 @@ private theorem imat_fixes_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι] [
   have h2 := imat_mem_ker_eq_zero hyX.1
   have h3 : (A' : (ι → F) →ₗ[F] (ι → F)) y - y = 0 := by
     rwa [LinearMap.sub_apply, LinearMap.id_apply] at h2
-  simpa only [LinearEquiv.coe_coe] using sub_eq_zero.mp h3
+  simpa only [LinearEquiv.coe_toLinearMap] using sub_eq_zero.mp h3
 
 private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] [Finite F] [CharP F 2] {Q : QuadraticForm F (ι → F)} (hS : SpinOmegaData Q)
@@ -237,12 +240,12 @@ private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [Decida
     intro y hy
     rw [mem_orth_iff]
     intro z hz
-    exact imat_polar_eq_zero_of_mem_siegelY h hz hy
+    exact Radical.core_polar_eq_zero_of_mem_siegelY h hz hy
   have hYperp_ne : siegelY F P.e P'.e ≠
       LinearMap.BilinForm.orthogonal (polarBilin Q) (siegelY F P.e P'.e) := by
     obtain ⟨m, hm, hQm, -⟩ := exists_nonsingular_of_finrank hS.nondeg
       (finrank_span_pair_le P.e P'.e) (by omega : 5 ≤ Module.finrank F (ι → F))
-    have hmnotY : m ∉ siegelY F P.e P'.e := fun hmY => hQm (imat_Q_eq_zero_of_mem_siegelY h hmY)
+    have hmnotY : m ∉ siegelY F P.e P'.e := fun hmY => hQm (Radical.core_Q_eq_zero_of_mem_siegelY h hmY)
     intro heq
     have hm' : m ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) (siegelY F P.e P'.e) := hm
     rw [← heq] at hm'
@@ -257,7 +260,7 @@ private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [Decida
     refine ⟨Submodule.mem_comap.mpr ?_, hx1P⟩
     have h1 := hx1fix A' (Subgroup.mem_zpowers A')
     rw [hf_apply]
-    simpa only [LinearEquiv.coe_coe] using h1
+    simpa only [LinearEquiv.coe_toLinearMap] using h1
   have hX'ne : X' ≠ siegelY F P.e P'.e := by
     intro heq
     have : x1 ∈ siegelY F P.e P'.e := by rw [← heq]; exact hx1X'
@@ -315,7 +318,7 @@ private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [Decida
       have hx1x : A' x - x ∈ siegelY F P.e P'.e := by
         have h := imat_mem_comap_apply hxX'.1
         rw [hf_apply] at h
-        simpa only [LinearEquiv.coe_coe] using h
+        simpa only [LinearEquiv.coe_toLinearMap] using h
       have hgsub : g (A' x) - g x = A' x - x := by
         rw [← map_sub]
         exact hgfix (A' x - x) (hYle_span hx1x)
@@ -328,7 +331,7 @@ private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [Decida
         rw [h2, hgsub]
         exact Submodule.add_mem _ hqY hx1x
       rw [hf_apply]
-      simpa only [LinearEquiv.coe_coe] using hmem
+      simpa only [LinearEquiv.coe_toLinearMap] using hmem
     refine ⟨g x, hgxX', ?_⟩
     exact imat_pi_equivariant hgorth hge hgf hge' hgf' x
   have hZne : Z ≠ ⊥ := by
@@ -371,7 +374,7 @@ private theorem imat_moves_Yperp_into_siegelY {ι F : Type} [Fintype ι] [Decida
   have hvX' : v ∈ X' := by rw [hX'eq]; exact hvv
   have hmem := imat_mem_comap_apply hvX'.1
   rw [hf_apply] at hmem
-  simpa only [LinearEquiv.coe_coe] using hmem
+  simpa only [LinearEquiv.coe_toLinearMap] using hmem
 
 theorem isometry_fixes_siegelY_of_trivial {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     [Finite F] [CharP F 2] {Q : QuadraticForm F (ι → F)} (hS : SpinOmegaData Q)

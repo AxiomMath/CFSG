@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141g
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TwoDHighAssembly
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.G2LongFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -123,7 +124,7 @@ theorem exists_twoD_core_two (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = 
         rw [thetaOrbit_latticeRealExt hG hα, thetaOrbit_latticeRealExt hG (simpleRoots_subset hwα),
           Set.image_pair, smul_comm_of_mem_closure hG hΨ hiso hmaps hw]
       F := F
-      map_torusGroup := map_subgroupOf_adjointGroup hF torusGroup_le_adjointGroup
+      map_torusGroup := map_subgroupOf_adjointGroup hF RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (map_frobTwistGL_torusGroup r e hcT)
       map_rootSubgroup := fun α hα α' h => by
         have e' : α' = δ α := toReal_injective (h.symm.trans (hθv α))
@@ -229,7 +230,7 @@ theorem exists_twoD_core_two (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = 
       have e : t⁻¹ * (t * y * t⁻¹) * t⁻¹⁻¹ = y := by group
       rwa [e] at h1
     have htc' : t * c' = x' := htc
-    have h1 := Inputs141e.mul_pow_mem_of_mem_normalizer htnorm hc' N
+    have h1 := inv_pow_mul_pow_mem htnorm hc' N
     rw [htN1, inv_one, one_mul, htc'] at h1
     refine ⟨N, hN, ?_⟩
     have h2 := D.coe_mem_orbitGroup_of_mem_orbitGroupC h1
@@ -269,11 +270,11 @@ theorem ratTwo_shape_twoDHigh
     obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
     obtain ⟨N, hN, hlN⟩ := Inputs141e.exists_odd_pow_eq_one hK2 l
     exact ⟨N, hN,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hlN⟩
+      HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hlN⟩
   have hΨ : IsRootComponent (componentRoots (rootCharHom a) i) := isRootComponent_componentRoots i
   have hSC : ∀ T : Set (Fin τ.rank → ℤ), torusGroup τ (AlgebraicClosure K) ⊔
       rootSpan τ (AlgebraicClosure K) T ≤ adjointGroup τ (AlgebraicClosure K) :=
-    fun T => sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    fun T => sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   obtain ⟨v, hv, hmaps, hpos, hG⟩ := S.exists_isGraphTwistT hT i hkind h5
   have hiso := S.iform_rhoTwist v
   have hinj := injective_of_iform _ hiso
@@ -302,7 +303,7 @@ theorem ratTwo_shape_twoDHigh
       ext g
       simp [mul_assoc]
     rw [e1, ← Subgroup.map_map, hQG]
-    exact CFSG.LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hyC)
+    exact RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hyC)
   have hπ : weylQuotientHom τ (AlgebraicClosure K) ⟨y, hyM⟩ = v := weylQuotientHom_eq hyv
   have hU : ∀ γ ∈ componentRoots (rootCharHom a) i,
       (rootSubgroup τ (AlgebraicClosure K) γ).map (frobTwistGL τ (AlgebraicClosure K) r e (y * Q)) =
@@ -315,7 +316,7 @@ theorem ratTwo_shape_twoDHigh
       rw [hFc]
       rfl
     rw [e1, ← Subgroup.map_map, S.frob.map_rootSubgroup γ hγr,
-      CFSG.RankThree.Lattice.GenFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
+      OrthogonalSemilinearFixedRootDatum.map_conj_rootSubgroup_of_mem_monomialSubgroup hyM
         ((S.frob.isRoot_iff γ).2 hγr), hπ]
     rfl
   have hpin' : ∀ β ∈ simpleRoots (componentRoots (rootCharHom a) i), ∀ A : SL2 (AlgebraicClosure K),
@@ -391,22 +392,12 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-theorem tag_simplyLaced_of_five_le_rank {τ : Tag} (h : 5 ≤ τ.rank) :
-    τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
-  cases τ with
-  | G2 => exact absurd h (by decide)
-  | F4 => exact absurd h (by decide)
-  | D4 => exact Or.inl rfl
-  | E6 => exact Or.inr (Or.inl rfl)
-  | E7 => exact Or.inr (Or.inr (Or.inl rfl))
-  | E8 => exact Or.inr (Or.inr (Or.inr rfl))
-
 theorem langOuterTwo_holds :
     Inputs141f.LangOuterTwo := by
   intro τ K _ _ hK2 p₀ S p hp hp5 a hT hap h1 i hkind
   have hp2 : p ≠ 2 := by omega
   have hTp : rootDiagUnit τ a ^ p = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have : CharP K 2 := hK2 ▸ ringChar.charP K
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
@@ -425,7 +416,7 @@ theorem langOuterTwo_holds :
   | twoD =>
     obtain ⟨hnin, h4, hcard⟩ := twoD_kind_unpack hk
     by_cases h5 : 5 ≤ compRank (componentRoots (rootCharHom a) i)
-    · have hτ := tag_simplyLaced_of_five_le_rank
+    · have hτ := CFSG.HardMathSupport.Timmesfeld.LangTorus.simplyLaced_of_five_le_rank
         (h5.trans (compRank_le_rank (componentRoots (rootCharHom a) i)))
       exact ratTwo_shape_twoDHigh S hK2 hp hp2 hτ hT i hk h5
     · have hr : compRank (componentRoots (rootCharHom a) i) = 4 := by omega

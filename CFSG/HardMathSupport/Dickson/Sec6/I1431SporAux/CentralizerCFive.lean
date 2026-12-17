@@ -44,8 +44,8 @@ theorem not_five_dvd_card_centralizer_c :
     have := h5.trans hdvd
     omega
   exact not_five_dvd_card_of_zStar hcore hsmall (v := ⟨xGmat, hxC⟩)
-    (Subtype.ext xGmat_mul_self') (fun h => xGmat_ne_one' (congrArg Subtype.val h))
-    (isolated_of_unique_involution xGmat_mul_self' xGmat_ne_one' hcx.symm hxC
+    (Subtype.ext Timmesfeld.SporadicBalance.MonsterEleven.xGmat_mul_self) (fun h => M.xGmat_ne_one (congrArg Subtype.val h))
+    (isolated_of_unique_involution Timmesfeld.SporadicBalance.MonsterEleven.xGmat_mul_self M.xGmat_ne_one hcx.symm hxC
       (fun t ht htx htc => eq_one_or_eq_xGmat_of_involution ht htx htc)) h5
 
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

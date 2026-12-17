@@ -49,7 +49,7 @@ theorem slHom_sl2Upper
     e6Data_valid.slHom k e6one (CFSG.LieType.Steinberg.sl2Upper c) =
       (e6Data_valid.xm k (Pi.single e6one 1) c : e6Data_valid.minGroup k) := by
   refine Units.ext ?_
-  rw [slHom_val, CFSG.LieType.Steinberg.coe_sl2Upper, e6Data_valid.blockOp_upper]
+  rw [slHom_val, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, e6Data_valid.blockOp_upper]
   exact (e6Data_valid.endo_xm k _ c).symm
 
 theorem slHom_sl2Lower
@@ -57,7 +57,7 @@ theorem slHom_sl2Lower
     e6Data_valid.slHom k e6one (CFSG.LieType.Steinberg.sl2Lower c) =
       (e6Data_valid.xm k (-Pi.single e6one 1) c : e6Data_valid.minGroup k) := by
   refine Units.ext ?_
-  rw [slHom_val, CFSG.LieType.Steinberg.coe_sl2Lower, e6Data_valid.blockOp_lower]
+  rw [slHom_val, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, e6Data_valid.blockOp_lower]
   exact (e6Data_valid.endo_xm k _ c).symm
 
 theorem exists_slHom_sigma
@@ -89,7 +89,7 @@ theorem exists_slHom_sigma
       have e : Matrix.SpecialLinearGroup.map θ (CFSG.LieType.Steinberg.sl2Upper c) =
           CFSG.LieType.Steinberg.sl2Upper (θ c) := by
         ext p q
-        fin_cases p <;> fin_cases q <;> simp [CFSG.LieType.Steinberg.coe_sl2Upper]
+        fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
       rw [e, slHom_sl2Upper]
     · intro x hx
       obtain ⟨c, rfl⟩ := (e6Data_valid.mem_rootGroup k).1 hx
@@ -98,7 +98,7 @@ theorem exists_slHom_sigma
       have e : Matrix.SpecialLinearGroup.map θ (CFSG.LieType.Steinberg.sl2Lower c) =
           CFSG.LieType.Steinberg.sl2Lower (θ c) := by
         ext p q
-        fin_cases p <;> fin_cases q <;> simp [CFSG.LieType.Steinberg.coe_sl2Lower]
+        fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
       rw [e, slHom_sl2Lower]
   exact hle hy
 
@@ -164,13 +164,13 @@ theorem mem_rankOneTwE6_of_mem
         (CFSG.LieType.Steinberg.sl2Upper d) = CFSG.LieType.Steinberg.sl2Upper (d : k) := by
     intro d
     ext p q
-    fin_cases p <;> fin_cases q <;> simp [CFSG.LieType.Steinberg.coe_sl2Upper]
+    fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   have hL : ∀ d : CFSG.LieType.Steinberg.TwistedD4.fixedField θ,
       Matrix.SpecialLinearGroup.map (CFSG.LieType.Steinberg.TwistedD4.fixedField θ).subtype
         (CFSG.LieType.Steinberg.sl2Lower d) = CFSG.LieType.Steinberg.sl2Lower (d : k) := by
     intro d
     ext p q
-    fin_cases p <;> fin_cases q <;> simp [CFSG.LieType.Steinberg.coe_sl2Lower]
+    fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   obtain ⟨ue, hue, hue'⟩ := exists_xm_neg_single_mem_rankOneTwE6 θ e.2
   obtain ⟨ua, hua, hua'⟩ := exists_xm_single_mem_rankOneTwE6 θ a.2
   obtain ⟨ub, hub, hub'⟩ := exists_xm_neg_single_mem_rankOneTwE6 θ b.2

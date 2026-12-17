@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.Subgroup.Center
 import Mathlib.Tactic.Group
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.ProdNormal
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Kernel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -48,7 +50,7 @@ private lemma ker_eq_center [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠
     (g : ↥H →* S₀ × S₀) (hg : Function.Surjective g)
     (hker : g.ker ≤ Subgroup.center ↥H) : g.ker = Subgroup.center ↥H := by
   refine le_antisymm hker ?_
-  have hScent : Subgroup.center S₀ = ⊥ := center_eq_bot_of_isSimpleGroup hS
+  have hScent : Subgroup.center S₀ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hS
   have hprod : Subgroup.center (S₀ × S₀) = ⊥ := by
     rw [Subgroup.center_prod, hScent, Subgroup.bot_prod_bot]
   intro z hz
@@ -71,37 +73,11 @@ private lemma ker_comap_fst (g : ↥H →* S₀ × S₀) :
   rw [← MonoidHom.comap_bot (f := MonoidHom.fst S₀ S₀), Subgroup.comap_comap,
     MonoidHom.comap_bot]
 
-private lemma subgroupOf_prodFst (g : ↥H →* S₀ × S₀) :
-    (prodFst g).subgroupOf H = ((MonoidHom.snd S₀ S₀).comp g).ker := by
-  change ((((MonoidHom.snd S₀ S₀).comp g).ker.map H.subtype).subgroupOf H) =
-    ((MonoidHom.snd S₀ S₀).comp g).ker
-  apply Subgroup.map_subtype_inj.mp
-  rw [Subgroup.map_subgroupOf_eq_of_le (Subgroup.map_subtype_le _)]
-
-private lemma subgroupOf_prodSnd (g : ↥H →* S₀ × S₀) :
-    (prodSnd g).subgroupOf H = ((MonoidHom.fst S₀ S₀).comp g).ker := by
-  change ((((MonoidHom.fst S₀ S₀).comp g).ker.map H.subtype).subgroupOf H) =
-    ((MonoidHom.fst S₀ S₀).comp g).ker
-  apply Subgroup.map_subtype_inj.mp
-  rw [Subgroup.map_subgroupOf_eq_of_le (Subgroup.map_subtype_le _)]
-
-private lemma map_subgroupOf_prodFst (g : ↥H →* S₀ × S₀)
-    (hg : Function.Surjective g) :
-    ((prodFst g).subgroupOf H).map g = (MonoidHom.snd S₀ S₀).ker := by
-  rw [subgroupOf_prodFst, ← ker_comap_snd]
-  exact Subgroup.map_comap_eq_self_of_surjective hg _
-
-private lemma map_subgroupOf_prodSnd (g : ↥H →* S₀ × S₀)
-    (hg : Function.Surjective g) :
-    ((prodSnd g).subgroupOf H).map g = (MonoidHom.fst S₀ S₀).ker := by
-  rw [subgroupOf_prodSnd, ← ker_comap_fst]
-  exact Subgroup.map_comap_eq_self_of_surjective hg _
-
 private lemma prodFst_ne_prodSnd (hS : ∃ a b : S₀, a * b ≠ b * a)
     (g : ↥H →* S₀ × S₀) (hg : Function.Surjective g) : prodFst g ≠ prodSnd g := by
   intro h
   have hmap : (MonoidHom.snd S₀ S₀).ker = (MonoidHom.fst S₀ S₀).ker := by
-    rw [← map_subgroupOf_prodFst g hg, ← map_subgroupOf_prodSnd g hg, h]
+    rw [← map_prodFst_subgroupOf_eq g hg, ← map_prodSnd_subgroupOf_eq g hg, h]
   have ha_exists : ∃ a : S₀, a ≠ 1 := by
     obtain ⟨a, b, hab⟩ := hS
     exact ⟨a, fun ha => hab (by rw [ha, one_mul, mul_one])⟩

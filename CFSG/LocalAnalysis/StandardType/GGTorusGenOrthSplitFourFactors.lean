@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JProd
 public import CFSG.RankThree.PartOne.K1214.SylowSL2
 public import CFSG.RankThree.PartOne.K159.CoverLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,7 +34,7 @@ theorem eq_left_or_right_of_splitFour {W : Type} [AddCommGroup W] [Module K W]
     T = T₁ ∨ T = T₂ := by
   have := CFSG.ClassicalInvolution.ModelFacts.finite_linearEquiv (F := K) (W := W)
   have hTA : CFSG.Assembly.IsComponentOf T (TauCeti.QuadraticMap.orthogonalGroup R) :=
-    ⟨ggSubnormal_le hTs, hTs,
+    ⟨Assembly.IsSubnormal.le hTs, hTs,
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hTq⟩
   rcases isComponentOf_eq_or_commute hTA hc₁ with h1 | h1
   · exact Or.inl h1
@@ -43,8 +44,8 @@ theorem eq_left_or_right_of_splitFour {W : Type} [AddCommGroup W] [Module K W]
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h1 h2
   have hTc : T ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup R,
       TauCeti.QuadraticMap.orthogonalGroup R⁆ := by
-    rw [← ggCommutator_eq_of_isQuasisimple hTq]
-    exact Subgroup.commutator_mono (ggSubnormal_le hTs) (ggSubnormal_le hTs)
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq]
+    exact Subgroup.commutator_mono (Assembly.IsSubnormal.le hTs) (Assembly.IsSubnormal.le hTs)
   have h5 : ⁅TauCeti.QuadraticMap.orthogonalGroup R,
       TauCeti.QuadraticMap.orthogonalGroup R⁆ ≤ Subgroup.centralizer (T : Set (W ≃ₗ[K] W)) := by
     rw [hsup]
@@ -73,7 +74,7 @@ theorem splitFour_inf_eq_bot {W : Type} [AddCommGroup W] [Module K W]
     rw [map_mul, map_mul]
     exact hcent (ψ₁ b) (hr₁ ▸ MonoidHom.mem_range.mpr ⟨b, rfl⟩)
   have hmem : a ∈ (⊥ : Subgroup (SL(2, K))) := by
-    rw [← CFSG.RankThree.PartOne.K1214.center_SL2_eq_bot]
+    rw [← center_SL2_eq_bot']
     exact ha
   have ha1 : a = 1 := Subgroup.mem_bot.mp hmem
   rw [ha1, map_one]
@@ -143,7 +144,7 @@ theorem splitFour_TJ_isComponent (F : SevOm.Frame Q p E r)
   have hJcentral : CFSG.Assembly.IsSubnormal J (isometryCentralizer Q (F.ι s)) :=
     (isComponentOf_isometryCentralizer hJ).2.1
   have hJsub : CFSG.Assembly.IsSubnormal J F₀ :=
-    ggSubnormal_mono hJcentral hJX (supportedBlock_le_isometryCentralizer _)
+    ggIsSubnormal_of_le_of_le hJcentral hJX (supportedBlock_le_isometryCentralizer _)
   have hTJsub : CFSG.Assembly.IsSubnormal TJ OW := by
     have h := ggSubnormal_map ρ (CFSG.Assembly.IsSubnormal.of_mathlib hJsub.subgroupOf)
     rwa [Subgroup.map_top, hrange] at h
@@ -235,7 +236,7 @@ theorem isPGroup_closure_pair {G : Type*} [Group G] {p e : ℕ} {u v : G}
     | mem y hy => rcases hy with rfl | rfl <;> assumption
     | one => simp
     | mul a b ha hb iha ihb =>
-        rw [(CFSG.RankThree.PartOne.K159.commute_of_mem_closure'
+        rw [(commute_of_mem_closure_pairwise
           (S := ({u, v} : Set G)) ?_ ha hb).mul_pow (p ^ e), iha, ihb, mul_one]
         intro s hs t ht
         rcases hs with rfl | rfl <;> rcases ht with rfl | rfl

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.S2Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -54,13 +59,6 @@ private theorem three_le_finrank_of_card [Module.Finite (ZMod 2) V] {U : Submodu
     rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
   have h4 : 2 ^ finrank (ZMod 2) U ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h2
   omega
-
-private theorem finrank_span_pair_le (x y : V) :
-    finrank (ZMod 2) (Submodule.span (ZMod 2) {x, y}) ≤ 2 := by
-  classical
-  have h := finrank_span_finset_le_card (R := ZMod 2) ({x, y} : Finset V)
-  rw [Set.finrank, Finset.coe_pair] at h
-  exact h.trans Finset.card_le_two
 
 private theorem exists_mem_not_mem_of_finrank_lt [Module.Finite (ZMod 2) V]
     {U P : Submodule (ZMod 2) V} (h : finrank (ZMod 2) P < finrank (ZMod 2) U) :
@@ -146,7 +144,7 @@ theorem exists_span2_of_typeC {c : S.O} (hc : c ∈ D.Cbar) {d : Vt S D.g D.t}
   have h3 : 3 ≤ finrank (ZMod 2) U := three_le_finrank_of_card h8
   obtain ⟨y, hyU, hyP⟩ := exists_mem_not_mem_of_finrank_lt
     (U := U) (P := Submodule.span (ZMod 2) {D.coord (a, 0), D.coord (0, a)})
-    (lt_of_le_of_lt (finrank_span_pair_le _ _) (by omega))
+    (lt_of_le_of_lt (GroupTheory.GLnTwoSplitting.finrank_span_pair_le _ _) (by omega))
   obtain ⟨p, q, hp, hq, rfl⟩ := hrep y hyU
   obtain ⟨α₁, δ₁, rfl⟩ := Submodule.mem_span_pair.mp hp
   obtain ⟨α₂, δ₂, rfl⟩ := Submodule.mem_span_pair.mp hq
@@ -179,8 +177,8 @@ theorem exists_span2_of_typeC {c : S.O} (hc : c ∈ D.Cbar) {d : Vt S D.g D.t}
   obtain ⟨e₁, e₂, hdet⟩ := hex δ₁ δ₂ hδ
   have hspan1 : D.span2 (D.coord (δ₁ • d, δ₂ • d)) = Submodule.span (ZMod 2) {d} := by
     rw [D.span2_coord]
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one δ₁ with rfl | rfl <;>
-      rcases OrthoF2.zmod2_eq_zero_or_eq_one δ₂ with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one δ₁ with rfl | rfl <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one δ₂ with rfl | rfl
     · exact absurd ⟨rfl, rfl⟩ hδ
     · rw [zero_smul, one_smul, Submodule.span_insert_zero]
     · rw [one_smul, zero_smul, Set.pair_comm, Submodule.span_insert_zero]
@@ -248,7 +246,7 @@ private theorem forall_mem_span_pair_eL_iff (haQ : Q a = 0) (hdQ : Q d = 0) (hd 
         (Submodule.mem_span_pair.mpr ⟨polar Q w a, polar Q w d, (hL w).symm⟩)
     have hpw : polar Q w (L w) = 0 := by
       rw [hL w, polar_add_right, polar_smul_right, polar_smul_right, smul_eq_mul, smul_eq_mul,
-        mul_comm (polar Q w d), OrthoF2.zmod2_add_self]
+        mul_comm (polar Q w d), Quasithin.G11.g12_add_self]
     intro x hx
     exact OrthoF2.map_eq_zero_of_mem_span_pair hw hLQ hpw hx
 
@@ -272,13 +270,13 @@ private theorem exists_pair_of_finrank_ge_three [FiniteDimensional (ZMod 2) V]
       rw [hQw', h0, zero_add]
       exact one_ne_zero
     · refine ⟨⟨w₀ + e, hw', hLw', ?_⟩, w₀, hw₀, hLw₀, h0⟩
-      rw [hQw', OrthoF2.zmod2_eq_one_of_ne_zero h0]
+      rw [hQw', zmod_two_eq_one h0]
       decide
   by_cases hA : ∃ w ∈ W, polar Q w a ≠ 0
   · obtain ⟨w, hwW, hwa⟩ := hA
-    refine hM w hwW a haW (eL_apply_a hd hL) haQ (OrthoF2.zmod2_eq_one_of_ne_zero hwa) ?_
+    refine hM w hwW a haW (eL_apply_a hd hL) haQ (zmod_two_eq_one hwa) ?_
     intro h0
-    rw [hL, OrthoF2.zmod2_eq_one_of_ne_zero hwa, one_smul] at h0
+    rw [hL, zmod_two_eq_one hwa, one_smul] at h0
     have h1 : polar Q w d • a + (1 : ZMod 2) • d = 0 := by
       rw [one_smul, add_comm]
       exact h0
@@ -295,7 +293,7 @@ private theorem exists_pair_of_finrank_ge_three [FiniteDimensional (ZMod 2) V]
       omega
     have hperp : LinearMap.BilinForm.orthogonal Q.polarBilin ((ZMod 2) ∙ a) = W := by
       rw [Submodule.eq_of_le_of_finrank_le hle hfin,
-        LinearMap.BilinForm.orthogonal_orthogonal hQ (OrthoF2.isRefl_polarBilin Q)]
+        LinearMap.BilinForm.orthogonal_orthogonal hQ (omegaA2_isRefl Q)]
     obtain ⟨x, hxd, hxa⟩ :=
       OrthoF2.exists_polar_eq_one_polar_eq_zero hQ (OrthoF2.linearIndependent_pair_symm hli)
     have hxW : x ∈ W := by
@@ -337,7 +335,7 @@ theorem exists_span2_of_t_mul_typeA (hw : S.width = 4) {c : S.O} (hc : c ∈ D.C
   have hγγ : ∀ x, D.resC ⟨c, hc⟩ (D.resC ⟨c, hc⟩ x) = x := by
     have h : D.resC ⟨c, hc⟩ * D.resC ⟨c, hc⟩ = 1 := by
       rw [hγ]
-      exact eichler_mul_self hd
+      exact AS35YR.siegel_mul_self hd
     exact fun x => apply_apply_of_mul_self h x
   have hL : ∀ w, D.resC ⟨c, hc⟩ w - w = polar D.QV w a • d + polar D.QV w d • a := by
     intro w
@@ -352,7 +350,7 @@ theorem exists_span2_of_t_mul_typeA (hw : S.width = 4) {c : S.O} (hc : c ∈ D.C
     rw [← hx]
     refine congrArg D.coord (Prod.ext rfl ?_)
     have h2 : ∀ z : Vt S D.g D.t, (2 : ℕ) • z = 0 := fun z => by
-      rw [two_nsmul, OrthoF2.vec_add_self]
+      rw [two_nsmul, f2_add_self]
     have e : D.resC ⟨c, hc⟩ (D.resC ⟨c, hc⟩ u + D.resC ⟨c, hc⟩ v - u) -
         (D.resC ⟨c, hc⟩ u + D.resC ⟨c, hc⟩ v - u) - (D.resC ⟨c, hc⟩ v - v) =
         (2 : ℕ) • (u + v - D.resC ⟨c, hc⟩ u - D.resC ⟨c, hc⟩ v) := by
@@ -408,7 +406,7 @@ theorem exists_q_ne_zero_of_t_mul_typeC {c : S.O} (hc : c ∈ D.Cbar) {d : Vt S 
   have haQ : D.QV a = 0 := D.QV_aV
   have hγ := D.resC_eq_eichler hc hcd
   obtain ⟨v, hv⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero D.QV_nondegenerate ha0
-  have hv1 : polar D.QV a v = 1 := OrthoF2.zmod2_eq_one_of_ne_zero hv
+  have hv1 : polar D.QV a v = 1 := zmod_two_eq_one hv
   have hA : polar D.QV v a = 1 := by rw [polar_comm]; exact hv1
   have key : polar D.QV (eichler D.QV a d v) v = 1 := by
     rw [eichler_apply_zmod2 haQ hd v]

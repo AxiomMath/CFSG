@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1ConstrainedPhase3Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,23 +25,6 @@ theorem le_of_glbIsMaxTwoLocal_of_le_sup {H A V₁ : Subgroup G} (hH : GLBIsMaxT
     ⟨pCoreOf 2 A, hA, CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 A, rfl⟩
   have heq := hH.2 _ h2 (hle.trans hX)
   exact (le_sup_left.trans hX).trans heq.le
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer_zpowers {z v : G}
-    (hv : v ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G)) {y : G}
-    (hy : y ∈ Subgroup.centralizer ({z} : Set G)) :
-    v * y * v⁻¹ ∈ Subgroup.centralizer ({z} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-  have h1 : v⁻¹ * z * v⁻¹⁻¹ ∈ Subgroup.zpowers z :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hv) z).mp (Subgroup.mem_zpowers z)
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
-  have hkz : v⁻¹ * z * v = z ^ k := by simpa using hk.symm
-  have hcomm : y * (v⁻¹ * z * v) = (v⁻¹ * z * v) * y := by
-    rw [hkz]
-    exact ((Commute.zpow_right (hy : Commute y z) k).eq)
-  calc v * y * v⁻¹ * z = v * (y * (v⁻¹ * z * v)) * v⁻¹ := by group
-    _ = v * ((v⁻¹ * z * v) * y) * v⁻¹ := by rw [hcomm]
-    _ = z * (v * y * v⁻¹) := by group
 
 omit [Finite G] in
 theorem normalizer_zpowers_le_normalizer_primeCore_centralizer (p : ℕ) {z v : G}

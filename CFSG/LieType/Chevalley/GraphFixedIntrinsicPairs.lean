@@ -4,6 +4,9 @@ public import CFSG.LieType.Chevalley.D4TripleA2Lemmas
 public import CFSG.LieType.Chevalley.GraphFixedParameterFields
 public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -14,10 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem subgroupOf_inf_subgroupOf (H K C : Subgroup G) :
-    (H ⊓ K).subgroupOf C = H.subgroupOf C ⊓ K.subgroupOf C :=
-  Subgroup.comap_inf _ _ _
 
 theorem subgroupOf_covBy_subgroupOf_iff {C A B : Subgroup G} (hA : A ≤ C) (hB : B ≤ C) :
     A.subgroupOf C ⋖ B.subgroupOf C ↔ A ⋖ B := by
@@ -37,20 +36,12 @@ theorem subgroupOf_covBy_subgroupOf_iff {C A B : Subgroup G} (hA : A ≤ C) (hB 
   rw [hfA, hfB] at h
   exact h.symm
 
-theorem normalizer_subgroupOf_eq {U C : Subgroup G} (hUC : U ≤ C) :
-    Subgroup.normalizer ((U.subgroupOf C : Subgroup C) : Set C) =
-      (C ⊓ Subgroup.normalizer (U : Set G)).subgroupOf C := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-  refine ⟨fun hx => ⟨x.2, mem_normalizer_of_mem_normalizer_subgroupOf hUC hx⟩,
-    fun ⟨_, hx⟩ => Subgroup.mem_normalizer_iff.2 fun y => (Subgroup.mem_normalizer_iff.1 hx) y⟩
-
 variable {ι : Type*} {C U V B B' : Subgroup G} {P Q X Y : ι → Subgroup G}
 
 theorem map_subgroupOf_eq_of_normalizer (hUC : U ≤ C) (hN : C ⊓ Subgroup.normalizer (U : Set G) = B)
     {β : MulAut C} (hβ : (U.subgroupOf C).map β.toMonoidHom = U.subgroupOf C) :
     (B.subgroupOf C).map β.toMonoidHom = B.subgroupOf C := by
-  rw [← hN, ← normalizer_subgroupOf_eq hUC, Subgroup.map_equiv_normalizer_eq, hβ]
+  rw [← hN, ← mc_normalizer_subgroupOf hUC, Subgroup.map_equiv_normalizer_eq, hβ]
 
 theorem exists_map_eq_of_covBy (hcov : ∀ A ≤ C, B ⋖ A ↔ ∃ a, A = P a) (hBC : B ≤ C)
     (hPC : ∀ a, P a ≤ C) {β : MulAut C}
@@ -87,10 +78,10 @@ theorem exists_perm_map_eq [Finite ι] (hBC : B ≤ C) (hB'C : B' ≤ C) (hPC : 
   choose π₂ hπ₂ using exists_map_eq_of_covBy hcov' hB'C hQC
     (map_subgroupOf_eq_of_normalizer hVC hNV hβV)
   have hY : ∀ a, ((Y a).subgroupOf C).map β.toMonoidHom = (Y (π₁ a)).subgroupOf C := fun a => by
-    rw [← hPV, ← hPV, subgroupOf_inf_subgroupOf, subgroupOf_inf_subgroupOf,
+    rw [← hPV, ← hPV, inf_subgroupOf, inf_subgroupOf,
       Subgroup.map_inf_eq _ _ _ β.injective, hπ₁, hβV]
   have hX : ∀ a, ((X a).subgroupOf C).map β.toMonoidHom = (X (π₂ a)).subgroupOf C := fun a => by
-    rw [← hQU, ← hQU, subgroupOf_inf_subgroupOf, subgroupOf_inf_subgroupOf,
+    rw [← hQU, ← hQU, inf_subgroupOf, inf_subgroupOf,
       Subgroup.map_inf_eq _ _ _ β.injective, hπ₂, hβU]
   have h12 : ∀ a, π₂ a = π₁ a := by
     intro a
@@ -270,7 +261,7 @@ theorem graphFixedRootGroup_inf_normalizer_graphFixedNegUnipotent
   have hn : canonicalRep (coxeterSystem t.tag) K w₀ ∈ graphFixedRootGroup t K σ :=
     canonicalRep_mem_graphFixedRootGroup (mem_relWeylTwist_of_forall_length_le hmax)
   rw [← map_conj_graphFixedPosUnipotent (K := K) (σ := σ) hmax,
-    ← Subgroup.map_equiv_normalizer_eq, ← map_conj_self hn,
+    ← Subgroup.map_equiv_normalizer_eq, ← map_conj_self_of_mem hn,
     ← Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent hσ,
     map_conj_graphFixedRootBorel hmax hσ]
@@ -285,15 +276,15 @@ variable (t K σ) in
       β.toMonoidHom = (graphFixedNegUnipotent t K σ).subgroupOf (graphFixedRootGroup t K σ)}
   mul_mem' := by
     rintro β γ ⟨hβU, hβV⟩ ⟨hγU, hγV⟩
-    exact ⟨by rw [map_mulAut_mul, hγU, hβU], by rw [map_mulAut_mul, hγV, hβV]⟩
+    exact ⟨by rw [map_mul_toMonoidHom, hγU, hβU], by rw [map_mul_toMonoidHom, hγV, hβV]⟩
   one_mem' := ⟨map_mulAut_one _, map_mulAut_one _⟩
   inv_mem' := by
     rintro β ⟨hβU, hβV⟩
     refine ⟨?_, ?_⟩
     · conv_lhs => rw [← hβU]
-      rw [← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+      rw [← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
     · conv_lhs => rw [← hβV]
-      rw [← map_mulAut_mul, inv_mul_cancel, map_mulAut_one]
+      rw [← map_mul_toMonoidHom, inv_mul_cancel, map_mulAut_one]
 
 variable (t K σ) in
 @[expose] def PermutesSimpleOrbitGroups
@@ -355,8 +346,8 @@ theorem diagram_fixed_intrinsic_simple_pairs
     intro β π hπ a
     have h := congrArg (fun H : Subgroup (graphFixedRootGroup t K σ.toRingHom) => Nat.card H)
       (hπ a).1
-    rw [Subgroup.card_map_of_injective β.injective, card_subgroupOf_of_le (orbitXSubgroup_le a),
-      card_subgroupOf_of_le (orbitXSubgroup_le (π a)), natCard_orbitXSubgroup,
+    rw [Subgroup.card_map_of_injective β.injective, natCard_subgroupOf_eq_natCard_of_le (orbitXSubgroup_le a),
+      natCard_subgroupOf_eq_natCard_of_le (orbitXSubgroup_le (π a)), natCard_orbitXSubgroup,
       natCard_orbitXSubgroup] at h
     exact h
   refine ⟨huniq, ?_, fun β _ π hπ => hcard β π hπ, ?_⟩
@@ -368,9 +359,9 @@ theorem diagram_fixed_intrinsic_simple_pairs
     obtain ⟨hγX, hγY⟩ := hφ γ a
     obtain ⟨hβX, hβY⟩ := hφ β (φ γ a)
     refine ⟨?_, ?_⟩
-    · rw [Subgroup.coe_mul, map_mulAut_mul, hγX, hβX]
+    · rw [Subgroup.coe_mul, map_mul_toMonoidHom, hγX, hβX]
       rfl
-    · rw [Subgroup.coe_mul, map_mulAut_mul, hγY, hβY]
+    · rw [Subgroup.coe_mul, map_mul_toMonoidHom, hγY, hβY]
       rfl
   ·
     rintro rfl p f hp hf hK hσq β hβ π hπ

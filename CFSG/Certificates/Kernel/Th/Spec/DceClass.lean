@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.Th.S.OutS
 public import CFSG.Certificates.Kernel.Th.Spec.DceCore
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -38,8 +41,8 @@ private theorem cls_conj (hC : MCtx M LT LC LI TL VL NL x φ) {CB P Q adv : ℕ 
     rcases Nat.eq_zero_or_pos k with rfl | hk0
     · exact ⟨h0, 1, by rw [inv_one, one_mul, mul_one]⟩
     obtain ⟨J, hJ⟩ := hi k hk0 hk
-    obtain ⟨e1, r⟩ := andB_iff.1 hJ
-    obtain ⟨e2, e3⟩ := andB_iff.1 r
+    obtain ⟨e1, r⟩ := stAndB.1 hJ
+    obtain ⟨e2, e3⟩ := stAndB.1 r
     have hp : P J < k := Nat.blt_eq.mp e1
     have he : mat CB k = mul24 (mul24 (let24 LT (byte LI (Q J))) (mat CB (P J))) (let24 LT (Q J)) :=
       Nat.eq_of_beq_eq_true e3
@@ -78,14 +81,6 @@ theorem runClass2_conj (hC : MCtx M LT LC LI TL VL NL x φ) {CB : ℕ → ℕ} {
   rw [runClass2_eq] at h
   exact cls_conj hC h0 h
 
-private theorem natRec_add_eq_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_add_eq_sum F k, Finset.sum_range_succ, Nat.add_comm]
-
 private theorem sumBelow_eq_sum64 (m : ℕ) (f : ℕ → ℕ) : ∀ hi, CFSG.KC.Loop.sumBelow m hi f =
     ∑ i ∈ Finset.range (64 * hi), Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m)
   | 0 => by simp [CFSG.KC.Loop.sumBelow]
@@ -96,7 +91,7 @@ private theorem sumBelow_eq_sum64 (m : ℕ) (f : ℕ → ℕ) : ∀ hi, CFSG.KC.
     have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
       change hi <<< 6 + l = _
       rw [Nat.shiftLeft_eq, Nat.mul_comm]
-    rw [e, natRec_add_eq_sum, sumBelow_eq_sum64 m f hi, Nat.mul_succ, Finset.sum_range_add]
+    rw [e, Mols4.rec_sum, sumBelow_eq_sum64 m f hi, Nat.mul_succ, Finset.sum_range_add]
     simp only [e2]
     exact Nat.add_comm _ _
 
@@ -138,7 +133,7 @@ private theorem coreInner {t : ℕ} {B : ℕ → ℕ} {m : ℕ}
     (h : Nat.rec (motive := fun _ => Bool) true (fun j acc2 => andB acc2
       (Bool.rec (motive := fun _ => Bool) true false (Nat.beq t (B j)))) m = true) :
     ∀ j < m, t ≠ B j := fun j hj =>
-  Nat.ne_of_beq_eq_false ((CFSG.Certificates.DceLoop.bnot_iff _).1
+  Nat.ne_of_beq_eq_false ((bNot_eq_true _).1
     ((allB_iff (fun j => Bool.rec (motive := fun _ => Bool) true false (Nat.beq t (B j))) m).1
       h j hj))
 

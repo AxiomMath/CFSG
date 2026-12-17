@@ -220,3 +220,17 @@ abbrev Rec := Nat × List Nat × List (Nat × Nat × Nat × Nat) ×
 end CFSG.TwoNodeSmall.WitK
 
 end
+
+namespace CFSG.TwoNodeSmall.LaneSound
+open CFSG.TwoNodeSmall
+open CFSG.TwoNodeSmall.WitK
+
+public theorem nthK_eq {α : Type} (d : α) (l : List α) (k : Nat) : nthK d l k = l.getD k d := by
+  induction l generalizing k with
+  | nil => rfl
+  | cons x l ih =>
+    cases k with
+    | zero => rfl
+    | succ k => exact ih k
+
+end CFSG.TwoNodeSmall.LaneSound

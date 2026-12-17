@@ -129,3 +129,60 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 @[expose] def RhatL1 : List (Perm (Fin 16)) := (List.finRange 16).map tr1
 
 end CFSG.GH74.GLS.C3.Layer2.L5
+
+end
+
+namespace CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+public theorem x16_comm (a b : Fin 16) : xor16 a b = xor16 b a := Fin.ext (Nat.xor_comm _ _)
+
+end CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+namespace CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+public theorem x16_self (a : Fin 16) : xor16 a a = 0 := Fin.ext (by simp [xor16])
+
+end CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+namespace CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+public theorem x16_assoc (a b c : Fin 16) : xor16 (xor16 a b) c = xor16 a (xor16 b c) :=
+  Fin.ext (Nat.xor_assoc _ _ _)
+
+end CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+namespace CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+public theorem x16_zero (a : Fin 16) : xor16 a 0 = a := Fin.ext (by simp [xor16])
+
+end CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+namespace CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+public theorem x16_zero_left (a : Fin 16) : xor16 0 a = a := Fin.ext (by simp [xor16])
+
+end CFSG.GH74.GLS.C3.Layer2.L5.Rec1
+
+namespace CertificateChecks.Batch5062
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.C3
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG.GH74.GLS.C3.Layer2.L5
+open Equiv
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.C3
+open CFSG.GH74.GLS.C3.Layer2
+open CFSG.GH74.GLS.C3.Layer2.L5
+open Equiv
+open CFSG.GH74.GLS.C3.Layer2
+set_option maxRecDepth 100000
+
+public theorem d8L_length_0 : d8L.length = 8 := by
+  decide +kernel
+
+end CertificateChecks.Batch5062

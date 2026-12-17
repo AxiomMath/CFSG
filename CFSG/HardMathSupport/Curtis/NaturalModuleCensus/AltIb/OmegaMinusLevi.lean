@@ -8,10 +8,9 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinus
 
 open Matrix CFSG.Assembly.LowTwoRank CFSG.Open CFSG.LieType.BorelTits
 open scoped commutatorElement
-open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.SpCell
-  (cnt cnt_le_card cnt_lt_of_cut StepCoord topN topEmb cnt_topEmb exists_topEmb_eq
-    topEmb_injective reindexGL coe_reindexGL stepLeviGL stepLeviGL_injective stepLeviGL_ne_one
-    open_of_isQuasisimple)
+open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.SpCell (cnt cnt_le_card cnt_lt_of_cut
+  StepCoord topN topEmb cnt_topEmb exists_topEmb_eq topEmb_injective reindexGL coe_reindexGL
+  stepLeviGL stepLeviGL_injective stepLeviGL_ne_one)
 
 variable {r : ℕ} {F : Type} [Field F] {b c : F}
 
@@ -118,7 +117,7 @@ theorem SL_perfect_or_subsingleton [Finite F] [CharP F 2] (k : ℕ)
           omega
         · have : (n : ℕ) = 1 := by omega
           exact absurd ⟨rfl, by rw [hn, this]; norm_num⟩ hk
-      exact Group.isPerfect_def.1 (LieType.HighestRoot.isQuasisimple_SL2_of_four_le hK4).1
+      exact Group.isPerfect_def.1 (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hK4).1
   · left
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
     exact Group.isPerfect_def.1 (LieType.Universal.SpecialLinear.isQuasisimple m F (by omega)).1

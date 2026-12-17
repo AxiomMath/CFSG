@@ -45,3 +45,28 @@ theorem borel_weyl_generation
   rw [h1, monomialSubgroup, ← sup_assoc, sup_eq_left.2 hHB]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.QuasithinUnique.K1
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem simpleRootSubgroup_le_posUnipotent
+    (i : Fin τ.rank) :
+    rootSubgroup τ K (Pi.single i 1) ≤ posUnipotent τ K :=
+  le_iSup₂_of_le (Pi.single i 1) ⟨isRoot_single τ i, by rw [height_single]; exact one_pos⟩ le_rfl
+
+end CFSG.QuasithinUnique.K1
+
+namespace CFSG.RankThree.CentralCover
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup : torusGroup τ K ≤ adjointGroup τ K :=
+  (Subgroup.closure_le _).2 (by rintro _ ⟨⟨i, t⟩, rfl⟩; exact torusElt_mem_adjointGroup i t)
+
+end CFSG.RankThree.CentralCover

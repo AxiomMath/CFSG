@@ -178,7 +178,7 @@ theorem wClos_le_F4 (h137 : Thm13_6_7_F4) (h1326 : Input1326Two_F4)
       exact hP2 a ha
 
     have hP3 : ∃ a ∈ A, a * (x₃ : G) ≠ x₃ * a := by
-      obtain ⟨a, ha, haV⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+      obtain ⟨a, ha, haV⟩ := not_le_iff_exists_mem_notMem.mp hAC
       refine ⟨a, ha, fun h3 => haV ?_⟩
       have h3' := (hc a ha x₃).mp h3
       rw [hx₃] at h3'

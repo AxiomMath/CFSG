@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Modules
 public import CFSG.Quasithin.Background.B4ModelsAction
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -15,12 +20,8 @@ section F4
 
 variable {K : Type} [Field K]
 
-theorem f4_omega_ne_zero {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  rintro rfl
-  simp at hω
-
 theorem f4_omega_add_one_ne_one {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω + 1 ≠ 1 := fun h =>
-  f4_omega_ne_zero hω (by linear_combination h)
+  root_ne_zero hω (by linear_combination h)
 
 theorem f4_omega_add_one_ne_omega {ω : K} : ω + 1 ≠ ω := fun h =>
   one_ne_zero (by linear_combination h : (1 : K) = 0)
@@ -32,63 +33,20 @@ theorem f4_cube {x : K} (h4 : ∀ x : K, x ^ 4 = x) (hx : x ≠ 0) : x ^ 3 = 1 :
   · exact absurd h' hx
   · linear_combination h'
 
-theorem f4_pow_four [Finite K] (hK : Nat.card K = 4) (x : K) : x ^ 4 = x := by
-  have := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have := FiniteField.pow_card x
-  rwa [hc] at this
-
-theorem f4_exists_omega [Finite K] (hK : Nat.card K = 4) : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  obtain ⟨ω, hω⟩ : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-    by_contra hall
-    push Not at hall
-    have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-      by_cases hx : x = 0
-      · simp [hx]
-      · simp [hall x hx]
-    have h1 := Finset.card_le_card hsub
-    rw [Finset.card_univ, hc] at h1
-    have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-    omega
-  refine ⟨ω, ?_⟩
-  have h3 : ω ^ 3 = 1 := f4_cube (f4_pow_four hK) hω.1
-  have : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.mp this with h | h
-  · exact absurd (sub_eq_zero.mp h) hω.2
-  · exact h
-
 variable [CharP K 2]
-
-theorem f4_two_eq_zero : (2 : K) = 0 := CharP.cast_eq_zero K 2
-
-theorem f4_omega_ne_one {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  rintro rfl
-  have h2 := f4_two_eq_zero (K := K)
-  have : (1 : K) = 0 := by linear_combination hω - h2
-  exact one_ne_zero this
-
-theorem f4_eq_of_add_eq_zero {x c : K} (h : x + c = 0) : x = c := by
-  have h2 := f4_two_eq_zero (K := K)
-  linear_combination h - c * h2
 
 theorem f4_cases {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (h4 : ∀ x : K, x ^ 4 = x) (x : K) :
     x = 0 ∨ x = 1 ∨ x = ω ∨ x = ω + 1 := by
-  have h2 := f4_two_eq_zero (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   have key : x * (x + 1) * (x + ω) * (x + (ω + 1)) = 0 := by
     linear_combination h4 x + (ω + 1) * x ^ 3 * h2 + ω * x ^ 2 * h2 + (x ^ 2 + x) * hω
   rcases mul_eq_zero.mp key with h | h
   · rcases mul_eq_zero.mp h with h | h
     · rcases mul_eq_zero.mp h with h | h
       · exact Or.inl h
-      · exact Or.inr (Or.inl (f4_eq_of_add_eq_zero h))
-    · exact Or.inr (Or.inr (Or.inl (f4_eq_of_add_eq_zero h)))
-  · exact Or.inr (Or.inr (Or.inr (f4_eq_of_add_eq_zero h)))
-
-theorem f4_omega_add_one_ne_zero {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω + 1 ≠ 0 := fun h =>
-  f4_omega_ne_one hω (f4_eq_of_add_eq_zero h)
+      · exact Or.inr (Or.inl (eq_of_add_eq_zero_char_two h))
+    · exact Or.inr (Or.inr (Or.inl (eq_of_add_eq_zero_char_two h)))
+  · exact Or.inr (Or.inr (Or.inr (eq_of_add_eq_zero_char_two h)))
 
 end F4
 
@@ -139,9 +97,9 @@ theorem f4Pt_ne_zero (ω : K) (i : Fin 5) : f4Pt ω i ≠ 0 := by
 variable [CharP K 2]
 
 theorem f4Idx_pt {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (i : Fin 5) : f4Idx ω (f4Pt ω i) = i := by
-  have h0 := f4_omega_ne_zero hω
-  have h1 := f4_omega_ne_one hω
-  have h2 := f4_omega_add_one_ne_zero hω
+  have h0 := root_ne_zero hω
+  have h1 := omega_ne_one hω
+  have h2 := HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.omega_add_one_ne_zero hω
   have h3 := f4_omega_add_one_ne_one hω
   have h4 : ω + 1 ≠ ω := f4_omega_add_one_ne_omega
   fin_cases i <;> simp [f4Idx, f4Pt, h0, h1, h2, h3, h4]
@@ -269,7 +227,7 @@ theorem f4PermHom_eq_one (hω : ω ^ 2 + ω + 1 = 0) (h4 : ∀ x : K, x ^ 4 = x)
   have hc1 : c1 = c0 := by rw [← e02] at e12; simpa using e12
   have hc0 : c0 = 1 := by
     rw [hc1] at hdet'
-    have h2 := f4_two_eq_zero (K := K)
+    have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
     have : (c0 - 1) ^ 2 = 0 := by linear_combination hdet' + (1 - c0) * h2
     exact sub_eq_zero.mp (pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this)
   apply Units.ext
@@ -341,8 +299,8 @@ theorem f4c_sq (z : ZMod 2) : (f4c K z) ^ 2 = f4c K z := by
 
 theorem f4c_add_mul_omega_eq_zero {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {a b : ZMod 2}
     (h : f4c K a + f4c K b * ω = 0) : a = 0 ∧ b = 0 := by
-  have h0 := f4_omega_ne_zero hω
-  have h1 := f4_omega_add_one_ne_zero hω
+  have h0 := root_ne_zero hω
+  have h1 := HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux.omega_add_one_ne_zero hω
   have hz : ∀ z : ZMod 2, z = 0 ∨ z = 1 := by decide
   rcases hz a with rfl | rfl <;> rcases hz b with rfl | rfl
   · exact ⟨rfl, rfl⟩
@@ -364,7 +322,7 @@ theorem f4_exists_coord {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (h4 : ∀ x : K, x 
 
 theorem f4c_sq_add {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (a b : ZMod 2) :
     (f4c K a + f4c K b * ω) ^ 2 = f4c K (a + b) + f4c K b * ω := by
-  have h2 := f4_two_eq_zero (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   have ha := f4c_sq (K := K) a
   have hb := f4c_sq (K := K) b
   have hω' : ω ^ 2 = ω + 1 := by linear_combination hω - (ω + 1) * h2
@@ -386,7 +344,7 @@ theorem f4Theta_apply {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (x : Fin 5 → ZMod 2
       f4Theta ω x 1 1 = f4c K (x 1 + x 2 + x 3 + x 4) ∧
       f4Theta ω x 0 1 = f4c K (x 2 + x 3) + f4c K (x 3 + x 4) * ω ∧
       f4Theta ω x 1 0 = f4c K (x 2 + x 4) + f4c K (x 3 + x 4) * ω := by
-  have h2 := f4_two_eq_zero (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   have hω2 : ω ^ 2 = ω + 1 := by linear_combination hω - (ω + 1) * h2
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   have hω12 : (ω + 1) ^ 2 = ω := by linear_combination hω
@@ -518,20 +476,6 @@ section Alt
 
 variable {K : Type} [Field K] [CharP K 2] [Finite K] {ω : K}
 
-omit [CharP K 2] [Finite K] in
-theorem det_eq_one_of_mem_statedSL {g : GL (Fin 2) K}
-    (hg : g ∈ Assembly.LowTwoRank.StatedSL 2 K) : (g : Matrix (Fin 2) (Fin 2) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
-omit [CharP K 2] in
-theorem card_statedSL_two (hK : Nat.card K = 4) :
-    Nat.card ↥(Assembly.LowTwoRank.StatedSL 2 K) = 60 := by
-  have := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rw [← Nat.card_congr (Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toEquiv,
-    Matrix.card_SL_field, Fin.prod_univ_two, hc]
-  rfl
-
 theorem exists_equiv_alt (hω : ω ^ 2 + ω + 1 = 0) (h4 : ∀ x : K, x ^ 4 = x)
     (hK : Nat.card K = 4) :
     ∃ e : ↥(Assembly.LowTwoRank.StatedSL 2 K) ≃* ↥(alternatingGroup (Fin 5)),
@@ -542,9 +486,9 @@ theorem exists_equiv_alt (hω : ω ^ 2 + ω + 1 = 0) (h4 : ∀ x : K, x ^ 4 = x)
   have hinj : Function.Injective φ := by
     rw [injective_iff_map_eq_one]
     intro g hg
-    exact Subtype.ext (f4PermHom_eq_one hω h4 (det_eq_one_of_mem_statedSL g.2) hg)
+    exact Subtype.ext (f4PermHom_eq_one hω h4 (HardMathSupport.Solomon.LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem g.2) hg)
   have hcard : Nat.card φ.range = 60 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_statedSL_two hK]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, RankThree.GF2n.Stroth80.card_statedSL_two_four hK]
   have hindex : φ.range.index = 2 := by
     have h1 := Subgroup.index_mul_card φ.range
     rw [hcard, Nat.card_perm, Nat.card_fin, show Nat.factorial 5 = 120 from rfl] at h1
@@ -653,8 +597,8 @@ theorem alternatingNatural_five_of_binaryOrthogonalFour_one {W : Type*} [CommGro
     AlternatingNatural H ⊤ ⊥ 5 := by
   obtain ⟨K, _, _, _, hK, π₀, hπ₀⟩ := h
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
-  have h4 := f4_pow_four hK4
-  obtain ⟨ω, hω⟩ := f4_exists_omega hK4
+  have h4 := pow_four_eq_self hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK4
   obtain ⟨e, he⟩ := exists_equiv_alt hω h4 hK4
   obtain ⟨θ, hθ⟩ := exists_herm_equiv (K := K) hω h4
   have hAct := FFModel.altDn_isActionModel 5
@@ -662,7 +606,7 @@ theorem alternatingNatural_five_of_binaryOrthogonalFour_one {W : Type*} [CommGro
     have h0 : Subgroup.zpowers (G6.allOnes 5) ⊓ G6.coreMod 5 = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hx1, hx2⟩
-      rcases eq_one_or_eq_of_mem_zpowers allOnes_sq hx1 with rfl | rfl
+      rcases mem_zpowers_of_sq A5.allOnes5_sq hx1 with rfl | rfl
       · exact Subgroup.one_mem _
       · exfalso
         have hx2' : G6.allOnes 5 ∈ G6.coreMod 5 := hx2

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.CaseAGen
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.AutModelNoSig
 public import CFSG.HardMathSupport.Dickson.I271.SporGen
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -112,11 +113,11 @@ theorem conclusion_of_centGen {p : ℕ} {K B : Subgroup X} (hH : I271Hyp p K B)
   have hperf : commutator ↥K = ⊤ := hq.1
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hnab : ∃ a b : ↥K ⧸ Subgroup.center ↥K, a * b ≠ b * a :=
-    exists_noncomm_of_isQuasisimple hq
+    LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
   have hcenS : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hinj : Function.Injective (MulAut.conj : (↥K ⧸ Subgroup.center ↥K) →* MulAut (↥K ⧸ Subgroup.center ↥K)) :=
-    conj_injective_of_center_eq_bot hcenS
+    conj_injective_of_center_bot hcenS
   obtain ⟨π, hπ⟩ : ∃ π : ↥K →* (↥K ⧸ Subgroup.center ↥K),
       π = QuotientGroup.mk' (Subgroup.center ↥K) := ⟨_, rfl⟩
   have hπinj : Function.Injective π := by
@@ -207,7 +208,7 @@ theorem sporPair_of_centGen {name : TauCeti.SporadicName} {p : ℕ}
   obtain ⟨e⟩ := hS
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   obtain ⟨hR, hO, hCG⟩ := h (↥K ⧸ Subgroup.center ↥K) hq.2
-    (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+    (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   exact conclusion_of_centGen hH hN hZ hR hO hCG
 
 end CFSG.HardMathSupport.Dickson.I271

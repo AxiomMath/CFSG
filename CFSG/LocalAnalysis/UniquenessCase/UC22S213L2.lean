@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22qe
 import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.GH74.GLS.Stage2.Final.ECInterGriess
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -26,7 +27,7 @@ theorem uc22s213_center_bar2_eq_bot_of_psl2_two_three (hGA : GriessAllModelsStat
     {M L : Subgroup G} (hL : L ∈ calC M) {p e : ℕ} (hp : p = 2 ∨ p = 3) (h9 : p ^ e ≠ 9)
     (hX : LieModel (BarInf L) .PSL 2 p e) : center (Bar2 L) = ⊥ := by
   obtain ⟨φ⟩ := uc22p21k_barInf_equiv_of_calC hL
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA
     (CFSG.Quasithin.A3.isQuasisimple_iff_open.2 hL.2.2)
     ((CFSG.Blueprint.LieModel.of_mulEquiv φ hX).statedClassicalModel (by decide))
   have hgen : genericOrders .PSL 2 p e = (Nat.gcd 2 (p ^ e - 1), 1) := rfl

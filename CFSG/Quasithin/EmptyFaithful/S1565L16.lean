@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1565L15
 public import CFSG.Quasithin.EmptyFaithful.F918C19
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -10,39 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank
 open Matrix
 open scoped commutatorElement
-
-theorem isSimpleGroup_statedSL2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
-    IsSimpleGroup ↥(StatedSL 2 K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have h4 : ∃ s : Finset K, s.card = 4 := by
-    obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-      (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hK)
-    exact ⟨s, hs⟩
-  have hsimple : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 2) K) :=
-    (CFSG.LinearGroups.linear_projective_simple (n := 2) le_rfl (Or.inr h4)).2.1
-  have hcenter : Subgroup.center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-    ext A
-    rw [Subgroup.mem_bot]
-    constructor
-    · intro hA
-      obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-      have hr1 : r = 1 := by
-        rw [Fintype.card_fin] at hr
-        have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-        have h3 : (r + 1) ^ 2 = 0 := by linear_combination hr + (r + 1) * h2
-        have h5 : r + 1 = 0 := pow_eq_zero_iff (two_ne_zero) |>.mp h3
-        have h6 : r = -1 := eq_neg_of_add_eq_zero_left h5
-        rw [h6]
-        exact (CharTwo.neg_eq (1 : K))
-      apply Subtype.ext
-      rw [← hrA, hr1]
-      simp
-    · rintro rfl
-      exact Subgroup.one_mem _
-  let e1 : ProjectiveSpecialLinearGroup (Fin 2) K ≃* SpecialLinearGroup (Fin 2) K :=
-    (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-  have h1 : IsSimpleGroup (SpecialLinearGroup (Fin 2) K) := MulEquiv.isSimpleGroup e1.symm
-  exact MulEquiv.isSimpleGroup (specialLinearGroupEquivStatedSL 2 K).symm
 
 theorem eq_one_of_mul_fixed {K : Type} [Field K] [CharP K 2] {A X : Matrix (Fin 2) (Fin 2) K}
     (hdet : A.det = 1) {r : ℕ} (hr : Odd r) (hAr : A ^ r = 1) (hAX : A * X = X) (hX : X ≠ 0) :
@@ -109,7 +77,7 @@ theorem two_dvd_card_of_psl2_or_sz {X : Type} [Group X] {n : ℕ}
 
 theorem isQuasisimple_of_psl2_or_sz {X : Type} [Group X] {n : ℕ}
     (hn : 3 ≤ n) (h : IsPSL 2 2 n X ∨ IsSz n X) : CFSG.IsQuasisimple X := by
-  have hs : IsSimpleGroup X := isSimpleGroup_of_psl2_or_sz h
+  have hs : IsSimpleGroup X := E2.isSimpleGroup_of_psl_or_sz h
   have h504 := le_card_of_psl2_or_sz hn h
   have h2 := two_dvd_card_of_psl2_or_sz hn h
   have hnc : ∃ a b : X, a * b ≠ b * a := by
@@ -215,14 +183,10 @@ theorem exists_tensorData2 {Mp : Subgroup (MulAut W)} {n' : ℕ}
   rw [h3, h1]
   exact B5.natQuotEquiv_mk (TensorE2 K) _
 
-theorem scalar_statedSL_two_charTwo {K : Type} [Field K] [CharP K 2] :
-    ∀ g ∈ StatedSL 2 K, ∀ c : K, (g : Matrix (Fin 2) (Fin 2) K) = Matrix.scalar (Fin 2) c → c = 1 :=
-  CFSG.Quasithin.Vol2.Ch10.SecA.scalar_statedSL_two
-
 theorem tensor_faithful2 {K : Type} [Field K] [CharP K 2] (γ : TensorG2 K)
     (h : ∀ X : TensorE2 K, tensorAct 2 K γ X = X) : γ = 1 := by
   have hf := CFSG.Quasithin.Vol2.Ch10.SecA.tensorPair_faithful (StatedSL 2 K) (StatedSL 2 K)
-    scalar_statedSL_two_charTwo
+    Vol2.Ch10.SecA.scalar_statedSL_two
   exact hf γ fun m _ => Subgroup.mem_bot.mpr (by
     rw [show (CFSG.Quasithin.H13.tensorPairModel (StatedSL 2 K) (StatedSL 2 K)).act γ m = m from
       h m]
@@ -255,12 +219,12 @@ variable {W : Type} [CommGroup W]
 theorem mem_factorL2 {K : Type} [Field K] {Mp : Subgroup (MulAut W)} {π : TensorG2 K →* ↥Mp}
     {x : MulAut W} :
     x ∈ factorL2 Mp π ↔ ∃ g : ↥(StatedSL 2 K), ((π (g, 1) : ↥Mp) : MulAut W) = x := by
-  simp [factorL2, MonoidHom.mem_range]
+  simp [factorL2]
 
 theorem mem_factorR2 {K : Type} [Field K] {Mp : Subgroup (MulAut W)} {π : TensorG2 K →* ↥Mp}
     {x : MulAut W} :
     x ∈ factorR2 Mp π ↔ ∃ g : ↥(StatedSL 2 K), ((π (1, g) : ↥Mp) : MulAut W) = x := by
-  simp [factorR2, MonoidHom.mem_range]
+  simp [factorR2]
 
 theorem eq_factor_or2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K)
     {Mp L L' : Subgroup (MulAut W)} {π : TensorG2 K →* ↥Mp} {β : W ≃* TensorE2 K}
@@ -298,7 +262,7 @@ theorem eq_factor_or2 {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 ≤ N
       ⟨fun hk => hLn x hx k hk, fun hk => by
         have := hLn x⁻¹ (Mp.inv_mem hx) _ hk
         simpa [mul_assoc] using this⟩
-  have hSL := isSimpleGroup_statedSL2 hK4
+  have hSL := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 hK4
   have hAs : IsSimpleGroup ↥(factorL2 Mp π) :=
     MulEquiv.isSimpleGroup (MonoidHom.ofInjective (f := Mp.subtype.comp (π.comp (MonoidHom.inl _ _)))
       (fun a b hab => (Prod.mk.inj (hinj (Subtype.ext hab))).1)).symm
@@ -350,7 +314,7 @@ theorem omegaGood_of : OmegaGood := by
     rcases hfact with hL | hL
     · rw [hL] at hb₀L
       obtain ⟨g, hg⟩ := mem_factorL2.mp hb₀L
-      have hdet := CFSG.Quasithin.Vol2.Ch10.SecA.det_eq_one_of_mem_statedSL g.2
+      have hdet := Open.StatedAPI.det_of_mem_statedSL g.2
       have hg1 : g ≠ 1 := by
         intro h1
         apply hb₀1
@@ -386,7 +350,7 @@ theorem omegaGood_of : OmegaGood := by
       exact hg1 (Subtype.ext (Units.ext this))
     · rw [hL] at hb₀L
       obtain ⟨g, hg⟩ := mem_factorR2.mp hb₀L
-      have hdet := CFSG.Quasithin.Vol2.Ch10.SecA.det_eq_one_of_mem_statedSL g.2
+      have hdet := Open.StatedAPI.det_of_mem_statedSL g.2
       have hg1 : g ≠ 1 := by
         intro h1
         apply hb₀1

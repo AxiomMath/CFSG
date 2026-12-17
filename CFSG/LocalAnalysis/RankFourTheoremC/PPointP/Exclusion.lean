@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointProp31
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointLemma33
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.BorelInvolution
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointP.ExcRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

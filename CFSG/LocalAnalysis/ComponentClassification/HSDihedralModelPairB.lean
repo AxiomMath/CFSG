@@ -61,7 +61,7 @@ theorem two_model {p f : ℕ}
   obtain ⟨hkP, hkD, hkD₀, hk2, -, -⟩ := hk
   have hkk : k * k = 1 := by rw [← pow_two]; exact hk2
   have hkr : k.right ≠ 1 := fun h => hkD₀ (mem_of_centralizes hodd T h hkD)
-  have hkr2 : k.right ^ 2 = 1 := by rw [← right_pow, hk2]; rfl
+  have hkr2 : k.right ^ 2 = 1 := by rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hk2]; rfl
   have hkS : SqLeft k := sqLeft_of_involution hodd hkk hkr
   have hright : ∀ r : PGammaL2 F, r.right ^ 2 = 1 → r.right ≠ 1 → (r * k).right = 1 := by
     intro r hr2 hr1
@@ -77,7 +77,7 @@ theorem two_model {p f : ℕ}
     · exact Or.inl ((hTb r).mpr ⟨hr, hr1⟩)
     · right
       have hrr : r * r = 1 := by rw [← pow_two]; exact hr2
-      have hr2' : r.right ^ 2 = 1 := by rw [← right_pow, hr2]; rfl
+      have hr2' : r.right ^ 2 = 1 := by rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hr2]; rfl
       refine (mem_D0_iff T hP hTP (mul_mem hr hkP)).mpr ⟨hright r hr2' hr1, ?_⟩
       exact (sqLeft_mul r k).mpr (iff_of_true (sqLeft_of_involution hodd hrr hr1) hkS)
   · obtain ⟨hδP, hδ1⟩ := (hTb δ).mp hδ
@@ -88,7 +88,7 @@ theorem two_model {p f : ℕ}
   · have hr2 : r.right ^ 2 = 1 := by
       by_contra hr2
       obtain ⟨n, hn⟩ := exists_pow_eq_one hP hr
-      obtain ⟨j, hj2, hj4⟩ := exists_pow_order_four ⟨n, by rw [← right_pow, hn]; rfl⟩ hr2
+      obtain ⟨j, hj2, hj4⟩ := exists_pow_order_four ⟨n, by rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hn]; rfl⟩ hr2
       have h16 : 16 ≤ Nat.card D₀ :=
         sixteen_le_card hodd (sixteen_dvd_of_order_four hp hp2 hF hj2 hj4) T
       omega
@@ -105,7 +105,7 @@ theorem autPair_nonlinear {p f : ℕ}
   set D₀ := (T : Subgroup (PSL2 F)).map (incl F)
   obtain ⟨n, hn⟩ := exists_pow_eq_one hP hx₀
   obtain ⟨j, hj2, hj1⟩ :=
-    exists_pow_involution (g := x₀.right) ⟨n, by rw [← right_pow, hn]; rfl⟩ hx₀r
+    exists_pow_involution (g := x₀.right) ⟨n, by rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hn]; rfl⟩ hx₀r
   set σ₀ := x₀.right ^ j
   have hσ₀ : orderOf σ₀ = 2 := orderOf_eq_prime hj2 hj1
   have hσσ : σ₀ * σ₀ = 1 := by rw [← pow_two]; exact hj2
@@ -134,13 +134,13 @@ theorem autPair_nonlinear {p f : ℕ}
     intro hkP y hy
     by_contra hy2
     obtain ⟨m, hm⟩ := exists_pow_eq_one hP hy
-    obtain ⟨i, hi2, hi4⟩ := exists_pow_order_four ⟨m, by rw [← right_pow, hm]; rfl⟩ hy2
+    obtain ⟨i, hi2, hi4⟩ := exists_pow_order_four ⟨m, by rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hm]; rfl⟩ hy2
     have hw : (y ^ i * y ^ i).right = σ₀ := by
       rcases right_cases hσ₀ (τ := (y.right ^ i) ^ 2)
           (by rw [← pow_mul, show 2 * 2 = 4 from rfl]; exact hi4) with h | h
       · exact absurd h hi2
       · change (y ^ i).right * (y ^ i).right = σ₀
-        rw [right_pow, ← pow_two, h]
+        rw [ClassicalInvolution.Q3.TL4.Z2W.right_pow, ← pow_two, h]
     exact hd hkP _ (mul_mem (pow_mem hy i) (pow_mem hy i)) hw ((sqLeft_mul _ _).mpr Iff.rfl)
   have hD : k ∉ P → ∀ r ∈ P, r ∈ D₀ ↔ SqLeft r := by
     intro hkP r hr
@@ -174,7 +174,7 @@ theorem autPair_nonlinear {p f : ℕ}
     · refine card_centralizer_le_two hodd T hσ1 (fun hL => hσD ?_) hσ2
       exact (mem_D0_iff T hP hTP hσ).mpr ((mem_pslRange_iff σ).mp hL)
     · have hσσ' : σ * σ = 1 := by rw [← pow_two]; exact hσ2
-      rcases right_cases hσ₀ (τ := σ.right) (by rw [← right_pow, hσ2]; rfl) with h | h
+      rcases right_cases hσ₀ (τ := σ.right) (by rw [← ClassicalInvolution.Q3.TL4.Z2W.right_pow, hσ2]; rfl) with h | h
       · exact absurd h hσ1
       · exact absurd (sqLeft_of_involution hodd hσσ' hσ1) (hd hkP σ hσ h)
 

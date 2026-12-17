@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryNotSylow
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryLangCor
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarCat
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_5
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -37,7 +42,7 @@ theorem mul_inv_mem_of_sq_mem_of_card_sylow (h : U3Start G L f t T)
     (hv : v ∈ T) (hs2 : s ^ 2 ∈ szT₁ L T ⊔ zpowers t) (hv2 : v ^ 2 ∈ szT₁ L T ⊔ zpowers t)
     (hsS : s ∉ szT₁ L T ⊔ zpowers t) (hvS : v ∉ szT₁ L T ⊔ zpowers t) :
     s * v⁻¹ ∈ szT₁ L T ⊔ zpowers t := by
-  have : Finite (MulAut L) := finite_mulAut L
+  have : Finite (MulAut L) := QuasithinUnique.Out21.finite_mulAut L
   obtain ⟨φ, hker, hcyc⟩ := h.exists_outHom_of_card_sylow hS2
   have hord : ∀ {y : G} (hy : y ∈ T), y ^ 2 ∈ szT₁ L T ⊔ zpowers t →
       y ∉ szT₁ L T ⊔ zpowers t → orderOf (φ ⟨y, hy⟩) = 2 := by
@@ -45,7 +50,7 @@ theorem mul_inv_mem_of_sq_mem_of_card_sylow (h : U3Start G L f t T)
     refine orderOf_eq_prime ?_ fun h1 => hyS ((hker ⟨y, hy⟩).mp h1)
     rw [← map_pow]
     exact (hker _).mpr (by simpa using hy2)
-  have heq := CFSG.LocalAnalysis.eq_of_orderOf_eq_two_of_isCyclic_subgroup hcyc
+  have heq := UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hcyc
     (⟨⟨s, hs⟩, rfl⟩ : φ ⟨s, hs⟩ ∈ φ.range) (⟨⟨v, hv⟩, rfl⟩ : φ ⟨v, hv⟩ ∈ φ.range)
     (hord hs hs2 hsS) (hord hv hv2 hvS)
   have h1 : φ (⟨s, hs⟩ * (⟨v, hv⟩)⁻¹) = 1 := by rw [map_mul, map_inv, heq, mul_inv_cancel]
@@ -80,7 +85,7 @@ theorem exists_normalizer_szA₁_conj_of_outer_of_card_sylow
     rw [hM, ← map_commutator, commutator_eq_self_of_simple hLs hLnab]
   have hML : M ≤ L := h.le_of_perfect_of_card_sylow hS2 hMt hMp
   refine h.exists_normalizer_szA₁_conj_of_card_sylow hS2 (fun a ha => (hxA₁ a ha).symm)
-    fun a ha => mem_sup_left (hML ⟨a, hA₁Lx ha, rfl⟩)
+    fun a ha => Subgroup.mem_sup_left (hML ⟨a, hA₁Lx ha, rfl⟩)
 
 section Certificates
 
@@ -98,7 +103,7 @@ theorem inf_szR_le_of_card_sylow (h : U3Start G L f t T)
   have hwT : w ∈ T := by
     have := mul_mem hxT (inv_mem hzT)
     rwa [mul_inv_cancel_right] at this
-  exact mul_mem (mem_sup_left (hTH ⟨hwT, hw⟩)) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left (hTH ⟨hwT, hw⟩)) (Subgroup.mem_sup_right hz)
 
 theorem exists_sq_mem_szT₁_of_card_sylow (h : U3Start G L f t T)
     (hS2 : ∀ S : Sylow 2 (centralizer (L : Set G)), Nat.card S = 2) {R₂ : Subgroup G}
@@ -111,11 +116,11 @@ theorem exists_sq_mem_szT₁_of_card_sylow (h : U3Start G L f t T)
   obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_szR hR hr
   have hsz : s * z = z * s := commute_of_mem_zpowers hz (mem_centralizer_singleton_iff.mp (h.le hs))
   have hzz : z * z = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+    rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
     · rw [hz1, mul_one]
     · rw [hz1, ← sq, hR.t_sq]
   have hw1 : s⁻¹ * w * s ∈ szT₁ L T ⊔ R₂ :=
-    (mem_normalizer_iff''.mp (hS₁H (mem_sup_left hs)) w).mp hw
+    (mem_normalizer_iff''.mp (hS₁H (Subgroup.mem_sup_left hs)) w).mp hw
   have hw2 : z * w * z⁻¹ ∈ szT₁ L T ⊔ R₂ :=
     (mem_normalizer_iff.mp (zpowers_le.mpr hR.t_mem_normalizer_sup hz) w).mp hw
   have e : (s * (w * z)) ^ 2 = s ^ 2 * ((s⁻¹ * w * s) * (z * w * z⁻¹)) := by
@@ -135,7 +140,7 @@ theorem conj_mem_of_mem_of_card_sylow (h : U3Start G L f t T)
     {g : G} (hxT : g⁻¹ * t * g ∈ T) : g⁻¹ * t * g ∈ szT₁ L T ⊔ zpowers t := by
   by_contra hxS
   obtain ⟨g', hg'N, hg't⟩ := h.exists_normalizer_szA₁_conj_of_outer_of_card_sylow hS2 hxT hxS
-  have h1 := hcl g' hg'N (by rw [hg't]; exact mem_sup_left hxT)
+  have h1 := hcl g' hg'N (by rw [hg't]; exact Subgroup.mem_sup_left hxT)
   rw [hg't] at h1
   exact hxS (h.inf_szR_le_of_card_sylow hS2 hR (mem_inf.mpr ⟨hxT, h1⟩))
 
@@ -159,7 +164,7 @@ theorem conj_ne_mul_of_card_sylow (h : U3Start G L f t T)
       _ = (c₀ * t) * w * c₀⁻¹ := by group
       _ = t * (c₀ * w * c₀⁻¹) := by rw [hc₀t]; group
   have htv : t * v ∉ szT₁ L T ⊔ zpowers t := fun h1 => hvS (by
-    have := mul_mem (mem_sup_right (inv_mem (mem_zpowers t))) h1
+    have := mul_mem (Subgroup.mem_sup_right (inv_mem (mem_zpowers t))) h1
     rwa [inv_mul_cancel_left] at this)
   rcases hc₀w with h1 | h1
   · rw [h1] at key
@@ -215,7 +220,7 @@ theorem mem_sup_zpowers_conj_of_star_of_card_sylow (h : U3Start G L f t T)
           _ = (l⁻¹ * t) * a' := by rw [mul_assoc]
           _ = (t * l⁻¹) * a' := by rw [hlt']
           _ = t * (l⁻¹ * a') := by rw [mul_assoc]
-    have := mul_mem (mem_sup_left hl : l ∈ L ⊔ zpowers t) (mem_sup_right hk)
+    have := mul_mem (Subgroup.mem_sup_left hl : l ∈ L ⊔ zpowers t) (Subgroup.mem_sup_right hk)
     rwa [mul_inv_cancel_left] at this
   · exfalso
     obtain ⟨hR₁, hS₁N, -, hR₁S₁, -, -⟩ := h.s₁_facts_of_card_sylow hS2 hR
@@ -227,7 +232,7 @@ theorem mem_sup_zpowers_conj_of_star_of_card_sylow (h : U3Start G L f t T)
       (h.conj_ne_mul_of_card_sylow hS2 hR hcl hvT hv2 hvS hsq hwt hinn)
     set P := szR (szT₁ L T) R₂ t ⊔ zpowers v with hP
     have hvA₁ := (h.outer_facts_of_card_sylow hS2 hvT hv2 hvS).2.1
-    have hPS : P ≤ T ⊔ R₂ := sup_le hR₁S₁ (zpowers_le.mpr (mem_sup_left hvT))
+    have hPS : P ≤ T ⊔ R₂ := sup_le hR₁S₁ (zpowers_le.mpr (Subgroup.mem_sup_left hvT))
     have hPp : IsPGroup 2 P := (hSeq ▸ S.isPGroup).to_le hPS
     have hPa : P ≤ centralizer ({a} : Set G) := by
       refine sup_le (fun r hr => ?_) (zpowers_le.mpr ?_)
@@ -236,13 +241,13 @@ theorem mem_sup_zpowers_conj_of_star_of_card_sylow (h : U3Start G L f t T)
           ((mem_centralizer_iff.mp hr.2.1 a ha).symm)
       · exact mem_centralizer_singleton_iff.mpr (hvA₁ a ha)
     have hvN : zpowers v ≤ normalizer (szR (szT₁ L T) R₂ t : Set G) :=
-      zpowers_le.mpr (hS₁N (mem_sup_left hvT))
+      zpowers_le.mpr (hS₁N (Subgroup.mem_sup_left hvT))
     have hprod := CFSG.QuasithinUnique.C5.card_sup_mul_card_inf_of_le_normalizer hvN
     have hinf : zpowers v ⊓ szR (szT₁ L T) R₂ t = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
       obtain ⟨hyv, hyR⟩ := mem_inf.mp hy
-      rcases mem_zpowers_involution_eq_one_or_eq hv2 hyv with rfl | rfl
+      rcases mem_zpowers_of_sq hv2 hyv with rfl | rfl
       · exact one_mem _
       · exact absurd (h.inf_szR_le_of_card_sylow hS2 hR (mem_inf.mpr ⟨hvT, hyR⟩)) hvS
     have hv1 : v ≠ 1 := fun h1 => hvS (h1 ▸ one_mem _)
@@ -280,7 +285,7 @@ theorem false_of_conj_mem_sup_of_weakClosed_of_card_sylow (h : U3Start G L f t T
   have hnt : n⁻¹ * t * n ∈ szT₁ L T ⊔ R₂ := by
     have e : n⁻¹ * t * n = (g'⁻¹ * t * g') * ((g'⁻¹ * t * g')⁻¹ * (n⁻¹ * t * n)) := by group
     rw [e]
-    exact mul_mem hx (mem_sup_left (szA₁_le _ hnx))
+    exact mul_mem hx (Subgroup.mem_sup_left (szA₁_le _ hnx))
   have hnH := (mem_inf.mp ((h.char_of_card_sylow hS2 hR).2.2.2 hnN)).1
   have htH : t ∈ szT₁ L T ⊔ R₂ := (mem_normalizer_iff''.mp hnH t).mpr hnt
   have h1 : t ∈ szT₁ L T ⊓ zpowers t := mem_inf.mpr ⟨hTH (mem_inf.mpr ⟨htT, htH⟩), mem_zpowers t⟩
@@ -311,14 +316,14 @@ theorem commutator_le_sup_of_card_sylow (h : U3Start G L f t T)
   intro x hx y hy
   obtain ⟨u, hu, w, hw, rfl⟩ := hdec x hx
   obtain ⟨u', hu', w', hw', rfl⟩ := hdec y hy
-  have huS : u ∈ T ⊔ R₂ := mem_sup_left hu
-  have hu'S : u' ∈ T ⊔ R₂ := mem_sup_left hu'
+  have huS : u ∈ T ⊔ R₂ := Subgroup.mem_sup_left hu
+  have hu'S : u' ∈ T ⊔ R₂ := Subgroup.mem_sup_left hu'
   have hA := hconj' u' hu'S w hw
   have hB : u'⁻¹ * w * u' * w' * w⁻¹ ∈ szT₁ L T ⊔ R₂ := mul_mem (mul_mem hA hw') (inv_mem hw)
   have hC := hconj u huS _ hB
   have hD := hconj u' hu'S _ (mul_mem hC (inv_mem hw'))
   have huu' : ⁅u, u'⁆ ∈ szT₁ L T ⊔ R₂ :=
-    mem_sup_left (hTT (commutator_mem_commutator hu hu'))
+    Subgroup.mem_sup_left (hTT (commutator_mem_commutator hu hu'))
   have e : ⁅u * w, u' * w'⁆ =
       ⁅u, u'⁆ * (u' * (u * (u'⁻¹ * w * u' * w' * w⁻¹) * u⁻¹ * w'⁻¹) * u'⁻¹) := by
     rw [commutatorElement_def, commutatorElement_def]
@@ -349,7 +354,7 @@ theorem conj_mem_mul_of_star_of_card_sylow (h : U3Start G L f t T)
       h.exists_sq_mem_szT₁_of_card_sylow hS2 hR hx (by rw [hx2]; exact one_mem _)
     have hsS : s ∉ szT₁ L T ⊔ zpowers t := fun hsS => hxR (hsr ▸ mul_mem
       (sup_le (le_szR_left _ _ _) (zpowers_le.mpr (mem_szR_right _ _ _)) hsS) hr)
-    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (mem_sup_left hs2)
+    have hsv := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hs hvT (Subgroup.mem_sup_left hs2)
       (by rw [hv2]; exact one_mem _) hsS hvS
     have hAc := szA₁_le_centralizer_sup_zpowers h.mem_centralizer_szT₁
     intro a ha
@@ -367,7 +372,7 @@ theorem conj_mem_mul_of_star_of_card_sylow (h : U3Start G L f t T)
     rw [← hg't]
     exact hcl g' hg'N (by rw [hg't]; exact hx)
   obtain ⟨w, hw, z, hz, hwz⟩ := exists_mul_of_mem_szR hR hxR
-  rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+  rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
   · exfalso
     rw [hz1, mul_one] at hwz
     exact h.false_of_conj_mem_sup_of_weakClosed_of_card_sylow hS2 hR hS hwc hg'N
@@ -402,7 +407,7 @@ theorem not_isSylow_S₁_of_outer_of_card_sylow (h : U3Start G L f t T)
   have hnot := CFSG.Quasithin.generalized_thompson_transfer_two (H := T ⊔ R₂)
     (K := szT₁ L T ⊔ R₂) hindex
     ⟨hle, (normal_subgroupOf_iff_le_normalizer hle).mpr hS₁H⟩
-    (h.commutator_le_sup_of_card_sylow hS2 hR) (mem_sup_left htT) htH h.inv
+    (h.commutator_le_sup_of_card_sylow hS2 hR) (Subgroup.mem_sup_left htT) htH h.inv
     (fun a ha => h.conj_mem_mul_of_star_of_card_sylow hS2 hR hstar hclos ⟨S, hSeq⟩ hvT hv2 hvS ha)
   apply hnot
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (H := commutator G) with h1 | h1

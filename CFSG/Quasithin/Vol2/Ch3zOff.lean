@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3zWreath
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -18,9 +22,6 @@ section Finite
   one_mem' := fun a _ => map_one (coreAct m a)
   mul_mem' := fun {x y} hx hy a ha => by rw [map_mul, hx a ha, hy a ha]
   inv_mem' := fun {x} hx a ha => by rw [map_inv, hx a ha]
-
-theorem alt3_trivial : ∀ a : Equiv.Perm (Fin 3), a * a = 1 → Equiv.Perm.sign a = 1 → a = 1 := by
-  decide
 
 private def dt5 : Finset (Equiv.Perm (Fin 5)) :=
   Finset.univ.filter fun a => a ≠ 1 ∧ a * a = 1 ∧ Equiv.Perm.sign a = 1
@@ -42,10 +43,6 @@ private theorem fix_two5 : ∀ a ∈ dt5, ∀ b ∈ dt5, a ≠ b → a * b = b *
   decide +kernel
 
 theorem card_coreMod_five : Nat.card (coreMod 5) = 16 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
   rw [Nat.card_eq_fintype_card]
   decide +kernel
 
@@ -123,7 +120,7 @@ theorem sb2_five (P : Subgroup (Equiv.Perm (Fin 5))) (hPA : P ≤ alternatingGro
       (card_fixCore_le_of_mem₂ haP' hbP).trans (fix_two5 _ hadt b hbdt (Ne.symm hba) hcomm)
     have hcard : Nat.card P ≤ 4 := by
       have hdvd : Nat.card P ∣ 60 := by
-        rw [← card_alt_five]
+        rw [← card_alternatingGroup_fin_five]
         exact Subgroup.card_dvd_of_le hPA
       have hpg : IsPGroup 2 P := fun x =>
         ⟨1, Subtype.ext (by simpa [pow_one, sq] using hPe x x.2)⟩
@@ -272,20 +269,6 @@ section TwoBlocksCount
 
 variable {V : Type} [CommGroup V]
 
-theorem card_sup_mul_card_inf_comm (S T : Subgroup V) :
-    Nat.card ↥(S ⊔ T) * Nat.card ↥(S ⊓ T) = Nat.card S * Nat.card T := by
-  have e1 := Subgroup.relIndex_mul_card T (S ⊔ T)
-  have e2 := Subgroup.relIndex_mul_card T S
-  rw [inf_eq_left.mpr le_sup_right] at e1
-  have : T.Normal := Subgroup.normal_of_isMulCommutative T
-  rw [Subgroup.relIndex_sup_right] at e1
-  rw [inf_comm] at e2
-  calc Nat.card ↥(S ⊔ T) * Nat.card ↥(S ⊓ T)
-      = (T.relIndex S * Nat.card T) * Nat.card ↥(S ⊓ T) := by rw [e1]
-    _ = Nat.card T * (T.relIndex S * Nat.card ↥(S ⊓ T)) := by ring
-    _ = Nat.card T * Nat.card S := by rw [e2]
-    _ = Nat.card S * Nat.card T := mul_comm _ _
-
 theorem card_fixV_split {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) (hinf : V₁ ⊓ V₂ = ⊥)
     (B : Subgroup (MulAut V)) (hB₁ : ∀ b ∈ B, ∀ e ∈ V₁, b e ∈ V₁)
     (hB₂ : ∀ b ∈ B, ∀ e ∈ V₂, b e ∈ V₂) :
@@ -320,14 +303,8 @@ theorem card_fixV_split {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) (h
   have hbot : (fixV B ⊓ V₁) ⊓ (fixV B ⊓ V₂) = ⊥ := by
     rw [eq_bot_iff, ← hinf]
     exact inf_le_inf inf_le_right inf_le_right
-  have h := card_sup_mul_card_inf_comm (fixV B ⊓ V₁) (fixV B ⊓ V₂)
+  have h := card_sup_mul_inf (fixV B ⊓ V₁) (fixV B ⊓ V₂)
   rw [heq, hbot, Subgroup.card_bot, mul_one] at h
-  exact h
-
-theorem card_split {V₁ V₂ : Subgroup V} (hsup : V₁ ⊔ V₂ = ⊤) (hinf : V₁ ⊓ V₂ = ⊥) :
-    Nat.card V = Nat.card V₁ * Nat.card V₂ := by
-  have h := card_sup_mul_card_inf_comm V₁ V₂
-  rw [hsup, hinf, Subgroup.card_bot, mul_one, Subgroup.card_top] at h
   exact h
 
 end TwoBlocksCount
@@ -413,7 +390,7 @@ theorem projSub_elemAbelian (hinf : H₁ ⊓ H₂ = ⊥) (hAe : IsElemAbelian2 A
 
 theorem exists_decomp (hc' : ∀ a ∈ H₂, ∀ b ∈ H₁, a * b = b * a) {a : MulAut V} (haA : a ∈ A)
     (haJ : a ∈ H₁ ⊔ H₂) : ∃ x ∈ projSub H₁ H₂ A hc, ∃ y ∈ projSub H₂ H₁ A hc', a = x * y := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute hc haJ
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc haJ
   refine ⟨x, ⟨hx, y, hy, haA⟩, y, ⟨hy, x, hx, ?_⟩, rfl⟩
   rw [← hc x hx y hy]
   exact haA
@@ -489,16 +466,16 @@ theorem TwoBlk.exists_odd_offender (h : TwoBlk X H₁ H₂ m)
   have hA₁ : ∀ b ∈ A, ∀ e ∈ commV H₁, b e ∈ commV H₁ := fun b hb e he => h.preserve₁ (hAJ hb) he
   have hA₂ : ∀ b ∈ A, ∀ e ∈ commV H₂, b e ∈ commV H₂ := fun b hb e he => h.preserve₂ (hAJ hb) he
   have hP₁₁ : ∀ b ∈ P₁, ∀ e ∈ commV H₁, b e ∈ commV H₁ := fun b hb e he =>
-    apply_mem_commV_of_mem hb.1 he
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hb.1 he
   have hP₁₂ : ∀ b ∈ P₁, ∀ e ∈ commV H₂, b e ∈ commV H₂ := fun b hb e he => by
     rw [h.act₁ b hb.1 e he]
     exact he
   have hP₂₂ : ∀ b ∈ P₂, ∀ e ∈ commV H₂, b e ∈ commV H₂ := fun b hb e he =>
-    apply_mem_commV_of_mem hb.1 he
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hb.1 he
   have hP₂₁ : ∀ b ∈ P₂, ∀ e ∈ commV H₁, b e ∈ commV H₁ := fun b hb e he => by
     rw [h.act₂ b hb.1 e he]
     exact he
-  have hV : Nat.card V = Nat.card (commV H₁) * Nat.card (commV H₂) := card_split h.supV h.infV
+  have hV : Nat.card V = Nat.card (commV H₁) * Nat.card (commV H₂) := FFC.card_of_decomp h.supV h.infV
   have hfA := card_fixV_split h.supV h.infV A hA₁ hA₂
   have hF₁ : fixV A ⊓ commV H₁ = fixV P₁ ⊓ commV H₁ := h.fixV_inf_eq hAJ
   have hF₂ : fixV A ⊓ commV H₂ = fixV P₂ ⊓ commV H₂ := by

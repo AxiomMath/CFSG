@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootA1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -105,7 +106,7 @@ theorem comm_V4_V10_mem {g v : G} (hg : g ∈ h.V .i4) (hv : v ∈ h.V .i10) :
   let X : Subgroup G :=
     { carrier := {g | g ∈ h.P ∧ ⁅g, w⁆ ∈ h.V .i12}
       mul_mem' := fun {g g'} hg hg' => ⟨mul_mem hg.1 hg'.1, by
-        rw [commutatorElement_mul_left_eq, ← mem_centralizer_iff.1
+        rw [commutatorElement_mul_left_eq_conj_mul, ← mem_centralizer_iff.1
           (h.P_le_centralizer_V12 hg.1) _ hg'.2, mul_inv_cancel_right]
         exact mul_mem hg'.2 hg.2⟩
       one_mem' := ⟨one_mem _, by rw [commutatorElement_one_left]; exact one_mem _⟩
@@ -224,7 +225,7 @@ theorem comm_V4_WA9 {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i9) : ⁅g,
         mul_inv_cancel])
   have hred : ∀ {g v z : G}, g ∈ h.V .i4 → v ∈ h.V .i9 → z ∈ d.WA .i9 →
       ⁅g, v * z⁆ = ⁅g, z⁆ := fun {g v z} hg hv hz => by
-    rw [commutatorElement_mul_right_eq,
+    rw [commutatorElement_mul_right',
       commutatorElement_eq_one_iff_mul_comm.2 (h.comm_V4_V9 hg hv), one_mul,
       h.R₁_comm (h.V_le_R₁ (by decide) hv) (hR hg hz), mul_inv_cancel_right]
   have hΓ : ∀ k c, rootElt h.K h.a k c ∈ F4.reeGamma h.K h.a := fun k c =>
@@ -249,7 +250,7 @@ theorem comm_V4_WA9 {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i9) : ⁅g,
         rwa [mul_inv_rev, inv_inv] at this
       have e1 : lam (c + c') = (lam (c + c') * (lam c * lam c')⁻¹) * (lam c * lam c') := by
         group
-      rw [e1, hred hg hv hz, commutatorElement_mul_right_eq, ← mem_centralizer_iff.1
+      rw [e1, hred hg hv hz, commutatorElement_mul_right', ← mem_centralizer_iff.1
         (d.A1_le_centralizer_R₁ (hlam c).1) _ (hR hg (hlam c')), mul_inv_cancel_right,
         h.r1c_mul (hR hg (hlam c)) (hR hg (hlam c')) hl]
     · set b := h.elt (torusPair h.a t) with hbdef
@@ -273,7 +274,7 @@ theorem comm_V4_WA9 {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i9) : ⁅g,
             (b * lam c * b⁻¹) := by group
       show h.r1c ⁅h.elt (rootElt h.K h.a .i4 e), lam ((rootChar h.K h.a .i9 t : h.K) * c)⁆ l =
         (rootChar h.K h.a l t : h.K) * h.r1c ⁅h.elt (rootElt h.K h.a .i4 e), lam c⁆ l
-      rw [e1, hred hg hv hz, commutatorElement_conj_of_commute hgb, hbdef,
+      rw [e1, hred hg hv hz, conj_comm_central hgb, hbdef,
         h.r1c_torus (hR hg (hlam c)) t hl]
   have h9side : ∀ (m : Idx), m.isR1 = true → m ≠ .i12 → Idx.brace .i9 .i4 ≠ Idx.brace .i9 m →
       ∀ e, h.r1c ⁅h.elt (rootElt h.K h.a .i4 e), x⁆ m = 0 := by
@@ -291,13 +292,13 @@ theorem comm_V4_WA9 {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i9) : ⁅g,
           (mem_centralizer_iff.1 (d.A1_le_centralizer_R₁ hx.1) _ h8)
       have e1 : ⁅h.elt (rootElt h.K h.a .i4 (e + e')), x⁆ =
           ⁅h.elt (rootElt h.K h.a .i4 e) * h.elt (rootElt h.K h.a .i4 e'), x⁆ := by
-        rw [hmul, commutatorElement_mul_left_eq, hc8, mul_one, mul_inv_cancel, one_mul]
+        rw [hmul, commutatorElement_mul_left_eq_conj_mul, hc8, mul_one, mul_inv_cancel, one_mul]
       have he := h.elt_rootElt_mem_V .i4 e
       have he' := h.elt_rootElt_mem_V .i4 e'
       have hconj : h.elt (rootElt h.K h.a .i4 e) * ⁅h.elt (rootElt h.K h.a .i4 e'), x⁆ *
           (h.elt (rootElt h.K h.a .i4 e))⁻¹ ∈ h.R₁ :=
         (mem_normalizer_iff.1 (h.J_le_normalizer_R₁ (h.R_le_J (h.V4_le_R he))) _).1 (hR he' hx)
-      rw [e1, commutatorElement_mul_left_eq, h.r1c_mul hconj (hR he hx) hl,
+      rw [e1, commutatorElement_mul_left_eq_conj_mul, h.r1c_mul hconj (hR he hx) hl,
         h.r1c_conj_R (h.V4_le_R he) (hR he' hx) hl hl12, add_comm]
     · set b := h.elt (torusPair h.a t) with hbdef
       have hb : b ∈ h.Ht .i9 := (h.elt_torusPair_mem_Ht_iff t).2 ht
@@ -365,7 +366,7 @@ theorem comm_V4_WA10_mem {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i10) :
       ⁅h.elt (rootElt h.K h.a .i4 e), v * z⁆ =
         ⁅h.elt (rootElt h.K h.a .i4 e), v⁆ * ⁅h.elt (rootElt h.K h.a .i4 e), z⁆ :=
     fun {e v z} hv hz => by
-      rw [commutatorElement_mul_right_eq, mem_centralizer_iff.1
+      rw [commutatorElement_mul_right', mem_centralizer_iff.1
         (d.A1_le_centralizer_R₁ (hA1 hz)) v (h.V_le_R₁ (by decide) hv), mul_inv_cancel_right]
   have hv12 : ∀ {e : h.K} {v : G}, v ∈ h.V .i10 → ⁅h.elt (rootElt h.K h.a .i4 e), v⁆ ∈ h.V .i12 :=
     fun hv => h.comm_V4_V10_mem (h.elt_rootElt_mem_V .i4 _) hv
@@ -414,7 +415,7 @@ theorem comm_V4_WA10_mem {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i10) :
         (mem_centralizer_iff.1 (d.W12_le_centralizer_R₁ (d.zc_mem _)) w₂ hw₂R).symm
       have key : ⁅h.elt (rootElt h.K h.a .i4 e), lam (c + c')⁆ * (d.zc (e * (c + c')))⁻¹ =
           ⁅h.elt (rootElt h.K h.a .i4 e), v⁆ * (w₁ * w₂) * u⁻¹ := by
-        rw [e1, hred hv hz.1, commutatorElement_mul_right_eq, hcomm, mul_add, hu, hc1, hc2]
+        rw [e1, hred hv hz.1, commutatorElement_mul_right', hcomm, mul_add, hu, hc1, hc2]
         calc ⁅h.elt (rootElt h.K h.a .i4 e), v⁆ * (w₁ * d.zc (e * c) * (w₂ * d.zc (e * c'))) *
               (u * (d.zc (e * c) * d.zc (e * c')))⁻¹ =
             ⁅h.elt (rootElt h.K h.a .i4 e), v⁆ * w₁ * (d.zc (e * c) * w₂) * d.zc (e * c') *
@@ -462,7 +463,7 @@ theorem comm_V4_WA10_mem {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i10) :
           rw [hu, show e * ((rootChar h.K h.a .i10 t : h.K) * c) =
             (rootChar h.K h.a .i10 t : h.K) * (e * c) by ring]
           group
-        rw [e1, hred hv hz.1, commutatorElement_conj_of_commute hgb, e2, hcw]
+        rw [e1, hred hv hz.1, conj_comm_central hgb, e2, hcw]
         group
       show h.r1c (⁅h.elt (rootElt h.K h.a .i4 e), lam ((rootChar h.K h.a .i10 t : h.K) * c)⁆ *
           (d.zc (e * ((rootChar h.K h.a .i10 t : h.K) * c)))⁻¹) l =
@@ -491,7 +492,7 @@ theorem comm_V4_WA10_mem {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i10) :
           (mem_centralizer_iff.1 (d.A1_le_centralizer_R₁ hx.1) _ h8)
       have e1 : ⁅h.elt (rootElt h.K h.a .i4 (e + e')), x⁆ =
           ⁅h.elt (rootElt h.K h.a .i4 e) * h.elt (rootElt h.K h.a .i4 e'), x⁆ := by
-        rw [hmul, commutatorElement_mul_left_eq, hc8, mul_one, mul_inv_cancel, one_mul]
+        rw [hmul, commutatorElement_mul_left_eq_conj_mul, hc8, mul_one, mul_inv_cancel, one_mul]
       set a₁ := h.elt (rootElt h.K h.a .i4 e) with ha₁
       have ha₁R : a₁ ∈ h.R := h.V4_le_R (h.elt_rootElt_mem_V .i4 e)
       set w₁ := ⁅a₁, x⁆ * (d.zc (e * cx))⁻¹ with hw₁
@@ -508,7 +509,7 @@ theorem comm_V4_WA10_mem {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i10) :
         (mem_centralizer_iff.1 (d.W12_le_centralizer_R₁ (d.zc_mem _)) w₁ hw₁R).symm
       have key : ⁅h.elt (rootElt h.K h.a .i4 (e + e')), x⁆ * (d.zc ((e + e') * cx))⁻¹ =
           (a₁ * w₂ * a₁⁻¹) * w₁ * u⁻¹ := by
-        rw [e1, commutatorElement_mul_left_eq, add_mul, hu]
+        rw [e1, commutatorElement_mul_left_eq_conj_mul, add_mul, hu]
         have h1 : ⁅h.elt (rootElt h.K h.a .i4 e'), x⁆ = w₂ * d.zc (e' * cx) := by
           rw [hw₂]; group
         have h2 : ⁅a₁, x⁆ = w₁ * d.zc (e * cx) := by rw [hw₁]; group
@@ -574,7 +575,7 @@ theorem comm_V4_WA10_mem {g x : G} (hg : g ∈ h.V .i4) (hx : x ∈ d.WA .i10) :
   let X : Subgroup G :=
     { carrier := {g | g ∈ h.R ∧ ⁅g, x⁆ ∈ d.W12}
       mul_mem' := fun {g g'} hg hg' => ⟨mul_mem hg.1 hg'.1, by
-        rw [commutatorElement_mul_left_eq, mem_centralizer_iff.1
+        rw [commutatorElement_mul_left_eq_conj_mul, mem_centralizer_iff.1
           (d.W12_le_centralizer_R hg'.2) g hg.1, mul_inv_cancel_right]
         exact mul_mem hg'.2 hg.2⟩
       one_mem' := ⟨one_mem _, by rw [commutatorElement_one_left]; exact one_mem _⟩
@@ -592,7 +593,7 @@ theorem comm_V4_A1_mem {g a : G} (hg : g ∈ h.V .i4) (ha : a ∈ d.A1) : ⁅g, 
   let M : Subgroup G :=
     { carrier := {a | a ∈ d.A1 ∧ ⁅g, a⁆ ∈ d.W12}
       mul_mem' := fun {a a'} ha ha' => ⟨mul_mem ha.1 ha'.1, by
-        rw [commutatorElement_mul_right_eq, ← mem_centralizer_iff.1 ha.1.2.1 _ ha'.2,
+        rw [commutatorElement_mul_right', ← mem_centralizer_iff.1 ha.1.2.1 _ ha'.2,
           mul_inv_cancel_right]
         exact mul_mem ha.2 ha'.2⟩
       one_mem' := ⟨one_mem _, by rw [commutatorElement_one_right]; exact one_mem _⟩
@@ -621,7 +622,7 @@ theorem commutator_R_A1_le : ⁅h.R, d.A1⁆ ≤ d.W12 := by
   let X : Subgroup G :=
     { carrier := {g | g ∈ h.R ∧ ∀ a ∈ d.A1, ⁅g, a⁆ ∈ d.W12}
       mul_mem' := fun {g g'} hg hg' => ⟨mul_mem hg.1 hg'.1, fun a ha => by
-        rw [commutatorElement_mul_left_eq, mem_centralizer_iff.1
+        rw [commutatorElement_mul_left_eq_conj_mul, mem_centralizer_iff.1
           (d.W12_le_centralizer_R (hg'.2 a ha)) g hg.1, mul_inv_cancel_right]
         exact mul_mem (hg'.2 a ha) (hg.2 a ha)⟩
       one_mem' := ⟨one_mem _, fun a _ => by rw [commutatorElement_one_left]; exact one_mem _⟩

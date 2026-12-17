@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofSp62
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofWreath
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -85,8 +86,8 @@ theorem frame_perm9 {S K : Subgroup (Perm (Fin 9))} {x : Fin 3 → ZMod 3}
   have hvan : ∀ k, x k ≠ 0 → ∀ w, vecElt Item812Res5.zPerm9 w ∈ S → w k = 0 := by
     intro k hk w hw
     rw [Item812Res5.vecElt_zPerm9] at hw
-    have hmov : blockPt k ∈ (vecPerm 9 x).support := by
-      rw [mem_support]
+    have hmov : blockPt k ∈ (vecPerm 9 x).supportFinset := by
+      rw [mem_supportFinset_iff]
       exact fun h => hk ((vecPerm_blockPt_iff x k).mp h)
     exact (vecPerm_blockPt_iff w k).mp (hfix _ (hSK hw) _ hmov)
   have hx0 : x ≠ 0 := by
@@ -233,7 +234,7 @@ theorem shift_of_frame [Finite H] (hf : WreathFacts z t₀)
   have hcinj : Function.Injective c := (MulAut.conj g⁻¹).injective
   have hEA : E.map c = baseA z :=
     eq_baseA_of_le_wreathW hf h81 ((map_mono hEP).trans hg)
-      (Item812Res5.isElemAbelian_map_hom c hE) (by rw [card_map_of_injective hcinj, hE27])
+      (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map c hE) (by rw [card_map_of_injective hcinj, hE27])
   have hcE : ∀ y ∈ E, c y ∈ baseA z := fun y hy => hEA ▸ mem_map_of_mem c hy
   obtain ⟨v, j, hvj⟩ := mem_wreathW hf (hg (mem_map_of_mem c htP))
   have hj : j ≠ 0 := by
@@ -355,7 +356,7 @@ theorem shift_of_mulEquiv {M N : Type*} [Group M] [Group N] [Finite N] {z : Fin 
   have hmem : ∀ {y : M} {T : Subgroup M}, f y ∈ T.map f ↔ y ∈ T := fun {y T} =>
     ⟨fun ⟨y', hy', hyy⟩ => hfi hyy ▸ hy', fun hy => mem_map_of_mem f hy⟩
   refine shift_pullback f (shift_of_frame hf hW h81 hfr (E := E.map f) (P := P.map f)
-    (K := K.map f) (Item812Res5.isElemAbelian_map_hom f hE)
+    (K := K.map f) (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map f hE)
     (by rw [card_map_of_injective hfi, hE27]) (map_mono hEP) (hP.map f) (hmem.mpr htP)
     (fun h => htE (hmem.mp h)) (map_mono hSE) (by rw [card_map_of_injective hfi, hS9])
     (hmem.mpr huE) (fun h => huS (hmem.mp h)) (@Group.IsPerfect.map _ _ _ _ _ f hK)

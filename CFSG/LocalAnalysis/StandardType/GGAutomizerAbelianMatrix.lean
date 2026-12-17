@@ -22,6 +22,7 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartOne.S12.Sec159Defs
 public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -440,7 +441,7 @@ theorem card_ggAutomizer_dvd_factorial {d : ℕ} (hd : 1 ≤ d) {K : Type} [Fiel
         Subgroup.centralizer (Bmat : Set (GL (Fin d) K)) := by
       have hmem : eGL ((p : L' × ↥U).2 : GL (Fin d) K) ∈
           (Subgroup.centralizer (Bmat : Set (GL (Fin d) K))).map eGL.toMonoidHom := by
-        rw [CFSG.RankThree.Asc83Table.map_equiv_centralizer_eq eGL Bmat]
+        rw [map_centralizer_tri eGL Bmat]
         change (pNlin p : LinearMap.GeneralLinearGroup K (Fin d → K)) ∈
           Subgroup.centralizer (Blin : Set (LinearMap.GeneralLinearGroup K (Fin d → K)))
         exact hpcentL

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryAutomorphismCover
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelLevi
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelSylowRank
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModU5Gen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem N₂sub_le_perfectCore_u5PtStab {h : UnitaryFieldData 2 f K} (hf : 2 ≤
     N₂sub h ≤ perfectCore (u5PtStab h) := by
   rw [← range_embSU]
   exact range_le_perfectCore
-    (CFSG.ShultStronglyClosedTI.UnitaryAutomorphism.isPerfect_hypSU h (two_lt_two_pow hf))
+    (CFSG.ShultStronglyClosedTI.UnitaryAutomorphism.isPerfect_hypSU h (two_lt_two_pow_lin hf))
     (embSU h) (by rw [range_embSU]; exact N₂sub_le_u5PtStab)
 
 theorem exists_torus_point {h : UnitaryFieldData 2 f K} (hf : 2 ≤ f) :
@@ -48,7 +49,7 @@ theorem exists_commutator_ZPsub {h : UnitaryFieldData 2 f K} {z : hypSU h 2 1}
     (hz : z ∈ ZPsub h) : ∃ x ∈ hypUnitriangular h 2 1, ∃ y ∈ hypUnitriangular h 2 1,
       x * y * x⁻¹ * y⁻¹ = z := by
   have := h.charP
-  have hcF := bar_eq_of_mem_ZPsub hz
+  have hcF := LocalAnalysis.EvenBN.U5.bar_mat_ZPsub hz
   obtain ⟨b, hb⟩ := trace_surj (hK := h) hcF
   obtain ⟨y, hy, hya⟩ := exists_rootI₁ h 1
   obtain ⟨x, hx, hxb⟩ := exists_rootI₄ h b
@@ -136,15 +137,6 @@ theorem U_le_perfectCore_u5PtStab {h : UnitaryFieldData 2 f K} (hf : 2 ≤ f) :
   obtain ⟨u, hu, z, hz, rfl⟩ := key g hg
   exact mul_mem (hcN u hu) (hZN hz)
 
-theorem mat_ZPsub {z : hypSU h 2 1} (hz : z ∈ ZPsub h) :
-    mat z = 1 + Matrix.single ιe₁ ιf₁ (mat z ιe₁ ιf₁) := by
-  obtain ⟨hzU, a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := mem_ZPsub.1 hz
-  obtain ⟨⟨d1, d2, d3, d4, d5⟩, ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10⟩⟩ := U_entries hzU
-  ext a b
-  rcases hypIndex_cases a with rfl | rfl | rfl | rfl | rfl <;>
-    rcases hypIndex_cases b with rfl | rfl | rfl | rfl | rfl <;>
-    simp [ιe₁, ιe₂, ιz, ιf₁, ιf₂, *]
-
 theorem conj_single_ptStab {g : hypSU h 2 1} (hg : g ∈ u5PtStab h) (c : K) :
     mat g * Matrix.single ιe₁ ιf₁ c * mat g⁻¹ =
       Matrix.single ιe₁ ιf₁ (mat g ιe₁ ιe₁ * h.bar (mat g ιe₁ ιe₁) * c) := by
@@ -171,7 +163,7 @@ theorem conj_single_ptStab {g : hypSU h 2 1} (hg : g ∈ u5PtStab h) (c : K) :
 
 theorem conj_mem_ZPsub_of_mem_u5PtStab {g z : hypSU h 2 1} (hg : g ∈ u5PtStab h)
     (hz : z ∈ ZPsub h) : g * z * g⁻¹ ∈ ZPsub h := by
-  have hcF := bar_eq_of_mem_ZPsub hz
+  have hcF := LocalAnalysis.EvenBN.U5.bar_mat_ZPsub hz
   have hc' : h.bar (mat g ιe₁ ιe₁ * h.bar (mat g ιe₁ ιe₁) * mat z ιe₁ ιf₁) =
       mat g ιe₁ ιe₁ * h.bar (mat g ιe₁ ιe₁) * mat z ιe₁ ιf₁ := by
     rw [map_mul, map_mul, h.bar_bar, hcF]
@@ -179,7 +171,7 @@ theorem conj_mem_ZPsub_of_mem_u5PtStab {g z : hypSU h 2 1} (hg : g ∈ u5PtStab 
   obtain ⟨z', hz', hz'c⟩ := exists_rootZP h hc'
   have : g * z * g⁻¹ = z' := by
     apply mat_injective
-    rw [mat_mul, mat_mul, mat_ZPsub hz, mat_ZPsub hz', hz'c, Matrix.mul_add, Matrix.add_mul,
+    rw [mat_mul, mat_mul, LocalAnalysis.EvenBN.U5.mat_eq_of_mem_ZPsub hz, LocalAnalysis.EvenBN.U5.mat_eq_of_mem_ZPsub hz', hz'c, Matrix.mul_add, Matrix.add_mul,
       Matrix.mul_one, ← mat_mul, mul_inv_cancel, mat_one, conj_single_ptStab hg]
   rw [this]
   exact hz'

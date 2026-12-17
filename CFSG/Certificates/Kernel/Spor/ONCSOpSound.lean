@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Spor.ONCSOp
 public import CFSG.Certificates.Kernel.Spor.ONTauSound
+import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -27,8 +29,8 @@ theorem chunkK_conj {mul : Nat → Nat → Nat → Nat → Nat → Nat → Nat}
     mul L₀ H₀ cm₀ rm₀ a a = one₀ ∧ mul L₀ H₀ cm₀ rm₀ b bi = one₀ ∧
       wordK (mul L₀ H₀ cm₀ rm₀) (seedL a a b bi) w pre = post := by
   subst ha hb hbi
-  simp only [strictB_eq'] at h
-  rw [bAnd_iff', bAnd_iff'] at h
+  simp only [PackFld.strictB_eqP] at h
+  rw [bAnd_iff, bAnd_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem chunkK_sound {FA FB : Nat → Nat} {w : List Int} {pre post : Nat} {gA gB x : G}
@@ -57,9 +59,9 @@ theorem invS_sound {VI : Nat → Nat} {r x : Nat} {g : G}
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true e) hv
   unfold invS at h
-  rw [strictB_eq', hb] at h
+  rw [PackFld.strictB_eqP, hb] at h
   have h' : bAnd(vld3 LL HH (VI r), Nat.beq (mul3 LL HH CM RM x (VI r)) ONE) = true := h
-  rw [bAnd_iff'] at h'
+  rw [bAnd_iff] at h'
   exact reps_inv hx (vld3_canon h'.1) (Nat.eq_of_beq_eq_true h'.2)
 
 theorem initS_spec {VI : Nat → Nat} {R : List Nat} : ∀ {n : Nat},
@@ -69,7 +71,7 @@ theorem initS_spec {VI : Nat → Nat} {R : List Nat} : ∀ {n : Nat},
   | n + 1, h, r, hr => by
     change bAnd(invS (mul3 LL HH CM RM) (vld3 LL HH) ONE VI n (List.getD R n 0),
       initS (mul3 LL HH CM RM) (vld3 LL HH) ONE VI R n) = true at h
-    rw [bAnd_iff'] at h
+    rw [bAnd_iff] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hr with hr | rfl
     · exact initS_spec h.2 r hr
     · exact h.1
@@ -85,7 +87,7 @@ theorem powS_reps {x : Nat} {g : G} (hx : Reps φ x g) :
     rw [pow_zero, powS_zero]
     exact reps_one
   | e + 1 => by
-    rw [powS_succ, strictN_eq', pow_succ]
+    rw [powS_succ, QMdlK.strictN_q, pow_succ]
     exact reps_mul (powS_reps hx e) hx
 
 variable (φ) in
@@ -142,10 +144,10 @@ theorem wordS_reps {VI : Nat → Nat} {R : List Nat} {Gs : Array G}
     change bAnd(Bool.rec (motive := fun _ => Bool)
       (Bool.rec (motive := fun _ => Bool) true false (Nat.beq (VI i) 0)) true b,
       recS VI w) = true at hr
-    rw [bAnd_iff'] at hr
+    rw [bAnd_iff] at hr
     change Reps φ (strictN (mul3 LL HH CM RM acc (letV R VI (i, b)))
       (fun a => wordS (mul3 LL HH CM RM) R VI w a)) _
-    rw [strictN_eq']
+    rw [QMdlK.strictN_q]
     have := wordS_reps H2 w (fun l hl => hw l (List.mem_cons_of_mem _ hl)) hr.2 _ _
       (reps_mul h (letV_reps H2 (hw (i, b) List.mem_cons_self) hr.1))
     have e : CFSG.RankThree.Native.ONTriple.wordG Gs ((i, b) :: w) =
@@ -162,9 +164,9 @@ theorem stepW_inv {VI : Nat → Nat} {R : List Nat} {ok : Bool} {Gs : Array G}
       (CFSG.RankThree.Native.ONTriple.stepG Gs (.word w)) := by
   simp only [stepS, strictS_eq, CFSG.RankThree.Native.ONTriple.stepG]
   refine sopInv_push H (fun h => ?_) (fun h => ?_)
-  · rw [bAnd_iff'] at h
+  · rw [bAnd_iff] at h
     exact h.1
-  · rw [bAnd_iff', bAnd_iff'] at h
+  · rw [bAnd_iff, bAnd_iff] at h
     obtain ⟨hok, hrec, hinv⟩ := h
     have hx := wordS_reps (H.2 hok) w hw hrec ONE 1 reps_one
     rw [one_mul] at hx
@@ -177,9 +179,9 @@ theorem stepP_inv {VI : Nat → Nat} {R : List Nat} {ok : Bool} {Gs : Array G}
       (CFSG.RankThree.Native.ONTriple.stepG Gs (.pow e i)) := by
   simp only [stepS, strictS_eq, CFSG.RankThree.Native.ONTriple.stepG]
   refine sopInv_push H (fun h => ?_) (fun h => ?_)
-  · rw [bAnd_iff'] at h
+  · rw [bAnd_iff] at h
     exact h.1
-  · rw [bAnd_iff', bAnd_iff'] at h
+  · rw [bAnd_iff, bAnd_iff] at h
     obtain ⟨hok, hi, hinv⟩ := h
     have hx := powS_reps (H.2 hok i (Nat.blt_eq.mp hi)).1 e
     exact ⟨hx, invS_sound hinv hx⟩
@@ -229,7 +231,7 @@ theorem sopK_sound {init : List Nat} {VI : Nat → Nat} {fin : List Nat × Bool 
       st.1.length = init.length + prog.length ∧ ∀ r < st.1.length,
         Reps φ (st.1.getD r 0) ((runG g prog).getD r 1) ∧
           (VI r ≠ 0 → Reps φ (VI r) ((runG g prog).getD r 1)⁻¹)) := by
-  simp only [sopK, strictB_eq', bAnd_iff'] at h
+  simp only [sopK, PackFld.strictB_eqP, bAnd_iff] at h
   obtain ⟨hinitS, hrun⟩ := h
   exact runS_inv prog init true g ⟨hg.symm, fun _ r hr =>
     ⟨hinit r hr, invS_sound (initS_spec hinitS r hr) (hinit r hr)⟩⟩ hprog hrun

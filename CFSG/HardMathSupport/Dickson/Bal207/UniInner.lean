@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealComp
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealEigen
 import CFSG.HardMathSupport.Dickson.Bal207.ExcU62Type
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -35,12 +37,6 @@ theorem uni_blockOn_mulVec_of_zero (N : Matrix (Fin I.card) (Fin I.card) F) {v :
     · rw [blockOn_apply_not_mem I N (Or.inr hk), ite_eq_right (Ne.symm hkj), zero_mul]
   · intro hj
     exact absurd (Finset.mem_univ j) hj
-
-theorem uni_diag_mulVec {D : Matrix (Fin n) (Fin n) F} (hD : D.IsDiag) (v : Fin n → F)
-    (j : Fin n) : (D *ᵥ v) j = D j j * v j := by
-  conv_lhs => rw [← hD.diagonal_diag]
-  rw [mulVec_diagonal]
-  rfl
 
 end Matrix
 
@@ -159,7 +155,7 @@ theorem uni_mem_specialBlock (hf : Odd f) (D : primeFormUnitary h (oneGram F n))
         Module.End F (Fin n → F)) =
           Matrix.toLin' ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) :=
       (Matrix.toLin'_apply' _).symm
-    rw [e, LinearMap.det_toLin']
+    rw [e, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact g.2.2
   exact KCUnitaryBlock.mem_specialBlock_of_degree_one H (u6r_bar_mul_self h hf hd) hdD
     (sesqSpecialUnitaryGroup_le _ (t6psuh_toLinSU_mem_sesqSpecialUnitaryGroup g)) hcomm hid hdet
@@ -228,7 +224,7 @@ theorem uni_block_isComponent (D : primeFormUnitary h (oneGram F n))
   have := h.finite
   have : Finite (GL (Fin n) F) :=
     Finite.of_injective (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F)) Units.val_injective
-  have hq := isQuasisimple_open (u6r_block_quasisimple D H i)
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native (u6r_block_quasisimple D H i)
   have hn : (((t6psub_block D i).map
       (QuotientGroup.mk' (normOneScalars h (gramSU h (oneGram F n)) n))).subgroupOf
         ((fixSubgroup (t6psub_actSU h n D)).map

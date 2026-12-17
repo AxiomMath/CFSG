@@ -8,6 +8,10 @@ import CFSG.FeitThompson.Local.PComplementControlSylowNormalizer
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 import CFSG.FeitThompson.Local.FittingSplitsNormalHall
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -35,28 +39,14 @@ section Transfer
 
 variable {E : Subgroup G}
 
-theorem subgroupOf_map_subtype (X : Subgroup E) : (X.map E.subtype).subgroupOf E = X := by
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective E.subtype_injective]
-
-theorem map_subtype_eq_bot_iff {X : Subgroup E} : X.map E.subtype = ⊥ ↔ X = ⊥ :=
-  Subgroup.map_eq_bot_iff_of_injective X E.subtype_injective
-
 theorem disjoint_map_subtype {X Y : Subgroup E} (h : Disjoint X Y) :
     Disjoint (X.map E.subtype) (Y.map E.subtype) := by
   rw [disjoint_iff, ← Subgroup.map_inf _ _ _ E.subtype_injective, disjoint_iff.1 h,
     Subgroup.map_bot]
 
-theorem isCyclic_map_subtype {X : Subgroup E} (h : IsCyclic X) : IsCyclic (X.map E.subtype) :=
-  (X.equivMapOfInjective E.subtype E.subtype_injective).isCyclic.1 h
-
 @[simp]
 theorem map_subtype_top : (⊤ : Subgroup E).map E.subtype = E := by
   simp [← MonoidHom.range_eq_map]
-
-theorem le_normalizer_map_subtype {X Y : Subgroup E} (h : X ≤ normalizer (Y : Set E)) :
-    X.map E.subtype ≤ normalizer ((Y.map E.subtype : Subgroup G) : Set G) := by
-  rintro x ⟨n, hn, rfl⟩
-  exact mem_normalizer_map_subtype (h hn)
 
 theorem isNilpotent_commutator_subtype (E : Subgroup G)
     (h : Group.IsNilpotent ↥(⁅E, E⁆ : Subgroup G)) :
@@ -107,11 +97,11 @@ theorem FNI_sigma_complement_three_factors
     rw [piThreePrimes_eq, hπ₃]
   refine ⟨X₁.map E.subtype, X₂.map E.subtype, X₃.map E.subtype,
     ⟨⟨Subgroup.map_subtype_le _, Subgroup.map_subtype_le _, Subgroup.map_subtype_le _, ?_, ?_, ?_,
-      ?_, ?_⟩, isCyclic_map_subtype hX.isCyclicOne, isCyclic_map_subtype hX.isCyclicThree, ?_, ?_,
+      ?_, ?_⟩, PrimeFixedTIPGroupTransport.isCyclic_map_subtype hX.isCyclicOne, PrimeFixedTIPGroupTransport.isCyclic_map_subtype hX.isCyclicThree, ?_, ?_,
       ?_⟩, ?_⟩
-  · rw [subgroupOf_map_subtype, hτ₁, ← isHallSubgroup_iff_isHallPiSubgroup]; exact hX.hallOne
-  · rw [subgroupOf_map_subtype, hτ₂, ← isHallSubgroup_iff_isHallPiSubgroup]; exact hX.hallTwo
-  · rw [subgroupOf_map_subtype, hτ₃, ← isHallSubgroup_iff_isHallPiSubgroup]; exact hX.hallThree
+  · rw [map_subtype_subgroupOf_eq, hτ₁, ← isHallSubgroup_iff_isHallPiSubgroup]; exact hX.hallOne
+  · rw [map_subtype_subgroupOf_eq, hτ₂, ← isHallSubgroup_iff_isHallPiSubgroup]; exact hX.hallTwo
+  · rw [map_subtype_subgroupOf_eq, hτ₃, ← isHallSubgroup_iff_isHallPiSubgroup]; exact hX.hallThree
   · refine ⟨?_, ?_, ?_⟩
     · rw [← Subgroup.map_sup, ← Subgroup.map_sup, hX.isComplementThree.sup_eq_top, map_subtype_top]
     · exact le_normalizer_map_subtype_of_normal hX.normalThree
@@ -119,8 +109,8 @@ theorem FNI_sigma_complement_three_factors
       exact disjoint_map_subtype hX.isComplementThree.disjoint
   · refine ⟨rfl, ?_, ?_⟩
     · rw [← Subgroup.map_sup]
-      exact le_normalizer_map_subtype
-        (le_normalizer_of_normal_subgroupOf le_sup_left hX.normalTwo)
+      exact w6L_map_subtype_le_normalizer
+        (le_normalizer_of_subgroupOf_normal le_sup_left hX.normalTwo)
     · exact disjoint_map_subtype
         (disjoint_of_disjoint_subgroupOf le_sup_left hX.isComplementTwo.disjoint)
   · rw [← Subgroup.map_subtype_commutator]
@@ -130,7 +120,7 @@ theorem FNI_sigma_complement_three_factors
   · have h1 : X₃.map E.subtype ⊓ centralizer (E : Set G)
         = X₃.map E.subtype ⊓ (E ⊓ centralizer (E : Set G)) := by
       rw [← inf_assoc, inf_eq_left.2 (Subgroup.map_subtype_le X₃)]
-    rw [h1, inf_centralizer_eq_map_center, ← Subgroup.map_inf _ _ _ E.subtype_injective,
+    rw [h1, inf_centralizer_self_eq, ← Subgroup.map_inf _ _ _ E.subtype_injective,
       hX.infCenterThree, Subgroup.map_bot]
   · intro hEbot hX₂bot
     have : Nontrivial ↥E := (Subgroup.nontrivial_iff_ne_bot E).2 hEbot

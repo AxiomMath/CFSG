@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,15 +18,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_of_forall_conj_mem {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) : A ≤ normalizer (B : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro b
-  refine ⟨h a ha b, fun hb => ?_⟩
-  have := h a⁻¹ (inv_mem ha) _ hb
-  simpa [mul_assoc] using this
 
 variable [Finite G]
 
@@ -55,23 +52,23 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
   have hRN : R ≤ normalizer (N : Set G) := fun r hr => hNn (hRH hr)
   have hHNR : H ≤ normalizer ((N ⊔ R : Subgroup G) : Set G) := by
     rw [← hHNT]
-    exact sup_le (fun n hn => le_normalizer (mem_sup_left hn))
-      fun t ht => C1.mem_normalizer_sup (hTN ht) (hRTn ht)
+    exact sup_le (fun n hn => le_normalizer (Subgroup.mem_sup_left hn))
+      fun t ht => mem_normalizer_sup' (hTN ht) (hRTn ht)
   have hNRchar : CharTwo (N ⊔ R) :=
     CharTwo.of_normal hH hNRH ((Subgroup.normal_subgroupOf_iff_le_normalizer hNRH).2 hHNR)
   obtain ⟨hNeq, hU1, hUea, hHU, hUW, hUN⟩ := normal_Sylow_part_block_centrality hT hNH hNn
     hHNT hNno hRT hRTn hRsyl hNRchar hRP hPNR hHP hs Y hY hgen
   have hQ2 : IsPGroup 2 Q := C1.blockQ_isPGroup _
-  have hQNR : Q ≤ N ⊔ R := C1.blockQ_le _
+  have hQNR : Q ≤ N ⊔ R := Setup.Campbell.blockQ_le_self _
   have hQR : Q ≤ R := hRsyl.pCoreOf_le
   have hHQ : H ≤ normalizer (Q : Set G) := fun h hh => C1.mem_normalizer_blockQ (hHNR hh)
   have hQP₀ : Q ≤ P₀ := C1.le_pCoreOf_of_normalized (hQNR.trans hNRH) hHQ hQ2
   have hP₀2 : IsPGroup 2 P₀ := C1.blockQ_isPGroup H
-  have hP₀H : P₀ ≤ H := C1.blockQ_le H
+  have hP₀H : P₀ ≤ H := Setup.Campbell.blockQ_le_self H
   have hHP₀ : H ≤ normalizer (P₀ : Set G) := C1.le_normalizer_blockQ H
   have hQeq : Q = P₀ ⊓ (N ⊔ R) := le_antisymm (le_inf hQP₀ hQNR)
     (C1.le_pCoreOf_of_normalized inf_le_right
-      (fun x hx => C5.mem_normalizer_inf (hHP₀ (hNRH hx)) (le_normalizer hx))
+      (fun x hx => mem_normalizer_inf_of_mem (hHP₀ (hNRH hx)) (le_normalizer hx))
       (hP₀2.to_le inf_le_left))
   have hQ1 : Q ≠ ⊥ := by
     intro hQb
@@ -102,7 +99,7 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
       exact P₀.mul_mem (P₀.inv_mem hx) h1
     · have h1 : x⁻¹ * a * x⁻¹⁻¹ ∈ N := (mem_normalizer_iff.1 (hNn (hP₀H (P₀.inv_mem hx))) a).1 ha
       rw [inv_inv] at h1
-      exact mem_sup_left (N.mul_mem h1 (N.inv_mem ha))
+      exact Subgroup.mem_sup_left (N.mul_mem h1 (N.inv_mem ha))
   have hP₀N' : ∀ x ∈ P₀, ∀ a ∈ N, x * a * x⁻¹ * a⁻¹ ∈ Q := fun x hx a ha => by
     have := hP₀N x⁻¹ (P₀.inv_mem hx) a ha
     rwa [inv_inv] at this
@@ -133,13 +130,13 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
       exact (mem_normalizer_iff.mp (hTN hg) y).mp (hYN i hy)
     have hUYU : blockU Y' ≤ U := hQY ▸ commutator_mono le_rfl hY'N
     have hUYY : blockU Y' ≤ Y' := blockU_le_self_of_isShort2 hblk.1
-    have hQY' : Q ≤ normalizer (Y' : Set G) := le_normalizer_of_forall_conj_mem fun q hq y hy => by
+    have hQY' : Q ≤ normalizer (Y' : Set G) := le_normalizer_of_forall_conj fun q hq y hy => by
       have h1 : ⁅q, y⁆ ∈ blockU Y' := hQY ▸ commutator_mem_commutator hq hy
       have e : q * y * q⁻¹ = ⁅q, y⁆ * y := by rw [commutatorElement_def]; group
       rw [e]
       exact Y'.mul_mem (hUYY h1) hy
     have hP₀Y' : P₀ ≤ normalizer (Y' : Set G) := by
-      refine le_normalizer_of_forall_conj_mem fun x hx y hy => ?_
+      refine le_normalizer_of_forall_conj fun x hx y hy => ?_
       have hle : Y'.map (MulAut.conj x).toMonoidHom ≤ Y' := by
         refine le_of_noPQuotient (isBlock2_map_conj hblk x).1.1 fun z hz => ?_
         obtain ⟨y', hy', rfl⟩ := hz
@@ -149,7 +146,7 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           group
         rw [e]
-        exact mul_mem (mem_sup_right hc) (mem_sup_left hy')
+        exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hy')
       have := hle ⟨y, hy, rfl⟩
       simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using this
     have hP₀UY : P₀ ≤ centralizer (blockU Y' : Set G) := by
@@ -227,8 +224,8 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
   have hCU : H ⊓ centralizer (U : Set G) = P₀ := by
     refine le_antisymm ?_ (le_inf hP₀H hP₀U)
     refine C1.le_pCoreOf_of_normalized inf_le_left
-      (fun h hh => C5.mem_normalizer_inf (le_normalizer hh)
-        (C5.mem_normalizer_centralizer (hHU hh)))
+      (fun h hh => mem_normalizer_inf_of_mem (le_normalizer hh)
+        (mem_normalizer_centralizer_of_mem (hHU hh)))
       (isPGroup_two_of_forall_odd fun c hc hodd => ?_)
     have hcN : c ∈ N := Setup.Wreath.mem_of_odd_of_sup_eq hNn hTH hT2 hHNT hc.1 hodd
     have hcQ : ∀ x ∈ Q, c * x = x * c :=
@@ -239,9 +236,9 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
           have e : x⁻¹ * (c * x * c⁻¹) = x⁻¹ * c * x * c⁻¹ := by group
           rw [e]
           exact h
-    have hcQ' : c ∈ Q := hNRchar ⟨mem_sup_left hcN, mem_centralizer_iff.2 fun x hx =>
+    have hcQ' : c ∈ Q := hNRchar ⟨Subgroup.mem_sup_left hcN, mem_centralizer_iff.2 fun x hx =>
       (hcQ x hx).symm⟩
-    exact eq_one_of_isPGroup_of_odd hQ2 hcQ' hodd
+    exact eq_one_of_odd_of_mem hQ2 hcQ' hodd
   have hNRU : (N ⊔ R) ⊓ centralizer (U : Set G) = Q := by
     rw [← inf_eq_left.2 hNRH, inf_assoc, hCU, inf_comm, ← hQeq]
   have hRU : R ⊓ centralizer (U : Set G) = Q := by
@@ -256,7 +253,7 @@ theorem qrc_short_generated_residual_Sylow_core_has_exact_whole_action_kernel
       have hkP : (d : G) ^ 2 ^ k ∈ P₀ := by
         rw [← hCU]
         exact ⟨H.pow_mem (hDH d.2) _, hk⟩
-      obtain ⟨m, hm⟩ := C1.exists_pow_eq_one_of_isPGroup hP₀2 hkP
+      obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hP₀2 hkP
       refine ⟨k + m, Subtype.ext ?_⟩
       rw [coe_pow, pow_add, pow_mul, hm, coe_one]
     exact (C1.le_pCoreOf_of_normalized hDH hHD hD2).trans hP₀U

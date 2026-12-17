@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCBEvenWeightGeometry
 public import CFSG.Quasithin.SteinbergCBConstantWeight
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.Quasithin.H13.A7
 open Module Equiv Equiv.Perm Subgroup CFSG.Quasithin.SteinbergCB
 
 variable {G : Type*} [Group G]
-
-theorem fun_add_self_eq_zero (e : Fin 7 → ZMod 2) : e + e = 0 :=
-  funext fun i => zmod_two_add_self (e i)
-
-theorem zmodTwo_eq_zero_or_one : ∀ s : ZMod 2, s = 0 ∨ s = 1 := by
-  decide
 
 theorem finrank_evenWeight_seven : finrank (ZMod 2) (evenWeight 7) = 6 := by
   have h1 := LinearMap.finrank_range_add_finrank_ker (sumForm 7)
@@ -132,7 +127,7 @@ theorem nat_card_of_vec (ψ : P ≃* Multiplicative (evenWeight 7)) : Nat.card P
   zero_mem' := ⟨1, S.one_mem, vec_one ψ⟩
   smul_mem' := fun c e he => by
     obtain ⟨x, hx, rfl⟩ := he
-    rcases zmodTwo_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨1, S.one_mem, by rw [vec_one, zero_smul]⟩
     · exact ⟨x, hx, by rw [one_smul]⟩
 

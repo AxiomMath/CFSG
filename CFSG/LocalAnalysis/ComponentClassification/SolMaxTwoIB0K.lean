@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutA
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAReciprocalFusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,13 +13,6 @@ open CFSG Subgroup Equiv
 open scoped commutatorElement
 
 variable {X : Type} [Group X]
-
-theorem mul_mul_self_eq_one_of_commute {u v : X} (hu : u * u = 1) (hv : v * v = 1)
-    (huv : u * v = v * u) : u * v * (u * v) = 1 := by
-  calc u * v * (u * v) = u * (v * u) * v := by group
-    _ = u * (u * v) * v := by rw [← huv]
-    _ = u * u * (v * v) := by group
-    _ = 1 := by rw [hu, hv, one_mul]
 
 theorem commutatorElement_mul_eq_of_commute_left {l a t : X} (hla : l * a = a * l)
     (hat : a * t = t * a) : ⁅l, a * t⁆ = ⁅l, t⁆ := by
@@ -83,7 +78,7 @@ theorem thetaFunctor_eq_of_inf_le [Finite X] {E : Subgroup X} (hEel : IsElementa
   set O := (pPrimeCore 2 (centralizer ({b} : Set X))).map (centralizer ({b} : Set X)).subtype
     with hOdef
   have hEO : E ≤ normalizer (O : Set X) :=
-    hEb.trans (Sol78.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))))
+    hEb.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({b} : Set X))))
   have : IsElementaryAbelian 2 E := hEel
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hE2 : IsPGroup 2 E := IsElementaryAbelian.isPGroup 2 E
@@ -139,7 +134,7 @@ theorem normalizer_closure_le_of_diag (hbal : Sol78.BalanceTwoComponentInput)
   have hx't1 : x' * t ≠ 1 := fun h =>
     S.t_not_mem (by rw [eq_inv_of_mul_eq_one_right h]; exact J.inv_mem (hFJ hx'))
   have hx't2 : orderOf (x' * t) = 2 :=
-    orderOf_eq_prime (by rw [sq]; exact mul_mul_self_eq_one_of_commute (hsq x' hx') htt hx't)
+    orderOf_eq_prime (by rw [sq]; exact mul_self_of_commute (hsq x' hx') htt hx't)
       hx't1
   have hxx't : x * (x' * t) = x' * t * x := by
     calc x * (x' * t) = x * x' * t := (mul_assoc _ _ _).symm
@@ -163,8 +158,8 @@ theorem normalizer_closure_le_of_diag (hbal : Sol78.BalanceTwoComponentInput)
   have hB₀le : B₀ ≤ F ⊔ zpowers t := by
     rw [hB₀def, closure_le]
     rintro g (rfl | rfl)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left hx') (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hx
+    · exact mul_mem (Subgroup.mem_sup_left hx') (Subgroup.mem_sup_right (mem_zpowers t))
   have hSF := S.ofFour hFJ hFk hDF hFs
   have htF : t ∈ centralizer (F : Set X) := hSF.t_mem_centralizer
   have hW1 := (Sol78.signalizerCompletion_of_balanceLemma h33 X S.nonab S.kProper S.unbal S.notU

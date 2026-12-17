@@ -23,7 +23,7 @@ theorem Sec108Data.phi_mem_Vsp_of_normalizer (D : Sec108Data hc t Y)
   rw [← AM.φ_π ⟨d, hd⟩ v hvQ]
   have hV := D.conj_Vt_of_mem_normalizer_root hd.1 hdY
   exact mem_imgSub.mpr (AM.M₀.pi_mem_img
-    ((Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hV) v).mp hvV)
+    ((Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hV) v).mp hvV)
     (conj_mem_Q hc.hyp hd.1 hvQ))
 
 theorem Sec108Data.exists_phi_nu (D : Sec108Data hc t Y) (AM : Smith81.Smith23E1.ActionModel M Q Z)

@@ -26,12 +26,12 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Open
 
 namespace NbrInnerMore
 
-open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordG2' profile_ordSuzuki' profile_ordF4'
-  profile_ordE8' profile_ordTrialityD4' profile_ordTwistedF4')
+open CFSG.SeitzReduction.F4Pilot.EvenExc (profile_ordSuzuki' profile_ordF4' profile_ordE8'
+  profile_ordTrialityD4' profile_ordTwistedF4')
 
 theorem ordG2_ne_ordF4 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) : ordG2 (2 ^ g) ≠ ordF4 (2 ^ f) := by
   intro h
-  have h1 := profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (profile_ordF4' hf)
   rcases (hZ (g * 6) (by omega) (by omega)).mp (Or.inl dvd_rfl) with hd | hd | hd | hd <;>
@@ -77,7 +77,7 @@ theorem eq_of_ordF4_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (h : ordF4 (2 ^
 
 theorem ordG2_ne_ordE8 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) : ordG2 (2 ^ g) ≠ ordE8 (2 ^ f) := by
   intro h
-  have h1 := profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (profile_ordE8' hf)
   rcases (hZ (g * 6) (by omega) (by omega)).mp (Or.inl dvd_rfl) with
@@ -115,7 +115,7 @@ theorem eq_of_ordE8_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (h : ordE8 (2 ^
 theorem ordG2_ne_ordTrialityD4 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) :
     ordG2 (2 ^ g) ≠ ordTrialityD4 (2 ^ f) := by
   intro h
-  have h1 := profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (profile_ordTrialityD4' hf)
   rcases (hZ (g * 2) (by omega) (by omega)).mp (Or.inr dvd_rfl) with ⟨-, hd⟩ | hd | hd
@@ -156,7 +156,7 @@ theorem eq_of_ordTrialityD4_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
 theorem ordG2_ne_ordTwistedF4 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) (hf2 : f ≠ 2) :
     ordG2 (2 ^ g) ≠ ordTwistedF4 (2 ^ f) := by
   intro h
-  have h1 := profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (profile_ordTwistedF4' hf)
   rcases (hZ (f * 3) (by omega) (by omega)).mp (Or.inl ⟨4, by omega⟩) with

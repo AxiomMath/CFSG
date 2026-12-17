@@ -47,7 +47,7 @@ theorem normalizer_thompsonJ_le (hK : QuasithinUnique.quasithinIsQTKECat G)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hU := lemma_1_2_7_three hK hs hnab (a37ForSQTK_of_cat h37) (a38ForSQTK_of_cat h38)
     (a39ForSQTK_of_cat h39) hT hmax
-  rw [conjClosure_eq_self hTK] at hU
+  rw [SecA.conjClosure_eq_of_le_normalizer hTK] at hU
   have hJeq : thompsonJ (pCoreOf 2 (K ⊔ T)) = thompsonJ R :=
     QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJ hOR
   have hKT : K ⊔ T ≤ Subgroup.normalizer (thompsonJ R : Set G) := by
@@ -79,7 +79,7 @@ theorem not_thompsonJ_le (hF : Facts42) (hF43 : Facts43) (hN : SecA.NatFacts)
   obtain ⟨X, hX⟩ := SecD.exists_isCartanX h
   have hcV := (h1141 G T L I n V₁ X h hc.vi hX).1.1
   have hNJ := normalizer_thompsonJ_le h.fsu.qtke h.fsu.simple h.fsu.nonabelian h37 h38 h39
-    h.fsu.sylow hmax hTK (pCoreOf_le_rOf h hLK) (rOf_le_T h V₁) hJ
+    h.fsu.sylow hmax hTK (pCoreOf_le_rOf h hLK) (SecD.ROf_le_T h V₁) hJ
   have hXK : X ≤ Subgroup.normalizer (kz L V₁ z : Set G) :=
     (cartan_le_normalizer_rOf hN hPar h1102 h hcV hc.vi hX).trans
       ((QuasithinUnique.GammaExtra.normalizer_le_normalizer_thompsonJ _).trans hNJ)

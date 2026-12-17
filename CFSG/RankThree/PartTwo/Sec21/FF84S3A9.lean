@@ -15,7 +15,7 @@ open CFSG.RankThree.PartTwo.Sec21.FF84 (tab comp sqT tab_mul tab_inj tab_pow_eig
 theorem cycleType_m₂ : m₂.cycleType = {3, 3} := by
   have h1 : (List.formPerm [0, 1, 2] : P8).IsThreeCycle := isThreeCycle_c
   have h2 : (List.formPerm [3, 5, 4] : P8).IsThreeCycle :=
-    card_support_eq_three_iff.mp (by decide +kernel)
+    card_supportFinset_eq_three_iff.mp (by decide +kernel)
   have hd : Equiv.Perm.Disjoint (List.formPerm [0, 1, 2] : P8) (List.formPerm [3, 5, 4]) :=
     fun z => by revert z; decide
   show (List.formPerm [0, 1, 2] * List.formPerm [3, 5, 4] : P8).cycleType = {3, 3}

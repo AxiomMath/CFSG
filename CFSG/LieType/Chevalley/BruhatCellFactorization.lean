@@ -18,11 +18,6 @@ variable {τ : Tag}
     (w : WeylGroup τ) : Set (Fin τ.rank → ℤ) :=
   {α | IsRoot τ α ∧ 0 < height α ∧ 0 < height (w • α)}
 
-theorem smul_nsmul_add_nsmul
-    (w : WeylGroup τ) (a b : ℕ) (α β : Fin τ.rank → ℤ) :
-    w • (a • α + b • β) = a • (w • α) + b • (w • β) := by
-  rw [smul_add, smul_comm w a α, smul_comm w b β]
-
 theorem inversionSet_pos
     {w : WeylGroup τ} {α : Fin τ.rank → ℤ} (h : α ∈ inversionSet w) :
     IsRoot τ α ∧ 0 < height α :=
@@ -355,3 +350,81 @@ theorem bruhat_cell_factorization :
     ⟨card_rootSpan_inversionSet, card_bruhatCell, card_adjointGroup⟩⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem torusElt_mem_rootSpan_e6 {S : Set (Fin Tag.E6.rank → ℤ)} {k : Fin Tag.E6.rank}
+    (h1 : (Pi.single k 1 : Fin Tag.E6.rank → ℤ) ∈ S)
+    (h2 : (-Pi.single k 1 : Fin Tag.E6.rank → ℤ) ∈ S) (t : Kˣ) :
+    torusElt .E6 K k t ∈ rootSpan .E6 K S := by
+  have hx : ∀ c, xUnit .E6 K k c ∈ rootSpan .E6 K S := fun c => by
+    rw [← pinnedX_single]
+    exact pinnedX_mem_rootSpan h1 c
+  have hy : ∀ c, yUnit .E6 K k c ∈ rootSpan .E6 K S := fun c => by
+    rw [← pinnedX_neg_single]
+    exact pinnedX_mem_rootSpan h2 c
+  have hw : ∀ s : Kˣ, weylElt .E6 K k s ∈ rootSpan .E6 K S := fun s => by
+    rw [weylElt_eq_xUnit_mul]
+    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
+  exact mul_mem (hw t) (hw (-1))
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem torusElt_mem_rootSpan {S : Set (Fin τ.rank → ℤ)} {k : Fin τ.rank}
+    (h1 : (Pi.single k 1 : Fin τ.rank → ℤ) ∈ S) (h2 : (-Pi.single k 1 : Fin τ.rank → ℤ) ∈ S)
+    (t : Kˣ) : torusElt τ K k t ∈ rootSpan τ K S := by
+  have hx : ∀ c, xUnit τ K k c ∈ rootSpan τ K S := fun c => by
+    rw [← pinnedX_single]
+    exact pinnedX_mem_rootSpan h1 c
+  have hy : ∀ c, yUnit τ K k c ∈ rootSpan τ K S := fun c => by
+    rw [← pinnedX_neg_single]
+    exact pinnedX_mem_rootSpan h2 c
+  have hw : ∀ s : Kˣ, weylElt τ K k s ∈ rootSpan τ K S := fun s => by
+    rw [weylElt_eq_xUnit_mul]
+    exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
+  exact mul_mem (hw t) (hw (-1))
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+open scoped Pointwise
+variable {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] [CharP K 3] (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f))
+
+omit hf [Finite K] [CharP K 3] hK hσ in
+public theorem pinnedX_mem_posUnipotent_caseB {γ : Fin TwistTag.D4.tag.rank → ℤ}
+    (hγ : IsRoot TwistTag.D4.tag γ) (hp : 0 < height γ) (c : K) :
+    pinnedX TwistTag.D4.tag K γ c ∈ posUnipotent TwistTag.D4.tag K :=
+  pinnedX_mem_rootSpan (S := {α | IsRoot TwistTag.D4.tag α ∧ 0 < height α}) ⟨hγ, hp⟩ c
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+namespace CFSG.SignalizerFunctorTheorem.NonLocalExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem xUnit_mem_posUnipotent
+    (i : Fin τ.rank) (c : K) : xUnit τ K i c ∈ posUnipotent τ K := by
+  rw [← pinnedX_single]
+  exact pinnedX_mem_rootSpan (S := {α | IsRoot τ α ∧ 0 < height α})
+    ⟨isRoot_single τ i, by rw [height_single]; exact one_pos⟩ c
+
+end CFSG.SignalizerFunctorTheorem.NonLocalExc

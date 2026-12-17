@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S310QNat
 public import CFSG.Quasithin.MS93.S310QGam
 public import CFSG.Quasithin.MS93.S5NQD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -29,13 +33,13 @@ theorem exists_isCritical_of_not_le (h : PUHyp M T L) (hb : critDist (puAmalgam 
   rw [← zm_smul]
   by_contra hle
   have hgα : (g : (puAmalgam h.le).Universal) • α = α := (mem_stab _).1 g.2
-  have hgγ : IsMVtx _ ((g : (puAmalgam h.le).Universal) • γ) := (isMVtx_smul _ _ _).2 hγ
+  have hgγ : IsMVtx _ ((g : (puAmalgam h.le).Universal) • γ) := (PU.isMVtx_smul _ _ _).2 hγ
   have hd : (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ) γ = 4 := by
     have h1 := dist_triangle _ ((g : (puAmalgam h.le).Universal) • γ) α γ
     have h2 : (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ) α = 2 := by
       have h4 : (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ)
           ((g : (puAmalgam h.le).Universal) • α) = 2 := by
-        rw [dist_smul, SimpleGraph.dist_comm, hαγ]
+        rw [PU.dist_smul, SimpleGraph.dist_comm, hαγ]
       rwa [hgα] at h4
     have h3 : ¬ (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ) γ <
         critDist (puAmalgam h.le) := fun hlt => hle (zm_le_qv_of_dist_lt _ hgγ hlt)
@@ -120,7 +124,7 @@ theorem s310mQ_holds : S310mQ := by
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hb2 : 2 < critDist (puAmalgam h.le) := by omega
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hd4 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb
   have hγ : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) := isMVtx_geo_two _ hyp hb0 hc
   have hαγ : (puAmalgam h.le).treeGraph.dist (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 2) =
@@ -169,12 +173,12 @@ theorem s310mQ_holds : S310mQ := by
       (Subgroup.centralizer_le (zm_le_qv_self _ hγ hb0))
   have hDC : D ≤ Subgroup.centralizer (Lt : Set _) := inf_le_right
   have hAD : A ≤ Subgroup.normalizer (D : Set _) :=
-    le_normalizer_inf (stab_le_normalizer_qv _ _) (le_normalizer_centralizer hALt)
+    le_normalizer_inf' (stab_le_normalizer_qv _ _) (le_normalizer_centralizer_of_le_normalizer hALt)
   have hV₀V : V₀ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.1 (hLA.trans hAV)
-  have hAV₀ : A ≤ Subgroup.normalizer (V₀ : Set _) := le_normalizer_commutator hAV hALt
+  have hAV₀ : A ≤ Subgroup.normalizer (V₀ : Set _) := CFSG.le_normalizer_commutator_of hAV hALt
   have hV₀L : ⁅V₀, Lt⁆ = V₀ := by
     have hn : A ≤ Subgroup.normalizer ((⁅V₀, Lt⁆ : Subgroup _) : Set _) :=
-      le_normalizer_commutator hAV₀ hALt
+      CFSG.le_normalizer_commutator_of hAV₀ hALt
     exact le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.1 (hLA.trans hAV₀))
       (S5B.commutator_le_of_perfect hperf (hVA.trans hn) (hLA.trans hn) le_rfl le_rfl)
   have hVsup : V ≤ V₀ ⊔ Zγ := by
@@ -225,7 +229,7 @@ theorem s310mQ_holds : S310mQ := by
   have hc1' : IsCritical _ γ (x₁ • γ) := ms22_iii _ hyp hb0 h.centHyp hc1
   have hx₁α : x₁ • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hx₁
   have hdγ₁α : (puAmalgam h.le).treeGraph.dist (x₁ • γ) (baseA _) = 2 := by
-    have e := dist_smul (puAmalgam h.le) x₁ γ (baseA _)
+    have e := PU.dist_smul (puAmalgam h.le) x₁ γ (baseA _)
     rw [hx₁α] at e
     rw [e, hγα]
   have hZ1δ : ZM _ (x₁ • γ) ≤ Qv _ δ := by
@@ -246,7 +250,7 @@ theorem s310mQ_holds : S310mQ := by
   have hQ₀Q : Q₀ ≤ Q :=
     Subgroup.le_normalizer_iff_commutator_le_left.1 (hLA.trans (stab_le_normalizer_qv _ _))
   have hAQ₀ : A ≤ Subgroup.normalizer (Q₀ : Set _) :=
-    le_normalizer_commutator (stab_le_normalizer_qv _ _) hALt
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_qv _ _) hALt
   have hZB0 : ⁅Q₀, Zγ ⊓ B⁆ = ⊥ := by
     refine Subgroup.commutator_commutator_eq_bot_of_rotate ?_ ?_
     · rw [← le_bot_iff]
@@ -346,9 +350,9 @@ theorem s310mQ_holds : S310mQ := by
       exact (Subgroup.mem_normalizer_iff.1 (hZαn (hVA hv)) _).1 hye
   have hZn : A ≤ Subgroup.normalizer
       ((V₀ ⊔ ZM _ (baseA (puAmalgam h.le)) : Subgroup _) : Set _) :=
-    le_normalizer_sup hAV₀ hZαn
+    A1a.le_normalizer_sup hAV₀ hZαn
   have hZαA : ZM _ (baseA (puAmalgam h.le)) ≤ A := (zm_le_qv_self _ hα hb0).trans hQA
-  have hcore := S310.commutator_le_of_two_elt_baseA h (hQ₀Q.trans hQA)
+  have hcore := S59.commutator_le_of_elt_baseA h (hQ₀Q.trans hQA)
     (sup_le (hV₀V.trans hVA) hZαA) (hLA.trans hAQ₀) (hLA.trans hZn) hyA hy2 hyQ (hZn hyA) hyW
   have hZαV : ZM _ (baseA (puAmalgam h.le)) ≤ V := S310Q.zm_le_nclStab_of_adj h hαδ hδγ
   have hUα : ⁅ZM _ (baseA (puAmalgam h.le)), Lt⁆ ≤ V₀ := Subgroup.commutator_mono hZαV le_rfl
@@ -358,7 +362,7 @@ theorem s310mQ_holds : S310mQ := by
         (S310.commutator_sup_left_le ((hV₀V.trans hVA).trans hAV₀) (hZαA.trans hAV₀)
           (Subgroup.le_normalizer_iff_commutator_le_left.1 (hLA.trans hAV₀)) hUα)
     have hn : A ≤ Subgroup.normalizer ((⁅Q₀, Lt⁆ : Subgroup _) : Set _) :=
-      le_normalizer_commutator hAQ₀ hALt
+      CFSG.le_normalizer_commutator_of hAQ₀ hALt
     have h2 : Q₀ ≤ ⁅Q₀, Lt⁆ :=
       S5B.commutator_le_of_perfect hperf (hQA.trans hn) (hLA.trans hn) le_rfl le_rfl
     exact h2.trans h1

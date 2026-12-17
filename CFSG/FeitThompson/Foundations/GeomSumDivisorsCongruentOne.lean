@@ -84,7 +84,7 @@ theorem modEq_one_of_dvd_pow_sub_one_div_sub_one {p q : ℕ} (hq : q.Prime)
     (hpq : ¬ q ∣ (p - 1)) {b : ℕ} (hb : 0 < b) (hbN : b ∣ (p ^ q - 1) / (p - 1)) :
     b ≡ 1 [MOD q] :=
   modEq_one_of_dvd_sum_range_pow hq hpq b hb
-    (by rwa [sum_range_pow_eq_div (two_le_of_not_dvd_sub_one hpq) q])
+    (by rwa [Nat.geomSum_eq (two_le_of_not_dvd_sub_one hpq) q])
 
 theorem dvd_sub_one_of_dvd_sum_range_pow {p q : ℕ} (hq : q.Prime) (hpq : ¬ q ∣ (p - 1)) {b : ℕ}
     (hb : 0 < b) (hbN : b ∣ ∑ i ∈ range q, p ^ i) : q ∣ b - 1 :=

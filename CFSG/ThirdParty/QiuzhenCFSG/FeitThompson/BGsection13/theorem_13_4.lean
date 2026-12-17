@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.corollary_13_
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -27,54 +29,6 @@ public theorem CFSG.section13_sigma_of_mem_centralizer_msigma
   have hqMsigma : q ∈ subgroupPrimeSet (section10Msigma M) :=
     section8_subgroupPrimeSet_mono hX_le_msigma hqX
   exact ((theorem_10_2_b (G := G) hM).1).p_in_pi_of_p_dvd_card q hqMsigma
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section13_normalizer_le_normalizer_centralizer
-    (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (P : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro p hp
-    have hpn : n⁻¹ * p * n ∈ P := by
-      simpa using
-        (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (P : Set G)).inv_mem hn) p).1 hp
-    have hcomm : (n⁻¹ * p * n) * c = c * (n⁻¹ * p * n) := hc _ hpn
-    have hcomm' := congrArg (fun x : G => n * x * n⁻¹) hcomm
-    simpa [mul_assoc] using hcomm'
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro p hp
-    have hpn : n * p * n⁻¹ ∈ P :=
-      (Subgroup.mem_normalizer_iff.mp hn p).1 hp
-    have hcomm :
-        (n * p * n⁻¹) * (n * c * n⁻¹) =
-          (n * c * n⁻¹) * (n * p * n⁻¹) :=
-      hc _ hpn
-    have hcomm' := congrArg (fun x : G => n⁻¹ * x * n) hcomm
-    simpa [mul_assoc] using hcomm'
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section13_le_normalizer_map_of_isInvariant
-    {A H : Subgroup G} {K : Subgroup H}
-    (hAH : A ≤ Subgroup.normalizer (H : Set G)) :
-    haveI : Subgroup.Normalizes A H := ⟨hAH⟩
-    IsInvariant (↥A) (↥H) K →
-    A ≤ Subgroup.normalizer (K.map H.subtype : Set G) := by
-  intro hKinv
-  have : Subgroup.Normalizes A H := ⟨hAH⟩
-  let : IsInvariant (↥A) (↥H) K := hKinv
-  refine subgroup_le_normalizer_of_conj_mem (K.map H.subtype) A ?_
-  intro a x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-  have hyInv : a • y ∈ K :=
-    (IsInvariant.invariant (A := ↥A) (G := ↥H) (H := K) a y).1 hy
-  exact Subgroup.mem_map.mpr ⟨a • y, hyInv, by
-    simp [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe]⟩
 
 private theorem CFSG.section13_theorem_13_4_exists_pr_invariant_sylow
     {M E E₁₂ E₁ E₂ E₃ P R : Subgroup G} {p r q : Nat.Primes}
@@ -105,14 +59,14 @@ private theorem CFSG.section13_theorem_13_4_exists_pr_invariant_sylow
   have hA_le_M : A ≤ M := hA_le_E.trans hE_le_M
   have hA_norm_msigma :
       A ≤ Subgroup.normalizer (section10Msigma M : Set G) :=
-    hA_le_M.trans section13_le_normalizer_msigma
+    hA_le_M.trans CFSG.section12_le_normalizer_msigma
   have hA_norm_P : A ≤ Subgroup.normalizer (P : Set G) := by
     dsimp [A]
     exact sup_le Subgroup.le_normalizer
       (hR_le_centP.trans (centralizer_le_normalizer P))
   have hA_norm_centP :
       A ≤ Subgroup.normalizer (Subgroup.centralizer (P : Set G) : Set G) :=
-    hA_norm_P.trans (section13_normalizer_le_normalizer_centralizer (G := G) P)
+    hA_norm_P.trans (CFSG.normalizer_le_centralizer_normalizer (G := G) P)
   have hA_norm_X : A ≤ Subgroup.normalizer (X : Set G) := by
     simpa [X, subgroupCentralizerIn] using
       section13_le_normalizer_inf
@@ -130,7 +84,7 @@ private theorem CFSG.section13_theorem_13_4_exists_pr_invariant_sylow
   have hEπsub : IsPiSubgroup (G := G) (section10SigmaPrimes M)ᶜ E := by
     intro s hsE
     have hcard : Nat.card (E.subgroupOf M) = Nat.card E :=
-      natCard_subgroupOf_eq E M hE_le_M
+      CFSG.rankThree_card_subgroupOf_eq E M hE_le_M
     have hsEsub : s.val ∣ Nat.card (E.subgroupOf M) := by
       simpa [hcard] using hsE
     exact (section12_msigma_complement_isHall_sigma_compl
@@ -404,7 +358,7 @@ private theorem CFSG.section13_theorem_13_4_noncentral_pgroup_not_alpha
   have hSg_comm : IsMulCommutative Sg := by
     by_contra hnon
     exact
-      (section13_not_unique_of_le_two_distinct_maximal
+      (CFSG.section9_not_unique_of_le_two_distinct_maximal
         (G := G) hM hMstar.1 hSg_le_M hSg_le_Mstar hMstar_ne_M)
         (theorem_12_13 (G := G) (P := Sg) (p := q) hSgq hnon)
   rcases (by simpa [section10PrimeOrderSubgroupsIn] using hR) with
@@ -413,9 +367,9 @@ private theorem CFSG.section13_theorem_13_4_noncentral_pgroup_not_alpha
     refine IsPGroup.of_card (p := r.val) (G := R) (n := 1) ?_
     simpa [pow_one] using hRcard
   have hRπ : IsPiSubgroup (G := G) ({r} : Set Nat.Primes) R :=
-    section8_isPiSubgroup_singleton_of_isPGroup hRr
+    CFSG.isPiSubgroup_singleton_of_isPGroup hRr
   have hSgπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Sg :=
-    section8_isPiSubgroup_singleton_of_isPGroup hSgq
+    CFSG.isPiSubgroup_singleton_of_isPGroup hSgq
   have hdis_rq : Disjoint ({r} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
     rw [Set.disjoint_left]
     intro s hsr hsq
@@ -423,11 +377,11 @@ private theorem CFSG.section13_theorem_13_4_noncentral_pgroup_not_alpha
     have hsq_eq : s = q := by simpa using hsq
     exact hqr (hsq_eq.symm.trans hsr_eq)
   have hcop_RSg : Nat.Coprime (Nat.card R) (Nat.card Sg) :=
-    section13_coprime_card_of_isPiSubgroup_disjoint_primes
+    CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
       (G := G) hRπ hSgπ hdis_rq
   have hCQ_bot : subgroupCentralizerIn Q R = ⊥ := by
     simpa [Q] using
-      section13_commutator_centralizerIn_eq_bot_of_coprime
+      CFSG.section10_commutator_centralizerIn_eq_bot_of_coprime
         (G := G) (K := Sg) (P := R) hR_norm_Sg hcop_RSg hSg_comm
   have hR_le_Mstar : R ≤ Mstar := by
     intro x hx
@@ -470,7 +424,7 @@ private theorem CFSG.section13_theorem_13_4_noncentral_pgroup_not_alpha
       (Subgroup.subgroupOfEquivOfLe (H := P) (K := Mstar) hP_le_Mstar).symm
   have hPsub_le_beta :
       P.subgroupOf Mstar ≤ section10MbetaSubgroup Mstar :=
-    section13_pSubgroup_le_normal_hall_of_prime_mem
+    CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
       (R := Mstar) (π := section10BetaPrimes Mstar)
       (H := section10MbetaSubgroup Mstar) (A := P.subgroupOf Mstar)
       (p := p) (lemma_10_8_a (G := G) hMstar.1).2 hpβstar hPsub_p
@@ -578,12 +532,12 @@ private theorem CFSG.section13_malpha_exists_pr_invariant_sylow
     rcases (by simpa [section12Tau1Primes] using hpτ1) with
       ⟨hp_notσ, _hpD, _hrank⟩
     intro hpα
-    exact hp_notσ (section13_sigmaPrimes_mem_of_alphaPrimes_mem (G := G) hM hpα)
+    exact hp_notσ (CFSG.section12_sigmaPrimes_mem_of_alphaPrimes_mem (G := G) hM hpα)
   have hR_notα : r ∉ section10AlphaPrimes M := by
     rcases (by simpa [section12Tau1Primes] using hrτ1) with
       ⟨hr_notσ, _hrD, _hrank⟩
     intro hrα
-    exact hr_notσ (section13_sigmaPrimes_mem_of_alphaPrimes_mem (G := G) hM hrα)
+    exact hr_notσ (CFSG.section12_sigmaPrimes_mem_of_alphaPrimes_mem (G := G) hM hrα)
   have hPπc : IsPiSubgroup (G := G) (section10AlphaPrimes M)ᶜ P :=
     section13_isPiSubgroup_compl_of_isPGroup_not_mem hP_notα hPp
   have hRπc : IsPiSubgroup (G := G) (section10AlphaPrimes M)ᶜ R :=
@@ -601,14 +555,14 @@ private theorem CFSG.section13_malpha_exists_pr_invariant_sylow
   have hA_le_M : A ≤ M := hA_le_E.trans hE.1.2.1
   have hA_norm_malpha :
       A ≤ Subgroup.normalizer (section10Malpha M : Set G) :=
-    hA_le_M.trans (section13_le_normalizer_malpha (G := G))
+    hA_le_M.trans (CFSG.section12_le_normalizer_malpha_pre (G := G))
   have hA_norm_P : A ≤ Subgroup.normalizer (P : Set G) := by
     dsimp [A]
     exact sup_le Subgroup.le_normalizer
       (hR_le_centP.trans (centralizer_le_normalizer P))
   have hA_norm_centP :
       A ≤ Subgroup.normalizer (Subgroup.centralizer (P : Set G) : Set G) :=
-    hA_norm_P.trans (section13_normalizer_le_normalizer_centralizer (G := G) P)
+    hA_norm_P.trans (CFSG.normalizer_le_centralizer_normalizer (G := G) P)
   have hA_norm_X : A ≤ Subgroup.normalizer (X : Set G) := by
     simpa [X, subgroupCentralizerIn] using
       section13_le_normalizer_inf
@@ -625,7 +579,7 @@ private theorem CFSG.section13_malpha_exists_pr_invariant_sylow
     IsPiSubgroup.isPiGroup X hXπsub
   have hAπsub : IsPiSubgroup (G := G) (section10AlphaPrimes M)ᶜ A := by
     simpa [A] using
-      section13_isPiSubgroup_sup_of_le_normalizer
+      CFSG.section12_isPiSubgroup_sup_of_le_normalizer_alpha_local
         (G := G) (π := (section10AlphaPrimes M)ᶜ) (H := P) (K := R)
         hPπc hRπc hP_norm_R
   have hAπ : IsPiGroup (section10AlphaPrimes M)ᶜ A :=
@@ -687,7 +641,7 @@ private theorem CFSG.section13_malpha_pr_invariant_sylow_centralizes
       Subgroup.Normalizes.le_normalizer
     have hPR_norm_Sg : P ⊔ R ≤ Subgroup.normalizer (Sg : Set G) := by
       simpa [Sg, Xα] using
-        section13_le_normalizer_map_of_isInvariant
+        CFSG.section11_le_normalizer_map_of_isInvariant
           (G := G) (A := P ⊔ R) (H := Xα) (K := (S : Subgroup Xα))
           hPR_norm_Xα (by simpa [Xα] using hSinv)
     have hR_norm_Sg : R ≤ Subgroup.normalizer (Sg : Set G) :=
@@ -733,7 +687,7 @@ private theorem CFSG.section13_malpha_centralizer_le_of_tau1_prime_order_pair
   have hPM : P ≤ M := hPE.trans hE.1.2.1
   have hnormP_ne_top :
       Subgroup.normalizer (P : Set G) ≠ ⊤ :=
-    section13_normalizer_ne_top_of_ne_bot_le_maximal hM hPM hPne
+    CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hPM hPne
   rcases section9_exists_maximalSubgroupsContaining_of_ne_top
       (G := G) hnormP_ne_top with
     ⟨Mstar, hMstar⟩
@@ -819,7 +773,7 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
     Subgroup.Normalizes.le_normalizer
   have hPR_norm_Sg : P ⊔ R ≤ Subgroup.normalizer (Sg : Set G) := by
     simpa [Sg, X] using
-      section13_le_normalizer_map_of_isInvariant
+      CFSG.section11_le_normalizer_map_of_isInvariant
         (G := G) (A := P ⊔ R) (H := X) (K := (S : Subgroup X))
         hPR_norm_X (by simpa [X] using hSinv)
   have hR_norm_Sg : R ≤ Subgroup.normalizer (Sg : Set G) :=
@@ -886,7 +840,7 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
   have hSg_comm : IsMulCommutative Sg := by
     by_contra hnon
     exact
-      (section13_not_unique_of_le_two_distinct_maximal
+      (CFSG.section9_not_unique_of_le_two_distinct_maximal
         (G := G) hM hMstar.1 hSg_le_M hSg_le_Mstar hMstar_ne_M)
         (theorem_12_13 (G := G) (P := Sg) (p := q) hSgq hnon)
   rcases (by simpa [section10PrimeOrderSubgroupsIn] using hR) with
@@ -895,9 +849,9 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
     refine IsPGroup.of_card (p := r.val) (G := R) (n := 1) ?_
     simpa [pow_one] using hRcard
   have hRπ : IsPiSubgroup (G := G) ({r} : Set Nat.Primes) R :=
-    section8_isPiSubgroup_singleton_of_isPGroup hRr
+    CFSG.isPiSubgroup_singleton_of_isPGroup hRr
   have hSgπ : IsPiSubgroup (G := G) ({q} : Set Nat.Primes) Sg :=
-    section8_isPiSubgroup_singleton_of_isPGroup hSgq
+    CFSG.isPiSubgroup_singleton_of_isPGroup hSgq
   have hdis_rq : Disjoint ({r} : Set Nat.Primes) ({q} : Set Nat.Primes) := by
     rw [Set.disjoint_left]
     intro s hsr hsq
@@ -905,11 +859,11 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
     have hsq_eq : s = q := by simpa using hsq
     exact hqr (hsq_eq.symm.trans hsr_eq)
   have hcop_RSg : Nat.Coprime (Nat.card R) (Nat.card Sg) :=
-    section13_coprime_card_of_isPiSubgroup_disjoint_primes
+    CFSG.section10_coprime_card_of_isPiSubgroup_disjoint_primes
       (G := G) hRπ hSgπ hdis_rq
   have hCQ_bot : subgroupCentralizerIn Q R = ⊥ := by
     simpa [Q] using
-      section13_commutator_centralizerIn_eq_bot_of_coprime
+      CFSG.section10_commutator_centralizerIn_eq_bot_of_coprime
         (G := G) (K := Sg) (P := R) hR_norm_Sg hcop_RSg hSg_comm
   have hR_le_Mstar : R ≤ Mstar := by
     intro x hx
@@ -952,7 +906,7 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
       (Subgroup.subgroupOfEquivOfLe (H := P) (K := Mstar) hP_le_Mstar).symm
   have hPsub_le_beta :
       P.subgroupOf Mstar ≤ section10MbetaSubgroup Mstar :=
-    section13_pSubgroup_le_normal_hall_of_prime_mem
+    CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
       (R := Mstar) (π := section10BetaPrimes Mstar)
       (H := section10MbetaSubgroup Mstar) (A := P.subgroupOf Mstar)
       (p := p) (lemma_10_8_a (G := G) hMstar.1).2 hpβstar hPsub_p
@@ -1035,7 +989,7 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
   have hr_notα : r ∉ section10AlphaPrimes M := by
     intro hrα
     exact (section12_not_sigma_of_mem_complement (G := G) hM hE.1 hrE)
-      (section13_sigmaPrimes_mem_of_alphaPrimes_mem (G := G) hM hrα)
+      (CFSG.section12_sigmaPrimes_mem_of_alphaPrimes_mem (G := G) hM hrα)
   have hrτ1 : r ∈ section12Tau1Primes M := by
     rcases hrτ1_or_α with hrτ1 | hrα
     · exact hrτ1
@@ -1077,10 +1031,10 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
       Subgroup.normalizer
           ((section10AmbientSylowSubgroup (M ⊓ Mstar) T : Subgroup G) : Set G) ≤
         Mstar :=
-    section13_normalizer_inf_sylow_le_right_of_sigma
+    CFSG.section12_normalizer_inf_sylow_le_right_of_sigma
       (G := G) (M := M) (Mstar := Mstar) (q := q) (S := T)
       hMstar.1 hqσstar hSylowStar
-  rcases section13_global_sylow_of_inf_sylow_normalizer_le
+  rcases CFSG.section12_global_sylow_of_inf_sylow_normalizer_le
       (G := G) (M := M) (Mstar := Mstar) (q := q) (S := T)
       hTamb_norm_M hTamb_norm_Mstar with
     ⟨Sglob, hSglob⟩
@@ -1099,12 +1053,12 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
       hM hMstar.1 hMstar_ne_M ⟨q, Sglob, hSglob_norm_inf⟩
   have hMα_ne : section10Malpha M ≠ ⊥ := by
     have hβ_ne : section10Mbeta M ≠ ⊥ :=
-      section13_Mbeta_ne_bot_of_inf_sup_mbeta_eq
+      CFSG.section12_Mbeta_ne_bot_of_inf_sup_mbeta_eq
         (G := G) (M := Mstar) (Mstar := M)
         hMstar.1 hM hMstar_ne_M.symm h109b.1
     intro hαbot
     have hβ_eq_α : section10Mbeta M = section10Malpha M :=
-      section13_Mbeta_eq_Malpha_of_alphaPrimes_eq_betaPrimes (G := G) h109b.2
+      CFSG.section12_Mbeta_eq_Malpha_of_alphaPrimes_eq_betaPrimes (G := G) h109b.2
     exact hβ_ne (by simpa [hβ_eq_α] using hαbot)
   have h1218M :
       subgroupCentralizerIn (section10Malpha M) R ≠ ⊥ ∧
@@ -1117,7 +1071,7 @@ private theorem CFSG.section13_theorem_13_4_pr_invariant_sylow_noncentral_absurd
         (subgroupCentralizerIn (section10Malpha M) P : Set G) :=
     section13_le_normalizer_subgroupCentralizerIn
       (G := G) (A := section10Malpha M) (P := P) (S := Sg)
-      (hSg_le_M.trans (section13_le_normalizer_malpha (G := G)))
+      (hSg_le_M.trans (CFSG.section12_le_normalizer_malpha_pre (G := G)))
       (by
         intro x hx
         exact (hSg_le_X hx).2)
@@ -1253,7 +1207,7 @@ private theorem CFSG.section13_theorem_13_4_exists_centralized_sylow
   have hPM : P ≤ M := hPE.trans hE.1.2.1
   have hnormP_ne_top :
       Subgroup.normalizer (P : Set G) ≠ ⊤ :=
-    section13_normalizer_ne_top_of_ne_bot_le_maximal hM hPM hPne
+    CFSG.section10_normalizer_ne_top_of_ne_bot_le_maximal' hM hPM hPne
   rcases section9_exists_maximalSubgroupsContaining_of_ne_top
       (G := G) hnormP_ne_top with
     ⟨Mstar, hMstar⟩

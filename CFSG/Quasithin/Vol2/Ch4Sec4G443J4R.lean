@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Shared.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.Quasithin.H13.Ch4.G443J4.Lay
 open CFSG.Open CFSG.Quasithin
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem layer_coe_layer_eq_top (Y : Type) [Group Y] : CFSG.layer ↥(CFSG.layer Y) = ⊤ :=
-  CFSG.WholeGroup.layer_layer_eq_top
-
-omit [Finite Y] in
-theorem center_layer_eq_bot (hY : CFSG.solvableRadical Y = ⊥) :
-    (Subgroup.center (CFSG.layer Y)).map (CFSG.layer Y).subtype = ⊥ :=
-  CFSG.WholeGroup.center_layer_eq_bot_of_solvableRadical_eq_bot hY
 
 theorem center_component_eq_bot (hY : CFSG.solvableRadical Y = ⊥) {S : Subgroup Y}
     (hS : CFSG.IsComponent S) : Subgroup.center ↥S = ⊥ := by
@@ -75,10 +67,5 @@ theorem false_of_two_nine (hY : CFSG.solvableRadical Y = ⊥)
       exact (CFSG.layer Y).mul_mem (CFSG.LocalCores.component_le_layer hS (hfS ⟨a, rfl⟩))
         (CFSG.LocalCores.component_le_layer hT (hgT ⟨b, rfl⟩)))
   omega
-
-theorem layer_eq_sup_others {S : Subgroup Y} (hS : CFSG.IsComponent S) :
-    sSup {T : Subgroup Y | CFSG.IsComponent T ∧ T ≠ S} ≤ Subgroup.centralizer (S : Set Y) ∧
-      CFSG.layer Y = S ⊔ sSup {T : Subgroup Y | CFSG.IsComponent T ∧ T ≠ S} :=
-  CFSG.WholeGroup.layer_eq_sup_others hS
 
 end CFSG.Quasithin.H13.Ch4.G443J4.Lay

@@ -43,6 +43,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -144,7 +146,7 @@ theorem cycleType_of_involution {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (h1 : σ �
     rw [Multiset.sum_replicate]; simp [mul_comm]
   have hle : σ.cycleType.sum ≤ 8 := by
     rw [sum_cycleType]
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa using this
   have hne : σ.cycleType ≠ 0 := fun h => h1 (cycleType_eq_zero.mp h)
   have hk0 : Multiset.card σ.cycleType ≠ 0 := fun h => hne (Multiset.card_eq_zero.mp h)
@@ -161,7 +163,7 @@ theorem cycleType_of_involution {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (h1 : σ �
 
 
 theorem cycleType_of_sq_eq_one {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have hall : ∀ n ∈ σ.cycleType, n = 2 := by
     intro n hn
     have hd := dvd_of_mem_cycleType hn
@@ -171,7 +173,7 @@ theorem cycleType_of_sq_eq_one {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) :
     omega
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
     Multiset.eq_replicate.mpr ⟨rfl, hall⟩
-  have hsum : σ.support.card = 2 * Multiset.card σ.cycleType := by
+  have hsum : σ.supportFinset.card = 2 * Multiset.card σ.cycleType := by
     rw [← sum_cycleType]
     conv_lhs => rw [hrep]
     rw [Multiset.sum_replicate]; simp [mul_comm]
@@ -181,13 +183,13 @@ theorem cycleType_of_sq_eq_one {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) :
 theorem cycleType_type22_of_card {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1)
     (hs : (Finset.univ.filter fun i => σ i ≠ i).card = 4) : σ.cycleType = {2, 2} := by
   rw [cycleType_of_sq_eq_one h2]
-  have : σ.support.card = 4 := hs
+  have : σ.supportFinset.card = 4 := hs
   rw [this]; rfl
 
 theorem cycleType_type2222_of_card {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1)
     (hs : (Finset.univ.filter fun i => σ i ≠ i).card = 8) : σ.cycleType = {2, 2, 2, 2} := by
   rw [cycleType_of_sq_eq_one h2]
-  have : σ.support.card = 8 := hs
+  have : σ.supportFinset.card = 8 := hs
   rw [this]; rfl
 
 theorem moorePerm_cycleType22 : ∀ j ∈ Finset.Icc 2 6, (moorePerm 8 j).cycleType = {2, 2} := by
@@ -230,7 +232,7 @@ theorem sign_of_type2222 {σ : Perm (Fin 8)} (h : σ.cycleType = {2, 2, 2, 2}) :
 theorem exists_even_conj_type22 {σ τ : Perm (Fin 8)} (hσ : σ.cycleType = {2, 2})
     (hτ : τ.cycleType = {2, 2}) : ∃ g : Perm (Fin 8), sign g = 1 ∧ g * σ * g⁻¹ = τ := by
   have hc : IsConj σ τ := isConj_iff_cycleType_eq.mpr (hσ.trans hτ.symm)
-  have hs : σ.support.card + 2 ≤ Fintype.card (Fin 8) := by
+  have hs : σ.supportFinset.card + 2 ≤ Fintype.card (Fin 8) := by
     rw [← sum_cycleType, hσ]; simp
   obtain ⟨c, hc⟩ := isConj_iff.mp
     (alternatingGroup.isConj_of (σ := ⟨σ, (mem_alternatingGroup).mpr (sign_of_type22 hσ)⟩)
@@ -245,12 +247,12 @@ theorem exists_even_conj_type2222 {σ τ : Perm (Fin 8)} (hσ : σ.cycleType = {
   have hc : IsConj σ τ := isConj_iff_cycleType_eq.mpr (hσ.trans hτ.symm)
   obtain ⟨g, hg⟩ := isConj_iff.mp hc
   have hσ2 : σ ^ 2 = 1 := sq_eq_one_of_type2222 hσ
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← sum_cycleType, hσ]; simp
   have h0 : σ 0 ≠ 0 := by
-    have : (0 : Fin 8) ∈ σ.support := by rw [hsupp]; exact Finset.mem_univ _
-    exact mem_support.mp this
+    have : (0 : Fin 8) ∈ σ.supportFinset := by rw [hsupp]; exact Finset.mem_univ _
+    exact mem_supportFinset_iff.mp this
   have hσσ : σ (σ 0) = 0 := by
     have := congrArg (fun p : Perm (Fin 8) => p 0) hσ2
     simpa [pow_two] using this
@@ -637,22 +639,6 @@ theorem exists_conj_of_involutions (h : IsCover8 ρ z) {x y : E} (hx : x ^ 2 = 1
 
 end IsCover8
 
-
-theorem centralizer_eq_comap (y : E) :
-    centralizer ({y} : Set E) =
-      (MulAction.stabilizer (ConjAct E) y).comap
-        (ConjAct.toConjAct : E ≃* ConjAct E).toMonoidHom := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_comap,
-    MulAction.mem_stabilizer_iff, MulEquiv.coe_toMonoidHom, ConjAct.smul_def,
-    ConjAct.ofConjAct_toConjAct]
-  rw [mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem index_centralizer_eq_ncard (y : E) :
-    (centralizer ({y} : Set E)).index = (MulAction.orbit (ConjAct E) y).ncard := by
-  rw [centralizer_eq_comap, Subgroup.index_comap_of_surjective _
-    (ConjAct.toConjAct : E ≃* ConjAct E).surjective, MulAction.index_stabilizer]
 
 namespace IsCover8
 

@@ -9,7 +9,6 @@ public import CFSG.Adapters.GeneralizedFitting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixCaseOne
@@ -21,7 +20,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Push29Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Local
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -35,11 +33,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate110
 public import Certificates.Certificate7000
@@ -57,6 +52,18 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -201,7 +208,7 @@ theorem exists_conj_eq_of_sup_eq {P H K K₁ : Subgroup G} (hP : IsSylowOf 2 P H
     exact Set.mem_mul.mpr ⟨⟨p, hPH hp⟩, hp, ⟨k, hK'H hk⟩, hk, Subtype.ext hpk⟩
   have hinf : ∀ {K' : Subgroup G}, Odd (Nat.card K') → N ⊓ K'.subgroupOf H = ⊥ := by
     intro K' hK'o
-    have h1 : P ⊓ K' = ⊥ := AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ K'
+    have h1 : P ⊓ K' = ⊥ := two_in_odd_eq_bot _ K'
       hP.isPGroup.to_inf_left hK'o inf_le_right
     rw [eq_bot_iff]
     intro x hx
@@ -251,11 +258,6 @@ theorem mem_of_eq_mul_central_of_odd {S : Subgroup G} {a c z : G} (hc : c ∈ S)
   rw [← hcz]
   exact pow_mem hc _
 
-omit [Finite G] in
-theorem u3_card_SL2 (F : Type*) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.GorensteinWalter.sl2_card_formula F
-
 theorem u3K_facts {L T K : Subgroup G} (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f)
     (e : rankTwoQuot L ≃* PSU3 2 f) (hKL : K ≤ L) (hKo : Odd (Nat.card K))
     (hKH : (T ⊓ L) ⊔ K = L ⊓ normalizer ((T ⊓ L : Subgroup G) : Set G) ⊓
@@ -297,7 +299,7 @@ theorem u3K_facts {L T K : Subgroup G} (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f
     · rintro ⟨x, rfl⟩
       exact ⟨⟨x, hP.le x.2⟩, x.2, rfl⟩
   have hPZ : P' ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L) hP'.to_inf_left hZ
+    two_in_odd_eq_bot _ (center L) hP'.to_inf_left hZ
       inf_le_right
   have hinjP : ∀ p ∈ P', ρ p = 1 → p = 1 := fun p hp h1 => by
     have : p ∈ P' ⊓ center L := mem_inf.mpr ⟨hp, hker ▸ MonoidHom.mem_ker.mpr h1⟩
@@ -381,7 +383,7 @@ theorem u3K_facts {L T K : Subgroup G} (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f
       (by rw [← Nat.card_eq_fintype_card, card_unitaryCoverFixedField hfixed])
   have hK₁o : Odd (Nat.card K₁) := by
     rw [show Nat.card K₁ = Nat.card K₁' from Subgroup.card_map_of_injective L.subtype_injective,
-      card_comap_of_surjective' ρ hρ, hker]
+      ggRCSS_card_comap_of_surjective ρ hρ, hker]
     exact (u3_odd_card_torusK J hJ hf hcard hfixed).mul hZ
   have hK₁H : P ⊔ K₁ = L ⊓ normalizer (P : Set G) ⊓ centralizer (A₁ : Set G) := by
     apply le_antisymm
@@ -485,7 +487,7 @@ theorem u3K_facts {L T K : Subgroup G} (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f
     exact sup_eq_left.mpr hZK'
   set J₁ := (u3SubLine J hJ).map (MulAut.conj r).toMonoidHom
   have hC : centralizer ((K'.map ρ : Subgroup _) : Set _) = J₁ ⊔ K'.map ρ := by
-    rw [hA, centralizer_map_mulEquiv (MulAut.conj r), u3_centralizer_torusK J hJ hf hcard hfixed,
+    rw [hA, centralizer_map_mulEquiv_toMonoidHom (MulAut.conj r), u3_centralizer_torusK J hJ hf hcard hfixed,
       Subgroup.map_sup]
   have hJA : ∀ x ∈ J₁, ∀ y ∈ K'.map ρ, x * y = y * x := by
     rw [hA]
@@ -511,7 +513,7 @@ theorem u3K_facts {L T K : Subgroup G} (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f
       intro y
       obtain ⟨w, rfl⟩ := eJ₁.surjective y
       rw [← map_mul, ← map_mul, (mem_center_iff.mp hz) w]
-    rw [u3_center_SL2_eq_bot, mem_bot] at h1
+    rw [center_sl_eq_bot, mem_bot] at h1
     rw [mem_bot]
     exact eJ₁.injective (h1.trans (map_one eJ₁).symm)
   obtain ⟨eF₀⟩ := nonempty_SL2_equiv_galois (unitaryCoverFixedField J) (f := f) (by omega)
@@ -689,7 +691,7 @@ theorem u3K_facts {L T K : Subgroup G} (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f
         have hW2' : IsPGroup 2 (W.map eJ₁.toMonoidHom) := hW2.map _
         obtain ⟨k, hk⟩ := hW2'.exists_card_eq
         have hdvd := Subgroup.card_subgroup_dvd_card (W.map eJ₁.toMonoidHom)
-        rw [hk, u3_card_SL2, card_unitaryCoverFixedField hfixed] at hdvd
+        rw [hk, card_SL_two_D4, card_unitaryCoverFixedField hfixed] at hdvd
         have hodd : Odd ((2 ^ f) ^ 2 - 1) := by
           have he : Even ((2 ^ f) ^ 2) :=
             Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, by omega⟩, two_ne_zero⟩

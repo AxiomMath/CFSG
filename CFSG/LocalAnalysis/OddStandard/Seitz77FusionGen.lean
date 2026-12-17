@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -18,30 +19,13 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_of_commute {V R : Subgroup G} (hc : ∀ v ∈ V, ∀ r ∈ R, v * r = r * v) {x : G}
-    (hx : x ∈ V ⊔ R) : ∃ v ∈ V, ∃ r ∈ R, x = v * r := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ v ∈ V, ∃ r ∈ R, x = v * r}
-      mul_mem' := by
-        rintro _ _ ⟨v, hv, r, hr, rfl⟩ ⟨w, hw, s, hs, rfl⟩
-        exact ⟨v * w, mul_mem hv hw, r * s, mul_mem hr hs,
-          Commute.mul_mul_mul_comm (hc w hw r hr).symm v s⟩
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨v, hv, r, hr, rfl⟩
-        exact ⟨v⁻¹, inv_mem hv, r⁻¹, inv_mem hr,
-          (mul_inv_rev v r).trans (Commute.inv_inv (hc v hv r hr)).eq.symm⟩ }
-  have hle : V ⊔ R ≤ S := sup_le (fun v hv => ⟨v, hv, 1, one_mem _, (mul_one v).symm⟩)
-    (fun r hr => ⟨1, one_mem _, r, hr, (one_mul r).symm⟩)
-  exact hle hx
-
 theorem mem_sup_zpowers_iff {V : Subgroup G} {t : G} (hc : ∀ v ∈ V, v * t = t * v)
     (ht : t * t = 1) {x : G} : x ∈ V ⊔ zpowers t ↔ x ∈ V ∨ x * t ∈ V := by
   have h2 : ∀ k : ℤ, t ^ k = 1 ∨ t ^ k = t := fun k => by
     rw [zpow_eq_zpow_emod k (show t ^ (2 : ℤ) = 1 by rw [zpow_two, ht])]
     rcases Int.emod_two_eq_zero_or_one k with h | h <;> simp [h]
   refine ⟨fun hx => ?_, fun hx => ?_⟩
-  · obtain ⟨v, hv, _, hr, rfl⟩ := mem_sup_of_commute (R := zpowers t)
+  · obtain ⟨v, hv, _, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (R := zpowers t)
       (fun v hv _ hr => by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hr
         exact (Commute.zpow_right (hc v hv) k).eq) hx
@@ -50,8 +34,8 @@ theorem mem_sup_zpowers_iff {V : Subgroup G} {t : G} (hc : ∀ v ∈ V, v * t = 
     · simpa [h] using Or.inl hv
     · simpa [h, mul_assoc, ht] using Or.inr hv
   · rcases hx with hx | hx
-    · exact mem_sup_left hx
-    · simpa using mul_mem (mem_sup_left hx) (inv_mem (mem_sup_right (mem_zpowers t)))
+    · exact Subgroup.mem_sup_left hx
+    · simpa using mul_mem (Subgroup.mem_sup_left hx) (inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
 
 theorem card_eq_two_mul_card_inf {F V : Subgroup G} {t : G} (htF : t ∈ F) (htV : t ∉ V)
     (hF : ∀ x ∈ F, x ∈ V ∨ x * t ∈ V) :
@@ -75,8 +59,8 @@ theorem isElemAbelian_sup_zpowers {E : Subgroup G} {t : G} (hE : IsElemAbelian 2
   have hsq : ∀ k : ℤ, (t ^ k) ^ 2 = 1 := fun k => by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, sq, ht, one_zpow]
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨e, he, r, hr, hxe⟩ := mem_sup_of_commute hz x.2
-    obtain ⟨e', he', r', hr', hye⟩ := mem_sup_of_commute hz y.2
+  · obtain ⟨e, he, r, hr, hxe⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hz x.2
+    obtain ⟨e', he', r', hr', hye⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hz y.2
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hr
     obtain ⟨k', rfl⟩ := mem_zpowers_iff.1 hr'
     have hee : Commute e e' := congrArg Subtype.val (hE.1.is_comm.comm ⟨e, he⟩ ⟨e', he'⟩)
@@ -84,7 +68,7 @@ theorem isElemAbelian_sup_zpowers {E : Subgroup G} {t : G} (hE : IsElemAbelian 2
     rw [hxe, hye]
     exact (Commute.mul_left (hee.mul_right (hz e he _ hr'))
       (Commute.mul_right (hz e' he' _ hr).symm (Commute.zpow_zpow_self t k k'))).eq
-  · obtain ⟨e, he, _, hr, rfl⟩ := mem_sup_of_commute hz hx
+  · obtain ⟨e, he, _, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hz hx
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hr
     rw [Commute.mul_pow (hz e he _ hr), hE.2 e he, hsq, one_mul]
 
@@ -190,42 +174,6 @@ end Sylow
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_orderOf_eq_two_of_isPGroup_ne_bot {H : Type*} [Group H] [Finite H] {K : Subgroup H}
-    (hK : IsPGroup 2 ↥K) (hne : K ≠ ⊥) : ∃ w ∈ K, orderOf w = 2 := by
-  obtain ⟨n, hn⟩ := hK.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.eq_bot_of_card_eq K (by simpa using hn))
-  have hdvd : 2 ∣ Nat.card K := hn ▸ dvd_pow_self 2 hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  exact ⟨(x : H), x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
-theorem exists_involution_normal_center {T N : Subgroup G} (hT : IsPGroup 2 ↥T) (hNT : N ≤ T)
-    (hN : ∀ t ∈ T, ∀ n ∈ N, t * n * t⁻¹ ∈ N) (hne : N ≠ ⊥) :
-    ∃ w ∈ N, orderOf w = 2 ∧ ∀ t ∈ T, t * w = w * t := by
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  let N₀ : Subgroup ↥T := N.subgroupOf T
-  have hN₀ : N₀.Normal := ⟨fun n hn g => by
-    have := hN (g : G) g.2 (n : G) (Subgroup.mem_subgroupOf.mp hn)
-    exact Subgroup.mem_subgroupOf.mpr (by simpa using this)⟩
-  have hN₀ne : N₀ ≠ ⊥ := by
-    intro h
-    apply hne
-    rw [eq_bot_iff]
-    intro n hn
-    have hmem : (⟨n, hNT hn⟩ : ↥T) ∈ N₀ := Subgroup.mem_subgroupOf.mpr hn
-    rw [h, Subgroup.mem_bot] at hmem
-    have : n = 1 := congrArg Subtype.val hmem
-    rw [this]; exact Subgroup.one_mem _
-  have hX := Group.IsNilpotent.inf_center_ne_bot_of_normal hN₀ne
-  obtain ⟨w, hw, hwo⟩ := exists_orderOf_eq_two_of_isPGroup_ne_bot
-    (hT.to_subgroup (N₀ ⊓ center ↥T)) hX
-  refine ⟨(w : G), Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hw).1, ?_, fun t ht => ?_⟩
-  · rw [Subgroup.orderOf_coe]
-    exact hwo
-  · have := Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp hw).2 ⟨t, ht⟩
-    exact congrArg Subtype.val this
 
 theorem mem_of_mul_self_of_normalizes {A V : Subgroup G} (hV : IsSylowOf 2 V A) {a : G}
     (ha : a ∈ A) (ha2 : a * a = 1) (hn : ∀ v ∈ V, a * v * a⁻¹ ∈ V) : a ∈ V := by

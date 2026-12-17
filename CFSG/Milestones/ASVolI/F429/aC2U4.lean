@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.F429.aR5
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -11,28 +14,6 @@ open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin CFSG.Quasithin.H13.Sec53F.BA
 section Algebra
 
 variable {Y : Type} [Group Y]
-
-theorem burnsideF429a_conj_mul_conj (g g' : Y) (σ σ' : MulAut Y) :
-    MulAut.conj g * σ * (MulAut.conj g' * σ') = MulAut.conj (g * σ g') * (σ * σ') := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_inv_rev, mul_assoc]
-
-theorem burnsideF429a_conj_mul_inv (g : Y) (σ : MulAut Y) :
-    (MulAut.conj g * σ)⁻¹ = MulAut.conj (σ⁻¹ g⁻¹) * σ⁻¹ := by
-  rw [inv_eq_iff_mul_eq_one]
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, mul_assoc]
-
-theorem burnsideF429a_conj_mul_pow {H : Subgroup Y} {F : Subgroup (MulAut Y)}
-    (hFH : ∀ σ ∈ F, ∀ h ∈ H, σ h ∈ H) {h : Y} (hh : h ∈ H) {σ : MulAut Y} (hσ : σ ∈ F) :
-    ∀ n : ℕ, ∃ N ∈ H, (MulAut.conj h * σ) ^ n = MulAut.conj N * σ ^ n := by
-  intro n
-  induction n with
-  | zero => exact ⟨1, H.one_mem, by rw [pow_zero, pow_zero, map_one, one_mul]⟩
-  | succ n ih =>
-    obtain ⟨N, hN, e⟩ := ih
-    refine ⟨N * (σ ^ n) h, H.mul_mem hN (hFH _ (F.pow_mem hσ n) h hh), ?_⟩
-    rw [pow_succ, e, burnsideF429a_conj_mul_conj, ← pow_succ]
 
 theorem burnsideF429a_F_conj_eq_one {U H : Subgroup Y} {F : Subgroup (MulAut Y)}
     (D : BorelAutData U H F) {σ : MulAut Y} (hσ : σ ∈ F) {b : Y}
@@ -92,7 +73,7 @@ theorem burnsideF429a_c2ab_of_borelAutData {E : Type} [Group E] [Finite E]
   set S := pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) with hSdef
   set φ : C →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = B.map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : S = U.map φ := by
     rw [hSdef, hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hU]
   have hmemS : ∀ y : C, y ∈ U ↔ φ y ∈ S := fun y => by
@@ -134,14 +115,14 @@ theorem burnsideF429a_c2ab_of_borelAutData {E : Type} [Group E] [Finite E]
         obtain ⟨hσ₂, t₂, ht₂, g₂, hg₂, e₂⟩ := h2
         refine ⟨F.mul_mem hσ₁ hσ₂, t₁ * t₂, T.mul_mem ht₁ ht₂, g₁ * σ₁ g₂,
           Subgroup.mul_mem _ hg₁ ((D.F_B σ₁ hσ₁ g₂).2 hg₂), ?_⟩
-        rw [map_mul act t₁ t₂, e₁, e₂, burnsideF429a_conj_mul_conj]
+        rw [map_mul act t₁ t₂, e₁, e₂, burnsideF429b_conj_mul_conj]
       one_mem' := ⟨F.one_mem, 1, T.one_mem, 1, Subgroup.one_mem _, by
         rw [map_one act, map_one MulAut.conj, one_mul]⟩
       inv_mem' := fun {σ} h => by
         obtain ⟨hσ, t, ht, g, hg, e⟩ := h
         refine ⟨F.inv_mem hσ, t⁻¹, T.inv_mem ht, σ⁻¹ g⁻¹,
           (D.F_B σ⁻¹ (F.inv_mem hσ) g⁻¹).2 (Subgroup.inv_mem _ hg), ?_⟩
-        rw [map_inv act t, e, burnsideF429a_conj_mul_inv] }
+        rw [map_inv act t, e, burnsideF429b_conj_mul_inv] }
   have hSgF : Sg ≤ F := fun σ hσ => hσ.1
   have : IsCyclic Sg := Subgroup.isCyclic_of_le hSgF
   obtain ⟨⟨σ₀, hσ₀⟩, hgen⟩ := IsCyclic.exists_generator (α := ↥Sg)
@@ -231,10 +212,10 @@ theorem burnsideF429a_c2ab_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   have hB : (M₁ ⊓ M₂).subgroupOf Gp =
       (parP (burnsideF4gU4_fieldData marking) ⊓ parP2 (burnsideF4gU4_fieldData marking)).map
         Φ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Φ.injective]
+    rw [inf_subgroupOf', h1, h2, e1, e2, Subgroup.map_inf_eq _ _ _ Φ.injective]
   have := (burnsideF4gU4_fieldData marking).finite
   have : IsCyclic (marking.field ≃+* marking.field) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic _
+    fieldAut_isCyclic _
   have : IsCyclic (MonoidHom.range (fieldAutHom (burnsideF4gU4_fieldData marking) 2 0)) :=
     isCyclic_of_surjective _ (fieldAutHom (burnsideF4gU4_fieldData marking) 2 0).rangeRestrict_surjective
   exact burnsideF429a_c2ab_of_borelAutData hyp.centralizer_trivial Φ

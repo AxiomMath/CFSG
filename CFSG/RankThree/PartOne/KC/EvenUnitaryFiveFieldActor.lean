@@ -5,6 +5,9 @@ public import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
 public import CFSG.RankThree.PartOne.KC.ThetaCoreSimpleFixedGroup
 public import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningPCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,13 +45,13 @@ theorem inSubgroup_theta_centralizer_eq_bot_of_simple_normal_fixed {T : Type*} [
     rintro _ ⟨x, hx, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hB ⟨x, rfl⟩, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := KCUnitaryDefining.conj_apply_mulAut a x
+    have h1 := conj_apply_eq a x
     rw [hfix x hx] at h1
     calc MulAut.conj x * a = (a * MulAut.conj x * a⁻¹) * a := by rw [← h1]
       _ = a * MulAut.conj x := by group
   have hWnorm : ∀ c ∈ C, ∀ w ∈ W, c * w * c⁻¹ ∈ W := by
     rintro c hc _ ⟨x, hx, rfl⟩
-    exact ⟨c x, hcH c hc x hx, KCUnitaryDefining.conj_apply_mulAut c x⟩
+    exact ⟨c x, hcH c hc x hx, conj_apply_eq c x⟩
   have hSWtriv : ∀ x ∈ H, MulAut.conj x ∈ S → x = 1 := by
     intro x hx hxS
     let N : Subgroup H := S.comap ((MulAut.conj : T →* MulAut T).comp H.subtype)
@@ -93,7 +96,7 @@ theorem inSubgroup_theta_centralizer_eq_bot_of_simple_normal_fixed {T : Type*} [
           = s * MulAut.conj x * s⁻¹ * (MulAut.conj x)⁻¹ * (MulAut.conj x * s) := by group
         _ = MulAut.conj x * s := by rw [← hyeq, one_mul]
     apply hinj
-    rw [KCUnitaryDefining.conj_apply_mulAut, h3, mul_inv_cancel_right]
+    rw [conj_apply_eq, h3, mul_inv_cancel_right]
   have hSle : S ≤ zpowers a := fun s hs => hstab s (hSpt s hs)
   have hdvd : Nat.card S ∣ p := by
     have := Subgroup.card_dvd_of_le hSle
@@ -105,19 +108,6 @@ theorem inSubgroup_theta_centralizer_eq_bot_of_simple_normal_fixed {T : Type*} [
 section Commutator
 
 variable {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
-
-theorem commutatorElement_mul_center_left {G : Type*} [Group G] (a y : G) {s : G}
-    (hs : s ∈ Subgroup.center G) : ⁅a * s, y⁆ = ⁅a, y⁆ := by
-  have h1 : s * y = y * s := (Subgroup.mem_center_iff.mp hs y).symm
-  simp only [commutatorElement_def, _root_.mul_inv_rev, mul_assoc]
-  congr 1
-  rw [← mul_assoc s y, h1, mul_assoc y s, mul_inv_cancel_left]
-
-theorem commutatorElement_mul_of_mem_center {G : Type*} [Group G] (a b : G) {s s' : G}
-    (hs : s ∈ Subgroup.center G) (hs' : s' ∈ Subgroup.center G) :
-    ⁅a * s, b * s'⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv (b * s') (a * s), commutatorElement_mul_center_left b (a * s) hs',
-    commutatorElement_inv, commutatorElement_mul_center_left a b hs]
 
 theorem exists_scalar_of_fixed {n : ℕ} (σ : K ≃+* K)
     {g : gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)}
@@ -166,7 +156,7 @@ theorem commutator_fieldFixedPSU_le_range :
         = ⁅glAut σ (g : GL (Fin n) K) * GeneralLinearGroup.scalar (Fin n) c,
             glAut σ (g' : GL (Fin n) K) * GeneralLinearGroup.scalar (Fin n) c'⁆ := by
           rw [← hc, ← hc']
-      _ = _ := commutatorElement_mul_of_mem_center _ _ hs hs'
+      _ = _ := comm_mul_central _ _ hs hs'
   have hkfix : glAut σ (k : GL (Fin n) K) = k := by
     rw [hkGL, map_commutatorElement, ← e1]
   obtain ⟨g₀, hg₀⟩ := exists_subfieldGL_eq_of_fixed n hkfix
@@ -325,7 +315,7 @@ theorem even_unitary_five_field_actor_solvable_core_trivial {f : ℕ} {K : Type}
       MulAut (primeFormP h ((1 : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K))).range ≤ B' := by
     rintro _ ⟨x, rfl⟩
     refine Subgroup.mem_map.mpr ⟨MulAut.conj (γ x), hB ⟨γ x, rfl⟩, ?_⟩
-    rw [hφapp, KCUnitaryDefining.conj_apply_mulAut γ x]
+    rw [hφapp, conj_apply_eq γ x]
     group
   have h1 := map_inSubgroup_theta_centralizer_mulEquiv Nat.prime_five φ B a
   rw [hφa, KCEvenUnitaryFive.theta_centralizer_fieldHom_eq_bot h hσord hB'conj] at h1

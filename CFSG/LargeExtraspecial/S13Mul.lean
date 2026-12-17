@@ -172,7 +172,7 @@ theorem polarBilin_comp_symm {U U' : Type*} [AddCommGroup U] [Module (ZMod 2) U]
   have h1 := hB (κ.symm u) (κ.symm v)
   simp only [LinearEquiv.apply_symm_apply] at h1
   rw [h1, ← hQ, polarBilin_apply_apply, polarBilin_apply_apply]
-  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add]
+  simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add]
 
 theorem omegaCase_mul (H : Hyp4 S g) (C : Cons311 S g) (ht : t ∈ S.Lbar g)
     (ht1 : t ≠ 1) (hVQ : ¬ V S g t ≤ S.Qa g) (hΩ : OmegaCase H C ht ht1 hVQ)
@@ -232,7 +232,7 @@ theorem hyp10_mul (X : Hyp10 S g t) (hg : g' = (h : G) * g)
       by rw [LinearEquiv.finrank_map_eq, hW], ?_⟩
     rintro _ ⟨w, hw, rfl⟩ hw0
     rw [mem_orbitOf_kappaMul X.H.conj_mem hg hτ X.ht ht']
-    simp only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact hWs w hw fun e => hw0 (by rw [e]; exact map_zero _)
 
 end CFSG.LargeExtraspecial.S13

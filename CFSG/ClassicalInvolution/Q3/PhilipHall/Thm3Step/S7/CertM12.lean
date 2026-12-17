@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.CertQ8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowM12
 public import Certificates.Certificate517001
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -177,7 +178,7 @@ theorem aStar_vStar {Y : Type} [Group Y] [Finite Y] (θ : Y ≃* NativeSporadic.
     rw [Set.mem_ofPred_eq, List.mem_singleton] at he
     rw [he]
     exact edgeB_sound h1 h2 hedge
-  · rw [eq_top_iff, ← closure_pair_eq_top m12_eq (Subgroup.subset_closure (Set.mem_insert _ _))
+  · rw [eq_top_iff, ← closure_pair_top m12_eq (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)), Subgroup.closure_le]
     rintro x (rfl | rfl)
     · exact factB_sound h1 h2 hfa

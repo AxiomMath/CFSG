@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofCarrier
 public import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofEigen
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TauCeti
 open CFSG.TauCetiBridge.Twisted
 
 namespace Item223Rank2Proof
-
-theorem not_three_dvd_two_pow (f : ℕ) : ¬ 3 ∣ 2 ^ f := fun h => by
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
 
 section Fixed
 
@@ -117,7 +114,7 @@ theorem card_le_nine_of_graphFixedRootGroup {f : ℕ} (hf : 1 ≤ f) {K : Type} 
   obtain ⟨q, hv, hq2, ρ, hρ, hρF⟩ := exists_injective_fixedPoints hf hK hσ
   have := finite_modGL (τ := TwistTag.D4.tag) (K := K)
   have : Finite (F.map ρ) := Finite.of_surjective _ (ρ.subgroupMap_surjective F)
-  have h := card_le_nine_of_fixedPoints hq2 (F.map ρ) (Sec4.isElemAbelian_map ρ hF) (by
+  have h := card_le_nine_of_fixedPoints hq2 (F.map ρ) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ρ hF) (by
     rintro _ ⟨x, -, rfl⟩
     exact hρF x)
   rwa [Subgroup.card_map_of_injective hρ] at h

@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.KleinFourSylowBrauerFiber
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -73,10 +77,6 @@ theorem dV_le_cT {t : G} (htV : t ∈ V) : dV V ≤ cT t :=
 theorem comm (a : G) (ha : a ∈ V) (b : G) (hb : b ∈ V) : a * b = b * a :=
   KleinFourFiber.kleinFour_comm hV a ha b hb
 
-theorem mul_self {t : G} (htV : t ∈ V) : t * t = 1 := by
-  have : IsKleinFour V := hV
-  exact congrArg Subtype.val (IsKleinFour.mul_self (⟨t, htV⟩ : V))
-
 end Groups
 
 theorem mem_kInC_iff {V : Subgroup G} {t : G} (hVC : V ≤ cT t) (x : cT t) :
@@ -89,20 +89,13 @@ theorem mem_kInC_iff {V : Subgroup G} {t : G} (hVC : V ≤ cT t) (x : cT t) :
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     exact (Subgroup.mem_normalizer_iff.mp hx) y
 
-theorem factorization_two_pow_mul {a k : ℕ} (hk : Odd k) : (2 ^ a * k).factorization 2 = a := by
-  have hk0 : k ≠ 0 := by rintro rfl; exact (Nat.not_odd_zero hk)
-  rw [Nat.factorization_mul (pow_ne_zero a two_ne_zero) hk0, Finsupp.add_apply,
-    Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hk)
-      (even_iff_two_dvd.mpr h)), add_zero]
-
 theorem exists_sylow_card_eight {H : Type*} [Group H] [Finite H] {k : ℕ} (hk : Odd k)
     (hcard : Nat.card H = 8 * k) : ∃ Q : Sylow 2 H, Nat.card (Q : Subgroup H) = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 2 H))
   refine ⟨Q, ?_⟩
   rw [Q.card_eq_multiplicity, hcard, show 8 * k = 2 ^ 3 * k by norm_num,
-    factorization_two_pow_mul hk]
+    factorization_two_pow_mul_odd hk]
   norm_num
 
 section Index
@@ -126,7 +119,7 @@ theorem conj_mem_of_mem [Finite G] (hEodd : Odd (Nat.card E)) {m : G} (hm : m �
     have h := congrArg Subtype.val (pow_card_eq_one' (G := E) (x := ⟨e', he'⟩))
     exact h
   have hcomm : Commute v e' := (Subgroup.mem_centralizer_iff.mp (hED he')) v hv
-  have hv2 : v * v = 1 := mul_self hV hv
+  have hv2 : v * v = 1 := mul_self_of_isKleinFour hV hv
   have hvk : v ^ k = v := by
     obtain ⟨j, hj⟩ := hEodd
     rw [hj, pow_succ, pow_mul, sq, hv2, one_pow, one_mul]
@@ -146,7 +139,7 @@ theorem index_dV (hAut : Function.Surjective V.normalizerMonoidHom) :
   have : IsKleinFour V := hV
   rw [← Subgroup.normalizerMonoidHom_ker, Subgroup.index_ker,
     MonoidHom.range_eq_top.mpr hAut, Subgroup.card_top]
-  exact CFSG.GorensteinWalter.kleinFourAut_card V
+  exact kleinFourAut_card V
 
 @[expose, instance_reducible] noncomputable def conjAction (V : Subgroup G) :
     MulAction (mV V) V :=
@@ -165,7 +158,7 @@ theorem index_cT_subgroupOf (hAut : Function.Surjective V.normalizerMonoidHom) {
     constructor
     · intro h
       have h' : (m : G) * t * (m : G)⁻¹ = t := congrArg Subtype.val h
-      apply DihedralAssociates.mem_centralizer_zpowers_of_commute
+      apply mem_centralizer_zpowers151b
       calc (m : G) * t = (m : G) * t * (m : G)⁻¹ * m := by group
         _ = t * m := by rw [h']
     · intro h
@@ -420,7 +413,7 @@ theorem orbit_structure
   have hcard : (MulAction.orbit (mV V) μ).ncard = 6 := by
     rw [← MulAction.index_stabilizer, hstab, index_dV hV hAut]
   have hDnormal : ((dV V).subgroupOf (mV V)).Normal :=
-    KleinFourFiber.centralizer_subgroupOf_normalizer_normal V
+    centralizer_normal_normalizer V
   have hstabν : ∀ ν ∈ MulAction.orbit (mV V) μ,
       MulAction.stabilizer (mV V) ν = (dV V).subgroupOf (mV V) := by
     rintro ν ⟨m, rfl⟩
@@ -457,7 +450,7 @@ variable {V E : Subgroup G} (hV : IsKleinFour V) (hED : E ≤ dV V) (hVE : V ⊓
 omit [Group G] in
 theorem mem_dInM_iff {G : Type*} [Group G] {V : Subgroup G} (x : mV V) :
     x ∈ dInM V ↔ (x : G) ∈ dV V :=
-  KleinFourFiber.mem_centralizer_subgroupOf_iff le_mV x
+  mem_centralizer_subgroupOf_iff le_mV x
 
 include hED in
 theorem eInM_le_dInM : eInM V E ≤ dInM V := fun x hx => (mem_dInM_iff x).mpr (hED hx)
@@ -503,12 +496,12 @@ theorem vInC_le_kInC {G : Type*} [Group G] {V : Subgroup G} {t : G} : vInC V t �
 
 include hV htV in
 theorem mem_dInK_iff (x : kInC V t) : x ∈ dInK V t ↔ ((x : cT t) : G) ∈ dV V :=
-  (KleinFourFiber.mem_centralizer_subgroupOf_iff vInC_le_kInC x).trans
-    (KleinFourFiber.mem_centralizer_subgroupOf_iff (le_cT hV htV) _)
+  (mem_centralizer_subgroupOf_iff vInC_le_kInC x).trans
+    (mem_centralizer_subgroupOf_iff (le_cT hV htV) _)
 
 include hV htV in
 theorem mem_dInC_iff (x : cT t) : x ∈ dInC V t ↔ (x : G) ∈ dV V :=
-  KleinFourFiber.mem_centralizer_subgroupOf_iff (le_cT hV htV) x
+  mem_centralizer_subgroupOf_iff (le_cT hV htV) x
 
 include hED htV in
 theorem le_cT_of_le_dV : E ≤ cT t := hED.trans (dV_le_cT htV)
@@ -630,18 +623,6 @@ theorem character_one_of_labelTransport {X Y : Type*} [Group X] [Fintype X] [Gro
   rw [← map_one f]
   exact h 1
 
-theorem exists_label_of_hom {X : Type*} [Group X] [Fintype X]
-    (basis : FiniteIrreducibleCharacterBasis X) (χ : X →* ℂˣ) :
-    ∃ n : basis.index, ∀ x, (basis.representation n).character x = χ x := by
-  let linear : X →* ℂ := (Units.coeHom ℂ).comp χ
-  let data : FiniteComplexRepresentation X :=
-    { vector := ℂ, representation := scalarHomRepresentation linear }
-  obtain ⟨n, hn⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis data
-    (representation_complex_line_isIrreducible _)
-  refine ⟨n, fun x => ?_⟩
-  rw [hn]
-  exact congrFun (scalarHomRepresentation_character linear) x
-
 variable [Fintype G] {V E : Subgroup G} (hV : IsKleinFour V) (hED : E ≤ dV V)
   (hDVE : ∀ x ∈ dV V, ∃ v ∈ V, ∃ e ∈ E, x = v * e) (hEodd : Odd (Nat.card E))
   (ω : dV V →* ℂˣ) (hωV : ∀ x : dV V, (x : G) ∈ V → ω x = 1)
@@ -660,7 +641,7 @@ theorem exists_affording_label_dV (basisD : FiniteIrreducibleCharacterBasis (dV 
     ∃ n : basisD.index, AffordsInflation basisD (fun x => (x : G)) V ν n ∧
       (basisD.representation n).character 1 = 1 := by
   obtain ⟨m, hm, hνm⟩ := hν
-  obtain ⟨n, hn⟩ := exists_label_of_hom basisD (ω.comp (dConj hm))
+  obtain ⟨n, hn⟩ := Wreathed.CompatibleFamily.exists_linear_label basisD (ω.comp (dConj hm))
   refine ⟨n, fun x v e hv hx => ?_, ?_⟩
   · rw [hn x]
     have hv' : m⁻¹ * v * m ∈ V := by
@@ -694,7 +675,7 @@ theorem stabilizer_of_mem_linearOrbit
   rw [htop] at h
   obtain ⟨⟨m, -⟩, rfl⟩ := h.mp hν
   have : ((dV V).subgroupOf (mV V)).Normal :=
-    KleinFourFiber.centralizer_subgroupOf_normalizer_normal V
+    centralizer_normal_normalizer V
   rw [MulAction.stabilizer_smul_eq_stabilizer_map_conj,
     stabilizer_restrict hV hED hDVE hEodd ω hωV hωstab]
   exact Subgroup.Normal.map_conj_eq ((dV V).subgroupOf (mV V)) m
@@ -939,7 +920,7 @@ theorem blockIdempotent_of_affordsInflation {ν : E →* ℂˣ} {n : wb.index}
         (complexCharacterIdempotent fun y => (ν (eE y) : ℂ)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eb⟩ := finiteIrreducibleCharacterBasis_exists (G := E')
-  obtain ⟨ν', hν'⟩ := exists_label_of_hom eb (ν.comp eE.toMonoidHom)
+  obtain ⟨ν', hν'⟩ := Wreathed.CompatibleFamily.exists_linear_label eb (ν.comp eE.toMonoidHom)
   have h := blockIdempotent_eq_of_linear P E' hPab hEW hPE hW wb eb ideal hPp hEp
     (ν.comp eE.toMonoidHom) ν' hν' n
     (affordsInflation_one wb (fun w => ρ w) (by simp) hn)
@@ -987,7 +968,7 @@ theorem level_block (hb : FiniteIrreducibleCharacterBasis H) [P.Normal] [E'.Norm
   have hEp : ¬ 2 ∣ Nat.card E' := fun h =>
     (Nat.not_even_iff_odd.mpr hEodd') (even_iff_two_dvd.mpr h)
   obtain ⟨eb⟩ := finiteIrreducibleCharacterBasis_exists (G := E')
-  obtain ⟨μ', hμ'⟩ := exists_label_of_hom eb (μ₀.comp eE.toMonoidHom)
+  obtain ⟨μ', hμ'⟩ := Wreathed.CompatibleFamily.exists_linear_label eb (μ₀.comp eE.toMonoidHom)
   have hstab := stabilizer_of_mem_linearOrbit hV hED hDVE hEodd ω hωV hωstab hμ₀
   have horbit : Even (Finset.univ.filter fun ν => ∃ h : H, ConjugateLabel E' eb h μ' ν).card := by
     rw [FourGroupParity.card_orbit_eq_index E' eb μ']
@@ -1045,7 +1026,7 @@ theorem level_block (hb : FiniteIrreducibleCharacterBasis H) [P.Normal] [E'.Norm
     funext y
     exact (hν'' y).symm
   · rintro ⟨ν, hνX, n', hn', hsame⟩
-    obtain ⟨ν'', hν''⟩ := exists_label_of_hom eb (ν.comp eE.toMonoidHom)
+    obtain ⟨ν'', hν''⟩ := Wreathed.CompatibleFamily.exists_linear_label eb (ν.comp eE.toMonoidHom)
     refine ⟨ν'', (exists_conjugateLabel_iff ρ hρ E' eE heE eb X hX μ₀ ν μ' ν'' hμ' hν'').mpr hνX,
       ?_⟩
     rw [← (KleinFourFiber.coefficientBlock_eq_iff wb _ n' n).mpr hsame,
@@ -1057,15 +1038,6 @@ theorem level_block (hb : FiniteIrreducibleCharacterBasis H) [P.Normal] [E'.Norm
 end Level
 
 section Assembly
-
-omit [Group G] in
-theorem labelTransport_symm {X Y : Type*} [Group X] [Fintype X] [Group Y] [Fintype Y]
-    {bX : FiniteIrreducibleCharacterBasis X} {bY : FiniteIrreducibleCharacterBasis Y}
-    {f : X ≃* Y} {n : bX.index} {n' : bY.index}
-    (h : CFSG.Wreathed.BlockOrbits.LabelTransport bX bY f n n') :
-    CFSG.Wreathed.BlockOrbits.LabelTransport bY bX f.symm n' n := by
-  intro y
-  rw [← h (f.symm y), MulEquiv.apply_symm_apply]
 
 omit [Group G] in
 theorem image_coefficientBlock_eq_of_iff {X : Type*} [Group X] [Fintype X]
@@ -1141,7 +1113,7 @@ theorem centralizer_zpowers_eq_dInC (ht1 : t ≠ 1) (s : cT t) (hsV : (s : G) �
     · exact hxs'
     · rw [mul_assoc, hxs', ← mul_assoc, hxt, mul_assoc]
   · intro hx
-    apply DihedralAssociates.mem_centralizer_zpowers_of_commute
+    apply mem_centralizer_zpowers151b
     apply Subtype.ext
     exact ((Subgroup.mem_centralizer_iff.mp hx (s : G) hsV)).symm
 

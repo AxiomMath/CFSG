@@ -17,7 +17,6 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
 public import CFSG.HardMathSupport.Dickson.I271.I202Full
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.Cover
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.FamilyProved
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
@@ -29,7 +28,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidNorm
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LieType.SeitzGeneration.Hyper
@@ -51,12 +49,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1Frontier3
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.Census3.Assembly
@@ -91,29 +86,18 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -128,6 +112,19 @@ public import Certificates.Certificate3179
 public import Certificates.Certificate8117
 public import Certificates.Certificate8160
 public import Certificates.Certificate9124
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -139,31 +136,14 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
 
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  rintro ⟨n, hn⟩
-  obtain ⟨hperf, hsimp⟩ := h
-  have hder : ∀ m, Subgroup.derivedSeries Q m = ⊤ := fun m => by
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
-  have h1 : ∀ x : Q, x = 1 := fun x => by
-    have hx : x ∈ Subgroup.derivedSeries Q n := by rw [hder n]; exact Subgroup.mem_top x
-    rw [hn] at hx
-    exact Subgroup.mem_bot.1 hx
-  obtain ⟨a, b, hab⟩ := hsimp.toNontrivial.exists_pair_ne
-  induction a using QuotientGroup.induction_on with | H a => ?_
-  induction b using QuotientGroup.induction_on with | H b => ?_
-  exact hab (by rw [h1 a, h1 b])
-
 theorem compShape_of_isSolvable {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
     (β : MulAut S) (h : Group.IsSolvable ↥(fixSubgroup β)) : CompShape T β := by
   have hno : ∀ L : Subgroup S, ¬ CFSG.Open.IsComponentOf L (fixSubgroup β) := by
     rintro L ⟨hLC, -, hq⟩
     have := h
-    exact not_isSolvable_of_isQuasisimple hq
+    exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hq
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hLC))
-  exact ⟨perfectInLayer_of_isSolvable_fixSubgroup β h, fun L hL => absurd hL (hno L),
+  exact ⟨SuzukiReeB.perfectInLayer_of_isSolvable β h, fun L hL => absurd hL (hno L),
     fun _ _ L hL => absurd hL (hno L)⟩
 
 section Outer
@@ -197,11 +177,6 @@ theorem compShape_of_range_G2 {S : Type} [Group S] [Finite S]
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem finite_graphFixedRootGroup (σ : K ≃+* K) :
-    Finite ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
-  exact Finite.of_injective (fun x => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
-
 theorem compShape_of_fix_fieldActor (hK : Nat.card K = (2 ^ 1) ^ 3) (σ : K ≃+* K)
     (hσ : ∀ c, σ c = c ^ (2 ^ 1)) (β : MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))
     (hβ : fixSubgroup β = fixSubgroup (fieldActor (t := TwistTag.D4) σ σ)) :
@@ -234,7 +209,7 @@ theorem compShape_outer (hK : Nat.card K = (2 ^ 1) ^ 3) (σ : K ≃+* K)
     refine CompShape.of_congr isoInvariant_g28CompType
       ((γ⁻¹ : MulAut ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :
         ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≃* _) ?_
-    rw [excRee_congr_self]
+    rw [congr_self_eq]
     refine compShape_of_fix_fieldActor hK σ hσ _ ?_
     rcases hγ with rfl | rfl
     · rw [show γ⁻¹ * (γ * fieldActor (t := TwistTag.D4) σ σ * γ⁻¹) * γ⁻¹⁻¹ =

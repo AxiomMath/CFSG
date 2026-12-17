@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightTailPDefs
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelOmega
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.FusionDefs_3
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -87,7 +90,7 @@ theorem not_conjSubgroup_le_centralizer_eSub (h : Hyp83 V H T) (hKT : H = kGenIn
     exact sup_le hKN h.T_le_normalizer
   exact h.not_le_pCoreOf
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 h.le_H hHN
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian h.elemAbelian))
+      (G92.isPGroup_two_of_elem h.elemAbelian))
 
 variable {X : Type} [Group X] {φ : ↥(kGenIn V H) →* X}
 
@@ -125,7 +128,7 @@ theorem conjSubgroup_eq_of_barSub_eq (s : TailSetup V H T φ) {a a' : G} (ha : a
     conjSubgroup V a = conjSubgroup V a' := by
   classical
   have hnot := not_conjSubgroup_le_centralizer_eSub s.hyp83 s.eq_sup ha
-  rw [_root_.IsConcreteLE.le_iff] at hnot
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnot
   obtain ⟨x, hx⟩ := not_forall.mp hnot
   obtain ⟨hxA, hxC⟩ := not_imp.mp hx
   have hxK : x ∈ kGenIn V H := conjSubgroup_le_kGenIn_of_mem_H s.hyp83 s.eq_sup ha hxA
@@ -187,26 +190,6 @@ private theorem w85g_barSub_cjSub_eq {K : Subgroup G} {Y : Type} [Group Y] {ψ :
     group
 
 omit [Finite G] in
-private theorem w85g_exists_mul_eq_of_mem_sup_of_le_normalizer {S N : Subgroup G}
-    (hN : S ≤ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ S ⊔ N) :
-    ∃ s ∈ S, ∃ n ∈ N, s * n = x := by
-  rw [sup_eq_closure] at hx
-  refine closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, N.one_mem, by simp⟩
-    · exact ⟨1, S.one_mem, x, hx, by simp⟩
-  · exact ⟨1, S.one_mem, 1, N.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨s₁, hs₁, n₁, hn₁, rfl⟩ ⟨s₂, hs₂, n₂, hn₂, rfl⟩
-    refine ⟨s₁ * s₂, S.mul_mem hs₁ hs₂, (s₂⁻¹ * n₁ * s₂) * n₂,
-      N.mul_mem (by simpa using (Subgroup.mem_normalizer_iff.mp (hN (S.inv_mem hs₂)) n₁).mp hn₁)
-        hn₂, ?_⟩
-    group
-  · rintro _ _ ⟨s, hs, n, hn, rfl⟩
-    refine ⟨s⁻¹, S.inv_mem hs, s * n⁻¹ * s⁻¹,
-      (Subgroup.mem_normalizer_iff.mp (hN hs) n⁻¹).mp (N.inv_mem hn), ?_⟩
-    group
-
-omit [Finite G] in
 private theorem w85g_barSub_conjSubgroup {K : Subgroup G} {Y : Type} [Group Y] {ψ : ↥K →* Y}
     (A : Subgroup G) (k : ↥K) :
     barSub K ψ (conjSubgroup A (k : G)) = conjSubgroup (barSub K ψ A) (ψ k) := by
@@ -241,28 +224,6 @@ private theorem w85g_barSub_conjSubgroup {K : Subgroup G} {Y : Type} [Group Y] {
     rw [hay]
     group
 
-omit [Finite G] in
-private theorem w85g_mk_comp_eq_one_iff_centerPre {K N : Subgroup G} {Y : Type} [Group Y]
-    {φ : ↥K →* Y} (hφ : IsBarMap K N φ) (k : ↥K) :
-    (QuotientGroup.mk' (Subgroup.center Y)) (φ k) = 1 ↔ (k : G) ∈ centerPre K N := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  change (∀ g : Y, g * φ k = φ k * g) ↔
-    (k : G) ∈ K ∧ ∀ x ∈ K, (k : G) * x * (k : G)⁻¹ * x⁻¹ ∈ N
-  constructor
-  · intro hk
-    refine ⟨k.2, fun x hx => ?_⟩
-    have h1 : φ (k * (⟨x, hx⟩ : ↥K) * k⁻¹ * (⟨x, hx⟩ : ↥K)⁻¹) = 1 := by
-      rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hk (φ ⟨x, hx⟩)]
-      group
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using (hφ.ker_iff _).mp h1
-  · rintro ⟨-, hx⟩ g
-    obtain ⟨y, rfl⟩ := hφ.surjective g
-    have h1 : φ (k * y * k⁻¹ * y⁻¹) = 1 := by
-      refine (hφ.ker_iff _).mpr ?_
-      simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hx (y : G) y.2
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h1)).symm
-
 theorem conjSubgroup_le_iff_barSub_le (s : TailSetup V H T φ) {a : G} (ha : a ∈ H) :
     conjSubgroup V a ≤ T ↔
       barSub (kGenIn V H) φ (conjSubgroup V a) ≤ barSub (kGenIn V H) φ T := by
@@ -296,8 +257,8 @@ theorem conjSubgroup_le_iff_barSub_le (s : TailSetup V H T φ) {a : G} (ha : a �
       rw [hx_eq]
       exact Z.mul_mem (Subgroup.mem_sup_right hxkN) (Subgroup.mem_sup_left hkSg)
     have hXp : IsPGroup 2 (conjSubgroup V a) :=
-      CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
-        (isElemAbelian_conjSubgroup' s.hyp83.elemAbelian a)
+      G92.isPGroup_two_of_elem
+        (Quasithin.conjSubgroup_isElemAbelian s.hyp83.elemAbelian a)
     have hSgN : Sg ≤ Subgroup.normalizer (N : Set G) := by
       intro x hx
       have hxK : x ∈ K := hx.2
@@ -323,7 +284,7 @@ theorem conjSubgroup_le_iff_barSub_le (s : TailSetup V H T φ) {a : G} (ha : a �
       exact hh.trans ⟨_, (Subgroup.relIndex_mul_relIndex Sg Z K le_sup_left hZK).symm⟩
     obtain ⟨x, hxZ, hxX⟩ := exists_conj_le_of_isSylowTwoOf hSylZ hXZ hXp
     obtain ⟨sm, hsmSg, nn, hnnN, h_eq⟩ :=
-      w85g_exists_mul_eq_of_mem_sup_of_le_normalizer hSgN hxZ
+      mem_sup_prod hSgN hxZ
     have hSg_sm : conjSubgroup Sg sm = Sg :=
       conjSubgroup_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hsmSg)
     have hcj : cjSub nn (conjSubgroup V a) ≤ Sg := by
@@ -383,7 +344,7 @@ theorem weaklyClosed_of_bar (s : TailSetup V H T φ)
     rw [sup_comm]
     rwa [← s.eq_sup]
   obtain ⟨t, htT, k, hkK, hx_eq⟩ :=
-    w85g_exists_mul_eq_of_mem_sup_of_le_normalizer s.hyp83.le_normalizer_kGenIn hx_sup
+    mem_sup_prod s.hyp83.le_normalizer_kGenIn hx_sup
   have htN : t ∈ Subgroup.normalizer (V : Set G) := s.hyp83.T_le_normalizer htT
   have hconjVt : conjSubgroup V t = V := conjSubgroup_eq_iff_mem_normalizer.mpr htN
   have hxkV : conjSubgroup V x = conjSubgroup V k := by
@@ -503,7 +464,7 @@ theorem nonempty_mulEquiv_of_kBarCenterShape_eCent (_h : Hyp83 V H T) (_hKT : H 
     ext k
     rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
     show ((QuotientGroup.mk' (Subgroup.center X)) (φ k) = 1) ↔ ψ k = 1
-    rw [w85g_mk_comp_eq_one_iff_centerPre hφ k, hψker k]
+    rw [borel86_rootsmall_mk_comp_eq_one_iff hφ k, hψker k]
     rfl
   exact ((QuotientGroup.quotientKerEquivOfSurjective (φ := ψ₀) hψ₀surj).symm.trans
     (QuotientGroup.quotientMulEquivOfEq hker)).trans
@@ -615,7 +576,7 @@ theorem isSymGp_quot_fusionOddCore_of_center {Y : Type} [Group Y] [Finite Y] {m 
     (hodd : Odd (Nat.card (Subgroup.center Y))) (h : IsSymGp (Y ⧸ Subgroup.center Y) m) :
     IsSymGp (Y ⧸ fusionOddCore Y) m := by
   have hZO : Subgroup.center Y ≤ fusionOddCore Y :=
-    CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+    EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
   let π : Y ⧸ Subgroup.center Y →* Y ⧸ fusionOddCore Y :=
     QuotientGroup.map (Subgroup.center Y) (fusionOddCore Y) (MonoidHom.id Y)
       (by simpa using hZO)
@@ -627,7 +588,7 @@ theorem isSymGp_quot_fusionOddCore_of_center {Y : Type} [Group Y] [Finite Y] {m 
     Subgroup.Normal.map (inferInstance : π.ker.Normal) e.toMonoidHom e.surjective
   have hNodd : Odd (Nat.card (π.ker.map e.toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective e.injective, hker]
-    exact Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y)
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y)
       (Subgroup.card_map_dvd (H := fusionOddCore Y) (f := QuotientGroup.mk' (Subgroup.center Y)))
   have hNbot : π.ker.map e.toMonoidHom = ⊥ := w85g_eq_bot_of_odd_normal_perm hm hNodd
   have hπker : π.ker = ⊥ := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCG
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveN
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixGenBase
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxTwoA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_pow_prime_pow_eq_map {G P : Type*} [Group G] [Finite G] [Group P]
   · rw [map_pow, ← pow_mod_orderOf, hfx, hj, pow_one]
 
 theorem exists_five_pair_of_card_support_le_four {w : Perm (Fin 9)} (hw2 : w * w = 1)
-    (hw4 : w.support.card ≤ 4) :
+    (hw4 : w.supportFinset.card ≤ 4) :
     ∃ π₁ π₂ : Perm (Fin 9), π₁ ∈ alternatingGroup (Fin 9) ∧ π₂ ∈ alternatingGroup (Fin 9) ∧
       π₁ * w = w * π₁ ∧ π₂ * w = w * π₂ ∧ orderOf π₁ = 5 ∧ orderOf π₂ = 5 ∧
       π₁ * π₂ ≠ 1 ∧ π₁ * π₂ * (π₁ * π₂) = 1 := by
@@ -44,14 +45,14 @@ theorem exists_five_pair_of_card_support_le_four {w : Perm (Fin 9)} (hw2 : w * w
       w₀ = SixGen.permOf [(5, 6), (7, 8)] →
       c₁ * w₀ = w₀ * c₁ ∧ c₂ * w₀ = w₀ * c₂ := by
     rintro w₀ (rfl | rfl | rfl) <;> exact ⟨by decide, by decide⟩
-  have hev : 2 ∣ w.support.card :=
+  have hev : 2 ∣ w.supportFinset.card :=
     two_dvd_card_support_of_pow_two_pow (k := 1) (by rw [pow_one, sq]; exact hw2)
   obtain ⟨w₀, hw₀, π, hπ⟩ : ∃ w₀ : Perm (Fin 9), (w₀ = 1 ∨ w₀ = SixGen.permOf [(5, 6)] ∨
       w₀ = SixGen.permOf [(5, 6), (7, 8)]) ∧ ∃ π : Perm (Fin 9), π * w₀ * π⁻¹ = w := by
-    rcases (by omega : w.support.card = 0 ∨ w.support.card = 2 ∨ w.support.card = 4) with
+    rcases (by omega : w.supportFinset.card = 0 ∨ w.supportFinset.card = 2 ∨ w.supportFinset.card = 4) with
       h0 | h2 | h4
     · refine ⟨1, Or.inl rfl, 1, ?_⟩
-      rw [Finset.card_eq_zero, Perm.support_eq_empty_iff] at h0
+      rw [Finset.card_eq_zero, Perm.supportFinset_eq_empty_iff] at h0
       rw [h0]; group
     · have hct : w.cycleType = (SixGen.permOf [(5, 6)]).cycleType := by
         rw [SixGen.cycleType_of_mul_self (k := 1) hw2 (by norm_num) h2,
@@ -103,10 +104,10 @@ theorem five_le_card_support_of_centralizer_le (S : Sig36 X t J 9 e E D)
     (hNK : N ≤ H ⊓ UnbalancedLayer.coreActionKernel M)
     (hNodd : ∀ k ∈ H ⊓ UnbalancedLayer.coreActionKernel M, k ∈ N ↔ Odd (orderOf k))
     {s g : X} (hgs : g⁻¹ * t * g = s) (hsH : s ∈ H)
-    (hs2 : ρ ⟨s, hHN hsH⟩ * ρ ⟨s, hHN hsH⟩ = 1) (hs8 : (ρ ⟨s, hHN hsH⟩).support.card = 8)
+    (hs2 : ρ ⟨s, hHN hsH⟩ * ρ ⟨s, hHN hsH⟩ = 1) (hs8 : (ρ ⟨s, hHN hsH⟩).supportFinset.card = 8)
     {r : X} (hr2 : r * r = 1) (hrs : r * s = s * r) (hCr : centralizer ({r} : Set X) ≤ H)
     (hrN : g * r * g⁻¹ ∈ normalizer (M : Set X)) :
-    5 ≤ (ρ ⟨g * r * g⁻¹, hrN⟩).support.card := by
+    5 ≤ (ρ ⟨g * r * g⁻¹, hrN⟩).supportFinset.card := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -132,12 +133,12 @@ theorem five_le_card_support_of_centralizer_le (S : Sig36 X t J 9 e E D)
     rw [← hwdef, ← map_mul]
     have h1 : (⟨r', hr'J⟩ : ↥(normalizer (J : Set X))) * ⟨r', hr'J⟩ = 1 := Subtype.ext hr'2
     rw [h1, map_one]
-  have hw4 : w.support.card ≤ 4 := by rw [← hwdef, ← hsupp]; omega
+  have hw4 : w.supportFinset.card ≤ 4 := by rw [← hwdef, ← hsupp]; omega
   obtain ⟨π₁, π₂, hπ₁A, hπ₂A, hπ₁w, hπ₂w, hπ₁5, hπ₂5, h12, h122⟩ :=
     exists_five_pair_of_card_support_le_four hw2 hw4
   set B := zpowers r' with hBdef
   have hBN : B ≤ normalizer (J : Set X) := zpowers_le.mpr hr'J
-  have hB2 : IsPGroup 2 B := isPGroup_zpowers_of_mul_self hr'2
+  have hB2 : IsPGroup 2 B := isPGroup_two_zpowers_of_mul_self hr'2
   have hcommB : ∀ π : Perm (Fin 9), π * w = w * π →
       ∀ (y : X) (hy : y ∈ B), π * ρJ ⟨y, hBN hy⟩ = ρJ ⟨y, hBN hy⟩ * π := by
     intro π hπ y hy

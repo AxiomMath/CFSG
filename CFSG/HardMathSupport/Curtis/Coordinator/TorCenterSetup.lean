@@ -2,12 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceTransport
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Diag
-import CFSG.HardMathSupport.Curtis.Proving.ToralNormalizerCentralizer
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceRank
 import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,10 +56,6 @@ theorem normAut_apply (ψ : ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) K)
     normAut ψ x (ψ l) = ψ ((Subgroup.normalizerMonoidHom L x) l) := by
   simp [normAut, MulAut.congr_apply]
 
-theorem coe_normalizerMonoidHom (x : ↥(Subgroup.normalizer (L : Set Y))) (l : ↥L) :
-    (((Subgroup.normalizerMonoidHom L x) l : ↥L) : Y) = (x : Y) * l * (x : Y)⁻¹ := by
-  simp
-
 theorem normAut_eq_one_iff (ψ : ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) K)
     (x : ↥(Subgroup.normalizer (L : Set Y))) :
     normAut ψ x = 1 ↔ (x : Y) ∈ Subgroup.centralizer (L : Set Y) := by
@@ -77,11 +73,11 @@ theorem normAut_eq_one_iff (ψ : ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) K)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     have := congrArg (fun σ : MulAut ↥L => ((σ ⟨l, hl⟩ : ↥L) : Y)) h1
-    simp only [coe_normalizerMonoidHom, MulAut.one_apply] at this
+    simp only [normalizerMonoidHom_val, MulAut.one_apply] at this
     exact (mul_inv_eq_iff_eq_mul.mp this).symm
   · intro hx
     refine MulEquiv.ext fun l => Subtype.ext ?_
-    rw [coe_normalizerMonoidHom, MulAut.one_apply]
+    rw [normalizerMonoidHom_val, MulAut.one_apply]
     have := Subgroup.mem_centralizer_iff.mp hx l l.2
     rw [mul_inv_eq_iff_eq_mul]
     exact this.symm
@@ -89,18 +85,9 @@ theorem normAut_eq_one_iff (ψ : ↥L ≃* Matrix.SpecialLinearGroup (Fin 3) K)
 theorem exists_mul_of_mem_sup_centralizer' {u : Y} (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set Y)) :
     ∃ (t : ↥L) (c : Y), c ∈ Subgroup.centralizer (L : Set Y) ∧ (t : Y) * c = u := by
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _
-    (ToralCensus.le_normalizer_centralizer L)] at hu
+    (le_normalizer_cent L)] at hu
   obtain ⟨t, ht, c, hc, htc⟩ := hu
   exact ⟨⟨t, ht⟩, c, hc, htc⟩
-
-theorem mem_center_iff_mem_centralizer (t : ↥L) :
-    t ∈ Subgroup.center ↥L ↔ (t : Y) ∈ Subgroup.centralizer (L : Set Y) := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h l hl
-    exact congrArg Subtype.val (h ⟨l, hl⟩)
-  · intro h l
-    exact Subtype.ext (h l l.2)
 
 section Toral
 
@@ -117,7 +104,7 @@ theorem coe_mul_comm_of_mem_centralizer (hc : c ∈ Subgroup.centralizer (L : Se
 
 theorem psi_not_mem_scalars (hc : c ∈ Subgroup.centralizer (L : Set Y)) (htc : (t : Y) * c = u)
     (huC : u ∉ Subgroup.centralizer (L : Set Y)) : ψ t ∉ scalars 3 K := by
-  rw [ψ_mem_scalars_iff, mem_center_iff_mem_centralizer]
+  rw [ψ_mem_scalars_iff, mem_center_subtype_iff]
   intro h
   apply huC
   rw [← htc]
@@ -125,7 +112,7 @@ theorem psi_not_mem_scalars (hc : c ∈ Subgroup.centralizer (L : Set Y)) (htc :
 
 theorem psi_pow_three_mem_scalars (hc : c ∈ Subgroup.centralizer (L : Set Y))
     (htc : (t : Y) * c = u) (hu3 : u ^ 3 = 1) : ψ t ^ 3 ∈ scalars 3 K := by
-  rw [← map_pow, ψ_mem_scalars_iff, mem_center_iff_mem_centralizer]
+  rw [← map_pow, ψ_mem_scalars_iff, mem_center_subtype_iff]
   have h1 : ((t : Y)) ^ 3 * c ^ 3 = 1 := by
     rw [← (show Commute (t : Y) c from coe_mul_comm_of_mem_centralizer hc).mul_pow, htc, hu3]
   have h2 : ((t ^ 3 : ↥L) : Y) = (c ^ 3)⁻¹ := by
@@ -143,7 +130,7 @@ theorem exists_center_of_conj (hc : c ∈ Subgroup.centralizer (L : Set Y)) (htc
     (x : ↥(Subgroup.normalizer (L : Set Y))) (hx : (x : Y) * u * (x : Y)⁻¹ = u) :
     ∃ z ∈ Subgroup.center ↥L, Subgroup.normalizerMonoidHom L x t = t * z := by
   have hc' : (x : Y) * c * (x : Y)⁻¹ ∈ Subgroup.centralizer (L : Set Y) :=
-    CFSG.HardMathSupport.Curtis.Proving.conj_mem_centralizer_of_mem_normalizer x.2 hc
+    conj_mem_centralizer_of_mem_normalizer x.2 hc
   have e : ((x : Y) * t * (x : Y)⁻¹) * ((x : Y) * c * (x : Y)⁻¹) = t * c := by
     calc ((x : Y) * t * (x : Y)⁻¹) * ((x : Y) * c * (x : Y)⁻¹)
         = (x : Y) * (t * c) * (x : Y)⁻¹ := by group
@@ -151,10 +138,10 @@ theorem exists_center_of_conj (hc : c ∈ Subgroup.centralizer (L : Set Y)) (htc
   have e2 : (x : Y) * t * (x : Y)⁻¹ = t * c * ((x : Y) * c * (x : Y)⁻¹)⁻¹ :=
     eq_mul_inv_of_mul_eq e
   refine ⟨t⁻¹ * Subgroup.normalizerMonoidHom L x t, ?_, by simp⟩
-  rw [mem_center_iff_mem_centralizer]
+  rw [mem_center_subtype_iff]
   have : (((t⁻¹ * Subgroup.normalizerMonoidHom L x t : ↥L)) : Y) =
       c * ((x : Y) * c * (x : Y)⁻¹)⁻¹ := by
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom, e2]
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_val, e2]
     group
   rw [this]
   exact Subgroup.mul_mem _ hc (Subgroup.inv_mem _ hc')

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3KBPair
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -85,7 +86,7 @@ variable {R R' : Subgroup ↥NativeSporadic.M11} {z z' : ↥NativeSporadic.M11}
 theorem m11_eq_of_le_centralizer (h : IsClassicalMember3 R z) (h' : IsClassicalMember3 R' z')
     (hR'C : R' ≤ Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11)) : R = R' := by
   have hRC : R ≤ Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11) :=
-    isSubnormal_le h.subnormal
+    IsSubnormal.le h.subnormal
   have hC : Nat.card (Subgroup.centralizer ({z} : Set ↥NativeSporadic.M11)) ≤ 48 :=
     card_centralizer_le_of_orderOf_eq_two h.orderOf_eq_two
   have hR : Nat.card R = 24 := h.card_eq_of_mulEquiv_m11 (MulEquiv.refl _)
@@ -146,7 +147,7 @@ theorem false_of_pair_m11_weak {X : Type} [Group X] {c : CompData} (ψ : c.G →
   subst hc
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (center_m11_eq_bot m11Facts).le
+    exact hker.trans (center_m11_eq_bot MilestoneAssembly.m11Facts).le
   obtain ⟨u, huR, hu⟩ := hζ
   obtain ⟨v, hvR, hv⟩ := hξ
   have hu2 : u * u = 1 := hinj (by rw [map_mul, hu, map_one, hζ2])

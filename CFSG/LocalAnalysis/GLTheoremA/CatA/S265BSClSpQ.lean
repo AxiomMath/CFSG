@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BSClQuad
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -10,7 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265.BSCl
 open Module QuadraticMap CFSG.Open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCPrimary
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.GLTheoremA.Y10F.HypBlocks (fixedByEnd mem_fixedByEnd)
-open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux (card_two_charP)
 
 variable {F V : Type} [Field F] [Finite F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
 
@@ -19,7 +19,7 @@ private theorem exists_quadraticForm_polar_eq (hF : Nat.card F = 2) {f : LinearM
     (halt : f.IsAlt) {d : V ≃ₗ[F] V} (hd3 : d ^ 3 = 1) (hd : fixedByEnd d = ⊥)
     (hdf : ∀ u v, f (d u) (d v) = f u v) :
     ∃ Q : QuadraticForm F V, (∀ v, Q v = f v (d v)) ∧ ∀ x y, polar Q x y = f x y := by
-  have := card_two_charP hF
+  have := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hF
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hww : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul F x, h2, zero_smul]
   have hneg : ∀ x : V, -x = x := fun x => neg_eq_of_add_eq_zero_right (hww x)

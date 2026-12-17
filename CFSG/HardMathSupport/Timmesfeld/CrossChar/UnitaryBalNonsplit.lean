@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalSplit
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.DiagPlane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBlockOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -125,7 +126,7 @@ theorem exists_ne_mem_primaryFactors' (hn : 0 < n) (hp : p ≠ 0) (hpF : (p : K)
   by_contra hall
   push Not at hall
   obtain ⟨a₀, ha₀⟩ : (primaryFactors xS).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hempty
     rw [hempty, Finset.sum_empty] at hsum
     have h2 := congrFun (LinearMap.congr_fun hsum (Pi.single ⟨0, hn⟩ 1)) ⟨0, hn⟩
@@ -221,7 +222,7 @@ section Nonsplit
 
 theorem scalar_pow_eq_one_of_eq {S : GL (Fin n) K} {d : Kˣ} (hn : 0 < n) {k : ℕ}
     (hS : S ^ k = 1) (hd : S = GeneralLinearGroup.scalar (Fin n) d) : d ^ k = 1 := by
-  apply glScalar_injective hn (F := K)
+  apply scalar_injective_fin hn (F := K)
   rw [map_pow, ← hd, hS, map_one]
 
 theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
@@ -248,7 +249,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 �
     intro h0
     have := (CharP.cast_eq_zero_iff K ℓ p).mp h0
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp).mp this).symm
-  obtain ⟨ω, hω⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp hpq
+  obtain ⟨ω, hω⟩ := KFU.exists_isPrimitiveRoot h hp hpq
   obtain ⟨ζ, hζ, hζn⟩ := exists_norm_one_primitiveRoot (h := h) hp hpq
   have hζ' := exists_norm_one_ne_one_sq_ne_one (h := h) hp hp2 hpq
   have hirr : Irreducible (X ^ p - C (c : K)) := by
@@ -275,7 +276,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 �
     have hdn : h.norm (d : K) = 1 := by
       change (d : K) * h.bar (d : K) = 1
       rw [mul_comm]
-      exact bar_eq_inv_of_pow_eq_one h hpq (by
+      exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq (by
         rw [← Units.val_pow_eq_pow_val, hdp, Units.val_one])
     exact (primeFormConjHom_eq_one_iff_of_ne hn hne S).mpr
       ⟨d, (pow_succ_eq_one_iff_norm h d).mpr hdn, hd⟩
@@ -283,7 +284,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 �
     intro h1
     obtain ⟨d, -, hd⟩ := (primeFormConjHom_eq_one_iff_of_ne hn hne R).mp h1
     apply hc d
-    apply glScalar_injective hn0 (F := K)
+    apply scalar_injective_fin hn0 (F := K)
     rw [map_pow, ← hd, hR]
   refine eq_bot_iff.2 fun g hg => ?_
   rw [Subgroup.mem_bot]
@@ -294,7 +295,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 �
   obtain ⟨v₀, hv₀, hv₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (primaryComponent_ne_bot hsqS ha)
   have hv₀eig := mem_primaryComponent_X_sub_C.mp hv₀
   have hν₀p : ν₀ ^ p = 1 := eigenvalue_pow_eq_one hS hv₀0 hv₀eig
-  have hν₀bar : h.bar ν₀ * ν₀ = 1 := bar_eq_inv_of_pow_eq_one h hpq hν₀p
+  have hν₀bar : h.bar ν₀ * ν₀ = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hν₀p
   have hν₀0 : ν₀ ≠ 0 := by
     rintro rfl
     rw [zero_pow hp0] at hν₀p
@@ -318,7 +319,7 @@ theorem localDeltaIn_eq_bot_of_unitary_nonsplit (hn : 3 ≤ n) (hne : ¬(n = 3 �
     intro b hb
     have hirr' := irreducible_of_mem_primaryFactors hb
     have hdvd : b ∣ X ^ p - C (c : K) := (mem_primaryFactors.mp hb).2.2.trans
-      (minpoly.dvd K _ (aeval_X_pow_sub_C_eq_zero hR))
+      (minpoly.dvd K _ (aeval_pow_sub_C_eq_zero hR))
     exact eq_of_monic_of_associated (monic_of_mem_primaryFactors hb)
       (monic_X_pow_sub_C _ hp0) (associated_of_dvd_dvd hdvd (hirr'.dvd_symm hirr hdvd))
   have hselfR : dualPoly h.bar (X ^ p - C (c : K)) = X ^ p - C (c : K) :=

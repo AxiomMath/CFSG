@@ -149,3 +149,31 @@ structure RowSpec where
       SolomonGlobalQ H L K t u → Q s H L K u → False
 
 end CFSG.EvenSporadicStandard.Induction
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Closing
+open Subgroup
+open CFSG.EvenSporadicStandard
+variable {H : Type} [Group H] [Finite H] {L : Subgroup H}
+
+omit [Finite H] in
+public theorem _root_.CFSG.EvenSporadicStandard.Induction.centralizer_le_normalizer_of_order_two (hstd : StdBare L) {x : H}
+    (hx : x ∈ centralizer (L : Set H)) (hx2 : orderOf x = 2) :
+    centralizer ({x} : Set H) ≤ normalizer (L : Set H) := fun _ hg =>
+  StandardSubgroupAPI.mem_of_odd_inf_map_conj_of_commute hstd.2 hx hx2
+    (mem_centralizer_singleton_iff.1 hg)
+
+end CFSG.EvenSporadicStandard.Induction.Closing
+
+namespace CFSG.EvenSporadicStandard.Induction.Balance
+open Subgroup
+variable {H : Type} [Group H]
+
+public theorem _root_.CFSG.EvenSporadicStandard.Induction.centralizer_singleton_le_normalizer_of_stdBare {L : Subgroup H} (hstd : StdBare L) {t : H}
+    (ht2 : orderOf t = 2) (htL : t ∈ centralizer (L : Set H)) :
+    centralizer ({t} : Set H) ≤ normalizer (L : Set H) := fun _ hg =>
+  CFSG.StandardSubgroupAPI.mem_of_odd_inf_map_conj_of_commute hstd.2 htL ht2
+    (mem_centralizer_singleton_iff.1 hg)
+
+end CFSG.EvenSporadicStandard.Induction.Balance

@@ -129,27 +129,27 @@ theorem Ctx.yConj (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {Z0 : Subgrou
     Subgroup.mem_inf.mpr ⟨hQH hq, Subgroup.le_normalizer (hQZ0 hq)⟩
   obtain ⟨gb, hgb⟩ := g
   obtain ⟨g₀, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) gb
-  have hg₀H : (g₀ : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH g₀).mp hgb
+  have hg₀H : (g₀ : G) ∈ H0 M Z := (mk_mem_bar_iff hQH g₀).mp hgb
   have step1 : conjSubgroup (g₀ : G) Z0 ≤ NormH0 M Z Z0 := by
     intro y hy
     have hyM : y ∈ M := conjSubgroup_le_of_mem_yConj g₀.2 hZ0M hy
     have hyH : y ∈ H0 M Z := conjSubgroup_le_of_mem_yConj hg₀H hZ0H0 hy
     have hw : QuotientGroup.mk' (Q.subgroupOf M) (⟨y, hyM⟩ : ↥M) ∈ bar M Q (H0 M Z) :=
-      (mk_mem_bar_iff_sec4 hQH ⟨y, hyM⟩).mpr hyH
+      (mk_mem_bar_iff hQH ⟨y, hyM⟩).mpr hyH
     have hwV : (⟨QuotientGroup.mk' (Q.subgroupOf M) ⟨y, hyM⟩, hw⟩ : ↥(bar M Q (H0 M Z))) ∈
         conjSubgroup ⟨QuotientGroup.mk' (Q.subgroupOf M) g₀, hgb⟩
           ((bar M Q Z0).subgroupOf (bar M Q (H0 M Z))) := by
       rw [mem_conjSubgroup_subgroupOf_yConj]
-      exact (mk_mem_conj_bar_iff_sec4 hQZ0 g₀ ⟨y, hyM⟩).mpr hy
+      exact (mk_mem_conj_bar_iff hQZ0 g₀ ⟨y, hyM⟩).mpr hy
     have hwK := Subgroup.mem_subgroupOf.mp (hg hwV)
-    exact (mk_mem_bar_iff_sec4 hQK ⟨y, hyM⟩).mp hwK
+    exact (mk_mem_bar_iff hQK ⟨y, hyM⟩).mp hwK
   have step2 : conjSubgroup (g₀ : G) Z0 ≤ hc.CN t := hcase1 (g₀ : G) g₀.2 step1
   intro x hx
   obtain ⟨xb, hxb⟩ := x
   obtain ⟨x₀, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) xb
   have hx' := (mem_conjSubgroup_subgroupOf_yConj _ _).mp hx
   have hx₀ : (x₀ : G) ∈ conjSubgroup (g₀ : G) Z0 :=
-    (mk_mem_conj_bar_iff_sec4 hQZ0 g₀ x₀).mp hx'
+    (mk_mem_conj_bar_iff hQZ0 g₀ x₀).mp hx'
   exact Subgroup.mem_subgroupOf.mpr
     (Subgroup.mem_map_of_mem (QuotientGroup.mk' (Q.subgroupOf M))
       (Subgroup.mem_subgroupOf.mpr (step2 hx₀)))
@@ -203,7 +203,7 @@ theorem Ctx.ySq (h51 : Stroth51Statement) (hA : Sec7AExistsStatement) (hc : Ctx 
   have hxL : (x : ↥M ⧸ Q.subgroupOf M) ∈ bar M Q L := Subgroup.mem_subgroupOf.mp hx
   obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : ↥M ⧸ Q.subgroupOf M)
   rw [← hy] at hxL
-  have hyL : (y : G) ∈ L := (mk_mem_bar_iff_sec4 hQL y).mp hxL
+  have hyL : (y : G) ∈ L := (mk_mem_bar_iff hQL y).mp hxL
   have hyy : (y : G) * (y : G) ∈ Z0 := by
     have h2 := hsq _ (hLN hyL)
     rwa [pow_two] at h2
@@ -212,6 +212,6 @@ theorem Ctx.ySq (h51 : Stroth51Statement) (hA : Sec7AExistsStatement) (hc : Ctx 
       QuotientGroup.mk' (Q.subgroupOf M) (y * y) := by
     rw [Subgroup.coe_mul, ← hy, map_mul]
   rw [hxx]
-  exact (mk_mem_bar_iff_sec4 hQZ0 (y * y)).mpr (by rw [Subgroup.coe_mul]; exact hyy)
+  exact (mk_mem_bar_iff hQZ0 (y * y)).mpr (by rw [Subgroup.coe_mul]; exact hyy)
 
 end CFSG.RankThree.GF2n.Stroth80

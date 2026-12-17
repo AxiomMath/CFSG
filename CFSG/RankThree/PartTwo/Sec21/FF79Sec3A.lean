@@ -163,7 +163,7 @@ theorem card_A : Nat.card (Agrp x y u v) = 81 := by
   rw [h1, h2, h3]
 
 theorem b_nor : b ∈ Nor (Agrp x y u v) := by
-  refine L41.mem_nor_of_forall fun a ha => ?_
+  refine StandardType.GGFF.mem_nor_of_conj_mem fun a ha => ?_
   have haT := K.A_le_T ha
   have e : b * a * b⁻¹ = a * (θ b a)⁻¹ := by
     have e0 := CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.conj_b_T haT

@@ -1,10 +1,10 @@
 module
 
 public import CFSG.GH74.Filter.Lie.SepWitness
-public import CFSG.GH74.Filter.Lie.ZModTwo
 public import CFSG.GH74.Filter.ElemAbelian
 public import CFSG.GH74.Filter.Statements
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,7 +66,7 @@ theorem five_le_pRank_commutator_twistFixed_E6_two
     intro i z
     show (rootOperatorFamily TwistTag.E6.tag).eltElement (e6five.root i)
       (ZMod.castHom (dvd_refl 2) K z) ∈ _
-    rcases zmod_two_eq_zero_or_one z with rfl | rfl
+    rcases zmod2_cases z with rfl | rfl
     · exact hroot i _ (Or.inl (map_zero _))
     · exact hroot i _ (Or.inr (map_one _))
   have hrange : (Φ.comp π).range ≤ twistDerived .E6 K σ := by

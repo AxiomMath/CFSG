@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner
 
 public section
 
@@ -23,17 +24,6 @@ private theorem k89j2_barAction_eq_conj_mk {G : Type} [Group G] {L : Subgroup G}
   rw [barAction_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
     ← QuotientGroup.mk_mul]
   rfl
-
-private theorem k89j2_mem_normalizer_of_conj_le {G : Type} [Group G] {S : Subgroup G} {g : G}
-    (h1 : ∀ s ∈ S, g * s * g⁻¹ ∈ S) (h2 : ∀ s ∈ S, g⁻¹ * s * g ∈ S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · exact h1 s
-  · intro hs
-    have h := h2 (g * s * g⁻¹) hs
-    simpa [mul_assoc] using h
 
 private theorem k89j2_barAction_conj {G : Type} [Group G]
     {L R K : Subgroup G} (hRLN : R ≤ Subgroup.normalizer (L : Set G))
@@ -68,7 +58,7 @@ private theorem k89j2_conj_mem_normalizer_range {G : Type} [Group G]
       barAction L ⟨x, Subgroup.le_normalizer hxL⟩ :=
     (k89j2_barAction_eq_conj_mk hxL).symm
   rw [hconj]
-  refine k89j2_mem_normalizer_of_conj_le ?_ ?_
+  refine mem_normalizer_of_conj' ?_ ?_
   · intro s hs
     obtain ⟨r, rfl⟩ := hs
     refine ⟨⟨x * (r : G) * x⁻¹,
@@ -89,30 +79,6 @@ private theorem k89j2_conj_mem_normalizer_range {G : Type} [Group G]
       (Subgroup.mem_normalizer_iff.mp (hKN hx1K) (r : G)).mp r.2⟩, ?_⟩
     rw [← ha_inv, ha_inv']
     exact (k89j2_barAction_conj hRLN hKN hx1K hx1L r).symm
-
-private theorem k89j2_mem_pCoreOf_commutator_of_barAction_eq_one {G : Type} [Group G]
-    {L : Subgroup G} {d k : G} (hdN : d ∈ Subgroup.normalizer (L : Set G)) (hk : k ∈ L)
-    (hd : barAction L ⟨d, hdN⟩ = 1) :
-    d * k * d⁻¹ * k⁻¹ ∈ pCoreOf 2 L := by
-  have hconj : d * k * d⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hdN k).mp hk
-  have hmem : d * k * d⁻¹ * k⁻¹ ∈ L := L.mul_mem hconj (L.inv_mem hk)
-  have h1 : (QuotientGroup.mk ⟨d * k * d⁻¹, hconj⟩ : Bar2 L) =
-      QuotientGroup.mk ⟨k, hk⟩ := by
-    have h := barAction_mk L ⟨d, hdN⟩ ⟨k, hk⟩
-    rw [hd] at h
-    have h' : ((Subgroup.normalizerMonoidHom L ⟨d, hdN⟩) ⟨k, hk⟩) =
-        ⟨d * k * d⁻¹, hconj⟩ := Subtype.ext rfl
-    rw [h'] at h
-    simpa using h.symm
-  have h2 : (QuotientGroup.mk (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥L) : Bar2 L) = 1 := by
-    have h3 : (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥L) =
-        ⟨d * k * d⁻¹, hconj⟩ * ⟨k, hk⟩⁻¹ := Subtype.ext (by simp [mul_assoc])
-    rw [h3, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1]
-    simp
-  have hmemCore : (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥L) ∈ CFSG.pCore 2 ↥L :=
-    (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥L) _).mp h2
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := L)
-    ⟨d * k * d⁻¹ * k⁻¹, hmem⟩).mpr hmemCore
 
 theorem s889_j2aut {G : Type} [Group G] [Finite G] (D : Data G)
     (h882 : R882 D) (h885 : R885 D) (hFacts : AllFacts889 D) (hcore : J2AutCore) :
@@ -144,6 +110,6 @@ theorem s889_j2aut {G : Type} [Group G] [Finite G] (D : Data G)
   have hbar : barAction L ⟨r, hRLN hr⟩ = 1 := by
     have hmem : barAction L (Subgroup.inclusion hRLN ⟨r, hr⟩) = 1 := hρ1
     simpa [Subgroup.inclusion] using hmem
-  exact k89j2_mem_pCoreOf_commutator_of_barAction_eq_one (hRLN hr) hl hbar
+  exact UC22.mem_openPCoreOf_commutator_of_barAction_eq_one (hRLN hr) hl hbar
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

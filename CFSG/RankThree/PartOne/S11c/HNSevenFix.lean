@@ -45,7 +45,7 @@ theorem natWord_seven :
 
 theorem thetaJ_sevenH :
     (thetaJ (hWordH sevenWord) : Perm (Fin 12)) = sigma7 := by
-  rw [thetaJ_hWordH, natWord_seven]
+  rw [CFSG.Sporadic.HNSchreier.thetaJ_hWord, natWord_seven]
 
 theorem orderOf_sevenJ :
     orderOf sevenJ = 7 :=
@@ -72,7 +72,7 @@ theorem centralizer_sevenJ_le_HJ :
 theorem card_centralizer_sevenJ_dvd :
     Nat.card (centralizer ({sevenJ} : Set JH)) ∣ 840 := by
   have hu : sevenJ ∈ HJ := hWordJ_mem sevenWord
-  have h := card_centralizer_dvd_of_embedding thetaHom thetaHom_injective hu
+  have h := card_centralizer_dvd_of_embedding thetaHom HardMathSupport.Timmesfeld.SporadicBalance.thetaHom_inj hu
     centralizer_sevenJ_le_HJ
   have e : thetaHom (⟨sevenJ, hu⟩ : HJ) = sigma7 := thetaJ_sevenH
   rwa [e, card_centralizer_sigma7] at h

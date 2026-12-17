@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverAltBlock
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -8,29 +9,11 @@ namespace CFSG.ComponentClassification.RankTwoAlt
 
 open Equiv Equiv.Perm Subgroup CFSG.LocalAnalysis.ComponentInitial
 
-theorem cycleType_eq_two_two_of_sq_eq_one {n : ℕ} (hn : n ≤ 7) {σ : Perm (Fin n)}
-    (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) (hs : sign σ = 1) : σ.cycleType = {2, 2} := by
-  have ho : orderOf σ = 2 := orderOf_eq_prime h2 h1
-  obtain ⟨k, hk⟩ := cycleType_prime_order (ho ▸ Nat.prime_two)
-  rw [ho] at hk
-  have hsum : σ.cycleType.sum ≤ n := by
-    rw [sum_cycleType]
-    exact (Finset.card_le_univ _).trans (by simp)
-  rw [hk, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hsign := sign_of_cycleType σ
-  rw [hs, hk, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsign
-  have hk2 : k ≤ 2 := by omega
-  interval_cases k
-  · exact absurd hsign (by decide)
-  · rw [hk]
-    rfl
-  · exact absurd hsign (by decide)
-
 theorem isConj_of_sq_eq_one_of_le_seven {n : ℕ} (hn : n ≤ 7) {σ τ : alternatingGroup (Fin n)}
     (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) (hτ2 : τ ^ 2 = 1) (hτ1 : τ ≠ 1) : IsConj σ τ := by
   have hc : ∀ ρ : alternatingGroup (Fin n), ρ ^ 2 = 1 → ρ ≠ 1 →
       (ρ : Perm (Fin n)).cycleType = {2, 2} := fun ρ h2 h1 =>
-    cycleType_eq_two_two_of_sq_eq_one hn (by rw [← Subgroup.coe_pow, h2]; rfl)
+    cycleType_eq_of_sq_eq_one hn (by rw [← Subgroup.coe_pow, h2]; rfl)
       (fun h => h1 (Subtype.ext h)) (mem_alternatingGroup.mp ρ.2)
   obtain ⟨c, hcστ⟩ := isConj_iff.mp (isConj_iff_cycleType_eq.mpr
     ((hc σ hσ2 hσ1).trans (hc τ hτ2 hτ1).symm))

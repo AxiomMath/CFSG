@@ -11,17 +11,10 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 variable {F : Type*} [Field F] {p : ℕ}
 
-theorem pow_three_eq_one_of_mem_scalars {z : SpecialLinearGroup (Fin 3) F}
-    (hz : z ∈ scalars 3 F) : z ^ 3 = 1 := by
-  obtain ⟨c, hc, hz⟩ := hz
-  apply Subtype.ext
-  change (z : Matrix (Fin 3) (Fin 3) F) ^ 3 = 1
-  rw [hz, ← map_pow, ← Units.val_pow_eq_pow_val, hc, Units.val_one, map_one]
-
 theorem eq_one_of_mem_scalars_of_pow_prime [hp : Fact p.Prime] (hp3 : p ≠ 3)
     {z : SpecialLinearGroup (Fin 3) F} (hz : z ∈ scalars 3 F) (hzp : z ^ p = 1) : z = 1 := by
   have hcop : Nat.gcd p 3 = 1 := (Nat.coprime_primes hp.out Nat.prime_three).2 hp3
-  have h := pow_gcd_eq_one.2 ⟨hzp, pow_three_eq_one_of_mem_scalars hz⟩
+  have h := pow_gcd_eq_one.2 ⟨hzp, LocalAnalysis.SteinbergCD.scalars_pow_three hz⟩
   rwa [hcop, pow_one] at h
 
 theorem mem_diagPlane_of_proj_mem [NeZero p] [Fact p.Prime] (hp3 : p ≠ 3) {ζ : F}

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXS
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -22,7 +25,7 @@ variable {G : Type} [Group G] [Finite G] {T L V H K : Subgroup G} [IsMulCommutat
 
 theorem perfect_star_K {F : Frame126 T L V} (h918 : HypF918 T V L F.V1 F.V5 H K) :
     Group.IsPerfect ↥(star H K) :=
-  Group.isPerfect_def.mpr (S126P31.commutator_eq_top_of_perfect
+  Group.isPerfect_def.mpr (Ch4.E443.F4411.commutator_eq_top_of_perfect
     (perfect_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp)))
 
 theorem permData_exists (T L V : Subgroup G) [IsMulCommutative ↥V] (_F : Frame126 T L V)
@@ -31,7 +34,7 @@ theorem permData_exists (T L V : Subgroup G) [IsMulCommutative ↥V] (_F : Frame
     ∃ P : Subgroup G, P ≤ L ∧ ∃ p : ℕ, p.Prime ∧ 3 < p ∧ P ≠ ⊥ ∧ IsPGroup p ↥P ∧
       (P : Set G) * (T : Set G) = (T : Set G) * (P : Set G) := by
   obtain ⟨p, Ns, Us, n, r, hp, hp3, hNsM, hTsN, hUsT, hUsN, hNsU, hNp, hn, hr, hmoved⟩ := hD
-  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow
+  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo hH.hyp.sylow
     (le_sup_right : T ≤ L ⊔ T)).2.1
   obtain ⟨P, hPL, hP0, hPp, hperm⟩ := exists_pSubgroup_of_star hp (by omega) hT2 hTH
     hH.hyp.normalizes hQT hNsM hTsN hUsT hUsN hNsU hNp hn hr hmoved

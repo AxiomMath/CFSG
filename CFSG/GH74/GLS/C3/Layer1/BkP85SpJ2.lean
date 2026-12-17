@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.C3.Layer1.BkP85SpCfg
 public import CFSG.GH74.GLS.C3.Layer1.BkP85SpGlue
 public import CFSG.GH74.GLS.C3.Layer1.Th2P88b
 public import CFSG.GH74.Generic.S45.LEvSporJ2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -74,7 +76,7 @@ theorem not_two_pow_seven_dvd (hF : J2Facts H) {y : X} (hyH : y ∈ H) (hy2 : or
   have hbot : IsPGroup 2 ↥(⊥ : Subgroup X) := IsPGroup.of_card (n := 0) (by
     rw [Subgroup.card_bot]
     rfl)
-  obtain ⟨S, hS, -⟩ := EvenSporTransfer.exists_isSylowOf_ge (N := C) (A := ⊥) bot_le hbot
+  obtain ⟨S, hS, -⟩ := EvenSporTransfer.exists_isSylowOf_ge (K := C) (B := ⊥) bot_le hbot
   have hSC : S ≤ C := hS.le
   have h7 : 7 ≤ (Nat.card ↥C).factorization 2 :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').1 hdvd
@@ -143,7 +145,7 @@ theorem p85_J2_top_false
   have hCx : centralizer ({x} : Set G) ≤ M := centralizer_le_M_of_p88b hb hs
   have hgam : gammaK 2 (T ⊓ CxK x K) 1 ≤ M := gammaK_le_M_of_p88b hb hs
   obtain ⟨hK5', hsyl, hrank, hxbQ, hxb2, -⟩ := p85_bar_data hs hK5 hxM
-  obtain ⟨W, hWsyl, hWle⟩ := EvenSporTransfer.exists_isSylowOf_ge (N := M) (A := T ⊓ M)
+  obtain ⟨W, hWsyl, hWle⟩ := EvenSporTransfer.exists_isSylowOf_ge (K := M) (B := T ⊓ M)
     inf_le_right (hstd.T_pGroup.to_le inf_le_left)
   have hxW : x ∈ W := hWle ⟨hstd.x_mem_T, hxM⟩
   obtain ⟨v, hvW, hv2, hvc⟩ := Th2.L84Syl.exists_involution_mem_center hWsyl.isPGroup hxW hx1
@@ -216,7 +218,7 @@ theorem p85_J2_top_false
     have hw2M : orderOf (⟨g⁻¹ * x * g, hgM⟩ : ↥M) = 2 :=
       (Subgroup.orderOf_mk _ hgM).trans hw2
     have hwb2 : orderOf (barMk ↥M ⟨g⁻¹ * x * g, hgM⟩) = 2 := orderOf_barMk hw2M
-    have hdom := two_adic_dom hxM hgM hx2 hw2 hCx (card_centralizer_conj x g)
+    have hdom := two_adic_dom hxM hgM hx2 hw2 hCx (card_centralizer_inv_mul_mul_eq x g)
     rcases hcls _ hwb2 with hconj | hconj
     · obtain ⟨m, hm⟩ := exists_conj_of_barMk_conj hw2M hx2M hconj
       have hmG : (m : G) * x * (m : G)⁻¹ = g⁻¹ * x * g := congrArg Subtype.val hm

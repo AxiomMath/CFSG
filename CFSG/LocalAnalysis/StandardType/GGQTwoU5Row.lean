@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoU5Closed
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,7 +26,7 @@ theorem qTwo_oddCenter_QTwoH
     obtain ⟨y, hy⟩ := hNbrSet.2 K hK
     exact GGInnerDiagOn.le_normalizer (hInnAll.2 y K hy)
   have hnorm : Bs ≤ Subgroup.normalizer ((L ⊔ (𝒦.sup (fun K => K) : Subgroup G) : Subgroup G) : Set G) :=
-    U5.le_normalizer_sup hnormL hnormS
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hnormL hnormS
   have hsup : (𝒦.sup (fun K => K) : Subgroup G) = ⨆ k ∈ 𝒦, k := Finset.sup_eq_iSup 𝒦 (fun K => K)
   have hodd := U5.cor_9_4_closed hyp hbs h5
     (CFSG.Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hL)

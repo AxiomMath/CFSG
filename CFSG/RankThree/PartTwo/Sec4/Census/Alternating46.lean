@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
 import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -80,7 +82,7 @@ theorem three_le_localRank_alternating {n : ℕ} (hn : 10 ≤ n) :
   have hκcard : Nat.card κ.range = 2 ^ 2 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hκ).toEquiv, Nat.card_congr Multiplicative.toAdd,
       Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  have hφE := CFSG.RankThree.PartTwo.Census.isElemAbelian_range (p := 3) (fun a => by
+  have hφE := AGLEmbedding.P1Lie.isElemAbelian_range (p := 3) (fun a => by
     apply Multiplicative.toAdd.injective
     rw [toAdd_pow, toAdd_one]
     funext b
@@ -96,7 +98,7 @@ theorem three_le_localRank_alternating {n : ℕ} (hn : 10 ≤ n) :
     exact absurd (hκ h1) (by decide)
   · rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, Nat.card_congr Multiplicative.toAdd,
       Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  · refine CFSG.RankThree.PartTwo.Census.le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨v, rfl⟩ _ ⟨w, rfl⟩
     obtain ⟨w', hw'⟩ := tenParam_conj_kleinParam (Multiplicative.toAdd v) (Multiplicative.toAdd w)
     refine ⟨Multiplicative.ofAdd w', ?_⟩

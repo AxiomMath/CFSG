@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.A6N.Trace
 public import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,21 +33,6 @@ theorem mul_pow_comm_of_central {x y c : G} (hc : c ∈ Subgroup.center G)
         rw [pow_succ' c n, pow_succ y n, mul_central_swap hc (c ^ n)]
         simp only [mul_assoc]
 
-theorem pow_mul_pow_comm_of_central {x y c : G} (hc : c ∈ Subgroup.center G)
-    (hxy : x * y = c * (y * x)) (m n : ℕ) :
-    x ^ m * y ^ n = c ^ (m * n) * (y ^ n * x ^ m) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    calc x ^ (m + 1) * y ^ n = x * (x ^ m * y ^ n) := by rw [pow_succ', mul_assoc]
-      _ = x * (c ^ (m * n) * (y ^ n * x ^ m)) := by rw [ih]
-      _ = c ^ (m * n) * (x * (y ^ n * x ^ m)) := by rw [mul_central_swap (Subgroup.pow_mem _ hc _)]
-      _ = c ^ (m * n) * ((x * y ^ n) * x ^ m) := by rw [← mul_assoc x]
-      _ = c ^ (m * n) * (c ^ n * (y ^ n * x) * x ^ m) := by rw [mul_pow_comm_of_central hc hxy]
-      _ = c ^ ((m + 1) * n) * (y ^ n * x ^ (m + 1)) := by
-        rw [add_mul, one_mul, pow_add, pow_succ' x m]
-        simp only [mul_assoc]
-
 theorem pair_mul_comm {x y c : G} (hc : c ∈ Subgroup.center G) (hxy : x * y = c * (y * x))
     (a b a' b' : ℕ) :
     (x ^ a * y ^ b) * (x ^ a' * y ^ b') =
@@ -54,7 +40,7 @@ theorem pair_mul_comm {x y c : G} (hc : c ∈ Subgroup.center G) (hxy : x * y = 
   have hz : ∀ n : ℤ, c ^ n ∈ Subgroup.center G := fun n => Subgroup.zpow_mem _ hc n
   have hswap : ∀ m n : ℕ, y ^ n * x ^ m = c ^ (-((m * n : ℕ) : ℤ)) * (x ^ m * y ^ n) := by
     intro m n
-    have h2 := pow_mul_pow_comm_of_central hc hxy m n
+    have h2 := pow_mul_pow_comm hc hxy m n
     rw [zpow_neg, zpow_natCast, h2, inv_mul_cancel_left]
   have hL : (x ^ a * y ^ b) * (x ^ a' * y ^ b') =
       c ^ (-((a' * b : ℕ) : ℤ)) * (x ^ (a + a') * y ^ (b + b')) := by

@@ -6,6 +6,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,16 +18,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P51e
 theorem exists_isPrimDiv {a m : ℕ} (ha : 3 ≤ a) (hm : 3 ≤ m) : ∃ ℓ, IsPrimDiv ℓ a m := by
   obtain ⟨ℓ, h1, h2, h3⟩ := SL2MinimalFaithful.exists_primitive_prime_dvd_pow_sub_one ha hm
   exact ⟨ℓ, h1, h2, h3⟩
-
-theorem pow_two_mul_sub_one (a k : ℕ) : a ^ (2 * k) - 1 = (a ^ k - 1) * (a ^ k + 1) := by
-  rcases Nat.eq_zero_or_pos (a ^ k) with h0 | hpos
-  · rw [mul_comm 2 k, pow_mul, h0]
-    simp
-  · have h1 : 1 ≤ a ^ k := hpos
-    have h2 : 1 ≤ a ^ (2 * k) := by rw [mul_comm 2 k, pow_mul]; nlinarith
-    zify [h1, h2]
-    rw [mul_comm 2 k, pow_mul]
-    ring
 
 namespace IsPrimDiv
 

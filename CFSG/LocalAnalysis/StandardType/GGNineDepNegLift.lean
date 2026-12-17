@@ -68,7 +68,7 @@ theorem ggLargeRho_apply_coe {p N : ℕ} [Fact p.Prime] {W : Type} [AddCommGroup
     (hA : ggLargeGrp r s ≤ ggLinStab (ggFixLineT r s)) (a : ↥(ggLargeGrp r s))
     (v : ↥(ggFixLineT r s)) :
     ((ggLargeRho r s hA a v : ↥(ggFixLineT r s)) : W) = (a : W ≃ₗ[ZMod p] W) (v : W) :=
-  l04nD2_restrict_apply _ _ v
+  l6f2_restrict_apply _ _ v
 
 theorem ggNineDep_finrank_eq_nine_of_neg_mem (X : GGNineDepCtx h α r s x)
     {z : ↥(ggFixLineT r s) ≃ₗ[ZMod 3] ↥(ggFixLineT r s)} (hz : z ∈ ggNineQ X)

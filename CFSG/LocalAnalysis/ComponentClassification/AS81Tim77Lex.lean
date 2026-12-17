@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Tim77Weak
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,10 +12,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 variable {H : Type} [Group H]
 
 section Conj
-
-theorem rightConjugate_normalizer (X : Subgroup H) (a : H) :
-    rightConjugate (normalizer (X : Set H)) a = normalizer (rightConjugate X a : Set H) :=
-  map_equiv_normalizer_eq X (MulAut.conj a⁻¹)
 
 theorem rightConjugate_tim77I' (Q : Subgroup H) (a b : H) :
     rightConjugate (tim77I Q (b * a⁻¹)) a = rightConjugate Q a ⊓ rightConjugate Q b := by
@@ -150,15 +147,6 @@ theorem conj_commutator_eq {d y t : H} (hdt : d * t = t * d) :
       = d * (y * (d⁻¹ * t * d) * y⁻¹ * (d⁻¹ * t * d)⁻¹) * d⁻¹ := by group
     _ = d * (y * t * y⁻¹ * t⁻¹) * d⁻¹ := by rw [hdd]
 
-theorem commutator_mem_tim77I {Q : Subgroup H} {h b d : H} (hb : b ∈ tim77B Q h)
-    (hd : d ∈ tim77D Q h) : b * d * b⁻¹ * d⁻¹ ∈ tim77I Q h := by
-  refine ⟨?_, ?_⟩
-  · have : d * b⁻¹ * d⁻¹ ∈ Q := (mem_normalizer_iff.mp hd.2 _).mp (Q.inv_mem hb.1)
-    have h1 := Q.mul_mem hb.1 this
-    simpa [mul_assoc] using h1
-  · have h1 : b * d * b⁻¹ ∈ rightConjugate Q h := (mem_normalizer_iff.mp hb.2 d).mp hd.1
-    exact (rightConjugate Q h).mul_mem h1 ((rightConjugate Q h).inv_mem hd.1)
-
 end RelCent
 
 namespace Tim77Hyp
@@ -265,7 +253,7 @@ theorem mem_B_of_mem_D (hQ : Tim77Hyp S Q) (hL : Tim77LexMax Q h) {x : H}
   have hBC : tim77B Q h ≤ C := fun b hb => mem_inf.2 ⟨hb.1, mem_relCent.2 ⟨hQN hb.1,
     fun t ht => by rw [Set.mem_singleton_iff.mp ht]; exact commutator_mem_tim77I hb hxD⟩⟩
   have hDC : tim77D Q h ≤ normalizer (C : Set H) := fun d hd =>
-    GoldschmidtFour.mem_normalizer_of_conj_mem fun y hy => by
+    mem_normalizer_of_forall fun y hy => by
       have hyQ : y ∈ Q := (mem_inf.mp hy).1
       have hyK := mem_relCent.1 (mem_inf.mp hy).2
       refine mem_inf.2 ⟨(mem_normalizer_iff.mp hd.2 y).mp hyQ, mem_relCent.2 ⟨mul_mem (mul_mem
@@ -294,7 +282,7 @@ theorem mem_B_of_mem_D (hQ : Tim77Hyp S Q) (hL : Tim77LexMax Q h) {x : H}
   ·
     have hD' : tim77D Q h ≤ tim77D Q (h * c) := fun d hd => ⟨hDR' hd, hd.2⟩
     have hI' : tim77I Q h ≤ tim77I Q (h * c) := fun i hi => ⟨hi.1, hIR' hi⟩
-    have hC' : C ≤ tim77B Q (h * c) := fun y hy => ⟨(mem_inf.mp hy).1, hcN (mem_sup_left hy)⟩
+    have hC' : C ≤ tim77B Q (h * c) := fun y hy => ⟨(mem_inf.mp hy).1, hcN (Subgroup.mem_sup_left hy)⟩
     have hΓ : tim77I Q (h * c) < tim77D Q (h * c) := (tim77I_lt_D_iff _ _).2 fun hle =>
       (tim77I_lt_D_iff Q h).1 hL.1 (hD'.trans hle)
     have e1 : Nat.card (tim77I Q (h * c)) = Nat.card (tim77I Q h) :=
@@ -311,7 +299,7 @@ theorem mem_B_of_mem_D (hQ : Tim77Hyp S Q) (hL : Tim77LexMax Q h) {x : H}
     exfalso
     have hDN : tim77D Q h ≤
         rightConjugate Q h ⊓ normalizer (rightConjugate Q (h * c) : Set H) :=
-      fun d hd => ⟨hd.1, hcN (mem_sup_right hd)⟩
+      fun d hd => ⟨hd.1, hcN (Subgroup.mem_sup_right hd)⟩
     have hΓ : rightConjugate Q (h * c) ⊓ rightConjugate Q h <
         rightConjugate Q h ⊓ normalizer (rightConjugate Q (h * c) : Set H) := by
       refine lt_of_le_of_ne (fun z hz => ⟨hz.2, le_normalizer hz.1⟩) fun he => hDR' ?_

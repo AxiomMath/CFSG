@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtA128LinChar
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -65,7 +67,7 @@ theorem proj_apply_of_isWeight (h2 : (2 : F) ≠ 0) {l l' : Fin n → ZMod 2} {w
   rw [hsum, sum_chi_right h2]
   by_cases h : l' = l
   · subst h
-    simp only [vec_add_self, ↓reduceIte, smul_smul, inv_mul_cancel₀ h2n, one_smul]
+    simp only [inv_add_self_fin, ↓reduceIte, smul_smul, inv_mul_cancel₀ h2n, one_smul]
   · have h' : ¬ (l' + l = 0) := fun h'' => h (vec_add_eq_zero_iff.mp h'')
     simp only [h, h', ↓reduceIte, zero_smul, smul_zero]
 

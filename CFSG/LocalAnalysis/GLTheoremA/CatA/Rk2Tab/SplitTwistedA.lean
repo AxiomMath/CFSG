@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.SplitLinearCentre
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSparePairTorus
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -234,7 +235,7 @@ theorem exists_crossedInversionBasis_twA {K : Type} [Group K] [Finite K] {lab : 
     rw [GeneralLinearGroup.coe_scalar, scalar_apply, Matrix.diagonal_apply_eq,
       show (P (Equiv.swap (⟨0, by omega⟩ : Fin N)
         ⟨1, by omega⟩) : GL (Fin N) F) = monPermGL N (Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩)
-      from rfl, coe_monPermGL, permMatrix_apply_eq_ite] at h3
+      from rfl, coe_monPermGL, permMatrix_apply] at h3
     simp only [ite_eq_right hne] at h3
     exact c.ne_zero h3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

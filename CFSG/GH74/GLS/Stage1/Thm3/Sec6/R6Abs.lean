@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -34,14 +38,6 @@ theorem relIndex_le_two_of_cover {H S : Subgroup G} {y : G} (hy : y ∈ S)
         simpa using this
     rw [Subgroup.relIndex, h2]
 
-theorem sq_mem_of_relIndex_le_two [Finite G] {P X : Subgroup G} (hidx : P.relIndex X ≤ 2) {x : G}
-    (hx : x ∈ X) : x * x ∈ P := by
-  by_cases hxP : x ∈ P
-  · exact P.mul_mem hxP hxP
-  · rcases mem_or_mul_inv_mem hidx hx hxP (X.mul_mem hx hx) with h | h
-    · exact h
-    · exact absurd (by simpa using h) hxP
-
 theorem relIndex_sup_le_two [Finite G] {A B C : Subgroup G} (hidx : B.relIndex C ≤ 2)
     (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) : (A ⊔ B).relIndex (A ⊔ C) ≤ 2 := by
   by_cases hCB : C ≤ B
@@ -52,14 +48,14 @@ theorem relIndex_sup_le_two [Finite G] {A B C : Subgroup G} (hidx : B.relIndex C
       by_contra hcon
       push Not at hcon
       exact hCB hcon
-    refine relIndex_le_two_of_cover (y := y) (mem_sup_right hyC) (fun x hx => ?_)
-    obtain ⟨a, ha, c, hc, rfl⟩ := Sec4.M.mem_sup_of_commute hcomm hx
+    refine relIndex_le_two_of_cover (y := y) (Subgroup.mem_sup_right hyC) (fun x hx => ?_)
+    obtain ⟨a, ha, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     rcases mem_or_mul_inv_mem hidx hyC hyB hc with h | h
-    · exact Or.inl (mul_mem (mem_sup_left ha) (mem_sup_right h))
+    · exact Or.inl (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right h))
     · refine Or.inr ?_
       have e : a * c * y⁻¹ = a * (c * y⁻¹) := by group
       rw [e]
-      exact mul_mem (mem_sup_left ha) (mem_sup_right h)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right h)
 
 theorem eq_of_le_of_relIndex_eq [Finite G] {X Y S : Subgroup G} (hXY : X ≤ Y) (hYS : Y ≤ S)
     (h : X.relIndex S = Y.relIndex S) : X = Y := by
@@ -107,7 +103,7 @@ theorem klein_of_two_index_two [Finite G] {P X₁ X₂ S₁ : Subgroup G} (h1 : 
     simpa [Subgroup.mem_subgroupOf] using this
   have hXN : ∀ X : Subgroup G, P ≤ X → P.relIndex X = 2 → X ≤ normalizer (P : Set G) := by
     intro X hPX hi g hg
-    exact Sec4.M.mem_normalizer_of_both (fun x hx => hnormX X hPX hi g hg x hx)
+    exact mem_normalizer_of_both (fun x hx => hnormX X hPX hi g hg x hx)
       (fun x hx => by simpa using hnormX X hPX hi g⁻¹ (X.inv_mem hg) x hx)
   have hSN : S₁ ≤ normalizer (P : Set G) := by
     rw [hS]
@@ -156,10 +152,10 @@ theorem klein_of_two_index_two [Finite G] {P X₁ X₂ S₁ : Subgroup G} (h1 : 
     exact ⟨u, hmk u⟩
   have hsa : mk a' * mk a' = 1 := by
     rw [← map_mul, hmk_one]
-    exact sq_mem_of_relIndex_le_two (le_of_eq i1) haX
+    exact mul_self_mem_of_relIndex_le_two (le_of_eq i1) haX
   have hsb : mk b' * mk b' = 1 := by
     rw [← map_mul, hmk_one]
-    exact sq_mem_of_relIndex_le_two (le_of_eq i2) hbX
+    exact mul_self_mem_of_relIndex_le_two (le_of_eq i2) hbX
   have hX1mk : ∀ x : ↥S₁, (x : G) ∈ X₁ → mk x = 1 ∨ mk x = mk a' := by
     intro x hx
     rcases hcX1 x hx with h | h

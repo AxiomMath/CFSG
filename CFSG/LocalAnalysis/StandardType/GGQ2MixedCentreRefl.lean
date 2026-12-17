@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoTableBI1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoNbrLineStab
 import CFSG.LocalAnalysis.StandardType.GGQ2LDatumDims
 import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -12,99 +15,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggQ2mcr_reflTransGen_map {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
-    (f : α → β) (h : ∀ a b, r a b → s (f a) (f b)) :
-    ∀ a b, Relation.ReflTransGen r a b → Relation.ReflTransGen s (f a) (f b) := by
-  intro a b hab
-  induction hab with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail hab hbc ih => exact ih.tail (h _ _ hbc)
-
-private theorem ggQ2mcr_intCast_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {z : ℤ}
-    (hz : z = -1 ∨ z = -2) : (z : ZMod p) ≠ 0 := by
-  have hp : p.Prime := Fact.out
-  intro h0
-  have hdvd : (p : ℤ) ∣ z := (ZMod.intCast_zmod_eq_zero_iff_dvd z p).mp h0
-  have hnat : p ∣ z.natAbs := by
-    have := Int.natAbs_dvd_natAbs.mpr hdvd
-    simpa using this
-  rcases hz with rfl | rfl
-  · exact hp.not_dvd_one (by simpa using hnat)
-  · have h2 : p ∣ 2 := by simpa using hnat
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-
-private theorem ggQ2mcr_A_ne_six (n : ℕ) (u v : Fin n) : CoxeterMatrix.A n u v ≠ 6 := by
-  intro h
-  simp only [CoxeterMatrix.A, Matrix.of_apply] at h
-  split_ifs at h <;> omega
-
-private theorem ggQ2mcr_B_ne_six (n : ℕ) (u v : Fin n) : CoxeterMatrix.B n u v ≠ 6 := by
-  intro h
-  simp only [CoxeterMatrix.B, Matrix.of_apply] at h
-  split_ifs at h <;> omega
-
-private theorem ggQ2mcr_D_ne_six (n : ℕ) (u v : Fin n) : ggCoxeterMatrixD n u v ≠ 6 := by
-  intro h
-  rw [ggCoxeterMatrixD_apply] at h
-  split_ifs at h <;> omega
-
-private theorem ggQ2mcr_E6_ne_six (u v : Fin 6) : CoxeterMatrix.E₆ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem ggQ2mcr_E7_ne_six (u v : Fin 7) : CoxeterMatrix.E₇ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem ggQ2mcr_E8_ne_six (u v : Fin 8) : CoxeterMatrix.E₈ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem ggQ2mcr_F4_ne_six (u v : Fin 4) : CoxeterMatrix.F₄ u v ≠ 6 := by
-  fin_cases u <;> fin_cases v <;> decide
-
-private theorem ggQ2mcr_weylMatrix_ne_six {Γ : Type} [Fintype Γ] {M : CoxeterMatrix Γ}
-    (hM : GGIsWeylMatrix M) (hrk : 3 ≤ Fintype.card Γ) (i j : Γ) : M.M i j ≠ 6 := by
-  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ |
-    ⟨e, h⟩
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_A_ne_six n _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_B_ne_six n _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_D_ne_six n _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_E6_ne_six _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_E7_ne_six _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_E8_ne_six _ _
-  · subst h
-    rw [CoxeterMatrix.reindex_apply]
-    exact ggQ2mcr_F4_ne_six _ _
-  · exfalso
-    have hc : Fintype.card Γ = 2 := (Fintype.card_congr e).symm.trans (Fintype.card_fin 2)
-    omega
-
-private theorem ggQ2mcr_intCartan_ne {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
-    {Γ : Type} [Fintype Γ] {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
-    (hM : GGIsWeylMatrix M) (hrk : 3 ≤ Fintype.card Γ) (hC : GGIntCartan M C)
-    {i j : Γ} (hij : i ≠ j) (hlab : M.M i j ≠ 2) :
-    (C i j : ZMod p) ≠ 0 ∧ (C j i : ZMod p) ≠ 0 := by
-  rcases hC.entries hij with ⟨hm2, -, -⟩ | ⟨hm3, h1, h2⟩ | ⟨hm4, h1 | h1⟩ | ⟨hm6, h1 | h1⟩
-  · exact absurd hm2 hlab
-  · exact ⟨by rw [h1]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl),
-      by rw [h2]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl)⟩
-  · exact ⟨by rw [h1.1]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl),
-      by rw [h1.2]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inr rfl)⟩
-  · exact ⟨by rw [h1.1]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inr rfl),
-      by rw [h1.2]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl)⟩
-  · exact absurd hm6 (ggQ2mcr_weylMatrix_ne_six hM hrk i j)
-  · exact absurd hm6 (ggQ2mcr_weylMatrix_ne_six hM hrk i j)
 
 theorem GGQ2LDatum.root_coroot_two {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) : M.root i (M.coroot i) = 2 := by

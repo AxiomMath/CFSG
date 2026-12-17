@@ -42,6 +42,7 @@ public import Certificates.Certificate117
 public import Certificates.Certificate3951
 public import Certificates.Certificate115
 public import Certificates.Certificate116
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -252,12 +253,6 @@ abbrev g2sa
 abbrev g2sr
     : WeylGroup .G2 := simple .G2 g2ir
 
-theorem commute_pinnedX_self
-    (γ : Fin Tag.G2.rank → ℤ) (c d : K) :
-    Commute (pinnedX .G2 K γ c) (pinnedX .G2 K γ d) := by
-  show _ * _ = _ * _
-  rw [← pinnedX_add, ← pinnedX_add, add_comm]
-
 variable [CharP K 2]
 
 theorem comm_weyl_ab
@@ -287,7 +282,7 @@ theorem commutator_a2Long
   rcases mem_rootsA2.1 hα with rfl | rfl | rfl | rfl | rfl | rfl <;>
     rcases mem_rootsA2.1 hβ with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨fun h => absurd h (by rw [mem_rootsA2]; decide),
-      fun _ => commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_self _ c d)⟩
+      fun _ => commutatorElement_eq_one_iff_commute.2 (HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.commute_same _ c d)⟩
   · refine ⟨fun _ => ?_, fun h => absurd (mem_rootsA2.2 (by decide)) h⟩
     have e1 : (1 : WeylGroup .G2) • g2a = a2Long ![1, 0] := by
       simp only [one_smul]
@@ -344,7 +339,7 @@ theorem commutator_a2Long
     have h := comm_weyl_ab (K := K) (g2sr) c d
     rwa [e1, e2, e3] at h
   · exact ⟨fun h => absurd h (by rw [mem_rootsA2]; decide),
-      fun _ => commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_self _ c d)⟩
+      fun _ => commutatorElement_eq_one_iff_commute.2 (HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.commute_same _ c d)⟩
   · refine ⟨fun h => absurd h (by rw [mem_rootsA2]; decide), fun _ => ?_⟩
     have e1 : (g2sr) • g2a = a2Long ![0, 1] := by
       simp only [LieType.Chevalley.simple_smul]
@@ -395,7 +390,7 @@ theorem commutator_a2Long
     have h := comm_weyl_ac (K := K) (g2sa * g2sr) c d
     rwa [e1, e3] at h
   · exact ⟨fun h => absurd h (by rw [mem_rootsA2]; decide),
-      fun _ => commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_self _ c d)⟩
+      fun _ => commutatorElement_eq_one_iff_commute.2 (HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.commute_same _ c d)⟩
   · refine ⟨fun _ => ?_, fun h => absurd (mem_rootsA2.2 (by decide)) h⟩
     have e1 : (g2sa * g2sr) • g2a = a2Long ![1, 1] := by
       simp only [mul_smul, LieType.Chevalley.simple_smul]
@@ -444,7 +439,7 @@ theorem commutator_a2Long
     have h := comm_weyl_ab (K := K) (g2sa) c d
     rwa [e1, e2, e3] at h
   · exact ⟨fun h => absurd h (by rw [mem_rootsA2]; decide),
-      fun _ => commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_self _ c d)⟩
+      fun _ => commutatorElement_eq_one_iff_commute.2 (HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.commute_same _ c d)⟩
   · refine ⟨fun _ => ?_, fun h => absurd (mem_rootsA2.2 (by decide)) h⟩
     have e1 : (g2sa * g2sr * g2sa * g2sr * g2sa * g2sr) • g2a = a2Long ![-1, 0] := by
       simp only [mul_smul, LieType.Chevalley.simple_smul]
@@ -501,7 +496,7 @@ theorem commutator_a2Long
     have h := comm_weyl_ab (K := K) (g2sa * g2sr * g2sa * g2sr * g2sa) c d
     rwa [e1, e2, e3] at h
   · exact ⟨fun h => absurd h (by rw [mem_rootsA2]; decide),
-      fun _ => commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_self _ c d)⟩
+      fun _ => commutatorElement_eq_one_iff_commute.2 (HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.commute_same _ c d)⟩
   · refine ⟨fun h => absurd h (by rw [mem_rootsA2]; decide), fun _ => ?_⟩
     have e1 : (g2sa * g2sr * g2sa * g2sr * g2sa) • g2a = a2Long ![0, -1] := by
       simp only [mul_smul, LieType.Chevalley.simple_smul]
@@ -555,7 +550,7 @@ theorem commutator_a2Long
     have h := comm_weyl_ac (K := K) (g2sr * g2sa * g2sr * g2sa) c d
     rwa [e1, e3] at h
   · exact ⟨fun h => absurd h (by rw [mem_rootsA2]; decide),
-      fun _ => commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_self _ c d)⟩
+      fun _ => commutatorElement_eq_one_iff_commute.2 (HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.commute_same _ c d)⟩
 
 omit [CharP K 2] in
 theorem mem_commOrder_list_iff
@@ -717,7 +712,7 @@ theorem exists_basis_of_square_zero' (N : Matrix (Fin 3) (Fin 3) K) (hN : N * N 
       have := congrArg (fun S : Submodule K (Fin 3 → K) => Module.finrank K S) h
       rw [finrank_span_singleton hw, hker] at this
       omega
-  obtain ⟨x, hxker, hxspan⟩ := IsConcreteLE.exists_of_lt hspan
+  obtain ⟨x, hxker, hxspan⟩ := exists_mem_notMem_of_lt hspan
   have hxL : L x = 0 := hxker
   refine ⟨v, w, x, rfl, hv0, hxL, ?_⟩
   rw [Fintype.linearIndependent_iff]

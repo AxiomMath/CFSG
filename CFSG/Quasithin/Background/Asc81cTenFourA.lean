@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.FixVTransport
 public import CFSG.Quasithin.Background.Asc81cTenFour
 public import CFSG.Quasithin.Background.B1Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,69 +19,16 @@ variable {W : Type*} [CommGroup W]
 
 section Conj
 
-theorem commSub_map_conj (X : Subgroup (MulAut W)) (φ : MulAut W) :
-    commSub ⊤ (X.map (MulAut.conj φ).toMonoidHom) = (commSub ⊤ X).map φ.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨y, ⟨x, hx, rfl⟩, w, -, rfl⟩
-    refine ⟨x (φ⁻¹ w) * (φ⁻¹ w)⁻¹, ⟨x, hx, φ⁻¹ w, Subgroup.mem_top _, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨d, ⟨x, hx, w, -, rfl⟩, rfl⟩
-    refine ⟨φ * x * φ⁻¹, ⟨x, hx, rfl⟩, φ w, Subgroup.mem_top _, ?_⟩
-    simp [MulAut.mul_apply]
-
-theorem fixV_map_conj (X : Subgroup (MulAut W)) (φ : MulAut W) :
-    fixV (X.map (MulAut.conj φ).toMonoidHom) = (fixV X).map φ.toMonoidHom :=
-  fixV_map_conj_eq X φ
-
 end Conj
 
 section Coprime
 
 variable [Finite W]
 
-omit [Finite W] in
-theorem commSub_stable' {X : Subgroup (MulAut W)} {x : MulAut W} (hx : x ∈ X) {u : W}
-    (hu : u ∈ commSub (⊤ : Subgroup W) X) : x u ∈ commSub (⊤ : Subgroup W) X := by
-  have h := commSub_map_conj X x
-  have hX : X.map (MulAut.conj x).toMonoidHom = X := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact X.mul_mem (X.mul_mem hx hz) (X.inv_mem hx)
-    · intro hy
-      exact ⟨x⁻¹ * y * x, X.mul_mem (X.mul_mem (X.inv_mem hx) hy) hx, by
-        simp [MulAut.conj_apply, mul_assoc]⟩
-  rw [hX] at h
-  rw [h]
-  exact ⟨u, hu, rfl⟩
-
-theorem fixV_inf_commSub_eq_bot' (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
-    (hY : Odd (Nat.card Y)) : fixV Y ⊓ commSub ⊤ Y = ⊥ := by
-  have h := (B1.coprime_decomp hW hY (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).2
-  rwa [top_inf_eq] at h
-
-theorem fixV_sup_commSub_eq_top' (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
-    (hY : Odd (Nat.card Y)) : fixV Y ⊔ commSub ⊤ Y = ⊤ := by
-  have h := (B1.coprime_decomp hW hY (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).1
-  rwa [top_inf_eq] at h
-
-theorem commSub_commSub_eq' (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
-    (hY : Odd (Nat.card Y)) : commSub (commSub ⊤ Y) Y = commSub ⊤ Y := by
-  have h := (B1.coprime_decomp hW hY (M := commSub ⊤ Y)
-    (fun y hy m hm => commSub_stable' hy hm)).1
-  have hbot : commSub (⊤ : Subgroup W) Y ⊓ fixV Y = ⊥ := by
-    rw [inf_comm]
-    exact fixV_inf_commSub_eq_bot' hW hY
-  rwa [hbot, bot_sup_eq] at h
-
 theorem card_fixV_mul_card_commSub (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
     (hY : Odd (Nat.card Y)) : Nat.card (fixV Y) * Nat.card (commSub ⊤ Y) = Nat.card W := by
   have h := card_sup_mul_card_inf (fixV Y) (commSub ⊤ Y)
-  rw [fixV_inf_commSub_eq_bot' hW hY, fixV_sup_commSub_eq_top' hW hY, Subgroup.card_bot,
+  rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hY, EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hY, Subgroup.card_bot,
     mul_one, Subgroup.card_top] at h
   exact h.symm
 
@@ -92,8 +42,8 @@ theorem hyp102_map_conj {G X : Subgroup (MulAut W)} (h : Hyp102 G X) {φ : MulAu
   have hinj : Function.Injective (MulAut.conj φ).toMonoidHom := (MulAut.conj φ).injective
   have hcard : Nat.card (X.map (MulAut.conj φ).toMonoidHom) = Nat.card X :=
     Subgroup.card_map_of_injective hinj
-  have hcomm := commSub_map_conj X φ
-  have hfix := fixV_map_conj X φ
+  have hcomm := LocalAnalysis.UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj X φ
+  have hfix := fixV_map_conj_eq X φ
   have hφinj : Function.Injective φ.toMonoidHom := φ.injective
   refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
@@ -183,32 +133,6 @@ section Frob
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem exists_pow_sq_eq_self {d : Γ} (hodd : Odd (orderOf d)) : ∃ k : ℕ, (d ^ 2) ^ k = d := by
-  obtain ⟨m, hm⟩ := hodd
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_mul, show 2 * (m + 1) = orderOf d + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
-
-omit [Finite Γ] in
-theorem eq_one_or_of_mem_zpowers_three {x y : Γ} (hx : orderOf x = 3)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have hx3 : x ^ 3 = 1 := hx ▸ pow_orderOf_eq_one x
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  have hmod : x ^ k = x ^ (k % 3) := by
-    rw [← zpow_mod_orderOf, hx]
-    norm_num
-  rw [hmod]
-  rcases hk with h | h | h
-  · left
-    rw [h, zpow_zero]
-  · right; left
-    rw [h, zpow_one]
-  · right; right
-    rw [h, eq_inv_iff_mul_eq_one, ← zpow_add_one]
-    norm_num
-    exact_mod_cast hx3
-
 theorem mem_centralizer_of_odd_of_card_three {X : Subgroup Γ} (hX : Nat.card X = 3) {f : Γ}
     (hf : Odd (orderOf f)) (hfN : f ∈ Subgroup.normalizer (X : Set Γ)) :
     f ∈ Subgroup.centralizer (X : Set Γ) := by
@@ -223,7 +147,7 @@ theorem mem_centralizer_of_odd_of_card_three {X : Subgroup Γ} (hX : Nat.card X 
   have hfx : f * x * f⁻¹ = x := by
     have hy : f * x * f⁻¹ ∈ Subgroup.zpowers x :=
       hXz ▸ (Subgroup.mem_normalizer_iff.1 hfN x).1 hxX
-    rcases eq_one_or_of_mem_zpowers_three hx' hy with h | h | h
+    rcases eq_of_mem_zpowers_three hx' hy with h | h | h
     · exfalso
       apply hx1
       have : x = f⁻¹ * (f * x * f⁻¹) * f := by group
@@ -236,7 +160,7 @@ theorem mem_centralizer_of_odd_of_card_three {X : Subgroup Γ} (hX : Nat.card X 
           _ = f * x⁻¹ * f := by rw [h]
           _ = (f * x * f⁻¹)⁻¹ * (f * f) := by group
           _ = x * (f * f) := by rw [h, inv_inv]
-      obtain ⟨k, hk⟩ := exists_pow_sq_eq_self hf
+      obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq hf
       have hc : f * x = x * f := by
         have h2' : Commute (f ^ 2) x := by
           rw [sq]
@@ -426,11 +350,6 @@ section FrobModule
 variable [Finite W]
 
 omit [Finite W] in
-theorem card_diff_one (S : Subgroup W) : Nat.card ↥((S : Set W) \ {1}) = Nat.card S - 1 := by
-  rw [Nat.card_coe_set_eq, Set.ncard_sdiff_singleton_of_mem S.one_mem, ← Nat.card_coe_set_eq]
-  rfl
-
-omit [Finite W] in
 theorem pow_mul_apply_eq {a : MulAut W} {v : W} {k : ℕ} (h : (a ^ k) v = v) (m : ℕ) :
     (a ^ (k * m)) v = v := by
   induction m with
@@ -460,7 +379,7 @@ theorem card_commSub_frob21 (hW : ∀ w : W, w ^ 2 = 1) {F X : Subgroup (MulAut 
   have hVFinv : ∀ y ∈ F, ∀ m ∈ VF, y m ∈ VF := fun y hy m hm => commSub_stable' hy hm
   obtain ⟨hdec1, hdec2⟩ := B1.coprime_decomp hW hXodd (M := VF)
     (fun y hy m hm => hVFinv y (hXF hy) m hm)
-  have htop : fixV F ⊔ VF = ⊤ := fixV_sup_commSub_eq_top' hW hFodd
+  have htop : fixV F ⊔ VF = ⊤ := EmptyFaithfulMultiple.L15412.fixV_sup_commSub_eq_top hW hFodd
   have hceq : commSub VF X = commSub ⊤ X := by
     refine le_antisymm (commSub_mono le_top le_rfl) ?_
     refine (Subgroup.closure_le _).2 ?_
@@ -513,7 +432,7 @@ theorem card_commSub_frob21 (hW : ∀ w : W, w ^ 2 = 1) {F X : Subgroup (MulAut 
       have hsup := sup_eq_of_frob21 hF hXF hXcF hX hXc3 hne.symm
       have hwX : w ∈ fixV X := hwC.2
       have hwXc : w ∈ fixV (X.map (MulAut.conj (b⁻¹ * a)).toMonoidHom) := by
-        rw [fixV_map_conj]
+        rw [fixV_map_conj_eq]
         exact ⟨v, hvC.2, hc⟩
       have hwF : w ∈ fixV F := by
         have hle : X ⊔ X.map (MulAut.conj (b⁻¹ * a)).toMonoidHom ≤
@@ -528,10 +447,10 @@ theorem card_commSub_frob21 (hW : ∀ w : W, w ^ 2 = 1) {F X : Subgroup (MulAut 
         have := hle hf
         rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
       have hw0 : w ∈ fixV F ⊓ VF := ⟨hwF, hwC.1⟩
-      rw [fixV_inf_commSub_eq_bot' hW hFodd] at hw0
+      rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hFodd] at hw0
       exact hw1 hw0
   have hcard := Nat.card_le_card_of_injective Φ hΦ
-  rw [Nat.card_prod, card_diff_one, card_diff_one, hP, hcardVF] at hcard
+  rw [Nat.card_prod, card_diff_one', card_diff_one', hP, hcardVF] at hcard
   have hC1 : 1 ≤ Nat.card C := Nat.card_pos
   have hC2 : Nat.card C ≤ 2 := by omega
   obtain ⟨k, hk⟩ : ∃ k, Nat.card C = 2 ^ k := ⟨rk C, card_eq_two_pow hW C⟩
@@ -572,7 +491,7 @@ theorem card_commSub_frob21 (hW : ∀ w : W, w ^ 2 = 1) {F X : Subgroup (MulAut 
       let g : Fin 4 → ↥((VF : Set W) \ {1}) := fun i => ⟨(a ^ (i : ℕ)) v, hmem i⟩
       have : Fintype ↥((VF : Set W) \ {1}) := Fintype.ofFinite _
       have hlt : Fintype.card ↥((VF : Set W) \ {1}) < Fintype.card (Fin 4) := by
-        rw [← Nat.card_eq_fintype_card, card_diff_one, hVF4, Fintype.card_fin]
+        rw [← Nat.card_eq_fintype_card, card_diff_one', hVF4, Fintype.card_fin]
         norm_num
       obtain ⟨i, j, hij, hgij⟩ := Fintype.exists_ne_map_eq_of_card_lt g hlt
       have hgij' : (a ^ (i : ℕ)) v = (a ^ (j : ℕ)) v := congrArg Subtype.val hgij

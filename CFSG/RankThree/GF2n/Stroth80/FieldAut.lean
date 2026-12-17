@@ -3,27 +3,12 @@ module
 public import Mathlib.Algebra.Algebra.ZMod
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
 namespace CFSG.RankThree.GF2n.Stroth80
-
-theorem isCyclic_ringEquiv (K : Type) [Field K] [Finite K] : IsCyclic (K ≃+* K) := by
-  classical
-  have : Fact (ringChar K).Prime := ⟨CharP.char_is_prime K _⟩
-  let : Algebra (ZMod (ringChar K)) K := ZMod.algebra K (ringChar K)
-  have hfin : Finite (ZMod (ringChar K)) := inferInstance
-  let f : (K ≃ₐ[ZMod (ringChar K)] K) →* (K ≃+* K) :=
-    { toFun := fun e => e.toRingEquiv
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have hsurj : Function.Surjective f := by
-    intro σ
-    refine ⟨AlgEquiv.ofRingEquiv (f := σ) (fun x => ?_), rfl⟩
-    have := RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod (ringChar K)) K))
-      (algebraMap (ZMod (ringChar K)) K)
-    exact congrArg (fun φ => φ x) this
-  exact isCyclic_of_surjective f hsurj
 
 theorem ringEquiv_eq_of_sq_eq_one {K : Type} [Field K] [Finite K] (σ τ : K ≃+* K)
     (hσ : σ * σ = 1) (hτ : τ * τ = 1) (hσ1 : σ ≠ 1) (hτ1 : τ ≠ 1) : σ = τ := by

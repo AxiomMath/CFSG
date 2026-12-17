@@ -37,10 +37,6 @@ theorem isoB_comm2 (iso : (RankTwoAmalgam.ofSubgroups P1 P2).Iso (RankTwoAmalgam
 
 end Iso
 
-theorem conj_injective :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := fun _ _ h =>
-  toG0_injective (Gv_injective h)
-
 @[expose] noncomputable def isoConj :
     (RankTwoAmalgam.ofSubgroups P1 P2).Iso u42Setting.α :=
   Am.isoTrans (Am.ofSubgroupsMapInj (MulAut.conj : Y →* MulAut Y) conj_injective P1 P2)

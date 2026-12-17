@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6LinFin
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T6
 
 open CFSG.Open CFSG.ClassicalInvolution
 open scoped MatrixGroups commutatorElement
-
-theorem map_commutator_of_surjective {H S : Type*} [Group H] [Group S] (φ : H →* S)
-    (hφ : Function.Surjective φ) : (commutator H).map φ = commutator S := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective φ hφ]
-
-theorem exists_pow_two_pow_eq_one_of_isPGroup_zpowers {H : Type*} [Group H] {g : H}
-    (hg : IsPGroup 2 (Subgroup.zpowers g)) : ∃ n : ℕ, g ^ 2 ^ n = 1 := by
-  obtain ⟨n, hn⟩ := hg ⟨g, Subgroup.mem_zpowers g⟩
-  exact ⟨n, congrArg Subtype.val hn⟩
 
 theorem mem_of_map_of_oddKernel {H Q : Type*} [Group H] [Group Q] (φ : H →* Q)
     (N : Subgroup H) [N.Normal] (hker : Odd (Nat.card φ.ker)) {g : H}
@@ -47,7 +39,7 @@ theorem mem_commutator_of_two_element_of_oddKernel {H : Type*} [Group H]
     (φ : H →* SL(2, ZMod 3)) (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) {g : H}
     (hg : ∃ n : ℕ, g ^ 2 ^ n = 1) : g ∈ commutator H := by
   refine mem_of_map_of_oddKernel φ (commutator H) hker hg ?_
-  rw [map_commutator_of_surjective φ hφ]
+  rw [map_commutator_top φ hφ]
   obtain ⟨n, hn⟩ := hg
   exact sl2Three_mem_commutator_of_two_element ⟨n, by rw [← map_pow, hn, map_one]⟩
 
@@ -55,7 +47,7 @@ theorem mem_commutator_of_isPGroup_two_of_oddKernel {H : Type*} [Group H]
     (φ : H →* SL(2, ZMod 3)) (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) {g : H}
     (hg : IsPGroup 2 (Subgroup.zpowers g)) : g ∈ commutator H :=
   mem_commutator_of_two_element_of_oddKernel φ hφ hker
-    (exists_pow_two_pow_eq_one_of_isPGroup_zpowers hg)
+    (exists_pow_eq_one_of_isPGroup_zpowers hg)
 
 section Equiv
 
@@ -75,20 +67,20 @@ theorem normal_cases_of_equiv_sl2Three (e : P ≃* SL(2, ZMod 3)) (N : Subgroup 
     simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
     exact (mem_center_iff_of_equiv_sl2 e x).symm
   · right; right; left
-    rw [← hback, h, ← map_commutator_of_surjective e.toMonoidHom e.surjective,
+    rw [← hback, h, ← map_commutator_top e.toMonoidHom e.surjective,
       Subgroup.comap_map_eq_self_of_injective e.injective]
   · right; right; right
     rw [← hback, h, Subgroup.comap_top]
 
 theorem natCard_commutator_of_equiv_sl2Three (e : P ≃* SL(2, ZMod 3)) :
     Nat.card (commutator P) = 8 := by
-  rw [← sl2Three_card_commutator, ← map_commutator_of_surjective e.toMonoidHom e.surjective,
+  rw [← sl2Three_card_commutator, ← map_commutator_top e.toMonoidHom e.surjective,
     Subgroup.card_map_of_injective e.injective]
 
 theorem derived₂_eq_center_of_equiv_sl2Three (e : P ≃* SL(2, ZMod 3)) :
     ⁅commutator P, commutator P⁆ = Subgroup.center P := by
   apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [Subgroup.map_commutator, map_commutator_of_surjective e.toMonoidHom e.surjective,
+  rw [Subgroup.map_commutator, map_commutator_top e.toMonoidHom e.surjective,
     sl2Three_derived₂_eq_center]
   exact (Subgroup.map_center_eq e).symm
 
@@ -97,10 +89,6 @@ theorem commutator_ne_top_of_equiv_sl2Three (e : P ≃* SL(2, ZMod 3)) : commuta
   have := natCard_commutator_of_equiv_sl2Three e
   rw [h, Subgroup.card_top, Nat.card_congr e.toEquiv, natCard_sl2Three] at this
   omega
-
-theorem isSolvable_of_equiv_sl2Three (e : P ≃* SL(2, ZMod 3)) : Group.IsSolvable P := by
-  have := sl2Three_isSolvable
-  exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 end Equiv
 
@@ -269,7 +257,7 @@ theorem mem_commutator_of_isPGroup_two_of_oddKernel_of_card_three (hF : Nat.card
     (hker : Odd (Nat.card φ.ker)) {g : H} (hg : IsPGroup 2 (Subgroup.zpowers g)) :
     g ∈ commutator H :=
   mem_commutator_of_two_element_of_oddKernel_of_card_three hF φ hφ hker
-    (exists_pow_two_pow_eq_one_of_isPGroup_zpowers hg)
+    (exists_pow_eq_one_of_isPGroup_zpowers hg)
 
 theorem classicalInvolutionOddCore_map_eq_bot_of_card_three (hF : Nat.card F = 3)
     {K G : Type*} [Group K] [Group G] [Finite G] (ψ : K →* G) {R : Subgroup K}

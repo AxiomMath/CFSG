@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OuterLinearField
 public import CFSG.LieType.SeitzGeneration.ClassicalOuterLeaves
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -110,7 +114,7 @@ theorem outdiag_dvd [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
   obtain ⟨c, hc⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn _).mp h1
   have hup : (GeneralLinearGroup.det A) ^ p = c ^ n := by
     have h2 := congrArg GeneralLinearGroup.det hc
-    rw [CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units, map_pow] at h2
+    rw [ggK1Al_det_scalar_units, map_pow] at h2
     exact h2.symm
   have hnotpow : ∀ v : Fˣ, v ^ n ≠ GeneralLinearGroup.det A := by
     intro v hv
@@ -118,13 +122,13 @@ theorem outdiag_dvd [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime)
     set A' : GL (Fin n) F := GeneralLinearGroup.scalar (Fin n) v⁻¹ * A with hA'
     have hdet : (A' : Matrix (Fin n) (Fin n) F).det = 1 := by
       have h3 : GeneralLinearGroup.det A' = 1 := by
-        rw [hA', map_mul, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units, inv_pow, hv,
+        rw [hA', map_mul, ggK1Al_det_scalar_units, inv_pow, hv,
           inv_mul_cancel]
       have h4 := congrArg (fun u : Fˣ => (u : F)) h3
       simpa [GeneralLinearGroup.val_det_apply] using h4
     let X : SpecialLinearGroup (Fin n) F := ⟨A', hdet⟩
     refine ⟨proj n F X, ?_⟩
-    rw [← conjAut_toGL]
+    rw [← LocalAnalysis.RankFourTheoremC.l212in_conjAut_toGL]
     have hX : SpecialLinearGroup.toGL X = A' := Units.ext rfl
     rw [hX, hA', map_mul, conjAut_scalar, one_mul]
   constructor
@@ -177,7 +181,7 @@ variable {n : ℕ} {F : Type} [Field F]
 
 theorem mul_scalarGL_comm (c : Fˣ) (g : GL (Fin n) F) :
     g * GeneralLinearGroup.scalar (Fin n) c = GeneralLinearGroup.scalar (Fin n) c * g :=
-  (commute_scalarGL c g).symm.eq
+  (scalar_commute_n c g).symm.eq
 
 theorem exists_scalarGL_comm [Finite F] (hn : 3 ≤ n) {p : ℕ}
     {E : Subgroup (MulAut (projectiveSL n F))} (hE : IsElemAbelian p E) {A B : GL (Fin n) F}
@@ -272,11 +276,11 @@ theorem exists_pth_root_element [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prim
   have hup : (GeneralLinearGroup.scalar (Fin n) u) ^ p = 1 :=
     qcomm_pow_eq_one (A := X ^ i) (B := Y ^ j) (mul_scalarGL_comm u) (mul_scalarGL_comm _) hu hXip
   have hz : (X ^ i * Y ^ j) ^ p = GeneralLinearGroup.scalar (Fin n) (l ^ p) := by
-    rw [mul_pow_prime_eq hp hp2 (fun g => commute_scalarGL u g) hu hup, hXip, hYjp,
+    rw [mul_pow_prime_eq hp hp2 (fun g => scalar_commute_n u g) hu hup, hXip, hYjp,
       ← map_mul, ← hl]
   refine ⟨i, j, GeneralLinearGroup.scalar (Fin n) l⁻¹ * (X ^ i * Y ^ j), hij, ?_, ?_⟩
   · rw [map_mul, conjAut_scalar, one_mul, map_mul, map_pow, map_pow]
-  · rw [(commute_scalarGL l⁻¹ (X ^ i * Y ^ j)).mul_pow, hz, ← map_pow, ← map_mul, inv_pow,
+  · rw [(scalar_commute_n l⁻¹ (X ^ i * Y ^ j)).mul_pow, hz, ← map_pow, ← map_mul, inv_pow,
       inv_mul_cancel, map_one]
 
 end Root
@@ -339,7 +343,7 @@ theorem inv_mulVec_mem_of_pow_scalar {A : GL (Fin n) F} {p : ℕ} (hp : 0 < p) {
         = GeneralLinearGroup.scalar (Fin n) c⁻¹ * (A * A ^ (p - 1)) := by
           rw [← mul_assoc, mul_scalarGL_comm c⁻¹ A, mul_assoc]
       _ = 1 := by rw [hAp', ← map_mul, inv_mul_cancel, map_one]
-  rw [hinv, Units.val_mul, ← Matrix.mulVec_mulVec, scalarGL_coe_eq_smul, Matrix.smul_mulVec,
+  rw [hinv, Units.val_mul, ← Matrix.mulVec_mulVec, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec,
     Matrix.one_mulVec]
   exact W.smul_mem _ (hpow _ w hw)
 
@@ -380,7 +384,7 @@ theorem outdiag_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp
   have hz₀pM : (z₀ : Matrix (Fin n) (Fin n) F) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hz₀p, Units.val_one]
   obtain ⟨ξ, v, -, hv0, hzv⟩ := exists_eigenvector_of_pow_eq_one hp.pos
-    (exists_primitiveRoot_of_dvd_card_sub_one hp hpq) hn0 hz₀pM
+    (RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp hpq) hn0 hz₀pM
   have hz₀ns : ∀ a : F, (z₀ : Matrix (Fin n) (Fin n) F) ≠ a • 1 := by
     intro a ha
     obtain ⟨u, hu⟩ := exists_scalarGL_of_gl_coe_eq_smul hn0 ha
@@ -392,7 +396,7 @@ theorem outdiag_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp
     let W : Submodule F (Fin n → F) :=
       LinearMap.ker (Matrix.toLin' ((z₀ : Matrix (Fin n) (Fin n) F) - ξ • 1))
     have hW : ∀ w, w ∈ W ↔ (z₀ : Matrix (Fin n) (Fin n) F) *ᵥ w = ξ • w := fun w => by
-      simp [W, LinearMap.mem_ker, Matrix.toLin'_apply, sub_eq_zero]
+      simp [W, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
     have hWs : LiftStable E W := by
       intro A hA w hw
       rw [hW] at hw ⊢
@@ -448,7 +452,7 @@ theorem outdiag_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp
         Matrix (Fin n) (Fin n) F) * (z₀ : Matrix (Fin n) (Fin n) F)) := by
       have h3 := congrArg (fun g : GL (Fin n) F => (g : Matrix (Fin n) (Fin n) F)) h1
       simp only [Units.val_mul] at h3
-      rw [← map_pow, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul] at h3
+      rw [← map_pow, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul] at h3
       exact h3
     rw [Matrix.mulVec_mulVec, h2, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec, hzv,
       Matrix.mulVec_smul, smul_smul]
@@ -483,15 +487,15 @@ theorem outdiag_dichotomy [Finite F] (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hp
       by_cases hk : (k : ℕ) + 1 < p
       · exact Submodule.subset_span ⟨⟨(k : ℕ) + 1, hk⟩, rfl⟩
       · have hkp : (k : ℕ) + 1 = p := by omega
-        rw [hkp, hc', scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+        rw [hkp, hc', LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
         exact W.smul_mem _ hvW
     exact fun w hw => hle hw
   have hKs : ∀ c : Fˣ, GeneralLinearGroup.scalar (Fin n) c ∈ stabSubGL W := by
     intro c
     refine ⟨fun w hw => ?_, fun w hw => ?_⟩
-    · rw [scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · rw [LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
       exact W.smul_mem _ hw
-    · rw [← map_inv, scalarGL_coe_eq_smul, Matrix.smul_mulVec, Matrix.one_mulVec]
+    · rw [← map_inv, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mulVec, Matrix.one_mulVec]
       exact W.smul_mem _ hw
   have hz₀S : z₀ ∈ stabSubGL W :=
     ⟨hz₀W, inv_mulVec_mem_of_pow_scalar hp.pos (c := 1) (by rw [hz₀p, map_one]) hz₀W⟩
@@ -594,21 +598,6 @@ theorem planeGen_outer_matrix (hR : OutdiagReduciblePlanes)
   · exact planeGen_of_outdiag hR hH hn hp hp2 hpK hex ⟨hE, hc, hD, hout⟩
   · exact planeGen_of_field_outer hℓ hf hn hK hp hp2 hpℓ hE hc hD
 
-theorem primePower_card_four_aux {q : TauCeti.PrimePower} (h : q.card = 4) :
-    q.p = 2 ∧ q.exponent = 2 := by
-  have hp2 : q.p = 2 := by
-    have h1 : q.p ∣ q.p ^ q.exponent := dvd_pow_self q.p q.exponent_pos.ne'
-    rw [← TauCeti.PrimePower.card_def, h] at h1
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1
-      (q.prime_p.dvd_of_dvd_pow (show q.p ∣ 2 ^ 2 by simpa using h1))
-  refine ⟨hp2, ?_⟩
-  have h2 : 2 ^ q.exponent = 2 ^ 2 := by
-    have h3 := h
-    rw [TauCeti.PrimePower.card_def, hp2] at h3
-    rw [h3]
-    norm_num
-  exact Nat.pow_right_injective (le_refl 2) h2
-
 
 theorem seitzOuterLinearWide_of_outdiag (hR : OutdiagReduciblePlanes)
     (hH : OutdiagHeisenbergPlanes) : SeitzOuterLinearWide := by
@@ -631,8 +620,8 @@ theorem seitzOuterLinearWide_of_outdiag (hR : OutdiagReduciblePlanes)
   have hq4 : q.card = 4 := by
     rw [TauCeti.PrimePower.card_def, ← hKcard]
     exact h4
-  exact hex (Or.inl ⟨rfl, Or.inr (Or.inl ⟨q, (primePower_card_four_aux hq4).1,
-    (primePower_card_four_aux hq4).2, rfl⟩)⟩)
+  exact hex (Or.inl ⟨rfl, Or.inr (Or.inl ⟨q, (primePower_card_four hq4).1,
+    (primePower_card_four hq4).2, rfl⟩)⟩)
 
 end Assembly
 

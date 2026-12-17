@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4NoPSpUInner
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherConjDescent
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -26,7 +28,7 @@ theorem card_eqLocus_le (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
       (MonoidHom.id _)) ≤ Nat.card (ψ.eqLocus (MonoidHom.id _)) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set θ : unitarySU p f K 4 →* StatedProj (StatedSU 4 (p ^ f) K) :=
     QuotientGroup.mk' (scal p f K) with hθdef
   obtain ⟨Fx, hFx⟩ : ∃ Fx : Subgroup (StatedProj (StatedSU 4 (p ^ f) K)),
@@ -194,11 +196,6 @@ theorem symm_or_alt_of_graph (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4
   · exact Or.inl h4
   · exact Or.inr h4
 
-theorem bar_mulVec (M : Matrix (Fin 4) (Fin 4) K) (v : Fin 4 → K) :
-    (fun i => h.bar ((M *ᵥ v) i)) = M.map h.bar *ᵥ fun i => h.bar (v i) := by
-  funext i
-  simp [Matrix.mulVec, dotProduct, map_sum, map_mul]
-
 theorem card_eqLocus_le_commutingUnitary {A : GL (Fin 4) K}
     (ψ : unitarySU p f K 4 →* unitarySU p f K 4)
     (hψv : ∀ g, ((ψ g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) =
@@ -209,7 +206,7 @@ theorem card_eqLocus_le_commutingUnitary {A : GL (Fin 4) K}
         (antiunitaryMap h (A : Matrix (Fin 4) (Fin 4) K))) := by
   classical
   have : Finite K := h.finite
-  have : Finite (LinearMap.GeneralLinearGroup K (Fin 4 → K)) := finite_generalLinearGroup'
+  have : Finite (LinearMap.GeneralLinearGroup K (Fin 4 → K)) := finite_GL
   have hAi : (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) * (A : Matrix (Fin 4) (Fin 4) K) = 1 := by
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   let ι : ψ.eqLocus (MonoidHom.id _) →
@@ -274,7 +271,7 @@ theorem false_of_graph_symm (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4)
     (hcard : 2 * Nat.card M = (p ^ f) ^ 4 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) : False := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set τ₀ := antiunitaryMap h (A : Matrix (Fin 4) (Fin 4) K) with hτ₀
   have hμ : ∀ v, τ₀ (τ₀ v) = ((1 : Kˣ) : K) • v := fun v => by
     rw [Units.val_one]
@@ -288,16 +285,16 @@ theorem false_of_graph_symm (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4)
   obtain ⟨B, -, hBs, hBnd, Φ, -⟩ := hsymm rfl
   have : Module.Finite h.fixedField (conjFixed h (((1 : Kˣ) : K) • τ₀)) := finite_conjFixed
   set Q := LinearMap.BilinMap.toQuadraticMap B with hQ
-  have hle : LinearMap.BilinForm.isometryGroup B ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
+  have hle : LinearMap.isometryGroup B ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
     intro e he
     rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
     intro x
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff] at he
+    rw [LinearMap.mem_isometryGroup_iff] at he
     rw [hQ, LinearMap.BilinMap.toQuadraticMap_apply, LinearMap.BilinMap.toQuadraticMap_apply, he]
   have hc1 := card_eqLocus_le h hp2 hq ψ hψ
   have hc2 := card_eqLocus_le_commutingUnitary h ψ hψv
   have hc3 : Nat.card (commutingUnitary (stdHermForm h 4) τ₀) =
-      Nat.card (LinearMap.BilinForm.isometryGroup B) := Nat.card_congr Φ.toEquiv
+      Nat.card (LinearMap.isometryGroup B) := Nat.card_congr Φ.toEquiv
   have : Finite (conjFixed h (((1 : Kˣ) : K) • τ₀)) := Module.finite_of_finite h.fixedField
   have : Finite (conjFixed h (((1 : Kˣ) : K) • τ₀) ≃ₗ[h.fixedField]
       conjFixed h (((1 : Kˣ) : K) • τ₀)) :=

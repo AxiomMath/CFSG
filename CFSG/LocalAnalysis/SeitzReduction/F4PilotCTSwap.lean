@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapTwist
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,11 +66,11 @@ theorem pieceCore_zero_three_le_sup (hX' : SwapNeighbourIso e t .X') (hq : 4 ≤
     have h3' : hX'.snd zero_three_subset_X' ⟨z₃, hz₃'⟩ = hX'.snd three_subset_X' ⟨z₃, hz₃⟩ :=
       hX'.snd_eq_of_coe_eq _ _ _ _ rfl
     rw [hzeq, map_mul, map_mul, h0, h3, h0', h3']
-    exact ⟨mul_mem (mem_sup_left (hX'.range_fst_le_pieceCore hq zero_subset_X' (by decide)
-        ⟨_, rfl⟩)) (mem_sup_right (hX'.range_fst_le_pieceCore hq three_subset_X' (by decide)
+    exact ⟨mul_mem (Subgroup.mem_sup_left (hX'.range_fst_le_pieceCore hq zero_subset_X' (by decide)
+        ⟨_, rfl⟩)) (Subgroup.mem_sup_right (hX'.range_fst_le_pieceCore hq three_subset_X' (by decide)
         ⟨_, rfl⟩)),
-      mul_mem (mem_sup_left (hX'.range_snd_le_pieceCore hq zero_subset_X' (by decide)
-        ⟨_, rfl⟩)) (mem_sup_right (hX'.range_snd_le_pieceCore hq three_subset_X' (by decide)
+      mul_mem (Subgroup.mem_sup_left (hX'.range_snd_le_pieceCore hq zero_subset_X' (by decide)
+        ⟨_, rfl⟩)) (Subgroup.mem_sup_right (hX'.range_snd_le_pieceCore hq three_subset_X' (by decide)
         ⟨_, rfl⟩))⟩
   exact mul_mem (hsplit a).1 (hsplit b).2
 
@@ -365,7 +366,7 @@ theorem exists_injective_swapRow (hX : SwapNeighbourIso e t .X) (hY : SwapNeighb
     have hu0 : (u : adjointGroup .F4 K) ∈
         CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {0} := by
       rw [CFSG.LieType.CurtisTits.levi_singleton]
-      exact mem_sup_left u.2
+      exact Subgroup.mem_sup_left u.2
     refine ⟨⟨{0}, hcard 0⟩, ⟨u, hu0⟩, fun h => hu ?_⟩
     have h1 : swapFamily hX hY' hcomm ⟨{0}, hcard 0⟩ ⟨u, hu0⟩ = 1 := congrArg Subtype.val h
     rw [swapFamily_singleton_zero] at h1

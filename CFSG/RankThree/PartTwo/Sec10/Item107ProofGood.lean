@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec10.Item107ProofBad
 public import CFSG.RankThree.PartTwo.Sec10.Item107ProofJordan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -15,14 +19,6 @@ namespace Item107Proof
 section General
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {Q : Subgroup G} {y : G}
-    (h : ∀ q ∈ Q, y * q * y⁻¹ ∈ Q) : y ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨q, hq, rfl⟩
-    exact h q hq
-  · rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
 
 theorem exists_transvSubgroup (c : G) (E : Subgroup G) :
     ∃ T : Subgroup G, ∀ m, m ∈ T ↔ (∀ e ∈ E, m * e * m⁻¹ = e) ∧ m * c * m⁻¹ * c⁻¹ ∈ E := by
@@ -55,7 +51,7 @@ theorem mem_normalizer_transv [Finite G] {c : G} {E T : Subgroup G}
     (hT : ∀ m, m ∈ T ↔ (∀ e ∈ E, m * e * m⁻¹ = e) ∧ m * c * m⁻¹ * c⁻¹ ∈ E) {y : G}
     (hyc : y * c = c * y) (hyN : y ∈ Subgroup.normalizer (E : Set G)) :
     y ∈ Subgroup.normalizer (T : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro m hm
   obtain ⟨hmE, hmc⟩ := (hT m).mp hm
   rw [hT]
@@ -91,7 +87,7 @@ theorem normalizer_le_normalizer_centralizer [Finite G] {D : Subgroup G} :
     Subgroup.normalizer (D : Set G) ≤
       Subgroup.normalizer ((Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
   intro m hm
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
@@ -117,7 +113,7 @@ theorem mul_inv_mul_mul_inv_eq {M : Type*} [CommGroup M] (p q x : M) (hq : q ^ 3
 theorem transv_le_normalizer_E [Finite G] {c : G} {E T : Subgroup G}
     (hT : ∀ m, m ∈ T ↔ (∀ e ∈ E, m * e * m⁻¹ = e) ∧ m * c * m⁻¹ * c⁻¹ ∈ E) :
     T ≤ Subgroup.normalizer (E : Set G) := fun m hm =>
-  mem_normalizer_of_conj_mem fun e he => by rw [((hT m).mp hm).1 e he]; exact he
+  mem_normalizer_of_forall fun e he => by rw [((hT m).mp hm).1 e he]; exact he
 
 theorem exists_isSylowOf_normalized [Finite G] {T : Subgroup G} {a : G}
     (haT : a ∈ Subgroup.normalizer (T : Set G)) (ha3 : a ^ 3 = 1) :
@@ -137,7 +133,7 @@ theorem exists_isSylowOf_normalized [Finite G] {T : Subgroup G} {a : G}
     ⟨⟨a, Subgroup.mem_sup_right (Subgroup.mem_zpowers a)⟩,
       hP (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_zpowers a)), rfl⟩
   refine ⟨(P : Subgroup K).map K.subtype ⊓ T, hPsyl.inf_of_le_normalizer le_sup_left hKN, ?_⟩
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro q hq
   exact ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ haP hq.1) (Subgroup.inv_mem _ haP),
     (Subgroup.mem_normalizer_iff.mp haT q).mp hq.2⟩
@@ -148,7 +144,7 @@ theorem irreducible_conj [Finite G] {E : Subgroup G} (hE : Nat.card E = 27) {x :
     (hV : ∀ t ∈ V, (E.normalizerMonoidHom ⟨x, hxN⟩).toMonoidHom t ∈ V) : V = ⊥ ∨ V = ⊤ := by
   set V' := V.map E.subtype with hV'
   have hV'E : V' ≤ E := Subgroup.map_subtype_le V
-  have hxV' : x ∈ Subgroup.normalizer (V' : Set G) := mem_normalizer_of_conj_mem (by
+  have hxV' : x ∈ Subgroup.normalizer (V' : Set G) := mem_normalizer_of_forall (by
     rintro _ ⟨t, ht, rfl⟩
     exact ⟨_, hV t ht, rfl⟩)
   rcases eq_bot_or_eq_of_le_normalizer hE hx13 hxfix hV'E hxV' with h1 | h1
@@ -174,7 +170,7 @@ theorem transv_le_normalizer_D (h : Sec10Std G A c L a R) {T : Subgroup G}
     (hT : ∀ m, m ∈ T ↔ (∀ e ∈ R ⊓ L, m * e * m⁻¹ = e) ∧ m * c * m⁻¹ * c⁻¹ ∈ R ⊓ L) :
     T ≤ Subgroup.normalizer ((sec10D c R L : Subgroup G) : Set G) := by
   intro m hm
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro u hu
   obtain ⟨hmE, hmc⟩ := (hT m).mp hm
   obtain ⟨k, e, he, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers
@@ -242,7 +238,7 @@ theorem psi_surjective (h : Sec10Std G A c L a R) {T : Subgroup G}
 theorem R_le_normalizer_inf (h45 : Sec4.Item4_5) (h : Sec10Std G A c L a R) :
     R ≤ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) := by
   intro r hr
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro u hu
   exact ⟨R.mul_mem (R.mul_mem hr hu.1) (R.inv_mem hr),
     (Subgroup.mem_normalizer_iff.mp (h.R_le_normalizer h45 hr) u).mp hu.2⟩
@@ -322,7 +318,7 @@ theorem isSylowOf_D (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10Std G A c
       have := (Subgroup.centralizer (D : Set G)).mul_mem hrC
         ((Subgroup.centralizer (D : Set G)).inv_mem (hDC hy))
       simpa using this
-    rcases zpow_cases_of_pow_three (h.pow_three h.a_mem) k with hk | hk | hk <;>
+    rcases Sec15.Sylow155R3.zpow_cases_of_pow_three (h.pow_three h.a_mem) k with hk | hk | hk <;>
       rw [hk] at hakC
     · rw [hk, one_mul]
       exact hy
@@ -335,7 +331,7 @@ theorem isSylowOf_D (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h : Sec10Std G A c
       exact (hae₁ (hnot a h1)).elim
   have hCH : Subgroup.centralizer (D : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun y hy =>
-    mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [← (Subgroup.mem_centralizer_iff.mp hy) c h.c_mem_D, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c)
   have hRN : R ≤ Subgroup.normalizer
@@ -411,7 +407,7 @@ theorem exists_wreath_fix (h97 : Sec9.Item97) (h : Sec10Std G A c L a R) {δ : G
           _ = y := by group
     rw [← Subgroup.card_map_of_injective E.subtype_injective, hker, Nat.card_zpowers, hd3]
   have hrange : Nat.card f.range = 9 := by
-    have h1 := KFacts.card_eq_card_ker_mul_card_range f
+    have h1 := orth_card_eq_ker_mul_range f
     rw [h.card_inf, hkerc] at h1
     omega
   set f2 := f.comp f with hf2
@@ -425,7 +421,7 @@ theorem exists_wreath_fix (h97 : Sec9.Item97) (h : Sec10Std G A c L a R) {δ : G
     rw [h2, hrange, hkerc] at h1
     omega
   have hker2 : Nat.card f2.ker ≤ 9 := by
-    have h1 := KFacts.card_eq_card_ker_mul_card_range f2
+    have h1 := orth_card_eq_ker_mul_range f2
     rw [h.card_inf] at h1
     by_contra hc
     push Not at hc
@@ -561,21 +557,21 @@ theorem exists_transvection_ad (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
         exact ⟨⟨u, hDQ hu⟩, (hψQ1 _).mpr hu, rfl⟩
     rw [← Subgroup.card_map_of_injective Q.subtype_injective, h1, h.card_D]
   have hQcard : Nat.card Q = 81 * 27 := by
-    rw [KFacts.card_eq_card_ker_mul_card_range ψQ, hkerQ,
+    rw [orth_card_eq_ker_mul_range ψQ, hkerQ,
       MonoidHom.range_eq_top_of_surjective _ hψQsurj, Subgroup.card_top, h.card_inf]
   obtain ⟨x, hxL, hxN, hxo, hxfix⟩ := exists_orderOf_thirteen h
   have hx13 : x ^ 13 = 1 := by rw [← hxo]; exact pow_orderOf_eq_one x
   have hxc : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer_c hxL)
   have hxT : x ∈ Subgroup.normalizer (T : Set G) := mem_normalizer_transv hT hxc hxN
   have hxQ' : IsSylowOf 3 (Q.map (MulAut.conj x).toMonoidHom) T := by
-    have h1 := IsSylowOf.map_conj hQsyl x
+    have h1 := GH74.Generic.isSylowOf_map_conj_aux hQsyl x
     have h2 : T.map (MulAut.conj x).toMonoidHom = T :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp hxT
     rwa [h2] at h1
   obtain ⟨k, hkT, hk⟩ := IsSylowOf.exists_mem_conj hQsyl hxQ'
   set y := k⁻¹ * x with hy
   have hyQ : y ∈ Subgroup.normalizer (Q : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro q hq
     have h1 : x * q * x⁻¹ ∈ Q.map (MulAut.conj x).toMonoidHom := ⟨q, hq, rfl⟩
     have h3 : y * q * y⁻¹ = k⁻¹ * (x * q * x⁻¹) * k := by rw [hy]; group
@@ -678,7 +674,7 @@ theorem exists_transvection_ad (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
   have hψu1 : ((ψQ u : E) : G) ≠ 1 := fun h1 => hu1 (Subtype.ext h1)
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hψu
   have hdc : d * c = c * d := h.commute_c_of_mem_inf hdE
-  rcases zpow_cases_of_pow_three (by rw [← hd3]; exact pow_orderOf_eq_one d) j with
+  rcases Sec15.Sylow155R3.zpow_cases_of_pow_three (by rw [← hd3]; exact pow_orderOf_eq_one d) j with
     hj' | hj' | hj' <;> rw [hj'] at hj
   · exact (hψu1 hj.symm).elim
   · refine ⟨v₀, hv₀a, hv₀E d hdE, ?_⟩

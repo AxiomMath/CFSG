@@ -124,7 +124,7 @@ theorem sq_unpack {p : ℕ} (hp : canonK 24 5 (mask 5) (24 * 5) p = true) :
   have hsz : szOK 24 5 = true := by decide +kernel
   have hid : canonK 24 5 (mask 5) (24 * 5) (pidn 24 5) = true := by decide +kernel
   rw [amul_unpack hp hp, ← idArr_eq, idA_eq hsz, Nat.beq_eq]
-  exact ⟨CFSG.KS.PEnum.unpack_inj (canonK_pcomp hp hp) hid, fun e => by rw [e]⟩
+  exact ⟨L34KSnd.unpack_inj' (canonK_pcomp hp hp) hid, fun e => by rw [e]⟩
 
 theorem sqTerm_eq {p d : ℕ} (hp : canonK 24 5 (mask 5) (24 * 5) p = true)
     (ha : PermArr (unpack 24 5 p) = true) (hd : d < 2 ^ 24) :

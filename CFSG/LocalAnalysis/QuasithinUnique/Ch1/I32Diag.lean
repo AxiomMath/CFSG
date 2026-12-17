@@ -156,10 +156,10 @@ theorem commutator_le_range (σ : Y ≃* Y) (hσ : ∀ y, σ (σ y) = y) (K : Su
   obtain ⟨a, ha, z, hz, rfl⟩ := exists_decomp σ hσ K hcomm hxA (hC x hxC)
   obtain ⟨a', ha', z', hz', rfl⟩ := exists_decomp σ hσ K hcomm hyA (hC y hyC)
   have hpA : a * σ a ∈ K ⊔ K.map σ.toMonoidHom :=
-    mul_mem (mem_sup_left ha) (mem_sup_right ⟨a, ha, rfl⟩)
+    mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right ⟨a, ha, rfl⟩)
   have hqA : a' * σ a' ∈ K ⊔ K.map σ.toMonoidHom :=
-    mul_mem (mem_sup_left ha') (mem_sup_right ⟨a', ha', rfl⟩)
-  have hz'A : z' ∈ K ⊔ K.map σ.toMonoidHom := mem_sup_left hz'.1
+    mul_mem (Subgroup.mem_sup_left ha') (Subgroup.mem_sup_right ⟨a', ha', rfl⟩)
+  have hz'A : z' ∈ K ⊔ K.map σ.toMonoidHom := Subgroup.mem_sup_left hz'.1
   rw [commutatorElement_mul_mul_of_commute
     (commute_of_mem_inf σ K hcomm hz hqA) ((commute_of_mem_inf σ K hcomm hz' hpA).symm)
     (commute_of_mem_inf σ K hcomm hz hz'A)]

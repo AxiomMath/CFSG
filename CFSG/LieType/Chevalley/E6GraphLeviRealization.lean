@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.E6GraphLeviIntertwine
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -16,11 +19,6 @@ variable {E : Type} [Field E]
 @[expose] def adjacentSet (E : Type) [Field E] : Set (SpecialLinearGroup (Fin 6) E) :=
   {B | ∃ (t : Fin 5) (c : E), B = SpecialLinearGroup.transvection (castSucc_ne_succ t) c ∨
     B = SpecialLinearGroup.transvection (castSucc_ne_succ t).symm c}
-
-theorem commutator_mem_subgroup' {G : Type*} [Group G] {S : Subgroup G} {a b : G} (ha : a ∈ S)
-    (hb : b ∈ S) : ⁅a, b⁆ ∈ S := by
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem adj_up_mem {H : Subgroup (SpecialLinearGroup (Fin 6) E)} (hH : adjacentSet E ⊆ H)
     {a b : Fin 6} (hab : a ≠ b) (hb : b.val = a.val + 1) (c : E) :
@@ -53,7 +51,7 @@ theorem upper_mem {H : Subgroup (SpecialLinearGroup (Fin 6) E)} (hH : adjacentSe
     have h := Matrix.SpecialLinearGroup.commutatorElement_transvection hik.ne hkj.ne hij.ne c 1
     rw [mul_one] at h
     rw [← h]
-    exact commutator_mem_subgroup' (adj_up_mem hH hik.ne (by simp [k]) c)
+    exact commutatorElement_mem (adj_up_mem hH hik.ne (by simp [k]) c)
       (ih hkj (by simp [k]; omega) 1)
 
 theorem lower_mem {H : Subgroup (SpecialLinearGroup (Fin 6) E)} (hH : adjacentSet E ⊆ H) :
@@ -73,7 +71,7 @@ theorem lower_mem {H : Subgroup (SpecialLinearGroup (Fin 6) E)} (hH : adjacentSe
     have h := Matrix.SpecialLinearGroup.commutatorElement_transvection hki.ne' hjk.ne' hji.ne' c 1
     rw [mul_one] at h
     rw [← h]
-    exact commutator_mem_subgroup' (adj_down_mem hH hki.ne' (by simp [k]; omega) c)
+    exact commutatorElement_mem (adj_down_mem hH hki.ne' (by simp [k]; omega) c)
       (ih hjk (by simp [k]; omega) 1)
 
 theorem closure_adjacentSet : Subgroup.closure (adjacentSet E) = ⊤ := by
@@ -194,7 +192,7 @@ theorem toLin'_scalar (l : E) :
     Matrix.toLin' (Matrix.scalar (Fin 6) l) = l • (LinearMap.id : (Fin 6 → E) →ₗ[E] _) := by
   refine LinearMap.ext fun v => ?_
   funext i
-  rw [Matrix.toLin'_apply, Matrix.scalar_apply, Matrix.mulVec_diagonal]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.scalar_apply, Matrix.mulVec_diagonal]
   rfl
 
 theorem pow_three_eq_one_of_pow_six (h2 : (2 : E) = 0) {l : E} (h : l ^ 6 = 1) : l ^ 3 = 1 := by
@@ -317,7 +315,7 @@ theorem graphSL_transvection (h2 : (2 : E) = 0) {i j : Fin 6} (hij : i ≠ j) (c
   have h2' : (i = Fin.rev b ∧ j = Fin.rev a) ↔ (Fin.rev j = a ∧ Fin.rev i = b) := by
     constructor <;> rintro ⟨h₁, h₂⟩ <;> subst h₁ h₂ <;> simp
   simp only [h1, h2']
-  split_ifs <;> simp [neg_eq_self_of_two h2]
+  split_ifs <;> simp [sixTorus_neg_eq h2]
 
 theorem perm_pathIdx : ∀ t : Fin 5, TwistTag.E6.perm (pathIdx t) = pathIdx (Fin.rev t) := by
   decide
@@ -388,7 +386,7 @@ theorem commutator_pinnedX_of_two
   congr 1
   rcases hε with hε | hε <;> rw [hε]
   · simp
-  · rw [Int.cast_neg, Int.cast_one, neg_eq_self_of_two h2, one_mul]
+  · rw [Int.cast_neg, Int.cast_one, sixTorus_neg_eq h2, one_mul]
 
 @[expose] def pathSum (k : Fin 5) : Fin TwistTag.E6.tag.rank → ℤ :=
   ∑ t ∈ Finset.Iic k, Pi.single (pathIdx t) 1
@@ -540,3 +538,23 @@ theorem _root_.CFSG.LieType.Chevalley.even_E6_graph_A5_polynomial_Levi_realizati
     rw [toModel_hVec, hImage_two]
 
 end CFSG.LieType.Chevalley.E6GraphLevi
+
+end
+
+namespace CFSG.SeitzReduction.TwistedE6Pilot
+open Subgroup
+open Matrix
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Chevalley.E6GraphLevi
+variable {K : Type} [Field K]
+
+public theorem ker_realize_le_center_ovl (h2 : (2 : K) = 0) :
+    (realize h2).ker ≤ center (SpecialLinearGroup (Fin 6) K) := by
+  intro B hB
+  obtain ⟨l, hl3, hl⟩ := (mem_ker_realize h2 B).1 hB
+  exact Matrix.SpecialLinearGroup.mem_center_iff.2 ⟨l, by
+    rw [Fintype.card_fin, show (6 : ℕ) = 3 * 2 by rfl, pow_mul, hl3, one_pow], hl.symm⟩
+
+end CFSG.SeitzReduction.TwistedE6Pilot

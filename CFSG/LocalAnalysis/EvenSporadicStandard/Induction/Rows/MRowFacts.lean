@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RowGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1SlimEquiv
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -56,7 +60,7 @@ theorem mIsK_data {X : Type} [Group X] (hX : MIsK X) :
     @isQuasisimple_of_perfect_simple_quotient ↥(centralizer ({u} : Set (Carrier .M)))
       NativeSporadic.B _ _ hp f mf.baby_simple
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq, ?_, ?_, ?_⟩
-  · rw [card_center_of_mulEquiv' e, ← Subgroup.card_map_of_injective
+  · rw [card_center_congr e, ← Subgroup.card_map_of_injective
       (centralizer ({u} : Set (Carrier .M))).subtype_injective, hz, Nat.card_zpowers, hu2]
   · rw [Nat.card_congr e.toEquiv]
     exact hC
@@ -83,7 +87,7 @@ theorem mIsK_iso (mf : MonsterFacts (Carrier .M)) (mi : MonsterInvolutions (Carr
     {X Y : Type} [Group X] [Group Y] (hX : MIsK X) (hY : MIsK Y) : Nonempty (X ≃* Y) := by
   obtain ⟨u, hu2, -, hCu, ⟨eX⟩⟩ := mIsK_cent mf hX
   obtain ⟨v, hv2, -, hCv, ⟨eY⟩⟩ := mIsK_cent mf hY
-  obtain ⟨φ⟩ := centEquivOfIsConj (mi.conj u v hu2 hv2 hCu.ge hCv.ge)
+  obtain ⟨φ⟩ := HardMathSupport.Dickson.I271.exists_centralizerEquiv (mi.conj u v hu2 hv2 hCu.ge hCv.ge)
   exact ⟨eX.trans (φ.trans eY.symm)⟩
 
 end KData
@@ -351,7 +355,7 @@ theorem reachRow_m (F : TwoAFacts) (mf : MonsterFacts (Carrier .M))
         rw [← this]
         exact card_isSporadic_m mf ⟨e⟩
       have hLtop : L = ⊤ := Subgroup.eq_top_of_card_eq L (by rw [hcardL, hcardY])
-      have hcen : center Y = ⊥ := center_eq_bot_of_fStarSimple hN
+      have hcen : center Y = ⊥ := FStarSimple.center_eq_bot hN
       apply hT
       rw [eq_bot_iff]
       intro t ht
@@ -376,7 +380,7 @@ theorem reachRow_m (F : TwoAFacts) (mf : MonsterFacts (Carrier .M))
     have hfinM := finite_carrier_m mf
     have ht2' : orderOf (eY t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht2
     have hP'C : P.map eY.toMonoidHom ≤ centralizer ({eY t} : Set (Carrier .M)) := by
-      rw [← map_centralizer_equiv eY t]
+      rw [← t1428_map_centralizer eY t]
       exact Subgroup.map_mono hPC
     have hcardP' : Nat.card ↥(P.map eY.toMonoidHom) = Nat.card ↥P :=
       Subgroup.card_map_of_injective eY.injective

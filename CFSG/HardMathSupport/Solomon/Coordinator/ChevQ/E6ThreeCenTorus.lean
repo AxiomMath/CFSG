@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadPlaneWeyl
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadMonoNormal
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenReps
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public noncomputable section
 
@@ -138,17 +140,6 @@ theorem e6Cen_O1_censusPat {a b c a' b' c' : ZMod 3} (hab : a ≠ b)
   simp only [E6CenCensusPat, e6CenTz_add, e6Cen_kerCount_Tz]
   exact e6Cen_O1_tab a b c a' b' c' hab hspan
 
-theorem e6Cen_mem_zpowers_three {G : Type*} [Group G] {g v : G} (hg : g ^ 3 = 1)
-    (hv : v ∈ Subgroup.zpowers g) : v = 1 ∨ v = g ∨ v = g ^ 2 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
-  have hg' : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  rw [zpow_eq_zpow_emod m hg']
-  have hm : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
-  rcases hm with hm | hm | hm <;> rw [hm]
-  · exact Or.inl (zpow_zero g)
-  · exact Or.inr (Or.inl (zpow_one g))
-  · exact Or.inr (Or.inr (by norm_cast))
-
 section Torus
 
 variable {K : Type} [Field K]
@@ -173,7 +164,7 @@ theorem e6Cen_torV_pow_three (h3 : ω ^ 3 = 1) (x : Fin Tag.E6.rank → ZMod 3) 
 
 theorem e6Cen_torV_zpow (h3 : ω ^ 3 = 1) (x : Fin Tag.E6.rank → ZMod 3) (m : ℤ) :
     torV ω x ^ m = torV ω 0 ∨ torV ω x ^ m = torV ω x ∨ torV ω x ^ m = torV ω (x + x) := by
-  rcases e6Cen_mem_zpowers_three (e6Cen_torV_pow_three h3 x)
+  rcases mem_zpowers_cube (e6Cen_torV_pow_three h3 x)
     (Subgroup.zpow_mem_zpowers (torV ω x) m) with h | h | h
   · exact Or.inl (h.trans e6Cen_torV_zero.symm)
   · exact Or.inr (Or.inl h)
@@ -360,7 +351,7 @@ theorem e6Cen_O1_bmMono_one (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1)
     intro W hWE hWi hW
     refine hEi fun Y' hY'E => ?_
     obtain ⟨v, hv, hY'v⟩ := hF.1 Y' hY'E
-    rcases e6Cen_mem_zpowers_three e6CenZ_pow_three hv with rfl | rfl | rfl
+    rcases mem_zpowers_cube e6CenZ_pow_three hv with rfl | rfl | rfl
     · exact hd Y' hY'E hY'v
     · have h' := hY'v.mul hW.inv
       rw [mul_inv_cancel] at h'
@@ -372,7 +363,7 @@ theorem e6Cen_O1_bmMono_one (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1)
         hWi) hWi
       rwa [show Y' * W⁻¹ * W⁻¹ * W * W = Y' by group] at this
   obtain ⟨v, hv, hYv⟩ := hF.1 Y hYE
-  rcases e6Cen_mem_zpowers_three e6CenZ_pow_three hv with rfl | rfl | rfl
+  rcases mem_zpowers_cube e6CenZ_pow_three hv with rfl | rfl | rfl
   · exact hYv
   · exact (hz Y hYE hYi hYv).elim
   · have h2 := hYv.pow 2

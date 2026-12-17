@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuterAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import Certificates.Certificate9508
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem false_of_J3 {Y : Type} [Group Y] [Finite Y] {Rb : Sylow 3 Y}
     have := mem_sup_centralizer_of_pow Nat.prime_three hOut (n := n) (congrArg Subtype.val h1)
     rwa [hC, sup_bot_eq] at this
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hTR : (T₀ : Subgroup K).map K.subtype = (Rb : Subgroup Y) := by
     rw [hT₀]

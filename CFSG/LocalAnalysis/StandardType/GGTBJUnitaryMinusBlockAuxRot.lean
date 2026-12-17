@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJUnitaryMinusBlockAuxStepC
 public import CFSG.LocalAnalysis.StandardType.GGSuSplitRootGenGen
 public import CFSG.GroupTheory.IsComponentOfMap
 public import CFSG.Literature.GL52Transport
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem disjoint_posSet_negSet (hp : p.Prime) (hp2 : p ≠ 2) {a : HypIndex m ε
     rw [two_mul]
     exact hxx
   rcases mul_eq_zero.mp h2x with h | h
-  · exact (two_ne_zero_zmod' hp hp2) h
+  · exact (two_ne_zero_zmod hp hp2) h
   · exact hne h
 
 theorem weightClass_union_partner_eq_pairCoords {a : HypIndex m ε}
@@ -199,10 +201,10 @@ theorem conj_signWeyl_inv_mem_hypBlock_pair {S Neg : Finset (Fin m)}
     simpa using h
   have hπinl : ∀ i : Fin m, π (.inl i) = if i ∈ Neg then .inr (.inr i) else .inl i := by
     intro i
-    simpa only [π] using weylPerm_swapSet_perm_inl (ε := ε) Neg i
+    simpa only [π] using UnitarySixFieldTwo.weylPerm_swapSet_inl (ε := ε) Neg i
   have hπinr : ∀ i : Fin m, π (.inr (.inr i)) = if i ∈ Neg then .inl i else .inr (.inr i) := by
     intro i
-    simpa only [π] using weylPerm_swapSet_perm_inr_inr (ε := ε) Neg i
+    simpa only [π] using UnitarySixFieldTwo.weylPerm_swapSet_inr_inr (ε := ε) Neg i
   have hπz : ∀ k : Fin ε, π (.inr (.inl k)) = .inr (.inl k) := by
     intro k
     simpa only [π] using weylPerm_inr_inl (ε := ε) (swapSet Neg) k
@@ -320,7 +322,7 @@ theorem exists_eq_map_coordBlockSL_of_ne_zero_weight
   let J' : Subgroup (hypSU h m ε) := J.map (MulAut.conj w⁻¹).toMonoidHom
   have hJ' : CFSG.Assembly.IsComponentOf J' (Subgroup.centralizer
       (τ '' (Multiplicative.ofAdd '' E'))) := by
-    have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj w⁻¹)
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj w⁻¹)
       (CFSG.Assembly.isComponentOf_iff_open.mp hJ)
     have h' : CFSG.Open.IsComponentOf J' (Subgroup.centralizer
         (τ '' (Multiplicative.ofAdd '' E'))) := by
@@ -343,7 +345,7 @@ theorem exists_eq_map_coordBlockSL_of_ne_zero_weight
     have hbot : (coordBlockSL F S).map (leviSU h ε) = ⊥ := by
       rw [coordBlockSL_eq_bot_of_card_le_one (by omega), Subgroup.map_bot]
     have hJ'bot : J' = ⊥ := by rw [hstepD, hbot]
-    exact LinSemisimple.false_of_isQuasisimple_of_commute hJ'.2.2 fun u hu v hv => by
+    exact RootPlaneA.false_of_isQuasisimple_of_comm hJ'.2.2 fun u hu v hv => by
       have hu1 : u = 1 := Subgroup.mem_bot.mp (hJ'bot ▸ hu)
       have hv1 : v = 1 := Subgroup.mem_bot.mp (hJ'bot ▸ hv)
       rw [hu1, hv1]

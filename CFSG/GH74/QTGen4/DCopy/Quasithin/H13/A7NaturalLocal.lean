@@ -199,7 +199,7 @@ theorem A7_natural_local_produces_normalizer_and_solvable_confinement_F4 (h331 :
       (le_conjClosure L T)
   rw [hcl] at hMmax huniq
   have hNQ : normalizer (Q : Set G) ≤ M :=
-    U3.normalizer_le_of_uniqueMaxTwoLocal huniq hQ1 hQ2 hQX
+    L1444CTL.normalizer_le_of_unique huniq hQ1 hQ2 hQX
   have hUQ : U3.UniqueMaxTwoLocal (normalizer (Q : Set G)) M :=
     ⟨hMmax, hNQ, fun M' hM' hQM' => huniq M' hM' (hQX.trans hQM')⟩
   have hVgQ : ∀ g : G, CFSG.conjugate V g ≤ T → CFSG.conjugate V g ≤ Q := fun g hg =>

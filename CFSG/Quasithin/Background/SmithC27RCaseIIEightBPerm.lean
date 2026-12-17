@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C124YZModel
 public import CFSG.Quasithin.Background.C124BlkQuot
 public import CFSG.Quasithin.Background.B5FinS8Schur
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltPerm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,17 +55,13 @@ theorem mem_zpowers_swap_iff_B8 {σ : Perm (Fin 8)} :
   constructor
   · intro h
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-    exact C124.YZ.zpow_eq_one_or_self' (by decide) k
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (by decide) k
   · rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_zpowers _
 
-theorem orderOf_swap_B8 : orderOf (swap (0 : Fin 8) 1) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by decide) (by decide)
-
 theorem card_zpowers_swap_B8 : Nat.card (Subgroup.zpowers (swap (0 : Fin 8) 1)) = 2 := by
-  rw [Nat.card_zpowers, orderOf_swap_B8]
+  rw [Nat.card_zpowers, orderOf_swap_zero_one]
 
 theorem c3B8_ne_one : c3B8 ≠ 1 := by decide
 
@@ -99,23 +98,11 @@ theorem s3B8_pow_three {σ : Perm (Fin 8)} (hσ : σ ∈ s3B8) (h3 : σ ^ 3 = 1)
   · right; left; rfl
   · right; right; rfl
 
-theorem exists_perm_eq_zero_one_B8 {a b : Fin 8} (hab : a ≠ b) :
-    ∃ π : Perm (Fin 8), π a = 0 ∧ π b = 1 := by
-  set b' := swap a 0 b with hb'
-  have hb'0 : b' ≠ 0 := by
-    intro h
-    apply hab
-    have : swap a 0 b = swap a 0 a := by rw [← hb', h, swap_apply_left]
-    exact ((swap a 0).injective this).symm
-  refine ⟨swap b' 1 * swap a 0, ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne (Ne.symm hb'0) (by decide)]
-  · rw [Perm.mul_apply, ← hb', swap_apply_left]
-
 theorem dm8_mul_self (d : C124.YZ.DM 8) : d * d = 1 := by
   induction d using QuotientGroup.induction_on with
   | H x =>
     rw [← QuotientGroup.mk_mul]
-    have hx : x * x = 1 := Subtype.ext (G6.permMod_mul_self (n := 8) x.1)
+    have hx : x * x = 1 := Subtype.ext (CGT.PushingUpLit.CGT6.fx_mul_self (m := 8) x.1)
     rw [hx, QuotientGroup.mk_one]
 
 theorem mk_eq_one_iff_B8 (x : ↥(G6.coreMod 8)) :

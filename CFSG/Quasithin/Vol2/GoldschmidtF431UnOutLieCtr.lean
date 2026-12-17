@@ -92,3 +92,39 @@ theorem Ssd_ZX_sq (x : MulAut (Xg h)) (hx : x ∈ Ssd h (ZX h) (fStab_ZX h) ⊥)
   rw [fa_one, mul_one, sq, ← cj_mul, sq_eq_one_of_mem_ZX h hz, cj_one]
 
 end CFSG.Quasithin.H13.F431.Un.OL
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un.OL
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.EvenBN.U4
+open CFSG.Quasithin.H13.F431.Un
+set_option linter.unusedSectionVars false
+variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) [CharP K 2]
+
+public theorem burnsideF4m_center_Ssd_le (F₂ : Subgroup (K ≃+* K)) (w : MulAut (Xg h))
+    (hw : w ∈ Ssd h (Psy h) (fStab_Psy h) F₂)
+    (hc : ∀ y ∈ Ssd h (Psy h) (fStab_Psy h) F₂, y * w = w * y) :
+    w ∈ Ssd h (ZX h) (fStab_ZX h) ⊥ := by
+  have hfix : ∀ u ∈ Psy h, w u = u :=
+    fun u hu => fix_of_comm_cj h (fun u hu => (hc _ (cj_mem_Ssd h hu)).symm) hu
+  obtain ⟨a, haA, rfl⟩ := (fixes_miyamotoZ2_iff h w).1 fun g hg =>
+    hfix g (miyamotoA1_le_P h (miyamotoZ2_le_A1 h hg))
+  have haP : (a : GL (Fin 4) K) ∈ miyamotoP h := miyamotoA1_le_P h haA
+  have haZ : (a : GL (Fin 4) K) ∈ miyamotoZ h := by
+    rw [← centerIn_miyamotoP]
+    refine ⟨haP, Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
+    have hyX : y ∈ gramSU h (miyamotoJ4 K) := miyamotoUnipotent_le_SU h false false hy
+    have e := hfix ⟨y, hyX⟩ hy
+    have e2 : a * ⟨y, hyX⟩ = ⟨y, hyX⟩ * a := by
+      rw [MulAut.conj_apply] at e
+      have := congrArg (fun x => x * a) e
+      simpa [mul_assoc] using this
+    exact (congrArg Subtype.val e2).symm
+  exact cj_mem_Ssd h haZ
+
+end CFSG.Quasithin.H13.F431.Un.OL

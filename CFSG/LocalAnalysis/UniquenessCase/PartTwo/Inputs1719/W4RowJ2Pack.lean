@@ -1,9 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Perm
-public import Certificates.Certificate725006
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowConjInvSound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowEp2Orbit
+import Certificates.Kernel.LocalQT.SV.C4127
+import Certificates.Kernel.W4Row.J2E25
+public import Certificates.Data.W4RowJ2E25
 
 public section
 
@@ -129,7 +131,7 @@ theorem j2_e25_package :
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hm
     obtain ⟨g, hg, hrep⟩ := regIn_j2P.word w
     exact ⟨g, hg, by simpa [j2WordP] using hrep⟩
-  have hc := Certificates.certificate725006
+  have hc := KD.W4E.J2E25.check
   simp only [j2E25Check, Bool.and_eq_true] at hc
   obtain ⟨⟨⟨⟨hbase, hpartc⟩, hcB⟩, hcA⟩, hc3⟩ := hc
   obtain ⟨hx5, hy5, hxne, hcomm, hnotmem⟩ := ep2Base_of_check hxw.1 hyw.1 hbase
@@ -146,11 +148,11 @@ theorem j2_e25_package :
     have h := rows_sq (j2Rows[2]'(by simp [j2Rows])) (List.getElem_mem _)
     simpa [j2Rows] using h
   have hT17 : PRep 315 (j2TP 17) (tp 315 (j2CentTbl 17)) :=
-    pRep_j2TP (j2_perm_check.2.2 17 (by simp)) hsq17
+    pRep_j2TP (KD.LQT.C4127.perm.2.2 17 (by simp)) hsq17
   have hT31 : PRep 315 (j2TP 31) (tp 315 (j2CentTbl 31)) :=
-    pRep_j2TP (j2_perm_check.2.2 31 (by simp)) hsq31
+    pRep_j2TP (KD.LQT.C4127.perm.2.2 31 (by simp)) hsq31
   have hT9 : PRep 315 (j2TP 9) (tp 315 (j2CentTbl 9)) :=
-    pRep_j2TP (j2_perm_check.2.2 9 (by simp)) hsq9
+    pRep_j2TP (KD.LQT.C4127.perm.2.2 9 (by simp)) hsq9
   refine ⟨x, hxP, y, hyP, hx5, hy5, hxne, hcomm, hnotmem, j2_ep2_partners hpart, ?_, ?_⟩
   · intro t ht
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ht

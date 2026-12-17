@@ -127,11 +127,11 @@ theorem cert_facts {N G : ℕ} {PH EH RH LH : String} {csP csE csR csL : List Ch
     change (Array.ofFn fun i : Fin N => CFSG.Monster.B.Fischer.hexTable3 G (G * i.val) EH)[i]!.size
       = G ∧ _
     rw [he]
-    exact ⟨by simp [unpack], fun k hk => CFSG.KC.Misc.PairCount.unpack_get hk⟩
+    exact ⟨by simp [unpack], fun k hk => SporSch.unpack_getT hk⟩
   · change (CFSG.Monster.B.Fischer.hexTable3 N 0 RH)[i]! = _ ∧
       (CFSG.Monster.B.Fischer.hexTable3 N 0 LH)[i]! = _
     rw [hr, hl]
-    exact ⟨CFSG.KC.Misc.PairCount.unpack_get hi, CFSG.KC.Misc.PairCount.unpack_get hi⟩
+    exact ⟨SporSch.unpack_getT hi, SporSch.unpack_getT hi⟩
 
 theorem p3 : Bound cP3 27 2 P3P.F P3E.F P3R.F P3L.F := by
   unfold cP3 cP3Lit
@@ -204,13 +204,13 @@ theorem czp : ∀ i < 1080, permB 315 9 (CzP.F i) = true := by
     · rw [czP0]
       exact pI
     · rw [h3]
-      exact CFSG.KC.Misc.ArrEnum.permB_pcomp hw (pGC _ h2) (ih _ h1 (by omega))
+      exact CFSG.KC.Wit3.permB_mul hw (pGC _ h2) (ih _ h1 (by omega))
 
 @[expose] noncomputable def cm (p q : ℕ) : ℕ := pcomp 315 9 (mask 9) p q
 
 theorem eqT {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true)
     (h : Nat.beq p q = true) : eqA 315 (unpack 315 9 p) (unpack 315 9 q) = true := by
-  rw [eqA_unpack hw hp hq]
+  rw [CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp hq]
   exact h
 
 theorem okx : okA xArr = true := okA_of hx (by quickRfl) (by quickRfl) (by quickRfl)
@@ -251,7 +251,7 @@ theorem zy : commA zArr yArr = true := by
   exact eqT (by quickRfl) (by quickRfl) (by quickRfl)
 
 theorem zne : (!eqA 315 zArr (idA 315)) = true := by
-  rw [hz, ← hI, eqA_unpack hw pZ pI]
+  rw [hz, ← hI, CFSG.KC.Misc.ArrEnum.eqA_unpack' hw pZ pI]
   quickRfl
 
 theorem gcz : allLt gensCzArr.size (fun k => commA gensCzArr[k]! zArr) = true := by
@@ -264,20 +264,20 @@ theorem gcz : allLt gensCzArr.size (fun k => commA gensCzArr[k]! zArr) = true :=
     (by interval_cases k <;> quickRfl)
 
 theorem g0z : eqA 315 (conjA 315 g0Arr zArr) (compA 315 zArr zArr) = true := by
-  rw [hg0, hz, conj_unpack hw pG0 pZ, comp_unpack hw pZ pZ]
+  rw [hg0, hz, CFSG.KC.Misc.ArrEnum.conj_unpack' hw pG0 pZ, comp_unpack hw pZ pZ]
   exact eqT (by quickRfl) (by quickRfl) (by quickRfl)
 
 theorem inP3 {c : ℕ} (hc : permB 315 9 c = true) :
     inCert cP3 (unpack 315 9 c) = memK 27 P3P.F c := by
   unfold inCert
-  exact any_eqA_unpack hw p3.1 p3.2.1 p3p hc
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw p3.1 p3.2.1 p3p hc
 
 theorem h8x : inCert cP3 (conjA 315 h8Arr xArr) = true := by
-  rw [hh8, hx, conj_unpack hw pH8 pX, inP3 (by quickRfl)]
+  rw [hh8, hx, CFSG.KC.Misc.ArrEnum.conj_unpack' hw pH8 pX, inP3 (by quickRfl)]
   quickRfl
 
 theorem h8y : inCert cP3 (conjA 315 h8Arr yArr) = true := by
-  rw [hh8, hy, conj_unpack hw pH8 pY, inP3 (by quickRfl)]
+  rw [hh8, hy, CFSG.KC.Misc.ArrEnum.conj_unpack' hw pH8 pY, inP3 (by quickRfl)]
   quickRfl
 
 theorem h84 : (!inCert cP3 (powArr 315 h8Arr 4)) = true := by

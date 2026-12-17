@@ -17,6 +17,7 @@ public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.ClassTwoCubic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -74,10 +75,6 @@ theorem difference_val {group : Type*} [Group group]
   dsimp [difference, rightConjugation, inverseFirstCommutator]
   group
 
-theorem internal_commutator_map {group : Type*} [Group group] (subgroup : Subgroup group) :
-    (commutator subgroup).map subgroup.subtype = ⁅subgroup, subgroup⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.subtype_range]
-
 theorem cubic_trivial_conjugation_abelian {group : Type*} [Group group]
     (actors normal : Subgroup group) [IsMulCommutative actors] [normal.Normal]
     (central : commutator normal ≤ Subgroup.center normal) (odd_order : Odd (Nat.card normal))
@@ -95,7 +92,7 @@ theorem cubic_trivial_conjugation_abelian {group : Type*} [Group group]
       value ∈ commutator normal → action actor value = value := by
     intro actor value value_mem
     have ambient_mem : value.val ∈ ⁅normal, normal⁆ := by
-      rw [← internal_commutator_map normal]
+      rw [← Subgroup.map_subtype_commutator normal]
       exact Subgroup.mem_map.mpr ⟨value, value_mem, rfl⟩
     have commutes := Subgroup.mem_centralizer_iff.mp (centralizes actor.property) value.val ambient_mem
     apply Subtype.ext

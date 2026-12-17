@@ -30,7 +30,7 @@ theorem exists_conj_rootDiagUnit {n : ModGL .G2 L} (hn : n ∈ monomialSubgroup 
     rw [← ha', mul_assoc, inv_mul_cancel, mul_one]
   have hwγ : IsRoot .G2 (weylQuotientHom .G2 L ⟨n, hn⟩ • γ) := IsRoot.smul hγ _
   have hne : rootVec .G2 L (weylQuotientHom .G2 L ⟨n, hn⟩ • γ) ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hwγ]
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hwγ]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h1 := congrArg (fun g : ModGL .G2 L =>
     (g : Module.End L (RootModule .G2 L)) (rootVec .G2 L γ)) hcomm
@@ -74,15 +74,6 @@ theorem cubeTuple_eq_cubeTuple3 {ζ : Lˣ} (hζ : orderOf ζ = 3) (x y : ℤ) :
   unfold cubeTuple
   rw [h x, h y]
 
-theorem rootChar_single' (a : Fin Tag.G2.rank → Lˣ) (k : Fin Tag.G2.rank) :
-    rootChar a (Pi.single k 1 : Fin Tag.G2.rank → ℤ) = a k := by
-  rw [rootChar, Finset.prod_eq_single k]
-  · simp
-  · intro j _ hj
-    simp [hj]
-  · intro h
-    exact absurd (Finset.mem_univ k) h
-
 theorem rho_rho_rho_vec10 : rho (rho (rho (vec 1 0))) = vec 1 0 := by decide
 
 theorem rho_rho_rho_vec01 : rho (rho (rho (vec 0 1))) = vec 0 1 := by decide
@@ -106,8 +97,8 @@ theorem conj_cubeTuple3 {ζ : Lˣ} (hζ : orderOf ζ = 3) {n : ModGL .G2 L}
   have hr1 : IsRoot .G2 (rho (rho (vec 0 1))) := isRoot_of_mem_rootList rho_rho_mem_rootList.2
   have h0 := hchar _ hr0
   have h1 := hchar _ hr1
-  have c0 : rootChar a' (vec 1 0) = a' ⟨0, by decide⟩ := by rw [e0, rootChar_single']
-  have c1 : rootChar a' (vec 0 1) = a' ⟨1, by decide⟩ := by rw [e1, rootChar_single']
+  have c0 : rootChar a' (vec 1 0) = a' ⟨0, by decide⟩ := by rw [e0, ClassicalInvolution.G2D4Models.rootChar_single_g2]
+  have c1 : rootChar a' (vec 0 1) = a' ⟨1, by decide⟩ := by rw [e1, ClassicalInvolution.G2D4Models.rootChar_single_g2]
   rw [hw, rho0_smul, rho_rho_rho_vec10, c0] at h0
   rw [hw, rho0_smul, rho_rho_rho_vec01, c1] at h1
   have hfun : a' = cubeTuple ζ (cubeAct i.val j.val).1 (cubeAct i.val j.val).2 := by

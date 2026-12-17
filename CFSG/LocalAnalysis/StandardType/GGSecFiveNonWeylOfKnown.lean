@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableB
 public import CFSG.LocalAnalysis.StandardType.GGFixSub
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrLabels
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,19 +16,9 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem ggA8Nbr_two_pow_mod_seven (n : ℕ) : 2 ^ n % 7 = 2 ^ (n % 3) % 7 := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod (2 ^ 3) (n / 3) 7]
-  norm_num
-
 theorem ggA8Nbr_seven_dvd_two_pow_sub_one_iff (n : ℕ) : 7 ∣ 2 ^ n - 1 ↔ 3 ∣ n := by
   have h := ggA8Nbr_two_pow_mod_seven n
   have hpos : 0 < 2 ^ n := Nat.two_pow_pos n
-  have hr : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases hr with hr | hr | hr <;> rw [hr] at h <;> norm_num at h <;> omega
-
-theorem ggA8Nbr_not_seven_dvd_two_pow_add_one (n : ℕ) : ¬ 7 ∣ 2 ^ n + 1 := by
-  have h := ggA8Nbr_two_pow_mod_seven n
   have hr : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
   rcases hr with hr | hr | hr <;> rw [hr] at h <;> norm_num at h <;> omega
 
@@ -35,7 +26,7 @@ theorem largeEvenSplit_seven_dvd {lab : LargeEvenLabel} (h : LargeEvenSplit 7 la
     3 ∣ lab.n := by
   rcases h with ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩
   · exact (ggA8Nbr_seven_dvd_two_pow_sub_one_iff _).1 h
-  · exact absurd h (ggA8Nbr_not_seven_dvd_two_pow_add_one _)
+  · exact absurd h (not_seven_dvd_two_pow_add_one _)
   · exact (ggA8Nbr_seven_dvd_two_pow_sub_one_iff _).1 h
   · omega
 
@@ -65,20 +56,6 @@ theorem ggTablePRow_a23_right {t : LargeEvenLieTag} {r n : ℕ}
     (t = .A ∧ r = 3 ∧ n = 3) ∨ (t = .C ∧ r = 3 ∧ n = 3) ∨ (t = .D ∧ r = 3 ∧ n = 3) ∨
       (t = .twD ∧ r = 4 ∧ n = 3) ∨ (t = .A ∧ r = 8 ∧ n = 1) := by
   cases t <;> simp [GGTablePRow] at h ⊢ <;> omega
-
-theorem ggHasLabel_of_mulEquiv {lab : LargeEvenLabel} {R R' : Type} [Group R] [Group R']
-    (e : R ≃* R') (h : GGHasLabel lab R) : GGHasLabel lab R' :=
-  largeEvenRawDatum_mono (fun _ _ _ _ ⟨f⟩ => ⟨e.symm.trans f⟩) h
-
-theorem ggMarking_and_labelAll_dep {X : Type*} [Group X] {P : LargeEvenMarkProp X}
-    {P' : LargeEvenLabel → LargeEvenRawCont}
-    (hall : ∀ lab, LargeEvenInLambda2 lab → LargeEvenLabelAll lab (P' lab))
-    (h : LargeEvenMarking X P) :
-    LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ P' lab R I F := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ (hall lab hlab _ hraw)⟩
-  rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
-  exact ⟨hs, hna, θ, hθ, hP'⟩
 
 section Transport
 
@@ -179,7 +156,7 @@ theorem ggNbr_label_J_of_tcj (hTCJ : GGTCJKnown) {p : ℕ} {B Bs : Subgroup G} {
   obtain ⟨labJ, hlabJ, hdvd, hhasJ⟩ :=
     hTC ↥L ψ hψsurj hψker hLperf _ hep hφe (J.subgroupOf L) hJcomp
   refine ⟨lab, labJ, hlab, hsplit, hhas, hlabJ, hdvd, ?_⟩
-  exact ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
+  exact ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
     (Subgroup.map_center_eq _)) hhasJ
 
 end Label
@@ -226,12 +203,6 @@ theorem ggNbr_exc_of_not_reflGen (hnc : GGNbrReflGenNonSplitFull) (hTB : GGNbrTa
   rcases hl with rfl | rfl
   · exact Or.inl hhas
   · exact Or.inr hhas
-
-theorem eq_of_ggLabelIso_D4 {lab : LargeEvenLabel} {f : ℕ} (h : GGLabelIso lab ⟨.D, 4, f⟩) :
-    lab = ⟨.D, 4, f⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
 theorem eq_of_ggLabelIso_triD4 {lab : LargeEvenLabel} {r f : ℕ}
     (h : GGLabelIso lab ⟨.triD4, r, f⟩) : lab = ⟨.triD4, r, f⟩ := by
@@ -338,3 +309,21 @@ end Input
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggHasLabel_quotCenter_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
+    {lab : LargeEvenLabel} (h : GGHasLabel lab (A ⧸ Subgroup.center A)) :
+    GGHasLabel lab (B ⧸ Subgroup.center B) :=
+  ggTP_hasLabel_of_mulEquiv
+    (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (by
+      ext b
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        exact (mem_center_iff_equiv e a).2 ha
+      · intro hb
+        exact ⟨e.symm b, (mem_center_iff_equiv e _).1 (by simpa using hb), by simp⟩)) h
+
+end CFSG.StandardType

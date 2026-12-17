@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscStar
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscClaims
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +35,7 @@ theorem conjSub_mem_sylCent (hΩ : ConjInvariant Ω) {c g : G}
 theorem mem_sylCent_tz_J (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u t : G}
     (h : TwinFrameData Ω K K' z u J t) : J ∈ SylCent Ω (t * z) := by
   obtain ⟨-, -, R, hR, hRJ, hRN⟩ := h.hJ.2 K (mem_twinSet_self h.mem h.hz)
-  have hRs : IsSylow2In R J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ h.hJ.1 hR hRJ
+  have hRs : IsSylow2In R J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ h.hJ.1 hR hRJ
   have hRz : R ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' h.hz hRN
   have hRt : R ≤ Subgroup.centralizer ({t} : Set G) := hRJ.trans (le_centralizer_of_unique h.ht)
   refine ⟨h.hJ.1, R, hRs, fun x hx => ?_⟩
@@ -78,7 +79,7 @@ theorem exists_sylCent_u (hΩ : HypOmegaGen Ω) {K K' J : Subgroup G} {z u t : G
   have hcR'T : Commutes R₂ (conjSub g T₀) := by
     have := hR'T₀.conjSub g
     rwa [hgR'] at this
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   intro s hs
   rw [Subgroup.mem_centralizer_singleton_iff, ← hxy]
   have h1 : x * s = s * x := hcRT x hx s hs
@@ -119,7 +120,7 @@ theorem frame_J_mem_dstarComp (s : Setting n R S t₀ K K' z u J t W) :
   have hΩ := s.core.hyp
   have hf := s.data.frame
   exact Relation.ReflTransGen.single ⟨hf.hJ.1, Or.inl
-    (omegaNbr_subset_omegaStarNbr_gen hΩ K (hf.hJ.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
+    (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K (hf.hJ.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
 
 theorem centralizer_le_sigmaStarNorm_of_sylCent (s : Setting n R S t₀ K K' z u J t W) {c : Y}
     {J₀ : Subgroup Y} (hJ₀ : J₀ ∈ SylCent (CoreAssembly.conjClass (tightCore R)) c)
@@ -156,7 +157,7 @@ theorem discYSigma_of_tq (hT : DiscTqU n) : DiscYSigma n := by
   obtain ⟨g, -, hJ₀nbr, hJ₀⟩ := exists_sylCent_u hΩ hf
   have hJ₀d : conjSub g J ∈ dstarComp (CoreAssembly.conjClass (tightCore R)) K :=
     Relation.ReflTransGen.single ⟨hJ₀.1, Or.inl
-      (omegaNbr_subset_omegaStarNbr_gen hΩ K (hJ₀nbr.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
+      (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K (hJ₀nbr.2 K (mem_twinSet_self hf.mem hf.hz)))⟩
   exact centralizer_le_sigmaStarNorm_of_sylCent s hJ₀ hJ₀d (hT Y R S t₀ K K' z u J t W s hα hY)
 
 theorem disc13Wyl_of_tq (h12 : Disc12 n) (hT : DiscTqTz n) : Disc13Wyl n := by

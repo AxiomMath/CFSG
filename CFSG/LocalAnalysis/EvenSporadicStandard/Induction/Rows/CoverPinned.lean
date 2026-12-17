@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobFactor
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -19,8 +21,8 @@ theorem isSporadic_top {s : TauCeti.SporadicName} {Y : Type} [Group Y] (h : IsSp
 theorem OddCover.orderOf_q_involution {s : TauCeti.SporadicName} {H : Type} [Group H]
     {L : Subgroup H} (hcov : OddCover s L) {u : H} (hu : u ∈ L) (hu2 : orderOf u = 2) :
     orderOf (q ↥L ⟨u, hu⟩) = 2 := by
-  have hsq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf hu2)
-  refine orderOf_eq_two_of_mul_self (by rw [← map_mul, hsq, map_one]) fun h1 => ?_
+  have hsq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
+  refine OddStandard.Solomon75.sca_orderOf_two (by rw [← map_mul, hsq, map_one]) fun h1 => ?_
   apply hcov.not_mem_centralizer_of_orderOf_two hu hu2
   have hz : (⟨u, hu⟩ : ↥L) ∈ center ↥L := q_eq_one_iff.1 h1
   rw [mem_centralizer_iff]

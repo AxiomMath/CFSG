@@ -4,6 +4,9 @@ module
 public import CFSG.Sporadic.SuzRecog.LevelTwoComplex
 public import CFSG.Sporadic.SuzRecog.LevelTwoCoverElim
 import CFSG.Certificates.Kernel.RankElimSound
+import Certificates.Kernel.Sporadic.L2.G4
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -17,35 +20,18 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 attribute [local irreducible] nbr volt nbrC vtab vtabs aPts wPts trips aIdx vIdx cells p1 cellReps
   shift deck
 
-theorem nbr_of_ge {x : ℕ} (hx : 2835 ≤ x) : nbr[x]! = #[] := by
-  by_cases hx' : x < 2997
-  · unfold nbr
-    rw [CFSG.ComponentClassification.AS81.SuzB0.getElem!_ofFn' _ hx']
-    simp only [show ¬ x < 2835 by omega, ↓reduceIte]
-  · unfold nbr
-    rw [getElem!_neg _ x (by simpa using hx')]
-    rfl
-
 theorem occB_nbr_of_ge {x : ℕ} (hx : 2835 ≤ x) (y : ℕ) : occB nbr[x]! y = false := by
-  rw [nbr_of_ge hx]
+  rw [CertificateChecks.KernelSpor.L2G.nbr_high hx]
   rfl
 
 @[expose] def pr (u : Fin 8991) : Fin 2997 := ⟨u.1 % 2997, Nat.mod_lt _ (by norm_num)⟩
-
-theorem nbrC_eq {u : ℕ} (hu : u < 8991) : nbrC[u]! = coverList nbr volt u := by
-  unfold nbrC coverLists
-  exact CFSG.ComponentClassification.AS81.SuzB0.getElem!_ofFn' _ hu
 
 theorem nbrC_get {u : ℕ} (hu : u < 8991) (hx : u % 2997 < 2835) {k : ℕ} (hk : k < 36) :
     (nbrC[u]!)[k]! =
       (nbr[u % 2997]!)[k]! + 2997 * ((u / 2997 + volt[36 * (u % 2997) + k]!) % 3) := by
   rw [nbrC_eq hu]
   simp only [coverList, hx, ↓reduceIte]
-  exact CFSG.ComponentClassification.AS81.SuzB0.getElem!_ofFn' _ hk
-
-theorem nbrC_size {u : ℕ} (hu : u < 8991) (hx : u % 2997 < 2835) : (nbrC[u]!).size = 36 := by
-  rw [nbrC_eq hu]
-  simp only [coverList, hx, ↓reduceIte, Array.size_ofFn]
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk
 
 theorem nbrC_of_ge {u : ℕ} (hu : u < 8991) (hx : 2835 ≤ u % 2997) : nbrC[u]! = #[] := by
   rw [nbrC_eq hu]
@@ -119,7 +105,7 @@ theorem eq_or_deck {u w : Fin 8991} (h : pr w = pr u) : w = u ∨ w = deck u ∨
 
 theorem rep_deck : Rep 8991 deckArr deck := fun x => by
   unfold deckArr
-  rw [CFSG.ComponentClassification.AS81.SuzB0.getElem!_ofFn' _ x.2, deck_val]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ x.2, deck_val]
 
 theorem presAdj_spec {nb : Array (Array ℕ)} {L : Array ℕ} {σ : Equiv.Perm (Fin 8991)}
     (hL : Rep 8991 L σ) (h : presAdj nb L = true) {a b : Fin 8991}
@@ -139,7 +125,7 @@ theorem presAdj_spec {nb : Array (Array ℕ)} {L : Array ℕ} {σ : Equiv.Perm (
 theorem liftArr_get {s u : ℕ} (hu : u < 8991) :
     (liftArr s)[u]! = (vtab s)[u % 2997]! + 2997 * ((u / 2997 + (shift s)[u % 2997]!) % 3) := by
   unfold liftArr liftOf
-  exact CFSG.ComponentClassification.AS81.SuzB0.getElem!_ofFn' _ hu
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hu
 
 @[expose] noncomputable def xt (s : ℕ) : Equiv.Perm (Fin 1782) × Equiv.Perm (Fin 8991) :=
   (permC 1782 gens[s]!, liftP s)
@@ -215,5 +201,13 @@ theorem proj_surjective :
 @[expose] def pt : Fin 8991 := 0
 
 theorem pr_pt : pr pt = pV := rfl
+
+end CFSG.Sporadic.SuzRecog.LevelTwoCover
+
+end
+
+namespace CFSG.Sporadic.SuzRecog.LevelTwoCover
+
+public theorem pr_val (u : Fin 8991) : (pr u).1 = u.1 % 2997 := rfl
 
 end CFSG.Sporadic.SuzRecog.LevelTwoCover

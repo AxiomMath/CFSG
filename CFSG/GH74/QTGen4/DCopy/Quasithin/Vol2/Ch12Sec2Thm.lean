@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Thm
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec1Setup
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Cases
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -50,11 +52,11 @@ theorem stmt12_2_2_of_inputs_F4
       have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := by
         have := le_normalizer_conjClosure (conjClosure V T) (Subgroup.normalizer (L : Set G))
         rwa [← h2, ← h1] at this
-      exact ⟨h1, hTV, fun m hm => Or.inl (conjugate_eq_self_of_mem_normalizer (hMV hm)),
+      exact ⟨h1, hTV, fun m hm => Or.inl (CFSG.Quasithin.SteinbergBS.conjugate_of_mem_normalizer (hMV hm)),
         Or.inl hMV⟩
     · refine ⟨h1, hTV, fun m hm => ?_, Or.inr hC⟩
       by_cases hmV : m ∈ Subgroup.normalizer (V : Set G)
-      · exact Or.inl (conjugate_eq_self_of_mem_normalizer hmV)
+      · exact Or.inl (CFSG.Quasithin.SteinbergBS.conjugate_of_mem_normalizer hmV)
       · exact Or.inr (hTI m hm hmV)
     · exfalso
       obtain ⟨hVM, hVsum, hVinf, hniso⟩ := hall t ht htN

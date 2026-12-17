@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalStep83Basic
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -196,22 +197,6 @@ theorem false_of_choice (hPC : ExcPairCent) (h32 : Lemma32) (h4 : Asc75Theorem4)
   obtain ⟨x', y', h1, h2, h3, h5, h6, h7⟩ := exists_pair hc h32 h4 h34 hy hs hy1 hs1 hsy hodd
   exact hPC (rankTwoQuot A) hS x' y' h1 h2 h3 h5 ⟨h6, h7⟩
 
-omit hc in
-theorem exists_mem_ne_ne {T' : Subgroup G} (hT : 4 ≤ Nat.card T') (y : G) :
-    ∃ s ∈ T', s ≠ 1 ∧ s ≠ y := by
-  by_contra h
-  push Not at h
-  have hsub : (T' : Set G) ⊆ {1, y} := by
-    intro s hs
-    by_cases h1 : s = 1
-    · exact Or.inl h1
-    · exact Or.inr (h s hs h1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, y} : Set G).ncard ≤ 2 :=
-    (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
-  have h3 : Nat.card T' = (T' : Set G).ncard := Nat.card_coe_set_eq _
-  omega
-
 omit [Finite G] hc in
 theorem commute_conj_of_conj_eq {c z : G} (h : (g * c * g⁻¹) * z * (g * c * g⁻¹)⁻¹ = z) :
     c * (g⁻¹ * z * g) = (g⁻¹ * z * g) * c := by
@@ -229,7 +214,7 @@ theorem false_of_fixed (hPC : ExcPairCent) (h32 : Lemma32) (h4 : Asc75Theorem4)
   have hy1 : g⁻¹ * z * g ≠ 1 := fun h => hz1 (by
     calc z = g * (g⁻¹ * z * g) * g⁻¹ := by group
       _ = 1 := by rw [h]; group)
-  obtain ⟨s, hs, hs1, hsy⟩ := exists_mem_ne_ne (hc.card_eq ▸ hc.four_le) (g⁻¹ * z * g)
+  obtain ⟨s, hs, hs1, hsy⟩ := exists_mem_ne_one_ne_of_four_le_card (hc.card_eq ▸ hc.four_le) (g⁻¹ * z * g)
   refine false_of_choice hc hPC h32 h4 h34 hS hyT hs hy1 hs1 hsy ?_
   rintro u hu c ⟨hcA, hcu⟩ hco
   have huT : u ∈ T := by rcases hu with rfl | rfl <;> [exact hs; exact mul_mem hs hyT]

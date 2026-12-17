@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S1.Props
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,10 +21,6 @@ open CFSG CFSG.GH74 CFSG.GH74.L5U5 CFSG.Assembly.LowTwoRank Matrix
       GoodFixedCentral False α ∨ IsReflection (StatedSU 4 q F) α ∨
         IsGraphFieldLike (StatedSU 4 q F) q α
 
-theorem congr_mul_self_eq_one {K S : Type} [Group K] [Group S] (e : K ≃* S) {α : MulAut K}
-    (hα : α * α = 1) : MulAut.congr e α * MulAut.congr e α = 1 := by
-  rw [← map_mul, hα, map_one]
-
 theorem congr_not_inner {K S : Type} [Group K] [Group S] (e : K ≃* S) {α : MulAut K}
     (hout : ∀ k : K, α ≠ MulAut.conj k) : ∀ s : S, MulAut.congr e α ≠ MulAut.conj s := by
   intro s h
@@ -36,12 +33,6 @@ theorem congr_not_inner {K S : Type} [Group K] [Group S] (e : K ≃* S) {α : Mu
   rw [h1]
   simp [MulAut.conj_apply, map_mul, map_inv]
 
-theorem congr_symm_congr {K S : Type} [Group K] [Group S] (e : K ≃* S) (α : MulAut K) :
-    MulAut.congr e.symm (MulAut.congr e α) = α := by
-  apply MulEquiv.ext
-  intro k
-  simp [MulAut.congr_apply]
-
 theorem s1OuterClassification_of_native (hL : LinClassify) (hU : UniClassify) :
     S1OuterClassification := by
   intro K _ hK α hα hout
@@ -51,7 +42,7 @@ theorem s1OuterClassification_of_native (hL : LinClassify) (hU : UniClassify) :
     · left
       have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel K) (fun h => ⟨F, inferInstance,
         inferInstance, h, Or.inl ⟨e⟩⟩)
-      rwa [congr_symm_congr] at h1
+      rwa [mulAut_congr_symm_congr] at h1
     · right; left
       exact Or.inl ⟨F, inferInstance, inferInstance, e, hF, hR⟩
     · right; right
@@ -60,7 +51,7 @@ theorem s1OuterClassification_of_native (hL : LinClassify) (hU : UniClassify) :
       hA | hR | hG
     · left
       have h1 := (hA.of_mulEquiv e.symm).mono (T' := ThreeModel K) (fun h => h.elim)
-      rwa [congr_symm_congr] at h1
+      rwa [mulAut_congr_symm_congr] at h1
     · right; left
       exact Or.inr ⟨q, F, inferInstance, inferInstance, e, hF, hq, hR⟩
     · right; right

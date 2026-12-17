@@ -123,7 +123,7 @@ theorem nine_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt5_
     h.wA_eq_ch617_F4 h331 h432 h512 h614 h615, hU] at hP
   have hVP : V ≤ pCoreOf 2 (lsCh617 T L V ⊔ uCh611 T L V) := by
     refine le_pCoreOf_of_le_normalizer 2 (h.V_le_ls_ch617.trans le_sup_left) (sup_le ?_ ?_)
-      (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian)
+      (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian)
     · exact fun x hx => h.toHyp611.L_le_normalizer (ls_le_ch617 hx).1
     · exact fun x hx => h.toHyp611.T_le_normalizer (h.uCh611_le_T_F4 h331 h432 h512 h614 h615 hx)
   rw [hP] at hVP

@@ -5,6 +5,11 @@ import CFSG.Goldschmidt.Steps.G53Tools
 import CFSG.Goldschmidt.Steps.G73Basic
 import CFSG.Goldschmidt.Steps.Balance
 public import CFSG.Walter.Bender1970.S1.PCoreRankTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,9 +31,9 @@ theorem mem_centralizer_qCoreOf_of_mem_fstar {H : Subgroup G} {a : G}
     pResidualOf_generalizedFitting_le_centralizer H hq
   have hQR : Q ≤ Subgroup.normalizer (R : Set G) :=
     (qCoreOf_normal_in H q).1.trans
-      (le_normalizer_of_isNormalIn (pResidualOf_generalizedFitting_isNormalIn H q))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (pResidualOf_generalizedFitting_isNormalIn H q))
   obtain ⟨y, hy, w, hw, rfl⟩ :=
-    mem_sup_of_le_normalizer hQR (generalizedFitting_le_qCoreOf_sup_pResidualOf H hq ha)
+    gmh_exists_mul_of_mem_sup hQR (generalizedFitting_le_qCoreOf_sup_pResidualOf H hq ha)
   have hwC : w ∈ Subgroup.centralizer (Q : Set G) := hRQ hw
   have hyw : y * w = w * y := Subgroup.mem_centralizer_iff.mp hwC y hy
   have hyy : y ^ 2 = (w ^ 2)⁻¹ := by
@@ -48,7 +53,7 @@ theorem mem_centralizer_qCoreOf_of_mem_fstar {H : Subgroup G} {a : G}
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hq).mp h1
     rw [hj]
     exact (hq.odd_of_ne_two hq2).pow
-  obtain ⟨k, hk⟩ := exists_pow_sq_eq hyodd
+  obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq hyodd
   have hyC : y ∈ Subgroup.centralizer (Q : Set G) := hk ▸ Subgroup.pow_mem _ hy2C k
   exact Subgroup.mul_mem _ hyC hwC
 
@@ -83,13 +88,13 @@ theorem mem_fstar_of_forall_centralizer (h31 : S_G31) {H A' : Subgroup G}
     a ∈ generalizedFittingSubgroupOf H := by
   set K := normalClosureIn H A' with hKdef
   set Y := oddCoreOf (CFSG.fittingSubgroupOf K) with hYdef
-  have haK : a ∈ K := G73.inf_le_normalClosureIn H A' ⟨ha, hS.1 ha⟩
+  have haK : a ∈ K := G55.inf_le_normalClosureIn H A' ⟨ha, hS.1 ha⟩
   have hKH : K ≤ H := G73.normalClosureIn_le H A'
-  have hYK : Y ≤ K := G53.oddFitting_le K
+  have hYK : Y ≤ K := G37.oddFit_le K
   have hYn : IsNormalIn Y H := G63.isNormalIn_of_le_normalizer (hYK.trans hKH) fun h hh =>
     G53.mem_normalizer_oddFitting (G73.le_normalizer_normalClosureIn H A' hh)
   have hYnil : Group.IsNilpotent Y :=
-    isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent K) (G73.oddCoreOf_le _)
+    isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent K) (G73.oddCoreOf_le _)
   have hYodd : Odd (Nat.card Y) := Balance.odd_card_oddCoreOf _
   have haY : a ∈ Subgroup.centralizer (Y : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -100,7 +105,7 @@ theorem mem_fstar_of_forall_centralizer (h31 : S_G31) {H A' : Subgroup G}
 theorem commutator_qCoreOf_le_qCoreOf_fstarZero (H : Subgroup G) {p : ℕ} (hp : p.Prime) :
     ⁅qCoreOf H p, qCoreOf H p⁆ ≤ qCoreOf (fstarZero H) p := by
   have hPF := qCoreOf_le_fittingSubgroupOf H p hp
-  refine (le_inf (Bender35.commutator_self_le _) ?_).trans (G63.inf_fstarZero_le_qCoreOf H p)
+  refine (le_inf (sd_commutator_self_le _) ?_).trans (G63.inf_fstarZero_le_qCoreOf H p)
   exact (Subgroup.commutator_mono hPF hPF).trans le_sup_left
 
 theorem inf_centralizer_qCoreOf_fstarZero_le (H : Subgroup G) {p : ℕ} (hp : p.Prime) :
@@ -122,7 +127,7 @@ theorem commutator_qCoreOf_fstarZero_ne_bot {H : Subgroup G} {p : ℕ} (hp : p.P
   have hPp : IsPGroup p (qCoreOf H p) := qCoreOf_isPGroup H p
   have hP₀P := G63.qCoreOf_fstarZero_le H p
   have hHP : H ≤ Subgroup.normalizer (qCoreOf H p : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hC : ⁅qCoreOf H p ⊓ Subgroup.centralizer (qCoreOf (fstarZero H) p : Set G),
       Subgroup.zpowers a⁆ = ⊥ :=
     le_bot_iff.mp (h0 ▸ Subgroup.commutator_mono (inf_centralizer_qCoreOf_fstarZero_le H hp)
@@ -141,7 +146,7 @@ theorem not_isCyclic_qCoreOf_fstarZero {H : Subgroup G} {p : ℕ} (hp : p.Prime)
   have hCp : IsPGroup p C := qCoreOf_isPGroup _ p
   have hPC : P ≤ Subgroup.normalizer (C : Set G) :=
     (qCoreOf_normal_in H p).1.trans
-      (le_normalizer_of_isNormalIn (G63.qCoreOf_fstarZero_isNormalIn H p))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (G63.qCoreOf_fstarZero_isNormalIn H p))
   obtain ⟨E, hEP, hE, hEcard⟩ := exists_isElemAbelian_of_le_rank hp hPp (k := 3)
     (by rw [rank_eq_pRank_of_isPGroup hp hPp]; exact h3)
   have hEN : E ≤ Subgroup.normalizer (C : Set G) := hEP.trans hPC
@@ -149,7 +154,7 @@ theorem not_isCyclic_qCoreOf_fstarZero {H : Subgroup G} {p : ℕ} (hp : p.Prime)
     have hle : E ⊓ Subgroup.centralizer (C : Set G) ≤ C :=
       (inf_le_inf_right _ hEP).trans (inf_centralizer_qCoreOf_fstarZero_le H hp)
     have hc : IsCyclic (E ⊓ Subgroup.centralizer (C : Set G) : Subgroup G) :=
-      G63.isCyclic_of_le hcyc hle
+      isCyclic_of_le' hcyc hle
     have hexp : Monoid.exponent (E ⊓ Subgroup.centralizer (C : Set G) : Subgroup G) ∣ p :=
       Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (hE.2 x x.2.1)
     rw [IsCyclic.exponent_eq_card] at hexp

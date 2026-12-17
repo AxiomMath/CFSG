@@ -19,33 +19,6 @@ section Conj
 variable {G : Type} [Group G] [Finite G] {H L L' : Subgroup G}
 
 omit [Finite G] in
-theorem map_conj_eq_iff {c : G} :
-    L.map (MulAut.conj c).toMonoidHom = L ↔ c ∈ Subgroup.normalizer (L : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [← h]; exact ⟨y, hy, rfl⟩
-    · intro hy
-      rw [← h] at hy
-      obtain ⟨l, hl, hly⟩ := hy
-      have : l = y := by
-        have : c * l * c⁻¹ = c * y * c⁻¹ := hly
-        simpa using this
-      rwa [this] at hl
-  · intro h
-    ext y
-    constructor
-    · rintro ⟨l, hl, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp h l).mp hl
-    · intro hy
-      refine ⟨c⁻¹ * y * c, ?_, by simp [MulAut.conj_apply]; group⟩
-      have e : c * (c⁻¹ * y * c) * c⁻¹ = y := by group
-      exact (Subgroup.mem_normalizer_iff.mp h (c⁻¹ * y * c)).mpr (by rw [e]; exact hy)
-
-omit [Finite G] in
 theorem isComponentIn_conj (hL : IsComponentIn L H) {c : G} (hc : c ∈ H) :
     IsComponentIn (L.map (MulAut.conj c).toMonoidHom) H := by
   have hK := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj (⟨c, hc⟩ : ↥H)) hL.2
@@ -58,7 +31,7 @@ theorem isComponentIn_conj (hL : IsComponentIn L H) {c : G} (hc : c ∈ H) :
     · rintro ⟨l, hl, rfl⟩
       exact ⟨_, ⟨⟨l, hL.1 hl⟩, Subgroup.mem_subgroupOf.mpr hl, rfl⟩, rfl⟩
   rw [← hmap]
-  exact isComponentIn_map hK
+  exact ComponentEmbedding.isComponentIn_map_subtype hK
 
 theorem commute_of_isComponentIn_ne (hL : IsComponentIn L H) (hL' : IsComponentIn L' H)
     (hne : L ≠ L') {a b : G} (ha : a ∈ L) (hb : b ∈ L') : a * b = b * a := by

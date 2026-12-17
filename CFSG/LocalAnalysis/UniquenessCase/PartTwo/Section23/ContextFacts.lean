@@ -96,7 +96,7 @@ theorem V_le_T (h4 : S23_4 D Ch) (h1930 : H1930 D) : c.V ≤ D.T :=
 
 theorem V_ne_bot (_h4 : S23_4 D Ch) (_h1930 : H1930 D) : c.V ≠ ⊥ := by
   intro hV
-  have hZ : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZ : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   exact uc22main1_Z_ne_bot D (le_bot_iff.mp (hV ▸ hZ))
 
 theorem normalizer_V_eq (h4 : S23_4 D Ch) (h1930 : H1930 D) :
@@ -134,7 +134,7 @@ theorem isElemAbelian_E (h4 : S23_4 D Ch) (h39 : S23_39 D Ch) (h1930 : H1930 D) 
     rw [Ctx23L.E]
     exact uc22br4_conjClosure_eq D.M c.V
   rw [hEeq, Subgroup.iSup_eq_closure]
-  refine CFSG.Quasithin.B2F.isElemAbelian_closure ?_ ?_
+  refine Sporadic.Th.Max3.Rank.isElemAbelian_closure ?_ ?_
   · intro a ha b hb
     obtain ⟨m, hma⟩ := Set.mem_iUnion.1 ha
     obtain ⟨n, hnb⟩ := Set.mem_iUnion.1 hb
@@ -154,8 +154,8 @@ theorem isElemAbelian_E (h4 : S23_4 D Ch) (h39 : S23_39 D Ch) (h1930 : H1930 D) 
 
 theorem E_ne_bot (_h4 : S23_4 D Ch) (_h1930 : H1930 D) : c.E ≠ ⊥ := by
   intro hE
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
-  have hVE : c.V ≤ c.E := uc22p22v_le_conjClosure D.M c.V
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
+  have hVE : c.V ≤ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V
   exact uc22main1_Z_ne_bot D (le_bot_iff.mp (hE ▸ (hZV.trans hVE)))
 
 theorem normalizer_E_eq (h4 : S23_4 D Ch) (h39 : S23_39 D Ch) (h1930 : H1930 D) :
@@ -192,7 +192,7 @@ theorem Z_right_TI (h4 : S23_4 D Ch) (h1930 : H1930 D) (g : G) :
   rcases h with h | h
   · exact Or.inl h
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge (inf_eq_left.mp h)
-      (le_of_eq (CFSG.Quasithin.E3.card_conjSubgroup D.Z g))).symm
+      (le_of_eq (S153E.card_conjSubgroup153 D.Z g))).symm
 
 include c in
 theorem conjSubgroup_TI (h4 : S23_4 D Ch) (h1930 : H1930 D) (k g : G) :
@@ -234,7 +234,7 @@ theorem conjSubgroup_TI (h4 : S23_4 D Ch) (h1930 : H1930 D) (k g : G) :
       CFSG.Quasithin.conjSubgroup D.Z (k*g) := inf_eq_left.mp hleft
   have hcard : Nat.card (CFSG.Quasithin.conjSubgroup D.Z (k*g)) =
       Nat.card (CFSG.Quasithin.conjSubgroup D.Z k) := by
-    rw [CFSG.Quasithin.E3.card_conjSubgroup, CFSG.Quasithin.E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153]
   have heq : CFSG.Quasithin.conjSubgroup D.Z k =
       CFSG.Quasithin.conjSubgroup D.Z (k*g) :=
     Subgroup.eq_of_le_of_card_ge hle hcard.le
@@ -309,3 +309,21 @@ end Ctx23L
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 
 end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.S231
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {D : Data G} {Ch : Choice2011 G}
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.UC22.Ctx23L.inf_Z_ne_bot_of_eq_conjClosure (c : Ctx23L D Ch) {V : Subgroup G}
+    (hVeq : V = conjClosure c.N (V ⊓ D.Z)) (hVne : V ≠ ⊥) : V ⊓ D.Z ≠ ⊥ := by
+  intro hVZ
+  refine hVne ?_
+  have hN : c.N ≤ normalizer ((⊥ : Subgroup G) : Set G) := by
+    rw [Subgroup.normalizer_eq_top]; exact le_top
+  have hle : conjClosure c.N (V ⊓ D.Z) ≤ (⊥ : Subgroup G) := by
+    rw [hVZ]
+    exact uc22p22v_conjClosure_le hN le_rfl
+  rw [hVeq]
+  exact le_bot_iff.mp hle
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.S231

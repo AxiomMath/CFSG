@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Field
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Unitary
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23Levi
 public import CFSG.Foundations.FactPrime
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -145,12 +147,12 @@ theorem four_props
   refine ⟨Subtype.ext ?_, fun z => Subtype.ext ?_, ?_⟩
   · rcases h with h | h | h | h <;> rw [Subgroup.coe_mul, h, Subgroup.coe_one]
     · exact one_mul 1
-    · exact cE'_mul_self
+    · exact EvenSporadicStandard.Induction.bFix_cE'_mul_cE'
     · calc cE' * xhatEam * (cE' * xhatEam) = cE' * (xhatEam * cE') * xhatEam := by
             simp only [mul_assoc]
         _ = cE' * (cE' * xhatEam) * xhatEam := by rw [hc xhatEam]
         _ = cE' * cE' * (xhatEam * xhatEam) := by simp only [mul_assoc]
-        _ = 1 := by rw [cE'_mul_self, xhatEam_mul_self, one_mul]
+        _ = 1 := by rw [EvenSporadicStandard.Induction.bFix_cE'_mul_cE', xhatEam_mul_self, one_mul]
     · exact xhatEam_mul_self
   · rcases h with h | h | h | h <;> rw [Subgroup.coe_mul, Subgroup.coe_mul, h]
     · rw [one_mul, mul_one]
@@ -163,8 +165,8 @@ theorem four_props
     · exact (hx z).symm
   · rcases h with h | h | h | h <;> rw [h]
     · exact one_mem _
-    · exact cE'_mem_commutator
-    · exact mul_mem cE'_mem_commutator xhatEam_mem_commutator
+    · exact CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator
+    · exact mul_mem CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator xhatEam_mem_commutator
     · exact xhatEam_mem_commutator
 
 theorem commute_of_ker
@@ -239,17 +241,8 @@ theorem mul_self_eq_one_of_conj {y e r z : G} (he : e * e = 1) (hz : z * z = 1)
   calc y * y = r * (r⁻¹ * y * r * (r⁻¹ * y * r)) * r⁻¹ := by group
     _ = 1 := by rw [hy'2, mul_one, mul_inv_cancel]
 
-theorem conj_mul_self_conj (g a : G) : g * a * g⁻¹ * (g * a * g⁻¹) = g * (a * a) * g⁻¹ := by
-  group
-
 theorem inv_conj_conj (g a ν : G) :
     g⁻¹ * (g * a * g⁻¹ * ν * (g * a * g⁻¹)⁻¹) * g = a * (g⁻¹ * ν * g) * a⁻¹ := by
-  group
-
-theorem conj_inv_conj (g a : G) : g⁻¹ * (g * a * g⁻¹) * g⁻¹⁻¹ = a := by
-  group
-
-theorem inv_mul_conj_mul (g ν : G) : g⁻¹ * (g * ν * g⁻¹) * g = ν := by
   group
 
 theorem inv_conj_conj' (g y ν : G) :
@@ -319,7 +312,7 @@ theorem mul_self_eq_one_core
 theorem factorization_natCard_CX
     : (Nat.card CX).factorization 11 = 1 := by
   rw [natCard_CX, show (77148607752437760 : ℕ) = 11 * 7013509795676160 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -359,10 +352,6 @@ theorem conj_mem_zpowers_of {M : Type*} [Group M] {a ν : M} (h : a * ν * a⁻�
   rw [← conj_zpow]
   exact zpow_mem h k
 
-theorem mem_normalizer_zpowers {M : Type*} [Group M] [Finite M] {a ν : M}
-    (h : a * ν * a⁻¹ ∈ zpowers ν) : a ∈ normalizer (zpowers ν : Set M) :=
-  mem_normalizer_of_conj_mem fun _ hx => conj_mem_zpowers_of h hx
-
 theorem isPGroup_zpowers {M : Type*} [Group M] {ν : M} (h : orderOf ν = 11) :
     IsPGroup 11 (zpowers ν) :=
   IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
@@ -400,7 +389,7 @@ theorem exists_outer_normalizing
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [e1] at h
     have h2 := commutator_Eam_normal.conj_mem _ h (g₀ : Eam)⁻¹
-    rwa [conj_inv_conj] at h2
+    rwa [conj_inv_conj_eq] at h2
   · rw [conj_mul_self_conj, he₀2, mul_one, mul_inv_cancel]
   · rw [hg₀, inv_conj_conj]
     exact conj_mem_zpowers_of he₀ν ((hg₀ ν₁).1 (mem_zpowers ν₁))
@@ -432,7 +421,7 @@ theorem test_outer
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [e1] at h
     have h2 := commutator_Eam_normal.conj_mem _ h (g : Eam)⁻¹
-    rwa [conj_inv_conj] at h2
+    rwa [conj_inv_conj_eq] at h2
   · obtain ⟨q', hq'⟩ : ∃ q' : CX, (q' : Eam) = q := ⟨⟨q, hQX hq⟩, rfl⟩
     have h1 : g⁻¹ * q' * g ∈ zpowers ν₁ := (hg q').1 (by rw [mem_subgroupOf, hq']; exact hq)
     have h3 : g * e₁ * g⁻¹ * q' * (g * e₁ * g⁻¹)⁻¹ ∈ Q.subgroupOf CX := by
@@ -447,7 +436,7 @@ theorem conj_normalizes
     (hyN : ∀ q ∈ Q, (y₀ : Eam) * q * (y₀ : Eam)⁻¹ ∈ Q) :
     (g⁻¹ * y₀ * g) * ν₁ * (g⁻¹ * y₀ * g)⁻¹ ∈ zpowers ν₁ := by
   have h1 : g * ν₁ * g⁻¹ ∈ Q.subgroupOf CX := by
-    rw [hg, inv_mul_conj_mul]
+    rw [hg, conj_id_one]
     exact mem_zpowers ν₁
   rw [mem_subgroupOf] at h1
   have h3 : y₀ * (g * ν₁ * g⁻¹) * y₀⁻¹ ∈ Q.subgroupOf CX := by
@@ -476,8 +465,8 @@ theorem test_two_elements
   subst hy₀
   obtain ⟨k, hk⟩ := hy2
   have hk' : y₀ ^ 2 ^ k = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hk, Subgroup.coe_one])
-  have h := mul_self_eq_one_core hu hν₁ he₁E he₁2 (mem_normalizer_zpowers he₁N)
-    (mem_normalizer_zpowers (conj_normalizes hg hyN)) ⟨k, conj_two_pow hk'⟩
+  have h := mul_self_eq_one_core hu hν₁ he₁E he₁2 (normalizer_zpowers_of_conj_mem he₁N)
+    (normalizer_zpowers_of_conj_mem (conj_normalizes hg hyN)) ⟨k, conj_two_pow hk'⟩
   exact congrArg Subtype.val (mul_self_of_conj_mul_self h)
 
 theorem rootElevenTest_xhatEam :

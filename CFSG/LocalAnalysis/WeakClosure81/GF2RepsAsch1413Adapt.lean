@@ -9,6 +9,10 @@ public import CFSG.Quasithin.Background.AutOnBasics
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -16,31 +20,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch1413
 
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
-
-private theorem a1413Adapt_mem_center_subgroup_iff {G : Type*} [Group G] {L : Subgroup G}
-    (x : L) : x ∈ Subgroup.center L ↔ (x : G) ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    exact congrArg Subtype.val (h ⟨y, hy⟩)
-  · intro h y
-    exact Subtype.ext (h y y.2)
-
-private theorem a1413Adapt_mem_fixV_zpowers_iff {V : Type*} [CommGroup V] {g : MulAut V}
-    {v : V} : v ∈ fixV (Subgroup.zpowers g) ↔ g v = v := by
-  refine ⟨fun h => h g (Subgroup.mem_zpowers g), fun h x hx => ?_⟩
-  have hg : g ∈ MulAction.stabilizer (MulAut V) v := MulAction.mem_stabilizer_iff.mpr h
-  exact MulAction.mem_stabilizer_iff.mp ((Subgroup.zpowers_le.mpr hg) hx)
-
-private theorem a1413Adapt_zpow_eq_one_or_self {G : Type*} [Group G] {g : G}
-    (hg : g * g = 1) (m : ℤ) : g ^ m = 1 ∨ g ^ m = g := by
-  have hg2 : g ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two]; exact hg
-  rcases Int.even_or_odd m with ⟨k, hk⟩ | ⟨k, hk⟩
-  · left
-    rw [hk, show k + k = 2 * k by ring, zpow_mul, hg2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, hg2, one_zpow, one_mul, zpow_one]
 
 private theorem a1413Adapt_mem_centralizer_of_conj_mem_centralizer {G : Type*} [Group G]
     {X : Subgroup G} [X.Normal] (hperf : Group.IsPerfect ↥X) {y : G}
@@ -50,7 +29,7 @@ private theorem a1413Adapt_mem_centralizer_of_conj_mem_centralizer {G : Type*} [
   have hψ : conjAct X ⟨y, hyN⟩ = 1 := by
     apply CFSG.Quasithin.SBd14.eq_one_of_central_perfect hperf
     intro x
-    rw [a1413Adapt_mem_center_subgroup_iff, Subgroup.coe_mul, Subgroup.coe_inv,
+    rw [mem_center_iff_mem_centralizer, Subgroup.coe_mul, Subgroup.coe_inv,
       CFSG.Quasithin.AutOn.coe_conjAct_apply]
     exact hcomm x x.2
   rw [Subgroup.mem_centralizer_iff]
@@ -62,41 +41,6 @@ private theorem a1413Adapt_mem_centralizer_of_conj_mem_centralizer {G : Type*} [
     calc y * x = (y * x * y⁻¹) * y := by group
       _ = x * y := by rw [this]
   exact h1.symm
-
-private theorem a1413Adapt_commutatorElement_mul_central_left {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have hcy : z * y = y * z := (Subgroup.mem_center_iff.mp hz y).symm
-  rw [commutatorElement_def]
-  rw [show (x * z) * y * (x * z)⁻¹ * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ by group]
-  rw [hcy]
-  group
-
-private theorem a1413Adapt_commutatorElement_mul_central_right {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  rw [← commutatorElement_inv, a1413Adapt_commutatorElement_mul_central_left hz,
-    commutatorElement_inv]
-
-private theorem a1413Adapt_commutator_sup_center_eq {G : Type*} [Group G] {Z X : Subgroup G}
-    (hZ : Z ≤ Subgroup.center G) [Z.Normal] : ⁅X ⊔ Z, X ⊔ Z⁆ = ⁅X, X⁆ := by
-  apply le_antisymm
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    obtain ⟨x, hx, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha
-    obtain ⟨y, hy, z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-    rw [a1413Adapt_commutatorElement_mul_central_left (hZ hz),
-      a1413Adapt_commutatorElement_mul_central_right (hZ hz')]
-    exact Subgroup.commutator_mem_commutator hx hy
-  · exact Subgroup.commutator_mono le_sup_left le_sup_left
-
-private theorem a1413Adapt_le_of_perfect_le_sup_center {G : Type*} [Group G] {M Z : Subgroup G}
-    (hperf : Group.IsPerfect G) (hZ : Z ≤ Subgroup.center G) [Z.Normal]
-    (h : (⊤ : Subgroup G) ≤ M ⊔ Z) : (⊤ : Subgroup G) ≤ M := by
-  have hG : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-    rw [← _root_.commutator_def (G := G)]; exact hperf.commutator_eq_top
-  calc (⊤ : Subgroup G) = ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ := hG.symm
-    _ ≤ ⁅M ⊔ Z, M ⊔ Z⁆ := Subgroup.commutator_mono h h
-    _ = ⁅M, M⁆ := a1413Adapt_commutator_sup_center_eq hZ (X := M)
-    _ ≤ M := Subgroup.commutator_le_self M
 
 private noncomputable def a1413Adapt_restrictAut {V : Type*} [CommGroup V] {U : Subgroup V}
     (g : stabSub U) : MulAut ↥U :=
@@ -127,9 +71,9 @@ private theorem a1413Adapt_commV_zpowers_le_fixV {V : Type*} [CommGroup V]
   rw [commV, Subgroup.closure_le]
   rintro _ ⟨h, hh, v, rfl⟩
   change h v * v⁻¹ ∈ fixV (Subgroup.zpowers g)
-  rw [a1413Adapt_mem_fixV_zpowers_iff]
+  rw [Quasithin.mem_fixV_zpowers_iff_apply]
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  rcases a1413Adapt_zpow_eq_one_or_self hg m with hm | hm
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hg m with hm | hm
   · rw [hm]; simp
   · rw [hm]
     have hv1 : v * v = 1 := by simpa [pow_two] using hV v
@@ -256,7 +200,7 @@ private theorem a1413Adapt_apply (h64o : Asch6_4Odd) (h64s : Asch6_4Seven)
         rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
         exact h.symm
       have hMtop : M = ⊤ :=
-        le_antisymm le_top (a1413Adapt_le_of_perfect_le_sup_center hXGperf le_rfl htop'.symm.le)
+        le_antisymm le_top (Asch6.le_of_perfect_le_sup_center hXGperf le_rfl htop'.symm.le)
       have hXGleK : XG ≤ K := by
         intro x hx
         have hxM : (⟨x, hx⟩ : ↥XG) ∈ M := by rw [hMtop]; trivial
@@ -287,7 +231,7 @@ private theorem a1413Adapt_apply (h64o : Asch6_4Odd) (h64s : Asch6_4Seven)
       have hz : (⟨a * x * a⁻¹ * x⁻¹, hmemX⟩ : ↥XG) ∈ Subgroup.center ↥XG := by
         rw [hcenterXG, Subgroup.mem_subgroupOf]
         exact hmem
-      have := (a1413Adapt_mem_center_subgroup_iff
+      have := (mem_center_iff_mem_centralizer
         (⟨a * x * a⁻¹ * x⁻¹, hmemX⟩ : ↥XG)).mp hz
       simpa using this
     have haN : a ∈ Subgroup.normalizer (XG : Set ↥G) := by
@@ -354,7 +298,7 @@ private theorem a1413Adapt_apply (h64o : Asch6_4Odd) (h64s : Asch6_4Seven)
       have hz : (⟨a * x * a⁻¹ * x⁻¹, hmemX⟩ : ↥XG) ∈ Subgroup.center ↥XG := by
         rw [hcenterXG, Subgroup.mem_subgroupOf]
         exact hmem
-      have := (a1413Adapt_mem_center_subgroup_iff
+      have := (mem_center_iff_mem_centralizer
         (⟨a * x * a⁻¹ * x⁻¹, hmemX⟩ : ↥XG)).mp hz
       simpa using this
     have haN : a ∈ Subgroup.normalizer (XG : Set ↥G) := by
@@ -485,7 +429,7 @@ private theorem a1413Adapt_apply (h64o : Asch6_4Odd) (h64s : Asch6_4Seven)
     have hz : (⟨y * x * y⁻¹ * x⁻¹, hmemX⟩ : ↥XG) ∈ Subgroup.center ↥XG := by
       rw [hcenterXG, Subgroup.mem_subgroupOf]
       exact hmem
-    have := (a1413Adapt_mem_center_subgroup_iff
+    have := (mem_center_iff_mem_centralizer
       (⟨y * x * y⁻¹ * x⁻¹, hmemX⟩ : ↥XG)).mp hz
     simpa using this
   have hyN : y ∈ Subgroup.normalizer (XG : Set ↥G) := by
@@ -647,7 +591,7 @@ theorem asch1413_adapt64 (h64o : Asch6_4Odd) (h64s : Asch6_4Seven) {Q : Type} [G
       refine MulEquiv.ext (fun u => ?_)
       apply Subtype.ext
       change ρ z (u : V) = (u : V)
-      exact (a1413Adapt_mem_fixV_zpowers_iff (g := ρ z)).mp (hUfix u.2)
+      exact (Quasithin.mem_fixV_zpowers_iff_apply (g := ρ z)).mp (hUfix u.2)
     have hXntII : ∃ x : ↥G, (x : Q) ∈ X ∧ ρII x ≠ 1 := by
       by_contra h
       have htriv : ∀ x : ↥G, (x : Q) ∈ X → ρII x = 1 := by

@@ -205,3 +205,21 @@ theorem fundamental_tensor_orbits_and_fixed_characters (hF : Fintype.card F = 2 
 end Orbits
 
 end CFSG.QuasithinUnique.Setup.X7a
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL
+open scoped MatrixGroups Matrix
+open Matrix
+
+public theorem frobPow_eq_iterate {F : Type} [Field F] [CharP F 2] (j : ℕ) (x : SL(3, F)) :
+    CFSG.QuasithinUnique.Setup.X7a.frobPow F j x =
+      (CFSG.QuasithinUnique.Setup.X7a.frobSL F)^[j] x := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    show CFSG.QuasithinUnique.Setup.X7a.frobSL F
+        (CFSG.QuasithinUnique.Setup.X7a.frobPow F j x) = _
+    rw [ih, Function.iterate_succ_apply']
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL

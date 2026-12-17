@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import Certificates.Kernel.Sporadic.OddCore.J2CnF
 public import Certificates.Kernel.Sporadic.OddCore.CentGlue
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -37,16 +39,8 @@ theorem tsTb {k : Nat} (hk : k < 14) : j2Tb k = ⟪S k⟫ := by
   rw [← tabT_natArr (j2Tb k), h]
   rfl
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem pows (P : Nat) : Pows 315 9 P (ppw 315 9 P) :=
-  ⟨rfl, fun e => strictN_eq (ppw 315 9 P e) (fun q => pcomp 315 9 (mask 9) P q)⟩
-
-theorem not_of_bIf {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
+  ⟨rfl, fun e => CFSG.KS.PF.strictN_eqP (ppw 315 9 P e) (fun q => pcomp 315 9 (mask 9) P q)⟩
 
 theorem allRec_iff {cnt : Nat} {T PL : Nat → Nat} {p : Table → Bool} :
     (hRec 315 9 cnt T PL).1.all p = true ↔ ∀ i < cnt, p ⟪T i⟫ = true := by
@@ -73,7 +67,7 @@ theorem rec_eq {k cnt : Nat} {G GI T PL POS SRT SRI HS HSI : Nat → Nat} {gs : 
     (hE : penumSlK 315 9 (mask 9) (315 * 9) true G GI k cnt T PL POS SRT SRI 0 cnt = true)
     (hH : slK cnt (hsortPtK 315 9 (mask 9) cnt T HS HSI) 0 cnt = true) :
     mulClosureH 315 gs.toArray 40 = hRec 315 9 cnt T PL :=
-  (mulH_sound hn hG hg hh
+  (mulH_sound CertificateChecks.KernelSpor.J2Loc.hn hG hg hh
     (fun i hi => penumSl_spec (i := i) hE (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
     (fun i hi => slK_spec hH i (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)).1
 
@@ -92,7 +86,7 @@ theorem enum_of {k cnt m : Nat} {G GI GJ T PL POS SRT SRI HS HSI CL : Nat → Na
       (findPtK cnt T (prodQK 315 9 (mask 9) (k + k) T (bothK k GI GJ)) CL) 0
       (Nat.mul cnt (k + k)) = true)
     (hm : cnt = m) : enumOK 315 40 m gs = true :=
-  enumOK_of hn hG hg hgj hh
+  enumOK_of CertificateChecks.KernelSpor.J2Loc.hn hG hg hgj hh
     (fun i hi => penumSl_spec (i := i) hE (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
     (fun i hi => slK_spec hH i (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
     (fun c hc => slK_spec hCl c (Nat.zero_le _) (by rw [Nat.zero_add]; exact hc) hc) hm
@@ -140,7 +134,7 @@ theorem sift_of {a : Nat} (ha : cK a = true) (h : sK a = true) : j2Sift ⟪a⟫ 
 
 theorem invo_of {a : Nat} (ha : cK a = true) (h : Nat.beq (pc a a) J2Cn.idK = true) :
     invoOK 315 ⟪a⟫ = true := by
-  rw [invoOK_eq' (by norm_num), compT_unpack ha ha, hid, tblEq_unpack (canonK_pcomp ha ha) hidc]
+  rw [invoOK_eq' (by norm_num), compT_unpack ha ha, CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack (canonK_pcomp ha ha) CertificateChecks.KernelSpor.J2Loc.hidc]
   exact h
 
 theorem invOK_of {a ai : Nat} (ha : cK a = true) (hai : cK ai = true) (h : iK a ai = true) :
@@ -150,12 +144,8 @@ theorem invOK_of {a ai : Nat} (ha : cK a = true) (hai : cK ai = true) (h : iK a 
 
 theorem ne_of {a d : Nat} (ha : cK a = true) (hd : cK d = true)
     (h : bIf(Nat.beq a d, false, true) = true) : (!tblEq 315 ⟪a⟫ ⟪d⟫) = true := by
-  rw [tblEq_unpack ha hd, not_of_bIf h]
+  rw [tblEq_unpack ha hd, MaxD2.bnot_e h]
   rfl
-
-theorem all4 {p : Table → Bool} {a b c d : Table} (ha : p a = true) (hb : p b = true)
-    (hc : p c = true) (hd : p d = true) : [a, b, c, d].all p = true := by
-  simp [ha, hb, hc, hd]
 
 theorem all5 {p : Table → Bool} {a b c d e : Table} (ha : p a = true) (hb : p b = true)
     (hc : p c = true) (hd : p d = true) (he : p e = true) : [a, b, c, d, e].all p = true := by
@@ -164,7 +154,7 @@ theorem all5 {p : Table → Bool} {a b c d e : Table} (ha : p a = true) (hb : p 
 theorem quadIn_eq {Y : Nat} (ct : cK tK = true) (cx : cK xK = true) (hY : cK Y = true) :
     quadIn 315 ⟪tK⟫ ⟪xK⟫ ⟪Y⟫ = quadK Y := by
   unfold quadIn quadK
-  rw [hid, tblEq_unpack hY hidc, tblEq_unpack hY ct, tblEq_unpack hY cx, compT_unpack ct cx,
+  rw [CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack hY CertificateChecks.KernelSpor.J2Loc.hidc, tblEq_unpack hY ct, tblEq_unpack hY cx, compT_unpack ct cx,
     tblEq_unpack hY (canonK_pcomp ct cx)]
   rfl
 
@@ -300,18 +290,18 @@ theorem j2 : j2S16OK = true := by
     exact conj_eq cr cb cr cmi0 f11
   have g21 : commTT 315 ⟪vK⟫ ⟪tK⟫ = true := comm_of cv ct f12
   have g22 : commTT 315 ⟪xK⟫ ⟪tK⟫ = true := comm_of cx ct f13
-  have pw := powT_unpack (pows vK) hid hidc cv
-  have pwc := pows_canon (pows vK) hidc cv
+  have pw := powT_unpack (pows vK) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc cv
+  have pwc := pows_canon (pows vK) CertificateChecks.KernelSpor.J2Loc.hidc cv
   have g23 : tblEq 315 (powT 315 4 ⟪vK⟫) ⟪tK⟫ = true := by
     rw [pw 4, tblEq_unpack (pwc 4) ct]
     exact f14
   have g24 : tblEq 315 (powT 315 8 ⟪vK⟫) (idT 315) = true := by
-    rw [pw 8, hid, tblEq_unpack (pwc 8) hidc]
+    rw [pw 8, CertificateChecks.KernelSpor.J2Loc.hid, tblEq_unpack (pwc 8) CertificateChecks.KernelSpor.J2Loc.hidc]
     exact f15
   have g25 : invoOK 315 ⟪xK⟫ = true := invo_of cx f16
   have g26 : (!tblEq 315 ⟪xK⟫ (idT 315)) = true := by
-    rw [hid]
-    exact ne_of cx hidc f17
+    rw [CertificateChecks.KernelSpor.J2Loc.hid]
+    exact ne_of cx CertificateChecks.KernelSpor.J2Loc.hidc f17
   have g27 : (!tblEq 315 ⟪xK⟫ ⟪tK⟫) = true := ne_of cx ct f18
   have g28 : invOK 315 ⟪vK⟫ (invT 315 ⟪vK⟫) = true := invOK_of cv cmi1 iv
   have g29 : tblEq 315 (compT 315 (compT 315 ⟪xK⟫ ⟪vK⟫) ⟪xK⟫) (invT 315 ⟪vK⟫) = true := by
@@ -342,7 +332,7 @@ theorem j2 : j2S16OK = true := by
   have g35 : enumOK 315 40 32 [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫] = true :=
     enum_of (fun j hj => (gen1 bR hj).2.1) tR gjR hR rE rH rCl (Nat.eq_of_beq_eq_true nR)
   have g36 : (centCount 315 40 [⟪S 3⟫, ⟪S 4⟫, ⟪S 5⟫, ⟪S 6⟫] [⟪rK⟫] == 8) = true := by
-    rw [centCount_eq (hi := 1) hn (fun j hj => (gen1 bR hj).2.1) tR hR
+    rw [centCount_eq (hi := 1) CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (gen1 bR hj).2.1) tR hR
       (fun i hi => penumSl_spec (i := i) rE (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
       (fun i hi => slK_spec rH i (Nat.zero_le _) (by rw [Nat.zero_add]; exact hi) hi)
       (by rw [Nat.eq_of_beq_eq_true nR]; norm_num)

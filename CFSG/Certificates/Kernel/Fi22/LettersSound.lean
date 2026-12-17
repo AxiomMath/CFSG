@@ -15,9 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.TW CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th.
 
 variable {P S : Nat}
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem orbList_length (t : Nat) : ∀ c j, (orbList t j c).length = c
   | 0, _ => rfl
   | c + 1, j => by simp [orbList, orbList_length t c]
@@ -85,10 +82,6 @@ theorem reg_three (y : Nat) : reg P 3 y = reg P 0 y := by
   unfold reg
   rw [regT_three, regT_lt (by norm_num)]
 
-theorem TR_congr {n : Nat} {t : Table} {f g : Nat → Nat} (h : TR n t f) (hfg : ∀ i < n, f i = g i) :
-    TR n t g :=
-  ⟨h.1, fun i hi => by rw [← hfg i hi]; exact h.2 i hi⟩
-
 theorem gen_facts (hg : genChkK P = true) {y : Nat} (hy : y < 3510) :
     reg P 0 y < 3510 ∧ reg P 1 y < 3510 ∧ reg P 2 y < 3510 ∧ reg P 2 (reg P 1 y) = y ∧ reg P 1 (reg P 2 y) = y := by
   have h := allN_spec hg y hy
@@ -140,7 +133,7 @@ theorem exF_succ (f k : Nat) : exF S (f + 1) k =
 theorem rule_facts {k : Nat} (h : ruleChkK P S k = true) :
     raOf S k < k ∧ rbOf S k < k ∧ ∀ x < 3510, reg P k x = reg P (raOf S k) (reg P (rbOf S k) x) := by
   unfold ruleChkK at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [KC.C690.gcSB, KC.C690.gcSB] at h
   simp only [bAnd_iff, Nat.blt_eq] at h
   obtain ⟨h1, h2, h3⟩ := h
   exact ⟨h1, h2, fun x hx => Nat.eq_of_beq_eq_true (allN_spec h3 x hx)⟩
@@ -186,7 +179,7 @@ theorem word_facts (hg : genChkK P = true) (hr : ∀ k, 4 ≤ k → k < 137 → 
   intro j hj
   have hT := wordT_TR (n := 3510) (by norm_num) (gens := genTables orbL)
     (G := gz P) (chainWords ())[j]! fun z _ => tr_gen hg z
-  refine TR_congr hT fun x hx => ?_
+  refine KC.Co2Eleven.Snd.tr_congr hT fun x hx => ?_
   have hwj : wrOf S j < 137 := Nat.blt_eq.mp (allN_spec hwr j hj)
   have hf := slp_spec hg hr 136 (wrOf S j) (by omega) hwj x hx
   rw [← hf.2, hw j hj, List.foldr_map, List.foldr_map]
@@ -208,24 +201,13 @@ theorem LJk_eq (l x : Nat) :
 theorem inv_facts {j : Nat} (h : invChkK P S j = true) {x : Nat} (hx : x < 3510) :
     invL P j x < 3510 ∧ invL P j (reg P (wrOf S j) x) = x ∧ reg P (wrOf S j) (invL P j x) = x := by
   unfold invChkK at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have h' := allN_spec h x hx
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h'
   exact h'
 
 @[expose] noncomputable def LJA (P S : Nat) : Array Table :=
   Array.ofFn (n := 32) fun l => Array.ofFn (n := 3510) fun x => UInt32.ofNat (LJk P S l.val x.val)
-
-theorem TR_ext {n : Nat} {t u : Table} {f : Nat → Nat} (ht : TR n t f) (hu : TR n u f) : t = u := by
-  apply Array.ext (by rw [ht.1, hu.1])
-  intro i hi1 hi2
-  have hi : i < n := by rw [← ht.1]; exact hi1
-  have e1 := (ht.2 i hi).1
-  have e2 := (hu.2 i hi).1
-  unfold ap at e1 e2
-  rw [getElem!_pos _ i hi1] at e1
-  rw [getElem!_pos _ i hi2] at e2
-  exact UInt32.toNat_inj.mp (e1.trans e2.symm)
 
 theorem LJA_size : (LJA P S).size = 32 := by
   unfold LJA
@@ -274,12 +256,12 @@ theorem letters_sound (hg : genChkK P = true) (hr : ∀ k, 4 ≤ k → k < 137 �
     rw [hget]
     by_cases hev : l % 2 = 0
     · simp only [hev, ↓reduceIte]
-      exact TR_congr (hwj (l / 2) hj) fun x _ => by simp only [LJk_eq, hev, ↓reduceIte]
+      exact KC.Co2Eleven.Snd.tr_congr (hwj (l / 2) hj) fun x _ => by simp only [LJk_eq, hev, ↓reduceIte]
     · simp only [hev, ↓reduceIte]
       have hf := hwj (l / 2) hj
       have hT := invT_TR (by norm_num) hf (g := invL P (l / 2)) fun x hx =>
         ⟨(inv_facts (hi _ hj) hx).1, (inv_facts (hi _ hj) hx).2.2, (inv_facts (hi _ hj) hx).2.1⟩
-      exact TR_congr hT fun x _ => by simp only [LJk_eq, hev, ↓reduceIte]
+      exact KC.Co2Eleven.Snd.tr_congr hT fun x _ => by simp only [LJk_eq, hev, ↓reduceIte]
   exact ⟨hsz, htr, arr_eq hsz LJA_size htr fun l hl => LJA_TR hl fun x hx => ((htr l hl).2 x hx).2⟩
 
 end CFSG.KS.Fi22L

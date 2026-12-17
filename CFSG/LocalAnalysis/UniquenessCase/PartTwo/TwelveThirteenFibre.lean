@@ -106,12 +106,6 @@ private theorem exists_sylow_top {Q : Subgroup (Perm Ω)} (hQ : IsPGroup 2 Q) :
   obtain ⟨P₂, hQP₂⟩ := hQ.exists_le_sylow
   exact ⟨P₂, hQP₂, le_top, P₂.isPGroup, fun R _ hR hle => P₂.maximal_isPGroup.eq_of_ge hR hle⟩
 
-private theorem card_fibreStab {ι : Type} [Fintype ι] [DecidableEq ι] (f : Ω → ι) :
-    Nat.card (fibreStab f) = ∏ i, (Fintype.card {a // f a = i}).factorial := by
-  rw [← DomMulAct.stabilizer_card f, ← Nat.card_eq_fintype_card]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun g =>
-    ⟨fun h => funext h, fun h x => congrFun h x⟩)
-
 private theorem ncard_small_le {P : Subgroup (Perm Ω)} (hP : fusionIsSylowIn 2 P ⊤) :
     {x : Ω | Nat.card (orbit P x) < 4}.ncard ≤ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

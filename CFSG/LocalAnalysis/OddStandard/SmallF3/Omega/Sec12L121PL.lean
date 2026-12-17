@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L121Fin
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -8,15 +9,12 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private lemma zmod_two_val_eq (a : ZMod 2) : a.val = 0 ∨ a.val = 1 := by
-  fin_cases a <;> decide
-
 @[simp] private lemma zmod_two_val_one : (1 : ZMod 2).val = 1 := by decide
 
 private lemma pow_zmod_two_add {Q : Type} [Monoid Q] (hsq : ∀ x : Q, x * x = 1)
     (x : Q) (a b : ZMod 2) : x ^ (a + b).val = x ^ a.val * x ^ b.val := by
   rw [ZMod.val_add]
-  rcases zmod_two_val_eq a with ha | ha <;> rcases zmod_two_val_eq b with hb | hb <;>
+  rcases val_zmod2 a with ha | ha <;> rcases val_zmod2 b with hb | hb <;>
     rw [ha, hb] <;> norm_num; simp [hsq]
 
 private def Pc {Q : Type} [CommMonoid Q] (q : Fin 5 → Q) (c : Fin 5 → ZMod 2) : Q :=

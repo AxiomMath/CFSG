@@ -103,3 +103,59 @@ theorem mem_iff_of_forall₂ {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List �
   | cons hab _ ih => rw [List.mem_cons, List.mem_cons, hx.eq_iff hab, ih]
 
 end CFSG.LargeExtraspecial.O62
+
+end
+
+namespace CFSG.LargeExtraspecial.O62
+
+public theorem exists_coded_of_mem_left {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
+    (h : List.Forall₂ Coded gs cs) {g : V₀ ≃ₗ[ZMod 2] V₀} (hg : g ∈ gs) :
+    ∃ c ∈ cs, Coded g c := by
+  induction h with
+  | nil => simp at hg
+  | cons hab _ ih =>
+    rcases List.mem_cons.mp hg with rfl | hg
+    · exact ⟨_, List.mem_cons_self, hab⟩
+    · obtain ⟨c, hc, hgc⟩ := ih hg
+      exact ⟨c, List.mem_cons_of_mem _ hc, hgc⟩
+
+end CFSG.LargeExtraspecial.O62
+
+namespace CFSG.LargeExtraspecial.O62
+
+public theorem exists_coded_of_mem_right {gs : List (V₀ ≃ₗ[ZMod 2] V₀)} {cs : List ℕ}
+    (h : List.Forall₂ Coded gs cs) {c : ℕ} (hc : c ∈ cs) : ∃ g ∈ gs, Coded g c := by
+  induction h with
+  | nil => simp at hc
+  | cons hab _ ih =>
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨_, List.mem_cons_self, hab⟩
+    · obtain ⟨g, hg, hgc⟩ := ih hc
+      exact ⟨g, List.mem_cons_of_mem _ hg, hgc⟩
+
+end CFSG.LargeExtraspecial.O62
+
+namespace CFSG.LargeExtraspecial.O62
+open Code
+open Check
+
+public theorem comm_of_coded {x y : V₀ ≃ₗ[ZMod 2] V₀} {a b : ℕ} (hx : Coded x a) (hy : Coded y b)
+    (h : x * y = y * x) : comm a b = true := by
+  have e := ((hx.mul hy).eq_iff (hy.mul hx)).mp h
+  simp [Check.comm, e]
+
+end CFSG.LargeExtraspecial.O62
+
+namespace CFSG.LargeExtraspecial.O62
+open Code
+open Check
+
+public theorem isInv_of_coded {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hx : Coded x c) (h2 : x ^ 2 = 1)
+    (h1 : x ≠ 1) : isInv c = true := by
+  have hsq : Coded (x * x) (mul c c) := hx.mul hx
+  rw [← pow_two, h2] at hsq
+  have e1 : mul c c = one := (hsq.eq_iff coded_one).mp rfl
+  have e2 : c ≠ one := fun h => h1 ((hx.eq_iff coded_one).mpr h)
+  simp [isInv, e1, e2]
+
+end CFSG.LargeExtraspecial.O62

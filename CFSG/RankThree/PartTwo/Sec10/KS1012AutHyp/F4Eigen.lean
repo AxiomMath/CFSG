@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,28 +11,6 @@ open Polynomial
 open scoped Matrix
 
 namespace CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp
-
-theorem exists_ne_zero_ne_one_of_card_four {K : Type} [Field K] (hK : Nat.card K = 4) :
-    ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  by_contra h
-  push Not at h
-  have hsub : (Set.univ : Set K) ⊆ ({0, 1} : Set K) := fun x _ => by
-    by_cases hx : x = 0
-    · exact Or.inl hx
-    · exact Or.inr (h x hx)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ, hK, Set.ncard_pair zero_ne_one] at h1
-  norm_num at h1
-
-theorem pow_three_eq_one_of_card_four {K : Type} [Field K] (hK : Nat.card K = 4) {l : K}
-    (hl : l ≠ 0) : l ^ 3 = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one l hl
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  simpa using h
 
 theorem cube_scalar_eq_one {K : Type} [Field K] (hK : Nat.card K = 4)
     (A : Matrix (Fin 3) (Fin 3) K) (hdet : A.det = 1) (μ : K)

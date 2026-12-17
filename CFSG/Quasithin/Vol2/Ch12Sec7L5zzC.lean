@@ -6,6 +6,7 @@ import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 import all CFSG.Quasithin.Vol2.Ch12Sec7L5zz
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zzA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,7 +83,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} {t z : G} (s : Set
 include s
 
 theorem LT_le_normalizer_V (h1222 : Stmt12_2_2) : L ⊔ T ≤ Subgroup.normalizer (V : Set G) :=
-  sup_le (S127.Mod.L_le_normalizer s.setting.hyp)
+  sup_le (L5.le_normalizer_V s.setting.hyp)
     (S127.Mod.T_le_normalizer h1222 s.setting.hyp)
 
 theorem LT_le_normalizer_L : L ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
@@ -98,8 +99,8 @@ theorem LT_le_normalizer_WZ (h1222 : Stmt12_2_2) :
       (s.LT_le_normalizer_V h1222 hg)
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
   obtain ⟨hwQ, hwZ, hwX, hw2⟩ := hw
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hgQ w).mp hwQ, S127.conj_mem_centralizer hgQ hwZ,
-    S127.conj_mem_centralizer hgX hwX, ?_⟩
+  refine ⟨(Subgroup.mem_normalizer_iff.mp hgQ w).mp hwQ, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgQ hwZ,
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgX hwX, ?_⟩
   calc g * w * g⁻¹ * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
     _ = 1 := by rw [hw2, mul_one, mul_inv_cancel]
 
@@ -219,7 +220,7 @@ theorem piLT_surjective
     show s.piLT h1222 hC ⟨l * u, Subgroup.mul_mem _ hlLT huLT⟩ i = _
     rw [s.piLT_apply h1222 hC _ hm, e, map_mul, C.cB_mul, ha, hu, permFn_rot]
   have htop := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 4))
-    support_finRotate (0 : Fin 6)
+    supportFinset_finRotate (0 : Fin 6)
   intro σ
   have hσ : σ ∈ (s.piLT h1222 hC).range := by
     have hle : Subgroup.closure ({finRotate 6, Equiv.swap 0 ((finRotate 6) 0)} :

@@ -4,8 +4,6 @@ public import CFSG.Monster.GMS.CoTwoMain
 public import CFSG.Monster.GMS.CoTwoModule
 public import CFSG.Monster.GMS.CoTwoPerfectGen
 public import CFSG.Sporadic.Co1.Module.CoTwoNortonData
-public import Certificates.Certificate10029
-public meta import CFSG.Sporadic.Co1.Module.CoTwoData
 public meta import CFSG.Sporadic.Co1.Module.CoTwoNortonData
 public meta import CFSG.Sporadic.Co1.Module.Orbits
 public meta import Certificates.Data.CFSGNative.Co1.Odd
@@ -13,7 +11,6 @@ public meta import Certificates.Data.CFSGNative.Co1.CoTwoChain
 public import CFSG.Monster.GMS.F1Basic
 public import CFSG.Monster.GMS.Facts.Section36
 public import CFSG.Monster.GMS.NotConj
-public import CFSG.Sporadic.Co1.Module.CoTwoData
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
@@ -21,6 +18,7 @@ public import Certificates.Certificate10035
 public meta import Certificates.Certificate10067
 public import Certificates.Kernel.Co1B.Tri2045
 public meta import Certificates.Kernel.Co1B.Tri2045
+import Certificates.Kernel.Co1M.C10029
 
 public section
 
@@ -31,16 +29,10 @@ open CFSG.Sporadic.Co1.Module (v₂)
 open CFSG.Sporadic.SmallF2 (toVecD)
 open CFSG.Sporadic.Co1.Module.CoTwo
 
-theorem rrA_thirteen : rrA 13 = r1Rows :=
-  Certificates.certificate10029.1
-
-theorem rrA_eighteen : rrA 18 = r2Rows :=
-  Certificates.certificate10029.2
-
 theorem mclRepFacts_regA :
     McLRepFacts (regA 13) (regA 18) (toVecD 24 359217) :=
-  mclRepFacts_of ((mat_regA 13).trans (by rw [rrA_thirteen]))
-    ((mat_regA 18).trans (by rw [rrA_eighteen]))
+  mclRepFacts_of ((mat_regA 13).trans (by rw [CertificateChecks.KernelCo1M.c10029_r1]))
+    ((mat_regA 18).trans (by rw [CertificateChecks.KernelCo1M.c10029_r2]))
 
 theorem co2McLFacts :
     Co2McLFacts :=

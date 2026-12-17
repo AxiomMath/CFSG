@@ -63,7 +63,7 @@ theorem threeCTripleCore_of
     {d₀ : B} {G : Type} [Group G] [Finite G] {a z₀ : G}
     (hG : GMSF1Type d₀ a z₀) : ThreeCTripleCore a z₀ := by
   intro b x w _ hx hw hwC M hM hu
-  obtain ⟨L⟩ := exists_leechSystem co1ModuleUniqueness (hG.2.of_isConj hw)
+  obtain ⟨L⟩ := exists_leechSystem CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness (hG.2.of_isConj hw)
   have hk : LeechOddType w b x 1 := hx.2 w hwC hw
   have hD := LeechCoh.card_image_threeC L hk
   have hMD : M ≤ Subgroup.centralizer ({w} : Set G) ⊓ Subgroup.centralizer {b} ⊓

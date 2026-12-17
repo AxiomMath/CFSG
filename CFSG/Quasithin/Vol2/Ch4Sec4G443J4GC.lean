@@ -8,6 +8,8 @@ public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4P
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -74,7 +76,7 @@ theorem modelM24_of {X : Type} [Group X] [Finite X]
     have hNn : Y ≤ Subgroup.normalizer
         ((Y ⊓ Subgroup.centralizer (V : Set X) : Subgroup X) : Set X) := fun x hx =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
-        normalizer_le_normalizer_centralizer V (hYV hx)⟩
+        normalizer_le_centralizer_normalizer V (hYV hx)⟩
     rcases eq_or_le_ker hYp g hgs hgsolv inf_le_left hNn with h | h
     · have hYC : Y ≤ Subgroup.centralizer (V : Set X) := by
         rw [← h]
@@ -103,7 +105,7 @@ theorem modelM24_of {X : Type} [Group X] [Finite X]
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp (hV11.trans h0)
   have hYfac : (Nat.card ↥Y).factorization 2 = c + 10 := by
     rw [hcardY, hc, show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num, ← mul_assoc, ← pow_add,
-      factorization_two_pow_mul (by norm_num) (by norm_num)]
+      LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul (by norm_num) (by norm_num)]
   have hScard : Nat.card ↥S = 2 ^ (c + 10) := by rw [hS.card_eq, twoPart, hYfac]
   have hc11' : c = 11 := by
     have h1 : 2 ^ (c + 10) ∣ Nat.card X := hScard ▸ Subgroup.card_subgroup_dvd_card S
@@ -121,7 +123,7 @@ theorem modelM24_of {X : Type} [Group X] [Finite X]
       rw [MulEquiv.coe_toMonoidHom, hcg_apply]
       exact hg₀ x hx
     · rw [hP0, Subgroup.card_map_of_injective cg.injective, hScard]
-  have hzS' : z ∈ S := B6.pCoreOf_two_le_of_isSylowTwoOf hS (hVO hzV)
+  have hzS' : z ∈ S := pCoreOf_le_of_isSylowTwoOf hS (hVO hzV)
   have hzP : cg z ∈ P0 := by
     rw [← hSP]
     exact Subgroup.mem_map_of_mem cg.toMonoidHom hzS'
@@ -162,7 +164,7 @@ theorem modelM24_of {X : Type} [Group X] [Finite X]
         (Subgroup.mem_centralizer_singleton_iff.mp (hV0' hz0V0)).symm)
   have hC : (Subgroup.centralizer ({z} : Set X)).map cg.toMonoidHom =
       Subgroup.centralizer ({z0} : Set X) := by
-    rw [J4.map_centralizer_singleton cg z, hz₁]
+    rw [map_centralizer_singleton_eq cg z, hz₁]
   have hKZ : (perfectCore (Subgroup.centralizer ({z} : Set X))).map cg.toMonoidHom = B0 := by
     rw [map_perfectCore, hC, hB0]
   refine ⟨?_, ?_⟩

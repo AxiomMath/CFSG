@@ -7,6 +7,8 @@ import CFSG.Quasithin.Vol2.Ch4Sec3L4314Row
 import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
 import CFSG.Quasithin.Background.GoldschmidtS146RArith
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -37,16 +39,16 @@ theorem j4LFamilyCharTwo_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M
     have hsub : IsSubnormal (B.subgroupOf L) ⊤ := by
       have := CFSG.Quasithin.A4.subnormal_subgroupOf L hBsub
       rwa [hXL', Subgroup.subgroupOf_self] at this
-    have hJs : IsSimpleGroup J := CFSG.Sporadic.J4.isSimpleGroup_J hF
+    have hJs : IsSimpleGroup J := J4Facts.simple hF
     have : IsSimpleGroup ↥L := @MulEquiv.isSimpleGroup _ _ _ _ hJs ψ
-    rcases KGA314J4.eq_bot_or_top_of_isSubnormal hsub (Or.inr rfl) with h | h
+    rcases L239.isSubnormal_of_simple hsub (Or.inr rfl) with h | h
     · apply hB1
       rw [← Subgroup.map_subgroupOf_eq_of_le hBL, h, Subgroup.map_bot]
     · apply hBne
       refine le_antisymm hBL fun l hl => ?_
       have : (⟨l, hl⟩ : ↥L) ∈ B.subgroupOf L := by rw [h]; trivial
       exact this
-  have hns : ¬ Group.IsSolvable ↥(B ⊔ T) := CFSG.Quasithin.A312S.not_isSolvable_sup hB
+  have hns : ¬ Group.IsSolvable ↥(B ⊔ T) := A312Ru.not_isSolvable_join hB
   set Y : Subgroup ↥L := (B ⊔ T).subgroupOf L with hYdef
   let eY : ↥Y ≃* ↥(B ⊔ T) := Subgroup.subgroupOfEquivOfLe hXL
   have hTY : T.subgroupOf L ≤ Y := fun x hx => (le_sup_right : T ≤ B ⊔ T) hx
@@ -61,10 +63,10 @@ theorem j4LFamilyCharTwo_holds (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M
   have hYc : CharTwo Y := KGA314J4.charTwo_transport (Γ := J) (P := P0)
     (CFSG.Quasithin.J4Loc.isSylowTwoOf_P0 : IsSylowTwoOf P0 ⊤)
     (fun Y' hP hY' hns' => KGA314J4.charTwo_of_overgroup hM24Lat hP hY' hns') ψ
-    (KGA314J4.isSylowTwoOf_subgroupOf_top hT) hTY hYne hYns
-  have hXc : CharTwo (B ⊔ T) := charTwo_iff_internal.mpr
+    (isSylowTwoOf_subgroupOf_top'' hT) hTY hYne hYns
+  have hXc : CharTwo (B ⊔ T) := F6.charTwo_iff_centralizer_le.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2 eY
-      (charTwo_iff_internal.mp hYc))
+      (F6.charTwo_iff_centralizer_le.mp hYc))
   exact CFSG.Quasithin.A4.charTwo_of_subnormal hBsub hXc
 
 end J4
@@ -129,7 +131,7 @@ theorem card_modO2_dvd_of_charTwo {B : Subgroup Q} (hB : CharTwo B)
         rw [h1] at h2
         have h3 : p * x = x * p * x⁻¹ * x := by rw [← h2]
         rw [h3, inv_mul_cancel_right]
-      have hint := charTwo_iff_internal.mp hB
+      have hint := F6.charTwo_iff_centralizer_le.mp hB
       exact hint hc
     · intro x hx
       rw [MonoidHom.mem_ker]
@@ -162,7 +164,7 @@ theorem isHat_of_a312Case_cocode24 (hM : A314ModelFacts)
     norm_num
   have hnotS : IsSimpleGroup ↥B → (∃ a b : ↥B, a * b ≠ b * a) → False := by
     intro _ hnc
-    have h1 := pCore_two_eq_bot_of_simple hnc
+    have h1 := CGT.PushingUpLit.SolKAb.pCore_two_eq_bot_of_simple_of_nonabelian hnc
     rw [h1, Subgroup.card_bot] at hO
     norm_num at hO
   unfold A312Case at hcase
@@ -213,7 +215,7 @@ theorem isHat_of_a312Case_cocode24 (hM : A314ModelFacts)
   ·
     obtain ⟨p, hp, hp3, hext, -⟩ := h
     obtain ⟨V, _, hV, hYq, hc⟩ := exists_card_of_isExt hext
-    rw [card_of_isElemAbelianOfRank hV, A313.IsSL2.card_eq hp hYq, hcard] at hc
+    rw [He16.card_isElemAbelianOfRank hV, A313.IsSL2.card_eq hp hYq, hcard] at hc
     have hp5 : 5 ≤ p := by
       rcases (by omega : p = 4 ∨ 5 ≤ p) with rfl | h5
       · norm_num at hp
@@ -310,7 +312,7 @@ theorem isHat_of_a312Case_cocode24 (hM : A314ModelFacts)
       have h2 : 2 ^ 2 * 15 * 2 ^ k = 2 ^ (k + 2) * 15 := by ring
       have h3 : (17280 : ℕ) = 2 ^ 7 * 135 := by norm_num
       rw [h2, h3] at hc
-      have := Ch4.L4314Row.eq_of_two_pow_mul_eq (by decide) (by decide) hc.symm
+      have := eq_of_two_pow_mul (by decide) (by decide) hc.symm
       omega
     · obtain ⟨V, _, hV, hYq, hc⟩ := exists_card_of_isExt h1
       rw [Ch4.L4314Row.card_isZ4Cubed hV, Ch4.L4314Row.card_L32 hYq] at hc
@@ -326,10 +328,6 @@ theorem isHat_of_a312Case_cocode24 (hM : A314ModelFacts)
   ·
     obtain ⟨-, h1, -⟩ := h
     omega
-
-theorem open_isQuasisimple_of {X : Type} [Group X] (h : CFSG.IsQuasisimple X) :
-    CFSG.Open.IsQuasisimple X :=
-  ⟨h.1.1, h.2.1⟩
 
 end Cocode24
 
@@ -358,7 +356,7 @@ theorem inspCocode24_of (h312 : A312ForSQTKCat) (hM : A314ModelFacts)
       rw [hmod] at hdvd
       norm_num at hdvd
     obtain ⟨hq, hZ, ⟨e⟩⟩ := isHat_of_a312Case_cocode24 hM hJ4 hmod hO hc
-    exact ⟨open_isQuasisimple_of hq, hZ, ⟨e⟩⟩
+    exact ⟨LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq, hZ, ⟨e⟩⟩
   · exact (false_of_a312Nonquasi hBK hc (Or.inr (Or.inr (by
       rw [card_eq_modO2_mul, hmod, hO]
       norm_num)))).elim

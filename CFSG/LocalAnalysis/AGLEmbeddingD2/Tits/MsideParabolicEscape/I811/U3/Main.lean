@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddGood
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Main
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreAction
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrob
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -39,13 +40,13 @@ theorem odd_index_of_odd (hF : Nat.card F = (p ^ f) ^ 2)
     have hdvd := two_mul_card_dvd_of_involution sSU_mul_self (sSU_not_mem_range hF) hn hTW hsW
     refine not_two_dvd_index_of_dvd_card hdvd ?_
     rw [card_range_tSU hF, card_SU3 hF]
-    exact not_four_mul_dvd_card _ h4 (two_le_q hF)
+    exact not_four_mul_dvd_card _ h4 (LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF)
   · have hq4 : p ^ f % 4 = 3 := by omega
     by_cases hbad : ∀ x ∈ W, x * zSU hF = zSU hF * x → x ∈ normA0 hF ω
     ·
       obtain ⟨ν, -, hν2, hνq⟩ := exists_unit_orderOf_card_add_one hF hp2
       have hB := badCase_model hF hp2 hω hq3 hq4 hν2 hνq hNW hbad
-      exact absurd (S3AmalgamBound.OvergroupA5.isPSolvable_of_isSolvable Nat.prime_three
+      exact absurd (HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable Nat.prime_three
         (BadCase.isSolvable hB)) hW
     ·
       push Not at hbad
@@ -62,7 +63,7 @@ theorem exists_orderOf_three (hF : Nat.card F = (p ^ f) ^ 2) (hq3 : p ^ f % 3 = 
   have hF3 : 3 ∣ Nat.card Fˣ := by
     rw [Nat.card_units, hF]
     have h2 : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq3]
-    have h3 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ (by have := two_le_q hF; omega)
+    have h3 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ (by have := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF; omega)
     omega
   exact exists_prime_orderOf_dvd_card' 3 hF3
 

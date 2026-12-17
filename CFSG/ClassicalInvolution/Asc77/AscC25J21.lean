@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.Asc77.AscC25X8
 public import CFSG.ClassicalInvolution.Uniform.UTwinSolv
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -50,7 +51,7 @@ theorem nc4SU_three {e : ℕ} (hadm : StatedLieAdmissible .PSU 4 p e) (hp2 : p �
     rw [hm, pow_add, pow_mul, hω4, one_pow, one_mul]
     linear_combination ω * hω
   have h2 : (2 : GaloisField p (2 * e)) ≠ 0 :=
-    two_ne_zero_of_charP_ne_two (K := GaloisField p (2 * e)) hp2
+    RankThree.PartOne.Census3.two_ne_zero_of_charP (K := GaloisField p (2 * e)) hp2
   obtain ⟨R₁, hR₁, R₂, hR₂, y, hy, x₂, hx₂, h1, h2', h3', h4', h5, h6⟩ :=
     nc4_su4_matrix (p := p) (f := e) h2 hω hσω
   have hmap : ∀ R : Subgroup (Su (GaloisField p (2 * e)) p e 4),
@@ -85,7 +86,7 @@ theorem nc4SU_three {e : ℕ} (hadm : StatedLieAdmissible .PSU 4 p e) (hp2 : p �
     have h' : φ.symm (y * y * x₂) ∈ Subgroup.center (modelUniv .PSU 4 p e Fact.out).K := by
       rw [map_mul, map_mul]
       exact h
-    exact (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ.symm _).mp h'
+    exact (mem_center_mulEquiv_iff φ.symm _).mp h'
 
 end SU
 

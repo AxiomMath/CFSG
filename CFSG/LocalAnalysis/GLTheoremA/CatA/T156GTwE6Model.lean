@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GTwE6Fix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -101,7 +104,7 @@ theorem twE6_fixGeom_model {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^
   have hk₀ : Nat.card (fixSubfield κ) = (2 ^ d) ^ 2 := by rw [hκcard, ← pow_mul, mul_comm]
   set δ := fieldActor (t := TwistTag.E6) σ ε with hδdef
   have hεp : orderOf ε = p := by rw [← orderOf_injective _ hinj ε, fieldActorHom_apply, hδord]
-  have : IsCyclic (K ≃+* K) := FP.isCyclic_ringEquiv K
+  have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun g : K ≃+* K => (g : K → K)) DFunLike.coe_injective
   have hzp : Subgroup.zpowers σ' = Subgroup.zpowers ε := by

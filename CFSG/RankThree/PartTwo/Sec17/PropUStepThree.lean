@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -228,42 +231,6 @@ theorem isPerfect_J2 : Group.IsPerfect J2 := by
     exact absurd hp (by norm_num)
   exact CFSG.OrderReductions.Helpers.simple_noncommutative_isPerfect J2 hncomm
 
-theorem le_normalizer_commutator_self {G : Type*} [Group G] {K C : Subgroup G}
-    (hC : K ≤ Subgroup.normalizer (C : Set G)) :
-    K ≤ Subgroup.normalizer ((⁅C, C⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hC hh)]
-
-theorem le_normalizer_centralizer_of {G : Type*} [Group G] {K S : Subgroup G}
-    (hS : K ≤ Subgroup.normalizer (S : Set G)) :
-    K ≤ Subgroup.normalizer ((Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ k ∈ K, ∀ g ∈ Subgroup.centralizer (S : Set G),
-      k * g * k⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro k hk g hg
-    rw [Subgroup.mem_centralizer_iff] at hg ⊢
-    intro s hs
-    have hs' : k⁻¹ * s * k ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.mp (hS (inv_mem hk)) s).mp hs
-      simpa using this
-    have h := hg _ hs'
-    calc s * (k * g * k⁻¹) = k * ((k⁻¹ * s * k) * g) * k⁻¹ := by group
-      _ = k * (g * (k⁻¹ * s * k)) * k⁻¹ := by rw [h]
-      _ = k * g * k⁻¹ * s := by group
-  intro k hk
-  refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨key k hk g, fun h => ?_⟩
-  have := key k⁻¹ (inv_mem hk) _ h
-  simpa [mul_assoc] using this
-
-theorem pu_le_normalizer_inf {G : Type*} [Group G] {K X Y : Subgroup G}
-    (hX : K ≤ Subgroup.normalizer (X : Set G)) (hY : K ≤ Subgroup.normalizer (Y : Set G)) :
-    K ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hX ha) h,
-    Subgroup.mem_normalizer_iff.mp (hY ha) h]
-
 theorem step3 {G : Type} [Group G] [Finite G] {K F X : Subgroup G}
     (hKF : K ≤ Subgroup.normalizer (F : Set G))
     (hFcard : Nat.card (↥F ⧸ CFSG.pPrimeCore 3 ↥F) = 604800) (hXF : X ≤ F)
@@ -359,7 +326,7 @@ theorem step3 {G : Type} [Group G] [Finite G] {K F X : Subgroup G}
     exact Subgroup.isPerfect_iff.mp inferInstance
   have hCC : ⁅C, C⁆ = X := commutator_eq_of_central_sup hXC inf_le_left hsup hZcent hXperf
   have hKC : K ≤ Subgroup.normalizer (C : Set G) :=
-    pu_le_normalizer_inf hKF (le_normalizer_centralizer_of (le_normalizer_fstar hKF))
+    le_normalizer_inf_of_le hKF (le_normalizer_centralizer_of (le_normalizer_fstar hKF))
   rw [← hCC]
   exact le_normalizer_commutator_self hKC
 

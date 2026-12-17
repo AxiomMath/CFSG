@@ -11,9 +11,6 @@ namespace CFSG.KC.G2Three
 open CFSG.KS.Mat3 CFSG.KC.Ord CFSG.RankThree.PartTwo.Census.Carrier.G2Three CFSG.Quasithin.G2U
   CFSG.KD.G2Three CFSG.CGT.PushingUpLit.SolKNA
 
-theorem strictB_eq77002 (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem q16Free_of_K (hc : consts3OK 14 5 196 LO RM CI ONE UP = true)
     (hone : pk one14 = ONE) {es : Array (List ℕ)} {X : ℕ → ℕ} {n : ℕ}
     (hn : n ≤ 64) (hsz : es.size = n)
@@ -30,7 +27,7 @@ theorem q16Free_of_K (hc : consts3OK 14 5 196 LO RM CI ONE UP = true)
   have s4 := mulE hc s2 s2
   have s8 := mulE hc s4 s4
   have hk : q16AtK X n (X t) = true := hall t ht
-  simp only [q16AtK, strictB_eq77002] at hk
+  simp only [q16AtK, C690.gcSB] at hk
   simp only [q16FreeAt, sq14, bne]
   rw [beq_pk s4.1 canon14_one14, beq_pk s8.1 canon14_one14, s4.2, s8.2, hone]
   simp only [Bool.or_eq_true] at hk ⊢

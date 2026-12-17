@@ -121,7 +121,7 @@ theorem card_Mbar_le (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hyp4 S 
       one_smul := fun v => rfl
       mul_smul := fun m n v => rfl }
   let a : S.Qt := S.cl (g * S.z * g⁻¹)
-  have ha0 : a ≠ 0 := S4.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  have ha0 : a ≠ 0 := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   have horbit : MulAction.orbit S.Mbar a ⊆ {v : S.Qt | S.q v = 0} \ {0} := by
     rintro _ ⟨m, rfl⟩
     constructor
@@ -130,7 +130,7 @@ theorem card_Mbar_le (hCE : CentralExtInput.{0}) (hw : S.width = 4) (H : Hyp4 S 
           TauCeti.QuadraticMap.orthogonalGroup S.q := (m : S.O).2
       have hq := (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hmO) a
       rw [hq]
-      exact S4.q_cl_conj_z S H.conj_mem
+      exact Setting.q_cl_conj_z S H.conj_mem
     · change (((m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) a) ≠ 0
       intro h
       exact ha0 (((m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt).map_eq_zero_iff.mp h)

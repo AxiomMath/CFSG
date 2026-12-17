@@ -19,15 +19,15 @@ theorem not_three_pow_five_dvd_card_carrier (s : TauCeti.SporadicName) (hs : s �
     ¬ 3 ^ 5 ∣ Nat.card (NativeSporadic.Carrier s) := by
   cases s <;> simp [sporBigNames] at hs
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.M11
-    rw [CFSG.Sporadic.Schreier.m11_card]; decide
+    rw [CFSG.Sporadic.Mathieu.card_M11]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.M12
-    rw [CFSG.Sporadic.Schreier.m12_card]; decide
+    rw [CFSG.Sporadic.Mathieu.card_M12]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.M22
-    rw [CFSG.Sporadic.Schreier.m22_card]; decide
+    rw [CFSG.Sporadic.Mathieu.card_M22]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.M23
     rw [CFSG.Sporadic.Schreier.m23_card]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.M24
-    rw [CFSG.Sporadic.Schreier.m24_card]; decide
+    rw [CFSG.Sporadic.Mathieu.card_M24]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.J1
     rw [CFSG.Sporadic.J1.card_J1]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.J2
@@ -41,7 +41,7 @@ theorem not_three_pow_five_dvd_card_carrier (s : TauCeti.SporadicName) (hs : s �
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.Ru
     rw [CFSG.Sporadic.Ru.card_Ru]; decide
   · show ¬ 3 ^ 5 ∣ Nat.card NativeSporadic.ON
-    rw [CFSG.RankThree.PartOne.card_ON_eq_card_Pv]; decide
+    rw [Sporadic.ON.card_ON_eq]; decide
 
 theorem mem_sporBigNames_of_dvd
     (hbr : ∀ s : TauCeti.SporadicName,

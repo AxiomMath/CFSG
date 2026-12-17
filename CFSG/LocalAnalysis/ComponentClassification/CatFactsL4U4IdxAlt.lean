@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4IdxA
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -31,32 +33,6 @@ theorem FixCat.of_mulEquiv {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z) {n : 
   · exact Or.inr (c.injective h)
 
 variable {m : ℕ}
-
-theorem cycleType_eq_replicate {π : Perm (Fin m)} (hπ2 : π * π = 1) :
-    π.cycleType = Multiset.replicate (Multiset.card π.cycleType) 2 := by
-  rw [Multiset.eq_replicate]
-  refine ⟨rfl, fun n hn => ?_⟩
-  have h1 : n ∣ orderOf π := dvd_of_mem_cycleType hn
-  have h2 : orderOf π ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hπ2)
-  have h3 := two_le_of_mem_cycleType hn
-  have := Nat.le_of_dvd (by norm_num) (h1.trans h2)
-  omega
-
-theorem card_centralizer_inv {π : Perm (Fin m)} (hπ2 : π * π = 1) (hπ1 : π ≠ 1) :
-    Nat.card (centralizer ({π} : Set (Perm (Fin m)))) =
-      (m - 2 * Multiset.card π.cycleType).factorial * 2 ^ Multiset.card π.cycleType *
-        (Multiset.card π.cycleType).factorial := by
-  have hct := cycleType_eq_replicate hπ2
-  set k := Multiset.card π.cycleType with hk
-  have hk0 : k ≠ 0 := by
-    intro h0
-    apply hπ1
-    rw [← cycleType_eq_zero, hct, h0, Multiset.replicate_zero]
-  rw [nat_card_centralizer, hct, Multiset.sum_replicate, Multiset.prod_replicate,
-    Multiset.toFinset_replicate]
-  simp only [hk0, ↓reduceIte, Finset.prod_singleton, Multiset.count_replicate_self,
-    Fintype.card_fin, smul_eq_mul]
-  rw [mul_comm k 2]
 
 theorem not_dvd_of_two_le {k : ℕ} (hm : m = 7 ∨ m = 8 ∨ m = 9) (hk : 2 ≤ k)
     (hkm : 2 * k ≤ m) :
@@ -113,26 +89,17 @@ theorem mem_altCompl {i j : Fin m} {x : Perm (Fin m)} (hxi : x i = i) (hxj : x j
   refine ⟨x.subtypePerm h₁, ?_, ofSubtype_subtypePerm h₁ h₂⟩
   rw [SetLike.mem_coe, mem_alternatingGroup, sign_subtypePerm x h₁ h₂, hx]
 
-theorem card_compl {i j : Fin m} (hij : i ≠ j) :
-    Fintype.card {x : Fin m // x ≠ i ∧ x ≠ j} = m - 2 := by
-  rw [Fintype.card_subtype]
-  have : (Finset.univ.filter fun x : Fin m => x ≠ i ∧ x ≠ j) = Finset.univ \ {i, j} := by
-    ext x
-    simp [not_or]
-  rw [this, Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ,
-    Fintype.card_fin, Finset.card_pair hij]
-
 theorem card_altCompl {i j : Fin m} (hij : i ≠ j) (hm : 4 ≤ m) :
     Nat.card (altCompl i j) = (m - 2).factorial / 2 := by
   have : Nontrivial {x : Fin m // x ≠ i ∧ x ≠ j} :=
-    Fintype.one_lt_card_iff_nontrivial.mp (by rw [card_compl hij]; omega)
+    Fintype.one_lt_card_iff_nontrivial.mp (by rw [card_complement_pair hij]; omega)
   rw [card_map_of_injective ofSubtype_injective, Nat.card_eq_fintype_card,
-    card_alternatingGroup, card_compl hij]
+    card_alternatingGroup, card_complement_pair hij]
 
 theorem apply_mem_support_of_comm {ρ σ : Perm (Fin m)} (h : ρ * σ = σ * ρ) {a : Fin m}
-    (ha : a ∈ σ.support) : ρ a ∈ σ.support := by
+    (ha : a ∈ σ.supportFinset) : ρ a ∈ σ.supportFinset := by
   have h1 : ρ * σ * ρ⁻¹ = σ := by rw [h, mul_inv_cancel_right]
-  have h2 := support_conj (σ := ρ) (τ := σ)
+  have h2 := supportFinset_conj (σ := ρ) (τ := σ)
   rw [h1] at h2
   rw [h2]
   exact Finset.mem_map_of_mem _ ha
@@ -175,12 +142,12 @@ theorem eq_of_comm_altCompl {i j : Fin m} (hij : i ≠ j) (hm : 7 ≤ m) {ρ : P
   have hn2 : List.Nodup [d, a, e] := by simp [hda, hea.symm, hed.symm]
   have h1 := apply_mem_support_of_comm
     (hρ _ (three_cycle_mem hai haj hbi hbj hci hcj hba hca.symm)) (a := a)
-    (by rw [support_swap_mul_swap hn1]; simp)
+    (by rw [supportFinset_swap_mul_swap hn1]; simp)
   have h2 := apply_mem_support_of_comm
     (hρ _ (three_cycle_mem hai haj hdi hdj hei hej hda hea.symm)) (a := a)
-    (by rw [support_swap_mul_swap hn2]; simp)
-  rw [support_swap_mul_swap hn1] at h1
-  rw [support_swap_mul_swap hn2] at h2
+    (by rw [supportFinset_swap_mul_swap hn2]; simp)
+  rw [supportFinset_swap_mul_swap hn1] at h1
+  rw [supportFinset_swap_mul_swap hn2] at h2
   simp only [Finset.mem_insert, Finset.mem_singleton] at h1 h2
   rcases h1 with h1 | h1 | h1
   · rcases h2 with h2 | h2 | h2
@@ -223,7 +190,7 @@ theorem fixCat_alt (hm : m = 7 ∨ m = 8 ∨ m = 9) :
   have hdvd : (m - 2).factorial / 2 ∣ Nat.card (centralizer ({π} : Set (Perm (Fin m)))) :=
     hXd.trans (hX'card ▸ card_dvd_of_le hX'C)
   rw [card_centralizer_inv hπ2 hπ1] at hdvd
-  have hct := cycleType_eq_replicate hπ2
+  have hct := cycleType_involution hπ2
   have hk0 : Multiset.card π.cycleType ≠ 0 := by
     intro h0
     apply hπ1
@@ -236,10 +203,10 @@ theorem fixCat_alt (hm : m = 7 ∨ m = 8 ∨ m = 9) :
     by_contra hk
     exact not_dvd_of_two_le hm (by omega) hkm hdvd
   obtain ⟨i, j, hij, rfl⟩ : ∃ i j, i ≠ j ∧ π = swap i j := by
-    have hsupp : π.support.card = 2 := by
+    have hsupp : π.supportFinset.card = 2 := by
       rw [← sum_cycleType, hct, hk1]
       simp
-    exact card_support_eq_two.mp hsupp
+    exact card_supportFinset_eq_two.mp hsupp
   have hP : ∀ x ∈ X', (x i = i ∧ x j = j) ∨ (x i = j ∧ x j = i) := fun x hx =>
     fix_or_swap_of_comm hij (hX'π x hx)
   have hX'perf : ⁅X', X'⁆ = X' := by rw [hX', ← map_commutator, hXp]

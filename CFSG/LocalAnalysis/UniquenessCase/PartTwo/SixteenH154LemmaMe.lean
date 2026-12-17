@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -49,7 +50,7 @@ theorem s16h_cG_of_hc (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
     commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)
   have hZ : (wSub ⊥ V hV L ⊓ centralizer (L : Set G) : Subgroup G) =
       preTil ⊥ V hV Zt :=
-    s16h_wSub_inf_centralizer_eq_preTil D h
+    s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
   have key : ∀ {g : G} (hg : g ∈ D.M),
       g ∈ centralizer ((wSub ⊥ V hV L ⊓ centralizer (L : Set G) : Subgroup G) : Set G) ↔
         actTil ⊥ V hV ⟨g, hMs hg⟩ ∈ centSub Zt := by

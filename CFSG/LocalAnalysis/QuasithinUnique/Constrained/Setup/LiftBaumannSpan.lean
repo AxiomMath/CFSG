@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftImageNat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,35 +18,10 @@ section SL2
 
 variable {F : Type*} [Field F]
 
-theorem exists_sl2_firstCol {u : Fin 2 → F} (hu : u ≠ 0) :
-    ∃ A : SL(2, F), A • (Pi.single 0 1 : Fin 2 → F) = u := by
-  by_cases h0 : u 0 = 0
-  · have h1 : u 1 ≠ 0 := by
-      intro h1
-      apply hu
-      ext i
-      fin_cases i
-      · simpa using h0
-      · simpa using h1
-    refine ⟨⟨!![0, -(u 1)⁻¹; u 1, 0], by simp [Matrix.det_fin_two, h1]⟩, ?_⟩
-    change (!![0, -(u 1)⁻¹; u 1, 0] : Matrix (Fin 2) (Fin 2) F).mulVec
-      (Pi.single 0 1 : Fin 2 → F) = u
-    ext i
-    fin_cases i
-    · simp [Matrix.mulVec, dotProduct, Pi.single_apply, h0]
-    · simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-  · refine ⟨⟨!![u 0, 0; u 1, (u 0)⁻¹], by simp [Matrix.det_fin_two, h0]⟩, ?_⟩
-    change (!![u 0, 0; u 1, (u 0)⁻¹] : Matrix (Fin 2) (Fin 2) F).mulVec
-      (Pi.single 0 1 : Fin 2 → F) = u
-    ext i
-    fin_cases i
-    · simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-    · simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-
 theorem exists_sl2_smul_eq {u v : Fin 2 → F} (hu : u ≠ 0) (hv : v ≠ 0) :
     ∃ y : SL(2, F), y • u = v := by
-  obtain ⟨A, hA⟩ := exists_sl2_firstCol hu
-  obtain ⟨B, hB⟩ := exists_sl2_firstCol hv
+  obtain ⟨A, hA⟩ := exists_smul_e0 hu
+  obtain ⟨B, hB⟩ := exists_smul_e0 hv
   refine ⟨B * A⁻¹, ?_⟩
   rw [mul_smul, ← hA, inv_smul_smul, hB]
 

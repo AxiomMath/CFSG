@@ -17,7 +17,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -51,7 +50,6 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankContract
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsS
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
@@ -61,8 +59,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Move
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Sp
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowA9
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -93,7 +94,7 @@ theorem false_of_quasisimple_le (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1
     (Q : Subgroup S') (hQC : Q ≤ Subgroup.centralizer ({y} : Set S')) (hQ : IsQuasisimple Q) :
     False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hev := CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hQ
+  have hev := GH74.GLS.Prop27.even_card_of_quasisimple hQ
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 (even_iff_two_dvd.mp hev)
   have hc2 : (c : S') ^ 2 = 1 := by
     rw [← Subgroup.coe_pow, ← hc, pow_orderOf_eq_one, Subgroup.coe_one]
@@ -103,13 +104,6 @@ theorem false_of_quasisimple_le (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1
   rw [this, orderOf_one] at hc
   norm_num at hc
 
-theorem two_lt_of_mod_three (hm : 1 ≤ m) (hq : 2 ^ m % 3 = 1) : 2 < 2 ^ m := by
-  have h2 : 2 ≤ 2 ^ m :=
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  have h2' : 2 ^ m ≠ 2 := fun h => by rw [h] at hq; norm_num at hq
-  omega
-
 theorem noCfgS427_su3 (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1) :
     NoCfgS427 (unitarySU 2 m K 3) := by
   have := h.finite
@@ -118,9 +112,9 @@ theorem noCfgS427_su3 (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1) :
   have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
   by_cases hin : CFSG.RankThree.PartTwo.KFacts.IsInnerAut σ
   · obtain ⟨x, rfl, hx3, hx1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot (RonanKChevTwo.center_su_three_eq_bot h hq))
+      (conj_injective_of_center_bot (RonanKChevTwo.center_su_three_eq_bot h hq))
       hord hin
-    rw [autFix_conj]
+    rw [RonanK429H.autFix_conj]
     intro Q hQC hQ _ _
     exact false_of_quasisimple_le h hq (MulEquiv.refl _) hx3 hx1 Q hQC hQ
   · have hq2 := two_lt_of_mod_three h.one_le hq
@@ -145,7 +139,7 @@ theorem noCfgS427_su3 (h : UnitaryFieldData 2 m K) (hq : 2 ^ m % 3 = 1) :
       ext y
       rfl
     rw [hfix]
-    obtain ⟨hs, hna⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hqs hZ
+    obtain ⟨hs, hna⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hqs hZ
     have := hs
     refine good427_of_le_simple le_rfl hna ?_ fun _ hQC _ => hQC
     have hc := CFSG.GH74.GLS.Stage2.Final.ModelOrd.card_statedSU_int h₀ (n := 3) (by norm_num)
@@ -208,16 +202,10 @@ section Rows
 
 
 
-theorem two_pow_mod_three_of_even
-    {m : ℕ} (hm : Even m) : 2 ^ m % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
 theorem rowOf427_su3_even
     : ∀ m : ℕ, 1 ≤ m → Even m → RowOf427 (projSU 3 2 m) := by
   intro m hm hev S _ _ _ _ ⟨eSX⟩
-  have hq : 2 ^ m % 3 = 1 := two_pow_mod_three_of_even hev
+  have hq : 2 ^ m % 3 = 1 := two_pow_mod_three_even hev
   have hcard : Nat.card (GaloisField 2 (2 * m)) = 2 ^ (2 * m) :=
     GaloisField.card 2 (2 * m) (by omega)
   have h : UnitaryFieldData 2 m (GaloisField 2 (2 * m)) := ⟨Nat.prime_two, hm, hcard⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerReduction
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -67,7 +68,7 @@ theorem CrossCharInnerAt.of_split {k : LieFamily} {R : TauCeti.ValidLieTypeIndex
     (h5 : CrossCharInnerAt k fun idx p => R idx p ∧ p = 5)
     (h7 : CrossCharInnerAt k fun idx p => R idx p ∧ 7 ≤ p) : CrossCharInnerAt k R := by
   intro idx hk p hp hp2 hc hR
-  rcases eq_three_or_five_le hp hp2 with rfl | h5'
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5'
   · exact h3 idx hk 3 hp hp2 hc ⟨hR, rfl⟩
   · rcases Nat.lt_or_ge p 7 with h7' | h7'
     · rcases (by omega : p = 5 ∨ p = 6) with rfl | rfl

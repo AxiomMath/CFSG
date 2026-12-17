@@ -28,7 +28,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs3
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -38,8 +37,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -98,11 +95,11 @@ public import CFSG.Sporadic.Schreier.RuOddCore
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Timmesfeld.Orders.Exceptional
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.RuDc.Facts
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -139,20 +136,8 @@ theorem ru_dist :
   · have hj5 : j = 5 := by omega
     subst hj5
     have hm : memberOrTop 5 ruCtx.Y 5 = ⊤ := by simp [memberOrTop]
-    rw [hm, Subgroup.card_top, ru_card, hc2]
+    rw [hm, Subgroup.card_top, RuK.ru_card, hc2]
     norm_num
-
-theorem map_centralizer_subtype {G : Type} [Group G] (A : Subgroup G) (τ : ↥A) :
-    (Subgroup.centralizer ({τ} : Set ↥A)).map A.subtype =
-      A ⊓ Subgroup.centralizer ({(τ : G)} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy)
-  · rintro ⟨hxA, hxc⟩
-    refine ⟨⟨x, hxA⟩, Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    exact Subgroup.mem_centralizer_singleton_iff.mp hxc
 
 theorem ru_cent_card
     {H : Type} [Group H] (e : H ≃* Carrier .Ru) {t : H}
@@ -166,8 +151,8 @@ theorem ru_cent_card
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact ht
   rw [h1, ← Subgroup.card_map_of_injective
-    (Subgroup.subtype_injective CFSG.Sporadic.RuSchreier.ruP), map_centralizer_subtype]
-  exact CFSG.QuasithinUnique.Id2519.MathNoLayer.ru_centralizer_card (φ t).2 hτ2
+    (Subgroup.subtype_injective CFSG.Sporadic.RuSchreier.ruP), fi24OutR_map_centralizer]
+  exact GH74.Generic.S45.ru_card_centralizer_involution (φ t).2 hτ2
 
 theorem ru_inv
     {H : Type} [Group H] (e : H ≃* Carrier .Ru) :
@@ -186,7 +171,7 @@ theorem input15122RuModel_holds :
     HSRuLoc.Input15122RuModel := by
   intro H _ _ hH P hP
   obtain ⟨e⟩ := hH
-  have hXΓ : Nonempty (H ≃* J ruData) := ⟨e.trans (seedEquiv ru_facts.toBaseFacts)⟩
+  have hXΓ : Nonempty (H ≃* J ruData) := ⟨e.trans (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)⟩
   obtain ⟨ψ, hψ, huniqψ⟩ := unique_member_of_lattice (S := ruCtx.S) ru_S_sylow 5 ruCtx.Y
     ru_complete (j₀ := 2) (by norm_num) ru_dist hXΓ hP
   set K : Subgroup H := (ruCtx.Y 2).map ψ.symm.toMonoidHom with hK
@@ -210,7 +195,7 @@ theorem input15122RuModel_holds :
   have hKtop : K ≠ ⊤ := by
     intro h
     have h1 := hKcard
-    rw [h, Subgroup.card_top, Nat.card_congr ψ.toEquiv, ru_card] at h1
+    rw [h, Subgroup.card_top, Nat.card_congr ψ.toEquiv, RuK.ru_card] at h1
     omega
   have hov : ∀ Z : Subgroup H, P ≤ Z → Z ≠ ⊤ →
       (Nat.card Z = Nat.card P ∧ Nat.card (pCoreOf 2 Z) = Nat.card P) ∨

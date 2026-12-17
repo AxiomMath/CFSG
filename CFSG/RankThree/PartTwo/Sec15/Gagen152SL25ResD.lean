@@ -95,11 +95,11 @@ theorem ResCtx.exists_cover
     rw [h.cent, h.config.1]
   obtain ⟨hXs, hX60⟩ := Ronan152SL25.isSimpleGroup_theta_quotJ h.ctx
   have hXp : Group.IsPerfect (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
-    (isQuasisimple_theta_of_mem_thetaComponentsIn h.ctx.mem_comp).1
+    (Sec18.quasisimple_of_mem_thetaComponentsIn h.ctx.mem_comp).1
   obtain ⟨hdL, S3, hdS3, hS3d⟩ := hdc
   have hd3 : d ^ 3 = 1 := hA.1.2 d hdA
   have hdXL : d ∈ Subgroup.normalizer (((X ⊓ Lb) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf h.ctx.norm_x hSb.toSec13Data.le_normalizer hdA
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.ctx.norm_x hSb.toSec13Data.le_normalizer hdA
   have hdsc : d ∈ Late.sectionCentralizer A X ((aschbacherSolvableCore 3 ↥X).map X.subtype) := by
     rw [hcent']
     exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)

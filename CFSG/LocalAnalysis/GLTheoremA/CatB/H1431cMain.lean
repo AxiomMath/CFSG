@@ -15,12 +15,7 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (RkY)
 open CFSG.LocalAnalysis.GLTheoremA (pQuotHom isQuasisimple_pQuot_of_glaPComponent
   glaPComponent_map_pQuotHom i1431_pSimple_equiv_barImage i1431_le_sup_of_centMod
-  i1431_isElemAbelian_zpowers chev_barAut_eq_one_iff_centMod isElemAbelian_commute)
-
-theorem catalogIs_of_mulEquiv' {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs S Q) : catalogIs T Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
+  chev_barAut_eq_one_iff_centMod)
 
 theorem catalogIs_of_index {S : Type} [Group S] {i : TauCeti.CFSGIndex}
     (f : S ≃* i.Group) {Q : TauCeti.CFSGIndex → Prop} (hQi : Q i) : catalogIs S Q :=
@@ -40,9 +35,9 @@ theorem in84_i1431_of_facts (hLie : I1431LieS) (hAlt : I1431AltS) (hSpor : I1431
   have hdN : d ∈ Subgroup.normalizer (K : Set G) := hBN hd
   have hyN : y ∈ Subgroup.normalizer (K : Set G) := hBN hy
   have hdP : IsPGroup 3 (Subgroup.zpowers d) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian (i1431_isElemAbelian_zpowers hd3)
+    CFSG.HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hd3)
   have hyP : IsPGroup 3 (Subgroup.zpowers y) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian (i1431_isElemAbelian_zpowers hy3)
+    CFSG.HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hy3)
   have hKK : CFSG.Open.IsKGroup ↥K := hX.of_le hK.1
   have hQ : CFSG.Open.IsQuasisimple (PQuot 3 K) := isQuasisimple_pQuot_of_glaPComponent hp hK
   have hO : GLAPPrimeCore 3 (PQuot 3 K) = ⊥ := CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot 3
@@ -64,13 +59,13 @@ theorem in84_i1431_of_facts (hLie : I1431LieS) (hAlt : I1431AltS) (hSpor : I1431
   have hJbar : GLAPComponent 3 (fixSubgroup ξ) (imgK K J) := glaPComponent_map_pQuotHom hp hdN hdP hJ
   obtain ⟨eJ⟩ := i1431_pSimple_equiv_barImage hp hdN hdP hJ
   have hJtype : catalogIs (PSimple 3 (imgK K J)) S8.L84.isType1430 :=
-    catalogIs_of_mulEquiv' eJ hT.1
+    ys03_catalogIs_of_mulEquiv eJ hT.1
   have hSp48 : catalogIs (PSimple 3 (imgK K J)) S8.L84.isSp48 →
       ∃ τ : MulAut (PQuot 3 K), τ ^ 3 = 1 ∧ Commute τ ξ ∧ ¬ InnerOnMod 3 (imgK K J) τ ∧ RkTau τ := by
     intro hsp
-    obtain ⟨e', he', hnI⟩ := hT.2 (catalogIs_of_mulEquiv' eJ.symm hsp)
+    obtain ⟨e', he', hnI⟩ := hT.2 (ys03_catalogIs_of_mulEquiv eJ.symm hsp)
     have heN : e' ∈ Subgroup.normalizer (K : Set G) := hBN he'
-    have hed : e' * d = d * e' := isElemAbelian_commute hB he' hd
+    have hed : e' * d = d * e' := RankThreeUC.S15.tiPair_comm hB he' hd
     refine ⟨barAut 3 K ⟨e', heN⟩, ?_, ?_, ?_, ?_⟩
     · have h : (⟨e', heN⟩ : Subgroup.normalizer (K : Set G)) ^ 3 = 1 :=
         Subtype.ext (hB.2 e' he')

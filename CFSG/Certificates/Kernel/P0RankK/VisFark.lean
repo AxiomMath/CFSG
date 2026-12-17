@@ -7,6 +7,9 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -182,9 +185,6 @@ theorem ev_small (X : ℕ → ℕ) (N : ℕ) {r : ℕ} (hr : r < 2) : ev X N r =
 
 theorem ev_one (X : ℕ → ℕ) (N : ℕ) : ev X N 1 = 1 := ev_small X N (by norm_num)
 
-theorem testBit_ge16 {T : ℕ} (hT : T < 2 ^ 16) {i : ℕ} (hi : 16 ≤ i) : T.testBit i = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hT (Nat.pow_le_pow_right (by norm_num) hi))
-
 theorem fld_shl {T : ℕ} (hT : T < 2 ^ 16) (j v : ℕ) :
     fld (T <<< (16 * j + 1)) (16 * v + 1) 65535 = if v = j then T else 0 := by
   apply Nat.eq_of_testBit_eq
@@ -195,12 +195,12 @@ theorem fld_shl {T : ℕ} (hT : T < 2 ^ 16) (j v : ℕ) :
   · subst hv
     by_cases hi : i < 16
     · simp [hi, show 16 * v + 1 + i - (16 * v + 1) = i by omega]
-    · simp [hi, testBit_ge16 hT (by omega : 16 ≤ i)]
+    · simp [hi, wk6_testBit_hi hT (by omega : 16 ≤ i)]
   · rw [Nat.zero_testBit]
     by_cases hi : i < 16
     · rcases Nat.lt_or_gt_of_ne hv with hlt | hgt
       · simp [hi, show ¬ 16 * j + 1 ≤ 16 * v + 1 + i by omega]
-      · simp [testBit_ge16 hT (by omega : 16 ≤ 16 * v + 1 + i - (16 * j + 1))]
+      · simp [wk6_testBit_hi hT (by omega : 16 ≤ 16 * v + 1 + i - (16 * j + 1))]
     · simp [hi]
 
 theorem evS_shl (X : ℕ → ℕ) {T : ℕ} (hT : T < 2 ^ 16) (j : ℕ) :
@@ -275,10 +275,6 @@ theorem par16_tBeta (P K x : ℕ) :
     par16 (tBeta P K &&& x) = par16 (K &&& pAct 9 511 16 P x) := by
   rw [← lc_fld 9 511 16 P x]
   exact (par16_land_lc _ K x 16 le_rfl).symm
-
-theorem getD_mem {l : List ℕ} {j : ℕ} (hj : j < l.length) : l.getD j 0 ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
-  exact List.getElem_mem hj
 
 section Sound
 
@@ -366,19 +362,6 @@ theorem cfgsOK_spec {AT BT BC FK FC : ℕ} {ds g : List ℕ} :
       have := cfgsOK_spec cs (φ + 1) h.2 t (by simpa using ht)
       simpa [Nat.add_assoc, Nat.add_comm 1 t] using this
 
-theorem ble_false {x y : ℕ} (h : y < x) : Nat.ble x y = false := by
-  cases hb : Nat.ble x y
-  · rfl
-  · exact absurd (Nat.le_of_ble_eq_true hb) (by omega)
-
-theorem bit_of_land {M κ : ℕ} (h : Nat.beq (Nat.land (Nat.shiftRight M κ) 1) 1 = true) :
-    M.testBit κ = true := by
-  have h1 : (M >>> κ) &&& 1 = 1 := Nat.eq_of_beq_eq_true h
-  rw [Nat.and_one_is_mod] at h1
-  rw [Nat.shiftRight_eq_div_pow] at h1
-  rw [Nat.testBit_eq_decide_div_mod_eq, h1]
-  rfl
-
 theorem candOK_sound {AT BT BC FK FC : ℕ} {ds : List ℕ} {a M' nM' : ℕ} {c : Cand}
     (h : candOK AT BT BC FK FC ds a M' nM' c = true) :
     (∀ κ ∈ c.1, M'.testBit κ = true) ∧ a * nM' ≤ 65536 ∧
@@ -393,13 +376,13 @@ theorem candOK_sound {AT BT BC FK FC : ℕ} {ds : List ℕ} {a M' nM' : ℕ} {c 
     by_cases h1 : a * nM' ≤ 32768
     · rw [Nat.ble_eq_true_of_le h1, _root_.Bool.cond_true] at hn hlen
       exact ⟨by omega, by rw [ite_eq_left h1]; exact Nat.eq_of_beq_eq_true hlen⟩
-    · rw [ble_false (x := a * nM') (y := 32768) (by omega), Bool.cond_false] at hn hlen
+    · rw [J3Tk.nLEf' (a := a * nM') (b := 32768) (by omega), Bool.cond_false] at hn hlen
       by_cases h2 : a * nM' ≤ 65536
       · rw [Nat.ble_eq_true_of_le h2, _root_.Bool.cond_true] at hn hlen
         exact ⟨h2, by rw [ite_eq_right h1]; exact Nat.eq_of_beq_eq_true hlen⟩
-      · rw [ble_false (x := a * nM') (y := 65536) (by omega), Bool.cond_false] at hn
+      · rw [J3Tk.nLEf' (a := a * nM') (b := 65536) (by omega), Bool.cond_false] at hn
         exact absurd hn (by decide)
-  refine ⟨fun κ hκ => bit_of_land (hg κ hκ), key.1, ?_⟩
+  refine ⟨fun κ hκ => bit_of (hg κ hκ), key.1, ?_⟩
   intro φ hφ
   have hlenφ : φ < c.2.length := by
     rw [key.2]

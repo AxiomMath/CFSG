@@ -20,7 +20,7 @@ theorem exists_conj_le_of_not_three_dvd_index {G : Type} [Group G] [Finite G] (H
   have hfac : (Nat.card H).factorization 3 = (Nat.card G).factorization 3 := by
     have hHne : Nat.card H ≠ 0 := Nat.card_pos.ne'
     have hidxne : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    rw [← Subgroup.card_mul_index H, Nat.factorization_mul hHne hidxne, Finsupp.add_apply,
+    rw [← Subgroup.card_mul_index H, Nat.factorization_mul hHne hidxne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hH, add_zero]
   have hcard : Nat.card ((P : Subgroup H).map H.subtype) = 3 ^ (Nat.card G).factorization 3 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, Sylow.card_eq_multiplicity, hfac]

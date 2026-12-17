@@ -103,7 +103,7 @@ theorem false_of_dual (hgood : S441C1Good) (hmin : PUMin M T L) (hb : 4 < critDi
   have hT := exists_isSecD_smul h hψs hψ hs k
   have hWk : (conjCl (stab 𝔛 (geo 𝔛 α α' 2)) (ZM 𝔛 α)).map (MulAut.conj k).toMonoidHom =
       conjCl (stab 𝔛 (geo 𝔛 α α' 2)) (ZM 𝔛 μ) := by
-    rw [conjCl_map_conj, ← stab_smul, ← zm_smul, hkγ, hμdef]
+    rw [conjCl_map_conj, ← PU.stab_smul, ← zm_smul, hkγ, hμdef]
   rw [hWk, hkγ] at hT
   obtain ⟨ψk, hψks, hψk, hsk⟩ := hT
   have hA7 := vcirc_le_of_good h hφ hb hV hα hγM hαβ hβγ hex hcμ hgoodμ hg2 hψks hψk hsk
@@ -111,7 +111,7 @@ theorem false_of_dual (hgood : S441C1Good) (hmin : PUMin M T L) (hb : 4 < critDi
     (adj_geo_one_of_isCritical _ hb0 hcμ)
   have hA7μ : Vcirc h.le L μ ≤ conjCl (stab 𝔛 μ) (ZM 𝔛 (g₀ • μ)) := by
     have := Subgroup.map_mono (f := (MulAut.conj g₀).toMonoidHom) hA7
-    rw [← vcirc_smul h g₀, conjCl_map_conj, ← stab_smul, ← zm_smul, hg₀γ] at this
+    rw [← vcirc_smul h g₀, conjCl_map_conj, ← PU.stab_smul, ← zm_smul, hg₀γ] at this
     exact this
   have hD7 := not_vcirc_le_qv_of_isCritical h hfull (by omega) hV hcμ
   obtain ⟨l, hl, hlZ⟩ : ∃ l ∈ stab 𝔛 μ, ¬ ZM 𝔛 (l • g₀ • μ) ≤ Qv 𝔛 (geo 𝔛 α' μ 2) := by
@@ -130,9 +130,9 @@ theorem false_of_dual (hgood : S441C1Good) (hmin : PUMin M T L) (hb : 4 < critDi
   rw [hδ₀] at hlZ
   have hδ₀M : IsMVtx 𝔛 δ₀ := by
     rw [← hg₁α]
-    exact (isMVtx_smul _ _ _).mpr hα
+    exact (PU.isMVtx_smul _ _ _).mpr hα
   have hdμδ₀ : (puAmalgam h.le).treeGraph.dist μ δ₀ = 2 := by
-    rw [← hg₁γ, ← hg₁α, dist_smul, tdist_comm, dist_geo _ (by omega)]
+    rw [← hg₁γ, ← hg₁α, PU.dist_smul, tdist_comm, dist_geo _ (by omega)]
   obtain ⟨hc₂, hgeo₂, -⟩ := isCritical_move _ (by omega) hcμ hδ₀M hdμδ₀ hlZ
   obtain ⟨α'', hα''⟩ : ∃ x, geo 𝔛 α' μ 2 = x := ⟨_, rfl⟩
   rw [hα''] at hc₂ hgeo₂
@@ -146,7 +146,7 @@ theorem false_of_dual (hgood : S441C1Good) (hmin : PUMin M T L) (hb : 4 < critDi
   have hT₁ := exists_isSecD_smul h hψs hψ hs g₁
   have hW₁ : (conjCl (stab 𝔛 (geo 𝔛 α α' 2)) (ZM 𝔛 α)).map (MulAut.conj g₁).toMonoidHom =
       conjCl (stab 𝔛 μ) (ZM 𝔛 δ₀) := by
-    rw [conjCl_map_conj, ← stab_smul, ← zm_smul, hg₁γ, hg₁α]
+    rw [conjCl_map_conj, ← PU.stab_smul, ← zm_smul, hg₁γ, hg₁α]
   rw [hW₁, hg₁γ] at hT₁
   obtain ⟨ψ₁, hψ₁s, hψ₁, hs₁⟩ := hT₁
   have key : ∀ γ' : Vtx 𝔛, geo 𝔛 δ₀ α'' 2 = γ' →
@@ -184,9 +184,9 @@ theorem false_of_dual (hgood : S441C1Good) (hmin : PUMin M T L) (hb : 4 < critDi
   have hZV : ∀ g : 𝔘, g • geo 𝔛 α α' 2 = α'' → ZM 𝔛 (g • α) ≤ Vv 𝔛 α'' := by
     intro g hg
     have hdist : (puAmalgam h.le).treeGraph.dist α'' (g • α) ≤ 2 := by
-      rw [← hg, dist_smul, tdist_comm, dist_geo _ (by omega)]
+      rw [← hg, PU.dist_smul, tdist_comm, dist_geo _ (by omega)]
     have := zv_le_vv h (α := α'') (ρ := g • α) hdist
-    rwa [zv_of_isMVtx _ ((isMVtx_smul _ g α).mpr hα)] at this
+    rwa [zv_of_isMVtx _ ((PU.isMVtx_smul _ g α).mpr hα)] at this
   have hRi : ∀ g : 𝔘, g • geo 𝔛 α α' 2 = α'' →
       ⁅ZM 𝔛 μ, ZM 𝔛 (g • α)⁆ ≤ Usup 𝔛 μ (k • geo 𝔛 α α' 1) := fun g hg =>
     (Subgroup.commutator_mono le_rfl ((hZV g hg).trans hVγ)).trans hexk.le

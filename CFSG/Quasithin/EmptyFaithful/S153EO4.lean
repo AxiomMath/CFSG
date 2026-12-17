@@ -20,7 +20,7 @@ theorem not_even_rk_comm_of_card_two (hexp : ∀ v : V, v ^ 2 = 1) (hcard : Nat.
   have hsum := rk_commV_add_rk_fixV g
   rw [rk_V_eq_four hcard] at hsum
   rw [Nat.even_iff]
-  have := S152O.rk_eq_of_card_eq hexp (n := 1) (by simpa using h)
+  have := T1531O4.rk_eq_of_card hexp (n := 1) (by simpa using h)
   omega
 
 theorem transCount_mul : ∀ γ : Gam, Fintype.card {v : Vec // transV (act γ v) = v} = 2 ∨
@@ -190,7 +190,7 @@ theorem eq_even_of_normal_elemAbelian (hS : OfourStruct X L₁ L₂ t) (hexp : �
     (hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (hN2 : ∀ n ∈ N, n * n = 1)
     (hNS : ¬ N ≤ L₁ ⊔ L₂) :
     (∀ g, g ∈ N ↔ g ∈ T' ∧ Even (rk (commV (Subgroup.zpowers g)))) ∧ Nat.card N = 4 := by
-  obtain ⟨x, hxN, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hNS
+  obtain ⟨x, hxN, hxS⟩ := not_le_iff_exists_mem_notMem.mp hNS
   have hxT : x ∈ T' := hNT hxN
   have hxS' : x ∉ T' ⊓ (L₁ ⊔ L₂) := fun h => hxS h.2
   have hx1 : x ≠ 1 := fun h => hxS (h ▸ (L₁ ⊔ L₂).one_mem)

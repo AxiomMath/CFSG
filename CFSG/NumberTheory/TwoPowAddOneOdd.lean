@@ -4,15 +4,11 @@ public import Mathlib.Data.ZMod.Basic
 import CFSG.Quasithin.Vol2.Ch12Sec6P31WNT
 public import Mathlib.Tactic.NormNum.Ineq
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.NumberTheory
-
-theorem two_pow_eq_neg_one_zmod {r n : ℕ} (hrn : r ∣ 2 ^ n + 1) : (2 : ZMod r) ^ n = -1 := by
-  have h : ((2 ^ n + 1 : ℕ) : ZMod r) = 0 := (CharP.cast_eq_zero_iff (ZMod r) r _).2 hrn
-  push_cast at h
-  linear_combination h
 
 theorem not_dvd_two_pow_sub_one_of_dvd_two_pow_add_one {r n m : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hrn : r ∣ 2 ^ n + 1) (hm : Odd m) : ¬ r ∣ 2 ^ m - 1 := fun h =>

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FKMultN
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FKMultCore
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FKTri
 public import CFSG.ClassicalInvolution.Q3.Q3MFODSim
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -49,10 +50,6 @@ private theorem fk_node_data {f : SL(2, 𝔽₃) →* Spin₈} (hf : Function.In
     rw [hx, map_add, map_smul, LinearEquiv.apply_symm_apply]
   rw [e1, e2] at hv
   exact add_left_cancel hv
-
-private theorem fk_one_ne_neg_one : (1 : 𝔽₃) ≠ -1 :=
-  (CFSG.ClassicalInvolution.Q3.Q3MFOD.neg_one_ne_one_of_card_three
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three).symm
 
 theorem fk_mult_swap (φ : MulAut Spin₈) (A : V₈ ≃ₗ[𝔽₃] V₈) (μ : 𝔽₃) (hμ : μ ≠ 0)
     (hA : ∀ v, Q₄ (A v) = μ * Q₄ v)

@@ -14,6 +14,9 @@ import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofTypesCent
 import CFSG.RankThree.PartTwo.Sec4.Steps439
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -154,7 +157,7 @@ private theorem alt412_three (h41 : Sec4.Item4_1LargePrime) {A L A' : Subgroup G
   have hA'p : IsPGroup 3 A' := fun g => ⟨1, Subtype.ext (by simpa using hA'e.2 g g.2)⟩
   have hG4 := hR.toTheoremFourHyp
   have hLA' : L ⊔ A' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one hG4 hc1
+    Sec17.Proof1711.centralizer_ne_top hG4 hc1
       (eq_top_iff.mpr (htop ▸ sup_le hR.le_centralizer hA'C))
   have hΛ : SectionFourHyp ↥(L ⊔ A') := hG4.sectionFourHyp hLA'
   obtain ⟨Φ₀, hΦ₀⟩ := Sec21.Item211Proof.exists_lEquiv hA'N
@@ -175,7 +178,7 @@ private theorem alt412_three (h41 : Sec4.Item4_1LargePrime) {A L A' : Subgroup G
   have hCA₁ := Sec21.Item211Proof.aOne_inf_centralizer hA'p hA'N hcA' hCA'
   have hL₁ : ∃ (p e : ℕ) (_ : Fact p.Prime), 1 ≤ e ∧
       Sec4.IsoLThreePi ↥(Sec21.Item211Proof.lOne L A') p e :=
-    ⟨p, e, inferInstance, he, Sec8.Item82OneProof.isoLThreePi_of_mulEquiv Φ₀.symm hiso⟩
+    ⟨p, e, inferInstance, he, Sec14.isoLThreePi_of_mulEquiv148 Φ₀.symm hiso⟩
   rcases Sec4.rank3II_4_12 (Sec21.Item211Proof.QuotX L A') hX (Sec21.Item211Proof.lOne L A')
       (Sec21.Item211Proof.normal_lOne hA'N) hL₁ hq₁ (Sec21.Item211Proof.aOne L A') hmax
       (by omega) _ hc₁ hCA₁ with ⟨-, hsup, -⟩ | ⟨-, hTC'⟩ | ⟨-, ⟨a₁, ha₁, ha₁3⟩, -⟩ | ⟨h81, -⟩
@@ -209,12 +212,12 @@ theorem exists_model_inndiag (h41 : Sec4.Item4_1LargePrime) {A L F P' : Subgroup
               (ProjGenLinGroup.mk y)⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨p₀, e₀, hp₀, he₀, hiso⟩ := hL3
-  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he₀ hiso
+  obtain ⟨π₀, K₀, _, hK₀, hq₀, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he₀ hiso
   have hquasi : IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
     Sec6.isQuasisimple_of_mem_thetaComponentsAt hR.mem_thetaComponentsAt
   have hq2 : 2 < p₀ ^ e₀ := Sec14.L3PGL.two_lt_of_model hquasi hK₀ hq₀ ψ
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv ψ (Sec13.center_projImage_slPi hK₀ hq₀ hq2)
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ (Sec13.center_projImage_slPi hK₀ hq₀ hq2)
   have hc3 : c ^ 3 = 1 := by
     have h3 := hR.orderOf_eq
     rw [← h3]
@@ -233,7 +236,7 @@ theorem exists_model_inndiag (h41 : Sec4.Item4_1LargePrime) {A L F P' : Subgroup
   have hcN : c ∈ Subgroup.normalizer (L : Set G) := hP'N (hFP' hcF)
   have hFc : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hF.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hFp : IsPGroup 3 F := Sec5.isPGroup_of_isElemAbelian hF
+  have hFp : IsPGroup 3 F := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF
   have hx1 : x ≠ 1 := fun h1 => hxF (h1 ▸ F.one_mem)
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hxp : IsPGroup 3 ↥(Subgroup.zpowers x) :=
@@ -283,7 +286,7 @@ theorem exists_model_inndiag (h41 : Sec4.Item4_1LargePrime) {A L F P' : Subgroup
           (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (haB b hb).symm))
       exact Subgroup.mem_centralizer_singleton_iff.mp (hFa hf)
     have haFmem : a ∈ F := by
-      have hFa := Sec15.isElemAbelian_sup_zpowers hF ha3 haF
+      have hFa := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hF ha3 haF
       have heq := hmax F hFP' hF hF27 (F ⊔ Subgroup.zpowers a) hFa le_sup_left
       rw [← heq]
       exact Subgroup.mem_sup_right (Subgroup.mem_zpowers a)
@@ -301,7 +304,7 @@ theorem exists_model_inndiag (h41 : Sec4.Item4_1LargePrime) {A L F P' : Subgroup
     rw [hb1, one_mul]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers c) m
   have hD : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers d ⊔ Subgroup.zpowers c) :=
-    Sec13.isElemAbelian_zpowers_sup hd3 hc3 hcd.symm
+    Sec12.Hering129C.isElemAbelian_zpowers_sup_three hd3 hc3 hcd.symm
   have hcnd : c ∉ Subgroup.zpowers d := fun h => hcL ((Subgroup.zpowers_le.mpr hdL) h)
   have hD9 : Nat.card (Subgroup.zpowers d ⊔ Subgroup.zpowers c : Subgroup G) = 9 :=
     Sec4.card_zpowers_sup_zpowers hc3 (orderOf_eq_prime hd3 hd1) hcnd hcd

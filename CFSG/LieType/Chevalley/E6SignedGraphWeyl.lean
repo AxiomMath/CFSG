@@ -71,7 +71,7 @@ theorem orbitRefl_eq_of_ne
     exact hcomm j
   rw [diagramOrbit_eq, orbitRefl_pair (Ne.symm hne) hc]
   refine ext_single fun j => ?_
-  simp only [mul_smul, rootReflection_smul ha, rootReflection_smul hb, wordProd_smul]
+  simp only [mul_smul, rootReflection_smul ha, rootReflection_smul hb, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact hω j
 
 theorem orbitRefl_eq_of_eq
@@ -81,7 +81,7 @@ theorem orbitRefl_eq_of_eq
     orbitRefl (TwistTag.E6.diagramOrbit a) = (coxeterSystem TwistTag.E6.tag).wordProd ω := by
   rw [diagramOrbit_eq, heq, Finset.pair_eq_singleton, orbitRefl_singleton]
   refine ext_single fun j => ?_
-  rw [rootReflection_smul ha, wordProd_smul]
+  rw [rootReflection_smul ha, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact hω j
 
 theorem gen_eq
@@ -97,7 +97,7 @@ theorem gen_eq
 
 theorem gen_smul
     (i : Fin 4) (v : E6Vec) : gen i • v = genAct i v := by
-  rw [gen_eq, wordProd_smul]
+  rw [gen_eq, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 theorem prod_smul
@@ -112,7 +112,7 @@ theorem gen_mem_relWeylTwist
     (i : Fin 4) : gen i ∈ relWeylTwist TwistTag.E6 := by
   rw [mem_relWeylTwist, gen_eq, weylTwist_wordProd]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i k
   decide +kernel
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf52DConn
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf53SigmaNorm
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_conj_of_secImg_eq_gen (hΩ : HypOmegaGen Ω)
     hypOmegaGen_restrict (TwinADescent.hypOmegaGen_coreFamily hΩ hc2) X
   have hM₁Λ := subgroupOf_mem_hullFam hM₁
   have hMΛ := subgroupOf_mem_hullFam hM
-  obtain ⟨n, hn, hMn⟩ := Q3T6.exists_conj_of_map_eq_gen hΛ hN₀odd hM₁Λ hMΛ h
+  obtain ⟨n, hn, hMn⟩ := T3CII.exists_conj_of_map_eq_gen hΛ hN₀odd hM₁Λ hMΛ h
   have hnC : ((n : ↥C) : G) ∈ C := (n : ↥C).2
   refine ⟨((n : ↥C) : G), oddCore_coreHull_le hΩ hc2 hn, ?_⟩
   have h3 := conjSub_subgroupOf X n ((TwinADescent.coreAt c M₁).subgroupOf C)

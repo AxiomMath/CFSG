@@ -25,9 +25,9 @@ theorem l10mp2a_weylTuple_simple {L : Type} [Field L] (j : Fin Tag.E6.rank)
     · intro x _ hx; simp [Pi.single_eq_of_ne hx]
     · intro h; simp at h
   funext i
-  rw [← rootChar_single (weylTuple (simple Tag.E6 j) b) i, rootChar_weylTuple, simple_inv,
-    simple_smul, reflect, hsum i, rootChar_sub, rootChar_zsmul,
-    CFSG.LieType.Chevalley.rootChar_single, CFSG.LieType.Chevalley.rootChar_single]
+  rw [← CTTorus.rootChar_single (weylTuple (simple Tag.E6 j) b) i, rootChar_weylTuple, simple_inv,
+    simple_smul, reflect, hsum i, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    CTTorus.rootChar_single, CTTorus.rootChar_single]
   simp [zpow_neg]
 
 theorem l10mp2a_cartan_mulSingle {L : Type} [Field L] (j : Fin Tag.E6.rank) (Q : Lˣ) :
@@ -92,26 +92,10 @@ theorem l10mp2a_cartan_sigma {L : Type} [Field L] (Fr : L →+* L) (c : Fin Tag.
   exact Finset.prod_congr rfl fun x _ =>
     (map_zpow (Units.map Fr.toMonoidHom) (c x) (Tag.E6.cartan x (p i))).symm
 
-theorem l10mp2a_weylTuple_mul {L : Type} [Field L] (v : WeylGroup Tag.E6)
-    (b b' : Fin Tag.E6.rank → Lˣ) :
-    weylTuple v (b * b') = weylTuple v b * weylTuple v b' := by
-  funext i
-  rw [← CFSG.LieType.Chevalley.rootChar_single (weylTuple v (b * b')) i,
-    ← CFSG.LieType.Chevalley.rootChar_single (weylTuple v b * weylTuple v b') i]
-  rw [CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul]
-  rw [rootChar_weylTuple, rootChar_weylTuple, rootChar_weylTuple,
-    ← CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul]
-
 theorem l10mp2a_weylTuple_one {L : Type} [Field L] (v : WeylGroup Tag.E6) :
     weylTuple v (1 : Fin Tag.E6.rank → Lˣ) = 1 := by
   funext i
   simp [weylTuple, rootChar]
-
-theorem l10mp2a_weylTuple_inv {L : Type} [Field L] (v : WeylGroup Tag.E6)
-    (b : Fin Tag.E6.rank → Lˣ) :
-    weylTuple v b⁻¹ = (weylTuple v b)⁻¹ := by
-  apply mul_right_cancel (b := weylTuple v b)
-  rw [← l10mp2a_weylTuple_mul, inv_mul_cancel, l10mp2a_weylTuple_one, inv_mul_cancel]
 
 @[expose] def l10mp2a_AFix {L : Type} [Field L] (Fr : L →+* L) (v : WeylGroup Tag.E6) :
     Subgroup (Fin Tag.E6.rank → Lˣ) where
@@ -121,7 +105,7 @@ theorem l10mp2a_weylTuple_inv {L : Type} [Field L] (v : WeylGroup Tag.E6)
     have h : weylTuple v (fun i => Units.map Fr.toMonoidHom ((a * b) (l10mp2a_perm i))) =
         weylTuple v (fun i => Units.map Fr.toMonoidHom (a (l10mp2a_perm i))) *
           weylTuple v (fun i => Units.map Fr.toMonoidHom (b (l10mp2a_perm i))) := by
-      rw [← l10mp2a_weylTuple_mul]
+      rw [← TwE6E4bFrame.weylTuple_mul]
       congr 1
       funext i
       simp only [Pi.mul_apply, map_mul]

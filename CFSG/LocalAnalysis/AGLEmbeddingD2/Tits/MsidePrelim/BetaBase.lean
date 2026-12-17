@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.Kmax
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaHParaK
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FFBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -325,7 +327,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.isSylowTwoOf_
     rw [hn]
     exact Nat.Coprime.pow_right n (by norm_num)
   have hY3 : Nat.Coprime 3 (Nat.card Y) := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (hVM.trans hMO)
     have hdvd : Nat.card Y ∣ Nat.card O * Nat.card V := ⟨_, h.symm⟩
     exact Nat.Coprime.coprime_dvd_right hdvd
@@ -343,7 +345,7 @@ theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.D2L34BetaConf3.isSylowTwoOf_
   set D := Q ⊓ Subgroup.normalizer (V : Set G) with hD
   have hDHM : D ≤ H ⊓ M := le_inf (inf_le_right.trans hNV) (inf_le_left.trans (hQY.trans hYM))
   have hAD : A ≤ Subgroup.normalizer (D : Set G) := fun a ha =>
-    mem_normalizer_inf (hQA ha) (Subgroup.le_normalizer (hAV ha))
+    mem_normalizer_inf_of_mem (hQA ha) (Subgroup.le_normalizer (hAV ha))
   have hD2 : IsPGroup 2 D := hQ2.to_le inf_le_left
   have hT₀2 := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (H ⊓ M)
   have hHMT₀ := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (H ⊓ M)

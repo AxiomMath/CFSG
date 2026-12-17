@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Quasithin.Vol2.Ch11SecBL2OOrd
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UOut
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -102,10 +104,10 @@ theorem not_a312Out_of_isPSU3
     exact hne _ (ordSuzuki_mem hodd hf3) (hcf.symm.trans hc)
   · exact false_of_l2BadType_of_card hk (Or.inr (Or.inl hY)) hp hp2 h
   · rw [hc, hr', show (443520 : ℕ) = 2 ^ 7 * 3465 by norm_num] at h
-    have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr ⟨1732, by norm_num⟩ h
+    have := eq_of_pow_mul_odd hr ⟨1732, by norm_num⟩ h
     omega
   · rw [hc, hr', show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num] at h
-    have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr ⟨119542, by norm_num⟩ h
+    have := eq_of_pow_mul_odd hr ⟨119542, by norm_num⟩ h
     omega
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

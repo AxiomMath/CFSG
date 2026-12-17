@@ -11,16 +11,6 @@ open scoped commutatorElement
 
 variable {p : ℕ} [hp : Fact p.Prime]
 
-theorem isPGroup_of_coprime_eq_one {A : Type*} [Group A] [Finite A]
-    (h : ∀ a : A, (orderOf a).Coprime p → a = 1) : IsPGroup p A := by
-  intro a
-  obtain ⟨k, m, hm, hdecomp⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos a).ne' p hp.out.ne_one
-  refine ⟨k, h _ ?_⟩
-  rw [orderOf_pow_of_dvd (pow_ne_zero k hp.out.ne_zero) ⟨m, hdecomp⟩, hdecomp,
-    Nat.mul_div_cancel_left _ (pow_pos hp.out.pos k)]
-  exact ((Nat.Prime.coprime_iff_not_dvd hp.out).2 hm).symm
-
 variable {P : Type*} [Group P] [Finite P]
 
 theorem odd_critical_exponent_subgroup (hp2 : p ≠ 2) (hP : IsPGroup p P) [Nontrivial P] :
@@ -61,7 +51,7 @@ theorem odd_critical_exponent_subgroup (hp2 : p ≠ 2) (hP : IsPGroup p P) [Nont
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := mem_map.1 hx
     rw [subtype_apply, ← coe_pow, hΩpow y hy, coe_one]
-  · apply isPGroup_of_coprime_eq_one
+  · apply HardMathSupport.Solomon.Coordinator.YS08.LieQ.isPGroup_of_forall_coprime
     rintro ⟨α, hα⟩ hcop
     rw [orderOf_mk] at hcop
     have hfixD : ∀ x ∈ D, α x = x := fun x hx =>

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.F918Z8b
 public import CFSG.Quasithin.Background.F918Z8c
 public import CFSG.Quasithin.Background.F918M0
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -20,14 +23,6 @@ theorem d321d_stabSub_inf {A : Subgroup (MulAut W)} {X K : Subgroup W} (hX : A �
     (hK : A ≤ stabSub K) : A ≤ stabSub (X ⊓ K) := by
   intro g hg u
   rw [Subgroup.mem_inf, Subgroup.mem_inf, hX hg u, hK hg u]
-
-theorem d321d_stabSub_sup {A : Subgroup (MulAut W)} {X K : Subgroup W} (hX : A ≤ stabSub X)
-    (hK : A ≤ stabSub K) : A ≤ stabSub (X ⊔ K) := by
-  rw [Z391.le_stabSub_iff]
-  intro g hg y hy
-  obtain ⟨x, hx, k, hk, rfl⟩ := Subgroup.mem_sup.mp hy
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup ((hX hg x).2 hx) ((hK hg k).2 hk)
 
 theorem d321d_stabSub_conj {E : Subgroup (MulAut W)} {N : Subgroup W} (g : MulAut W)
     (hE : E ≤ stabSub N) : conjAutSub g E ≤ stabSub (N.map g.toMonoidHom) := by
@@ -74,7 +69,7 @@ theorem d321d_rk_fixV_autSec_add [Finite W] {A : Subgroup (MulAut W)} {N D : Sub
     rw [hkerK, Subgroup.mem_subgroupOf] at hn
     rw [hK, Subgroup.mem_subgroupOf]
     exact ⟨n.2, fun g hg => D.mul_mem ((hAD hg _).2 hn) (D.inv_mem hn)⟩
-  have h1 := B1More.card_map_mul_card_inf_ker K π
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom K π
   rw [hmap, inf_eq_right.mpr hker, hkerK] at h1
   have h2 : Nat.card ↥(D.subgroupOf N) = Nat.card ↥D :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDN).toEquiv
@@ -134,7 +129,7 @@ theorem d321d_rkIdx_fixV_autSec_conj [Finite W] (g : MulAut W) {E : Subgroup (Mu
   have h1 := d321d_rkIdx_add_rk_commModSub (Subgroup.map_mono (f := g.toMonoidHom) hDN)
     (d321d_stabSub_conj g hEN) (d321d_stabSub_conj g hED)
   have h2 := d321d_rkIdx_add_rk_commModSub hDN hEN hED
-  rw [d321d_commModSub_map, rk_map_aut, rk_map_aut] at h1
+  rw [d321d_commModSub_map, rk_map_aut_eq, rk_map_aut_eq] at h1
   omega
 
 theorem d321d_commModSub_sup {A : Subgroup (MulAut W)} {X K : Subgroup W} (hX : A ≤ stabSub X)
@@ -167,7 +162,7 @@ theorem d321d_rkIdx_fixV_autSec_sup [Finite W] {A : Subgroup (MulAut W)} {X K : 
     (hX : A ≤ stabSub X) (hK : A ≤ stabSub K) :
     rkIdx (fixV (autSec A (X ⊔ K) K)) = rkIdx (fixV (autSec A X (X ⊓ K))) := by
   have hXK : A ≤ stabSub (X ⊓ K) := d321d_stabSub_inf hX hK
-  have h1 := d321d_rkIdx_add_rk_commModSub (le_sup_right : K ≤ X ⊔ K) (d321d_stabSub_sup hX hK) hK
+  have h1 := d321d_rkIdx_add_rk_commModSub (le_sup_right : K ≤ X ⊔ K) (B5.le_stabSub_sup hX hK) hK
   have h2 := d321d_rkIdx_add_rk_commModSub (inf_le_left : X ⊓ K ≤ X) hX hXK
   have h3 := rk_sup_add_rk_inf (commModSub X A (X ⊓ K)) K
   have h4 : commModSub X A (X ⊓ K) ⊓ K = X ⊓ K := by
@@ -184,7 +179,7 @@ theorem d321d_split_count [Finite W] (hexp : ∀ w : W, w ^ 2 = 1) {A : Subgroup
     (hAU : A ≤ stabSub U) (hAU' : A ≤ stabSub U') (hAC : A ≤ stabSub C) :
     rkIdx (fixV (autSec A U (U ⊓ C))) + rkIdx (fixV (autSec A U' (U' ⊓ C))) ≤
       rkIdx (fixV A) := by
-  have hUC : A ≤ stabSub (U ⊔ C) := d321d_stabSub_sup hAU hAC
+  have hUC : A ≤ stabSub (U ⊔ C) := B5.le_stabSub_sup hAU hAC
   have hAtop : A ≤ stabSub (⊤ : Subgroup W) := fun g _ u => by simp
   have h1 := B5.rkIdx_chain hexp (inf_le_left : U ⊓ C ≤ U) (le_sup_left : U ≤ U ⊔ C)
     (le_top : U ⊔ C ≤ ⊤) hAU hAtop hUC
@@ -218,7 +213,7 @@ theorem d321d_swap_count [Finite W] {A₀ : Subgroup (MulAut W)} {U C : Subgroup
     · rw [hmapP]
       exact hint
     · exact le_inf (le_sup_right : C ≤ U ⊔ C) (by rw [hmapP]; exact le_sup_right)
-  have hAP : A₀ ≤ stabSub (U ⊔ C) := d321d_stabSub_sup hAU hAC
+  have hAP : A₀ ≤ stabSub (U ⊔ C) := B5.le_stabSub_sup hAU hAC
   have h1 := rk_fixV_swap_le ha hcomm hAP hsumP
   have h2 := rk_sup_swap_add_rk_inf hsumP
   rw [hinterP] at h1 h2
@@ -235,7 +230,7 @@ theorem d321d_swap_count [Finite W] {A₀ : Subgroup (MulAut W)} {U C : Subgroup
   have h6 := rk_sup_add_rk_inf U C
   have h7 := B5.rk_sec_add (inf_le_left : U ⊓ C ≤ U)
   have h8 := rk_add_rkIdx (fixV (A₀ ⊔ Subgroup.zpowers a))
-  rw [fixV_sup_eq_inf_fixV] at h8 ⊢
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf] at h8 ⊢
   have h9 : rk ↥(C ⊓ fixV A₀) ≤ rk ↥C := rk_mono inf_le_left
   omega
 
@@ -245,22 +240,13 @@ section Perfect
 
 variable {W : Type} [CommGroup W]
 
-theorem d321d_perfect_map {G H : Type*} [Group G] [Group H] (f : G →* H) {P : Subgroup G}
-    (hP : ⁅P, P⁆ = P) : ⁅P.map f, P.map f⁆ = P.map f := by
-  rw [← Subgroup.map_commutator, hP]
-
-theorem d321d_perfect_subgroupOf {G : Type*} [Group G] {P S : Subgroup G} (hP : ⁅P, P⁆ = P)
-    (hPS : P ≤ S) : ⁅P.subgroupOf S, P.subgroupOf S⁆ = P.subgroupOf S := by
-  apply Subgroup.map_injective S.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPS, hP]
-
 theorem d321d_perfect_autSec {L : Subgroup (MulAut W)} {U Z : Subgroup W} (hperf : ⁅L, L⁆ = L)
     (hLU : L ≤ stabSub U) (hLZ : L ≤ stabSub Z) :
     ⁅autSec L U Z, autSec L U Z⁆ = autSec L U Z := by
   have h1 : ⁅autSub L U, autSub L U⁆ = autSub L U :=
-    d321d_perfect_map (resHom U) (d321d_perfect_subgroupOf hperf hLU)
+    map_perfect (resHom U) (d321d_perfect_subgroupOf hperf hLU)
   have h2 : autSub L U ≤ stabSub (Z.subgroupOf U) := autSub_le_stabSub_subgroupOf hLZ
-  exact d321d_perfect_map (quotHom (Z.subgroupOf U)) (d321d_perfect_subgroupOf h1 h2)
+  exact map_perfect (quotHom (Z.subgroupOf U)) (d321d_perfect_subgroupOf h1 h2)
 
 theorem d321d_solvable_mulAut {S : Type} [Group S] [Finite S] (h : Nat.card S ≤ 4) :
     Group.IsSolvable (MulAut S) := by
@@ -293,53 +279,6 @@ section Situation
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
   {t : MulAut W}
-
-omit [Finite W] in
-theorem d321d_le_stabSub_fixV {X : Subgroup (MulAut W)}
-    (h : X ≤ Subgroup.normalizer (Mp : Set (MulAut W))) : X ≤ stabSub (fixV Mp) := by
-  rw [Z391.le_stabSub_iff]
-  intro g hg c hc x hx
-  have hx' : g⁻¹ * x * g ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (h hg) x).mp hx
-  have e : x (g c) = g ((g⁻¹ * x * g) c) := by simp [MulAut.mul_apply]
-  rw [e, hc _ hx']
-
-omit [Finite W] in
-theorem d321d_le_stabSub_commV {X : Subgroup (MulAut W)}
-    (h : X ≤ Subgroup.normalizer (L : Set (MulAut W))) : X ≤ stabSub (commV L) :=
-  d321a_le_stabSub_of_inv fun _ hx _ hu => d321a_commV_stable (h hx) hu
-
-omit [Finite W] in
-theorem d321d_map_fixV {g : MulAut W} (hg : g ∈ Subgroup.normalizer (Mp : Set (MulAut W))) :
-    (fixV Mp).map g.toMonoidHom = fixV Mp := by
-  apply map_eq_of_mem_stabSub
-  exact d321d_le_stabSub_fixV (Subgroup.zpowers_le.mpr hg) (Subgroup.mem_zpowers g)
-
-theorem d321d_perm (hL38 : D3L38) (hstd : D3Std M Mp T L V)
-    (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))
-    (hMp : Mp = L ⊔ conjAutSub t L) :
-    ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L := by
-  obtain ⟨hA38, hcomm, -, -⟩ := hL38 W M Mp T L V hstd t htT htL hMp
-  have hLs : IsSimpleGroup ↥L := Vol2Native.L122A.isSimpleGroup_of_a38Types hA38
-  have hD := hstd.hyp
-  have hnab : ∃ a b : ↥L, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hD.quasi.2.2
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-  exact fun g hg => d321a_perm hLs hnab hcomm hMp hD.Mp_normal hg
-
-omit [Finite W] in
-theorem d321d_normalizes_conj
-    (hperm : ∀ g ∈ M, conjAutSub g L = L ∨ conjAutSub g L = conjAutSub t L) (htM : t ∈ M)
-    (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W))) {m : MulAut W}
-    (hm : m ∈ M) (hmL : conjAutSub m L = L) :
-    conjAutSub m (conjAutSub t L) = conjAutSub t L := by
-  rcases hperm (m * t) (M.mul_mem hm htM) with h | h
-  · exfalso
-    apply htL
-    rw [d321a_conjAutSub_mul] at h
-    exact d321a_mem_normalizer_iff.mpr (d321a_conjAutSub_inj (h.trans hmL.symm))
-  · rwa [d321a_conjAutSub_mul] at h
 
 theorem d321d_commV_ne_bot (hstd : D3Std M Mp T L V) (hMp : Mp = L ⊔ conjAutSub t L)
     (htriv : ∀ v ∈ V, ∀ g ∈ conjAutSub t L, g v = v) : commV L ≠ ⊥ := by
@@ -406,14 +345,14 @@ theorem d321d_faithful_top (hL38 : D3L38)
     exact Subgroup.commutator_eq_self
   have hperf : ⁅Mp, Mp⁆ = Mp := by
     rw [hMp]
-    exact d391ll_perfect_sup hperfL hperfLt
+    exact commutator_sup_eq_of_perfect hperfL hperfLt
   have hcomm' : ∀ x ∈ L, ∀ y ∈ conjAutSub t L, x * y = y * x := by
     intro x hx y hy
     have h1 := Subgroup.commutator_le.1 hcomm.le x hx y hy
     rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
   have hne : commV L ≠ ⊥ := d321d_commV_ne_bot hstd hMp htriv
   have hne' : commV (conjAutSub t L) ≠ ⊥ := by
-    rw [d321b_commV_conjAutSub]
+    rw [SmithD321.commV_conjAutSub]
     intro h
     exact hne ((Subgroup.map_eq_bot_iff_of_injective _ t.injective).mp h)
   have hLMp : L ≤ Mp := by
@@ -426,7 +365,7 @@ theorem d321d_faithful_top (hL38 : D3L38)
   have hLtnot : ¬ conjAutSub t L ≤ centSec ⊤ (fixV Mp) :=
     d321d_not_le_centSec_top hperfLt hLtMp hne'
   have hkc := d391ll_kernel_central hMp hqL hqLt hcomm'
-    (fun g hg c hc => conj_mem_centSec (hGtop (Subgroup.mem_sup_left hg))
+    (fun g hg c hc => StabLat.conj_mem_centSec (hGtop (Subgroup.mem_sup_left hg))
       (hGC (Subgroup.mem_sup_left hg)) hc)
     hLnot hLtnot
   exact d391ll_inf_centSec_eq_bot hperf le_sup_left (hBT.trans le_sup_right) hN hGtop hGC hkc hBf
@@ -483,11 +422,6 @@ theorem d321d_isElemAbelian2_conj (g : MulAut W) {A : Subgroup (MulAut W)}
   · have h1 := hA.2 _ (mem_conjAutSub_iff.mp hx)
     calc x ^ 2 = g * ((g⁻¹ * x * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [pow_two]; group
       _ = 1 := by rw [← pow_two, h1]; group
-
-theorem d321d_rk_conj (g : MulAut W) (X : Subgroup (MulAut W)) :
-    rk ↥(conjAutSub g X) = rk ↥X := by
-  unfold rk
-  rw [d321a_card_conjAutSub]
 
 variable [Finite W]
 
@@ -594,12 +528,12 @@ theorem d321d_case_swap (hL38 : D3L38) (hstd : D3Std M Mp T L V)
         exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers a) h
     · exact sup_le hA₀A (Subgroup.zpowers_le.mpr haA)
   have hrkA : rk ↥A ≤ rk ↥A₀ + 1 := d321d_rk_le_rk_add_one hA.elem hA₀A hsplitA haA
-  have hAU : A₀ ≤ stabSub (commV L) := d321d_le_stabSub_commV hA₀N
+  have hAU : A₀ ≤ stabSub (commV L) := GroupTheory.le_stabSub_commV_of_le_normalizer hA₀N
   have hAC : A₀ ≤ stabSub (fixV Mp) := d321d_le_stabSub_fixV ((hA₀A.trans hA.le).trans hTn)
   have haC : (fixV Mp).map a.toMonoidHom = fixV Mp := d321d_map_fixV (hTn (hA.le haA))
   have hUa : (commV L).map a.toMonoidHom = (commV L).map t.toMonoidHom := by
-    have h1 := d321b_commV_conjAutSub a L
-    rw [haconj, d321b_commV_conjAutSub] at h1
+    have h1 := SmithD321.commV_conjAutSub a L
+    rw [haconj, SmithD321.commV_conjAutSub] at h1
     exact h1.symm
   have hsumU : commV L ⊔ (commV L).map a.toMonoidHom ⊔ fixV Mp = ⊤ := by
     rw [hUa]
@@ -615,7 +549,7 @@ theorem d321d_case_swap (hL38 : D3L38) (hstd : D3Std M Mp T L V)
   have hLMp : L ≤ Mp := by
     rw [hMp]
     exact le_sup_left
-  have hLU : L ≤ stabSub (commV L) := d321d_le_stabSub_commV Subgroup.le_normalizer
+  have hLU : L ≤ stabSub (commV L) := GroupTheory.le_stabSub_commV_of_le_normalizer Subgroup.le_normalizer
   have hLC : L ≤ stabSub (fixV Mp) :=
     d321d_le_stabSub_fixV (hLMp.trans Subgroup.le_normalizer)
   have hne : commV L ≠ ⊥ := d321d_commV_ne_bot hstd hMp htriv
@@ -681,12 +615,12 @@ theorem d321d_case_normalizer (hL38 : D3L38)
   obtain ⟨U', hU'⟩ : ∃ U' : Subgroup W, U' = (commV L).map t.toMonoidHom := ⟨_, rfl⟩
   rw [← hU'] at hsplit
   have hALt : A ≤ Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)) :=
-    fun g hg => d321a_mem_normalizer_iff.mpr (d321d_normalizes_conj hperm htM htL (hAM hg)
+    fun g hg => d321a_mem_normalizer_iff.mpr (d321e_perm_Lt hperm htM htL (hAM hg)
       (d321a_mem_normalizer_iff.mp (hAL hg)))
-  have hAU : A ≤ stabSub (commV L) := d321d_le_stabSub_commV hAL
+  have hAU : A ≤ stabSub (commV L) := GroupTheory.le_stabSub_commV_of_le_normalizer hAL
   have hAU' : A ≤ stabSub U' := by
-    have h := d321d_le_stabSub_commV hALt
-    rwa [d321b_commV_conjAutSub, ← hU'] at h
+    have h := GroupTheory.le_stabSub_commV_of_le_normalizer hALt
+    rwa [SmithD321.commV_conjAutSub, ← hU'] at h
   have hAC : A ≤ stabSub (fixV Mp) := d321d_le_stabSub_fixV (hA.le.trans hTn)
   have hAZ : A ≤ stabSub (commV L ⊓ fixV Mp) := d321d_stabSub_inf hAU hAC
   have hAZ' : A ≤ stabSub (U' ⊓ fixV Mp) := d321d_stabSub_inf hAU' hAC
@@ -746,7 +680,7 @@ theorem d321d_case_normalizer (hL38 : D3L38)
         d321a_mem_normalizer_iff.mp (hALt (hB₂A hb))
       rw [d321a_mem_normalizer_iff, d321a_conjAutSub_mul, d321a_conjAutSub_mul, hbN,
         conjAutSub_inv_conjAutSub]
-    have hrkE : rk ↥E = rk ↥B₂ := by rw [hE]; exact d321d_rk_conj _ _
+    have hrkE : rk ↥E = rk ↥B₂ := by rw [hE]; exact SmithD321.rk_conjAutSub _ _
     have hEne : E ≠ ⊥ := by
       intro h0
       rw [h0, rk_bot] at hrkE
@@ -759,7 +693,7 @@ theorem d321d_case_normalizer (hL38 : D3L38)
       rw [hE]
       show commSeries (B₂.map (MulAut.conj t⁻¹).toMonoidHom) 3 = ⊥
       rw [Z391.commSeries_map_conj, h1, Subgroup.map_bot]
-    have hEU : E ≤ stabSub (commV L) := d321d_le_stabSub_commV hEN
+    have hEU : E ≤ stabSub (commV L) := GroupTheory.le_stabSub_commV_of_le_normalizer hEN
     have hEC : E ≤ stabSub (fixV Mp) := d321d_le_stabSub_fixV (hEM.trans hD.Mp_normal)
     have hEZ : E ≤ stabSub (commV L ⊓ fixV Mp) := d321d_stabSub_inf hEU hEC
     have hfixt : (fixV Mp).map t.toMonoidHom = fixV Mp := d321d_map_fixV (hTn htT)
@@ -779,7 +713,7 @@ theorem d321d_case_normalizer (hL38 : D3L38)
       inf_le_left (hB₂A.trans hAU') (hB₂A.trans hAZ')
     have hfixt' : (fixV Mp).map t⁻¹.toMonoidHom = fixV Mp :=
       d321b_fixV_map_inv hL38 hstd htT htL hMp
-    have hU'' : U'.map t⁻¹.toMonoidHom = commV L := by rw [hU', d321b_map_map_inv]
+    have hU'' : U'.map t⁻¹.toMonoidHom = commV L := by rw [hU', map_map_inv]
     rw [Subgroup.map_inf _ _ _ t⁻¹.injective, hfixt', hU'', ← hE] at hconj
     have hmono := d321d_rkIdx_fixV_autSec_mono hB₂A (inf_le_left : U' ⊓ fixV Mp ≤ U') hAU' hAZ'
     refine d321d_final (E := E) ⟨le_inf hEM hEN, hEne, hEel⟩ hE3 hEU hEZ

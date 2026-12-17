@@ -28,7 +28,7 @@ theorem le_of_mem_omegaStarIn (hΩ : InClass p f Ω)
   obtain ⟨hLΩ, h, hh, K, hK, a, haA, hKa, hLa⟩ := hLs
   have hLa' := isClassicalMember_conj_inv hLa
   have hmem : conjSub h⁻¹ L ∈ centralizingMembers Ω {a} :=
-    ⟨hΩ.conjInvariant _ _ hLΩ, le_centralizer hLa'⟩
+    ⟨hΩ.conjInvariant _ _ hLΩ, RouteD.le_centralizer_of_isClassicalMember hLa'⟩
   have hY : conjSub h⁻¹ L ≤ H := (le_centralizingLayer hmem).trans (hH a haA ⟨K, hK, hKa⟩)
   intro x hx
   have h1 : h⁻¹ * x * h ∈ conjSub h⁻¹ L := by

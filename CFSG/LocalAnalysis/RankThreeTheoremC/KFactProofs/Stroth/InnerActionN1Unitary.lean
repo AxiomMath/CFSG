@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionLie
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.InnerActionN1Common
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 open scoped Matrix
 
@@ -37,14 +39,6 @@ private theorem permGL_unitary {n q : ℕ} {F : Type} [Field F] (hq : q ≠ 0)
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply, coe_permGL, ite_pow,
     one_pow, zero_pow hq, ite_mul, one_mul, zero_mul, Matrix.one_apply, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true, EmbeddingLike.apply_eq_iff_eq]
-
-private theorem sign_eq_one_of_pow_eq_one {n p : ℕ} (hp : Odd p) {σ : Equiv.Perm (Fin n)}
-    (h : σ ^ p = 1) : Equiv.Perm.sign σ = 1 := by
-  have h1 : Equiv.Perm.sign σ ^ p = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h' | h'
-  · exact h'
-  · rw [h', hp.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 private theorem permGL_mul_dglHom {n : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin n))
     (t : Fin n → Fˣ) :
@@ -95,13 +89,6 @@ private theorem isPGroup_diagGroup {n : ℕ} {F : Type} [Field F] {T : Subgroup 
   change (dglHom n t) ^ p ^ a = 1
   rw [← map_pow, h1, map_one]
 
-private theorem isPGroup_zpowers {G : Type*} [Group G] {p : ℕ} {b : G} (hb : b ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers b) := by
-  rintro ⟨_, k, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]
-
 private def twoPoint {n : ℕ} {G : Type*} [Group G] (z : G) (i₀ i₁ : Fin n) : Fin n → G :=
   fun i => if i = i₀ then z else if i = i₁ then z⁻¹ else 1
 
@@ -134,7 +121,7 @@ private theorem dglHom_mem_SU {n q : ℕ} {F : Type} [Field F] (hq : q ≠ 0) {�
 
 private theorem permGL_mem_SU {n q p : ℕ} {F : Type} [Field F] (hq : q ≠ 0) (hp : Odd p)
     {σ : Equiv.Perm (Fin n)} (hσ : σ ^ p = 1) : permGL n F σ ∈ StatedSU n q F :=
-  Subgroup.subset_closure ⟨det_permGL (sign_eq_one_of_pow_eq_one hp hσ), permGL_unitary hq σ⟩
+  Subgroup.subset_closure ⟨det_permGL (pdSign_eq_one hp hσ), permGL_unitary hq σ⟩
 
 private theorem entry_of_comm {n : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin n))
     (δ : Fin n → Fˣ) (c : Fˣ)
@@ -210,7 +197,7 @@ private theorem exists_noncomm_psu {K : Type} [Group K] {n q p a : ℕ} {F : Typ
   have hT : ∀ t ∈ T, t ^ p ^ a = 1 := fun t ht => by simpa [T] using ht
   have hb : (permGL n F σ) ^ p = 1 := by rw [← map_pow, hσp, map_one]
   have hQ : IsPGroup p (diagGroup n F T ⊔ Subgroup.zpowers (permGL n F σ) : Subgroup _) :=
-    (isPGroup_diagGroup hT).to_sup_of_normal_left' (isPGroup_zpowers hb)
+    (isPGroup_diagGroup hT).to_sup_of_normal_left' (isPGroup_zpowers_four hb)
       (Subgroup.zpowers_le.2 (permGL_mem_normalizer T σ))
   have hδT : ∀ i, twoPoint z i₀ i₁ i ∈ T := by
     intro i

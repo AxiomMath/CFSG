@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslQuot
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureVacuous
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,21 +14,6 @@ open CFSG.Open
 section Lines
 
 variable {K : Type} [Group K] [Finite K] {p : ℕ}
-
-theorem exists_zpow_eq_of_card_prime [Fact p.Prime] {A : Subgroup K} (hA : Nat.card A = p)
-    {y z : K} (hy : y ∈ A) (hy1 : y ≠ 1) (hz : z ∈ A) : ∃ k : ℤ, y ^ k = z := by
-  have hord : orderOf y = p := by
-    have h1 : orderOf y ∣ Nat.card A := Subgroup.orderOf_dvd_natCard A hy
-    rw [hA] at h1
-    rcases (Nat.dvd_prime (Fact.out : p.Prime)).1 h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hy1
-    · exact h
-  have hle : Subgroup.zpowers y ≤ A := Subgroup.zpowers_le.2 hy
-  have heq : Subgroup.zpowers y = A := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [hA, Nat.card_zpowers, hord]
-  rw [← heq] at hz
-  exact Subgroup.mem_zpowers_iff.1 hz
 
 theorem normalizerMovesLines_range_perm_diag [Fact p.Prime] {a r : ℕ}
     (Ψ : (Fin r → Multiplicative (ZMod (p ^ a))) →* K) (hΨ : Function.Injective Ψ)
@@ -41,7 +28,7 @@ theorem normalizerMovesLines_range_perm_diag [Fact p.Prime] {a r : ℕ}
   have hnorm : ∀ g : K, (∀ c, ∃ d, g * Ψ c * g⁻¹ = Ψ d) →
       g ∈ Subgroup.normalizer (Ψ.range : Set K) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply ksm_mem_normalizer_of_map_le
     rintro _ ⟨c, rfl⟩
     obtain ⟨d, hd⟩ := hg c
     rw [hd]
@@ -67,7 +54,7 @@ theorem normalizerMovesLines_range_perm_diag [Fact p.Prime] {a r : ℕ}
     exact hy₁ (by rw [← hc₁, map_one])
   have hpow : ∀ x ∈ A, ∃ m : ℤ, Ψ (c₁ ^ m) = x := by
     intro x hx
-    obtain ⟨m, hm⟩ := exists_zpow_eq_of_card_prime hA hy₁A hy₁ hx
+    obtain ⟨m, hm⟩ := exists_zpow_of_card_prime hA hy₁A hy₁ hx
     exact ⟨m, by rw [map_zpow, hc₁]; exact hm⟩
   have hcp : ∀ j, c₁ j ^ p = 1 := by
     intro j

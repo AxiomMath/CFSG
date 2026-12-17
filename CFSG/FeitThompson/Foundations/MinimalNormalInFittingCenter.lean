@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Foundations.NormalCommuteModIntersection
 import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 import CFSG.FeitThompson.Foundations.PGroupFixedPointCongruence
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -18,20 +20,9 @@ open MulAction Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem map_center_subtype_eq_inf_centralizer (H : Subgroup G) :
-    (center ↥H).map H.subtype = H ⊓ centralizer (H : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_iff.2 fun h hh => by
-      simpa [Subtype.ext_iff] using mem_center_iff.1 hy ⟨h, hh⟩⟩
-  · rintro ⟨hx, hxc⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.2 fun g => by
-      simpa [Subtype.ext_iff] using mem_centralizer_iff.1 hxc g g.2, rfl⟩
-
 theorem le_map_center_subtype_iff {H K : Subgroup G} :
     K ≤ (center ↥H).map H.subtype ↔ K ≤ H ∧ K ≤ centralizer (H : Set G) := by
-  rw [map_center_subtype_eq_inf_centralizer, le_inf_iff]
+  rw [center_map_subtype_eq_inf_centralizer, le_inf_iff]
 
 theorem subgroupOf_le_center_iff {H K : Subgroup G} (hKH : K ≤ H) :
     K.subgroupOf H ≤ center ↥H ↔ K ≤ centralizer (H : Set G) := by
@@ -117,7 +108,7 @@ theorem le_map_center_fittingRaw [Finite G] {M : Subgroup G} [M.Normal] [Group.I
     M ≤ (center ↥(fittingRaw G)).map (fittingRaw G).subtype := by
   obtain ⟨r, _, hr, _, hcard⟩ :=
     exists_prime_card_eq_pow_of_isSolvable_of_forall_normal_lt_eq_bot hM hmin
-  rw [map_center_subtype_eq_inf_centralizer]
+  rw [center_map_subtype_eq_inf_centralizer]
   exact le_inf (le_fittingRaw_of_isPGroup hr ‹M.Normal› (IsPGroup.of_card hcard))
     (le_centralizer_fittingRaw hM hmin)
 

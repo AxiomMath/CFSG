@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.SeitzGeneration.HyperPlaneCube
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Hyper
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -93,28 +94,12 @@ end Conj
 
 section Zpowers
 
-theorem mem_zpowers_cases_of_pow_three {G : Type*} [Group G] {f : G} (hf3 : f ^ 3 = 1) {x : G}
-    (hx : x ∈ Subgroup.zpowers f) : x = 1 ∨ x = f ∨ x = f ^ 2 := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hj : f ^ j = f ^ (j % 3) := by
-    have e : j = 3 * (j / 3) + j % 3 := (Int.mul_ediv_add_emod j 3).symm
-    conv_lhs => rw [e]
-    rw [zpow_add, zpow_mul, show f ^ (3 : ℤ) = 1 by exact_mod_cast hf3, one_zpow, one_mul]
-  have h0 : 0 ≤ j % 3 := Int.emod_nonneg _ (by norm_num)
-  have h3 : j % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  have hc : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
-  rw [hj]
-  rcases hc with h | h | h <;> rw [h]
-  · left; simp
-  · right; left; simp
-  · right; right; simp
-
 theorem conj_not_mem_zpowers {K : Type*} [Group K]
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K)) {f : MulAut K} (hf3 : f ^ 3 = 1)
     (hf : ∀ g : K, f ≠ MulAut.conj g) {b : K} (hb : b ≠ 1) :
     (MulAut.conj b : MulAut K) ∉ Subgroup.zpowers f := by
   intro hmem
-  rcases mem_zpowers_cases_of_pow_three hf3 hmem with h | h | h
+  rcases LocalAnalysis.UniquenessCase.PartTwo.s1614_sh_zpowers_three hf3 hmem with h | h | h
   · exact hb (hinj (by rw [h, map_one]))
   · exact hf b h.symm
   · apply hf (b ^ 2)
@@ -122,21 +107,6 @@ theorem conj_not_mem_zpowers {K : Type*} [Group K]
       calc f = f ^ 3 * f := by rw [hf3, one_mul]
         _ = (f ^ 2) ^ 2 := by group
     rw [h4, ← h, map_pow]
-
-theorem comm_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.1
-  have := congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩)
-  simpa using this
-
-theorem isElemAbelian_comap_of_injective {G H : Type*} [Group G] [Group H] {p : ℕ}
-    (f : G →* H) (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact comm_of_isElemAbelian hE a.2 b.2
-  · rw [map_pow, map_one]
-    exact hE.2 _ hx
 
 end Zpowers
 

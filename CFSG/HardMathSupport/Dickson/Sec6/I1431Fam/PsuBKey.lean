@@ -128,7 +128,7 @@ theorem t6psub_block_key (hO : CFSG.ComponentClassification.CatLeaf.LieOrderForm
       ↥(specialBlock (idForm h n) (t6psub_toLin B) (i.1 : K[X])) :=
     (Subgroup.equivMapOfInjective (t6psub_block B i) (t6psuh_toLinSU h n)
       t6psuh_toLinSU_injective).trans (MulEquiv.subgroupCongr (t6psub_map_block B H i))
-  have hm2 := t6psuh_rank_two hO H (t6psuh_hq h) i.1 i.2 hq (p6_isTypeL2_of_equiv e hT)
+  have hm2 := t6psuh_rank_two hO H (UnitaryHigher.two_le_q h) i.1 i.2 hq (p6_isTypeL2_of_equiv e hT)
   have hHc : t6psub_toLin B' ∈ gl_centralizer (t6psub_toLin B) := by
     show t6psub_toLin B' ∈ Subgroup.centralizer ({t6psub_toLin B} : Set _)
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.GCentA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NRStab
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,10 +16,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA CFSG.EvenSporadicStanda
 
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G} {n : G}
-
-private lemma zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  have : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  exact this c
 
 omit [Finite G] in
 private lemma range_mul_comm {x y : G} (hx : x ∈ ι.range) (hy : y ∈ ι.range) :
@@ -51,7 +48,7 @@ theorem mem_Cgrp_or_mul_conj_t_mem_Cgrp (h : Setting25 G t z z₁ ι zv R0 F)
     change ι y = n * t * n⁻¹
     exact hy
   have hbil_vv : bil vv zv = 1 := by
-    rcases zmod2_eq_zero_or_one (bil vv zv) with h0 | h1
+    rcases zmod2_cases (bil vv zv) with h0 | h1
     · exact absurd (by rw [← hvv]; exact (coordElt_mem_Cgrp h.injective_ι).mpr h0)
         (conj_t_not_mem_Cgrp h hn hnz)
     · exact h1
@@ -61,7 +58,7 @@ theorem mem_Cgrp_or_mul_conj_t_mem_Cgrp (h : Setting25 G t z z₁ ι zv R0 F)
     exact (coordElt_mem_Cgrp h.injective_ι).mpr hα0
   · right
     have hα1 : bil (Multiplicative.toAdd x) zv = 1 := by
-      rcases zmod2_eq_zero_or_one (bil (Multiplicative.toAdd x) zv) with h0 | h1
+      rcases zmod2_cases (bil (Multiplicative.toAdd x) zv) with h0 | h1
       · exact absurd h0 hα0
       · exact h1
     rw [← hvv]

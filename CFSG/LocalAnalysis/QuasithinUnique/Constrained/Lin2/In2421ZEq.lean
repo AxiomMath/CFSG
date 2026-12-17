@@ -28,12 +28,12 @@ theorem false_of_ZLeq1_noncentral (hc : centerOf L = ⊥) {a : G} (haT : a ∈ T
     ((lin2Z_cases (Z := Z) rfl).resolve_right fun h => h.1 hc).2
   have ha1 : a ≠ 1 := fun h => haR (by rw [h]; exact one_mem _)
   have haZg : a ∈ conjR Z g := mem_conjR_iff'.2 ⟨z, hz, hg⟩
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hnab : ¬ ∀ i ∈ thompsonJ S ⊓ Subgroup.centralizer ({a} : Set G),
       ∀ j ∈ thompsonJ S ⊓ Subgroup.centralizer ({a} : Set G), i * j = j * i := by
     by_cases haS : a ∈ S
     · exact E.not_commutative_of_mem_S hcfg hc
-        (lt_of_le_of_ne (thompsonJ_le_self S) (fun h => haR (by rw [h]; exact haS))) haS haR ha2
+        (lt_of_le_of_ne (Setup.Campbell.thompsonJ_le_self' S) (fun h => haR (by rw [h]; exact haS))) haS haR ha2
     · have hsq : a ^ 2 ∈ thompsonJ S := by rw [ha2]; exact one_mem _
       obtain ⟨-, -, h14'⟩ := E.h14 G T M H S L D n hcfg a haT haS hsq
       rcases h14' ha2 with ⟨-, hZeq, -⟩ | ⟨-, hev, hcard, hΩ⟩ | ⟨hc', -⟩
@@ -77,7 +77,7 @@ theorem false_of_ZLeq1 (hLQ : Lemma2421LQ) (hc : centerOf L = ⊥) {a : G} (haT 
     by_cases haS : a ∈ S
     · exfalso
       have hRlt : thompsonJ S < S :=
-        lt_of_le_of_ne (thompsonJ_le_self S) (fun h => haR (by rw [h]; exact haS))
+        lt_of_le_of_ne (Setup.Campbell.thompsonJ_le_self' S) (fun h => haR (by rw [h]; exact haS))
       have hcard := E.card_Z_inf_centralizer hcfg hRlt (Z := lin2Z L (thompsonJ S)) rfl haS haR ha2
       have hle : lin2Z L (thompsonJ S) ≤
           lin2Z L (thompsonJ S) ⊓ Subgroup.centralizer ({a} : Set G) := fun y hy =>

@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.GammaUPairK
 public import CFSG.Certificates.Kernel.GammaUViolSound
 public import CFSG.Certificates.Kernel.GammaUCensusConj
 public import CFSG.Certificates.Kernel.GammaUSigmaSoundBase
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -13,14 +14,6 @@ namespace CFSG.KC.GUV
 open CFSG.KC.IF4C CFSG.KC.GUC CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.StepA
 
 local notation "GL" => V12 ≃ₗ[ZMod 2] V12
-
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem blt_f {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.blt_eq]
-  exact h
 
 theorem wordF_mem {M : Subgroup GL} {f : Nat → Nat} {n : Nat}
     (hf : ∀ e < n, ∀ V, IsP V (f e) → V ∈ M) (hex : ∀ e < n, ∃ V, IsP V (f e)) :
@@ -47,7 +40,7 @@ theorem candL_mem (hcg : ∀ c < 32, ∀ g ∈ five CG c, ∃ U, IsP U g) (hi : 
     obtain ⟨U, hU⟩ := hcg i hi _ (mem_five.2 ⟨l, h5, rfl⟩)
     exact ⟨U, Subgroup.subset_closure (Or.inl (Or.inl
       (Subgroup.subset_closure ⟨_, mem_five.2 ⟨l, h5, rfl⟩, hU⟩))), hU⟩
-  · rw [blt_f h5, Bool.cond_false]
+  · rw [blt_false h5, Bool.cond_false]
     by_cases h10 : l < 10
     · rw [blt_t h10, _root_.Bool.cond_true]
       have hm : look CG (Nat.add (Nat.mul 5 (fld FC X)) (Nat.sub l 5)) ∈ five CG (fld FC X) :=
@@ -57,7 +50,7 @@ theorem candL_mem (hcg : ∀ c < 32, ∀ g ∈ five CG c, ∃ U, IsP U g) (hi : 
         ⟨U, Subgroup.subset_closure ⟨_, hm, hU⟩, rfl⟩)), ?_⟩
       rw [mul_assoc]
       exact hT.mul (hU.mul hTi)
-    · rw [blt_f h10, Bool.cond_false]
+    · rw [blt_false h10, Bool.cond_false]
       exact ⟨θ, Subgroup.subset_closure (Or.inr rfl), hθ⟩
 
 theorem confR_le (hT : IsP (T X) (look FT X)) (hTi : IsP (T X)⁻¹ (look FTi X)) (hθ : IsP θ TH)
@@ -82,7 +75,7 @@ theorem confR_le (hT : IsP (T X) (look FT X)) (hTi : IsP (T X)⁻¹ (look FTi X)
       obtain ⟨l, hl, rfl⟩ := mem_five.1 hg
       refine hM (5 + l) (by omega) _ ?_
       unfold candL
-      rw [blt_f (by omega : ¬ 5 + l < 5), Bool.cond_false, blt_t (by omega : 5 + l < 10), _root_.Bool.cond_true,
+      rw [blt_false (by omega : ¬ 5 + l < 5), Bool.cond_false, blt_t (by omega : 5 + l < 10), _root_.Bool.cond_true,
         Nat.sub_eq, Nat.add_sub_cancel_left]
       change IsP (T X * U * (T X)⁻¹) _
       rw [mul_assoc]
@@ -92,7 +85,7 @@ theorem confR_le (hT : IsP (T X) (look FT X)) (hTi : IsP (T X)⁻¹ (look FTi X)
     subst hx
     refine hM 10 (by norm_num) _ ?_
     unfold candL
-    rw [blt_f (by norm_num : ¬ 10 < 5), Bool.cond_false, blt_f (by norm_num : ¬ 10 < 10), Bool.cond_false]
+    rw [blt_false (by norm_num : ¬ 10 < 5), Bool.cond_false, blt_false (by norm_num : ¬ 10 < 10), Bool.cond_false]
     exact hθ
 
 end Cand
@@ -135,7 +128,7 @@ theorem letP_lo {e : Nat} (he : e < 11) :
 theorem letP_hi {l : Nat} (hl : l < 11) :
     letP g₁ g₂ c₁ c₁i c₂ c₂i TH (l + 11) = mulP c₂ (mulP (g₂ l) c₂i) := by
   unfold letP
-  rw [blt_f (by omega : ¬ l + 11 < 11), Bool.cond_false, blt_t (by omega : l + 11 < 22), _root_.Bool.cond_true,
+  rw [blt_false (by omega : ¬ l + 11 < 11), Bool.cond_false, blt_t (by omega : l + 11 < 22), _root_.Bool.cond_true,
     Nat.sub_eq, Nat.add_sub_cancel]
 
 theorem letP_22 : letP g₁ g₂ c₁ c₁i c₂ c₂i TH 22 = mulP c₁ (mulP (mulP TH TH) c₁i) := rfl

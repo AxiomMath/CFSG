@@ -28,12 +28,9 @@ theorem norm3_comp (k : MulAut V) (hk : k ^ 3 = 1) (x : V) : norm3 k (k x) = nor
   rw [norm3_apply, norm3_apply, h3]
   ac_rfl
 
-theorem fixV_zpowers_iff {k : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers k) ↔ k v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem norm3_mem_fixV (k : MulAut V) (hk : k ^ 3 = 1) (x : V) :
     norm3 k x ∈ fixV (Subgroup.zpowers k) := by
-  rw [fixV_zpowers_iff]
+  rw [mem_fixV_zpowers_iff_apply]
   have h3 : k (k (k x)) = x := by
     have := congrArg (fun f : MulAut V => f x) hk
     simpa [pow_succ] using this
@@ -53,30 +50,19 @@ theorem commV_le_ker_norm3 (k : MulAut V) (hk : k ^ 3 = 1) :
       intro v
       rw [zpow_sub_one, MulAut.mul_apply, ih (k⁻¹ v), ← norm3_comp k hk (k⁻¹ v)]
       simp
-  rw [G6.commV_le_iff]
+  rw [FixVLat.commV_le_iff]
   intro x hx v
   obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   rw [MonoidHom.mem_ker, map_mul, map_inv, hz, mul_inv_cancel]
-
-theorem commV_inf_fixV_of_pow_three (hV : ∀ v : V, v ^ 2 = 1) {k : MulAut V} (hk : k ^ 3 = 1) :
-    commV (Subgroup.zpowers k) ⊓ fixV (Subgroup.zpowers k) = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.1 hy
-  have hn : norm3 k y = 1 := commV_le_ker_norm3 k hk hy1
-  have hy2' : k y = y := fixV_zpowers_iff.1 hy2
-  rw [norm3_apply, hy2', hy2', ← sq, hV, one_mul] at hn
-  rw [Subgroup.mem_bot]
-  exact hn
 
 theorem commV_sup_fixV_of_pow_three (hV : ∀ v : V, v ^ 2 = 1) {k : MulAut V} (hk : k ^ 3 = 1) :
     commV (Subgroup.zpowers k) ⊔ fixV (Subgroup.zpowers k) = ⊤ := by
   rw [eq_top_iff]
   intro x _
   have h1 : k x * x⁻¹ ∈ commV (Subgroup.zpowers k) :=
-    G6.mem_commV_of_mem (Subgroup.mem_zpowers k) x
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers k) x
   have h2 : k (k x) * x⁻¹ ∈ commV (Subgroup.zpowers k) := by
-    have := G6.mem_commV_of_mem (Subgroup.pow_mem _ (Subgroup.mem_zpowers k) 2) x
+    have := AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.pow_mem _ (Subgroup.mem_zpowers k) 2) x
     simpa [pow_two] using this
   have hx : x = ((k x * x⁻¹) * (k (k x) * x⁻¹)) * norm3 k x := by
     have hx2 : x * x = 1 := by rw [← sq, hV]
@@ -117,24 +103,6 @@ theorem exists_fixed_ne_one {A Q : Type*} [Group A] [Finite A] [Group Q] [MulAct
   rw [hfix] at hmod
   unfold Nat.ModEq at hmod
   omega
-
-theorem IsSylowTwoOf.eq_of_le {G : Type*} [Group G] [Finite G] {P Q X : Subgroup G}
-    (hP : IsSylowTwoOf P X) (hPQ : P ≤ Q) (hQX : Q ≤ X) (hQ : IsPGroup 2 Q) : Q = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmul := Subgroup.relIndex_mul_relIndex P Q X hPQ hQX
-  have hodd : ¬ 2 ∣ P.relIndex X := hP.2.2
-  have hpow : ∃ m : ℕ, P.relIndex Q = 2 ^ m := by
-    obtain ⟨b, hb⟩ := IsPGroup.iff_card.1 hQ
-    have hdvd : P.relIndex Q ∣ 2 ^ b := hb ▸ Subgroup.relIndex_dvd_card P Q
-    exact (Nat.dvd_prime_pow Nat.prime_two).1 hdvd |>.imp fun _ h => h.2
-  obtain ⟨m, hm⟩ := hpow
-  have hm0 : m = 0 := by
-    by_contra hm0
-    apply hodd
-    rw [← hmul, hm]
-    exact Dvd.dvd.mul_right (dvd_pow_self 2 hm0) _
-  rw [hm0, pow_zero, Subgroup.relIndex_eq_one] at hm
-  exact le_antisymm hm hPQ
 
 @[expose] def signHom (u : V) (hu : u * u = 1) : ℤˣ →* V where
   toFun e := if e = 1 then 1 else u
@@ -188,12 +156,12 @@ theorem false_of_sylow_normalizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {P : Su
   classical
   set W := commV (Subgroup.zpowers k) with hW
   set C := fixV (Subgroup.zpowers k) with hCdef
-  have hWC : W ⊓ C = ⊥ := commV_inf_fixV_of_pow_three hV hk3
+  have hWC : W ⊓ C = ⊥ := H13.commV_inf_fixV_ch615 hV hk3
   have hWC' : W ⊔ C = ⊤ := commV_sup_fixV_of_pow_three hV hk3
   have hconj : ∀ p ∈ P, ∀ x ∈ Subgroup.zpowers k, p * x * p⁻¹ ∈ Subgroup.zpowers k :=
     fun p hp x hx => (Subgroup.mem_normalizer_iff.1 (hPk hp) x).1 hx
   have hPW : ∀ p ∈ P, ∀ w ∈ W, p w ∈ W := fun p hp w hw =>
-    G6.apply_mem_commV (X := Subgroup.zpowers k) (hconj p hp) hw
+    commV_apply_mem_of_normalizes (Y := Subgroup.zpowers k) (hconj p hp) hw
   have hPC : ∀ p ∈ P, ∀ c ∈ C, p c ∈ C := by
     intro p hp c hc
     rw [mem_fixV] at hc ⊢
@@ -209,7 +177,7 @@ theorem false_of_sylow_normalizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {P : Su
     push Not at hcon
     apply hk1
     ext v
-    have h := hcon ⟨k v * v⁻¹, G6.mem_commV_of_mem (Subgroup.mem_zpowers k) v⟩
+    have h := hcon ⟨k v * v⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers k) v⟩
     have h' : k v * v⁻¹ = 1 := congrArg Subtype.val h
     simpa [mul_inv_eq_one] using h'
   have hP2 : IsPGroup 2 P := hP.2.1
@@ -327,7 +295,7 @@ theorem false_of_sylow_normalizes [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {P : Su
         simpa [mul_assoc] using this.symm
       rw [this]
       exact Subgroup.zpow_mem_zpowers τ z
-  have heq := IsSylowTwoOf.eq_of_le hP le_sup_left le_top hsup
+  have heq := SmithC27.sylow_eq_of_le_of_isPGroup hP le_sup_left le_top hsup
   apply hτnot
   rw [← heq]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers τ)

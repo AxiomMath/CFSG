@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalCore
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalFlag
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -11,21 +14,9 @@ open CFSG.Open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalGroups
   CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.StandardType.ClassicalPosition
 open scoped commutatorElement
 
-private theorem o2_neg_eq_self {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    [CharP K 2] (v : V) : -v = v := by
-  rw [neg_eq_iff_add_eq_zero, ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-
-private theorem o2_add_self_eq_zero {K : Type} [Field K] [CharP K 2] (a : K) :
-    a + a = 0 := by
-  rw [← two_mul, CharTwo.two_eq_zero, zero_mul]
-
 private theorem o2_add_add_self {K : Type} [Field K] [CharP K 2] (a b : K) :
     a + (a + b) = b := by
-  rw [← add_assoc, o2_add_self_eq_zero a, zero_add]
-
-private theorem o2_add_add_self' {K : Type} [Field K] [CharP K 2] (a b : K) :
-    a + (b + a) = b := by
-  rw [add_comm b a, o2_add_add_self]
+  rw [← add_assoc, add_self_K a, zero_add]
 
 private theorem o2_eichler_ef_Pe {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
@@ -39,7 +30,7 @@ private theorem o2_eichler_ef_Pe' {K V : Type} [Field K] [AddCommGroup V] [Modul
   rw [eichler_apply P.Q_e h.ef]
   rw [polar_comm Q P'.e P.e, h.ee, P'.polar_ef, P'.Q_f]
   simp only [mul_zero, zero_smul, one_smul, add_zero]
-  rw [sub_eq_add_neg, o2_neg_eq_self (K := K) P.e, add_comm]
+  rw [sub_eq_add_neg, neg_vec (F := K) P.e, add_comm]
 
 private theorem o2_eichler_fe_Pe {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] :
@@ -47,14 +38,7 @@ private theorem o2_eichler_fe_Pe {K V : Type} [Field K] [AddCommGroup V] [Module
   rw [eichler_apply P'.Q_e (by rw [polar_comm]; exact h.fe)]
   rw [h.ee, P.polar_ef, P.Q_f]
   simp only [mul_zero, zero_smul, one_smul, add_zero]
-  rw [sub_eq_add_neg, o2_neg_eq_self (K := K) P'.e]
-
-private theorem o2_eichler_fe_Pe' {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
-    eichler Q P'.e P.f P'.e = P'.e := by
-  rw [eichler_apply P'.Q_e (by rw [polar_comm]; exact h.fe)]
-  rw [polar_comm Q P'.e P.f, h.fe, P'.polar_ee, P.Q_f]
-  simp only [mul_zero, zero_smul, add_zero, sub_zero]
+  rw [sub_eq_add_neg, neg_vec (F := K) P'.e]
 
 private theorem o2_eichler_ef_apply {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] (γ δ : K) :
@@ -65,7 +49,7 @@ private theorem o2_eichler_ef_apply {K V : Type} [Field K] [AddCommGroup V] [Mod
 private theorem o2_eichler_fe_apply {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] (γ δ : K) :
     eichler Q P'.e P.f (γ • P.e + δ • P'.e) = γ • P.e + (γ + δ) • P'.e := by
-  rw [map_add, map_smul, map_smul, o2_eichler_fe_Pe h, o2_eichler_fe_Pe' h]
+  rw [map_add, map_smul, map_smul, o2_eichler_fe_Pe h, levi_key_e2 h]
   module
 
 private theorem o2_eichler_ef_maps_siegelY {K V : Type} [Field K] [AddCommGroup V] [Module K V]
@@ -94,7 +78,7 @@ private theorem o2_eichler_fe_maps_siegelY {K V : Type} [Field K] [AddCommGroup 
       · rw [o2_eichler_fe_Pe h]
         exact Submodule.add_mem _ (Submodule.subset_span (by simp))
           (Submodule.subset_span (by simp))
-      · rw [o2_eichler_fe_Pe' h]
+      · rw [levi_key_e2 h]
         exact Submodule.subset_span (by simp)
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
@@ -241,7 +225,7 @@ theorem siegelO2_le_orthSiegelCore {K V : Type} [Field K] [AddCommGroup V] [Modu
         have h2 : (γ • P.e + δ • P'.e) + ((γ + δ) • P.e + δ • P'.e) = δ • P.e := by
           rw [show (γ • P.e + δ • P'.e) + ((γ + δ) • P.e + δ • P'.e) =
               (γ • P.e + (γ + δ) • P.e) + (δ • P'.e + δ • P'.e) by abel]
-          rw [← add_smul, ← add_smul, o2_add_add_self, o2_add_self_eq_zero, zero_smul,
+          rw [← add_smul, ← add_smul, o2_add_add_self, add_self_K, zero_smul,
             add_zero]
         rw [← h2]
         exact X.add_mem hxX h1
@@ -251,8 +235,8 @@ theorem siegelO2_le_orthSiegelCore {K V : Type} [Field K] [AddCommGroup V] [Modu
         have h2 : (γ • P.e + δ • P'.e) + (γ • P.e + (γ + δ) • P'.e) = γ • P'.e := by
           rw [show (γ • P.e + δ • P'.e) + (γ • P.e + (γ + δ) • P'.e) =
               (γ • P.e + γ • P.e) + (δ • P'.e + (γ + δ) • P'.e) by abel]
-          rw [← add_smul, ← add_smul, o2_add_self_eq_zero, zero_smul, zero_add,
-            o2_add_add_self']
+          rw [← add_smul, ← add_smul, add_self_K, zero_smul, zero_add,
+            spUFix_add_add_self]
         rw [← h2]
         exact X.add_mem hxX h1
       obtain ⟨hPe, hPe'⟩ : P.e ∈ X ∧ P'.e ∈ X := by
@@ -390,17 +374,6 @@ theorem siegelO2_le_orthSiegelCore {K V : Type} [Field K] [AddCommGroup V] [Modu
       intro x hx
       rw [polar_comm]
       exact hv x hx))
-
-private theorem o2_linearIndependent_apply {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
-    LinearIndependent K ![P.e, P'.e] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t hst
-  have h1 := congrArg (polar Q P.f) hst
-  have h2 := congrArg (polar Q P'.f) hst
-  simp only [polar_add_right, polar_smul_right_eq, P.polar_fe, h.fe, polar_comm Q P'.f P.e,
-    h.ef, P'.polar_fe, polar_zero_right] at h1 h2
-  exact ⟨by linear_combination h1, by linear_combination h2⟩
 
 private theorem o2_orthSiegelLevi_fixed_on_siegelY {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') [CharP K 2] {x : V}

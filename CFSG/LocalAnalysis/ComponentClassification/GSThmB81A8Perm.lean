@@ -3,9 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8PermInputs
-public import Certificates.Certificate2019
-public import Certificates.Certificate2007
-public import Certificates.Certificate2014
+import Certificates.Kernel.Census.CatFacts.C2019
+import Certificates.Kernel.Census.CatFacts.C2019K
 
 public section
 
@@ -16,9 +15,6 @@ open CFSG.ComponentClassification.CatFactsSmall.A8
 
 local notation "P8" => Equiv.Perm (Fin 8)
 
-theorem tau_ok : tauSwapCheck t15 = true :=
-  Certificates.certificate2019.1
-
 theorem mem_t15_of_conj {γ : P8} (_hγ : γ ∈ QA8.originalSubgroup)
     (h2 : s8 * (γ⁻¹ * s8 * γ) * (s8 * (γ⁻¹ * s8 * γ)) = 1) (h1 : s8 * (γ⁻¹ * s8 * γ) ≠ 1) :
     s8 * (γ⁻¹ * s8 * γ) ∈ t15 := by
@@ -27,7 +23,7 @@ theorem mem_t15_of_conj {γ : P8} (_hγ : γ ∈ QA8.originalSubgroup)
     rw [Equiv.swap_apply_apply, inv_inv, ← List.formPerm_pair]
     rfl
   have hne : γ⁻¹ 0 ≠ γ⁻¹ 1 := fun h => absurd (γ⁻¹.injective h) (by decide)
-  have h := List.all_eq_true.1 (List.all_eq_true.1 tau_ok (γ⁻¹ 0) (List.mem_finRange _)) (γ⁻¹ 1)
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelCatFacts.tau2019K (γ⁻¹ 0) (List.mem_finRange _)) (γ⁻¹ 1)
     (List.mem_finRange _)
   simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq,
     List.any_eq_true] at h
@@ -39,7 +35,7 @@ theorem mem_t15_of_conj {γ : P8} (_hγ : γ ∈ QA8.originalSubgroup)
   · exact hut ▸ hu
 
 theorem n3_ok : n3Check (elemsT QL8) QL8 n3Data = true :=
-  Certificates.certificate2019.2.1
+  CertificateChecks.KernelCatFacts.facts2019.2.1
 
 theorem exists_three_cycle {t : P8} (ht : t ∈ t15) :
     ∃ θ e₁ e₂ : P8, θ ∈ QL8.originalSubgroup ∧ e₁ ∈ QL8.originalSubgroup ∧
@@ -63,7 +59,7 @@ theorem exists_three_cycle {t : P8} (ht : t ∈ t15) :
   · exact ⟨hcu ▸ hu, hcw ▸ hw⟩
 
 theorem n4_ok : n4Check (elemsT QL8) t15 QA8 = true :=
-  Certificates.certificate2019.2.2
+  CertificateChecks.KernelCatFacts.facts2019.2.2
 
 theorem getD_take_map8 (p : P8) {k : Nat} {i : Fin 8} (hi : i.val < k) :
     (((List.finRange 8).map p).take k).getD i 0 = p i := by

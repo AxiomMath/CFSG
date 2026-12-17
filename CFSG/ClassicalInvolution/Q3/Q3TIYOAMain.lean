@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TIYOALie
 public import CFSG.ClassicalInvolution.Q3.Q3TIYOAGrp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem oddAutLayerRigid3 :
     ·
       have hRtop : R = ⊤ := eq_top_of_mem_fund_sl23 hA1 hR
       have hKC : R.map (D.hom j) ≤ Subgroup.centralizer ({z} : Set Y) :=
-        isSubnormal_le hKz.subnormal
+        IsSubnormal.le hKz.subnormal
       intro q hq
       rw [← Subgroup.map_top, ← hRtop] at hq
       exact hfix q (Subgroup.mem_centralizer_singleton_iff.mp (hKC hq))
@@ -54,7 +55,7 @@ theorem oddAutLayerRigid3 :
         · exact fun R hR g => conjSub_mem_fund_of_not_a1 (Or.inl ⟨t, n, hk⟩) hR g
         · exact fun R hR g => conjSub_mem_fund_of_not_a1 (Or.inr hk) hR g
       set Q : Subgroup Y := (D.hom j).range with hQdef
-      have : Q.Normal := range_normal3 D j
+      have : Q.Normal := LieSystemData3.range_normal D j
       have hQq : CFSG.Open.IsQuasisimple Q := isQuasisimple_range3 D j hq
       set A : Subgroup Y := ⨆ i, ⨆ (_ : i ≠ j), (D.hom i).range with hAdef
       have hAfix : ∀ a ∈ A, α a = a := by
@@ -77,7 +78,7 @@ theorem oddAutLayerRigid3 :
         · rw [hij]
           exact le_sup_left
         · exact le_sup_of_le_right (le_iSup_of_le i (le_iSup_of_le hij le_rfl))
-      have hperf : ⁅Q, Q⁆ = Q := commutator_subgroup_eq_self hQq.1
+      have hperf : ⁅Q, Q⁆ = Q := commutator_self_eq_of_perfect hQq.1
       have hαQ : ∀ q ∈ Q, α q ∈ Q := apply_mem_of_perfect_of_fixed hQA hgen hperf α hAfix
       have hαm : α ^ orderOf α = 1 := pow_orderOf_eq_one α
       have hβm : restrictAut Q α hαQ ^ orderOf α = 1 := restrictAut_pow_eq_one Q α hαQ hαm
@@ -88,7 +89,7 @@ theorem oddAutLayerRigid3 :
       have hXq : CFSG.Open.IsQuasisimple (Q ⧸ Subgroup.center Q) :=
         CFSG.ComponentClassification.Quasisimple.central_quotient hQq (Subgroup.center Q) le_rfl
       have hXZ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ :=
-        Q3NM.center_quotient_center_eq_bot_of_isQuasisimple hQq
+        LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hQq
       obtain ⟨Λ', K', hΛ', hLie', hK'Λ', hcl'⟩ :=
         exists_centerQuotient_system D j hq hfc hR hK hKz hzK
       have hoddX : Odd (orderOf (centerQuotAut (restrictAut Q α hαQ))) :=

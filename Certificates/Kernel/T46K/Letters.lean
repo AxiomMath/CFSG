@@ -15,6 +15,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawSound
 public import Mathlib.GroupTheory.Perm.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.EquivFin
 
 public section
 
@@ -181,7 +182,7 @@ theorem even_TR {j : Nat} (hj : j < 53) :
     TR 693 (wordT 693 t46Gen (t46Words ())[j]!) (LK (2 * j)) := by
   have hT := wordT_TR (n := 693) (by norm_num) (gens := t46Gen) (G := GZ) (t46Words ())[j]!
     fun z hz => t46Gen_TR (word_lt hj z hz)
-  refine CFSG.KS.Fi22L.TR_congr hT fun x hx => ?_
+  refine CFSG.KC.Co2Eleven.Snd.tr_congr hT fun x hx => ?_
   rw [← appW_map, word_get hj, WL_get hj x hx]
 
 theorem letters : (t46Letters ()).size = 106 ∧ ∀ l < 106, TR 693 (t46Letters ())[l]! (LK l) := by

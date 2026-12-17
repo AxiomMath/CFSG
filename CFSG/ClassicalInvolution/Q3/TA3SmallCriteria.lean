@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3S8Mu
 public import CFSG.ClassicalInvolution.Q3.TL3DichMain
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -22,7 +23,7 @@ theorem TightDatum.eq_top_of_normal_le (hd : TightDatum R S t) (hgen : TightSelf
 
 theorem TightDatum.genFittingFStar_eq_top_of_le (hd : TightDatum R S t) (hgen : TightSelfGen R)
     (h : (S : Subgroup R).map R.subtype ≤ genFittingFStar Y) : genFittingFStar Y = ⊤ :=
-  TightDatum.eq_top_of_normal_le hd hgen (genFittingFStar_normal Y) h
+  TightDatum.eq_top_of_normal_le hd hgen (Quasithin.G11.SzG11S.B5b.fstar_normal Y) h
 
 theorem TightDatum.edgeless_of_forall (hd : TightDatum R S t)
     (h : ∀ P ∈ RSet (CoreAssembly.conjClass (tightCore R)),

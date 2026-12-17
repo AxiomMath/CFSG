@@ -80,13 +80,6 @@ theorem lie_center_nine_iso (hGA : GriessAllModelsStatement) {K : Type} [Group K
     exact (CFSG.AGLEmbedding.CompCenterNine.outer_facts_of_psu43 hU (by norm_num)
       (e.trans e')).1
 
-theorem card_le_torsion_center {L : Type} [Group L] [Finite L] {p : ℕ} {E : Subgroup L}
-    (hE : CFSG.Open.IsElemAbelian p E) (hZ : E ≤ Subgroup.center L) :
-    Nat.card E ≤ Nat.card {z : Subgroup.center L // z ^ p = 1} := by
-  refine Nat.card_le_card_of_injective (fun x => ⟨⟨x.1, hZ x.2⟩, Subtype.ext (hE.2 x.1 x.2)⟩) ?_
-  intro x y hxy
-  exact Subtype.ext (congrArg (fun w : {z : Subgroup.center L // z ^ p = 1} => (w.1 : L)) hxy)
-
 theorem identify_of_two_le_pRank_center (hGA : GriessAllModelsStatement)
     (hSpM : SporadicMultipliers) {L : Type} [Group L] [Finite L]
     (hq : CFSG.Open.IsQuasisimple L) (hK : CFSG.Open.IsKGroup L) {p : ℕ} (hp : p.Prime)
@@ -102,7 +95,7 @@ theorem identify_of_two_le_pRank_center (hGA : GriessAllModelsStatement)
     refine (pow_dvd_pow p h2).trans ?_
     rw [← hEcard]
     exact Subgroup.card_dvd_of_le hEZ
-  have hcube := hp2'.trans (card_le_torsion_center hEab hEZ)
+  have hcube := hp2'.trans (Solomon.Coordinator.ChevQ.card_le_center_torsion hEab hEZ)
   have hp3 : 3 ≤ p := hp.two_le.lt_of_ne (Ne.symm hp2)
   have hq' : CFSG.IsQuasisimple L :=
     ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
@@ -136,3 +129,31 @@ theorem identify_of_two_le_pRank_center (hGA : GriessAllModelsStatement)
     omega
 
 end CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271
+open CFSG.Open
+open CFSG.LieType.Multipliers
+open CFSG.LieType.Multipliers.U43
+open scoped commutatorElement
+
+end CFSG.HardMathSupport.Dickson.I271
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.Open
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
+open scoped commutatorElement
+
+public theorem card_center_dvd_mult (hSpM : SporadicMultipliers) {Y : Type} [Group Y] [Finite Y]
+    (hq : CFSG.Open.IsQuasisimple Y) (name : TauCeti.SporadicName)
+    (e : Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.sporadic name).Group) :
+    Nat.card (Subgroup.center Y) ∣ sporadicMultiplierOrder name := by
+  have hq' : CFSG.IsQuasisimple Y :=
+    ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian
+      Y hq⟩
+  have hdvd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq' e
+  rw [hSpM.1 name] at hdvd
+  exact hdvd
+
+end CFSG.HardMathSupport.Solomon.Coordinator

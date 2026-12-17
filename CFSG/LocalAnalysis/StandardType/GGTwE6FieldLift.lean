@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6RootKillDefs
 public import CFSG.LocalAnalysis.StandardType.GGTwE6FieldLiftTwist
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralityTw
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_lift_twLangData {K₀ K : Type} [Field K₀] [Finite K₀] [CharP
     rw [hFrdef, iterateFrobenius_def]
   have hcomm : j.comp (D₀.Fr ^ (2 * k + 1)) = Fr.comp j := by
     ext c
-    rw [RingHom.comp_apply, RingHom.comp_apply, ringHom_pow_apply_eq_pow D₀.hFr, map_pow, hFr,
+    rw [RingHom.comp_apply, RingHom.comp_apply, pow_apply_eq_pow D₀.hFr, map_pow, hFr,
       pow_mul]
   have hg : twistHom TwistTag.E6 L Fr (baseChangeGL j D₀.g0) =
       baseChangeGL j D₀.g0 * canonicalRep (coxeterSystem TwistTag.E6.tag) L w := by
@@ -70,7 +71,7 @@ theorem exists_lift_twLangData {K₀ K : Type} [Field K₀] [Finite K₀] [CharP
       (baseChangeGL j D₀.g0)⁻¹ * y * baseChangeGL j D₀.g0 ∈ torusGroup TwistTag.E6.tag L := by
     rintro _ ⟨_, ⟨x₀, hx₀, rfl⟩, rfl⟩
     obtain ⟨a₀, ha₀⟩ := exists_rootDiagUnit_of_twLangData D₀ hc hx₀
-    rw [hconj, ha₀, baseChangeGL_rootDiagUnit]
+    rw [hconj, ha₀, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact rootDiagUnit_mem_torusGroup _
   refine ⟨⟨w, Fr, hFr, baseChangeGL j D₀.g0, baseChangeGL_mem_adjointGroup j D₀.hg0C, hg, 1,
     one_mem _, fun x hx => ?_⟩, rfl, fun α hkill x₀ hx₀ => ?_⟩
@@ -83,7 +84,7 @@ theorem exists_lift_twLangData {K₀ K : Type} [Field K₀] [Finite K₀] [CharP
   simp only [one_mul, inv_one, mul_one] at ha
   have hae : a = fun i => Units.map j.toMonoidHom (a₀ i) := by
     apply CFSG.LieType.Chevalley.rootDiagUnit_injective
-    rw [ha, hconj, ha₀, baseChangeGL_rootDiagUnit]
+    rw [ha, hconj, ha₀, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   refine ⟨a₀, by rw [hc, one_mul, inv_one, mul_one, ha₀], ?_⟩
   rw [hae, CFSG.RankThree.PartOne.KE.rootChar_map_tuple] at hα
   exact Units.map_injective (f := j.toMonoidHom) j.injective (hα.trans (map_one _).symm)

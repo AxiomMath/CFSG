@@ -15,7 +15,7 @@ private instance sec7l771_decidableIsEvenVec (v : Fin 5 → ZMod 2) : Decidable 
 
 private def sec7l771_Sv (v : Fin 5 → ZMod 2) : Subgroup (Equiv.Perm (Fin 5)) where
   carrier := {σ | permVec σ v = v}
-  one_mem' := sec7l77_permVec_one v
+  one_mem' := permVec_one v
   mul_mem' := by
     intro σ τ hσ hτ
     show permVec (σ * τ) v = v
@@ -23,7 +23,7 @@ private def sec7l771_Sv (v : Fin 5 → ZMod 2) : Subgroup (Equiv.Perm (Fin 5)) w
   inv_mem' := by
     intro σ hσ
     have h := sec7l77_permVec_mul σ⁻¹ σ v
-    rw [inv_mul_cancel, sec7l77_permVec_one, hσ] at h
+    rw [inv_mul_cancel, permVec_one, hσ] at h
     exact h
 
 private theorem sec7l771_card_Sv_wt2_aux :
@@ -152,13 +152,13 @@ theorem sec7l771_W_gen (p₀ : Fin 5) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) 
   · subst h0
     refine ⟨0, 0, 1, 1, by simp [IsEvenVec], by simp [IsEvenVec], rfl, rfl,
       by simp, by simp, ?_⟩
-    simp [sec7l77_permVec_one]
+    simp [CFSG.OddStandard.SmallF3.Omega.permVec_one]
   · obtain ⟨j, k, hjk, hjp, hkp, hvjk⟩ := sec7l771_wt2_cases p₀ v hv hv0 h2
     obtain ⟨u, σ, hu, hσp, hσ3, hdec⟩ := sec7l771_wt2_pair p₀ j k hjk hjp hkp
     refine ⟨u, 0, σ, 1, hu, by simp [IsEvenVec], hσp, rfl, hσ3, by simp, ?_⟩
     have hdec' : (fun i => if i = j ∨ i = k then 1 else 0) = u + permVec σ u := funext hdec
     rw [hvjk, hdec']
-    simp [sec7l77_permVec_one]
+    simp [CFSG.OddStandard.SmallF3.Omega.permVec_one]
   · obtain ⟨j, k, l, m, hjk, hlm, hjp, hkp, hlp, hmp, hsplit⟩ :=
       sec7l771_wt4_split p₀ v hv hv0 h4
     obtain ⟨u₁, σ₁, hu₁, hσ₁p, hσ₁3, h₁⟩ := sec7l771_wt2_pair p₀ j k hjk hjp hkp

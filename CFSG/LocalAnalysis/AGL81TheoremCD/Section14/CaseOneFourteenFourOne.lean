@@ -64,7 +64,7 @@ theorem fourteenFourOneCaseOneAt_of {M : Subgroup G} (h142 : FourteenTwoCaseOneA
   rcases hcase with hΓ | hclause2 | hclause3
   · have : IsSimpleGroup G := h.cstar.simple
     have hMtop : M ≠ ⊤ :=
-      CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+      RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
     have hr2 : 2 ≤ CFSG.Open.pRank r M := hr.2
     have hdvd : r ∣ Nat.card G :=
       CFSG.RankThreeCoreUniqueness.Helpers.prime_dvd_card_of_pRank_pos r M (by omega)

@@ -48,7 +48,7 @@ theorem rinv3_dim_two (h2 : (2 : F) ≠ 0) (t : Matrix (Fin 3) (Fin 3) F) (ht : 
     have hv : v ∈ LinearMap.ker (f - LinearMap.id) := by rw [htop]; trivial
     have : f v - v = 0 := by simpa using hv
     show f v = (Matrix.toLin' (1 : Matrix (Fin 3) (Fin 3) F)) v
-    rw [Matrix.toLin'_apply (1 : Matrix (Fin 3) (Fin 3) F), Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply (1 : Matrix (Fin 3) (Fin 3) F), Matrix.one_mulVec]
     exact sub_eq_zero.1 this
   · exact h2'
 
@@ -86,9 +86,9 @@ theorem rinv3_exists_det_one (h2 : (2 : F) ≠ 0) (T : Matrix (Fin 3) (Fin 3) F)
   have hab : 2 + b = 3 := by rw [← ha, ← hb, hsum, h3]
   obtain ⟨B, hB1, hB2⟩ := exists_basis_involution' h2 (Matrix.toLin' T) hf 2 b ha hb
   have hB1' : ∀ i, T *ᵥ B (Sum.inl i) = -B (Sum.inl i) := fun i => by
-    simpa [Matrix.toLin'_apply] using hB1 i
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hB1 i
   have hB2' : ∀ j, T *ᵥ B (Sum.inr j) = B (Sum.inr j) := fun j => by
-    simpa [Matrix.toLin'_apply] using hB2 j
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hB2 j
   have hTP := rinvMat_mul_eq hab B T hB1' hB2'
   have hu := rinvMat_isUnit hab B
   have hd0 : (rinvMat hab B).det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det _).1 hu).ne_zero
@@ -186,7 +186,7 @@ theorem invClass3_uni {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat.card F
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact hq.pow
-  have h2 : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have key : ∀ P : Matrix (Fin 3) (Fin 3) F, P.det = 1 → (P.map h.bar)ᵀ * P = 1 →
       ∃ Pm : ↥(StatedSU 3 (p ^ f) F), (((Pm : GL (Fin 3) F)) : Matrix (Fin 3) (Fin 3) F) = P :=
     fun P hdet hP => ⟨⟨Matrix.GeneralLinearGroup.mkOfDetNeZero P (by rw [hdet]; exact one_ne_zero),

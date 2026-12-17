@@ -24,6 +24,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,18 +34,14 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
-private theorem elemAbelian_of_comm_exp' {M : Type} [Group M] {p : ℕ} {E : Subgroup M}
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hp : ∀ x ∈ E, x ^ p = 1) : IsElemAbelian p E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
 theorem isElemAbelian_actImage_gen {G : Type} [Group G] {p : ℕ} {B J : Subgroup G}
     (hB : IsElemAbelian p B) (_hBJ : B ≤ Subgroup.normalizer (J : Set G)) :
     IsElemAbelian p (actImage p J B) := by
-  refine elemAbelian_of_comm_exp' ?_ ?_
+  refine elemAbelian_of_comm_exp ?_ ?_
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_commute hB (Subgroup.mem_subgroupOf.1 hx)
+    exact Subtype.ext (RankThreeUC.S15.tiPair_comm hB (Subgroup.mem_subgroupOf.1 hx)
       (Subgroup.mem_subgroupOf.1 hy))
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow]
@@ -67,7 +64,7 @@ theorem card_le_of_actImage {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Pr
   have hBcard : Nat.card ↥B = Nat.card ↥Bn :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBL).toEquiv).symm
   have hsplit : Nat.card ↥Bn = Nat.card g.range * Nat.card g.ker :=
-    card_eq_range_mul_ker g
+    card_le_card_mul_of_hom g
   have hOcard : Nat.card ↥(B ⊓ innerModSubgroup p L) =
       Nat.card ↥((P ⊓ Inn (PSimple p L)).comap g) := by
     refine Nat.card_congr

@@ -81,12 +81,6 @@ open CFSG.RankThree.PartOne.KF4
 
 namespace CFSG.StandardType.F4ExplicitPos.ProductTrace
 
-private theorem mapRange_smul_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (r : R) (x : RootModule τ R) :
-    Finsupp.mapRange f f.map_zero (r • x) = f r • Finsupp.mapRange f f.map_zero x := by
-  ext a
-  simp
-
 theorem bc_apply_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (x : RootModule τ R) :
@@ -97,7 +91,7 @@ theorem bc_apply_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S]
     rw [map_add, Finsupp.mapRange_add (map_add f), hx, hy, Finsupp.mapRange_add (map_add f),
       map_add]
   | single b r =>
-    rw [← Finsupp.smul_single_one, map_smul, mapRange_smul_aux, h b, mapRange_smul_aux, map_smul]
+    rw [← Finsupp.smul_single_one, map_smul, Adjoint.mapRange_smul', h b, Adjoint.mapRange_smul', map_smul]
     simp
 
 private theorem bc_zero_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) :
@@ -119,7 +113,7 @@ private theorem bc_add_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f
 theorem bc_smul_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     {A : Module.End R (RootModule τ R)} {B : Module.End S (RootModule τ S)}
     (h : BaseChange f A B) (r : R) : BaseChange f (r • A) (f r • B) := fun b => by
-  rw [LinearMap.smul_apply, mapRange_smul_aux, h b, LinearMap.smul_apply]
+  rw [LinearMap.smul_apply, Adjoint.mapRange_smul', h b, LinearMap.smul_apply]
 
 theorem bc_sum_aux {τ : Tag} {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     {ι : Type*} (s : Finset ι) {A : ι → Module.End R (RootModule τ R)}

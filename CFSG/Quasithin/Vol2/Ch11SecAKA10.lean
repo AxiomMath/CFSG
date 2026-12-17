@@ -62,9 +62,9 @@ theorem exists_matrix_of_semilinear [Finite K]
     funext i
     simp [Matrix.mulVec, dotProduct]
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
   obtain ⟨y, rfl⟩ := hLbij.2 x
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, Units.val_mul,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, Units.val_mul,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hAinv, hA, hLx, hLx, hmap]
   exact hg _
 

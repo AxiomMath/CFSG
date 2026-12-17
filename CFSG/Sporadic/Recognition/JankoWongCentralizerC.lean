@@ -2,63 +2,14 @@ module
 
 public import CFSG.Sporadic.Recognition.JankoWongOddCore
 public import CFSG.Sporadic.Recognition.JankoWongThreeSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.Sporadic.Recognition.JankoWong
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74 CFSG.GH74.GLS
-
-theorem card_centralizer_subtype {G : Type*} [Group G] {C : Subgroup G} (u : C) :
-    Nat.card (centralizer ({u} : Set C)) =
-      Nat.card (C ⊓ centralizer ({(u : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun k => ⟨(k.1 : G), k.1.2, Subgroup.mem_centralizer_singleton_iff.mpr
-        (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp k.2))⟩
-      invFun := fun m => ⟨⟨m.1, m.2.1⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp m.2.2))⟩
-      left_inv := fun k => rfl
-      right_inv := fun m => rfl }
-
-theorem card_inf_centralizer_conj {G : Type*} [Group G] (g x v : G) :
-    Nat.card (centralizer ({g * x * g⁻¹} : Set G) ⊓ centralizer ({g * v * g⁻¹} : Set G) :
-      Subgroup G) =
-      Nat.card (centralizer ({x} : Set G) ⊓ centralizer ({v} : Set G) : Subgroup G) := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun k => ⟨g⁻¹ * k.1 * g, by
-        obtain ⟨k, h1, h2⟩ := k
-        have h1 := Subgroup.mem_centralizer_singleton_iff.mp h1
-        have h2 := Subgroup.mem_centralizer_singleton_iff.mp h2
-        refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_,
-          Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-        · calc g⁻¹ * k * g * x = g⁻¹ * (k * (g * x * g⁻¹)) * g := by group
-            _ = g⁻¹ * ((g * x * g⁻¹) * k) * g := by rw [h1]
-            _ = x * (g⁻¹ * k * g) := by group
-        · calc g⁻¹ * k * g * v = g⁻¹ * (k * (g * v * g⁻¹)) * g := by group
-            _ = g⁻¹ * ((g * v * g⁻¹) * k) * g := by rw [h2]
-            _ = v * (g⁻¹ * k * g) := by group⟩
-      invFun := fun m => ⟨g * m.1 * g⁻¹, by
-        obtain ⟨m, h1, h2⟩ := m
-        have h1 := Subgroup.mem_centralizer_singleton_iff.mp h1
-        have h2 := Subgroup.mem_centralizer_singleton_iff.mp h2
-        refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_,
-          Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-        · calc g * m * g⁻¹ * (g * x * g⁻¹) = g * (m * x) * g⁻¹ := by group
-            _ = g * (x * m) * g⁻¹ := by rw [h1]
-            _ = (g * x * g⁻¹) * (g * m * g⁻¹) := by group
-        · calc g * m * g⁻¹ * (g * v * g⁻¹) = g * (m * v) * g⁻¹ := by group
-            _ = g * (v * m) * g⁻¹ := by rw [h2]
-            _ = (g * v * g⁻¹) * (g * m * g⁻¹) := by group⟩
-      left_inv := fun m => by
-        apply Subtype.ext
-        show g * (g⁻¹ * m.1 * g) * g⁻¹ = m.1
-        group
-      right_inv := fun m => by
-        apply Subtype.ext
-        show g⁻¹ * (g * m.1 * g⁻¹) * g = m.1
-        group }
 
 namespace Setup
 
@@ -114,10 +65,10 @@ theorem card_inf_centralizer_involution (S : Setup G) {x : S.H} (hx3 : x ^ 3 = 1
   calc Nat.card (centralizer ({(x : G)} : Set G) ⊓ centralizer ({v} : Set G) : Subgroup G)
       = Nat.card (centralizer ({g * (x : G) * g⁻¹} : Set G) ⊓
           centralizer ({g * v * g⁻¹} : Set G) : Subgroup G) :=
-        (card_inf_centralizer_conj g (x : G) v).symm
+        (Monster.GMS.card_centralizer_inf_conj g (x : G) v).symm
     _ = Nat.card (S.H ⊓ centralizer ({g * (x : G) * g⁻¹} : Set G) : Subgroup G) := by
         rw [hg, inf_comm]
-    _ = Nat.card (centralizer ({y} : Set S.H)) := (card_centralizer_subtype y).symm
+    _ = Nat.card (centralizer ({y} : Set S.H)) := (card_centralizer_singleton y).symm
     _ = 36 := h36
 
 theorem isPGroup_three_of_odd_normal (S : Setup G) {x t : S.H} (hx3 : x ^ 3 = 1)
@@ -158,13 +109,13 @@ theorem isPGroup_three_of_odd_normal (S : Setup G) {x t : S.H} (hx3 : x ^ 3 = 1)
   have hu₂ : u₂ ^ 2 = 1 := Subtype.ext (by simpa using htG2)
   have hc : u₁ * u₂ = u₂ * u₁ := Subtype.ext hzt.symm
   have c₁ : Nat.card (centralizer ({u₁} : Set (centralizer ({(x : G)} : Set G)))) = 36 := by
-    rw [card_centralizer_subtype u₁]
+    rw [card_centralizer_singleton u₁]
     exact S.card_inf_centralizer_involution hx3 hxt (v := S.z) hz2 hz1 hzx
   have c₂ : Nat.card (centralizer ({u₂} : Set (centralizer ({(x : G)} : Set G)))) = 36 := by
-    rw [card_centralizer_subtype u₂]
+    rw [card_centralizer_singleton u₂]
     exact S.card_inf_centralizer_involution hx3 hxt (v := (t : G)) htG2 htG1 htxG
   have c₁₂ : Nat.card (centralizer ({u₁ * u₂} : Set (centralizer ({(x : G)} : Set G)))) = 36 := by
-    rw [card_centralizer_subtype (u₁ * u₂)]
+    rw [card_centralizer_singleton (u₁ * u₂)]
     exact S.card_inf_centralizer_involution hx3 hxt (v := S.z * (t : G)) hztG2 hztG1 hztx
   have key : ∀ p : ℕ, p.Prime → p ∣ Nat.card X → p = 3 := by
     intro p hp hpX
@@ -218,7 +169,7 @@ theorem false_of_hasNormalPComplement (S : Setup G) (h27 : ¬ 27 ∣ Nat.card G)
   have hT4 := S.card_sylow_centralizer_type33 hx3 hxt T
   rw [T.card_eq_multiplicity] at hT4
   have hfact : (Nat.card ↥(centralizer ({(x : G)} : Set G))).factorization 2 = k := by
-    rw [hCcard, Nat.factorization_mul (by positivity) Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hCcard, Nat.factorization_mul (by positivity) Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     have h2 : (Nat.card X).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (fun h =>

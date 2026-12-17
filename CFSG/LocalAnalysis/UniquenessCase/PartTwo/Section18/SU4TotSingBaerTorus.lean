@@ -285,7 +285,7 @@ theorem exists_stab_baerLine (_hσ : IsUnitaryInvolution σ) (hσpow : ∀ c, σ
     rw [hΨa]
     exact (t * Θ a * t⁻¹).2
   refine ⟨(baerAdd_T1J5 σ z).range, Ψ.range, baerAdd_mem_T1J5 σ z, hPle,
-    isElemAbelian_range Ψ hA, hPcard, ?_⟩
+    HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range Ψ hA, hPcard, ?_⟩
   rintro g ⟨ab, rfl⟩ x
   rw [hΨa ab]
   exact baerStab_iff_T1J5 hZ t z ht0 ht1 ab x

@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FinPackInv
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -66,21 +67,11 @@ theorem brec_blt (x y u v : ℕ) :
   · have hb : Nat.blt x y = false := Bool.eq_false_iff.2 fun e => h (by rw [Nat.blt_eq] at e; exact e)
     rw [hb, ite_eq_right h]
 
-theorem brec_beq (x y u v : ℕ) :
-    (Bool.rec (motive := fun _ => ℕ) u v (Nat.beq x y) : ℕ) = if x = y then v else u := by
-  by_cases h : x = y
-  · have hb : Nat.beq x y = true := by rw [Nat.beq_eq]; exact h
-    rw [hb, ite_eq_left h]
-  · have hb : Nat.beq x y = false := Bool.eq_false_iff.2 fun e => h (by rw [Nat.beq_eq] at e; exact e)
-    rw [hb, ite_eq_right h]
-
 theorem lab_eq (c0 c1 c2 : Fin 6) : (labF c0 c1 c2 : ℕ) = labK c0 c1 c2 := by
   have hm : Nat.mod (Nat.sub (Nat.add (c1 : ℕ) 6) c0) 3 = ((c1 : ℕ) + 6 - c0) % 3 := rfl
   rw [labK, brec_blt, brec_beq, hm, labF, fin4F]
   have h0 := c0.isLt
   split_ifs <;> simp
-
-theorem rd_enc6 (g : Perm (Fin 6)) (i : Fin 6) : rd (enc g) i = g i := rd_enc (by norm_num) g i
 
 theorem fc_actF (g : Perm (Fin 6)) : fc (actF g) = actK (enc g) := by
   rw [fc, actK]

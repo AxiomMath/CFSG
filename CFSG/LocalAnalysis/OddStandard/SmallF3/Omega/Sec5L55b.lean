@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutBOm6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Layer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -22,7 +24,7 @@ theorem sec5_i4m_le [Finite G] (h36 : Asc82Lemma36) (h52a : Asc82Lemma52a) (hO :
     (hsC : g⁻¹ * t * g ∈ centralizer ({t} : Set G)) (hne : g⁻¹ * t * g ≠ t)
     (hk : Kind5 L (g⁻¹ * t * g) 1) : layerCent L (g⁻¹ * t * g) ≤ CFSG.conjugate L g := by
   have hs2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact h.involution
   have hOm : IsOm6Z2 L := h.toSec5Setting.isOm6Z2
   have hsN : g⁻¹ * t * g ∈ normalizer (L : Set G) :=
@@ -43,7 +45,7 @@ private theorem sec5_i4m_J [Finite G] (h36 : Asc82Lemma36) (h52a : Asc82Lemma52a
     IsComponentIn (layerCent L (g⁻¹ * t * g))
       (CFSG.conjugate L g ⊓ centralizer ({t} : Set G)) := by
   have hs2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact h.involution
   have hOm : IsOm6Z2 L := h.toSec5Setting.isOm6Z2
   have hsN : g⁻¹ * t * g ∈ normalizer (L : Set G) :=
@@ -68,7 +70,7 @@ theorem sec5_i4m_kind [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
     (hsC : g⁻¹ * t * g ∈ centralizer ({t} : Set G)) (hne : g⁻¹ * t * g ≠ t)
     (hk : Kind5 L (g⁻¹ * t * g) 1) : Kind5 (CFSG.conjugate L g) t 1 := by
   have hs2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact h.involution
   have hOm : IsOm6Z2 L := h.toSec5Setting.isOm6Z2
   have hsN : g⁻¹ * t * g ∈ normalizer (L : Set G) :=
@@ -105,7 +107,7 @@ theorem sec5_case_i4m [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
     (h : Sec5Ctx G t L S z) {g : G} (hsC : g⁻¹ * t * g ∈ centralizer ({t} : Set G))
     (hne : g⁻¹ * t * g ≠ t) (hk : Kind5 L (g⁻¹ * t * g) 1) : False := by
   have hs2 : orderOf (g⁻¹ * t * g) = 2 := by
-    rw [orderOf_conjugate_eq]
+    rw [GF2Type.CenterFour.orderOf_conj_eq']
     exact h.involution
   have hOm : IsOm6Z2 L := h.toSec5Setting.isOm6Z2
   have hOm' : IsOm6Z2 (CFSG.conjugate L g) := isOm6Z2_conjugate hOm g
@@ -143,7 +145,7 @@ theorem sec5_case_i4m [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
   have hw2 : orderOf (t * u) = 2 := by
     rw [hwa]
     have hconj : a * z * a⁻¹ = (a⁻¹)⁻¹ * z * a⁻¹ := by group
-    rw [hconj, orderOf_conjugate_eq, h.pocket.1]
+    rw [hconj, GF2Type.CenterFour.orderOf_conj_eq', h.pocket.1]
   have huCs : u ∈ centralizer ({g⁻¹ * t * g} : Set G) := (hcomp.le huX).2
   have hwC : t * u ∈ centralizer ({g⁻¹ * t * g} : Set G) := mul_mem htCs huCs
   have hwN : t * u ∈ normalizer ((CFSG.conjugate L g) : Set G) :=

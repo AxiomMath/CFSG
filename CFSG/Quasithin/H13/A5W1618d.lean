@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5W1618c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem exists_normalizer_thompsonJ_gen {Y T W : Subgroup G} {J : Subgroup (MulA
         ⟨k, hYW hkY⟩ * ⟨g, hYW hgY⟩ * (⟨k, hYW hkY⟩)⁻¹ from rfl, map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hkq _).mp hgq
     intro y hy
-    refine B6.mem_normalizer_of_forall_mem (key y hy) fun g hg => ?_
+    refine r5e_mem_normalizer_of_conj (key y hy) fun g hg => ?_
     have := key y⁻¹ (Yp.inv_mem hy) g hg
     rwa [inv_inv] at this
   have hTYp : T ≤ Yp := by
@@ -58,9 +59,9 @@ theorem exists_normalizer_thompsonJ_gen {Y T W : Subgroup G} {J : Subgroup (MulA
     have htY := hTY.1 ht
     refine mem_pre.2 ⟨htY, ?_⟩
     have hts : conjAct W ⟨t, hYW htY⟩ ∈ autOn T W :=
-      Setup.mem_autOn_iff.2 ⟨⟨t, hYW htY⟩, ht, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, hYW htY⟩, ht, rfl⟩
     have htsY : conjAct W ⟨t, hYW htY⟩ ∈ autOn Y W :=
-      Setup.mem_autOn_iff.2 ⟨⟨t, hYW htY⟩, htY, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, hYW htY⟩, htY, rfl⟩
     rw [Subgroup.mem_normalizer_iff]
     intro q
     rw [hQ, Subgroup.mem_inf, Subgroup.mem_inf,
@@ -72,14 +73,14 @@ theorem exists_normalizer_thompsonJ_gen {Y T W : Subgroup G} {J : Subgroup (MulA
     have hjT : j ∈ T := B6.thompsonJ_le T hj
     have hjY := hTY.1 hjT
     refine mem_pre.2 ⟨hjY, ?_, ?_⟩
-    · exact Setup.mem_autOn_iff.2 ⟨⟨j, hYW hjY⟩, hjT, rfl⟩
-    · exact hJT (Setup.mem_autOn_iff.2 ⟨⟨j, hYW hjY⟩, hj, rfl⟩)
+    · exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hYW hjY⟩, hjT, rfl⟩
+    · exact hJT (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hYW hjY⟩, hj, rfl⟩)
   have hTX : IsSylowTwoOf (T ⊓ X) X := B6.isSylowTwoOf_inf_normal hTYp' hXY hYX
-  obtain ⟨⟨g, hgN⟩, hgY, rfl⟩ := Setup.mem_autOn_iff.1 hxY
+  obtain ⟨⟨g, hgN⟩, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hxY
   have hgYp : g ∈ Yp := mem_pre.2 ⟨hgY, hxN⟩
   obtain ⟨n, hnX, k, ⟨hkYp, hkN⟩, hgnk⟩ := exists_mul_normalizer_of_sylow hXY hYX hTX hgYp
   have hJ : thompsonJ (T ⊓ X) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le (le_inf (B6.thompsonJ_le T) hJX) inf_le_left
+    GammaExtra.thompsonJ_eq_of_le (le_inf (B6.thompsonJ_le T) hJX) inf_le_left
   have hkJ : k ∈ Subgroup.normalizer (thompsonJ T : Set G) := by
     rw [← hJ]
     exact normalizer_le_normalizer_thompsonJ _ hkN
@@ -98,24 +99,10 @@ section Powers
 
 variable {Γ : Type*} [Group Γ]
 
-theorem mul_pow_mul_inv_mem {Q : Subgroup Γ} {r x : Γ} (hr : r ∈ Q)
-    (hx : x ∈ Subgroup.normalizer (Q : Set Γ)) (k : ℕ) : (r * x) ^ k * (x ^ k)⁻¹ ∈ Q := by
-  induction k with
-  | zero => simp [Q.one_mem]
-  | succ k ih =>
-    have hxk : x ^ k ∈ Subgroup.normalizer (Q : Set Γ) := Subgroup.pow_mem _ hx k
-    have h1 : x ^ k * r * (x ^ k)⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hxk r).mp hr
-    have e : (r * x) ^ (k + 1) * (x ^ (k + 1))⁻¹ =
-        ((r * x) ^ k * (x ^ k)⁻¹) * (x ^ k * r * (x ^ k)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact Q.mul_mem ih h1
-
 theorem fix_pow_of_fix {V : Type*} [Group V] {Q : Subgroup (MulAut V)} {r x : MulAut V}
     (hr : r ∈ Q) (hx : x ∈ Subgroup.normalizer (Q : Set (MulAut V))) {u : V}
     (hQ : ∀ q ∈ Q, q u = u) {k : ℕ} (hk : ((r * x) ^ k) u = u) : (x ^ k) u = u := by
-  have h1 := mul_pow_mul_inv_mem hr hx k
+  have h1 := pow_mul_inv_mem hr hx k
   have e : x ^ k = ((r * x) ^ k * (x ^ k)⁻¹)⁻¹ * (r * x) ^ k := by group
   rw [e, MulAut.mul_apply, hk, hQ _ (Q.inv_mem h1)]
 
@@ -227,7 +214,7 @@ theorem exists_conj_unitriangular {Γ : Type} [Group Γ] [Finite Γ] {N Q₁ : S
       · rw [hy]
     have hψt : ((π (slOf t) : ↥N) : Γ) = ((ψ t : ↥N) : Γ) := rfl
     rw [hψt]
-    refine B6.mem_normalizer_of_forall_mem (fun q hq => ?_) fun q hq => ?_
+    refine r5e_mem_normalizer_of_conj (fun q hq => ?_) fun q hq => ?_
     · obtain ⟨y, hyP, rfl⟩ := hQψ q hq
       have h1 := hmemP _ ((htP y).mp hyP)
       simpa [map_mul, map_inv] using h1

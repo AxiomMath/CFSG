@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.SL2CharTwoFixedVector
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtyNineAbFinal
 public import CFSG.Quasithin.Background.G2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +23,7 @@ theorem sq_mem_inf_centralizer_V_of_mem_centralizer_Z (D : Data G) (Ch : Choice2
   obtain ⟨⟨z, hzZ⟩, hz1⟩ :=
     Subgroup.ne_bot_iff_exists_ne_one.mp (uc22main1_Z_ne_bot D)
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
-  have hzV : z ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hzZ
+  have hzV : z ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hzZ
   obtain ⟨hV, hLV, κ, hκker, -⟩ :=
     Ctx23L.exists_coordinates_V D Ch h4 h23 h1930 c
   let l : ↥c.L := ⟨b, hbL⟩
@@ -76,7 +77,7 @@ theorem B0_inf_centralizer_Z_eq_bot (D : Data G) (Ch : Choice2011 G)
       (Nat.coprime_two_left.mpr hodd)
     rw [← hm]
     exact pow_mem hb2K m
-  exact CFSG.Quasithin.eq_one_of_odd_orderOf_of_mem hKp hbK hodd
+  exact eq_one_of_odd_of_mem hKp hbK hodd
 
 theorem not_mem_centralizer_Z_of_mem_B0 (D : Data G) (Ch : Choice2011 G)
     (h4 : S23_4 D Ch) (h23 : S23_23 D Ch) (h1930 : H1930 D) (c : Ctx23L D Ch)

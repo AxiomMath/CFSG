@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylQP
 public import Mathlib.RingTheory.Coprime.Lemmas
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,13 +24,6 @@ theorem mem_zpowers_pow_odd {c : X} {n k : ℕ} (hc : c ^ (2 ^ n) = 1) (hk : Odd
     rw [show (k : ℤ) * u + ((2 ^ n : ℕ) : ℤ) * v = 1 by rw [← huv]; ring, zpow_one]
   rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, hc, one_zpow, mul_one] at h1
   exact h1.symm
-
-theorem conj_of_comm {a b : X} (h : a * b = b * a) : a * b * a⁻¹ = b := by
-  rw [h, mul_inv_cancel_right]
-
-theorem conj_inv_of_conj_inv {y c : X} (h : y * c * y⁻¹ = c⁻¹) : y * c⁻¹ * y⁻¹ = c := by
-  calc y * c⁻¹ * y⁻¹ = (y * c * y⁻¹)⁻¹ := by group
-    _ = c := by rw [h, inv_inv]
 
 theorem ia_assemble {P Q : Subgroup X} {y z c₁ w₁ c₂ w₂ : X} {n k₁ k₂ : ℕ}
     (hn : 2 ≤ n) (hyy : y * y = 1) (hyR : y ∉ P ⊔ Q) (hz1 : z ≠ 1)
@@ -62,16 +56,16 @@ theorem ia_assemble {P Q : Subgroup X} {y z c₁ w₁ c₂ w₂ : X} {n k₁ k�
       _ = c₁⁻¹ := hwc₁
   have hWc₂ : w₁ * w₂ * c₂ * (w₁ * w₂)⁻¹ = c₂⁻¹ := by
     have h1 : w₁ * c₂⁻¹ * w₁⁻¹ = c₂⁻¹ :=
-      conj_of_comm (Commute.inv_right (show Commute w₁ c₂ from hw₁c₂))
+      conj_eq_of_comm (Commute.inv_right (show Commute w₁ c₂ from hw₁c₂))
     calc w₁ * w₂ * c₂ * (w₁ * w₂)⁻¹ = w₁ * (w₂ * c₂ * w₂⁻¹) * w₁⁻¹ := by group
       _ = w₁ * c₂⁻¹ * w₁⁻¹ := by rw [hwc₂]
       _ = c₂⁻¹ := h1
   have hWw₁ : w₁ * w₂ * w₁ * (w₁ * w₂)⁻¹ = w₁ := by
-    have h1 : w₂ * w₁ * w₂⁻¹ = w₁ := conj_of_comm hw₁w₂.symm
+    have h1 : w₂ * w₁ * w₂⁻¹ = w₁ := conj_eq_of_comm hw₁w₂.symm
     calc w₁ * w₂ * w₁ * (w₁ * w₂)⁻¹ = w₁ * (w₂ * w₁ * w₂⁻¹) * w₁⁻¹ := by group
       _ = w₁ := by rw [h1]; group
   have hWw₂ : w₁ * w₂ * w₂ * (w₁ * w₂)⁻¹ = w₂ := by
-    have h1 : w₁ * w₂ * w₁⁻¹ = w₂ := conj_of_comm hw₁w₂
+    have h1 : w₁ * w₂ * w₁⁻¹ = w₂ := conj_eq_of_comm hw₁w₂
     calc w₁ * w₂ * w₂ * (w₁ * w₂)⁻¹ = w₁ * w₂ * w₁⁻¹ := by group
       _ = w₂ := h1
   have hyinv' : ∀ a : X, y * a * y⁻¹ = y * a * y := by intro a; rw [hyinv]
@@ -120,32 +114,32 @@ theorem ia_assemble {P Q : Subgroup X} {y z c₁ w₁ c₂ w₂ : X} {n k₁ k�
       have hle : closure ({c₁, c₂} : Set X) ≤ P ⊔ Q := by
         rw [closure_le]
         rintro x (rfl | rfl)
-        · exact mem_sup_left hc₁P
-        · exact mem_sup_right hc₂Q
-      have hW : w₁ * w₂ ∈ P ⊔ Q := mul_mem (mem_sup_left hw₁P) (mem_sup_right hw₂Q)
+        · exact Subgroup.mem_sup_left hc₁P
+        · exact Subgroup.mem_sup_right hc₂Q
+      have hW : w₁ * w₂ ∈ P ⊔ Q := mul_mem (Subgroup.mem_sup_left hw₁P) (Subgroup.mem_sup_right hw₂Q)
       apply hyR
       have := mul_mem (hle hmem) (inv_mem hW)
       rwa [mul_inv_cancel_right] at this
   refine ⟨qpA n w₁ (y * (w₁ * w₂)), y * (w₁ * w₂), qpT n w₁ (y * (w₁ * w₂)), qpY w₁ w₂, ?_⟩
   have hSC := shapeConds_of_qpData hQP
   set h : X := y * (w₁ * w₂) with hh
-  have hyS : y ∈ P ⊔ Q ⊔ zpowers y := mem_sup_right (mem_zpowers y)
+  have hyS : y ∈ P ⊔ Q ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)
   have hW' : w₁ * w₂ ∈ P ⊔ Q ⊔ zpowers y :=
-    mem_sup_left (mul_mem (mem_sup_left hw₁P) (mem_sup_right hw₂Q))
+    Subgroup.mem_sup_left (mul_mem (Subgroup.mem_sup_left hw₁P) (Subgroup.mem_sup_right hw₂Q))
   have hhS : h ∈ P ⊔ Q ⊔ zpowers y := mul_mem hyS hW'
   have htS : qpT n w₁ h ∈ P ⊔ Q ⊔ zpowers y :=
-    mul_mem (mem_sup_left (mem_sup_left hw₁P)) (pow_mem hhS _)
+    mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hw₁P)) (pow_mem hhS _)
   have hS : qpS n w₁ w₂ h = P ⊔ Q ⊔ zpowers y := by
     apply le_antisymm
     · refine sup_le (sup_le (sup_le (zpowers_le.2 hhS) (zpowers_le.2 ?_)) (zpowers_le.2 htS))
         (zpowers_le.2 hW')
       exact mul_mem (mul_mem (inv_mem htS) hhS) htS
     · have hhA : h ∈ qpS n w₁ w₂ h :=
-        mem_sup_left (mem_sup_left (mem_sup_left (mem_zpowers h)))
+        Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers h)))
       have hatA : (qpT n w₁ h)⁻¹ * h * qpT n w₁ h ∈ qpS n w₁ w₂ h :=
-        mem_sup_left (mem_sup_left (mem_sup_right (mem_zpowers _)))
-      have htT : qpT n w₁ h ∈ qpS n w₁ w₂ h := mem_sup_left (mem_sup_right (mem_zpowers _))
-      have hyT : qpY w₁ w₂ ∈ qpS n w₁ w₂ h := mem_sup_right (mem_zpowers _)
+        Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+      have htT : qpT n w₁ h ∈ qpS n w₁ w₂ h := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+      have hyT : qpY w₁ w₂ ∈ qpS n w₁ w₂ h := Subgroup.mem_sup_right (mem_zpowers _)
       have hck : c₁ ^ k₁ ∈ qpS n w₁ w₂ h := by
         have h1 : (c₁ ^ k₁)⁻¹ = ((qpT n w₁ h)⁻¹ * h * qpT n w₁ h) * h⁻¹ := by
           rw [hQP.at_eq]; group

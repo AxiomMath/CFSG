@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Lemma104
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PermutationQuotient
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Remaining
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -158,7 +160,7 @@ public theorem lemma105_invariant_sylow_p
   have hcompLoc : Kloc.IsComplement' Cloc :=
     (lemma105_normalComplement_subtype_isComplement hcomp).2
   have hKHall : IsHallSubgroup (subgroupPrimeSet C)ᶜ Kloc :=
-    Section14.section14_complement_isHall_compl_of_isHall hHall hcompLoc.symm
+    section15_isHall_compl_of_isHall_complement hHall hcompLoc.symm
   have hRN : R ≤ N := hRC.trans (by
     rw [← hcomp.sup_eq]
     exact le_sup_right)
@@ -177,9 +179,9 @@ public theorem lemma105_invariant_sylow_p
   let : Group.IsSolvable Rloc := hRlocsolv
   have hcopLoc : Nat.Coprime (Nat.card Rloc) (Nat.card Kloc) := by
     have hRcard : Nat.card Rloc = Nat.card R :=
-      natCard_subgroupOf_eq R N hRN
+      rankThree_card_subgroupOf_eq R N hRN
     have hKcard : Nat.card Kloc = Nat.card K :=
-      natCard_subgroupOf_eq K N hKle
+      rankThree_card_subgroupOf_eq K N hKle
     simpa only [hRcard, hKcard] using hcop
   obtain ⟨S, hSinv⟩ :=
     exists_invariant_sylow_of_solvable_operator_coprime
@@ -187,7 +189,7 @@ public theorem lemma105_invariant_sylow_p
   have hpcompl : (⟨p, hp⟩ : Nat.Primes) ∈ (subgroupPrimeSet C)ᶜ := by
     exact Set.mem_compl hpC
   obtain ⟨PN, hPNmap⟩ :=
-    Section14.section14_sylow_map_to_overgroup_sylow
+    section13_hall_sylow_map_to_overgroup_sylow
       (H := N) (K := Kloc) hKHall hpcompl S
   have hPNnormal : (P.subgroupOf N).Normal := by
     apply (Subgroup.normal_subgroupOf_iff_le_normalizer
@@ -330,28 +332,7 @@ public theorem lemma105_fixed_centralizer_of_strong_factor
     rw [hxy]
     exact hyP
   · intro x hx
-    exact ⟨hP_P1 hx, le_centralizer_of_le_centralizer hUP hx⟩
-
-private theorem lemma105_theorem4bIsSylowSubgroupOf_of_card_eq
-    {G : Type u} [Group G] [Finite G] {p : ℕ}
-    {P D F : Subgroup G}
-    (hp : p.Prime)
-    (hPsyl : theorem4bIsSylowSubgroupOf p P F)
-    (hPD : P ≤ D) (hcard : Nat.card D = Nat.card F) :
-    theorem4bIsSylowSubgroupOf p P D := by
-  let : Fact p.Prime := ⟨hp⟩
-  rcases hPsyl with ⟨PF, hP⟩
-  have hPcard : Nat.card P = p ^ (Nat.card F).factorization p := by
-    rw [hP, Subgroup.card_map_of_injective F.subtype_injective]
-    exact Sylow.card_eq_multiplicity PF
-  have hPDcard : Nat.card (P.subgroupOf D) =
-      p ^ (Nat.card D).factorization p := by
-    rw [natCard_subgroupOf_eq P D hPD, hPcard, hcard]
-  let PD : Sylow p D := Sylow.ofCard (P.subgroupOf D) hPDcard
-  refine ⟨PD, ?_⟩
-  have hmap : (P.subgroupOf D).map D.subtype = P := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPD]
-  simpa [PD] using hmap.symm
+    exact ⟨hP_P1 hx, le_centralizer_comm hUP hx⟩
 
 /-- In a doubly transitive action, a normal Sylow subgroup of one ordered
 two-point stabilizer contains every `p`-subgroup of every ordered two-point
@@ -394,7 +375,7 @@ public theorem lemma105_pSubgroup_le_pair_kernel
     exact ⟨pointStabilizerCore_le_stabilizer gamma (hPcore hxP),
       pointStabilizerCore_le_stabilizer delta (hPcore hxP)⟩
   have hPsyl1 : theorem4bIsSylowSubgroupOf p P D1 :=
-    lemma105_theorem4bIsSylowSubgroupOf_of_card_eq hp
+    theorem4bIsSylowSubgroupOf_of_card_eq_section7 hp
       (by simpa [D0] using hPsyl) hPD1 hcard
   obtain ⟨S, hSmap⟩ := hPsyl1
   let PD1 : Subgroup D1 := P.subgroupOf D1
@@ -491,7 +472,7 @@ public theorem lemma105_P_le_actionKernel
   have hxN : x ∈ N := Subgroup.le_normalizer hxP
   refine Subgroup.mem_map.mpr ⟨(⟨x, hxN⟩ : N), ?_, rfl⟩
   change (⟨x, hxN⟩ : N) ∈ pointStabilizerCore N Omega
-  rw [pointStabilizerCore_eq_ker, MonoidHom.mem_ker]
+  rw [PFchapter1section1.proposition_4_c_pointStabilizerCore_eq_ker, MonoidHom.mem_ker]
   apply Equiv.ext
   intro omega
   apply Subtype.ext
@@ -546,13 +527,13 @@ public theorem lemma105_pSubgroup_le_normal_complement
   have hcompLoc : Kloc.IsComplement' Cloc :=
     (lemma105_normalComplement_subtype_isComplement hcomp).2
   have hKHall : IsHallSubgroup (subgroupPrimeSet C)ᶜ Kloc :=
-    Section14.section14_complement_isHall_compl_of_isHall
+    section15_isHall_compl_of_isHall_complement
       hHall hcompLoc.symm
   have hpcompl : (⟨p, hp⟩ : Nat.Primes) ∈ (subgroupPrimeSet C)ᶜ := by
     exact Set.mem_compl hpC
   let S : Sylow p Kloc := Classical.choice (Sylow.nonempty (p := p) (G := Kloc))
   obtain ⟨PN, hPNmap⟩ :=
-    Section14.section14_sylow_map_to_overgroup_sylow hKHall hpcompl S
+    section13_hall_sylow_map_to_overgroup_sylow hKHall hpcompl S
   have hPNK : (PN : Subgroup N) ≤ Kloc := by
     rw [hPNmap]
     exact Subgroup.map_subtype_le (S : Subgroup Kloc)
@@ -724,7 +705,7 @@ public theorem lemma105_quotient_pair_stabilizer_trivial
     change (x : X) • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
       QuotientGroup.mk 1
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [baseCoset_stabilizer] using (hP1N hxP1star).1
+    simpa [MulAction.stabilizer_quotient] using (hP1N hxP1star).1
   have hxBeta : x • beta = beta := by
     have hmk := pointStabilizerCoreQuotientAction_mk_smul x beta
     calc
@@ -754,7 +735,7 @@ public theorem lemma105_quotient_pair_stabilizer_trivial
           (QuotientGroup.mk 1 : conjugateCosetSpace M) := by
         apply MulAction.mem_stabilizer_iff.mpr
         exact congrArg Subtype.val hyAlpha
-      simpa [baseCoset_stabilizer] using hybase
+      simpa [MulAction.stabilizer_quotient] using hybase
     · have hyt : (y : X) ∈ MulAction.stabilizer X
           (QuotientGroup.mk t : conjugateCosetSpace M) := by
         apply MulAction.mem_stabilizer_iff.mpr
@@ -882,7 +863,7 @@ public theorem lemma105_Pbar_actsRegularly_Qbar
         change (x : X) • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
           QuotientGroup.mk 1
         apply MulAction.mem_stabilizer_iff.mp
-        simpa [baseCoset_stabilizer] using (hP1N hxP1star).1
+        simpa [MulAction.stabilizer_quotient] using (hP1N hxP1star).1
   have hpair' : ∀ {beta : Omega}, beta ≠ alpha →
       ∀ xbar : Nbar, xbar ∈ Pbar →
         xbar ∈ MulAction.stabilizer Nbar beta → xbar = 1 := by
@@ -1472,8 +1453,8 @@ public theorem lemma_10_5
     have hcopLoc := d104.C_hall_N.card_coprime_index
     have hidx : Cloc.index = Nat.card Kloc := hcompLoc.index_eq_card
     rw [hidx,
-      natCard_subgroupOf_eq C N hCle,
-      natCard_subgroupOf_eq K N hKle] at hcopLoc
+      rankThree_card_subgroupOf_eq C N hCle,
+      rankThree_card_subgroupOf_eq K N hKle] at hcopLoc
     exact hcopLoc
   have hRcopK : Nat.Coprime (Nat.card R) (Nat.card K) :=
     Nat.Coprime.coprime_dvd_left (Subgroup.card_dvd_of_le hRC) hCKcop

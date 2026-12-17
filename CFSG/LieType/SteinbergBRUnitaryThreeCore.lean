@@ -92,7 +92,7 @@ theorem hPerp_eq_orthogonal {n : ℕ} (W : Submodule K (Fin n → K)) :
 theorem finrank_hPerp {n : ℕ} (W : Submodule K (Fin n → K)) :
     finrank K (hPerp h W) = n - finrank K W := by
   have hnd : (Matrix.toBilin' (1 : Matrix (Fin n) (Fin n) K)).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.2 (Matrix.nondegenerate_of_det_ne_zero (by simp))
+    Matrix.nondegenerate_toBilin'_iff.2 (Matrix.Nondegenerate.of_det_ne_zero (by simp))
   rw [hPerp_eq_orthogonal, LinearMap.BilinForm.finrank_orthogonal hnd, finrank_hBar,
     Module.finrank_fin_fun]
 

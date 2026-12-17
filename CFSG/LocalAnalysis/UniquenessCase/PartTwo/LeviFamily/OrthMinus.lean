@@ -164,7 +164,7 @@ private theorem orthLeviHom_range_le_normalizer_orthLeviBlock {s : ℕ} {d : Fin
     (orthLeviHom b c hd).range ≤
       Subgroup.normalizer (Subgroup.pi Set.univ (orthLeviBlock K 3 d b c) :
         Set (∀ j, orthLeviGroup K 3 d j)) :=
-  le_normalizer_of_commutator_le
+  le_normalizer_of_commutator_self
     (pi_orthLeviBlock_le_range hd (by norm_num)
       (commutator_orthogonalGroup_quadTail_minus (by norm_num) hirr))
     (commutator_range_orthLeviHom_le hd)
@@ -460,7 +460,7 @@ private theorem blockFacts_blocksZero {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 
             GL (Fin (d l.succ - d l.castSucc)) K).range)
       exact three_dvd_card_quotient_center_range_toGL (K := K)
         (two_le_of_isQuasisimple_specialLinear
-          (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq))
+          (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq))
     · obtain rfl : u = () := rfl
       exact absurd hq (not_isQuasisimple_of_isSolvable (G :=
         ↥(⊥ : Subgroup (orthLeviGroup K 3 d (.inr ())))) inferInstance)
@@ -485,7 +485,7 @@ private theorem blockFacts_orthLeviBlock {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf
             GL (Fin (d l.succ - d l.castSucc)) K).range)
       exact three_dvd_card_quotient_center_range_toGL (K := K)
         (two_le_of_isQuasisimple_specialLinear
-          (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) _).symm hq))
+          (GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) _).symm hq))
     · obtain rfl : u = () := rfl
       change CFSG.Open.IsQuasisimple ↥(orthResDer K b c (3 - d (Fin.last s))) at hq
       change 3 ∣ Nat.card (↥(orthResDer K b c (3 - d (Fin.last s))) ⧸
@@ -574,7 +574,7 @@ theorem hasLeviDataX_of_pomegaMinus {S : Type} [Group S] [Finite S] {f : ℕ}
   classical
   obtain ⟨⟨-, hf, -⟩, K, hKfield, hKfin, hKcard, b, c, hirr, ⟨e'⟩⟩ :=
     h.statedClassicalModel (by decide : .POmegaMinus ∈ CFSG.Blueprint.classicalTags)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   let φ : ↥(orthElementaryGroup (quadTail 3 (minusTailForm K b c))) ≃* ↥(⊤ : Subgroup S) :=
     (tailOmegaEquiv (minusTailIsometry (n := 4) (K := K) (b := b) (c := c))
       (coe_quadMinus (n := 4) (K := K) (b := b) (c := c))

@@ -12,6 +12,11 @@ import CFSG.SignalizerFunctorTheorem.Inheritance.Diagonal
 import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 import CFSG.LocalAnalysis.UniquenessCase.UC1K327Core
 import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,7 +61,7 @@ theorem centralizer_Z_ne_top : Subgroup.centralizer (t.Z : Set G) ≠ ⊤ := by
     exact (Subgroup.mem_centralizer_iff.mp hg z hz).symm
   have : IsSimpleGroup G := c.standing.simple
   have hcentbot : Subgroup.center G = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot (T := G) c.standing.nonab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (G := G) c.standing.nonab
   exact t.Z_ne_bot (le_bot_iff.mp (hcenter.trans (le_of_eq hcentbot)))
 
 theorem exists_mulEquiv_zwr : ∃ n : ℕ, 1 ≤ n ∧ Nat.card (t.d.H 0) = 3 ^ n ∧
@@ -177,7 +182,7 @@ private theorem nine_le_card_inf_AA (hP : Nat.card t.P = 81) {D : Subgroup G}
   have hA : t.d.AA ≤ t.P := t.AA_le_P
   have hcomm : D ≤ Subgroup.normalizer (t.d.AA : Set G) :=
     hDP.trans (AA_le_normalizer_P t)
-  have hprod := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := t.d.AA) (B := D) hcomm
   have hsup_le : Nat.card ↥(t.d.AA ⊔ D) ≤ 81 := by
     calc Nat.card ↥(t.d.AA ⊔ D) ≤ Nat.card t.P := Subgroup.card_le_of_le (sup_le hA hDP)
@@ -461,7 +466,7 @@ private theorem exists_conj_CB_le_D0G {p : ℕ} (hp : p ∈ c.sig) (hN : t.PairN
     simpa [MulAut.conj_apply] using (hkconj y0).mp (hBhH_le_R hy0)
   have hkBh : ((CB t).subgroupOf (CH t)).map (MulAut.conj (k⁻¹ * h)).toMonoidHom ≤
       CD0H t := by
-    rw [CFSG.SolvableHall.map_conj_mul ((CB t).subgroupOf (CH t)) k⁻¹ h]
+    rw [map_conj_mul_eq ((CB t).subgroupOf (CH t)) k⁻¹ h]
     exact hkD0H
   have hBh_kG : (CB t).map (MulAut.conj (((k⁻¹ * h : ↥(CH t)) : G))).toMonoidHom ≤
       CD0G t := by
@@ -528,7 +533,7 @@ private theorem map_conj_CBhat_eq {p : ℕ} (hp : p ∈ c.sig) (hN : t.PairNorma
     (Subgroup.normal_subgroupOf_iff_le_normalizer hBh_le).mp hBhat_h_normalD
   have hzip : Cpi t (k⁻¹ * h) = (Cpi t k)⁻¹ * Cpi t h := by
     simp only [map_mul, map_inv]
-  rw [hzip, CFSG.SolvableHall.map_conj_mul (CBhat t) (Cpi t k)⁻¹ (Cpi t h)]
+  rw [hzip, map_conj_mul_eq (CBhat t) (Cpi t k)⁻¹ (Cpi t h)]
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (hDhat_le_normBh ((CDhat t).inv_mem hk))
 
 private theorem exists_conj_CB_le_CD0G_ne {p : ℕ} (hp : p ∈ c.sig) (hN : t.PairNormalizerLe p)

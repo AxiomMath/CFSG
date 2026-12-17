@@ -81,3 +81,20 @@ theorem exists_pow_mul_isInnerAut_of_mulEquiv_psl2 {X : Type*} [Group X] {K : Ty
   rwa [← map_pow, ← map_mul, isInnerAut_congr] at hi
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432
+open CFSG.GorensteinWalter
+open CFSG.RankThree.PartTwo.KFacts
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+variable {K : Type} [Field K] [Finite K]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.Res413Cover.mem_range_conj_of_mem_range_pglAction {α : MulAut (PSL2 K)} (hD : α ∈ (pglAction K).range)
+    (h3 : α ^ 3 = 1) : α ∈ (MulAut.conj : PSL2 K →* MulAut (PSL2 K)).range := by
+  obtain ⟨g, rfl⟩ := hD
+  have hg : g ^ 3 = 1 := pglAction_injective (by rw [map_pow, h3, map_one])
+  obtain ⟨x, hx⟩ := exists_toPGL_eq_of_pow_odd (by decide : Odd 3) hg
+  exact ⟨x, by rw [← hx, pglAction_toPGL]⟩
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432

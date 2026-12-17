@@ -195,7 +195,7 @@ theorem spC0_mem_center : spC0 F ∈ Subgroup.center (StatedSp 2 F) := by
     have h : ∑ j, (rootDatum 2 F).cartan spS j * γ j =
         ∑ j, (rootDatum 2 F).cartan spS j * (pair (spS (F := F)) spL (coords γ)) j := by
       rw [sp_pair_coords γ]
-    rw [h, pairing_pair, (rootDatum 2 F).isFiniteType.apply_self, sp_cartan_01]
+    rw [h, pairing_pair, (rootDatum 2 F).isFiniteType.isGeneralizedCartan.diag, sp_cartan_01]
     exact ⟨(coords γ).1 - (coords γ).2, by ring⟩
   have hle : (⨆ γ ∈ (rootDatum 2 F).roots, (rootDatum 2 F).rootGroup γ) ≤
       Subgroup.centralizer {spC0 F} := by
@@ -240,7 +240,7 @@ theorem hom_injective [Finite F] (hF : 4 ≤ Nat.card F) (h2 : (2 : F) ≠ 0)
     intro h
     have h1 : wS (1 : Fˣ) * wS (1 : Fˣ) = (1 : SL(2, F)) := hψ (by rw [h, map_one])
     have h3 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h1
-    simp only [Matrix.SpecialLinearGroup.coe_mul, wS, coe_sl2Upper, coe_sl2Lower,
+    simp only [Matrix.SpecialLinearGroup.coe_mul, wS, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower',
       Matrix.mul_fin_two] at h3
     apply h2
     simp at h3

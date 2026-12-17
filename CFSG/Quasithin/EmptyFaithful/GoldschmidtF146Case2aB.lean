@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Background.GoldschmidtS146RQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,13 +16,6 @@ namespace Case2a
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_of_le_normalizer {C S X : Subgroup G} (hS : IsSylowTwoOf S C)
-    (hC : C ≤ Subgroup.normalizer (S : Set G)) (hX : IsPGroup 2 X) (hXC : X ≤ C) : X ≤ S := by
-  obtain ⟨Q, hXQ, hQ⟩ := exists_isSylowTwoOf_of_le hXC hX
-  obtain ⟨g, hg, hgQ⟩ := B6.isSylowTwoOf_exists_conj hS hQ
-  rw [hgQ, B6.conjSub_eq_self (hC hg)] at hXQ
-  exact hXQ
 
 theorem mem_normalizer_of_conj_le {K P B : Subgroup G} (hP : IsSylowTwoOf P K) {x : G}
     (hx : x ∈ K) (hPB : P ≤ B) (hBK : B ≤ K) (hB : B ≤ Subgroup.normalizer (P : Set G))
@@ -61,7 +55,7 @@ theorem mk_mem_normalizer_star {M H X : Subgroup G} (hXH : X ≤ H) (hJH : kerIn
     {x : ↥H} (hx : (x : G) ∈ Subgroup.normalizer (X : Set G)) :
     (x : E2.StarQuot M H) ∈ Subgroup.normalizer (E2.star M H X : Set (E2.StarQuot M H)) := by
   have hn : (x : G) ∈ Subgroup.normalizer ((X ⊔ kerIn M H : Subgroup G) : Set G) :=
-    F6.mem_normalizer_sup hx (le_normalizer_kerIn M H x.2)
+    mem_normalizer_sup' hx (le_normalizer_kerIn M H x.2)
   rw [Subgroup.mem_normalizer_iff]
   intro q
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q

@@ -69,10 +69,10 @@ theorem decomp_eq_of_sl2 {z : K} {q : ℕ} (hq : 3 < q) (hz2 : orderOf z = 2) {E
   have hn₂ := fun N hNK hN => Lemma31g.normal_sub_le_z hPr.symm hF₂3 hz'mem' hz'1 N hNK hN
   have hK₁ := Lemma31g.not_le_zpowers hPr hF₁3 hz'o
   have hK₂ := Lemma31g.not_le_zpowers hPr.symm hF₂3 hz'o
-  have hcardE₁ : Nat.card ↥E₁ = q * (q ^ 2 - 1) := card_of_hasSL2Model hsE₁'
-  have hcardE₂ : Nat.card ↥E₂ = q * (q ^ 2 - 1) := card_of_hasSL2Model hsE₂'
-  have hcardI₁ : Nat.card ↥I₁ = q * (q ^ 2 - 1) := card_of_hasSL2Model hsI₁
-  have hcardI₂ : Nat.card ↥I₂ = q * (q ^ 2 - 1) := card_of_hasSL2Model hsI₂
+  have hcardE₁ : Nat.card ↥E₁ = q * (q ^ 2 - 1) := Ivk93Adapt.card_eq_of_hasSL2Model hsE₁'
+  have hcardE₂ : Nat.card ↥E₂ = q * (q ^ 2 - 1) := Ivk93Adapt.card_eq_of_hasSL2Model hsE₂'
+  have hcardI₁ : Nat.card ↥I₁ = q * (q ^ 2 - 1) := Ivk93Adapt.card_eq_of_hasSL2Model hsI₁
+  have hcardI₂ : Nat.card ↥I₂ = q * (q ^ 2 - 1) := Ivk93Adapt.card_eq_of_hasSL2Model hsI₂
   have core : ∀ {L N : Subgroup K}, L ≤ E → N ≤ E → (∀ l ∈ L, ∀ n ∈ N, l * n = n * l) →
       (∀ k ∈ E, ∀ n ∈ N, k * n * k⁻¹ ∈ N) → Nat.card ↥L = q * (q ^ 2 - 1) →
       Nat.card ↥N = q * (q ^ 2 - 1) → (L = E₁ ∨ L = E₂) := by

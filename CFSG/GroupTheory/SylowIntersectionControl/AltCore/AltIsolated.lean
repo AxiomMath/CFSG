@@ -5,6 +5,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.AltNotIsolated
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCore
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
 import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCoverPerm
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,8 +65,8 @@ private theorem exists_centClosed_of_isStronglyPEmbedded {α : Type*} [Fintype �
     {M : Subgroup (alternatingGroup α)} (hM : IsStronglyPEmbedded 2 M) {u : Perm α}
     (hu : u ∈ alternatingGroup α) (hu2 : u ^ 2 = 1) :
     ∃ Q : Subgroup (Perm α), u ∈ Q ∧ CentClosed Q ∧ ¬ alternatingGroup α ≤ Q := by
-  obtain ⟨S, hS⟩ := (isPGroup_zpowers_of_pow_eq_one (p := 2)
-    (x := (⟨u, hu⟩ : alternatingGroup α)) (Subtype.ext hu2)).exists_le_sylow
+  obtain ⟨S, hS⟩ := (isPGroup_zpowers_four (p := 2)
+    (a := (⟨u, hu⟩ : alternatingGroup α)) (Subtype.ext hu2)).exists_le_sylow
   obtain ⟨g, hg⟩ := hM.exists_conj_ge (P := (S : Subgroup (alternatingGroup α)))
     ⟨le_top, S.isPGroup, by rw [relIndex_top_right]; exact S.not_dvd_index⟩
   have hM' := hM.conj g

@@ -32,7 +32,7 @@ theorem IsIsolatedIn.conj_mul_inv_mem_O {H : Subgroup G} {t : G} (ht : IsIsolate
     have hg' : Commute ((g : G) * t * (g : G)⁻¹) t := congrArg Subtype.val hg
     exact Subtype.ext (hiso g g.2 hg')
   obtain ⟨N, hNn, hNodd, hN⟩ := CFSG.ZStar.glauberman_zStar H τ hτ1 hτ2 hisolated
-  exact ⟨_, le_oddCore_of_normal hNn hNodd (hN ⟨h, hh⟩), rfl⟩
+  exact ⟨_, ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hNn hNodd (hN ⟨h, hh⟩), rfl⟩
 
 theorem IsIsolatedIn.exists_mem_C {H : Subgroup G} {t : G} (ht : IsIsolatedIn H t) {h : G}
     (hh : h ∈ H) : ∃ c ∈ H ⊓ C t, c⁻¹ * h ∈ O H := by
@@ -43,7 +43,7 @@ theorem IsIsolatedIn.exists_mem_C {H : Subgroup G} {t : G} (ht : IsIsolatedIn H 
     have h1 := ht.conj_mul_inv_mem_O (inv_mem hh)
     rw [inv_inv] at h1
     simpa only [mul_assoc] using h1
-  obtain ⟨o, ho, hfix⟩ := exists_fixed_mem_coset (card_O_odd H) htt (le_normalizer_O H ht.1) hk
+  obtain ⟨o, ho, hfix⟩ := exists_fixed_mem_coset (card_O_odd H) htt (G4c.le_normalizer_O H ht.1) hk
   refine ⟨h * o, mem_inf.2 ⟨mul_mem hh (map_subtype_le _ ho), ?_⟩, ?_⟩
   · rw [mem_centralizer_singleton_iff]
     calc h * o * t = t * (h * o) * t⁻¹ * t := by rw [hfix]

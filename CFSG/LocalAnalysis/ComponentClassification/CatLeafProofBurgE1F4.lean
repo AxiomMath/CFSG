@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1Field
 public import CFSG.RankThree.PartOne.KF4.F4Pointwise
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1ToralData
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -11,13 +12,6 @@ namespace CFSG.ComponentClassification.CatLeafProof
 
 open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem one_le_of_card_eq_pow {K : Type} [Field K] [Finite K] {p f : ℕ}
-    (hK : Nat.card K = p ^ f) : 1 ≤ f := by
-  rcases Nat.eq_zero_or_pos f with h0 | h0
-  · rw [h0, pow_zero] at hK
-    exact absurd hK (Finite.one_lt_card).ne'
-  · exact h0
 
 theorem burgOddCoreRow_F4
     {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

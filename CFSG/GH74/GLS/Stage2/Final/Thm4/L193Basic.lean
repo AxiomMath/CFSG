@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Final.Thm4.Defs18
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,25 +19,6 @@ open scoped commutatorElement
 section Conj
 
 variable {G : Type} [Group G]
-
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  rw [Subgroup.mem_map_equiv]
-  simp
-
-theorem centralizer_conj (z g : G) :
-    centralizer ({g⁻¹ * z * g} : Set G) = conjugate (centralizer ({z} : Set G)) g := by
-  ext x
-  rw [mem_conjugate_iff', Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x * g⁻¹ * z = g * (x * (g⁻¹ * z * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * z * g) * x) * g⁻¹ := by rw [h]
-      _ = z * (g * x * g⁻¹) := by group
-  · intro h
-    calc x * (g⁻¹ * z * g) = g⁻¹ * (g * x * g⁻¹ * z) * g := by group
-      _ = g⁻¹ * (z * (g * x * g⁻¹)) * g := by rw [h]
-      _ = (g⁻¹ * z * g) * x := by group
 
 end Conj
 
@@ -76,7 +58,7 @@ theorem Ab.t_mem_M (h : Ab G z t g p) : t ∈ Cen z := by
   rw [Subgroup.mem_centralizer_singleton_iff]; exact h.zt.symm
 
 theorem Ab.cen_t_eq (h : Ab G z t g p) : centralizer ({t} : Set G) = conjugate (Cen z) g := by
-  rw [← h.tg]; exact centralizer_conj z g
+  rw [← h.tg]; exact OddStandard.SmallF3.Omega.sec5b517_centralizer_conj z g
 
 theorem Ab.z_mem_N (h : Ab G z t g p) : z ∈ conjugate (Cen z) g := by
   rw [← h.cen_t_eq, Subgroup.mem_centralizer_singleton_iff]; exact h.zt
@@ -87,7 +69,7 @@ theorem Ab.N_ne (h : Ab G z t g p) : conjugate (Cen z) g ≠ Cen z := by
   have hgN : g ∈ normalizer ((Cen z : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff' (H := Cen z) (g := g), hN]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := Cen z) (g := g), hN]
   have hg : g ∈ Cen z := by
     have hle : Cen z ≤ normalizer ((Cen z : Subgroup G) : Set G) := Subgroup.le_normalizer
     by_cases heq : normalizer ((Cen z : Subgroup G) : Set G) = Cen z
@@ -113,9 +95,6 @@ section PGroupLemmas
 
 variable {G : Type} [Group G]
 
-theorem Op_norm (r : ℕ) (M : Subgroup G) {m : G} (hm : m ∈ M) {x : G} (hx : x ∈ Op r M) : m * x * m⁻¹ ∈ Op r M :=
-  Op_conj_mem r (fun _ hc _ hb => M.mul_mem (M.mul_mem hc hb) (M.inv_mem hc)) hm hx
-
 theorem exists_pow_order_p {p : ℕ} [hp : Fact p.Prime] {e : G} (hpe : ∃ k : ℕ, orderOf e = p ^ k)
     (he1 : e ≠ 1) : ∃ n : ℕ, (e ^ n) ^ p = 1 ∧ e ^ n ≠ 1 := by
   obtain ⟨k, hk⟩ := hpe
@@ -132,7 +111,7 @@ theorem exists_pow_order_p {p : ℕ} [hp : Fact p.Prime] {e : G} (hpe : ∃ k : 
 theorem inverted_of_no_fixed {p : ℕ} [hp : Fact p.Prime] [Finite G] {K : Subgroup G} {t : G} (hK : IsPGroup p K)
     (ht2 : t * t = 1) (hnorm : ∀ e ∈ K, t * e * t⁻¹ ∈ K)
     (hfix : ∀ e ∈ K, t * e * t⁻¹ = e → e ^ p = 1 → e = 1) : ∀ e ∈ K, t * e * t⁻¹ = e⁻¹ := by
-  refine inverted_of_fixed_point_free ht2 hnorm ?_
+  refine inverts_of_fixedPointFree ht2 hnorm ?_
   intro e he hte
   by_contra hne
   obtain ⟨k, hk⟩ := hK ⟨e, he⟩
@@ -143,12 +122,6 @@ theorem inverted_of_no_fixed {p : ℕ} [hp : Fact p.Prime] [Finite G] {K : Subgr
   obtain ⟨n, hn1, hn2⟩ := exists_pow_order_p hord hne
   have hfix' : t * e ^ n * t⁻¹ = e ^ n := by rw [← conj_pow, hte]
   exact hn2 (hfix (e ^ n) (K.pow_mem he n) hfix' hn1)
-
-theorem isCoatom_conjugate' {K : Subgroup G} (hK : IsCoatom K) (g : G) : IsCoatom (conjugate K g) := by
-  have e : conjugate K g = K.comap (MulAut.conj g).toMonoidHom := by
-    ext x; rw [mem_conjugate_iff']; simp
-  rw [e]
-  exact (Subgroup.isCoatom_comap (MulAut.conj g)).mpr hK
 
 theorem axb_helper {p : ℕ} [hp : Fact p.Prime] [Finite G] (hp2 : p ≠ 2) {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1)
     {D X : Subgroup G} (hD : IsPGroup p D) (hX : IsPGroup p X)
@@ -189,25 +162,14 @@ theorem axb_helper {p : ℕ} [hp : Fact p.Prime] [Finite G] (hp2 : p ≠ 2) {z :
   intro d hd
   exact (Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_zpowers z)) d hd).symm
 
-theorem isPGroup_conjugate {p : ℕ} {H : Subgroup G} (hH : IsPGroup p H) (g : G) : IsPGroup p (conjugate H g) :=
-  hH.of_equiv (Subgroup.equivMapOfInjective _ _ (MulAut.conj g⁻¹).injective)
-
-theorem card_conjugate (H : Subgroup G) (g : G) : Nat.card ↥(conjugate H g) = Nat.card ↥H :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective _ _ (MulAut.conj g⁻¹).injective).toEquiv).symm
-
-theorem conjugate_mono {H K : Subgroup G} (h : H ≤ K) (g : G) : conjugate H g ≤ conjugate K g := by
-  intro x hx
-  rw [mem_conjugate_iff'] at hx ⊢
-  exact h hx
-
 theorem op_conjugate_le [Finite G] (r : ℕ) (M : Subgroup G) (g : G) :
     conjugate (Op r M) g ≤ Op r (conjugate M g) := by
-  refine le_Op_of_normalized r (conjugate_mono (Subgroup.map_subtype_le _) g) (fun b hb w hw => ?_)
-    (isPGroup_conjugate (isPGroup_Op r M) g)
-  rw [mem_conjugate_iff'] at hb hw ⊢
+  refine le_Op_of_normalized r (C3.Layer1.Back.conjugate_le_conjugate' (Subgroup.map_subtype_le _) g) (fun b hb w hw => ?_)
+    (C3.Layer1.Back.isPGroup_conjugate' (isPGroup_Op r M) g)
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb hw ⊢
   have e : g * (b * w * b⁻¹) * g⁻¹ = (g * b * g⁻¹) * (g * w * g⁻¹) * (g * b * g⁻¹)⁻¹ := by group
   rw [e]
-  exact Op_norm r M hb hw
+  exact Op_normalized r M hb hw
 
 theorem isElementaryAbelian_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) : IsElementaryAbelian p ↥(zpowers x) := by
   have hc : IsMulCommutative ↥(zpowers x) := inferInstance

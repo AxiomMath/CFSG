@@ -44,7 +44,7 @@ private theorem perfectInLayer_of_mulEquiv_commutator {S : Type*} [Group S] {β 
     (Subgroup.equivMapOfInjective (commutator ↥(fixSubgroup β)) e.toMonoidHom e.injective).trans
       (MulEquiv.subgroupCongr hmap)
   have hqH : CFSG.IsQuasisimple ↥(commutator H) :=
-    isQuasisimple_of_isSimpleGroup hs (exists_not_comm_of_simple_perfect hs hp)
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs (exists_not_comm_of_simple_perfect hs hp)
   have hN : ((commutator ↥(fixSubgroup β)).map (fixSubgroup β).subtype).subgroupOf
       (fixSubgroup β) = commutator ↥(fixSubgroup β) :=
     Subgroup.comap_map_eq_self_of_injective (fixSubgroup β).subtype_injective _
@@ -85,3 +85,31 @@ theorem perfectInLayer_fieldAut_sp (hr : 2 ≤ r) {p : ℕ} (hp : p.Prime) (hp2 
     exact perfectInLayer_of_mulEquiv_simple e hs hperf
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.Gen
+open CFSG.Open
+
+public theorem center_statedProj_sp_eq_bot {r : ℕ} {K : Type} [Field K] [Finite K] (hr : 2 ≤ r)
+    (hne : ¬(r = 2 ∧ Nat.card K = 2)) : Subgroup.center (StatedProj (StatedSp r K)) = ⊥ := by
+  obtain ⟨hs, hperf⟩ := CFSG.RankThree.PartOne.KCSpComm.simple_perfect_statedProj (k := K) hr hne
+  have := hs
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (StatedProj (StatedSp r K)))
+    with h | h
+  · exact h
+  · exfalso
+    have hc : commutator (StatedProj (StatedSp r K)) = ⊥ := by
+      rw [commutator, Subgroup.commutator_eq_bot_iff_le_centralizer]
+      intro g _
+      rw [Subgroup.mem_centralizer_iff]
+      intro k _
+      exact (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top g) k)
+    have htop := hperf.commutator_eq_top
+    rw [hc] at htop
+    obtain ⟨a, b, hab⟩ := exists_pair_ne (StatedProj (StatedSp r K))
+    have ha : a ∈ (⊥ : Subgroup _) := htop ▸ Subgroup.mem_top a
+    have hb : b ∈ (⊥ : Subgroup _) := htop ▸ Subgroup.mem_top b
+    exact hab ((Subgroup.mem_bot.1 ha).trans (Subgroup.mem_bot.1 hb).symm)
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.Gen

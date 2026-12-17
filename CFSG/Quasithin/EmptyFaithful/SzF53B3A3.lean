@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3A2
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -14,25 +16,6 @@ open CFSG.Quasithin.CosetGeom CFSG.LieType.BorelTits
 namespace F53B3
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem vtype_nbr_of_true {α β : Geo H M} (h : β ∈ nbrs α) (hα : vtype α = true) :
-    vtype β = false := by
-  have := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj α β from h)
-  cases hβ : vtype β
-  · rfl
-  · exact absurd (hα.trans hβ.symm) this
-
-omit [Finite G] in
-theorem exists_gen_of_card_two {K : Subgroup G} (h : Nat.card K = 2) :
-    ∃ z ∈ K, z ≠ 1 ∧ ∀ w ∈ K, w = 1 ∨ w = z := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥K)).mp h
-  refine ⟨(y : G), y.2, fun h1 => hy (Subtype.ext h1), fun w hw => ?_⟩
-  by_cases hw1 : w = 1
-  · exact Or.inl hw1
-  · refine Or.inr ?_
-    have : (⟨w, hw⟩ : ↥K) = y := huniq _ (fun h1 => hw1 (congrArg Subtype.val h1))
-    exact congrArg Subtype.val this
 
 theorem Zv_eq_omegaOneCenter_true (hB : B3Base H M S) {α β : Geo H M} (hα : vtype α = true)
     (hβ : β ∈ nbrs α) : Zv β = quasithinOmegaOneCenter (stab α ⊓ stab β) := by
@@ -72,23 +55,6 @@ theorem Zv_ne_of_ne (hB : B3Base H M S) {α β δ : Geo H M} (hα : vtype α = t
     rw [stab_eq_sup_inf hA hα hβδ hβ hδ]
     exact sup_le (inf_le_right.trans hnβ) (inf_le_right.trans hnδ)
   exact Zv_ne_bot hA β (eq_bot_of_normalizes_both hA hαβ hU hnα hnβ)
-
-omit [Finite G] in
-theorem card_sup_of_commute_disjoint {A B : Subgroup G}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hdisj : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hcomm' : ∀ (m : ↥A) (n : ↥B), Commute (A.subtype m) (B.subtype n) :=
-    fun m n => hcomm m.1 m.2 n.1 n.2
-  let φ := MonoidHom.noncommCoprod A.subtype B.subtype hcomm'
-  have hinj : Function.Injective φ := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype]
-    exact disjoint_iff.2 hdisj
-  have hrange : φ.range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 omit [Finite G] in
 theorem mul_eq_of_perm {a b c a' b' c' : G} (hab : a * b = b * a) (hac : a * c = c * a)
@@ -135,10 +101,6 @@ theorem ne_of_gen_ne {K L : Subgroup G} {a b : G} (hb : b ∈ L) (ha : a ∈ K)
     · exact one_mem _
     · rw [← h]
       exact ha
-
-omit [Finite G] in
-theorem mul_comm_of_elemAbelian {K : Subgroup G} (h : IsElemAbelian 2 K) {x y : G} (hx : x ∈ K)
-    (hy : y ∈ K) : x * y = y * x := CFSG.Open.IsElemAbelian.comm h hx hy
 
 theorem card_zv_true (hB : B3Base H M S) {α : Geo H M} (hα : vtype α = true) :
     Nat.card (Zv α) = 4 := by
@@ -190,8 +152,8 @@ theorem card_zv_true (hB : B3Base H M S) {α : Geo H M} (hα : vtype α = true) 
       mul_left_cancel (mul_right_cancel h)
     have e : g * (a * b * c) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) * (g * c * g⁻¹) := by group
     rw [e]
-    exact mul_eq_of_perm (mul_comm_of_elemAbelian hZα haα hbα) (mul_comm_of_elemAbelian hZα haα hcα)
-      (mul_comm_of_elemAbelian hZα hbα hcα) (hcj β hβn a haZ ha1) (hcj δ hδn b hbZ hb1)
+    exact mul_eq_of_perm (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZα haα hbα) (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZα haα hcα)
+      (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZα hbα hcα) (hcj β hβn a haZ ha1) (hcj δ hδn b hbZ hb1)
       (hcj ε hεn c hcZ hc1) (fun h => hab' (cinj _ _ h)) (fun h => hac' (cinj _ _ h))
       (fun h => hbc' (cinj _ _ h))
   have hPZ : a * b * c ∈ Zv α := (Zv α).mul_mem ((Zv α).mul_mem haα hbα) hcα
@@ -212,7 +174,7 @@ theorem card_zv_true (hB : B3Base H M S) {α : Geo H M} (hα : vtype α = true) 
   have hcab : c = a * b := by
     have h1 : c = (a * b)⁻¹ := eq_inv_of_mul_eq_one_right hP1
     rw [h1, mul_inv_rev, inv_eq_of_mul_eq_one_right ha2, inv_eq_of_mul_eq_one_right hb2]
-    exact (mul_comm_of_elemAbelian hZα haα hbα).symm
+    exact (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZα haα hbα).symm
   have hsup : Zv α = Zv β ⊔ Zv δ := by
     apply le_antisymm
     · rw [Zv_eq_Vn hB hα]
@@ -235,9 +197,9 @@ theorem card_zv_true (hB : B3Base H M S) {α : Geo H M} (hα : vtype α = true) 
     by_contra hx1
     exact hab' (((hau x hx.1).resolve_left hx1).symm.trans ((hbu x hx.2).resolve_left hx1))
   have hcomm : ∀ x ∈ Zv β, ∀ y ∈ Zv δ, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_elemAbelian hZα (zv_le_zv_of_adj hB hβf (hadj β hβn) hx)
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hZα (zv_le_zv_of_adj hB hβf (hadj β hβn) hx)
       (zv_le_zv_of_adj hB hδf (hadj δ hδn) hy)
-  rw [hsup, card_sup_of_commute_disjoint hcomm hdisj, hB.card_two β hβf, hB.card_two δ hδf]
+  rw [hsup, card_sup_eq_mul hcomm hdisj, hB.card_two β hβf, hB.card_two δ hδf]
 
 end F53B3
 

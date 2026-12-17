@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoBasic
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmQuot
 public import CFSG.LocalAnalysis.GL83PartI.I_6_10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -20,7 +25,7 @@ theorem not_isCyclic_of_two_le_pRank (hp : p.Prime) {Q : Subgroup Z} (h2 : 2 ≤
   have hEcyc : IsCyclic ↥E :=
     isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hEQ).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hEQ).surjective
-  exact not_isCyclic_of_elemAbelian hp hE (by rw [hEc]) hEcyc
+  exact UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hE (by rw [hEc]) hEcyc
 
 omit [Finite Z] in
 theorem normal_sSup_components :
@@ -30,7 +35,7 @@ theorem normal_sSup_components :
       (sSup {M : Subgroup Z | IsComponentOf M ⊤}).comap (MulAut.conj g).toMonoidHom := by
     refine sSup_le fun M hM => ?_
     rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (isComponentOf_map_conj hM g)
+    exact le_sSup (RankThreeUC.S15.isComponentOf_conj_aux hM g)
   exact hle hn
 
 theorem two_le_pRank_inf_of_center (hp : p.Prime) (hp2 : p ≠ 2) (Q : Sylow p Z) {K : Subgroup Z}
@@ -43,7 +48,7 @@ theorem two_le_pRank_inf_of_center (hp : p.Prime) (hp2 : p ≠ 2) (Q : Sylow p Z
   have hnc : ¬ IsCyclic ↥(P : Subgroup ↥K) := fun hc => hnonab (by
     have := hc
     infer_instance)
-  have h2 := two_le_pRank_of_isPGroup_not_isCyclic hp hp2 P.isPGroup hnc
+  have h2 := Fact2314.two_le_pRank_of_not_isCyclic hp hp2 P.isPGroup hnc
   rw [← hP, pRank_map_subtype hp.one_lt]
   exact h2
 
@@ -75,9 +80,9 @@ theorem dvd_card_center_of_pCore_ne_bot (hp : p.Prime) (hp2 : p ≠ 2)
     (hL : IsComponentOf L ⊤) (huniq : ∀ K : Subgroup Z, IsComponentOf K ⊤ → K = L)
     (hne : CFSG.pCore p Z ≠ ⊥) : p ∣ Nat.card (Subgroup.center ↥L) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hLn : L.Normal := normal_of_unique_component hL huniq
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL huniq
   have : (CFSG.pCore p Z).Normal := CFSG.pCore_normal
-  have hlayer : CFSG.layer Z = L := layer_eq_of_unique_component hL huniq
+  have hlayer : CFSG.layer Z = L := RankThreeTheoremC.Generic41Spor.nf5_layer_comp_eq hL huniq
   have hwO : w ∈ CFSG.pCore p Z := w_mem_of_normal hp hp2 hZ Q hZc hwQ hwo hwc hne
   obtain ⟨y, hyQL, hyo, hyc⟩ := exists_mem_inf_sylow_component hp hp2 hZ Q hL
   have hLbot : L ≠ ⊥ := by
@@ -115,7 +120,7 @@ theorem caseII (hRank1 : KDI278Rank1) (hp : p.Prime) (hp5 : 5 ≤ p)
     by_contra hKL
     have := two_le_pRank_of_two_components hp hp2 hZ Q hL hK (Ne.symm hKL)
     omega
-  have hLn : L.Normal := normal_of_unique_component hL huniq
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL huniq
   have hNL : sSup {M : Subgroup Z | IsComponentOf M ⊤} = L :=
     le_antisymm (sSup_le fun M hM => (huniq M hM).le) (le_sSup hL)
   have hIL : Open.pRank p ((Q : Subgroup Z) ⊓ L) ≤ 1 := by
@@ -132,7 +137,7 @@ theorem caseII (hRank1 : KDI278Rank1) (hp : p.Prime) (hp5 : 5 ≤ p)
       ((CFSG.isComponent_iff_open L).mpr hL)
   have hCL : centralizer (L : Set Z) = ⊥ :=
     centralizer_eq_bot_of_unique_component hL huniq hcenL hZ hOp
-  have hsimple := isSimpleGroup_of_center_eq_bot hL hcenL
+  have hsimple := RankThreeTheoremC.isSimpleGroup_of_isComponentOf_of_center_eq_bot hL hcenL
   have hcatL : IsCatalogGroup ↥L := hcat.simple_subgroup L hsimple.1 hsimple.2
   have hsubL : L.IsSubnormal := CFSG.Open.IsSubnormal.top_iff.1 hL.2.1
   obtain ⟨P, hP⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Q hsubL
@@ -197,7 +202,7 @@ theorem caseI (hp : p.Prime) (hp5 : 5 ≤ p) (hZ : primeComplementCore (G := Z) 
       have := CFSG.WholeGroup.pCore_le_centralizer_layer (G := Z) p hwO
       rwa [layer_eq_sSup_components] at this
     intro n hn
-    exact hwN (P64Free.mem_normalizer_zpowers_of_commute
+    exact hwN (UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       ((Subgroup.mem_centralizer_iff.mp hcent) n hn))
   have hcore : CFSG.pPrimeCore p Z = ⊥ := hZ
   have hcen : ∀ M : Subgroup Z, IsComponentOf M ⊤ → Subgroup.center ↥M = ⊥ := fun M hM =>
@@ -223,7 +228,7 @@ theorem caseI (hp : p.Prime) (hp5 : 5 ≤ p) (hZ : primeComplementCore (G := Z) 
     exact hw1 (congrArg Subtype.val hcenw)
   have hNL : sSup {M : Subgroup Z | IsComponentOf M ⊤} = L :=
     le_antisymm (sSup_le fun M hM => (huniq M hM).le) (le_sSup hL)
-  refine ⟨L, hL, normal_of_unique_component hL huniq, huniq, hcen L hL,
+  refine ⟨L, hL, RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL huniq, huniq, hcen L hL,
     centralizer_eq_bot_of_unique_component hL huniq (hcen L hL) hZ hOp, ?_, ?_⟩
   · rw [hNL] at hNY
     exact hNY
@@ -252,7 +257,7 @@ theorem dispatch (hAlt : KDI278Alt) (hChevP : KDI278ChevP) (hL2 : KDI278L2p2) (h
       W = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
-  have hsimple := isSimpleGroup_of_center_eq_bot hK hcenK
+  have hsimple := RankThreeTheoremC.isSimpleGroup_of_isComponentOf_of_center_eq_bot hK hcenK
   have hcatK : IsCatalogGroup ↥K := hcat.simple_subgroup K hsimple.1 hsimple.2
   have hK2' : Open.pRank p (K : Subgroup Z) = 2 :=
     le_antisymm ((SU1.pRank_mono hp.one_lt le_top).trans hrk)
@@ -290,7 +295,7 @@ theorem dispatch (hAlt : KDI278Alt) (hChevP : KDI278ChevP) (hL2 : KDI278L2p2) (h
           have hrkS : 2 ≤ Open.pRank r (S.map K.subtype) := by
             rw [pRank_map_subtype hp.one_lt]
             exact hS2
-          exact normalizer_subgroupOf_le S (fun x hx => hΓ2 _ hSZ hrkS hx.1))
+          exact am_normalizer_le S (fun x hx => hΓ2 _ hSZ hrkS hx.1))
         apply hKY
         intro k hk
         have : (⟨k, hk⟩ : ↥K) ∈ Y.subgroupOf K := by

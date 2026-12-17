@@ -44,7 +44,7 @@ theorem kLetC : ∀ k < 46, canonK 693 10 (mask 10) (693 * 10) (letK U.LT k) = t
 theorem natK_spec : ∀ w : List ℤ, (∀ c ∈ w, c.natAbs - 1 < 46) →
     w.foldr (fun c acc => compA 693 (CFSG.EvenSmallLie.UnitarySix.letterArrs[c.natAbs - 1]!) acc)
       (idA 693) = unpack 693 10 (natK w) ∧ canonK 693 10 (mask 10) (693 * 10) (natK w) = true
-  | [], _ => ⟨hidA, hid⟩
+  | [], _ => ⟨CFSG.KC.U6Sec3.idA_eq_pidn, CFSG.KC.U6Sec3.canon_pidn⟩
   | c :: w, hw => by
     obtain ⟨ih, ihc⟩ := natK_spec w fun d hd => hw d (List.mem_cons_of_mem _ hd)
     have hc := hw c List.mem_cons_self

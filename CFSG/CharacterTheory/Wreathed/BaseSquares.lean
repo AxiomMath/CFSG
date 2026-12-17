@@ -79,7 +79,7 @@ variable {G : Type u} [Group G]
 theorem modelBase_frattini_eq_squares (n : ℕ) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) :
     frattini (modelBase S e) = squareSubgroup (modelBase S e) := by
-  rw [← frattini_map_mulEquiv (modelBaseEquiv S e), base_frattini_eq_squares,
+  rw [← RankThree.PartOne.Torsion37.frattini_map_mulEquiv (modelBaseEquiv S e), base_frattini_eq_squares,
     squareSubgroup_map_mulEquiv]
 
 @[expose] def modelBaseFrattiniSquareQuotientEquiv (n : ℕ) (S : Sylow 2 G)

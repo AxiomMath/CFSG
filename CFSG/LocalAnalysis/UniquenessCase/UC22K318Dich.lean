@@ -72,7 +72,7 @@ theorem isIrreducibleOn_comp {q : ℕ} [Fact q.Prime] {σ : Type} [Fintype σ] [
   have hW' : ∀ g, ∀ w ∈ W.comap c.toLinearMap,
       (φ g : Matrix (Fin 4) (Fin 4) (ZMod q)) *ᵥ w ∈ W.comap c.toLinearMap := by
     intro g w hw
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe] at hw ⊢
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hw ⊢
     rw [← hτc]
     exact hW _ ⟨g, rfl⟩ _ hw
   rcases hirr _ hW' with h | h
@@ -80,7 +80,7 @@ theorem isIrreducibleOn_comp {q : ℕ} [Fact q.Prime] {σ : Type} [Fintype σ] [
     rw [eq_bot_iff]
     intro w hw
     have h1 : c.symm w ∈ W.comap c.toLinearMap := by
-      rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       exact hw
     rw [h, Submodule.mem_bot] at h1
     rw [Submodule.mem_bot, ← c.apply_symm_apply w, h1, map_zero]
@@ -88,7 +88,7 @@ theorem isIrreducibleOn_comp {q : ℕ} [Fact q.Prime] {σ : Type} [Fintype σ] [
     rw [eq_top_iff]
     intro w _
     have h1 : c.symm w ∈ W.comap c.toLinearMap := h ▸ Submodule.mem_top
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h1
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h1
     exact h1
 
 omit [Finite L] in

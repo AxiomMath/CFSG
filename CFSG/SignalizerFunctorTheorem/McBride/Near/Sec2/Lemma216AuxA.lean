@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.Helpers
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma216AuxCoord
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma216AuxLocal
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.PermutationAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +26,7 @@ variable {Γ : Type*} [Group Γ] {p : ℕ} {A G S : Subgroup Γ}
 theorem le_normalizer_sectionCentralizer {B X Y : Subgroup Γ}
     (hX : B ≤ Subgroup.normalizer (X : Set Γ)) (hY : B ≤ Subgroup.normalizer (Y : Set Γ)) :
     B ≤ Subgroup.normalizer ((sectionCentralizer X Y : Subgroup Γ) : Set Γ) := by
-  refine le_normalizer_of_conj_mem fun b hb x hx => ?_
+  refine le_normalizer_of_forall_conj fun b hb x hx => ?_
   obtain ⟨hxX, hxY, hxc⟩ := hx
   refine ⟨mul_mem (mul_mem (hX hb) hxX) (inv_mem (hX hb)),
     mul_mem (mul_mem (hY hb) hxY) (inv_mem (hY hb)), fun y hy => ?_⟩
@@ -176,7 +181,7 @@ theorem exists_orbit
     rw [hdv]
     exact hvc c hc
   have hwd : ⁅w, d⁆ ∈ s1 G S := hwc d (Subgroup.mem_sup_left hd2)
-  have hwN : w ∈ Subgroup.normalizer (kOf G : Set Γ) := Nonsolv.le_normalizer_kOf G hwG
+  have hwN : w ∈ Subgroup.normalizer (kOf G : Set Γ) := Thm41Aux.le_normalizer_kOf G hwG
   have ha : ∀ J'' ∈ lcal (kOf G), J''.map (MulAut.conj w).toMonoidHom ∈ lcal (kOf G) :=
     fun J'' hJ'' => map_conj_mem_lcal hJ'' hwN
   have hJ' : J.map (MulAut.conj w).toMonoidHom ∈ lcal (kOf G) := ha J hJ
@@ -220,19 +225,19 @@ theorem W_le_khat
     exact hK.admits_fProd
   have hd2c : d2 A G S ≤ Subgroup.centralizer (A : Set Γ) :=
     d2_le_d0.trans (H.d0_eq.le.trans inf_le_right)
-  have hAd2 : A ≤ Subgroup.normalizer (d2 A G S : Set Γ) := le_normalizer_of_le_centralizer hd2c
+  have hAd2 : A ≤ Subgroup.normalizer (d2 A G S : Set Γ) := section13_le_normalizer_of_le_centralizer hd2c
   have hAY : A ≤ Subgroup.normalizer ((d2 A G S ⊔ s1 G S : Subgroup Γ) : Set Γ) :=
-    fun a ha => mem_normalizer_sup (hAd2 ha) (hS1 ha)
+    fun a ha => i183_mem_normalizer_sup (hAd2 ha) (hS1 ha)
   have hAW : A ≤ Subgroup.normalizer
       ((G ⊓ sectionCentralizer (s1 G S) (d2 A G S ⊔ s1 G S) : Subgroup Γ) : Set Γ) :=
-    fun a ha => mem_normalizer_inf (H.near.admits ha)
+    fun a ha => i183_mem_normalizer_inf (H.near.admits ha)
       (le_normalizer_sectionCentralizer hS1 hAY ha)
   have hcop : Nat.Coprime p
       (Nat.card ↥(G ⊓ sectionCentralizer (s1 G S) (d2 A G S ⊔ s1 G S))) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       H.near.nearPSolvable.1
   have hA : IsPGroup p A :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A H.near.elemAbelian
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A H.near.elemAbelian
   intro w hw
   refine mem_khat_of_forall_normalizer H.sol_eq (Subgroup.mem_inf.mp hw).1 fun J hJ => ?_
   rw [← H.lcal_kOf] at hJ
@@ -250,18 +255,18 @@ theorem W_le_khat
     obtain ⟨c, hc, hcw⟩ := H.exists_orbit hw' hJ₁
     refine ⟨c * (a * b), mul_mem hc (mul_mem ha hb), ?_⟩
     calc (J.map (MulAut.conj b).toMonoidHom).map (MulAut.conj (w' * a)).toMonoidHom
-        = J.map (MulAut.conj (w' * a * b)).toMonoidHom := map_conj_map_conj J b _
+        = J.map (MulAut.conj (w' * a * b)).toMonoidHom := Subgroup.map_conj_map_conj J b _
       _ = J.map (MulAut.conj (w' * (a * b))).toMonoidHom := by rw [mul_assoc]
       _ = (J.map (MulAut.conj (a * b)).toMonoidHom).map (MulAut.conj w').toMonoidHom :=
-        (map_conj_map_conj J (a * b) w').symm
+        (Subgroup.map_conj_map_conj J (a * b) w').symm
       _ = (J.map (MulAut.conj (a * b)).toMonoidHom).map (MulAut.conj c).toMonoidHom := hcw
-      _ = J.map (MulAut.conj (c * (a * b))).toMonoidHom := map_conj_map_conj J (a * b) c
+      _ = J.map (MulAut.conj (c * (a * b))).toMonoidHom := Subgroup.map_conj_map_conj J (a * b) c
   have htrans : ∀ X ∈ Ω, ∀ Y ∈ Ω, ∃ a ∈ A, Y = X.map (MulAut.conj a).toMonoidHom := by
     rintro X ⟨b, hb, rfl⟩ Y ⟨c, hc, rfl⟩
     refine ⟨c * b⁻¹, mul_mem hc (inv_mem hb), ?_⟩
-    rw [map_conj_map_conj, inv_mul_cancel_right]
+    rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]
   exact normalizes_of_isPGroup_transitive_conj H.near.prime hA hcop hAW hΩ htrans w hw J
-    ⟨1, one_mem A, (map_conj_one J).symm⟩
+    ⟨1, one_mem A, (map_conj_one' J).symm⟩
 
 end Hyp
 

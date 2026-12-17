@@ -130,8 +130,6 @@ theorem evalL_mem {H : Subgroup Γ} {E : List Γ} (hE : ∀ x ∈ E, x ∈ H) (w
     rw [this]
     exact H.mul_mem h1 ih
 
-theorem tab_length (g : Γ) : (tab n g).length = n := by simp [tab]
-
 theorem tab_getD_act (g : Γ) (p : ℕ) : (tab n g).getD p 0 = act n g p := rfl
 
 theorem tab_ext {x : List ℕ} {g : Γ} (hx : x.length = n) (h : ∀ p < n, x.getD p 0 = act n g p) :
@@ -161,16 +159,6 @@ theorem tabW_eq {E : List Γ} {U : List (List ℕ)} (hU : U = E.map (tab n)) (w 
   refine tab_ext (by simp [tabW]) fun p hp => ?_
   rw [← imgW_eq hU w hw p hp]
   simp [tabW, List.getD_eq_getElem?_getD, hp]
-
-theorem tab_one_eq : tab n (1 : Γ) = List.range n :=
-  (tab_ext (n := n) (by simp) fun p hp => by
-    rw [act_one hp, List.getD_eq_getElem _ _ (by simpa using hp)]; simp).symm
-
-theorem eq_of_tab [FaithfulSMul Γ (Fin n)] {x y : Γ} (h : tab n x = tab n y) : x = y := by
-  apply eq_of_smul_eq_smul (α := Fin n)
-  intro i
-  apply Fin.ext
-  rw [← act_eq, ← act_eq, ← tab_getD_act, ← tab_getD_act, h]
 
 theorem inv_of_invOK {g : Γ} {y : List ℕ} (h : invOK n (tab n g) y = true) : y = tab n g⁻¹ := by
   simp only [invOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq,

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBExcTriSplit
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -36,12 +37,12 @@ theorem chevTwoPClosureOddTrialityD4Split_of_three (hThree : ChevTwoPClosureOddT
         rcases hF with h | h
         · exact absurd h hp3
         · exact h
-      have hp5 := five_le_of_prime_ne hp hp2 hp3
+      have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       have hn := q.exponent_pos
       have hqcard : q.card = 2 ^ q.exponent := by rw [PrimePower.card_def, hq2]
       have hCEM0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).trialityD4 q hv hq2
       have hCEM : ChevalleyExceptionalModel L .trialityD4 2 q.exponent :=
-        CFSG.RankThree.PartOne.chevalleyExceptionalModel_congr e.symm hCEM0
+        SectionRank.QTK.chevalley_mulEquiv e.symm hCEM0
       obtain ⟨K, hKf, hKfin, σ, hKcard, hσ, ⟨eL⟩⟩ :=
         exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hn hCEM.2
       have hK : Nat.card K = (2 ^ q.exponent) ^ 3 := hKcard

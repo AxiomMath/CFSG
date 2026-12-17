@@ -29,6 +29,6 @@ theorem closing_abstract_cert
     (hGH1 : GHLemma53_1)
     (hOut : OutU43TwoGroup) {X : Type} [Group X] [Finite X]
     (hKX : CFSG.SectionRank.IsKGroupCat X) (d : ThreeLocalData X) : False :=
-  closing_abstract hGH1 hOut card_M10 hKX d
+  closing_core hGH1 hOut card_M10 hKX d
 
 end CFSG.EvenSporadicStandard.RuStd.S2

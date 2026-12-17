@@ -59,10 +59,10 @@ theorem subset_mul_of_abelian {p : ℕ} (hp : p.Prime) {A B Y : Subgroup Γ} (hA
     hab x (wSub_le A B Y hx) z (cenIn_le_left _ _ hz)
   constructor
   · intro y hy
-    obtain ⟨w, hw, z, hz, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp (hle hy)
+    obtain ⟨w, hw, z, hz, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp (hle hy)
     exact ⟨w, hw, z, hz, rfl⟩
   · intro y hy
-    obtain ⟨w, hw, z, hz, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp (hle hy)
+    obtain ⟨w, hw, z, hz, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hcomm).mp (hle hy)
     exact ⟨z, hz, w, hw, (hcomm w hw z hz).eq.symm⟩
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma27

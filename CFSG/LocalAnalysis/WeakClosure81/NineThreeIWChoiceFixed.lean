@@ -11,20 +11,6 @@ open scoped Pointwise commutatorElement IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-theorem nine3_mem_zpowers_involution {u : G} (hu2 : u * u = 1) {s : G}
-    (hs : s ∈ Subgroup.zpowers u) : s = 1 ∨ s = u := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hs
-  have hkmod : u ^ k = u ^ (k % 2) :=
-    zpow_eq_zpow_emod' k (by simpa [pow_two] using hu2)
-  rcases Int.emod_two_eq_zero_or_one k with hk0 | hk1
-  · left
-    rw [← hk, hkmod, hk0]
-    simp
-  · right
-    rw [← hk, hkmod, hk1]
-    norm_num
-
 theorem nine3_eq_sup_inf_zpowers (hc : Nine3Choice V T A K S X p g x)
     {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K)) {u : G}
     (huU : u ∈ U) (huR : u ∉ pCoreOf 2 K) :
@@ -113,7 +99,7 @@ theorem nine3_exists_inverted_P (hc : Nine3Choice V T A K S X p g x)
     · rw [hcardRX, hcardRP, Nat.card_zpowers, hyord, hXcard]
   have hac : a⁻¹ * c * a = c⁻¹ := by
     have ha2 : a * a = 1 := by
-      have h := (isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
+      have h := (nineTwoA_isElemAbelian_of_mem_omegaSet hc.core.hyp7.1
         hc.core.A_mem_nineOmegaIn.1).2 a ha
       simpa [pow_two] using h
     have hb2 : (x⁻¹ * a * x) * (x⁻¹ * a * x) = 1 := by

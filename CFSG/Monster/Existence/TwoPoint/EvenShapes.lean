@@ -6,6 +6,9 @@ public import CFSG.Monster.Existence.TwoPointConj
 public import CFSG.Monster.Existence.TwoPoint.LeechPlug
 public import CFSG.Monster.Existence.TwoPoint.CoPairMcL
 public import CFSG.Monster.Existence.TwoPoint.Classes
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Monster.Existence.Census.TwoClasses
 
 public section
 
@@ -20,14 +23,11 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem isConj_conj_conj {u v : G} (g : G) (h : IsConj u v) : IsConj u (g * v * g⁻¹) :=
-  h.trans (isConj_iff.2 ⟨g, rfl⟩)
-
 theorem tableVIISet_conj {a z₀ x y : G} (g : G) {K : TableVIIClass}
     (h : y ∈ tableVIISet a z₀ x K) : g * y * g⁻¹ ∈ tableVIISet a z₀ (g * x * g⁻¹) K := by
   have e : g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
   have ho : orderOf (g * (x * y) * g⁻¹) = orderOf (x * y) :=
-    (orderOf_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩)).symm
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_iff.2 ⟨g, rfl⟩)).symm
   have hp : ∀ n : ℕ, (g * (x * y) * g⁻¹) ^ n = g * (x * y) ^ n * g⁻¹ := fun n => by
     rw [conj_pow]
   cases K with
@@ -80,22 +80,6 @@ section MGriess
 open CFSG.Monster CFSG.Monster.Griess CFSG.Monster.B CFSG.Monster.B.Short CFSG.Monster.Code
   CFSG.Monster.Spin CFSG.Monster.SpinLattice CFSG.Monster.Visible CFSG.Monster.Generated
 
-theorem isConj_tGriess_of_trace
-    {g : MGriess} (hg : orderOf g = 2)
-    (htr : LinearMap.trace ℚ SpaceB ((g : SpaceB ≃ₗ[ℚ] SpaceB) : SpaceB →ₗ[ℚ] SpaceB) = 4372) :
-    IsConj tGriess g := by
-  rcases (involution_classes_MGriess_of_Gmat Census.generated_group_two_involution_classes).1 g hg
-    with h | h
-  · have := trace_eq_of_isConj_MGriess h
-    rw [trace_xGriess, htr] at this
-    norm_num at this
-  · exact h
-
-theorem orderOf_eq_two_of_mul_self {G : Type} [Group G] {g : G} (h1 : g ≠ 1) (h2 : g * g = 1) :
-    orderOf g = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [sq, h2]) h1
-
 theorem uGriess_mem_twoANbr :
     uGriess ∈ twoANbr tGriess tGriess := by
   have hu1 : uGriess ≠ 1 := uGriess_ne_one
@@ -106,9 +90,9 @@ theorem uGriess_mem_twoANbr :
           group
       _ = tGriess * (tGriess * uGriess) * uGriess := by rw [tGriess_mul_uGriess]
       _ = 1 := by rw [← mul_assoc, tGriess_mul_self, one_mul, uGriess_mul_self]
-  refine ⟨isConj_tGriess_of_trace (orderOf_eq_two_of_mul_self hu1 uGriess_mul_self)
+  refine ⟨isConj_tGriess_of_trace (orderOf_eq_two_of_involution hu1 uGriess_mul_self)
     (trace_of_mem_FE (right_mem_kleinSubgroup) hu1), ?_⟩
-  refine isConj_tGriess_of_trace (orderOf_eq_two_of_mul_self htu1 htu2)
+  refine isConj_tGriess_of_trace (orderOf_eq_two_of_involution htu1 htu2)
     (trace_of_mem_FE ?_ htu1)
   rw [mem_FE]
   exact Or.inr (Or.inr (Or.inr rfl))
@@ -128,7 +112,7 @@ theorem tGriess_mul_xGriess_mem_twoBNbr :
       _ = 1 := by
         rw [← mul_assoc, tGriess_mul_self, one_mul, mul_self_of_isConj orderOf_xGriess
           (IsConj.refl _)]
-  refine ⟨isConj_tGriess_of_trace (orderOf_eq_two_of_mul_self h1 h2) ?_, ?_⟩
+  refine ⟨isConj_tGriess_of_trace (orderOf_eq_two_of_involution h1 h2) ?_, ?_⟩
   · rw [htx]
     exact trace_x_mul_of_mem_FE left_mem_kleinSubgroup tGriess_ne_one
   · rw [← mul_assoc, tGriess_mul_self, one_mul]

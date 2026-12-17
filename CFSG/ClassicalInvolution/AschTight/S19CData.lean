@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S19BFus
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_dData_K_of (hd : Sec19DataT p f K z S W L t V) {r : G}
   have ht := hd.tight
   have hI := isUniqueInvolution_of_tight ht.toTightBranch
   obtain ⟨-, -, -, hcyc, -⟩ := S19B.inf_mem_USet hd
-  obtain ⟨u, hu⟩ := S19B.exists_zpowers_eq_of_isCyclic hcyc
+  obtain ⟨u, hu⟩ := exists_zpowers_eq hcyc
   have hRW : (S : Subgroup G) ⊓ K ⊓ W = K ⊓ W := by
     ext x
     exact ⟨fun hx => ⟨hx.1.2, hx.2⟩, fun hx => ⟨⟨hd.hWS hx.2, hx.1⟩, hx.2⟩⟩
@@ -33,7 +35,7 @@ theorem exists_dData_K_of (hd : Sec19DataT p f K z S W L t V) {r : G}
     ⟨S1911.inf_mem_rSet hd0, fun x hx => S19B.le_normalizer_W hd hx.1⟩
   obtain ⟨K', z', hdd⟩ := Sec71.exists_dData ht.branch.odd ht.branch.five
     (hypOmegaMod_of_tightD ht) hd.hW hRD (hu.trans hRW.symm)
-    (S19B.closure_pair_eq_of_card huR hcard hrR (hu ▸ hrU))
+    (closure_pair_eq_of_card huR hcard hrR (hu ▸ hrU))
   have hzR : z ∈ (S : Subgroup G) ⊓ K := ⟨hd.hWS (Hall196.mem_W_of_sec19DataT hd), hI.mem⟩
   have hz := hdd.uinv.unique z (hdd.le hzR) hI.sq
   have hzz : z' = z := (hz.resolve_left hI.ne_one).symm
@@ -62,13 +64,13 @@ theorem exists_RL (hd : Sec19DataT p f K z S W L t V) {a : G} (haS : a ∈ (S : 
   have h610 := (l6_10_proved p f hp hq G _ hΩ S₁ η hη hηS₁).1
   have hRLN : RL ≤ Subgroup.normalizer (W : Set G) := fun x hx => by
     rw [mem_normalizer_iff_conjSub_eq, hWη]
-    exact Sec7.conjSub_iSup_eq_of_forall_mem (h610 RL hRLR (le_sup_right.trans hS₁) x hx)
+    exact S1911.conjSub_iSup_eq (h610 RL hRLR (le_sup_right.trans hS₁) x hx)
   have hRLW : RL ⊓ W = V := by
     refine le_antisymm (fun x hx => ?_) (le_inf hVRL hd.leW)
     have hx : x ∈ (S : Subgroup G) ⊓ L := ⟨hd.hWS hx.2, hRL.1 hx.1⟩
     rwa [S1911.inf_member_eq hd] at hx
   obtain ⟨-, -, -, hVcyc, -⟩ := hd.memV
-  obtain ⟨v, hv⟩ := S19B.exists_zpowers_eq_of_isCyclic hVcyc
+  obtain ⟨v, hv⟩ := exists_zpowers_eq hVcyc
   exact ⟨RL, v, hRL, haRL, ⟨hRLR, hRLN⟩, hv.trans hRLW.symm, hv, by rw [hv]; exact hcardRL⟩
 
 theorem exists_dData_L_of (hd : Sec19DataT p f K z S W L t V) {RL : Subgroup G} {v rL : G}
@@ -80,7 +82,7 @@ theorem exists_dData_L_of (hd : Sec19DataT p f K z S W L t V) {RL : Subgroup G} 
   have ht := hd.tight
   have hvRL : v ∈ RL := (hv ▸ Subgroup.mem_zpowers v : v ∈ RL ⊓ W).1
   obtain ⟨L', t', hdd⟩ := Sec71.exists_dData ht.branch.odd ht.branch.five
-    (hypOmegaMod_of_tightD ht) hd.hW hRLD hv (S19B.closure_pair_eq_of_card hvRL hcard hrL hrLV)
+    (hypOmegaMod_of_tightD ht) hd.hW hRLD hv (closure_pair_eq_of_card hvRL hcard hrL hrLV)
   have htRL : t ∈ RL := (hv ▸ (hvV ▸ hd.memT : t ∈ Subgroup.zpowers v) : t ∈ RL ⊓ W).1
   have htt := hdd.uinv.unique t (hdd.le htRL) hd.invL.sq
   have htt' : t' = t := (htt.resolve_left hd.invL.ne_one).symm

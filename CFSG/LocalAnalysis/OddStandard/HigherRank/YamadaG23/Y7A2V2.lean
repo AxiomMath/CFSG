@@ -14,7 +14,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y7a_M3_comm (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {x y : G}
+public lemma y7a_M3_comm (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {x y : G}
     (hx : x ∈ M3 c.s) (hy : y ∈ M3 c.s) : x * y = y * x := by
   have : IsMulCommutative ↥(M3 c.s) := (y7a_M3_elemAbelian c hH).1
   exact congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥(M3 c.s)) ⟨y, hy⟩)
@@ -23,7 +23,7 @@ private lemma y7a_M3_comm_F (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {m : G}
     (hm : m ∈ M3 c.s) : ∀ _x ∈ c.s.fr.F, m * _x = _x * m :=
   fun _x hx => y7a_M3_comm c hH hm (y7a_F_le_M3 c hx)
 
-private lemma y7a_M3_comm_E (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {m : G} (hm : m ∈ M3 c.s)
+public lemma y7a_M3_comm_E (c : Ctx7 G L) (hH : F33Hyp c.s c.e) {m : G} (hm : m ∈ M3 c.s)
     (he0 : (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂) * m =
       m * (c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂)) :
     ∀ x ∈ c.s.fr.E, m * x = x * m := by
@@ -99,7 +99,7 @@ theorem y7a_V2_comm_t (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5
   rw [← hEF]
   exact ⟨y7a_comm_t_E c hH hF hmM6 hE, y7a_comm_t_F c hH hF hmM6 hF'⟩
 
-private lemma y7a_M3_cent_e0_le_V2 (c : Ctx7 G L) (hH : F33Hyp c.s c.e)
+public lemma y7a_M3_cent_e0_le_V2 (c : Ctx7 G L) (hH : F33Hyp c.s c.e)
     (hF : c.toCtx5.Facts5) (h71 : c.Fact71) :
     M3 c.s ⊓ centralizer ({(c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂)} : Set G) ≤ V2 c.e := by
   intro m hm
@@ -155,9 +155,9 @@ theorem y7a_V2_data (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     rw [← y7a_V2_inf_A c hH hF h71]
     exact ⟨hxV2, hxA⟩
   have hctc : Nat.card ↥(V2 c.e ⊓ centralizer ({c.s.t} : Set G)) ≤ 4 :=
-    (Subgroup.card_le_of_le hct).trans_eq (y54_V_card hH)
+    (Subgroup.card_le_of_le hct).trans_eq (y4_card_V hH)
   have hR₂c : Nat.card ↥R₂ ≤ 4 :=
-    (Subgroup.card_le_of_le hR₂le).trans_eq (y54_V_card hH)
+    (Subgroup.card_le_of_le hR₂le).trans_eq (y4_card_V hH)
   have hup : Nat.card ↥(V2 c.e) ≤ 16 := by
     calc Nat.card ↥(V2 c.e)
         = Nat.card ↥(V2 c.e ⊓ centralizer ({c.s.t} : Set G)) * Nat.card ↥R₂ := hcard₂
@@ -180,7 +180,7 @@ theorem y7a_V2_data (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     omega
   have hR₂eq : R₂ = cen c.s.fr.B := by
     refine Subgroup.eq_of_le_of_card_ge hR₂le ?_
-    rw [y54_V_card hH, hb_eq]
+    rw [y4_card_V hH, hb_eq]
   have hb0 : c.s.fr.b₁ * c.s.fr.b₂ ∈ R₂ := by
     rw [hR₂eq]
     exact (y56_v0 hH).1

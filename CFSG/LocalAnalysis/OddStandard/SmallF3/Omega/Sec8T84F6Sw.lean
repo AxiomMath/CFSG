@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -13,12 +14,6 @@ open Subgroup CFSG.Blueprint
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma conjAct_smul_eq_map (g : G) (H : Subgroup G) :
-    ConjAct.toConjAct g • H = H.map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
 
 omit [Finite G] in
 private lemma IsElemAb2.map_conj {A : Subgroup G} {k : ℕ} (h : IsElemAb2 A k) (b : G) :
@@ -91,21 +86,21 @@ theorem sec8t84_swap_contra {T E E0 : Subgroup G} (hTS : IsSylow2Of T ⊤) (hne 
       refine Subgroup.mem_map.mpr ⟨n⁻¹ * x * n, (hn x).mp hx, ?_⟩
       simp [MulAut.conj_apply, mul_assoc]
   let a : G := n * u
-  have huE : ConjAct.toConjAct u • E = E0 := (conjAct_smul_eq_map u E).trans hu.symm
+  have huE : ConjAct.toConjAct u • E = E0 := (toConjAct_smul_subgroup u E).trans hu.symm
   have hnE0 : ConjAct.toConjAct n • E0 = E0 := Subgroup.conjAct_pointwise_smul_eq_self hnN0
   have haE_smul : ConjAct.toConjAct a • E = E0 := by
     show ConjAct.toConjAct (n * u) • E = E0
     rw [map_mul, mul_smul, huE, hnE0]
   have haE : E.map (MulAut.conj a).toMonoidHom = E0 := by
-    have h := conjAct_smul_eq_map a E
+    have h := toConjAct_smul_subgroup a E
     rw [haE_smul] at h
     exact h.symm
   have haN : a ∈ normalizer (T : Set G) := by
     rw [← Subgroup.conjAct_pointwise_smul_iff]
     show ConjAct.toConjAct (n * u) • T = T
     rw [map_mul, mul_smul]
-    have huT : ConjAct.toConjAct u • T = T' := conjAct_smul_eq_map u T
-    have hnT : ConjAct.toConjAct n • T' = T := (conjAct_smul_eq_map n T').trans hnT'
+    have huT : ConjAct.toConjAct u • T = T' := toConjAct_smul_subgroup u T
+    have hnT : ConjAct.toConjAct n • T' = T := (toConjAct_smul_subgroup n T').trans hnT'
     rw [huT, hnT]
   have hperm : ∀ b ∈ normalizer (T : Set G),
       (E.map (MulAut.conj b).toMonoidHom = E ∨ E.map (MulAut.conj b).toMonoidHom = E0) ∧
@@ -132,7 +127,7 @@ theorem sec8t84_swap_contra {T E E0 : Subgroup G} (hTS : IsSylow2Of T ⊤) (hne 
         Subgroup.comap_map_eq_self_of_injective (MulAut.conj a).injective E0
       have h3 := congrArg (fun S : Subgroup G => S.comap (MulAut.conj a).toMonoidHom) hmap
       rwa [h1, h2] at h3
-  have haE0_smul : ConjAct.toConjAct a • E0 = E := (conjAct_smul_eq_map a E0).trans haE0
+  have haE0_smul : ConjAct.toConjAct a • E0 = E := (toConjAct_smul_subgroup a E0).trans haE0
   have hfixE2 : (ConjAct.toConjAct a ^ 2) • E = E := by
     rw [pow_two, mul_smul, haE_smul, haE0_smul]
   have hfixE02 : (ConjAct.toConjAct a ^ 2) • E0 = E0 := by
@@ -172,12 +167,12 @@ theorem sec8t84_swap_contra {T E E0 : Subgroup G} (hTS : IsSylow2Of T ⊤) (hne 
     obtain ⟨k, hk⟩ := hq_odd
     have hmain : ConjAct.toConjAct (a ^ orderOf q) • E = E0 := by
       rw [hk, map_pow, pow_succ, mul_smul, haE_smul, hfixkE0 k]
-    have h := conjAct_smul_eq_map (a ^ orderOf q) E
+    have h := toConjAct_smul_subgroup (a ^ orderOf q) E
     rw [hmain] at h
     exact h.symm
   have hpowE_fix : E.map (MulAut.conj (a ^ orderOf q)).toMonoidHom = E := by
     have hmem : a ^ orderOf q ∈ normalizer (E : Set G) := hTN_E ha_pow_mem
-    have h := conjAct_smul_eq_map (a ^ orderOf q) E
+    have h := toConjAct_smul_subgroup (a ^ orderOf q) E
     rw [Subgroup.conjAct_pointwise_smul_eq_self hmem] at h
     exact h.symm
   exact hne (hpowE_fix.symm.trans hpowE)

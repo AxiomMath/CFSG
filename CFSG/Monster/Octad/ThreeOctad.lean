@@ -5,6 +5,7 @@ public import Mathlib.InformationTheory.Hamming
 public import Mathlib.LinearAlgebra.QuadraticForm.Prod
 import CFSG.Monster.Code.Bits
 import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,18 +15,9 @@ open Module
 
 variable {I : Type*} [DecidableEq I]
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem zmod2_eq_add_of_add_add : ∀ a b c : ZMod 2, a + b + c = 0 → c = a + b := by
-  decide
-
-private theorem zmod2_add_eq_zero : ∀ a b : ZMod 2, a ≠ 0 → b ≠ 0 → a + b = 0 := by decide
-
 private theorem zmod2_two_cover : ∀ a b : ZMod 2, (a ≠ 0 ∨ b ≠ 0 ∨ a + b ≠ 0) →
     (if a ≠ 0 then 1 else 0) + (if b ≠ 0 then 1 else 0) + (if a + b ≠ 0 then 1 else 0) = 2 := by
   decide
-
-private theorem zmod2_eq_of_add_eq_zero' : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
 
 private theorem zmod2_iso4 : ∀ a b a' b' : ZMod 2,
     ((a = 0 ∧ a' = 0) ∨ (b = 0 ∧ b' = 0) ∨ (a + b = 0 ∧ a' + b' = 0)) →
@@ -40,13 +32,11 @@ private theorem zmod2_iso (a b c a' b' c' : ZMod 2) (h1 : a + b + c = 0) (h2 : a
 
 private theorem zmod2_mul_aux : ∀ a b c : ZMod 2, a + b + c = 0 → c = 0 → a * b = b := by decide
 
-private theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem ind_filter_eq {S : Finset I} {x : I → ZMod 2} (hx : ∀ i, i ∉ S → x i = 0) :
     ind (S.filter fun i => x i ≠ 0) = x := by
   funext i
   by_cases hi : i ∈ S
-  · rcases zmod2_cases (x i) with h | h <;> simp [ind, hi, h]
+  · rcases CFSG.zmod2_cases (x i) with h | h <;> simp [ind, hi, h]
   · simp [ind, hi, hx i hi]
 
 omit [DecidableEq I] in
@@ -181,7 +171,7 @@ theorem not_mem_three (h : OctadTriple C d e f) {i : I} (hd : i ∈ wordSupport 
     (he : i ∈ wordSupport e) : i ∉ wordSupport f := by
   rw [mem_wordSupport] at hd he ⊢
   rw [h.apply_eq, not_not]
-  exact zmod2_add_eq_zero _ _ hd he
+  exact ae8c_e1_zmod2_ne _ _ hd he
 
 theorem wordSupport_f_subset (h : OctadTriple C d e f) :
     wordSupport f ⊆ wordSupport d ∪ wordSupport e := by
@@ -234,7 +224,7 @@ theorem eq_of_wordSupport_subset (h : OctadTriple C d e f) {c : I → ZMod 2} (h
         (wordSupport c ∩ wordSupport x).card ≤ 4 := by
       intro x hx hx8 hcx
       have hne' : c + x ≠ 0 := fun h' => hcx (funext fun i =>
-        zmod2_eq_of_add_eq_zero' _ _ (by simpa using congrFun h' i))
+        zmod_two_eq_of_add _ _ (by simpa using congrFun h' i))
       have h1 := h.eight_le (c + x) (C.add_mem hc hx) hne'
       have h2 := hammingNorm_add_add c x
       omega
@@ -383,7 +373,7 @@ theorem exists_normal_rep (h : OctadTriple C d e f) {k : TripleSpace d e f}
       add_zero]
   have hd8 : Even (wordSupport d).card := by rw [h.card_d]; decide
   have he8 : Even (wordSupport e).card := by rw [h.card_e]; decide
-  have hself : ∀ v : I → ZMod 2, v + v = 0 := fun v => funext fun i => zmod2_add_self (v i)
+  have hself : ∀ v : I → ZMod 2, v + v = 0 := fun v => funext fun i => two_add_self (v i)
   set dv : evenSubsets (wordSupport d) := ⟨ind (wordSupport d), ind_mem_evenSubsets subset_rfl hd8⟩
   set ev : evenSubsets (wordSupport e) := ⟨ind (wordSupport e), ind_mem_evenSubsets subset_rfl he8⟩
   have hdv : (dv : I → ZMod 2) = d := ind_wordSupport d
@@ -488,7 +478,7 @@ theorem tripleQuad_add_eq_zero (h : OctadTriple C d e f) {k : TripleSpace d e f}
   have hωe : Even (wordSupport d ∩ wordSupport e).card := by rw [h.card_inter]; decide
   obtain ⟨x, y, z, rfl, hs⟩ := h.exists_normal_rep hk
   rw [quad_add, h.tripleQuad_mk_eq x y z hs, tripleQuad_apply, map_zero, map_zero, zero_add,
-    add_zero, quadForm_cls h4e hω hωe, h.card_inter, add_assoc, zmod2_add_self, add_zero]
+    add_zero, quadForm_cls h4e hω hωe, h.card_inter, add_assoc, two_add_self, add_zero]
   decide
 
 theorem finrank_tripleSpace (h : OctadTriple C d e f) :
@@ -532,7 +522,7 @@ theorem finrank_map_mkQ_le (h : OctadTriple C d e f) :
     exact hvC
   have hamb : LinearIndependent (ZMod 2) ![d, e] := by
     refine LinearIndependent.pair_iff.2 fun s t hst => ?_
-    rcases zmod2_cases s with rfl | rfl <;> rcases zmod2_cases t with rfl | rfl
+    rcases CFSG.zmod2_cases s with rfl | rfl <;> rcases CFSG.zmod2_cases t with rfl | rfl
     · exact ⟨rfl, rfl⟩
     · exfalso
       simp only [zero_smul, one_smul, zero_add] at hst

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHLk2B
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KH
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 
 variable {G : Type*} [Group G]
-
-theorem exists_pow_mul_eq' {X : Subgroup G} {x u : G} (hx : x ∈ X)
-    (hu : u ∈ Subgroup.normalizer (X : Set G)) (m : ℕ) : ∃ x' ∈ X, (x * u) ^ m = x' * u ^ m := by
-  induction m with
-  | zero => exact ⟨1, X.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨x', hx', h⟩ := ih
-    have hconj : u ^ m * x * (u ^ m)⁻¹ ∈ X :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hu m) x).mp hx
-    refine ⟨x' * (u ^ m * x * (u ^ m)⁻¹), X.mul_mem hx' hconj, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 theorem mem_of_orderOf_eq_three {X U : Subgroup G} (hU : IsPGroup 2 U)
     (hUX : U ≤ Subgroup.normalizer (X : Set G)) {k : G} (hk : k ∈ X ⊔ U) (h3 : orderOf k = 3) :
@@ -33,7 +22,7 @@ theorem mem_of_orderOf_eq_three {X U : Subgroup G} (hU : IsPGroup 2 U)
   subst hxu'
   obtain ⟨a, ha⟩ := hU ⟨u, hu⟩
   have ha' : u ^ 2 ^ a = 1 := congrArg Subtype.val ha
-  obtain ⟨x', hx', hpow⟩ := exists_pow_mul_eq' hx (hUX hu) (2 ^ a)
+  obtain ⟨x', hx', hpow⟩ := mul_pow_mem_of_normalizes hx (hUX hu) (2 ^ a)
   rw [ha', mul_one] at hpow
   have hk3 : (x * u) ^ 3 = 1 := by rw [← h3]; exact pow_orderOf_eq_one _
   have hmod : (x * u) ^ 2 ^ a = (x * u) ^ (2 ^ a % 3) := by
@@ -55,14 +44,6 @@ theorem mem_of_orderOf_eq_three {X U : Subgroup G} (hU : IsPGroup 2 U)
     rw [he]
     exact X.pow_mem hX 2
 
-omit [Group G] in
-theorem pCoreOf_subgroupOf_map' {G : Type*} [Group G] {K Y : Subgroup G} (hYK : Y ≤ K) :
-    (pCoreOf 2 (Y.subgroupOf K)).map K.subtype = pCoreOf 2 Y := by
-  have h := map_pCore_mulEquiv 2 (Subgroup.subgroupOfEquivOfLe hYK)
-  unfold pCoreOf
-  rw [Subgroup.map_map, ← h, Subgroup.map_map]
-  rfl
-
 theorem mem_sup_of_conj_le_of_le [Finite G] {K U X : Subgroup G} {n : ℕ} (hn : n = 4 ∨ n = 5)
     {θ : ↥K →* Matrix.SpecialLinearGroup (Fin n) (ZMod 2)} (hθ : Function.Surjective θ)
     (hker : IsPGroup 2 θ.ker) (hU : IsSylowTwoOf U K) (hXK : X ≤ K)
@@ -78,7 +59,7 @@ theorem mem_sup_of_conj_le_of_le [Finite G] {K U X : Subgroup G} {n : ℕ} (hn :
   have hW : ∀ w : ↥K, w ∈ pCoreOf 2 (X.subgroupOf K ⊔ (U₀ : Subgroup ↥K)) ↔
       (w : G) ∈ pCoreOf 2 (X ⊔ U) := by
     intro w
-    rw [hU₀, ← hsub, ← pCoreOf_subgroupOf_map' hJK]
+    rw [hU₀, ← hsub, ← H13.L14331.map_pCoreOf_subgroupOf' hJK]
     exact (Subgroup.mem_map_iff_mem K.subtype_injective).symm
   have hUX₀ : (U₀ : Subgroup ↥K) ≤ Subgroup.normalizer (X.subgroupOf K : Set ↥K) := by
     intro u hu
@@ -88,7 +69,7 @@ theorem mem_sup_of_conj_le_of_le [Finite G] {K U X : Subgroup G} {n : ℕ} (hn :
     simpa [Subgroup.mem_subgroupOf] using h
   have h9₀ : (pCoreOf 2 (X.subgroupOf K)).relIndex (X.subgroupOf K) = 9 := by
     rw [← Subgroup.relIndex_map_map_of_injective _ _ K.subtype_injective,
-      pCoreOf_subgroupOf_map' hXK, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hXK, h9]
+      H13.L14331.map_pCoreOf_subgroupOf' hXK, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hXK, h9]
   have hk₀ := mem_sup_of_conj_le hn hθ hker U₀ hUX₀ h9₀ (k := ⟨k, hkK⟩) fun w hw => by
     rw [hU₀, Subgroup.mem_subgroupOf]
     simpa using hk w ((hW w).1 hw)

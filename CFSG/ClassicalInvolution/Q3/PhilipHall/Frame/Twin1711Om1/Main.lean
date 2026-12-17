@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om1.Quat
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om1.R0Card
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf2Cls
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Quat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -91,17 +92,9 @@ theorem not_twinFail {G : Type} [Group G] {R : Subgroup G} {t : G}
     exact conj_mem_conjSub hgR
   · exact hab (h a haR _ (conj_mem_conjSub hbR))
 
-theorem card_quat_eight {G : Type} [Group G] {R : Subgroup G} (e : ↥R ≃* QuaternionGroup 2) :
-    Nat.card R = 8 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem isPGroup_quat {G : Type} [Group G] {R : Subgroup G} (e : ↥R ≃* QuaternionGroup 2) :
     IsPGroup 2 R :=
   IsPGroup.of_card (n := 3) (by rw [card_quat_eight e]; norm_num)
-
-theorem conj_eq_of_comm' {G : Type} [Group G] {x u : G}
-    (hx : x ∈ Subgroup.centralizer ({u} : Set G)) : x * u * x⁻¹ = u := by
-  rw [Subgroup.mem_centralizer_singleton_iff.1 hx, mul_assoc, mul_inv_cancel, mul_one]
 
 
 theorem exists_conj_core {R : Subgroup WP} {u : WP} (hC : CoreData (⊤ : Subgroup WP) R u)

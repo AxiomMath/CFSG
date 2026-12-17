@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.RhoT6
 public import CFSG.LargeExtraspecial.S14SMGBits
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
 
 public section
 
@@ -142,12 +143,6 @@ end Conj
 
 section Code
 
-theorem applyCols_tv_lt {k : Nat} (hk : k < 1953) (c : Nat) :
-    applyCols (tvCols k) c < 2 ^ 20 := by
-  refine applyCols_lt (fun m hm => ?_) c
-  have hm' : m < 20 := by simpa [size_tvCols k] using hm
-  exact (tvInv_parts hk m hm').1
-
 theorem tv_invol_code {k : Nat} (hk : k < 1953) {c : Nat} (hc : c < 2 ^ 20) :
     applyCols (tvCols k) (applyCols (tvCols k) c) = c := by
   have h := congrArg (fun f : V ≃ₗ[ZMod 2] V => f (decode c)) (tvEquiv_mul_self hk)
@@ -189,11 +184,5 @@ theorem dih_code_of_relD {k l : Nat} (hk : k < 1953) (hl : l < 1953)
   exact eq_of_decode_eq (applyCols_tv_lt hk _) (applyCols_tv_lt hl _) h'
 
 end Code
-
-theorem decode_code (v : V) : decode (CFSG.LargeExtraspecial.S14.SMG.code v) = v := by
-  funext m
-  rw [CFSG.LargeExtraspecial.SMod20.decode_apply, testBit_code]
-  have key : ∀ a : ZMod 2, (if decide (a = 1) = true then (1 : ZMod 2) else 0) = a := by decide
-  simpa [m.isLt] using key (v m)
 
 end CFSG.GF2Type.SmithTypeE.L6

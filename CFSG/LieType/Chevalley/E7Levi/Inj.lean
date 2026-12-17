@@ -263,7 +263,7 @@ theorem nuE7_injective [CharP K 2] : Function.Injective (nuE7 τ K) := by
     have hv : rootVec τ K (Pi.single (e7Idx k) 1) =
         e7Emb τ K (rootVec Tag.E7 K (Pi.single k 1)) := by
       rw [e7Emb_rootVec, e7Lat_single]
-    rw [hv, hgfix, ← hv, rootVec_eq_single_of_isRoot hα, Finsupp.single_eq_same]
+    rw [hv, hgfix, ← hv, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, Finsupp.single_eq_same]
   have hh1 : h = 1 := eq_one_of_supportedTorus_e7 hh hχ
   subst hh1
   rw [one_mul] at hgeq

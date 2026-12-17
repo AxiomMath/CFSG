@@ -129,7 +129,7 @@ theorem RankLE.of_relIndex_two [Finite G] {N S : Subgroup G} {a : ℕ} (hNS : N 
   · refine ⟨s, hs.trans (Nat.le_succ a), ?_⟩
     rw [hsc]
     exact inf_eq_left.mpr hQN
-  · obtain ⟨q, hqQ, hqN⟩ := IsConcreteLE.not_le_iff_exists.mp hQN
+  · obtain ⟨q, hqQ, hqN⟩ := not_le_iff_exists_mem_notMem.mp hQN
     refine ⟨insert q s, (Finset.card_insert_le _ _).trans (Nat.succ_le_succ hs), ?_⟩
     apply le_antisymm
     · rw [Subgroup.closure_le]

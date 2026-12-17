@@ -36,7 +36,7 @@ theorem twistedF4EvenThreeRankTwo_of_native
     (ReeTag.large_Ree_fixed_group_center_trivial a K hK') fun F hF => ?_
   let ι : ↥(ReeTag.F4.reeGamma K a) ≃* ↥(reeFixedGroup .F4 K reeF4Perm
       (fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1))) := MulEquiv.subgroupCongr hH
-  have h9 := h a ha K hK' (F.map ι.toMonoidHom) (Sec4.isElemAbelian_map ι.toMonoidHom hF)
+  have h9 := h a ha K hK' (F.map ι.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι.toMonoidHom hF)
   rwa [Subgroup.card_map_of_injective ι.injective] at h9
 
 end CFSG.RankThree.PartTwo.Sec21

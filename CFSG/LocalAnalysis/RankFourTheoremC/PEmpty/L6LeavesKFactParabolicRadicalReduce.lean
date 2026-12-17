@@ -33,7 +33,7 @@ theorem pCoreOf_ne_bot_of_overgroups {A : Type} [Group A] [Finite A] {K K₀ : S
   have hJ : K₀.subgroupOf K ≠ ⊤ := fun h =>
     hne (le_antisymm hK₀K (Subgroup.subgroupOf_eq_top.mp h))
   have hchar : CharTwo (K₀.subgroupOf K) :=
-    hov _ _ (CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow Q) hQJ hJ
+    hov _ _ (Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow Q) hQJ hJ
   intro hcore
   have hYcore : pCoreOf 2 (K₀.subgroupOf K) = ⊥ := by
     have h1 := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_map_subtype 2 K (K₀.subgroupOf K)

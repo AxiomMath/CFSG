@@ -6,6 +6,11 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Goldschmidt.Steps.G37QuotL
 public import CFSG.Goldschmidt.Steps.G37QuotX
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Walter.Bender1970.S2.Layer
 
 public section
 
@@ -52,14 +57,14 @@ theorem bar_setting (hS : IsSStarIn H A) (hE : CFSG.Open.IsElemAbelian 2 A) (haA
       barOf H X = componentLayerOf (barOf H X) ⊔
         oddCoreOf (CFSG.fittingSubgroupOf (barOf H X)) :=
   ⟨CFSG.Goldschmidt.goldschmidtOddCore_quotient_eq_bot H, isSStarIn_barOf hS,
-    isElemAbelian_map (isElemAbelian_subgroupOf hE H) _, ⟨⟨a, hS.1 haA⟩, haA, rfl⟩,
+    RankThree.PartTwo.Sec17.C174.a1_isElemAbelian_map (Open.IsElemAbelian.subgroupOf hE H) _, ⟨⟨a, hS.1 haA⟩, haA, rfl⟩,
     centralizer_le_normalizer_barOf hXH (hS.1 haA) (hE.2 a haA) hXa, barOf_eq_sup hXH hXE⟩
 
 omit [Finite G] in
 theorem oddCoreOf_le_normalizer_normalClosureIn (H A : Subgroup G) :
     oddCoreOf H ≤ Subgroup.normalizer (normalClosureIn H A : Set G) :=
   (Subgroup.map_subtype_le _).trans
-    (le_normalizer_map_subtype (Subgroup.normalClosure ((A.subgroupOf H : Subgroup H) : Set H)))
+    (burnsideA315y_le_normalizer_map (Subgroup.normalClosure ((A.subgroupOf H : Subgroup H) : Set H)))
 
 theorem le_normalClosureIn_of_barOf_le {L : Subgroup G} (hLH : L ≤ H) (hLp : Group.IsPerfect L)
     (h : barOf H L ≤ normalClosureIn ⊤ (barOf H A)) : L ≤ normalClosureIn H A := by
@@ -87,10 +92,10 @@ theorem commutator_le_oddCoreOf_of_barOf_le {K : Subgroup G} (hKH : K ≤ H) (ha
       ({QuotientGroup.mk' (goldschmidtOddCore H) ⟨a, haH⟩} : Set (H ⧸ goldschmidtOddCore H))) :
     ⁅K, Subgroup.zpowers a⁆ ≤ oddCoreOf H := by
   have hZH : Subgroup.zpowers a ≤ H := Subgroup.zpowers_le.mpr haH
-  rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hKH hZH).trans (commutator_self_le H)),
+  rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hKH hZH).trans (sd_commutator_self_le H)),
     barOf_commutator hKH hZH, barOf_zpowers haH]
   apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-  rw [CFSG.Walter.centralizer_zpowers_eq']
+  rw [centralizer_zpowers_om]
   exact h
 
 variable (h31 : S_G31) (h32Q : S_G32Q) (h33 : S_G33) (h34 : S_G34) (h35 : S_G35)
@@ -128,7 +133,7 @@ theorem part3b {L : Subgroup G} (hL : IsComponentOf L H)
     intro h
     apply hYL
     have h1 : ⁅Y, L⁆ ≤ oddCoreOf H := by
-      rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hYH hLH).trans (commutator_self_le H)),
+      rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hYH hLH).trans (sd_commutator_self_le H)),
         barOf_commutator hYH hLH]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h
     have h2 : ⁅⁅L, Y⁆, L⁆ = ⊥ := by
@@ -191,7 +196,7 @@ theorem part2 {K : Subgroup G} (hK : IsComponentOf K X)
       rw [← barOf_self]
       refine (barOf_mono (le_inf le_rfl fun h hh => ?_)).trans (barOf_normalizer_le inf_le_left)
       exact Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hh, normalizer_le_normalizer_centralizer'
+        ⟨Subgroup.le_normalizer hh, normalizer_le_centralizer_normalizer
           (oddCoreOf H) (Completion.le_normalizer_oddCoreOf H hh)⟩
     rcases CFSG.Walter.isComponentOf_le_or_commutator_eq_bot hLb le_top hN with h | h
     · exact h
@@ -217,7 +222,7 @@ theorem part2 {K : Subgroup G} (hK : IsComponentOf K X)
         ⟨haH, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩))
     rcases le_commutator_or_commutator_eq_bot hK haX with h | h
     · exact absurd (h.trans h1) (not_le_oddCoreOf hK.2.2)
-    · rw [← CFSG.Walter.centralizer_zpowers_eq']
+    · rw [← centralizer_zpowers_om]
       exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
 
 end CFSG.Goldschmidt.G37

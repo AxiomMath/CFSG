@@ -35,15 +35,12 @@ theorem lev2 {i : Nat} (hi : i < 2) :
 
 end Levels
 
-theorem bIf_eq' (c a b : Bool) : Bool.rec (motive := fun _ => Bool) b a c = if c = true then a else b := by
-  cases c <;> rfl
-
 theorem covOne_cases {E : Nat → Nat} {T0 T1 h : Nat} (hc : covOne E T0 T1 h = true) :
     (h < 1391 ∧ E h = mulP T0 T1) ∨
       (∃ x < 4060, apP T0 (apP T1 (apP T0 (apP T1 x))) ≠ x) ∨
       foldN 4060 (fun x c => nIf(Nat.beq (apP T0 (apP T1 x)) x, Nat.succ c, c)) 0 ≠ 92 := by
   unfold covOne at hc
-  simp only [bIf_eq', strictB_eq'] at hc
+  simp only [Orb.bIf_eq, CFSG.KS.PF.strictB_eqP] at hc
   by_cases h1 : Nat.blt h 1391 = true
   · rw [ite_eq_left h1] at hc
     exact Or.inl ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true hc⟩

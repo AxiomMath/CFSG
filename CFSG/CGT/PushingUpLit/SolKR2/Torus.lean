@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim78S31Split
 public import CFSG.CGT.PushingUpLit.T2KR.TorusPair
 public import CFSG.CGT.Timmesfeld75.Sec3OddSubgroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -175,9 +176,9 @@ theorem NCPair.exists_torus {U V : Subgroup G} (P : NCPair U V) (hCen : BenderCe
   obtain ⟨x₀, hx₀, hV⟩ := P.exists_conj hCen hU
   have hcU := P.setup.comm
   have hcV := P.setup.comm₁
-  have h16V : Nat.card ↥V = 16 := by rw [hV, card_conjSubgroup, h16]
+  have h16V : Nat.card ↥V = 16 := by rw [hV, Stroth80.natCard_conjSubgroup, h16]
   have h4V : Nat.card ↥(PartTwo.omegaOneSub V) = 4 := by
-    rw [hV, omegaOneSub_conj hcU, card_conjSubgroup, h4]
+    rw [hV, omegaOneSub_conj hcU, Stroth80.natCard_conjSubgroup, h4]
   have hrel : (PartTwo.omegaOneSub U).relIndex U = 4 := by
     have h1 := Subgroup.card_mul_index ((PartTwo.omegaOneSub U).subgroupOf U)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (PartTwo.omegaOneSub_le U)).toEquiv, h4,

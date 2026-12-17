@@ -2,8 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS79bSec5.FooteUnbalanced
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Assembly
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -46,34 +44,14 @@ public import Certificates.Certificate41
 public import Certificates.Certificate42
 public import Certificates.Certificate43
 public import Certificates.Certificate44
-public import Certificates.Certificate2022
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2198
-public import Certificates.Certificate2199
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
-public import Certificates.Certificate2203
-public import Certificates.Certificate2204
-public import Certificates.Certificate2205
-public import Certificates.Certificate2233
 public import Certificates.Certificate2234
-public import Certificates.Certificate2235
-public import Certificates.Certificate2278
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3046
-public import Certificates.Certificate3086
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
-public import Certificates.Certificate3168
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitCases
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitThmBReach
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
@@ -81,6 +59,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitOddInput
 public import CFSG.LocalAnalysis.ComponentInitial.KProperPumpUpStatement
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -153,7 +135,7 @@ theorem l2_or_l34_of_noHeld_of_footeUnbalanced (hTB : ThompsonBurgoyneInput)
           Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
         decide
       omega
-    · have hs := FooteLit.isSimpleGroup_of_lieModel_psl_two hL
+    · have hs := Blueprint.LieModel.isSimpleGroup_psl_two hL
       have hZ := fusionZStar_eq_pPrimeCore_of_simple hs hne
       have heq : Nat.card (K ⧸ Open.fusionZStar K) = Open.ordA 1 (p ^ f) := by
         rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv,
@@ -174,10 +156,10 @@ theorem l2_or_l34_of_noHeld_of_footeUnbalanced (hTB : ThompsonBurgoyneInput)
       · rw [heq] at h1
         rcases eq_of_ordA_one_eq_sixty h1 with h4 | h5
         · exact absurd h4 hpodd
-        · obtain ⟨rfl, rfl⟩ := eq_and_eq_one_of_pow_eq_prime hp Nat.prime_five h5
+        · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_five h5
           exact Or.inl hL
       · rw [heq] at h1
-        obtain ⟨rfl, rfl⟩ := eq_and_eq_one_of_pow_eq_prime hp (by norm_num : Nat.Prime 7)
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp (by norm_num : Nat.Prime 7)
           (eq_of_ordA_one_eq_168 h1)
         exact Or.inr (Or.inl hL)
   · rcases hbig with hHe | h34
@@ -221,10 +203,10 @@ theorem exists_max_setting_of_footeUnbalanced
       (le_normalizer_iff_commutator_le_left.mpr (le_of_eq hJx)) (mem_zpowers x)
     have ha2 : a * a = 1 := by rw [← pow_two, ← ha, pow_orderOf_eq_one]
     have hx2 : x * x = 1 := by rw [← pow_two, ← hx, pow_orderOf_eq_one]
-    obtain ⟨S, hSyl, hQS⟩ := exists_isSylowTwoIn_le
-      (sup_le (zpowers_le.mpr haN) (zpowers_le.mpr hxN)) (isPGroup_sup_zpowers ha2 hx2 hax)
-    exact ⟨⟨a, x, J, S⟩, hbase, hT, h34, hmaxJ, hSyl, hQS (mem_sup_left (mem_zpowers a)),
-      hQS (mem_sup_right (mem_zpowers x))⟩
+    obtain ⟨S, hSyl, hQS⟩ := GrS4.exists_isSylowTwoIn_le'
+      (sup_le (zpowers_le.mpr haN) (zpowers_le.mpr hxN)) (isPGroup_two_zpowers_sup ha2 hx2 hax)
+    exact ⟨⟨a, x, J, S⟩, hbase, hT, h34, hmaxJ, hSyl, hQS (Subgroup.mem_sup_left (mem_zpowers a)),
+      hQS (Subgroup.mem_sup_right (mem_zpowers x))⟩
   obtain ⟨⟨a, x, J, S⟩, hset, hmaxS⟩ := Set.exists_max_image _
     (fun p : G × G × Subgroup G × Subgroup G => Nat.card ↥p.2.2.2) (Set.toFinite _) hne
   exact ⟨a, x, J, S, hset, fun a' x' J' S' h => hmaxS ⟨a', x', J', S'⟩ h⟩
@@ -255,8 +237,8 @@ theorem exists_l34Sec4Setting_central_zStar_of_footeUnbalanced
       rw [h, mem_bot] at haH
       rw [haH, orderOf_one] at ha
       exact absurd ha (by norm_num)
-    obtain ⟨b, hbH, hb, hbc⟩ := exists_central_involution hSyl.isPGroup inf_le_left
-      (L34Central.le_normalizer_inf_centralizer hSyl.1) hH
+    obtain ⟨b, hbH, hb, hbc⟩ := exists_involution_center hSyl.isPGroup inf_le_left
+      (le_normalizer_inf_centralizer hSyl.1) hH
     obtain ⟨hbS, hbC⟩ := mem_inf.mp hbH
     have hJb : J ≤ centralizer ({b} : Set G) := fun j hj =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp hbC) j hj)

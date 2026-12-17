@@ -5,11 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionFlatSeitzExc
 public import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitzExcTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.Tools
 public import CFSG.Holt.Centralizer
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34FF
@@ -23,6 +19,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.F
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.Socle
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2LocalCGT3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

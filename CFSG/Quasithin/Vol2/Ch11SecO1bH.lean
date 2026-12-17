@@ -67,7 +67,7 @@ theorem pointComm_of_coords {f : ↥V → M} (hmul : ∀ a b : ↥V, f (a * b) =
     exact eq_neg_of_add_eq_zero_right h.symm
   have hcomm : ∀ (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G)) (v : ↥V),
       ⁅(v : G), x⁆ = (((SecA.conjV V x hx v * v⁻¹)⁻¹ : ↥V) : G) := fun x hx v =>
-    commutator_coe_eq hx v
+    SecB.K7.commutator_eq_inv hx v
   obtain ⟨w₀, hw₀⟩ := hsurj u₀
   obtain ⟨w₁, hw₁⟩ := hsurj u₁
   have hmV₁ : ∀ w : ↥V, (w : G) ∈ V₁ → ((SecA.conjV V a haV w : ↥V) : G) ∈ V₁ := fun w hw => by

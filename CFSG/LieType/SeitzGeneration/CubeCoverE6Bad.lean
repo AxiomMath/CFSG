@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenAsm
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenOA
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadSinger
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeBadMonomial
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,13 +58,13 @@ theorem e6_exists_lift_of_central {k : Type} [Field k] [Finite k] (hk : 5 ≤ Na
 theorem e6Isogeny_nm_elem {k : Type} [Field k] [Finite k] (l : Fin Tag.E6.rank) :
     e6Isogeny k (e6Data_valid.nm k l) = weylElement .E6 k l := by
   refine Subtype.ext ?_
-  rw [show e6Data_valid.nm k l = e6Data_valid.nt k l 1 from rfl, e6Isogeny_nt_eq]
+  rw [show e6Data_valid.nm k l = e6Data_valid.nt k l 1 from rfl, HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt]
   rfl
 
 theorem e6Isogeny_hm_elem {k : Type} [Field k] [Finite k] (l : Fin Tag.E6.rank) (s : kˣ) :
     e6Isogeny k (e6Data_valid.hm k l s) = torusElement .E6 k l s := by
   refine Subtype.ext ?_
-  rw [e6Isogeny_hm_eq]
+  rw [StandardType.InnerDiagTwE6.e6Isogeny_hm]
   exact (torusElt_eq_rootDiagUnit (τ := Tag.E6) (K := k) (i := l) (u := s)).symm
 
 theorem e6Isogeny_e6NWord {k : Type} [Field k] [Finite k]
@@ -131,7 +133,7 @@ theorem e6_commutator_nm_hm {k : Type} [Field k] {s : kˣ} (hs : s ^ 3 = 1)
       rw [← zpow_neg_one s, ← zpow_add]
       norm_num
     rw [hmul]
-    simpa using zpow_eq_zpow_of_dvd (ζ := s) hs (a := (-2 : ℤ)) (b := (1 : ℤ)) (by norm_num)
+    simpa using zpow_eq_zpow_of_dvd (ζ := s) hs (m := (-2 : ℤ)) (n := (1 : ℤ)) (by norm_num)
   rw [commutatorElement_def, h1, show (e6Data_valid.hm k l s)⁻¹ = e6Data_valid.hm k l s⁻¹
     from (map_inv (e6Data_valid.hHom k l) s).symm]
   change (e6Data_valid.hHom k l) s⁻¹ * (e6Data_valid.hHom k l) s⁻¹ =
@@ -167,7 +169,7 @@ theorem lift_rootDiagAut_hm_fixed {k : Type} [Field k] [Finite k]
     rw [hψnm, hψhm,
       Subgroup.mem_center_iff.1 hz₁ (e6Data_valid.nm k l),
       Subgroup.mem_center_iff.1 hz₂ (e6Data_valid.hm k l s),
-      commutatorElement_mul_mul_of_mem_center hz₁ hz₂, e6_commutator_nm_hm hs l]
+      commutatorElement_mul_central' hz₁ hz₂, e6_commutator_nm_hm hs l]
   rw [hR] at hcomm
   exact hcomm
 
@@ -346,11 +348,6 @@ theorem e6BadB_or_e6M0 {k : Type} [Field k] (c : kˣ) (ω : kˣ)
   · exact Or.inl rfl
   · exact Or.inl rfl
   · exact Or.inl rfl
-
-theorem minTorus_mul_comm {k : Type} [Field k] (u v : Fin Tag.E6.rank → kˣ) :
-    minTorus e6Data_valid k u * minTorus e6Data_valid k v =
-      minTorus e6Data_valid k v * minTorus e6Data_valid k u := by
-  rw [← map_mul, ← map_mul, mul_comm]
 
 theorem lift_conj_minTorus {k : Type} [Field k] [Finite k]
     (u : Fin Tag.E6.rank → kˣ) (g : e6Data_valid.minGroup k) :

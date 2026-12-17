@@ -8,6 +8,10 @@ public import CFSG.GH74.GLS.Stage4.LocalSE
 public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Background.KGSchurMult2Pf
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -32,14 +36,6 @@ theorem sixteen_dvd_of_elemAbelian {X : Type} [Group X] [Finite X] {F : Subgroup
   rw [hn]
   exact pow_dvd_pow 2 hn4
 
-theorem isPGroup_pCoreOf {X : Type} [Group X] (Y : Subgroup X) : IsPGroup 2 ↥(pCoreOf 2 Y) := by
-  intro g
-  obtain ⟨w, hw, hwg⟩ := Subgroup.mem_map.mp g.2
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥Y)) ⟨w, hw⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have hk' : w ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hwg, ← map_pow, hk', map_one]
-
 theorem xdata_of_config {X : Type} [Group X] [Finite X] {Y F : Subgroup X}
     (hY : A6Config Y F) (h16 : 16 ≤ Nat.card ↥F) : XData Y F where
   cfg := hY
@@ -56,14 +52,10 @@ theorem false_of_lt16 {X : Type} [Group X] [Finite X] {Y F : Subgroup X}
   have := hD.card16
   omega
 
-theorem card_alt_fin (m : ℕ) (hm : 2 ≤ m) : Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 theorem false_of_alt_fin {X : Type} [Group X] [Finite X] {Y F : Subgroup X} (hD : XData Y F)
     {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) (e : X ≃* alternatingGroup (Fin n)) : False := by
   have hc : Nat.card X = Nat.card (alternatingGroup (Fin n)) := Nat.card_congr e.toEquiv
-  rw [card_alt_fin n (by omega)] at hc
+  rw [Vol2.Ch10.SecA.card_alt n (by omega)] at hc
   exact false_of_card_not_dvd hD hc (by interval_cases n <;> norm_num [Nat.factorial])
 
 theorem false_of_odd {X : Type} [Group X] [Finite X] {Y F : Subgroup X} (hD : XData Y F)
@@ -101,9 +93,9 @@ theorem false_of_levi (hLevi : LeviA6Free) {X : Type} [Group X] [Finite X]
     have := hD.card16
     omega
   obtain ⟨S, P, hP, hN, -, -, hNS, hTits⟩ :=
-    CFSG.Milestones.cl_lit_borel_tits_local_parabolic_all_models X t n 2 f hmodel
-      (pCoreOf 2 Y) hU (isPGroup_pCoreOf Y)
-  have hYP : Y ≤ P := (le_normalizer_pCoreOf Y).trans hN
+    LieType.BorelTits.lieModel_conclusion X t n 2 f hmodel
+      (pCoreOf 2 Y) hU (I1277.pcore_isPGroup Y)
+  have hYP : Y ≤ P := (AGLEmbeddingD2.le_normalizer_twoCore Y).trans hN
   obtain ⟨φ, hφs, -⟩ := hD.cfg.2.1
   exact hLevi X t n f hfam hmodel S P hP hNS hTits Y hYP φ hφs
 
@@ -116,7 +108,7 @@ theorem false_of_sz {X : Type} [Group X] [Finite X] {Y F : Subgroup X} (hD : XDa
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK']
   have h3 : 3 ∣ Nat.card X := (by norm_num : 3 ∣ 5760).trans hD.dvd5760
   rw [hcard] at h3
-  exact CFSG.GH74.GLS.Stage4.not_three_dvd_suzuki_order a h3
+  exact not_three_dvd_suzuki_order a h3
 
 theorem false_of_L4 {X : Type} [Group X] [Finite X] {Y F : Subgroup X} (hD : XData Y F)
     (h : StatedClassicalModel X .PSL 4 2 1) : False :=

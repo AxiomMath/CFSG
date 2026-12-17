@@ -4,6 +4,7 @@ public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Quasithin.Background.A4Defs
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -15,12 +16,6 @@ open scoped MatrixGroups
 section Eight
 
 variable {Hb : Type} [Group Hb] [Finite Hb]
-
-theorem card_psl_two_seven {X : Type} [Group X] (h : IsPSL 2 7 1 X) : Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_seven h
-
-theorem card_psl_two_forty_nine {X : Type} [Group X] (h : IsPSL 2 7 2 X) : Nat.card X = 58800 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_forty_nine h
 
 theorem card_centralizer_involution_psl49 {X : Type} [Group X] (h : IsPSL 2 7 2 X) (t : X)
     (ht : orderOf t = 2) : Nat.card (Subgroup.centralizer ({t} : Set X)) = 48 := by

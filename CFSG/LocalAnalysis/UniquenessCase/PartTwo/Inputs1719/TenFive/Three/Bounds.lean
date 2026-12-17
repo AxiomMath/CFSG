@@ -72,7 +72,7 @@ theorem twelve_le_rk_commSub_of_isSpecialType (hW : ∀ w : W, w ^ 2 = 1) {N : �
     intro h hh u hu
     exact mem_commSub_of_mem_normalizer (mem_normalizer_center_map hh) hu
   have hMD : commSub ⊤ E ≤ fixV ((⊥ : Subgroup ↥H).map H.subtype) := by
-    rw [Subgroup.map_bot, B1.fixV_bot]
+    rw [Subgroup.map_bot, S146zU.UF0.fixV_bot]
     exact le_top
   have hfree : commSub ⊤ E ⊓ fixV E = ⊥ := commSub_inf_fixV_eq_bot hW (by norm_num) (by norm_num) hE
   have hM1 : commSub ⊤ E ≠ ⊥ := by
@@ -113,7 +113,7 @@ theorem six_le_rkIdx_of_inverts_extraGood (hW : ∀ w : W, w ^ 2 = 1) {t x : Mul
   obtain ⟨H, N, hxH, hH, hN⟩ := hgood
   have h12 := twelve_le_rk_commSub_of_isSpecialType hW hH hN hxH hx
   have hx3 : x ^ 3 = 1 := by rw [← hx, pow_orderOf_eq_one]
-  have hE : IsElemAbelian 3 (Subgroup.zpowers x) := isElemAbelian_zpowers hx3
+  have hE : IsElemAbelian 3 (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
   have hinv' : ∀ y ∈ Subgroup.zpowers x, t * y * t⁻¹ = y⁻¹ := by
     intro y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
@@ -122,12 +122,6 @@ theorem six_le_rkIdx_of_inverts_extraGood (hW : ∀ w : W, w ^ 2 = 1) {t x : Mul
     rw [hk, hinv, inv_zpow]
   have hle := rk_commSub_le_two_mul_rkIdx hW (p := 3) (by norm_num) (by norm_num) hE ht hinv'
   omega
-
-omit [Finite W] in
-private theorem rkIdx_fixV_zpowers_conj (g y : MulAut W) :
-    rkIdx (fixV (Subgroup.zpowers (g * y * g⁻¹))) = rkIdx (fixV (Subgroup.zpowers y)) := by
-  unfold rkIdx
-  rw [FixVLat.index_fixV_zpowers_conj]
 
 omit [Finite W] in
 private theorem closure_insert_finset_insert [DecidableEq (MulAut W)] (t a : MulAut W)
@@ -155,7 +149,7 @@ private theorem rkIdx_fixV_closure_insert_finset_le [DecidableEq (MulAut W)] (t 
     rw [hcl]
     simp
   | insert a s ha ih =>
-    rw [closure_insert_finset_insert, FixVLat.fixV_sup_eq]
+    rw [closure_insert_finset_insert, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     obtain ⟨g, hg⟩ := hconj a (Finset.mem_insert_self a s)
     have hconj' : ∀ b ∈ s, ∃ g : MulAut W, b = g * t * g⁻¹ :=
       fun b hb => hconj b (Finset.mem_insert_of_mem hb)

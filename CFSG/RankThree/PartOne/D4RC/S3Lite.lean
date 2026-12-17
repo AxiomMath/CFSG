@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartOne.D4RC.Burnside
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.RankThree.PartOne.D4RC
 open Subgroup
 
 variable {K : Type*} [Group K] [Finite K]
-
-theorem rcn_exists_orderOf_eq {p : ℕ} [Fact p.Prime] {B : Subgroup K} (hB : IsPGroup p B)
-    (hB1 : B ≠ ⊥) : ∃ b ∈ B, orderOf b = p := by
-  obtain ⟨n, hn⟩ := hB.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hB1 (Subgroup.card_eq_one.1 (by simpa using hn))
-  have hdvd : p ∣ Nat.card B := by
-    rw [hn]
-    exact dvd_pow_self p hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := B) p hdvd
-  exact ⟨x, x.2, by rw [← hx]; exact Subgroup.orderOf_coe x⟩
 
 theorem rcn_exists_normalizer_line {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {S E P Z : Subgroup K}
     (hSp : IsPGroup p S) (hES : E ≤ S) (hEp : ∀ x ∈ E, x ^ p = 1) (hEc : Nat.card E = p ^ 2)

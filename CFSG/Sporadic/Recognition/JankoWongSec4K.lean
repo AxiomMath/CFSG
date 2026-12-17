@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongSec4Cubes
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

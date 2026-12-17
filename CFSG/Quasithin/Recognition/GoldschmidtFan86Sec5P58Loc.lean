@@ -54,7 +54,7 @@ theorem conj_mem_nbrStab {v : V} {g h : G} (hg : g • v = v) (hh : h ∈ nbrSta
 theorem exists_swap (h40 : Fan40 F) {v p q ω : V} (hv3 : valence Γ v = 3) (hp : Γ.Adj v p)
     (hq : Γ.Adj v q) (hω : Γ.Adj v ω) (hpq : p ≠ q) (hpω : p ≠ ω) (hqω : q ≠ ω) :
     ∃ y ∈ nbrStab Γ G ω, y • v = v ∧ y • p = q ∧ y • q = p := by
-  obtain ⟨y, hyω, hyK⟩ := IsConcreteLE.not_le_iff_exists.1 (F.not_nbrStab_le_nbrStab h40 hω.symm)
+  obtain ⟨y, hyω, hyK⟩ := not_le_iff_exists_mem_notMem.1 (F.not_nbrStab_le_nbrStab h40 hω.symm)
   have hyv : y • v = v := mem_nbrStab.1 hyω v hω.symm
   have hyω' : y • ω = ω := MulAction.mem_stabilizer_iff.1 (F.nbrStab_le_stabilizer ω hyω)
   have hadj : ∀ n, Γ.Adj v n → Γ.Adj v (y • n) := fun n hn => by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Gate
 public import CFSG.Timmesfeld.Bridge.RootClosureRankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,7 +68,7 @@ theorem exists_special_of_mem_pCore (h : Hyp G D) (hc : RootClosure D) (hs : Spe
     · exact Or.inr ⟨h4, hD.sq_mem hs.1 ht.1 h4,
         Subgroup.pow_mem _ (Subgroup.mul_mem _ hs.2 ht.2) 2⟩
     · exfalso
-      have h1 := Special.eq_one_of_mem_of_isPGroup hP2 (Subgroup.mul_mem _ hs.2 ht.2) hodd
+      have h1 := eq_one_of_odd_of_mem hP2 (Subgroup.mul_mem _ hs.2 ht.2) hodd
       apply hnc
       rw [eq_inv_of_mul_eq_one_left h1, hD.inv_eq ht.1]
   set N : Subgroup G := Subgroup.closure W with hNdef
@@ -81,7 +83,7 @@ theorem exists_special_of_mem_pCore (h : Hyp G D) (hc : RootClosure D) (hs : Spe
     intro s hs t ht
     rw [Special.commutatorElement_eq_mul_sq (hD.mul_self_eq_one hs.1) (hD.mul_self_eq_one ht.1)]
     rcases hWcomm s hs t ht with h' | ⟨-, h'⟩
-    · exact Or.inl ((commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hs.1)
+    · exact Or.inl ((commute_iff_sq_eq_one (hD.mul_self_eq_one hs.1)
         (hD.mul_self_eq_one ht.1)).1 h')
     · exact Or.inr h'
   obtain ⟨c, hcW, hcN, hcZ, -⟩ := exists_mem_center_of_ne_bot (S := W) (N := N)
@@ -144,14 +146,14 @@ theorem exists_special_of_mem_pCore (h : Hyp G D) (hc : RootClosure D) (hs : Spe
       exact Subgroup.mul_mem _ (right_mem_line hfW.1) (hN1 f (right_mem_line hfW.1))
     have hsq : (f * y) ^ 2 = (y * f) ^ 2 := by
       rcases hWcomm f hfW y hyW with h' | ⟨h4, -⟩
-      · rw [(commute_iff_mul_sq_eq_one hf2 hy2).1 h',
-          (commute_iff_mul_sq_eq_one hy2 hf2).1 h'.symm]
+      · rw [(commute_iff_sq_eq_one hf2 hy2).1 h',
+          (commute_iff_sq_eq_one hy2 hf2).1 h'.symm]
       · exact mul_sq_eq_mul_sq_comm hf2 hy2 h4
     have hzL₀e : (f * y) ^ 2 ∈ rootGroup D (e * c * e⁻¹) ⊔ rootGroup D (e * f * e⁻¹) := by
       rw [hsq, show (y * f) ^ 2 = y * (f * y * f⁻¹) by rw [hD.inv_eq hfW.1, sq]; group]
       exact Subgroup.mul_mem _ (right_mem_line hyW.1) (hN2 y (right_mem_line hyW.1))
     by_cases hz1 : (f * y) ^ 2 = 1
-    · have hfy : Commute f y := (commute_iff_mul_sq_eq_one hf2 hy2).2 hz1
+    · have hfy : Commute f y := (commute_iff_sq_eq_one hf2 hy2).2 hz1
       have hyL₀ : y ∈ rootGroup D c ⊔ rootGroup D f := mem_sup_of_commute_of_lineTI h hc hs
         hconn hcW.1 hfW.1 hcf hcfD hfT hL₀ hyW.1 (hcW' y hyW).symm hfy.symm
       exact normalizesLine_of_lineTI h hc hs hcW.1 hfW.1 hcf hcfD hfT hL₀ hfW.1
@@ -305,7 +307,7 @@ theorem commute_barCenterMk_iff [Finite G] (hD : IsRootInvolutionSet D)
           not_mem_center hclassB hroot hnd _ ⟨_, hwS, rfl⟩
         apply hnc
         rw [← QuotientGroup.eq_one_iff (N := Subgroup.center (X ⧸ CFSG.pCore 2 X))]
-        have h1 := (commute_iff_mul_sq_eq_one
+        have h1 := (commute_iff_sq_eq_one
           (show barCenterMk X e * barCenterMk X e = 1 by rw [← map_mul, he2, map_one])
           (show barCenterMk X f * barCenterMk X f = 1 by rw [← map_mul, hf2, map_one])).1 hcomm
         rw [← map_mul, ← map_pow] at h1
@@ -433,7 +435,7 @@ theorem gate_or_degenerate {G : Type} [Group G] {D : Set G} (h : Hyp G D) (hc : 
   have hgenB : Subgroup.closure (barClass X x) = ⊤ := by
     rw [barClass, ← MonoidHom.map_closure, hgen,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-  have hO2 : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := pCore_quotient_pCore_eq_bot
+  have hO2 : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   have hO2' : ∀ N : Subgroup (X ⧸ CFSG.pCore 2 X), N.Normal → IsPGroup 2 N → N = ⊥ :=
     fun N hNn hNp => eq_bot_iff.2 (hO2 ▸ le_sSup ⟨hNn, hNp⟩)
   set K := X ⧸ CFSG.pCore 2 X with hK
@@ -507,7 +509,7 @@ theorem gate_or_degenerate {G : Type} [Group G] {D : Set G} (h : Hyp G D) (hc : 
       · exfalso
         have hcm := commute_of_mem_sup_rootGroup hb ha hba he₂L hf₂L
         rw [he₂eq, hf₂eq] at hcm
-        exact not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one he₁D)
+        exact Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one he₁D)
           (hD.mul_self_eq_one hf₁D) h4G ((Commute.conj_iff u).1 hcm)
       · exact ⟨f₂, hf₂, hf₂c, hf₂cD, hf₂L⟩
     · exact ⟨e₂, he₂, he₂c, he₂cD, he₂L⟩

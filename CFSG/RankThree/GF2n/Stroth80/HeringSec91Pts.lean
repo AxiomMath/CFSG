@@ -12,6 +12,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec311bNatData
 public import CFSG.RankThree.GF2n.Stroth80.Sec91
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -68,7 +70,7 @@ theorem exists_pts91 (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t :
     obtain ⟨e, -, he, -⟩ := hc.hyp.cp
     exact charP_two_of_card_eq_two_pow (hK.trans he)
   have hq4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   have : Nonempty (Fin 2 ⊕ Fin 2) := ⟨Sum.inl 0⟩
   have h3 : 3 ≤ Module.finrank K (Fin 2 ⊕ Fin 2 → K) := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -92,7 +94,7 @@ theorem card_Vt_inf_QB_plus4 {hc : Ctx M Q Z B} {t : G} {K : Type} [Field K] [Fi
     Nat.card ↥(Vt M (LB M Q B) B Z t ⊓ QB B) = Nat.card Z ^ 4 := by
   classical
   have hZW0 : Z ≤ Vt M (LB M Q B) B Z t ⊓ QB B :=
-    le_inf (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
+    le_inf (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t) hc.Z_le_QB.1
   have hQ := nondegenerate_polarBilin_quadPlus 2 K
   have h1 := card_eq_of_secVec (Z := Z) ψ hZW0 inf_le_left
     {x | polar (quadPlus 2 K) u x = 0} (fun x => P.perp x)

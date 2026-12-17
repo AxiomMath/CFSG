@@ -42,25 +42,26 @@ variable (K : Type) [Field K]
 @[expose] def a3Vec (k : Fin 4) : RootModule Tag.E6 K := Finsupp.single (a3Label k) 1
 
 theorem rootVec_a3Weight (k : Fin 4) : rootVec Tag.E6 K (a3Weight k) = a3Vec K k :=
-  C2E6Std.rootVec_eq_single (isRoot_a3Weight k)
+  Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_a3Weight k)
 
 variable {K}
 
 theorem a3Vec_apply (k i : Fin 4) : a3Vec K k (a3Label i) = if i = k then 1 else 0 := by
   rw [a3Vec, Finsupp.single_apply]
   by_cases h : i = k
-  · rw [ite_eq_left (congrArg a3Label h).symm, ite_eq_left h]
-  · rw [ite_eq_right fun e => h (a3Label_injective e).symm, ite_eq_right h]
+  · rw [ite_eq_left (congrArg a3Label h), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (a3Label_injective e), ite_eq_right h]
 
 theorem rootVec_apply_a3Label (γ : Fin Tag.E6.rank → ℤ) (i : Fin 4) :
     rootVec Tag.E6 K γ (a3Label i) = if γ = a3Weight i then 1 else 0 := by
   by_cases hγ : IsRoot Tag.E6 γ
-  · rw [C2E6Std.rootVec_eq_single hγ, Finsupp.single_apply]
+  · rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single hγ, Finsupp.single_apply]
     by_cases h : γ = a3Weight i
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [C2E6Std.rootVec_eq_zero_of_not hγ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm,
+        ite_eq_right h]
+  · rw [C2E6Std.rootVec_eq_zero_of_not hγ, zero_apply, ite_eq_right]
     rintro rfl
     exact hγ (isRoot_a3Weight i)
 
@@ -83,12 +84,12 @@ theorem eq_sum_of_mem_a3Module {m : RootModule Tag.E6 K} (hm : m ∈ a3Module K)
     conv_lhs => rw [hx, hy]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.add_apply, add_smul]
+    rw [add_apply, add_smul]
   | smul c x _ hx =>
     conv_lhs => rw [hx]
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, mul_smul]
+    rw [smul_apply, smul_eq_mul, mul_smul]
 
 theorem rootVec_mem_a3Module {γ : Fin Tag.E6.rank → ℤ}
     (h : (∀ m : Fin 72, e6RootVec m ≠ γ) ∨ ∃ k, a3Weight k = γ) :
@@ -170,16 +171,16 @@ theorem a3Mat_mul {g h : ModGL Tag.E6 K} (_hg : g ∈ subsystemGroup Tag.E6 K su
     a3Mat (g * h) = a3Mat g * a3Mat h := by
   ext i j
   rw [a3Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_a3Vec hh, map_sum,
-    Finsupp.finsetSum_apply, Matrix.mul_apply]
+    sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 theorem a3Mat_xUnit {i₀ : Fin 6} (hi : e6Index i₀ ∈ support134) {p q : Fin 4}
     (hpq : ∀ i j : Fin 4, a3Weight j + Pi.single (e6Index i₀) 1 = a3Weight i ↔ (i = p ∧ j = q))
     (t : K) : a3Mat (xUnit Tag.E6 K (e6Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [a3Mat, Matrix.of_apply, coe_xUnit, xOp_a3Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [a3Mat, Matrix.of_apply, coe_xUnit, xOp_a3Vec hi, add_apply, smul_apply,
     rootVec_apply_a3Label, a3Vec_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   have key := hpq i j
   by_cases h : a3Weight j + Pi.single (e6Index i₀) 1 = a3Weight i
@@ -192,7 +193,7 @@ theorem a3Mat_yUnit {i₀ : Fin 6} (hi : e6Index i₀ ∈ support134) {p q : Fin
     (hpq : ∀ i j : Fin 4, a3Weight j - Pi.single (e6Index i₀) 1 = a3Weight i ↔ (i = p ∧ j = q))
     (t : K) : a3Mat (yUnit Tag.E6 K (e6Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [a3Mat, Matrix.of_apply, coe_yUnit, yOp_a3Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [a3Mat, Matrix.of_apply, coe_yUnit, yOp_a3Vec hi, add_apply, smul_apply,
     rootVec_apply_a3Label, a3Vec_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   have key := hpq i j
   by_cases h : a3Weight j - Pi.single (e6Index i₀) 1 = a3Weight i
@@ -234,7 +235,7 @@ theorem a3Mat_torusElt (i : Fin Tag.E6.rank) (a : Kˣ) :
       ((a ^ (∑ j, Tag.E6.cartan i j * a3Weight k j) : Kˣ) : K) := by
   ext p q
   rw [a3Mat, Matrix.of_apply, ← rootVec_a3Weight, torusElt_rootVec i a (isRoot_a3Weight q),
-    rootVec_a3Weight, Finsupp.smul_apply, a3Vec_apply, Matrix.diagonal_apply]
+    rootVec_a3Weight, smul_apply, a3Vec_apply, Matrix.diagonal_apply]
   by_cases h : p = q
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul, mul_one]
@@ -480,33 +481,6 @@ theorem mem_subsystemTorus_a3 {g : ModGL Tag.E6 K} :
     exact mul_mem (mul_mem (torusElt_mem_subsystemTorus mem_support134_0 a)
       (torusElt_mem_subsystemTorus mem_support134_2 b))
       (torusElt_mem_subsystemTorus mem_support134_3 c)
-
-theorem list_prod_weylElt_rootVec_E6 (ω : List (Fin Tag.E6.rank)) {β : Fin Tag.E6.rank → ℤ}
-    (hβ : IsRoot Tag.E6 β) : ∃ ε : K, ε ≠ 0 ∧
-      (((ω.map fun i => weylElt Tag.E6 K i 1).prod : ModGL Tag.E6 K) :
-        Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K β) =
-      ε • rootVec Tag.E6 K ((coxeterSystem Tag.E6).wordProd ω • β) := by
-  induction ω with
-  | nil => exact ⟨1, one_ne_zero, by simp⟩
-  | cons i ω ih =>
-    obtain ⟨ε, hε, h⟩ := ih
-    refine ⟨ε * ((-1) ^ stringDown Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) *
-      (((1 : Kˣ) ^ (-∑ j, Tag.E6.cartan i j * ((coxeterSystem Tag.E6).wordProd ω • β) j) : Kˣ) :
-        K)), mul_ne_zero hε (by simp), ?_⟩
-    have e : (coxeterSystem Tag.E6).wordProd (i :: ω) • β =
-        reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) := by
-      rw [CoxeterSystem.wordProd_cons, mul_smul]
-      exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
-      weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
-
-theorem canonicalRep_rootVec_E6 (w : WeylGroup Tag.E6) {β : Fin Tag.E6.rank → ℤ}
-    (hβ : IsRoot Tag.E6 β) : ∃ ε : K, ε ≠ 0 ∧
-      (canonicalRep (coxeterSystem Tag.E6) K w : Module.End K (RootModule Tag.E6 K))
-        (rootVec Tag.E6 K β) = ε • rootVec Tag.E6 K (w • β) := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem Tag.E6).exists_isReduced w
-  rw [canonicalRep_wordProd hω]
-  exact list_prod_weylElt_rootVec_E6 ω hβ
 
 theorem a3Weight_height : ∀ i j : Fin 4,
     (height (a3Weight j) < height (a3Weight i) ↔ i < j) ∧
@@ -806,7 +780,7 @@ theorem a3Rep_injective : Function.Injective (a3Rep K) := by
     intro j j' hj' hlt
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec_E6 (K := K) w (isRoot_a3Weight j)
     have h0 := borel_apply_a3Vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hlt
-    rw [← hn j, ← rootVec_a3Weight, hne, ← hj', rootVec_a3Weight, Finsupp.smul_apply,
+    rw [← hn j, ← rootVec_a3Weight, hne, ← hj', rootVec_a3Weight, smul_apply,
       a3Vec_apply, ite_eq_left rfl, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_a3Weight hw (smul_a3Weight_eq_of_not_lt hw hprec)

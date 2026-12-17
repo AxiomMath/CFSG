@@ -13,9 +13,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.ThCent CFSG.KC.Th.Spec CFSG.KC.Th.Spec.F
 local notation "𝕄" g:max =>
   ((Subtype.val g : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2))
 
-theorem thLet_andB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem runK_eq (c rm ONE : ℕ) : ∀ (prog : List Op) (R : ℕ → ℕ) (k : (ℕ → ℕ) → Bool),
     runK c rm ONE prog R k = k (runPk c rm ONE prog R)
   | [], _, _ => rfl
@@ -24,18 +21,18 @@ theorem runK_eq (c rm ONE : ℕ) : ∀ (prog : List Op) (R : ℕ → ℕ) (k : (
     | mul i j t =>
       change strictF (mulB c rm (R i) (R j)) (fun v => runK c rm ONE prog (updN R t v) k) =
         k (strictF (mulB c rm (R i) (R j)) fun v => runPk c rm ONE prog (updN R t v))
-      rw [strictF_eq, strictF_eq, runK_eq]
+      rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7, runK_eq]
     | pow e i t =>
       change strictF (powB c rm ONE (R i) e 6) (fun v => runK c rm ONE prog (updN R t v) k) =
         k (strictF (powB c rm ONE (R i) e 6) fun v => runPk c rm ONE prog (updN R t v))
-      rw [strictF_eq, strictF_eq, runK_eq]
+      rw [KD.ThCent.L.strictF_eq7, KD.ThCent.L.strictF_eq7, runK_eq]
 
 theorem relsOK_spec {c rm ONE : ℕ} {E Ei : ℕ → ℕ} :
     ∀ {ws : List (List (Fin 6 × Bool))}, relsOK c rm ONE E Ei ws = true →
       ∀ r ∈ ws, relFrom c rm E Ei r ONE = ONE
   | [], _, _, hr => absurd hr List.not_mem_nil
   | w :: ws, h, r, hr => by
-    obtain ⟨h1, h2⟩ := thLet_andB.1 h
+    obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 h
     rcases List.mem_cons.1 hr with rfl | hr
     · exact Nat.eq_of_beq_eq_true h1
     · exact relsOK_spec h2 r hr
@@ -45,8 +42,8 @@ theorem pairsOK_spec {c rm ONE S : ℕ} {E Ei : ℕ → ℕ} :
       mulB c rm (E k) (Ei k) = ONE ∧ mulB c rm S (E k) = mulB c rm (E k) S
   | 0, _, _, hk => absurd hk (Nat.not_lt_zero _)
   | n + 1, h, k, hk => by
-    obtain ⟨h1, h2⟩ := thLet_andB.1 h
-    obtain ⟨h3, h4⟩ := thLet_andB.1 h1
+    obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 h
+    obtain ⟨h3, h4⟩ := KDenseP.rpAnd.1 h1
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact pairsOK_spec h2 k hk
     · exact ⟨Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4⟩
@@ -90,7 +87,7 @@ theorem pkMat_relFrom (g : Fin 6 → J) {E Ei : ℕ → ℕ} (hE : ∀ i : Fin 6
       cases s
       · exact hEi i
       · exact hE i
-    rw [strictF_eq, pkMat_relFrom g hE hEi r _ (x * cond y.2 (g y.1) (g y.1)⁻¹)
+    rw [KD.ThCent.L.strictF_eq7, pkMat_relFrom g hE hEi r _ (x * cond y.2 (g y.1) (g y.1)⁻¹)
       (by rw [pkMat_mulB hk, hx, hy, mat_mul]), List.map_cons, List.prod_cons, mul_assoc]
 
 end CFSG.KC.ThLet

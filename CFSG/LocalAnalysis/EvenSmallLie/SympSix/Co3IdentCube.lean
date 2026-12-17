@@ -5,17 +5,8 @@ public meta import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentFacts
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentCubeInputs
-public import Certificates.Certificate3095
-public import Certificates.Certificate3089
-public import Certificates.Certificate3093
-public import Certificates.Certificate3094
-public import Certificates.Certificate2151
 public import Certificates.Certificate2152
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2158
-public import Certificates.Certificate2161
-public import Certificates.Certificate2162
+import Certificates.Kernel.LocalComp.Co3IdentCubeK
 
 public section
 
@@ -124,15 +115,6 @@ theorem fix_iff
     show ((bcbM * (psi z : co3M) * bcbM⁻¹ : co3M) : Equiv.Perm (Fin 276)) = perm z
     rw [mu_perm, h, mul_inv_cancel_right]
 
-theorem cube_check :
-    ∀ j < 4608, commutesA 276 hList[j]! yArr = true →
-      ((allLt 4608 fun i => !commutesA 276 hList[i]! yArr ||
-        eqA 276 (compA 276 kpArr (compA 276 hList[i]! (compA 276 kpArr hList[j]!)))
-          (compA 276 hList[j]! hList[i]!)) &&
-        eqA 276 (compA 276 uArr hList[j]!) (compA 276 hList[j]! uArr)) =
-      (eqA 276 hList[j]! kpArr || eqA 276 hList[j]! kpcArr) :=
-  Certificates.certificate3095
-
 theorem rep_uP :
     Rep 276 uArr uP := by
   rw [uP_eq]
@@ -171,7 +153,7 @@ theorem cube_iff
       bcbM * psi x₂ * bcbM⁻¹ = ((z * x₀ * z⁻¹ : edgeGroup) : co3M)) ∧
       bcbM * psi z * bcbM⁻¹ = z) ↔ (z : co3M) = kpM ∨ (z : co3M) = kpM * mc := by
   obtain ⟨j, hj, rfl⟩ := exists_eltH z
-  have hc := cube_check j hj ((commutesA_iff (rep_eltH hj) rep_yH).2 hz)
+  have hc := CertificateChecks.KernelLC.Co3Id.facts3095 j hj ((commutesA_iff (rep_eltH hj) rep_yH).2 hz)
   rw [chain_iff, fix_iff]
   have hrhs : ((eltH j : co3M) = kpM ∨ (eltH j : co3M) = kpM * mc) ↔
       (eqA 276 hList[j]! kpArr || eqA 276 hList[j]! kpcArr) = true := by

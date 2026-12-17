@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ClassicalCases
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUUnitary
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2E2Tools
 public import CFSG.RankThree.PartOne.K1214.SylowSU3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -385,7 +386,7 @@ theorem false_of_kF135Hyp_projSU_three_e2 {n : ℕ} (hn : 1 ≤ n) (e : S ≃* p
       ((rankLE2_projSU_three hn hp hp2).of_mulEquiv e.symm)
       (fun Q => CFSG.LocalAnalysis.RankFourTheoremC.isMulCommutative_sylow_of_mulEquiv e
         (isMulCommutative_sylow_projSU_three hn hp hp7) Q)
-  obtain ⟨φ, hφP, hφI⟩ := IsConcreteLE.not_le_iff_exists.1 hinn
+  obtain ⟨φ, hφP, hφI⟩ := not_le_iff_exists_mem_notMem.1 hinn
   set K := GaloisField 2 (2 * n)
   have hU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn, GaloisField.card 2 (2 * n) (by omega)⟩
   have hq : ¬(3 = 3 ∧ 2 ^ n = 2) := fun ⟨_, h2⟩ => by
@@ -395,7 +396,7 @@ theorem false_of_kF135Hyp_projSU_three_e2 {n : ℕ} (hn : 1 ≤ n) (e : S ≃* p
   set eT : psu3T hU ≃* projSU 3 2 n :=
     e₁.trans (CFSG.RankThree.PartTwo.Sec4.projSUEquivUnitaryPSU 2 n hU).symm with heT
   set ε : S ≃* psu3T hU := e.trans eT.symm with hε
-  have hne := CFSG.RankThree.PartTwo.Sec13.F135Last.two_pow_ne_of_two_le' hn2
+  have hne := two_pow_ne_of_two_le hn2
   have hlie := CFSG.RankThree.PartTwo.Sec4.Census.lieModel_projSU (n := 3) (p := 2) (e := n)
     ⟨Nat.prime_two, by omega, le_refl 3, fun h => hne.1 (Prod.mk.inj h).2⟩
   have hout : OutPChain p (psu3T hU) := CFSG.RankThree.PartTwo.Sec13.F135Last.chain_psu eT hp hp7

@@ -37,13 +37,13 @@ theorem dConnected_of_wSet_clique5 (hd : TightDatum R S t) (hc : TightCls Y R S 
     · have hne : (ρ 0).K ≠ (ρ i).K := by
         rw [hρ 0, hρ i]
         exact hinj.ne (Ne.symm hi)
-      have h := (repElt_commute_iff_gen c (ρ 0) (ρ i) hne).mpr (by
+      have h := (Q3T8.Asc77.T8.repElt_commute_iff c (ρ 0) (ρ i) hne).mpr (by
         rw [hρ 0, hρ i]
         exact hadj 0 i (Ne.symm hi))
       exact h.symm
   have hinj' : Function.Injective (fun i => T8.repElt (ρ i)) := fun i j h => hinj (by
     rw [← hρ i, ← hρ j]
-    exact (repElt_eq_iff_gen c (ρ i) (ρ j)).mp h)
+    exact (Q3T8.Asc77.T8.repElt_eq_iff c (ρ i) (ρ j)).mp h)
   have h5 : (Set.range fun i => T8.repElt (ρ i)).ncard = 5 := by
     rw [Set.ncard_range_of_injective hinj', Nat.card_eq_fintype_card, Fintype.card_fin]
   have hle := Set.ncard_le_ncard hsub (Set.toFinite _)

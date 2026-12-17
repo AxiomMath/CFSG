@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -21,83 +22,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil (D : Data G) {V L : Subgroup G}
-    (h : Setting16 D ⊥ V L) :
-    wSub ⊥ V h.hyp151.isElemAbelian L ⊓ centralizer (L : Set G) =
-      preTil ⊥ V h.hyp151.isElemAbelian
-        (commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
-          fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) := by
-  have hV := h.hyp151.isElemAbelian
-  have hMs : D.M ≤ stabTil ⊥ V :=
-    le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer h.hyp151.hyp125.pairFacts.le_normalizer₀
-  have hL : L ≤ stabTil ⊥ V := h.hyp151.le.trans hMs
-  have hmain : wSub ⊥ V hV L ⊓ centralizer (L : Set G) =
-      preTil ⊥ V hV (commSub ⊤ (barSub ⊥ V hV L) ⊓ fixV (barSub ⊥ V hV L)) := by
-    refine le_antisymm ?_ ?_
-    · intro v hv
-      have hvW : v ∈ wSub ⊥ V hV L := (Subgroup.mem_inf.1 hv).1
-      have hvC : v ∈ centralizer (L : Set G) := (Subgroup.mem_inf.1 hv).2
-      have hvV : v ∈ V := preTil_le ⊥ V hV _ hvW
-      rw [mem_preTil_iff_of_mem ⊥ V hV _ hvV, Subgroup.mem_inf]
-      constructor
-      · unfold wSub wTil at hvW
-        rwa [mem_preTil_iff_of_mem ⊥ V hV _ hvV] at hvW
-      · rw [← mem_preTil_iff_of_mem ⊥ V hV _ hvV,
-          s15_Glue_mem_preTil_fixV_iff ⊥ V L hV hL hvV]
-        intro e he
-        rw [Subgroup.mem_bot]
-        have h := (Subgroup.mem_centralizer_iff.1 hvC) e he
-        calc e * v * e⁻¹ * v⁻¹ = (v * e) * e⁻¹ * v⁻¹ := by rw [h]
-          _ = 1 := by group
-    · intro v hv
-      have hvV : v ∈ V := preTil_le ⊥ V hV _ hv
-      have hmem : mkTil ⊥ V hV (IntMod.mk hV ⟨v, hvV⟩) ∈
-          commSub ⊤ (barSub ⊥ V hV L) ⊓ fixV (barSub ⊥ V hV L) :=
-        (mem_preTil_iff_of_mem ⊥ V hV _ hvV).1 hv
-      rw [Subgroup.mem_inf] at hmem
-      rw [Subgroup.mem_inf]
-      constructor
-      · unfold wSub wTil
-        rw [mem_preTil_iff_of_mem ⊥ V hV _ hvV]
-        exact hmem.1
-      · rw [Subgroup.mem_centralizer_iff]
-        intro l hl
-        have hfix : v ∈ preTil ⊥ V hV (fixV (barSub ⊥ V hV L)) := by
-          rw [mem_preTil_iff_of_mem ⊥ V hV _ hvV]
-          exact hmem.2
-        rw [s15_Glue_mem_preTil_fixV_iff ⊥ V L hV hL hvV] at hfix
-        have h := hfix l hl
-        rw [Subgroup.mem_bot] at h
-        have h1 : l * v * l⁻¹ = v := mul_inv_eq_one.1 h
-        calc l * v = (l * v * l⁻¹) * l := by group
-          _ = v * l := by rw [h1]
-  simpa [lBar] using hmain
-
-omit [Finite G] in
-private theorem s16h_sl28_pbb_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro hx
-    have hx' : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 hx
-    rw [mem_modNull] at hx'
-    exact IntMod.val_injective (by simpa using hx')
-  · rintro rfl
-    exact map_one _
-
-omit [Finite G] in
-private theorem s16h_sl28_pbb_card_preTil_bot {V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (S : Subgroup (Vtil ⊥ V hV)) :
-    Nat.card ↥(preTil ⊥ V hV S) = Nat.card ↥S := by
-  unfold preTil
-  rw [Subgroup.card_map_of_injective (f := valHom V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (fun x y h => IntMod.val_injective h)]
-  rw [← Subgroup.card_map_of_injective (f := mkTil ⊥ V hV)
-    (K := S.comap (mkTil ⊥ V hV)) (s16h_sl28_pbb_mkTil_bot_injective hV),
-    Subgroup.map_comap_eq_self_of_surjective (mkTil_surjective ⊥ V hV) S]
 
 theorem s16h_sl28_seven_dichotomy_of_scalar_data
     (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
@@ -148,10 +72,10 @@ theorem s16h_sl28_seven_dichotomy_of_scalar_data
   have hcardZ0S : Nat.card ↥Z0 = Nat.card ↥S := by
     have hmap : S = (intSub V hV Z0).map (mkTil ⊥ V hV) := by
       rw [hSdef, imgTil]
-    rw [hmap, Subgroup.card_map_of_injective (s16h_sl28_pbb_mkTil_bot_injective hV)]
+    rw [hmap, Subgroup.card_map_of_injective (s16c167_mkTil_bot_injective hV)]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (G := G) hZ0leV).symm.toEquiv
   have hpowZbar : Nat.card ↥Zbar = 2 ^ rk ↥Zbar :=
-    card_eq_two_pow (s15_Infra_vtil_sq_eq_one ⊥ V hV) Zbar
+    card_eq_two_pow (s15_LP_vtil_sq_eq_one ⊥ V hV) Zbar
   have hrkZbar : rk ↥Zbar = 3 := by
     have h2 : 2 ^ rk ↥Zbar = 2 ^ 3 := by
       rw [← hpowZbar, hcard]
@@ -183,13 +107,13 @@ theorem s16h_sl28_seven_dichotomy_of_scalar_data
         CFSG.Quasithin.mem_fixV_zpowers_iff_apply.mp hz.2
       exact Subgroup.mem_bot.mpr (hfpf z hzZ hzf)
     have hthree : 3 ≤ rk ↥S :=
-      s16c167_three_le_rk_of_order_seven (s15_Infra_vtil_sq_eq_one ⊥ V hV) hd7 hSmap hfixS hSne
+      s16c167_three_le_rk_of_order_seven (s15_LP_vtil_sq_eq_one ⊥ V hV) hd7 hSmap hfixS hSne
     have hSeqZbar : S = Zbar :=
-      eq_of_le_of_rk_le (s15_Infra_vtil_sq_eq_one ⊥ V hV) hS_le_Zbar (by omega)
+      eq_of_le_of_rk_le (s15_LP_vtil_sq_eq_one ⊥ V hV) hS_le_Zbar (by omega)
     have hcardZ0 : Nat.card ↥Z0 = 8 := by
       rw [hcardZ0S, hSeqZbar, hcard]
     have hcardPre : Nat.card ↥(preTil ⊥ V hV Zbar) = 8 := by
-      rw [s16h_sl28_pbb_card_preTil_bot hV Zbar, hcard]
+      rw [s16h_mixed_card_preTil_bot hV Zbar, hcard]
     have hZ0eqPre : Z0 = preTil ⊥ V hV Zbar :=
       Subgroup.eq_of_le_of_card_ge hZ0lePre (by omega)
     exact hZ0eqPre.trans hCeq.symm

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONHyp31
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem fourAFacts_of_lamLike2 {IsK : GroupClass} {S : List TauCeti.SporadicName
     exact lam_isLamLike2 (htw trivial) hAs hA2 hin hN₀L hcov.2.1
   · intro G _ _ K₁ N₀ hq hK hcan Y _ _ hY hsecY
     have hab : TwoSubgroupsAbelian Y := fun P hP x hx y hy =>
-      commute_of_exp_two (hY.2 P hP).1 x hx y hy
+      comm_of_sq_one (hY.2 P hP).1 x hx y hy
     obtain ⟨A, f, hf⟩ := hsecY
     have : Group.IsSolvable Y := hY.1
     have hsolA : Group.IsSolvable ↥A :=

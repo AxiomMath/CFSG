@@ -34,7 +34,7 @@ theorem bParam_le_of_homogeneous {W : Type} [CommGroup W] [Finite W] (hW : ∀ w
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXY).mp hXn
   have hAX : A ≤ Subgroup.normalizer (X : Set (MulAut W)) := hAY.trans hYX
   have hodd : Odd (Nat.card ↥(irrSet X)) := odd_card_irrSet_of_homog hW hfix hI hhom
-  obtain ⟨N, hN, hNstab⟩ := exists_stable_mem_irrSet hAX (E3.isPGroup_of_isElemAbelian2 hAel) hodd
+  obtain ⟨N, hN, hNstab⟩ := exists_stable_mem_irrSet hAX (IsElemAbelian2.isPGroup hAel) hodd
   have hNstabSub : A ≤ stabSub N := fun a ha =>
     mem_stabSub_of_invariant (fun u hu => hNstab a ha u hu)
       (fun u hu => hNstab a⁻¹ (A.inv_mem ha) u hu)

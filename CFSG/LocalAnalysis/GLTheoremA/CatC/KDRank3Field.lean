@@ -36,18 +36,6 @@ theorem dvd_of_dvd_index_chain {G : Type*} [Group G] {I D E : Subgroup G} (hID :
     · exact h''.trans h2
     · exact absurd h'' h3
 
-theorem not_dvd_pow_sub_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : ¬ p ∣ p ^ f - 1 := by
-  intro h
-  have h1 : p ∣ p ^ f := dvd_pow_self p (by omega)
-  have h2 : p ^ f - 1 + 1 = p ^ f := Nat.sub_add_cancel (Nat.one_le_pow _ _ hp.pos)
-  rw [← h2] at h1
-  exact hp.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right h).1 h1))
-
-theorem card_ringEquiv_eq {K : Type*} [Field K] {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
-    (hK : Nat.card K = p ^ f) : Nat.card (K ≃+* K) = f :=
-  (CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp hf
-    hK).choose_spec.2.2.2.1
-
 theorem card_outer_eq_of_surj {N A : Type*} [Group N] [Group A] (Θ : MulAut N →* A)
     (hs : Function.Surjective Θ) (hker : Θ.ker = (MulAut.conj : N →* MulAut N).range) :
     Nat.card (Outer N) = Nat.card A := by

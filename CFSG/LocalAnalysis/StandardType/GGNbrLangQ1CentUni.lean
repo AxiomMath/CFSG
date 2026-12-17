@@ -25,7 +25,7 @@ theorem q1CentUni_recipe {d m p : ℕ} {K : Type} [Field K] [Finite K]
     (hJ : CFSG.Open.IsComponentOf J (ggAutFixedSubgroup u)) :
     CFSG.StandardType.LargeEvenMarking J (fun _ _ _ IJ _ θJ =>
       (∀ a ∈ A, ∀ j ∈ J, a j ∈ J) ∧ GGAutsInduceOn A J θJ IJ) := by
-  have hF := unitaryFieldData_of_card hm hK
+  have hF := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hm hK
   have : CharP K 2 := hF.charP
   obtain ⟨τ, hτ, hτQ⟩ := exists_unitaryInvolution hm hK
   obtain ⟨s, hsN, hs, rfl⟩ := q1CentUni_exists_lift hK hm τ hτ hτQ (hAI u huA)

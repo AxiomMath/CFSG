@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientForm
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityTransposition
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4Outer
 public import CFSG.HardMathSupport.Lang.Coordinator.D4Bridge.Bridge
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -128,20 +130,6 @@ private theorem d4TrialityAut_conj_d4Graph_one :
         rw [hx]
     _ = (d4P K)⁻¹ * (x : ModGL Tag.D4 K) * d4P K := by rw [inv_inv]
 
-private theorem d4Graph_one_pow_three : d4Graph K 1 ^ 3 = 1 := by
-  have hP3 : d4P K ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 K
-  refine MulEquiv.ext fun x => Subtype.ext ?_
-  rw [pow_three, MulAut.mul_apply, MulAut.mul_apply, MulAut.one_apply]
-  simp only [coe_d4Graph, pow_one]
-  calc d4P K * (d4P K * (d4P K * (x : ModGL Tag.D4 K) * (d4P K)⁻¹) * (d4P K)⁻¹) *
-        (d4P K)⁻¹ = (d4P K * d4P K * d4P K) * (x : ModGL Tag.D4 K) *
-          (d4P K * d4P K * d4P K)⁻¹ := by group
-    _ = (x : ModGL Tag.D4 K) := by
-        have hP3' : d4P K * d4P K * d4P K = 1 := by
-          calc d4P K * d4P K * d4P K = d4P K ^ 3 := by rw [pow_three]; group
-            _ = 1 := hP3
-        rw [hP3', one_mul, inv_one, mul_one]
-
 private theorem commutatorElement_d4TrialityAut_d4Graph_one :
     ⁅d4TrialityAut K, d4Graph K 1⁆ = d4Graph K 1 := by
   rw [commutatorElement_def, d4TrialityAut_conj_d4Graph_one]
@@ -204,7 +192,7 @@ private theorem glaPLayer_entrywiseAdjointAut_ne_bot {K : Type} [Field K] [Finit
   obtain ⟨ι, hι, hJC, hnorm, -⟩ := ExcCopy.exists_fixed_structure .D4 σ
   let e : adjointGroup Tag.D4 k ≃* ι.range := MonoidHom.ofInjective hι
   have hq : CFSG.IsQuasisimple ↥(adjointGroup Tag.D4 k) :=
-    LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   have hTq : CFSG.IsQuasisimple ι.range := CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq
   have hTp : 3 ∣ Nat.card ι.range := by
     rw [← Nat.card_congr e.toEquiv]
@@ -303,7 +291,7 @@ private theorem glaPLayer_twistedEntrywise_ne_bot {K : Type} [Field K] [Finite K
     GLAPLayer 3 (fixSubgroup (twistedEntrywiseAut TwistTag.D4 j T)) ≠ ⊥ := by
   obtain ⟨hs, hnc⟩ := isSimpleGroup_and_not_commutative_twisted hℓ he hK T hT j hj
   have hq : CFSG.IsQuasisimple ↥(fixSubgroup (twistedEntrywiseAut TwistTag.D4 j T)) :=
-    LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   refine glaPLayer_fixSubgroup_ne_bot_of_quasisimple Nat.prime_three
     (x := twistedEntrywiseAut TwistTag.D4 j T)
     (T := fixSubgroup (twistedEntrywiseAut TwistTag.D4 j T)) le_rfl ?_ hq hdvd
@@ -382,7 +370,7 @@ theorem outerPLayerAt_adjointD4_three {K : Type} [Field K] [Finite K] (hK3 : rin
   obtain ⟨g, a, σ, ε, hε3, hσ3, hαeq⟩ := exists_cube_normal_form_sigma α hα3
   interval_cases ε
   · have hα0 : α = MulAut.conj g * exactNormalAut Tag.D4 K a σ 0 := by
-      rw [hαeq, d4Graph_zero, mul_one]
+      rw [hαeq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one]
     by_cases hσ1 : σ = 1
     · subst hσ1
       rw [hα0] at hα3 hαout

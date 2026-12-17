@@ -24,7 +24,7 @@ theorem false_of_noSmallComponent (hW : ExcSelector.NoSmallComponent Y) (hp : p.
     rw [orderOf_one] at hτ
     norm_num at hτ
   exact hW τ hτ2 hτ1 (GSThmB.layerIn (fixedPoints τ)) (isComponentOf_layerIn hL)
-    (layerIn_subgroupOf_normal _) (smallSource_layerIn hp hp2 hm h16 hL)
+    (GSThmB.Seven.normal_layerIn_subgroupOf _) (smallSource_layerIn hp hp2 hm h16 hL)
 
 theorem hinFor_chevalleyExceptional :
     HinFor fun Y _ => ∃ (t : Assembly.LowTwoRank.StatedLieTag) (ℓ f : ℕ),

@@ -160,26 +160,9 @@ theorem isPSL_congr {n p e : ℕ} (φ : X ≃* Y) (h : IsPSL n p e X) : IsPSL n 
   obtain ⟨hadm, K, x, hfin, hK, ⟨e'⟩⟩ := h
   exact ⟨hadm, K, x, hfin, hK, ⟨φ.symm.trans e'⟩⟩
 
-theorem isPSU_congr {n p e : ℕ} (φ : X ≃* Y) (h : IsPSU n p e X) : IsPSU n p e Y := by
-  obtain ⟨hadm, K, x, hfin, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, x, hfin, hK, ⟨φ.symm.trans e'⟩⟩
-
-theorem isPSp4_congr {p e : ℕ} (φ : X ≃* Y) (h : IsPSp4 p e X) : IsPSp4 p e Y := by
-  obtain ⟨hadm, K, x, hfin, hK, ⟨e'⟩⟩ := h
-  exact ⟨hadm, K, x, hfin, hK, ⟨φ.symm.trans e'⟩⟩
-
 theorem isSz_congr {e : ℕ} (φ : X ≃* Y) (h : IsSz e X) : IsSz e Y := by
   obtain ⟨h2, a, ha, K, x, hfin, hfa, hK, ⟨e'⟩⟩ := h
   exact ⟨h2, a, ha, K, x, hfin, hfa, hK, ⟨φ.symm.trans e'⟩⟩
-
-theorem isAlt_congr {n : ℕ} (φ : X ≃* Y) (h : IsAlt n X) : IsAlt n Y := by
-  obtain ⟨e'⟩ := h
-  exact ⟨φ.symm.trans e'⟩
-
-theorem isSporadic_congr {s : TauCeti.SporadicName} (φ : X ≃* Y) (h : IsSporadic s X) :
-    IsSporadic s Y := by
-  obtain ⟨e'⟩ := h
-  exact ⟨φ.symm.trans e'⟩
 
 theorem a38Types_congr (φ : X ≃* Y) (h : A38Types X) : A38Types Y := by
   rcases h with ⟨n, h⟩ | ⟨n, h⟩ | h | ⟨p, hp, h3, h⟩
@@ -191,3 +174,48 @@ theorem a38Types_congr (φ : X ≃* Y) (h : A38Types X) : A38Types Y := by
 end ShapeCongr
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem yd_forall_mem_orbSup {Mp T : Subgroup (MulAut W)} {V : Subgroup W}
+    (hT : T ≤ Subgroup.normalizer (Mp : Set (MulAut W))) (hV : ∀ g ∈ Mp, ∀ v ∈ V, g v ∈ V) :
+    ∀ g ∈ Mp, ∀ w ∈ orbSup T V, g w ∈ orbSup T V := by
+  intro g hg w hw
+  have h : orbSup T V ≤ (orbSup T V).comap g.toMonoidHom := by
+    refine orbSup_le fun t ht => ?_
+    rintro _ ⟨v, hv, rfl⟩
+    show g (t v) ∈ orbSup T V
+    have hg' : t⁻¹ * g * t ∈ Mp := (Subgroup.mem_normalizer_iff''.mp (hT ht) g).mp hg
+    have e : g (t v) = t ((t⁻¹ * g * t) v) := by simp [MulAut.mul_apply]
+    rw [e]
+    exact map_le_orbSup ht ⟨_, hV _ hg' v hv, rfl⟩
+  exact h hw
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+open scoped Pointwise
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem _root_.CFSG.Quasithin.D36.le_stabSub_orbSup_Mp {Y T : Subgroup (MulAut W)} {I : Subgroup W}
+    (hTY : T ≤ Subgroup.normalizer (Y : Set (MulAut W))) (hIY : ∀ y ∈ Y, ∀ w ∈ I, y w ∈ I) :
+    Y ≤ stabSub (orbSup T I) := by
+  refine RonanD34.leStab_of_inv fun y hy w hw => ?_
+  have hsub : orbSup T I ≤ (orbSup T I).comap y.toMonoidHom := by
+    refine orbSup_le fun t ht => ?_
+    rintro _ ⟨i, hi, rfl⟩
+    show y (t i) ∈ orbSup T I
+    have hyt : t⁻¹ * y * t ∈ Y := by
+      have := (Subgroup.mem_normalizer_iff.mp (hTY (T.inv_mem ht)) y).mp hy
+      simpa using this
+    have e : y (t i) = t ((t⁻¹ * y * t) i) := by simp [MulAut.mul_apply]
+    rw [e]
+    exact map_le_orbSup ht ⟨_, hIY _ hyt i hi, rfl⟩
+  exact hsub hw
+
+end CFSG.Quasithin.H13

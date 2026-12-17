@@ -1,8 +1,6 @@
 module
 
 public import CFSG.CGT.Foote82.T66.CitedBAS
-public import Certificates.Certificate3002
-public import Certificates.Certificate919009
 public import CFSG.CGT.Harada80.OmegaReflect
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEightMinus.NativeMain
 import CFSG.CGT.Foote82.T66.OmegaMinusMatrix
@@ -54,7 +52,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticRep
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -75,8 +72,13 @@ public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
 import CFSG.Fischer.Uniq.CompTau
-import CFSG.LargeExtraspecial.OrthoF2
 import CFSG.LargeExtraspecial.S2Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import Certificates.Kernel.OmegaEight.Bridge919009
+public import Certificates.Data.Foote82OmegaEight
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -94,24 +96,10 @@ local notation "O8" => TauCeti.QuadraticMap.orthogonalGroup (quadQ 3)
 
 section Checks
 
-theorem qLinkCheck_holds : qLinkCheck () = true := Certificates.certificate919009.1
-
-theorem reflLinkCheck_holds : reflLinkCheck () = true := Certificates.certificate919009.2.1
-
-theorem transMemCheck_holds : transMemCheck () = true :=
-  Certificates.certificate919009.2.2.1
-
-theorem eichCheck_holds : eichCheck () = true := Certificates.certificate919009.2.2.2.1
-
-theorem typeCheck_holds : typeCheck () = true := Certificates.certificate919009.2.2.2.2.1
-
-theorem reflRepCheck_holds : reflRepCheck () = true :=
-  Certificates.certificate919009.2.2.2.2.2
-
 theorem qLink_spec {c : ℕ} (hc : c < 256) :
     (CFSG.PGLModel.minusQuadForm 3 (1 : ZMod 2) 1 (vec 3 c) ≠ 0 ↔ qNat c = true) ∧
       ∃ j < 136, qNat (nsArr[j]! ^^^ c) = true := by
-  have h := qLinkCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.qLink_k
   rw [qLinkCheck, List.all_eq_true] at h
   have h' := h c (List.mem_range.2 hc)
   rw [Bool.and_eq_true, List.any_eq_true] at h'
@@ -123,7 +111,7 @@ theorem qLink_spec {c : ℕ} (hc : c < 256) :
 
 theorem reflLink_spec {j : ℕ} (hj : j < 136) {x : ℕ} (hx : x < 256) :
     reflCode 3 nsArr[j]! x = transNat nsArr[j]! x := by
-  have h := reflLinkCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.reflLink_k
   rw [reflLinkCheck, List.all_eq_true] at h
   have h' := h j (List.mem_range.2 hj)
   rw [List.all_eq_true] at h'
@@ -132,21 +120,21 @@ theorem reflLink_spec {j : ℕ} (hj : j < 136) {x : ℕ} (hx : x < 256) :
 theorem transMem_spec {j : ℕ} (hj : j < 136) :
     siftA 136 (rawLevels 136 autS (autBase.map Fin.val).toArray) (autBase.map Fin.val).toArray 0
       (transArr nsArr[j]!) = true := by
-  have h := transMemCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.transMem_k
   rw [transMemCheck, autLevels, List.all_eq_true] at h
   exact h j (List.mem_range.2 hj)
 
 theorem eich_spec {i : ℕ} (hi : i < 10) :
     (eichRefl.getD i []).length % 2 = 0 ∧ (∀ c ∈ eichRefl.getD i [], c < 256 ∧ qNat c = true) ∧
       eqA 136 genArrs[i]! (prodArr (eichRefl.getD i [])) = true := by
-  have h := eichCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.eich_k
   rw [eichCheck, Bool.and_eq_true, List.all_eq_true] at h
   have h' := h.1 i (List.mem_range.2 hi)
   simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h'
   exact ⟨h'.1.1, h'.1.2, h'.2⟩
 
 theorem gen10_spec : eqA 136 genArrs[10]! (transArr 64) = true := by
-  have h := eichCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.eich_k
   rw [eichCheck, Bool.and_eq_true] at h
   exact h.2
 
@@ -161,14 +149,14 @@ private theorem type_spec {k : ℕ} (hk : k < 4) :
       eqA 136 (CFSG.EvenSmallLie.OmegaEightMinus.powArr (zA k) 12) (idA 136) = true ∧
       eqA 136 (CFSG.EvenSmallLie.OmegaEightMinus.powArr (zA k) 2) (idA 136) = false ∧
       eqA 136 (CFSG.EvenSmallLie.OmegaEightMinus.powArr (zA k) 3) (idA 136) = false := by
-  have h := typeCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.type_k
   rw [typeCheck, List.all_eq_true] at h
   have h' := h k (List.mem_range.2 hk)
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h'
   exact ⟨h'.1.1.1, h'.1.1.2, h'.1.2, h'.2⟩
 
 theorem reflRep_spec : eqA 136 (mainArrs.getD 3 #[]) (transArr 64) = true := by
-  have h := reflRepCheck_holds
+  have h := CertificateChecks.KernelO8.C919009.reflRep_k
   rwa [reflRepCheck] at h
 
 end Checks
@@ -176,18 +164,6 @@ end Checks
 theorem two_pow_eight : (2 : ℕ) ^ (3 + (3 + 2)) = 256 := by norm_num
 
 theorem code_lt256 (v : V8) : code v < 256 := two_pow_eight ▸ code_lt v
-
-theorem code_vec {c : ℕ} (hc : c < 256) : code (vec 3 c) = c :=
-  vec_inj (code_lt _) (two_pow_eight ▸ hc) (vec_code _)
-
-theorem xor_lt256 {a b : ℕ} (ha : a < 256) (hb : b < 256) : a ^^^ b < 256 :=
-  Nat.xor_lt_two_pow (n := 8) ha hb
-
-theorem transNat_lt256 {c x : ℕ} (hc : c < 256) (hx : x < 256) : transNat c x < 256 := by
-  unfold transNat
-  split
-  · exact xor_lt256 hx hc
-  · exact hx
 
 theorem finrank_V8 : Module.finrank (ZMod 2) V8 = 8 :=
   CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.finrank_minus 3
@@ -201,7 +177,7 @@ theorem quadQ_vec_eq_one_iff {c : ℕ} (hc : c < 256) :
   · intro h
     rw [h]
     exact one_ne_zero
-  · exact zmod_two_eq_one_of_ne_zero
+  · exact zmod_two_eq_one
 
 theorem nsArr_spec (j : Fin 136) : nsArr[(j : ℕ)]! < 256 ∧ qNat nsArr[(j : ℕ)]! = true ∧
     nsIdx[nsArr[(j : ℕ)]!]! = j :=
@@ -218,7 +194,7 @@ noncomputable def ptEquiv : Fin 136 ≃ {v : V8 // quadQ 3 v = 1} where
   invFun v := ⟨nsIdx[code v.1]!, (ns_ok.2.2.2 _ (code_lt256 _) (qNat_code v.2)).1⟩
   left_inv j := Fin.ext (by
     show nsIdx[code (vec 3 nsArr[(j : ℕ)]!)]! = j
-    rw [code_vec (nsArr_spec j).1]
+    rw [CertificateChecks.KernelO8.C919009.code_vec3 (nsArr_spec j).1]
     exact (nsArr_spec j).2.2)
   right_inv v := Subtype.ext (by
     show vec 3 nsArr[nsIdx[code v.1]!]! = v.1
@@ -281,7 +257,7 @@ theorem piO_injective : Function.Injective piO := by
     rw [← vec_xor, ← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, vec_code]
   have h1 : quadQ 3 (vec 3 nsArr[j]!) = 1 := quadQ_ptVec ⟨j, hj⟩
   have h2 : quadQ 3 (vec 3 (nsArr[j]! ^^^ code v)) = 1 :=
-    (quadQ_vec_eq_one_iff (xor_lt256 (nsArr_spec ⟨j, hj⟩).1 (code_lt256 v))).2 hq
+    (quadQ_vec_eq_one_iff (xor_lt_256 (nsArr_spec ⟨j, hj⟩).1 (code_lt256 v))).2 hq
   rw [hsplit, map_add, apply_eq_of_piO_eq_one hg h1, apply_eq_of_piO_eq_one hg h2]
 
 noncomputable def reflO (c : ℕ) : ↥O8 :=
@@ -296,7 +272,7 @@ theorem rep_transArr {c : ℕ} (hc : c < 256) (hq : qNat c = true) :
   have hx := (nsArr_spec x).1
   have hl := reflLink_spec hidx hx
   rw [harr] at hl
-  have hy := transNat_lt256 hc hx
+  have hy := CertificateChecks.KernelO8.C919009.transNat_lt hc hx
   have hvy : vec 3 (transNat c nsArr[(x : ℕ)]!) =
       reflect (quadQ 3) (vec 3 c) (vec 3 nsArr[(x : ℕ)]!) := by
     rw [reflect_vec hcq, hl]
@@ -382,7 +358,7 @@ theorem piO_mem_autT (g : ↥O8) : piO g ∈ autT := by
     by_cases hv : quadQ 3 v = 0
     · rw [reflect_of_map_eq_zero hv]
       exact H.one_mem
-    · have hv1 : quadQ 3 v = 1 := zmod_two_eq_one_of_ne_zero hv
+    · have hv1 : quadQ 3 v = 1 := zmod_two_eq_one hv
       have hc := code_lt256 v
       have hq := qNat_code hv1
       refine ⟨reflO (code v), ?_, by
@@ -477,7 +453,7 @@ theorem core (D : ↥O8)
         (reflect (quadQ 3) (vec 3 64) ((H : V8 ≃ₗ[ZMod 2] V8).symm v)) := by
       rw [hDe]
       rfl
-    rw [e, reflect_apply_of_map_eq_one hq64, map_add, map_smul, LinearEquiv.apply_symm_apply,
+    rw [e, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hq64, map_add, map_smul, LinearEquiv.apply_symm_apply,
       add_sub_cancel_left]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
   ·

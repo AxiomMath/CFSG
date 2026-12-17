@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53D
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 
@@ -34,7 +36,7 @@ theorem exists_eq_four_of_abelian (hab : ∀ a ∈ S ⊓ L, ∀ b ∈ S ⊓ L, a
   have hex : ∃ r ∈ S ⊓ L, r ≠ 1 ∧ r ≠ t := by
     by_contra hno
     push Not at hno
-    have h1 := SmallLocal.card_le_of_forall_mem_finset ({1, t} : Finset G) fun y hy => by
+    have h1 := card_le_of_forall_mem_finset ({1, t} : Finset G) fun y hy => by
       by_cases hy1 : y = 1
       · rw [hy1]
         exact Finset.mem_insert_self _ _

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem exists_frobenius_of_cube {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   have hTord : orderOf (fr ^ d) = 3 := by
     rw [orderOf_pow_of_dvd (by omega) (by rw [hord, ← hdp]; exact Dvd.intro 3 rfl), hord,
       ← hdp, Nat.mul_div_cancel_left 3 hd0]
-  refine ⟨d, fr ^ d, hd0, hdp, fun c => ringAut_pow_apply_of_frobenius hfr d c,
+  refine ⟨d, fr ^ d, hd0, hdp, fun c => pow_apply_eq_pow_of_frobenius hfr d c,
     by rw [← hTord]; exact pow_orderOf_eq_one _, ?_⟩
   interval_cases j
   · exact Or.inl (by simpa using hTj.symm)

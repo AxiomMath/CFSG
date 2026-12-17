@@ -3,8 +3,8 @@ module
 public import Certificates.Kernel.Co1Surj.Checks
 public import Certificates.Kernel.Co1M.Orb98280
 public import CFSG.Certificates.Kernel.SurjKChainSound
-public import CFSG.Certificates.Kernel.SurjKSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SurjKWordsProved
 
 public section
 
@@ -19,12 +19,12 @@ open CFSG.Sporadic.Bridge.SurjD.Native CertificateChecks.KernelVec.Co1 Certifica
 theorem img_eq : co1Spec.imgWords = Li.toArray := by
   change parseWords co1ImgText = _
   unfold Li
-  rw [IT.eq, wordsK_sound kIT]
+  rw [IT.eq, CFSG.KC.SurjK.wordsK_sound_proved kIT]
 
 theorem surj_eq : co1Spec.surjWords = Ls.toArray := by
   change parseWords co1SurjText = _
   unfold Ls
-  rw [ST.eq, wordsK_sound kST]
+  rw [ST.eq, CFSG.KC.SurjK.wordsK_sound_proved kST]
 
 theorem himg (k : Nat) (hk : k < co1Spec.m) :
     wordRF 24 (chainF LM) (Li.getD k []) = lget Ims k := by
@@ -34,7 +34,7 @@ theorem himg (k : Nat) (hk : k < co1Spec.m) :
     change k < 8 at hk
     omega
   unfold Ims
-  rw [lget_eq, List.getD_eq_getElem (List.map _ Li) 0 (by simpa using hL), List.getElem_map,
+  rw [CFSG.KC.E3.lget_eq3, List.getD_eq_getElem (List.map _ Li) 0 (by simpa using hL), List.getElem_map,
     List.getD_eq_getElem _ _ hL]
 
 theorem co1Check_k : co1Check () = true := by
@@ -46,7 +46,7 @@ theorem co1Check_k : co1Check () = true := by
     (by quickRfl) (by quickRfl) (by quickRfl) (by quickRfl) cmHorb cmHbfs cmHsort
     (by quickRfl) (by quickRfl) (kL := 20) (by quickRfl) (by quickRfl)
     img_eq surj_eq (by rw [hs.1]; rfl) hs.2 kBase himg
-    (fun k hk => allN_spec kInv k hk) kRel kSl
+    (fun k hk => CFSG.KC.Co1F2.ctAllN_spec kInv k hk) kRel kSl
     (Nat.eq_of_beq_eq_true kSA) (Nat.eq_of_beq_eq_true kSB)
 
 end CertificateChecks.KernelCo1Surj

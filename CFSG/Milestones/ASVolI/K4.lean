@@ -23,8 +23,11 @@ public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
 public import CFSG.Quasithin.EmptyFaithful.S153ZN
 public import CFSG.Quasithin.EmptyFaithful.S153ZO
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -246,7 +249,7 @@ private theorem burnsideKF_j2_bound
     have h1 : Nat.card (MulAut ↥L6) = Nat.card (MulAut (NativeSporadic.Carrier .J2)) :=
       Nat.card_congr (MulAut.congr (φ.symm.trans θ)).toEquiv
     have h2 : Nat.card (MulAut (NativeSporadic.Carrier .J2)) = 1209600 := by
-      rw [← Nat.card_congr Φ.toEquiv, CFSG.QuasithinUnique.Bridge.J2Excl.card_j2R]
+      rw [← Nat.card_congr Φ.toEquiv, KD.J2Five.card_j2R]
     rw [h1, h2, hcardL6]
   have hZ6 : Subgroup.center ↥L6 = ⊥ := by
     rw [eq_bot_iff]
@@ -288,57 +291,6 @@ private theorem burnsideKF_j2_bound
   rw [← hL6] at hL6le
   exact (Subgroup.map_le_map_iff_of_injective (MulAut.congr e).injective).mp hL6le
 
-private theorem burnsideKF_center_eq_bot {X S : Type} [Group X] [Group S] [IsSimpleGroup S]
-    (hperf : Group.IsPerfect X) (θ : X ≃* S) : Subgroup.center X = ⊥ := by
-  have hmap : ((Subgroup.center X).map θ.toMonoidHom).Normal :=
-    Subgroup.Normal.map inferInstance θ.toMonoidHom θ.surjective
-  have := hmap
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Subgroup.center X).map θ.toMonoidHom) with h | h
-  · exact (Subgroup.map_eq_bot_iff_of_injective _ θ.injective).mp h
-  · exfalso
-    have hX : Subgroup.center X = ⊤ := by
-      rw [eq_top_iff]
-      intro x _
-      have : θ x ∈ (Subgroup.center X).map θ.toMonoidHom := by
-        rw [h]; exact Subgroup.mem_top _
-      obtain ⟨y, hy, hyx⟩ := this
-      have : y = x := θ.injective hyx
-      rwa [← this]
-    have hc : commutator X = ⊥ := (commutator_eq_bot_iff_center_eq_top X).mpr hX
-    have h1 := Group.IsPerfect.commutator_eq_top (G := X)
-    rw [hc] at h1
-    obtain ⟨s, hs⟩ := exists_ne (1 : S)
-    have : θ.symm s ∈ (⊤ : Subgroup X) := Subgroup.mem_top _
-    rw [← h1, Subgroup.mem_bot] at this
-    exact hs (by simpa using congrArg θ this)
-
-open CFSG.QuasithinUnique in
-open scoped Pointwise in
-private theorem burnsideKF_exists_conj_le {X : Type} [Group X] [Finite X] {G T A : Subgroup X}
-    (hT : IsSylowTwoOf T G) (hAG : A ≤ G) (hA : IsPGroup 2 A) :
-    ∃ g ∈ G, A.map (MulAut.conj g).toMonoidHom ≤ T := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' : IsPGroup 2 (T.subgroupOf G) :=
-    hT.2.1.comap_of_injective G.subtype G.subtype_injective
-  let P : Sylow 2 ↥G := hT'.toSylow hT.2.2
-  have hA' : IsPGroup 2 (A.subgroupOf G) :=
-    hA.comap_of_injective G.subtype G.subtype_injective
-  obtain ⟨Q, hQ⟩ := hA'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥G Q P
-  refine ⟨g, g.2, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  have haQ : (⟨a, hAG ha⟩ : ↥G) ∈ (Q : Subgroup ↥G) := hQ (Subgroup.mem_subgroupOf.mpr ha)
-  have hP' : (P : Subgroup ↥G) = MulAut.conj g • (Q : Subgroup ↥G) := by
-    have := congrArg (fun S : Sylow 2 ↥G => (S : Subgroup ↥G)) hg
-    simpa [Sylow.coe_subgroup_smul] using this.symm
-  have hmem : g * (⟨a, hAG ha⟩ : ↥G) * g⁻¹ ∈ (P : Subgroup ↥G) := by
-    rw [hP']
-    exact (Subgroup.mem_smul_pointwise_iff_exists _ (MulAut.conj g) _).2
-      ⟨_, haQ, by simp [MulAut.smul_def]⟩
-  have hP2 : (P : Subgroup ↥G) = T.subgroupOf G := IsPGroup.toSylow_coe _ _
-  rw [hP2, Subgroup.mem_subgroupOf] at hmem
-  simpa using hmem
-
 open CFSG.Quasithin in
 private theorem burnsideKF_index_le_two {V : Type} [CommGroup V] [Finite V] {G L : Subgroup
     (MulAut V)}
@@ -379,22 +331,11 @@ private theorem burnsideKF_j2_aut_le
   have h1 : Nat.card (MulAut L) = Nat.card (MulAut (CFSG.Blueprint.NativeSporadic.Carrier .J2)) :=
     Nat.card_congr (MulAut.congr θ).toEquiv
   have h2 : Nat.card (MulAut (CFSG.Blueprint.NativeSporadic.Carrier .J2)) = 1209600 := by
-    rw [← Nat.card_congr Φ.toEquiv, CFSG.QuasithinUnique.Bridge.J2Excl.card_j2R]
+    rw [← Nat.card_congr Φ.toEquiv, KD.J2Five.card_j2R]
   have h3 : Nat.card L = 604800 := by
     rw [Nat.card_congr θ.toEquiv]
     exact CFSG.Sporadic.J2.card_J2
   rw [h1, h2, h3]
-
-private theorem burnsideKF_conjAut_eq {V : Type} [CommGroup V] (g : MulAut V) (A : Subgroup
-    (MulAut V)) :
-    CFSG.Quasithin.B1.conjAut g A = A.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [CFSG.Quasithin.B1.mem_conjAut, Subgroup.mem_map]
-  constructor
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-  · rintro ⟨a, ha, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using ha
 
 def burnsideKF_orders : List ℕ :=
   [2 ^ 4 * 495, 2 ^ 6 * 1485, 2 ^ 7 * 3465, 2 ^ 7 * 79695, 2 ^ 10 * 239085, 2 ^ 3 * 21945,
@@ -460,7 +401,7 @@ private theorem burnsideKF_card_sporadic
       (CFSG.Sporadic.Suz.card_Suz.trans (by norm_num)) (by decide)
   case ONan =>
     exact burnsideKF_mem_orders θ (N := 2 ^ 9 * 900030285)
-      (CFSG.Sporadic.ON.card_ON.trans (by norm_num)) (by decide)
+      (CFSG.Sporadic.ON.card_ON_eq.trans (by norm_num)) (by decide)
   case Co1 =>
     exact burnsideKF_mem_orders θ (N := 2 ^ 21 * 1982582476875)
       (CFSG.Sporadic.Co1.card_Co1.trans (by norm_num)) (by decide)
@@ -484,7 +425,7 @@ private theorem burnsideKF_card_sporadic
       (CFSG.Sporadic.HN.card_HN.trans (by norm_num)) (by decide)
   case Ly =>
     exact burnsideKF_mem_orders θ (N := 2 ^ 8 * 202207730484375)
-      (CFSG.Sporadic.Ly.card_Ly.trans (by norm_num)) (by decide)
+      (CFSG.Sporadic.Ly.card_Ly'.trans (by norm_num)) (by decide)
   case Th =>
     have hTh : Nat.card NativeSporadic.Th = 90745943887872000 := by
       have hJ : Nat.card CFSG.Sporadic.Th.J = 90745943887872000 :=
@@ -623,7 +564,7 @@ private theorem burnsideKF_m24
   have hAV := (rAV_le_two_iff hV hA).mp hAr
   have e := cqEquiv hZ θ'
   have hAL : A ≤ L := le_of_autInner hW hHyp.2.2.1.1 hirr' (hA.1.trans hGN) hA.isElemAbelian2 e
-    (autInner_of_card_le m24_center_eq_bot' m24_mulAut_card)
+    (autInner_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card)
   have hcardA : Nat.card A ≤ 2 ^ 6 :=
     card_le_two_pow_of_le hW hirr' hAL hA.isElemAbelian2 e m24_rank_le
   obtain ⟨⟨b, hbA⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hA.ne_bot
@@ -682,7 +623,7 @@ private theorem burnsideKF_m22
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hV30 : Nat.card V ≤ 2 ^ 30 := by
     rcases out2_dichotomy_gen hW hHyp.2.2.1.1 hirr' (hA.1.trans hGN) hA.isElemAbelian2 e
-      m22_center_eq_bot' m22_mulAut_card (k := 3 + 1) (p := 11) (by norm_num)
+      H13.J4.center_M22 m22_mulAut_card (k := 3 + 1) (p := 11) (by norm_num)
       (fun ψ hψ hψ2 => m22_outer_gen ψ hψ2 hψ) with hAL | ⟨hdisp, hcardE⟩
     · have hcardA : Nat.card A ≤ 2 ^ 4 :=
         card_le_two_pow_of_le hW hirr' hAL hA.isElemAbelian2 e m22_rank_le
@@ -699,7 +640,7 @@ private theorem burnsideKF_m22
       have hA4 : 4 ≤ Nat.card A := by
         by_contra hlt
         push Not at hlt
-        have hc := B45Mat.card_eq_two_pow_rk hA.isElemAbelian2
+        have hc := B1.card_elemAbelian hA.isElemAbelian2
         have hA2 : Nat.card A ≤ 2 := by
           rw [hc] at hlt ⊢
           have : rk ↥A < 2 := by
@@ -724,7 +665,7 @@ private theorem burnsideKF_m22
   refine ⟨hc, ?_⟩
   rcases hc with hc | hc
   · exact code22_card hc
-  · exact cocode22_card hc
+  · exact H.Mathieu.card_of_cocode22 hc
 
 open CFSG.Quasithin CFSG.Quasithin.B45Mat CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.QuasithinUnique
   CFSG.QuasithinUnique.Setup.X1 CFSG.Quasithin.H.Mathieu CFSG.Sporadic.Mathieu CFSG.Sporadic.Schreier
@@ -923,16 +864,6 @@ private theorem burnsideKG_two_mul_lt {V : Type} [CommGroup V] [Finite V] {X A :
     linarith
   exact_mod_cast h2
 
-private theorem burnsideKG_mem_fixV_zpowers {V : Type} [CommGroup V] {x : MulAut V} {v : V} :
-    v ∈ CFSG.Quasithin.fixV (Subgroup.zpowers x) ↔ x v = v := by
-  constructor
-  · intro h
-    exact h x (Subgroup.mem_zpowers x)
-  · intro h y hy
-    have hle : Subgroup.zpowers x ≤ MulAction.stabilizer (MulAut V) v :=
-      Subgroup.zpowers_le.2 (MulAction.mem_stabilizer_iff.2 h)
-    exact MulAction.mem_stabilizer_iff.1 (hle hy)
-
 private theorem burnsideKG_isQuadratic_of_fixV_eq {V : Type} [CommGroup V] (hV : ∀ v : V, v ^ 2 = 1)
     {B : Subgroup (MulAut V)} (hB : CFSG.Quasithin.IsElemAbelian2 B)
     (h : ∀ b ∈ B, b ≠ 1 →
@@ -944,7 +875,7 @@ private theorem burnsideKG_isQuadratic_of_fixV_eq {V : Type} [CommGroup V] (hV :
   by_cases hx1 : x = 1
   · subst hx1
     simp
-  · refine h x hx hx1 (burnsideKG_mem_fixV_zpowers.2 ?_)
+  · refine h x hx hx1 (Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_)
     have hx2 : x * x = 1 := by rw [← sq]; exact hB.2 x hx
     have hw : (x v * v⁻¹) * (x v * v⁻¹) = 1 := by
       have := hV (x v * v⁻¹)
@@ -1070,13 +1001,6 @@ end
 
 section BurnsideK42
 
-open CFSG.Quasithin.H.Mathieu CFSG.Quasithin.B45Mat in
-private theorem burnsideK42_quad_searches :
-    forallGreedyAll pos24s2 inv24s2 (noQuadRank3 11 act24s2) 6 [] = true ∧
-    forallGreedyAll pos24s2 inv24s2 (noQuadRank3 11 actC24s2) 6 [] = true := by
-  obtain ⟨h1, h2⟩ := Certificates.certificate7275
-  exact ⟨h1, h2⟩
-
 open CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Quasithin.B45Mat CFSG.QuasithinUnique.Setup.X1 CFSG.Monster.Code in
 private theorem burnsideK42_rk_le_two
     {V : Type} [CommGroup V] [Finite V] {M : Subgroup (MulAut V)}
@@ -1085,7 +1009,7 @@ private theorem burnsideK42_rk_le_two
   by_contra hlt
   push Not at hlt
   have hLM : IsOver M M := ⟨le_rfl, Subgroup.le_normalizer⟩
-  have hc : Nat.card D = 2 ^ rk ↥D := card_eq_two_pow_rk hDe
+  have hc : Nat.card D = 2 ^ rk ↥D := B1.card_elemAbelian hDe
   have hq : commSeries D 2 = ⊥ := (isQuadratic_iff_commSeries_two D).1 hDq
   rcases hM with h | h
   · obtain ⟨e, he⟩ := code24_std h
@@ -1093,7 +1017,7 @@ private theorem burnsideK42_rk_le_two
     obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC24 (rhoC11_injective _ _) phi24
       (T24s2.toSub_injective _ _) card_T24s2 (fun _ h1 h2 => T24s2.mem_invols h1 h2)
       ((forallGreedyP_eq pos24s2_eq _ _ []).symm.trans
-        (forallGreedyAll_le 6 [] burnsideK42_quad_searches.2 _ hk)) e
+        (forallGreedyAll_le 6 [] Certificates.certificate7275.2 _ hk)) e
       (map_le_of_normalizer hLM he normalizer_rhoC11_autPerm hDM) hDe hc
     have hact : ChainAct (MaskCoords.ofEquiv (twistEquiv e psiC24 g)) (chainAut e psiC24 phi24 g)
         actC24s2 :=
@@ -1114,7 +1038,7 @@ private theorem burnsideK42_rk_le_two
     obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel rhoM24 (rho11_injective _ _) phi24
       (T24s2.toSub_injective _ _) card_T24s2 (fun _ h1 h2 => T24s2.mem_invols h1 h2)
       ((forallGreedyP_eq pos24s2_eq _ _ []).symm.trans
-        (forallGreedyAll_le 6 [] burnsideK42_quad_searches.1 _ hk)) e
+        (forallGreedyAll_le 6 [] Certificates.certificate7275.1 _ hk)) e
       (map_le_range24 hLM he hDM) hDe hc
     have hqb := quadBasisOK_of_quadratic (chainAct24 e g) hchain hq
     have hlen := rk_of_chain hchain (chainAut24_injective e g) hind
@@ -1239,18 +1163,6 @@ end ElemAbelian
 
 section Zpowers
 
-private theorem burnsideK42_zpowers_sq {G : Type*} [Group G] {a : G} (ha : a * a = 1) {x : G}
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left
-    show a ^ (2 * j) = 1
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    show a ^ (2 * j + 1) = a
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 end Zpowers
 
 section Arr
@@ -1278,11 +1190,6 @@ private theorem burnsideK42_hasArr_mul {σ τ : Equiv.Perm (Fin 24)} {a b : Arra
 private theorem burnsideK42_hasArr_one : HasArr (1 : Equiv.Perm (Fin 24)) idArr := by
   intro i
   simp [idArr]
-
-private theorem burnsideK42_hasArr_ext {σ τ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
-    (hτ : HasArr τ a) : σ = τ := by
-  ext i
-  exact (hσ i).trans (hτ i).symm
 
 theorem burnsideK42_inAutOK_parts {a : Array ℕ} (h : inAutOK a = true) :
     InvPairOK 24 a (invArr a) = true ∧ autArrOK a (invArr a) = true := by
@@ -1493,8 +1400,6 @@ private theorem burnsideK42_length_le_card {G : Type*} [Group G] [Finite G] (H :
     _ ≤ (H : Set G).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
     _ = Nat.card H := Nat.card_coe_set_eq _
 
-private theorem burnsideK42_octPts_lt : ∀ i ∈ octPts, i < 24 := by decide
-
 private theorem burnsideK42_ptBase_mem : ∀ x ∈ ptBase, x ∈ octPts := by decide
 
 private theorem burnsideK42_ptBase_lt : ∀ x ∈ ptBase, x < 24 := by decide
@@ -1528,10 +1433,6 @@ private theorem burnsideK42_phi24_hasArr (s : T24s2.Elem) :
     HasArr ((phi24 s : burnsideK42_K) : Equiv.Perm (Fin 24)) (tArr s.idx) :=
   T24s2.hasArr_toSub _ _ s
 
-private theorem burnsideK42_phi24_injective : Function.Injective (phi24 : T24s2.Elem →*
-    burnsideK42_K) :=
-  T24s2.toSub_injective _ _
-
 theorem burnsideK42_kIdx_lt {p : ℕ} (hp : p ∈ kIdx ()) : p < T24s2.n := by
   simp only [kIdx, List.mem_filter, List.mem_range] at hp
   exact hp.1
@@ -1561,7 +1462,7 @@ private theorem burnsideK42_kList_length (hk : (kIdx ()).length = 16) :
 
 private theorem burnsideK42_kList_nodup (hnd : (kIdx ()).Nodup) : burnsideK42_kList.Nodup := by
   refine List.Nodup.pmap (fun p hp q hq h => ?_) hnd
-  have := burnsideK42_phi24_injective h
+  have := H158T.phi24_injective h
   exact congrArg (fun q : T24s2.Elem => q.idx) this
 
 structure burnsideK42_Lists : Prop where
@@ -1796,7 +1697,7 @@ private theorem burnsideK42_le_Tsub_of_card (H : Subgroup burnsideK42_K) (idx : 
   let l : List burnsideK42_K :=
     idx.pmap (fun p hp => (phi24 (⟨p, hp⟩ : T24s2.Elem) : burnsideK42_K)) hlt
   have hl_nd : l.Nodup := List.Nodup.pmap (fun p hp q hq h =>
-    congrArg (fun q : T24s2.Elem => q.idx) (burnsideK42_phi24_injective h)) hnd
+    congrArg (fun q : T24s2.Elem => q.idx) (H158T.phi24_injective h)) hnd
   have hl_len : l.length = 16 := by simp [l, hlen]
   have hl_mem : ∀ x ∈ l, x ∈ burnsideK42_Tsub ⊓ H := by
     intro x hx
@@ -1818,7 +1719,7 @@ private theorem burnsideK42_ge_of_list (H : Subgroup burnsideK42_K) (idx : List 
   let l : List burnsideK42_K :=
     idx.pmap (fun p hp => (phi24 (⟨p, hp⟩ : T24s2.Elem) : burnsideK42_K)) hlt
   have hl_nd : l.Nodup := List.Nodup.pmap (fun p hp q hq h =>
-    congrArg (fun q : T24s2.Elem => q.idx) (burnsideK42_phi24_injective h)) hnd
+    congrArg (fun q : T24s2.Elem => q.idx) (H158T.phi24_injective h)) hnd
   have hl_len : l.length = 16 := by simp [l, hlen]
   have hl_mem : ∀ x ∈ l, x ∈ H := by
     intro x hx
@@ -1880,13 +1781,6 @@ private theorem burnsideK42_oct_parts :
     and_assoc] at h
   exact h
 
-private theorem burnsideK42_treeSumN_mono {F G : ℕ → ℕ} (h : ∀ x, F x ≤ G x) (m : ℕ → ℕ) :
-    ∀ k a, treeSumN F m k a ≤ treeSumN G m k a
-  | 0, a => h a
-  | k + 1, a => by
-    simp only [treeSumN]
-    exact Nat.add_le_add (burnsideK42_treeSumN_mono h m k a) (burnsideK42_treeSumN_mono h m k _)
-
 private theorem burnsideK42_e0_eq : burnsideK42_e0 = Multiplicative.ofAdd (bvec 24 e0mask) := rfl
 
 private theorem burnsideK42_permAct_bvec {σ : Equiv.Perm (Fin 24)} {a : Array ℕ} (h : HasArr σ
@@ -1917,13 +1811,13 @@ private theorem burnsideK42_octad_trans (e : G6.PermMod 24)
     by_contra hno
     push Not at hno
     have hmem : Multiplicative.toAdd e ∈ Finset.univ.filter (· ∈ CFSG.Monster.Code.C) :=
-      Finset.mem_filter.2 ⟨Finset.mem_univ _, (mem_golayC_iff e).1 he⟩
+      Finset.mem_filter.2 ⟨Finset.mem_univ _, (H158N.mem_golay_iff' e).1 he⟩
     let F : (Fin 24 → ZMod 2) → ℕ := fun x =>
       if hammingNorm x = 8 ∧ ∀ i, ∀ hi : i < (octTab ()).size,
         bvec 24 ((octTab ())[i]!).1 ≠ x then 1 else 0
     have hsum := sum_C_eq_treeSumN (M := ℕ) F
     have hle : treeSumN (fun a => F (bvec 24 a)) Bmask 12 0 ≤ octMiss (octTab ()) := by
-      refine burnsideK42_treeSumN_mono (fun a => ?_) Bmask 12 0
+      refine Monster.B.TwoA.treeSumN_mono (fun a => ?_) Bmask 12 0
       by_cases hG : (popc 24 a == 8 && !((octTab ()).any (·.1 == a))) = true
       · rw [ite_eq_left hG]
         simp only [F]
@@ -1998,7 +1892,7 @@ private theorem burnsideK42_KO0_arr
   simp only [fixesOct, List.all_eq_true, beq_iff_eq]
   intro i hi
   have hi24 : i < 24 := by
-    have := burnsideK42_octPts_lt i hi
+    have := KS.ASVolI.k78_octPts_lt i hi
     exact this
   have := (burnsideK42_mem_KO0.1 hγ) i hi hi24
   have h2 := h1 ⟨i, hi24⟩
@@ -2017,7 +1911,7 @@ private theorem burnsideK42_KO0_conj
   · exfalso
     apply hne
     apply Subtype.ext
-    exact burnsideK42_hasArr_ext hγp (hid ▸ burnsideK42_hasArr_one)
+    exact H.Mathieu.eq_of_hasArr hγp (hid ▸ burnsideK42_hasArr_one)
   · obtain ⟨ha, hb, hc⟩ := hw kg hkg
     refine ⟨burnsideK42_kOfArr kg.2 ha, ?_, ?_⟩
     · exact burnsideK42_permAct_e0 (burnsideK42_kOfArr_hasArr kg.2 ha) hb
@@ -2025,7 +1919,7 @@ private theorem burnsideK42_KO0_conj
       have := burnsideK42_hasArr_conj hz0 (burnsideK42_kOfArr_hasArr kg.2 ha)
         (burnsideK42_kOfArr_inv_hasArr kg.2 ha)
       rw [hc, hk] at this
-      exact burnsideK42_hasArr_ext this hγp
+      exact H.Mathieu.eq_of_hasArr this hγp
 
 private theorem burnsideK42_reduce
     {z0K : burnsideK42_K}
@@ -2329,7 +2223,7 @@ private theorem burnsideK42_z0K_sq : z0K * z0K = 1 := by
   apply Subtype.ext
   have := burnsideK42_hasArr_mul hz0 hz0
   rw [burnsideK42_lists_facts.z0_sq] at this
-  exact burnsideK42_hasArr_ext this burnsideK42_hasArr_one
+  exact H.Mathieu.eq_of_hasArr this burnsideK42_hasArr_one
 
 private theorem burnsideK42_z0K_ne : z0K ≠ 1 := by
   intro h
@@ -2445,22 +2339,6 @@ private theorem burnsideK42_modOKx_parts {ax : Array ℕ} {dz : List (Array ℕ)
     have := h4 m hm y hy
     simpa using this
 
-private theorem burnsideK42_mem_sup_zpowers {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) {x : G} :
-    x ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  constructor
-  · intro hx
-    have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ fourSub a b ha hb hab :=
-      sup_le (Subgroup.zpowers_le.2 ((mem_fourSub ha hb hab a).2 (Or.inr (Or.inl rfl))))
-        (Subgroup.zpowers_le.2 ((mem_fourSub ha hb hab b).2 (Or.inr (Or.inr (Or.inl rfl)))))
-    exact (mem_fourSub ha hb hab x).1 (hle hx)
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-    · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
-
 section DZfacts
 
 private theorem burnsideK42_DZ_comm {γ₁ γ₂ : burnsideK42_K} (h₁ : γ₁ ∈ burnsideK42_centK
@@ -2471,7 +2349,7 @@ private theorem burnsideK42_DZ_comm {γ₁ γ₂ : burnsideK42_K} (h₁ : γ₁ 
   apply Subtype.ext
   have := burnsideK42_hasArr_mul hγ₁ hγ₂
   rw [burnsideK42_lists_facts.dz_abel p₁ hp₁ p₂ hp₂] at this
-  exact burnsideK42_hasArr_ext this (burnsideK42_hasArr_mul hγ₂ hγ₁)
+  exact H.Mathieu.eq_of_hasArr this (burnsideK42_hasArr_mul hγ₂ hγ₁)
 
 private theorem burnsideK42_DZ_sq {γ : burnsideK42_K} (h : γ ∈ burnsideK42_centK (vzMasks ())) :
     γ * γ = 1 := by
@@ -2479,7 +2357,7 @@ private theorem burnsideK42_DZ_sq {γ : burnsideK42_K} (h : γ ∈ burnsideK42_c
   apply Subtype.ext
   have := burnsideK42_hasArr_mul hγ hγ
   rw [burnsideK42_lists_facts.dz_sq p hp] at this
-  exact burnsideK42_hasArr_ext this burnsideK42_hasArr_one
+  exact H.Mathieu.eq_of_hasArr this burnsideK42_hasArr_one
 
 end DZfacts
 
@@ -2488,14 +2366,6 @@ private theorem burnsideK42_dmasks_lt (a : Array ℕ) : ∀ b ∈ dmasks a, b < 
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hb
   have hj' : j < 11 := List.mem_range.1 hj
   exact Nat.xor_lt_two_pow (actC11_lt _ _) (Nat.pow_lt_pow_right (by norm_num) hj')
-
-omit [Finite V] in
-private theorem burnsideK42_commV_mono {X Y : Subgroup (MulAut V)} (h : X ≤ Y) : commV X ≤
-    commV Y := by
-  unfold commV
-  apply Subgroup.closure_mono
-  rintro _ ⟨x, hx, v, rfl⟩
-  exact ⟨x, h hx, v, rfl⟩
 
 section SCb
 variable (hS : burnsideK42_Std θ ε V5)
@@ -2527,7 +2397,7 @@ private theorem burnsideK42_cent_commV_of {γ : burnsideK42_K} {a : Array ℕ}
     rw [Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩
     obtain ⟨m, hm, rfl⟩ := (MaskCoords.ofEquiv ε).vm_surj v
-    rcases burnsideK42_zpowers_sq hd2 hx with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hd2 hx with rfl | rfl
     · simp only [SetLike.mem_coe, MulAut.one_apply, mul_inv_cancel]
       exact Subgroup.one_mem _
     · show θ γ _ * _ ∈ _
@@ -2580,16 +2450,16 @@ private theorem burnsideK42_Dz_inf_KO :
     have hfix : fixesOct (tArr p) = true := by
       simp only [fixesOct, List.all_eq_true, beq_iff_eq]
       intro i hi
-      have hi24 := burnsideK42_octPts_lt i hi
+      have hi24 := KS.ASVolI.k78_octPts_lt i hi
       have := (burnsideK42_mem_KO0.1 hγ') i hi hi24
       have h2 := hγp ⟨i, hi24⟩
       rw [this] at h2
       exact h2.symm
     rcases (burnsideK42_lists_facts.dz_k p hp).1 hfix with h | h
-    · have : γ' = 1 := Subtype.ext (burnsideK42_hasArr_ext hγp (h ▸ burnsideK42_hasArr_one))
+    · have : γ' = 1 := Subtype.ext (H.Mathieu.eq_of_hasArr hγp (h ▸ burnsideK42_hasArr_one))
       rw [this, map_one]
       exact Subgroup.one_mem _
-    · have : γ' = z0K := Subtype.ext (burnsideK42_hasArr_ext hγp (h ▸ hz0))
+    · have : γ' = z0K := Subtype.ext (H.Mathieu.eq_of_hasArr hγp (h ▸ hz0))
       rw [this]
       exact Subgroup.mem_zpowers _
   · rw [Subgroup.zpowers_le]
@@ -2628,7 +2498,7 @@ private theorem burnsideK42_commV_z :
     rw [Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩
     obtain ⟨m, hm, rfl⟩ := c.vm_surj v
-    rcases burnsideK42_zpowers_sq hz2 hx with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 hx with rfl | rfl
     · simp only [SetLike.mem_coe, MulAut.one_apply, mul_inv_cancel]
       exact Subgroup.one_mem _
     · show θ z0K (c.vm m) * (c.vm m)⁻¹ ∈ _
@@ -2660,12 +2530,12 @@ private theorem burnsideK42_d_data {d : MulAut V}
   rcases (burnsideK42_mod_parts).2.2 (tArr p) (List.mem_map_of_mem hp) with h | h | h
   · exfalso
     apply hdz
-    have : γ = 1 := Subtype.ext (burnsideK42_hasArr_ext hγp (h ▸ burnsideK42_hasArr_one))
+    have : γ = 1 := Subtype.ext (H.Mathieu.eq_of_hasArr hγp (h ▸ burnsideK42_hasArr_one))
     rw [this, map_one]
     exact Subgroup.one_mem _
   · exfalso
     apply hdz
-    have : γ = z0K := Subtype.ext (burnsideK42_hasArr_ext hγp (h ▸ hz0))
+    have : γ = z0K := Subtype.ext (H.Mathieu.eq_of_hasArr hγp (h ▸ hz0))
     rw [this]
     exact Subgroup.mem_zpowers _
   · exact h
@@ -2706,20 +2576,20 @@ private theorem burnsideK42_conj3 {d : MulAut V}
       have h1 := burnsideK42_hasArr_mul hax hz0
       have h2 := burnsideK42_hasArr_mul hz0 hax
       rw [burnsideK42_lists_facts.dz_comm p hp] at h1
-      exact burnsideK42_hasArr_ext h1 h2
-    rw [burnsideK42_mem_sup_zpowers hd2 hz2 hcomm]
+      exact H.Mathieu.eq_of_hasArr h1 h2
+    rw [mem_V_iff hd2 hz2 hcomm]
     rcases h4 with h | h | h | h
     · left
-      have : γ' = 1 := Subtype.ext (burnsideK42_hasArr_ext hγp' (h ▸ burnsideK42_hasArr_one))
+      have : γ' = 1 := Subtype.ext (H.Mathieu.eq_of_hasArr hγp' (h ▸ burnsideK42_hasArr_one))
       rw [this, map_one]
     · right; left
-      have : γ' = γ := Subtype.ext (burnsideK42_hasArr_ext hγp' (h ▸ hax))
+      have : γ' = γ := Subtype.ext (H.Mathieu.eq_of_hasArr hγp' (h ▸ hax))
       rw [this]
     · right; right; left
-      have : γ' = z0K := Subtype.ext (burnsideK42_hasArr_ext hγp' (h ▸ hz0))
+      have : γ' = z0K := Subtype.ext (H.Mathieu.eq_of_hasArr hγp' (h ▸ hz0))
       rw [this]
     · right; right; right
-      have : γ' = γ * z0K := Subtype.ext (burnsideK42_hasArr_ext hγp'
+      have : γ' = γ * z0K := Subtype.ext (H.Mathieu.eq_of_hasArr hγp'
         (h ▸ burnsideK42_hasArr_mul hax hz0))
       rw [this, map_mul]
 
@@ -2740,7 +2610,7 @@ private theorem burnsideK42_conj5 {d : MulAut V}
     have h1 := burnsideK42_hasArr_mul hax hz0
     have h2 := burnsideK42_hasArr_mul hz0 hax
     rw [burnsideK42_lists_facts.dz_comm p hp] at h1
-    have hK : γ * z0K = z0K * γ := Subtype.ext (burnsideK42_hasArr_ext h1 h2)
+    have hK : γ * z0K = z0K * γ := Subtype.ext (H.Mathieu.eq_of_hasArr h1 h2)
     rw [← map_mul, ← map_mul, hK]
   have hdE : θ γ ∈ Subgroup.zpowers (θ γ) ⊔ Subgroup.zpowers (θ z0K) :=
     Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
@@ -2762,7 +2632,7 @@ private theorem burnsideK42_conj5 {d : MulAut V}
     · rintro ⟨h1, h2⟩
       rw [mem_fixV]
       intro x hx
-      rcases (burnsideK42_mem_sup_zpowers hd2 hz2 hcomm).1 hx with rfl | rfl | rfl | rfl
+      rcases (mem_V_iff hd2 hz2 hcomm).1 hx with rfl | rfl | rfl | rfl
       · simp
       · rw [burnsideK42_theta_vm hS.hε hax, h1]
       · rw [burnsideK42_theta_vm hS.hε hz0, h2]
@@ -2786,7 +2656,7 @@ private theorem burnsideK42_conj5 {d : MulAut V}
     rw [Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩
     obtain ⟨m, hm, rfl⟩ := (MaskCoords.ofEquiv ε).vm_surj v
-    rcases (burnsideK42_mem_sup_zpowers hd2 hz2 hcomm).1 hx with rfl | rfl | rfl | rfl
+    rcases (mem_V_iff hd2 hz2 hcomm).1 hx with rfl | rfl | rfl | rfl
     · simp only [SetLike.mem_coe, MulAut.one_apply, mul_inv_cancel]
       exact Subgroup.one_mem _
     · show θ γ _ * _ ∈ _
@@ -2831,9 +2701,9 @@ private theorem burnsideK42_conj5 {d : MulAut V}
     have hVz := burnsideK42_commV_z hS hz0
     have hsub : CFSG.ASVolI.ChIJK.Vz V5 (θ z0K) ⊔ commV (Subgroup.zpowers (θ γ)) ≤
         commV (Subgroup.zpowers (θ γ) ⊔ Subgroup.zpowers (θ z0K)) := by
-      refine sup_le ?_ (burnsideK42_commV_mono le_sup_left)
+      refine sup_le ?_ (GroupTheory.commV_mono_g7m le_sup_left)
       rw [← hVz]
-      exact burnsideK42_commV_mono le_sup_right
+      exact GroupTheory.commV_mono_g7m le_sup_right
     have hlow : 2 ^ 6 ≤ Nat.card ↥(CFSG.ASVolI.ChIJK.Vz V5 (θ z0K) ⊔
         commV (Subgroup.zpowers (θ γ))) := by
       obtain ⟨bs, hlen, hnd, hmem⟩ := burnsideK42_indep6_spec hi2
@@ -2864,15 +2734,6 @@ end Mod
 
 section PCoreGen
 
-private theorem burnsideK42_pCoreOf_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Injective f) (C : Subgroup G) :
-    CFSG.Open.pCoreOf 2 (C.map f) = (CFSG.Open.pCoreOf 2 C).map f := by
-  show (CFSG.pCore 2 ↥(C.map f)).map (C.map f).subtype =
-    ((CFSG.pCore 2 ↥C).map C.subtype).map f
-  have h := CFSG.pCore_map_iso 2 (Subgroup.equivMapOfInjective C f hf)
-  rw [← h, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 private theorem burnsideK42_le_pCoreOf {G : Type*} [Group G] {C N : Subgroup G} (hNC : N ≤ C)
     (hn : (N.subgroupOf C).Normal) (hp : IsPGroup 2 N) : N ≤ CFSG.Open.pCoreOf 2 C := by
   intro x hx
@@ -2890,7 +2751,7 @@ open CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Monster.Code CFSG.ASVolI.K43Da
 private theorem burnsideK42_card_Tsub :
     Nat.card ↥burnsideK42_Tsub = 1024 := by
   have h1 : Nat.card ↥burnsideK42_Tsub = Nat.card T24s2.Elem :=
-    (Nat.card_congr (MonoidHom.ofInjective burnsideK42_phi24_injective).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective H158T.phi24_injective).toEquiv).symm
   rw [h1, PT.card_elem, T24s2_ok.2.1]
 
 private theorem burnsideK42_Tsub_le_cent
@@ -2900,7 +2761,7 @@ private theorem burnsideK42_Tsub_le_cent
   let z : T24s2.Elem := ⟨z0Idx, h.z0_lt⟩
   have hzK : phi24 z = z0K := by
     apply Subtype.ext
-    apply burnsideK42_hasArr_ext _ hz0
+    apply H.Mathieu.eq_of_hasArr _ hz0
     have := burnsideK42_phi24_hasArr z
     simpa [z, h.z0_arr] using this
   rintro _ ⟨s, rfl⟩
@@ -2950,17 +2811,6 @@ end SylowC
 
 section Arrays
 open CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Monster.Code CFSG.ASVolI.K43Data
-
-private theorem burnsideK42_arr_eq {σ : Equiv.Perm (Fin 24)} {a b : Array ℕ} (ha : HasArr σ a)
-    (hb : HasArr σ b) (hsa : a.size = 24) (hsb : b.size = 24) : a = b := by
-  apply Array.ext (hsa.trans hsb.symm)
-  intro i hi1 hi2
-  have h1 := ha ⟨i, hsa ▸ hi1⟩
-  have h2 := hb ⟨i, hsa ▸ hi1⟩
-  simp only at h1 h2
-  rw [getElem!_pos a i hi1] at h1
-  rw [getElem!_pos b i hi2] at h2
-  exact h1.symm.trans h2
 
 private theorem burnsideK42_arrMul_size (a b : Array ℕ) : (arrMul a b).size = 24 := by
   simp [arrMul]
@@ -3155,7 +3005,7 @@ private theorem burnsideK42_pCore_le
       have h1 := burnsideK42_hasArr_mul hcarr hz0
       have h2 := burnsideK42_hasArr_mul hz0 hcarr
       rw [hcz] at h1
-      exact burnsideK42_hasArr_ext h1 h2
+      exact H.Mathieu.eq_of_hasArr h1 h2
     have hy := hconj ⟨burnsideK42_kOfArr c hcin, hcC⟩
     have harr : HasArr ((((burnsideK42_kOfArr c hcin)⁻¹ * phi24 s * burnsideK42_kOfArr c hcin :
         burnsideK42_K)) : Equiv.Perm (Fin 24)) (arrMul (arrMul (invArr c) (tArr s.idx)) c) :=
@@ -3166,7 +3016,7 @@ private theorem burnsideK42_pCore_le
   obtain ⟨κ, hκ, hκarr⟩ := burnsideK42_KO0_arr_conv hpk
   obtain ⟨δ, hδ, hδarr⟩ := burnsideK42_DZ_arr_conv hpd
   have : phi24 s = κ * δ :=
-    Subtype.ext (burnsideK42_hasArr_ext hsx (hkd ▸ burnsideK42_hasArr_mul hκarr hδarr))
+    Subtype.ext (H.Mathieu.eq_of_hasArr hsx (hkd ▸ burnsideK42_hasArr_mul hκarr hδarr))
   rw [this]
   exact Subgroup.mul_mem_sup hκ hδ
 
@@ -3314,7 +3164,7 @@ private theorem burnsideK42_conj1a
       show θ γ * θ z0K = θ z0K * θ γ
       rw [← map_mul, ← map_mul,
         Commute.eq (Subgroup.mem_centralizer_singleton_iff.1 hγ)]
-  rw [h1, burnsideK42_pCoreOf_map θ hinj, burnsideK42_pCore_eq hz0
+  rw [h1, burnsideB46_pCoreOf_map θ hinj, burnsideK42_pCore_eq hz0
     (fun c hc γ hγ => burnsideK42_DZ_conj_mem hS hz0 hc hγ), Subgroup.map_sup,
     burnsideK42_Dz_eq hS hz0]
 
@@ -3442,11 +3292,11 @@ private theorem burnsideK42_class_conj
   have hne : tArr p ≠ idArr := by
     intro h
     rw [h] at hwarr
-    exact hw1 (Subtype.ext (burnsideK42_hasArr_ext hwarr burnsideK42_hasArr_one))
+    exact hw1 (Subtype.ext (H.Mathieu.eq_of_hasArr hwarr burnsideK42_hasArr_one))
   have hnz : tArr p ≠ z0Arr := by
     intro h
     rw [h] at hwarr
-    exact hwz (Subtype.ext (burnsideK42_hasArr_ext hwarr hz0))
+    exact hwz (Subtype.ext (H.Mathieu.eq_of_hasArr hwarr hz0))
   obtain ⟨xg, hxg, hxg1⟩ := hc3 p hp hne hnz
   obtain ⟨-, hin2, hcomm, hconj⟩ := hc2 xg hxg
   have hgarr := burnsideK42_kOfArr_hasArr xg.2 hin2
@@ -3458,7 +3308,7 @@ private theorem burnsideK42_class_conj
     have h1 := burnsideK42_hasArr_mul hgarr hz0
     have h2 := burnsideK42_hasArr_mul hz0 hgarr
     rw [hcomm] at h1
-    exact burnsideK42_hasArr_ext h1 h2
+    exact H.Mathieu.eq_of_hasArr h1 h2
   refine ⟨burnsideK42_kOfArr xg.2 hin2, hgC, ?_⟩
   have hconjarr := burnsideK42_hasArr_conj hx0arr hgarr hginv
   have hgc : Commute (burnsideK42_kOfArr xg.2 hin2) z0K := Subgroup.mem_centralizer_singleton_iff.1 hgC
@@ -3468,14 +3318,14 @@ private theorem burnsideK42_class_conj
   rcases hconj with h | h
   · rw [h, hxg1] at hconjarr
     have : burnsideK42_kOfArr xg.2 hin2 * burnsideK42_kOfArr (classWit[0]!).1 h0 *
-        (burnsideK42_kOfArr xg.2 hin2)⁻¹ = w := Subtype.ext (burnsideK42_hasArr_ext hconjarr hwarr)
+        (burnsideK42_kOfArr xg.2 hin2)⁻¹ = w := Subtype.ext (H.Mathieu.eq_of_hasArr hconjarr hwarr)
     rw [this]
   · rw [h, hxg1] at hconjarr
     have hwz : HasArr ((w * z0K : burnsideK42_K) : Equiv.Perm (Fin 24)) (arrMul (tArr p) z0Arr) :=
       burnsideK42_hasArr_mul hwarr hz0
     have : burnsideK42_kOfArr xg.2 hin2 * burnsideK42_kOfArr (classWit[0]!).1 h0 *
         (burnsideK42_kOfArr xg.2 hin2)⁻¹ = w * z0K :=
-      Subtype.ext (burnsideK42_hasArr_ext hconjarr hwz)
+      Subtype.ext (H.Mathieu.eq_of_hasArr hconjarr hwz)
     rw [this]
     exact burnsideK42_sup_mul_right (burnsideK42_z0K_sq hz0)
 
@@ -3542,11 +3392,11 @@ private theorem burnsideK42_four_conj
   have hane : tArr s.idx ≠ idArr := by
     intro h
     rw [h] at hσarr
-    exact hσ1 (Subtype.ext (burnsideK42_hasArr_ext hσarr burnsideK42_hasArr_one))
+    exact hσ1 (Subtype.ext (H.Mathieu.eq_of_hasArr hσarr burnsideK42_hasArr_one))
   have hanz : tArr s.idx ≠ z0Arr := by
     intro h
     rw [h] at hσarr
-    exact hσz (Subtype.ext (burnsideK42_hasArr_ext hσarr hz0))
+    exact hσz (Subtype.ext (H.Mathieu.eq_of_hasArr hσarr hz0))
   have hquad : quadPair z0Arr (tArr s.idx) = true := by
     have := burnsideK42_mask_of_quadW hz0 hσarr hσq
     simp only [quadPair, List.all_eq_true, List.mem_range, beq_iff_eq]
@@ -3601,7 +3451,7 @@ private theorem burnsideK42_conj4
   have hDq' : IsQuadratic D := hDq.elim id (fun h => (isQuadratic_dualSub_iff hV2 D).2 h)
   have hrk : rk ↥D ≤ 2 := burnsideK42_rk_le_two (Or.inl hM) hDM hDe hDq'
   have hcard : Nat.card ↥D ≤ 4 := by
-    rw [CFSG.Quasithin.B45Mat.card_eq_two_pow_rk hDe]
+    rw [B1.card_elemAbelian hDe]
     calc 2 ^ rk ↥D ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hrk
       _ = 4 := by norm_num
   obtain ⟨xD, hxD, hxDz⟩ : ∃ xD ∈ D, xD ∉ Subgroup.zpowers (θ z0K) := by
@@ -4101,20 +3951,20 @@ theorem as_K_4_5 : K_4_5 := by
   obtain ⟨θ⟩ := hJ
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .J2) :=
     CFSG.Sporadic.J2.isSimpleGroup_J2
-  have hZ := burnsideKF_center_eq_bot hHyp.2.2.1.1 θ
+  have hZ := j217_center_eq_bot_of_equiv_simple hHyp.2.2.1.1 θ
   have hT : B45TypeSpor .J2 ↥L := ⟨hZ, ⟨θ⟩⟩
   obtain ⟨-, hcardV, hbound⟩ := burnsideKF_j2_bound hV hHyp hT h2
   have hqhat2 : ((2 : ℚ) : WithTop ℚ) ≤ qhatOf G := by
     unfold qhatOf
     rw [le_kq_iff]
     intro A hA _
-    rw [J2Row.two_le_rAV_iff hV hA, hcardV]
+    rw [RAV.two_le_rAV_iff hV hA, hcardV]
     exact (hbound A hA).1.1
   have hq2 : ((2 : ℚ) : WithTop ℚ) < qOf G := by
     unfold qOf
     rw [lt_kq_iff]
     intro A hA hAq
-    rw [J2Row.two_lt_rAV_iff hV hA, hcardV]
+    rw [RAV.two_lt_rAV_iff hV hA, hcardV]
     exact (hbound A hA).1.2 ((isQuadratic_iff_commSeries_two A).mpr hAq)
   have hqhat : qhatOf G = ((2 : ℚ) : WithTop ℚ) := le_antisymm h2 hqhat2
   have h6 : ∀ T : Subgroup (MulAut V), CFSG.QuasithinUnique.IsSylowTwoOf T G →
@@ -4155,7 +4005,7 @@ theorem as_K_4_5 : K_4_5 := by
     omega
   · intro T hT
     obtain ⟨A, hAG, hA3, hAr⟩ := (kq_eq_coe_iff.mp hqhat).1
-    obtain ⟨g, hg, hgA⟩ := burnsideKF_exists_conj_le hT hAG.1 hAG.isElemAbelian2.isPGroup
+    obtain ⟨g, hg, hgA⟩ := burnsideKC_exists_conj_le_sylowOf hT hAG.1 hAG.isElemAbelian2.isPGroup
     have hA'G : IsA2 G (A.map (MulAut.conj g).toMonoidHom) := by
       rw [← burnsideKF_conjAut_eq]
       exact B1.isA2_conjAut hAG hg

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151CLG2Step
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieEngine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

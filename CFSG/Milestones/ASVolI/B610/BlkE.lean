@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.B610.BlkD
 public import CFSG.Milestones.ASVolI.B610.BlkC
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -95,9 +97,9 @@ theorem burnsideB610_block_gen {Φ : Subgroup (MulAut (IntMod V hV))}
   have hsq := h.sq hW
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right hsq
   have hodd : Odd (Nat.card (Subgroup.zpowers y)) := by rw [h.card_zpowers]; decide
-  rcases B19.mem_or_mul_mem_of_mem_sup hsq (fun f hf => by
+  rcases g119_mem_or_mul_mem_of_sup_zpowers hsq (fun f hf => by
       rw [h.inv_zpowers hf]; exact Subgroup.inv_mem _ hf) hsG with h1 | h1
-  · exact absurd (B19.eq_one_of_isPGroup_of_odd hP2' hodd hsP h1) hs1'
+  · exact absurd (eq_one_of_mem_of_isPGroup_of_odd hP2' hodd hsP h1) hs1'
   ·
     set c := s * t with hc
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 h1

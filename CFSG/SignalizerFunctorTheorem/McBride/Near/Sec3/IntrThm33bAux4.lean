@@ -16,12 +16,6 @@ open Thm33a
 
 variable {Γ : Type u} [Group Γ] [Finite Γ] {p : ℕ} {A X X₁ X₂ : Subgroup Γ}
 
-omit [Finite Γ] in
-theorem admits_bot (Q : Subgroup Γ) : Admits Q (⊥ : Subgroup Γ) :=
-  Thm211.admits_iff.mpr fun q _ x hx => by
-    rw [Subgroup.mem_bot.mp hx]
-    simp
-
 theorem pair_eq_of_Y_bot
     (h : NearAsolvAction p A X) (hsol : sol X = ⊥) (hXne : X ≠ ⊥)
     (hXe : X = kOf X ⊔ iThetaU A X ⊥)
@@ -31,7 +25,7 @@ theorem pair_eq_of_Y_bot
     X₂ = ⊥ ∧ X₁ ≤ kOf X ∧ Group.IsPerfect ↥X₁ ∧ cenIn X (X₁ : Set Γ) = ⊥ := by
   have hX₂X : X₂ ≤ X := (pair_le₂ hP).trans (pair_le hP)
   obtain ⟨hX₂K, hX₂sol⟩ := le_kOf_of_inf_dsub_eq_bot h hsol hXne hX₂X (pair_admits_DA₂ hP)
-    (pair_inf hP)
+    (Thm32.inf_eq_of_mem_iPairsY hP)
   obtain ⟨W, hWB, hWperf, hWadm, hWX, hWinf, hk1, hcen, -⟩ :=
     pair_rigid h hsol hXne hXe key hP hX₂sol
   have hWX₁ : W ≤ X₁ := hWB.trans inf_le_right
@@ -108,7 +102,7 @@ theorem eq_bot_or_eq_kOf
   have hMadm : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) (V ⊓ X₁) :=
     hHV.inf (pair_admits_H hP)
   have hX₁V : X₁ ≤ V := by
-    rcases chief_dichotomy (pair_chief hP) hMadm inf_le_right with h1 | h1
+    rcases chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hMadm inf_le_right with h1 | h1
     · exfalso
       have hVX₁ : V ⊓ X₁ = ⊥ := le_bot_iff.mp h1
       obtain ⟨J, hJ, hJV⟩ := exists_lcal_le_of_ne_bot hsol hVK hKV hVbot

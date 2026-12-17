@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeCore
 public import CFSG.Monster.B.TwoA.Amalgam.DistTwoCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,20 +13,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Monster.B.TwoA.Amalgam
 
 open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Sp8
-
-theorem mul_mul_eq_of_orderOf_mul {G : Type*} [Group G] {d e : G} (hd : d * d = 1)
-    (he : e * e = 1) (h3 : orderOf (d * e) = 3) : d * e * d = e * d * e := by
-  have hd' : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have he' : e⁻¹ = e := inv_eq_of_mul_eq_one_right he
-  have hc : (d * e) ^ 3 = 1 := by
-    rw [← h3]
-    exact pow_orderOf_eq_one _
-  have h : d * e * d * (e * d * e) = 1 := by
-    rw [← hc, pow_three]
-    group
-  calc d * e * d = (e * d * e)⁻¹ := eq_inv_of_mul_eq_one_left h
-    _ = e⁻¹ * d⁻¹ * e⁻¹ := by group
-    _ = e * d * e := by rw [hd', he']
 
 theorem eq_of_mul_mul_self {G : Type*} [Group G] {d e : G} (hd : d * d = 1)
     (h : d * e * d = d) : e = d := by
@@ -104,9 +92,9 @@ theorem orderOf_clabel_mul_eq_three
       pow_ne_one_of_lt_orderOf (by decide)
         (by rw [show orderOf (clabel v * clabel w) = 6 from h]; decide)
     obtain ⟨u', hu', hne, -⟩ := exists_commonNeighbor_adj H hvw hna hw.2 hu
-    have e1 := (eq_one_or_eq_of_mem_zpowers_of_orderOf (H u).orderOf_clabel
+    have e1 := (ProperTwoGeneratedCore.involution_zpowers_elements (H u).orderOf_clabel
       (hcube u hu)).resolve_left hne1
-    have e2 := (eq_one_or_eq_of_mem_zpowers_of_orderOf (H u').orderOf_clabel
+    have e2 := (ProperTwoGeneratedCore.involution_zpowers_elements (H u').orderOf_clabel
       (hcube u' hu')).resolve_left hne1
     exact hne (clabel_injOn_neighborSet v hu'.1 hu.1 (e2.symm.trans e1))
 
@@ -122,7 +110,7 @@ theorem order_three_triple
   have h3 := orderOf_clabel_mul_eq_three H hw
   have hd := clabel_mul_self H v
   have he := clabel_mul_self H w
-  have hbraid := mul_mul_eq_of_orderOf_mul hd he h3
+  have hbraid := braid_of_orderOf_eq_three hd he h3
   have hlab1 : clabel (cvMul w (clabelS v)) = clabel v * clabel w * clabel v := by
     rw [clabel_cvMul, coe_clabelS, inv_eq_of_mul_eq_one_right hd]
   have hlab2 : clabel (cvMul v (clabelS w)) = clabel w * clabel v * clabel w := by
@@ -309,9 +297,9 @@ theorem even_ncard_sphereThree
     ext w
     rw [sq, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
     exact (sphereThree_pairing H w.2).2.2
-  have hsupp : σ.support = Finset.univ := Finset.eq_univ_iff_forall.2 fun w =>
-    Equiv.Perm.mem_support.2 fun h => (sphereThree_pairing H w.2).2.1 (congrArg Subtype.val h)
-  have h2 := Equiv.Perm.two_dvd_card_support hσ2
+  have hsupp : σ.supportFinset = Finset.univ := Finset.eq_univ_iff_forall.2 fun w =>
+    Equiv.Perm.mem_supportFinset_iff.2 fun h => (sphereThree_pairing H w.2).2.1 (congrArg Subtype.val h)
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ2
   rw [hsupp, Finset.card_univ, Set.fintypeCard_eq_ncard] at h2
   exact even_iff_two_dvd.2 h2
 

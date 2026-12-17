@@ -16,9 +16,9 @@ variable {Γ : Type} [Group Γ] [Finite Γ]
 
 theorem cStarStarIn_le_cStarIn {G T : Subgroup Γ} (hT2 : IsPGroup 2 T) (hT1 : T ≠ ⊥) :
     cStarStarIn G T ≤ cStarIn G T := by
-  have hJb : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJb : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hchar : ((thompsonJ T).subgroupOf (baum T)).Characteristic := by
-    have heq : thompsonJ (baum T) = thompsonJ T := B6.thompsonJ_eq_of_le hJb inf_le_left
+    have heq : thompsonJ (baum T) = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hJb inf_le_left
     have := CFSG.QuasithinUnique.Setup.characteristic_thompsonJ (baum T)
     rwa [heq] at this
   refine sup_le_sup_left ?_ _

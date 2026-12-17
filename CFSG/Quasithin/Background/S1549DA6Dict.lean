@@ -2,16 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.S1549DA6Fin
 public import CFSG.Quasithin.Background.G64Realize
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.S1549D
 
 open CFSG.Quasithin.S143 CFSG.Quasithin
-
-private theorem zmod_two_add_self' (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
 
 @[expose] def n6Rep (m : ↥(G6.coreMod 6)) : N6 :=
   ⟨Multiplicative.ofAdd (fun i => Multiplicative.toAdd (m : G6.PermMod 6) i +
@@ -26,7 +23,7 @@ private theorem zmod_two_add_self' (x : ZMod 2) : x + x = 0 := by
         decide
       rw [this, add_zero], by
       rw [toAdd_ofAdd]
-      exact zmod_two_add_self' _⟩⟩
+      exact two_add_self _⟩⟩
 
 @[expose] def n6RepHom : ↥(G6.coreMod 6) →* N6 where
   toFun := n6Rep
@@ -68,7 +65,7 @@ theorem n6RepHom_ker : n6RepHom.ker =
       calc Multiplicative.toAdd (m : G6.PermMod 6) i
           = Multiplicative.toAdd (m : G6.PermMod 6) i +
             (Multiplicative.toAdd (m : G6.PermMod 6) 5 + Multiplicative.toAdd (m : G6.PermMod 6) 5) := by
-            rw [zmod_two_add_self', add_zero]
+            rw [two_add_self, add_zero]
         _ = (Multiplicative.toAdd (m : G6.PermMod 6) i + Multiplicative.toAdd (m : G6.PermMod 6) 5) +
             Multiplicative.toAdd (m : G6.PermMod 6) 5 := by rw [add_assoc]
         _ = Multiplicative.toAdd (m : G6.PermMod 6) 5 := by rw [h2, zero_add]
@@ -99,7 +96,7 @@ theorem n6RepHom_ker : n6RepHom.ker =
     have h2 : ((z + z : ℤ) : ZMod 2) = (z : ZMod 2) + (z : ZMod 2) := by push_cast; ring
     rw [h2]
     generalize (z : ZMod 2) = x
-    exact zmod_two_add_self' x
+    exact two_add_self x
 
 @[expose] noncomputable def psiN6 : (FFModel.symDn 6).Mod ≃* N6 :=
   (QuotientGroup.quotientMulEquivOfEq n6RepHom_ker.symm).trans
@@ -116,7 +113,7 @@ theorem n6Rep_permAct (σ : Equiv.Perm (Fin 6)) (m : ↥(G6.coreMod 6)) :
       Multiplicative.toAdd (G6.permAct 6 σ (m : G6.PermMod 6)) 5 =
     (Multiplicative.toAdd (m : G6.PermMod 6) (σ⁻¹ i) + Multiplicative.toAdd (m : G6.PermMod 6) 5) +
       (Multiplicative.toAdd (m : G6.PermMod 6) (σ⁻¹ 5) + Multiplicative.toAdd (m : G6.PermMod 6) 5)
-  rw [G6.permAct_apply, G6.permAct_apply, add_add_add_comm, zmod_two_add_self', add_zero]
+  rw [G6.permAct_apply, G6.permAct_apply, add_add_add_comm, two_add_self, add_zero]
 
 theorem exists_n6Equiv {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     {π : Equiv.Perm (Fin 6) →* ↥H} (h : (FFModel.symDn 6).RealizesVia H ⊤ ⊥ π) :
@@ -264,3 +261,31 @@ theorem a6_no_strong_normalized {W : Type} [CommGroup W] [Finite W]
   exact hbound
 
 end CFSG.Quasithin.S1549D
+
+end
+
+namespace CFSG.Quasithin.B42Alt6
+open Equiv
+open Equiv.Perm
+open CFSG.Quasithin.S143
+
+public theorem exists_n6Equiv_alt {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
+    {π : ↥(alternatingGroup (Fin 6)) →* ↥H} (h : (FFModel.altDn 6).RealizesVia H ⊤ ⊥ π) :
+    ∃ Θ : W ≃* N6, ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : W),
+      Θ (((π γ : ↥H) : MulAut W) w) = n6Act γ (Θ w) := by
+  obtain ⟨e, he⟩ := G64.RealizesVia.exists_modEquiv h
+  let e' : W ≃* (FFModel.symDn 6).Mod := e
+  refine ⟨e'.trans S1549D.psiN6, fun γ w => ?_⟩
+  obtain ⟨m₀, hm⟩ : ∃ m₀ : ↥(G6.coreMod 6), (QuotientGroup.mk m₀ : (FFModel.symDn 6).Mod) = e' w :=
+    QuotientGroup.mk_surjective _
+  have hact : G6.permAct 6 (γ : Perm (Fin 6)) (m₀ : G6.PermMod 6) ∈ G6.coreMod 6 :=
+    G6.permAct_mem_coreMod (γ : Perm (Fin 6)) m₀.2
+  have h1 : e' (((π γ : ↥H) : MulAut W) w) =
+      (QuotientGroup.mk ⟨G6.permAct 6 (γ : Perm (Fin 6)) (m₀ : G6.PermMod 6), hact⟩ :
+        (FFModel.symDn 6).Mod) :=
+    he γ w m₀ hact hm.symm
+  show S1549D.psiN6 (e' (((π γ : ↥H) : MulAut W) w)) = n6Act γ (S1549D.psiN6 (e' w))
+  rw [h1, ← hm]
+  exact S1549D.n6Rep_permAct (γ : Perm (Fin 6)) m₀
+
+end CFSG.Quasithin.B42Alt6

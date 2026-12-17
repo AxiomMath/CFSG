@@ -90,7 +90,7 @@ theorem isShapeCentralizerFiveA_of_data {G : Type} [Group G] [Finite G] (X N S :
   have hExtN : CFSG.IsExtraspecial 5 ↥N :=
     isExtraspecial_five_of_data N hN hexp hu hv huv
   have hExt : CFSG.IsExtraspecial 5 ↥N' :=
-    isExtraspecial_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNX).symm hExtN
+    ASVolI.a1b4_isExtraspecial_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNX).symm hExtN
   have hS'iso : Nonempty (S' ≃* Multiplicative (ZMod 2) × QuaternionGroup 2) :=
     ⟨(Subgroup.subgroupOfEquivOfLe hSX).trans hSiso.some⟩
   have : Finite ↥X := Nat.finite_of_card_ne_zero (by rw [hX, hN, hS]; norm_num)

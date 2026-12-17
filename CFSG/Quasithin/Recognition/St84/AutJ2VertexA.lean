@@ -6,6 +6,7 @@ public import CFSG.GH74.Uniqueness.SU.KI1r4QAbs
 public import CFSG.Quasithin.Recognition.Kleidman.OrdinaryProofs.ModelFacts
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
 public import CFSG.ClassicalInvolution.RouteD.GapsAut
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -281,14 +282,10 @@ theorem IsThetaExt.unique {Θ Θ' : MulAut Model} (h : IsThetaExt Θ) (h' : IsTh
 
 private def c3 : Perm (Fin 5) := swap 2 3 * swap 3 4
 
-private theorem check_transp_sign : ∀ σ : Perm (Fin 5), σ * σ = 1 → Perm.sign σ ≠ 1 →
-    ∃ c : Perm (Fin 5), Perm.sign c = 1 ∧ c * σ * c⁻¹ = swap 0 1 := by
-  decide +kernel
-
 private theorem check_transp : ∀ σ : Perm (Fin 5), σ * σ = 1 → σ ∉ alternatingGroup (Fin 5) →
     ∃ c ∈ alternatingGroup (Fin 5), c * σ * c⁻¹ = swap 0 1 := by
   intro σ hσ hodd
-  obtain ⟨c, hc, hconj⟩ := check_transp_sign σ hσ (fun hs => hodd (by
+  obtain ⟨c, hc, hconj⟩ := perm5_odd_invol σ hσ (fun hs => hodd (by
     rw [Equiv.Perm.mem_alternatingGroup]; exact hs))
   exact ⟨c, by rw [Equiv.Perm.mem_alternatingGroup]; exact hc, hconj⟩
 
@@ -374,8 +371,8 @@ theorem AutJ2Vertex.centralizer_le [Finite G] {P L : Subgroup G} (h : AutJ2Verte
   have hCL : C ⊓ L ≤ Q := AutJ2Vertex.inf_centralizer_le h
   have hPnormQ : P ≤ Subgroup.normalizer (Q : Set G) :=
     h.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := L) (K := CFSG.Open.pCore 2 ↥L))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := L) (K := CFSG.Open.pCore 2 ↥L))
   have hPnormCQ : P ≤ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) :=
     hPnormQ.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer
       (Subgroup.centralizer_le_normalizer (Q : Set G))).mp
@@ -418,7 +415,7 @@ theorem AutJ2Vertex.centralizer_le [Finite G] {P L : Subgroup G} (h : AutJ2Verte
         Nat.card (C ⧸ ((C ⊓ L : Subgroup G).subgroupOf C)) = 2 := by omega
     rcases hcases with hcase | hcase <;> rw [hcase] <;> norm_num
   have hC2 : IsPGroup 2 C :=
-    CFSG.BenderSuzuki.External.hkt_isPGroup_of_normal_quotient
+    hkt_isPGroup_of_normal_quotient
       ((C ⊓ L : Subgroup G).subgroupOf C)
       (hD2.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_left).symm) hquot
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2)

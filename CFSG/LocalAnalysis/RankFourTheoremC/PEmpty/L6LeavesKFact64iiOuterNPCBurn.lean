@@ -45,7 +45,7 @@ theorem exists_normalizer_not_centralize_torsion {K : Type*} [Group K] [Finite K
     (hγP : γ ∈ (P : Subgroup K)) (hgen : ∀ x ∈ (P : Subgroup K), x ∈ Subgroup.zpowers γ) :
     ∃ y ∈ Subgroup.normalizer ((P : Subgroup K) : Set K), ∃ x ∈ (P : Subgroup K),
       x ^ p = 1 ∧ y * x * y⁻¹ ≠ x := by
-  obtain ⟨y, hyN, hyC⟩ := IsConcreteLE.not_le_iff_exists.1
+  obtain ⟨y, hyN, hyC⟩ := not_le_iff_exists_mem_notMem.1
     (not_normalizer_le_centralizer_of_simple hnab P hPne)
   have hyγ : y * γ ≠ γ * y := by
     intro h

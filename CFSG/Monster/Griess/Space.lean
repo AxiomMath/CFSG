@@ -42,10 +42,10 @@ theorem symEntry_mk (A : symMat) (i j : Fin 24) :
   toFun := symEntry
   map_add' A B := by
     funext z
-    induction z using Sym2.ind with | h i j => simp [symEntry_mk]
+    induction z using Sym2.ind with | mk i j => simp [symEntry_mk]
   map_smul' c A := by
     funext z
-    induction z using Sym2.ind with | h i j => simp [symEntry_mk]
+    induction z using Sym2.ind with | mk i j => simp [symEntry_mk]
   invFun f := ⟨Matrix.of fun i j => f s(i, j), by
       ext i j
       simp only [transpose_apply, of_apply, Sym2.eq_swap]⟩
@@ -55,7 +55,7 @@ theorem symEntry_mk (A : symMat) (i j : Fin 24) :
     simp only [of_apply, symEntry_mk]
   right_inv f := by
     funext z
-    induction z using Sym2.ind with | h i j => simp only [symEntry_mk, of_apply]
+    induction z using Sym2.ind with | mk i j => simp only [symEntry_mk, of_apply]
 
 @[expose] noncomputable def basisA : Basis PairIdx ℚ symMat := Basis.ofEquivFun symCoord
 
@@ -196,7 +196,7 @@ theorem trace_basisA_mul (z z' : PairIdx) :
       split_ifs <;> norm_num
     simp only [e]
     induction z using Sym2.ind with
-    | h i j =>
+    | mk i j =>
       rw [sum_sym2_indicator]
       simp only [gramDiag, Sym2.mk_isDiag_iff]
   · refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun l _ => ?_
@@ -397,3 +397,60 @@ theorem rational_algebra_space_data :
     fun _ hv => bform_self_pos hv, gram_invertible_dyadic⟩
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.Generated.OddCocode
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+
+public theorem mk_zero_zero_smul (s : ℚ) (N : SpaceW) :
+    ((0 : symMat), (0 : SpaceX), s • N) = s • ((0 : symMat), (0 : SpaceX), N) := by
+  rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
+
+end CFSG.Monster.Generated.OddCocode
+
+namespace CFSG.Monster.B.Rep4371
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+
+public theorem tensor_smul_left (c : ℚ) (q : SpinIdx → ℚ) (v : Fin 24 → ℚ) :
+    tensor (c • q) v = c • tensor q v := smul_vecMulVec c q v
+
+end CFSG.Monster.B.Rep4371
+
+namespace CFSG.Monster.Griess
+
+public theorem basisB_mem_BR (b : BIdx) : basisB b ∈ BR := Submodule.subset_span ⟨b, rfl⟩
+
+end CFSG.Monster.Griess
+
+namespace CFSG.Monster.Visible.SignCompat
+open CFSG.Monster
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open Matrix
+open scoped symmDiff
+
+public theorem mk_zero_X_smul (s : ℚ) (x : SpaceX) :
+    ((0 : symMat), s • x, (0 : SpaceW)) = s • ((0 : symMat), x, (0 : SpaceW)) := by
+  rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
+
+end CFSG.Monster.Visible.SignCompat
+
+namespace CFSG.Monster.Visible
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+
+public theorem Xlift_rep (c : ShortIdx) : Xlift (rep c.1) = Pi.single c 1 := by
+  have h : IsShortCoord (coordOf (rep c.1)) := (coordOf_rep c.1).symm ▸ c.2
+  rw [Xlift_eq h, centralCoord_rep, sgn_zero, one_smul]
+  exact congrArg (fun x => (Pi.single x 1 : SpaceX)) (Subtype.ext (coordOf_rep c.1))
+
+end CFSG.Monster.Visible

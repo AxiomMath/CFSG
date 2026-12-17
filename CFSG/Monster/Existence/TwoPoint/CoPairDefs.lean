@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Monster.B.Co2.MatrixWBase
+import CFSG.Shared.Monster.VisCert.Basis
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem coW1_eq_classOf : coW1 = classOf (ellVec 0) := (classOf_ellVec 0).symm
 theorem coW1_mem_minVecs : ellVec 0 ∈ minVecs := ellVec_mem_minVecs 0
 
 theorem coW1_eq_dec : coW1 = dec 1 := by
-  rw [coW1, show (1 : ℕ) = 1 <<< (((0 : Fin 24)) : ℕ) from rfl, dec_one_shiftLeft]
+  rw [coW1, show (1 : ℕ) = 1 <<< (((0 : Fin 24)) : ℕ) from rfl, Schur.dec_one_shiftLeft]
 
 theorem qL_coW1 : qL coW1 = 0 := by
   rw [coW1_eq_classOf]
@@ -76,16 +77,13 @@ theorem coW2_mem_minVecs : ellVec 12 ∈ minVecs := ellVec_mem_minVecs 12
 theorem ellVec13_mem_minVecs : ellVec 13 ∈ minVecs := ellVec_mem_minVecs 13
 
 theorem coW2_eq_dec : coW2 = dec 4096 := by
-  rw [coW2, show (4096 : ℕ) = 1 <<< (((12 : Fin 24)) : ℕ) from rfl, dec_one_shiftLeft]
+  rw [coW2, show (4096 : ℕ) = 1 <<< (((12 : Fin 24)) : ℕ) from rfl, Schur.dec_one_shiftLeft]
 
 theorem v0_eq_coW2_add : v0 = coW2 + ellCls 13 := by
   rw [← vShort_eq_v0, vShort_eq_ellCls, coW2]
 
-theorem add_self_L2 (x : L2) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem coW2_add_v0_eq : v0 + coW2 = classOf (ellVec 13) := by
-  rw [classOf_ellVec, v0_eq_coW2_add, add_comm coW2, add_assoc, add_self_L2, add_zero]
+  rw [classOf_ellVec, v0_eq_coW2_add, add_comm coW2, add_assoc, SpinLattice.add_self', add_zero]
 
 theorem qL_coW2 : qL coW2 = 0 := by
   rw [coW2_eq_classOf]

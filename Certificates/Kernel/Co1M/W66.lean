@@ -10,12 +10,12 @@ public import CFSG.Sporadic.Co1.Module.CoTwoAutLitInputs
 public import CFSG.Certificates.Kernel.SortTreeSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Monster.GMS.Leech.Linear
-public import CFSG.Sporadic.Co1.Module.CoTwoData
 public import CFSG.Sporadic.Co1.Module.CoTwoPerfect
 public import CFSG.Sporadic.Co1.Module.OddFacts
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutData
 public import Certificates.Data.CFSGNative.Co1.CoTwoAutOrbit
 public import Certificates.Kernel.Co1B.Tri2045
+import Certificates.Kernel.Co1M.W67
 
 public section
 
@@ -46,19 +46,6 @@ open CFSG.KD.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.InvFam CFSG.KC
   Rt4 := Rt466
   Sz4 := Sz466
   P4 := recT p4L66 6 20
-
-theorem c66_slices {act : Nat → Nat → Nat} {ng root wv n : Nat} {T : STree} {Q : Nat}
-    (hC : T.C ≤ Q * 100) (hcov : n ≤ T.C * T.B)
-    (h : ∀ q < Q, chunksK act ng root T.tab n wv T.wl T.wp T.B (Nat.mul q 100) 100 = true) :
-    T.OK act ng root wv n := by
-  refine ⟨hcov, fun c hc => ?_⟩
-  have hq : c / 100 < Q := by omega
-  have hr : c % 100 < 100 := Nat.mod_lt _ (by norm_num)
-  have h1 := (allN_iff _ _).1 (h _ hq) _ hr
-  have e : Nat.add (Nat.mul (c / 100) 100) (c % 100) = c := by
-    change c / 100 * 100 + c % 100 = c
-    omega
-  rwa [e] at h1
 
 theorem covAt_congr {Ts : List (Nat → Nat)} {szs : List Nat} {P pt pt' : Nat → Nat} {n i : Nat}
     (h : pt i = pt' i) : covAt Ts szs P pt n i = covAt Ts szs P pt' n i := by
@@ -100,8 +87,6 @@ theorem w66_ex : (bilN (transposeRows 24 f0Rows) 1336 code4 ||
 theorem w66_seeds : andB (Nat.beq R0v66 CertificateChecks.KernelCo1Cover.R0)
     (Nat.beq R1v66 CertificateChecks.KernelCo1Cover.R1) = true := by quickRfl
 
-theorem beq66 {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem w66_f3 : ForestOK w66.GT3 w66.T3 w66.Rt3 w66.Sz3 w66.P3 546 ex3 where
   lenT := rfl
   lenR := rfl
@@ -109,10 +94,10 @@ theorem w66_f3 : ForestOK w66.GT3 w66.T3 w66.Rt3 w66.Sz3 w66.P3 546 ex3 where
   trees := fun j hj => by
     have hj' : j < 4 := hj
     rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl
-    · exact c66_slices (Q := 1) (by decide) (by decide) T30x66.all
-    · exact c66_slices (Q := 6) (by decide) (by decide) T31x66.all
-    · exact c66_slices (Q := 8) (by decide) (by decide) T32x66.all
-    · exact c66_slices (Q := 2) (by decide) (by decide) T33x66.all
+    · exact c67_slices (Q := 1) (by decide) (by decide) T30x66.all
+    · exact c67_slices (Q := 6) (by decide) (by decide) T31x66.all
+    · exact c67_slices (Q := 8) (by decide) (by decide) T32x66.all
+    · exact c67_slices (Q := 2) (by decide) (by decide) T33x66.all
   big := fun j hj => by
     have hj' : j < 4 := hj
     rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3) with rfl | rfl | rfl | rfl <;>
@@ -126,9 +111,9 @@ theorem w66_f4 : ForestOK w66.GT4 w66.T4 w66.Rt4 w66.Sz4 w66.P4 553 ex4 where
   trees := fun j hj => by
     have hj' : j < 3 := hj
     rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
-    · exact c66_slices (Q := 8) (by decide) (by decide) T40x66.all
-    · exact c66_slices (Q := 8) (by decide) (by decide) T41x66.all
-    · exact c66_slices (Q := 1) (by decide) (by decide) T42x66.all
+    · exact c67_slices (Q := 8) (by decide) (by decide) T40x66.all
+    · exact c67_slices (Q := 8) (by decide) (by decide) T41x66.all
+    · exact c67_slices (Q := 1) (by decide) (by decide) T42x66.all
   big := fun j hj => by
     have hj' : j < 3 := hj
     rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl
@@ -150,29 +135,29 @@ theorem ok66 : AutOK w66 := by
   simp only [Bool.and_eq_true] at hl
   exact {
     rA := by
-      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← beq66 (andB_true_iff.1 w66_seeds).1]
+      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← Nat.eq_of_beq_eq_true (andB_true_iff.1 w66_seeds).1]
       rfl
     rB := by
-      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← beq66 (andB_true_iff.1 w66_seeds).2]
+      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← Nat.eq_of_beq_eq_true (andB_true_iff.1 w66_seeds).2]
       rfl
     lenW := ⟨rfl, rfl, rfl, rfl⟩
     letters := by decide
     words3 := fun l hl => by
       rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-      · exact beq66 g1
-      · exact beq66 g2
+      · exact Nat.eq_of_beq_eq_true g1
+      · exact Nat.eq_of_beq_eq_true g2
     words4 := fun l hl => by
       rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-      · exact beq66 g3
-      · exact beq66 g4
-    tr3 := fun l hl => beq66 ((allN_iff _ _).1 t3 l hl)
-    tr4 := fun l hl => beq66 ((allN_iff _ _).1 t4 l hl)
-    fix3 := fun l hl => beq66 ((allN_iff _ _).1 f3 l hl)
-    fix4 := fun l hl => beq66 ((allN_iff _ _).1 f4 l hl)
+      · exact Nat.eq_of_beq_eq_true g3
+      · exact Nat.eq_of_beq_eq_true g4
+    tr3 := fun l hl => Nat.eq_of_beq_eq_true ((allN_iff _ _).1 t3 l hl)
+    tr4 := fun l hl => Nat.eq_of_beq_eq_true ((allN_iff _ _).1 t4 l hl)
+    fix3 := fun l hl => Nat.eq_of_beq_eq_true ((allN_iff _ _).1 f3 l hl)
+    fix4 := fun l hl => Nat.eq_of_beq_eq_true ((allN_iff _ _).1 f4 l hl)
     f3 := w66_f3
     f4 := w66_f4
-    l3 := by rw [labA_eq]; exact beq66 hl.1
-    l4 := by rw [labA_eq]; exact beq66 hl.2 }
+    l3 := by rw [labA_eq]; exact Nat.eq_of_beq_eq_true hl.1
+    l4 := by rw [labA_eq]; exact Nat.eq_of_beq_eq_true hl.2 }
 
 end CertificateChecks.KernelCo1M
 

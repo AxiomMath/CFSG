@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P21k
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rt
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -34,7 +35,7 @@ theorem uc22p22r_false_of_fixed_H207 (D : Data G) (hK : F10.K108H207) (h201 : S2
     intro h
     exact hv1 (by simpa using (Subgroup.zpowers_eq_bot).1 h)
   have hloc : IsTwoLocal (normalizer ((Subgroup.zpowers v : Subgroup G) : Set G)) := ⟨_, hQ1, hv2, rfl⟩
-  obtain ⟨H, hHmax, hNH⟩ := uc22p20a_exists_max_ge hloc
+  obtain ⟨H, hHmax, hNH⟩ := Section12.NonTI.exists_max_above hloc
   have hCN : centralizer ({v} : Set G) ≤ normalizer ((Subgroup.zpowers v : Subgroup G) : Set G) := by
     intro g hg
     apply Subgroup.mem_normalizer_fintype
@@ -113,7 +114,7 @@ theorem uc22p22r_s22_18_of_k108H207 (D : Data G) (Ch : Choice2011 G) (hK : F10.K
   have h3 : (((2 < n ∧ (IsL2 ↥Kb n ∨ IsSz ↥Kb n)) ∨ (IsJ1 ↥Kb ∧ n = 3)) ∧ (conjSetOf D.M K).ncard = 2) := by
     rcases hK2213.2.2 with ⟨hsp, -, -⟩ | ⟨hsu, -⟩ | h3 | ⟨hyp, -, -⟩
     · exfalso
-      obtain ⟨e⟩ := uc22p21k_quotCenter_equiv hZK
+      obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv hZK
       exact uc22p21k_not_isL2 hcomp.2.2 (Or.inl ⟨n, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hsp⟩) n hL2
     · exact (uc22p21k_not_isL2 hcomp.2.2 (Or.inr ⟨n, hsu.2⟩) n hL2).elim
     · exact h3

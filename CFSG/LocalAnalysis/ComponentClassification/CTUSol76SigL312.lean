@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL312a
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigGood
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL311
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,13 +25,13 @@ theorem inf_centralizer_le_theta {f u : G} (huH : u ∈ H) (hu2 : orderOf u = 2)
   set X := oddCoreIn H ⊓ centralizer ({f} : Set G) with hX
   have huf : u ∈ centralizer ({f} : Set G) := mem_centralizer_singleton_iff.mpr hfu.symm
   have huX : zpowers u ≤ normalizer (X : Set G) := zpowers_le.mpr
-    (mem_normalizer_inf (le_normalizer_oddCoreIn H huH) (le_normalizer huf))
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreIn H huH) (le_normalizer huf))
   have hXcop : Nat.Coprime 2 (Nat.card X) :=
     Nat.Coprime.coprime_dvd_right (card_dvd_of_le inf_le_left) (coprime_card_oddCoreIn H)
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two (zpowers u) X
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2, pow_one])) huX hXcop
-  rw [← hfac, theta, centralizer_zpowers_eq]
+  rw [← hfac, theta, centralizer_zpowers']
   refine sup_le (le_sup_of_le_left (Subgroup.commutator_mono hf le_rfl)) ?_
   refine le_sup_of_le_right (le_inf (inf_le_left.trans hf) ?_)
   exact (inf_le_inf_right _ inf_le_left).trans hu
@@ -79,7 +82,7 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
     intro M hM x hxM hx2
     obtain ⟨K', hK', hK'M, hsup⟩ := exists_cover_eq_of_mem_kStarComponents hq hG hN hcov hM
     obtain ⟨m, hmM, hmK⟩ := exists_conj_mem_of_sup_oddCoreIn hK'M hsup hxM hx2
-    have hm2 : orderOf (m⁻¹ * x * m) = 2 := by rw [orderOf_inv_mul_mul, hx2]
+    have hm2 : orderOf (m⁻¹ * x * m) = 2 := by rw [orderOf_kconj, hx2]
     exact good_facts_of_conj (hM.1.1 hmM) (hgood K' hK' _ hmK hm2)
   have hconjJ : ∀ c ∈ C, ∀ J ∈ kStarComponents C,
       J.map (MulAut.conj c).toMonoidHom ∈ kStarComponents C := fun c hc J hJ =>
@@ -94,7 +97,7 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
   intro c hc
   set φ := MulAut.conj c with hφ
   obtain ⟨MK, hMK, hKMK, hKsup⟩ := hcov K hK
-  have hsMK : s ∈ MK ⊔ oddCoreIn H := mem_sup_left (hKMK hsK)
+  have hsMK : s ∈ MK ⊔ oddCoreIn H := Subgroup.mem_sup_left (hKMK hsK)
   have hφs : φ s = s := by
     rw [hφ, MulAut.conj_apply, mem_centralizer_singleton_iff.mp hc, mul_inv_cancel_right]
   have hF : ∀ J ∈ kStarComponents C, ∃ F : Subgroup G, F ≤ J ∧ IsKleinFour F := by
@@ -122,7 +125,7 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
     have hFH : F ≤ H := (hFJ.trans hJM₁).trans hM₁.1.1
     have huH : u ∈ H := hM₂.1.1 (hJ'M₂ huJ')
     have hFinv : ∀ f ∈ F, f ≠ 1 → orderOf f = 2 := fun f hf hf1 =>
-      orderOf_eq_two_of_isKleinFour hFK hf hf1
+      Walter.Bender44.orderOf_eq_two_of_isKleinFour hFK hf hf1
     refine oddCoreIn_map_conj_le hFK hFH huH hu2 hFu
       (fun f hf hf1 => (hgoodM M₁ hM₁ f (hJM₁ (hFJ hf)) (hFinv f hf hf1)).2.2)
       (hgoodM M₂ hM₂ u (hJ'M₂ huJ') hu2).2.2 fun f hf hf1 => ?_
@@ -141,8 +144,8 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
     have huc2 : orderOf (φ u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu2
     have hcomm : φ f * φ u = φ u * φ f := by
       rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp (hFu hf)]
-    exact theta_zpowers_le_oddCoreIn hN₁.1 hN₂.1 hN₁₂ hfc2 huc2 hcomm (mem_sup_left hfc)
-      (mem_sup_left huc) (hgoodM N₁ hN₁ _ hfc hfc2).2.1 (hgoodM N₂ hN₂ _ huc huc2).2.1
+    exact theta_zpowers_le_oddCoreIn hN₁.1 hN₂.1 hN₁₂ hfc2 huc2 hcomm (Subgroup.mem_sup_left hfc)
+      (Subgroup.mem_sup_left huc) (hgoodM N₁ hN₁ _ hfc hfc2).2.1 (hgoodM N₂ hN₂ _ huc huc2).2.1
   ·
     push Not at hcard
     obtain ⟨K', hK', hne⟩ := exists_mem_kStarComponents_ne hN K
@@ -150,7 +153,7 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
       hs2
     obtain ⟨M', hM', hK'M', hK'sup⟩ := hcov K' hK'
     have hB'M' : B' = M' := eq_of_le_of_le_isTwoComponentIn hB' hM'.1 hK'B' hK'M'
-      (UnbalancedCorr.commutator_eq_of_isPComponent hK'.1.1 hK'.1.2)
+      (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK'.1.1 hK'.1.2)
       (exists_orderOf_eq_two_of_mem_solomonKStar hK'.2)
     subst hB'M'
     have hPC : P ∈ kStarComponents C := hP.1
@@ -163,7 +166,7 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
     have hFH : F ≤ H := (hFP.trans hPB').trans hM'.1.1
     have hFs : F ≤ centralizer ({s} : Set G) := hFP.trans hPC.1.1
     have hFinv : ∀ f ∈ F, f ≠ 1 → orderOf f = 2 := fun f hf hf1 =>
-      orderOf_eq_two_of_isKleinFour hFK hf hf1
+      Walter.Bender44.orderOf_eq_two_of_isKleinFour hFK hf hf1
     refine oddCoreIn_map_conj_le hFK hFH (hKH K hK hsK) hs2 hFs
       (fun f hf hf1 => (hgoodM B' hM' f (hPB' (hFP hf)) (hFinv f hf hf1)).2.2)
       (hgood K hK s hsK hs2).2.2 fun f hf hf1 => ?_
@@ -173,7 +176,7 @@ theorem centralizer_le_of_cover (hq : QuasisimpleTwoPartInput)
     have hcomm : φ f * φ s = φ s * φ f := by
       rw [← map_mul, ← map_mul, mem_centralizer_singleton_iff.mp (hFs hf)]
     rw [hφs] at hcomm ⊢
-    exact theta_zpowers_le_oddCoreIn hM'.1 hMK.1 hMM hfc2 hs2 hcomm (mem_sup_left hfc) hsMK
+    exact theta_zpowers_le_oddCoreIn hM'.1 hMK.1 hMM hfc2 hs2 hcomm (Subgroup.mem_sup_left hfc) hsMK
       (hgoodM B' hM' _ hfc hfc2).2.1 (hgood K hK s hsK hs2).2.1
 
 end CFSG.ComponentClassification.Sol76.Sig

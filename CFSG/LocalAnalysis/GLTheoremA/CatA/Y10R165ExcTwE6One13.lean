@@ -47,13 +47,13 @@ theorem exists_conj_eq_model_lift {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime)
       ∃ g : ↥(fixedGroup (GaloisField 2 (2 * f)) (frobQ 2 f)),
       IsElemAbelian p A₁ ∧
       A₁ = CFSG.Quasithin.A1b.conjSub g A ∧
-      A₁.map (twistedIsogenyC hf (TwE6Toral.card_galoisField_two_mul f hf) (frobQ 2 f)
+      A₁.map (twistedIsogenyC hf (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ 2 f)
         (fun c => frobQ_apply 2 f c)) = A₀ ∧
       A₁ ⊓ Subgroup.center ↥(fixedGroup (GaloisField 2 (2 * f)) (frobQ 2 f)) = ⊥ := by
   classical
   have hp2 : p ≠ 2 := by omega
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have he : orderOf (((2 ^ f : ℕ)) : ZMod p) = 1 := by
     rw [CFSG.LocalAnalysis.GLTheoremA.rk2Ord] at hrk
     rw [Nat.cast_pow]
@@ -115,7 +115,7 @@ theorem exists_conj_eq_model_lift_of_maximal_rank {f p : ℕ} (hf : 1 ≤ f) (hp
       ∃ g : ↥(fixedGroup (GaloisField 2 (2 * f)) (frobQ 2 f)),
       IsElemAbelian p A₁ ∧
       A₁ = CFSG.Quasithin.A1b.conjSub g A ∧
-      A₁.map (twistedIsogenyC hf (TwE6Toral.card_galoisField_two_mul f hf) (frobQ 2 f)
+      A₁.map (twistedIsogenyC hf (LieKnownR2.ExcPos.excU7Cover_card_field f hf) (frobQ 2 f)
         (fun c => frobQ_apply 2 f c)) =
         thetaTorusP (f := f) t ⊔
           (R3Levi h p hp (by omega) ζ hζ hζbar hσ).subgroupOf (C0 f) ∧

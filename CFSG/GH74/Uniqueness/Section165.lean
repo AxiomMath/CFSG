@@ -5,6 +5,9 @@ public import CFSG.GH74.Uniqueness.Section165Conf
 public import CFSG.GH74.Uniqueness.Section165G
 public import CFSG.GH74.Uniqueness.Section165Field
 public import CFSG.GH74.Uniqueness.Section165K
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -16,16 +19,6 @@ open scoped commutatorElement
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
 namespace Sec165
-
-omit [Finite X] in
-theorem mem_of_mul_self_mem {H : Subgroup X} {x : X} (hx : Odd (orderOf x)) (hxx : x * x ∈ H) :
-    x ∈ H := by
-  obtain ⟨j, hj⟩ := hx
-  have e : x = (x * x) ^ (j + 1) := by
-    rw [← sq, ← pow_mul, show 2 * (j + 1) = orderOf x + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [e]
-  exact pow_mem hxx _
 
 omit [Finite X] in
 theorem mem_commutator_of_inverted (hZ : IsInvariantInvolutionSet Z) {t y x : X} (ht : t ∈ Z)
@@ -44,12 +37,12 @@ theorem mem_commutator_of_inverted (hZ : IsInvariantInvolutionSet Z) {t y x : X}
     rw [e]
     exact mul_mem htC h1
   have hxC : x ∈ cenHull Z y := by
-    refine mem_of_mul_self_mem hodd ?_
+    refine mem_of_sq_mem_of_odd hodd ?_
     have : (x⁻¹ * x⁻¹)⁻¹ ∈ cenHull Z y := inv_mem (hcomm ▸ hcC)
     simpa [mul_inv_rev] using this
   have hmem : ⁅t, x⁆ ∈ ⁅zpowers t, D ⊓ cenHull Z y⁆ :=
     commutator_mem_commutator (mem_zpowers t) (mem_inf.mpr ⟨hxD, hxC⟩)
-  refine mem_of_mul_self_mem hodd ?_
+  refine mem_of_sq_mem_of_odd hodd ?_
   have : (x⁻¹ * x⁻¹)⁻¹ ∈ ⁅zpowers t, D ⊓ cenHull Z y⁆ := inv_mem (hcomm ▸ hmem)
   simpa [mul_inv_rev] using this
 
@@ -101,7 +94,7 @@ theorem false_of_four
   have hxB := (mem_inf.mp hxDB).2
   have hx'D := (mem_inf.mp hx'DF).1
   have hx'F := (mem_inf.mp hx'DF).2
-  have hxu : x * c.u = c.u * x := mem_centralizer_singleton_iff.mp (Sec164.B0_le_B c hxB)
+  have hxu : x * c.u = c.u * x := mem_centralizer_singleton_iff.mp (Cor166.B0_le_B c hxB)
   have hx'w : x' * w = w * x' := mem_centralizer_singleton_iff.mp (Cor713.zHull_le _ hx'F)
   set y := c.t * c.u * w with hy
   have hcomm_of_conj : ∀ g : X, y * g * y⁻¹ = g → g * y = y * g := by
@@ -145,7 +138,7 @@ theorem false_of_four
   have hx'odd : Odd (orderOf x') := by rw [hx'o]; exact hpodd
   have hxG := mem_commutator_of_inverted S.invariant c.ht hty hxD hxy hxt hxodd
   have hx'G := mem_commutator_of_inverted S.invariant c.ht hty hx'D hx'y hx't hx'odd
-  have heq : zpowers x = zpowers x' := Bender.eq_of_card_eq_of_cyclic hcyc
+  have heq : zpowers x = zpowers x' := eq_of_le_of_isCyclic hcyc
     (zpowers_le.mpr hxG) (zpowers_le.mpr hx'G) (by rw [Nat.card_zpowers, Nat.card_zpowers, hxo, hx'o])
   have hx'x : x' ∈ zpowers x := heq ▸ mem_zpowers x'
   obtain ⟨j, hj⟩ := mem_zpowers_iff.mp hx'x
@@ -159,18 +152,6 @@ theorem false_of_four
   have hdvd : orderOf x' ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hx'2)
   rw [hx'o] at hdvd
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp hdvd)
-
-omit [Finite X] in
-theorem isElemAbelian_zpowers_two {x : X} (hx : orderOf x = 2) :
-    Open.IsElemAbelian 2 (zpowers x) := by
-  have hx2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hi, ← hj]
-    exact (Commute.zpow_zpow_self x i j).eq
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
 
 end Sec165
 

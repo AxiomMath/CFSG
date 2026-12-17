@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,11 +18,6 @@ open scoped Pointwise
 namespace Lemma113f
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem comm_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {x y : G}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 theorem card_mul_le_card_inf_mul {A B R : Subgroup G} (hA : A ≤ R) (hB : B ≤ R) :
     Nat.card A * Nat.card B ≤ Nat.card (A ⊓ B : Subgroup G) * Nat.card R := by
@@ -84,7 +82,7 @@ theorem thompsonJ_eq_of_structure {R E Q0 R1 : Subgroup G}
     have hxR : x ∈ R := hE1R hx
     have hxc : ∀ q ∈ Q0, x * q = q * x := fun q hq =>
       hfix x hxR (E1 ⊓ R1 : Subgroup G) hWQ0 hW9
-        (fun w hw => comm_of_isElemAbelian hE1ab hx (Subgroup.mem_inf.1 hw).1) q hq
+        (fun w hw => RankThreeUC.S15.tiPair_comm hE1ab hx (Subgroup.mem_inf.1 hw).1) q hq
     have hxRE : x ∈ R1 ⊔ E := hCQ0 x hxR hxc
     exact hΩE x hxRE (hE1ab.2 x hx)
   have hpR : CFSG.Open.pRank 3 R = 4 := by
@@ -123,13 +121,6 @@ theorem thompsonJ_eq_of_structure {R E Q0 R1 : Subgroup G}
     exact key E' hE'.1 hE'.2.1 (le_of_eq hE'.2.2.symm)
   · exact le_iSup₂ (f := fun (E'' : Subgroup G) (_ : IsEkIn 3 4 R E'') => E'') E hE
 
-theorem zmod3_pow_three_pow (y : ZMod 3) (m : ℕ) : y ^ (3 ^ m) = y := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, pow_mul, ih]
-    exact ZMod.pow_card y
-
 omit [Finite G] in
 theorem mul_comm_of_normalizer_zpowers_three_pow {e x : G} (he3 : e ^ 3 = 1) (he1 : e ≠ 1)
     (hx : x ∈ Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G))
@@ -167,7 +158,7 @@ theorem mul_comm_of_normalizer_zpowers_three_pow {e x : G} (he3 : e ^ 3 = 1) (he
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).2 (by exact_mod_cast hdvd1)
     push_cast at h0
     rw [sub_eq_zero] at h0
-    rw [zmod3_pow_three_pow] at h0
+    rw [zmod_three_pow_pow] at h0
     exact h0
   have hdvd2 : (3 : ℤ) ∣ k - 1 := by
     have h0 : (((k - 1 : ℤ)) : ZMod 3) = 0 := by
@@ -203,7 +194,7 @@ theorem exists_sylow_three_eight_of_index {E Q : Subgroup G} {e : G}
     rw [h, Subgroup.card_bot] at hQcard
     norm_num at hQcard
   have hQT : Q ≤ T := le_inf hQN hQC.1
-  have hTS : T ≤ S := inf_le_inf_left _ (Lemma113b.centralizer_le_normalizer_zpowers' e)
+  have hTS : T ≤ S := inf_le_inf_left _ (ggCentralizer_le_normalizer_zpowers e)
   have hQT_syl : IsSylowIn 3 T Q :=
     ⟨hQT, hQC.2.1, fun R' hR'T hR'p hQR' => hQC.2.2 R' (hR'T.trans inf_le_right) hR'p hQR'⟩
   have hS3 : ∀ R' : Subgroup G, R' ≤ S → IsPGroup 3 ↥R' → R' ≤ T := by
@@ -220,7 +211,7 @@ theorem exists_sylow_three_eight_of_index {E Q : Subgroup G} {e : G}
     ⟨hQT.trans hTS, hQC.2.1, fun R' hR'S hR'p hQR' =>
       hQT_syl.2.2 R' (hS3 R' hR'S hR'p) hR'p hQR'⟩
   obtain ⟨k1, hk1, hk1'⟩ := Lemma113c.isSylowIn_card_index hQS hQ0
-  obtain ⟨R, hRsyl, hQR⟩ := Lemma113b.exists_sylowIn_above' hQN hQC.2.1
+  obtain ⟨R, hRsyl, hQR⟩ := Sec13f.sylowIn_above hQN hQC.2.1
   have hR0 : R ≠ ⊥ := by
     intro h
     apply hQ0
@@ -236,19 +227,6 @@ theorem exists_sylow_three_eight_of_index {E Q : Subgroup G} {e : G}
       rw [← hj, ← hk2, hN_eq]
     exact Lemma113c.pow_three_eq_of_mul h hk2' hk1'
   exact ⟨R, hRsyl, hQR, by rw [hj, hj8]⟩
-
-omit [Finite G] in
-theorem mem_centBar_iff {p : ℕ} {X L : Subgroup G} {g : G} :
-    g ∈ centBar p X L ↔ g ∈ X ∧ ∃ h : g ∈ Subgroup.normalizer (L : Set G),
-      barAut p L ⟨g, h⟩ = 1 := by
-  unfold centBar
-  rw [Subgroup.mem_inf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨⟨n, hn, hng⟩, hX⟩
-    subst hng
-    exact ⟨hX, n.2, MonoidHom.mem_ker.1 hn⟩
-  · rintro ⟨hX, h, hb⟩
-    exact ⟨⟨⟨g, h⟩, MonoidHom.mem_ker.2 hb, rfl⟩, hX⟩
 
 noncomputable def qBarHom {K Q : Subgroup G} (hQN : Q ≤ Subgroup.normalizer (K : Set G)) :
     ↥Q →* MulAut (barOf 3 K) :=
@@ -282,7 +260,7 @@ theorem card_le_mul_of_centBar {K Q : Subgroup G} (hKI : IsLTwoTwentySeven (barO
   have hR : Nat.card ↥f.range ≤ 81 := by
     rw [← hPc]
     exact h81
-  rw [CFSG.RankThree.PartTwo.KFacts.card_eq_card_ker_mul_card_range f, hkc]
+  rw [orth_card_eq_ker_mul_range f, hkc]
   exact Nat.mul_le_mul_left _ hR
 
 theorem three_pow_five_le_card_of_sup {M Q E A : Subgroup G} (hE : IsSCp 3 M E)
@@ -301,7 +279,7 @@ theorem three_pow_five_le_card_of_sup {M Q E A : Subgroup G} (hE : IsSCp 3 M E)
     rw [← h]
     exact le_sup_right
   have hEcard : Nat.card E = 3 ^ 4 := by
-    rw [l113_card_eq_pow_pRank hE.2.1, hE4]
+    rw [l1110_card_eq_pow_pRank hE.2.1, hE4]
   have hsup3 : IsPGroup 3 ↥(E ⊔ A) := hQ3.to_le hEA_le
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card (p := 3)).1 hsup3
   have hle : Nat.card ↥E ≤ Nat.card ↥(E ⊔ A) := Subgroup.card_le_of_le le_sup_left
@@ -334,7 +312,7 @@ theorem le_normalizer_of_eq_thompsonJ {E Q : Subgroup G} (hEJ : E = thompsonJ 3 
     Q ≤ Subgroup.normalizer (E : Set G) := by
   intro q hq
   have hqn : q ∈ Subgroup.normalizer (Q : Set G) := Subgroup.le_normalizer hq
-  apply mem_normalizer_of_GLBConj_eq
+  apply Input183.normalizer_of_gLBConj_eq
   rw [hEJ]
   exact GLBConj_thompsonJ_eq (p := 3) hqn
 
@@ -396,7 +374,7 @@ theorem pieceC_claims_of_inputs (hQ1 : PieceC_Q1) (hSyl : PieceC_SylCE) (hIdx : 
   obtain ⟨R1, hR1R, hR1card, hΩ, hΩE, hCQ0, hfix⟩ := hR1 h hA hB R hR hQR hR8
   have hE : IsEkIn 3 4 R E := by
     refine ⟨hEQ.trans hQR, hEsc.2.1, ?_⟩
-    rw [l113_card_eq_pow_pRank hEsc.2.1, h.h4]
+    rw [l1110_card_eq_pow_pRank hEsc.2.1, h.h4]
   exact (thompsonJ_eq_of_structure hR8 hE hR1R hR1card hΩ hΩE hCQ0 hfix).1.symm
 
 end Lemma113f

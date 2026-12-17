@@ -3,20 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch3zXLev
 public import CFSG.Milestones.ASVolI.C61.HypSL2
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319G6S66Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.Quasithin.H13.L319.S66
 
 open CFSG.Quasithin
-
-private theorem s66nat_sl2_eq_one {K : Type} [Field K] (γ : Matrix.SpecialLinearGroup (Fin 2) K)
-    (h : ∀ v : Fin 2 → K, Matrix.mulVec (γ : Matrix (Fin 2) (Fin 2) K) v = v) : γ = 1 := by
-  have hM : (γ : Matrix (Fin 2) (Fin 2) K) = 1 :=
-    Matrix.ext_of_mulVec_single (fun i => by rw [Matrix.one_mulVec]; exact h _)
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  exact congrFun (congrFun hM i) j
 
 private theorem s66nat_eq_one_of_fix {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U : Subgroup V}
     {K : Type} [Field K] (π : Matrix.SpecialLinearGroup (Fin 2) K →* ↥H)
@@ -27,7 +20,7 @@ private theorem s66nat_eq_one_of_fix {V : Type} [CommGroup V] {H : Subgroup (Mul
         Multiplicative.ofAdd ((γ : Matrix (Fin 2) (Fin 2) K).mulVec (Multiplicative.toAdd (β u))))
     (γ : Matrix.SpecialLinearGroup (Fin 2) K)
     (hfix : ∀ w : ↥U, ((π γ : ↥H) : MulAut V) (w : V) = (w : V)) : γ = 1 := by
-  apply s66nat_sl2_eq_one
+  apply sl2_eq_one_of_mulVec
   intro v
   obtain ⟨w, hw⟩ := hβ.2 (Multiplicative.ofAdd v)
   have hu : ((π γ : ↥H) : MulAut V) (w : V) ∈ U := by
@@ -104,7 +97,7 @@ theorem natBlock_isSimpleGroup {V : Type} [CommGroup V] {H : Subgroup (MulAut V)
     rw [← Nat.card_eq_fintype_card]
     exact hK
   have hS : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) :=
-    CFSG.ASVolI.burnsideC56_sl2_isSimple he hcard
+    QuasithinUnique.AppE.sl2_isSimpleGroup he hcard
   exact (MulEquiv.ofBijective π ⟨hinj, hπs⟩).symm.isSimpleGroup
 
 theorem natBlock_not_isMulCommutative {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U : Subgroup V}
@@ -123,7 +116,7 @@ theorem natBlock_card {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U : Su
   have hcard : Fintype.card K = 2 ^ e := by
     rw [← Nat.card_eq_fintype_card]
     exact hK
-  rw [← Nat.card_congr (Equiv.ofBijective (⇑π) ⟨hinj, hπs⟩), card_specialLinear_two K, hcard]
+  rw [← Nat.card_congr (Equiv.ofBijective (⇑π) ⟨hinj, hπs⟩), card_sl_two_of_fintype K, hcard]
 
 theorem natBlock_eq_two_of_card {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U : Subgroup V} {e : ℕ}
     (hN : Ch3z.NatBlockData H U e) (hc : Nat.card ↥H = 60) : e = 2 := by

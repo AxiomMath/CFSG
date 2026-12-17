@@ -147,7 +147,7 @@ theorem exists_canon_rootLift_w (h : WeakShape z L n) (e : L ≃* alternatingGro
       have hx' : x ∈ (secComp e S : Set (Sec G R)) := hx
       rw [hdiag] at hx'
       obtain ⟨k, hk, rfl⟩ := hx'
-      exact mul_mem (mem_sup_left hk) (mem_sup_right ⟨k, hk, by simp⟩)
+      exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right ⟨k, hk, by simp⟩)
     refine ⟨Q.map C.subtype, ?_, ?_, ?_, ?_, ?_⟩
     · rintro _ ⟨q, _, rfl⟩
       exact q.2

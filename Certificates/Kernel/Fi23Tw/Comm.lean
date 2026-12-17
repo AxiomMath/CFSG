@@ -23,17 +23,12 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 theorem TR_lt : ∀ T ∈ CFSG.KD.Fi23Tw.TR, T.getD 0 0 < 31671 ∧ T.getD 1 0 < 31671 ∧ T.getD 2 0 < 31671 := by
   decide
 
-theorem e_inv {k : ℕ} (hk : k < 31671) : (conjPt k)⁻¹ = conjPt k := by
-  have h := conjPt_sq hk
-  rw [pow_two] at h
-  exact inv_eq_of_mul_eq_one_right h
-
 theorem e_conj {a b : ℕ} (ha : a < 31671) (hb : b < 31671) :
     conjPt (tA G a b) = conjPt a * conjPt b * conjPt a := by
   have h := conjPt_smul (conjPt a) ⟨b, hb⟩
   have hv : (conjPt a • (⟨b, hb⟩ : Fin 31671)).val = tA G a b := by
     rw [← conjPt_acts ha b hb, idx_of_lt _ hb]
-  rw [hv, e_inv ha] at h
+  rw [hv, CFSG.Sporadic.Fi23.conjPt_inv' ha] at h
   exact h
 
 @[expose] noncomputable def zT (T : List ℕ) : CFSG.Sporadic.Fi23.J := conjPt (T.getD 0 0) * conjPt (T.getD 1 0)
@@ -46,8 +41,8 @@ theorem rot_prod {T : List ℕ} (hT : T ∈ CFSG.KD.Fi23Tw.TR) :
   set x := T.getD 0 0
   set y := T.getD 1 0
   set z := T.getD 2 0
-  have ex := e_inv hx
-  have ey := e_inv hy
+  have ex := CFSG.Sporadic.Fi23.conjPt_inv' hx
+  have ey := CFSG.Sporadic.Fi23.conjPt_inv' hy
   have hzx : conjPt z = conjPt x * conjPt y * conjPt x := by rw [← h1, e_conj hx hy]
   have hcube : (conjPt x * conjPt y) ^ 3 = 1 := by
     have := prod_eq_one (u := [x, y, x, y, x, y]) (by simp [hx, hy]) h4
@@ -98,7 +93,7 @@ theorem pair_prod {T : List ℕ} (hT : T ∈ CFSG.KD.Fi23Tw.TR) {a b : ℕ} (h :
   obtain ⟨hyz, hzx'⟩ := rot_prod hT
   have hinv : (zT T)⁻¹ = conjPt (T.getD 1 0) * conjPt (T.getD 0 0) := by
     unfold zT
-    rw [mul_inv_rev, e_inv hx, e_inv hy]
+    rw [mul_inv_rev, CFSG.Sporadic.Fi23.conjPt_inv' hx, CFSG.Sporadic.Fi23.conjPt_inv' hy]
   rcases pairIn_spec h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨rfl, rfl⟩
   · exact Or.inl rfl
@@ -106,9 +101,9 @@ theorem pair_prod {T : List ℕ} (hT : T ∈ CFSG.KD.Fi23Tw.TR) {a b : ℕ} (h :
   · exact Or.inl hzx'
   · exact Or.inr hinv.symm
   · right
-    rw [← hyz, mul_inv_rev, e_inv hy, e_inv hz]
+    rw [← hyz, mul_inv_rev, CFSG.Sporadic.Fi23.conjPt_inv' hy, CFSG.Sporadic.Fi23.conjPt_inv' hz]
   · right
-    rw [← hzx', mul_inv_rev, e_inv hx, e_inv hz]
+    rw [← hzx', mul_inv_rev, CFSG.Sporadic.Fi23.conjPt_inv' hx, CFSG.Sporadic.Fi23.conjPt_inv' hz]
 
 theorem zT_comm {T T' : List ℕ} (hT : T ∈ CFSG.KD.Fi23Tw.TR) (hT' : T' ∈ CFSG.KD.Fi23Tw.TR) (h : cmTr G T T' = true) :
     zT T' * zT T = zT T * zT T' := by
@@ -119,7 +114,7 @@ theorem zT_comm {T T' : List ℕ} (hT : T ∈ CFSG.KD.Fi23Tw.TR) (hT' : T' ∈ C
     intro m hm
     rw [e_conj hx' (CertificateChecks.KernelFi23R.tA_lt _ hm), e_conj hy' hm]
     unfold zT
-    rw [mul_inv_rev, e_inv hx', e_inv hy']
+    rw [mul_inv_rev, CFSG.Sporadic.Fi23.conjPt_inv' hx', CFSG.Sporadic.Fi23.conjPt_inv' hy']
     group
   have hrot : zT T' * zT T * (zT T')⁻¹ = zT T := by
     have e1 : zT T' * zT T * (zT T')⁻¹ =

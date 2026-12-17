@@ -159,9 +159,6 @@ theorem spS_T {t : ℕ} (ht : t < (tabS n0Gens 31104).size) :
 
 theorem e0_spS' : e0Gens.all spS = true := by decide +kernel
 
-theorem e0_spS'' : spS z0S = true ∧ spS z1S = true ∧ spS z2S = true ∧ spS z3S = true := by
-  decide +kernel
-
 theorem spS_E {t : ℕ} (ht : t < (tabS e0Gens 81).size) :
     spS ((tabS e0Gens 81).getD t []) = true :=
   spS_tab e0_spS' ht
@@ -391,7 +388,7 @@ theorem normChk_of (hH : Header R) (hT : n0TabK R 31104 = true) (h : normK R = t
       intro s hs
       rw [getD_map_inv hs]
       have hy := T_spS s hs
-      obtain ⟨s0, s1, s2, s3⟩ := e0_spS''
+      obtain ⟨s0, s1, s2, s3⟩ := CFSG.KC.Sp8Cz.e0_spS
       simp only [e0Gens, List.map_cons, List.map_nil, List.cons.injEq, and_true]
       rw [conj_iff hy s0 (l1_spS a ha), conj_iff hy s1 (l1_spS b hb), conj_iff hy s2 (l1_spS c hc),
         conj_iff hy s3 (l1_spS d hd)]

@@ -179,17 +179,6 @@ theorem commutes_of_two_power_commutators {J : Subgroup X} (hJ : J.Normal)
       _ = 1 := by group
   simpa [commutatorElement_def] using h2
 
-theorem commutator_eq_one_iff {a b : X} : ⁅a, b⁆ = 1 ↔ a * b = b * a := by
-  constructor
-  · intro h
-    have h' : a * b * a⁻¹ * b⁻¹ = 1 := by simpa [commutatorElement_def] using h
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [h', one_mul]
-  · intro h
-    simp only [commutatorElement_def]
-    calc a * b * a⁻¹ * b⁻¹ = (b * a) * a⁻¹ * b⁻¹ := by rw [h]
-      _ = 1 := by group
-
 theorem commutator_eq_bot_iff {K J : Subgroup X} :
     ⁅K, J⁆ = ⊥ ↔ ∀ k ∈ K, ∀ j ∈ J, ⁅k, j⁆ = 1 := by
   rw [← le_bot_iff, Subgroup.commutator_le]
@@ -229,7 +218,7 @@ theorem exists_jComponent_le [Finite X] {J N : Subgroup X} (hJ : J.Normal)
     rw [hbot] at hK1
     have hcomm := commutes_of_two_power_commutators (J := J) (Y := (K : Set X)) hJ hX hgen
       (fun y hy j hj => ⟨hKJ (hKK (Subgroup.commutator_mem_commutator hy hj)),
-        fun j' hj' => (commutator_eq_one_iff.mp
+        fun j' hj' => (commutatorElement_eq_one_iff_mul_comm.mp
           (hK1 _ (Subgroup.commutator_mem_commutator hy hj) j' hj'))⟩)
     exact hKne ((hbot).mpr fun k hk j hj => hcomm k hk j hj)
   refine ⟨K, ⟨hKJ, ?_, hKeq, ?_⟩, hKN⟩

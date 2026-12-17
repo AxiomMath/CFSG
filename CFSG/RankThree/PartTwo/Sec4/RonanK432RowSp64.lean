@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSp62
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowSp64
 public import CFSG.RankThree.Classical.SteinbergR3EHigherSymplecticOuterOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 
 public section
 
@@ -13,7 +16,6 @@ open CFSG.RankThree.PartTwo.Sec4.Item434Kit
 open CFSG.RankThree.PartTwo.KFacts.KS21.DFT
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 open CFSG.Assembly.RankThreeEven (projSp)
-open CFSG.RankThree.PartTwo.KFacts.KS21.Sp64 (three_smul_V3)
 
 abbrev F4 : Type := GaloisField 2 2
 
@@ -50,24 +52,6 @@ theorem rot3_single_one : rot3 (Pi.single 1 1 : Fin 3 → ZMod 3) = Pi.single 2 
 theorem rot3_single_two : rot3 (Pi.single 2 1 : Fin 3 → ZMod 3) = Pi.single 0 1 := by
   funext k
   fin_cases k <;> simp [rot3_apply_zero, rot3_apply_one, rot3_apply_two]
-
-theorem vec_sum : ∀ v : Fin 3 → ZMod 3,
-    (v 0).val • (Pi.single 0 1 : Fin 3 → ZMod 3) + (v 1).val • (Pi.single 1 1 : Fin 3 → ZMod 3) +
-      (v 2).val • (Pi.single 2 1 : Fin 3 → ZMod 3) = v := by
-  decide
-
-theorem vecElt_tau {H : Type} [Group H] (τ : Multiplicative (Fin 3 → ZMod 3) →* H)
-    (v : Fin 3 → ZMod 3) :
-    vecElt (fun i => τ (Multiplicative.ofAdd (Pi.single i 1))) v = τ (Multiplicative.ofAdd v) := by
-  have e : ∀ (i : Fin 3) (n : ℕ), τ (Multiplicative.ofAdd (Pi.single i 1)) ^ n =
-      τ (Multiplicative.ofAdd (n • (Pi.single i 1 : Fin 3 → ZMod 3))) := by
-    intro i n
-    rw [ofAdd_nsmul, map_pow]
-  simp only [vecElt]
-  rw [e, e, e, ← map_mul, ← map_mul]
-  congr 1
-  apply Multiplicative.toAdd.injective
-  simpa only [toAdd_mul, toAdd_ofAdd] using vec_sum v
 
 theorem wreathFacts_tau {H : Type} [Group H] (τ : Multiplicative (Fin 3 → ZMod 3) →* H)
     (hτ : Function.Injective τ) {w : H} (hw3 : w ^ 3 = 1)

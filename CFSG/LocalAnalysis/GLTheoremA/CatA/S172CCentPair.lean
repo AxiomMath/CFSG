@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentPrim
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentLayer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentType
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -19,15 +21,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.Classical2 CFSG.RankThree.Par
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ} {m : ℕ} {U : Fin m → Submodule F V}
   {e : Fin m → ↥(orthDerived Q)} {Bb : Subgroup ↥(orthDerived Q)}
-
-omit [Finite F] [CharP F 2] in
-private theorem IsPlaneFrame.primary_of_apply_eq_aux1 {h : F[X]} (hirr : Irreducible h)
-    (hmon : h.Monic) (hne : h ≠ X - 1) : h.eval 1 ≠ 0 := by
-  intro h0
-  have h3 : (X - C 1 : F[X]) ∣ h := Polynomial.dvd_iff_isRoot.2 h0
-  have h4 := (irreducible_X_sub_C (1 : F)).associated_of_dvd hirr h3
-  exact hne (by simpa using
-    (Polynomial.eq_of_monic_of_associated (monic_X_sub_C (1 : F)) hmon h4).symm)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem IsPlaneFrame.primary_of_apply_eq_aux2 {W' : Submodule F V} {f g : V ≃ₗ[F] V}
@@ -52,22 +45,6 @@ private theorem IsPlaneFrame.primary_of_apply_eq_aux2 {W' : Submodule F V} {f g 
   | monomial n a =>
       rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
         hpow n v hv]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem IsPlaneFrame.primary_of_apply_eq_aux3 (hF : IsPlaneFrame Q p U e Bb) (i : Fin m)
-    (k : ℕ) : ∀ v ∈ U i, ((e i : V ≃ₗ[F] V) ^ k) v ∈ U i := by
-  induction k with
-  | zero => intro v hv; simpa using hv
-  | succ k ih => intro v hv; rw [pow_succ', mul_apply_eq_comp]; exact hF.maps_to i _ (ih v hv)
-
-omit [CharP F 2] in
-private theorem IsPlaneFrame.primary_of_apply_eq_aux4 (hF : IsPlaneFrame Q p U e Bb)
-    {b : ↥(orthDerived Q)} (hb : b ∈ Bb) :
-    ∀ i, ∀ v ∈ U i, (b : V ≃ₗ[F] V) v ∈ U i := by
-  intro i v hv
-  obtain ⟨k, hk⟩ := hF.exists_pow_apply_eq hb i
-  rw [hk v hv]
-  exact IsPlaneFrame.primary_of_apply_eq_aux3 hF i k v hv
 
 omit [Finite F] [CharP F 2] in
 private theorem IsPlaneFrame.primary_of_apply_eq_aux5 (hF : IsPlaneFrame Q p U e Bb) {h : F[X]}
@@ -94,7 +71,7 @@ private theorem IsPlaneFrame.primary_of_apply_eq_aux6 (hF : IsPlaneFrame Q p U e
   rw [mem_primaryComponent]
   have hi' : i ≠ j₀ := (Finset.mem_erase.mp hi).1
   rw [IsPlaneFrame.primary_of_apply_eq_aux2 (W' := U i) (f := d₁) (g := d)
-    (IsPlaneFrame.primary_of_apply_eq_aux4 hF hd i) (fun v hv => hdd₁ i hi' v hv) h v hv]
+    (StandardType.mapsTo_of_mem_frame hF hd i) (fun v hv => hdd₁ i hi' v hv) h v hv]
   exact mem_primaryComponent.mp (hU i hv)
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
@@ -159,7 +136,7 @@ private theorem IsPlaneFrame.primary_of_apply_eq_aux10 (hF : IsPlaneFrame Q p U 
   omega
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem IsPlaneFrame.primary_of_apply_eq_aux11 (hF : IsPlaneFrame Q p U e Bb)
+public theorem IsPlaneFrame.primary_of_apply_eq_aux11 (hF : IsPlaneFrame Q p U e Bb)
     {d₁ : ↥(orthDerived Q)} (hd₁ : d₁ ∈ Bb) (j₀ : Fin m)
     (hj₀ : ∀ v ∈ U j₀, (d₁ : V ≃ₗ[F] V) v = v) :
     U j₀ ⊔ polarPerp Q (⨆ j, U j) ≤ fixedSpace (d₁ : V ≃ₗ[F] V) := by
@@ -265,22 +242,6 @@ theorem IsPlaneFrame.primary_of_apply_eq (hF : IsPlaneFrame Q p U e Bb)
     (Finset.mem_erase.mpr ⟨hi, Finset.mem_univ i⟩)).trans hWle
 
 
-omit [Finite F] [FiniteDimensional F V] in
-private theorem exists_solvable_ker_centralizer_pair_aux2 (hF : IsPlaneFrame Q p U e Bb)
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hp : p.Prime) (hp2 : p ≠ 2)
-    {b : ↥(orthDerived Q)} (hb : b ∈ Bb) :
-    OddOrderIsometry Q p (b : V ≃ₗ[F] V) := by
-  refine ⟨orthDerived_le_orthogonalGroup b.2, ?_, ?_, ?_⟩
-  · have hbp : b ^ p = 1 := hF.isElemAbelian.2 b hb
-    simpa using congrArg (fun z : ↥(orthDerived Q) => (z : V ≃ₗ[F] V)) hbp
-  · intro h0
-    have h1 : ringChar F ∣ p := (ringChar.spec F p).mp h0
-    rw [ringChar.eq F 2] at h1
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h1).symm
-  · intro v hv
-    exact hQ.1 v fun w => by
-      rw [QuadraticMap.polarBilin_apply_apply]; exact hv w
-
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem exists_solvable_ker_centralizer_pair_aux3 (j₀ : Fin m) :
     (⨆ j : Fin m, U j) = U j₀ ⊔ ⨆ i ∈ Finset.univ.erase j₀, U i := by
@@ -292,13 +253,6 @@ private theorem exists_solvable_ker_centralizer_pair_aux3 (j₀ : Fin m) :
         (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩)).trans le_sup_right
   · refine sup_le (le_iSup U j₀) ?_
     refine iSup₂_le fun i _ => le_iSup U i
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem exists_solvable_ker_centralizer_pair_aux4 (hF : IsPlaneFrame Q p U e Bb) {d₁ : ↥(orthDerived Q)} (hd₁ : d₁ ∈ Bb)
-    (j₀ : Fin m) (hj₀ : ∀ v ∈ U j₀, (d₁ : V ≃ₗ[F] V) v = v) :
-    U j₀ ⊔ polarPerp Q (⨆ j, U j) ≤ fixedSpace (d₁ : V ≃ₗ[F] V) := by
-  refine sup_le (fun v hv => mem_fixedSpace.mpr (hj₀ v hv)) (fun v hv => ?_)
-  exact mem_fixedSpace.mpr (hF.apply_eq_of_mem_polarPerp_iSup hd₁ hv)
 
 omit [Finite F] [CharP F 2] in
 private theorem exists_solvable_ker_centralizer_pair_aux5 (hF : IsPlaneFrame Q p U e Bb) {d₁ : ↥(orthDerived Q)} (j₀ : Fin m)
@@ -319,7 +273,7 @@ private theorem exists_solvable_ker_centralizer_pair_aux6 (hF : IsPlaneFrame Q p
     (hh : h ∈ primaryFactors (d₁ : V ≃ₗ[F] V).toLinearMap) (hh1 : h ≠ X - 1)
     (hU : ∀ i, i ≠ j₀ → U i ≤ primaryComponent (d₁ : V ≃ₗ[F] V).toLinearMap h) :
     fixedSpace (d₁ : V ≃ₗ[F] V) = U j₀ ⊔ polarPerp Q (⨆ j, U j) := by
-  have hx : OddOrderIsometry Q p (d₁ : V ≃ₗ[F] V) := exists_solvable_ker_centralizer_pair_aux2 hF hQ hp hp2 hd₁
+  have hx : OddOrderIsometry Q p (d₁ : V ≃ₗ[F] V) := StandardType.OmNsRootGen.oddOrderIsometry_of_mem_frame hF hQ hp hp2 hd₁
   have hXm := exists_solvable_ker_centralizer_pair_aux5 hF j₀ hj₀
   have hdisj : Disjoint (primaryComponent (d₁ : V ≃ₗ[F] V).toLinearMap h)
       (fixedSpace (d₁ : V ≃ₗ[F] V)) := by
@@ -328,7 +282,7 @@ private theorem exists_solvable_ker_centralizer_pair_aux6 (hF : IsPlaneFrame Q p
   have hWle : (⨆ i ∈ Finset.univ.erase j₀, U i) ≤
       primaryComponent (d₁ : V ≃ₗ[F] V).toLinearMap h :=
     iSup₂_le fun i hi => hU i (Finset.mem_erase.mp hi).1
-  refine le_antisymm ?_ (exists_solvable_ker_centralizer_pair_aux4 hF hd₁ j₀ hj₀)
+  refine le_antisymm ?_ (IsPlaneFrame.primary_of_apply_eq_aux11 hF hd₁ j₀ hj₀)
   intro v hv
   have hmem : v ∈ (⨆ j : Fin m, U j) ⊔ polarPerp Q (⨆ j, U j) := by
     rw [hF.isCompl_iSup.sup_eq_top]; exact Submodule.mem_top
@@ -364,7 +318,7 @@ private theorem exists_solvable_ker_centralizer_pair_aux7 (hF : IsPlaneFrame Q p
     (hh : h ∈ primaryFactors (d₁ : V ≃ₗ[F] V).toLinearMap) (hh1 : h ≠ X - 1)
     (hU : ∀ i, i ≠ j₀ → U i ≤ primaryComponent (d₁ : V ≃ₗ[F] V).toLinearMap h) :
     othersSpace (d₁ : V ≃ₗ[F] V).toLinearMap h = fixedSpace (d₁ : V ≃ₗ[F] V) := by
-  have hx : OddOrderIsometry Q p (d₁ : V ≃ₗ[F] V) := exists_solvable_ker_centralizer_pair_aux2 hF hQ hp hp2 hd₁
+  have hx : OddOrderIsometry Q p (d₁ : V ≃ₗ[F] V) := StandardType.OmNsRootGen.oddOrderIsometry_of_mem_frame hF hQ hp hp2 hd₁
   have hXm := exists_solvable_ker_centralizer_pair_aux5 hF j₀ hj₀
   have hself : reciprocalPolynomial h = h :=
     hx.reciprocal_eq_of_dvd_card_succ hp hpq hh hh1

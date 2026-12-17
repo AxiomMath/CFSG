@@ -29,9 +29,6 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Type
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 
 public section
@@ -52,7 +49,7 @@ theorem burnsideA315s_noConfig_M11Grp :
     M11Lat.cert.isSylowTwoOf_top (rawIsEnc 11) hck (k := 4) (m := 495) (by decide) (by decide)
       (by omega)
   have hUc : Nat.card ↥M11Lat.Ugrp = 16 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top hU (a := 4) (m := 495)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top hU (a := 4) (m := 495)
       (M11Lat.cert.card_m (rawIsEnc 11) hcl hsz) (by decide)
   refine burnsideA315s_false_of_overgroups hU (fun Z hZ _ m hm => ?_) hc
   obtain ⟨j, hj, hLM, hZL, hcardj⟩ := M11Lat.cert.overgroup_cases_idx (rawIsEnc 11) hck Z hZ
@@ -81,7 +78,7 @@ theorem burnsideA315s_noConfig_M22Grp :
     M22Lat.cert.isSylowTwoOf_top (rawIsEnc 22) hck (k := 7) (m := 3465) (by decide) (by decide)
       (by omega)
   have hUc : Nat.card ↥M22Lat.Ugrp = 128 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top hU (a := 7) (m := 3465)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top hU (a := 7) (m := 3465)
       (M22Lat.cert.card_m (rawIsEnc 22) hcl hsz) (by decide)
   refine burnsideA315s_false_of_overgroups hU (fun Z hZ _ m hm => ?_) hc
   obtain ⟨j, hj, hLM, hZL, hcardj⟩ := M22Lat.cert.overgroup_cases_idx (rawIsEnc 22) hck Z hZ
@@ -107,7 +104,7 @@ theorem burnsideA315s_noConfig_M23 :
   refine burnsideA315s_false_of_overgroups m23_S_sylow (fun Z hZ _ m hm => ?_) hc
   obtain ⟨j, hj, rfl⟩ := m23_complete Z hZ
   have hS : Nat.card ↥m23Ctx.S = 128 :=
-    CFSG.Quasithin.H13.NQCat.T513P.card_of_isSylowTwoOf_top m23_S_sylow (a := 7) (m := 79695)
+    Quasithin.ModH.card_eq_pow_of_isSylowTwoOf_top m23_S_sylow (a := 7) (m := 79695)
       (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num) (by decide)
   rw [CFSG.Quasithin.H13.NQCat.A314D.card_memberOrTop hj, hS] at hm
   interval_cases j <;> simp at hm <;> omega

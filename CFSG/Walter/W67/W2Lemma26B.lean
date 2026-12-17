@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.W67.W2Lemma26A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,16 +13,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_inf_normalizer_le (A B : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ⊓ Subgroup.normalizer (B : Set G) ≤
-      Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rintro x ⟨hA, hB⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, ← Subgroup.mem_normalizer_iff.mp hA,
-    ← Subgroup.mem_normalizer_iff.mp hB]
 
 namespace Frame
 
@@ -31,9 +25,9 @@ theorem EX_le_normalizer (X : Subgroup G) : fr.EX X ≤ Subgroup.normalizer (X :
 
 theorem EX_le_normalizer_KX (X : Subgroup G) :
     fr.EX X ≤ Subgroup.normalizer (h.KX X : Set G) := fun _ he =>
-  normalizer_inf_normalizer_le h.K _
+  normalizer_inf_le_inf h.K _
     ⟨h.H_le_normalizer (fr.E_le_H (fr.EX_le_E X he)),
-      normalizer_le_normalizer_centralizer X (fr.EX_le_normalizer X he)⟩
+      normalizer_le_normalizer_CE X (fr.EX_le_normalizer X he)⟩
 
 theorem zpowers_J_le_normalizer (X : Subgroup G) :
     Subgroup.zpowers h.J ≤ Subgroup.normalizer ((h.KX X ⊔ fr.EX X : Subgroup G) : Set G) := by
@@ -62,7 +56,7 @@ theorem MinCE.lspec_of_lt
   have hKXH : m.KX X ≤ Subgroup.centralizer ({m.J} : Set G) := inf_le_left.trans m.K_le_H
   have hKn : ∀ x ∈ CX, x * m.J = m.J * x → ∀ k ∈ m.KX X, x * k * x⁻¹ ∈ m.KX X :=
     fun x hx hxJ k hk => ⟨m.conj_mem_K (m.mem_H_iff.mpr hxJ) hk.1,
-      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer X (hCN hx)) k).mp
+      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE X (hCN hx)) k).mp
         hk.2⟩
   have hcovC := fr.cover_le_centralizer hXE
   let hC : Hyp CX := m.ofSubgroup ⟨fr.S, hSC⟩ (hSC fr.J_mem) m.orderOf_J hKXC hKXH hKn m.p
@@ -95,10 +89,10 @@ theorem MinCE.lspec_of_lt
         _ ≤ ⁅Subgroup.zpowers m.J ⊔ K'', Subgroup.zpowers m.J ⊔ K''⁆ := by
           have h1 : m.KX X ≤ Subgroup.zpowers m.J ⊔ K'' := hCL ▸ le_inf hKXL hKXH
           exact Subgroup.commutator_mono h1 h1
-        _ ≤ K'' := commutator_zpowers_sup_le (hK''L.trans inf_le_right)
+        _ ≤ K'' := StandardType.FrameRoute.FS81.commutator_sup_zpowers_le_of_centralizer (hK''L.trans inf_le_right)
     exact Subgroup.eq_of_le_of_card_ge hle
       (by rw [Nat.card_congr eK''.toEquiv, Nat.card_congr eKX.toEquiv])
-  have hLnorm : CX ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_normal_subgroupOf hLC hLn
+  have hLnorm : CX ≤ Subgroup.normalizer (L : Set G) := normalizer_of_normal_subgroupOf hLC hLn
   have hLidx := fr.index_ne_two_X hidx hXE eKX hKXL (hcovC.trans hLnorm)
   have hJR : IsJRSubgroup L m.J (m.KX X) m.p (m.f / m.eX X) :=
     ⟨hSL fr.J_mem, m.orderOf_J, by rw [hKXK'']; exact hK''L, by rw [hKXK'']; exact hJK'',
@@ -112,11 +106,11 @@ theorem MinCE.lspec_of_lt
     · obtain ⟨⟨-, -, hs, -⟩, -⟩ := hR L hL' h5
       exact hs (hqL ▸ hr)
   have hNL : NX ≤ Subgroup.normalizer (L : Set G) :=
-    (normalizer_le_normalizer_centralizer X).trans
+    (normalizer_le_normalizer_CE X).trans
       (le_normalizer_of_isSimpleGroup hLC hLn hLodd (hSL fr.J_mem) m.J_ne_one (k := 1)
         (by rw [pow_one]; exact m.orderOf_J))
   have hLN : L ≤ NX := hLC.trans hCN
-  have hLnN := normal_subgroupOf_of_le_normalizer hNL
+  have hLnN := normal_subgroupOf_of_le_normalizer' hNL
   have hST : Nat.card ((fr.S : Subgroup G) ⊓ m.KX X : Subgroup G) = 4 := by
     have : (fr.S : Subgroup G) ⊓ m.KX X = fr.T :=
       le_antisymm (inf_le_inf_left _ inf_le_left) (le_inf fr.T_le_S (fr.T_le_KX hXE))

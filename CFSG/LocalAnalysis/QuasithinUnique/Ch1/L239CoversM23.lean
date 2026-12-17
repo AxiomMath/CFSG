@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM23Data
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Bounds.M23Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,10 +24,10 @@ theorem stabilizer_eq_closure :
     rintro _ ⟨i, rfl⟩
     rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff]
     fin_cases i
-    · exact alphaG_fix
-    · exact betaG_fix
+    · exact CFSG.KD.LQT.M23D.alphaG_fix
+    · exact CFSG.KD.LQT.M23D.betaG_fix
   have hcl : Nat.card (Subgroup.closure (Set.range yM)) = 7920 :=
-    card_closure_eq yM yM_rel1 yM_rel2 yM_ne_one
+    card_closure_eq yM CFSG.KD.LQT.M23D.yM_rel1 CFSG.KD.LQT.M23D.yM_rel2 CFSG.KD.LQT.M23D.yM_ne_one
   have horb : 1288 ≤ (MulAction.orbit M23g D23).ncard := by
     have hsub : ((bfs 22 : Finset (Finset (Fin 23))) : Set (Finset (Fin 23))) ⊆
         MulAction.orbit M23g D23 := by
@@ -49,7 +51,7 @@ theorem exists_splitData
     (hz : ∀ z, π z = 1 → z ∈ Subgroup.center E) (h2 : ∀ z, π z = 1 → z * z = 1) :
     Nonempty (SplitData π D23) := by
   classical
-  obtain ⟨x, hxπ, hx1, hx2⟩ := m11_exists_lifts π hπ hz h2 yM yM_rel1 yM_rel2
+  obtain ⟨x, hxπ, hx1, hx2⟩ := m11_exists_lifts π hπ hz h2 yM CFSG.KD.LQT.M23D.yM_rel1 CFSG.KD.LQT.M23D.yM_rel2
   set K₁ : Subgroup E := Subgroup.closure (Set.range x) with hK₁
   have hKcard : Nat.card K₁ ≤ 7920 := card_closure_le x hx1 hx2
   have hKfin : Finite K₁ := finite_closure x hx1 hx2
@@ -68,7 +70,7 @@ theorem exists_splitData
     rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype, hmap]
   have hcard7920 : Nat.card (MulAction.stabilizer M23g D23) = 7920 := by
     rw [stabilizer_eq_closure]
-    exact card_closure_eq yM yM_rel1 yM_rel2 yM_ne_one
+    exact card_closure_eq yM CFSG.KD.LQT.M23D.yM_rel1 CFSG.KD.LQT.M23D.yM_rel2 CFSG.KD.LQT.M23D.yM_ne_one
   have hfinM : Finite M23g := CFSG.Sporadic.Mathieu.fam_m23_simplicity.1
   have hrcard : Nat.card φ.range = 7920 := by rw [hrange]; exact hcard7920
   have hbij : Function.Bijective φ.rangeRestrict :=
@@ -140,9 +142,9 @@ noncomputable def p23Hom {X : Type*} [Group X] (y : Fin 2 → X) (h : ∀ w ∈ 
 theorem p23Hom_of {X : Type*} [Group X] (y : Fin 2 → X) (h : ∀ w ∈ m23R, wordVal y w = 1)
     (i : Fin Sporadic.m23Presentation.generatorCount) :
     p23Hom y h (PresentedGroup.of i) =
-      y (Fin.cast CFSG.Sporadic.Bridge.M23.generatorCount_eq i) := by
+      y (Fin.cast TauCeti.Sporadic.m23Presentation_generatorCount i) := by
   have hi : i.val < 2 := by
-    have := CFSG.Sporadic.Bridge.M23.generatorCount_eq
+    have := TauCeti.Sporadic.m23Presentation_generatorCount
     omega
   unfold p23Hom
   rw [PresentedGroup.toGroup.of]
@@ -155,15 +157,15 @@ theorem p23Hom_range {X : Type*} [Group X] (y : Fin 2 → X) (h : ∀ w ∈ m23R
   · rw [MonoidHom.range_eq_map, ← PresentedGroup.closure_range_of, MonoidHom.map_closure]
     apply Subgroup.closure_mono
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-    exact ⟨Fin.cast CFSG.Sporadic.Bridge.M23.generatorCount_eq i, (p23Hom_of y h i).symm⟩
+    exact ⟨Fin.cast TauCeti.Sporadic.m23Presentation_generatorCount i, (p23Hom_of y h i).symm⟩
   · rw [Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
-    exact ⟨PresentedGroup.of (Fin.cast CFSG.Sporadic.Bridge.M23.generatorCount_eq.symm i), by
+    exact ⟨PresentedGroup.of (Fin.cast TauCeti.Sporadic.m23Presentation_generatorCount.symm i), by
       rw [p23Hom_of]; rfl⟩
 
 theorem m23_pres_card : Finite Sporadic.m23Presentation.Group ∧
     Nat.card Sporadic.m23Presentation.Group ≤ 10200960 :=
-  CFSG.Sporadic.Presentation.M23.finite_card_le
+  CertificateChecks.KernelBounds.m23
 
 theorem cyc_hw
     (k : Fin 7) : ∀ w ∈ cycWords k, wordVal gM w.2 = 1 := by
@@ -299,7 +301,7 @@ theorem m23_cover_exp2
     MonoidHom.range_eq_top.mp (by rw [p23Hom_range, hclos])
   obtain ⟨hfin, hcard⟩ := m23_pres_card
   have hE : Nat.card E ≤ 10200960 := (Nat.card_le_card_of_surjective _ hsurj).trans hcard
-  have hprod := card_eq_card_mul_card_ker π hπ
+  have hprod := card_eq_mul_card_ker π hπ
   rw [m23_card] at hprod
   have hker : Nat.card π.ker = 1 := by
     have hpos : 0 < Nat.card π.ker := Nat.card_pos

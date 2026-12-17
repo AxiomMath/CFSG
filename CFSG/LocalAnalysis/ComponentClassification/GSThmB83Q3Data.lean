@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Conf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -8,24 +9,6 @@ namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
-
-theorem mem_normalizer_inf_of_subgroupOf {G : Type*} [Group G] {M Q : Subgroup G} {g : M}
-    (hg : g ∈ normalizer ((Q.subgroupOf M : Subgroup M) : Set M)) :
-    (g : G) ∈ normalizer ((Q ⊓ M : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  by_cases hy : y ∈ M
-  · have h1 := (mem_normalizer_iff.mp hg) ⟨y, hy⟩
-    simp only [mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at h1
-    rw [mem_inf, mem_inf]
-    exact ⟨fun h2 => ⟨h1.mp h2.1, mul_mem (mul_mem g.2 hy) (inv_mem g.2)⟩,
-      fun h2 => ⟨h1.mpr h2.1, hy⟩⟩
-  · have h2 : (g : G) * y * (g : G)⁻¹ ∉ M := by
-      intro h3
-      apply hy
-      have := mul_mem (mul_mem (inv_mem g.2) h3) g.2
-      rwa [show (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹) * g = y by group] at this
-    exact ⟨fun h3 => absurd h3.2 hy, fun h3 => absurd h3.2 h2⟩
 
 namespace Hyp52
 

@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec14.Concl143Std
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -18,22 +19,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 namespace Desc143X
-
-theorem card_comap_of_surjective {K M : Type*} [Group K] [Group M] [Finite K] {f : K →* M}
-    (hf : Function.Surjective f) (Y : Subgroup M) :
-    Nat.card (Y.comap f) = Nat.card Y * Nat.card f.ker := by
-  have : Finite M := Finite.of_surjective f hf
-  have h1 := (Y.comap f).card_mul_index
-  rw [Subgroup.index_comap_of_surjective Y hf] at h1
-  have h2 := Y.card_mul_index
-  have h3 : Nat.card K = Nat.card M * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hpos : 0 < Y.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have h4 : Nat.card (Y.comap f) * Y.index = (Nat.card Y * Nat.card f.ker) * Y.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos h4
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -181,7 +166,7 @@ theorem lB_le_delta_centralizer {A L B Lb : Subgroup G} {c b d : G} (h : Sec14St
     exact ⟨dJ, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨hB.1 hdB, hdL⟩), rfl⟩
   have hgen := Desc143X.A6.sSup_eq_top hCq hCtc hE3 hE9 hZE
   have hθJ : inSubgroup (aschbacherSolvableCore 3) Lb ⊓ J ∈ 𝒬 := by
-    refine ⟨inf_le_right, fun h3 => (Sec6.theta_solvable_and_not_dvd Lb).2
+    refine ⟨inf_le_right, fun h3 => (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Lb).2
       (h3.trans (Subgroup.card_dvd_of_le inf_le_left)), fun α hα => ?_⟩
     have hαL : α ∈ Subgroup.normalizer (Lb : Set G) := hLb.2.1 hα
     rw [Subgroup.mem_normalizer_iff]
@@ -195,7 +180,7 @@ theorem lB_le_delta_centralizer {A L B Lb : Subgroup G} {c b d : G} (h : Sec14St
       refine ⟨by simpa [mul_assoc] using h1, (Subgroup.mem_normalizer_iff.mp (hAJ hα) y).mpr hyJ⟩
   have hker3 : ¬ 3 ∣ Nat.card φ'.ker := by
     intro h3
-    apply (Sec6.theta_solvable_and_not_dvd Lb).2
+    apply (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Lb).2
     refine h3.trans ?_
     have hle : φ'.ker.map J.subtype ≤ inSubgroup (aschbacherSolvableCore 3) Lb := by
       rintro _ ⟨j, hj, rfl⟩
@@ -207,7 +192,7 @@ theorem lB_le_delta_centralizer {A L B Lb : Subgroup G} {c b d : G} (h : Sec14St
     intro Y hY3 hEY
     refine ⟨Subgroup.map_subtype_le _, ?_, ?_⟩
     · rw [Subgroup.card_map_of_injective J.subtype_injective,
-        card_comap_of_surjective hφ's Y]
+        FeitThompson.natCard_comap_of_surjective hφ's Y]
       intro h3
       rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3 with h3 | h3
       · exact hY3 h3

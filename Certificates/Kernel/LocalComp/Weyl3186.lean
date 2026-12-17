@@ -6,6 +6,10 @@ public import CFSG.Certificates.Kernel.LocalCompSPSound
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylTData
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -62,57 +66,16 @@ theorem isInvA_of_reps {t r : Array ℕ} {X : Equiv.Perm (Fin 240)} (ht : Rep 24
   rw [h1, hr (X ⟨i, hi⟩)]
   simp
 
-theorem invCand_eq_foldl' (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-theorem rep_invCand' {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl']
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
-
 theorem isInvA_of_rep {t : Array ℕ} {X : Equiv.Perm (Fin 240)} (ht : Rep 240 t X) :
     isInvA 240 t (invCand 240 t) = true :=
-  isInvA_of_reps ht (rep_invCand' ht)
+  isInvA_of_reps ht (Raw.rep_invCand ht)
 
 theorem gens_facts : (∀ k < 13, okC (e32 GC k) = true ∧ spMul (e32 GC k) (e32 GC k) = spId) ∧
     okC s0C = true ∧ okC negC = true ∧ okC spId = true ∧
     ∀ k < 25, okC (e32 RH k) = true ∧ okC (e32 RHI k) = true ∧
       spMul (e32 RH k) (e32 RHI k) = spId := by
   have h := kGens
-  simp only [gensK, bAnd_eq, strictB_eq', Bool.and_eq_true, allN_iff, invoK, Nat.beq_eq] at h
+  simp only [gensK, Raw.Orb.bAnd_eq, CFSG.KC.C690.gcSB, Bool.and_eq_true, Raw.Orb.allN_iff, invoK, Nat.beq_eq] at h
   exact h
 
 theorem range_all {f : ℕ → Bool} (h : ∀ q < 16, rangeK f (512 * q) 512 = true) :
@@ -127,7 +90,7 @@ theorem range_all {f : ℕ → Bool} (h : ∀ q < 16, rangeK f (512 * q) 512 = t
 theorem closed_facts {i : ℕ} (hi : i < 8192) : okC (tcK PP i) = true ∧ ∀ k < 13,
     jdxK PP MT GC i k < 8192 ∧ tcK PP (jdxK PP MT GC i k) = spMul (e32 GC k) (tcK PP i) := by
   have h := range_all kC i hi
-  simp only [closedAt, bAnd_eq, strictB_eq', Bool.and_eq_true, allN_iff, Nat.beq_eq,
+  simp only [closedAt, Raw.Orb.bAnd_eq, CFSG.KC.C690.gcSB, Bool.and_eq_true, Raw.Orb.allN_iff, Nat.beq_eq,
     Nat.blt_eq] at h
   exact h
 
@@ -140,9 +103,9 @@ theorem tree_facts {i : ℕ} (hi : i < 8192) (hpos : 0 < i) : ∃ k < 13,
     rcases i with _ | i
     · omega
     · rfl
-  simp only [treeAt, bIf_eq, hne] at h
+  simp only [treeAt, Raw.Orb.bIf_eq, hne] at h
   obtain ⟨k, hk, hk'⟩ := not_allN h
-  simp only [strictB_eq', notB'_eq, Bool.not_eq_false'] at hk'
+  simp only [CFSG.KC.C690.gcSB, notB'_eq, Bool.not_eq_false'] at hk'
   split at hk'
   · next hb =>
     exact ⟨k, hk, by simpa using hb, Nat.eq_of_beq_eq_true hk'⟩
@@ -308,13 +271,9 @@ theorem rep_word : ∀ l : List ℕ, wordOKK DPK l = true →
 theorem words_spec {W : ℕ → List ℕ} {n C : ℕ} (h : wordsK DPK W n C = true) {k : ℕ} (hk : k < n) :
     Rep 240 (wordArr (W k)) (Φ (e32 C k)) := by
   have h' := allN_spec h k hk
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h'
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h'
   rw [← h'.2]
   exact rep_word _ h'.1
-
-theorem bIf_true_iff (c t : Bool) : Bool.rec (motive := fun _ => Bool) true t c = true ↔
-    (c = true → t = true) := by
-  cases c <;> simp
 
 theorem bIf_true_left_iff (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = true ↔
     (c = false → e = true) := by
@@ -333,7 +292,7 @@ structure AtFacts (b : Bool) (x : ℕ) : Prop where
     Nat.beq x spId = false → Nat.beq x negC = true
 
 theorem atFacts {b : Bool} {x : ℕ} (h : factAtK GC RH RHI b x = true) : AtFacts b x := by
-  simp only [factAtK, strictB_eq', bAnd_eq, Bool.and_eq_true] at h
+  simp only [factAtK, CFSG.KC.C690.gcSB, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h4, h5, h6, h7, h8⟩ := h
   have w8 : Nat.beq (spMul x x) spId = true → Nat.beq x spId = false → w8K RH RHI x = true := by
     intro ht hx
@@ -359,7 +318,7 @@ theorem atFacts {b : Bool} {x : ℕ} (h : factAtK GC RH RHI b x = true) : AtFact
 theorem facts_at {i : ℕ} (hi : i < 8192) : okC (spMul (tcK PP i) s0C) = true ∧
     AtFacts false (tcK PP i) ∧ AtFacts true (spMul (tcK PP i) s0C) := by
   have h := range_all kF i hi
-  simp only [factsAt, strictB_eq', bAnd_eq, Bool.and_eq_true] at h
+  simp only [factsAt, CFSG.KC.C690.gcSB, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨okC_mul (okTC hi) gens_facts.2.1, atFacts h.1, atFacts h.2⟩
 
 @[expose] noncomputable def tcB (i : ℕ) (b : Bool) : ℕ := if b then spMul (tcK PP i) s0C else tcK PP i
@@ -373,13 +332,6 @@ theorem rep_tEltB {i : ℕ} (hi : i < 8192) (b : Bool) :
   · have e : tcB i true = spMul (tcK PP i) s0C := rfl
     rw [e]
     exact ⟨(facts_at hi).1, rep_tElt_true hi, (facts_at hi).2.2⟩
-
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-
-theorem ne_of_beq_false {a b : ℕ} (h : Nat.beq a b = false) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
 
 theorem sq_rep {x : ℕ} (hx : okC x = true) {t : Array ℕ} (ht : Rep 240 t (Φ x)) :
     Rep 240 (compA 240 t t) (Φ (spMul x x)) := by
@@ -406,11 +358,11 @@ theorem fg_of {x : ℕ} (hx : okC x = true) {t : Array ℕ} (ht : Rep 240 t (Φ 
     (h : fgK x = true) : fgOK signArrs t = true := by
   obtain ⟨a, ha, ha'⟩ := not_allN h
   obtain ⟨b, hb, hb'⟩ := not_allN ((notB'_iff _).2 ha')
-  rw [strictB_eq', strictB_eq', strictB_eq', notB'_eq, Bool.not_eq_false'] at hb'
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, notB'_eq, Bool.not_eq_false'] at hb'
   obtain ⟨hc1, hb'⟩ := (bAnd_iff _ _).1 hb'
   obtain ⟨hc2, hc3⟩ := (bAnd_iff _ _).1 hb'
-  replace hc1 := ne_of_beq_false ((notB'_iff _).1 hc1)
-  replace hc2 := ne_of_beq_false ((notB'_iff _).1 hc2)
+  replace hc1 := CFSG.nbeq_ne ((notB'_iff _).1 hc1)
+  replace hc2 := CFSG.nbeq_ne ((notB'_iff _).1 hc2)
   replace hc3 := Nat.eq_of_beq_eq_true hc3
   obtain ⟨hm, hm256, hme⟩ := pairMask_mem a ha b hb
   have es : Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft 1 a) (Nat.shiftLeft 1 b)) 24) spId =
@@ -437,11 +389,6 @@ theorem fg_of {x : ℕ} (hx : okC x = true) {t : Array ℕ} (ht : Rep 240 t (Φ 
   · exact Bool.eq_false_iff.2 fun e => hc2 ((eqNeg hc hC).1 e)
   · rw [isId_iff' hCC, hc3, Φ_id]
 
-theorem eqA_entries {x y : Array ℕ} (h : eqA 240 x y = true) : ∀ i < 240, x[i]! = y[i]! := by
-  intro i hi
-  have := allLt_spec h hi
-  rwa [beq_iff_eq] at this
-
 theorem keyPts_getD_lt (i : ℕ) : keyPts.getD i 0 < 240 := by
   rcases Nat.lt_or_ge i 8 with h | h
   · interval_cases i <;> decide
@@ -450,7 +397,7 @@ theorem keyPts_getD_lt (i : ℕ) : keyPts.getD i 0 < 240 := by
 
 theorem memE1_congr {FA : Array (Array ℕ)} {x y : Array ℕ} (h : eqA 240 x y = true) :
     memE1 FA x = memE1 FA y := by
-  have hxy := eqA_entries h
+  have hxy := CFSG.KLC.E8.eqA_spec h
   have hm : frameMaskOf x = frameMaskOf y := by
     unfold frameMaskOf
     congr 2
@@ -470,7 +417,7 @@ theorem memE1_congr {FA : Array (Array ℕ)} {x y : Array ℕ} (h : eqA 240 x y 
 theorem w8_of {x : ℕ} (hx : okC x = true) {t : Array ℕ} (ht : Rep 240 t (Φ x))
     (h : w8K RH RHI x = true) : w8OK frameArrs rhoArrs t = true := by
   obtain ⟨k, hk, hk'⟩ := not_allN h
-  simp only [strictB_eq', notB'_eq, Bool.not_eq_false'] at hk'
+  simp only [CFSG.KC.C690.gcSB, notB'_eq, Bool.not_eq_false'] at hk'
   have hf := hk'
   obtain ⟨hr1, hr2, -⟩ := gens_facts.2.2.2.2 k hk
   have hu := okC_mul hr1 hx
@@ -480,7 +427,7 @@ theorem w8_of {x : ℕ} (hx : okC x = true) {t : Array ℕ} (ht : Rep 240 t (Φ 
   have hR := rep_rho hk
   have hRi : Rep 240 (invCand 240 rhoArrs[k]!) (Φ (e32 RHI k)) := by
     rw [← rho_inv hk]
-    exact rep_invCand' hR
+    exact Raw.rep_invCand hR
   have hc : Rep 240 (conjA' rhoArrs[k]! t) (Φ (spMul (spMul (e32 RH k) x) (e32 RHI k))) := by
     have := rep_compA (rep_compA hR ht) hRi
     rwa [Φ_mul hr1 hx, Φ_mul hu hr2] at this
@@ -528,7 +475,7 @@ theorem tList_facts : TListFacts := by
     exact (eqA_iff hS hT).2 rfl
   · obtain ⟨j, hj⟩ := (⟨_, rfl⟩ : ∃ j, j = pg 16 65535 S0J k)
     have h := allN_spec kS0 k hk
-    simp only [strictB_eq', bAnd_eq, Bool.and_eq_true, Nat.blt_eq,
+    simp only [CFSG.KC.C690.gcSB, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq,
       Nat.beq_eq] at h
     obtain ⟨hgs, hjl, he⟩ := h
     refine ⟨_, hjl, ?_⟩
@@ -549,9 +496,9 @@ theorem tList_facts : TListFacts := by
     have h2 : spMul (tcB i b) (tcB i b) = spId := (eqId (okC_mul hok hok) (sq_rep hok hrep)).1 hsq
     by_cases hx : tcB i b = spId
     · exact Or.inl ((eqId hok hrep).2 hx)
-    · exact Or.inr (w8_of hok hrep (hf.w8 (by rw [h2]; exact Nat.beq_refl _) (beq_false hx)))
+    · exact Or.inr (w8_of hok hrep (hf.w8 (by rw [h2]; exact Nat.beq_refl _) (CFSG.nbeqF hx)))
   · obtain ⟨hok, hrep, hf⟩ := rep_tEltB hi b
-    have hcg : allN 13 (fun k => commK' (tcB i b) (e32 GC k)) = true := allN_of_forall fun k hk =>
+    have hcg : allN 13 (fun k => commK' (tcB i b) (e32 GC k)) = true := Raw.allN_of_forall fun k hk =>
       comm_code hok (gens_facts.1 k hk).1 (okC_mul hok (gens_facts.1 k hk).1)
         (okC_mul (gens_facts.1 k hk).1 hok) hrep (rep_gen hk) (allLt_spec hc.1 hk)
     have hcs : commK' (tcB i b) s0C = true :=
@@ -559,16 +506,16 @@ theorem tList_facts : TListFacts := by
     by_cases hx : tcB i b = spId
     · exact Or.inl ((eqId hok hrep).2 hx)
     · refine Or.inr ((eqNeg hok hrep).2 (Nat.eq_of_beq_eq_true ?_))
-      exact hf.cent (by rw [hcg, hcs]; rfl) (beq_false hx)
+      exact hf.cent (by rw [hcg, hcs]; rfl) (CFSG.nbeqF hx)
   · obtain ⟨hok, hrep, hf⟩ := rep_tEltB hi false
     have hcg : allN 13 (fun k => commK' (tcB i false) (e32 GC k)) = true :=
-      allN_of_forall fun k hk => comm_code hok (gens_facts.1 k hk).1
+      Raw.allN_of_forall fun k hk => comm_code hok (gens_facts.1 k hk).1
         (okC_mul hok (gens_facts.1 k hk).1) (okC_mul (gens_facts.1 k hk).1 hok) hrep (rep_gen hk)
         (allLt_spec hc hk)
     by_cases hx : tcB i false = spId
     · exact Or.inl ((eqId hok hrep).2 hx)
     · exact Or.inr ((eqNeg hok hrep).2 (Nat.eq_of_beq_eq_true (hf.centPlus rfl hcg
-        (beq_false hx))))
+        (CFSG.nbeqF hx))))
 
 open CFSG.EvenSmallLie.OmegaEight.Weyl in
 theorem cert3186 : TListFacts

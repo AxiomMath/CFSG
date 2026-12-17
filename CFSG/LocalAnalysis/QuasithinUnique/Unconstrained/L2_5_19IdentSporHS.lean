@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSocleQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporHSTwoB
 public import CFSG.Sporadic.SmallOddCore.HSAut
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Sporadic.HS
 
 public section
 
@@ -27,10 +29,6 @@ theorem no_big_prime_dvd (a b c : ℕ) :
       omega
   · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).1 (hp.dvd_of_dvd_pow h)
     omega
-
-theorem center_hs
-    : Subgroup.center NativeSporadic.HS = ⊥ :=
-  center_eq_bot_of_simple_nonabelian CFSG.Sporadic.HS.fam_hs_simplicity.2.2 hs_not_comm
 
 end Facts
 
@@ -145,7 +143,7 @@ theorem tabIdentFor_hs_of
     TabIdentFor (@Ident.FamSporadic .HS) := by
   intro G _ _ X K t hs hX
   obtain ⟨e0⟩ := hX
-  have hZ : Subgroup.center ↥X = CFSG.pCore 2 ↥X := hs.center_eq_pCore e0 center_hs
+  have hZ : Subgroup.center ↥X = CFSG.pCore 2 ↥X := hs.center_eq_pCore e0 RankThree.PartTwo.Sec21.Hering214.hs_center_eq_bot
   let e' : (↥X ⧸ Subgroup.center ↥X) ≃* hsP :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans e0).trans hsPermEquiv
   have hπ := quotProj_surjective e'

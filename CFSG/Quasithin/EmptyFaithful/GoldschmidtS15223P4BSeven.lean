@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4BCard
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4BBase
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_of_card_seventy_two
     have hcard : Nat.card (Seven.Z i) = 72 := by
       rw [← hZ, Seven.card_map_subtype, Subgroup.card_map_of_injective hinj, hP]
     have h6 : i = 6 := by
-      have h := Seven.card_Z hi
+      have h := H23P4.card_lat_a7 hi
       rw [hcard] at h
       clear hZ hcard hTP
       interval_cases i
@@ -49,14 +50,14 @@ theorem not_ExcA7
       (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)
     rw [Nat.card_congr e.toEquiv, Seven.card_A7s]
-  obtain ⟨b, hb⟩ := exists_card_pCoreOf_eq_pow X
+  obtain ⟨b, hb⟩ := H13.L32A.card_pCoreOf_pow X
   have hX : Nat.card X = Nat.card (pCoreOf 2 X) * (2 ^ 3 * 315) := by
     rw [card_eq_pCoreOf_mul_quot, hQuot]
     norm_num
   have hA : Nat.card ↥(sOf152 T Mc M B₀ ⊓ X) = Nat.card (pCoreOf 2 X) * 2 ^ 3 :=
     card_sylow_eq f.sylow ⟨b, hb⟩ (by norm_num) hX
   have hker : ∀ U : Subgroup G, pCoreOf 2 X ≤ U → α.ker ≤ U.subgroupOf X := fun U hU x hx =>
-    hU (mem_pCoreOf_of_mem_pCore (by rwa [hk] at hx))
+    hU (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (by rwa [hk] at hx))
   have hcardImg : ∀ U : Subgroup G, pCoreOf 2 X ≤ U → ∀ n : ℕ, U.relIndex X = n →
       Nat.card ((U.subgroupOf X).map α) * n = 2520 := by
     intro U hU n hrel
@@ -104,7 +105,7 @@ theorem not_ExcA7
   have h1 : m⁻¹ * ⟨k, hkX⟩ ∈ α.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hmk, inv_mul_cancel]
   have h2 : ((m⁻¹ * ⟨k, hkX⟩ : ↥X) : G) ∈ pCoreOf 2 X :=
-    mem_pCoreOf_of_mem_pCore (by rwa [hk] at h1)
+    H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 (by rwa [hk] at h1)
   have h3 := (MX M I X).mul_mem hmM (pCoreOf_le_MX c f h2)
   simpa using h3
 

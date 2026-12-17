@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Cited
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxMain
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigH
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +41,7 @@ theorem inf_centralizer_le_of_balance (hbal : Sol78.BalanceTwoComponentInput) {E
     exact hcomm x hx e he
   obtain ⟨-, hbc, hd⟩ := hbal X (zpowers e) E hS hE hSel hEel hST
   have hCS : centralizer ((zpowers e : Subgroup X) : Set X) = centralizer ({e} : Set X) :=
-    centralizer_zpowers_eq' e
+    centralizer_zpowers' e
   by_contra hne
   have hne' : ¬ GH74.GLS.pPrimeCoreOf 2 (centralizer ((zpowers e : Subgroup X) : Set X)) ⊓
       centralizer (E : Set X) ≤ GH74.GLS.pPrimeCoreOf 2 (centralizer (E : Set X)) := by
@@ -83,7 +85,7 @@ theorem thetaFunctor_eq_of_balance (hbal : Sol78.BalanceTwoComponentInput) {E : 
   have hEe : E ≤ centralizer ({e} : Set X) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (hcomm x hx e he)
   have hEO : E ≤ normalizer (O : Set X) :=
-    hEe.trans (Sol78.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({e} : Set X))))
+    hEe.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({e} : Set X))))
   have : IsElementaryAbelian 2 E := hEel
   have hE2 : IsPGroup 2 E := IsElementaryAbelian.isPGroup 2 E
   have hcop : Nat.Coprime 2 (Nat.card O) := by
@@ -174,7 +176,7 @@ theorem completion_le_of_balance (hbal : Sol78.BalanceTwoComponentInput) {E F : 
   obtain ⟨a₁, a₂, a₃, h₁, h₂, h₃, h₁₁, h₂₁, h₃₁, h₁₂, h₁₃, h₂₃⟩ := exists_three_of_klein hE
   have : IsKleinFour ↥E := by
     obtain ⟨hE4, hE2⟩ := card_sq_of_klein hE
-    exact isKleinFour_of_card hE4 fun g => Subtype.ext (by rw [← sq]; exact hE2 g g.2)
+    exact isKleinFour_of_card_four' hE4 fun g => Subtype.ext (by rw [← sq]; exact hE2 g g.2)
   have hle : ∀ a ∈ E, a ≠ 1 → SolAltLit.thetaFunctor E a ≤ Sol78.signalizerCompletion E E :=
     fun a ha ha1 => le_iSup₂_of_le (f := fun (c : X) (_ : c ∈ E) =>
       ⨆ (_ : c ≠ 1), SolAltLit.thetaFunctor E c) a ha (le_iSup_of_le ha1 le_rfl)
@@ -185,7 +187,7 @@ theorem completion_le_of_balance (hbal : Sol78.BalanceTwoComponentInput) {E F : 
   have hEf : E ≤ centralizer ({f} : Set X) := fun x hx =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hEF hx) f hf).symm)
   have hEO : E ≤ normalizer (O : Set X) :=
-    hEf.trans (Sol78.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({f} : Set X))))
+    hEf.trans (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 (centralizer ({f} : Set X))))
   have hodd : Odd (Nat.card O) := by
     rw [hOdef, Subgroup.card_map_of_injective (centralizer ({f} : Set X)).subtype_injective]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

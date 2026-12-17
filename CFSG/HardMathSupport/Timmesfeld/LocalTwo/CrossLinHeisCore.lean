@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisSplitBlocks
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisAbs
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisDim
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisOneAdd
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,22 +19,24 @@ variable {n p : ℕ} {F : Type} [Field F]
 theorem toLin'_pow_scalar {T : GL (Fin n) F} {c : Fˣ} {p : ℕ}
     (hT : T ^ p = GeneralLinearGroup.scalar (Fin n) c) :
     Matrix.toLin' (T : Matrix (Fin n) (Fin n) F) ^ p = (c : F) • (1 : Module.End F (Fin n → F)) := by
-  rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hT]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hT]
   ext v i
-  by_cases hi : i = v <;> simp [Matrix.toLin'_apply, hi]
+  by_cases hi : i = v <;> simp [hi]
 
 theorem toLin'_inv_mul {T : GL (Fin n) F} :
     Matrix.toLin' (T : Matrix (Fin n) (Fin n) F) * Matrix.toLin' ((T⁻¹ : GL (Fin n) F) :
       Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Units.val_mul, mul_inv_cancel,
-    Units.val_one, Matrix.toLin'_one]
+  rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+    ← Units.val_mul, mul_inv_cancel,
+    Units.val_one, Matrix.mulVecLin_one]
   rfl
 
 theorem toLin'_inv_mul' {T : GL (Fin n) F} :
     Matrix.toLin' ((T⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *
       Matrix.toLin' (T : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Units.val_mul, inv_mul_cancel,
-    Units.val_one, Matrix.toLin'_one]
+  rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+    ← Units.val_mul, inv_mul_cancel,
+    Units.val_one, Matrix.mulVecLin_one]
   rfl
 
 theorem heis_eq_top [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) {ω : F}
@@ -86,7 +89,7 @@ theorem heis_eq_top [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) {ω : F}
   have hc0 : (c : F) ≠ 0 := c.ne_zero
   have hsqT : Squarefree (minpoly F t) :=
     squarefree_minpoly_of_aeval_eq_zero (separable_X_pow_sub_C (c : F) hpF hc0).squarefree
-      (aeval_X_pow_sub_C_eq_zero hT)
+      (aeval_pow_sub_C_eq_zero hT)
   have hax1 : (1 : F)⁻¹ • s = s := by simp
   have goodS : ∀ h : primaryFactors s, GoodBlock h := fun h =>
     goodBlock_split (x := s) (e := 1) hax1 hpF one_ne_zero hψ hs hsqS hdimS hF4 h
@@ -132,7 +135,7 @@ theorem heis_eq_top [Finite F] (hp : p.Prime) (hp2 : p ≠ 2) {ω : F}
       rintro ⟨a, ha⟩
       have hamem := mem_primaryFactors.1 ha
       have hdvd : a ∣ X ^ p - C (c : F) :=
-        hamem.2.2.trans (minpoly.dvd F t (aeval_X_pow_sub_C_eq_zero hT))
+        hamem.2.2.trans (minpoly.dvd F t (aeval_pow_sub_C_eq_zero hT))
       have haeq : a = X ^ p - C (c : F) :=
         eq_of_monic_of_associated hamem.2.1 (monic_X_pow_sub_C _ hp.ne_zero)
           (associated_of_dvd_dvd hdvd (hamem.1.dvd_symm hirr hdvd))

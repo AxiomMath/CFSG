@@ -220,14 +220,6 @@ theorem threeToProj_comm (a b : Fin n → Multiplicative (ZMod 3)) :
     threeToProj (K := K) a * threeToProj b = threeToProj b * threeToProj a := by
   rw [← map_mul, ← map_mul, mul_comm]
 
-theorem pow_three_domain (a : Fin n → Multiplicative (ZMod 3)) : a ^ 3 = 1 := by
-  have h3 : ∀ x : ZMod 3, 3 • x = 0 := by decide
-  funext j
-  show (a j) ^ 3 = 1
-  apply Multiplicative.toAdd.injective
-  simp only [toAdd_pow, toAdd_one]
-  exact h3 _
-
 theorem threeToProj_pow_three (a : Fin n → Multiplicative (ZMod 3)) :
     threeToProj (K := K) a ^ 3 = 1 := by
   rw [← map_pow, pow_three_domain, map_one]

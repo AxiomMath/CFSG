@@ -44,7 +44,7 @@ theorem kdSporB_Co2
   have hall := CFSG.Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner_model
     (K := NativeSporadic.Co2) (MulEquiv.refl NativeSporadic.Co2)
   have hOut : ¬ 5 ∣ Nat.card (Outer NativeSporadic.Co2) := by
-    rw [CFSG.RankThree.PartOne.SPOR.card_outer_eq_one_of_allInner hall]
+    rw [LargeExtraspecial.S12Insp4.card_outer_eq_one hall]
     norm_num
   have hOne : OneClassE 5 NativeSporadic.Co2 := co2Five_oneClassE
   have hp : Nat.Prime 5 := by norm_num

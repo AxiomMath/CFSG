@@ -78,7 +78,7 @@ theorem not_rFree_of_dvd_sq_add_one {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hE1 : E ≠ ⊥ := by
     obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
     have hww : stdHermForm h 4 w w = 0 := hWiso w hwW w hwW
-    obtain ⟨b, hb0, hb⟩ := exists_bar_eq_neg h
+    obtain ⟨b, hb0, hb⟩ := GH74.Generic.S45.Uni.exists_bar_neg h
     intro hbot
     have hmem : projH _ (utvSU h hww hb) ∈ E :=
       proj_utvSU_mem_uElatImage h hwW (fun y' hy' => hWiso w hwW y' hy') hww hb

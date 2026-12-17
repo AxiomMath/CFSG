@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Recognition.UniquenessSystemDefs
 public import CFSG.Quasithin.Recognition.UniquenessSystemTriangulation
 public import CFSG.Quasithin.Background.SimsF5Main
 public import CFSG.Quasithin.Background.SimsF5Asm7
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -1031,11 +1034,6 @@ private theorem bil_smul_right (c : ZMod 3) (u v : V6) : bil u (c • v) = c * b
 
 private def ptOf (v : V6) (hv : qV v = -1) : PtX := ⟨spn {v}, v, hv, rfl⟩
 
-private theorem mul_two_neg_one_eq (a : ZMod 3) (h : a * (2 * -1) = 0) : a = 0 := by
-  revert a; decide
-
-private theorem zmod_two_ne (a : ZMod 3) (h : a * (2 * -1) = 0) : a = 0 := mul_two_neg_one_eq a h
-
 private theorem qV_zero : qV 0 = 0 := by simp [qV]
 
 private theorem ptOf_eq_iff (v w : V6) (hv : qV v = -1) (hw : qV w = -1) :
@@ -1251,10 +1249,6 @@ private theorem negU_inv : negU⁻¹ = negU := by
   rw [Units.val_mul, Units.val_one]
   exact negM_mul
 
-private theorem zmod_ne_zero_cases (x : ZMod 3) (hx : x ≠ 0) : x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
 private theorem bil_neg_left (u v : V6) : bil (-u) v = -bil u v := by
   have key : ∀ (K : Type) [CommRing K] (a b : Fin 6 → K),
       2 * (-a 0 * b 0 + -a 1 * b 1 + -a 2 * b 2 + -a 3 * b 3 + -a 4 * b 4) - 2 * (-a 5 * b 5)
@@ -1400,7 +1394,7 @@ private theorem XSet_of_good {h : GL6} (hh : GoodH h) : h ∈ XSet := ⟨h, hh, 
 private theorem XSet_negU : negU ∈ XSet := XSet_of_good GoodH_negU
 
 private theorem XSet_refl (z : V6) (hz : qV z ≠ 0) : reflU z hz ∈ XSet := by
-  rcases zmod_ne_zero_cases (qV z) hz with h1 | h1
+  rcases omm_sign_eq (qV z) hz with h1 | h1
   · have hx3 : qV x3 = qV z := by rw [qV_x3, h1]
     refine ⟨reflU x3 qV_x3_ne, GoodH_R3, reflU x3 qV_x3_ne * reflU z hz,
       reflU_mul_reflU_mem_MDot x3 z qV_x3_ne hz hx3, ?_⟩
@@ -1623,12 +1617,6 @@ private theorem vec_eq_of_tup (u v : V6) (hu : u 5 = 0) (hv : v 5 = 0) (h : tup5
 
 private theorem tup5_neg (u : V6) : tup5 (-u) = neg5 (tup5 u) := by
   simp [tup5, neg5]
-
-private theorem zmod_sq_of_ne (x : ZMod 3) (hx : x ≠ 0) : x ^ 2 = 1 := by
-  revert x
-  decide
-
-private theorem two_ne_zero_z3 : (2 : ZMod 3) ≠ 0 := by decide
 
 private theorem tup5_x6 : tup5 x6 = (0, 0, 0, 0, 0) := by
   simp [tup5, x6, xvec]
@@ -2068,12 +2056,10 @@ private theorem DeltaDot_isBase : CFSG.Quasithin.Asc94.IsBase ↥MDot DeltaDot D
   intro c hc
   exact inClosure_mono_set (DeltaDot_triangulable c hc) (fun p hp => ngon3_mem p hp)
 
-private theorem F_5_8_proved : CFSG.ASVolI.F_5_8 :=
+public theorem F_5_8_proved : CFSG.ASVolI.F_5_8 :=
   ⟨⟨DeltaDotH_isClique, DeltaDotH_ncard⟩, fun θ hθ h3 => triangle_smul θ hθ h3,
     ⟨DeltaDot_connected, DeltaDot_triangulable⟩, DeltaDot_isBase⟩
 
 end ChF5S
-
-theorem as_F_5_8 : F_5_8 := ChF5S.F_5_8_proved
 
 end CFSG.ASVolI

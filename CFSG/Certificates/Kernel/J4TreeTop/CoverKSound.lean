@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.J4TreeTop.SylowSound
 public import Certificates.Data.Kernel.J4TreeTopCoverK
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -59,12 +60,12 @@ theorem pk_conjCh {Gs : List J} {G GI : List ℕ} (hG : List.Forall₂ PK Gs G)
       ∃ n ∈ Subgroup.closure {s | s ∈ Gs}, PK (n * x * n⁻¹) (conjCh G GI X ch)
   | [], _, x, X, hx => ⟨1, Subgroup.one_mem _, by simpa [conjCh] using hx⟩
   | i :: ch, hch, x, X, hx => by
-    have hi : i < Gs.length := by rw [forall₂_length hG]; exact hch i List.mem_cons_self
+    have hi : i < Gs.length := by rw [List.Forall₂.length_eq hG]; exact hch i List.mem_cons_self
     have hs := forall₂_getD (a := 1) (b := 0) hG i hi
     have hsi := forall₂_getD (a := 1) (b := 0) hGI i hi
     obtain ⟨n, hn, hpk⟩ := pk_conjCh hG hGI ch (fun i' hi' => hch i' (List.mem_cons_of_mem _ hi'))
       (pk_mul (pk_mul hs hx) hsi)
-    refine ⟨n * Gs.getD i 1, Subgroup.mul_mem _ hn (Subgroup.subset_closure (getD_mem hi)), ?_⟩
+    refine ⟨n * Gs.getD i 1, Subgroup.mul_mem _ hn (Subgroup.subset_closure (getD_mem_of_lt hi)), ?_⟩
     have e : n * Gs.getD i 1 * x * (n * Gs.getD i 1)⁻¹ =
         n * (Gs.getD i 1 * x * (Gs.getD i 1)⁻¹) * n⁻¹ := by group
     rw [e]
@@ -105,7 +106,7 @@ theorem cover_normalizes {T : Tabs} (hT : tabsOK T = true) {B : List ℕ} {bJ : 
   rw [Subgroup.closure_le]
   intro s hs
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
-  have hiG : i < g.G.length := by rw [← forall₂_length hG2]; exact hi
+  have hiG : i < g.G.length := by rw [← List.Forall₂.length_eq hG2]; exact hi
   have hn := zip3_all h8 h2 h3 i hiG
   unfold normMsK at hn
   simp only [Bool.and_eq_true, List.all_eq_true] at hn
@@ -114,7 +115,7 @@ theorem cover_normalizes {T : Tabs} (hT : tabsOK T = true) {B : List ℕ} {bJ : 
   rw [← List.getD_eq_getElem _ 1 hi]
   refine mem_normalizer_of fun b hb => ?_
   obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem hb
-  have htB : t < B.length := by rw [← forall₂_length hB2]; exact ht
+  have htB : t < B.length := by rw [← List.Forall₂.length_eq hB2]; exact ht
   have hbX := forall₂_getD (a := 1) (b := 0) hB2 t ht
   have hmem : (B.getD t 0, t) ∈ B.zipIdx := by
     rw [List.mem_zipIdx_iff_getElem?, List.getElem?_eq_getElem htB]

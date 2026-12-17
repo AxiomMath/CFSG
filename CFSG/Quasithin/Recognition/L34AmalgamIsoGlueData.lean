@@ -1,7 +1,7 @@
 module
 
-public import Certificates.Certificate7079
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoTab
+import Certificates.Kernel.L34Pk.A7079
 
 public section
 
@@ -30,25 +30,25 @@ theorem lettersB_iff {s : String} : lettersB s = true ↔ ∀ x ∈ word s, x.1.
   simp [lettersB]
 
 theorem a2_ok : a2Check genTL genTiL = true :=
-  Certificates.certificate7079.1
+  CertificateChecks.KernelL34.facts7079.1
 
 theorem pq_ok : pqCheck genTL genTiL crdTL = true :=
-  Certificates.certificate7079.2.1
+  CertificateChecks.KernelL34.facts7079.2.1
 
 theorem inv_ok : invCheck genTL genTiL crdTL = true :=
-  Certificates.certificate7079.2.2.1
+  CertificateChecks.KernelL34.facts7079.2.2.1
 
 theorem conj_ok : conjCheck genTL genTiL = true :=
-  Certificates.certificate7079.2.2.2.1
+  CertificateChecks.KernelL34.facts7079.2.2.2.1
 
 theorem s1_ok : s1Check genTL genTiL = true :=
-  Certificates.certificate7079.2.2.2.2.1
+  CertificateChecks.KernelL34.facts7079.2.2.2.2.1
 
 theorem rh_ok : rhCheck genTL genTiL = true :=
-  Certificates.certificate7079.2.2.2.2.2.1
+  CertificateChecks.KernelL34.facts7079.2.2.2.2.2.1
 
 theorem glue_ok : glueCheck genTL genTiL crdTL = true :=
-  Certificates.certificate7079.2.2.2.2.2.2
+  CertificateChecks.KernelL34.facts7079.2.2.2.2.2.2
 
 theorem bWords_length : bWords.length = 192 := by
   decide +kernel

@@ -23,7 +23,7 @@ theorem stmt13_3_2_of_inputs_F4
   obtain ⟨I, ⟨hImax, hIf⟩, hKI⟩ := faithful_maximal_local_exists hD hs hnab hQ hT hK
   have hIq := h137 G T hs hnab hQ hT hexcl I hIf
   have hI5 := h1312 G T I hs hnab hQ hT hexcl hImax hIf hIq
-  have hnalt : ¬ Alt12_2_2 G := fun h => hexcl (qt13Excluded_of_alt12_2_2 h)
+  have hnalt : ¬ Alt12_2_2 G := fun h => hexcl (Hyp14310One.qt13Excluded_of_alt h)
   obtain ⟨hTI, hIex, hIall⟩ := ((h1222 G T hs hnab hQ hT).resolve_left hnalt) I hImax hIf hIq
   have hKeq : K = I :=
     eq_of_faithfulLocal_le hD hodd hs hnab hQ hT hK hImax hIf hKI hTI hIq hI5
@@ -43,14 +43,5 @@ theorem stmt13_3_2_of_inputs_F4
         faithful := hK
         not_excluded := hexcl
         a5 := fun hKa5 => ha5 (h.resolve_left fun hn => hn hKa5) }
-
-theorem stmt13_3_2_two_of_F4 (h : Stmt13_3_2_F4) : Stmt13_3_2_two_F4 :=
-  fun G _ _ T L hH K hK => (h G T L hH K hK).2.1
-
-theorem stmt13_3_2_three_fsu_of_F4 (h : Stmt13_3_2_F4) : Stmt13_3_2_three_fsu_F4 := by
-  intro G _ _ T L hH K hK
-  refine ⟨(h G T L hH K hK).2.2.1.1, fun V hV => ?_⟩
-  obtain ⟨h1, h2, h3, -⟩ := (h G T L hH K hK).2.2.1.2 V hV
-  exact ⟨h1, h2, h3⟩
 
 end CFSG.Quasithin.H13

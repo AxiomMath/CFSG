@@ -46,14 +46,6 @@ theorem centralizer_conj_le {H : Subgroup X} {a g : X}
   have h2 := H.mul_mem (H.mul_mem hg (hC h1)) (H.inv_mem hg)
   rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h2
 
-theorem le_centralizer_of_isUniqueInvolution {M : Subgroup X} {m : X}
-    (hm : IsUniqueInvolution M m) : M ≤ Subgroup.centralizer ({m} : Set X) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have e := hm.conj_eq (conjSub_eq_self_of_mem hk)
-  calc k * m = k * m * k⁻¹ * k := by group
-    _ = m * k := by rw [e]
-
 theorem centralizer_eq_of_mul_mem_center {m n : X} (hn : n * n = 1)
     (hc : m * n ∈ Subgroup.center X) :
     Subgroup.centralizer ({n} : Set X) = Subgroup.centralizer ({m} : Set X) := by
@@ -128,9 +120,9 @@ theorem starFrameGenAll_of_dstarConnected [Finite X] {r : ℕ} {Φ : Set (Subgro
     have hm := ha.conj g
     obtain ⟨k, hk, hkM⟩ := TL4.aEmpty_of_noTwins hΩ hM (h.noTwins _ hM) M' hst hn _ _ hm hm'
     have hkH : k ∈ H :=
-      (sup_le (inf_le_left.trans ((le_centralizer_of_isUniqueInvolution hm).trans
+      (sup_le (inf_le_left.trans ((PhilipHall.Frame.le_centralizer_of_unique hm).trans
           (hS1 g hg _ hm)))
-        (inf_le_left.trans ((le_centralizer_of_isUniqueInvolution hm').trans
+        (inf_le_left.trans ((PhilipHall.Frame.le_centralizer_of_unique hm').trans
           (hS2 g hg M' hst hn m' hm')))) hk
     exact ⟨k * g, H.mul_mem hkH hg, by rw [conjSub_mul, hkM]⟩
   have hcent : ∀ g ∈ H, ∀ N ∈ omegaNbr Φ (conjSub g L), ∀ n : X, IsUniqueInvolution N n →
@@ -177,8 +169,8 @@ theorem starFrameGenAll_of_dstarConnected [Finite X] {r : ℕ} {Φ : Set (Subgro
     intro Q hQ
     obtain ⟨q, hq⟩ := Sec6Gen.exists_uniqueInvolution hΩ hQ
     rcases hallT Q (hcon L hL Q hQ) with ⟨g, hg, rfl⟩ | ⟨g, hg, hN⟩
-    · exact (le_centralizer_of_isUniqueInvolution hq).trans (hS1 g hg q hq)
-    · exact (le_centralizer_of_isUniqueInvolution hq).trans
+    · exact (PhilipHall.Frame.le_centralizer_of_unique hq).trans (hS1 g hg q hq)
+    · exact (PhilipHall.Frame.le_centralizer_of_unique hq).trans
         ((hcent g hg Q hN q hq).le.trans (hS1 g hg _ (ha.conj g)))
   rw [eq_top_iff, ← hgen]
   exact iSup₂_le hmemH

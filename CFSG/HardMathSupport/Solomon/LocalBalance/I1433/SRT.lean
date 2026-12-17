@@ -7,6 +7,8 @@ import CFSG.HardMathSupport.Dickson.SuzukiReeB.Helpers
 import CFSG.HardMathSupport.Timmesfeld.DefChar.LieOuterTwisted
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,30 +21,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer congr_conj)
 
 open scoped commutatorElement
 
-private theorem normal_eq_top_or_le_center' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 theorem eq_or_commute_of_isSubnormal {S : Type*} [Group S] {M C : Subgroup S}
     (h : CFSG.Open.IsSubnormal M C) (hC : CFSG.Open.IsQuasisimple ↥C) :
     M = C ∨ ∀ m ∈ M, ∀ c ∈ C, m * c = c * m := by
@@ -50,7 +28,7 @@ theorem eq_or_commute_of_isSubnormal {S : Type*} [Group S] {M C : Subgroup S}
   | refl => exact Or.inl rfl
   | @step H M K hle hnormal _ ih =>
     rcases ih hC with rfl | hcent
-    · rcases normal_eq_top_or_le_center' hC hnormal with htop | hZ
+    · rcases MovingAround.Claims139.quasisimple_normal hC hnormal with htop | hZ
       · left
         exact le_antisymm hle fun k hk => by
           have : (⟨k, hk⟩ : ↥M) ∈ H.subgroupOf M := htop ▸ Subgroup.mem_top _
@@ -64,19 +42,6 @@ theorem eq_or_commute_of_isSubnormal {S : Type*} [Group S] {M C : Subgroup S}
 
 variable {S : Type} [Group S] [Finite S] {Q : Subgroup (MulAut S)} {x : S} {J : Subgroup S}
   {q : ℕ}
-
-theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have hgZ : g ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun s => by
-    have h1 := congrArg (fun φ : MulAut S => φ s) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc s * g = g * s * g⁻¹ * g := by rw [h1]
-      _ = g * s := by group
-  rw [hZ] at hgZ
-  exact hgZ
 
 theorem I1433SCfg.ne_one (c : I1433SCfg Q x J q) : x ≠ 1 := by
   intro h
@@ -100,7 +65,7 @@ theorem I1433SCfg.false_of_inner (c : I1433SCfg Q x J q) (hZ : Subgroup.center S
     (hin : ∀ α ∈ Q, ∃ g : S, α = MulAut.conj g)
     (hq : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({x} : Set S))) : False := by
   obtain ⟨a, ha, b, hb, hab⟩ := c.nonabelian
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hmem : ∀ {g : S}, MulAut.conj g ∈ Q → g ∈ Subgroup.centralizer ({x} : Set S) := by
     intro g hg
     have h1 := c.commute_conj hg
@@ -208,7 +173,7 @@ theorem reeF4_centralizer_isQuasisimple {a : ℕ} (ha : 1 ≤ a) {K : Type} [Fie
   let E₀ : ↥(Subgroup.centralizer ({x} : Set S)) ≃*
       ↥(Subgroup.centralizer ({e x} : Set (ReeTag.F4.reeGamma K a))) :=
     (e.subgroupMap _).trans (MulEquiv.subgroupCongr hmap)
-  exact LieSemisimple.open_isQuasisimple (CFSG.IsQuasisimple.of_mulEquiv (E₀.trans E) hq)
+  exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.IsQuasisimple.of_mulEquiv (E₀.trans E) hq)
 
 theorem nonD4LieContraS_suzukiReeTits : NonD4LieContraS .suzukiReeTits := by
   intro S _ _ hs hna p hp hp3 idx hF hidx he hD Q x J q c
@@ -218,9 +183,9 @@ theorem nonD4LieContraS_suzukiReeTits : NonD4LieContraS .suzukiReeTits := by
   have hx3 : MulAut.conj x ^ 3 = 1 := by
     rw [← map_pow, ← c.order, pow_orderOf_eq_one, map_one]
   have hx1 : MulAut.conj x ≠ 1 := fun h1 =>
-    c.ne_one (conj_injective_of_center_eq_bot hZ (h1.trans (map_one _).symm))
+    c.ne_one (conj_injective_of_center_bot hZ (h1.trans (map_one _).symm))
   have hfix : fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set S) :=
-    CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj x
+    Coordinator.b3Lie_fixSubgroup_conj x
   cases d with
   | suzuki m =>
     exact LieComp.noThreeComponents_suzuki m hv he (MulAut.conj x) J (by

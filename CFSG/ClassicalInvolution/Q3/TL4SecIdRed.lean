@@ -147,7 +147,7 @@ theorem fstar_of_lieModel {Y : Type} [Group Y] [Finite Y] (hnab : ∃ a b : Y, a
       simpa only [map_mul, MulEquiv.apply_symm_apply] using this.symm
   refine ⟨hFs, ?_, ?_⟩
   · rw [htop, Subgroup.index_top]
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact LieModel.of_mulEquiv
       (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eF).symm h
 
 theorem concl164_of_lie (hM : Model164) (hT : MuZ2Table) (hm : EdgelessMember3 R S t)

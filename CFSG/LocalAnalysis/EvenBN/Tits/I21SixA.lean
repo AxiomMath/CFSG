@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Dih
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Sixteen
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -125,10 +127,6 @@ section ElemAbelian
 
 variable {K : Type*} [Group K]
 
-theorem elemAbelian_comm {V : Subgroup K} (hV : IsElemAbelian 2 V) {a b : K} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a :=
-  congrArg Subtype.val (hV.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem exists_fixed_of_elemAbelian {t : K} (ht : t * t = 1) {V : Subgroup K}
     (hV : IsElemAbelian 2 V) (hn : ∀ v ∈ V, t * v * t⁻¹ ∈ V) {a : K} (ha : a ∈ V) (ha1 : a ≠ 1) :
     ∃ v ∈ V, v ≠ 1 ∧ t * v * t⁻¹ = v := by
@@ -149,7 +147,7 @@ theorem exists_fixed_of_elemAbelian {t : K} (ht : t * t = 1) {V : Subgroup K}
     calc t * (a * (t * a * t⁻¹)) * t⁻¹
         = (t * a * t⁻¹) * (t * (t * a * t⁻¹) * t⁻¹) := by group
       _ = (t * a * t⁻¹) * a := by rw [h2]
-      _ = a * (t * a * t⁻¹) := elemAbelian_comm hV hb ha
+      _ = a * (t * a * t⁻¹) := RankThreeTheoremC.parity_comm hV hb ha
 
 theorem four_group_elements [Finite K] {V : Subgroup K} (hV : IsElemAbelian 2 V)
     (h4 : Nat.card V = 4) {z v : K} (hz : z ∈ V) (hv : v ∈ V) (hz1 : z ≠ 1) (hv1 : v ≠ 1)
@@ -469,7 +467,7 @@ theorem N_ne_P : nsub t u P ≠ P := by
     exact mul_mem hpt hzE
 
 theorem exists_g : ∃ g ∈ P, g ∉ nsub t u P ∧ g ∈ normalizer (nsub t u P : Set G) :=
-  secTwo_exists_mem_normalizer C.pgroup inf_le_left C.N_ne_P
+  Sporadic.Recognition.LyonsSims.exists_mem_normalizer_of_lt C.pgroup inf_le_left C.N_ne_P
 
 end SixAV
 
@@ -576,8 +574,8 @@ theorem N_conj_cases {s : G} (hs : TConj t s) (hsN : s ∈ nsub t u P) :
   have hv2 := C.v_sq
   by_cases hc2 : c % 2 = 1
   · have hab' : s = t ^ (a % 2) * u₀ ^ (b % 4) * v ^ 1 := by
-      rw [hab, I21.pow_mod_of_pow_eq_one h.t_sq a, I21.pow_mod_of_pow_eq_one C.u₀_four b,
-        I21.pow_mod_of_pow_eq_one hv2 c, hc2]
+      rw [hab, pow_mod_of h.t_sq a, pow_mod_of C.u₀_four b,
+        pow_mod_of hv2 c, hc2]
     have hsq' := C.nrel.nf_sq (a % 2) (b % 4) 1
     rw [← hab', hssq] at hsq'
     have hdvd : 4 ∣ 2 * (b % 4 + 1 * (a % 2)) := by
@@ -601,7 +599,7 @@ theorem N_conj_cases {s : G} (hs : TConj t s) (hsN : s ∈ nsub t u P) :
       rw [h1, h2] at hab'
       simpa using hab'
   · have hc0 : c % 2 = 0 := by omega
-    have hvc : v ^ c = 1 := by rw [I21.pow_mod_of_pow_eq_one hv2 c, hc0, pow_zero]
+    have hvc : v ^ c = 1 := by rw [pow_mod_of hv2 c, hc0, pow_zero]
     have hsR : s ∈ secTwoR t u := by
       rw [hab, hvc, mul_one]
       exact mul_mem (pow_mem SecTwoHyp.t_mem_R a) (pow_mem C.u₀_mem_R b)

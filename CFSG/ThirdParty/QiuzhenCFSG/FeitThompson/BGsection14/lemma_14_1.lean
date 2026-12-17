@@ -13,28 +13,6 @@ open scoped Pointwise
 section Section14
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_msigma_le (M : Subgroup G) :
-    section10Msigma M ≤ M := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.2
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_ambientSylow_le
-    {p : Nat.Primes} (M : Subgroup G) (S : Sylow p.val M) :
-    section10AmbientSylowSubgroup M S ≤ M := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.2
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_ambientSylow_isPGroup
-    {p : Nat.Primes} (M : Subgroup G) (S : Sylow p.val M) :
-    IsPGroup p.val (section10AmbientSylowSubgroup M S) := by
-  change IsPGroup p.val ((S : Subgroup M).map M.subtype)
-  exact IsPGroup.map (p := p.val) (H := (S : Subgroup M))
-    S.isPGroup M.subtype
 
 public theorem CFSG.section14_tau_split_of_not_sigma
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) {p : Nat.Primes}
@@ -56,7 +34,7 @@ public theorem CFSG.section14_tau_split_of_not_sigma
   · left
     simpa [section12Tau2Primes] using ⟨hp_not_sigma, hrank2⟩
 
-private theorem CFSG.section14_exists_rankTwo_in_ambientSylow_of_tau2
+public theorem CFSG.section14_exists_rankTwo_in_ambientSylow_of_tau2
     {M : Subgroup G} (_hM : M ∈ section9MaximalSubgroups G) {p : Nat.Primes}
     (hpτ2 : p ∈ section12Tau2Primes M) (S : Sylow p.val M) :
     ∃ A : Subgroup G,
@@ -65,7 +43,7 @@ private theorem CFSG.section14_exists_rankTwo_in_ambientSylow_of_tau2
   classical
   rcases (by simpa [section12Tau2Primes] using hpτ2) with ⟨_hpσ, hprank⟩
   have hS_rank_ge : 2 ≤ groupRank (S : Subgroup M) := by
-    have hle := section10_primeRank_le_groupRank_sylow (G := M) (p := p) S
+    have hle := CFSG.section10_primeRank_le_groupRank_sylow_pre (G := M) (p := p) S
     omega
   have hS_noncyc : ¬ IsCyclic (S : Subgroup M) := by
     intro hS_cyc
@@ -75,7 +53,7 @@ private theorem CFSG.section14_exists_rankTwo_in_ambientSylow_of_tau2
     omega
   let Pamb : Subgroup G := section10AmbientSylowSubgroup M S
   have hPamb_p : IsPGroup p.val Pamb := by
-    simpa [Pamb] using section14_ambientSylow_isPGroup (M := M) S
+    simpa [Pamb] using CFSG.section11_ambientSylow_isPGroup (H := M) S
   have hPamb_noncyc : ¬ IsCyclic Pamb := by
     intro hPamb_cyc
     let e : (S : Subgroup M) ≃* Pamb :=
@@ -86,42 +64,7 @@ private theorem CFSG.section14_exists_rankTwo_in_ambientSylow_of_tau2
       (G := G) (P := Pamb) (p := p) hPamb_p hPamb_noncyc
   refine ⟨A, ?_, section12_rankTwo_le hA_Pamb⟩
   exact section12_rankTwo_mono hA_Pamb (by
-    simpa [Pamb] using section14_ambientSylow_le (M := M) S)
-
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
-    {H R : Subgroup G} (hRnorm : R ≤ Subgroup.normalizer (H : Set G))
-    (hinf : H ⊓ R = ⊥) :
-    (H.subgroupOf (R ⊔ H)).IsComplement' (R.subgroupOf (R ⊔ H)) := by
-  let S : Subgroup G := R ⊔ H
-  let Hs : Subgroup S := H.subgroupOf S
-  let Rs : Subgroup S := R.subgroupOf S
-  have : Hs.Normal := by
-    simpa [S, Hs] using
-      (Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := R) (N := H) hRnorm)
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxH hxR
-    apply Subtype.ext
-    have hxinf : ((x : S) : G) ∈ H ⊓ R := ⟨hxH, hxR⟩
-    have hxbot : ((x : S) : G) ∈ (⊥ : Subgroup G) := by
-      simpa [hinf] using hxinf
-    simpa using hxbot
-  · rw [Set.eq_univ_iff_forall]
-    intro x
-    have htop : Hs ⊔ Rs = ⊤ := by
-      calc
-        Hs ⊔ Rs = (H ⊔ R).subgroupOf S := by
-          symm
-          simpa [S, Hs, Rs] using
-            (Subgroup.subgroupOf_sup (A := H) (A' := R) (B := S)
-              le_sup_right le_sup_left)
-        _ = ⊤ := by
-          exact Subgroup.subgroupOf_eq_top.mpr (by simp [S, sup_comm])
-    have hx_top : x ∈ Hs ⊔ Rs := by simp [htop]
-    rcases (Subgroup.mem_sup_of_normal_left (x := x) (s := Hs) (t := Rs)).1 hx_top with
-      ⟨h, hhH, r, hrR, hmul⟩
-    exact ⟨h, hhH, r, hrR, hmul⟩
+    simpa [Pamb] using CFSG.section11_ambientSylow_le (H := M) S)
 
 private theorem CFSG.section14_nilpotent_msigma_of_prime_order_fixed_free
     {M R : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
@@ -133,7 +76,7 @@ private theorem CFSG.section14_nilpotent_msigma_of_prime_order_fixed_free
   let K : Subgroup G := section10Msigma M
   let T : Subgroup G := R ⊔ K
   have hK_le_M : K ≤ M := by
-    simpa [K] using section14_msigma_le M
+    simpa [K] using CFSG.section11_msigma_le M
   have hT_le_M : T ≤ M := by
     simpa [T] using sup_le hRM hK_le_M
   have hR_norm_K : R ≤ Subgroup.normalizer (K : Set G) :=
@@ -161,14 +104,14 @@ private theorem CFSG.section14_nilpotent_msigma_of_prime_order_fixed_free
   have hsolvT : Group.IsSolvable T :=
     IsMinCE.proper_subgroups_solvable T (lt_top_iff_ne_top.2 hTne_top)
   have hoddT : Odd (Nat.card T) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card T)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card T)
   have hKsub_normal : (K.subgroupOf T).Normal := by
     simpa [T] using
       (Subgroup.normal_subgroupOf_sup_of_le_normalizer (H := R) (N := K) hR_norm_K)
   have hKRcomp :
       (K.subgroupOf T).IsComplement' (R.subgroupOf T) := by
     simpa [T] using
-      section14_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
+      CFSG.section11_isComplement'_subgroupOf_sup_of_inf_eq_bot_of_le_normalizer
         (G := G) (H := K) (R := R) hR_norm_K hKRinf_bot
   have hRprimeT : Nat.Prime (Nat.card (R.subgroupOf T)) := by
     have hcard : Nat.card (R.subgroupOf T) = Nat.card R := by
@@ -195,56 +138,6 @@ private theorem CFSG.section14_ambientSylow_card
   simpa [section10AmbientSylowSubgroup] using
     (Subgroup.card_map_of_injective
       (K := (S : Subgroup M)) (f := M.subtype) M.subtype_injective)
-
-omit [Group G] [Finite G] [IsMinCE G] in
-private theorem CFSG.section14_natCard_omegaOne_cyclic_pGroup_eq_prime
-    {H : Type*} [Group H] [Finite H] {p : Nat.Primes}
-    [Fact (IsPGroup p.val H)] (hcyc : IsCyclic H) [Nontrivial H] :
-    Nat.card (omega₁ (G := H) (p := p.val)) = p.val := by
-  classical
-  have : Fact p.val.Prime := ⟨p.2⟩
-  let : IsCyclic H := hcyc
-  let : CommGroup H := hcyc.commGroup
-  have hOmega_eq_ker : omega₁ (G := H) (p := p.val) =
-      (powMonoidHom p.val : H →* H).ker := by
-    apply le_antisymm
-    · rw [omega₁, omega]
-      refine (Subgroup.closure_le (K := (powMonoidHom p.val : H →* H).ker)).2 ?_
-      intro x hx
-      change x ^ (p.val ^ 1) = 1 at hx
-      simpa [powMonoidHom_apply, pow_one, MonoidHom.mem_ker] using hx
-    · intro x hx
-      change x ∈ Subgroup.closure {y : H | y ^ (p.val ^ 1) = 1}
-      refine Subgroup.subset_closure ?_
-      simpa [powMonoidHom_apply, pow_one, MonoidHom.mem_ker] using hx
-  obtain ⟨n, hn_pos, hcardH⟩ :=
-    (IsPGroup.nontrivial_iff_card (p := p.val) (G := H) (hG := Fact.out)).mp
-      inferInstance
-  calc
-    Nat.card (omega₁ (G := H) (p := p.val))
-        = Nat.card ((powMonoidHom p.val : H →* H).ker) := by rw [hOmega_eq_ker]
-    _ = (Nat.card H).gcd p.val := IsCyclic.card_powMonoidHom_ker (G := H) p.val
-    _ = p.val := by
-      rw [hcardH]
-      exact Nat.gcd_eq_right_iff_dvd.mpr
-        (dvd_pow_self p.val (Nat.pos_iff_ne_zero.mp hn_pos))
-
-omit [IsMinCE G] in
-public theorem CFSG.section14_omegaOneSubgroup_card_eq_prime_of_cyclic_pSubgroup
-    {H : Subgroup G} {p : Nat.Primes}
-    (hHp : IsPGroup p.val H) (hHcyc : IsCyclic H) (hHne : H ≠ ⊥) :
-    Nat.card (section12OmegaOneSubgroup p H) = p.val := by
-  classical
-  have : Fact (IsPGroup p.val H) := ⟨hHp⟩
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hHne
-  have hcard :
-      Nat.card (section12OmegaOneSubgroup p H) =
-        Nat.card (omega₁ (G := H) (p := p.val)) := by
-    simpa [section12OmegaOneSubgroup] using
-      (Subgroup.card_map_of_injective
-        (K := omega₁ (G := H) (p := p.val)) (f := H.subtype) H.subtype_injective)
-  exact hcard.trans
-    (section14_natCard_omegaOne_cyclic_pGroup_eq_prime (H := H) (p := p) hHcyc)
 
 private theorem CFSG.section14_omegaOne_ambientSylow_card_eq_prime_of_tau13
     {M : Subgroup G} {p : Nat.Primes}
@@ -283,8 +176,8 @@ private theorem CFSG.section14_omegaOne_ambientSylow_card_eq_prime_of_tau13
       exact (section14_ambientSylow_card (M := M) S).symm.trans hPamb_card
     exact hS_card_ne_one hS_card
   have hPamb_p : IsPGroup p.val Pamb := by
-    simpa [Pamb] using section14_ambientSylow_isPGroup (M := M) S
-  exact section14_omegaOneSubgroup_card_eq_prime_of_cyclic_pSubgroup
+    simpa [Pamb] using CFSG.section11_ambientSylow_isPGroup (H := M) S
+  exact CFSG.section12_omegaOneSubgroup_card_eq_prime_of_cyclic_pSubgroup
     (H := Pamb) (p := p) hPamb_p hPamb_cyc hPamb_ne_bot
 
 /-- Lemma 14.1: primes outside `σ(M) ∪ κ(M)` for `M ∉ 𝓜_{P₁}` have small
@@ -333,7 +226,7 @@ public theorem CFSG.lemma_14_1
         (Subgroup.map_subtype_le (omega₁
           (G := section10AmbientSylowSubgroup M S) (p := p.val)))
     have hΩM : Ω ≤ M :=
-      hΩ_le_Pamb.trans (section14_ambientSylow_le (M := M) S)
+      hΩ_le_Pamb.trans (CFSG.section11_ambientSylow_le (H := M) S)
     have hΩ_prime : Ω ∈ section10PrimeOrderSubgroupsIn p M := by
       simpa [section10PrimeOrderSubgroupsIn] using ⟨hΩM, hΩcard⟩
     have hCΩ : subgroupCentralizerIn (section10Msigma M) Ω = ⊥ := by
@@ -353,3 +246,73 @@ public theorem CFSG.lemma_14_1
     · simpa [Ω] using hCΩ
 
 end Section14
+
+section
+open CFSG
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [IsMinCE G] in
+public theorem CFSG.section14_ambientSylow_isSylow_of_hall
+    {H K : Subgroup G} {π : Set Nat.Primes} {q : Nat.Primes}
+    (hHall : section12HallSubgroupIn π K H) (hqπ : q ∈ π)
+    (Q : Sylow q.val K) :
+    ∃ S : Sylow q.val H,
+      section10AmbientSylowSubgroup H S = section10AmbientSylowSubgroup K Q := by
+  classical
+  rcases hHall with ⟨hKH, hHallK⟩
+  have : Fact q.val.Prime := ⟨q.2⟩
+  have hQamb_le_H : section10AmbientSylowSubgroup K Q ≤ H := by
+    intro x hx
+    rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
+    exact hKH y.2
+  let R : Subgroup H := (section10AmbientSylowSubgroup K Q).subgroupOf H
+  have hR_p : IsPGroup q.val R := by
+    have hRG : IsPGroup q.val (section10AmbientSylowSubgroup K Q) :=
+      CFSG.section11_ambientSylow_isPGroup (H := K) Q
+    exact hRG.of_equiv
+      (Subgroup.subgroupOfEquivOfLe
+        (H := section10AmbientSylowSubgroup K Q) (K := H) hQamb_le_H).symm
+  have hR_map : R.map H.subtype = section10AmbientSylowSubgroup K Q := by
+    simp [R, inf_eq_left.2 hQamb_le_H]
+  have hR_not_dvd : ¬ q.val ∣ R.index := by
+    intro hidx
+    have hR_card : Nat.card R = Nat.card (Q : Subgroup K) := by
+      calc
+        Nat.card R = Nat.card (section10AmbientSylowSubgroup K Q) := by
+          simpa [R] using section12_card_subgroupOf_eq hQamb_le_H
+        _ = Nat.card (Q : Subgroup K) := by
+          simpa [section10AmbientSylowSubgroup] using
+            (Subgroup.card_map_of_injective
+              (K := (Q : Subgroup K)) (f := K.subtype) K.subtype_injective)
+    have hK_card : Nat.card (K.subgroupOf H) = Nat.card K :=
+      section12_card_subgroupOf_eq hKH
+    have hidx2 :
+        R.index = (Q : Subgroup K).index * (K.subgroupOf H).index := by
+      have hmul :
+          Nat.card R * R.index =
+            Nat.card (Q : Subgroup K) * ((Q : Subgroup K).index * (K.subgroupOf H).index) := by
+        calc
+          Nat.card R * R.index = Nat.card H := R.card_mul_index
+          _ = Nat.card (K.subgroupOf H) * (K.subgroupOf H).index := by
+            rw [Subgroup.card_mul_index]
+          _ = Nat.card K * (K.subgroupOf H).index := by rw [hK_card]
+          _ = (Nat.card (Q : Subgroup K) * (Q : Subgroup K).index) *
+                (K.subgroupOf H).index := by rw [Subgroup.card_mul_index]
+          _ = Nat.card (Q : Subgroup K) * ((Q : Subgroup K).index *
+                (K.subgroupOf H).index) := by ring
+      rw [hR_card] at hmul
+      exact Nat.eq_of_mul_eq_mul_left Nat.card_pos hmul
+    have hq_dvd_mul : q.val ∣ (Q : Subgroup K).index * (K.subgroupOf H).index := by
+      simpa [hidx2] using hidx
+    rcases q.2.dvd_mul.mp hq_dvd_mul with hqQ | hqK
+    · exact Q.not_dvd_index hqQ
+    · exact (hHallK.p_in_pi_of_p_dvd_index q hqK) hqπ
+  let S : Sylow q.val H := IsPGroup.toSylow (p := q.val) hR_p hR_not_dvd
+  refine ⟨S, ?_⟩
+  calc
+    section10AmbientSylowSubgroup H S = R.map H.subtype := by
+      simp [S, section10AmbientSylowSubgroup]
+    _ = section10AmbientSylowSubgroup K Q := hR_map
+
+end

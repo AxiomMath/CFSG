@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.Congr
 public import CFSG.Certificates.Kernel.Spor.PK.PermOf
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas_2
 
 public section
 
@@ -137,12 +140,6 @@ private theorem m11_ordR_spec {n w : Nat} (hn32 : n < 2 ^ 32) (hn24 : n ≤ 2 ^ 
           rw [e]
           exact h2
 
-private theorem m11_isPermN_itr {n : Nat} {f : Nat → Nat} (hf : IsPermN n f) (k : Nat) :
-    IsPermN n (itr f k) := by
-  induction k with
-  | zero => exact isPermN_id n
-  | succ k ih => exact hf.comp ih
-
 theorem ordIs_iff {g k : Nat} (hg : g < 2 ^ (4 * 11)) (hgp : IsPermN 11 (fd 4 g)) :
     CFSG.KS.M11.ordIs 11 4 15 (pidn 11 4) g k = true ↔ orderOf (permOf 11 (fd 4 g)) = k + 1 := by
   have hspec := m11_ordR_spec (n := 11) (w := 4) (by decide) (by decide) (by decide) g k 1
@@ -153,7 +150,7 @@ theorem ordIs_iff {g k : Nat} (hg : g < 2 ^ (4 * 11)) (hgp : IsPermN 11 (fd 4 g)
     hspec
   rw [h1, orderOf_eq_iff (Nat.succ_pos k)]
   have hpow : ∀ m, permOf 11 (fd 4 g) ^ m = 1 ↔ ∀ x < 11, itr (fd 4 g) m x = x := fun m => by
-    rw [permOf_pow hgp m, permOf_eq_one_iff (m11_isPermN_itr hgp m)]
+    rw [permOf_pow hgp m, permOf_eq_one_iff (isPermN_itr hgp m)]
   simp only [ne_eq, hpow]
   constructor
   · rintro ⟨h1, h2⟩
@@ -210,7 +207,7 @@ private theorem m11_recBS_ok {F : Nat → Nat → Nat} {s : BS} (hs : GoodBS 11 
     · rename_i hx
       have := List.idxOf_lt_length_iff.mpr hx
       omega
-    · rw [mask_eq]
+    · rw [Raw.Orb.mask_eq']
       decide
   · intro k _
     show (if k < s.pts.length then enc 4 (BS.trans F s k) 11 else 0) < 2 ^ (11 * 4)
@@ -291,11 +288,6 @@ private theorem m11_ent_inj {g gi h hi : Nat} (hg : g < 2 ^ 44) (hh : h < 2 ^ 44
   subst h1
   exact Nat.eq_of_mul_eq_mul_right (Nat.two_pow_pos 44) (Nat.add_left_cancel e)
 
-private theorem m11_getD_eq {α : Type} {l : List α} {d : α} {i : Nat} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
 private theorem m11_packP_cons (g gi : Nat) (L : List (Nat × Nat)) (c : Nat) :
     packP ((g, gi) :: L) c =
       ((g ||| (gi <<< 44)) <<< (16 + 88 * c)) ||| packP L (c + 1) := rfl
@@ -335,15 +327,6 @@ private theorem m11_packP_eq : ∀ (L : List (Nat × Nat)) (c : Nat),
       simp [m11_eL]
     rw [e0, e1]
     ring
-
-private theorem m11_lenRec {α : Type} (L : List α) :
-    (List.rec (motive := fun _ => Nat) (nat_lit 0) (fun _ _ ih => Nat.succ ih) L) = L.length := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    show Nat.succ _ = _
-    rw [ih]
-    rfl
 
 private theorem m11_packPairs_eq {L : List (Nat × Nat)} (hlen : L.length < 2 ^ 16)
     (h : ∀ p ∈ L, p.1 < 2 ^ 44 ∧ p.2 < 2 ^ 44) :
@@ -565,7 +548,7 @@ theorem packPairs_inj {L L' : List (Nat × Nat)} (h : pairsBdd 44 L = true)
       m11_eL M i < 2 ^ 88 := by
     intro M hM i hi
     have hm : M.getD i (0, 0) ∈ M := by
-      rw [m11_getD_eq hi]
+      rw [KC.M22Out.getD_of_lt hi]
       exact List.getElem_mem hi
     exact m11_ent_lt (hM _ hm).1 (hM _ hm).2
   apply List.ext_getElem hlen
@@ -578,7 +561,7 @@ theorem packPairs_inj {L L' : List (Nat × Nat)} (h : pairsBdd 44 L = true)
   have hmem : L[i] ∈ L := List.getElem_mem h1
   have hmem' : L'[i] ∈ L' := List.getElem_mem h2
   unfold m11_eL at e1
-  rw [m11_getD_eq h1, m11_getD_eq h2] at e1
+  rw [KC.M22Out.getD_of_lt h1, KC.M22Out.getD_of_lt h2] at e1
   obtain ⟨a1, a2⟩ := m11_ent_inj (hb _ hmem).1 (hb' _ hmem').1 e1
   exact Prod.ext a1 a2
 

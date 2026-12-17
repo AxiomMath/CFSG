@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote82.T66.L24Lines
 import CFSG.CGT.Foote82.T66.MC2Perm
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,7 +158,7 @@ theorem HeartW.base_add (h : HeartW φ F θ) {f₀ f₁ f₂ f₃ f₄ : Fin N} 
       (x₁ - θ (ev f₀ + ev f₁)) + (x₂ - θ (ev f₁ + ev f₂)) + θ (ev f₁ + ev f₁) := by
     rw [map_add, map_add, map_add, map_add]
     abel
-  rw [e, add_self, map_zero, add_zero]
+  rw [e, inv_add_self_fin, map_zero, add_zero]
   exact Submodule.add_mem _ hT₁ hT₂
 
 theorem HeartW.exists_uniqV (h : HeartW φ F θ) (hF : 5 ≤ F.card) (hN : 7 ≤ N) {a b c d : Fin N}
@@ -264,15 +267,6 @@ theorem HeartW.uniqV_vab (h : HeartW φ F θ) (hF : 5 ≤ F.card) (hN : 7 ≤ N)
   obtain ⟨c₀, d₀, hnd₀, hv₀⟩ := hex.choose_spec
   exact h.uniqV_chain hF hN hnd₀ hnd hv₀
 
-theorem exists_two (hN : 4 ≤ N) (a b : Fin N) :
-    ∃ c d : Fin N, c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b ∧ c ≠ d := by
-  obtain ⟨c, -, hc⟩ := exists_mem_not_mem_list (S := Finset.univ) [a, b]
-    (by simp only [List.length_cons, List.length_nil, Finset.card_univ, Fintype.card_fin]; omega)
-  obtain ⟨d, -, hd⟩ := exists_mem_not_mem_list (S := Finset.univ) [a, b, c]
-    (by simp only [List.length_cons, List.length_nil, Finset.card_univ, Fintype.card_fin]; omega)
-  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hc hd
-  exact ⟨c, d, hc.1, hc.2, hd.1, hd.2.1, fun h => hd.2.2 h.symm⟩
-
 theorem HeartW.vab_ne_zero (h : HeartW φ F θ) (hF : 5 ≤ F.card) (hN : 7 ≤ N) {a b : Fin N}
     (hab : a ≠ b) : vab φ a b ≠ 0 := by
   obtain ⟨c, d, hca, hcb, hda, hdb, hcd⟩ := exists_two (by omega) a b
@@ -343,7 +337,7 @@ theorem thetaV_apply (i₀ : Fin N) (y : Fin N → ZMod 2) :
 theorem HeartW.thetaV_ev_add (h : HeartW φ F θ) (hF : 5 ≤ F.card) (hN : 7 ≤ N) (i₀ a b : Fin N) :
     thetaV φ i₀ (ev a + ev b) = vab φ a b := by
   by_cases hab : a = b
-  · rw [hab, add_self, map_zero, vab_self]
+  · rw [hab, inv_add_self_fin, map_zero, vab_self]
   rw [map_add, thetaV_apply, thetaV_apply]
   simp only [ev, Pi.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
     Finset.mem_univ, ite_true]

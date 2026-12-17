@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYCfg
 public import CFSG.Quasithin.EmptyFaithful.S146zYFULPlane
 public import CFSG.Quasithin.EmptyFaithful.S146zYFULTorus
 public import CFSG.Quasithin.Vol2.F134LieL3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -181,7 +183,7 @@ theorem facts134Five_psl3Even : ∀ n : ℕ,
   by_cases h4 : 4 ∣ n
   · intro A _ _ L P T hL hcfg
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hL
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     refine false_of_e25Config (K := K) ?_
       (e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))) hcfg

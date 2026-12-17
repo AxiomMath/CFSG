@@ -7,16 +7,13 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartOne.SLBN
 
 variable {Q : Type*} [CommGroup Q]
-
-theorem apply_apply_of_mul_self_eq_one {σ : MulAut Q} (h : σ * σ = 1) (y : Q) : σ (σ y) = y := by
-  have := congrArg (fun τ : MulAut Q => τ y) h
-  simpa using this
 
 theorem alt3 (a b c d : Q) : (a * b)⁻¹ * (b * c) * (c * d)⁻¹ = (a * d)⁻¹ := by
   apply Additive.ofMul.injective
@@ -44,9 +41,9 @@ theorem exists_prod_fixed_three (hQ : ∀ x : Q, x ^ 3 = 1) (σ₁ σ₂ σ₃ :
     simp only [MulAut.mul_apply, MulAut.one_apply] at this
     rw [hy₀, hy₁, hy₂, hy₃]
     exact this
-  have e1 : σ₁ y₀ = y₁ := by rw [hy₀]; exact apply_apply_of_mul_self_eq_one h₁ y₁
-  have e2 : σ₂ y₁ = y₂ := by rw [hy₁]; exact apply_apply_of_mul_self_eq_one h₂ y₂
-  have e3 : σ₃ y₂ = y₃ := by rw [hy₂]; exact apply_apply_of_mul_self_eq_one h₃ y₃
+  have e1 : σ₁ y₀ = y₁ := by rw [hy₀]; exact mulAut_apply_apply_of_mul_self h₁ y₁
+  have e2 : σ₂ y₁ = y₂ := by rw [hy₁]; exact mulAut_apply_apply_of_mul_self h₂ y₂
+  have e3 : σ₃ y₂ = y₃ := by rw [hy₂]; exact mulAut_apply_apply_of_mul_self h₃ y₃
   refine ⟨(y₀ * y₁)⁻¹, y₁ * y₂, (y₂ * y₃)⁻¹, ?_, ?_, ?_, ?_⟩
   · rw [map_inv, map_mul, e1, ← hy₀, mul_comm y₁ y₀]
   · rw [map_mul, ← hy₁, e2, mul_comm]
@@ -69,11 +66,11 @@ theorem exists_prod_fixed_five (hQ : ∀ x : Q, x ^ 3 = 1) (σ₁ σ₂ σ₃ σ
     simp only [MulAut.mul_apply, MulAut.one_apply] at this
     rw [hy₀, hy₁, hy₂, hy₃, hy₄, hy₅]
     exact this
-  have e1 : σ₁ y₀ = y₁ := by rw [hy₀]; exact apply_apply_of_mul_self_eq_one h₁ y₁
-  have e2 : σ₂ y₁ = y₂ := by rw [hy₁]; exact apply_apply_of_mul_self_eq_one h₂ y₂
-  have e3 : σ₃ y₂ = y₃ := by rw [hy₂]; exact apply_apply_of_mul_self_eq_one h₃ y₃
-  have e4 : σ₄ y₃ = y₄ := by rw [hy₃]; exact apply_apply_of_mul_self_eq_one h₄ y₄
-  have e5 : σ₅ y₄ = y₅ := by rw [hy₄]; exact apply_apply_of_mul_self_eq_one h₅ y₅
+  have e1 : σ₁ y₀ = y₁ := by rw [hy₀]; exact mulAut_apply_apply_of_mul_self h₁ y₁
+  have e2 : σ₂ y₁ = y₂ := by rw [hy₁]; exact mulAut_apply_apply_of_mul_self h₂ y₂
+  have e3 : σ₃ y₂ = y₃ := by rw [hy₂]; exact mulAut_apply_apply_of_mul_self h₃ y₃
+  have e4 : σ₄ y₃ = y₄ := by rw [hy₃]; exact mulAut_apply_apply_of_mul_self h₄ y₄
+  have e5 : σ₅ y₄ = y₅ := by rw [hy₄]; exact mulAut_apply_apply_of_mul_self h₅ y₅
   refine ⟨(y₀ * y₁)⁻¹, y₁ * y₂, (y₂ * y₃)⁻¹, y₃ * y₄, (y₄ * y₅)⁻¹, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [map_inv, map_mul, e1, ← hy₀, mul_comm y₁ y₀]
   · rw [map_mul, ← hy₁, e2, mul_comm]

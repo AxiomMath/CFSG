@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ATauA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.FrameFixed
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.M12ListB
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_adapted_frame (hK : LieModel K .PSU 3 3 1) {x₁ x₂ lam : K}
     Nat.finite_of_card_ne_zero (by rw [card_aut_of_psu33 hK]; norm_num)
   have hfac : (12096 : ℕ).factorization 2 = 6 := by
     have h12096 : (12096 : ℕ) = 2 ^ 6 * 189 := by norm_num
-    rw [h12096, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [h12096, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hfacM : (Nat.card (MulAut K)).factorization 2 = 6 := by
@@ -211,14 +212,14 @@ theorem AlphaData.m12 (hK : LieModel K .PSU 3 3 1) {x₁ x₂ lam rho : K} {α :
       tau_x₁ := ?_
       tau_x₂ := ?_ }
   · have h2 : α * MulAut.conj lam * α⁻¹ = MulAut.conj lam := by
-      rw [aut_mul_conj_mul_inv, hα.lam]
+      rw [mul_conj_mul_inv, hα.lam]
     calc MulAut.conj lam * α = (α * MulAut.conj lam * α⁻¹) * α := by
           conv_lhs => rw [← h2]
       _ = α * MulAut.conj lam := by group
-  · calc α * MulAut.conj x₁ * α⁻¹ = MulAut.conj (α x₁) := aut_mul_conj_mul_inv α x₁
+  · calc α * MulAut.conj x₁ * α⁻¹ = MulAut.conj (α x₁) := mul_conj_mul_inv α x₁
       _ = MulAut.conj x₁⁻¹ := by rw [hα.x₁]
       _ = (MulAut.conj x₁)⁻¹ := map_inv (MulAut.conj : K →* MulAut K) x₁
-  · calc α * MulAut.conj x₂ * α⁻¹ = MulAut.conj (α x₂) := aut_mul_conj_mul_inv α x₂
+  · calc α * MulAut.conj x₂ * α⁻¹ = MulAut.conj (α x₂) := mul_conj_mul_inv α x₂
       _ = MulAut.conj x₂⁻¹ := by rw [hα.x₂]
       _ = (MulAut.conj x₂)⁻¹ := map_inv (MulAut.conj : K →* MulAut K) x₂
 
@@ -317,7 +318,7 @@ theorem AlphaData.wreathGrp_inf_autFixed (hK : LieModel K .PSU 3 3 1) {x₁ x₂
       rw [hy]
       have hk' : α k = k := hk
       have hconj : α * f k * α⁻¹ = f k := by
-        rw [show α * f k * α⁻¹ = MulAut.conj (α k) from aut_mul_conj_mul_inv α k, hk']
+        rw [show α * f k * α⁻¹ = MulAut.conj (α k) from mul_conj_mul_inv α k, hk']
       calc α * f k = (α * f k * α⁻¹) * α := by group
         _ = f k * α := by rw [hconj]
     · rintro z ⟨⟨k, rfl⟩, hz⟩
@@ -328,7 +329,7 @@ theorem AlphaData.wreathGrp_inf_autFixed (hK : LieModel K .PSU 3 3 1) {x₁ x₂
         exact hz α (by simp)
       have hconj : MulAut.conj (α k) = MulAut.conj k := by
         have hz'' : α * MulAut.conj k = MulAut.conj k * α := hz'
-        rw [← aut_mul_conj_mul_inv α k, hz'']
+        rw [← mul_conj_mul_inv α k, hz'']
         group
       exact hinj hconj
   have hmapinj : Function.Injective (Subgroup.map f) := fun A B hAB => by

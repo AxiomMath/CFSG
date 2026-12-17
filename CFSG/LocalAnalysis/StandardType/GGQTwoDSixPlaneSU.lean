@@ -4,6 +4,8 @@ public import CFSG.ClassicalGroups.Orthogonal.SixPlane.Basic
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthCentr
 public import CFSG.LargeExtraspecial.OrthoF2SpRadical
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Mathlib.Algebra.CharP.Invertible
+public import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -47,24 +49,13 @@ theorem sixW_pow_self {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {a : ZMod 3} (ha : a 
     rw [h]
     linear_combination (ω * (ω - 1)) * hω
 
-omit [Finite K] [CharP K 2] in
-theorem sixW_ne_zero {w : K} (hw : w ^ 2 + w + 1 = 0) : w ≠ 0 := by
-  rintro rfl
-  simp at hw
-
-omit [Finite K] in
-theorem sixW_ne_one {w : K} (hw : w ^ 2 + w + 1 = 0) : w ≠ 1 := by
-  rintro rfl
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  exact one_ne_zero (by linear_combination hw - h2 : (1 : K) = 0)
-
 theorem sixW_mem_normOne {w : K} (hw : w ^ 2 + w + 1 = 0) :
-    Units.mk0 w (sixW_ne_zero hw) ∈ normOne (unitaryInvolution K 2 1) := by
+    Units.mk0 w (root_ne_zero hw) ∈ normOne (unitaryInvolution K 2 1) := by
   rw [mem_normOne, Units.val_mk0, unitaryInvolution_apply]
   linear_combination (w - 1) * hw
 
 @[expose] def sixZeta {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : normOne (unitaryInvolution K 2 1) :=
-  ⟨Units.mk0 ω (sixW_ne_zero hω), sixW_mem_normOne hω⟩
+  ⟨Units.mk0 ω (root_ne_zero hω), sixW_mem_normOne hω⟩
 
 theorem coe_sixZeta {ω : K} (hω : ω ^ 2 + ω + 1 = 0) :
     (((sixZeta hω : normOne (unitaryInvolution K 2 1)) : Kˣ) : K) = ω := rfl
@@ -105,8 +96,8 @@ theorem sixPlaneK_injective (hω : ω ^ 2 + ω + 1 = 0) (hc : ∀ i, c i = 1 ∨
     have h := congrFun hv i
     rw [sixPlaneK_apply, Pi.zero_apply] at h
     have hw := sixW_sq_add hω (hc i)
-    have hw0 := sixW_ne_zero hw
-    have hw1 := sixW_ne_one hw
+    have hw0 := root_ne_zero hw
+    have hw1 := CFSG.omega_ne_one hw
     generalize ω ^ (c i).val = w at h hw0 hw1
     generalize v (Sum.inl i) = x at h ⊢
     generalize v (Sum.inr i) = y at h ⊢

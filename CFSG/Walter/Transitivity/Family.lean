@@ -10,16 +10,6 @@ open CFSG
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_inf {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  (le_inf hH hK).trans Subgroup.inf_normalizer_le_normalizer_inf
-
-theorem le_normalizer_sup {A H K : Subgroup G} (hH : A ≤ Subgroup.normalizer (H : Set G))
-    (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) :=
-  (le_inf hH hK).trans (Subgroup.inf_normalizer_le_normalizer_sup H K)
-
 theorem section7HFamily_mono {X Y A Q : Subgroup G} {π : Set Nat.Primes} (hXY : X ≤ Y)
     (hQ : Q ∈ section7HFamily X A π) : Q ∈ section7HFamily Y A π :=
   ⟨hQ.1.trans hXY, hQ.2.1, hQ.2.2⟩

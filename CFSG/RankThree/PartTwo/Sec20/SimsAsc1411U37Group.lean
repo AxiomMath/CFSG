@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryFixed
 import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofSymForm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -215,10 +216,6 @@ theorem u37C₃GL_mem (h : UnitaryFieldData p f K) {z : K} (h7 : (7 : K) = 0) (h
   change ((u37C₃ z).map h.bar)ᵀ * u37C₃ z = 1
   rw [map_u37C₃ h.bar hbar, transpose_transpose, u37C₃_mul_self h7 hz]
 
-private theorem orderOf_eq_two_of_mul_self {G : Type*} [Group G] {g : G} (hg : g * g = 1)
-    (h1 : g ≠ 1) : orderOf g = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact hg) h1
-
 theorem exists_word1411_conj_unitaryInvT_seven (h : UnitaryFieldData 7 1 K) :
     ∃ x₁ x₂ x₃ : unitaryPSU h 3,
       orderOf (word1411 (MulAut.conj (unitaryProj h 3 (unitaryInvT h))) x₁ x₂ x₃) = 43 := by
@@ -237,17 +234,17 @@ theorem exists_word1411_conj_unitaryInvT_seven (h : UnitaryFieldData 7 1 K) :
   set c₃ : unitarySU 7 1 K 3 := ⟨u37C₃GL h7 hz, u37C₃GL_mem h h7 hz hbar⟩
   set w : unitarySU 7 1 K 3 := ⟨u37WGL h7 hz, u37WGL_mem h h7 hz hbar⟩
   have hc1 : orderOf c₁ = 2 := by
-    refine orderOf_eq_two_of_mul_self (Subtype.ext (Units.ext u37C₁_mul_self)) fun h1 => ?_
+    refine orderOf_eq_two' (Subtype.ext (Units.ext u37C₁_mul_self)) fun h1 => ?_
     have e := congrArg (fun g : unitarySU 7 1 K 3 =>
       ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0) h1
     simp [c₁, u37C₁GL, u37C₁] at e
   have hc2 : orderOf c₂ = 2 := by
-    refine orderOf_eq_two_of_mul_self (Subtype.ext (Units.ext u37C₂_mul_self)) fun h1 => ?_
+    refine orderOf_eq_two' (Subtype.ext (Units.ext u37C₂_mul_self)) fun h1 => ?_
     have e := congrArg (fun g : unitarySU 7 1 K 3 =>
       ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0) h1
     simp [c₂, u37C₂GL, u37C₂] at e
   have hc3 : orderOf c₃ = 2 := by
-    refine orderOf_eq_two_of_mul_self (Subtype.ext (Units.ext (u37C₃_mul_self h7 hz))) fun h1 => ?_
+    refine orderOf_eq_two' (Subtype.ext (Units.ext (u37C₃_mul_self h7 hz))) fun h1 => ?_
     have e := congrArg (fun g : unitarySU 7 1 K 3 =>
       ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0) h1
     have e' : (2 : K) = 1 := by simpa [c₃, u37C₃GL, u37C₃] using e
@@ -372,7 +369,7 @@ theorem exists_word1411_U3_7 (h : UnitaryFieldData 7 1 K) (α : MulAut (unitaryP
       rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hy.2]
     have hxS : C * y * C⁻¹ ∈ unitarySU 7 1 K 3 := by
       rw [unitarySU_eq_gramSU h 3]
-      exact conj_mem_gramSU_of_gram h hCC hyS
+      exact PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h hCC hyS
     set x : unitarySU 7 1 K 3 := ⟨C * y * C⁻¹, hxS⟩
     have hyσ : glAut σ y = y⁻¹ := by
       apply Units.ext

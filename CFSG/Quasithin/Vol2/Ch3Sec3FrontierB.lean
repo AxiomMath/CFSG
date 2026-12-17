@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3FrontierA
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -14,11 +16,11 @@ namespace Frontier331
 
 theorem stmt3_3_6_of_frontier :
     Stmt3_3_6 :=
-  stmt3_3_6_of a38Cat Vol2Native.a39ForSQTKCat_proved VolI.rankTwoA38Types_holds
+  stmt3_3_6_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved VolI.rankTwoA38Types_holds
 
 theorem stmt3_3_8_of_frontier
     (h8one : Stmt3_3_8One) : Stmt3_3_8 :=
-  stmt3_3_8_of a38Cat Vol2Native.a39ForSQTKCat_proved B5.asB51_holds h8one
+  stmt3_3_8_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved B5.asB51_holds h8one
 
 end Frontier331
 

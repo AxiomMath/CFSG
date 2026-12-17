@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ7.D4AB
 public import CFSG.RankThree.PartOne.SEITZ6.G2BrN
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -28,7 +29,7 @@ theorem posUnipotent_twisted (σ : K →+* K) :
   · refine iSup₂_le fun γ hγ => ?_
     obtain ⟨hγR, hγp⟩ := hγ
     obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγR
-    have hk' : k < 12 := by simpa [len_roots] using hk
+    have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
     have hkp := ht_pos_aux k hk' hγp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hkp
     refine le_iSup₂_of_le k ?_ le_rfl
@@ -109,26 +110,6 @@ theorem commute_Uhat_xH [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {u : adjoi
       rw [← xd_add, ← xd_add, add_comm]
   exact (Subgroup.mem_centralizer_iff.1 (hle hu) (xH c) (Set.mem_singleton _)).symm
 
-theorem twisted_bruhatExtras' (σ : K →+* K) : BruhatExtras (twistedDatum σ) (hHat σ) where
-  borel_inf_negUnipotent := by
-    rw [eq_bot_iff]
-    intro g hg
-    rw [Subgroup.mem_inf] at hg
-    have hB : borel (adjDatum (rootOperatorFamily d4) K) (torus (τ := d4) K) ⊓
-        negUnipotent (adjDatum (rootOperatorFamily d4) K) = ⊥ :=
-      eq_bot_iff.2 ((inf_le_inf
-        (sup_le (iSup_le fun i => (torus_le_diag i).trans (diag_le_tri htHom))
-          ((iSup₂_le fun γ hγ => rootGroup_le_unip htHom hγ.2).trans (unip_le_tri htHom)))
-        (iSup₂_le fun γ hγ => rootGroup_le_unip (-htHom) (by
-          rw [AddMonoidHom.neg_apply, htHom_apply]
-          exact neg_pos.2 hγ.2))).trans (tri_inf_unip_neg htHom).le)
-    have h : (g : adjointGroup d4 K) ∈
-        borel (adjDatum (rootOperatorFamily d4) K) (torus (τ := d4) K) ⊓
-          negUnipotent (adjDatum (rootOperatorFamily d4) K) :=
-      Subgroup.mem_inf.2 ⟨borel_twisted_le σ hg.1, negUnipotent_twisted_le σ hg.2⟩
-    rw [hB, Subgroup.mem_bot] at h
-    exact Subgroup.mem_bot.2 (Subtype.ext h)
-
 theorem inversionUnipotent_simple_le_tw (σ : K →+* K) :
     inversionUnipotent (twistedDatum σ)
       ((coxeterMatrix (twistedDatum σ).isFiniteType).toCoxeterSystem.simple (ng 1)) ≤
@@ -139,11 +120,11 @@ theorem inversionUnipotent_simple_le_tw (σ : K →+* K) :
     rw [twistedDatum_roots] at hγR
     exact hγR
   obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check .G2) hγR'
-  have hk' : k < 12 := by simpa [len_roots] using hk
+  have hk' : k < 12 := by simpa [RankTwo.g2CommRoot_length] using hk
   have e : weylAction (twistedDatum σ).isFiniteType
       ((coxeterMatrix (twistedDatum σ).isFiniteType).toCoxeterSystem.simple (ng 1)) (rt k) =
         reflect .G2 (ng 1) (rt k) :=
-    weylAction_simple_eq_reflect (isFiniteType_cartan .G2) (ng 1) (rt k)
+    Minuscule.weylAction_simple_apply (isFiniteType_cartan .G2) (ng 1) (rt k)
   rw [e] at hneg
   have := CFSG.RankThree.PartOne.SEITZ6.simple_inversion_check k hk' hpos hneg
   subst this
@@ -168,7 +149,7 @@ theorem xHg_mem [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) (d : K) (hd : σ d
   Subgroup.mem_subgroupOf.2 ((mem_XH hσ _).2 ⟨d, hd, rfl⟩)
 
 theorem xH_ne_one [CharP K 2] {d : K} (hd : d ≠ 0) : (xH d : adjointGroup d4 K) ≠ 1 := fun h =>
-  hd (xPar_injective (F := rootOperatorFamily d4) (K := K) (isRoot_d4 (by norm_num : 22 < 24))
+  hd (xPar_injective (F := rootOperatorFamily d4) (K := K) (SEITZ8.isRoot_d4 (by norm_num : 22 < 24))
     (h.trans (xd_zero 22).symm))
 
 theorem weyl_stab_h_tw (σ : K →+* K) (w : (coxeterMatrix (twistedDatum σ).isFiniteType).Group)
@@ -184,7 +165,7 @@ theorem bruhat_stab_h_tw [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {g : twis
         g = b * nHat σ (ng 1) * u := by
   have hct := twistedDatum_isCTGroupDatum σ hσ
   have hext := twistedDatum_steinbergExtras σ hσ
-  have hBU := twisted_bruhatExtras' σ
+  have hBU := TwistedD4.twistedDatum_bruhatExtras σ
   obtain ⟨w, hw⟩ := exists_mem_bruhatCell hct hext g
   obtain ⟨b, hb, u, hu, rfl⟩ := exists_eq_mul_nrep_mul hct hext hw
   have hpos : ∀ z ∈ Upt σ, ∀ z' : twistedGroup σ, (z' : adjointGroup d4 K) = z →
@@ -328,7 +309,7 @@ theorem normalizer_Upt_borel [CharP K 2] (hσ : ∀ c, σ (σ (σ c)) = c) {g : 
   rcases bruhat_stab_h_tw hσ one_ne_zero (map_one σ) h7 with h | ⟨b, hb, u, hu, rfl⟩
   · exact h
   · exfalso
-    have hBU := twisted_bruhatExtras' σ
+    have hBU := TwistedD4.twistedDatum_bruhatExtras σ
     have hr1 : IsRoot .G2 (rt 1) := isRoot_rt (by norm_num)
     have hyA : xA σ 1 ∈ twistedRootSubgroupD4 σ (rt 1) := (mem_XA hσ _).2 ⟨1, rfl⟩
     set y : twistedGroup σ := ⟨xA σ 1, twistedRootSubgroupD4_le_twistedGroup σ hr1 hyA⟩ with hy

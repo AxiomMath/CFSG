@@ -57,16 +57,16 @@ theorem conj_eq {N A B C D : Nat} (hN : permB 1782 11 N = true) (hA : permB 1782
       (compA 1782 (powArr 1782 (unpack 1782 11 A) a) (compA 1782 (powArr 1782 (unpack 1782 11 B) b)
         (powArr 1782 (unpack 1782 11 C) c))) =
       Nat.beq (pc3 N D (pinvS 1782 11 (mask 11) N)) (pc3 (pw A a) (pw B b) (pw C c)) := by
-  have hNi := permB_pinvS hw hN
-  have hDN := permB_pcomp hw hD hNi
+  have hNi := CFSG.KC.Wit3.permB_inv hw hN
+  have hDN := CFSG.KC.Wit3.permB_mul hw hD hNi
   have hb := permB_ppow hw hB b
   have hc := permB_ppow hw hC c
-  have hbc := permB_pcomp hw hb hc
+  have hbc := CFSG.KC.Wit3.permB_mul hw hb hc
   unfold conj1782
   rw [invCand_PP (pp_of_permB hw hN), comp_unpack' hw hD hNi, comp_unpack' hw hN hDN,
     pow_unpack' hw hA, pow_unpack' hw hB, pow_unpack' hw hC, comp_unpack' hw hb hc,
     comp_unpack' hw (permB_ppow hw hA a) hbc,
-    eqA_unpack' hw (permB_pcomp hw hN hDN) (permB_pcomp hw (permB_ppow hw hA a) hbc)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hN hDN) (CFSG.KC.Wit3.permB_mul hw (permB_ppow hw hA a) hbc)]
   rfl
 
 theorem conjOK_of {k i : Nat} (hk : k < 2) (hi : i < 3) (h : conjK k i = true) :

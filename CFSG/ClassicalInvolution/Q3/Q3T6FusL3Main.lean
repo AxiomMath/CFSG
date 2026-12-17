@@ -7,6 +7,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6FusMain
 public import CFSG.ClassicalInvolution.Q3.Q3T6FaFact
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreExact
 public import CFSG.ClassicalInvolution.AschTight.S19TF1
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -166,7 +169,7 @@ theorem exists_conj_of_mem_S3 {x : G} (hx : x ∈ S19B.sec19BPrime K S W L)
         _ = (s : G) * u := by group
     rw [hsg] at hsx hsne hus ⊢
     exact hF.exists_conj_eq_of_comm_u3 hx hsx hsne huU.1
-      (S19T.orderOf_eq_four huu hI.ne_one hI.sq) hus
+      (late_orderOf_four huu hI.ne_one hI.sq) hus
   have hux : u * x = x * u := Subgroup.mem_centralizer_iff.mp hxW u huU.2
   have htx : t * x = x * t := Subgroup.mem_centralizer_iff.mp hxW t htW
   have hut : u * t = t * u := hcomm u huU.2 t htW
@@ -288,7 +291,7 @@ theorem residual_of_FL3_aux (hd : Sec19DataT3 K z S W L t V)
     calc g * z * g⁻¹ * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [hI.sq]; group
   have hs2' : IsPGroup 2 (Subgroup.zpowers (s : G)) :=
-    (S19T.isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hs2]⟩
+    (isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hs2]⟩
   obtain ⟨S', hd', hx', c, hc, hcs⟩ := exists_sylow_conj3 hd hx s.2
     (Subgroup.mem_centralizer_singleton_iff.mpr hsz) hs2'
   have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc.2
@@ -313,7 +316,7 @@ theorem residual_of_FL3_aux (hd : Sec19DataT3 K z S W L t V)
   have hsecs : secAct (conjGen (secL K (Subgroup.centralizer ({x} : Set G)))) s =
       MulAut.conj (secAct (conjGen (secL K (Subgroup.centralizer ({x} : Set G)))) c'⁻¹ e) := by
     have e1 : s = c'⁻¹ * (c' * s * c'⁻¹) * c' := by group
-    rw [e1, map_mul, map_mul, he, ← S19T.mul_conj_mul_inv, map_inv, inv_inv]
+    rw [e1, map_mul, map_mul, he, ← mul_conj_mul_inv, map_inv, inv_inv]
   obtain ⟨y, hy⟩ := QuotientGroup.mk_surjective
     (secAct (conjGen (secL K (Subgroup.centralizer ({x} : Set G)))) c'⁻¹ e)
   rw [← hy] at hsecs

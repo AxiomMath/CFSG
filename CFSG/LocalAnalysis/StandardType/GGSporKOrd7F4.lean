@@ -10,24 +10,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.Blueprint CFSG.Open
 
-private theorem lr2of4_conj_injective {S : Type} [Group S]
-    (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b hab
-  have h1 : MulAut.conj (b⁻¹ * a) = 1 := by
-    rw [map_mul, map_inv, hab, inv_mul_cancel]
-  have h2 : b⁻¹ * a ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have h3 := congrArg (fun f : MulAut S => f w) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-    have h4 : (b⁻¹ * a) * w = w * (b⁻¹ * a) := by
-      have h5 := congrArg (fun t => t * (b⁻¹ * a)) h3
-      simpa [mul_assoc] using h5
-    exact h4.symm
-  rw [hZ, Subgroup.mem_bot] at h2
-  exact (inv_mul_eq_one.mp h2).symm
-
 private theorem lr2of4_factorization_eq_of_center_bot
     {S : Type} [Group S] [Finite S] {n : ℕ} (hZ : Subgroup.center S = ⊥)
     (Θ : MulAut S →* Multiplicative (ZMod n))
@@ -36,7 +18,7 @@ private theorem lr2of4_factorization_eq_of_center_bot
     (h7n : ¬ 7 ∣ n) :
     (Nat.card (MulAut S)).factorization 7 = (Nat.card S).factorization 7 := by
   have : Nonempty S := ⟨1⟩
-  have hinj := lr2of4_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hn : n ≠ 0 := by
     rintro rfl
     exact h7n (dvd_zero 7)
@@ -61,7 +43,7 @@ private theorem lr2opf4_card_mulAut_dvd_of_center_bot
     (hker : Θ.ker = (MulAut.conj : S →* MulAut S).range) :
     Nat.card (MulAut S) ∣ n * Nat.card S := by
   have : Nonempty S := ⟨1⟩
-  have hinj := lr2of4_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hker_card : Nat.card Θ.ker = Nat.card S := by
     rw [hker]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

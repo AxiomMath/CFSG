@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSylow
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossDefs
 public import CFSG.LocalAnalysis.UniquenessCase.UCKQSTools
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 

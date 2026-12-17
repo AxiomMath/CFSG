@@ -62,7 +62,7 @@ theorem three_le_pRank_centralizer_of_mem {L E : Subgroup X} (h4 : ¬ 3 ^ 4 ∣ 
     rw [Set.mem_singleton_iff] at hy
     subst hy
     exact (hFab.1.is_comm.comm (⟨z, hz⟩ : F) ⟨y, hxF⟩ |> congrArg Subtype.val).symm
-  exact le_pRank_of_isElemAbelian_card Nat.prime_three hFle hFab (by rw [hFcard])
+  exact RankFourTheoremC.le_pRank_of_isElemAbelian Nat.prime_three hFle hFab (by rw [hFcard])
 
 theorem three_le_pRank_centralizer_of_sylow {L : Subgroup X} (h4 : ¬ 3 ^ 4 ∣ Nat.card L)
     (hall : ∀ g : X, g ^ 3 = 1 → g ∈ L) (hr : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)) {x : X}

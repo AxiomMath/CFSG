@@ -10,13 +10,6 @@ open CFSG.GH74.KGroups Subgroup
 
 variable {K G : Type*} [Group K] [Group G]
 
-theorem conj_mem_P_of_mem_A (M : AutModel K G) {k : G} (hk : k ∈ M.A) {x : G} (hx : x ∈ M.P) :
-    k * x * k⁻¹ ∈ M.P := by
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : MulAut K, (M.Φ ψ : G) = k := ⟨M.Φ.symm ⟨k, hk⟩, by simp⟩
-  obtain ⟨l, rfl⟩ : ∃ l, modelEmb M l = x := ⟨M.e.symm ⟨x, hx⟩, modelEmb_symm M x hx⟩
-  rw [← hψ, modelEmb_apply, ← M.spec ψ l]
-  exact (M.e (ψ l)).2
-
 @[expose] def subgroupConj (H : Subgroup G) (k : G) (h : ∀ x ∈ H, k * x * k⁻¹ ∈ H)
     (h' : ∀ x ∈ H, k⁻¹ * x * k ∈ H) : H ≃* H where
   toFun x := ⟨k * x * k⁻¹, h x x.2⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item166CtrLB
 public import CFSG.RankThree.PartTwo.Sec16.Item166ThetaCompY
+import CFSG.Shared.RankThree.PartTwo.Sec16.Item166CtrLB
 
 public section
 
@@ -50,53 +51,9 @@ private theorem isTripleCover_lB_closure (h : Sec17Std G A c L Y₀)
     (Ctr166.isHyperplane_closure_cd h hJ hdA hd1 hdc)
     (Ctr166.isLBConfig_closure_cd_of_threeCentral h hJ hdc)
 
-private theorem theta_lB_eq_pCore_two (h : Sec17Std G A c L Y₀)
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃*
-      CFSG.Blueprint.NativeSporadic.J2))
-    {d : G} (hdA : d ∈ A) (hd1 : d ≠ 1) (hdc : IsThreeCentralIn L d) :
-    aschbacherSolvableCore 3 ↥(lB A (Subgroup.closure {c, d})) =
-      CFSG.pCore 2 ↥(lB A (Subgroup.closure {c, d})) := by
-  set J := lB A (Subgroup.closure {c, d}) with hJdef
-  have : Group.IsPerfect ↥J := by
-    rw [hJdef]
-    exact isPerfect_lB h hJ hdA hd1 hdc
-  have htc := isTripleCover_lB_closure h hJ hdA hd1 hdc
-  rw [← hJdef] at htc
-  obtain ⟨-, -, hθ3, -, -, -, hθO⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
-  set Q := CFSG.pCore 2 ↥J with hQ
-  have : Q.Normal := CFSG.pCore_normal
-  have hO2θ : Q ≤ aschbacherSolvableCore 3 ↥J :=
-    hθO 2 Nat.prime_two (by norm_num)
-  have hθn : (aschbacherSolvableCore 3 ↥J).Normal :=
-    aschbacherSolvableCore_normal 3 ↥J
-  let f := QuotientGroup.mk' Q
-  have hf : Function.Surjective f := QuotientGroup.mk'_surjective Q
-  have hZn : ((aschbacherSolvableCore 3 ↥J).map f).Normal := hθn.map f hf
-  have hZ3 : ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 ↥J).map f) := fun h3 =>
-    hθ3 (h3.trans (Subgroup.card_map_dvd _ f))
-  have hZbot : (aschbacherSolvableCore 3 ↥J).map f = ⊥ :=
-    ThetaCompY.eq_bot_of_normal_of_not_three_dvd (T := ↥J ⧸ Q)
-      (N := (aschbacherSolvableCore 3 ↥J).map f) htc hZ3
-  have hθle : aschbacherSolvableCore 3 ↥J ≤ Q := by
-    rw [← QuotientGroup.ker_mk' Q]
-    exact (Subgroup.map_eq_bot_iff (f := f) _).mp hZbot
-  exact le_antisymm hθle hO2θ
-
 private noncomputable def quotHom {J X : Subgroup G} (hJX : J ≤ X) :
     ↥J →* (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
   (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)).comp (Subgroup.inclusion hJX)
-
-omit [Finite G] in
-private theorem subgroupOf_sup_theta_eq_top {J X : Subgroup G} (hJX : J ≤ X)
-    (hX : X = J ⊔ inSubgroup (aschbacherSolvableCore 3) X) :
-    J.subgroupOf X ⊔ aschbacherSolvableCore 3 ↥X = ⊤ := by
-  refine Subgroup.map_injective (f := X.subtype) X.subtype_injective ?_
-  have h1 : (J.subgroupOf X).map X.subtype ⊔
-      (aschbacherSolvableCore 3 ↥X).map X.subtype = X := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hJX]
-    exact hX.symm
-  rw [Subgroup.map_sup, h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 omit [Finite G] in
 private theorem quotHom_surjective {J X : Subgroup G} (hJX : J ≤ X)
@@ -105,7 +62,7 @@ private theorem quotHom_surjective {J X : Subgroup G} (hJX : J ≤ X)
   intro q
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥X) q
   have hx : x ∈ J.subgroupOf X ⊔ aschbacherSolvableCore 3 ↥X := by
-    rw [subgroupOf_sup_theta_eq_top hJX hX]
+    rw [Sec17.n172g1_sup_eq_top hJX hX]
     exact Subgroup.mem_top x
   obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_right.mp hx
   refine ⟨⟨(y : G), Subgroup.mem_subgroupOf.mp hy⟩, ?_⟩
@@ -131,7 +88,7 @@ private theorem quotHom_ker (h : Sec17Std G A c L Y₀)
   have hinf := inf_theta_eq_of_eq_sup hJX hXL
   have hθ : aschbacherSolvableCore 3 ↥J = CFSG.pCore 2 ↥J := by
     rw [hJdef]
-    exact theta_lB_eq_pCore_two h hJ hdA hd1 hdc
+    exact Kd166.theta_lB_eq_pCore_two' h hJ hdA hd1 hdc
   ext j
   rw [MonoidHom.mem_ker]
   constructor

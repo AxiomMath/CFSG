@@ -1,6 +1,15 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3Ut
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -38,10 +47,6 @@ theorem odd_eq_of_two_pow_mul_eq {m m' : ℕ} (hm : Odd m) (hm' : Odd m') :
       rw [← mul_assoc, ← mul_assoc, ← pow_succ', ← pow_succ']
       exact h
 
-theorem odd_four_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (4 ^ n - 1) := by
-  have he : Even (4 ^ n) := (by decide : Even 4).pow_of_ne_zero (by omega)
-  exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num)) he odd_one
-
 theorem four_pow_sub_one_ne (n : ℕ) {N : ℕ}
     (hN : N = 21 ∨ N = 45 ∨ N = 135 ∨ N = 189 ∨ N = 315 ∨ N = 9765 ∨ N = 239085) :
     4 ^ n - 1 ≠ N := by
@@ -60,41 +65,6 @@ theorem eq_two_of_four_pow_sub_one {n : ℕ} (h : 4 ^ n - 1 = 15) : n = 2 := by
   interval_cases n <;> simp_all
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_of_isExt {X : Type} [Group X] {PV PY : ∀ (V : Type) [Group V], Prop}
-    (h : IsExt X PV PY) :
-    ∃ (V : Subgroup X) (_ : V.Normal), PV ↥V ∧ PY (X ⧸ V) ∧
-      Nat.card X = Nat.card V * Nat.card (X ⧸ V) := by
-  obtain ⟨V, hV, hPV, hPY⟩ := h
-  exact ⟨V, hV, hPV, hPY, by rw [Subgroup.card_eq_card_quotient_mul_card_subgroup V, mul_comm]⟩
-
-omit [Finite G] in
-theorem card_of_isE2 {V : Type} [Group V] {k : ℕ} (h : IsE2 k V) : Nat.card V = 2 ^ k := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-omit [Finite G] in
-theorem card_of_isSpecial2Group {V : Type} [Group V] {a b : ℕ} (h : IsSpecial2Group a b V) :
-    Nat.card V = 2 ^ (a + b) := by
-  obtain ⟨hc, -, hq⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center V), card_of_isE2 hq, hc,
-    pow_add, mul_comm]
-
-omit [Finite G] in
-theorem card_of_isZ4Cubed {V : Type} [Group V] (h : IsZ4Cubed V) : Nat.card V = 2 ^ 6 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-omit [Finite G] in
-theorem card_of_isHat_alt6 {Y : Type} [Group Y] (h : IsHat Y ↥(alternatingGroup (Fin 6))) :
-    Nat.card Y = 1080 := by
-  obtain ⟨-, hc, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y), hc,
-    Nat.card_congr e.toEquiv, card_of_alt' (by norm_num) (MulEquiv.refl _)]
-  decide
 
 omit [Finite G] in
 theorem card_eq_two_pow_mul_card_imageModCenter {K X : Subgroup G} (hXK : X ≤ K)
@@ -141,7 +111,7 @@ theorem c31_cases_of_psl_two {H R M L V K : Subgroup G} {n : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcardL : ∃ a : ℕ, Nat.card L = 2 ^ a * (4 ^ n - 1) := by
     have hq : Nat.card (ModO2 L) = 2 ^ n * (4 ^ n - 1) :=
-      F420.card_of_statedPSL_two_two (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+      F420.card_of_statedPSL_two_two (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
         (by decide) hL)
     obtain ⟨t, ht⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (G := ↥L) (p := 2))
     refine ⟨n + t, ?_⟩
@@ -175,7 +145,7 @@ theorem c31_cases_of_psl_two {H R M L V K : Subgroup G} {n : ℕ}
       (∀ (Y : Type) [Group Y], PY Y → Nat.card Y = 2 ^ c * m) →
       Nat.card X = 2 ^ (k + c) * m := by
     intro X _ PV PY k c m hX hPV hPY
-    obtain ⟨N, _, hN, hQ, hcard⟩ := card_of_isExt hX
+    obtain ⟨N, _, hN, hQ, hcard⟩ := NF314ptA312.isExt_card_eq hX
     rw [hcard, hPV _ hN, hPY _ hQ, pow_add]
     ring
   have himg : ∀ (k c m : ℕ) {PV PY : ∀ (V : Type) [Group V], Prop},
@@ -186,20 +156,20 @@ theorem c31_cases_of_psl_two {H R M L V K : Subgroup G} {n : ℕ}
     intro k c m PV PY hX hPV hPY
     rw [hu, hext k c m hX hPV hPY, ← mul_assoc, ← pow_add]
   have h168 : ∀ (Y : Type) [Group Y], IsPSL 3 2 1 Y → Nat.card Y = 2 ^ 3 * 21 :=
-    fun Y _ hY => (card_of_l32 hY).trans (by norm_num)
+    fun Y _ hY => (StatedAPI.card_of_statedClassicalModel_psl_three_two hY).trans (by norm_num)
   have h20160 : ∀ (Y : Type) [Group Y], IsPSL 4 2 1 Y → Nat.card Y = 2 ^ 6 * 315 :=
-    fun Y _ hY => (F420.card_of_l42 hY).trans (by norm_num)
+    fun Y _ hY => (StatedAPI.card_of_statedClassicalModel_psl_four_two hY).trans (by norm_num)
   have h360 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 2 ^ 3 * 45 :=
-    fun Y _ ⟨e⟩ => by rw [card_of_alt' (by norm_num) e]; decide
+    fun Y _ ⟨e⟩ => by rw [card_of_alt (by norm_num) e]; decide
   have h2520 : ∀ (Y : Type) [Group Y], IsAlt 7 Y → Nat.card Y = 2 ^ 3 * 315 :=
-    fun Y _ ⟨e⟩ => by rw [card_of_alt' (by norm_num) e]; decide
+    fun Y _ ⟨e⟩ => by rw [card_of_alt (by norm_num) e]; decide
   have h1080 : ∀ (Y : Type) [Group Y], IsHat Y ↥(alternatingGroup (Fin 6)) →
       Nat.card Y = 2 ^ 3 * 135 :=
-    fun Y _ hY => (card_of_isHat_alt6 hY).trans (by norm_num)
+    fun Y _ hY => (card_hat_six hY).trans (by norm_num)
   have h60 : ∀ (Y : Type) [Group Y], IsPSL 2 2 2 Y → Nat.card Y = 2 ^ 2 * 15 :=
     fun Y _ hY => (F420.card_of_statedPSL_two_two hY).trans (by norm_num)
   have hE : ∀ k : ℕ, ∀ (N : Type) [Group N], IsE2 k N → Nat.card N = 2 ^ k :=
-    fun k N _ hN => card_of_isE2 hN
+    fun k N _ hN => L4314Row.card_isE2 hN
   rcases hcase with c1 | c2 | c3 | c4 | c5 | c6 | c7 | c8 | c9 | c10
   · exact Or.inl c1
   ·
@@ -239,14 +209,14 @@ theorem c31_cases_of_psl_two {H R M L V K : Subgroup G} {n : ℕ}
         (fun Y _ ⟨e⟩ => (Nat.card_congr e.toEquiv).trans
           (CFSG.Sporadic.Mathieu.card_M24.trans (by norm_num))))
         (by norm_num)
-    · exact hne _ 21 (hext (3 + 12) 3 21 h6 (fun N _ hN => card_of_isSpecial2Group hN) h168)
+    · exact hne _ 21 (hext (3 + 12) 3 21 h6 (fun N _ hN => C489.card_of_isSpecial2Group hN) h168)
         (by norm_num)
     · exact hne _ 9765 (hext 10 10 9765 h6 (hE 10)
-        (fun Y _ hY => (F420.card_of_l52 hY).trans (by norm_num))) (by norm_num)
+        (fun Y _ hY => (StatedAPI.card_of_statedClassicalModel_psl_five_two hY).trans (by norm_num))) (by norm_num)
   ·
     exfalso
     obtain ⟨-, h7 | h7⟩ := c7
-    · exact hne _ 21 (himg 6 3 21 h7 (fun N _ hN => card_of_isZ4Cubed hN) h168) (by norm_num)
+    · exact hne _ 21 (himg 6 3 21 h7 (fun N _ hN => L4314Row.card_isZ4Cubed hN) h168) (by norm_num)
     · exact hne _ 45 (himg 4 3 45 h7 (hE 4) h360) (by norm_num)
   ·
     exfalso
@@ -254,17 +224,17 @@ theorem c31_cases_of_psl_two {H R M L V K : Subgroup G} {n : ℕ}
   ·
     exfalso
     obtain ⟨-, h9 | h9⟩ := c9
-    · exact hne _ 21 (himg (3 + 8) 3 21 h9 (fun N _ hN => card_of_isSpecial2Group hN) h168)
+    · exact hne _ 21 (himg (3 + 8) 3 21 h9 (fun N _ hN => C489.card_of_isSpecial2Group hN) h168)
         (by norm_num)
     · exact hne _ 189 (himg 6 5 189 h9 (hE 6)
-        (fun Y _ hY => (F420.card_of_u33 hY).trans (by norm_num))) (by norm_num)
+        (fun Y _ hY => (StatedAPI.card_of_statedClassicalModel_psu_three_three hY).trans (by norm_num))) (by norm_num)
   ·
     exfalso
     obtain ⟨-, -, hVA, -, hV16, -, -, -, α, hα, hker, -⟩ := c10
     refine hne (4 + 3) 21 ?_ (by norm_num)
     have e1 := Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv,
-      card_statedSL_three_two, hker,
+      StatedAPI.card_statedSL_three_zmod_two, hker,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVA).toEquiv, hV16] at e1
     rw [e1]
     norm_num
@@ -281,7 +251,7 @@ theorem commutator_eq_bot_of_isComponentOf {K H P : Subgroup G} (hK : IsComponen
     have hKP : K ≤ Subgroup.normalizer ((P ⊓ K : Subgroup G) : Set G) := fun k hk =>
       mem_normalizer_inf (hHP (hK.1 hk)) (Subgroup.le_normalizer hk)
     have : ((P ⊓ K).subgroupOf K).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hKP
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK.2.2
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK.2.2
         ((P ⊓ K).subgroupOf K) with hc | htop
     · rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
       intro k hk
@@ -389,11 +359,11 @@ theorem lemma436Comp_of (hR : L2RankOneSylowFact)
     have hxR : x ∈ Subgroup.normalizer (R : Set G) := by
       rw [hR43]
       exact mem_normalizer_inf hxS (sk.base.le_normalizer_Rp hxT)
-    exact mem_normalizer_inf hxR (A4.mem_normalizer_centralizer (hTL hxT))
+    exact mem_normalizer_inf hxR (RankThree.GF2n.mem_normalizer_centralizer (hTL hxT))
   have hX : L ⊔ (T ⊓ H ⊔ Subgroup.zpowers t) ≤ Subgroup.normalizer (R₀ : Set G) := by
     refine _root_.sup_le (fun l hl => ?_) (_root_.sup_le (fun s hs => ?_) ?_)
     · exact mem_normalizer_inf (le_normalizer_pCoreOf 2 I (sk.base.L_le_I hl))
-        (A4.mem_normalizer_centralizer (Subgroup.le_normalizer hl))
+        (RankThree.GF2n.mem_normalizer_centralizer (Subgroup.le_normalizer hl))
     · exact hNR s hs.1 (Subgroup.le_normalizer hs)
     · exact Subgroup.zpowers_le.mpr (hNR t sk.t_mem sk.t_normalizer)
   have hNM : Subgroup.normalizer (R₀ : Set G) ≤ M :=
@@ -413,16 +383,16 @@ theorem lemma436Comp_of (hR : L2RankOneSylowFact)
       (sk.base.hyp.sylow.1.to_le inf_le_left).to_le (hVZ.trans (A4.omegaOneCenterOf_le _))
     have hLV : L ≤ Subgroup.normalizer (V : Set G) := by
       intro l hl
-      apply mem_normalizer_of_map_conj_le
-      rw [hV, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+      apply mem_normalizer_of_map_le
+      rw [hV, Subgroup.map_commutator, map_conj_eq_self
         (normalizer_le_normalizer_omegaOneCenterOf Rp
           ((le_sup_left.trans (sk.base.hyp421.sup_le_normalizer_Rp sk.base.hyp.normal)) hl)),
-        map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hl)]
+        map_conj_eq_self (Subgroup.le_normalizer hl)]
     have hO2L : pCoreOf 2 L ≤ Rp :=
       le_inf (sk.base.hyp421.pCoreOf_L_le_T sk.base.hyp.normal)
         (pCoreOf_le_centralizerSection sk.base.hyp.L_le)
     refine le_inf (le_pCoreOf_of_le_normalizer 2 hVL hLV hV2) ?_
-    exact (hVZ.trans ((A4.omegaOneCenterOf_le_centerOf _).trans
+    exact (hVZ.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans
       (A4.centerOf_le_centralizer _))).trans (Subgroup.centralizer_le hO2L)
   have hC28 := sk.base.hyp4_2_3N.lemma_4_2_4N h36 h37 h38 h39 sk.base.inH sk.base.not_le_M
   have hcases := c31_cases_of_psl_two hn hLie hC31

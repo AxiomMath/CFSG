@@ -18,7 +18,7 @@ theorem l34Lemma43FusionStepI_of_bad (hBad : L34Lemma43BadFusionStepI) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU3, hL34, -, hS, haS, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have ha2 : orderOf a = 2 := hU3.1
   have haK : a ∈ coreActionKernel J := GrS4.mem_coreActionKernel_of_le_centralizer hJa
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
@@ -68,7 +68,7 @@ theorem l34Lemma43FusionStepI_of_bad (hBad : L34Lemma43BadFusionStepI) :
       fun s hs hss hsc => hiso s (mem_inf.mp hs).1 hss hsc
     refine hBad G a x J S A hset hcent hrun h3 W hW hWodd hWB hNJ hincl hSyl
       (k * c) (hES hb'E) hb'K (fun hZ => ?_) ?_
-    · have haJ : a ∈ J := hEJ hZ (mem_inf.mpr ⟨haE, mem_sup_right haK⟩)
+    · have haJ : a ∈ J := hEJ hZ (mem_inf.mpr ⟨haE, Subgroup.mem_sup_right haK⟩)
       have hZJ : zStarIn J = J ⊓ coreActionKernel J := GSThmB.map_fusionZStar_eq J
       have haZ : a ∈ zStarIn J := by
         rw [hZJ]

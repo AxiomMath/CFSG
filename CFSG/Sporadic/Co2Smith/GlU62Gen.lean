@@ -52,7 +52,7 @@ theorem u62L1_gen {w : List ℕ}
   · right
     have hi21 : i < 21 := by omega
     refine ⟨_, (u62L1Ids_lt i hi21).1, _, (u62L1Ids_lt i hi21).2,
-      eq_of_val_rows (glE_val (u62L1Words_lt _ ?_)) (xRootK_val _ _) (u62L1_spec.2.2.2.2 i hi21)⟩
+      eq_of_rows (glE_val (u62L1Words_lt _ ?_)) (xRootK_val _ _) (u62L1_spec.2.2.2.2 i hi21)⟩
     rw [List.getD_eq_getElem _ _ hi]
     exact List.getElem_mem _
 

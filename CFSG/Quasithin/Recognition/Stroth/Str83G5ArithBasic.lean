@@ -6,6 +6,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Zify
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -32,14 +33,6 @@ theorem two_pow_natCast (s : ℕ) :
     (2 : ZMod (2 ^ n - 1)) ^ s = ((2 ^ s : ℕ) : ZMod (2 ^ n - 1)) := by
   push_cast
   rfl
-
-theorem two_pow_lt_of_lt {k : ℕ} (hn : 2 ≤ n) (hk : k < n) : 2 ^ k < 2 ^ n - 1 := by
-  have h1 : 2 ^ k ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have h2 : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
-  have h3 : 2 ≤ 2 ^ (n - 1) := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
 
 theorem two_pow_eq_one_iff (hn : 2 ≤ n) (s : ℕ) : (2 : ZMod (2 ^ n - 1)) ^ s = 1 ↔ n ∣ s := by
   have h4 : 4 ≤ 2 ^ n := by

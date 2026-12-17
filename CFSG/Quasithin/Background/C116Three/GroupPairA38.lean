@@ -35,7 +35,7 @@ theorem groupPair_conj_dichotomy {Q : Type} [Group Q] [Finite Q] {K : Subgroup Q
   have htb : K.map (MulAut.conj tb).toMonoidHom = K.map (MulAut.conj t₀).toMonoidHom :=
     (CFSG.Quasithin.SBc13.eq_or_eq_of_mem_cComp_of_le_sup hK (hcj t₀) (hcj tb)
       ((hsub tb).trans hconj.le)).resolve_left
-      (fun h => htbN (CFSG.Quasithin.A38.map_conj_eq_iff.mp h))
+      (fun h => htbN (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h))
   refine ⟨htb, fun c => ?_⟩
   rcases hpair c with h | h
   · exact Or.inl h
@@ -104,6 +104,6 @@ theorem groupPair (h38 : A38ForSQTK) {H T L : Subgroup G} (_hH : CharTwo H) (hT 
   have h3 := Subgroup.commutator_mem_commutator h1 h2
   rw [hcomm, Subgroup.mem_bot, ← map_commutatorElement, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at h3
-  exact (CFSG.mem_openPCoreOf_iff _).mpr h3
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr h3
 
 end CFSG.Quasithin.C116Three

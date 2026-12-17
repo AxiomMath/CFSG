@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.NonzeroInvariantSubgroupContainsQ
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 import all CFSG.LocalAnalysis.RankThreeUC.Section5.Context
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,60 +15,6 @@ open CFSG.LocalAnalysis.RankThreeUC.Section5
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem relIndex_eq_of_supplement {D H M : Subgroup G} (hDM : D ≤ M)
-    (hsupp : ∀ x ∈ M, ∃ d ∈ D, ∃ c ∈ H, x = d * c) : H.relIndex D = H.relIndex M := by
-  rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.index, Subgroup.index]
-  refine Nat.card_congr (Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE H hDM)
-    ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE H hDM).injective, fun y => ?_⟩)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  obtain ⟨d, hd, c, hc, hx⟩ := hsupp x x.2
-  refine ⟨QuotientGroup.mk ⟨d, hd⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq]
-  rw [Subgroup.mem_subgroupOf]
-  have : ((Subgroup.inclusion hDM ⟨d, hd⟩)⁻¹ * x : M) = (c : G) := by
-    simp [hx]
-  rw [this]
-  exact hc
-
-omit [Finite G] in
-private theorem card_mul_card_inf_of_supplement {D H M : Subgroup G} (hDM : D ≤ M) (hHM : H ≤ M)
-    (hsupp : ∀ x ∈ M, ∃ d ∈ D, ∃ c ∈ H, x = d * c) :
-    Nat.card M * Nat.card (D ⊓ H : Subgroup G) = Nat.card D * Nat.card H := by
-  have h1 := Subgroup.relIndex_mul_card (H := H) (K := M)
-  have h2 := Subgroup.relIndex_mul_card (H := H) (K := D)
-  rw [inf_eq_left.mpr hHM, ← relIndex_eq_of_supplement hDM hsupp] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-private theorem sup_supp {B T : Subgroup G} (h : (T : Set G) * (B : Set G) = (B : Set G) * (T : Set G)) :
-    ∀ x ∈ B ⊔ T, ∃ d ∈ B, ∃ c ∈ T, x = d * c := by
-  let K : Subgroup G :=
-    { carrier := (B : Set G) * (T : Set G)
-      one_mem' := ⟨1, B.one_mem, 1, T.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨b, hb, t, ht, rfl⟩ ⟨b', hb', t', ht', rfl⟩
-        have : t * b' ∈ (T : Set G) * (B : Set G) := ⟨t, ht, b', hb', rfl⟩
-        rw [h] at this
-        obtain ⟨b'', hb'', t'', ht'', he⟩ := this
-        refine ⟨b * b'', B.mul_mem hb hb'', t'' * t', T.mul_mem ht'' ht', ?_⟩
-        calc b * b'' * (t'' * t') = b * (b'' * t'') * t' := by simp [mul_assoc]
-          _ = b * (t * b') * t' := by rw [show b'' * t'' = t * b' from he]
-          _ = _ := by simp [mul_assoc]
-      inv_mem' := by
-        rintro _ ⟨b, hb, t, ht, rfl⟩
-        have : t⁻¹ * b⁻¹ ∈ (T : Set G) * (B : Set G) := ⟨t⁻¹, T.inv_mem ht, b⁻¹, B.inv_mem hb, rfl⟩
-        rw [h] at this
-        obtain ⟨b'', hb'', t'', ht'', he⟩ := this
-        exact ⟨b'', hb'', t'', ht'', by rw [mul_inv_rev]; exact he⟩ }
-  have : B ⊔ T ≤ K := sup_le (fun b hb => ⟨b, hb, 1, T.one_mem, by simp⟩)
-    (fun t ht => ⟨1, B.one_mem, t, ht, by simp⟩)
-  intro x hx
-  obtain ⟨b, hb, t, ht, he⟩ := this hx
-  exact ⟨b, hb, t, ht, he.symm⟩
 
 private theorem complement {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
     [IsMulCommutative E] (hE : ∀ x : E, x ^ p = 1) (H : Subgroup (MulAut E))
@@ -237,7 +185,7 @@ theorem irreducible_generated {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   set M := B ⊔ T with hM
   have hXM : twoCoreCommutator T B ≤ M :=
     (SstarQuotientFaithful.Xs_le_pCoreOf T B le_sup_left).trans (Subgroup.map_subtype_le _)
-  have hcardM := card_mul_card_inf_of_supplement (D := B) (H := T) (M := M) le_sup_left le_sup_right
+  have hcardM := InvariantPrimeComplement.card_mul_card_inf_of_supplement (D := B) (H := T) (M := M) le_sup_left le_sup_right
     (sup_supp hS.prod_comm)
   obtain ⟨n, hn⟩ := hS.twoGroup.exists_card_eq
   have hpM : ¬ p ∣ Nat.card M := by

@@ -29,21 +29,11 @@ private theorem conjAction_coe {L A : Subgroup G} (hAL : A ≤ normalizer (L : S
     ((conjAction hAL a l : ↥L) : G) = (a : G) * (l : G) * (a : G)⁻¹ := rfl
 
 omit [Finite G] in
-private theorem mem_pCore_iff_mem_pCoreOf {L : Subgroup G} (l : ↥L) :
-    l ∈ CFSG.pCore 2 ↥L ↔ (l : G) ∈ pCoreOf 2 L := by
-  constructor
-  · intro hl
-    exact ⟨l, hl, rfl⟩
-  · rintro ⟨n, hn, hnl⟩
-    have hnl' : n = l := Subtype.ext hnl
-    rwa [← hnl']
-
-omit [Finite G] in
 private theorem conjAction_mem_pCore {L A : Subgroup G}
     (hAL : ⁅A, L⁆ ≤ pCoreOf 2 L) (a : ↥A) {n : ↥L}
     (hn : n ∈ CFSG.pCore 2 ↥L) :
     conjAction (le_normalizer_of_commutator_le hAL) a n ∈ CFSG.pCore 2 ↥L := by
-  rw [mem_pCore_iff_mem_pCoreOf] at hn ⊢
+  rw [Quasithin.szN4_mem_pCore_iff] at hn ⊢
   rw [conjAction_coe]
   have h := hAL (Subgroup.commutator_mem_commutator a.2 n.2)
   have e : (a : G) * (n : G) * (a : G)⁻¹ = ⁅(a : G), (n : G)⁆ * (n : G) := by
@@ -61,7 +51,7 @@ private theorem quotientAction_eq_of_commutator_le {L A : Subgroup G}
       ((⟨x, hx⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) =
     ((⟨x, hx⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) := by
   rw [CFSG.Semidihedral.Principal.CoprimeFixedPoint.quotientAction_mk, QuotientGroup.eq,
-    mem_pCore_iff_mem_pCoreOf]
+    Quasithin.szN4_mem_pCore_iff]
   have h := hAL (Subgroup.commutator_mem_commutator a.2 (L.inv_mem hx))
   have h2 : ((((conjAction (le_normalizer_of_commutator_le hAL) a) ⟨x, hx⟩)⁻¹ *
       ⟨x, hx⟩ : ↥L) : G) = (a : G) * x⁻¹ * (a : G)⁻¹ * x⁻¹⁻¹ := by
@@ -113,11 +103,11 @@ private theorem exists_centralizing_mul_mem_pCoreOf {L A : Subgroup G} {r : ℕ}
     simp only [conjAction_coe] at h'
     exact mul_inv_eq_iff_eq_mul.1 h'
   have hnp : ((c⁻¹ * ⟨x, hx⟩ : ↥L) : G) ∈ pCoreOf 2 L :=
-    (mem_pCore_iff_mem_pCoreOf _).1 hcx
+    (Quasithin.szN4_mem_pCore_iff _).1 hcx
   refine ⟨c, (c : G)⁻¹ * x, hcC, ?_, by group⟩
   simpa using hnp
 
-private theorem inf_centralizer_sup_pCoreOf_eq_aux {L A : Subgroup G} {r : ℕ}
+public theorem inf_centralizer_sup_pCoreOf_eq_aux {L A : Subgroup G} {r : ℕ}
     (hr : r.Prime) (hr2 : r ≠ 2) (hA : IsPGroup r A)
     (hAL : ⁅A, L⁆ ≤ pCoreOf 2 L) :
     (L ⊓ centralizer (A : Set G)) ⊔ pCoreOf 2 L = L := by
@@ -126,11 +116,5 @@ private theorem inf_centralizer_sup_pCoreOf_eq_aux {L A : Subgroup G} {r : ℕ}
   obtain ⟨c, n, hcC, hn, rfl⟩ := exists_centralizing_mul_mem_pCoreOf hr hr2 hA hAL hx
   exact ((L ⊓ centralizer (A : Set G)) ⊔ pCoreOf 2 L).mul_mem
     (Subgroup.mem_sup_left ⟨c.2, hcC⟩) (Subgroup.mem_sup_right hn)
-
-theorem inf_centralizer_sup_pCoreOf_eq_of_commutator_le {L A : Subgroup G} {r : ℕ}
-    (hr : r.Prime) (hr2 : r ≠ 2) (hA : IsPGroup r A)
-    (hAL : ⁅A, L⁆ ≤ pCoreOf 2 L) :
-    (L ⊓ centralizer (A : Set G)) ⊔ pCoreOf 2 L = L :=
-  inf_centralizer_sup_pCoreOf_eq_aux hr hr2 hA hAL
 
 end CFSG.GroupTheory

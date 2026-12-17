@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4StdLocSyl
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelLeviWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -128,7 +129,7 @@ theorem weylS_mem_normalizer_S1 (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1
     obtain ⟨g, i, rfl⟩ := exists_eq_of_mem_S1 hK hx
     rw [conj_weylS_S1 ha hK]
     exact mul_mem_S1 _ _
-  exact mem_normalizer_of_conj_mem key fun x hx => by rw [hs]; simpa [hs] using key x hx
+  exact mem_normalizer_of_both key fun x hx => by rw [hs]; simpa [hs] using key x hx
 
 theorem leviN_three_le_normalizer_S1 (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     leviN K a .i3 ≤ Subgroup.normalizer (S1 K a : Set (ModGL F4.tag K)) := by

@@ -91,7 +91,7 @@ private theorem rsForm_reflection (hA : TauCeti.IsFiniteType A) (hS : A.IsSymm) 
             rsForm_smul_right hS]
     _ = (rsForm A x y - b * a) - a * (b - b * 2) := by
           rw [rsForm_single_right hS, rsForm_single_left, rsForm_single_single, ← ha, ← hb,
-            hA.apply_self]
+            hA.isGeneralizedCartan.diag]
     _ = rsForm A x y := by ring
 
 private theorem rsForm_weylAction (hA : TauCeti.IsFiniteType A) (hS : A.IsSymm)
@@ -106,7 +106,7 @@ theorem rsForm_root (hA : TauCeti.IsFiniteType A) (hS : A.IsSymm) {γ : I → �
     (hγ : γ ∈ roots hA ∅) : rsForm A γ γ = 2 := by
   rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, hi, rfl⟩
   · rw [rsForm_weylAction hA hS, rsForm_single_left]
-    simp [Pi.single_apply, hA.apply_self]
+    simp [Pi.single_apply, hA.isGeneralizedCartan.diag]
   · exact absurd hi (by simp)
 
 omit [DecidableEq I] in
@@ -159,7 +159,7 @@ private theorem abs_le_one_of_support (hA : TauCeti.IsFiniteType A) (hS : A.IsSy
     norm_num
   · obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp h1
     have hsum : rsForm A γ γ = 2 * γ i ^ 2 := by
-      rw [rsForm_eq_single (i := i) (x := γ) (y := γ) hsupp hsupp, hA.apply_self]
+      rw [rsForm_eq_single (i := i) (x := γ) (y := γ) hsupp hsupp, hA.isGeneralizedCartan.diag]
       ring
     rw [hsum] at hroot
     have hsq : γ i ^ 2 = 1 := by omega
@@ -172,7 +172,7 @@ private theorem abs_le_one_of_support (hA : TauCeti.IsFiniteType A) (hS : A.IsSy
     rw [hJeq] at hsupp
     have hsum : rsForm A γ γ = 2 * γ i ^ 2 + 2 * A i j * γ i * γ j + 2 * γ j ^ 2 := by
       rw [rsForm_eq_pair (i := i) (j := j) (x := γ) (y := γ) hij hsupp hsupp,
-        hA.apply_self i, hA.apply_self j, hS.apply i j]
+        hA.isGeneralizedCartan.diag i, hA.isGeneralizedCartan.diag j, hS.apply i j]
       ring
     rw [hsum] at hroot
     rcases apply_eq_zero_or_neg_one_of_ne hA hS hij with hAij | hAij
@@ -243,7 +243,7 @@ private theorem eq_zero_of_dvd_coroot (hA : TauCeti.IsFiniteType A) (hS : A.IsSy
   · obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp h1
     have hrow : ∑ j, A i j * v j = 2 * v i := by
       rw [Finset.sum_eq_single i]
-      · rw [hA.apply_self]
+      · rw [hA.isGeneralizedCartan.diag]
       · intro j _ hji
         rw [hsupp j (by simpa using hji), mul_zero]
       · intro hi
@@ -263,12 +263,12 @@ private theorem eq_zero_of_dvd_coroot (hA : TauCeti.IsFiniteType A) (hS : A.IsSy
     · have hai : v i = 0 := by
         refine hzero (v i) (hdvd2 (v i) ?_) (hv i)
         have hi := hdvd i
-        rw [hrow i, hA.apply_self i, hAij] at hi
+        rw [hrow i, hA.isGeneralizedCartan.diag i, hAij] at hi
         simpa using hi
       have hbj : v j = 0 := by
         refine hzero (v j) (hdvd2 (v j) ?_) (hv j)
         have hj := hdvd j
-        rw [hrow j, hS.apply i j, hAij, hA.apply_self j] at hj
+        rw [hrow j, hS.apply i j, hAij, hA.isGeneralizedCartan.diag j] at hj
         simpa using hj
       funext k
       rcases eq_or_ne k i with rfl | hki
@@ -286,7 +286,7 @@ private theorem eq_zero_of_dvd_coroot (hA : TauCeti.IsFiniteType A) (hS : A.IsSy
           exact hzero (v i) (dvd_neg.mp hm0) (hv i)
         have hb : v j = 0 := by
           have hi := hdvd i
-          rw [hrow i, hA.apply_self i, hAij, ha] at hi
+          rw [hrow i, hA.isGeneralizedCartan.diag i, hAij, ha] at hi
           have hi0 : (p : ℤ) ∣ -v j := by
             simpa only [neg_one_mul, zero_mul, mul_zero, add_zero, zero_add] using hi
           exact hzero (v j) (dvd_neg.mp hi0) (hv j)
@@ -305,7 +305,7 @@ private theorem eq_zero_of_dvd_coroot (hA : TauCeti.IsFiniteType A) (hS : A.IsSy
           exact hzero (v j) (dvd_neg.mp hm0) (hv j)
         have ha : v i = 0 := by
           have hj := hdvd j
-          rw [hrow j, hS.apply i j, hAij, hA.apply_self j, hb] at hj
+          rw [hrow j, hS.apply i j, hAij, hA.isGeneralizedCartan.diag j, hb] at hj
           have hj0 : (p : ℤ) ∣ -v i := by
             simpa only [neg_one_mul, zero_mul, mul_zero, add_zero, zero_add] using hj
           exact hzero (v i) (dvd_neg.mp hj0) (hv i)

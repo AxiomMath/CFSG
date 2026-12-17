@@ -14,21 +14,6 @@ open CFSG.Assembly CFSG.Open CFSG.LocalAnalysis.GLTheoremA.Y10GField
 
 namespace CLB
 
-theorem largeEvenMarking_or {X : Type*} [Group X] {P Q : LargeEvenMarkProp X}
-    (h : CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∨ Q lab R I F θ) :
-    CFSG.Assembly.LargeEvenMarking X P ∨ CFSG.Assembly.LargeEvenMarking X Q := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  have hraw' : CFSG.Assembly.LargeEvenRawDatum lab fun R _ I F =>
-      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
-        ∃ θ : X ⧸ Subgroup.center X ≃* R, P lab R I F θ) ∨
-      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
-        ∃ θ : X ⧸ Subgroup.center X ≃* R, Q lab R I F θ) := by
-    refine CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw
-    rintro R _ I F ⟨hs, hna, θ, hθ | hθ⟩
-    exacts [Or.inl ⟨hs, hna, θ, hθ⟩, Or.inr ⟨hs, hna, θ, hθ⟩]
-  rcases CFSG.LocalAnalysis.GLTheoremA.MI.canonRawDatum_or hraw' with h' | h'
-  exacts [Or.inl ⟨hX, lab, hlab, h'⟩, Or.inr ⟨hX, lab, hlab, h'⟩]
-
 theorem exists_unique_induces {S R : Type} [Group S] [Group R]
     (θ : S ⧸ Subgroup.center S ≃* R) {α : MulAut S} {p : ℕ} (hα : α ^ p = 1) :
     ∃ φ : MulAut R, φ ^ p = 1 ∧ CFSG.Assembly.LargeEvenInduces θ (fun s s' => s' = α s) φ ∧
@@ -76,7 +61,7 @@ theorem innDiagKind_or_fieldKind {S : Type} [Group S] {p : ℕ} {α : MulAut S} 
     refine ⟨hS, lab, hlabΛ, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ (hP _ hraw)⟩
     rintro R _ I F ⟨⟨hs, hna, θ, -⟩, hodd⟩
     exact ⟨hs, hna, θ, rfl, hodd⟩
-  refine CLB.largeEvenMarking_or (CFSG.StandardType.Canonical.largeEvenMarking_mono ?_ h1)
+  refine K155X.l154_marking_or (CFSG.StandardType.Canonical.largeEvenMarking_mono ?_ h1)
   rintro lab R _ I F θ ⟨rfl, hodd⟩
   exact (CLB.induces_inn_or_field θ hα hodd).imp (fun h => ⟨rfl, h⟩) fun h => ⟨rfl, h⟩
 

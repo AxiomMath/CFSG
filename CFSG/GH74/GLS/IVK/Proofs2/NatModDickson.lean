@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -64,29 +67,9 @@ private theorem two_dvd_psl_order_aux {q : ℕ} (hq : Odd q) : 2 ∣ q * (q ^ 2 
       2 * (2 * ((2 * k + 1) * (k * (k + 1)))) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
   exact dvd_mul_right 2 _
 
-private theorem two_dvd_pgl_order_aux {q : ℕ} (hq : Odd q) : 2 ∣ q * (q ^ 2 - 1) := by
-  obtain ⟨k, rfl⟩ := hq
-  have h1 : (2 * k + 1) ^ 2 - 1 = 2 * (2 * (k * (k + 1))) := by
-    have : (2 * k + 1) ^ 2 = 2 * (2 * (k * (k + 1))) + 1 := by ring
-    omega
-  rw [h1]
-  exact Dvd.dvd.mul_left (dvd_mul_right 2 _) _
-
 end Arith
 
 section Orders
-
-private theorem card_alternatingGroup_four' : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-private theorem card_perm_four' : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
-private theorem card_alternatingGroup_five' : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 private theorem two_dvd_card_psl2_galoisField {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hm : m ≠ 0) :
@@ -107,7 +90,7 @@ private theorem two_dvd_card_pgl2_galoisField {p m : ℕ} [Fact p.Prime] (hp2 : 
   have hform := GorensteinWalter.pgl2_card_formula (GaloisField p m)
   change 2 ∣ Nat.card (GorensteinWalter.PGL2 (GaloisField p m))
   rw [hform, hq]
-  exact two_dvd_pgl_order_aux hpodd.pow
+  exact numerator_even_of_odd hpodd.pow
 
 end Orders
 
@@ -224,15 +207,15 @@ theorem exists_subgroup_card_eq_of_odd_card_ge
     omega
   ·
     exfalso
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four'] at hHodd
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at hHodd
     exact absurd hHodd (by decide)
   ·
     exfalso
-    rw [Nat.card_congr e.toEquiv, card_perm_four'] at hHodd
+    rw [Nat.card_congr e.toEquiv, card_perm_four] at hHodd
     exact absurd hHodd (by decide)
   ·
     exfalso
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five'] at hHodd
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hHodd
     exact absurd hHodd (by decide)
   ·
     have hNC : Nat.card H = p ^ m * t := by

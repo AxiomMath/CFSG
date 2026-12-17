@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6FixedContainment
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Triality
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -132,16 +133,6 @@ theorem graphFixedRootTorus_le_normalizer_fixedPosWeylGroup
 variable (hσ : Function.Surjective σ)
 include hσ
 
-theorem graphFixedRootBorel_eq_sup
-    : graphFixedRootBorel t K σ =
-    graphFixedRootTorus t K σ ⊔ graphFixedPosUnipotent t K σ := by
-  refine le_antisymm (fun b hb => ?_)
-    (sup_le graphFixedRootTorus_le_graphFixedRootBorel graphFixedPosUnipotent_le_graphFixedRootBorel)
-  have hb' : b ∈ (graphFixedRootBorel t K σ : Set (ModGL t.tag K)) := hb
-  rw [graphFixedRootBorel_eq_mul hσ] at hb'
-  obtain ⟨h, hh, u, hu, rfl⟩ := hb'
-  exact mul_mem (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hu)
-
 theorem graphFixedParabolic_singleton_eq_sup
     (a : Fin t.foldedTag.rank) :
     graphFixedParabolic t K σ {a} = graphFixedRootTorus t K σ ⊔ fixedPosWeylGroup t K σ a := by
@@ -149,7 +140,7 @@ theorem graphFixedParabolic_singleton_eq_sup
       ((fun a => canonicalRep (coxeterSystem t.tag) K (t.orbitReflection a)) '' {a}) =
     graphFixedRootTorus t K σ ⊔ (graphFixedPosUnipotent t K σ ⊔
       Subgroup.closure {canonicalRep (coxeterSystem t.tag) K (t.orbitReflection a)})
-  rw [Set.image_singleton, graphFixedRootBorel_eq_sup hσ]
+  rw [Set.image_singleton, LieType.Chevalley.graphFixedRootBorel_eq_sup hσ]
   exact sup_assoc _ _ _
 
 theorem fixedPosWeylGroup_le_graphFixedParabolic_singleton

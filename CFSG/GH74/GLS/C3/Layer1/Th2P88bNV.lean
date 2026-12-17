@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P88bY
 public import CFSG.GH74.GLS.C3.Layer1.Th2NV7Core
 public import CFSG.GH74.GLS.C3.Layer1.Th2NV7Frat
 public import CFSG.GH74.GLS.C3.Layer1.Th2P812A7
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -132,7 +133,7 @@ theorem mem_M_of_normalizes_S₀_UV (hG : C3Hyp G) {x y : G} {K T S V : Subgroup
     refine ⟨fun hu => conj_mem_U hG hS hU hmN hmP u hu, fun hu => ?_⟩
     have := conj_mem_U hG hS hU (Subgroup.inv_mem _ hmN) (Subgroup.inv_mem _ hmP) _ hu
     simpa [mul_assoc] using this
-  exact hFUV (Th2.mem_normalizer_sup hmU hmN)
+  exact hFUV (mem_normalizer_sup_of_mem hmU hmN)
 
 theorem nv7_term (hG : C3Hyp G) {x y : G} {K T S M : Subgroup G} (hstd : Th2Std x y K T S)
     (h7 : Nonempty (kBar K ≃* alternatingGroup (Fin 7))) (hKM : K ≤ M)

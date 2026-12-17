@@ -176,7 +176,7 @@ public theorem firstCase_mem_rootLayerFour_iff_distTwo
     · exact False.elim (hVne hbase.symm)
     · exact False.elim (hnotAdj ((commutingGraph_adj_iff c _ _).mpr
         ⟨hN.1.symm, hN.2⟩))
-    · exact False.elim (firstCase_rootNeighbor_not_adjacent_rootLayerTwo
+    · exact False.elim (rootTwo_incidence_empty
         hmin c hfirst d XN V hT hXV)
     · exact hF
 
@@ -200,7 +200,7 @@ public theorem firstCase_mem_rootLayerTwo_iff_distThree
     · rintro ⟨X, hbaseX, hXV⟩
       have hX' := (commutingGraph_adj_iff c _ _).mp hbaseX
       let XN : lineNeighborSet c := ⟨X, ⟨hX'.1.symm, hX'.2⟩⟩
-      exact firstCase_rootNeighbor_not_adjacent_rootLayerTwo
+      exact rootTwo_incidence_empty
         hmin c hfirst d XN V hV hXV
   · rintro ⟨hVne, hnotAdj, hnoCommon⟩
     rcases firstCase_root_partition hmin c hfirst d V with

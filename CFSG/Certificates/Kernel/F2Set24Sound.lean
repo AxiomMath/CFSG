@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.F2Set24
 public import CFSG.Sporadic.Schreier.Co1OrbEnum
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -19,23 +22,16 @@ inductive Back (f g : ℕ → ℕ) (r : ℕ) : ℕ → Prop
 theorem strict_eq {α : Sort*} (y : ℕ) (k : ℕ → α) : strict y k = k y := by
   cases y <;> rfl
 
-theorem beq_mod2 (x : ℕ) : Nat.beq (x % 2) 1 = x.testBit 0 := by
-  rw [Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one x with h | h <;> rw [h] <;> rfl
-
 theorem par_succ (d x : ℕ) : par (d + 1) x = (x.testBit 0 ^^ par d (x / 2)) := by
   change Bool.xor (Nat.beq (x % 2) 1) (par d (x / 2)) = _
-  rw [beq_mod2]
-
-theorem xor_div2 (x y : ℕ) : (x ^^^ y) / 2 = x / 2 ^^^ y / 2 :=
-  Nat.eq_of_testBit_eq fun i => by simp only [Nat.testBit_div_two, Nat.testBit_xor]
+  rw [beq_mod_two]
 
 theorem par_xor (d : ℕ) : ∀ x y, par d (x ^^^ y) = (par d x ^^ par d y) := by
   induction d with
   | zero => intro x y; rfl
   | succ d ih =>
     intro x y
-    rw [par_succ, par_succ, par_succ, Nat.testBit_xor, xor_div2, ih]
+    rw [par_succ, par_succ, par_succ, Nat.testBit_xor, div_two_xor, ih]
     cases x.testBit 0 <;> cases y.testBit 0 <;> cases par d (x / 2) <;> cases par d (y / 2) <;>
       rfl
 
@@ -84,35 +80,6 @@ theorem set_sub {q i : ℕ} (hqi : q.testBit i = true) : (q - 2 ^ i).testBit i =
   rw [Nat.testBit_eq_decide_div_mod_eq]
   simp only [decide_eq_true_eq, decide_eq_false_iff_not] at hqi ⊢
   omega
-
-theorem xor_clear {x i : ℕ} (hx : x.testBit i = false) : x ^^^ 2 ^ i = x + 2 ^ i := by
-  have h0 : x / 2 ^ i % 2 = 0 := by
-    rw [Nat.testBit_eq_decide_div_mod_eq] at hx
-    simp only [decide_eq_false_iff_not] at hx
-    omega
-  have hl : x % 2 ^ (i + 1) < 2 ^ i := by
-    rw [Nat.mod_pow_succ, h0, Nat.mul_zero, Nat.add_zero]
-    exact Nat.mod_lt _ (Nat.two_pow_pos i)
-  have hx' : x = 2 ^ (i + 1) * (x / 2 ^ (i + 1)) + x % 2 ^ (i + 1) := (Nat.div_add_mod x _).symm
-  generalize x / 2 ^ (i + 1) = h at hx'
-  generalize x % 2 ^ (i + 1) = l at hx' hl
-  subst hx'
-  have hp : 2 ^ (i + 1) = 2 * 2 ^ i := by rw [pow_succ, Nat.mul_comm]
-  have hl1 : l < 2 ^ (i + 1) := by omega
-  have hl2 : l + 2 ^ i < 2 ^ (i + 1) := by omega
-  rw [Nat.add_assoc]
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_xor, Nat.testBit_two_pow_mul_add _ hl1, Nat.testBit_two_pow_mul_add _ hl2,
-    ← Nat.or_two_pow_eq_add_of_lt hl, Nat.testBit_two_pow]
-  split_ifs with hj
-  · rw [Nat.testBit_or, Nat.testBit_two_pow]
-    by_cases hij : i = j
-    · subst hij
-      simp [Nat.testBit_lt_two_pow hl]
-    · simp [hij]
-  · have hij : i ≠ j := by omega
-    simp [hij]
 
 theorem xor_set {q i : ℕ} (hq : q.testBit i = true) : q ^^^ 2 ^ i = q - 2 ^ i := by
   have hge := Nat.ge_two_pow_of_testBit hq
@@ -240,21 +207,6 @@ theorem colsOK_spec {ops : List (ℕ × ℕ)} :
       rw [show j0 + (j + 1) = j0 + 1 + j by omega, this]
       simp
 
-theorem mod_split (v L : ℕ) :
-    v % 2 ^ (L + 1) = v % 2 ^ L ^^^ (if v.testBit L = true then 2 ^ L else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_xor]
-  rcases lt_trichotomy j L with h | rfl | h
-  · have h1 : j < L + 1 := by omega
-    have h2 : L ≠ j := by omega
-    split_ifs <;> simp [h, h1, h2]
-  · split_ifs with hv <;> simp [hv]
-  · have h1 : ¬ j < L + 1 := by omega
-    have h1' : ¬ j < L := by omega
-    have h2 : L ≠ j := by omega
-    split_ifs <;> simp [h1, h1', h2]
-
 theorem fold_eq (ops : List (ℕ × ℕ)) (R : Array ℕ) (v : ℕ) :
     ∀ L, (∀ j < L, opsApp ops (2 ^ j) = R[j]?.getD 0) →
       (List.range L).foldl (fun acc j => if v.testBit j then acc ^^^ (R[j]?.getD 0) else acc) 0
@@ -262,7 +214,7 @@ theorem fold_eq (ops : List (ℕ × ℕ)) (R : Array ℕ) (v : ℕ) :
   | 0, _ => by rw [List.range_zero, List.foldl_nil, pow_zero, Nat.mod_one, opsApp_zero]
   | L + 1, hc => by
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      fold_eq ops R v L (fun j hj => hc j (by omega)), mod_split, opsApp_xor, ← hc L (by omega)]
+      fold_eq ops R v L (fun j hj => hc j (by omega)), mod_two_pow_succ_xor, opsApp_xor, ← hc L (by omega)]
     split_ifs <;> simp [opsApp_zero]
 
 theorem opsOK_facts {c : List ℕ} {ops : List (ℕ × ℕ)} (h : opsOK c ops = true) :
@@ -346,7 +298,7 @@ theorem xorSel_cons (P : ℕ) (pms : List ℕ) (a acc : ℕ) :
     xorSel (P :: pms) a acc = xorSel pms (a / 2) (if a.testBit 0 = true then acc ^^^ P else acc) := by
   change xorSel pms (a / 2) (Bool.rec (motive := fun _ => ℕ) acc (acc ^^^ P) (Nat.beq (a % 2) 1))
     = _
-  rw [beq_mod2]
+  rw [beq_mod_two]
   cases a.testBit 0 <;> rfl
 
 theorem xorSel_bits : ∀ (L k a acc p : ℕ), k + L ≤ 24 →

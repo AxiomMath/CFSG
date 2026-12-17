@@ -137,7 +137,7 @@ theorem commutator_mem_inn_symplectic (hm : 3 ≤ m) (α β : MulAut (StatedProj
     α * β * α⁻¹ * β⁻¹ ∈ (MulAut.conj : StatedProj (StatedSp m K) →* MulAut _).range := by
   refine commutator_mem_of_eq_mul _ (Set.range (fieldAut m K)) ?_ ?_ ?_ α β
   · rintro _ ⟨σ, rfl⟩ _ ⟨τ, rfl⟩
-    rw [← map_mul, ← map_mul, ringEquiv_mul_comm_of_finite]
+    rw [← map_mul, ← map_mul, ComponentClassification.UnbalancedCatalog.ringAut_commute]
   · rintro _ ⟨σ, rfl⟩ d hd
     exact Subgroup.Normal.conj_mem d hd _
   · intro a

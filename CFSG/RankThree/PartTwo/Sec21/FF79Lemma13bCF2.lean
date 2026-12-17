@@ -17,7 +17,7 @@ theorem exists_sylow_nor (hB3 : IsPGroup 3 B) :
   obtain ⟨k, hk, hkB⟩ := exists_conj_le_sylowOf hP Subgroup.le_normalizer hB3
   refine ⟨P, hP, fun x hx => ?_⟩
   have hk' : k⁻¹ ∈ Nor B := inv_mem hk
-  have := hkB _ (conj_mem' hk' hx)
+  have := hkB _ (L13b.conj_mem_of_nor hk' hx)
   simpa [mul_assoc] using this
 
 theorem conjBy_eq_of_le (M : Mono B ω) {b : G} (hb : b ∈ B) (hB : IsSylowOf 3 B (Cen b))
@@ -47,7 +47,7 @@ theorem sylow_top (M : Mono B ω) {b : G} (hb : b ∈ B) (hB : IsSylowOf 3 B (Ce
     have hlt' : P.subgroupOf (S : Subgroup G) < ⊤ := by
       rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
       exact not_le_of_gt hlt
-    obtain ⟨s, hs, hsn⟩ := _root_.IsConcreteLE.exists_of_lt (hnc _ hlt')
+    obtain ⟨s, hs, hsn⟩ := _root_.exists_mem_notMem_of_lt (hnc _ hlt')
     have hg : ∀ z ∈ B, (s : G) * z * (s : G)⁻¹ ∈ P := by
       intro z hz
       have hz' : (⟨z, hS (hBP hz)⟩ : ↥(S : Subgroup G)) ∈ P.subgroupOf (S : Subgroup G) :=
@@ -56,7 +56,7 @@ theorem sylow_top (M : Mono B ω) {b : G} (hb : b ∈ B) (hB : IsSylowOf 3 B (Ce
       exact this
     have hconj := conjBy_eq_of_le M hb hB (hP.1) hP.2.1 hg
     have hsN : (s : G) ∈ Nor B := by
-      refine mem_nor_of_forall fun y hy => ?_
+      refine StandardType.GGFF.mem_nor_of_conj_mem fun y hy => ?_
       have : (s : G) * y * (s : G)⁻¹ ∈ conjBy (s : G) B := ⟨y, hy, rfl⟩
       rwa [hconj] at this
     have hP2le : P ⊔ Subgroup.zpowers (s : G) ≤ Nor B :=
@@ -176,7 +176,7 @@ theorem controlsFusionIn_of_monomial {G : Type} [Group G] [Finite G] {b b₁ b�
         k₂ * (g * z * g⁻¹) * k₂⁻¹ := by group
     rw [e]
     exact h1)
-  refine ⟨k₁⁻¹ * k₂ * g, mem_nor_of_forall hh, ?_⟩
+  refine ⟨k₁⁻¹ * k₂ * g, StandardType.GGFF.mem_nor_of_conj_mem hh, ?_⟩
   have e : k₁⁻¹ * k₂ * g * x * (k₁⁻¹ * k₂ * g)⁻¹ =
       k₁⁻¹ * (k₂ * (g * x * g⁻¹) * k₂⁻¹) * k₁ := by group
   rw [e, hg, hcen k₂ hk₂]

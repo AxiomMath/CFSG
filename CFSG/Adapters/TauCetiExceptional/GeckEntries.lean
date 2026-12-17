@@ -16,7 +16,7 @@ theorem eq_sum_single {ι κ : Type*} [Fintype ι] [DecidableEq κ] (ℓ : ι �
     w = ∑ z, w (ℓ z) • Finsupp.single (ℓ z) 1 := by
   ext a
   obtain ⟨z₀, rfl⟩ := ℓ.surjective a
-  rw [Finsupp.finsetSum_apply, Finset.sum_eq_single z₀]
+  rw [sum_apply, Finset.sum_eq_single z₀]
   · simp
   · intro z _ hz
     simp [ℓ.injective.ne hz]
@@ -28,12 +28,12 @@ theorem pow_apply_of_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Decida
     (M ^ k) x y = (T ^ k) (Finsupp.single (ℓ y) 1) (ℓ x) := by
   induction k generalizing x y with
   | zero =>
-    simp [Matrix.one_apply, Finsupp.single_apply, ℓ.injective.eq_iff, eq_comm]
+    simp [Matrix.one_apply, Finsupp.single_apply, ℓ.injective.eq_iff]
   | succ k ih =>
     rw [pow_succ', pow_succ', Matrix.mul_apply, mul_apply_eq_comp,
-      eq_sum_single ℓ ((T ^ k) (Finsupp.single (ℓ y) 1)), map_sum, Finsupp.finsetSum_apply]
+      eq_sum_single ℓ ((T ^ k) (Finsupp.single (ℓ y) 1)), map_sum, sum_apply]
     refine Finset.sum_congr rfl fun z _ => ?_
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ← ih, ← h, mul_comm]
+    rw [map_smul, smul_apply, smul_eq_mul, ← ih, ← h, mul_comm]
 
 variable {t : DynkinType} {ht : t.Valid}
 
@@ -125,16 +125,16 @@ theorem entry_inl_of_apply
   set s' := (Fintype.equivFin (t.GeckIndex ht)).symm s
   rw [entry_eq_sum (.inl i) A c r s (fun k => xCoeff τ ℤ (ν i) k (Finsupp.single (ℓ s') 1) (ℓ r'))
     (fun k => ?_) (fun k hk => ?_), xOp_eq_sum_xCoeff, LinearMap.sum_apply,
-    Finsupp.finsetSum_apply]
+    sum_apply]
   · refine Finset.sum_congr rfl fun k _ => ?_
-    rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+    rw [LinearMap.smul_apply, smul_apply, smul_eq_mul,
       ← mapRange_xCoeff_single (Int.castRingHom A), Finsupp.mapRange_apply, eq_intCast]
   · rw [LieAlgebra.Basis.rootGenerator_inl, t.coe_lieBasis_e ht, Associative.dividedPower_def,
       Matrix.smul_apply, pow_apply_of_apply ℓ _ _ he, infE_pow, LinearMap.smul_apply,
-      Finsupp.smul_apply, smul_eq_mul, ← mapRange_xCoeff_single (Int.castRingHom ℚ),
+      smul_apply, smul_eq_mul, ← mapRange_xCoeff_single (Int.castRingHom ℚ),
       Finsupp.mapRange_apply, eq_intCast, smul_eq_mul, ← mul_assoc,
       inv_mul_cancel₀ (by positivity), one_mul]
-  · rw [xCoeff_eq_zero (ν i) hk, LinearMap.zero_apply, Finsupp.zero_apply]
+  · rw [xCoeff_eq_zero (ν i) hk, LinearMap.zero_apply, zero_apply]
 
 theorem entry_inr_of_apply
     (ℓ : t.GeckIndex ht ≃ Label τ) (ν : Fin t.rank ≃ Fin τ.rank)
@@ -152,15 +152,15 @@ theorem entry_inr_of_apply
   set s' := (Fintype.equivFin (t.GeckIndex ht)).symm s
   rw [entry_eq_sum (.inr i) A c r s (fun k => yCoeff τ ℤ (ν i) k (Finsupp.single (ℓ s') 1) (ℓ r'))
     (fun k => ?_) (fun k hk => ?_), yOp_eq_sum_yCoeff, LinearMap.sum_apply,
-    Finsupp.finsetSum_apply]
+    sum_apply]
   · refine Finset.sum_congr rfl fun k _ => ?_
-    rw [LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+    rw [LinearMap.smul_apply, smul_apply, smul_eq_mul,
       ← mapRange_yCoeff_single (Int.castRingHom A), Finsupp.mapRange_apply, eq_intCast]
   · rw [LieAlgebra.Basis.rootGenerator_inr, t.coe_lieBasis_f ht, Associative.dividedPower_def,
       Matrix.smul_apply, pow_apply_of_apply ℓ _ _ hf, infF_pow, LinearMap.smul_apply,
-      Finsupp.smul_apply, smul_eq_mul, ← mapRange_yCoeff_single (Int.castRingHom ℚ),
+      smul_apply, smul_eq_mul, ← mapRange_yCoeff_single (Int.castRingHom ℚ),
       Finsupp.mapRange_apply, eq_intCast, smul_eq_mul, ← mul_assoc,
       inv_mul_cancel₀ (by positivity), one_mul]
-  · rw [yCoeff_eq_zero (ν i) hk, LinearMap.zero_apply, Finsupp.zero_apply]
+  · rw [yCoeff_eq_zero (ν i) hk, LinearMap.zero_apply, zero_apply]
 
 end CFSG.TauCetiBridge.GeckEntries

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8L1Syl
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Hat
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +57,7 @@ theorem exists_four_of_involutions {X : Type} [Group X] {a b : X} (ha : a * a = 
     · exact ha
     · exact hb
     · exact hab2
-  exact ⟨V, Odd87.hat_isFourSubgroup_of_card_sq V hcard hsq, fun v hv => hv⟩
+  exact ⟨V, IVK.Proofs2.isFourSubgroup_of_card_sq V hcard hsq, fun v hv => hv⟩
 
 section ZC
 
@@ -101,7 +102,7 @@ theorem zc (hfr : AFrame A zb Sb Vb) {J : Subgroup A} (hJ : IsComponent J)
       have : (⟨w, hNS hwN⟩ : ↥Sb) ∈ N.subgroupOf Sb := Subgroup.mem_subgroupOf.mpr hwN
       rw [h, Subgroup.mem_bot] at this
       exact hw1 (congrArg Subtype.val this)
-    obtain ⟨u, hu, huc, hu2⟩ := Gen.exists_involution_center_of_normal hP hne
+    obtain ⟨u, hu, huc, hu2⟩ := ComponentClassification.GSThmB.A10T.exists_involution_inf_center hP hne
     have huz : ((u : ↥Sb) : A) = zb :=
       hfr.zcen _ u.2 (fun s hs => congrArg Subtype.val (Subgroup.mem_center_iff.mp huc ⟨s, hs⟩))
         (by rw [Subgroup.orderOf_coe]; exact hu2)
@@ -153,34 +154,6 @@ theorem card_centralizer_le_two (hfr : AFrame A zb Sb Vb) {J : Subgroup A} (hJ :
       rw [hc]
       interval_cases i <;> norm_num
   exact zc hfr hJ hsw h4
-
-theorem map_conj_eq_of_mem_normalizer {X : Type} [Group X] {H : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (H : Set X)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa using this
-
-theorem mem_normalizer_of_map_conj_eq {X : Type} [Group X] {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have h1 : g * y * g⁻¹ = g * x * g⁻¹ := by simpa [MulAut.conj_apply] using hyx
-      simpa using h1
-    rw [← this]
-    exact hy
 
 end ZC
 

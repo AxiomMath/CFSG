@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6TwRank
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_lift_twE6 {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ r ^ f + 1)
   have hsq : (r ^ f) ^ 2 - 1 = (r ^ f + 1) * (r ^ f - 1) := by
     rw [← Nat.sq_sub_sq, one_pow]
   have h3K : 3 ∣ Nat.card K - 1 := by rw [hK, hsq]; exact h3.mul_right _
-  obtain ⟨ω, hω⟩ := exists_orderOf_units (K := K) h3K
+  obtain ⟨ω, hω⟩ := RankThreeTheoremC.WeakClosureThree.exists_orderOf_eq_of_dvd_card_sub_one (K := K) h3K
   have hωq : ω ^ (r ^ f + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hω ▸ h3)
   have hθω := units_map_eq_inv σ hσ hωq
   have hω1 : ω * Units.map (σ : K →* K) ω = 1 := by rw [hθω, mul_inv_cancel]
@@ -170,7 +171,7 @@ theorem exists_card_map_mk_twE6 {L : Type} [Group L] [Finite L] {q : TauCeti.Pri
   have : CharP F q.p := charP_of_card_eq_prime_pow (f := q.exponent * 2)
     (by rw [← Nat.card_eq_fintype_card, hF, ← pow_mul])
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     exact hσ x
   obtain ⟨-, -, hΓ, -, -⟩ := finite_fixed_root_group_perfect TwistTag.E6 q.prime_p
     q.exponent_pos F hF σ.toRingHom hσ''

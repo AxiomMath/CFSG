@@ -9,16 +9,16 @@ namespace CertificateChecks.Batch8177
 open CFSG.RankThree.PartTwo.Sec4.Item434RemL43 CFSG.RankThree.PartTwo.Sec4.Res423Three
 
 set_option maxRecDepth 100000 in
-private theorem uniMat_mul_zMat_0 : ∀ a b c d e f : ZMod 3,
+public theorem uniMat_mul_zMat_0 : ∀ a b c d e f : ZMod 3,
     uniMat a b c d e f * zMat = zMat * uniMat a b c d e f := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
-private theorem wMat_comm_1 : ∀ a b c d e f : ZMod 3, ¬ (a = 0 ∧ f = 0) →
+public theorem wMat_comm_1 : ∀ a b c d e f : ZMod 3, ¬ (a = 0 ∧ f = 0) →
     wMat a f * uniMat a b c d e f = uniMat a b c d e f * wMat a f := by
   decide +kernel
 
-private theorem wMat_facts_2 : ∀ a f : ZMod 3, IsR (wMat a f) ∧ (wMat a f).det = 1 ∧
+public theorem wMat_facts_2 : ∀ a f : ZMod 3, IsR (wMat a f) ∧ (wMat a f).det = 1 ∧
     wMat a f ≠ 1 ∧ wMat a f ≠ zMat ∧ wMat a f ≠ zMat * zMat := by
   decide
 

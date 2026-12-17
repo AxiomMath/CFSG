@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Lemma36
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,18 +63,6 @@ private lemma rho_conj_rho {ρ : X} (x : X) :
   rw [pow_two, mul_inv_rev]
   group
 
-private lemma rho_conj_rho_sq {ρ : X} (hρ3 : ρ ^ 3 = 1) (x : X) :
-    ρ * (ρ ^ 2 * x * (ρ ^ 2)⁻¹) * ρ⁻¹ = x := by
-  have h3 : ρ * ρ * ρ = 1 := by
-    rw [← pow_three']
-    exact hρ3
-  have h3inv : ρ⁻¹ * ρ⁻¹ * ρ⁻¹ = 1 := by
-    rw [← pow_three', inv_pow, hρ3, inv_one]
-  rw [pow_two, mul_inv_rev]
-  calc ρ * (ρ * ρ * x * (ρ⁻¹ * ρ⁻¹)) * ρ⁻¹
-      = (ρ * ρ * ρ) * x * (ρ⁻¹ * ρ⁻¹ * ρ⁻¹) := by group
-    _ = x := by rw [h3, h3inv]; group
-
 private lemma rho_sq_conj_rho {ρ : X} (hρ3 : ρ ^ 3 = 1) (x : X) :
     ρ ^ 2 * (ρ * x * ρ⁻¹) * (ρ ^ 2)⁻¹ = x := by
   have h3 : ρ * ρ * ρ = 1 := by
@@ -104,7 +93,7 @@ theorem z4i_norm3_mem {N M : Subgroup X} {ρ : X} (hρ3 : ρ ^ 3 = 1) (hNM : N �
       _ = b * c * x := by
             rw [show ρ * x * ρ⁻¹ = b from rfl,
               show ρ * b * ρ⁻¹ = c from rho_conj_rho x,
-              show ρ * c * ρ⁻¹ = x from rho_conj_rho_sq hρ3 x]
+              show ρ * c * ρ⁻¹ = x from conj_sq_eq_of_pow_three hρ3 x]
   have hmem : ρ * (x * b * c) * ρ⁻¹ * (x * b * c)⁻¹ ∈ N := by
     rw [hconj]
     have hrot : (x * b * c) * (b * c * x)⁻¹ ∈ N :=

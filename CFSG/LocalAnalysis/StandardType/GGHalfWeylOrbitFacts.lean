@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylDefs
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinOrbitBound
 public import CFSG.LocalAnalysis.StandardType.GGSpFrameOrbit
+import CFSG.Mathlib.Algebra.Group.Pi.Torsion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,60 +14,12 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 
 namespace GGHalf
 
-private theorem eq_or_inv_of_card_three {H : Type*} [Group H] (hH : Nat.card H = 3)
-    {u u' : H} (hu : u ≠ 1) (hu' : u' ≠ 1) : u' = u ∨ u' = u⁻¹ := by
-  classical
-  have : Finite H := Nat.finite_of_card_ne_zero (by omega)
-  have hu3 : orderOf u = 3 := by
-    have h1 : orderOf u ∣ 3 := hH ▸ orderOf_dvd_natCard u
-    rcases (Nat.dvd_prime Nat.prime_three).1 h1 with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hu
-    · exact h
-  have htop : Subgroup.zpowers u = ⊤ := by
-    apply Subgroup.eq_top_of_card_eq
-    rw [Nat.card_zpowers, hu3, hH]
-  have hmem : u' ∈ Subgroup.zpowers u := htop ▸ Subgroup.mem_top u'
-  rw [mem_zpowers_iff_mem_range_orderOf, hu3] at hmem
-  obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hmem
-  have hk3 : k < 3 := Finset.mem_range.1 hk
-  have hk_cases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
-  rcases hk_cases with rfl | rfl | rfl
-  · exact absurd (pow_zero u) hu'
-  · exact Or.inl (pow_one u)
-  · refine Or.inr ?_
-    have h3 : u ^ 3 = 1 := hu3 ▸ pow_orderOf_eq_one u
-    exact eq_inv_of_mul_eq_one_right (by simpa [← pow_succ'] using h3)
-
-private theorem zmod3_eq_or_inv (u u' : Multiplicative (ZMod 3)) (hu : u ≠ 1) (hu' : u' ≠ 1) :
-    u' = u ∨ u' = u⁻¹ := by
-  have hcard : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-  exact eq_or_inv_of_card_three hcard hu hu'
-
 private theorem update_mulSingle_self {n : ℕ} {M : Type*} [One M] (i : Fin n) (a b : M) :
     Function.update (Pi.mulSingle i a : Fin n → M) i b = Pi.mulSingle i b := by
   funext t
   by_cases ht : t = i
   · subst ht; simp
   · simp [Function.update_of_ne ht, Pi.mulSingle_eq_of_ne ht]
-
-private theorem exists_mulSingle_of_pairwise {n : ℕ} {M : Type*} [Group M] {v : Fin n → M}
-    (hv : v ≠ 1) (h : ∀ i j : Fin n, i ≠ j → v i = 1 ∨ v j = 1) :
-    ∃ i : Fin n, ∃ u : M, u ≠ 1 ∧ v = Pi.mulSingle i u := by
-  classical
-  have hex : ∃ i, v i ≠ 1 := by
-    by_contra hc
-    push Not at hc
-    exact hv (funext fun i => by simpa using hc i)
-  obtain ⟨i, hi⟩ := hex
-  refine ⟨i, v i, hi, ?_⟩
-  funext t
-  by_cases ht : t = i
-  · subst ht; simp
-  · have hne : i ≠ t := fun hh => ht hh.symm
-    rcases h i t hne with h1 | h1
-    · exact absurd h1 hi
-    · simp [Pi.mulSingle_eq_of_ne ht, h1]
 
 private theorem mem_orbit_of_frame_perm {G : Type} [Group G] {Bs : Subgroup G} {k : ℕ}
     {A : Subgroup (MulAut ↥Bs)}

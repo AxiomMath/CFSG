@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenEich
 public import CFSG.LieType.Universal.Spin.Generation.Eichler
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -245,7 +246,7 @@ theorem elementaryGroup_le_of_mixed (h2 : (2 : F) ≠ 0) (hY : fr₃.span = fr�
         simp [Matrix.mul_apply, Fin.sum_univ_two]
         ring
       have hyy : polar Q y y ≠ 0 := by
-        rw [polar_self_eq_two_mul]
+        rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
         exact mul_ne_zero h2 hQy
       set b : V := (-(polar Q y y)⁻¹) • y with hb
       have hb_mem : b ∈ fr₃.span := Submodule.smul_mem _ _ hy

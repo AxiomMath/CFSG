@@ -132,7 +132,7 @@ theorem pCoreOf_two_centralizer_eq_bot_at (hK2 : KU45Syl3) {D : Data G}
     rw [hOdef]
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X
   have hloc : IsTwoLocal (normalizer (O : Set G)) := ⟨O, hO, hO2, rfl⟩
-  obtain ⟨N, hN, hNge⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge hloc
+  obtain ⟨N, hN, hNge⟩ := Quasithin.H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hXN : X ≤ N :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X).trans hNge
   have hPC : P ≤ X := by

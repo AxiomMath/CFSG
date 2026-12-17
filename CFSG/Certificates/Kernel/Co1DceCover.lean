@@ -4,6 +4,12 @@ public import CFSG.Certificates.Kernel.Co1DceGroup
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -342,45 +348,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem exists_tree_w (nf : ℕ) (T : ℕ → Prop) (p c : ℕ → ℕ) (g : ℕ → G)
-    (hpc : ∀ i < nf, T i → p i < c i)
-    (hinj : ∀ i < nf, ∀ i' < nf, T i → T i' → c i = c i' → i = i') :
-    ∃ wv : ℕ → G, wv 0 = 1 ∧ ∀ i < nf, T i → wv (c i) = wv (p i) * g i := by
-  classical
-  have key : ∀ B, ∃ wv : ℕ → G, wv 0 = 1 ∧
-      ∀ i < nf, T i → c i < B → wv (c i) = wv (p i) * g i := by
-    intro B
-    induction B with
-    | zero => exact ⟨fun _ => 1, rfl, fun i _ _ h => absurd h (Nat.not_lt_zero _)⟩
-    | succ B ih =>
-      obtain ⟨wv, hw0, hw⟩ := ih
-      refine ⟨fun D => if D = B then
-          (if hB : ∃ i, i < nf ∧ T i ∧ c i = B then wv (p hB.choose) * g hB.choose else wv B)
-        else wv D, ?_, ?_⟩
-      · dsimp only
-        by_cases h0 : (0 : ℕ) = B
-        · have hn : ¬∃ i, i < nf ∧ T i ∧ c i = B := fun ⟨i, hi, hT, hc⟩ => by
-            have := hpc i hi hT
-            omega
-          rw [ite_eq_left h0, dite_eq_right hn, ← h0, hw0]
-        · rw [ite_eq_right h0, hw0]
-      · intro i hi hTi hci
-        dsimp only
-        have hpB : p i ≠ B := by
-          have := hpc i hi hTi
-          omega
-        rw [ite_eq_right hpB]
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hci with hlt | heq
-        · rw [ite_eq_right (by omega : c i ≠ B)]
-          exact hw i hi hTi hlt
-        · have hB : ∃ i, i < nf ∧ T i ∧ c i = B := ⟨i, hi, hTi, heq⟩
-          rw [ite_eq_left heq, dite_eq_left hB]
-          have hs := hB.choose_spec
-          rw [hinj _ hs.1 _ hi hs.2.1 hTi (hs.2.2.trans heq.symm)]
-  obtain ⟨wv, hw0, hw⟩ := key ((Finset.range nf).sup c + 1)
-  exact ⟨wv, hw0, fun i hi hTi =>
-    hw i hi hTi (Nat.lt_succ_of_le (Finset.le_sup (f := c) (Finset.mem_range.2 hi)))⟩
-
 theorem dcoset_reps (N : Subgroup G) [Finite N] (w : G) (H : Subgroup N)
     (hH : ∀ k ∈ H, w * (k : G) * w⁻¹ ∈ N) :
     ∃ R : Finset G, R.card ≤ H.index ∧ (∀ r ∈ R, r ∈ N) ∧
@@ -430,14 +397,6 @@ theorem card_cover (N : Subgroup G) [Finite N] (A : Finset ℕ) (w : ℕ → G) 
       rw [← Finset.card_product]
       exact Finset.card_image_le
 
-theorem natRec_add_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_add_sum F k, Finset.sum_range_succ, Nat.add_comm]
-
 theorem sumBelow_g (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
     ∑ i ∈ Finset.range (64 * hi), Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m)
   | 0 => by simp [sumBelow]
@@ -448,7 +407,7 @@ theorem sumBelow_g (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
     have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
       change hi <<< 6 + l = _
       rw [Nat.shiftLeft_eq, Nat.mul_comm]
-    rw [e, natRec_add_sum, sumBelow_g m f hi, Nat.mul_succ, Finset.sum_range_add]
+    rw [e, Mols4.rec_sum, sumBelow_g m f hi, Nat.mul_succ, Finset.sum_range_add]
     simp only [e2]
     exact Nat.add_comm _ _
 
@@ -516,7 +475,7 @@ theorem covEntry_spec {blk PBT OMT : ℕ → ℕ} {NB ALIVE nf D j e : ℕ}
       (dDp (fct blk hh) = D ∧ 0 < dJ (fct blk hh) ∧ ALIVE.testBit (dD (fct blk hh)) = true ∧
         allMemb NB (OMT (dJ (fct blk hh) - 1)) (imgMasks (dP (fct blk hh)) (PBT j)) = true) := by
   unfold covEntry at hce
-  rw [andB_iff, letB_eq, brec_eq, Nat.blt_eq] at hce
+  rw [andB_iff, KS.P16.letB_eq, bool_rec_eq, Nat.blt_eq] at hce
   obtain ⟨hlt, hce⟩ := hce
   refine ⟨_, hlt, ?_⟩
   split_ifs at hce
@@ -551,7 +510,7 @@ theorem covChunk_inv {blk PBT OMT : ℕ → ℕ} {NB NO hi ALIVE nf C X : ℕ} (
     CInv blk PBT OMT NB NO ALIVE nf (covChunk blk PBT OMT NB NO hi ALIVE nf C X) := by
   unfold covChunk
   refine rec_inv (P := CInv blk PBT OMT NB NO ALIVE nf) _ (fun _ ih hih J X hX => ?_) _ _ _ hX
-  simp only [strictN_eq, brec_eq]
+  simp only [KS.Ord.strictN_eqO, bool_rec_eq]
   split_ifs with hb hc hc
   · apply hih
     rw [andB_iff, Nat.blt_eq] at hc
@@ -571,14 +530,8 @@ theorem runCover_inv {blk PBT OMT : ℕ → ℕ} {NB NO hi ALIVE nf : ℕ} (hNO 
   | C :: Cs, X, hX => by
     change CInv blk PBT OMT NB NO ALIVE nf (strictN (covChunk blk PBT OMT NB NO hi ALIVE nf C X)
       (runCover blk PBT OMT NB NO hi ALIVE nf Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact runCover_inv hNO Cs _ (covChunk_inv hNO hX)
-
-theorem alive_lt {A ND D : ℕ} (hA : A < 2 ^ ND) (hD : A.testBit D = true) : D < ND := by
-  by_contra hc
-  have : A < 2 ^ D := lt_of_lt_of_le hA (Nat.pow_le_pow_right (by decide) (by omega))
-  rw [Nat.testBit_lt_two_pow this] at hD
-  exact absurd hD (by decide)
 
 theorem stabVal_spec {blk SE STT : ℕ → ℕ} {nf nN D : ℕ}
     (hv : stabVal blk SE STT nf nN D < failV) :
@@ -591,7 +544,7 @@ theorem stabVal_spec {blk SE STT : ℕ → ℕ} {nf nN D : ℕ}
         (Nat.succ (stN (STT D))) = true ∧
       stabVal blk SE STT nf nN D = nN / stN (STT D) := by
   unfold stabVal at hv ⊢
-  simp only [strictN_eq, brec_eq] at hv ⊢
+  simp only [KS.Ord.strictN_eqO, bool_rec_eq] at hv ⊢
   split_ifs at hv ⊢ with hc
   · rw [andB_iff, andB_iff, andB_iff, andB_iff, Nat.blt_eq] at hc
     obtain ⟨h1, -, -, h4, h5⟩ := hc
@@ -616,7 +569,7 @@ theorem indexSum_eq {blk SE STT : ℕ → ℕ} {nf nN ND hi ALIVE : ℕ} (hND : 
   apply Finset.sum_congr rfl
   intro D _
   unfold idxD
-  rw [brec_eq, brec_eq]
+  rw [bool_rec_eq, bool_rec_eq]
   by_cases ha : ALIVE.testBit D = true
   · rw [ite_eq_left ((bitAt_iff _ _).2 ha), ite_eq_left ha]
     by_cases h0 : D = 0
@@ -715,7 +668,7 @@ theorem dceOk_covered (h : dceOk blk LT HT PBT OMT GT WT RT NE SE STT OHT TTE NB
   have hX := runCover_inv (by simpa using h12) CCs X0 h0
   rw [h23, h24] at hX
   intro D hal
-  have hDl := alive_lt hA hal
+  have hDl := bit_lt hA hal
   refine ⟨hDl, ?_⟩
   rcases hX with h0' | hX
   · exact absurd h0' (Nat.succ_ne_zero _)
@@ -1014,7 +967,7 @@ theorem dceOk_bound (h : dceOk blk LT HT PBT OMT GT WT RT NE SE STT OHT TTE NB N
   have hsum : ∑ D ∈ A, idxD blk SE STT nf nN D = SUMIDX := by
     rw [← h28, indexSum_eq (by simpa using h14)]
   have hmemA : ∀ D, ALIVE.testBit D = true → D ∈ A := fun D hal =>
-    Finset.mem_filter.2 ⟨Finset.mem_range.2 (alive_lt hA hal), hal⟩
+    Finset.mem_filter.2 ⟨Finset.mem_range.2 (bit_lt hA hal), hal⟩
   have hfail : ∀ D, ALIVE.testBit D = true → D ≠ 0 → stabVal blk SE STT nf nN D < failV := by
     intro D hal hD0
     have hle := Finset.single_le_sum (f := idxD blk SE STT nf nN) (fun _ _ => Nat.zero_le _)

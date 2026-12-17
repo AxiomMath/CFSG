@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmE27Elts
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4OmOrder
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -145,14 +146,9 @@ theorem gP_tab (i : Fin 3 × Fin 3 × Fin 3 × Fin 3) : tab (gP i) = TP i := by
   let e := rotK (-i.2.2.2) (-i.1, -i.2.1, -i.2.2.1)
   (e.1, e.2.1, e.2.2, -i.2.2.2)
 
-theorem ite_xor_distrib (p q : Bool) (a : ℕ) :
-    (if (p ^^ q) = true then a else 0) =
-      (if p = true then a else 0) ^^^ (if q = true then a else 0) := by
-  cases p <;> cases q <;> simp
-
 theorem app_xor (t : Tab) (x y : ℕ) : app t (x ^^^ y) = app t x ^^^ app t y := by
   obtain ⟨a, b, c, d, e, f⟩ := t
-  simp only [app, Nat.testBit_xor, ite_xor_distrib]
+  simp only [app, Nat.testBit_xor, ite_xor_bool]
   ac_rfl
 
 theorem app_zero (t : Tab) : app t 0 = 0 := by simp [app]

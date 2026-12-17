@@ -40,7 +40,7 @@ theorem gammaK_le_normalizer_thetaHalf_one [Finite G] {A : Subgroup G} (hA : IsE
     gammaK 2 A 2 ≤ normalizer (thetaHalf 1 A : Set G) :=
   iSup_le fun _ => iSup_le fun hQA => iSup_le fun hQr =>
     normalizer_le_normalizer_thetaHalf_one hA hbal hweak
-      ⟨hQA, Th2Sig6.isElementaryAbelian_of_le hA.2.1 hQA, hQr⟩
+      ⟨hQA, RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hA.2.1 hQA, hQr⟩
 
 @[expose] def thetaHalfPrime (B : Subgroup G) : Subgroup G :=
   ⨆ (D : Subgroup G) (_ : IsE 2 B D) (_ : pRank 2 ↥D = 2), thetaHalf 1 D

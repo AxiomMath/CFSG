@@ -7,8 +7,6 @@ public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.Adapters.TauCetiExceptional.Interface
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineCatThreeG2Rank
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
 import CFSG.RankThree.PartTwo.Census.NineCoverU43
 import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestG2
@@ -32,12 +30,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -90,7 +84,6 @@ public import CFSG.StronglyEmbedded.BenderNormalSeries
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-import CFSG.ClassicalGroups
 import CFSG.GH74.Statements
 import CFSG.Goldschmidt.Statements
 import CFSG.Goldschmidt.StatementsG3
@@ -110,7 +103,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenRankOneDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -140,6 +132,8 @@ import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Sporadic.Th.Max3.Core
 import Certificates.Certificate8171
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

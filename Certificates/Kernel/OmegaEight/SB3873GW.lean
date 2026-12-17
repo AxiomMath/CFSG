@@ -48,7 +48,7 @@ theorem CenBL_of_W {k m z : ℕ} {Q B : List ℕ} (hz : z < 65536) (hh : homK k 
   refine CenBL_of_U hz ⟨h.1, fun t ht => ?_⟩
   have := h.2 t ht
   unfold covT at hc
-  simp only [cen_strictB] at this hc ⊢
+  simp only [CFSG.KC.C690.gcSB] at this hc ⊢
   have hFN : rowFN mulK sNfRow (wLit.getD (16 * k + m - 16) 0) (lLit.getD k 0) = FK k m :=
     funext fun x => FK_eqN k m x
   have hFm : ∀ e < 128, ∀ g < 512, rowFN mulK sNfRow (wLit.getD (16 * k + m - 16) 0) (lLit.getD k 0)

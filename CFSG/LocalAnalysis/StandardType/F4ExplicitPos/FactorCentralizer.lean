@@ -46,7 +46,7 @@ theorem centralizer_conjIM_eq (n : ModGL .F4 Ω) (hn : n ∈ adjointGroup .F4 Ω
     _ = (adjointGroup .F4 Ω ⊓
         Subgroup.centralizer (c3PerpLevi Ω : Set (ModGL .F4 Ω))).map
           (MulAut.conj n).toMonoidHom := by
-      simpa only [hnmap] using map_inf_centralizer_map
+      simpa only [hnmap] using CFSG.SeitzReduction.F4Pilot.map_inf_centralizer_map
         (f := (MulAut.conj n).toMonoidHom) (MulAut.conj n).injective
         (adjointGroup .F4 Ω) (c3PerpLevi Ω)
     _ = _ := by
@@ -71,7 +71,7 @@ theorem centralizer_C3Levi_eq_of_isAlgClosed :
     rw [mem_c3LeviRoots, mem_c3PerpRoots_iff]
   have hcenter : (Subgroup.centralizer (C3Levi Ω : Set (adjointGroup .F4 Ω))).map
       (adjointGroup .F4 Ω).subtype = highestRootRankOne Ω := by
-    have h := map_inf_centralizer_map (f := (adjointGroup .F4 Ω).subtype)
+    have h := CFSG.SeitzReduction.F4Pilot.map_inf_centralizer_map (f := (adjointGroup .F4 Ω).subtype)
       (adjointGroup .F4 Ω).subtype_injective
       (⊤ : Subgroup (adjointGroup .F4 Ω)) (C3Levi Ω)
     simpa only [Subgroup.map_top, Subgroup.range_subtype, hperp, top_inf_eq,
@@ -106,11 +106,11 @@ theorem centralizer_b3Levi_eq_of_isAlgClosed :
     exact highestRoot_long.1
   have hdual : F4.dualRoot rootR = rootS := dualRoot_rootR_rootS_root1221_root1242.1
   have hneg : F4.dualRoot (-rootR) = -rootS :=
-    (dualRoot_neg (t := .F4) hr).trans (congrArg (fun x => -x) hdual)
+    (LieType.ChevTwo.Semi.reeDualRoot_neg (t := .F4) hr).trans (congrArg (fun x => -x) hdual)
   calc
     _ = (Subgroup.centralizer (C3Levi Ω : Set (adjointGroup .F4 Ω))).map f := by
       simpa only [htop, hfactor, top_inf_eq] using
-        map_inf_centralizer_map (f := f) hf
+        CFSG.SeitzReduction.F4Pilot.map_inf_centralizer_map (f := f) hf
           (⊤ : Subgroup (adjointGroup .F4 Ω)) (C3Levi Ω)
     _ = _ := by
       rw [centralizer_C3Levi_eq_of_isAlgClosed]
@@ -133,7 +133,7 @@ theorem centralizer_conjBM_eq (n : ModGL .F4 Ω) (hn : n ∈ adjointGroup .F4 Ω
     _ = (adjointGroup .F4 Ω ⊓ Subgroup.centralizer
         (rootSpan .F4 Ω b3LeviRoots : Set (ModGL .F4 Ω))).map
           (MulAut.conj n).toMonoidHom := by
-      simpa only [hnmap] using map_inf_centralizer_map
+      simpa only [hnmap] using CFSG.SeitzReduction.F4Pilot.map_inf_centralizer_map
         (f := (MulAut.conj n).toMonoidHom) (MulAut.conj n).injective
         (adjointGroup .F4 Ω) (rootSpan .F4 Ω b3LeviRoots)
     _ = _ := by rw [centralizer_b3Levi_eq_of_isAlgClosed]

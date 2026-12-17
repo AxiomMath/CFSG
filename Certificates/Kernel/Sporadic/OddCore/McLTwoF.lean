@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import Certificates.Kernel.Census.McLN
 public import CFSG.Certificates.Kernel.J2CoverSound
 public import CFSG.Sporadic.Recognition.McLASThreeLocalInputs
+import CFSG.Certificates.Kernel.J2CoverSnd.Packed
 
 public section
 
@@ -73,7 +74,7 @@ theorem sift_eq {X : Nat} (hX : canonK 275 9 (mask 9) (275 * 9) X = true) :
       siftK 275 9 (mask 9) (275 * 9) (pidn 275 9) McLC.LR McLC.TRI McLC.BP 5 0 X := by
   unfold mclSift
   rw [natArr_tabT hX]
-  exact CFSG.KC.J2Cover.siftK_eq McLK.binds McLK.hperm McLC.hl hX
+  exact CFSG.KC.J2Cover.Snd.siftK_eq' McLK.binds McLK.hperm McLC.hl hX
 
 theorem closure_eq : mulClosureH 275 sylTwoGens 200 = hRec 275 9 McLTwoS.cnt McLTwoS.T McLTwoS.PL ∧
     mulTreeOK 275 sylTwoGens (hRec 275 9 McLTwoS.cnt McLTwoS.T McLTwoS.PL).1

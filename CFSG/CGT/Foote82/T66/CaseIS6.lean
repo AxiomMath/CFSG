@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Foote82.T66.CaseIS2
 public import CFSG.CGT.Foote82.T66.CaseIS6D8
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -68,7 +71,7 @@ theorem Hyp.eq_one_of_mem_K_L (h : Hyp G L z v H₁ m ψ) {x : GLV V} (hxK : x �
     have h1 := Subgroup.mem_centralizer_iff.1 hxK.2 _ (h.jL_mem ⟨b, hb⟩)
     rw [← map_mul, ← map_mul] at h1
     exact congrArg Subtype.val (jL_injective h1).symm
-  have h1 := CaseIAut.eq_one_of_commute_alternatingGroup (by omega) hc
+  have h1 := eq_one_of_commute_alternatingGroup (by omega) hc
   rw [show a = 1 from Subtype.ext h1, map_one]
 
 theorem Hyp.yy_mul_not_mem_L (h : Hyp G L z v H₁ m ψ) {k : GLV V} (hkK : k ∈ KK G L) :
@@ -100,7 +103,7 @@ theorem SBad.exists_P (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (h4 : N
         (Subgroup.center ↥P).map P.subtype := by
   obtain ⟨s, hsS, hs4, hss, hgen⟩ := hS.exists_gen h h4
   have hys := hS.y_inv h hsS hs4 hgen
-  have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_two h.yy_orderOf
+  have hyy : yy ψ * yy ψ = 1 := mul_self_of_orderOf_eq_two h.yy_orderOf
   have hs4' : s ^ 4 = 1 := by rw [← hs4]; exact pow_orderOf_eq_one s
   set f₁ := dihHom s (yy ψ) hs4' hyy hys with hf₁
   have hy_ne : ∀ k : ℕ, yy ψ ≠ s ^ k := by
@@ -203,7 +206,7 @@ theorem SBad.exists_P (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (h4 : N
   refine ⟨P, ?_, ⟨eP.symm⟩, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨d, rfl⟩
     exact hfG d
-  · rw [← Nat.card_congr eP.toEquiv, card_prod]
+  · rw [← Nat.card_congr eP.toEquiv, m4_card_D4]
   · rw [← Nat.card_congr (Subgroup.centerCongr eP).toEquiv, card_center_prod]
   · rw [← hz]
     exact hcent _ (by

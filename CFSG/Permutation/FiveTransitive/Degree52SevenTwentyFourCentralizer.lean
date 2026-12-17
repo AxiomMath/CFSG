@@ -26,12 +26,12 @@ theorem twenty_three_not_dvd
   have hb := HighDegreeManningSupport.degree_le_two_mul_support P (by omega) h5 hnotAlt u.property hne
   rw [hcard] at hb
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,u.val.sum_cycleType,hcard] at hfixed
-  have hsle := Finset.card_le_univ g.support
+  have hsle := Finset.card_le_univ g.supportFinset
   rw [hcard] at hsle
-  change (m + 1) * 7 = u.val.support.card at hsum
-  change u.val.support.card ≤ 52 at hsle
+  change (m + 1) * 7 = u.val.supportFinset.card at hsum
+  change u.val.supportFinset.card ≤ 52 at hsle
   have hm : m + 1 = 4 := by omega
-  have hsupport : g.support.card = 28 := by change u.val.support.card = 28; omega
+  have hsupport : g.supportFinset.card = 28 := by change u.val.supportFinset.card = 28; omega
   have htype : g.cycleType = Multiset.replicate 4 7 := by rw [ht,hg,hm]
   let C := Subgroup.centralizer ({u} : Set P)
   let f : C →* Equiv.Perm X := P.subtype.comp C.subtype
@@ -41,10 +41,10 @@ theorem twenty_three_not_dvd
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     exact congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp c.property)
   let i : C →* K := f.codRestrict K hmem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (Degree28ThirteenCentralizer.centralizerToSupport g).comp i
-  let gSupport : Equiv.Perm g.support := g.subtypePerm (fun _ => g.apply_mem_support)
-  let L := Subgroup.centralizer ({gSupport} : Set (Equiv.Perm g.support))
+  let gSupport : Equiv.Perm g.supportFinset := g.subtypePerm (fun _ => g.apply_mem_supportFinset)
+  let L := Subgroup.centralizer ({gSupport} : Set (Equiv.Perm g.supportFinset))
   have hsupportMem : ∀ c : C, supportMap c ∈ L := by
     intro c
     apply Subgroup.mem_centralizer_singleton_iff.mpr
@@ -59,14 +59,14 @@ theorem twenty_three_not_dvd
     apply (injective_iff_map_eq_one _).mpr
     intro c hc
     have hcs : supportMap c = 1 := congrArg Subtype.val hc
-    have hfix : ∀ x ∈ g.support, c.val.val x = x := by
+    have hfix : ∀ x ∈ g.supportFinset, c.val.val x = x := by
       intro x hx
-      exact congrArg Subtype.val (DFunLike.congr_fun hcs (⟨x,hx⟩ : g.support))
-    have hsub : c.val.val.support ⊆ g.supportᶜ := by
+      exact congrArg Subtype.val (DFunLike.congr_fun hcs (⟨x,hx⟩ : g.supportFinset))
+    have hsub : c.val.val.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       apply Finset.mem_compl.mpr
-      exact fun hxg => Equiv.Perm.mem_support.mp hx (hfix x hxg)
-    have hsmall : c.val.val.support.card ≤ 24 := by
+      exact fun hxg => Equiv.Perm.mem_supportFinset_iff.mp hx (hfix x hxg)
+    have hsmall : c.val.val.supportFinset.card ≤ 24 := by
       have hle := Finset.card_le_card hsub
       rw [Finset.card_compl,hcard,hsupport] at hle
       exact hle
@@ -77,8 +77,8 @@ theorem twenty_three_not_dvd
     rw [hcard] at hb
     omega
   have hExtend : Equiv.Perm.ofSubtype gSupport = g :=
-    Equiv.Perm.ofSubtype_subtypePerm (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+    Equiv.Perm.ofSubtype_subtypePerm (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hSupportCycle : gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,hExtend]
   have hL : Nat.card L = 24 * 7 ^ 4 := by

@@ -5,6 +5,10 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -81,16 +85,6 @@ section Basic
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem zmod2_add_self (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [h2, zero_smul]
-
-theorem zmod2_neg (v : V) : -v = v := neg_eq_of_add_eq_zero_right (zmod2_add_self v)
-
-theorem nsmul_odd {p : ℕ} (hp : Odd p) (v : V) : p • v = v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), ZMod.natCast_eq_one_iff_odd.2 hp, one_smul]
-
 theorem mem_fixSp {t : V ≃ₗ[ZMod 2] V} {S : Submodule (ZMod 2) V} {v : V} :
     v ∈ fixSp V t S ↔ v ∈ S ∧ t v = v := by
   simp [fixSp, sub_eq_zero]
@@ -133,10 +127,6 @@ end Basic
 section Dihedral
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem apply_inv_apply (x : V ≃ₗ[ZMod 2] V) (v : V) : x (x⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]
-  rfl
 
 theorem inv_apply_apply (x : V ≃ₗ[ZMod 2] V) (v : V) : x⁻¹ (x v) = v := by
   rw [← mul_apply_eq_comp, inv_mul_cancel]
@@ -290,7 +280,7 @@ theorem dihedral_split {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V
     have h' : x (x t) + t = 0 := by
       have := congrArg x h
       rwa [hσ, map_add, apply_inv_apply, map_zero] at this
-    exact (eq_neg_of_add_eq_zero_left h').trans (zmod2_neg t)
+    exact (eq_neg_of_add_eq_zero_left h').trans (neg_V t)
   have hsurj : ∀ u ∈ T, ∃ w ∈ T, σ w = u := by
     intro u hu
     let f : T → T := fun t => ⟨σ t, hσT t t.2⟩
@@ -314,21 +304,21 @@ theorem dihedral_split {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V
       have h1 : σ (a w' + w') = 0 := by
         rw [map_add, hcomm, hw', map_add, haa]
         calc a t + t + (t + a t) = (a t + a t) + (t + t) := by abel
-          _ = 0 := by rw [zmod2_add_self, zmod2_add_self, add_zero]
+          _ = 0 := by rw [add_self_V, add_self_V, add_zero]
       have h2 := hσinj _ (T.add_mem (haT w' hw'T) hw'T) h1
-      exact (eq_neg_of_add_eq_zero_left h2).trans (zmod2_neg w')
+      exact (eq_neg_of_add_eq_zero_left h2).trans (neg_V w')
     have hwT : t + x w' ∈ T := T.add_mem ht (hxT w' hw'T)
     have haw : a (t + x w') = t + x w' := by
       have h2 : (t + x w') + a (t + x w') = 0 := by
         rw [map_add, dihedral_apply_x hax, haw']
         calc t + x w' + (a t + x⁻¹ w') = (t + a t) + (x w' + x⁻¹ w') := by abel
-          _ = 0 := by rw [← hσ, hw', zmod2_add_self]
-      exact (eq_neg_of_add_eq_zero_right h2).trans (zmod2_neg _)
+          _ = 0 := by rw [← hσ, hw', add_self_V]
+      exact (eq_neg_of_add_eq_zero_right h2).trans (neg_V _)
     have hmem : t + x w' ∈ fixSp V a T := mem_fixSp.2 ⟨hwT, haw⟩
     have hmem2 : x w' ∈ (fixSp V a T).map (x : V →ₗ[ZMod 2] V) :=
       Submodule.mem_map.2 ⟨w', mem_fixSp.2 ⟨hw'T, haw'⟩, rfl⟩
     have := Submodule.add_mem_sup hmem hmem2
-    rwa [add_assoc, zmod2_add_self, add_zero] at this
+    rwa [add_assoc, add_self_V, add_zero] at this
   refine ⟨?_, le_antisymm ?_ hspan⟩
   · rw [Submodule.disjoint_def]
     intro v hv hv'

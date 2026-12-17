@@ -24,16 +24,6 @@ theorem monoCert_size :
     ∀ i < 7, (monoCert i).pts.size = [1, 759, 1288, 16, 112, 32, 32].getD i 0 :=
   Certificates.certificate3016.2.1
 
-theorem eligList_length :
-    ∀ j < 3, (eligList j).length = [2048, 128, 64].getD j 0 :=
-  Certificates.certificate3016.2.2.1
-
-theorem monoCert_partition : ∀ j < 3,
-    (((List.range 7).filter (fun i => monoSeed.getD i 0 == j)).flatMap
-      (fun i => (monoCert i).pts.toList)).mergeSort (fun a b => decide (a ≤ b)) =
-    (eligList j).mergeSort (fun a b => decide (a ≤ b)) :=
-  Certificates.certificate3016.2.2.2.1
-
 theorem permI_spec_seed : ∀ j < 3, ∀ n ∈ validList,
     bvec 24 (permI (seedA j) n) = bvec 24 n ∘ arrFun (ainv (seedA j)) :=
   Certificates.certificate3016.2.2.2.2.1

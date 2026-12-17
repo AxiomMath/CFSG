@@ -27,7 +27,6 @@ import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cat3.Basic
 import CFSG.Quasithin.EmptyFaithful.R3cBase
 import CFSG.ClassicalInvolution.QuaternionStructure
-import CFSG.Foundations
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviProj
@@ -38,12 +37,10 @@ import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.Milestones.CL_LIT_SQTK_simple_list
 import CFSG.Monster.Code.Weights
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.B4Statement
 import CFSG.Quasithin.Background.B5Statement
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.Quasithin.Vol2.Ch1Local
-import CFSG.Sporadic.J4Base
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -55,8 +52,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate8026Base
 
 public section
 
@@ -619,7 +614,7 @@ theorem exists_inv_conj_of_lieModel_psl_of_orderOf_eq_two {Y : Type} [Group Y] {
   obtain ⟨-, K, hKf, hKfin, hKcard, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
   let : Field K := hKf
   have : Finite K := hKfin
-  have : CharP K 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hd' : orderOf (e d) = 2 := by rw [MulEquiv.orderOf_eq, hd]
   obtain ⟨τ, hτ, hrel⟩ := exists_inv_conj_statedProj_statedSL (d := e d) hd'
   refine ⟨e.symm τ, ?_, ?_⟩

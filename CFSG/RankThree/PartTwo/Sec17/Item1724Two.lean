@@ -69,7 +69,7 @@ theorem isConjIn_of_not_three_dvd {A : Subgroup G} (hA : IsE27 A) (h146 : Item14
   have hCEA : E ⊓ Subgroup.centralizer (A : Set G) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) := by
     refine le_pPrimeCoreOf_centralizer hbot (mem_scriptQ_of_le hEQ inf_le_left ?_) inf_le_right
-    exact le_normalizer_inf hAE (hAC.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAE (hAC.trans Subgroup.le_normalizer)
   exact ⟨x, ⟨hCEA hx, hER.trans hRY (Subgroup.mem_inf.mp hx).1⟩, hxT⟩
 
 end CFSG.RankThree.PartTwo.Sec17

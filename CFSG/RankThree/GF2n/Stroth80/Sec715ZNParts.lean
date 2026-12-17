@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec78Z1
 public import CFSG.RankThree.GF2n.Stroth80.Sec79Split
 public import CFSG.RankThree.GF2n.Stroth80.Sec7StepsSecOrder
 public import CFSG.RankThree.GF2n.Stroth80.Sec85Normal
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec7StepsSecOrder
 
 public section
 
@@ -155,82 +156,6 @@ theorem exists_comm_not_mem_of_hom (E : ElemMatrixIso Q X) (hQ : (polarBilin Q).
 end Split
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-private theorem sec715_CN_conj (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
-    ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ hc.CN t, g * y * g⁻¹ ∈ hc.CN t := by
-  intro g hg y hy
-  refine mem_CN_conj_of_normalizes hc (hc.Rt_le_M t hg) ?_ ?_ hy
-  · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-  · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
-
-private theorem sec715_Z0_conj (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G}
-    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) :
-    ∀ _g ∈ Rt M (LB M Q B) t, ∀ y ∈ Z0, _g * y * _g⁻¹ ∈ Z0 := fun _g hg y hy =>
-  (Subgroup.mem_normalizer_iff.mp (hZ0.mem_normalizer (fun _ρ hρ y hy =>
-    (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hρ)) y).mp hy) hg) y).mp hy
-
-private theorem sec715_plus_data (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
-    (hPts : Sec5NatPointsOmegaStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
-    (hs : Sec7Hyp hc n t) {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q)
-    {m : ℕ} (hm3 : 3 ≤ m) (hPlus : OmegaPlusNat hc t m) :
-    ∃ (r : G) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2)
-      (φ : ↥(Rt M (LB M Q B) t) →* GL (Fin m ⊕ Fin m) K) (u u' : Fin m ⊕ Fin m → K),
-      Sec7A hc t r ∧ Nat.card K = Nat.card Z ∧
-      φ.range = StatedOmega (StatedQuadPlus m K) ∧
-      φ.ker = (hc.CN t).subgroupOf (Rt M (LB M Q B) t) ∧
-      quadPlus m K u = 0 ∧ quadPlus m K u' = 0 ∧ polar (quadPlus m K) u u' ≠ 0 ∧
-      ((LB M Q B).subgroupOf (Rt M (LB M Q B) t)).map φ =
-        (ElemMatrixIso.plus hm3).LomGL u ∧
-      ((LB M Q (conjSubgroup r B)).subgroupOf (Rt M (LB M Q B) t)).map φ =
-        (ElemMatrixIso.plus hm3).LomGL u' ∧
-      IsOppDecomp (hc.CN t) Z0 (LB M Q B) (LB M Q (conjSubgroup r B))
-        (LB M Q B ⊓ hc.CN t) (LB M Q (conjSubgroup r B) ⊓ hc.CN t) := by
-  classical
-  obtain ⟨r, hr⟩ := hA G M Q Z B hc n t hs
-  have hZN := sec7ctr_Z0_le_CN hc hs hZ0
-  obtain ⟨-, hopp, -⟩ := sec7ctr_Z0_data h51 hc hs.toSec5 (Or.inr hs.omegaNat) hr hZ0 hZN
-  have hq : 1 < Nat.card Z := by
-    have := hc.hyp.q4
-    omega
-  have hLA : LB M Q (conjSubgroup r B) = conjSubgroup r (LB M Q B) :=
-    hc.LB_conj (hc.Rt_le_M t hr.mem)
-  obtain ⟨K, hKf, hKfin, hchar, hKZ, hcases⟩ :=
-    hPts G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
-  have hPlus' := hPlus
-  obtain ⟨K₀, _, _, hK₀, hrep₀⟩ := hPlus
-  have hcard₀ := card_of_naturalRep hrep₀ sec39_Z_le_Vt hK₀
-  have hι₀ : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
-    simp only [Fintype.card_sum, Fintype.card_fin]
-    omega
-  rw [hι₀] at hcard₀
-  rcases hcases with
-    ⟨m', hm', φ, u, u', hu, hu', -, -, huu', hrange, hker, hsec, hLu, hLu'⟩ |
-    ⟨m', b, c, hm', hirr, φ, u, u', hu, hu', -, -, huu', hrange, hker, hsec, hLu, hLu'⟩
-  · have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
-        (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
-    have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
-      simp only [Fintype.card_sum, Fintype.card_fin]
-      omega
-    rw [hι] at hcard
-    obtain rfl : m' = m := sec7_pin_dim hq (by rw [← hcard, ← hcard₀])
-    refine ⟨r, K, hKf, hKfin, hchar, φ, u, u', hr, hKZ, hrange, hker, hu, hu', huu', ?_, ?_, hopp⟩
-    · rw [ElemMatrixIso.LomGL_plus hm3]
-      exact hLu
-    · rw [hLA, ElemMatrixIso.LomGL_plus hm3]
-      exact hLu'
-  · exfalso
-    have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
-        (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
-        (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-    have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
-    have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
-      simp only [Fintype.card_sum, Fintype.card_fin]
-      omega
-    rw [hι] at hcard
-    obtain rfl : m' = m := sec7_pin_dim hq (by rw [← hcard, ← hcard₀])
-    exact omegaSignStatement_holds G M Q Z B hc t m' (by omega) hPlus'
-      ⟨K, hKf, hKfin, hKZ, b, c, hirr, hnat⟩
 
 theorem sec79_card_eq_omegaPlus (h51 : Stroth51Statement) (hA : Sec7AExistsStatement)
     (hPts : Sec5NatPointsOmegaStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}

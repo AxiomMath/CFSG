@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCheck
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard17U
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -79,14 +80,6 @@ theorem autModel_of_allInner {P : Subgroup G} {X₀ : Type*} [Group X₀] (eP : 
   change ((MulAut.conj x p : ↥P) : G) = (x : G) * p * (x : G)⁻¹
   rw [MulAut.conj_apply]
   simp only [coe_mul, coe_inv]
-
-theorem commutator_le_of_index_two {H : Subgroup G} (h : H.index = 2) :
-    ⁅(⊤ : Subgroup G), ⊤⁆ ≤ H := by
-  rw [commutator_le]
-  intro a _ b _
-  rw [commutatorElement_def, mul_mem_iff_of_index_two h, mul_mem_iff_of_index_two h,
-    mul_mem_iff_of_index_two h, inv_mem_iff, inv_mem_iff]
-  tauto
 
 end Model
 

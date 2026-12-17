@@ -5,6 +5,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralOddRotationCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_8_3_split
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -40,46 +43,6 @@ namespace CFSG.GorensteinWalter
 universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
-
-private lemma odd_card_field {K : Type u} [Field K] [Finite K]
-    (hodd : IsOddPrimePower (Nat.card K)) : Odd (Nat.card K) := by
-  rcases hodd with ⟨p, n, hp, hpOdd, hn, hcard⟩
-  rw [hcard]
-  exact hpOdd.pow
-
-public lemma gcd_sub_one_two_of_odd {q : ℕ} (hq : Odd q) :
-    Nat.gcd (q - 1) 2 = 2 := by
-  have h2 : 2 ∣ q - 1 := by
-    rcases hq with ⟨k, hk⟩
-    use k
-    omega
-  exact Nat.dvd_antisymm (Nat.gcd_dvd_right _ _)
-    (Nat.dvd_gcd h2 (dvd_refl 2))
-
-/-- The quotient image of an involution is an involution when the kernel has
-odd order. -/
-public theorem quotient_involution_of_involution
-    {Q : Type u} [Group Q] [Finite Q]
-    (N : Subgroup Q) [N.Normal] (hNodd : Odd (Nat.card N))
-    {x : Q} (hx : IsInvolution x) :
-    IsInvolution (QuotientGroup.mk' N x) := by
-  constructor
-  · intro hqx
-    have hxN : x ∈ N :=
-      (QuotientGroup.eq_one_iff (N := N) x).mp hqx
-    let xN : N := ⟨x, hxN⟩
-    have hxNI : IsInvolution xN := by
-      constructor
-      · intro hone
-        exact hx.1 (congrArg Subtype.val hone)
-      · exact Subtype.ext hx.2
-    have hxNOrder : orderOf xN = 2 :=
-      orderOf_eq_prime hxNI.2 hxNI.1
-    have htwo : 2 ∣ Nat.card N := by
-      rw [← hxNOrder]
-      exact orderOf_dvd_natCard xN
-    exact hNodd.not_two_dvd_nat htwo
-  · simpa using congrArg (QuotientGroup.mk' N) hx.2
 
 /-- An odd subgroup centralized by the torus involution lies in the torus,
 for a cyclic torus with dihedral normalizer (reflection `w` inverting `U`). -/
@@ -319,20 +282,6 @@ private theorem torus_centralizer_card_of_reflected
       _ = 2 * Nat.card T := by rw [hUcardT]
   rwa [← hC] at hD
 
-/-- Conjugating an element of the centralizer of a conjugate singleton into
-the centralizer of the original singleton. -/
-private theorem centralizer_conj_mem_fixed
-    {G : Type u} [Group G] (g t x : G)
-    (hx : x ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G)) :
-    g⁻¹ * x * g ∈ Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  have h' : g⁻¹ * (x * (g * t * g⁻¹)) * g =
-      g⁻¹ * ((g * t * g⁻¹) * x) * g :=
-    congrArg (fun z : G => g⁻¹ * z * g) hx
-  have h2 : g⁻¹ * x * g * t = t * (g⁻¹ * x * g) := by
-    simpa [mul_assoc] using h'
-  exact h2
-
 /-- The quotient reflected torus with exact cardinality: a cyclic torus
 `T ≤ E/Z(E)` containing the quotient involution `q ⟨t, _⟩`, of even order
 `(q ± 1)/2`, whose maximality clause controls every odd cyclic subgroup
@@ -409,7 +358,7 @@ public theorem secondCase_psl2_quotient_torus_card
   let Q : Type u := d.E ⧸ Subgroup.center d.E
   let q : d.E →* Q := QuotientGroup.mk' (Subgroup.center d.E)
   let tQ : Q := q ⟨c.t, d.t_mem_E⟩
-  have hqodd : Odd (Nat.card K) := odd_card_field hK
+  have hqodd : Odd (Nat.card K) := ComponentClassification.AschbacherKnownGroup.FactsL2.odd_card_of_isOddPrimePower hK
   have htQ : IsInvolution tQ := by
     have htE : IsInvolution (⟨c.t, d.t_mem_E⟩ : d.E) := by
       constructor
@@ -419,7 +368,7 @@ public theorem secondCase_psl2_quotient_torus_card
         simpa [pow_two] using c.t_involution.2
     change IsInvolution (QuotientGroup.mk' (Subgroup.center d.E)
       ⟨c.t, d.t_mem_E⟩)
-    exact quotient_involution_of_involution (Subgroup.center d.E)
+    exact quotient_involution_of_odd_kernel (Subgroup.center d.E)
       d.center_odd htE
   let tP : PSL2 K := e.some tQ
   have htP : IsInvolution tP := by

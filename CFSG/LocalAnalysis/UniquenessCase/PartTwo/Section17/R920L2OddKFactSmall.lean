@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverBender
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214e1
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.BenderSection
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -154,7 +155,7 @@ theorem kFactL2Odd_L2_even {Q : Type} [Group Q] [Finite Q] {f : ℕ}
     (hQ : LieModel Q .PSL 2 2 f) (hcyc : ∀ P : Subgroup Q, IsPGroup 3 ↥P → IsCyclic ↥P)
     {X W T : Subgroup Q} {n r : ℕ} (c : KCfgL2Odd X W T n r) : W = ⊤ := by
   obtain ⟨hsimple, a, b, hab⟩ :=
-    CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel c.isL2
+    ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two c.isL2
   have hnc : ¬ IsMulCommutative (Bar2 X) := fun h => hab (h.is_comm.comm a b)
   have h3Bar : 3 ∣ Nat.card (Bar2 X) := three_dvd_card_of_isL2 c.isL2
   have hdvd : Nat.card (Bar2 X) ∣ Nat.card ↥X :=
@@ -192,7 +193,7 @@ theorem kFactL2Odd_U3_even {Q : Type} [Group Q] [Finite Q] {f : ℕ} (hQ : LieMo
   have hB : fusionIsBenderGroup Q := uc22p2214_bor_bender_U3 hQ
   have hBor : fusionBenderBorel Q (2 ^ f) 3 :=
     CFSG.LocalAnalysis.EvenBN.GMSK.fusionBenderBorel_of_lieModel_PSU3 hQ
-  obtain ⟨S, hS⟩ := uc22p2214_bor_sylow c.T_sylow
+  obtain ⟨S, hS⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe c.T_sylow
   by_contra hW
   have hQle : (S : Subgroup Q) ≤ W := hS ▸ c.T_le
   have hle : W ≤ Subgroup.normalizer ((S : Subgroup Q) : Set Q) :=
@@ -207,7 +208,7 @@ theorem kFactL2Odd_U3_even {Q : Type} [Group Q] [Finite Q] {f : ℕ} (hQ : LieMo
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion c.X_le)
       (Subgroup.inclusion_injective c.X_le)
   obtain ⟨hsimpleBar, a, b, hab⟩ :=
-    CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel c.isL2
+    ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two c.isL2
   have : (CFSG.pCore 2 ↥X).Normal := CFSG.pCore_normal (p := 2) (G := ↥X)
   have hsolvBar : Group.IsSolvable (Bar2 X) := by
     have := hsolvX

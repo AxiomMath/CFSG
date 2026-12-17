@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -36,27 +37,6 @@ theorem s16c13bc_commute_of_perfect {Γ : Type*} [Group Γ] {L Z : Subgroup Γ} 
   rw [h1, MulAut.one_apply] at h2
   exact mul_inv_eq_iff_eq_mul.1 h2.symm
 
-theorem s16c13bc_map_conj_mul {Γ : Type*} [Group Γ] (A : Subgroup Γ) (x y : Γ) :
-    A.map (MulAut.conj (x * y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext g
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem s16c13bc_map_conj_one {Γ : Type*} [Group Γ] (A : Subgroup Γ) :
-    A.map (MulAut.conj (1 : Γ)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
-
-theorem s16c13bc_map_conj_cancel {Γ : Type*} [Group Γ] (A : Subgroup Γ) (x : Γ) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = A := by
-  rw [← s16c13bc_map_conj_mul, inv_mul_cancel, s16c13bc_map_conj_one]
-
-theorem s16c13bc_map_conj_inj {Γ : Type*} [Group Γ] {A B : Subgroup Γ} (x : Γ)
-    (h : A.map (MulAut.conj x).toMonoidHom = B.map (MulAut.conj x).toMonoidHom) : A = B := by
-  rw [← s16c13bc_map_conj_cancel A x, ← s16c13bc_map_conj_cancel B x, h]
-
 theorem s16c13bc_conj_mem_pair {Γ : Type*} [Group Γ] {M A : Subgroup Γ} {t : Γ} (htM : t ∈ M)
     (htne : A.map (MulAut.conj t).toMonoidHom ≠ A)
     (hcls : Set.ncard {Y : Subgroup Γ | ∃ φ ∈ M, Y = A.map (MulAut.conj φ).toMonoidHom} = 2) :
@@ -67,7 +47,7 @@ theorem s16c13bc_conj_mem_pair {Γ : Type*} [Group Γ] {M A : Subgroup Γ} {t : 
   have hsub : ({A, A.map (MulAut.conj t).toMonoidHom} : Set (Subgroup Γ)) ⊆ C := by
     intro Y hY
     rcases hY with rfl | rfl
-    · exact ⟨1, M.one_mem, (s16c13bc_map_conj_one _).symm⟩
+    · exact ⟨1, M.one_mem, (map_conj_one' _).symm⟩
     · exact ⟨t, htM, rfl⟩
   have hpair : ({A, A.map (MulAut.conj t).toMonoidHom} : Set (Subgroup Γ)).ncard = 2 :=
     Set.ncard_pair htne.symm
@@ -86,13 +66,13 @@ theorem s16c13bc_conj_pair_stable {Γ : Type*} [Group Γ] {M A : Subgroup Γ} {t
     (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj w).toMonoidHom =
       A.map (MulAut.conj t).toMonoidHom := by
   have h1 : (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj w).toMonoidHom =
-      A.map (MulAut.conj (w * t)).toMonoidHom := (s16c13bc_map_conj_mul A w t).symm
+      A.map (MulAut.conj (w * t)).toMonoidHom := (map_conj_mul_eq A w t).symm
   rcases s16c13bc_conj_mem_pair htM htne hcls (w * t) (M.mul_mem hwM htM) with h | h
   · exfalso
     apply htne
     have h2 : (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj w).toMonoidHom =
         A.map (MulAut.conj w).toMonoidHom := h1.trans (h.trans hw.symm)
-    exact s16c13bc_map_conj_inj w h2
+    exact szz_map_conj_inj w h2
   · rw [h1]
     exact h
 
@@ -105,7 +85,7 @@ theorem s16c13bc_conj_sq {Γ : Type*} [Group Γ] {M A : Subgroup Γ} {t : Γ} (h
   · exfalso
     apply htne
     have h2 : (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom =
-        A.map (MulAut.conj t).toMonoidHom := (s16c13bc_map_conj_mul A t t).symm.trans h
-    exact s16c13bc_map_conj_inj t h2
+        A.map (MulAut.conj t).toMonoidHom := (map_conj_mul_eq A t t).symm.trans h
+    exact szz_map_conj_inj t h2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightSiegInputs
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpAMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaBShape
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +109,7 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
   have hFcard : Nat.card (fixedSubgroup θs) =
       Nat.card (centralizer ({a} : Set (StatedSp N K))) := by
     rw [hfix, Subgroup.card_map_of_injective hψ]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   have hLt : L ≤ centralizer ({t} : Set G) := fun l hl =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl)
@@ -135,7 +139,7 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
   have hθη : G₀.normalizerMonoidHom ⟨(g⁻¹ * t * g) * x₀, hsxN⟩ = η := by
     rw [normalizerMonoidHom_mul' hg hx₀N hsxN, normalizerMonoidHom_eq_conj_of_mem x₀.2 hx₀N]
     change θs * MulAut.conj x₀ = η
-    rw [hα, mul_assoc, mulAut_mul_conj_eq_of_apply_eq hηx, ← mul_assoc, ← map_mul, hxx,
+    rw [hα, mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, ← map_mul, hxx,
       map_one, one_mul]
   have hzN : (z : G) ∈ normalizer (G₀ : Set G) := le_normalizer z.2
   have hztN : (z : G) * t * (z : G)⁻¹ ∈ normalizer (G₀ : Set G) :=
@@ -317,7 +321,7 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
         (Subgroup.card_dvd_of_le hΛA) 2
     have hv2 : (Nat.card A).factorization 2 =
         (Nat.card (L ⊓ centralizer ({x} : Set G) : Subgroup G)).factorization 2 + 1 := by
-      rw [hAcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+      rw [hAcard, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
         Nat.Prime.factorization_self Nat.prime_two, add_comm]
     have hv3 : (Nat.card (L ⊓ centralizer ({x} : Set G) : Subgroup G)).factorization 2 ≤
         (Nat.card (fixedSubgroup θ')).factorization 2 :=
@@ -355,7 +359,7 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
       change t * x * t⁻¹ = x
       rw [htx, mul_inv_cancel_right]
     have hcomm : θt * θ' = θ' * θt := by
-      rw [hθ', ← mul_assoc, mulAut_mul_conj_eq_of_apply_eq hθtx]
+      rw [hθ', ← mul_assoc, mul_conj_eq_of_apply hθtx]
     have hfixle : fixedSubgroup θ' ≤ fixedSubgroup θt := by
       intro u hu
       have hu1 : (u : G) ∈ (fixedSubgroup θ').map G₀.subtype := ⟨u, hu, rfl⟩
@@ -466,7 +470,7 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
           rw [h1, Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
           exact hyo
         have hwΛ : (⟨w, hwA⟩ : A) ∈ Λ.subgroupOf A := by
-          refine mem_of_odd_of_index_eq_two hΛidx ?_
+          refine mem_of_odd_of_index_two hΛidx ?_
           rw [Subgroup.orderOf_mk]
           exact hwo
         obtain ⟨u, hu, hu'⟩ := (Subgroup.mem_subgroupOf.1 hwΛ : w ∈ Λ)
@@ -659,7 +663,7 @@ theorem false_of_q2OmegaBType_derived (hset : SeitzSetting G L) (hK : Nat.card K
               Nat.card (centralizer ({spARep N 1} : Set (StatedSp N K))) := by
             rw [hw, ← map_centralizer_conjEmbed e hc'L,
               Subgroup.card_map_of_injective (conjEmbed_injective e c'),
-              card_centralizer_conj_two]
+              natCard_centralizer_conj]
           have h2a' := spACentralizerTwoPartInput_holds N 1 1 K (by rw [hK, pow_one]) (by omega)
           have h2b' := spACentralizerTwoPartInput_holds N j'' 1 K (by rw [hK, pow_one]) hj''n
           have hv : (Nat.card (centralizer ({spARep N 1} : Set (StatedSp N K)))).factorization 2 ≤

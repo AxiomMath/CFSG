@@ -28,6 +28,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62Aux
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerComponentDvd
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,48 +46,10 @@ set_option linter.unusedSectionVars false
 
 section Helpers
 
-private theorem conj_injective_of_center_eq_bot {G : Type*} [Group G]
-    (hZ : Subgroup.center G = ⊥) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  refine (injective_iff_map_eq_one _).2 fun g hg => ?_
-  have hc : g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun h => by
-    have h1 : g * h * g⁻¹ = h := by
-      simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut G => φ h) hg
-    calc h * g = g * h * g⁻¹ * g := by rw [h1]
-      _ = g * h := by group
-  rw [hZ] at hc
-  exact Subgroup.mem_bot.1 hc
-
-private theorem mul_conj_mul_inv_eq_conj {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv]
-
-private theorem apply_eq_of_mul_conj_comm {G : Type*} [Group G]
-    (hZ : Function.Injective (MulAut.conj : G →* MulAut G)) {x : G} {g : MulAut G}
-    (h : g * MulAut.conj x = MulAut.conj x * g) : g x = x := by
-  apply hZ
-  rw [← mul_conj_mul_inv_eq_conj, h, mul_inv_cancel_right]
-
-private theorem card_eq_card_inf_ker_mul_card_map' {Γ Γ' : Type*} [Group Γ] [Group Γ']
-    (φ : Γ →* Γ') (S : Subgroup Γ) :
-    Nat.card S = Nat.card (S ⊓ φ.ker : Subgroup Γ) * Nat.card (S.map φ) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.comp S.subtype)
-  have hker : (φ.comp S.subtype).ker.map S.subtype = S ⊓ φ.ker := by
-    ext x
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact Subgroup.mem_inf.2 ⟨s.2, hs⟩
-    · intro hx
-      obtain ⟨hxS, hxk⟩ := Subgroup.mem_inf.1 hx
-      exact ⟨⟨x, hxS⟩, hxk, rfl⟩
-  have hrange : (φ.comp S.subtype).range = S.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← h, hrange, ← hker, Subgroup.card_map_of_injective S.subtype_injective]
-
 private theorem card_le_card_mul_card_inf_of_le_sup {G : Type*} [Group G] [Finite G]
     {N D Y : Subgroup G} [N.Normal] (hY : Y ≤ N ⊔ D) :
     Nat.card Y ≤ Nat.card D * Nat.card ↥(Y ⊓ N) := by
-  have h := card_eq_card_inf_ker_mul_card_map' (QuotientGroup.mk' N) Y
+  have h := card_eq_card_inf_ker_mul_card_map (QuotientGroup.mk' N) Y
   rw [QuotientGroup.ker_mk'] at h
   have hmap : Y.map (QuotientGroup.mk' N) ≤ D.map (QuotientGroup.mk' N) := by
     refine (Subgroup.map_mono hY).trans ?_
@@ -127,17 +92,6 @@ private theorem card_le_of_le_cyclic {G : Type*} [Group G] [Finite G] {X H : Sub
   rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
   refine Nat.le_of_dvd hp (orderOf_dvd_of_pow_eq_one ?_)
   exact Subtype.ext (by simpa using hH _ g.2)
-
-private theorem glaPLayer_ne_bot_of_le_glaLayer {G : Type} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {X P : Subgroup G} (hP : P ≤ GLALayer X) (hpP : p ∣ Nat.card P) :
-    GLAPLayer p X ≠ ⊥ := by
-  obtain ⟨J, hJ, hpJ⟩ := CFSG.exists_glaPComponent_dvd_card_of_dvd_card_glaLayer hp
-    (hpP.trans (Subgroup.card_dvd_of_le hP))
-  intro hbot
-  have hle : J ≤ GLAPLayer p X := le_sSup hJ
-  rw [hbot, le_bot_iff] at hle
-  rw [hle, Subgroup.card_bot] at hpJ
-  exact hp.one_lt.ne' (Nat.dvd_one.1 hpJ)
 
 end Helpers
 
@@ -242,7 +196,7 @@ theorem exists_fix_glaPLayer_twE6Eight {K : Type} [Field K] [Finite K]
     (fixSubfieldRestrict σ δ) hσ₀
   have hZ₀ : Subgroup.center ↥(twistedE6RootGroup (fixSubfield δ) (fixSubfieldRestrict σ δ)) = ⊥ :=
     exceptional_fixed_center_trivial TwistTag.E6 _ (fixSubfieldRestrict σ δ)
-  have hconj₀ := conj_injective_of_center_eq_bot hZ₀
+  have hconj₀ := conj_injective_of_center_bot hZ₀
   have : Finite (MulAut ↥(twistedE6RootGroup (fixSubfield δ) (fixSubfieldRestrict σ δ))) :=
     Finite.of_injective _ MulEquiv.toEquiv_injective
   have hV₀1 : Subgroup.zpowers (MulAut.conj (⟨u₀, hu₀C⟩ :
@@ -279,7 +233,7 @@ theorem exists_fix_glaPLayer_twE6Eight {K : Type} [Field K] [Finite K]
       show (w : ModGL TwistTag.E6.tag (fixSubfield δ)) * u₀ *
         (w : ModGL TwistTag.E6.tag (fixSubfield δ))⁻¹ = u₀
       rw [← hc, mul_inv_cancel_right]
-    rw [← conj_zpow, mul_conj_mul_inv_eq_conj, hwc]
+    rw [← conj_zpow, Fischer.mul_conj_mul_inv, hwc]
     exact Subgroup.zpow_mem_zpowers _ k
   obtain ⟨τ, hτY, hτ1, Xc, D', hfix, hXc, hXD, hDq, -, -⟩ :=
     CFSG.StandardType.TwE6EndNode3.exists_coroot_data_of_two_local
@@ -477,7 +431,7 @@ theorem exists_fix_glaPLayer_twE6Eight {K : Type} [Field K] [Finite K]
     CFSG.Open.IsSubnormal.step hMN ((Subgroup.normal_subgroupOf_iff_le_normalizer hMN).2 hNM)
       (CFSG.Open.IsSubnormal.refl _)
   have hcompN := CFSG.LocalAnalysis.GLTheoremA.I142N.isComponentOf_trans hcompM hsubM
-  refine ⟨a, hA₁A haA₁, ha1, glaPLayer_ne_bot_of_le_glaLayer Nat.prime_three
+  refine ⟨a, hA₁A haA₁, ha1, glaPLayer_ne_bot_of_le_layer Nat.prime_three
     (CFSG.LocalAnalysis.GLTheoremA.I142N.le_GLALayer hcompN) ?_⟩
   rw [Subgroup.card_map_of_injective hψinj]
   exact h3D

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL2q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -48,8 +49,8 @@ theorem L2Red.inf_centralizer_qh (hD36 : D36) (hD37 : D37)
     le_normalizer_pCoreOf 2 _
   have hN : A6.g1 T V ≤ Subgroup.normalizer ((conjClosure V (A6.g1 T V) ⊓
       Subgroup.centralizer (pCoreOf 2 (A6.g1 T V) : Set G) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_of_forall_conj
-      (R := conjClosure V (A6.g1 T V) ⊓ Subgroup.centralizer (pCoreOf 2 (A6.g1 T V) : Set G))
+    fun g hg => GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm
+      (L := conjClosure V (A6.g1 T V) ⊓ Subgroup.centralizer (pCoreOf 2 (A6.g1 T V) : Set G))
       (fun k hk x hx => Subgroup.mem_inf.mpr ⟨
       (Subgroup.mem_normalizer_iff.mp (hUN hk) x).mp hx.1,
       Subgroup.mem_centralizer_iff.mpr fun q hq => by
@@ -64,7 +65,7 @@ theorem L2Red.inf_centralizer_qh (hD36 : D36) (hD37 : D37)
       inf_le_left hN with h | h
   · exact h
   · exfalso
-    have h13322 := stmt13_3_2_two_of h1332
+    have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
     have hMod := stmtL32NModule_of_inputs h1332 h1334
     obtain ⟨V₂, hV2⟩ := R.S.hyp.exists_V2 h13322 hMod h1222
     have h741 := lemma14_7_4_one R.S.hyp h13322 hMod h13314 hV2
@@ -109,7 +110,7 @@ theorem commutator_sup_eq (hF : HypF98 T V L (fsuV1 T V) V H)
     by_cases hv1 : v = 1
     · rw [hv1]
       exact one_mem _
-    rw [WrData.eq_of_card_le_two hF.card_V₁.le hv hcV hv1 hc1]
+    rw [eq_of_card_le_two hF.card_V₁.le hv hcV hv1 hc1]
     exact hcm
 
 omit [Finite G] in
@@ -161,7 +162,7 @@ theorem a114Hyp_of (hF : HypF98 T V L (fsuV1 T V) V (A6.g1 T V))
   have hUe := hF.F911_3
   have hVYU : V₁ ⊔ Quasithin.conjSub c V₁ ≤ U := sup_le hV1U hcU
   have hzV : z ∈ V₁ := hz ▸ Subgroup.mem_zpowers z
-  have hcard1 : Nat.card ↥(Quasithin.conjSub c V₁) = 2 := (card_conjSub _ _).trans hF.card_V₁
+  have hcard1 : Nat.card ↥(Quasithin.conjSub c V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans hF.card_V₁
   have hz1 : z ≠ 1 := by
     intro h1
     have : V₁ = ⊥ := by rw [← hz, h1, Subgroup.zpowers_one_eq_bot]
@@ -189,7 +190,7 @@ theorem a114Hyp_of (hF : HypF98 T V L (fsuV1 T V) V (A6.g1 T V))
       rw [Subgroup.mem_normalizer_iff]
       intro x
       have hcomm : ∀ x ∈ Quasithin.conjSub c V₁, v * x * v⁻¹ = x := fun x hx => by
-        rw [F7.isElemAbelian_comm hUe (hV1U hv) (hcU hx), mul_inv_cancel_right]
+        rw [StandardType.a8nr_comm_of_mem hUe (hV1U hv) (hcU hx), mul_inv_cancel_right]
       constructor
       · intro hx; rw [hcomm x hx]; exact hx
       · intro hx
@@ -199,10 +200,10 @@ theorem a114Hyp_of (hF : HypF98 T V L (fsuV1 T V) V (A6.g1 T V))
           rw [← h3]
           exact mul_mem (mul_mem (inv_mem (hV1U hv)) h2) (hV1U hv)
         have e : v * x * v⁻¹ = x := by
-          rw [F7.isElemAbelian_comm hUe (hV1U hv) hxU, mul_inv_cancel_right]
+          rw [StandardType.a8nr_comm_of_mem hUe (hV1U hv) hxU, mul_inv_cancel_right]
         rw [e] at hx
         exact hx
-    have h1 := L32NSet14.card_sup_mul_card_inf hN
+    have h1 := TJ1.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, mul_one, hF.card_V₁, hcard1] at h1
     exact h1
   have hQz : twoCoreCentralizer z = Q := by
@@ -242,7 +243,7 @@ theorem a114Hyp_of (hF : HypF98 T V L (fsuV1 T V) V (A6.g1 T V))
       rw [e2, sup_comm]
     rw [e, conjSub_commutator, h1]
   refine
-    { isElemAbelian := F7.isElemAbelian_mono hUe hVYU
+    { isElemAbelian := RankThree.PartTwo.Sec5.isElemAbelian_of_le hUe hVYU
       card_eq := hcard
       mem₁ := Subgroup.mem_sup_left hzV
       mem₂ := Subgroup.mem_sup_right haV

@@ -2,6 +2,8 @@ module
 
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofL3PlusInn
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -215,7 +217,7 @@ theorem mem_of_normalizer [Finite K] (hK4 : 4 ≤ Nat.card K) (h2 : (2 : K) ≠ 
       (g : Matrix (Fin 2) (Fin 2) K) * X = X * g := by
     intro g hg
     have hgX : g * X * g⁻¹ = X := by
-      rcases Item211Lie2Proof.eq_one_or_eq_neg_one_of_mem_center hg with h1 | h1
+      rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hg with h1 | h1
       · calc g * X * g⁻¹ = g * X * g⁻¹ * X⁻¹ * X := by group
           _ = X := by rw [h1, one_mul]
       · exfalso

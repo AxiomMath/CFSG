@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL4Def
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL5Def
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSL
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,10 +27,6 @@ theorem ka_orth_le_fixSub (π : G →* Y) (φ : G →* G) {α : MulAut Y}
     S.map π ≤ fixSub α := by
   rintro _ ⟨g, hg, rfl⟩
   rw [mem_fixSub, hφ, hfix g hg]
-
-theorem ka_orth_perfect_map (π : G →* Y) {S : Subgroup G} (hperf : ⁅S, S⁆ = S) :
-    ⁅S.map π, S.map π⁆ = S.map π := by
-  rw [← Subgroup.map_commutator, hperf]
 
 theorem ka_orth_mem_normalizer_map (π : G →* Y) {T N : Subgroup G}
     (hN : ∀ h ∈ T, ∀ g ∈ N, h * g * h⁻¹ ∈ N) {h : G} (hh : h ∈ T) :
@@ -71,7 +69,7 @@ theorem ka_orth_central_of_components [Finite Y] (π : G →* Y) {S : Subgroup G
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     have hperf : ⁅(Fq i).map π, (Fq i).map π⁆ = (Fq i).map π := by
       rw [← Subgroup.map_commutator,
-        CFSG.ComponentClassification.Burgoyne.PSL.commutator_eq_self_of_isQuasisimple (hq i)]
+        HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hq i)]
     have hcen := ka_central_of_quasisimple_image (π.comp (Fq i).subtype) (hq i) hp
     rw [hrange] at hcen
     refine ka_centralizes_of_perfect ((Fq i).map π) M hperf
@@ -165,7 +163,7 @@ theorem ka_all_of_orth_nf {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite 
     (fun h hh => hF2 h (proj_eq_proj_iff.1 hh.symm)) hperfS
     (fun i => (Lc i).comap SpecialLinearGroup.toGL) hFq hFle hΩsup hFn ?_
   intro p hp hp2 e hpg hc hfixL
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hp hp2 hpg (Subgroup.mem_zpowers e)
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hp hp2 hpg (Subgroup.mem_zpowers e)
   obtain ⟨D, τ, rfl⟩ := exists_semilinear_of_odd hn hodd
   have hfix : ∀ g ∈ ΩS, (conjAut n F D * fieldAut n F τ) (proj n F g) = proj n F g :=
     fun g hg => hfixL _ ⟨g, hg, rfl⟩
@@ -185,11 +183,6 @@ theorem ka_all_of_orth_nf {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite 
       Matrix.SpecialLinearGroup.map_apply_coe] at this
     exact this
   exact orth_centralizer hK hn hw hodd hc hex
-
-theorem ka_orth_congr_eq {Y : Type} [Group Y] (e β : MulAut Y) :
-    MulAut.congr e β = e * β * e⁻¹ := by
-  ext y
-  simp [MulAut.congr_apply]
 
 theorem ka_all_of_orth {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
     (hK : ringChar F ≠ 2) (A : GL (Fin n) F) (hA : (A : Matrix (Fin n) (Fin n) F)ᵀ = A)
@@ -217,7 +210,7 @@ theorem ka_all_of_orth {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
   have h1 := KAAll.of_mulEquiv (conjAut n F H⁻¹) key
   have h2 : MulAut.congr (conjAut n F H⁻¹) (conjAut n F (diagGL hw.1)⁻¹ * dualAut n F) =
       conjAut n F A * dualAut n F := by
-    rw [ka_orth_congr_eq, ← hconj, map_inv]
+    rw [congr_self_eq, ← hconj, map_inv]
     group
   rwa [h2] at h1
 

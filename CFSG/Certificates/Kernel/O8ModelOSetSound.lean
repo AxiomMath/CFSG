@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.O8ModelDefs
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.F2WordSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,26 +15,6 @@ open CFSG.KLie.CT CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2.Native CFSG.Certificate
   CFSG.EvenSmallLie CFSG.EvenSmallLie.OmegaEight.Stage1.Model
 open CFSG.KC.Enum (pidn pg permOK)
 open CFSG.Monster.B.Co2 PA
-
-private theorem perm_head {n w kS kO nb BP : ℕ} {PS PSI : ℕ → ℕ} {D : List (List Int)}
-    (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    CFSG.KC.Enum.allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at hh
-  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh
-  exact hh.2.2.2.2.1
-
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem one_nIf (c : Bool) :
-    Nat.beq (nat_lit 1) (Bool.rec (motive := fun _ => Nat) (nat_lit 0) (nat_lit 1) c) = c := by
-  cases c <;> rfl
-
-private theorem bit_eq' (X i : ℕ) : bit X i = X.testBit i := by
-  unfold bit
-  change ((X >>> i) &&& 1 == 1) = _
-  rw [Nat.and_one_is_mod, Nat.testBit, Nat.one_and_eq_mod_two]
-  cases h : X >>> i % 2 == 1 <;> simp_all
 
 private theorem testBit_orN {n : ℕ} {f : ℕ → ℕ} {j : ℕ} :
     (orN n f).testBit j = true ↔ ∃ i < n, (f i).testBit j = true := by
@@ -53,14 +36,14 @@ private theorem testBit_orN {n : ℕ} {f : ℕ → ℕ} {j : ℕ} :
 private theorem get_of_toList {a : Array ℕ} {n w P : ℕ}
     (h : a.toList = (List.range n).map fun i => fget P i w) {z : ℕ} (hz : z < n) :
     a[z]! = pg w (mask w) P z := by
-  rw [unpack_of_toList h, Orb.unpack_get hz]
+  rw [unpack_of_toList h, SporSch.unpack_getT hz]
 
 private theorem cond_iff {n w : ℕ} {PT : ℕ → Array ℕ} {PSI : ℕ → ℕ}
     (hPT : ∀ y < 64, (PT y).toList = (List.range n).map fun i => fget (PSI y) i w) {z : ℕ}
     (hz : z < n) :
     CFSG.KLie.CT.allN (nat_lit 63) (fun y => notB (Nat.beq (pg w (mask w) (PSI (Nat.succ y)) z) z)) =
       inOG PT z := by
-  rw [Bool.eq_iff_iff, ctAllN_iff, inOG, allLt_iff]
+  rw [Bool.eq_iff_iff, FixBoundK.Pair.fbkP_allN, inOG, allLt_iff]
   refine forall_congr' fun y => imp_congr_right fun hy => ?_
   have hy' : y < 63 := hy
   rw [get_of_toList (hPT (y + 1) (by omega)) hz, ctNotB_eq, bne_iff_ne, Bool.not_eq_true']
@@ -99,12 +82,6 @@ private theorem oMask_bit {n w : ℕ} {PSI : ℕ → ℕ} (z : ℕ) :
     change (pw2 z).testBit z = true
     rw [pw2_eq, Nat.testBit_two_pow_self]
 
-private theorem bitN_eq (x i : ℕ) : bitN x i = if x.testBit i then 1 else 0 := by
-  unfold bitN
-  change (x >>> i) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit, Nat.one_and_eq_mod_two]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> i) with h | h <;> simp [h]
-
 private theorem img_bit {n w O G : ℕ} (z : ℕ) :
     (imgMask n w O G).testBit z = (decide (z < n) && O.testBit (pg w (mask w) G z)) := by
   rw [Bool.eq_iff_iff]
@@ -113,7 +90,7 @@ private theorem img_bit {n w O G : ℕ} (z : ℕ) :
   constructor
   · rintro ⟨i, hi, h⟩
     change (bitN O (pg w (mask w) G i) <<< i).testBit z = true at h
-    rw [Nat.testBit_shiftLeft, bitN_eq] at h
+    rw [Nat.testBit_shiftLeft, bitN_eq'] at h
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨hzi, h⟩ := h
     split at h
@@ -129,7 +106,7 @@ private theorem img_bit {n w O G : ℕ} (z : ℕ) :
   · rintro ⟨hz, hb⟩
     refine ⟨z, hz, ?_⟩
     change (bitN O (pg w (mask w) G z) <<< z).testBit z = true
-    rw [Nat.testBit_shiftLeft, bitN_eq, ite_eq_left hb]
+    rw [Nat.testBit_shiftLeft, bitN_eq', ite_eq_left hb]
     simp
 
 private theorem img_lt {n w O G : ℕ} : imgMask n w O G < 2 ^ n := by
@@ -138,17 +115,10 @@ private theorem img_lt {n w O G : ℕ} : imgMask n w O G < 2 ^ n := by
   rw [img_bit]
   simp [show ¬ i < n by omega]
 
-private theorem fget_bit (X i n k : ℕ) :
-    (fget X i n).testBit k = (decide (k < n) && X.testBit (i * n + k)) := by
-  unfold fget
-  change ((X >>> (i * n)) &&& maskN n).testBit k = _
-  rw [F2W.maskN_eq, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
-    Bool.and_comm]
-
 private theorem fget_imgTab {n w O TI m i : ℕ} (hn : 0 < n) (hi : i < m) (k : ℕ) :
     (fget (imgTab n w O TI m) i n).testBit k = (imgMask n w O (perAt n w TI i)).testBit k := by
   have e : imgTab n w O TI m = orN m fun i => imgMask n w O (perAt n w TI i) <<< (n * i) := rfl
-  rw [fget_bit, e, F2W.testBit_orN_fields (fun _ _ => img_lt)]
+  rw [GMS.S17.testBit_fget, e, F2W.testBit_orN_fields (fun _ _ => img_lt)]
   by_cases hk : k < n
   · have h1 : (i * n + k) / n = i := by
       rw [Nat.add_comm, Nat.add_mul_div_right _ _ hn, Nat.div_eq_of_lt hk, Nat.zero_add]
@@ -191,7 +161,7 @@ private theorem mask_key {n w m TL TI : ℕ} {PT : ℕ → Array ℕ} {PSI : ℕ
   have hTi : T[i]! = unpack n w (perAt n w TL i) := hT.2 i hi
   have hinv : ∀ j < n, (invCand n T[i]!)[j]! = pg w (mask w) (perAt n w TI i) j := by
     intro j hj
-    rw [hTi, (rep_invCand hr.1).apply hj, ← hr.2.apply hj, Orb.unpack_get hj]
+    rw [hTi, (rep_invCand hr.1).apply hj, ← hr.2.apply hj, SporSch.unpack_getT hj]
   rw [fget_imgTab hn hi, img_bit]
   by_cases hj : j < n
   · have hlt : pg w (mask w) (perAt n w TI i) j < n := by
@@ -202,10 +172,6 @@ private theorem mask_key {n w m TL TI : ℕ} {PT : ℕ → Array ℕ} {PSI : ℕ
     exact (cond_iff hPT hlt).symm
   · rw [maskOfG, getD_ofFn_ge _ _ hj]
     simp [hj]
-
-private theorem map_getElem!' {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {i : ℕ} (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos a i hi]
 
 private theorem inOTG_eq {n w : ℕ} {PT : ℕ → Array ℕ} {PSI : ℕ → ℕ}
     (hPT : ∀ y < 64, (PT y).toList = (List.range n).map fun i => fget (PSI y) i w) (z : ℕ) :
@@ -229,8 +195,8 @@ theorem oSet_sound {n w : Nat} {PT : ℕ → Array ℕ} {LS : Array (Array ℕ)}
   obtain ⟨hb, hh, hl⟩ := hL
   have hn : 0 < n := hb.1
   unfold oSetOK at h
-  simp only [strictN_eq', one_nIf, ctAndB_eq, ctOrB_eq, ctNotB_eq, Bool.and_eq_true,
-    Bool.or_eq_true, Bool.not_eq_true', ctAllN_iff, ctAnyN_iff] at h
+  simp only [F2W.strictN_eq, one_nIf, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, ctNotB_eq, Bool.and_eq_true,
+    Bool.or_eq_true, Bool.not_eq_true', FixBoundK.Pair.fbkP_allN, ctAnyN_iff] at h
   obtain ⟨hA, hB, hC, hD, hE⟩ := h
   have hm : m = nO := Nat.eq_of_beq_eq_true hC
   have hsz : T.size = m := hT.1
@@ -240,12 +206,12 @@ theorem oSet_sound {n w : Nat} {PT : ℕ → Array ℕ} {LS : Array (Array ℕ)}
     fun i hi j hj => ?_⟩
   · rw [inOTG_lt hz]
   · have ht' : t < pnb := by rw [← hPB.1]; exact ht
-    rw [← getElem!_pos PB t ht, hPB.2 t ht', inOTG_eq hPT, ← bit_eq']
+    rw [← getElem!_pos PB t ht, hPB.2 t ht', inOTG_eq hPT, ← F2W.bit_eq]
     exact hA t ht'
   · simp only [Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true, List.mem_range, beq_iff_eq]
     rcases hB z hz with h0 | ⟨y, hy, e⟩
     · left
-      rw [inOTG_eq hPT, ← bit_eq']
+      rw [inOTG_eq hPT, ← F2W.bit_eq]
       exact h0
     · right
       refine ⟨y, hy, ?_⟩
@@ -270,7 +236,7 @@ theorem oSet_sound {n w : Nat} {PT : ℕ → Array ℕ} {LS : Array (Array ℕ)}
       rw [← mask_key hPT hT hn hi' (hD i hi').1, ← mask_key hPT hT hn hj' (hD j hj').1]
       by_cases hk : k < n
       · have e := hall k hk
-        rw [map_getElem!' _ _ hi, map_getElem!' _ _ (by omega)] at e
+        rw [arr_map_get! _ _ hi, arr_map_get! _ _ (by omega)] at e
         have hs : ∀ g : Array ℕ, (maskOfG n PT g)[k]! = (maskOfG n PT g).getD k false :=
           fun g => by
             rw [maskOfG_lt hk, maskOfG, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
@@ -287,10 +253,10 @@ theorem r3_sound {PT : ℕ → Array ℕ} {US T : Array (Array ℕ)} {PSI UP : N
       true)
     (h : r3OK 120 9 PSI UP kU TL TI m = true) : r3CheckG PT US T = true := by
   unfold r3OK at h
-  simp only [strictN_eq', one_nIf, ctAndB_eq, ctOrB_eq, ctNotB_eq, Bool.and_eq_true,
-    Bool.or_eq_true, Bool.not_eq_true', ctAllN_iff] at h
+  simp only [F2W.strictN_eq, one_nIf, CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, ctNotB_eq, Bool.and_eq_true,
+    Bool.or_eq_true, Bool.not_eq_true', FixBoundK.Pair.fbkP_allN] at h
   obtain ⟨h0, hE⟩ := h
-  rw [ctAllN_iff] at hI
+  rw [FixBoundK.Pair.fbkP_allN] at hI
   have hsz : T.size = m := hT.1
   unfold r3CheckG
   simp only [Bool.and_eq_true, allLt_iff, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq]
@@ -305,7 +271,7 @@ theorem r3_sound {PT : ℕ → Array ℕ} {US T : Array (Array ℕ)} {PSI UP : N
       rw [Array.all_eq_true] at hall
       have : CFSG.KLie.CT.allN kU (fun s =>
           stabK 120 9 (UP s) (fget (imgTab 120 9 (oMaskK 120 9 PSI) TI m) i 120)) = true := by
-        rw [ctAllN_iff]
+        rw [FixBoundK.Pair.fbkP_allN]
         intro s hs
         have hs' : s < US.size := by rw [hU.1]; exact hs
         have hst := hall s hs'
@@ -313,12 +279,12 @@ theorem r3_sound {PT : ℕ → Array ℕ} {US T : Array (Array ℕ)} {PSI UP : N
         unfold stabB at hst
         rw [allLt_iff] at hst
         unfold stabK
-        rw [ctAllN_iff]
+        rw [FixBoundK.Pair.fbkP_allN]
         intro z hz
         have := hst z hz
-        rw [ctOrB_eq, ctNotB_eq, bit_eq', bit_eq', Bool.or_eq_true, Bool.not_eq_true']
+        rw [HeAutK.oB_eq, ctNotB_eq, F2W.bit_eq, F2W.bit_eq, Bool.or_eq_true, Bool.not_eq_true']
         rw [Bool.or_eq_true, Bool.not_eq_true', mask_key hPT hT (by decide) hi' (hI i hi'),
-          mask_key hPT hT (by decide) hi' (hI i hi'), Orb.unpack_get hz] at this
+          mask_key hPT hT (by decide) hi' (hI i hi'), SporSch.unpack_getT hz] at this
         cases hb : (fget (imgTab 120 9 (oMaskK 120 9 PSI) TI m) i 120).testBit z
         · exact Or.inl rfl
         · rcases this with h' | h'

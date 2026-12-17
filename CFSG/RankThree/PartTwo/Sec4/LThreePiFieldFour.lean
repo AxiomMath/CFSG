@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -148,30 +153,6 @@ theorem frob_eq_of_cube {π : Bool} {q₀ : ℕ} (hq₀ : ModThree π q₀) {φ 
   rw [hφ, ← Nat.div_add_mod (piCard π q₀) 3, hr, pow_add, pow_mul, hτ, one_pow, one_mul,
     pow_one]
 
-theorem frobGL_diagTau {ψ : K ≃+* K} {τ : K} (hτ : τ ^ 3 = 1) (hψτ : ψ τ = τ) :
-    frobGL ψ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagTau_eq_diagonal, diagonal_map (map_zero _)]
-  congr 1
-  funext i
-  fin_cases i <;> simp [hψτ]
-
-theorem diagTau_offdiag {τ : K} (hτ : τ ^ 3 = 1) :
-    ∀ i j, i ≠ j → ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
-  intro i j hij
-  rw [coe_diagTau_eq_diagonal, diagonal_apply_ne _ hij]
-
-theorem diagTau_not_mem_statedScalars {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    diagTau hτ ∉ StatedScalars (Fin 3) K := by
-  rintro ⟨t, ht⟩
-  have h00 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) ht
-  have h22 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 2 2) ht
-  simp only [coe_diagTau_eq_diagonal, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.diagonal_apply_eq] at h00 h22
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_two, Matrix.tail_cons,
-    Matrix.head_cons] at h00 h22
-  exact hτ1 (h00.symm.trans h22)
-
 end Small
 
 section FourHeis
@@ -259,10 +240,6 @@ section FourHeisMain
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} [hLn : L.Normal]
   {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-omit [Finite G] in
-theorem isElemAbelian_bot : CFSG.Assembly.IsElemAbelian 3 (⊥ : Subgroup G) :=
-  ⟨⟨⟨fun x y => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
-
 theorem fieldFour_heis (hG : SectionFourHyp G) (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {f₀ : ℕ} (hf : f = 3 * f₀) {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ piCard π (p ^ f₀))
     (hφ3 : orderOf φ = 3) {ψ : K ≃+* K} (hψ : ψ = φ ∨ ψ = φ ^ 2)
@@ -335,13 +312,13 @@ theorem fieldFour_heis (hG : SectionFourHyp G) (hK : PiField π p f K) (hq : Mod
     intro h
     have hs := mem_statedScalars_of_mem_inf hK hq (e := e) h
     rw [hew] at hs
-    exact diagTau_not_mem_statedScalars hτ hτ1 hs
+    exact Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1 hs
   have hwσ : σ * (w : G) = w * σ := by
     rw [hw]
     apply commute_of_slAct_eq
     apply Subtype.ext
     rw [hσψ]
-    exact frobGL_diagTau hτ hψτ
+    exact LocalAnalysis.RankThreeTheoremC.SL3E27.frobGL_diagTau_eq hτ hψτ
   set E₁ : Subgroup G := ⊥ ⊔ Subgroup.zpowers c with hE₁
   set E₂ : Subgroup G := E₁ ⊔ Subgroup.zpowers (w : G) with hE₂
   set E₃ : Subgroup G := E₂ ⊔ Subgroup.zpowers u with hE₃
@@ -387,7 +364,7 @@ theorem fieldFour_heis (hG : SectionFourHyp G) (hK : PiField π p f K) (hq : Mod
     exact hle h
   have hunot : u ∉ E₂ := fun h => huL (hE₂L h)
   have hσnot : σ ∉ E₃ := fun h => hσB (hE₃LC h)
-  have hel₁ := isElemAbelian_sup_zpowers isElemAbelian_bot hc3' hcE
+  have hel₁ := isElemAbelian_sup_zpowers LocalAnalysis.GLTheoremA.H1017.isElemAbelian_bot_three hc3' hcE
   have hel₂ := isElemAbelian_sup_zpowers hel₁ hw3 hwE
   have hel₃ := isElemAbelian_sup_zpowers hel₂ hu3 huE
   have hel₄ := isElemAbelian_sup_zpowers hel₃ (hA.1.2 σ hσA) hσE
@@ -404,7 +381,7 @@ theorem fieldFour_heis (hG : SectionFourHyp G) (hK : PiField π p f K) (hq : Mod
     refine sup_le (sup_le (sup_le (sup_le bot_le ?_) ?_) ?_) ?_ <;>
       rw [Subgroup.zpowers_le] <;> apply Subgroup.subset_closure
     · exact Or.inl ⟨1, isPGLAt_of_mem_centralizer e hcAC.2, hone⟩
-    · refine Or.inl ⟨diagTau hτ, ?_, diagTau_offdiag hτ⟩
+    · refine Or.inl ⟨diagTau hτ, ?_, Sec14.L3PGL.offDiag_diagTau hτ⟩
       have := isPGLAt_of_mem e hπ w.2
       rwa [show (⟨(w : G), w.2⟩ : L) = w from rfl, hew] at this
     · exact Or.inl ⟨1, isPGLAt_of_mem_centralizer e huC, hone⟩
@@ -445,30 +422,6 @@ theorem slAct_trans_conjSL_of_fixed (hπ : π = false → UnitaryFieldData p f K
   simp only [MulEquiv.trans_apply, MulEquiv.symm_trans_apply, coe_conjSL]
   rw [h1, coe_conjSL_symm, map_mul, map_mul, map_inv, hhψ]
   group
-
-theorem offdiag_eq_zero_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
-    {M : GL (Fin 3) K} (h : M * diagTau hτ = diagTau hτ * M) :
-    ∀ i j, i ≠ j → (M : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
-  have hdinj : Function.Injective (![τ, τ ^ 2, 1] : Fin 3 → K) := by
-    have hv : (![τ, τ ^ 2, 1] : Fin 3 → K) = fun i => τ ^ ((i + 1 : Fin 3) : ℕ) := by
-      funext i
-      fin_cases i <;> simp
-    rw [hv]
-    exact (tau_pow_injective hτ hτ1).comp (add_left_injective 1)
-  intro i j hij
-  have h1 : ((M : Matrix (Fin 3) (Fin 3) K) *
-      ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) i j =
-      (((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-        (M : Matrix (Fin 3) (Fin 3) K)) i j := by
-    rw [← Units.val_mul, ← Units.val_mul, h]
-  rw [coe_diagTau_eq_diagonal, mul_diagonal, diagonal_mul] at h1
-  have hne : (![τ, τ ^ 2, 1] : Fin 3 → K) j - ![τ, τ ^ 2, 1] i ≠ 0 :=
-    sub_ne_zero.mpr fun h' => hij (hdinj h').symm
-  have h2 : (M : Matrix (Fin 3) (Fin 3) K) i j * ((![τ, τ ^ 2, 1] : Fin 3 → K) j -
-      ![τ, τ ^ 2, 1] i) = 0 := by
-    rw [mul_sub, h1]
-    ring
-  exact (mul_eq_zero.mp h2).resolve_right hne
 
 theorem subGL_mulVec {S : Subfield K} (B : GL (Fin 3) S) (v : Fin 3 → S) :
     ((subGL S B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ (fun r => (v r : K)) =
@@ -770,7 +723,7 @@ theorem fieldFour_frame (hG : SectionFourHyp G) (hK : PiField π p f K)
     have hs := mem_statedScalars_of_mem_inf hK hq (e := e) hvC
     rw [hev] at hs
     obtain ⟨t, ht⟩ := mem_statedScalars_of_subGL S hs
-    apply diagTau_not_mem_statedScalars hτ₁ hτ₁1
+    apply Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ₁ hτ₁1
     refine ⟨t, ?_⟩
     have hct := (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar t g₀⁻¹).eq
     calc GeneralLinearGroup.scalar (Fin 3) t =

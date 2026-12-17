@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofLattice
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res2ProofD4
 public import CFSG.RankThree.PartTwo.Sec11.Item1118Res3ProofRep
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -122,11 +123,6 @@ theorem det_d4A2Mat_pullTuple (b : Fin TwistTag.D4.tag.rank → Ωˣ) :
 theorem d4A2Mat_mul_of_mem' {g h : ModGL TwistTag.D4.tag Ω} (hh : h ∈ v0Stab Ω) :
     d4A2Mat (g * h) = d4A2Mat g * d4A2Mat h :=
   d4A2Mat_mul_of_mem hh
-
-theorem rootChar_single_t (b : Fin TwistTag.D4.tag.rank → Ωˣ) (i : Fin TwistTag.D4.tag.rank) :
-    rootChar b (Pi.single i 1) = b i := by
-  have h := rootChar_nsmul_single b i 1
-  rwa [one_smul, pow_one] at h
 
 end Model
 
@@ -316,11 +312,11 @@ theorem exists_isSL3Model_model {ℓ f j : ℕ} (hℓ : ℓ.Prime) (hℓ3 : ℓ 
     have hchar := (rootDiagUnit_eq_conj_canonicalRep_iff c' c vTt).1 (hc'.symm.trans hιy)
     have hc'1 : c' 1 = 1 := by
       have h := hchar (Pi.single 2 1)
-      rw [vTt_smul_single_two, rootChar_single_t, rootChar_single_t, hc2] at h
+      rw [vTt_smul_single_two, KS11Lie6Proof.rootChar_single, KS11Lie6Proof.rootChar_single, hc2] at h
       exact h
     have hc'2 : c' 2 = 1 := by
       have h := hchar (Pi.single 0 1)
-      rw [vTt_smul_single_zero, rootChar_single_t, rootChar_single_t, hc0] at h
+      rw [vTt_smul_single_zero, KS11Lie6Proof.rootChar_single, KS11Lie6Proof.rootChar_single, hc0] at h
       exact h
     have hF : threeSixFrob Ω Fr ε (rootDiagUnit TwistTag.D4.tag c') =
         rootDiagUnit TwistTag.D4.tag c' := by

@@ -48,7 +48,7 @@ theorem rigidity_of_good_pairs (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
     intro i j hij
     obtain ⟨x, hx, hx1, μ, hμ, hei, hej, hexc⟩ := hpair i j hij
     obtain ⟨A', ⟨S⟩, hxA'⟩ := hS x hx hx1
-    exact torus_comm_of_good_eigenpair S hxA' (bar_eq_inv_of_pow_eq_one h hpq hμ) (hbON.pair hij)
+    exact torus_comm_of_good_eigenpair S hxA' (GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hμ) (hbON.pair hij)
       hei hej hexc M τ (fun i g hg => hblock x hx hx1 i g hg)
   have hτ : τ = RingEquiv.refl K :=
     tau_eq_one_of_torus h hMunit (hbON.pair h01) (hbON.pair h02)
@@ -99,7 +99,7 @@ theorem rigidity_of_good_pairs (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2))
     apply Matrix.toLin'.injective
     apply b.ext
     intro j
-    simp only [Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact hall j
   have hself : idForm h n (b i0) (b i0) = 1 := by rw [hbON i0 i0, ite_eq_left rfl]
   have hdn : h.bar d * d = 1 := by

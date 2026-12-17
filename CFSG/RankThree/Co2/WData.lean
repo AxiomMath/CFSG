@@ -1,27 +1,20 @@
 module
 
-public import CFSG.RankThree.Co2.WCert
 public import CFSG.RankThree.Co2.CrBridge
 public import CFSG.RankThree.Co2.JClasses
 public import CFSG.RankThree.Co2.XSylow
 public import CFSG.RankThree.Co2.X9FuseCert
-public import Certificates.Certificate8102
 public import Certificates.Certificate8110
-public import Certificates.Certificate8113
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
 public import Certificates.Certificate16022
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
-public import Certificates.Certificate3138
+public import CFSG.RankThree.Co2.WCertInputs
+import CFSG.Shared.Certificates.Kernel.Co2Cen.Facts110
 
 public noncomputable section
 
@@ -35,16 +28,9 @@ open CFSG.Monster CFSG.Monster.B.Co2 CFSG.Monster.B.Short CFSG.Monster.B.TwoA
 
 local notation "M22" => Matrix (Fin 22) (Fin 22) (ZMod 2)
 
-theorem card_subW_eq_matGrp {ws : Array (List ℕ)} (hws : ∀ k < ws.size, ∀ l ∈ ws[k]!, l < 42) :
-    Nat.card (subW ws) = Nat.card (matGrp ws) := by
-  rw [← card_map_subW, le_antisymm (map_subW_le hws) (matGrp_le_map hws)]
-
 theorem wWords_size : wWords.size = 5 := rfl
 
 theorem wWords_letters : ∀ k < wWords.size, ∀ l ∈ wWords[k]!, l < 42 := by
-  decide +kernel
-
-theorem pWords1_letters : ∀ k < pWords1.size, ∀ l ∈ pWords1[k]!, l < 42 := by
   decide +kernel
 
 theorem mem_W_iff_crMat {y : Cr} :
@@ -58,9 +44,9 @@ theorem exists_of_mem_matW {x : M22} (hx : x ∈ matGrp wGenWords) :
 theorem elemTwo_W : ElemTwo (subW wWords) := by
   refine ⟨fun x hx => crMat_injective ?_, fun x hx y hy => crMat_injective ?_⟩
   · rw [map_mul, map_one]
-    exact wFacts_cert.sq _ (mem_W_iff_crMat.1 hx)
+    exact CertificateChecks.KernelSpor.Co2Cen.wFacts.sq _ (mem_W_iff_crMat.1 hx)
   · rw [map_mul, map_mul]
-    exact wFacts_cert.comm _ (mem_W_iff_crMat.1 hx) _ (mem_W_iff_crMat.1 hy)
+    exact CertificateChecks.KernelSpor.Co2Cen.wFacts.comm _ (mem_W_iff_crMat.1 hx) _ (mem_W_iff_crMat.1 hy)
 
 theorem gensW_W_zero : gensW wWords 0 = rep 1 := by
   rw [gensW, rep]
@@ -151,7 +137,7 @@ theorem typeBA_iff {y : Cr} :
 
 theorem mem_W_cases {y : Cr} (hy : y ∈ subW wWords) :
     y = 1 ∨ y = rep 1 ∨ TypeAB y ∨ TypeBA y := by
-  rcases wFacts_cert.cases _ (mem_W_iff_crMat.1 hy) with h | h | h | h
+  rcases CertificateChecks.KernelSpor.Co2Cen.wFacts.cases _ (mem_W_iff_crMat.1 hy) with h | h | h | h
   · exact Or.inl (crMat_injective (by rw [h, map_one]))
   · exact Or.inr (Or.inl (crMat_injective (by rw [h, crMat_rep (by norm_num)])))
   · exact Or.inr (Or.inr (Or.inl (typeAB_iff.2 h)))
@@ -159,14 +145,14 @@ theorem mem_W_cases {y : Cr} (hy : y ∈ subW wWords) :
 
 theorem mem_W_of_type {y : Cr} (hya : y * rep 1 = rep 1 * y) (ht : TypeAB y ∨ TypeBA y) :
     y ∈ subW wWords := by
-  refine mem_W_iff_crMat.2 (wFacts_cert.closed _ (crMat_mem_Cm y) ?_ ?_)
+  refine mem_W_iff_crMat.2 (CertificateChecks.KernelSpor.Co2Cen.wFacts.closed _ (crMat_mem_Cm y) ?_ ?_)
   · rw [← crMat_rep (by norm_num : 1 < 10), ← map_mul, ← map_mul, hya]
   · rcases ht with h | h
     · exact Or.inl (typeAB_iff.1 h)
     · exact Or.inr (typeBA_iff.1 h)
 
 theorem card_typeAB_W : Nat.card {y : subW wWords // TypeAB (y : Cr)} = 15 := by
-  rw [← wFacts_cert.card_typeAB]
+  rw [← CertificateChecks.KernelSpor.Co2Cen.wFacts.card_typeAB]
   refine Nat.card_congr (Equiv.ofBijective
     (fun y => ⟨crMat y.1, mem_W_iff_crMat.1 y.1.2, typeAB_iff.1 y.2⟩) ⟨?_, ?_⟩)
   · intro y z e
@@ -178,30 +164,27 @@ theorem card_typeAB_W : Nat.card {y : subW wWords // TypeAB (y : Cr)} = 15 := by
 theorem card_P1 : Nat.card (subW pWords1) = 131072 :=
   sylCard1.trans (by norm_num)
 
-theorem P1_le_C1 : subW pWords1 ≤ Subgroup.centralizer ({rep 1} : Set Cr) :=
-  sylLe1
-
 theorem W_le_P1 : subW wWords ≤ subW pWords1 := by
   intro y hy
-  exact (mem_subW_iff_crMat pWords1_letters).2 (wFacts_cert.le (mem_W_iff_crMat.1 hy))
+  exact (mem_subW_iff_crMat CFSG.RankThree.Co2.sylLetters1).2 (CertificateChecks.KernelSpor.Co2Cen.wFacts.le (mem_W_iff_crMat.1 hy))
 
 theorem mem_P1_iff_crMat {y : Cr} :
     y ∈ subW pWords1 ↔ crMat y ∈ matGrp pWords1 :=
-  mem_subW_iff_crMat pWords1_letters
+  mem_subW_iff_crMat CFSG.RankThree.Co2.sylLetters1
 
 theorem card_matP1_le :
     Nat.card (matGrp pWords1) ≤ 2 ^ 17 :=
-  (card_matGrp_le pWords1_letters).trans (le_of_eq (by rw [card_P1]; norm_num))
+  (card_matGrp_le CFSG.RankThree.Co2.sylLetters1).trans (le_of_eq (by rw [card_P1]; norm_num))
 
 theorem mem_center_P1 {y : Cr} (hy : y ∈ subW pWords1)
     (hc : ∀ s ∈ subW pWords1, y * s = s * y) : y = 1 ∨ y = rep 1 ∨ y = rCr ∨ y = rCr * rep 1 := by
   have hz : ∀ z ∈ matGrp pWords1, crMat y * z = z * crMat y := by
     intro z hz
-    obtain ⟨x, hx, rfl⟩ := matGrp_le_map pWords1_letters hz
+    obtain ⟨x, hx, rfl⟩ := matGrp_le_map CFSG.RankThree.Co2.sylLetters1 hz
     rw [← map_mul, ← map_mul, hc x hx]
   have h1 : crMat (rep 1) = repMat 1 := crMat_rep (by norm_num)
   have h0 : crMat rCr = repMat 0 := by rw [← rep_zero, crMat_rep (by norm_num)]
-  rcases wFacts_cert.center card_matP1_le _ (mem_P1_iff_crMat.1 hy) hz with h | h | h | h
+  rcases CertificateChecks.KernelSpor.Co2Cen.wFacts.center card_matP1_le _ (mem_P1_iff_crMat.1 hy) hz with h | h | h | h
   · exact Or.inl (crMat_injective (by rw [h, map_one]))
   · exact Or.inr (Or.inl (crMat_injective (by rw [h, h1])))
   · exact Or.inr (Or.inr (Or.inl (crMat_injective (by rw [h, h0]))))

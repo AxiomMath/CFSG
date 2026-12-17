@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TFrameL
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedInner
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
 
 public section
 
@@ -25,22 +26,10 @@ theorem det_stdN (c : F) : (stdN c).det = c ^ 2 := by
   simp [Fin.sum_univ_succ, Matrix.det_succ_row_zero, Matrix.submatrix, Fin.succAbove]
   ring
 
-theorem sq_sub_mul_ne_zero {c : F} (hc : ¬ IsSquare c) {a b : F} (hab : a ≠ 0 ∨ b ≠ 0) :
-    a ^ 2 - b ^ 2 * c ≠ 0 := by
-  intro h0
-  rcases eq_or_ne b 0 with hb | hb
-  · rw [hb] at h0
-    have : a = 0 := by simpa using h0
-    rcases hab with ha | hb' <;> contradiction
-  · apply hc
-    refine ⟨a / b, ?_⟩
-    field_simp
-    linear_combination -h0
-
 theorem eq_zero_of_smul_add_mulVec_eq_zero {c : F} (hc : ¬ IsSquare c)
     {X : Matrix (Fin 4) (Fin 4) F} (hX : X * X = c • 1) {a b : F} {v : Fin 4 → F}
     (hv : a • v + b • (X *ᵥ v) = 0) (hab : a ≠ 0 ∨ b ≠ 0) : v = 0 := by
-  have hsum := sq_sub_mul_ne_zero hc hab
+  have hsum := sq_sub_ne_zero hc hab
   have hXX : ∀ w : Fin 4 → F, X *ᵥ (X *ᵥ w) = c • w := by
     intro w
     rw [Matrix.mulVec_mulVec, hX, Matrix.smul_mulVec, Matrix.one_mulVec]
@@ -119,7 +108,7 @@ theorem exists_mul_eq_mul_stdN {c : F} (hc : ¬ IsSquare c) {X : Matrix (Fin 4) 
           exact hg'
         rw [this]
         exact Submodule.neg_mem _ hmem1
-      have hsum : g 2 ^ 2 - g 3 ^ 2 * c ≠ 0 := sq_sub_mul_ne_zero hc hne'
+      have hsum : g 2 ^ 2 - g 3 ^ 2 * c ≠ 0 := sq_sub_ne_zero hc hne'
       have hv₂W : v₂ ∈ W := by
         have h1 : g 2 • (g 2 • v₂ + g 3 • (X *ᵥ v₂)) -
             g 3 • (X *ᵥ (g 2 • v₂ + g 3 • (X *ᵥ v₂))) = (g 2 ^ 2 - g 3 ^ 2 * c) • v₂ := by
@@ -168,12 +157,12 @@ theorem exists_frame_of_finrank_three (hK : ringChar F ≠ 2) {Y : Matrix (Fin 4
   have hDd : (D : Matrix (Fin 4) (Fin 4) F) = dOne := by
     rw [hD, dOne]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, h3, map_smul, Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, h3, map_smul, Basis.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   refine ⟨P, ?_⟩
   have h1 : (⟨Y, Y, hY, hY⟩ : GL (Fin 4) F) * P = P * D := by
     rw [← hPD, ← mul_assoc, ← mul_assoc, mul_inv_cancel, one_mul]
@@ -197,7 +186,8 @@ theorem exists_frame_t1_L4 (hK : ringChar F ≠ 2) {X : Matrix (Fin 4) (Fin 4) F
       add_eq_zero_iff_eq_neg] at hv
     rw [neg_one_smul, hv]
   have hdetT := det_eq_of_isCompl_smul hc hTp hTm
-  rw [LinearMap.det_toLin', hdet, one_pow, one_mul] at hdetT
+  have hdX : LinearMap.det (toLin' X) = X.det := Matrix.det_mulVecLin X
+  rw [hdX, hdet, one_pow, one_mul] at hdetT
   have hodd : Odd (Module.finrank F (LinearMap.ker (toLin' X + 1))) := by
     rcases Nat.even_or_odd (Module.finrank F (LinearMap.ker (toLin' X + 1))) with he | ho
     · exfalso
@@ -215,7 +205,7 @@ theorem exists_frame_t1_L4 (hK : ringChar F ≠ 2) {X : Matrix (Fin 4) (Fin 4) F
     have hker : LinearMap.ker (toLin' (-X) - 1) = LinearMap.ker (toLin' X + 1) := by
       ext v
       simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply,
-        one_apply_eq_self, toLin'_apply, Matrix.neg_mulVec]
+        one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.neg_mulVec]
       constructor <;> intro h <;> linear_combination -h
     obtain ⟨P, hP⟩ := exists_frame_of_finrank_three hK hYY (by rw [hker, h3])
     exact ⟨P, -1, Or.inr rfl, by rw [neg_one_smul]; exact hP⟩

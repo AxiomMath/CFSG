@@ -30,6 +30,7 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.XbarGen
 import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.KDichotomy
 import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.KEngine2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelInvolutionFusion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -457,7 +458,7 @@ theorem ggCommonJSpTwo_label_dense {K : Type} [Field K] [Finite K] (hK : Nat.car
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 2) h
   have hdim : Module.finrank K (LinearMap.range
       (Matrix.toLin' (1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K))) = 2 * r := by
-    rw [Matrix.toLin'_one, LinearMap.range_id, finrank_top,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearMap.range_id, finrank_top,
       Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
     omega
   have hmr : m = r := by
@@ -488,7 +489,7 @@ theorem ggCommonJSpTwo_label_dense {K : Type} [Field K] [Finite K] (hK : Nat.car
   have hcomp : CFSG.IsComponent (J.subgroupOf F) :=
     (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJεF.1).1 hJεF
   have hmapped : CFSG.IsComponent ((J.subgroupOf F).map eGU.toMonoidHom) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent eGU hcomp
+    LocalCores.isComponent_map_mulEquiv eGU hcomp
   have htop : CFSG.Assembly.IsComponentOf ((J.subgroupOf F).map eGU.toMonoidHom) ⊤ :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_top_iff_native _).2 hmapped
   have hmap : CFSG.Assembly.IsComponentOf (((J.subgroupOf F).map eGU.toMonoidHom).map
@@ -581,7 +582,7 @@ theorem ggCommonJSpTwo_label_sparse {K : Type} [Field K] [Finite K] (hK : Nat.ca
       have h1 : ¬(r = 1 ∧ Nat.card K = 2) := by rintro ⟨h, -⟩; omega
       have h2 : ¬(r = 2 ∧ Nat.card K = 2) := by rintro ⟨h, -⟩; omega
       have hQ : CFSG.Assembly.IsQuasisimple (⊤ : Subgroup (StatedSp r K)) :=
-        CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv
+        Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv
           (Sp.isQuasisimple_statedSp_of_not_small (K := K) hm h1 h2)
       refine CFSG.StandardType.GGHalf.eq_of_isComponentOf_isQuasisimple hQ ?_
       rwa [hcent] at hJ
@@ -686,7 +687,7 @@ theorem ggCommonJSpTwo_label_sparse {K : Type} [Field K] [Finite K] (hK : Nat.ca
       (QuotientGroup.congr (Subgroup.center ↥J) (Subgroup.center (alternatingGroup (Fin 6)))
         e6 (Subgroup.map_center_eq e6)).trans
         ((QuotientGroup.quotientMulEquivOfEq
-          CFSG.EvenSporadicStandard.M22Std.center_alternatingGroup_six).trans
+          center_alternatingGroup_six).trans
           QuotientGroup.quotientBot)
     exact CFSG.LocalAnalysis.GLTheoremA.Y10GSympLabel.ggHasLabel_b2der eZ
   ·
@@ -705,7 +706,7 @@ theorem ggCommonJSpTwo_label_sparse {K : Type} [Field K] [Finite K] (hK : Nat.ca
     subst hsr
     let eJ : ↥J ≃* StatedSp (r - 1) K := (MulEquiv.subgroupCongr hJeq).trans e
     have hZsp : Subgroup.center (StatedSp (r - 1) K) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := r - 1)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (n := r - 1)
         (by omega)
     have hZ : Subgroup.center ↥J = ⊥ := by
       rw [eq_bot_iff]
@@ -752,7 +753,7 @@ theorem ggCommonJSpTwo_label_a6 {K : Type} [Field K] [Finite K] (hK : Nat.card K
     (QuotientGroup.congr (Subgroup.center ↥J) (Subgroup.center (alternatingGroup (Fin 6)))
       e (Subgroup.map_center_eq e)).trans
       ((QuotientGroup.quotientMulEquivOfEq
-        CFSG.EvenSporadicStandard.M22Std.center_alternatingGroup_six).trans
+        center_alternatingGroup_six).trans
         QuotientGroup.quotientBot)
   exact CFSG.LocalAnalysis.GLTheoremA.Y10GSympLabel.ggHasLabel_b2der eZ
 

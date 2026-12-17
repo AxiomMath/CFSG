@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off5
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,7 +25,7 @@ theorem Hyp3.offender (h : Hyp3 H S x) :
   obtain ⟨a, haA, haQ⟩ := Set.not_subset.1 hAQ
   have haS : a ∈ S := hA.1 haA
   have haJ : a ∈ thompsonJ S := le_iSup₂ (f := fun A (_ : IsMaxElemAbelian S A) => A) A hA haA
-  have hx3 := mul_mul_eq_one_of_orderOf h.ord
+  have hx3 := mul_self_mul_self_eq_one h.ord
   have hNn : (nQ H x).Normal := h.sig.nQ_normal h.ord
   have hxN : ∀ n ∈ nQ H x, x * n * x⁻¹ ∈ nQ H x := fun n hn => hNn.conj_mem n hn x
   have hxinv : ∀ n ∈ nQ H x, x⁻¹ * n * x ∈ nQ H x := fun n hn => by

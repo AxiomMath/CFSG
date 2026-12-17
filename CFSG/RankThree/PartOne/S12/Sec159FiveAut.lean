@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.Sec159Aut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -112,19 +114,6 @@ theorem torusImage_bound_gen {p : ℕ} (hp : p.Prime) {E X : Subgroup G} [Finite
       rw [← e2, ← e1]
     rw [h1, ← orderOf_injective F hF t]
     exact hord _
-
-theorem orderOf_perm_five_le (σ : Equiv.Perm (Fin 5)) : orderOf σ ≤ 6 := by
-  have h : ∀ τ : Equiv.Perm (Fin 5), τ ^ 4 = 1 ∨ τ ^ 3 = 1 ∨ τ ^ 5 = 1 ∨ τ ^ 6 = 1 := by
-    decide +kernel
-  rcases h σ with h4 | h3 | h5 | h6
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h4)).trans (by norm_num)
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h3)).trans (by norm_num)
-  · exact (Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h5)).trans (by norm_num)
-  · exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h6)
-
-theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  simp [Nat.factorial]
 
 theorem torusImage_bound120 {p : ℕ} (hp : p.Prime) {E X : Subgroup G} [Finite G]
     (hEexp : ∀ e ∈ E, e ^ p = 1) {b : G} (hbE : b ∈ E) (hb1 : b ≠ 1)

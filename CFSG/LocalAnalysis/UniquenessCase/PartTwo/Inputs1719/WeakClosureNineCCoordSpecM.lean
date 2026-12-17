@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCCoordSpecK
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCCoordGen
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -156,7 +157,7 @@ theorem mov_spec {L₀ T₀ : Subgroup P10} {TL : List (List ℕ)} (hT : Desc T�
     · rw [List.getElem_zip]
   have hpass := hall (El[i], m) hzip
   let D : KData := Hs.getD m.k KData.dflt
-  have hDmem : D ∈ Hs := getD_mem_of_lt KData.dflt hpass.1
+  have hDmem : D ∈ Hs := getD_mem' KData.dflt hpass.1
   have hmc : movCheck TL D (El[i]) m = true := hpass.2
   obtain ⟨H, -, y, -, -, -, -, -, hmodel⟩ :=
     movModel_of_check hT hT2 (hHs D hDmem) (hHg D hDmem) hE hmc
@@ -198,7 +199,7 @@ theorem star_spec {L₀ T₀ Es₀ : Subgroup P10} {TL Est : List (List ℕ)} (h
   have hk : m.k < Hs.length := hpass''.1
   have hstar : starCheck TL (Hs.getD m.k KData.dflt) Est (El[i]) m = true := hpass''.2
   let D : KData := Hs.getD m.k KData.dflt
-  have hDmem : D ∈ Hs := getD_mem_of_lt KData.dflt hk
+  have hDmem : D ∈ Hs := getD_mem' KData.dflt hk
   have hD : D.check TL = true := hHs D hDmem
   obtain ⟨hp, hmc, hnormEst, hstarall⟩ := by
     simpa only [starCheck, Bool.and_eq_true, beq_iff_eq, and_assoc] using hstar

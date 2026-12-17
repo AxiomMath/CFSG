@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P20c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20zbb
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.QuotInfBar2
 import CFSG.Adapters.LieModelOrders
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -193,7 +194,7 @@ theorem uc22s2112r34q35_false_four (hKF1 : KFieldAutOdd) (hPF : KQ35PermFive) {D
   obtain ⟨P, ψ, hψ, hperm⟩ := uc22s2112r34_exists_innerHom_permutes hZ hRN
     (fun x hx => uc22s2112r34q35_inner_of_mem hKF1 hL hp hp2 hadm hX hA1 hRee hBN hfaith h5
       le_rfl hrg hRB hRr hx)
-    (uc22p2214_isSylowOf_inf D.sylowM hL.1) D.sylowM.isPGroup hRT
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) D.sylowM.isPGroup hRT
   have hψ5 : IsPGroup 5 ψ.range := hR5.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
   have hbot : ψ.range = ⊥ := by
     rcases hcase with ⟨rfl, rfl⟩ | hK

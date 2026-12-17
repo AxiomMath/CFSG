@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S6TwoC
 public import CFSG.LargeExtraspecial.S6ThreeG
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -176,11 +177,11 @@ theorem timmesfeld_6_2_one :
   have hy'W : y' ∈ W S g t := by rw [W_eq_clPre]; exact ⟨hy'Q, hv.2⟩
   have hzW : S.z ∈ W S g t := by rw [W_eq_clPre]; exact S.z_mem_clPre _
   have hmem : y * y' ∈ (S.Qa g ⊓ W S g t) ⊔ (S.Qa ((h : G) * g) ⊓ W S g t) :=
-    mul_mem (mem_sup_left ⟨hy.2, hyW⟩) (mem_sup_right ⟨hy'.2, hy'W⟩)
+    mul_mem (Subgroup.mem_sup_left ⟨hy.2, hyW⟩) (Subgroup.mem_sup_right ⟨hy'.2, hy'W⟩)
   rw [← S.cl_mul hyQ hy'Q] at huv
   rcases (S.cl_eq_cl_iff (S.QG.mul_mem hyQ hy'Q) hxQ).mp huv with rfl | rfl
   · exact hmem
-  · exact mul_mem hmem (mem_sup_left ⟨S.z_mem_Qa H.conj_mem H.conj_ne, hzW⟩)
+  · exact mul_mem hmem (Subgroup.mem_sup_left ⟨S.z_mem_Qa H.conj_mem H.conj_ne, hzW⟩)
 
 include hNo in
 theorem timmesfeld_6_2_two :
@@ -248,7 +249,7 @@ theorem timmesfeld_6_2_two :
       omega
     obtain ⟨d, hdK, hd0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hK0
     have haT : aV ht ∈ T := by
-      rcases mem_span_cl_iff.mp (hKa hdK) with h0 | rfl
+      rcases mem_span_singleton_iff.mp (hKa hdK) with h0 | rfl
       · exact absurd h0 hd0
       · exact hdK.1
     have hTker : T ≤ LinearMap.ker (β (aV ht)) := by
@@ -280,7 +281,7 @@ theorem timmesfeld_6_2_two :
         ((Wt S g t).map (Vt S g t).mkQ).subtype := by
     refine eq_comap_map_of_iff le_sup_right fun w hw => ?_
     rw [mem_fixOf_secRepSub_iff haQ hX hY hR0R hN hZ (K := (S.Lbar g : Set S.O))
-      (fun x hx => mem_sup_left hx) (fun e he => ?_) hw]
+      (fun x hx => Subgroup.mem_sup_left hx) (fun e he => ?_) hw]
     · exact forall_apply_sub_mem_Vt_iff_a H hNo C ht ht1 hVQ hh hb hPI hw
     · rw [SetLike.mem_coe, ← hEa, ← map_subgroupOf_resV haQ ht]
       constructor
@@ -294,14 +295,14 @@ theorem timmesfeld_6_2_two :
         ((Wt S g t).map (Vt S g t).mkQ).subtype := by
     refine eq_comap_map_of_iff le_sup_right fun w hw => ?_
     rw [mem_fixOf_secRepSub_iff haQ hX hY hR0R hN hZ (K := (S.Lbar ((h : G) * g) : Set S.O))
-      (fun x hx => mem_sup_right hx) (fun e he => ?_) hw]
+      (fun x hx => Subgroup.mem_sup_right hx) (fun e he => ?_) hw]
     · exact forall_apply_sub_mem_Vt_iff_b H hNo C ht ht1 hVQ hh hb hPI hw
     · rw [SetLike.mem_coe, ← hEb]
       constructor
       · rintro ⟨x, hx, hex⟩
         exact ⟨x, hx, LinearEquiv.ext fun v =>
           Subtype.ext ((hex v).trans
-            (coe_resV_apply haQ ⟨x, hR0R (mem_sup_right hx)⟩ v).symm)⟩
+            (coe_resV_apply haQ ⟨x, hR0R (Subgroup.mem_sup_right hx)⟩ v).symm)⟩
       · rintro ⟨x, hx, rfl⟩
         exact resV_mem_LhmodN haQ hth hx
   have hdec := sup_eq_Wt H C ht ht1 hVQ hh hb hP

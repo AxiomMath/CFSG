@@ -20,7 +20,7 @@ theorem rigid_pos {Ω : Type} [Field Ω] (τ : Ω ≃+* Ω) (k₂ : Subfield Ω)
           a⁻¹)) :
     ∀ t ∈ k₂, τ t = t := by
   have : Group.IsPerfect SL(3, k₂) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
   have h' := exists_discrepancy_conj (T := fun A : SL(3, k₂) => Matrix.SpecialLinearGroup.toGL
     (Matrix.SpecialLinearGroup.map τ.toRingHom (Matrix.SpecialLinearGroup.map k₂.subtype A)))
     (X := fun A : SL(3, k₂) => Matrix.SpecialLinearGroup.toGL
@@ -50,7 +50,7 @@ theorem rigid_neg {Ω : Type} [Field Ω] (τ : Ω ≃+* Ω) (k₂ : Subfield Ω)
           a⁻¹)) :
     False := by
   have : Group.IsPerfect SL(3, k₂) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (le_refl 3)
   have h' := exists_discrepancy_conj (T := fun A : SL(3, k₂) => invTransposeHom
     (Matrix.SpecialLinearGroup.toGL (Matrix.SpecialLinearGroup.map τ.toRingHom
       (Matrix.SpecialLinearGroup.map k₂.subtype A))))

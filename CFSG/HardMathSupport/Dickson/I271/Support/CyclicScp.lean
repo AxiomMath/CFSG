@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.Support.OuterStep
 public import CFSG.HardMathSupport.Dickson.I271.Support.CyclicSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -82,20 +84,6 @@ theorem exists_pow_inv_mul_mem_centralizer (hp : p.Prime) (hel : IsElemAbelian p
   simpa using h3
 
 omit [Finite X] in
-theorem mem_center_of_mem_centralizer {y : ↥K} (h : (y : X) ∈ Subgroup.centralizer (K : Set X)) :
-    y ∈ Subgroup.center ↥K := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext (Subgroup.mem_centralizer_iff.1 h g g.2)
-
-omit [Finite X] in
-theorem mem_centralizer_of_mem_center {y : ↥K} (h : y ∈ Subgroup.center ↥K) :
-    (y : X) ∈ Subgroup.centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  exact (congrArg Subtype.val (Subgroup.mem_center_iff.1 h ⟨g, hg⟩))
-
-omit [Finite X] in
 theorem normalizerMonoidHom_pow_eq_one {b : X} (hbN : b ∈ Subgroup.normalizer (K : Set X))
     {n : ℕ} (hb : b ^ n = 1) : (K.normalizerMonoidHom ⟨b, hbN⟩) ^ n = 1 := by
   rw [← map_pow]
@@ -144,7 +132,7 @@ theorem Chev204Hyp.inducesInnerIn_of_cyclic (hK65 : KD65 p) (hH : Chev204Hyp p K
     exact mem_of_mem_centralizer_orderOf_eq_prime hH.scp hyC hyo'
   have hyC : (y : X) ∉ Subgroup.centralizer (K : Set X) := by
     intro h
-    have := mem_center_of_mem_centralizer h
+    have := mem_center_of_mem_centralizer_twistedA h
     rw [hZ, Subgroup.mem_bot] at this
     rw [this, orderOf_one] at hyo
     exact hp.one_lt.ne hyo
@@ -175,14 +163,14 @@ theorem Chev204Hyp.exists_gen (hH : Chev204Hyp p K B) (hcyc : autOrderIn B K ≤
     exact Subgroup.mul_mem _ h hk₀c
   have hcomm : k₀ * c₀ = c₀ * k₀ := Subgroup.mem_centralizer_iff.1 hk₀c k₀ hk₀K
   set k : ↥K := ⟨k₀, hk₀K⟩ with hkdef
-  refine ⟨k, b₀, hb₀B, ?_, fun h => hk₀C (mem_centralizer_of_mem_center h), ?_, ?_⟩
+  refine ⟨k, b₀, hb₀B, ?_, fun h => hk₀C (coe_mem_centralizer_of_mem_center h), ?_, ?_⟩
   · intro x hx
     have h1 : x * c₀ = c₀ * x := Subgroup.mem_centralizer_iff.1 hk₀c x hx
     calc b₀ * x * b₀⁻¹ = k₀ * (c₀ * x * c₀⁻¹) * k₀⁻¹ := by rw [hb₀]; group
       _ = k₀ * (x * c₀ * c₀⁻¹) * k₀⁻¹ := by rw [h1]
       _ = k₀ * x * k₀⁻¹ := by group
   ·
-    apply mem_center_of_mem_centralizer
+    apply mem_center_of_mem_centralizer_twistedA
     have hb₀p : b₀ ^ p = 1 := hH.elem.2 b₀ hb₀B
     have h1 : k₀ ^ p * c₀ ^ p = 1 := by
       rw [← Commute.mul_pow hcomm, ← hb₀, hb₀p]
@@ -231,7 +219,7 @@ theorem Chev204Hyp.exists_gen (hH : Chev204Hyp p K B) (hcyc : autOrderIn B K ≤
       rw [this]
       exact Subgroup.mul_mem _ hc₀j hj
     have hz : (k ^ j)⁻¹ * x ∈ Subgroup.center ↥K := by
-      apply mem_center_of_mem_centralizer
+      apply mem_center_of_mem_centralizer_twistedA
       simpa [hkdef] using hmem
     have hxe : x = k ^ j * ((k ^ j)⁻¹ * x) := by group
     rw [hxe]

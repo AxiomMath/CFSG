@@ -120,10 +120,10 @@ theorem charTwo_noChi0_of_quotient_E {G : Type*} [Group G] [Finite G] {K : Subgr
     have := congrArg (fun y : ↥φ.ker => ((y : ↥K) : ↥K)) hc
     simp only [OneMemClass.coe_one, SubgroupClass.coe_pow] at this
     simpa [pow_add, pow_mul] using this
-  have hQKle : QK ≤ CFSG.pCore 2 ↥K := le_pCore_of_normal hQK2
+  have hQKle : QK ≤ CFSG.pCore 2 ↥K := J4Fam.le_pCore_two hQK2
   have hQKim : QK.map φ = Q := Subgroup.map_comap_eq_self_of_surjective hφ Q
   refine ⟨?_, ?_⟩
-  · rw [charTwo_iff_internal]
+  · rw [F6.charTwo_iff_centralizer_le]
     intro x hx
     apply hQKle
     show φ x ∈ Q

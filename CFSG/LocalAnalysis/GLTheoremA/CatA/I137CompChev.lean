@@ -64,7 +64,7 @@ theorem isChevSimple_two_of_chev_comp (hb : LieOrderBridge) (hA : Chev2OddAmb) {
         · simp [onLie] at hi
         · simp [onLie] at hi
         · rw [← hi]
-          exact S8.lie_characteristic_prime d
+          exact TauCeti.LieTypeIndex.characteristic_prime d
         · simp [onLie] at hi
       · rcases eq_two_or_three_or_five_of_ambiguousChev hi with rfl | rfl | rfl
         · exact absurd rfl hq2

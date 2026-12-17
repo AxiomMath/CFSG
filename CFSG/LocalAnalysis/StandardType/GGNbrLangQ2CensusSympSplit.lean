@@ -20,60 +20,6 @@ open CFSG.Open (StatedSL StatedSp)
 open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp
 open CFSG.StandardType.ClassicalPosition CFSG.StandardType.ClassicalBlocks
 
-private theorem q2cSpS_two_le_of_isSimpleGroup_centerQuot_statedSL {m : ℕ} {E : Type} [Field E]
-    [Finite E]
-    (hsimp : IsSimpleGroup (StatedSL m E ⧸ Subgroup.center (StatedSL m E))) : 2 ≤ m := by
-  by_contra h
-  have hm1 : m ≤ 1 := by omega
-  have hsub : Subsingleton (StatedSL m E) :=
-    CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one hm1
-  have hntq : Nontrivial (StatedSL m E ⧸ Subgroup.center (StatedSL m E)) := hsimp.toNontrivial
-  have hsubq : Subsingleton (StatedSL m E ⧸ Subgroup.center (StatedSL m E)) := by
-    constructor
-    intro a b
-    induction a using QuotientGroup.induction_on with
-    | H a =>
-      induction b using QuotientGroup.induction_on with
-      | H b =>
-        rw [QuotientGroup.eq]
-        have h1 : a⁻¹ * b = 1 := hsub.elim _ _
-        rw [h1]
-        exact (Subgroup.center (StatedSL m E)).one_mem
-  obtain ⟨a, b, hab⟩ := hntq
-  exact hab (hsubq.elim a b)
-
-private theorem q2cSpS_two_le_of_card_two_statedSL {f : ℕ} {E : Type} [Field E] [Finite E]
-    (hf : 1 ≤ f) (hcard : Nat.card E = 2 ^ f)
-    (hperf : commutator (StatedSL 2 E) = ⊤)
-    (hsimp : IsSimpleGroup (StatedSL 2 E ⧸ Subgroup.center (StatedSL 2 E))) : 2 ≤ f := by
-  by_contra hf2
-  have hf1 : f = 1 := by omega
-  have hcard2 : Nat.card E = 2 := by rw [hcard, hf1, pow_one]
-  have hcardSL : Nat.card (StatedSL 2 E) = 6 := by
-    rw [CFSG.Open.StatedAPI.card_statedSL_two, hcard2]
-    norm_num
-  have hsolv : Group.IsSolvable (StatedSL 2 E) := by
-    have hcard6 : @Fintype.card (StatedSL 2 E) (Fintype.ofFinite _) = 2 ^ 1 * 3 ^ 1 := by
-      rw [← @Nat.card_eq_fintype_card (StatedSL 2 E) (Fintype.ofFinite _), hcardSL]
-      norm_num
-    exact @CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-      (StatedSL 2 E) _ (Fintype.ofFinite _) 2 3 1 1 Nat.prime_two Nat.prime_three
-      (by norm_num) hcard6
-  have hntq : Nontrivial (StatedSL 2 E ⧸ Subgroup.center (StatedSL 2 E)) := hsimp.toNontrivial
-  have hnt : Nontrivial (StatedSL 2 E) :=
-    @Function.Surjective.nontrivial (StatedSL 2 E)
-      (StatedSL 2 E ⧸ Subgroup.center (StatedSL 2 E)) hntq (QuotientGroup.mk)
-      (QuotientGroup.mk_surjective (s := Subgroup.center (StatedSL 2 E)))
-  have hperf' : Group.IsPerfect (StatedSL 2 E) := Group.isPerfect_def.mpr hperf
-  exact @Group.IsPerfect.not_isSolvable (StatedSL 2 E) _ hnt hperf' hsolv
-
-private theorem q2cSpS_largeEvenInLambda2_linearLabel {m f : ℕ} (hm : 2 ≤ m) (hf : 1 ≤ f)
-    (hmf : m = 2 → 2 ≤ f) : LargeEvenInLambda2 (⟨.A, m - 1, f⟩ : LargeEvenLabel) := by
-  refine ⟨hf, by show 1 ≤ m - 1; omega, ?_⟩
-  intro h
-  have h' : m - 1 = 1 := by simpa using h
-  exact hmf (by omega)
-
 private theorem q2cSpS_labelIso_A_A {r n r' n' : ℕ}
     (h : GGLabelIso (⟨.A, r, n⟩ : LargeEvenLabel) ⟨.A, r', n'⟩) : r = r' ∧ n = n' := by
   rcases h with h | h | h | h | h | h | h | h
@@ -81,27 +27,6 @@ private theorem q2cSpS_labelIso_A_A {r n r' n' : ℕ}
   · rcases h.2.1 with h' | h' <;> exact (by cases h')
   · exact (by cases h.1)
   · exact (by cases h.2)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-  · exact (by cases h.1)
-
-private theorem q2cSpS_solvable_projectiveSL_two_small
-    (K : Type) [Field K] [Finite K] (hcard : Nat.card K = 2 ∨ Nat.card K = 3) :
-    Group.IsSolvable (LinearFlag.projectiveSL 2 K) := by
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) K) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable K hcard
-  have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
-    Group.isSolvable_of_isSolvable_injective Matrix.SpecialLinearGroup.toGL_injective
-  exact Group.isSolvable_of_surjective (LinearFlag.proj_surjective 2 K)
-
-private theorem q2cSpS_not_iso_B_A {r n d k : ℕ} :
-    ¬ GGLabelIso (⟨.B, r, n⟩ : LargeEvenLabel) ⟨.A, d, k⟩ := by
-  rintro (h | h | h | h | h | h | h | h)
-  · exact (by cases h)
-  · rcases h.2.1 with h' | h' <;> exact (by cases h')
-  · exact (by cases h.1)
-  · exact (by cases h.1)
   · exact (by cases h.1)
   · exact (by cases h.1)
   · exact (by cases h.1)
@@ -165,10 +90,10 @@ theorem q2cSpS_fixed_block {F : Type} [Field F] [Finite F] [CharP F 2]
     have hm1' : m = 1 := by omega
     have hK2 : Nat.card K = 2 := by rw [hK, hm1', pow_one]
     have hsolv : Group.IsSolvable (LinearFlag.projectiveSL 2 K) :=
-      q2cSpS_solvable_projectiveSL_two_small K (Or.inl hK2)
+      kgLangS1ALinTypeDetAux_solvable_projectiveSL_two_small K (Or.inl hK2)
     exact (Group.IsPerfect.not_isSolvable (LinearFlag.projectiveSL 2 K)) hsolv
   have hA_lambda : LargeEvenInLambda2 (⟨.A, d - 1, m⟩ : LargeEvenLabel) :=
-    q2cSpS_largeEvenInLambda2_linearLabel hd hm1 hmfK
+    TablePThreeKG.orthTTwATwo_lambda2_A hd hm1 hmfK
   have hθC : GGHasLabel (⟨.A, d - 1, m⟩ : LargeEvenLabel)
       (↥C ⧸ Subgroup.center ↥C) := by
     unfold GGHasLabel
@@ -203,7 +128,7 @@ theorem q2cSpS_fixed_block {F : Type} [Field F] [Finite F] [CharP F 2]
     obtain ⟨h42n, h42K⟩ := h42
     subst h42n
     have hspbot : Subgroup.center ↥(StatedSp 2 F) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (F := F) (by norm_num)
+      Timmesfeld.Transvection.center_statedSp_eq_bot (K := F) (by norm_num)
     let A6 : Subgroup (GL (Fin 2 ⊕ Fin 2) F) :=
       ⁅(LargeEvenSpGroup F 2 : Subgroup (GL (Fin 2 ⊕ Fin 2) F)),
         (LargeEvenSpGroup F 2 : Subgroup (GL (Fin 2 ⊕ Fin 2) F))⁆
@@ -345,8 +270,8 @@ theorem q2cSpS_fixed_block {F : Type} [Field F] [Finite F] [CharP F 2]
         have hsurj : Function.Surjective (Matrix.toLin' ε) := LinearMap.range_eq_top.mp htop
         have hsmat : ((s : GL (Fin ℓ ⊕ Fin ℓ) F) :
             Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F) = 1 := by
-          apply Matrix.toLin'.injective
-          rw [Matrix.toLin'_one]
+          apply Matrix.mulVecLin_injective
+          rw [Matrix.mulVecLin_one]
           apply LinearMap.ext
           intro v
           obtain ⟨w, hw⟩ := hsurj v
@@ -355,7 +280,7 @@ theorem q2cSpS_fixed_block {F : Type} [Field F] [Finite F] [CharP F 2]
                   Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F) (Matrix.toLin' ε w)
               = Matrix.toLin' (((s : GL (Fin ℓ ⊕ Fin ℓ) F) :
                   Matrix (Fin ℓ ⊕ Fin ℓ) (Fin ℓ ⊕ Fin ℓ) F) * ε) w := by
-                rw [Matrix.toLin'_mul]; rfl
+                rw [Matrix.toLin'_apply' (_ * ε), Matrix.mulVecLin_mul]; rfl
             _ = Matrix.toLin' ε w := by rw [h1]
         exact hs1 (Subtype.ext (Units.ext hsmat))
       have hfinlt : Module.finrank F (LinearMap.range (Matrix.toLin' ε)) <
@@ -428,7 +353,7 @@ theorem q2cSpS_pair_block {F : Type} [Field F] [Finite F] [CharP F 2]
   have : Group.IsPerfect ↥C := Group.isPerfect_def.mpr hC0.2.2.1
   have hperfSL : commutator (StatedSL m₀ E) = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := eC.toMonoidHom) eC.surjective).commutator_eq_top
-  have hm₀ : 2 ≤ m₀ := q2cSpS_two_le_of_isSimpleGroup_centerQuot_statedSL hsimpSL
+  have hm₀ : 2 ≤ m₀ := two_le_of_isSimpleGroup_centerQuot_statedSL hsimpSL
   have eP : ↥C ⧸ Subgroup.center ↥C ≃* LinearFlag.projectiveSL d K :=
     θ.trans (TypeA.recipeEquiv d K)
   have hsimpP : IsSimpleGroup (LinearFlag.projectiveSL d K) := eP.isSimpleGroup_congr.mp hsimpC
@@ -455,9 +380,9 @@ theorem q2cSpS_pair_block {F : Type} [Field F] [Finite F] [CharP F 2]
   have hf1 : 1 ≤ (f : ℕ) := f.pos
   have hm₀f : m₀ = 2 → 2 ≤ (f : ℕ) := by
     rintro rfl
-    exact q2cSpS_two_le_of_card_two_statedSL hf1 hEcard hperfSL hsimpSL
+    exact two_le_of_card_two_statedSL hf1 hEcard hperfSL hsimpSL
   have hΛE : LargeEvenInLambda2 (⟨.A, m₀ - 1, (f : ℕ)⟩ : LargeEvenLabel) :=
-    q2cSpS_largeEvenInLambda2_linearLabel hm₀ hf1 hm₀f
+    TablePThreeKG.orthTTwATwo_lambda2_A hm₀ hf1 hm₀f
   have hm₀1 : 1 ≤ m₀ := by omega
   have hA_E : GGHasLabel (⟨.A, m₀ - 1, (f : ℕ)⟩ : LargeEvenLabel)
       (↥C ⧸ Subgroup.center ↥C) := by
@@ -480,10 +405,10 @@ theorem q2cSpS_pair_block {F : Type} [Field F] [Finite F] [CharP F 2]
     have hm1' : m = 1 := by omega
     have hK2 : Nat.card K = 2 := by rw [hK, hm1', pow_one]
     have hsolv : Group.IsSolvable (LinearFlag.projectiveSL 2 K) :=
-      q2cSpS_solvable_projectiveSL_two_small K (Or.inl hK2)
+      kgLangS1ALinTypeDetAux_solvable_projectiveSL_two_small K (Or.inl hK2)
     exact (Group.IsPerfect.not_isSolvable (LinearFlag.projectiveSL 2 K)) hsolv
   have hΛK : LargeEvenInLambda2 (⟨.A, d - 1, m⟩ : LargeEvenLabel) :=
-    q2cSpS_largeEvenInLambda2_linearLabel hd hm1 hmfK
+    TablePThreeKG.orthTTwATwo_lambda2_A hd hm1 hmfK
   have hIso : GGLabelIso (⟨.A, d - 1, m⟩ : LargeEvenLabel)
       (⟨.A, m₀ - 1, (f : ℕ)⟩ : LargeEvenLabel) :=
     ggLabelRigidInput_holds (⟨.A, d - 1, m⟩) (⟨.A, m₀ - 1, (f : ℕ)⟩)
@@ -621,7 +546,7 @@ theorem q2cSp_statedSp_split_component_psl {F : Type} [Field F] [Finite F] [Char
       omega
   ·
     obtain ⟨d₀, m₀, E, hEfield, hEfin, hd₀1, hEcard, hdim, hblockdeg, ⟨eL⟩⟩ :=
-      blockGroup_iso_Sp_linear (s : GL (Fin ℓ ⊕ Fin ℓ) F) s.2 hodd (hPprim ε hεP) he he' hne'
+      ClassicalBlocks.ggJS1_linear_strong (s : GL (Fin ℓ ⊕ Fin ℓ) F) s.2 hodd (hPprim ε hεP) he he' hne'
         hεe
     let : Field E := hEfield
     let : Fintype E := hEfin

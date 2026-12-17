@@ -16,10 +16,6 @@ lemma gf4_root_sq_add_self_add_one :
     ∀ s : GF4, s * s + s + 1 = 0 → s = GF4.ofNat' 2 ∨ s = GF4.ofNat' 3 := by
   decide
 
-theorem card_gf4 : Nat.card GF4 = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 @[expose] def frobGF4 : GF4 ≃+* GF4 where
   toFun c := c * c
   invFun c := c * c

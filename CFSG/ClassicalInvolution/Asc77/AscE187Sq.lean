@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSteps185
 public import CFSG.ClassicalInvolution.Asc77.AscSix63
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,13 +33,6 @@ theorem le_of_sq_mem {K L : Subgroup G} (hK : Group.IsPerfect ↥K)
   exact (Subgroup.mem_subgroupOf.mp (hcomm (Subgroup.mem_top ⟨x, hx⟩)))
 
 variable {p f : ℕ} [Fact p.Prime]
-
-theorem four_le_natCard_galoisField (hq : 5 ≤ p ^ f) : 4 ≤ Nat.card (GaloisField p f) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  omega
 
 variable {Ω : Set (Subgroup G)}
 

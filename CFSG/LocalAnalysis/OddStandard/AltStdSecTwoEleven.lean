@@ -34,7 +34,7 @@ theorem shapeTwo_dichotomy_eleven (htri : ExactShapeTrichotomy)
       S₀.card = 3 ∧ S₁.card = 4 ∧ S₀ ⊆ S₁ :=
     ⟨{0, 1, 2}, {0, 1, 2, 3}, by decide, by decide, by decide⟩
   have hex : ExactShape z L 11 := exactShape_of_setting h d T.card
-  have hK := isKGroupCat_of_kProper h.std.kProper
+  have hK := EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper h.std.kProper
   have ht₁ : z ∈ centralizer (corr (X := G) e (altSub S₁) : Set G) :=
     t_mem_centralizer_corr (X := G) e hex (altSub S₁)
   have hm7 : 11 - S₁.card = 7 := by omega

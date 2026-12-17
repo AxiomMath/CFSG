@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.SporSch.Ly.BS18009
 public import Certificates.Kernel.Misc.LyDihChecks
+import CFSG.Certificates.Kernel.SporSch.LyRunB
 
 public section
 
@@ -34,18 +35,6 @@ theorem seedMInv_eq (i : Nat) : seedMInv (powM 5 111 matB 4) i = U (GSI i) := by
     exact matA_eq
   · rw [ite_eq_right h, b4_eq, bne0 h]
 
-theorem vGS (i : Nat) : vld (GS i) = true := by
-  unfold GS
-  cases Nat.beq i 0
-  · exact vB
-  · exact vA
-
-theorem vGSI (i : Nat) : vld (GSI i) = true := by
-  unfold GSI
-  cases Nat.beq i 0
-  · exact vB4
-  · exact vA
-
 theorem wordE (w : List Int) :
     lySeedWordM w = U (wordR 5 12 1332 111 8 L H CM RM GS GSI ONE w) ∧
       vld (wordR 5 12 1332 111 8 L H CM RM GS GSI ONE w) = true :=
@@ -64,8 +53,8 @@ theorem lyDihCheck_true : lyDihCheck () = true := by
   have h := dih_ok
   unfold lyDihCheck
   rw [show lyDihC () = U CW from hC, show lyDihCi () = U CWi from hCi, hP, mulE vC vCi, idE,
-    beqE (mulV vC vCi) vOne, (powM_eq consts (hv vP) 37).1,
-    beqE (powM_eq consts (hv vP) 37).2 vOne, diffMod5_eq consts (hv vP) (hv vOne)]
+    beqE (mulV vC vCi) vOne, (CFSG.KS.SporSch.LyM.powM_eqL consts (hv vP) 37).1,
+    beqE (CFSG.KS.SporSch.LyM.powM_eqL consts (hv vP) 37).2 vOne, CFSG.KS.SporSch.LyRB.diffMod5_eqL consts (hv vP) (hv vOne)]
   exact h
 
 end CertificateChecks.KernelLyDih

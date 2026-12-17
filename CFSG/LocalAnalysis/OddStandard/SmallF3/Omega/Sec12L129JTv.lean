@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JAct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JG
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -139,7 +140,7 @@ theorem sec12J_transvection {W Γ : Type} [Group W] [Finite W] [Group Γ] {ψ : 
   have hk6 : 6 < k := by
     by_contra h
     push Not at h
-    have h1 : 2 ^ k ≤ 2 ^ 6 := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) h
+    have h1 : 2 ^ k ≤ 2 ^ 6 := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) h
     rw [hk] at hleC
     norm_num at h1 hleC
     omega

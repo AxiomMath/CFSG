@@ -85,7 +85,7 @@ theorem semilinear_eq_smul_of_isotropic (h : UnitaryFieldData p e K) [FiniteDime
     rw [map_smulₛₗ, hTW w₀ hw₀e hw₀f, smul_smul, smul_smul] at h1
     have h2 : ((φ : K →+* K) x * a₀) = a₀ * x := smul_left_injective K hw₀ h1
     have h3 : (φ x - x) * a₀ = 0 := by
-      rw [RingEquiv.coe_toRingHom] at h2
+      rw [RingHom.coe_coe] at h2
       linear_combination h2
     exact sub_eq_zero.mp ((mul_eq_zero.mp h3).resolve_right ha₀0)
   have hφ1 : φ = 1 := RingEquiv.ext hφ
@@ -106,7 +106,7 @@ theorem semilinear_eq_smul_of_isotropic (h : UnitaryFieldData p e K) [FiniteDime
   have hx : x = (x - B f₀ x • e₀ - B e₀ x • f₀) + B f₀ x • e₀ + B e₀ x • f₀ := by abel
   have hTx := congrArg T hx
   rw [map_add, map_add, map_smulₛₗ, map_smulₛₗ, hTW _ hwe hwf, ha₀, hb₀, hba,
-    RingEquiv.coe_toRingHom, hφ, hφ] at hTx
+    RingHom.coe_coe, hφ, hφ] at hTx
   rw [hTx]
   module
 

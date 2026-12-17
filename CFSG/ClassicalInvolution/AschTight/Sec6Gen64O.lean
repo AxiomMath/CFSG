@@ -56,10 +56,6 @@ theorem dihedral_step_t {Q : Type*} [Group Q] {a b : Q} (ha : a * a = 1) (hb : b
     _ = ρ ^ (3 * l) * ρ ^ (-(3 * l)) := congrArg (ρ ^ (3 * l) * ·) h2
     _ = 1 := by rw [← zpow_add, add_neg_cancel, zpow_zero]
 
-theorem le_centralizer_of_isUniqueInvolution {G : Type} [Group G] {M : Subgroup G} {z : G}
-    (hM : IsUniqueInvolution M z) : M ≤ Subgroup.centralizer ({z} : Set G) := fun _ hw =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (hM.commute_of_mem hw).symm
-
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K J R T : Subgroup G}
   {z j u v : G}
 
@@ -94,12 +90,12 @@ theorem exists_rho_six (hA : ∀ y ∈ pairNormalizers K J z j, conjSub y K ≠ 
   have hρiY : (r * t)⁻¹ ∈ pairNormalizers K J z j := Subgroup.inv_mem _ d.rho_mem_Y
   set H := pairNormalizers K J z j ⊓ Subgroup.centralizer ({z} : Set G) with hH
   have hRH : R ≤ H :=
-    le_inf d.c.R_le_Y (d.c.hR.1.trans (le_centralizer_of_isUniqueInvolution d.c.hz))
+    le_inf d.c.R_le_Y (d.c.hR.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique d.c.hz))
   have hR'H : conjSub (r * t)⁻¹ T ≤ H := le_inf d.conjSub_T_le_Y
-    ((conjSub_mono d.c.hT.1).trans (le_centralizer_of_isUniqueInvolution d.isUniqueInvolution_J'))
+    ((conjSub_mono d.c.hT.1).trans (Q3.PhilipHall.Frame.le_centralizer_of_unique d.isUniqueInvolution_J'))
   obtain ⟨P, hP, hRP⟩ := IsSylow2In.exists_ge d.c.hR.2.1 hRH
   obtain ⟨P', hP', hR'P'⟩ := IsSylow2In.exists_ge (isPGroup_conjSub _ d.c.hT.2.1) hR'H
-  obtain ⟨g, hgH, hgP⟩ := exists_conjSub_eq_of_isSylow2In hP' hP
+  obtain ⟨g, hgH, hgP⟩ := Thompson.exists_conj_of_isSylow2In hP' hP
   have hgY : g ∈ pairNormalizers K J z j := hgH.1
   have hgz : g * z * g⁻¹ = z := by
     rw [Subgroup.mem_centralizer_singleton_iff.mp hgH.2]

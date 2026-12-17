@@ -3,7 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSmallFactsA6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltC5
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixAutCert
+import Certificates.Kernel.LocalComp.SixAut
+public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixAutTests
 
 public section
 
@@ -134,13 +135,11 @@ theorem sixAut_facts :
     (∀ y : Perm (Fin 6), SqFour y) ∧
     (∀ u ∈ v0List, ∃ w ∈ v0RootList, w * w = u ∧ w * swap 4 5 = swap 4 5 * w ∧ sign w = 1) ∧
     (∀ b : Perm (Fin 6), CentSix b) := by
-  have h := sixAut_check
+  have h := CertificateChecks.KernelLC.SixAut.sixAutCheck_eq
   simp only [sixAutCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩, h14⟩,
     h15⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
-
-theorem four6_check : ∀ a : Perm (Fin 6), InvGood a := sixAut_facts.1
 
 theorem v0List_mul_check : ∀ u ∈ v0List, ∀ v ∈ v0List, u ≠ v → u * v ∈ v0List :=
   sixAut_facts.2.1
@@ -163,13 +162,6 @@ theorem v0List_sign_check : ∀ u ∈ v0List, sign u = 1 := sixAut_facts.2.2.2.2
 
 theorem v0List_conj_check : ∀ u ∈ v0List, sixC012 * u * sixC012⁻¹ ∈ v0List :=
   sixAut_facts.2.2.2.2.2.2.2.2.2.1
-
-theorem actsAsC_check : ∀ y : Perm (Fin 6), ActsAsC y := sixAut_facts.2.2.2.2.2.2.2.2.2.2.1
-
-theorem normThree_check : ∀ y : Perm (Fin 6), NormThree y :=
-  sixAut_facts.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem sqFour_check : ∀ y : Perm (Fin 6), SqFour y := sixAut_facts.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem exists_sq_of_mem_v0List : ∀ u ∈ v0List, ∃ w ∈ v0RootList,
     w * w = u ∧ w * swap 4 5 = swap 4 5 * w ∧ sign w = 1 :=
@@ -241,8 +233,8 @@ theorem mem_range_conj_of_normalizes_rootFour (α : MulAut (alternatingGroup (Fi
   have h1 : c ≠ 1 := fun h => by
     have : α a6c012 = α 1 := Subtype.ext (by rw [← hcdef, h, map_one]; rfl)
     exact absurd (α.injective this) (by decide)
-  have hsupp := normThree_check _ hnorm h3 h1 (mem_alternatingGroup.mp (α a6c012).2)
-  exact exists_perm_of_isThreeCycle α (card_support_eq_three_iff.mp hsupp)
+  have hsupp := CertificateChecks.KernelLC.SixAut.normThree _ hnorm h3 h1 (mem_alternatingGroup.mp (α a6c012).2)
+  exact exists_perm_of_isThreeCycle α (card_supportFinset_eq_three_iff.mp hsupp)
 
 theorem exists_mulAut_vexo : ∃ φ : MulAut (alternatingGroup (Fin 6)),
     ∀ x : alternatingGroup (Fin 6), InVexo (x : Perm (Fin 6)) → InV0 (φ x : Perm (Fin 6)) := by
@@ -271,7 +263,7 @@ theorem exists_mulAut_vexo : ∃ φ : MulAut (alternatingGroup (Fin 6)),
   have hab : (a' : Perm (Fin 6)) * b' = b' * a' := by
     rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul,
       show a6d1 * a6d2 = a6d2 * a6d1 by decide]
-  obtain ⟨σ, -, hσ⟩ := four6_check _ ha2 ha1 (mem_alternatingGroup.mp a'.2) _ hb2 hb1 hba hab
+  obtain ⟨σ, -, hσ⟩ := CertificateChecks.KernelLC.SixAut.invGood _ ha2 ha1 (mem_alternatingGroup.mp a'.2) _ hb2 hb1 hba hab
     (mem_alternatingGroup.mp b'.2)
   set ψ := φ₀.symm.trans (conjPerm 6 σ) with hψ
   have hψa : (ψ a6d1 : Perm (Fin 6)) = σ * a' * σ⁻¹ := by
@@ -323,7 +315,7 @@ theorem exists_mulAut_pair {a b : alternatingGroup (Fin 6)} (ha2 : a * a = 1) (h
   have ha2' : (a : Perm (Fin 6)) * a = 1 := congrArg Subtype.val ha2
   have hb2' : (b : Perm (Fin 6)) * b = 1 := congrArg Subtype.val hb2
   have hab' : (a : Perm (Fin 6)) * b = b * a := congrArg Subtype.val hcomm
-  obtain ⟨σ, -, hσ⟩ := four6_check _ ha2' ha1' (mem_alternatingGroup.mp a.2) _ hb2' hb1' hba' hab'
+  obtain ⟨σ, -, hσ⟩ := CertificateChecks.KernelLC.SixAut.invGood _ ha2' ha1' (mem_alternatingGroup.mp a.2) _ hb2' hb1' hba' hab'
     (mem_alternatingGroup.mp b.2)
   rcases hσ with ⟨h1, h2'⟩ | ⟨h1, h2'⟩
   · refine ⟨conjPerm 6 σ, ?_, ?_⟩
@@ -348,7 +340,7 @@ theorem exists_conj_of_fix_rootV (α : MulAut (alternatingGroup (Fin 6)))
     have h1 := hα (a6c012 * ⟨u, huA⟩ * a6c012⁻¹) (inV0_conj_c012 hu')
     rw [map_mul, map_mul, map_inv, hα ⟨u, huA⟩ hu'] at h1
     exact congrArg Subtype.val h1
-  obtain ⟨v, hv, hve⟩ := actsAsC_check _ (mem_alternatingGroup.mp (α a6c012).2) hact
+  obtain ⟨v, hv, hve⟩ := CertificateChecks.KernelLC.SixAut.actsAsC _ (mem_alternatingGroup.mp (α a6c012).2) hact
   rw [← coe_a6c012] at hve
   refine ⟨v, hv, ?_⟩
   have hvA : v ∈ alternatingGroup (Fin 6) := by
@@ -433,7 +425,7 @@ theorem inV0_of_commute_swap45 (α : MulAut (alternatingGroup (Fin 6)))
       show u * u = 1 from Subtype.ext (inV0_mul_self hu), map_one]
     rfl
   rw [hsq]
-  exact sqFour_check c hcomm (mem_alternatingGroup.mp (α w').2) h1 h4
+  exact CertificateChecks.KernelLC.SixAut.sqFour c hcomm (mem_alternatingGroup.mp (α w').2) h1 h4
 
 theorem exists_perm_of_commute_swap45 (α : MulAut (alternatingGroup (Fin 6)))
     (hα : ∀ x, α (conjPerm 6 (swap 4 5) x) = conjPerm 6 (swap 4 5) (α x)) :

@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenOrthSplitFourLift
 public import CFSG.HardMathSupport.Seitz.Proving.SL2PrimeOrder
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
 
 public section
 

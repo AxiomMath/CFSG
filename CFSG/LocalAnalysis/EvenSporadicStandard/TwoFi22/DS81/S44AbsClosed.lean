@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44AbsOrbit
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 

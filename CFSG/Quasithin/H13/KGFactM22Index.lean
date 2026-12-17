@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeFactM22
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Actions
 public import CFSG.Quasithin.Recognition.M22WittData
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -35,13 +37,6 @@ theorem exists_sylow_normalized {G : Type*} [Group G] [Finite G] {K : Subgroup G
   refine ⟨fun hy => hfwd g hg y hy, fun hy => ?_⟩
   have h := hfwd g⁻¹ (P.inv_mem hg) _ hy
   simpa [mul_assoc] using h
-
-theorem factorization_pow_mul {q a m : ℕ} (hq : q.Prime) (hm : ¬ q ∣ m) :
-    (q ^ a * m).factorization q = a := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero q)
-  rw [Nat.factorization_mul (pow_ne_zero a hq.ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow hq, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem sylow_facts {G : Type*} [Group G] [Finite G] {q : ℕ} [hq : Fact q.Prime] {a m : ℕ}
     (hG : Nat.card G = q ^ a * m) (hm : ¬ q ∣ m) :

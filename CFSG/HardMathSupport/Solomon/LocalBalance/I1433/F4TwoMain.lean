@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.F4TwoSep
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTame.Order216
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.F4TwoClass
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSU
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,20 +30,6 @@ set_option linter.unusedSectionVars false
 
 section Aux
 
-theorem not_isSolvable_of_isQuasisimple' {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  intro hs
-  obtain ⟨-, hsimple, a, b, hab⟩ := hQ
-  have : Group.IsSolvable (Q ⧸ Subgroup.center Q) :=
-    Group.isSolvable_of_surjective (f := QuotientGroup.mk' (Subgroup.center Q))
-      (QuotientGroup.mk'_surjective _)
-  exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := Q ⧸ Subgroup.center Q)).2 this a b)
-
-theorem three_dvd_card_of_orderOf {G : Type*} [Group G] {R : Subgroup G} {g : G} (hg : g ∈ R)
-    (h3 : orderOf g = 3) : 3 ∣ Nat.card R := by
-  have h := orderOf_dvd_natCard (⟨g, hg⟩ : R)
-  rwa [Subgroup.orderOf_mk, h3] at h
-
 theorem exists_primitive_root_odd {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {N : ℕ}
     (hN : Odd N) : ∃ ζ : Lˣ, ∀ n : ℤ, ζ ^ n = 1 ↔ (N : ℤ) ∣ n := by
   have hN0 : 0 < N := hN.pos
@@ -58,12 +46,6 @@ theorem exists_primitive_root_odd {L : Type} [Field L] [IsAlgClosed L] [CharP L 
   have := hζ.zpow_eq_one_iff_dvd n
   rw [← this, ← Units.val_inj, Units.val_zpow_eq_zpow_val, Units.val_one]
   rfl
-
-theorem commute_conj_of_commute {M : Type*} [Group M] {z g w : M}
-    (h : g * (z * w * z⁻¹) = (z * w * z⁻¹) * g) : (z⁻¹ * g * z) * w = w * (z⁻¹ * g * z) := by
-  calc (z⁻¹ * g * z) * w = z⁻¹ * (g * (z * w * z⁻¹)) * z := by group
-    _ = z⁻¹ * ((z * w * z⁻¹) * g) * z := by rw [h]
-    _ = w * (z⁻¹ * g * z) := by group
 
 end Aux
 
@@ -282,7 +264,7 @@ theorem fix_perfect (S : LangSetup Tag.F4 L p₀) {σQ : L ≃+* L} (hσc : ∀ 
 
 theorem scalar_unitary {σQ : L ≃+* L} {q : ℕ} (hσc : ∀ c, σQ c = c ^ q) (u : Lˣ)
     (hu : u ^ (q + 1) = 1) : σQ.toRingHom (u : L) * (u : L) = 1 := by
-  rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσc, ← pow_succ,
+  rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσc, ← pow_succ,
     ← Units.val_pow_eq_pow_val, hu, Units.val_one]
 
 theorem omega_det {ω : Lˣ} (hω3 : ω ^ 3 = 1) :
@@ -395,7 +377,7 @@ theorem false_of_a2a2 {C : Type} [Group C] [Finite C] {x g y : C} {J : Subgroup 
       (J.map ι) hPmap hperfmap
     have : IsEmpty {i : KernelComponent (rootCharHom a) //
         CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i)} :=
-      ⟨fun ⟨i, hi⟩ => not_isSolvable_of_isQuasisimple' hi (hsolv i)⟩
+      ⟨fun ⟨i, hi⟩ => RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hi (hsolv i)⟩
     rw [iSup_of_empty] at h2
     have hd : rootDiagUnit Tag.F4 a ∈ (⊥ : Subgroup (ModGL Tag.F4 L)) := h2 ⟨x, hcfg.mem, hx⟩
     exact h1 (Subgroup.mem_bot.1 hd)
@@ -506,11 +488,11 @@ theorem false_of_a2a2 {C : Type} [Group C] [Finite C] {x g y : C} {J : Subgroup 
       apply h1
       rw [show a = 1 from funext hcon, rootDiagUnit_one]
     exact hP.commutator_contradiction hψ hψ' hN9 hζ
-      (fun e₀ e₁ => commute_conj_of_commute (hGΛ e₀ e₁).1)
-      (fun e₀ e₁ => commute_conj_of_commute (hGΘ e₀ e₁).1)
-      (fun e₀ e₁ => commute_conj_of_commute (hGΛ e₀ e₁).2)
-      (fun e₀ e₁ => commute_conj_of_commute (hGΘ e₀ e₁).2) hGY
-      (isRoot_single Tag.F4 i) (by rw [rootChar_single']; exact hi)
+      (fun e₀ e₁ => conj_inv_mul_comm (hGΛ e₀ e₁).1)
+      (fun e₀ e₁ => conj_inv_mul_comm (hGΘ e₀ e₁).1)
+      (fun e₀ e₁ => conj_inv_mul_comm (hGΛ e₀ e₁).2)
+      (fun e₀ e₁ => conj_inv_mul_comm (hGΘ e₀ e₁).2) hGY
+      (isRoot_single Tag.F4 i) (by rw [StandardType.TableBF4.rootChar_single_F4]; exact hi)
 
 end A2A2
 

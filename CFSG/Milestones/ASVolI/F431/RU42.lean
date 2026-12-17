@@ -16,38 +16,6 @@ section U42
 
 set_option linter.unusedSectionVars false
 
-theorem burnsideF4r_mem_sylow_of_comm {G : Type} [Group G] [Finite G] {S H : Subgroup G}
-    (hS : IsSylowTwoOf S H) {y : G} (hyH : y ∈ H) (hy2 : y * y = 1)
-    (hyc : ∀ s ∈ S, s * y = y * s) : y ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hyN : y ∈ Subgroup.normalizer (S : Set G) := by
-    have e : ∀ s ∈ S, y * s * y⁻¹ = s := fun s hs => by
-      rw [← hyc s hs, mul_assoc, mul_inv_cancel, mul_one]
-    have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy2
-    rw [Subgroup.mem_normalizer_iff]
-    intro s
-    constructor
-    · intro hs
-      rw [e s hs]
-      exact hs
-    · intro hs
-      have h1 : s = y * (y * s * y⁻¹) * y⁻¹ := by
-        rw [hyi]
-        calc s = (y * y) * s * (y * y) := by rw [hy2, one_mul, mul_one]
-          _ = y * (y * s * y) * y := by simp only [mul_assoc]
-      rw [h1, e _ hs]
-      exact hs
-  have hX : IsPGroup 2 (Subgroup.zpowers y) :=
-    CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one, pow_two, hy2])
-  have hXN : Subgroup.zpowers y ≤ Subgroup.normalizer (S : Set G) :=
-    (Subgroup.zpowers_le (H := Subgroup.normalizer (S : Set G))).mpr hyN
-  have hP : IsPGroup 2 (S ⊔ Subgroup.zpowers y : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' hS.2.1 hX hXN
-  have hPH : S ⊔ Subgroup.zpowers y ≤ H := sup_le hS.1 ((Subgroup.zpowers_le (H := H)).mpr hyH)
-  have hPS := burnsideF4j_eq_of_sylow_le hS hP le_sup_left hPH
-  rw [← hPS]
-  exact (le_sup_right : Subgroup.zpowers y ≤ S ⊔ Subgroup.zpowers y) (Subgroup.mem_zpowers y)
-
 theorem burnsideF4r_u42_T_sylow_P2 : IsSylowTwoOf U42.T U42.P2 := by
   have hTP2 : U42.T ≤ U42.P2 := U42.T_le_B0.trans U42.B0_le_P2
   refine ⟨hTP2, IsPGroup.of_card (n := 6) (by rw [U42.card_T]; norm_num), ?_⟩
@@ -77,7 +45,7 @@ theorem burnsideF4r_u42_eps (hyp : HypF_4_4 .U4 2 1 Gp M₁ M₂) {x : E}
       burnsideF48_img θ U42.P1 = Gp ⊓ M₁ ∧ burnsideF48_img θ U42.P2 = Gp ⊓ M₂ := by
   have := hyp.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨θ₀⟩ := U42.nonempty_mulEquiv_Y (burnsideF48_lieModel_U4 hyp.model)
   obtain ⟨θ, hθB, hθ⟩ := burnsideF48_identify θ₀.symm burnsideF48s_u42_isLieParabolics hP
   refine ⟨θ, hθB, ?_⟩
@@ -90,7 +58,7 @@ theorem burnsideF4r_u42_eps (hyp : HypF_4_4 .U4 2 1 Gp M₁ M₂) {x : E}
       unfold burnsideF48_img
       rw [Subgroup.map_map]
     rw [himg] at h2
-    rw [← h2, burnsideF4d_oPPrime_map ι hι, burnsideF4j_ctr_map ι hι] at hx
+    rw [← h2, burnsideF4d_oPPrime_map ι hι, burnsideF4jb_ctr_map ι hι] at hx
     obtain ⟨y, hyZ, rfl⟩ := hx
     have hy1 : y ≠ 1 := fun h => hx1 (by rw [h, map_one])
     have hy2 : y * y = 1 := hι (by rw [map_mul, hx2, map_one])
@@ -178,7 +146,7 @@ theorem burnsideF4r_u42_ctx (hyp : HypF_4_31 .U4 1 Gp M₁ M₂ β ε z) (hGp : 
     have hwx : (w : E) = x := by
       rw [burnsideF4j_bM_eq_bOne, ← hxz] at hwz
       exact congrArg Subtype.val (hb1i hwz)
-    rw [← hTS, burnsideF4j_ctr_map ι hι] at hwZ
+    rw [← hTS, burnsideF4jb_ctr_map ι hι] at hwZ
     obtain ⟨y, hyZ, hyw⟩ := hwZ
     have hy1 : y ≠ 1 := fun h => hw1 (Subtype.ext (by rw [← hyw, h, map_one]; rfl))
     have hyx : y = U42.xY :=
@@ -347,7 +315,7 @@ theorem burnsideF4r_A42_U4 (hyp : HypF_4_31 .U4 f Gp M₁ M₂ β ε z) (hf : f 
     · exfalso
       obtain ⟨c, -, hc⟩ := (hliff _ ht1' ht2').mp htL
       have hle : Gp ⊓ (M₁ ⊓ M₂) = M₁ ⊓ M₂ := inf_eq_right.2 (hGp ▸ le_top)
-      rw [← hle, ← hTS, burnsideF4j_ctr_map ι hι] at hc
+      rw [← hle, ← hTS, burnsideF4jb_ctr_map ι hι] at hc
       obtain ⟨w, hwZ, hwc⟩ := hc
       have hw1 : w ≠ 1 := by
         intro h0

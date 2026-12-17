@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Weak
 public import CFSG.ClassicalInvolution.Q3.TL3S8BF2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem conj_mem_sec19BPrime {x d : G} (hx : x ∈ S19B.sec19BPrime K S W L)
     have ht'2 : d⁻¹ * t * d * (d⁻¹ * t * d) = 1 := by
       calc d⁻¹ * t * d * (d⁻¹ * t * d) = d⁻¹ * (t * t) * d := by group
         _ = 1 := by rw [ht2, mul_one, inv_mul_cancel]
-    have hconj := tight_conj_eq_mul_of_conj_eq_mul hxt ht'2 (hzS x hxS)
+    have hconj := conj_eq_mul_of_conj_eq_mul hxt ht'2 (hzS x hxS)
     have hzS' : z ∈ (S : Subgroup G) := hd0.hWS hzW
     have hxzS : (d⁻¹ * t * d) * x * (d⁻¹ * t * d)⁻¹ ∈ (S : Subgroup G) := by
       rw [hconj]

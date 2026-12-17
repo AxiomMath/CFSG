@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSpProofAut
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinEndSp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -162,7 +163,7 @@ theorem spEnd_exists_conj_lam_lam_of_embeddings {k : ℕ} (hk : 1 ≤ k)
         _ = lam (0 : Fin (k + 2 + 1)) s *
               (lam (1 : Fin (k + 2 + 1)) g * lam (1 : Fin (k + 2 + 1)) t) := by group
         _ = lam (0 : Fin (k + 2 + 1)) s * lam (1 : Fin (k + 2 + 1)) (g * t) := by rw [map_mul]
-    exact lam_injective (1 : Fin (k + 2 + 1)) (mul_left_cancel hcancel)
+    exact LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (1 : Fin (k + 2 + 1)) (mul_left_cancel hcancel)
   refine ⟨s, t, hs, ht, fun w => ?_⟩
   have h := hα w
   rw [hαB w, hBst] at h

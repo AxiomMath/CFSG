@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU5A8Emb
 public import CFSG.GH74.Uniqueness.SU.SU5J2Emb3
 public import CFSG.GH74.Uniqueness.SU.SU5J2Emb4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

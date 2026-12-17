@@ -144,7 +144,7 @@ theorem wPlane_isotropic (h : UnitaryFieldData 2 1 K) {W : Matrix (Fin 4) (Fin 4
   obtain ⟨c0, d0, rfl⟩ := Submodule.mem_span_pair.mp hv
   obtain ⟨c1, d1, rfl⟩ := Submodule.mem_span_pair.mp hw
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_four]
-  simp only [← bar_eq_sq h, map_add, map_mul]
+  simp only [← UnitaryFourCover.bar_apply_two h, map_add, map_mul]
   linear_combination (h.bar c0 * c1) * h00 + (h.bar c0 * d1) * h01 + (h.bar d0 * c1) * h10 +
     (h.bar d0 * d1) * h11
 

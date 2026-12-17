@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
 open Subgroup CFSG.Blueprint.NativeSporadic
 
 variable {G : Type} [Group G] [Finite G] {E : Subgroup G} {t : G}
-
-omit [Finite G] in
-theorem sq_eq_one_comm {H : Subgroup G} (hH : ∀ a ∈ H, a ^ 2 = 1) :
-    ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := by
-  intro a ha b hb
-  have ha' : a⁻¹ = a := by
-    have h : a * a = 1 := by simpa [pow_two] using hH a ha
-    exact (mul_eq_one_iff_eq_inv.mp h).symm
-  have hb' : b⁻¹ = b := by
-    have h : b * b = 1 := by simpa [pow_two] using hH b hb
-    exact (mul_eq_one_iff_eq_inv.mp h).symm
-  have hab : a * b = (a * b)⁻¹ := by
-    have h : (a * b) * (a * b) = 1 := by simpa [pow_two] using hH (a * b) (mul_mem ha hb)
-    exact mul_eq_one_iff_eq_inv.mp h
-  rw [mul_inv_rev, ha', hb'] at hab
-  exact hab
 
 omit [Finite G] in
 theorem card_Nrm (h : M24Out G E t) :
@@ -95,7 +80,7 @@ theorem eq_of_sylow_le (hC : CocodeFacts) (h : M24Out G E t) (T : Sylow 2 ↥(Nr
   have : Finite ↥T₁ := inferInstance
   have : Group.IsNilpotent ↥T₁ := hT₁.isNilpotent
   obtain ⟨n, hnN, hnT'⟩ :=
-    IsConcreteLE.exists_of_lt
+    exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥T₁) (T'.subgroupOf T₁) hlt)
   have hnT'g : (n : G) ∉ T' := fun h => hnT' (by simpa [Subgroup.mem_subgroupOf] using h)
   have hnorm : ∀ s : G, s ∈ T' ↔ (n : G) * s * (n : G)⁻¹ ∈ T' := by

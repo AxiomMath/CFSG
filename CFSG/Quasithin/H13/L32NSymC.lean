@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32A58S
 public import CFSG.Quasithin.H13.L32A74
 public import CFSG.Quasithin.H13.L32NSymA
 public import CFSG.Quasithin.H13.L32NSymB
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -19,39 +21,14 @@ variable {G : Type} [Group G]
 theorem conjSub_eq_conjugate (g : G) (A : Subgroup G) :
     CFSG.Quasithin.conjSub g A = CFSG.conjugate A g⁻¹ := by
   ext x
-  rw [CFSG.Quasithin.mem_conjSub, mem_conjugate_iff', inv_inv]
-
-theorem exists_pow_mem {K T : Subgroup G} (hT2 : IsPGroup 2 T)
-    (hTK : T ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ T) :
-    ∃ n : ℕ, x ^ 2 ^ n ∈ K := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hTK] at hx
-  obtain ⟨k, hk, t, ht, rfl⟩ := hx
-  obtain ⟨n, hn⟩ := hT2 ⟨t, ht⟩
-  have htn : t ^ 2 ^ n = 1 := by
-    have := congrArg Subtype.val hn
-    simpa using this
-  refine ⟨n, ?_⟩
-  have key : ∀ j : ℕ, ∃ k' ∈ K, (k * t) ^ j = k' * t ^ j := by
-    intro j
-    induction j with
-    | zero => exact ⟨1, K.one_mem, by simp⟩
-    | succ j ih =>
-      obtain ⟨k', hk', e⟩ := ih
-      refine ⟨k' * (t ^ j * k * (t ^ j)⁻¹), K.mul_mem hk'
-        ((Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer _ |>.pow_mem (hTK ht) j) k).mp hk),
-        ?_⟩
-      rw [pow_succ, e]
-      group
-  obtain ⟨k', hk', e⟩ := key (2 ^ n)
-  rw [e, htn, mul_one]
-  exact hk'
+  rw [CFSG.Quasithin.mem_conjSub, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
 
 theorem isPGroup_inf_centralizer {K T W : Subgroup G} (hT2 : IsPGroup 2 T)
     (hTK : T ≤ Subgroup.normalizer (K : Set G))
     (hK2 : IsPGroup 2 ↥(K ⊓ Subgroup.centralizer (W : Set G))) :
     IsPGroup 2 ↥((K ⊔ T) ⊓ Subgroup.centralizer (W : Set G)) := by
   rintro ⟨x, hxH, hxC⟩
-  obtain ⟨n, hn⟩ := exists_pow_mem hT2 hTK hxH
+  obtain ⟨n, hn⟩ := exists_two_pow_mem_of_mem_sup hT2 hTK hxH
   obtain ⟨m, hm⟩ := hK2 ⟨x ^ 2 ^ n, hn, (Subgroup.centralizer _).pow_mem hxC _⟩
   refine ⟨n + m, Subtype.ext ?_⟩
   have := congrArg Subtype.val hm
@@ -63,22 +40,13 @@ variable [Finite G]
 
 theorem le_of_isPGroup_normal {P T N : Subgroup G} (hT : IsSylowTwoOf T P) (hNP : N ≤ P)
     (hPN : P ≤ Subgroup.normalizer (N : Set G)) (hN2 : IsPGroup 2 N) : N ≤ T :=
-  (le_pCoreOf_of_le_normalizer 2 hNP hPN hN2).trans (pCoreOf_two_le_of_isSylowTwoOf hT)
-
-theorem le_normalizer_inf_centralizer' {P W : Subgroup G}
-    (hPW : P ≤ Subgroup.normalizer (W : Set G)) :
-    P ≤ Subgroup.normalizer ((P ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_fintype fun x hx => ⟨P.mul_mem (P.mul_mem hg hx.1)
-    (P.inv_mem hg), ?_⟩
-  exact (Subgroup.mem_normalizer_iff.mp
-    (F7.normalizer_le_normalizer_centralizer W (hPW hg)) x).mp hx.2
+  (le_pCoreOf_of_le_normalizer 2 hNP hPN hN2).trans (F53Push.pCoreOf_le_of_sylow hT)
 
 theorem amalgamHypV_of {G₀ P₁ P₂ T V : Subgroup G} (hA : AmalgamHyp G₀ P₁ P₂ T)
     (hred : IsTwoReducedIn P₁ V) (hC2 : IsPGroup 2 ↥(P₁ ⊓ Subgroup.centralizer (V : Set G))) :
     AmalgamHypV G₀ P₁ P₂ T V := by
   have hCle : P₁ ⊓ Subgroup.centralizer (V : Set G) ≤ T :=
-    le_of_isPGroup_normal hA.sylow₁ inf_le_left (le_normalizer_inf_centralizer' hred.2.1) hC2
+    le_of_isPGroup_normal hA.sylow₁ inf_le_left (CFSG.le_normalizer_inf_centralizer hred.2.1) hC2
   refine ⟨hA, hred, le_antisymm ?_ ?_⟩
   · rintro x ⟨hxT, hxC⟩
     exact le_pCoreOf_of_le_normalizer 2 le_rfl Subgroup.le_normalizer hC2 ⟨hA.sylow₁.1 hxT, hxC⟩
@@ -134,7 +102,7 @@ theorem lemma14_5_8Sym_of_inputs (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 G₀ : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 G₀, rfl⟩
-    obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M, hM, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hG₀N := le_normalizer_pCoreOf 2 G₀
     have hMeq := hL13.2.1.2.2.2 M hM ((le_sup_left.trans hG₀N).trans hle)
     apply hYM
@@ -151,11 +119,11 @@ theorem lemma14_5_8Sym_of_inputs (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     omega
   have hcharH : CharTwo H := charTwo_of_inH hyp.hyp.h13.qtke.2.1 Ts ⟨hTs ▸ hTH, hO2⟩
   have hA1 : AmalgamHyp G₀ (L ⊔ T) H T :=
-    ⟨rfl, hcharLT, isSylowTwoOf_of_quasithinIsSylowTwo hT hTLT,
-      isSylowTwoOf_of_quasithinIsSylowTwo hT hTH, hO2G₀⟩
+    ⟨rfl, hcharLT, isSylowTwoOf_of_isSylowTwo hT hTLT,
+      isSylowTwoOf_of_isSylowTwo hT hTH, hO2G₀⟩
   have hA2 : AmalgamHyp G₀ H (L ⊔ T) T :=
-    ⟨sup_comm _ _, hcharH, isSylowTwoOf_of_quasithinIsSylowTwo hT hTH,
-      isSylowTwoOf_of_quasithinIsSylowTwo hT hTLT, hO2G₀⟩
+    ⟨sup_comm _ _, hcharH, isSylowTwoOf_of_isSylowTwo hT hTH,
+      isSylowTwoOf_of_isSylowTwo hT hTLT, hO2G₀⟩
   have hredV : IsTwoReducedIn (L ⊔ T) V :=
     isTwoReducedIn_of_trans hVLT hLTV hVel le_sup_left (by rw [hV8]; norm_num) htransV
   have hredVH : IsTwoReducedIn H VH :=
@@ -172,10 +140,10 @@ theorem lemma14_5_8Sym_of_inputs (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
   have h1 : AmalgamHypV G₀ (L ⊔ T) H T V := amalgamHypV_of hA1 hredV hC2V
   have h2 : AmalgamHypV G₀ H (L ⊔ T) T VH := amalgamHypV_of hA2 hredVH hC2VH
   have hC₁ : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ H :=
-    (le_of_isPGroup_normal hA1.sylow₁ inf_le_left (le_normalizer_inf_centralizer' hLTV)
+    (le_of_isPGroup_normal hA1.sylow₁ inf_le_left (CFSG.le_normalizer_inf_centralizer hLTV)
       hC2V).trans hTH
   have hC₂ : H ⊓ Subgroup.centralizer (VH : Set G) ≤ L ⊔ T :=
-    (le_of_isPGroup_normal hA2.sylow₁ inf_le_left (le_normalizer_inf_centralizer' hHVH)
+    (le_of_isPGroup_normal hA2.sylow₁ inf_le_left (CFSG.le_normalizer_inf_centralizer hHVH)
       hC2VH).trans hTLT
   set U := fsuU T V with hUdef
   have hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>

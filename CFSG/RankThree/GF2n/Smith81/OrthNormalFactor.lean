@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,25 +16,6 @@ structure IsInternalProd {H : Type*} [Group H] (H₁ H₂ : Subgroup H) : Prop w
   sup_eq : H₁ ⊔ H₂ = ⊤
 
 variable {H : Type*} [Group H]
-
-theorem commute_of_normal_inf_eq_bot {A B : Subgroup H} [nA : A.Normal] [nB : B.Normal]
-    (hAB : A ⊓ B = ⊥) {a b : H} (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a := by
-  have hcA : a⁻¹ * b⁻¹ * a * b ∈ A := by
-    have h1 := nA.conj_mem a ha b⁻¹
-    rw [inv_inv] at h1
-    have h2 := A.mul_mem (A.inv_mem ha) h1
-    simpa only [mul_assoc] using h2
-  have hcB : a⁻¹ * b⁻¹ * a * b ∈ B := by
-    have h1 := nB.conj_mem b⁻¹ (B.inv_mem hb) a⁻¹
-    rw [inv_inv] at h1
-    exact B.mul_mem h1 hb
-  have hc : a⁻¹ * b⁻¹ * a * b = 1 := by
-    have hmem : a⁻¹ * b⁻¹ * a * b ∈ A ⊓ B := Subgroup.mem_inf.mpr ⟨hcA, hcB⟩
-    rw [hAB, Subgroup.mem_bot] at hmem
-    exact hmem
-  have h4 : (b * a)⁻¹ * (a * b) = 1 := by
-    simpa only [mul_inv_rev, mul_assoc] using hc
-  exact (inv_mul_eq_one.mp h4).symm
 
 namespace IsInternalProd
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.Refined
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -35,7 +36,7 @@ theorem mem_sigma_of_core {p : ℕ} {P : Sylow p G} {M : Subgroup G} (h : D1Loca
     Sylow.exists_subgroup_card_pow_prime_le_le hp.1 (H := ⊥) (L := E) (by simp) hdvd bot_le
   have hBM : B ≤ M := (hBE.trans hEP).trans (sylow_le_of_core h)
   obtain ⟨U, hU, hU2, hMU⟩ := h.maxLocal.1
-  refine ⟨hp, B, ⟨isElemAbelian_mono hE hBE, hBcard, U, hU, hU2, ?_⟩, hBM⟩
+  refine ⟨hp, B, ⟨GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hBE, hBcard, U, hU, hU2, ?_⟩, hBM⟩
   rw [← hMU]
   exact hBM
 

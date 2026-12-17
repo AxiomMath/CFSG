@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinSec43TwoGenC
 public import CFSG.LocalAnalysis.EvenBN.U5.LinSec42E
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -119,7 +120,7 @@ theorem lin43_card_Q : Nat.card (c.Y ⊓ c.S : Subgroup G) = (2 ^ f) ^ 2 := by
 theorem lin43_card_DQ : Nat.card (d.D ⊔ (c.Y ⊓ c.S) : Subgroup G) ≤ (2 ^ f) ^ 2 * Nat.card d.D := by
   have hnorm : c.Y ⊓ c.S ≤ normalizer (d.D : Set G) :=
     inf_le_left.trans ((lin_Y_le_L₁ hl k c).trans (lin_L₁_le_normalizer_D hl k c))
-  have h1 := Common.card_sup_mul_card_inf_eq hnorm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [lin43_card_Q hl k c] at h1
   have hpos : 0 < Nat.card (d.D ⊓ (c.Y ⊓ c.S) : Subgroup G) := Nat.card_pos
   calc Nat.card (d.D ⊔ (c.Y ⊓ c.S) : Subgroup G)

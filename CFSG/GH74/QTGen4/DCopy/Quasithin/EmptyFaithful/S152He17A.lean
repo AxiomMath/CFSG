@@ -32,7 +32,7 @@ theorem exists_five_element_F4 (hC27 : ASC27Statement_F4 G) {T Mc M H K₁ K₂ 
   have hRN : R ≤ Subgroup.normalizer (Lc : Set G) := hRG.trans hNG
   obtain ⟨⟨-, h12, -⟩, -, -⟩ := hC27 (g0Of T Mc M K₁) R (M ⊓ g0Of T Mc M K₁) Lc V tail.hyp tail.comp
     (isQuasisimple_quot tail.comp hq)
-    (CFSG.Quasithin.CT.CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
+    (CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
   have hYC : yOf152 T Mc M ≤ (Lc ⊔ R) ⊓ Subgroup.centralizer (V : Set G) := by
     rw [yOf152_eq_oTwoUpper T Mc M]
     refine (Subgroup.closure_le _).mpr fun y hy => ?_

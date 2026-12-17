@@ -46,6 +46,7 @@ public import Certificates.Certificate117
 public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -62,13 +63,6 @@ open CFSG.Open (StatedLieTag)
 private def m6c_adjExp (x : Fin Tag.E6.rank → ZMod 3) : Fin Tag.E6.rank → ℤ :=
   Tag.E6.cartan.adjugate.mulVec (fun i => (((x i).val : ℕ) : ℤ))
 
-private theorem m6c_prod_zpow_sum {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι)
-    (ξ : G) (f : ι → ℤ) : ∏ i ∈ s, ξ ^ f i = ξ ^ ∑ i ∈ s, f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 private theorem m6c_e6RootParams_zetaVec {L : Type} [Field L] (η : Lˣ)
     (hη : orderOf η = 9) (x : Fin Tag.E6.rank → ZMod 3) :
     e6RootParams (fun l => η ^ (m6c_adjExp x l)) =
@@ -76,12 +70,12 @@ private theorem m6c_e6RootParams_zetaVec {L : Type} [Field L] (η : Lˣ)
         (by rw [← pow_mul, show (3 * 3 : ℕ) = 9 from rfl, ← hη]; exact pow_orderOf_eq_one η) x := by
   funext j
   have hsymm : ∀ i j : Fin Tag.E6.rank, Tag.E6.cartan i j = Tag.E6.cartan j i :=
-    fun i j => CFSG.LieType.SeitzGeneration.ExcWideThree.e6Cartan_symm' i j
+    fun i j => LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i j
   have hmul : Tag.E6.cartan.mulVec (m6c_adjExp x) =
       (3 : ℤ) • (fun i => (((x i).val : ℕ) : ℤ)) := by
     change Tag.E6.cartan.mulVec (Tag.E6.cartan.adjugate.mulVec
       (fun i => (((x i).val : ℕ) : ℤ))) = (3 : ℤ) • (fun i => (((x i).val : ℕ) : ℤ))
-    rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, det_cartan_E6,
+    rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, CFSG.LieType.Chevalley.det_cartan_E6,
       Matrix.smul_mulVec, Matrix.one_mulVec]
   have hexp : (∑ l, m6c_adjExp x l * Tag.E6.cartan l j) = 3 * ((x j).val : ℤ) := by
     have h1 : (∑ l, m6c_adjExp x l * Tag.E6.cartan l j) =
@@ -94,7 +88,7 @@ private theorem m6c_e6RootParams_zetaVec {L : Type} [Field L] (η : Lˣ)
       ∏ l, η ^ (m6c_adjExp x l * Tag.E6.cartan l j) from by
     refine Finset.prod_congr rfl fun l _ => ?_
     rw [zpow_mul]]
-  rw [m6c_prod_zpow_sum, hexp]
+  rw [prod_zpow_eq_zpow_finsetSum, hexp]
   rw [show η ^ (3 * ((x j).val : ℤ)) = (η ^ 3) ^ (x j).val from by
     rw [← pow_mul]
     rw [show (3 : ℤ) * ((x j).val : ℤ) = ((3 * (x j).val : ℕ) : ℤ) by push_cast; ring]
@@ -258,7 +252,7 @@ theorem not_abelianPreimage_of_regular
     rw [hcomp]
     rfl
   have ht' : baseChangeGL ι (rootDiagUnit Tag.E6 (fun i => (u' i) ^ 3)) = t := by
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     rw [show (fun i => Units.map ι.toMonoidHom ((u' i) ^ 3)) = (fun i => (u i) ^ 3) from by
       funext i; rw [map_pow, hιu' i]]
     rw [← hu]
@@ -281,11 +275,11 @@ theorem not_abelianPreimage_of_regular
   let dcand : ModGL Tag.E6 k := rootDiagUnit Tag.E6 (e6RootParams (fun l => ηk ^ (m6c_adjExp x l)))
   have hdcand : baseChangeGL ι dcand = d := by
     dsimp only [dcand]
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     rw [show (fun j => Units.map ι.toMonoidHom
           (e6RootParams (fun l => ηk ^ (m6c_adjExp x l)) j)) =
         e6RootParams (fun l => η ^ (m6c_adjExp x l)) from by
-      rw [← CFSG.LieType.SeitzGeneration.ExcWideThree.e6RootParams_map']
+      rw [← SmallQ3.e6RootParams_map]
       congr 1
       funext l
       rw [map_zpow, hιη]]

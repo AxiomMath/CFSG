@@ -19,16 +19,9 @@ open CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1 CFSG.Assembly.LowTwoRank CFSG
 
 section Helpers
 
-theorem isCharacteristicP_of_normal_le {G : Type*} [Group G] {J : Subgroup G} (hJ : J.Normal)
-    (hJ2 : IsPGroup 2 J) (hJC : Subgroup.centralizer (J : Set G) ≤ J) :
-    CFSG.IsCharacteristicP 2 G := by
-  have hle : J ≤ CFSG.pCore 2 G := le_sSup ⟨hJ, hJ2⟩
-  intro g hg
-  exact hle (hJC (Subgroup.centralizer_le hle hg))
-
 theorem isCharacteristicP_of_isPGroup {G : Type*} [Group G] (h : IsPGroup 2 (⊤ : Subgroup G)) :
     CFSG.IsCharacteristicP 2 G :=
-  isCharacteristicP_of_normal_le inferInstance h (le_top)
+  ComponentClassification.GHarris.isCharacteristicP_of_normal_le inferInstance h (le_top)
 
 theorem isCharacteristicP_of_conj {G : Type*} [Group G] {Γ : Subgroup G} {t r x : G}
     (ht : t ∈ Γ) (hx : x ∈ Γ) (hr : x * t * x⁻¹ = r) {N : Subgroup G}
@@ -51,7 +44,7 @@ theorem isCharacteristicP_of_conj {G : Type*} [Group G] {Γ : Subgroup G} {t r x
       _ = x * (t * c) * x⁻¹ := by rw [hc']
       _ = x * t * x⁻¹ * (x * c * x⁻¹) := by group
   refine
-    CFSG.ComponentClassification.RankTwoChar2C0.isCharacteristicP_centralizer_of_normal_pGroup_le
+    EvenSporadicStandard.M24Std.KForm.Mod.isCharacteristicP_two_centralizer_of_le
       (Q := Q) ?_ ?_ ?_ ?_
   ·
     intro q hq
@@ -217,7 +210,7 @@ theorem lieInvolCentCharTwo_holds :
       · exact Sporadic.Schreier.Tits.hasTwoCore_centralizer_of_conj h1 hz
       · exact Sporadic.Schreier.Tits.hasTwoCore_centralizer_of_conj h1 ht
     obtain ⟨J, hJ, hJ2, hJC⟩ := hy2
-    exact isCharacteristicP_of_normal_le hJ hJ2 hJC
+    exact ComponentClassification.GHarris.isCharacteristicP_of_normal_le hJ hJ2 hJC
   · exact RankTwoClassical.isCharacteristicP_centralizer_of_psl_model h t hto
 
 end E6

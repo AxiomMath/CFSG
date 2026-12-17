@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QRed
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -101,12 +103,12 @@ theorem exists_sylow_quat {R : Type} [Group R] [Finite R]
       ∀ s ∈ S, s * s = 1 → s = 1 ∨ s = z := by
   rcases hRQ with hQ | hS
   · obtain ⟨e⟩ := hQ
-    refine exists_sylow_of_equiv e odd_one (by rw [card_quat, mul_one]) quat_mul_self
+    refine exists_sylow_of_equiv e odd_one (by rw [card_quaternion_two, mul_one]) quat_mul_self
       (fun P hP => ?_) hzc hz
-    have hP' : P = ⊤ := eq_top_of_card_eq P (by rw [hP, card_quat])
-    exact ⟨_, hP' ▸ mem_top _, _, hP' ▸ mem_top _, quat_noncomm⟩
+    have hP' : P = ⊤ := eq_top_of_card_eq P (by rw [hP, card_quaternion_two])
+    exact ⟨_, hP' ▸ mem_top _, _, hP' ▸ mem_top _, q8_noncomm⟩
   · obtain ⟨e⟩ := hS
-    refine exists_sylow_of_equiv e (by decide : Odd 3) (by rw [card_sl23]) sl23_mul_self
+    refine exists_sylow_of_equiv e (by decide : Odd 3) (by rw [sl23_card]) eq_of_mul_self
       (fun P hP => ?_) hzc hz
     obtain ⟨hi, hj⟩ := mem_of_card_eq_eight hP
     exact ⟨_, hi, _, hj, sl23_noncomm⟩

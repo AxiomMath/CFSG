@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3V1SixHyp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1HardTrans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Irr
 public import CFSG.Quasithin.Background.B1MoreIrr
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -16,80 +18,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Helpers
 
 variable {W : Type} [CommGroup W]
-
-private theorem s1611e3_comm_ident {V : Type} [CommGroup V] (p q s c : V) :
-    (p * q * s⁻¹)⁻¹ * (q * s⁻¹ * c) = (p * c⁻¹)⁻¹ := by
-  apply Additive.ofMul.injective
-  simp only [ofMul_mul, ofMul_inv]
-  abel
-
-private theorem s1611e3_stable_commSub {A : Subgroup (MulAut W)} {Y : Subgroup W}
-    (hY : StableUnder A Y) : StableUnder A (commSub Y A) := by
-  intro l hl r hr
-  induction hr using Subgroup.closure_induction with
-  | mem c hc =>
-    obtain ⟨x, hx, w, hw, rfl⟩ := hc
-    refine Subgroup.subset_closure ⟨l * x * l⁻¹, A.mul_mem (A.mul_mem hl hx) (A.inv_mem hl),
-      l w, hY l hl w hw, ?_⟩
-    simp [MulAut.mul_apply]
-  | one => simp
-  | mul a b ha hb iha ihb => simpa [map_mul] using (commSub Y A).mul_mem iha ihb
-  | inv a ha ih => simpa [map_inv] using (commSub Y A).inv_mem ih
-
-private theorem s1611e3_commSub_commSub {A : Subgroup (MulAut W)} (hperf : ⁅A, A⁆ = A)
-    {Y : Subgroup W} (hY : StableUnder A Y) : commSub (commSub Y A) A = commSub Y A := by
-  have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr hperf
-  apply le_antisymm
-  · exact commSub_le_of_invariant fun l hl r hr => s1611e3_stable_commSub hY l hl r hr
-  · refine (Subgroup.closure_le (commSub (commSub Y A) A)).mpr ?_
-    rintro _ ⟨x, hx, s, hs, rfl⟩
-    set R := commSub Y A with hR
-    set E := commSub R A with hE
-    let Ψ : ↥A →* W ⧸ E :=
-      { toFun := fun y => QuotientGroup.mk (((y : MulAut W) s) * s⁻¹)
-        map_one' := by simp
-        map_mul' := fun y z => by
-          show (QuotientGroup.mk ((((y * z : ↥A)) : MulAut W) s * s⁻¹) : W ⧸ E) =
-            QuotientGroup.mk (((y : MulAut W) s) * s⁻¹) *
-              QuotientGroup.mk (((z : MulAut W) s) * s⁻¹)
-          rw [← QuotientGroup.mk_mul, QuotientGroup.eq]
-          have hc : ((z : MulAut W) s * s⁻¹ : W) ∈ R :=
-            Subgroup.subset_closure ⟨z, z.2, s, hs, rfl⟩
-          have hgen : ((y : MulAut W) ((z : MulAut W) s * s⁻¹)) *
-              ((z : MulAut W) s * s⁻¹)⁻¹ ∈ E :=
-            Subgroup.subset_closure ⟨y, y.2, _, hc, rfl⟩
-          have e0 : (((y * z : ↥A)) : MulAut W) s = (y : MulAut W) ((z : MulAut W) s) :=
-            rfl
-          have e1 : (((y * z : ↥A)) : MulAut W) s =
-              (y : MulAut W) ((z : MulAut W) s * s⁻¹) * (y : MulAut W) s := by
-            rw [e0, map_mul, map_inv, mul_assoc, inv_mul_cancel, mul_one]
-          rw [e1, s1611e3_comm_ident]
-          exact E.inv_mem hgen }
-    have hker : Ψ.ker = ⊤ := by
-      have := Group.Abelianization.commutator_le_ker Ψ
-      rw [Group.IsPerfect.commutator_eq_top] at this
-      exact top_le_iff.mp this
-    have h1 : Ψ ⟨x, hx⟩ = 1 := by
-      have : (⟨x, hx⟩ : ↥A) ∈ Ψ.ker := hker ▸ Subgroup.mem_top _
-      exact this
-    exact (QuotientGroup.eq_one_iff _).mp h1
-
-private theorem s1611e3_commSub_map {W₁ W₂ : Type} [CommGroup W₁] [CommGroup W₂]
-    {κ : W₁ →* W₂} {A : Subgroup (MulAut W₁)} {B : Subgroup (MulAut W₂)}
-    (hAB : ∀ a ∈ A, ∃ b ∈ B, ∀ w, κ (a w) = b (κ w))
-    (hBA : ∀ b ∈ B, ∃ a ∈ A, ∀ w, κ (a w) = b (κ w)) (S : Subgroup W₁) :
-    (commSub S A).map κ = commSub (S.map κ) B := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨_, ⟨a, ha, w, hw, rfl⟩, rfl⟩
-    obtain ⟨b, hb, hab⟩ := hAB a ha
-    exact ⟨b, hb, κ w, ⟨w, hw, rfl⟩, by rw [map_mul, map_inv, hab w]⟩
-  · rintro ⟨b, hb, _, ⟨w, hw, rfl⟩, rfl⟩
-    obtain ⟨a, ha, hab⟩ := hBA b hb
-    exact ⟨a w * w⁻¹, ⟨a, ha, w, hw, rfl⟩, by rw [map_mul, map_inv, hab w]⟩
 
 end Helpers
 
@@ -120,7 +48,7 @@ theorem s1611e3_six_cover (h : SixHyp M L L' κ e) {I : Subgroup W'}
     show κ ((ℓ : MulAut W) w) ∈ I
     rw [heq]
     exact hmem
-  have hW : StableUnder L Wj := s1611e3_stable_commSub hUi
+  have hW : StableUnder L Wj := s16t3_stableUnder_commSub hUi
   have hle : Wj ≤ U := commSub_le_of_invariant hUi
   have hperf : ⁅L, L⁆ = L := by
     obtain ⟨eL⟩ := h.isAlt
@@ -130,7 +58,7 @@ theorem s1611e3_six_cover (h : SixHyp M L L' κ e) {I : Subgroup W'}
       Group.IsPerfect.ofSurjective (f := eL.symm.toMonoidHom) eL.symm.surjective
     exact Subgroup.isPerfect_iff.mp inferInstance
   have hWj_eq : commSub Wj L = Wj := by
-    simpa [Wj] using s1611e3_commSub_commSub (A := L) hperf (Y := U) hUi
+    simpa [Wj] using s16c11_v1_commSub_commSub (A := L) hperf (Y := U) hUi
   have hmap : Wj.map κ = I := by
     have hAB : ∀ a ∈ L, ∃ b ∈ L', ∀ w, κ (a w) = b (κ w) := by
       intro a ha
@@ -145,7 +73,7 @@ theorem s1611e3_six_cover (h : SixHyp M L L' κ e) {I : Subgroup W'}
       refine ⟨((e ⟨b, hb⟩ : ↥L) : MulAut W), (e ⟨b, hb⟩).2, ?_⟩
       intro w
       exact h.equiv ⟨b, hb⟩ w
-    have h1 := s1611e3_commSub_map (κ := κ) hAB hBA U
+    have h1 := s16e_twoLf_commSub_map (κ := κ) hAB hBA U
     have hUm : U.map κ = I := Subgroup.map_comap_eq_self_of_surjective h.surj I
     rw [hUm, (s16c167_mem_irrSet_alt (n := 6) (by norm_num) hI).1] at h1
     simpa [Wj] using h1

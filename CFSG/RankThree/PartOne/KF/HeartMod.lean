@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KF.SymNormalizer
 public import CFSG.RankThree.PartOne.KF.D8Normalizer
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -360,15 +363,6 @@ theorem coe_pow_apply_torusVec (x : torusVec 5 5 K) (n : ℕ) (i : Fin 5) :
     ((x ^ n : torusVec 5 5 K) : Fin 5 → Kˣ) i = ((x : Fin 5 → Kˣ) i) ^ n := by
   rw [Subgroup.coe_pow, Pi.pow_apply]
 
-theorem eq_of_mul_self_eq_of_pow_five {u v : Kˣ} (hu : u ^ 5 = 1) (hv : v ^ 5 = 1)
-    (h : u * u = v * v) : u = v := by
-  have h6 : ∀ w : Kˣ, w ^ 5 = 1 → w = (w * w) ^ 3 := fun w hw => by
-    calc w = w ^ 5 * w := by rw [hw, one_mul]
-      _ = (w * w) ^ 3 := by rw [← sq, ← pow_mul, ← pow_succ]
-  calc u = (u * u) ^ 3 := h6 u hu
-    _ = (v * v) ^ 3 := by rw [h]
-    _ = v := (h6 v hv).symm
-
 theorem exists_eq_heartMk_of_swap_inv {i j : Fin 5} (hij : i ≠ j) (y : Heart K)
     (hy : heartAct K (Equiv.swap i j) y = y⁻¹) :
     ∃ u : rootsOfUnity 5 K, y = heartMk (torusEltV 5 hij u) := by
@@ -385,7 +379,7 @@ theorem exists_eq_heartMk_of_swap_inv {i j : Fin 5} (hij : i ≠ j) (y : Heart K
     intro k hki hkj
     have h := hy' k k₀
     rw [Equiv.swap_apply_of_ne_of_ne hki hkj, Equiv.swap_apply_of_ne_of_ne hk0i hk0j] at h
-    exact eq_of_mul_self_eq_of_pow_five (hd5 k) (hd5 k₀) h
+    exact eq_of_sq_eq_of_pow_five (hd5 k) (hd5 k₀) h
   have hij' : d.1 j * d.1 i = d.1 k₀ * d.1 k₀ := by
     have h := hy' i k₀
     rwa [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hk0i hk0j] at h

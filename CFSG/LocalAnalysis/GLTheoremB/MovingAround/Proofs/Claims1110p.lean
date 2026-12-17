@@ -56,7 +56,7 @@ theorem inputD4UpRank_of_barK (hres : InputD4UpRankBarK) : Claims1110i.InputD4Up
   have hxRb : xb ∈ R'.map (barAut 5 L) := ⟨⟨x, hxN⟩, Subgroup.mem_subgroupOf.2 hxR, rfl⟩
   have hRb4 : 4 ≤ CFSG.Open.pRank 5 (R'.map (barAut 5 L)) :=
     hrank.trans ((Claims1110k.pRank_le_pRank_subgroupOf (by norm_num) hRN).trans
-      (Claims1110k.pRank_le_pRank_map_of_injOn (by norm_num) _ hinjR))
+      (UniquenessCase.UCK.pca_pRank_le_map (by norm_num) _ hinjR))
   obtain ⟨T, hTfix, hTel, hT4⟩ :=
     hres (barOf 5 L) hKH hKG hcore (barOf 5 K₁) hlie xb hpump _ hRb3 hxRb hRb4
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (CFSG.Open.IsElemAbelian.isPGroup hTel)
@@ -80,7 +80,7 @@ theorem inputD4UpRank_of_barK (hres : InputD4UpRankBarK) : Claims1110i.InputD4Up
   refine ⟨F, sup_le (Subgroup.map_subtype_le E |>.trans hL.1) (Subgroup.zpowers_le.2 hxY), ?_,
     Subgroup.mem_sup_right (Subgroup.mem_zpowers x), ?_⟩
   · refine CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.SectionRank.isElemAbelian_map hEel _)
-      (CFSG.Open.isElemAbelian_zpowers hx5) fun a ha b hb => ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx5) fun a ha b hb => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (hEx a ha) m).eq
   · have h1 : Nat.card ↥(E.map L.subtype) = 5 ^ k := by

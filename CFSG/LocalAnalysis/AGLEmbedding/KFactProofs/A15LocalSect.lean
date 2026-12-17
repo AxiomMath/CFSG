@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A15LocalPerm
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -76,10 +77,6 @@ theorem sectionsOrder60_perm_zmod_three : SectionsOrder60 (Perm (ZMod 3)) :=
   have : Group.IsSolvable (Perm (ZMod 3)) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_zmod]; norm_num)
   SectionsOrder60.of_isSolvable
-
-theorem card_alternatingGroup_fin_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem card_ne_thirty (H : Subgroup (alternatingGroup (Fin 5))) : Nat.card H ≠ 30 := by
   intro h

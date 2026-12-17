@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQRigidSylow
 public import CFSG.Quasithin.SteinbergCCSylowNormalizerBootstrap
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXCentralizerPushing
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem pCore_map_le_of_le_normalizer {K H : Subgroup G} (hKH : K ≤ H)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set A := (CFSG.pCore 2 K).map K.subtype with hA
   have hAH : A ≤ H := (map_subtype_le _).trans hKH
-  have hHA : H ≤ normalizer (A : Set G) := hHK.trans (normalizer_le_normalizer_map_pCore 2 K)
+  have hHA : H ≤ normalizer (A : Set G) := hHK.trans (GH72.G5d.normalizer_le_normalizer_pCore_map 2 K)
   have hn : (A.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hAH).mpr hHA
   have h2 : IsPGroup 2 (A.subgroupOf H) := (CFSG.pCore_isPGroup.map _).comap_subtype
   have hle := SteinbergCC.le_pCore_of_normal_of_isPGroup hn h2
@@ -40,11 +41,6 @@ theorem le_pCore_map_of_le_normalizer {R H : Subgroup G} (hRH : R ≤ H)
   have hle := SteinbergCC.le_pCore_of_normal_of_isPGroup hn hR.comap_subtype
   intro r hr
   exact ⟨⟨r, hRH hr⟩, hle hr, rfl⟩
-
-omit [Finite G] in
-theorem le_normalizer_pCore_map (H : Subgroup G) :
-    H ≤ normalizer (((CFSG.pCore 2 H).map H.subtype : Subgroup G) : Set G) :=
-  le_normalizer.trans (normalizer_le_normalizer_map_pCore 2 H)
 
 theorem centralizer_pushing_core {M T X : Subgroup G} (hXM : X ≤ M)
     (hXn : (X.subgroupOf M).Normal) (hX : NoPQuotient 2 X)
@@ -249,30 +245,6 @@ section Escaping
 
 variable {T L M : Subgroup G}
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (U : Subgroup G) :
-    normalizer (U : Set G) ≤ normalizer (centralizer (U : Set G) : Set G) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [mem_centralizer_iff]
-  constructor
-  · intro hy x hx
-    have h1 : g⁻¹ * x * g⁻¹⁻¹ ∈ U := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    rw [inv_inv] at h1
-    have h2 := hy _ h1
-    calc x * (g * y * g⁻¹) = g * (g⁻¹ * x * g * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by rw [h2]
-      _ = g * y * g⁻¹ * x := by group
-  · intro hy x hx
-    have h1 : g * x * g⁻¹ ∈ U := (mem_normalizer_iff.mp hg x).mp hx
-    have h2 := hy _ h1
-    have h3 : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
-      calc g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-        _ = g * y * g⁻¹ * (g * x * g⁻¹) := h2
-        _ = g * (y * x) * g⁻¹ := by group
-    simpa using h3
-
 theorem pushing_core_of_witness
     (h : QTNQ T L M) (hmod : QTNQExplicitModule L M) {p : ℕ}
     (hp : p.Prime) {X : Subgroup G} (hXL : X ≤ L)
@@ -457,7 +429,7 @@ theorem pushing_core_of_witness
   have hRn : X ⊔ T ≤ normalizer ((RX ⊓ centralizer {v} : Subgroup G) : Set G) := by
     rw [hReq]
     exact le_trans (le_inf hXTRX (hXTM.trans (hUM.trans
-      (normalizer_le_normalizer_centralizer _)))) (inf_normalizer_le_normalizer_inf)
+      (normalizer_le_normalizer_CE _)))) (inf_normalizer_le_normalizer_inf)
   have hO2map : (CFSG.pCore 2 X).map X.subtype ≠ ⊥ := by
     rw [Ne, map_eq_bot_iff_of_injective _ X.subtype_injective]
     exact hO2

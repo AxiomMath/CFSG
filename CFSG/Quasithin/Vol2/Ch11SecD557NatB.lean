@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557NatA
 public import CFSG.Quasithin.Background.G2SL3Setting
 public import CFSG.Quasithin.Vol2.Ch11SecD551A
 public import CFSG.Quasithin.Vol2.Ch11SecD551C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,20 +16,6 @@ open CFSG.Quasithin.SL3Model
 open scoped MatrixGroups IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
-
-theorem pCoreOf_eq_inf_pCoreOf_sup (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
-    pCoreOf 2 L = L ⊓ pCoreOf 2 (L ⊔ T) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L) ?_) ?_
-  · exact le_ROf' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans le_sup_left)
-      (sup_le (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
-        (hTL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)))
-  · refine CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_left
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun l hl =>
-        mem_normalizer_inf (Subgroup.le_normalizer hl)
-          (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hl)))
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
 
 def scalHom {F : Type} [Field F] (c : F) : W3 F →* W3 F where
   toFun w := Multiplicative.ofAdd (c • Multiplicative.toAdd w)
@@ -103,7 +90,7 @@ theorem isNaturalSL3Module_of (h1102 : Stmt11_0_2) (h1141 : Stmt11_4_1) (h : Hyp
       · intro ha
         have := congrArg (fun x : ↥(autOn L (fsuV T I)) => (x : MulAut ↥(fsuV T I))) ha
         simp only [hc, Subgroup.coe_one] at this
-        exact ⟨a.2, mem_centralizer_of_conjV_eq_one _ this⟩
+        exact ⟨a.2, SecF.O3CX.mem_centralizer_of_conjV_eq_one _ this⟩
       · rintro ⟨-, haC⟩
         apply Subtype.ext
         rw [hc]
@@ -111,7 +98,7 @@ theorem isNaturalSL3Module_of (h1102 : Stmt11_0_2) (h1141 : Stmt11_4_1) (h : Hyp
         rw [SecA.conjV_apply_coe]
         simp only [Subgroup.coe_one, MulAut.one_apply]
         rw [(Subgroup.mem_centralizer_iff.mp haC v v.2).symm, mul_inv_cancel_right]
-    rw [h2, SecA.centralizer_eq_pCoreOf h1102 h, pCoreOf_eq_inf_pCoreOf_sup h.normal]
+    rw [h2, SecA.centralizer_eq_pCoreOf h1102 h, L128Four.pCoreOf_eq_inf_pCoreOf_sup h.normal]
     exact ⟨fun hx => hx.2, fun hx => ⟨a.2, hx⟩⟩
   have hβi : Function.Injective β := by
     rw [injective_iff_map_eq_one]

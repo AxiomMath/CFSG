@@ -1,22 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
 namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem lna_sq {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {Λ : Type} (s : Λ → V ≃ₗ[ZMod p] V) (h : Λ → V) (α : Λ → Module.Dual (ZMod p) V)
-    (hs : ∀ i v, s i v = v - α i v • h i) (hα : ∀ i, α i (h i) = 2) (i : Λ) :
-    s i * s i = 1 := by
-  refine LinearEquiv.ext fun v => ?_
-  rw [mul_apply_eq_comp, hs i (s i v), hs i v, map_sub, map_smul, hα]
-  change _ = v
-  simp only [smul_eq_mul]
-  module
 
 theorem ggNormalizer_coroot_mem_orbit {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {Λ : Type} (s : Λ → V ≃ₗ[ZMod p] V) (h : Λ → V)
@@ -27,7 +19,7 @@ theorem ggNormalizer_coroot_mem_orbit {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) {V
     (j : Λ) :
     ∃ u ∈ Subgroup.closure (Set.range s), ∃ m : Λ, ∃ r : ZMod p, r ≠ 0 ∧
       T (h j) = r • u (h m) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   set r0 : V ≃ₗ[ZMod p] V := T * s j * T⁻¹ with hr0
   have hr0W : r0 ∈ Subgroup.closure (Set.range s) :=
     (Subgroup.mem_normalizer_iff.mp hT (s j)).mp (Subgroup.subset_closure ⟨j, rfl⟩)

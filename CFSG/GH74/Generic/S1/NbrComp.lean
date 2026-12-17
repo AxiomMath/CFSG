@@ -50,7 +50,7 @@ theorem s1_Lxy_data_high (hExact : S1LiftExactProp) {x : G} {K : Subgroup (Centr
   refine ⟨hLC, ?_⟩
   rcases id hsym with ⟨F, _, _, hF, hlin⟩ | ⟨q, F, _, _, hF, hq, huni⟩
   · have h4 : 3 < Nat.card F := three_lt_card_of_largeModel hbigK hF (sym_model_four hfront hlin)
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+    have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
     obtain ⟨⟨hcomm', hpair⟩, q8, hq8, hq8J⟩ := sym_a4_lin hExact hset hf hF h4 hlin
     obtain ⟨W01, hW01⟩ := hpair 0 1 rfl
     obtain ⟨hWe, -⟩ := lin_pair_fusion h2 hW01

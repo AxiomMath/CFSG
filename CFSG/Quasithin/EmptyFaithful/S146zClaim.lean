@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zRank2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +30,7 @@ theorem mIdx_add {X Y W : Subgroup G} (hX : IsPGroup 2 X) (hYX : Y ≤ X) (hWY :
 theorem mIdx_anti_of_le {X Y Y' : Subgroup G} (h : Y ≤ Y') : mIdx X Y' ≤ mIdx X Y := by
   unfold mIdx
   refine padicValNat_two_le_of_dvd ?_ (Subgroup.relIndex_dvd_of_le_left X h)
-  exact relIndex_ne_zero_fin _ _
+  exact Stroth.s1_relIndex_ne_zero _ _
 
 theorem mIdx_inf_le_mIdx {U B C : Subgroup G} (hU : IsPGroup 2 U) (hBU : B ≤ U) :
     mIdx B (C ⊓ B) ≤ mIdx U C := by
@@ -34,7 +38,7 @@ theorem mIdx_inf_le_mIdx {U B C : Subgroup G} (hU : IsPGroup 2 U) (hBU : B ≤ U
   have e1 := HypF98.relIndex_eq_two_pow_mIdx (Y := C ⊓ B) hB
   have e2 := HypF98.relIndex_eq_two_pow_mIdx (Y := C) hU
   rw [Subgroup.inf_relIndex_right] at e1
-  have hne : C.relIndex U ≠ 0 := relIndex_ne_zero_fin _ _
+  have hne : C.relIndex U ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have h3 : C.relIndex B ≤ C.relIndex U := Subgroup.relIndex_le_of_le_right hBU hne
   rw [e1, e2] at h3
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h3
@@ -103,7 +107,7 @@ theorem mIdx_centralizerMod_sum_le {Z U UK Up X : Subgroup G}
     · intro b hb
       obtain ⟨hbCU, hbB⟩ := hb
       have hNK : UK ≤ Subgroup.normalizer (Up : Set G) :=
-        le_normalizer_of_forall_commute fun x hx y hy => hUc x (hUKU hx) y (hUpU hy)
+        CFSG.q_normalizes_of_comm fun x hx y hy => hUc x (hUKU hx) y (hUpU hy)
       have hb' : b ∈ ((UK ⊔ Up : Subgroup G) : Set G) := hbB
       rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hNK] at hb'
       obtain ⟨a, ha, a', ha', rfl⟩ := Set.mem_mul.mp hb'
@@ -195,10 +199,10 @@ theorem claim_contra {Z U UK Up X C A₁ D Dg : Subgroup G}
     (hNp : ¬ X ≤ centralizerMod Z X Up →
       mIdx X (centralizerMod Z X Up) + 1 ≤ mIdx Up (centralizerMod Z Up X)) : False := by
   classical
-  have hUp2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hUab
-  have hXp2 : IsPGroup 2 X := isPGroup_of_isElemAbelian hXab
-  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => isElemAbelian_comm hUab hx hy
-  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => isElemAbelian_comm hXab hx hy
+  have hUp2 : IsPGroup 2 U := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have hXp2 : IsPGroup 2 X := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hXab
+  have hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
+  have hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy => StandardType.a8nr_comm_of_mem hXab hx hy
   set XK := centralizerMod Z X UK with hXK'
   set Xp := centralizerMod Z X Up with hXp'
   set CU := centralizerMod Z U X with hCU'

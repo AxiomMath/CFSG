@@ -148,7 +148,7 @@ theorem form27_eq_coord {f₂₇ : Module.Dual K (Fin e6Data.d →₀ K)}
     f₂₇ v = v ⟨0, by decide⟩ := by
   induction v using Finsupp.induction_linear with
   | zero => simp
-  | add g k hg hk => rw [map_add, hg, hk, Finsupp.add_apply]
+  | add g k hg hk => rw [map_add, hg, hk, add_apply]
   | single b c =>
     have hsingle : f₂₇ (Finsupp.single b c) = c * f₂₇ (Finsupp.single b 1) := by
       rw [← Finsupp.smul_single_one b c, map_smul, smul_eq_mul]
@@ -157,6 +157,6 @@ theorem form27_eq_coord {f₂₇ : Module.Dual K (Fin e6Data.d →₀ K)}
     · subst hb
       have h0 : f₂₇ (Finsupp.single (⟨0, by decide⟩ : Fin e6Data.d) (1 : K)) = 1 := h1
       rw [h0, mul_one, ite_eq_left rfl]
-    · rw [form27_apply_single_eq_zero hf hK σ hσ hf₂₇ b hb, mul_zero, ite_eq_right hb]
+    · rw [form27_apply_single_eq_zero hf hK σ hσ hf₂₇ b hb, mul_zero, ite_eq_right (Ne.symm hb)]
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6

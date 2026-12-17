@@ -18,18 +18,13 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isMaxTwoLocal_ge_of_isTwoLocal {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, IsMaxTwoLocalSubgroup N ∧ H ≤ N := by
-  obtain ⟨N, hHN, hN⟩ := Finite.exists_le_maximal (p := IsTwoLocal) hH
-  exact ⟨N, ⟨hN.1, fun K hK hNK => le_antisymm (hN.2 hK hNK) hNK⟩, hHN⟩
-
 omit [Finite G] in
 theorem mem_pCoreOf_top_of_mem_pCore {r : ℕ} {x : G} (hx : x ∈ CFSG.pCore r G) :
     x ∈ pCoreOf r (⊤ : Subgroup G) := by
   have h1 : (⟨x, Subgroup.mem_top x⟩ : (⊤ : Subgroup G)) ∈ CFSG.pCore r (⊤ : Subgroup G) := by
     rw [← CFSG.pCore_map_iso r (Subgroup.topEquiv (G := G)).symm]
     exact ⟨x, hx, rfl⟩
-  exact (CFSG.mem_openPCoreOf_iff _).2 h1
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).2 h1
 
 theorem comm_pCoreOf_two_of_normal_odd {M K : Subgroup G} [K.Normal] (hKM : K ≤ M)
     (hK : ¬ 2 ∣ Nat.card K) {q x : G} (hq : q ∈ pCoreOf 2 M) (hx : x ∈ K) : q * x = x * q := by
@@ -121,7 +116,7 @@ theorem not_dvd_two_card_pPrimeCore : ¬ 2 ∣ Nat.card (relPPrimeCore p (⊤ : 
     rw [← hcard] at hTd
     exact absurd (Nat.le_of_dvd one_pos hTd) (by norm_num)
   have hloc : IsTwoLocal (normalizer (S : Set G)) := ⟨S, hne, hS.2.1, rfl⟩
-  obtain ⟨N, hN, hSN⟩ := exists_isMaxTwoLocal_ge_of_isTwoLocal hloc
+  obtain ⟨N, hN, hSN⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le hloc
   have hNE : N ∈ calMOf E := ⟨hN, hES.trans hSN⟩
   rw [h.uniq] at hNE
   have hNM : N = M := hNE

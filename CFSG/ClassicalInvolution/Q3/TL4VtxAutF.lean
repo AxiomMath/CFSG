@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFamB
 public import CFSG.ClassicalInvolution.Q3.TL4VtxAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,19 +15,11 @@ open CFSG.ClassicalInvolution.Asc77
 
 namespace Vtx
 
-theorem map_conjSub_hom {G H : Type*} [Group G] [Group H] (φ : G →* H) (x : G)
-    (K : Subgroup G) : (conjSub x K).map φ = conjSub (φ x) (K.map φ) := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply]
-
 variable {Q : Type} [Group Q] [Finite Q]
 
 noncomputable def innHom (L : Subgroup Q) : ↥L →* ↥(inducedAutOn L) :=
   (MulAut.conj : ↥L →* MulAut ↥L).codRestrict (inducedAutOn L) fun l =>
-    innSubgroup_le_inducedAutOn L ⟨l, rfl⟩
+    Q3NM.innSubgroup_le_inducedAutOn L ⟨l, rfl⟩
 
 omit [Finite Q] in
 theorem innHom_eq_one_iff (L : Subgroup Q) (l : ↥L) :
@@ -55,7 +50,7 @@ omit [Finite Q] in
 theorem innHom_range_normal (L : Subgroup Q) : (innHom L).range.Normal := by
   constructor
   rintro _ ⟨l, rfl⟩ α
-  exact ⟨(α : MulAut ↥L) l, Subtype.ext (mulAut_mul_conj_mul_inv (α : MulAut ↥L) l).symm⟩
+  exact ⟨(α : MulAut ↥L) l, Subtype.ext (Fischer.mul_conj_mul_inv (α : MulAut ↥L) l).symm⟩
 
 omit [Finite Q] in
 noncomputable def innHomRangeEquiv (L : Subgroup Q) :
@@ -87,7 +82,7 @@ theorem centralizer_innHom_range {L : Subgroup Q} (hL : IsComponent L) :
     intro l
     have hc := Subgroup.mem_centralizer_iff.mp hα (innHom L l) ⟨l, rfl⟩
     have e1 : α * innHom L l * α⁻¹ = innHom L ((α : MulAut ↥L) l) :=
-      Subtype.ext (mulAut_mul_conj_mul_inv _ _)
+      Subtype.ext (Fischer.mul_conj_mul_inv _ _)
     have e2 : innHom L ((α : MulAut ↥L) l) = innHom L l := by
       calc innHom L ((α : MulAut ↥L) l) = α * innHom L l * α⁻¹ := e1.symm
         _ = innHom L l * α * α⁻¹ := by rw [← hc]
@@ -130,7 +125,7 @@ theorem imgFam_transitive {Φ : Set (Subgroup Q)} {K L : Subgroup Q}
   rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩ _ ⟨_, ⟨b, rfl⟩, rfl⟩
   refine ⟨psiL L (orbGrp Φ K) hXN (b * a⁻¹), ?_⟩
   simp only
-  rw [← map_conjSub_hom, ← conjSub_mul, inv_mul_cancel_right]
+  rw [← RouteD.map_conjSub_eq, ← conjSub_mul, inv_mul_cancel_right]
 
 end Vtx
 

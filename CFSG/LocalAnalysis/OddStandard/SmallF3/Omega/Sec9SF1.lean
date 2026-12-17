@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -98,25 +99,6 @@ theorem sec9f_sylow_sup {C K0 E : Subgroup G} (hE : IsSylow2Of E C) (hK : K0 ≤
   exact le_antisymm hDle ((Subgroup.relIndex_eq_one).1 hn1)
 
 omit [Finite G] in
-private lemma mem_sup_of_conj_mem {O A : Subgroup G}
-    (hAO : ∀ a ∈ A, ∀ o ∈ O, a * o * a⁻¹ ∈ O) {x : G} (hx : x ∈ O ⊔ A) :
-    ∃ o ∈ O, ∃ a ∈ A, o * a = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, A.one_mem, by simp⟩
-    · exact ⟨1, O.one_mem, x, hx, by simp⟩
-  · exact ⟨1, O.one_mem, 1, A.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * (z₁ * y₂ * z₁⁻¹), O.mul_mem hy₁ (hAO z₁ hz₁ y₂ hy₂),
-      z₁ * z₂, A.mul_mem hz₁ hz₂, ?_⟩
-    group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨z⁻¹ * y⁻¹ * z, ?_, z⁻¹, A.inv_mem hz, by group⟩
-    have h := hAO z⁻¹ (A.inv_mem hz) y⁻¹ (O.inv_mem hy)
-    simpa using h
-
-omit [Finite G] in
 theorem sec9f_inf_eq {E A O : Subgroup G} (hE : IsPGroup 2 E) (hAE : A ≤ E)
     (hO : Odd (Nat.card O)) (hAO : ∀ a ∈ A, ∀ o ∈ O, a * o * a⁻¹ ∈ O) :
     E ⊓ (O ⊔ A) = A := by
@@ -124,7 +106,7 @@ theorem sec9f_inf_eq {E A O : Subgroup G} (hE : IsPGroup 2 E) (hAE : A ≤ E)
   intro x hx
   rw [Subgroup.mem_inf] at hx
   obtain ⟨hxE, hxOA⟩ := hx
-  obtain ⟨o, hoO, a, haA, rfl⟩ := mem_sup_of_conj_mem hAO hxOA
+  obtain ⟨o, hoO, a, haA, rfl⟩ := Quasithin.MS93.S46.exists_mul_eq_of_mem_sup_of_conj hAO hxOA
   have hoE : o ∈ E := by
     have h : o = o * a * a⁻¹ := by group
     rw [h]

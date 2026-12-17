@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimeOddHull
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionIndexTwoLocalHull
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem odd_central_involution_class_pair_flips_card_le_two
       (MulAction.stabilizer L a).map L.subtype ≤ W := by
     let C := MulAction.stabilizer L a
     have hCodd : Odd (Nat.card C) := by
-      apply CFSG.ProperTwoGeneratedCore.odd_card_of_no_order_two
+      apply odd_card_of_no_order_two
       intro c hc hcorder
       exact hLno (c : K) c.property ((Subgroup.orderOf_coe c).trans hcorder) a
         (MulAction.mem_stabilizer_iff.mp hc)

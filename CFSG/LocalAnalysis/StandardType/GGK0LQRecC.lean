@@ -11,7 +11,6 @@ public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLeviToral
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
@@ -37,41 +36,27 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Inputs
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -97,6 +82,18 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -110,18 +107,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
   CFSG.ComponentClassification.CatLeafProof
   CFSG.HardMathSupport.Dickson.Bal207.FamF42
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSExactSp
-
-private theorem lqRecC_cover_levi
-    {J : Set (Fin (Tag.rank .F4))} (hJ : J = f4LeviB3 ∨ J = f4LeviC3)
-    {K : Type} [Field K] [Finite K] [CharP K 2] {N : ℕ} (hN : 0 < N)
-    (hK : Nat.card K = 2 ^ N) :
-    ∃ Ψ : StatedSp 3 K →* ModGL Tag.F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
-      Ψ.range = subsystemGroup .F4 K J := by
-  rcases hJ with rfl | rfl
-  · by_cases hK4 : 4 ≤ Nat.card K
-    · exact exists_sp3_cover_f4_B3_even hN hK hK4
-    · exact exists_sp3Hom_f4_B3_two (CompsPF4Small.card_eq_two_of_lt_four hN hK hK4)
-  · exact exists_sp3Hom_f4_C3 Nat.prime_two hN hK
 
 private theorem lqRecC_spRange_smul
     {K : Type} [Field K] (v : WeylGroup Tag.F4) {J : Set (Fin (Tag.rank .F4))}
@@ -190,7 +175,7 @@ private theorem lqRecC_surj_of_cover
     have h1 : f (g0 x) = 1 := congrArg Subtype.val hx
     have h2 : g0 x ∈ Subgroup.center
         ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) := hker h1
-    rw [← comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
+    rw [← u3main_comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
     exact h2
   exact ⟨g, hgsurj, hgker⟩
 
@@ -217,11 +202,6 @@ private theorem lqRecC_model_of_surj
     (CFSG.LieType.Universal.Symplectic.center_eq 3 ↥(fixSubfield σ))
   exact ⟨⟨Nat.prime_two, hNpos, by norm_num, by simp⟩, ↥(fixSubfield σ), inferInstance,
     inferInstance, hKcard, ⟨e1.symm.trans e2⟩⟩
-
-private theorem lqRecC_hasLabel_of_model {X : Type} [Group X] {n N : ℕ}
-    (h : CFSG.Open.StatedClassicalModel X .PSp n 2 N) : GGHasLabel ⟨.C, n, N⟩ X := by
-  obtain ⟨-, K, hF, hfin, hcard, ⟨e⟩⟩ := h
-  exact ⟨K, hF, hfin, hcard, ⟨e⟩⟩
 
 theorem lq_rec_C
     {τ : Tag} (hτ : τ = .F4)

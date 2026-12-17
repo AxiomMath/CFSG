@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSzEight
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_omega_of_isCoverOverTwo_sz {Y : Type*} [Group Y] [Finite Y]
     group
   refine ⟨A, hAT, ?_, fun x hx => (Goldschmidt.MFSz8.comm_and_sq_of_benderBorel hB
     (by norm_num) π hπs hker hZ2 T (hAT hx) (hAT hx) (hb x hx) (hb x hx)).2, ?_⟩
-  · rw [hA, CFSG.ClassicalInvolution.QuaternionStructure.natCard_comap_eq π hπs, hK2, hZcard]
+  · rw [hA, natCard_comap_eq_card_ker_mul π hπs, hK2, hZcard]
     norm_num
   · intro x hx hx2
     have hxQ : π x ∈ (Q : Subgroup (Open.Sz 1)) := mem_map_of_mem π hx

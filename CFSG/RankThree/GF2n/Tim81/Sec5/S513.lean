@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Involution
 public import CFSG.GroupTheory.MulAutCongr
 public import CFSG.GroupTheory.OddOrderPGroup
 import CFSG.RankThree.GF2n.Tim81.RootHypConj
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -118,7 +119,7 @@ private theorem false_of_conjSubgroup_mul_eq_base
     have hne'' : conjSubgroup (1 : G) V ⊓ conjSubgroup h V ≠ ⊥ := by
       simpa [conjSubgroup_one] using hne'
     have heq : V = conjSubgroup h V := by
-      simpa [conjSubgroup_one] using Tim78.conjSubgroup_eq_of_inf_ne_bot (V := V)
+      simpa [conjSubgroup_one] using Tim77.conjSubgroup_eq_of_inf_ne_bot (T := V)
         hR.rootType.1 (g := 1) (h := h) hne''
     exact ne_of_mem_sigmaSet hR hUh heq.symm
   · rw [← hVy₁] at hd
@@ -134,7 +135,7 @@ private theorem false_of_conjSubgroup_mul_eq_base
     have hne'' : conjSubgroup (1 : G) V ⊓ conjSubgroup h V ≠ ⊥ := by
       simpa [conjSubgroup_one] using hne'
     have heq : V = conjSubgroup h V := by
-      simpa [conjSubgroup_one] using Tim78.conjSubgroup_eq_of_inf_ne_bot (V := V)
+      simpa [conjSubgroup_one] using Tim77.conjSubgroup_eq_of_inf_ne_bot (T := V)
         hR.rootType.1 (g := 1) (h := h) hne''
     exact ne_of_mem_sigmaSet hR hUh heq.symm
 
@@ -160,8 +161,8 @@ private theorem mem_centralizer_xOf_mul_of_mem_sup_zpowers
     exact hβxV
   have hβMx : β ∈ conjSubgroup (x * g) M := by
     have h1 : β ∈ Subgroup.normalizer (conjSubgroup (x * g) V : Set G) :=
-      conjSubgroup_eq_self_iff.mp hβVx
-    rwa [Tim78.normalizer_conjSubgroup,
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hβVx
+    rwa [Stroth80.normalizer_conj_aux,
       show Subgroup.normalizer (V : Set G) = M from hR.toHyp.normalizer_eq] at h1
   have hβNPx : β ∈ Subgroup.normalizer (conjSubgroup x P₁ : Set G) := by
     have hroot : RootHyp (conjSubgroup (x * g) M) (conjSubgroup (x * g) V) := hS.root (x * g)
@@ -213,7 +214,7 @@ private theorem le_normalizer_hOf_of_le_centralizer
     intro v hv
     have hvN : v ∈ Subgroup.normalizer (conjSubgroup β V₁ : Set G) :=
       Subgroup.centralizer_le_normalizer _ (hVβV₁ hv)
-    rw [Tim78.normalizer_conjSubgroup] at hvN
+    rw [Stroth80.normalizer_conj_aux] at hvN
     rwa [show Subgroup.normalizer (V₁ : Set G) = M₁ from
       hS₁.toRootHyp.toHyp.normalizer_eq] at hvN
   have hVNP₁' : V ≤ Subgroup.normalizer (conjSubgroup β (Pc M₁ V₁) : Set G) := by
@@ -221,7 +222,7 @@ private theorem le_normalizer_hOf_of_le_centralizer
       _ ≤ conjSubgroup β (Subgroup.normalizer (Pc M₁ V₁ : Set G)) :=
           conjSubgroup_mono hS₁.toRootHyp.toHyp.le_normalizer_Pc
       _ = Subgroup.normalizer (conjSubgroup β (Pc M₁ V₁) : Set G) :=
-          (Tim78.normalizer_conjSubgroup β (Pc M₁ V₁)).symm
+          (Stroth80.normalizer_conj_aux β (Pc M₁ V₁)).symm
   refine ⟨?_, hVβV₁⟩
   intro v hv
   have h1 : v ∈ Subgroup.normalizer (Pc M₁ V₁ : Set G) := hVNP₁ hv
@@ -367,17 +368,17 @@ private theorem conjSubgroup_mem_normalizer_hOf_of_commutator_eq_bot
       exact huC
     have huN : u ∈ Subgroup.normalizer (conjSubgroup z V₁ : Set G) :=
       Subgroup.centralizer_le_normalizer _ huC'
-    rw [Tim78.normalizer_conjSubgroup] at huN
+    rw [Stroth80.normalizer_conj_aux] at huN
     rw [show Subgroup.normalizer (V₁ : Set G) = M₁ from
       hS₁.toRootHyp.toHyp.normalizer_eq] at huN
-    rw [Tim78.normalizer_conjSubgroup]
+    rw [Stroth80.normalizer_conj_aux]
     exact conjSubgroup_mono hS₁.toRootHyp.toHyp.le_normalizer_Pc huN
   intro a ha
   have h1 : a ∈ Subgroup.normalizer (conjSubgroup x (Pc M₁ V₁) : Set G) :=
     hU'NP x hxH₁ hcommVx ha
   have h2 : a ∈ Subgroup.normalizer (conjSubgroup x' (Pc M₁ V₁) : Set G) :=
     hU'NP x' hx'H₁ hcommVx' ha
-  rw [conjSubgroup_eq_self_iff, ← hH₁_eq]
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← hH₁_eq]
   exact Subgroup.inf_normalizer_le_normalizer_sup _ _ (Subgroup.mem_inf.mpr ⟨h1, h2⟩)
 
 private theorem false_of_commutator_eq_bot_two_conjugates
@@ -400,7 +401,7 @@ private theorem false_of_commutator_eq_bot_two_conjugates
       hR.toHyp.elem.map (MulAut.conj h).toMonoidHom
     exact congrArg Subtype.val (hV'.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hU'card : 2 < Nat.card ↥(conjSubgroup h V) := by
-    rw [card_conjSubgroup]; have := hR.four_le_card; omega
+    rw [Stroth80.natCard_conjSubgroup]; have := hR.four_le_card; omega
   have hU'₁ : ∀ a ∈ conjSubgroup h V,
       conjSubgroup a (conjSubgroup x (conjSubgroup g V)) =
         conjSubgroup x (conjSubgroup g V) := by
@@ -409,7 +410,7 @@ private theorem false_of_commutator_eq_bot_two_conjugates
         (conjSubgroup x (conjSubgroup g V) : Set G) := by
       rw [hconj x]
       exact hcommVx ha
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hmem)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hmem)
   have hU'₂ : ∀ a ∈ conjSubgroup h V,
       conjSubgroup a (conjSubgroup x' (conjSubgroup g V)) =
         conjSubgroup x' (conjSubgroup g V) := by
@@ -418,7 +419,7 @@ private theorem false_of_commutator_eq_bot_two_conjugates
         (conjSubgroup x' (conjSubgroup g V) : Set G) := by
       rw [hconj x']
       exact hcommVx' ha
-    exact conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hmem)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.centralizer_le_normalizer _ hmem)
   obtain ⟨b, hbU', hb1, hbC⟩ := hSh₁.exists_ne_one_mem_centralizer_xOf hS₁.toRootHyp
     (A := conjSubgroup h V) hU'2 hU'c hU'card hnh hxH₁ hx'H₁ hnexx' hU'₁ hU'₂
   have hbV : b ∈ Subgroup.centralizer (conjSubgroup g V : Set G) :=
@@ -465,9 +466,9 @@ private theorem sup_conjSubgroup_eq_hOf_of_conjSubgroup_ne
     congrArg (conjSubgroup x) h1
   have h3 : conjSubgroup x (hOf M₁ V₁ (x⁻¹ * x')) =
       conjSubgroup x (Pc M₁ V₁) ⊔ conjSubgroup x' (Pc M₁ V₁) := by
-    rw [hOf, conjSubgroup_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
+    rw [hOf, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
       show x * (x⁻¹ * x') = x' by group]
-  rw [h3, conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hxH₁)] at h2
+  rw [h3, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hxH₁)] at h2
   exact h2
 
 private theorem exists_involution_mem_conjSubgroup_not_conj_eq (hS : Sec5Hyp M V) {g h : G}
@@ -478,14 +479,14 @@ private theorem exists_involution_mem_conjSubgroup_not_conj_eq (hS : Sec5Hyp M V
   have hR := hS.toRootHyp
   have hU'bot : conjSubgroup h V ≠ ⊥ := by
     intro hbot
-    exact hR.toHyp.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+    exact hR.toHyp.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp hbot)
   obtain ⟨β₀, hβ₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hU'bot
   refine ⟨(β₀ : G), β₀.2, fun hh => hβ₀1 (Subtype.ext hh), ?_, ?_⟩
   · exact hR.toHyp.mul_self_eq_one_of_mem_conj β₀.2
   · intro heq
     apply hne
     have hmemN : (β₀ : G) ∈ Subgroup.normalizer (conjSubgroup g V : Set G) :=
-      conjSubgroup_eq_self_iff.mp heq
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
     have hinf : conjSubgroup h V ⊓ Subgroup.normalizer (conjSubgroup g V : Set G) ≠ ⊥ := by
       intro hbot
       have hmem : (β₀ : G) ∈ conjSubgroup h V ⊓
@@ -511,7 +512,7 @@ private theorem imgK_conjSubgroup_eq_of_sylow_fixed
         (MulAut.congr ψ (hBarConj hbH hbK)).toMonoidHom =
       (imgK V H (conjSubgroup x P)).map ψ.toMonoidHom) :
     imgK V H (conjSubgroup b (conjSubgroup x P)) = imgK V H (conjSubgroup x P) := by
-  rw [CFSG.map_mulAut_congr] at hfix
+  rw [burnsideF411a_map_map_congr] at hfix
   have h3 := Subgroup.map_injective (f := (ψ : HBar V H →* SL(2, F))) ψ.injective hfix
   calc imgK V H (conjSubgroup b (conjSubgroup x P))
       = Subgroup.map (MulEquiv.toMonoidHom (hBarConj hbH hbK))
@@ -623,7 +624,7 @@ private theorem false_of_mem_sup_of_ne
     rw [hconjVx] at hne'
     exact hUxNE (by
       rw [hconjVx]
-      exact Tim78.conjSubgroup_eq_of_inf_ne_bot hR.rootType.1 hne')
+      exact Tim77.conjSubgroup_eq_of_inf_ne_bot hR.rootType.1 hne')
   · have hβUx : β ∈ conjSubgroup x V₁ := by
       have h1 : u⁻¹ * (u * β) ∈ conjSubgroup x V₁ :=
         (conjSubgroup x V₁).mul_mem ((conjSubgroup x V₁).inv_mem huVx) hd
@@ -637,7 +638,7 @@ private theorem false_of_mem_sup_of_ne
     rw [hconjVx] at hne'
     exact hUxNE (by
       rw [hconjVx]
-      exact Tim78.conjSubgroup_eq_of_inf_ne_bot hR.rootType.1 hne')
+      exact Tim77.conjSubgroup_eq_of_inf_ne_bot hR.rootType.1 hne')
 
 private theorem conjSubgroup_ne_self_of_shape
     {M₁ V₁ H₁ : Subgroup G} {β x : G}
@@ -648,12 +649,12 @@ private theorem conjSubgroup_ne_self_of_shape
   intro heq
   have hβM₁ : β ∈ M₁ := by
     have h1 : β ∈ Subgroup.normalizer (conjSubgroup x V₁ : Set G) :=
-      conjSubgroup_eq_self_iff.mp hβxV
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hβxV
     rw [heq] at h1
     rwa [show Subgroup.normalizer (V₁ : Set G) = M₁ from
       hS₁.toRootHyp.toHyp.normalizer_eq] at h1
   have hβP : conjSubgroup β (Pc M₁ V₁) = Pc M₁ V₁ :=
-    conjSubgroup_eq_self_iff.mpr (hS₁.toRootHyp.toHyp.le_normalizer_Pc hβM₁)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hS₁.toRootHyp.toHyp.le_normalizer_Pc hβM₁)
   apply hSh₁.not_le
   show H₁ ≤ M₁
   rw [hH₁eq, hβP, sup_idem]
@@ -684,7 +685,7 @@ private theorem exists_mem_centralizer_xOf_of_normalizer
   have hVNH₁ : V ≤ Subgroup.normalizer (H₁ : Set G) := hVN.1
   have hVβV₁ : V ≤ Subgroup.centralizer (conjSubgroup β (conjSubgroup g V) : Set G) := hVN.2
   have hAH : ∀ a ∈ V, conjSubgroup a H₁ = H₁ := fun a ha =>
-    conjSubgroup_eq_self_iff.mpr (hVNH₁ ha)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hVNH₁ ha)
   have hA2 : ∀ a ∈ V, a * a = 1 := fun a ha => by simpa [pow_two] using hR.toHyp.elem.2 a ha
   have hAc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hR.toHyp.elem.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -698,13 +699,13 @@ private theorem exists_mem_centralizer_xOf_of_normalizer
         conjSubgroup (1 : G) (conjSubgroup g V) := by
     intro a ha
     rw [conjSubgroup_one]
-    exact conjSubgroup_eq_self_iff.mpr
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
       (Subgroup.centralizer_le_normalizer _ (hVU ha))
   have hA₂ : ∀ a ∈ V, conjSubgroup a (conjSubgroup y (conjSubgroup g V)) =
       conjSubgroup y (conjSubgroup g V) := by
     intro a ha
     rw [← hVy]
-    exact conjSubgroup_eq_self_iff.mpr
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
       (Subgroup.centralizer_le_normalizer _ (hVβV₁ ha))
   exact hSh₁.exists_ne_one_mem_centralizer_xOf hS₁.toRootHyp
     (A := V) hA2 hAc hA2card hAH H₁.one_mem hyH₁ hne1y hA₁ hA₂
@@ -790,7 +791,7 @@ private theorem exists_mem_conj_Pc_of_sylow_image
   have hθe : MulAut.congr ψ (hBarConj hβH' hβK₁) =
       MulAut.congr ψ (hBarConj (Subgroup.le_normalizer heH)
         (le_normalizer_kOf V₁ H₁ heH)) := by
-    rw [hsθ, hBarConj_of_mem heH, CFSG.mulAut_congr_conj, hpi]
+    rw [hsθ, hBarConj_of_mem heH, congr_conj_eq, hpi]
   exact ⟨e, _heP, heH, hpi, (MulAut.congr ψ).injective hθe⟩
 
 private theorem exists_conj_mul_eq_of_hBarConj_eq_one
@@ -944,8 +945,8 @@ private theorem exists_classD_mul_of_conj_eq
   have hVxbot : conjSubgroup x (conjSubgroup g V) ≠ ⊥ := by
     intro hbot
     have h1 : conjSubgroup g V = ⊥ :=
-      (conjSubgroup_eq_bot_iff (g := x) (A := conjSubgroup g V)).mp hbot
-    exact hR.toHyp.ne_bot ((conjSubgroup_eq_bot_iff (g := g) (A := V)).mp h1)
+      (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff (g := x) (A := conjSubgroup g V)).mp hbot
+    exact hR.toHyp.ne_bot ((LargeExtraspecial.S8.conjSubgroup_eq_bot_iff (g := g) (A := V)).mp h1)
   obtain ⟨u₀, hu₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hVxbot
   let u : G := (u₀ : G)
   have huVx : u ∈ conjSubgroup x (conjSubgroup g V) := u₀.2
@@ -1032,10 +1033,10 @@ private theorem exists_normalizer_and_centralizer
   obtain ⟨y, hyH₁, -, hVy, -⟩ :=
     hS₁.toRootHyp.exists_mem_conj_eq_of_eq_sup (H := H₁) (h₀ := β) hSh₁.Pc_le hH₁eq
   have hβH₁ : conjSubgroup β H₁ = H₁ := by
-    rw [hH₁eq, conjSubgroup_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, hβsq,
+    rw [hH₁eq, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, CGT.Timmesfeld75.conjSubgroup_conjSubgroup, hβsq,
       conjSubgroup_one]
     exact sup_comm _ _
-  have hβH' : β ∈ Subgroup.normalizer (H₁ : Set G) := conjSubgroup_eq_self_iff.mp hβH₁
+  have hβH' : β ∈ Subgroup.normalizer (H₁ : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hβH₁
   have hβK₁ : β ∈ Subgroup.normalizer (kOf (conjSubgroup g V) H₁ : Set G) :=
     mem_normalizer_kOf_of_conj_eq hβH₁ hyH₁ hVy
   refine ⟨hβH₁, hβH', hβK₁, ?_⟩
@@ -1090,7 +1091,7 @@ private theorem exists_sylow_data_of_shape
     refine Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
       (hR.conj_le_centralizer_of_mem_normalizer hβU' hβ1 ?_)
     rw [← CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
-    exact conjSubgroup_eq_self_iff.mp hz
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hz
   have hcommVx : ⁅conjSubgroup h V, conjSubgroup (x * g) V⁆ = ⊥ := root_comm x hβxV
   exact ⟨S, x, hxH₁, hSx, hβxV, root_comm, hcommVx, hcase⟩
 
@@ -1158,7 +1159,7 @@ private theorem commutator_eq_bot_of_isPGroup (hS : Sec5Hyp M V)
       intro heq
       have hle : conjSubgroup h V ≤ conjSubgroup g V := heq ▸ le_sup_right
       have hcard' : Nat.card ↥(conjSubgroup g V) ≤ Nat.card ↥(conjSubgroup h V) := by
-        rw [card_conjSubgroup, card_conjSubgroup]
+        rw [Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup]
       have hU'eq' : conjSubgroup h V = conjSubgroup g V :=
         Subgroup.eq_of_le_of_card_ge hle hcard'
       apply hne
@@ -1185,7 +1186,7 @@ private theorem commutator_eq_bot_of_isPGroup (hS : Sec5Hyp M V)
         calc conjSubgroup β (conjSubgroup g V)
             ≤ conjSubgroup β (conjSubgroup g V ⊔ conjSubgroup h V) := conjSubgroup_mono le_sup_left
           _ = conjSubgroup g V ⊔ conjSubgroup h V :=
-              conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hβT)
+              LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hβT)
       have hcardlt : Nat.card ↥(conjSubgroup g V ⊔ conjSubgroup β (conjSubgroup g V)) < n := by
         have h1 : Nat.card ↥(conjSubgroup g V ⊔ conjSubgroup β (conjSubgroup g V)) ≤
             Nat.card ↥X := Subgroup.card_le_of_le hXsup

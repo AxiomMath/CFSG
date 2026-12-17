@@ -53,18 +53,9 @@ theorem card_twist : ∀ p ∈ b3BadPairs,
   · exact card_of_fact _ (by norm_num) CFSG.KBFact.B3T14 (by decide +kernel) (by decide +kernel)
   · exact card_of_fact _ (by norm_num) CFSG.KBFact.B3T15 (by decide +kernel) (by decide +kernel)
 
-theorem wordVal_of {m : ℕ} {ws : List (List (Fin m × Bool))} (w : List (Fin m × Bool)) :
-    wordVal (fun i => (PresentedGroup.of i : PG m ws)) w =
-      PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} (FreeGroup.mk w) := by
-  have hf : FreeGroup.lift (fun i => (PresentedGroup.of i : PG m ws)) =
-      PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} :=
-    FreeGroup.ext_hom _ _ fun i => by rw [FreeGroup.lift_apply_of]; rfl
-  rw [← hf, FreeGroup.lift_mk]
-  rfl
-
 theorem wordVal_rel {w : List (Fin 8 × Bool)} (hw : w ∈ phanB3Rels) :
     wordVal (fun i => (PresentedGroup.of i : PhanB3Group)) w = 1 := by
-  rw [wordVal_of]
+  rw [CFSG.KD.PhanD4Dce.wordVal_of]
   exact PresentedGroup.one_of_mem (List.mem_map_of_mem hw)
 
 theorem commute_of_rel {a b : Fin 8}
@@ -102,7 +93,7 @@ theorem one_of_walkU {cs refs : List ℕ} (w : List (Fin 8 × Bool))
 theorem swapped_one : ∀ r ∈ su3Rels,
     wordVal (fun i => (PresentedGroup.of (swIdx i) : PhanB3Group)) r = 1 := by
   intro r hr
-  rw [← wordVal_reindex (fun i => (PresentedGroup.of i : PhanB3Group)) swIdx r, wordVal_of]
+  rw [← wordVal_reindex (fun i => (PresentedGroup.of i : PhanB3Group)) swIdx r, CFSG.KD.PhanD4Dce.wordVal_of]
   simp only [su3Rels, su3Codes, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
     or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
@@ -194,14 +185,14 @@ theorem u_ne_one {s t : Int}
   intro h1
   have hw : (powWord phanA3U1 s ++ powWord phanA3U2 t, 3) ∈ phanA3KernelWords :=
     List.mem_map.mpr ⟨(s, t), mem_phanA3Exps hs ht h, rfl⟩
-  have h3 := three_dvd_orderOf_phanA3 hw
+  have h3 := CertificateChecks.Batch270005.three_dvd hw
   rw [mk_append, mk_powWord, mk_powWord] at h3
   change 3 ∣ orderOf (u1 ^ s * u2 ^ t) at h3
   rw [h1, orderOf_one] at h3
   omega
 
 theorem ker_le : phanP.ker ≤ a3Hom.ker := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   have hA : a3Hom u1 = 1 := a3_of_mem (w := phanA3U1) (List.mem_append_right _ (by simp))
   have hB : a3Hom u2 = 1 := a3_of_mem (w := phanA3U2) (List.mem_append_right _ (by simp))
   let f : Fin 3 × Fin 3 → phanP.ker := fun ij =>
@@ -240,7 +231,7 @@ theorem ker_le : phanP.ker ≤ a3Hom.ker := by
   rw [MonoidHom.mem_ker, he', map_mul, map_zpow, map_zpow, hA, hB, one_zpow, one_zpow, mul_one]
 
 theorem card_range_le : Nat.card a3Hom.range ≤ 13063680 := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   have h1 : Nat.card a3Hom.range = a3Hom.ker.index :=
     (Nat.card_congr (QuotientGroup.quotientKerEquivRange a3Hom).toEquiv).symm
   have h2 : phanP.ker.index = 13063680 := by
@@ -267,7 +258,7 @@ theorem range_a3Hom : a3Hom.range = genSub {r : FreeGroup (Fin 8) | r ∈ phanB3
 
 theorem card_le :
     Finite PhanB3Group ∧ Nat.card PhanB3Group ≤ 176904 * 51840 := by
-  have : Finite PhanA3Group := card_phanA3Group_le.1
+  have : Finite PhanA3Group := CertificateChecks.Batch270005.card_le.1
   obtain ⟨hfi, hidx⟩ := TableFact.genSub_index phanB3Rels (by norm_num)
     (subsetOf 8 [0, 1, 2, 3, 6, 7]) CFSG.KBFact.B3K
   rw [← range_a3Hom] at hfi hidx

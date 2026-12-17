@@ -31,12 +31,6 @@ open CFSG CFSG.Open CFSG.ABGLocalTools Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-private theorem commutator_mem_of_relIndex_two {X : Type*} [Group X] {N : Subgroup X}
-    (hN : N.index = 2) (a b : X) : ⁅a, b⁆ ∈ N := by
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hN,
-    Subgroup.mul_mem_iff_of_index_two hN, Subgroup.mul_mem_iff_of_index_two hN, inv_mem_iff,
-    inv_mem_iff]
-  tauto
 
 omit [Finite G] in
 private theorem card_eq_of_quotient_card {K E : Subgroup G} (hEK : E ≤ K) {n : ℕ}
@@ -108,7 +102,7 @@ theorem mem_commutator_sup_of_conj_mem_of_hB2_hB6 (h : Tim79a.ParrottHyp z)
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
     have hidx : ((U ⊓ H z).subgroupOf (H z)).index = 2 := hUH
-    exact commutator_mem_of_relIndex_two hidx (⟨g₁, hg₁⟩ : ↥(H z)) ⟨g₂, hg₂⟩
+    exact commutator_mem_of_index_two hidx (⟨g₁, hg₁⟩ : ↥(H z)) ⟨g₂, hg₂⟩
   have hZJ : centerIn (J z) ≤ J z := inf_le_left
   have hNle : ⁅H z, H z⁆ ⊔ centerIn (J z) ≤ U ⊓ H z :=
     sup_le hcommle (fun x hx => mem_inf.mpr ⟨hJU (hZJ hx), J_le_H (hZJ hx)⟩)
@@ -172,7 +166,7 @@ theorem fusion_into_commutator_sup_of_hB2_hB6 (h : Tim79a.ParrottHyp z)
   · have hz2 : orderOf z = 2 := h.1
     have hezp : e ∉ Subgroup.zpowers z := by
       intro hmem
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 hmem with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hz2 hmem with h1 | h1
       · exact he1 h1
       · exact hez h1
     have he2 : orderOf e = 2 :=

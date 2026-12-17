@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim78S48PairBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -50,18 +53,9 @@ theorem conj_le_of_mem {X S : Subgroup G} {h : G} (hh : h ∈ X) (hS : S ≤ X) 
 theorem comm_mul_self_eq (p y : G) : ⁅p, y⁆ * y = p * y * p⁻¹ := by
   simp only [commutatorElement_def]; group
 
-theorem conj_sup (r : G) (A A' : Subgroup G) :
-    conjSubgroup r (A ⊔ A') = conjSubgroup r A ⊔ conjSubgroup r A' := Subgroup.map_sup _ _ _
-
 theorem mem_normalizer_of_conj_le [Finite G] {c : G} {S : Subgroup G}
     (h : conjSubgroup c S ≤ S) : c ∈ Subgroup.normalizer (S : Set G) :=
   Subgroup.mem_normalizer_fintype fun n hn => h (mem_conj_iff.mpr ⟨n, hn, rfl⟩)
-
-theorem conj_le_of_mem_normalizer {L A : Subgroup G} {r : G}
-    (hr : r ∈ Subgroup.normalizer (L : Set G)) (hA : A ≤ L) : conjSubgroup r A ≤ L := by
-  have := Subgroup.map_mono (f := (MulAut.conj r).toMonoidHom) hA
-  rwa [show Subgroup.map (MulAut.conj r).toMonoidHom L = conjSubgroup r L from rfl,
-    conjSubgroup_eq_self_iff.mpr hr] at this
 
 end Aff
 
@@ -133,8 +127,8 @@ theorem P_inf_Bg (hBgQ : conjSubgroup g B ⊓ Q = ⊥) : P ⊓ conjSubgroup g B 
 theorem P_inf_W (h48 : Hyp48 M B T g) (hBgQ : conjSubgroup g B ⊓ Q = ⊥) :
     P ⊓ (B ⊔ conjSubgroup g B) = B := by
   refine le_antisymm (fun x hx => ?_) (le_inf H.B_le_P le_sup_left)
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hx.2
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hx.2
   have hbP : b ∈ P := by
     have := P.mul_mem (P.inv_mem (H.B_le_P ha)) hx.1
     rwa [inv_mul_cancel_left] at this
@@ -193,8 +187,8 @@ theorem aC_le_normalizer_W (h48 : Hyp48 M B T g) :
     H.aC g ≤ Subgroup.normalizer ((B ⊔ conjSubgroup g B : Subgroup G) : Set G) := by
   intro c hc
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
-  obtain ⟨b, hb, y, hy, rfl⟩ := exists_mul_of_mem_sup
-    (le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
+  obtain ⟨b, hb, y, hy, rfl⟩ := exists_mul_of_sup
+    (shift_le_normalizer_of_comm fun x hx y hy => (H.commute_of_conj_le_M h48.leM y hy x hx).symm) hw
   have hbc : c * b * c⁻¹ ∈ B :=
     (Subgroup.mem_normalizer_iff.mp (H.P_le_normalizer_B hc.1) b).mp hb
   have e : c * (b * y) * c⁻¹ = (c * b * c⁻¹) * (⁅c, y⁆ * y) := by
@@ -211,17 +205,17 @@ theorem aC_le_normalizer_X (h48 : Hyp48 M B T g)
   intro c hc
   have hcN := H.aC_le_normalizer_W h48 hc
   have hT : conjSubgroup c T = T :=
-    conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_T (H.aC_le_M hc))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.M_le_normalizer_T (H.aC_le_M hc))
   have hU : conjSubgroup (c * g) B ∈ classIn B (B ⊔ conjSubgroup g B) := by
     refine ⟨⟨c * g, rfl⟩, ?_⟩
     rw [conjSubgroup_mul]
     have : conjSubgroup c (conjSubgroup g B) ≤ conjSubgroup c (B ⊔ conjSubgroup g B) :=
       Subgroup.map_mono le_sup_right
-    rwa [conjSubgroup_eq_self_iff.mpr hcN] at this
+    rwa [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hcN] at this
   obtain ⟨h, hh, hhB⟩ := htrans _ hU
   have hTg : conjSubgroup (c * g) T = conjSubgroup h T := H.conj_T_eq_of_conj_B_eq hhB
   apply mem_normalizer_of_conj_le
-  rw [conj_sup, hT, ← conjSubgroup_mul, hTg]
+  rw [Tim77.conjSubgroup_sup_t77, hT, ← conjSubgroup_mul, hTg]
   exact sup_le le_sup_left (conj_le_of_mem hh le_sup_left)
 
 end Hyp4

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211Res3ProofLocal
 import CFSG.RankThree.PartTwo.Sec21.Item231Of
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,10 +48,10 @@ theorem list211_of_mem_lZeroStarAt (h417 : Sec4.Item4_17) (h611 : Sec6.Item6_11_
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hbA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hYb⟩) ?_
     rw [Nat.card_zpowers, hb3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hstd.standing A hstd.mem_S Y hYs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hstd.standing A hstd.mem_S Y hYs)
       fun x hx => hAe.2 x hx.1
   have hΛ : SectionFourHyp ↥(Y ⊔ A) := hstd.standing.toTheoremFourHyp.sectionFourHyp
-    (fun htop => centralizer_ne_top hstd.standing.toTheoremFourHyp hb1
+    (fun htop => Sec17.Proof1711.centralizer_ne_top hstd.standing.toTheoremFourHyp hb1
       (eq_top_iff.mpr (htop ▸ sup_le hYC hAC)))
   obtain ⟨Φ₀, hΦ₀⟩ := exists_lEquiv hAY
   have hX : SectionFourHyp (QuotX Y A) := sectionFourHyp_quotX h41 hΛ hA hAY Φ₀ hq

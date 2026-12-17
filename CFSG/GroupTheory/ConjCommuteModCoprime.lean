@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.W67.Section6.Util
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -12,12 +14,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem comm_of_isMulCommutative {H : Subgroup G} (h : IsMulCommutative ↥H) :
-    ∀ x ∈ H, ∀ y ∈ H, x * y = y * x :=
-  fun x hx y hy =>
-    congrArg Subtype.val ((IsMulCommutative.is_comm (M := ↥H)).comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 omit [Finite G] in
 private theorem commutator_mem_of_mem_union {U H₁ H₂ : Subgroup G}
@@ -64,8 +60,8 @@ theorem commutator_mem_join_of_commutator_mem {U H₁ H₂ : Subgroup G}
   rw [hY] at hy hy'
   induction hy, hy' using closure_induction₂ with
   | mem x z hx hz =>
-    exact commutator_mem_of_mem_union (comm_of_isMulCommutative ha₁)
-      (comm_of_isMulCommutative ha₂) hcomm (hN (subset_closure hx))
+    exact commutator_mem_of_mem_union (cls_comm_of ha₁)
+      (cls_comm_of ha₂) hcomm (hN (subset_closure hx))
       (hN (subset_closure hz)) hx hz
   | one_left x _ => simp
   | one_right x _ => simp

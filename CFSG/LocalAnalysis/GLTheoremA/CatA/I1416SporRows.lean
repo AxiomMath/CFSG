@@ -7,6 +7,19 @@ public import CFSG.Milestones.CAT_native_realization
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDL227
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHN
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.GLADefs
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -28,10 +41,10 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 theorem TypeOK.of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (e : T ≃* T')
     (h : TypeOK p T) : TypeOK p T' := by
   intro hc ha hl
-  have h' := h (CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv e.symm hc)
+  have h' := h (I141F.isChevSimple_congr' e.symm hc)
     (by rwa [Nat.card_congr (MulAut.congr e).toEquiv])
     (fun ⟨h3, n, hn, h1, ⟨f⟩⟩ => hl ⟨h3, n, hn, h1, ⟨e.symm.trans f⟩⟩)
-  exact ⟨h'.1, (KDSpor.catalogIs_congr e).1 h'.2⟩
+  exact ⟨h'.1, (catalogIs_congr e).1 h'.2⟩
 
 @[expose] def CompOK (p : ℕ) {Q : Type} [Group Q] (k : Q) : Prop :=
   ∀ I : Subgroup Q, GLAPComponent p (Subgroup.centralizer ({k} : Set Q)) I →
@@ -41,7 +54,7 @@ theorem CompOK.of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [Gro
     (σ : Q ≃* Q') {k : Q} (h : CompOK p k) : CompOK p (σ k) := by
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   exact (h _ hI').of_mulEquiv (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)).symm
@@ -98,7 +111,7 @@ theorem row_of_model {s : TauCeti.SporadicName} {p : ℕ} {Q : Type} [Group Q] [
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hK
+  rw [u42_fix_conj] at hK
   have hk : orderOf (φ x) = p := by rw [MulEquiv.orderOf_eq, hxo]
   have := CompOK.of_mulEquiv hp φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
@@ -167,7 +180,7 @@ theorem not_isChevSimple_two_of_card
       simp only [ambiguousChev] at hi
       have hc : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       rw [hT] at hc
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num [Nat.factorial] at hc <;> omega
     | _ => exact hi.elim
@@ -242,7 +255,7 @@ theorem row_three_of_perm {name : TauCeti.SporadicName} {n : ℕ}
   have : Finite G := Finite.of_equiv _ b.toEquiv
   have hcG : Nat.card G = Nat.card ↥P := (Nat.card_congr b.toEquiv).symm
   have hnc : ∃ a c : G, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hcG]; exact hcard)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcG]; exact hcard)
   refine row_of_model hOut (MulEquiv.refl _) hnc fun x hx => compOK_of_solvable Nat.prime_three
     (CFSG.GroupTheory.groups_order_below_sixty_solvable ?_)
   rw [KDSpor.card_centralizer_of_model b x]
@@ -300,7 +313,7 @@ theorem compOK_of_lines {n p : ℕ} (hp : p.Prime) {P Q : Subgroup (Equiv.Perm (
   intro k hk
   have hko : orderOf (k : Equiv.Perm (Fin n)) = p := by rw [Subgroup.orderOf_coe]; exact hk
   obtain ⟨g, hgP, hgQ⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.exists_conj_mem_of_full hQP hQ k.2 hko
+    RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hQP hQ k.2 hko
   set t := g⁻¹ * (k : Equiv.Perm (Fin n)) * g with htdef
   have hto : orderOf t = p := by
     have := (MulAut.conj g⁻¹ : Equiv.Perm (Fin n) ≃* Equiv.Perm (Fin n)).orderOf_eq k
@@ -331,7 +344,7 @@ theorem compOK_of_pgroup_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm (
     (Or.inl ?_) fun _ _ h => h.elim
   refine CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_map_injective P.subtype
     P.subtype_injective ?_
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype']
+  rw [map_centralizer_subtype']
   have hCP : Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ P ≤ C := by
     rw [hC]
     exact inf_le_inf_left _ hPR
@@ -363,7 +376,7 @@ theorem compOK_of_derived_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm 
     have := congrArg (fun z => ((eL z : ↥D) : Equiv.Perm (Fin n))) he
     simpa using this
   have hLq : CFSG.Open.IsQuasisimple ↥L :=
-    CFSG.HardMathSupport.Dickson.I271.isQuasisimpleOpen_of_simple_nonab hLnab
+    UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hLnab
   have hDC : D ≤ C := by
     rw [hD, Subgroup.commutator_le]
     intro a ha c hc
@@ -398,7 +411,7 @@ theorem compOK_of_derived_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm 
   have hcoreQ : GLAPPrimeCore p ↥Cq = ⊥ := by
     let e1 : ↥Cq ≃* ↥(Subgroup.centralizer ({x} : Set (Equiv.Perm (Fin n))) ⊓ P) :=
       (Cq.equivMapOfInjective P.subtype P.subtype_injective).trans
-        (MulEquiv.subgroupCongr (CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype' P k))
+        (MulEquiv.subgroupCongr (map_centralizer_subtype' P k))
     have h0 := (CFSG.HardMathSupport.Dickson.I271.glaPPrimeCoreOf_eq_bot_iff_glaPPrimeCore p _).1
       hcore
     rw [← glaPPrimeCore_map_iso p e1.symm, h0, Subgroup.map_bot]
@@ -420,11 +433,11 @@ theorem compOK_of_derived_record (hp : p.Prime) (hPR : P ≤ R) {x : Equiv.Perm 
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p ↥L) with h | h
     · exact h
     · exfalso
-      have hcop := GL83.PiGen.coprime_card_glaPPrimeCore hp ↥L
+      have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp ↥L
       rw [h, Subgroup.card_top, Nat.card_congr eL.toEquiv] at hcop
       exact (Nat.Prime.coprime_iff_not_dvd hp).1 hcop hpD
   have hZL : Subgroup.center ↥L = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hLnab
+    center_eq_bot_of_nonabelian hLnab
   intro I hI
   have hIL : I = L :=
     CFSG.HardMathSupport.Dickson.I271.eq_of_glaPComponent_of_normal_quasisimple hp hLC hLn hLq
@@ -455,7 +468,7 @@ theorem row_of_noComp {name : TauCeti.SporadicName} {p : ℕ} {H : Type} [Group 
     (_hp : p.Prime) (_hp2 : p ≠ 2)
     (hno : ∀ x : H, orderOf x = p → ∀ I : Subgroup H,
       GLAPComponent p (Subgroup.centralizer ({x} : Set H)) I → False) : I1416SporRow name p :=
-  row_of_model hOut b (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple hcard)
+  row_of_model hOut b (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card hcard)
     fun x hx => compOK_of_no_comp fun I hI => hno x hx I hI
 
 theorem row_of_centShape {name : TauCeti.SporadicName} {p : ℕ} {Q : Type} [Group Q]
@@ -471,11 +484,11 @@ theorem compOK_five_of_card_dvd_3000 {Q : Type} [Group Q]
     [Finite Q] {k : Q} (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 3000) :
     CompOK 5 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_five hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_five hI
   have := hs
   have hd : Nat.card (PSimple 5 I) ∣ 3000 :=
-    ((KDL227Rows.card_pSimple_dvd 5 I).trans (Subgroup.card_dvd_of_le hI.1)).trans hk
-  obtain ⟨fA⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+    ((H1420.card_pSimple_dvd_card 5 I).trans (Subgroup.card_dvd_of_le hI.1)).trans hk
+  obtain ⟨fA⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
     (KDSpor.card_eq_sixty_of_dvd_3000 hnab hd)
   exact typeOK_A5 (Or.inr rfl) fA
 
@@ -494,25 +507,25 @@ theorem row_J4_eleven
     (hbr : SporadicBridges)
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
     I1416SporRow .J4 11 := by
-  have hJs : IsSimpleGroup ↥J := isSimpleGroup_J j4Facts
+  have hJs : IsSimpleGroup ↥J := Sporadic.J4.J4Facts.simple j4Facts
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .J4).Group :=
     (seedEquiv j4Facts.mat).symm.trans (hbr .J4).some
   have h2 : 2 ∣ Nat.card ↥J := by
-    rw [card_J_eq]
+    rw [Sporadic.J4.QT2.card_J_factored]
     exact Dvd.intro (2 ^ 20 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43) (by ring)
   have hcard : ¬ (Nat.card ↥J).Prime := by
     intro hpr
     rcases hpr.eq_one_or_self_of_dvd 2 h2 with h | h
     · norm_num at h
-    · rw [card_J_eq] at h
+    · rw [Sporadic.J4.QT2.card_J_factored] at h
       norm_num at h
   refine @row_of_noComp .J4 11 ↥J _ inferInstance hJs hOut b hcard (by norm_num) (by norm_num)
     fun x hx I hI => ?_
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 not_eleven_pow_four_dvd_card_J hx
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 Quasithin.H13.NQCat.not_dvd_card_J4J_eleven hx
   refine no_comp_of_conj (by norm_num) h x (fun I hI => ?_) I hI
   set u := h⁻¹ * x * h with hu
   have huo : orderOf u = 11 := by
-    have := orderOf_conj_eq' h⁻¹ x
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ x
     rw [inv_inv] at this
     rw [hu, this, hx]
   by_cases hz : u ∈ Subgroup.zpowers qz
@@ -557,9 +570,9 @@ theorem row_ON_seven
   refine false_of_glaPComponent_of_solvable (by norm_num) ?_ hI
   rcases CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.KF148ONA7.card_centralizer_seven_Pv
     hx with h | h
-  · exact isSolvable_of_card_eq (p := 2) (q := 7) (a := 2) (b := 3) (by norm_num) (by norm_num)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 7) (a := 2) (b := 3) (by norm_num) (by norm_num)
       (by norm_num) (by rw [h]; norm_num)
-  · exact isSolvable_of_card_eq (p := 7) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 7) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
       (by norm_num) (by rw [h]; norm_num)
 
 
@@ -569,13 +582,13 @@ theorem row_ON_three
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     I1416SporRow .ONan 3 := by
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     Finite.of_equiv _ CFSG.ONSchreier.onEquivPv.symm.toEquiv
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .ONan) :=
     CFSG.Sporadic.ON.isSimpleGroup_ON
   exact row_of_centShape hOut (hbr .ONan).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num)
     (CFSG.HardMathSupport.Dickson.I271.CentShape.of_centShapeRk
       CFSG.HardMathSupport.Dickson.I271.onThree_centShapeRk)
@@ -595,7 +608,7 @@ theorem row_McL_three
   have hsh := CFSG.HardMathSupport.Dickson.I271.mcl_constrainedShape_three
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL
   exact row_of_centShape (Good := fun _ _ => False) hOut (hbr .McL).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) (fun k hk1 hk3 => Or.inl (hsh k hk1 hk3))
     fun _ _ h => h.elim
 
@@ -605,14 +618,14 @@ theorem row_Ly_five
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     I1416SporRow .Ly 5 := by
   have hc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Ly) = 51765179004000000 :=
-    CFSG.Sporadic.Ly.card_Ly
+    CFSG.Sporadic.Ly.card_Ly'
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Ly) :=
     CFSG.Sporadic.Ly.fam_ly_simplicity.1
   have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .Ly) :=
     CFSG.Sporadic.Ly.fam_ly_simplicity.2.2
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact row_of_centShape (Good := fun _ _ => False) hOut (hbr .Ly).some
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_five (by norm_num)
     (fun k hk1 hk5 => Or.inl (CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_Ly_five _
       ⟨MulEquiv.refl _⟩ (orderOf_eq_prime hk5 hk1)))
@@ -638,12 +651,12 @@ theorem row_McL_five
   refine false_of_glaPComponent_of_solvable Nat.prime_five ?_ hI
   rcases hall x hx with h | h
   · have : Nat.card (Subgroup.centralizer ({x} : Set CFSG.Blueprint.NativeSporadic.McL)) = 750 := by
-      rw [CFSG.Sporadic.Recognition.LyonsSims.card_centralizer_eq_of_isConj h, c₁]
+      rw [natCard_centralizer_eq_of_isConj h, c₁]
     exact isSolvable_of_card_two_mul (p := 3) (q := 5) (a := 1) (b := 3) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by rw [this]; norm_num)
   · have : Nat.card (Subgroup.centralizer ({x} : Set CFSG.Blueprint.NativeSporadic.McL)) = 25 := by
-      rw [CFSG.Sporadic.Recognition.LyonsSims.card_centralizer_eq_of_isConj h, c₂]
-    exact isSolvable_of_card_eq (p := 5) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
+      rw [natCard_centralizer_eq_of_isConj h, c₂]
+    exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 5) (q := 2) (a := 2) (b := 0) (by norm_num) (by norm_num)
       (by norm_num) (by rw [this]; norm_num)
 
 
@@ -657,14 +670,14 @@ theorem row_Ru_five
     ⟨hC1, hC1c⟩, ⟨hAC, hAn, -, hAcard, -, -, hAc⟩,
     ⟨hDs, ⟨g1, hg1, h1, hh1, hgh⟩, hDcard, hDP, hDcent, -⟩⟩ :=
     R3E_Ru_full_five_centralizer_structures
-  have hc : Nat.card ↥ruP = 145926144000 := card_ruP'
+  have hc : Nat.card ↥ruP = 145926144000 := Sporadic.RuSchreier.card_ruP
   have hfin : Finite ↥ruP := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have e : CFSG.Blueprint.NativeSporadic.Ru ≃* ↥ruP := ruEquivP
   have hs : IsSimpleGroup ↥ruP :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Ru.isSimpleGroup_Ru e.symm
   have hpr : ¬ (Nat.card ↥ruP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥ruP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥ruP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥ruP _ hfin hs hpr
   have b : ↥ruP ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group := e.symm.trans (hbr .Ru).some
   have hlines := CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlinesSet
   have hmemQ : ∀ j, ruFiveLine j ∈ ruFiveQ := by
@@ -679,7 +692,7 @@ theorem row_Ru_five
       (Or.inl ?_) fun _ _ h => h.elim
     refine CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_map_injective ruP.subtype
       ruP.subtype_injective ?_
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype']
+    rw [map_centralizer_subtype']
     show CFSG.HardMathSupport.Timmesfeld.SporadicBalance.PConstrainedShape 5
       (Subgroup.centralizer {ruFiveLine 0} ⊓ ruP)
     rw [← hC0]
@@ -695,7 +708,7 @@ theorem row_Ru_five
         (ruFiveC1.inv_mem hc)
     have hDfin : Finite ↥ruFiveD1 := Finite.of_injective (Subgroup.inclusion hDP)
       (Subgroup.inclusion_injective hDP)
-    obtain ⟨fA⟩ := @CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty ↥ruFiveD1 _ hDfin hDs
+    obtain ⟨fA⟩ := @QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty ↥ruFiveD1 _ hDfin hDs
       hDcard
     refine compOK_of_shapeRkAt (Good := fun T _ => TypeOK 5 T) (Rk := fun _ _ => True)
       Nat.prime_five ?_ fun _ _ h => h
@@ -755,7 +768,7 @@ theorem row_HS_five
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.HS.isSimpleGroup_HS e.symm
   have hpr : ¬ (Nat.card ↥hs100P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥hs100P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥hs100P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥hs100P _ hfin hs hpr
   have b : ↥hs100P ≃* (TauCeti.CFSGIndex.sporadic .HS).Group := e.symm.trans (hbr .HS).some
   have hlines := CFSG.HardMathSupport.Solomon.Coordinator.lines_of_eq hlinesSet
   have hlineQ : ∀ j, Subgroup.zpowers (hs100FiveLine j) ≤ hs100FiveQ ∧
@@ -781,7 +794,7 @@ theorem row_HS_five
     refine compOK_of_derived_record (C := hs100FiveC2) (D := hs100FiveD2) Nat.prime_five hM.le
       (hmem 2) hC2 rfl hDs hDnab hDP hDcent
       (hord 2) ?_ (by rw [hDcard]; norm_num) (typeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
     exact CFSG.HardMathSupport.Solomon.Coordinator.gLAPPrimeCoreOf_inf_eq_bot_of_ambient
       Nat.prime_five hM.le hM.conj_mem
@@ -828,9 +841,9 @@ theorem row_Th_five
       CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
         CFSG.Sporadic.Th.th_kernel_facts
     have hcC : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Th) = 90745943887872000 :=
-      CFSG.RankThree.OddKernel.card_Th_eq
-    obtain ⟨a, c, hac⟩ := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
-      (S := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
+      CFSG.Sporadic.Th.card_nativeTh_kernel
+    obtain ⟨a, c, hac⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+      (Q := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
     refine ⟨e a, e c, fun h => hac ?_⟩
     exact e.injective ((e.map_mul a c).trans (h.trans (e.map_mul c a).symm))
   have b : ↥CFSG.Sporadic.Th.J ≃* (TauCeti.CFSGIndex.sporadic .Th).Group :=
@@ -838,7 +851,7 @@ theorem row_Th_five
   have hcard := CFSG.HardMathSupport.Dickson.Sec6.I1431.card_centralizer_c5
   refine @row_of_model .Th 5 ↥CFSG.Sporadic.Th.J _ hfin hs hOut b hnc
      fun k hk => ?_
-  obtain ⟨m, hm⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_c5 hk
+  obtain ⟨m, hm⟩ := HardMathSupport.Timmesfeld.SporadicBalance.ThFive.exists_conj_c5 hk
   refine compOK_five_of_card_dvd_3000 ?_
   have hck := @card_centralizer_conj_eq ↥CFSG.Sporadic.Th.J _ hfin m k
   rw [hck, hm, hcard]
@@ -896,7 +909,7 @@ theorem row_of_not_sq_dvd
       CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy,
       CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]
   exact @row_of_model_not_sq_dvd s p _ _ hfin hsimp hOut b
-    (@CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple _ _ hfin hsimp
+    (@RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card _ _ hfin hsimp
       (by rw [hc]; exact hnp)) hp (by rw [hc]; exact hd)
 
 

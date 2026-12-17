@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2LowTorus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2OuterInvolutionFusion
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F4
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F5
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -137,7 +139,7 @@ theorem pgl2_order_five_reflections614 (hK : IsOddPrimePower (Nat.card K))
     fun u hu => ⟨hne u hu, hsq u hu⟩
   refine ⟨⟨uo * w, hoJ, hsq uo huo, hne uo huo, hUw uo huo y hyU⟩, ?_⟩
   by_cases hzJ : z ∈ J
-  · obtain ⟨g, -, hg⟩ := pgl2_inner_involutions_conjugate hK hcard (hJ ▸ hzJ) hz (hJ ▸ hiJ)
+  · obtain ⟨g, -, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard (hJ ▸ hzJ) hz (hJ ▸ hiJ)
       (hinvol ui hui)
     exact ⟨g, ui * w, hsq ui hui, hUw ui hui y hyU, hg⟩
   · obtain ⟨g, hg⟩ := isConj_iff.mp (pgl2_outer_involutions_conjugate K hK hcard hz

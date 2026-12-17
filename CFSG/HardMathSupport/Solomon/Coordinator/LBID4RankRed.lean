@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LBID4Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,51 +16,11 @@ open CFSG.Open Matrix
       ∃ E : Subgroup (GL (Fin 4 ⊕ Fin 4) K), E ≤ StatedOmega (StatedQuadPlus 4 K) ∧
         IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 4 ∧ g ∈ E
 
-theorem lbid4_three_ne_zero {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hp3 : p ≠ 3) (hK : Nat.card K = p ^ f) : (3 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hcard⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 3 := by
-    have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-    exact (ringChar.spec K 3).mp h'
-  have h3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_three).mp hdvd
-  rw [h3] at hcard
-  have hc : 3 ∣ p ^ f := by
-    rw [← hK, Nat.card_eq_fintype_card, hcard]
-    exact dvd_pow_self 3 n.ne_zero
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
-    (Nat.prime_three.dvd_of_dvd_pow hc)).symm
-
-theorem lbid4_closure_preserves {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    {Q₀ : (ι → K) → K} {A : GL ι K}
-    (hA : A ∈ Subgroup.closure {A : GL ι K | ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v}) :
-    ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v := by
-  induction hA using Subgroup.closure_induction with
-  | mem A hA => exact hA
-  | one => intro v; simp
-  | mul A B _ _ hA hB => intro v; rw [Units.val_mul, ← Matrix.mulVec_mulVec, hA, hB]
-  | inv A _ hA =>
-    intro v
-    have h := hA ((↑(A⁻¹) : Matrix ι ι K) *ᵥ v)
-    rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec] at h
-    exact h.symm
-
-theorem lbid4_omega_preserves {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    {Q₀ : (ι → K) → K} {A : GL ι K} (hA : A ∈ StatedOmega Q₀) :
-    ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v := by
-  refine lbid4_closure_preserves (Q₀ := Q₀) ?_
-  set O := Subgroup.closure {A : GL ι K | ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v}
-  have hle : ⁅O, O⁆ ≤ O := Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact O.mul_mem (O.mul_mem (O.mul_mem ha hb) (O.inv_mem ha)) (O.inv_mem hb)
-  exact hle hA
-
 theorem lbid4_scalar_sq {K : Type} [Field K] {A : GL (Fin 4 ⊕ Fin 4) K}
     (hA : A ∈ StatedOmega (StatedQuadPlus 4 K)) (hs : A ∈ StatedScalars (Fin 4 ⊕ Fin 4) K) :
     A ^ 2 = 1 := by
   obtain ⟨c, rfl⟩ := MonoidHom.mem_range.mp hs
-  have h := lbid4_omega_preserves hA (Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1)
+  have h := LieType.Steinberg.preserves_of_mem_statedOmega hA (Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1)
   simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal,
     StatedQuadPlus, Fin.sum_univ_four, Pi.add_apply, Pi.single_apply, Sum.inl.injEq,
     Sum.inr.injEq, reduceCtorEq, ↓reduceIte, Fin.reduceEq, add_zero, zero_add, mul_one,
@@ -153,7 +115,7 @@ theorem lbid4_lift_center {X : Type} [Group X] [Finite X]
   obtain ⟨S, hS⟩ := hpg.exists_le_sylow
   have hScard : Nat.card S = 3 ^ 4 := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ (by norm_num)), Finsupp.add_apply,
+      (pow_ne_zero _ (by norm_num)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hZ3, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   set ι : S →* X := P.subtype.comp (S : Subgroup P).subtype

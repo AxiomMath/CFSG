@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.GapsLocal
 public import CFSG.ClassicalInvolution.RouteD.GapsD4A
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,14 +16,6 @@ open CFSG.ClassicalInvolution.RouteD
 open scoped MatrixGroups Matrix commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem range_le_commutator_of_perfect {L H : Type*} [Group L] [Group H] [Group.IsPerfect L]
-    (f : L →* H) : f.range ≤ ⁅f.range, f.range⁆ := by
-  have htop : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤ := by
-    rw [← commutator_def]; exact Group.IsPerfect.commutator_eq_top
-  have h : ⁅f.range, f.range⁆ = f.range := by
-    rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, htop]
-  exact h.ge
 
 theorem exists_diag_of_fixed_block_three [Finite F] (hodd : Odd (Nat.card F))
     (h5 : 5 ≤ Nat.card F) (hcl : LinearAutClassification F 3) {X : Type} [Group X]
@@ -157,10 +151,6 @@ theorem flipSL_flipSL (A : SL(2, F)) : flipSL (flipSL A) = A := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [flipSL]
 
-theorem coe_blockSL2' {n : ℕ} (i : Fin n) (A : SL(2, F)) :
-    ((blockSL2 F n i A : SL(n + 1, F)) : Matrix (Fin (n + 1)) (Fin (n + 1)) F) =
-      blockMat (n + 1) i.val (A : Matrix (Fin 2) (Fin 2) F) := rfl
-
 @[expose] noncomputable def swapGL : GL (Fin 3) F :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (!![0, 0, 1; 0, 1, 0; 1, 0, 0]) (by
     rw [Matrix.det_fin_three]; simp)
@@ -174,7 +164,7 @@ theorem conj_swap_zero (A : SL(2, F)) :
   refine Subtype.ext ?_
   rw [slConjugation_matrix]
   apply conj_eq_of_mul_eq
-  rw [coe_swapGL, coe_blockSL2', coe_blockSL2']
+  rw [coe_swapGL, StandardType.coe_blockSL2_matrix, StandardType.coe_blockSL2_matrix]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, blockMat_apply, flipSL]
@@ -185,7 +175,7 @@ theorem conj_swap_one (A : SL(2, F)) :
   refine Subtype.ext ?_
   rw [slConjugation_matrix]
   apply conj_eq_of_mul_eq
-  rw [coe_swapGL, coe_blockSL2', coe_blockSL2']
+  rw [coe_swapGL, StandardType.coe_blockSL2_matrix, StandardType.coe_blockSL2_matrix]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_three, blockMat_apply, flipSL]

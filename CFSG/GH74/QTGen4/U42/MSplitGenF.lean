@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.U42.MSplitGenC
 public import CFSG.GH74.QTGen4.U42.MSplitGenE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -59,27 +61,6 @@ theorem exists_complement_of_conj {M L V A : Subgroup G}
       rw [hsplit]
       exact (V ⊔ (Subgroup.normalizer (A : Set G) ⊓ M)).mul_mem
         (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right hn)
-
-theorem mem_mul_of_sup {V A : Subgroup G} (hA : ∀ a ∈ A, ∀ v ∈ V, a * v * a⁻¹ ∈ V) {g : G}
-    (hg : g ∈ V ⊔ A) : ∃ v ∈ V, ∃ a ∈ A, g = v * a := by
-  let P : Subgroup G :=
-    { carrier := {g | ∃ v ∈ V, ∃ a ∈ A, g = v * a}
-      one_mem' := ⟨1, V.one_mem, 1, A.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨v₁, hv₁, a₁, ha₁, rfl⟩ ⟨v₂, hv₂, a₂, ha₂, rfl⟩
-        refine ⟨v₁ * (a₁ * v₂ * a₁⁻¹), V.mul_mem hv₁ (hA a₁ ha₁ v₂ hv₂), a₁ * a₂,
-          A.mul_mem ha₁ ha₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨v, hv, a, ha, rfl⟩
-        refine ⟨a⁻¹ * v⁻¹ * a, ?_, a⁻¹, A.inv_mem ha, ?_⟩
-        · have h := hA a⁻¹ (A.inv_mem ha) v⁻¹ (V.inv_mem hv)
-          rwa [inv_inv] at h
-        · group }
-  have hle : V ⊔ A ≤ P :=
-    sup_le (fun v hv => ⟨v, hv, 1, A.one_mem, by simp⟩) (fun a ha => ⟨1, V.one_mem, a, ha, by simp⟩)
-  obtain ⟨v, hv, a, ha, hga⟩ := hle hg
-  exact ⟨v, hv, a, ha, hga⟩
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.A5Model CFSG.Blueprint
 open CFSG.Quasithin.H13 CFSG.Quasithin.H13.A5
@@ -147,7 +128,7 @@ theorem exists_complement_of_le (hVL : V ≤ L) (hO : pCoreOf 2 (L ⊔ T) = V) :
         have hmem : g⁻¹ * l * g ∈ V ⊔ A := by
           rw [hAVL]
           exact hl'
-        obtain ⟨v, hv, a, ha, hva⟩ := mem_mul_of_sup hVnA hmem
+        obtain ⟨v, hv, a, ha, hva⟩ := mem_sup_of_normalizes hVnA hmem
         have hl_eq : l = (g * v * g⁻¹) * (g * a * g⁻¹) := by
           calc l = g * (g⁻¹ * l * g) * g⁻¹ := by group
             _ = g * (v * a) * g⁻¹ := by rw [hva]
@@ -184,7 +165,7 @@ theorem exists_complement_of_le (hVL : V ≤ L) (hO : pCoreOf 2 (L ⊔ T) = V) :
       have hgs : g ∈ V ⊔ A := by
         rw [hAVL]
         exact hg
-      obtain ⟨w, hw, a, ha, rfl⟩ := mem_mul_of_sup hVnA hgs
+      obtain ⟨w, hw, a, ha, rfl⟩ := mem_sup_of_normalizes hVnA hgs
       rw [rgL_mul S (hVL hw) (hAL ha), rgL_V S hVL hw, one_mul, hact a ha]
     have hpa : pact pa (S.frame.ψ ⟨v, hv⟩) = S.frame.ψ ⟨v, hv⟩ := by
       obtain ⟨g, hgL, hgρ⟩ := (S.frame.image_L pa).2 pa_sign_one

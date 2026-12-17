@@ -60,16 +60,6 @@ open CFSG.Assembly.LowTwoRank (StatedSL)
 
 namespace Prop329
 
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    Nontrivial Q := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  apply hab
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  rw [Subsingleton.elim x y]
-
 theorem nonempty_mulEquiv_of_simple {V : Type*} [CommGroup V] {D : FFModel}
     {L : Subgroup (MulAut V)} {U Z : Subgroup V} (hs : IsSimpleGroup D.Gam)
     (hnt : Nontrivial ↥L) (h : D.Realizes L U Z) : Nonempty (↥L ≃* D.Gam) := by
@@ -87,7 +77,7 @@ theorem nonempty_mulEquiv_of_simple {V : Type*} [CommGroup V] {D : FFModel}
 
 theorem nontrivial_of_b4Hyp {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
     (hHyp : B4Hyp G L) : Nontrivial ↥L :=
-  nontrivial_of_isQuasisimple hHyp.2.2.1
+  LocalCores.isQuasisimple_nontrivial hHyp.2.2.1
 
 end Prop329
 

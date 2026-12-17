@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallG2Two
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,65 +15,6 @@ open Matrix CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit CFSG.Open
 section General
 
 variable {G : Type*} [Group G]
-
-theorem closure_subset_of_mul_mem [Finite G] {S T : Set G} (h1 : (1 : G) ∈ T)
-    (hmul : ∀ s ∈ S, ∀ t ∈ T, s * t ∈ T) : (Subgroup.closure S : Set G) ⊆ T := by
-  intro x hx
-  induction hx using Subgroup.closure_induction_left with
-  | one => exact h1
-  | mul_left s hs y _ ih => exact hmul s hs y ih
-  | inv_mul_cancel s hs y _ ih =>
-    have hpow : ∀ n : ℕ, s ^ n * y ∈ T := by
-      intro n
-      induction n with
-      | zero => simpa using ih
-      | succ n ihn =>
-        rw [pow_succ', mul_assoc]
-        exact hmul s hs _ ihn
-    have hinv : s⁻¹ = s ^ (orderOf s - 1) := by
-      rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, Nat.sub_add_cancel (orderOf_pos s),
-        pow_orderOf_eq_one]
-    rw [hinv]
-    exact hpow _
-
-theorem card_centralizer_conj (g x : G) :
-    Nat.card (Subgroup.centralizer {g * x * g⁻¹}) = Nat.card (Subgroup.centralizer {x}) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨g⁻¹ * y * g, ?_⟩
-      invFun := fun y => ⟨g * y * g⁻¹, ?_⟩
-      left_inv := fun y => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-      _ = g * (x * y) * g⁻¹ := by rw [hy]
-      _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-
-theorem card_centralizer_mulEquiv {G' : Type*} [Group G'] (φ : G ≃* G') (x : G) :
-    Nat.card (Subgroup.centralizer {φ x}) = Nat.card (Subgroup.centralizer {x}) := by
-  refine Nat.card_congr
-    { toFun := fun y => ⟨φ.symm y, ?_⟩
-      invFun := fun y => ⟨φ y, ?_⟩
-      left_inv := fun y => Subtype.ext (by simp)
-      right_inv := fun y => Subtype.ext (by simp) }
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-  · have hy := Subgroup.mem_centralizer_singleton_iff.mp y.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa using hy.map φ
-
-theorem centralizer_inv_singleton (x : G) :
-    Subgroup.centralizer {x⁻¹} = Subgroup.centralizer {x} := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
 
 theorem factorization_card_centralizer_lt [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
     {x : G} (hxp : IsPGroup p (Subgroup.zpowers x))
@@ -363,12 +307,6 @@ theorem cube_checks : mmul matM0 matM0sq = 1 ∧ mmul matS0 matS0sq = 1 ∧ matP
 section Cayley
 
 
-theorem factorization_12096 : (12096 : ℕ).factorization 3 = 3 := by
-  rw [show (12096 : ℕ) = 3 ^ 3 * 448 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem finite_cayley : Finite ↥(cayleyGroup (ZMod 2)) :=
   Finite.of_injective (cmat : ↥(cayleyGroup (ZMod 2)) → Matrix (Fin 8) (Fin 8) (ZMod 2))
     fun _ _ h => cmat_injective h
@@ -454,7 +392,7 @@ theorem pElt_mem_P0 (a b l : Fin 3) : pElt a b l ∈ P0 := by
 theorem exists_pElt_of_mem {y : ↥(cayleyGroup (ZMod 2))} (hy : y ∈ P0) :
     ∃ a b l : Fin 3, y = pElt a b l := by
   have := finite_cayley
-  have hsub := closure_subset_of_mul_mem (S := {pS, pT, pW})
+  have hsub := closure_subset_of_left (S := {pS, pT, pW})
     (T := {y | ∃ a b l : Fin 3, cmat y = matP a b l}) ⟨0, 0, 0, by rw [map_one, cube_checks.2.2]⟩
     (by
       rintro x hx y ⟨a, b, l, hy⟩
@@ -524,19 +462,6 @@ theorem tgt_mem (i : Fin 4) :
   · exact Or.inr s0_mem
   · exact Or.inr (Subgroup.mul_mem _ s0_mem s0_mem)
 
-theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p G) {y : G} (hy : IsPGroup p (Subgroup.zpowers y)) :
-    ∃ g : G, g⁻¹ * y * g ∈ (S : Subgroup G) := by
-  obtain ⟨Q, hQ⟩ := hy.exists_le_sylow
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G S Q
-  have hyQ : y ∈ ((g • S : Sylow p G) : Subgroup G) := hQ (Subgroup.mem_zpowers y)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hyQ
-  refine ⟨g, ?_⟩
-  have h1 : ((MulAut.conj g)⁻¹ • y : G) = g⁻¹ * y * g := by
-    rw [MulAut.smul_def, MulAut.conj_inv_apply]
-  rw [← h1]
-  exact hyQ
-
 theorem exists_conj_mem_rootSL2 (hcard : Nat.card ↥(cayleyGroup (ZMod 2)) = 12096)
     (y : ↥(cayleyGroup (ZMod 2))) (h3 : y ^ 3 = 1) (h1 : y ≠ 1) :
     ∃ g : ↥(cayleyGroup (ZMod 2)),
@@ -547,7 +472,7 @@ theorem exists_conj_mem_rootSL2 (hcard : Nat.card ↥(cayleyGroup (ZMod 2)) = 12
   have hy : orderOf y = 3 := orderOf_eq_prime h3 h1
   have hyp : IsPGroup 3 (Subgroup.zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow (sylowP0 hcard) hyp
+  obtain ⟨g, hg⟩ := GH74.Uniqueness.Hering.exists_conj_mem_sylow (sylowP0 hcard) hyp
   obtain ⟨a, b, l, hab⟩ := exists_pElt_of_mem hg
   have hne : (a, b, l) ≠ (0, 0, 0) := by
     intro h0
@@ -572,7 +497,7 @@ theorem eq_m0_of_mem {y : ↥(cayleyGroup (ZMod 2))}
     (hy : y ∈ Subgroup.closure ({mA, mB} : Set ↥(cayleyGroup (ZMod 2)))) (h3 : y ^ 3 = 1)
     (h1 : y ≠ 1) : y = m0 ∨ y = m0 * m0 := by
   have := finite_cayley
-  obtain ⟨i, hi⟩ := closure_subset_of_mul_mem (S := {mA, mB})
+  obtain ⟨i, hi⟩ := closure_subset_of_left (S := {mA, mB})
     (T := {y | ∃ i : Fin 6, cmat y = elM i}) ⟨0, by rw [map_one]; rfl⟩
     (by
       rintro x hx y ⟨i, hy⟩
@@ -591,7 +516,7 @@ theorem eq_s0_of_mem {y : ↥(cayleyGroup (ZMod 2))}
     (hy : y ∈ Subgroup.closure ({sA, sB} : Set ↥(cayleyGroup (ZMod 2)))) (h3 : y ^ 3 = 1)
     (h1 : y ≠ 1) : y = s0 ∨ y = s0 * s0 := by
   have := finite_cayley
-  obtain ⟨i, hi⟩ := closure_subset_of_mul_mem (S := {sA, sB})
+  obtain ⟨i, hi⟩ := closure_subset_of_left (S := {sA, sB})
     (T := {y | ∃ i : Fin 6, cmat y = elS i}) ⟨0, by rw [map_one]; rfl⟩
     (by
       rintro x hx y ⟨i, hy⟩
@@ -629,7 +554,7 @@ theorem factorization_card_centralizer_s0 (hcard : Nat.card ↥(cayleyGroup (ZMo
     have h2 : tgt (conjTable 0 1 0).2 = s0 := rfl
     rw [this, h2] at hc
     rw [hc, mul_inv_cancel_right]
-  rw [hs0, card_centralizer_conj]
+  rw [hs0, natCard_centralizer_conj]
   have hpos : Nat.card (Subgroup.centralizer {pT}) ≠ 0 := Nat.card_pos.ne'
   apply le_antisymm
   · have h := (Nat.factorization_le_iff_dvd hpos Nat.card_pos.ne').mpr
@@ -663,7 +588,7 @@ theorem card_closure_tw :
       obtain ⟨-, rfl, rfl⟩ := matP_inj 0 b l 0 b' l' h1
       rfl
     · rintro ⟨y, hy⟩
-      obtain ⟨b, l, h⟩ := closure_subset_of_mul_mem (S := {pT, pW})
+      obtain ⟨b, l, h⟩ := closure_subset_of_left (S := {pT, pW})
         (T := {y | ∃ b l : Fin 3, cmat y = matP 0 b l}) ⟨0, 0, by rw [map_one, cube_checks.2.2]⟩
         (by
           rintro x hx y ⟨b, l, hy⟩
@@ -734,7 +659,7 @@ theorem factorization_card_centralizer_m0 (hcard : Nat.card ↥(cayleyGroup (ZMo
     have h2 : tgt (conjTable 0 0 1).2 = m0 := rfl
     rw [this, h2] at hc
     rw [hc, mul_inv_cancel_right]
-  rw [hm0, card_centralizer_conj]
+  rw [hm0, natCard_centralizer_conj]
   have hpos : Nat.card (Subgroup.centralizer {pW}) ≠ 0 := Nat.card_pos.ne'
   have hlt := factorization_card_centralizer_pW_lt hcard
   have hge : 2 ≤ (Nat.card (Subgroup.centralizer {pW})).factorization 3 := by

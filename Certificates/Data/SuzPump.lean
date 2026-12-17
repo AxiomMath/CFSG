@@ -391,3 +391,21 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.RankThree.Native
   yCheckG L (yArr L) #[rebuild L uβ, rebuild L vβ] (rebuild L aβ) (rebuild L bβ) (rebuild L gβ) 400
 
 end CFSG.HardMathSupport.Solomon.Coordinator.SuzPump
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.RankThree.Native
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT
+open CFSG.HardMathSupport.Solomon.Coordinator.SuzPump
+open CFSG.HardMathSupport.Solomon.Coordinator
+
+public theorem validA_of_okP {L : Array Level} {g : Array ℕ} (h : okP L g = true) :
+    validA 1782 g = true := by
+  simp only [okP, Bool.and_eq_true] at h
+  exact h.1
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.SuzCopy

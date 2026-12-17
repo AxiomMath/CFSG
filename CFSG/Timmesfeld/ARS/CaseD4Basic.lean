@@ -74,12 +74,12 @@ theorem IsSigmaMaximal.conjSub (hR : IsRootClass R) {H : Subgroup G} (hH : IsSig
   obtain ⟨hS, hne, hmax⟩ := hH
   refine ⟨hS.conjSub hR g, fun htop => hne ?_, fun K hK hle => ?_⟩
   · have := congrArg (fun X => ARS.conjSub X g⁻¹) htop
-    simp only [Plane.conjSub_conjSub_inv] at this
+    simp only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
     rw [this, ARS.conjSub, Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective]
   · have hle' : H ≤ ARS.conjSub K g⁻¹ := by
       have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
       change ARS.conjSub (ARS.conjSub H g) g⁻¹ ≤ ARS.conjSub K g⁻¹ at this
-      rwa [Plane.conjSub_conjSub_inv] at this
+      rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at this
     rcases hmax _ (hK.conjSub hR g⁻¹) hle' with h1 | h1
     · left
       rw [← h1, Plane.conjSub_inv_conjSub]

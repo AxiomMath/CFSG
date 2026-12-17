@@ -37,14 +37,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 import CFSG.Timmesfeld.Outcome
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14.A9Lin
 
 open CFSG.Open Matrix
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.Sp6
-  (three_ne_zero_of_not_dvd_card)
 
 private theorem three_ne_zero_of_card_eq_pow {K : Type} [Field K] [Finite K] {q k : ℕ}
     (hK : Nat.card K = q ^ k) (hq : q % 3 ≠ 0) : (3 : K) ≠ 0 := by
@@ -63,7 +62,7 @@ private theorem isometry_of_mem {ι : Type*} [Fintype ι] [DecidableEq ι] {K : 
   have hv : ρ g v = (Matrix.toLin' (g : Matrix ι ι K)) v := by
     have h := congrArg (fun f : (ι → K) →ₗ[K] (ι → K) => f v) (hρ g)
     simpa using h
-  rw [hv, Matrix.toLin'_apply]
+  rw [hv, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact hH g hg v
 
 theorem false_of_statedProj_of_card_le_seven {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -121,7 +120,7 @@ theorem false_of_statedProj_statedOmega_quadMinus {K : Type} [Field K] [Finite K
     (CFSG.LieType.Universal.Spin.quadMinus 4 K b c) ?_ ?_ ?_ e I φ hφ hker
   · intro g hg v
     rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-    exact CFSG.LocalAnalysis.GLTheoremA.CatB.mem_statedOmega_quad
+    exact Quasithin.G11.SzG11S.Two.Om4.isometry_of_mem_omega
       (StatedQuadMinus 4 K b c) hg v
   · intro W hW
     exact finrank_le_three_of_statedQuadMinus_four hirr fun w hw => by

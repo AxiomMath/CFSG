@@ -1,10 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporSpec
-public import Certificates.Certificate5192
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolutionDefs
+import Certificates.Kernel.SporSch.Mathieu.M22WFacts
+public import Certificates.Data.CF67M22
+public meta import Certificates.Data.CF67M22
 
 public section
 
@@ -23,11 +25,11 @@ theorem triples_false_M22 :
     intro g hg
     have := m22_gens_mem g hg
     rwa [m22Certificate_originalSubgroup] at this
-  have hok : Certificates.CF67.M22.m22CF67OK = true := Certificates.certificate5192
+  have hok : Certificates.CF67.M22.m22CF67OK = true := CertificateChecks.KernelSporSch.M22W.cf67
   obtain ⟨a0, b0, ha0, hb0, hab0, ha01, hb01, hcube, hC⟩ :=
     cf67_data hn m22Certificate hQ m22Certificate_originalSubgroup hgG
       (by norm_num : (3 : ℕ).Prime) hok
-  have hcard : Nat.card ↥NativeSporadic.M22 = 443520 := m22_card
+  have hcard : Nat.card ↥NativeSporadic.M22 = 443520 := CFSG.Sporadic.Mathieu.card_M22
   have hsq : ∀ q : ℕ, q.Prime → Odd q → q ^ 2 ∣ Nat.card ↥NativeSporadic.M22 → q = 3 := by
     intro q hq hodd hd
     rw [hcard] at hd
@@ -70,6 +72,6 @@ theorem noN2_M22 :
   have hcard : Nat.card (MulAut ↥NativeSporadic.M22) ≤ 2 * Nat.card ↥NativeSporadic.M22 := by
     have := m22_mulAut_card
     omega
-  exact NoN2.of_mulEquiv e' (noN2_of_outer_card m22_center_eq_bot' hcard triples_false_M22)
+  exact NoN2.of_mulEquiv e' (noN2_of_outer_card Quasithin.H13.J4.center_M22 hcard triples_false_M22)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

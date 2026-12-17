@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddExc
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,20 +14,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.GH74.GLS.Stage2.OddAut CFSG.GH74.GLS.
 section L28Abstract
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_sylow_three_of_card_504 (hcard : Nat.card G = 504) (T : Sylow 3 G) :
-    Nat.card (T : Subgroup G) = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Sylow.card_eq_multiplicity, hcard]
-  have h : (504 : ℕ) = 3 ^ 2 * 56 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_three, h, Nat.multiplicity_mul (by norm_num) (by norm_num),
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
-  norm_num
-
-omit [Finite G] in
-theorem isPGroup_three_of_card_nine {H : Subgroup G} (h : Nat.card H = 9) : IsPGroup 3 H :=
-  haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  IsPGroup.of_card (n := 2) (by rw [h]; norm_num)
 
 theorem exists_sylow_three_centralizer (hcard : Nat.card G = 504)
     (hK : ∀ y : G, orderOf y = 3 → Nat.card (Subgroup.centralizer ({y} : Set G)) = 9)
@@ -47,7 +36,7 @@ theorem exists_sylow_three_centralizer (hcard : Nat.card G = 504)
     exact orderOf_pow_orderOf_div (orderOf_pos x).ne' (by rw [hk']; exact dvd_pow_self 3 hk0)
   set C : Subgroup G := Subgroup.centralizer ({y} : Set G) with hC
   have hCcard : Nat.card C = 9 := hK y hyord
-  obtain ⟨T, hCT⟩ := (isPGroup_three_of_card_nine hCcard).exists_le_sylow
+  obtain ⟨T, hCT⟩ := (RankThree.PartTwo.Sec15.Proof1510Steps.isPGroup_of_card_nine hCcard).exists_le_sylow
   have hTcard := card_sylow_three_of_card_504 hcard T
   have hCeqT : C = (T : Subgroup G) :=
     Subgroup.eq_of_le_of_card_ge hCT (by rw [hTcard, hCcard])
@@ -190,7 +179,7 @@ theorem inner_of_coprime_three (hcen : Subgroup.center G = ⊥)
     (hAut : Nat.card (MulAut G) = 3 * Nat.card G) [Finite (MulAut G)] (α : MulAut G)
     (hα : Nat.Coprime (orderOf α) 3) : α ∈ (MulAut.conj : G →* MulAut G).range := by
   set I : Subgroup (MulAut G) := (MulAut.conj : G →* MulAut G).range with hI
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hIcard : Nat.card I = Nat.card G :=
     (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
   have hidx : I.index = 3 := by
@@ -212,8 +201,8 @@ theorem radRigid_three_of_centralizers (hs : IsSimpleGroup G) (hna : ∃ a b : G
     (hK : ∀ y : G, orderOf y = 3 → Nat.card (Subgroup.centralizer ({y} : Set G)) = 9)
     (hAut : Nat.card (MulAut G) = 3 * Nat.card G) [Finite (MulAut G)] : RadRigid 3 G := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcen := center_eq_bot_of_simple_nonabelian hs hna
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hcen := center_eq_bot_of_simple' hs hna
+  have hinj := conj_injective_of_center_bot hcen
   intro R hR α hfix hord
   obtain ⟨g, rfl⟩ := inner_of_coprime_three hcen hAut α hord
   have hg : ∀ r ∈ R, g * r = r * g := by

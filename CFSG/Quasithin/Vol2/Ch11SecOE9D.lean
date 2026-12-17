@@ -65,10 +65,6 @@ theorem two_le_of_isPSp4 {X : Type} [Group X] {n : ℕ} (h : IsPSp4 2 n X) : 2 �
   obtain rfl : n = 1 := by omega
   exact hne (by simp)
 
-theorem conjSub_eq_of_normal {L : Subgroup G} [L.Normal] (g : G) : A1b.conjSub g L = L := by
-  rw [A1b.conjSub_eq_iff_mem_normalizer, Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-  exact Subgroup.mem_top g
-
 end Sp4
 
 variable {G : Type} [Group G] [Finite G]
@@ -107,7 +103,7 @@ theorem le_nParam_of_isPSp4 {T : Subgroup G} {n : ℕ}
   have hTsyl : IsSylowIn 2 T ⊤ := ⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩
   have hO2 : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥ := fun N hN h2 =>
     le_bot_iff.mp ((CFSG.LieType.BorelTits.le_pCore 2 hN h2).trans
-      (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le))
+      (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le))
   set θ : ↥(StatedSp 2 K) →* G := L.subtype.comp ψ.toMonoidHom with hθdef
   have hθi : Function.Injective θ := L.subtype_injective.comp ψ.injective
   have hθr : θ.range = L := by
@@ -128,7 +124,7 @@ theorem le_nParam_of_isPSp4 {T : Subgroup G} {n : ℕ}
   rw [hAeq] at hg
   have hcard : Nat.card ((rootX (K := K)).map θ') = 2 ^ n := by
     rw [Subgroup.card_map_of_injective hθ'i, card_rootX, hK]
-  refine le_nParam_of_overgroups (L := L) hn hTsyl hO2 hg ?_ (E1.isElemAbelian_map' θ' hXel)
+  refine le_nParam_of_overgroups (L := L) hn hTsyl hO2 hg ?_ (SignalizerFunctorTheorem.Quadratic.lift_elem_map θ' hXel)
     ?_ hcard.ge (transfer_dichotomy hθ'i hθ'r fun R hR => rootX_dichotomy h4 hR)
   · rw [← hθ'r]
     exact Subgroup.map_le_range _ _

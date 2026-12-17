@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E6Eighteen
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.CharacterTheory.Semidihedral.CentralizerAlternatives
 public import CFSG.Quasithin.Background.E6TwentyTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -86,13 +88,6 @@ theorem le_centralizer_of_AxB {X P A D : Subgroup G} (hP : IsPGroup 2 P) (hPX : 
   exact (mul_inv_eq_iff_eq_mul.1 h).symm
 
 omit [Finite G] in
-theorem pow_sq_eq_self {d : G} (hodd : Odd (orderOf d)) :
-    ∃ k : ℕ, (d ^ 2) ^ k = d := by
-  obtain ⟨m, hm⟩ := hodd
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_mul, show 2 * (m + 1) = orderOf d + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
-
-omit [Finite G] in
 theorem commute_of_inverts {z d o : G} (hd : z⁻¹ * d * z = d⁻¹) (ho : z⁻¹ * o * z = o⁻¹)
     (hdo : z⁻¹ * (d * o * d⁻¹) * z = (d * o * d⁻¹)⁻¹) (hodd : Odd (orderOf d)) :
     d * o = o * d := by
@@ -111,7 +106,7 @@ theorem commute_of_inverts {z d o : G} (hd : z⁻¹ * d * z = d⁻¹) (ho : z⁻
   have hc : Commute (d ^ 2) o := by
     rw [sq]
     exact Commute.inv_right_iff.1 (show Commute (d * d) o⁻¹ from h2)
-  obtain ⟨k, hk⟩ := pow_sq_eq_self hodd
+  obtain ⟨k, hk⟩ := exists_pow_sq_eq hodd
   have := hc.pow_left k
   rw [hk] at this
   exact this.eq
@@ -121,21 +116,21 @@ theorem mem_normalizer_of_inverts {K : Subgroup G} {z d : G}
     (hz : z ∈ Subgroup.normalizer (K : Set G))
     (hz' : z ∈ Subgroup.normalizer ((CFSG.conjugate K d : Subgroup G) : Set G))
     (hd : z⁻¹ * d * z = d⁻¹) (hodd : Odd (orderOf d)) : d ∈ Subgroup.normalizer (K : Set G) := by
-  have h1 : CFSG.conjugate K z = K := BenderBranch.conjugate_eq_iff_mem_normalizer.2 hz
+  have h1 : CFSG.conjugate K z = K := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hz
   have h2 : CFSG.conjugate (CFSG.conjugate K d) z = CFSG.conjugate K d :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.2 hz'
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hz'
   have h3 : d * z = z * d⁻¹ := by
     calc d * z = z * (z⁻¹ * d * z) := by group
       _ = z * d⁻¹ := by rw [hd]
-  rw [BenderBranch.conjugate_conjugate, h3, ← BenderBranch.conjugate_conjugate, h1] at h2
+  rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, h3, ← H13.A7.conjugate_conjugate_eq_conjugate_mul, h1] at h2
   have h4 : CFSG.conjugate K (d ^ 2) = K := by
     have h5 := congrArg (fun H => CFSG.conjugate H d) h2
-    simp only [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one] at h5
+    simp only [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at h5
     rw [sq]
     exact h5.symm
   have h6 : d ^ 2 ∈ Subgroup.normalizer (K : Set G) :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.1 h4
-  obtain ⟨k, hk⟩ := pow_sq_eq_self hodd
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 h4
+  obtain ⟨k, hk⟩ := exists_pow_sq_eq hodd
   rw [← hk]
   exact Subgroup.pow_mem _ h6 k
 
@@ -152,7 +147,7 @@ theorem commutator_eq_bot_of_odd {K D : Subgroup G} (hK : CFSG.IsQuasisimple ↥
       have hk' : (⟨k, hk⟩ : K) ∈ ⁅K, D⁆.subgroupOf K := htop ▸ Subgroup.mem_top _
       exact hk'
     have h2 : 2 ∣ Nat.card D :=
-      (two_dvd_card_of_isQuasisimple hK).trans (Subgroup.card_dvd_of_le (hKC.trans hCD))
+      (E68Proof.two_dvd_card_of_quasisimple hK).trans (Subgroup.card_dvd_of_le (hKC.trans hCD))
     exact (Nat.not_even_iff_odd.2 hD) (even_iff_two_dvd.2 h2)
   · apply CFSG.LocalCores.perfect_double_commutator hK.1
     rw [eq_bot_iff, Subgroup.commutator_le]
@@ -160,10 +155,6 @@ theorem commutator_eq_bot_of_odd {K D : Subgroup G} (hK : CFSG.IsQuasisimple ↥
     have hcZ : (⟨c, hCK hc⟩ : K) ∈ Subgroup.center K := hcen hc
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
     exact (congrArg Subtype.val (Subgroup.mem_center_iff.1 hcZ ⟨k, hk⟩)).symm
-
-theorem fitting_le_pCore_sup_oddCore (X : Type) [Group X] [Finite X] :
-    CFSG.fittingSubgroup X ≤ CFSG.pCore 2 X ⊔ CFSG.oddCore X :=
-  CFSG.WholeGroup.fittingSubgroup_le_pCore_two_sup_oddCore
 
 theorem le_oddCoreIn_of_centralizes {X D : Subgroup G} (hDX : D ≤ X) (hD : Odd (Nat.card D))
     (h2 : D ≤ Subgroup.centralizer (pCoreOf 2 X : Set G))
@@ -179,7 +170,7 @@ theorem le_oddCoreIn_of_centralizes {X D : Subgroup G} (hDX : D ≤ X) (hD : Odd
     intro d hd
     exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (hS s hs) d hd)
   have hF : CFSG.generalizedFitting ↥X ≤ Subgroup.centralizer (D' : Set ↥X) := by
-    refine sup_le ((fitting_le_pCore_sup_oddCore ↥X).trans (sup_le ?_ ?_)) ?_
+    refine sup_le ((Vol2Native.fittingSubgroup_le_pCore_sup_oddCore ↥X).trans (sup_le ?_ ?_)) ?_
     · refine hC _ fun s hs => ?_
       have hs' : s ∈ CFSG.Open.pCore 2 ↥X := hs
       have hsP : (s : G) ∈ pCoreOf 2 X := ⟨s, hs', rfl⟩
@@ -191,7 +182,7 @@ theorem le_oddCoreIn_of_centralizes {X D : Subgroup G} (hDX : D ≤ X) (hD : Odd
         (Subgroup.mem_centralizer_iff.1 (hO hd) s hsO).symm
     · refine sSup_le fun K' hK' => hC _ fun s hs => ?_
       have hKc : IsComponentIn (K'.map X.subtype) X :=
-        ⟨Subgroup.map_subtype_le K', by rw [A4.subgroupOf_map_subtype' X K']; exact hK'⟩
+        ⟨Subgroup.map_subtype_le K', by rw [subgroupOf_subtype_map X K']; exact hK'⟩
       have hsK : (s : G) ∈ K'.map X.subtype := ⟨s, hs, rfl⟩
       exact Subgroup.mem_centralizer_iff.2 fun d hd =>
         (Subgroup.mem_centralizer_iff.1 (hE _ hKc hd) s hsK).symm
@@ -201,7 +192,7 @@ theorem le_oddCoreIn_of_centralizes {X D : Subgroup G} (hDX : D ≤ X) (hD : Odd
   set Z := Z'.map X.subtype with hZdef
   have hZX : Z ≤ X := Subgroup.map_subtype_le Z'
   have hZsub : (Z.subgroupOf X).IsSubnormal := by
-    rw [hZdef, A4.subgroupOf_map_subtype' X Z']
+    rw [hZdef, subgroupOf_subtype_map X Z']
     have : Z'.Normal := inferInstance
     exact Subgroup.Normal.isSubnormal this
   have hDZ : D ≤ Z := fun d hd => ⟨⟨d, hDX hd⟩, hDZ' hd, rfl⟩
@@ -213,8 +204,8 @@ theorem le_oddCoreIn_of_centralizes {X D : Subgroup G} (hDX : D ≤ X) (hD : Odd
     rw [← hyd]
     exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.1 hx y (hZF hy))
   have h1 : D ≤ oddCoreIn Z :=
-    le_oddCoreIn_of_odd hDZ (hZC.trans (Subgroup.centralizer_le_normalizer _)) hD
-  exact h1.trans (oddCoreIn_le_of_subnormal'' hZX hZsub)
+    Out21.le_oddCoreIn' hDZ (hZC.trans (Subgroup.centralizer_le_normalizer _)) hD
+  exact h1.trans (S153H.oddCoreIn_le_of_subnormal hZX hZsub)
 
 end Tools
 
@@ -275,9 +266,9 @@ theorem exists_center_involution (h : HypE61 T M V) :
       ⟨Subgroup.mem_zpowers z, hzT⟩
     rw [h0] at this
     exact this
-  have hNz := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
+  have hNz := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
   rw [hCz]
-  exact CT.CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
+  exact CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
 
 theorem lemma115Hyp_of_mem_gamma (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) {z : G}
     (hzV : z ∈ V) (hz1 : z ≠ 1) (hCz2 : CharTwo (Subgroup.centralizer ({z} : Set G))) :
@@ -292,7 +283,7 @@ theorem lemma115Hyp_of_mem_gamma (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) {z
   have hQV : Q ≤ Subgroup.centralizer (V : Set G) := inf_le_right
   have hUV : U ≤ V := hU.1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hz2 : z ^ 2 = 1 := h.isElemAbelian.2 z hzV
   have hZ2 : IsPGroup 2 (Subgroup.zpowers z) := by
     rintro ⟨_, k, rfl⟩
@@ -342,7 +333,7 @@ theorem e619_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   have := h.simple
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   set H := Subgroup.centralizer (W : Set G) with hHdef
   set D := oddCoreIn H with hDdef
   by_cases hO : D = ⊥
@@ -377,7 +368,7 @@ theorem e619_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   have hinvD : ∀ d ∈ D, z⁻¹ * d * z = d⁻¹ := h115.inverts_oddCoreIn
   have hinvO : ∀ o ∈ oddCoreIn H₁, z⁻¹ * o * z = o⁻¹ := h115₁.inverts_oddCoreIn
   have hDodd : Odd (Nat.card D) := odd_card_oddCoreIn H
-  have hDH : D ≤ H := oddCoreIn_le H
+  have hDH : D ≤ H := E3.oddCoreIn_le H
   have hDH₁ : D ≤ H₁ := hDH.trans hHH₁
   have hordD : ∀ d ∈ D, Odd (orderOf d) := fun d hd =>
     Odd.of_dvd_nat hDodd (Subgroup.orderOf_dvd_natCard D hd)
@@ -392,7 +383,7 @@ theorem e619_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
   ·
     have hN : H₁ ⊓ Subgroup.centralizer (W : Set G) ≤ Subgroup.normalizer (D : Set G) := by
       rw [inf_eq_right.2 hHH₁]
-      exact le_normalizer_oddCoreIn H
+      exact E3.le_normalizer_oddCoreIn H
     exact le_centralizer_of_AxB (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H₁)
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H₁)
       (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H₁) hW2 hWH₁ hDH₁
@@ -402,7 +393,7 @@ theorem e619_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
     rw [Subgroup.mem_centralizer_iff]
     intro o ho
     have hdo : d * o * d⁻¹ ∈ oddCoreIn H₁ :=
-      (Subgroup.mem_normalizer_iff.1 (le_normalizer_oddCoreIn H₁ (hDH₁ hd)) o).1 ho
+      (Subgroup.mem_normalizer_iff.1 (E3.le_normalizer_oddCoreIn H₁ (hDH₁ hd)) o).1 ho
     exact (commute_of_inverts (hinvD d hd) (hinvO o ho) (hinvO _ hdo) (hordD d hd)).symm
   ·
     intro K hK
@@ -427,7 +418,7 @@ theorem e619_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List) (h618 : E618St
         rw [hCW]
         exact le_inf hK.1 fun k hk => Subgroup.mem_centralizer_singleton_iff.2
           (Subgroup.mem_centralizer_iff.1 huK k hk)
-      have hc := commutator_eq_bot_of_odd hKq hDodd hDK (hKH.trans (le_normalizer_oddCoreIn H))
+      have hc := commutator_eq_bot_of_odd hKq hDodd hDK (hKH.trans (E3.le_normalizer_oddCoreIn H))
       exact Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc)
     ·
       by_contra hDK'

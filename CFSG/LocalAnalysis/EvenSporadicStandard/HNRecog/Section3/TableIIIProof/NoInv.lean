@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.FixedCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableIIIProof.QzBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeA
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 
 public section
 
@@ -14,12 +17,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem t3_orderOf_eq_of_isConj {G : Type} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨g, hg⟩ := isConj_iff.mp h
-  rw [← hg]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj g) x).symm
 
 theorem tableIII_barOf_eq_one_4A (hI : TwoHSInterface) [Finite G] {a z a' c : G}
     (h : IsF5Type a z) (hSGz : StructGzFacts a z) (ha'Q : a' ∈ Qz z) (ha' : IsConj a a')
@@ -34,7 +31,7 @@ theorem tableIII_barOf_eq_one_4A (hI : TwoHSInterface) [Finite G] {a z a' c : G}
   have hcA : IsConj a c := hcB.2.1
   obtain ⟨ha'2, ha'1, ha'z, ha'zcomm, hz2, hz1, -, -⟩ := tableIII_basic hI h ha'Q ha'
   have hc2 : c ^ 2 = 1 := by
-    have hordc : orderOf c = 2 := (t3_orderOf_eq_of_isConj hcA).symm.trans h.orderOf_a
+    have hordc : orderOf c = 2 := (orderOf_eq_of_isConj_class hcA).symm.trans h.orderOf_a
     rw [← hordc]
     exact pow_orderOf_eq_one c
   have htGa' : (t : G) ∈ Gx a' := (mem_Gxyz.mp ht).1
@@ -48,20 +45,20 @@ theorem tableIII_barOf_eq_one_4A (hI : TwoHSInterface) [Finite G] {a z a' c : G}
   have hzW : z ∈ W := ⟨self_mem_Qz hz2, mem_Gx.mpr ha'zcomm⟩
   have hzc : ∀ w ∈ W, w * z = z * w := by
     intro w hw
-    exact (mem_Gx.mp (tableIII_Qz_le z hw.1)).symm
+    exact (mem_Gx.mp (gzNo_Qz_le z hw.1)).symm
   have hsq : ∀ w ∈ W, w ^ 2 ∈ Subgroup.zpowers z :=
-    fun w hw => tableIII_sq_mem_zpowers h hw.1
+    fun w hw => gzNo_sq_mem_zpowers h hw.1
   have hcomm : ∀ w ∈ W, ∀ w' ∈ W, ⁅w, w'⁆ ∈ Subgroup.zpowers z :=
     fun w hw w' hw' => commutatorElement_mem_zpowers_of_mem_Qz h hw.1 hw'.1
   have htW : ∀ w ∈ W, (t : G) * w * (t : G)⁻¹ ∈ W := by
     intro w hw
-    exact ⟨tableIII_conj_mem_Qz htGz hw.1,
+    exact ⟨gzNo_conj_mem_Qz htGz hw.1,
       mul_mem (mul_mem htGa' hw.2) ((Gx a').inv_mem htGa')⟩
   have htW' : ∀ w ∈ W, (t : G)⁻¹ * w * (t : G) ∈ W := by
     intro w hw
     have h1 : (t : G)⁻¹ * w * (t : G) ∈ Qz z := by
       simpa only [inv_inv] using
-        tableIII_conj_mem_Qz (g := (t : G)⁻¹) ((Gx z).inv_mem htGz) hw.1
+        gzNo_conj_mem_Qz (g := (t : G)⁻¹) ((Gx z).inv_mem htGz) hw.1
     exact ⟨h1, mul_mem (mul_mem ((Gx a').inv_mem htGa') hw.2) htGa'⟩
   have htz : (t : G) * z = z * (t : G) := (mem_Gx.mp htGz).symm
   have ht2W : (t : G) ^ 2 ∈ W := by
@@ -75,7 +72,7 @@ theorem tableIII_barOf_eq_one_4A (hI : TwoHSInterface) [Finite G] {a z a' c : G}
     hz1 hz2 hzW hzc hsq hcomm htW htW' htz ht2W
   rw [hWcard] at hfixed
   have hcz : c * z * c⁻¹ = z := by
-    have hczc : c * z = z * c := (mem_Gx.mp (tableIII_Qz_le z hcQ)).symm
+    have hczc : c * z = z * c := (mem_Gx.mp (gzNo_Qz_le z hcQ)).symm
     rw [hczc, mul_assoc, mul_inv_cancel, mul_one]
   have hconj_zp : ∀ x ∈ Subgroup.zpowers z, c * x * c⁻¹ ∈ Subgroup.zpowers z := by
     intro x hx

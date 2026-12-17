@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK423D4Aux
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,7 +18,7 @@ variable {n : ℕ} {X : Type} [Field X] [Finite X] {σ : X ≃+* X}
 theorem center_Asub_eq_bot (P : D4Par n X σ) : Subgroup.center ↥(Asub σ) = ⊥ := by
   have := P.charP
   have h := Subgroup.map_center_eq (asubEquiv P)
-  rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot, Subgroup.map_bot] at h
+  rw [center_SL2_eq_bot', Subgroup.map_bot] at h
   exact h.symm
 
 theorem isClassX_of_layer_center_ne_one (P : D4Par n X σ) {x : C0 σ} (hx3 : x ^ 3 = 1)

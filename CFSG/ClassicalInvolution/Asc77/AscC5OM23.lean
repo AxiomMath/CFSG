@@ -20,16 +20,6 @@ variable {F : Type} [Field F]
 
 section Calculus
 
-theorem fieldSp_mul_conjSp' (σ : F ≃+* F) (A : gsp 2 F) :
-    fieldSp 2 F σ * conjSp 2 F A = conjSp 2 F (gspFieldMap σ A) * fieldSp 2 F σ := by
-  refine MulEquiv.ext fun g => ?_
-  apply Subtype.ext
-  change glFieldEquiv (Fin 2 ⊕ Fin 2) σ ((A : GL (Fin 2 ⊕ Fin 2) F) * g *
-      (A : GL (Fin 2 ⊕ Fin 2) F)⁻¹) =
-    glFieldEquiv (Fin 2 ⊕ Fin 2) σ A * glFieldEquiv (Fin 2 ⊕ Fin 2) σ g *
-      (glFieldEquiv (Fin 2 ⊕ Fin 2) σ A)⁻¹
-  rw [map_mul, map_mul, map_inv]
-
 theorem fieldSp_comm [Finite F] (σ τ : F ≃+* F) :
     fieldSp 2 F σ * fieldSp 2 F τ = fieldSp 2 F τ * fieldSp 2 F σ := by
   rw [← map_mul, ← map_mul, CFSG.LocalAnalysis.ComponentInitial.ringAut_mul_comm F σ τ]
@@ -38,8 +28,8 @@ theorem comm_conjSp_fieldSp [Finite F] (M N : gsp 2 F) (σ τ : F ≃+* F) :
     conjSp 2 F M * fieldSp 2 F σ * (conjSp 2 F N * fieldSp 2 F τ) *
         (conjSp 2 F M * fieldSp 2 F σ)⁻¹ * (conjSp 2 F N * fieldSp 2 F τ)⁻¹ =
       conjSp 2 F (M * gspFieldMap σ N * gspFieldMap τ M⁻¹ * N⁻¹) := by
-  have h1 := fieldSp_mul_conjSp' σ N
-  have h2 := fieldSp_mul_conjSp' τ M⁻¹
+  have h1 := GH74.Generic.fieldSp_mul_conjSp σ N
+  have h2 := GH74.Generic.fieldSp_mul_conjSp τ M⁻¹
   have h3 := fieldSp_comm (F := F) σ τ
   calc conjSp 2 F M * fieldSp 2 F σ * (conjSp 2 F N * fieldSp 2 F τ) *
         (conjSp 2 F M * fieldSp 2 F σ)⁻¹ * (conjSp 2 F N * fieldSp 2 F τ)⁻¹ =

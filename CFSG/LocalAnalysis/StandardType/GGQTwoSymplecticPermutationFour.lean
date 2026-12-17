@@ -28,8 +28,8 @@ theorem four_dvd_of_klein_permutations_in_full_frame
     4 ∣ Nat.card (ggAutomizer J E) := by
   let f : Equiv.Perm (Fin n) →* StatedSp n K :=
     { toFun := fun σ => A₀ * permSp K σ * A₀⁻¹
-      map_one' := by rw [permSp_one_of_injective, mul_one, mul_inv_cancel]
-      map_mul' := fun σ τ => by rw [permSp_mul_of_injective]; group }
+      map_one' := by rw [SeitzReduction.SymplecticPilot.permSp_one, mul_one, mul_inv_cancel]
+      map_mul' := fun σ τ => by rw [SeitzReduction.SymplecticPilot.permSp_mul]; group }
   have hf : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro σ hσ

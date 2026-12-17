@@ -1,42 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
 namespace CFSG.RankThreeCoreUniqueness.Helpers
 
 attribute [local instance] commutatorElement
-
-theorem class_two_commutator_central
-    {Value : Type*} [Group Value]
-    (hclassTwo : commutator Value ≤ Subgroup.center Value) (first second : Value) :
-    ⁅first, second⁆ ∈ Subgroup.center Value := by
-  exact hclassTwo (Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
-
-theorem class_two_commutator_mul_left
-    {Value : Type*} [Group Value]
-    (hclassTwo : commutator Value ≤ Subgroup.center Value) (first second third : Value) :
-    ⁅first * second, third⁆ = ⁅first, third⁆ * ⁅second, third⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    (Subgroup.mem_center_iff.mp (class_two_commutator_central hclassTwo second third) first),
-    mul_inv_cancel_right]
-  exact (Subgroup.mem_center_iff.mp
-    (class_two_commutator_central hclassTwo first third) ⁅second, third⁆)
-
-theorem class_two_commutator_mul_right
-    {Value : Type*} [Group Value]
-    (hclassTwo : commutator Value ≤ Subgroup.center Value) (first second third : Value) :
-    ⁅first, second * third⁆ = ⁅first, second⁆ * ⁅first, third⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have hcentral := Subgroup.mem_center_iff.mp
-    (class_two_commutator_central hclassTwo first third) second
-  calc
-    ⁅first, second⁆ * second * ⁅first, third⁆ * second⁻¹ =
-        ⁅first, second⁆ * (second * ⁅first, third⁆) * second⁻¹ := by
-          simp only [mul_assoc]
-    _ = ⁅first, second⁆ * (⁅first, third⁆ * second) * second⁻¹ := by rw [hcentral]
-    _ = ⁅first, second⁆ * ⁅first, third⁆ := by group
 
 @[expose] def baerCorrection {Value : Type*} [Group Value] (halfExponent : ℕ)
     (first second : Value) : Value := ⁅second, first⁆ ^ halfExponent
@@ -49,7 +21,7 @@ theorem baerCorrection_central
     (hclassTwo : commutator Value ≤ Subgroup.center Value)
     (halfExponent : ℕ) (first second : Value) :
     baerCorrection halfExponent first second ∈ Subgroup.center Value :=
-  (Subgroup.center Value).pow_mem (class_two_commutator_central hclassTwo second first) _
+  (Subgroup.center Value).pow_mem (central_of_class hclassTwo second first) _
 
 theorem baerCorrection_mul_left
     {Value : Type*} [Group Value]
@@ -58,9 +30,9 @@ theorem baerCorrection_mul_left
     baerCorrection halfExponent (first * second) third =
       baerCorrection halfExponent first third * baerCorrection halfExponent second third := by
   unfold baerCorrection
-  rw [class_two_commutator_mul_right hclassTwo]
+  rw [commutatorElement_mul_right_of_commutator_le_center_local hclassTwo]
   exact (commute_iff_eq _ _).mpr
-    (Subgroup.mem_center_iff.mp (class_two_commutator_central hclassTwo third second)
+    (Subgroup.mem_center_iff.mp (central_of_class hclassTwo third second)
       ⁅third, first⁆) |>.mul_pow _
 
 theorem baerCorrection_mul_right
@@ -70,9 +42,9 @@ theorem baerCorrection_mul_right
     baerCorrection halfExponent first (second * third) =
       baerCorrection halfExponent first second * baerCorrection halfExponent first third := by
   unfold baerCorrection
-  rw [class_two_commutator_mul_left hclassTwo]
+  rw [commutatorElement_mul_left_of_commutator_le_center_local hclassTwo]
   exact (commute_iff_eq _ _).mpr
-    (Subgroup.mem_center_iff.mp (class_two_commutator_central hclassTwo third first)
+    (Subgroup.mem_center_iff.mp (central_of_class hclassTwo third first)
       ⁅second, first⁆) |>.mul_pow _
 
 theorem baerCorrection_of_central_left
@@ -127,7 +99,7 @@ theorem baerOperation_comm
     baerOperation halfExponent first second = baerOperation halfExponent second first := by
   have hswap : first * second = second * first * ⁅first, second⁆ := by
     have hcentral := Subgroup.mem_center_iff.mp
-      (class_two_commutator_central hclassTwo first second) (second * first)
+      (central_of_class hclassTwo first second) (second * first)
     rw [hcentral]
     rw [commutatorElement_def]
     group

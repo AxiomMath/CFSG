@@ -12,11 +12,11 @@ namespace CertificateChecks.Batch550872
 open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.E64P
 
 set_option maxHeartbeats 0 in
-private theorem rowsCheck_holds : rowsCheck () = true := by
+public theorem rowsCheck_holds : rowsCheck () = true := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
-private theorem relModelCheck_holds : relModelCheck () = true := by
+public theorem relModelCheck_holds : relModelCheck () = true := by
   decide +kernel
 
 end CertificateChecks.Batch550872

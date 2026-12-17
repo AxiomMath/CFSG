@@ -38,6 +38,6 @@ theorem twoNilpotent_outer_of_suzuki
 
 theorem twoNilpotent_outer_of_tits
     {S : Type} [Group S] (h : ReeTitsModel S .Tits 2 1) : TwoNilpotent (Outer S) :=
-  twoNilpotent_of_isPGroup_two (Sporadic.Schreier.Tits.AT_Tits_model_Schreier S 2 1 h).1
+  Ch838.twoNilpotent_of_isPGroup (Sporadic.Schreier.Tits.AT_Tits_model_Schreier S 2 1 h).1
 
 end CFSG.Quasithin.H13.OutTwoNilp

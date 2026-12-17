@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Data.OmegaS107Facts
-import Certificates.Certificate2012
 import Certificates.Data.PSp43Sylow
 import Certificates.Kernel.A45Cls.Glue107
 

@@ -173,7 +173,7 @@ theorem largeEvenLabelAll_reflGenW_linearNs {p : ℕ} (hp : p.Prime) {lab : Larg
   have := charP_two_of_card hK
   have hpK : p ∣ Nat.card K + 1 := by rw [hK]; exact hpn
   set e := TypeA.recipeEquiv (l + 1) K
-  refine ⟨K, inferInstance, inferInstance, hK, hQ', 0, TypeA.ggTorusLift_of_mulEquiv e
+  refine ⟨K, inferInstance, inferInstance, hK, hQ', 0, TableBF4.ggTorusLift_of_mulEquiv e
     (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by omega))), ?_⟩
   intro L' _ _ ψ A hA
   obtain ⟨hψ, hker, hperf, hAe, hAI, hr, h3, hsc⟩ := hA

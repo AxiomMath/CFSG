@@ -28,6 +28,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveA7
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4SpA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Open.GLADefs
 
 public section
 
@@ -63,7 +67,7 @@ theorem prime_mul_card_pSimple_dvd_cent {S : Type} [Group S] [Finite S] {p : ℕ
       have hmem : k' ∈ GLAPPrimeCore p ↥J := (QuotientGroup.eq_one_iff k').1 h
       have h3 := Subgroup.orderOf_dvd_natCard _ hmem
       rw [hk'3] at h3
-      have hcop := GL83.PiGen.coprime_card_glaPPrimeCore hp ↥J
+      have hcop := ComponentInitial.ProjectivePlane.coprime_card_GLAPPrimeCore hp ↥J
       exact hp.one_lt.ne' ((Nat.coprime_self p).1 (Nat.Coprime.coprime_dvd_right h3 hcop))
     have hkb3 : orderOf kb = p := by
       refine orderOf_eq_prime ?_ hkb1
@@ -105,10 +109,10 @@ theorem prime_mul_card_pSimple_dvd_cent {S : Type} [Group S] [Finite S] {p : ℕ
         have heq : Subgroup.zpowers k ⊓ J = Subgroup.zpowers k :=
           Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [Nat.card_zpowers, hk, h])
         exact hkJ ((heq ▸ inf_le_right : Subgroup.zpowers k ≤ J) (Subgroup.mem_zpowers k))
-    have hc := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.card_sup_of_inf_bot hN hb
+    have hc := card_sup_mul hN hb
     rw [Nat.card_zpowers, hk] at hc
     calc p * Nat.card (PSimple p J) ∣ p * Nat.card J :=
-        Nat.mul_dvd_mul_left p (KDL227Rows.card_pSimple_dvd p J)
+        Nat.mul_dvd_mul_left p (H1420.card_pSimple_dvd_card p J)
       _ = Nat.card ↥(Subgroup.zpowers k ⊔ J) := hc.symm
       _ ∣ Nat.card (Subgroup.centralizer ({k} : Set S)) :=
         Subgroup.card_dvd_of_le (sup_le (Subgroup.zpowers_le.2
@@ -200,9 +204,9 @@ theorem exists_conj_eq_of_pair [Finite G] {p : ℕ} [hp : Fact p.Prime] {x y z :
   have hQfull : Nat.card (Subgroup.closure ({x, y} : Set G)) =
       p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
     rw [hQ, Subgroup.card_top, hfac]
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, hi, j, hj, hw⟩ := exists_pow_mul_pow_of_mem hp.out.pos hcomm hx hy hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hij : i + j ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega
@@ -245,7 +249,7 @@ theorem compOK_z7 : CompOK 7 (slpJ a b prog7 24 * slpJ a b prog7 25 ^ 6) := by
   have : Finite J :=
     Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   intro I hI
-  obtain ⟨hs, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab hp7 hI
+  obtain ⟨hs, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian hp7 hI
   have := hs
   have hd : 7 * Nat.card (PSimple 7 I) ∣ 1176 :=
     card_centralizer_z7 ▸ prime_mul_card_pSimple_dvd_cent hp7 orderOf_z7 hI.1
@@ -265,7 +269,7 @@ theorem compOK_seven_J (k : J) (hk : orderOf k = 7) : CompOK 7 k := by
     (matJ_injective (by simp only [matJ_mul]; exact hcomm)) h7x h7y hx1 hpow
     (by rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)])
+      factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)])
     (fun i j hi hj hij => by
       obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
       refine ⟨m, matJ_injective ?_⟩
@@ -291,9 +295,9 @@ theorem row_Th_seven
       CFSG.Sporadic.Th.Kernel.isSimpleGroup_Th
         CFSG.Sporadic.Th.th_kernel_facts
     have hcC : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .Th) = 90745943887872000 :=
-      CFSG.RankThree.OddKernel.card_Th_eq
-    obtain ⟨a, c, hac⟩ := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
-      (S := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
+      CFSG.Sporadic.Th.card_nativeTh_kernel
+    obtain ⟨a, c, hac⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
+      (Q := CFSG.Blueprint.NativeSporadic.Carrier .Th) (by rw [hcC]; norm_num)
     refine ⟨e a, e c, fun h => hac ?_⟩
     exact e.injective ((e.map_mul a c).trans (h.trans (e.map_mul c a).symm))
   have b : ↥CFSG.Sporadic.Th.J ≃* (TauCeti.CFSGIndex.sporadic .Th).Group :=

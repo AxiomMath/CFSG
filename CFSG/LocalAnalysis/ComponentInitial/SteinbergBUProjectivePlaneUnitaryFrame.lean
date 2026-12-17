@@ -35,8 +35,8 @@ variable [Fintype ι] [DecidableEq ι]
 theorem isometry_conj_diagGL {Q : GL ι K} {G : Matrix ι ι K}
     (hQ : ((Q : Matrix ι ι K).map h.bar)ᵀ * G * Q = 1) {x : ι → Kˣ}
     (hx : ∀ i, h.norm (x i : K) = 1) :
-    (((Q * TauCeti.diagGL x * Q⁻¹ : GL ι K) : Matrix ι ι K).map h.bar)ᵀ * G *
-      ((Q * TauCeti.diagGL x * Q⁻¹ : GL ι K) : Matrix ι ι K) = G := by
+    (((Q * Matrix.GeneralLinearGroup.diagonal x * Q⁻¹ : GL ι K) : Matrix ι ι K).map h.bar)ᵀ * G *
+      ((Q * Matrix.GeneralLinearGroup.diagonal x * Q⁻¹ : GL ι K) : Matrix ι ι K) = G := by
   set Qm := (Q : Matrix ι ι K)
   set Qi := ((Q⁻¹ : GL ι K) : Matrix ι ι K)
   have hQQ : Qm * Qi = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
@@ -50,7 +50,7 @@ theorem isometry_conj_diagGL {Q : GL ι K} {G : Matrix ι ι K}
     funext i
     rw [mul_comm]
     exact hx i
-  rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, conjTranspose_mul_mul,
+  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, conjTranspose_mul_mul,
     conjTranspose_mul_mul, hQ, Matrix.mul_one, hD, Matrix.mul_one, ← hG]
 
 end ConjTranspose
@@ -128,9 +128,9 @@ theorem exists_orthonormal_frame [Finite K] {p : ℕ} [NeZero p] {G : Matrix (Fi
     rw [h0, UnitaryFieldData.norm, zero_mul] at this
     exact inv_ne_zero (hdiag i) this.symm
   set cu : Fin p → Kˣ := fun i => Units.mk0 (c i) (hc0 i)
-  refine ⟨P * TauCeti.diagGL cu, ?_, ?_⟩
-  · rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, ← map_inv, TauCeti.diagGL_coe,
-      TauCeti.diagGL_coe, hP]
+  refine ⟨P * Matrix.GeneralLinearGroup.diagonal cu, ?_, ?_⟩
+  · rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, ← map_inv, Matrix.GeneralLinearGroup.coe_diagonal_apply,
+      Matrix.GeneralLinearGroup.coe_diagonal_apply, hP]
     have hcomm : (diagonal fun i => ((cu i : Kˣ) : K)) * Δ =
         Δ * diagonal fun i => ((cu i : Kˣ) : K) := by
       rw [diagonal_mul_diagonal, diagonal_mul_diagonal]
@@ -146,7 +146,7 @@ theorem exists_orthonormal_frame [Finite K] {p : ℕ} [NeZero p] {G : Matrix (Fi
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (diagonal _) Δ, hcomm, Matrix.mul_assoc Δ, ← Matrix.mul_assoc
       (diagonal fun i => ((cu i : Kˣ) : K)), hinv, Matrix.one_mul]
-  · rw [Units.val_mul, conjTranspose_mul_mul, TauCeti.diagGL_coe, conjT_diagonal]
+  · rw [Units.val_mul, conjTranspose_mul_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, conjT_diagonal]
     ext i j
     rw [mul_diagonal, diagonal_mul]
     by_cases hij : i = j

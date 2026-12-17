@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Canon
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem D1_le_cent (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
     D1 a₀ (t * a₀ * t⁻¹) t ≤ centralizer ({xx t a₀ M} : Set G) := by
   refine sup_le ?_ ?_ <;> rw [zpowers_le] <;> rw [mem_centralizer_singleton_iff]
   · exact ((Commute.refl (a₀ * (t * a₀ * t⁻¹)⁻¹)).pow_right M).eq
-  · exact commute_of_conj h.t_xx
+  · exact comm_of_conj' h.t_xx
 
 theorem D2_le_cent (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
     D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t ≤ centralizer ({xx t a₀ M} : Set G) := by
@@ -212,10 +213,10 @@ theorem S_le_sup (h : Canon S P₁ P₂ z t a a₀ b₀ M) : S ≤ HH t a₀ b�
   have hP₁ : ∀ p ∈ P₁, p ∈ HH t a₀ b₀ ⊔ zpowers b₀ := by
     intro p hp
     obtain ⟨k, rfl | rfl⟩ := h.span p hp
-    · exact mem_sup_left (a_le_HH t a₀ b₀ (pow_mem (mem_zpowers a₀) k))
-    · exact mul_mem (mem_sup_left (a_le_HH t a₀ b₀ (pow_mem (mem_zpowers a₀) k)))
-        (mem_sup_right (mem_zpowers b₀))
-  have ht : t ∈ HH t a₀ b₀ ⊔ zpowers b₀ := mem_sup_left (D1_le_HH t a₀ b₀ (Rel.t_mem_D1 _ _ _))
+    · exact Subgroup.mem_sup_left (a_le_HH t a₀ b₀ (pow_mem (mem_zpowers a₀) k))
+    · exact mul_mem (Subgroup.mem_sup_left (a_le_HH t a₀ b₀ (pow_mem (mem_zpowers a₀) k)))
+        (Subgroup.mem_sup_right (mem_zpowers b₀))
+  have ht : t ∈ HH t a₀ b₀ ⊔ zpowers b₀ := Subgroup.mem_sup_left (D1_le_HH t a₀ b₀ (Rel.t_mem_D1 _ _ _))
   obtain ⟨p, hp, q, hq, hs' | hs'⟩ := h.data.mem_S_iff.1 hs
   · rw [hs']
     exact mul_mem (hP₁ p hp) (mul_mem (mul_mem ht (hP₁ q hq)) (inv_mem ht))

@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -101,43 +102,6 @@ theorem mul_self_eq_two (X : Matrix (Fin 2) (Fin 2) F) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
 
-theorem exists_eq_of_commute {X Y : Matrix (Fin 2) (Fin 2) F}
-    (hX : ¬ (X 0 1 = 0 ∧ X 1 0 = 0 ∧ X 0 0 = X 1 1)) (hXY : Y * X = X * Y) :
-    ∃ α β : F, Y = α • (1 : Matrix (Fin 2) (Fin 2) F) + β • X := by
-  have e := fun i j => congrFun (congrFun hXY i) j
-  have e00 := e 0 0
-  have e01 := e 0 1
-  have e10 := e 1 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10
-  by_cases hb : X 0 1 = 0
-  · by_cases hc : X 1 0 = 0
-    · have had : X 0 0 - X 1 1 ≠ 0 := fun h => hX ⟨hb, hc, sub_eq_zero.mp h⟩
-      refine ⟨Y 0 0 - (Y 0 0 - Y 1 1) / (X 0 0 - X 1 1) * X 0 0,
-        (Y 0 0 - Y 1 1) / (X 0 0 - X 1 1), ?_⟩
-      have hf : Y 0 1 = 0 := by
-        have : Y 0 1 * (X 0 0 - X 1 1) = 0 := by rw [hb] at e01; linear_combination -e01
-        exact (mul_eq_zero.mp this).resolve_right had
-      have hg : Y 1 0 = 0 := by
-        have : Y 1 0 * (X 0 0 - X 1 1) = 0 := by rw [hc] at e10; linear_combination e10
-        exact (mul_eq_zero.mp this).resolve_right had
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hc, hf, hg]
-      field_simp
-      ring
-    · refine ⟨Y 0 0 - Y 1 0 / X 1 0 * X 0 0, Y 1 0 / X 1 0, ?_⟩
-      have hf : Y 0 1 = 0 := by
-        have : Y 0 1 * X 1 0 = 0 := by rw [hb] at e00; linear_combination e00
-        exact (mul_eq_zero.mp this).resolve_right hc
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [hb, hf] <;> field_simp
-      linear_combination e10
-  · refine ⟨Y 0 0 - Y 0 1 / X 0 1 * X 0 0, Y 0 1 / X 0 1, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp <;> field_simp <;>
-      first | linear_combination e00 | linear_combination -e00 |
-        linear_combination -e01 - e00 | linear_combination e01 + e00 |
-        linear_combination e01 | linear_combination -e01
-
 theorem trace_eq_neg_one {X : Matrix (Fin 2) (Fin 2) F} (hdet : X.det = 1) (h3 : X ^ 3 = 1)
     (h1 : X ≠ 1) :
     ¬ (X 0 1 = 0 ∧ X 1 0 = 0 ∧ X 0 0 = X 1 1) ∧ X 0 0 + X 1 1 = -1 := by
@@ -189,7 +153,7 @@ theorem eq_one_or_of_commute (h3F : (3 : F) ≠ 0) {X Y : Matrix (Fin 2) (Fin 2)
   obtain ⟨-, htY⟩ := trace_eq_neg_one hYd hY3 hY1
   have hCH := mul_self_eq_two X
   rw [hXd, one_smul, htX] at hCH
-  obtain ⟨α, β, rfl⟩ := exists_eq_of_commute hXns hXY
+  obtain ⟨α, β, rfl⟩ := exists_eq_smul_one_add_smul_of_mul_eq_mul hXns hXY
   have hXd' := hXd
   rw [Matrix.det_fin_two] at hXd' hYd
   simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at hYd htY

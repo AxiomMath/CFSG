@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyDichotomyBasic
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyHypG0
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG CFSG.Assembly CFSG.ComponentClassification Subgroup
 
 variable {G : Type} [Group G]
 
-theorem rawDatum_elim_const {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun (R : Type) [Group R] _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h; exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h; exact hq)
-
 theorem marking_elim_const {X : Type*} [Group X] {Q : Prop}
     (h : LargeEvenMarking X (fun _ _ _ _ _ _ => Q)) : Q := by
   obtain ⟨-, lab, -, hraw⟩ := h
@@ -28,10 +19,6 @@ theorem marking_elim_const {X : Type*} [Group X] {Q : Prop}
     (largeEvenRawDatum_mono (fun R _ I F hq => by
       obtain ⟨-, -, -, hθ⟩ := hq
       exact hθ) hraw)
-
-theorem le_normalizer_of_innerDiagOn {Bs X : Subgroup G} (h : GGInnerDiagOn Bs X) :
-    Bs ≤ normalizer (X : Set G) :=
-  marking_elim_const (largeEvenMarking_mono (fun _ _ _ _ _ _ hP => hP.1) h)
 
 theorem le_normalizer_stdSub {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a) (hBsB : B ≤ Bs)
@@ -43,7 +30,7 @@ theorem le_normalizer_stdSub {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subg
     exact hcomm d (hBsB (hDJ.1 hd)) b hb
   rw [hDJ.2.2.2.2.1]
   exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-    (mem_normalizer_inf_centralizer (hN hg) (hBsD hg))
+    (l94_normalizes_inf (hN hg) (hBsD hg))
 
 section Finite
 
@@ -67,7 +54,7 @@ theorem le_normalizer_of_pComponent {p : ℕ} [Fact p.Prime] {Bs J X : Subgroup 
   have hJ' : J ≤ X.map (MulAut.conj g).toMonoidHom := by
     calc J = J.map (MulAut.conj g).toMonoidHom := (map_conj_eq_of_mem_normalizer (hBsJ hg)).symm
       _ ≤ X.map (MulAut.conj g).toMonoidHom := Subgroup.map_mono hJX
-  exact mem_normalizer_iff_map_conj.mpr
+  exact sz32b_mem_normalizer_iff_map.mpr
     (GGDichotomy.eq_of_le_of_pComponent ((largeEvenPComponent_iff_lBalance p _ X).1 hX).2
       ((largeEvenPComponent_iff_lBalance p _ _).1 hX').2 hJX hJ' hJ hpJ)
 
@@ -226,7 +213,7 @@ theorem ggDichotomy_of_hyp (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {p :
   have hpJ : p ∣ Nat.card J := hP G p B x L D J hI hDJ
   have hJJ : ⁅J, J⁆ = J :=
     commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
-  have hBsL : Bs ≤ normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hInn.1
+  have hBsL : Bs ≤ normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hInn.1
   have hBsJ : Bs ≤ normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBsB.1 hDJ.1 hBsL
   have hEBs : ggFixG Bs t ≤ Bs := Subgroup.map_subtype_le _
@@ -234,7 +221,7 @@ theorem ggDichotomy_of_hyp (hL : GGLBalanceInput) (hP : GGStdSubPrimeInput) {p :
     (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p _ Jt hJC).mp hpc
   have hKGroup : ∀ d : G, d ≠ 1 →
       CFSG.Open.lBalanceIsKGroup ↥(centralizer ({d} : Set G)) := fun d hd =>
-    lBalanceIsKGroup_of_kProper hKP (centralizer_singleton_ne_top_of_isSimpleGroup hnab hd)
+    lBalanceIsKGroup_of_kProper hKP (centralizer_ne_top hnab hd)
   have step : ∀ (d : G) (X : Subgroup G), d ≠ 1 → d ∈ ggFixG Bs t →
       LargeEvenPComponent p (centralizer ({d} : Set G)) X → J ≤ X →
       Jt ≤ X ∨ ∀ a ∈ ggInduced J Bs, t * a = a * t := by
@@ -301,3 +288,81 @@ end Main
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+open scoped commutatorElement
+
+public theorem ggQ2nA_commutator_le {G : Type} [Group G] {p : ℕ}
+    {Bs Q X Y O : Subgroup G} {n b : G}
+    (hnQ : n ∈ Q) (hnN : n ∈ Subgroup.normalizer (Bs : Set G)) (hb : b ∈ Bs)
+    (hQY : Q ≤ Y) (hBsY : Bs ≤ Y) (hOn : Y ≤ Subgroup.normalizer (O : Set G))
+    (hcommQ : ⁅Q, X⁆ ≤ O) (hXO : X ⊓ O ≤ LargeEvenPPrimeCoreOf p X)
+    (hXBs : Bs ≤ Subgroup.normalizer (X : Set G)) :
+    ⁅n, b⁆ ∈ Bs ∧ ⁅X, Subgroup.zpowers ⁅n, b⁆⁆ ≤ LargeEvenPPrimeCoreOf p X := by
+  have hnY : n ∈ Y := hQY hnQ
+  set h : G := b * n * b⁻¹ with hhdef
+  set c : G := n * h⁻¹ with hcdef
+  have hc_eq : c = ⁅n, b⁆ := by
+    rw [hcdef, hhdef, commutatorElement_def]
+    group
+  have hcBs : c ∈ Bs := by
+    have h1 : n * b * n⁻¹ ∈ Bs := (Subgroup.mem_normalizer_iff.mp hnN b).mp hb
+    rw [hc_eq, commutatorElement_def]
+    exact Bs.mul_mem h1 (Bs.inv_mem hb)
+  have hcN : c ∈ Subgroup.normalizer (X : Set G) := hXBs hcBs
+  have hcP : c ∈ Subgroup.normalizer (LargeEvenPPrimeCoreOf p X : Set G) :=
+    mem_normalizer_largeEvenPPrimeCoreOf hcN
+  have hhY : h ∈ Y := by
+    rw [hhdef]
+    exact Y.mul_mem (Y.mul_mem (hBsY hb) hnY) (Y.inv_mem (hBsY hb))
+  have hxc : ∀ z ∈ X, ⁅z, c⁆ ∈ LargeEvenPPrimeCoreOf p X := by
+    intro z hz
+    have hhz : ⁅h, z⁆ ∈ O := by
+      have hbz : b⁻¹ * z * b ∈ X := by
+        have hbN : b⁻¹ ∈ Subgroup.normalizer (X : Set G) :=
+          Subgroup.inv_mem _ (hXBs hb)
+        simpa only [inv_inv] using (Subgroup.mem_normalizer_iff.mp hbN z).mp hz
+      have h1 : ⁅h, z⁆ = b * ⁅n, b⁻¹ * z * b⁆ * b⁻¹ := by
+        rw [hhdef, commutatorElement_def, commutatorElement_def]
+        group
+      rw [h1]
+      exact (Subgroup.mem_normalizer_iff.mp (hOn (hBsY hb)) _).mp
+        ((Subgroup.commutator_le.mp hcommQ) n hnQ (b⁻¹ * z * b) hbz)
+    have hnz : ⁅n, z⁆ ∈ O := (Subgroup.commutator_le.mp hcommQ) n hnQ z hz
+    set o3 : G := (n * ⁅h⁻¹, z⁆ * n⁻¹) * ⁅n, z⁆ with ho3def
+    have hhinv : ⁅h⁻¹, z⁆ ∈ O := by
+      have h1 : h⁻¹ * ⁅h, z⁆ * h ∈ O := by
+        have h3 := (Subgroup.mem_normalizer_iff.mp (hOn (Y.inv_mem hhY)) _).mp hhz
+        simpa only [inv_inv] using h3
+      have h2 : (h⁻¹ * ⁅h, z⁆ * h)⁻¹ ∈ O := Subgroup.inv_mem _ h1
+      have h3 : (h⁻¹ * ⁅h, z⁆ * h)⁻¹ = ⁅h⁻¹, z⁆ := by
+        rw [commutatorElement_def, commutatorElement_def]
+        group
+      rwa [h3] at h2
+    have ho3O : o3 ∈ O :=
+      O.mul_mem ((Subgroup.mem_normalizer_iff.mp (hOn hnY) _).mp hhinv) hnz
+    have hcx : c * z * c⁻¹ = o3 * z := by
+      rw [hcdef, ho3def, hhdef]
+      simp only [commutatorElement_def]
+      group
+    have ho3X : o3 ∈ X := by
+      have h1 : o3 = (c * z * c⁻¹) * z⁻¹ := by
+        rw [hcx]
+        group
+      rw [h1]
+      exact X.mul_mem ((Subgroup.mem_normalizer_iff.mp hcN z).mp hz) (X.inv_mem hz)
+    have ho3P : o3 ∈ LargeEvenPPrimeCoreOf p X := hXO ⟨ho3X, ho3O⟩
+    have hcz : ⁅c, z⁆ = o3 := by
+      rw [commutatorElement_def, hcx]
+      group
+    have hzc : ⁅z, c⁆ = o3⁻¹ := by
+      rw [← commutatorElement_inv c z, hcz]
+    rw [hzc]
+    exact Subgroup.inv_mem _ ho3P
+  have hcommzp : ⁅X, Subgroup.zpowers c⁆ ≤ LargeEvenPPrimeCoreOf p X :=
+    ggQ2x_commutator_zpowers_le hcP hxc
+  exact ⟨hc_eq ▸ hcBs, hc_eq ▸ hcommzp⟩
+
+end CFSG.StandardType

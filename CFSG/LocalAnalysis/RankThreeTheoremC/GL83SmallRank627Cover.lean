@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -43,39 +45,6 @@ theorem mem_normalizer_rankThreePrimeCore (q : ℕ) (H : Subgroup G) {g : G}
   have := key g⁻¹ (inv_mem hg) _ hy
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem isSolvable_sup_of_isSolvable_normalizing {K O : Subgroup G}
-    (hK : Group.IsSolvable K) (hO : Group.IsSolvable O) (hKO : K ≤ normalizer (O : Set G)) :
-    Group.IsSolvable (K ⊔ O : Subgroup G) := by
-  set W := K ⊔ O
-  have hWO : W ≤ normalizer (O : Set G) := sup_le hKO Subgroup.le_normalizer
-  have hOn : (O.subgroupOf W).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (le_sup_right : O ≤ W)).mpr hWO
-  have hOW : Group.IsSolvable (O.subgroupOf W) := Group.isSolvable_of_surjective
-    (f := (Subgroup.subgroupOfEquivOfLe (le_sup_right : O ≤ W)).symm.toMonoidHom)
-    (MulEquiv.surjective _)
-  have hq : Group.IsSolvable (W ⧸ O.subgroupOf W) := by
-    refine Group.isSolvable_of_surjective
-      (f := (QuotientGroup.mk' (O.subgroupOf W)).comp (Subgroup.inclusion le_sup_left)) ?_
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H w =>
-      have hw : (w : G) ∈ (K : Set G) * (O : Set G) := by
-        rw [← Subgroup.coe_mul_of_left_le_normalizer_right K O hKO]
-        exact w.2
-      obtain ⟨a, ha, x, hx, hax⟩ := hw
-      refine ⟨⟨a, ha⟩, ?_⟩
-      rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-      refine Subgroup.mem_subgroupOf.mpr ?_
-      change a⁻¹ * (w : G) ∈ O
-      rw [← hax, inv_mul_cancel_left]
-      exact hx
-  exact Group.isSolvable_of_ker_le_range (O.subgroupOf W).subtype
-    (QuotientGroup.mk' (O.subgroupOf W)) (by
-      intro x hx
-      rw [MonoidHom.mem_ker, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-      exact ⟨⟨x, hx⟩, rfl⟩)
-
 theorem odd_relIndex_of_covering {X K O D : Subgroup G} (hO : Odd (Nat.card O)) (hOD : O ≤ D)
     (hDX : D ≤ X) (hKX : K ≤ X) (hXO : X ≤ normalizer (O : Set G))
     (hXD : X ≤ normalizer (D : Set G)) (hcov : X ≤ K ⊔ O) : Odd (K.relIndex D) := by
@@ -85,8 +54,8 @@ theorem odd_relIndex_of_covering {X K O D : Subgroup G} (hO : Odd (Nat.card O)) 
     le_antisymm (sup_le (hOD.trans hDX) hKX) (by rw [sup_comm]; exact hcov)
   have hXD' : D ⊔ K = X :=
     le_antisymm (sup_le hDX hKX) (hcov.trans (sup_le_sup_left hOD K |>.trans (by rw [sup_comm])))
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hKO
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hKD
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKO
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hKD
   rw [hXO'] at h1
   rw [hXD'] at h2
   have h3 := Subgroup.relIndex_mul_card K X

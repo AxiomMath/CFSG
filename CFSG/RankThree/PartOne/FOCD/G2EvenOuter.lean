@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.LieType.Chevalley.E6CanonicalFieldGraphFixed
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAutomorphisms
 public import CFSG.RankThree.PartOne.S11c.Sec66TFamily
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -18,7 +20,7 @@ open CFSG.RankThree.PartOne.Sec66T (innerAut fixSub fixSubEquiv)
 
 open CFSG.ComponentClassification.UnbalancedCatalog (even_G2_exact_automorphism_normal_form)
 
-open CFSG.QuasithinUnique.Id2519 (isSimpleGroup_adjointGroup_g2 g2Two_derived)
+open CFSG.QuasithinUnique.Id2519 (g2Two_derived)
 
 open scoped commutatorElement
 
@@ -31,19 +33,6 @@ theorem outerComp_of_fixed_layer {p : ℕ} {T : Type} [Group T] [Finite T] (hp :
   obtain ⟨N, hNs, hNnc, hcomm, hsq⟩ := h β hβp hβinn
   exact mem_component_of_simple_layer hE N hNs hNnc hcomm hsq hp ⟨y, hβy⟩
     (Subtype.ext (by simpa using hyp))
-
-theorem g2Two_derived_nonabelian' {k : Type} [Field k] [Finite k]
-    (hk : Nat.card k = 2) :
-    ∃ a b : ↥(commutator ↥(adjointGroup .G2 k)), a * b ≠ b * a := by
-  obtain ⟨hs, hcard⟩ := g2Two_derived hk
-  by_contra hcon
-  push Not at hcon
-  have : IsSimpleGroup ↥(commutator ↥(adjointGroup .G2 k)) := hs
-  let _ : CommGroup ↥(commutator ↥(adjointGroup .G2 k)) :=
-    { (inferInstance : Group ↥(commutator ↥(adjointGroup .G2 k))) with mul_comm := hcon }
-  have hp := IsSimpleGroup.prime_card (α := ↥(commutator ↥(adjointGroup .G2 k)))
-  rw [hcard] at hp
-  exact absurd hp (by norm_num)
 
 section G2
 
@@ -91,7 +80,7 @@ theorem outerComp_G2_even {K : Type} [Field K] [Finite K] {p m : ℕ} (hp : p.Pr
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ f₀ := Nat.pow_le_pow_right (by norm_num) hf₀2
     have hsG : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) :=
-      isSimpleGroup_adjointGroup_g2 hk3
+      Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk3
     have hsF : IsSimpleGroup ↥(fixSub β) := ε.isSimpleGroup
     have hnc := CFSG.RankThree.Chevalley.SteinbergBT.not_commute_fixedFieldImage
       (τ := Tag.G2) (K := K) (by decide) σ
@@ -118,7 +107,7 @@ theorem outerComp_G2_even {K : Type} [Field K] [Finite K] {p m : ℕ} (hp : p.Pr
     let ι : ↥D ≃* ↥(D.map ε.symm.toMonoidHom) :=
       Subgroup.equivMapOfInjective D ε.symm.toMonoidHom ε.symm.injective
     refine ⟨D.map ε.symm.toMonoidHom, ι.symm.isSimpleGroup, ?_, ?_, ?_⟩
-    · obtain ⟨a, b, hab⟩ := g2Two_derived_nonabelian' hk2
+    · obtain ⟨a, b, hab⟩ := SignalizerFunctorTheorem.CatalogBridge.g2Two_derived_nonabelian hk2
       refine ⟨ι a, ι b, fun h => hab ?_⟩
       apply ι.injective
       rw [map_mul, map_mul]

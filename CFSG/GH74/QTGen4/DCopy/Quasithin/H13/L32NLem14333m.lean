@@ -113,7 +113,7 @@ theorem card_cent_le_of_mem_F4 {y : G} (hyT : y ∈ T) (hy2 : y * y = 1)
   have hZN : V ⊓ Subgroup.centralizer ({y} : Set G) ≤
       Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
     fun v hv => l32nH_le_normalizer_zU (ι.ctx.U_le (ι.ctx.V_U hv.1))
-  have h1 := L32NSet14.card_sup_mul_card_inf hZN
+  have h1 := L32A.TJ1.card_sup_mul_card_inf hZN
   rw [ι.card_zU] at h1
   have hV1le : fsuV1 T V ≤ (V ⊓ Subgroup.centralizer ({y} : Set G)) ⊓ centerOf (fsuU T V) := by
     intro v hv
@@ -135,7 +135,7 @@ theorem card_cent_le_of_mem_F4 {y : G} (hyT : y ∈ T) (hy2 : y * y = 1)
   set C := T ⊓ Subgroup.centralizer ({y} : Set G) with hC
   have hCN : C ≤ Subgroup.normalizer (fsuU T V : Set G) :=
     fun t ht => l32nH_le_normalizer_fsuU T V (ι.ctx.T_le ht.1).1
-  have h4 := L32NSet14.card_sup_mul_card_inf hCN
+  have h4 := L32A.TJ1.card_sup_mul_card_inf hCN
   rw [ι.card_U_F4] at h4
   have hT : Nat.card ↥T = 1024 := by rw [ι.card_T_eq_F4.1]; norm_num
   have h5 : Nat.card ↥(C ⊔ fsuU T V) ≤ 1024 :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34Only
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Three
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -41,7 +43,7 @@ private theorem normalizer_map_le_of_core_one {M H E : Subgroup G}
   rw [← hmap]
   exact normalizer_map_mk_le_map_inf Nat.prime_three _ hO hOM (hEp'.to_le inf_le_right)
     ((CFSG.AGLEmbeddingD2.normalizer_le_glbCore 3 1 hY₁E
-      (one_le_pRank_of_isElemAbelian Nat.prime_three (isElemAbelian_of_le hE hY₁E) hY₁ne)).trans
+      (one_le_pRank_of_isElemAbelian Nat.prime_three (RankFourTheoremC.crossRank_isElemAbelian_of_le hE hY₁E) hY₁ne)).trans
       hEcore)
 
 private theorem ne_bot_of_one_le_pRank' {X : Type*} [Group X] [Finite X] {Q : Subgroup X}
@@ -71,7 +73,7 @@ theorem D2L34BetaConf3.map_eq_of_good
     rw [card_map_mk_of_isPGroup Nat.prime_three _ (primeComplementCore_coprime 3) hEp',
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv, hE9]
   have hEbarel : IsElemAbelian 3 ((E.subgroupOf H).map π) :=
-    elementary_abelian_map 3 (isElemAbelian_subgroupOf hE H) π
+    elementary_abelian_map 3 (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hE H) π
   have hEK : (E.subgroupOf H).map π ≤ K := by
     by_contra hEK
     have htop := kFactL34Outer d hc.l34 _ K hc.almostSimple.normal

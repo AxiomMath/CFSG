@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.FieldCentRigidProof
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.Adapters.LinearSmallCatalog
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -90,19 +91,6 @@ theorem false_of_isCyclic_sylow {W : Type} [Group W] [Finite W]
     exact hcardE
   exact hvu (heq ▸ (le_sup_right : Subgroup.zpowers v ≤ E) (Subgroup.mem_zpowers v))
 
-theorem isCyclic_sylow_three_of_not_nine_dvd {X : Type*} [Group X] [Finite X]
-    (h9 : ¬ 9 ∣ Nat.card X) (P : Sylow 3 X) : IsCyclic P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp P.isPGroup
-  have hdvd : 3 ^ k ∣ Nat.card X := hk ▸ Subgroup.card_subgroup_dvd_card _
-  rcases k with _ | _ | k
-  · rw [pow_zero] at hk
-    have : Subsingleton (P : Subgroup X) := (Nat.card_eq_one_iff_unique.mp hk).1
-    exact isCyclic_of_subsingleton
-  · rw [pow_one] at hk
-    exact isCyclic_of_prime_card hk
-  · exact absurd ((pow_dvd_pow 3 (by omega : 2 ≤ k + 2)).trans hdvd) h9
-
 theorem isCyclic_sylow_three_of_psl2 {X : Type} [Group X] [Finite X] (hQ : IsQuasisimple X)
     {F : Type} [Field F] [Finite F] {p n : ℕ} [Fact p.Prime] (hp3 : p ≠ 3)
     (hF : Nat.card F = p ^ n) (e : X ≃* projSL 2 F) (P : Sylow 3 X) : IsCyclic P := by
@@ -136,7 +124,7 @@ theorem isCyclic_sylow_three_of_psl2 {X : Type} [Group X] [Finite X] (hQ : IsQua
           have h3p : 3 ∣ p ^ n := by rw [h]; norm_num
           have h3p' : 3 ∣ p := Nat.prime_three.dvd_of_dvd_pow h3p
           exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Fact.out).mp h3p').symm
-      exact isCyclic_sylow_three_of_not_nine_dvd (by rw [h60]; norm_num) P
+      exact isCyclic_sylow_three_of_not_dvd (by rw [h60]; norm_num) P
 
 theorem isCyclic_sylow_three_of_isType424 {X : Type} [Group X] [Finite X] (hX : IsType424 X)
     (hQ : IsQuasisimple X) (P : Sylow 3 X) : IsCyclic P := by

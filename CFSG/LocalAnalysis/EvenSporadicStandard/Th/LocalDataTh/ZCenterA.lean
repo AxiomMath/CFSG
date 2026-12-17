@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.ZData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Aa
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,14 +39,6 @@ theorem conj_mem_A_of_iff {S A : Subgroup F}
   rw [e s₁, e s₂, e s₃, e s₄, key, key, key, key, h]
   group
 
-theorem comm_mul_left_eq (x y a : F) : ⁅x * y, a⁆ = x * ⁅y, a⁆ * x⁻¹ * ⁅x, a⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_mul_right_eq (s a b : F) : ⁅s, a * b⁆ = ⁅s, a⁆ * (a * ⁅s, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 end Generic
 
 section Z
@@ -54,31 +49,21 @@ theorem A_le_M : A ≤ M := by
   exact Q_le_M (nf_mem_Q s u)
 
 theorem conj_mem_A_of_mem_S {τ x : J} (hτ : τ ∈ S) (hx : x ∈ A) : τ * x * τ⁻¹ ∈ A :=
-  conj_mem_A_of_iff mem_A_iff (mem_iff_conj_of_mem hτ) hx
+  conj_mem_A_of_iff mem_A_iff (lf_conj_mem_iff hτ) hx
 
 theorem comm_nf_nf (s t : ZMod 2) (v w : Vec) :
     ⁅nf s v, nf t w⁆ = z ^ (CFSG.Certificates.ExtraspecialNF.bil c v w).val :=
   CFSG.Certificates.ExtraspecialNF.commutator_eq_zpow symplectic_rel (fun i j => c_symm j i)
     (by decide) s t v w
 
-theorem zpow_val_add (a b : ZMod 2) : z ^ (a + b).val = z ^ a.val * z ^ b.val := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases a with rfl | rfl <;>
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases b with rfl | rfl
-  · simp
-  · simp
-  · simp
-  · have h11 : (1 + 1 : ZMod 2) = 0 := by decide
-    rw [h11]
-    simp [CFSG.Certificates.ExtraspecialNF.val_one_two, z_mul_self]
-
 theorem zpow_val_pow (l e : ZMod 2) : (z ^ l.val) ^ e.val = z ^ (e * l).val := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases e with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one e with rfl | rfl
   · simp
   · simp [CFSG.Certificates.ExtraspecialNF.val_one_two]
 
 theorem zpow_val_inj {a b : ZMod 2} (h : z ^ a.val = z ^ b.val) : a = b := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases a with rfl | rfl <;>
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases b with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
   · rfl
   · exfalso
     simp [CFSG.Certificates.ExtraspecialNF.val_one_two] at h
@@ -100,7 +85,7 @@ theorem rho_fix_of_comm_B (hZ : HZFacts) {s : J} (hs : s ∈ S) (h : ∀ x ∈ S
     have hc := (mem_B_iff _).1 hB (nf 0 (uVec j)) (nf_zero_uVec_mem j)
     have h1 := comm_eq_one_iff.2 hc
     rw [comm_nf_nf] at h1
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one
       (CFSG.Certificates.ExtraspecialNF.bil c ((rho s + 1) *ᵥ (Pi.single i 1 : Vec)) (uVec j))
       with h0 | h0
     · exact h0
@@ -130,7 +115,7 @@ theorem comm_mem_zpowers_of_mem_A {s : J} (hs : s ∈ Kt) {a : J} (ha : a ∈ A)
 
 theorem comm_mul_of_mem_A {s : J} (hs : s ∈ Kt) {a b : J} (ha : a ∈ A) (hb : b ∈ A) :
     ⁅s, a * b⁆ = ⁅s, a⁆ * ⁅s, b⁆ := by
-  rw [comm_mul_right_eq, conj_eq_of_mem_zpowers_z (A_le_M ha) (comm_mem_zpowers_of_mem_A hs hb)]
+  rw [commutatorElement_mul_right', conj_eq_of_mem_zpowers_z (A_le_M ha) (comm_mem_zpowers_of_mem_A hs hb)]
 
 theorem comm_cA {s : J} (hs : s ∈ Kt) (lam : Fin 3 → ZMod 2)
     (hlam : ∀ j, ⁅s, nf 0 (uVec j)⁆ = z ^ (lam j).val) (e : Vec4) :
@@ -146,8 +131,8 @@ theorem comm_cA {s : J} (hs : s ∈ Kt) (lam : Fin 3 → ZMod 2)
   have h1 : ⁅s, aGen 1⁆ = z ^ (lam 0).val := hlam 0
   have h2 : ⁅s, aGen 2⁆ = z ^ (lam 1).val := hlam 1
   have h3 : ⁅s, aGen 3⁆ = z ^ (lam 2).val := hlam 2
-  rw [h0, h1, h2, h3, one_pow, one_mul, zpow_val_pow, zpow_val_pow, zpow_val_pow, zpow_val_add,
-    zpow_val_add]
+  rw [h0, h1, h2, h3, one_pow, one_mul, zpow_val_pow, zpow_val_pow, zpow_val_pow, Packet.z_pow_val_add,
+    Packet.z_pow_val_add]
 
 theorem comm_conj_A {s : J} (hs : s ∈ Kt) (hSB : ∀ x ∈ S, ⁅s, x⁆ ∈ B) {τ a : J} (hτ : τ ∈ S)
     (ha : a ∈ A) : ⁅s, τ⁻¹ * a * τ⁆ = ⁅s, a⁆ := by
@@ -172,7 +157,7 @@ theorem comm_conj_A {s : J} (hs : s ∈ Kt) (hSB : ∀ x ∈ S, ⁅s, x⁆ ∈ B
     have : τ * s * τ⁻¹ = ⁅τ, s⁆ * s := by
       simp only [commutatorElement_def]
       group
-    rw [this, comm_mul_left_eq, hz _ (comm_mem_zpowers_of_mem_A hs ha),
+    rw [this, commutatorElement_mul_left_eq_conj_mul, hz _ (comm_mem_zpowers_of_mem_A hs ha),
       comm_eq_one_iff.2 ((mem_B_iff _).1 hw a ha), mul_one]
   rw [← e1, e2]
 

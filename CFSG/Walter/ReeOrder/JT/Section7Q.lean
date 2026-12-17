@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section7P
 public import CFSG.Walter.ReeOrder.JT.Section7N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -19,13 +21,13 @@ variable {X : Type*} [Group X] [Finite X]
 theorem conj_mem_normalizer_map {H : Subgroup X} {x : X}
     (hx : x ∈ Subgroup.normalizer (H : Set X)) (g : X) :
     g * x * g⁻¹ ∈ Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup X) : Set X) := by
-  apply mem_normalizer_of_map_conj_eq
+  apply LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq
   rw [Subgroup.map_map]
   have : (MulAut.conj (g * x * g⁻¹)).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
       (MulAut.conj g).toMonoidHom.comp (MulAut.conj x).toMonoidHom := by
     ext y
     simp [mul_assoc]
-  rw [this, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer hx]
+  rw [this, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer' hx]
 
 end General
 
@@ -172,11 +174,11 @@ theorem lemma_7_8
   obtain ⟨s, hsP, hsT, hs3⟩ := h.exists_orderOf_three hp3 c hpq P₀ hT₀P₀ hW₀
   obtain ⟨hcard, hΩ⟩ := h.omegaOne_eq_omegaZ hp3 c hpq P₀ hT₀P₀ hsP hsT hs3
   refine ⟨⟨c.T₀.map (MulAut.conj g).toMonoidHom, ?_, ?_, g * s * g⁻¹, ?_, ?_, ?_⟩, ?_, ?_⟩
-  · refine isKleinFour_of_card_four ?_ ?_
+  · refine ABGTheoremB.isKleinFour_of_card_four' ?_ ?_
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, c.isKleinFour_T₀.card_four]
     · rintro ⟨_, x, hx, rfl⟩
       apply Subtype.ext
-      have hxx : x * x = 1 := mul_self_of_isKleinFour' c.isKleinFour_T₀ hx
+      have hxx : x * x = 1 := mul_self_of_isKleinFour c.isKleinFour_T₀ hx
       simp only [Subgroup.coe_mul, Subgroup.coe_one, ← map_mul, hxx, map_one]
   · rintro _ ⟨x, hx, rfl⟩
     rw [hPmap]

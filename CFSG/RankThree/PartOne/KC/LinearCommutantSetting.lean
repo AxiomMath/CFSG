@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KC.LinearCommutantBlocks
 public import CFSG.RankThree.PartOne.KC.LinearCommutantLift
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeAbstract
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -28,7 +31,7 @@ theorem conj_range_normal (G : Type*) [Group G] :
     (MulAut.conj : G →* MulAut G).range.Normal := by
   refine ⟨?_⟩
   rintro _ ⟨d, rfl⟩ β
-  exact ⟨β d, (CFSG.RankThree.GroupTheory.SteinbergBY.mulAut_conj_apply_eq β d)⟩
+  exact ⟨β d, (conj_apply_eq β d)⟩
 
 theorem projSetting [Finite K] (hn : 3 ≤ n) (hK : 4 ≤ Nat.card K) {p : ℕ}
     (hZp : ∀ c : Kˣ, c ^ p = 1 → c ^ n = 1 → c = 1) (hDn : (conjAut n K).range.Normal)
@@ -44,7 +47,7 @@ theorem projSetting [Finite K] (hn : 3 ≤ n) (hK : 4 ≤ Nat.card K) {p : ℕ}
           2 ≤ mult (Matrix.toLin' (a : Matrix (Fin n) (Fin n) K)) c} => blockImage hsq b.1) where
   ker_central u hu g := by
     obtain ⟨c, rfl⟩ := (conjAut_eq_one_iff hn u).mp hu
-    exact commute_scalar_gl c g
+    exact StandardType.TypeA.commute_scalar_GL c g
   D_normal := hDn
   H_normal := by
     rw [map_toGL_range_eq_conj_range]

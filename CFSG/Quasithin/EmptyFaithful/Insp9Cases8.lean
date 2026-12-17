@@ -6,6 +6,11 @@ public import CFSG.Quasithin.EmptyFaithful.Insp9P7
 public import CFSG.Quasithin.Background.InternalSecB56
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,7 +28,7 @@ theorem b56FL_card_le7 {X : Type} [Group X] [Finite X] (h : B56FactorList X)
   have hpos : 0 < Nat.card X := Nat.card_pos
   rcases h with ⟨n, K, _, _, hn1, hK, ⟨e⟩⟩ | he | ⟨m, K, _, _, hm1, hmodd, hK, ⟨e⟩⟩
   · have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     have hn : n ≤ 7 := by
       by_contra hn
       exact h8 (by rw [hX]; exact (Nat.pow_dvd_pow 2 (by omega)).trans (Dvd.intro _ rfl))
@@ -96,7 +101,7 @@ theorem B56Setting.false_of_normal_quasisimple {D : Type} [Group D] [Finite D] {
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rcases le_or_le_of_sup_zpowers hJt hc ht₁ ht₂ hKJ hn hq' with h | h
     · have hG1 : Nat.card ↥G₁ = 360 := by
-        rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         simp [Nat.factorial]
       have := h11'.trans ((Subgroup.card_dvd_of_le h).trans hG1.dvd)
       omega
@@ -111,7 +116,7 @@ theorem B56Setting.false_of_normal_quasisimple {D : Type} [Group D] [Finite D] {
     · have hG1 : Nat.card ↥G₁ = 168 := by
         rw [Nat.card_congr e₁.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
         norm_num
-      have hprod := card_sup_eq_mul hc hinf
+      have hprod := card_sup_of_comm hc hinf
       rw [hsup, hG1] at hprod
       have h2 : 2 ^ 6 ∣ Nat.card ↥G₂ := h6'.trans (Subgroup.card_dvd_of_le h)
       have h9 : 2 ^ 3 * 2 ^ 6 ∣ 168 * Nat.card ↥G₂ := Nat.mul_dvd_mul (by norm_num) h2
@@ -121,24 +126,6 @@ theorem B56Setting.false_of_normal_quasisimple {D : Type} [Group D] [Finite D] {
 section AutSimple
 
 variable {M : Type} [Group M]
-
-theorem conj_injective_of_center_eq_bot (hM : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hmem : a ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : a * g * a⁻¹ = g := by
-      simpa [MulAut.conj_apply] using congrArg (fun σ : MulAut M => σ g) ha
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rw [hM] at hmem
-  exact Subgroup.mem_bot.mp hmem
-
-theorem mulAut_mul_conj_mul_inv (σ : MulAut M) (m : M) :
-    σ * MulAut.conj m * σ⁻¹ = MulAut.conj (σ m) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 end AutSimple
 
@@ -152,19 +139,19 @@ theorem case13_core {M : Type} [Group M] [Finite M] [IsSimpleGroup M]
     (hT : Nat.card ↥(D₁ ⊓ D₂) = 2 ^ 7) : False := by
   have hN := h.normal
   have hZ : Subgroup.center M = ⊥ :=
-    CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc
-  have hinj := conj_injective_of_center_eq_bot hZ
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc
+  have hinj := conj_inj_of_center_bot hZ
   let Kb : Subgroup (MulAut M) := (MulAut.conj : M →* MulAut M).range
   let K : Subgroup D := Kb.map e.symm.toMonoidHom
   have hmemK : ∀ x : D, x ∈ K ↔ ∃ m : M, MulAut.conj m = e x := by
     intro x
     rw [Subgroup.mem_map_equiv]
-    simp [Kb, MonoidHom.mem_range]
+    simp [Kb]
   have hKnormal : K.Normal := by
     refine ⟨fun x hx g => ?_⟩
     obtain ⟨m, hm⟩ := (hmemK x).mp hx
     refine (hmemK _).mpr ⟨e g m, ?_⟩
-    rw [map_mul, map_mul, map_inv, ← hm, mulAut_mul_conj_mul_inv]
+    rw [map_mul, map_mul, map_inv, ← hm, mul_conj_mul_inv]
   let eKM : ↥K ≃* M :=
     (Subgroup.equivMapOfInjective Kb e.symm.toMonoidHom e.symm.injective).symm.trans
       (MonoidHom.ofInjective hinj).symm
@@ -206,7 +193,7 @@ theorem case13_core {M : Type} [Group M] [Finite M] [IsSimpleGroup M]
       have hσ : e n = 1 := by
         ext m
         have h3 : MulAut.conj (e n m) = MulAut.conj m := by
-          rw [← mulAut_mul_conj_mul_inv, hcomm m, mul_assoc, mul_inv_cancel, mul_one]
+          rw [← mul_conj_mul_inv, hcomm m, mul_assoc, mul_inv_cancel, mul_one]
         exact hinj h3
       exact e.injective (by rw [hσ, map_one])
     · intro k hk

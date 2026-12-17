@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.Extension
 public import Mathlib.NumberTheory.Multiplicity
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_scalar_pow_five {F : Type} [Field F] [Finite F] (h5 : 5 ∣ Nat.c
     have := Fintype.ofFinite F
     have hQ0 : ((Nat.card F : ℕ) : F) = 0 := by
       rw [Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero F
+      exact Nat.cast_card_eq_zero F
     obtain ⟨k, hk⟩ := h5
     have hQ1 : Nat.card F = 5 * k + 1 := by
       have := Nat.card_pos (α := F)

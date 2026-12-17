@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.NQCoreP134Group
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSU
 public import CFSG.RankThree.PartTwo.Sec13.KF135Core
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2ExcBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -67,7 +69,7 @@ theorem exists_sylow_map_eq {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
   have h2 : φ • Q = Q := (Subgroup.smul_def (⟨φ, hφ⟩ : P) Q).symm.trans h1
   have h3 := congrArg (fun Q' : Sylow p G => (Q' : Subgroup G)) h2
   simp only [Sylow.pointwise_smul_def] at h3
-  rw [← CFSG.RankThree.PartTwo.Sec13.KF135Proof.smul_subgroup_eq_map]
+  rw [← smul_subgroup_eq_map]
   exact h3
 
 theorem mem_of_conj_mem {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (Q : Sylow p G)
@@ -140,7 +142,7 @@ theorem false_of_fixed_commute {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p
     rintro _ (rfl | rfl)
     · exact haP
     · exact htP)
-  obtain ⟨hF₀c, hF₀p⟩ := CFSG.StandardType.OrdPNsU.closure_comm_pow
+  obtain ⟨hF₀c, hF₀p⟩ := closure_comm_pow
     (S := ({a, c} : Set (MulAut G))) (p := p)
     (by
       rintro x (rfl | rfl) y (rfl | rfl)

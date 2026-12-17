@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.HOm4UT
 public import CFSG.Quasithin.Background.SmithD37Out1
 public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
 
 public section
 
@@ -52,32 +54,6 @@ theorem conj_apply_zero_zero {G : GL (Fin 2) K} (hG : Om4.IsUT G)
   rw [hinv10, mul_zero, add_zero] at e00
   simp only [Matrix.mul_apply, Fin.sum_univ_two, hX, hinv10, mul_zero, add_zero]
   linear_combination X 0 0 * e00
-
-theorem exists_frob_pow [Finite K] [CharP K 2] (τ : K ≃+* K) :
-    ∃ i : ℕ, ∀ x : K, τ x = x ^ 2 ^ i := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [← Nat.card_eq_fintype_card] at hn
-  obtain ⟨σ, hσ, -, hzp, -, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two (PNat.pos n) hn
-  have hmem : τ ∈ Subgroup.zpowers σ := by rw [hzp]; exact Subgroup.mem_top τ
-  have hfin : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by
-    obtain ⟨-, -, -, -, hcard, -⟩ :=
-      CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-        Nat.prime_two (PNat.pos n) hn
-    rw [hcard]
-    exact (PNat.pos n).ne')
-  obtain ⟨i, hi⟩ := (mem_powers_iff_mem_zpowers (x := σ)).mpr hmem
-  have hi' : σ ^ i = τ := hi
-  have key : ∀ j : ℕ, ∀ x : K, (σ ^ j) x = x ^ 2 ^ j := by
-    intro j
-    induction j with
-    | zero => intro x; simp
-    | succ j ih =>
-      intro x
-      rw [pow_succ, RingAut.mul_apply, hσ, ih, ← pow_mul, pow_succ, mul_comm]
-  exact ⟨i, fun x => by rw [← hi', key]⟩
 
 theorem exists_pow_two_pow_of_uni [Finite K] [CharP K 2]
     {β : MulAut (SpecialLinearGroup (Fin 2) K)} (hβ : (uni K).map β.toMonoidHom = uni K)
@@ -172,7 +148,7 @@ theorem factBenderCartanFrob_holds :
     let e' : Y ≃* SpecialLinearGroup (Fin 2) K := e.trans (SmithD37.statedProjEquiv.trans
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm)
     have hS' := CFSG.Quasithin.A312.isSylowTwoOf_top_map e'.toMonoidHom e'.surjective hS
-    obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hS'
+    obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hS'
       (isSylowTwoOf_uni (by omega) hK)
     set f : Y ≃* SpecialLinearGroup (Fin 2) K := e'.trans (MulAut.conj g) with hf
     have hfS : S.map f.toMonoidHom = uni K := by

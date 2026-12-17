@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec21.Item222ProofBar
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofU4
 import CFSG.Sporadic.J3
 public import CFSG.RankThree.PartTwo.Sec21.Item21Statements
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Models.PGL
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -39,7 +42,7 @@ theorem nonempty_mulEquiv_projSU_five [Finite G]
     refine ⟨Nat.prime_two, by norm_num, ?_⟩
     change 3 ≤ 5 ∧ (5, 2 ^ 2) ≠ (3, 2)
     exact ⟨by norm_num, by simp⟩
-  have hdvd := card_center_dvd_table hGA hq.1 e' (KFacts.KS21Mult.lieModel_projSU hadm)
+  have hdvd := card_center_dvd_table hGA hq.1 e' (PGLModel.lieModel_projSU hadm)
   rw [table_PSU_five_four] at hdvd
   rcases (Nat.dvd_prime (by norm_num : Nat.Prime 5)).mp hdvd with h1 | h5
   · exact Subgroup.eq_bot_of_card_eq _ h1
@@ -52,7 +55,7 @@ theorem nonempty_mulEquiv_projSU_five [Finite G]
 theorem genericOrders_PSp_two {n : ℕ} (hn : 1 ≤ n) :
     Blueprint.Multiplier.genericOrders .PSp 2 2 n = (1, 1) := by
   change (Nat.gcd 2 (2 ^ n - 1), 1) = (1, 1)
-  have hodd : Odd (2 ^ n - 1) := KFacts.KS21Mult.odd_two_pow_sub_one hn
+  have hodd : Odd (2 ^ n - 1) := Timmesfeld.Orders.odd_two_pow_sub_one hn
   rw [Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr hodd)]
 
 theorem exceptionalOrders_PSp_two (n : ℕ) :
@@ -73,7 +76,7 @@ theorem nonempty_mulEquiv_projSp_two [Finite G]
     have h2 : 2 ^ n = 2 ^ 1 := by simpa using (Prod.mk.inj h).2
     have := Nat.pow_right_injective le_rfl h2
     omega
-  exact nonempty_mulEquiv_of_table hGA hq e (KFacts.KS21Mult.lieModel_projSp hadm)
+  exact nonempty_mulEquiv_of_table hGA hq e (PGLModel.lieModel_projSp hadm)
     (genericOrders_PSp_two (by omega)) (exceptionalOrders_PSp_two n)
 
 theorem exceptional_PSL_three_dvd (n : ℕ) :
@@ -107,7 +110,7 @@ theorem sl3_cases [Finite G]
     change 2 ≤ 3 ∧ (3, 2 ^ n) ≠ (2, 2) ∧ (3, 2 ^ n) ≠ (2, 3)
     exact ⟨by norm_num, by simp, by simp⟩
   have hdvd := card_center_dvd_table hGA hq.1 (quotientCenterEquivProjSL hq e)
-    (KFacts.KS21Mult.lieModel_projSL hadm)
+    (PGLModel.lieModel_projSL hadm)
   have hg : Blueprint.Multiplier.genericOrders .PSL 3 2 n = (Nat.gcd 3 (2 ^ n - 1), 1) := rfl
   rw [hg] at hdvd
   have hTZ : Nat.card T ∣ Nat.card (Subgroup.center L) :=

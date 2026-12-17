@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.M24G.C311
 public import CFSG.Certificates.Kernel.M24G.DualSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -63,7 +66,7 @@ theorem mem_of_lookup {β : Type} :
 
 theorem getElem!_toArray_of_lt {α : Type} [Inhabited α] {L : List α} {i : Nat}
     (h : i < L.length) : L.toArray[i]! = L[i] := by
-  rw [toArray_getElem!_eq_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h,
+  rw [toArray_get!, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h,
     Option.getD_some]
 
 set_option exponentiation.threshold 2000 in
@@ -99,7 +102,7 @@ theorem stmt311Check_of {TL : List (Nat × Nat × Nat)} {TS : List (List Nat)} {
     have hx := List.all_eq_true.1 hA _ hmem
     refine Eq.trans ?_ hx
     unfold c311A Native.coplanar
-    refine all_congr_mem fun D hD' => any_congr_mem fun d hd => ?_
+    refine all_congr_mem fun D hD' => KTabPack.any_congr_mem fun d hd => ?_
     simp only [getElem!_toArray_of_lt h1, getElem!_toArray_of_lt h2, hru d (hsub D hD' d hd),
       htu d (hsub D hD' d hd)]
   · rw [range_all_iff]
@@ -126,10 +129,10 @@ theorem stmt311Check_of {TL : List (Nat × Nat × Nat)} {TS : List (List Nat)} {
       refine List.any_eq_true.2 ⟨d, hd, List.any_eq_true.2 ⟨k, ?_, ?_⟩⟩
       · unfold Native.sextTrios
         refine List.mem_filter.2 ⟨List.mem_range.2 hkd.1, ?_⟩
-        rw [toArray_getElem!_eq_getD]
+        rw [toArray_get!]
         exact List.contains_iff_mem.2 hkq'
       · unfold Native.coplanar
-        rw [toArray_getElem!_eq_getD, toArray_getElem!_eq_getD]
+        rw [toArray_get!, toArray_get!]
         exact hkd.2
 
 end CFSG.KC.M24G

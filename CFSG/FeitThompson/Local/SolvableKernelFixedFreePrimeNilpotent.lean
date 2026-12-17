@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 import CFSG.FeitThompson.Local.NilpotentElementaryChiefCentralization
 import CFSG.FeitThompson.Local.NormalNilpotentCentralizesChiefFactors
 import CFSG.FeitThompson.Local.FixedFreeComplementsInvariantSections
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -101,7 +102,7 @@ private theorem isNilpotent_aux (hp : p.Prime) :
       have hcard' : Nat.card (L.subgroupOf (L ⊔ R) : Subgroup ↥(L ⊔ R)) ≤ n := by
         have h1 : Nat.card (L.subgroupOf (L ⊔ R) : Subgroup ↥(L ⊔ R)) = Nat.card ↥L :=
           Nat.card_eq_of_bijective _ (Subgroup.subgroupOfEquivOfLe le_sup_left).bijective
-        have h2 : Nat.card ↥L < Nat.card ↥H := natCard_lt_natCard_of_lt hLH
+        have h2 : Nat.card ↥L < Nat.card ↥H := Subgroup.card_lt_of_lt hLH
         omega
       have hsol' : Group.IsSolvable ↥(L.subgroupOf (L ⊔ R) : Subgroup ↥(L ⊔ R)) :=
         Group.isSolvable_of_isSolvable_injective
@@ -120,7 +121,7 @@ private theorem isNilpotent_aux (hp : p.Prime) :
     have hNbot : H.map (mk' L) ≠ ⊥ := by
       rw [map_mk'_eq_quotientFactor]
       exact quotientFactor_ne_bot H L hLH
-    have hNsol : Group.IsSolvable ↥(H.map (mk' L)) := isSolvable_map (mk' L) H
+    have hNsol : Group.IsSolvable ↥(H.map (mk' L)) := LieType.SteinbergBR.isSolvable_map (mk' L) H
     obtain ⟨q, d, hq, hd, ⟨ee⟩⟩ :=
       exists_prime_nonempty_mulEquiv_of_isSolvable_of_forall_normal_lt_eq_bot hNbot
         fun K hK hKN => eq_bot_of_normal_lt_map_mk' hLH.le hmax' hK hKN

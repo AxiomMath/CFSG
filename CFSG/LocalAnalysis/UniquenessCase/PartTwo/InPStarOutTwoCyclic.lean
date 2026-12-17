@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.InPStarCriteria
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OuterInnerKernel
 public import CFSG.GroupTheory.HuppertProduct.Quotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,7 +30,7 @@ theorem inPStar_of_le_normalizer_of_outTwoCyclic {D : Data G} {V₀ X E : Subgro
   have hO2X : pCoreOf 2 X ≤ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X
   have hMC : D.M ≤ normalizer (C : Set G) := by
     rw [hCdef, centOverO2_eq_ker_map hMX]
-    exact CFSG.GroupTheory.FT63ChII.le_normalizer_map_subtype
+    exact burnsideA315y_le_normalizer_map
       (R := D.M) ((rhoL X).comp (Subgroup.inclusion hMX)).ker
   have hO2T : pCoreOf 2 X ≤ D.T := by
     have hMO2 : D.M ≤ normalizer (pCoreOf 2 X : Set G) :=
@@ -61,7 +62,7 @@ theorem inPStar_of_le_normalizer_of_outTwoCyclic {D : Data G} {V₀ X E : Subgro
       have heX : e ∈ X := hEX he
       have heM : e ∈ D.M := hXM heX
       have hcomm : x * e * x⁻¹ * e⁻¹ ∈ pCoreOf 2 X :=
-        (mem_centOverO2_iff.mp hxC).2 e heX
+        (Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hxC).2 e heX
       have hcomm' : e * x * e⁻¹ * x⁻¹ ∈ pCoreOf 2 X := by
         have hinv := (pCoreOf 2 X).inv_mem hcomm
         simpa [mul_assoc] using hinv
@@ -86,7 +87,7 @@ theorem inPStar_of_le_normalizer_of_outTwoCyclic {D : Data G} {V₀ X E : Subgro
   let φ : ↥D.T →* Outer (Bar2 X) :=
     (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 X))).comp
       ((rhoL X).comp (Subgroup.inclusion hTnorm))
-  have : Finite (MulAut (Bar2 X)) := Nobq.finite_mulAut_of_finite (Bar2 X)
+  have : Finite (MulAut (Bar2 X)) := finite_mulAut_of_finite (Bar2 X)
   have : Finite (Outer (Bar2 X)) :=
     Finite.of_surjective
       (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner (Bar2 X)))

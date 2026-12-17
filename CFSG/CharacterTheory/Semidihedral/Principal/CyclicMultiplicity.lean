@@ -275,12 +275,6 @@ theorem sum_range_even_reflect_columns (L : ℤ → ℤ) {K : ℕ} (hK : 1 ≤ K
   push_cast
   ring
 
-theorem odd_mod_of_odd_of_even {y M : ℕ} (hy : Odd y) (hM : Even M) : Odd (y % M) := by
-  have h1 := Nat.mod_add_div y M
-  have h2 : Even (M * (y / M)) := hM.mul_right _
-  rw [← h1] at hy
-  exact (Nat.odd_add.mp hy).mpr h2
-
 structure IsOddResidueTransversal {M : ℕ} (a : ZMod M) (I : Finset (ZMod M)) : Prop where
   one_mem : 1 ∈ I
   odd : ∀ j ∈ I, Odd j.val
@@ -367,7 +361,7 @@ theorem sum_range_odd_transversal_columns {M K : ℕ} [NeZero M] (hMK : M = 4 * 
   have hodd_mul : ∀ x : ZMod M, Odd x.val → Odd (a * x).val := by
     intro x hx
     rw [hval_mul]
-    exact odd_mod_of_odd_of_even (Nat.odd_mul.mpr ⟨⟨K - 1, by omega⟩, hx⟩) hMeven
+    exact Odd.mod_even (Nat.odd_mul.mpr ⟨⟨K - 1, by omega⟩, hx⟩) hMeven
   have hne : ∀ x : ZMod M, Odd x.val → x ≠ a * x := by
     intro x hx hxa
     have hv : x.val = (2 * K - 1) * x.val % M := by rw [← hval_mul, ← hxa]
@@ -825,5 +819,18 @@ theorem cyclic_multiplicity_central_involution_congruence {n : ℕ} (hn : 4 ≤ 
     exact (dvd_mul_right _ _).sub (hdvd.mul_right _)
 
 end Supplied
+
+end CFSG.Semidihedral.Principal
+
+end
+
+namespace CFSG.Semidihedral.Principal
+open scoped BigOperators Classical
+variable {G : Type*} [Group G] [Fintype G]
+
+omit [Fintype G] in
+public theorem cyclicLinearCharacter_zero (ρ : G) (M : ℕ) (x : Subgroup.zpowers ρ) :
+    cyclicLinearCharacter ρ M 0 x = 1 := by
+  simp [cyclicLinearCharacter]
 
 end CFSG.Semidihedral.Principal

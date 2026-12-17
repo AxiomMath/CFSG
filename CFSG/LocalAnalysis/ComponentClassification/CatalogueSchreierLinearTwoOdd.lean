@@ -13,17 +13,6 @@ open CFSG.GorensteinWalter OuterAutomorphisms
 
 universe u v
 
-theorem oddPrimePower_of_odd_card (K : Type u) [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) : IsOddPrimePower (Nat.card K) := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, _hpchar, f, hp, hcard⟩ := FiniteField.card' K
-  have hcard' : Nat.card K = p ^ (f : ℕ) := by
-    rwa [Nat.card_eq_fintype_card]
-  have hpodd : Odd p := by
-    apply (Nat.odd_pow_iff f.ne_zero).mp
-    rwa [← hcard']
-  exact ⟨p, f, hp, hpodd, f.pos, hcard'⟩
-
 theorem odd_semilinearAction_surjective
     (K : Type u) [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (hcard : 3 < Nat.card K) :

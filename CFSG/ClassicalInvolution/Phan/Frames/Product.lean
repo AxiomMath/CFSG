@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.Geometry.ChamberSystem
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -28,11 +29,6 @@ theorem mem_residue_induction {J : Set I} {c : C} (Q : C → Prop) (h0 : Q c)
 variable (X) in
 @[expose] def CommuteTypes (i j : I) : Prop :=
   ∀ x y z : C, X.adj i x y → X.adj j y z → ∃ y', X.adj j x y' ∧ X.adj i y' z
-
-theorem pair_encard_le_two (i j : I) : ({i, j} : Set I).encard ≤ 2 := by
-  have := Set.encard_insert_le ({j} : Set I) i
-  rw [Set.encard_singleton] at this
-  exact this.trans (by norm_num)
 
 theorem exists_push {J₁ : Set I} {j : I} (hcomm : ∀ i ∈ J₁, CommuteTypes X j i) :
     ∀ (α : List (I × C)) (c x : C), X.adj j c x → X.IsGallery x α →

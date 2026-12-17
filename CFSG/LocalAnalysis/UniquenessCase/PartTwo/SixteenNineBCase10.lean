@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenModOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section CyclicRank
 
 variable {T : Type} [CommGroup T] [Finite T]
-
-private theorem s16n9b_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private theorem s16n9b_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
 
 theorem s16n9b_zpowers_eq_of_ne_one {A : Subgroup (MulAut T)} {p : ℕ} (hp : p.Prime)
     (hA : Nat.card A = p) {z : MulAut T} (hz : z ∈ A) (hz1 : z ≠ 1) :
@@ -46,19 +37,6 @@ theorem s16n9b_exists_gen {A : Subgroup (MulAut T)} {p : ℕ} (hp : p.Prime)
     have h2 : x = 1 := Subtype.ext h1
     rw [h2, orderOf_one] at hx
     exact hp.one_lt.ne hx
-
-omit [Finite T] in
-theorem s16n9b_map_conj_of_mem {A : Subgroup (MulAut T)} {a : MulAut T} (ha : a ∈ A) :
-    A.map (MulAut.conj a).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using
-      A.mul_mem (A.mul_mem ha hy) (A.inv_mem ha)
-  · intro hx
-    refine ⟨a⁻¹ * x * a, A.mul_mem (A.mul_mem (A.inv_mem ha) hx) ha, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 theorem s16n9b_cyc_rank (hT : ∀ t : T, t ^ 2 = 1) {A : Subgroup (MulAut T)} {p : ℕ}
     (hp : p = 3 ∨ p = 7) (hA : Nat.card A = p) (hrk : rk ↥(commSub ⊤ A) = 2 * dParam p)
@@ -91,7 +69,7 @@ theorem s16n9b_cyc_rank (hT : ∀ t : T, t ^ 2 = 1) {A : Subgroup (MulAut T)} {p
       obtain ⟨w, hwW, hwφ⟩ := hfix
       have hU_map : (commSub (commSub ⊤ A) (Subgroup.zpowers φ)).map a.toMonoidHom =
           commSub (commSub ⊤ A) (Subgroup.zpowers φ) := by
-        have h1 := s15_Core_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers φ) a
+        have h1 := s15_Kbar_commSub_map_conj (commSub ⊤ A) (Subgroup.zpowers φ) a
         have h2 : (Subgroup.zpowers φ).map (MulAut.conj a).toMonoidHom =
             Subgroup.zpowers φ := by
           rw [MonoidHom.map_zpowers]
@@ -206,7 +184,7 @@ theorem s16n9b_case10_invFix (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup
     omega
   · omega
   · intro φ _ _ hφA
-    exact s16n9b_cyc_rank (s15_Infra_vtil_sq_eq_one V₀ V hV) hp hA hrk hφA
+    exact s16n9b_cyc_rank (s15_LP_vtil_sq_eq_one V₀ V hV) hp hA hrk hφA
 
 end Leaf
 

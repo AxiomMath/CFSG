@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Struct
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS2Fin2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -37,16 +38,6 @@ theorem exists_mul_of_comm_pi (P : PiData L) {V : Subgroup G}
     _ = u * (v⁻¹ * r) := by rw [this]
 
 omit [Finite G] in
-theorem S_le_normalizer_blockD : S ≤ normalizer (blockD S L : Set G) := by
-  intro s hs
-  rw [← Lin2.conjR_eq_self_iff]
-  show conjSubgroup (S ⊓ centralizer ((conjJoin S L : Subgroup G) : Set G)) s = _
-  rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer,
-    C5.conjSubgroup_eq_self (C56.S_le_normalizer_conjJoin L hs),
-    C5.conjSubgroup_eq_self (Subgroup.le_normalizer hs)]
-  rfl
-
-omit [Finite G] in
 theorem blockD_comm_L {c a : G} (hc : c ∈ blockD S L) (ha : a ∈ L) : a * c = c * a :=
   Subgroup.mem_centralizer_iff.1 hc.2 a (C56.le_conjJoin L S.one_mem ha)
 
@@ -65,7 +56,7 @@ theorem blockD_comm_L₂ {c a : G} (hc : c ∈ blockD S L) (ha : a ∈ conjR L t
 
 theorem H_le_normalizer_blockD : H ≤ normalizer (blockD S L : Set G) := by
   rw [D.hcs.eq_join]
-  refine sup_le (fun k hk => ?_) S_le_normalizer_blockD
+  refine sup_le (fun k hk => ?_) AppD.GCfg.S_le_N_D
   exact Subgroup.centralizer_le_normalizer _
     (Subgroup.mem_centralizer_iff.2 fun c hc => (Subgroup.mem_centralizer_iff.1 hc.2 k hk).symm)
 
@@ -129,7 +120,7 @@ theorem P_decomp {q : G} (hq : q ∈ pCoreOf 2 H) :
     exact hD.Q_le_S hP
   have hc : u₂ * (u₁ * q) ∈ blockD S L := by
     refine ⟨hcS, ?_⟩
-    rw [hD.hjoin, centralizer_sup_inf]
+    rw [hD.hjoin, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_iff.2 fun γ hγ => hcL γ hγ,
       Subgroup.mem_centralizer_iff.2 fun γ hγ => ?_⟩
     have := hcent₂ γ hγ
@@ -149,7 +140,7 @@ theorem blockD_comm_V₁ {c v : G} (hc : c ∈ blockD S L) (hv : v ∈ conjR (bl
     (conjR (blockU L) x).mul_mem h1 ((conjR (blockU L) x).inv_mem hv)
   have h3 : c * v * c⁻¹ * v⁻¹ ∈ blockD S L := by
     have hv' : v * c⁻¹ * v⁻¹ ∈ blockD S L :=
-      (Subgroup.mem_normalizer_iff.1 (S_le_normalizer_blockD hvB.1) c⁻¹).1
+      (Subgroup.mem_normalizer_iff.1 (AppD.GCfg.S_le_N_D hvB.1) c⁻¹).1
         ((blockD S L).inv_mem hc)
     have e : c * v * c⁻¹ * v⁻¹ = c * (v * c⁻¹ * v⁻¹) := by group
     rw [e]
@@ -180,7 +171,7 @@ theorem blockD_comm_V₂ {c v : G} (hc : c ∈ blockD S L) (hv : v ∈ conjR (bl
     (conjR (blockU2 L t) x).mul_mem h1 ((conjR (blockU2 L t) x).inv_mem hv)
   have h3 : c * v * c⁻¹ * v⁻¹ ∈ blockD S L := by
     have hv' : v * c⁻¹ * v⁻¹ ∈ blockD S L :=
-      (Subgroup.mem_normalizer_iff.1 (S_le_normalizer_blockD hvB.1) c⁻¹).1
+      (Subgroup.mem_normalizer_iff.1 (AppD.GCfg.S_le_N_D hvB.1) c⁻¹).1
         ((blockD S L).inv_mem hc)
     have e : c * v * c⁻¹ * v⁻¹ = c * (v * c⁻¹ * v⁻¹) := by group
     rw [e]

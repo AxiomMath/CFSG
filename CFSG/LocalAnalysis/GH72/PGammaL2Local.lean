@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.GH72.MaxInvariant
 public import CFSG.LocalAnalysis.GH72.OuterCyclic
 public import CFSG.GroupTheory.ABGDGroups.LinearFieldCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -138,7 +143,7 @@ theorem le_and_card_dvd_three_of_aSeven {J V : Subgroup X} (e : J ≃* A₇) (hV
     exact hj
   refine ⟨hUJ', ?_⟩
   obtain ⟨v, hv, hv1, -⟩ := exists_mem_kleinFour_ne hV (one_mem V)
-  have hv2 : orderOf v = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV hv) hv1
+  have hv2 : orderOf v = 2 := orderOf_eq_prime (kleinFour_sq hV hv) hv1
   obtain ⟨Uv, -, hUvc, hodd⟩ := exists_card_eq_three_forall_odd_mem_of_aSeven e (hVJ hv) hv2
   have hle : U ≤ Uv := fun u hu => hodd u
     ⟨hUJ' hu, mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hUV hu)) v hv).symm⟩
@@ -309,7 +314,7 @@ theorem exists_isLinearDecomposition_sup
   have hT : IsKleinFour (V.subgroupOf (J ⊔ U)) :=
     ⟨by rw [Nat.card_congr (subgroupOfEquivOfLe hVH).toEquiv]; exact hV.card_four,
       by rw [Monoid.exponent_eq_of_mulEquiv (subgroupOfEquivOfLe hVH)]; exact hV.exponent_two⟩
-  obtain ⟨S, hTS⟩ := (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hT).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (isPGroup_two hT).exists_le_sylow
   obtain ⟨ι, E, hd, hcore⟩ := exists_isLinearDecomposition_of_normal_psl2 hF hq3 e' hC hodd S
   refine ⟨ι, E, S, hd, hcore, hTS, ?_⟩
   have hCT := (hd.centralizer_kleinFour hT hTS).1
@@ -323,7 +328,7 @@ theorem exists_isLinearDecomposition_sup
     rwa [Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv]
   have hUE : U.subgroupOf (J ⊔ U) ≤ E := fun u hu => by
     have hu' := hCT ▸ hUC hu
-    exact mem_of_odd_orderOf_of_mem_sup (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hT)
+    exact mem_of_odd_orderOf_of_mem_sup (isPGroup_two hT)
       hd.odd_card hTE hu' (hUodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hu))
   have hcardE : Nat.card E = Nat.card (U.subgroupOf (J ⊔ U)) := by
     rw [← hd.index_eq_card, hindex]
@@ -346,9 +351,6 @@ theorem isCyclic_of_odd_of_le_centralizer_kleinFour
     rw [← hUE] at hEc
     exact (subgroupOfEquivOfLe (le_sup_right : U ≤ J ⊔ U)).isCyclic.mp hEc
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun α : MulAut G => (α : G ≃ G)) MulEquiv.toEquiv_injective
-
 theorem exists_le_centralizer_of_odd_of_le_normalizer_of_psl2
     {J V P : Subgroup X} {r k : ℕ}
     [Fact r.Prime] (hr : r ≠ 2) (hq : 5 ≤ r ^ k) (e : J ≃* PSL(2, GaloisField r k))
@@ -366,7 +368,7 @@ theorem exists_le_centralizer_of_odd_of_le_normalizer_of_psl2
   set Y := normalizer (J : Set X) with hYdef
   have hJ'n : (J.subgroupOf Y).Normal := Subgroup.normal_in_normalizer
   set J' := J.subgroupOf Y with hJ'def
-  have : Finite (MulAut J') := finite_mulAut J'
+  have : Finite (MulAut J') := finite_mulAut_of_finite J'
   set φ : Y →* MulAut J' := MulAut.conjNormal with hφdef
   have hZ' : center J' = ⊥ :=
     center_eq_bot_of_isL2OrA7 (isL2OrA7_of_mulEquiv (subgroupOfEquivOfLe le_normalizer) hJ5)
@@ -418,7 +420,7 @@ theorem exists_le_centralizer_of_odd_of_le_normalizer_of_psl2
     intro α hα
     have h1 : ∀ j : J', (α : MulAut J') j = j := by
       intro j
-      have hmem : (⟨MulAut.conj j, mem_sup_left ⟨j, rfl⟩⟩ : Hs) ∈ Inn.subgroupOf Hs := ⟨j, rfl⟩
+      have hmem : (⟨MulAut.conj j, Subgroup.mem_sup_left ⟨j, rfl⟩⟩ : Hs) ∈ Inn.subgroupOf Hs := ⟨j, rfl⟩
       have h2 := congrArg Subtype.val (mem_centralizer_iff.mp hα _ hmem)
       change MulAut.conj j * (α : MulAut J') = (α : MulAut J') * MulAut.conj j at h2
       have h3 : MulAut.conj ((α : MulAut J') j) = MulAut.conj j := by
@@ -486,7 +488,7 @@ theorem exists_le_centralizer_of_odd_of_le_normalizer_of_psl2
     have h3 :=
       Nat.eq_one_of_dvd_coprimes ((Nat.coprime_two_right.mpr hY₀odd).pow_right 2).symm h2 h1
     exact (mem_bot).2 (orderOf_eq_one_iff.mp h3)
-  obtain ⟨S, hTS⟩ := (CFSG.ABGDGroups.isPGroup_two_of_isKleinFour hT).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (isPGroup_two hT).exists_le_sylow
   obtain ⟨ι, E, hd, -⟩ := exists_isLinearDecomposition_of_normal_psl2 hF hq3 e' hC hodd S
   obtain ⟨t, htT, ht1, hYt⟩ := hd.exists_le_centralizer_of_kleinFour hT hTY hYT
   obtain ⟨v, hv, hvt⟩ := htT

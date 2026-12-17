@@ -188,7 +188,7 @@ theorem isOddLieComponent_map {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
     Subgroup.equivMapOfInjective L e.toMonoidHom e.injective
   have hc : (Subgroup.center ↥L).map eL.toMonoidHom = Subgroup.center ↥(L.map e.toMonoidHom) :=
     Subgroup.map_center_eq eL
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr _ _ eL hc) hmodel
+  exact Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ eL hc) hmodel
 
 noncomputable def lieDecompositionMap {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
     {Ψ : Set (Subgroup X)} {Y : Subgroup X} (D : LieDecomposition Ψ Y) :

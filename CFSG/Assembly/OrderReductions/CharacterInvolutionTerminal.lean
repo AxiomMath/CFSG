@@ -2,31 +2,11 @@ module
 
 public import CFSG.Assembly.OrderReductions.InvolutionGraph
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
 namespace CFSG.OrderReductions.CharacterInvolutionTerminal
-
-theorem three_term_quadratic_ratio {field : Type*} [Field field]
-    (first_degree second_degree third_degree first_value second_value third_value : field)
-    (first_ne_zero : first_degree ≠ 0) (second_ne_zero : second_degree ≠ 0)
-    (third_ne_zero : third_degree ≠ 0)
-    (degree_relation : third_degree = -first_degree - second_degree)
-    (value_relation : third_value = first_value + second_value)
-    (quadratic : first_value ^ 2 / first_degree + second_value ^ 2 / second_degree +
-      third_value ^ 2 / third_degree = 0) :
-    first_value / first_degree = second_value / second_degree := by
-  have cleared : first_value ^ 2 * second_degree * third_degree +
-      second_value ^ 2 * first_degree * third_degree +
-      third_value ^ 2 * first_degree * second_degree = 0 := by
-    field_simp [first_ne_zero, second_ne_zero, third_ne_zero] at quadratic
-    linear_combination quadratic
-  have square_zero : (first_value * second_degree - second_value * first_degree) ^ 2 = 0 := by
-    rw [degree_relation, value_relation] at cleared
-    linear_combination -cleared
-  have cross_equal : first_value * second_degree = second_value * first_degree :=
-    sub_eq_zero.mp (sq_eq_zero_iff.mp square_zero)
-  exact (div_eq_div_iff first_ne_zero second_ne_zero).mpr cross_equal
 
 theorem norm_three_value_eq_degree {field : Type*} [Field field]
     (degree other_degree value other_value : field)

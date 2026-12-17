@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOne
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarUniqueBasic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

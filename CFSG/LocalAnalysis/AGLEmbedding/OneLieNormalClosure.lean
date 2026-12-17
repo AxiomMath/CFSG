@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieConfig
 import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_of_le_normalizer_of_isSimpleGroup {Y : Type*} [Group Y] {K S : Subgroup Y}
-    [IsSimpleGroup K] (hSK : S ≤ K) (hKS : K ≤ Subgroup.normalizer (S : Set Y))
-    (hS : S ≠ ⊥) : S = K := by
-  have hN : (S.subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSK).mpr hKS
-  rcases hN.eq_bot_or_eq_top with h | h
-  · exact absurd ((Subgroup.subgroupOf_eq_bot.mp h).eq_bot_of_le hSK) hS
-  · exact le_antisymm hSK (Subgroup.subgroupOf_eq_top.mp h)
 
 theorem map_mk_ne_bot_of_isPGroup {p : ℕ} (hp : p.Prime) {H Y : Subgroup G} (hYH : Y ≤ H)
     (hYp : IsPGroup p Y) (hY : Y ≠ ⊥) :

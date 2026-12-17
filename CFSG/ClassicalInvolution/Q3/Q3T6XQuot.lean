@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U4Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -183,7 +184,7 @@ theorem conjSub_eq_iff_imgz (z : F) {K : Subgroup F} (hK : K ≤ Cz z)
 
 theorem isSubnormal_imgz (z : F) {A B : Subgroup F} (h : IsSubnormal A B) :
     IsSubnormal (imgz z A) (imgz z B) :=
-  CFSG.ComponentClassification.Components.chain_map (piz z) (isSubnormal_subgroupOf h (Cz z))
+  LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (piz z) (ComponentClassification.LBalance.subnormal_subgroupOf h (Cz z))
 
 theorem centralizer_piz (z : F) {u : F} (hu : u ∈ Cz z) (hu2 : orderOf u = 2) :
     Subgroup.centralizer ({piz z ⟨u, hu⟩} : Set (Qz z)) = imgz z (Cz z ⊓ Cz u) := by
@@ -250,29 +251,6 @@ section OddFixedVars
 
 variable {F : Type} [Group F] [Finite F]
 
-theorem exists_fixed_of_involutive_of_odd {α : Type*} [Finite α] (hodd : Odd (Nat.card α))
-    {f : α → α} (hf : Function.Involutive f) : ∃ a, f a = a := by
-  classical
-  have := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let g : Function.End α := f
-  have hsq : g ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    funext a
-    exact hf a
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (α := α) (f := g) (p := 2) (n := 1) hsq
-  by_contra hne
-  push Not at hne
-  have hempty : IsEmpty (Function.fixedPoints g) := ⟨fun ⟨a, ha⟩ => hne a ha⟩
-  have h0 : Fintype.card (Function.fixedPoints g) = 0 := Fintype.card_eq_zero_iff.mpr hempty
-  rw [h0, Fintype.card_eq_nat_card] at hmod
-  have h2 : Nat.card α % 2 = 0 := by
-    have := hmod
-    unfold Nat.ModEq at this
-    simpa using this
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
 variable {F : Type} [Group F] [Finite F]
 
 theorem exists_fixed_mul_of_odd {δ : F} (hδ2 : δ * δ = 1) {P : Subgroup F}
@@ -295,7 +273,7 @@ theorem exists_fixed_mul_of_odd {δ : F} (hδ2 : δ * δ = 1) {P : Subgroup F}
     calc c * (δ * (c * (δ * (p : F) * δ⁻¹)) * δ⁻¹)
         = (c * (δ * c * δ⁻¹)) * ((δ * δ) * (p : F) * (δ * δ)⁻¹) := by group
       _ = p := by rw [e, hδ2]; group
-  obtain ⟨p, hp⟩ := exists_fixed_of_involutive_of_odd hP hσ
+  obtain ⟨p, hp⟩ := exists_eq_of_involutive hP hσ
   refine ⟨p, p.2, ?_⟩
   have h1 : c * (δ * (p : F) * δ⁻¹) = p := congrArg Subtype.val hp
   rw [hc] at h1
@@ -309,3 +287,28 @@ theorem exists_fixed_mul_of_odd {δ : F} (hδ2 : δ * δ = 1) {P : Subgroup F}
 end OddFixedVars
 
 end CFSG.ClassicalInvolution.Q3.Q3T6X
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6Y
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Q3.Q3T6X
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {F : Type} [Group F] [Finite F]
+
+public theorem commutator_mem_oddCoreOf_Cz {z a b : F} (ha : a ∈ Cz z) (hb : b ∈ Cz z)
+    (h : piz z ⟨a, ha⟩ * piz z ⟨b, hb⟩ = piz z ⟨b, hb⟩ * piz z ⟨a, ha⟩) :
+    ⁅a, b⁆ ∈ oddCoreOf (Cz z) := by
+  have hc : ⁅a, b⁆ ∈ Cz z := by
+    rw [commutatorElement_def]
+    exact (Cz z).mul_mem ((Cz z).mul_mem ((Cz z).mul_mem ha hb) ((Cz z).inv_mem ha))
+      ((Cz z).inv_mem hb)
+  refine (mem_oddCoreOf_Cz_iff z).mpr ⟨hc, ?_⟩
+  have e : (⟨⁅a, b⁆, hc⟩ : ↥(Cz z)) = ⁅(⟨a, ha⟩ : ↥(Cz z)), ⟨b, hb⟩⁆ := rfl
+  rw [e, map_commutatorElement]
+  exact commutatorElement_eq_one_iff_mul_comm.mpr h
+
+end CFSG.ClassicalInvolution.Q3.Q3T6Y

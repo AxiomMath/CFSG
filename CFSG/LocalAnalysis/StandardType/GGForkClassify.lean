@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGForkCellsClassical
 public import CFSG.LocalAnalysis.StandardType.GGForkCellsD
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
 
 public section
 
@@ -9,26 +10,13 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem models_of_reindex {n : ℕ} {Λ : Type} {C₀ : Matrix (Fin n) (Fin n) ℤ}
-    (e : Fin n ≃ Λ) {C : Matrix Λ Λ ℤ}
-    (h : C = Matrix.reindex e e C₀ ∨ C = (Matrix.reindex e e C₀).transpose) :
-    (∀ i j, C (e i) (e j) = C₀ i j) ∨ (∀ i j, C (e i) (e j) = C₀ j i) := by
-  rcases h with h | h
-  · left
-    intro i j
-    simp only [h, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  · right
-    intro i j
-    simp only [h, Matrix.transpose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-      Equiv.symm_apply_apply]
-
 theorem ggIntCartan_models {Λ : Type} {M : CoxeterMatrix Λ} (hM : GGIsWeylMatrix M)
     {C : Matrix Λ Λ ℤ} (hC : GGIntCartan M C) :
     (∃ (n : ℕ) (e : Fin n ≃ Λ), 1 ≤ n ∧
       ((∀ i j, C (e i) (e j) = CartanMatrix.A n i j) ∨
         (2 ≤ n ∧ ((∀ i j, C (e i) (e j) = CartanMatrix.B n i j) ∨
           (∀ i j, C (e i) (e j) = CartanMatrix.C n i j))) ∨
-        (4 ≤ n ∧ ∀ i j, C (e i) (e j) = CartanMatrix.D n i j))) ∨
+        (4 ≤ n ∧ ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j))) ∨
     (∃ e : Fin 6 ≃ Λ, ∀ i j, C (e i) (e j) = CartanMatrix.E 6 i j) ∨
     (∃ e : Fin 7 ≃ Λ, ∀ i j, C (e i) (e j) = CartanMatrix.E 7 i j) ∨
     (∃ e : Fin 8 ≃ Λ, ∀ i j, C (e i) (e j) = CartanMatrix.E 8 i j) ∨
@@ -53,12 +41,12 @@ theorem ggIntCartan_models {Λ : Type} {M : CoxeterMatrix Λ} (hM : GGIsWeylMatr
     · exact Or.inl ⟨n, e, hn, Or.inr (Or.inl ⟨hn2, Or.inr fun i j =>
         (h i j).trans (congrFun (congrFun (CartanMatrix.B_transpose n) i) j)⟩)⟩
   · rw [hD] at hC
-    rcases models_of_reindex (C₀ := CartanMatrix.D n) e
+    rcases models_of_reindex (C₀ := (CartanMatrix.D n).submatrix Fin.rev Fin.rev) e
       (hC.eq_or_eq_transpose ((ggIntCartan_D n).reindex e)
         ((ggAtMostOneMultipleEdge_D n).reindex e)) with h | h
     · exact Or.inl ⟨n, e, hn, Or.inr (Or.inr ⟨hn4, h⟩)⟩
     · exact Or.inl ⟨n, e, hn, Or.inr (Or.inr ⟨hn4, fun i j =>
-        (h i j).trans (congrFun (congrFun (CartanMatrix.D_transpose n) i) j)⟩)⟩
+        (h i j).trans (((CartanMatrix.D_isSymm n).submatrix Fin.rev).apply i j)⟩)⟩
   · rw [hE6] at hC
     rcases models_of_reindex (C₀ := CartanMatrix.E 6) e
       (hC.eq_or_eq_transpose (ggIntCartan_E₆.reindex e)

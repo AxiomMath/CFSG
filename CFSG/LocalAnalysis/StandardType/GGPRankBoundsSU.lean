@@ -7,6 +7,8 @@ public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.Open.StatedAPI
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -74,16 +76,6 @@ section Normalizer
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_inf {T H : Subgroup G} {e : G}
-    (hT : e ∈ Subgroup.normalizer (T : Set G)) (hH : e ∈ Subgroup.normalizer (H : Set G)) :
-    e ∈ Subgroup.normalizer ((T ⊓ H : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := Subgroup.mem_normalizer_iff.mp hT x
-  have h2 := Subgroup.mem_normalizer_iff.mp hH x
-  simp only [Subgroup.mem_inf] at h1 h2 ⊢
-  exact and_congr h1 h2
-
 theorem not_twoLocalRankFour_of_psu5 [Finite G] (hI : GGUFiveTwoLocalInnerInput)
     (hO : GGUFiveTwoOuterCentInput) {H : Subgroup G}
     (hC : Subgroup.centralizer (H : Set G) = ⊥) (hmod : StatedClassicalModel H .PSU 5 2 1) :
@@ -118,7 +110,7 @@ theorem not_twoLocalRankFour_of_psu5 [Finite G] (hI : GGUFiveTwoLocalInnerInput)
       set me : Subgroup.normalizer (H : Set G) := ⟨e, hEM he⟩
       set c : Subgroup.normalizer (H : Set G) := mτ⁻¹ * (me * mτ * me⁻¹)
       have hcT : (c : G) ∈ T :=
-        mul_mem (inv_mem hτ) (conj_mem_of_mem_normalizer (hET he) hτ)
+        mul_mem (inv_mem hτ) (conj_mem_of_norm (hET he) hτ)
       have hme : normConj H me ∈ inner H := by
         refine ⟨⟨e, hEH he⟩, ?_⟩
         ext x
@@ -186,7 +178,7 @@ theorem not_twoLocalRankFour_of_psu5 [Finite G] (hI : GGUFiveTwoLocalInnerInput)
       exact (Subgroup.mem_bot).mpr (congrArg Subtype.val hx')
     have hT'2 : IsPGroup 2 ((T ⊓ H).subgroupOf H) := hT2.to_inf_left.comap_subtype
     have hETH : E ≤ Subgroup.normalizer ((T ⊓ H : Subgroup G) : Set G) := fun e he =>
-      mem_normalizer_inf (hET he) (Subgroup.le_normalizer (hEH he))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hET he) (Subgroup.le_normalizer (hEH he))
     exact hI H hmod _ _ hE' (hcardE ▸ h81) hT'1 hT'2 (comap_le_normalizer_comap H.subtype hETH)
 
 end Normalizer

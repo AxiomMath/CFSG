@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQCoreP134Normal
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -48,20 +49,6 @@ theorem le_ker_of_isCyclic_map {M : Type*} [Group M] {p : ℕ} [hp : Fact p.Prim
       nlinarith
     omega
   · exact h
-
-omit [Finite Γ] in
-theorem mem_ker_conjNormal {K : Subgroup Γ} [K.Normal] {x : Γ} :
-    x ∈ (MulAut.conjNormal : Γ →* MulAut ↥K).ker ↔ x ∈ Subgroup.centralizer (K : Set Γ) := by
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h k hk
-    have h1 := congrArg (fun α : MulAut ↥K => ((α ⟨k, hk⟩ : ↥K) : Γ)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc k * x = (x * k * x⁻¹) * x := by rw [h1]
-      _ = x * k := by group
-  · intro h
-    refine MulEquiv.ext fun k => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply, ← h k k.2, mul_inv_cancel_right]
 
 theorem le_centralizer_of_isCyclic {p : ℕ} [Fact p.Prime] {P N K : Subgroup Γ} [K.Normal]
     (hPp : IsPGroup p P) (hexp : ∀ x ∈ P, x ^ p = 1) (hc2 : p ^ 2 ≤ Nat.card P)

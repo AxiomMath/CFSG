@@ -35,7 +35,7 @@ theorem exists_strictMin_offender_of_gn_component {X : Type} [Group X] [Finite X
   have hb : IsBestOffenderOn (gnRep hV) A ⊤ := (isBestOffender_iff_on _ A hfaith).mp ⟨hA2, hAb⟩
   have hKnt : ¬ L ≤ cenOn (gnRep hV) L ⊤ := by
     intro hle
-    apply ne_bot_of_isComponentOf hL
+    apply AGLEmbedding.ne_bot_of_component hL
     rw [eq_bot_iff]
     intro l hl
     rw [Subgroup.mem_bot]

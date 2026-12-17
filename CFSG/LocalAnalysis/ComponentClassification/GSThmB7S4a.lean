@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Inst
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,32 +14,6 @@ open scoped commutatorElement
 namespace Seven
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem exists_mem_center_of_normal {S N : Subgroup X} (hS : IsPGroup 2 S) (hNS : N ≤ S)
-    (hN : ∀ s ∈ S, ∀ n ∈ N, s * n * s⁻¹ ∈ N) (hN1 : N ≠ ⊥) :
-    ∃ w ∈ N, w ≠ 1 ∧ ∀ t ∈ S, t * w = w * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥S := hS.isNilpotent
-  have hn : (N.subgroupOf S).Normal := by
-    constructor
-    intro n hn g
-    rw [mem_subgroupOf] at hn ⊢
-    simpa using hN g g.2 n hn
-  have hne : N.subgroupOf S ≠ ⊥ := by
-    intro hbot
-    apply hN1
-    rw [eq_bot_iff]
-    intro w hw
-    have : (⟨w, hNS hw⟩ : ↥S) ∈ N.subgroupOf S := mem_subgroupOf.mpr hw
-    rw [hbot, mem_bot] at this
-    exact mem_bot.mpr (congrArg Subtype.val this)
-  obtain ⟨w, hw1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  obtain ⟨hwN, hwZ⟩ := mem_inf.mp w.2
-  refine ⟨((w : ↥S) : X), mem_subgroupOf.mp hwN, fun h1 => hw1 (Subtype.ext (Subtype.ext h1)),
-    fun t ht => ?_⟩
-  have := mem_center_iff.mp hwZ ⟨t, ht⟩
-  exact congrArg Subtype.val this
 
 namespace Setting
 
@@ -55,7 +31,7 @@ theorem exists_c (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer) (hC
   rcases s.h61 with h1 | ⟨b, hb2, -, -, hbB0, -, hcomm, -⟩
   · change ⁅β, s.y⁆ ∈ ⁅s.h.B, zpowers s.y⁆ at hcm
     rw [h1] at hcm
-    rcases eq_one_or_of_mem_zpowers s.h.orderOf_a hcm with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two s.h.orderOf_a hcm with h | h
     · exact absurd h hc1
     · refine ⟨1, hone, mul_one 1, ?_⟩
       rw [mul_one, ← h]
@@ -88,7 +64,7 @@ theorem center_cases (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
     have hv : v ∈ s.h.P ⊓ centralizer (s.h.S : Set X) :=
       mem_inf.mpr ⟨hvP, mem_centralizer_iff.mpr hvZ⟩
     rw [s.hC] at hv
-    exact eq_one_or_of_mem_zpowers s.h.orderOf_a hv
+    exact eq_one_or_eq_of_mem_zpowers_two s.h.orderOf_a hv
   rcases hσ w hwS (fun t ht => (hwZ t (s.h.D_le_S ht)).symm) (hwZ σ hσS).symm with h | h
   · rcases hPZ w h hwZ with h1 | h1
     · exact Or.inl h1
@@ -105,7 +81,7 @@ theorem center_cases (hConj : CFSp4Conj) (hComp : CFSp4Comp) (hOut : CFSp4Outer)
 
 theorem conj_mem_conjugate_P {g : X} (hg : g ∈ normalizer (s.h.S : Set X)) {t w : X}
     (ht : t ∈ s.h.S) (hw : w ∈ conjugate s.h.P g) : t * w * t⁻¹ ∈ conjugate s.h.P g := by
-  rw [mem_conjugate_iff] at hw ⊢
+  rw [SolAltLit.mem_conjugate_iff_conj] at hw ⊢
   have htg : g * t * g⁻¹ ∈ s.h.S := (mem_normalizer_iff.mp hg t).mp ht
   have := s.h.conj_mem_P htg hw
   rwa [show g * t * g⁻¹ * (g * w * g⁻¹) * (g * t * g⁻¹)⁻¹ = g * (t * w * t⁻¹) * g⁻¹ by group]
@@ -114,7 +90,7 @@ theorem conj_mem_conjugate_P {g : X} (hg : g ∈ normalizer (s.h.S : Set X)) {t 
 theorem conjugate_P_le_S {g : X} (hg : g ∈ normalizer (s.h.S : Set X)) :
     conjugate s.h.P g ≤ s.h.S := by
   intro w hw
-  rw [mem_conjugate_iff] at hw
+  rw [SolAltLit.mem_conjugate_iff_conj] at hw
   have := (mem_normalizer_iff.mp (inv_mem hg) _).mp ((mem_inf.mp hw).1)
   rwa [show g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w by group] at this
 
@@ -131,9 +107,9 @@ theorem P_inf_conjugate_eq_bot {g : X} (hg : g ∈ normalizer (s.h.S : Set X))
     have hv : v ∈ s.h.P ⊓ centralizer (s.h.S : Set X) :=
       mem_inf.mpr ⟨hvP, mem_centralizer_iff.mpr hvZ⟩
     rw [s.hC] at hv
-    exact (eq_one_or_of_mem_zpowers s.h.orderOf_a hv).resolve_left hv1
+    exact (eq_one_or_eq_of_mem_zpowers_two s.h.orderOf_a hv).resolve_left hv1
   have hwa := hPZ w hwP hwZ hw1
-  rw [mem_conjugate_iff] at hwg
+  rw [SolAltLit.mem_conjugate_iff_conj] at hwg
   have hpZ : ∀ t ∈ s.h.S, t * (g * w * g⁻¹) = g * w * g⁻¹ * t := by
     intro t ht
     have htg : g⁻¹ * t * g ∈ s.h.S := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Frame
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,12 +32,12 @@ theorem exists_conj_le_normalizer {T V : Subgroup G} (hT2 : IsPGroup 2 T) (hV2 :
     exact this
   have hlt : H < Subgroup.normalizer (H : Set ↥R) :=
     Group.normalizerCondition_of_isNilpotent H hHtop
-  obtain ⟨n, hnN, hnH⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hlt).2
+  obtain ⟨n, hnN, hnH⟩ := (lt_iff_le_and_exists_mem_notMem.1 hlt).2
   have hnN' : ∀ h : ↥R, h ∈ H ↔ n * h * n⁻¹ ∈ H := Subgroup.mem_normalizer_iff.1 hnN
   have hnG : (n : G) ∈ T ⊔ V := by
     rw [sup_comm]
     exact n.2
-  obtain ⟨t, ht, v, hv, htv⟩ := exists_mul_of_mem_sup hTV hnG
+  obtain ⟨t, ht, v, hv, htv⟩ := mem_sup_prod hTV hnG
   refine ⟨v, hv, ?_, ?_⟩
   · intro s hs
     rw [mem_rightConjugate_iff] at hs

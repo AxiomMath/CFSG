@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterPositiveLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,14 +37,14 @@ theorem mod_four_ne_one (hI : PositiveInputs G t s₀ d J p f)
   have hXR : X ≤ Subgroup.normalizer (R : Set G) := (sup_le_sup_right hOY B).trans hRinv
   have hXgN : X.map (MulAut.conj g).toMonoidHom ≤ Fq := by
     rintro _ ⟨x, hx, rfl⟩
-    have hmem := conj_mem_normalizer_map g (hXR hx)
+    have hmem := mag568_conj_mem_normalizer_map g (hXR hx)
     rw [hRQ] at hmem
     exact hmem
   have hXgodd : Odd (Nat.card (X.map (MulAut.conj g).toMonoidHom)) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hXcard]
     exact hbodd.pow
   have hXgO : X.map (MulAut.conj g).toMonoidHom ≤ OF := fun x hx =>
-    hFodd x (hXgN hx) (odd_orderOf_of_mem hXgodd hx)
+    hFodd x (hXgN hx) (ABGTheoremB.odd_orderOf_of_mem hXgodd hx)
   have hdvd : Nat.card B ^ 2 ∣ Nat.card OF := by
     have h1 := Subgroup.card_dvd_of_le hXgO
     rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective, hXcard] at h1

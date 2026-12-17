@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.KL3SL3
 public import CFSG.GH74.Generic.S1.KL5Lift
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -16,7 +18,7 @@ theorem kl3_exists_lift (hGA : CFSG.ComponentClassification.TBLit.GriessMultipli
     (Pb : Subgroup S) (e : ↥Pb ≃* SL(3, F)) :
     ∃ θ : SL(3, F) →* H, Function.Injective θ ∧ ∀ g, π (θ g) = ((e.symm g : ↥Pb) : S) := by
   classical
-  have hperfSL : Group.IsPerfect SL(3, F) := kl3_isPerfect_sl3
+  have hperfSL : Group.IsPerfect SL(3, F) := ComponentClassification.GSThmB.Cent516.perfect_SL3
   have hperfPb : Group.IsPerfect ↥Pb :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hPbc : ⁅Pb, Pb⁆ = Pb := Subgroup.isPerfect_iff.1 hperfPb
@@ -40,11 +42,11 @@ theorem kl3_exists_lift (hGA : CFSG.ComponentClassification.TBLit.GriessMultipli
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (Subgroup.mem_center_iff.1 h2 (g : H))
-  have hZ : center SL(3, F) = ⊥ := kl3_center_sl3 hF
+  have hZ : center SL(3, F) = ⊥ := center_sl3_eq_bot hF
   have hsimple : IsSimpleGroup SL(3, F) := kl3_isSimple_sl3 hF
   have hnonab : ∃ a b : SL(3, F), a * b ≠ b * a := kl3_nonabelian_sl3 hF
   have hAtq : CFSG.IsQuasisimple ↥At :=
-    CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_of_perfect_cover hAtperf σ hσs hsimple hnonab hσker
+    LocalAnalysis.GLTheoremA.YS04Lift.isQuasisimple_of_perfect_cover hAtperf σ hσs hsimple hnonab hσker
   have hcen : center ↥At = σ.ker := by
     refine le_antisymm ?_ hσker
     intro x hx
@@ -63,7 +65,7 @@ theorem kl3_exists_lift (hGA : CFSG.ComponentClassification.TBLit.GriessMultipli
     refine ⟨⟨Nat.prime_three, le_rfl, by norm_num, by norm_num, by norm_num⟩, F, inferInstance,
       inferInstance, by simpa using hF, ⟨?_⟩⟩
     exact eC.trans (ePSL.symm.trans (projectiveSpecialLinearGroupEquivStatedProj 3 F))
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hAtq hmodel
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hAtq hmodel
   have hexc : exceptionalOrders .PSL 3 3 1 = (1, 1) := by
     unfold exceptionalOrders
     split <;> simp_all

@@ -73,28 +73,6 @@ theorem exists_twoPart {G : Type*} [Group G] [Finite G] (w : G) :
         zpow_natCast, pow_orderOf_eq_one, one_zpow]
     exact Odd.of_dvd_nat hb (orderOf_dvd_of_pow_eq_one hv)
 
-theorem exists_conj_mem_sylow_of_pow {G : Type} [Group G] [Finite G] (S : Sylow 2 G) {y : G}
-    {j : ℕ} (hy : y ^ (2 ^ j) = 1) : ∃ g : G, g * y * g⁻¹ ∈ (S : Subgroup G) := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 ↥(zpowers y) := by
-    have h2 : orderOf y ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one hy
-    obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-    exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-  obtain ⟨Q, hQ⟩ := hp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q S
-  refine ⟨g, ?_⟩
-  have hyQ : y ∈ (Q : Subgroup G) := hQ (Subgroup.mem_zpowers y)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  exact ⟨y, hyQ, by simp [MulAut.conj_apply]⟩
-
-theorem involution_support_even {m : ℕ} {σ : Perm (Fin m)} (h : σ * σ = 1) :
-    ∃ k : ℕ, σ.support.card = 2 * k := by
-  have hpow : σ ^ 2 = 1 := by rw [pow_two, h]
-  have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
-  have hsum := Equiv.Perm.sum_cycleType σ
-  rw [hrep, Multiset.sum_replicate, smul_eq_mul] at hsum
-  exact ⟨σ.cycleType.card, by rw [← hsum]; ring⟩
-
 theorem factorization_two_eq_one_of_hall {G : Type*} [Group G] [Finite G] {z : G}
     (hz : orderOf z = 2) (hall : ∀ g : G, (∃ j : ℕ, g ^ (2 ^ j) = 1) → g ∈ zpowers z) :
     (Nat.card G).factorization 2 = 1 := by

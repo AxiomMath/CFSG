@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710CentA
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710Fit
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710Tools
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -61,15 +64,15 @@ theorem y_le_normalizer_eOf (hs : IsPGroup 2 ↥(sOf B T I) ∧ ¬ 2 ∣ (sOf B 
       (sOf_le_pOf B T I) hs.1 hs.2 hy
   refine Subgroup.mul_mem _ (Subgroup.le_normalizer (pOf_le_eOf B T I hq)) ?_
   have hD : w ∈ Subgroup.normalizer (dOf B T I : Set G) :=
-    Sec7.inf_normalizer_le_normalizer_inf _ _
-      ⟨Subgroup.le_normalizer hwY, normalizer_le_normalizer_centralizer _ hwS⟩
+    normalizer_inf_le_inf _ _
+      ⟨Subgroup.le_normalizer hwY, normalizer_le_normalizer_CE _ hwS⟩
   exact Subgroup.inf_normalizer_le_normalizer_sup (dOf B T I) (pOf B T I)
     ⟨hD, y_le_normalizer_pOf B T I hwY⟩
 
 theorem y_le_normalizer_O (h : Setup710 B T I) :
     yOf B T I ≤ Subgroup.normalizer (GLAPPrimeCoreOf 3 I : Set G) := by
   rw [← inf_pOf_eq h]
-  exact fun y hy => Sec7.inf_normalizer_le_normalizer_inf _ _
+  exact fun y hy => normalizer_inf_le_inf _ _
     ⟨y_le_normalizer_I h hy, y_le_normalizer_pOf B T I hy⟩
 
 theorem inf_centralizer_le_O (h : Setup710 B T I)
@@ -125,7 +128,7 @@ theorem eOf_inf_I (h : Setup710 B T I)
   have hOI : GLAPPrimeCoreOf 3 I ≤ I := Sec7.glaPPrimeCoreOf_le_self' 3 I
   rcases eq_or_eq_of_normal_of_isLThreeFour h.lthree
       (N := eOf B T I ⊓ I) (le_inf (hOP.trans (pOf_le_eOf B T I)) hOI) inf_le_right
-      (fun i hi => Sec7.inf_normalizer_le_normalizer_inf _ _
+      (fun i hi => normalizer_inf_le_inf _ _
         ⟨y_le_normalizer_eOf hs (I_le_yOf B T I hi), Subgroup.le_normalizer hi⟩) with h1 | h1
   · exact h1
   · exact absurd ((le_of_eq h1.symm).trans inf_le_left) (not_I_le_eOf h hs)
@@ -230,7 +233,7 @@ theorem centralizer_s_le {B T I : Subgroup G} (h : Setup710 B T I)
   have hE : ¬ eOf B T I ≤ pOf B T I := fun hE => hDP ((dOf_le_eOf B T I).trans hE)
   have h3 : 3 ∣ Nat.card (eOf B T I) := by
     by_contra hn
-    exact hE (Lemma85Aux.le_glaPPrimeCoreOf_of_normalizes Nat.prime_three (eOf_le_yOf B T I)
+    exact hE (LocalAnalysis.GLTheoremA.hat_le_glaPPrimeCoreOf Nat.prime_three (eOf_le_yOf B T I)
       (y_le_normalizer_eOf hs) hn)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fintype ↥(eOf B T I) := Fintype.ofFinite _

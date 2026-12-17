@@ -1,43 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.ComponentClassification.CoprimeAutomorphisms
-
-theorem eq_one_of_fixed_displacement {G : Type*} [Group G]
-    (subgroup : Subgroup G) [Finite subgroup] (automorphism : MulAut G)
-    (exponent : ℕ) (hpower : automorphism ^ exponent = 1)
-    (hcoprime : exponent.Coprime (Nat.card subgroup))
-    (hfixed : ∀ element ∈ subgroup, automorphism element = element)
-    (hdisplacement : ∀ element : G, element⁻¹ * automorphism element ∈ subgroup) :
-    automorphism = 1 := by
-  ext element
-  let displacement := element⁻¹ * automorphism element
-  have hmem : displacement ∈ subgroup := hdisplacement element
-  have hdisplacementFixed : automorphism displacement = displacement := hfixed displacement hmem
-  have hpowers : ∀ power : ℕ, (automorphism ^ power) element = element * displacement ^ power := by
-    intro power
-    induction power with
-    | zero => simp
-    | succ power hinduction =>
-        rw [pow_succ', MulAut.mul_apply, hinduction, map_mul, map_pow, hdisplacementFixed]
-        have hfirst : automorphism element = element * displacement := by dsimp [displacement]; group
-        rw [hfirst, pow_succ']
-        exact mul_assoc _ _ _
-  have hpowerDisplacement : displacement ^ exponent = 1 := by
-    have heq := hpowers exponent
-    rw [hpower] at heq
-    change element = element * displacement ^ exponent at heq
-    exact mul_left_cancel (heq.symm.trans (mul_one element).symm)
-  have hcardDisplacement : displacement ^ Nat.card subgroup = 1 := by
-    have heq := pow_card_eq_one' (x := (⟨displacement, hmem⟩ : subgroup))
-    exact congrArg Subtype.val heq
-  have hone : displacement = 1 := (pow_eq_one_iff_of_coprime hcoprime).mp
-    ⟨hpowerDisplacement, hcardDisplacement⟩
-  change automorphism element = element
-  exact (inv_mul_eq_one.mp hone).symm
 
 theorem eq_one_of_self_centralizing_nilpotent {G : Type*} [Group G] [Finite G]
     [Group.IsNilpotent G]

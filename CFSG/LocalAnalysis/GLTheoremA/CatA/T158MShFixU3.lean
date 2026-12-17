@@ -35,6 +35,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.Models.Transport
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S10.InputsBeta
 
 public section
 
@@ -55,7 +56,7 @@ theorem fixU3_catalog_of_iso {S : Type} [Group S] {n : ℕ} (hn : 2 ≤ n) {K₀
     (hK₀ : Nat.card K₀ = (2 ^ n) ^ 2)
     (e : S ≃* LargeEvenProj (LargeEvenSUGroup (Fin 3) K₀ (2 ^ n))) :
     catalogIs S (S10.isU3n n) := by
-  have h₀ : UnitaryFieldData 2 n K₀ := CFSG.StandardType.unitaryFieldData_of_card (by omega) hK₀
+  have h₀ : UnitaryFieldData 2 n K₀ := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field (by omega) hK₀
   let q : TauCeti.PrimePower := ⟨2, n, Nat.prime_two, by omega⟩
   have hv : (TauCeti.LieTypeIndex.twistedA (3 - 1) q).Valid := by
     rw [TauCeti.LieTypeIndex.valid_iff]
@@ -70,19 +71,6 @@ theorem fixU3_catalog_of_iso {S : Type} [Group S] {n : ℕ} (hn : 2 ≤ n) {K₀
     CFSG.Adapters.CatalogueFieldBridges.primeFormP_one_mulEquiv_twistedA (q := q) h₀ le_rfl hv
   refine ⟨TauCeti.CFSGIndex.lie ⟨.twistedA (3 - 1) q, hv⟩, ⟨rfl, rfl⟩, ⟨?_⟩⟩
   exact e.trans ((unitaryPSUEquiv h₀ (by norm_num)).symm.trans ((psuPrimeFormEquiv h₀).trans g))
-
-theorem fixU3_lieModel {R : Type} [Group R] {k : ℕ} (hcat : catalogIs R (S10.isU3n k)) :
-    CFSG.Blueprint.LieModel R .PSU 3 2 k := by
-  obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex hcat
-  cases d with
-  | twistedA r q =>
-    rcases r with _ | _ | _ | r
-    all_goals try exact hP.elim
-    have hm := lieModel_twistedA' 2 q hv e
-    have hm' := CFSG.Models.LieModel.toBlueprint (by decide) hm
-    rw [hP.1, hP.2] at hm'
-    exact hm'
-  | _ => exact hP.elim
 
 theorem fixU3_comp_iso {R : Type} [Group R] [Finite R] {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) (θ : R ≃* unitaryPSU h 3) {a : MulAut R} (ha3 : a ^ 3 = 1)
@@ -144,7 +132,7 @@ theorem fixU3_comp_iso {R : Type} [Group R] [Finite R] {m : ℕ} {K : Type} [Fie
     rwa [inf_eq_left.2 hSD, inf_eq_right.2 hDC] at this
   rcases CFSG.LocalAnalysis.GLTheoremB.eq_bot_or_eq_of_isSubnormal_of_simple hSimpD hsnD with
     hb | hSeq
-  · exact (l2c_ne_bot_of_comp hS hb).elim
+  · exact (HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs.p7a_ne_bot_of_comp hS hb).elim
   have hq3 := isQuasisimple_pQuot_of_glaPComponent hp hS
   let τS : ↥S ≃* LargeEvenProj (LargeEvenSUGroup (Fin 3) K₀ (2 ^ n)) :=
     (MulEquiv.subgroupCongr hSeq).trans T
@@ -189,7 +177,7 @@ theorem t158FixU3_holds : T158FixU3 := by
   have hND : NonInnDiag 3 x J :=
     hFG.elim (fun hF => MI.field_nonInnDiag_any hL hF) (fun hG => hG.1)
   have hxN : x ∈ Subgroup.normalizer (J : Set X) := hND.1
-  have hap : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hap : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hLM := fixU3_lieModel hcat
   obtain ⟨K, hKf, hKfin, hK, ⟨e⟩⟩ : ∃ (K : Type) (_ : Field K) (_ : Finite K),
       Nat.card K = (2 ^ (3 * n)) ^ 2 ∧
@@ -205,7 +193,7 @@ theorem t158FixU3_holds : T158FixU3 := by
       omega
     · exact hpos
   have h : UnitaryFieldData 2 (3 * n) K :=
-    CFSG.StandardType.unitaryFieldData_of_card (by omega) hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field (by omega) hK
   let θ : PSimple 3 J ≃* unitaryPSU h 3 := e.trans (unitaryPSUEquiv h (by norm_num)).symm
   have hD := fixU3_not_mem_psuConj_range hL hND hLM h θ hx3
   have ha3 : chevAut 3 J ⟨x, hxN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 J hxN hx3

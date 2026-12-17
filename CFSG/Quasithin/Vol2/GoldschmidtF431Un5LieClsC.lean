@@ -62,7 +62,7 @@ theorem coset_Y (h : UnitaryFieldData 2 f K) (_hf : 2 ≤ f) :
   set e : h.fixedField := p * r + ⟨Yof g 0 1, h.mem_fixedField.2 h01⟩ with he
   have hJ : g₀ * g = vJ e := by
     refine Yof_injOn h (mul_mem hg₀ hgV) (Vt_le_Vsub h (vJ_mem_Vt e)) ?_
-    rw [Yof_mul_Vsub hg₀ hgV, Yof_vJ]
+    rw [LocalAnalysis.EvenBN.U5.Yof_mul hg₀ hgV, Yof_vJ]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [hY₀, hs0, hs1, he]
     · linear_combination hp' + (Yof g 0 0) * h2

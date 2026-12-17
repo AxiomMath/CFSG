@@ -33,7 +33,7 @@ theorem exists_x_row (hCE : CentralExtInput.{u}) (Y : Hyp13 S g K) {t : S.O}
   set t' := S.ρ k * t * (S.ρ k)⁻¹ with ht'
   have X' : Hyp10 S g t' := X.conj' hkN rfl
   have ht'N : t' ∈ Nbar S g t := (Subgroup.mem_inf.mp hkA).2
-  have hV' : Vt S g t' ≤ Wt S g t := Vt_le_Wt_symm (Vt_le_Wt_of_mem_Nbar X' ht'N)
+  have hV' : Vt S g t' ≤ Wt S g t := Vt_le_Wt_symm (S10.Vt_le_Wt_of_mem_Nbar X' ht'N)
   have hdim := finrank_Vt_inf_Vt_le hCE X X' ht'N hkt
   obtain ⟨c, ht'c, hcV⟩ : ∃ c : S.M, t' ∈ S.Lbar ((c : G) * g) ∧
       S.cl ((c : G) * g * S.z * ((c : G) * g)⁻¹) ∉ Vt S g t := by

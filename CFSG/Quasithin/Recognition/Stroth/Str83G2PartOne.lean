@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseII2
 public import CFSG.Quasithin.Recognition.Stroth.Str83G2CaseII
 public import CFSG.Quasithin.Recognition.Stroth.Str83G3Tools
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -81,10 +82,10 @@ theorem str83_partOne_false
     exact (A4.omegaOneCenterOf_le _).trans (jAtLeast_le m q (Q2 L1 L2 S))
   have hWcJ : W ≤ Subgroup.centralizer (jAtLeast m q S : Set G) := by
     rw [hW]
-    exact (A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _)
   have hWtcJ2 : Wt ≤ Subgroup.centralizer (jAtLeast m q (Q2 L1 L2 S) : Set G) := by
     rw [hWt]
-    exact (A4.omegaOneCenterOf_le_centerOf _).trans (A4.centerOf_le_centralizer _)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans (A4.centerOf_le_centralizer _)
   have hWP1 : P1 L1 L2 S ≤ Subgroup.normalizer (W : Set G) := by
     rw [hW, ← hJQ1]
     exact (le_normalizer_pCoreOf 2 (P1 L1 L2 S)).trans
@@ -300,7 +301,7 @@ theorem str83_partOne_false
         (U ⊓ Subgroup.centralizer (A : Set G)).relIndex U :=
       Subgroup.relIndex_le_of_le_left
         (inf_le_inf_left _ (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr htA)))
-        (D15Proof.relIndex_ne_zero _ _)
+        (relIndex_ne_zero_of_finite' _ _)
     have hmono2 : (U ⊓ Subgroup.centralizer (A : Set G)).relIndex U ≤
         (Wt ⊓ Subgroup.centralizer (A : Set G)).relIndex Wt := by
       rw [Subgroup.inf_relIndex_left, Subgroup.inf_relIndex_left]

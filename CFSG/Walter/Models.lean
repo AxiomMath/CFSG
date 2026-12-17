@@ -44,3 +44,16 @@ theorem lieModel_psl_two_of_mulEquiv {G : Type} [Group G] (p f : ℕ) [hp : Fact
     GaloisField.card p f hf, ⟨e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 _)⟩⟩⟩
 
 end CFSG.Walter
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Lifted
+
+public theorem statedClassicalModel_psl_two_lifted {G : Type} [Group G] (p f : ℕ) [Fact p.Prime]
+    (h4 : 4 ≤ p ^ f) (e : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p f)) :
+    CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSL 2 p f := by
+  obtain ⟨-, hc | ⟨hn, -⟩⟩ := CFSG.Walter.lieModel_psl_two_of_mulEquiv p f h4 e
+  · exact hc
+  · exact absurd hn (by decide)
+
+end CFSG.GH74.GLS.IVK.Lifted

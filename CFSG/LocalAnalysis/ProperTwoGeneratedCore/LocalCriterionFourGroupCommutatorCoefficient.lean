@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -20,25 +21,6 @@ theorem isKleinFour_of_elementary_card_four [Finite A] [IsElementaryAbelian 2 A]
   have : Nontrivial A := Finite.one_lt_card_iff_nontrivial.mp (by omega)
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact ⟨hcard, IsElementaryAbelian.exponent_eq_prime⟩
-
-theorem mem_zpowers_of_square_one {c x : A} (hc : c * c = 1) :
-    x ∈ Subgroup.zpowers c ↔ x = 1 ∨ x = c := by
-  classical
-  constructor
-  · intro hx
-    have hpow : c ^ 2 = 1 := by simpa only [pow_two] using hc
-    have hfinite : IsOfFinOrder c := isOfFinOrder_iff_pow_eq_one.mpr ⟨2, by omega, hpow⟩
-    obtain ⟨n, rfl⟩ := hfinite.mem_powers_iff_mem_zpowers.mpr hx
-    have hn : n % 2 = 0 ∨ n % 2 = 1 := by omega
-    have hmod : c ^ n = c ^ (n % 2) := pow_eq_pow_mod n hpow
-    rcases hn with hn | hn
-    · left
-      simpa [hn] using hmod
-    · right
-      simpa [hn] using hmod
-  · rintro (hx | hx)
-    · simpa only [hx] using (Subgroup.zpowers c).one_mem
-    · simpa only [hx] using Subgroup.mem_zpowers c
 
 def fourGroupCoefficientSubgroup (a b : A) : Fin 5 → Subgroup A :=
   ![⊤, ⊥, Subgroup.zpowers a, Subgroup.zpowers b, Subgroup.zpowers (a * b)]
@@ -72,9 +54,9 @@ theorem fourGroupCoefficient_relation [Finite A] [IsKleinFour A]
   simp only [fourGroupCoefficientSubgroup, fourGroupCoefficientLeft,
       fourGroupCoefficientRight, Fin.sum_univ_succ, Matrix.cons_val_zero,
       Matrix.cons_val_succ, Subgroup.mem_top, Subgroup.mem_bot, ite_true,
-      mem_zpowers_of_square_one (IsKleinFour.mul_self a),
-      mem_zpowers_of_square_one (IsKleinFour.mul_self b),
-      mem_zpowers_of_square_one (IsKleinFour.mul_self (a * b))]
+      mem_zpowers_iff_of_mul_self (IsKleinFour.mul_self a),
+      mem_zpowers_iff_of_mul_self (IsKleinFour.mul_self b),
+      mem_zpowers_iff_of_mul_self (IsKleinFour.mul_self (a * b))]
   rcases hcases with hx | hx | hx | hx <;> subst x <;> simp_all [eq_comm]
 
 end CFSG.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutator

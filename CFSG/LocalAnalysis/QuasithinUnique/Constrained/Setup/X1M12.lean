@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Out2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1AutModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M12Check
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.LocalQT.Syl.C4069
 
 public section
 
@@ -16,7 +18,7 @@ abbrev S12 : Type := ↥NativeSporadic.M12
 section Facts
 
 theorem m12_card_eq : Nat.card S12 = 2 ^ 6 * 1485 := by
-  rw [m12_card]
+  rw [CFSG.Sporadic.Mathieu.card_M12]
   norm_num
 
 theorem m12_sylow :
@@ -62,7 +64,7 @@ theorem m12D_hrep
   intro r hr
   simp only [List.mem_singleton] at hr
   subst hr
-  obtain ⟨h1, h2⟩ := m12_outer_check
+  obtain ⟨h1, h2⟩ := KD.LQT.C4069.kO
   exact ⟨evalCodes [m12A1, m12B1] m12OuterWord, evalCodes_mem _ m12_gens_memD _,
     orderOf_eq_prime h1 h2⟩
 
@@ -77,7 +79,7 @@ theorem m12_outer_dihedral
     apply hψ
     refine ⟨e.symm d, ?_⟩
     apply (MulAut.congr e).injective
-    rw [congr_conj, MulEquiv.apply_symm_apply, hd]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hd]
   have hψD2 : MulAut.congr e ψ * MulAut.congr e ψ = 1 := by rw [← map_mul, hψ2, map_one]
   obtain ⟨β, hβ⟩ := outer_dihedral_of_delta m12D.originalSubgroup m12Sigma m12D_sigma_normalizes
     m12D_sigma_sq m12D_center m12D_sigma_outer m12D_mulAut_card m12D_hrep _ hψD2 hψD

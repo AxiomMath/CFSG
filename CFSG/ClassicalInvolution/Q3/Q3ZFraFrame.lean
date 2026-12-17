@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCGeneration
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCFrame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -66,10 +67,6 @@ section Conj
 
 variable {F : Type} [Field F]
 
-private theorem longBlock_zero_comm_one (a b : SL(2, F)) :
-    longBlock F 2 0 a * longBlock F 2 1 b = longBlock F 2 1 b * longBlock F 2 0 a :=
-  (commute_longBlock_longBlock (zero_ne_one : (0 : Fin 2) ≠ 1) a b).eq
-
 theorem longBlock_prod_mul (a₀ a₁ b₀ b₁ : SL(2, F)) :
     longBlock F 2 0 a₀ * longBlock F 2 1 a₁ * (longBlock F 2 0 b₀ * longBlock F 2 1 b₁) =
       longBlock F 2 0 (a₀ * b₀) * longBlock F 2 1 (a₁ * b₁) := by
@@ -78,7 +75,7 @@ theorem longBlock_prod_mul (a₀ a₁ b₀ b₁ : SL(2, F)) :
       = longBlock F 2 0 a₀ * (longBlock F 2 1 a₁ * longBlock F 2 0 b₀) * longBlock F 2 1 b₁ := by
         simp only [mul_assoc]
     _ = longBlock F 2 0 a₀ * (longBlock F 2 0 b₀ * longBlock F 2 1 a₁) * longBlock F 2 1 b₁ := by
-        rw [← longBlock_zero_comm_one b₀ a₁]
+        rw [← ModelFacts.Orth15.InnerSp.longBlock_comm b₀ a₁]
     _ = longBlock F 2 0 a₀ * longBlock F 2 0 b₀ * (longBlock F 2 1 a₁ * longBlock F 2 1 b₁) := by
         simp only [mul_assoc]
 
@@ -91,7 +88,7 @@ theorem conj_longBlock_zero (a₀ a₁ b : SL(2, F)) :
     longBlock F 2 0 a₀ * longBlock F 2 1 a₁ * longBlock F 2 0 b *
         (longBlock F 2 0 a₀ * longBlock F 2 1 a₁)⁻¹ = longBlock F 2 0 (a₀ * b * a₀⁻¹) := by
   rw [longBlock_prod_inv]
-  have h1 := longBlock_zero_comm_one (b * a₀⁻¹) a₁
+  have h1 := ModelFacts.Orth15.InnerSp.longBlock_comm (b * a₀⁻¹) a₁
   calc longBlock F 2 0 a₀ * longBlock F 2 1 a₁ * longBlock F 2 0 b *
         (longBlock F 2 0 a₀⁻¹ * longBlock F 2 1 a₁⁻¹)
       = longBlock F 2 0 a₀ * (longBlock F 2 1 a₁ * longBlock F 2 0 (b * a₀⁻¹)) *
@@ -105,7 +102,7 @@ theorem conj_longBlock_one (a₀ a₁ b : SL(2, F)) :
     longBlock F 2 0 a₀ * longBlock F 2 1 a₁ * longBlock F 2 1 b *
         (longBlock F 2 0 a₀ * longBlock F 2 1 a₁)⁻¹ = longBlock F 2 1 (a₁ * b * a₁⁻¹) := by
   rw [longBlock_prod_inv]
-  have h1 := longBlock_zero_comm_one a₀⁻¹ (a₁ * b)
+  have h1 := ModelFacts.Orth15.InnerSp.longBlock_comm a₀⁻¹ (a₁ * b)
   calc longBlock F 2 0 a₀ * longBlock F 2 1 a₁ * longBlock F 2 1 b *
         (longBlock F 2 0 a₀⁻¹ * longBlock F 2 1 a₁⁻¹)
       = longBlock F 2 0 a₀ * (longBlock F 2 1 (a₁ * b) * longBlock F 2 0 a₀⁻¹) *
@@ -114,13 +111,6 @@ theorem conj_longBlock_one (a₀ a₁ b : SL(2, F)) :
           longBlock F 2 1 a₁⁻¹ := by rw [← h1]
     _ = longBlock F 2 1 (a₁ * b * a₁⁻¹) := by
         rw [← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul, ← map_mul]
-
-theorem map_conj_eq_self_of_mem {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h₁ : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h₂ : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  exact ⟨fun hx => by simpa [mul_assoc] using h₁ _ hx, h₂ x⟩
 
 theorem conj_mem_range_longBlock (a₀ a₁ : SL(2, F)) (k : Fin 2) {x : StatedSp 2 F}
     (hx : x ∈ (longBlock F 2 k).range) :
@@ -339,7 +329,7 @@ theorem mem_center_iff_negOne (hn : 1 ≤ n) {g : StatedSp n F} :
     g ∈ Subgroup.center (StatedSp n F) ↔ g = 1 ∨ g = negOne n F := by
   constructor
   · intro hg
-    obtain ⟨c, hc⟩ := exists_scalar_of_mem_center hg
+    obtain ⟨c, hc⟩ := ComponentClassification.OddSelector.exists_scalar_of_mem_center_statedSp hg
     have hmat : mat n F g = Matrix.diagonal (fun _ => (c : F)) := by
       change ((g : GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = _
       rw [hc, Matrix.GeneralLinearGroup.coe_scalar]
@@ -460,16 +450,12 @@ end Center
 
 section GF3
 
-theorem gf3_two_ne_zero : (2 : GaloisField 3 1) ≠ 0 := by
-  have : ringChar (GaloisField 3 1) = 3 := ringChar.eq (GaloisField 3 1) 3
-  exact Ring.two_ne_zero (by rw [this]; norm_num)
-
 theorem commute_planeGroup_iff_sp4
     {P P' : Submodule (GaloisField 3 1) (Fin 2 ⊕ Fin 2 → GaloisField 3 1)}
     (hP : IsHyperbolicPlane P) (hP' : IsHyperbolicPlane P') :
     (∀ x ∈ planeGroup P, ∀ y ∈ planeGroup P', x * y = y * x) ↔
       ∀ u ∈ P, ∀ v ∈ P', form u v = 0 :=
-  commute_planeGroup_iff gf3_two_ne_zero le_rfl hP hP'
+  commute_planeGroup_iff two_ne_zero_gf3 le_rfl hP hP'
 
 theorem coe_center_eq {F : Type} [Field F] {n : ℕ} (hn : 1 ≤ n) :
     (Subgroup.center (StatedSp n F) : Set (StatedSp n F)) = {1, negOne n F} := by

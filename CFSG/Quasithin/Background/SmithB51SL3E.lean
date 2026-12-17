@@ -97,19 +97,6 @@ section Mod
 
 variable {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem le_stabSub_sup {X : Subgroup (MulAut V)} {P Q : Subgroup V} (hP : X ≤ stabSub P)
-    (hQ : X ≤ stabSub Q) : X ≤ stabSub (P ⊔ Q) := by
-  intro g hg
-  have key : ∀ g : MulAut V, g ∈ stabSub P → g ∈ stabSub Q → ∀ w ∈ P ⊔ Q, g w ∈ P ⊔ Q := by
-    intro g hgP hgQ w hw
-    obtain ⟨p, hp, q, hq, rfl⟩ := Subgroup.mem_sup.1 hw
-    rw [map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ((hgP p).2 hp))
-      (Subgroup.mem_sup_right ((hgQ q).2 hq))
-  exact mem_stabSub_of_inv (key g (hP hg) (hQ hg))
-    (key g⁻¹ ((stabSub P).inv_mem (hP hg)) ((stabSub Q).inv_mem (hQ hg)))
-
 structure SL3Mod (G L : Subgroup (MulAut V)) : Type 1 where
   A : Subgroup (MulAut V)
   I : Subgroup V

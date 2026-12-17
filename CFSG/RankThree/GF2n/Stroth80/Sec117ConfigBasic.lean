@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec117Config
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -148,12 +149,6 @@ theorem IsA2PlaneKernel.commutator_le_of_isPGroup {t : X} {a : ℕ} {N P : Subgr
   · exact hPP.trans h
   · exact h
 
-private theorem eq_one_of_odd_orderOf_of_pow_two_pow {z : X} (hz : Odd (orderOf z)) {k : ℕ}
-    (hk : z ^ 2 ^ k = 1) : z = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hz)) (orderOf_dvd_of_pow_eq_one hk)
-    dvd_rfl)
-
 theorem IsA2PlaneKernel.le_of_forall_normal {t : X} {a : ℕ} {N L S : Subgroup X}
     (hN : IsA2PlaneKernel t a N) (hL : L ≤ Subgroup.centralizer {t})
     (hLn : ∀ H : Subgroup X, H ≤ L → (∀ l ∈ L, ∀ h ∈ H, l * h * l⁻¹ ∈ H) →
@@ -170,7 +165,7 @@ theorem IsA2PlaneKernel.le_of_forall_normal {t : X} {a : ℕ} {N L S : Subgroup 
     have hcNL : ⁅x, y⁆ ∈ N ⊓ L := ⟨hSN (Subgroup.commutator_mem_commutator hx hy), hSL hcS⟩
     obtain ⟨k, hk⟩ := hS ⟨_, hcS⟩
     refine absurd (commutatorElement_eq_one_iff_mul_comm.mp ?_) hxy
-    exact eq_one_of_odd_orderOf_of_pow_two_pow (hLz _ hcNL.2 (hc hcNL))
+    exact eq_one_of_odd_orderOf (hLz _ hcNL.2 (hc hcNL))
       (by simpa using congrArg Subtype.val hk)
   · exact hc.trans inf_le_left
 

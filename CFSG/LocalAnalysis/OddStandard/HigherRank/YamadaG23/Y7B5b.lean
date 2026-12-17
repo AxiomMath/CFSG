@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B3f
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B4c
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B5a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,7 +31,7 @@ private theorem comm_t_mem_M5_of_mem_AM5 (c : Ctx7 G L) (hb : B5Std c) :
   have htM5 : c.s.t ∈ normalizer (M5 c.e : Set G) :=
     y7b_R_le_NM5 c hb (s3_t_mem_R c.s)
   change y ∈ c.s.fr.A ⊔ M5 c.e at hy
-  obtain ⟨a, ha, m, hm, rfl⟩ := (mem_sup_iff_exists_mul_of_le_normalizer hAnorm).mp hy
+  obtain ⟨a, ha, m, hm, rfl⟩ := (mem_sup_exists_mul_of_le_normalizer_aux hAnorm).mp hy
   have hat : ⁅a, c.s.t⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.mpr (s3_comm_t_of_mem_A c.s ha)
   have hmc : ⁅m, c.s.t⁆ ∈ M5 c.e := commutator_mem_of_mem_normalizer hm htM5
@@ -45,7 +46,7 @@ private theorem comm_t_mem_M5_of_mem_BM5 (c : Ctx7 G L) (hb : B5Std c) :
   have htM5 : c.s.t ∈ normalizer (M5 c.e : Set G) :=
     y7b_R_le_NM5 c hb (s3_t_mem_R c.s)
   change y ∈ c.s.fr.B ⊔ M5 c.e at hy
-  obtain ⟨b, hbB, m, hm, rfl⟩ := (mem_sup_iff_exists_mul_of_le_normalizer hBnorm).mp hy
+  obtain ⟨b, hbB, m, hm, rfl⟩ := (mem_sup_exists_mul_of_le_normalizer_aux hBnorm).mp hy
   have hbt : ⁅b, c.s.t⁆ = 1 :=
     commutatorElement_eq_one_iff_mul_comm.mpr
       (s3_comm_t_of_mem_L c.s (s3_S_le_L c.s (s3_B_le_S c.s hbB)))
@@ -65,7 +66,7 @@ theorem y7b_M6_cent_t_le_AM5 (c : Ctx7 G L) (hb : B6Std c) :
   by_contra hxAM5
   obtain ⟨k, hkM6, hk⟩ := y7b_exists_M6_comm_not_mem_M5 c hb
   have hxN : x ∈ normalizer (M5 c.e : Set G) :=
-    mem_normalizer_of_forall_conj_mem (y7b_M6_norm_M5 c hb.toB5Std x hxM6)
+    mem_normalizer_of_forall (y7b_M6_norm_M5 c hb.toB5Std x hxM6)
   rcases mem_or_mem_of_relIndex_two (y7b_AM5_le_M6 c hb.toB5Std)
     (y7b_relIndex_AM5_M6 c hb) hxM6 hxAM5 hkM6 with hkAM5 | hxinvk
   · exact hk (comm_t_mem_M5_of_mem_AM5 c hb.toB5Std k hkAM5)

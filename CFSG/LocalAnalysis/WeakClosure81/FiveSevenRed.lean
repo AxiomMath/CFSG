@@ -54,8 +54,8 @@ theorem five_seven_reduction {H M A : Subgroup G} {n : ℕ} (hn : 5 ≤ n)
   have hmin : IsMinNormalOver H (kerMOf M₀ H) (Fstar H) := by
     rw [hker]
     refine ⟨bot_lt_iff_ne_bot.2 (fstar_ne_bot_of_mulEquiv_alternatingGroup hn e),
-      fstar_le_group H, normal_subgroupOf_fstar H, fun Z _ hZF hZ => ?_⟩
-    rcases eq_bot_or_fstar_le_of_normal hn e (hZF.trans (fstar_le_group H)) hZ with hb | hle
+      GF2Reps86.fstar_le H, normal_subgroupOf_fstar H, fun Z _ hZF hZ => ?_⟩
+    rcases eq_bot_or_fstar_le_of_normal hn e (hZF.trans (GF2Reps86.fstar_le H)) hZ with hb | hle
     · exact Or.inl hb
     · exact Or.inr (le_antisymm hZF hle)
   exact ⟨M₀, hM₀, h₀, hker, hAne, five_four_one hM₀ hmin⟩

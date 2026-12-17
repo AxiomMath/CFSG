@@ -6,8 +6,8 @@ public import CFSG.Certificates.Kernel.E3Sound
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigidBase
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.L34KSnd.Tab
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigidCheckBase
 public import Certificates.Data.Kernel.E3
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -41,7 +41,7 @@ theorem profOK_unpack {t : Nat} (ht : Cn t) : ∀ (es : List Nat) {acc : Nat}, C
   | e :: es, acc, hacc => by
     unfold profOK profK
     rw [compA_unpack hacc ht, zcA_unpack (canon_pc hacc ht), profOK_unpack ht es (canon_pc hacc ht),
-      CFSG.KC.Fendel.strictB_eq]
+      PackFld.strictB_eqP]
     cases h : Nat.beq (zcK P0 P4 EAP (pc acc t)) e
     · have : (zcK P0 P4 EAP (pc acc t) == e) = false := by
         rw [Bool.eq_false_iff]
@@ -88,7 +88,7 @@ theorem profK_spec {t : Nat} : ∀ (es : List Nat) (a : Nat),
   | [], _, _, m, hm => absurd hm (Nat.not_lt_zero m)
   | e :: es, a, h, m, hm => by
     unfold profK at h
-    rw [CFSG.KC.Fendel.strictB_eq] at h
+    rw [PackFld.strictB_eqP] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     cases m with
     | zero =>
@@ -103,7 +103,7 @@ theorem testK_false {Ys : List Nat} {ws : List (List Nat × List Nat)} {u m : Na
     (h : failK P0 P4 EAP Ys ws u m = true) : testK P0 P4 EAP Ys ws = false := by
   unfold failK at h
   obtain ⟨hu, h⟩ := (bAnd_iff _ _).1 h
-  rw [CFSG.KC.Fendel.strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨hm, h⟩ := (bAnd_iff _ _).1 h
   rw [Bool.eq_false_iff]
   intro ht
@@ -182,7 +182,7 @@ theorem failK1_eq {Ys : List Nat} {ws : List (List Nat × List Nat)} {k u m : Na
     rw [List.getD_eq_getElem _ _ hu']
     exact List.getElem_mem hu'
   obtain ⟨e, c⟩ := prodP1_eq (Ys := Ys) _ fun i hi => hYc i (hw _ hp i hi)
-  rw [CFSG.KC.Fendel.strictB_eq, CFSG.KC.Fendel.strictB_eq, e, powR1_eq c]
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, e, powR1_eq c]
 
 theorem zcK_zero {A Z EA X : Nat} (h : zcK A Z EA X = 0) : X = pidn 276 9 := by
   unfold zcK at h
@@ -202,20 +202,20 @@ theorem profK_app {A Z EA t : Nat} (rest : List Nat) (hr : profK A Z EA t (pidn 
     have he : e = 0 := by simpa using hl
     subst he
     unfold profK at h
-    rw [CFSG.KC.Fendel.strictB_eq] at h
+    rw [PackFld.strictB_eqP] at h
     obtain ⟨h1, _⟩ := (bAnd_iff _ _).1 h
     rw [List.singleton_append]
     unfold profK
-    rw [CFSG.KC.Fendel.strictB_eq, h1, zcK_zero (Nat.eq_of_beq_eq_true h1)]
+    rw [PackFld.strictB_eqP, h1, zcK_zero (Nat.eq_of_beq_eq_true h1)]
     exact (bAnd_iff _ _).2 ⟨rfl, hr⟩
   | e :: e' :: es, acc, h, hl => by
     unfold profK at h
-    rw [CFSG.KC.Fendel.strictB_eq] at h
+    rw [PackFld.strictB_eqP] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     have ih := profK_app rest hr (e' :: es) _ h2 (by simpa using hl)
     rw [List.cons_append]
     unfold profK
-    rw [CFSG.KC.Fendel.strictB_eq]
+    rw [PackFld.strictB_eqP]
     exact (bAnd_iff _ _).2 ⟨h1, ih⟩
 
 end CertificateChecks.KernelLC.Co3Id

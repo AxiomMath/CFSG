@@ -50,9 +50,9 @@ theorem card_le_sixteen (h : B2Setup H M S) {E : Subgroup G} (hE : IsElemAbelian
   set Ql : Subgroup G := conjSub x Qb with hQldef
   set Vl : Subgroup G := conjSub x Vb with hVldef
   set Y : Subgroup G := E ⊓ Qa ⊓ Ql with hYdef
-  have hxV : conjSub x V = V := F7.conjSub_eq_of_mem_normalizer (hMN hxM)
+  have hxV : conjSub x V = V := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hMN hxM)
   have hxQa : conjSub x Qa = Qa :=
-    F7.conjSub_eq_of_mem_normalizer (hxM |> (le_normalizer_pCoreOf 2 M))
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hxM |> (le_normalizer_pCoreOf 2 M))
   have hZbV : Zb ≤ V := le_conjClosure _ _
   have hVE : ¬ V ≤ E := by
     intro hVE
@@ -68,7 +68,7 @@ theorem card_le_sixteen (h : B2Setup H M S) {E : Subgroup G} (hE : IsElemAbelian
     omega
   have hEV : E ⊓ V ≤ Zb := by
     refine h.le_zb_of_normalizes_S inf_le_right ?_ ?_
-    · exact le_normalizer_inf (hSH.trans hEH) (hSM.trans hMN)
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hSH.trans hEH) (hSM.trans hMN)
     · intro heq
       exact hVE fun v hv => (show v ∈ E ⊓ V from heq.symm ▸ hv).1
   have hQaH : Qa ≤ H := hQaS.trans hSH
@@ -80,7 +80,7 @@ theorem card_le_sixteen (h : B2Setup H M S) {E : Subgroup G} (hE : IsElemAbelian
     rw [h2]
     exact hQaCH.trans (le_normalizer_pCoreOf 2 _)
   have hYn : Qa ≤ Subgroup.normalizer (Y : Set G) :=
-    le_normalizer_inf (le_normalizer_inf (hQaH.trans hEH) Subgroup.le_normalizer) hQaQl
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hQaH.trans hEH) Subgroup.le_normalizer) hQaQl
   have hYE : Y ≤ E := inf_le_left.trans inf_le_left
   have hYQa : Y ≤ Qa := inf_le_left.trans inf_le_right
   have hYQb : Y ≤ Qb := hYE.trans hEQ
@@ -95,7 +95,7 @@ theorem card_le_sixteen (h : B2Setup H M S) {E : Subgroup G} (hE : IsElemAbelian
       rw [hVldef, hQldef, conjSub_commutator, h102]
     rw [h2] at h1
     exact h1.trans ((conjSub_mono x hZbV).trans hxV.le)
-  have hYab : IsElemAbelian 2 Y := F7.isElemAbelian_mono hE hYE
+  have hYab : IsElemAbelian 2 Y := RankThree.PartTwo.Sec5.isElemAbelian_of_le hE hYE
   have hor := h.le_or_ge_V hxM hxS hYab hYQa hYn hb hl
   have hYV : Y ≤ V := by
     rcases hor with hVY | hYV
@@ -129,7 +129,7 @@ theorem not_F53EData (h : B2Setup H M S) {E : Subgroup G} (hE : F53EData H S E) 
   have hSH : S ≤ H := h.sylow_H.1
   have hEQ : E ≤ pCoreOf 2 H :=
     le_pCoreOf_of_le_normalizer 2 (hE.le.trans hSH) hE.normal
-      (F7.isPGroup_of_isElemAbelian hE.abelian)
+      (G92.isPGroup_two_of_elem hE.abelian)
   have h16 := h.card_le_sixteen hE.abelian hEQ hE.normal
   have h256 := F53EData.card_ge h.amalgam.quot_left hSH hE
   omega

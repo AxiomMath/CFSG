@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.GroupTheory.GroupAction.Blocks
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.AltSevenA1Sylow
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.A7Index15
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -41,7 +42,7 @@ theorem seven_le_index_of_ne_top {H : Subgroup (alternatingGroup (Fin 7))} (hH :
       simpa using H.inv_mem h4
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hker
   have hdvd := Subgroup.card_dvd_of_injective φ hinj
-  rw [CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.card_alternatingGroup_seven,
+  rw [card_alt7,
     Nat.card_perm, show Nat.card (alternatingGroup (Fin 7) ⧸ H) = H.index from rfl] at hdvd
   have hfac : Nat.factorial H.index ≤ 720 := by
     have := Nat.factorial_le (show H.index ≤ 6 by omega)

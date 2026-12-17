@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourLift
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverDiagonal
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Init.Core
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -14,23 +17,9 @@ namespace LinearCover
 open Subgroup Matrix LinearFlag
 open scoped commutatorElement
 
-theorem scalars_four_eq_bot (K : Type*) [Field K] [CharP K 2] : scalars 4 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc1 : (c : K) = 1 := by
-    have h : ((c : K) - 1) ^ 4 = 0 := by
-      have h4 : (c : K) ^ 4 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-      linear_combination h4 + (-2 * (c : K) ^ 3 + 3 * (c : K) ^ 2 - 2 * (c : K) + 1) *
-        (CharP.cast_eq_zero K 2)
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-  apply Subtype.ext
-  change (A : Matrix (Fin 4) (Fin 4) K) = 1
-  rw [hA, hc1, map_one]
-
 @[expose] def projectiveSLFourEquivSL (K : Type*) [Field K] [CharP K 2] :
     projectiveSL 4 K ≃* SpecialLinearGroup (Fin 4) K :=
-  (QuotientGroup.quotientMulEquivOfEq (scalars_four_eq_bot K)).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq (SeitzReduction.OmegaPilot.scalars_four_eq_bot_of_charTwo K)).trans QuotientGroup.quotientBot
 
 theorem ker_eq_bot_of_sylow_le_map {E G : Type*} [Group E] [Group G] [Finite E]
     [Group.IsPerfect E] (η : E →* G) (hη : Function.Surjective η) (hC : η.ker ≤ center E)
@@ -57,17 +46,6 @@ theorem ker_eq_bot_of_sylow_le_map {E G : Type*} [Group E] [Group G] [Finite E]
   obtain ⟨k, hk⟩ := h2 ⟨z, hz⟩
   have hk' : z ^ 2 ^ k = 1 := congrArg Subtype.val hk
   exact mem_bot.mpr (hinj z (hPP (hzP z hz ⟨k, hk'⟩)) hz)
-
-theorem exists_fin_four_ne (i j l : Fin 4) : ∃ m : Fin 4, m ≠ i ∧ m ≠ j ∧ m ≠ l := by
-  revert i j l
-  decide
-
-theorem mul_self_ne_one {K : Type*} [Field K] [CharP K 2] {c : K} (hc : c ≠ 1) : c * c ≠ 1 := by
-  intro h
-  apply hc
-  have h' : (c - 1) ^ 2 = 0 := by
-    linear_combination h + (1 - c) * (CharP.cast_eq_zero K 2)
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h')
 
 section Diagonal
 
@@ -118,7 +96,7 @@ theorem lift_rootElt_mul_comm_of_ne {i j k l : Fin 4} (hij : i ≠ j) (hjk : j �
   refine lift_rootElt_mul_comm_of_diag η hker hη (prod_corootVec i j hc0) hjk hli ?_ ?_ he he'
   · rw [corootVec_apply_left hij, corootVec_apply_right hij]
     intro h
-    apply mul_self_ne_one hc1
+    apply mul_self_ne_one_of_ne_one hc1
     calc c * c = c * c⁻¹ := by rw [← h]
       _ = 1 := mul_inv_cancel₀ hc0
   · rw [corootVec_apply_of_ne (Ne.symm hik) (Ne.symm hjk), corootVec_apply_of_ne hli (Ne.symm hjl)]
@@ -168,7 +146,7 @@ theorem exists_rootLift (i j : Fin 4) :
     (fun e e' a b he he' => lift_rootElt_mul_comm η hker hη hc0 hc1 hij (Ne.symm hij)
       (Ne.symm hij) he he')
     (t₀ := diagElt (corootVec i j c) (prod_corootVec i j hc0)) (r₀ := c * c)
-    (mul_self_ne_one hc1) (fun a => by
+    (mul_self_ne_one_of_ne_one hc1) (fun a => by
       rw [diagElt_conj_rootElt, corootVec_apply_left hij, corootVec_apply_right hij, inv_inv])
   refine ⟨xl, hxl, hadd, fun g s hs hg a => hconj g _ ?_ (fun a => ?_) a⟩
   · rw [hg]

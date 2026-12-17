@@ -60,7 +60,7 @@ theorem dvd_card_of_conj_mem_unitaryOf [∀ i, NeZero (d i)] (hτ : IsInvol τ)
       have h2 := congrArg (fun g : GL (Fin (d b)) (D b) =>
         (g : Matrix (Fin (d b)) (Fin (d b)) (D b))) hm
       simpa [coe_coordHom] using h2
-    obtain ⟨a, a', haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hSq
+    obtain ⟨a, a', haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hSq
     exact haa (Subtype.ext (by rw [h1 _ (a * a').2, h1 _ (a' * a).2]))
   set M := S.map (coordHom D d b) with hM
   have hMfg : M ≤ factorGroup π hτ hπ b := by
@@ -72,7 +72,7 @@ theorem dvd_card_of_conj_mem_unitaryOf [∀ i, NeZero (d i)] (hτ : IsInvol τ)
     exact ⟨t * s * t⁻¹, hSn t (orbitGroup_le hτ b ht) s hs, by
       rw [map_mul, map_mul, map_inv]⟩
   have hMperf : ⁅M, M⁆ = M := by
-    rw [hM, ← Subgroup.map_commutator, LayerFacts.ggCommutator_eq_of_isQuasisimple hSq]
+    rw [hM, ← Subgroup.map_commutator, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hSq]
   obtain ⟨S', hS'le, -, ⟨k, hk⟩, hS'⟩ := hcore b
   have hMS' : M ≤ S' := le_of_perfect_of_ggDer_le hMfg hMperf hk
   have hS'q : CFSG.IsQuasisimple S' := by
@@ -87,7 +87,7 @@ theorem dvd_card_of_conj_mem_unitaryOf [∀ i, NeZero (d i)] (hτ : IsInvol τ)
       obtain ⟨j, hj⟩ := exists_ggDer_eq_bot hsol
       have hS'bot : S' = ⊥ := by
         rw [eq_bot_iff, ← hj]
-        exact (LayerFacts.ggDer_of_perfect (LayerFacts.ggCommutator_eq_of_isQuasisimple hS'q)
+        exact (LayerFacts.ggDer_of_perfect (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hS'q)
           j).symm.le.trans (LayerFacts.ggDer_mono hS'le j)
       exact hSb (hMeq.trans hS'bot)
     · rw [hMeq]
@@ -100,7 +100,7 @@ theorem glFactor_pDiv {E : Type} [Field E] [Finite E] [CharP E 2] (m : ℕ) :
   by_cases hg : 2 ≤ m ∧ (3 ≤ m ∨ ∃ s : Finset E, s.card = 4)
   · right
     refine ⟨(SpecialLinearGroup.toGL : SpecialLinearGroup (Fin m) E →* GL (Fin m) E).range,
-      le_top, LayerFacts.ggCommutator_eq_of_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv
+      le_top, HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (CFSG.LocalCores.isQuasisimple_of_mulEquiv
         (MonoidHom.ofInjective SpecialLinearGroup.toGL_injective)
         (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hg.1 hg.2)), ?_⟩
     rw [← Nat.card_congr (MonoidHom.ofInjective (SpecialLinearGroup.toGL_injective (n := Fin m)
@@ -120,7 +120,7 @@ theorem sq_sub_one_dvd_card_sub_one_of_invol {F E : Type*} [Field F] [Field E] [
   have : FiniteDimensional F E := inferInstance
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hid : ρ.comp ρ = RingHom.id E := RingHom.ext hρ2
-  let σ : E ≃ₐ[F] E := AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom ρ ρ hid hid) hρF
+  let σ : E ≃ₐ[F] E := AlgEquiv.ofCommutes (e := RingEquiv.ofRingHom ρ ρ hid hid) hρF
   have hσ : ∀ c, σ c = ρ c := fun _ => rfl
   have hσ2 : σ ^ 2 = 1 := AlgEquiv.ext fun c => by
     rw [pow_two, AlgEquiv.mul_apply, hσ, hσ, hρ2, AlgEquiv.one_apply]

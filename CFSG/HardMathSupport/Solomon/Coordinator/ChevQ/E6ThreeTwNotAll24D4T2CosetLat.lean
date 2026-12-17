@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwConj
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwo
 public import CFSG.LieType.SeitzGeneration.HeisTorusU87Arith
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,14 +28,6 @@ theorem d4t2c_triPairing_zsmul (x : Fin Tag.E6.rank → ZMod 3) (c : ℤ) (v : F
   simp only [triPairing, Pi.smul_apply, smul_eq_mul, Int.cast_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
 
-theorem d4t2c_triPairing_add_left (x y : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
-    triPairing (x + y) v = triPairing x v + triPairing y v := by
-  simp only [triPairing, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-theorem d4t2c_triPairing_smul_left (c : ZMod 3) (x : Fin Tag.E6.rank → ZMod 3)
-    (v : Fin Tag.E6.rank → ℤ) : triPairing (c • x) v = c * triPairing x v := by
-  simp only [triPairing, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
-
 theorem d4t2c_triPairing_eq_zero_of_mem_span {s : Set (Fin Tag.E6.rank → ZMod 3)}
     {α : Fin Tag.E6.rank → ℤ} (hs : ∀ x ∈ s, triPairing x α = 0) {x : Fin Tag.E6.rank → ZMod 3}
     (hx : x ∈ Submodule.span (ZMod 3) s) : triPairing x α = 0 := by
@@ -42,7 +35,7 @@ theorem d4t2c_triPairing_eq_zero_of_mem_span {s : Set (Fin Tag.E6.rank → ZMod 
   | mem y hy => exact hs y hy
   | zero => simp [triPairing]
   | add y z _ _ hy hz => rw [d4t2c_triPairing_add_left, hy, hz, add_zero]
-  | smul c y _ hy => rw [d4t2c_triPairing_smul_left, hy, mul_zero]
+  | smul c y _ hy => rw [E6Three.ModelKernel.triPairing_smul_left, hy, mul_zero]
 
 theorem d4t2c_linearIndependent {f e₁ e₂ : Fin Tag.E6.rank → ZMod 3} (hf : f ≠ 0)
     (h₁ : e₁ ∉ Submodule.span (ZMod 3) {f}) (h₂ : e₂ ∉ Submodule.span (ZMod 3) {f, e₁}) :
@@ -227,7 +220,7 @@ theorem d4t2c_toral_weyl {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
   have hod : orderOf (dV ω f₀) = 3 := orderOf_eq_prime hd3 hd1
   have : Finite A := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨ε₁, hε₁A, hε₁Z⟩ : ∃ ε₁ ∈ A, ε₁ ∉ Subgroup.zpowers (dV ω f₀) := by
-    refine IsConcreteLE.not_le_iff_exists.1 fun hcon => ?_
+    refine not_le_iff_exists_mem_notMem.1 fun hcon => ?_
     have hZ : Nat.card (Subgroup.zpowers (dV ω f₀)) = 3 := by rw [Nat.card_zpowers, hod]
     have : Finite (Subgroup.zpowers (dV ω f₀)) :=
       Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
@@ -243,7 +236,7 @@ theorem d4t2c_toral_weyl {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
     rw [hNdef]
     exact sup_le (Subgroup.zpowers_le.2 hdA) (Subgroup.zpowers_le.2 hε₁A)
   obtain ⟨ε₂, hε₂A, hε₂N⟩ : ∃ ε₂ ∈ A, ε₂ ∉ N := by
-    refine IsConcreteLE.not_le_iff_exists.1 fun hcon => ?_
+    refine not_le_iff_exists_mem_notMem.1 fun hcon => ?_
     have : Finite N := Nat.finite_of_card_ne_zero (by rw [hN]; norm_num)
     have h := Subgroup.card_le_of_le (H := A) (K := N) hcon
     rw [hcard, hN] at h
@@ -381,7 +374,7 @@ theorem d4t2c_toral_weyl {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
         dV ω k * canonicalRep (coxeterSystem Tag.E6) L M := by
     intro k hk
     have h := (rootDiagUnit_eq_conj_canonicalRep_iff (K := L) (torV ω k) (torV ω k) M).2
-      fun v => (d4t2c_rootChar_torV_eq_iff hω k _ _).2 (twMem_charStabilizer_triChar.1 hk v)
+      fun v => (d4t2c_rootChar_torV_eq_iff hω k _ _).2 (KC.E6RegPair.mem_charStabilizer_iff.1 hk v)
     show canonicalRep (coxeterSystem Tag.E6) L M * rootDiagUnit .E6 (torV ω k) =
       rootDiagUnit .E6 (torV ω k) * canonicalRep (coxeterSystem Tag.E6) L M
     calc canonicalRep (coxeterSystem Tag.E6) L M * rootDiagUnit .E6 (torV ω k)

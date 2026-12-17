@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarCenter
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
 import CFSG.RankThree.PartTwo.Sec11.Item1119SymToolNumbers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -46,11 +47,11 @@ theorem not_isInnerAut_of_mem_closure (h : Sec11Data G A c L a R Y d x s r g)
   have hcAct : Sec4.compAction L ⟨c, hcN⟩ = 1 := by
     refine MulEquiv.ext fun l => Subtype.ext ?_
     show ((L.normalizerMonoidHom ⟨c, hcN⟩ l : L) : G) = (l : G)
-    rw [Sec4.normalizerMonoidHom_apply_coe, hcL (l : G) l.2, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hcL (l : G) l.2, mul_inv_cancel_right]
   have ha3 : a ^ 3 = 1 := h.mem_partTwoF.1.2 a h.a_mem
   have hca : c * a = a * c :=
     congrArg Subtype.val (h.mem_partTwoF.1.1.is_comm.comm ⟨c, h.mem_A⟩ ⟨a, h.a_mem⟩)
-  obtain ⟨j, n, hfj⟩ := CFSG.RankThree.PartTwo.Sec11.Item1119Sym.exists_zpow_form hca.symm hf
+  obtain ⟨j, n, hfj⟩ := exists_zpow_form hca.symm hf
   have haN : a ∈ Subgroup.normalizer (L : Set G) := h.toHyp81.a_mem_normalizer
   have hsub : (⟨f, hfN⟩ : Subgroup.normalizer (L : Set G)) =
       (⟨a, haN⟩ : Subgroup.normalizer (L : Set G)) ^ j *

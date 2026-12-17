@@ -2,6 +2,9 @@ module
 
 public import CFSG.Open.GLBDefs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,18 +28,6 @@ theorem isElemAbelian_map {p : ℕ} {G G' : Type*} [Group G] [Group G'] (e : G �
     {E : Subgroup G} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map e.toMonoidHom) :=
   CFSG.Open.IsElemAbelian.map hE _
 
-theorem map_map_symm_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (H : Subgroup G) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  ext x
-  simp
-
-theorem map_symm_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (H : Subgroup G') :
-    (H.map e.symm.toMonoidHom).map e.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  ext x
-  simp
-
 theorem rankSet_subset {p : ℕ} {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (H : Subgroup G) :
     {k | ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} ⊆
@@ -52,7 +43,7 @@ theorem pRank_map_equiv {p : ℕ} {G G' : Type*} [Group G] [Group G'] [Finite G]
   unfold pRank
   congr 1
   have h := rankSet_subset (p := p) e.symm (H.map e.toMonoidHom)
-  rw [map_map_symm_equiv] at h
+  rw [map_symm_map_mulEquiv] at h
   exact Set.Subset.antisymm h (rankSet_subset e H)
 
 theorem centralizer_image_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (S : Set G) :
@@ -73,24 +64,11 @@ theorem centralizer_image_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* 
     show e.toMonoidHom h * e.toMonoidHom x = e.toMonoidHom x * e.toMonoidHom h
     rw [← map_mul, ← map_mul, this]
 
-theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (Q : Subgroup G) :
-    Subgroup.centralizer ((Q.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.centralizer (Q : Set G)).map e.toMonoidHom := by
-  rw [Subgroup.coe_map]
-  exact centralizer_image_equiv e (Q : Set G)
-
-theorem normalizer_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (Q : Subgroup G) :
-    Subgroup.normalizer ((Q.map e.toMonoidHom : Subgroup G') : Set G') =
-      (Subgroup.normalizer (Q : Set G)).map e.toMonoidHom :=
-  (Subgroup.map_normalizer_eq_of_bijective Q e.bijective).symm
-
 theorem weakJoin_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (P Q : Subgroup G) :
     Q.map e.toMonoidHom ⊔ (P.map e.toMonoidHom ⊓
         Subgroup.centralizer ((Q.map e.toMonoidHom : Subgroup G') : Set G')) =
       (Q ⊔ (P ⊓ Subgroup.centralizer (Q : Set G))).map e.toMonoidHom := by
-  rw [centralizer_map_equiv e Q,
+  rw [centralizer_map_mulEquiv_toMonoidHom e Q,
     ← Subgroup.map_inf_eq P (Subgroup.centralizer (Q : Set G)) e.toMonoidHom e.injective,
     ← Subgroup.map_sup]
 
@@ -207,7 +185,7 @@ theorem GLBCore_top_forall_sylow_map {G G' : Type*} [Group G] [Group G'] [Finite
       Subgroup G) = (P' : Subgroup G').map e.symm.toMonoidHom := rfl
   rw [hcoe] at hG
   have h1 := GLBCore_map_equiv (p := p) (k := k) e ((P' : Subgroup G').map e.symm.toMonoidHom)
-  rw [hG, map_symm_map_equiv e] at h1
+  rw [hG, map_symm_map' e] at h1
   rw [h1]
   exact Subgroup.map_top_of_surjective e.toMonoidHom e.surjective
 

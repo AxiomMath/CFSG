@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Misc.Spec.Payload
 public import Certificates.Kernel.Misc.G23Checks
 public import Certificates.Kernel.Misc.G23EmbChecks
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -84,7 +85,7 @@ theorem coverEmbCheck_true : coverEmbCheck = true := by
   unfold coverEmbCheck
   rw [hC0, hU, hV, hA1, hA2]
   simp only [mulM_eq, toM_ofM, idM_eq, entryOf, ofM_zero_one, h1, h2, h3, h4, h5, h6, h7, h8, h9,
-    h10, h11, h12, h13, val_one_two, beq_self_eq_true, Bool.and_self]
+    h10, h11, h12, h13, CFSG.val_one2, beq_self_eq_true, Bool.and_self]
 
 end CFSG.KD.Misc.G23Emb
 

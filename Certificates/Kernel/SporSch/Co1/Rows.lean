@@ -12,6 +12,7 @@ import Init.Data.Nat.Fold
 import Init.Data.Range.Basic
 import Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,10 +54,6 @@ private theorem decB : CFSG.Blueprint.NativeSporadic.decode 2 24 1 CFSG.Sporadic
   exact seed_sound (hnb := rfl) CFSG.KD.OrdCo1.consts seed2_bytes (by decide)
     CFSG.KD.OrdCo1.d2_0 CFSG.KD.OrdCo1.d2_end
 
-theorem natCast_zmod_two (n : ℕ) : (n : ZMod 2) = if (n % 2 == 1) = true then 1 else 0 := by
-  rw [← ZMod.natCast_mod]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
-
 private theorem mat_of_bits {R : Array Nat} {M : Nat} (hR : R.size = 24)
     (h : ∀ i < 24, ∀ j < 24,
       R[i]!.testBit j = (M / 2 ^ (144 * i + 6 * j) % 2 ^ 6 % 2 == 1)) :
@@ -64,7 +61,7 @@ private theorem mat_of_bits {R : Array Nat} {M : Nat} (hR : R.size = 24)
   ext i j
   rw [rowsMatrix_apply, Array.getElem?_eq_getElem (by rw [hR]; exact i.2), Option.getD_some]
   unfold ordMat toVecD
-  rw [natCast_zmod_two, ← h i i.2 j j.2, getElem!_pos R (i : ℕ) (by rw [hR]; exact i.2)]
+  rw [CFSG.natCast_zmod_two', ← h i i.2 j j.2, getElem!_pos R (i : ℕ) (by rw [hR]; exact i.2)]
 
 private theorem bitsA : ∀ i < 24, ∀ j < 24, RA[i]!.testBit j =
     (CFSG.KD.OrdCo1.RW 1 / 2 ^ (144 * i + 6 * j) % 2 ^ 6 % 2 == 1) := by

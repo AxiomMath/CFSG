@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIIE6Rigid
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExcHypIITwistedE6Wit
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 
 public section
 
@@ -20,7 +21,7 @@ theorem oddCore_eq_bot_of_normal {G : Type*} [Group G] [Finite G] {N : Subgroup 
     refine ⟨fun x hx g => ?_⟩
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
     have hmap := CFSG.pPrimeCore_map_iso 2 (MulAut.conjNormal g : MulAut N)
-    rw [← CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two'] at hmap
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two] at hmap
     have hy' : MulAut.conjNormal g y ∈ CFSG.oddCore N := by
       rw [← hmap]
       exact Subgroup.mem_map_of_mem _ hy
@@ -82,7 +83,7 @@ theorem hypII_of_E6
     by_cases hxX : x ∈ OuterAutomorphisms.inner (adjointGroup TwistTag.E6.tag K)
     · have h0 := even_exceptional_inner_involution_full_centralizer_odd_core.1 TwistTag.E6.tag m K
         hm hK (Or.inr (Or.inl rfl)) _ le_rfl x hxX hx
-      rwa [← CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two'] at h0
+      rwa [← BMCase.gmat_oddCore_eq_pPrimeCore_two] at h0
     · exact oddCore_inner_inf_eq_bot
         ((CFSG.RankThree.Chevalley.even_E6_twisted_E6_outer_involution_full_centralizer_odd_core
           hm).1 K hK ⊤ le_top x (mem_top x) hxX hx)
@@ -122,7 +123,7 @@ theorem hypII_of_twistedE6
     by_cases hxX : x ∈ OuterAutomorphisms.inner (graphFixedRootGroup TwistTag.E6 K σ.toRingHom)
     · have h0 := even_exceptional_inner_involution_full_centralizer_odd_core.2 TwistTag.E6 m K σ
         hm hK hσ _ le_rfl x hxX hx
-      rwa [← CFSG.RankThree.Chevalley.oddCore_eq_pPrimeCore_two'] at h0
+      rwa [← BMCase.gmat_oddCore_eq_pPrimeCore_two] at h0
     · exact oddCore_inner_inf_eq_bot
         ((CFSG.RankThree.Chevalley.even_E6_twisted_E6_outer_involution_full_centralizer_odd_core
           hm).2 K hK' σ.toRingHom hσ' ⊤ le_top x (mem_top x) hxX hx)

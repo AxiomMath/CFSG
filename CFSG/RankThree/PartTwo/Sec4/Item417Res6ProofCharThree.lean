@@ -62,17 +62,6 @@ theorem le_centralizer_of_map {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) 
   apply ψ.injective
   simpa [map_mul] using this
 
-theorem isElemAbelian_map_hom {X Y : Type*} [Group X] [Group Y] (ψ : X →* Y) {F : Subgroup X}
-    (hF : CFSG.Assembly.IsElemAbelian 3 F) : CFSG.Assembly.IsElemAbelian 3 (F.map ψ) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.mp x.2
-    obtain ⟨b, hb, hby⟩ := Subgroup.mem_map.mp y.2
-    show (x : Y) * y = y * x
-    have hab : a * b = b * a := congrArg Subtype.val (hF.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    rw [← hax, ← hby, ← map_mul, ← map_mul, hab]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hF.2 a ha, map_one]
-
 theorem map_trans_conj {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) (g : Y) (F : Subgroup X) :
     F.map (ψ.trans (MulAut.conj g⁻¹)).toMonoidHom =
       (F.map ψ.toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by
@@ -88,15 +77,15 @@ theorem le_centralizer_projSL_three {e : ℕ} (he : 1 ≤ e)
   have : Finite SL(3, K) := Finite.of_injective _ Subtype.val_injective
   have hK3 : Nat.card K = 3 ^ e := GaloisField.card 3 e (by omega)
   let φ : projSL 3 K ≃* SL(3, K) := (slEquivProjSL K).symm
-  have hF₁ := isElemAbelian_map_hom φ.toMonoidHom hF
+  have hF₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ.toMonoidHom hF
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := heis K)
     (by rw [card_heis, hK3, factorization_card_SL_three (by omega), ← pow_mul, mul_comm])
-    (Sec5.isPGroup_of_isElemAbelian hF₁)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF₁)
   set ψ : projSL 3 K ≃* SL(3, K) := φ.trans (MulAut.conj g⁻¹) with hψ
   have hF₂le : F.map ψ.toMonoidHom ≤ heis K := by
     rw [hψ, map_trans_conj]
     exact Item434AltPerm.map_conj_inv_le hg
-  have hF₂ := isElemAbelian_map_hom ψ.toMonoidHom hF
+  have hF₂ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hF
   obtain ⟨a₀, b₀, -, hle⟩ := exists_le_lineSub hF₂le fun x hx y hy =>
     congrArg Subtype.val (hF₂.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   refine le_centralizer_of_map ψ (le_centralizer_of_commutator_pow_three hle ?_ hF₂ ?_
@@ -118,15 +107,15 @@ theorem le_centralizer_projSU_three {e : ℕ} (he : 1 ≤ e)
   have hσ := unitaryInvolution_involutive hK
   have : Finite (SU (unitaryInvolution K 3 e) 3) := Finite.of_injective _ Subtype.val_injective
   let φ : projSU 3 3 e ≃* SU (unitaryInvolution K 3 e) 3 := (suEquivProjSU (by omega)).symm
-  have hF₁ := isElemAbelian_map_hom φ.toMonoidHom hF
+  have hF₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ.toMonoidHom hF
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := heisU hσ)
     (by rw [card_heisU hK, factorization_card_SU_three (by omega), ← pow_mul, mul_comm])
-    (Sec5.isPGroup_of_isElemAbelian hF₁)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF₁)
   set ψ : projSU 3 3 e ≃* SU (unitaryInvolution K 3 e) 3 := φ.trans (MulAut.conj g⁻¹) with hψ
   have hF₂le : F.map ψ.toMonoidHom ≤ heisU hσ := by
     rw [hψ, map_trans_conj]
     exact Item434AltPerm.map_conj_inv_le hg
-  have hF₂ := isElemAbelian_map_hom ψ.toMonoidHom hF
+  have hF₂ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ.toMonoidHom hF
   refine le_centralizer_of_map ψ (le_centralizer_of_commutator_pow_three hF₂le ?_ hF₂ ?_
     (hT.map _) ?_)
   · intro v hv hv1 w hwv r hr

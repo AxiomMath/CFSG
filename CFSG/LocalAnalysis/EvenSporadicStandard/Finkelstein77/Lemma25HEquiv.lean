@@ -10,11 +10,6 @@ open Subgroup CFSG.ComponentClassification.AschbacherTheorem3
 
 variable {G : Type} [Group G]
 
-theorem isDihedral_of_mulEquiv {A B : Subgroup G} (e : A ≃* B) (h : IsDihedralTwoGroup B) :
-    IsDihedralTwoGroup A := by
-  obtain ⟨n, hn, ⟨f⟩⟩ := h
-  exact ⟨n, hn, ⟨e.trans f⟩⟩
-
 theorem isSemidihedral_of_mulEquiv {A B : Subgroup G} (e : A ≃* B)
     (h : IsSemidihedralTwoGroup B) : IsSemidihedralTwoGroup A := by
   obtain ⟨n, hn, ⟨f⟩⟩ := h

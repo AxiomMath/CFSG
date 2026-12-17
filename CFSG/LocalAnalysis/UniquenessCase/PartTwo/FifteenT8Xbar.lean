@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenT8Abs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,10 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement Pointwise IsMulCommutative
 
 variable {W : Type} [CommGroup W]
-
-private lemma card_subgroupOf_of_le {G : Type*} [Group G] {E U : Subgroup G} (hU : U ≤ E) :
-    Nat.card ↥(U.subgroupOf E) = Nat.card U := by
-  rw [← Subgroup.card_subtype E (U.subgroupOf E), Subgroup.map_subgroupOf_eq_of_le hU]
 
 theorem s15_T8_xbar [Finite W] {Mb : Subgroup (MulAut W)} {B : Fin 4 → Subgroup (MulAut W)}
     {Y : Fin 4 → Subgroup W} {r : ℕ} (hB : T8Blocks Mb B Y r) {S : Subgroup (MulAut W)}

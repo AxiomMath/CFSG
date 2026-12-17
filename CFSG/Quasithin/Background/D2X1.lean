@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Tools
 public import CFSG.Quasithin.Background.D2Cyclic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -81,7 +82,7 @@ theorem exists_pow_eq_on_commV (hV : ∀ v : V, v ^ 2 = 1) {X P : Subgroup (MulA
   have hfix : ∀ v ∈ commV P, y v = v → v = 1 := by
     intro v hv hyv
     have hvfix : v ∈ fixV P := by
-      rw [← hyz]; exact mem_fixV_zpowers_iff.mpr hyv
+      rw [← hyz]; exact mem_fixV_zpowers_iff_apply.mpr hyv
     have : v ∈ commV P ⊓ fixV P := ⟨hv, hvfix⟩
     rw [hinf] at this
     exact this
@@ -92,8 +93,8 @@ theorem exists_pow_eq_on_commV (hV : ∀ v : V, v ^ 2 = 1) {X P : Subgroup (MulA
       rw [Nat.card_eq_one_iff_unique]
       exact ⟨⟨fun a b => Subtype.ext ((h a a.2).trans (h b b.2).symm)⟩, ⟨1⟩⟩
     omega
-  have hyv : y v₀ ∈ commV P := commV_smul_mem hinvP hv₀
-  have hyyv : y (y v₀) ∈ commV P := commV_smul_mem hinvP hyv
+  have hyv : y v₀ ∈ commV P := commV_apply_mem_of_normalizes hinvP hv₀
+  have hyyv : y (y v₀) ∈ commV P := commV_apply_mem_of_normalizes hinvP hyv
   have hne1 : y v₀ ≠ v₀ := fun h => hv₀1 (hfix v₀ hv₀ h)
   have hne2 : y (y v₀) ≠ v₀ := by
     intro h
@@ -165,7 +166,7 @@ theorem invariant_zpowers {t : MulAut V} (ht2 : t ^ 2 = 1) {U : Subgroup V}
     (hU : ∀ u ∈ U, t u ∈ U) : ∀ x ∈ Subgroup.zpowers t, ∀ u ∈ U, x u ∈ U := by
   intro x hx u hu
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases zpow_involution ht2 k with e | e
+  rcases zpow_sq_eq ht2 k with e | e
   · rw [e]; simpa using hu
   · rw [e]; exact hU u hu
 
@@ -189,8 +190,8 @@ theorem fixes_W_of_swap (hV : ∀ v : V, v ^ 2 = 1) {X Y₁ Y₂ : Subgroup (Mul
     rw [hcomm]
     exact commSub_le_of_invariant (invariant_zpowers ht2 hS)
   have hle : commV Y₁ ⊔ commV Y₂ ≤ commV (Gk X 1) :=
-    sup_le (commV_mono (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) Y₁ hY₁))
-      (commV_mono (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) Y₂ hY₂))
+    sup_le (H13.Mat.commV_mono_mat (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) Y₁ hY₁))
+      (H13.Mat.commV_mono_mat (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) Y₂ hY₂))
   obtain ⟨-, hinf⟩ := Gk_decomp hV hO2 1
   obtain ⟨-, hstabW⟩ := stab_commV_Gk (k := 1) ht.1
   intro w hw
@@ -221,8 +222,8 @@ theorem fixes_W_of_two_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ P₁ : Subgr
     intro P hP y hy
     rw [htinv]
     exact hnorm P hP y hy |> fun h => by rwa [htinv] at h
-  have hV₀t : ∀ u ∈ commV P₀, t u ∈ commV P₀ := fun u hu => commV_smul_mem (hnorm P₀ hn₀) hu
-  have hF₀t : ∀ u ∈ fixV P₀, t u ∈ fixV P₀ := fun u hu => fixV_smul_mem (hnorm' P₀ hn₀) hu
+  have hV₀t : ∀ u ∈ commV P₀, t u ∈ commV P₀ := fun u hu => commV_apply_mem_of_normalizes (hnorm P₀ hn₀) hu
+  have hF₀t : ∀ u ∈ fixV P₀, t u ∈ fixV P₀ := fun u hu => B69.mem_fixV_of_conj (hnorm' P₀ hn₀) hu
   have hd : IsDirectSum ⊤ (commV P₀) (fixV P₀) := ⟨hsup0, hinf0⟩
   have hrk_sum := rk_commSub_isDirectSum (g := t) hd (invariant_zpowers ht2 hV₀t)
     (invariant_zpowers ht2 hF₀t)
@@ -230,7 +231,7 @@ theorem fixes_W_of_two_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ P₁ : Subgr
   have hV₁le : commV P₁ ≤ fixV P₀ := by
     intro w hw y hy
     exact Xk_centralizes hV hk hP₁ hP₀ hne (Xk_commute hV hk P₁ hP₁ P₀ hP₀) y hy w hw
-  have hV₁t : ∀ u ∈ commV P₁, t u ∈ commV P₁ := fun u hu => commV_smul_mem (hnorm P₁ hn₁) hu
+  have hV₁t : ∀ u ∈ commV P₁, t u ∈ commV P₁ := fun u hu => commV_apply_mem_of_normalizes (hnorm P₁ hn₁) hu
   have hrk₁ := rk_commSub_inverted hV ht hP₁ hn₁
   have hle₁ : commSub (commV P₁) (Subgroup.zpowers t) ≤ commSub (fixV P₀) (Subgroup.zpowers t) :=
     commSub_mono hV₁le le_rfl
@@ -248,7 +249,7 @@ theorem fixes_W_of_two_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ P₁ : Subgr
   have hmem1 : t w * w⁻¹ ∈ commV P₁ :=
     commSub_le_of_invariant (invariant_zpowers ht2 hV₁t) hmem
   have hP₁le : commV P₁ ≤ commV (Gk X 1) :=
-    commV_mono (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) P₁ hP₁)
+    H13.Mat.commV_mono_mat (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) P₁ hP₁)
   have h1 : t w * w⁻¹ ∈ commV (Gk X 1) ⊓ fixV (Gk X 1) :=
     ⟨hP₁le hmem1, (fixV (Gk X 1)).mul_mem htw ((fixV (Gk X 1)).inv_mem hw)⟩
   rw [hinf, Subgroup.mem_bot, mul_inv_eq_one] at h1
@@ -304,7 +305,7 @@ theorem fixes_commV_of_inverted {P : Subgroup (MulAut V)} {t x : MulAut V} (ht2 
     (htP : ∀ v ∈ commV P, t v = v) : ∀ v ∈ commV P, x v = v := by
   have htinv : t⁻¹ = t := by rw [inv_eq_iff_mul_eq_one, ← pow_two, ht2]
   intro v hv
-  have hxv : x v ∈ commV P := commV_smul_mem hxP hv
+  have hxv : x v ∈ commV P := commV_apply_mem_of_normalizes hxP hv
   have h1 : (t * x * t⁻¹) v = x v := by
     show t (x (t⁻¹ v)) = x v
     rw [htinv, htP v hv]
@@ -364,8 +365,8 @@ theorem fixes_W_of_one_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ : Subgroup (
       have := hnorm₀ y hy
       rw [htinv] at this ⊢
       exact this
-    have hV₀t : ∀ u ∈ commV P₀, t u ∈ commV P₀ := fun u hu => commV_smul_mem hnorm₀ hu
-    have hF₀t : ∀ u ∈ fixV P₀, t u ∈ fixV P₀ := fun u hu => fixV_smul_mem hnorm₀' hu
+    have hV₀t : ∀ u ∈ commV P₀, t u ∈ commV P₀ := fun u hu => commV_apply_mem_of_normalizes hnorm₀ hu
+    have hF₀t : ∀ u ∈ fixV P₀, t u ∈ fixV P₀ := fun u hu => B69.mem_fixV_of_conj hnorm₀' hu
     have hd : IsDirectSum ⊤ (commV P₀) (fixV P₀) := ⟨hsup0, hinf0⟩
     have hrk_sum := rk_commSub_isDirectSum (g := t) hd (invariant_zpowers ht2 hV₀t)
       (invariant_zpowers ht2 hF₀t)
@@ -420,7 +421,7 @@ theorem fixes_W_of_one_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ : Subgroup (
       exact fixV_fittingOf_eq_bot hV hO2 c.hyp.comm_fitting
     have hFbot : F = ⊥ := le_bot_iff.mp (hfixR ▸ hFfix)
     have hWfix : W ≤ fixV (Subgroup.zpowers t) := commSub_eq_bot_iff.mp hFbot
-    exact htw₀ (mem_fixV_zpowers_iff.mp (hWfix hw₀))
+    exact htw₀ (mem_fixV_zpowers_iff_apply.mp (hWfix hw₀))
   obtain ⟨x, hxR, hxinv, w₁, hw₁, hxw₁⟩ := hxex
   have hxX : x ∈ X := hRX hxR
   have hx1 : x ≠ 1 := by intro h; apply hxw₁; rw [h]; rfl
@@ -441,10 +442,10 @@ theorem fixes_W_of_one_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ : Subgroup (
     intro P hP hne
     refine fixes_commV_of_inverted ht2 hx3 hxinv (hxn P hP) ?_
     intro v hv
-    exact mem_fixV_zpowers_iff.mp
+    exact mem_fixV_zpowers_iff_apply.mp
       (commV_le_fixV_of_commutes hV hk ht2 hP (hcen P hP hne) hv)
   obtain ⟨p, hpP₀, hp⟩ := exists_pow_eq_on_commV hV hP₀ (hxcomm P₀ hP₀)
-    (fun v hv => commV_smul_mem (hxn P₀ hP₀) hv)
+    (fun v hv => commV_apply_mem_of_normalizes (hxn P₀ hP₀) hv)
   have hP₀Y : P₀ ≤ Y := le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) P₀ hP₀
   have hP₀F : P₀ ≤ fittingOf X := hP₀.1
   have hpinv : p⁻¹ ∈ P₀ := P₀.inv_mem hpP₀
@@ -453,7 +454,7 @@ theorem fixes_W_of_one_inverted (hV : ∀ v : V, v ^ 2 = 1) {X P₀ : Subgroup (
     rw [hY, (D2_12_2 (X := X) hV hk).1]
     refine iSup₂_le fun Q hQ => ?_
     intro v hv
-    refine mem_fixV_zpowers_iff.mpr ?_
+    refine mem_fixV_zpowers_iff_apply.mpr ?_
     by_cases hQ0 : Q = P₀
     · subst hQ0
       show p⁻¹ (x v) = v
@@ -537,7 +538,7 @@ theorem tinv_fixes_W_or_commV (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut 
       iSup₂_le fun P hP => commV_le_fixV_of_commutes hV hk ht2 hP (hcen P hP)
     intro w hw
     rw [h1] at hw
-    exact mem_fixV_zpowers_iff.mp (h2 hw)
+    exact mem_fixV_zpowers_iff_apply.mp (h2 hw)
   · left
     push Not at hcen
     obtain ⟨P₀, hP₀, y₀, hy₀, hne₀⟩ := hcen
@@ -568,7 +569,7 @@ theorem commV_Gk_ne_bot {X : Subgroup (MulAut V)} (hne : (Xk X 1).Nonempty) :
   obtain ⟨P, hP⟩ := hne
   intro h
   have h1 : commV P ≤ commV (Gk X 1) :=
-    commV_mono (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) P hP)
+    H13.Mat.commV_mono_mat (le_iSup₂ (f := fun Z (_ : Z ∈ Xk X 1) => Z) P hP)
   rw [h, le_bot_iff] at h1
   have h2 : rk (commV P) = 2 * 1 := hP.2.2
   rw [h1, rk_bot] at h2
@@ -657,7 +658,7 @@ theorem exists_moved_pair (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)} 
     set S : Xk X 1 → Subgroup V := fun P => commV (P : Subgroup (MulAut V)) with hS
     have hSind : iSupIndep S := (D2_12_2 (X := X) hV hk).2
     have hSinv : ∀ P, ∀ x ∈ Subgroup.zpowers t, ∀ u ∈ S P, x u ∈ S P := fun P =>
-      invariant_zpowers ht2 (fun u hu => commV_smul_mem (hn P P.2) hu)
+      invariant_zpowers ht2 (fun u hu => commV_apply_mem_of_normalizes (hn P P.2) hu)
     have hsup : (⨆ P, S P) = ⊤ := by
       rw [hS]
       simp only
@@ -774,7 +775,7 @@ theorem CycCtx.faithful_zpowers (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAu
     ∀ a ∈ Subgroup.zpowers t, (∀ y ∈ pCoreOf 3 X, a * y = y * a) → a = 1 := by
   intro a ha hc
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rcases zpow_involution ht.2.2.1 k with e | e
+  rcases zpow_sq_eq ht.2.2.1 k with e | e
   · exact e
   · exfalso
     rw [e] at hc
@@ -853,7 +854,7 @@ theorem rk_inf_fixV_pos_of_isPGroup_two (hV : ∀ v : V, v ^ 2 = 1) {E : Subgrou
     rcases Nat.eq_zero_or_pos (rk U) with h0 | h0
     · exact absurd ((rk_eq_zero_iff hV).mp h0) hU0
     · exact h0
-  have := rk_fixV_pos_of_isPGroup_two hVU (isPGroup_autSub (U := U) hE) hrkU
+  have := SmithD321.rk_fixV_pos hVU (isPGroup_autSub (U := U) hE) hrkU
   omega
 
 theorem card_Xk_le_rk_fixV (hV : ∀ v : V, v ^ 2 = 1) {X E : Subgroup (MulAut V)}
@@ -869,7 +870,7 @@ theorem card_Xk_le_rk_fixV (hV : ∀ v : V, v ^ 2 = 1) {X E : Subgroup (MulAut V
   have hpos : ∀ P : Xk X 1, 1 ≤ rk (S P) := by
     intro P
     have hU : ∀ g ∈ E, ∀ u ∈ commV (P : Subgroup (MulAut V)), g u ∈ commV (P : Subgroup (MulAut V)) :=
-      fun g hg u hu => commV_smul_mem (hEn g hg P P.2) hu
+      fun g hg u hu => commV_apply_mem_of_normalizes (hEn g hg P P.2) hu
     have hU0 : commV (P : Subgroup (MulAut V)) ≠ ⊥ := by
       intro h
       have h2 : rk (commV (P : Subgroup (MulAut V))) = 2 * 1 := P.2.2.2

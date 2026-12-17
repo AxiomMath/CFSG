@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42L2Nat
 public import CFSG.Quasithin.Background.FFC4Pair
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -81,7 +82,7 @@ theorem natL2_weight {L E : Subgroup (MulAut W)} {n : ℕ} (hnat : BinaryNatural
     (hEN : E ≤ Subgroup.normalizer (L : Set (MulAut W))) (hE : IsElemAbelian2 E) :
     rk ↥E ≤ rkIdx (fixV E) := by
   obtain ⟨K, hKf, hKfin, hK, π, hπ⟩ := hnat
-  have : CharP K 2 := FFC.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hn : 1 ≤ n := by
     rcases Nat.eq_zero_or_pos n with rfl | h
     · have h1 := Finite.one_lt_card (α := K)
@@ -101,7 +102,7 @@ theorem natL2_weight {L E : Subgroup (MulAut W)} {n : ℕ} (hnat : BinaryNatural
     rw [map_pow, map_one]
     apply Multiplicative.toAdd.injective
     rw [toAdd_pow, toAdd_one, two_nsmul]
-    exact B69.ffVec_add_self _
+    exact ffVec_add_self _
   by_contra hlt
   push Not at hlt
   have h1 := (B1.card_lt_iff hV hE).2 hlt

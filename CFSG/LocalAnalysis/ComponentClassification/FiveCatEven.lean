@@ -18,19 +18,6 @@ namespace CFSG.ComponentClassification.SolMax.FiveCat
 open CFSG Subgroup CatLeaf Equiv
 open CFSG.ComponentClassification.SolMax.FiveCat.Even
 
-private theorem card_L2_16 {S : Type} [Group S] (h : Blueprint.LieModel S .PSL 2 2 4) :
-    Nat.card S = 4080 :=
-  (CFSG.GH74.card_of_lieModel_PSL (by norm_num) h).trans (by decide)
-
-private theorem card_L3_4 {S : Type} [Group S] (h : Blueprint.LieModel S .PSL 3 2 2) :
-    Nat.card S = 20160 :=
-  (CFSG.GH74.card_of_lieModel_PSL (by norm_num) h).trans (by decide)
-
-private theorem card_U3_4 {S : Type} [Group S] (h : Blueprint.LieModel S .PSU 3 2 2) :
-    Nat.card S = 62400 :=
-  ((CFSG.Timmesfeld.card_statedClassicalModel_two
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) h)).2.1 rfl).trans (by decide)
-
 theorem fivePump_even_PSL
     : FivePumpEvenClause .PSL :=
   fivePumpEven_of_inner_outer (evenFiveInner .PSL)

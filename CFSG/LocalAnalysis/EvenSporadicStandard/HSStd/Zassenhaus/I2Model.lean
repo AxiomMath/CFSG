@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2Module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.SpecialSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.SylowTransfer
-public import Certificates.Certificate117021
+import Certificates.Kernel.Misc.Perm.HS100.NGlue
+import Certificates.Kernel.Misc.Perm.HS100.SpGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2ModelData
 
 public section
 
@@ -69,10 +71,10 @@ theorem i2_perm_model :
         r 0 * r 1 * (r 0 * r 1) ∈ E := by
   classical
   obtain ⟨E, hEdef, hNeq, hspec⟩ := zas_special_spec_ext
-  have hS : zasSpecialOK = true := Certificates.certificate117002
+  have hS : zasSpecialOK = true := CertificateChecks.KernelMisc.HS100.Sp.zasSpecialOK_true
   simp only [zasSpecialOK, Bool.and_eq_true, beq_iff_eq, and_assoc] at hS
   obtain ⟨-, h1, -, -, -, -, -, h7, h8, -⟩ := hS
-  have hall : i2ModelOK = true := Certificates.certificate117021
+  have hall : i2ModelOK = true := CertificateChecks.KernelMisc.HS100.N.i2ModelOK_true
   simp only [i2ModelOK, Bool.and_eq_true, decide_eq_true_eq, and_assoc, beq_iff_eq,
     List.all_eq_true] at hall
   obtain ⟨c1, c2, c3, v0, v1, m00, m11, m01, n0, n1, hlen, hlt, hpw⟩ := hall

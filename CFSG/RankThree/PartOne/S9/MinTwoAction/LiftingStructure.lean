@@ -84,7 +84,7 @@ theorem false_of_two_atoms (hpd : (p = 7 ∧ d = 3) ∨ (p = 5 ∧ d = 4)) (hS :
     have hle : (T ∪ T').ncard ≤ 15 := hcard ▸ Set.ncard_le_ncard hsub (Set.toFinite _)
     have hint := Set.ncard_union_add_ncard_inter T T' (Set.toFinite _) (Set.toFinite _)
     have hne : (T ∩ T').Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro h0
       rw [h0, Set.ncard_empty] at hint
       omega

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitNsWit
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGSLTag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,16 +20,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_inf_centralizer {G₀ : Subgroup G} {x b : G}
-    (hb : b ∈ Subgroup.normalizer (G₀ : Set G)) (hxb : x * b = b * x) :
-    b ∈ Subgroup.normalizer ((G₀ ⊓ Subgroup.centralizer {x} : Subgroup G) : Set G) := by
-  have hbx : b ∈ Subgroup.centralizer ({x} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr hxb.symm
-  have hbG := Subgroup.mem_normalizer_iff.mp hb
-  have hbC := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hbx)
-  exact Subgroup.mem_normalizer_iff.mpr fun h =>
-    ⟨fun h' => ⟨(hbG h).mp h'.1, (hbC h).mp h'.2⟩, fun h' => ⟨(hbG h).mpr h'.1, (hbC h).mpr h'.2⟩⟩
-
 variable [Finite G]
 
 theorem mem_normalizer_of_le_isComponentOf {H K J : Subgroup G} {y : G}
@@ -40,7 +32,7 @@ theorem mem_normalizer_of_le_isComponentOf {H K J : Subgroup G} {y : G}
     CFSG.LocalAnalysis.ComponentInitial.conjSub_eq_of_mem_normalizer hyH
   rw [e] at h1
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute h1 hK with h | h
-  · exact hn (mem_normalizer_of_map_conj_eq h)
+  · exact hn (mem_normalizer_of_map_conj_eq' h)
   · apply CFSG.LocalAnalysis.ComponentInitial.not_le_centralizer_self_of_isQuasisimple hJ
     have hJK' : J ≤ K.map (MulAut.conj y).toMonoidHom := by
       intro j hj
@@ -97,7 +89,7 @@ theorem dvd_card_of_isComponentOf_of_tag (hT : GGNonsplitTag t) (hP : GGLayerPDi
     have hbL₁ : b ∈ Subgroup.centralizer (L₁ : Set G) := Subgroup.mem_centralizer_iff.mpr
       fun l hl => Subgroup.mem_centralizer_singleton_iff.mp (hL₁.1 hl).2
     have hbK := mem_normalizer_of_le_isComponentOf hK hL₁.2.2 hLK
-      (mem_normalizer_inf_centralizer hbN hxb) hbL₁
+      (k148f_normalizer_inf hbN hxb) hbL₁
     exact hT.2 G n f ψ _ hpres p hctx.prime hctx.ne_two hq1 hq2 b x hbp hxp hxb.symm hbN hxN hbD
       hxD L₁ K hL₁ hpL hK hLK hbK
       (largeEvenMarking_mono (fun lab R _ I F θ h => Or.inl (Or.inl h.1)) hctx.stdType.1)

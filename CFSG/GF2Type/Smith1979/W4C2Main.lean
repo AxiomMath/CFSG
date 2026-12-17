@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1979.W4C2Dual
 public import CFSG.LargeExtraspecial.GLW4Elim
 public import CFSG.LargeExtraspecial.GLW4Config
 public import CFSG.LargeExtraspecial.GLRMain
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -58,7 +59,7 @@ theorem false_of_s12GammaLResidual_w4 [IsSimpleGroup G]
     · exact false_of_data_w4 haQ hne hw hR hP hmap hA hfus
     · refine false_of_data_w4 haQ hne hw hR hP.symm ?_ hB fun k hk => (hfus k hk).symm
       intro σ hσ hσX
-      have hσσ : σ * σ ∈ S.Xbar12 g := s12_mul_mem_of_relIndex_two hind hσ hσ hσX hσX
+      have hσσ : σ * σ ∈ S.Xbar12 g := mul_mem_of_relIndex_two hind hσ hσ hσX hσX
       have h1 := hP.map_A_eq hσσ
       rw [← hmap σ hσ hσX, ← Submodule.map_comp]
       exact h1

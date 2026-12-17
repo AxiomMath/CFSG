@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -134,7 +135,7 @@ theorem five_dvd_of_commute_inner614 (hK : IsOddPrimePower (Nat.card F)) (hcard 
       s ∈ commutator (PGL2 F) → 5 ∣ Nat.card U := by
     intro U s w hss hs1 hww hwinv hC hsJ
     have hsI : BenderSuzuki.PFAppendixIII.IsInvolution s := ⟨hs1, by rw [pow_two]; exact hss⟩
-    obtain ⟨g, -, hg⟩ := pgl2_inner_involutions_conjugate hK hcard hsJ hsI (hJ ▸ hzJ) hz
+    obtain ⟨g, -, hg⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard hsJ hsI (hJ ▸ hzJ) hz
     have hy'C : g⁻¹ * y * g ∈ U ⊔ Subgroup.zpowers w := by
       rw [← hC, Subgroup.mem_centralizer_singleton_iff]
       have e : y * z = z * y := hyz.eq

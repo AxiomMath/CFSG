@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.CentralFrobeniusLayerDegreeSquar
 import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 import CFSG.FeitThompson.Representations.FrobeniusAbelianKernelInducedCharacters
 import CFSG.FeitThompson.Representations.CentralFrobeniusFamilyDescription
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -37,12 +38,12 @@ theorem natCard_base : Nat.card S.base = p ^ q := by
     simp [S.finrank_line]
   have hc := Module.card_eq_pow_finrank (K := ZMod p) (V := V)
   rw [ZMod.card, hrk] at hc
-  rw [base_eq_range_inl,
+  rw [ScalarCoordinateSystem.base_eq_range_inl,
     Nat.card_congr (MonoidHom.ofInjective (inl_injective (φ := S.mulAutHom))).toEquiv.symm,
     Nat.card_congr Multiplicative.toAdd, Nat.card_eq_fintype_card, hc]
 
 theorem index_base : (S.base).index = Nat.card U := by
-  rw [base_eq_range_inl, index_range_inl]
+  rw [ScalarCoordinateSystem.base_eq_range_inl, index_range_inl]
 
 theorem sum_sq_degree_irrDetect_base :
     ∑ θ ∈ irrKerFinset S.base ⊥, θ 1 ^ 2 = (Nat.card U : ℂ) * ((p : ℂ) ^ q - 1) := by
@@ -89,7 +90,7 @@ theorem semiAut_pow_inl (n : ℕ) (v : V) :
 
 theorem bAutHom_apply_mem_base (β : Multiplicative (ZMod q)) {x : S.grp} (hx : x ∈ S.base) :
     S.bAutHom β x ∈ S.base := by
-  rw [base_eq_range_inl] at hx ⊢
+  rw [ScalarCoordinateSystem.base_eq_range_inl] at hx ⊢
   obtain ⟨y, rfl⟩ := hx
   obtain ⟨v, rfl⟩ : ∃ v : V, Multiplicative.ofAdd v = y := ⟨Multiplicative.toAdd y, rfl⟩
   rw [S.bAutHom_eq_semiAut_pow, S.semiAut_pow_inl]

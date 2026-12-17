@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.OddCoreNormalizerOfTI
 public import CFSG.GroupTheory.ComponentNormalizerOfTI
 public import CFSG.GroupTheory.TISylowNormalizer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Statements
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

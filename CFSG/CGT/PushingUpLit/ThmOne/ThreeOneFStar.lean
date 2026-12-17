@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CentralizerCondition
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 
 public section
 
@@ -15,51 +16,7 @@ open scoped commutatorElement
 
 variable {L : Type*} [Group L]
 
-variable (L) in
-theorem pCore_quotient_by_pCore_eq_bot (p : ℕ) : pCore p (L ⧸ pCore p L) = ⊥ := by
-  set N : Subgroup L := pCore p L with hN
-  set K : Subgroup L := (pCore p (L ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup p K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (pCore_isPGroup (G := L ⧸ N) (p := p)) ⟨_, hk⟩
-    have h1 : k ^ p ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (pCore_isPGroup (G := L) (p := p)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hKN hx
-
 variable [Finite L]
-
-theorem eq_bot_of_isPGroup_of_le_fittingSubgroup (h2 : pCore 2 L = ⊥) {S : Subgroup L}
-    (hS : IsPGroup 2 S) (hSF : S ≤ fittingSubgroup L) : S = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, hT⟩ := (hS.comap_subtype (K := fittingSubgroup L)).exists_le_sylow
-  have hle : (T : Subgroup (fittingSubgroup L)).map (fittingSubgroup L).subtype ≤ pCore 2 L :=
-    Sylow.map_le_pCore inferInstance inferInstance 2 T
-  rw [h2] at hle
-  rw [eq_bot_iff]
-  intro s hs
-  exact hle ⟨⟨s, hSF hs⟩, hT (show (⟨s, hSF hs⟩ : fittingSubgroup L) ∈
-    S.subgroupOf (fittingSubgroup L) from hs), rfl⟩
-
-theorem eq_one_of_mem_fittingSubgroup_of_pow (h2 : pCore 2 L = ⊥) {c : L}
-    (hc : c ∈ fittingSubgroup L) {k : ℕ} (hk : c ^ 2 ^ k = 1) : c = 1 := by
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-  have hZ : IsPGroup 2 (Subgroup.zpowers c) :=
-    IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-  have h := eq_bot_of_isPGroup_of_le_fittingSubgroup h2 hZ (Subgroup.zpowers_le.mpr hc)
-  rwa [Subgroup.zpowers_eq_bot] at h
 
 theorem le_pCore_of_isSubnormal_of_isPGroup {p : ℕ} [Fact p.Prime] {S : Subgroup L}
     (hS : S.IsSubnormal) (hp : IsPGroup p S) : S ≤ pCore p L := by
@@ -96,19 +53,6 @@ theorem mem_centralizer_of_commutator_mem_normalizer (h2 : pCore 2 L = ⊥) {P :
   rw [hpk, mul_one, mul_one, mul_inv_cancel] at hpow
   have hc1 : ⁅f, p⁆ = 1 := eq_one_of_mem_fittingSubgroup_of_pow h2 hcF hpow.symm
   exact (commutatorElement_eq_one_iff_mul_comm.mp hc1).symm
-
-theorem odd_card_fittingSubgroup_of_pCore_two_eq_bot (h2 : pCore 2 L = ⊥) :
-    Odd (Nat.card (fittingSubgroup L)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro hdvd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := fittingSubgroup L) 2 hdvd
-  have hx2 : (x : L) ^ 2 ^ 1 = 1 := by
-    rw [pow_one, ← Subgroup.coe_pow, ← hx, pow_orderOf_eq_one, Subgroup.coe_one]
-  have hx1 : (x : L) = 1 := eq_one_of_mem_fittingSubgroup_of_pow h2 x.2 hx2
-  have : x = 1 := Subtype.ext hx1
-  rw [this, orderOf_one] at hx
-  exact absurd hx (by norm_num)
 
 theorem commutator_fittingSubgroup_eq_bot_of_le_centralizer (h2 : pCore 2 L = ⊥)
     {P Y : Subgroup L} (hP : IsPGroup 2 P) (hYF : Y ≤ fittingSubgroup L)
@@ -169,7 +113,7 @@ theorem eq_bot_of_commutator_eq_bot (h2 : pCore 2 L = ⊥) {P : Subgroup L} (hP 
     have := ComponentClassification.GeneralizedFitting.centralizer_le_fitting L
     rw [← generalizedFitting_eq_componentClassification] at this
     exact this
-  exact eq_bot_of_isPGroup_of_le_fittingSubgroup h2 hP
+  exact Quasithin.SzQ.eq_bot_of_isPGroup_two_of_le_fitting h2 hP
     ((Subgroup.le_centralizer_iff.mp hstar).trans hcent)
 
 end CFSG.CGT.PushingUpLit.ThmOne

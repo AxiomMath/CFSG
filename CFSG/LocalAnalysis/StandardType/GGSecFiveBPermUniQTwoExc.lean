@@ -11,9 +11,7 @@ public import Certificates.Certificate68
 public import Certificates.Certificate72
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGTBJTwoNodeUnitary
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGSecFiveTier1OfPrim

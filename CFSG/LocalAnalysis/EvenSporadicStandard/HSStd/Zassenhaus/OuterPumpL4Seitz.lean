@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPump
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzFamilies
 import CFSG.Adapters.LieModelOrders
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpExcludeE
+import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPumpTChainTable
 
 public section
 
@@ -89,7 +90,7 @@ theorem not_evenStandardException_of_psl_four_pow
     exact absurd hgt (by decide)
   ·
     obtain ⟨e⟩ := h1
-    have h12 := two_pow_twelve_dvd_card_psl_four hi h
+    have h12 := two_pow_twelve_dvd_card_lieModel_T hi h
     rw [Nat.card_congr e.toEquiv] at h12
     change 2 ^ 12 ∣ Nat.card CFSG.Blueprint.NativeSporadic.He at h12
     rw [CFSG.Sporadic.He.card_He] at h12
@@ -109,6 +110,6 @@ theorem false_of_standard_l4_of_highPSL
   have hne : ((4 : ℕ), 2 ^ i) ≠ ((4 : ℕ), 1) := fun hp =>
     (Nat.one_lt_two_pow (by omega)).ne' (Prod.mk.inj hp).2
   exact hS G M hset ⟨4, 2 ^ i, le_rfl, hne,
-    CFSG.SeitzReduction.lieModel_of_mulEquiv (CFSG.SeitzReduction.quotientCenterMulEquiv hz) e⟩
+    LieModel.of_mulEquiv (CFSG.SeitzReduction.quotientCenterMulEquiv hz) e⟩
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer

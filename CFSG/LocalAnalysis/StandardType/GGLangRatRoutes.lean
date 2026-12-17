@@ -39,7 +39,7 @@ theorem langRatClassify
   have hcard : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcard]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   refine ⟨t, e, he', ?_⟩
   rcases mem_rigidTypes_or_mem_countTypes ht hr8 with hmem | hmem
   · exact Or.inl hmem

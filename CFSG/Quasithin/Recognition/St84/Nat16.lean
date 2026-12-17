@@ -132,7 +132,7 @@ theorem isElemAbelian_of_card_eq_sixteen {G : Type*} [Group G] {Q : Subgroup G} 
     rw [Finite.one_lt_card_iff_nontrivial]
     exact hQp.center_nontrivial
   have hxZ : x ∈ Subgroup.normalizer (Z : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (K := Subgroup.center ↥Q) hxQ
   have hXZ : X ≤ Subgroup.normalizer (Z : Set G) := Subgroup.zpowers_le.mpr hxZ
   have : Finite Z := Finite.of_injective
@@ -413,7 +413,7 @@ theorem natSec_iff_card_centralizer {G : Type} [Group G]
     (hT : IsSylowTwoOf T L) :
     (NatSec L ⊥ E ↔ Nat.card ↥(E ⊓ Subgroup.centralizer (T : Set G)) = 4) ∧
       (¬ NatSec L ⊥ E ↔ Nat.card ↥(E ⊓ Subgroup.centralizer (T : Set G)) = 2) := by
-  have hF := a5Facts
+  have hF := Certificates.certificate320030
   rcases h.exists_model' with ⟨hnat, ⟨M⟩⟩ | ⟨hnot, ⟨M⟩⟩
   · obtain ⟨sd⟩ := M.exists_sylowData hF.groupN h hT
     have h4 : Nat.card ↥(E ⊓ Subgroup.centralizer (T : Set G)) = 4 := by

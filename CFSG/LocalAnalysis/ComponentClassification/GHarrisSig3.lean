@@ -9,29 +9,11 @@ namespace CFSG.ComponentClassification.GHarris
 
 open CFSG CFSG.Open Subgroup CFSG.SignalizerFunctorTheorem
 
-theorem isCharacteristicP_two_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : IsCharacteristicP 2 A) : IsCharacteristicP 2 B := by
-  unfold IsCharacteristicP at h ⊢
-  intro b hb
-  rw [← pCore_map_iso 2 e] at hb ⊢
-  refine ⟨e.symm b, h ?_, by simp⟩
-  rw [mem_centralizer_iff] at hb ⊢
-  intro a ha
-  have h1 := hb (e a) ⟨a, ha, rfl⟩
-  apply e.injective
-  simpa using h1
-
-theorem isCharacteristicP_of_normal_le {Y : Type*} [Group Y] {Q : Subgroup Y} (hQn : Q.Normal)
-    (hQ : IsPGroup 2 Q) (hC : centralizer (Q : Set Y) ≤ Q) : IsCharacteristicP 2 Y := by
-  unfold IsCharacteristicP
-  have hQP : Q ≤ pCore 2 Y := le_sSup ⟨hQn, hQ⟩
-  exact (centralizer_le hQP).trans (hC.trans hQP)
-
 variable {G : Type} [Group G]
 
 theorem charTwoCent_map (φ : G ≃* G) {S : Subgroup G} (h : CharTwoCent S) :
     CharTwoCent (S.map φ.toMonoidHom) := by
-  have hC := centralizer_map_equiv φ S
+  have hC := CGT.PushingUpLit.Nine.centralizer_map_equiv φ S
   let e : centralizer (S : Set G) ≃* centralizer ((S.map φ.toMonoidHom : Subgroup G) : Set G) :=
     (φ.subgroupMap _).trans (MulEquiv.subgroupCongr hC.symm)
   have he := pPrimeCore_map_iso 2 e

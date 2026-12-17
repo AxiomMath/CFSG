@@ -30,7 +30,7 @@ theorem ggRankOne_card {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgrou
   have h4 : 4 ≤ LargeEvenTwoLocalRank p G := hβ.2.2.2
   obtain ⟨hnorm, φ, hker, hφ⟩ := ggRankOne_B_to_aut hcfg
   have hE : IsElemAbelian p φ.range := isElemAbelian_range_of_isElemAbelian hB φ
-  obtain ⟨hle, houter⟩ := ggRankOne_aut_rank hn hJ hp hp2 φ.range hE
+  obtain ⟨hle, houter⟩ := l48nA_general hn hJ hp hp2 φ.range hE
   have hmul : p ^ 2 * Nat.card φ.range = Nat.card B := by
     simpa only [hker] using Subgroup.card_ker_mul_card_range φ
   have h4le : p ^ 4 ≤ Nat.card B := by

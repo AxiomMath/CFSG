@@ -54,7 +54,7 @@ theorem good_eigen_data (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) (hq : �
   obtain ⟨v₀, hv₀, hv₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW
   have hv₀eig := mem_primaryComponent_X_sub_C.mp hv₀
   have hνp : ν ^ 3 = 1 := eigenvalue_pow_eq_one hx hv₀0 hv₀eig
-  have hνb : h.bar ν * ν = 1 := bar_eq_inv_of_pow_eq_one h hpq hνp
+  have hνb : h.bar ν * ν = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hνp
   have hev : Module.End.HasEigenvalue T ν :=
     Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hv₀eig, hv₀0⟩
   have hmem := X_sub_C_mem_primaryFactors hev

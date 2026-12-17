@@ -154,14 +154,14 @@ theorem four_of_gen (hp : E2.Pair X T M V g) (hJ : pCoreOf 2 X = kerIn M X)
     exists_fpf_of_pair hvX heX hv2 he2 (hJ2.to_le hPJ) hPX hXP hZc hve
   have hxX : x ∈ X := Subgroup.zpowers_le.mpr (X.mul_mem hvX heX) hxz
   have hXZ : X ≤ Subgroup.normalizer (Z : Set Γ) := fun y hy =>
-    B6.mem_normalizer_of_forall_mem
+    r5e_mem_normalizer_of_conj
       (fun z hz => by rw [← hZc z hz y hy, mul_inv_cancel_right]; exact hz)
       (fun z hz => by rw [← hZc z hz y⁻¹ (X.inv_mem hy), inv_mul_cancel_right]; exact hz)
   have hxZ : ∀ z ∈ Z, x * z * x⁻¹ = z := fun z hz => by
     rw [← hZc z hz x hxX, mul_inv_cancel_right]
   have hxY₂ : ∀ y ∈ Y₂, x * y * x⁻¹ ∈ Y₂ := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp (hXY₂ hxX) y).mp hy
-  obtain ⟨y₀, hy₀Y₁, hy₀Y₂⟩ := _root_.IsConcreteLE.exists_of_lt hY
+  obtain ⟨y₀, hy₀Y₁, hy₀Y₂⟩ := _root_.exists_mem_notMem_of_lt hY
   have hxne : ∃ y ∈ Y₁, x * y * x⁻¹ * y⁻¹ ∉ Y₂ := ⟨y₀, hy₀Y₁, fun h => hy₀Y₂
     (mem_of_commutator_mem hZY (hY.le.trans hY₁P) (hPX.trans hXZ) hxZ hxY₂ hxfpf
       (hY₁P hy₀Y₁) h)⟩

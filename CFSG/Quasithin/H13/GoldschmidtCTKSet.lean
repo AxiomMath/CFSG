@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A6S1514Core
 public import CFSG.Quasithin.H13.GoldschmidtCTKAbs
 public import CFSG.Quasithin.H13.GoldschmidtCTKCoh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -73,7 +77,7 @@ structure CTKHyp (S : Setting4 G T L V) : Prop where
   mul_mem' := by
     rintro x y ⟨hxL, hx⟩ ⟨hyL, hy⟩
     refine ⟨L.mul_mem hxL hyL, fun q hq => ?_⟩
-    rw [comm_mul_right]
+    rw [cmE_mul_right]
     exact V.mul_mem (hx q hq) ((Subgroup.mem_normalizer_iff.mp (S.frame.L_le hxL) _).mp (hy q hq))
   inv_mem' := by
     rintro x ⟨hxL, hx⟩
@@ -140,22 +144,7 @@ theorem Setting4.comm_V_Q (S : Setting4 G T L V) {q v : G}
 
 theorem Setting4.R_le_Q (S : Setting4 G T L V) (hhat : ¬ IsHatA6 L)
     {r : G} (hr : r ∈ L ⊓ Subgroup.centralizer (V : Set G)) : r ∈ pCoreOf 2 (L ⊔ T) :=
-  pCoreOf_le_pCoreOf_sup S.T_le_NL (S.inf_centralizer_le_pCoreOf hhat hr)
-
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {y : G}
-    (h : K.map (MulAut.conj y).toMonoidHom = K) : y ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    have : y * z * y⁻¹ ∈ K.map (MulAut.conj y).toMonoidHom := ⟨z, hz, by simp⟩
-    rwa [h] at this
-  · intro hz
-    rw [← h] at hz
-    obtain ⟨w, hw, hwz⟩ := hz
-    have : w = z := (MulAut.conj y).injective (by simpa using hwz)
-    rwa [this] at hw
+  U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL (S.inf_centralizer_le_pCoreOf hhat hr)
 
 theorem InD6.apply_five : ∀ σ : Perm (Fin 6), InD6 σ → σ 5 ≠ 5 → σ 5 = 4 := by
   decide +kernel
@@ -343,7 +332,7 @@ theorem Q_abelian {a b : G} (ha : a ∈ pCoreOf 2 (L ⊔ T)) (hb : b ∈ pCoreOf
     intro ℓ hℓ w hw
     have hmap : (⁅pCoreOf 2 (L ⊔ T), pCoreOf 2 (L ⊔ T)⁆).map (MulAut.conj ℓ).toMonoidHom =
         ⁅pCoreOf 2 (L ⊔ T), pCoreOf 2 (L ⊔ T)⁆ := by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer
+      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer'
         (le_normalizer_pCoreOf 2 (L ⊔ T) (Subgroup.mem_sup_left hℓ))]
     rw [← hmap]
     exact ⟨w, hw, rfl⟩
@@ -378,7 +367,7 @@ theorem Q_abelian {a b : G} (ha : a ∈ pCoreOf 2 (L ⊔ T)) (hb : b ∈ pCoreOf
 theorem comm_Q_L {q ℓ : G} (hq : q ∈ pCoreOf 2 (L ⊔ T)) (hℓ : ℓ ∈ L) : ⁅q, ℓ⁆ ∈ V := by
   obtain ⟨y, hy, r, hr, rfl⟩ := h.L_eq_YR hℓ
   have hrQ : r ∈ pCoreOf 2 (L ⊔ T) := S.R_le_Q h.hat hr
-  rw [comm_mul_right, show ⁅q, r⁆ = 1 by
+  rw [cmE_mul_right, show ⁅q, r⁆ = 1 by
     simp only [commutatorElement_def]
     rw [h.Q_abelian hq hrQ]
     group]
@@ -457,7 +446,7 @@ theorem T5_le_centralizer_CD : S.T5 ≤ Subgroup.centralizer (S.CD : Set G) := b
 end CTKHyp
 
 theorem Setting4.T5_relIndex_le_two (S : Setting4 G T L V) : S.T5.relIndex T ≤ 2 := by
-  refine A6Block.relIndex_le_two_of fun x hx y hy hxn hyn => ?_
+  refine relIndex_le_two_of fun x hx y hy hxn hyn => ?_
   have key : ∀ z ∈ T, z ∉ S.T5 → ∃ hz : z ∈ Subgroup.normalizer (V : Set G),
       S.frame.ρ ⟨z, hz⟩ 5 = 4 := by
     intro z hz hzn
@@ -483,7 +472,7 @@ theorem Setting4.normalizer_Q_le_NL (S : Setting4 G T L V) :
     omega
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G)) :=
     ⟨_, hQne, pCoreOf_isPGroup 2 _, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hLT : L ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
     le_normalizer_pCoreOf 2 _
   have hM := S.uniqueM.2 M' ⟨hM', hLT.trans hle⟩
@@ -535,9 +524,9 @@ theorem normalizer_Q_le_NV :
   intro x hx
   have hxL := S.normalizer_Q_le_NL hx
   rw [← h.commutator_Q_L]
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer hx,
-    map_conj_eq_of_mem_normalizer hxL]
+  apply mem_normalizer_of_map_conj_eq_self
+  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' hx,
+    map_conj_eq_of_mem_normalizer' hxL]
 
 end CTKHyp
 

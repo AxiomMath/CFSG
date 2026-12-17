@@ -26,13 +26,6 @@ theorem wit_classRefl_transport {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U V : 
       ((φ g : ↥A') : V ≃ₗ[ZMod p] V) = e.symm.trans (((g : ↥A) : U ≃ₗ[ZMod p] U).trans e) := by
   exact owNm_classRefl_transport_aux hp hp2 Q Q' e he c hA hA'
 
-theorem wit_absIrred_transport {p : ℕ} (hp : p.Prime) {U V : Type} [AddCommGroup U] [Module (ZMod p) U]
-    [AddCommGroup V] [Module (ZMod p) V] (e : U ≃ₗ[ZMod p] V)
-    {A : Subgroup (U ≃ₗ[ZMod p] U)} {A' : Subgroup (V ≃ₗ[ZMod p] V)} (φ : ↥A ≃* ↥A')
-    (hφ : ∀ g : ↥A, ((φ g : ↥A') : V ≃ₗ[ZMod p] V) = e.symm.trans (((g : ↥A) : U ≃ₗ[ZMod p] U).trans e))
-    (h : AbsIrred p A) : AbsIrred p A' := by
-  exact owNm_absIrred_transport_aux hp e φ hφ h
-
 end CFSG.StandardType.ZS
 
 end

@@ -155,7 +155,7 @@ theorem card_closure_of_chainOK {b : Array Tab} {L : List (Equiv.Perm (Fin 275))
       simpa using horb
     rw [horb', orbitLengths]
     decide
-  have hcard := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 275) (by norm_num)
+  have hcard := EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 275) (by norm_num)
     (O := S.extract 0 4) (S := S) (W := sgsWords.toArray) (base := ([0, 1, 2] : List (Fin 275)))
     (hb := by decide) (chunks := 4) (by norm_num) hOS hSO hraw'
   rw [← hset]

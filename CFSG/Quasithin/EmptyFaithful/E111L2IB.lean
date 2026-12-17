@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2IA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,16 +17,10 @@ open CFSG.Open CFSG.Quasithin.Vol2.Ch11.SecB E111R
 
 variable {G : Type} [Group G]
 
-theorem relIndex_sup_eq_of_le_normalizer {H N : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (H ⊔ N) = N.relIndex H := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H N h).toEquiv.symm
-
 theorem eq_one_of_mem_centralizer' {D : Subgroup G} (hD : IsSimpleGroup ↥D)
     (hnab : ∃ a b : ↥D, a * b ≠ b * a) {x : G} (hx : x ∈ D)
     (hxc : x ∈ Subgroup.centralizer (D : Set G)) : x = 1 := by
-  have hZ := Vol2.Ch11.SecE3.center_eq_bot_of_simple hnab
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hc : (⟨x, hx⟩ : ↥D) ∈ Subgroup.center ↥D :=
     Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hxc y y.2)
   rw [hZ, Subgroup.mem_bot] at hc
@@ -32,11 +33,11 @@ theorem card_innerImage {X A S : Subgroup G} (hS : IsComp X S)
       (A ⊓ Subgroup.centralizer (S : Set G)).relIndex (A ⊓ Subgroup.normalizer (S : Set G)) := by
   set C := Subgroup.centralizer (S : Set G) with hC
   set V := A ⊓ Subgroup.normalizer (S : Set G) with hV
-  have hNC := normalizer_le_normalizer_centralizer S
+  have hNC := normalizer_le_normalizer_CE S
   have hI : innerImage A S ≤ Subgroup.normalizer (C : Set G) :=
     (innerImage_le_left A S).trans (Subgroup.le_normalizer.trans hNC)
-  have h1 := relIndex_sup_eq_of_le_normalizer hI
-  have h2 := relIndex_sup_eq_of_le_normalizer (inf_le_right.trans hNC : V ≤ _)
+  have h1 := relIndex_sup_right_of_le_normalizer hI
+  have h2 := relIndex_sup_right_of_le_normalizer (inf_le_right.trans hNC : V ≤ _)
   rw [← sup_innerImage hinn, h2] at h1
   have h3 : (A ⊓ C).relIndex V = C.relIndex V := by
     rw [← Subgroup.inf_relIndex_right (A ⊓ C) V, ← Subgroup.inf_relIndex_right C V]
@@ -118,8 +119,8 @@ theorem exists_conj_diagInner (hCV : C ⊔ (A ⊓ Subgroup.normalizer (S : Set G
     ∃ w ∈ diagInner A S C h.diagComm, ∀ x ∈ diagSub S C h.diagComm,
       a * x * a⁻¹ = w * x * w⁻¹ := by
   have hN : A ⊓ Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => h.comm hx.1 (h.CA hy)
-  obtain ⟨c, hc, v, hv, rfl⟩ := exists_mul_of_mem_sup hN (hCV ▸ ha)
+    CFSG.q_normalizes_of_comm fun x hx y hy => h.comm hx.1 (h.CA hy)
+  obtain ⟨c, hc, v, hv, rfl⟩ := SBd8.mem_sup_of_le_normalizer hN (hCV ▸ ha)
   obtain ⟨s, hsS, hsv⟩ := hinn v hv
   have hsI : s ∈ innerImage A S := mem_innerImage_of hv hsS hsv
   refine ⟨diagHom S C h.diagComm ⟨s, hsS⟩, ⟨⟨s, hsS⟩, hsI, rfl⟩, ?_⟩

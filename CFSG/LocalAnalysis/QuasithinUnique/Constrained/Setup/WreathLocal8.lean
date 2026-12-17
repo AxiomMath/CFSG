@@ -92,7 +92,7 @@ theorem exists_quotient_iso
     exact ⟨⟨x, hx⟩, rfl⟩
   have hker : f.ker = CFSG.pCore 2 ↥X := by
     have hQ : CFSG.pCore 2 ↥X = (blockQ X).subgroupOf X := by
-      rw [blockQ_eq_map X]
+      rw [HardMathSupport.Curtis.Proving.blockQ_eq_map X]
       exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective _).symm
     rw [hQ]
     ext x

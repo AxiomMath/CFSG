@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.FourFiveRedGrp
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveRedIso
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveRedBack
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveReduced
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,13 +33,13 @@ theorem fourFive_component_dichotomy {Q : Type} [Group Q] [Finite Q] {j : ℕ} (
     hU ▸ sup_le Subgroup.le_normalizer (fourFive_le_normalizer_orbit hX)
   have hXn : (X.subgroupOf U).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hXU).mpr hUnorm
-  have hCn : (C.subgroupOf U).Normal := hC ▸ fourFive_normal_inf_centralizer hUnorm
+  have hCn : (C.subgroupOf U).Normal := hC ▸ centralizer_inf_normal hUnorm
   have hCT : C ≤ T := fourFive_orbit_centralizer_le hT hN hJ hX hU hC
   have hXC : X ⊓ C = ⊥ := by
     refine eq_bot_iff.mpr fun x hx => ?_
     have : x ∈ X ⊓ Subgroup.centralizer (X : Set Q) := ⟨hx.1, (hC ▸ hx.2).2⟩
     rwa [hXZ] at this
-  have hTUS : IsSylowIn 2 T U := fourFive_isSylowIn_of_le hT hTU
+  have hTUS : IsSylowIn 2 T U := ASInputs.isSylowIn_of_le_top hT hTU
   have hmin : ∀ K : Subgroup Q, K ≤ X → (K.subgroupOf U).Normal → K = ⊥ ∨ K = X :=
     fun K hKX hK => fourFive_orbit_minimal hN hJ hX hU hKX hK
   have hRed := fourFive_reduced_quotient hTUS hU hmin hXnc hXZ hC

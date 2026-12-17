@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526Defs
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526A
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526P0b
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -122,7 +123,7 @@ theorem isNatSum_tiM {T : Subgroup X} (hX : GNSetting X T) {Ls : Subgroup (X ⧸
     have hnL : L ≤ Subgroup.normalizer ((conjSub m ⁅L, gnV T⁆ : Subgroup X) : Set X) := by
       rw [hUm]
       intro l hl
-      exact mem_normalizer_commutator (V := gnV T) (liftOf_conj_aux1 (hnormL hl))
+      exact mem_normalizer_commutator (V := gnV T) (map_conj_eq_of_mem_normalizer' (hnormL hl))
     have hfix := isNatSum_tiM_aux_centralizes hX hL hC2' hne (IsNatSum.conj hN m) hU'V hnL
     rw [Subgroup.eq_bot_iff_forall]
     intro u hu

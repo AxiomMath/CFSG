@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Idx2Q
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocHNLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocHNSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarMain
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,7 +54,7 @@ theorem vPairs_nonempty_of_hsCover_of_mem
   have hSp : IsPGroup 2 S := P.isPGroup.map Cu.subtype
   have hScard : Nat.card S = 2 ^ 11 := by
     rw [hS, Subgroup.card_map_of_injective Cu.subtype_injective, P.card_eq_multiplicity, hCuCard,
-      factorization_two_177408000']
+      two_factorization_card_P1408]
   have hlt' : Nat.card S < 2 ^ (Nat.card L).factorization 2 := by
     rw [hScard]
     exact Nat.pow_lt_pow_right (by norm_num) hlt
@@ -71,7 +73,7 @@ theorem vPairs_nonempty_of_hsCover_of_mem
     have hcE : c ∈ E := D.mem_of_centralizer hcov M hc
     exact (le_sup_left : K ≤ K ⊔ zpowers u) (mem_subgroupOf.1 hcE)
   · intro z hz hzz
-    obtain ⟨hzK, hzc⟩ := mem_center_map_iff.1 hz
+    obtain ⟨hzK, hzc⟩ := mem_map_center_iff_ch615.1 hz
     have hzC : z ∈ Cu := hKC hzK
     have hzE : (⟨z, hzC⟩ : ↥Cu) ∈ E := mem_subgroupOf.2 hzK
     have hcen : (⟨⟨z, hzC⟩, hzE⟩ : ↥E) ∈ center ↥E := by
@@ -95,7 +97,7 @@ theorem vPairs_nonempty_of_hsCover_of_mem
       rw [← hKE, Subgroup.card_map_of_injective Cu.subtype_injective]
       exact hcardE
     unfold twoAdic
-    rw [h1, h2, factorization_two_card_E, Nat.Prime.factorization_pow Nat.prime_two]
+    rw [h1, h2, fac_range, Nat.Prime.factorization_pow Nat.prime_two]
     simp
 
 theorem sol78Local39Q_of_hsCover

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Rho
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57Fam
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -23,12 +25,6 @@ variable {ρ : Perm (Fin 7) →* MulAut S} {E₀ : Subgroup (Perm (Fin 7))}
 
 theorem swap_mul_self' (a b : Fin 7) : swap a b * swap a b = 1 := Equiv.swap_mul_self a b
 
-theorem swap_ne_one' {a b : Fin 7} (h : a ≠ b) : swap a b ≠ 1 := by
-  intro h1
-  have := congrArg (fun f : Perm (Fin 7) => f a) h1
-  simp [Equiv.swap_apply_left] at this
-  exact h this.symm
-
 theorem swap_mem_conjE {σ : Perm (Fin 7)} {a b a' b' : Fin 7} (ha : σ a = a') (hb : σ b = b')
     (h : swap a b ∈ E₀) : swap a' b' ∈ conjE σ E₀ := by
   rw [mem_conjE]
@@ -38,11 +34,6 @@ theorem swap_mem_conjE {σ : Perm (Fin 7)} {a b a' b' : Fin 7} (ha : σ a = a') 
     group
   rw [this]
   exact h
-
-theorem exists_third (a b c d : Fin 7) :
-    ∃ e f : Fin 7, e ≠ f ∧ e ≠ a ∧ e ≠ b ∧ e ≠ c ∧ e ≠ d ∧ f ≠ a ∧ f ≠ b ∧ f ≠ c ∧ f ≠ d := by
-  revert a b c d
-  decide +kernel
 
 theorem R2_false (D : MinOffData ρ E₀) (hcard : Nat.card E₀ = 4) {a b c d : Fin 7}
     (hnd : [a, b, c, d].Nodup) (h1 : swap a b ∈ E₀) (h2 : swap c d ∈ E₀) : False := by
@@ -83,7 +74,7 @@ theorem R2_false (D : MinOffData ρ E₀) (hcard : Nat.card E₀ = 4) {a b c d :
       Cs ρ (Subgroup.closure ({swap a' b'} : Set (Perm (Fin 7)))) =
         Cs ρ (Subgroup.closure ({swap c' d'} : Set (Perm (Fin 7)))) := by
     intro a' b' c' d' hab' hcd'
-    obtain ⟨e, f, hef, hea, heb, hec, hed, hfa, hfb, hfc, hfd⟩ := exists_third a' b' c' d'
+    obtain ⟨e, f, hef, hea, heb, hec, hed, hfa, hfb, hfc, hfd⟩ := exists_two_outside a' b' c' d'
     have h1' := hpair a' b' e f (by simp [hab', hef, hea.symm, heb.symm, hfa.symm, hfb.symm])
     have h2' := hpair e f c' d' (by simp [hef, hcd', hec, hed, hfc, hfd])
     rw [h1', h2']

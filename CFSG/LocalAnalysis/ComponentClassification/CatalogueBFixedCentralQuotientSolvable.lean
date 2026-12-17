@@ -39,12 +39,10 @@ public import CFSG.Quasithin.Background.B3Facts
 public import CFSG.Quasithin.Background.B3FourConj
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C4Statement
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
 public import CFSG.Quasithin.Background.E2TwoProofDefs
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F9Sixteen
@@ -62,7 +60,6 @@ public import CFSG.Quasithin.Background.SmithB45SL3Outer
 public import CFSG.Quasithin.Background.SmithB51LnRealB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.Vol2.Ch10SecA1011B
@@ -80,14 +77,11 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829LM1
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN0
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix5
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public noncomputable section
 

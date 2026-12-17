@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec3Conj
 public import CFSG.CGT.Timmesfeld75.Cfg214Gen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,22 +15,13 @@ variable {G : Type*} [Group G] {T T₁ : Subgroup G}
 
 section TwoGroups
 
-theorem isPGroup_two_zpowers_of_mul_self {b : G} (hb : b * b = 1) :
-    IsPGroup 2 (Subgroup.zpowers b) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hb2 : b ^ 2 = 1 := by rw [pow_two]; exact hb
-  rw [Subgroup.coe_pow, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hb2]
-
 theorem Sec3.exists_two_group_of_mem_cfgM (hS : Sec3 T T₁) {a b : G} (ha : a ∈ cfgM T T₁)
     (hb : b ∈ T ⊔ T₁) (hbb : b * b = 1) :
     ∃ S : Subgroup G, S ≤ T ⊔ T₁ ∧ IsPGroup 2 S ∧ a ∈ S ∧ b ∈ S := by
   refine ⟨Subgroup.zpowers b ⊔ cfgM T T₁, sup_le (Subgroup.zpowers_le.2 hb) (cfgM_le_sup T T₁),
     ?_, Subgroup.mem_sup_right ha, Subgroup.mem_sup_left (Subgroup.mem_zpowers b)⟩
   exact (isPGroup_two_zpowers_of_mul_self hbb).to_sup_of_normal_right'
-    (isPGroup_two_of_isElemAbelian hS.cfg.isElemAbelian_cfgM)
+    (Quasithin.G92.isPGroup_two_of_elem hS.cfg.isElemAbelian_cfgM)
     (Subgroup.zpowers_le.2 (hS.cfg.le_normalizer_cfgM hb))
 
 theorem Sec3.exists_conj_pair_of_not_common_two_group (hS : Sec3 T T₁) {a b : G}
@@ -47,7 +40,7 @@ theorem Sec3.exists_conj_pair_of_not_common_two_group (hS : Sec3 T T₁) {a b : 
   refine ⟨x, hx, y, hy, fun hxy => hno ⟨conjSubgroup x T, ?_, ?_, hax, hxy ▸ hby⟩, hax, haM, hby,
     hbM⟩
   · exact conjSubgroup_le_of_le_of_mem le_sup_left hx
-  · exact isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup hS.cfg.wc.1 x)
+  · exact Quasithin.G92.isPGroup_two_of_elem (isElemAbelian_conjSubgroup hS.cfg.wc.1 x)
 
 end TwoGroups
 
@@ -114,7 +107,7 @@ section Conjugacy
 theorem exists_pow_conj_of_odd_orderOf_mul {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hodd : Odd (orderOf (a * b))) : ∃ k : ℕ, ((a * b) ^ k)⁻¹ * a * (a * b) ^ k = b := by
   obtain ⟨k, hk⟩ := hodd
-  have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts ha hb) (k + 1)
+  have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj ha hb) (k + 1)
   have hpow : (a * b) ^ (2 * (k + 1)) = a * b := by
     rw [show 2 * (k + 1) = orderOf (a * b) + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
   rw [hpow] at h1
@@ -128,8 +121,8 @@ theorem Sec3.exists_conj_of_odd_pair (hS : Sec3 T T₁) {x y : G} (hx : x ∈ T 
     (hbM : b ∉ cfgM T T₁) : ∃ z ∈ T ⊔ T₁, z * a * z⁻¹ = b := by
   have haX : a ∈ T ⊔ T₁ := conjSubgroup_le_of_le_of_mem le_sup_left hx ha
   have hbX : b ∈ T ⊔ T₁ := conjSubgroup_le_of_le_of_mem le_sup_left hy hb
-  have haa := elemAbelian_mul_self (isElemAbelian_conjSubgroup hS.cfg.wc.1 x) ha
-  have hbb := elemAbelian_mul_self (isElemAbelian_conjSubgroup hS.cfg.wc.1 y) hb
+  have haa := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hS.cfg.wc.1 x) ha
+  have hbb := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hS.cfg.wc.1 y) hb
   obtain ⟨k, hk⟩ := exists_pow_conj_of_odd_orderOf_mul haa hbb
     (hS.odd_orderOf_mul hx hy hxy ha haM hb hbM)
   refine ⟨((a * b) ^ k)⁻¹,
@@ -144,7 +137,7 @@ theorem Sec3.exists_conj_of_invol (hS : Sec3 T T₁) {a b : G} (ha : a ∈ T ⊔
   obtain ⟨y, hy, hby⟩ := hS.invol b hb hbb hbM
   by_cases hxy : conjSubgroup x T = conjSubgroup y T
   · obtain ⟨w, hw, hwx⟩ := hS.exists_conj_ne hx
-    obtain ⟨c, hcw, hcM⟩ := IsConcreteLE.not_le_iff_exists.1 (hS.not_conj_le_cfgM hw)
+    obtain ⟨c, hcw, hcM⟩ := not_le_iff_exists_mem_notMem.1 (hS.not_conj_le_cfgM hw)
     obtain ⟨z₁, hz₁, hz₁'⟩ := hS.exists_conj_of_odd_pair hx hw hwx.symm hax haM hcw hcM
     obtain ⟨z₂, hz₂, hz₂'⟩ := hS.exists_conj_of_odd_pair hw hy (fun h => hwx (h.trans hxy.symm))
       hcw hcM hby hbM
@@ -157,8 +150,8 @@ theorem Sec3.exists_mem_normalizer_conj (hS : Sec3 T T₁) {a b : G} (ha : a ∈
     (haM : a ∉ cfgM T T₁) (hb : b ∈ T) (hbM : b ∉ cfgM T T₁) :
     ∃ z ∈ T ⊔ T₁, z ∈ Subgroup.normalizer (T : Set G) ∧ z * a * z⁻¹ = b := by
   obtain ⟨z, hz, hzab⟩ := hS.exists_conj_of_invol (Subgroup.mem_sup_left ha)
-    (elemAbelian_mul_self hS.cfg.wc.1 ha) haM (Subgroup.mem_sup_left hb)
-    (elemAbelian_mul_self hS.cfg.wc.1 hb) hbM
+    (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 ha) haM (Subgroup.mem_sup_left hb)
+    (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 hb) hbM
   refine ⟨z, hz, ?_, hzab⟩
   have hb1 : b ≠ 1 := fun h => hbM (h ▸ (cfgM T T₁).one_mem)
   refine mem_normalizer_of_conjSubgroup_eq (hS.cfg.wc.conj_eq_of_inf_ne_bot fun hbot => ?_)

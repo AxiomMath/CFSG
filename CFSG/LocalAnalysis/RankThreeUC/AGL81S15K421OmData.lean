@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421OmIota
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421OmTrans
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,11 +16,6 @@ theorem not_three_dvd_pow_add {Q : ℕ} (h : Q % 3 = 1 ∨ Q % 3 = 2) : ¬ 3 ∣
   intro hd
   have h1 := Nat.mod_eq_zero_of_dvd hd
   rcases h with h2 | h2 <;> simp [Nat.add_mod, Nat.pow_mod, h2] at h1
-
-theorem two_pow_mod_three (f : ℕ) : 2 ^ f % 3 = 1 ∨ 2 ^ f % 3 = 2 := by
-  induction f with
-  | zero => left; rfl
-  | succ k ih => rw [pow_succ]; omega
 
 theorem K421DataOm_holds : K421DataOm := by
   intro S _ _ p hp hp5 h

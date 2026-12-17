@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.FusionDatum
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_maximalEscapingPair (hd : UniqueFusionDatum T M U z)
   have hne : S.Nonempty := by
     obtain ⟨-, ⟨L', hL'⟩, -⟩ := hd.escaping_centralizer_odd_core_components hu₀ hu₀1 hu₀M
     exact ⟨(u₀, L'.map (Subgroup.centralizer ({u₀} : Set G)).subtype), hu₀, hu₀1, hu₀M,
-      isComponentIn_of_isComponent hL'⟩
+      ComponentEmbedding.isComponentIn_map_subtype hL'⟩
   obtain ⟨⟨u, L⟩, hp, hmax⟩ := Set.exists_max_image S (fun p => Nat.card p.2) (Set.toFinite S) hne
   exact ⟨u, L, hp.1, hp.2.1, hp.2.2.1, hp.2.2.2, fun j hj hj1 hjM K hK =>
     hmax (j, K) ⟨hj, hj1, hjM, hK⟩⟩
@@ -62,17 +63,6 @@ structure PairRecognition (M U L : Subgroup G) : Prop where
     ∀ n ∈ L ⊓ Subgroup.normalizer ((U ⊓ L : Subgroup G) : Set G), ∃ k : ℕ,
       ∀ x ∈ U, n⁻¹ * x * n = (g ^ k)⁻¹ * x * g ^ k
 
-theorem isPGroup_two (hd : UniqueFusionDatum T M U z) : IsPGroup 2 U := by
-  intro x
-  exact ⟨1, Subtype.ext (by simpa using hd.elem.2 x x.2)⟩
-
-theorem le_centralizer_of_mem (hd : UniqueFusionDatum T M U z) {u : G} (hu : u ∈ U) :
-    U ≤ Subgroup.centralizer ({u} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have := hd.elem.1.is_comm.comm (⟨x, hx⟩ : U) ⟨u, hu⟩
-  exact congrArg Subtype.val this
-
 theorem mul_comm_of_mem (hd : UniqueFusionDatum T M U z) {a b : G} (ha : a ∈ U) (hb : b ∈ U) :
     a * b = b * a :=
   congrArg Subtype.val (hd.elem.1.is_comm.comm (⟨a, ha⟩ : U) ⟨b, hb⟩)
@@ -81,26 +71,22 @@ theorem pairRecognition (hrec : LocalComponentRecognition) (hd : UniqueFusionDat
     {u : G} (hu : u ∈ U) (hu1 : u ≠ 1) (hH : ¬ Subgroup.centralizer ({u} : Set G) ≤ M)
     {L : Subgroup G} (hL : IsComponentIn L (Subgroup.centralizer ({u} : Set G))) :
     PairRecognition M U L := by
-  obtain ⟨S, hS, hUS⟩ := CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge
-    (le_centralizer_of_mem hd hu) (isPGroup_two hd)
+  obtain ⟨S, hS, hUS⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge
+    (UniqueFusionDatum.le_centralizer hd hu) (UniqueFusionDatum.isPGroup_U hd)
   obtain ⟨h1, h2, -, h4, -, h6, h7, h8, h9, h10, h11, h12, h13⟩ :=
     hrec G T M U z hd u hu hu1 hH S hS hUS L hL
   exact ⟨h1, h2, h4, h6, h7, h8, h9, h10, h11, h12, h13⟩
 
 theorem conjugate_U_eq (hd : UniqueFusionDatum T M U z) {g : G} (hg : g ∈ M) :
     CFSG.conjugate U g = U :=
-  conjugate_eq_iff_mem_normalizer.mpr (hd.normal hg)
-
-omit [Finite G] in
-theorem conjugate_M_eq {g : G} (hg : g ∈ M) : CFSG.conjugate M g = M :=
-  conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hg)
+  OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hd.normal hg)
 
 theorem conj_mem_U (hd : UniqueFusionDatum T M U z) {g u : G} (hg : g ∈ M) (hu : u ∈ U) :
     g⁻¹ * u * g ∈ U := by
   have h1 : u ∈ CFSG.conjugate U g⁻¹ := by
     rw [conjugate_U_eq hd (M.inv_mem hg)]
     exact hu
-  simpa using mem_conjugate_iff.mp h1
+  simpa using ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp h1
 
 theorem _root_.CFSG.QuasithinUnique.IsMaximalEscapingPair.conj
     (hd : UniqueFusionDatum T M U z) {u : G} {L : Subgroup G}
@@ -119,17 +105,17 @@ theorem _root_.CFSG.QuasithinUnique.IsMaximalEscapingPair.conj
         Subgroup.centralizer ({g⁻¹ * u * g} : Set G) := conjugate_centralizer_singleton u g
     intro x hx
     have h2 : x ∈ CFSG.conjugate (CFSG.conjugate (Subgroup.centralizer ({u} : Set G)) g) g⁻¹ := by
-      rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       exact hx
-    have h3 := conjugate_mono
+    have h3 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc
       (h1 ▸ hle : CFSG.conjugate (Subgroup.centralizer ({u} : Set G)) g ≤ M) g⁻¹ h2
-    rwa [conjugate_M_eq (M.inv_mem hg)] at h3
+    rwa [Quasithin.H13.conjugate_eq_self_of_mem (M.inv_mem hg)] at h3
   · have := isComponentIn_map (MulAut.conj g⁻¹) hL
     rw [← conjugate_centralizer_singleton]
     exact this
   · intro j hj hj1 hjM K hK
     have := hmax j hj hj1 hjM K hK
-    rwa [card_conjugate]
+    rwa [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
 
 theorem propagation_aux (hrec : LocalComponentRecognition)
     (hemb : ComponentEmbeddingUnderInvolution) (hd : UniqueFusionDatum T M U z) {u : G}

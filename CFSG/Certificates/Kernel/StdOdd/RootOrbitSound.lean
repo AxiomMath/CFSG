@@ -6,6 +6,7 @@ public import Mathlib.Data.ZMod.Defs
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -54,49 +55,6 @@ theorem exists_nthN {l : List ℕ} {x : ℕ} (h : x ∈ l) : ∃ c < lenN l, nth
     · exact ⟨0, by rw [lenN_cons]; omega, rfl⟩
     · obtain ⟨c, hc, e⟩ := ih h
       exact ⟨c + 1, by rw [lenN_cons]; omega, e⟩
-
-theorem add_eq_xor_of_disj : ∀ (n a b : ℕ), a < 2 ^ n → b < 2 ^ n →
-    (∀ q, a.testBit q = true → b.testBit q = false) → a + b = a ^^^ b
-  | 0, a, b, ha, hb, _ => by
-    have : a = 0 := by omega
-    have : b = 0 := by omega
-    subst_vars
-    rfl
-  | n + 1, a, b, ha, hb, hd => by
-    have ea : a = 2 ^ 1 * (a / 2) + a % 2 := by omega
-    have eb : b = 2 ^ 1 * (b / 2) + b % 2 := by omega
-    have hd2 : ∀ q, (a / 2).testBit q = true → (b / 2).testBit q = false := by
-      intro q hq
-      rw [← Nat.testBit_succ] at hq ⊢
-      exact hd _ hq
-    have ih := add_eq_xor_of_disj n (a / 2) (b / 2) (by rw [Nat.pow_succ] at ha; omega)
-      (by rw [Nat.pow_succ] at hb; omega) hd2
-    have h0 : a % 2 + b % 2 = a % 2 ^^^ b % 2 := by
-      rcases Nat.mod_two_eq_zero_or_one a with h1 | h1 <;>
-        rcases Nat.mod_two_eq_zero_or_one b with h2 | h2 <;> rw [h1, h2]
-      · rfl
-      · rfl
-      · rfl
-      · exfalso
-        have := hd 0 (by rw [Nat.testBit_zero, h1]; rfl)
-        rw [Nat.testBit_zero, h2] at this
-        exact absurd this (by decide)
-    have hlt : a % 2 ^^^ b % 2 < 2 ^ 1 :=
-      Nat.xor_lt_two_pow (by omega) (by omega)
-    have e : a + b = 2 ^ 1 * (a / 2 ^^^ b / 2) + (a % 2 ^^^ b % 2) := by
-      rw [← ih, ← h0]
-      omega
-    rw [e]
-    apply Nat.eq_of_testBit_eq
-    intro q
-    have ha' : a.testBit q = if q < 1 then (a % 2).testBit q else (a / 2).testBit (q - 1) := by
-      conv_lhs => rw [ea]
-      exact Nat.testBit_two_pow_mul_add _ (by omega) q
-    have hb' : b.testBit q = if q < 1 then (b % 2).testBit q else (b / 2).testBit (q - 1) := by
-      conv_lhs => rw [eb]
-      exact Nat.testBit_two_pow_mul_add _ (by omega) q
-    rw [Nat.testBit_two_pow_mul_add _ hlt, Nat.testBit_xor a b, ha', hb']
-    split <;> simp only [Nat.testBit_xor]
 
 theorem sub_land_eq (P m : ℕ) : P - (P &&& m) = P ^^^ (P &&& m) := by
   obtain ⟨n, hn⟩ : ∃ n, P < 2 ^ n := ⟨P, Nat.lt_two_pow_self⟩

@@ -52,13 +52,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
 @[expose] noncomputable def nQ : EC :=
   ⟨canonicalRep (coxeterSystem .E6) F2 wQ, canonicalRep_mem_adjointGroup _ F2 wQ⟩
 
-private theorem e6rf_map_subgroupOf_conj {G : Type*} [Group G] {H A : Subgroup G} (hH : H ≤ A)
-    (g : A) :
-    (H.subgroupOf A).map (MulAut.conj g).toMonoidHom =
-      (H.map (MulAut.conj (g : G)).toMonoidHom).subgroupOf A := by
-  change (MulAut.conj g) • (H.subgroupOf A) = (MulAut.conj (g : G) • H).subgroupOf A
-  rw [Subgroup.conj_smul_subgroupOf hH g]
-
 theorem wQ_smul_yLamAS : wQ • E6Pilot.yLamAS = lamE := by
   have hframe : ([Tag.E6.rootCertificate.root 61, Tag.E6.rootCertificate.root 62] :
       List (Fin Tag.E6.rank → ℤ)) = oddDerivE6YFrame := by decide +kernel
@@ -98,12 +91,12 @@ theorem conj_nQ_xr
   apply Subtype.ext
   change canonicalRep (coxeterSystem .E6) F2 wQ * pinnedX .E6 F2 β 1 *
       (canonicalRep (coxeterSystem .E6) F2 wQ)⁻¹ = pinnedX .E6 F2 (wQ • β) 1
-  exact E6Pilot.canonicalRep_mul_pinnedX_mul_inv_of_charTwo wQ hβ 1
+  exact QuasithinUnique.K1.canonicalRep_conj_charTwo wQ hβ 1
 
 theorem qE_eq_map_qStd :
     qE = qStd.map (MulAut.conj nQ).toMonoidHom := by
   have hstd : ∀ α ∈ stdQRoots, IsRoot .E6 α := fun α hα => hα.1
-  rw [qE, qStd, e6rf_map_subgroupOf_conj (E6Pilot.rootSpan_le_adjointGroup_E6 stdQRoots) nQ]
+  rw [qE, qStd, e6rf_map_subgroupOf_conj (RankThree.Lattice.e6RootSpan_le_adjointGroup stdQRoots) nQ]
   congr 1
   rw [show (nQ : ModGL .E6 F2) = canonicalRep (coxeterSystem .E6) F2 wQ from rfl,
     (canonical_weyl_root_transport .E6 F2).1 wQ stdQRoots hstd, image_wQ_stdQRoots]
@@ -111,7 +104,7 @@ theorem qE_eq_map_qStd :
 theorem z0E_eq_map_z0Std :
     z0E = z0Std.map (MulAut.conj nQ).toMonoidHom := by
   have hstd : ∀ α ∈ stdZRoots, IsRoot .E6 α := fun α hα => hα.1
-  rw [z0E, z0Std, e6rf_map_subgroupOf_conj (E6Pilot.rootSpan_le_adjointGroup_E6 stdZRoots) nQ]
+  rw [z0E, z0Std, e6rf_map_subgroupOf_conj (RankThree.Lattice.e6RootSpan_le_adjointGroup stdZRoots) nQ]
   congr 1
   rw [show (nQ : ModGL .E6 F2) = canonicalRep (coxeterSystem .E6) F2 wQ from rfl,
     (canonical_weyl_root_transport .E6 F2).1 wQ stdZRoots hstd, image_wQ_stdZRoots]

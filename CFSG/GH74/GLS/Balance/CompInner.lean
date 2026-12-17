@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Balance.CompNormalizes
 import CFSG.ClassicalInvolution.LBalance.Glauberman
 import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,13 +13,6 @@ open Subgroup CFSG
 open scoped commutatorElement
 
 namespace Comp
-
-theorem innerAut_normal {K : Type*} [Group K] : ((MulAut.conj : K →* MulAut K).range).Normal := by
-  refine ⟨?_⟩
-  rintro _ ⟨k, rfl⟩ φ
-  refine ⟨φ k, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem mem_sup_of_pow_mem {G : Type*} [Group G] {N' I : Subgroup G} {g : G} {a m : ℕ}
     (hcop : Nat.Coprime a m) (hN : g ^ a ∈ N') (hI : g ^ m ∈ I) : g ∈ N' ⊔ I := by
@@ -48,12 +42,6 @@ theorem mem_of_mem_sup_of_two_pow {G : Type*} [Group G] {N' I : Subgroup G} [I.N
   rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h5
   exact (QuotientGroup.eq_one_iff g).mp h5
 
-theorem pow_index_mem {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (g : G) :
-    g ^ N.index ∈ N := by
-  have h : (g : G ⧸ N) ^ Nat.card (G ⧸ N) = 1 := pow_card_eq_one'
-  rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ← Subgroup.index_eq_card] at h
-  exact h
-
 section Action
 
 variable {X : Type} [Group X]
@@ -65,7 +53,7 @@ theorem rho_mem_sup {K Q : Subgroup X} (Γ : Subgroup (MulAut K))
     (hcop : Nat.Coprime (orderOf v) 2) :
     K.normalizerMonoidHom ⟨v, hv⟩ ∈ N.map Γ.subtype ⊔ (MulAut.conj : K →* MulAut K).range := by
   set I : Subgroup (MulAut K) := (MulAut.conj : K →* MulAut K).range with hI
-  have : I.Normal := innerAut_normal
+  have : I.Normal := mulAut_conj_range_normal
   have hnN : n ∈ normalizer (K : Set X) := Subgroup.le_normalizer hn
   have hcN : c ∈ normalizer (K : Set X) := by
     have : c = n⁻¹ * v := by rw [hvnc]; group
@@ -89,7 +77,7 @@ theorem rho_mem_sup {K Q : Subgroup X} (Γ : Subgroup (MulAut K))
     group
   set g₀ : Γ := ⟨ρ ⟨c, hcN⟩, hρc⟩ with hg₀
   have h2a : (ρ ⟨c, hcN⟩) ^ (2 ^ a) ∈ N.map Γ.subtype := by
-    have := pow_index_mem N g₀
+    have := Subgroup.pow_index_mem N g₀
     rw [hN] at this
     exact ⟨g₀ ^ (2 ^ a), this, by simp [hg₀]⟩
   have hπρ : QuotientGroup.mk' I (ρ ⟨c, hcN⟩) = QuotientGroup.mk' I (ρ ⟨v, hv⟩) := by
@@ -139,7 +127,7 @@ theorem exists_inner_of_two_element (hO : pPrimeCore 2 X = ⊥) {K : Subgroup X}
     exact hφ s (hS ▸ ⟨s, hs, rfl⟩)
   set ρ := K.normalizerMonoidHom with hρ
   set I : Subgroup (MulAut K) := (MulAut.conj : K →* MulAut K).range with hI
-  have : I.Normal := Comp.innerAut_normal
+  have : I.Normal := mulAut_conj_range_normal
   set M : Subgroup (MulAut K) :=
     N.map (CFSG.ClassicalInvolution.sylowFixingAut (S : Subgroup K)).subtype ⊔ I with hM
   have hH₁ : H ≤ (M.comap ρ).map (normalizer (K : Set X)).subtype := by

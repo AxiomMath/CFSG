@@ -10,6 +10,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1Notation
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,12 +37,6 @@ theorem le_thompsonJ2 {T A : Subgroup G} (hA : A ≤ T) (hel : IsElementaryAbeli
     (hmax : ∀ B : Subgroup G, B ≤ T → IsElementaryAbelian 2 ↥B → Nat.card ↥B ≤ Nat.card ↥A) :
     A ≤ thompsonJ2 T :=
   le_iSup₂_of_le A ⟨hA, hel, hmax⟩ le_rfl
-
-theorem map_conj_le_of_mem_normalizer {T A : Subgroup G} {g : G} (hg : g ∈ normalizer (T : Set G))
-    (hA : A ≤ T) : A.map (MulAut.conj g).toMonoidHom ≤ T := by
-  rintro _ ⟨a, ha, rfl⟩
-  have := (Subgroup.mem_normalizer_iff.1 hg a).1 (hA ha)
-  simpa [MulAut.conj_apply] using this
 
 theorem thompsonJ2_conj_le {T : Subgroup G} {g : G} (hg : g ∈ normalizer (T : Set G)) :
     (thompsonJ2 T).map (MulAut.conj g).toMonoidHom ≤ thompsonJ2 T := by
@@ -71,18 +68,6 @@ theorem conj_mem_thompsonJ2 {T : Subgroup G} {g : G} (hg : g ∈ normalizer (T :
   have := thompsonJ2_conj_le hg ⟨u, hu, rfl⟩
   simpa [MulAut.conj_apply] using this
 
-theorem conj_mem_closure {S : Set G} {g : G} (hS : ∀ u ∈ S, g * u * g⁻¹ ∈ S) {w : G}
-    (hw : w ∈ Subgroup.closure S) : g * w * g⁻¹ ∈ Subgroup.closure S := by
-  induction hw using Subgroup.closure_induction with
-  | mem u hu => exact Subgroup.subset_closure (hS u hu)
-  | one => simp
-  | mul u v _ _ hu hv =>
-    have := (Subgroup.closure S).mul_mem hu hv
-    simpa [mul_assoc] using this
-  | inv u _ hu =>
-    have := (Subgroup.closure S).inv_mem hu
-    simpa [mul_assoc] using this
-
 theorem mem_three_cases {z f x w : G} (hz : z * z = 1) (hf : f * f = 1) (hx : x * x = 1)
     (hzf : z * f = f * z) (hzx : z * x = x * z) (hfx : f * x = x * f)
     (hw : w ∈ zpowers z ⊔ zpowers f ⊔ zpowers x) :
@@ -91,7 +76,7 @@ theorem mem_three_cases {z f x w : G} (hz : z * z = 1) (hf : f * f = 1) (hx : x 
     intro u hu v hv
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hv
     have hux : u * x = x * u := by
-      rcases Thm1G33.klein_cases hz hf hzf hu with rfl | rfl | rfl | rfl
+      rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup hz hf hzf hu with rfl | rfl | rfl | rfl
       · simp
       · exact hzx
       · exact hfx
@@ -101,9 +86,9 @@ theorem mem_three_cases {z f x w : G} (hz : z * z = 1) (hf : f * f = 1) (hx : x 
           _ = (x * z) * f := by rw [hzx]
           _ = x * (z * f) := mul_assoc _ _ _
     exact (Commute.zpow_right (show Commute u x from hux) i).eq
-  obtain ⟨u, hu, v, hv, rfl⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hw
-  have hv' := Thm1P310.eq_one_or_eq_of_mem_zpowers hx hv
-  rcases Thm1G33.klein_cases hz hf hzf hu with rfl | rfl | rfl | rfl <;>
+  obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hw
+  have hv' := eq_one_or_eq_of_mem_zpowers_of_mul_self hx hv
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup hz hf hzf hu with rfl | rfl | rfl | rfl <;>
     rcases hv' with rfl | rfl
   · exact Or.inl (Or.inl (by simp))
   · exact Or.inr (Or.inl (by simp))

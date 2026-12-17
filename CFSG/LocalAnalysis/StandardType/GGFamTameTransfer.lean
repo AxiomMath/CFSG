@@ -78,3 +78,42 @@ theorem twistKindM_twoD_unpack {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ)
   exact ⟨h1, h3⟩
 
 end CFSG.StandardType.TableCRes
+
+end
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open scoped MatrixGroups commutatorElement
+
+public theorem l10lH5_exc_rank {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
+    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+    {i : KernelComponent χ} (hk : twistKindM ρ χ i = .exc) :
+    compRank (componentRoots χ i) = 6 ∨ compRank (componentRoots χ i) = 4 := by
+  unfold twistKindM at hk
+  split_ifs at hk with h1 h2
+  rcases h2 with ⟨hr, -⟩ | ⟨hr, -⟩
+  · exact Or.inl hr
+  · exact Or.inr hr
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem twistKindM_suN_rank_ncard {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
+    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
+    {i : KernelComponent χ} (h : twistKindM ρ χ i = .suN) :
+    2 ≤ compRank (componentRoots χ i) ∧
+      (componentRoots χ i).ncard =
+        compRank (componentRoots χ i) * (compRank (componentRoots χ i) + 1) := by
+  unfold twistKindM at h
+  split_ifs at h with h1 h2 h3 h4
+  exact h4
+
+end CFSG.StandardType.TableCRes

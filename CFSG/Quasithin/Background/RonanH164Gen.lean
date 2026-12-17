@@ -35,32 +35,6 @@ theorem combos_c5_sub_c6 : ∀ m ∈ combos c5, m ∈ combos c6 := by
   show m ∈ combos (18 :: c5)
   exact List.mem_append_left _ hm
 
-private theorem actC10_mem_combos_of (a : Array ℕ) {l : List ℕ} (h : ∀ x ∈ l, actC10 a x ∈ combos l) :
-    ∀ m ∈ combos l, actC10 a m ∈ combos l :=
-  mem_of_combos (fun x => actC10 a x ∈ combos l)
-    (by
-      show actC10 a 0 ∈ combos l
-      rw [XorLin.map_zero (xorLin_actC10 a)]
-      exact zero_mem_combos l)
-    (fun x y hx hy => by
-      show actC10 a (x ^^^ y) ∈ combos l
-      rw [xorLin_actC10 a x y]
-      exact xor_mem_combos l hx hy)
-    l h
-
-private theorem actC10_fix_combos_of (a : Array ℕ) {l : List ℕ} (h : ∀ x ∈ l, actC10 a x = x) :
-    ∀ m ∈ combos l, actC10 a m = m :=
-  mem_of_combos (fun x => actC10 a x = x)
-    (by
-      show actC10 a 0 = 0
-      exact XorLin.map_zero (xorLin_actC10 a))
-    (fun x y hx hy => by
-      have hx' : actC10 a x = x := hx
-      have hy' : actC10 a y = y := hy
-      show actC10 a (x ^^^ y) = x ^^^ y
-      rw [xorLin_actC10 a x y, hx', hy'])
-    l h
-
 theorem ko_inv_c1 : ∀ t < 16, ∀ x ∈ c1, actC10 (koArr t) x ∈ combos c1 := by decide +kernel
 
 theorem ko_inv_c5 : ∀ t < 16, ∀ x ∈ c5, actC10 (koArr t) x ∈ combos c5 := by decide +kernel
@@ -165,16 +139,6 @@ theorem toW_mem_V6_iff {m : ℕ} (hm : m < 2 ^ 10) : toW 10 m ∈ V6 ↔ m ∈ c
   · intro h
     exact toW_mem_maskSub h
 
-private theorem mem_stabSub_of_forward {V : Type*} [CommGroup V] [Finite V] {U : Subgroup V}
-    {g : MulAut V} (h : ∀ u ∈ U, g u ∈ U) : g ∈ stabSub U := by
-  refine mem_stabSub.2 fun v => ⟨fun hv => ?_, h v⟩
-  have hf : Function.Injective (fun u : U => (⟨g u, h u u.2⟩ : U)) := fun a b hab =>
-    Subtype.ext (g.injective (congrArg Subtype.val hab))
-  obtain ⟨u, hu⟩ := Finite.surjective_of_injective hf ⟨g v, hv⟩
-  have hgv : g u = g v := congrArg Subtype.val hu
-  rw [← g.injective hgv]
-  exact u.2
-
 private noncomputable def stabPW (l : List ℕ) : Subgroup P24 :=
   ((stabSub (maskSub 10 l)).comap R).map mog22plus.subtype
 
@@ -276,17 +240,12 @@ theorem inv_V6 :
     ∀ g ∈ rImg R (MY mog22plus Hstd), ∀ u ∈ V6, g u ∈ V6 :=
   inv_gen_mask_H c6 ko_inv_c6 x6_inv_c6 tau_inv_c6
 
-private theorem toW_inv_self (m : ℕ) : (toW 10 m)⁻¹ = toW 10 m := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  have h0 : toW 10 (m ^^^ m) = 1 := (congrArg (toW 10) (Nat.xor_self m)).trans (toW_zero 10)
-  exact (toW_xor 10 m m).symm.trans h0
-
 theorem toW_mem_commV_of (t : Fin 16) (m : ℕ) :
     toW 10 (actC10 (koArr t) m ^^^ m) ∈ commV (rImg R fixO) := by
   have hmem : R (koElt t) ∈ rImg R fixO :=
     Subgroup.mem_map_of_mem R (Subgroup.mem_subgroupOf.2 ((mem_fixO_iff (koPerm t)).2 ⟨t, rfl⟩))
   have key : toW 10 (actC10 (koArr t) m ^^^ m) = R (koElt t) (toW 10 m) * (toW 10 m)⁻¹ := by
-    rw [R_ko t m, toW_inv_self m, toW_xor]
+    rw [R_ko t m, RonanH154.ftc_inv_self m, toW_xor]
   rw [key]
   exact Subgroup.subset_closure ⟨R (koElt t), hmem, toW 10 m, rfl⟩
 
@@ -326,7 +285,7 @@ theorem commV_fixO : commV (rImg R fixO) = V5 := by
     subst hy'
     obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
     have hV5 : R (koElt t) (toW 10 m) * (toW 10 m)⁻¹ ∈ V5 := by
-      rw [R_ko t m, toW_inv_self m, ← toW_xor]
+      rw [R_ko t m, RonanH154.ftc_inv_self m, ← toW_xor]
       exact toW_mem_maskSub (ko_comm_c5 t.1 t.2 m hm)
     exact hV5
   · have hgen : ∀ a ∈ c5, toW 10 a ∈ commV (rImg R fixO) := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Perf
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -19,8 +22,8 @@ theorem false_of_alt5_quotient {B : Type} [Group B] [Finite B]
   have hsimple : IsSimpleGroup (B ⧸ CFSG.pCore 2 B) :=
     (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 hq).2
   have hc168 : Nat.card (B ⧸ CFSG.pCore 2 B) = 168 := CFSG.Quasithin.SBc11.card_of_isPSL_three_two hq
-  have hA5 : IsSimpleGroup (alternatingGroup (Fin 5)) := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.alt5_simple
-  have hc60 : Nat.card (alternatingGroup (Fin 5)) = 60 := J4Fam.card_alt5
+  have hA5 : IsSimpleGroup (alternatingGroup (Fin 5)) := isSimpleGroup_alt5
+  have hc60 : Nat.card (alternatingGroup (Fin 5)) = 60 := card_alternatingGroup_fin_five
   set P : Subgroup B := CFSG.pCore 2 B with hP
   have hPn : P.Normal := inferInstance
   have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup
@@ -80,21 +83,12 @@ theorem false_of_alt5_quotient {B : Type} [Group B] [Finite B]
     have h1 : Nat.card (alternatingGroup (Fin 5)) = 1 := Nat.card_unique
     omega
 
-theorem pow_conj_eq_self {G : Type*} [Group G] {t q : G} (h : t * q * t⁻¹ = q) (n : ℕ) :
-    t ^ n * q * (t ^ n)⁻¹ = q := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc t ^ (n + 1) * q * (t ^ (n + 1))⁻¹ = t * (t ^ n * q * (t ^ n)⁻¹) * t⁻¹ := by
-          rw [pow_succ']; group
-      _ = q := by rw [ih, h]
-
 theorem exists_three_part {G H : Type*} [Group G] [Finite G] [Group H] (ρ : G →* H) {t : G}
     (hρ : ρ t ≠ 1) {e : ℕ} (he : (ρ t) ^ 3 ^ e = 1) :
     ∃ s : G, (∃ e2 : ℕ, s ^ 3 ^ e2 = 1) ∧ ρ s ≠ 1 ∧ ∀ q : G, t * q * t⁻¹ = q → s * q * s⁻¹ = q := by
   obtain ⟨e2, n2, hn2, hn2eq⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos t).ne' 3 (by norm_num)
-  refine ⟨t ^ n2, ⟨e2, ?_⟩, ?_, fun q hq => pow_conj_eq_self hq n2⟩
+  refine ⟨t ^ n2, ⟨e2, ?_⟩, ?_, fun q hq => pow_conj_fix hq n2⟩
   · rw [← pow_mul, mul_comm, ← hn2eq]
     exact pow_orderOf_eq_one t
   · intro h

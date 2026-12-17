@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.OddDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,12 +30,12 @@ theorem even_card_of_closed_odd (p : OddInv α) (S : Set α) (hS : ∀ x ∈ S, 
     have h := congrArg Subtype.val hx
     rw [hσ] at h
     exact h
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     rw [Finset.eq_univ_iff_forall]
     intro x
-    rw [Equiv.Perm.mem_support]
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact hfix x
-  have h2 := Equiv.Perm.two_dvd_card_support hσ2
+  have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ2
   rw [hsupp, Finset.card_univ] at h2
   rw [Nat.card_eq_fintype_card]
   exact even_iff_two_dvd.mpr h2

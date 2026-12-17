@@ -94,7 +94,7 @@ theorem offender_bound (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h3 : Lemma12_7_3
     have hV2V : V2 T L V ≤ V := hV2line.1.1
     have hR2N := R2_le_normalizer h1222 hS.hyp
     refine le_inf (hV2V.trans (le_T_of_1222 h1222 hS.hyp)) ?_
-    rw [← le_centralizer_iff_comm]
+    rw [← Subgroup.le_centralizer_iff]
     intro x hx
     refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
     obtain ⟨y, hy, hyx⟩ := hWK hx

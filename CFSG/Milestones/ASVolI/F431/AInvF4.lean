@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.AInv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4StdTwo
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,13 +39,13 @@ theorem burnsideF4m_std_iso_F4 {D : Type} [Group D] {f : ℕ} (hD : LieModel D .
     rfl
   refine ⟨a, K, inferInstance, inferInstance, inferInstance, hK, ha, e.trans (MulAut.conj c⁻¹),
     ?_, ?_⟩
-  · rw [hε, hTD, burnsideF4m_map_conj_inv_map]
+  · rw [hε, hTD, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   · rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
-      rw [hε, hε, h1, h2, burnsideF4m_map_conj_inv_map, burnsideF4m_map_conj_inv_map]
+      rw [hε, hε, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
     · right
-      rw [hε, hε, h1, h2, burnsideF4m_map_conj_inv_map, burnsideF4m_map_conj_inv_map]
+      rw [hε, hε, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
 
 theorem burnsideF4m_invCent_F4 {f : ℕ} {D : Type} [Group D] [Finite D] {G : Type} [Group G]

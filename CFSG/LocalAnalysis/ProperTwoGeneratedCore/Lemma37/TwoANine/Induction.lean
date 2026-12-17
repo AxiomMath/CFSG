@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionMaximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,12 +44,12 @@ theorem isSylowOf_signalizerJoin (hX : MinimalCounterexample X S t) {p : ℕ} [F
   obtain ⟨hWodd, -, hWmax, hSW, -⟩ :=
     signalizerJoin_of_conj_ne S hX.central hX.twoANine hgS hgt hAS hA2 hA
   have hPW : P ≤ signalizerJoin A :=
-    hWmax P (odd_card_of_isPGroup hp2 hP.isPGroup) (hAS.trans hP.le_normalizer)
+    hWmax P (odd_natCard_of_isPGroup hp2 hP.isPGroup) (hAS.trans hP.le_normalizer)
   have hNodd : Odd (Nat.card (signalizerJoin A ⊓ normalizer (P : Set X) : Subgroup X)) :=
     hWodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hSN : (S : Subgroup X) ≤
       normalizer ((signalizerJoin A ⊓ normalizer (P : Set X) : Subgroup X) : Set X) :=
-    fun s hs => inf_mem_normalizer (hSW hs) (Subgroup.le_normalizer (hP.le_normalizer hs))
+    fun s hs => mem_normalizer_inf_of_mem (hSW hs) (Subgroup.le_normalizer (hP.le_normalizer hs))
   obtain ⟨P₁, hP₁, hSP₁⟩ := exists_isSylowOf_le_normalizer (p := p) hNodd S.isPGroup hSN
   have hPP₁ : P ≤ P₁ := le_isSylowOf_of_le_normalizer hP₁ hP.isPGroup
     (le_inf hPW Subgroup.le_normalizer) inf_le_right
@@ -81,7 +85,7 @@ theorem exists_mem_normalizer_signalizerJoin (hX : MinimalCounterexample X S t) 
       _ = x * (t * s) * x⁻¹ := by rw [hst]
       _ = x * t * x⁻¹ * (x * s * x⁻¹) := by group
   obtain ⟨c, hcC, T, hT, hTC, hAT, hST⟩ :=
-    exists_conj_le_isPGroup (isPGroup_of_sq_eq_one hA2) (S.isPGroup.map _) hAC hSC
+    exists_conj_le_isPGroup (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hA2) (S.isPGroup.map _) hAC hSC
   have hA'T : A.map (MulAut.conj (c * x)).toMonoidHom ≤ T := by
     rintro _ ⟨a, ha, rfl⟩
     refine hST ⟨x * a * x⁻¹, ⟨a, hAS ha, rfl⟩, ?_⟩
@@ -95,7 +99,7 @@ theorem exists_mem_normalizer_signalizerJoin (hX : MinimalCounterexample X S t) 
     have hcu : c * u = u * c := Subgroup.mem_centralizer_singleton_iff.mp hcC
     calc c * x * t * (c * x)⁻¹ = c * (x * t * x⁻¹) * c⁻¹ := by group
       _ = u := by rw [hxu, hcu, mul_inv_cancel_right]
-  refine ⟨c * x, mem_normalizer_of_map_conj_eq (by rw [map_conj_signalizerJoin, ← hW]), ?_, ?_⟩
+  refine ⟨c * x, mem_normalizer_of_map_conj_eq_self (by rw [map_conj_signalizerJoin, ← hW]), ?_, ?_⟩
   · rw [hyt]
     exact hAS huA
   · rw [hyt]
@@ -124,7 +128,7 @@ theorem conj_eq_of_mem_normalizer_signalizerJoin (hX : MinimalCounterexample X S
     (normalizer _).mul_mem ((normalizer _).mul_mem ((normalizer _).mul_mem hnN htW)
       ((normalizer _).inv_mem hnN)) ((normalizer _).inv_mem htW)
   have hLodd : Odd (Nat.card ((K ⊓ normalizer (W : Set X)) ⊔ W : Subgroup X)) :=
-    odd_card_sup_of_le_normalizer inf_le_right
+    Goldschmidt.Sec82.odd_card_sup_of_le_normalizer inf_le_right
       ((odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)) hWodd
   have hmem : y * t * y⁻¹ * t⁻¹ ∈ ((K ⊓ normalizer (W : Set X)) ⊔ W : Subgroup X) := by
     rw [show y * t * y⁻¹ * t⁻¹ = w * (w⁻¹ * y * t * (w⁻¹ * y)⁻¹ * t⁻¹) * (t * w⁻¹ * t⁻¹) by

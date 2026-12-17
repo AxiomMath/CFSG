@@ -15,11 +15,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
 theorem ffV4g_card : ffV4g.card = 4 := by
   decide +kernel
 
-theorem ff_g0_fixed_even_E0 {J : Finset (Fin 5)} (hJ : Even J.card)
-    (h : ffAct ffD8g J = J) : J ∈ ffE0s := by
-  revert J
-  decide +kernel
-
 @[expose] noncomputable def ffS2p (fr : PFrame Q (Option (Fin 5)) ffC) : Set (OGroup Q) :=
   {g | ∃ σ ∈ ffV4g, ∃ J ∈ ffE0s, g = ffHat fr σ * fr.signChange (ffOpt J)}
 

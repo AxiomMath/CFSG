@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtE23Split
 public import CFSG.Quasithin.Background.GoldschmidtE23Shape
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -14,21 +17,6 @@ namespace GE23
 section Split
 
 variable {V : Type} [CommGroup V] [Finite V] {X T M : Subgroup (MulAut V)}
-
-theorem exists_perm_pair {n : ℕ} {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ g : Equiv.Perm (Fin n), g a = c ∧ g b = d := by
-  classical
-  by_cases hac : a = c
-  · subst hac
-    refine ⟨Equiv.swap b d, ?_, ?_⟩
-    · exact Equiv.swap_apply_of_ne_of_ne hab hcd
-    · exact Equiv.swap_apply_left _ _
-  · set g₁ : Equiv.Perm (Fin n) := Equiv.swap a c with hg₁
-    have h1 : g₁ a = c := Equiv.swap_apply_left _ _
-    have hb' : g₁ b ≠ c := fun h => hab (g₁.injective (h.trans h1.symm)).symm
-    refine ⟨Equiv.swap (g₁ b) d * g₁, ?_, ?_⟩
-    · rw [Equiv.Perm.mul_apply, h1, Equiv.swap_apply_of_ne_of_ne hb'.symm hcd]
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
 
 theorem block_split (hB : B69.BlkCtx X T M)
     (hk2 : ∀ {H : Subgroup (MulAut V)} {k : ℕ}, SymBlk X H k → k = 2)
@@ -182,7 +170,7 @@ theorem twoResidual_le_components (hB : B69.BlkCtx X T M) (h : MinParabolic X T 
     simp only [OrderIso.map_iSup]
     exact iSup₂_le fun L hL =>
       le_iSup₂_of_le (f := fun (L : Subgroup (MulAut V)) (_ : CFSG.Open.IsComponentOf L X) => L)
-        (B6.conjSub g L) (B113.isComponentOf_conj hL hg) le_rfl
+        (B6.conjSub g L) (CGT.Foote82.BranchAAux.isComponentOf_conj hL hg) le_rfl
   have hNn : X ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun g hg =>
     B6.mem_normalizer_of_conjSub_le (key g hg) (key g⁻¹ (X.inv_mem hg))
   rcases h.le_kerIn_or_twoResidual_le hNX hNn with hJ | hK
@@ -220,7 +208,7 @@ theorem inf_le_fixV_twoResidual (hB : B69.BlkCtx X T M) (h : MinParabolic X T M)
     exact hle hz y hy
   have hcomp : ∀ L : Subgroup (MulAut V), CFSG.Open.IsComponentOf L X → ∀ l ∈ L, l w = w := by
     intro L hL l hl
-    have hLK : L ≤ twoResidual X := component_le_twoResidual hL
+    have hLK : L ≤ twoResidual X := B69.component_le_twoResidual hL
     by_cases hbl : B69.blk X L = H
     · have hlH : l ∈ H := hbl ▸ B69.le_blk_self hl
       rw [← hcw, map_mul, hc l (hLK hl), hacts l hlH w' hw']

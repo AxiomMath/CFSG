@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofG2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Blueprint.Chevalley
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,32 +35,6 @@ theorem HasE9.of_injective {K K' : Type*} [Group K] [Group K'] [Finite K'] (f : 
 theorem HasE9.of_mulEquiv {K K' : Type*} [Group K] [Group K'] [Finite K'] (e : K ≃* K')
     (h : HasE9 K) : HasE9 K' :=
   HasE9.of_injective e.toMonoidHom e.injective h
-
-theorem zpow_eq_of_pow_three {K : Type*} [Group K] {x : K} (hx : x ^ 3 = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x ∨ x ^ k = x ^ 2 := by
-  have h1 : x ^ k = x ^ (k % 3) := by
-    have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-    have : k = 3 * (k / 3) + k % 3 := (Int.mul_ediv_add_emod k 3).symm
-    conv_lhs => rw [this]
-    rw [_root_.zpow_add, _root_.zpow_mul, h3, _root_.one_zpow, one_mul]
-  have h2 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases h2 with h | h | h <;> rw [h1, h]
-  · left
-    exact zpow_zero x
-  · right
-    left
-    exact zpow_one x
-  · right
-    right
-    exact_mod_cast zpow_natCast x 2
-
-theorem not_mem_zpowers_of_pow_three {K : Type*} [Group K] {x y : K} (hx : x ^ 3 = 1)
-    (h1 : y ≠ 1) (h2 : y ≠ x) (h3 : y ≠ x ^ 2) : y ∉ Subgroup.zpowers x := by
-  rintro ⟨k, hk⟩
-  rcases zpow_eq_of_pow_three hx k with h | h | h
-  · exact h1 (hk.symm.trans h)
-  · exact h2 (hk.symm.trans h)
-  · exact h3 (hk.symm.trans h)
 
 theorem hasE9_alternatingGroup_six : HasE9 (alternatingGroup (Fin 6)) := by
   have hc1 : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 6) := by
@@ -243,15 +219,6 @@ end Sp
 
 section U33
 
-theorem matrix_pow_card_eq_zero {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    {M : Matrix ι ι F} (hM : IsNilpotent M) : M ^ Fintype.card ι = 0 := by
-  have h1 := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hM
-  have h2 : M.charpoly - Polynomial.X ^ Fintype.card ι = 0 := h1.eq_zero
-  have h3 : M.charpoly = Polynomial.X ^ Fintype.card ι := sub_eq_zero.mp h2
-  have h4 := Matrix.aeval_self_charpoly M
-  rw [h3] at h4
-  simpa using h4
-
 theorem matrix_pow_three_of_pow_nine {F : Type} [Field F] [CharP F 3]
     {A : Matrix (Fin 3) (Fin 3) F} (hdet : A.det = 1) {c : F} (h9 : A ^ 9 = c • 1) :
     A ^ 3 = 1 := by
@@ -271,7 +238,7 @@ theorem matrix_pow_three_of_pow_nine {F : Type} [Field F] [CharP F 3]
     rw [show 3 ^ 2 = 9 by norm_num, h9, one_pow, sub_self] at this
     exact this
   have hnil : (A - 1) ^ 3 = 0 := by
-    have := matrix_pow_card_eq_zero (M := A - 1) ⟨9, h9'⟩
+    have := EvenSporadicStandard.M12Std.SolomonK.nilpotent_pow_card_eq_zero (M := A - 1) ⟨9, h9'⟩
     simpa using this
   have := sub_pow_char_of_commute 3 (Commute.one_right A)
   rw [hnil, one_pow] at this
@@ -337,23 +304,6 @@ section G2
 
 
 open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof CFSG.Blueprint.Chevalley
-
-theorem slTwo_central_eq_one_char_two {F : Type} [Field F] [CharP F 2]
-    {z : Matrix.SpecialLinearGroup (Fin 2) F} (hz : ∀ s : Matrix.SpecialLinearGroup (Fin 2) F,
-      s * z = z * s) : z = 1 := by
-  have hc : z ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    Subgroup.mem_center_iff.mpr fun s => hz s
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hc
-  obtain ⟨r, hr, hrz⟩ := hc
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have h : (r - 1) ^ 2 = 0 := by
-      simp only [Fintype.card_fin] at hr
-      linear_combination hr + (1 - r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-  apply Subtype.ext
-  rw [← hrz, hr1, map_one]
-  rfl
 
 theorem hasE9_adjointG2 {F : Type} [Field F] [Finite F] [CharP F 2] :
     HasE9 (adjointGroup .G2 F) := by

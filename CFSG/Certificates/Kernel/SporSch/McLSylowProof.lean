@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.SporSch.BtKProof
 public import CFSG.Certificates.Kernel.SporSch.CntZKProof
 public import CFSG.Certificates.Kernel.SporSch.CntZOrbProof
 public import CFSG.Certificates.Kernel.SporSch.SylowCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +61,7 @@ theorem pair11_sem (hsz : szOK n w = true)
   obtain ⟨gB, hB⟩ := exists_perm_of_permOK hpB
   obtain ⟨z₀, hz₀⟩ := exists_perm_of_permOK hpZ
   obtain ⟨g₀, hg₀⟩ := exists_perm_of_permOK hpG
-  have hzi₀ : imageList z₀⁻¹ = (unpack n w Zi).toList := invK_rep hz₀ hpZ
+  have hzi₀ : imageList z₀⁻¹ = (unpack n w Zi).toList := MOC.invK_rep' hz₀ hpZ
   let a : gen2 gA gB := ⟨gA, Subgroup.subset_closure (by simp)⟩
   let z : gen2 gA gB := ⟨z₀, chainS_mem_proved hQ hA hB hnd hz₀ hZc hZs⟩
   let g : gen2 gA gB := ⟨g₀, chainS_mem_proved hQ hA hB hnd hg₀ hGc hGs⟩
@@ -74,10 +76,10 @@ theorem pair11_sem (hsz : szOK n w = true)
     rw [← Subgroup.orderOf_coe]
     exact ordIs_sound hsz hz₀ hZc hZo
   have hgz : g * z * g⁻¹ = z ^ 3 := by
-    have e1 := mulK_rep hsz hg₀ hz₀
-    have e2 := mulK_rep hsz hz₀ (mulK_rep hsz hz₀ (mulK_rep hsz hz₀ hg₀))
+    have e1 := MOC.mulK_rep' hsz hg₀ hz₀
+    have e2 := MOC.mulK_rep' hsz hz₀ (MOC.mulK_rep' hsz hz₀ (MOC.mulK_rep' hsz hz₀ hg₀))
     rw [← hrel, ← e1] at e2
-    have e4 : g₀ * z₀ = z₀ * (z₀ * (z₀ * g₀)) := (imageList_inj e2).symm
+    have e4 : g₀ * z₀ = z₀ * (z₀ * (z₀ * g₀)) := (KC.LocalComp.ExcDeriv.imgInj e2).symm
     have e3 : g * z = z ^ 3 * g := by
       apply Subtype.ext
       change g₀ * z₀ = z₀ ^ 3 * g₀
@@ -113,12 +115,12 @@ theorem pair11_sem (hsz : szOK n w = true)
   let Q : gen2 gA gB → gen2 gA gB → Prop := fun x y =>
     orderOf y = 5 ∧ ∀ c ∈ rest, orderOf (patP x y c.1) = c.2
   have hQc : ∀ c x y, Q (c * x * c⁻¹) (c * y * c⁻¹) ↔ Q x y := fun c x y => by
-    simp only [Q, patP_conj, orderOf_conj']
+    simp only [Q, patP_conj, Monster.GMS.orderOf_conj_aux]
   have key := pair_total_eleven a Q hQc hdvd hzo hgz hzc
   have hinv : ∀ x : gen2 gA gB, IsConj a x → x ^ (2 - 1) = x ∧ x⁻¹ = x := fun x hx => by
     have h2 : orderOf x = 2 := by
       obtain ⟨c, rfl⟩ := isConj_iff.1 hx
-      rw [orderOf_conj', hao]
+      rw [Monster.GMS.orderOf_conj_aux, hao]
     refine ⟨pow_one x, ?_⟩
     have hx2 : x ^ 2 = 1 := by
       rw [← h2]
@@ -273,9 +275,9 @@ theorem cover_proved (hsz : szOK n w = true)
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     have hc := allL_spec (parts i i.2).2.2.1 _ (hmem j)
     obtain ⟨l, hl⟩ := hidx _ (memL_spec hc)
-    refine ⟨l, Subtype.ext (imageList_inj ?_)⟩
+    refine ⟨l, Subtype.ext (KC.LocalComp.ExcDeriv.imgInj ?_)⟩
     rw [hel l, hl, Subgroup.coe_mul]
-    exact (mulK_rep hsz (hel i) (hel j)).symm
+    exact (MOC.mulK_rep' hsz (hel i) (hel j)).symm
   have hne : (Set.range el).Nonempty := by
     have hpos : 0 < XL.length := by
       rw [hlen]
@@ -292,7 +294,7 @@ theorem cover_proved (hsz : szOK n w = true)
   obtain ⟨c, hc⟩ := conj_into_of_card H hcardH hk (y := y) (e := e) (by rw [hy, hmo])
   obtain ⟨i, hi⟩ := (hH _).1 hc
   have hoi : orderOf (el i) = mo := by
-    rw [hi, orderOf_conj', hy]
+    rw [hi, Monster.GMS.orderOf_conj_aux, hy]
   have hoi' : orderOf ((el i : gen2 gA gB) : Equiv.Perm (Fin n)) =
       Nat.pred (OL.getD i 0) + 1 :=
     ordIs_sound hsz (hel i) (parts i i.2).1 (parts i i.2).2.2.2.1
@@ -309,9 +311,9 @@ theorem cover_proved (hsz : szOK n w = true)
   set r := reps.getD (JL.getD i 0) 1 with hr
   have hrel' : cg * r = el i * cg := by
     apply Subtype.ext
-    apply imageList_inj
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, mulK_rep hsz hcg (hRi _ hJ'),
-      mulK_rep hsz (hel i) hcg, Nat.eq_of_beq_eq_true hrel]
+    apply KC.LocalComp.ExcDeriv.imgInj
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, MOC.mulK_rep' hsz hcg (hRi _ hJ'),
+      MOC.mulK_rep' hsz (hel i) hcg, Nat.eq_of_beq_eq_true hrel]
   refine ⟨r, ?_, ?_⟩
   · rw [hr, List.getD_eq_getElem _ _ (by omega)]
     exact List.getElem_mem _

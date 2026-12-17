@@ -17,22 +17,18 @@ theorem autOn_map_conj {G : Type} [Group G] {U K : Subgroup G}
   ext φ
   constructor
   · intro hφ
-    obtain ⟨x, hx, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+    obtain ⟨x, hx, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     obtain ⟨k, hk, hkx⟩ := hx
     have hkU : k ∈ Subgroup.normalizer (U : Set G) := hKU hk
-    refine ⟨conjAct U ⟨k, hkU⟩, Setup.mem_autOn_iff.2 ⟨⟨k, hkU⟩, hk, rfl⟩, ?_⟩
+    refine ⟨conjAct U ⟨k, hkU⟩, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkU⟩, hk, rfl⟩, ?_⟩
     have e : x = g * ⟨k, hkU⟩ * g⁻¹ := Subtype.ext (by rw [← hkx]; rfl)
     show conjAct U g * conjAct U ⟨k, hkU⟩ * (conjAct U g)⁻¹ = conjAct U x
     rw [e, map_mul, map_mul, map_inv]
   · rintro ⟨ψ, hψ, rfl⟩
-    obtain ⟨k, hk, rfl⟩ := Setup.mem_autOn_iff.1 hψ
-    refine Setup.mem_autOn_iff.2 ⟨g * k * g⁻¹, ⟨k, hk, rfl⟩, ?_⟩
+    obtain ⟨k, hk, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hψ
+    refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨g * k * g⁻¹, ⟨k, hk, rfl⟩, ?_⟩
     show conjAct U (g * k * g⁻¹) = conjAct U g * conjAct U k * (conjAct U g)⁻¹
     rw [map_mul, map_mul, map_inv]
-
-theorem autOn_eq_bot_of_le_centralizer {G : Type} [Group G] {U X : Subgroup G}
-    (hX : X ≤ Subgroup.centralizer (U : Set G)) : autOn X U = ⊥ :=
-  CFSG.Quasithin.AutOn.autOn_eq_bot_of_le_centralizer hX
 
 namespace Setting
 
@@ -75,7 +71,7 @@ theorem Tv_le_normalizer_of_autOn (h1222 : Stmt12_2_2)
   have hstar : autOn K' S.Uv = autOn K S.Uv := by
     rw [hK', autOn_map_conj hKU ⟨t, htU⟩]
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (hT (Setup.mem_autOn_iff.2 ⟨⟨t, htU⟩, ht, rfl⟩))
+      (hT (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨t, htU⟩, ht, rfl⟩))
   by_contra hne
   have hne' : K ≠ K' := fun h => hne (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
   obtain ⟨h1, h2⟩ := Vol2Native.lemma_1_2_1_two hloc h37 hO2 hK hK'c hne'
@@ -83,10 +79,10 @@ theorem Tv_le_normalizer_of_autOn (h1222 : Stmt12_2_2)
     (h1.trans h2).trans (S.pCoreOf_Gv_le_centralizer_Uv h1222 h517 hF)
   have hbot : ⁅autOn K S.Uv, autOn K S.Uv⁆ = ⊥ := by
     conv_lhs => rhs; rw [← hstar]
-    rw [← autOn_commutator hKU hK'U]
+    rw [← CGT.PushingUpLit.BHS7.autOn_commutator_eq hKU hK'U]
     exact autOn_eq_bot_of_le_centralizer hcomm
-  rw [S153L.comp_perfect_of_isQuasisimple hq] at hbot
-  exact SBc3.ne_bot_of_isQuasisimple hq hbot
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq] at hbot
+  exact S152V.ne_bot_of_quasisimple hq hbot
 
 theorem isGoodComp_conj {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb) {t : MulAut ↥S.Uv}
     (ht : t ∈ autOn S.Tv S.Uv) : S.GoodComp (B6.conjSub t Kb) := by
@@ -113,7 +109,7 @@ theorem isGoodComp_conj {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb)
     group
   refine ⟨S.isComponentOf_conj hgood.1 (S.autOn_le_GvS S.Tv_le_Gv ht), ?_, ?_⟩
   · intro j hj
-    refine B6.mem_normalizer_of_forall_mem (key j hj) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (key j hj) fun x hx => ?_
     have := key j⁻¹ (Subgroup.inv_mem _ hj) x hx
     rwa [inv_inv] at this
   · intro h
@@ -132,7 +128,7 @@ theorem isGoodComp_conj {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb)
 theorem goodComp_le_JGv {Kb : Subgroup (MulAut ↥S.Uv)} (hgood : S.GoodComp Kb) :
     Kb ≤ S.JGv := by
   have hq : CFSG.IsQuasisimple ↥Kb := B1Red.isQuasisimple_of_open hgood.1.2.2
-  rw [← commutator_eq_self_of_qs hq hgood.2.1 hgood.2.2, Subgroup.commutator_le]
+  rw [← FFJImage.commutator_eq_of_not_le_centralizer hq hgood.2.1 hgood.2.2, Subgroup.commutator_le]
   intro k hk j hj
   have hkN := S.GvS_le_normalizer_JGv (hgood.1.1 hk)
   have hjJ := S.autOn_thompsonJ_le_JGv hj

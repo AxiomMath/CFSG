@@ -23,7 +23,7 @@ theorem sup_centralizer_eq_top (e : ↥A ≃* alternatingGroup (Fin 5))
     rw [← conjPerm5_eq_one_iff e, map_mul, map_inv, hΘa, inv_mul_cancel]
   have hk : k = (a : K) * ((a : K)⁻¹ * k) := by group
   rw [hk]
-  exact mul_mem (mem_sup_left a.2) (mem_sup_right hmem)
+  exact mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right hmem)
 
 omit [A.Normal] in
 theorem exists_mul_of_sup_centralizer_eq_top [Finite K]
@@ -70,7 +70,7 @@ theorem exists_involution_of_normal_alt5 [Finite K] (hO : CFSG.oddCore K = ⊥)
       have haC : a ∈ centralizer ({w} : Set K) := by
         have := mul_mem hy (inv_mem htC)
         simpa using this
-      exact mul_mem (mem_sup_left ⟨ha, haC⟩) (mem_sup_right ht)
+      exact mul_mem (Subgroup.mem_sup_left ⟨ha, haC⟩) (Subgroup.mem_sup_right ht)
     · exact sup_le inf_le_right (hHcen.trans (center_le_centralizer _))
   have hinf : (A ⊓ centralizer ({w} : Set K)) ⊓ centralizer (A : Set K) = ⊥ := by
     rw [eq_bot_iff, ← hAH]

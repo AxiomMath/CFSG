@@ -59,15 +59,6 @@ theorem mem_subfieldCoordinateImage_iff (K : Type u) [Field K] [Finite K]
     exact ⟨pglEquivCoordinateD S (Matrix.ProjGenLinGroup.mk A),
       subfieldCoordinateMap_GL K S A⟩
 
-theorem coordinatePGLAction_field_conjugation (K : Type u) [Field K] [Finite K]
-    (sigma : K ≃+* K) (g : PGL2 K) :
-    coordinatePGLAction K (pgl2FieldAut K sigma g) =
-      fieldExtension K sigma * coordinatePGLAction K g * (fieldExtension K sigma)⁻¹ := by
-  have h := congrArg (coordinateSemilinearAction K)
-    (SemidirectProduct.inl_aut (φ := pgl2FieldAut K) sigma g)
-  simpa only [map_mul, map_inv, coordinateSemilinearAction_inl,
-    coordinateSemilinearAction_inr] using h
-
 theorem coordinatePGLAction_mem_field_centralizer_iff (K : Type u) [Field K] [Finite K]
     (sigma : K ≃+* K) (g : PGL2 K) :
     coordinatePGLAction K g ∈ Subgroup.centralizer {fieldExtension K sigma} ↔
@@ -76,10 +67,10 @@ theorem coordinatePGLAction_mem_field_centralizer_iff (K : Type u) [Field K] [Fi
   constructor
   · intro h
     apply coordinatePGLAction_injective K
-    rw [coordinatePGLAction_field_conjugation, ← h]
+    rw [Semidihedral.FixedFieldCentralizer.coordinatePGLAction_field, ← h]
     group
   · intro h
-    have hc := coordinatePGLAction_field_conjugation K sigma g
+    have hc := Semidihedral.FixedFieldCentralizer.coordinatePGLAction_field K sigma g
     rw [h] at hc
     have hm := congrArg (fun a : Equiv.Perm (Omega K) => a * fieldExtension K sigma) hc
     simpa only [Commute, SemiconjBy, mul_assoc, inv_mul_cancel, mul_one] using hm

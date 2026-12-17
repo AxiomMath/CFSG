@@ -69,7 +69,7 @@ theorem geom37 (h34 : Stroth34Statement)
     rw [← hu]
     show φ (Subgroup.inclusion hLB x) (M₀.π u) = M₀.π u
     rw [← hφπ _ u huQ]
-    exact (M₀.comm_mem_iff huQ ((Gl37.conj_mem_Q hc (hc.LB_le_M x.2)).1 u huQ)).mp
+    exact (M₀.comm_mem_iff huQ ((Ctx.conj_mem_Q_of_mem_M hc (hc.LB_le_M x.2)).1 u huQ)).mp
       (hc.comm_B_mem_Z x.2 huB)
   have hΛnorm : ∀ T ∈ Subgroup.closure X,
       Submodule.map (T : M₀.E →ₗ[GaloisField 2 k] M₀.E) (Submodule.span (GaloisField 2 k) {b}) =
@@ -106,10 +106,10 @@ theorem geom37 (h34 : Stroth34Statement)
     obtain ⟨a, rfl⟩ := hXr hT
     obtain ⟨hp0, m, hm, hpm⟩ := hp
     exact ⟨(φ a).map_ne_zero_iff.mpr hp0, (a : G) * m,
-      M.mul_mem (a.2 : (a : G) ∈ M ⊓ _).1 hm, Gl37.conj_mem_img_aux hc hφπ a hpm⟩
+      M.mul_mem (a.2 : (a : G) ∈ M ⊓ _).1 hm, Ctx.conj_mem_img_aux hc hφπ a hpm⟩
   have hPorth : ∀ p ∈ P, ∀ p' ∈ P, (∀ c : GaloisField 2 k, p' ≠ c • p) → M₀.B p p' ≠ 0 := by
     rintro p ⟨hp0, m₁, hm₁, hp⟩ p' ⟨-, m₂, hm₂, hp'⟩ hnp
-    exact Gl37.orth_aux hc horth h hm₁ hm₂ hp0 hp hp' hnp
+    exact Ctx.orth_aux hc horth h hm₁ hm₂ hp0 hp hp' hnp
   have hΛsemi : ∀ t ∈ Λ, t ≠ 1 → ∀ p ∈ P, (∀ c : GaloisField 2 k, p ≠ c • b) →
       t p ∈ Submodule.span (GaloisField 2 k) {p} → False := by
     rintro _ ⟨x, rfl⟩ ht1 p ⟨hp0, m, hm, hpm⟩ hpb hfix

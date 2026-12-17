@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DM2E
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DMT
 public import CFSG.RankThree.GF2n.Stroth80.Sec78CV
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -23,7 +24,7 @@ theorem m1_of_module (hMod : Step95ModuleStatement) (h34 : Stroth34Statement)
   obtain ⟨hdir, hWV⟩ := h91b G M Q Z B hc n t hs r hr _ _ rfl rfl
   have hcwr := cwr95_of h91b hA G M Q Z B hc n t hs
   have hcwlb := cwlb95_of h91b hA G M Q Z B hc n t hs
-  have hVW := sec7ctr_Vt_le_Wt h34 hc hs5
+  have hVW := HS6.Vt_le_Wt h34 hc hs5
   have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
   have hel := hc.Vt_isElemAbelian h35 ht hs5.notQ
   let S : HS9.SetupW hc t M₀ φ :=

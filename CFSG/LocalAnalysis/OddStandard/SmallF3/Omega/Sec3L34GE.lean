@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GFacts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GLayer
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -41,8 +44,8 @@ theorem l34g_exists_e [Finite G] (hNF : Asc82FactNoncentralFixed) {x y : G} (hx 
     obtain ⟨a, ha, haord, hane⟩ := hNF G I hIF y hy hyN
     simp only [not_forall] at hane
     obtain ⟨g, hgI, hag⟩ := hane
-    have haa : a * a = 1 := sec63P_mul_self haord
-    have hxx : x * x = 1 := sec63P_mul_self hx
+    have haa : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two haord
+    have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx
     have hbI' : x * a * x⁻¹ ∈ CFSG.conjugate I x := sec63P_conj_mem_conjugate hx ha.1
     have hab : a * (x * a * x⁻¹) = (x * a * x⁻¹) * a :=
       hcomm a ha.1 (x * a * x⁻¹) hbI'
@@ -68,7 +71,7 @@ theorem l34g_exists_e [Finite G] (hNF : Asc82FactNoncentralFixed) {x y : G} (hx 
       have hba : x * a * x⁻¹ = a := by
         calc x * a * x⁻¹ = a⁻¹ * (a * (x * a * x⁻¹)) := by group
           _ = a⁻¹ * 1 := by rw [heq]
-          _ = a := by rw [sec63P_inv_eq haord]; group
+          _ = a := by rw [z_inv_eq haord]; group
       have haI' : a ∈ CFSG.conjugate I x := by rw [← hba]; exact hbI'
       exact hag (hcomm g hgI a haI').symm
     have hxe : a * (x * a * x⁻¹) * x = x * (a * (x * a * x⁻¹)) := by

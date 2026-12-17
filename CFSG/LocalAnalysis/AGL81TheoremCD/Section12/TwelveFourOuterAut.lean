@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.BlockRankAlt
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycMain
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankArith
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10K101
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -93,7 +97,7 @@ private theorem mem_inner_of_centerQuotientHom_mem {X : Type} [Group X]
       inner (X ⧸ Subgroup.center X)) : α ∈ inner X := by
   obtain ⟨q, hq⟩ := h
   obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center X) q
-  rw [← CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj] at hq
+  rw [← ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj] at hq
   have hinj : Function.Injective
       (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom X) :=
     @CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective X _ hperf
@@ -116,7 +120,7 @@ private theorem ker_centerQuotientOuterHom_restrict {X : Type} [Group X]
     refine ⟨mem_inner_of_centerQuotientHom_mem hperf, fun h => ?_⟩
     obtain ⟨g, rfl⟩ := h
     exact ⟨QuotientGroup.mk' (Subgroup.center X) g,
-      (CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj g).symm⟩
+      (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj g).symm⟩
   show (f.domRestrict A).ker = (A ⊓ inner X).subgroupOf A
   rw [MonoidHom.ker_domRestrict, hfker]
   ext x
@@ -357,21 +361,8 @@ theorem mem_inner_of_quot_center_alternating {X : Type} [Group X] [Finite X]
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center X) y
   refine ⟨g, ?_⟩
   apply CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective X
-  rw [CFSG.ComponentClassification.OuterAutomorphisms.centerQuotient_conj]
+  rw [ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
   exact hy.symm
-
-open CFSG.LocalAnalysis.RankThreeUC.S15 in
-private theorem four_le_rkOmPlus_three {m : ℕ} (hm : 4 ≤ m) : 4 ≤ rkOmPlus m 2 3 := by
-  have heP : eP 2 3 = 2 := by simpa using eP_two_pow_three 1
-  have heS : eS 2 3 = 1 := by simpa using eS_two_pow_three 1
-  unfold rkOmPlus
-  rw [heP, heS, Nat.div_one]
-  split_ifs with h
-  · have hodd : Odd m := Nat.not_even_iff_odd.mp fun he => h.2 he.two_dvd
-    obtain ⟨k, hk⟩ := hodd
-    have hdiv : 2 * m / 2 = m := Nat.mul_div_cancel_left m (by norm_num)
-    omega
-  · omega
 
 open CFSG.LocalAnalysis.RankThreeUC.S15 in
 private theorem three_le_rkOmMinus_three {m : ℕ} (hm : 4 ≤ m) : 3 ≤ rkOmMinus m 2 3 := by
@@ -407,14 +398,14 @@ private theorem not_prime_card_of_lie_orthogonal_two {Y : Type} [Group Y] [Finit
   · have hm : 4 ≤ m := four_le_of_valid_D (h ▸ dL.2)
     rw [card_lie_typeD_two m dL q hq h, mul_assoc]
     refine not_prime_of_two_le_factorization ?_
-    rw [factorization_two_pow_mul_of_odd
-      ((odd_two_pow_sub_one (by omega)).mul (odd_prod_four_pow_sub_one m))]
+    rw [factorization_two_pow_mul_odd
+      ((odd_two_pow_sub_one' (by omega)).mul (odd_prod_four_pow_sub_one m))]
     exact two_le_mul_pred hm
   · have hm : 4 ≤ m := four_le_of_valid_twistedD (h ▸ dL.2)
     rw [card_lie_twistedD_two m dL q hq h, mul_assoc]
     refine not_prime_of_two_le_factorization ?_
-    rw [factorization_two_pow_mul_of_odd
-      ((odd_two_pow_add_one (by omega)).mul (odd_prod_four_pow_sub_one m))]
+    rw [factorization_two_pow_mul_odd
+      ((odd_two_pow_add_one_of_pos (by omega)).mul (odd_prod_four_pow_sub_one m))]
     exact two_le_mul_pred hm
   · rw [card_lie_twistedA_three_two dL q hq h]
     norm_num
@@ -510,7 +501,7 @@ theorem nineThreeTwo_of_not_mem_inner
   · obtain ⟨-, n, ⟨e⟩, -⟩ := h6
     have : Nontrivial (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) := hq.2.toNontrivial
     have hn5 : 5 ≤ 2 * n :=
-      CFSG.AGLEmbedding.BlockCyc.five_le_of_perfect_mulEquiv_alternatingGroup e
+      five_le_of_perfect_mulEquiv_alternatingGroup e
     exact (hnot hn5 ⟨e⟩).elim
   · obtain ⟨-, n, ⟨e⟩, -⟩ := h7
     obtain ⟨hn5, -, hA⟩ := quot_center_alternating_of_mulEquiv hq e

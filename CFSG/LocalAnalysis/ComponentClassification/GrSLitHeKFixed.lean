@@ -18,8 +18,18 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Sporadic.HeldB.AllFixed
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -29,27 +39,6 @@ open CFSG Subgroup
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 namespace HeK
-
-theorem isPGroup_center_quotient (A : Type*) [Group A] [Finite A] :
-    IsPGroup 2 (center (A ⧸ pPrimeCore 2 A)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hO : pPrimeCore 2 (A ⧸ pPrimeCore 2 A) = ⊥ := pPrimeCore_quotient_pPrimeCore_eq_bot 2
-  intro x
-  obtain ⟨a, m, hm, hn⟩ :=
-    Nat.exists_eq_two_pow_mul_odd (orderOf_pos (x : A ⧸ pPrimeCore 2 A)).ne'
-  have hy : (x : A ⧸ pPrimeCore 2 A) ^ 2 ^ a ∈ center (A ⧸ pPrimeCore 2 A) := pow_mem x.2 _
-  have hord : orderOf ((x : A ⧸ pPrimeCore 2 A) ^ 2 ^ a) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero a two_ne_zero) ⟨m, hn⟩, hn]
-    exact Nat.mul_div_cancel_left m (pow_pos two_pos a)
-  have hnorm : (zpowers ((x : A ⧸ pPrimeCore 2 A) ^ 2 ^ a)).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    have hnc : n ∈ center (A ⧸ pPrimeCore 2 A) := zpowers_le.mpr hy hn
-    rw [mem_center_iff.mp hnc g, mul_inv_cancel_right]
-    exact hn
-  have hbot := (pPrimeCore_eq_bot_iff.mp hO) _ hnorm
-    (by rw [Nat.card_zpowers, hord]; exact Nat.coprime_two_left.mpr hm)
-  rw [zpowers_eq_bot] at hbot
-  exact ⟨a, Subtype.ext (by rw [Subgroup.coe_pow, hbot, OneMemClass.coe_one])⟩
 
 theorem pair_map_of_odd_ker {X Y : Type*} [Group X] [Group Y] [Finite X] (f : X →* Y)
     (hker : ¬ 2 ∣ Nat.card f.ker) {z₁ z₂ : X} (hs₁ : z₁ * z₁ = 1) (hs₂ : z₂ * z₂ = 1)
@@ -188,7 +177,7 @@ theorem false_of_proper_fixed_l34 (hD : L34RankTwoCentralFixedInput) {G : Type} 
   have haN : a ∈ normalizer (M : Set G) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   set c : MulAut M := M.normalizerMonoidHom ⟨a, haN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : G) = a * x * a⁻¹ := fun x => rfl
   have hc2 : ∀ x, c (c x) = x := by
@@ -199,7 +188,7 @@ theorem false_of_proper_fixed_l34 (hD : L34RankTwoCentralFixedInput) {G : Type} 
       _ = x := by rw [haa]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({a} : Set G)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -244,7 +233,7 @@ theorem false_of_proper_fixed_l34 (hD : L34RankTwoCentralFixedInput) {G : Type} 
     exact fun h2 => hfk (h2.trans (Subgroup.card_dvd_of_injective g hg))
   obtain ⟨eTP⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective F hF hFk
   have htypeP : IsL34Type (P ⧸ Open.fusionZStar P) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eTP htype
+    Blueprint.LieModel.of_mulEquiv eTP htype
   have hcomap := GSThmB.OddQuot.comap_fusionZStar_of_surjective F hF hFk
   obtain ⟨w₁, hw₁, rfl⟩ := hz₁
   obtain ⟨w₂, hw₂, rfl⟩ := hz₂
@@ -285,7 +274,7 @@ theorem false_of_proper_fixed_l34 (hD : L34RankTwoCentralFixedInput) {G : Type} 
   obtain ⟨eS⟩ := nonempty_quotient_center_equiv_fusionZStar M
   have hcat : Blueprint.Catalog ((M ⧸ pPrimeCore 2 M) ⧸ center (M ⧸ pPrimeCore 2 M)) :=
     SectionRank.catalog_of_mulEquiv eS (catalog_fusionZStar_of_isPComponent hK hbtop hMb hMp)
-  exact hD _ hMq (isPGroup_center_quotient M) hcat σ hσ P hPF hP hPne htypeP hrank z hzP hzZ hz1
+  exact hD _ hMq (FooteLit.isPGroup_center_quotient_pPrimeCore M) hcat σ hσ P hPF hP hPne htypeP hrank z hzP hzZ hz1
 
 end HeK
 

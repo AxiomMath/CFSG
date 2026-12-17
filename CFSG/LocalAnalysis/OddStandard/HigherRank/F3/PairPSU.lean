@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.BlockSU
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.BlockEquiv
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -41,7 +42,7 @@ theorem negOneSUFour_ne_one (h2 : (2 : K) ≠ 0) : negOneSUFour K p f ≠ 1 := b
   intro h
   have := congrFun (congrFun (congrArg suMat h) 0) 0
   rw [suMat_negOneSUFour, suMat_one] at this
-  exact neg_one_ne_one_of_two_ne_zero h2 (by simpa using this)
+  exact neg_one_ne_one_of_two h2 (by simpa using this)
 
 theorem orderOf_negOneSUFour (h2 : (2 : K) ≠ 0) : orderOf (negOneSUFour K p f) = 2 :=
   orderOf_eq_prime (by rw [pow_two, negOneSUFour_mul_self]) (negOneSUFour_ne_one h2)
@@ -103,7 +104,7 @@ theorem hasCleanFullClassBMember_statedProj_suid
     [Finite K] [CharP K 3] (hK : Nat.card K = 9) {n : ℕ} (hn : 5 ≤ n)
     [IsSimpleGroup (StatedProj (SUid (unitaryInvolution K 3 1) n))] :
     HasCleanFullClassBMember (StatedProj (SUid (unitaryInvolution K 3 1) n)) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) (p := 3) (by norm_num)
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) (p := 3) (by norm_num)
   have hF : Nat.card K = (3 ^ 1) ^ 2 := by rw [hK]; norm_num
   have hHfin : Finite (Su K 3 1 n) := inferInstance
   have hQfin : Finite (StatedProj (SUid (unitaryInvolution K 3 1) n)) := inferInstance

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.LocalVocabulary
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6Comm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -51,10 +53,10 @@ theorem mem_sup_zpowers_iff {P : Subgroup G} {u : G} (hu : u * u = 1)
       rw [hu]
       exact P.one_mem
     · rintro x (hx | hx)
-      · exact mem_sup_left hx
+      · exact Subgroup.mem_sup_left hx
       · have : x = (x * u) * u := by rw [mul_assoc, hu, mul_one]
         rw [this]
-        exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers u))
+        exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers u))
   rw [hK]
   rfl
 
@@ -85,25 +87,12 @@ theorem card_sup_zpowers [Finite G] {P : Subgroup G} {u : G} (hu : u * u = 1)
   rw [h1, hunion, Set.ncard_union_eq hdisj, hinj.ncard_image, h2]
   ring
 
-theorem eq_of_card_two {W : Subgroup G} (hW : Nat.card W = 2) {a b : G} (ha : a ∈ W) (hb : b ∈ W)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨x, y, hxy, hset⟩ := Nat.card_eq_two_iff.1 hW
-  have hall : ∀ w : ↥W, w = x ∨ w = y := fun w => by
-    have : w ∈ ({x, y} : Set ↥W) := by rw [hset]; exact Set.mem_univ w
-    simpa using this
-  have ha' : (⟨a, ha⟩ : ↥W) ≠ ⟨1, W.one_mem⟩ := fun h => ha1 (congrArg Subtype.val h)
-  have hb' : (⟨b, hb⟩ : ↥W) ≠ ⟨1, W.one_mem⟩ := fun h => hb1 (congrArg Subtype.val h)
-  have key : (⟨a, ha⟩ : ↥W) = ⟨b, hb⟩ := by
-    rcases hall ⟨a, ha⟩ with h1 | h1 <;> rcases hall ⟨b, hb⟩ with h2 | h2 <;>
-      rcases hall ⟨1, W.one_mem⟩ with h3 | h3 <;> first | exact h1.trans h2.symm | (exfalso; aesop)
-  exact congrArg Subtype.val key
-
 theorem comm_of_card_two {W : Subgroup G} (hW : Nat.card W = 2) {w g : G} (hw : w ∈ W)
     (hw1 : w ≠ 1) (hg : g * w * g⁻¹ ∈ W) : g * w = w * g := by
   have h1 : g * w * g⁻¹ ≠ 1 := fun h => hw1 (by
     have : w = g⁻¹ * (g * w * g⁻¹) * g := by group
     rw [this, h]; group)
-  have h2 := eq_of_card_two hW hg hw h1 hw1
+  have h2 := LieType.Multipliers.L34Upper.eq_of_card_two hW hg hw h1 hw1
   calc g * w = g * w * g⁻¹ * g := by group
     _ = w * g := by rw [h2]
 

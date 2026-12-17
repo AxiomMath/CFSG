@@ -2,23 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Pairing
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.OddStandard.Solomon75
 
 open Subgroup CFSG CFSG.GH74.GLS
-
-theorem eq_one_of_mul_self_eq_one_of_mem_odd {X : Type*} [Group X] {N : Subgroup X}
-    (hN : Odd (Nat.card N)) {x : X}
-    (hxN : x ∈ N) (hx : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exfalso
-    rw [h] at h1
-    exact (Nat.not_even_iff_odd.2 hN) (even_iff_two_dvd.2 h1)
 
 theorem exists_sylow_eq_map_core {G : Type} [Group G] [Finite G] {t : G} (C : Subgroup G)
     (hCmem : ∀ g, g ∈ C ↔ g * t = t * g) (ht : orderOf t = 2) {n : ℕ} (hn : 8 ≤ n)
@@ -48,7 +38,7 @@ theorem exists_sylow_eq_map_core {G : Type} [Group G] [Finite G] {t : G} (C : Su
   have : Finite ↥(P : Subgroup G) := inferInstance
   have : Group.IsNilpotent ↥(P : Subgroup G) := P.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥(P : Subgroup G))
-  obtain ⟨x, hxn, hxT⟩ := IsConcreteLE.exists_of_lt (hnc _ (lt_top_iff_ne_top.2 hT1))
+  obtain ⟨x, hxn, hxT⟩ := exists_mem_notMem_of_lt (hnc _ (lt_top_iff_ne_top.2 hT1))
   have hx'P : (x : G) ∈ (P : Subgroup G) := x.2
   have hx'T : (x : G) ∉ (T : Subgroup ↥C).map C.subtype := fun h => hxT (by
     rw [Subgroup.mem_subgroupOf]
@@ -127,7 +117,7 @@ theorem exists_sylow_eq_map_core {G : Type} [Group G] [Finite G] {t : G} (C : Su
     rw [← map_mul, ← map_mul, mem_center_iff.1 ht₀c σ]
   have hτ1 : π τ ≠ 1 := by
     intro h
-    have := eq_one_of_mul_self_eq_one_of_mem_odd hNodd ((QuotientGroup.eq_one_iff τ).1 h) hττ
+    have := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hNodd ((QuotientGroup.eq_one_iff τ).1 h) hττ
     apply ht1
     have h2 : (τ : G) = 1 := by rw [this]; rfl
     rw [hτ'] at h2
@@ -135,7 +125,7 @@ theorem exists_sylow_eq_map_core {G : Type} [Group G] [Finite G] {t : G} (C : Su
     simpa [mul_assoc] using h3
   have hw₀1 : π t₀ ≠ 1 := by
     intro h
-    have := eq_one_of_mul_self_eq_one_of_mem_odd hNodd ((QuotientGroup.eq_one_iff t₀).1 h) ht₀t₀
+    have := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hNodd ((QuotientGroup.eq_one_iff t₀).1 h) ht₀t₀
     apply ht1
     have h2 : (t₀ : G) = 1 := by rw [this]; rfl
     exact h2
@@ -154,7 +144,7 @@ theorem exists_sylow_eq_map_core {G : Type} [Group G] [Finite G] {t : G} (C : Su
         _ = τ⁻¹ * (τ⁻¹ * t₀) * t₀ := by rw [← hc]
         _ = (τ * τ)⁻¹ * (t₀ * t₀) := by group
         _ = 1 := by rw [hττ, ht₀t₀]; group
-    have := eq_one_of_mul_self_eq_one_of_mem_odd hNodd hmem hsq
+    have := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hNodd hmem hsq
     exact inv_mul_eq_one.1 this
   have hxt : (x : G) * t = t * (x : G) := by
     have h1 : (τ : G) = t := by rw [hτt]
@@ -177,7 +167,7 @@ theorem exists_sylow_eq_map_core {G : Type} [Group G] [Finite G] {t : G} (C : Su
       exact (Subgroup.card_map_of_injective C.subtype_injective).symm)
   have hmax : Q = (T : Subgroup ↥C) :=
     le_antisymm (T.maximal_isPGroup.2 hQp le_sup_left) le_sup_left
-  have hx''T : x'' ∈ (T : Subgroup ↥C) := hmax ▸ mem_sup_right (mem_zpowers x'')
+  have hx''T : x'' ∈ (T : Subgroup ↥C) := hmax ▸ Subgroup.mem_sup_right (mem_zpowers x'')
   exact hx'T ⟨x'', hx''T, rfl⟩
 
 theorem exists_sylow_eq_map_of_centralizer_cover {G : Type} [Group G] [Finite G] {t : G}

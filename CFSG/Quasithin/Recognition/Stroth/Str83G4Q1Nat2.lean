@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83G4X1Z1
 public import TauCeti.GroupTheory.Index.Two
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4C23
 public import CFSG.Quasithin.Recognition.Stroth.Str86ChiefFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,7 +71,7 @@ theorem str83G4SecPart_le_commutator_sup
       rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHM' hg),
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHO hg)]
-    exact D14.le_normalizer_sup hcomm hHM''
+    exact le_normalizer_sup' hcomm hHM''
   have hXAn : IsNormalIn H X (str83G4XPart hfr hAleQ Z'') :=
     str83G4XPart_normal hfr hAleQ hAn Z''
   have hZleXA : Z ≤ str83G4XPart hfr hAleQ Z'' := by
@@ -128,7 +129,7 @@ theorem str83G4SecPart_le_commutator_sup
         simpa [pow_two] using str83G4_phi_mul_right hfr haQ haQ hx
       have hzab : (⁅(x : G), (a : G)⁆) * ⁅(x : G), (a : G)⁆ = 1 := by
         simpa [pow_two] using
-          (B2F.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)).2 _ (hZ' hxa)
+          (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (Q1 L1 L2 S)).2 _ (hZ' hxa)
       change ⁅(x : G), ((a : G) ^ 2)⁆ ∈ Z''
       rw [hsq, hzab]
       exact Z''.one_mem
@@ -547,7 +548,7 @@ theorem str83G4_eq_commutator_sup_y_of_le
   let Z := Z1 L1 L2 S
   let Y := str83Y L1 L2 S
   let O := oTwoUpper H
-  have hZ1ea : IsElemAbelian 2 Z := B2F.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
+  have hZ1ea : IsElemAbelian 2 Z := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (Q1 L1 L2 S)
   have hZ1p : IsPGroup 2 Z := hZ1ea.isPGroup
   have key : ∀ Z' : Subgroup G, Z' ≤ Z →
       str83G4SecPart hfr hM.1 Z' ≤ ⁅str83G4SecPart hfr hM.1 Z', O⁆ ⊔ Y := by

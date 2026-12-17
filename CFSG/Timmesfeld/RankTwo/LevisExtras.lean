@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.RankTwo.SimplyLaced
 import CFSG.Timmesfeld.ARS.FrameSL3Steinberg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -43,7 +45,7 @@ theorem pairRoots_subset (hdiv : D.divisible = ∅) {i j : Fin D.rank}
         exacts [hsi, hsj]
       refine ⟨fun h => ?_, hsk γ⟩
       have := hsk _ h
-      rwa [← mul_apply_eq_comp, reflection_mul_self (D.isFiniteType.apply_self k),
+      rwa [← mul_apply_eq_comp, reflection_mul_self (D.isFiniteType.isGeneralizedCartan.diag k),
         one_apply_eq_self] at this
     have hS : (Pi.single m' 1 : Fin D.rank → ℤ) ∈ S := by
       rcases hm' with rfl | rfl
@@ -89,12 +91,6 @@ theorem mem_of_pair_mem {i j : Fin D.rank} (hij : i ≠ j) {Z : Finset (ℤ × �
   obtain ⟨w, hw, e⟩ := hsub (pair_mem_pairRoots h)
   rwa [pair_injective hij e] at hw
 
-theorem reflection_mem_roots (i : Fin D.rank) {γ : Fin D.rank → ℤ} (h : γ ∈ D.roots) :
-    reflection D.cartan i γ ∈ D.roots := by
-  have := weylAction_mem_roots D.isFiniteType
-    ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) h
-  rwa [weylAction_simple] at this
-
 theorem pairRoots_subset_pair (hdiv : D.divisible = ∅) {i j : Fin D.rank} {Z : Finset (ℤ × ℤ)}
     (h10 : (1, 0) ∈ Z) (h01 : (0, 1) ∈ Z)
     (hLi : ∀ z ∈ Z, (-z.1 - D.cartan i j * z.2, z.2) ∈ Z)
@@ -103,9 +99,9 @@ theorem pairRoots_subset_pair (hdiv : D.divisible = ∅) {i j : Fin D.rank} {Z :
   refine pairRoots_subset hdiv ⟨(1, 0), h10, by simp [pair_apply]⟩
     ⟨(0, 1), h01, by simp [pair_apply]⟩ ?_ ?_
   · rintro _ ⟨z, hz, rfl⟩
-    exact ⟨_, hLi z hz, (reflection_pair_left j (D.isFiniteType.apply_self i) z).symm⟩
+    exact ⟨_, hLi z hz, (reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i) z).symm⟩
   · rintro _ ⟨z, hz, rfl⟩
-    exact ⟨_, hLj z hz, (reflection_pair_right i (D.isFiniteType.apply_self j) z).symm⟩
+    exact ⟨_, hLj z hz, (reflection_pair_right i (D.isFiniteType.isGeneralizedCartan.diag j) z).symm⟩
 
 theorem pair_one_zero (i j : Fin D.rank) : pair i j (1, 0) = sroot i := by simp [pair_apply]
 
@@ -133,12 +129,12 @@ theorem pair_mem_roots_A2 {i j : Fin D.rank} (hcij : D.cartan i j = -1)
   have h10 : pair i j (1, 0) ∈ D.roots := by rw [pair_one_zero]; exact single_mem_roots i
   have h01 : pair i j (0, 1) ∈ D.roots := by rw [pair_zero_one]; exact single_mem_roots j
   have hLi : ∀ z, pair i j z ∈ D.roots → pair i j (-z.1 + z.2, z.2) ∈ D.roots := fun z h => by
-    have := reflection_mem_roots i h
-    rwa [reflection_pair_left j (D.isFiniteType.apply_self i), hcij, neg_one_mul, sub_neg_eq_add]
+    have := StandardType.PsiDiag.reflection_mem_roots i h
+    rwa [reflection_pair_left j (D.isFiniteType.isGeneralizedCartan.diag i), hcij, neg_one_mul, sub_neg_eq_add]
       at this
   have hLj : ∀ z, pair i j z ∈ D.roots → pair i j (z.1, -z.2 + z.1) ∈ D.roots := fun z h => by
-    have := reflection_mem_roots j h
-    rwa [reflection_pair_right i (D.isFiniteType.apply_self j), hcji, neg_one_mul,
+    have := StandardType.PsiDiag.reflection_mem_roots j h
+    rwa [reflection_pair_right i (D.isFiniteType.isGeneralizedCartan.diag j), hcji, neg_one_mul,
       sub_neg_eq_add] at this
   simp only [zA2, Finset.mem_insert, Finset.mem_singleton]
   rintro z (rfl | rfl | rfl | rfl | rfl | rfl)
@@ -165,17 +161,6 @@ variable {K : Type*} [Group K] {D : UniversalRootDatum K} {F : Type*} [Field F]
   {x : (Fin D.rank → ℤ) → F → K} {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
   {O : Steinberg.CommOrder (Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible)}
 
-theorem x_zero (hE : Steinberg.ChevalleyExtras D F x C O) {γ : Fin D.rank → ℤ}
-    (hγ : γ ∈ D.roots) : x γ 0 = 1 := by
-  have h := (hE.param γ hγ).2.1 0 0
-  rw [add_zero] at h
-  exact left_eq_mul.1 h
-
-theorem list_eq_singleton {α : Type*} {l : List α} {q : α} (hl : l.Nodup)
-    (h : ∀ p, p ∈ l ↔ p = q) : l = [q] :=
-  List.perm_singleton.1 ((List.perm_ext_iff_of_nodup hl (List.nodup_singleton q)).2
-    fun p => by rw [h, List.mem_singleton])
-
 theorem commutator_eq (hE : Steinberg.ChevalleyExtras D F x C O) {α β : Fin D.rank → ℤ}
     (hα : α ∈ D.roots) (hβ : β ∈ D.roots) (hne : α + β ≠ 0)
     (hexp : ∀ a b : ℕ, 0 < a → 0 < b → a • α + b • β ∈ D.roots → a = 1 ∧ b = 1) (c d : F) :
@@ -196,15 +181,10 @@ theorem commutator_eq (hE : Steinberg.ChevalleyExtras D F x C O) {α β : Fin D.
       rwa [one_smul, one_smul]
   rw [hE.comm α hα β hβ hne c d]
   refine ⟨fun hr => ?_, fun hr => ?_⟩
-  · rw [list_eq_singleton (O.nodup α β) fun p => (hmem p).trans (and_iff_right hr)]
+  · rw [eq_singleton_of_nodup (O.nodup α β) fun p => (hmem p).trans (and_iff_right hr)]
     simp
   · rw [List.eq_nil_iff_forall_not_mem.2 fun p hp => hr ((hmem p).1 hp).1]
     rfl
-
-theorem intCast_eq_one [CharP F 2] {n : ℤ} (h : n.natAbs = 1) : (n : F) = 1 := by
-  rcases Int.natAbs_eq_iff.1 h with h | h <;> rw [h]
-  · simp
-  · simp [CharTwo.neg_eq]
 
 theorem commutator_eq_of_charTwo [CharP F 2] (hE : Steinberg.ChevalleyExtras D F x C O)
     (hC : ∀ α ∈ D.roots, ∀ β ∈ D.roots, α + β ∈ D.roots → β - α ∉ D.roots →
@@ -420,18 +400,6 @@ theorem tv10_eq_sl2Lower (c : F) :
   ext a b
   fin_cases a <;> fin_cases b <;> simp [Steinberg.sl2Lower]
 
-theorem eq_one_of_mem_center_sl2 [CharP F 2] {g : SpecialLinearGroup (Fin 2) F}
-    (hg : g ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) : g = 1 := by
-  obtain ⟨r, hr, hg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hg
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : (r + 1) * (r + 1) = 0 := by linear_combination hr + (r + 1) * h2
-  have hr1' : r = 1 := by
-    rw [mul_self_eq_zero, add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at hr1
-    exact hr1
-  apply SpecialLinearGroup.coeMonoidHom_injective
-  rw [SpecialLinearGroup.coeMonoidHom_apply, ← hg, hr1', map_one, map_one]
-
 theorem injective_noncommCoprod [CharP F 2] {H : Type*} [Group H]
     {φ ψ : SpecialLinearGroup (Fin 2) F →* H} (hφ : Function.Injective φ)
     (hψ : Function.Injective ψ) (hc : ∀ a b, Commute (φ a) (ψ b)) :
@@ -550,7 +518,7 @@ theorem simplyLacedLevis_of_chevalleyExtras [Finite F] [CharP F 2]
   have hne : ∀ i j, adj i j → i ≠ j := fun i j h e => by
     subst e
     have := (hadj i i h).1
-    rw [D.isFiniteType.apply_self] at this
+    rw [D.isFiniteType.isGeneralizedCartan.diag] at this
     norm_num at this
   have hsl3 := fun i j (h : adj i j) =>
     exists_sl3 hE hC hdiv (hne i j h) (hadj i j h).1 (hadj i j h).2
@@ -559,7 +527,7 @@ theorem simplyLacedLevis_of_chevalleyExtras [Finite F] [CharP F 2]
   have hinj : ∀ k, Function.Injective (x (sroot k)) := fun k =>
     (hE.param _ (single_mem_roots k)).2.2
   have hnt : ∀ k, ∃ c, x (sroot k) c ≠ 1 := fun k => ⟨1, fun h => one_ne_zero
-    (hinj k (h.trans (x_zero hE (single_mem_roots k)).symm))⟩
+    (hinj k (h.trans (Steinberg.ChevalleyExtras.x_zero hE (single_mem_roots k)).symm))⟩
   have hadjoins : ∀ l k, (adj l k ∨ adj k l) →
       Adjoins (x (sroot l)) (x (-sroot l)) (x (sroot k)) := by
     rintro l k (h | h)
@@ -597,9 +565,9 @@ theorem simplyLacedLevis_of_chevalleyExtras [Finite F] [CharP F 2]
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hγ ⊢
         rcases hγ with rfl | rfl
         · right
-          exact reflection_single_self (D.isFiniteType.apply_self i)
+          exact reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag i)
         · left
-          rw [map_neg, reflection_single_self (D.isFiniteType.apply_self i), neg_neg]
+          rw [map_neg, reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag i), neg_neg]
     · intro γ hγ
       obtain ⟨z, hz, rfl⟩ := pairRoots_subset_pair hdiv (Z := zA1A1) (by decide) (by decide)
         (by rw [(hnadj i j hij h1 h2).1]; decide) (by rw [(hnadj i j hij h1 h2).2]; decide) hγ
@@ -638,3 +606,39 @@ theorem simplyLacedLevis_of_chevalleyExtras [Finite F] [CharP F 2]
     · rw [MonoidHom.noncommCoprod_apply, map_one, one_mul, tv10_eq_sl2Lower, hlowψ]
 
 end CFSG.Timmesfeld
+
+end
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.LevisExtras
+open scoped commutatorElement MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem hElt_tv12_eq {t : F} (ht : t ≠ 0) :
+    (hElt (tv 1 2) (tv 2 1) t : SL(3, F)) =
+      (tv 1 2 t * tv 2 1 (-t⁻¹) * tv 1 2 t) * (tv 1 2 (-1) * tv 2 1 1 * tv 1 2 (-1)) := by
+  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
+  rw [cm_h12 ht]
+  simp only [map_mul, cm_tv12, cm_tv21, Matrix.mul_fin_three]
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp [ht]
+
+end CFSG.ClassicalInvolution.WeakCT
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CFSG.Timmesfeld
+open CFSG.Timmesfeld.LevisExtras
+open scoped commutatorElement MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem hElt_tv01_eq {t : F} (ht : t ≠ 0) :
+    (hElt (tv 0 1) (tv 1 0) t : SL(3, F)) =
+      (tv 0 1 t * tv 1 0 (-t⁻¹) * tv 0 1 t) * (tv 0 1 (-1) * tv 1 0 1 * tv 0 1 (-1)) := by
+  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
+  rw [cm_h01 ht]
+  simp only [map_mul, cm_tv01, cm_tv10, Matrix.mul_fin_three]
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp [ht]
+
+end CFSG.ClassicalInvolution.WeakCT

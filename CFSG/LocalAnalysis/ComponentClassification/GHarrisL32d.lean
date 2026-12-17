@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL32c
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ theorem isSylowOf_of_classes {u : G}
     (hb : ∀ i : Fin 9, (∃ g : G, g⁻¹ * u * g = D.toG (SE.invRep i)) →
       SE.invRepCent i ≤ Nat.card ↥((D.S : Subgroup G) ⊓ centralizer ({u} : Set G))) :
     IsSylowOf 2 ((D.S : Subgroup G) ⊓ centralizer ({u} : Set G)) (centralizer ({u} : Set G)) := by
-  refine isSylowOf_of_card_le (isSylowOf_top D.S) hu fun g hg => ?_
+  refine isSylowOf_of_card_le (CGT.Higman76.isSylowOf_coe_sylow D.S) hu fun g hg => ?_
   have h2 : g⁻¹ * u * g * (g⁻¹ * u * g) = 1 := by
     rw [show g⁻¹ * u * g * (g⁻¹ * u * g) = g⁻¹ * (u * u) * g by group, hu2]; group
   have h1 : g⁻¹ * u * g ≠ 1 := fun h => hu1 (by

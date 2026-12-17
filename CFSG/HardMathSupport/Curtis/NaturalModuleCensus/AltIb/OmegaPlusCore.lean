@@ -5,6 +5,11 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusEsc
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusQ4
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -105,7 +110,7 @@ theorem false_of_nonsplit_D {p : ℕ} (hp57 : p = 5 ∨ p = 7)
     have := Subgroup.mem_centralizer_iff.1 (hVx (Subgroup.mem_subgroupOf.1 hv)) x
       (Set.mem_singleton x)
     exact this.symm
-  have hV' := commutator_subgroupOf_eq hVJ hV
+  have hV' := commutator_subgroupOf_eq_of_commutator_eq hVJ hV
   refine FlagBlocks.false_of_nonsplit' B hp (fun i => i = Sum.inr ())
     (fun i j hi hj => hi.trans hj.symm) hH hV'
     (fun e he => Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))) hE' hEc'
@@ -162,7 +167,7 @@ theorem false_of_split_D {p : ℕ} (hp57 : p = 5 ∨ p = 7)
   have hxJ : x ∈ JO n F S := hfix x rfl
   set J := JO n F S with hJ
   let B : FlagBlocks p ↥J := blocksD hS hp0
-  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq hVJ hV
+  have hV' : ⁅V.subgroupOf J, V.subgroupOf J⁆ = V.subgroupOf J := commutator_subgroupOf_eq_of_commutator_eq hVJ hV
   have hEV' : E.subgroupOf J ≤ V.subgroupOf J := fun e he =>
     Subgroup.mem_subgroupOf.2 (hEV (Subgroup.mem_subgroupOf.1 he))
   have hE' : ∀ e ∈ E.subgroupOf J, e ^ p = 1 := fun e he => Subtype.ext (by
@@ -249,10 +254,10 @@ theorem card_eq_four_or_eight_le (h4 : 4 ≤ Nat.card F) : Nat.card F = 4 ∨ 8 
 theorem card_sl2_quot : Nat.card (Matrix.SpecialLinearGroup (Fin 2) F ⧸
     Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = Nat.card F * (Nat.card F ^ 2 - 1) := by
   have hz : Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = 1 := by
-    rw [CFSG.AGLEmbedding.ParabPrime.sl2_center_eq_bot (k := F), Subgroup.card_bot]
+    rw [center_SL2_eq_bot' (F := F), Subgroup.card_bot]
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))
-  rw [hz, mul_one, card_SL2_eq] at h
+  rw [hz, mul_one, card_specialLinearGroup_two] at h
   exact h.symm
 
 theorem noAp_sl2_of_dvd_sq {p : ℕ} (hp57 : p = 5 ∨ p = 7) (h8 : 8 ≤ Nat.card F)
@@ -293,8 +298,8 @@ theorem noAp_sl2_of_dvd_sq {p : ℕ} (hp57 : p = 5 ∨ p = 7) (h8 : 8 ≤ Nat.ca
         Nat.mul_le_mul h16 (Nat.sub_le_sub_right (Nat.pow_le_pow_left h16 2) 1)
       simpa using h1'
     rcases hp57 with rfl | rfl
-    · rw [card_alt_five]; omega
-    · rw [card_alt_seven]; omega
+    · rw [card_alternatingGroup_fin_five]; omega
+    · rw [card_alt7]; omega
 
 theorem top2_aux {t : ℕ} (ht : t = 2) (h4 : 4 ≤ Nat.card F) {X : Type*} [Group X]
     (ψ : ↥(Om t F) →* X) (hψ : Function.Injective ψ) :
@@ -340,9 +345,9 @@ theorem false_of_top2 {p : ℕ} (hp57 : p = 5 ∨ p = 7) (hS : ∀ i ∈ S, 1 �
     intro φ hφ hφJ
     have e := MonoidHom.ofInjective hφ
     refine ⟨by rintro _ ⟨A, rfl⟩; exact hφJ A, ?_, ?_, ?_⟩
-    · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm
-        (open_of_isQuasisimple (LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4))
-    · rw [← Nat.card_congr e.toEquiv, card_SL2_eq]
+    · exact Open.IsQuasisimple.of_mulEquiv e.symm
+        (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4))
+    · rw [← Nat.card_congr e.toEquiv, card_specialLinearGroup_two]
       refine Dvd.dvd.mul_left ?_ _
       exact hpd
     · exact noAp_center_quotient_of_surjective e.symm.toMonoidHom (MulEquiv.surjective _)

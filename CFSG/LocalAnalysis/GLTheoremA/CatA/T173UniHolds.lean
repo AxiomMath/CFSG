@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniVanish
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173UniRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentSplit
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,7 +88,7 @@ private theorem false_of_weight_one_isUnA (hb : CatDistinct.OrderBridge)
     {S : Type} [Group S] [Finite S] (φ : PSimple p (GLALayer (Subgroup.centralizer {d})) ≃* S)
     (hS : catalogIs S (isUnA (n - 1) (Nat.card F))) : False := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨f, hf1, hf⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f, hf1, hf⟩ := spHomTriv_card F
   have hord : orderOf d = p := orderOf_eq_prime (hF.isElemAbelian.2 d hd) hd1
   have hx : OddOrderIsometry Q p (d : V ≃ₗ[F] V) :=
     oddOrderIsometry_of_orthDerived hp (by rw [ringChar.eq F 2]; exact hp2) hQ d hord

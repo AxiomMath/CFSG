@@ -35,7 +35,7 @@ theorem d4ThreeFieldPlanes_of_eight (h8 : D4SubfieldMaximalEight) : D4ThreeField
   have : CharP K (ringChar K) := ringChar.charP K
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   subst hε0
-  rw [d4Graph_zero, mul_one] at hα
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα
   obtain ⟨e, T, he0, hef, hT, hT3, hσT⟩ :=
     exists_frobenius_of_cube hℓ n.pos K hK σ hσ3 hσ1
   have hT1 : T ≠ 1 := by

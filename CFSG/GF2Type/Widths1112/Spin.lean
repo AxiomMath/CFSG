@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.HS.SmallF2Spec
 public import Certificates.Data.CFSGNative.GF2W1112.Spin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,24 +14,10 @@ open scoped Matrix
 
 namespace CFSG.GF2Type.Widths1112
 
-private theorem foldl_dot_zmod' (x y : ℕ) (m : ℕ) (init : Bool) :
-    (if (List.range m).foldl (fun acc j => acc ^^ (x.testBit j && y.testBit j)) init = true
-        then (1 : ZMod 2) else 0) =
-      (if init = true then 1 else 0) +
-        ∑ j ∈ Finset.range m,
-          (if (x.testBit j && y.testBit j) = true then (1 : ZMod 2) else 0) := by
-  induction m with
-  | zero => cases init <;> simp
-  | succ m ih =>
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      Finset.sum_range_succ, ← add_assoc, ← ih]
-    generalize (List.range m).foldl (fun acc j => acc ^^ (x.testBit j && y.testBit j)) init = b
-    cases b <;> cases x.testBit m <;> cases y.testBit m <;> decide
-
 theorem toVecD_dotProduct_w12 (d x y : ℕ) :
     toVecD d x ⬝ᵥ toVecD d y = if w12Dot d x y = true then 1 else 0 := by
   unfold w12Dot
-  rw [foldl_dot_zmod']
+  rw [foldl_dot_zmod]
   simp only [Bool.false_eq_true, ↓reduceIte, zero_add]
   rw [dotProduct, ← Fin.sum_univ_eq_sum_range
       (fun j => if (x.testBit j && y.testBit j) = true then (1 : ZMod 2) else 0) d]

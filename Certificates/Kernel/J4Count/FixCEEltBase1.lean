@@ -12,7 +12,6 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gens
 public import Certificates.Kernel.J4Count.StarsBase
 public import CFSG.Sporadic.J4.QTRankInvProof
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.A3Structure36BStarBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
@@ -33,7 +32,6 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Sporadic.Schreier.J4SCommGenBase
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Background.B1MoreNineG
-public import CFSG.Quasithin.Background.E1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
@@ -43,7 +41,6 @@ public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.A3Structure36BHomocyclic
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 public import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
@@ -128,6 +125,14 @@ public import TauCeti.LinearAlgebra.ExteriorAlgebra.Dimension
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Basic
 public import TauCeti.LinearAlgebra.SymplecticGroup
 public import TauCeti.RepresentationTheory.Spin.Polarization.Split.Even
+import CFSG.Certificates.Kernel.Spor.PackFld
+public import CFSG.Quasithin.Background.A3Structure36BCase3Base
+public import CFSG.Quasithin.Background.A3Structure36BCommonBase
+public import CFSG.Quasithin.Background.E1Sec4
+public import CFSG.Quasithin.Background.E1Sec5
+public import CFSG.Quasithin.Background.E1Sec8
+public import CFSG.Quasithin.Background.E1Solv
+public import CFSG.Quasithin.Background.E1Twelve
 
 @[expose] public section
 
@@ -225,7 +230,7 @@ theorem PR_prod : ∀ (w : List ℕ), (∀ n ∈ w, n < 32) → ∀ (g : J) (x :
     rw [List.foldl_cons]
     have h1 := PR_mul h (PR_gE (hw n List.mem_cons_self))
     change PR _ (CFSG.KC.Enum.strictN (mulJ c rm x (getN one GL32 n)) (prodK c rm one GL32 w))
-    rw [CFSG.KC.J4FixC.sN]
+    rw [CFSG.KS.QMdlK.strictN_q]
     exact PR_prod w (fun m hm => hw m (List.mem_cons_of_mem _ hm)) _ _ h1
 
 theorem PR_gw {w : List ℕ} (hw : ∀ n ∈ w, n < 32) : PR (gw w) (prodK c rm one GL32 w one) :=
@@ -241,7 +246,7 @@ theorem PR_cE : PR cE CMD := by
   exact PR_mul (PR_mul (PR_mul (PR_mul (PR_mul ha hb) ha) ha) hb) hb
 
 theorem cE_smul_v : cE • CFSG.Sporadic.J4Schreier.v = CFSG.Sporadic.J4Schreier.v :=
-  fix_of_PR PR_cE rootBits_lt (Nat.eq_of_beq_eq_true root_fix)
+  fix_of_PR PR_cE CertificateChecks.KernelSporSch.J4Real.rootLt (Nat.eq_of_beq_eq_true root_fix)
 
 theorem cE_pow_three' : cE ^ 3 = 1 := PR_eq_of_beq (PR_pow PR_cE 3) PR_one c3
 
@@ -275,8 +280,8 @@ theorem card_cent_E : Nat.card ↥(Eg uJ 11 ⊓ Subgroup.centralizer ({cE} : Set
   classical
   have hM := matFacts
   have hlt : ∀ a, app11 CC a < 2 ^ 11 := fun a => by
-    rw [CC, app_eq]
-    exact CFSG.KC.J4FixC.appK_lt' _ _
+    rw [CC, CFSG.KS.SporSch.C11.app_eq']
+    exact CFSG.KS.SporSch.C11.appK_lt _ _
   have hmem : ∀ a, a < 2048 →
       (eta uJ 11 a ∈ Subgroup.centralizer ({cE} : Set J) ↔ app11 CC a = a) := by
     intro a ha
@@ -329,3 +334,9 @@ end Final
 end CertificateChecks.KernelJ4Count.FixCE
 
 end
+
+namespace CFSG.Quasithin.S143.InspW2
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
+variable {L : Type} [Group L]
+
+end CFSG.Quasithin.S143.InspW2

@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidMinusFacts
 public import CFSG.CGT.Foote82.T66.CitedMC2
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,23 +43,14 @@ theorem fSurj_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y') (h
   · exact Or.inr (Or.inl ⟨α.comp e.toMonoidHom, hα.comp e.surjective⟩)
   · exact Or.inr (Or.inr ⟨α.comp e.toMonoidHom, hα.comp e.surjective⟩)
 
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [Finite T] [IsSimpleGroup T]
-    (h : ¬ (Nat.card T).Prime) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h0 | h0
-  · exact h0
-  · exfalso
-    have : IsMulCommutative T :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top b) a)⟩⟩
-    exact h (Group.is_simple_iff_prime_card.1 inferInstance)
-
 theorem center_omegaMinusTwo {m : ℕ} (hm : 2 ≤ m) : Subgroup.center ↥(omegaMinusTwo m) = ⊥ := by
   have : IsSimpleGroup ↥(omegaMinusTwo m) :=
     CFSG.ComponentClassification.RankTwoClassical.ORigid.isSimpleGroup_statedOmega_quadMinus_of_two_le
       (K := ZMod 2) (m := m + 1) (by omega)
-      CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
-  refine center_eq_bot_of_simple ?_
+      omHirrZ
+  refine ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime ?_
   obtain ⟨s, -, hs⟩ := CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.exists_card_omegaMinusTwo hm
-  refine CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.not_prime_of_four_dvd ?_
+  refine not_prime_of_four_dvd ?_
   rw [hs]
   refine Dvd.dvd.mul_right ?_ s
   have h6 := CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.two_le_succ_mul hm
@@ -101,7 +96,7 @@ theorem sporadic_false (hG5 : SporadicNoFComponent) {X : Type} [Group X] [Finite
     (hX : IsSporadic X .J2 ∨ IsSporadic X .Suz ∨ IsSporadic X .He ∨ IsSporadic X .Ru ∨
       IsSporadic X .Co1)
     {Y : Subgroup X} (hY : standardComponentIsStandard Y) (hS : FSurj ↥Y) : False := by
-  obtain ⟨t, htC, ht2⟩ := CFSG.StandardSubgroupAPI.exists_mem_orderOf_eq_two_of_even hY.2.1
+  obtain ⟨t, htC, ht2⟩ := exists_involution_mem_of_even hY.2.1
   have hYt : Y ≤ Subgroup.centralizer ({t} : Set X) := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 htC y hy)
   have hN : Subgroup.centralizer ({t} : Set X) ≤ Subgroup.normalizer (Y : Set X) := fun g hg =>

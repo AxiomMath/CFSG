@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Background.B5Irr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -11,18 +15,8 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
 namespace Insp9
 
-theorem prime_le_seven_of_dvd {r a b c d : ℕ} (hr : r.Prime) (h : r ∣ 2 ^ a * 3 ^ b * 5 ^ c * 7 ^ d) :
-    r ≤ 7 := by
-  rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-    · rcases (Nat.Prime.dvd_mul hr).mp h with h | h
-      · have := Nat.le_of_dvd (by norm_num) (hr.dvd_of_dvd_pow h); omega
-      · have := Nat.le_of_dvd (by norm_num) (hr.dvd_of_dvd_pow h); omega
-    · have := Nat.le_of_dvd (by norm_num) (hr.dvd_of_dvd_pow h); omega
-  · have := Nat.le_of_dvd (by norm_num) (hr.dvd_of_dvd_pow h); omega
-
 theorem prime_le_seven_of_eq {r n a b c d : ℕ} (hr : r.Prime) (hn : n = 2 ^ a * 3 ^ b * 5 ^ c * 7 ^ d)
-    (h : r ∣ n) : r ≤ 7 := prime_le_seven_of_dvd hr (hn ▸ h)
+    (h : r ∣ n) : r ≤ 7 := le_seven_of_dvd hr (hn ▸ h)
 
 theorem prime_le_seven_of_dvd_numeral {r n : ℕ} (hr : r.Prime) (h : r ∣ n)
     (hn : n = 6 ∨ n = 60 ∨ n = 504 ∨ n = 168 ∨ n = 360 ∨ n = 2520 ∨ n = 1080 ∨ n = 120 ∨
@@ -55,7 +49,7 @@ theorem b56QL_primes_le7 {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList
     ⟨n, K, _, _, hK, ⟨e⟩⟩ | he | he | hhat | ⟨K, _, _, hK, ⟨e⟩⟩ | he | he
   ·
     have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     have hn : n ≤ 3 := by
       by_contra hn
       exact h4 (by rw [hX]; exact (Nat.pow_dvd_pow 2 (by omega)).trans (Dvd.intro _ rfl))
@@ -99,18 +93,18 @@ theorem b56QL_primes_le7 {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList
   ·
     obtain ⟨e⟩ := he
     have : Nat.card X = 360 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     exact prime_le_seven_of_dvd_numeral hr hrX (by omega)
   ·
     obtain ⟨e⟩ := he
     have : Nat.card X = 2520 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       simp [Nat.factorial]
     exact prime_le_seven_of_dvd_numeral hr hrX (by omega)
   ·
     have hA : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-      rw [card_alternatingGroup1527d 6 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       simp [Nat.factorial]
     have : Nat.card X = 1080 := card_of_isHat1527d hhat hA
     exact prime_le_seven_of_dvd_numeral hr hrX (by omega)
@@ -129,18 +123,18 @@ theorem b56QL_primes_le7 {X : Type} [Group X] [Finite X] (h : B56QuasisimpleList
     obtain ⟨e⟩ := he
     exfalso
     apply h4
-    rw [Nat.card_congr e.toEquiv, card_statedSL_four_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_four_zmod_two]
     norm_num
   ·
     obtain ⟨e⟩ := he
     exfalso
     apply h4
-    rw [Nat.card_congr e.toEquiv, card_statedSL_five_zmod1527d]
+    rw [Nat.card_congr e.toEquiv, StatedAPI.card_statedSL_five_zmod_two]
     norm_num
 
 theorem b56FL_even {X : Type} [Group X] (h : B56FactorList X) : 2 ∣ Nat.card X := by
   rcases h with ⟨n, K, _, _, hn, hK, ⟨e⟩⟩ | ⟨e⟩ | ⟨m, K, _, _, hm, -, hK, ⟨e⟩⟩
-  · rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+  · rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
   · obtain ⟨e⟩ := ‹Nonempty (X ≃* Equiv.Perm (Fin 5))›
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm]
@@ -154,7 +148,7 @@ theorem b56FL_primes_le7 {X : Type} [Group X] [Finite X] (h : B56FactorList X)
   have hpos : 0 < Nat.card X := Nat.card_pos
   rcases h with ⟨n, K, _, _, hn, hK, ⟨e⟩⟩ | he | ⟨m, K, _, _, hm, -, hK, ⟨e⟩⟩
   · have hX : Nat.card X = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, card_statedSL_two1527d, hK]
+      rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
     have hn' : n ≤ 2 := by
       by_contra hn'
       exact h8 (by rw [hX]; exact (Nat.pow_dvd_pow 2 (by omega)).trans (Dvd.intro _ rfl))
@@ -170,27 +164,6 @@ theorem b56FL_primes_le7 {X : Type} [Group X] [Finite X] (h : B56FactorList X)
     apply h8
     rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hK, ← pow_mul]
     exact (Nat.pow_dvd_pow 2 (by omega : 3 ≤ m * 3)).trans (Dvd.intro _ rfl)
-
-theorem card_sup_eq_mul {Ω : Type*} [Group Ω] {A B : Subgroup Ω}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) := fun a b => hc a a.2 b b.2
-  let φ : ↥A × ↥B →* Ω := MonoidHom.noncommCoprod A.subtype B.subtype hcomm
-  have hinj : Function.Injective φ := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨a, b⟩ hab
-    rw [MonoidHom.mem_ker] at hab
-    have h1 : (a : Ω) * (b : Ω) = 1 := hab
-    have h2 : (a : Ω) = (b : Ω)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    have h3 : (a : Ω) ∈ A ⊓ B := ⟨a.2, by rw [h2]; exact B.inv_mem b.2⟩
-    rw [hAB, Subgroup.mem_bot] at h3
-    have h4 : (b : Ω) = 1 := by rw [h3, one_mul] at h1; exact h1
-    simp only [Subgroup.mem_bot, Prod.mk_eq_one]
-    exact ⟨Subtype.ext h3, Subtype.ext h4⟩
-  have hrange : φ.range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range]
-    simp
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
 
 theorem sq_centralizes_of_card_three {Ω : Type*} [Group Ω] {A : Subgroup Ω} (hA : Nat.card A = 3)
     {t : Ω} (ht : t ∈ Subgroup.normalizer (A : Set Ω)) (hnc : ¬ ∀ y ∈ A, t * y * t⁻¹ = y) :
@@ -261,18 +234,18 @@ theorem case4_two_pow_four_dvd {G : Subgroup (MulAut W)} (h : B56Case4 G) :
     2 ^ 4 ∣ Nat.card ↥G := by
   obtain ⟨G₁, G₂, t, hG, hinf, hcomm, ⟨e⟩, hcard₂, -, -, -, -, -, ht₁, ht₂, -, hout₂⟩ := h
   have hG1card : Nat.card ↥G₁ = 360 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     simp [Nat.factorial]
   set C : Subgroup (MulAut W) := G₁ ⊔ G₂ with hC
   have hCcard : Nat.card ↥C = 360 * 3 := by
-    rw [hC, card_sup_eq_mul hcomm hinf, hG1card, hcard₂]
+    rw [hC, card_sup_of_comm hcomm hinf, hG1card, hcard₂]
   have hCG : C ≤ G := hG ▸ le_sup_left
   have htG : t ∈ G := hG ▸ (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
   have hnormC : G ≤ Subgroup.normalizer (C : Set (MulAut W)) := by
     rw [hG]
     refine sup_le Subgroup.le_normalizer ?_
     refine Subgroup.zpowers_le.mpr ?_
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
     · have h1 : (C : Subgroup (MulAut W)) ≤ (C).comap (MulAut.conj t).toMonoidHom := by
         refine sup_le (fun a ha => ?_) (fun b hb => ?_)
         · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp ht₁ a).mp ha)
@@ -349,13 +322,13 @@ theorem case5_two_pow_four_dvd {G : Subgroup (MulAut W)} (h : B56Case5 G) :
   have h1 : Nat.card ↥G₁ = 168 := by
     rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
     norm_num
-  have hprod := card_sup_eq_mul hcomm hinf
+  have hprod := card_sup_of_comm hcomm hinf
   rw [hsup, h1] at hprod
   have h2 : 2 ∣ Nat.card ↥G₂ := by
     rcases hG₂ with ⟨⟨e₂⟩, -⟩ | ⟨n, K, _, _, hK, π, hπ⟩
     · rw [Nat.card_congr e₂.toEquiv, card_statedSL_three1527d, Nat.card_zmod]
       norm_num
-    · rw [card_eq_of_nat_realizes1527d hπ, card_statedSL_two1527d, hK]
+    · rw [card_eq_of_nat_realizes1527d hπ, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK]
       have hn : 1 ≤ n := by
         by_contra hn
         have hn0 : n = 0 := by omega
@@ -426,7 +399,7 @@ theorem b56_primes_le_seven {G : Subgroup (MulAut W)}
       simp [Nat.factorial]
     exact prime_le_seven_of_dvd_numeral hr hrG (by omega)
   · obtain ⟨G₁, G₂, hsup, hinf, hcomm, hF₁, hF₂, -⟩ := h3
-    have hprod := card_sup_eq_mul hcomm hinf
+    have hprod := card_sup_of_comm hcomm hinf
     rw [hsup] at hprod
     have e₁ := b56FL_even hF₁
     have e₂ := b56FL_even hF₂

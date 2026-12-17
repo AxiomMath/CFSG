@@ -4,6 +4,9 @@ import CFSG.Quasithin.MS93.S33SL
 import CFSG.Quasithin.MS93.S36SpFaith
 import CFSG.Quasithin.MS93.S5AKer
 public import CFSG.Quasithin.MS93.S34
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,8 +26,8 @@ theorem mem_sup_of_mem_centralizer (h : PUHyp M T L) {c : G} (hcM : c ∈ M)
     (hcU : c ∈ Subgroup.centralizer (Uq M T L : Set G)) : c ∈ L ⊔ pCoreOf 2 M := by
   set K := M ⊓ Subgroup.centralizer (Uq M T L : Set G) with hK
   have hKn : M ≤ Subgroup.normalizer (K : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
   have hLK : ¬ L ≤ K := by
     intro hle
     apply h.Uq_ne_bot
@@ -52,7 +55,7 @@ theorem conj_mul_inv_mem_of_coord_id {ι : Type} {F : Type} [Field F] {V Z : Sub
     (hcV : c ∈ Subgroup.normalizer (V : Set G)) {f : (ι → F) → (ι → F)} (hf : IsCoordAct β c f)
     (hid : ∀ x, f x = x) {u : G} (hu : u ∈ V) : c * u * c⁻¹ * u⁻¹ ∈ Z := by
   set u' : ↥V := ⟨u, hu⟩
-  set v : ↥V := ⟨c * u * c⁻¹, conj_mem_of_mem_normalizer hcV u'⟩
+  set v : ↥V := ⟨c * u * c⁻¹, mem_normalizer_conj hcV u'⟩
   have h1 := hf u' v rfl
   rw [hid] at h1
   have h2 : β v = β u' := by

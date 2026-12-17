@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionAction
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.CriticalDefinition
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -74,6 +75,6 @@ theorem exists_critical_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A R
     CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent p hp A T hApg hAT
       hcopT,
     CFSG.SignalizerFunctor.Helpers.normalized_commutator_normalized A T hAT,
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing T A hAT⟩
+    commutator_le_of_normalized T A hAT⟩
 
 end CFSG.RankThree.PartOne.OddCore37

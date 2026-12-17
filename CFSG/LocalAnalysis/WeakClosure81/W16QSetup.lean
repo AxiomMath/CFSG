@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveFam
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveIa
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem w16q_normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    normalizer (V : Set G) ≤ normalizer (centralizer (V : Set G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (H := centralizer (V : Set G)) (K := normalizer (V : Set G))
-      (Subgroup.centralizer_le_normalizer (V : Set G))).mp
-    (inferInstance : ((centralizer (V : Set G)).subgroupOf
-      (normalizer (V : Set G))).Normal)
 
 structure Cfg1616 (M V₀ V U S H : Subgroup G) : Prop where
   std : Std15 G
@@ -74,14 +66,14 @@ theorem iSub16_le_conjClosure (_c : Cfg1616 M V₀ V U S H) : iSub16 V H ≤ con
 
 theorem V_le_tSub16 (c : Cfg1616 M V₀ V U S H) : V ≤ tSub16 V₀ S :=
   le_inf c.cex.V_le_S fun _v hv => Subgroup.mem_centralizer_iff.2 fun _w hw =>
-    (B2F.isElemAbelian_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hw) hv)
+    (RankThreeTheoremC.parity_comm c.cex.hyp.h6.elemAbelian (c.cex.hyp.h6.le hw) hv)
 
 theorem iSub16_le_tSub16 (c : Cfg1616 M V₀ V U S H) : iSub16 V H ≤ tSub16 V₀ S := by
   refine le_inf ((Cex16.iSub16_le_pCoreOf c.cex c.min.fam16).trans
     (c.cex.pCoreOf_le_S c.one c.std c.min.fam16)) fun i hi => ?_
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  exact B2F.isElemAbelian_comm (Cex16.isElemAbelian_iSub16 c.one c.std c.cex c.min.fam16)
+  exact RankThreeTheoremC.parity_comm (Cex16.isElemAbelian_iSub16 c.one c.std c.cex c.min.fam16)
     (c.le_iSub16 (Subgroup.mem_sup_right hw)) hi
 
 theorem sup_le_H (c : Cfg1616 M V₀ V U S H) : conjClosure V H ⊔ tSub16 V₀ S ≤ H :=
@@ -91,7 +83,7 @@ private theorem w16q_s_le_normalizer_tSub16 (c : Cfg1616 M V₀ V U S H) :
     S ≤ normalizer (tSub16 V₀ S : Set G) := by
   have hSN : S ≤ normalizer (centralizer (V₀ : Set G) : Set G) :=
     (c.cex.S_le_M.trans c.cex.hyp.h6.le_normalizer₀).trans
-      (w16q_normalizer_le_normalizer_centralizer V₀)
+      (normalizer_le_normalizer_CE V₀)
   have hle : S ≤ normalizer (S : Set G) ⊓
       normalizer (centralizer (V₀ : Set G) : Set G) :=
     le_inf (le_normalizer (H := S)) hSN
@@ -240,34 +232,20 @@ namespace Cex16
 
 variable {M V₀ V U S : Subgroup G}
 
-private theorem w16q_le_of_isSylowIn_of_le {H S T : Subgroup G} (hS : IsSylowIn 2 S H)
-    (hST : S ≤ T) (hTH : T ≤ H) (hT : IsPGroup 2 T) : T ≤ S := by
-  have h1 : S.relIndex T * T.relIndex H = S.relIndex H :=
-    Subgroup.relIndex_mul_relIndex S T H hST hTH
-  have hodd : ¬ 2 ∣ S.relIndex T := fun hd =>
-    hS.not_dvd_relIndex (h1 ▸ Dvd.dvd.mul_right hd _)
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hT
-  have hdvd : S.relIndex T ∣ 2 ^ n := hn ▸ Subgroup.relIndex_dvd_card (H := S) (K := T)
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact hodd (hk ▸ dvd_pow_self 2 hk0)
-  exact Subgroup.relIndex_eq_one.1 (by rw [hk, hk0, pow_zero])
-
 omit [Finite G] in
 private theorem w16q_conj_mem_sup_UV₀ (h : Cex16 M V₀ V U S) {R : Subgroup G}
     (hRC : R ≤ F11.CTilde M V₀ V) {r : G} (hr : r ∈ R) {x : G} (hx : x ∈ U ⊔ V₀) :
     r * x * r⁻¹ ∈ U ⊔ V₀ := by
   obtain ⟨u, hu, w, hw, rfl⟩ := Cex16.exists_mul_of_mem_sup h hx
   have hcomm : r * u * r⁻¹ * u⁻¹ ∈ V₀ :=
-    (FourteenTwo.mem_cTilde_iff_comm.mp (hRC hr)).2.2 u (h.le hu)
+    (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.mp (hRC hr)).2.2 u (h.le hu)
   have hru : r * u * r⁻¹ ∈ U ⊔ V₀ := by
     have hsplit : r * u * r⁻¹ = (r * u * r⁻¹ * u⁻¹) * u := by group
     rw [hsplit]
     exact (U ⊔ V₀).mul_mem (Subgroup.mem_sup_right hcomm) (Subgroup.mem_sup_left hu)
   have hrw : r * w * r⁻¹ ∈ V₀ :=
     (Subgroup.mem_normalizer_iff.mp
-      (FourteenTwo.mem_cTilde_iff_comm.mp (hRC hr)).2.1 w).1 hw
+      (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.mp (hRC hr)).2.1 w).1 hw
   have hstep : r * (u * w) * r⁻¹ = (r * u * r⁻¹) * (r * w * r⁻¹) := by group
   rw [hstep]
   exact (U ⊔ V₀).mul_mem hru (Subgroup.mem_sup_right hrw)
@@ -278,7 +256,7 @@ theorem le_normalizer_tSub16 (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSyl : IsSylowIn 2 S (centralizer (U : Set G)) := h.isSylowIn_centralizer h1 hS
   have hRUC : R ⊓ centralizer (U : Set G) ≤ S :=
-    w16q_le_of_isSylowIn_of_le hSyl (le_inf hSR h.S_le_centralizer) inf_le_right
+    le_of_isSylowIn_of_le hSyl (le_inf hSR h.S_le_centralizer) inf_le_right
       (hR2.to_le inf_le_left)
   have hSRUC : S = R ⊓ centralizer (U : Set G) :=
     le_antisymm (le_inf hSR h.S_le_centralizer) hRUC
@@ -302,7 +280,7 @@ theorem le_normalizer_tSub16 (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V 
     intro z hz
     obtain ⟨u, hu, w, hw, rfl⟩ :=
       CFSG.LocalAnalysis.WeakClosure81.exists_mul_of_mem_sup h.le h.hyp.h6.le
-        (fun x hx y hy => B2F.isElemAbelian_comm h.hyp.h6.elemAbelian hx hy) hz
+        (fun x hx y hy => RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian hx hy) hz
     calc (u * w) * g = u * (w * g) := by group
       _ = u * (g * w) := by rw [hg.2 w hw]
       _ = (u * g) * w := by group
@@ -348,7 +326,7 @@ theorem isSylowIn_tSub16_inf (h : Cex16 M V₀ V U S) :
     rw [hNdef]
     have hMCV : M ≤ normalizer (M ⊓ centralizer (V : Set G) : Set G) :=
       (le_inf (le_normalizer (H := M))
-        (h.hyp.h6.normalizer_eq ▸ w16q_normalizer_le_normalizer_centralizer V)).trans
+        (h.hyp.h6.normalizer_eq ▸ normalizer_le_normalizer_CE V)).trans
         (inf_normalizer_le_normalizer_inf (H := M) (K := centralizer (V : Set G)))
     exact inf_le_left.trans hMCV
   have hNnorm : (N.subgroupOf (M ⊓ centralizer (U : Set G))).Normal :=

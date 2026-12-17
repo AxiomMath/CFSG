@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.MSPOff
 public import CFSG.Quasithin.MS93.S5BXZ
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,32 +18,6 @@ namespace S5B
 section Sp4
 
 variable {F : Type} [Field F]
-
-theorem fixSp_eq_perp_commSp (A : Subgroup (MSP.Sp4 F)) :
-    MSP.fixSp A = MSP.perp (MSP.commSp A) := by
-  ext w
-  rw [MSP.mem_perp]
-  constructor
-  · intro hw x hx
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨g, hg, v, rfl⟩ := hx
-      rw [map_sub, LinearMap.sub_apply, ← hw g hg, MSP.form_mat, hw g hg, sub_self]
-    | zero => simp
-    | add x y _ _ hx hy => rw [map_add, LinearMap.add_apply, hx, hy, add_zero]
-    | smul c x _ hx => rw [map_smul, LinearMap.smul_apply, hx, smul_zero]
-  · intro hw g hg
-    have hnd := MSP.form_nondegenerate (F := F)
-    have key : ∀ v : MSP.V4 F, MSP.form F (MSP.mat g *ᵥ w - w) v = 0 := by
-      intro v
-      have h1 := hw (MSP.mat g⁻¹ *ᵥ v - v) (MSP.sub_mem_commSp (A.inv_mem hg) v)
-      have h2 : MSP.form F (MSP.mat g *ᵥ w) v = MSP.form F w (MSP.mat g⁻¹ *ᵥ v) := by
-        rw [← MSP.form_mat g w (MSP.mat g⁻¹ *ᵥ v), MSP.mat_mulVec_inv]
-      rw [map_sub, LinearMap.sub_apply, MSP.form_swap w (MSP.mat g⁻¹ *ᵥ v),
-        MSP.form_swap w v] at h1
-      rw [map_sub, LinearMap.sub_apply, h2]
-      linear_combination -h1
-    exact sub_eq_zero.1 (hnd.1 _ key)
 
 end Sp4
 
@@ -166,16 +141,16 @@ theorem exists_point_of_card_commutator_le (h : PUHyp M T L) (hd : S5.IsSp4Data 
   have hd0 : Module.finrank F (MSP.commSp Ē) ≠ 0 := by
     intro h0
     apply hĒ
-    rw [← MSP.fixSp_eq_top_iff, fixSp_eq_perp_commSp, Submodule.finrank_eq_zero.1 h0]
+    rw [← MSP.fixSp_eq_top_iff, S37.fixSp_eq_perp_commSp, Submodule.finrank_eq_zero.1 h0]
     exact LinearMap.BilinForm.orthogonal_bot
   have hp : MSP.IsPoint (MSP.commSp Ē) := by
     change Module.finrank F (MSP.commSp Ē) = 1
     omega
-  refine ⟨MSP.commSp Ē, hp, rfl, fixSp_eq_perp_commSp _, ?_, ?_⟩
-  · rw [MSP.le_fixer_iff, fixSp_eq_perp_commSp]
+  refine ⟨MSP.commSp Ē, hp, rfl, S37.fixSp_eq_perp_commSp _, ?_, ?_⟩
+  · rw [MSP.le_fixer_iff, S37.fixSp_eq_perp_commSp]
   · have hrel := relIndex_centralizer_mul_card h hlift c hEM
     have hfix : Nat.card (MSP.fixSp Ē) = (2 ^ k) ^ 3 := by
-      rw [fixSp_eq_perp_commSp, ← hFq]
+      rw [S37.fixSp_eq_perp_commSp, ← hFq]
       have h4 := MSP.finrank_perp (MSP.commSp Ē)
       rw [Module.natCard_eq_pow_finrank (K := F)]
       congr 1

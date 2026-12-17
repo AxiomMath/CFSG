@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GS82ResidueBasic
 public import CFSG.Milestones.ASVolI.I2Covers
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -20,10 +22,10 @@ theorem card_quot_fusionZStar_dvd {H : Type} [Group H] [Finite H] {T M : Subgrou
       (Subgroup.card_comap_dvd_of_injective (pPrimeCore 2 ↥M) f
         (Subgroup.inclusion_injective hTM))
   have hS : (Open.fusionZStar ↥M).comap f ≤ Open.fusionZStar ↥T := by
-    rw [Sol78.fusionZStar_eq_comap ↥T]
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore ↥T]
     intro s hs
     rw [Subgroup.mem_comap] at hs ⊢
-    rw [Sol78.fusionZStar_eq_comap ↥M] at hs
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore ↥M] at hs
     rw [Subgroup.mem_center_iff]
     intro y
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥T) y
@@ -71,7 +73,7 @@ theorem card_quot_fusionZStar_of_isSLTwoOver {q : ℕ} (hq : Odd q) {T : Type} [
     [Finite T] (h : HarrisLit.IsSLTwoOver q (T ⧸ pPrimeCore 2 T)) :
     Nat.card (T ⧸ Open.fusionZStar T) * 2 = q * (q ^ 2 - 1) := by
   have hQ : Nat.card (T ⧸ pPrimeCore 2 T) = q * (q ^ 2 - 1) :=
-    GS82PumpInputs.Residue.card_of_isSLTwoOver h
+    card_of_isSLTwoOver' h
   obtain ⟨F, hF, hFt, hqF, ⟨e⟩⟩ := h
   have h2 : (2 : F) ≠ 0 := by
     apply Ring.two_ne_zero
@@ -85,7 +87,7 @@ theorem card_quot_fusionZStar_of_isSLTwoOver {q : ℕ} (hq : Odd q) {T : Type} [
     omega
   have hcenter : Nat.card (center (T ⧸ pPrimeCore 2 T)) = 2 := by
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact CFSG.ASVolI.burnsideI2a_natCard_center_sl2 h2
+    exact natCard_center_sl2_eq_two h2
   have hcard : Nat.card (T ⧸ Open.fusionZStar T) =
       Nat.card ((T ⧸ pPrimeCore 2 T) ⧸ center (T ⧸ pPrimeCore 2 T)) :=
     (Nat.card_congr (Sol78.coreQuotientCenterEquiv T).toEquiv).symm
@@ -94,21 +96,6 @@ theorem card_quot_fusionZStar_of_isSLTwoOver {q : ℕ} (hq : Odd q) {T : Type} [
   rw [hQ, hcenter] at hsplit
   rw [hcard]
   exact hsplit.symm
-
-theorem card_lieModel_psl_two_three_two {S : Type} [Group S] (h : LieModel S .PSL 2 3 2) :
-    Nat.card S = 360 := by
-  rw [GH74.card_of_lieModel_PSL (by norm_num : (2 : ℕ) ≠ 0) h]
-  decide
-
-theorem card_lieModel_psp_two_three_one {S : Type} [Group S] (h : LieModel S .PSp 2 3 1) :
-    Nat.card S = 25920 := by
-  rw [GH74.card_of_lieModel_PSp (by norm_num : (2 : ℕ) ≠ 0) (by norm_num : (3 : ℕ) ≠ 2) h]
-  decide
-
-theorem card_lieModel_psl_three_two_two {S : Type} [Group S] (h : LieModel S .PSL 3 2 2) :
-    Nat.card S = 20160 := by
-  rw [GH74.card_of_lieModel_PSL (by norm_num : (3 : ℕ) ≠ 0) h]
-  decide
 
 private theorem not_isPrimePow_fifteen : ¬ IsPrimePow 15 := by
   rw [isPrimePow_iff_unique_prime_dvd]
@@ -131,7 +118,7 @@ theorem not_dvd_of_psl_card {q m n : ℕ} (hq : Odd q) (h9 : 9 ≤ q) (hm : m * 
     have hq25 : 25 ≤ q := by
       obtain ⟨k, hk⟩ := hq
       omega
-    have hq2 : 25 ^ 2 ≤ q ^ 2 := pow_le_pow_left' hq25 2
+    have hq2 : 25 ^ 2 ≤ q ^ 2 := pow_le_pow_left hq25 2
     have hsub : 624 ≤ q ^ 2 - 1 := by norm_num at hq2; omega
     have hbig : 25 * 624 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul hq25 hsub
     have h2m : q * (q ^ 2 - 1) = 2 * m := by rw [← hm]; ring
@@ -167,7 +154,7 @@ theorem not_dvd_l34_of_psl_card {q m : ℕ} (hq : IsPrimePow q) (hodd : Odd q) (
     have hq35 : 35 ≤ q := by
       obtain ⟨k, hk⟩ := hodd
       omega
-    have hq2 : 35 ^ 2 ≤ q ^ 2 := pow_le_pow_left' hq35 2
+    have hq2 : 35 ^ 2 ≤ q ^ 2 := pow_le_pow_left hq35 2
     have hsub : 1224 ≤ q ^ 2 - 1 := by norm_num at hq2; omega
     have hbig : 35 * 1224 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul hq35 hsub
     have h2m : q * (q ^ 2 - 1) = 2 * m := by rw [← hm]; ring

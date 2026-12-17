@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.E111L2OA
 public import CFSG.Quasithin.EmptyFaithful.E22QTorus
 public import CFSG.Quasithin.EmptyFaithful.E22PTor
 public import CFSG.Quasithin.EmptyFaithful.E111L2D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -55,7 +60,7 @@ theorem outer_member (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T A S : 
   set V₀ := A ⊓ Subgroup.centralizer (S : Set G) with hV₀def
   have hV₀V : V₀ ≤ V :=
     le_inf inf_le_left (inf_le_right.trans (Subgroup.centralizer_le_normalizer _))
-  have hVe : IsElemAbelian 2 V := isElemAbelian_of_le hA inf_le_left
+  have hVe : IsElemAbelian 2 V := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA inf_le_left
   obtain ⟨C, hCA, hCV, hCVA⟩ := exists_compl hA (inf_le_left : V ≤ A)
   have h : DiagSetting X T A S C := ⟨hR, hAT, hA, hS, hCA, hCV⟩
   let _ : Fintype ↥C := Fintype.ofFinite _
@@ -65,7 +70,7 @@ theorem outer_member (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T A S : 
   have hDp : IsPSL 2 p 1 ↥D := isoInv_isPSL_two p _ _ h.diagEquiv.symm (hQ S hS)
   obtain ⟨A₁, hA₁V, hA₁V₀, hA₁V₀V⟩ := exists_compl hVe hV₀V
   have hA₁A : A₁ ≤ A := hA₁V.trans inf_le_left
-  have hA₁e : IsElemAbelian 2 A₁ := isElemAbelian_of_le hA hA₁A
+  have hA₁e : IsElemAbelian 2 A₁ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hA₁A
   have hA₁4 : 4 ≤ Nat.card A₁ := by
     have e1 := card_sup_of_comm hA hA₁A (hV₀V.trans inf_le_left) hA₁V₀
     rw [hA₁V₀V] at e1
@@ -97,9 +102,9 @@ theorem outer_member (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T A S : 
   have hAD : ∃ a ∈ A₁, ∀ y ∈ D, ∀ y₀ ∈ Subgroup.centralizer (D : Set G), a ≠ y * y₀ := by
     obtain ⟨a₀, ha₀V, ha₀⟩ := hout
     have ha₀' : a₀ ∈ A₁ ⊔ V₀ := hA₁V₀V ▸ ha₀V
-    have hV₀N : V₀ ≤ Subgroup.normalizer (A₁ : Set G) := le_normalizer_of_comm fun x hx y hy =>
+    have hV₀N : V₀ ≤ Subgroup.normalizer (A₁ : Set G) := CFSG.q_normalizes_of_comm fun x hx y hy =>
       congrArg Subtype.val (hA.1.is_comm.comm ⟨x, hx.1⟩ ⟨y, hA₁A hy⟩)
-    obtain ⟨a₁, ha₁, v₀, hv₀, rfl⟩ := exists_mul_of_mem_sup hV₀N ha₀'
+    obtain ⟨a₁, ha₁, v₀, hv₀, rfl⟩ := SBd8.mem_sup_of_le_normalizer hV₀N ha₀'
     refine ⟨a₁, ha₁, fun y hy y₀ hy₀ hay => ?_⟩
     obtain ⟨s, hs, hsc⟩ := inner_of_mem_diag_mul h (hA₁V ha₁) hy hy₀ hay
     apply ha₀ s hs
@@ -115,7 +120,7 @@ theorem outer_member (hp7 : 7 ≤ p) (hp8 : p % 8 = 1 ∨ p % 8 = 7) {X T A S : 
     intro x hx
     have hxN : x ∈ Subgroup.normalizer ((T ⊓ D : Subgroup G) : Set G) := by
       apply mem_normalizer_of_conjSub_eq
-      rw [conjSub_inf, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hx.1),
+      rw [plumb_conj_inf, conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hx.1),
         conjSub_eq_of_mem_normalizer (hQN hx.2)]
     have hfz := conj_eq_of_mem_normalizer hm eP hzD hzD2 hzDc hxN
     calc δ ⟨z, hz.2⟩ * x = (x * δ ⟨z, hz.2⟩ * x⁻¹) * x := by rw [hfz]

@@ -100,7 +100,7 @@ theorem conj (x : G) : Hyp4 (conjSubgroup x M) (conjSubgroup x B) (conjSubgroup 
     omega
   ·
     rw [hφ, hφ, H.hQ]
-    exact CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.inSubgroup_pCore_map φ M
+    exact PartTwo.Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv φ M
   ·
     have key : ∀ g : G, conjSubgroup g (conjSubgroup x B) =
         conjSubgroup x (conjSubgroup (x⁻¹ * g * x) B) := by

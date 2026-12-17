@@ -43,7 +43,7 @@ theorem notSmall_or_360_of_step1
       · exact CFSG.LocalAnalysis.GLTheoremA.I141F.Ord.card_ne_6048_of_lieModel hMG
           (CFSG.LocalAnalysis.GLTheoremA.MI.card_markedModel_g2der hg hm)
       · refine CFSG.LocalAnalysis.GLTheoremA.MI.evenLieOrder_ne_ordTits
-          (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hMG)
+          (Blueprint.LieModel.admissible hMG)
           (fun h => htG (Or.inr (Or.inr (Or.inr h)))) ?_
         rw [← CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hMG]
         exact CFSG.LocalAnalysis.GLTheoremA.MI.card_markedModel_twF4der hg hm

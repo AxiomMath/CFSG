@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Tim81.Sec4.NAbGamma
 public import CFSG.RankThree.GF2n.Tim81.Sec2.Transfer
 public import CFSG.RankThree.GF2n.Tim81.Sec4.SL2Facts
 public import CFSG.GroupTheory.CommutatorMemSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -127,7 +128,7 @@ private theorem normalizes_sup_zpowers_W0
     intro g hg
     rw [mem_normalizer_iff_conjSubgroup_eq]
     have hle : conjSubgroup g N ≤ N := by
-      rw [hNdef, conjSubgroup_sup_eq_sup, conjSubgroup_eq_self_iff.mpr (hN hg)]
+      rw [hNdef, conjSubgroup_sup_eq_sup, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hg)]
       refine sup_le le_sup_left ?_
       have hcyc : conjSubgroup g (Subgroup.zpowers d) = Subgroup.zpowers (g * d * g⁻¹) := by
         rw [conjSubgroup]
@@ -139,7 +140,7 @@ private theorem normalizes_sup_zpowers_W0
       exact Subgroup.zpowers_le.mpr
         (N.mul_mem (Subgroup.mem_sup_left (hgd g hg))
           (Subgroup.mem_sup_right (Subgroup.mem_zpowers d)))
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
   have hcommNH : ∀ g ∈ H, ∀ n ∈ N, ⁅g, n⁆ ∈ W₀ := by
     intro g hg n hn
     have hN_le_comm : N ≤ CFSG.GroupTheory.commMemSubgroup (Tim79a.xOf V H) W₀ hW_norm_W₀ g := by
@@ -486,7 +487,7 @@ private theorem sup_conj_inv_eq_of_eq_sup {y : G} (hyH : y ∈ H)
     (hHy : H = Pc M V ⊔ conjSubgroup y (Pc M V)) :
     H = Pc M V ⊔ conjSubgroup y⁻¹ (Pc M V) := by
   have h := congrArg (conjSubgroup y⁻¹) hHy
-  rw [conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H.inv_mem hyH)),
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (H.inv_mem hyH)),
     conjSubgroup_sup_eq_sup, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one] at h
   exact h.trans (sup_comm _ _)
 
@@ -499,9 +500,9 @@ private theorem KFactorization_inv {y : G} (hyH : y ∈ H)
     rw [conjSubgroup_inf, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
   rw [conjSubgroup_sup_eq_sup] at h
   rw [h1] at h
-  rw [conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hyH))] at h
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hyH))] at h
   rw [conjSubgroup_inf] at h
-  rw [conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hyH))] at h
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H (H.inv_mem hyH))] at h
   exact h.trans (sup_comm _ _)
 
 theorem mem_of_mul_mem_W0_of_mem_conj
@@ -535,13 +536,13 @@ theorem mem_of_mul_mem_W0_of_mem_conj
   have hvd' : MulAut.conj y⁻¹ v * MulAut.conj y⁻¹ d ∈ W₀ := by
     have hmem : MulAut.conj y⁻¹ (v * d) ∈ conjSubgroup y⁻¹ W₀ :=
       Subgroup.mem_map_of_mem _ hvd
-    rw [conjSubgroup_eq_self_iff.mpr (hN hyinv)] at hmem
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyinv)] at hmem
     simpa [map_mul] using hmem
   have hkey' := mem_of_mul_mem_W0_of_mem_inf_conj h hPH hVH hyinv hHyinv hnM hKyinv hnab hL
     hW₀ hN hW₀ne ψ hv' hd' hvd'
   have hmem : MulAut.conj y (MulAut.conj y⁻¹ v) ∈ conjSubgroup y W₀ :=
     Subgroup.mem_map_of_mem _ hkey'
-  rw [conjSubgroup_eq_self_iff.mpr (hN hyH)] at hmem
+  rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)] at hmem
   have hback : y * (y⁻¹ * v * y) * y⁻¹ = v := by group
   simpa [MulAut.conj_apply, hback] using hmem
 
@@ -773,9 +774,9 @@ theorem card_eq_of_nonabelian
   have hcardA : Nat.card A = Nat.card B := by
     rw [hA, hB, hVy]
     have hconj : conjSubgroup y (V ⊓ W₀) = conjSubgroup y V ⊓ W₀ := by
-      rw [conjSubgroup_inf, conjSubgroup_eq_self_iff.mpr (hN hyH)]
+      rw [conjSubgroup_inf, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)]
     rw [← hconj]
-    exact (card_conjSubgroup y (V ⊓ W₀)).symm
+    exact (Stroth80.natCard_conjSubgroup y (V ⊓ W₀)).symm
   exact card_eq_sup_sup_of_disjoint hW0 hA_cent_P₀ hAP₀_cent_B hA_bot hAP₀_bot hcardA
 
 end RootHyp

@@ -4,6 +4,7 @@ public import CFSG.Sporadic.HeldB.HeBlocks
 public import CFSG.Sporadic.HeldB.CertPChain
 public import CFSG.Sporadic.Schreier.PairChain
 public import Certificates.Data.CFSGNative.HeldB.Tests
+import Certificates.Kernel.Sporadic.He.Order2112
 
 public noncomputable section
 
@@ -50,8 +51,6 @@ theorem twistInvB_iff {H : Subgroup (Equiv.Perm (Fin n))} {bs : List ℕ} (hH : 
     exact hH _ hmem fun x hx => (key x).1 (beq_iff_eq.1 (h x hx))
   · intro h b hb
     exact beq_iff_eq.2 ((key ⟨b, hbs b hb⟩).2 (by rw [h]; rfl))
-
-theorem heBase_lt : ∀ b ∈ heBase, b < 8330 := by decide
 
 theorem heP_baseFaithful :
     BaseFaithful heP heBase := fun h hh hfix =>
@@ -103,7 +102,7 @@ theorem card_heP_eq_count_filter {f g : List (Array ℕ) → Bool}
       g [t2, t1, t0] = (p t0 && f [t2, t1, t0])) :
     Nat.card {x : heP // Pr x} = countWPar sz f (heBlock0.filter p) [heBlock1, heBlock2] := by
   rw [countWPar_eq hsz, ← countW3_filter f g p _ _ _ hprune]
-  have h := card_eq_countW (Pr := Pr) heChainArrays (by norm_num) heChain_check.1
+  have h := card_eq_countW (Pr := Pr) heChainArrays (by norm_num) CertificateChecks.KernelSpor.He2112.facts.1
     heGroups_flatten (f := g) fun w x hw hx => hgP w x hw (by rwa [heP_eq_originalSubgroup])
   rw [heP_eq_originalSubgroup, h]
   show countW g heBlocks [] = _

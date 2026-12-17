@@ -245,20 +245,12 @@ public import Certificates.Certificate8089
 public import Certificates.Certificate8090
 public import Certificates.Certificate8091
 public import Certificates.Certificate8092
-public import Certificates.Certificate8152
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
-public import Certificates.Certificate1009
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate3038
 public import Certificates.Certificate8126
 public import Certificates.Certificate431004
 import CFSG.LocalAnalysis.SectionRank.QTK.Main
@@ -433,9 +425,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.Milestones.ASVolI.C48.BigYS
 public import CFSG.Quasithin.Background.B3FourConj
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.E2TwoLieQuotLift
 public import CFSG.Quasithin.Background.HFL3Three
 public import CFSG.Quasithin.Background.SimsG4OrthPlusOmega
@@ -444,8 +433,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153MSig
 public import CFSG.Quasithin.EmptyFaithful.S153MStrong2
 public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565J
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.SzMSWAsm
 public import CFSG.Quasithin.EmptyFaithful.SzMSWC134
@@ -482,12 +469,13 @@ public import CFSG.RankThree.S4Free.Statement
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2323
 public import Certificates.Kernel.J4Count.Fix5
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 

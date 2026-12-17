@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.QTwoThin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +54,7 @@ variable (Q) in
 
 theorem oact_tvO {v : ι → ZMod 2} (hv : Q v = 1) (x : ι → ZMod 2) :
     oact (tvO Q hv) x = x + polar Q x v • v :=
-  tv_mulVec hv x
+  Classification.orthTransvectionGL_mulVec_aux hv x
 
 theorem conj_tvO (g : OG Q) {v : ι → ZMod 2} (hv : Q v = 1) :
     g * tvO Q hv * g⁻¹ = tvO Q (show Q (oact g v) = 1 by rw [map_oact, hv]) := by
@@ -80,8 +81,6 @@ theorem oact_eq_of_commute (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0) {v 
   rw [hy, mul_inv_cancel_right] at h
   exact ((tvO_eq_iff hnd _ _).1 h).symm
 
-theorem zmod_two_add_self (c : ZMod 2) : c + c = 0 := by revert c; decide
-
 theorem eq_one_or_eq_of_centralizes_tv (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0)
     {v : ι → ZMod 2} (hv : Q v = 1) {y : OG Q} (hyt : y * tvO Q hv = tvO Q hv * y)
     (hyD : ∀ w (hw : Q w = 1), polar Q w v = 0 → w ≠ v → y * tvO Q hw = tvO Q hw * y) :
@@ -95,7 +94,7 @@ theorem eq_one_or_eq_of_centralizes_tv (hnd : ∀ x, (∀ y, polar Q x y = 0) �
     · exact oact_eq_of_commute hnd hw (hyD w hw hwv hwv')
   have hfix : ∀ u, polar Q u v = 0 → oact y u = u := by
     intro u huv
-    rcases zmod_two_eq_zero_or_one (Q u) with h0 | h1
+    rcases zmod2_cases (Q u) with h0 | h1
     · have hQ : Q (u + v) = 1 := by rw [map_add_polar, h0, hv, huv]; rfl
       have hpol : polar Q (u + v) v = 0 := by
         rw [polar_add_left, huv, polar_self_zmod_two, add_zero]
@@ -106,32 +105,32 @@ theorem eq_one_or_eq_of_centralizes_tv (hnd : ∀ x, (∀ y, polar Q x y = 0) �
   obtain ⟨x₀, hx₀⟩ := exists_polar_eq_one hnd (ne_zero_of_eq_one hv)
   set z := oact y x₀ + x₀ with hz
   have hyx₀ : oact y x₀ = z + x₀ := by
-    rw [hz, add_assoc, add_self_zmod_two, add_zero]
+    rw [hz, add_assoc, add_self_pi, add_zero]
   have hperp : ∀ x, polar Q (x + polar Q x v • x₀) v = 0 := fun x => by
-    rw [polar_add_left, polar_smul_left, hx₀, smul_eq_mul, mul_one, zmod_two_add_self]
+    rw [polar_add_left, polar_smul_left, hx₀, smul_eq_mul, mul_one, two_add_self]
   have hform : ∀ x, oact y x = x + polar Q x v • z := by
     intro x
     have hdec : x = (x + polar Q x v • x₀) + polar Q x v • x₀ := by
-      rw [add_assoc, add_self_zmod_two, add_zero]
+      rw [add_assoc, add_self_pi, add_zero]
     conv_lhs => rw [hdec]
     rw [oact_add, oact_smul, hfix _ (hperp x), hyx₀, smul_add]
     calc x + polar Q x v • x₀ + (polar Q x v • z + polar Q x v • x₀)
         = x + polar Q x v • z + (polar Q x v • x₀ + polar Q x v • x₀) := by abel
-      _ = x + polar Q x v • z := by rw [add_self_zmod_two, add_zero]
+      _ = x + polar Q x v • z := by rw [add_self_pi, add_zero]
   have hzperp : ∀ u, polar Q u v = 0 → polar Q u z = 0 := by
     intro u huv
-    rw [hz, polar_add_right, ← polar_oact y u x₀, hfix u huv, zmod_two_add_self]
+    rw [hz, polar_add_right, ← polar_oact y u x₀, hfix u huv, two_add_self]
   set c := polar Q x₀ z with hc
   have hz' : z + c • v = 0 := by
     refine hnd _ fun x => ?_
     rw [polar_comm]
     have hdec : x = (x + polar Q x v • x₀) + polar Q x v • x₀ := by
-      rw [add_assoc, add_self_zmod_two, add_zero]
+      rw [add_assoc, add_self_pi, add_zero]
     rw [hdec, polar_add_left, polar_smul_left, polar_add_right, polar_smul_right,
       hzperp _ (hperp x), (hperp x), polar_add_right, polar_smul_right, hx₀, ← hc]
-    simp only [smul_eq_mul, mul_zero, zero_add, mul_one, zmod_two_add_self]
-  have hzc : z = c • v := eq_of_add_eq_zero_zmod_two hz'
-  rcases zmod_two_eq_zero_or_one c with h0 | h1
+    simp only [smul_eq_mul, mul_zero, zero_add, mul_one, two_add_self]
+  have hzc : z = c • v := S12InspSp.eq_of_add_eq_zero_vec hz'
+  rcases zmod2_cases c with h0 | h1
   · left
     refine OG.ext fun x => ?_
     rw [hform, hzc, h0, zero_smul, smul_zero, add_zero, oact_one]

@@ -9,7 +9,7 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T
 
 open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving Timmesfeld.Co1Leaf
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T (vecProd vecProdHom vecProdHom_apply
-  exists_dot_eq_zero_imp_mem card_vec)
+  exists_dot_eq_zero_imp_mem)
 
 theorem mem_expVecs_iff {p : ℕ} : ∀ {r : ℕ} {e : List ℕ},
     e ∈ expVecs p r ↔ e.length = r ∧ ∀ x ∈ e, x < p
@@ -121,10 +121,6 @@ theorem normVecs_pivot {r : ℕ} {f : List ℕ} (hf : f ∈ normVecs 3 r) :
     rw [List.getD_eq_default _ _ hge] at h1
     exact absurd h1 (by norm_num)
 
-theorem zmod3_cases (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  revert x
-  decide
-
 theorem exists_normVec {k : ℕ} {f : Fin k → ZMod 3} (hf : f ≠ 0) :
     ∃ fl ∈ normVecs 3 k, ∀ a : Fin k → ZMod 3,
       (∑ i, f i * a i = 0 ↔ ∑ i, listVec k fl i * a i = 0) := by
@@ -153,7 +149,7 @@ theorem exists_normVec {k : ℕ} {f : Fin k → ZMod 3} (hf : f ≠ 0) :
     unfold pivotIdx
     rw [vecList_length, vecList_length]
     congr 1
-    exact List.find?_congr fun i _ => hpred c hc i
+    exact List.find?_congr rfl fun i _ => hpred c hc i
   have hspec := pivotIdx_spec (f := vecList f) ⟨i₀.val, by rw [vecList_length]; exact i₀.isLt,
     by rw [vecList_getD]; exact (ZMod.val_ne_zero _).2 hi₀⟩
   set q := pivotIdx (vecList f) with hq
@@ -321,7 +317,7 @@ theorem exists_normVec_ker_mem (hcomm : ∀ i j, Commute (d i) (d j)) (hpow : �
     ∃ fl ∈ normVecs 3 k, ∀ b ∈ kerBasis 3 fl, vecProd d (listVec k b) ∈ B := by
   set φ := vecProdHom d hcomm hpow with hφ
   have hK : Nat.card φ.range = 3 ^ k := by
-    rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top, card_vec]
+    rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top, ggKGTr_card_multiplicative]
   have hcard : Nat.card B * 3 = 3 ^ k := by
     have h := Subgroup.relIndex_mul_card (H := B) (K := φ.range)
     rw [hidx, inf_eq_left.2 hB, hK] at h

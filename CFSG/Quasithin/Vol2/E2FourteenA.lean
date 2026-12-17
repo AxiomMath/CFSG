@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.E2ThirteenMembers
 public import CFSG.Quasithin.Vol2.E2SevenPairN
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -13,21 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique B6
 namespace E2
 
 open scoped commutatorElement
-
-theorem exists_mem_ne_of_two_lt_card {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y}
-    (hK : 2 < Nat.card K) (v : Y) : ∃ w ∈ K, w ≠ 1 ∧ w ≠ v := by
-  by_contra hne
-  push Not at hne
-  have hsub : (K : Set Y) ⊆ {1, v} := by
-    intro w hw
-    by_cases h1 : w = 1
-    · exact Or.inl h1
-    · exact Or.inr (hne w hw h1)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : ({1, v} : Set Y).ncard ≤ 2 :=
-    (Set.ncard_insert_le 1 {v}).trans (by rw [Set.ncard_singleton])
-  have h3 : Nat.card K = (K : Set Y).ncard := Nat.card_coe_set_eq (K : Set Y)
-  omega
 
 theorem card_le_two_of_isPGroup_dihedral {X : Type} [Group X] [Finite X] {m : ℕ} (hm : Odd m)
     (e : X ≃* DihedralGroup m) {S : Subgroup X} (hS : IsPGroup 2 S) : Nat.card S ≤ 2 := by
@@ -66,11 +53,6 @@ theorem exists_conj_of_mem_center {X : Type} [Group X] [Finite X] {k : ℕ} (hk 
 section Star
 
 variable {G : Type} [Group G]
-
-theorem card_star_of_le {M' I X : Subgroup G} (hXI : X ≤ I) :
-    Nat.card ↥(star M' I X) = (kerIn M' I ⊓ X).relIndex X := by
-  rw [Subgroup.inf_relIndex_right, E2P.star_def, ← Subgroup.relIndex_ker, E2P.ker_starMap,
-    Subgroup.relIndex_subgroupOf hXI]
 
 theorem star_le_normalizer_star {M' I K V : Subgroup G}
     (hK : K ⊓ I ≤ Subgroup.normalizer (V : Set G)) :
@@ -113,30 +95,6 @@ theorem star_ne_bot_of_gen {M' I V : Subgroup G} {g : G} (hg : g ∈ I)
   obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective _ a
   obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective _ b
   exact hab (by rw [hIJ a', hIJ b'])
-
-theorem star_eq_normalizer_of_isBorelIn [Finite G] {T M I : Subgroup G} (hTM : T ⊓ I ≤ M ⊓ I)
-    (hsyl : IsSylowTwoOf (T ⊓ I) I) (hB : IsBorelIn ⊤ (star (M ⊓ I) I (M ⊓ I))) :
-    star (M ⊓ I) I (M ⊓ I) =
-      Subgroup.normalizer (star (M ⊓ I) I (T ⊓ I) : Set (StarQuot (M ⊓ I) I)) := by
-  have := E2P.finite_starQuot (M ⊓ I) I
-  have hS := isSylowTwoOf_star_inf (M := M) hsyl
-  obtain ⟨S, hSsyl, hSeq⟩ := hB
-  have hTM' : star (M ⊓ I) I (T ⊓ I) ≤ star (M ⊓ I) I (M ⊓ I) :=
-    Subgroup.map_mono (Subgroup.subgroupOf_mono I hTM)
-  have hSB : S ≤ star (M ⊓ I) I (M ⊓ I) := by
-    rw [hSeq]
-    exact le_inf le_top Subgroup.le_normalizer
-  have hBN : star (M ⊓ I) I (M ⊓ I) ≤ Subgroup.normalizer (S : Set (StarQuot (M ⊓ I) I)) := by
-    rw [hSeq]
-    exact inf_le_right
-  have hTS : star (M ⊓ I) I (T ⊓ I) ≤ S :=
-    le_of_normal_sylow' (B6.isSylowTwoOf_mono hSsyl hSB le_top) hBN hTM' hS.2.1
-  have hTeq : star (M ⊓ I) I (T ⊓ I) = S := by
-    obtain ⟨c, -, hc⟩ := B6.isSylowTwoOf_exists_conj hS hSsyl
-    refine Subgroup.eq_of_le_of_card_ge hTS ?_
-    rw [hc]
-    exact (Subgroup.card_map_of_injective (MulAut.conj c).injective).le
-  rw [hSeq, hTeq, top_inf_eq]
 
 end Star
 
@@ -236,7 +194,7 @@ theorem star_eq_center_of_dihedral {T M V I : Subgroup G} {g : G}
     Subgroup.map_mono (Subgroup.subgroupOf_mono I hp.le_T)
   have hle : star (M ⊓ I) I V ≤ ASInputs.e214ZT T M I := le_inf hVT hVZ
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [card_star_of_le hp.V_le, hidx]
+  rw [SimsE210.natCard_star_eq_relIndex hp.V_le, hidx]
   have hS := isSylowTwoOf_star_inf (M := M) hsyl
   exact (Subgroup.card_le_of_le inf_le_left).trans (card_le_two_of_isPGroup_dihedral hm d hS.2.1)
 
@@ -301,7 +259,7 @@ theorem star_eq_center_of_psl_or_sz
     have hv1 : sq ⟨v, hvI⟩ ≠ 1 := by
       rw [hsq, QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
       exact hvJ
-    obtain ⟨w, hw, hw1, hwv⟩ := exists_mem_ne_of_two_lt_card hc4 (sq ⟨v, hvI⟩)
+    obtain ⟨w, hw, hw1, hwv⟩ := exists_mem_ne_one_ne hc4 (sq ⟨v, hvI⟩)
     obtain ⟨⟨u, huI⟩, hu, rfl⟩ := hw
     replace hu : u ∈ V := hu
     have hus : sq ⟨u, huI⟩ ∈ star (M ⊓ I) I V := ⟨⟨u, huI⟩, Subgroup.mem_subgroupOf.2 hu, rfl⟩

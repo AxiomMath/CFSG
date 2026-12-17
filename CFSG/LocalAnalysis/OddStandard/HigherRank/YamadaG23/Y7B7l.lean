@@ -79,7 +79,7 @@ theorem y7b_exists_seed (c : Ctx7 G L) (hb : B5Std c) :
     intro hle
     have hcard : Nat.card ↥(c.s.fr.E ⊓ c.s.fr.F) = Nat.card ↥c.s.fr.E := by
       rw [inf_eq_left.mpr hle]
-    rw [y7b_E_inf_F hb.hH, y7b_card_V hb.hH, y7b_card_E hb.hH] at hcard
+    rw [y7b_E_inf_F hb.hH, y4_card_V hb.hH, y7b_card_E hb.hH] at hcard
     exact absurd hcard (by norm_num)
   obtain ⟨e, heE, heF⟩ := Set.not_subset.mp hnotEF
   obtain ⟨m, hmM4, hmφ⟩ := y7b_phi_M4 c hb e heE
@@ -95,14 +95,5 @@ theorem y7b_exists_seed (c : Ctx7 G L) (hb : B5Std c) :
 
 theorem y7b_W_isPGroup (c : Ctx7 G L) (hb : B5Std c) : IsPGroup 2 ↥(y7bW c.s) :=
   IsPGroup.of_card (n := 9) (y7b_card_W c hb)
-
-omit [Finite G] in
-theorem y7b_pCoreOf_eq_self {K : Subgroup G} (hK : IsPGroup 2 ↥K) : pCoreOf 2 K = K := by
-  show (pCore 2 ↥K).map K.subtype = K
-  apply le_antisymm (Subgroup.map_subtype_le _)
-  intro b hb
-  have htop : (⊤ : Subgroup ↥K) ≤ pCore 2 ↥K :=
-    le_sSup ⟨Subgroup.normal_top, hK.of_equiv Subgroup.topEquiv.symm⟩
-  exact ⟨⟨b, hb⟩, htop (Subgroup.mem_top _), rfl⟩
 
 end CFSG.OddStandard.HigherRank.YamadaG23

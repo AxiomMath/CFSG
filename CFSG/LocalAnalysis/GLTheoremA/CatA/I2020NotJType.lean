@@ -17,12 +17,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.GroupTheory
   (t = .PSL ∧ n = 2) ∨ (t = .POmegaOdd ∧ n = 3) ∨ (t = .POmegaPlus ∧ n = 4) ∨
     (t = .POmegaMinus ∧ n = 4) ∨ t = .G2 ∨ t = .trialityD4
 
-theorem lieOrderNumerator_PSL_two (x : ℕ) : lieOrderNumerator .PSL 2 x = x * (x ^ 2 - 1) := by
-  have hprod : (∏ i ∈ Finset.Icc 2 2, (x ^ i - 1)) = (x ^ 2 - 1) := by simp
-  simp only [lieOrderNumerator]
-  rw [hprod]
-  norm_num
-
 private lemma num_POmegaPlus (x : ℕ) : lieOrderNumerator .POmegaPlus 4 x =
     x ^ 12 * ((x ^ 4 - 1) * ((x ^ 2 - 1) * (x ^ 4 - 1) * (x ^ 6 - 1))) := by
   have hprod : (∏ i ∈ Finset.Icc 1 3, (x ^ (2 * i) - 1)) =
@@ -1109,7 +1103,7 @@ private lemma factorization_of_order_eq {S : Type} [Group S] {t : StatedLieTag} 
   have hdvd : ¬ q ∣ lieOrderDivisor t n (q ^ f) :=
       CFSG.ComponentClassification.CatLeafProof.not_dvd_lieOrderDivisor hadm
   have hfac := congrArg (fun m => m.factorization q) hcard
-  rw [Nat.factorization_mul hM0.ne' hD0, Finsupp.add_apply,
+  rw [Nat.factorization_mul hM0.ne' hD0, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hdvd, add_zero,
     CFSG.ComponentClassification.CatLeafProof.factorization_lieOrderNumerator hadm] at hfac
   exact hfac
@@ -1466,7 +1460,7 @@ theorem not_jType_of_statedClassicalModel {G : Type} [Group G] [Finite G] {p q :
     (hq2 : q ≠ 2) {J : Subgroup G} {t : StatedLieTag} {n f : ℕ} (htn : NotJTypeTag t n)
     (hb : StatedClassicalModel (PSimple p J) t n q f) : ¬ JType p q J := by
   have hm : CFSG.Models.LieModel (PSimple p J) t n q f :=
-    CFSG.Models.lieModel_of_statedClassicalModel hb
+    Quasithin.B69K.OddCovers.lieModel_of_stated hb
   by_cases ht : t ∈ CFSG.Blueprint.classicalTags
   · exact not_jType_of_lieModel hq2 htn
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel ht hm)

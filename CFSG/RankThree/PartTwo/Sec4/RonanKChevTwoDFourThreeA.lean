@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourDefs
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeSing
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

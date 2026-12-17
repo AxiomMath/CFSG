@@ -107,7 +107,7 @@ theorem kgLangRee_torus_lang {L : Type} [Field L] [IsAlgClosed L]
   have hstab : ∀ g ∈ torusGroup ReeTag.F4.tag L,
       CFSG.LieType.AlgebraicGroups.frobTwistGL ReeTag.F4.tag L 2 (2 * b + 1) Q g ∈ torusGroup ReeTag.F4.tag L := by
     intro g hg
-    set g' : adjointGroup ReeTag.F4.tag L := ⟨g, CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup hg⟩ with hg'
+    set g' : adjointGroup ReeTag.F4.tag L := ⟨g, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hg⟩ with hg'
     have hcoe : ((F * F) g' : ModGL ReeTag.F4.tag L) =
         CFSG.LieType.AlgebraicGroups.frobTwistGL ReeTag.F4.tag L 2 (2 * b + 1) Q g :=
       hF2coe g'
@@ -133,7 +133,7 @@ theorem kgLangRee_torus_lang {L : Type} [Field L] [IsAlgClosed L]
     simpa [hker, rootSpan] using h
   obtain ⟨-, -, -, hlang⟩ := CFSG.LieType.AlgebraicGroups.exists_frobTwist_restriction 2 hconn (by omega) Q hstab
   obtain ⟨z, hzH, hz⟩ := hlang (c : ModGL ReeTag.F4.tag L) hc
-  set z_adj : adjointGroup ReeTag.F4.tag L := ⟨z, CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup hzH⟩ with hz_adj
+  set z_adj : adjointGroup ReeTag.F4.tag L := ⟨z, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hzH⟩ with hz_adj
   have hz_adj_mem : z_adj ∈ Hadj := Subgroup.mem_subgroupOf.mpr hzH
   have hF_mem : F z_adj ∈ Hadj := hF_le (Subgroup.mem_map_of_mem F.toMonoidHom hz_adj_mem)
   have hzF2 : z_adj⁻¹ * (F * F) z_adj = c := by

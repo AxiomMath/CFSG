@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773f
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -140,7 +141,7 @@ theorem mem_sL_of_mem_Q {q : G} (hqQ : q ∈ pCoreOf 2 (L ⊔ T)) (hq2 : q ^ 2 �
     exact Subgroup.mem_inf.mpr ⟨l.2, (hθ1 l).mp hl⟩
   have D : SecMod L X V θ :=
     { le := v_le_sL.trans hSX
-      normX := le_normalizer_of_conj_mem' fun l hl x hx => by
+      normX := le_normalizer_of_conj fun l hl x hx => by
         obtain ⟨s, hs, rfl | rfl⟩ := hdec x hx
         · exact hSX ((Subgroup.mem_normalizer_iff.mp (hLS hl) s).mp hs)
         · refine hmemX.mpr (Or.inr ?_)

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuX16
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,8 +15,6 @@ open CFSG.ComponentClassification.RankTwoStandard
 open CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ CFSG.GMS78RuS RuSModel
 
 namespace RuSModel
-
-theorem dCode_fix_one : ∀ d : Fin 8, linApply (dCode d) 1 = 1 := by decide
 
 theorem fin8_split2 : ∀ t : Fin 8, t = fin8Of (2 * (t.val / 2)) ^^^ fin8Of (t.val % 2) := by
   decide
@@ -160,23 +162,6 @@ variable {G : Type} [Group G] {L T R : Subgroup G} {μ : G → ℕ} {ν : G → 
   {Φ : ℕ × Fin 8 × Fin 8 → G}
 
 omit [Group G] in
-theorem mem_zpowers_of_sq [Group G] {f x : G} (hf : f * f = 1) :
-    x ∈ zpowers f ↔ x = 1 ∨ x = f := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h2 : f ^ (2 : ℤ) = 1 := by rw [zpow_two, hf]
-    obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-    · left
-      show f ^ k = 1
-      rw [hm, zpow_mul, h2, one_zpow]
-    · right
-      show f ^ k = f
-      rw [hm, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-omit [Group G] in
 theorem normal_zpowers_subgroupOf [Group G] {f : G} :
     ((zpowers f).subgroupOf (centralizer ({f} : Set G))).Normal := by
   refine ⟨fun n hn c => ?_⟩
@@ -200,7 +185,7 @@ theorem lift17_mem_centralizer (p : ℕ) :
   refine mem_centralizer_singleton_iff.mpr ?_
   have h1 : Φ (lift17 p) * Φ (0, 1, 0) * (Φ (lift17 p))⁻¹ = Φ (0, 1, 0) :=
     hM.eq_of_ν_eq (hM.normA _ (hΦ.mem _) _ (hΦ.mem_A 1)) (hΦ.mem_A 1) (by
-      rw [hΦ.code _ _ (hΦ.mem_A 1), hΦ.ν_eq, dCode_fix_one])
+      rw [hΦ.code _ _ (hΦ.mem_A 1), hΦ.ν_eq, RuNR.dCode_fix_one])
   calc Φ (lift17 p) * Φ (0, 1, 0) = Φ (lift17 p) * Φ (0, 1, 0) * (Φ (lift17 p))⁻¹ *
       Φ (lift17 p) := by group
     _ = Φ (0, 1, 0) * Φ (lift17 p) := by rw [h1]
@@ -220,7 +205,7 @@ theorem eq_lift17_mul {r : ℕ × Fin 8 × Fin 8} (hr : r.1 < 256) :
   · have hs : linApply (dCode d) (fin8Of (t.val % 2)) = fin8Of (t.val % 2) := by
       rcases fin8Of_mod2 t with h | h <;> rw [h]
       · exact RuSimCode.linApply_zero _
-      · exact dCode_fix_one d
+      · exact RuNR.dCode_fix_one d
     rw [lift17_enc17 hr, ← hΦ.mul_zero hs, ← fin8_split2 t]
 
 omit [Finite G] in
@@ -296,7 +281,7 @@ theorem kinds_of_model
     rw [hφ256, ← map_mul, ← map_mul, hπ] at hc
     have hc' : (c : G)⁻¹ * f₁ * c = f₁ ∨ (c : G)⁻¹ * f₁ * c = f₁ * f₀ := by
       have h1 : f₁⁻¹ * ((c : G)⁻¹ * f₁ * c) ∈ zpowers f₀ := by simpa [mul_assoc] using hc
-      rcases (mem_zpowers_of_sq hf₀2).mp h1 with h | h
+      rcases (mem_zpowers_sq hf₀2).mp h1 with h | h
       · left
         calc (c : G)⁻¹ * f₁ * c = f₁ * (f₁⁻¹ * ((c : G)⁻¹ * f₁ * c)) := by group
           _ = f₁ := by rw [h, mul_one]
@@ -308,7 +293,7 @@ theorem kinds_of_model
     have hcN : (c : G) ∈ normalizer (R : Set G) := by
       refine h216 F hFA hFc ?_
       have hinv : (c : G)⁻¹ ∈ normalizer (F : Set G) := by
-        refine mem_normalizer_of_conj_mem_of_finite fun b hb => ?_
+        refine mem_normalizer_of_forall_conj_mem fun b hb => ?_
         rw [inv_inv]
         obtain ⟨hbA, hb4⟩ := (hFm b).mp hb
         have hbΦ : Φ (0, ν b, 0) = b := hM.eq_of_ν_eq (hΦ.mem_A _) hbA (hΦ.ν_eq _)
@@ -362,13 +347,13 @@ theorem kinds_of_model
       have h1 := (hπ _ _).mp h
       obtain ⟨s, hs01, hs⟩ : ∃ s : Fin 8, (s = 0 ∨ s = 1) ∧
           Φ (0, s, 0) = (Φ (lift17 p))⁻¹ * Φ (lift17 q) := by
-        rcases (mem_zpowers_of_sq hf₀2).mp h1 with h2 | h2
+        rcases (mem_zpowers_sq hf₀2).mp h1 with h2 | h2
         · exact ⟨0, Or.inl rfl, by rw [hΦ.one]; exact h2.symm⟩
         · exact ⟨1, Or.inr rfl, h2.symm⟩
       have hfix1 : linApply (dCode (lift17 p).2.2) s = s := by
         rcases hs01 with rfl | rfl
         · exact RuSimCode.linApply_zero _
-        · exact dCode_fix_one _
+        · exact RuNR.dCode_fix_one _
       have h2 : Φ (lift17 q) = Φ ((lift17 p).1, (lift17 p).2.1 ^^^ s, (lift17 p).2.2) := by
         rw [hΦ.mul_zero hfix1, hs]
         group
@@ -376,7 +361,7 @@ theorem kinds_of_model
         (lift17_fst_lt q) (lift17_fst_lt p) h2
       have h4 := fin8_eq_of_xor2 _ _ s (lift17_code p) (lift17_code q) hs01
         (congrArg (fun x => x.2.1) h3)
-      rw [h4, RuSimCode.fin8_xor_zero] at h3
+      rw [h4, fin8_xor_zero] at h3
       rw [← enc17_lift17 hp, ← enc17_lift17 hq, h3]
     ·
       rw [← hmul, ← hmul, hK0 p hp]

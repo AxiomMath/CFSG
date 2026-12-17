@@ -116,7 +116,7 @@ theorem comm_AN (hσ : ∀ x, q12 (σ x) = q12 x) (hFσ : ∀ y, (σ (0, y)).1 =
     Ablk σ * LinearMap.toMatrix' (Mlin τ) * (Ablk σ)ᵀ = LinearMap.toMatrix' (Mlin τ) := by
   have hAN : Ablk σ * LinearMap.toMatrix' (Mlin τ) = LinearMap.toMatrix' (Mlin τ) * Dblk σ := by
     refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have h1 : τ (x, 0) = (x, LinearMap.toMatrix' (Mlin τ) *ᵥ x) := by
       have := fix_apply hτ hF' x 0

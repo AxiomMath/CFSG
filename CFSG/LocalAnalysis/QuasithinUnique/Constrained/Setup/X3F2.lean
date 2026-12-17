@@ -42,6 +42,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -216,11 +217,6 @@ theorem wmap_intertwine {M N : Type*} [AddCommMonoid M] [Module (ZMod 2) M] [Add
 
 theorem fnl_apply (d ψ : ℕ) (v : Vec d) : fnl d ψ v = ∑ k, toVec d ψ k * v k := rfl
 
-theorem castBool_xor_and (c a b : Bool) :
-    (if xor c (a && b) then (1 : ZMod 2) else 0) =
-      (if c then 1 else 0) + (if a then 1 else 0) * (if b then 1 else 0) := by
-  cases c <;> cases a <;> cases b <;> decide
-
 theorem foldl_dotb_cast (ψ v : ℕ) (m : ℕ) (b : Bool) :
     ((if (List.range m).foldl (fun acc k => xor acc (ψ.testBit k && v.testBit k)) b then 1 else 0 :
         ZMod 2)) =
@@ -243,3 +239,29 @@ theorem dotb_cast (d ψ v : ℕ) :
   rfl
 
 end CFSG.QuasithinUnique.Setup.X3E
+
+end
+
+namespace CFSG.Quasithin.B42Alt6
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup.X3E
+
+public theorem _root_.CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_one (s : Vec 1) : lin 1 [1] s = s := by
+  funext j
+  rw [lin_apply]
+  fin_cases j
+  simp [toVec]
+
+end CFSG.Quasithin.B42Alt6
+
+namespace CFSG.Quasithin.B45Alt7
+open CFSG.QuasithinUnique.Setup.X3E
+
+public theorem _root_.CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.lin_one_of_dim {d : ℕ} (hd : d = 1) (s : Vec d) : lin d [1] s = s := by
+  subst hd
+  funext j
+  rw [lin_apply]
+  fin_cases j
+  simp [toVec]
+
+end CFSG.Quasithin.B45Alt7

@@ -7,6 +7,7 @@ public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -156,18 +157,6 @@ theorem slLift_exponents {G : Type*} [CommGroup G] {a l : G} {u v : ℤ}
   · calc (a ^ (-u) * l ^ (-v)) ^ d * a = a ^ (-u * d) * a ^ (-v * p) * a := by rw [e1, e3]
       _ = a ^ (-u * d + -v * p + 1) := by rw [_root_.zpow_add, _root_.zpow_add, zpow_one]
       _ = 1 := by rw [show -u * (d : ℤ) + -v * p + 1 = 0 by linarith, zpow_zero]
-
-theorem det_scalar_GL (s : Kˣ) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.scalar (Fin d) s) = s ^ d := by
-  ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, Matrix.GeneralLinearGroup.coe_scalar, scalar_apply,
-    det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Units.val_pow_eq_pow_val]
-
-theorem commute_scalar_GL (s : Kˣ) (A : GL (Fin d) K) :
-    Commute (Matrix.GeneralLinearGroup.scalar (Fin d) s) A :=
-  Units.ext (by
-    rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar]
-    exact Matrix.scalar_commute (s : K) (fun _ => Commute.all _ _) _)
 
 theorem exists_slLift [Finite K] (hd : 0 < d) (hpd : Nat.Coprime p d) {A : GL (Fin d) K}
     (hA : conjAut d K A ^ p = 1) :
@@ -436,5 +425,22 @@ theorem exists_diagonalizing_slLift [Finite K] (hp : p.Prime) (hpK : p ∣ Nat.c
   · rw [hi]
     exact h3
   · exact h1 i (hmemS i hi)
+
+end CFSG.StandardType.TypeA
+
+end
+
+namespace CFSG.StandardType.TypeA
+open CFSG
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem exists_scalar_mul_of_conjAut_eq {d : ℕ} {K : Type} [Field K] [Finite K] (hd : 0 < d)
+    {B B' : GL (Fin d) K} (h : conjAut d K B = conjAut d K B') :
+    ∃ c : Kˣ, B = GeneralLinearGroup.scalar (Fin d) c * B' := by
+  have h1 : conjAut d K (B * B'⁻¹) = 1 := by rw [map_mul, h, map_inv, mul_inv_cancel]
+  obtain ⟨c, hc⟩ := exists_scalar_of_conjAut_eq_one h1
+  obtain ⟨u, hu⟩ := exists_unit_of_scalar hd hc
+  exact ⟨u, by rw [← hu, inv_mul_cancel_right]⟩
 
 end CFSG.StandardType.TypeA

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenCent
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenDecomp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -29,14 +31,14 @@ theorem eleven11_card_D {M V Q U L X : Subgroup G}
     Nat.card (Q ⊓ centralizerModCore L : Subgroup G) = 32 ∧ Nat.card Q = 128 := by
   have hUC : U ≤ Subgroup.centralizer (L : Set G) :=
     (eleven11_U_le_cent hd).trans inf_le_right
-  have hWL : blockU L ≤ L := (blockU_le_oTwoIn L).trans (oTwoIn_le L)
+  have hWL : blockU L ≤ L := (blockU_le_oTwoIn L).trans (SixThree.oTwoIn_le L)
   have hcomm : ∀ a ∈ blockU L, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (hUC hb) a (hWL ha)
   have hinf : blockU L ⊓ U = blockZ L := by
     refine le_antisymm ?_ (le_inf (blockZ_le_blockU L) (eleven11_blockZ_le hd h21 h3 h8))
     intro x hx
     exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).1, hUC (Subgroup.mem_inf.1 hx).2⟩
-  have hmul := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hmul := card_sup_mul_card_inf_of_comm hcomm
   rw [hinf, eleven11_card_blockU hd h8, eleven11_card_U hd h8] at hmul
   have hpos : 0 < Nat.card (blockZ L : Subgroup G) := Nat.card_pos
   have h32 : Nat.card (blockU L ⊔ U : Subgroup G) = 32 := by
@@ -64,7 +66,7 @@ theorem eleven11_D_comm {M V Q U L X : Subgroup G}
     ∀ x ∈ Q ⊓ centralizerModCore L, ∀ y ∈ Q ⊓ centralizerModCore L, x * y = y * x := by
   have hUC : U ≤ Subgroup.centralizer (L : Set G) :=
     (eleven11_U_le_cent hd).trans inf_le_right
-  have hWL : blockU L ≤ L := (blockU_le_oTwoIn L).trans (oTwoIn_le L)
+  have hWL : blockU L ≤ L := (blockU_le_oTwoIn L).trans (SixThree.oTwoIn_le L)
   have hWU : ∀ a ∈ blockU L, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (hUC hb) a (hWL ha)
   have hUV : U ≤ V := (deltaEleven_subset_gammaEleven M V hd.mem_delta).1
@@ -74,8 +76,8 @@ theorem eleven11_D_comm {M V Q U L X : Subgroup G}
     (Subgroup.mem_centralizer_iff.1 (hVC (hUV ha)) b (hd.setting.V_le_Q (hUV hb))).symm
   intro x hx y hy
   rw [eleven11_D_eq_sup hd h21 h3 h8] at hx hy
-  obtain ⟨w, hw, a, ha, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute_elementwise hWU hx
-  obtain ⟨w', hw', a', ha', rfl⟩ := exists_mul_eq_of_mem_sup_of_commute_elementwise hWU hy
+  obtain ⟨w, hw, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_comm hWU hx
+  obtain ⟨w', hw', a', ha', rfl⟩ := exists_mul_of_mem_sup_of_comm hWU hy
   have h1 : w * a * (w' * a') = w * w' * (a * a') :=
     (show Commute a w' from (hWU w' hw' a ha).symm).mul_mul_mul_comm w a'
   have h2 : w' * a' * (w * a) = w' * w * (a' * a) :=
@@ -156,7 +158,7 @@ theorem eleven11_D_inf_D {M V Q U L X U' L' X' : Subgroup G}
   have hnle : ¬ (Q ⊓ centralizerModCore L' : Subgroup G) ≤ Q ⊓ centralizerModCore L := by
     intro h
     exact hDne (Subgroup.eq_of_le_of_card_ge h (le_of_eq (by rw [hc, hc']))).symm
-  obtain ⟨e, heD', heD⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨e, heD', heD⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have heQ : e ∈ Q := (Subgroup.mem_inf.1 heD').1
   have heC : e ∉ centralizerModCore L := fun h => heD (Subgroup.mem_inf.2 ⟨heQ, h⟩)
   have hWe := eleven11_blockU_inf_centralizer_of_mem hd h8 heQ heC

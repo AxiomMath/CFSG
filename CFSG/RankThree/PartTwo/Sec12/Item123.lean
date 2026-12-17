@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec12.SylowIndependence
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,35 +58,6 @@ theorem commute_of_conj_mem_zpowers {c g : G} (hc : orderOf c = 3)
       simpa [mul_assoc] using this.symm) hc1
   · exact key 1 hn (Or.inl rfl)
   · exact key 2 hn (Or.inr rfl)
-
-theorem eq_pow_sq_pow_of_pow_three_pow_eq_one {g : G} {k : ℕ} (hg : g ^ 3 ^ k = 1) :
-    g = (g ^ 2) ^ ((3 ^ k + 1) / 2) := by
-  have hodd : Odd (3 ^ k) := Odd.pow (by decide)
-  rw [← pow_mul, Nat.two_mul_div_two_of_even hodd.add_one, pow_succ, hg, one_mul]
-
-theorem exists_zpow_mul_zpow_of_mem_closure_pair {c y : G} (hcy : c * y = y * c) {z : G}
-    (hz : z ∈ Subgroup.closure ({c, y} : Set G)) : ∃ m n : ℤ, z = c ^ m * y ^ n := by
-  have hcomm : Commute c y := hcy
-  induction hz using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x w _ _ hx hw =>
-    obtain ⟨m, n, rfl⟩ := hx
-    obtain ⟨m', n', rfl⟩ := hw
-    refine ⟨m + m', n + n', ?_⟩
-    have hc : y ^ n * c ^ m' = c ^ m' * y ^ n := ((hcomm.zpow_zpow m' n).eq).symm
-    rw [zpow_add, zpow_add]
-    calc c ^ m * y ^ n * (c ^ m' * y ^ n') = c ^ m * (y ^ n * c ^ m') * y ^ n' := by group
-      _ = c ^ m * (c ^ m' * y ^ n) * y ^ n' := by rw [hc]
-      _ = c ^ m * c ^ m' * (y ^ n * y ^ n') := by group
-  | inv x _ hx =>
-    obtain ⟨m, n, rfl⟩ := hx
-    refine ⟨-m, -n, ?_⟩
-    rw [mul_inv_rev, zpow_neg, zpow_neg]
-    exact ((hcomm.zpow_zpow m n).inv_inv).eq.symm
 
 theorem closure_pair_eq_of_card_nine [Finite G] {D : Subgroup G} {c y : G}
     (hexp : ∀ x ∈ D, x ^ 3 = 1) (hD9 : Nat.card D = 9) (hcD : c ∈ D) (hc1 : c ≠ 1)
@@ -174,7 +147,7 @@ theorem conj_mul_inv_mem_zpowers_of_mem_closure {c g y : G} (hcy : c * y = y * c
       calc g ^ 2 * y = (g ^ 2 * y * (g ^ 2)⁻¹) * g ^ 2 := by group
         _ = y * g ^ 2 := by rw [hsq]
     have hgy : g * y = y * g := by
-      rw [eq_pow_sq_pow_of_pow_three_pow_eq_one hg]
+      rw [eq_pow_sq hg]
       exact (hcomm2.pow_left _).eq
     have hzy : z = y := by rw [hzdef, hgy, mul_inv_cancel_right]
     rw [hzy] at hmn
@@ -310,10 +283,10 @@ theorem autIn_le_transvectionGroup {G' : Type} [Group G'] [Finite G'] {A : Subgr
   have hAL' := conj_mul_inv_mem_zpowers (D := A ⊓ L) (fun x hx y hy => hcommA x hx.1 y hy.1)
     (fun x hx => hexpA x hx.1) hAL hcAL h.ne_one hgAL hgc' hg
   refine ⟨Subtype.ext ?_, fun x => ?_⟩
-  · rw [Sec4.normalizerMonoidHom_apply_coe]
+  · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     change g * c * g⁻¹ = c
     rw [hgc', mul_inv_cancel_right]
-  · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, Sec4.normalizerMonoidHom_apply_coe,
+  · rw [mem_zpowers_subtype_iff, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom,
       Subgroup.coe_inv]
     have hBN : A ⊓ Subgroup.centralizer (L : Set G') ≤
         Subgroup.normalizer ((A ⊓ L : Subgroup G') : Set G') := fun b hb => by
@@ -403,11 +376,11 @@ theorem nine_le_card_autIn {G' : Type} [Group G'] [Finite G'] {A : Subgroup G'} 
     intro h1
     apply hg₁y
     have := congrArg (fun σ : MulAut A => ((σ ⟨y, hy.1⟩ : A) : G')) h1
-    simpa [hτ₁, Sec4.normalizerMonoidHom_apply_coe] using this
+    simpa [hτ₁, StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
   have hτ₁B : ∀ n : ℤ, (τ₁ ^ n) ⟨b, hb.1⟩ = ⟨b, hb.1⟩ := by
     have hfix : τ₁ ⟨b, hb.1⟩ = ⟨b, hb.1⟩ := by
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hcomm : g₁ * b = b * g₁ := Subgroup.mem_centralizer_iff.mp hb.2 g₁ hg₁L
       rw [hcomm, mul_inv_cancel_right]
     intro n
@@ -424,7 +397,7 @@ theorem nine_le_card_autIn {G' : Type} [Group G'] [Finite G'] {A : Subgroup G'} 
     intro he
     apply hg₂b
     have := congrArg Subtype.val he
-    simpa [hτ₂, Sec4.normalizerMonoidHom_apply_coe] using this
+    simpa [hτ₂, StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
   have hS3 : IsPGroup 3 (Sec4.autIn P A) := by
     have h1 : IsPGroup 3 ((P ⊓ Subgroup.normalizer (A : Set G')).subgroupOf
         (Subgroup.normalizer (A : Set G'))) :=
@@ -516,5 +489,26 @@ theorem item123_of
   intro G _ _ A c L h P hP hPB
   exact autIn_eq_transvectionGroup h hP hPB (h45 G A c L h P hP) (hAL G A c L h)
     (hPAL G A c L h P hP)
+
+end CFSG.RankThree.PartTwo.Sec12
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec12
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_centralizer_of_isPGroup {c : G} (hc : orderOf c = 3) {P : Subgroup G}
+    (hP : IsPGroup 3 P) (hPH : P ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
+    P ≤ Subgroup.centralizer ({c} : Set G) := by
+  intro g hg
+  obtain ⟨k, hk⟩ := hP ⟨g, hg⟩
+  have hg' : g ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
+  have hgc : g * c * g⁻¹ ∈ Subgroup.zpowers c :=
+    (Subgroup.mem_normalizer_iff.mp (hPH hg) c).mp (Subgroup.mem_zpowers c)
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_conj_mem_zpowers hc hgc hg')
 
 end CFSG.RankThree.PartTwo.Sec12

@@ -67,21 +67,13 @@ section Baum
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem thompsonJ_le_baum (T : Subgroup G) : thompsonJ T ≤ baum T := by
-  refine le_inf (CFSG.Quasithin.B6.thompsonJ_le T) fun j hj => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro e he
-  have := (C1GN.omegaOneCenterOf_le_centerOf (thompsonJ T) he).2
-  exact (Subgroup.mem_centralizer_iff.1 this j hj).symm
-
 theorem normalizer_inf_sup_le_normalizer_baum (T Y : Subgroup G) :
     Subgroup.normalizer ((T ⊓ (baum T ⊔ Y) : Subgroup G) : Set G) ≤
       Subgroup.normalizer (baum T : Set G) := by
   set S : Subgroup G := T ⊓ (baum T ⊔ Y) with hS
   have hBS : baum T ≤ S := le_inf (C1GN.baum_le T) le_sup_left
   have hST : S ≤ T := inf_le_left
-  have hJS : thompsonJ T ≤ S := (thompsonJ_le_baum T).trans hBS
+  have hJS : thompsonJ T ≤ S := (C1GN.thompsonJ_le_baum T).trans hBS
   have hJeq : thompsonJ S = thompsonJ T :=
     (CFSG.Quasithin.thompsonJ_eq_of_le (S := T) (R := S) hJS hST).symm
   have hbaum : baum S = baum T := by

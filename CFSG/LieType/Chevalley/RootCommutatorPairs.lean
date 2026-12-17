@@ -41,16 +41,33 @@ theorem commPairs_pairwise (α β : Fin τ.rank → ℤ) :
 theorem commPairs_nodup (α β : Fin τ.rank → ℤ) : (commPairs τ α β).Nodup :=
   (commPairs_pairwise α β).imp fun {p q} h hpq => by subst hpq; omega
 
-theorem smul_nsmul_add_nsmul_eq
-    (w : WeylGroup τ) (a b : ℕ) (α β : Fin τ.rank → ℤ) :
-    w • (a • α + b • β) = a • (w • α) + b • (w • β) := by
-  rw [smul_add, smul_comm w a α, smul_comm w b β]
-
 theorem commPairs_smul
     (w : WeylGroup τ) (α β : Fin τ.rank → ℤ) :
     commPairs τ (w • α) (w • β) = commPairs τ α β := by
   classical
   refine List.filter_congr fun p _ => ?_
-  rw [decide_eq_decide, ← smul_nsmul_add_nsmul_eq, isRoot_smul_iff]
+  rw [decide_eq_decide, ← smul_nsmul_add_nsmul, isRoot_smul_iff]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.IrredF4Aux.Aux5.commPairs_eq_single_of_unique {α β : Fin Tag.F4.rank → ℤ}
+    (h : ∀ p ∈ commCandidates, p.1 • α + p.2 • β ∈ rootFinset .F4 ↔ p = (1, 1)) :
+    commPairs .F4 α β = [(1, 1)] := by
+  classical
+  have hc : ∀ p ∈ commCandidates, decide (IsRoot Tag.F4 (p.1 • α + p.2 • β)) =
+      decide (p = (1, 1)) := fun p hp => by
+    rw [decide_eq_decide, ← mem_rootFinset (τ := Tag.F4)]
+    exact h p hp
+  unfold commPairs
+  rw [List.filter_congr hc]
+  decide
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4

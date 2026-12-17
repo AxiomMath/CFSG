@@ -47,7 +47,7 @@ theorem numFamG2 : NumFamG2 := by
   have hcent : Function.Injective (MulAut.conj : Z →* MulAut Z) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
-    have h1 := KS11Lie3Proof.mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
+    have h1 := ii4_mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
     rw [hcen, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr h1
   obtain ⟨K, _, _, _hK3, _hK4, e, hezM, hB⟩ := KS11Lie4Proof.exists_g2_threeB

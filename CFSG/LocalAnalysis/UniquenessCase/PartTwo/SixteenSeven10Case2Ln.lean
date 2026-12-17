@@ -83,16 +83,6 @@ theorem s16c1610_false_of_isTensorS3L2 (D : Data G) (hx : DataExt D) (h61 : UC6.
     rw [← hk]
     exact s16c1610_zpow_apply_eq u x hufix k
 
-omit [Finite G] in
-private theorem s16c1610_sumOfNat_congr_v1 {V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (L : Subgroup G) {m : ℕ} {V₀ V₁ : Subgroup G} (h : V₁ = V₀)
-    (hsum : SumOfNat (fun H U Z => BinaryNaturalSL H U Z m 1) (barSub V₁ V hV L)
-      (⊤ : Subgroup (Vtil V₁ V hV)) ⊥ 2) :
-    SumOfNat (fun H U Z => BinaryNaturalSL H U Z m 1) (barSub V₀ V hV L)
-      (⊤ : Subgroup (Vtil V₀ V hV)) ⊥ 2 := by
-  subst h
-  exact hsum
-
 theorem s16c1610_out10_of_case2_ln (D : Data G) (hin : In10 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV)
     (hK : IsSym ↥(kBar D.M V₀ V hV L) 3) (hσ : D.sig = {3})
@@ -115,13 +105,13 @@ theorem s16c1610_out10_of_case2_ln (D : Data G) (hin : In10 D) {V₀ V L : Subgr
     s16c1610_k_lt_mBar_of_normal_prime D hin.hx hin.h61 hin.h127 hin.h1214 h125 (Or.inl rfl)
       (s16c1610_k_lt_dParam_three D hin.hSg hin.h1219 (by rw [hσ]; simp)) hXM hXcard hXnorm
       (by
-        rw [s16c1610_dParam_three]
+        rw [s16n9b_dParam_three]
         exact le_trans (by omega) (hrk.trans hstar))
   refine ⟨hk, fun hV₀ _ => ?_⟩
   exfalso
   have hsum' : SumOfNat (fun H U Z => BinaryNaturalSL H U Z m 1) (lBar V₀ V hV L)
       (⊤ : Subgroup (Vtil V₀ V hV)) ⊥ 2 :=
-    s16c1610_sumOfNat_congr_v1 hV L (v1Sub_of_ne_bot D.M V₀ V hV L hV₀) hsum
+    s16t_l4_sumOfNat_congr_v1 hV L (v1Sub_of_ne_bot D.M V₀ V hV L hV₀) hsum
   have hcard : Nat.card (lBar V₀ V hV L) = Nat.card L₀ :=
     (SeitzReduction.LinearPilot.card_of_lieModel_PSL_two hL).trans
       (SeitzReduction.LinearPilot.card_of_lieModel_PSL_two hL₀).symm

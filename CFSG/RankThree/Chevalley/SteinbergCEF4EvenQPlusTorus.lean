@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenQPlusTorus
 public import CFSG.RankThree.Chevalley.SteinbergCAF4SplitPrimeTorus
 public import CFSG.LieType.Chevalley.E7SupportedBruhatTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public noncomputable section
 
@@ -375,10 +382,6 @@ theorem specialLinearGroup_map_injective :
   simp only [Matrix.SpecialLinearGroup.map_apply_coe] at h1
   exact (algebraMap K K₂).injective h1
 
-theorem conjSL_injective (P : GL (Fin 2) K₂) : Function.Injective (conjSL P) := fun A B h => by
-  have h1 := congrArg (conjSL P⁻¹) h
-  rwa [← conjSL_mul, ← conjSL_mul, inv_mul_cancel, conjSL_one, conjSL_one] at h1
-
 theorem isSimpleGroup_of_rootSL2_comap_eq_of_tag
     [CharP K 2] (hK4 : 4 ≤ Nat.card K) {τ : Tag}
     {α : Fin τ.rank → ℤ} {R : Subgroup (ModGL τ K₂)} (hR : R ≤ rootRankOneGroup τ K₂ α)
@@ -395,14 +398,14 @@ theorem isSimpleGroup_of_rootSL2_comap_eq_of_tag
       (Subgroup.equivMapOfInjective _ _ (conjSL_injective P))).trans
       (MulEquiv.subgroupCongr hRP.symm)).trans
         (Subgroup.equivMapOfInjective _ _ hinj)).trans (MulEquiv.subgroupCongr hmap)
-  have h4 := exists_finset_card_four hK4
+  have h4 := exists_finset_card_four_of_le hK4
   obtain ⟨-, hsimple, -⟩ :=
     CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl (Or.inr h4)
   have : IsSimpleGroup (SL2 K) :=
     (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm.isSimpleGroup
   have : Group.IsPerfect (SL2 K) := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
   refine ⟨e.symm.isSimpleGroup, Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective,
-    e (uSL 1), e (vSL 1), fun h => uSL_mul_vSL_ne (K := K) ?_⟩
+    e (uSL 1), e (vSL 1), fun h => HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) ?_⟩
   rw [← map_mul, ← map_mul] at h
   exact e.injective h
 
@@ -422,11 +425,6 @@ end RankOne
 section Criterion
 
 variable {K K₂ : Type} [Field K] [Finite K] [Field K₂] [Algebra K K₂]
-
-theorem torusRootChar_rootDiagUnit {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    torusRootChar (rootDiagUnit τ a) α = ((rootChar a α : Lˣ) : L) :=
-  torusRootChar_eq_of_apply hα (rootDiag_rootVec a hα)
 
 theorem qplus_odd_centralizer_criterion
     [CharP K 2] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -455,7 +453,7 @@ theorem qplus_odd_centralizer_criterion
   have hreg : (∀ α, IsRoot .F4 α → torusRootChar (rootDiagUnit .F4 a) α ≠ 1) ↔
       ∀ α, IsRoot .F4 α → rootChar a α ≠ 1 := by
     refine forall_congr' fun α => imp_congr_right fun hα => ?_
-    rw [torusRootChar_rootDiagUnit a hα, Ne, Units.val_eq_one]
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a hα, Ne, Units.val_eq_one]
   have hcent : (∀ α, IsRoot .F4 α → torusRootChar (rootDiagUnit .F4 a) α ≠ 1) →
       conjEntrywiseImage K g ⊓ Subgroup.centralizer {rootDiagUnit .F4 a} =
         torusGroup .F4 K₂ ⊓ conjEntrywiseImage K g := by
@@ -470,7 +468,7 @@ theorem qplus_odd_centralizer_criterion
   by_contra hne
   push Not at hne
   obtain ⟨α, hα, hα1⟩ := hne
-  rw [torusRootChar_rootDiagUnit a hα, Units.val_eq_one] at hα1
+  rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a hα, Units.val_eq_one] at hα1
   obtain ⟨P, hP⟩ := rootSL2_comap_fixed_eq_of_tag (Or.inr rfl) hdeg σ hσ hg hzdef hz hw hα
   set t := conjSL P (Matrix.SpecialLinearGroup.map (algebraMap K K₂) (uSL 1)) with ht
   have htR : rootSL2 .F4 K₂ α t ∈ rootRankOneGroup .F4 K₂ α ⊓ conjEntrywiseImage K g := by
@@ -557,7 +555,7 @@ theorem even_F4_qplus_torus_and_odd_inner_centralizer_criterion
     ring
   have hq4 : 4 ≤ Nat.card K := by
     have := Nat.le_of_dvd (Nat.succ_pos _) hpq
-    have := five_le_of_prime_of_three_lt hp hp3
+    have := five_le_of_prime hp hp3
     omega
   have hinv : ∀ c, σ (σ c) = c := (exists_frobenius_eq_neg hdeg σ hσ).1
   refine ⟨isRoot_qplusRoot, iform_qplusRoot, ?_, fun ω => ⟨evenQuadraticP ω, rfl⟩,
@@ -600,7 +598,7 @@ theorem even_F4_qplus_torus_and_odd_inner_centralizer_criterion
   have hTodd : Odd (Nat.card (torusGroup .F4 K₂ ⊓ conjEntrywiseImage K g :
       Subgroup (ModGL .F4 K₂))) := by
     rw [hcardT]
-    exact (even_card_of_charTwo (K := K)).add_one.pow
+    exact (involCard_even (K := K)).add_one.pow
   refine ⟨hg, hzC, ⟨hzN, hw⟩, twistedEntrywise_twistedEntrywise (σ := (σ : K₂ →+* K₂)) hinv hzdef,
     hΓ, ?_, hTodd, exists_sylow_le_of_not_dvd_index hidx, ?_, fun α hα => ?_,
     fun x hx hxp => qplus_odd_centralizer_criterion hp hp3 hdeg σ hσ hg hzdef hzN hw hTodd hx hxp⟩

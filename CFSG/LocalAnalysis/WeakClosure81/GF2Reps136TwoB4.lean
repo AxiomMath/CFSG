@@ -17,21 +17,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem w1369_stableUnder_commSub_top (H : Subgroup (MulAut W)) :
-    StableUnder H (commSub ⊤ H) := by
-  intro x hx c hc
-  rw [commSub] at hc ⊢
-  induction hc using Subgroup.closure_induction with
-  | mem z hz =>
-      obtain ⟨y, hy, u, -, rfl⟩ := hz
-      refine Subgroup.subset_closure
-        ⟨x * y * x⁻¹, H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx), x u, trivial, ?_⟩
-      rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self, ← map_inv, map_mul]
-  | one => rw [map_one]; exact Subgroup.one_mem _
-  | mul a b _ _ ha hb => rw [map_mul]; exact (commSub ⊤ H).mul_mem ha hb
-  | inv a _ ha => rw [map_inv]; exact (commSub ⊤ H).inv_mem ha
-
 theorem swap_l3 (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
     {L : Subgroup (MulAut W)} {g : MulAut W} (S : Swap136 Y t L g)
     (hW : Wd (Lc L g) = Wd L) (hC : Cd L = ⊥) (_hC' : Cd (Lc L g) = ⊥) (hS : Strong3 L (Lc L g))
@@ -46,7 +31,7 @@ theorem swap_l3 (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulA
     exact sup_idem _
   have hL'_stab : StableUnder L' (Wd L) := by
     rw [← hL'_eq]
-    exact w1369_stableUnder_commSub_top L'
+    exact w1369_stable_commSub_self L'
   have hfaith : ∀ a ∈ L ⊔ Lc L g, (∀ u ∈ Wd L, a u = u) → a = 1 := by
     intro a ha hfix
     have hfix_conj : ∀ y ∈ Y, ∀ v ∈ (Wd L).map y.toMonoidHom, a v = v := by

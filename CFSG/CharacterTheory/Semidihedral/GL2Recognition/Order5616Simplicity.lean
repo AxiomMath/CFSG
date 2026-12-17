@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.Order5616Profile
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.Semidihedral.GL2Recognition
 open CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.GL2ThreeCharacters
 
 section GL2
-
-theorem orderOf_V_GL2 : orderOf GL2ThreeStructure.V = 3 := by
-  apply orderOf_eq_prime
-  · apply Units.ext
-    change GL2ThreeStructure.matrixV ^ 3 = 1
-    decide
-  · intro h
-    have hM : GL2ThreeStructure.matrixV = 1 := congrArg Units.val h
-    have hn : GL2ThreeStructure.matrixV ≠ 1 := by decide
-    exact hn hM
 
 theorem C_not_mem_K : FourPointMatrices.C ∉ GL2ThreeStructure.K := by
   intro h
@@ -57,7 +48,7 @@ theorem GL2_eq_top_of_involutions_mem (S : Subgroup G23)
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl
     · exact mem_of_orderOf_eq_three_of_involutions_mem S hS GL2ThreeStructure.U_order
-    · exact mem_of_orderOf_eq_three_of_involutions_mem S hS orderOf_V_GL2
+    · exact mem_of_orderOf_eq_three_of_involutions_mem S hS GL2Elimination.orderOf_V
   have hC := hS _ GL2ThreeStructure.C_order
   have hdvd1 := Subgroup.card_dvd_of_le hK
   rw [GL2ThreeStructure.K_card] at hdvd1
@@ -126,7 +117,7 @@ theorem not_four_dvd_card_centralizer_of_orderOf_eq_three
       (congrArg (fun y : Q => ((y : Subgroup.centralizer ({x} : Set G)) : G))
         (hQcomm.is_comm.comm (⟨q, hq⟩ : Q) u))⟩
   have hD := card_inf_centralizer_eq hxu
-  rw [card_centralizer_mulEquiv ψ] at hD
+  rw [card_centralizer_congr ψ] at hD
   have hψx : orderOf (ψ ⟨x, hxu⟩) = 3 := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hx]
   rw [(card_centralizer_GL2 _).1 hψx] at hD
   have h := Subgroup.card_dvd_of_le hQ'le

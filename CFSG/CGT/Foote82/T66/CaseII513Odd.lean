@@ -4,6 +4,8 @@ public import CFSG.CGT.Foote82.T66.CaseII513Inv
 import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 import CFSG.CGT.Foote82.Lemma61
 public import CFSG.CGT.Foote82.T66.CaseIINorm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -117,26 +119,26 @@ theorem DihIn.conj {t r s : Perm (Fin 6)} (h : DihIn t r s) (π : Perm (Fin 6)) 
       _ = π * t * π⁻¹ * (π * s * π⁻¹) := by group
 
 theorem swap01_cycleType : (swap (0 : Fin 6) 1).cycleType = {2} := by
-  rw [(isCycle_swap (by decide : (0 : Fin 6) ≠ 1)).cycleType, card_support_swap (by decide)]
+  rw [(isCycle_swap (by decide : (0 : Fin 6) ≠ 1)).cycleType, card_supportFinset_swap (by decide)]
 
 theorem tB_cycleType : tB.cycleType = {2, 2, 2} := by
   have h1 : (swap (0 : Fin 6) 1).IsCycle := isCycle_swap (by decide)
   have h2 : (swap (2 : Fin 6) 3).IsCycle := isCycle_swap (by decide)
   have h3 : (swap (4 : Fin 6) 5).IsCycle := isCycle_swap (by decide)
   have hd1 : Equiv.Perm.Disjoint (swap (0 : Fin 6) 1) (swap 2 3) := by
-    rw [disjoint_iff_disjoint_support]
+    rw [disjoint_iff_disjoint_supportFinset]
     decide
   have hd2 : Equiv.Perm.Disjoint (swap (0 : Fin 6) 1 * swap 2 3) (swap 4 5) := by
-    rw [disjoint_iff_disjoint_support]
+    rw [disjoint_iff_disjoint_supportFinset]
     decide
   rw [tB, hd2.cycleType_mul, hd1.cycleType_mul, h1.cycleType, h2.cycleType, h3.cycleType,
-    card_support_swap (by decide), card_support_swap (by decide), card_support_swap (by decide)]
+    card_supportFinset_swap (by decide), card_supportFinset_swap (by decide), card_supportFinset_swap (by decide)]
   rfl
 
 theorem exists_dih_perm {τ : Perm (Fin 6)} (hτ : τ ∉ alternatingGroup (Fin 6))
     (hτ2 : τ * τ = 1) : ∃ r s : Perm (Fin 6), DihIn τ r s := by
   have hτ1 : τ ≠ 1 := fun h => hτ (h ▸ (alternatingGroup (Fin 6)).one_mem)
-  have ho : orderOf τ = 2 := orderOf_eq_two_of_mul_self hτ2 hτ1
+  have ho : orderOf τ = 2 := orderOf_eq_two' hτ2 hτ1
   rcases cycleType_of_orderOf_two_odd ho hτ with h | h
   · obtain ⟨π, hπ⟩ := isConj_iff.1 (isConj_iff_cycleType_eq.2 (swap01_cycleType.trans h.symm))
     refine ⟨π * rA * π⁻¹, π * sA * π⁻¹, ?_⟩
@@ -255,7 +257,7 @@ theorem not_inner (hs : CaseIISplit) (hG1 : CaseIIG1)
     · exact d.ne h
   have hℓ₀o : orderOf ℓ₀ = 2 := by
     rw [← Subgroup.orderOf_coe]
-    exact orderOf_eq_two_of_mul_self hℓ₀2 hℓ₀1
+    exact orderOf_eq_two' hℓ₀2 hℓ₀1
   have hαo : orderOf (α ℓ₀ : Perm (Fin 6)) = 2 := by
     rw [Subgroup.orderOf_coe, ← ad.αe_apply hL, MulEquiv.orderOf_eq, hℓ₀o]
   obtain ⟨w₁, w₂, h1, h2, h12⟩ :=

@@ -72,7 +72,7 @@ theorem exists_emb_of_hom {C : Type*} [Group C] [Finite C]
     omega
   have hgg_mem : g * g ∈ zpowers t := by
     rw [← hker, MonoidHom.mem_ker]
-    simp [hπg, sigma_mul_self]
+    simp [hπg, CertificateChecks.KernelSporSch.M12MOC.ssq]
   have hgg : g * g = 1 ∨ g * g = t := hzp _ hgg_mem
   obtain ⟨τ, hτN, hτt, hτg1, hτg2⟩ :=
     exists_coset_hom N ht ht2' hgg htN hgN hgtN hcard4

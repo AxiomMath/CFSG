@@ -2,7 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Coxeter.Length
 public import Mathlib.Algebra.Module.LinearMap.End
-public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.Coxeter.Parabolic.Basic
 
 public section
 
@@ -24,3 +24,61 @@ structure IsCTRootSystem [DecidableEq I] (ρ : W →* Module.End ℤ (I → ℤ)
     ∃ z ∈ cs.parabolic J, ∃ m ∈ J, ρ z (ρ w (Pi.single i 1)) = Pi.single m 1
 
 end CFSG.LieType.CurtisTits
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoClassical
+open scoped Matrix
+variable {ι : Type} {K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+
+omit [Fintype ι] [DecidableEq ι] in
+public theorem _root_.CFSG.matrix_add_self_wedge [CharP K 2] (X : Matrix ι ι K) : X + X = 0 := by
+  rw [← two_smul K X, CharTwo.two_eq_zero, zero_smul]
+
+end CFSG.ComponentClassification.RankTwoClassical
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem _root_.CFSG.ASVolI.burnsideF4f_add_self_matrix {n : ℕ} (A : Matrix (Fin n) (Fin n) K) : A + A = 0 := by
+  ext i j
+  simp [CharTwo.add_self_eq_zero]
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.ComponentClassification.OddSelector
+open Matrix
+variable {k : Type} [Field k] [Finite k]
+
+omit [Finite k] in
+public theorem _root_.CFSG.StandardType.lblk_scalar_eq_smul_one {n : ℕ} (c : k) :
+    Matrix.scalar (Fin n) c = c • (1 : Matrix (Fin n) (Fin n) k) := by
+  rw [smul_one_eq_diagonal]
+  rfl
+
+end CFSG.ComponentClassification.OddSelector
+
+namespace CFSG
+open scoped Matrix
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem sInv_mul_sMat :
+    (!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, 1; -1, 0] = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG
+
+namespace CFSG
+open scoped Matrix
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem sMat_mul_sInv :
+    (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, -1; 1, 0] = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG

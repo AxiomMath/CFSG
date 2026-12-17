@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.SteinbergBMCenterlessComponentNormal
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -11,22 +14,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-private theorem mem_conjugate_iff_conj {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-theorem isElementaryAbelian_two_of {E : Subgroup G} (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (hE2 : ∀ x ∈ E, x * x = 1) : CFSG.IsElementaryAbelian 2 E :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hEc hE2
-
-theorem elementaryAbelian_two_facts {E : Subgroup G} (hE : CFSG.IsElementaryAbelian 2 E) :
-    (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) ∧ ∀ x ∈ E, x * x = 1 := by
-  refine ⟨fun x hx y hy => congrArg Subtype.val (hE.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩),
-    fun x hx => ?_⟩
-  rw [← pow_two]
-  exact CFSG.elemPow_eq_one_of_isElementaryAbelian x hx
 
 theorem twist_mem_commute {E : Subgroup G} (hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) {t : G}
     (ht : t ∈ normalizer (E : Set G)) (ht2 : t * t = 1) {e : G} (he : e ∈ E) :
@@ -110,7 +97,7 @@ theorem mem_normalizer_of_commute_of_TI {D : Subgroup G}
     (hTI : ∀ x : G, D ⊓ CFSG.conjugate D x = ⊥ ∨ CFSG.conjugate D x = D) {d : G} (hd : d ∈ D)
     (hd1 : d ≠ 1) {c : G} (hc : c * d = d * c) : c ∈ normalizer (D : Set G) := by
   have hdc : d ∈ CFSG.conjugate D c := by
-    rw [mem_conjugate_iff_conj, hc, mul_inv_cancel_right]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hc, mul_inv_cancel_right]
     exact hd
   rcases hTI c with h | h
   · exfalso
@@ -119,7 +106,7 @@ theorem mem_normalizer_of_commute_of_TI {D : Subgroup G}
     exact hd1 hmem
   · rw [mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff_conj, h]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
 
 structure ElementaryTIPair (V A : Subgroup G) : Prop where
   comm_left : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x
@@ -185,9 +172,9 @@ theorem ne_bot (h : ElementaryTIPair V A) (hA : A ≠ ⊥) (hU : V ⊓ normalize
 theorem isElementaryAbelian_sup (h : ElementaryTIPair V A) :
     CFSG.IsElementaryAbelian 2
       ((V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G)) : Subgroup G) := by
-  have := isElementaryAbelian_two_of (E := V ⊓ normalizer (A : Set G))
+  have := IsElementaryAbelian.two_of_forall_mul_self (E := V ⊓ normalizer (A : Set G))
     (fun x hx y hy => h.comm_left x hx.1 y hy.1) fun x hx => h.sq_left x hx.1
-  have := isElementaryAbelian_two_of (E := A ⊓ normalizer (V : Set G))
+  have := IsElementaryAbelian.two_of_forall_mul_self (E := A ⊓ normalizer (V : Set G))
     (fun x hx y hy => h.comm_right x hx.1 y hy.1) fun x hx => h.sq_right x hx.1
   exact CFSG.IsElementaryAbelian.sup_of_le_centralizer h.le_centralizer
 
@@ -202,7 +189,7 @@ theorem card_sup (h : ElementaryTIPair V A) :
     Nat.card ((V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G)) : Subgroup G) =
       Nat.card (V ⊓ normalizer (A : Set G) : Subgroup G) *
         Nat.card (A ⊓ normalizer (V : Set G) : Subgroup G) :=
-  card_sup_of_commute h.le_centralizer h.inf_eq_bot
+  CFSG.card_sup_of_commute h.le_centralizer h.inf_eq_bot
 
 theorem le_normalizer_sup (h : ElementaryTIPair V A) :
     A ≤ normalizer
@@ -223,15 +210,15 @@ theorem le_normalizer_sup (h : ElementaryTIPair V A) :
       rw [hainv]
       group
     rw [he]
-    exact mul_mem (mem_sup_right hB) (mem_sup_left hs)
+    exact mul_mem (Subgroup.mem_sup_right hB) (Subgroup.mem_sup_left hs)
   · rw [h.comm_right a ha s hs.1, mul_inv_cancel_right]
-    exact mem_sup_right hs
+    exact Subgroup.mem_sup_right hs
 
 theorem sup_inf_centralizer (h : ElementaryTIPair V A) {v : G} (hv : v ∈ V)
     (hvU : v ∉ V ⊓ normalizer (A : Set G)) :
     ((V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G))) ⊓
       centralizer ({v} : Set G) = V ⊓ normalizer (A : Set G) := by
-  refine le_antisymm (fun y hy => ?_) fun u hu => ⟨mem_sup_left hu, ?_⟩
+  refine le_antisymm (fun y hy => ?_) fun u hu => ⟨Subgroup.mem_sup_left hu, ?_⟩
   · obtain ⟨hyY, hyv⟩ := hy
     have hy' : y ∈ (((V ⊓ normalizer (A : Set G)) ⊔ (A ⊓ normalizer (V : Set G)) :
         Subgroup G) : Set G) := hyY
@@ -268,14 +255,14 @@ theorem card_le_of_not_mem [Finite G] (h : ElementaryTIPair V A) {a : G} (ha : a
 theorem eq_of_eq [Finite G] (h : ElementaryTIPair V A) (hcard : Nat.card V = Nat.card A)
     (hUV : V ⊓ normalizer (A : Set G) = V) : A ⊓ normalizer (V : Set G) = A := by
   by_contra hne
-  obtain ⟨a, ha, haB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne inf_le_left hne)
+  obtain ⟨a, ha, haB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne inf_le_left hne)
   have hle := h.card_le_of_not_mem ha haB
   rw [hUV, hcard] at hle
   exact hne (eq_of_le_of_card_ge inf_le_left hle)
 
 theorem lt_of_lt [Finite G] (h : ElementaryTIPair V A) (hcard : Nat.card V = Nat.card A)
     (hUV : V ⊓ normalizer (A : Set G) < V) : A ⊓ normalizer (V : Set G) < A := by
-  obtain ⟨v, hv, hvU⟩ := IsConcreteLE.exists_of_lt hUV
+  obtain ⟨v, hv, hvU⟩ := exists_mem_notMem_of_lt hUV
   have hle := h.symm.card_le_of_not_mem hv hvU
   refine lt_of_le_of_ne inf_le_left fun hBA => ?_
   have hlt := card_lt_of_lt hUV
@@ -313,7 +300,7 @@ theorem commutator_zpowers_eq [Finite G] (h : ElementaryTIPair V A)
     intro y hy k hk
     have hkV : k ∈ V := (zpowers_le.mpr hv) hk
     by_cases hkU : k ∈ V ⊓ normalizer (A : Set G)
-    · rw [commutatorElement_eq_one_iff_mul_comm.mpr (hYc y hy k (mem_sup_left hkU))]
+    · rw [commutatorElement_eq_one_iff_mul_comm.mpr (hYc y hy k (Subgroup.mem_sup_left hkU))]
       exact one_mem _
     · rw [hcomm_eq y hy k, ← h.sup_inf_centralizer hkV hkU]
       obtain ⟨hm, hc⟩ := twist_mem_commute hYc (hVN hkV) (h.sq_left k hkV) hy
@@ -376,8 +363,8 @@ theorem equal_rank_elementary_TI_pair_mutual_normalizer_calculus [Finite G]
     fun hUV => ⟨h.eq_of_eq hcard hUV, h.commutator_eq_bot hUV (h.eq_of_eq hcard hUV)⟩,
     fun hUV => ?_⟩
   have hBA := h.lt_of_lt hcard hUV
-  obtain ⟨v₀, hv₀, hv₀U⟩ := IsConcreteLE.exists_of_lt hUV
-  obtain ⟨a₀, ha₀, ha₀B⟩ := IsConcreteLE.exists_of_lt hBA
+  obtain ⟨v₀, hv₀, hv₀U⟩ := exists_mem_notMem_of_lt hUV
+  obtain ⟨a₀, ha₀, ha₀B⟩ := exists_mem_notMem_of_lt hBA
   have hUB : Nat.card U = Nat.card B :=
     le_antisymm (h.card_le_of_not_mem ha₀ ha₀B) (h.symm.card_le_of_not_mem hv₀ hv₀U)
   refine ⟨hBA, hUB, fun b hb hbV => ?_,

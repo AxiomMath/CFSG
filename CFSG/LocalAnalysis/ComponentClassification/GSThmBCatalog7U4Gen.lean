@@ -11,7 +11,7 @@ namespace Catalog7U4
 
 open CFSG Subgroup
 open CFSG.ComponentClassification.GSThmB.Catalog7L4 (commutator_comm_of_central
-  conj_comm_of_central nontrivial_of_isPComponent')
+  conj_comm_of_central)
 open scoped commutatorElement
 
 variable {S : Type*} [Group S] [Finite S] {Z : Subgroup S} [Z.Normal]
@@ -113,7 +113,7 @@ theorem le_sup_of_pComponent (hZ : Z ≤ center S) {g : S} (ι₁ ι₂ : T →*
     exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hKle).toMonoidHom)
       (subgroupOfEquivOfLe hKle).surjective
   have hnt : Nontrivial K := by
-    have := nontrivial_of_isPComponent' hK
+    have := GrSLit.nontrivial_of_isPComponent hK
     exact (subgroupOfEquivOfLe hKle).symm.toEquiv.nontrivial
   have hKN : K ≤ N₀.map π := by
     rw [← Subgroup.commutator_eq_self (H := K), Subgroup.commutator_le]

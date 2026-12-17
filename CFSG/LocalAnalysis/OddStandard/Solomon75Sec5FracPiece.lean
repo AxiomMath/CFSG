@@ -11,25 +11,6 @@ namespace CFSG.OddStandard.Solomon75
 open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS CFSG.ComponentClassification.CatalogueBPrimeJoin
 open scoped commutatorElement
 
-theorem primeResidual_two_eq_top_of_isDoubleCoverOfAlt {Q : Type} [Group Q] [Finite Q] {m : ℕ}
-    (hm : 4 ≤ m) (hQ : IsDoubleCoverOfAlt Q m) : primeResidual 2 Q = ⊤ := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hchar : (primeResidual 2 Q).Characteristic := primeResidual_characteristic 2 Q
-  have hN : (primeResidual 2 Q).Normal := inferInstance
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ.1 hN with h | h
-  · exact h
-  · exfalso
-    have h1 : (center Q).index ∣ (primeResidual 2 Q).index := Subgroup.index_dvd_of_le h
-    obtain ⟨e⟩ := hQ.2.2
-    have h2 : (center Q).index = Nat.card (alternatingGroup (Fin m)) := by
-      rw [Subgroup.index, Nat.card_congr e.toEquiv]
-    have h3 : Even (center Q).index := by
-      rw [h2]
-      exact even_card_alternatingGroup (α := Fin m) (by rw [Fintype.card_fin]; exact hm)
-    have h4 : 2 ∣ (primeResidual 2 Q).index := (even_iff_two_dvd.1 h3).trans h1
-    have h5 := primeResidual_coprime_index 2 Q
-    exact absurd (Nat.dvd_gcd (dvd_refl 2) h4) (by rw [h5]; decide)
-
 theorem oTwoPrimeOf_eq_map_primeResidual {X : Type} [Group X] [Finite X] (A : Subgroup X) :
     oTwoPrimeOf A = (primeResidual 2 ↥A).map A.subtype := by
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -68,7 +49,7 @@ theorem exists_piece_abstract {G K : Type} [Group G] [Finite G] [Group K] (θ : 
     exact ⟨⟨g, by rw [hM, Subgroup.mem_comap, hg]; exact l.2⟩, Subtype.ext hg⟩
   have : Finite ↥L := Finite.of_surjective θ₀ hθ₀
   have hLtop : primeResidual 2 ↥L = ⊤ :=
-    primeResidual_two_eq_top_of_isDoubleCoverOfAlt (by omega) hL
+    bc_primeResidual_top (by omega) hL
   have hres : (primeResidual 2 ↥M).map θ₀ = ⊤ := by
     rw [primeResidual_map_surjective 2 θ₀ hθ₀, hLtop]
   have hPmap : (oTwoPrimeOf M).map θ = L := by
@@ -124,6 +105,6 @@ theorem exists_piece_abstract {G K : Type} [Group G] [Finite G] [Group K] (θ : 
     exact h1 (Subgroup.mem_map_of_mem _ hx)
   refine ⟨hMn, hPG, normal_subgroupOf_oTwoPrimeOf M, hPmap, ⟨primeResidual_oTwoPrimeOf M, ?_⟩, ?_⟩
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hL.1
-  · exact Stage12.McLRec.isDoubleCoverOfAlt_congr e.symm hL
+  · exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e.symm hL
 
 end CFSG.OddStandard.Solomon75

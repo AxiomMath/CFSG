@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabThirteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -74,7 +77,7 @@ theorem centralizer_VZ_le_normalizer_rconj_uOfL22 :
   have hgN : g ∈ Subgroup.normalizer (VZ T M : Set G) :=
     ((le_sup_left : L ≤ L ⊔ T).trans h.LT_le_normalizer_VZ) hg.mem
   have hc' : g * c * g⁻¹ ∈ Subgroup.centralizer (VZ T M : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hgN) c).mp hc
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hgN) c).mp hc
   exact h.g1_le_normalizer_uOfL22 (Subgroup.centralizer_le (omegaOneCenter_le_VZ T M) hc')
 
 omit hU in
@@ -85,7 +88,7 @@ theorem centralizer_VZ_le_normalizer_rconj_wOfU :
   have hgN : g ∈ Subgroup.normalizer (VZ T M : Set G) :=
     ((le_sup_left : L ≤ L ⊔ T).trans h.LT_le_normalizer_VZ) hg.mem
   have hc' : g * c * g⁻¹ ∈ Subgroup.centralizer (VZ T M : Set G) :=
-    (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hgN) c).mp hc
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hgN) c).mp hc
   exact Subgroup.inf_normalizer_le_normalizer_inf
     ⟨h.g1_le_normalizer_uOfL22 (Subgroup.centralizer_le (omegaOneCenter_le_VZ T M) hc'),
       Subgroup.le_normalizer hc'⟩
@@ -201,7 +204,7 @@ theorem lemma_12_8_11_four :
       intro v hv z hz
       exact (Subgroup.mem_centralizer_iff.mp (hCX v hv).2 z
         (rconj_centerOf_le_rconj_wOfU T M g hz)).symm
-    obtain ⟨v, hv, z, hz, rfl⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hVc heC
+    obtain ⟨v, hv, z, hz, rfl⟩ := exists_mul_of_mem_sup' hVc heC
     have hzU : z ∈ uOfL22 T M := by
       have h1 : v⁻¹ * (v * z) ∈ uOfL22 T M :=
         (uOfL22 T M).mul_mem ((uOfL22 T M).inv_mem (VZ_le_uOfL22 T M hv))

@@ -4,6 +4,7 @@ public import CFSG.StronglyEmbedded.Catalog.Suzuki
 import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 import CFSG.Models.BenderSuzuki
 import CFSG.Quasithin.Background.ONanE68RankOneSz
+import CFSG.Shared.Open.Catalog
 
 public section
 

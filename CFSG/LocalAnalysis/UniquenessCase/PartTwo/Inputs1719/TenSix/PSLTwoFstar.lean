@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenSix.L2Case
 import CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3
 import CFSG.GroupTheory.TwoElementSquare
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

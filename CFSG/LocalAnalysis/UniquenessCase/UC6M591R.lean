@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6M591G
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C623Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -140,12 +142,12 @@ theorem centralizer_EL_le_M (h620 : m.C620) (h632 : m.C632) : centralizer (m.EL 
   have hxa : x ∈ centralizer ({(a : G)} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 a.2) hx
   exact m.normalizer_le_M_of_le_EL h632 (Subgroup.zpowers_le.2 a.2)
-    (fun h => ha1 (Subgroup.zpowers_eq_bot.1 h)) (centralizer_singleton_le_normalizer_zpowers _ hxa)
+    (fun h => ha1 (Subgroup.zpowers_eq_bot.1 h)) (ggCentralizer_le_normalizer_zpowers _ hxa)
 
 theorem EL_inf_KerL_eq_bot (h619 : m.C619) (h620 : m.C620) (h621 : m.C621) (h632 : m.C632) :
     m.EL ⊓ m.KerL = ⊥ := by
   rcases h621 (m.EL ⊓ m.KerL) inf_le_left (fun l hl => by
-      refine mem_normalizer_of_forward_uc6 fun w hw => ⟨?_, ?_⟩
+      refine mem_normalizer_of_forall fun w hw => ⟨?_, ?_⟩
       · exact (mem_normalizer_iff.1 (m.mem_normalizer_EL (Subgroup.le_normalizer hl.1) hl.2) w).1 hw.1
       · exact m.conj_mem_KerL (Subgroup.le_normalizer hl.1) hw.2) with h | h
   · exact h
@@ -218,16 +220,16 @@ theorem exists_normalizer_R (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (hKC : m.K
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     rw [hconj]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right ⟨?_, ?_⟩)
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ⟨?_, ?_⟩)
     · have : l⁻¹ * e * l⁻¹⁻¹ ∈ m.A := (mem_normalizer_iff.1 (inv_mem hlA) e).1 he.1
       simpa using m.A_le_R this
     · simpa using m.conj_mem_KerL (inv_mem hlN) hw
     · exact m.H.mul_mem (m.H.mul_mem (m.H.inv_mem (m.L_le_H hlL))
         (m.H.mul_mem (m.H.inv_mem (m.L_le_H (m.EL_le_L he))) (hRH hy))) (m.L_le_H hlL)
-  obtain ⟨c, hcJ, hc⟩ := exists_conj_le_of_isSylowOf hSylJ hQJ hQp
+  obtain ⟨c, hcJ, hc⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hSylJ hQJ hQp
   refine ⟨c, hcJ, ?_⟩
   have hn : (l * c)⁻¹ ∈ normalizer (m.R : Set G) := by
-    refine mem_normalizer_of_forward_uc6 fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     have h1 := hc ((MulAut.conj l⁻¹).toMonoidHom w) ⟨w, hw, rfl⟩
     have e : (l * c)⁻¹ * w * ((l * c)⁻¹)⁻¹ = c⁻¹ * (MulAut.conj l⁻¹).toMonoidHom w * c := by
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -295,7 +297,7 @@ theorem R_inf_K_le_KerL (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h619 : m.C619
     exact ⟨k, ((inv_mul_eq_one.1 (Subgroup.mem_bot.1 hmem1))).symm⟩
   have hnorm : m.L ⊓ normalizer (m.A : Set G) ≤ normalizer ((zpowers e₀ : Subgroup G) : Set G) := by
     intro l hl
-    refine mem_normalizer_of_forward_uc6 fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     obtain ⟨k, hk⟩ := hinv l hl
     have e : l * e₀ ^ j * l⁻¹ = (l * e₀ * l⁻¹) ^ j := conj_zpow.symm
@@ -331,7 +333,7 @@ theorem rElt_trivial_on_Lbar (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)) (h619 : m
   have hsylX : IsSylowOf m.r (m.R ⊓ m.K) (m.K ⊓ normalizer (m.L : Set G)) :=
     hsyl.of_le hX inf_le_left
   have hQp : IsPGroup m.r (zpowers y) := IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-  obtain ⟨κ, hκX, hκ⟩ := exists_conj_le_of_isSylowOf hsylX (Subgroup.zpowers_le.2 hy) hQp
+  obtain ⟨κ, hκX, hκ⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hsylX (Subgroup.zpowers_le.2 hy) hQp
   have h1 : κ⁻¹ * y * κ ∈ m.KerL :=
     m.R_inf_K_le_KerL h69 h619 h620 h621 h625 h632 hKC (hκ y (mem_zpowers y))
   have h2 := m.conj_mem_KerL hκX.2 h1

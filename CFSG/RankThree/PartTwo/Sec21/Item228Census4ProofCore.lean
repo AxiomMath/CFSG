@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiMain
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -53,29 +56,6 @@ theorem false_of_commutator_mem {Γ Q : Type*} [Group Γ] [Group Q] [IsSimpleGro
   apply Subtype.ext
   simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hc₁ hc₂
   simpa using hC _ hc₁ _ hc₂
-
-theorem commutator_mul_comm_of_mem_center {G : Type*} [Group G] {a b y : G}
-    (ha : a * y * a⁻¹ * y⁻¹ ∈ Subgroup.center G) (hb : b * y * b⁻¹ * y⁻¹ ∈ Subgroup.center G) :
-    a * b * a⁻¹ * b⁻¹ * y = y * (a * b * a⁻¹ * b⁻¹) := by
-  have hc : ∀ z ∈ Subgroup.center G, ∀ g : G, g * z * g⁻¹ = z := fun z hz g => by
-    rw [Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-  have hcomm : ∀ z ∈ Subgroup.center G, ∀ g : G, g * z = z * g := fun z hz g =>
-    Subgroup.mem_center_iff.mp hz g
-  set z₁ := a * y * a⁻¹ * y⁻¹ with hz₁
-  set z₂ := b * y * b⁻¹ * y⁻¹ with hz₂
-  have hz₁' := (Subgroup.center G).inv_mem ha
-  have hz₂' := (Subgroup.center G).inv_mem hb
-  have key : a * b * a⁻¹ * b⁻¹ * y * (a * b * a⁻¹ * b⁻¹)⁻¹ * y⁻¹ =
-      (a * b * a⁻¹) * (b⁻¹ * z₂⁻¹ * b⁻¹⁻¹) * (a * b * a⁻¹)⁻¹ *
-        ((a * b) * (a⁻¹ * z₁⁻¹ * a⁻¹⁻¹) * (a * b)⁻¹) * (a * z₂ * a⁻¹) * z₁ := by
-    rw [hz₁, hz₂]
-    group
-  rw [hc _ hz₂' b⁻¹, hc _ hz₂' _, hc _ hz₁' a⁻¹, hc _ hz₁' _, hc _ hb a] at key
-  have h1 : a * b * a⁻¹ * b⁻¹ * y * (a * b * a⁻¹ * b⁻¹)⁻¹ * y⁻¹ = 1 := by
-    rw [key, mul_assoc z₂⁻¹, ← hcomm _ hz₁' z₂]
-    group
-  rw [← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1
 
 variable {K : Type} [Field K]
 
@@ -261,35 +241,6 @@ theorem false_of_le_centMod_odd (hK : PiField π p f K) (hq : ModThree π (p ^ f
     refine false_of_commutator_mem (C := C) (fun a ha b hb => ?_) hder ψ hψ hQ
     have h := (@IsCyclic.commGroup C _ hcyc).mul_comm ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val h
-
-open CFSG.LocalAnalysis.ComponentInitial in
-theorem isSimpleGroup_SL_two_of_charTwo [Finite K] [CharP K 2] (hK4 : 4 ≤ Nat.card K) :
-    IsSimpleGroup (SpecialLinearGroup (Fin 2) K) := by
-  have h4 : ∃ s : Finset K, s.card = 4 := by
-    have := Fintype.ofFinite K
-    obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-      (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega)
-    exact ⟨s, hs⟩
-  have := (CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl (Or.inr h4)).2.1
-  have hP : IsSimpleGroup (LinearFlag.projectiveSL 2 K) :=
-    (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center 2 K)).isSimpleGroup
-  exact (LinearCover.projectiveSLTwoEquivSL K).symm.isSimpleGroup
-
-theorem eq_of_mul_sq_sub_one_eq {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  have mono : ∀ {s t : ℕ}, 1 ≤ s → s < t → s * (s ^ 2 - 1) < t * (t ^ 2 - 1) := by
-    intro s t hs hst
-    have h1 : s ^ 2 < t ^ 2 := Nat.pow_lt_pow_left hst (by norm_num)
-    have h2 : 1 ≤ s ^ 2 := Nat.one_le_pow _ _ hs
-    rcases Nat.eq_or_lt_of_le h2 with h3 | h3
-    · rw [← h3, Nat.sub_self, mul_zero]
-      apply Nat.mul_pos (by omega)
-      omega
-    · exact Nat.mul_lt_mul'' hst (by omega)
-  rcases lt_trichotomy a b with hab | hab | hab
-  · exact absurd h (ne_of_lt (mono ha hab))
-  · exact hab
-  · exact absurd h.symm (ne_of_lt (mono hb hab))
 
 theorem eq_four_of_dvd_62400 {q : ℕ} (hq0 : 0 < q) (hev : q % 2 = 0) (h3 : q % 3 = 1)
     (h : q * (q ^ 2 - 1) ∣ 62400) : q = 4 := by

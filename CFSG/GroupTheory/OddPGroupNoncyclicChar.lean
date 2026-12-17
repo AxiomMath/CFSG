@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S9.Planes.SecondCenter
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_noncyclic_exponent_classTwo_normalized
     have hmap : (D.subgroupOf P).map P.subtype = D :=
       Subgroup.map_subgroupOf_eq_of_le hDP
     have hle :=
-      CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      normalizer_le_normalizer_characteristic_map
         P (D.subgroupOf P) hDchar
     simpa [hmap] using hle
   exact ⟨D, hDP, hDne, hDnc, hDexp, hDclass, hnorm⟩

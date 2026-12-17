@@ -36,7 +36,7 @@ theorem inM : InM T M := c.hs.mf.1.1
 
 theorem T_le_M : T ≤ M := c.inM.2
 
-theorem T_pgroup : IsPGroup 2 T := (isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.T_le_M).2.1
+theorem T_pgroup : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.T_le_M).2.1
 
 theorem T_le_H : T ≤ H := c.hH.1.1
 
@@ -57,7 +57,7 @@ theorem T_le_normalizer_L₁ : T ≤ Subgroup.normalizer ((Y₁ ⊔ rcOf Mc M : 
   fun _ hx => Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨c.hY.normalized hx, c.T_le_normalizer_rc hx⟩
 
 theorem sylow_L₁ : IsSylowTwoOf (T ⊓ (Y₁ ⊔ rcOf Mc M)) (Y₁ ⊔ rcOf Mc M) :=
-  SzN22.isSylowTwoOf_inf_normalized (isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.T_le_M) c.L₁_le_M
+  SzN22.isSylowTwoOf_inf_normalized (isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.T_le_M) c.L₁_le_M
     c.T_le_normalizer_L₁
 
 theorem T_le_normalizer_inf : T ≤ Subgroup.normalizer ((T ⊓ kS5 H φ : Subgroup G) : Set G) :=
@@ -110,7 +110,7 @@ theorem borel_K_le_normalizer_Y₁ :
     rw [h] at hrel
     have := Subgroup.relIndex_eq_one.2 (bot_le : (⊥ : Subgroup G) ≤ pCoreOf 2 ⊥)
     omega
-  have hXeq : oTwoUpper B = oTwoUpper (oTwoUpper B) := (A4.oTwoUpper_oTwoUpper B).symm
+  have hXeq : oTwoUpper B = oTwoUpper (oTwoUpper B) := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' B).symm
   have hTX : T ≤ Subgroup.normalizer ((oTwoUpper B : Subgroup G) : Set G) :=
     c.T_le_normalizer_borel_K.trans (normalizer_le_normalizer_oTwoUpper B)
   have hXY : oTwoUpper B ≤ Subgroup.normalizer (Y₁ : Set G) :=

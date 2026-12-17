@@ -120,12 +120,6 @@ theorem polarNondegOn_U₃ (h2 : (2 : K) ≠ 0)
     rw [polar_comm]
     exact horth₂₃ y hy x hx
 
-omit [FiniteDimensional K V] in
-theorem orth_of_mem {U U' : Submodule K V} (horth : ∀ x ∈ U, ∀ y ∈ U', polar Q x y = 0)
-    {P P' : HypPair Q} (he : P.e ∈ U) (hf : P.f ∈ U) (he' : P'.e ∈ U') (hf' : P'.f ∈ U') :
-    P.Orth P' :=
-  ⟨horth _ he _ he', horth _ he _ hf', horth _ hf _ he', horth _ hf _ hf'⟩
-
 theorem frame_span_eq {F : Frame Q} {U : Submodule K V} (hle : F.span ≤ U)
     (hfin : Module.finrank K U = 4) : F.span = U := by
   have : FiniteDimensional K U := Module.finite_of_finrank_pos (by omega)
@@ -371,30 +365,6 @@ theorem lemma_6_11 {L₃ : Subgroup (V ≃ₗ[K] V)} {i₃ : V ≃ₗ[K] V} (hod
     have horth := (Frame.orth_or_eq h2 h₁₃.symm hcent).resolve_right hi
     exact Frame.hasSingularVector_iff_of_orth h2 h₁₂.symm horth hd₁ hd₃
 
-omit [Finite K] in
-theorem linearBlockStandardPair_subgroupOf {X : Type} [Group X] {W U V : Subgroup X}
-    (H : Subgroup X) (hW : W ≤ H) (h : LinearBlockStandardPair K W U V) :
-    LinearBlockStandardPair K (W.subgroupOf H) (U.subgroupOf H) (V.subgroupOf H) := by
-  obtain ⟨θ, c, hrange, hker, h'⟩ := h
-  have hθ : ∀ g, θ g ∈ H := fun g => hW (hrange ▸ ⟨g, rfl⟩)
-  let θ' : SL(3, K) →* H := θ.codRestrict H hθ
-  have hsub : ∀ S : Subgroup SL(3, K), S.map θ ≤ W := fun S => by
-    rintro _ ⟨g, -, rfl⟩
-    exact hrange ▸ ⟨g, rfl⟩
-  have hmap : ∀ (S : Subgroup SL(3, K)) (T : Subgroup X), S.map θ = T → S.map θ' = T.subgroupOf H :=
-    fun S T hST => by
-      have hTH : T ≤ H := hST ▸ (hsub S).trans hW
-      refine Subgroup.map_injective (f := H.subtype) Subtype.val_injective ?_
-      rw [Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hTH, ← hST]
-      rfl
-  refine ⟨θ', c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_eq_map]
-    exact hmap ⊤ W (by rw [← MonoidHom.range_eq_map]; exact hrange)
-  · rwa [MonoidHom.ker_codRestrict]
-  · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨hmap _ _ h1, hmap _ _ h2⟩
-    · exact Or.inr ⟨hmap _ _ h1, hmap _ _ h2⟩
-
 theorem lemma_6_10_subgroupOf (hodd : Odd (Nat.card K)) (h₁ : IsFundamental Q L₁ i₁)
     (h₂ : IsFundamental Q L₂ i₂) (hc : i₁ * i₂ = i₂ * i₁)
     (hN : i₂ ∈ Subgroup.normalizer (L₁ : Set (V ≃ₗ[K] V)))
@@ -488,3 +458,40 @@ theorem ncard_isFundamental_pm_eq_two (hodd : Odd (Nat.card K)) {L : Subgroup (V
 end Lemma610
 
 end CFSG.ClassicalInvolution.Models.OrthogonalPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.Gaps
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open QuadraticMap
+open scoped commutatorElement MatrixGroups
+variable {K : Type} {V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
+
+omit [FiniteDimensional K V] in
+public theorem span_le_perp_of_orth (hodd : Odd (Nat.card K)) {F₁ F₂ : Models.OrthogonalPairs.Frame Q}
+    (h : ∀ x ∈ negSpace (F₁.La (-1)), ∀ y ∈ negSpace (F₂.La (-1)), polar Q x y = 0) :
+    F₂.span ≤ F₁.perp := by
+  have h2 := IsFundamental.two_ne_zero_of_odd hodd
+  intro x hx
+  obtain ⟨Y, rfl⟩ := hx
+  rw [Frame.mem_perp_iff_forall_incl]
+  intro X
+  rw [polar_comm]
+  exact h _ (by rw [negSpace_La_neg_one h2]; exact ⟨X, rfl⟩) _
+    (by rw [negSpace_La_neg_one h2]; exact ⟨Y, rfl⟩)
+
+end CFSG.ClassicalInvolution.RouteD.Gaps
+
+namespace CFSG.ClassicalInvolution.RouteD.TWE.B4
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+set_option linter.unusedSectionVars false
+variable {K : Type} {V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
+public theorem isCompl_pos_neg (h2 : (2 : K) ≠ 0) {g : V ≃ₗ[K] V} (hg2 : g * g = 1) :
+    IsCompl (posSpace g) (negSpace g) :=
+  isCompl_eigenspace_of_mul_self h2 (T := (g : Module.End K V)) (by
+    refine LinearMap.ext fun x => ?_
+    have := LinearEquiv.congr_fun hg2 x
+    simpa using this)
+
+end CFSG.ClassicalInvolution.RouteD.TWE.B4

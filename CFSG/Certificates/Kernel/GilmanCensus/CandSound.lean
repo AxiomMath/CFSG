@@ -65,9 +65,6 @@ theorem candsAt_eq (dk : DK) (x : List Nat) (zx L J : Nat) (z : List Nat) :
 
 @[expose] def cv (c : Cand) : C4 := (c.1.toArray, c.2.1, c.2.2.1, c.2.2.2.1)
 
-theorem arr_beq_toList (a b : Array Nat) : (a == b) = (a.toList == b.toList) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, Array.toList_inj]
-
 @[expose] def candsL (dk : DK) (x : List Nat) (zx L J : Nat) (zs : List (List Nat)) : List Cand :=
   (zs.filter (· != x)).flatMap (candsAt dk x zx L J)
 

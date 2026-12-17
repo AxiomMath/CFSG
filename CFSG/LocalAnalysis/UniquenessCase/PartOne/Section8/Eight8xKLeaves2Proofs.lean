@@ -29,6 +29,15 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInputs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Gens
 public import CFSG.RankThree.Native.HSMcLSmallData
 public import CFSG.Sporadic.Schreier.RuDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 @[expose] public section
 
@@ -45,13 +54,6 @@ open CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
   (List880 IsA6Z3 IsA7Z3 IsM22Z3 IsSU5 IsMathieu IsG2Der IsSU5Four)
 
-theorem l2cr_exists_sylow_coe_eq {X : Type} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {S : Subgroup X} (hS : IsSylowOf p S ⊤) :
-    ∃ P : Sylow p X, (P : Subgroup X) = S := by
-  obtain ⟨-, hS3, hdvd⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hS
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hS3.toSylow hdvd, rfl⟩
-
 theorem isA6Z3_of_perfect_of_isTripleCover {C : Type} [Group C] (hC : Group.IsPerfect C)
     (h : CFSG.RankThree.PartTwo.Sec4.IsTripleCover C (alternatingGroup (Fin 6))) :
     IsA6Z3 C := by
@@ -64,7 +66,7 @@ theorem isA6Z3_of_perfect_of_isTripleCover {C : Type} [Group C] (hC : Group.IsPe
   have hcomm : ∀ a b : C ⧸ center C, a * b = b * a := fun a b => by
     by_contra h
     exact hne ⟨a, b, h⟩
-  have hbot := CFSG.RankThree.PartTwo.Sec14.center_eq_bot_of_mulEquiv_alternating_six e
+  have hbot := center_eq_bot_six e
   have htop : center (C ⧸ center C) = ⊤ := by
     refine eq_top_iff.mpr fun x _ => ?_
     rw [Subgroup.mem_center_iff]
@@ -78,7 +80,7 @@ theorem j2CentralizerThreeA_holds :
     J2CentralizerThreeA := by
   intro X _ _ hX S hS
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, rfl⟩ := l2cr_exists_sylow_coe_eq hS
+  obtain ⟨P, rfl⟩ := exists_sylow_coe_eq_of_isSylowOf_top hS
   have hX' : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2) := hX
   obtain ⟨hZ3, -, -⟩ := CFSG.RankThree.PartTwo.Sec14.j2_sylow_facts
     CFSG.RankThree.PartTwo.Sec4.Sporadic.rank3II_4_15 hX' P
@@ -102,28 +104,6 @@ theorem j2CentralizerThreeA_holds :
     (CFSG.RankThree.PartTwo.KFacts.KS14.Native.j2_centralizer_isPerfect hX' hz1' hzc)
     (CFSG.RankThree.PartTwo.KFacts.KS14.Native.j2_centralizer_isTripleCover hX' hz1' hzc)
 
-
-theorem l2cr_map_conj_map_conj {X : Type} [Group X] (H : Subgroup X) (g h : X) :
-    (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      H.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem l2cr_map_conj_one {X : Type} [Group X] (H : Subgroup X) :
-    H.map (MulAut.conj (1 : X)).toMonoidHom = H := by
-  ext x
-  simp [Subgroup.mem_map]
-
-theorem l2cr_exists_map_conj_le_sylow {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p X) {B : Subgroup X} (hB : IsPGroup p B) :
-    ∃ g : X, B.map (MulAut.conj g).toMonoidHom ≤ (P : Subgroup X) := by
-  obtain ⟨Q, hBQ⟩ := hB.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q P
-  refine ⟨g, ?_⟩
-  rw [← hg, CFSG.RankThree.PartTwo.Sec14.coe_sylow_smul_eq_map]
-  exact Subgroup.map_mono hBQ
 
 
 section L2J2Aux
@@ -182,7 +162,7 @@ private theorem l2j2_GJ_nonCentral_conj
     have hA : (B ⊔ ZOf P3) ∈ {C : Subgroup GJ | C ≤ P3 ∧ Nat.card C = 9} := ⟨hAP, hA9⟩
     obtain ⟨n, hn, hnA⟩ := delta_transitive E0 hE (B ⊔ ZOf P3) hA
     have hE0 : conjugate (conjugate E0 n) n⁻¹ = E0 := by
-      rw [conjugate_conjugate, mul_inv_cancel, conjugate, inv_one, l2cr_map_conj_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, conjugate, inv_one, conj_map_one]
     have hB₁3 : Nat.card (B.map (MulAut.conj n).toMonoidHom) = 3 := by
       rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, hB3]
     have hB₁_le : B.map (MulAut.conj n).toMonoidHom ≤ E0 := by
@@ -197,8 +177,8 @@ private theorem l2j2_GJ_nonCentral_conj
       have h1 : B = conjugate (ZOf P3) n := by
         have hc := congrArg (fun C : Subgroup GJ =>
           C.map (MulAut.conj n⁻¹).toMonoidHom) h
-        rw [l2cr_map_conj_map_conj] at hc
-        rw [inv_mul_cancel, l2cr_map_conj_one] at hc
+        rw [PartTwo.TwelveThirteen.map_conj_mul] at hc
+        rw [inv_mul_cancel, conj_map_one] at hc
         exact hc
       have hconj_le : conjugate (ZOf P3) n ≤ P3 := by
         rw [conjugate]
@@ -234,17 +214,17 @@ private theorem l2j2_GJ_nonCentral_conj
       rw [MulAut.conj_apply, (c_spec k).2]
     refine ⟨n⁻¹ * cJ k, ?_⟩
     calc B = (B.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom := by
-          rw [l2cr_map_conj_map_conj, inv_mul_cancel, l2cr_map_conj_one]
+          rw [PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one]
       _ = ((Subgroup.zpowers xJ).map (MulAut.conj (cJ k)).toMonoidHom).map
             (MulAut.conj n⁻¹).toMonoidHom := by rw [hB₁_eq, hk, hck]
       _ = (Subgroup.zpowers xJ).map (MulAut.conj (n⁻¹ * cJ k)).toMonoidHom := by
-          rw [l2cr_map_conj_map_conj]
+          rw [PartTwo.TwelveThirteen.map_conj_mul]
   obtain ⟨g, hg⟩ := hmain B hB hB3 hBZ
   obtain ⟨g', hg'⟩ := hmain B' hB' hB'3 hB'Z
   refine ⟨g' * g⁻¹, ?_⟩
-  rw [hg, hg', l2cr_map_conj_map_conj, show (g' * g⁻¹) * g = g' by group]
+  rw [hg, hg', PartTwo.TwelveThirteen.map_conj_mul, show (g' * g⁻¹) * g = g' by group]
 
-private theorem l2j2_nonCentral_conj_aux
+public theorem l2j2_nonCentral_conj_aux
     {X : Type} [Group X] [Finite X] (hX : IsSpor X .J2) {S : Subgroup X}
     (hS : IsSylowOf 3 S ⊤) {B B' : Subgroup X} (hB : B ≤ S) (hB' : B' ≤ S)
     (hB3 : Nat.card B = 3) (hB'3 : Nat.card B' = 3) (hBZ : B ≠ ZOf S) (hB'Z : B' ≠ ZOf S) :
@@ -261,12 +241,12 @@ private theorem l2j2_nonCentral_conj_aux
       rw [hB₁]
       calc (B₂.map φ.symm.toMonoidHom) ≤ (P.map φ.toMonoidHom).map φ.symm.toMonoidHom :=
             Subgroup.map_mono hB₂
-        _ = P := CFSG.RankThree.PartTwo.Sec4.Sporadic.map_symm_map φ P
+        _ = P := map_symm_map_mulEquiv φ P
     have hB₁'P : B₁' ≤ P := by
       rw [hB₁']
       calc (B₂'.map φ.symm.toMonoidHom) ≤ (P.map φ.toMonoidHom).map φ.symm.toMonoidHom :=
             Subgroup.map_mono hB₂'
-        _ = P := CFSG.RankThree.PartTwo.Sec4.Sporadic.map_symm_map φ P
+        _ = P := map_symm_map_mulEquiv φ P
     have hB₁3 : Nat.card B₁ = 3 := by
       rw [hB₁, Subgroup.card_map_of_injective φ.symm.injective, hB₂3]
     have hB₁'3 : Nat.card B₁' = 3 := by
@@ -276,11 +256,11 @@ private theorem l2j2_nonCentral_conj_aux
     have hB₁Z : B₁ ≠ ZOf P := by
       intro hh
       apply hB₂Z
-      rw [← CFSG.RankThree.PartTwo.Sec4.Sporadic.map_map_symm φ B₂, ← hB₁, hh, hZmap]
+      rw [← StandardType.GGRootNorm.map_map_symm φ B₂, ← hB₁, hh, hZmap]
     have hB₁'Z : B₁' ≠ ZOf P := by
       intro hh
       apply hB₂'Z
-      rw [← CFSG.RankThree.PartTwo.Sec4.Sporadic.map_map_symm φ B₂', ← hB₁', hh, hZmap]
+      rw [← StandardType.GGRootNorm.map_map_symm φ B₂', ← hB₁', hh, hZmap]
     obtain ⟨g, hg⟩ := hP B₁ B₁' hB₁P hB₁'P hB₁3 hB₁'3 hB₁Z hB₁'Z
     refine ⟨φ g, ?_⟩
     have hcomp : (φ.toMonoidHom).comp (MulAut.conj g).toMonoidHom =
@@ -288,9 +268,9 @@ private theorem l2j2_nonCentral_conj_aux
       ext x
       simp [MulAut.conj_apply]
     have hB₁map : B₁.map φ.toMonoidHom = B₂ := by
-      rw [hB₁, CFSG.RankThree.PartTwo.Sec4.Sporadic.map_map_symm φ B₂]
+      rw [hB₁, StandardType.GGRootNorm.map_map_symm φ B₂]
     calc B₂' = B₁'.map φ.toMonoidHom := by
-          rw [hB₁', CFSG.RankThree.PartTwo.Sec4.Sporadic.map_map_symm φ B₂']
+          rw [hB₁', StandardType.GGRootNorm.map_map_symm φ B₂']
       _ = (B₁.map (MulAut.conj g).toMonoidHom).map φ.toMonoidHom := by rw [hg]
       _ = B₁.map ((φ.toMonoidHom).comp (MulAut.conj g).toMonoidHom) :=
             Subgroup.map_map B₁ φ.toMonoidHom (MulAut.conj g).toMonoidHom
@@ -301,25 +281,18 @@ private theorem l2j2_nonCentral_conj_aux
   have h0 : Q GJ P3 := fun B B' hB hB' hB3 hB'3 hBZ hB'Z =>
     l2j2_GJ_nonCentral_conj hB hB' hB3 hB'3 hBZ hB'Z
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, rfl⟩ := l2cr_exists_sylow_coe_eq hS
+  obtain ⟨P, rfl⟩ := exists_sylow_coe_eq_of_isSylowOf_top hS
   have hres := forall_sylow_of_P3 Q hQ h0 X hX P
   exact hres B B' hB hB' hB3 hB'3 hBZ hB'Z
 
 end L2J2Aux
 
 
-theorem j2ThreeClasses_nonCentral_conj
-    {X : Type} [Group X] [Finite X] (hX : IsSpor X .J2) {S : Subgroup X}
-    (hS : IsSylowOf 3 S ⊤) {B B' : Subgroup X} (hB : B ≤ S) (hB' : B' ≤ S)
-    (hB3 : Nat.card B = 3) (hB'3 : Nat.card B' = 3) (hBZ : B ≠ ZOf S) (hB'Z : B' ≠ ZOf S) :
-    ∃ g : X, B' = B.map (MulAut.conj g).toMonoidHom := by
-  exact l2j2_nonCentral_conj_aux hX hS hB hB' hB3 hB'3 hBZ hB'Z
-
 theorem j2ThreeClasses_holds :
     J2ThreeClasses := by
   intro X _ _ hX S hS
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, rfl⟩ := l2cr_exists_sylow_coe_eq hS
+  obtain ⟨P, rfl⟩ := exists_sylow_coe_eq_of_isSylowOf_top hS
   have hX' : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2) := hX
   obtain ⟨hZ3, hweak, hext⟩ := CFSG.RankThree.PartTwo.Sec14.j2_sylow_facts
     CFSG.RankThree.PartTwo.Sec4.Sporadic.rank3II_4_15 hX' P
@@ -374,17 +347,17 @@ theorem j2ThreeClasses_holds :
         B ∈ MConjSet (⊤ : Subgroup X) (zpowers a) := by
     intro B hB3
     have hBp : IsPGroup 3 B := IsPGroup.of_card (n := 1) (by rw [hB3, pow_one])
-    obtain ⟨g, hg⟩ := l2cr_exists_map_conj_le_sylow P hBp
+    obtain ⟨g, hg⟩ := exists_conj_le_sylow_of_transitive P hBp
     have hB₁3 : Nat.card (B.map (MulAut.conj g).toMonoidHom) = 3 := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hB3]
     have hBback : B = (B.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [l2cr_map_conj_map_conj, inv_mul_cancel, l2cr_map_conj_one]
+      rw [PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one]
     by_cases hB₁Z : B.map (MulAut.conj g).toMonoidHom = ZOf (P : Subgroup X)
     · left
       exact ⟨g⁻¹, mem_top _, by rw [hBback, hB₁Z]⟩
     · right
-      obtain ⟨h, hh⟩ := j2ThreeClasses_nonCentral_conj hX hS hAP hg hA3 hB₁3 hAZ hB₁Z
-      exact ⟨g⁻¹ * h, mem_top _, by rw [hBback, hh, l2cr_map_conj_map_conj]⟩
+      obtain ⟨h, hh⟩ := l2j2_nonCentral_conj_aux hX hS hAP hg hA3 hB₁3 hAZ hB₁Z
+      exact ⟨g⁻¹ * h, mem_top _, by rw [hBback, hh, PartTwo.TwelveThirteen.map_conj_mul]⟩
   have hnormA : Nat.card (normalizer ((zpowers a : Subgroup X) : Set X)) = 72 := by
     obtain ⟨-, ⟨e⟩, -⟩ := h4 E ⟨hEP, hE9⟩ a haE haZ
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 3)),
@@ -474,7 +447,7 @@ theorem l2pri_pRank_le_two_of_cubic {M : Type} [Group M] [Finite M] {p : ℕ} (h
   have hKQ' : Subgroup.closure ({x, y} : Set M) = (Q : Subgroup M) := hsyl Q _ hKQ hcard
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M Q P
   have hmap : (Q : Subgroup M).map (MulAut.conj g).toMonoidHom = (P : Subgroup M) := by
-    rw [← CFSG.RankThree.PartTwo.Sec14.coe_sylow_smul_eq_map, hg]
+    rw [← coe_sylow_smul_eq_map, hg]
   have hxQ : x ∈ (Q : Subgroup M) := by
     rw [← hKQ']
     exact Subgroup.subset_closure (by simp)
@@ -501,7 +474,7 @@ theorem l2pri_hs_five_le_two
     CFSG.Open.pRank 5 (⊤ : Subgroup X) ≤ 2 := by
   obtain ⟨e⟩ := h
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .HS) := Finite.of_equiv X e.toEquiv
-  obtain ⟨x, y, -, -, -, hz, -, -, hc, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+  obtain ⟨x, y, -, -, -, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
   have h2c : CFSG.Open.pRank 5 (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .HS)) ≤ 2 :=
     l2pri_pRank_le_two_of_cubic Nat.prime_five
       (by
@@ -517,7 +490,7 @@ theorem l2pri_ru_five_le_two
     CFSG.Open.pRank 5 (⊤ : Subgroup X) ≤ 2 := by
   obtain ⟨e⟩ := h
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier .Ru) := Finite.of_equiv X e.toEquiv
-  obtain ⟨x, y, -, -, -, hz, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+  obtain ⟨x, y, -, -, -, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
   have h2c : CFSG.Open.pRank 5 (⊤ : Subgroup (CFSG.Blueprint.NativeSporadic.Carrier .Ru)) ≤ 2 :=
     l2pri_pRank_le_two_of_cubic Nat.prime_five
       (by
@@ -625,7 +598,7 @@ theorem l2pri_mathieu
       (by decide +kernel) (by decide +kernel) hp hp5 hp.ne_one
   · obtain ⟨e⟩ := h
     exact l2pri_pRank_le_one_of_order (N := 10200960) (q := 1) (S := {2, 3, 5, 7, 11, 23})
-      (by rw [Nat.card_congr e.toEquiv]; exact CFSG.RankThree.PartOne.CTP.card_M23)
+      (by rw [Nat.card_congr e.toEquiv]; exact Sporadic.Schreier.m23_card)
       (by norm_num) (by decide +kernel) (by decide +kernel) hp hp5 hp.ne_one
   · obtain ⟨e⟩ := h
     exact l2pri_pRank_le_one_of_order (N := 244823040) (q := 1) (S := {2, 3, 5, 7, 11, 23})
@@ -721,7 +694,7 @@ theorem l2pri_su5 (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type} [Group X
   obtain ⟨hq, hU⟩ := hX
   have hmod : CFSG.Open.StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 5 2 n :=
     LieModel.statedClassicalModel hU (by decide)
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hq hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq hmod
   have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 5 2 n =
       (Nat.gcd 5 (2 ^ n + 1), 1) := rfl
   have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 5 2 n = (1, 1) := by
@@ -829,7 +802,7 @@ theorem l2cr_pRank_pos {H : Type} [Group H] [Finite H] {p : ℕ} (hp : p.Prime) 
   have hz' : z ^ p = 1 := by
     rw [← hz]
     exact pow_orderOf_eq_one z
-  have hE := isElemAbelian_zpowers (p := p) hz'
+  have hE := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := p) hz'
   have hcard : Nat.card (Subgroup.zpowers z) = p ^ 1 := by
     rw [Nat.card_zpowers, hz, pow_one]
   exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.mpr hzC) hE hcard
@@ -986,21 +959,6 @@ theorem l2cr_centralizing_of_aut_rank {X H : Type} [Group X] [Finite X] [Group H
       CFSG.Open.pRank p ((⊤ : Subgroup H)) := rfl
   omega
 
-theorem l2cr_conj_injective {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have hc : g ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h := congrArg (fun f : MulAut X => f x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc x * g = g * x * g⁻¹ * g := by rw [h]
-      _ = g * x := by group
-  rw [hZ] at hc
-  exact hc
-
 theorem l2cr_isPGroup_le_inner {X : Type} [Group X] {p : ℕ} (hp : p.Prime)
     (hout : ¬ p ∣ Nat.card (Outer X)) {E : Subgroup (MulAut X)}
     (hE : IsPGroup p E) : E ≤ Inn X := by
@@ -1031,7 +989,7 @@ theorem l2cr_pRank_aut_le {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prim
     CFSG.SectionRank.le_pRank hp.one_lt le_rfl hE hEc
   have h2 := CFSG.SectionRank.pRank_mono hp.one_lt (hin E hEp)
   have h3 := CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective p hp
-    (MulAut.conj : X →* MulAut X) (l2cr_conj_injective hZ) ⊤
+    (MulAut.conj : X →* MulAut X) (conj_inj_of_center_bot hZ) ⊤
   rw [Subgroup.map_top] at h3
   exact h1.trans (h2.trans h3.le)
 
@@ -1045,7 +1003,7 @@ theorem l2cr_center_bot_hs {X : Type} [Group X] (h : IsSpor X .HS) :
   have hZ : Subgroup.center (CFSG.Blueprint.NativeSporadic.Carrier .HS) = ⊥ := by
     change Subgroup.center CFSG.Blueprint.NativeSporadic.HS = ⊥
     exact center_eq_bot_of_isSimpleGroup_of_not_prime_card hcard
-  exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
 
 theorem l2cr_center_bot_ru {X : Type} [Group X] (h : IsSpor X .Ru) :
     Subgroup.center X = ⊥ := by
@@ -1057,7 +1015,7 @@ theorem l2cr_center_bot_ru {X : Type} [Group X] (h : IsSpor X .Ru) :
   have hZ : Subgroup.center (CFSG.Blueprint.NativeSporadic.Carrier .Ru) = ⊥ := by
     change Subgroup.center CFSG.Blueprint.NativeSporadic.Ru = ⊥
     exact center_eq_bot_of_isSimpleGroup_of_not_prime_card hcard
-  exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
 
 theorem l2cr_center_bot_j4 {X : Type} [Group X] (h : IsSpor X .J4) :
     Subgroup.center X = ⊥ := by
@@ -1069,7 +1027,7 @@ theorem l2cr_center_bot_j4 {X : Type} [Group X] (h : IsSpor X .J4) :
   have hZ : Subgroup.center (CFSG.Blueprint.NativeSporadic.Carrier .J4) = ⊥ := by
     change Subgroup.center CFSG.Blueprint.NativeSporadic.J4 = ⊥
     exact center_eq_bot_of_isSimpleGroup_of_not_prime_card hcard
-  exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
 
 theorem l2cr_aut_inner_hs
     {X : Type} [Group X] [Finite X] (h : IsSpor X .HS) :
@@ -1479,7 +1437,7 @@ theorem l2cr_d1_sp4 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsSp4 X n) {
     CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
   let := hfield
   let := hfinite
-  have : CharP K 2 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hn : 2 ≤ n := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22a_two_le_of_isSp4 hX
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
@@ -1775,14 +1733,14 @@ theorem l2cr_sp4_outer_fixed
     obtain ⟨r, hr, rfl⟩ := hx
     change σ (he.symm r) = he.symm r
     rw [hσconj r, hfixR r hr]
-  obtain ⟨Q_S, hQS⟩ := l2cr_exists_sylow_coe_eq hS
+  obtain ⟨Q_S, hQS⟩ := exists_sylow_coe_eq_of_isSylowOf_top hS
   let Q_RX : Sylow 3 X := Sylow.ofCard R_X hRXcard
   have hQRX : (Q_RX : Subgroup X) = R_X := Sylow.coe_ofCard R_X hRXcard
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q_S Q_RX
   refine ⟨g, fun x hx => ?_⟩
   have hmap : S.map (MulAut.conj g).toMonoidHom = R_X := by
     have h2 := congrArg (fun Q : Sylow 3 X => (Q : Subgroup X)) hg
-    rw [CFSG.RankThree.PartTwo.Sec14.coe_sylow_smul_eq_map Q_S g, hQS, hQRX] at h2
+    rw [coe_sylow_smul_eq_map Q_S g, hQS, hQRX] at h2
     exact h2
   have hxR : g * x * g⁻¹ ∈ R_X := by
     rw [← hmap]
@@ -1800,11 +1758,6 @@ private theorem l2cr_ofg_lte4 (m : ℕ) (hm : m ≠ 0) :
   rw [show (4:ℕ) - 1 = 3 by norm_num, Nat.multiplicity_self (by norm_num : 1 < 3)] at h
   rw [← Nat.factorization_def m Nat.prime_three] at h
   exact h
-
-private theorem l2cr_ofg_fact3_three_mul (m : ℕ) (hm : m ≠ 0) :
-    (3 * m).factorization 3 = 1 + m.factorization 3 := by
-  rw [Nat.factorization_mul (by norm_num) hm, Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_three]
 
 private theorem l2cr_ofg_fact3_ordG2 (m : ℕ) (hm : 1 ≤ m) :
     (ordG2 (2 ^ m)).factorization 3 = 3 + 2 * m.factorization 3 := by
@@ -1828,7 +1781,7 @@ private theorem l2cr_ofg_fact3_ordG2 (m : ℕ) (hm : 1 ≤ m) :
     have : 1 < 4 ^ m := Nat.one_lt_pow hm0 (by norm_num)
     omega
   rw [Nat.factorization_mul (mul_ne_zero h1 h2) h3, Nat.factorization_mul h1 h2,
-    Finsupp.add_apply, Finsupp.add_apply, l2cr_ofg_lte4 (3 * m) h3m, l2cr_ofg_lte4 m hm0,
+    add_apply, add_apply, l2cr_ofg_lte4 (3 * m) h3m, l2cr_ofg_lte4 m hm0,
     l2cr_ofg_fact3_three_mul m hm0]
   have h4 : (4 ^ (3 * m)).factorization 3 = 0 := by
     apply Nat.factorization_eq_zero_of_not_dvd
@@ -1837,14 +1790,6 @@ private theorem l2cr_ofg_fact3_ordG2 (m : ℕ) (hm : 1 ≤ m) :
     omega
   rw [h4]
   ring
-
-private theorem l2cr_ofg_fact3_six048 : (6048 : ℕ).factorization 3 = 3 := by
-  have h : (6048:ℕ) = 3^3 * 224 := by norm_num
-  rw [h, Nat.factorization_mul (a := 3^3) (b := 224) (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (p := 3) (n := 224) (by norm_num),
-    add_zero]
-  rw [Nat.Prime.factorization_pow (p := 3) (k := 3) Nat.prime_three]
-  simp
 
 private theorem l2cr_ofg_commutator_le_inner_of_outerComm {G : Type} [Group G]
     (h : CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.OuterComm G) :
@@ -1889,7 +1834,7 @@ private theorem l2cr_ofg_subRel_G2
     rw [hord, l2cr_ofg_fact3_ordG2 q'.exponent (Nat.pos_of_ne_zero q'.exponent_pos.ne')]
     congr 1
     rw [← hexp, Nat.factorization_mul (a := q'.exponent) (b := p) q'.exponent_pos.ne' hp.ne_zero,
-      Finsupp.add_apply]
+      add_apply]
     have hp3 : p ≠ 3 := by omega
     rw [Nat.factorization_eq_zero_of_not_dvd (p := 3) (n := p)
       (by rintro ⟨k, hk⟩; exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
@@ -1910,7 +1855,7 @@ private theorem l2cr_ofg_subRel_G2
         (q := q3) rfl
     rw [hord, show q3.p ^ q3.exponent = 3 by
       rw [← TauCeti.PrimePower.card_def]; exact hq3card,
-      show ordTwistedA 2 3 = 6048 by decide +kernel, l2cr_ofg_fact3_six048]
+      show ordTwistedA 2 3 = 6048 by decide +kernel, K332_factorization_three_card_psu_three_three]
     have hp3 : p ≠ 3 := by omega
     rw [hq_exp, Nat.factorization_eq_zero_of_not_dvd (p := 3) (n := p)
       (by rintro ⟨k, hk⟩; exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
@@ -2045,7 +1990,7 @@ theorem l2cr_g2_outer_fixed
     · have hdvd : Nat.card ↥J' ∣ Nat.card C := Subgroup.card_subgroup_dvd_card J'
       obtain ⟨k, hk⟩ := hdvd
       have hk0 : k ≠ 0 := by rintro rfl; rw [mul_zero] at hk; exact Nat.card_pos.ne' hk
-      rw [hk, Nat.factorization_mul (Nat.card_pos.ne') hk0, Finsupp.add_apply]
+      rw [hk, Nat.factorization_mul (Nat.card_pos.ne') hk0, add_apply]
       exact Nat.le_add_right _ _
     · have hprod : Nat.card J' =
           Nat.card (↥J' ⧸ Subgroup.center ↥J') * Nat.card (Subgroup.center ↥J') :=
@@ -2053,7 +1998,7 @@ theorem l2cr_g2_outer_fixed
       have hq : Nat.card (↥J' ⧸ Subgroup.center ↥J') = Nat.card i.Group :=
         Nat.card_congr eJ'.toEquiv
       rw [hprod, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-        Finsupp.add_apply, hq, hC3, hi3]
+        add_apply, hq, hC3, hi3]
       exact Nat.le_add_right _ _
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Pj⟩ : Nonempty (Sylow 3 ↥J') := inferInstance
@@ -2063,7 +2008,7 @@ theorem l2cr_g2_outer_fixed
     rw [Sylow.coe_ofCard]
     exact Subgroup.map_subtype_le _
   have hP'fix : (P' : Subgroup C) ≤ CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β := hP'le.trans hJ'le
-  obtain ⟨g', hg'⟩ := l2cr_exists_map_conj_le_sylow P'
+  obtain ⟨g', hg'⟩ := exists_conj_le_sylow_of_transitive P'
     (hS.isPGroup.map E.toMonoidHom)
   refine ⟨E.symm g', fun x hx => ?_⟩
   have hx' : E x ∈ S.map E.toMonoidHom := ⟨x, hx, rfl⟩
@@ -2135,16 +2080,6 @@ private theorem l2cr_su5t_coord_eq {m : ℕ} {K : Type} [Field K]
   · rw [show (l2cr_su5t_coord h t).2 = tcoord h 1 t from rfl]
     exact Units.ext (coe_tcoord_of_diag h 1 hm)
 
-private theorem l2cr_su5t_torus_d {m : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 m K) {a : Fin 2 → Kˣ} {d : Fin 1 → Kˣ}
-    (hp : torusRatio h a d = 1) (k : Fin 1) :
-    (d k : K) = (∏ i, (a i : K) / h.bar (a i))⁻¹ := by
-  rw [torusRatio] at hp
-  have := eq_inv_of_mul_eq_one_right hp
-  rw [Fin.prod_univ_one] at this
-  rw [Fin.fin_one_eq_zero k]
-  exact this
-
 private theorem l2cr_su5t_coord_injective {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) : Function.Injective (l2cr_su5t_coord h) := by
   intro t t' htt'
@@ -2159,7 +2094,7 @@ private theorem l2cr_su5t_coord_injective {m : ℕ} {K : Type} [Field K]
   refine Subtype.ext (hypSU_eq_of_diag h hm hm' (fun x => ?_) (fun k => ?_))
   · simp only [torusEntries, haa]
   · simp only [torusEntries]
-    rw [l2cr_su5t_torus_d h hp k, l2cr_su5t_torus_d h hp' k, haa]
+    rw [UC22.u5_torus_d h hp k, UC22.u5_torus_d h hp' k, haa]
 
 private theorem l2cr_su5t_coord_surjective {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) : Function.Surjective (l2cr_su5t_coord h) := by
@@ -2190,12 +2125,6 @@ private noncomputable def l2cr_su5t_torusEquiv {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) : ↥(hypTorus h 2 1) ≃* Kˣ × Kˣ :=
   MulEquiv.ofBijective (l2cr_su5t_coord h)
     ⟨l2cr_su5t_coord_injective h, l2cr_su5t_coord_surjective h⟩
-
-private theorem l2cr_su5t_card_torus {m : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 m K) :
-    Nat.card ↥(hypTorus h 2 1) = (2 ^ (2 * m) - 1) ^ 2 := by
-  have := h.finite
-  rw [Nat.card_congr (l2cr_su5t_torusEquiv h).toEquiv, Nat.card_prod, Nat.card_units, h.card, sq]
 
 private def l2cr_su5t_cofactor (m : ℕ) : ℕ :=
   (2 ^ m) ^ 10 * ((2 ^ m) ^ 3 + 1) * ((2 ^ m) ^ 2 + 1) * ((2 ^ m) ^ 5 + 1)
@@ -2245,12 +2174,12 @@ private theorem l2cr_su5t_sylow_three {m : ℕ} {K : Type} [Field K]
   have hneA : (2 ^ (2 * m) - 1) ^ 2 ≠ 0 := by
     have hm1 : 1 ≤ m := h.one_le
     have h1 : 2 ^ 2 ≤ 2 ^ (2 * m) :=
-      pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) (by omega)
+      pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) (by omega)
     exact pow_ne_zero 2 (by omega)
   have hfac : (Nat.card ↥(hypTorus h 2 1)).factorization 3 =
       (Nat.card (hypSU h 2 1)).factorization 3 := by
-    rw [l2cr_su5t_card_torus h, hcardSU]
-    rw [Nat.factorization_mul hneA hneC, Finsupp.add_apply,
+    rw [UC22.u5_card_torus h, hcardSU]
+    rw [Nat.factorization_mul hneA hneC, add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3C, add_zero]
   let P : Sylow 3 ↥(hypTorus h 2 1) := default
   refine ⟨(P : Subgroup ↥(hypTorus h 2 1)).map (hypTorus h 2 1).subtype, ?_,
@@ -2399,21 +2328,6 @@ private theorem l2cr_su5t_torus_pRank {m : ℕ} {K : Type} [Field K]
   obtain ⟨E, hET, hEab, hEcard⟩ := l2cr_su5t_torus_elemAbelian h hp hζ
   exact CFSG.SectionRank.le_pRank hp.one_lt hET hEab hEcard
 
-private theorem l2cr_su5t_card_map_mul_card_inf_ker {G H : Type*} [Group G] [Group H]
-    [Finite G] (f : G →* H) (E : Subgroup G) :
-    Nat.card ↥(E.map f) * Nat.card ↥(E ⊓ f.ker) = Nat.card ↥E := by
-  have hsub : (E ⊓ f.ker).subgroupOf E = (f.ker).subgroupOf E := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
-    exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
-  have h1 : Nat.card ↥(E.map f) = Nat.card (↥E ⧸ (f.subgroupMap E).ker) :=
-    (Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective
-      (φ := f.subgroupMap E) (MonoidHom.subgroupMap_surjective f E)).toEquiv).symm
-  have h2 : Nat.card ↥(E ⊓ f.ker) = Nat.card ↥((E ⊓ f.ker).subgroupOf E) :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-  rw [h1, h2, Subgroup.ker_subgroupMap, hsub]
-  exact (Subgroup.card_eq_card_quotient_mul_card_subgroup ((f.ker).subgroupOf E)).symm
-
 private theorem l2cr_su5t_coord_fst_eq_snd_of_mem_scalars {m : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData 2 m K) {s : ↥(hypTorus h 2 1)}
     (hs : (s : hypSU h 2 1) ∈ hypScalars h 2 1) :
@@ -2457,7 +2371,7 @@ private theorem l2cr_su5t_pRank_map_of_elemAbelian {m : ℕ} {K : Type} [Field K
     (hEker : E ⊓ α.ker = ⊥) :
     2 ≤ CFSG.Open.pRank p ((hypTorus h 2 1).map α) := by
   have hcard : Nat.card ↥(E.map α) = p ^ 2 := by
-    have hh := l2cr_su5t_card_map_mul_card_inf_ker α E
+    have hh := EvenBN.Common.card_map_mul_card_inf_ker α E
     rw [hEker, Subgroup.card_bot, mul_one, hEcard] at hh
     exact hh
   exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.map_mono hET)
@@ -2856,7 +2770,7 @@ theorem l2cr_su5_torus
     rw [hk0, pow_zero] at hk
     exact orderOf_eq_one_iff.mp hk
   have hS₀card : Nat.card ↥(S₀'.map α) = Nat.card ↥S₀' := by
-    have hh := l2cr_su5t_card_map_mul_card_inf_ker α S₀'
+    have hh := EvenBN.Common.card_map_mul_card_inf_ker α S₀'
     rw [hS₀'ker, Subgroup.card_bot, mul_one] at hh
     exact hh
   have hquot : Nat.card X = Nat.card (hypSU h 2 1 ⧸ α.ker) :=
@@ -2865,7 +2779,7 @@ theorem l2cr_su5_torus
     rw [hquot]
     exact (Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker).symm
   have hfacX : (Nat.card (hypSU h 2 1)).factorization 3 = (Nat.card X).factorization 3 := by
-    rw [← hmul, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    rw [← hmul, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3ker, add_zero]
   have hS₀syl : IsSylowOf 3 (S₀'.map α) ⊤ := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
@@ -2946,9 +2860,9 @@ theorem l2cr_su5 (hGA : CFSG.Open.GriessAllModelsStatement)
     omega
   obtain ⟨A, hAab, hAr, S₀, hS₀, hS₀A⟩ :=
     l2cr_su5_torus hX hm2 hm hp hp5 (l2cr_su5_dvd hGA hX hp hp5 hpr) hexc
-  obtain ⟨P₀, hP₀⟩ := l2cr_exists_sylow_coe_eq hS₀
+  obtain ⟨P₀, hP₀⟩ := exists_sylow_coe_eq_of_isSylowOf_top hS₀
   obtain ⟨-, hS3, -⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hS
-  obtain ⟨g, hg⟩ := l2cr_exists_map_conj_le_sylow P₀ hS3
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow_of_transitive P₀ hS3
   rw [hP₀] at hg
   set A' : Subgroup X := A.map (MulAut.conj g⁻¹).toMonoidHom with hA'
   have hSA : ∀ x ∈ S, x ∈ A' := by

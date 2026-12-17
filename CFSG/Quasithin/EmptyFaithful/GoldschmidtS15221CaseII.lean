@@ -18,11 +18,6 @@ section CaseII
 
 variable {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {I : Subgroup G}
 
-omit [Finite G] in
-theorem oTwoZIn_le (Y : Subgroup G) : oTwoZIn Y ≤ Y := by
-  unfold oTwoZIn preimageModTwoCore
-  exact Subgroup.map_subtype_le _
-
 theorem commutator_mem_pCoreOf_of_caseII (h : S152Y.Data T Mc M) (hs : Setting152 T Mc M)
     (hB₀ : IsB0 T Mc M B₀) (hD : Inputs152 T Mc M H B₀ I) (hii : Concl15218ii T Mc M H B₀ I)
     (hYn : M ≤ Subgroup.normalizer (yOf152 T Mc M : Set G))
@@ -50,7 +45,7 @@ theorem commutator_mem_pCoreOf_of_caseII (h : S152Y.Data T Mc M) (hs : Setting15
     le_thetaOf_of_eq_oTwoUpper hY₀eq hY₀3 hY₀C
   have hθY : thetaOf (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) ≤ yOf152 T Mc M := by
     rw [← hθ]
-    exact (oTwoUpper_le _).trans (oTwoZIn_le _)
+    exact (oTwoUpper_le _).trans (oTwoZIn_le_self _)
   have hy₀Y : y₀ ∈ yOf152 T Mc M := hθY (hY₀θ hy₀)
   have hKcen := S152Y.K_central_Ys h
   have hKle := S152Y.Data.K_le_commutator h hodd0
@@ -123,12 +118,12 @@ theorem false_of_caseII (h : S152Y.Data T Mc M) (hs : Setting152 T Mc M)
     have h1 := Subgroup.relIndex_eq_one.mpr hle
     rw [hY₀3] at h1
     omega
-  obtain ⟨y, hy, hyn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨y, hy, hyn⟩ := not_le_iff_exists_mem_notMem.mp hnle
   apply hd y hy hyn
   have hc := commutator_mem_pCoreOf_of_caseII h hs hB₀ hD hii hYn hMb0 hθ hY₀eq hY₀3 hY₀C hdS hy
   have hYd : d * y * d⁻¹ * y⁻¹ ∈ Y₀ :=
     Y₀.mul_mem ((Subgroup.mem_normalizer_iff.mp (hSY₀ hdS) y).mp hy) (Y₀.inv_mem hy)
-  exact inf_pCoreOf_le_pCoreOf (hY₀C.trans inf_le_left) ⟨hYd, hc⟩
+  exact H13.U3.inf_pCoreOf_le_pCoreOf_of_le (hY₀C.trans inf_le_left) ⟨hYd, hc⟩
 
 end CaseII
 

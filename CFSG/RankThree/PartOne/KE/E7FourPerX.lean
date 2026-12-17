@@ -203,7 +203,7 @@ theorem e7_four_perx_special (hD4 : D4TranspositionLayer Tag.E7) (F : E7FourFram
     · rw [Matrix.mulVec_neg, dotProduct_neg, horth α hα, neg_zero]
   have hS : ∀ α ∈ rootCharKernel b, IsRoot Tag.E7 α := fun α hα => hα.1
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hHN := torus_sup_union_le_normalizers (L := L) hτ hroots hrootsA horth'
   have hPQ : PD ≤ rootSpan .E7 L (rootCharKernel b) := by
     rw [hkerS, rootSpan_union_eq]
@@ -328,7 +328,7 @@ theorem e7_four_perx_sigma (hD4 : D4TranspositionLayer Tag.E7) (F : E7FourFrame 
   have hnC : F.n ∈ adjointGroup .E7 L := monomialSubgroup_le_adjointGroup' F.hnm
   have hS : ∀ α ∈ rootCharKernel b, IsRoot Tag.E7 α := fun α hα => hα.1
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   obtain ⟨hcS, hkerZ⟩ := e7_perx_hc_hkerZ Fr F.g0 hbh hh (S := rootCharKernel b) rfl
   have hfinal : ∀ {ι' : Type} (P : ι' → Subgroup (ModGL .E7 L)),
       IsSigmaFamily F.n Fr (rootCharKernel b) P →

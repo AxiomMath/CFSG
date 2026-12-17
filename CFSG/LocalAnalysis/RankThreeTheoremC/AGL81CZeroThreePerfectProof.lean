@@ -8,6 +8,9 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -18,44 +21,11 @@ open Subgroup
 
 namespace CZeroThreePerfect
 
-theorem eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] [Group.IsSolvable X]
-    {D : Subgroup X} (hp : ⁅D, D⁆ = D) : D = ⊥ := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def X).mp inferInstance
-  have h : ∀ k, D ≤ Subgroup.derivedSeries X k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih => rw [Subgroup.derivedSeries_succ, ← hp]; exact Subgroup.commutator_mono ih ih
-  exact le_bot_iff.mp (hn ▸ h n)
-
-theorem eq_bot_or_eq_top_of_isSubnormal {Q : Type*} [Group Q] [IsSimpleGroup Q] {J : Subgroup Q}
-    (hJ : J.IsSubnormal) : J = ⊥ ∨ J = ⊤ := by
-  induction hJ with
-  | top => exact Or.inr rfl
-  | step lower upper hle hup hnorm ih =>
-    rcases ih with h | h
-    · left
-      exact eq_bot_iff.2 (h ▸ hle)
-    · rw [h] at hnorm
-      have hN : lower.Normal := ⟨fun n hn g => by
-        have h1 : (⟨n, trivial⟩ : ↥(⊤ : Subgroup Q)) ∈ lower.subgroupOf ⊤ := hn
-        exact hnorm.conj_mem _ h1 ⟨g, trivial⟩⟩
-      exact IsSimpleGroup.eq_bot_or_eq_top_of_normal lower
-
-theorem three_dvd_card_alternatingGroup {n : ℕ} (hn : 3 ≤ n) :
-    3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  have h2 := two_mul_card_alternatingGroup (α := Fin n)
-  rw [Fintype.card_perm, Fintype.card_fin] at h2
-  have h3 : 3 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
-  rw [← h2, Nat.card_eq_fintype_card] at *
-  exact (Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h3)
-
 theorem three_dvd_card_of_perm {n : ℕ} {D : Subgroup (Equiv.Perm (Fin n))} (hD : D ≠ ⊥)
     (hp : ⁅D, D⁆ = D) (hs : D.IsSubnormal) : 3 ∣ Nat.card D := by
   by_cases hn : n ≤ 4
   · have : Group.IsSolvable (Equiv.Perm (Fin n)) := Equiv.Perm.isSolvable (by simpa using hn)
-    exact absurd (eq_bot_of_perfect_of_isSolvable hp) hD
+    exact absurd (eq_bot_of_commutator_eq hp) hD
   push Not at hn
   have hDA : D ≤ alternatingGroup (Fin n) := by
     rw [← hp, Subgroup.commutator_le]
@@ -114,21 +84,6 @@ theorem three_dvd_card_of_mulEquiv_perm_prod {X : Type*} [Group X] {r m : ℕ}
       (hD's.map Prod.fst_surjective)
     exact h3.trans (Subgroup.card_map_dvd _ _)
 
-theorem eq_bot_of_perfect_of_isPGroup {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {D : Subgroup X} (hD : IsPGroup p D) (hp : ⁅D, D⁆ = D) : D = ⊥ := by
-  have : Group.IsSolvable D := by
-    have := hD.isNilpotent
-    infer_instance
-  have hD' : ⁅(⊤ : Subgroup D), (⊤ : Subgroup D)⁆ = (⊤ : Subgroup D) := by
-    apply Subgroup.map_injective D.subtype_injective
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hp]
-  have h0 := eq_bot_of_perfect_of_isSolvable hD'
-  rw [eq_bot_iff]
-  intro x hx
-  have : (⟨x, hx⟩ : D) ∈ (⊤ : Subgroup D) := trivial
-  rw [h0, Subgroup.mem_bot] at this
-  exact (Subgroup.mem_bot).mpr (congrArg Subtype.val this)
-
 theorem quot_facts {P : Type*} [Group P] [Finite P] {C : Subgroup P} (hC : C ≠ ⊥)
     (hp : ⁅C, C⁆ = C) (hs : C.IsSubnormal) :
     C.map (QuotientGroup.mk' (CFSG.pCore 2 P)) ≠ ⊥ ∧
@@ -148,7 +103,7 @@ theorem quot_facts {P : Type*} [Group P] [Finite P] {C : Subgroup P} (hC : C ≠
   have hC' : ⁅(⊤ : Subgroup C), (⊤ : Subgroup C)⁆ = (⊤ : Subgroup C) := by
     apply Subgroup.map_injective C.subtype_injective
     rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hp]
-  have := eq_bot_of_perfect_of_isSolvable hC'
+  have := eq_bot_of_commutator_eq hC'
   rw [eq_bot_iff]
   intro x hx
   have : (⟨x, hx⟩ : C) ∈ (⊤ : Subgroup C) := trivial
@@ -230,7 +185,7 @@ theorem barM_facts {M H L I : Subgroup G} (hLM : L ≤ M) (hIle : I ≤ H ⊓ L)
         (⊤ : Subgroup (I.subgroupOf M)) := by
       apply Subgroup.map_injective (I.subgroupOf M).subtype_injective
       rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hsub]
-    have h0 := eq_bot_of_perfect_of_isSolvable htop
+    have h0 := eq_bot_of_commutator_eq htop
     rw [eq_bot_iff]
     intro x hx
     have hx' : (⟨⟨x, hIM hx⟩, hx⟩ : I.subgroupOf M) ∈ (⊤ : Subgroup (I.subgroupOf M)) := trivial
@@ -240,7 +195,7 @@ theorem barM_facts {M H L I : Subgroup G} (hLM : L ≤ M) (hIle : I ≤ H ⊓ L)
   · rw [barM, ← Subgroup.map_commutator, hsub]
   · have h1 : CFSG.Open.IsSubnormal (I.subgroupOf M) ((H ⊓ L).subgroupOf M) :=
       CFSG.Quasithin.A3.subnormal_comap M.subtype hIsn
-    exact CFSG.RankThree.PartTwo.Sec19.Item194Proof.isSubnormal_subgroupOf_of_open
+    exact ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top'
       (CFSG.Quasithin.A3.subnormal_map π h1)
   · rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIM).toEquiv]
     exact Subgroup.card_map_dvd _ _
@@ -249,7 +204,7 @@ theorem three_dvd_card_oUpperTwo {I : Subgroup G} (h : 3 ∣ Nat.card I) :
     3 ∣ Nat.card (CFSG.ComponentClassification.AS76b.oUpperTwo I) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 3 h
-  obtain ⟨a, ha⟩ := exists_two_pow_mem_oUpperTwo y.2
+  obtain ⟨a, ha⟩ := SUPair.exists_two_pow_mem y.2
   have hy' : orderOf (y : G) = 3 := by rw [Subgroup.orderOf_coe, hy]
   have hcop : Nat.Coprime (orderOf (y : G)) (2 ^ a) := by
     rw [hy']
@@ -306,7 +261,7 @@ theorem three_dvd_card_of_perfect_member (hS : Setting G) {M H : Subgroup G}
     exact hCp
   rw [← hC'card]
   have hsolv : Group.IsSolvable Pb → False := fun hs => by
-    have := CZeroThreePerfect.eq_bot_of_perfect_of_isSolvable hC'p
+    have := eq_bot_of_commutator_eq hC'p
     exact hC'ne this
   rcases hT.nineThree hK h93 hL with h1 | h2 | h3 | h4 | h5' | h6 | h7 | h8
   · exact absurd h1 (hT.nineThree_not_one hK h85 hNX hL).1
@@ -368,7 +323,7 @@ theorem three_dvd_card_of_perfect_member (hS : Setting G) {M H : Subgroup G}
         exact hcop.dvd_of_dvd_mul_right (by simpa using hC72)
       obtain ⟨k, -, hk8⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h8
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact hC'ne (CZeroThreePerfect.eq_bot_of_perfect_of_isPGroup (IsPGroup.of_card hk8) hC'p)
+      exact hC'ne (ne_bot_of_commutator_eq_self (IsPGroup.of_card hk8) hC'p)
   ·
     obtain ⟨-, n, -, hPn⟩ := h6
     replace hPn := CZeroThreePerfect.quotPCore_congr (congrArg (barM M) hNS) hPn

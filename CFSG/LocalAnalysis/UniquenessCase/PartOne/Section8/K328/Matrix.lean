@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Leaves
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,22 +24,6 @@ open CFSG.Open
   H ⊓ Subgroup.centralizer {z₀} ⊔ H ⊓ Subgroup.centralizer {t₀} ⊔
     H ⊓ Subgroup.centralizer {z₀ * t₀} ⊔ H ⊓ Subgroup.centralizer {z₀ * t₀ ^ 2} = H
 
-theorem exists_zpowers_of_card_three {M : Type} [Group M] [Finite M] {Z : Subgroup M}
-    (hZ : Nat.card Z = 3) : ∃ z ∈ Z, orderOf z = 3 ∧ Z = Subgroup.zpowers z := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Z) 3 (by rw [hZ])
-  refine ⟨z, z.2, by rw [Subgroup.orderOf_coe, hz], ?_⟩
-  symm
-  apply Subgroup.eq_of_le_of_card_ge
-  · rw [Subgroup.zpowers_le]; exact z.2
-  · rw [hZ, Nat.card_zpowers, Subgroup.orderOf_coe, hz]
-
-theorem commutator_self_of_perfect {M : Type} [Group M] {X : Subgroup M}
-    (h : commutator X = ⊤) : ⁅X, X⁆ = X := by
-  have := map_commutator_eq (f := X.subtype)
-  rw [h, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at this
-  exact this.symm
-
 theorem pos_G {G : Type} [Group G] [Finite G] {H : Subgroup G} {Z X : Subgroup H}
     (h : Pos H Z X) {z : H} (hz : Z = Subgroup.zpowers z) :
     X.map H.subtype ≤ H ∧ (z : G) ∈ X.map H.subtype ∧
@@ -54,7 +40,7 @@ theorem pos_G {G : Type} [Group G] [Finite G] {H : Subgroup G} {Z X : Subgroup H
     subst hy
     have := Subgroup.mem_centralizer_iff.mp (hXC hx) z hzZ
     simpa using congrArg Subtype.val this
-  · rw [← Subgroup.map_commutator, commutator_self_of_perfect hqs.1]
+  · rw [← Subgroup.map_commutator, commutator_self_eq_of_perfect hqs.1]
 
 theorem matrixReduction :
     ∀ (G : Type) [Group G] [Finite G] (H : Subgroup G) (K : Type) [Group K] [Finite K]
@@ -74,7 +60,7 @@ theorem matrixReduction :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have toZ0 : ∀ Z X : Subgroup H, Pos H Z X → ∃ k : H, rankThreeConj k Z = Z₀ := by
     intro Z X hp
-    obtain ⟨z, -, hzo, hZ⟩ := exists_zpowers_of_card_three hp.1
+    obtain ⟨z, -, hzo, hZ⟩ := r876red_generator hp.1
     obtain ⟨hXH, hzX, hXC, hperf⟩ := pos_G hp hZ
     obtain ⟨g, hgH, hg⟩ := hCL z z.2 (by rw [Subgroup.orderOf_coe, hzo]) _ hXH hzX hXC hperf
     refine ⟨(⟨g, hgH⟩ : H)⁻¹, ?_⟩
@@ -96,7 +82,7 @@ theorem matrixReduction :
     have hc := hsize _ hle (by rw [hYY]; exact hp)
     apply Subgroup.eq_of_le_of_card_ge
     · intro y hy; exact hle ⟨y, hy, rfl⟩
-    · rw [card_subgroupOf_of_le hX₀H, ← hc, Subgroup.card_map_of_injective H.subtype_injective]
+    · rw [PartTwo.s16c4v1_shp_card_subgroupOf hX₀H, ← hc, Subgroup.card_map_of_injective H.subtype_injective]
   refine ⟨?_, ?_, ?_⟩
   · intro Z₁ X₁ Z₂ X₂ h1 h2
     obtain ⟨k₁, hk₁⟩ := toZ0 _ _ h1

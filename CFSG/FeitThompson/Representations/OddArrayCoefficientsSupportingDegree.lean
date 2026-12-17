@@ -11,6 +11,8 @@ public import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 public import CFSG.FeitThompson.Representations.SmallIntegralNormOrthogonalArray
 public import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 public import CFSG.FeitThompson.Representations.CyclicTIIsometryMixedSetValues
+import CFSG.FeitThompson.Representations.ExceptionalCharInverseNorm
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionCauchySchwarzProjection
 
 public section
 
@@ -114,14 +116,6 @@ variable [H.Normal] (hodd : Odd (Nat.card G)) (hD : IsDadeData L A R)
   (hθ : IsOrthonormalFamily θ) (hθmem : ∀ p, θ p ∈ virtualChars G) (hθ0 : θ (0, 0) = 1)
   (hθν : ∀ (l : ι) (p : Fin m × Fin n), cfInner (coherentImage ξ ν l) (θ p) = 0)
   (hb : ∀ p, cfInner (dadeBeta A R H (ξ k₀)) (θ p) = (b p : ℂ))
-
-omit [Fintype ι] in
-include hD hν hτ in
-theorem coe_nu_eq_dadeMap (f : Submodule.span ℤ (Set.range ξ)) (F : dadeDomain L A)
-    (h : (f : ↥L → ℂ) = (F : ↥L → ℂ)) :
-    (ν f : G → ℂ) = ((dadeMap hD F : classFun G) : G → ℂ) := by
-  rw [← coherentHomSpan_coe (ν := ν)]
-  exact coherentHomSpan_eq_dadeMap hD hν hτ f F h
 
 omit [Fintype ι] [NeZero m] [NeZero n] [H.Normal] in
 include hS hθν in
@@ -241,13 +235,13 @@ theorem dade_signed_array_decomposition
         (star_mem_of_mem hS (Set.mem_range_self k₀))⟩ : G → ℂ))
       ((∑ p, ((b p : ℤ) : ℂ) • θ p) - dadeBeta A R H (ξ k₀)) = 1 := by
     rw [cfInner_sub_right, cfInner_sum_smul_right_eq_zero _ hρθ,
-      cfInner_nu_sub_nu_star_dadeBeta hodd hD hA hS (coe_nu_eq_dadeMap hD hν hτ)
+      cfInner_nu_sub_nu_star_dadeBeta hodd hD hA hS (coe_nu_eq_coe_dadeMap hD hν hτ)
         (Set.mem_range_self k₀) hζIrr hζ1]
     ring
   exact eq_or_eq_neg_of_cfInner_sub_eq_one
-    (nu_mem_signedIrr hodd hD hA hS hν.inner_eq (coe_nu_eq_dadeMap hD hν hτ)
+    (nu_mem_signedIrr hodd hD hA hS hν.inner_eq (coe_nu_eq_coe_dadeMap hD hν hτ)
       (Set.mem_range_self k₀) hζIrr)
-    (nu_star_mem_signedIrr hodd hD hA hS hν.inner_eq (coe_nu_eq_dadeMap hD hν hτ)
+    (nu_star_mem_signedIrr hodd hD hA hS hν.inner_eq (coe_nu_eq_coe_dadeMap hD hν hτ)
       (Set.mem_range_self k₀) hζIrr)
     hχsigned
     (isOrthogonal_iff.1

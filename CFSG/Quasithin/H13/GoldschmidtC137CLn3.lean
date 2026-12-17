@@ -42,7 +42,7 @@ theorem P_le_normalizer_line :
       simpa [MulAut.mul_apply] using h2
     · exact (convI_apply_val h.hVe ⟨p, hpN⟩ u).symm
   intro p hp
-  exact B6.mem_normalizer_of_forall_mem (fun x hx => key p hp x hx)
+  exact r5e_mem_normalizer_of_conj (fun x hx => key p hp x hx)
     (fun x hx => by simpa using key p⁻¹ (P.inv_mem hp) x hx)
 
 theorem V_inf_centralizer_L :

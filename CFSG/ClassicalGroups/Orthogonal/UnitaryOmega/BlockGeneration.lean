@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportCharts
 import CFSG.ClassicalInvolution.Phan.PhanDn.NormFormType
+import CFSG.Shared.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
 
 public section
 
@@ -16,42 +17,6 @@ open QuadraticMap
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] [Finite K] [CharP K 2] {f : ℕ}
   (E : QuadExt F K (unitaryInvolution K 2 f))
-
-omit [Finite K] [CharP K 2] in
-private theorem finrank_coordAnchor_refl (n : ℕ) :
-    Module.finrank F (coordAnchor (LinearEquiv.refl F ((F × F) × (Fin n → K)))) = 2 := by
-  have hdim : Module.finrank F (coordAnchor (LinearEquiv.refl F ((F × F) × (Fin n → K)))) =
-      Module.finrank F (F × F) := by
-    dsimp only [coordAnchor]
-    exact LinearMap.finrank_range_of_inj LinearMap.inl_injective
-  rw [hdim, Module.finrank_prod, Module.finrank_self]
-
-private theorem finrank_coordPlane_refl (E : QuadExt F K (unitaryInvolution K 2 f))
-    (n : ℕ) (i : Fin n) :
-    Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) = 2 := by
-  have hdim : Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) =
-      Module.finrank F K := by
-    let L : K →ₗ[F] (Fin n → K) := LinearMap.single F (fun _ => K) i
-    have hL : Function.Injective L := by
-      intro x y hxy
-      have h := congrFun hxy i
-      simpa [L] using h
-    have hinj : Function.Injective
-        ((LinearMap.inr F (F × F) (Fin n → K)).comp L) :=
-      LinearMap.inr_injective.comp hL
-    dsimp only [coordPlane]
-    exact LinearMap.finrank_range_of_inj hinj
-  rw [hdim, E.finrank_eq]
-
-private theorem supportedDerived_coordSupport_le (n : ℕ) (S : Finset (Fin n)) :
-    supportedDerived (normHypForm E n)
-        (coordSupport (LinearEquiv.refl F ((F × F) × (Fin n → K))) S) ≤ normOmega E n := by
-  have : FiniteDimensional F K := finiteDimensional_of_quadExt E
-  exact supportedDerived_le_orthDerived_of_regular
-    (coordSupport_nondegenerate (ψ := LinearEquiv.refl F ((F × F) × (Fin n → K)))
-      (hψ := normHypForm_apply_coord E n)
-      (hQ := normHypForm_polarBilin_nondegenerate E n)
-      (hQE := normQuad_polarBilin_nondegenerate E) S)
 
 theorem normBlock_eq_iSup_pairs (n : ℕ) (S : Finset (Fin n)) (hS : 2 ≤ S.card) :
     normBlock E n S =
@@ -138,19 +103,6 @@ private theorem normHypForm_coordPlane_single
     · intro hi
       exact absurd (Finset.mem_univ i) hi
   simp [hypPlane_apply, hsum]
-
-private theorem normHypForm_coordPlane_anisotropic
-    (E : QuadExt F K (unitaryInvolution K 2 f)) (n : ℕ) (i : Fin n) :
-    ∀ u ∈ coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i,
-      normHypForm E n u = 0 → u = 0 := by
-  intro u hu hQu
-  obtain ⟨x, rfl⟩ := mem_coordPlane.mp hu
-  change normHypForm E n (((0, 0), Pi.single i x) : (F × F) × (Fin n → K)) = 0 at hQu
-  have hQx : normQuad E x = 0 := by
-    rwa [normHypForm_coordPlane_single E n i x] at hQu
-  have hx : x = 0 := (normQuad_eq_zero_iff E).1 hQx
-  subst hx
-  simp
 
 theorem iSup_singleton_normBlock_eq_top
     (E : QuadExt F K (unitaryInvolution K 2 f)) {n : ℕ} (hn : 2 ≤ n) :

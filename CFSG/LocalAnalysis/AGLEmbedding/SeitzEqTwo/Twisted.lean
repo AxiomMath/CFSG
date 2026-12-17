@@ -60,7 +60,7 @@ theorem exists_fixed_plane_twistedE6 {ℓ d p : ℕ} (hℓ : ℓ.Prime) (hd : 1 
     σ₀.surjective hcomm
   obtain ⟨A₀, hA₀, hA₀c⟩ : ∃ A₀ : Subgroup (twistedE6RootGroup S σ₀),
       IsElemAbelian p A₀ ∧ Nat.card A₀ = p ^ 2 := by
-    rcases degCountTw_eq_two he with h3 | h4
+    rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' he with h3 | h4
     · exact (sylowTorus_twistedE6_three hℓ hd S hS2 σ₀ hσ₀ hp h3).exists_elemAbelian
     · exact (sylowTorus_twistedE6_four hℓ hd S hS2 σ₀ hσ₀ hp h4).exists_elemAbelian
   obtain ⟨ι, hι, hιcoe⟩ : ∃ ι : twistedE6RootGroup S σ₀ →* twistedE6RootGroup K σ,
@@ -74,7 +74,7 @@ theorem exists_fixed_plane_twistedE6 {ℓ d p : ℕ} (hℓ : ℓ.Prime) (hd : 1 
     rw [Subgroup.card_map_of_injective hι, hA₀c], ?_⟩
   rintro _ ⟨y, -, rfl⟩
   refine Subtype.ext ?_
-  rw [coe_fieldActor, hιcoe, units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+  rw [coe_fieldActor, hιcoe, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
     hει]
 
 theorem seitzExcOuterNarrowTwistedE6EqTwo_holds :

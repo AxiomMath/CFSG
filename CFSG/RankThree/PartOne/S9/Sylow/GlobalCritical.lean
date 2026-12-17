@@ -113,7 +113,7 @@ theorem critData_of_abstract (H : Subgroup G) {p q : ℕ} {A' R' Q' D' : Subgrou
         rw [← h1 x]
         exact Subgroup.mem_map_of_mem _ hx
     rw [heq]
-    exact characteristic_map_mulEquiv e hDc
+    exact characteristic_map_equiv e hDc
   ·
     rw [← Subgroup.map_commutator D' Q' H.subtype]
     refine (Subgroup.map_mono hDZ).trans ?_

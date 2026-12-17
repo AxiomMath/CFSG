@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UE8Gen
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UEig
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UComb
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UGram
-public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4C3
+public import Certificates.Certificate715752
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_adjacent_of_two_le_finrank
   have hb := abs_iform_le_one hαα hββ hβα hβnα
   rcases (by omega : iform α β = -1 ∨ iform α β = 1) with h | h
   · exact ⟨α, hα, β, hβ, h⟩
-  · exact ⟨α, hα, -β, hΨ.neg_mem β hβ, by rw [iform_neg_right_eq_neg, h]⟩
+  · exact ⟨α, hα, -β, hΨ.neg_mem β hβ, by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h]⟩
 
 end Glue13
 
@@ -153,13 +154,6 @@ private theorem tc_cyclotomic_aeval_zero {p : ℕ} [Fact p.Prime] (hp7 : 7 ≤ p
   rw [hmap, hphiZ]
   ext i j
   simp
-
-private theorem tc_cyclotomic_four : cyclotomic 4 ℤ = (X : ℤ[X]) ^ 2 + 1 := by
-  have h := cyclotomic_prime_pow_eq_geom_sum (R := ℤ) (p := 2) (n := 1) Nat.prime_two
-  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty] at h
-  rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num] at h
-  rw [h]
-  ring
 
 theorem tc_rho_sq_neg_one_E8
     {K : Type} [Field K] [Finite K] [CharP K 2] {p₀ f p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)

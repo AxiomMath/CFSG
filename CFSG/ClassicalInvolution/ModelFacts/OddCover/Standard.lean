@@ -6,21 +6,18 @@ public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Sp4Cover
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryThreeLift
 public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 
@@ -47,7 +44,7 @@ theorem lifting_lemma_sl3 (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) {X : Type
       ∀ x, (θ x : W ⧸ Z) = θbar x := by
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have : Group.IsPerfect X :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   exact lifting_of_noCover (NoCover.of_mulEquiv e.symm (noCover_odd_sl3 hK h5)) hZc hZ θbar

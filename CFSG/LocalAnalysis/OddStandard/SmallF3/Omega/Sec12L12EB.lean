@@ -34,7 +34,7 @@ theorem sec12E_odd_C (F : Sec12Frame t L S) {c : G} (hc : c ∈ centralizer (sec
   have hcomm' : ∀ x ∈ secB S L, ∀ y ∈ centralizer (L : Set G), x * y = y * x := by
     intro x hx y hy
     exact Subgroup.mem_centralizer_iff.mp hy x (F.bdata.1 hx)
-  obtain ⟨b, hb, c', hc', hxc⟩ := exists_mul_of_mem_sup_of_commute hcomm' hcSup
+  obtain ⟨b, hb, c', hc', hxc⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm' hcSup
   have hbc : Commute b c' := (commute_iff_eq b c').mpr (hcomm' b hb c' hc')
   have hpair : b ^ orderOf c * c' ^ orderOf c = 1 := by
     rw [← hbc.mul_pow (orderOf c), ← hxc, pow_orderOf_eq_one]
@@ -89,7 +89,7 @@ theorem sec12E_C_decomp (F : Sec12Frame t L S) {c : G}
   have hcomm' : ∀ x ∈ secB S L, ∀ y ∈ centralizer (L : Set G), x * y = y * x := by
     intro x hx y hy
     exact Subgroup.mem_centralizer_iff.mp hy x (F.bdata.1 hx)
-  obtain ⟨b, hb, c', hc', hxc⟩ := exists_mul_of_mem_sup_of_commute hcomm' hcSup
+  obtain ⟨b, hb, c', hc', hxc⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm' hcSup
   have hbL : b ∈ L := F.bdata.1 hb
   have hb_t : b * t = t * b := Subgroup.mem_centralizer_iff.mp F.htC b hbL
   have hbct : b ∈ centralizer ({t} : Set G) := by

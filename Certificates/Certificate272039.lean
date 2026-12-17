@@ -21,7 +21,7 @@ theorem certificate272039 : CFSG.Quasithin.Kleidman.ThreeLocal.J2Model.j2ModelCh
     intro P
     simp only [CFSG.KC.Child3.tabP, CFSG.ComponentClassification.J2Cover.arrTable]
     refine congrArg (Array.ofFn (n := 315)) (funext fun i => ?_)
-    rw [CFSG.KC.Child3.unpack_get' i.isLt]
+    rw [SporSch.unpack_getT i.isLt]
     rfl
   have hsz : CFSG.KS.Raw.szOK 315 9 = true := by rfl
   have hA := CFSG.KC.Misc.ArrEnum.pp_of_permB hsz KernelJ2Model.permA

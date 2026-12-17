@@ -185,3 +185,18 @@ theorem cross_cert : ∀ i j l : Fin 4,
 end MC
 
 end CFSG.ComponentClassification.HSFLit.Sec8
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.Sec8.MC
+open CFSG
+open Subgroup
+
+public theorem card_centralizer (x : MC) : Nat.card (centralizer ({x} : Set MC)) = ccount x := by
+  classical
+  rw [show Nat.card (centralizer ({x} : Set MC)) = Nat.card {g : MC // g * x = x * g} from
+    Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_centralizer_singleton_iff),
+    Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rfl
+
+end CFSG.ComponentClassification.HSFLit.Sec8.MC

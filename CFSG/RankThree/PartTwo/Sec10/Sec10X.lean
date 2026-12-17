@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Item1014Proof
 public import CFSG.RankThree.PartTwo.Sec10.Item1015Proof
 public import CFSG.RankThree.PartTwo.Sec10.Item104
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -44,7 +45,7 @@ theorem not_nonempty_mulEquiv_of_mem_thetaComponentsAt (h45 : Sec4.Item4_5) (h97
   obtain ⟨hΩ', ⟨e', he'RL, hW', hcl'⟩, -, -⟩ := rank3II_10_2 h45 h97 G A d X y R' h'
   have hD' := commutator_commutator_omega_eq h' hxX hxo hΩ' he'RL hW' hcl'
   have hRN : R ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) := fun r hr =>
-    mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [h.d_commute_of_mem_R h45 hdL hr, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers d)
   obtain ⟨Q, hQ⟩ := (h.isPGroup_R.comap_subtype

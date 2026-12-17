@@ -11,7 +11,7 @@ namespace CFSG.AGLEmbedding.ParabAutIrr
 
 open CFSG.AGLEmbedding CFSG.AGLEmbedding.LieOut CFSG.Open CFSG.QuasithinUnique
 open CFSG.RankThree.PartOne (centerQuotientAction commute_of_centerQuotientAction_eq_one
-  centerQuotientAction_mk center_eq_bot_of_simple conj_injective_of_center_eq_bot)
+  centerQuotientAction_mk)
 open scoped commutatorElement
 
 @[expose] def YLevelIrr : Prop :=
@@ -38,7 +38,7 @@ theorem conj_injective_of_isQuasisimple {L : Type} [Group L] [Finite L]
     have : Group.IsPerfect L := ⟨hL.1⟩
     have hnoncomm := Group.IsPerfect.not_isMulCommutative (L ⧸ Subgroup.center L)
     simpa only [isMulCommutative_iff, not_forall] using hnoncomm
-  exact conj_injective_of_center_eq_bot (center_eq_bot_of_simple hnab)
+  exact LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab)
 
 section Aux
 

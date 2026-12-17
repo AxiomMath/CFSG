@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.Frob4PComplement
 public import CFSG.LocalAnalysis.UniquenessCase.Frob4PSylow
 public import CFSG.LocalAnalysis.UniquenessCase.Frob4PBridge
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Fpf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem frob4Prime_holds (hK : FrobKFacts) (hS : Standing4 G) (hU : uniqueFourUn
   obtain ⟨P', x, rfl, rfl, hl⟩ := frob4P_frobLocal hS hU S hH h5 hab hcl
   have hG := frob4P_frobGlobal hS hU
   have hdc' : d ∉ centralizer ({x} : Set G) := by
-    rwa [← centralizer_zpowers_eq]
+    rwa [← centralizer_zpowers']
   have hdL' : d ∈ centralizer ((layerOf x : Subgroup G) : Set G) := hdL
   have hSyl := frob4P_isSylowOf_centralizer hG hl hM hdL' hdN hdc'
   have hd1 : d ≠ 1 := fun h => by
@@ -50,7 +51,7 @@ theorem frob4Prime_holds (hK : FrobKFacts) (hS : Standing4 G) (hU : uniqueFourUn
   obtain ⟨t, htT, ht1, htd⟩ := frob4P_exists_fixed_of_frobenius (p := p) (r := orderOf d)
     (Fact.out : p.Prime) hp2 hdp hTp hT1 hcard (fun y hy => hMT (hP₀M hy))
     (fun y hy hy1 t ht hty => hfpf y (Subgroup.mem_sup_right hy) hy1 t ht hty) rfl (hMT hdM) hdN
-    (by rwa [← centralizer_zpowers_eq] at hdc')
+    (by rwa [← centralizer_zpowers'] at hdc')
   have hmem : t ∈ pCoreOf 2 S.M ⊓ centralizer ({d} : Set G) :=
     mem_inf.2 ⟨htT, by rw [mem_centralizer_singleton_iff]; exact htd⟩
   rw [hbot, mem_bot] at hmem

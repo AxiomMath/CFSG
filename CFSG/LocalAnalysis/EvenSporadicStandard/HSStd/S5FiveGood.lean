@@ -6,6 +6,10 @@ public import CFSG.GroupTheory.SteinbergBSQuotientLifting
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCoreQuotient
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.RankThree.Native.DerivedGenerators
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -14,19 +18,6 @@ namespace CFSG.EvenSporadicStandard.HSStd
 open Subgroup
 
 variable {K : Type*} [Group K]
-
-theorem normal_zpowers_of_mem_center {r : K} (hr : r ∈ center K) : (zpowers r).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hn
-  have : g * r ^ k * g⁻¹ = r ^ k := by
-    rw [(Commute.zpow_right (show Commute g r from (mem_center_iff.1 hr g)) k).eq]
-    simp
-  rw [this]
-  exact zpow_mem_zpowers _ _
-
-theorem odd_card_oddCore' [Finite K] : Odd (Nat.card (CFSG.oddCore K)) := by
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem le_oddCore_of_normal' {N : Subgroup K} [N.Normal] (hodd : Odd (Nat.card N)) :
     N ≤ CFSG.oddCore K :=
@@ -56,7 +47,7 @@ theorem quotHom_surjective [Finite K] (hx2 : x * x = 1) (hx1 : x ≠ 1) :
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hNp : ¬ 2 ∣ Nat.card (CFSG.oddCore K) := fun h =>
-    (Nat.not_even_iff_odd.2 odd_card_oddCore') (even_iff_two_dvd.2 h)
+    (Nat.not_even_iff_odd.2 GH74.GLS.SP.Local.zstar_odd_card_oddCore) (even_iff_two_dvd.2 h)
   have hQp : IsPGroup 2 (zpowers x) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1]
@@ -121,7 +112,7 @@ theorem quotHom_ker_eq (hr : r ∈ center K) (hr5 : orderOf r = 5)
         exact hkerN c' hc'
       have hdvd := Subgroup.card_dvd_of_le hle
       rw [Subgroup.card_map_of_injective Subtype.val_injective] at hdvd
-      exact Odd.of_dvd_nat odd_card_oddCore' hdvd
+      exact Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore hdvd
     have hMn : (Nx.map e.toMonoidHom).Normal := Subgroup.Normal.map inferInstance _ e.surjective
     have hModd : Odd (Nat.card (Nx.map e.toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective e.injective]
@@ -149,7 +140,7 @@ theorem quotHom_ker_eq (hr : r ∈ center K) (hr5 : orderOf r = 5)
         rwa [hr5'] at this
       have h5' := congrArg Prod.fst h5
       have hsq := sq_eq_one_multiplicative_zmod_two (e (centralRElem hr x)).1
-      exact eq_one_of_pow_odd_of_sq_eq_one (n := 5) (by decide) (by simpa using h5') hsq
+      exact eq_one_of_pow_odd_sq (n := 5) (by decide) (by simpa using h5') hsq
     have hrb : (e (centralRElem hr x)).2.1 ≠ 1 := by
       intro hb
       have : e (centralRElem hr x) = 1 := Prod.ext hr1 (Prod.ext hb hr3)
@@ -189,22 +180,6 @@ theorem good_quot (hr : r ∈ center K) (hr5 : orderOf r = 5) (hx2 : x * x = 1) 
 end GoodQuot
 
 section ZStar
-
-theorem oddCore_quot_eq_bot [Finite K] : CFSG.oddCore (K ⧸ CFSG.oddCore K) = ⊥ :=
-  CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_quotient_eq_bot (G := K)
-
-theorem eq_one_of_sq_mem_oddCore [Finite K] {g : K} (hg : g ∈ CFSG.oddCore K) (h : g * g = 1) :
-    g = 1 := by
-  have h1 : orderOf g ∣ Nat.card (CFSG.oddCore K) :=
-    Subgroup.orderOf_dvd_natCard (CFSG.oddCore K) hg
-  have hodd : Odd (orderOf g) := Odd.of_dvd_nat odd_card_oddCore' h1
-  have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  have : orderOf g = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-    · exact h
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.1 this
 
 variable {X : Type*} [Group X]
 
@@ -320,7 +295,7 @@ theorem center_quot_eq_bot (ht2 : t * t = 1) (hv2 : v * v = 1) (ht1 : t ≠ 1) (
       rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz]
       exact hp.odd_of_ne_two hp2
     have hle := le_oddCore_of_normal' hodd
-    rw [oddCore_quot_eq_bot] at hle
+    rw [SeitzReduction.F4Pilot.oddCore_quotient_eq_bot] at hle
     exact hz1 (mem_bot.1 (hle (mem_zpowers _)))
 
 theorem fusionZStar_quot_eq_bot (ht2 : t * t = 1) (hv2 : v * v = 1) (ht1 : t ≠ 1) (hv1 : v ≠ 1)
@@ -330,7 +305,7 @@ theorem fusionZStar_quot_eq_bot (ht2 : t * t = 1) (hv2 : v * v = 1) (ht1 : t ≠
     (ev : ↥(centralizer ({(QuotientGroup.mk v : K ⧸ CFSG.oddCore K)} :
       Set (K ⧸ CFSG.oddCore K))) ≃* Multiplicative (ZMod 2) × Equiv.Perm (Fin 5)) :
     Open.fusionZStar (K ⧸ CFSG.oddCore K) = ⊥ := by
-  have hO : Open.fusionOddCore (K ⧸ CFSG.oddCore K) = ⊥ := oddCore_quot_eq_bot
+  have hO : Open.fusionOddCore (K ⧸ CFSG.oddCore K) = ⊥ := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   have h1 := fusionZStar_le_center hO
   rw [center_quot_eq_bot ht2 hv2 ht1 hv1 htv hne et ev] at h1
   exact le_bot_iff.1 h1

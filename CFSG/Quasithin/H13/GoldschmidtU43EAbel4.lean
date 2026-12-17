@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EAbel3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

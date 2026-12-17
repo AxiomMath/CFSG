@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T8E4NR
 public import CFSG.ClassicalInvolution.Q3.Q3T8E4Gen
 public import CFSG.ClassicalInvolution.Q3.Q3T8E4NRDef
+import TauCeti.Data.Fin.Rev
 
 public section
 
@@ -67,19 +68,6 @@ theorem ker_pow_three_eq_one {X : Type} [Group X] (ψ : StatedSp 2 𝔽₃ →* 
   calc z = z ^ 3 * (z * z)⁻¹ := by group
     _ = 1 := by rw [hz3, hz2]; group
 
-theorem fin2_rev_cases (k j : Fin 2) : j = k ∨ j = Fin.rev k := by
-  revert k j
-  decide
-
-theorem sq_eq_one_of_ne_zero_gf3 {a : 𝔽₃} (ha : a ≠ 0) : a * a = 1 := by
-  have : Fintype 𝔽₃ := Fintype.ofFinite _
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  have hc : Fintype.card 𝔽₃ = 3 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 3 1 (by norm_num)]
-    norm_num
-  rw [hc] at h
-  simpa [pow_two] using h
-
 theorem sp4_sq_one3 {Y : Type} [Group Y] (ψ : StatedSp 2 𝔽₃ →* Y) (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 𝔽₃)) (k : Fin 2) (σ : MulAut Y)
     (h0 : ∀ r ∈ (longBlock 𝔽₃ 2 k).range, σ (ψ r) = ψ r)
@@ -126,22 +114,22 @@ theorem sp4_sq_one3 {Y : Type} [Group Y] (ψ : StatedSp 2 𝔽₃ →* Y) (hψ :
   have hoff : ∀ c e, c ≠ e → Am c e = 0 := by
     intro c e hce
     rcases c with i | i
-    · rcases fin2_rev_cases k i with rfl | rfl
+    · rcases Fin.fin_two_eq_or_eq_rev k i with rfl | rfl
       · exact r1 e hce.symm
       · rcases e with j | j
-        · rcases fin2_rev_cases k j with rfl | rfl
+        · rcases Fin.fin_two_eq_or_eq_rev k j with rfl | rfl
           · exact c1 _ (fun h => hrk (Sum.inl.inj h))
           · exact r1' _ hce.symm
-        · rcases fin2_rev_cases k j with rfl | rfl
+        · rcases Fin.fin_two_eq_or_eq_rev k j with rfl | rfl
           · exact c2 _ (by simp)
           · exact r1' _ hce.symm
-    · rcases fin2_rev_cases k i with rfl | rfl
+    · rcases Fin.fin_two_eq_or_eq_rev k i with rfl | rfl
       · exact r2 e hce.symm
       · rcases e with j | j
-        · rcases fin2_rev_cases k j with rfl | rfl
+        · rcases Fin.fin_two_eq_or_eq_rev k j with rfl | rfl
           · exact c1 _ (by simp)
           · exact r2' _ hce.symm
-        · rcases fin2_rev_cases k j with rfl | rfl
+        · rcases Fin.fin_two_eq_or_eq_rev k j with rfl | rfl
           · exact c2 _ (fun h => hrk (Sum.inr.inj h))
           · exact r2' _ hce.symm
   have hdiag : Am = Matrix.diagonal (fun c => Am c c) := by
@@ -151,17 +139,17 @@ theorem sp4_sq_one3 {Y : Type} [Group Y] (ψ : StatedSp 2 𝔽₃ →* Y) (hψ :
       simp
     · rw [Matrix.diagonal_apply_ne _ hce]
       exact hoff c e hce
-  have haa : a * a = 1 := sq_eq_one_of_ne_zero_gf3 ha
-  have hbb : b * b = 1 := sq_eq_one_of_ne_zero_gf3 hb
+  have haa : a * a = 1 := E4G3.fin3_sq_eq_one ha
+  have hbb : b * b = 1 := E4G3.fin3_sq_eq_one hb
   have hentry : ∀ c, Am c c * Am c c = 1 := by
     intro c
     rcases c with i | i
-    · rcases fin2_rev_cases k i with rfl | rfl
+    · rcases Fin.fin_two_eq_or_eq_rev k i with rfl | rfl
       · rw [d1]
         exact haa
       · rw [d1']
         exact hbb
-    · rcases fin2_rev_cases k i with rfl | rfl
+    · rcases Fin.fin_two_eq_or_eq_rev k i with rfl | rfl
       · rw [d2]
         exact haa
       · rw [d2']
@@ -227,7 +215,7 @@ theorem e4_sp_inner3 {X : Type} [Group X]
   have hcommj : ∀ j : Fin 2, ∀ r ∈ (longBlock 𝔽₃ 2 j).range,
       (g⁻¹ * s * g) * r = r * (g⁻¹ * s * g) := by
     intro j
-    rcases fin2_rev_cases k₀ j with rfl | rfl
+    rcases Fin.fin_two_eq_or_eq_rev k₀ j with rfl | rfl
     · exact hcomm _ R hRg hs
     · exact hcomm _ R' hR'g hs'
   generalize hs₀ : g⁻¹ * s * g = s₀ at hcommj

@@ -29,7 +29,7 @@ variable {G : Type} [Group G]
     rintro a ⟨ha, hap⟩
     exact ⟨inv_mem ha, by rw [inv_pow, hap, inv_one]⟩
 
-private theorem mem_largeEvenPPrimeCore_of_mem_coreOf {p : ℕ} {J : Subgroup G} {x : ↥J}
+public theorem mem_largeEvenPPrimeCore_of_mem_coreOf {p : ℕ} {J : Subgroup G} {x : ↥J}
     (hx : (x : G) ∈ LargeEvenPPrimeCoreOf p J) : x ∈ LargeEvenPPrimeCore p ↥J := by
   obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
   rwa [show y = x from Subtype.ext hyx] at hy
@@ -148,7 +148,7 @@ theorem normalizer_inf_le_normalizer_of_pComponent {p : ℕ} [Fact p.Prime] {H X
   have hX' : LargeEvenPComponent p H X' := by
     have h := largeEvenPComponent_map_conj' hX g
     rwa [map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgH)] at h
-  have hne : X' ≠ X := fun h => hgX (mem_normalizer_iff_map_conj.mpr h)
+  have hne : X' ≠ X := fun h => hgX (sz32b_mem_normalizer_iff_map.mpr h)
   let A : Subgroup G := E ⊓ J
   let A' : Subgroup G := A.map (MulAut.conj g).toMonoidHom
   have hAE : A ≤ E := inf_le_left

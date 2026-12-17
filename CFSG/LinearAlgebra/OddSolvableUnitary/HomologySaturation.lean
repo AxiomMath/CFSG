@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LinearAlgebra.OddSolvableUnitary.HomologyMonomial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -84,11 +86,9 @@ theorem coe_glMatrix_eq_diagonal_of_apply {g : LinearMap.GeneralLinearGroup K V}
     ((glMatrix e g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = Matrix.diagonal d := by
   ext i j
   rw [coe_glMatrix, LinearMap.toMatrix_apply, hd, map_smul, e.repr_self, Matrix.diagonal_apply]
-  simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-  split_ifs with h1 h2 h2
-  · rw [h2]
-  · exact absurd h1.symm h2
-  · exact absurd h2.symm h1
+  simp only [_root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+  split_ifs with h1
+  · rw [h1]
   · rfl
 
 theorem apply_eq_smul_of_coe_glMatrix_eq_diagonal {g : LinearMap.GeneralLinearGroup K V}
@@ -181,7 +181,7 @@ theorem eigenspace_of_coe_glMatrix_eq_diagonal (e : Basis (Fin 3) K V)
       have h0 : ∀ k : Fin 3, k ≠ 2 → e.repr x k = 0 := by
         intro k hk
         have h := hrep x k
-        rw [hx, map_smul, Finsupp.smul_apply, smul_eq_mul] at h
+        rw [hx, map_smul, _root_.smul_apply, smul_eq_mul] at h
         have hk' : ![b, b, c] k = b := by fin_cases k <;> first | rfl | exact absurd rfl hk
         rw [hk'] at h
         have h' : (b - c) * e.repr x k = 0 := by linear_combination -h
@@ -234,24 +234,6 @@ theorem diagHom_mul_cycGL_mul_inv_mul_inv {d : Fin 3 → Kˣ} (hd : d 0 * d 1 * 
 section Groups
 
 variable {G : Type*} [Group G]
-
-theorem odd_card_sup_of_le_normalizer [Finite G] {H N : Subgroup G}
-    (hHN : H ≤ normalizer (N : Set G)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
-
-theorem eq_one_of_sq_eq_one_of_odd {c : G} (hc : Odd (orderOf c)) (h : c ^ 2 = 1) : c = 1 := by
-  have h2 : orderOf c ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h1 | h1
-  · exact orderOf_eq_one_iff.1 h1
-  · rw [h1] at hc
-    exact absurd hc (by decide)
 
 theorem smul_eq_self_of_odd {Ω : Type*} [MulAction G Ω] {g : G} (hg : Odd (orderOf g))
     {α β : Ω} (hαβ : α ≠ β) (hα : g • α = α ∨ g • α = β) (hβ : g • β = α ∨ g • β = β) :
@@ -368,7 +350,7 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
         rw [← hcomm.mul_pow, mul_inv_cancel_left]
       rw [hr'2, hr2, one_mul] at h1
       exact h1.symm
-    have := eq_one_of_sq_eq_one_of_odd (hoddZ _ hc) hcc
+    have := OddStandard.AltStdSec.eq_one_of_odd_of_sq (hoddZ _ hc) hcc
     calc r' = r * (r⁻¹ * r') := by group
       _ = r := by rw [this, mul_one]
   have htL : t ∈ ι.range := by rw [← hψrange, ← hψr]; exact ⟨r, rfl⟩
@@ -392,7 +374,7 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
     rw [hW]
     exact Odd.of_dvd_nat hAodd (Subgroup.card_map_dvd A ψ)
   have hWIodd : Odd (Nat.card (W ⊔ I : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer (hWD.trans hIn) hWodd hIodd
+    Goldschmidt.Sec82.odd_card_sup_of_le_normalizer (hWD.trans hIn) hWodd hIodd
   have hHle : H ≤ W ⊔ I := hH ▸ inf_le_left
   have hHL : H ≤ ι.range := hH ▸ inf_le_right
   have hHodd : Odd (Nat.card H) := Odd.of_dvd_nat hWIodd (Subgroup.card_dvd_of_le hHle)
@@ -406,7 +388,7 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
   have hmapHt : Ht.map ψ = H := by
     rw [Subgroup.map_comap_eq, hψrange, inf_of_le_right hHL]
   have hHtcard : Nat.card Ht = Nat.card H * Nat.card Z₀ := by
-    have h := card_map_mul_card_ker ψ (K := Ht) (by rw [hψker]; exact hZHt)
+    have h := card_map_mul_card_ker ψ (H := Ht) (by rw [hψker]; exact hZHt)
     rw [hmapHt, hψker] at h
     exact h.symm
   have hHtodd : Odd (Nat.card Ht) := hHtcard ▸ hHodd.mul hZ₀odd
@@ -449,10 +431,10 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
       refine sup_le (fun w hw => ?_) (fun i hi => ?_)
       · change (MulAut.conj t) w ∈ W ⊔ I
         rw [MulAut.conj_apply, htW w hw]
-        exact mem_sup_left hw
+        exact Subgroup.mem_sup_left hw
       · change (MulAut.conj t) i ∈ W ⊔ I
         rw [MulAut.conj_apply]
-        exact mem_sup_right (htI i hi)
+        exact Subgroup.mem_sup_right (htI i hi)
     have := hle hh1
     rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
   obtain ⟨a₀, ha₀A, h₀, hh₀, hne⟩ : ∃ a ∈ A, ∃ h ∈ Ht, ⁅a, h⁆ ≠ 1 := by
@@ -521,7 +503,7 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
       have : c * c * a = 1 * a := by rw [one_mul, mul_assoc]; exact e2
       rw [sq]
       exact mul_right_cancel this
-    have hc1 := eq_one_of_sq_eq_one_of_odd (hoddZ c hc) hc2
+    have hc1 := OddStandard.AltStdSec.eq_one_of_odd_of_sq (hoddZ c hc) hc2
     calc r * a = r * a * r⁻¹ * r := by group
       _ = c * a * r := by rw [e1]
       _ = a * r := by rw [hc1, one_mul]
@@ -613,7 +595,7 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
     exact (hmem𝓗 g).2 (h g hg)
   have hA3 : homologyTorus (normOne K (2 ^ f)) ≤ 𝓗 := by
     intro d hd
-    refine hmemX d (mem_sup_left (homologyTorus_le_torus3 _ hd)) fun g hg => ?_
+    refine hmemX d (Subgroup.mem_sup_left (homologyTorus_le_torus3 _ hd)) fun g hg => ?_
     have hgA : g ∈ A := (hAe g).2 (by rw [mem_homologySubgroup, hg]; exact hd)
     change ψ g ∈ H
     exact hWH' (hW ▸ ⟨g, hgA, rfl⟩)
@@ -696,7 +678,7 @@ theorem unitary_homology_subgroup_saturates_from_pair_fixed_set
     exact hq1.pow
   have hTr : ∀ σ ∈ torus3 (normOne K (2 ^ f)), ⁅σ, (s01GL : GL (Fin 3) K)⁆ ∈ 𝓗 := by
     intro σ hσ
-    obtain ⟨τ, hτ⟩ := hlift σ (mem_sup_left hσ)
+    obtain ⟨τ, hτ⟩ := hlift σ (Subgroup.mem_sup_left hσ)
     have hτHt : ∀ h ∈ Ht, τ * h * τ⁻¹ ∈ Ht ∧ τ⁻¹ * h * τ ∈ Ht := by
       intro h hh
       have hx := (hmem𝓗 h).2 hh

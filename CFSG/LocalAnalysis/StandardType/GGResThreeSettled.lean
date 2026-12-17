@@ -50,6 +50,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResLinTwoRank78K3
 public import CFSG.LocalAnalysis.StandardType.GGResLinTwoL3GammaGap
 public import CFSG.LocalAnalysis.StandardType.GGResJTwE6Lagrange
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineL2Cover
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -256,12 +257,12 @@ theorem GGResHyp.not_lineJDatum_A3_of_e6_K
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   have hExcK : GGKacExcPair labK 3 :=
-    ⟨Nat.prime_three, by norm_num, ltrcov_three_dvd labK.n, htagExc⟩
+    ⟨Nat.prime_three, by norm_num, ltqS1_three_dvd labK.n, htagExc⟩
   have hK0comp := hK0 3 labK hΛK hExcK
   have hInnK : GGInnerDiagOn Bs K :=
     largeEvenMarking_mono (fun _ _ _ _ _ _ hP => ⟨hP.2.1, hP.2.2⟩) hK
   obtain ⟨R, _, θ, I, F, hBsI, hK0P⟩ :=
-    exists_innerDiagDatum_of_labelAll ggLabelRigidInput_holds hInnK hΛK hHasK hK0comp hN
+    exists_datum_of_label ggLabelRigidInput_holds hInnK hΛK hHasK hK0comp hN
   have hperfK : commutator ↥K = ⊤ := hInnK.1
   have hφe : ∃ φ ∈ I, ∀ l : ↥K, φ (ggQuotHom θ l) = ggQuotHom θ (e l) := by
     refine ⟨ggLAut K θ ⟨x, hxN⟩, hBsI x hxBs, fun l => ?_⟩
@@ -277,7 +278,7 @@ theorem GGResHyp.not_lineJDatum_A3_of_e6_K
     ggResLineJLabelInput_A3 G 3 B Bs x L D J y K hH rfl hLine
   have hHasJ' : GGHasLabel labJ
       (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _
       (Subgroup.subgroupOfEquivOfLe hJK).symm (Subgroup.map_center_eq _)) hHasJ
   have hiso : GGLabelIso labJ o.lab :=
     ggLabelRigidInput_holds labJ o.lab
@@ -317,7 +318,7 @@ theorem GGResHyp.not_lineJDatum_A3_of_e6_K
       exact Option.some.inj h.symm
     cases hsome
     exact ggKacTable_E6_normalized_rank_ne_three hΛK.1
-      (ltrcov_three_dvd labK.n) hDtab ho hshapeRank
+      (ltqS1_three_dvd labK.n) hDtab ho hshapeRank
   · have hlabK : labK = ⟨.twE6, 0, labK.n⟩ := by
       obtain ⟨t, r, en⟩ := labK
       have h1 : t = .twE6 := by simpa using htag
@@ -332,7 +333,7 @@ theorem GGResHyp.not_lineJDatum_A3_of_e6_K
       exact Option.some.inj h.symm
     cases hsome
     exact ggKacTable_E6_normalized_rank_ne_three hΛK.1
-      (ltrcov_three_dvd labK.n) hDtab ho hshapeRank
+      (ltqS1_three_dvd labK.n) hDtab ho hshapeRank
 
 theorem GGResHyp.not_exactThree_of_splitE6_K
     {G : Type} [Group G] [Finite G]
@@ -381,7 +382,7 @@ theorem GGResHyp.not_exactThree_of_twE6_qplus_K
   have hcard : Nat.card (ggAutomizer K Bs) = 51840 := by
     calc Nat.card (ggAutomizer K Bs) = Nat.card (CoxeterMatrix.E₆).Group :=
       (Nat.card_congr eK.toEquiv).symm
-      _ = 51840 := l05nQW_ord_coxeterE6
+      _ = 51840 := OrthF3.ct_od2_card_coxeterE6
   have hD6 : GGResLeviDatumExact3 3 Bs K J L ggSelAny ggTypLE6 :=
     hD.typLE6_of_card hcard
   have hLine : GGResLineJDatum 3 Bs J .A3 := e6_exactThree_GGResLineJDatum_A3 hD6
@@ -795,7 +796,7 @@ theorem GGResHyp.not_exactThree_K_of_twE6_qplus_L_qGeFour
   obtain ⟨e, -⟩ := ggTwE6Bad_weylOfType hH
     (GGInnerDiagOnLabel.mono_label (fun _ h => ⟨h.1, rfl, h.2⟩) hL)
   have hAL : Nat.card (ggAutomizer L Bs) = 51840 :=
-    (Nat.card_congr e.toEquiv).symm.trans l05nQW_ord_coxeterE6
+    (Nat.card_congr e.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
   exact hH.not_exactThree_K_of_unitaryModel_of_automizerL_card_E6 hM hpq hd5 hdiag hAL
 
 theorem GGResHyp.relativeF4_K3_classification_of_L2
@@ -877,7 +878,7 @@ theorem GGResHyp.relativeF4_K3_classification_of_L2
     · omega
     · omega
   have hodd : Odd n :=
-    CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one hpq
+    odd_of_three_dvd_two_pow_add_one hpq
   have hn3 : 3 ≤ n := by
     rcases hodd with ⟨k, hk⟩
     omega
@@ -921,7 +922,7 @@ theorem GGResHyp.relativeF4_K3_actual_models_of_L2
   obtain ⟨_, δ, hδ, hδdiag⟩ :=
     hH.unitary_exactThree_J_model_three_of_K hLB hM hpq hdiag h3
   have hodd : Odd n :=
-    CFSG.RankThree.PartTwo.Census.odd_of_three_dvd_two_pow_add_one hpq
+    odd_of_three_dvd_two_pow_add_one hpq
   have hn3 : 3 ≤ n := by
     rcases hodd with ⟨k, hk⟩
     omega

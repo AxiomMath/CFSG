@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HyperplaneOrbit
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.FieldStab
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -74,7 +75,7 @@ theorem two_pow_le_card_of_psl2_aux (hW : ∀ w : W, w * w = 1) {K : Type} [Fiel
     rw [← map_mul, ← map_mul, mul_comm]
   have hUp : ∀ a ∈ φ.range, a ^ p = 1 := by
     rintro _ ⟨t, rfl⟩
-    rw [← map_pow, multiplicative_pow_char_eq_one, map_one]
+    rw [← map_pow, multiplicative_pow_char, map_one]
   have hU1 : φ.range ≠ ⊥ := by
     intro h
     have hm : φ (Multiplicative.ofAdd (1 : K)) ∈ φ.range := ⟨_, rfl⟩

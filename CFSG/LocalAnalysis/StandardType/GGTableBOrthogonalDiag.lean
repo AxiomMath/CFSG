@@ -219,9 +219,9 @@ theorem exists_orth_conj_weights [Finite K] [CharP K 2] [FiniteDimensional K V]
     apply LinearEquiv.toLinearMap_injective
     refine bas.ext fun y => ?_
     rcases y with i | i
-    · simp only [LinearEquiv.coe_coe]
+    · simp only [LinearEquiv.coe_toLinearMap]
       rw [hρbas, hρbas, hsi]
-    · simp only [LinearEquiv.coe_coe]
+    · simp only [LinearEquiv.coe_toLinearMap]
       rw [hρbas, hρbas, hpair, MonoidHom.inv_apply, MonoidHom.inv_apply, hsi]
   have hcardφ : Nat.card G ≤ p ^ N.card := by
     calc Nat.card G ≤ Nat.card (N → rootsOfUnity p K) := Nat.card_le_card_of_injective φ hφinj
@@ -396,7 +396,7 @@ theorem exists_orth_conj_diag [Finite K] [CharP K 2] {QF : QuadraticForm K (ι �
     {A : Subgroup (GL ι K)} (hAO : A ≤ LargeEvenOrthGroup ⇑QF) (hA : IsElemAbelian p A)
     (hcard : p ^ r ≤ Nat.card A) :
     ∃ g ∈ LargeEvenOrthGroup ⇑QF, ∃ χ : Fin r → A →* Kˣ,
-      (∀ x : A, g * (x : GL ι K) * g⁻¹ = TauCeti.diagGL (d fun k => χ k x)) ∧
+      (∀ x : A, g * (x : GL ι K) * g⁻¹ = Matrix.GeneralLinearGroup.diagonal (d fun k => χ k x)) ∧
       (∀ u : Fin r → Kˣ, (∀ k, u k ^ p = 1) → ∃ x : A, ∀ k, χ k x = u k) := by
   classical
   let _ : CommGroup A := { (inferInstance : Group ↥A) with mul_comm := hA.1.is_comm.comm }
@@ -415,8 +415,8 @@ theorem exists_orth_conj_diag [Finite K] [CharP K 2] {QF : QuadraticForm K (ι �
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
     apply LinearEquiv.toLinearMap_injective
     refine (Pi.basisFun K ι).ext fun i => ?_
-    rw [Pi.basisFun_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, toLinEquiv_apply,
-      TauCeti.diagGL_coe]
+    rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, toLinEquiv_apply,
+      Matrix.GeneralLinearGroup.coe_diagonal_apply]
     have hdiag : ∀ c : K, (Matrix.diagonal fun j => ((d (fun k => χ k x) j : Kˣ) : K)) *ᵥ
         Pi.single i (1 : K) = ((d (fun k => χ k x) i : Kˣ) : K) • Pi.single i 1 := by
       intro _
@@ -454,7 +454,7 @@ theorem exists_orth_conj_plus (hp2 : p ≠ 2) (hζo : orderOf ζ = p)
     (hA : IsElemAbelian p A) (hcard : p ^ m ≤ Nat.card A) :
     ∃ g ∈ LargeEvenOrthGroup (LargeEvenQPlus K m), ∃ χ : Fin m → A →* Kˣ,
       (∀ x : A, g * (x : GL (Fin m ⊕ Fin m) K) * g⁻¹ =
-        TauCeti.diagGL (pairedUnits fun k => χ k x)) ∧
+        Matrix.GeneralLinearGroup.diagonal (pairedUnits fun k => χ k x)) ∧
       (∀ u : Fin m → Kˣ, (∀ k, u k ^ p = 1) → ∃ x : A, ∀ k, χ k x = u k) := by
   rw [← coe_qPlusForm] at hAO ⊢
   exact exists_orth_conj_diag (nondegenerate_qPlusForm m) hp2 hζo finrank_le_of_singular_qPlus
@@ -466,9 +466,9 @@ theorem exists_orth_conj_plus (hp2 : p ≠ 2) (hζo : orderOf ζ = p)
 
 omit [Finite K] [CharP K 2] in
 theorem blockInl_diagGL (δ : Fin m ⊕ Fin m → Kˣ) :
-    blockInl (TauCeti.diagGL δ) = TauCeti.diagGL (Sum.elim δ 1) := by
+    blockInl (Matrix.GeneralLinearGroup.diagonal δ) = Matrix.GeneralLinearGroup.diagonal (Sum.elim δ 1) := by
   apply Units.ext
-  rw [coe_blockInl, TauCeti.diagGL_coe, TauCeti.diagGL_coe, ← Matrix.diagonal_one,
+  rw [coe_blockInl, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, ← Matrix.diagonal_one,
     Matrix.fromBlocks_diagonal]
   congr 1
   funext x
@@ -480,7 +480,7 @@ theorem exists_orth_conj_minus (hp2 : p ≠ 2) (hζo : orderOf ζ = p) {b c : K}
     (hcard : p ^ m ≤ Nat.card A) :
     ∃ g ∈ LargeEvenOrthGroup (LargeEvenQMinus m b c), ∃ χ : Fin m → A →* Kˣ,
       (∀ x : A, g * (x : GL (LargeEvenMinusIdx m) K) * g⁻¹ =
-        blockInl (TauCeti.diagGL (pairedUnits fun k => χ k x))) ∧
+        blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits fun k => χ k x))) ∧
       (∀ u : Fin m → Kˣ, (∀ k, u k ^ p = 1) → ∃ x : A, ∀ k, χ k x = u k) := by
   rw [← coe_qMinusForm] at hAO ⊢
   obtain ⟨g, hg, χ, hχ, hs⟩ := exists_orth_conj_diag (nondegenerate_qMinusForm m hirr) hp2 hζo
@@ -501,3 +501,211 @@ end Families
 end TableBOrth
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public lemma bmsdm_plus_hext (f ρ : ℕ) (hρ : 3 ≤ ρ) :
+    ∀ a₁ a₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
+      a₁ ≠ 0 → a₂ ≠ 0 → LinearIndependent (GaloisField 2 f) ![a₁, a₂] →
+      (Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 →
+      (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 →
+      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 →
+      ∃ b₁ b₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
+        ((Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 ∧
+          (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 ∧
+          (Spin.quadPlus ρ (GaloisField 2 f)) b₁ = 0 ∧
+          (Spin.quadPlus ρ (GaloisField 2 f)) b₂ = 0) ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₁ = 1 ∧
+        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₂ = 1 ∧
+        (QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 ∧
+          QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ = 0 ∧
+          QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₂ = 0 ∧
+          QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₁ = 0) := by
+  intro a₁ a₂ ha₁ ha₂ hlin hQ₁ hQ₂ hpol
+  let Q := Spin.quadPlus ρ (GaloisField 2 f)
+  let Fr : Spin.HypFrame Q ρ := Spin.plusFrame ρ (GaloisField 2 f) hρ
+  let i0 : Fin ρ := ⟨0, by omega⟩
+  let i1 : Fin ρ := ⟨1, by omega⟩
+  have hij : i0 ≠ i1 := by
+    intro h
+    have h01 : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
+    omega
+  have hLI : LinearIndependent (GaloisField 2 f) ![Fr.vec i0 false, Fr.vec i1 false] := by
+    rw [LinearIndependent.pair_iff]
+    intro c d hcd
+    have hc : c = 0 := by
+      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i0 true)) hcd
+      simp only [map_add, map_smul, smul_eq_mul,
+        map_zero] at h
+      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
+      rw [Fr.polar_vec_of_ne hij true false, QuadraticMap.polar_comm] at h
+      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 true) = 1 from
+        Fr.polar_vec_not i0 false] at h
+      simpa using h
+    have hd : d = 0 := by
+      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i1 true)) hcd
+      simp only [map_add, map_smul, smul_eq_mul,
+        map_zero] at h
+      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
+      rw [Fr.polar_vec_of_ne hij.symm true false, QuadraticMap.polar_comm] at h
+      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 true) = 1 from
+        Fr.polar_vec_not i1 false] at h
+      simpa using h
+    exact ⟨hc, hd⟩
+  obtain ⟨g, hgO, hg⟩ := CFSG.StandardType.TableBOrth.exists_orth_apply_eq
+    (K := GaloisField 2 f) (Spin.nondegenerate_polarBilin_quadPlus ρ (GaloisField 2 f))
+    ![a₁, a₂] ![Fr.vec i0 false, Fr.vec i1 false] hlin hLI
+    (by
+      intro i
+      fin_cases i <;>
+        simp [Matrix.cons_val_zero, Matrix.cons_val_one, hQ₁, hQ₂])
+    (by
+      intro i j
+      fin_cases i <;> fin_cases j
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 false) =
+          QuadraticMap.polar (⇑Q) a₁ a₁
+        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₁, smul_zero]; simp
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i1 false) =
+          QuadraticMap.polar (⇑Q) a₁ a₂
+        rw [Fr.polar_vec_of_ne hij false false, hpol]
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i0 false) =
+          QuadraticMap.polar (⇑Q) a₂ a₁
+        rw [Fr.polar_vec_of_ne hij.symm false false, QuadraticMap.polar_comm, hpol]
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 false) =
+          QuadraticMap.polar (⇑Q) a₂ a₂
+        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₂, smul_zero]; simp)
+  have hg0 : g a₁ = Fr.vec i0 false := by simpa using hg 0
+  have hg1 : g a₂ = Fr.vec i1 false := by simpa using hg 1
+  refine ⟨g.symm (Fr.vec i0 true), g.symm (Fr.vec i1 true), ⟨hQ₁, hQ₂, ?_, ?_⟩, ?_, ?_,
+    ⟨hpol, ?_, ?_, ?_⟩⟩
+  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i0 true)),
+      LinearEquiv.apply_symm_apply]
+    exact Fr.map_vec i0 true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i1 true)),
+      LinearEquiv.apply_symm_apply]
+    exact Fr.map_vec i1 true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i0 true)),
+      hg0, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_not i0 false
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i1 true)),
+      hg1, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_not i1 false
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO (g.symm (Fr.vec i0 true))
+        (g.symm (Fr.vec i1 true)), LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_of_ne hij true true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i1 true)),
+      hg0, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_of_ne hij false true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i0 true)),
+      hg1, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_of_ne hij.symm false true
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.StandardType
+
+public lemma bmsdm_minus_hext (f ρ : ℕ) (hρ : 3 ≤ ρ) (β γ : GaloisField 2 f)
+    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
+    ∀ a₁ a₂ : (Fin (ρ - 1) ⊕ Fin (ρ - 1) ⊕ Fin 2 → GaloisField 2 f),
+      a₁ ≠ 0 → a₂ ≠ 0 → LinearIndependent (GaloisField 2 f) ![a₁, a₂] →
+      (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ = 0 →
+      (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ = 0 →
+      QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ a₂ = 0 →
+      ∃ b₁ b₂ : (Fin (ρ - 1) ⊕ Fin (ρ - 1) ⊕ Fin 2 → GaloisField 2 f),
+        ((Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ = 0 ∧
+          (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ = 0 ∧
+          (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ = 0 ∧
+          (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₂ = 0) ∧
+        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₁ = 1 ∧
+        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₂ = 1 ∧
+        (QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ a₂ = 0 ∧
+          QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ b₂ = 0 ∧
+          QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₂ = 0 ∧
+          QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₁ = 0) := by
+  intro a₁ a₂ ha₁ ha₂ hlin hQ₁ hQ₂ hpol
+  let Q := Spin.quadMinus ρ (GaloisField 2 f) β γ
+  let Fr : Spin.HypFrame Q (ρ - 1) := (Spin.Twisted.minusFrame ρ β γ).toHypFrame
+  let i0 : Fin (ρ - 1) := ⟨0, by omega⟩
+  let i1 : Fin (ρ - 1) := ⟨1, by omega⟩
+  have hij : i0 ≠ i1 := by
+    intro h
+    have h01 : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
+    omega
+  have hLI : LinearIndependent (GaloisField 2 f) ![Fr.vec i0 false, Fr.vec i1 false] := by
+    rw [LinearIndependent.pair_iff]
+    intro c d hcd
+    have hc : c = 0 := by
+      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i0 true)) hcd
+      simp only [map_add, map_smul, smul_eq_mul,
+        map_zero] at h
+      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
+      rw [Fr.polar_vec_of_ne hij true false, QuadraticMap.polar_comm] at h
+      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 true) = 1 from
+        Fr.polar_vec_not i0 false] at h
+      simpa using h
+    have hd : d = 0 := by
+      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i1 true)) hcd
+      simp only [map_add, map_smul, smul_eq_mul,
+        map_zero] at h
+      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
+      rw [Fr.polar_vec_of_ne hij.symm true false, QuadraticMap.polar_comm] at h
+      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 true) = 1 from
+        Fr.polar_vec_not i1 false] at h
+      simpa using h
+    exact ⟨hc, hd⟩
+  obtain ⟨g, hgO, hg⟩ := CFSG.StandardType.TableBOrth.exists_orth_apply_eq
+    (K := GaloisField 2 f)
+    (Spin.nondegenerate_polarBilin_quadMinus_of_finite ρ (GaloisField 2 f) hirr)
+    ![a₁, a₂] ![Fr.vec i0 false, Fr.vec i1 false] hlin hLI
+    (by
+      intro i
+      fin_cases i <;>
+        simp [Matrix.cons_val_zero, Matrix.cons_val_one, hQ₁, hQ₂])
+    (by
+      intro i j
+      fin_cases i <;> fin_cases j
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 false) =
+          QuadraticMap.polar (⇑Q) a₁ a₁
+        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₁, smul_zero]; simp
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i1 false) =
+          QuadraticMap.polar (⇑Q) a₁ a₂
+        rw [Fr.polar_vec_of_ne hij false false, hpol]
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i0 false) =
+          QuadraticMap.polar (⇑Q) a₂ a₁
+        rw [Fr.polar_vec_of_ne hij.symm false false, QuadraticMap.polar_comm, hpol]
+      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 false) =
+          QuadraticMap.polar (⇑Q) a₂ a₂
+        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₂, smul_zero]; simp)
+  have hg0 : g a₁ = Fr.vec i0 false := by simpa using hg 0
+  have hg1 : g a₂ = Fr.vec i1 false := by simpa using hg 1
+  refine ⟨g.symm (Fr.vec i0 true), g.symm (Fr.vec i1 true), ⟨hQ₁, hQ₂, ?_, ?_⟩, ?_, ?_,
+    ⟨hpol, ?_, ?_, ?_⟩⟩
+  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i0 true)),
+      LinearEquiv.apply_symm_apply]
+    exact Fr.map_vec i0 true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i1 true)),
+      LinearEquiv.apply_symm_apply]
+    exact Fr.map_vec i1 true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i0 true)),
+      hg0, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_not i0 false
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i1 true)),
+      hg1, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_not i1 false
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO (g.symm (Fr.vec i0 true))
+        (g.symm (Fr.vec i1 true)), LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_of_ne hij true true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i1 true)),
+      hg0, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_of_ne hij false true
+  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i0 true)),
+      hg1, LinearEquiv.apply_symm_apply]
+    exact Fr.polar_vec_of_ne hij.symm false true
+
+end CFSG.StandardType.ClassicalPosition

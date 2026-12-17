@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.L
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.LayerFacts
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd.Shape
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxMain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -111,7 +113,7 @@ theorem layer_le_closure_fixed_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulA
   have hE'card : Nat.card E' = 27 := by
     rw [hE', Subgroup.card_map_of_injective (MulAut.congr φ).injective, hcard]
   have hx'E : MulAut.conj (h * x * h⁻¹) ∈ E' :=
-    ⟨MulAut.conj x, hx, CFSG.RankThree.PartTwo.Sec4.E27.congr_conj_conj h x⟩
+    ⟨MulAut.conj x, hx, congr_conj_conj h x⟩
   have hx'1 : h * x * h⁻¹ ≠ 1 := fun h1 =>
     hx1 ((MulAut.conj h).injective (by rw [MulAut.conj_apply, h1, map_one]))
   have key := layer_le_closure_fixed_A0_odd P hE'ab hE'card hx'E hx'1 hxh
@@ -122,7 +124,7 @@ theorem layer_le_closure_fixed_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulA
     constructor
     · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
       have : (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr φ) y) = y := by
-        rw [hφ, congr_apply_eq, congr_apply_eq]
+        rw [hφ, mulAut_congr_eq, mulAut_congr_eq]
         simp [map_inv]
         group
       show (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr φ) y) ∈ E
@@ -131,11 +133,11 @@ theorem layer_le_closure_fixed_odd (P : D4ParOdd ℓ f X σ) {E : Subgroup (MulA
     · intro hz
       refine ⟨(MulAut.congr φ) z, ⟨z, hz, rfl⟩, ?_⟩
       show (MulAut.congr (MulAut.conj h⁻¹)) ((MulAut.congr φ) z) = z
-      rw [hφ, congr_apply_eq, congr_apply_eq]
+      rw [hφ, mulAut_congr_eq, mulAut_congr_eq]
       simp [map_inv]
       group
   have hc : (MulAut.congr (MulAut.conj h⁻¹)) (MulAut.conj (h * x * h⁻¹)) = MulAut.conj x := by
-    rw [CFSG.RankThree.PartTwo.Sec4.E27.congr_conj_conj]
+    rw [congr_conj_conj]
     congr 1
     group
   rw [ha, hb, hc] at hback

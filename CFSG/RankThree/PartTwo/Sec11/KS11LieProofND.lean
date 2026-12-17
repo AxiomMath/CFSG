@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofField
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofMono
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofCube
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,30 +26,11 @@ section Elementary
 
 variable {M : Type*} [Group M]
 
-theorem mulAut_congr_conj {X X' : Type*} [Group X] [Group X'] (φ : X ≃* X') (x : X) :
-    MulAut.congr φ (MulAut.conj x) = MulAut.conj (φ x) := by
-  ext m
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem conj_pow_eq_pow_pow {g δ : M} {j : ℕ} (h : g * δ * g⁻¹ = δ ^ j) (i : ℕ) :
-    g ^ i * δ * (g ^ i)⁻¹ = δ ^ (j ^ i) := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    have h1 : ∀ n : ℕ, g * δ ^ n * g⁻¹ = (δ ^ j) ^ n := by
-      intro n
-      rw [← h, conj_pow]
-    calc g ^ (i + 1) * δ * (g ^ (i + 1))⁻¹ = g * (g ^ i * δ * (g ^ i)⁻¹) * g⁻¹ := by
-          rw [pow_succ']
-          group
-      _ = g * δ ^ (j ^ i) * g⁻¹ := by rw [ih]
-      _ = δ ^ (j ^ (i + 1)) := by rw [h1, ← pow_mul, pow_succ, mul_comm]
-
 theorem pow_three_pow_mod_three (x a : ℕ) : x ^ (3 ^ a) % 3 = x % 3 := by
   induction a with
   | zero => simp
   | succ a ih =>
-    rw [pow_succ, pow_mul, Sec4.pow_three_mod_three, ih]
+    rw [pow_succ, pow_mul, CFSG.pow_three_mod_three, ih]
 
 theorem exists_conj_eq_pow {g δ : M} (hg3 : ∃ k : ℕ, g ^ 3 ^ k = 1)
     (hδ3 : ∃ k : ℕ, δ ^ 3 ^ k = 1) (hδ9 : δ ^ 3 ≠ 1)
@@ -56,7 +42,7 @@ theorem exists_conj_eq_pow {g δ : M} (hg3 : ∃ k : ℕ, g ^ 3 ^ k = 1)
   rw [← hfin.mem_powers_iff_mem_zpowers] at hgδ
   obtain ⟨j, hj⟩ := hgδ
   refine ⟨j, ?_, hj.symm⟩
-  have h1 := conj_pow_eq_pow_pow hj.symm (3 ^ a)
+  have h1 := conj_pow_eq hj.symm (3 ^ a)
   rw [ha, one_mul, inv_one, mul_one] at h1
   have h2 : δ ^ (j ^ 3 ^ a) = δ ^ 1 := by rw [← h1, pow_one]
   rw [pow_eq_pow_iff_modEq] at h2
@@ -98,7 +84,7 @@ theorem commutator_mem_of_normalizes {Y K : Subgroup G} {c g δ : G}
     apply (MulAut.congr φ).injective
     simpa only [MonoidHom.comp_apply, map_mul] using h
   have hτg' : τg = MulAut.conj ((⟨g, hgY⟩ : Y) : Y ⧸ aschbacherSolvableCore 3 Y) :=
-    thetaQuotMulAut_of_mem hgY hgN
+    KFacts.thetaQuotMulAut_compAction_eq_conj hgY hgN
   rcases core_cases hcN hc3 hK hKf hq hq2 φ with hc1 | ⟨f₀, hf, σ, hσ, g₀, hg₀, hα⟩ |
       ⟨h, hh, e, -, -, hαc, hKblock⟩
   ·
@@ -178,7 +164,7 @@ theorem commutator_mem_of_normalizes {Y K : Subgroup G} {c g δ : G}
       rw [← map_pow, hd, conj_pow_gl, ← map_pow, hB3, map_one, mul_one, mul_inv_cancel, map_one]
     rw [← map_pow, MulEquiv.map_eq_one_iff, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
       at h1
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := k) (by
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := k) (by
       rw [← pow_mul, mul_comm, pow_mul]
       have : δ' ^ 3 ^ k = 1 := Subtype.ext (by simpa using hk)
       rw [this, one_pow])
@@ -195,7 +181,7 @@ theorem commutator_mem_of_normalizes {Y K : Subgroup G} {c g δ : G}
   have hαc' : ∀ m, (MulAut.congr φ τc m : ProjGenLinGroup (Fin 3) Kf) =
       ProjGenLinGroup.mk (h * diagE e * h⁻¹) * m *
         (ProjGenLinGroup.mk (h * diagE e * h⁻¹))⁻¹ := hαc
-  rw [hτg', mulAut_congr_conj]
+  rw [hτg', congr_conj_eq]
   ext m
   simp only [MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv, hαc', hgs]
   have hmk : ProjGenLinGroup.mk s * ProjGenLinGroup.mk (h * diagE e * h⁻¹) =
@@ -250,7 +236,7 @@ theorem isLThreePi_of_sec11YA {A Y : Subgroup G} {a : G} (hY : Y ∈ thetaCompon
         have h2 : p ^ f = 2 := by
           have : 2 ≤ p ^ f := hp.out.two_le.trans (Nat.le_self_pow (by omega) p)
           omega
-        obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact hsolv _ Sec13.isSolvable_projSU_two e
   · obtain ⟨π, p, f, K, _, hK, hmod, ⟨e⟩⟩ := hPGL
     have hq2 : 2 < p ^ f := by
@@ -266,7 +252,7 @@ theorem isLThreePi_of_sec11YA {A Y : Subgroup G} {a : G} (hY : Y ∈ thetaCompon
     obtain ⟨φ⟩ := hbar _ e
     have hSP : projImage (Sec4.slPi π 3 (p ^ f) K) ≤ projImage (Sec4.glPi π 3 (p ^ f) K) :=
       Subgroup.map_mono (Sec4.slPi_le_glPi fun hπ => by subst hπ; exact hK.unitary)
-    exact Sec13.isLThreePi_of_mulEquiv
+    exact Sec14.isLThreePi_of_mulEquiv148
       (φ.trans ((MulEquiv.subgroupCongr (Sec13.commutator_projImage_glPi hK hq2)).trans
         (Subgroup.subgroupOfEquivOfLe hSP)))
       (Sec13.isLThreePi_projImage_slPi hK hmod)

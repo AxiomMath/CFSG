@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.SporSch.Tits.Central2263
 
 public section
 
@@ -57,7 +58,6 @@ theorem canR : allN 8 (fun j => canonK 1755 11 (mask 11) (1755 * 11) (TitsR.S j)
   quickRfl
 theorem cR {j : Nat} (hj : j < 8) : C (TitsR.S j) := allN_spec canR j hj
 theorem canId : C (pidn 1755 11) := by quickRfl
-theorem idOK : idK 1755 11 (mask 11) = true := by quickRfl
 
 theorem s_get {j : Nat} (hj : j < 9) : titsSArrs[j]! = unpack 1755 11 (TitsS.S j) :=
   bindsS.2.2.2.2.1 j hj
@@ -173,7 +173,7 @@ theorem kDist : allN 4 (fun i => allN 2 (fun j => allN 4 (fun i' => allN 2 (fun 
 
 theorem pw_eq {x : Nat} (hx : C x) : ∀ i, Nat.iterate (compA 1755 (unpack 1755 11 x)) i (idA 1755) =
     unpack 1755 11 (pw x i) ∧ C (pw x i)
-  | 0 => ⟨(idK_sound idOK).symm, canId⟩
+  | 0 => ⟨(idK_sound TitsCentral.idOK).symm, canId⟩
   | i + 1 => by
     obtain ⟨h1, h2⟩ := pw_eq hx i
     refine ⟨?_, cc hx h2⟩
@@ -272,3 +272,37 @@ theorem facts : (titsSWords.length = 3 ∧ titsRWords.length = 3 ∧ titsProvena
 end CertificateChecks.KernelSporSch.TitsAbel
 
 end
+
+namespace CertificateChecks.KernelSporSch.TitsSyl
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSporSch
+open CertificateChecks.KernelSporSch.TitsAbel
+set_option maxRecDepth 400000
+
+public theorem wordK_eq {wd : List Int} (hl : lettersK 13 wd = true) :
+    wordEqK 1755 11 (mask 11) (pidn 1755 11) TitsD.S TitsD.SI 13 wd (wK wd) = true := by
+  have e : Nat.beq (wordK 1755 11 (mask 11) (pidn 1755 11) TitsD.S TitsD.SI wd) (wK wd) = true :=
+    Nat.beq_refl _
+  unfold wordEqK
+  rw [hl, e]; rfl
+
+end CertificateChecks.KernelSporSch.TitsSyl
+
+namespace CertificateChecks.Batch27580
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.Prim
+open CFSG.KS.SporSch
+open CertificateChecks.KernelSpor
+set_option maxRecDepth 400000
+
+public theorem canTRS : allN 5 (fun i => allN (rcnt (TitsS.LR i)) (fun a =>
+    canonK 1755 11 (mask 11) (1755 * 11) (trAt 1755 (1755 * 11) TitsS.LR TitsS.TR i a))) = true := by
+  quickRfl
+
+end CertificateChecks.Batch27580

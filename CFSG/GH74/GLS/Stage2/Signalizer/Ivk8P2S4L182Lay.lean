@@ -19,7 +19,6 @@ public import CFSG.Combinatorics.AperiodicFiveOfSix
 public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Closed
 public import CFSG.GH74.GLS.Stage2.Local.P34Bar
 public import CFSG.GH74.GLS.Stage2.Local.Statements
@@ -34,13 +33,24 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Critical
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.GH74.GLS.Stage2.Signalizer.Odd87SubSec31Two
 
 public section
 
@@ -54,17 +64,6 @@ open scoped commutatorElement
 section Comps
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem comps_le_two (hL : Lemma31Narrow) {z : G} {k : Kind} {S : Subgroup G}
-    (hctx : Stage2Ctx G z k S) {H : Subgroup G} (hH : H ≠ ⊤) (hz : z ∈ H)
-    {K₁ K₂ K₃ : Subgroup ↥H} (h₁ : IsComponent K₁) (h₂ : IsComponent K₂) (h₃ : IsComponent K₃) :
-    K₁ = K₂ ∨ K₁ = K₃ ∨ K₂ = K₃ := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨h12, h13, h23⟩ := hcon
-  have hB : SecOfG G z ↥H (⟨z, hz⟩ : ↥H) :=
-    ⟨H, ⊥, inferInstance, hz, hH, by simp, QuotientGroup.quotientBot, rfl⟩
-  exact sec31_two hL hctx hB h₁ h₂ h₃ h12 h13 h23
 
 theorem card_components_le_four {Y : Type} [Group Y] [Finite Y]
     (hc : ∀ K₁ K₂ K₃ : Subgroup Y, IsComponent K₁ → IsComponent K₂ → IsComponent K₃ →

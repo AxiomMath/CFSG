@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.OrthB3Model
 public import CFSG.LieType.SeitzGeneration.OrthRelRoot
 public import CFSG.LieType.SeitzGeneration.OrthNonsplitCore
 public import CFSG.LieType.SeitzGeneration.OrthHyperExSplit
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -255,13 +256,6 @@ structure B3Cube {K : Type} [Field K] (X : B3Data K) where
 theorem ringChar_prime {K : Type} [Field K] [Finite K] : (ringChar K).Prime :=
   CharP.prime_ringChar K
 
-theorem ringChar_ne_two {K : Type} [Field K] (h2 : (2 : K) ≠ 0) : ringChar K ≠ 2 := by
-  intro h
-  apply h2
-  have := ringChar.Nat.cast_ringChar (R := K)
-  rw [h] at this
-  exact_mod_cast this
-
 namespace B3Data
 
 variable {K : Type} [Field K]
@@ -369,7 +363,7 @@ variable [Finite K]
 theorem sand_left_mem (hR : B3Reg K) {t : Matrix.SpecialLinearGroup (Fin 2) K}
     (ht : t ^ ringChar K = 1) : (mB K).sand (t, 1) ∈ C.hcl := by
   refine C.mem_hcl C.mem_R C.mem_G (fun i j h => X.indep_R_g₂ (by rwa [C.coe_R, C.coe_G] at h))
-    (sand_mem_elementaryGroup hR ringChar_prime (ringChar_ne_two X.two) ht (one_pow _)) ?_ ?_
+    (sand_mem_elementaryGroup hR ringChar_prime (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two X.two) ht (one_pow _)) ?_ ?_
   · rw [C.coe_R]
     change (mB K).sand (t, 1) * (mB K).sand (1, X.x) = (mB K).sand (1, X.x) * (mB K).sand (t, 1)
     rw [← map_mul, ← map_mul]
@@ -381,7 +375,7 @@ theorem sand_left_mem (hR : B3Reg K) {t : Matrix.SpecialLinearGroup (Fin 2) K}
 theorem sand_right_mem (hR : B3Reg K) {t : Matrix.SpecialLinearGroup (Fin 2) K}
     (ht : t ^ ringChar K = 1) : (mB K).sand (1, t) ∈ C.hcl := by
   refine C.mem_hcl C.mem_L C.mem_G (fun i j h => X.indep_L_g₂ (by rwa [C.coe_L, C.coe_G] at h))
-    (sand_mem_elementaryGroup hR ringChar_prime (ringChar_ne_two X.two) (one_pow _) ht) ?_ ?_
+    (sand_mem_elementaryGroup hR ringChar_prime (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two X.two) (one_pow _) ht) ?_ ?_
   · rw [C.coe_L]
     change (mB K).sand (1, t) * (mB K).sand (X.x, 1) = (mB K).sand (X.x, 1) * (mB K).sand (1, t)
     rw [← map_mul, ← map_mul]

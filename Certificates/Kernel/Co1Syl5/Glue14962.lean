@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co1Syl5.Glue
 public import Certificates.Kernel.Co1Syl5.Checks14962
 public import CFSG.Certificates.Kernel.SporSch.Co1CenSound
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -37,8 +38,8 @@ theorem check14962 : co1SylowOK co1SylowDerivs 41 39 42 = true := by
   unfold co1SylowOK co1SylowCheck
   rw [dag_eq]
   simp only [Nat.reduceSub]
-  rw [rows_getD (j := 40) (by rw [hN]; decide), rows_getD (j := 38) (by rw [hN]; decide),
-    rows_getD (j := 41) (by rw [hN]; decide), sg_eq, gt_eq.1, gt_eq.2, cenK_sound _ _ kZ, hx,
+  rw [KernelCo1B.Tri2045.rows_getD (j := 40) (by rw [hN]; decide), KernelCo1B.Tri2045.rows_getD (j := 38) (by rw [hN]; decide),
+    KernelCo1B.Tri2045.rows_getD (j := 41) (by rw [hN]; decide), sg_eq, gt_eq.1, gt_eq.2, cenK_sound _ _ kZ, hx,
     hv, hv, hv]
   simp [bfsTree, hT, hN]
 

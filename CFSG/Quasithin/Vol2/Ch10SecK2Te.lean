@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.KGNatSL3LineFacts
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H63
 public import CFSG.Quasithin.Vol2.Ch11SecCB51Ord
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -63,7 +64,7 @@ theorem card_eq_of_levi {X : Type*} [Group X] [Finite X] {K : Type} [Field K] [F
   have hc := (CFSG.pCore 2 X).card_eq_card_quotient_mul_card_subgroup
   rw [Nat.card_congr e.toEquiv,
     Nat.card_congr (Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).toEquiv,
-    card_statedSL_two1527d] at hc
+    GH74.GLS.Stage4.Rest.ng_card_statedSL] at hc
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp (CFSG.pCore_isPGroup (p := 2) (G := X))
   exact ⟨k, by rw [hc, hk]⟩
 
@@ -164,7 +165,7 @@ theorem perfectCore_eq_flag_of (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
     exact hcard k hk
   have hne : dInf (Q 0) ≠ dInf (Q 1) := by
     intro h
-    rw [Vol2Native.A312L.dInf_eq_perfectCore, Vol2Native.A312L.dInf_eq_perfectCore] at h
+    rw [A5.Kc3G2.dInf_eq_perfectCore', A5.Kc3G2.dInf_eq_perfectCore'] at h
     have h' : perfectCore (H ⊓ stabW U₁) = perfectCore (H ⊓ stabW U₂) := by
       rw [← hmapQ, ← hmapQ, ← hQ0, ← hQ1, h]
     have hfix := KGNat.fix_of_perfect (perfectCore_perfect (H ⊓ stabW U₁))
@@ -187,7 +188,7 @@ theorem perfectCore_eq_flag_of (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
     · exact hsolv 1 U₁ (Or.inl rfl) hU₁
     · exact hsolv 2 U₂ (Or.inr rfl) hU₂
   obtain ⟨i, hi⟩ := dInf_eq_of_residual hS₀ hres hQS hQtop hQsolv hne hPS hPst
-  rw [Vol2Native.A312L.dInf_eq_perfectCore, Vol2Native.A312L.dInf_eq_perfectCore] at hi
+  rw [A5.Kc3G2.dInf_eq_perfectCore', A5.Kc3G2.dInf_eq_perfectCore'] at hi
   fin_cases i
   · exact ⟨U₁, 1, Or.inl rfl, hU₁, by rw [hi]; exact hmapQ U₁⟩
   · exact ⟨U₂, 2, Or.inr rfl, hU₂, by rw [hi]; exact hmapQ U₂⟩
@@ -212,7 +213,7 @@ theorem perfectCore_eq_flag_SL3 {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 
     (MulEquiv.ofBijective π hπb).symm.trans
       (Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hHp : Group.IsPerfect ↥H := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
     e.symm.surjective
   have hcard : ∀ k : ℕ, Nat.card ↥H ≠ 2 ^ m * ((2 ^ m) ^ 2 - 1) * 2 ^ k := fun k => by

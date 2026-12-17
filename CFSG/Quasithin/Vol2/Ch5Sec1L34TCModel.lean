@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34IrrPar
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -19,10 +20,6 @@ theorem conjPm_conj {X : Type*} [Group X] {y x : X} (h : ConjPm y x) (s : X) :
   obtain ⟨t, rfl | rfl⟩ := h
   · exact ⟨s * t, Or.inl (by group)⟩
   · exact ⟨s * t, Or.inr (by group)⟩
-
-theorem card_of_lieModel {X : Type} [Group X] (hX : LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (hX.statedClassicalModel (by decide))
 
 variable {k : Type} [Field k] [CharP k 2] {ω : k}
 
@@ -93,7 +90,7 @@ theorem exists_partner {X : Type} [Group X] [Finite X] (hX : LieModel X .PSL 3 2
   have hE3 : IsPGroup 3 ψ.range := IsPGroup.of_card (n := 2) (by rw [hEcard]; norm_num)
   have hEi : ¬ 3 ∣ ψ.range.index := by
     have h := Subgroup.card_mul_index ψ.range
-    rw [hEcard, card_of_lieModel hX] at h
+    rw [hEcard, LieModel.card_psl_three_four hX] at h
     omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let SE : Sylow 3 X := hE3.toSylow hEi

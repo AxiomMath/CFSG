@@ -5,6 +5,7 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -54,40 +55,6 @@ theorem pPrimeCore_le_Op_p'p : pPrimeCore p H ≤ Op_p'p p H := by
   rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff (N := pPrimeCore p H) x).mpr hx]
   exact one_mem _
 
-theorem odd_card_oddCore [Finite H] : Odd (Nat.card (oddCore H)) := by
-  have h := LocalCores.piCore_isPiSubgroup (G := H) {q : Nat.Primes | q.val ≠ 2}
-  rw [← oddCore_eq_piCore] at h
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  intro h2
-  exact h ⟨2, Nat.prime_two⟩ h2 rfl
-
-theorem le_oddCore_of_normal {N : Subgroup H} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
-    N ≤ oddCore H :=
-  le_sSup ⟨hN, hodd⟩
-
-theorem isSolvable_sup_of_normal (N₁ N₂ : Subgroup H) [hN₁ : N₁.Normal] [N₂.Normal]
-    [Group.IsSolvable N₁] [Group.IsSolvable N₂] :
-    Group.IsSolvable (N₁ ⊔ N₂ : Subgroup H) := by
-  let L : Subgroup H := N₁ ⊔ N₂
-  let M : Subgroup L := N₁.subgroupOf L
-  have hM : M.Normal := Subgroup.normal_subgroupOf
-  have hMsolv : Group.IsSolvable M :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe
-      (le_sup_left : N₁ ≤ L)).toMonoidHom) (Subgroup.subgroupOfEquivOfLe le_sup_left).injective
-  let f : N₂ →* L ⧸ M :=
-    (QuotientGroup.mk' M).comp (Subgroup.inclusion (le_sup_right : N₂ ≤ L))
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective M y
-    obtain ⟨a, ha, b, hb, rfl⟩ := (Subgroup.mem_sup_of_normal_left (s := N₁) (t := N₂)).mp hx
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [f, MonoidHom.comp_apply]
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [mul_assoc] using hN₁.conj_mem' a ha b
-  have : Group.IsSolvable (L ⧸ M) := Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient M
-
 theorem solvableRadical_isSolvable [Finite H] : Group.IsSolvable (solvableRadical H) := by
   classical
   obtain ⟨M, -, hM⟩ := Finite.exists_le_maximal
@@ -109,7 +76,7 @@ theorem solvableRadical_normal : (solvableRadical H).Normal :=
 
 theorem Op_p'p_le_oddCore [Finite H] [Fact p.Prime] (hp : p ≠ 2)
     (h : pPrimeCore p H ≤ oddCore H) : Op_p'p p H ≤ oddCore H := by
-  apply le_oddCore_of_normal inferInstance
+  apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal inferInstance
   rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
   intro h2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -123,7 +90,7 @@ theorem Op_p'p_le_oddCore [Finite H] [Fact p.Prime] (hp : p ≠ 2)
       (mem_zpowers _)
   have hdvd : orderOf (x : H) ∣ Nat.card (oddCore H) := Subgroup.orderOf_dvd_natCard _ (h hxM)
   rw [hxo] at hdvd
-  exact (Nat.not_even_iff_odd.mpr odd_card_oddCore) (even_iff_two_dvd.mpr hdvd)
+  exact (Nat.not_even_iff_odd.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore) (even_iff_two_dvd.mpr hdvd)
 
 theorem Op_p'p_le_solvableRadical [Finite H] [Fact p.Prime]
     (h : pPrimeCore p H ≤ solvableRadical H) : Op_p'p p H ≤ solvableRadical H := by
@@ -172,12 +139,6 @@ section Lemma61
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_map_subtype (K : Subgroup G) (N : Subgroup K) [N.Normal] :
-    K ≤ normalizer ((N.map K.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := N) K.subtype
-  rw [Subgroup.normalizer_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  exact h
-
 theorem two_group_centralizes_sylow_iff [Finite G] {p : ℕ} [Fact p.Prime] {K S P : Subgroup G}
     (hK : Odd (Nat.card K)) (hS : IsPGroup 2 S) (_hSK : S ≤ normalizer (K : Set G))
     (hP : IsSylowOf p P K) (hSP : S ≤ normalizer (P : Set G)) :
@@ -190,7 +151,7 @@ theorem two_group_centralizes_sylow_iff [Finite G] {p : ℕ} [Fact p.Prime] {K S
     exact h.trans (Subgroup.centralizer_le (fun x hx => (inf_le_left : Q ≤ P) hx))
   intro hSQ
   have hEK : E ≤ K := Subgroup.map_subtype_le _
-  have hKE : K ≤ normalizer (E : Set G) := le_normalizer_map_subtype K _
+  have hKE : K ≤ normalizer (E : Set G) := le_normalizer_map_subtype' K _
   have hPK : P ≤ K := hP.le
   have hQK : Q ≤ K := inf_le_left.trans hPK
   have hcent : ∀ c ∈ K, c ∈ centralizer (Q : Set G) → c ∈ E := by
@@ -273,3 +234,95 @@ theorem two_group_centralizes_sylow_iff [Finite G] {p : ℕ} [Fact p.Prime] {K S
 end Lemma61
 
 end CFSG.ABGLocalTools
+
+end
+
+namespace CFSG.ABGLocalTools
+open Subgroup
+variable {p : ℕ} [Fact p.Prime]
+
+end CFSG.ABGLocalTools
+
+namespace CFSG.ComponentClassification.Foote5.OddLieCore.Exc
+open CFSG
+open Subgroup
+variable {T : Type} [Group T]
+
+public theorem _root_.CFSG.GH74.pPrimeCore_two_eq_bot_of_nonabelian_simple [Finite T] [IsSimpleGroup T]
+    (hna : ∃ a b : T, a * b ≠ b * a) : pPrimeCore 2 T = ⊥ := by
+  rw [pPrimeCore_eq_bot_iff]
+  intro N hN hNodd
+  have := hN
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
+  · exact h
+  · exfalso
+    have hodd : Odd (Nat.card T) := by
+      rw [← Subgroup.card_top, ← h]
+      exact Nat.coprime_two_left.1 hNodd
+    have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard T hodd
+    obtain ⟨a, b, hab⟩ := hna
+    exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 hsolv a b)
+
+end CFSG.ComponentClassification.Foote5.OddLieCore.Exc
+
+namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
+
+public theorem isSolvable_of_odd_normal_two_quotient {C : Type} [Group C] [Finite C]
+    (N : Subgroup C) [N.Normal] (hN : Nat.Coprime 2 (Nat.card N)) (hQ : IsPGroup 2 (C ⧸ N)) :
+    Group.IsSolvable C := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : Group.IsSolvable N := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.mp hN)
+  have : Group.IsNilpotent (C ⧸ N) := hQ.isNilpotent
+  exact Group.isSolvable_of_ker_le_range N.subtype (QuotientGroup.mk' N) (by
+    rw [QuotientGroup.ker_mk']
+    exact fun x hx => ⟨⟨x, hx⟩, rfl⟩)
+
+end CFSG.HardMathSupport.Dickson.SuzukiReeB
+
+namespace CFSG.OddTranspositions.PartThree.Nine
+variable {K : Type} [Group K] [Finite K]
+
+public theorem inf_oddCore_eq_bot_of_isPGroup {P : Subgroup K} (hP : IsPGroup 2 P) :
+    P ⊓ CFSG.oddCore K = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
+  obtain ⟨n, hn⟩ := hP.exists_card_eq
+  rw [hn]
+  exact Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr GH74.GLS.SP.Local.zstar_odd_card_oddCore)
+
+end CFSG.OddTranspositions.PartThree.Nine
+
+namespace CFSG.ABGTheoremB
+
+public theorem _root_.CFSG.ABGTheoremB.oddCore_le_solvableRadical_of_finite (K : Type*) [Group K] [Finite K] :
+    CFSG.oddCore K ≤ CFSG.solvableRadical K :=
+  le_sSup ⟨inferInstance, CFSG.FeitThompson.isSolvable_of_odd_natCard _ (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K)⟩
+
+end CFSG.ABGTheoremB
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.L102
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem pPrimeCore_eq_bot_of_simple {A : Type} [Group A] [Finite A] (hs : IsSimpleGroup A)
+    (hn : ∃ a b : A, a * b ≠ b * a) : pPrimeCore 2 A = ⊥ := by
+  rcases hs.eq_bot_or_eq_top_of_normal (pPrimeCore 2 A) with h | h
+  · exact h
+  · exfalso
+    have hodd : Odd (Nat.card A) := by
+      have := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore A
+      rwa [h, Subgroup.card_top] at this
+    have hsolv : Group.IsSolvable A := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
+    have hperf : Group.IsPerfect A := by
+      rcases hs.eq_bot_or_eq_top_of_normal (commutator A) with h' | h'
+      · exfalso
+        obtain ⟨a, b, hab⟩ := hn
+        apply hab
+        have hm : ⁅a, b⁆ ∈ commutator A := Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
+        rw [h', Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
+        exact hm
+      · exact ⟨h'⟩
+    exact Group.IsPerfect.not_isSolvable A hsolv
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm2.L102

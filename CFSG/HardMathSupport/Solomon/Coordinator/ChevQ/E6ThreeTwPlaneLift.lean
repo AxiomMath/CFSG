@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 
 public section
@@ -79,19 +80,6 @@ theorem twPlane_det_eq_of_conj_smul {M g : Matrix (Fin 3) (Fin 3) K} {ζ κ : K}
     rw [Matrix.det_mul, Matrix.det_zero] at h7
     exact mul_ne_zero hMd hgd h7
 
-theorem twPlane_coe_scalar (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (c : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-theorem twPlane_scalar_injective :
-    Function.Injective (GeneralLinearGroup.scalar (Fin 3) : Kˣ →* GL (Fin 3) K) := by
-  intro u v huv
-  have h1 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) huv
-  simp only [twPlane_coe_scalar, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul,
-    mul_one] at h1
-  exact Units.ext h1
-
 theorem twPlane_comm_scalar_cube {x y : GL (Fin 3) K} {w : Kˣ}
     (hyx : y * x = GeneralLinearGroup.scalar (Fin 3) w * (x * y)) : w ^ 3 = 1 := by
   have h1 := congrArg (GeneralLinearGroup.det : GL (Fin 3) K →* Kˣ) hyx
@@ -136,15 +124,6 @@ theorem twPlane_exists_comm_scalar {γ₁ γ₂ : unitaryIsom3 h}
     group
   rw [e, hw]
 
-theorem twPlane_norm_eq_one_of_scalar_mem {c : Kˣ}
-    (hc : GeneralLinearGroup.scalar (Fin 3) c ∈ unitaryIsom3 h) : h.norm (c : K) = 1 := by
-  rw [mem_unitaryIsom3, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    diagonal_map (map_zero h.bar), diagonal_transpose, diagonal_mul_diagonal] at hc
-  have h1 := congrFun (congrFun hc 0) 0
-  simp only [diagonal_apply_eq, Matrix.one_apply_eq] at h1
-  rw [UnitaryFieldData.norm, mul_comm]
-  exact h1
-
 theorem twPlane_norm_pow (c : K) (n : ℕ) : h.norm (c ^ n) = h.norm c ^ n := by
   simp only [UnitaryFieldData.norm, map_pow, mul_pow]
 
@@ -184,7 +163,7 @@ theorem twPlane_exists_moved (hq3 : 3 ∣ ℓ ^ f + 1) {M g : unitaryIsom3 h} {�
   have hsK : (su : K) = s := rfl
   have hMGL : (M : GL (Fin 3) K) ^ 3 = GeneralLinearGroup.scalar (Fin 3) (su ^ 3) := by
     apply Units.ext
-    rw [hM3, twPlane_coe_scalar, Units.val_pow_eq_pow_val, hsK]
+    rw [hM3, coe_scalar_smul, Units.val_pow_eq_pow_val, hsK]
   have hN : h.norm s = 1 := by
     have hmem : (M : GL (Fin 3) K) ^ 3 ∈ unitaryIsom3 h := Subgroup.pow_mem _ M.2 3
     rw [hMGL] at hmem
@@ -198,7 +177,7 @@ theorem twPlane_exists_moved (hq3 : 3 ∣ ℓ ^ f + 1) {M g : unitaryIsom3 h} {�
       (ζ : K) • (((M : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
         ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) := by
     have := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K)) hconj
-    simpa only [Units.val_mul, twPlane_coe_scalar, Matrix.smul_mul, Matrix.one_mul] using this
+    simpa only [Units.val_mul, coe_scalar_smul, Matrix.smul_mul, Matrix.one_mul] using this
   have hdetM : ((M : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = s ^ 3 :=
     twPlane_det_eq_of_conj_smul (fun h1 => hζ (Units.val_eq_one.1 h1))
       (GeneralLinearGroup.det_ne_zero _) (GeneralLinearGroup.det_ne_zero _) hconjM
@@ -206,7 +185,7 @@ theorem twPlane_exists_moved (hq3 : 3 ∣ ℓ ^ f + 1) {M g : unitaryIsom3 h} {�
   set T : GL (Fin 3) K := GeneralLinearGroup.scalar (Fin 3) su⁻¹ * (M : GL (Fin 3) K) with hT
   have hTmem : T ∈ unitaryIsom3 h := (unitaryIsom3 h).mul_mem hz M.2
   have hdetT : (T : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rw [hT, Units.val_mul, twPlane_coe_scalar, Matrix.smul_mul, Matrix.one_mul, Matrix.det_smul,
+    rw [hT, Units.val_mul, coe_scalar_smul, Matrix.smul_mul, Matrix.one_mul, Matrix.det_smul,
       hdetM, Fintype.card_fin, Units.val_inv_eq_inv_val, hsK, ← mul_pow, inv_mul_cancel₀ hs,
       one_pow]
   set t : unitarySU ℓ f K 3 := ⟨T, (mem_unitarySU_iff h).2 ⟨hdetT, hTmem⟩⟩ with ht

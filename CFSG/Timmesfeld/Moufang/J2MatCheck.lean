@@ -51,9 +51,6 @@ theorem genL_sq_5 : mulL (genL 5) (genL 5) = idL := by
 theorem genL_sq_6 : mulL (genL 6) (genL 6) = idL := by
   decide +kernel
 
-theorem mulL_idL_idL : mulL idL idL = idL := by
-  decide +kernel
-
 theorem lwordL_wordD : lwordL natX natXi wordD idL = genL 0 := by
   decide +kernel
 

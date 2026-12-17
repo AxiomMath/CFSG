@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,26 +13,6 @@ open scoped commutatorElement
 
 namespace DSBUQ1
 
-theorem le_normalizer_inf {G : Type} [Group G] {X A C : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hC : X ≤ Subgroup.normalizer (C : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp (hA hg) x) (Subgroup.mem_normalizer_iff.mp (hC hg) x)
-
-theorem commutator_le_of_le {G : Type} [Group G] {X E T : Subgroup G} (hX : X ≤ E)
-    (hT : T ≤ Subgroup.normalizer (E : Set G)) : ⁅X, T⁆ ≤ E := by
-  rw [Subgroup.commutator_le]
-  intro x hx t ht
-  have h1 : t * x⁻¹ * t⁻¹ ∈ E :=
-    (Subgroup.mem_normalizer_iff.mp (hT ht) x⁻¹).mp (E.inv_mem (hX hx))
-  have e : ⁅x, t⁆ = x * (t * x⁻¹ * t⁻¹) := by
-    simp only [commutatorElement_def, mul_assoc]
-  rw [e]
-  exact E.mul_mem (hX hx) h1
-
 theorem dsFrattini_le_of_relIndex_two {G : Type} [Group G] {Q R : Subgroup G}
     (hR : R.relIndex Q = 2) : dsFrattini Q ≤ R := by
   have hcoat : IsCoatom (R.subgroupOf Q) := by
@@ -42,24 +23,6 @@ theorem dsFrattini_le_of_relIndex_two {G : Type} [Group G] {Q R : Subgroup G}
   intro x hx
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
   exact Subgroup.mem_subgroupOf.mp (frattini_le_coatom hcoat hy)
-
-theorem le_of_sup_dsFrattini_eq {G : Type} [Group G] [Finite G] {Q M : Subgroup G}
-    (hM : M ≤ Q) (h : M ⊔ dsFrattini Q = Q) : Q ≤ M := by
-  have hA : M.subgroupOf Q ⊔ frattini ↥Q = ⊤ := by
-    apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
-    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hM,
-      ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    exact h
-  have hAtop : M.subgroupOf Q = ⊤ := frattini_nongenerating hA
-  intro x hx
-  have hmem : (⟨x, hx⟩ : ↥Q) ∈ M.subgroupOf Q := by
-    rw [hAtop]
-    exact Subgroup.mem_top _
-  exact Subgroup.mem_subgroupOf.mp hmem
-
-theorem dsOmega1_centerOf_le {G : Type} [Group G] (Q : Subgroup G) :
-    dsOmega1 (centerOf Q) ≤ Q :=
-  (Subgroup.closure_le _).2 fun _ hx => (inf_le_left : centerOf Q ≤ Q) hx.1
 
 end DSBUQ1
 
@@ -83,7 +46,7 @@ theorem leafDSBUQ1 (hDSBUQQ : DSLeaf LeafDSBUQQ) (hDSBA5Vertex : DSLeaf LeafDSBA
   have hchief := frattini_chief hFrattiniChief hA
   obtain ⟨hZA, hZeq, hZc, -⟩ := zi_chief hZiChief hZS hA.quot cU
   have hZQ : dsZi L1 S ≤ dsQ L1 L2 S :=
-    (zi_structure hZiStructure hZS).2.2.1.trans (DSBUQ1.dsOmega1_centerOf_le _)
+    (zi_structure hZiStructure hZS).2.2.1.trans (DSACaseIIQQ.dsOmega1_centerOf_le _)
   have hEA : IsElemAbelian 2 (dsZi L1 S) := by
     rw [hZeq]
     exact (zi_structure hZiStructure hZS).2.2.2.1
@@ -95,11 +58,11 @@ theorem leafDSBUQ1 (hDSBUQQ : DSLeaf LeafDSBUQQ) (hDSBA5Vertex : DSLeaf LeafDSBA
       sup_le hZQ (Subgroup.map_subtype_le (frattini ↥(dsQ L1 L2 S)))
     have hPX : L1 ⊔ bigB L1 L2 S ≤
         Subgroup.normalizer ((dsZi L1 S ⊔ dsFrattini (dsQ L1 L2 S) : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup hZA.norm_E hchief.norm_K
+      A1a.le_normalizer_sup hZA.norm_E hchief.norm_K
     rcases hchief.irred (dsZi L1 S ⊔ dsFrattini (dsQ L1 L2 S)) le_sup_right hXQ hPX with hK | hE
     · exfalso
       exact hZnot ((le_sup_left.trans hK.le).trans (hΦR.trans inf_le_right))
-    · exact le_antisymm (DSBUQ1.le_of_sup_dsFrattini_eq hZQ hE) hZQ
+    · exact le_antisymm (DSBA5.le_of_sup_dsFrattini_eq hZQ hE) hZQ
   have hZcard : Nat.card (dsZi L1 S) = 16 := by
     have h16 := hZA.card
     rwa [Subgroup.relIndex_bot_left] at h16
@@ -124,7 +87,7 @@ theorem leafDSBUQ1 (hDSBUQQ : DSLeaf LeafDSBUQQ) (hDSBA5Vertex : DSLeaf LeafDSBA
     have hborel : borelOf L1 S ≤ bigB L1 L2 S := le_sup_left.trans le_sup_left
     have hBR : bigB L1 L2 S ≤
         Subgroup.normalizer ((dsQ L1 L2 S ⊓ dsQ L2 L1 S : Subgroup G) : Set G) := by
-      apply DSBUQ1.le_normalizer_inf
+      apply le_normalizer_inf'
       · exact le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L1 ⊔ bigB L1 L2 S))
       · have hBP2 : bigB L1 L2 S ≤ L2 ⊔ bigB L2 L1 S := by
           rw [bigB_comm L1 L2 S]

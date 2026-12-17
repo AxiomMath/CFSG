@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLowCore
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinOrthHigh
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,16 +14,12 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem card_zmod3_eq_three_pow_one' : Nat.card (ZMod 3) = 3 ^ 1 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-  norm_num
-
 theorem isQuasisimple_omegaGroup_seven (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 7) : CFSG.IsQuasisimple (omegaGroup hQ) := by
   have hQ' : Q.polarBilin.Nondegenerate := QuadraticMap.nondegenerate_polar_iff.mpr hQ
   obtain ⟨hq, -⟩ := CFSG.ComponentClassification.CatLeafProof.X10Lin.centralModel_orthogonal_derived
     (p := 3) (e := 1) (n := 3) Nat.prime_three (by norm_num) le_rfl
-    card_zmod3_eq_three_pow_one' Q hQ' (Or.inl ⟨hdim, le_rfl⟩)
+    card_zmod3_eq_three_pow_one Q hQ' (Or.inl ⟨hdim, le_rfl⟩)
   rw [omegaGroup_eq_commutator hQ (by omega)]
   exact hq
 

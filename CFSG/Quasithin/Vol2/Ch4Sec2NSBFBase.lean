@@ -38,12 +38,6 @@ theorem actM_tens {j n : ℕ} (B : Matrix (Fin n) (Fin n) (ZMod 2)) (a : Fin n �
     (x : Fin j → ZMod 2) : actM B (tens a x) = tens (B.mulVec a) x :=
   tens_mulVec B a x
 
-theorem tm_neg_eq_self {j n : ℕ} (Y : Fin j → Fin n → ZMod 2) : -Y = Y := by
-  funext i b
-  simp only [Pi.neg_apply]
-  have h : ∀ c : ZMod 2, -c = c := by decide
-  exact h _
-
 theorem tm_add_self {j n : ℕ} (Y : Fin j → Fin n → ZMod 2) : Y + Y = 0 := by
   funext i b
   simp only [Pi.add_apply, Pi.zero_apply]

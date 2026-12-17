@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2WLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM22
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,32 +12,6 @@ namespace CFSG.QuasithinUnique.Unc25G2
 open CFSG.Open CFSG.Quasithin
 
 namespace QLift
-
-theorem map_conj_self_of_mem {X : Type*} [Group X] {S : Subgroup X} {s : X} (hs : s ∈ S) :
-    S.map (MulAut.conj s).toMonoidHom = S := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact S.mul_mem (S.mul_mem hs hx) (S.inv_mem hs)
-  · intro hy
-    refine ⟨s⁻¹ * y * s, S.mul_mem (S.mul_mem (S.inv_mem hs) hy) hs, ?_⟩
-    show s * (s⁻¹ * y * s) * s⁻¹ = y
-    group
-
-theorem mem_normalizer_of_map_conj_eq' {X : Type*} [Group X] {K : Subgroup X} {s : X}
-    (h : K.map (MulAut.conj s).toMonoidHom = K) : s ∈ Subgroup.normalizer (K : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : s * x * s⁻¹ ∈ K.map (MulAut.conj s).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have h2 : s * y * s⁻¹ = s * x * s⁻¹ := hyx
-    have : y = x := mul_left_cancel (mul_right_cancel h2)
-    rwa [← this]
 
 open CFSG.Sporadic.Mathieu CFSG.Blueprint CFSG.QuasithinUnique.Vol2Native.L239 M2x
 

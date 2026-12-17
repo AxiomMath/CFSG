@@ -77,7 +77,7 @@ theorem ce_at {q : ℕ} (hq : q < 7755) (h1 : L34N.J q % 2 = 1) :
     cePt (RP 3) (L34R.T (L34N.J q / 32)) = true := by
   have h := CFSG.KS.Raw.Orb.allN_iff.1 kCe q hq
   beta_reduce at h
-  rw [CFSG.KC.L34Norm.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hb : Nat.beq (Nat.mod (L34N.J q) 2) 1 = true := Nat.beq_eq.mpr h1
   rw [hb] at h
   exact h
@@ -94,7 +94,7 @@ theorem spec :
       ∃ β ∈ R, β ^ 2 = 1 ∧ β ≠ 1 ∧ (∀ a ∈ A₀, β * a = a * β) ∧
         (∀ x ∈ R, (∀ a ∈ A₀, x * a = a * x) → ∃ c ∈ A₀, x = c ∨ x = c * β) ∧
         (∀ y ∈ R, (∀ a ∈ A₀, y * a * y⁻¹ ∈ A₀) → y * β = β * y) := by
-  obtain ⟨ha, hb⟩ := andT kInS
+  obtain ⟨ha, hb⟩ := CFSG.KC.Co1LeafP.lp_andB kInS
   obtain ⟨qa, hqa, ea⟩ := L34Bo.inS_iff.1 ha
   obtain ⟨qb, hqb, eb⟩ := L34Bo.inS_iff.1 hb
   obtain ⟨a, haS, harep⟩ := enumerates_S.sound _ (S_mem hqa)
@@ -176,8 +176,8 @@ theorem spec :
     have h := ce_at hq hodd
     rw [hqi] at h
     unfold cePt at h
-    obtain ⟨-, h⟩ := andT h
-    rcases (CFSG.KC.L34KSnd.orB_iff.1 h) with h | h
+    obtain ⟨-, h⟩ := CFSG.KC.Co1LeafP.lp_andB h
+    rcases (CFSG.Sporadic.Co1.Module.Odd.orB73.1 h) with h | h
     · exfalso
       have c1 : commPt 42 6 (L34R.T i) (L34N.K 0) = true := by
         rw [CFSG.KC.L34KSnd.commPt_iff (L34N.canonT hi) (L34N.canonK' (by decide)),
@@ -187,10 +187,10 @@ theorem spec :
         rw [CFSG.KC.L34KSnd.commPt_iff (L34N.canonT hi) (L34N.canonK' (by decide)),
           L34N.K_tabs.2.1]
         exact ((hxrep.comp hbrep).eq_iff (hbrep.comp hxrep)).2 (hxc b hbA)
-      rw [CFSG.KC.L34KSnd.notB_iff, c1, c2] at h
+      rw [CFSG.KC.U45.notB45, c1, c2] at h
       exact Bool.noConfusion h
-    · obtain ⟨j, hj, h⟩ := CFSG.KC.L34Norm.anyN_iff.1 h
-      rcases (CFSG.KC.L34KSnd.orB_iff.1 h) with h | h
+    · obtain ⟨j, hj, h⟩ := CFSG.KC.O8.PA.ctAnyN_iff.1 h
+      rcases (CFSG.Sporadic.Co1.Module.Odd.orB73.1 h) with h | h
       · have e := Nat.eq_of_beq_eq_true h
         have hrep' : TabRep (unpack 42 6 (L34R.T i)) (a ^ (j / 3) * b ^ (j % 3)) := by
           rw [e, L34N.K_tabs.2.2.2 j hj]
@@ -198,7 +198,7 @@ theorem spec :
         exact ⟨_, hmemE j, Or.inl (hxrep.perm_eq hrep')⟩
       · have e := Nat.eq_of_beq_eq_true h
         have hrep' : TabRep (unpack 42 6 (L34R.T i)) (r₄ * (a ^ (j / 3) * b ^ (j % 3))) := by
-          rw [e, ← CFSG.KC.L34KSnd.comp_unpack' canonRP (L34N.canonAP hj), ← r4_eq,
+          rw [e, ← CFSG.KD.LQT.HO.comp_unp canonRP (L34N.canonAP hj), ← r4_eq,
             L34N.K_tabs.2.2.2 j hj]
           exact hrrep.comp (hrepE j hj)
         refine ⟨_, hmemE j, Or.inr ?_⟩
@@ -209,7 +209,7 @@ theorem spec :
     have h := ce_at hq hodd
     rw [hqi] at h
     unfold cePt at h
-    have hc := (commPt_r4 hi).1 (andT h).1
+    have hc := (commPt_r4 hi).1 (CFSG.KC.Co1LeafP.lp_andB h).1
     exact ((hyrep.comp hrrep).eq_iff (hrrep.comp hyrep)).1 hc
 
 end CertificateChecks.KernelLC.L34Ce

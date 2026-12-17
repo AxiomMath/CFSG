@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5OTwoTools
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5InputsOTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem false_of_pumpUp_family
   have hv2 : v * v = 1 := by rw [← pow_two, ← hvo, pow_orderOf_eq_one]
   have hw2 : w * w = 1 := by rw [← pow_two, ← hw, pow_orderOf_eq_one]
   have hwn : w ∉ zpowers v := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers' hv2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 h with h1 | h1
     · rw [h1] at hw
       simp at hw
     · exact hne h1
@@ -124,7 +125,7 @@ theorem false_of_pumpUp_family
       (mem_centralizer_singleton_iff.mp (hK₁w hl)).symm))
     (zpowers_le.mpr (mem_coreActionKernel_of_commute fun l hl =>
       (mem_centralizer_singleton_iff.mp (hK₁v hl)).symm))
-  exact false_of_selfCentralizing_kernel hUK hUel hU4 (mem_sup_right (mem_zpowers v))
+  exact false_of_selfCentralizing_kernel hUK hUel hU4 (Subgroup.mem_sup_right (mem_zpowers v))
     (fun c hc hcv => mem_coreActionKernel_pumpUp hK₁u hK₁p hK₁v hsup hc hcv) hbound hFK hF hF8
 
 end CFSG.ComponentClassification.GrSLit.GrS5

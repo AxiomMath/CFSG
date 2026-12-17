@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorGraph
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorInner
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityUnitary
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -36,8 +43,8 @@ theorem false_of_orderOf_four {G : Type*} [Group G] {X : Subgroup G} {y : G} (hy
 
 theorem apply_eq_of_conj_commute {P : Type*} [Group P] (hZ : center P = ⊥) (β : MulAut P)
     {x : P} (h : MulAut.conj x * β = β * MulAut.conj x) : β x = x := by
-  apply OddClassSelector.conj_injective hZ
-  rw [← mulAut_mul_conj_mul_inv, ← h, mul_inv_cancel_right]
+  apply conj_injective_of_center_bot hZ
+  rw [← Fischer.mul_conj_mul_inv, ← h, mul_inv_cancel_right]
 
 variable {F : Type} [Field F] {d : ℕ}
 
@@ -48,7 +55,7 @@ theorem apply_eq_smul_of_basisMatrixEquiv_eq {g : (Fin d → F) ≃ₗ[F] (Fin d
   simp only [CatalogueBAlternatingIsometry.basisMatrixEquiv_val, GeneralLinearGroup.coe_scalar,
     LinearMap.toMatrix_eq_toMatrix'] at h1
   have h2 := LinearMap.toMatrix'_mulVec (g : (Fin d → F) →ₗ[F] (Fin d → F)) v
-  rw [h1, LinearEquiv.coe_coe] at h2
+  rw [h1, LinearEquiv.coe_toLinearMap] at h2
   rw [← h2]
   ext i
   simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
@@ -56,7 +63,7 @@ theorem apply_eq_smul_of_basisMatrixEquiv_eq {g : (Fin d → F) ≃ₗ[F] (Fin d
 theorem conjAut_orderOf_eq_four [Finite F] (hd : 3 ≤ d) {R : GL (Fin d) F} (hR4 : R ^ 4 = 1)
     (hR2 : ∀ c : Fˣ, GeneralLinearGroup.scalar (Fin d) c ≠ R ^ 2) :
     orderOf (conjAut d F R) = 4 :=
-  SteinbergCD.orderOf_eq_four (by rw [← map_pow, hR4, map_one]) fun h => by
+  OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four (by rw [← map_pow, hR4, map_one]) fun h => by
     rw [← map_pow] at h
     obtain ⟨c, hc⟩ := (conjAut_eq_one_iff hd _).mp h
     exact hR2 c hc
@@ -235,7 +242,7 @@ theorem field_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 1
   have hX₀eq : X₀ = N := eq_of_isComponentOf_simple hNs hX₀N
   set ψ := (MulAut.conj χ).toMonoidHom.comp (subfieldConj d σ) with hψ
   have hψr : ψ.range = X := by
-    rw [hψ, MonoidHom.range_comp, ← hNdef, ← hX₀eq, hX₀def, map_conj_inv_map_conj]
+    rw [hψ, MonoidHom.range_comp, ← hNdef, ← hX₀eq, hX₀def, map_conj_map_conj_inv_self]
   have hker : ψ.ker ≤ scalars d (fixedField F σ) := by
     intro x hx
     have h1 : subfieldConj d σ x = 1 :=
@@ -330,7 +337,7 @@ theorem graph_field_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (
       SteinbergBT.rotMatrix (F := F) ⟨0, by omega⟩ ⟨1, by omega⟩ = 1
     rw [SteinbergBT.rotMatrix_map, SteinbergBT.rotMatrix_transpose_mul (Fin.ne_of_val_ne (by simp))]
   have hyX : MulAut.conj χ (conjAut d F R) ∈ X := by
-    rw [← map_conj_inv_map_conj χ X, ← hX₀def, hX₀eq]
+    rw [← map_conj_map_conj_inv_self χ X, ← hX₀def, hX₀eq]
     exact ⟨conjAut d F R, ⟨R, hRU, rfl⟩, rfl⟩
   exact false_of_orderOf_four hyX
     (by rw [MulEquiv.orderOf_eq, conjAut_orderOf_eq_four hd hR4 hR2])

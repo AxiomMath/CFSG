@@ -8,8 +8,7 @@ public meta import Certificates.Data.CFSGNative.H13.J4Elems
 public meta import CFSG.Quasithin.H13.J4Defs
 import Certificates.Data.CFSGNative.H13.J4Elems
 public import CFSG.Quasithin.H13.J4QuotInputs
-public import Certificates.Certificate7015
-public import Certificates.Certificate7018
+import Certificates.Kernel.J4F2.H13Quot
 
 public noncomputable section
 
@@ -52,7 +51,7 @@ theorem rowsMatrix_apply_of_agree {X : Array V2} {d : ℕ} {f : ℕ → ℕ → 
 @[expose] def hM : Matrix (Fin 112) (Fin 112) (ZMod 2) := rowsMatrix hRows
 
 theorem quotChecks_eq : quotChecks = true :=
-  Certificates.certificate7015.1
+  CertificateChecks.KernelJ4F2.c7015.1
 
 theorem rowsMatrix_T :
     rowsMatrix (addRows (tOf (uvPairsOf basePairs)).1 idRows) = tM := by
@@ -153,31 +152,31 @@ theorem phi12_mulVec_imT
     {x : Fin 112 → ZMod 2} (hx : x ∈ imT) :
     phi12 *ᵥ x = 0 := by
   obtain ⟨y, rfl⟩ := hx
-  rw [Matrix.toLin'_apply, show (t : Matrix (Fin 112) (Fin 112) (ZMod 2)) + 1 = tM from rfl,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, show (t : Matrix (Fin 112) (Fin 112) (ZMod 2)) + 1 = tM from rfl,
     Matrix.mulVec_mulVec, phi12_mul_tM, Matrix.zero_mulVec]
 
 theorem e12_mulVec_mem_kerT
     (y : Fin 12 → ZMod 2) :
     e12 *ᵥ y ∈ kerT := by
-  rw [kerT, LinearMap.mem_ker, Matrix.toLin'_apply,
+  rw [kerT, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     show (t : Matrix (Fin 112) (Fin 112) (ZMod 2)) + 1 = tM from rfl, Matrix.mulVec_mulVec,
     tM_mul_e12, Matrix.zero_mulVec]
 
 @[expose] def coordMap :
     QT →ₗ[ZMod 2] (Fin 12 → ZMod 2) :=
   (imT.comap kerT.subtype).liftQ ((Matrix.toLin' phi12).comp kerT.subtype) fun x hx => by
-    rw [LinearMap.mem_ker, LinearMap.comp_apply, Matrix.toLin'_apply]
+    rw [LinearMap.mem_ker, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact phi12_mulVec_imT hx
 
 @[expose] def coordInv :
     (Fin 12 → ZMod 2) →ₗ[ZMod 2] QT :=
   QT.mk.comp (LinearMap.codRestrict kerT (Matrix.toLin' e12) fun y => by
-    rw [Matrix.toLin'_apply]; exact e12_mulVec_mem_kerT y)
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact e12_mulVec_mem_kerT y)
 
 theorem coordMap_mk (x : kerT) :
     coordMap (QT.mk x) = phi12 *ᵥ (x : Fin 112 → ZMod 2) := by
   show (imT.comap kerT.subtype).liftQ _ _ (Submodule.Quotient.mk x) = _
-  rw [Submodule.liftQ_apply, LinearMap.comp_apply, Matrix.toLin'_apply, Submodule.coe_subtype]
+  rw [Submodule.liftQ_apply, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Submodule.coe_subtype]
 
 theorem coordInv_apply
     (y : Fin 12 → ZMod 2) :
@@ -196,10 +195,10 @@ theorem coordInv_coordMap (q : QT) :
   rw [coordMap_mk, coordInv_apply, QT.mk_eq_mk_iff]
   have hx : tM *ᵥ (x : Fin 112 → ZMod 2) = 0 := by
     have := x.2
-    simp only [kerT, LinearMap.mem_ker, Matrix.toLin'_apply] at this
+    simp only [kerT, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     exact this
   refine ⟨-(gM *ᵥ (x : Fin 112 → ZMod 2)), ?_⟩
-  rw [Matrix.toLin'_apply, show (t : Matrix (Fin 112) (Fin 112) (ZMod 2)) + 1 = tM from rfl]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, show (t : Matrix (Fin 112) (Fin 112) (ZMod 2)) + 1 = tM from rfl]
   show tM *ᵥ -(gM *ᵥ (x : Fin 112 → ZMod 2)) =
     e12 *ᵥ (phi12 *ᵥ (x : Fin 112 → ZMod 2)) - x
   rw [Matrix.mulVec_mulVec, e12_mul_phi12_eq, Matrix.sub_mulVec, Matrix.sub_mulVec,
@@ -270,7 +269,7 @@ theorem rho12_val (w : W) :
     ((rho w : LinearMap.GeneralLinearGroup (ZMod 2) QT) : QT →ₗ[ZMod 2] QT) ∘ₗ
       coordEquiv.symm.toLinearMap) i j = _
   rw [LinearMap.toMatrix'_apply]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [show coordEquiv.symm (Pi.single j 1) = coordInv (Pi.single j 1) from rfl, coordInv_apply,
     rho_mk, show coordEquiv (QT.mk _) = coordMap (QT.mk _) from rfl, coordMap_mk]
   simp only [Matrix.mulVec_mulVec, Matrix.mulVec_single_one]
@@ -322,7 +321,7 @@ theorem phi12_mul_mul_e12 (A : Matrix (Fin 112) (Fin 112) (ZMod 2)) (i j : Fin 1
   simp only [Matrix.mul_apply, phi12, e12, Matrix.submatrix_apply, id]
 
 theorem imageChecks_eq : imageChecks = true :=
-  Certificates.certificate7015.2
+  CertificateChecks.KernelJ4F2.c7015.2
 
 theorem block_of_agree {g : GL (Fin 112) (ZMod 2)} {X : Array V2} {f : ℕ → ℕ → Bool}
     (hX : rowsMatrix X = (g : Matrix (Fin 112) (Fin 112) (ZMod 2)))

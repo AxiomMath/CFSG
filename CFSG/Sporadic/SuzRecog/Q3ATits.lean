@@ -3,7 +3,8 @@ module
 public import CFSG.Sporadic.SuzRecog.Q3A
 public import CFSG.Sporadic.SuzRecog.ModelGroupsDefs
 public import CFSG.Sporadic.Co1Patterson.TitsMulti
-public import Certificates.Certificate15089
+import Certificates.Kernel.Sporadic.Q3A.Tits
+public import CFSG.Sporadic.SuzRecog.Q3ATitsCheck
 
 public section
 
@@ -50,7 +51,7 @@ theorem titsCheck_parts :
       (idA 1782) = true ∧
     forestCheck = true ∧
     (∀ y < 22880, Check.adjIdx 0 y = true → Check.adjIdx iv1 y = true → opar[y]! < 22880) := by
-  have h := Certificates.certificate15089
+  have h := CertificateChecks.KernelSpor.Q3AG.titsCheck_true
   simp only [titsCheck, Bool.and_eq_true, List.all_eq_true, beq_iff_eq, decide_eq_true_eq,
     List.mem_range, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,

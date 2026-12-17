@@ -39,11 +39,11 @@ theorem ncard_insert_image_conjSub [Finite H] (hΔ : IsTransvectionClass Δ) {A 
     change conjSub A x = conjSub A y at hxy
     have hmul : x⁻¹ * y ∈ B := B.mul_mem (B.inv_mem hx) hy
     have h1 : conjSub A (x⁻¹ * y) = A := by
-      rw [conjSub_mul, ← hxy, Aux.conjSub_conjSub_inv]
+      rw [conjSub_mul, ← hxy, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
     exact inv_mul_eq_one.1 (hAB.symm.eq_one_of_conjSub_eq hmul h1)
   have hnot : B ∉ (fun b => conjSub A b) '' (B : Set H) := by
     rintro ⟨x, hx, hxe⟩
-    have hA' : A = conjSub B x⁻¹ := by rw [← hxe, Aux.conjSub_conjSub_inv]
+    have hA' : A = conjSub B x⁻¹ := by rw [← hxe, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
     exact hAB.ne (hA'.trans (conjSub_of_mem (B.inv_mem hx)))
   rw [Set.ncard_insert_of_notMem hnot, hinj.ncard_image, ← Nat.card_coe_set_eq,
     SetLike.coe_sort_coe, hΔ.root.card_eq hB hA]

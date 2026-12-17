@@ -97,7 +97,7 @@ private theorem ntpA2shape_core_split
       · rw [hda a ha0, hda b hb0, ← hcocycle a 0 b ha0 (Ne.symm hb0) hab,
           eq_inv_of_mul_eq_one_left (hGinv 0 b (Ne.symm hb0))]
   let P : GL (Fin 3) L := TauCeti.permutationGL π
-  let D : GL (Fin 3) L := TauCeti.diagGL d
+  let D : GL (Fin 3) L := Matrix.GeneralLinearGroup.diagonal d
   let B : GL (Fin 3) L := P * D
   have hconj : ∀ (i j : Fin 3) (hij : i ≠ j) (t : L),
       slConjugation 3 L B (Matrix.SpecialLinearGroup.transvection hij t) =
@@ -110,7 +110,7 @@ private theorem ntpA2shape_core_split
       TauCeti.transvectionUnit (π.injective.ne hij) ((G i j : L) * t)
     have hD : D * TauCeti.transvectionUnit hij t * D⁻¹ =
         TauCeti.transvectionUnit hij ((d i : L) * t * ((d j)⁻¹ : Lˣ)) :=
-      TauCeti.diagGL_mul_transvectionUnit_mul_inv (A := L) (N := 3) hij d t
+      TauCeti.diagGL_mul_transvectionUnit_mul_inv (A := L) (n := Fin 3) hij d t
     have hP : P * TauCeti.transvectionUnit hij ((d i : L) * t * ((d j)⁻¹ : Lˣ)) * P⁻¹ =
         TauCeti.transvectionUnit (π.injective.ne hij)
           ((d i : L) * t * ((d j)⁻¹ : Lˣ)) := by
@@ -253,31 +253,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Alge
   CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem ntpA2shape_exists_not_commute_pinnedX_neg
-    {τ : Tag} {K : Type} [Field K]
-    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    ∃ c d : K, pinnedX τ K β c * pinnedX τ K (-β) d ≠
-      pinnedX τ K (-β) d * pinnedX τ K β c := by
-  obtain ⟨w, i, rfl⟩ := isRoot_iff_exists_smul_single.1 hβ
-  obtain ⟨ε₁, -, hX⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w (isRoot_single τ i)
-  obtain ⟨ε₂, -, hY⟩ := exists_canonicalRep_mul_pinnedX_mul_inv K w (isRoot_neg_single τ i)
-  refine ⟨ε₁ * 1, ε₂ * 1, fun h => ?_⟩
-  refine not_commute_xUnit_yUnit (τ := τ) (K := K) i ?_
-  have e1 := hX 1
-  have e2 := hY 1
-  rw [pinnedX_single] at e1
-  rw [pinnedX_neg_single, smul_neg] at e2
-  set n := canonicalRep (coxeterSystem τ) K w
-  have h' : (n * xUnit τ K i 1 * n⁻¹) * (n * yUnit τ K i 1 * n⁻¹) =
-      (n * yUnit τ K i 1 * n⁻¹) * (n * xUnit τ K i 1 * n⁻¹) := by
-    rw [e1, e2]
-    exact h
-  show xUnit τ K i 1 * yUnit τ K i 1 = yUnit τ K i 1 * xUnit τ K i 1
-  calc xUnit τ K i 1 * yUnit τ K i 1
-      = n⁻¹ * ((n * xUnit τ K i 1 * n⁻¹) * (n * yUnit τ K i 1 * n⁻¹)) * n := by group
-    _ = n⁻¹ * ((n * yUnit τ K i 1 * n⁻¹) * (n * xUnit τ K i 1 * n⁻¹)) * n := by rw [h']
-    _ = yUnit τ K i 1 * xUnit τ K i 1 := by group
-
 private theorem ntpA2shape_eq_of_componentRootSpan_le
     {τ : Tag} {K : Type} [Field K] {M : Type*} [CommGroup M]
     (χ : Multiplicative (Fin τ.rank → ℤ) →* M) {j j' : KernelComponent χ}
@@ -288,7 +263,7 @@ private theorem ntpA2shape_eq_of_componentRootSpan_le
   have hneg : -(a : Fin τ.rank → ℤ) ∈ componentRoots χ j :=
     (isRootComponent_componentRoots j).neg_mem _ hγ
   obtain ⟨c, d, hcd⟩ :=
-    ntpA2shape_exists_not_commute_pinnedX_neg (K := K) (isRoot_of_mem_componentRoots hγ)
+    HardMathSupport.Timmesfeld.LangTorus.u3perm_exists_not_commute_pinnedX_neg (K := K) (isRoot_of_mem_componentRoots hγ)
   have hx : pinnedX τ K (a : Fin τ.rank → ℤ) c ∈ componentRootSpan K χ j :=
     pinnedX_mem_rootSpan hγ c
   have hy : pinnedX τ K (-(a : Fin τ.rank → ℤ)) d ∈ componentRootSpan K χ j' :=
@@ -369,7 +344,7 @@ theorem ntpA2_shape
   have hnorm : ∀ x y, x ≠ y →
       CFSG.LieType.Steinberg.Adjoint.iform (σφ x y) (σφ x y) = 2 * 1 := fun x y hxy => by
     rw [mul_one]
-    exact CFSG.ClassicalInvolution.ModelFacts.Levi.iform_self_isRoot_E6 (hφ.isRoot x y hxy)
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (hφ.isRoot x y hxy)
   obtain ⟨π, e, hshape⟩ := ntpA2shape_pinned S hφ one_ne_zero hnorm w hmaps Fr hFr
   let θ : SL(3, L) →* ModGL Tag.E6 L :=
     ((MulAut.conj (canonicalRep (coxeterSystem Tag.E6) L w)).toMonoidHom.comp S.D.step).comp φ

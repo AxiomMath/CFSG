@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.FischerMarkedReflection
 public import CFSG.Fischer.Classification.PartIII.Beta.Points
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -19,10 +22,6 @@ theorem vectorOfCode_vectorCode_seven : ∀ a b c d e f g : ZMod 3,
     vectorOfCode (vectorCode ![a, b, c, d, e, f, g]) = ![a, b, c, d, e, f, g] ∧
       vectorCode ![a, b, c, d, e, f, g] < 2187 := by
   decide +kernel
-
-theorem vec_seven_eq (v : Fin 7 → ZMod 3) : v = ![v 0, v 1, v 2, v 3, v 4, v 5, v 6] := by
-  ext i
-  fin_cases i <;> rfl
 
 theorem vectorOfCode_vectorCode (v : Fin 7 → ZMod 3) :
     vectorOfCode (vectorCode v) = v ∧ vectorCode v < 2187 := by
@@ -56,13 +55,6 @@ theorem pointIndices_length : pointIndices.toList.length = 2187 := by decide +ke
 
 theorem chkPts_pointIndices : chkPts 0 pointIndices.toList = true := by decide +kernel
 
-theorem getD0_of_lt {L : List ℕ} {k : ℕ} (hk : k < L.length) : L.getD k 0 = L[k] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
-
-theorem arr_getElem_bang (a : Array ℕ) (c : ℕ) : a[c]! = a.toList.getD c 0 := by
-  rw [getElem!_def, List.getD_eq_getElem?_getD, Array.getElem?_toList]
-  cases a[c]? <;> rfl
-
 theorem point_pointIndex : ∀ a b c d e f g : ZMod 3,
     dot ![a, b, c, d, e, f, g] ![a, b, c, d, e, f, g] = 1 →
       point (pointIndex ![a, b, c, d, e, f, g]) = ![a, b, c, d, e, f, g] ∨
@@ -78,7 +70,7 @@ theorem point_pointIndex : ∀ a b c d e f g : ZMod 3,
   have hd1 : decide (dot v v = 1) = true := decide_eq_true hdot
   rw [hd1, Bool.not_true, Bool.false_or, Bool.or_eq_true, beq_iff_eq, beq_iff_eq] at h
   have hidx : pointIndices[vectorCode v]! = pointIndices.toList[vectorCode v] := by
-    rw [arr_getElem_bang, getD0_of_lt hlen]
+    rw [get!_nat, getD0_of_lt hlen]
   show vectorOfCode pointCodes[pointIndices[vectorCode v]! % 351]! = v ∨
     vectorOfCode pointCodes[pointIndices[vectorCode v]! % 351]! = -v
   rw [hidx]
@@ -93,11 +85,6 @@ theorem diagF3_seven_one_apply (v w : Fin 7 → ZMod 3) : diagF3 7 1 v w = dot v
   rw [diagF3_apply, Fin.sum_univ_seven, dot]
   simp only [diagF3Entry, ite_self, one_mul]
 
-private theorem vector_eq (v : Fin 7 → ZMod 3) :
-    v = ![v 0, v 1, v 2, v 3, v 4, v 5, v 6] := by
-  ext i
-  fin_cases i <;> rfl
-
 @[expose] noncomputable def reflPoint (i : Fin 351) : D3 (diagF3 7 1) :=
   ⟨reflBar (diagF3 7 1) (point i), reflBar_mem_D3 (by
     rw [diagF3_seven_one_apply]
@@ -106,8 +93,8 @@ private theorem vector_eq (v : Fin 7 → ZMod 3) :
 theorem reflPoint_bijective : Function.Bijective reflPoint :=
   Beta.bijective_reflBar_of_reps (isF3Form_diagF3 (by decide)) (by decide) point pointIndex
     (fun i => by rw [diagF3_seven_one_apply]; exact point_norm i) pointIndex_point fun w hw => by
-      rw [diagF3_seven_one_apply, vector_eq w] at hw
-      rw [vector_eq w]
+      rw [diagF3_seven_one_apply, vec_seven_eq w] at hw
+      rw [vec_seven_eq w]
       exact point_pointIndex _ _ _ _ _ _ _ hw
 
 @[expose] noncomputable def reflPointEquiv : Fin 351 ≃ D3 (diagF3 7 1) :=
@@ -147,7 +134,7 @@ theorem point_reflect (i j : Fin 351) :
         -reflectPoint (point i) (point j) := by
   have hn := reflectPoint_norm (point_norm i) (point_norm j)
   generalize reflectPoint (point i) (point j) = w at hn ⊢
-  rw [vector_eq w] at hn ⊢
+  rw [vec_seven_eq w] at hn ⊢
   exact point_pointIndex _ _ _ _ _ _ _ hn
 
 theorem reflPoint_reflect (i j : Fin 351) :

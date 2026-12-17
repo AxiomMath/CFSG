@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCoset
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuJ
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSModelSec
+import CFSG.Certificates.Kernel.GMS78RuSoundS
 
 public section
 
@@ -32,10 +33,6 @@ theorem dElt_mul {X U z : G} (hX : X * X = 1) (hXU : X * U = U * (U * (U * (z * 
     simp (config := { decide := true }) only [dElt, dMul, pow_succ, pow_zero, one_mul, mul_one,
       mul_assoc, hX, hXU, hU4, hzX, hzz, r2, r6, r7, r8, ↓reduceIte, Nat.reduceDiv, Nat.reduceMod,
       Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub, Nat.zero_div, Nat.zero_mod]
-
-theorem fin8Of_val (d : Fin 8) : fin8Of d.val = d := by
-  ext
-  simp [fin8Of, Nat.mod_eq_of_lt d.isLt]
 
 theorem dCode_eq : ∀ d : Fin 8, dCode d =
     linComp ((linComp (dCode 2))^[d.val / 2] linId) (if d.val % 2 = 1 then dCode 1 else linId) := by
@@ -94,7 +91,7 @@ theorem code_mul {g h : G} {r s : Lin8} (hhN : h ∈ normalizer (R : Set G))
 omit hM in
 theorem code_one : ∀ b ∈ gmsA L T, ν ((1 : G) * b * 1⁻¹) = linApply linId (ν b) := by
   intro b _
-  rw [one_mul, inv_one, mul_one, RuSimCode.linApply_linId]
+  rw [one_mul, inv_one, mul_one, KC.GMS.Snd.linApply_id]
 
 theorem code_pow {g : G} {r : Lin8} (hgN : g ∈ normalizer (R : Set G))
     (hg : ∀ b ∈ gmsA L T, ν (g * b * g⁻¹) = linApply r (ν b)) (k : ℕ) :

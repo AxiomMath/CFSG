@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5U3Frame
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3U3
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -16,9 +17,9 @@ open scoped MatrixGroups
 theorem smallSimpleLeaf_u3Ne3 : SmallSimpleLeaf SmallU3Ne3 := by
   intro Y _ _ _ _ hnab _ hPF R S t hD hc _
   obtain ⟨p, f, hp, hp2, hf, h3, hm⟩ := hPF
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥ :=
-    Nobq.centralizer_genFittingFStar_eq_bot hnab
+    centralizer_genFittingFStar_eq_bot hnab
   have hg : Odd (Nat.gcd 3 (p ^ f + 1)) :=
     (by decide : Odd 3).of_dvd_nat (Nat.gcd_dvd_left 3 _)
   obtain ⟨htN, s, hsR, hsN, hs4⟩ :=

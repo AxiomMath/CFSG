@@ -9,17 +9,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.L29GW
 
 open Subgroup CFSG
 
-private theorem pPrimeCore_normal_eq_bot {D : Type} [Group D] [Finite D]
-    (hO : pPrimeCore 2 D = ⊥) (M : Subgroup D) [M.Normal] : pPrimeCore 2 ↥M = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hC : ((pPrimeCore 2 ↥M).map M.subtype).Normal := inferInstance
-  have hcop : Nat.Coprime 2 (Nat.card ((pPrimeCore 2 ↥M).map M.subtype)) := by
-    rw [Subgroup.card_map_of_injective M.subtype_injective]
-    exact pPrimeCore_coprime_card
-  have hle : (pPrimeCore 2 ↥M).map M.subtype ≤ pPrimeCore 2 D := le_sSup ⟨hC, hcop⟩
-  rw [hO, le_bot_iff, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at hle
-  exact le_bot_iff.mp hle
-
 theorem hat_pLayer_equiv_layer {Y : Type} [Group Y] [Finite Y] :
     Nonempty (↥(pLayer Y 2) ⧸ pPrimeCore 2 ↥(pLayer Y 2) ≃* ↥(layer (Y ⧸ pPrimeCore 2 Y))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

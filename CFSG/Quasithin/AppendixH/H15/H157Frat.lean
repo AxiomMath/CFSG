@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H15.H157Nt
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -10,37 +13,6 @@ namespace CFSG.ASVolI.AppH.H157
 
 open CFSG.Quasithin CFSG.Quasithin.H153 CFSG.Quasithin.H.Coc24 CFSG.ASVolI.ChH CFSG.Monster.Code
 
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {G : Type*} [Group G] {H K : Subgroup G}
-    (hHK : H ≤ K) {a : ↥K}
-    (ha : a ∈ Subgroup.normalizer ((H.subgroupOf K : Subgroup ↥K) : Set ↥K)) :
-    (a : G) ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 := (Subgroup.mem_normalizer_iff.1 ha (⟨x, hHK hx⟩ : ↥K)).1
-      (Subgroup.mem_subgroupOf.2 hx)
-    exact Subgroup.mem_subgroupOf.1 h1
-  · intro hx
-    have hxK : a * x * a⁻¹ ∈ K := hHK hx
-    have hxK' : x ∈ K := by
-      have := K.mul_mem (K.mul_mem (K.inv_mem a.2) hxK) a.2
-      simpa [mul_assoc] using this
-    have h1 := (Subgroup.mem_normalizer_iff.1 ha (⟨x, hxK'⟩ : ↥K)).2
-      (Subgroup.mem_subgroupOf.2 (by simpa using hx))
-    exact Subgroup.mem_subgroupOf.1 h1
-
-theorem subgroupOf_zpowers_eq_zpowers {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (hg : g ∈ H) :
-    (Subgroup.zpowers g).subgroupOf H = Subgroup.zpowers (⟨g, hg⟩ : ↥H) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by rw [Subgroup.coe_zpow]; exact hk)⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, by have := congrArg Subtype.val hk; rwa [Subgroup.coe_zpow] at this⟩
 
 theorem MY0_le_Nt_sup_KSp : MY M24g S0 ≤ (Nt ⊓ MY M24g S0) ⊔ KSp := by
   intro σ hσ
@@ -75,10 +47,10 @@ theorem MY0_le_Nt_sup_KSp : MY M24g S0 ≤ (Nt ⊓ MY M24g S0) ⊔ KSp := by
   obtain ⟨a, ha, n, hn, heq⟩ := (Subgroup.mem_sup_of_normal_right).1 hg
   have hsub : (Subgroup.zpowers tP).subgroupOf (MY M24g S0) = Subgroup.zpowers tG := by
     rw [htG]
-    exact subgroupOf_zpowers_eq_zpowers tP_mem_MY0
+    exact zpowers_subgroupOf_eq tP_mem_MY0
   have haN : (a : S24) ∈ Subgroup.normalizer (Subgroup.zpowers tP : Set S24) := by
-    refine mem_normalizer_of_mem_normalizer_subgroupOf (H := Subgroup.zpowers tP)
-      (K := MY M24g S0) (Subgroup.zpowers_le.2 tP_mem_MY0) ?_
+    refine AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf (A := Subgroup.zpowers tP)
+      (C := MY M24g S0) (Subgroup.zpowers_le.2 tP_mem_MY0) ?_
     rw [hsub]
     exact ha
   have haNt : (a : S24) ∈ Nt ⊓ MY M24g S0 :=
@@ -214,7 +186,7 @@ theorem exists_pi_Nt :
           _ = 1 * (u : S24) := by rw [h]
           _ = (u : S24) := by group
       rwa [hnu]
-    · rw [subgroupOf_zpowers_eq_zpowers (zpowers_tP_le_Nt (Subgroup.mem_zpowers tP))]
+    · rw [zpowers_subgroupOf_eq (zpowers_tP_le_Nt (Subgroup.mem_zpowers tP))]
       apply Subgroup.zpowers_le.2
       rw [MonoidHom.mem_ker]
       change piM (Subgroup.inclusion Nt_le_MY0 tNt) = 1

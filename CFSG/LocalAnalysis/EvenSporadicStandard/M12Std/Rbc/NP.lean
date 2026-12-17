@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPStep5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.TopStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.LitCompBInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -87,7 +88,7 @@ theorem false_of_normalized (hNP : KDNP) (h15 : FS79Lemma15Sec G)
     (hS : NPSetting G X u x (zpowers h) s) : False := by
   obtain ⟨c, hc⟩ := hS.exists_conj_h_u hNP h15 hh
   have h1 := hS.dvd_card_centralizer hh
-  rw [hc, card_centralizer_conj, hcard] at h1
+  rw [hc, card_centralizer_conj24650, hcard] at h1
   omega
 
 theorem false_of_setting {T₀ : Subgroup G} {s₀ : G} (hNP : KDNP) (h15 : FS79Lemma15Sec G)

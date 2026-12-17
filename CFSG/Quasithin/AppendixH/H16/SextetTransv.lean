@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.AppendixH.H16.TranspAxis
 public import CFSG.Quasithin.AppendixH.H16.SextetV10
 public import CFSG.Quasithin.AppendixH.H16.SextetData2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -43,15 +45,9 @@ theorem gJ_mem (J : ℕ) : gJ J ∈ imgCd sxKS := by
   simpa [gJ, gJAut] using
     fold_mem J (List.range 6) (fun j hj => List.mem_range.1 hj) 1 (Subgroup.one_mem _)
 
-private theorem foldl_const {M : Type*} (l : List ℕ) (a : M) :
-    l.foldl (fun a _ => a) a = a := by
-  induction l generalizing a with
-  | nil => rfl
-  | cons j l ih => simp [List.foldl_cons, ih]
-
 theorem gJ_zero : gJ 0 = 1 := by
   simp only [gJ, Nat.zero_testBit]
-  exact foldl_const (List.range 6) (1 : MulAut W11)
+  exact foldl_acc (List.range 6) (1 : MulAut W11)
 
 theorem isTranspAxis_ksRho {i : ℕ} (hi : i < 6) :
     IsTranspAxis (ksRho i) US V10 (toW 11 (ctr i)) := by
@@ -124,7 +120,7 @@ theorem gJ_injOn : ∀ J < 64, ∀ J' < 64, gJ J = gJ J' → J = J' := by
 
 theorem exists_gJ_eq :
     ∀ g ∈ imgCd sxKS, ∃ J < 64, g = gJ J := by
-  have : Finite (MulAut W11) := CFSG.Quasithin.H.ZTrans.finite_mulAut_z (V := W11)
+  have : Finite (MulAut W11) := finite_mulAut_z (W := W11)
   let f : Fin 64 → ↥(imgCd sxKS) := fun J => ⟨gJ J, gJ_mem J⟩
   have hf : Function.Injective f := by
     intro J J' h

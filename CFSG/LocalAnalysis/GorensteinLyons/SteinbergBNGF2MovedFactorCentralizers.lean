@@ -43,17 +43,6 @@ theorem le_normalizer_core [Finite G] (M : Subgroup G) :
     M ≤ normalizer (CFSG.inSubgroup (CFSG.pCore 2) M : Set G) := fun h hh =>
   mem_normalizer_fintype fun _ hx => conj_mem_core M ⟨h, hh⟩ hx
 
-theorem map_center_subtype_eq (K : Subgroup G) :
-    (center K).map K.subtype = K ⊓ centralizer (K : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val (mem_center_iff.mp hy ⟨g, hg⟩)
-  · rintro ⟨hxK, hx⟩
-    refine ⟨⟨x, hxK⟩, mem_center_iff.mpr fun g => Subtype.ext ?_, rfl⟩
-    exact mem_centralizer_iff.mp hx g g.2
-
 end SteinbergBN
 
 open SteinbergBN

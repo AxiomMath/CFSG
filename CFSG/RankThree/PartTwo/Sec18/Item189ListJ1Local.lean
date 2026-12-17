@@ -1,13 +1,16 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B1.PilotS5Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec18
 
 open CFSG.Open (walterJ1)
-open CFSG.GH74.Generic.BProg.B1.PilotS5 (walterJ1_split mem_sup_zpowers_of_two mem_zpowers_of_two)
+open CFSG.GH74.Generic.BProg.B1.PilotS5 (walterJ1_split mem_sup_zpowers_of_two)
 
 def kleinAt189 (i : Fin 5) : Subgroup (alternatingGroup (Fin 5)) where
   carrier := {g | g.1 i = i ∧ g * g = 1}
@@ -152,7 +155,7 @@ theorem J1_invariant_sylow_of_involution {x t : walterJ1}
   have hdisj : Disjoint V' (Subgroup.zpowers t) := by
     rw [Subgroup.disjoint_def]
     intro g hgV hgt
-    rcases mem_zpowers_of_two ht2 hgt with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht2 hgt with rfl | rfl
     · rfl
     · exact absurd (hV'L hgV) htL
   have hcardS : Nat.card (V' ⊔ Subgroup.zpowers t : Subgroup walterJ1) = 8 := by
@@ -169,26 +172,6 @@ theorem J1_invariant_sylow_of_involution {x t : walterJ1}
     exact h1
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hxV' hxt ⊢
   rw [Subgroup.map_sup, hxV', hxt]
-
-theorem mem_normalizer_centralizer189 {G : Type*} [Group G] {T : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (T : Set G)) :
-    x ∈ Subgroup.normalizer ((Subgroup.centralizer (T : Set G) : Subgroup G) : Set G) := by
-  have hfwd : ∀ x ∈ Subgroup.normalizer (T : Set G), ∀ y ∈ Subgroup.centralizer (T : Set G),
-      x * y * x⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-    intro x hx y hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro τ hτ
-    have hτ' : x⁻¹ * τ * x ∈ T :=
-      (Subgroup.mem_normalizer_iff.mp hx _).mpr (by simpa [mul_assoc] using hτ)
-    have h1 := Subgroup.mem_centralizer_iff.mp hy _ hτ'
-    calc τ * (x * y * x⁻¹) = x * ((x⁻¹ * τ * x) * y) * x⁻¹ := by group
-      _ = x * (y * (x⁻¹ * τ * x)) * x⁻¹ := by rw [h1]
-      _ = (x * y * x⁻¹) * τ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hfwd x hx y, fun hy => ?_⟩
-  have := hfwd x⁻¹ ((Subgroup.normalizer (T : Set G)).inv_mem hx) _ hy
-  simpa [mul_assoc] using this
 
 theorem J1_centralizer_eq_sylow {T : Subgroup walterJ1}
     (hT4 : Nat.card T = 4) (P : Sylow 2 walterJ1) (hTP : T ≤ P) :
@@ -284,7 +267,7 @@ theorem J1_invariant_sylow_of_card_four {x : walterJ1}
   have hC := J1_centralizer_eq_sylow hT4 P hTP
   refine ⟨P, hTP, P.isPGroup, ?_, (CFSG.Walter.J1Props.jankoHyp.sylow_structure P).1⟩
   rw [← hC]
-  exact mem_normalizer_centralizer189 hxT
+  exact mem_normalizer_centralizer_of_mem hxT
 
 theorem J1_exists_invariant_sylow {x : walterJ1}
     (hx3 : orderOf x = 3) {T : Subgroup walterJ1} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
@@ -323,7 +306,7 @@ theorem J1_exists_invariant_sylow {x : walterJ1}
     have hc : x * t = t * x := by
       have h1 : x * t * x⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hxT t).mp htT
       rw [hTt] at h1
-      rcases mem_zpowers_of_two ht2 h1 with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht2 h1 with h | h
       · exfalso
         apply ht1
         have : x * t = x := by

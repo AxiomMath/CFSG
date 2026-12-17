@@ -20,7 +20,7 @@ theorem exists_pow_two_mem_Q [(Q.subgroupOf M).Normal] {N : Subgroup G} (hQN : Q
     ∃ k : ℕ, n ^ (2 ^ k) ∈ Q := by
   have hnM : n ∈ M := hNM hn
   have hx : QuotientGroup.mk' (Q.subgroupOf M) ⟨n, hnM⟩ ∈ bar M Q N :=
-    (mk_mem_bar_iff_sec4 hQN ⟨n, hnM⟩).mpr hn
+    (mk_mem_bar_iff hQN ⟨n, hnM⟩).mpr hn
   obtain ⟨k, hk⟩ := hN2 ⟨_, hx⟩
   refine ⟨k, ?_⟩
   have h1 : (QuotientGroup.mk' (Q.subgroupOf M) ⟨n, hnM⟩) ^ (2 ^ k) = 1 :=
@@ -48,8 +48,8 @@ theorem sec713Y_of_inputs (h34 : Stroth34Statement) (h311a : Stroth311aStatement
   have hNnorm : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ hc.CN t, g * y * g⁻¹ ∈ hc.CN t := by
     intro g hg y hy
     refine mem_CN_conj_of_normalizes hc (hRM hg) ?_ ?_ hy
-    · exact conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-    · exact conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+    · exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hg)
   have hZ0n : ∀ g ∈ Rt M (LB M Q B) t, ∀ y ∈ Z0, g * y * g⁻¹ ∈ Z0 := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp
       (hZ0.mem_normalizer (fun ρ hρ y hy => hnormQ ρ (hRM hρ) y hy) hg) y).mp hy

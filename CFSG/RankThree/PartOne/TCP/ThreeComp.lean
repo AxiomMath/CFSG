@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.TCP.SurvStruct
 public import CFSG.RankThree.PartOne.TCP.FixedRank
 public import CFSG.RankThree.PartOne.S11d.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,30 +32,6 @@ theorem exists_isotropic_of_normalizes {K : Type} [Field K] [Finite K] [CharP K 
     rw [CFSG.RankThree.Classical.spForm_apply]
     exact h
   · exact hWE x (Subgroup.mem_zpowers x) w hw
-
-theorem normalizer_map_of_mulEquiv {T P : Type*} [Group T] [Group P] (e : T ≃* P) {x : T}
-    {S : Subgroup T} (hx : x ∈ Subgroup.normalizer (S : Set T)) :
-    e x ∈ Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup P) : Set P) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  obtain ⟨s, rfl⟩ := e.surjective y
-  have h1 : e s ∈ (S.map e.toMonoidHom : Subgroup P) ↔ s ∈ S := by
-    constructor
-    · rintro ⟨t, ht, hts⟩
-      have : t = s := e.injective hts
-      exact this ▸ ht
-    · intro hs
-      exact ⟨s, hs, rfl⟩
-  have h2 : e x * e s * (e x)⁻¹ = e (x * s * x⁻¹) := by simp [map_mul, map_inv]
-  have h3 : e (x * s * x⁻¹) ∈ (S.map e.toMonoidHom : Subgroup P) ↔ x * s * x⁻¹ ∈ S := by
-    constructor
-    · rintro ⟨t, ht, hts⟩
-      have : t = x * s * x⁻¹ := e.injective hts
-      exact this ▸ ht
-    · intro hs
-      exact ⟨_, hs, rfl⟩
-  rw [h2, h1, h3]
-  exact (Subgroup.mem_normalizer_iff.mp hx s)
 
 theorem component_of_commutator_data {T P : Type} [Group T] [Group P] (e : T ≃* P) {x : T}
     (α : MulAut T) (hαx : α x = x) {D : Subgroup P} (hDq : CFSG.IsQuasisimple ↥D)
@@ -99,7 +78,7 @@ theorem component_of_commutator_data {T P : Type} [Group T] [Group P] (e : T ≃
       rw [hC, Subgroup.mem_centralizer_singleton_iff] at hy ⊢
       rw [← hαx, commute_map_iff α.injective]
       exact hy
-    have hperf : ⁅D', D'⁆ = D' := KCUnitary.commutator_eq_of_isPerfect hD'q.1
+    have hperf : ⁅D', D'⁆ = D' := PartTwo.Sec6.commutator_self_eq_of_isPerfect hD'q.1
     have hg' : g ∈ ⁅D', D'⁆ := hperf.symm ▸ hg
     have hmap : ⁅D', D'⁆.map α.toMonoidHom = ⁅D'.map α.toMonoidHom, D'.map α.toMonoidHom⁆ :=
       Subgroup.map_commutator _ _ _
@@ -133,8 +112,8 @@ theorem threeCompBL_PSp : ThreeCompBL .PSp := by
   obtain ⟨K, _, _, k₀, _, _, hn2, hK, hk₀, ⟨eT⟩, ⟨eF⟩⟩ :=
     psp_concrete hp hp5 hrank hf₀ hM hαp hαinn hLR hFix
   have hp2 : p ≠ 2 := by omega
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
-  have : CharP k₀ 2 := K128.charP_two_of_card_eq_two_pow hk₀
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have : CharP k₀ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hk₀
   have hpK : ¬ p ∣ Nat.card K := not_dvd_card_of_charTwo hp hp2
   have hpk : ¬ p ∣ Nat.card k₀ := not_dvd_card_of_charTwo hp hp2
   have hQ : Nat.card K = Nat.card k₀ ^ p := by rw [hK, hk₀, ← pow_mul, mul_comm]

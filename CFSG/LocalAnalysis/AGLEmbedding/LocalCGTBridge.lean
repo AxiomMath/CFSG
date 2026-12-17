@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.AGLEmbedding.LocalCGTBridgeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -22,13 +23,6 @@ theorem kProper_of_isKGroup {X : Type} [Group X] (h : CFSG.Open.IsKGroup X) :
     CFSG.Assembly.KProper CFSG.Assembly.InCatalog X :=
   CFSG.KCore.KGroupNonab.kProperNonab h
 
-theorem isCharacteristicP_of_charTwo {X : Subgroup G} (h : CharTwo X) :
-    CFSG.IsCharacteristicP 2 ↥X := CFSG.QuasithinUnique.charTwo_iff_isCharacteristicP.mp h
-
-theorem isSylowOf_of_isSylowTwoOf {T X : Subgroup G} (h : IsSylowTwoOf T X) :
-    IsSylowOf 2 T X :=
-  h
-
 theorem open_isSubnormal_of_subgroupOf {K X : Subgroup G} (hKX : K ≤ X)
     (h : (K.subgroupOf X).IsSubnormal) : CFSG.Open.IsSubnormal K X :=
   (CFSG.Open.IsSubnormal.iff_subgroupOf hKX).2 h
@@ -43,7 +37,7 @@ theorem ne_bot_of_isSylowTwoOf {X T : Subgroup G} (hchar : CharTwo X) (hT : IsSy
   obtain ⟨-, -, hidx⟩ := hT
   rw [Subgroup.bot_subgroupOf, Subgroup.index_bot] at hidx
   have hP : IsPGroup 2 (pCoreOf 2 X) := by
-    have h := CGT.PushingUpLit.isPGroup_oTwoIn X
+    have h := CGT.PushingUpLit.SixThree.isPGroup_oTwoIn X
     rwa [← NoXBlock.blockQ_eq_oTwoIn] at h
   have hPX : pCoreOf 2 X ≤ X := by
     rintro _ ⟨y, -, rfl⟩
@@ -92,7 +86,7 @@ theorem aschbacherLocalCGTBlock_of_factorization
     exact hne (le_antisymm (cgsIn_le ⊥ T) bot_le)
   have hT1 : T ≠ ⊥ := LocalCGT.ne_bot_of_isSylowTwoOf hchar hT hX
   obtain ⟨Y, ⟨hYX, hYs, hYx⟩, hYM⟩ := h.relative (LocalCGT.kProper_of_isKGroup hK)
-    (LocalCGT.isCharacteristicP_of_charTwo hchar) (LocalCGT.isSylowOf_of_isSylowTwoOf hT)
+    (GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo hchar) (LocalCGT.isSylowOf_of_isSylowTwoOf hT)
     (LocalCGT.centralizer_inf_le_cgsIn hT.2.1 hT1) LocalCGT.normalizer_inf_le_cgsIn hXM
   exact ⟨Y, hYX, LocalCGT.open_isSubnormal_of_subgroupOf hYX hYs,
     LocalCGT.inClassXBlock_of_inClassX hYx, hYM⟩

@@ -50,16 +50,16 @@ theorem Abar_inf_Bbar (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) {k : S.M}
     (S.Lbar g ⊓ Nbar S g t) ⊓ (S.Lbar ((k : G) * g) ⊓ Nbar S g t) = zpowers t := by
   obtain ⟨hR, -, -⟩ := timmesfeld_4_7_b hCE X.H X.hNo X.C X.ht X.ht1 X.hVQ (Or.inr X.hΩ) hk hβ
   refine le_antisymm ?_ ((zpowers_le).mpr ⟨X.t_mem_Abar, mem_Lbar_mul_of_mem_Rbar X.H X.ht hk,
-    self_mem_Nbar X.H X.ht⟩)
+    S5.mem_Nbar_self X.H X.ht⟩)
   rw [← timmesfeld_4_7_c X.H X.C X.ht X.ht1 X.hVQ]
   intro x hx
   refine ⟨mem_centralizer_iff.mpr fun y hy => ?_, hx.1.1⟩
   rw [SetLike.mem_coe, hR] at hy
   have hle : S.Lbar g ⊔ S.Lbar ((k : G) * g) ≤ centralizer ({x} : Set S.O) := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
-    · exact mem_centralizer_singleton_iff.mpr (S4.Lbar_comm S X.haQ hz hx.1.1)
+    · exact mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S X.haQ hz hx.1.1)
     · exact mem_centralizer_singleton_iff.mpr
-        (S4.Lbar_comm S (X.H.mul k).conj_mem hz hx.2.1)
+        (Setting.Lbar_comm S (X.H.mul k).conj_mem hz hx.2.1)
   exact mem_centralizer_singleton_iff.mp (hle hy)
 
 theorem mem_Lbar_of_comm_tau_aux (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (F : Frame X)
@@ -73,8 +73,8 @@ theorem mem_Lbar_of_comm_tau_aux (hCE : CentralExtInput.{u}) (X : Hyp10 S g t) (
   have hny : y * n * y⁻¹ * n⁻¹ ∈ zpowers t := by
     rw [← hcomm n hnR0 y hyY, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
-  have hxt : x * t = t * x := S4.Lbar_comm S X.haQ hxL X.ht
-  have hyt : y * t = t * y := S4.Lbar_comm S X.haQ hyL X.ht
+  have hxt : x * t = t * x := Setting.Lbar_comm S X.haQ hxL X.ht
+  have hyt : y * t = t * y := Setting.Lbar_comm S X.haQ hyL X.ht
   have hA : ∀ a ∈ S.Lbar g ⊓ Nbar S g t, a * n * a⁻¹ * n⁻¹ ∈ zpowers t :=
     fun a ha => NQHyp.comm a ha.2 n hn
   have hxR := Lbar_le_Rbar X.ht hxL

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34D
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.SecModDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem stab_le_normalizer_Cb (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (
   intro x
   have h1 := Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Vn δ hg) x
   have h2 := Subgroup.mem_normalizer_iff.mp
-    (normalizer_le_normalizer_centralizer _ (le_normalizer_oTwoRes _ hg)) x
+    (normalizer_le_centralizer_normalizer _ (le_normalizer_oTwoRes _ hg)) x
   constructor
   · intro hx
     exact ⟨h1.mp hx.1, h2.mp hx.2⟩

@@ -56,8 +56,8 @@ theorem le_normalizer_of_balance {u r : F} (hr2 : r * r = 1) (hr1 : r ≠ 1) (hu
   have hLsubY : IsSubnormal LY
       (Subgroup.centralizer ((Subgroup.zpowers a₀ : Subgroup ↥Y) : Set ↥Y)) := by
     rw [hcentA]
-    have h1 : IsSubnormal (L.subgroupOf R) ⊤ := Components.chain_of_mathlib_subnormal hLsub
-    have h2 := Components.chain_map (Subgroup.inclusion hRY) h1
+    have h1 : IsSubnormal (L.subgroupOf R) ⊤ := IsSubnormal.of_mathlib hLsub
+    have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (Subgroup.inclusion hRY) h1
     have e1 : (L.subgroupOf R).map (Subgroup.inclusion hRY) = LY := by
       ext x
       constructor
@@ -81,12 +81,12 @@ theorem le_normalizer_of_balance {u r : F} (hr2 : r * r = 1) (hr1 : r ≠ 1) (hu
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
     exact Group.IsPerfect.commutator_eq_top
   have hLq0 : CFSG.Open.IsQuasisimple (↥L ⧸ componentClassificationOddCore ↥L) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq
         (CatalogueBAlternating.primeCore_two_eq_oddCore ↥L).symm)
       (CatalogueBAlternating.quasisimple_iff_native.mp hLqs)
   have hLYq : CFSG.Open.IsQuasisimple (↥LY ⧸ componentClassificationOddCore LY) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (componentClassificationOddCore LY) (componentClassificationOddCore L)
         e (OddCore.equiv_invariant e)) hLq0
   have hLYlayer : LY ≤ TwoLayer.subgroup ↥Y :=

@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerMonomialIrred
 public import CFSG.LocalAnalysis.StandardType.GGF4TwoThreeCCentHolds
 public import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6Hom
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

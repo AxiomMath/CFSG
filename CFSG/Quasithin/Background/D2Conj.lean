@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Decomp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -68,14 +69,10 @@ theorem commSub_conjBy (g : MulAut V) (W : Subgroup V) (A : Subgroup (MulAut V))
     refine ⟨g * y * g⁻¹, mem_conjBy_of_mem hy, g w, ⟨w, hw, rfl⟩, ?_⟩
     simp [map_mul, map_inv, mul_assoc]
 
-theorem map_top_toMonoidHom (g : MulAut V) : (⊤ : Subgroup V).map g.toMonoidHom = ⊤ := by
-  rw [Subgroup.map_top]
-  exact MonoidHom.range_eq_top.mpr g.surjective
-
 theorem commIter_conjBy (g : MulAut V) (A : Subgroup (MulAut V)) (k : ℕ) :
     commIter ⊤ (conjBy g A) k = (commIter ⊤ A k).map g.toMonoidHom := by
   induction k with
-  | zero => exact (map_top_toMonoidHom g).symm
+  | zero => exact (map_top_mulAut g).symm
   | succ k ih =>
     show commSub (commIter ⊤ (conjBy g A) k) (conjBy g A) =
       (commSub (commIter ⊤ A k) A).map g.toMonoidHom
@@ -121,10 +118,6 @@ theorem conjBy_mem_kRle {X A : Subgroup (MulAut V)} {k : ℕ} {r : ℚ} (hA : A 
     {g : MulAut V} (hg : g ∈ X) : conjBy g A ∈ kRle X k r :=
   ⟨⟨hA.1.1.conjBy hg, by rw [rAV_conjBy]; exact hA.1.2⟩,
     (commSeries_conjBy_eq_bot_iff g A k).mpr hA.2⟩
-
-theorem QhatStar_le [Finite V] {X A : Subgroup (MulAut V)} (hA : A ∈ QhatStar X) : A ≤ X := by
-  obtain ⟨r, -, -, ⟨⟨hA2, -⟩, -⟩, -⟩ := QhatStar_spec hA
-  exact hA2.le
 
 theorem conjBy_mem_QhatStar [Finite V] {X A : Subgroup (MulAut V)} (hA : A ∈ QhatStar X)
     {g : MulAut V} (hg : g ∈ X) : conjBy g A ∈ QhatStar X := by
@@ -199,5 +192,22 @@ theorem mem_sylow2Of_of_card {X B : Subgroup (MulAut V)} (hBX : B ≤ X) (hB : I
     exact h (even_iff_two_dvd.mpr hd)
 
 end Sylow
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+
+public theorem mem_Jhat_conj {W : Type*} [CommGroup W] [Finite W] {X : Subgroup (MulAut W)}
+    {g y : MulAut W} (hg : g ∈ X) (hy : y ∈ Jhat X) : g * y * g⁻¹ ∈ Jhat X := by
+  have key : (Jhat X).map (MulAut.conj g).toMonoidHom ≤ Jhat X := by
+    unfold Jhat
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun A => ?_
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun hA => ?_
+    exact le_iSup₂_of_le (conjBy g A) (conjBy_mem_QhatStar hA hg) le_rfl
+  exact key ⟨y, hy, rfl⟩
 
 end CFSG.Quasithin

@@ -54,7 +54,7 @@ theorem minimalLocalFailure_central_sylow_right_conjugate {z : G}
 theorem minimalLocalFailure_right_conjugate {H : Subgroup G} {z : G}
     (h : MinimalInvolutionPointLocalFailure H z) (g : G) (hg : g ∈ H) :
     MinimalInvolutionPointLocalFailure H (rightConjugateElem z g) := by
-  have hlocal := local_point_datum_right_conjugate h.local_datum g
+  have hlocal := ProperTwoGeneratedCore.LocalCriterionTripleSylow.local_embedding_right_conjugate h.local_datum g
   rw [minimalLocalFailure_point_right_conjugate H g hg] at hlocal
   refine ⟨hlocal, minimalLocalFailure_central_sylow_right_conjugate h.central_sylow g,
     ?_, h.smaller⟩

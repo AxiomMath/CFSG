@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzF53B3O1Kern
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O1Gen
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3OrthDefs
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3A6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -58,10 +60,10 @@ theorem R_ne_Zv (hB : B3FactsO H M S) {μ x y : Geo H M} (hμ : vtype μ = true)
   have hxf : vtype x = false := vtype_nbr_of_true hx hμ
   have hyf : vtype y = false := vtype_nbr_of_true hy hμ
   have hdist : dist x y = 2 := N37.dist_eq_two_of_nbrs hx hy hxy
-  obtain ⟨u, huV, huQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hBl.not_vn_le_qv x y hxf hdist)
+  obtain ⟨u, huV, huQ⟩ := not_le_iff_exists_mem_notMem.mp (hBl.not_vn_le_qv x y hxf hdist)
   have huQμ : u ∈ Qv μ := vn_le_qv_of_dist hB.toB3Base (N37.dist_le_one_of_adj hx.symm) huV
   have huS : u ∈ stab μ ⊓ stab y :=
-    ⟨N37.Qv_le_stab_self μ huQμ, Qv_le_stab_of_mem_nbrs hA hy huQμ⟩
+    ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self μ huQμ, Qv_le_stab_of_mem_nbrs hA hy huQμ⟩
   refine orth_not_comm_fixed (hB.orth y hyf) (quot_stab_five hA hyf)
     (N37.sylow_inf_stab hA hy.symm) huS huQ ?_
   intro v hv s hs
@@ -120,7 +122,7 @@ theorem cv_eq_of_le (hB : B3FactsO H M S) {y μ : Geo H M} (hy : vtype y = false
       intro g hg
       have hg' := hg
       rw [hcs] at hg'
-      refine ⟨N37.Qv_le_stab_self y hg', fun c hc => ?_⟩
+      refine ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self y hg', fun c hc => ?_⟩
       have h1 := hQ g hg c (hCV hc)
       exact h1
     exact fun g hg => (sup_le hL hQT hg).2
@@ -132,15 +134,15 @@ theorem cv_eq_of_le (hB : B3FactsO H M S) {y μ : Geo H M} (hy : vtype y = false
   have hFpn : ∀ g ∈ stab y, ∀ f ∈ oTwoRes (stab y) ⊔ cSecIn (stab y) (Cv y) (Vn y),
       g * f * g⁻¹ ∈ oTwoRes (stab y) ⊔ cSecIn (stab y) (Cv y) (Vn y) := by
     intro g hg
-    refine conj_mem_sup (fun a ha => ?_) (fun b hb => ?_)
+    refine conj_mem_sup_of_conj_mem (fun a ha => ?_) (fun b hb => ?_)
     · exact Subgroup.mem_sup_left
         ((Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoRes (stab y) hg) a).mp ha)
     · rw [hcs] at hb
       refine Subgroup.mem_sup_right ?_
       rw [hcs]
-      exact (Subgroup.mem_normalizer_iff.mp (N37.stab_le_normalizer_Qv y hg) b).mp hb
+      exact (Subgroup.mem_normalizer_iff.mp (Stellmacher.S34.stab_le_normQv y hg) b).mp hb
   have hVc : ∀ a ∈ Vn y, ∀ b ∈ Vn y, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_elemAbelian (hBl.elemAbelian_vn y) ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hBl.elemAbelian_vn y) ha hb
   have hsZ : ∀ z ∈ Zv μ, s * z * s⁻¹ * z⁻¹ ∈ Zv y := fun z hz =>
     comm_zv_mem hB.toB3Base hy (show μ ∈ nbrs y from hμ) ⟨hsS.2, hsS.1⟩ hz
   have hV : ∀ N : Subgroup G, (∀ g ∈ stab y, ∀ z ∈ Zv μ, g * z * g⁻¹ ∈ N) → Vn y ≤ N := by
@@ -214,17 +216,17 @@ theorem card_R (hB : B3FactsO H M S) {μ x y : Geo H M} (hμ : vtype μ = true) 
       have hc2 : Nat.card (Cv y) = 2 := by rw [hcy]; exact hB.card_two y hyf
       rw [inf_of_le_left hCyR, hc2, h16] at h1
       omega
-    obtain ⟨u, huV, huQ⟩ := IsConcreteLE.not_le_iff_exists.mp (hBl.not_vn_le_qv x y hxf hdist)
+    obtain ⟨u, huV, huQ⟩ := not_le_iff_exists_mem_notMem.mp (hBl.not_vn_le_qv x y hxf hdist)
     have huQμ : u ∈ Qv μ := vn_le_qv_of_dist hB.toB3Base (N37.dist_le_one_of_adj hx.symm) huV
     have huS : u ∈ stab μ ⊓ stab y :=
-      ⟨N37.Qv_le_stab_self μ huQμ, Qv_le_stab_of_mem_nbrs hA hy huQμ⟩
+      ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self μ huQμ, Qv_le_stab_of_mem_nbrs hA hy huQμ⟩
     have hRn : stab μ ⊓ stab y ≤ Subgroup.normalizer (R : Set G) :=
       inf_le_left.trans (vn_inf_normal_of hB.toB3Base hxy.symm hμ hx hy)
     have hcomm : ∀ r ∈ R, u * r = r * u := fun r hr =>
-      mul_comm_of_elemAbelian (hBl.elemAbelian_vn x) huV hr.1
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hBl.elemAbelian_vn x) huV hr.1
     have hRV : R ≤ Vn y := inf_le_right
     have hVc : ∀ a ∈ Vn y, ∀ b ∈ Vn y, a * b = b * a := fun a ha b hb =>
-      mul_comm_of_elemAbelian (hBl.elemAbelian_vn y) ha hb
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hBl.elemAbelian_vn y) ha hb
     have hidx : (R.subgroupOf (Vn y)).index = 2 := by
       have h1 := (R.subgroupOf (Vn y)).card_mul_index
       have h2 : Nat.card (R.subgroupOf (Vn y)) = Nat.card R :=

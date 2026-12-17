@@ -4,6 +4,7 @@ public import CFSG.Goldschmidt.StatementsH
 import CFSG.Goldschmidt.Steps.Components
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.Goldschmidt.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open CFSG.ComponentClassification
 section Act
 
 variable {G : Type*} [Group G]
-
-private theorem comm_of_mem_isMulCommutative {H : Subgroup G} (hH : IsMulCommutative H) {x y : G}
-    (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (hH.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
 
 private theorem act_mul {L : Subgroup G} {y₁ y₂ ℓ₁ ℓ₂ : G} (hℓ₁ : ℓ₁ ∈ L)
     (h₁ : ∀ x ∈ L, y₁⁻¹ * x * y₁ = ℓ₁⁻¹ * x * ℓ₁) (h₂ : ∀ x ∈ L, y₂⁻¹ * x * y₂ = ℓ₂⁻¹ * x * ℓ₂) :
@@ -67,20 +64,6 @@ private theorem act_pow {L : Subgroup G} {y ℓ : G} (hℓ : ℓ ∈ L)
     rw [pow_succ, pow_succ]
     exact act_mul (L.pow_mem hℓ m) ih h x hx
 
-private theorem mul_inv_mem_centralizer_of_act {L : Subgroup G} {y ℓ : G}
-    (h : ∀ x ∈ L, y⁻¹ * x * y = ℓ⁻¹ * x * ℓ) : y * ℓ⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  calc x * (y * ℓ⁻¹) = y * (y⁻¹ * x * y) * ℓ⁻¹ := by group
-    _ = y * (ℓ⁻¹ * x * ℓ) * ℓ⁻¹ := by rw [h x hx]
-    _ = y * ℓ⁻¹ * x := by group
-
-private theorem coe_mem_centralizer_of_mem_center {L : Subgroup G} {z : L}
-    (hz : z ∈ Subgroup.center L) : (z : G) ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨x, hx⟩)
-
 private theorem mem_center_of_coe_mem_centralizer {L : Subgroup G} {z : L}
     (hz : (z : G) ∈ Subgroup.centralizer (L : Set G)) : z ∈ Subgroup.center L := by
   rw [Subgroup.mem_center_iff]
@@ -121,7 +104,7 @@ private theorem sq_eq_one_of_mem_closure {k : Set G} (hk : ∀ x ∈ k, x ^ 2 = 
   | mem x hx => exact hk x hx
   | one => exact one_pow 2
   | mul x y hx hy ihx ihy =>
-    have hxy : Commute x y := comm_of_mem_isMulCommutative hcomm hx hy
+    have hxy : Commute x y := szb_comm_of_isMulComm hcomm hx hy
     rw [hxy.mul_pow, ihx, ihy, one_mul]
   | inv x _ ih => rw [inv_pow, ih, inv_one]
 
@@ -193,7 +176,7 @@ theorem N17_of (h11b : S_N11b) : S_N17 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hK.2.2.2
   obtain ⟨PK, hPK⟩ := exists_sylow_eq_subgroupOf S
-    (Components.mathlib_subnormal_of_chain hK.2.1 Subgroup.IsSubnormal.top)
+    (IsSubnormal.mathlib hK.2.1 Subgroup.IsSubnormal.top)
   let T : Sylow 2 (K ⧸ Subgroup.center K) := PK.mapSurjective (QuotientGroup.mk'_surjective _)
   have hmemT : ∀ k : K, (k : K ⧸ Subgroup.center K) ∈ (T : Subgroup _) ↔
       (k : G) ∈ (S : Subgroup G) := by
@@ -211,7 +194,7 @@ theorem N17_of (h11b : S_N11b) : S_N17 := by
       hind.2 k₂ ⟨(hmemT k₂).1 hs₂T, k₂.2⟩ ((mk_sq_eq_one_iff k₂).1 hs₂2)
     have h12 := act_mul k₁.2 h₁ h₂
     have h21 := act_mul k₂.2 h₂ h₁
-    rw [comm_of_mem_isMulCommutative hAab ha₁ ha₂] at h12
+    rw [szb_comm_of_isMulComm hAab ha₁ ha₂] at h12
     have heq : ((k₁ * k₂ : K) : K ⧸ Subgroup.center K) = ((k₂ * k₁ : K) : K ⧸ Subgroup.center K) :=
       mk_eq_of_act fun x hx => by
         push_cast
@@ -346,32 +329,18 @@ private theorem pCore_le_center_of_le {B : Subgroup Z} (hBab : IsMulCommutative 
   have hEC : goldschmidtLayer Z ≤ Subgroup.centralizer (CFSG.Open.pCore 2 Z : Set Z) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1
       (Layer.commutes_with_solvable_subnormal (CFSG.Open.pCore 2 Z)
-        (Components.chain_of_mathlib_subnormal hn.isSubnormal))
+        (IsSubnormal.of_mathlib hn.isSubnormal))
   intro q hq
   rw [Subgroup.mem_center_iff]
   intro z
   have hle : CFSG.Open.pCore 2 Z ⊔ goldschmidtLayer Z ≤ Subgroup.centralizer ({q} : Set Z) := by
     refine sup_le (fun y hy => ?_) (fun y hy => ?_)
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_mem_isMulCommutative hBab (hO2B hy) (hO2B hq)
+      exact szb_comm_of_isMulComm hBab (hO2B hy) (hO2B hq)
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.1 (hEC hy) q hq).symm
   rw [hZE] at hle
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle (Subgroup.mem_top z))
-
-private theorem pCore_eq_bot_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    [Group.IsPerfect Q] : CFSG.Open.pCore 2 Q = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal (G := Q) 2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.Open.pCore 2 Q) with h | h
-  · exact h
-  · exfalso
-    have hp : IsPGroup 2 Q := by
-      have := CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup (G := Q) 2
-      rw [h] at this
-      exact this.of_equiv Subgroup.topEquiv
-    have := hp.isNilpotent
-    exact Group.IsPerfect.not_isSolvable Q inferInstance
 
 private theorem inducesOmega1_of_core {n : ℕ} (hIH : IH n) (hZn : Nat.card Z < n)
     (P : Sylow 2 Z) {B : Subgroup Z} (hBP : B ≤ P) (hBab : IsMulCommutative B)
@@ -434,7 +403,7 @@ private theorem inducesOmega1_of_core {n : ℕ} (hIH : IH n) (hZn : Nat.card Z <
     show (ℓ₁ : L ⧸ Subgroup.center L) * ℓ₂ = ℓ₂ * ℓ₁
     have h12 := act_mul ℓ₁.2 h₁ h₂
     have h21 := act_mul ℓ₂.2 h₂ h₁
-    rw [comm_of_mem_isMulCommutative hBab hb₁ hb₂] at h12
+    rw [szb_comm_of_isMulComm hBab hb₁ hb₂] at h12
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     exact mk_eq_of_act fun x hx => by
       push_cast
@@ -535,16 +504,6 @@ end Induced
 section Setup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem exists_sylow_of_fusionIsSylowIn {T X : Subgroup G}
-    (hTX : fusionIsSylowIn 2 T X) : ∃ P : Sylow 2 X, (P : Subgroup X) = T.subgroupOf X := by
-  obtain ⟨hTX, hT, hmax⟩ := hTX
-  refine ⟨⟨T.subgroupOf X, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map X.subtype) (Subgroup.map_subtype_le Q) (hQ.map X.subtype) fun s hs =>
-    ⟨⟨s, hTX hs⟩, hTQ (show (⟨s, hTX hs⟩ : X) ∈ T.subgroupOf X from hs), rfl⟩
-  rw [← h1]
-  exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective Q).ge
 
 private theorem sylow_inf_and_frattini {T X M : Subgroup G} (hMX : M ≤ X)
     (hMn : (M.subgroupOf X).Normal) (PX : Sylow 2 X) (hPX : (PX : Subgroup X) = T.subgroupOf X) :
@@ -692,7 +651,7 @@ theorem N16_of (h1 : S_N1) :
     ⟨⟨a, hAX ha⟩, Subgroup.subset_normalClosure (Subgroup.mem_subgroupOf.2 ha), rfl⟩
   have hMnX : ∀ x ∈ X, ∀ m ∈ M, x * m * x⁻¹ ∈ M := fun x hx m hm =>
     hMn.conj_mem ⟨m, hMX hm⟩ hm ⟨x, hx⟩
-  obtain ⟨PX, hPX⟩ := exists_sylow_of_fusionIsSylowIn hTX
+  obtain ⟨PX, hPX⟩ := G3a.exists_sylow_of_fusionIsSylowIn hTX
   obtain ⟨⟨PM, hPM⟩, hfrat⟩ := sylow_inf_and_frattini hMX hMn PX hPX
   have hdec : ∀ x ∈ X, ∃ h ∈ X ⊓ Subgroup.normalizer (A : Set G), ∃ m ∈ M, x = h * m := by
     intro x hx
@@ -743,7 +702,7 @@ theorem N16_of (h1 : S_N1) :
     (A.subgroupOf M) (goldschmidtOddCore M) hAPM hclM
   obtain ⟨ha, hb, hc⟩ := id hC
   have hBab : IsMulCommutative (barOf M A) :=
-    isMulCommutative_map (isMulCommutative_subgroupOf hAab M) _
+    isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hAab M) _
   have hO2B : CFSG.Open.pCore 2 (M ⧸ goldschmidtOddCore M) ≤ barOf M A := by
     show _ ≤ (A.subgroupOf M).map (QuotientGroup.mk' (goldschmidtOddCore M))
     rw [hb]

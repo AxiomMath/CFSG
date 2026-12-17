@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,9 +15,6 @@ variable {p f : ℕ} {K : Type} [Field K] {n : ℕ}
 theorem IsPrimeFormGram.barTranspose {C : GL (Fin n) K} (hC : IsPrimeFormGram C)
     (h : UnitaryFieldData p f K) : ((C : Matrix (Fin n) (Fin n) K).map h.bar)ᵀ = C := by
   rw [hC.map_eq h.bar, hC.symm]
-
-theorem primeFormGram_det_ne_zero (C : GL (Fin n) K) : (C : Matrix (Fin n) (Fin n) K).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp C.isUnit).ne_zero
 
 theorem scalar_barTranspose_mul_mul (h : UnitaryFieldData p f K) {ι : Type} [Fintype ι]
     [DecidableEq ι] (G : Matrix ι ι K) (c : K) :
@@ -47,7 +45,7 @@ variable (h : UnitaryFieldData p f K) {r ε : ℕ} {C : GL (Fin (2 * r + ε)) K}
 theorem primeFormPsi_surjective_hyp (hr : 1 ≤ r) (hε : ε ≤ 1) (hn : 3 ≤ 2 * r + ε)
     (hq : ¬(2 * r + ε = 3 ∧ p ^ f = 2)) : Function.Surjective (primeFormPsi h hC) := by
   obtain ⟨W, hW⟩ := exists_isGramHypTransport h (C : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K)
-    (hC.barTranspose h) (primeFormGram_det_ne_zero C)
+    (hC.barTranspose h) (det_ne_zero_of_gl C)
   intro α
   obtain ⟨x₀, hx₀⟩ := semilinearAutHom_surjective_of_admissible h hr hε hn hq
     (MulAut.congr (gramHypProjEquiv h _ hW) α)
@@ -77,7 +75,7 @@ theorem primeFormPsi_eq_one_iff_hyp (hr : 1 ≤ r) (hε : ε ≤ 1) (hn : 3 ≤ 
   · intro h1
     obtain ⟨W, hW⟩ := exists_isGramHypTransport h
       (C : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) (hC.barTranspose h)
-      (primeFormGram_det_ne_zero C)
+      (det_ne_zero_of_gl C)
     have hB := gramToHypSemiGL_mem hC.map_eq_ringEquiv hW x.left.2 x.right
     obtain ⟨y, hy⟩ : ∃ y : semilinearSimilitudes h r ε, (y : SemiGL (HypIndex r ε) K) =
         ⟨gramToHypSemiGL hW x.left x.right, x.right⟩ :=
@@ -246,7 +244,7 @@ theorem norm_det_eq_one (C : GL (Fin n) K) {A : GL (Fin n) K}
   rw [det_mul, det_mul, det_transpose, show (A : Matrix (Fin n) (Fin n) K).map h.bar =
     h.bar.mapMatrix (A : Matrix (Fin n) (Fin n) K) from rfl, ← RingHom.map_det] at hdet
   rw [UnitaryFieldData.norm]
-  apply mul_right_cancel₀ (primeFormGram_det_ne_zero C)
+  apply mul_right_cancel₀ (det_ne_zero_of_gl C)
   linear_combination hdet
 
 theorem card_primeFormD_quotient_dvd (C : GL (Fin n) K) :
@@ -301,7 +299,7 @@ theorem nonempty_primeFormP_mulEquiv (h : UnitaryFieldData p f K) {C : GL (Fin n
     Nonempty (primeFormP h (C : Matrix (Fin n) (Fin n) K) ≃* unitaryPSU h n) := by
   obtain ⟨r, ε, rfl⟩ : ∃ r ε, n = 2 * r + ε := ⟨n / 2, n % 2, by omega⟩
   obtain ⟨W, hW⟩ := exists_isGramHypTransport h (C : Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K)
-    (hC.barTranspose h) (primeFormGram_det_ne_zero C)
+    (hC.barTranspose h) (det_ne_zero_of_gl C)
   obtain ⟨R, hR⟩ := exists_isHypTransport h (r := r) (ε := ε)
   exact ⟨(gramHypProjEquiv h _ hW).trans (hypProjTransport h hR)⟩
 
@@ -339,3 +337,22 @@ theorem unitary_prime_form_full_semilinear_realization (h : UnitaryFieldData p f
     infer_instance
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.SeitzReduction.UnitaryPilot
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ComponentClassification.OuterAutomorphisms
+open CFSG.ComponentClassification
+variable {f : ℕ} {K : Type} [Field K] {n : ℕ} (h : UnitaryFieldData 2 f K)
+
+public theorem _root_.CFSG.Quasithin.U31521.inner_le_primeFormD_aux (C : Matrix (Fin n) (Fin n) K) :
+    inner (primeFormP h C) ≤ primeFormD h C := by
+  intro α hα
+  obtain ⟨s, rfl⟩ := (mem_inner_primeFormP h C α).1 hα
+  exact ⟨_, rfl⟩
+
+end CFSG.SeitzReduction.UnitaryPilot

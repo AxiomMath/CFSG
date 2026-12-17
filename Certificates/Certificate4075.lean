@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieuInputs
 import Certificates.Kernel.LocalQT.Base.C4075
-import CFSG.Certificates.Kernel.LocalQTBaseSound
+import CFSG.Certificates.Kernel.LocalQTBaseProved
 
 public section
 
@@ -27,10 +27,10 @@ theorem certificate4075 : (slpValidAux m11Prog 2 = true)
     ∧ (slpValidAux m24Prog 2 = true)
     ∧ (BaseCertS 24 (List.range 24) m24SLP m24Qp 162 213 216 214 217
             m24Enum.1 m24Enum.2.1 m24Enum.2.2 10) :=
-  ⟨v11, CFSG.KC.LQT.BC.base_sound (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b11,
-    v12, CFSG.KC.LQT.BC.base_sound (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b12,
-    v22, CFSG.KC.LQT.BC.base_sound (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b22,
-    v23, CFSG.KC.LQT.BC.base_sound (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b23,
-    v24, CFSG.KC.LQT.BC.base_sound (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b24⟩
+  ⟨v11, KC.LQT.BC.base_sound_proved (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b11,
+    v12, KC.LQT.BC.base_sound_proved (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b12,
+    v22, KC.LQT.BC.base_sound_proved (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b22,
+    v23, KC.LQT.BC.base_sound_proved (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b23,
+    v24, KC.LQT.BC.base_sound_proved (by decide) _ _ _ _ _ _ _ _ _ _ _ _ b24⟩
 
 end Certificates

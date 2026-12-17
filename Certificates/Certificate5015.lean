@@ -17,11 +17,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG in
-open CFSG.GH74 in
-open CFSG.GH74.E2 in
-open Subgroup in
-theorem certificate5015 : ∃ z : SD16M, (∀ w : SD16M, w * z = z * w) ∧ z * z = 1 ∧ z ≠ 1 := by
-  exact CertificateChecks.Batch5015.sd16_exists_central_0
-
 end Certificates

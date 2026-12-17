@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421QA24Three
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Bar
 public import CFSG.Quasithin.EmptyFaithful.S1421QA15Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.S1421QA15Defs
 
 public section
 
@@ -97,25 +98,11 @@ section Context
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 L M₁ : Subgroup G}
 
-omit [Finite G] in
-theorem K1_le_g0 (T M H K1 : Subgroup G) : K1 ≤ S1421.g0Of T M H K1 :=
-  (le_sup_left : K1 ≤ K1 ⊔ S1421.l2Of T H (yOfL22 T M)).trans le_sup_left
-
-theorem embLoc (h37 : A37ForSQTK) (c : S1421.Core3Ctx T M H K1 L M₁) :
-    H13.EmbLoc G (S1421.sOf T K1) (S1421.g0Of T M H K1) K1 L := by
-  have hB : K1 ∈ lFamily (S1421.sOf T K1) := c.st.notation_.cComp_mem
-  have hQ := sqtkHyp_quotient_of_pCoreOf_ne_bot c.st.hyp.qtke c.st.hyp.simple
-    c.st.hyp.nonabelian c.pCore_ne
-  refine ⟨c.st.hyp.simple, c.st.hyp.nonabelian, c.st.hyp.qtke, c.pCore_ne,
-    S1421.isSylowTwoOf_g0 c.inM c.sylow, K1_le_g0 T M H K1, hB, inf_le_right,
-    ⟨c.mem, c.lt_L.le, fun Y hY hK1Y => ?_⟩, c.lt_L⟩
-  exact lemma_1_2_4_unique (h37 _ hQ) hB hY c.mem hK1Y c.lt_L.le
-
 theorem strong_data (h36 : A36ForSQTK) (h37 : A37ForSQTK) (c : S1421.Core3Ctx T M H K1 L M₁)
     (hnq : ¬ CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) :
     ¬ CFSG.IsQuasisimple ↥(modO2Image (S1421.g0Of T M H K1) L) ∧
       A36Strong (modO2Image (S1421.g0Of T M H K1) L) := by
-  have l := embLoc h37 c
+  have l := S1421.Core3Ctx.embLoc h37 c
   have hQ := sqtkHyp_quotient_of_pCoreOf_ne_bot c.st.hyp.qtke c.st.hyp.simple
     c.st.hyp.nonabelian c.pCore_ne
   obtain ⟨eH⟩ := l.hat_equiv
@@ -129,7 +116,7 @@ theorem nonquasi_data (hSL2 : A312SL2Fact) (h36 : A36ForSQTK) (h37 : A37ForSQTK)
       A36Strong (modO2Image (S1421.g0Of T M H K1) L) ∧
       A312Nonquasi (modO2Image (S1421.g0Of T M H K1) K1)
         (modO2Image (S1421.g0Of T M H K1) L) := by
-  have l := embLoc h37 c
+  have l := S1421.Core3Ctx.embLoc h37 c
   obtain ⟨hnq', h36'⟩ := strong_data h36 h37 c hnq
   exact ⟨hnq', h36', A312.nonquasi_of_lFamily hSL2 l.sylowBar l.hatBar_cComp l.bar_lt.le
     l.bar_lFamily h36' hnq'⟩
@@ -137,7 +124,7 @@ theorem nonquasi_data (hSL2 : A312SL2Fact) (h36 : A36ForSQTK) (h37 : A37ForSQTK)
 theorem no_normal_three_L (h36 : A36ForSQTK) (h37 : A37ForSQTK)
     (c : S1421.Core3Ctx T M H K1 L M₁) (hnq : ¬ CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) :
     ∀ N : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L), N.Normal → IsPGroup 3 N → N = ⊥ := by
-  have l := embLoc h37 c
+  have l := S1421.Core3Ctx.embLoc h37 c
   obtain ⟨hnq', h36'⟩ := strong_data h36 h37 c hnq
   obtain ⟨eH⟩ := l.hat_equiv
   intro N hN hN3

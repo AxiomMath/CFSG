@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyConnLink
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsTriality
 import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyModel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

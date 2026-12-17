@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Tables112Lie
+import CFSG.Shared.RankThree.PartOne.S11c.Sec66TDefs
 
 public section
 

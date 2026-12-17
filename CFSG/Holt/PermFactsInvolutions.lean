@@ -4,6 +4,9 @@ public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,26 +20,17 @@ section Parity
 
 variable {Ψ : Type*} [Fintype Ψ] [DecidableEq Ψ]
 
-theorem cycleType_eq_replicate_of_sq_eq_one {π : Perm Ψ} (hπ : π ^ 2 = 1) :
-    π.cycleType = Multiset.replicate (#π.support / 2) 2 := by
-  have h := cycleType_of_pow_prime_eq_one hπ
-  have hs : #π.support = Multiset.card π.cycleType * 2 := by
-    rw [← sum_cycleType, h]
-    simp
-  rw [hs, Nat.mul_div_cancel _ two_pos]
-  exact h
-
 theorem card_support_add_card_fixedPoints (π : Perm Ψ) :
-    #π.support + Fintype.card (Function.fixedPoints π) = Fintype.card Ψ := by
+    #π.supportFinset + Fintype.card (Function.fixedPoints π) = Fintype.card Ψ := by
   rw [card_fixedPoints, sum_cycleType, Nat.add_sub_cancel' (card_le_univ _)]
 
 theorem sign_eq_neg_one_pow_of_sq_eq_one {π : Perm Ψ} (hπ : π ^ 2 = 1) :
-    sign π = (-1) ^ (#π.support / 2) := by
+    sign π = (-1) ^ (#π.supportFinset / 2) := by
   rw [sign_of_pow_two_eq_one hπ, ← card_support_add_card_fixedPoints π, Nat.add_sub_cancel]
 
 theorem sign_eq_one_iff_four_dvd_card_support {π : Perm Ψ} (hπ : π ^ 2 = 1) :
-    sign π = 1 ↔ 4 ∣ #π.support := by
-  obtain ⟨m, hm⟩ := two_dvd_card_support hπ
+    sign π = 1 ↔ 4 ∣ #π.supportFinset := by
+  obtain ⟨m, hm⟩ := two_dvd_card_supportFinset hπ
   rw [sign_eq_neg_one_pow_of_sq_eq_one hπ, hm, Nat.mul_div_cancel_left _ two_pos,
     neg_one_pow_eq_one_iff_even (by decide)]
   constructor
@@ -51,13 +45,13 @@ theorem sign_eq_one_iff_four_dvd_card_sub {π : Perm Ψ} (hπ : π ^ 2 = 1) :
     Nat.card_eq_fintype_card, ← card_support_add_card_fixedPoints π, Nat.add_sub_cancel]
 
 theorem card_support_eq_of_existsUnique {π : Perm Ψ} (h : ∃! x, π x = x) :
-    #π.support + 1 = Nat.card Ψ := by
+    #π.supportFinset + 1 = Nat.card Ψ := by
   obtain ⟨a, ha, huniq⟩ := h
   have hfix : Fintype.card (Function.fixedPoints π) = 1 :=
     Fintype.card_eq_one_iff.mpr ⟨⟨a, ha⟩, fun ⟨y, hy⟩ => Subtype.ext (huniq y hy)⟩
   rw [Nat.card_eq_fintype_card, ← card_support_add_card_fixedPoints π, hfix]
 
-theorem existsUnique_of_card_support_add_one {π : Perm Ψ} (h : #π.support + 1 = Nat.card Ψ) :
+theorem existsUnique_of_card_support_add_one {π : Perm Ψ} (h : #π.supportFinset + 1 = Nat.card Ψ) :
     ∃! x, π x = x := by
   have hfix : Fintype.card (Function.fixedPoints π) = 1 := by
     have := card_support_add_card_fixedPoints π
@@ -94,7 +88,7 @@ theorem commute_swap_of_sq_eq_one {π : Perm Ψ} (hπ : π ^ 2 = 1) (a : Ψ) :
   rw [Commute, SemiconjBy, mul_swap_eq_swap_mul, h2, swap_comm]
 
 theorem exists_mem_alternatingGroup_conj_eq_of_card_support_eq {π σ : Perm Ψ} (hπ : π ^ 2 = 1)
-    (hσ : σ ^ 2 = 1) (h : #π.support = #σ.support) :
+    (hσ : σ ^ 2 = 1) (h : #π.supportFinset = #σ.supportFinset) :
     ∃ g ∈ alternatingGroup Ψ, g * π * g⁻¹ = σ := by
   obtain ⟨g, rfl⟩ := isConj_iff.mp ((isConj_iff_cycleType_eq (σ := π) (τ := σ)).mpr (by
     rw [cycleType_eq_replicate_of_sq_eq_one hπ, cycleType_eq_replicate_of_sq_eq_one hσ, h]))
@@ -149,25 +143,6 @@ theorem orderOf_pow_card_eq_two (ρ : G →* H) {O : Subgroup G} (hO : Odd (Nat.
     rw [this, orderOf_one] at hρ
     exact absurd hρ (by decide)
 
-theorem exists_isPGroup_le_map_eq [Finite G] {p : ℕ} [Fact p.Prime] (ρ : G →* H)
-    {K : Subgroup G} {R : Subgroup H} (hR : IsPGroup p R) (hRK : R ≤ K.map ρ) :
-    ∃ P ≤ K, IsPGroup p P ∧ P.map ρ = R := by
-  set L : Subgroup G := K ⊓ R.comap ρ
-  let g : L →* R := (ρ.comp L.subtype).codRestrict R fun x => x.2.2
-  have hf : Function.Surjective g := by
-    rintro ⟨r, hr⟩
-    obtain ⟨k, hk, rfl⟩ := hRK hr
-    exact ⟨⟨k, hk, hr⟩, rfl⟩
-  obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow p L))
-  have htop : (T : Subgroup L).map g = ⊤ :=
-    (T.mapSurjective hf).maximal_isPGroup.eq_of_ge (hR.to_subgroup ⊤) le_top |>.symm
-  refine ⟨(T : Subgroup L).map L.subtype, ?_, T.isPGroup.map _, ?_⟩
-  · rintro _ ⟨x, -, rfl⟩
-    exact x.2.1
-  · rw [Subgroup.map_map]
-    have : ρ.comp L.subtype = R.subtype.comp g := rfl
-    rw [this, ← Subgroup.map_map, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 end Lifting
 
 section Centralizer
@@ -197,11 +172,11 @@ variable {Γ : Type*} [Fintype Γ] [DecidableEq Γ]
 
 theorem nat_card_centralizer_of_sq_eq_one {s : Perm Γ} (hs : s ^ 2 = 1) (hfree : ∀ x, s x ≠ x) :
     Nat.card (Subgroup.centralizer {s}) = 2 ^ (Nat.card Γ / 2) * (Nat.card Γ / 2)! := by
-  have hsupp : #s.support = Nat.card Γ := by
+  have hsupp : #s.supportFinset = Nat.card Γ := by
     rw [Nat.card_eq_fintype_card, Finset.card_eq_iff_eq_univ]
     ext x
     simp [hfree x]
-  obtain ⟨r, hr⟩ := hsupp ▸ two_dvd_card_support hs
+  obtain ⟨r, hr⟩ := hsupp ▸ two_dvd_card_supportFinset hs
   have hct := cycleType_eq_replicate_of_sq_eq_one hs
   rw [hsupp, hr, Nat.mul_div_cancel_left _ two_pos] at hct
   have hc : Fintype.card Γ = 2 * r := by rw [← Nat.card_eq_fintype_card, hr]
@@ -219,11 +194,11 @@ theorem exists_isPGroup_le_centralizer_card_eq {s : Perm Γ} (hs : s ^ 2 = 1)
   obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow 2 (Subgroup.centralizer {s})))
   refine ⟨(T : Subgroup _).map (Subgroup.centralizer {s}).subtype, Subgroup.map_subtype_le _,
     T.isPGroup.map _, ?_⟩
-  have hsupp : #s.support = Nat.card Γ := by
+  have hsupp : #s.supportFinset = Nat.card Γ := by
     rw [Nat.card_eq_fintype_card, Finset.card_eq_iff_eq_univ]
     ext x
     simp [hfree x]
-  obtain ⟨r, hr⟩ := hsupp ▸ two_dvd_card_support hs
+  obtain ⟨r, hr⟩ := hsupp ▸ two_dvd_card_supportFinset hs
   rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), T.card_eq_multiplicity,
     nat_card_centralizer_of_sq_eq_one hs hfree, hr, Nat.mul_div_cancel_left _ two_pos,
     padicValNat_two_factorial_two_mul, Nat.factorization_def _ Nat.prime_two,
@@ -301,10 +276,10 @@ theorem exists_blockTranslate_apply_ne [Nontrivial A] (γ : Γ) :
 
 theorem card_support_blockTranslate [Fintype Γ] [DecidableEq Γ] [Fintype ι] [Fintype A]
     [DecidableEq A] (f : ι → A) :
-    #(blockTranslate e f).support = #{i | f i ≠ 0} * Fintype.card A := by
-  have h1 : (blockTranslate e f).support = univ.filter (fun γ => f (e γ).1 ≠ 0) := by
+    #(blockTranslate e f).supportFinset = #{i | f i ≠ 0} * Fintype.card A := by
+  have h1 : (blockTranslate e f).supportFinset = univ.filter (fun γ => f (e γ).1 ≠ 0) := by
     ext γ
-    simp [mem_support, blockTranslate_apply_eq_self_iff]
+    simp [mem_supportFinset_iff, blockTranslate_apply_eq_self_iff]
   have h2 : #(univ.filter (fun γ => f (e γ).1 ≠ 0)) =
       #((univ : Finset (ι × A)).filter (fun q => f q.1 ≠ 0)) := by
     rw [← Fintype.card_subtype, ← Fintype.card_subtype]
@@ -367,10 +342,6 @@ theorem fourRot_ne_zero_and {v : ZMod 2 × ZMod 2} (hv : v ≠ 0) :
   unfold fourRot
   decide
 
-theorem four_add_self (v : ZMod 2 × ZMod 2) : v + v = 0 := by
-  revert v
-  decide
-
 variable {Γ ι : Type*} (e : Γ ≃ ι × (ZMod 2 × ZMod 2))
 
 @[expose] def blockRotate : Perm Γ where
@@ -421,7 +392,7 @@ theorem blockTranslations_le_alternatingGroup [Fintype ι] :
   intro x hx
   obtain ⟨f, rfl⟩ := (mem_blockTranslations e).1 hx
   rw [mem_alternatingGroup, sign_eq_one_iff_four_dvd_card_support
-    (blockTranslate_sq e four_add_self f), card_support_blockTranslate]
+    (blockTranslate_sq e qv_add_self f), card_support_blockTranslate]
   exact Dvd.intro_left _ rfl
 
 theorem exists_conj_eq_blockTranslate {x : Perm Γ} (hx : x ∈ blockTranslations e)

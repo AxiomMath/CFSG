@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieU4
 public import CFSG.RankThree.PartTwo.KFacts.KS222U4Even
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Gen
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT2Tor
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,26 +21,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 open CFSG.Open (StatedProj StatedSU)
 
 section Gen
-
-theorem three_dvd_two_pow_add_one {k : ℕ} (hk : Odd k) : 3 ∣ 2 ^ k + 1 := by
-  obtain ⟨m, rfl⟩ := hk
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul, mul_comm]
-    norm_num
-  rw [h2, Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.mul_mod, h4]
-
-theorem center_eq_bot_of_simple_nonabelian {S : Type} [Group S] (hs : IsSimpleGroup S)
-    (hna : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hb : b ∈ Subgroup.center S := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
 
 theorem le_inSubgroup_perfectResidual {G : Type} [Group G] {K C : Subgroup G} (hKC : K ≤ C)
     (hK : ⁅K, K⁆ = K) : K ≤ inSubgroup perfectResidual C := by
@@ -65,7 +47,7 @@ open CFSG.RankThree.PartOne.KFU (torusSU torusVec diagUHom diagU_injective)
 
 theorem isElemAbelian_torusSU (F : Type) [Field F] :
     CFSG.Assembly.IsElemAbelian 3 (torusSU 3 4 F) := by
-  refine isElemAbelian_map diagUHom ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun d hd => ?_⟩
+  refine LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map diagUHom ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun d hd => ?_⟩
   funext i
   rw [Pi.pow_apply, hd.1 i, Pi.one_apply]
 
@@ -216,14 +198,14 @@ theorem exists_e27_of_projSU_four_odd (hs : IsSimpleGroup S) (hna : ∃ a b : S,
     rw [GaloisField.card 2 (2 * n) (by omega), ← pow_mul, mul_comm]
   have hU : UnitaryFieldData 2 n (GaloisField 2 (2 * n)) :=
     ⟨Nat.prime_two, hn, GaloisField.card 2 (2 * n) (by omega)⟩
-  have hpq := three_dvd_two_pow_add_one hodd
-  have hZ := center_eq_bot_of_simple_nonabelian hs hna
+  have hpq := CFSG.three_dvd_two_pow_add_one hodd
+  have hZ := center_eq_bot_of_simple' hs hna
   obtain ⟨eS⟩ := nonempty_quotCenter_mulEquiv hZ e
   obtain ⟨ψ, -⟩ := CFSG.RankThree.PartOne.KFU.exists_diag_iso_le hn hK Nat.prime_three hpq hZ eS
     ⊥ (fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow])
     (fun x hx y hy => by rw [Subgroup.mem_bot.mp hx, one_mul, mul_one])
   obtain ⟨E, hE⟩ := exists_e27_unitarySU hU hpq
-  exact ⟨E.map ψ.toMonoidHom, isElemAbelian_map _ hE.1, by
+  exact ⟨E.map ψ.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
     rw [Subgroup.card_map_of_injective ψ.injective, hE.2]⟩
 
 theorem e27Move_of_projSU_four_odd (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a)
@@ -233,9 +215,9 @@ theorem e27Move_of_projSU_four_odd (hs : IsSimpleGroup S) (hna : ∃ a b : S, a 
   have hK : Nat.card K = (2 ^ n) ^ 2 := by
     rw [GaloisField.card 2 (2 * n) (by omega), ← pow_mul, mul_comm]
   have hU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn, GaloisField.card 2 (2 * n) (by omega)⟩
-  have hpq := three_dvd_two_pow_add_one hodd
+  have hpq := CFSG.three_dvd_two_pow_add_one hodd
   have hζ := exists_unit_cube_root hU hpq
-  have hZ := center_eq_bot_of_simple_nonabelian hs hna
+  have hZ := center_eq_bot_of_simple' hs hna
   obtain ⟨eS⟩ := nonempty_quotCenter_mulEquiv hZ e
   intro E hE s hsE hs1
   obtain ⟨ψ, hψ⟩ := CFSG.RankThree.PartOne.KFU.exists_diag_iso hn hK Nat.prime_three hpq hZ eS E
@@ -342,9 +324,9 @@ theorem outerCubeE27_projSU_four {n : ℕ} (hn : 1 ≤ n) (hodd : Odd n) :
   obtain ⟨k, rfl, hk, F, _, h₀, ⟨eF⟩⟩ :=
     RonanK429Lie.exists_autFix_mulEquiv_unitarySU_four hn hτ hout
   have hkodd : Odd k := (Nat.odd_mul.mp hodd).2
-  obtain ⟨E, hE⟩ := exists_e27_unitarySU h₀ (three_dvd_two_pow_add_one hkodd)
+  obtain ⟨E, hE⟩ := exists_e27_unitarySU h₀ (CFSG.three_dvd_two_pow_add_one hkodd)
   refine ⟨(E.map eF.symm.toMonoidHom).map (autFix τ).subtype,
-    ⟨isElemAbelian_map _ (isElemAbelian_map _ hE.1), ?_⟩, ?_⟩
+    ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1), ?_⟩, ?_⟩
   · rw [Subgroup.card_map_of_injective (autFix τ).subtype_injective,
       Subgroup.card_map_of_injective eF.symm.injective, hE.2]
   · rintro _ ⟨_, ⟨y, -, rfl⟩, rfl⟩

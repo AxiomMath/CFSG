@@ -156,11 +156,6 @@ theorem ggF4QGeFourOrb_of_triples {G : Type} [Group G] {Bs L K : Subgroup G}
     · exact ⟨w, K, L, Or.inr rfl, Or.inl rfl, Or.inr hlab, (hbK _).mp hi, (haL _).mp hj⟩
     · exact ⟨w, K, K, Or.inr rfl, Or.inr rfl, Or.inl rfl, (hbK _).mp hi, (hbK _).mp hj⟩
 
-private theorem cartanC_eq_cartanMatrixB' (n : ℕ) : Symplectic.cartanC n = CartanMatrix.B n := by
-  ext i j
-  simp only [Symplectic.cartanC, CartanMatrix.B, Matrix.of_apply]
-  split_ifs <;> omega
-
 section Inputs
 
 theorem coxeterMatrix_PSp_three (f : ℕ) :

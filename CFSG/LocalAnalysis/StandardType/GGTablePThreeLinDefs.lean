@@ -26,3 +26,70 @@ abbrev PSLg (m : ℕ) (E : Type) [Field E] : Type :=
 end CFSG.StandardType.TablePThreeKG
 
 end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Assembly
+open CFSG.LocalAnalysis.ComponentInitial
+
+public lemma linShape_recipeEquiv_conj
+    {K : Type} [Field K] {N : ℕ} {d : GL (Fin N) K} {δ' : MulAut (PSLg N K)}
+    (hd : LargeEvenGraphAut (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K))
+        (fun h h' => (h' : GL (Fin N) K) = d * h * d⁻¹) δ') :
+    MulAut.congr (CFSG.StandardType.TypeA.recipeEquiv N K) δ' =
+      LinearFlag.conjAut N K d := by
+  apply MulEquiv.ext
+  intro x
+  obtain ⟨g, rfl⟩ := LinearFlag.proj_surjective N K x
+  set h : LargeEvenSLGroup (Fin N) K := (CFSG.StandardType.TypeA.slKerEquiv N K).symm g
+  have hg : (CFSG.StandardType.TypeA.slKerEquiv N K) h = g :=
+    MulEquiv.apply_symm_apply _ _
+  have hmem : d * (h : GL (Fin N) K) * d⁻¹ ∈ LargeEvenSLGroup (Fin N) K := by
+    rw [CFSG.StandardType.TypeA.mem_largeEvenSLGroup_iff,
+      ← Matrix.GeneralLinearGroup.val_det_apply]
+    rw [map_mul, map_mul, map_inv]
+    have hdet : Matrix.GeneralLinearGroup.det (h : GL (Fin N) K) = 1 := by
+      apply Units.ext
+      rw [Matrix.GeneralLinearGroup.val_det_apply,
+        CFSG.StandardType.TypeA.mem_largeEvenSLGroup_iff.mp h.2]
+      rfl
+    rw [hdet, mul_one, mul_inv_cancel]
+    rfl
+  let h' : LargeEvenSLGroup (Fin N) K := ⟨d * (h : GL (Fin N) K) * d⁻¹, hmem⟩
+  have hrel : (h' : GL (Fin N) K) = d * h * d⁻¹ := rfl
+  have h1 : δ' (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) =
+      LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h' := hd h h' hrel
+  have h2 : (CFSG.StandardType.TypeA.slKerEquiv N K) h' =
+      (ComponentClassification.CatalogueBHigherLinearAction.slConjugation N K d)
+        ((CFSG.StandardType.TypeA.slKerEquiv N K) h) := by
+    apply Subtype.ext
+    simp only [CFSG.StandardType.TypeA.coe_slKerEquiv,
+      LinearFlag.coe_slConjugation]
+    rfl
+  have hx : LinearFlag.proj N K g =
+      (CFSG.StandardType.TypeA.recipeEquiv N K)
+        (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h) := by
+    rw [← hg, ← CFSG.StandardType.TypeA.recipeEquiv_mk h]
+  rw [hx]
+  calc (MulAut.congr (CFSG.StandardType.TypeA.recipeEquiv N K) δ')
+        ((CFSG.StandardType.TypeA.recipeEquiv N K)
+          (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h))
+      = (CFSG.StandardType.TypeA.recipeEquiv N K)
+          (δ' (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h)) := by
+        simp [MulAut.congr_apply, MulEquiv.trans_apply]
+    _ = (CFSG.StandardType.TypeA.recipeEquiv N K)
+          (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h') := by rw [h1]
+    _ = LinearFlag.proj N K ((CFSG.StandardType.TypeA.slKerEquiv N K) h') :=
+        CFSG.StandardType.TypeA.recipeEquiv_mk h'
+    _ = LinearFlag.proj N K
+          ((ComponentClassification.CatalogueBHigherLinearAction.slConjugation N K d)
+            ((CFSG.StandardType.TypeA.slKerEquiv N K) h)) := by rw [h2]
+    _ = LinearFlag.conjAut N K d
+          (LinearFlag.proj N K ((CFSG.StandardType.TypeA.slKerEquiv N K) h)) :=
+        (LinearFlag.conjAut_proj d _).symm
+    _ = LinearFlag.conjAut N K d
+          ((CFSG.StandardType.TypeA.recipeEquiv N K)
+            (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) h)) := by
+        rw [CFSG.StandardType.TypeA.recipeEquiv_mk]
+
+end CFSG.StandardType.TablePThreeKG

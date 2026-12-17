@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,17 +28,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 @[expose] def StarSpec (H M S : Subgroup G) : Prop :=
   ∀ {α β α' : Geo H M}, Ctx H M S α β α' → ∀ {δ μ : Geo H M}, vtype δ = false → μ ∈ nbrs δ →
     ¬ ⁅Qv δ, oTwoRes (stab δ)⁆ ≤ Qv μ
-
-omit [Finite G] in
-theorem conj_mem_of_sup {A B X : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ X)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ X) : ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ X := by
-  intro x hx
-  have hle : (A ⊔ B).map (MulAut.conj g).toMonoidHom ≤ X := by
-    rw [Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩; exact hA a ha
-    · rintro _ ⟨b, hb, rfl⟩; exact hB b hb
-  exact hle ⟨x, hx, rfl⟩
 
 namespace Ctx
 
@@ -89,7 +84,7 @@ theorem comm_Qstar_R_mem_Zv (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6S
     have hvr : v * r = l⁻¹ * r * l := by rw [hv]; group
     have hqi : q⁻¹ ∈ ⁅Qv P.δ, oTwoRes (stab P.δ)⁆ := inv_mem hq
     have hUc : ∀ x ∈ ⁅Vn β, Vn α'⁆ ⊔ Vn P.δ, ∀ y ∈ ⁅Vn β, Vn α'⁆ ⊔ Vn P.δ, x * y = y * x :=
-      fun x hx y hy => isElemAbelian_comm hUab hx hy
+      fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
     have hqr : q⁻¹ * r * q⁻¹⁻¹ ∈ ⁅Vn β, Vn α'⁆ ⊔ Vn P.δ :=
       (Subgroup.mem_normalizer_iff.mp (hUn (hQs_s _ hqi)) r).mp (Subgroup.mem_sup_left hr)
     have hkey := conj_comm_mul hUc (Subgroup.mem_sup_right hvV) (Subgroup.mem_sup_left hr) hqr
@@ -138,7 +133,7 @@ theorem R_le_Vn_of_not_le (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spe
   have hvδ := C.vtype_P_δ P
   have hvγ := C.vtype_P_γ P
   have hγ : P.γ ∈ nbrs P.δ := P.δ_adj (by omega)
-  have hδγ : P.δ ∈ nbrs P.γ := mem_nbrs_comm hγ
+  have hδγ : P.δ ∈ nbrs P.γ := S42B1.nbrs_symm hγ
   have hα' : α' ∈ nbrs P.γ := P.γ_adj (by omega)
   have hZD := C.comm_Qstar_R_mem_Zv h4 hH8 h6 hI8 hH7 hH6 P hW
   have hQsle := C.Qstar_le P.δ
@@ -146,10 +141,10 @@ theorem R_le_Vn_of_not_le (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spe
   have hZδγ : Zv P.δ ≤ Zv P.γ := C.Zv_le_Zv_of_mem_nbrs hvγ hδγ
   have hZα'γ : Zv α' ≤ Zv P.γ := C.Zv_le_Zv_of_mem_nbrs hvγ hα'
   have hQsT : ⁅Qv P.δ, oTwoRes (stab P.δ)⁆ ≤ Subgroup.normalizer (T : Set G) := by
-    refine X1512.le_normalizer_of_forall fun q hq x hx => ?_
+    refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
     have hqδ : q ∈ Qv P.δ := (hQsle hq).1
     have hqγ : q ∈ stab P.γ := Qv_le_stab_of_mem_nbrs C.hA hγ hqδ
-    refine conj_mem_of_sup (fun r hr => ?_) (fun z hz => ?_) x hx
+    refine conj_mem_sup_of_conj_mem (fun r hr => ?_) (fun z hz => ?_) x hx
     · have e : q * r * q⁻¹ = (q * r * q⁻¹ * r⁻¹) * r := by group
       rw [e]
       exact T.mul_mem (Subgroup.mem_sup_right (hZδγ (hZD q hq r hr))) (Subgroup.mem_sup_left hr)
@@ -157,9 +152,9 @@ theorem R_le_Vn_of_not_le (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spe
         ((Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_Zv C.hA _ hqγ) z).mp hz)
   have hET : stab α' ⊓ stab P.γ ≤ Subgroup.normalizer (T : Set G) := by
     intro g hg
-    have h1 := h6 C (mem_nbrs_comm hα') (C.Vn_beta_le_Qv_P_γ P) hg
+    have h1 := h6 C (S42B1.nbrs_symm hα') (C.Vn_beta_le_Qv_P_γ P) hg
     have h2 := stab_le_normalizer_Zv C.hA P.γ hg.2
-    have h3 := mem_normalizer_sup' h1 h2
+    have h3 := mem_normalizer_sup_of_mem h1 h2
     have e : ⁅Vn β, Vn α'⁆ ⊔ Zv α' ⊔ Zv P.γ = T := by
       rw [hT, sup_assoc, sup_eq_right.mpr hZα'γ]
     rwa [e] at h3
@@ -176,9 +171,9 @@ theorem R_le_Vn_of_not_le (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spe
       have h1 : J.relIndex (Qv P.δ) ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.mp h)
       have h0 : (Qv P.γ ⊓ Qv P.δ).relIndex J = 1 := by
         rcases Nat.lt_or_ge ((Qv P.γ ⊓ Qv P.δ).relIndex J) 2 with h | h
-        · have := relIndex_ne_zero_of_finite (Qv P.γ ⊓ Qv P.δ) J; omega
+        · have := relIndex_ne_zero_of_finite' (Qv P.γ ⊓ Qv P.δ) J; omega
         · have h3 : 2 ≤ J.relIndex (Qv P.δ) := by
-            have := relIndex_ne_zero_of_finite J (Qv P.δ); omega
+            have := relIndex_ne_zero_of_finite' J (Qv P.δ); omega
           nlinarith
       have hJN := Subgroup.relIndex_eq_one.mp h0
       exact hstar C hvδ hγ ((le_sup_left.trans hJN).trans inf_le_left)
@@ -218,7 +213,7 @@ theorem R_le_Vn_of_not_le (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spe
     intro g hg
     exact hET ⟨hg.2, hg.1⟩
   obtain ⟨g, hgs, hgα⟩ := stab_transitive_on_nbrs hα' hδγ
-  have hTV : T ≤ Vn α' := sup_le C.R_le_Vn_alpha' (Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm hα'))
+  have hTV : T ≤ Vn α' := sup_le C.R_le_Vn_alpha' (Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm hα'))
   intro r hr
   have hrT : r ∈ T := Subgroup.mem_sup_left hr
   have h1 : (g : G)⁻¹ * r * (g : G) ∈ T := by

@@ -245,10 +245,6 @@ variable {ps : List ℕ} {fuel : ℕ} {inX inW : Array ℕ → Bool} {pw : Bool}
 @[expose] noncomputable def RootCert.T (n : ℕ) (r : RootCert) : Subgroup (Equiv.Perm (Fin n)) :=
   closure (Set.range fun i : Fin r.strong.size => permOfArr n r.strong[(i : ℕ)]!)
 
-theorem getElem!_map_range {α : Type*} [Inhabited α] (f : ℕ → α) {m l : ℕ} (hl : l < m) :
-    ((Array.range m).map f)[l]! = f l := by
-  rw [getElem!_pos _ l (by simpa using hl), Array.getElem_map, Array.getElem_range]
-
 theorem gam_spec (hinX : ∀ a, validA n a = true → inX a = true → permOfArr n a ∈ X)
     (hcs : ∀ k < r.cs.size, validA n r.cs[k]! = true ∧ inX r.cs[k]! = true ∧
       commA n r.cs[k]! r.x = true)

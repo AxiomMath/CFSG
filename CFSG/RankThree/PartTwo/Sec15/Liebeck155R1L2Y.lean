@@ -6,6 +6,7 @@ import CFSG.GroupTheory.MulAutCongr
 import CFSG.Quasithin.Recognition.St84.L2Group
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelSubgroupTorus
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,14 +27,6 @@ private theorem mem_centralizer_singleton_map (φ : Y ≃* G) (x y : Y) :
     y ∈ Subgroup.centralizer ({x} : Set Y) ↔ φ y ∈ Subgroup.centralizer ({φ x} : Set G) := by
   rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
   exact (commute_map_iff φ.injective).symm
-
-private theorem map_centralizer_singleton_eq (φ : Y ≃* G) (x : Y) :
-    (Subgroup.centralizer ({x} : Set Y)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map_equiv]
-  have h := mem_centralizer_singleton_map φ x (φ.symm y)
-  rwa [MulEquiv.apply_symm_apply] at h
 
 end Transport
 
@@ -107,7 +100,7 @@ theorem l2_mulAut_commutator_inner (hn : 2 ≤ n)
     group
   obtain ⟨g, hg⟩ := hker
   refine ⟨φ.symm g, (MulAut.congr φ).injective ?_⟩
-  simp only [map_mul, map_inv, CFSG.mulAut_congr_conj, MulEquiv.apply_symm_apply]
+  simp only [map_mul, map_inv, congr_conj_eq, MulEquiv.apply_symm_apply]
   exact hg.symm
 
 theorem l2_centralizer_cyclic_odd (hn : 2 ≤ n)
@@ -122,7 +115,7 @@ theorem l2_centralizer_cyclic_odd (hn : 2 ≤ n)
   obtain ⟨hcyc, hcardC, -⟩ :=
     CFSG.ShultStronglyClosedTI.TwoCoreGrowth.psl2_even_odd_element_full_centralizer n hn hcard
       (φ x) hx' hodd'
-  have hmap := map_centralizer_singleton_eq φ x
+  have hmap := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ x
   refine ⟨?_, ?_⟩
   · have : IsCyclic ↥((Subgroup.centralizer ({x} : Set Y)).map φ.toMonoidHom) := by
       rw [hmap]
@@ -156,7 +149,7 @@ theorem l2_normalizer_dichotomy (hn : 2 ≤ n)
   obtain ⟨φ⟩ := exists_equiv_psl e
   have hx' : φ x ≠ 1 := fun h => hx (φ.injective (by rw [h, map_one]))
   have hodd' : Odd (orderOf (φ x)) := by rwa [MulEquiv.orderOf_eq]
-  have hmap := map_centralizer_singleton_eq φ x
+  have hmap := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ x
   have hRle : R.map φ.toMonoidHom ≤
       Subgroup.centralizer ({φ x} : Set (PSL(2, GaloisField 2 n))) := by
     rw [← hmap]

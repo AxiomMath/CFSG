@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivAmalgam
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Rk2A
 public import CFSG.Quasithin.Recognition.St84.Gen.PerfectGen
 public import CFSG.Walter.Bender1970.S38.AbelianNormal
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -127,7 +129,7 @@ private def cubicCore (Y : Setup Γ G) : Subgroup G :=
 
 private theorem cubicCore_le_Q (Y : Setup Γ G) (i : ℤ) (h1 : -2 ≤ i - 1) (h2 : i + 1 ≤ 4) :
     cubicCore Y ≤ Y.Q i := by
-  have hU2 : IsPGroup 2 (cubicCore Y) := pCoreOf_isPGroup' (Y.arcStab (-2) 4)
+  have hU2 : IsPGroup 2 (cubicCore Y) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.arcStab (-2) 4)
   have hUleArc : cubicCore Y ≤ Y.arcStab (-2) 4 :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 (Y.arcStab (-2) 4)
   have hUG : cubicCore Y ≤ Y.Gi i :=
@@ -181,7 +183,7 @@ private theorem card_cubicCore (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
       inf_eq_left.mpr (Y.arcStab_anti le_rfl (by norm_num))
     rw [hinf, hrel, hGT] at h
     exact h.symm
-  have hU2 : IsPGroup 2 (cubicCore Y) := pCoreOf_isPGroup' (Y.arcStab (-2) 4)
+  have hU2 : IsPGroup 2 (cubicCore Y) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.arcStab (-2) 4)
   have hKA : Y.K ≤ Y.arcStab (-2) 4 := Y.K_le_GT.trans (Y.GT_le_arcStab _ _)
   have hA : Y.arcStab (-2) 4 ≤ Y.Gi (-2) ⊓ Y.Gi (-1) := by
     refine le_inf ?_ ?_
@@ -205,7 +207,7 @@ private theorem card_cubicCore (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
 
 private theorem cubicCore_inf_Gi_neg_three (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hr : Y.IsMaxRegLen 6) : cubicCore Y ⊓ Y.Gi (-3) = ⊥ := by
-  have hU2 : IsPGroup 2 (cubicCore Y) := pCoreOf_isPGroup' (Y.arcStab (-2) 4)
+  have hU2 : IsPGroup 2 (cubicCore Y) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.arcStab (-2) 4)
   have hGT : Y.arcStab (-3) 4 = Y.GT := by
     have h := hr.2 (-3) 7 (by norm_num)
     simpa using h
@@ -247,7 +249,7 @@ private theorem cubicCore_not_le_Q (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
 private theorem cubicCore_sup_Q (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hr : Y.IsMaxRegLen 6) (h7 : s = 7) :
     cubicCore Y ⊔ Y.Q (-2) = Y.edgeSylow (-2) := by
-  have hU2 : IsPGroup 2 (cubicCore Y) := pCoreOf_isPGroup' (Y.arcStab (-2) 4)
+  have hU2 : IsPGroup 2 (cubicCore Y) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.arcStab (-2) 4)
   have hUleArc : cubicCore Y ≤ Y.arcStab (-2) 4 :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 (Y.arcStab (-2) 4)
   have hUle : cubicCore Y ≤ Y.Gi (-2) := hUleArc.trans (Y.arcStab_le_Gi_left (by norm_num))
@@ -262,7 +264,7 @@ private theorem cubicCore_orbit (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hr : Y.IsMaxRegLen 6) (h7 : s = 7) {u v : G}
     (hu : u ∈ cubicCore Y) (hv : v ∈ cubicCore Y) (hu1 : u ≠ 1) (hv1 : v ≠ 1) :
     ∃ k ∈ Y.K, k * u * k⁻¹ = v := by
-  have hU2 : IsPGroup 2 (cubicCore Y) := pCoreOf_isPGroup' (Y.arcStab (-2) 4)
+  have hU2 : IsPGroup 2 (cubicCore Y) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.arcStab (-2) 4)
   have hUleArc : cubicCore Y ≤ Y.arcStab (-2) 4 :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 (Y.arcStab (-2) 4)
   have hKU := K_le_normalizer_cubicCore Y
@@ -498,12 +500,6 @@ private theorem D_eq_cubicCore (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Z
   exact Subgroup.eq_of_le_of_card_ge (D_le_cubicCore Y H hZ hr h7 hd hdJ hd3)
     (by rw [card_cubicCore Y H hr h7, card_D_eq Y H hZ h7 hd hd3])
 
-private theorem Q_one_le_L_zero (Y : Setup Γ G) : Y.Q 1 ≤ Y.L 0 := by
-  have hQS : Y.Q 1 ≤ Y.S := by
-    rw [← Y.edgeSylow_zero]
-    exact Y.Q_le_edgeSylow_right 1
-  exact hQS.trans (by simpa [Y.edgeSylow_zero] using Y.edgeSylow_le_L 0)
-
 private theorem L_one_le_normalizer_comm_A (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (hZ : Y.Zt 0 = ⊥) :
     Y.L 1 ≤ Subgroup.normalizer
@@ -512,7 +508,7 @@ private theorem L_one_le_normalizer_comm_A (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
   have hQ : Y.L 1 ≤ Subgroup.normalizer (Y.Q 1 : Set G) :=
     (Y.L_le_Gi 1).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Y.Gi 1))
   intro l hl
-  exact CFSG.Quasithin.H13.Sec526.commutator_mem_normalizer (hA hl) (hQ hl)
+  exact mem_normalizer_commutator_of_mem (hA hl) (hQ hl)
 
 private theorem Z1_irreducible (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 = ⊥)
     {W : Subgroup G} (hW : W ≤ Y.Z 1)
@@ -892,7 +888,7 @@ private theorem not_commutator_le_Z_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
           rw [hZc]
           exact inf_le_right
   have hbot : ⁅W, Y.L 0⁆ = ⊥ :=
-    CFSG.Quasithin.H13.Sec526.commutator_eq_bot_of_perfect hperf hNil
+    commutator_eq_bot_of_commutator_commutator_eq_bot hperf hNil
   have hWleC : W ≤ Subgroup.centralizer (Y.L 0 : Set G) :=
     (Subgroup.commutator_eq_bot_iff_le_centralizer (H₁ := W) (H₂ := Y.L 0)).mp hbot
   have hWleZ : W ≤ Y.Z 0 := by
@@ -919,7 +915,7 @@ private theorem irred_Q (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 = �
     (Y.L_le_Gi 0).trans (Y.Gi_le_normalizer_Z 0)
   have hntW := not_commutator_le_Z_zero Y H hZ hperf hZW hWQ hne
   have hW2 : IsPGroup 2 W :=
-    (pCoreOf_isPGroup' (Y.Gi 0)).to_le hWQ
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le hWQ
   have hfinW : Finite ↥W := by
     have hWleGi : W ≤ Y.Gi 0 := hWQ.trans (Y.Q_le_Gi 0)
     exact finite_of_le_stabilizer Y.hyp (H := W) hWleGi
@@ -938,7 +934,7 @@ private theorem irred_Q (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 = �
       hWinv hLZ hZW f hflt hcardW
     exact hntW hle
   by_contra hWne
-  have hQ2 : IsPGroup 2 (Y.Q 0) := pCoreOf_isPGroup' (Y.Gi 0)
+  have hQ2 : IsPGroup 2 (Y.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)
   have hfinQ2 : Finite ↥(Y.Q 0) :=
     finite_of_le_stabilizer Y.hyp (H := Y.Q 0) (Y.Q_le_Gi 0)
   obtain ⟨e, he⟩ : ∃ e, W.relIndex (Y.Q 0) = 2 ^ e :=
@@ -992,24 +988,6 @@ private theorem nontriv_Q (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hZ : Y.Zt 0 =
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (2 * n₀ + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
   omega
-
-private theorem isElemSec_subgroupOf {H Z V : Subgroup G} (h : IsElemSec Z V) :
-    IsElemSec (Z.subgroupOf H) (V.subgroupOf H) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact h.1 hx
-  · rw [Subgroup.commutator_le]
-    intro x hx y hy
-    rw [Subgroup.mem_subgroupOf] at hx hy ⊢
-    change (H.subtype ⁅x, y⁆ : G) ∈ Z
-    rw [map_commutatorElement]
-    exact Subgroup.commutator_le.mp h.2.1 (x : G) hx (y : G) hy
-  · intro e he
-    rw [Subgroup.mem_subgroupOf] at he ⊢
-    have hmem : (e : G) ^ 2 ∈ Z := h.2.2 (e : G) he
-    change ((e : G) ^ 2) ∈ Z
-    exact hmem
 
 private theorem irred_subgroupOf {L V Z : Subgroup G} (hZL : Z ≤ L) (hVL : V ≤ L)
     (hirr : ∀ W : Subgroup G, Z ≤ W → W ≤ V → L ≤ Subgroup.normalizer (W : Set G) →

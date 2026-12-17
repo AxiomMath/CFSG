@@ -34,46 +34,6 @@ theorem zja_pElementSubgroup_subgroupOf {p : ℕ} {Y : Type*} [Group Y] {J W : S
         (Subgroup.comap_map_eq_self_of_injective W.subtype_injective _).symm
     _ = J.subgroupOf W := by rw [hmap]; rfl
 
-theorem zja_characteristic_map {G H : Type*} [Group G] [Group H] (e : G ≃* H) {C : Subgroup G}
-    (hC : C.Characteristic) : (C.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq] at hC ⊢
-  intro ψ
-  have h := hC (e.trans (ψ.trans e.symm))
-  calc (C.map e.toMonoidHom).map ψ.toMonoidHom
-      = C.map (ψ.toMonoidHom.comp e.toMonoidHom) := by rw [Subgroup.map_map]
-    _ = C.map (e.toMonoidHom.comp (e.trans (ψ.trans e.symm)).toMonoidHom) := by
-        congr 1
-        ext x
-        simp
-    _ = (C.map (e.trans (ψ.trans e.symm)).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map]
-    _ = C.map e.toMonoidHom := by rw [h]
-
-theorem zja_isQuasisimple_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : CFSG.IsQuasisimple G := by
-  obtain ⟨a, b, hab⟩ := hnab
-  have hcen : center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-    · exact h
-    · exfalso
-      refine hab ?_
-      have ha : a ∈ center G := h ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm
-  let e : G ⧸ center G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-  refine ⟨?_, e.isSimpleGroup, e.symm a, e.symm b, fun h => hab ?_⟩
-  · rw [Group.isPerfect_def]
-    rcases (Subgroup.commutator_normal (⊤ : Subgroup G) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      refine hab ?_
-      have hmem : ⁅a, b⁆ ∈ (⁅(⊤ : Subgroup G), ⊤⁆ : Subgroup G) :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one,
-        mul_inv_eq_iff_eq_mul] at hmem
-      exact hmem
-    · exact h
-  · simpa using congrArg e h
-
 theorem zja_le_of_isSylowOf {Y : Type*} [Group Y] [Finite Y] {R K Q : Subgroup Y} [R.Normal]
     (hR : CFSG.ABGLocalTools.IsSylowOf 2 R K) (hQK : Q ≤ K) (hQ : IsPGroup 2 Q) : Q ≤ R := by
   have hsup : IsPGroup 2 (R ⊔ Q : Subgroup Y) := hR.isPGroup.to_sup_of_normal_left hQ

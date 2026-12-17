@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.HNLocalZ
 public import CFSG.Certificates.Kernel.HNLocal.Defs
 import all CFSG.Certificates.Kernel.HNLocal.Cen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,32 +15,8 @@ variable {L H CM RM ONE LV HV : Nat}
 
 @[expose] def bitsE (x : Nat) : Nat → Nat := fun i => x / 2 ^ i % 2
 
-private theorem ksZC_ne {x y : Nat} (h : notB (Nat.beq x y) = true) : x ≠ y := by
-  intro hxy
-  subst hxy
-  rw [Nat.beq_refl] at h
-  exact absurd h (by simp [notB])
-
 private theorem ksZC_div_self {x k : Nat} (hx : x < 2 ^ k) : x / 2 ^ k % 2 = 0 := by
   rw [Nat.div_eq_of_lt hx]
-
-private theorem ksZC_div_add {x k i : Nat} (hi : i < k) :
-    (x + 2 ^ k) / 2 ^ i % 2 = x / 2 ^ i % 2 := by
-  have h2 : (2 : Nat) ^ k = 2 ^ i * 2 ^ (k - i) := by
-    rw [← Nat.pow_add]
-    congr 1
-    omega
-  rw [h2, Nat.add_mul_div_left _ _ (Nat.two_pow_pos i),
-    show (2 : Nat) ^ (k - i) = 2 * 2 ^ (k - i - 1) by
-      rw [← Nat.pow_succ']
-      congr 1
-      omega,
-    Nat.add_mul_mod_self_left]
-
-private theorem ksZC_div_add_self {x k : Nat} (hx : x < 2 ^ k) :
-    (x + 2 ^ k) / 2 ^ k % 2 = 1 := by
-  rw [show x + 2 ^ k = x + 2 ^ k * 1 by rw [Nat.mul_one],
-    Nat.add_mul_div_left _ _ (Nat.two_pow_pos k), Nat.div_eq_of_lt hx, Nat.zero_add]
 
 private theorem ksZC_row_mul {A B : Matrix (Fin 133) (Fin 133) (ZMod 5)} {b : Nat} (hb : b < 133) :
     (fun j => A ⟨b, hb⟩ j) ᵥ* B = fun j => (A * B) ⟨b, hb⟩ j := by
@@ -148,10 +125,10 @@ private theorem ksZC_elem_ok {PC TG : Nat → Nat} {Z EV M idx : Nat} {eZ e : Na
       exact absurd h (by simp)
     · rw [hk1] at h
       dsimp only at h
-      obtain ⟨hj, h⟩ := CenPf.andT h
-      obtain ⟨hb, h⟩ := CenPf.andT h
+      obtain ⟨hj, h⟩ := Ord.andB_true h
+      obtain ⟨hb, h⟩ := Ord.andB_true h
       rw [CenPf.letB_eq] at h
-      obtain ⟨hne1, hne2⟩ := CenPf.andT h
+      obtain ⟨hne1, hne2⟩ := Ord.andB_true h
       have hj' : j < 14 := Nat.le_of_ble_eq_true hj
       have hb' : b < 133 := Nat.le_of_ble_eq_true hb
       have hA := ksZC_rowA hc hPC hM hb' hj'
@@ -184,7 +161,7 @@ private theorem ksZC_zcen_succ {mul vm : Nat → Nat → Nat} {PC TG : Nat → N
       (letB (mul M (PC k)) (fun M' => zcen mul vm PC TG RM Z EV n (Nat.succ k) M'
         (Nat.add idx (Nat.shiftLeft (nat_lit 1) k))))
       (zcen mul vm PC TG RM Z EV n (Nat.succ k) M idx) = true := h
-  obtain ⟨h1, h2⟩ := CenPf.bAndT h'
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h'
   rw [CenPf.letB_eq] at h2
   exact ⟨h1, h2⟩
 
@@ -232,9 +209,9 @@ private theorem ksZC_zcen_step {PC TG : Nat → Nat} {Z EV : Nat}
     · intro i hi
       rw [Nat.shiftLeft_eq, Nat.one_mul]
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hlt | rfl
-      · rw [ksZC_div_add (x := idx) hlt]
+      · rw [cenV_div_add (x := idx) hlt]
         exact hbits i hlt
-      · rw [ksZC_div_add_self hidx, hk1]
+      · rw [cenV_div_add_self hidx, hk1]
 
 private theorem ksZC_zcen_ok {PC TG : Nat → Nat} {Z EV : Nat}
     (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = true)

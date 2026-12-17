@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixFiveC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,23 +14,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s65_SixFiveD_le_normalizer_of_conj {X S : Subgroup G}
-    (h : ∀ x ∈ X, ∀ s ∈ S, x * s * x⁻¹ ∈ S) : X ≤ normalizer (S : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · exact h x hx s
-  · intro hs
-    have h2 := h x⁻¹ (X.inv_mem hx) (x * s * x⁻¹) hs
-    rwa [show x⁻¹ * (x * s * x⁻¹) * x⁻¹⁻¹ = s by group] at h2
-
-omit [Finite G] in
-theorem KOf_le_LOf (M V : Subgroup G) (g : G) : KOf M V g ≤ LOf V g := by
-  unfold KOf LOf UOf BOf
-  exact sup_le_sup inf_le_left inf_le_left
 
 namespace Hyp65
 
@@ -100,7 +85,7 @@ theorem K_le_C (h : Hyp65 n M V₀ V g) : KOf M V g ≤ COf M V₀ V g := by
 
 theorem L_le_normalizer_C (h : Hyp65 n M V₀ V g) :
     LOf V g ≤ normalizer (COf M V₀ V g : Set G) := by
-  refine s65_SixFiveD_le_normalizer_of_conj ?_
+  refine le_normalizer_of_conj ?_
   intro l hl c hc
   have hlinvN : l⁻¹ ∈ normalizer (L0Of M V₀ g : Set G) :=
     (normalizer (L0Of M V₀ g : Set G)).inv_mem (L_le_normalizer_L0 h hl)
@@ -196,7 +181,7 @@ omit [Finite G] in
 theorem K_coe_eq_mul (h : Hyp65 n M V₀ V g) :
     (KOf M V g : Set G) = (BOf M V g : Set G) * (UOf M V g : Set G) := by
   have hBU : BOf M V g ≤ normalizer (UOf M V g : Set G) := by
-    refine s65_SixFiveD_le_normalizer_of_conj ?_
+    refine le_normalizer_of_conj ?_
     intro b hb u hu
     have hcN : ⁅u, b⁆ ∈ NOf M V g :=
       commutator_U_B_le_N h (Subgroup.commutator_mem_commutator hu hb)
@@ -217,7 +202,7 @@ theorem L_le_normalizer_K (h : Hyp65 n M V₀ V g) :
   have hUK : UOf M V g ≤ KOf M V g := by rw [KOf]; exact le_sup_left
   have hBK : BOf M V g ≤ KOf M V g := by rw [KOf]; exact le_sup_right
   have hVK : V ≤ normalizer (KOf M V g : Set G) := by
-    refine s65_SixFiveD_le_normalizer_of_conj ?_
+    refine le_normalizer_of_conj ?_
     intro v hv x hx
     change x ∈ (KOf M V g : Set G) at hx
     rw [K_coe_eq_mul h, Set.mem_mul] at hx
@@ -233,7 +218,7 @@ theorem L_le_normalizer_K (h : Hyp65 n M V₀ V g) :
     rw [show v * (b * u) * v⁻¹ = (v * b * v⁻¹) * (v * u * v⁻¹) by group, hvb, hvu]
     exact (KOf M V g).mul_mem ((KOf M V g).mul_mem (hUK hcvU) (hBK hbB)) (hUK huU)
   have hVgK : conjSubgroup V g ≤ normalizer (KOf M V g : Set G) := by
-    refine s65_SixFiveD_le_normalizer_of_conj ?_
+    refine le_normalizer_of_conj ?_
     intro v hv x hx
     change x ∈ (KOf M V g : Set G) at hx
     rw [K_coe_eq_mul h, Set.mem_mul] at hx

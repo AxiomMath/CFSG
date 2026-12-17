@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23A04
 public import CFSG.ClassicalInvolution.Q3.Q3T7S23ECore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,17 +25,6 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K K' W : Subgr
   {z u e g : G}
 
 namespace T7Z
-
-theorem twin_commutes (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z) (hex : ExactMembers Ω) :
-    Commutes K K' := by
-  have d := Q3T8.Asc77.ExactD.TwinPair.of_twinSet hs.stand.hyp hs.stand.mem hs.hz hs.hK'
-    hs.hne.symm
-  have h := d.comm_le
-  rw [oddCoreOf_eq_bot_of_exact hex hs.stand.mem, bot_inf_eq, le_bot_iff] at h
-  intro x hx y hy
-  have : ⁅x, y⁆ ∈ ⁅K, K'⁆ := Subgroup.commutator_mem_commutator hx hy
-  rw [h, Subgroup.mem_bot] at this
-  exact commutatorElement_eq_one_iff_mul_comm.mp this
 
 theorem g_comm_e' (hd : Hyp23bData Ω K K' W z u e g) : g * e = e * g :=
   T7K.comm_e hd (T7K.g_mem_normalizer hd)
@@ -116,7 +106,7 @@ theorem exactMembers_of_twin_layer {K M : Subgroup G} {c : G} (hst : Q3T8.Asc77.
   classical
   have hΩ : Q3T7M.HM Ω := hst.modU
   have hc2' : IsPGroup 2 (Subgroup.zpowers c) :=
-    Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+    isPGroup_two_zpowers_of_sq hc2
   obtain ⟨z', hz'⟩ := hΩ.classical M hMΩ
   have hz'z : z' = z := by
     have hsq : z' * z' = 1 := by
@@ -133,7 +123,7 @@ theorem exactMembers_of_twin_layer {K M : Subgroup G} {c : G} (hst : Q3T8.Asc77.
   have hzA : z ∈ Subgroup.closure ({c, z} : Set G) := Subgroup.subset_closure (by simp)
   have hcA : c ∈ Subgroup.closure ({c, z} : Set G) := Subgroup.subset_closure (by simp)
   have hcomm :=
-    CFSG.ClassicalInvolution.Asc77.ExactD.commutator_oddCore_centralizer_le_alphaOf hzM.ne_one
+    Asc77.commutator_oddCore_le_alphaOf hzM.ne_one
       (Subgroup.closure ({c, z} : Set G)) hzA
   rw [hα] at hcomm
   have hOJ : ∀ n ∈ oddCoreOf M, n * c = c * n := by

@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CharacterValues
 public import Mathlib.GroupTheory.FiniteAbelian.Duality
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.RepresentationTheory.Character
 
 namespace CFSG
 end CFSG
@@ -864,73 +865,6 @@ public theorem scalarProduct_weightedFamilySum_left
 
 /-! ## Virtual-character parity from Proposition (1.1) -/
 
-public theorem isVirtualCharacter_isClassFunction
-    {G : Type u} [Group G] [Finite G]
-    {χ : ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    IsClassFunction χ := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, rfl⟩
-  intro x g
-  unfold Theory.Character.virtualCharacterOfRepresentations
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  have hchar :
-      (ρ i).character (x * g * x⁻¹) = (ρ i).character g := by
-    simpa [mul_assoc] using Representation.char_conj (ρ := ρ i) g x
-  simp [hchar]
-
-
-public theorem scalarProduct_isVirtualCharacter_eq_int
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ)
-    (hψ : Theory.Character.IsVirtualCharacter ψ) :
-    ∃ z : ℤ, scalarProduct G χ ψ = (z : ℂ) := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, rfl⟩
-  rcases hψ with ⟨s, m', n', σ, rfl⟩
-  have hpair :
-      ∀ i : Fin r, ∀ j : Fin s,
-        ∃ k : ℕ, scalarProduct G ((ρ i).character) ((σ j).character) = (k : ℂ) := by
-    intro i j
-    refine ⟨Module.finrank ℂ (Representation.IntertwiningMap (σ j) (ρ i)), ?_⟩
-    simpa using
-      (scalarProduct_representation_char_eq_finrank
-        (rho := σ j) (sigma := ρ i))
-  choose k hk using hpair
-  refine ⟨∑ i : Fin r, ∑ j : Fin s, m i * m' j * k i j, ?_⟩
-  have hcalc :
-      scalarProduct G
-          (fun g => ∑ i : Fin r, (m i : ℂ) * (ρ i).character g)
-          (fun g => ∑ j : Fin s, (m' j : ℂ) * (σ j).character g) =
-        ∑ i : Fin r, ∑ j : Fin s, (m i : ℂ) * (m' j : ℂ) * (k i j : ℂ) := by
-    rw [scalarProduct_fintype_sum_left]
-    refine Finset.sum_congr rfl ?_
-    intro i _hi
-    rw [scalarProduct_fintype_sum_right]
-    refine Finset.sum_congr rfl ?_
-    intro j _hj
-    change
-      scalarProduct G
-          ((m i : ℂ) • (ρ i).character)
-          ((m' j : ℂ) • (σ j).character) =
-        (m i : ℂ) * (m' j : ℂ) * (k i j : ℂ)
-    rw [scalarProduct_smul_left, scalarProduct_smul_right, hk i j]
-    simp
-    ring
-  calc
-    scalarProduct G
-        (Theory.Character.virtualCharacterOfRepresentations r m n ρ)
-        (Theory.Character.virtualCharacterOfRepresentations s m' n' σ)
-        =
-          scalarProduct G
-            (fun g => ∑ i : Fin r, (m i : ℂ) * (ρ i).character g)
-            (fun g => ∑ j : Fin s, (m' j : ℂ) * (σ j).character g) := by
-          rfl
-    _ = ∑ i : Fin r, ∑ j : Fin s, (m i : ℂ) * (m' j : ℂ) * (k i j : ℂ) := hcalc
-    _ = ((∑ i : Fin r, ∑ j : Fin s, m i * m' j * k i j : ℤ) : ℂ) := by
-          simp [Int.cast_sum, Int.cast_mul, mul_assoc]
 
 
 public theorem toConjClassFunction_isIrreducibleCharacter_of_isIrreducibleCharacterOnGroup
@@ -963,16 +897,6 @@ public theorem subgroupOf_normal_of_normal
     {G : Type*} [Group G] (H T : Subgroup G) [hH : H.Normal] :
     (H.subgroupOf T).Normal := by
   exact Subgroup.Normal.subgroupOf (G := G) (hH := hH) T
-
-public theorem proposition_1_7_inertia_contains_H
-    {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
-    (theta : ClassFunction H) (hclass : IsClassFunction theta) :
-    H ≤ inertiaSubgroup H theta := by
-  intro x hx
-  change conjugateOnNormal H theta x = theta
-  funext h
-  change theta ⟨x * (h : G) * x⁻¹, _⟩ = theta h
-  exact (congrArg theta (Subtype.ext rfl)).trans (hclass ⟨x, hx⟩ h)
 
 public theorem conjugateOnNormal_subgroupOfClassFunction_of_inertia
     {G : Type*} [Group G] (H : Subgroup G) [H.Normal]
@@ -1608,28 +1532,6 @@ public theorem quotientCharacterInflation_isClassFunction
   exact characterInflationByHom_isClassFunction
     (QuotientGroup.mk' (H.subgroupOf T)) chi
 
-public theorem representationCharacter_mul_of_fin_one
-    {G : Type*} [Group G]
-    (ρ : Representation ℂ G (Fin 1 → ℂ)) (g h : G) :
-    ρ.character (g * h) = ρ.character g * ρ.character h := by
-  have hdim : Module.finrank ℂ (Fin 1 → ℂ) = 1 := by simp
-  obtain ⟨c, hc, _⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (ρ g)
-  obtain ⟨d, hd, _⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (ρ h)
-  have hρgh : ρ (g * h) = (c * d) • (1 : Module.End ℂ (Fin 1 → ℂ)) := by
-    rw [map_mul, hc, hd]
-    ext v i
-    simp [mul_smul, mul_left_comm]
-  have hρg : ρ.character g = c := by
-    rw [Representation.character, hc]
-    simp [hdim]
-  have hρh : ρ.character h = d := by
-    rw [Representation.character, hd]
-    simp [hdim]
-  rw [Representation.character, hρgh, hρg, hρh]
-  simp [hdim]
-
 public theorem representationCharacter_ne_zero_of_fin_one
     {G : Type*} [Group G]
     (ρ : Representation ℂ G (Fin 1 → ℂ)) (g : G) :
@@ -1904,11 +1806,6 @@ public theorem quotient_twist_sum_eq_smul_induced_of_restriction
 
 /-! ### Twisting irreducible characters by quotient-linear characters -/
 
-public theorem complex_hasEnoughRootsOfUnity (n : ℕ) [NeZero n] :
-    HasEnoughRootsOfUnity ℂ n := by
-  exact HasEnoughRootsOfUnity.of_card_le (R := ℂ) (n := n)
-    (Complex.card_rootsOfUnity n).ge
-
 public theorem quotientIsAbelian_commutative
     {G : Type*} [Group G] (H T : Subgroup G)
     [(H.subgroupOf T).Normal]
@@ -2059,19 +1956,6 @@ public theorem quotientCharacterInflation_injective
   obtain ⟨t, ht⟩ := QuotientGroup.mk'_surjective (H.subgroupOf T) q
   have hval := congrFun hEq t
   simpa [quotientCharacterInflation, ← ht] using hval
-
-public theorem quotientCharacterInflation_ne_principal_of_ne_one
-    {G : Type u} [Group G] (H T : Subgroup G) [(H.subgroupOf T).Normal]
-    {χ : (T ⧸ H.subgroupOf T) →* ℂˣ} (hχ : χ ≠ 1) :
-    quotientCharacterInflation H T χ ≠ principalCharacter T := by
-  intro hprin
-  apply hχ
-  have hone :
-      quotientCharacterInflation H T (1 : (T ⧸ H.subgroupOf T) →* ℂˣ) =
-        principalCharacter T := by
-    ext t
-    simp [quotientCharacterInflation, principalCharacter]
-  exact quotientCharacterInflation_injective H T (hprin.trans hone.symm)
 
 public theorem subgroupInKernel'_quotientCharacterInflation
     {G : Type u} [Group G] (H T : Subgroup G) [(H.subgroupOf T).Normal]
@@ -2290,7 +2174,7 @@ public theorem isBookIrreducibleCharacter_subgroupOfClassFunction_of_inertia
     IsBookIrreducibleCharacter
       (subgroupOfClassFunction (T := inertiaSubgroup H theta) theta) :=
   isBookIrreducibleCharacter_subgroupOfClassFunction_of_le
-    (proposition_1_7_inertia_contains_H H theta htheta_class) theta htheta
+    (subgroup_le_inertia_of_isClassFunction H theta htheta_class) theta htheta
 
 public theorem scalarProduct_smul_subgroupOfClassFunction_irreducible
     {G V W : Type*} [Group G] [Finite G]
@@ -2517,7 +2401,7 @@ public theorem clifford_restriction_inner_eq_of_ne_subgroupOfClassFunction
   classical
   let T : Subgroup G := inertiaSubgroup H theta
   have hHT : H ≤ T :=
-    proposition_1_7_inertia_contains_H H theta htheta_class
+    subgroup_le_inertia_of_isClassFunction H theta htheta_class
   have hpsi_class : ∀ i : ι, IsClassFunction (psi i) := fun j =>
     isBookIrreducibleCharacter_isClassFunction (psi j) (hpsi_irreducible j)
   rw [scalarProduct_restriction_eq_zero_of_ne_subgroupOfClassFunction
@@ -2681,3 +2565,321 @@ public theorem proposition_1_7_a_from_induced_orthonormal_characters
   exact ⟨hdistinct, fun i => ⟨hchi_character i, hirr i⟩, hdecomp'⟩
 
 end CFSG.Section1
+
+end
+
+namespace CFSG.BenderSuzuki.External.Suzuki.VI
+universe u
+open CFSG
+open Section1
+
+public theorem exists_irreducibleCharacter_separates_ne_one_23
+    {Q : Type u} [Group Q] [Finite Q]
+    {q : Q} (hq : q ≠ 1) :
+    ∃ chi : ClassFunction Q,
+      IsIrreducibleCharacterOnGroup chi ∧ chi q ≠ chi 1 := by
+  classical
+  rcases Theory.Character.second_orthogonality (G := Q) with
+    ⟨ι, hι, chi, hchi, horth⟩
+  let : Fintype ι := hι
+  by_contra hnone
+  push Not at hnone
+  have hvalues : ∀ i : ι,
+      chi i (ConjClasses.mk q) = chi i (ConjClasses.mk (1 : Q)) := by
+    intro i
+    have hirrBook :=
+      isBookIrreducibleCharacter_of_representation_irreducible
+        (chi i) (hchi.1 i)
+    have hirr := isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter
+      (ofConjClassFunction (chi i)) hirrBook
+    have hi := hnone (ofConjClassFunction (chi i)) hirr
+    simpa [ofConjClassFunction] using hi
+  have hqclass : ConjClasses.mk q ≠ ConjClasses.mk (1 : Q) := by
+    intro hclass
+    have hconj : IsConj q (1 : Q) :=
+      (ConjClasses.mk_eq_mk_iff_isConj).mp hclass
+    exact hq (isConj_one_left.mp hconj)
+  have hzero := (horth q 1).2 hqclass
+  have hsumEq :
+      (∑ i : ι, chi i (ConjClasses.mk q) *
+          star (chi i (ConjClasses.mk (1 : Q)))) =
+        ∑ i : ι, chi i (ConjClasses.mk (1 : Q)) *
+          star (chi i (ConjClasses.mk (1 : Q))) := by
+    apply Finset.sum_congr rfl
+    intro i _hi
+    rw [hvalues i]
+  have hone := (horth (1 : Q) (1 : Q)).1 rfl
+  have hcard :
+      Nat.card {x : Q // x * (1 : Q) = (1 : Q) * x} = Nat.card Q := by
+    exact Nat.card_congr
+      { toFun := fun x => x.1
+        invFun := fun x => ⟨x, by simp⟩
+        left_inv := by intro x; cases x; rfl
+        right_inv := by intro x; rfl }
+  have hcardNe : (Nat.card Q : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.card_pos (α := Q)).ne'
+  have hsumZero :
+      (∑ i : ι, chi i (ConjClasses.mk (1 : Q)) *
+          star (chi i (ConjClasses.mk (1 : Q)))) = 0 := by
+    rw [← hsumEq]
+    exact hzero
+  have hsumCard :
+      (∑ i : ι, chi i (ConjClasses.mk (1 : Q)) *
+          star (chi i (ConjClasses.mk (1 : Q)))) = (Nat.card Q : ℂ) := by
+    simpa [hcard] using hone
+  exact hcardNe (hsumCard.symm.trans hsumZero)
+
+end CFSG.BenderSuzuki.External.Suzuki.VI
+
+namespace CFSG.Section5
+universe u
+
+public theorem degree_eq_nat_of_isCharacter_pf56
+    {G : Type u} [Group G] [Finite G]
+    {χ : Section1.ClassFunction G}
+    (hχ : Section1.IsCharacter χ) :
+    ∃ d : ℕ, Section1.degree χ = (d : ℂ) := by
+  rcases hχ with ⟨V, _hadd, _hmod, _hfd, ρ, rfl⟩
+  exact ⟨Module.finrank ℂ V, Section1.degree_representation_character ρ⟩
+
+end CFSG.Section5
+
+namespace CFSG.Section12
+universe u
+
+/-- Convert the Section 1 group-character irreducibility package to the
+conjugacy-class irreducibility package used by the representation basis. -/
+public theorem representation_isIrreducibleCharacter_toConjClassFunction
+    {G : Type u} [Group G] [Finite G]
+    {χ : Section1.ClassFunction G}
+    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
+    Theory.Character.IsIrreducibleConjCharacter
+      (Section1.toConjClassFunction χ
+        (Section1.isCharacter_isClassFunction χ
+          (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hχ))) := by
+  let hχclass : Section1.IsClassFunction χ :=
+    Section1.isCharacter_isClassFunction χ
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hχ)
+  constructor
+  · rcases hχ with ⟨n, ρ, _hρirr, hχeq⟩
+    refine ⟨n, ρ, ?_⟩
+    exact Section1.toConjClassFunction_eq_of_apply χ hχclass
+      (Theory.Character.characterClassFunction ρ) (by
+        intro g
+        rw [hχeq]
+        rfl)
+  · rw [Section1.classFunctionInner_toConjClassFunction]
+    exact Section1.scalarProduct_irreducibleCharacter_self hχ
+
+end CFSG.Section12
+
+namespace CFSG.Section6
+universe u
+
+public theorem theorem_6_8_quotientInducedCF_inflated_eq_inducedCF
+    {L : Type u} [Group L] [Finite L]
+    {H Z : Subgroup L} [H.Normal] [Z.Normal]
+    (hZH : Z ≤ H)
+    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
+    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar) :
+    Section1.quotientInducedCF H Z
+      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) =
+        Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar := by
+  classical
+  let qH : H →* H.map (QuotientGroup.mk' Z) :=
+    (QuotientGroup.mk' Z).subgroupMap H
+  rcases hθbar with ⟨n, ρ, _hρirr, hθeq⟩
+  let θrep : Representation ℂ H (Fin n → ℂ) := ρ.comp qH
+  have hθrep_char :
+      θrep.character = fun h : H => θbar (qH h) := by
+    ext h
+    simp [θrep, qH, hθeq, Representation.character]
+  have hker : Section1.subgroupInKernel' θrep.character (Z.subgroupOf H) := by
+    rw [hθrep_char]
+    intro z
+    let qH : H →* H.map (QuotientGroup.mk' Z) :=
+      (QuotientGroup.mk' Z).subgroupMap H
+    have hzq : qH z = 1 := by
+      apply Subtype.ext
+      change QuotientGroup.mk' Z ((z : H) : L) = 1
+      exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
+    change θbar (qH z) = θbar (qH 1)
+    rw [hzq]
+    rfl
+  have hkerRep : Section1.subgroupInRepresentationKernel θrep (Z.subgroupOf H) :=
+    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel θrep
+      (Z.subgroupOf H)).mp hker
+  have hthetaQuot_eq : Section1.quotientThetaCharacter H Z θrep = θbar := by
+    ext y
+    rcases Section1.quotientImageSubgroup_exists_preimage H Z y with ⟨h, hy⟩
+    let hmem : ((h : L) : L ⧸ Z) ∈ Section1.quotientImageSubgroup H Z :=
+      ⟨(h : L), h.2, rfl⟩
+    have hy' : y = ⟨((h : L) : L ⧸ Z), hmem⟩ := by
+      ext
+      exact hy.symm
+    rw [hy']
+    calc
+      Section1.quotientThetaCharacter H Z θrep ⟨((h : L) : L ⧸ Z), hmem⟩ =
+          θrep.character h := by
+            exact Section1.quotientThetaCharacter_mk H Z θrep hkerRep h hmem
+      _ = θbar (qH h) := by rw [hθrep_char]
+      _ = θbar ⟨((h : L) : L ⧸ Z), hmem⟩ := by rfl
+  calc
+    Section1.quotientInducedCF H Z
+        (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) =
+        Section1.quotientInducedCF H Z θrep.character := by
+          rw [hθrep_char]
+    _ = Section1.inducedCF (Section1.quotientImageSubgroup H Z)
+          (Section1.quotientThetaCharacter H Z θrep) := by
+          exact Section1.proposition_1_6_b_classFunction H Z hZH θrep hker
+    _ = Section1.inducedCF (H.map (QuotientGroup.mk' Z)) θbar := by
+          simp [Section1.quotientImageSubgroup, hthetaQuot_eq]
+
+end CFSG.Section6
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+
+public theorem classFunction_eq_of_irreducible_scalarProduct_ne_zero_appendixIV
+    {L : Type u} [Group L] [Finite L]
+    {φ ψ : Section1.ClassFunction L}
+    (hφ : Section1.IsIrreducibleCharacterOnGroup φ)
+    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
+    (hinner : Section1.scalarProduct L φ ψ ≠ 0) :
+    φ = ψ := by
+  by_contra hne
+  have hzero :
+      Section1.scalarProduct L φ ψ = 0 :=
+    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hφ hψ hne
+  exact hinner hzero
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.External
+universe u v
+
+/-- A degree-one irreducible character is trivial on the commutator subgroup. -/
+public theorem huppert_XI_6_3_subgroupInKernel_commutator_of_degree_one
+    {Q : Type u} [Group Q] [Finite Q]
+    {theta : Section1.ClassFunction Q}
+    (htheta : Section1.IsIrreducibleCharacterOnGroup theta)
+    (hdegree : Section1.degree theta = 1) :
+    Section1.subgroupInKernel' theta (_root_.commutator Q) := by
+  classical
+  rcases htheta with ⟨n, rho, _hrhoIrr, hthetaEq⟩
+  have hnCast : (n : ℂ) = 1 := by
+    simpa [hthetaEq, Section1.degree_representation_character rho] using hdegree
+  have hn : n = 1 := by
+    exact_mod_cast hnCast
+  subst n
+  have hscalar :
+      ∀ g : Q, ∃ a : ℂ, ∀ v : Fin 1 → ℂ, rho g v = a • v := by
+    intro g
+    obtain ⟨a, ha, _haUnique⟩ :=
+      LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one
+        (R := ℂ) (M := Fin 1 → ℂ) (by simp) (rho g)
+    refine ⟨a, ?_⟩
+    intro v
+    simpa using congrArg (fun f : Module.End ℂ (Fin 1 → ℂ) => f v) ha
+  have hcommUnits :
+      _root_.commutator Q ≤ (Representation.asGroupHom rho).ker := by
+    rw [_root_.commutator_def]
+    apply Subgroup.commutator_le.mpr
+    intro g _hg h _hh
+    apply MonoidHom.mem_ker.mpr
+    rw [map_commutatorElement]
+    apply commutatorElement_eq_one_iff_commute.mpr
+    apply Units.ext
+    apply LinearMap.ext
+    intro v
+    change rho g (rho h v) = rho h (rho g v)
+    obtain ⟨a, ha⟩ := hscalar g
+    obtain ⟨b, hb⟩ := hscalar h
+    calc
+      rho g (rho h v) = rho g (b • v) := by rw [hb]
+      _ = b • rho g v := by simp
+      _ = b • (a • v) := by rw [ha]
+      _ = a • (b • v) := by simp [smul_smul, mul_comm]
+      _ = a • rho h v := by rw [hb]
+      _ = rho h (a • v) := by simp
+      _ = rho h (rho g v) := by rw [ha]
+  have hker :
+      Section1.subgroupInRepresentationKernel rho (_root_.commutator Q) := by
+    intro x
+    have hx := hcommUnits x.property
+    have hxUnits :
+        Representation.asGroupHom rho (x : Q) = 1 :=
+      MonoidHom.mem_ker.mp hx
+    have hxEnd := congrArg
+      (fun y : Units (Module.End ℂ (Fin 1 → ℂ)) =>
+        (y : Module.End ℂ (Fin 1 → ℂ))) hxUnits
+    simpa [Representation.asGroupHom_apply] using hxEnd
+  simpa [hthetaEq] using
+    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
+      rho (_root_.commutator Q)).mpr hker
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+
+public theorem step8_X_weighted_degree_sum_scalarProduct
+    {L : Type u} [Group L] [Finite L]
+    {Z : Subgroup L} [Z.Normal]
+    {X : Finset (ClassFunction L)}
+    (hXchar : ∀ chi : ClassFunction L, chi ∈ X ↔
+      IsIrreducibleCharacterOnGroup chi ∧ ¬ subgroupInKernel' chi Z)
+    (dX : X → Nat) (chi : X) :
+    scalarProduct L
+      (weightedFamilySum (fun xi : X => (dX xi : Complex))
+        (fun xi : X => (xi : ClassFunction L)))
+      (chi : ClassFunction L) = (dX chi : Complex) := by
+  classical
+  have horth : ∀ i j : X,
+      scalarProduct L (i : ClassFunction L) (j : ClassFunction L) =
+        if i = j then 1 else 0 := by
+    intro i j
+    by_cases hij : i = j
+    · subst j
+      rw [ite_eq_left rfl]
+      exact scalarProduct_irreducibleCharacter_self
+        ((hXchar (i : ClassFunction L)).1 i.2).1
+    · rw [ite_eq_right hij]
+      exact scalarProduct_irreducibleCharacter_eq_zero_of_ne
+        ((hXchar (i : ClassFunction L)).1 i.2).1
+        ((hXchar (j : ClassFunction L)).1 j.2).1
+        (by intro h; exact hij (Subtype.ext h))
+  exact scalarProduct_weightedFamilySum_left_orthonormal
+    (fun xi : X => (dX xi : Complex))
+    (fun xi : X => (xi : ClassFunction L)) horth chi
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+
+public theorem inducedCF_eq_of_irreducible_constituent_appendixIV
+    {L : Type u} [Group L] [Finite L]
+    (K : Subgroup L)
+    {χ : Section1.ClassFunction L} {ψ : Section1.ClassFunction K}
+    (hχ : Section1.IsIrreducibleCharacterOnGroup χ)
+    (hIndψ : Section1.IsIrreducibleCharacterOnGroup (Section1.inducedCF K ψ))
+    (hinner :
+      Section1.scalarProduct K ψ (Section1.subgroupRestriction K χ) ≠ 0) :
+    χ = Section1.inducedCF K ψ := by
+  have hχclass : Section1.IsClassFunction χ := by
+    rcases hχ with ⟨_n, ρ, _hρirr, hχeq⟩
+    intro x g
+    rw [hχeq]
+    simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
+  have hinnerInd :
+      Section1.scalarProduct L (Section1.inducedCF K ψ) χ ≠ 0 := by
+    rw [Section1.scalarProduct_inducedCF_left K ψ χ hχclass]
+    exact hinner
+  exact (classFunction_eq_of_irreducible_scalarProduct_ne_zero_appendixIV
+    hIndψ hχ hinnerInd).symm
+
+end CFSG.BenderSuzuki.PFAppendixIV

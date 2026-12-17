@@ -59,7 +59,7 @@ theorem trace_apply_of_F4_expression {K : Type} [Field K] (η : MulAut (adjointG
       σ (LinearMap.trace K (RootModule Tag.F4 K)
         ((x : ModGL Tag.F4 K) : Module.End K (RootModule Tag.F4 K))) := by
   rw [hexpr x, Units.val_mul, Units.val_mul, LinearMap.trace_conj,
-    units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
   rfl
 
 theorem F4_descended_root_SL2_pointwise_inner (K : Type) [Field K] [Finite K] {ℓ f : ℕ}
@@ -95,9 +95,6 @@ theorem F4_descended_root_SL2_pointwise_inner (K : Type) [Field K] [Finite K] {�
   have : η ∈ Θ.ker := by
     rw [MonoidHom.mem_ker, hΘη, hσ]
   rwa [hker] at this
-
-theorem conjGL_one' {M : Type*} [Field M] (Z : SL2 M) : conjGL (1 : GL (Fin 2) M) Z = Z :=
-  Subtype.ext (by simp [conjGL])
 
 theorem f4_core_le_range_conj (K : Type) [Field K] [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime)
     (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) (M : Type) [Field M] [Algebra K M]
@@ -184,10 +181,10 @@ theorem f4_core_le_range_conj_of_embedding (K : Type) [Field K] [Finite K] {ℓ 
   refine f4_core_le_range_conj K hℓ hℓ2 hf hK L hp hB hq i hi 1 h'' (fun Y => ?_)
     (fun u Y hu => ?_)
   · obtain ⟨y, -, hy⟩ := hKey Y
-    rw [conjGL_one', ← hy]
+    rw [KE.conjGL_one, ← hy]
     exact ⟨(y : ModGL .F4 K), y.2, rfl⟩
   · obtain ⟨y, hyD, hy⟩ := hKey Y
-    rw [conjGL_one', ← hy] at hu
+    rw [KE.conjGL_one, ← hy] at hu
     have hu' : adjEmb .F4 K L u = adjEmb .F4 K L y := by rw [adjEmb_apply, hu]
     rw [adjEmb_injective hu']
     exact hyD

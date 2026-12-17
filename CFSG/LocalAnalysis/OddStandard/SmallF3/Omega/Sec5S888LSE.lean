@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888LSB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Layer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -15,18 +17,10 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem l515S_conj_eq_of_comm {a x : G} (h : a * x = x * a) : a⁻¹ * x * a = x := by
-  calc a⁻¹ * x * a = a⁻¹ * (x * a) := mul_assoc _ _ _
-    _ = a⁻¹ * (a * x) := by rw [h]
-    _ = x := inv_mul_cancel_left a x
-
 theorem l515S_idx {i i' j j' : Fin 4} (hi : (i = 0 ∧ i' = 1) ∨ (i = 1 ∧ i' = 0))
     (hj : (j = 2 ∧ j' = 3) ∨ (j = 3 ∧ j' = 2)) :
     i ≠ j ∧ i ≠ j' ∧ i' ≠ j ∧ i' ≠ j' ∧ i ≠ i' ∧ j ≠ j' := by
   rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
-
-theorem l515S_exists_ne_ne : ∀ i j : Fin 4, ∃ l : Fin 4, l ≠ i ∧ l ≠ j := by
-  decide
 
 section Quad
 
@@ -47,19 +41,19 @@ theorem Sec5B517Quad.conjugate_eq_of_mem_pair (hq : Sec5B517Quad K z) {i j : Fin
     {y : G} (hy : y ∈ K i ⊔ K j) (l : Fin 4) : CFSG.conjugate (K l) y = K l := by
   by_cases hli : l = i
   · subst hli
-    exact sec5b513_conjugate_eq_iff.mpr (hq.mem_normalizer_pair hij hy)
+    exact sec63P_conjugate_eq_iff.mpr (hq.mem_normalizer_pair hij hy)
   · by_cases hlj : l = j
     · subst hlj
       rw [sup_comm] at hy
-      exact sec5b513_conjugate_eq_iff.mpr (hq.mem_normalizer_pair hij.symm hy)
+      exact sec63P_conjugate_eq_iff.mpr (hq.mem_normalizer_pair hij.symm hy)
     · exact conjugate_eq_self_of_le_centralizer (hq.le_centralizer_of_mem_pair hli hlj hy)
 
 theorem Sec5B517Quad.conj_z_of_mem_pair (hq : Sec5B517Quad K z) {i j : Fin 4} {y : G}
     (hy : y ∈ K i ⊔ K j) : y⁻¹ * z * y = z := by
-  obtain ⟨l, hli, hlj⟩ := l515S_exists_ne_ne i j
+  obtain ⟨l, hli, hlj⟩ := uniFour_exists_ne_ne i j
   have hmem : z ∈ centralizer ({y} : Set G) := hq.le_centralizer_of_mem_pair hli hlj hy (hq.z_mem l)
   have hzy : z * y = y * z := Subgroup.mem_centralizer_singleton_iff.mp hmem
-  exact l515S_conj_eq_of_comm hzy.symm
+  exact conj_eq_of_commute hzy.symm
 
 end Quad
 
@@ -157,11 +151,11 @@ theorem l515S_adapt (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
   have hgt : (y * c₀)⁻¹ * t * (y * c₀) = β * q' := by
     calc (y * c₀)⁻¹ * t * (y * c₀) = c₀⁻¹ * (y⁻¹ * t * y) * c₀ := by group
       _ = c₀⁻¹ * (β * q') * c₀ := by rw [hyt]
-      _ = β * q' := l515S_conj_eq_of_comm hc₀t₁
+      _ = β * q' := conj_eq_of_commute hc₀t₁
   have hgs : (y * c₀)⁻¹ * (h⁻¹ * t * h) * (y * c₀) = α * q := by
     calc (y * c₀)⁻¹ * (h⁻¹ * t * h) * (y * c₀)
         = c₀⁻¹ * (y⁻¹ * (h⁻¹ * t * h) * y) * c₀ := by group
-      _ = c₀⁻¹ * (h⁻¹ * t * h) * c₀ := by rw [l515S_conj_eq_of_comm hys.symm]
+      _ = c₀⁻¹ * (h⁻¹ * t * h) * c₀ := by rw [conj_eq_of_commute hys.symm]
       _ = α * q := hc₀s
   refine ⟨y * c₀, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hgt]
@@ -172,7 +166,7 @@ theorem l515S_adapt (h37 : Asc82Lemma37) (h514 : Asc82Lemma514)
       _ = c₀⁻¹ * z * c₀ := by rw [hq.conj_z_of_mem_pair hy]
       _ = z := hq.conj_z_of_mem_pair hc₀
   · intro l
-    rw [← sec5b517_conjugate_conjugate,
+    rw [← GF2Type.CenterFour.cj_conj_conj,
       hq.conjugate_eq_of_mem_pair (i := 2) (j := 3) (by decide) hy l,
       hq.conjugate_eq_of_mem_pair (i := 0) (j := 1) (by decide) hc₀ l]
   · rw [hgt]

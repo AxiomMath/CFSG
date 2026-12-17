@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,50 +14,13 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have : (B.subgroupOf (A ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAB
-  have : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hAB
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hAB
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (B.subgroupOf (A ⊔ B))
-  have h3 : Nat.card (B.subgroupOf A) = Nat.card (A ⊓ B : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G}
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * (b * a' * b⁻¹), A.mul_mem ha ((Subgroup.mem_normalizer_iff.mp (hBA hb) a').mp
-          ha'), b * b', B.mul_mem hb hb', by group⟩
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨b⁻¹ * a⁻¹ * b⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp
-          ((Subgroup.normalizer _).inv_mem (hBA hb)) a⁻¹).mp (A.inv_mem ha), b⁻¹, B.inv_mem hb,
-          by group⟩ }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
 theorem frattini {X Y P : Subgroup G} (hXY : X ≤ Y) (hYX : Y ≤ Subgroup.normalizer (X : Set G))
     (hP : IsSylow2In P X) {y : G} (hy : y ∈ Y) :
     ∃ x ∈ X, ∃ n ∈ Y ⊓ Subgroup.normalizer (P : Set G), y = x * n := by
   have hPy : IsSylow2In (conjSub y P) X := by
     have := IsSylow2In.conj hP y
     rwa [mem_normalizer_iff_conjSub_eq.mp (hYX hy)] at this
-  obtain ⟨x, hx, hxP⟩ := exists_conjSub_eq_of_isSylow2In hP hPy
+  obtain ⟨x, hx, hxP⟩ := Thompson.exists_conj_of_isSylow2In hP hPy
   refine ⟨x, hx, x⁻¹ * y, Subgroup.mem_inf.mpr ⟨Y.mul_mem (Y.inv_mem (hXY hx)) hy, ?_⟩, by group⟩
   rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, ← hxP, ← conjSub_mul, inv_mul_cancel,
     conjSub_one]
@@ -66,7 +31,7 @@ theorem isSylow2In_of_eq_oddCoreOf_sup {X P : Subgroup G} (hPX : P ≤ X) (hP2 :
   have hPN : P ≤ Subgroup.normalizer ((oddCoreOf X : Subgroup G) : Set G) := fun w hw =>
     mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hPX hw))
   have hpX : p ∈ oddCoreOf X ⊔ P := hX ▸ hP'X hp
-  obtain ⟨o, ho, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hPN hpX
+  obtain ⟨o, ho, w, hw, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hPN hpX
   have hoP' : o ∈ P' := by
     have := P'.mul_mem hp (P'.inv_mem (hPP' hw))
     simpa using this

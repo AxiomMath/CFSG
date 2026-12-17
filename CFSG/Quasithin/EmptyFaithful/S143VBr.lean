@@ -57,7 +57,7 @@ theorem mem_ker_rhoH (h : Hyp1281Two G T M L) (D : HatModel T M) (x : ↥(mcOf T
 theorem isSylowTwoOf_img_T (h : Hyp1281Two G T M L) (D : HatModel T M) :
     IsSylowTwoOf (D.img T) (D.img (mcOf T)) := by
   have hT : T ≤ mcOf T := h.almostSpecialHyp_g1.T_le_H
-  have := S143.isSylowTwoOf_map_range' h.almostSpecialHyp_g1.sylow_H (rhoH h D)
+  have := A38c7.isSylowTwoOf_map_hom_range h.almostSpecialHyp_g1.sylow_H (rhoH h D)
   rwa [map_rhoH h D hT, range_rhoH h D] at this
 
 end S143V

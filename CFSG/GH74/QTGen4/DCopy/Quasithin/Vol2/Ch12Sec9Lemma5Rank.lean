@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Rank
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma7
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -50,7 +54,7 @@ theorem psi_spec_F4 (h1222 : Stmt12_2_2_F4) (h : Hyp1281One G T L V n) (hn : n �
     rw [Nat.card_congr e.toEquiv, h2]
     exact h1
   have hle2 : Nat.card (↥(lOne L V₁) ⧸ CFSG.pCore 2 ↥(lOne L V₁)) ≤
-      Nat.card (↥(lOne L V₁) ⧸ ψ.ker) := L1295A.card_quotient_le_of_le hkerle
+      Nat.card (↥(lOne L V₁) ⧸ ψ.ker) := card_quotient_le_of_le hkerle
   have hcardR : Nat.card (↥(lOne L V₁) ⧸ ψ.ker) = Nat.card ψ.range :=
     Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv
   have hle3 : Nat.card ψ.range ≤ Nat.card (MulAut ↥(tildeOf V₁ V)) :=
@@ -94,8 +98,8 @@ theorem actH_eq_one_F4 (h1222 : Stmt12_2_2_F4) (h : Hyp1281One G T L V n) (hn : 
         exact h1
       obtain ⟨z, hz, hzl⟩ := h2
       have hzl' : z = l' * l⁻¹ := Subtype.ext hzl
-      rw [← hzl', CFSG.pCore_eq_open, ← A3.pCore_eq_openCore]
-      rw [A3.pCore_eq_openCore]
+      rw [← hzl', CFSG.pCore_eq_open, ← Open.pCore_eq_pCore]
+      rw [Open.pCore_eq_pCore]
       exact hz
     have h3 : (φ.comp (Subgroup.inclusion (lOne_le h))) l' =
         (φ.comp (Subgroup.inclusion (lOne_le h))) l := by
@@ -161,10 +165,10 @@ theorem mem_centralizer_F4 (h1222 : Stmt12_2_2_F4) (hcx : Cx1291 G T L V n) (hV�
 
   have hyN : y ∈ Subgroup.normalizer (V : Set G) := by
     rcases h.hyp.ti_of_1222_F4 h1222 hyM with h1 | h1
-    · exact SteinbergBS.mem_normalizer_of_conjugate_eq h1
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
     · exfalso
       have hle : V₁ ≤ V ⊓ CFSG.conjugate V y := le_inf hV₁.1 fun x hx => by
-        rw [SteinbergBS.mem_conjugate_iff]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         exact hV₁.1 ((Subgroup.mem_normalizer_iff.1 hyN₁ x).1 hx)
       rw [h1, le_bot_iff] at hle
       rw [hle, Subgroup.card_bot] at hV₁2
@@ -254,7 +258,7 @@ theorem false_of_order_three_F4 (h1222 : Stmt12_2_2_F4) (hcx : Cx1291 G T L V n)
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     have hw3 : (y ^ m) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3', one_zpow]
-    exact eq_one_of_two_pow_of_three hk' hw3
+    exact cube_two_pow_eq_one hk' hw3
 
   set N := pCoreOf 2 L ⊔ Subgroup.zpowers y with hN
   set X := L ⊔ Subgroup.zpowers y with hX
@@ -314,7 +318,7 @@ theorem false_of_order_three_F4 (h1222 : Stmt12_2_2_F4) (hcx : Cx1291 G T L V n)
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 hdvd
   set E := K.map E₀.subtype with hE
   have hEE₀ : E ≤ E₀ := Subgroup.map_subtype_le K
-  have hEab : IsElemAbelian 3 E := isElemAbelian_of_le hE₀ hEE₀
+  have hEab : IsElemAbelian 3 E := S153D.isElemAbelian_mono_152 hE₀ hEE₀
   have hEcard : Nat.card E = 9 := by
     rw [hE, Subgroup.card_map_of_injective E₀.subtype_injective, hK]
     norm_num
@@ -337,7 +341,7 @@ theorem false_of_order_three_F4 (h1222 : Stmt12_2_2_F4) (hcx : Cx1291 G T L V n)
     rw [mul_one]
     obtain ⟨k, hk⟩ := LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨q, hq⟩
     have hk' : q ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact Subgroup.mem_bot.2 (eq_one_of_two_pow_of_three hk' (hEab.2 q heE'))
+    exact Subgroup.mem_bot.2 (cube_two_pow_eq_one hk' (hEab.2 q heE'))
   have h3N : 3 ∣ Nat.card N := by
     have hyN' : y ∈ N := Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
     have := orderOf_dvd_natCard (⟨y, hyN'⟩ : ↥N)

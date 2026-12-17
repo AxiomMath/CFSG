@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Local.OddCriticalExponentSubgroup
 import CFSG.FeitThompson.Local.CriticalSubgroupNarrowCentralizerLine
 import CFSG.FeitThompson.Local.MaximalPlaneCommonCyclicFactor
 import CFSG.FeitThompson.Foundations.FiniteHomImageOrder
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -105,7 +106,7 @@ theorem prime_dvd_sub_one_of_dvd_natCard_of_characteristic_chain [Finite R] (hp 
   have := Fact.mk hp
   set f := autRestrict B H
   have hker : IsPGroup p f.ker := isPGroup_ker_autRestrict hfix
-  have hcard : Nat.card f.range * Nat.card f.ker = Nat.card ↥B := natCard_range_mul_natCard_ker f
+  have hcard : Nat.card f.range * Nat.card f.ker = Nat.card ↥B := HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux f
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hker
   have hqker : ¬ q ∣ Nat.card f.ker := by
     rw [hk]
@@ -145,7 +146,7 @@ theorem exists_line_le_ne_centerTorsionBy [Finite R] (hp : p.Prime) (hRp : IsPGr
     have h := Subgroup.card_le_of_le hle
     rw [hplane, hZcard, pow_two] at h
     nlinarith [hp.one_lt]
-  obtain ⟨x, hxE, hxZ⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle
+  obtain ⟨x, hxE, hxZ⟩ := not_le_iff_exists_mem_notMem.1 hnotle
   have hx1 : x ≠ 1 := fun h => hxZ (h ▸ one_mem _)
   have hord : orderOf x = p := by
     rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one (hE.prop.2 x hxE)) with h1 | h

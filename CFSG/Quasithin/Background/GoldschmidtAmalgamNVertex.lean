@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,16 +15,8 @@ open Subgroup CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 
 instance instNormalPCore (p : ℕ) (G : Type*) [Group G] : (pCore p G).Normal := pCore_normal p
 
-theorem perm3_exists_order_three_prod : ∀ a : Equiv.Perm (Fin 3), a ≠ 1 →
-    ∃ b : Equiv.Perm (Fin 3), (a * (b * a * b⁻¹)) ^ 3 = 1 ∧ a * (b * a * b⁻¹) ≠ 1 := by
-  decide +kernel
-
 theorem perm3_inv_of_involution : ∀ a τ : Equiv.Perm (Fin 3), a ^ 3 = 1 → a ≠ 1 → τ ^ 2 = 1 →
     τ ≠ 1 → τ * a * τ⁻¹ = a⁻¹ := by
-  decide +kernel
-
-theorem perm3_eq_or_eq_inv : ∀ a b : Equiv.Perm (Fin 3), a ^ 3 = 1 → a ≠ 1 → b ^ 3 = 1 →
-    b ≠ 1 → b = a ∨ b = a⁻¹ := by
   decide +kernel
 
 theorem perm3_involution_not_mem_zpowers : ∀ a τ : Equiv.Perm (Fin 3), a ^ 3 = 1 → τ ^ 2 = 1 →
@@ -49,7 +44,7 @@ theorem eq_of_map_eq_of_pow_three (π : H →* Equiv.Perm (Fin 3)) (hker : IsPGr
     have : (a * (a⁻¹ * y)) ^ 3 = 1 := by rw [← hy']; exact hy
     rw [hc.mul_pow, ha, one_mul] at this
     exact this
-  have h1 : a⁻¹ * y = 1 := eq_one_of_mem_of_pow_three hker hq h3
+  have h1 : a⁻¹ * y = 1 := RankThree.S4Free.eq_one_of_pow_three hker hq h3
   calc a = a * (a⁻¹ * y) := by rw [h1, mul_one]
     _ = y := by group
 
@@ -59,7 +54,7 @@ theorem exists_elt_of_not_centralizer_le [Finite H] (π : H →* Equiv.Perm (Fin
     ∃ x : H, orderOf x = 3 ∧ (∀ q ∈ π.ker, x * q = q * x) ∧
       ∀ t : H, t ∉ π.ker → t ^ 2 ∈ π.ker → t * x * t⁻¹ = x⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨c, hcC, hcK⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+  obtain ⟨c, hcC, hcK⟩ := not_le_iff_exists_mem_notMem.mp hnc
   have hcc : ∀ q ∈ π.ker, c * q = q * c := fun q hq =>
     ((Subgroup.mem_centralizer_iff.mp hcC) q hq).symm
   have hπc : π c ≠ 1 := fun h => hcK h
@@ -95,7 +90,7 @@ theorem exists_elt_of_not_centralizer_le [Finite H] (π : H →* Equiv.Perm (Fin
   have hπx1 : π x ≠ 1 := by
     intro h
     have hxK : x ∈ π.ker := h
-    have := eq_one_of_mem_of_pow_three hker hxK hx3
+    have := RankThree.S4Free.eq_one_of_pow_three hker hxK hx3
     rw [this] at hxord
     simp at hxord
   refine ⟨x, hxord, hxcomm, ?_⟩

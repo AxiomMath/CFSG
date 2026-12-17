@@ -11,12 +11,12 @@ open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaSix Matrix F
 variable {X : Subgroup (Perm (Fin 8))}
 
 theorem apply_mem_of_mem_of_support_subset {T : Finset (Fin 8)} {σ : Perm (Fin 8)}
-    (h : σ.support ⊆ T) {z : Fin 8} (hz : z ∈ T) : σ z ∈ T := by
+    (h : σ.supportFinset ⊆ T) {z : Fin 8} (hz : z ∈ T) : σ z ∈ T := by
   by_contra hz'
-  have hnot : σ z ∉ σ.support := fun hmem => hz' (h hmem)
+  have hnot : σ z ∉ σ.supportFinset := fun hmem => hz' (h hmem)
   have hfix : σ (σ z) = σ z := by
     by_contra hne
-    exact hnot (Equiv.Perm.mem_support.mpr hne)
+    exact hnot (Equiv.Perm.mem_supportFinset_iff.mpr hne)
   have h2 : σ z = z := by
     have := congrArg (fun w => σ⁻¹ w) hfix
     simpa using this
@@ -24,37 +24,37 @@ theorem apply_mem_of_mem_of_support_subset {T : Finset (Fin 8)} {σ : Perm (Fin 
   exact hz' hz
 
 theorem mem_iff_apply_mem_of_support_subset {T : Finset (Fin 8)} {σ : Perm (Fin 8)}
-    (h : σ.support ⊆ T) (z : Fin 8) : z ∈ T ↔ σ z ∈ T :=
+    (h : σ.supportFinset ⊆ T) (z : Fin 8) : z ∈ T ↔ σ z ∈ T :=
   ⟨fun hz => apply_mem_of_mem_of_support_subset h hz, fun hz => by
-    have := apply_mem_of_mem_of_support_subset (σ := σ⁻¹) (by rwa [Equiv.Perm.support_inv]) hz
+    have := apply_mem_of_mem_of_support_subset (σ := σ⁻¹) (by rwa [Equiv.Perm.supportFinset_inv]) hz
     simpa using this⟩
 
 theorem apply_mem_of_mem_of_support_subset_compl {T : Finset (Fin 8)} {σ : Perm (Fin 8)}
-    (h : σ.support ⊆ Tᶜ) {z : Fin 8} (hz : z ∈ T) : σ z ∈ T := by
+    (h : σ.supportFinset ⊆ Tᶜ) {z : Fin 8} (hz : z ∈ T) : σ z ∈ T := by
   by_contra hz'
   have hne : σ z ≠ z := by
     intro hfix
     apply hz'
     rw [hfix]
     exact hz
-  have hzmem : z ∈ σ.support := Equiv.Perm.mem_support.mpr hne
+  have hzmem : z ∈ σ.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hne
   exact (Finset.mem_compl.mp (h hzmem)) hz
 
 theorem mem_iff_apply_mem_of_support_subset_compl {T : Finset (Fin 8)} {σ : Perm (Fin 8)}
-    (h : σ.support ⊆ Tᶜ) (z : Fin 8) : z ∈ T ↔ σ z ∈ T :=
+    (h : σ.supportFinset ⊆ Tᶜ) (z : Fin 8) : z ∈ T ↔ σ z ∈ T :=
   ⟨fun hz => apply_mem_of_mem_of_support_subset_compl h hz, fun hz => by
     have := apply_mem_of_mem_of_support_subset_compl (σ := σ⁻¹)
-      (by rwa [Equiv.Perm.support_inv]) hz
+      (by rwa [Equiv.Perm.supportFinset_inv]) hz
     simpa using this⟩
 
 theorem support_subset_of_forall_notMem {Ω : Finset (Fin 8)} {σ : Perm (Fin 8)}
-    (h : ∀ x, x ∉ Ω → σ x = x) : σ.support ⊆ Ω := by
+    (h : ∀ x, x ∉ Ω → σ x = x) : σ.supportFinset ⊆ Ω := by
   intro x hx
   by_contra hxΩ
-  exact (Equiv.Perm.mem_support.mp hx) (h x hxΩ)
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (h x hxΩ)
 
 theorem map_eq_self_of_support_subset {T : Finset (Fin 8)} {σ : Perm (Fin 8)}
-    (h : σ.support ⊆ T) : T.map σ.toEmbedding = T := by
+    (h : σ.supportFinset ⊆ T) : T.map σ.toEmbedding = T := by
   apply Finset.eq_of_subset_of_card_le
   · intro x hx
     rw [Finset.mem_map] at hx
@@ -71,24 +71,24 @@ theorem even_of_le_four {n : ℕ} (h4 : n ≤ 4) (h1 : n ≠ 1) (h3 : n ≠ 3) :
   · decide
 
 theorem Irr8.exists_conj_inter_odd (h : Irr8 X) {t : Perm (Fin 8)} (_htX : t ∈ X) (ht : IsDT t) :
-    ∃ g ∈ X, (t.support ∩ (g * t * g⁻¹).support).card = 1 ∨
-      (t.support ∩ (g * t * g⁻¹).support).card = 3 := by
+    ∃ g ∈ X, (t.supportFinset ∩ (g * t * g⁻¹).supportFinset).card = 1 ∨
+      (t.supportFinset ∩ (g * t * g⁻¹).supportFinset).card = 3 := by
   by_contra hcon
-  let A : Set (ι6 → ZMod 2) := {v | ∃ g ∈ X, v = vS (g * t * g⁻¹).support}
+  let A : Set (ι6 → ZMod 2) := {v | ∃ g ∈ X, v = vS (g * t * g⁻¹).supportFinset}
   have hA : ∀ σ ∈ X, ∀ a ∈ A, Mm σ *ᵥ a ∈ A := by
     rintro σ hσ a ⟨g, hgX, rfl⟩
     refine ⟨σ * g, X.mul_mem hσ hgX, ?_⟩
-    have hev : Even (g * t * g⁻¹).support.card := by
+    have hev : Even (g * t * g⁻¹).supportFinset.card := by
       rw [(ht.conj g).card_support]; norm_num
     rw [Mm_vS σ hev]
-    have hsupp : ((g * t * g⁻¹).support).map σ.toEmbedding =
-        ((σ * g) * t * (σ * g)⁻¹).support := by
-      rw [← Equiv.Perm.support_conj]
+    have hsupp : ((g * t * g⁻¹).supportFinset).map σ.toEmbedding =
+        ((σ * g) * t * (σ * g)⁻¹).supportFinset := by
+      rw [← Equiv.Perm.supportFinset_conj]
       congr 1
     rw [hsupp]
-  have haA : vS t.support ∈ A := ⟨1, X.one_mem, by simp⟩
-  have ht_ev : Even t.support.card := by rw [ht.card_support]; norm_num
-  have ha0 : vS t.support ≠ 0 := by
+  have haA : vS t.supportFinset ∈ A := ⟨1, X.one_mem, by simp⟩
+  have ht_ev : Even t.supportFinset.card := by rw [ht.card_support]; norm_num
+  have ha0 : vS t.supportFinset ≠ 0 := by
     intro h0
     rw [vS_eq_zero_iff ht_ev] at h0
     rcases h0 with h0 | h0
@@ -96,21 +96,21 @@ theorem Irr8.exists_conj_inter_odd (h : Irr8 X) {t : Perm (Fin 8)} (_htX : t ∈
     · have := ht.card_support; rw [h0] at this; simp at this
   refine Irr8.false_of_orth h hA haA ha0 ha0 ?_
   rintro a ⟨g, hgX, rfl⟩
-  have hev1 : Even (g * t * g⁻¹).support.card := by rw [(ht.conj g).card_support]; norm_num
+  have hev1 : Even (g * t * g⁻¹).supportFinset.card := by rw [(ht.conj g).card_support]; norm_num
   rw [polar6_vS hev1 ht_ev]
   rw [ZMod.natCast_eq_zero_iff_even]
-  have hle : ((g * t * g⁻¹).support ∩ t.support).card ≤ 4 := by
+  have hle : ((g * t * g⁻¹).supportFinset ∩ t.supportFinset).card ≤ 4 := by
     rw [Finset.inter_comm]; exact ht.card_inter_le
-  have hne1 : ((g * t * g⁻¹).support ∩ t.support).card ≠ 1 := by
+  have hne1 : ((g * t * g⁻¹).supportFinset ∩ t.supportFinset).card ≠ 1 := by
     intro hc; exact hcon ⟨g, hgX, Or.inl (by rwa [Finset.inter_comm] at hc)⟩
-  have hne3 : ((g * t * g⁻¹).support ∩ t.support).card ≠ 3 := by
+  have hne3 : ((g * t * g⁻¹).supportFinset ∩ t.supportFinset).card ≠ 3 := by
     intro hc; exact hcon ⟨g, hgX, Or.inr (by rwa [Finset.inter_comm] at hc)⟩
   exact even_of_le_four hle hne1 hne3
 
 theorem exists_conj_inter_one_of_five_cycle {Ω : Finset (Fin 8)}
     (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω → σ x = x)
     (hprim : MulAction.IsPreprimitive (resGroup X Ω) {x // x ∈ Ω}) {r : Perm (Fin 8)}
-    (hrX : r ∈ X) (hr : r.IsCycle) (h5 : r.support.card = 5)
+    (hrX : r ∈ X) (hr : r.IsCycle) (h5 : r.supportFinset.card = 5)
     (hcard : Ω.card = 7 ∨ Ω.card = 8) {T : Finset (Fin 8)} (hT : T ⊆ Ω) (hT4 : T.card = 4) :
     ∃ g ∈ X, (T ∩ T.map g.toEmbedding).card = 1 := by
   have hΩ6 : 6 < Ω.card := by rcases hcard with h | h <;> omega
@@ -124,7 +124,7 @@ theorem exists_conj_inter_one_of_five_cycle {Ω : Finset (Fin 8)}
     obtain ⟨g, hgX, hgmap⟩ := exists_map_eq_of_five_cycle (F := Ω \ T) (F' := F')
       hfix hprim hrX hr h5 hΩ6
       (Finset.sdiff_subset : Ω \ T ⊆ Ω) hF'subΩ (by omega) (by omega)
-    have hgsupp : g.support ⊆ Ω := support_subset_of_forall_notMem (hfix g hgX)
+    have hgsupp : g.supportFinset ⊆ Ω := support_subset_of_forall_notMem (hfix g hgX)
     have hΩmap : Ω.map g.toEmbedding = Ω := map_eq_self_of_support_subset hgsupp
     have hTeq : T = Ω \ (Ω \ T) := (Finset.sdiff_sdiff_eq_self hT).symm
     have hTmap : T.map g.toEmbedding = Ω \ F' := by
@@ -174,25 +174,25 @@ theorem Irr8.exists_threeCycle_mem (h : Irr8 X) {t : Perm (Fin 8)} (htX : t ∈ 
   obtain ⟨g, hgX, hg⟩ := Irr8.exists_conj_inter_odd h htX ht
   have ht'X : g * t * g⁻¹ ∈ X := X.mul_mem (X.mul_mem hgX htX) (X.inv_mem hgX)
   have ht'DT : IsDT (g * t * g⁻¹) := ht.conj g
-  have htsupp : t.support ⊆ Ω := support_subset_of_forall_notMem (hfix t htX)
+  have htsupp : t.supportFinset ⊆ Ω := support_subset_of_forall_notMem (hfix t htX)
   rcases hg with hg1 | hg3
   · refine ⟨(t * (g * t * g⁻¹)) ^ 2, X.pow_mem (X.mul_mem htX ht'X) 2, ?_⟩
     exact table_one ht ht'DT hg1
   · rcases table_three ht ht'DT hg3 with h3 | ⟨hcyc, h5⟩
     · exact ⟨t * (g * t * g⁻¹), X.mul_mem htX ht'X, h3⟩
-    · have hT4 : t.support.card = 4 := ht.card_support
+    · have hT4 : t.supportFinset.card = 4 := ht.card_support
       obtain ⟨g', hg'X, hg'map⟩ := exists_conj_inter_one_of_five_cycle hfix hprim
         (X.mul_mem htX ht'X) hcyc h5 hcard htsupp hT4
       have ht''X : g' * t * g'⁻¹ ∈ X := X.mul_mem (X.mul_mem hg'X htX) (X.inv_mem hg'X)
       have ht''DT : IsDT (g' * t * g'⁻¹) := ht.conj g'
-      have hinter : (t.support ∩ (g' * t * g'⁻¹).support).card = 1 := by
-        rw [Equiv.Perm.support_conj]
+      have hinter : (t.supportFinset ∩ (g' * t * g'⁻¹).supportFinset).card = 1 := by
+        rw [Equiv.Perm.supportFinset_conj]
         exact hg'map
       refine ⟨(t * (g' * t * g'⁻¹)) ^ 2, X.pow_mem (X.mul_mem htX ht''X) 2, ?_⟩
       exact table_one ht ht''DT hinter
 
 theorem exists_nine_of_threeCycles {Ω : Finset (Fin 8)} (hcard : 7 ≤ Ω.card)
-    (hall : ∀ c : Perm (Fin 8), c.IsThreeCycle → c.support ⊆ Ω → c ∈ X) {T : Finset (Fin 8)}
+    (hall : ∀ c : Perm (Fin 8), c.IsThreeCycle → c.supportFinset ⊆ Ω → c ∈ X) {T : Finset (Fin 8)}
     (hT : T.card = 4) :
     ∃ P : Subgroup (Perm (Fin 8)), P ≤ X ∧ Nat.card P = 9 ∧ ∀ σ ∈ P, T.map σ.toEmbedding = T := by
   have hcompl_card : Ωᶜ.card = 8 - Ω.card := by rw [Finset.card_compl, Fintype.card_fin]
@@ -228,36 +228,36 @@ theorem exists_nine_of_threeCycles {Ω : Finset (Fin 8)} (hcard : 7 ≤ Ω.card)
   let c' : Perm (Fin 8) := swap b1 b2 * swap b1 b3
   have hc_cyc : c.IsThreeCycle := Equiv.Perm.isThreeCycle_swap_mul_swap_same ha12 ha13 ha23
   have hc'_cyc : c'.IsThreeCycle := Equiv.Perm.isThreeCycle_swap_mul_swap_same hb12 hb13 hb23
-  have hc_suppA : c.support ⊆ ({a1, a2, a3} : Finset (Fin 8)) := by
-    change (swap a1 a2 * swap a1 a3).support ⊆ _
-    calc (swap a1 a2 * swap a1 a3).support
-        ⊆ (swap a1 a2).support ∪ (swap a1 a3).support := Equiv.Perm.support_mul_le _ _
-      _ = {a1, a2} ∪ {a1, a3} := by rw [Equiv.Perm.support_swap ha12, Equiv.Perm.support_swap ha13]
+  have hc_suppA : c.supportFinset ⊆ ({a1, a2, a3} : Finset (Fin 8)) := by
+    change (swap a1 a2 * swap a1 a3).supportFinset ⊆ _
+    calc (swap a1 a2 * swap a1 a3).supportFinset
+        ⊆ (swap a1 a2).supportFinset ∪ (swap a1 a3).supportFinset := Equiv.Perm.supportFinset_mul_subset _ _
+      _ = {a1, a2} ∪ {a1, a3} := by rw [Equiv.Perm.supportFinset_swap ha12, Equiv.Perm.supportFinset_swap ha13]
       _ = {a1, a2, a3} := by
           ext x; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
-  have hc'_suppA' : c'.support ⊆ ({b1, b2, b3} : Finset (Fin 8)) := by
-    change (swap b1 b2 * swap b1 b3).support ⊆ _
-    calc (swap b1 b2 * swap b1 b3).support
-        ⊆ (swap b1 b2).support ∪ (swap b1 b3).support := Equiv.Perm.support_mul_le _ _
-      _ = {b1, b2} ∪ {b1, b3} := by rw [Equiv.Perm.support_swap hb12, Equiv.Perm.support_swap hb13]
+  have hc'_suppA' : c'.supportFinset ⊆ ({b1, b2, b3} : Finset (Fin 8)) := by
+    change (swap b1 b2 * swap b1 b3).supportFinset ⊆ _
+    calc (swap b1 b2 * swap b1 b3).supportFinset
+        ⊆ (swap b1 b2).supportFinset ∪ (swap b1 b3).supportFinset := Equiv.Perm.supportFinset_mul_subset _ _
+      _ = {b1, b2} ∪ {b1, b3} := by rw [Equiv.Perm.supportFinset_swap hb12, Equiv.Perm.supportFinset_swap hb13]
       _ = {b1, b2, b3} := by
           ext x; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
-  have hc_supp : c.support ⊆ Ω := by
+  have hc_supp : c.supportFinset ⊆ Ω := by
     rw [← hAeq] at hc_suppA
     exact hc_suppA.trans hA_Ω
-  have hc'_supp : c'.support ⊆ Ω := by
+  have hc'_supp : c'.supportFinset ⊆ Ω := by
     rw [← hA'eq] at hc'_suppA'
     exact hc'_suppA'.trans (hA'_sub.trans Finset.sdiff_subset)
-  have hc_T : c.support ⊆ T := by
+  have hc_T : c.supportFinset ⊆ T := by
     rw [← hAeq] at hc_suppA
     exact hc_suppA.trans hA_T
-  have hc'_Tcompl : c'.support ⊆ Tᶜ := by
+  have hc'_Tcompl : c'.supportFinset ⊆ Tᶜ := by
     rw [← hA'eq] at hc'_suppA'
     exact hc'_suppA'.trans hA'_compl
   have hcX : c ∈ X := hall c hc_cyc hc_supp
   have hc'X : c' ∈ X := hall c' hc'_cyc hc'_supp
   have hdisj : c.Disjoint c' := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset]
     exact Finset.disjoint_left.mpr
       (fun x hxc hxc' => (Finset.mem_compl.mp (hc'_Tcompl hxc')) (hc_T hxc))
   refine ⟨Subgroup.closure ({c, c'} : Set (Perm (Fin 8))), ?_,
@@ -295,7 +295,7 @@ theorem exists_nine_le_stab_perm8 (h : Irr8 X) {t : Perm (Fin 8)} (htX : t ∈ X
   obtain ⟨Ω, hcard, htrans, hfix⟩ := Irr8.exists_orbit h htX ht
   have hprim := Irr8.isPreprimitive_res h hcard htrans hfix
   obtain ⟨c0, hc0X, hc0⟩ := Irr8.exists_threeCycle_mem h htX ht hcard hfix hprim
-  have hall : ∀ c : Perm (Fin 8), c.IsThreeCycle → c.support ⊆ Ω → c ∈ X :=
+  have hall : ∀ c : Perm (Fin 8), c.IsThreeCycle → c.supportFinset ⊆ Ω → c ∈ X :=
     fun c hc hsupp => threeCycle_mem_of_primitive hfix hprim hc0X hc0 hc hsupp
   obtain ⟨T, hT4, hxT⟩ := exists_vS_of_singular hx0 hx
   have hcard7 : 7 ≤ Ω.card := by rcases hcard with h | h <;> omega

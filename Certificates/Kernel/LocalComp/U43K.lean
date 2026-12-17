@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Data
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.Child3Inv
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -18,7 +22,6 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.EvenSmallLie.Child3
 open CFSG.EvenSmallLie.Child3 CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.J2Cover CFSG.LieType.Multipliers.U43
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf)
-open CFSG.KC.Fendel (lget_eq)
 open CFSG.KC.Co3Bfs (allFrom)
 open CertificateChecks.KernelLC.L39 (inv_of)
 open CertificateChecks.KernelU43B (C.S C.SI C.LR C.TR C.TRI C.BP C.hl C.head C.hs)
@@ -75,7 +78,7 @@ theorem norm1 (i k : Nat) (hi : i < 2) (hk : k < 2) :
       (conjA 820 (unpack 820 10 (UA.S (2 + i))) (unpack 820 10 (C.S k))) = true := by
   have h := allN_spec (allN_spec kNorm i hi) k hk
   unfold normK at h
-  rw [CFSG.KC.Fendel.strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨cg, cgi⟩ := cUA (2 + i) (by omega)
   have ck := cT k (by omega)
@@ -153,7 +156,7 @@ theorem kR3 : allFrom 144 47 (repK 820 10 US.S US.SI 4 UR.CS UR.OFF UR.CI UR.E U
 theorem from_block {f : Nat → Bool} {a len j : Nat} (h : allFrom a len f = true) (h1 : a ≤ j)
     (h2 : j < a + len) : f j = true := by
   have := allN_spec h (j - a) (by omega)
-  rw [CFSG.KC.Fendel.strictB_eq] at this
+  rw [PackFld.strictB_eqP] at this
   have e : Nat.add a (j - a) = j := Nat.add_sub_cancel' h1
   rwa [e] at this
 
@@ -192,15 +195,15 @@ theorem repsC : repsCheck = true := by
     by simp [sylowGensInvT, hsg], fun l hl => ⟨?_, ?_⟩⟩
     (fun l hl => (bAnd_iff _ _).1 (allN_spec kCanS l hl)) ?_ kOff kPos ?_ rep_all
   · unfold sylowGensT
-    rw [getElem!_map' (by rw [hsg]; exact hl), sg_orig.2 l hl]
+    rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hsg]; exact hl), sg_orig.2 l hl]
   · unfold sylowGensInvT
-    rw [getElem!_map' (by rw [hsg]; exact hl), sg_orig.2 l hl,
+    rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hsg]; exact hl), sg_orig.2 l hl,
       (invEqK_sound (allN_spec permUS l (by omega))).1]
   · rw [reps_eq, List.map_map]
     rfl
   · have e : (sylowBase.map Fin.val).toArray = sylowBaseArr := rfl
     unfold invList sylowTables
-    have h := invList2_sound bindsUS permUS US.hl
+    have h := CFSG.KC.Child3.invList2_of bindsUS permUS US.hl
     rw [← e] at h
     exact h.trans hInv
 
@@ -241,7 +244,7 @@ theorem witC : witCheck = true := by
       · exact from_block kWitK0 (by omega) (by omega)
       · exact from_block kWitK1 (by omega) (by omega)
     unfold witK at h
-    rw [CFSG.KC.Fendel.strictB_eq, CFSG.KC.Fendel.strictB_eq] at h
+    rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
     obtain ⟨cw, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨cy, h⟩ := (bAnd_iff _ _).1 h
     obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h

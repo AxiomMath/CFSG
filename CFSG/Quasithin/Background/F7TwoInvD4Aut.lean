@@ -18,7 +18,7 @@ theorem exists_conj_φ₀ {X : Type} [Group X] {f : ℕ} (d : TrialityD4Data X (
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf1 hX
   have hα₁2 : MulAut.congr E φ ^ 2 = 1 := by rw [← map_pow, hφ2, map_one]
   have hα₁o : MulAut.congr E φ ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hφo
   obtain ⟨hev, δ, hδ, -, ψ₁, hψ₁, -⟩ := even_triality_outer_involutions_canonical_field hf1 M hM
     σ hσ (MulAut.congr E φ) hα₁2 hα₁o
@@ -31,7 +31,7 @@ theorem exists_conj_φ₀ {X : Type} [Group X] {f : ℕ} (d : TrialityD4Data X (
     rw [← map_pow, hφ₀2, map_one]
   have hα₂o : MulAut.congr E (d.φ ^ (3 * f / 2)) ∉
       inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hinn
   obtain ⟨-, δ', hδ', -, ψ₂, hψ₂, -⟩ := even_triality_outer_involutions_canonical_field hf1 M hM
     σ hσ (MulAut.congr E (d.φ ^ (3 * f / 2))) hα₂2 hα₂o

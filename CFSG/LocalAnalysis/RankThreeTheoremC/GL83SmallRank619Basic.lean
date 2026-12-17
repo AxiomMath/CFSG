@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank619Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank619Group
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -85,7 +86,7 @@ private theorem Data619.centK_K_le (h : Data619 M B H S K z f) {x : G} (hx : x �
     have h1 : f (c * k * c⁻¹ * k⁻¹) = 1 := (h.f_ker _).2 (hx.2 k k.2)
     simp only [map_mul, map_inv] at h1
     exact (mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h1)).symm
-  rw [center_GL32, Subgroup.mem_bot] at hcen
+  rw [KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot] at hcen
   exact (h.f_ker c).1 hcen
 
 private theorem Data619.inv_mul_mem_centK (h : Data619 M B H S K z f) {Φ : ↥S →* MulAut GL32}
@@ -152,11 +153,11 @@ private theorem Data619.mem_normalizer_D (h : Data619 M B H S K z f) {g : G} (hg
 
 private theorem Data619.S_le_normalizer_D (h : Data619 M B H S K z f) :
     S ≤ normalizer ((h.centK ⊓ (K ⊔ S) : Subgroup G) : Set G) :=
-  fun _ hs => h.mem_normalizer_D (h.S_le hs) ((K ⊔ S).le_normalizer (mem_sup_right hs))
+  fun _ hs => h.mem_normalizer_D (h.S_le hs) ((K ⊔ S).le_normalizer (Subgroup.mem_sup_right hs))
 
 private theorem Data619.K_le_normalizer_D (h : Data619 M B H S K z f) :
     K ≤ normalizer ((h.centK ⊓ (K ⊔ S) : Subgroup G) : Set G) :=
-  fun _ hk => h.mem_normalizer_D (h.K_le hk) ((K ⊔ S).le_normalizer (mem_sup_left hk))
+  fun _ hk => h.mem_normalizer_D (h.K_le hk) ((K ⊔ S).le_normalizer (Subgroup.mem_sup_left hk))
 
 private theorem Data619.B_le_normalizer_D (h : Data619 M B H S K z f) :
     B ≤ normalizer ((h.centK ⊓ (K ⊔ S) : Subgroup G) : Set G) :=
@@ -194,10 +195,10 @@ theorem Data619.mem_sup_of_mem_Inn (h : Data619 M B H S K z f) {Φ : ↥S →* M
   obtain ⟨q, hq⟩ := L32Insp.mem_Inn.1 ha
   obtain ⟨k₀, rfl⟩ := h.f_surj q
   have hy : (k₀ : G)⁻¹ * (a : G) ∈ h.centK ⊓ (K ⊔ S) :=
-    ⟨h.inv_mul_mem_centK hΦ hq, mul_mem (mem_sup_left (inv_mem k₀.2)) (mem_sup_right a.2)⟩
+    ⟨h.inv_mul_mem_centK hΦ hq, mul_mem (Subgroup.mem_sup_left (inv_mem k₀.2)) (Subgroup.mem_sup_right a.2)⟩
   have e : (a : G) = (k₀ : G) * ((k₀ : G)⁻¹ * (a : G)) := by group
   rw [e]
-  exact mul_mem (mem_sup_left k₀.2) (mem_sup_right (h.D_le_core hy))
+  exact mul_mem (Subgroup.mem_sup_left k₀.2) (Subgroup.mem_sup_right (h.D_le_core hy))
 
 theorem Data619.phi_eq_one_of_mem_core (h : Data619 M B H S K z f) {Φ : ↥S →* MulAut GL32}
     (hΦ : ∀ (n : ↥S) (k k' : ↥K),

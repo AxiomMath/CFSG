@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.Common.LabF
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -69,30 +71,9 @@ open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop CFSG.KC.LabF
 
 @[expose] def pcode (d : Nat) : Nat := if d < 16 then 4294967296 + d % 16 else 4294967296 - d % 16
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem land_mod (x n m : Nat) (h : m = 2 ^ n - 1) : Nat.land x m = x % 2 ^ n := by
   subst h
   exact Nat.and_two_pow_sub_one_eq_mod x n
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (Nat.blt_eq.mp e) h
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.blt_eq.mpr h
-
-theorem nbeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem nbeq_true {a b : Nat} (h : a = b) : Nat.beq a b = true := h ▸ Nat.beq_refl a
-
-theorem nbeq_ne {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
 
 theorem addZ_def (d dir a : Nat) : addZ d dir a =
     Bool.rec (motive := fun _ => Nat)
@@ -236,19 +217,17 @@ theorem top_byte {b m : Nat} (hb : b = 1 ∨ b = 2) (x : Nat) (hx : x < 2) :
   · rw [rep_mod (by omega) _ (by omega)]
     rcases hb with rfl | rfl <;> (obtain rfl | rfl : x = 0 ∨ x = 1 := by omega) <;> rfl
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> cases b <;> rfl
-
 theorem blt0 (m : Nat) : Nat.blt 0 m = decide (0 < m) := by
   rcases m with _ | m
   · rfl
-  · rw [blt_true (Nat.succ_pos m)]
+  · rw [blt_t (Nat.succ_pos m)]
     exact (decide_eq_true (Nat.succ_pos m)).symm
 
 theorem lpush_rep {b m : Nat} (hb : b = 1 ∨ b = 2) (x : Nat) (hx : x < 2) (hm : m + 1 < 16777216) :
     lpush (mkK m (rep b m)) x =
       if 0 < m ∧ b + x = 2 then mkK (m - 1) (rep b (m - 1))
       else mkK (m + 1) (rep b m * 256 + (x + 1)) := by
-  rw [lpush_def, kCnt_mkK _ (by omega), kStk_mkK _ (by omega), top_byte hb x hx, blt0, andB_eq]
+  rw [lpush_def, kCnt_mkK _ (by omega), kStk_mkK _ (by omega), top_byte hb x hx, blt0, Fi24G2eS.andB_eqE]
   by_cases hc : 0 < m ∧ b + x = 2
   · rw [ite_eq_left hc]
     have e : (decide (0 < m) && (decide (0 < m) && decide (b + x = 2))) = true := by
@@ -301,7 +280,7 @@ theorem iter_pw (g : Nat → Nat) (ℓ : Nat) (hℓ : ℓ = 0 ∨ ℓ = 1) :
         (fun k ih a => strictN (lpush a (g k)) ih) (m + 1) (pwN A) =
         Nat.rec (motive := fun _ => Nat → Nat) (fun a => a)
         (fun k ih a => strictN (lpush a (g k)) ih) m (lpush (pwN A) (g m)) :=
-      strictN_eq _ _
+      KS.Ord.strictN_eqO _ _
     rw [st, hg m (by omega)]
     rcases hℓ with rfl | rfl
     · rw [lpush_pw0 (by omega) (by omega),
@@ -365,7 +344,7 @@ theorem pushLab_code (d dir : Nat) {A : Nat} (h1 : 4278190112 ≤ A) (h2 : A ≤
   obtain ⟨p1, p2⟩ := pwN_pcode d
   rw [pushLab_def, addZ_def]
   by_cases hd : d < 16
-  · rw [p1 (Or.inl hd), blt_true hd]
+  · rw [p1 (Or.inl hd), blt_t hd]
     cases Nat.beq dir 1
     · dsimp only
       rw [pushFwd_pw (Or.inl rfl) hdm h1 h2]
@@ -428,7 +407,7 @@ theorem beq_pwN {A B : Nat} (h1 : 4278190112 ≤ A) (h2 : A ≤ 4311744480) (h3 
     (h4 : B ≤ 4311744480) : Nat.beq (pwN A) (pwN B) = Nat.beq A B := by
   by_cases e : A = B
   · rw [e, Nat.beq_refl, Nat.beq_refl]
-  · rw [nbeq_false e, nbeq_false (fun h => e (pwN_inj h1 h2 h3 h4 h))]
+  · rw [SlpM.chk_beq_false e, SlpM.chk_beq_false (fun h => e (pwN_inj h1 h2 h3 h4 h))]
 
 theorem zero_eq_pwN : (0 : Nat) = pwN 4294967296 := by
   rw [pwN_hi (Nat.le_refl _), mkK_eq _ (by omega)]
@@ -446,7 +425,7 @@ theorem pwN_code_zero (d : Nat) : Nat.beq (pwN (pcode d)) 0 = Nat.beq (Nat.land 
       by_cases hd : d < 16
       · rw [p1 (Or.inl hd), ite_eq_left hd]
       · rw [p2 hd h0, ite_eq_right hd]
-    rw [e, mkK_eq _ (by omega), nbeq_false (by omega), nbeq_false (by omega)]
+    rw [e, mkK_eq _ (by omega), SlpM.chk_beq_false (by omega), SlpM.chk_beq_false (by omega)]
 
 theorem mkK_ne {j b : Nat} (hj : j < 16777216) (c s : Nat) (hc : c < 16777216)
     (h : j ≠ c ∨ rep b j ≠ s) : mkK j (rep b j) ≠ mkK c s := by
@@ -469,7 +448,7 @@ theorem labGo_eq (di ft n : Nat) : ∀ k R A, 4278190112 + 15 * k ≤ A → A + 
     rw [labGo_succ, labGoZ_succ]
     cases Nat.beq (n - (k + 1)) ft
     · dsimp only
-      rw [strictN_eq, strictN_eq, hLB, pushLab_code _ _ (by omega) (by omega)]
+      rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, hLB, pushLab_code _ _ (by omega) (by omega)]
       have hb := addZ_bd (CD (Nat.shiftRight (Nat.land R 4294967295) 1))
         (Nat.land (Nat.land R 4294967295) 1) (a := A) (by omega)
       obtain ⟨e, l1, l2⟩ := labGo_eq di ft n k (Nat.shiftRight R 32)
@@ -478,7 +457,7 @@ theorem labGo_eq (di ft n : Nat) : ∀ k R A, 4278190112 + 15 * k ≤ A → A + 
         (by omega) (by omega)
       exact ⟨e, by omega, by omega⟩
     · dsimp only
-      rw [strictN_eq, strictN_eq]
+      rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
       have hf : pushFwd (pwN (pcode di)) (pwN A) = pushLab (pwN (pcode di)) 0 (pwN A) := rfl
       rw [hf, pushLab_code _ _ (by omega) (by omega)]
       have hb := addZ_bd di 0 (a := A) (by omega)
@@ -502,10 +481,10 @@ theorem labWalk_eq (i J w h : Nat) : labWalk LB i J w h = labWalkZ CD i J w h :=
     cases hh : Nat.beq h 0
     · dsimp only
       have h0 : h ≠ 0 := nbeq_ne hh
-      rw [nbeq_false (show r ≠ 0 by omega)]
+      rw [SlpM.chk_beq_false (show r ≠ 0 by omega)]
       obtain ⟨b, j, hb, hj, eA, _, _⟩ := pwN_shape (A := r) (by omega) (by omega)
       rw [eA]
-      refine nbeq_false (mkK_ne hj 1 _ (by omega) ?_)
+      refine SlpM.chk_beq_false (mkK_ne hj 1 _ (by omega) ?_)
       by_cases hj1 : j = 1
       · right
         subst hj1

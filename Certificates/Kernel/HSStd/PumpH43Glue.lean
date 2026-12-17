@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.ConjOrbSound
 public import CFSG.Certificates.Kernel.Spor.HNAOrbSound
 public import CFSG.Certificates.Kernel.Misc.ArrEnumOps
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 set_option maxRecDepth 400000
 
@@ -17,17 +19,10 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
 open CFSG.EvenSporadicStandard.HSStd.FiveY CFSG.EvenSporadicStandard.HSStd.PumpTC7
 open CFSG.ComponentClassification.HarrisLit.P1 (Row)
-open CertificateChecks.KernelHSStd.PumpU3 (and_of enumOKL_of_enumOK)
+open CertificateChecks.KernelHSStd.PumpU3 (enumOKL_of_enumOK)
 open CFSG.KS.HNA (commP commutatorA_unpack)
 open CFSG.KS.PinvS (permOK_pinvS)
 open CFSG.Certificates.Native (rawInvs)
-
-theorem arrCertOKL_of {act : ℕ → Array ℕ → Array ℕ} {ngen : ℕ}
-    {valid : Array ℕ → Bool} {key : Array ℕ → ℕ} {root : Array ℕ} {c : ArrCert}
-    (h : arrCertOK act ngen valid key root c = true) :
-    arrCertOKL act ngen valid key root c = true := by
-  simp only [arrCertOK, arrCertOKL, Bool.and_eq_true, decide_eq_true_eq] at h ⊢
-  exact ⟨h.1, List.isChain_iff_pairwise.2 h.2⟩
 
 theorem hps : ∀ p ∈ keys43, p < 80 := by decide
 
@@ -50,9 +45,9 @@ theorem derOK_of {r : Row} {pairs : List (List Int × List Int)} {CG : ℕ → �
     (hpG : ∀ k < ng, pk (G k) = true) (hk : bfsK 80 7 ng G N T E S = true)
     (hK : keysSK 80 7 keys43 N T SK = true) (hN : N = 720) : derOK43 r pairs = true := by
   unfold derGensK at hg
-  obtain ⟨hg1, hw⟩ := and_of hg
-  obtain ⟨hg2, hl⟩ := and_of hg1
-  obtain ⟨hp0, hp1⟩ := and_of hg2
+  obtain ⟨hg1, hw⟩ := CFSG.and_of hg
+  obtain ⟨hg2, hl⟩ := CFSG.and_of hg1
+  obtain ⟨hp0, hp1⟩ := CFSG.and_of hg2
   have hl' : pairs.length = ng := Nat.eq_of_beq_eq_true hl
   have hpk : ∀ k < 2, pk (CG k) = true := fun k hk => by
     interval_cases k
@@ -79,7 +74,7 @@ theorem derOK_of {r : Row} {pairs : List (List Int × List Int)} {CG : ℕ → �
     have hl2 : ∀ wd, lettersOK 2 wd = true → permOK 80 7 (mask 7) (80 * 7) (wv CG wd)
         (pinvS 80 7 (mask 7) (wv CG wd)) = true := fun wd hwd =>
       CFSG.KC.Misc.ArrEnum.permB_wordK sz (j := 2) (fun h hh => hpk h hh)
-        (fun h hh => CFSG.KC.Misc.ArrEnum.permB_pinvS sz (hpk h hh)) hwd
+        (fun h hh => CFSG.KC.Wit3.permB_inv sz (hpk h hh)) hwd
     split
     · exact hl2 _ (hwq q hq).1.2
     · exact hl2 _ (hwq q hq).2.1.2
@@ -137,8 +132,6 @@ theorem headD_filter_ofFn {α : Type} {N : ℕ} (f : Fin N → α) (p : α → B
   rw [hnil, List.nil_append, List.getElem_ofFn, List.filter_cons, hp]
   rfl
 
-theorem hps40 : ∀ p ∈ keys43, p < 40 := by decide
-
 set_option exponentiation.threshold 280 in
 theorem res40_unpack (p : ℕ) : res40 (unpack 80 7 p) = unpack 40 7 (lo40 p) := by
   unfold res40 unpack
@@ -178,8 +171,8 @@ theorem survOK_of {r : Row} (hs : (cgArr r).size = 2)
   have hok := enumOKL_of_enumOK (enumOK_of_bfsK_base (fuel := 800) hng hget hpG C10.ok hps kC10
     (by rw [n.2.2.2.2.1]; omega))
   have hPT : ∀ i < C10.N, PP 80 7 (C10.T i) := PP_pts C10.ok hpG
-  obtain ⟨hr12, hr3⟩ := and_of root
-  obtain ⟨hr1', hr2⟩ := and_of hr12
+  obtain ⟨hr12, hr3⟩ := CFSG.and_of root
+  obtain ⟨hr1', hr2⟩ := CFSG.and_of hr12
   have hr1 := Nat.eq_of_beq_eq_true hr1'
   have hI := n.2.2.2.2.2.2.2.2
   have hx0 : ((enumBfs 80 (cgArr r) keys43 800).pts.toList.filter isOrd3).headD (idA 80) =
@@ -252,11 +245,6 @@ theorem cg10_1 : (cgArr (rowAt 10))[1]! = unpack 80 7 (C10.G 1) := by decide +ke
 theorem gs_0 : gs40[0]! = unpack 40 7 (Q.G 0) := by decide +kernel
 theorem gs_1 : gs40[1]! = unpack 40 7 (Q.G 1) := by decide +kernel
 
-theorem two {P : ℕ → Prop} (h0 : P 0) (h1 : P 1) : ∀ k < 2, P k := by
-  intro k hk
-  interval_cases k
-  exacts [h0, h1]
-
 theorem find0 : derPairs.find? (fun p => p.1 == (rowAt 0).row.rep) = some (derPairs.getD 0 (#[], [])) := by
   decide +kernel
 theorem find3 : derPairs.find? (fun p => p.1 == (rowAt 3).row.rep) = some (derPairs.getD 1 (#[], [])) := by
@@ -280,19 +268,19 @@ theorem permD' : (∀ k < D0.ng, pk (D0.G k) = true) ∧ (∀ k < D3.ng, pk (D3.
   exact ⟨allN_spec h.1.1.1.1.1, allN_spec h.1.1.1.1.2, allN_spec h.1.1.1.2⟩
 
 theorem row0 : rowOK43 (rowAt 0) = true :=
-  rowOK_der (by decide +kernel) find0 (derOK_of rfl (two cg0_0 cg0_1) gD0 permD'.1 D0.ok kD0
+  rowOK_der (by decide +kernel) find0 (derOK_of rfl (CFSG.chunks2 cg0_0 cg0_1) gD0 permD'.1 D0.ok kD0
     nums'.1)
 
 theorem row3 : rowOK43 (rowAt 3) = true :=
-  rowOK_der (by decide +kernel) find3 (derOK_of rfl (two cg3_0 cg3_1) gD3 permD'.2.1 D3.ok kD3
+  rowOK_der (by decide +kernel) find3 (derOK_of rfl (CFSG.chunks2 cg3_0 cg3_1) gD3 permD'.2.1 D3.ok kD3
     nums'.2.1)
 
 theorem row9 : rowOK43 (rowAt 9) = true :=
-  rowOK_der (by decide +kernel) find9 (derOK_of rfl (two cg9_0 cg9_1) gD9 permD'.2.2 D9.ok kD9
+  rowOK_der (by decide +kernel) find9 (derOK_of rfl (CFSG.chunks2 cg9_0 cg9_1) gD9 permD'.2.2 D9.ok kD9
     nums'.2.2.1)
 
 theorem row10 : rowOK43 (rowAt 10) = true := by
-  have h := survOK_of (r := rowAt 10) rfl (two cg10_0 cg10_1) (two gs_0 gs_1)
+  have h := survOK_of (r := rowAt 10) rfl (CFSG.chunks2 cg10_0 cg10_1) (CFSG.chunks2 gs_0 gs_1)
   have hc : (rowAt 10).row.centOrder = 720 := by decide +kernel
   unfold rowOK43
   rw [hc]

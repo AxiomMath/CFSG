@@ -123,28 +123,6 @@ theorem centralizes_triple_stabilizer_subgroup (U : Subgroup G) (α β : Ω)
       Subgroup.mem_centralizer_singleton_iff.mp (hKC hk)
   exact ⟨hcomm, Subgroup.centralizer_le_normalizer _ hcomm⟩
 
-theorem mem_zpowers_involution_iff {u x : G} (hu : orderOf u = 2) :
-    x ∈ Subgroup.zpowers u ↔ x = 1 ∨ x = u := by
-  constructor
-  · intro hx
-    by_cases hxone : x = 1
-    · exact Or.inl hxone
-    · have hcard : Nat.card (Subgroup.zpowers u) = 2 := by rw [Nat.card_zpowers, hu]
-      obtain ⟨w, _, hw⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.zpowers u)).mp hcard
-      have hx' : (⟨x, hx⟩ : Subgroup.zpowers u) ≠ 1 :=
-        fun h => hxone (congrArg Subtype.val h)
-      have hu' : (⟨u, Subgroup.mem_zpowers u⟩ : Subgroup.zpowers u) ≠ 1 := by
-        intro h
-        have hone : u = 1 := congrArg Subtype.val h
-        simp [hone] at hu
-      exact Or.inr (congrArg Subtype.val ((hw _ hx').trans (hw _ hu').symm))
-  · intro h
-    rcases h with h | h
-    · rw [h]
-      exact (Subgroup.zpowers u).one_mem
-    · rw [h]
-      exact Subgroup.mem_zpowers u
-
 theorem involution_exchanges_orbit_pair (U : Subgroup G) (β : Ω)
     (hfree : U ⊓ MulAction.stabilizer G β = ⊥) {u : G}
     (hu : u ∈ U) (huorder : orderOf u = 2) :
@@ -204,7 +182,7 @@ theorem pair_stabilizer_decomposition (U : Subgroup G) (α β : Ω)
         MulAction.stabilizer G (u • β) at he
       have he' := (triple_stabilizer_eq_centralizer U α β hnormal hfree hu) ▸ he
       exact he'.2
-    rcases (mem_zpowers_involution_iff huorder).mp hk with rfl | rfl
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two huorder).mp hk with rfl | rfl
     · exact Commute.one_right e
     · exact Subgroup.mem_centralizer_singleton_iff.mp hecentral
   refine ⟨?_, ?_, hcomm⟩
@@ -249,7 +227,7 @@ theorem pair_stabilizer_decomposition (U : Subgroup G) (α β : Ω)
       simpa only [mul_assoc, hpow, mul_one] using hmul
   · apply Subgroup.disjoint_def.mpr
     intro x hxE hxK
-    rcases (mem_zpowers_involution_iff huorder).mp hxK with h | rfl
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two huorder).mp hxK with h | rfl
     · exact h
     · exact False.elim (hpair.1 (MulAction.mem_stabilizer_iff.mp hxE.1.2))
 

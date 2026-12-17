@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotLeviFactLevel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LieType.Universal.SpinOmega.Kernel
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 
 public section
 
@@ -214,7 +216,7 @@ theorem perfectCore_omegaMinus8_M3_le (k : Type) [Field k] [Finite k] [CharP k 2
       intro w
       rw [hφ, coe_blockHom, ← statedQuadMinus_planeVec, ← statedQuadMinus_planeVec,
         ← mulVec_planeVec (fun a j ha => (mat_planeEmb_eq_zero hκ (hBC x x.2) ha j).2)]
-      exact isometry_of_mem_statedOmega (mem_inf.1 x.2).1 _
+      exact LieType.Steinberg.preserves_of_mem_statedOmega (mem_inf.1 x.2).1 _
     rcases isAnisoRot_or_isAnisoRef hirr hiso with h | h
     · exact ⟨0, Or.inl ⟨rfl, h⟩⟩
     · exact ⟨1, Or.inr ⟨rfl, h⟩⟩

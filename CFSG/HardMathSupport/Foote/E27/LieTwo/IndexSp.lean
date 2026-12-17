@@ -2,20 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.SpSix
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.SpEight
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Foote.E27
 
 open TauCeti CFSG.Assembly.LowTwoRank
-
-theorem prime_pow_eq_two {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hq : p ^ f = 2) :
-    p = 2 ∧ f = 1 := by
-  have hp2 : p = 2 := by
-    have : p ∣ 2 := hq ▸ dvd_pow_self p (by omega)
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 this
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (by simpa using hq)⟩
 
 section Certificates
 

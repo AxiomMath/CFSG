@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Alternating.PointRadicalNormalizer
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -10,11 +11,6 @@ open LinearMap (BilinForm)
 open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
-
-private theorem gl_inv_apply_apply_pt (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
 
 private theorem eq_one_of_fix_pair (hB : B.IsAlt) {u v : V} (hu1 : B u v = 1)
     {h : LinearMap.GeneralLinearGroup K V}
@@ -90,7 +86,7 @@ theorem mem_pointRadical_iff (hB : B.IsAlt) (hBn : B.Nondegenerate)
     apply_self_of_mem_pointRadical hB hsinv
   have hhO : s⁻¹ * g ∈ bilinIsometryGroup B := mul_mem (inv_mem hsO) hgO
   have hhu : ((s⁻¹ * g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) u = u := by
-    rw [Units.val_mul, mul_apply_eq_comp, ← hsu, gl_inv_apply_apply_pt]
+    rw [Units.val_mul, mul_apply_eq_comp, ← hsu, CFSG.gl_inv_apply_apply]
   have hhv : ((s⁻¹ * g : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) v = v := by
     rw [Units.val_mul, mul_apply_eq_comp, hgv, hsinvv]
   have hhx : ∀ x, B x v = 0 → ∃ c : K,

@@ -51,8 +51,8 @@ private theorem sup_ofSubtype_range_eq_top (A B : Finset (Fin 10))
   apply eq_top_iff.mpr
   rw [← alternatingGroup.closure_isThreeCycles_eq_top, Subgroup.closure_le]
   rintro g hg
-  set D : Finset (Fin 10) := (g : Equiv.Perm (Fin 10)).support with hDdef
-  have hDcard : D.card = 3 := hg.card_support
+  set D : Finset (Fin 10) := (g : Equiv.Perm (Fin 10)).supportFinset with hDdef
+  have hDcard : D.card = 3 := hg.card_supportFinset
   by_cases hDA : D ⊆ A
   · exact Subgroup.mem_sup_left ((alternatingGroup.mem_range_ofSubtype_iff A g).mpr hDA)
   by_cases hDB : D ⊆ B
@@ -111,7 +111,7 @@ private theorem sup_ofSubtype_range_eq_top (A B : Finset (Fin 10))
   have hvB : v ∈ B := (Finset.mem_inter.mp hvAB).2
   obtain ⟨φ, hφmem, hφy, hφz⟩ :=
     exists_mem_ofSubtype_range_map_pair B hBcard hyB hzB huB hvB hyz huv
-  have hφsupp : (φ : Equiv.Perm (Fin 10)).support ⊆ B :=
+  have hφsupp : (φ : Equiv.Perm (Fin 10)).supportFinset ⊆ B :=
     (alternatingGroup.mem_range_ofSubtype_iff B φ).mp hφmem
   have hmapDA : D.map (φ : Equiv.Perm (Fin 10)).toEmbedding ⊆ A := by
     intro w hw
@@ -125,7 +125,7 @@ private theorem sup_ofSubtype_range_eq_top (A B : Finset (Fin 10))
       · rw [hφy]; exact huA
       · rw [hφz]; exact hvA
     · have hxfix : (φ : Equiv.Perm (Fin 10)) x = x := by
-        rw [← Equiv.Perm.notMem_support]
+        rw [← Equiv.Perm.notMem_supportFinset_iff]
         exact fun hx => hxB (hφsupp hx)
       rw [hxfix]
       have hxA : x ∈ A := by
@@ -138,7 +138,7 @@ private theorem sup_ofSubtype_range_eq_top (A B : Finset (Fin 10))
     have hcoe : (↑(φ * g * φ⁻¹) : Equiv.Perm (Fin 10)) =
         (φ : Equiv.Perm (Fin 10)) * (g : Equiv.Perm (Fin 10)) * (φ : Equiv.Perm (Fin 10))⁻¹ :=
       rfl
-    rw [hcoe, Equiv.Perm.support_conj, ← hDdef]
+    rw [hcoe, Equiv.Perm.supportFinset_conj, ← hDdef]
     exact hmapDA
   have hφB : φ ∈ (alternatingGroup.ofSubtype B).range := hφmem
   have hgeq : g = φ⁻¹ * (φ * g * φ⁻¹) * φ := by group
@@ -169,7 +169,7 @@ private theorem concrete_sup_eq_top
     rw [alternatingGroup.mem_range_ofSubtype_iff]
     intro i hi
     by_contra hnot
-    rw [Equiv.Perm.mem_support] at hi
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     exact hi (hfix₁ x hx i hnot)
   have hX₁_eq : X₁ = (alternatingGroup.ofSubtype S).range :=
     Subgroup.eq_of_le_of_card_ge hX₁_le (by
@@ -182,7 +182,7 @@ private theorem concrete_sup_eq_top
     intro i hi
     by_contra hnot
     simp only [Finset.mem_compl, not_not] at hnot
-    rw [Equiv.Perm.mem_support] at hi
+    rw [Equiv.Perm.mem_supportFinset_iff] at hi
     exact hi (hfix₂ x hx i hnot)
   have hX₂_eq : X₂ = (alternatingGroup.ofSubtype Sᶜ).range :=
     Subgroup.eq_of_le_of_card_ge hX₂_le (by
@@ -206,7 +206,7 @@ private theorem concrete_sup_eq_top
     have hcard : Nat.card A ≤ Nat.card ↥(Subgroup.zpowers c) := by
       rw [hA3, Nat.card_zpowers, hc_order]
     exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
-  set T : Finset (Fin 10) := (c : Equiv.Perm (Fin 10)).support with hTdef
+  set T : Finset (Fin 10) := (c : Equiv.Perm (Fin 10)).supportFinset with hTdef
   have hT_sub_S : T ⊆ S :=
     (alternatingGroup.mem_range_ofSubtype_iff S c).mp (hX₁_eq ▸ hA hcA)
   have hTcard : T.card = 3 := by
@@ -224,16 +224,16 @@ private theorem concrete_sup_eq_top
       rw [Finset.card_pos]
       by_contra hemp
       rw [Finset.not_nonempty_iff_eq_empty] at hemp
-      exact hcne (Subtype.ext (Equiv.Perm.support_eq_empty_iff.mp hemp))
+      exact hcne (Subtype.ext (Equiv.Perm.supportFinset_eq_empty_iff.mp hemp))
     omega
   have hN_le : (alternatingGroup.ofSubtype Tᶜ).range ≤
       Subgroup.normalizer (A : Set (alternatingGroup (Fin 10))) := by
     rw [hA_eq_zpowers, Subgroup.le_normalizer_iff]
     intro x hx y hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have hxsupp : (x : Equiv.Perm (Fin 10)).support ⊆ Tᶜ :=
+    have hxsupp : (x : Equiv.Perm (Fin 10)).supportFinset ⊆ Tᶜ :=
       (alternatingGroup.mem_range_ofSubtype_iff Tᶜ x).mp hx
-    have hdisj : Disjoint (x : Equiv.Perm (Fin 10)).support (c : Equiv.Perm (Fin 10)).support := by
+    have hdisj : Disjoint (x : Equiv.Perm (Fin 10)).supportFinset (c : Equiv.Perm (Fin 10)).supportFinset := by
       rw [Finset.disjoint_iff_inter_eq_empty]
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro i hi
@@ -243,7 +243,7 @@ private theorem concrete_sup_eq_top
       rw [Finset.mem_compl] at hi1
       exact hi1 hi2
     have hcomm_perm : Commute (x : Equiv.Perm (Fin 10)) (c : Equiv.Perm (Fin 10)) :=
-      Equiv.Perm.Disjoint.commute (Equiv.Perm.disjoint_iff_disjoint_support.mpr hdisj)
+      Equiv.Perm.Disjoint.commute (Equiv.Perm.disjoint_iff_disjoint_supportFinset.mpr hdisj)
     have hxc : Commute x c := Subtype.ext hcomm_perm
     have hxck : Commute x (c ^ k) := hxc.zpow_right k
     have hgoal : x * c ^ k * x⁻¹ = c ^ k := by

@@ -12,6 +12,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -22,9 +23,6 @@ open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop CFSG.Certificates CFSG.Certificates.LCE
 open CertificateChecks.KernelHe CertificateChecks.KernelRu
 
 noncomputable abbrev gP : ℕ → Sporadic.mclPresentation.Group := KB.tcGen Sporadic.mclPresentation
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem mlab_append (FB WT SL : Nat → Nat) (INV rw d lw lm nC L : Nat) :
     ∀ (l1 l2 : List Nat) (x : Nat),
@@ -38,7 +36,7 @@ theorem mlab_append (FB WT SL : Nat → Nat) (INV rw d lw lm nC L : Nat) :
       McL.Lab.runFacts FB WT SL INV rw d lw lm nC L l2
         (strictN (McL.Lab.runChunk FB WT SL INV rw d lw lm nC L C x)
           (McL.Lab.runFacts FB WT SL INV rw d lw lm nC L l1))
-    rw [strictN_eq', strictN_eq']
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
     exact mlab_append FB WT SL INV rw d lw lm nC L l1 l2 _
 
 theorem mlab_join {FB WT SL : Nat → Nat} {INV rw d lw lm nC L : Nat} {l1 l2 : List Nat}
@@ -105,7 +103,7 @@ theorem cq_bound : ∀ (H : Type) [Group H] (z : ℕ → H),
     rw [← Subgroup.zpowers_eq_closure, Nat.card_zpowers]
     have hd : orderOf (z 0 * z 1) ∣ 5 := orderOf_dvd_of_pow_eq_one h5
     exact ⟨(Nat.pos_of_dvd_of_pos hd (by norm_num)).ne', Nat.le_of_dvd (by norm_num) hd⟩
-  have c := card_le_step' hQ' hc
+  have c := KernelCo1.card_le_step' hQ' hc
   have e5 : CFSG.KD.McL.CQ.nAlive * 5 = 161280 := by
     rw [Nat.mul_comm]
     exact Nat.eq_of_beq_eq_true CFSG.KD.McL.Bind.cQ

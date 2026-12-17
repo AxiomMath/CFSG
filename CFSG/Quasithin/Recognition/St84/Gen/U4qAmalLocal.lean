@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
 import CFSG.Quasithin.Recognition.St84.Gen.L2SectionHall
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -64,8 +66,8 @@ theorem U4qLocalData.twoPart_left (hD : U4qLocalData L1 L2 S f) :
   have hf := hD.one_le
   refine twoPart_of_card (u := 4 ^ f - 1) ?_ ?_
   · rw [show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num]
-    exact odd_two_pow_sub_one (by omega)
-  · rw [card_eq_card_oTwoQuot_mul, isTwoNatType_card_quot hD.twoNat_left, hD.card_left]
+    exact odd_two_pow_sub_one' (by omega)
+  · rw [H13.card_eq_card_oTwoQuot_mul_card_pCoreOf, isTwoNatType_card_quot hD.twoNat_left, hD.card_left]
     rw [show 6 * f = f + 5 * f by ring, pow_add]
     ring
 
@@ -75,8 +77,8 @@ theorem U4qLocalData.twoPart_right (hD : U4qLocalData L1 L2 S f) :
   have hf := hD.one_le
   refine twoPart_of_card (u := 16 ^ f - 1) ?_ ?_
   · rw [show (16 : ℕ) ^ f = 2 ^ (4 * f) by rw [pow_mul]; norm_num]
-    exact odd_two_pow_sub_one (by omega)
-  · rw [card_eq_card_oTwoQuot_mul, isOmega4MinusType_card_quot hD.omega_right, hD.card_right]
+    exact odd_two_pow_sub_one' (by omega)
+  · rw [H13.card_eq_card_oTwoQuot_mul_card_pCoreOf, isOmega4MinusType_card_quot hD.omega_right, hD.card_right]
     rw [show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num,
       show 6 * f = 2 * f + 4 * f by ring, pow_add]
     ring
@@ -280,12 +282,6 @@ theorem U4qLocalData.isElemAbelian_right (hD : U4qLocalData L1 L2 S f) :
   intro x hx
   simpa using congrArg Subtype.val (hsq ⟨x, hx⟩)
 
-private theorem charTwo_vertex_right (hH : Hyp111 L1 L2 S) : CharTwo L2 := by
-  have hle : L2 ≤ L2 ⊔ S ⊔ borelOf L1 S := le_sup_left.trans le_sup_left
-  refine CharTwo.of_normal hH.h2.charTwo hle ?_
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
-  exact sup_le (sup_le Subgroup.le_normalizer hH.h2.normalizes) hH.h2.borel_le
-
 theorem U4qLocalData.center_le_right (hH : Hyp111 L1 L2 S) (hD : U4qLocalData L1 L2 S f)
     (hS : Nat.card S = 2 ^ (6 * f)) : centerOf (pCoreOf 2 L1) ≤ pCoreOf 2 L2 := by
   intro z hz
@@ -296,7 +292,7 @@ theorem U4qLocalData.center_le_right (hH : Hyp111 L1 L2 S) (hD : U4qLocalData L1
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     exact Subgroup.mem_centralizer_iff.mp hzc y (hD.le_left hH hS (hH.pCoreOf_le_right hy))
-  exact charTwo_vertex_right hH ⟨hzL2, hzC⟩
+  exact Hyp111.charTwo_right hH ⟨hzL2, hzC⟩
 
 end CFSG.Quasithin.F112R.St84
 

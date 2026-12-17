@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.InvolutionFusion
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
 public import CFSG.CharacterTheory.TwoRankLowerBound.RankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,9 +15,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.TwoRankLowerBound.Helpe
 universe u v
 
 variable {G : Type u} [Group G] {Ω : Type v} [MulAction G Ω]
-
-theorem orderOf_mul_mul_inv (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq x
 
 theorem exists_conj_interchange [FaithfulSMul G Ω] [MulAction.IsMultiplyPretransitive G Ω 2]
     {α β : Ω} (hαβ : α ≠ β) {v : G} (hv : orderOf v = 2) :
@@ -78,7 +77,7 @@ theorem exists_conj_commute_of_rank_one [Finite G] {B : Subgroup G}
     have hw'order : orderOf w' = 2 := by
       rw [← Subgroup.orderOf_coe]
       change orderOf (B.subtype w') = 2
-      rw [hw', orderOf_mul_mul_inv, Subgroup.orderOf_coe, hw]
+      rw [hw', Monster.GMS.orderOf_conj_aux, Subgroup.orderOf_coe, hw]
     have hconj : y * (w : G) * y⁻¹ = w := by
       rw [← hw', hwuniq w' hw'P hw'order]
       rfl
@@ -116,7 +115,7 @@ theorem odd_degree_rank_one_pair_centralizer_meets_involution_classes [Finite G]
   let D := Subgroup.centralizer ({u} : Set G) ⊓ MulAction.stabilizer G α
   obtain ⟨h, hα, hβ⟩ := exists_conj_interchange hαβ hv
   set y := h * v * h⁻¹ with hy
-  have hyorder : orderOf y = 2 := (orderOf_mul_mul_inv h v).trans hv
+  have hyorder : orderOf y = 2 := (Monster.GMS.orderOf_conj_aux h v).trans hv
   have hyy : y * y = 1 := by rw [← pow_two, ← hyorder, pow_orderOf_eq_one]
   have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   have hyB : y ∈ Subgroup.normalizer (B : Set G) := by
@@ -136,7 +135,7 @@ theorem odd_degree_rank_one_pair_centralizer_meets_involution_classes [Finite G]
     simpa only [hxeq] using key _ hx
   obtain ⟨b, -, hbu⟩ := exists_conj_commute_of_rank_one hrank.le huB hu hyorder hyB
   set y₂ := b * y * b⁻¹ with hy₂
-  have hy₂order : orderOf y₂ = 2 := (orderOf_mul_mul_inv b y).trans hyorder
+  have hy₂order : orderOf y₂ = 2 := (Monster.GMS.orderOf_conj_aux b y).trans hyorder
   obtain ⟨γ, huγ, hy₂γ⟩ := exists_common_fixed_point hodd hu hy₂order hbu.symm
   obtain ⟨c, hcC, hcγ⟩ := htransitive γ α huγ (Subgroup.mem_inf.mp huB).1
   set y₃ := c * y₂ * c⁻¹ with hy₃
@@ -147,7 +146,7 @@ theorem odd_degree_rank_one_pair_centralizer_meets_involution_classes [Finite G]
         ((hcu.mul_left hbu).mul_left hcu.inv_left).eq
     · rw [MulAction.mem_stabilizer_iff, mul_smul, mul_smul, ← hcγ, inv_smul_smul, hy₂γ]
   have hy₃order : orderOf (⟨y₃, hy₃D⟩ : D) = 2 :=
-    (Subgroup.orderOf_mk y₃ hy₃D).trans ((orderOf_mul_mul_inv c y₂).trans hy₂order)
+    (Subgroup.orderOf_mk y₃ hy₃D).trans ((Monster.GMS.orderOf_conj_aux c y₂).trans hy₂order)
   obtain ⟨d, -, hd⟩ := involution_conjugate_into_sylow T ⊤ le_top _ trivial hy₃order
   refine ⟨h⁻¹ * b⁻¹ * c⁻¹ * d, ?_⟩
   convert Subgroup.mem_map_of_mem D.subtype hd using 1

@@ -40,18 +40,13 @@ section Leaves
 
 variable {X : Type} [Group X] [Finite X] {n f p : ℕ} {G₀ B D J L : Subgroup X} {x : X}
 
-private theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-
 private theorem exists_recipe_equiv
     {G : Type} [Group G] {τ : Tag} {f : ℕ}
     (h : UntwistedChevalleyModel G τ (2 ^ f)) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), Nat.card K = 2 ^ f ∧
       Nonempty (G ≃* TableBExc.RecipeGroup τ K) := by
   obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, hF, hfin, this, hK,
     ⟨e.trans (Classical.choice (centerQuot_chevGroup_equiv K τ)).symm⟩⟩
 
@@ -63,7 +58,7 @@ private theorem dvd_two_pow_sub_one {p f : ℕ} (hp : p.Prime)
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hle]
   simp [h1]
 
-private theorem dvd_two_pow_add_one {p f : ℕ} (hp : p.Prime)
+public theorem dvd_two_pow_add_one {p f : ℕ} (hp : p.Prime)
     (hc : orderOf ((2 : ZMod p) ^ f) = 2) : p ∣ 2 ^ f + 1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hsq : ((2 : ZMod p) ^ f) ^ 2 = 1 := by

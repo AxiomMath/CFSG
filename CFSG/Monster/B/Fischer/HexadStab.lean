@@ -6,7 +6,9 @@ public meta import CFSG.Monster.B.Fischer.HexadCode
 public meta import CFSG.Monster.B.TwoA.Census.NatCert
 public import CFSG.Monster.B.Fischer.HexadStabInputs
 public import Certificates.Certificate3030
-public import Certificates.Certificate3029
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -119,10 +121,6 @@ attribute [local instance] vecAct
 
 @[expose] def genAB (k : ℕ) : CFSG.Blueprint.NativeSporadic.M22 := if k = 0 then m22a else m22b
 
-theorem blockCert_ok :
-    natCertOK actAB 2 (fun m => decide (m < 2 ^ 22)) 63 blockCert = true :=
-  Certificates.certificate3030
-
 theorem blockCert_size : blockCert.pts.size = 77 := rfl
 
 theorem actAB_spec : ∀ k < 2, ∀ m, decide (m < 2 ^ 22) = true →
@@ -147,22 +145,12 @@ theorem closure_genAB :
       · exact ⟨0, by norm_num, rfl⟩
       · exact ⟨1, by norm_num, rfl⟩
   rw [this]
-  exact closure_pair_eq_top m22_eq _ _
-
-theorem orbit_closure_eq {G X : Type*} [Group G] [MulAction G X] {S : Set G}
-    (hS : Subgroup.closure S = ⊤) (x : X) :
-    MulAction.orbit (Subgroup.closure S) x = MulAction.orbit G x := by
-  ext y
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, rfl⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨⟨g, hS ▸ Subgroup.mem_top g⟩, rfl⟩
+  exact closure_pair_top m22_eq _ _
 
 theorem ncard_orbit_block :
     (MulAction.orbit CFSG.Blueprint.NativeSporadic.M22 (vecOf 63)).ncard = 77 := by
   have h := ncard_orbit_of_natCertOK (G := CFSG.Blueprint.NativeSporadic.M22) (X := V₀)
-    (dec := vecOf) (gens := genAB) blockCert_ok actAB_spec
+    (dec := vecOf) (gens := genAB) Certificates.certificate3030 actAB_spec
     (fun a b ha hb e => vecOf_inj (of_decide_eq_true ha) (of_decide_eq_true hb) e)
   rw [orbit_closure_eq closure_genAB] at h
   rw [h, blockCert_size]

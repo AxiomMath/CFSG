@@ -52,7 +52,7 @@ theorem conj_mem_map_conj {A : Subgroup (Equiv.Perm (Fin 45))} {a : Equiv.Perm (
 theorem pCoreOf_conj_tau {g : Equiv.Perm (Fin 45)} (hg : g ∈ P) :
     pCoreOf 2 (P ⊓ centralizer ({g * tauPerm 0 * g⁻¹} : Set (Equiv.Perm (Fin 45)))) =
       E.map (MulAut.conj g).toMonoidHom := by
-  rw [P_inf_centralizer_conj hg, pCoreOf_map_of_injective' (MulAut.conj g).injective, pCoreOf_H0]
+  rw [P_inf_centralizer_conj hg, Quasithin.SimsF5.br_pCoreOf_map (MulAut.conj g).injective, pCoreOf_H0]
 
 theorem gen_two_of_model {z x : Equiv.Perm (Fin 45)} (hzP : z ∈ P) (hz2 : z ^ 2 = 1)
     (hz1 : z ≠ 1) (hzc : Nat.card ↥(P ⊓ centralizer ({z} : Set (Equiv.Perm (Fin 45)))) = 576)
@@ -87,7 +87,7 @@ theorem gen_two_of_model {z x : Equiv.Perm (Fin 45)} (hzP : z ∈ P) (hz2 : z ^ 
       ((h * h₂ * g⁻¹) * (g * a₀ * g⁻¹) * (h * h₂ * g⁻¹)⁻¹) := by
     rw [he]; group
   rw [e]
-  exact mul_mem (mem_sup_left (conj_mem_map_conj haA _)) (mem_sup_right (conj_mem_map_conj haA _))
+  exact mul_mem (Subgroup.mem_sup_left (conj_mem_map_conj haA _)) (Subgroup.mem_sup_right (conj_mem_map_conj haA _))
 
 theorem gen_four_of_model {z x : Equiv.Perm (Fin 45)} (hzP : z ∈ P) (hz2 : z ^ 2 = 1)
     (hz1 : z ≠ 1) (hzc : Nat.card ↥(P ⊓ centralizer ({z} : Set (Equiv.Perm (Fin 45)))) = 576)

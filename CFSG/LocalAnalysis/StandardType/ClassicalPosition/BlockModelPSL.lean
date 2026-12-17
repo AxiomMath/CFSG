@@ -25,12 +25,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -43,7 +41,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -53,7 +50,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -69,12 +65,10 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -84,7 +78,7 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank CFSG.StandardType CFSG.StandardType.S2MathFi1035Pos
 open Matrix
 
-private lemma bmPSL_blockDegree_eq_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma bmPSL_blockDegree_eq_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {A : Subalgebra F (Matrix ι ι F)} {e : Matrix ι ι F} (he : IsPrimIdemIn A e)
     (hdeg : blockDegree A e < 2) : blockDegree A e = 1 := by
   let M : Submodule F (Matrix ι ι F) :=
@@ -100,7 +94,7 @@ private lemma bmPSL_blockDegree_eq_one {ι F : Type} [Fintype ι] [DecidableEq �
   change Module.finrank F M = 1
   omega
 
-private lemma bmPSL_mul_e_eq_smul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
+public lemma bmPSL_mul_e_eq_smul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {A : Subalgebra F (Matrix ι ι F)} {e : Matrix ι ι F} (he : IsPrimIdemIn A e)
     (hdeg : blockDegree A e < 2) :
     ∀ a ∈ A, ∃ c : F, a * e = c • e := by
@@ -141,7 +135,7 @@ private lemma bmPSL_toLin_mul_self {ι F : Type} [Fintype ι] [DecidableEq ι] [
     {e : Matrix ι ι F} (he : IsIdempotentElem e) :
     Matrix.toLin' e * Matrix.toLin' e = Matrix.toLin' e := by
   change Matrix.toLin' e ∘ₗ Matrix.toLin' e = Matrix.toLin' e
-  rw [← Matrix.toLin'_mul, he.eq]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, he.eq]
 
 lemma bmPSL_exists_conj_diag {m : ℕ} {F : Type} [Field F]
     {e : Matrix (Fin (m + 1)) (Fin (m + 1)) F} (he : IsIdempotentElem e) :
@@ -232,7 +226,7 @@ lemma bmPSL_exists_conj_diag {m : ℕ} {F : Type} [Field F]
   have hmatE : LinearMap.toMatrix b0 b0 E = e := by
     have h : Matrix.toLin b0 b0 e = E := by
       dsimp [E]
-      rw [Matrix.toLin_eq_toLin']
+      rw [Matrix.toLin_eq_toLin', Matrix.toLin'_apply']
     rw [← h]
     exact LinearMap.toMatrix_toLin b0 b0 e
   have hcb := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix b0 bFin b0 bFin E
@@ -250,7 +244,7 @@ lemma bmPSL_exists_conj_diag {m : ℕ} {F : Type} [Field F]
     have heq : e = 0 := by
       ext i j
       have h := congrFun (congrArg (fun f : V →ₗ[F] V => f (Pi.single j 1)) hE0) i
-      rw [Matrix.toLin'_apply, Matrix.mulVec_single_one] at h
+      rw [show E = e.mulVecLin from rfl, Matrix.mulVecLin_apply, Matrix.mulVec_single_one] at h
       rw [LinearMap.zero_apply, Pi.zero_apply] at h
       simpa [Matrix.col_apply] using h
     exact he0 heq
@@ -1285,21 +1279,6 @@ lemma bmPSL_embedHom_injective {m r r' : ℕ} {F : Type} [Field F]
     (z : Matrix (Fin (m + 1)) (Fin (m + 1)) F)) hxy
   simpa [bmPSL_embedHom_coe] using h
 
-private lemma bmPSL_solvable_SL_two_of_card_two {F : Type} [Field F] [Finite F]
-    (hcard : Nat.card F = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have : Fintype F := Fintype.ofFinite F
-  have hF : Fintype.card F = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact hcard
-  obtain ⟨e⟩ := TauCeti.nonempty_mulEquiv_permFinThree hF
-  have : Group.IsSolvable (Equiv.Perm (Fin 3)) :=
-    Equiv.Perm.isSolvable (by norm_num)
-  have hGL : Group.IsSolvable (GL (Fin 2) F) :=
-    Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := Matrix.SpecialLinearGroup.toGL) Matrix.SpecialLinearGroup.toGL_injective
-
 private lemma bmPSL_toGL_comp_embedHom {m r r' : ℕ} {F : Type} [Field F]
     {eidx : Fin r ⊕ Fin r' ≃ Fin (m + 1)}
     {P Pinv : Matrix (Fin (m + 1)) (Fin (m + 1)) F}
@@ -1318,15 +1297,6 @@ private lemma bmPSL_toGL_comp_embedHom {m r r' : ℕ} {F : Type} [Field F]
       GL (Fin r) F) : Matrix (Fin r) (Fin r) F)
   rw [bmPSL_embedHom_coe]
   rfl
-
-private lemma bmPSL_map_conj_range_of_mem {G : Type} [Group G] {H : Subgroup G} {h : G}
-    (hh : h ∈ H) : H.map (MulAut.conj h).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact H.mul_mem (H.mul_mem hh hx) (H.inv_mem hh)
-  · intro x hx
-    refine ⟨h⁻¹ * x * h, H.mul_mem (H.mul_mem (H.inv_mem hh) hx) hh, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 lemma bmPSL_center_embed {m r r' : ℕ} {F : Type} [Field F]
     {eidx : Fin r ⊕ Fin r' ≃ Fin (m + 1)}
@@ -1399,12 +1369,6 @@ lemma bmPSL_embedHom_range_eq {m r r' : ℕ} {F : Type} [Field F]
     exact bmPSL_embed_mem hS he hdeg hPP hPinvP hconv hD x
   · intro g hg
     exact bmPSL_mem_range_of_block he hconv hD hg
-
-private lemma bmPSL_conj_comp {G H : Type} [Group G] [Group H] (f : G →* H) (u : G) :
-    (MulAut.conj (f u)).toMonoidHom.comp f =
-      f.comp (MulAut.conj u).toMonoidHom := by
-  ext x
-  simp [MulAut.conj_apply, map_mul]
 
 theorem exists_blockModel_PSL_rank
     (m f : ℕ) (S : Set (GL (Fin (m + 1)) (GaloisField 2 f)))
@@ -1491,7 +1455,7 @@ theorem exists_blockModel_PSL_rank
       subst hk1
       have : Group.IsSolvable
           (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-        bmPSL_solvable_SL_two_of_card_two hcard
+        isSolvable_SL_two hcard
       have hRangeSol : Group.IsSolvable
           (bmPSL_embedHom eidx P Pinv hPP hPinvP).range :=
         Group.isSolvable_of_surjective
@@ -1611,7 +1575,7 @@ theorem exists_blockModel_PSL_rank
             (bmPSL_embedHom eidx P Pinv hPP hPinvP).range := by
           dsimp [ι]
           rw [MonoidHom.range_comp]
-          exact bmPSL_map_conj_range_of_mem (by exact ⟨u, rfl⟩)
+          exact ggRCS_map_conj_eq_of_mem (by exact ⟨u, rfl⟩)
         rw [hιrange', hrange, hJeq]
       have hcenter : ∀ y, ι y ∈ Subgroup.center
           (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 f)) →
@@ -1832,7 +1796,7 @@ theorem exists_blockModelClosure_PSL_rank
       subst hk1
       have : Group.IsSolvable
           (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-        bmPSL_solvable_SL_two_of_card_two hcard
+        isSolvable_SL_two hcard
       have hRangeSol : Group.IsSolvable
           (bmPSL_embedHom eidx P Pinv hPP hPinvP).range :=
         Group.isSolvable_of_surjective

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.OrderOfElement
 
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -45,28 +47,6 @@ theorem commute_of_mem_zpowers {x g w : G} (hg : g ∈ Subgroup.centralizer ({x}
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
   have hxg : Commute x g := Subgroup.mem_centralizer_iff.1 hg x rfl
   exact (hxg.zpow_left k).symm.eq
-
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {a : G}
-    (ha : a ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = a := by
-  let S : Subgroup G :=
-    { carrier := {a | ∃ h ∈ H, ∃ k ∈ K, h * k = a}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        have e := hc h₂ hh₂ k₁ hk₁
-        calc h₁ * h₂ * (k₁ * k₂) = h₁ * (h₂ * k₁) * k₂ := by group
-          _ = h₁ * (k₁ * h₂) * k₂ := by rw [e]
-          _ = h₁ * k₁ * (h₂ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        have e : Commute h k := hc h hh k hk
-        rw [e.mul_inv] }
-  have hHK : H ⊔ K ≤ S :=
-    sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, mul_one h⟩)
-      (fun k hk => ⟨1, H.one_mem, k, hk, one_mul k⟩)
-  exact hHK ha
 
 section Layer
 
@@ -154,7 +134,7 @@ theorem centralizer_le_of_layer_core {a' : G} (hx3 : x ^ 3 = 1)
   ·
     have hcomm : ∀ r ∈ layerOf x, ∀ t ∈ torusOf x, r * t = t * r := fun r hr t ht =>
       Subgroup.mem_centralizer_iff.1 ht.2 r hr
-    obtain ⟨r, hr, t, ht, hrt⟩ := exists_mul_of_mem_sup hcomm hmem
+    obtain ⟨r, hr, t, ht, hrt⟩ := mem_sup_of_comm hcomm hmem
     have hrt' : Commute r t := hcomm r hr t ht
     have ht3 : t ^ 3 = (r ^ 3)⁻¹ := by
       apply eq_inv_of_mul_eq_one_right

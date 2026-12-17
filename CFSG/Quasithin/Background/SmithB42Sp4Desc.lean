@@ -108,7 +108,7 @@ theorem exists_label {f : ℕ} (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) (hnt
       intro x
       have := hid x
       rw [matRepE_apply] at this
-      simpa [Matrix.toLin'_apply] using this
+      simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have hmat' : CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g = 1 := by
       have : (CFSG.QuasithinUnique.Setup.SL2Modules.matRep b g).map ιD =
           (1 : Matrix (Fin _) (Fin _) (EndRing ρ)).map ιD := by
@@ -220,12 +220,6 @@ theorem natCard_fix_pow {m : ℕ} (b : Module.Basis (Fin m) (EndRing ρ) W) {E :
   rw [Nat.card_congr h3] at h2
   exact h2.symm
 
-omit [CharP F 2] [Fintype F] [Fact ρ.IsIrreducible] in
-theorem natCard_eq_two_pow_finrank (U : Type) [AddCommGroup U] [Module (ZMod 2) U] [Finite U] :
-    Nat.card U = 2 ^ Module.finrank (ZMod 2) U := by
-  have : Module.Finite (ZMod 2) U := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-
 theorem finrank_range_eq {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m : ℕ}
     (b : Module.Basis (Fin m) (EndRing ρ) W) {E : Type} [Field E] [Finite E]
     (ιF : F →+* E) (ιD : EndRing ρ →+* E) (S : Finset ℕ)
@@ -274,11 +268,11 @@ theorem finrank_range_eq {d : ℕ} (hDcard : Nat.card (EndRing ρ) = 2 ^ d) {m :
     Nat.card_congr (Equiv.subtypeEquivRight fun w => by
       rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero])
   have hkerF : Module.finrank (ZMod 2) (LinearMap.ker (ρ z - 1)) = d * (4 ^ S.card - r) := by
-    have h1 := natCard_eq_two_pow_finrank (LinearMap.ker (ρ z - 1))
+    have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base (LinearMap.ker (ρ z - 1))
     rw [← hker, hfixW] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hWF : Module.finrank (ZMod 2) W = d * 4 ^ S.card := by
-    have h1 := natCard_eq_two_pow_finrank W
+    have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base W
     rw [natCard_eq_pow_finrank (ρ := ρ), hDcard, hdim, ← pow_mul] at h1
     exact (Nat.pow_right_injective le_rfl h1).symm
   have hrn := LinearMap.finrank_range_add_finrank_ker (ρ z - 1)

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GluePSU
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GlueLie
 public import CFSG.ClassicalInvolution.RouteD.TypeULocal
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -26,7 +27,7 @@ theorem model1520_of_modelUniv_psu (hadm : StatedLieAdmissible .PSU 4 3 1)
     (hR : R ∈ Generic.fundamentalSubgroups .PSU (Generic.modelUniv .PSU 4 3 1 Nat.prime_three).D)
     (e₂ : R ≃* SL(2, 𝔽₃)) : Model1520 X ((ψ (sl2Inv e₂) : ↥X) : G) := by
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hK : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]
     norm_num
@@ -103,7 +104,7 @@ theorem model1520_of_modelUniv_member_all (tag : StatedLieTag) (n : ℕ) (hcov :
   have hfin : Finite (Generic.modelUniv tag n 3 1 Nat.prime_three).K :=
     ModelFacts.finite_modelUniv (t := tag) hp2 Nat.prime_three hfund hadm
   have hcard : Nat.card (R.map ψ) = 24 := hLR ▸ hL24
-  obtain ⟨hu, -⟩ := uniqueInvolution_map3 ψ e hcard
+  obtain ⟨hu, -⟩ := Uniform.uniqueInvolution_map ψ e hcard
   have htsq : t * t = 1 := by
     have h := pow_orderOf_eq_one t
     rw [hLt.orderOf_eq_two, pow_two] at h

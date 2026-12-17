@@ -27,9 +27,6 @@ theorem mr_pairing_neg_single (l : Fin 6 → ℤ) (i : Fin 6) :
     ∑ j, l j * (-(Pi.single i 1 : Fin 6 → ℤ)) j = -l i := by
   simp [Pi.single_apply]
 
-theorem mr_E6_simplyLaced : Tag.E6 = .D4 ∨ Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8 :=
-  Or.inr (Or.inl rfl)
-
 theorem mr_iform_add_add
     (α β : Fin 6 → ℤ) :
     iform (τ := Tag.E6) (α + β) (α + β) =
@@ -70,7 +67,7 @@ theorem mr_isRoot_add_of_iform_eq_neg_one
     {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) (hβ : IsRoot Tag.E6 β)
     (h : iform (τ := Tag.E6) α β = -1) : IsRoot Tag.E6 (α + β) := by
   have hr := IsRoot.smul hβ (rootReflection (τ := Tag.E6) α)
-  rw [kr_rootReflection_smul mr_E6_simplyLaced hα β, h, neg_one_smul, sub_neg_eq_add,
+  rw [HardMathSupport.Dickson.Sec6.I1431.excOth_reflect mr_E6_simplyLaced hα β, h, neg_one_smul, sub_neg_eq_add,
     add_comm] at hr
   exact hr
 
@@ -89,8 +86,8 @@ theorem iform_nonneg_of_max_pairing
     rw [mr_pairing_add l α β] at h1
     linarith
   have hpos : 0 < iform (τ := Tag.E6) (α + β) (α + β) := iform_self_pos (τ := Tag.E6) hne0
-  rw [mr_iform_add_add α β, kr_iform_self mr_E6_simplyLaced hα,
-    kr_iform_self mr_E6_simplyLaced hβ] at hpos
+  rw [mr_iform_add_add α β, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self mr_E6_simplyLaced hα,
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self mr_E6_simplyLaced hβ] at hpos
   have hge : -1 ≤ iform (τ := Tag.E6) α β := by omega
   by_contra hneg
   have hx : iform (τ := Tag.E6) α β = -1 := by omega

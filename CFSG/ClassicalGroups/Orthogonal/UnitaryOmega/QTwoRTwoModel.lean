@@ -4,6 +4,7 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.ThreePlaneFourierGene
 import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.BlockCentralizer
 import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Chamber
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -614,9 +615,6 @@ theorem one_add_add_sq_eq_zero_of_injective {χ : Multiplicative (ZMod 3) →* K
   · exact absurd (sub_eq_zero.mp h) h1
   · exact h
 
-theorem unitaryInvolution_two_one_apply (ω : K) : unitaryInvolution K 2 1 ω = ω ^ 2 := by
-  rw [unitaryInvolution_apply, pow_one]
-
 private theorem qTwoRTwoD_apply (v : (F × F) × (Fin 3 → K)) :
     ((qTwoRTwoD E χ : normOmega E 3) :
       ((F × F) × (Fin 3 → K)) ≃ₗ[F] ((F × F) × (Fin 3 → K))) v =
@@ -753,7 +751,7 @@ theorem map_conj_threePlaneFourier_qTwoRTwoU
     change threePlaneFourier E hσ hs ∈ Subgroup.normalizer (Subgroup.closure
       ({qTwoRTwoD E χ, qTwoRTwoA E χ, normPerm E le_rfl (finRotate 3)} :
         Set (normOmega E 3)))
-    refine CFSG.AGLEmbedding.mem_normalizer_closure_of_forall_conj_mem ?_
+    refine mem_normalizer_closure ?_
     intro s hs
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl

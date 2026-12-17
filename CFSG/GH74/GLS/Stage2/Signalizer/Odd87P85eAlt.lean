@@ -167,20 +167,20 @@ theorem five_le_ncard_orb (hc : orderOf c = 5) {O : Set α} (hcO : ∀ y, c y �
     (hb : b ∈ O) (hcb : c b ≠ b) : 5 ≤ O.ncard := by
   have hcT : c ∈ setStab O := hcO
   have hcyc : (c.cycleOf b).IsCycle := isCycle_cycleOf c hcb
-  have hdvd : (c.cycleOf b).support.card ∣ 5 := by
+  have hdvd : (c.cycleOf b).supportFinset.card ∣ 5 := by
     rw [← hcyc.orderOf, ← hc]
     exact orderOf_cycleOf_dvd_orderOf c b
-  have h5 : (c.cycleOf b).support.card = 5 := by
+  have h5 : (c.cycleOf b).supportFinset.card = 5 := by
     rcases (Nat.dvd_prime Nat.prime_five).mp hdvd with h | h
-    · exact absurd h (card_support_ne_one _)
+    · exact absurd h (card_supportFinset_ne_one _)
     · exact h
-  have hsub : ((c.cycleOf b).support : Set α) ⊆ O := by
+  have hsub : ((c.cycleOf b).supportFinset : Set α) ⊆ O := by
     intro y hy
-    rw [Finset.mem_coe, mem_support_cycleOf_iff] at hy
+    rw [Finset.mem_coe, mem_supportFinset_cycleOf_iff] at hy
     obtain ⟨i, hi⟩ := hy.1
     rw [← hi]
     exact ((zpow_mem hcT i) b).mpr hb
-  calc 5 = ((c.cycleOf b).support : Set α).ncard := by rw [Set.ncard_coe_finset, h5]
+  calc 5 = ((c.cycleOf b).supportFinset : Set α).ncard := by rw [Set.ncard_coe_finset, h5]
     _ ≤ O.ncard := Set.ncard_le_ncard hsub (Set.toFinite O)
 
 theorem Q_le_alt (Q : Subgroup (Perm α)) (c : Perm α) (hQc : ⁅Q, zpowers c⁆ = Q) :
@@ -246,7 +246,7 @@ theorem no_moved_invariant_orbit (hα : Fintype.card α ≤ 11) (hc : orderOf c 
       exact Nat.prime_five
     · rw [hFO, hγord]
       norm_num
-  have hγsupp : γ.support.card = 5 := by rw [← hγcyc.orderOf, hγord]
+  have hγsupp : γ.supportFinset.card = 5 := by rw [← hγcyc.orderOf, hγord]
   have : MulAction.IsPretransitive A O := by
     refine ⟨fun x y => ?_⟩
     obtain ⟨u, hu, hux⟩ := x.2
@@ -288,13 +288,13 @@ theorem no_moved_invariant_orbit (hα : Fintype.card α ≤ 11) (hc : orderOf c 
   omega
 
 theorem card_support_le_ten (hα : Fintype.card α ≤ 11) (hc : orderOf c = 5) :
-    c.support.card ≤ 10 := by
+    c.supportFinset.card ≤ 10 := by
   have hσ : c ^ 5 ^ 1 = 1 := by
     rw [pow_one, ← hc]
     exact pow_orderOf_eq_one c
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  have hsum : c.supportᶜ.card + c.support.card = Fintype.card α := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
+  have hsum : c.supportFinsetᶜ.card + c.supportFinset.card = Fintype.card α := by
     rw [Finset.card_compl_add_card]
   unfold Nat.ModEq at hmod
   omega
@@ -323,18 +323,18 @@ theorem type_one_structure (hα : Fintype.card α ≤ 11) (hc : orderOf c = 5)
   have hUcard : U.card = 5 * s := by
     rw [Finset.card_biUnion hdisj]
     simp [hFcard]
-  have hUsub : U ⊆ c.support := by
+  have hUsub : U ⊆ c.supportFinset := by
     intro z hz
     simp only [U, Finset.mem_biUnion, Finset.mem_range, hF] at hz
     obtain ⟨i, _, hzi⟩ := hz
-    exact Equiv.Perm.mem_support.mpr (moved_pow hcQ hca i hzi)
+    exact Equiv.Perm.mem_supportFinset_iff.mpr (moved_pow hcQ hca i hzi)
   have hsupp := card_support_le_ten hα hc
   have hUle := Finset.card_le_card hUsub
   have hs_eq : s = 2 := by omega
   refine ⟨hs_eq, ?_⟩
-  have hUeq : U = c.support := Finset.eq_of_subset_of_card_le hUsub (by omega)
+  have hUeq : U = c.supportFinset := Finset.eq_of_subset_of_card_le hUsub (by omega)
   intro z hz
-  have hzs : z ∈ c.support := Equiv.Perm.mem_support.mpr hz
+  have hzs : z ∈ c.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hz
   rw [← hUeq] at hzs
   simp only [U, Finset.mem_biUnion, Finset.mem_range, hF] at hzs
   obtain ⟨i, hi, hzi⟩ := hzs
@@ -361,9 +361,9 @@ theorem card_le_sixteen_of_orbits {Q : Subgroup (Perm α)} (hQalt : Q ≤ altern
         (hrx i)
     have hr1 : r = 1 := by
       by_contra hne
-      have hsupp : r.support ⊆ (Set.toFinite (Orb Q (x 4))).toFinset := by
+      have hsupp : r.supportFinset ⊆ (Set.toFinite (Orb Q (x 4))).toFinset := by
         intro z hz
-        have hz' : r z ≠ z := Equiv.Perm.mem_support.mp hz
+        have hz' : r z ≠ z := Equiv.Perm.mem_supportFinset_iff.mp hz
         rw [Set.Finite.mem_toFinset]
         by_contra hz4
         have hnot : ¬ ∀ i < 5, z ∉ Orb Q (x i) := fun h => hz' (hcov z h r hrQ)
@@ -374,15 +374,15 @@ theorem card_le_sixteen_of_orbits {Q : Subgroup (Perm α)} (hQalt : Q ≤ altern
           have : i = 4 := by omega
           exact hz4 (this ▸ hzi)
         exact hz' (hrfix ⟨i, hi4⟩ z hzi)
-      have hc2 : r.support.card ≤ 2 := by
-        calc r.support.card ≤ (Set.toFinite (Orb Q (x 4))).toFinset.card :=
+      have hc2 : r.supportFinset.card ≤ 2 := by
+        calc r.supportFinset.card ≤ (Set.toFinite (Orb Q (x 4))).toFinset.card :=
               Finset.card_le_card hsupp
           _ = (Orb Q (x 4)).ncard := (Set.ncard_eq_toFinset_card _ (Set.toFinite _)).symm
           _ = 2 := hO 4 (by omega)
-      have hc1 : r.support.card ≠ 0 := fun h => hne (Equiv.Perm.card_support_eq_zero.mp h)
-      have hc1' := Equiv.Perm.card_support_ne_one r
-      have hc2' : r.support.card = 2 := by omega
-      have hsw := Equiv.Perm.card_support_eq_two.mp hc2'
+      have hc1 : r.supportFinset.card ≠ 0 := fun h => hne (Equiv.Perm.card_supportFinset_eq_zero.mp h)
+      have hc1' := Equiv.Perm.card_supportFinset_ne_one r
+      have hc2' : r.supportFinset.card = 2 := by omega
+      have hsw := Equiv.Perm.card_supportFinset_eq_two.mp hc2'
       have hsign : Equiv.Perm.sign r = 1 := mem_alternatingGroup.mp (hQalt hrQ)
       rw [hsw.sign_eq] at hsign
       exact absurd hsign (by decide)

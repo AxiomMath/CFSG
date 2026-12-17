@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T31
 public import CFSG.ClassicalInvolution.Q3.TL4D1Thin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -275,17 +277,6 @@ structure Data128 (Ω : Set (Subgroup G)) (K J : Subgroup G) (g : G) (Ks : Subgr
   zz : ∀ z zs : G, IsUniqueInvolution K z → IsUniqueInvolution Ks zs →
     ∀ x ∈ pSpan (conjSub g '' orbOf (TC.nbrAdj Ω) K J), x * (zs * z) = (zs * z) * x
 
-omit [Finite G] in
-theorem comm_conjSub {L L' : Subgroup G} (h : ∀ a ∈ L, ∀ b ∈ L', a * b = b * a) (g : G) :
-    ∀ a ∈ conjSub g L, ∀ b ∈ conjSub g L', a * b = b * a := by
-  intro a ha b hb
-  have ha' := mem_conjSub_iff.mp ha
-  have hb' := mem_conjSub_iff.mp hb
-  have e := h _ ha' _ hb'
-  calc a * b = g * ((g⁻¹ * a * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
-    _ = g * ((g⁻¹ * b * g) * (g⁻¹ * a * g)) * g⁻¹ := by rw [e]
-    _ = b * a := by group
-
 namespace CHyp
 
 variable {K J : Subgroup G} (hS : CHyp 3 IH Ω K J)
@@ -351,7 +342,7 @@ theorem exists_data128 {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.nbrAdj �
     exact hL₀₁ (conjSub_injective g (hL₀K.trans e.symm))
   ·
     rw [← hL₀K]
-    exact comm_conjSub hcomm₀ g
+    exact MuTab.commute_conjSub hcomm₀ g
   · rw [conj_pow, hy₀pow', mul_one, mul_inv_cancel]
   · exact hpg _ y₀.2
   ·
@@ -404,7 +395,7 @@ theorem exists_data128 {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.nbrAdj �
         have hMK : ∀ x ∈ K, ∀ y ∈ conjSub g M', x * y = y * x :=
           comm_of_mem_omegaNbr hS.hyp hS.two hK (hS.orb_subset hMπ)
         have hM'L₀ : ∀ x ∈ L₀, ∀ y ∈ M', x * y = y * x := by
-          have := comm_conjSub hMK g⁻¹
+          have := MuTab.commute_conjSub hMK g⁻¹
           rwa [hKL₀, conjSub_inv_conjSub] at this
         obtain ⟨β, h', c, hlab'⟩ := I.label M' hM'
         have hc : ∀ x ∈ AE.memBar α h b, ∀ y ∈ AE.memBar β h' c, x * y = y * x := by
@@ -523,7 +514,7 @@ theorem mem_kPerp_of_label {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.nbrA
     · exact AE.comm_memBar_of_disjoint hd c' c
   have hcomm := aeIdent_comm_of_map_comm hS.hyp hS.two hPΩ I hk hM hJπ hMJ
     (by rw [hlab, hlabJ]; exact hc)
-  exact le_normalizer_of_comm hcomm
+  exact q_normalizes_of_comm hcomm
 
 theorem y_comm_of_rigid {n : ℕ} (hn : 5 ≤ n) (I : AEIdent (orbOf (TC.nbrAdj Ω) K J) n)
     (hM1 : AE3Rigid n) {g : G} {Ks : Subgroup G} {y : G} (hD : Data128 Ω K J g Ks y) :
@@ -549,7 +540,7 @@ theorem ks_comm_of_not_mem {g : G} {Ks : Subgroup G} {y : G} (hD : Data128 Ω K 
   have hKsΩ : Ks ∈ Ω := hS.conj_orb_subset_omega g hD.Ks_mem
   have hKsK : Ks ∈ omegaNbr Ω K :=
     (TC.mem_omegaNbr_iff hS.hyp hS.two).mpr ⟨hKsΩ, hD.Ks_ne,
-      le_normalizer_of_comm fun x hx y hy => (hD.comm y hy x hx).symm⟩
+      q_normalizes_of_comm fun x hx y hy => (hD.comm y hy x hx).symm⟩
   refine ⟨hKsK, ?_⟩
   have hle : pSpan (orbOf (TC.nbrAdj Ω) K J) ≤ Subgroup.centralizer (Ks : Set G) := by
     refine pSpan_le fun N hN => ?_

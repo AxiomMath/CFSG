@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -164,7 +165,7 @@ theorem conj_mem_transvN1 (h : TransvSetup b₀ K E) {n : G}
       have := (Subgroup.mem_normalizer_iff.mp hninv b₀).mp h.b0_mem
       rwa [inv_inv] at this
     rw [← h.sup] at hb
-    obtain ⟨x, hx, a', ha', hxa⟩ := fs81Sp_mem_sup_of_commute (A := Subgroup.zpowers b₀)
+    obtain ⟨x, hx, a', ha', hxa⟩ := exists_mul_of_mem_sup_of_comm (A := Subgroup.zpowers b₀)
       (B := E ⊓ K) (fun x hx y hy => h.comm (h.sup ▸ Subgroup.mem_sup_left hx) hy.1) hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     set β := b₀⁻¹ * (g * b₀ * g⁻¹) with hβ
@@ -231,8 +232,8 @@ theorem exists_transvP1 (h : TransvSetup b₀ K E) :
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.mp h.isPGroup_A)
   have hSc : Nat.card ↥(S : Subgroup N₁) = Nat.card E * Nat.card ↥(E ⊓ K) := by
     rw [Sylow.card_eq_multiplicity, h.card_transvN1, Nat.factorization_mul Nat.card_pos.ne'
-      Nat.card_pos.ne', Finsupp.add_apply, pow_add, ← h.card_E_eq, ha, Nat.factorization_pow,
-      Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three, smul_eq_mul, mul_one]
+      Nat.card_pos.ne', add_apply, pow_add, ← h.card_E_eq, ha, Nat.factorization_pow,
+      smul_apply, Nat.Prime.factorization_self Nat.prime_three, smul_eq_mul, mul_one]
   set βS := (transvBeta b₀ K E).comp (S : Subgroup N₁).subtype with hβS
   have hker : Nat.card βS.ker ≤ Nat.card E := by
     let f : βS.ker → E := fun x => ⟨(((x : ↥(S : Subgroup N₁)) : N₁) : G), by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X11C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -55,13 +58,13 @@ include hv hwU hwS
 
 theorem conj_w_mem_Pv {π : H} (hπ : π ∈ h.P) : w⁻¹ * π * w ∈ conjugate h.P v := by
   obtain ⟨s, hs, rfl⟩ := (mem_U_cases hv hwU).resolve_left hwS
-  rw [mem_conjugate_iff, show v * ((s * v)⁻¹ * π * (s * v)) * v⁻¹ = s⁻¹ * π * s⁻¹⁻¹ by group]
+  rw [SolAltLit.mem_conjugate_iff_conj, show v * ((s * v)⁻¹ * π * (s * v)) * v⁻¹ = s⁻¹ * π * s⁻¹⁻¹ by group]
   exact h.toHyp52.conj_mem_P' (inv_mem hs) hπ
 
 theorem conj_w_mem_P {π : H} (hπ : π ∈ conjugate h.P v) : w⁻¹ * π * w ∈ h.P := by
   obtain ⟨s, hs, rfl⟩ := (mem_U_cases hv hwU).resolve_left hwS
   have h1 := h.toHyp52.sec8_conj_mem_conjugate_P hv.mem_N (inv_mem hs) hπ
-  rw [mem_conjugate_iff] at h1
+  rw [SolAltLit.mem_conjugate_iff_conj] at h1
   have h2 := h.toHyp52.conj_mem_P' (inv_mem hv.sq_mem) h1
   rwa [show (v * v)⁻¹ * (v * (s⁻¹ * π * s⁻¹⁻¹) * v⁻¹) * (v * v)⁻¹⁻¹ =
     (s * v)⁻¹ * π * (s * v) by group] at h2
@@ -91,11 +94,11 @@ theorem F32_eq_and_card :
   have F := hst.facts
   have hvF : v ∈ normalizer (h.F32 : Set H) := h.normalizer_S_le_normalizer_F32 hv.mem_N
   have hPvF : conjugate h.P v ≤ h.F32 := fun q hq =>
-    (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (mem_conjugate_iff.mp hq))
+    (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (SolAltLit.mem_conjugate_iff_conj.mp hq))
   have hσ : d.sigma ∉ h.PPv v := fun hσ =>
-    asigma_not_mem_PPv hv I hst (mul_mem (mem_sup_left h.toHyp52.a_mem_P) hσ)
+    asigma_not_mem_PPv hv I hst (mul_mem (Subgroup.mem_sup_left h.toHyp52.a_mem_P) hσ)
   have h1 : h.PPv v < h.PPv v ⊔ zpowers d.sigma :=
-    lt_of_le_of_ne le_sup_left fun he => hσ (he ▸ mem_sup_right (mem_zpowers _))
+    lt_of_le_of_ne le_sup_left fun he => hσ (he ▸ Subgroup.mem_sup_right (mem_zpowers _))
   have h2 : h.PPv v ⊔ zpowers d.sigma ≤ h.F32 :=
     sup_le (sup_le hst.P_le_F hPvF) (zpowers_le.mpr (sigma_mem_F I F))
   obtain ⟨y, hyS, -, -, hyσ, -, -⟩ := hst.y
@@ -111,10 +114,10 @@ theorem F32_eq_and_card :
       _ = d.z * (h.a * d.z) := by rw [mul_inv_cancel_right]
       _ = h.a := by rw [← mul_assoc, d.z_comm_a, mul_assoc, d.z_mul_self, mul_one]
   have h3 : h.F32 < h.F32 ⊔ zpowers y :=
-    lt_of_le_of_ne le_sup_left fun he => hyF (he ▸ mem_sup_right (mem_zpowers _))
-  have c1 := X11.two_mul_card_le_of_lt h1
+    lt_of_le_of_ne le_sup_left fun he => hyF (he ▸ Subgroup.mem_sup_right (mem_zpowers _))
+  have c1 := two_mul_card_le_of_lt h1
   have c2 := Subgroup.card_le_of_le h2
-  have c3 := X11.two_mul_card_le_of_lt h3
+  have c3 := two_mul_card_le_of_lt h3
   have c4 := Subgroup.card_le_of_le (sup_le h.F32_le_S (zpowers_le.mpr hyS))
   rw [card_PPv hv] at c1
   have hS := (card_P_eq_and_card_S hv I hst hJ).2
@@ -125,10 +128,10 @@ theorem mem_F32_cases {f : H} (hf : f ∈ h.F32) :
     ∃ π ∈ h.P, ∃ π' ∈ conjugate h.P v, f = π * π' ∨ f = π * π' * d.sigma := by
   rw [(F32_eq_and_card hv I hst hJ).1, ← SetLike.mem_coe,
     coe_mul_of_right_le_normalizer_left _ _
-      (zpowers_le.mpr (U_le_normalizer_PPv hv (mem_sup_left d.sigma_mem_S)))] at hf
+      (zpowers_le.mpr (U_le_normalizer_PPv hv (Subgroup.mem_sup_left d.sigma_mem_S)))] at hf
   obtain ⟨x, hx, k, hk, rfl⟩ := hf
   obtain ⟨π, hπ, π', hπ', rfl⟩ := (mem_PPv_iff hv).mp hx
-  rcases eq_one_or_of_mem_zpowers_of_mul_self d.sigma_mul_self hk with rfl | rfl
+  rcases mem_zpowers_involution d.sigma_mul_self hk with rfl | rfl
   · exact ⟨π, hπ, π', hπ', Or.inl (mul_one _)⟩
   · exact ⟨π, hπ, π', hπ', Or.inr rfl⟩
 
@@ -169,7 +172,7 @@ theorem mem_range_of_mul_self {f : H} (hf : f ∈ h.F32) (hf2 : w * f * (w * f) 
       _ = 1 := hf2
   have hvF : v ∈ normalizer (h.F32 : Set H) := h.normalizer_S_le_normalizer_F32 hv.mem_N
   have hPvF : conjugate h.P v ≤ h.F32 := fun q hq =>
-    (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (mem_conjugate_iff.mp hq))
+    (mem_normalizer_iff.mp hvF q).mpr (hst.P_le_F (SolAltLit.mem_conjugate_iff_conj.mp hq))
   obtain ⟨π, hπ, π', hπ', rfl | rfl⟩ := mem_F32_cases hv I hst hJ hf
   ·
     left

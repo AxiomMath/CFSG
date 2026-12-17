@@ -10,13 +10,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Blueprint (LieModel)
 
-theorem w183fourodd_oddShape_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : OddShape X) : OddShape Y := by
-  rcases h with ⟨p, k, hp, hp2, h9, hL⟩ | ⟨p, hp, h5, ⟨h4, hL⟩ | ⟨h4, hL⟩⟩
-  · exact Or.inl ⟨p, k, hp, hp2, h9, CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e hL⟩
-  · exact Or.inr ⟨p, hp, h5, Or.inl ⟨h4, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩⟩
-  · exact Or.inr ⟨p, hp, h5, Or.inr ⟨h4, CFSG.Blueprint.LieModel.of_mulEquiv e hL⟩⟩
-
 theorem w183fourodd_oddShape_three_dvd {X : Type} [Group X] (h : OddShape X) :
     3 ∣ Nat.card X := by
   rcases h with ⟨p, k, -, -, -, hL⟩ | ⟨p, -, -, ⟨-, hL⟩ | ⟨-, hL⟩⟩

@@ -9,10 +9,6 @@ namespace CFSG.Quasithin.S152V
 
 open CFSG.Sporadic.Mathieu CFSG.Blueprint
 
-theorem isSimpleGroup_M22 :
-    IsSimpleGroup (NativeSporadic.Carrier .M22) :=
-  (fam_m22_simplicity).2.2
-
 theorem not_isPGroup_M22 :
     ¬ IsPGroup 2 (NativeSporadic.Carrier .M22) := by
   intro h

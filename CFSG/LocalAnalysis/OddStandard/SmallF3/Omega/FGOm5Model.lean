@@ -18,12 +18,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem fg_twoPrimeRes_le {G : Type} [Group G] (H : Subgroup G) :
-    twoPrimeRes H ≤ H := by
-  unfold twoPrimeRes
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1
-
 theorem fg_model_om5_involutions (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) (hsgn : quadSign Q = 1) {t : OGroup Q}
     (htt : t * t = 1) {α : ℤˣ} (htype : invType t = (1, α)) :

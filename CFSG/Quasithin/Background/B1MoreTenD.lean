@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B1MoreTenC
 public import CFSG.Quasithin.Background.B19Setup
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem conj_sq_of_card_three {F : Subgroup Ω} (hF3 : Nat.card ↥F = 3) {x : �
   have hh : x * f * x⁻¹ ∈ Subgroup.zpowers f := hgen ▸ hx f hf
   have e : (x * x) * f * (x * x)⁻¹ = x * (x * f * x⁻¹) * x⁻¹ := by group
   rw [e]
-  rcases B19.eq_of_mem_zpowers_three hf3 hh with h1 | h2 | h3
+  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hf3 hh with h1 | h2 | h3
   · exfalso
     apply hf1
     have : f = x⁻¹ * (x * f * x⁻¹) * x := by group
@@ -72,7 +73,7 @@ theorem le_centralizer_of_innerDirectProduct [Finite V] {K J C₀ F₀ : Subgrou
     refine iSup_le fun o => ?_
     cases o with
     | none =>
-      refine le_normalizer_of_conj fun x hx f hf => ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx f hf => ?_
       have hxc : x * f = f * x := (Subgroup.mem_centralizer_iff.1 (hC₀ hx) f (hFiF₀ i hf)).symm
       have : x * f * x⁻¹ = f := by rw [hxc]; group
       rw [this]
@@ -80,11 +81,11 @@ theorem le_centralizer_of_innerDirectProduct [Finite V] {K J C₀ F₀ : Subgrou
     | some j =>
       by_cases hij : j = i
       · subst hij
-        refine le_normalizer_of_conj fun x hx f hf => ?_
+        refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx f hf => ?_
         obtain ⟨f₀, hf₀, rfl⟩ := hf
         have hconj := (inferInstance : (CFSG.oddCore ↥(Hs j)).Normal).conj_mem f₀ hf₀ ⟨x, hx⟩
         exact ⟨_, hconj, by simp⟩
-      · refine le_normalizer_of_conj fun x hx f hf => ?_
+      · refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx f hf => ?_
         have hcomm : x * f = f * x :=
           hdir1.1 (some j) (some i) (fun h => hij (Option.some.inj h)) x hx f (hFiH i hf)
         have : x * f * x⁻¹ = f := by rw [hcomm]; group

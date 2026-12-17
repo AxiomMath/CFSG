@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Representations.CoherentImageAntirealBlockSelection
 import CFSG.FeitThompson.Representations.PowerOperationsPreserveVirtualChars
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -92,12 +94,8 @@ theorem cfInner_tau_tau (hc : IsSubcoherent S tau R) {f h : L → ℂ}
     (hf : f ∈ intSpanZeroAtOne (S : Set (L → ℂ)))
     (hh : h ∈ intSpanZeroAtOne (S : Set (L → ℂ))) :
     cfInner (tau f) (tau h) = cfInner f h := by
-  simp only [← charInner_eq_cfInner]
+  simp only [← CoherentAntirealBlock.charInner_eq_cfInner]
   exact hc.charInner_tau_tau f hf h hh
-
-theorem cfInner_eq_zero_of_ne (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ}
-    (hχ : χ ∈ S) (hψ : ψ ∈ S) (hne : χ ≠ ψ) : cfInner χ ψ = 0 := by
-  rw [← charInner_eq_cfInner]; exact hc.charInner_eq_zero χ hχ ψ hψ hne
 
 theorem apply_one_ne_zero (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : χ ∈ S) : χ 1 ≠ 0 :=
   (hc.isCharacter χ hχ).apply_one_ne_zero (hc.ne_zero χ hχ)
@@ -105,13 +103,13 @@ theorem apply_one_ne_zero (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : �
 theorem exists_pos_nat_cfInner_self (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : χ ∈ S) :
     ∃ n : ℕ, 0 < n ∧ cfInner χ χ = (n : ℂ) := by
   obtain ⟨V, rfl⟩ := (hc.isCharacter χ hχ).exists_fdRep
-  exact CoherentAntirealBlock.exists_pos_nat_cfInner_self (FDRep.character_mem_span_Irr V)
+  exact CoherentAntirealBlock.exists_pos_nat_cfInner_self (InducedCharacterConstruction.fdRepCharacter_mem_span_Irr V)
     (hc.ne_zero _ hχ)
 
 theorem cfInner_sum_subset_self (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : χ ∈ S)
     {E : Finset (G → ℂ)} (hE : E ⊆ R χ) :
     cfInner (∑ r ∈ E, r) (∑ r ∈ E, r) = (E.card : ℂ) := by
-  rw [← charInner_eq_cfInner]
+  rw [← CoherentAntirealBlock.charInner_eq_cfInner]
   exact charInner_sum_self_of_orthonormal E (fun r hr => hc.charInner_R_self χ hχ r (hE hr))
     (fun r hr s hs h => hc.charInner_R_of_ne χ hχ r (hE hr) s (hE hs) h)
 
@@ -163,7 +161,7 @@ theorem exists_pivot (hc : IsSubcoherent S tau R)
       cfInner (tau (χ₀ - γ)) (∑ r ∈ E₀, r) = (n₀ : ℂ) - cfInner γ χ₀ := by
   classical
   have hsχ₀ : star χ₀ ∈ S := hc.star_mem χ₀ hχ₀
-  have hn₀' : charInner χ₀ χ₀ = (n₀ : ℂ) := by rw [charInner_eq_cfInner]; exact hn₀
+  have hn₀' : charInner χ₀ χ₀ = (n₀ : ℂ) := by rw [CoherentAntirealBlock.charInner_eq_cfInner]; exact hn₀
   have hcase₁ : ∀ E₀ ⊆ R χ₀, E₀.card = n₀ →
       cfInner (tau (χ₀ - χ₀)) (∑ r ∈ E₀, r) = (n₀ : ℂ) - cfInner χ₀ χ₀ := by
     intro E₀ _ _

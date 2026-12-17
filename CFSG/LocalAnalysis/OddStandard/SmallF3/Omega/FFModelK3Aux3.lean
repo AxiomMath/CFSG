@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK3Aux2
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

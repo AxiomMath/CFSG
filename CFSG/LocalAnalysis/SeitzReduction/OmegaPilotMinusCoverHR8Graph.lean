@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEndFieldAut
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaModel
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -35,7 +40,7 @@ theorem exists_root_frob_of_irreducible {F : Type} [Field F] [Finite F] [CharP F
   set k₀ : Subfield F := (σ : F →+* F).eqLocusField (RingHom.id F) with hk₀
   have hmem : ∀ x, x ∈ k₀ ↔ σ x = x := fun x => RingHom.mem_eqLocusField
   have : CharP k₀ 2 := RingHom.charP k₀.subtype Subtype.val_injective 2
-  obtain ⟨f, -, hk⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := k₀)
+  obtain ⟨f, -, hk⟩ := spFlag_card_eq_two_pow (K := k₀)
   have hfix : ∀ x : F, σ x = x ↔ x ∈ Set.range k₀.subtype := fun x => by
     rw [← hmem]
     exact ⟨fun h => ⟨⟨x, h⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
@@ -50,7 +55,7 @@ theorem exists_root_frob_of_irreducible {F : Type} [Field F] [Finite F] [CharP F
   change α ^ 2 + β * α + γ = 0 at hα
   have hβ0 : β ≠ 0 := by
     intro h0
-    apply coeff_ne_zero_of_irreducible hirr₀
+    apply ne_zero_of_irr hirr₀
     exact Subtype.ext h0
   have hσroot : σ α ^ 2 + β * σ α + γ = 0 := by
     rw [← hβ, ← hγ, ← map_pow, ← map_mul, ← map_add, ← map_add, hα, map_zero]
@@ -239,19 +244,6 @@ end Sim
 
 section InnField
 
-theorem omegaMinus_mulAut_mul_conj {X : Type*} [Group X] (α : MulAut X) (x : X) :
-    α * MulAut.conj x = MulAut.conj (α x) * α := by
-  apply MulEquiv.ext
-  intro y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem omegaMinus_mulAut_congr_conj {X Y : Type*} [Group X] [Group Y] (B : X ≃* Y) (x : X) :
-    MulAut.congr B (MulAut.conj x) = MulAut.conj (B x) := by
-  apply MulEquiv.ext
-  intro y
-  change B (x * B.symm y * x⁻¹) = B x * y * (B x)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 variable (F : Type) [Field F] [Finite F] [CharP F 2] (n : ℕ)
 
 @[expose] noncomputable def innFieldSubgroup :
@@ -265,7 +257,7 @@ variable (F : Type) [Field F] [Finite F] [CharP F 2] (n : ℕ)
     calc MulAut.conj x * fieldAutHom F n c * (MulAut.conj x' * fieldAutHom F n c')
         = MulAut.conj x * (fieldAutHom F n c * MulAut.conj x') * fieldAutHom F n c' := by group
       _ = MulAut.conj x * (MulAut.conj (fieldAutHom F n c x') * fieldAutHom F n c) *
-          fieldAutHom F n c' := by rw [omegaMinus_mulAut_mul_conj]
+          fieldAutHom F n c' := by rw [aut_mul_conj]
       _ = _ := by group
   inv_mem' := by
     rintro _ ⟨x, c, rfl⟩
@@ -273,7 +265,7 @@ variable (F : Type) [Field F] [Finite F] [CharP F 2] (n : ℕ)
     calc (MulAut.conj x * fieldAutHom F n c)⁻¹
         = fieldAutHom F n c⁻¹ * MulAut.conj x⁻¹ := by
           rw [_root_.mul_inv_rev, map_inv (fieldAutHom F n), map_inv MulAut.conj]
-      _ = _ := by rw [omegaMinus_mulAut_mul_conj]
+      _ = _ := by rw [aut_mul_conj]
 
 variable {F n}
 
@@ -286,7 +278,7 @@ theorem symmetryAut_mul_fieldAutHom_not_mem {r : ℕ} (hr : 4 ≤ r) (σ : F ≃
       innFieldSubgroup F (r + 1) := by
   intro hmem
   obtain ⟨x, c, h⟩ := mem_innFieldSubgroup.1 hmem
-  obtain ⟨g, hg, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus (r + 1) F (by omega)
   have hE := CFSG.ComponentClassification.CatalogueBOrthogonalPointData.commutator_coordinateQuadPlus
     (K := F) (n := r + 1) (by omega)
@@ -367,7 +359,7 @@ theorem omegaMinusGraphCoordinateInput_holds : OmegaMinusGraphCoordinateInput :=
       index_innFieldSubgroup (by omega)]
   · refine Subgroup.mem_comap.2 (mem_innFieldSubgroup.2 ⟨B x, 1, ?_⟩)
     rw [map_one, mul_one]
-    exact omegaMinus_mulAut_congr_conj B x
+    exact congr_conj_eq B x
   · intro hmem
     have h1 := Subgroup.mem_comap.1 hmem
     change MulAut.congr B _ ∈ innFieldSubgroup F (r + 1) at h1

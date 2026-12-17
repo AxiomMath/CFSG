@@ -15,6 +15,13 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofArith
 import CFSG.RankThree.PartTwo.Sec21.Item223Of
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -109,7 +116,7 @@ theorem eq_one_or_eq_two_of_isChoice1519 {m p n f : ℕ} (hch : IsChoice1519 m p
     by_cases hme : m % 2 = 0
     ·
       have hsign : sign1519 m p = 1 := by
-        have h' : 2 ^ m % 3 = 1 := Proof1514.two_pow_mod_three_of_even (Nat.even_iff.mpr hme)
+        have h' : 2 ^ m % 3 = 1 := two_pow_mod_three_even (Nat.even_iff.mpr hme)
         show (if 2 ^ m % 3 = 1 then (1 : ZMod p) else -1) = 1
         exact ite_eq_left_iff.mpr (fun hn => absurd h' hn)
       rw [hsign] at hmin
@@ -126,7 +133,7 @@ theorem eq_one_or_eq_two_of_isChoice1519 {m p n f : ℕ} (hch : IsChoice1519 m p
     ·
       have hsign : sign1519 m p = -1 := by
         have h' : 2 ^ m % 3 = 2 :=
-          Proof1514.two_pow_mod_three_of_odd (Nat.odd_iff.mpr (by omega))
+          two_pow_mod_three_odd (Nat.odd_iff.mpr (by omega))
         show (if 2 ^ m % 3 = 1 then (1 : ZMod p) else -1) = -1
         exact ite_eq_right_iff.mpr (fun hn => absurd hn (by omega))
       rw [hsign] at hmin
@@ -302,7 +309,7 @@ theorem nonempty_quot_pPrimeCore_equiv_a7 {A Y : Subgroup G} {LB : Subgroup G �
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
     exact ⟨y, rfl⟩
   have hZ : Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y) = ⊥ :=
-    Proof1520.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot
       (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num))
   have hker : f.ker = ⊥ := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq f.normal_ker with ht | hc
@@ -333,7 +340,7 @@ theorem card_quot_le_card_inf {L Y : Subgroup G}
     obtain ⟨k, hk, o, ho, hko⟩ := hy
     refine ⟨⟨k, hk⟩, ?_⟩
     rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Proof1520.mem_pCore_two_iff]
+      Quasithin.H13.KGFFZ.mem_pCore_iff']
     show (k : G)⁻¹ * (y : G) ∈ CFSG.Open.pCoreOf 2 Y
     rw [← hko]
     simpa using ho
@@ -347,17 +354,17 @@ theorem isoLThreePi_of_nine_dvd {X : Type} [Group X] {f : ℕ} (hf1 : 1 ≤ f) (
       rcases Proof1520.two_pow_mod_nine_cases h3f with ⟨hodd, -⟩ | ⟨heven, -⟩
       · exact absurd (Nat.card_congr φ.toEquiv ▸ h9)
           (Proof1520.not_nine_dvd_card_projSL hf1 hodd h3f)
-      · exact Proof1514.two_pow_mod_three_of_even (Nat.even_iff.mpr heven)
+      · exact two_pow_mod_three_even (Nat.even_iff.mpr heven)
     refine ⟨Or.inl ⟨hmod, ⟨φ⟩⟩, ?_⟩
     have heven : f % 2 = 0 := by
       by_contra hodd
-      rw [Proof1514.two_pow_mod_three_of_odd (Nat.odd_iff.mpr (by omega))] at hmod
+      rw [two_pow_mod_three_odd (Nat.odd_iff.mpr (by omega))] at hmod
       omega
     have : 2 ^ 1 < 2 ^ f := Nat.pow_lt_pow_right (by norm_num) (by omega)
     simpa using this
   · have hmod : 2 ^ f % 3 = 2 := by
       rcases Proof1520.two_pow_mod_nine_cases h3f with ⟨hodd, -⟩ | ⟨heven, -⟩
-      · exact Proof1514.two_pow_mod_three_of_odd (Nat.odd_iff.mpr hodd)
+      · exact two_pow_mod_three_odd (Nat.odd_iff.mpr hodd)
       · exact absurd (Nat.card_congr φ.toEquiv ▸ h9)
           (Proof1520.not_nine_dvd_card_projSU hf1 heven h3f)
     exact ⟨Or.inr ⟨hmod, ⟨φ⟩⟩, hq2⟩
@@ -386,7 +393,7 @@ theorem false_of_quot_a7 (h148 : Sec14.Item148R) (hbot : Sec14.Item145BotS14)
     exact Proof1515.eq_of_mem_lA_of_zpowers_eq h.toSec14Std h3L hcc hL'
   obtain ⟨e7⟩ := nonempty_quot_pPrimeCore_equiv_a7 hY₀ h7
   have hY2520 : Nat.card (↥Y₀ ⧸ CFSG.pPrimeCore 3 ↥Y₀) = 2520 := by
-    rw [Nat.card_congr e7.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr e7.toEquiv, card_alt7]
   have hYΔ := Proof1515.eq_deltaZero_of_mem_scriptY4 hbot h hY₀
   rcases Proof1515.cases148_of_mem_scriptY4 (h148 G A c L h) h.isElemAbelian.1 hY₀ hYΔ with
     ⟨c', hc', -, L', hL', hcases⟩ | ⟨c', L', hc', hL', hJ, -⟩ |
@@ -401,7 +408,7 @@ theorem false_of_quot_a7 (h148 : Sec14.Item148R) (hbot : Sec14.Item145BotS14)
     · rcases hL with hφ | ⟨h5, hφ⟩ | ⟨h5, hφ⟩
       · obtain ⟨φ⟩ := hφ
         exact KFacts.KS14.not_isoLThreePi_M22 2 m
-          (Proof1520.isoLThreePi_of_mulEquiv φ.symm hiso)
+          (Sec14.isoLThreePi_of_mulEquiv148 φ.symm hiso)
       · obtain ⟨φ⟩ := hφ
         have h25 : Sec4.IsoLThreePi (↥L' ⧸ aschbacherSolvableCore 3 ↥L') 5 2 :=
           Or.inl ⟨by norm_num, ⟨φ⟩⟩
@@ -417,17 +424,17 @@ theorem false_of_quot_a7 (h148 : Sec14.Item148R) (hbot : Sec14.Item145BotS14)
     · exact Item148Rank.not_isLThreeEpsAt_of_card_2520 hY2520 p' f' hε'
     · obtain ⟨φJ⟩ := hJ
       exact Sec14.Item148PtRes2.not_isoLThreePi_J2 2 m
-        (Proof1520.isoLThreePi_of_mulEquiv φJ.symm hiso)
+        (Sec14.isoLThreePi_of_mulEquiv148 φJ.symm hiso)
   · have hL'L := hpt c' L' hc' hL'
     subst hL'L
     obtain ⟨φJ⟩ := hJ
     exact Sec14.Item148PtRes2.not_isoLThreePi_J2 2 m
-      (Proof1520.isoLThreePi_of_mulEquiv φJ.symm hiso)
+      (Sec14.isoLThreePi_of_mulEquiv148 φJ.symm hiso)
   · have hL'L := hpt c' L' hc' hL'
     subst hL'L
     obtain ⟨φ7⟩ := hL7
     have hL2520 : Nat.card (↥L' ⧸ aschbacherSolvableCore 3 ↥L') = 2520 := by
-      rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven]
+      rw [Nat.card_congr φ7.toEquiv, card_alt7]
     exact Item148Rank.not_isoLThreePi_of_card_2520 hL2520 2 m hiso
   · exact Item148Rank.not_isoLThreePi_of_card_2520 hY2520 2 (3 * n) hε
 
@@ -443,9 +450,9 @@ theorem inf_le_of_hessSub {A L Y₀ : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
     (hYeq : Y₀ = (L ⊓ Y₀) ⊔ CFSG.Open.pCoreOf 2 Y₀) {r f : ℕ} [Fact r.Prime]
     (hYiso : IsLThreeEpsAt (↥Y₀ ⧸ CFSG.pCore 2 ↥Y₀) r f) : A ⊓ L ≤ A ⊓ Y₀ := by
   set E : Subgroup ↥L := A.subgroupOf L with hE
-  have hEab : CFSG.Assembly.IsElemAbelian 3 E := Proof1520.isElemAbelian_subgroupOf L hA
+  have hEab : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf L hA
   have hE9 : Nat.card ↥E = 9 := by
-    rw [hE, ← Subgroup.inf_subgroupOf_right, Proof1520.card_subgroupOf_inf, h9AL]
+    rw [hE, ← Subgroup.inf_subgroupOf_right, card_subgroupOf_inf, h9AL]
   set K : Subgroup ↥L := Y₀.subgroupOf L with hK
   have hEK : E ≤ Subgroup.normalizer (K : Set ↥L) := by
     intro x hx
@@ -473,7 +480,7 @@ theorem inf_le_of_hessSub {A L Y₀ : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
     obtain ⟨k, hk, o, ho, hko⟩ := hy
     refine ⟨⟨⟨k, hk.1⟩, Subgroup.mem_subgroupOf.mpr hk.2⟩, ?_⟩
     rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Proof1520.mem_pCore_two_iff]
+      Quasithin.H13.KGFFZ.mem_pCore_iff']
     show (k : G)⁻¹ * (y : G) ∈ CFSG.Open.pCoreOf 2 Y₀
     rw [← hko]
     simpa using ho
@@ -481,7 +488,7 @@ theorem inf_le_of_hessSub {A L Y₀ : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
     rw [hψ, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup.comap_of_injective _ hι
   have hKN : IsLThreeEpsAt (↥K ⧸ ψ.ker) r f :=
-    IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm hYiso
+    Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm hYiso
   have hEleK := ks1522HessSub ↥L m hm1 hisoL h9 E hEab hE9 K hEK ψ.ker hN2 r f hKN
   exact fun x hx => ⟨hx.1, Subgroup.mem_subgroupOf.mp
     (hEleK (Subgroup.mem_subgroupOf.mpr hx.1 : (⟨x, hx.2⟩ : ↥L) ∈ E))⟩
@@ -509,7 +516,7 @@ theorem step1519Y0E9_of
     · exfalso
       rcases hisoL with ⟨-, ⟨φ⟩⟩ | ⟨h2, -⟩
       · have hc := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 2 0)
-        rw [Sec21.natCard_galoisField_two_zero, ← Nat.card_congr φ.toEquiv] at hc
+        rw [card_galoisField_two_zero, ← Nat.card_congr φ.toEquiv] at hc
         norm_num at hc
         have h9 : 9 ∣ Nat.card L := h9AL ▸ Subgroup.card_dvd_of_le inf_le_right
         omega
@@ -531,16 +538,16 @@ theorem step1519Y0E9_of
     have hLbL := hptL b Lb hb hLb
     subst hLbL
     exact ⟨fun φ => Sec14.Item148PtRes2.not_isoLThreePi_J2 2 m
-      (Proof1520.isoLThreePi_of_mulEquiv φ.symm hiso)⟩
+      (Sec14.isoLThreePi_of_mulEquiv148 φ.symm hiso)⟩
   obtain ⟨c', L', hc', hL', hmeet⟩ := hpt G A c L h hnoJ Y₀ hY₀
   have hL'L := hptL c' L' hc' hL'
   rw [hL'L] at hmeet
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
   have hAH : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
       (Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute ha hD.mem_A))
   have hY₀A : A ≤ Subgroup.normalizer (Y₀ : Set G) := hY₀.1.1.2
-  obtain ⟨P, hP, hAP⟩ := Sec12.Gap125NonCentralBar.exists_isSylowOf_le (le_inf hAH hY₀A) hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge (le_inf hAH hY₀A) hA3
   obtain ⟨-, -, hY₀eq, hcases, -⟩ := h1511 G A c L h 2 m hm1 hiso Y₀ hY₀ hmeet P hAP hP
   rcases hcases with ⟨n, f, hf1, hmnf, hY₀iso⟩ | h7
   swap

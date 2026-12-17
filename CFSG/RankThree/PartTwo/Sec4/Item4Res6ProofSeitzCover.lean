@@ -11,6 +11,7 @@ import CFSG.LieType.Classical.SteinbergBLSymplectic
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,18 +31,11 @@ theorem odd_card_of_isPGroup_three {G : Type*} [Group G] [Finite G] {H : Subgrou
   rw [hk]
   exact Odd.pow (by decide)
 
-theorem ker_centralQuotient {X S : Type} [Group X] [Group S]
-    (θ : X ⧸ Subgroup.center X ≃* S) :
-    (θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X))).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
 theorem center_eq_bot_of_cover {X S : Type} [Group X] [Finite X] [Group S]
     (hZ3 : IsPGroup 3 (Subgroup.center X)) (θ : X ⧸ Subgroup.center X ≃* S)
     (hcov : ∀ π : X →* S, Function.Surjective π → π.ker ≤ Subgroup.center X →
       Odd (Nat.card π.ker) → π.ker = ⊥) : Subgroup.center X = ⊥ := by
-  have hker := ker_centralQuotient θ
+  have hker := SectionRank.center_eq_ker_of_mulEquiv θ
   have h := hcov _ (θ.surjective.comp (QuotientGroup.mk'_surjective _)) hker.le
     (by rw [hker]; exact odd_card_of_isPGroup_three hZ3)
   rwa [hker] at h
@@ -75,7 +69,7 @@ theorem center_eq_bot_of_cyclic_sylow {X S : Type} [Group X] [Finite X] [Group S
   have : Group.IsPerfect X := hq.1
   set π : X →* S := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X)) with hπ
   have hπs : Function.Surjective π := θ.surjective.comp (QuotientGroup.mk'_surjective _)
-  have hker : π.ker = Subgroup.center X := ker_centralQuotient θ
+  have hker : π.ker = Subgroup.center X := SectionRank.center_eq_ker_of_mulEquiv θ
   have hkp : IsPGroup 3 π.ker := by rw [hker]; exact hZ3
   have htp : IsPGroup 3 (⊤ : Subgroup π.ker) := hkp.of_equiv (Subgroup.topEquiv).symm
   obtain ⟨C, hC⟩ := htp.exists_le_sylow
@@ -158,7 +152,7 @@ theorem center_eq_bot_of_projSU_four
       (ψ.symm.surjective.comp hπ) (hker ▸ hcen)
     exact ⟨s.comp ψ.symm.toMonoidHom, fun g => ψ.symm.injective (hs (ψ.symm g))⟩
   · obtain ⟨c, hc⟩ := Subgroup.mem_subgroupOf.mp hd
-    have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU d.2
+    have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated d.2
     rw [← hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
     have hc4 : c ^ 4 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
@@ -178,21 +172,12 @@ theorem center_eq_bot_of_G2
     (QuotientGroup.quotientMulEquivOfEq hZK).trans QuotientGroup.quotientBot
   set ψ : X →* adjointGroup .G2 K :=
     (e.trans eC).toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center X)) with hψ
-  have hψker : ψ.ker = Subgroup.center X := ker_centralQuotient (e.trans eC)
+  have hψker : ψ.ker = Subgroup.center X := SectionRank.center_eq_ker_of_mulEquiv (e.trans eC)
   have hψs : Function.Surjective ψ := (e.trans eC).surjective.comp (QuotientGroup.mk'_surjective _)
   obtain ⟨σ, hσ⟩ := CFSG.LieType.Steinberg.CentralExt.AdjointClosed.g2_exists_section_of_central
     (K := K) (by rw [hK]; exact h5) hψs hψker.le
   have h := CFSG.SectionRank.ker_eq_bot_of_section_of_perfect ψ hψker.le σ hσ
   rwa [hψker] at h
-
-theorem center_eq_bot_of_trialityD4
-    {X : Type} [Group X] [Finite X]
-    (hq : IsQuasisimple X) (hZ3 : IsPGroup 3 (Subgroup.center X)) {f : ℕ}
-    (hmod : ChevalleyExceptionalModel (X ⧸ Subgroup.center X) .trialityD4 2 f) :
-    Subgroup.center X = ⊥ := by
-  have : Group.IsPerfect X := hq.1
-  exact center_eq_bot_of_cover hZ3 (MulEquiv.refl _) fun π hπ hC hodd =>
-    CFSG.SectionRank.triality_even_perfect_odd_cover_trivial hmod π hπ hC hodd
 
 theorem center_eq_bot_of_reeF4
     {X : Type} [Group X] [Finite X]

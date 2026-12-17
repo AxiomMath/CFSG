@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem tiPair_comm {p : ℕ} {A : Subgroup G} (hA : CFSG.Open.IsElemAbelian p A) {a b : G}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  congrArg Subtype.val (isMulCommutative_iff.mp hA.1 ⟨a, ha⟩ ⟨b, hb⟩)
-
-omit [Finite G] in
-theorem tiPair_mul_self {A : Subgroup G} (hA : CFSG.Open.IsElemAbelian 2 A) {a : G}
-    (ha : a ∈ A) : a * a = 1 := by
-  simpa [pow_two] using hA.2 a ha
 
 omit [Finite G] in
 theorem tiPair_mem_normalizer_of_commute {H A : Subgroup G}
@@ -34,51 +26,6 @@ theorem tiPair_mem_normalizer_of_commute {H A : Subgroup G}
     have hmem : x ∈ A ⊓ A.map (MulAut.conj h).toMonoidHom := ⟨hxA, hxmap⟩
     rw [hbot] at hmem
     exact hx1 (Subgroup.mem_bot.mp hmem)
-
-theorem tiPair_exists_ne_one_mem_center {T X : Subgroup G} (hT : IsPGroup 2 ↥T)
-    (hXT : X ≤ T) (hXn : ∀ t ∈ T, ∀ x ∈ X, t * x * t⁻¹ ∈ X) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ ∀ t ∈ T, t * x = x * t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  let X' : Subgroup ↥T := X.subgroupOf T
-  have hX'n : X'.Normal := ⟨fun x hx t => by
-    show ((t * x * t⁻¹ : ↥T) : G) ∈ X
-    have : ((t * x * t⁻¹ : ↥T) : G) = (t : G) * (x : G) * (t : G)⁻¹ := rfl
-    rw [this]
-    exact hXn t t.2 x hx⟩
-  have hX'ne : X' ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hXT hx⟩ : ↥T) ∈ X' := hx
-    rw [h, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hX'ne
-  obtain ⟨z, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hne
-  have hzX : ((z : ↥T) : G) ∈ X := (Subgroup.mem_inf.1 z.2).1
-  have hzc := Subgroup.mem_center_iff.1 (Subgroup.mem_inf.1 z.2).2
-  refine ⟨((z : ↥T) : G), hzX, fun h => hz1 (Subtype.ext (Subtype.ext h)), fun t ht => ?_⟩
-  exact congrArg Subtype.val (hzc ⟨t, ht⟩)
-
-omit [Finite G] in
-theorem tiPair_mem_sup_of_commute {U V : Subgroup G} (h : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
-    {x : G} (hx : x ∈ U ⊔ V) : ∃ u ∈ U, ∃ v ∈ V, u * v = x := by
-  rw [sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, V.one_mem, by simp⟩
-    · exact ⟨1, U.one_mem, y, hy, by simp⟩
-  · exact ⟨1, U.one_mem, 1, V.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨u₁, hu₁, v₁, hv₁, rfl⟩ ⟨u₂, hu₂, v₂, hv₂, rfl⟩
-    refine ⟨u₁ * u₂, U.mul_mem hu₁ hu₂, v₁ * v₂, V.mul_mem hv₁ hv₂, ?_⟩
-    calc u₁ * u₂ * (v₁ * v₂) = u₁ * (u₂ * v₁) * v₂ := by group
-      _ = u₁ * (v₁ * u₂) * v₂ := by rw [h u₂ hu₂ v₁ hv₁]
-      _ = u₁ * v₁ * (u₂ * v₂) := by group
-  · rintro _ _ ⟨u, hu, v, hv, rfl⟩
-    refine ⟨u⁻¹, U.inv_mem hu, v⁻¹, V.inv_mem hv, ?_⟩
-    calc u⁻¹ * v⁻¹ = (v * u)⁻¹ := by group
-      _ = (u * v)⁻¹ := by rw [h u hu v hv]
 
 omit [Finite G] in
 theorem tiPair_commutator_mem {K P Q : Subgroup G} (hPK : P ≤ K)
@@ -97,8 +44,8 @@ theorem tiPair_commutator_mem {K P Q : Subgroup G} (hPK : P ≤ K)
     rw [h1]
     exact one_mem _
   · refine tiQ _ (hPK hwP) v hvQ hv1 ?_
-    have hvv : v * v = 1 := tiPair_mul_self hQ hvQ
-    have haa : a * a = 1 := tiPair_mul_self hP haP
+    have hvv : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hQ hvQ
+    have haa : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hP haP
     have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
     have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
     have hc : a * (v⁻¹ * a * v) = (v⁻¹ * a * v) * a := tiPair_comm hP haP ha'
@@ -129,14 +76,14 @@ theorem tiPair_le_normalizer_sup {K P Q : Subgroup G} (hPK : P ≤ K)
       have h2 : (MulAut.conj a).toMonoidHom u = u := by
         simpa [MulAut.conj_apply] using h1
       rw [h2]
-      exact mem_sup_left hu
+      exact Subgroup.mem_sup_left hu
     · rw [mem_comap]
       have hw := tiPair_commutator_mem hPK hP hQ tiQ hv.1 hv.2 haP
       have h1 : (MulAut.conj a).toMonoidHom v = v * (v⁻¹ * a * v * a⁻¹) := by
         simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply]
         group
       rw [h1]
-      exact mul_mem (mem_sup_right hv) (mem_sup_left hw)
+      exact mul_mem (Subgroup.mem_sup_right hv) (Subgroup.mem_sup_left hw)
   have := hle hk
   rw [mem_comap] at this
   simpa [MulAut.conj_apply] using this
@@ -157,11 +104,11 @@ theorem normalizer_of_TI_pair {H A B : Subgroup G} (hH : IsPGroup 2 H) (hAH : A 
     fun h hh x hx hx1 hc => tiPair_mem_normalizer_of_commute hTIB (hKH hh) hx hx1 hc
   by_cases hBA : B ≤ normalizer (A : Set G)
   · exact sup_le le_normalizer hBA
-  obtain ⟨b, hbB, hbA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨b, hbB, hbA⟩ := not_le_iff_exists_mem_notMem.mp hBA
   have hAB : ∀ x ∈ A, x ∈ B → x = 1 := by
     intro x hxA hxB
     by_contra hx1
-    exact hbA (tiA b (mem_sup_right hbB) x hxA hx1 (tiPair_comm hB hbB hxB))
+    exact hbA (tiA b (Subgroup.mem_sup_right hbB) x hxA hx1 (tiPair_comm hB hbB hxB))
   set U : Subgroup G := A ⊓ normalizer (B : Set G) with hU
   set V : Subgroup G := B ⊓ normalizer (A : Set G) with hV
   have hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u := by
@@ -190,12 +137,12 @@ theorem normalizer_of_TI_pair {H A B : Subgroup G} (hH : IsPGroup 2 H) (hAH : A 
     exact tiPair_le_normalizer_sup (K := A ⊔ B) le_sup_right hB hA tiA
   have hKX : ∀ t ∈ A ⊔ B, ∀ x ∈ U ⊔ V, t * x * t⁻¹ ∈ U ⊔ V :=
     le_normalizer_iff.mp (sup_le hAX hBX)
-  obtain ⟨z, hzX, hz1, hzc⟩ := tiPair_exists_ne_one_mem_center hK2 hXK hKX hXne
+  obtain ⟨z, hzX, hz1, hzc⟩ := exists_mem_center_of_normal hK2 hXK hKX hXne
   by_cases hCV : ∃ v ∈ V, v ≠ 1 ∧ ∀ a ∈ A, a * v = v * a
   · exfalso
     obtain ⟨v, hvV, hv1, hvc⟩ := hCV
     have hAN : A ≤ normalizer (B : Set G) := fun a ha =>
-      tiB a (mem_sup_left ha) v hvV.1 hv1 (hvc a ha)
+      tiB a (Subgroup.mem_sup_left ha) v hvV.1 hv1 (hvc a ha)
     have hUA : U = A := inf_eq_left.mpr hAN
     have hVB : V < B := by
       refine lt_of_le_of_ne inf_le_left fun h => hbA ?_
@@ -214,17 +161,17 @@ theorem normalizer_of_TI_pair {H A B : Subgroup G} (hH : IsPGroup 2 H) (hAH : A 
       have hcA : (u : G) * (u' : G)⁻¹ ∈ A := A.mul_mem u.2.1 (A.inv_mem u'.2.1)
       by_cases hc1 : (u : G) * (u' : G)⁻¹ = 1
       · exact Subtype.ext (mul_inv_eq_one.mp hc1)
-      · exact absurd (tiA b (mem_sup_right hbB) _ hcA hc1 hcomm) hbA
+      · exact absurd (tiA b (Subgroup.mem_sup_right hbB) _ hcA hc1 hcomm) hbA
     have h1 : Nat.card U ≤ Nat.card V := Nat.card_le_card_of_injective f hf
     have h2 : Nat.card V < Nat.card B := Subgroup.card_lt_of_lt hVB
     have h3 : Nat.card U = Nat.card A := by rw [hUA]
     omega
-  · obtain ⟨u, hu, v, hv, rfl⟩ := tiPair_mem_sup_of_commute hUV hzX
+  · obtain ⟨u, hu, v, hv, rfl⟩ := exists_mul_of_mem_sup' hUV hzX
     have hv1 : v = 1 := by
       by_contra hv1
       apply hCV
       refine ⟨v, hv, hv1, fun a ha => ?_⟩
-      have hzc' : a * (u * v) = (u * v) * a := hzc a (mem_sup_left ha)
+      have hzc' : a * (u * v) = (u * v) * a := hzc a (Subgroup.mem_sup_left ha)
       have hua : (u : G) * a = a * u := tiPair_comm hA hu.1 ha
       calc a * v = u⁻¹ * (u * a) * v := by group
         _ = u⁻¹ * (a * u) * v := by rw [hua]

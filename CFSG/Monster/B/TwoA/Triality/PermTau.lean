@@ -13,8 +13,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Lifts CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.ScalarKernel
   CFSG.Monster.B.Short CFSG.Monster.B Matrix
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem gLift_apply (p : AutPerm) (x : SpaceB) : gLift p x = theta (gPair p) x := by
   rw [gLift_eq]
   rfl
@@ -142,9 +140,6 @@ theorem gLift_pair (p : AutPerm) (P : LtPair) (k : Fin 3) :
   · rw [gLift_apply, tbasis_pair_two P, theta_gPair_X_add p, Xlift_conj_rMinus p,
       Xlift_conj_rPlus p, tbasis_pair_two (pairMap p P), rMinus_pairMap p P, rPlus_pairMap p P]
 
-theorem tensor_smul_left' (x : ℚ) (u : SpinIdx → ℚ) (v : Fin 24 → ℚ) :
-    tensor (x • u) v = x • tensor u v := smul_vecMulVec x u v
-
 theorem coe_π₀_permC_apply (p : AutPerm) (c : C₀) (i : Fin 24) :
     ((π₀ (permC p c) : C) : Fin 24 → ZMod 2) ((p : Equiv.Perm (Fin 24)) i) =
       ((c : C) : Fin 24 → ZMod 2) i + μ₀ (permC p c) := by
@@ -174,14 +169,14 @@ theorem gLift_odd (p : AutPerm) (c : C₀) (i : Fin 24) (k : Fin 3) :
       tbasis (.inr (.inr (.inl (π₀ (permC p c), (p : Equiv.Perm (Fin 24)) i, k)))) := by
   obtain rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 := by fin_cases k <;> simp
   · rw [gLift_apply, tbasis_odd_zero c i, theta_gPair_X p, Xlift_conj_rOdd p c i,
-      mk_zero_X_smul', tbasis_odd_zero (π₀ (permC p c)) ((p : Equiv.Perm (Fin 24)) i)]
+      SignCompat.mk_zero_X_smul, tbasis_odd_zero (π₀ (permC p c)) ((p : Equiv.Perm (Fin 24)) i)]
   · rw [gLift_apply, tbasis_odd_one c i, theta_gPair_W p, E_vecMul_gSpin p 1 c,
-      single_vecMul_Pmat, tensor_smul_left', smul_smul,
+      single_vecMul_Pmat, Rep4371.tensor_smul_left, smul_smul,
       tbasis_odd_one (π₀ (permC p c)) ((p : Equiv.Perm (Fin 24)) i),
       Generated.OddCocode.mk_zero_zero_smul, Generated.OddCocode.mk_zero_zero_smul, smul_smul,
       sgn_odd_one p c i]
   · rw [gLift_apply, tbasis_odd_two c i, theta_gPair_W p, E_vecMul_gSpin p 0 c,
-      single_vecMul_Pmat, tensor_smul_left', smul_smul,
+      single_vecMul_Pmat, Rep4371.tensor_smul_left, smul_smul,
       tbasis_odd_two (π₀ (permC p c)) ((p : Equiv.Perm (Fin 24)) i),
       Generated.OddCocode.mk_zero_zero_smul, Generated.OddCocode.mk_zero_zero_smul, smul_smul,
       sgn_odd_two p c]
@@ -225,14 +220,10 @@ theorem gLift_oct (p : AutPerm) (d : OctadWord) (v : Octad.EvenQuot (octSupp d))
       sgn (gammaP p d) • tbasis (.inr (.inr (.inr ⟨octMap p d, octQMap p d v⟩))) := by
   rw [gLift_apply, tbasis_oct, theta_gPair_X]
   change ((0 : symMat), Xlift (conjQ (gPair p) (rOct (d : C) (octRep d v))), (0 : SpaceW)) = _
-  rw [Xlift_conj_rOct, mk_zero_X_smul', tbasis_octQMap]
+  rw [Xlift_conj_rOct, SignCompat.mk_zero_X_smul, tbasis_octQMap]
 
 theorem mapSet_inter (p : AutPerm) (δ ε : Finset (Fin 24)) :
     mapSet p δ ∩ mapSet p ε = mapSet p (δ ∩ ε) := (Finset.map_inter _ _).symm
-
-theorem four_dvd_octSupp (d : OctadWord) : 4 ∣ (octSupp d).card := by
-  rw [card_octSupp]
-  norm_num
 
 theorem octHD_octQMap (p : AutPerm) (d : OctadWord) (v w : Octad.EvenQuot (octSupp d)) :
     octHD (octMap p d) (octQMap p d v) (octQMap p d w) = octHD d v w := by

@@ -4,6 +4,9 @@ module
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefKBase
 
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Misc.RuBigZ.Glue
 
 public section
 
@@ -30,7 +33,7 @@ theorem card_ruC_normalizer64_le :
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf] at hij
     have hn := hij.2
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hn
-    apply conj64_distinct i.2 j.2 hne'
+    apply CertificateChecks.KernelMisc.RuBigZ.conj64_distinctK i.2 j.2 hne'
     set ci := wG (conj64W.getD i [])
     set cj := wG (conj64W.getD j [])
     have e : u64.map (MulAut.conj (ci⁻¹ * cj)).toMonoidHom = u64 :=
@@ -49,7 +52,7 @@ theorem card_ruC_normalizer64_le :
     have := Nat.card_le_card_of_injective f hf
     simpa using this
   have hmul := H'.card_mul_index
-  rw [card_subgroupOf_of_le hHC, card_ruC] at hmul
+  rw [natCard_subgroupOf hHC, card_ruC] at hmul
   have hpos : 0 < Nat.card H := Nat.card_pos
   by_contra hlt
   push Not at hlt
@@ -91,7 +94,7 @@ theorem isSpecial2Group_ruK :
     rw [← QuotientGroup.eq_one_iff] at h1
     simpa using h1
   have hQcomm : ∀ x y : ↥ruK ⧸ Z, x * y = y * x := fun x y =>
-    comm_of_gens' _ hc x (htop ▸ Subgroup.mem_top x) y (htop ▸ Subgroup.mem_top y)
+    closure_comm_of_comm _ hc x (htop ▸ Subgroup.mem_top x) y (htop ▸ Subgroup.mem_top y)
   have hQsq : ∀ x : ↥ruK ⧸ Z, x * x = 1 := fun x =>
     sq_of_gens' _ hc hsq x (htop ▸ Subgroup.mem_top x)
   have hle : commutator ↥ruK ≤ Z := by
@@ -142,14 +145,6 @@ theorem ruN_le_closure : ruN ≤ Subgroup.closure {xE, nE * xE * nE⁻¹} := by
     exact hmem _
   · rw [refFacts.ruNs_words.2]
     exact hmem _
-
-theorem cQ_memJ :
-    cQ ∈ ruJ :=
-  refFacts.cQ_memJ
-
-theorem commut_not_mem :
-    x32 * cQ * x32⁻¹ * cQ⁻¹ ∉ Subgroup.centralizer (u32 : Set (Equiv.Perm (Fin 4060))) :=
-  refFacts.commut_not_mem
 
 theorem exists_conj_r30 {v : Equiv.Perm (Fin 4060)} (hv : v ∈ u32) (h1 : v ≠ 1)
     (hz : v ≠ ruZ) : ∃ c ∈ ruC, c * r30 * c⁻¹ = v :=

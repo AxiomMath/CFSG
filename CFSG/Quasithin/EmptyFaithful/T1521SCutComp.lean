@@ -14,6 +14,8 @@ public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Sporadic.Mathieu.M23
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Ru
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_10
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -23,17 +25,6 @@ open CFSG.Quasithin CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 section Orders
 
-theorem card_eq_of_isSporadic {X : Type} [Group X] {s : TauCeti.SporadicName} {n : ℕ}
-    (hn : Nat.card (NativeSporadic.Carrier s) = n) (h : IsSporadic s X) : Nat.card X = n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, hn]
-
-theorem card_nativeM23
-    : Nat.card (NativeSporadic.Carrier .M23) = 10200960 := by
-  show Nat.card ↥NativeSporadic.M23 = 10200960
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
-
 theorem card_mem_sporadicOrders
     {X : Type} [Group X]
     (h : IsSporadic .M11 X ∨ IsSporadic .M12 X ∨ IsSporadic .M22 X ∨ IsSporadic .M23 X ∨
@@ -41,23 +32,23 @@ theorem card_mem_sporadicOrders
       IsSporadic .Ru X) :
     Nat.card X ∈ sporadicOrders := by
   rcases h with h | h | h | h | h | h | h | h | h
-  · rw [card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 h]
+  · rw [card_eq_of_isSporadic1522 (s := .M11) CFSG.Sporadic.Mathieu.card_M11 h]
     decide
-  · rw [card_eq_of_isSporadic (s := .M12) CFSG.Sporadic.Mathieu.card_M12 h]
+  · rw [card_eq_of_isSporadic1522 (s := .M12) CFSG.Sporadic.Mathieu.card_M12 h]
     decide
-  · rw [card_eq_of_isSporadic (s := .M22) CFSG.Sporadic.Mathieu.card_M22 h]
+  · rw [card_eq_of_isSporadic1522 (s := .M22) CFSG.Sporadic.Mathieu.card_M22 h]
     decide
-  · rw [card_eq_of_isSporadic (s := .M23) card_nativeM23 h]
+  · rw [card_eq_of_isSporadic1522 (s := .M23) Vol2.Ch11.SecB.card_carrier_m23 h]
     decide
-  · rw [card_eq_of_isSporadic (s := .M24) CFSG.Sporadic.Mathieu.card_M24 h]
+  · rw [card_eq_of_isSporadic1522 (s := .M24) CFSG.Sporadic.Mathieu.card_M24 h]
     decide
-  · rw [card_eq_of_isSporadic (s := .J2) CFSG.Sporadic.J2.card_J2 h]
+  · rw [card_eq_of_isSporadic1522 (s := .J2) CFSG.Sporadic.J2.card_J2 h]
     decide
-  · rw [card_eq_of_isSporadic (s := .HS) CFSG.Sporadic.HS.card_HS h]
+  · rw [card_eq_of_isSporadic1522 (s := .HS) CFSG.Sporadic.HS.card_HS h]
     decide
-  · rw [card_eq_of_isSporadic (s := .He) CFSG.Sporadic.He.card_He h]
+  · rw [card_eq_of_isSporadic1522 (s := .He) CFSG.Sporadic.He.card_He h]
     decide
-  · rw [card_eq_of_isSporadic (s := .Ru) CFSG.Sporadic.Ru.card_Ru h]
+  · rw [card_eq_of_isSporadic1522 (s := .Ru) CFSG.Sporadic.Ru.card_Ru h]
     decide
 
 theorem card_isTits
@@ -65,12 +56,6 @@ theorem card_isTits
   obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv X 2 1 h
   rw [Nat.card_congr e.toEquiv]
   exact CFSG.Sporadic.Schreier.Tits.card_titsD
-
-theorem card_isThreeD4
-    {X : Type} [Group X] (h : Is3D4 2 1 X) : Nat.card X = 211341312 := by
-  have h1 := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two h
-  norm_num [CFSG.Open.ordTrialityD4] at h1
-  exact h1
 
 end Orders
 
@@ -117,7 +102,7 @@ theorem typeCutComp1521
   have hcard : Nat.card ↥L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) * 2 ^ k := by
     rw [(CFSG.pCore 2 ↥L).card_eq_card_quotient_mul_card_subgroup, hk]
   rcases hbad with (hU | hT | hD) | hS | (hL4 | hL5)
-  · have h1 := card_isPSU_three_three_one hU
+  · have h1 := Vol2.Ch11.SecA.card_of_isPSU_three hU
     have h2 := (cut_core hfam (Or.inl h1) hcard.symm).1
     omega
   · have h1 := card_isTits hT

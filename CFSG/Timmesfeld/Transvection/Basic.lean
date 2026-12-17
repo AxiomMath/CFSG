@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.Defs
 public import CFSG.Timmesfeld.ARS.BasicLines
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,27 +14,9 @@ variable {G : Type*} [Group G] {Δ : Set (Subgroup G)}
 
 namespace Aux
 
-theorem conjSub_conjSub_inv (X : Subgroup G) (g : G) : conjSub (conjSub X g) g⁻¹ = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-theorem commuting_conjSub_iff {X Y : Subgroup G} (g : G) :
-    Commuting (conjSub X g) (conjSub Y g) ↔ Commuting X Y := by
-  refine ⟨fun h => ?_, fun h => h.conjSub g⟩
-  have := h.conjSub g⁻¹
-  rwa [conjSub_conjSub_inv, conjSub_conjSub_inv] at this
-
-theorem conjSub_eq_of_commute {H : Subgroup G} {g : G} (hg : ∀ h ∈ H, Commute g h) :
-    conjSub H g = H :=
-  conjSub_of_forall_commute hg
-
 theorem conjSub_eq_of_conjSub_eq_of_mul_self {X Y : Subgroup G} {w : G} (hw : w * w = 1)
     (h : conjSub X w = Y) : conjSub Y w = X := by
   rw [← h, ← conjSub_mul, hw, conjSub_one]
-
-theorem coxeter_w_sq {c e : G} (hcc : c * c = 1) (hee : e * e = 1) :
-    c * e * c * (c * e * c) = 1 := by
-  calc c * e * c * (c * e * c) = c * e * (c * c) * e * c := by group
-    _ = 1 := by rw [hcc, mul_one, mul_assoc c, hee, mul_one, hcc]
 
 theorem coxeter_sq {a c e : G} (haa : a * a = 1) (hcc : c * c = 1) (hee : e * e = 1) :
     c * e * c * a * (c * e * c) * (c * e * c * a * (c * e * c)) = 1 := by
@@ -138,7 +121,7 @@ theorem partner_ne_one : partner E A e ≠ 1 := by
   have h := conjSub_partner hEA he he1
   rw [h1, conjSub_one] at h
   have : A = E := by
-    rw [← conjSub_conjSub_inv A e, ← h, conjSub_of_mem (E.inv_mem he)]
+    rw [← RankThree.PartOne.SEITZ3.conjSub_conjSub_inv' A e, ← h, conjSub_of_mem (E.inv_mem he)]
   exact hEA.ne this.symm
 
 end Partner
@@ -282,7 +265,7 @@ omit [Finite G] in
 theorem commuting_conjSub_wElt (hB : B ∈ Δ) (hE : E ∈ Δ) (hcAB : Commuting A B)
     (hEB : Opposite E B) (he : e ∈ E) (he1 : e ≠ 1) :
     Commuting (conjSub A (partner E B e * e * partner E B e)) E := by
-  have hww := Aux.coxeter_w_sq (hΔ.root.mul_self B hB _ (partner_mem hEB he he1))
+  have hww := coxeter_w_sq (hΔ.root.mul_self B hB _ (partner_mem hEB he he1))
     (hΔ.root.mul_self E hE e he)
   have h := hcAB.conjSub (partner E B e * e * partner E B e)
   rwa [Aux.conjSub_eq_of_conjSub_eq_of_mul_self hww (conjSub_wElt hΔ hE hEB he he1)] at h
@@ -292,7 +275,7 @@ theorem commute_uElt (hB : B ∈ Δ) (hE : E ∈ Δ) (hcAB : Commuting A B)
     (hEA : Opposite E A) (hEB : Opposite E B) (he : e ∈ E) (he1 : e ≠ 1) {y : G} (hy : y ∈ E) :
     Commute (partner E B e * e * partner E B e * partner E A e *
       (partner E B e * e * partner E B e)) y := by
-  have hww := Aux.coxeter_w_sq (hΔ.root.mul_self B hB _ (partner_mem hEB he he1))
+  have hww := coxeter_w_sq (hΔ.root.mul_self B hB _ (partner_mem hEB he he1))
     (hΔ.root.mul_self E hE e he)
   have huD : partner E B e * e * partner E B e * partner E A e *
       (partner E B e * e * partner E B e) ∈

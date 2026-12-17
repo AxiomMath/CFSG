@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S32Heq
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaQ
 public import CFSG.RankThree.PartTwo.Sec21.FF84LemmaHHolds
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG.GH74.GLS.Balance (IsSylowIn)
 
 section Helpers
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem closure_pair_eq_sup (x y : G) :
-    Subgroup.closure ({x, y} : Set G) = Subgroup.zpowers x ⊔ Subgroup.zpowers y := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    rintro z (rfl | rfl)
-    · exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
-    · exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
-  · exact sup_le (Subgroup.zpowers_le.2 (Subgroup.subset_closure (by simp)))
-      (Subgroup.zpowers_le.2 (Subgroup.subset_closure (by simp)))
 
 omit [Finite G] in
 theorem mem_Nor_closure_pair {x y g : G} (hgx : g ∈ Nor (Subgroup.zpowers x))
@@ -140,7 +131,7 @@ theorem K0_conj_c (h : FF84Sec3 b L B b₁ b₂) {n : G}
     Subgroup.subset_closure (by simp)
   have hx : n * (b₁ * b₂) * n⁻¹ ∈ Subgroup.closure ({b, b₁ * b₂} : Set G) :=
     (Subgroup.mem_normalizer_iff.1 hn _).1 hcK
-  rw [closure_pair_eq_sup] at hx
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hx
   obtain ⟨i, j, hij⟩ := exists_zpow_mul_of_mem_sup (comm_of_mem_B h (mem_B_b h) (c_mem_B h)) hx
   have hxB : n * (b₁ * b₂) * n⁻¹ ∈ B := by
     rw [hij]
@@ -170,7 +161,7 @@ theorem K0_conj_c (h : FF84Sec3 b L B b₁ b₂) {n : G}
       rcases hcase' with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
         ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
       first | omega | exact hne (hva.trans hwa.symm)
-  rw [hij, zpow_eq_one_of_dvd3 (pow3_of_mem_B h (mem_B_b h)) hi, one_mul]
+  rw [hij, zpow_eq_one_of_cube (pow3_of_mem_B h (mem_B_b h)) hi, one_mul]
   exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
 
 theorem nor_K0_le_nor_c (h : FF84Sec3 b L B b₁ b₂) :
@@ -179,10 +170,6 @@ theorem nor_K0_le_nor_c (h : FF84Sec3 b L B b₁ b₂) :
   have h1 := K0_conj_c h hn
   have h2 := K0_conj_c h (inv_mem hn)
   exact M2_mem_nor_zpowers n (b₁ * b₂) h1 h2
-
-omit [Finite G] in
-theorem Cen_le_nor_c (x : G) : Cen x ≤ Nor (Subgroup.zpowers x) := fun _g hg =>
-  mem_nor_zpowers_of_conj (Or.inl (mem_Cen_iff.1 hg))
 
 theorem S2_final (hQ : LemmaQ) (h : FF84Sec3 b L B b₁ b₂)
     (hX : Opp 3 (Cen b) = ⊥) (hZ : Subgroup.center L = ⊥) :
@@ -200,9 +187,9 @@ theorem S2_final (hQ : LemmaQ) (h : FF84Sec3 b L B b₁ b₂)
   ext x
   constructor
   · rintro ⟨s, hs, n, hn, rfl⟩
-    exact mul_mem (Cen_le_nor_c _ (Opp3_le _ hs)) (nor_K0_le_nor_c h hn)
+    exact mul_mem (FF81.fs79_cen_le_nor_zpowers _ (FF81.opp_le _ hs)) (nor_K0_le_nor_c h hn)
   · intro hx
-    have hHY : H ≤ Y := (O3_le _).trans (Cen_le_nor_c _)
+    have hHY : H ≤ Y := (O3_le _).trans (FF81.fs79_cen_le_nor_zpowers _)
     have hHn : (H.subgroupOf Y).Normal := by
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -217,7 +204,7 @@ theorem S2_final (hQ : LemmaQ) (h : FF84Sec3 b L B b₁ b₂)
       obtain ⟨s, hs, w, hw, rfl⟩ := this
       obtain ⟨hw1, hw2⟩ := Subgroup.mem_inf.1 hw
       exact mul_mem (Subgroup.mem_sup_left hs)
-        (Subgroup.mem_sup_right (hbK w hw1 (Cen_le_nor_c _ (O3_le _ hw2))))
+        (Subgroup.mem_sup_right (hbK w hw1 (FF81.fs79_cen_le_nor_zpowers _ (O3_le _ hw2))))
     have hT2 : Y ⊓ Nor (Subgroup.zpowers b ⊔ Subgroup.zpowers (b₁ * b₂ ^ 2)) ≤ S ⊔ Nor K₀ := by
       intro y hy
       obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.1 hy

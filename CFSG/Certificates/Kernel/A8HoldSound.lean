@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Holder214ThetaA8Data
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -104,9 +106,6 @@ theorem a8Chk1_sound (h : a8Chk1 = true) {a b c d : ℕ} (ha : a < 8) (hb : b < 
   simp only [List.all_eq_true, List.mem_range] at h
   exact h a ha b hb c hc d hd
 
-theorem comm_apply {π g : Perm (Fin 8)} (h : π * g = g * π) (x : Fin 8) : π (g x) = g (π x) := by
-  rw [← Perm.mul_apply, h, Perm.mul_apply]
-
 theorem a8_invol_of (hk : a8Chk1 = true) :
     ∀ π : Perm (Fin 8), π * a8C1 = a8C1 * π → π * a8C2 = a8C2 * π → π ^ 2 = 1 →
       π = 1 ∨ π = a8Tau := by
@@ -117,12 +116,12 @@ theorem a8_invol_of (hk : a8Chk1 = true) :
   have a11 : a8C1 1 = 2 := by decide +kernel
   have a23 : a8C2 3 = 4 := by decide +kernel
   have a24 : a8C2 4 = 5 := by decide +kernel
-  have e1 : (π 1).val = gN c1N (π 0).val := by rw [← v1, ← comm_apply h1, a10]
+  have e1 : (π 1).val = gN c1N (π 0).val := by rw [← v1, ← apply_comm_of h1, a10]
   have e2 : (π 2).val = gN c1N (gN c1N (π 0).val) := by
-    rw [← e1, ← v1, ← comm_apply h1, a11]
-  have e4 : (π 4).val = gN c2N (π 3).val := by rw [← v2, ← comm_apply h2, a23]
+    rw [← e1, ← v1, ← apply_comm_of h1, a11]
+  have e4 : (π 4).val = gN c2N (π 3).val := by rw [← v2, ← apply_comm_of h2, a23]
   have e5 : (π 5).val = gN c2N (gN c2N (π 3).val) := by
-    rw [← e4, ← v2, ← comm_apply h2, a24]
+    rw [← e4, ← v2, ← apply_comm_of h2, a24]
   have hcode : codeP π = tab1 (π 0).val (π 3).val (π 6).val (π 7).val := by
     unfold codeP tab1
     rw [e1, e2, e4, e5]
@@ -174,8 +173,8 @@ theorem a8_two_of (hk : a8Chk2 = true) :
   have vt : ∀ y : Fin 8, (a8Tau y).val = gN tauN y.val := fun y => by rw [← codeP_tau, gN_codeP]
   have hlow : ∀ x : Fin 8, x.val < 6 → (p x).val < 6 := fun x hx => by
     rw [← hfix] at hx ⊢
-    rw [← comm_apply ht, hx]
-  have h67 : (p 7) = a8Tau (p 6) := by rw [← tau_six, comm_apply ht]
+    rw [← apply_comm_of ht, hx]
+  have h67 : (p 7) = a8Tau (p 6) := by rw [← tau_six, apply_comm_of ht]
   have h6 : 6 ≤ (p 6).val := by
     by_contra hlt
     have hf : a8Tau (p 6) = p 6 := (hfix _).mpr (by omega)

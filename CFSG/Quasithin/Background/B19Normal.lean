@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B19Setup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,43 +31,7 @@ theorem card_le_card_mul_card_image {G : Type*} [Group G] [Fintype G] {β : Type
         simpa using h3
     _ = Nat.card H := by rw [Finset.card_univ, Nat.card_eq_fintype_card]
 
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {K : Subgroup G} {g : G}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom := ⟨y, hy, rfl⟩
-    rwa [h] at this
-  · intro hy
-    rw [← h, mem_map_conj] at hy
-    simpa [mul_assoc] using hy
-
-theorem four_mul_lt_four_pow {n : ℕ} (hn : 2 ≤ n) : 4 * n < 4 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    rw [pow_succ]
-    omega
-
 variable {V : Type*} [CommGroup V]
-
-theorem map_conj_map_conj (K : Subgroup (MulAut V)) (b c : MulAut V) :
-    (K.map (MulAut.conj c).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * c)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-theorem map_eq_of_fix {U : Subgroup V} {b : MulAut V} (hb : ∀ u ∈ U, b u = u) :
-    U.map b.toMonoidHom = U := by
-  ext v
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    show b u ∈ U
-    rw [hb u hu]
-    exact hu
-  · intro hv
-    exact ⟨v, hv, hb v hv⟩
 
 variable [Finite V] {X Φ : Subgroup (MulAut V)}
 
@@ -130,7 +96,7 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
   have hconjO : ∀ b ∈ A, ∀ K ∈ O, K.map (MulAut.conj b).toMonoidHom ∈ O := by
     intro b hb K hK
     obtain ⟨c, hc, rfl⟩ := (hmemO K).1 hK
-    rw [map_conj_map_conj]
+    rw [Asc81c.Pf.map_conj_map_conj]
     exact (hmemO _).2 ⟨b * c, A.mul_mem hb hc, rfl⟩
   have hOcard : 2 ≤ O.card := by
     have h2 : ({K₁, K₁.map (MulAut.conj a).toMonoidHom} : Finset _) ⊆ O := by
@@ -154,7 +120,7 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
     intro b hb v hv
     have h1 : commV (K₁.map (MulAut.conj b).toMonoidHom) = V₁.map b.toMonoidHom :=
       hcommO b hb.1
-    rw [map_conj_eq_of_mem_normalizer hb.2] at h1
+    rw [map_conj_eq_of_mem_normalizer' hb.2] at h1
     have : b v ∈ V₁.map b.toMonoidHom := ⟨v, hv, rfl⟩
     rwa [← h1] at this
   have hBA₁ : B ≤ A₁ := by
@@ -163,7 +129,7 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
     show b ∈ Subgroup.normalizer (K₁ : Set (MulAut V))
     by_contra hbn
     have hK' : K₁.map (MulAut.conj b).toMonoidHom ≠ K₁ := fun h =>
-      hbn (mem_normalizer_of_map_conj_eq h)
+      hbn (mem_normalizer_of_map_conj_eq' h)
     have hbt : b * t₁ * b⁻¹ ∈ tvSet X Φ := hS.conj_mem_tvSet (hAX hb.1) ht₁
     have hFeq : FOf Φ (b * t₁ * b⁻¹) = K₁.map (MulAut.conj b).toMonoidHom :=
       (hS.FOf_conj (hAX hb.1) t₁).symm
@@ -173,7 +139,7 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
     rw [this, Subgroup.card_bot] at hV₁4
     omega
   have hA₁A : A₁ ≤ A := inf_le_left
-  have hA₁stab : A₁ ≤ stabSub V₁ := B1.le_stabSub_of_invariant hA₁V₁
+  have hA₁stab : A₁ ≤ stabSub V₁ := le_stabSub_of_forall hA₁V₁
   have hA₁B : A₁ ⊓ centSub V₁ = B := by
     apply le_antisymm
     · exact fun b hb => ⟨hb.1.1, hb.2⟩
@@ -200,14 +166,14 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
       show ((b⁻¹ * c : ↥A) : MulAut V) ∈ Subgroup.normalizer (K₁ : Set (MulAut V))
       have h2 : K₁.map (MulAut.conj ((b⁻¹ * c : ↥A) : MulAut V)).toMonoidHom = K₁ := by
         have h3 : ((b⁻¹ * c : ↥A) : MulAut V) = (b : MulAut V)⁻¹ * c := rfl
-        rw [h3, ← map_conj_map_conj]
+        rw [h3, ← Asc81c.Pf.map_conj_map_conj]
         change (conjS c).map _ = K₁
         rw [← hbc]
         change (K₁.map (MulAut.conj (b : MulAut V)).toMonoidHom).map _ = K₁
-        rw [map_conj_map_conj, inv_mul_cancel]
+        rw [Asc81c.Pf.map_conj_map_conj, inv_mul_cancel]
         ext y
         simp
-      exact mem_normalizer_of_map_conj_eq h2)
+      exact mem_normalizer_of_map_conj_eq' h2)
     rw [← Nat.card_eq_fintype_card,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₁A).toEquiv] at h1
     exact h1
@@ -247,7 +213,7 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
       exact hle hg
     have hwC : w ∈ commV (⨆ K ∈ O, K) := by
       have hle : W ≤ commV (⨆ K ∈ O, K) := iSup₂_le fun K hK =>
-        commV_mono (le_iSup₂_of_le (f := fun (K : Subgroup (MulAut V)) (_ : K ∈ O) => K) K hK
+        H13.Mat.commV_mono_mat (le_iSup₂_of_le (f := fun (K : Subgroup (MulAut V)) (_ : K ∈ O) => K) K hK
           le_rfl)
       exact hle hwW
     obtain ⟨-, hinf⟩ := B1.coprime_decomp hV hYodd (M := ⊤) (fun _ _ _ _ => trivial)
@@ -310,7 +276,7 @@ theorem map_conj_FOf {A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {t₁
     · rw [hbot, Subgroup.card_bot, one_mul]
       exact hle4
     · have hmov : ¬ V₁ ≤ fixV A₁ := fun h => hbot ((B1.autSub_eq_bot_iff hA₁stab).2 h)
-      have hA₁ne : A₁ ≠ ⊥ := fun h => hmov (by rw [h, B1.fixV_bot]; exact le_top)
+      have hA₁ne : A₁ ≠ ⊥ := fun h => hmov (by rw [h, S146zU.UF0.fixV_bot]; exact le_top)
       have hA₁2 : IsA2 A₁ A₁ := ⟨le_rfl, hA₁ne, fun b hb c hc => hAc b hb.1 c hc.1,
         fun b hb => hA.2.2.1.2 b hb.1⟩
       have hEab : IsElemAbelian2 (autSub A₁ V₁) := (B1.isA2_autSub hA₁2 hA₁stab hmov).2.2

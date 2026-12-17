@@ -430,7 +430,7 @@ theorem CFSG.theorem_1_13_critical_candidate_commutator_le_center {G : Type*} [G
   let C : Subgroup G := theorem_1_13_critical_candidate (K := K) (p := p)
   have hcomm_map :
       (_root_.commutator C).map C.subtype ≤ (Subgroup.center C).map C.subtype := by
-    rw [C.map_subtype_commutator, ← centerIn_eq_map_center_local]
+    rw [C.map_subtype_commutator, ← CFSG.centerIn_eq_map_center]
     exact
       le_trans
         (Subgroup.commutator_mono (show C ≤ C by rfl) (show C ≤ (⊤ : Subgroup G) by exact le_top))
@@ -450,7 +450,7 @@ theorem CFSG.theorem_1_13_critical_candidate_pow_mem_center {G : Type*} [Group G
   let C : Subgroup G := theorem_1_13_critical_candidate (K := K) (p := p)
   have hxmap :
       ((x : G) ^ p) ∈ (Subgroup.center C).map C.subtype := by
-    rw [← centerIn_eq_map_center_local]
+    rw [← CFSG.centerIn_eq_map_center]
     exact theorem_1_13_critical_candidate_pow_mem_centerIn (K := K) (p := p) hKchar hKcomm hKmax x.2
   rcases hxmap with ⟨z, hz, hz_eq⟩
   have hxpow_eq : x ^ p = z := by

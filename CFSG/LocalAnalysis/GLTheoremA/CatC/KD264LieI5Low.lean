@@ -83,9 +83,9 @@ theorem bound_twistedA (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Gr
   have hpq' : p ∣ q.p ^ q.exponent + 1 := by rw [← TauCeti.PrimePower.card_def]; exact hpq
   have hX : CFSG.Models.LieModel (TauCeti.CFSGIndex.lie ⟨.twistedA n q, hv⟩).Group .PSU (n + 1)
       q.p q.exponent :=
-    CFSG.LocalAnalysis.GLTheoremA.lieModel_twistedA' n q hv (MulEquiv.refl _)
+    lieModel_twistedA_pp n q hv (MulEquiv.refl _)
   have hmK : CFSG.Models.LieModel (K ⧸ Subgroup.center K) .PSU (n + 1) q.p q.exponent :=
-    CFSG.LocalAnalysis.GLTheoremA.lieModel_twistedA' n q hv e
+    lieModel_twistedA_pp n q hv e
   obtain ⟨hadm, hcl | ⟨h0, -⟩⟩ := hmK
   swap
   · omega
@@ -117,7 +117,7 @@ theorem bound_twistedA (hGA : CFSG.Open.GriessAllModelsStatement) {K : Type} [Gr
 
 theorem kd264I5Low_holds : KD264I5Low := by
   intro p hp hp2 K _ _ hK e k hk hiso
-  have hGA := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hGA := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   obtain ⟨idx, hv⟩ := e
   obtain ⟨e'⟩ := hiso
   cases idx with

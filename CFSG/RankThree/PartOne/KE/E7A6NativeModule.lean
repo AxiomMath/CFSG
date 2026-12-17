@@ -71,25 +71,25 @@ variable (K : Type) [Field K]
 @[expose] def e7a6Vec (k : Fin 7) : RootModule Tag.E7 K := Finsupp.single (e7a6Label k) 1
 
 theorem rootVec_e7a6Weight (k : Fin 7) : rootVec Tag.E7 K (e7a6Weight k) = e7a6Vec K k :=
-  CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K (isRoot_e7a6Weight k)
+  LieType.Ree.rootVec_eq_single K (isRoot_e7a6Weight k)
 
 variable {K}
 
 theorem e7a6Vec_apply (k i : Fin 7) : e7a6Vec K k (e7a6Label i) = if i = k then 1 else 0 := by
   rw [e7a6Vec, Finsupp.single_apply]
   by_cases h : i = k
-  · rw [ite_eq_left (congrArg e7a6Label h).symm, ite_eq_left h]
-  · rw [ite_eq_right fun e => h (e7a6Label_injective e).symm, ite_eq_right h]
+  · rw [ite_eq_left (congrArg e7a6Label h), ite_eq_left h]
+  · rw [ite_eq_right fun e => h (e7a6Label_injective e), ite_eq_right h]
 
 theorem rootVec_apply_e7a6Label (γ : Fin Tag.E7.rank → ℤ) (i : Fin 7) :
     rootVec Tag.E7 K γ (e7a6Label i) = if γ = e7a6Weight i then 1 else 0 := by
   by_cases hγ : IsRoot Tag.E7 γ
-  · rw [CFSG.TauCetiBridge.Minuscule.rootVec_eq_single K hγ, Finsupp.single_apply]
+  · rw [LieType.Ree.rootVec_eq_single K hγ, Finsupp.single_apply]
     by_cases h : γ = e7a6Weight i
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [rootVec_eq_zero_of_not_isRoot hγ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm, ite_eq_right h]
+  · rw [rootVec_eq_zero_of_not_isRoot hγ, zero_apply, ite_eq_right]
     rintro rfl
     exact hγ (isRoot_e7a6Weight i)
 
@@ -112,12 +112,12 @@ theorem eq_sum_of_mem_e7a6Module {m : RootModule Tag.E7 K} (hm : m ∈ e7a6Modul
     conv_lhs => rw [hx, hy]
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.add_apply, add_smul]
+    rw [add_apply, add_smul]
   | smul c x _ hx =>
     conv_lhs => rw [hx]
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [Finsupp.smul_apply, smul_eq_mul, mul_smul]
+    rw [smul_apply, smul_eq_mul, mul_smul]
 
 theorem rootVec_mem_e7a6Module {γ : Fin Tag.E7.rank → ℤ}
     (h : (∀ m : Fin 126, e7RootVec m ≠ γ) ∨ ∃ k, e7a6Weight k = γ) :
@@ -204,9 +204,9 @@ theorem e7a6Mat_mul {g h : ModGL Tag.E7 K} (_hg : g ∈ subsystemGroup Tag.E7 K 
     e7a6Mat (g * h) = e7a6Mat g * e7a6Mat h := by
   ext i j
   rw [e7a6Mat, Matrix.of_apply, Units.val_mul, mul_apply_eq_comp, apply_e7a6Vec hh, map_sum,
-    Finsupp.finsetSum_apply, Matrix.mul_apply]
+    sum_apply, Matrix.mul_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
+  rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
   rfl
 
 theorem e7a6Mat_xUnit {i₀ : Fin 7} (hi : e7Index i₀ ∈ e7a6support) {p q : Fin 7}
@@ -214,7 +214,7 @@ theorem e7a6Mat_xUnit {i₀ : Fin 7} (hi : e7Index i₀ ∈ e7a6support) {p q : 
       (i = p ∧ j = q))
     (t : K) : e7a6Mat (xUnit Tag.E7 K (e7Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [e7a6Mat, Matrix.of_apply, coe_xUnit, xOp_e7a6Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [e7a6Mat, Matrix.of_apply, coe_xUnit, xOp_e7a6Vec hi, add_apply, smul_apply,
     rootVec_apply_e7a6Label, e7a6Vec_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   have key := hpq i j
@@ -229,7 +229,7 @@ theorem e7a6Mat_yUnit {i₀ : Fin 7} (hi : e7Index i₀ ∈ e7a6support) {p q : 
       (i = p ∧ j = q))
     (t : K) : e7a6Mat (yUnit Tag.E7 K (e7Index i₀) t) = 1 + single p q t := by
   ext i j
-  rw [e7a6Mat, Matrix.of_apply, coe_yUnit, yOp_e7a6Vec hi, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [e7a6Mat, Matrix.of_apply, coe_yUnit, yOp_e7a6Vec hi, add_apply, smul_apply,
     rootVec_apply_e7a6Label, e7a6Vec_apply, Matrix.add_apply, Matrix.one_apply,
     Matrix.single_apply]
   have key := hpq i j
@@ -289,7 +289,7 @@ theorem e7a6Mat_torusElt (i : Fin Tag.E7.rank) (a : Kˣ) :
       ((a ^ (∑ j, Tag.E7.cartan i j * e7a6Weight k j) : Kˣ) : K) := by
   ext p q
   rw [e7a6Mat, Matrix.of_apply, ← rootVec_e7a6Weight, torusElt_rootVec i a (isRoot_e7a6Weight q),
-    rootVec_e7a6Weight, Finsupp.smul_apply, e7a6Vec_apply, Matrix.diagonal_apply]
+    rootVec_e7a6Weight, smul_apply, e7a6Vec_apply, Matrix.diagonal_apply]
   by_cases h : p = q
   · subst h
     rw [ite_eq_left rfl, ite_eq_left rfl, smul_eq_mul, mul_one]

@@ -5,6 +5,7 @@ public meta import CFSG.Sporadic.HeldB.OuterCentCheckInputs
 meta import Certificates.Kernel.SporSch.HeT.Q2117K
 meta import Certificates.Kernel.SporSch.Mathieu.GenChainCls
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.ChainKClasses
 
 public section
 
@@ -79,7 +80,7 @@ theorem classes_ok : classOK 35 heYGens heYGensInv (allTables heQY) 3000 = true 
   have hk : Nat.ble (ordK QY.LR 4) (Nat.mul 5 512) = true ∧
       allN 9 (fun l => Nat.ble (QYL.SZ l) 3000) = true := by
     simpa only [bAnd_iff] using kQYL
-  obtain ⟨h1, h2, h3⟩ := chainK_classes (by decide) (by decide) chainQY (c := 9) (cap := 3000)
+  obtain ⟨h1, h2, h3⟩ := SporSch.MOC.chainK_classes' (by decide) (by decide) chainQY (c := 9) (cap := 3000)
     (Nat.le_of_ble_eq_true hk.1) QYL.I.all QYL.R.all
     (fun l hl => Nat.le_of_ble_eq_true (allN_spec hk.2 l hl))
   exact ⟨h1, h2.trans szs, h3.trans zcs⟩

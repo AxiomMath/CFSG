@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKDefs
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParSuzuki
 public import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -11,23 +13,12 @@ namespace CFSG.Quasithin.H13.L829NK
 
 open CFSG.Quasithin CFSG.Blueprint CFSG.LieType.Ree
 
-theorem five_dvd_sq_add_one_two_pow (a : ℕ) : 5 ∣ (2 ^ (2 * a + 1)) ^ 2 + 1 := by
-  have e1 : (2 ^ (2 * a + 1)) ^ 2 = 2 ^ (4 * a) * 4 := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 4 * a + 2 by ring, pow_add]
-    norm_num
-  have e2 : 2 ^ (4 * a) % 5 = 1 := by
-    rw [pow_mul, Nat.pow_mod]
-    norm_num
-  rw [e1]
-  generalize 2 ^ (4 * a) = t at e2 ⊢
-  omega
-
 theorem nk_leafSzDvd : NKLeafSzDvd := by
   unfold NKLeafSzDvd
   intro e X _ h
   obtain ⟨-, a, -, K, _, _, rfl, hK, ⟨E⟩⟩ := h
   rw [Nat.card_congr E.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
-  exact Dvd.dvd.mul_left (five_dvd_sq_add_one_two_pow a) _
+  exact Dvd.dvd.mul_left (five_dvd_phi4 a) _
 
 theorem nk_outer_of_mulEquiv (a : ℕ) (ha : 1 ≤ a) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) (X : Type) [Group X]
@@ -62,12 +53,6 @@ theorem nk_finite_suzukiGroup (a : ℕ) (K : Type) [Field K] [Finite K]
   have hsub : 2 ^ (2 * a + 1) - 1 ≠ 0 := by omega
   exact Nat.mul_ne_zero (Nat.mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ two_ne_zero)) hsub)
     (Nat.succ_ne_zero _)
-
-theorem nk_isConj_of_mulEquiv {X G : Type} [Group X] [Group G] (E : X ≃* G) {x y : X}
-    (h : IsConj (E x) (E y)) : IsConj x y := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  refine isConj_iff.2 ⟨E.symm c, E.injective ?_⟩
-  simpa [map_mul, map_inv] using hc
 
 theorem nk_coprime_card_units (a : ℕ) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) : Nat.Coprime (Nat.card Kˣ) (2 ^ (a + 1) + 1) := by

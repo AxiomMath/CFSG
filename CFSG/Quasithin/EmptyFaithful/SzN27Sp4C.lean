@@ -11,7 +11,7 @@ public section
 namespace CFSG.Quasithin.SzN27.Sp4
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (uElt_inj uElt_zero_eq_one exists_ne_zero_ne)
+open CFSG.QuasithinUnique.Setup.X7b (uElt_inj exists_ne_zero_ne)
 open Matrix
 
 variable {K : Type} [Field K] [CharP K 2]
@@ -26,11 +26,6 @@ theorem comm_pair (α b₁ c₁ b₂ c₂ δ : K) :
   · linear_combination (α * δ + b₁ + b₂) * h2
   · linear_combination (α * b₁ + 2 * α * b₂ + c₁ + c₂) * h2
   · linear_combination δ * h2
-
-theorem mul_center (p q p' q' : K) :
-    uElt 0 p q 0 * uElt 0 p' q' 0 = uElt 0 (p + p') (q + q') 0 := by
-  rw [uElt_mul]
-  congr 1 <;> ring
 
 theorem inv_mul_mem_center (a b₁ c₁ b c d : K) :
     ∃ b' c' : K, (uElt a b₁ c₁ d)⁻¹ * uElt a b c d = uElt 0 b' c' 0 := by
@@ -65,7 +60,7 @@ theorem U_le_of_coords (hK : 4 ≤ Nat.card K) {H : Subgroup (antiSp K)}
     have h₁ := hz s₀ δ
     have h₂ := hz 1 (s₀ * δ)
     have := H.mul_mem h₁ h₂
-    rw [mul_center] at this
+    rw [Ch3E213M.G41.CTwo.center_mul] at this
     convert this using 2
     · linear_combination (-(s₀ * δ)) * h2
     · linear_combination (-1 : K) * hδ'
@@ -74,14 +69,14 @@ theorem U_le_of_coords (hK : 4 ≤ Nat.card K) {H : Subgroup (antiSp K)}
     have h₁ := hz 1 p
     have h₂ := hc p
     have := H.mul_mem h₁ h₂
-    rw [mul_center] at this
+    rw [Ch3E213M.G41.CTwo.center_mul] at this
     convert this using 2
     · ring
     · linear_combination (-p) * h2
   have hZ : ∀ p q : K, uElt 0 p q 0 ∈ H := by
     intro p q
     have := H.mul_mem (hb p) (hc q)
-    rw [mul_center] at this
+    rw [Ch3E213M.G41.CTwo.center_mul] at this
     convert this using 2 <;> ring
   rintro _ ⟨a, b, c, d, rfl⟩
   obtain ⟨B₁, C₁, h₁⟩ := hα a

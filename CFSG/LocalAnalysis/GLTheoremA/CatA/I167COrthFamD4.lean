@@ -124,7 +124,7 @@ private theorem i167COrth_d4_ub_aux1 {W : Type} [AddCommGroup W] [Module F W] [F
       refine Int.ofNat_inj.mp ?_
       rw [hZ]; push_cast; simp only [hsub]
     have hodd : Odd (Nat.card F - 1) := by
-      rw [hF]; exact S172.odd_two_pow_sub_one ha
+      rw [hF]; exact Quasithin.A318Excl.odd_two_pow_sub_one' ha
     have h := S172.v2_of_odd_mul (k := 1) (m := Nat.card F - 1) hodd
       (hNat.trans (by rw [pow_one]))
     rw [h]; omega
@@ -138,7 +138,7 @@ private theorem i167COrth_d4_ub_aux1 {W : Type} [AddCommGroup W] [Module F W] [F
       refine Int.ofNat_inj.mp ?_
       rw [hZ]; push_cast; rfl
     have hodd : Odd (Nat.card F + 1) := by
-      rw [hF]; exact S172.odd_two_pow_add_one ha
+      rw [hF]; exact Quasithin.A318Excl.odd_two_pow_add_one' ha
     have h := S172.v2_of_odd_mul (k := 1) (m := Nat.card F + 1) hodd
       (hNat.trans (by rw [pow_one]))
     rw [h]; omega
@@ -167,7 +167,7 @@ private theorem i167COrth_d4_ub_aux2 {W : Type} [AddCommGroup W] [Module F W] [F
     refine Int.ofNat_inj.mp ?_
     rw [hZ]; push_cast; simp only [hsub]
   have hodd : Odd (Nat.card F ^ 2 - 1) := by
-    have h := S172.odd_two_pow_sub_one (k := 2 * a) (by omega)
+    have h := Quasithin.A318Excl.odd_two_pow_sub_one' (m := 2 * a) (by omega)
     simpa [hq2] using h
   have hmain : 2 * Nat.card F ^ 2 * (Nat.card F ^ 2 - 1) * (Nat.card F ^ 2 - 1) =
       2 ^ (2 * a + 1) * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 2 - 1)) := by
@@ -200,10 +200,10 @@ private theorem i167COrth_d4_ub_aux3 {W : Type} [AddCommGroup W] [Module F W] [F
     refine Int.ofNat_inj.mp ?_
     rw [hZ]; push_cast; simp only [hsub]
   have hodd1 : Odd (Nat.card F ^ 2 + 1) := by
-    have h := S172.odd_two_pow_add_one (k := 2 * a) (by omega)
+    have h := Quasithin.A318Excl.odd_two_pow_add_one' (m := 2 * a) (by omega)
     simpa [hq2] using h
   have hodd2 : Odd (Nat.card F ^ 2 - 1) := by
-    have h := S172.odd_two_pow_sub_one (k := 2 * a) (by omega)
+    have h := Quasithin.A318Excl.odd_two_pow_sub_one' (m := 2 * a) (by omega)
     simpa [hq2] using h
   have hmain : 2 * Nat.card F ^ 2 * (Nat.card F ^ 2 + 1) * (Nat.card F ^ 2 - 1) =
       2 ^ (2 * a + 1) * ((Nat.card F ^ 2 + 1) * (Nat.card F ^ 2 - 1)) := by

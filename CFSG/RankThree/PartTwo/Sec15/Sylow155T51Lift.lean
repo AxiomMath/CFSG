@@ -48,7 +48,7 @@ theorem exists_elemAbelian_lift_le (N : Subgroup M) [N.Normal] (hN : ¬ 3 ∣ Na
   obtain ⟨Q, hAQ⟩ := (hA.comap_of_injective P.subtype P.subtype_injective).exists_le_sylow
   have hQcard : Nat.card (Q : Subgroup P) = 3 ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ Nat.prime_three.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ Nat.prime_three.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   set S : Subgroup M := (Q : Subgroup P).map P.subtype with hS

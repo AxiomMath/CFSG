@@ -7,7 +7,6 @@ public meta import CFSG.RankThree.PartTwo.Census.Sporadic.Fi23W4Data
 public meta import Certificates.Data.CFSGNative.SectionRank.F3
 import all CFSG.Blueprint.NativeSporadic
 public import Certificates.Certificate8157
-public import Certificates.Certificate1012
 public import Certificates.Certificate9111
 public import Certificates.Certificate9206
 public meta import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
@@ -19,12 +18,9 @@ namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem fi23W4_check : W4Data.check (ops3 253) fi23W4 = true :=
-  Certificates.certificate8157
-
 theorem four_le_localRank_three_Fi23 :
     4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 NativeSporadic.Fi23 :=
-  OpsSpec.four_le_localRank_three_of_w4Check (spec3 253) fi23W4 fi23W4_check rfl
+  OpsSpec.four_le_localRank_three_of_w4Check (spec3 253) fi23W4 Certificates.certificate8157 rfl
 
 theorem excluded433_Fi23 :
     Excluded433 (.sporadic .Fi23) :=

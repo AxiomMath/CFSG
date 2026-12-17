@@ -71,26 +71,6 @@ theorem toMonoidEnd_apply_comm {S Y : Subgroup (MulAut P)} (hYS : Y ≤ S)
   mem_eqvEnd_iff.mp hf ⟨y, hYS hy⟩ p
 
 omit [Finite P] in
-theorem commV_apply_mem_of_commute {Y : Subgroup (MulAut P)} {a : MulAut P}
-    (ha : ∀ y ∈ Y, y * a = a * y) {u : P} (hu : u ∈ commV Y) : a u ∈ commV Y := by
-  have hu' : u ∈ Subgroup.closure {w | ∃ y ∈ Y, ∃ v : P, y v * v⁻¹ = w} := hu
-  clear hu
-  induction hu' using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨y, hy, v, rfl⟩ := hw
-    apply Subgroup.subset_closure
-    refine ⟨y, hy, a v, ?_⟩
-    rw [map_mul, map_inv, ← MulAut.mul_apply, ha y hy, MulAut.mul_apply]
-  | one => rw [map_one]; exact one_mem _
-  | mul x z _ _ hx hz => rw [map_mul]; exact mul_mem hx hz
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
-
-omit [Finite P] in
-theorem commV_apply_mem_of_mem {Y : Subgroup (MulAut P)} {a : MulAut P} (ha : a ∈ Y) {u : P}
-    (hu : u ∈ commV Y) : a u ∈ commV Y :=
-  CFSG.Quasithin.commV_apply_mem_of_mem ha hu
-
-omit [Finite P] in
 theorem toMonoidEnd_mem_commV {S Y : Subgroup (MulAut P)} (hYS : Y ≤ S)
     {f : AddMonoid.End (Additive P)} (hf : f ∈ eqvEnd ↥S P) {u : P} (hu : u ∈ commV Y) :
     toMonoidEnd f u ∈ commV Y := by
@@ -142,7 +122,7 @@ theorem mul_inv_mem_of_commute_irreducible {Y : Subgroup (MulAut P)}
   have hTc : ∀ c ∈ T, ∀ y ∈ Y, y * c = c * y := fun c hc => Subgroup.mem_centralizer_iff.mp hc
   have hTU : ∀ c ∈ T, ∀ v ∈ commV Y, c v ∈ commV Y :=
     fun c hc _ hv => commV_apply_mem_of_commute (hTc c hc) hv
-  have hYU : ∀ c ∈ Y, ∀ v ∈ commV Y, c v ∈ commV Y := fun _ hc _ hv => commV_apply_mem_of_mem hc hv
+  have hYU : ∀ c ∈ Y, ∀ v ∈ commV Y, c v ∈ commV Y := fun _ hc _ hv => Quasithin.commV_apply_mem_of_mem hc hv
   let Zq : Subgroup ↥(commV Y) := (commV Y ⊓ fixV Y).subgroupOf (commV Y)
   have hσ : ∀ (s : ↥Y) (x : ↥(commV Y)), x ∈ Zq ↔ restrictInvHom Y (commV Y) hYU s x ∈ Zq := by
     intro s x

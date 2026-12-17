@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseDefs
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,13 +14,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G]
-
-theorem mul_comm_of_isElemAbelian {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm h ha hb
-
-theorem pow_eq_pow_mod_of_pow_eq_one {x : G} {p : ℕ} (hxp : x ^ p = 1) (m : ℕ) :
-    x ^ m = x ^ (m % p) := by
-  conv_lhs => rw [← Nat.div_add_mod m p, pow_add, pow_mul, hxp, one_pow, one_mul]
 
 theorem exists_mem_mul_pow_of_mem_sup [Finite G] {B₁ : Subgroup G} {x : G}
     (hx : ∀ b ∈ B₁, x * b = b * x) {c : G} (hc : c ∈ B₁ ⊔ Subgroup.zpowers x) :
@@ -40,7 +34,7 @@ theorem conj_mul_inv_mem_of_pow_centralizes [Finite G] {p : ℕ} [Fact p.Prime]
     (hVeq : V = B₁ ⊔ Subgroup.zpowers x) (hgV : g ∈ Subgroup.normalizer (V : Set G))
     (hgB₁ : ∀ b ∈ B₁, g * b = b * g) {k : ℕ} (hgk : g ^ p ^ k * x = x * g ^ p ^ k) :
     g * x * g⁻¹ * x⁻¹ ∈ B₁ := by
-  have hxB : ∀ b ∈ B₁, x * b = b * x := fun b hb => mul_comm_of_isElemAbelian hV hxV (hB₁V hb)
+  have hxB : ∀ b ∈ B₁, x * b = b * x := fun b hb => Open.IsElemAbelian.comm hV hxV (hB₁V hb)
   have hcV : g * x * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hgV x).mp hxV
   obtain ⟨b, hb, j, hc⟩ := exists_mem_mul_pow_of_mem_sup hxB (hVeq ▸ hcV)
   have hiter : ∀ n : ℕ, ∃ b' ∈ B₁, g ^ n * x * (g ^ n)⁻¹ = b' * x ^ (j ^ n) := by
@@ -51,7 +45,7 @@ theorem conj_mul_inv_mem_of_pow_centralizes [Finite G] {p : ℕ} [Fact p.Prime]
       obtain ⟨b', hb', h'⟩ := ih
       refine ⟨b' * b ^ (j ^ n), B₁.mul_mem hb' (B₁.pow_mem hb _), ?_⟩
       have hcomm : Commute b (x ^ j) :=
-        mul_comm_of_isElemAbelian hV (hB₁V hb) (V.pow_mem hxV j)
+        Open.IsElemAbelian.comm hV (hB₁V hb) (V.pow_mem hxV j)
       have hgb' : g * b' * g⁻¹ = b' := by rw [hgB₁ b' hb', mul_inv_cancel_right]
       calc g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by
               rw [pow_succ', mul_inv_rev]; simp only [mul_assoc]
@@ -65,7 +59,7 @@ theorem conj_mul_inv_mem_of_pow_centralizes [Finite G] {p : ℕ} [Fact p.Prime]
     have hz : ((j ^ p ^ k : ℕ) : ZMod p) = (j : ZMod p) := by
       push_cast
       exact ZMod.pow_card_pow (p := p) _
-    rw [pow_eq_pow_mod_of_pow_eq_one hxp, pow_eq_pow_mod_of_pow_eq_one hxp j,
+    rw [pow_mod_of hxp, pow_mod_of hxp j,
       (ZMod.natCast_eq_natCast_iff' _ _ _).mp hz]
   have hx' : x = b' * x ^ j := by
     rw [← hjmod, ← h', hgk, mul_inv_cancel_right]
@@ -89,7 +83,7 @@ theorem ggL44i_of_ggL43 {p : ℕ} [Fact p.Prime] {Bs X : Subgroup G} {x : G}
   have hB₁V : B₁ ≤ Bs := inf_le_left
   have hgB₁ : ∀ g ∈ X, ∀ b ∈ B₁, g * b = b * g := fun g hg b hb =>
     Subgroup.mem_centralizer_iff.mp hb.2 g hg
-  have hxB : ∀ b ∈ B₁, x * b = b * x := fun b hb => mul_comm_of_isElemAbelian hBs hxBs (hB₁V hb)
+  have hxB : ∀ b ∈ B₁, x * b = b * x := fun b hb => Open.IsElemAbelian.comm hBs hxBs (hB₁V hb)
   have key : ∀ g ∈ X, g * x * g⁻¹ * x⁻¹ ∈ B₁ := by
     intro g hg
     obtain ⟨k, hk⟩ := hXp g hg
@@ -117,7 +111,7 @@ theorem ggL44i_of_ggL43 {p : ℕ} [Fact p.Prime] {Bs X : Subgroup G} {x : G}
     have hc₀ : c₀ ∈ B₁ := key g hg
     have e1 : g * x * g⁻¹ = c₀ * x := by rw [hc₀def, inv_mul_cancel_right]
     have hcx : Commute c₀ x := (hxB c₀ hc₀).symm
-    have hb₁c : Commute b₁ (c₀ ^ i) := mul_comm_of_isElemAbelian hBs (hB₁V hb₁)
+    have hb₁c : Commute b₁ (c₀ ^ i) := Open.IsElemAbelian.comm hBs (hB₁V hb₁)
       (Bs.pow_mem (hB₁V hc₀) i)
     have e2 : g * (b₁ * x ^ i) * g⁻¹ = b₁ * (c₀ ^ i * x ^ i) := by
       calc g * (b₁ * x ^ i) * g⁻¹ = (g * b₁) * (x ^ i * g⁻¹) := by simp only [mul_assoc]
@@ -136,7 +130,7 @@ theorem ggL44i_of_ggL43 {p : ℕ} [Fact p.Prime] {Bs X : Subgroup G} {x : G}
       have hu := key g g.2
       have hgt := hgB₁ g g.2 _ ht
       have hut : Commute ((g : G) * x * (g : G)⁻¹ * x⁻¹) ((h : G) * x * (h : G)⁻¹ * x⁻¹) :=
-        mul_comm_of_isElemAbelian hBs (hB₁V hu) (hB₁V ht)
+        Open.IsElemAbelian.comm hBs (hB₁V hu) (hB₁V ht)
       simp only [Subgroup.coe_mul, mul_inv_rev]
       calc (g : G) * h * x * ((h : G)⁻¹ * (g : G)⁻¹) * x⁻¹
           = (g : G) * ((h : G) * x * (h : G)⁻¹) * (g : G)⁻¹ * x⁻¹ := by simp only [mul_assoc]
@@ -157,7 +151,7 @@ theorem ggL44i_of_ggL43 {p : ℕ} [Fact p.Prime] {Bs X : Subgroup G} {x : G}
     · have h1 := hker ((⟨g, hg⟩ : X) * ⟨h, hh⟩ * (⟨g, hg⟩ : X)⁻¹ * (⟨h, hh⟩ : X)⁻¹) (by
         rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← commutatorElement_def,
           commutatorElement_eq_one_iff_mul_comm]
-        exact mul_comm_of_isElemAbelian hBs (hB₁V (key g hg)) (hB₁V (key h hh)))
+        exact Open.IsElemAbelian.comm hBs (hB₁V (key g hg)) (hB₁V (key h hh)))
       simpa using h1
     · have h1 := hker (⟨g, hg⟩ ^ p) (by
         rw [map_pow, hθ]

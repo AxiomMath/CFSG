@@ -37,7 +37,7 @@ theorem mb4_828_proved :
     have h2 : congrHom e g ∈ (rhoC11 AutPerm le_rfl).range := hnorm.le h1
     have h3 : congrHom e g ∈ H.map (congrHom e) := hH.symm.le h2
     exact (Subgroup.mem_map_iff_mem (congrHom_injective e)).1 h3
-  · have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  · have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ B1.card_elemAbelian hXe
     have hXc' : Nat.card ↥(X.map (congrHom e)) = 2 ^ 6 := by
       rw [Subgroup.card_map_of_injective (congrHom_injective e)]; exact hXc
     have hX2 : IsPGroup 2 ↥(X.map (congrHom e)) := hXe.isPGroup.map _

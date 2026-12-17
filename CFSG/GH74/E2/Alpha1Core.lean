@@ -31,17 +31,12 @@ open Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.Semidihedral
 
 section SD16Facts
 
-theorem sd16_central_involutions_aux :
-    ∀ x y z : SD16M, IsCentralInv16 x → IsCentralInv16 y →
-    IsCentralInv16 z → x = y ∨ x = z ∨ y = z :=
-  Certificates.certificate5005.2
-
 theorem sd16_central_involutions :
     ∀ x y z : SD16M, (∀ w, w * x = x * w) → x * x = 1 →
     (∀ w, w * y = y * w) → y * y = 1 → (∀ w, w * z = z * w) → z * z = 1 →
     x = y ∨ x = z ∨ y = z :=
   fun x y z hx hx2 hy hy2 hz hz2 =>
-    sd16_central_involutions_aux x y z ⟨hx, hx2⟩ ⟨hy, hy2⟩ ⟨hz, hz2⟩
+    CertificateChecks.Batch5005.sd16_central_involutions_aux_1 x y z ⟨hx, hx2⟩ ⟨hy, hy2⟩ ⟨hz, hz2⟩
 
 end SD16Facts
 

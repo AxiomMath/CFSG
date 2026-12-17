@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarPComp
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem spEnd_eq_map_conj_of_component {p : ℕ} (hp : p.Prime) {x y : G} {L K :
   have : Fact p.Prime := ⟨hp⟩
   have hLcomp : IsComponentOf (L.map (MulAut.conj T).toMonoidHom)
       (Subgroup.centralizer ({y} : Set G)) := by
-    have h := isComponentOf_map_mulEquiv' (MulAut.conj T) hL
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj T) hL
     rw [CFSG.LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton,
       centralizer_singleton_eq_of_zpowers_eq hzw] at h
     exact h

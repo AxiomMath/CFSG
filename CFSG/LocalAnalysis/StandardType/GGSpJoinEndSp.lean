@@ -13,82 +13,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras TauCeti.GLSymplecticFin
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem spEnd_eq_one_of_mul_self_of_commute {g t : SpecialLinearGroup (Fin 2) F}
-    (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) (hc : t * g = g * t) (ht : t * t = 1) :
-    t = 1 := by
-  let T : Matrix (Fin 2) (Fin 2) F := (t : Matrix (Fin 2) (Fin 2) F)
-  let G : Matrix (Fin 2) (Fin 2) F := (g : Matrix (Fin 2) (Fin 2) F)
-  have htrG : G 0 0 + G 1 1 ≠ 0 := by
-    rw [Matrix.trace_fin_two] at htr
-    simpa only [G] using htr
-  have htM : T * T = 1 := by
-    have := congrArg (fun x : SpecialLinearGroup (Fin 2) F => (x : Matrix (Fin 2) (Fin 2) F)) ht
-    simpa only [T, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] using this
-  have hcM : T * G = G * T := by
-    have := congrArg (fun x : SpecialLinearGroup (Fin 2) F => (x : Matrix (Fin 2) (Fin 2) F)) hc
-    simpa only [T, G, Matrix.SpecialLinearGroup.coe_mul] using this
-  have h00 : T 0 0 * T 0 0 + T 0 1 * T 1 0 = 1 := by
-    have := congrFun (congrFun htM 0) 0
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] using this
-  have h11 : T 1 0 * T 0 1 + T 1 1 * T 1 1 = 1 := by
-    have := congrFun (congrFun htM 1) 1
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] using this
-  have hsq : T 0 0 ^ 2 = T 1 1 ^ 2 := by
-    linear_combination h00 - h11
-  have hsum : T 0 0 + T 1 1 = 0 := by
-    have h : (T 0 0 + T 1 1) ^ 2 = 0 := by
-      rw [CharTwo.add_sq, hsq]
-      exact CharTwo.add_self_eq_zero (T 1 1 ^ 2)
-    rw [pow_two] at h
-    exact mul_self_eq_zero.mp h
-  have hp_eq_s : T 0 0 = T 1 1 := by
-    have h := add_eq_zero_iff_eq_neg.mp hsum
-    simpa only [CharTwo.neg_eq] using h
-  have hc01 : T 0 0 * G 0 1 + T 0 1 * G 1 1 = G 0 0 * T 0 1 + G 0 1 * T 1 1 := by
-    have := congrFun (congrFun hcM 0) 1
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two] using this
-  have hqG : T 0 1 * G 1 1 = G 0 0 * T 0 1 := by
-    linear_combination hc01 - G 0 1 * hp_eq_s
-  have hq0 : T 0 1 * (G 0 0 + G 1 1) = 0 := by
-    have h : T 0 1 * G 1 1 - G 0 0 * T 0 1 = 0 := sub_eq_zero.mpr hqG
-    rw [CharTwo.sub_eq_add, mul_comm (G 0 0) (T 0 1), ← mul_add,
-      add_comm (G 1 1) (G 0 0)] at h
-    exact h
-  have hq : T 0 1 = 0 := by
-    rcases mul_eq_zero.mp hq0 with h | h
-    · exact h
-    · exact absurd h htrG
-  have hc10 : T 1 0 * G 0 0 + T 1 1 * G 1 0 = G 1 0 * T 0 0 + G 1 1 * T 1 0 := by
-    have := congrFun (congrFun hcM 1) 0
-    simpa only [Matrix.mul_apply, Fin.sum_univ_two] using this
-  have hrG : T 1 0 * G 0 0 = G 1 1 * T 1 0 := by
-    linear_combination hc10 + G 1 0 * hp_eq_s
-  have hr0 : T 1 0 * (G 0 0 + G 1 1) = 0 := by
-    have h : T 1 0 * G 0 0 - G 1 1 * T 1 0 = 0 := sub_eq_zero.mpr hrG
-    rw [CharTwo.sub_eq_add, mul_comm (G 1 1) (T 1 0), ← mul_add] at h
-    exact h
-  have hr : T 1 0 = 0 := by
-    rcases mul_eq_zero.mp hr0 with h | h
-    · exact h
-    · exact absurd h htrG
-  have hp2 : T 0 0 * T 0 0 = 1 := by
-    have h := h00
-    rw [hq, hr, mul_zero, add_zero] at h
-    exact h
-  have hp : T 0 0 = 1 := by
-    have h : (T 0 0 + 1) ^ 2 = 0 := by
-      rw [CharTwo.add_sq]
-      simp only [pow_two, hp2, one_mul]
-      exact CharTwo.add_self_eq_zero 1
-    rw [pow_two] at h
-    have h' : T 0 0 + 1 = 0 := mul_self_eq_zero.mp h
-    have h'' := add_eq_zero_iff_eq_neg.mp h'
-    simpa only [CharTwo.neg_eq] using h''
-  have hps : T 1 1 = 1 := by rw [← hp_eq_s]; exact hp
-  exact Matrix.SpecialLinearGroup.ext t 1 (fun i j => by
-    fin_cases i <;> fin_cases j <;>
-      simp [T, hp, hps, hq, hr, Matrix.SpecialLinearGroup.coe_one])
-
 theorem spEnd_exists_lam_zero_of_commute_levi {m : ℕ} (_hm : 1 ≤ m) {u : StatedSp (m + 1) F}
     (hu : ∀ h : StatedSp m F, u * spLeviBlock m F h = spLeviBlock m F h * u) :
     ∃ g : SpecialLinearGroup (Fin 2) F, u = lam (0 : Fin (m + 1)) g := by
@@ -189,17 +113,6 @@ theorem spEnd_exists_lam_lam_of_commute {k : ℕ} (hk : 1 ≤ k) {g : SpecialLin
     Fin.succ_zero_eq_one]
 
 omit [CharP F 2] in
-private theorem spEnd_isSupp_iff_basic {n : ℕ} {A : Set (Fin n ⊕ Fin n)}
-    {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F} :
-    CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.IsSupp A M ↔
-      CFSG.ClassicalInvolution.Models.SymplecticPairs.IsSupp A M := by
-  constructor
-  · intro h x y hxy
-    exact h x y (not_and_or.mp hxy)
-  · intro h x y hxy
-    exact h x y (not_and_or.mpr hxy)
-
-omit [CharP F 2] in
 private theorem spEnd_isSupp_mat_elt {n : ℕ} {P : Set (Fin n ⊕ Fin n)}
     (r : RootSubgroupIndex n)
     (h1 : (pos1 r).1 ∈ P ∧ (pos1 r).2 ∈ P) (h2 : (pos2 r).1 ∈ P ∧ (pos2 r).2 ∈ P) (c : F) :
@@ -249,7 +162,7 @@ private theorem spEnd_isSupp_spLeviBlock_two {k : ℕ} (h : StatedSp (k + 1) F) 
         (fun i : Fin (k + 1) => i.succ.succ) :
         Fin (k + 1) ⊕ Fin (k + 1) → Fin (k + 2 + 1) ⊕ Fin (k + 2 + 1)))
       (mat (k + 2 + 1) F (spLeviBlock (k + 2) F (spLeviBlock (k + 1) F h))) := by
-  rw [spEnd_isSupp_iff_basic]
+  rw [SpJoin.isSupp_iff_basic]
   have h1 : CFSG.ClassicalInvolution.Models.SymplecticPairs.IsSupp
       (Set.range (Sum.map Fin.succ Fin.succ : Fin (k + 1) ⊕ Fin (k + 1) → Fin (k + 2) ⊕ Fin (k + 2)))
       (mat (k + 2) F (spLeviBlock (k + 1) F h)) :=
@@ -315,7 +228,7 @@ theorem spEnd_commute_weylRep_zero_levi_two {k : ℕ} (h : StatedSp (k + 1) F) :
         Sum.inr ⟨(0 : Fin (k + 2 + 1)).val + 1, hk⟩} :
         Set (Fin (k + 2 + 1) ⊕ Fin (k + 2 + 1)))
       (mat (k + 2 + 1) F (weylRep (k + 2 + 1) F 0)) := by
-    rw [spEnd_isSupp_iff_basic]
+    rw [SpJoin.isSupp_iff_basic]
     rw [CFSG.StandardType.weylRep_eq_elt_of_lt (k := (0 : Fin (k + 2 + 1))) hk]
     rw [map_mul, map_mul]
     refine ((spEnd_isSupp_mat_elt _ ⟨?_, ?_⟩ ⟨?_, ?_⟩ (1 : F)).mul

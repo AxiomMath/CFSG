@@ -4,6 +4,9 @@ public import CFSG.GH74.M12.Statements
 public import CFSG.Quasithin.EmptyFaithful.S1422Extra
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
 public import CFSG.Quasithin.Recognition.M12AmalInst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -73,27 +76,6 @@ theorem core_tel {H : Subgroup M12G} (hH : m12Data.T ≤ H) {q : M12G}
     (hq : q ∈ CFSG.Open.pCoreOf 2 H) : ∃ i : Fin 64, telG i = q :=
   (m12Data.mem_T_iff q).1 (pCoreOf_le_T hH hq)
 
-theorem closure_le_normalizer_of_conj {G : Type*} [Group G] (S : Set G) (K : Subgroup G)
-    (h : ∀ s ∈ S, ∀ k ∈ K, s * k * s⁻¹ ∈ K ∧ s⁻¹ * k * s ∈ K) :
-    Subgroup.closure S ≤ Subgroup.normalizer (K : Set G) := by
-  refine (Subgroup.closure_le _).2 fun s hs => ?_
-  rw [SetLike.mem_coe, Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => (h s hs k hk).1, fun hk => ?_⟩
-  have := (h s hs _ hk).2
-  have e : s⁻¹ * (s * k * s⁻¹) * s = k := by group
-  rwa [e] at this
-
-theorem map_map_symm_eq {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (M : Subgroup G) :
-    (M.map φ.toMonoidHom).map φ.symm.toMonoidHom = M := by
-  ext g
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨_, ⟨m, hm, rfl⟩, rfl⟩
-    simpa using hm
-  · intro hg
-    exact ⟨φ g, ⟨g, hg, rfl⟩, by simp⟩
-
 end General
 
 theorem m12_pair_iso {T' M₁ M₂ : Subgroup M12G} (h : IsYAmalgamPair T' M₁ M₂) :
@@ -119,7 +101,7 @@ theorem m12_pair_iso {T' M₁ M₂ : Subgroup M12G} (h : IsYAmalgamPair T' M₁ 
   let φ : M12G ≃* M12G := (MulAut.conj k).symm
   have hT'φ : T'.map φ.toMonoidHom = m12Data.T := by
     rw [hT'map]
-    exact map_map_symm_eq (MulAut.conj k) m12Data.T
+    exact map_symm_map_mulEquiv (MulAut.conj k) m12Data.T
   have hM : IsMaximalTwoLocal (M₁.map φ.toMonoidHom) := isMaximalTwoLocal_map φ hM₁
   have hTle : m12Data.T ≤ M₁.map φ.toMonoidHom := by
     rw [← hT'φ]
@@ -181,11 +163,6 @@ theorem A_elt : ∃ x₀ : ↥m12Data.A, orderOf x₀ = 3 ∧
     (pCoreEquiv m12Data.A ⟨y, hy⟩).2
   have hqx' : (q : M12G) * genG 3 = genG 3 * (q : M12G) := (congrArg Subtype.val hqx).symm
   exact Subtype.ext (A_core_central hq' hy' hqx')
-
-theorem eq_of_compL_eq {i j k : ℕ} (hi : i < 64) (hj : j < 64) (hk : k < 64)
-    (h : compL (tl i) (tl j) = tl k) : telG i * telG j = telG k :=
-  eq_of_reprG (reprG_mul (reprG_tel i hi) (reprG_tel j hj))
-    (show ReprG (compL (tl i) (tl j)) (telG k) by rw [h]; exact reprG_tel k hk)
 
 @[expose] def K0 : Subgroup M12G where
   carrier := {g | ∃ i ∈ KIdx, g = telG i}
@@ -359,29 +336,12 @@ theorem false_of_isQ8Sq_pCoreOf_B (h : IsQ8Sq ↥(CFSG.Open.pCoreOf 2 m12Data.B)
   have key' := congrArg Subtype.val key
   exact ne_of_reprG (reprG_tel 4 (by norm_num)) (reprG_tel 8 (by norm_num)) z_ne_u8_chk key'
 
-theorem isQ8Sq_pCoreOf_of_mulEquiv {G K : Type*} [Group G] [Group K] (H : Subgroup G)
-    (L : Subgroup K) (e : ↥H ≃* ↥L) (h : IsQ8Sq ↥(CFSG.Open.pCoreOf 2 H)) :
-    IsQ8Sq ↥(CFSG.Open.pCoreOf 2 L) := by
-  have h1 : IsQ8Sq ↥(CFSG.pCore 2 ↥H) := IsQ8Sq.of_mulEquiv (pCoreEquiv H).symm h
-  have h2 : ↥(CFSG.pCore 2 ↥H) ≃* ↥(CFSG.pCore 2 ↥L) :=
-    (e.subgroupMap (CFSG.pCore 2 ↥H)).trans (MulEquiv.subgroupCongr (CFSG.pCore_map_iso 2 e))
-  exact IsQ8Sq.of_mulEquiv (pCoreEquiv L) (IsQ8Sq.of_mulEquiv h2 h1)
-
-theorem exists_q8_normal_of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
-    (h : ∃ K ∈ CFSG.GH74.M12.q8Subgroups (CFSG.pCore 2 H), K.Normal) :
-    ∃ K' ∈ CFSG.GH74.M12.q8Subgroups (CFSG.pCore 2 H'), K'.Normal := by
-  obtain ⟨K, ⟨hle, ⟨iso⟩⟩, hnorm⟩ := h
-  refine ⟨K.map e.toMonoidHom, ⟨?_, ⟨(e.subgroupMap K).symm.trans iso⟩⟩,
-    hnorm.map _ e.surjective⟩
-  rw [← CFSG.pCore_map_iso 2 e]
-  exact Subgroup.map_mono hle
-
 theorem facts_of_mulEquiv_A {Hh : Type*} [Group Hh] (e : Hh ≃* ↥m12Data.A) :
     (∀ X : Sylow 3 Hh, ∀ q ∈ CFSG.pCore 2 Hh, (∀ x ∈ X, x * q = q * x) →
       ∀ y ∈ CFSG.pCore 2 Hh, q * y = y * q) ∧
     ∃ K ∈ CFSG.GH74.M12.q8Subgroups (CFSG.pCore 2 Hh), K.Normal := by
   have : Finite Hh := Finite.of_equiv _ e.symm.toEquiv
-  refine ⟨?_, exists_q8_normal_of_mulEquiv e.symm A_exists_q8_normal⟩
+  refine ⟨?_, GH74.M12.Hyp.exists_q8_normal_of_mulEquiv e.symm A_exists_q8_normal⟩
   obtain ⟨x₀, hx₀, hc⟩ := A_elt
   have hmap : (CFSG.pCore 2 Hh).map e.toMonoidHom = CFSG.pCore 2 ↥m12Data.A :=
     CFSG.pCore_map_iso 2 e

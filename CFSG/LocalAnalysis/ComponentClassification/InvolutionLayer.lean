@@ -25,7 +25,7 @@ theorem component_centralizes_normal_two {G : Type*} [Group G] [Finite G]
   let localTwo := normalTwo.subgroupOf centralizer
   let : Group.IsNilpotent localTwo := (htwo.comap_subtype).isNilpotent
   have hlocalCommutes := LocalComponents.commutes_with_solvable_subnormal component localTwo
-    hcomponent (Components.chain_of_mathlib_subnormal
+    hcomponent (IsSubnormal.of_mathlib
       (inferInstance : localTwo.Normal).isSubnormal)
   let cyclic := Subgroup.zpowers element
   have hcyclic : IsPGroup 2 cyclic := IsPGroup.of_card (n := 1)
@@ -96,7 +96,7 @@ theorem component_enters_layer {G : Type*} [Group G] [Finite G]
     obtain ⟨lift, hlift, rfl⟩ := Subgroup.mem_map.mp hmember
     exact hcontained hlift
   · let image := localComponent.map centralizer.subtype
-    let : Group.IsPerfect image := ⟨(Components.quasisimple_of_equiv
+    let : Group.IsPerfect image := ⟨(Open.IsQuasisimple.of_mulEquiv
       (localComponent.equivMapOfInjective centralizer.subtype centralizer.subtype_injective).symm
       hlocal.2.2).1⟩
     have hfixed : ⁅image, layer ⊓ centralizer⁆ = ⊥ := by

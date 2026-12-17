@@ -14,6 +14,7 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoDataAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0U3Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -121,9 +122,9 @@ theorem exists_u3Data [Fact p.Prime] (h : D1OneLieKZeroComp p P M H R Rbar K P' 
         ((S ⊓ pCorePreimage p M).subgroupOf H₁).map π₁ := by
       rw [← h3₁.d1MapPCore_eq h84 hD2, hXmap, hZeq]
       exact hZT
-    exact (le_of_map_mk_le_of_isPGroup hSH₁ hSp hc.liftX_le inf_le_left hmap).trans inf_le_right
+    exact (le_of_map_le_of_isPGroup hSH₁ hSp hc.liftX_le inf_le_left hmap).trans inf_le_right
   have hYX : ∀ {A : Subgroup G}, A ≤ S → A ≤ pCorePreimage p M → A ≤ X := fun hAS hAY =>
-    le_of_map_mk_le_of_isPGroup hSH₁ hSp hAS hc.liftX_le
+    le_of_map_le_of_isPGroup hSH₁ hSp hAS hc.liftX_le
       ((Subgroup.map_mono (Subgroup.comap_mono hAY)).trans hW)
   have hcommY : ∀ x ∈ U, ∀ y ∈ S ⊓ pCorePreimage p M, x * y = y * x := by
     intro x hx y hy

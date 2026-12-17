@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Defs
 import CFSG.GroupTheory.IrreducibleAbelianAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -292,14 +293,14 @@ private theorem eq_bot_or_top_of_repInvariant [Finite G] {d₁ d₂ : G}
       t₂ (QuotientGroup.mk s) = QuotientGroup.mk s')
     (P : Subgroup (repSec C S)) [P.Normal] (h₁ : ∀ q ∈ P, t₁ q ∈ P) (h₂ : ∀ q ∈ P, t₂ q ∈ P) :
     P = ⊥ ∨ P = ⊤ := by
-  have hd₁ : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_left (mem_zpowers d₁)
-  have hd₂ : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_right (mem_zpowers d₂)
+  have hd₁ : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_left (mem_zpowers d₁)
+  have hd₂ : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_right (mem_zpowers d₂)
   have hnorm : ∀ (d : G) (_ : d ∈ zpowers d₁ ⊔ zpowers d₂) (t : Monoid.End (repSec C S)),
       (∀ s s' : ↥S, (s' : G) = d * s * d⁻¹ →
         t (QuotientGroup.mk s) = QuotientGroup.mk s') →
       (∀ q ∈ P, t q ∈ P) → d ∈ normalizer (repPreim P : Set G) := by
     intro d hd t ht hP
-    refine mem_normalizer_of_conj_mem_of fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     obtain ⟨hkS, hkP⟩ := mem_repPreim.mp hk
     have hdk : d * k * d⁻¹ ∈ S := (mem_normalizer_iff.mp (hY.2.2.2.1 hd) k).mp hkS
     refine mem_repPreim.mpr ⟨hdk, ?_⟩
@@ -309,7 +310,7 @@ private theorem eq_bot_or_top_of_repInvariant [Finite G] {d₁ d₂ : G}
     sup_le (zpowers_le.mpr (hnorm d₁ hd₁ t₁ ht₁ h₁)) (zpowers_le.mpr (hnorm d₂ hd₂ t₂ ht₂ h₂))
   have hSJ : S ≤ normalizer (repPreim P : Set G) := by
     intro s hs
-    refine mem_normalizer_of_conj_mem_of fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     obtain ⟨hkS, hkP⟩ := mem_repPreim.mp hk
     have hsk : s * k * s⁻¹ ∈ S := S.mul_mem (S.mul_mem hs hkS) (S.inv_mem hs)
     refine mem_repPreim.mpr ⟨hsk, ?_⟩
@@ -360,7 +361,7 @@ section Elementary
 variable {C S : Subgroup G} [(C.subgroupOf S).Normal]
 
 private theorem repSec_nontrivial (hlt : C < S) : Nontrivial (repSec C S) := by
-  obtain ⟨s, hsS, hsC⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨s, hsS, hsC⟩ := _root_.exists_mem_notMem_of_lt hlt
   refine ⟨⟨QuotientGroup.mk ⟨s, hsS⟩, 1, fun h => hsC ?_⟩⟩
   exact mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h)
 
@@ -421,8 +422,8 @@ theorem exists_isChiEmb [Finite G] {ζ : GaloisField 2 n} {d₁ d₂ : G} {C S :
     ∃ φ β, IsChiEmb ζ d₁ d₂ C S φ β := by
   classical
   have : (C.subgroupOf S).Normal := (normal_subgroupOf_iff_le_normalizer hY.1.le).2 hY.2.1
-  have hd₁ : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_left (mem_zpowers d₁)
-  have hd₂ : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_right (mem_zpowers d₂)
+  have hd₁ : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_left (mem_zpowers d₁)
+  have hd₂ : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_right (mem_zpowers d₂)
   let a₁ : ↥(normalizer (S : Set G) ⊓ normalizer (C : Set G)) :=
     ⟨d₁, hY.2.2.2.1 hd₁, hY.2.2.1 hd₁⟩
   let a₂ : ↥(normalizer (S : Set G) ⊓ normalizer (C : Set G)) :=

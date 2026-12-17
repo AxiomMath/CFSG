@@ -105,7 +105,7 @@ theorem commute_of_disjoint_support {q q' : ModGL c.tag K} (hq : q ∈ Qθ c.tag
     simpa using h2
   exact baseChangeGL_injective (algebraMap K D.L) h3
 
-private theorem smul_mem_Bset_iff {β : Fin c.tag.rank → ℤ} (hβ : β ∈ Deg1 c.tag) :
+public theorem smul_mem_Bset_iff {β : Fin c.tag.rank → ℤ} (hβ : β ∈ Deg1 c.tag) :
     c.w • β ∈ Bset c ↔ β ∈ Bset c := by
   have hw := w_smul_highRoot c
   have hβr : IsRoot c.tag β := (CoordAux.mem_Deg1.1 hβ).1
@@ -119,7 +119,7 @@ private theorem smul_mem_Bset_iff {β : Fin c.tag.rank → ℤ} (hβ : β ∈ De
   exact ⟨fun h => ⟨hβ, h.2⟩, fun h => ⟨hwβ, h.2⟩⟩
 
 open Classical in
-private theorem isSig_pB {ε : (Fin c.tag.rank → ℤ) → D.L} {v : (Fin c.tag.rank → ℤ) → D.L}
+public theorem isSig_pB {ε : (Fin c.tag.rank → ℤ) → D.L} {v : (Fin c.tag.rank → ℤ) → D.L}
     (hv : IsSig D ε v) :
     IsSig D ε (fun β => if β ∈ Bset c then v β else 0) := by
   refine ⟨fun β hβ => ?_, fun β hβ => ?_⟩
@@ -175,7 +175,7 @@ theorem eq_zero_of_central {ε : (Fin c.tag.rank → ℤ) → D.L} (hε : Monomi
   have hunit : ∀ γ ∈ Bset c, (Pi.single γ (1 : D.L) : (Fin c.tag.rank → ℤ) → D.L) ∈ 𝒮 := by
     intro γ hγ
     have hx : D.g * pinnedX c.tag D.L γ 1 * D.g⁻¹ ∈ Qθ c.tag D.L :=
-      Lθ_conj_mem_Qθ D.g_mem (pinnedX_mem_Qθ_of_mem_Deg1 hγ.1 1)
+      Lθ_conj_mem_Qθ D.g_mem (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hγ.1 1)
     have hd := desc D hx
     have e : D.g⁻¹ * (D.g * pinnedX c.tag D.L γ 1 * D.g⁻¹) * D.g = pinnedX c.tag D.L γ 1 := by
       group

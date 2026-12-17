@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13CI10
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,13 +16,13 @@ theorem mem_klein {G : Type} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 
     g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
   have hN : ∀ n ∈ zpowers a, b * n * b⁻¹ ∈ zpowers a := by
     intro n hn
-    rcases mem_zpowers_sq_eq_one ha hn with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha hn with h | h
     · rw [h]; simp
     · rw [h]
       have : b * a * b⁻¹ = a := by rw [← hab]; group
       rw [this]; exact mem_zpowers a
   obtain ⟨k, hk, h⟩ := mem_sup_zpowers_of_conj hb hN hg
-  rcases mem_zpowers_sq_eq_one ha hk with h1 | h1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha hk with h1 | h1
   · rcases h with h | h
     · exact Or.inl (h.trans h1)
     · exact Or.inr (Or.inr (Or.inl (by rw [h, h1, one_mul])))
@@ -81,16 +83,16 @@ theorem mem_QB1 (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (h11 : b₁ * b₁ = 1
     have hle : c.Qs ⊔ zpowers b₁ ≤
         (c.Qs ⊔ zpowers b₁).comap (MulAut.conj b₂).toMonoidHom := by
       refine sup_le (fun q hq => ?_) (fun u hu => ?_)
-      · refine Subgroup.mem_comap.2 (mem_sup_left ?_)
+      · refine Subgroup.mem_comap.2 (Subgroup.mem_sup_left ?_)
         simpa [MulAut.conj_apply] using c.B_conj_Qs hb₂ hq
       · apply Subgroup.mem_comap.2
-        rcases mem_zpowers_sq_eq_one h11 hu with h | h
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h11 hu with h | h
         · rw [h]; simp
         · rw [h]
           have : b₂ * b₁ * b₂⁻¹ = b₁ := by rw [← h12]; group
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
           rw [this]
-          exact mem_sup_right (mem_zpowers b₁)
+          exact Subgroup.mem_sup_right (mem_zpowers b₁)
     have := hle hn
     simpa [MulAut.conj_apply] using this
   obtain ⟨k, hk, h⟩ := mem_sup_zpowers_of_conj h22 hN2 hy
@@ -118,9 +120,9 @@ theorem card_QB1_ge (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (h22 : b₂ * b₂
     intro b hb
     rcases hb with h | h | h | h
     · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact mem_sup_left (mem_zpowers b₁)
-    · rw [h]; exact mem_sup_right (mem_zpowers b₂)
-    · rw [h]; exact mul_mem (mem_sup_left (mem_zpowers b₁)) (mem_sup_right (mem_zpowers b₂))
+    · rw [h]; exact Subgroup.mem_sup_left (mem_zpowers b₁)
+    · rw [h]; exact Subgroup.mem_sup_right (mem_zpowers b₂)
+    · rw [h]; exact mul_mem (Subgroup.mem_sup_left (mem_zpowers b₁)) (Subgroup.mem_sup_right (mem_zpowers b₂))
   have hb12 : b₁ * b₂ ≠ 1 := by
     intro h
     apply h3
@@ -161,7 +163,7 @@ theorem card_QB1_ge (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (h22 : b₂ * b₂
     rw [hqq, hbb]
   have hsub : (fun p : G × G => p.1 * p.2) '' ((c.Qs : Set G) ×ˢ Bset) ⊆ (c.QB1 b₁ b₂ : Set G) := by
     rintro _ ⟨⟨q, b⟩, ⟨hq, hb⟩, rfl⟩
-    exact mul_mem (mem_sup_left hq) (mem_sup_right (hBmem b hb))
+    exact mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (hBmem b hb))
   have h4 := Set.ncard_le_ncard hsub (Set.toFinite _)
   have hQc : Set.ncard (c.Qs : Set G) = 1024 := by
     rw [← Nat.card_coe_set_eq]; exact c.card_Qs

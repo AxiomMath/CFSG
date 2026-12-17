@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.CarterFS79Sylow
 public import CFSG.RankThree.PartTwo.Sec21.CarterFS79Fusion
 public import CFSG.GroupTheory.QuasiDihedralFusion.CharPowerStructure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -12,21 +13,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 
 variable {H : Type} [Group H] [Finite H]
 variable {b t b₁ b₂ : H} {J : Subgroup H}
-
-omit [Finite H] in
-private theorem eq_or_eq_inv_of_mem_zpowers' {b : H} (hb : orderOf b = 3) {x : H}
-    (hx : x ∈ Subgroup.zpowers b) (hx1 : x ≠ 1) : x = b ∨ x = b⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hb] at hx1 ⊢
-  have hk : (k % ((3 : ℕ) : ℤ)) = 0 ∨ k % ((3 : ℕ) : ℤ) = 1 ∨
-      k % ((3 : ℕ) : ℤ) = 2 := by omega
-  rcases hk with h0 | h0 | h0 <;> rw [h0] at hx1 ⊢
-  · exact absurd (zpow_zero b) hx1
-  · left; exact zpow_one b
-  · right
-    have hb3 : b ^ 3 = 1 := by rw [← hb]; exact pow_orderOf_eq_one b
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ, hb3])
 
 omit [Finite H] in
 theorem conj_eq_self_of_odd_of_mem_zpowers {b g : H} (hb : orderOf b = 3)
@@ -82,11 +68,6 @@ theorem conj_eq_self_of_odd_of_mem_zpowers {b g : H} (hb : orderOf b = 3)
     norm_num at hdvd
 
 
-theorem odd_card_oddCore' (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  rw [CFSG.QuasiDihedralFusion.oddCore_eq_pPrimeCore X]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem FS79Hyp.pgroup_le_cen (h : FS79Hyp b t b₁ b₂ J) {S : Subgroup H} (hS : IsPGroup 3 S)
     (hbS : b ∈ S) : S ≤ Cen b := by
   classical
@@ -138,7 +119,7 @@ theorem FS79Hyp.inf_oddCore_eq_bot (h : FS79Hyp b t b₁ b₂ J) :
     rw [Subgroup.card_map_of_injective e.injective]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : K ≤ J)).toEquiv
   have hKodd : Odd (Nat.card K) :=
-    (odd_card_oddCore' H).of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_right : K ≤ O))
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_right : K ≤ O))
   by_cases hN : N = ⊥
   · have hKj : Kj = ⊥ := by
       exact (Subgroup.map_eq_bot_iff_of_injective Kj e.injective).mp hN
@@ -181,7 +162,7 @@ theorem FS79Hyp.isSylowOf_zpowers_oddCore (h : FS79Hyp b t b₁ b₂ J) (hb : b 
     Subgroup.mem_zpowers b), rfl⟩
   have hSC : S ≤ Cen b := h.pgroup_le_cen hS3 hbS
   have hSN : S ≤ Nor (Subgroup.zpowers b) := hSC.trans h.cen_le_nor
-  obtain ⟨n, hnN, hn⟩ := L14.exists_conj_le_sylowOf (G := H) h.isSylow_B_N hSN hS3
+  obtain ⟨n, hnN, hn⟩ := FF79.exists_conj_le_sylowOf (G := H) h.isSylow_B_N hSN hS3
   set S' : Subgroup H := conjBy n S with hS'
   have hS'B : S' ≤ B := by
     rintro _ ⟨x, hx, rfl⟩

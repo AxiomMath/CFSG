@@ -69,19 +69,6 @@ theorem l510_unique_invol {X : Type} [Group X] [Finite X] {r r₁ : X} (hr₁ : 
   congr 1
   omega
 
-theorem fieldPart_ne_one_of_fixedCond {F : Type} [Field F] [Finite F] {Q : Type} [Group Q]
-    (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) (e : Q ≃* SpecialLinearGroup (Fin 2) F)
-    (φ : MulAut Q) (hφ1 : φ ≠ 1) (hf : FixedCond Q φ) :
-    (gammaOf hodd h3 (MulAut.congr e φ)).right ≠ 1 := by
-  intro hσ
-  have hα1 : MulAut.congr e φ ≠ 1 := fun h =>
-    hφ1 ((MulAut.congr e).injective (h.trans (map_one _).symm))
-  obtain ⟨G, hG⟩ := eq_slConjugation_of_right_eq_one hodd h3 _ hσ
-  apply not_fixedCond_of_comm φ _ hf
-  apply comm_fixed_of_congr e φ
-  rw [hG]
-  exact fixed_comm_of_slConjugation G (hG ▸ hα1)
-
 theorem fieldAutHom_std {F : Type} [Field F] [Finite F] (σ : F ≃+* F) :
     fieldAutHom (L2.equivPSL F).symm σ = psl2FieldAut F σ := by
   have h : toPSL (L2.equivPSL F).symm = MulEquiv.refl (PSL2 F) := by

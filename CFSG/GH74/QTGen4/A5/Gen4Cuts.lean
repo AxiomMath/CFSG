@@ -81,7 +81,7 @@ theorem natural_card_exp {G : Type} [Group G] {A U : Subgroup G} {n : ℕ} {F : 
   have hinj : Function.Injective β := by
     rw [← MonoidHom.ker_eq_bot_iff, hker, Subgroup.bot_subgroupOf]
   have h2 : (2 : F) = 0 := by
-    have h1 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+    have h1 : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow, Nat.cast_ofNat] at h1
     exact pow_eq_zero_iff hn |>.mp h1
   refine ⟨?_, ?_⟩

@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofExcl
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsS
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofSe
 public import CFSG.RankThree.PartTwo.Sec10.Step1012ClaimProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -36,7 +37,7 @@ theorem step1012SClaim_of (h48 : Sec4.Item4_8) (hGL : KS1012GL34) (hAut : KS1012
     inf_le_left.trans (inf_le_left.trans inf_le_left)
   have hXe : X ≤ Subgroup.centralizer ({e} : Set G) := inf_le_left.trans inf_le_right
   have hXd : X ≤ Subgroup.centralizer ({d} : Set G) := inf_le_right
-  have hX2 : IsPGroup 2 X := (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hXO
+  have hX2 : IsPGroup 2 X := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hXO
   have hXθU : X ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (U : Set G)) :=
     hXO.trans (Subgroup.map_mono ((solvable_prime_complement_core_characterization
       (H := Subgroup.centralizer (U : Set G)) Nat.prime_three).2.2.2.2.2.2 2 Nat.prime_two
@@ -44,8 +45,8 @@ theorem step1012SClaim_of (h48 : Sec4.Item4_8) (hGL : KS1012GL34) (hAut : KS1012
   have hXU : X ≤ Subgroup.normalizer (U : Set G) :=
     (hXO.trans (SteinbergBY.inSubgroup_pCore_le 2 _)).trans (Subgroup.centralizer_le_normalizer _)
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_inf (SteinbergBY.mem_normalizer_inf
-      (SteinbergBY.mem_normalizer_inf
+    mem_normalizer_inf_of_mem (mem_normalizer_inf_of_mem
+      (mem_normalizer_inf_of_mem
         (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 2 _
           (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hUA hx)))
         (Sec10XSteps.normalizer_le_normalizer_centralizer_of (hSA hx)))
@@ -69,7 +70,7 @@ theorem step1012SClaim_of (h48 : Sec4.Item4_8) (hGL : KS1012GL34) (hAut : KS1012
   have hUθe := le_theta_e h1011 h hdL he hec hXO hXe hea
   have h' := Sec10XProof.sec10Std_of_mem_closure h he hec
   have hUe : sec10U L e = U := Sec10XProof.sec10U_eq_of_mem_closure h he hec
-  have hA3 : IsPGroup 3 A := Sec4.isPGroup_of_isElemAbelian h.mem_partTwoF.1
+  have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' h.mem_partTwoF.1
   have hAab : IsMulCommutative A := h.mem_partTwoF.1.1
   obtain ⟨Se, hSesyl, hSeA, hUSe, hXSe⟩ := exists_isSylowOf_theta_normalized hA3 hAab
     (Sec10XProof.le_centralizer_of_mem h heA) hU2' hUθe hUA hX2 hXe hAX hXU

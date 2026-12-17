@@ -151,7 +151,7 @@ theorem card_mul_lt_of_coordsOne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ζ : 
   have hζu1 : ζu ≠ 1 := fun h1 => hζ.ne_one hp.one_lt (by rw [← hζu, h1, Units.val_one])
   obtain ⟨T, hT⟩ := exists_hom_of_supp_two hζu1 hζup h hι3 hEN hmono
   let _ : MulAction ↥E ι := MulAction.compHom ι T
-  have hEp : IsPGroup p ↥E := TableB.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p ↥E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   obtain ⟨z, hz⟩ := hEp.nonempty_fixed_point_of_prime_not_dvd_card ι
     (by rwa [Nat.card_eq_fintype_card])
   have hTz : ∀ g : ↥E, T g z = z := fun g => hz g

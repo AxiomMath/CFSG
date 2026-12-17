@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Filter.Sporadic.Spec
 public import Certificates.Data.CFSGNative.Filter.PermSec
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -120,7 +121,7 @@ theorem step_rel (hmul : ∀ {X Y g h}, rel X g → rel Y h → rel (O.mul X Y) 
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt hr]
+    rw [getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨gi, mi⟩ := hR i hi
       obtain ⟨gj, mj⟩ := hR j hj
@@ -134,7 +135,7 @@ theorem step_rel (hmul : ∀ {X Y g h}, rel X g → rel Y h → rel (O.mul X Y) 
     refine ⟨hs, fun r hr => ?_⟩
     rw [hs] at hr
     simp only [Ops.step, Array.set!]
-    rw [OpsSpec.getElem!_setIfInBounds_of_lt hr]
+    rw [getElem!_setIfInBounds_of_lt' hr]
     split
     · obtain ⟨gi, mi⟩ := hR i hi
       exact ⟨gi ^ e, pow_rel hmul hone mi e⟩

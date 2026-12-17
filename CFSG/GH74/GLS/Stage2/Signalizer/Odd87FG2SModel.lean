@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SCross
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHTD4Odd
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87G2Three
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,12 +90,12 @@ theorem g2_noPNorm_cross {Y : Type} [Group Y] [Finite Y] {r f : ℕ} (hr : r.Pri
         Odd (Nat.card F₁) ∧ Odd (Nat.card F₂) ∧ ringChar F₁ ≠ p ∧ ringChar F₂ ≠ p := by
     intro e he he1
     obtain ⟨F, hF, hFin, S, hcard, hSz⟩ :=
-      CFSG.GH74.GLS.IVK.GHInv.exists_shape_G2 hr hr2 hm e (orderOf_eq_two_of_inv he he1)
+      CFSG.GH74.GLS.IVK.GHInv.exists_shape_G2 hr hr2 hm e (OddStandard.Solomon75.sca_orderOf_two he he1)
     have hodd' : Odd (Nat.card F) := by rw [hcard]; exact (hr.odd_of_ne_two hr2).pow
     have hch : ringChar F = r := ringChar_eq_of_card hr hcard
     exact ⟨F, F, hF, hF, hFin, hFin, S, hodd', hodd', by rw [hch]; exact hpr.symm, by rw [hch]; exact hpr.symm⟩
   obtain ⟨F, hF, hFin, S, hcard, hSz⟩ :=
-    CFSG.GH74.GLS.IVK.GHInv.exists_shape_G2 hr hr2 hm u (orderOf_eq_two_of_inv hu hu1)
+    CFSG.GH74.GLS.IVK.GHInv.exists_shape_G2 hr hr2 hm u (OddStandard.Solomon75.sca_orderOf_two hu hu1)
   have hodd' : Odd (Nat.card F) := by rw [hcard]; exact (hr.odd_of_ne_two hr2).pow
   have hch : ringChar F = r := ringChar_eq_of_card hr hcard
   obtain ⟨d, hd4, hdw, hdiv⟩ := cross_char_core hu hp2 hodd hShape S hSz hodd' (by rw [hcard]; exact h5)
@@ -144,7 +146,7 @@ theorem td4_noPNorm_cross {Y : Type} [Group Y] [Finite Y] {r f : ℕ} (hr : r.Pr
         Odd (Nat.card F₁) ∧ Odd (Nat.card F₂) ∧ ringChar F₁ ≠ p ∧ ringChar F₂ ≠ p := by
     intro e he he1
     obtain ⟨F₁, F₂, hF₁, hF₂, hFin₁, hFin₂, S, hc₁, hc₂, hSz⟩ :=
-      CFSG.GH74.GLS.IVK.GHInv.exists_shape_D4 hr hr2 hm e (orderOf_eq_two_of_inv he he1)
+      CFSG.GH74.GLS.IVK.GHInv.exists_shape_D4 hr hr2 hm e (OddStandard.Solomon75.sca_orderOf_two he he1)
     have hodd₁ : Odd (Nat.card F₁) := by rw [hc₁]; exact ((hr.odd_of_ne_two hr2).pow).pow
     have hodd₂ : Odd (Nat.card F₂) := by rw [hc₂]; exact (hr.odd_of_ne_two hr2).pow
     have hch₁ : ringChar F₁ = r := ringChar_eq_of_card (f := f * 3) hr (by rw [hc₁, ← pow_mul])
@@ -152,7 +154,7 @@ theorem td4_noPNorm_cross {Y : Type} [Group Y] [Finite Y] {r f : ℕ} (hr : r.Pr
     exact ⟨F₁, F₂, hF₁, hF₂, hFin₁, hFin₂, S, hodd₁, hodd₂, by rw [hch₁]; exact hpr.symm,
       by rw [hch₂]; exact hpr.symm⟩
   obtain ⟨F₁, F₂, hF₁, hF₂, hFin₁, hFin₂, S, hc₁, hc₂, hSz⟩ :=
-    CFSG.GH74.GLS.IVK.GHInv.exists_shape_D4 hr hr2 hm u (orderOf_eq_two_of_inv hu hu1)
+    CFSG.GH74.GLS.IVK.GHInv.exists_shape_D4 hr hr2 hm u (OddStandard.Solomon75.sca_orderOf_two hu hu1)
   have hodd₁ : Odd (Nat.card F₁) := by rw [hc₁]; exact ((hr.odd_of_ne_two hr2).pow).pow
   have hch₁ : ringChar F₁ = r := ringChar_eq_of_card (f := f * 3) hr (by rw [hc₁, ← pow_mul])
   have h27 : 27 ≤ Nat.card F₁ := by

@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.SL2Cyclic
 public import CFSG.LocalAnalysis.AGL81I.Section3.SL3Arith
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSL3DLeI
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenSL3MaxParFinal
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.LocalAnalysis.AGL81I.Section3.GammaBasics
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenNormalizer

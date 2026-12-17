@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec63Count
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -40,11 +41,11 @@ theorem Sec63Cfg.exists_fixed_bar (h48 : Sec48) (c : Sec63Cfg T T₁ n m x T₃)
   have hT₁ab : IsElemAbelian 2 T₁ := hx₀ ▸ isElemAbelian_conjSubgroup hP.wc.1 x₀
   have hT₃ab : IsElemAbelian 2 T₃ := hg ▸ isElemAbelian_conjSubgroup hP.wc.1 g
   have hVab : IsElemAbelian 2 (barSub T (normIn T₁ T)) :=
-    isElemAbelian_barSub (isElemAbelian_subgroup_of_le hT₁ab (normIn_le _ _))
+    isElemAbelian_barSub (IsElemAbelian.mono hT₁ab (normIn_le _ _))
   have hL₁2 : IsPGroup 2 (normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian hT₁ab).to_le (normIn_le _ _)
+    (Quasithin.G92.isPGroup_two_of_elem hT₁ab).to_le (normIn_le _ _)
   have hA'2 : IsPGroup 2 (normIn T₃ T) :=
-    (isPGroup_two_of_isElemAbelian hT₃ab).to_le (normIn_le _ _)
+    (Quasithin.G92.isPGroup_two_of_elem hT₃ab).to_le (normIn_le _ _)
   have hWC : IsWC (barSub T (normIn T₁ T)) := h48 G T T₁ c.ctx.hy c.ctx.hS c.ctx.hI
   have hU : IsPGroup 2 ↥(barSub T (normIn T₃ T) ⊔ barSub T (normIn T₁ T)) :=
     (isPGroup_barSub hW).to_le (sup_le (barSub_mono le_sup_left) (barSub_mono le_sup_right))

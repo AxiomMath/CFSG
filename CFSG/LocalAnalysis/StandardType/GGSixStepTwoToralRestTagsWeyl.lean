@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoToralRestTags
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -140,7 +142,7 @@ theorem card_le_mul_of_weyl {p : ℕ} (hp : p.Prime) {V L₁ Q : Subgroup G} (hV
     change π (⟨v, hv⟩ * (π ⟨v, hv⟩)⁻¹) = 1
     rw [map_mul, map_inv, hππ, mul_inv_cancel]
   have hcard1 : Nat.card V ≤ Nat.card Cc * Nat.card Kk := by
-    rw [← ggSup_card_eq_of_commute (fun x hx y hy => hcommG x (hCcV hx) y (hKkV hy)) hinf]
+    rw [← card_sup_eq_mul (fun x hx y hy => hcommG x (hCcV hx) y (hKkV hy)) hinf]
     exact Subgroup.card_le_of_le hVle
   have hcardC : Nat.card Cc ≤ p ^ 2 := (Subgroup.card_le_of_le hCcE).trans hE
   have : Fact p.Prime := ⟨hp⟩
@@ -158,7 +160,7 @@ theorem card_le_mul_of_weyl {p : ℕ} (hp : p.Prime) {V L₁ Q : Subgroup G} (hV
     rw [← h1, (MonoidHom.mem_ker).mp ha]
     rfl
   have hcard2 : Nat.card ↥(Subgroup.zpowers b ⊔ Kk) = p * Nat.card Kk := by
-    rw [ggSup_card_eq_of_commute (fun x hx y hy =>
+    rw [card_sup_eq_mul (fun x hx y hy =>
       hcommG x (Subgroup.zpowers_le.mpr hbV hx) y (hKkV hy)) hinf2, Nat.card_zpowers, hbo]
   have hle : Subgroup.zpowers b ⊔ Kk ≤ V ⊓ (Subgroup.zpowers b ⊔ L₁) :=
     sup_le (le_inf (Subgroup.zpowers_le.mpr hbV) le_sup_left)

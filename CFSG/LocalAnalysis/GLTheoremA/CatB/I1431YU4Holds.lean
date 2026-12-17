@@ -7,24 +7,13 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU5Cat
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YCase2
 public import CFSG.LieType.BorelTits.HeldFlagSU
 public import CFSG.LieType.SeitzGeneration.HeisSmallModel
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU4
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
-
-theorem eq_one_of_pow_two_three {G : Type} [Group G] {t : G} {j k : ℕ}
-    (h2 : t ^ (2 ^ j) = 1) (h3 : t ^ (3 ^ k) = 1) : t = 1 := by
-  have d : orderOf t ∣ Nat.gcd (2 ^ j) (3 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow j k (by norm_num))] at d
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp d)
-
-theorem pow_three_of_mem_center {Q : Type} [Group Q] (hZ : IsPGroup 3 (Subgroup.center Q))
-    {a : Q} (ha : a ∈ Subgroup.center Q) : ∃ k : ℕ, a ^ (3 ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hZ ⟨a, ha⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YU4
 
@@ -92,7 +81,7 @@ theorem i1431YU4Eight_holds : I1431YU4Eight := by
       have h1 : e (QuotientGroup.mk t) = 1 := htι
       exact (QuotientGroup.eq_one_iff t).mp ((map_eq_one_iff e e.injective).mp h1)
     obtain ⟨k, hk⟩ := pow_three_of_mem_center hZ htZ
-    exact eq_one_of_pow_two_three (by simpa using congrArg Subtype.val hj) hk
+    exact Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (by simpa using congrArg Subtype.val hj) hk
   have hT'2 : IsPGroup 2 T' := by
     intro x
     obtain ⟨t, htT, hteq⟩ := Subgroup.mem_map.mp x.2

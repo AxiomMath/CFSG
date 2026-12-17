@@ -20,22 +20,6 @@ private theorem pCoreOf_isPGroup' [Finite G] [Fact p.Prime] (H : Subgroup G) :
 private theorem pCoreOf_le' (H : Subgroup G) : pCoreOf p H ≤ H :=
   Subgroup.map_subtype_le _
 
-private theorem le_pCoreOf_of_normal' {N H : Subgroup G} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) : N ≤ pCoreOf p H := by
-  have hsub : IsPGroup p (N.subgroupOf H) :=
-    hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  have hcore : N.subgroupOf H ≤ CFSG.pCore p ↥H := by
-    rw [CFSG.pCore_eq_iSup]
-    exact le_iSup_of_le (N.subgroupOf H) (le_iSup_of_le hN (le_iSup_of_le hsub le_rfl))
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNH]
-  exact Subgroup.map_mono hcore
-
-private theorem le_pCoreOf_of_le_normalizer' {N H : Subgroup G} (hNH : N ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (N : Set G)) (hp : IsPGroup p N) :
-    N ≤ pCoreOf p H :=
-  le_pCoreOf_of_normal' hNH
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hnorm) hp
-
 private theorem le_normalizer_pCoreOf' (H : Subgroup G) :
     H ≤ Subgroup.normalizer (pCoreOf p H : Set G) := by
   have hforward : ∀ g ∈ H, ∀ x ∈ pCoreOf p H, g * x * g⁻¹ ∈ pCoreOf p H := by

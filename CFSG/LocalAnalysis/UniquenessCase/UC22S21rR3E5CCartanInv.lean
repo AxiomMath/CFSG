@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rHpCartan
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CCartanG
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CCartanH
 public import CFSG.Quasithin.Background.HTriSolv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,25 +16,6 @@ open CFSG.QuasithinUnique (IsSylowTwoOf)
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem uc22r3e5c_normalizer_inf_of_mem {C H : Subgroup G} {b : G}
-    (hbC : b ∈ Subgroup.normalizer (C : Set G)) (hbH : b ∈ H) :
-    b ∈ Subgroup.normalizer ((C ⊓ H : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨hxC, hxH⟩ := Subgroup.mem_inf.mp hx
-    exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hbC x).mp hxC,
-      H.mul_mem (H.mul_mem hbH hxH) (H.inv_mem hbH)⟩
-  · intro hx
-    obtain ⟨hxC, hxH⟩ := Subgroup.mem_inf.mp hx
-    have h1 : b⁻¹ * (b * x * b⁻¹) * (b⁻¹)⁻¹ = x := by group
-    rw [← h1]
-    exact Subgroup.mem_inf.mpr
-      ⟨(Subgroup.mem_normalizer_iff.mp (inv_mem hbC) _).mp hxC,
-        H.mul_mem (H.mul_mem (H.inv_mem hbH) hxH) (H.inv_mem (H.inv_mem hbH))⟩
 
 theorem uc22r3e5c_exists_cartan_inv
     {D : Data G} {Ch : Choice2011 G} (h5 : S21_5 D Ch) (h1930 : H1930 D) (c : Ctx21 D Ch)

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2M23NXB
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23BSW
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23GL4
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23NX
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -320,20 +322,6 @@ theorem mem_pCoreOf_of_mem_centralizerModO2_of_lie
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact (hmemN _).mp h1
 
-omit [Finite G] in
-theorem eq_one_of_isPGroup_two_three {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : IsPGroup 3 B)
-    {g : G} (hgA : g ∈ A) (hgB : g ∈ B) : g = 1 := by
-  obtain ⟨a, ha⟩ := hA ⟨g, hgA⟩
-  obtain ⟨b, hb⟩ := hB ⟨g, hgB⟩
-  have h1 : orderOf g ∣ 2 ^ a :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val ha)
-  have h2 : orderOf g ∣ 3 ^ b :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hb)
-  have hcop : Nat.Coprime (2 ^ a) (3 ^ b) := Nat.Coprime.pow a b (by norm_num)
-  have hc : Nat.Coprime (orderOf g) (orderOf g) := (hcop.coprime_dvd_left h1).coprime_dvd_right h2
-  rw [Nat.coprime_self] at hc
-  exact orderOf_eq_one_iff.mp hc
-
 theorem card_eq_three_of_isSylowIn {M L : Subgroup G}
     (hV : IsVFacts M L) (hlie : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 2)
     (hcard : ∀ z ∈ M ⊓ centralizerModO2 L, orderOf z = 3 →
@@ -456,7 +444,7 @@ theorem stmt5_2_15_of
     rw [e]
     exact M.mul_mem (M.mul_mem hcM (hCM hg')) (M.inv_mem hcM)
   have hC180' : Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) = 180 := by
-    rw [card_centralizer_conj]
+    rw [LocalAnalysis.GLTheoremA.I1416Rows.card_centralizer_conj']
     exact hC180
   have hr' : (c * r * c⁻¹) * (c * x * c⁻¹) * (c * r * c⁻¹)⁻¹ = (c * x * c⁻¹)⁻¹ := by
     calc (c * r * c⁻¹) * (c * x * c⁻¹) * (c * r * c⁻¹)⁻¹ = c * (r * x * r⁻¹) * c⁻¹ := by group

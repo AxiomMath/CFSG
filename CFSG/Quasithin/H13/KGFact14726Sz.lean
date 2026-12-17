@@ -10,6 +10,8 @@ public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.He.Simple
 public import CFSG.Sporadic.Ru
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,25 +19,6 @@ namespace CFSG.Quasithin.H13.KG726Sz
 
 open CFSG.Blueprint CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1 CFSG.Assembly.LowTwoRank
 open CFSG.RankThree.PartTwo.KFacts
-
-theorem three_dvd_card_of_mem {α : Type*} [Group α] {H : Subgroup α} {w : α} (hw : w ∈ H)
-    (h3 : w ^ 3 = 1) (h1 : w ≠ 1) : 3 ∣ Nat.card H := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have ho : orderOf (⟨w, hw⟩ : H) = 3 :=
-    orderOf_eq_prime (Subtype.ext (by simpa using h3)) fun h => h1 (congrArg Subtype.val h)
-  rw [← ho]
-  exact orderOf_dvd_natCard _
-
-theorem three_dvd_card_alternatingGroup {n : ℕ} (hn : 3 ≤ n) :
-    3 ∣ Nat.card (alternatingGroup (Fin n)) := by
-  have h3 : (Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨1, by omega⟩ *
-      Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨2, by omega⟩).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
-      (by simp [Fin.ext_iff])
-  have ho : orderOf (⟨_, h3.mem_alternatingGroup⟩ : alternatingGroup (Fin n)) = 3 := by
-    rw [Subgroup.orderOf_mk, h3.orderOf]
-  rw [← ho]
-  exact orderOf_dvd_natCard _
 
 theorem three_dvd_card_m11 : 3 ∣ Nat.card (NativeSporadic.Carrier .M11) := by
   set a : Equiv.Perm (Fin 11) :=

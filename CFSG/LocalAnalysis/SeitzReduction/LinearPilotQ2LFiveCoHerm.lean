@@ -24,22 +24,13 @@ structure HFormF4 {n : ℕ} (h : (Fin n → F4) → (Fin n → F4) → F4) : Pro
   swap : ∀ x y, h y x = (h x y) ^ 2
   nondeg : ∀ x, (∀ y, h x y = 0) → x = 0
 
-theorem f4_sq_sq : ∀ c : F4, (c ^ 2) ^ 2 = c := by decide
-
-theorem f4_sq_add : ∀ a b : F4, (a + b) ^ 2 = a ^ 2 + b ^ 2 := by decide
-
-theorem f4_eq_zero_of_sq_eq : ∀ c : F4, c ^ 2 = c → c ≠ 1 → c = 0 := by decide
-
-theorem f4_polar_key : ∀ a : F4, a + a ^ 2 = 0 → F4.ω ^ 2 * a + F4.ω * a ^ 2 = 0 → a = 0 := by
-  decide
-
 namespace HFormF4
 
 variable {n : ℕ} {h : (Fin n → F4) → (Fin n → F4) → F4} (hh : HFormF4 h)
 include hh
 
 theorem add_right (x y y' : Fin n → F4) : h x (y + y') = h x y + h x y' := by
-  rw [hh.swap (y + y') x, hh.add_left, f4_sq_add, ← hh.swap y x, ← hh.swap y' x]
+  rw [hh.swap (y + y') x, hh.add_left, Monster.B.Classical.ThreePlane.sq_add_F4, ← hh.swap y x, ← hh.swap y' x]
 
 theorem smul_right (c : F4) (x y : Fin n → F4) : h x (c • y) = c ^ 2 * h x y := by
   rw [hh.swap (c • y) x, hh.smul_left, mul_pow, ← hh.swap y x]
@@ -84,7 +75,7 @@ theorem polar {x w : Fin n → F4} (hx : h x x = 0) (hw : h w w = 0) (h1 : h (x 
       hh.smul_right, hw, hh.swap x w]; ring
   rw [e1] at h1
   rw [e2] at h2
-  exact f4_polar_key _ h1 h2
+  exact Fischer.polar_key _ h1 h2
 
 noncomputable def toLin {k : ℕ} (b : Fin k → Fin n → F4) : (Fin n → F4) →ₗ[F4] (Fin k → F4) where
   toFun x i := h x (b i)
@@ -182,7 +173,7 @@ theorem hFormF4_hermF4 {n : ℕ} {A : Matrix (Fin n) (Fin n) F4} (hA : ∀ i j, 
   swap x y := by
     have key : ∀ i j, y j * A j i * x i ^ 2 = (x i * A i j * y j ^ 2) ^ 2 := by
       intro i j
-      rw [mul_pow, mul_pow, ← hA, f4_sq_sq]
+      rw [mul_pow, mul_pow, ← hA, F4.sq_sq]
       ring
     calc hermF4 A y x = ∑ j, ∑ i, y j * A j i * x i ^ 2 := rfl
       _ = ∑ i, ∑ j, y j * A j i * x i ^ 2 := Finset.sum_comm
@@ -233,8 +224,6 @@ theorem coe_mul_graphFieldSL_inv {F : Type*} [Field F] [CharP F 2]
   simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, graphFieldSL_apply, inv_inv,
     RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.transpose_apply, frobenius_def]
 
-theorem f4_mul_sq_eq_one : ∀ c : F4, c ≠ 0 → c * c ^ 2 = 1 := by decide
-
 theorem exists_eq_inv_mul_graphFieldSL (x : SpecialLinearGroup (Fin 3) F4)
     (hx : x * graphFieldSL F4 x = 1) :
     ∃ C : SpecialLinearGroup (Fin 3) F4, x = C⁻¹ * graphFieldSL F4 C := by
@@ -258,7 +247,7 @@ theorem exists_eq_inv_mul_graphFieldSL (x : SpecialLinearGroup (Fin 3) F4)
   set Q := fr P with hQdef
   have hQQ : fr Q = P := by
     ext i j
-    rw [hfr_apply, hQdef, hfr_apply, f4_sq_sq]
+    rw [hfr_apply, hQdef, hfr_apply, F4.sq_sq]
   have hxA : (x : Matrix (Fin 3) (Fin 3) F4) * A = 1 := by
     rw [hAdef, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
       Matrix.SpecialLinearGroup.coe_one]
@@ -283,7 +272,7 @@ theorem exists_eq_inv_mul_graphFieldSL (x : SpecialLinearGroup (Fin 3) F4)
   have hDD : D * (fr D)ᵀ = 1 := by
     have key : (Q.det)⁻¹ * ((Q.det) ^ 2)⁻¹ = 1 := by
       rw [← inv_pow]
-      exact f4_mul_sq_eq_one _ (inv_ne_zero hδ0)
+      exact Monster.B.Classical.Plane.cube_eq_one_of_ne_zero _ (inv_ne_zero hδ0)
     ext i j
     rw [Matrix.mul_apply, Fin.sum_univ_three]
     simp only [Matrix.transpose_apply, hfr_apply, hD, Matrix.diagonal_apply]

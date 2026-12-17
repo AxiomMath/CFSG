@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma35
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -117,7 +118,7 @@ theorem eq_of_two_A4 {A C Λ₁ Λ₂ V₂ : Subgroup G} (e : ↥A ≃* alternat
     (hΛ₂ : IsA4Block Λ₂ V₂) {z : G} (hzΛ₂ : z ∈ Λ₂) (hzΛ₁ : z ∉ Λ₁) (hz2 : z * z = 1)
     (hzN : z ∈ normalizer (Λ₁ : Set G)) : C = A := by
   by_contra hCne
-  have hAcard : Nat.card ↥A = 360 := (Nat.card_congr e.toEquiv).trans card_alt6'
+  have hAcard : Nat.card ↥A = 360 := (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hAsimple : IsSimpleGroup ↥A :=
     (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
   have hCtop : C.subgroupOf A ≠ ⊤ := by

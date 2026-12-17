@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorsionTwF4Card
 public import CFSG.LocalAnalysis.StandardType.GGTorsionClassical
 public import CFSG.LocalAnalysis.StandardType.GGTorsionOrders
 import CFSG.LocalAnalysis.StandardType.GGExclNoIso
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,51 +27,10 @@ private theorem e67_shift_le (k : ℕ) {q : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
   rw [hqk]
   omega
 
-private theorem e67_not_three_dvd_two_pow (n : ℕ) : ¬ 3 ∣ 2 ^ n := by
-  intro h
-  have h2 : 3 ∣ 2 := Nat.prime_three.dvd_of_dvd_pow h
-  norm_num at h2
-
-private theorem e67_two_le_two_pow {n : ℕ} (hn : 1 ≤ n) : 2 ≤ 2 ^ n := by
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
-private theorem e67_three_dvd_sq_sub_one {q : ℕ} (hq : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have hq1 : 1 ≤ q := Nat.pos_of_ne_zero fun h => hq (h ▸ dvd_zero 3)
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hq1), Nat.cast_pow,
-    Nat.cast_one, sub_eq_zero]
-  have h0 : ((q : ℕ) : ZMod 3) ≠ 0 := fun h => hq ((ZMod.natCast_eq_zero_iff q 3).1 h)
-  generalize ((q : ℕ) : ZMod 3) = z at h0 ⊢
-  revert z
-  decide
-
-private theorem e67_three_dvd_ordE6 {q : ℕ} (hq : ¬ 3 ∣ q) : 3 ∣ CFSG.Open.ordE6 q := by
-  have hq1 : 1 ≤ q := Nat.pos_of_ne_zero fun h => hq (h ▸ dvd_zero 3)
-  have h2 : 3 ∣ q ^ 2 - 1 := e67_three_dvd_sq_sub_one hq
-  have h6 : 3 ∣ q ^ 6 - 1 := by
-    have h := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 3
-    rw [one_pow, ← pow_mul] at h
-    exact h2.trans h
-  have hnum : 9 ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
-      (q ^ 5 - 1) * (q ^ 2 - 1) := by
-    have h9 : (9 : ℕ) = 3 * 3 := by norm_num
-    rw [h9]
-    exact Nat.mul_dvd_mul (Dvd.dvd.mul_right (Dvd.dvd.mul_left h6 _) _) h2
-  have hg : Nat.gcd 3 (q - 1) = 1 ∨ Nat.gcd 3 (q - 1) = 3 :=
-    (Nat.Prime.eq_one_or_self_of_dvd Nat.prime_three) _ (Nat.gcd_dvd_left 3 (q - 1))
-  unfold CFSG.Open.ordE6
-  obtain ⟨m, hm⟩ := hnum
-  rw [hm]
-  rcases hg with h | h
-  · rw [h, Nat.div_one]
-    exact Dvd.intro (3 * m) (by ring)
-  · rw [h, show 9 * m = 3 * (3 * m) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
-    exact Dvd.intro m rfl
-
 private theorem e67_three_dvd_ordTwistedE6 {q : ℕ} (hq : ¬ 3 ∣ q) :
     3 ∣ CFSG.Open.ordTwistedE6 q := by
   have hq1 : 1 ≤ q := Nat.pos_of_ne_zero fun h => hq (h ▸ dvd_zero 3)
-  have h2 : 3 ∣ q ^ 2 - 1 := e67_three_dvd_sq_sub_one hq
+  have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq
   have h6 : 3 ∣ q ^ 6 - 1 := by
     have h := Nat.sub_dvd_pow_sub_pow (q ^ 2) 1 3
     rw [one_pow, ← pow_mul] at h
@@ -93,7 +53,7 @@ private theorem e67_three_dvd_ordTwistedE6 {q : ℕ} (hq : ¬ 3 ∣ q) :
 
 private theorem e67_three_dvd_ordE7 {q : ℕ} (hq2 : 2 ∣ q) (hq3 : ¬ 3 ∣ q) :
     3 ∣ CFSG.Open.ordE7 q := by
-  have h2 : 3 ∣ q ^ 2 - 1 := e67_three_dvd_sq_sub_one hq3
+  have h2 : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq3
   have hF : 3 ∣ (q ^ 18 - 1) * (q ^ 14 - 1) * (q ^ 12 - 1) * (q ^ 10 - 1) *
       (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 2 - 1) :=
     h2.trans (dvd_mul_of_dvd_right (dvd_refl (q ^ 2 - 1))
@@ -120,7 +80,7 @@ private theorem e67_three_dvd_ordE7 {q : ℕ} (hq2 : 2 ∣ q) (hq3 : ¬ 3 ∣ q)
     rw [show 2 * 3 = 6 by norm_num]
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2num hnum
 
-private theorem e67_pow70_le_ordE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Open.ordE6 q := by
+public theorem e67_pow70_le_ordE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Open.ordE6 q := by
   have hq2 : 3 ≤ q ^ 2 := by
     calc 3 ≤ 4 := by norm_num
       _ = 2 ^ 2 := by norm_num
@@ -154,7 +114,7 @@ private theorem e67_pow70_le_ordE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Op
     _ ≤ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 - 1) *
         (q ^ 2 - 1)) := Nat.mul_le_mul_left _ h3F
 
-private theorem e67_pow70_le_ordTwistedE6 {q : ℕ} (hq : 2 ≤ q) :
+public theorem e67_pow70_le_ordTwistedE6 {q : ℕ} (hq : 2 ≤ q) :
     q ^ 70 ≤ CFSG.Open.ordTwistedE6 q := by
   have hq2 : 3 ≤ q ^ 2 := by
     calc 3 ≤ 4 := by norm_num
@@ -191,7 +151,7 @@ private theorem e67_pow70_le_ordTwistedE6 {q : ℕ} (hq : 2 ≤ q) :
     _ ≤ q ^ 36 * ((q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) *
         (q ^ 2 - 1)) := Nat.mul_le_mul_left _ h3F
 
-private theorem e67_pow70_le_ordE7 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Open.ordE7 q := by
+public theorem e67_pow70_le_ordE7 {q : ℕ} (hq : 2 ≤ q) : q ^ 70 ≤ CFSG.Open.ordE7 q := by
   have h18 : q ^ 17 ≤ q ^ 18 - 1 := e67_shift_le 18 hq (by norm_num)
   have h14 : q ^ 13 ≤ q ^ 14 - 1 := e67_shift_le 14 hq (by norm_num)
   have h12 : q ^ 11 ≤ q ^ 12 - 1 := e67_shift_le 12 hq (by norm_num)
@@ -303,22 +263,22 @@ theorem ggTorsion_markingE67_card
     dsimp only [MarkedModel, markTag, markRank, markChar, markDeg] at hM
     have hR : Nat.card R = CFSG.Open.ordE6 (2 ^ n) :=
       CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM
-    exact ⟨by rw [hcard, hR]; exact e67_three_dvd_ordE6 (e67_not_three_dvd_two_pow n),
+    exact ⟨by rw [hcard, hR]; exact HardMathSupport.Timmesfeld.CrossChar.three_dvd_ordE6 (not_three_dvd_two_pow n),
       by
         rw [hcard, hR]
-        exact le_trans (Nat.pow_le_pow_left (e67_two_le_two_pow hn) 70)
-          (e67_pow70_le_ordE6 (e67_two_le_two_pow hn))⟩
+        exact le_trans (Nat.pow_le_pow_left (two_le_two_pow hn) 70)
+          (e67_pow70_le_ordE6 (two_le_two_pow hn))⟩
   · subst hT
     dsimp only [LargeEvenInLambda2] at hlab
     obtain ⟨hn, -⟩ := hlab
     dsimp only [MarkedModel, markTag, markRank, markChar, markDeg] at hM
     have hR : Nat.card R = CFSG.Open.ordTwistedE6 (2 ^ n) :=
       CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM
-    exact ⟨by rw [hcard, hR]; exact e67_three_dvd_ordTwistedE6 (e67_not_three_dvd_two_pow n),
+    exact ⟨by rw [hcard, hR]; exact e67_three_dvd_ordTwistedE6 (not_three_dvd_two_pow n),
       by
         rw [hcard, hR]
-        exact le_trans (Nat.pow_le_pow_left (e67_two_le_two_pow hn) 70)
-          (e67_pow70_le_ordTwistedE6 (e67_two_le_two_pow hn))⟩
+        exact le_trans (Nat.pow_le_pow_left (two_le_two_pow hn) 70)
+          (e67_pow70_le_ordTwistedE6 (two_le_two_pow hn))⟩
   · subst hT
     dsimp only [LargeEvenInLambda2] at hlab
     obtain ⟨hn, -⟩ := hlab
@@ -329,11 +289,11 @@ theorem ggTorsion_markingE67_card
         rw [hcard, hR]
         exact e67_three_dvd_ordE7
           (dvd_trans (by norm_num : (2 : ℕ) ∣ 2) (dvd_pow_self 2 (by omega)))
-          (e67_not_three_dvd_two_pow n),
+          (not_three_dvd_two_pow n),
       by
         rw [hcard, hR]
-        exact le_trans (Nat.pow_le_pow_left (e67_two_le_two_pow hn) 70)
-          (e67_pow70_le_ordE7 (e67_two_le_two_pow hn))⟩
+        exact le_trans (Nat.pow_le_pow_left (two_le_two_pow hn) 70)
+          (e67_pow70_le_ordE7 (two_le_two_pow hn))⟩
 
 theorem ggTorsionKnownOverTags_mono {P P' T : LargeEvenLabel → Prop}
     (h : GGTorsionKnownOverTags P T) (hP : ∀ lab, P' lab → P lab) :

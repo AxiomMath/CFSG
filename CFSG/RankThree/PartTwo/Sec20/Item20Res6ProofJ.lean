@@ -61,14 +61,14 @@ theorem ne_top (h : SettingJ G A M H) : M ≠ ⊤ := by
   exact h.mem_scriptM_H.1.2 M (lt_of_le_of_ne (hM ▸ le_top) h.ne) h.mem_scriptM.1.1
 
 theorem isKGroup (h : SettingJ G A M H) : CFSG.Open.IsKGroup ↥M :=
-  CFSG.KCore.KProperNonab.kGroupNonab CFSG.Open.isCatalogGroup_isoInvariant h.kProper M h.ne_top
+  CFSG.KCore.KProperNonab.kGroupNonab LocalAnalysis.GLTheoremA.H248.isoInvariant_isCatalogGroup h.kProper M h.ne_top
 
 theorem asc81bHyp (h : SettingJ G A M H) : Asc81bHyp M (CFSG.Open.pCoreOf 2 H) where
   twoRadical := ⟨h.twoCore_le_M, h.twoCore_ne_bot, h.twoCore_eq⟩
   charTwo := h.charTwoType M h.mem_scriptM.1.1
   cgs := by
     rw [AGLEmbedding.maxTwoLocal_cgsIn_eq_inf
-      (Item194Proof.glbIsMaxTwoLocal_of_isMaximalTwoLocal h.mem_scriptM_H.1),
+      (CGT.Foote82.glb_of_isMaximalTwoLocal h.mem_scriptM_H.1),
       h.normalizer_twoCore]
 
 theorem mem_scriptJ_iff (h : SettingJ G A M H) {K : Subgroup G} :
@@ -108,7 +108,7 @@ theorem scriptJ_nonempty (h : SettingJ G A M H) (h84 : Asc81bEightFour) (h316 : 
     intro hle
     apply h.not_twoCore_le
     intro x hx
-    exact (Item194Proof.mem_pCore_iff (⟨x, h.twoCore_le_M hx⟩ : M)).mp
+    exact (Quasithin.szN4_mem_pCore_iff (⟨x, h.twoCore_le_M hx⟩ : M)).mp
       (hle (Subgroup.mem_subgroupOf.mpr hx))
   rcases AGLEmbedding.exists_component_not_le_normalizer_or_not_le_centralizer hS2 hSQ with
     ⟨Lbar, hLbar, hnot⟩ | hodd

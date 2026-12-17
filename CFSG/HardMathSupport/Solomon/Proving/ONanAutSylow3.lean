@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Proving.Fi22AutTables
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -23,10 +25,10 @@ theorem onan_card_mulAut_three_part
     rw [Nat.card_congr e.toEquiv]
     exact (hOrd TauCeti.SporadicName.ONan).trans rfl
   have hnab : ∃ a b : S, a * b ≠ b * a := by
-    apply fi22_exists_noncomm
+    apply exists_noncomm_of_simple_not_prime
     rw [hcardS]
     norm_num
-  have hcenter : Subgroup.center S = ⊥ := fi22_center_eq_bot hnab
+  have hcenter : Subgroup.center S = ⊥ := center_eq_bot_of_nonabelian hnab
   have hout : Nat.card (Outer S) ≤ 2 :=
     hOut S hsimpS hnab TauCeti.SporadicName.ONan ⟨e⟩
   have hmul : Nat.card (MulAut S) = Nat.card S * Nat.card (Outer S) :=

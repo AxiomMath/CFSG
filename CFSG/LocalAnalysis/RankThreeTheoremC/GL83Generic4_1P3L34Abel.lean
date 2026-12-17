@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34KFacts3
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Abelb
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Abelc
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Abeld
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1Struct3
 
 public section
 
@@ -52,7 +53,7 @@ theorem l34_stepL (hS : Setting G) (hU0 : FullCoreLocal G) (_hD1 : TheoremD1 G)
   set ρ : C →* GenericReduced 3 x := QuotientGroup.mk' O with hρ
   have hDn := l34_reducedCentralizer_normal hJ
   obtain ⟨hKn, hKc, hKt⟩ := l34_quot_data hS hU0 hK1 hK2 hp hM hgen hJ
-  rw [l34Img_J_eq] at hKn hKc hKt
+  rw [a6s_img_J_eq] at hKn hKc hKt
   set π := QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore with hπ
   have hker : π.ker = reducedCentralizerOfJ x J := by
     rw [hπ, QuotientGroup.ker_mk', Subgroup.normalCore_eq_self]

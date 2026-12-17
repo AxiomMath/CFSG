@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB51SL3J
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_sl3Split [Finite V] (hA21 : AsA21SQTKSection) (hB42 : AsB42) (hA3
     (hU : commV L ∉ IrrPlus L ⊤) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (eL : ↥L ≃* ↥(StatedSL 3 K)) : Nonempty (SL3Split G L) := by
   obtain ⟨s⟩ := exists_sl3Std hA21 hB42 hA36 hIH hV h hU hK eL
-  have : CharP s.K 2 := charP_two_of_card_eq s.hK
+  have : CharP s.K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' s.hK
   have hq : 2 ∣ Nat.card s.K := by
     rw [s.hK]
     rcases Nat.eq_zero_or_pos s.n with h0 | h0
@@ -113,7 +114,7 @@ theorem SL3Split.hLI' : L ≤ stabSub s.I' := by
     have h1 := s.hσe γ y
     rw [hγ] at h1
     exact (s.mem_I').2 ⟨_, h1.symm⟩
-  exact mem_stabSub_of_inv (key l hl) (key l⁻¹ (L.inv_mem hl))
+  exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (key l hl) (key l⁻¹ (L.inv_mem hl))
 
 @[expose] noncomputable def SL3Split.e₁' : NatSec L s.I' ⊥ s.K :=
   (s.e₂.restrict s.I'_le s.sup_eq).ofEq s.inf_eq_bot

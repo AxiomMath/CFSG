@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmiCount
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,7 +23,7 @@ theorem gmi_not_dvd {f k n : ℕ} (hf : 2 ≤ f) :
   have ha15 : 15 ≤ a := by omega
   have haodd : Odd a := by
     rw [ha, ← pow_mul]
-    exact CFSG.Monster.B.Recog.GoldschmidtArith.odd_two_pow_sub_one (by omega)
+    exact osg_odd_two_pow_sub_one (by omega)
   have h1 : a ∣ 2 ^ n * (4 * ((2 ^ f) ^ 2) ^ k - 1) := (Dvd.intro_left _ rfl).trans hdvd
   have hcop : Nat.Coprime a (2 ^ n) := Nat.Coprime.pow_right n (Nat.coprime_two_right.mpr haodd)
   have h2 : a ∣ 4 * ((2 ^ f) ^ 2) ^ k - 1 := hcop.dvd_of_dvd_mul_left h1

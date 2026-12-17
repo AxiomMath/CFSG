@@ -2,34 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin.H13.U43
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_central_involution_of_ne_bot {A : Subgroup G} (hA : IsPGroup 2 A) (h1 : A ≠ ⊥) :
-    ∃ c ∈ A, orderOf c = 2 ∧ ∀ s ∈ A, s * c = c * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial A := (Subgroup.nontrivial_iff_ne_bot A).2 h1
-  have hcnt : Nontrivial (Subgroup.center A) := hA.center_nontrivial
-  have hZ : IsPGroup 2 (Subgroup.center A) := hA.to_subgroup _
-  have hdvd : 2 ∣ Nat.card (Subgroup.center A) := by
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hZ
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      have h1 : Nat.card (Subgroup.center A) = 1 := by simpa using hk
-      have := Finite.one_lt_card_iff_nontrivial.mpr hcnt
-      omega
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center A) 2 hdvd
-  refine ⟨((y : A) : G), (y : A).2, ?_, fun s hs => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-    exact hy
-  · have := Subgroup.mem_center_iff.mp y.2 ⟨s, hs⟩
-    exact congrArg Subtype.val this
 
 omit [Finite G] in
 theorem commute_pow_conj_of_normalizes {A : Subgroup G} {y c : G}

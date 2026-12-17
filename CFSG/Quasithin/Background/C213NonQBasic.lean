@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.C41PfKG
 public import CFSG.Quasithin.Background.C48SporSetup
 public import CFSG.Quasithin.Background.A1cA132Struct
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.HomocyclicFrattini
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -90,14 +93,14 @@ theorem commutator_eq_of_card_sq [Finite G] {p : ℕ} (hp : p.Prime) {F L : Subg
   · exact absurd (Subgroup.eq_bot_of_card_eq _ (by simpa using hj)) hne
   · exfalso
     have hLC : L ≤ Subgroup.normalizer ((⁅F, L⁆ : Subgroup G) : Set G) :=
-      C48Spor.le_normalizer_commutator_right' F L
+      le_normalizer_commutator_right' F L
     have hcyc : IsCyclic ↥⁅F, L⁆ := isCyclic_of_prime_card (by simpa using hj)
     set ψ : ↥L →* MulAut ↥⁅F, L⁆ :=
       (Subgroup.normalizerMonoidHom ⁅F, L⁆).comp (Subgroup.inclusion hLC) with hψ
     have hcomm : ∀ a b : MulAut ↥⁅F, L⁆, a * b = b * a := fun a b =>
       (IsCyclic.mulAutMulEquiv ↥⁅F, L⁆).injective (by rw [map_mul, map_mul, mul_comm])
     have hrange : ψ.range = ⊥ := by
-      refine C41Pf.eq_bot_of_perfect_of_isSolvable ?_ ?_
+      refine AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable ?_ ?_
       · rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
         congr 1
         apply Subgroup.map_injective L.subtype_injective
@@ -151,7 +154,7 @@ theorem commutator_eq_bot_of_le_frattini [Finite G] {q : ℕ} [Fact q.Prime] {P 
     exact hy
   have hq : IsPGroup q ↥(autQuotient (frattini ↥P)).ker := isPGroup_ker_autQuotient_frattini hP
   have hrange : ψ.range = ⊥ := by
-    refine C41Pf.eq_bot_of_perfect_of_isSolvable ?_ ?_
+    refine AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable ?_ ?_
     · rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
       congr 1
       apply Subgroup.map_injective L.subtype_injective
@@ -237,9 +240,9 @@ theorem commutator_eq_or_eq_bot [Finite G] {q : ℕ} [Fact q.Prime] {P L : Subgr
     simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mem_normalizer_iff.mp (hLP hl) x
   have hLbp : ⁅Lb, Lb⁆ = Lb := by
-    rw [hLb, ← Subgroup.map_commutator, ← C48Spor.commutator_subgroupOf_of_le hLX hLX, hL]
+    rw [hLb, ← Subgroup.map_commutator, ← commutator_subgroupOf_insp hLX hLX, hL]
   have hcomm : ⁅Pb, Lb⁆ = ((⁅P, L⁆).subgroupOf X).map π := by
-    rw [hPb, hLb, ← Subgroup.map_commutator, ← C48Spor.commutator_subgroupOf_of_le hPX hLX]
+    rw [hPb, hLb, ← Subgroup.map_commutator, ← commutator_subgroupOf_insp hPX hLX]
   have hcPL : ⁅P, L⁆ ≤ P := by
     rw [Subgroup.commutator_le]
     intro x hx l hl
@@ -293,18 +296,6 @@ theorem card_frattini_quotient_of_isPOnePlusTwo {q : ℕ} [Fact q.Prime] {X : Ty
   have : q ^ 3 = q ^ 2 * q := by ring
   rw [this] at h1
   exact (Nat.eq_of_mul_eq_mul_right hq h1).symm
-
-theorem card_frattini_quotient_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (X ⧸ frattini X) = Nat.card (Y ⧸ frattini Y) := by
-  have h : (frattini X).map e.toMonoidHom = frattini Y := by
-    apply le_antisymm
-    · rw [Subgroup.map_le_iff_le_comap]
-      exact frattini_le_comap_frattini_of_surjective (φ := e.toMonoidHom) e.surjective
-    · intro y hy
-      refine ⟨e.symm y, ?_, by simp⟩
-      exact frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective
-        hy
-  exact Nat.card_congr (QuotientGroup.congr _ _ e h).toEquiv
 
 theorem card_frattini_quotient_of_isHomocyclicRank2 {q : ℕ} [Fact q.Prime] {X : Type} [Group X]
     (hX : IsHomocyclicRank2 q X) : Nat.card (X ⧸ frattini X) = q ^ 2 := by

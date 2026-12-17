@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeDatum
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentLSide
 import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +38,7 @@ private theorem absurd_of_beta_range {B : Type*} {R : Type} [Group B] [Finite B]
         _ = Nat.card β.range * Nat.card β.ker := h1.symm
     exact Nat.le_of_mul_le_mul_right h hkpos
   have hinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   let E : Subgroup R := β.range.comap (MulAut.conj : R →* MulAut R)
   have hEcard : Nat.card E = Nat.card β.range := by
     have hmap : Subgroup.map (MulAut.conj : R →* MulAut R) E = β.range :=
@@ -111,7 +114,7 @@ theorem ggStdSubNotTriD4Input_of_tablePThree
       largeEvenRawDatum_exists hraw
     have : IsSimpleGroup R := hsimple
     have hZ : Subgroup.center R = ⊥ :=
-      center_eq_bot_of_isSimpleGroup_of_nonabelian hnonab
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
     have hBJ : B ≤ Subgroup.normalizer (J : Set G) := le_normalizer_of_stdSub hS hst hDJ.1
     let β : ↥B →* MulAut R := ggBeta J θ hBJ
     have hrange : IsElemAbelian 3 β.range :=

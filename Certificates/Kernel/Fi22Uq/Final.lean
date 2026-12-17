@@ -8,6 +8,8 @@ import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Data.CFSGNative.Fi22.Inv
+import CFSG.Init.GetElem
+import CFSG.Shared.Certificates.Kernel.Fi22Core.Conj
 
 public section
 
@@ -99,8 +101,6 @@ theorem tab_bne {X Y : Table} {f g : Nat → Nat} (hX : TR 3510 X f) (hY : TR 35
   rw [(hX.2 q hq').1, (hY.2 q hq').1] at e
   exact hne e
 
-theorem arr_get (A : Array Nat) (n : Nat) : A[n]! = A.toList[n]! := Array.getElem!_toList.symm
-
 theorem dp_lt : ∀ j < 22, (uqDp[j]!).1 < 1024 ∧ (uqDp[j]!).2 < 128 := by decide
 
 theorem bas_lt : ∀ i < 10, uqBas[i]! < 22 := by decide
@@ -123,10 +123,10 @@ theorem dP_TR {j : Nat} (hj : j < 22) :
     TR 3510 (compT 3510 (tabK 0)[(uqDp[j]!).1]! (tabK 1)[(uqDp[j]!).2]!) (dK j) := by
   obtain ⟨c0, c1⟩ := cnts
   obtain ⟨h0, h1⟩ := dp_lt j hj
-  refine CFSG.KS.Fi22L.TR_congr (CFSG.KS.RelTR.compT_TR (tab_TR (i := 0) (by norm_num) (by rw [c0]; exact h0))
+  refine CFSG.KC.Co2Eleven.Snd.tr_congr (CFSG.KS.RelTR.compT_TR (tab_TR (i := 0) (by norm_num) (by rw [c0]; exact h0))
     (tab_TR (i := 1) (by norm_num) (by rw [c1]; exact h1))) fun x _ => ?_
   unfold dK gK
-  rw [Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 noncomputable abbrev DT : Array Table := uqD (tabK 0) (tabK 1) uqDp
 
@@ -165,13 +165,13 @@ theorem fj_ok {j : Nat} (hj : j < 22) :
   simp only [Bool.and_eq_true, Bool.not_eq_true']
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · have hS : InJ (KernelFi22S.sq (dK j)) :=
-      (hG.comp hG).congr fun x _ => by unfold KernelFi22S.sq; rw [Raw.Orb.strictN_eq]
+      (hG.comp hG).congr fun x _ => by unfold KernelFi22S.sq; rw [QMdlK.strictN_q]
     unfold CFSG.Sporadic.Th.Native.invoOK
     rw [TW.allIn_iff]
     intro x hx
     have e := hS.eq_id h1 x hx
     unfold KernelFi22S.sq at e
-    rw [Raw.Orb.strictN_eq] at e
+    rw [QMdlK.strictN_q] at e
     rw [(hT.2 x hx).1, (hT.2 _ (hT.2 x hx).2).1, e, beq_self_eq_true]
   · obtain ⟨q, hq, hne⟩ := anyMv_spec h2
     have hq' := QL_lt q hq
@@ -179,17 +179,17 @@ theorem fj_ok {j : Nat} (hj : j < 22) :
     rw [(hT.2 q hq').1]
     simpa using hne
   · have hH : InJ fun x => strictN (gA x) (dK j) :=
-      (hG.comp inJ_gA).congr fun x _ => Raw.Orb.strictN_eq _ _
+      (hG.comp inJ_gA).congr fun x _ => QMdlK.strictN_q _ _
     have hC : InJ (cb fun x => strictN (gA x) (dK j)) :=
-      (hH.comp (hH.comp hH)).congr fun x _ => by unfold cb; simp only [Raw.Orb.strictN_eq]
+      (hH.comp (hH.comp hH)).congr fun x _ => by unfold cb; simp only [QMdlK.strictN_q]
     refine order3OK_of (H := fun x => dK j (gA x)) (fun x hx => ⟨?_, ?_⟩) fun x hx => ?_
     · rw [ap_compT' _ _ hx, (KernelFi22C.alpha_get hx).1]
       change ap _ (Fi22Cent.gA x) = _
-      rw [(hT.2 _ (gA_lt' hx)).1]
-    · exact hG.lt (gA_lt' hx)
+      rw [(hT.2 _ (KernelFi22Cent.gA_lt hx)).1]
+    · exact hG.lt (KernelFi22Cent.gA_lt hx)
     · have e := hC.eq_id h3 x hx
       unfold cb at e
-      simp only [Raw.Orb.strictN_eq] at e
+      simp only [QMdlK.strictN_q] at e
       exact e
 
 theorem dist_ok {i j : Nat} (hi : i < 22) (hj : j < 22) : (i == j || DT[i]! != DT[j]!) = true := by
@@ -210,11 +210,11 @@ theorem comm_ok {i j : Nat} (hi : i < 10) (hj : j < 10) :
     (CFSG.KS.RelTR.compT_TR (BT_TR hj) (BT_TR hi)) hij hji fun q hq => ?_
   rcases Nat.lt_trichotomy j i with h | rfl | h
   · have e := eqQ_spec (Raw.Orb.allN_iff.1 (Raw.Orb.allN_iff.1 c25230comm_ok i hi) j h) q hq
-    simp only [Raw.Orb.strictN_eq] at e
+    simp only [QMdlK.strictN_q] at e
     exact e
   · rfl
   · have e := eqQ_spec (Raw.Orb.allN_iff.1 (Raw.Orb.allN_iff.1 c25230comm_ok j hj) i h) q hq
-    simp only [Raw.Orb.strictN_eq] at e
+    simp only [QMdlK.strictN_q] at e
     exact e.symm
 
 theorem phi_gen (m : Nat) : ∀ l : List Nat, (∀ i ∈ l, i < 10) →
@@ -227,15 +227,15 @@ theorem phi_gen (m : Nat) : ∀ l : List Nat, (∀ i ∈ l, i < 10) →
     have e : ∀ x, phiL m (i :: l) x = if m.testBit i then bK i (phiL m l x) else phiL m l x := by
       intro x
       change strictN (phiL m l x) (fun y => nIf(m.testBit i, bK i y, y)) = _
-      rw [Raw.Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
       cases m.testBit i <;> rfl
     simp only [List.foldr_cons]
     by_cases hm : m.testBit i = true
     · rw [ite_eq_left hm]
-      exact ⟨CFSG.KS.Fi22L.TR_congr (CFSG.KS.RelTR.compT_TR (BT_TR hi) ih1) fun x _ => by rw [e, ite_eq_left hm],
+      exact ⟨CFSG.KC.Co2Eleven.Snd.tr_congr (CFSG.KS.RelTR.compT_TR (BT_TR hi) ih1) fun x _ => by rw [e, ite_eq_left hm],
         ((inJ_bK hi).comp ih2).congr fun x _ => by rw [e, ite_eq_left hm]⟩
     · rw [ite_eq_right hm]
-      exact ⟨CFSG.KS.Fi22L.TR_congr ih1 fun x _ => by rw [e, ite_eq_right hm],
+      exact ⟨CFSG.KC.Co2Eleven.Snd.tr_congr ih1 fun x _ => by rw [e, ite_eq_right hm],
         ih2.congr fun x _ => by rw [e, ite_eq_right hm]⟩
 
 theorem phi_ok {j : Nat} (hj : j < 22) : (uqPhiTab BT uqW[j]! == DT[j]!) = true := by
@@ -259,7 +259,7 @@ theorem actRow_spec {l k : Nat} : ∀ (r : List Nat) (i0 : Nat), actRow l k r i0
     rcases n with _ | n
     · refine ⟨by simpa using h1, fun q hq => ?_⟩
       have e := eqQ_spec h2 q hq
-      simp only [Raw.Orb.strictN_eq] at e
+      simp only [QMdlK.strictN_q] at e
       simpa using e
     · have hn' : n < r.length := by simp only [List.length_cons] at hn; omega
       obtain ⟨a1, a2⟩ := ih2 n hn'
@@ -307,7 +307,7 @@ theorem act_ok {l : Nat} (hl : l < 2) {S : Array String} (hS : S.size = CNTS l)
   rw [esg, Bool.and_eq_true, beq_iff_eq, TW.allIn_iff]
   refine ⟨by rw [← Array.length_toList]; omega, fun i hi => ?_⟩
   obtain ⟨hs, hq⟩ := hr i (by omega)
-  rw [arr_get (uqDecode S[k]!) i, Bool.and_eq_true, decide_eq_true_eq]
+  rw [CFSG.arr_get_toList (uqDecode S[k]!) i, Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨hs, ?_⟩
   have eD : (DT.map fun d => compT 3510 d (tabK l)[k]!)[(uqDecode S[k]!).toList[i]!]! =
       compT 3510 DT[(uqDecode S[k]!).toList[i]!]! (tabK l)[k]! := by

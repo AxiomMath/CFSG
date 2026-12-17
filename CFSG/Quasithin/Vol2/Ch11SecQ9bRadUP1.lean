@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
 public import CFSG.Quasithin.Vol2.Ch11SecA12Setup
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL34A
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem le_centralizer_point (hF11 : Facts11) (hN : NatFacts) (h1102 : Stmt11_0_
     (hK : K ∈ cComp (Subgroup.normalizer (V₀ : Set G))) (hLK : LOf L V₁ ≤ K) :
     K ≤ Subgroup.centralizer (V₀ : Set G) :=
   le_of_cComp_of_perfect hK (Subgroup.centralizer_le_normalizer _)
-    (fun _ hk => mem_normalizer_centralizer (le_of_mem_cComp hK hk))
+    (fun _ hk => mem_normalizer_centralizer_of_mem_normalizer (le_of_mem_cComp hK hk))
     (lOf_ne_bot hN h1102 h hV₁ (Or.inl rfl)) (perfectCore_perfect _) hLK
     ((lOf_one_le_centralizer hF11 h1102 h hV₁).trans (Subgroup.centralizer_le hV₀₁))
 

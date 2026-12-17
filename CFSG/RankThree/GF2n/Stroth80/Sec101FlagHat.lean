@@ -15,7 +15,7 @@ variable {G : Type} [Group G] {QF V : Subgroup G} {K : Type} [Field K] {γ : G �
 theorem FlagData.B_sub_self (hΛ : FlagData M₀ b W Λ) {T : M₀.E ≃ₗ[K] M₀.E} (hT : T ∈ Λ)
     (y : M₀.E) : M₀.B (T y - y) b = 0 := by
   have h := Tim79.QuadModel.B_iso (T := (T : M₀.E →ₗ[K] M₀.E)) (hΛ.iso T hT) y b
-  simp only [LinearEquiv.coe_coe] at h
+  simp only [LinearEquiv.coe_toLinearMap] at h
   rw [hΛ.fix T hT] at h
   rw [map_sub, LinearMap.sub_apply, h, sub_self]
 
@@ -23,12 +23,12 @@ theorem FlagData.B_hat (hΛ : FlagData M₀ b W Λ) (hf₀ : M₀.B f₀ b = 1)
     {T : M₀.E ≃ₗ[K] M₀.E} (hT : T ∈ Λ) {y : M₀.E} (hy : y ∈ W) :
     M₀.B (T f₀ - f₀) y = - flagPsi M₀ f₀ T y := by
   have h := Tim79.QuadModel.B_iso (T := (T : M₀.E →ₗ[K] M₀.E)) (hΛ.iso T hT) f₀ y
-  simp only [LinearEquiv.coe_coe] at h
+  simp only [LinearEquiv.coe_toLinearMap] at h
   have hTy : T y = y + flagPsi M₀ f₀ T y • b := by
     rw [← hΛ.sub_eq hf₀ hT hy]; abel
   have hTb : M₀.B (T f₀) b = 1 := by
     have h2 := Tim79.QuadModel.B_iso (T := (T : M₀.E →ₗ[K] M₀.E)) (hΛ.iso T hT) f₀ b
-    simp only [LinearEquiv.coe_coe] at h2
+    simp only [LinearEquiv.coe_toLinearMap] at h2
     rw [hΛ.fix T hT, hf₀] at h2
     exact h2
   rw [hTy, map_add, map_smul, smul_eq_mul, hTb, mul_one] at h
@@ -111,7 +111,7 @@ theorem FlagData.hat_conj_mem (hΛ : FlagData M₀ b W Λ) (hf₀ : M₀.B f₀ 
   have hgu : g (g⁻¹ f₀) = f₀ := g.apply_symm_apply f₀
   have hub : M₀.B (g⁻¹ f₀ - f₀) b = 0 := by
     have h := Tim79.QuadModel.B_iso (T := (g : M₀.E →ₗ[K] M₀.E)) hgiso (g⁻¹ f₀) b
-    simp only [LinearEquiv.coe_coe] at h
+    simp only [LinearEquiv.coe_toLinearMap] at h
     rw [hgu, hgb, hf₀] at h
     rw [map_sub, LinearMap.sub_apply, ← h, hf₀, sub_self]
   have h1 := hgW _ (hΛ.flag2 T hT _ hub)

@@ -25,7 +25,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.OrbRow CFSG.KC.HeChain CFSG.KS.Ra
 theorem prep_hPI {j : ℕ}
     (hj : j < 8) : PRep 8330 14 (getS scHI j) (hP j)⁻¹ := by
   have hl : scH.length = 8 := by
-    rw [← lenS_eq]
+    rw [← CFSG.KC.OrbRow.cent_lenS]
     exact Nat.eq_of_beq_eq_true ch7222hlen
   have hinvj := (invLK_sound ch7222ih).2 j (by rw [hl]; exact hj)
   have hshrj : getS scH j >>> (8330 * 14) = 0 :=
@@ -38,7 +38,7 @@ theorem prep_hPI {j : ℕ}
 theorem xrK_spec {XR : List ℕ} {KC : List (List ℕ)} (h : xrK XR (lenLN KC) = true) :
     ∀ r < XR.length, XR.getD r 0 < KC.length := by
   intro r hr
-  have := allN_spec h r (by rw [lenS_eq]; exact hr)
+  have := allN_spec h r (by rw [CFSG.KC.OrbRow.cent_lenS]; exact hr)
   rw [Nat.blt_eq, lenLN_eq, getS_eq] at this
   exact this
 
@@ -51,7 +51,7 @@ theorem a0_fib :
         stkK a0Ts ((getLL a0KC (getS a0SRep j)).getD ((getLs a0XR j).getD r 0) [])) (HG.F 0) LU
         LUI DW R5 R7 FT GD = true := by
   intro j hj r hr
-  have hfi := allN_spec (allN_spec ch7222fia j hj) r (by rw [lenS_eq]; exact hr)
+  have hfi := allN_spec (allN_spec ch7222fia j hj) r (by rw [CFSG.KC.OrbRow.cent_lenS]; exact hr)
   simp only [strictB_eqP, bAnd_iff, Nat.blt_eq] at hfi
   obtain ⟨hi, hj0, hr1⟩ := hfi
   have e0 := Nat.eq_of_beq_eq_true hj0
@@ -138,7 +138,7 @@ theorem t1_fib :
         stkK t1Ts ((getLL t1KC (getS t1SRep j)).getD ((getLs t1XR j).getD r 0) [])) PT1 LU
         LUI DW R5 R7 FT GD = true := by
   intro j hj r hr
-  have hfi := allN_spec (allN_spec ch7222fit j hj) r (by rw [lenS_eq]; exact hr)
+  have hfi := allN_spec (allN_spec ch7222fit j hj) r (by rw [CFSG.KC.OrbRow.cent_lenS]; exact hr)
   simp only [strictB_eqP, bAnd_iff, Nat.blt_eq] at hfi
   obtain ⟨hi, hj0, hr1⟩ := hfi
   have e0 := Nat.eq_of_beq_eq_true hj0

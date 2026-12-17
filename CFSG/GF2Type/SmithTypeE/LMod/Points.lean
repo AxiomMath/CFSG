@@ -1,18 +1,14 @@
 module
 
 public import Certificates.Certificate38600
+import CFSG.Certificates.Kernel.SmithL6KSound
+import CFSG.Certificates.Kernel.SmithL6KTSound
 
 public section
 
 namespace CFSG.GF2Type.SmithTypeE.LMod
 
 open CFSG.SmithL6
-
-theorem tvListCheck_holds : chkTvList = true :=
-  Certificates.certificate38600.1
-
-theorem tvImgCheck_holds : chkTvImg = true :=
-  Certificates.certificate38600.2
 
 structure TvListFacts : Prop where
   size : tvList.size = 1953
@@ -25,7 +21,7 @@ structure TvListFacts : Prop where
     tvIdxTab[n]! < 1953
 
 theorem tvListFacts : TvListFacts := by
-  have h := tvListCheck_holds
+  have h := K.chkTvList_holds
   simp only [chkTvList, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.not_eq_true', Bool.or_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -43,25 +39,6 @@ theorem tvListFacts : TvListFacts := by
     · exact absurd (by simpa using h) h1'
     · exact absurd h (by simp [hf])
     · exact h
-
-theorem tvTab_get {j a : Nat} (hj : j < 1953) (ha : a < 1953) : tvTab[j]![a]! = tvImg j a := by
-  simp [tvTab, getElem!_pos, hj, ha]
-
-theorem tvImg_lt {j a : Nat} (hj : j < 1953) (ha : a < 1953) :
-    tvImg j a < 1953 := by
-  have h := tvImgCheck_holds
-  simp only [chkTvImg, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq,
-    beq_iff_eq] at h
-  have := (h j hj a ha).1
-  rwa [tvTab_get hj ha] at this
-
-theorem tvImg_tvImg {j a : Nat} (hj : j < 1953) (ha : a < 1953) :
-    tvImg j (tvImg j a) = a := by
-  have h := tvImgCheck_holds
-  simp only [chkTvImg, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq,
-    beq_iff_eq] at h
-  have := (h j hj a ha).2
-  rwa [tvTab_get hj ha, tvTab_get hj (tvImg_lt hj ha)] at this
 
 theorem tvPair_tvImg {j a : Nat} (hj : j < 1953)
     (ha : a < 1953) :
@@ -89,7 +66,7 @@ theorem tvPair_tvImg {j a : Nat} (hj : j < 1953)
   have h1 : tvImg j a = tvIdxTab[64 * v' + φ']! := by
     simp only [tvImg]
     rw [hv', hφ']
-  have hlt := tvImg_lt hj ha
+  have hlt := K.tvImg_lt hj ha
   rw [h1] at hlt ⊢
   have hn : 64 * v' + φ' < 4096 := by omega
   rcases (hF.idxTab _ hn).2 with h | h

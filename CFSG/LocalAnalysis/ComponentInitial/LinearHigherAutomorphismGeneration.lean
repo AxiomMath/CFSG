@@ -72,3 +72,41 @@ theorem automorphism_generation [Finite K] (hn : 3 ≤ n) :
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.SteinbergBS
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups Pointwise
+variable {F : Type} [Field F]
+
+public theorem exists_formula_of_not_mem_semilinear [Finite F] {r : MulAut (projectiveSL 3 F)}
+    (hr : r ∉ semilinearAutGroup 3 F) :
+    ∃ (D : GL (Fin 3) F) (σ : F ≃+* F), r = conjAut 3 F D * fieldAut 3 F σ * dualAut 3 F := by
+  obtain ⟨-, hgen⟩ := automorphism_generation (K := F) (n := 3) (by norm_num)
+  obtain ⟨D, σ, ε, hε, hrε⟩ := hgen r
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hε with rfl | rfl
+  · refine absurd ?_ hr
+    rw [hrε, pow_zero, mul_one]
+    exact mul_mem (linearAutGroup_le_semilinearAutGroup (conjAut_mem_linearAutGroup D))
+      (fieldAut_mem_semilinearAutGroup σ)
+  · exact ⟨D, σ, by rw [hrε, pow_one]⟩
+
+end CFSG.Quasithin.SteinbergBS
+
+namespace CFSG.ComponentClassification.HarrisLit.P1.L43
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.sec63PT_std_form (α : MulAut (projectiveSL 4 (ZMod 3))) :
+    ∃ (A : GL (Fin 4) (ZMod 3)) (ε : ℕ), ε ≤ 1 ∧
+      α = conjAut 4 (ZMod 3) A * dualAut 4 (ZMod 3) ^ ε := by
+  obtain ⟨A, σ, ε, hε, rfl⟩ := (automorphism_generation (n := 4) (K := ZMod 3) (by norm_num)).2 α
+  refine ⟨A, ε, hε, ?_⟩
+  rw [Subsingleton.elim σ 1, map_one, mul_one]
+
+end CFSG.ComponentClassification.HarrisLit.P1.L43

@@ -9,6 +9,11 @@ import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +49,7 @@ theorem mem_A_sup_E_of_odd
       rw [eq_inv_of_mul_eq_one_left hm]
       exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hkeKE _)
     rw [hJKE, Subgroup.mem_bot] at hjm
-    rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with h | h
     · exact h
     · exfalso
       rw [h] at hjm
@@ -62,14 +67,14 @@ theorem mem_A_sup_E_of_odd
       _ = t * k := by group
   rw [s.fr.K_inf_centralizer_eq ht ht2] at hkt
   have hEA : s.fr.E ≤ Subgroup.normalizer (s.fr.A t : Set G) := fun e he =>
-    JT.mem_normalizer_of_conj_mem fun x hx => s.fr.E_conj_mem_A he hx ht
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.E_conj_mem_A he hx ht
   have hAEodd : Odd (Nat.card (s.fr.A t ⊔ s.fr.E : Subgroup G)) := by
-    have hc' := card_sup_mul_card_inf_of_le_normalizer hEA
+    have hc' := GroupTheory.card_sup_mul_card_inf_of_normalizes hEA
     exact Odd.of_dvd_nat ((s.fr.odd_card_A t).mul s.fr.odd_card_E) (Dvd.intro _ hc')
   have hTN : s.fr.T ≤ Subgroup.normalizer ((s.fr.A t ⊔ s.fr.E : Subgroup G) : Set G) := by
     intro t' ht'
-    refine mem_normalizer_sup (JT.mem_normalizer_of_conj_mem fun x hx =>
-      s.fr.S_conj_mem_A (s.fr.T_le_S ht') hx ht) (JT.mem_normalizer_of_conj_mem fun e he => ?_)
+    refine mem_normalizer_sup_of_mem (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx =>
+      s.fr.S_conj_mem_A (s.fr.T_le_S ht') hx ht) (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun e he => ?_)
     rw [Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) t' (s.fr.T_le_S ht'),
       mul_inv_cancel_right]
     exact he
@@ -84,7 +89,7 @@ theorem mem_A_sup_E_of_odd
 theorem commutator_mem_A {t τ : G} (ht : t ∈ s.fr.T) (hτ : τ ∈ (s.fr.S : Subgroup G)) {x : G}
     (hx : x ∈ s.fr.A t ⊔ s.fr.E) : τ * x * τ⁻¹ * x⁻¹ ∈ s.fr.A t := by
   have hEA : s.fr.E ≤ Subgroup.normalizer (s.fr.A t : Set G) := fun e he =>
-    JT.mem_normalizer_of_conj_mem fun x hx => s.fr.E_conj_mem_A he hx ht
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.E_conj_mem_A he hx ht
   obtain ⟨a, ha, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hEA).mp hx
   have hτe : τ * e = e * τ := Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) τ hτ
   have heτ : e * τ⁻¹ = τ⁻¹ * e := by
@@ -174,7 +179,7 @@ theorem centralizer_inf_le
       calc c * a * c⁻¹ * (c * v₁ * c⁻¹) = c * (a * v₁) * c⁻¹ := by group
         _ = c * (v₁ * a) * c⁻¹ := by rw [h1]
         _ = c * v₁ * c⁻¹ * (c * a * c⁻¹) := by group
-    · rw [hφapp, orderOf_conj_mul]
+    · rw [hφapp, Monster.GMS.orderOf_conj_aux]
       exact odd_orderOf_of_mem_oddPart ha
   have hBA' : B ≤ s.fr.A t' := by
     obtain ⟨τ, hτS, hτV⟩ := s.exists_mem_S_not_mem_V hT₂ h2

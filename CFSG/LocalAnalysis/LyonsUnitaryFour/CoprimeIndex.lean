@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.FourthPower
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeFixedPoints
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CharacteristicQuotientActions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -114,11 +116,6 @@ theorem card_eq_card_centralFixed_inf_mul_pow {T : Type} [Group T]
           apply Additive.toMul.injective; apply Subtype.ext; exact x.2.1 e he⟩
       left_inv := fun v => rfl
       right_inv := fun x => rfl }
-
-omit [Finite G] in
-theorem card_subgroupOf_eq_card_inf {P : Type*} [Group P] (H K : Subgroup P) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup P) := by
-  rw [← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype]
 
 theorem unitary_four_coprime_centralizer_index_fourth_power {T : Type} [Group T]
     (hT : CFSG.Assembly.LowTwoRank.StatedClassicalModel T .PSU 3 2 2) (S : Sylow 2 G)
@@ -242,8 +239,8 @@ theorem unitary_four_coprime_centralizer_index_fourth_power {T : Type} [Group T]
   have hsup := Subgroup.relIndex_sup_right F A
   have hcA := Subgroup.card_mul_index (A.subgroupOf (F ⊔ A))
   have hcF := Subgroup.card_mul_index (A.subgroupOf F)
-  rw [card_subgroupOf_eq_card_inf, inf_of_le_left le_sup_right] at hcA
-  rw [card_subgroupOf_eq_card_inf] at hcF
+  rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_of_le_left le_sup_right] at hcA
+  rw [Monster.B.TwoA.Fischer.natCard_subgroupOf] at hcF
   have hrel : A.relIndex (F ⊔ A) = A.relIndex F := hsup
   unfold Subgroup.relIndex at hrel
   have hPF := Subgroup.card_mul_index F

@@ -83,16 +83,13 @@ theorem centralizersUnique_of_hyp125 {D : Data G} {V₀ V : Subgroup G} (h : Hyp
   · exact absurd h0 hV₀
   · exact hcu
 
-theorem le_T_of_hyp125 {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V) : V ≤ D.T := by
-  exact uc22p22p_le_T_of_inCalV D h.inCalV
-
 theorem isPGroup_T (D : Data G) : IsPGroup 2 D.T := by
   exact (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM).2.1
 
 theorem centralizer_cClos_le {D : Data G} {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
     (hV₀ : V₀ ≠ ⊥) (j : ℕ) : centralizer (E3.cClos V j D.T : Set G) ≤ D.M := by
   have hcu := centralizersUnique_of_hyp125 h hV₀
-  have hVT := le_T_of_hyp125 h
+  have hVT := s15_13A_le_T h
   have hT1 : D.T ≠ ⊥ := fun e => h.inCalV.1 (le_bot_iff.1 (e ▸ hVT))
   obtain ⟨z, hzT, hzc, hz1⟩ :=
     exists_ne_one_mem_inf_center (isPGroup_T D) le_rfl Subgroup.le_normalizer hT1
@@ -120,7 +117,7 @@ theorem le_conjSubgroup_of_le_centralizer_cClos {D : Data G} {V₀ V : Subgroup 
     (hg : g ∈ normalizer (E3.wClos V s D.T : Set G)) : R ≤ conjSubgroup D.M g := by
   have hcu := centralizersUnique_of_hyp125 h hV₀
   have hV := h.isElemAbelian
-  have hVT := le_T_of_hyp125 h
+  have hVT := s15_13A_le_T h
   have hWT : E3.wClos V s D.T ≤ D.T := E3.wClos_le s D.T
   have hW1 : E3.wClos V s D.T ≠ ⊥ := E3.wClos_ne_bot hV hVT hs
   have hTW : D.T ≤ normalizer (E3.wClos V s D.T : Set G) :=
@@ -179,7 +176,7 @@ theorem TwelveTwentyTwo.twelve_eighteen_two_three (D : Data G) (hx : DataExt D)
     · have h0 : i + n = 0 := by omega
       rw [h0]
       exact lt_of_lt_of_le (by norm_num)
-        (TwelveEighteen.one_le_rMV (B2F.isPGroup_of_isElemAbelian hV) hH.normalizer_eq)
+        (TwelveEighteen.one_le_rMV (G92.isPGroup_two_of_elem hV) hH.normalizer_eq)
   have hno : ∀ g : G, ¬ InCalO1 (i + n) D.M V₀ V g := fun g hg => hemp g hg.1
   exact ⟨fun hE => TwelveEighteen.six_thirteen_two_of_no_calO1_gen hH hV₀ le_rfl hkr hjm hno hS hE,
     fun hF => TwelveEighteen.twelve_eighteen_three_of_no_calO1 hH hV₀ le_rfl hkr hjm hno hS hF⟩
@@ -226,7 +223,7 @@ theorem twelve_twentyTwo_three (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   have hNi : ¬ normalizer (E3.wClos V (Δ.sup ι) D.T : Set G) ≤ D.M :=
     twelve_twentyTwo_two D hx h61 h127 h1114 h162 hTor h1482 h126 h hV₀ hXM hXn hX1 (by omega)
       (TwelveTwentyTwo.xCond1218_anti (by omega) hab)
-  have hVT := TwelveTwentyTwo.le_T_of_hyp125 h
+  have hVT := s15_13A_le_T h
   have hW0 : E3.wClos V 0 D.T ≠ ⊥ := E3.wClos_ne_bot hV hVT (by omega)
   have hW02 : IsPGroup 2 (E3.wClos V 0 D.T) :=
     (TwelveTwentyTwo.isPGroup_T D).to_le (E3.wClos_le 0 D.T)
@@ -242,7 +239,7 @@ theorem twelve_twentyTwo_three (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   rw [Subgroup.commutator_comm] at hC
   have hR : twoResidual H ≤ centralizer (E3.cClos V (Δ.sup ι) D.T : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hC
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hNi
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.1 hNi
   exact hO2 H hH g hgM
     (TwelveTwentyTwo.le_conjSubgroup_of_le_centralizer_cClos h hV₀ (by omega) hR hgN)
 
@@ -268,7 +265,7 @@ theorem twelve_twentyTwo_three_two (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
     twelve_ten_one D hx h61 h66 h127 h1114 h183 h hV₀ ((h.mBarGT_iff_lt_mBar _).2 hmj)
   have hN0 : ¬ normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M :=
     fun h0 => hN1 ((normalizer_wClos_anti hV (Nat.zero_le 1) (by omega)).trans h0)
-  have hVT := TwelveTwentyTwo.le_T_of_hyp125 h
+  have hVT := s15_13A_le_T h
   have hW0 : E3.wClos V 0 D.T ≠ ⊥ := E3.wClos_ne_bot hV hVT (by omega)
   have hW02 : IsPGroup 2 (E3.wClos V 0 D.T) :=
     (TwelveTwentyTwo.isPGroup_T D).to_le (E3.wClos_le 0 D.T)
@@ -285,7 +282,7 @@ theorem twelve_twentyTwo_three_two (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1
   rw [Subgroup.commutator_comm] at hC
   have hR : twoResidual H ≤ centralizer (E3.cClos V 1 D.T : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.1 hC
-  obtain ⟨g, hgN, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hN1
+  obtain ⟨g, hgN, hgM⟩ := not_le_iff_exists_mem_notMem.1 hN1
   exact hO2 H hH g hgM
     (TwelveTwentyTwo.le_conjSubgroup_of_le_centralizer_cClos h hV₀ (by omega) hR hgN)
 
@@ -305,7 +302,7 @@ theorem twelve_twentyTwo_four (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   have hV := h.isElemAbelian
   have hk := TwelveShort.one_le_k D
   have hrk : mBar D.M V₀ V hV ≤ rk ↥V := mBar_le_rk hV h.pairFacts.le
-  have hVT := TwelveTwentyTwo.le_T_of_hyp125 h
+  have hVT := s15_13A_le_T h
   have hT2 := TwelveTwentyTwo.isPGroup_T D
   have hNn : ¬ normalizer (E3.wClos V (Δ.sum ι) D.T : Set G) ≤ D.M :=
     twelve_twentyTwo_two D hx h61 h127 h1114 h162 hTor h1482 h126 h hV₀ hXM hXn hX1 (by omega)

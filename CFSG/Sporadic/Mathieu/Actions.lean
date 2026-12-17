@@ -187,3 +187,44 @@ theorem isPreprimitive_duads [IsPretransitive G (Set.powersetCard (Fin n) 2)]
 end Duads
 
 end CFSG.Sporadic.Mathieu
+
+end
+
+namespace CFSG.Quasithin.ModB
+open Equiv
+open Equiv.Perm
+open Subgroup
+
+public theorem _root_.CFSG.Quasithin.H13.Ch4.A7.exists_alt_map_pair {a b a' b' : Fin 7} (hab : a ≠ b) (hab' : a' ≠ b') :
+    ∃ σ : ↥(alternatingGroup (Fin 7)), (σ : Perm (Fin 7)) a = a' ∧ (σ : Perm (Fin 7)) b = b' := by
+  set τ₀ : Perm (Fin 7) := swap a a' with hτ₀
+  have hτ₀a : τ₀ a = a' := swap_apply_left a a'
+  have hτ₀b : τ₀ b ≠ a' := fun h => hab (τ₀.injective (h.trans hτ₀a.symm)).symm
+  set τ : Perm (Fin 7) := swap (τ₀ b) b' * τ₀ with hτ
+  have hτa : τ a = a' := by
+    rw [hτ, Perm.mul_apply, hτ₀a]
+    exact swap_apply_of_ne_of_ne hτ₀b.symm hab'
+  have hτb : τ b = b' := by
+    rw [hτ, Perm.mul_apply]
+    exact swap_apply_left _ _
+  have hex : ∀ x y : Fin 7, x ≠ y → ∃ c d : Fin 7, c ≠ d ∧ c ≠ x ∧ c ≠ y ∧ d ≠ x ∧ d ≠ y := by
+    decide
+  obtain ⟨c, d, hcd, hcx, hcy, hdx, hdy⟩ := hex a' b' hab'
+  by_cases hs : Perm.sign τ = 1
+  · exact ⟨⟨τ, Perm.mem_alternatingGroup.mpr hs⟩, hτa, hτb⟩
+  · refine ⟨⟨swap c d * τ, ?_⟩, ?_, ?_⟩
+    · rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hcd]
+      have : Perm.sign τ = -1 := by
+        rcases Int.units_eq_one_or (Perm.sign τ) with h | h
+        · exact absurd h hs
+        · exact h
+      rw [this]
+      rfl
+    · show (swap c d * τ) a = a'
+      rw [Perm.mul_apply, hτa]
+      exact swap_apply_of_ne_of_ne hcx.symm hdx.symm
+    · show (swap c d * τ) b = b'
+      rw [Perm.mul_apply, hτb]
+      exact swap_apply_of_ne_of_ne hcy.symm hdy.symm
+
+end CFSG.Quasithin.ModB

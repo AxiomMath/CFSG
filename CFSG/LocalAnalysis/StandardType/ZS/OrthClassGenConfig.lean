@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.ZS.OrthClassGenTrans
 import CFSG.LocalAnalysis.StandardType.ZS.OrthClassGenScalars
 import CFSG.RankThree.Classical.OddQuadraticFrame
 import CFSG.ClassicalGroups.Orthogonal.Restrict
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -44,7 +45,7 @@ private theorem ocg_perp_ker_proj (hp : p ≠ 2) {Q : QuadraticForm (ZMod p) U}
     ∀ x ∈ A, x - (polar Q a x / polar Q a a) • a ∈ A ⊓ LinearMap.ker (polarBilin Q a) := by
   have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
   have haa : polar Q a a ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQa
   intro x hx
   refine ⟨A.sub_mem hx (A.smul_mem _ ha), ?_⟩
@@ -72,7 +73,7 @@ private theorem ocg_perp_ker_disj (hp : p ≠ 2) {Q : QuadraticForm (ZMod p) U}
     Submodule.span (ZMod p) {a} ⊓ (A ⊓ LinearMap.ker (polarBilin Q a)) = ⊥ := by
   have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
   have haa : polar Q a a ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQa
   rw [eq_bot_iff]
   intro x hx
@@ -398,7 +399,7 @@ private theorem ocg_cf4_conic (hp : p ≠ 2) (hp3 : p ≠ 3) {Q : QuadraticForm 
       calc s ^ 2 * c + t ^ 2 * (k * c) = c * (s ^ 2 + k * t ^ 2) := by ring
         _ = c := by rw [hst, mul_one]
   · change polar Q b0 (s • b0 + t • b1) ≠ 0
-    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, polar_self_eq_two_mul, hb0,
+    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hb0,
       hb01, mul_zero, add_zero]
     exact mul_ne_zero hs (mul_ne_zero h2 hc)
   · have htop : Submodule.span (ZMod p) (Set.range fun i => ((vb i : P.perp) : U)) = P.perp := by
@@ -528,7 +529,7 @@ theorem exists_star_config [Module.Finite (ZMod p) U] (hp : p ≠ 2) (hp3 : p �
       ring
   · intro i hi
     obtain ⟨j, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hi
-    rw [ha0, hasucc, polar_add_right, polar_smul_right_eq, polar_self_eq_two_mul, ha₀Q, hyB]
+    rw [ha0, hasucc, polar_add_right, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, ha₀Q, hyB]
     intro h
     have h4c : (4 : ZMod p) * c ≠ 0 := mul_ne_zero h4 hc
     rw [show (2 : ZMod p) * (2 * c) + 0 = 4 * c by ring] at h

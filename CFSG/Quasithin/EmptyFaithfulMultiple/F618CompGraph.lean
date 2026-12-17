@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.F618CompL3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -131,7 +132,7 @@ theorem coe_compGL_inv :
   exact Matrix.inv_eq_left_inv compInvMat_mul
 
 theorem compGL_mem_statedSL : compGL K ∈ StatedSL 3 K :=
-  mem_statedSL_of_det (by rw [coe_compGL, det_compMat])
+  FFC.SumNat.mem_statedSL_of_det_eq_one (by rw [coe_compGL, det_compMat])
 
 theorem trace_compGL_ne :
     (Matrix.trace (((compGL K)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) ^ 3 ≠
@@ -143,10 +144,10 @@ theorem transposeInv_mem_statedSL {A : GL (Fin 3) K} (hA : A ∈ StatedSL 3 K) :
     ∃ B ∈ StatedSL 3 K,
       (B : Matrix (Fin 3) (Fin 3) K) = ((A : Matrix (Fin 3) (Fin 3) K)⁻¹)ᵀ := by
   have hd : (((A : Matrix (Fin 3) (Fin 3) K)⁻¹)ᵀ).det = 1 := by
-    rw [Matrix.det_transpose, Matrix.det_nonsing_inv, det_eq_one_of_mem_statedSL hA,
+    rw [Matrix.det_transpose, Matrix.det_nonsing_inv, H13.det_eq_one_of_mem_statedSL_ch615 hA,
       Ring.inverse_one]
   exact ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero _ (by rw [hd]; exact one_ne_zero),
-    mem_statedSL_of_det (by rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hd]),
+    FFC.SumNat.mem_statedSL_of_det_eq_one (by rw [Matrix.GeneralLinearGroup.val_mkOfDetNeZero, hd]),
     Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _⟩
 
 @[expose] def monoMat (c : K) : Matrix (Fin 3) (Fin 3) K :=
@@ -266,16 +267,16 @@ theorem socle_of_isSLEps3GraphExt {D : Type} [Group D] {p : ℕ} (hp8 : p % 8 = 
   have hp2 : p ≠ 2 := by rcases hp8 with h | h <;> omega
   have hp3 : 3 ≤ p := by rcases hp8 with h | h <;> omega
   rcases h with ⟨-, hK, h | h⟩ | ⟨hp4, hK, h | h⟩
-  · have : CharP K p := charP_of_card (f := 1) (by rw [pow_one]; exact hK)
-    exact socle_of_isExtendedByMatrixMap h bot_le (fun _ hA => det_eq_one_of_mem_statedSL hA)
+  · have : CharP K p := SectionRank.charP_of_natCard_eq_pow (f := 1) (by rw [pow_one]; exact hK)
+    exact socle_of_isExtendedByMatrixMap h bot_le (fun _ hA => H13.det_eq_one_of_mem_statedSL_ch615 hA)
       (fun _ hA => transposeInv_mem_statedSL hA) compGL_mem_statedSL trace_compGL_ne
-      ((goodQuasi_statedSL (two_ne_zero_of_charP hp hp2)).1.of_mulEquiv
+      ((goodQuasi_statedSL (GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2)).1.of_mulEquiv
         (quotientBotSubgroupOf _))
-  · have : CharP K p := charP_of_card (f := 1) (by rw [pow_one]; exact hK)
-    exact socle_of_isExtendedByMatrixMap h le_rfl (fun _ hA => det_eq_one_of_mem_statedSL hA)
+  · have : CharP K p := SectionRank.charP_of_natCard_eq_pow (f := 1) (by rw [pow_one]; exact hK)
+    exact socle_of_isExtendedByMatrixMap h le_rfl (fun _ hA => H13.det_eq_one_of_mem_statedSL_ch615 hA)
       (fun _ hA => transposeInv_mem_statedSL hA) compGL_mem_statedSL trace_compGL_ne
-      (goodQuasi_statedSL (two_ne_zero_of_charP hp hp2)).2
-  · have : CharP K p := charP_of_card hK
+      (goodQuasi_statedSL (GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2)).2
+  · have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
     obtain ⟨c, hc1, hc6⟩ := exists_pow_succ_eq_one hK hp3 (by rcases hp8 with h | h <;> omega)
     have hc0 : c ≠ 0 := by
       rintro rfl
@@ -285,7 +286,7 @@ theorem socle_of_isSLEps3GraphExt {D : Type} [Group D] {p : ℕ} (hp8 : p % 8 = 
       (fun A hA => ((mem_statedSU_iff hK A).mp hA).1) (fun _ hA => transposeInv_mem_statedSU hK hA)
       (monoGL_mem_statedSU hK hc0 hc1) (trace_monoGL_ne hc0 hc6)
       ((goodQuasi_statedSU hp2 hK).1.of_mulEquiv (quotientBotSubgroupOf _))
-  · have : CharP K p := charP_of_card hK
+  · have : CharP K p := SectionRank.charP_of_natCard_eq_pow hK
     obtain ⟨c, hc1, hc6⟩ := exists_pow_succ_eq_one hK hp3 (by rcases hp8 with h | h <;> omega)
     have hc0 : c ≠ 0 := by
       rintro rfl

@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S152UAut
 public import CFSG.Quasithin.EmptyFaithful.S152UGen2
 public import CFSG.Quasithin.EmptyFaithful.S152UOm4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -57,15 +60,6 @@ theorem exists_zpowers_eq_of_card_two {B : Subgroup A} (h : Nat.card B = 2) :
   apply Subgroup.eq_of_le_of_card_ge hle
   rw [Nat.card_zpowers, hord, h]
 
-theorem eq_one_or_eq_of_mem_zpowers {b x : A} (hb : b ^ 2 = 1) (hx : x ∈ Subgroup.zpowers b) :
-    x = 1 ∨ x = b := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_ofNat, hb, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, hb, one_zpow, one_mul, zpow_one]
-
 end Small
 
 section Struct
@@ -74,7 +68,7 @@ variable {G : Type} [Group G] [Finite G]
 variable {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {I : Subgroup G}
 
 theorem isElemAbelian_V152 (hs : Setting152 T Mc M) : IsElemAbelian 2 (V154 T Mc M) :=
-  isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ hs.qtfe hs.mf.1.1)
+  HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ hs.qtfe hs.mf.1.1)
 
 theorem om4Facts_of152 (hOm : Om4FactsStatement) {M V : Subgroup G}
     (h : IsOmegaFourPlusOn M V) : ∃ hV : IsElemAbelian 2 V, Om4Facts (autI hV M) := by
@@ -123,7 +117,7 @@ theorem preOn_le_centralizer_zS (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B�
       exact Subgroup.subset_closure ⟨_, hp'B, vv⁻¹, rfl⟩
     have hfix : conjAct (V154 T Mc M) ⟨p, hpN⟩ c = c := hquad hc _ hpB
     have h1 : ((conjAct (V154 T Mc M) ⟨p', hp'N⟩ vv⁻¹ : V154 T Mc M) : G) = p' * v⁻¹ * p'⁻¹ :=
-      conj_coe_apply (V154 T Mc M) ⟨p', hp'N⟩ vv⁻¹
+      H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨p', hp'N⟩ vv⁻¹
     have hcG : (c : G) = (p' * v⁻¹ * p'⁻¹) * v := by
       show ((conjAct (V154 T Mc M) ⟨p', hp'N⟩ vv⁻¹ : V154 T Mc M) : G) * (v : G) = _
       rw [h1]
@@ -139,7 +133,7 @@ theorem preOn_le_centralizer_zS (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B�
       calc v * p' * v⁻¹ * p'⁻¹ = v * (p' * v⁻¹ * p'⁻¹) := by group
         _ = _ := hvu
     have hcoe : p * (c : G) * p⁻¹ = c := by
-      have := conj_coe_apply (V154 T Mc M) ⟨p, hpN⟩ c
+      have := H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨p, hpN⟩ c
       rw [hfix] at this
       exact this.symm
     rw [Subgroup.mem_centralizer_singleton_iff, hcomm]
@@ -159,7 +153,7 @@ theorem inf_centralizer_le_S152 (hs : Setting152 T Mc M) (B₀ : Subgroup (MulAu
 theorem B₀_le_autOn_S152 (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀) :
     B₀ ≤ autOn (sOf152 T Mc M B₀) (V154 T Mc M) := by
   intro x hx
-  obtain ⟨p, hpN, hpT, hpx⟩ := mem_autOn_iff_exists.mp (hB₀.1 hx)
+  obtain ⟨p, hpN, hpT, hpx⟩ := FLc.mem_autOn_iff.mp (hB₀.1 hx)
   have hpP : p ∈ preOn T (V154 T Mc M) B₀ := mem_preOn.mpr ⟨hpT, hpN, by rw [hpx]; exact hx⟩
   rw [← hpx]
   exact mem_autOn_of_mem hpN (preOn_le_S152 hs hB₀ hpP)
@@ -200,7 +194,7 @@ theorem B₀_inverts (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
     rw [oddCoreIn_Mb_eq hD hOm] at this
     exact this.symm
   have hBb : ∀ x ∈ B₀, x = 1 ∨ x = b := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers hb2 (hB₀eq ▸ hx)
+    mem_zpowers_of_sq hb2 (hB₀eq ▸ hx)
   have hbB₀ : b ∈ B₀ := hB₀eq ▸ Subgroup.mem_zpowers b
   have hbE : b ∈ Subgroup.normalizer (oTwoUpper (autOn M (V154 T Mc M)) :
       Set (MulAut (V154 T Mc M))) :=
@@ -208,7 +202,7 @@ theorem B₀_inverts (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
   intro b' hb' hb'1
   have : b' = b := (hBb b' hb').resolve_left hb'1
   subst this
-  exact inverts_of_commutator_eq_of_comm hb2 hbE hBb hab hcomm
+  exact inverts_of_commutator_eq hb2 hbE hBb hab hcomm
 
 theorem B₀_fpf (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
     (hD : Inputs152 T Mc M H B₀ I) (hOm : Om4FactsStatement) :
@@ -220,7 +214,7 @@ theorem B₀_fpf (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
     rw [oddCoreIn_Mb_eq hD hOm] at this
     exact this.symm
   have hBb : ∀ x ∈ B₀, x = 1 ∨ x = b := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers hb2 (hB₀eq ▸ hx)
+    mem_zpowers_of_sq hb2 (hB₀eq ▸ hx)
   have hbB₀ : b ∈ B₀ := hB₀eq ▸ Subgroup.mem_zpowers b
   have hbE : b ∈ Subgroup.normalizer (oTwoUpper (autOn M (V154 T Mc M)) :
       Set (MulAut (V154 T Mc M))) :=
@@ -236,12 +230,12 @@ theorem autOn_M_eq_sup152 (hs : Setting152 T Mc M) :
   have hTM : T ≤ M := T_le_M152 hs
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans hMV
   have hMeq : M = oTwoUpper M ⊔ T :=
-    eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_of_le151 hs.qtfe.sylow hTM)
+    eq_oTwoUpper_sup_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM)
   have h1 : autOn M (V154 T Mc M) = autOn (oTwoUpper M ⊔ T) (V154 T Mc M) :=
     congrArg (fun X => autOn X (V154 T Mc M)) hMeq
   calc autOn M (V154 T Mc M) = autOn (oTwoUpper M ⊔ T) (V154 T Mc M) := h1
     _ = autOn (oTwoUpper M) (V154 T Mc M) ⊔ autOn T (V154 T Mc M) :=
-        autOn_sup ((oTwoUpper_le M).trans hMV) hTV
+        H13.S127.Mod.autOn_sup ((oTwoUpper_le M).trans hMV) hTV
     _ = oTwoUpper (autOn M (V154 T Mc M)) ⊔ autOn T (V154 T Mc M) := by
         rw [A4.oTwoUpper_autOn hMV]
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53B1A
 public import CFSG.Quasithin.Recognition.F112WLocal2
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -34,11 +35,11 @@ theorem normal_Za_inf_Qa2 (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ 
       oTwoUpper M ≤
         Subgroup.centralizer ((VZ S H ⊓ conjSub x (pCoreOf 2 H) : Subgroup G) : Set G) := by
   refine h.normal_of_centralized hx hxH
-    (F7.le_normalizer_inf h.Qb_le_normalizer_Za (h.Qb_le_normalizer_Qa2 hx)) ?_ ?_
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.Qb_le_normalizer_Za (h.Qb_le_normalizer_Qa2 hx)) ?_ ?_
   · intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact F7.isElemAbelian_comm h.zfacts.elemAbelian hy.1 hg
+    exact StandardType.a8nr_comm_of_mem h.zfacts.elemAbelian hy.1 hg
   · intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -49,7 +50,7 @@ theorem normal_Za2_inf_Qa (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ 
       oTwoUpper M ≤
         Subgroup.centralizer ((conjSub x (VZ S H) ⊓ pCoreOf 2 H : Subgroup G) : Set G) := by
   refine h.normal_of_centralized hx hxH
-    (F7.le_normalizer_inf (h.Qb_le_normalizer_Za2 hx) h.Qb_le_normalizer_Qa) ?_ ?_
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (h.Qb_le_normalizer_Za2 hx) h.Qb_le_normalizer_Qa) ?_ ?_
   · intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -57,13 +58,13 @@ theorem normal_Za2_inf_Qa (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ 
   · intro g hg
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact F7.isElemAbelian_comm (h.isElemAbelian_Za2 x) hy.1 hg
+    exact StandardType.a8nr_comm_of_mem (h.isElemAbelian_Za2 x) hy.1 hg
 
 theorem R_eq_Za_inf_Qa2 (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     VZ S H ⊓ conjSub x (VZ S H) = VZ S H ⊓ conjSub x (pCoreOf 2 H) := by
   obtain ⟨hn, -⟩ := h.normal_Za_inf_Qa2 hx hxH
   have hle : VZ S H ⊓ conjSub x (pCoreOf 2 H) ≤ conjSub x (VZ S H) := by
-    have e := F7.conjSub_eq_of_mem_normalizer (hn hx)
+    have e := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hn hx)
     calc VZ S H ⊓ conjSub x (pCoreOf 2 H)
         = conjSub x (VZ S H ⊓ conjSub x (pCoreOf 2 H)) := e.symm
       _ ≤ conjSub x (VZ S H) := conjSub_mono x inf_le_left
@@ -73,7 +74,7 @@ theorem R_eq_Za2_inf_Qa (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H)
     VZ S H ⊓ conjSub x (VZ S H) = conjSub x (VZ S H) ⊓ pCoreOf 2 H := by
   obtain ⟨hn, -⟩ := h.normal_Za2_inf_Qa hx hxH
   have hle : conjSub x (VZ S H) ⊓ pCoreOf 2 H ≤ VZ S H := by
-    have e := F7.conjSub_eq_of_mem_normalizer (hn (M.inv_mem hx))
+    have e := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hn (M.inv_mem hx))
     calc conjSub x (VZ S H) ⊓ pCoreOf 2 H
         = conjSub x⁻¹ (conjSub x (VZ S H) ⊓ pCoreOf 2 H) := e.symm
       _ ≤ conjSub x⁻¹ (conjSub x (VZ S H)) := conjSub_mono _ inf_le_left
@@ -102,7 +103,7 @@ theorem commutator_R_oTwoUpper (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x
 theorem Zb_le_R (h : B1Hyp H M S) {x : G} (hx : x ∈ M) :
     VZ S M ≤ VZ S H ⊓ conjSub x (VZ S H) := by
   refine le_inf h.Zb_le_Za ?_
-  have e := F7.conjSub_eq_of_mem_normalizer (h.M_le_normalizer_Zb hx)
+  have e := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.M_le_normalizer_Zb hx)
   calc VZ S M = conjSub x (VZ S M) := e.symm
     _ ≤ conjSub x (VZ S H) := conjSub_mono x h.Zb_le_Za
 
@@ -169,7 +170,7 @@ theorem R_ne_Ha (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     fun _ hg => hRn (h.conjSub_S_le_M hx (h.Za2_le_S2 x hg))
   have hQR : ⁅pCoreOf 2 M, oTwoUpper M⁆ ≤ VZ S H ⊓ conjSub x (VZ S H) :=
     (Subgroup.commutator_mono le_rfl (h.oTwoUpper_M_le_D hx hxH)).trans
-      (commutator_sup_le hZa hZa2 hc1 hc2)
+      (commutator_sup_right_le hZa hZa2 hc1 hc2)
   have hNr : IsNormalIn M (pCoreOf 2 M) (VZ S H ⊓ conjSub x (VZ S H)) :=
     F112W.isNormalIn_of_le_normalizer (h.R_le_Qb hx hxH) hRn
   have hNq : IsNormalIn M (pCoreOf 2 M) (pCoreOf 2 M) :=
@@ -194,11 +195,11 @@ theorem card_R_le_four (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) 
 
 theorem S_le_normalizer_Ha (h : B1Hyp H M S) :
     S ≤ Subgroup.normalizer ((VZ S H ⊓ pCoreOf 2 M : Subgroup G) : Set G) :=
-  F7.le_normalizer_inf h.S_le_normalizer_Za h.S_le_normalizer_Qb
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.S_le_normalizer_Za h.S_le_normalizer_Qb
 
 theorem Qb_le_normalizer_Ha2 (h : B1Hyp H M S) {x : G} (hx : x ∈ M) :
     pCoreOf 2 M ≤ Subgroup.normalizer ((conjSub x (VZ S H) ⊓ pCoreOf 2 M : Subgroup G) : Set G) :=
-  F7.le_normalizer_inf (h.Qb_le_normalizer_Za2 hx)
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (h.Qb_le_normalizer_Za2 hx)
     fun _ hg => h.M_le_normalizer_Qb (pCoreOf_le 2 M hg)
 
 theorem Qb_le_normalizer_Ha (h : B1Hyp H M S) :
@@ -231,7 +232,7 @@ theorem Vh_normal (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
       (((VZ S H ⊓ pCoreOf 2 M) ⊔ (conjSub x (VZ S H) ⊓ pCoreOf 2 M) : Subgroup G) : Set G) := by
   refine (h.M_eq_Qb_sup_D hx hxH).le.trans (sup_le ?_ (sup_le (h.Za_le_normalizer_Vh hx)
     (h.Za2_le_normalizer_Vh hx)))
-  exact F1.le_normalizer_sup h.Qb_le_normalizer_Ha (h.Qb_le_normalizer_Ha2 hx)
+  exact A1a.le_normalizer_sup h.Qb_le_normalizer_Ha (h.Qb_le_normalizer_Ha2 hx)
 
 theorem commutator_Qb_oTwoUpper_le_Vh (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     ⁅pCoreOf 2 M, oTwoUpper M⁆ ≤
@@ -243,7 +244,7 @@ theorem commutator_Qb_oTwoUpper_le_Vh (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (
       (VZ S H ⊓ pCoreOf 2 M) ⊔ (conjSub x (VZ S H) ⊓ pCoreOf 2 M) :=
     ((Subgroup.commutator_comm _ _).trans (h.commutator_Za2_Qb hx)).le.trans le_sup_right
   exact (Subgroup.commutator_mono le_rfl (h.oTwoUpper_M_le_D hx hxH)).trans
-    (commutator_sup_le (h.Za_le_normalizer_Vh hx) (h.Za2_le_normalizer_Vh hx) h1 h2)
+    (commutator_sup_right_le (h.Za_le_normalizer_Vh hx) (h.Za2_le_normalizer_Vh hx) h1 h2)
 
 theorem not_commutator_Vh_le_R (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     ¬ ⁅(VZ S H ⊓ pCoreOf 2 M) ⊔ (conjSub x (VZ S H) ⊓ pCoreOf 2 M), oTwoUpper M⁆ ≤

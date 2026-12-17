@@ -38,7 +38,7 @@ private theorem l10sw3_noCentral_short
         (D := (ggU .twistedE6 n f).D) hct w)).toMonoidHom =
         (ggU .twistedE6 n f).D.rootGroup β := by
     rw [hact twE6Alpha hαmem, ← hβeq]
-  have h := CFSG.StandardType.ggRootNoCentralAt_top_map_mulEquiv
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv
     (MulAut.conj (CFSG.LieType.Steinberg.nrep
       (D := (ggU .twistedE6 n f).D) hct w)) hNC
   rwa [hmap] at h
@@ -55,7 +55,7 @@ theorem ggRootNoCentral_twistedE6_short
       (MulAut.conj u).toMonoidHom =
         ggRootSub (ggU .twistedE6 n f).D (MonoidHom.id (ggU .twistedE6 n f).K) β u := by
     simp only [ggRootSub, Subgroup.map_id]
-  have h := CFSG.StandardType.ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj u) hNC
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj u) hNC
   rwa [hmap] at h
 
 theorem ggRootNoCentralAt_ggU_twistedE6_short

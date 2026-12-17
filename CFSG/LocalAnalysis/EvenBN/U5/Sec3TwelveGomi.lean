@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelvePD
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3TwelveBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -129,14 +134,14 @@ theorem natural_module_of_decomposition {V X Y RX RY K₁ K₂ : Subgroup G} {t'
     have h' : z ∈ K₁ ⊓ K₂ := Subgroup.mem_inf.2 ⟨hz.1.1, hz.2.1⟩
     rw [hinf] at h'
     exact h'
-  have hVt : V.map (MulAut.conj t').toMonoidHom = V := map_conj_eq_of_mem_normalizer h.tNorm
+  have hVt : V.map (MulAut.conj t').toMonoidHom = V := map_conj_eq_of_mem_normalizer' h.tNorm
   have hτV : V₁.map (MulAut.conj t').toMonoidHom = V₂ := by
     rw [hV₁, hV₂, Subgroup.map_inf _ _ _ (MulAut.conj t').injective, hτ, hVt]
-  have hprod := Common.card_sup_mul_card_inf_eq (A := V₁) (B := V₂)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := V₁) (B := V₂)
     (hV₂V.trans (Common.le_normalizer_of_mul_comm hV₁V hVc))
   rw [hsup, hV₁₂, Subgroup.card_bot, mul_one, h.card] at hprod
   have hcard12 : Nat.card V₂ = Nat.card V₁ := by
-    rw [← hτV, Prelim.card_map_conj]
+    rw [← hτV, card_map_conj]
   have hcard1 : Nat.card V₁ = 2 ^ (2 * m) := by
     have e : Nat.card V₁ * Nat.card V₁ = 2 ^ (2 * m) * 2 ^ (2 * m) := by
       rw [hcard12] at hprod
@@ -146,12 +151,12 @@ theorem natural_module_of_decomposition {V X Y RX RY K₁ K₂ : Subgroup G} {t'
   have hXV₂ : X ≤ centralizer (V₂ : Set G) := fun x hx =>
     mem_centralizer_iff.2 fun b hb => (hcomm x (hXK hx) b hb.1).symm
   have hXN₁ : X ≤ normalizer (V₁ : Set G) := fun x hx =>
-    Common.mem_normalizer_inf (le_normalizer (hXK hx)) (h.normX hx)
+    mem_normalizer_inf_of_mem (le_normalizer (hXK hx)) (h.normX hx)
   have hnt₁ : ¬ X ≤ centralizer (V₁ : Set G) := by
     intro hX1
     apply h.nt
     have : X ≤ centralizer ((V₁ ⊔ V₂ : Subgroup G) : Set G) := by
-      rw [Prelim.centralizer_sup_eq]
+      rw [centralizer_sup_eq_inf]
       exact le_inf hX1 hXV₂
     rwa [hsup] at this
   have hsub : V ⊓ centralizer ((RX ⊔ RY : Subgroup G) : Set G) ≤
@@ -159,7 +164,7 @@ theorem natural_module_of_decomposition {V X Y RX RY K₁ K₂ : Subgroup G} {t'
     intro z hz
     obtain ⟨a, ha, b, hb, rfl⟩ := hdecomp z hz.1
     have hzc : a * b ∈ centralizer ((RX ⊔ RY : Subgroup G) : Set G) := hz.2
-    rw [Prelim.centralizer_sup_eq] at hzc
+    rw [centralizer_sup_eq_inf] at hzc
     have haR : a ∈ centralizer (RX : Set G) := by
       refine mem_centralizer_iff.2 fun r hr => ?_
       have h1 := mem_centralizer_iff.1 hzc.1 r hr
@@ -204,8 +209,8 @@ theorem natural_module_of_decomposition {V X Y RX RY K₁ K₂ : Subgroup G} {t'
     calc Nat.card (V₂ ⊓ centralizer (RY : Set G) : Subgroup G)
         ≤ Nat.card ((V₁ ⊓ centralizer (RX : Set G)).map (MulAut.conj t').toMonoidHom) :=
           Subgroup.card_le_of_le hsub'
-      _ = Nat.card (V₁ ⊓ centralizer (RX : Set G) : Subgroup G) := Prelim.card_map_conj _ _
-  have hprod2 := Common.card_sup_mul_card_inf_eq (A := V₁ ⊓ centralizer (RX : Set G))
+      _ = Nat.card (V₁ ⊓ centralizer (RX : Set G) : Subgroup G) := card_map_conj _ _
+  have hprod2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := V₁ ⊓ centralizer (RX : Set G))
     (B := V₂ ⊓ centralizer (RY : Set G))
     ((inf_le_left.trans hV₂V).trans (Common.le_normalizer_of_mul_comm
       (inf_le_left.trans hV₁V) hVc))
@@ -257,7 +262,7 @@ theorem isNaturalSection_of_bar {A X' A' : Subgroup G} {κ : Type*} [Field κ]
       have hmem : θb v ∈ Set.range θb := ⟨v, rfl⟩
       rw [hrange] at hmem
       exact hmem
-    exact mem_bar_iff_exists.1 hv
+    exact TrialityD4.ProductCase.ProductN2Aux.mem_bar_iff_exists.1 hv
   choose g hgA' hg using hex
   have h0 : θb 0 = 1 := by
     have h00 := hadd 0 0

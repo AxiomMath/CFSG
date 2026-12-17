@@ -65,30 +65,22 @@ theorem false_of_perfect [Finite G] (hinj : Function.Injective ε)
       exact Group.IsPerfect.not_isNilpotent (G := f.range) h2.isNilpotent
     intro x hx
     exact congrArg Subtype.val (Subsingleton.elim (⟨f ⟨x, hx⟩, ⟨x, hx⟩, rfl⟩ : f.range) 1)
-  set H := (fixingSubgroup (Perm α) ((ε t).support : Set α)).comap
+  set H := (fixingSubgroup (Perm α) ((ε t).supportFinset : Set α)).comap
     (ε.comp (centralizer ({t} : Set G)).subtype) with hH
   have hLH : L ≤ H := by
     rw [← L.commutator_eq_self, Subgroup.commutator_le]
     intro x hx y hy
     rw [hH, Subgroup.mem_comap, mem_fixingSubgroup_iff]
     intro a ha
-    exact commutatorElement_apply_eq_self ht2 (hP x hx) (hP y hy) (mem_support.mp ha)
+    exact commutatorElement_apply_eq_self ht2 (hP x hx) (hP y hy) (mem_supportFinset_iff.mp ha)
   obtain ⟨a, ha⟩ := exists_apply_ne ht1
-  have h := (mem_fixingSubgroup_iff _).mp (hLH huL) a (mem_support.mpr ha)
+  have h := (mem_fixingSubgroup_iff _).mp (hLH huL) a (mem_supportFinset_iff.mpr ha)
   rw [MonoidHom.comp_apply, Subgroup.coe_subtype, hu, Perm.smul_def] at h
   exact ha h
 
 theorem exists_slTwoThree_pair :
     ∃ g q : SL(2, ZMod 3), g ^ 3 = 1 ∧ ⁅q, g⁆ ^ 2 = -1 ∧ ⁅q, g ^ 2⁆ ^ 2 = -1 :=
   ⟨⟨!![1, 1; 0, 1], by decide⟩, ⟨!![0, 2; 1, 0], by decide⟩, by decide, by decide, by decide⟩
-
-theorem eq_one_of_odd_of_mul_self {M : Type*} [Monoid M] {w : M} (hodd : Odd (orderOf w))
-    (h : w * w = 1) : w = 1 := by
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h])
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hodd
-    exact absurd hodd (by decide)
 
 end Core
 

@@ -13,15 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y57_phi_inv {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {y : G}
-    (hy : y ∈ f4Y c.s) : f3phi c.s y⁻¹ = (f3phi c.s y)⁻¹ := by
-  have hmul := y54_phi_mul hH y hy y⁻¹ ((f4Y c.s).inv_mem hy)
-  have h : f3phi c.s y * f3phi c.s y⁻¹ = 1 := by
-    rw [← hmul, mul_inv_cancel]
-    unfold f3phi
-    group
-  exact eq_inv_of_mul_eq_one_right h
-
 private theorem y57_comm_eq_left {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {M : Subgroup G}
     (hM : IsM3Cand c.s M) {m₁ m₁' x : G} (hm₁ : m₁ ∈ M) (hm₁' : m₁' ∈ M) (hx : x ∈ M)
     (hφ : f3phi c.s m₁ = f3phi c.s m₁') : ⁅m₁, x⁆ = ⁅m₁', x⁆ := by
@@ -31,7 +22,7 @@ private theorem y57_comm_eq_left {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {M : Subgr
   have hxY : x ∈ f4Y c.s := hMY hx
   have hmem : m₁⁻¹ * m₁' ∈ M := M.mul_mem (M.inv_mem hm₁) hm₁'
   have hphi : f3phi c.s (m₁⁻¹ * m₁') = 1 := by
-    rw [y54_phi_mul hH m₁⁻¹ ((f4Y c.s).inv_mem hm₁Y) m₁' hm₁'Y, y57_phi_inv hH hm₁Y,
+    rw [y54_phi_mul hH m₁⁻¹ ((f4Y c.s).inv_mem hm₁Y) m₁' hm₁'Y, y54_phi_inv_aux hH hm₁Y,
       hφ, inv_mul_cancel]
   have hF : m₁⁻¹ * m₁' ∈ c.s.fr.F := y54_M_inf_ker hH hM _ hmem hphi
   have hfx : ⁅m₁⁻¹ * m₁', x⁆ = 1 := by
@@ -49,7 +40,7 @@ private theorem y57_comm_eq_right {c : Ctx5 G L} (hH : F33Hyp c.s c.e) {M : Subg
   have hxY : x ∈ f4Y c.s := hMY hx
   have hmem : m₂⁻¹ * m₂' ∈ M := M.mul_mem (M.inv_mem hm₂) hm₂'
   have hphi : f3phi c.s (m₂⁻¹ * m₂') = 1 := by
-    rw [y54_phi_mul hH m₂⁻¹ ((f4Y c.s).inv_mem hm₂Y) m₂' (hMY hm₂'), y57_phi_inv hH hm₂Y,
+    rw [y54_phi_mul hH m₂⁻¹ ((f4Y c.s).inv_mem hm₂Y) m₂' (hMY hm₂'), y54_phi_inv_aux hH hm₂Y,
       hφ, inv_mul_cancel]
   have hF : m₂⁻¹ * m₂' ∈ c.s.fr.F := y54_M_inf_ker hH hM _ hmem hphi
   have hfx : ⁅x, m₂⁻¹ * m₂'⁆ = 1 := by

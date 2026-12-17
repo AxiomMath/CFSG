@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1BranchNu
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_normalizer_szT₁_inf_centralizer_dvd_of_card_sylow
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hx1, hxt⟩ := mem_inf.mp hx
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hxt with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hxt with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.mp hx1).2 (h.not_mem_of_card_sylow hS2)
   rw [card_sup_zpowers_of_disjoint (centralizer_le inf_le_right h.mem) h.inv hdisj,
@@ -116,7 +117,7 @@ theorem card_normalizer_inf_dvd
     have hu' : u⁻¹ * y ∈ M := mem_inf.mpr ⟨mul_mem (inv_mem (hU₁Y hu)) hy, huy⟩
     have e : y = u * (u⁻¹ * y) := by group
     rw [e]
-    exact mul_mem (mem_sup_right hu) (mem_sup_left hu')
+    exact mul_mem (Subgroup.mem_sup_right hu) (Subgroup.mem_sup_left hu')
   have hinf : M ⊓ U₁ = szT₁ L T := by
     refine le_antisymm (fun x hx => h.mem_T₁_of_comm (mem_inf.mp hx).2
       (mem_centralizer_singleton_iff.mp (mem_inf.mp (mem_inf.mp hx).1).2)) ?_

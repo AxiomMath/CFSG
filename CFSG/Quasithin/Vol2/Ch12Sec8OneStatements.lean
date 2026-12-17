@@ -175,3 +175,31 @@ structure Setting1282One (G : Type) [Group G] [Finite G] (T L V : Subgroup G) (n
       CFSG.Open.pRank 3 (centralizerMod V₁ (Subgroup.normalizer (V₁ : Set G)) V₂) ≤ 1
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L128P
+open CFSG.Quasithin
+open scoped IsMulCommutative MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_p128 {T L V : Subgroup G} : T ≤ p128 T L V := by
+  refine le_inf le_sup_right ?_
+  refine le_iInf fun Y => le_iInf fun hY => ?_
+  obtain ⟨i, -, hYi⟩ := hY
+  exact hYi.2.2
+
+end CFSG.Quasithin.H13.L128P
+
+namespace CFSG.Quasithin.H13.L128P
+open CFSG.Quasithin
+open scoped IsMulCommutative MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem p128_le_normalizer {T L V Y : Subgroup G} {i : ℕ} (hi : 2 ≤ i) (hY : IsTSub T V Y i) :
+    p128 T L V ≤ Subgroup.normalizer (Y : Set G) :=
+  inf_le_right.trans ((iInf_le _ Y).trans (iInf_le _ ⟨i, hi, hY⟩))
+
+end CFSG.Quasithin.H13.L128P

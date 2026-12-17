@@ -428,22 +428,6 @@ private def eichSubgroup (c : FiveChart hC n) {e : Fin n → ZMod 5} (he : c.b e
     · rw [LinearMap.BilinForm.neg_left, hβe, neg_zero]
     · exact ActsAsEich.inv hgβ (commute_of_mem_closure_L_d hgL) he hβe
 
-private theorem mem_normalizer_of_mul_self_eq_one {U : Subgroup G} {t : G} (ht : t * t = 1)
-    (htU : ∀ g ∈ U, t * g * t⁻¹ ∈ U) : t ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    exact htU u hu
-  · intro hu
-    have htin : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-    have htt : t * (t * u * t⁻¹) * t⁻¹ = u := by
-      rw [htin]
-      calc t * (t * u * t) * t = (t * t) * u * (t * t) := by group
-        _ = u := by rw [ht]; group
-    rw [← htt]
-    exact htU (t * u * t⁻¹) hu
-
 private theorem conj_eq_self_of_mem_normalizer {U : Subgroup G} {a k w : G}
     (hN : k ∈ Subgroup.normalizer (U : Set G)) (hka : k * w * k⁻¹ = a)
     (hwU : ∀ u ∈ U, w * u * w⁻¹ = u) : ∀ u ∈ U, a * u * a⁻¹ = u := by
@@ -519,13 +503,13 @@ theorem commute_of_perp_five (hα : hC.alpha = {hC.d})
     have hc := (commute_of_mem_closure_L_w hu.1).symm
     rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
   have hwN : w ∈ Subgroup.normalizer (eichSubgroup c he w : Set G) :=
-    mem_normalizer_of_mul_self_eq_one hw2 (fun u hu => by rw [hwU u hu]; exact hu)
+    normalizer_of_stable hw2 (fun u hu => by rw [hwU u hu]; exact hu)
   have haU : ∀ g ∈ eichSubgroup c he w, a * g * a⁻¹ ∈ eichSubgroup c he w := by
     rintro g ⟨hgL, β, hβe, hgβ⟩
     have hres := conj_mem_of_actsAsEich hα hcen c hwd he hreal ha hae hgL hβe hgβ
     exact ⟨hres.1, act (refl c.b (c.vec a)) β, act_refl_beta_perp c ha hae hβe, hres.2⟩
   have haN : a ∈ Subgroup.normalizer (eichSubgroup c he w : Set G) :=
-    mem_normalizer_of_mul_self_eq_one ha2 haU
+    normalizer_of_stable ha2 haU
   have hN : k ∈ Subgroup.normalizer (eichSubgroup c he w : Set G) := by
     refine (Subgroup.closure_le (Subgroup.normalizer (eichSubgroup c he w : Set G))).mpr ?_ hk_mem
     intro x hx

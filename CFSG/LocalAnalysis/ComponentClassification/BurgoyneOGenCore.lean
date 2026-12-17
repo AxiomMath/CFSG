@@ -13,7 +13,7 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.PSL (compInd diagGL coe_diagGL signMat signMat_eq
   signMat_mul_self commute_signMat_iff commute_compInd_compl compInd_compl
-  isSubnormal_subgroupOf_of_normalizes mul_conj_mul_inv)
+  isSubnormal_subgroupOf_of_normalizes)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ}
@@ -91,7 +91,7 @@ theorem commute_sign_of_odd (h2 : (2 : K) ≠ 0) {w : Fin d → K} (hw : ∀ i, 
           -(signMat K J' * (D : Matrix (Fin d) (Fin d) K).map (g ^ k).val.right) := by
         have := congrArg ((g ^ k).val.right : K ≃+* K).toRingHom.mapMatrix hDm'
         rw [map_mul, map_neg, map_mul, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
-          RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, map_signMat_field] at this
+          RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, map_signMat_field] at this
         exact this
       rw [e, Matrix.mul_assoc, eS, Matrix.mul_neg, ← Matrix.mul_assoc, ih, Matrix.smul_mul,
         Matrix.mul_assoc, pow_succ, mul_smul, neg_one_smul, smul_neg]

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -49,7 +50,7 @@ private theorem s16k_one_add_one : (1 : S16kF4) + 1 = 0 := by
   rw [one_add_one_eq_two]
   exact CharP.cast_eq_zero S16kF4 2
 
-private theorem s16kAlpha_ne_zero : s16kAlpha ≠ 0 := by
+public theorem s16kAlpha_ne_zero : s16kAlpha ≠ 0 := by
   intro h
   have hspec := s16kAlpha_spec
   rw [h] at hspec
@@ -74,14 +75,6 @@ theorem s16kAlpha_primitive : IsPrimitiveRoot s16kAlpha 3 := by
   rw [IsPrimitiveRoot.iff_orderOf]
   exact orderOf_eq_prime s16kAlpha_cube s16kAlpha_ne_one
 
-private theorem s16k_zmod_two_eq_zero_or_eq_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  have hle : x.val ≤ 1 := by
-    rw [← Nat.lt_succ_iff]
-    exact ZMod.val_lt x
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle with h | h
-  · left; rw [← ZMod.natCast_zmod_val x, h]; norm_num
-  · right; rw [← ZMod.natCast_zmod_val x, h]; norm_num
-
 theorem s16kF4_coeff (x : S16kF4) :
     ∃ a b : ZMod 2, x = s16kEmb a + s16kAlpha * s16kEmb b := by
   have hemb_inj : Function.Injective s16kEmb :=
@@ -95,12 +88,12 @@ theorem s16kF4_coeff (x : S16kF4) :
     have h1 : s16kEmb (a - a') = s16kAlpha * s16kEmb (b' - b) := by
       rw [map_sub, map_sub]
       linear_combination h
-    rcases s16k_zmod_two_eq_zero_or_eq_one (b' - b) with hd | hd
+    rcases zmod2_cases (b' - b) with hd | hd
     · rw [hd, map_zero, mul_zero] at h1
       have haa : a - a' = 0 := hemb_inj (by simpa using h1)
       exact ⟨sub_eq_zero.mp haa, (sub_eq_zero.mp hd).symm⟩
     · rw [hd, map_one, mul_one] at h1
-      rcases s16k_zmod_two_eq_zero_or_eq_one (a - a') with hc | hc
+      rcases zmod2_cases (a - a') with hc | hc
       · rw [hc, map_zero] at h1
         exact absurd h1.symm s16kAlpha_ne_zero
       · rw [hc, map_one] at h1

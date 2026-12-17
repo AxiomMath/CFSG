@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.CentralizerFinite
 public import CFSG.Certificates.CosetTablePresented
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Certificates CFSG.Certificates.CosetEnumeration
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commute_of_comm_eq_one {x v : G} (h : x⁻¹ * v⁻¹ * x * v = 1) : Commute x v := by
-  have : v⁻¹ * x * v = x := by
-    have := congrArg (x * ·) h
-    simpa [mul_assoc] using this
-  calc x * v = v * (v⁻¹ * x * v) := by group
-    _ = v * x := by rw [this]
 
 theorem commute_pow_comm_of_even {x v : G} (hx : x ^ 2 = 1) {j : ℕ}
     (h : (x⁻¹ * v⁻¹ * x * v) ^ (2 * j) = 1) : Commute x ((x⁻¹ * v⁻¹ * x * v) ^ j) := by
@@ -198,12 +192,12 @@ theorem commute_of_mem_centOf {ws : List (List (Fin m × Bool))} {i : ℕ} (hi :
     · rename_i hreq
       have hpow : ((gen (2 * i))⁻¹ * (evalWord gen v)⁻¹ * gen (2 * i) * evalWord gen v) ^ k =
           1 := by
-        rw [← evalWord_commC hi hv, ← evalWord_flatten_replicate, ← hreq, hr1]
+        rw [← evalWord_commC hi hv, ← YGroups.Y443.evalWord_replicate_flatten, ← hreq, hr1]
       split at hwk
       · rename_i hk1
         simp only [List.mem_singleton] at hwk
         subst hwk hk1
-        exact commute_of_comm_eq_one (by simpa using hpow)
+        exact commute_of_rel (by simpa using hpow)
       · split at hwk
         · rename_i hk1 hsq
           have hx2 : gen (2 * i) ^ 2 = 1 := by
@@ -216,18 +210,18 @@ theorem commute_of_mem_centOf {ws : List (List (Fin m × Bool))} {i : ℕ} (hi :
             rw [hk2] at hpow
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hwk
             rcases hwk with rfl | rfl
-            · rw [evalWord_flatten_replicate, evalWord_commC hi hv]
+            · rw [YGroups.Y443.evalWord_replicate_flatten, evalWord_commC hi hv]
               exact commute_pow_comm_of_even hx2 hpow
-            · rw [evalWord_flatten_replicate, evalWord_commC hi hvi, evalWord_invC hv, inv_inv]
+            · rw [YGroups.Y443.evalWord_replicate_flatten, evalWord_commC hi hvi, evalWord_invC hv, inv_inv]
               exact commute_pow_comm_inv_of_even hx2 hpow
           · rename_i hev
             have hk2 : k = 2 * (k / 2) + 1 := by omega
             rw [hk2] at hpow
             simp only [List.mem_cons, List.not_mem_nil, or_false] at hwk
             rcases hwk with rfl | rfl
-            · rw [evalWord_append', evalWord_flatten_replicate, evalWord_commC hi hv]
+            · rw [evalWord_append', YGroups.Y443.evalWord_replicate_flatten, evalWord_commC hi hv]
               exact commute_mul_pow_comm_of_odd hx2 hpow
-            · rw [evalWord_append', evalWord_flatten_replicate, evalWord_commC hi hvi,
+            · rw [evalWord_append', YGroups.Y443.evalWord_replicate_flatten, evalWord_commC hi hvi,
                 evalWord_invC hv, inv_inv]
               exact commute_inv_mul_pow_comm_inv_of_odd hx2 hpow
         · simp at hwk

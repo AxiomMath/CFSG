@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.Bender1970.S3.Tools
 import CFSG.GroupTheory.LocalCores.Components
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +23,7 @@ theorem commutator_zpowers_le_of_forall {A C : Subgroup G} {t : G} (ht : orderOf
     (h : ∀ a ∈ A, ⁅a, t⁆ ∈ C) : ⁅A, Subgroup.zpowers t⁆ ≤ C := by
   rw [Subgroup.commutator_le]
   intro a ha g hg
-  rcases eq_one_or_eq_of_mem_zpowers ht hg with rfl | rfl
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hg with rfl | rfl
   · rw [commutatorElement_one_right]
     exact C.one_mem
   · exact h a ha
@@ -56,22 +60,6 @@ theorem commutatorElement_mem_centralizer_of_conj {N : Subgroup G} {x s : G}
   calc n * ⁅x, s⁆ = ⁅x, s⁆ * n * ⁅x, s⁆⁻¹ * ⁅x, s⁆ := by rw [key]
     _ = ⁅x, s⁆ * n := by group
 
-theorem mem_sup_of_le_normalizer {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, (a₂⁻¹ * b₁ * a₂) * b₂, B.mul_mem ?_ hb₂, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hAB ha₂)) b₁).mp hb₁
-    simpa using this
-  · rintro _ _ ⟨a, ha, b, hb, rfl⟩
-    refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, ?_, by group⟩
-    exact (Subgroup.mem_normalizer_iff.mp (hAB ha) b⁻¹).mp (B.inv_mem hb)
-
 end Involution
 
 section Components
@@ -91,7 +79,7 @@ theorem IsComponentOf.map_conj {G : Type} [Group G] [Finite G] {L X : Subgroup G
     (hL : IsComponentOf L X) (g : G) :
     IsComponentOf (L.map (MulAut.conj g).toMonoidHom) (X.map (MulAut.conj g).toMonoidHom) :=
   ⟨Subgroup.map_mono hL.1, isSubnormal_map_conj g hL.2.1,
-    fstar_isQuasisimple_conjugateSubgroup L g hL.2.2⟩
+    GorensteinWalter.isQuasisimple_conjugateSubgroup L g hL.2.2⟩
 
 variable [Finite G]
 

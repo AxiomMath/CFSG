@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi23O7Y
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.RankThree.PartOne.N143.O7
 
 public section
 
@@ -10,11 +12,6 @@ open CFSG.YGroups
 open CFSG.Certificates.CosetEnumeration (evalWord)
 open CFSG.RankThree.PartOne.N143.O7 (Om)
 open scoped commutatorElement
-
-private theorem card_range_mul_card_ker_aux {G H : Type*} [Group G] [Group H] (f : G →* H) :
-    Nat.card f.range * Nat.card f.ker = Nat.card G := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
 
 theorem tabFi23_recog_abstract {Y G O : Type*} [Group Y] [Group G] [Group O] [Finite Y] [Finite G]
     [IsSimpleGroup O] (hO : Subgroup.center O = ⊥)
@@ -145,7 +142,7 @@ theorem tabFi23_y322_recognition
   have hzN : z ∈ Subgroup.closure (Set.range s ∪ {z}) :=
     Subgroup.subset_closure (Set.mem_union_right _ rfl)
   obtain ⟨hkerEq, hzr⟩ := tabFi23_recog_abstract tabFi23_center_om π hπ hk φ hnc' z hz hzc'
-    (Subgroup.closure (Set.range s ∪ {z})) hN hzN (by rw [tabFi23_card_om]; exact hcard)
+    (Subgroup.closure (Set.range s ∪ {z})) hN hzN (by rw [AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om]; exact hcard)
   let e₀ : ↥φ.range ≃* ↥Om :=
     (QuotientGroup.quotientKerEquivRange φ).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq hkerEq).trans
@@ -153,7 +150,7 @@ theorem tabFi23_y322_recognition
   let e : ↥(Subgroup.closure (Set.range s)) ≃* ↥Om :=
     (MulEquiv.subgroupCongr hrange.symm).trans e₀
   refine ⟨⟨e⟩, ?_, ?_⟩
-  · rw [Nat.card_congr e.toEquiv, tabFi23_card_om]
+  · rw [Nat.card_congr e.toEquiv, AGLEmbedding.KFactProofs.ThreeWeak.O73.card_om]
   · rw [← hrange]
     exact hzr
 

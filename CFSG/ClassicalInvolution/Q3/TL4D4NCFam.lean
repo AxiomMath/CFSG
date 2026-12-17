@@ -36,7 +36,7 @@ theorem act_ts (u : D4P K) {W : Submodule K (Fin 4 ⊕ Fin 4 → K)} (hdim : Mod
   · rintro _ ⟨v, hv, rfl⟩
     have h := Q3T.quadPlus_mulVec_of_mem_statedOmega U.2 v
     rw [coe_quadPlus] at h
-    rw [LinearEquiv.coe_coe, toLinEquiv_apply, h]
+    rw [LinearEquiv.coe_toLinearMap, toLinEquiv_apply, h]
     exact hts v hv
 
 theorem smul_pointFamily_of_fixPoint [Finite K] (β : MulAut (D4P K)) (Y : Set (D4P K))

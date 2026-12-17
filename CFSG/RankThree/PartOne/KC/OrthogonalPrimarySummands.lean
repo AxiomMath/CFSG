@@ -315,3 +315,26 @@ theorem orthogonal_nontrivial_primary_repeated_quadratic_summands
   · exact hx.repeatedSummands_paired hp hh hne1 hself
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S2019
+open Polynomial
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne.KCOrthogonal
+open scoped commutatorElement
+variable {K : Type*} {V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
+
+omit [Finite K] in
+public theorem eq_zero_of_orbit_others (hx : OddOrderIsometry Q p x) {h : K[X]}
+    (hh : h ∈ primaryFactors x.toLinearMap) {f : V →ₗ[K] V}
+    (h1 : ∀ v ∈ primaryComponent x.toLinearMap h, f v = 0)
+    (h2 : ∀ v ∈ primaryComponent x.toLinearMap (reciprocalPolynomial h), f v = 0)
+    (h3 : ∀ v ∈ othersSpace x.toLinearMap h, f v = 0) : f = 0 := by
+  have hle : orbitSpace x.toLinearMap h ⊔ othersSpace x.toLinearMap h ≤ LinearMap.ker f :=
+    sup_le (sup_le (fun v hv => LinearMap.mem_ker.2 (h1 v hv))
+      (fun v hv => LinearMap.mem_ker.2 (h2 v hv))) (fun v hv => LinearMap.mem_ker.2 (h3 v hv))
+  rw [(hx.isCompl_orbit_others hh).sup_eq_top, top_le_iff, LinearMap.ker_eq_top] at hle
+  exact hle
+
+end CFSG.LocalAnalysis.GLTheoremA.S2019

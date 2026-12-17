@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAEichSq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.ZStabFacts
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada
 open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] {ι : Elem2 6 →* G} {w u : V6} {x y k z : G}
-
-private theorem v6_add_self (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
 
 @[expose] def Cgrp (ι : Elem2 6 →* G) (w : V6) : Subgroup G where
   carrier := {x | ∃ v : V6, bil v w = 0 ∧ coordElt ι v = x}
@@ -31,7 +22,7 @@ private lemma coordElt_injective (hι : Function.Injective ι) :
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨v, hv, ?_⟩
     have hmul : coordElt ι v * coordElt ι v = 1 := by
-      rw [← coordElt_add, v6_add_self v, coordElt_zero]
+      rw [← coordElt_add, L27.v6_add_self v, coordElt_zero]
     exact (inv_eq_of_mul_eq_one_right hmul).symm
 
 theorem mem_Cgrp : x ∈ Cgrp ι w ↔ ∃ v : V6, bil v w = 0 ∧ coordElt ι v = x := Iff.rfl
@@ -51,7 +42,7 @@ theorem Cgrp_le_range : Cgrp ι w ≤ ι.range := by
 
 theorem Cgrp_sq (hx : x ∈ Cgrp ι w) : x ^ 2 = 1 := by
   rcases hx with ⟨v, -, rfl⟩
-  rw [pow_two, ← coordElt_add, v6_add_self v, coordElt_zero]
+  rw [pow_two, ← coordElt_add, L27.v6_add_self v, coordElt_zero]
 
 theorem Cgrp_mul_comm (hx : x ∈ Cgrp ι w) (hy : y ∈ Cgrp ι w) : x * y = y * x := by
   rcases hx with ⟨v, -, rfl⟩

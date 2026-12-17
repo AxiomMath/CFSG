@@ -112,10 +112,10 @@ private theorem uc22r3e5c_isSolvable_normalizer_prod {D : Data G}
   have hQL : (QL : Subgroup (Bar2 L)) = barImage L (D.T ⊓ L) := IsPGroup.toSylow_coe _ _
   have hQK : (QK : Subgroup (Bar2 K)) = barImage K (D.T ⊓ K) := IsPGroup.toSylow_coe _ _
   have hLs : Group.IsSolvable ↥(Subgroup.normalizer (barImage L (D.T ⊓ L) : Set (Bar2 L))) := by
-    have h := uc22r3e5c_isSolvable_normalizer_sylow (uc22r3e5c_quasithin_isSz_of_isSz hSz) QL
+    have h := KS23.isSolvable_normalizer_sylow_of_isSz (uc22r3e5c_quasithin_isSz_of_isSz hSz) QL
     rwa [hQL] at h
   have hKs : Group.IsSolvable ↥(Subgroup.normalizer (barImage K (D.T ⊓ K) : Set (Bar2 K))) := by
-    have h := uc22r3e5c_isSolvable_normalizer_sylow (uc22r3e5c_quasithin_isSz_of_isSz hSzK) QK
+    have h := KS23.isSolvable_normalizer_sylow_of_isSz (uc22r3e5c_quasithin_isSz_of_isSz hSzK) QK
     rwa [hQK] at h
   have : Group.IsSolvable (↥(Subgroup.normalizer (barImage L (D.T ⊓ L) : Set (Bar2 L))) ×
       ↥(Subgroup.normalizer (barImage K (D.T ⊓ K) : Set (Bar2 K)))) := inferInstance
@@ -204,7 +204,7 @@ theorem uc22r3e5c_isSolvable_beta {D : Data G}
         (conjClosure D.M L) := by
     intro x hx
     rw [Subgroup.mem_subgroupOf]
-    exact hQleBc ((CFSG.mem_openPCoreOf_iff (p := 2) (H := conjClosure D.M L) x).mpr hx)
+    exact hQleBc ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := conjClosure D.M L) x).mpr hx)
   have : Group.IsSolvable ↥(uc22r3e5c_bar2Sub (inf_le_left :
       conjClosure D.M L ⊓ normalizer (D.T ⊓ conjClosure D.M L : Set G) ≤
         conjClosure D.M L)).ker := by

@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Representations.IrreducibleCharacterOrthogonality
 import CFSG.FeitThompson.Representations.ComplexCompleteReducibility
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -49,7 +50,7 @@ theorem centralCharacter_eq_of_equiv [IsAlgClosed k] [FiniteDimensional k V]
     [FiniteDimensional k W] {ρ : Representation k G V} {σ : Representation k G W}
     [ρ.IsIrreducible] [σ.IsIrreducible] (e : ρ.Equiv σ) :
     Representation.centralCharacter ρ = Representation.centralCharacter σ := by
-  have hV : Nontrivial V := nontrivial_of_isIrreducible ρ
+  have hV : Nontrivial V := irreducible_module_nontrivial ρ
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   refine AlgHom.ext fun z => ?_
   have h1 : σ.asAlgebraHom (z : MonoidAlgebra k G) (e.toLinearEquiv v)
@@ -87,7 +88,7 @@ theorem character_mem_irrChar_of_isIrreducible [FiniteDimensional ℂ V]
     (ρ : Representation ℂ G V) (h : ρ.IsIrreducible) : ρ.character ∈ irrChar ℂ G := by
   classical
   set e : V ≃ₗ[ℂ] (Fin (finrank ℂ V) → ℂ) := (Module.finBasis ℂ V).equivFun
-  have hirr := Representation.isIrreducible_of_equiv (conjRepresentationEquiv ρ e) h
+  have hirr := isIrreducible_of_equiv (conjRepresentationEquiv ρ e) h
   have hmem := character_mem_irrChar (conjRepresentation ρ e) hirr
   rwa [character_conjRepresentation] at hmem
 

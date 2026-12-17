@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528UMain
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem528
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
 
 public section
 
@@ -94,7 +98,7 @@ theorem stmt5_2_8_U4_of_F4
     rw [inf_eq_left.mpr le_sup_left] at h1
     have h2 : Nat.card ↥(Q ⊔ Subgroup.zpowers t) ≤ 2 * Nat.card Q := by
       rw [sup_comm]
-      refine (card_sup_le_mul_of_normalizes ((Subgroup.zpowers_le).mpr htN)).trans ?_
+      refine (v_card_sup_le ((Subgroup.zpowers_le).mpr htN)).trans ?_
       rw [Nat.card_zpowers, ht2]
     have hpos : 0 < Nat.card Q := Nat.card_pos
     by_contra hgt
@@ -164,7 +168,7 @@ theorem stmt5_2_8_U4_of_F4
     have hKhZ : Kh ≤ Subgroup.normalizer (centerOf Q : Set G) := by
       by_cases hnt : ∀ y ∈ Q, t * y * t⁻¹ * y⁻¹ ∈ centerOf Q
       · rw [← commutator_sup_zpowers_eq htN ht2' hQQ hnt]
-        exact le_normalizer_commutator_of hKhR hKhR
+        exact A5.le_normalizer_commutator hKhR hKhR
       · rw [← centerOf_sup_zpowers_eq htN ht2' hQQ htZ hnt]
         exact hKhR.trans (normalizer_le_normalizer_centerOf_self _)
 
@@ -177,7 +181,7 @@ theorem stmt5_2_8_U4_of_F4
     rw [← hcore] at hxk
     have hR11 : Nat.card (pCoreOf 2 Kh) ≤ 2 ^ 11 := by
       rw [hReq, sup_comm]
-      refine (card_sup_le_mul_of_normalizes ((Subgroup.zpowers_le).mpr htN)).trans ?_
+      refine (v_card_sup_le ((Subgroup.zpowers_le).mpr htN)).trans ?_
       rw [Nat.card_zpowers, ht2, hQcard]
       norm_num
     have hZ4 : Nat.card (centerOf Q) = 4 := hZq.trans (by norm_num)
@@ -326,9 +330,9 @@ theorem stmt5_2_8_U4_of_F4
       fun hN ⟨e'⟩ => (Nat.card_congr e'.toEquiv).trans hN
     have h11 : 11 ∣ Nat.card ↥(modO2Image H' Kh) := by
       rcases hMJ with hX | hX | hX | hX
-      · rw [card_of_isSporadic_M22' hX]
+      · rw [Vol2.Ch10.A312C.card_m22 hX]
         norm_num
-      · rw [card_hatM22 hX]
+      · rw [card_hat_M22 hX]
         norm_num
       · rw [hsp11 (s := .M23) (N := 10200960) CFSG.Sporadic.Schreier.m23_card hX]
         norm_num

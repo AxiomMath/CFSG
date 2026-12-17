@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneNine
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabEightRankA
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -59,7 +63,7 @@ theorem mem_centralizer_of_pow_three {T L V : Subgroup G} {n : ℕ} {V₁ V₂ :
     · calc y * b * y⁻¹ = (y * b * y⁻¹ * b⁻¹) * b := by group
         _ = b := by rw [h0, one_mul]
     · exfalso
-      have hc : y * b * y⁻¹ * b⁻¹ = a := SteinbergBS.eq_of_card_le_two hV₁2.le h1 ha h0 ha1
+      have hc : y * b * y⁻¹ * b⁻¹ = a := eq_of_mem_of_card_le_two hV₁2.le h1 ha h0 ha1
       have hyb' : y * b * y⁻¹ = a * b := by rw [← hc]; group
       have h2 : y * (a * b) * y⁻¹ = b := by
         calc y * (a * b) * y⁻¹ = (y * a * y⁻¹) * (y * b * y⁻¹) := by group
@@ -95,7 +99,7 @@ theorem thirteen_eight (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Subg
   set G₂ := Subgroup.normalizer (V₂ : Set G) with hG₂
   set N := i128 T L V V₁ ⊓ Subgroup.centralizer (V₂ : Set G) with hNdef
   obtain ⟨E, hEC, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) C
-  have hCG₂ : C ≤ G₂ := fun x hx => mem_normalizer_of_conj_mem_of_finite fun v hv => by
+  have hCG₂ : C ≤ G₂ := fun x hx => mem_normalizer_of_forall_conj_mem fun v hv => by
     have h1 := hx.2.2 v hv
     have e : x * v * x⁻¹ = (x * v * x⁻¹ * v⁻¹) * v := by group
     rw [e]
@@ -108,7 +112,7 @@ theorem thirteen_eight (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Subg
   have hG₂I := normalizer_le_normalizer_i128 h1222 hs
   have hNorm : G₂ ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hG₂I hx, normalizer_le_normalizer_centralizer'' _ hx⟩
+      ⟨hG₂I hx, normalizer_le_centralizer_normalizer _ hx⟩
   have hN2G : IsPGroup 2 ↥N := by
     rw [hNdef, i128_inf_centralizer h1222 h12213 hs]
     exact pCoreOf_isPGroup 2 _
@@ -176,7 +180,7 @@ theorem thirteen_eight (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) {T L V : Subg
         (Subgroup.mem_normalizer_iff.mp (hG₂I hxG₂) k).mp hkI
       exact (i128 T L V V₁).mul_mem h1 ((i128 T L V V₁).inv_mem hkI)
     · have h1 : k * (x : G)⁻¹ * k⁻¹ ∈ Subgroup.centralizer (V₂ : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer'' _ hkG₂) _).mp
+        (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer _ hkG₂) _).mp
           ((Subgroup.centralizer (V₂ : Set G)).inv_mem hxC)
       have e : (x : G) * k * (x : G)⁻¹ * k⁻¹ = (x : G) * (k * (x : G)⁻¹ * k⁻¹) := by group
       rw [e]

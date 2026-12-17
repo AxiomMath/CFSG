@@ -1,18 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
-
-private lemma oddInvFive_conj_iterate_apply {K : Type*} [Group K] (σ q : K) (n : ℕ) :
-    (fun a : K => σ * a * σ⁻¹)^[n] q = σ ^ n * q * (σ ^ n)⁻¹ := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Function.iterate_succ_apply', ih, pow_succ']
-      group
 
 theorem oddInv_exists_fixed_conj {K : Type*} [Group K] [Finite K] (Q : Subgroup K) [Q.Normal]
     {c σ : K} (hσ : σ ^ 5 = 1)
@@ -41,7 +34,7 @@ theorem oddInv_exists_fixed_conj {K : Type*} [Group K] [Finite K] (Q : Subgroup 
           change σ * (f^[n] s).1 * σ⁻¹ = (fun a : K => σ * a * σ⁻¹)^[n + 1] s.1
           rw [Function.iterate_succ_apply', ih]
     show (f^[5] s).1 = s.1
-    rw [hiter 5, oddInvFive_conj_iterate_apply, hσ]
+    rw [hiter 5, iterate_conj, hσ]
     group
   by_contra hcon
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩

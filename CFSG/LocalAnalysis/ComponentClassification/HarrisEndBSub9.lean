@@ -60,7 +60,7 @@ theorem false_of_x0 {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p 
     {x₀ : X} (hx₀W₁ : x₀ ∈ W₁) (hx₀W : x₀ ∉ W) (hx₀t : x₀ * t = t * x₀)
     (hx₀z : x₀ * z = z * x₀) (hx₀b : x₀ * β * x₀⁻¹ = β * z) (hx₀2 : x₀ * x₀ = 1 ∨ x₀ * x₀ = z)
     (hx₀V : ∀ v ∈ V₀, v * t = t * v → MZ z x₀ v) : False := by
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hTt : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ centralizer ({t} : Set X) :=
     hs.lemma45.isSylowOf_T.le.trans inf_le_left
   have hDT : S ⊓ L ≤ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := le_sup_right.trans le_sup_left
@@ -160,7 +160,7 @@ theorem conj_t_lambda
       rcases hk with rfl | rfl | rfl | rfl <;> simp [ivList]
     have hu' : t⁻¹ * e' k * t ∈ cModZ (W ⊓ oP W) := by
       have := conj_mem_cModZ (N := normalizer (W : Set X))
-        (conj_mem_inf' conj_mem_W conj_mem_oP) t⁻¹ (le_normalizer_self (inv_mem htW)) _ hu
+        (conj_mem_inf' conj_mem_W conj_mem_oP) t⁻¹ (Subgroup.le_normalizer (inv_mem htW)) _ hu
       rwa [inv_inv] at this
     have h1 := hlc _ hu
     have h2 := hlc _ hu'

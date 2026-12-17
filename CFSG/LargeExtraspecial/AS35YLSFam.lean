@@ -69,7 +69,7 @@ theorem exists_mem_EhatAsc_YL (hst : S.Asc512Standing)
   obtain ⟨t₀, ht₀⟩ := @AS35YL.nonempty_of_nontrivial_YL _ _ S.DbarAsc h
   have hT : t₀ ∈ S.LbarAsc := subset_closure ht₀
   exact ⟨_, mk_mem_EhatAsc_YL (d := ⟨t₀, hT⟩) ht₀, AS35YL.mk_ne_one_YL hst.conj (d := ⟨t₀, hT⟩) ht₀,
-    AS35YL.mul_self_of_mem_image_YL (D := S.DbarAsc) (fun _ hd => mul_self_of_mem_DbarAsc_YL hd)
+    AS35YL.mul_self_of_mem_image_YL (D := S.DbarAsc) (fun _ hd => asc_mul_self_of_mem hd)
       ⟨⟨t₀, hT⟩, ht₀, rfl⟩⟩
 
 end Setting

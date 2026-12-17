@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.Bender1970.S5.Normalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,17 +73,6 @@ theorem exists_index_two_not_mem {A : Type*} [Group A] [Finite A]
   rw [hcard] at h
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
 
-omit [Finite G] in
-theorem eq_one_of_mem_of_isPGroup_of_odd {A B : Subgroup G} (hA : IsPGroup 2 A)
-    (hB : Odd (Nat.card B)) {x : G} (hxA : x ∈ A) (hxB : x ∈ B) : x = 1 := by
-  obtain ⟨a, ha⟩ := hA ⟨x, hxA⟩
-  have h1 : orderOf x ∣ 2 ^ a := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val ha)
-  have h2 : orderOf x ∣ Nat.card B := by
-    have := orderOf_dvd_natCard (⟨x, hxB⟩ : B)
-    rwa [Subgroup.orderOf_mk] at this
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hB)) h1 h2)
-
 theorem bender1970_5_3
     (hG : BenderCounterexample G) {t : G} (ht : orderOf t = 2)
     {H : Subgroup G} (hH : H ∈ benderM t) :
@@ -102,7 +92,7 @@ theorem bender1970_5_3
   have hO2T : qCoreOf H 2 ≤ T := qCoreOf_two_le_sylow T hTH
   refine ⟨fun x hx hx1 => ?_, fun hcyc => ?_⟩
   ·
-    obtain ⟨y, hyx, hy⟩ := Bender51.exists_orderOf_eq_two_of_ne_bot
+    obtain ⟨y, hyx, hy⟩ := exists_orderOf_eq_two_of_isPGroup
       (hO2p.to_le (Subgroup.zpowers_le.mpr hx))
       (fun h => hx1 (Subgroup.zpowers_eq_bot.mp h))
     have hyO : y ∈ qCoreOf H 2 := Subgroup.zpowers_le.mpr hx hyx
@@ -121,7 +111,7 @@ theorem bender1970_5_3
       intro d hd
       have hdH : d ∈ H := (oddCoreOf_isNormalIn' H).1 hd
       have hc : y * d * y⁻¹ * d⁻¹ = 1 := by
-        refine eq_one_of_mem_of_isPGroup_of_odd hO2p (odd_card_oddCoreOf H) ?_ ?_
+        refine eq_one_of_two_odd hO2p (odd_card_oddCoreOf H) ?_ ?_
         · rw [show y * d * y⁻¹ * d⁻¹ = y * (d * y⁻¹ * d⁻¹) by group]
           exact (qCoreOf H 2).mul_mem hyO ((qCoreOf_normal_in H 2).2 d hdH y⁻¹ (inv_mem hyO))
         · exact (oddCoreOf H).mul_mem ((oddCoreOf_isNormalIn' H).2 y

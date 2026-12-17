@@ -178,7 +178,7 @@ theorem exists_conj_diagonal_of_exponent_prime {F : Type*} [Field F] {n p : ℕ}
       Units.val_mul, Units.val_mul, hg, hginv]
   rw [h1, LinearMap.toMatrix_apply]
   obtain ⟨μ, hμ⟩ := hB j ⟨x, hx⟩
-  rw [hμ, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+  rw [hμ, map_smul, Module.Basis.repr_self, smul_apply,
     Finsupp.single_eq_of_ne hij, smul_zero]
 
 end CFSG.RankThree.PartOne.CTP

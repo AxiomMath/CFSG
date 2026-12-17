@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidCore4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

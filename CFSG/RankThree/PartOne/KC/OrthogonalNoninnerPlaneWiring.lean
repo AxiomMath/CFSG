@@ -35,7 +35,7 @@ theorem noninner_plane_conclusion_of_core {T : Type*} [Group T] [Finite T] {p �
   have := hAel
   have hpA : ∀ a ∈ A, a ^ p = 1 := fun a ha =>
     elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) a ha
-  obtain ⟨a0, ha0A, ha0H⟩ := IsConcreteLE.not_le_iff_exists.mp hAH
+  obtain ⟨a0, ha0A, ha0H⟩ := not_le_iff_exists_mem_notMem.mp hAH
   have ha01 : a0 ≠ 1 := fun h => ha0H (h ▸ one_mem _)
   have hq3 : 3 < ℓ ^ f := by
     have : 2 ^ 2 ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) hp.two_le

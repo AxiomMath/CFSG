@@ -42,7 +42,7 @@ theorem exists_order_mul_of_fi22Cfg {G : Type} [Group G] {x : G} (hx5 : x ^ 5 = 
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N]
     exact mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'
   have hHx : H ≤ Subgroup.centralizer ({x} : Set G) := by
-    have := le_of_isSubnormal' hH
+    have := Open.IsSubnormal.le hH
     rwa [fixedSub_conj] at this
   have hq : q ∣ Nat.card (H ⧸ N) := by
     rw [Nat.card_congr φ.toEquiv]

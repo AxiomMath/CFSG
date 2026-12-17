@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -43,14 +45,6 @@ theorem pcomp_pcomp_invEqK {n w t g gi : Nat} (ht : canonK n w (mask w) (n * w) 
   have hw0 := CFSG.KS.PF.w_pos hw
   refine CFSG.KS.PF.eq_of_fields hw0 (CFSG.KS.PF.pcomp_shr _ _ hn32 hw0) ht0 fun x hx => ?_
   rw [CFSG.KS.PF.pg_pcomp hn32 hx, CFSG.KS.PF.pg_pcomp hn32 (hgr x hx), pg_pg_invEqK h x hx]
-
-theorem pidn_pcomp_canon {n w t : Nat} (ht : canonK n w (mask w) (n * w) t = true) :
-    pcomp n w (mask w) (pidn n w) t = t := by
-  obtain ⟨hn, hw, ht0, htr⟩ := CFSG.KS.PF.canon_facts ht
-  have hn32 : n < 2 ^ 32 := by omega
-  have hw0 := CFSG.KS.PF.w_pos hw
-  refine CFSG.KS.PF.eq_of_fields hw0 (CFSG.KS.PF.pcomp_shr _ _ hn32 hw0) ht0 fun i hi => ?_
-  rw [CFSG.KS.PF.pg_pcomp hn32 hi, CFSG.KS.PF.pg_pidn hn hw (htr i hi)]
 
 theorem exists_pcomp_invEqK {n w cnt g gi : Nat} {T P : Nat → Nat}
     (hT : ∀ i < cnt, canonK n w (mask w) (n * w) (T i) = true)
@@ -107,13 +101,13 @@ theorem enumOK_of_pos {n w k cnt cap m : Nat} {G GI GJ T PL POS SRT SRI HS HSI :
   have hfw : ∀ j < k, ∀ i < cnt, r32 POS (i * k + j) < cnt ∧
       T (r32 POS (i * k + j)) = pcomp n w (mask w) (T i) (GI j) := by
     intro j hj i hi
-    obtain ⟨h1, h2, -⟩ := (penumPt_specH (hp i hi)).2.2.1 j hj
+    obtain ⟨h1, h2, -⟩ := (PEnum.penumPt_spec (hp i hi)).2.2.1 j hj
     refine ⟨h1, ?_⟩
     rw [h2]
     change pcomp n w (mask w) (pcomp n w (mask w) (G j) (T i)) (GI j) = _
     rw [hG j hj, pidn_pcomp_canon (hT i hi)]
   have hdist : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortH fun i hi => (penumPt_specH (hp i hi)).2.2.2
+    inj_of_sort fun i hi => (PEnum.penumPt_spec (hp i hi)).2.2.2
   have hcl : ∀ i < cnt, ∀ j < k + k, ∃ q < cnt,
       T q = pcomp n w (mask w) (T i) (bothK k GI GJ j) := by
     intro i hi j hj

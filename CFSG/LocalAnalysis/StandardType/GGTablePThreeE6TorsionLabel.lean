@@ -16,22 +16,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CF
 
 section Certificates
 
-private theorem e6eps_rawDatum_elim_const'
-    {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun _ _ _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum, LargeEvenRecipeLinear, LargeEvenRecipeUnitary,
-    LargeEvenRecipeSymplectic, LargeEvenRecipeOmegaPlus, LargeEvenRecipeOmegaMinus,
-    LargeEvenRecipeChevalley, LargeEvenRecipeTwisted, LargeEvenRecipeSuzuki,
-    LargeEvenRecipeG2Derived, LargeEvenRecipeTwF4Inherited] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact hq)
-
 private theorem e6eps_index
     {G : Type} [Group G] {t : CFSG.Open.StatedLieTag} {p f : ℕ}
     (ht : t = .E6 ∨ t = .twistedE6)
@@ -77,7 +61,7 @@ theorem ggTorsion_E6eps_unique_label
   obtain ⟨hp, hp2, hδp, hδ1, hcomp, hmark⟩ := hdat
   obtain ⟨hXc, lab, hlab, hraw⟩ := hmark
   have htag : lab.tag = .E6 ∨ lab.tag = .twE6 :=
-    e6eps_rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh.1) hraw)
   have h2le : 2 ≤ lab.n := by
     obtain ⟨-, lab1, hlab1, hraw1⟩ := hq
@@ -86,7 +70,7 @@ theorem ggTorsion_E6eps_unique_label
     have hHas : GGHasLabel lab (X ⧸ Subgroup.center X) :=
       largeEvenRawDatum_mono (fun R _ I F h => ⟨h.2.2.choose⟩) hraw
     have hq1 : 2 ≤ lab1.n :=
-      e6eps_rawDatum_elim_const'
+      GGDichotomy.rawDatum_elim_const
         (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hraw1)
     have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
     have hIso : GGLabelIso lab lab1 := hrigid lab lab1 _ hlab hlab1 hHas hHas1

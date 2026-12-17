@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item116Eii
 import CFSG.RankThree.PartTwo.Sec11.Item116TheoremO
 import CFSG.RankThree.PartTwo.Sec6.Item68
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,25 +22,6 @@ namespace TheoremO
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow_three {c : G} (hc3 : c ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers c) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨1, Subtype.ext ?_⟩
-  change (c ^ k) ^ (3 ^ 1) = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
-
-theorem not_three_dvd_card_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) :
-    ¬ 3 ∣ Nat.card P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hdvd
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP
-  rw [hn] at hdvd
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow hdvd)
-  omega
 
 omit [Finite G] in
 theorem exists_commute_lift_commutator {K₁ K₂ T₀ : Subgroup G} (hTK : T₀ ≤ K₁)
@@ -141,7 +126,7 @@ theorem le_centralizer_of_O'' {C T₀ Q K₁ K₂ : Subgroup G} {c : G} {Z' : Su
   have hsolv : Group.IsSolvable (Q₁.map π) := by
     have := (hQ₁2.map π).isNilpotent
     infer_instance
-  have h5 := commutator_eq_bot_of_isComponent_le_normalizer hJ' hsolv hJN
+  have h5 := Quasithin.H13.NQBlock.commutator_eq_bot_of_component_le_normalizer hJ' hsolv hJN
   have hXQN : ⁅X, Q₁⁆ ≤ N := by
     rw [← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff, Subgroup.map_commutator, hXmap]
     exact h5
@@ -162,29 +147,29 @@ theorem le_centralizer_of_O'' {C T₀ Q K₁ K₂ : Subgroup G} {c : G} {Z' : Su
     rwa [h3] at h2
   have hcQ : Subgroup.zpowers c ≤ Subgroup.normalizer ((Q ⊓ C : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact CFSG.RankThreeEvenClassification.Helpers.normalizes_inf_of_normalizes_both
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le
       (Subgroup.zpowers c) Q C (Subgroup.zpowers_le.mpr (hQN hcT))
       (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hcC)) (Subgroup.mem_zpowers c)
   have hcθ : Subgroup.zpowers c ≤ Subgroup.normalizer (θC : Set G) :=
     Subgroup.zpowers_le.mpr (hCθ hcC)
   set D' := (Q ⊓ C) ⊓ θC with hD'
   have hcD' : Subgroup.zpowers c ≤ Subgroup.normalizer (D' : Set G) :=
-    CFSG.RankThreeEvenClassification.Helpers.normalizes_inf_of_normalizes_both _ _ _ hcQ hcθ
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _ hcQ hcθ
   have hD'2 : IsPGroup 2 D' := hQ.to_le (inf_le_left.trans inf_le_left)
   have hD'c : ⁅D', Subgroup.zpowers c⁆ = ⊥ := by
-    rw [eq_bot_iff, ← inf_eq_bot_of_isPGroup_of_odd hD'2 hcodd]
+    rw [eq_bot_iff, ← OddKernel.inf_eq_bot_of_odd hD'2 hcodd]
     exact le_inf (Subgroup.le_normalizer_iff_commutator_le_left.mp hcD')
       (Subgroup.commutator_mono inf_le_right le_rfl)
   have hQcD : ⁅Q ⊓ C, Subgroup.zpowers c⁆ ≤ D' :=
     le_inf (Subgroup.le_normalizer_iff_commutator_le_left.mp hcQ) hQc
   have hQ2 : IsPGroup 2 (Q ⊓ C : Subgroup G) := hQ.to_le inf_le_left
   have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
-    Nat.prime_three (Subgroup.zpowers c) (Q ⊓ C) (isPGroup_zpowers_of_pow_three hc3)
-    (not_three_dvd_card_of_isPGroup_two hQ2) hcQ
+    Nat.prime_three (Subgroup.zpowers c) (Q ⊓ C) (isPGroup_three_zpowers hc3)
+    (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hQ2) hcQ
   have hbot : ⁅Q ⊓ C, Subgroup.zpowers c⁆ = ⊥ := by
     rw [← hidem, eq_bot_iff, ← hD'c]
     exact Subgroup.commutator_mono hQcD le_rfl
-  rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+  rw [centralizer_singleton_eq_centralizer_zpowers]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
 
 theorem false_of_charTwo_O'' (hchar : CFSG.Assembly.IsCharTwoType G) {F T₀ : Subgroup G}
@@ -211,12 +196,12 @@ theorem false_of_charTwo_O'' (hchar : CFSG.Assembly.IsCharTwoType G) {F T₀ : S
   have hQN : Subgroup.centralizer (T₀ : Set G) ≤ Subgroup.normalizer
       (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer (T₀ : Set G)) : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
         (CFSG.pCore 2 (Subgroup.centralizer (T₀ : Set G))))
   have h := le_centralizer_of_O'' hZ' hTC hTK hK₂Y hcK hYK hDθ hDodd hcodd (hF.2 c hcF)
     (hFT hcF) hT₀ (CFSG.pCore_isPGroup.map _) hQN
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer,
-    ← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    ← centralizer_singleton_eq_centralizer_zpowers]
   exact h
 
 end General
@@ -270,7 +255,7 @@ theorem false_of_bcD8_of_O'' (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {
   have hc1 := h.ne_one
   have hcB : c ∈ Subgroup.closure ({c, d} : Set G) := Subgroup.subset_closure (by simp)
   have haB : a ∉ Subgroup.closure ({c, d} : Set G) := fun ha =>
-    Item116Fusion.not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
+    Sec11Std.a_not_mem_innerPreimage h (Item116Fusion.closure_le_innerPreimage h hdL ha)
   have hac : a ∉ Subgroup.zpowers c := fun ha => haB (Subgroup.zpowers_le.mpr hcB ha)
   set F := Subgroup.closure ({c, a} : Set G) with hF
   have hFA : F ≤ A := by
@@ -296,7 +281,7 @@ theorem false_of_bcD8_of_O'' (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {
   have htLa : t ∈ L ⊓ Subgroup.centralizer ({a} : Set G) := Subgroup.map_subtype_le _ htK
   have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hFT : F ≤ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-    rw [← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, hF,
+    rw [← centralizer_singleton_eq_centralizer_zpowers, hF,
       Subgroup.closure_le]
     intro y hy
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
@@ -309,7 +294,7 @@ theorem false_of_bcD8_of_O'' (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {
       _ = 1 := by rw [h1]; group)
   have hYnL : Yn ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, thetaComponentsAt_eq_of_zpowers_eq
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq
       (zpowers_eq_of_mem_of_ne_one (hexp a haA) hna hna1)] at h1
   have hDθa : ⁅K, Kn⁆ ≤ θa :=
     (Subgroup.commutator_mono h.sec11K_le (Subgroup.map_mono h.sec11K_le)).trans
@@ -334,7 +319,7 @@ theorem false_of_bcD8_of_O'' (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {
     exact he
   have hCe : Subgroup.centralizer ({e} : Set G) =
       (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj w).toMonoidHom := by
-    rw [centralizer_eq_of_zpowers_eq he', map_centralizer_singleton, MulAut.conj_apply]
+    rw [centralizer_singleton_eq_of_zpowers_eq he', Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
   have hθe : inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({e} : Set G)) =
       θa.map (MulAut.conj w).toMonoidHom := by
     rw [hCe, hθa, map_inSubgroup_aschbacherSolvableCore]
@@ -344,7 +329,7 @@ theorem false_of_bcD8_of_O'' (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a R Y) {
   refine ⟨Yn.map (MulAut.conj w).toMonoidHom, ?_, K, Kn.map (MulAut.conj w).toMonoidHom,
     Subgroup.zpowers_le.mpr htK, Subgroup.map_mono (Subgroup.map_mono h.sec11K_le), ?_, ?_, ?_,
     ?_, ?_⟩
-  · rw [thetaComponentsAt_eq_of_zpowers_eq he', ← MulAut.conj_apply]
+  · rw [Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq he', ← MulAut.conj_apply]
     exact map_mem_thetaComponentsAt (MulAut.conj w) hYnL
   · have := Subgroup.mem_map_of_mem (MulAut.conj w).toMonoidHom hcKn
     rwa [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hwc] at this
@@ -391,7 +376,7 @@ theorem not_Eii (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Sec4.Item4_5)
   intro hSA
   have hAe := h.mem_partTwoF.1
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup 3 A hAe
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hAe
   have hYn := hP2b G A c L a R Y h d hdL hWB hirr hRG hdc hD8 n hnW hnc hnd hna
   have hYK := hP2c G A c L a R Y h d hdL hWB hirr hRG hdc hD8 n hnW hnc hnd hna
   have hna' : n * a * n⁻¹ ∈ Subgroup.zpowers a := by
@@ -400,7 +385,7 @@ theorem not_Eii (hP2b : Item116P2b) (hP2c : Item116P2c) (h45 : Sec4.Item4_5)
   have hO1 := commutator_KKn_odd_of_Eii h45 h hdL hdc hnW hna' hYn hS hSA
   have hAθ : A ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer ({a} : Set G)) : Subgroup G) : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.commutative_plane_le_element_centralizer A hAe.1 a
+    (abelian_actor_le_element_centralizer A hAe.1 a
       h.a_mem).trans (Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _))
   have hle := Eii.commutator_le_oddCoreOf hA3 (not_three_dvd_card_inSubgroup_theta _)
     (isSolvable_inSubgroup_theta _) hAθ hS hSA

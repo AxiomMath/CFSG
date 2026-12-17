@@ -2,28 +2,13 @@ module
 
 public import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
 namespace CFSG.StandardType.TwoLocalAt
 
 open scoped commutatorElement
-
-private lemma commutatorElement_mul_center_left {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have hc : ⁅z, y⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hz y).symm
-  rw [hc, mul_one]
-  group
-
-private lemma commutatorElement_mul_center_right {G : Type*} [Group G] {x y w : G}
-    (hw : w ∈ Subgroup.center G) : ⁅x, y * w⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have hc : ⁅x, w⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hw x)
-  rw [hc, mul_one]
-  group
 
 private lemma commutatorElement_mul_center {G : Type*} [Group G] {x y z w : G}
     (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) :

@@ -6,6 +6,11 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
 public import CFSG.Quasithin.Background.C2PushBlocks
 public import CFSG.Quasithin.MS93.MSPLeviQ
 public import CFSG.Quasithin.MS93.S5ALift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -86,13 +91,6 @@ theorem mem_comap_map {B : Subgroup (MSP.Sp4 F)} {x : G} :
   · rintro ⟨hx, hB⟩
     exact ⟨⟨x, hx⟩, hB, rfl⟩
 
-omit [Finite G] [Fintype F] in
-theorem normalizer_le_of_char {K C : Subgroup G} (hCK : C ≤ K)
-    (hc : (C.subgroupOf K).Characteristic) :
-    Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf K)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCK] at this
-
 theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T L)
     {Zb : Subgroup (MSP.Sp4 F)} (hZ : Zb = ⊥ ∨ Zb = MSP.X₂ F)
     (hJ : S5.imSp a (S5.jOffM M T L (2 ^ k)) = Zb ⊔ MSP.xPoint (pE₂ F))
@@ -131,7 +129,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
   obtain ⟨P, ⟨hJP, hPM, hPa⟩, hPmin⟩ := Set.exists_min_image 𝒴 (fun Y => Nat.card Y)
     (Set.toFinite _) ⟨_, hY₀⟩
   have hQP : Q ≤ P := hQJ.trans hJP
-  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := hPM.trans (le_normalizer_pCoreOf M)
+  have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := hPM.trans (AGLEmbeddingD2.le_normalizer_twoCore M)
   have hxBarP : xBar F ∈ S5.imSp a P := hPa ▸ hxBarFb
   have hPFb : ∀ p (hp : p ∈ P), a ⟨p, hPM hp⟩ ∈ Fb := fun p hp =>
     hPa ▸ S5.mem_imSp.2 ⟨p, hp, hPM hp, rfl⟩
@@ -310,7 +308,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
       fin_cases i <;> rfl
   have hK1 : ∀ c : ↥P, (c : G) ∈ Subgroup.centralizer (V : Set G) → ϱ c = 1 := by
     intro c hc
-    refine QuasithinUnique.Setup.Campbell.eq_one_of_forall_smul_vec fun y => ?_
+    refine eq_one_of_forall_smul_vec fun y => ?_
     obtain ⟨v, hv⟩ := hψ (Multiplicative.ofAdd y)
     have hcv : (v : G) = (c : G) * (v : G) * (c : G)⁻¹ := by
       rw [← Subgroup.mem_centralizer_iff.1 hc v v.2, mul_inv_cancel_right]
@@ -374,7 +372,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
     have hQO : Q ≤ pCoreOf 2 P :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQP hPQ hQ2
     exact hQO (h.charTwo ⟨hPM hx.1, Subgroup.centralizer_le hQO hx.2⟩)
-  have hthomJ : thompsonJ J = thompsonJ T := B6.thompsonJ_eq_of_le hthom hJT
+  have hthomJ : thompsonJ J = thompsonJ T := GammaExtra.thompsonJ_eq_of_le hthom hJT
   have hJ' : ⁅thompsonJ J, V⁆ ≠ ⊥ := by
     rw [hthomJ]
     intro hbot
@@ -449,9 +447,9 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
     have hCJ : (C.subgroupOf J).Characteristic := C1GN.characteristic_subgroupOf_trans
       inf_le_left hCb (C1GN.characteristic_baum J) hCc
     have hTN : T ≤ Subgroup.normalizer (C : Set G) :=
-      Subgroup.le_normalizer.trans (normalizer_le_of_char (hCb.trans hbT) hCT)
+      Subgroup.le_normalizer.trans (normalizer_le_normalizer_of_characteristic (hCb.trans hbT) hCT)
     have hJN : Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (C : Set G) :=
-      normalizer_le_of_char (hCb.trans inf_le_left) hCJ
+      normalizer_le_normalizer_of_characteristic (hCb.trans inf_le_left) hCJ
     set Yb := S5.imSp a (Subgroup.normalizer (C : Set G) ⊓ M) with hYb
     have hNJb : Subgroup.normalizer (Jb : Set (MSP.Sp4 F)) ≤ Yb := by
       have := normalizer_le_imSp hd h hJM hJ2 hQJ
@@ -485,7 +483,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
             simp
     have htop : Yb = ⊤ := eq_top_of_qPoint_pE₂_le hQY hxY hopp
     have hQC : Q ≤ Subgroup.normalizer (C : Set G) ⊓ M :=
-      le_inf (h.pCore_le.trans hTN) (pCoreOf_le' M)
+      le_inf (h.pCore_le.trans hTN) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)
     have hMC := hd.eq_of_imSp_eq h inf_le_right hQC (by rw [← hYb, htop]; exact le_top)
     exact h.noChar C ((hCb.trans hbT)) hC1 hCT (hMC ▸ inf_le_left)
   set X := Q ⊓ Setup.oddOrderSubgroup P with hXdef
@@ -493,7 +491,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
     Subgroup.le_normalizer.trans (Setup.normalizer_le_normalizer_oddOrderSubgroup P)
   have hXV : ⁅X, Setup.oddOrderSubgroup P⁆ ≤ V :=
     push_up hsyl hnn hSM hMP hmax hred ϱ hϱ ψ hψ hψϱ hψker hchar hnc hJ'
-      (inf_le_right.trans le_sup_left) (hQ2.to_le inf_le_left) (le_normalizer_inf hPQ hPO)
+      (inf_le_right.trans le_sup_left) (hQ2.to_le inf_le_left) (le_normalizer_inf' hPQ hPO)
   have hcop : ∀ x ∈ P, Odd (orderOf x) → ∀ q ∈ Q, x * q * x⁻¹ * q⁻¹ ∈ Z0q M T := by
     intro x hxP hodd
     have hxO : x ∈ Setup.oddOrderSubgroup P := Subgroup.subset_closure ⟨hxP, hodd⟩
@@ -501,7 +499,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
     refine EmptyFaithfulMultiple.L3213.commutator_mem_of_series_coprime (B := X) (D := Q)
       (m := orderOf x) (n := Nat.card Q) ?_ (pow_orderOf_eq_one x)
       (le_normalizer_Z0q M T (hPM hxP))
-      ((pCoreOf_le' M).trans (le_normalizer_Z0q M T)) inf_le_left ?_ ?_ ?_
+      ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans (le_normalizer_Z0q M T)) inf_le_left ?_ ?_ ?_
     · rw [hr]
       exact Nat.Coprime.pow_right r (Nat.coprime_two_right.2 hodd)
     · intro b hb
@@ -514,7 +512,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
       have hdP : d ∈ P := hQP hd
       refine ⟨?_, ?_⟩
       · have h1 : x * d * x⁻¹ ∈ Q :=
-          (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M (hPM hxP)) d).1 hd
+          (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M (hPM hxP)) d).1 hd
         exact Q.mul_mem h1 (Q.inv_mem hd)
       · have h2 : d * x⁻¹ * d⁻¹ ∈ Setup.oddOrderSubgroup P := by
           refine Subgroup.subset_closure ⟨P.mul_mem (P.mul_mem hdP (P.inv_mem hxP))
@@ -533,7 +531,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
         rw [commutatorElement_inv, commutatorElement_def]
       rw [e]
       exact (Z0q M T).inv_mem h2
-  set K₁ := relCent M Q (Z0q M T) (le_normalizer_Z0q M T) (le_normalizer_pCoreOf M) with hK₁
+  set K₁ := relCent M Q (Z0q M T) (le_normalizer_Z0q M T) (AGLEmbeddingD2.le_normalizer_twoCore M) with hK₁
   have hoddK : Setup.oddOrderSubgroup P ≤ K₁ := by
     refine (Subgroup.closure_le K₁).2 ?_
     rintro x ⟨hxP, hodd⟩
@@ -556,7 +554,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
       rw [Subgroup.commutator_le]
       intro l₁ hl₁ l₂ hl₂
       refine mem_comap_map.2 ⟨Subgroup.commutator_mem_commutator (h.L_le hl₁) (h.L_le hl₂) |>
-        fun h' => commutator_le_of_le le_rfl le_rfl h', ?_⟩
+        fun h' => commutator_le_M le_rfl le_rfl h', ?_⟩
       have e : (⟨⁅l₁, l₂⁆, _⟩ : ↥M) = ⁅(⟨l₁, h.L_le hl₁⟩ : ↥M), ⟨l₂, h.L_le hl₂⟩⁆ := rfl
       rw [e, map_commutatorElement, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
@@ -567,7 +565,7 @@ theorem commutator_le_Z0q_of_conf (hd : S5.IsSp4Data M T L k F a) (h : PUHyp M T
   have hLK : L ≤ K₁ ⊔ Q :=
     hd.L_le_of_imSp_le h le_sup_right (hLc.trans (hcomm.trans (S5.imSp_mono a le_sup_left)))
   have hLK₁ : L ≤ K₁ :=
-    C2Push.le_of_perfect_le_sup hQ2 ((pCoreOf_le' M).trans le_normalizer_relCent) h.perfect hLK
+    C2Push.le_of_perfect_le_sup hQ2 ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans le_normalizer_relCent) h.perfect hLK
   rw [Subgroup.commutator_le]
   intro q hq l hl
   have := (hLK₁ hl).2 q hq

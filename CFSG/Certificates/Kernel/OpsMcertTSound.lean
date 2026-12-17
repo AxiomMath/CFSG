@@ -140,11 +140,11 @@ theorem runT_eq : ∀ (prog : List Op) (T : RT) (k : RT → Bool),
     cases op with
     | mul i j t =>
       change forceB _ (fun a => setK T t a fun T' => runT O prog T' k) = _
-      rw [forceB_eq, setK_eq, runT_eq prog]
+      rw [J3Rec.forceB_eq, setK_eq, runT_eq prog]
       rfl
     | pow e i t =>
       change forceB _ (fun a => setK T t a fun T' => runT O prog T' k) = _
-      rw [forceB_eq, setK_eq, powN_eq O _ _ _ (Nat.lt_succ_self e), runT_eq prog]
+      rw [J3Rec.forceB_eq, setK_eq, powN_eq O _ _ _ (Nat.lt_succ_self e), runT_eq prog]
       rfl
 
 def Inv (T : RT) (L : List Nat) : Prop :=
@@ -197,7 +197,7 @@ theorem inv_init (A B n : Nat) : Inv (mkT n n (initF A B O.one)) (initN O A B n)
 theorem regsT_eq (A B n : Nat) (prog : List Op) (k : (Nat → Nat) → Bool) :
     regsT O A B n prog (fun T => k (getR T)) = regsN O A B n prog (fun R => k (getN R)) := by
   unfold regsT
-  rw [forceB_eq, runT_eq, regsN_eq]
+  rw [J3Rec.forceB_eq, runT_eq, regsN_eq]
   congr 1
   funext r
   exact (inv_run O prog (inv_init O A B n)).1 r

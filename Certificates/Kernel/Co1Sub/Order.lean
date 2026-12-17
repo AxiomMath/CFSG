@@ -11,15 +11,12 @@ namespace CFSG.KD.Co1Sub
 open CFSG.KC.Co1Sub CFSG.KC.Co1F2 CFSG.KLie.CT CFSG.KC.TabMatGrp CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.Co1.Native (co1Data)
 
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 noncomputable abbrev subG (idx : List ℕ) : Subgroup (J (co1Data ())) :=
   Subgroup.closure {g | ∃ i ∈ idx, auxG i = g}
 
 theorem fTP_length : fTP.length = 1 := by
   have h := ch120801_nF
-  rw [andB_eq, Bool.and_eq_true, Nat.beq_eq, lenL_eq_length] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq, lenL_eq_length] at h
   exact h.1
 
 theorem subG_le_closure (idx : List ℕ) :

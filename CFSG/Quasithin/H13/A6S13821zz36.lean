@@ -17,6 +17,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8
 public import CFSG.Quasithin.H13.U3L134
 public import CFSG.Quasithin.H13.U3L134W
 public import CFSG.Quasithin.H13.GoldschmidtL1328Nat
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

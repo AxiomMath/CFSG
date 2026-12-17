@@ -54,15 +54,6 @@ namespace Res7DescFix
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_eq_of_isTripleCover_a6 {Q : Type*} [Group Q]
-    (h : Sec4.IsTripleCover Q (alternatingGroup (Fin 6))) : Nat.card Q = 1080 := by
-  obtain ⟨hZ, ⟨e⟩⟩ := h
-  have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q), hZ,
-    Nat.card_congr e.toEquiv, hA6]
-
 theorem sup_le_sup_lB_of_tripleA6 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) {a : G}
     {B : Subgroup G} {b d : G} {Lb : Subgroup G} (hB : IsHyperplane A B) (haB : a ∈ B)
     (hc : IsLBConfig A B b d Lb) {X : Subgroup G} (hX : X ∈ thetaComponentsAt 3 a)
@@ -109,8 +100,8 @@ theorem sup_le_sup_lB_of_tripleA6 {A L : Subgroup G} {c : G} (h : Sec14Std G A c
     rw [hXcard]
     exact Nat.mul_le_mul_left _ (Subgroup.card_le_of_le
       (le_inf (Subgroup.map_subtype_le _) hθX))
-  have h1 := Sec6.card_sup_mul_card_inf (hJa.trans hON)
-  have h2 := Sec6.card_sup_mul_card_inf (hXa.trans hON)
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hJa.trans hON)
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hXa.trans hON)
   have hpos1 : 0 < Nat.card (J ⊓ O : Subgroup G) := Nat.card_pos
   have hpos2 : 0 < Nat.card (X ⊓ O : Subgroup G) := Nat.card_pos
   have hJO : 1080 * Nat.card O ≤ Nat.card (J ⊔ O : Subgroup G) := by

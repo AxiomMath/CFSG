@@ -2,8 +2,6 @@ module
 
 public import Certificates.Kernel.BabyMonster.MemChain
 public import Certificates.Kernel.BabyMonster.Chain2
-public import CFSG.Certificates.Kernel.BabyMonster.Five.All
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
 public import CFSG.Certificates.Kernel.BabyMonster.Five.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Five.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Five.Check10

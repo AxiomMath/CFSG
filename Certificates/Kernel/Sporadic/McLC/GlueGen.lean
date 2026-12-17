@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Sporadic.McLC.Glue
 public import CFSG.Certificates.Kernel.SporSch.SetReplayProof
 public import Certificates.Kernel.Sporadic.McLC.OrbZ
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -62,7 +65,7 @@ theorem gsOK_spec {j : Nat} (hj : j < 21) : McLC.GL j = Nat.succ (repD j).2.leng
         List.foldr GK (pk (RP j) x) ((repD j).2.getD i []) := by
   have h := allN_spec gsOK_ok j hj
   unfold gsOK at h
-  simp only [strictB_eq, bAnd_iff] at h
+  simp only [PackFld.strictB_eqP, bAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h1, fun x hx => Nat.eq_of_beq_eq_true (allN_spec h2 x hx),
     fun i hi x hx => Nat.eq_of_beq_eq_true (allN_spec (allN_spec h3 i hi) x hx)⟩
@@ -92,7 +95,7 @@ theorem vOK_spec {j : Nat} (hj : j < 21) {e : Nat} (he : e < 2) :
   have h0 := allN_spec vOK_ok j hj
   unfold vOK at h0
   have h := allN_spec h0 e he
-  simp only [strictB_eq, bAnd_iff] at h
+  simp only [PackFld.strictB_eqP, bAnd_iff] at h
   refine ⟨fun i hi => ?_, fun x hx => Nat.eq_of_beq_eq_true (allN_spec h.2 x hx)⟩
   have h1 := List.all_eq_true.1 h.1 i hi
   rwa [Nat.blt_eq] at h1
@@ -135,18 +138,6 @@ theorem gen_K : ∀ gs ∈ McLData.repGens, genOf 275 McLData.kgens ≤ genOf 27
   · rw [h]
     exact sg_gen hj' (e := 1) (by norm_num)
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases e : a = b
-  · subst e
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · have h : Nat.beq a b = false := by
-      cases h : Nat.beq a b
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true h) e
-    rw [h]
-    exact beq_false_of_ne e
-
 theorem Ta_size : McLData.Ta.size = 275 := by
   unfold McLData.Ta
   rw [McLK.orb_eq.1]
@@ -185,7 +176,7 @@ theorem fixZ_eq : McLProof.fixZ = fixL := by
   refine List.filter_congr fun p hp => ?_
   have hp' := List.mem_range.1 hp
   change ((Native.natArr McLData.Ta)[p]! == p) = Nat.beq (r32 McLK.AL p) p
-  rw [natArr_getElem!, ap_Ta hp', beq_nat]
+  rw [natArr_getElem!, ap_Ta hp', CFSG.KC.NatBuckets.beqN]
 
 theorem replayK : SetReplayOK 275 9 35 2 22275 22275 McLCOZ.nS 16 McLCOZ.nB 64 64 McLCOZ.G
     McLCOZ.GI (rowGet McLCOZ.XT 343) (rowGet McLCOZ.WT 40) (rowGet McLCOZ.KT 339)

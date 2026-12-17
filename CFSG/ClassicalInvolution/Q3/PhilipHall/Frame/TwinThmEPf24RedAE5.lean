@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf22AE5Quot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf24RedApply
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -103,7 +105,7 @@ theorem ae5_sect_quot (hΛ : HypOmegaGen Λ)
         _ = 1 := by rw [hzK.sq, htJ.sq, one_mul]
     have h3 : orderOf (z * t) ∣ Nat.card N := by
       simpa using Subgroup.orderOf_dvd_natCard N hmem
-    exact hzt (eq_one_of_odd_orderOf hsq (hNodd.of_dvd_nat h3))
+    exact hzt (eq_one_of_odd_orderOf_of_mul_self hsq (hNodd.of_dvd_nat h3))
   obtain ⟨ŝ, hŝP, hŝK, hŝ⟩ := ae5_core hS I (map_mem_quotFamily hK) (map_mem_quotFamily hK') hne'
     hz' hz'' (map_mem_quotFamily hJ) ht' hzt' (Sylow.mapSurjective (QuotientGroup.mk'_surjective N) P)
   rw [Sylow.coe_mapSurjective] at hŝP
@@ -126,17 +128,6 @@ end Ae5Q8
 section Fix
 
 
-theorem e189_eq_one_of_isPGroup_of_odd {G : Type} [Group G] [Finite G] {x : G}
-    (hx : IsPGroup 2 (Subgroup.zpowers x)) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hx.exists_card_eq
-  rw [Nat.card_zpowers] at hk
-  have hk0 : k = 0 := by
-    by_contra hne
-    rw [hk] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  have h1 : orderOf x = 1 := by rw [hk, hk0, pow_zero]
-  exact orderOf_eq_one_iff.mp h1
-
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {S : Sylow 2 G}
   {R W H : Subgroup G}
 
@@ -158,16 +149,16 @@ theorem e189_ae5_quot_fixes (h7 : E18_7Q8) (c : MinCexQ8 Ω K S R W H) {z t k : 
   have hAΩ : ∀ L ∈ Ω, AEmpty Ω L :=
     aEmpty_forall_of_transitive hΩ.conjInvariant (e18_3Q8 G Ω K S R W H c) c.stand.aEmpty
   have hΦ : HypOmegaGen (restrictFamily Ω Y) := hypOmegaGen_restrict hΩ Y
-  have hΛ : HypOmegaGen Λ := hypOmegaGen_of_sub hΦ hΛsub hΛc
+  have hΛ : HypOmegaGen Λ := hypOmegaGen_sub hΦ hΛsub hΛc
   have hΛcls : Q3CL.ClassicalClause Λ :=
-    ⟨fun L hL => (classicalClause_restrict c.stand.cls Y).subnormal L (hΛsub hL),
-      fun J hJ => (classicalClause_restrict c.stand.cls Y).commOdd J (hΛsub hJ)⟩
-  have hΛq8 := fun L (hL : L ∈ Λ) => q8_restrict c.stand.q8 Y L (hΛsub hL)
-  have hΛ2 := fun L (hL : L ∈ Λ) => two_restrict c.stand.two Y L (hΛsub hL)
+    ⟨fun L hL => (TwinThmE.classicalClause_restrict c.stand.cls Y).subnormal L (hΛsub hL),
+      fun J hJ => (TwinThmE.classicalClause_restrict c.stand.cls Y).commOdd J (hΛsub hJ)⟩
+  have hΛq8 := fun L (hL : L ∈ Λ) => TwinThmE.q8_restrict c.stand.q8 Y L (hΛsub hL)
+  have hΛ2 := fun L (hL : L ∈ Λ) => TwinThmE.two_restrict c.stand.two Y L (hΛsub hL)
   have hΛA : ∀ L ∈ Λ, AEmpty Λ L :=
     aEmpty_of_sub hΦ hΛsub fun L hL => by
       obtain ⟨L₀, hL₀, hL₀Y, rfl⟩ := hL
-      exact AEmpty.restrict hΩ hL₀Y (hAΩ L₀ hL₀)
+      exact C25J.aEmpty_restrict_gen hΩ hL₀Y (hAΩ L₀ hL₀)
   have hzY : z ∈ Y := hKY hz.mem
   have hz' := isUniqueInvolution_subgroupOf hz hKY
   have hzJ : IsUniqueInvolution (conjSub k K) t := by
@@ -176,7 +167,7 @@ theorem e189_ae5_quot_fixes (h7 : E18_7Q8) (c : MinCexQ8 Ω K S R W H) {z t k : 
   have htY : t ∈ Y := hJY hzJ.mem
   have ht' := isUniqueInvolution_subgroupOf hzJ hJY
   have ht2 : t * t = 1 := hzJ.sq
-  have ha2 : (z * t) * (z * t) = 1 := mul_involution_of_commute hz.sq ht2 hzt
+  have ha2 : (z * t) * (z * t) = 1 := mul_self_of_commute hz.sq ht2 hzt
   have ha1 : z * t ≠ 1 := by
     intro h1
     apply htz
@@ -216,7 +207,7 @@ theorem e189_ae5_quot_fixes (h7 : E18_7Q8) (c : MinCexQ8 Ω K S R W H) {z t k : 
   have hW₂abel : ∀ a ∈ conjSub x W, ∀ b ∈ conjSub x W, a * b = b * a := by
     obtain ⟨η, hη, hWη⟩ := hW₂
     obtain ⟨S₁, hS₁, hinv⟩ := hη
-    have := etaAbelian_of_gen hΩ S₁ η hS₁ hinv
+    have := TwinThmE.etaAbelian_of_gen hΩ S₁ η hS₁ hinv
     rwa [← hWη] at this
   obtain ⟨x₀, hx₀, hx₀4, hx₀R⟩ := exists_order_four_inf_W hΩ hW₂ hW₂S hK hRΩ hRK hRS₂
   have hx₀sq : x₀ * x₀ = z := by
@@ -272,7 +263,7 @@ theorem e189_ae5_quot_fixes (h7 : E18_7Q8) (c : MinCexQ8 Ω K S R W H) {z t k : 
       rw [Subgroup.orderOf_coe]
       exact hN₀odd.of_dvd_nat (by simpa using Subgroup.orderOf_dvd_natCard N₀ hnN)
     have h1 : (eY : G) = 1 :=
-      e189_eq_one_of_isPGroup_of_odd
+      eq_one_of_isPGroup_zpowers_of_odd
         (S₂.isPGroup.to_le (Subgroup.zpowers_le.mpr (hW₂S heW))) hodd
     rw [heG] at h1
     exact (inv_mul_eq_one.mp h1).symm
@@ -284,7 +275,7 @@ theorem e189_ae5_quot_fixes (h7 : E18_7Q8) (c : MinCexQ8 Ω K S R W H) {z t k : 
   have hzK₂ : IsUniqueInvolution (conjSub (s : G) K) z := by
     have := hz.conj (s : G)
     rwa [hz₂] at this
-  have hKperp : conjSub (s : G) K ∈ KPerp Ω K := mem_kPerp_of_twin_gen' hΩ hsKΩ hK hzK₂ hz
+  have hKperp : conjSub (s : G) K ∈ KPerp Ω K := Q3T7M.mem_kPerp_of_twin hΩ hsKΩ hK hzK₂ hz
   have hxy : x₀ * y₀ = y₀ * x₀ := hW₂abel x₀ hx₀.2 y₀ hy₀W
   have hv2 : (x₀ * y₀) * (x₀ * y₀) = 1 := by
     calc (x₀ * y₀) * (x₀ * y₀) = x₀ * (y₀ * x₀) * y₀ := by group

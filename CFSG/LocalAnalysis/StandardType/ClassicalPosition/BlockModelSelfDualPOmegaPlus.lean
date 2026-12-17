@@ -25,6 +25,13 @@ public import CFSG.RankThree.GF2n.SupIndepDecomp
 public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.CliffordAlgebra.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.LocalAnalysis.StandardType.GGOppositeRadicalOmegaMinusModel
+import CFSG.Shared.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusModel
+import CFSG.Shared.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 
 public section
 
@@ -59,57 +66,6 @@ private def bmsdop_geom₂ (k f : ℕ)
         Matrix.mulVec e y = y →
         QuadraticMap.polar (Spin.quadPlus (k + 3) (GaloisField 2 f)) x y = 0) → x = 0)
 
-private lemma bmsdop_isUnit_det {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F))
-    (hnd : (QuadraticMap.polarBilin Q).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp
-    ((LinearMap.BilinForm.nondegenerate_toMatrix'_iff).mpr hnd))
-
-private lemma bmsdop_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma bmsdop_formAdj_id {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (G a : Matrix ι ι F) : formAdj (RingHom.id F) G a = G⁻¹ * a.transpose * G := by
-  unfold formAdj
-  rw [show a.map (⇑(RingHom.id F)) = a from by ext i j; rfl]
-
-private lemma bmsdop_formAdj_mulVec {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {G a : Matrix ι ι F} (hG : IsUnit G.det) (y : ι → F) :
-    G.mulVec ((formAdj (RingHom.id F) G a).mulVec y) = a.transpose.mulVec (G.mulVec y) := by
-  have hmat : G * (G⁻¹ * a.transpose * G) = a.transpose * G := by
-    rw [← Matrix.mul_assoc G (G⁻¹ * a.transpose) G,
-      ← Matrix.mul_assoc G G⁻¹ a.transpose, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
-  rw [bmsdop_formAdj_id, Matrix.mulVec_mulVec, hmat, Matrix.mulVec_mulVec]
-
-private lemma bmsdop_dotProduct_mulVec_transpose {ι F : Type} [Fintype ι] [CommSemiring F]
-    (M : Matrix ι ι F) (x y : ι → F) :
-    dotProduct (M.mulVec x) y = dotProduct x (M.transpose.mulVec y) := by
-  exact ((Matrix.dotProduct_mulVec x M.transpose y).trans
-    (by rw [Matrix.vecMul_transpose])).symm
-
-private lemma bmsdop_formAdj_apply {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F))
-    (hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det)
-    (a : Matrix ι ι F) (x y : ι → F) :
-    QuadraticMap.polar Q (a.mulVec x) y =
-      QuadraticMap.polar Q x ((formAdj (RingHom.id F)
-        (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) a).mulVec y) := by
-  rw [bmsdop_polar_eq_dot Q, bmsdop_polar_eq_dot Q,
-    bmsdop_dotProduct_mulVec_transpose a x
-      ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y),
-    bmsdop_formAdj_mulVec hG y]
-
 private lemma bmsdop_polar_selfAdjoint {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (Q : QuadraticForm F (ι → F))
     (hG : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det)
@@ -117,7 +73,7 @@ private lemma bmsdop_polar_selfAdjoint {ι F : Type} [Fintype ι] [DecidableEq �
     (hE : formAdj (RingHom.id F)
       (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) E = E) (x y : ι → F) :
     QuadraticMap.polar Q (E.mulVec x) y = QuadraticMap.polar Q x (E.mulVec y) := by
-  rw [bmsdop_formAdj_apply Q hG E x y, hE]
+  rw [bmsdm_formAdj_apply Q hG E x y, hE]
 
 private lemma bmsdop_even_rank_of_selfAdjoint_idem {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] [CharP F 2] (Q : QuadraticForm F (ι → F))
@@ -128,7 +84,7 @@ private lemma bmsdop_even_rank_of_selfAdjoint_idem {ι F : Type} [Fintype ι] [D
     e.rank % 2 = 0 := by
   let W : Submodule F (ι → F) := LinearMap.range (Matrix.toLin' e)
   have hdet : IsUnit (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).det :=
-    bmsdop_isUnit_det Q hnd
+    polarGram_isUnit_det Q hnd
   have hself : ∀ x y : ι → F,
       QuadraticMap.polar Q (e.mulVec x) y = QuadraticMap.polar Q x (e.mulVec y) :=
     fun x y => bmsdop_polar_selfAdjoint Q hdet hE x y
@@ -144,7 +100,7 @@ private lemma bmsdop_even_rank_of_selfAdjoint_idem {ι F : Type} [Fintype ι] [D
     rw [Submodule.mem_bot]
     rw [show W = LinearMap.range (Matrix.toLin' e) from rfl] at hxW
     obtain ⟨a, ha⟩ := LinearMap.mem_range.mp hxW
-    have ha' : e.mulVec a = x := by rw [← ha, Matrix.toLin'_apply]
+    have ha' : e.mulVec a = x := by rw [← ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hxorth' : ∀ n ∈ W, (QuadraticMap.polarBilin Q) n x = 0 :=
       LinearMap.BilinForm.mem_orthogonal_iff.mp hxorth
     have hBx : ∀ y : ι → F, (QuadraticMap.polarBilin Q) x y = 0 := by
@@ -160,7 +116,7 @@ private lemma bmsdop_even_rank_of_selfAdjoint_idem {ι F : Type} [Fintype ι] [D
         rw [Matrix.mulVec_mulVec, he1e, Matrix.zero_mulVec]
       have hmem_e : e.mulVec y ∈ W := by
         rw [show W = LinearMap.range (Matrix.toLin' e) from rfl]
-        exact LinearMap.mem_range.mpr ⟨y, by rw [Matrix.toLin'_apply]⟩
+        exact LinearMap.mem_range.mpr ⟨y, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
       have h1e : (QuadraticMap.polarBilin Q) x (e.mulVec y) = 0 := by
         have h := hxorth' (e.mulVec y) hmem_e
         rw [QuadraticMap.polarBilin_apply_apply] at h ⊢
@@ -184,8 +140,8 @@ private lemma bmsdop_even_rank_of_selfAdjoint_idem {ι F : Type} [Fintype ι] [D
   have heven : Even (Module.finrank F W) :=
     LinearMap.BilinForm.IsAlt.even_finrank haltW hndW
   have hrank : e.rank = Module.finrank F W := by
-    rw [show W = LinearMap.range (Matrix.toLin' e) from rfl, Matrix.range_toLin' e]
-    rw [← Matrix.rank_transpose e, Matrix.rank_eq_finrank_span_row (Matrix.transpose e)]
+    rw [show W = LinearMap.range e.mulVecLin from rfl, Matrix.range_mulVecLin e]
+    rw [← Matrix.rank_transpose e, ← Matrix.finrank_span_range_row (Matrix.transpose e)]
     rw [show (Matrix.transpose e).row = Matrix.col e from by ext i j; rfl]
   rw [hrank]
   exact Nat.even_iff.mp heven
@@ -228,7 +184,7 @@ private theorem bmsdop_block_idem_and_degree
       unfold blockDegree
       exact Submodule.one_le_finrank_iff.mpr hMne
     omega
-  · exact bmsdop_isUnit_det (Spin.quadPlus (k + 3) (GaloisField 2 f))
+  · exact polarGram_isUnit_det (Spin.quadPlus (k + 3) (GaloisField 2 f))
       (Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f))
   · exact bmsdop_even_rank_of_selfAdjoint_idem (Spin.quadPlus (k + 3) (GaloisField 2 f))
       (Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f)) heid hadj
@@ -255,7 +211,7 @@ private theorem bmsdop_block_trivial_and_split
   have hene : e ≠ 0 := he.2.2.1
   have hdet : IsUnit (LinearMap.toMatrix₂' (GaloisField 2 f)
       (QuadraticMap.polarBilin (Spin.quadPlus (k + 3) (GaloisField 2 f)))).det :=
-    bmsdop_isUnit_det (Spin.quadPlus (k + 3) (GaloisField 2 f))
+    polarGram_isUnit_det (Spin.quadPlus (k + 3) (GaloisField 2 f))
       (Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f))
   have hndV : (QuadraticMap.polarBilin (Spin.quadPlus (k + 3) (GaloisField 2 f))).Nondegenerate :=
     Spin.nondegenerate_polarBilin_quadPlus (k + 3) (GaloisField 2 f)
@@ -363,7 +319,7 @@ private theorem bmsdop_block_trivial_and_split
       exact h ⟨v, hv⟩
     obtain ⟨v, hv⟩ := hex
     have hx0 : e.mulVec v ≠ 0 := by
-      rwa [Matrix.toLin'_apply] at hv
+      rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     have hx0fix : e.mulVec (e.mulVec v) = e.mulVec v := by
       rw [Matrix.mulVec_mulVec, heid.eq]
     have hy : ∃ y, e.mulVec y = y ∧
@@ -407,42 +363,6 @@ private noncomputable def bmsdop_blockForm (k f : ℕ)
     QuadraticForm (GaloisField 2 f) ↥(LinearMap.range (Matrix.toLin' e)) :=
   (Spin.quadPlus (k + 3) (GaloisField 2 f)).comp (LinearMap.range (Matrix.toLin' e)).subtype
 
-private lemma bmsdop_spinMatrix_commute_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {Q : QuadraticForm F (ι → F)} {S : Set (GL ι F)}
-    {u : spinGroup Q} (hu : Spin.spinMatrix Q u ∈ Subgroup.centralizer S)
-    (a : Matrix ι ι F) (ha : a ∈ Algebra.adjoin F (Units.val '' S)) :
-    (Spin.spinMatrix Q u : Matrix ι ι F) * a = a * (Spin.spinMatrix Q u) := by
-  have hgen : Units.val '' S ⊆ Subalgebra.centralizer F {(Spin.spinMatrix Q u : Matrix ι ι F)} := by
-    intro y hy
-    change y ∈ Subalgebra.centralizer F {(Spin.spinMatrix Q u : Matrix ι ι F)}
-    rw [Subalgebra.mem_centralizer_iff]
-    intro g hg
-    rw [Set.mem_singleton_iff] at hg
-    subst hg
-    rcases hy with ⟨t, ht, rfl⟩
-    have hmem := (Subgroup.mem_centralizer_iff.mp hu) t ht
-    have hm : (t : Matrix ι ι F) * (Spin.spinMatrix Q u : Matrix ι ι F) =
-        (Spin.spinMatrix Q u : Matrix ι ι F) * (t : Matrix ι ι F) := by
-      simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F)) hmem
-    exact hm.symm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F {(Spin.spinMatrix Q u : Matrix ι ι F)} :=
-    Algebra.adjoin_le hgen
-  exact (Subalgebra.mem_centralizer_iff F).mp (hA ha) (Spin.spinMatrix Q u) (Set.mem_singleton _)
-
-private lemma bmsdop_spinMatrix_preserves_block {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {Q : QuadraticForm F (ι → F)} {S : Set (GL ι F)}
-    {e : Matrix ι ι F} (heA : e ∈ Algebra.adjoin F (Units.val '' S))
-    (u : ↥(glBlockCentralizer (Spin.spinMatrix Q) S e)) :
-    ∀ x, e.mulVec x = x →
-      e.mulVec (((Spin.spinMatrix Q (u : spinGroup Q)) : Matrix ι ι F).mulVec x) =
-        ((Spin.spinMatrix Q (u : spinGroup Q)) : Matrix ι ι F).mulVec x := by
-  intro x hx
-  have hu_cent : Spin.spinMatrix Q (u : spinGroup Q) ∈ Subgroup.centralizer S :=
-    (Subgroup.mem_inf.mp (Subgroup.mem_comap.mp u.2)).1
-  have hcomm := bmsdop_spinMatrix_commute_adjoin hu_cent e heA
-  rw [Matrix.mulVec_mulVec, hcomm.symm, ← Matrix.mulVec_mulVec, hx]
-
 private lemma bmsdop_blockForm_polar (k f : ℕ)
     (e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f))
     (x y : ↥(LinearMap.range (Matrix.toLin' e))) :
@@ -464,11 +384,11 @@ private theorem bmsdop_hnd_W (k f : ℕ)
     apply Subtype.ext
     apply h2.2.2 (x : (Fin (k + 3) ⊕ Fin (k + 3)) → (GaloisField 2 f))
     · obtain ⟨z, hz⟩ := LinearMap.mem_range.mp x.2
-      rw [Matrix.toLin'_apply] at hz
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hz
       rw [← hz, Matrix.mulVec_mulVec, hid.eq]
     · intro y hy
       let yW : ↥(LinearMap.range (Matrix.toLin' e)) :=
-        ⟨y, ⟨y, by rw [Matrix.toLin'_apply, hy]⟩⟩
+        ⟨y, ⟨y, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hy]⟩⟩
       have h := hx yW
       rw [bmsdop_blockForm_polar k f e x yW] at h
       simpa using h
@@ -476,11 +396,11 @@ private theorem bmsdop_hnd_W (k f : ℕ)
     apply Subtype.ext
     apply h2.2.2 (y : (Fin (k + 3) ⊕ Fin (k + 3)) → (GaloisField 2 f))
     · obtain ⟨z, hz⟩ := LinearMap.mem_range.mp y.2
-      rw [Matrix.toLin'_apply] at hz
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hz
       rw [← hz, Matrix.mulVec_mulVec, hid.eq]
     · intro x hx
       let xW : ↥(LinearMap.range (Matrix.toLin' e)) :=
-        ⟨x, ⟨x, by rw [Matrix.toLin'_apply, hx]⟩⟩
+        ⟨x, ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hx]⟩⟩
       have h := hy xW
       rw [bmsdop_blockForm_polar k f e xW y] at h
       rw [QuadraticMap.polar_comm]
@@ -600,9 +520,9 @@ private lemma bmsdop_mem_W_iff {k f : ℕ}
   rw [bmsdop_W, LinearMap.mem_range]
   constructor
   · rintro ⟨z, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hid.eq]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hid.eq]
   · intro hv
-    exact ⟨v, by rw [Matrix.toLin'_apply, hv]⟩
+    exact ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hv]⟩
 
 private lemma bmsdop_mem_W'_iff {k f : ℕ}
     {e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)}
@@ -615,9 +535,9 @@ private lemma bmsdop_mem_W'_iff {k f : ℕ}
   rw [bmsdop_W', LinearMap.mem_range]
   constructor
   · rintro ⟨z, rfl⟩
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hid'.eq]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hid'.eq]
   · intro hv
-    exact ⟨v, by rw [Matrix.toLin'_apply, hv]⟩
+    exact ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hv]⟩
 
 private abbrev bmsdop_V (k f : ℕ) := (Fin (k + 3) ⊕ Fin (k + 3)) → GaloisField 2 f
 
@@ -742,12 +662,12 @@ private lemma bmsdop_glue_apply (k f : ℕ)
     (θ : Vstd ≃ₗ[GaloisField 2 f] ↥(bmsdop_W k f e))
     (g : Vstd ≃ₗ[GaloisField 2 f] Vstd) (v : bmsdop_V k f) :
     bmsdop_glue k f S h1 θ g v =
-      (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)) : bmsdop_V k f) +
+      (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) : bmsdop_V k f) +
         (1 - e).mulVec v := by
   have hD : (Submodule.prodEquivOfIsCompl (bmsdop_W k f e) (bmsdop_W' k f e)
       (bmsdop_isCompl_W h1.1)).symm v =
-      ((⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩ : ↥(bmsdop_W k f e)),
-        (⟨(1 - e).mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩ :
+      ((⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ : ↥(bmsdop_W k f e)),
+        (⟨(1 - e).mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ :
           ↥(bmsdop_W' k f e))) := by
     rw [LinearEquiv.symm_apply_eq]
     change v = (e.mulVec v : bmsdop_V k f) + (1 - e).mulVec v
@@ -777,7 +697,7 @@ private lemma bmsdop_glue_theta (k f : ℕ)
   have hm : e.mulVec (θ x : bmsdop_V k f) = (θ x : bmsdop_V k f) :=
     (bmsdop_mem_W_iff h1.1 (θ x : bmsdop_V k f)).mp (θ x).2
   have hsub : (⟨e.mulVec (θ x : bmsdop_V k f),
-      ⟨(θ x : bmsdop_V k f), by rw [Matrix.toLin'_apply]⟩⟩ :
+      ⟨(θ x : bmsdop_V k f), by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ :
         ↥(bmsdop_W k f e)) = θ x := Subtype.ext hm
   have hz : (1 - e).mulVec (θ x : bmsdop_V k f) = 0 := by
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, hm, sub_self]
@@ -800,7 +720,7 @@ private lemma bmsdop_glue_fixes (k f : ℕ)
     calc e.mulVec v = e.mulVec ((1 - e).mulVec v) := by rw [hv']
       _ = (e * (1 - e)).mulVec v := by rw [← Matrix.mulVec_mulVec]
       _ = 0 := by rw [hzero, Matrix.zero_mulVec]
-  have hsub : (⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩ : ↥(bmsdop_W k f e)) = 0 := by
+  have hsub : (⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ : ↥(bmsdop_W k f e)) = 0 := by
     apply Subtype.ext
     change e.mulVec v = (0 : bmsdop_V k f)
     exact hev
@@ -840,7 +760,7 @@ private lemma bmsdop_glue_isometry (k f : ℕ)
   rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
   intro v
   rw [bmsdop_glue_apply]
-  set w : ↥(bmsdop_W k f e) := ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩ with hw
+  set w : ↥(bmsdop_W k f e) := ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ with hw
   set u : bmsdop_V k f := (θ (g (θ.symm w)) : bmsdop_V k f) with hu
   have hid' : IsIdempotentElem (1 - e) := by
     show (1 - e) * (1 - e) = 1 - e
@@ -914,12 +834,12 @@ private lemma bmsdop_glue_sub_one_apply (k f : ℕ)
     ((bmsdop_glue k f S h1 θ g : bmsdop_V k f →ₗ[GaloisField 2 f] bmsdop_V k f) - 1) v =
       (((bmsdop_W k f e).subtype.comp θ.toLinearMap).comp
         ((g : Vstd →ₗ[GaloisField 2 f] Vstd) - 1))
-        (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩) := by
+        (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩) := by
   rw [LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.sub_apply,
     show ((bmsdop_glue k f S h1 θ g : bmsdop_V k f →ₗ[GaloisField 2 f] bmsdop_V k f)) v =
       bmsdop_glue k f S h1 θ g v from rfl,
     bmsdop_glue_apply]
-  set w : ↥(bmsdop_W k f e) := ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩ with hw
+  set w : ↥(bmsdop_W k f e) := ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ with hw
   rw [show (1 : bmsdop_V k f →ₗ[GaloisField 2 f] bmsdop_V k f) v = v from rfl]
   rw [show (1 : Vstd →ₗ[GaloisField 2 f] Vstd) (θ.symm w) = θ.symm w from rfl]
   rw [Matrix.sub_mulVec, Matrix.one_mulVec]
@@ -951,7 +871,7 @@ private lemma bmsdop_glue_commSpace (k f : ℕ)
   rw [← LinearMap.range_comp]
   apply le_antisymm
   · rintro x ⟨v, rfl⟩
-    exact ⟨θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩,
+    exact ⟨θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩,
       (bmsdop_glue_sub_one_apply k f S h1 θ g v).symm⟩
   · rintro x ⟨u, rfl⟩
     refine ⟨(θ u : bmsdop_V k f), ?_⟩
@@ -959,7 +879,7 @@ private lemma bmsdop_glue_commSpace (k f : ℕ)
     have hmem : e.mulVec (θ u : bmsdop_V k f) = (θ u : bmsdop_V k f) :=
       (bmsdop_mem_W_iff h1.1 (θ u : bmsdop_V k f)).mp (θ u).2
     have hwu : (⟨e.mulVec (θ u : bmsdop_V k f),
-        ⟨(θ u : bmsdop_V k f), by rw [Matrix.toLin'_apply]⟩⟩ :
+        ⟨(θ u : bmsdop_V k f), by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ :
           ↥(bmsdop_W k f e)) = θ u := Subtype.ext hmem
     rw [hwu, LinearEquiv.symm_apply_apply]
 
@@ -1042,23 +962,23 @@ private lemma bmsdop_ext_apply (k f : ℕ)
     (θ : Vstd ≃ₗ[GaloisField 2 f] ↥(bmsdop_W k f e))
     (hE : bmsdop_ExtProps k f S e Qstd hnd_std θ E)
     (g : Vstd ≃ₗ[GaloisField 2 f] Vstd) (v : (Fin (k + 3) ⊕ Fin (k + 3)) → GaloisField 2 f) :
-    E g v = (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)) :
+    E g v = (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) :
         (Fin (k + 3) ⊕ Fin (k + 3)) → GaloisField 2 f) + (1 - e).mulVec v := by
   have hv : e.mulVec v + (1 - e).mulVec v = v := by
     rw [← Matrix.add_mulVec]
     have hmat : e + (1 - e) = 1 := by abel
     rw [hmat, Matrix.one_mulVec]
   have h4 : E g (e.mulVec v) =
-      (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)) :
+      (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) :
         (Fin (k + 3) ⊕ Fin (k + 3)) → GaloisField 2 f) := by
-    have h := hE.2.2.2.1 g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)
+    have h := hE.2.2.2.1 g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)
     rw [LinearEquiv.apply_symm_apply] at h
     exact h
   have h3 : E g ((1 - e).mulVec v) = (1 - e).mulVec v :=
-    hE.2.2.1 g ((1 - e).mulVec v) ⟨v, by rw [Matrix.toLin'_apply]⟩
+    hE.2.2.1 g ((1 - e).mulVec v) ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   calc E g v = E g (e.mulVec v + (1 - e).mulVec v) := by rw [hv]
     _ = E g (e.mulVec v) + E g ((1 - e).mulVec v) := map_add (E g) _ _
-    _ = (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)) :
+    _ = (θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) :
           (Fin (k + 3) ⊕ Fin (k + 3)) → GaloisField 2 f) + (1 - e).mulVec v := by
           simp only [h4, h3]
 
@@ -1116,48 +1036,27 @@ private lemma bmsdop_mem_Ge_of_action (k f : ℕ)
   rw [bmsdop_Ge, glBlockCentralizer, Subgroup.mem_comap, Subgroup.mem_inf]
   have htoLin : Matrix.toLin' (↑(Spin.spinMatrix (bmsdop_Q k f) u)) =
       (Spin.spinAction (bmsdop_Q k f) u).toLinearMap := by
-    rw [Spin.coe_spinMatrix, Matrix.toLin'_toMatrix']
+    rw [Spin.coe_spinMatrix, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   constructor
   · rw [Subgroup.mem_centralizer_iff]
     intro s hs
     apply Units.ext
     rw [Units.val_mul, Units.val_mul]
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, htoLin]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.toLin'_apply'] at htoLin
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, htoLin]
     apply LinearMap.ext
     intro x
     exact hcomm s hs x
   · show ((Spin.spinMatrix (bmsdop_Q k f) u : GL (Fin (k + 3) ⊕ Fin (k + 3))
         (GaloisField 2 f)) : Matrix (Fin (k + 3) ⊕ Fin (k + 3))
           (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)) * (1 - e) = 1 - e
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, htoLin]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.toLin'_apply'] at htoLin
+    rw [Matrix.mulVecLin_mul, htoLin]
     apply LinearMap.ext
     intro x
-    exact hfix ((1 - e).mulVec x) ⟨x, by rw [Matrix.toLin'_apply]⟩
-
-private lemma bmsdop_mem_adjoin_commute {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    (s : GL ι F) (hs : s ∈ S) (a : Matrix ι ι F)
-    (ha : a ∈ Algebra.adjoin F (Units.val '' S)) :
-    (s : Matrix ι ι F) * a = a * (s : Matrix ι ι F) := by
-  have hgen : Units.val '' S ⊆ Subalgebra.centralizer F {(s : Matrix ι ι F)} := by
-    intro y hy
-    change y ∈ Subalgebra.centralizer F {(s : Matrix ι ι F)}
-    rw [Subalgebra.mem_centralizer_iff]
-    intro g hg
-    rw [Set.mem_singleton_iff] at hg
-    subst hg
-    rcases hy with ⟨t, ht, rfl⟩
-    have hm : (s : Matrix ι ι F) * (t : Matrix ι ι F) =
-        (t : Matrix ι ι F) * (s : Matrix ι ι F) := by
-      simpa only [Units.val_mul] using congrArg (fun u : GL ι F => (u : Matrix ι ι F))
-        (hS s hs t ht).eq
-    exact hm
-  have hA : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F {(s : Matrix ι ι F)} :=
-    Algebra.adjoin_le hgen
-  exact (Subalgebra.mem_centralizer_iff F).mp (hA ha) (s : Matrix ι ι F) (Set.mem_singleton _)
+    exact hfix ((1 - e).mulVec x) ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
 
 private lemma bmsdop_glue_commute_S (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -1178,7 +1077,7 @@ private lemma bmsdop_glue_commute_S (k f : ℕ)
           (GaloisField 2 f)).mulVec x) := by
   have hse : (s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f))
       * e = e * (s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2
-          f)) := bmsdop_mem_adjoin_commute hS s hs e heA
+          f)) := bmsdm_mem_adjoin_commute hS s hs e heA
   have hesx : e.mulVec ((s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3))
       (GaloisField 2 f)).mulVec x) = e.mulVec x := by
     calc e.mulVec ((s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField
@@ -1192,8 +1091,8 @@ private lemma bmsdop_glue_commute_S (k f : ℕ)
   have hsub : (⟨e.mulVec ((s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3))
       (GaloisField 2 f)).mulVec x),
         ⟨(s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2
-            f)).mulVec x, by rw [Matrix.toLin'_apply]⟩⟩ : ↥(bmsdop_W k f e)) =
-      ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply]⟩⟩ := Subtype.ext hesx
+            f)).mulVec x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ : ↥(bmsdop_W k f e)) =
+      ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩ := Subtype.ext hesx
   have hmat : (s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f))
       * (1 - e) = (1 - e) * (s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3))
           (GaloisField 2 f)) := by
@@ -1211,10 +1110,10 @@ private lemma bmsdop_glue_commute_S (k f : ℕ)
           (GaloisField 2 f)).mulVec x) := by rw [Matrix.mulVec_mulVec]
   have hfixs : (s : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2
       f)).mulVec
-      (θ (h (θ.symm ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply]⟩⟩)) : bmsdop_V k f) =
-      (θ (h (θ.symm ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply]⟩⟩)) : bmsdop_V k f) :=
+      (θ (h (θ.symm ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) : bmsdop_V k f) =
+      (θ (h (θ.symm ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) : bmsdop_V k f) :=
     h2.1 s hs _ ((bmsdop_mem_W_iff h1.1 _).mp
-      (θ (h (θ.symm ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply]⟩⟩))).2)
+      (θ (h (θ.symm ⟨e.mulVec x, ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩))).2)
   rw [bmsdop_glue_apply, bmsdop_glue_apply, Matrix.mulVec_add, hfixs, hmul, hsub]
 
 private lemma bmsdop_Ge_spinAction_of_mem_range (k f : ℕ)
@@ -1324,7 +1223,7 @@ private lemma bmsdop_glue_map_le (k f : ℕ)
       e.mulVec (Spin.spinAction (bmsdop_Q k f) u x) = Spin.spinAction (bmsdop_Q k f) u x := by
     intro x hx
     simpa only [Spin.spinMatrix_mulVec] using
-      bmsdop_spinMatrix_preserves_block heA ⟨u, hu⟩ x hx
+      bmsdm_spinMatrix_preserves_block heA ⟨u, hu⟩ x hx
   have hle : Submodule.map ((Spin.spinAction (bmsdop_Q k f) u) :
       bmsdop_V k f →ₗ[GaloisField 2 f] bmsdop_V k f) (bmsdop_W k f e) ≤
       bmsdop_W k f e := by
@@ -1368,10 +1267,10 @@ private lemma bmsdop_glue_map_le (k f : ℕ)
       rw [← Matrix.add_mulVec]
       have hmat : e + (1 - e) = 1 := by abel
       rw [hmat, Matrix.one_mulVec]
-    have hmem : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply]⟩
-    have h1 : θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)) =
+    have hmem : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
+    have h1 : θ (g (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)) =
         Spin.spinAction (bmsdop_Q k f) u (e.mulVec v) :=
-      (hgθ (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply]⟩⟩)).trans
+      (hgθ (θ.symm ⟨e.mulVec v, ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩⟩)).trans
         (congrArg (Spin.spinAction (bmsdop_Q k f) u)
           (congrArg Subtype.val (LinearEquiv.apply_symm_apply θ _)))
     have hsplit : Spin.spinAction (bmsdop_Q k f) u v =
@@ -1433,74 +1332,6 @@ private lemma bmsdop_thetaIsometry_apply (k f : ℕ)
     (bmsdop_thetaIsometry k f Qstd θ hθ : Vstd → bmsdop_V k f) x =
       ((θ x : ↥(bmsdop_W k f e)) : bmsdop_V k f) := rfl
 
-private lemma bmsdop_spinGroupMap_spinAction {K M₁ M₂ : Type} [Field K]
-    [AddCommGroup M₁] [Module K M₁] [AddCommGroup M₂] [Module K M₂]
-    {Q₁ : QuadraticForm K M₁} {Q₂ : QuadraticForm K M₂}
-    (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (v : M₁) :
-    Spin.spinAction Q₂ (f.spinGroupMap x) (f v) = f (Spin.spinAction Q₁ x v) := by
-  apply Spin.ι_injective' Q₂
-  rw [Spin.ι_spinAction Q₂ (f.spinGroupMap x) (f v)]
-  rw [← CliffordAlgebra.map_apply_ι f (Spin.spinAction Q₁ x v)]
-  rw [Spin.ι_spinAction Q₁ x v]
-  rw [← map_inv (f.spinGroupMap) x]
-  rw [QuadraticMap.Isometry.coe_spinGroupMap_apply f x]
-  rw [QuadraticMap.Isometry.coe_spinGroupMap_apply f x⁻¹]
-  rw [← CliffordAlgebra.map_apply_ι f v]
-  rw [map_mul, map_mul]
-
-private lemma bmsdop_map_commute_iota_of_polar_eq_zero
-    {R M₁ M₂ : Type} [CommRing R] [CharP R 2]
-    [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
-    {Q₁ : QuadraticForm R M₁} {Q₂ : QuadraticForm R M₂}
-    (f : Q₁ →qᵢ Q₂) (m' : M₂)
-    (hpol : ∀ v : M₁, QuadraticMap.polar (⇑Q₂) (f v) m' = 0) (a : CliffordAlgebra Q₁) :
-    Commute ((CliffordAlgebra.map f) a) (CliffordAlgebra.ι Q₂ m') := by
-  have hneg : ∀ b : CliffordAlgebra Q₂, -b = b := by
-    intro b
-    have h1 : (-1 : R) = 1 := CharTwo.neg_eq (1 : R)
-    calc -b = (-1 : R) • b := (neg_one_smul R b).symm
-      _ = (1 : R) • b := by rw [h1]
-      _ = b := one_smul _ _
-  have hx : a ∈ Algebra.adjoin R (Set.range (CliffordAlgebra.ι Q₁)) := by
-    rw [CliffordAlgebra.adjoin_range_ι]; trivial
-  induction hx using Algebra.adjoin_induction with
-  | mem x hx =>
-      obtain ⟨v, rfl⟩ := hx
-      rw [CliffordAlgebra.map_apply_ι f v]
-      have h := CliffordAlgebra.ι_mul_ι_add_swap (Q := Q₂) (f v) m'
-      rw [hpol v, map_zero] at h
-      have h' : (CliffordAlgebra.ι Q₂) (f v) * (CliffordAlgebra.ι Q₂) m' =
-          (CliffordAlgebra.ι Q₂) m' * (CliffordAlgebra.ι Q₂) (f v) := by
-        have h2 := add_eq_zero_iff_eq_neg.mp h
-        rwa [hneg] at h2
-      exact h'
-  | algebraMap r =>
-      rw [AlgHom.commutes]
-      exact Algebra.commutes r _
-  | add x y hx hy ihx ihy =>
-      rw [map_add]
-      exact ihx.add_left ihy
-  | mul x y hx hy ihx ihy =>
-      rw [map_mul]
-      exact ihx.mul_left ihy
-
-private lemma bmsdop_spinAction_spinGroupMap_eq_self
-    {K M₁ M₂ : Type} [Field K]
-    [AddCommGroup M₁] [Module K M₁] [AddCommGroup M₂] [Module K M₂]
-    {Q₁ : QuadraticForm K M₁} {Q₂ : QuadraticForm K M₂}
-    (f : Q₁ →qᵢ Q₂) (x : spinGroup Q₁) (m' : M₂)
-    (hcomm : Commute ((CliffordAlgebra.map f) ↑x) (CliffordAlgebra.ι Q₂ m')) :
-    Spin.spinAction Q₂ (f.spinGroupMap x) m' = m' := by
-  apply Spin.ι_injective' Q₂
-  rw [Spin.ι_spinAction Q₂ (f.spinGroupMap x) m']
-  rw [QuadraticMap.Isometry.coe_spinGroupMap_apply f x]
-  rw [hcomm.eq]
-  rw [← QuadraticMap.Isometry.coe_spinGroupMap_apply f x]
-  rw [mul_assoc]
-  have hy : (↑(f.spinGroupMap x) : CliffordAlgebra Q₂) * ↑((f.spinGroupMap x)⁻¹) = 1 := by
-    rw [← Submonoid.coe_mul, mul_inv_cancel, Submonoid.coe_one]
-  rw [hy, mul_one]
-
 private lemma bmsdop_spinGroupMap_fixes_W' (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
     {e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)}
@@ -1519,8 +1350,8 @@ private lemma bmsdop_spinGroupMap_fixes_W' (k f : ℕ)
     rw [bmsdop_thetaIsometry_apply k f Qstd θ hθ v]
     exact h2.2.1 _ _ ((bmsdop_mem_W_iff h1.1 _).mp (θ v).2)
       ((bmsdop_mem_W'_iff h1.1 _).mp hw')
-  exact bmsdop_spinAction_spinGroupMap_eq_self (bmsdop_thetaIsometry k f Qstd θ hθ) x w'
-    (bmsdop_map_commute_iota_of_polar_eq_zero (bmsdop_thetaIsometry k f Qstd θ hθ) w' hpol x)
+  exact bmsdm_spinAction_spinGroupMap_eq_self (bmsdop_thetaIsometry k f Qstd θ hθ) x w'
+    (bmsdm_map_commute_iota_of_polar_eq_zero (bmsdop_thetaIsometry k f Qstd θ hθ) w' hpol x)
 
 private lemma bmsdop_spinGroupMap_eq_glue (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -1540,8 +1371,8 @@ private lemma bmsdop_spinGroupMap_eq_glue (k f : ℕ)
     rw [← Matrix.add_mulVec]
     have hmat : e + (1 - e) = 1 := by abel
     rw [hmat, Matrix.one_mulVec]
-  have hmemW : e.mulVec v ∈ bmsdop_W k f e := ⟨v, by rw [Matrix.toLin'_apply]⟩
-  have hmemW' : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply]⟩
+  have hmemW : e.mulVec v ∈ bmsdop_W k f e := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
+  have hmemW' : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have hWpart : (Spin.spinAction (bmsdop_Q k f)
       ((bmsdop_thetaIsometry k f Qstd θ hθ).spinGroupMap x)) (e.mulVec v) =
       bmsdop_glue k f S h1 θ (Spin.spinAction Qstd x) (e.mulVec v) := by
@@ -1558,7 +1389,7 @@ private lemma bmsdop_spinGroupMap_eq_glue (k f : ℕ)
             ((bmsdop_thetaIsometry k f Qstd θ hθ) z) := by
             rw [bmsdop_thetaIsometry_apply k f Qstd θ hθ z]
       _ = (bmsdop_thetaIsometry k f Qstd θ hθ) (Spin.spinAction Qstd x z) :=
-            bmsdop_spinGroupMap_spinAction (bmsdop_thetaIsometry k f Qstd θ hθ) x z
+            bmsdm_spinGroupMap_spinAction (bmsdop_thetaIsometry k f Qstd θ hθ) x z
       _ = ((θ (Spin.spinAction Qstd x z) : ↥(bmsdop_W k f e)) : bmsdop_V k f) := by
             rw [bmsdop_thetaIsometry_apply k f Qstd θ hθ (Spin.spinAction Qstd x z)]
       _ = bmsdop_glue k f S h1 θ (Spin.spinAction Qstd x)
@@ -1633,15 +1464,6 @@ private lemma bmsdop_thetaIsometry_injective (k f : ℕ)
     Function.Injective (bmsdop_thetaIsometry k f Qstd θ hθ) :=
   fun _ _ h => θ.injective (Subtype.ext h)
 
-private lemma bmsdop_spinAction_injective_of (f : ℕ) {Vstd : Type} [AddCommGroup Vstd]
-    [Module (GaloisField 2 f) Vstd] [FiniteDimensional (GaloisField 2 f) Vstd]
-    (Qstd : QuadraticForm (GaloisField 2 f) Vstd)
-    (_hnd_std : (QuadraticMap.polarBilin Qstd).Nondegenerate)
-    [Algebra.IsCentral (GaloisField 2 f) (CliffordAlgebra Qstd)] :
-    Function.Injective (Spin.spinAction Qstd) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  exact Spin.ker_spinAction_eq_bot_of_isCentral Qstd (CharP.cast_eq_zero (GaloisField 2 f) 2)
-
 private lemma bmsdop_spinGroupMap_injective (k f : ℕ)
     {e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)}
     {Vstd : Type} [AddCommGroup Vstd] [Module (GaloisField 2 f) Vstd]
@@ -1655,13 +1477,13 @@ private lemma bmsdop_spinGroupMap_injective (k f : ℕ)
   intro x y hxy
   have hact : Spin.spinAction Qstd x = Spin.spinAction Qstd y := by
     ext v
-    have hx := bmsdop_spinGroupMap_spinAction (bmsdop_thetaIsometry k f Qstd θ hθ) x v
-    have hy := bmsdop_spinGroupMap_spinAction (bmsdop_thetaIsometry k f Qstd θ hθ) y v
+    have hx := bmsdm_spinGroupMap_spinAction (bmsdop_thetaIsometry k f Qstd θ hθ) x v
+    have hy := bmsdm_spinGroupMap_spinAction (bmsdop_thetaIsometry k f Qstd θ hθ) y v
     rw [hxy] at hx
     exact bmsdop_thetaIsometry_injective k f Qstd θ hθ (hx.symm.trans hy)
   have hker : Spin.spinAction Qstd (x * y⁻¹) = 1 := by
     rw [map_mul, map_inv, hact, mul_inv_cancel]
-  exact mul_inv_eq_one.mp (bmsdop_spinAction_injective_of f Qstd hnd_std
+  exact mul_inv_eq_one.mp (bmsdm_spinAction_injective_of f Qstd hnd_std
     (hker.trans (map_one (Spin.spinAction Qstd)).symm))
 
 private lemma bmsdop_spinGroupMap_center (k f : ℕ)
@@ -1718,15 +1540,6 @@ private theorem bmsdop_iota₁
   · intro y
     exact bmsdop_spinGroupMap_center k f Qstd hnd_std θ hθ y
 
-private theorem bmsdop_std_quasisimple_plus (f ρ : ℕ) (hρ : 3 ≤ ρ) :
-    IsQuasisimple (spinGroup (Spin.quadPlus ρ (GaloisField 2 f))) :=
-  Spin.isQuasisimple_spinGroup_quadPlus hρ
-
-private theorem bmsdop_std_quasisimple_minus (f ρ : ℕ) (hρ : 4 ≤ ρ) (β γ : GaloisField 2 f)
-    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
-    IsQuasisimple (spinGroup (Spin.quadMinus ρ (GaloisField 2 f) β γ)) :=
-  Spin.isQuasisimple_spinGroup_quadMinus hρ hirr
-
 private theorem bmsdop_component_eq
     (k f : ℕ) (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
     {e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)}
@@ -1756,7 +1569,7 @@ private theorem bmsdop_component_eq
   have hqOpen : CFSG.Open.IsQuasisimple (spinGroup Qstd) :=
     ⟨(Group.isPerfect_def).mp hq.1, hq.2.1⟩
   have hGq : CFSG.Open.IsQuasisimple ↥(bmsdop_Ge k f S e) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv φe.symm hqOpen
+    Open.IsQuasisimple.of_mulEquiv φe.symm hqOpen
   have hcomm : ⁅bmsdop_Ge k f S e, bmsdop_Ge k f S e⁆ = bmsdop_Ge k f S e := by
     have hmap : Subgroup.map (Subgroup.subtype (bmsdop_Ge k f S e))
         (commutator ↥(bmsdop_Ge k f S e)) = ⁅bmsdop_Ge k f S e, bmsdop_Ge k f S e⁆ := by
@@ -1825,7 +1638,9 @@ private lemma bmsdop_ext_eichler (k f : ℕ)
     rw [← bmsdop_eichler_coe k f (θ u) (θ w) (θ x) hθu hθuw]
     have h := congrArg (fun (g : Vstd ≃ₗ[GaloisField 2 f] Vstd) => g x)
       (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.eichler_isometry θ hθ u w)
-    simpa using congrArg θ h
+    have h' := congrArg θ h
+    simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] at h'
+    exact congrArg Subtype.val h'
   have hfixW' : ∀ v ∈ bmsdop_W' k f e,
       CFSG.ClassicalGroups.Orthogonal.eichler (bmsdop_Q k f) (θ u) (θ w) v = v := by
     intro v hv
@@ -1840,8 +1655,8 @@ private lemma bmsdop_ext_eichler (k f : ℕ)
     rw [← Matrix.add_mulVec]
     have hmat : e + (1 - e) = 1 := by abel
     rw [hmat, Matrix.one_mulVec]
-  have hmemW : e.mulVec v ∈ bmsdop_W k f e := ⟨v, by rw [Matrix.toLin'_apply]⟩
-  have hmemW' : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply]⟩
+  have hmemW : e.mulVec v ∈ bmsdop_W k f e := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
+  have hmemW' : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   rw [← hdecomp, map_add, map_add]
   congr 1
   · obtain ⟨x, hx⟩ : ∃ x : Vstd, (θ x : bmsdop_V k f) = e.mulVec v :=
@@ -1961,7 +1776,7 @@ private lemma bmsdop_Ge_spinAction_fixes_W' (k f : ℕ)
           (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)) * (1 - e) = 1 - e :=
     (Subgroup.mem_inf.mp hx').2
   obtain ⟨a, ha⟩ := hv
-  have ha' : (1 - e).mulVec a = v := by rw [← ha, Matrix.toLin'_apply]
+  have ha' : (1 - e).mulVec a = v := by rw [← ha, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [← Spin.spinMatrix_mulVec, ← ha', Matrix.mulVec_mulVec, hxfix]
 
 private lemma bmsdop_mem_W_of_polar_W'_eq_zero (k f : ℕ)
@@ -1992,9 +1807,9 @@ private lemma bmsdop_mem_W_of_polar_W'_eq_zero (k f : ℕ)
         (by rw [Matrix.mulVec_mulVec, h1.1.eq])
         ((bmsdop_mem_W'_iff h1.1 w').mp hw')
     have h2' : QuadraticMap.polar (⇑(bmsdop_Q k f)) w' ((1 - e).mulVec y) = 0 :=
-      horth ((1 - e).mulVec y) ⟨y, by rw [Matrix.toLin'_apply]⟩
+      horth ((1 - e).mulVec y) ⟨y, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     rw [h1', h2', add_zero]
-  have hmem : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply]⟩
+  have hmem : (1 - e).mulVec v ∈ bmsdop_W' k f e := ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
   have hzero : (1 - e).mulVec v = 0 := by
     apply hW'nd _ hmem
     intro u hu
@@ -2017,7 +1832,7 @@ private lemma bmsdop_mem_W_of_polar_W'_eq_zero (k f : ℕ)
     have hmat : e + (1 - e) = 1 := by abel
     rw [hmat, Matrix.one_mulVec]
   rw [hdecomp3, hzero, add_zero]
-  exact ⟨v, by rw [Matrix.toLin'_apply]⟩
+  exact ⟨v, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
 
 private theorem bmsdop_closure
     (k f : ℕ) (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -2211,28 +2026,6 @@ private theorem bmsdop_r3m_lift {K : Type} [Field K] [Finite K] [CharP K 2] {b c
     ← CFSG.ClassicalInvolution.WeakCT.range_spinAction_quadMinus_three hirr] at h1
   exact h1
 
-private theorem bmsdop_r3m_exists_long {n : ℕ} {K : Type} [Field K] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (hn : 3 ≤ n)
-    {γ : Fin (Spin.Twisted.minusDatum n hirr).rank → ℤ}
-    (hγ : GGLongRoot (Spin.Twisted.minusDatum n hirr) γ) :
-    ∃ (i j : Fin (n - 1)) (_ : i ≠ j) (s t : Bool),
-      Spin.toStdB (n - 1) γ = Pi.single i (Spin.boolSign s) + Pi.single j (Spin.boolSign t) := by
-  obtain ⟨w, γ₀, hγ₀, hmax, rfl⟩ := hγ
-  refine CFSG.StandardType.RootCentOmega.exists_long_weylAction w ?_
-  rcases Spin.Twisted.exists_toStdB_eq_of_mem_roots n hγ₀ with h | ⟨k, s, hk⟩
-  · exact h
-  · exfalso
-    set e : Fin (n - 1) → ℤ := Pi.single ⟨0, by omega⟩ 1 + Pi.single ⟨1, by omega⟩ 1 with he
-    have h01 : (⟨0, by omega⟩ : Fin (n - 1)) ≠ ⟨1, by omega⟩ := by simp [Fin.ext_iff]
-    have hδ := Spin.ofStdB_mem_rootsB (n - 1) (e := e)
-      (Or.inl ⟨⟨0, by omega⟩, ⟨1, by omega⟩, 1, 1, h01, Or.inl rfl, Or.inl rfl, rfl⟩)
-    have h1 : @CFSG.LieType.Steinberg.ht (Fin (n - 1)) _ (Spin.ofStdB (n - 1) e) ≤
-        @CFSG.LieType.Steinberg.ht (Fin (n - 1)) _ γ₀ := hmax _ hδ
-    rw [Spin.ht_of_toStdB_eq_add (n - 1) (Spin.toStdB_ofStdB (n - 1) e),
-      Spin.ht_of_toStdB_eq_single (n - 1) hk] at h1
-    have hk' := k.isLt
-    cases s <;> simp [Spin.boolSign] at h1 <;> omega
-
 private theorem bmsdop_r3m_spinAction_apply_eq {K : Type} [Field K] [Finite K] [CharP K 2]
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {ι : Type} [Fintype ι]
     (w w' : ι → Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → K) (hw : LinearIndependent K w)
@@ -2248,42 +2041,6 @@ private theorem bmsdop_r3m_spinAction_apply_eq {K : Type} [Field K] [Finite K] [
     (Spin.nondegenerate_polarBilin_quadMinus_of_finite 3 K hirr) w w' hw hw' hQ hpol a ha haw
   obtain ⟨h, hh⟩ := bmsdop_r3m_lift hirr hgΩ
   exact ⟨h, fun i => by rw [hh]; exact hg i⟩
-
-private theorem bmsdop_r3m_quasisimple
-    (f : ℕ) (β γ : GaloisField 2 f)
-    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
-    IsQuasisimple (spinGroup (Spin.quadMinus 3 (GaloisField 2 f) β γ)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨f', hf'1, hfcard⟩ :=
-    CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow (GaloisField 2 f)
-  have hdim : Module.finrank (GaloisField 2 f)
-      (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → GaloisField 2 f) = 6 := by
-    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin]
-  have hts : ∀ U : Submodule (GaloisField 2 f)
-      (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2 → GaloisField 2 f),
-      Module.finrank (GaloisField 2 f) U = 3 →
-        ∃ u ∈ U, (Spin.quadMinus 3 (GaloisField 2 f) β γ) u ≠ 0 :=
-    (CFSG.ClassicalGroups.Orthogonal.isMinus_quadMinus (K := GaloisField 2 f) (m := 3)
-      (by norm_num) hirr).noTS
-  obtain ⟨E, hEfield, hEfin, hEcard, hψ⟩ :=
-    CFSG.SeitzReduction.OmegaPilot.nonempty_orthDerived_mulEquiv_statedSU_of_six
-      (K := GaloisField 2 f) (R := Spin.quadMinus 3 (GaloisField 2 f) β γ) hfcard
-      (Spin.nondegenerate_polarBilin_quadMinus_of_finite 3 (GaloisField 2 f) hirr) hdim hts
-  obtain ⟨ψ⟩ := hψ
-  have hSU : IsQuasisimple (CFSG.Open.StatedSU 4 (2 ^ f') E) :=
-    (Unitary.isQuasisimple_statedSU_of_card (F := E) (p := 2) (f := f') (n := 4) hEcard
-      (by norm_num) (by intro h; exact (by norm_num : (4 : ℕ) ≠ 3) (congrArg Prod.fst h))).1
-  have hrange : (Spin.spinAction (Spin.quadMinus 3 (GaloisField 2 f) β γ)).range =
-      CFSG.RankThree.Classical2.orthDerived (Spin.quadMinus 3 (GaloisField 2 f) β γ) := by
-    rw [CFSG.ClassicalInvolution.WeakCT.range_spinAction_quadMinus_three hirr,
-      ← CFSG.ClassicalGroups.Orthogonal.commutator_orthogonalGroup_quadMinus_of_two_le
-        (by norm_num : 2 ≤ 3) hirr]
-  have e1 : spinGroup (Spin.quadMinus 3 (GaloisField 2 f) β γ) ≃*
-      CFSG.RankThree.Classical2.orthDerived (Spin.quadMinus 3 (GaloisField 2 f) β γ) :=
-    (MonoidHom.ofInjective
-      (CFSG.StandardType.RootCentOmega.spinAction_quadMinus_injective hirr)).trans
-      (MulEquiv.subgroupCongr hrange)
-  exact Unitary.isQuasisimple_of_mulEquiv (e1.trans ψ).symm hSU
 
 private theorem bmsdop_r3m_range
     (f : ℕ) (β γ : GaloisField 2 f)
@@ -2316,7 +2073,7 @@ private theorem bmsdop_r3m_ambient
   have hlong : GGLongRoot (Spin.Twisted.minusDatum 3 hirr) γ₀ :=
     ⟨1, γ₀, hγ₀, hmax, by rw [map_one, one_apply_eq_self]⟩
   obtain ⟨i, j, hij, s, t, hst⟩ :=
-    bmsdop_r3m_exists_long hirr (by norm_num : 3 ≤ 3) hlong
+    RCKC1.rckHOmM_exists_long hirr (by norm_num : 3 ≤ 3) hlong
   let Fr : Spin.HypFrame Q (3 - 1) := (Spin.Twisted.minusFrame 3 β γ).toHypFrame
   have hX : Spin.Twisted.minusRootGroup 3 hirr γ₀ = (Fr.longRoot hij s t).range :=
     Spin.Twisted.minusRootGroup_eq_long 3 hirr hij s t hst
@@ -2421,20 +2178,6 @@ private theorem bmsdop_r3m_ambient
       exact hu 3
     rw [h2, h3]
 
-private lemma bmsdop_plus_omegaGroup (f ρ : ℕ) (hρ : 3 ≤ ρ) :
-    (Spin.spinAction (Spin.quadPlus ρ (GaloisField 2 f))).range =
-      CFSG.RankThree.OrthogonalInvolutions.omegaGroup (Spin.quadPlus ρ (GaloisField 2 f))
-        (Spin.nondegenerate_polarBilin_quadPlus ρ (GaloisField 2 f)) := by
-  apply le_antisymm
-  · rw [Spin.range_spinAction_quadPlus (K := GaloisField 2 f) hρ]
-    exact CFSG.ClassicalGroups.Orthogonal.elementaryGroup_le_omegaGroup
-      (Q := Spin.quadPlus ρ (GaloisField 2 f))
-      (Spin.nondegenerate_polarBilin_quadPlus ρ (GaloisField 2 f))
-  · intro g hg
-    exact MonoidHom.mem_range.mpr
-      (CFSG.StandardType.GGOppRadOmega.exists_spinAction_eq_of_mem_omegaGroup_plus
-        (K := GaloisField 2 f) hρ hg)
-
 private lemma bmsdop_plus_extProps (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
     {e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)}
@@ -2479,71 +2222,13 @@ private theorem bmsdop_plus_embedding (k f : ℕ)
   obtain ⟨ι₁, hι₁inj, hι₁range, hι₁E, hι₁center⟩ :=
     bmsdop_iota₁ k f S h1 h2 hS heA (Spin.quadPlus ρ (GaloisField 2 f))
       (Spin.nondegenerate_polarBilin_quadPlus ρ (GaloisField 2 f)) (bmsdop_glue k f S h1 θ) θ
-      hE hθ (bmsdop_plus_omegaGroup f ρ hρ)
+      hE hθ (bmsdm_plus_omegaGroup f ρ hρ)
   have hq : IsQuasisimple (spinGroup (Spin.quadPlus ρ (GaloisField 2 f))) :=
-    bmsdop_std_quasisimple_plus f ρ hρ
+    bmsdm_std_quasisimple_plus f ρ hρ
   have hJ' : J' = bmsdop_Ge k f S e :=
     bmsdop_component_eq k f S h1 h2 (Spin.quadPlus ρ (GaloisField 2 f)) hq ι₁
       ⟨hι₁inj, hι₁range⟩ hJe
   exact ⟨ι₁, hι₁inj, hι₁range, hι₁E, hι₁center, hJ'⟩
-
-private lemma bmsdop_plus_frame (f ρ : ℕ) (hρ : 3 ≤ ρ) :
-    ∃ a₁ a₂ b₁ b₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
-      ((Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 ∧
-        (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 ∧
-        (Spin.quadPlus ρ (GaloisField 2 f)) b₁ = 0 ∧
-        (Spin.quadPlus ρ (GaloisField 2 f)) b₂ = 0) ∧
-      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₁ = 1 ∧
-      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₂ = 1 ∧
-      (QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₁ = 0) := by
-  let Fr : Spin.HypFrame (Spin.quadPlus ρ (GaloisField 2 f)) ρ :=
-    Spin.plusFrame ρ (GaloisField 2 f) hρ
-  let i0 : Fin ρ := ⟨0, by omega⟩
-  let i1 : Fin ρ := ⟨1, by omega⟩
-  have hij : i0 ≠ i1 := by
-    intro h
-    have : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
-    omega
-  refine ⟨Fr.vec i1 false, Fr.vec i0 false, Fr.vec i1 true, Fr.vec i0 true,
-    ⟨Fr.map_vec i1 false, Fr.map_vec i0 false, Fr.map_vec i1 true, Fr.map_vec i0 true⟩,
-    ?_, ?_, ⟨?_, ?_, ?_, ?_⟩⟩
-  · rw [Fr.polar_vec_vec]; simp
-  · rw [Fr.polar_vec_vec]; simp
-  · exact Fr.polar_vec_of_ne hij.symm false false
-  · exact Fr.polar_vec_of_ne hij.symm true true
-  · exact Fr.polar_vec_of_ne hij.symm false true
-  · exact Fr.polar_vec_of_ne hij false true
-
-private lemma bmsdop_plus_ambient (f ρ : ℕ) (hρ : 3 ≤ ρ) :
-    ∀ a₁ a₂ b₁ b₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
-      ((Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 ∧
-        (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 ∧
-        (Spin.quadPlus ρ (GaloisField 2 f)) b₁ = 0 ∧
-        (Spin.quadPlus ρ (GaloisField 2 f)) b₂ = 0) →
-      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₁ = 1 →
-      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₂ = 1 →
-      (QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₁ = 0) →
-      ∃ β : Fin (Spin.plusDatum ρ (GaloisField 2 f) hρ).rank → ℤ,
-        β ∈ (Spin.plusDatum ρ (GaloisField 2 f) hρ).roots ∧
-        GGLongRoot (Spin.plusDatum ρ (GaloisField 2 f) hρ) β ∧
-        ∃ u : spinGroup (Spin.quadPlus ρ (GaloisField 2 f)),
-          (((Spin.plusDatum ρ (GaloisField 2 f) hρ).rootGroup β).map
-            (MulAut.conj u).toMonoidHom).map
-            (Spin.spinAction (Spin.quadPlus ρ (GaloisField 2 f))) =
-              siegelGroup (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ ∧
-          (((Spin.plusDatum ρ (GaloisField 2 f) hρ).rootGroup (-β)).map
-            (MulAut.conj u).toMonoidHom).map
-            (Spin.spinAction (Spin.quadPlus ρ (GaloisField 2 f))) =
-              siegelGroup (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ :=
-  fun a₁ a₂ b₁ b₂ hQ h₁ h₂ h₀ =>
-    exists_conj_rootGroup_eq_siegelGroup_POmegaPlus ρ (GaloisField 2 f) hρ
-      a₁ a₂ b₁ b₂ hQ h₁ h₂ h₀
 
 private theorem bmsdop_plus_model_data (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -2585,7 +2270,7 @@ private theorem bmsdop_plus_model_data (k f : ℕ)
   obtain ⟨β₀, u₀, a₁, a₂, b₁, b₂, hβlong, hframe, hpol₁, hpol₂, horth, hroot₁, hroot₂⟩ :=
     bmsdop_root_siegel k f S h1 h2 (Spin.quadPlus ρ (GaloisField 2 f)) hnd_std θ hθ
       (Spin.plusDatum ρ (GaloisField 2 f) hρ) ι₁ ⟨hι₁inj, hι₁range⟩
-      (bmsdop_glue k f S h1 θ) hE hι₁E (bmsdop_plus_ambient f ρ hρ) (bmsdop_plus_frame f ρ hρ)
+      (bmsdop_glue k f S h1 θ) hE hι₁E (bmsdm_plus_ambient f ρ hρ) (bmsdm_plus_frame f ρ hρ)
   have hιrange : (ι₁.comp (MulAut.conj u₀).toMonoidHom).range = J' := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr (MulAut.conj u₀).surjective,
       Subgroup.map_top, hι₁range, hJ']
@@ -2621,52 +2306,6 @@ private theorem bmsdop_plus_model_data (k f : ℕ)
     exact hroot₁
   · rw [← Subgroup.map_map]
     exact hroot₂
-
-private lemma bmsdop_minus_range_of_four (ρ f : ℕ) (hρ : 4 ≤ ρ) (β γ : GaloisField 2 f)
-    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
-    (Spin.spinAction (Spin.quadMinus ρ (GaloisField 2 f) β γ)).range =
-      CFSG.RankThree.OrthogonalInvolutions.omegaGroup (Spin.quadMinus ρ (GaloisField 2 f) β γ)
-        (Spin.nondegenerate_polarBilin_quadMinus_of_finite ρ (GaloisField 2 f) hirr) := by
-  apply le_antisymm
-  · rw [Spin.range_spinAction_quadMinus (K := GaloisField 2 f) hρ hirr]
-    exact CFSG.ClassicalGroups.Orthogonal.elementaryGroup_le_omegaGroup
-      (Q := Spin.quadMinus ρ (GaloisField 2 f) β γ)
-      (Spin.nondegenerate_polarBilin_quadMinus_of_finite ρ (GaloisField 2 f) hirr)
-  · intro g hg
-    exact MonoidHom.mem_range.mpr
-      (CFSG.StandardType.GGOppRadOmega.exists_spinAction_eq_of_mem_omegaGroup_minus
-        (K := GaloisField 2 f) hirr hρ hg)
-
-private lemma bmsdop_minus_frame (f ρ : ℕ) (hρ : 3 ≤ ρ) (β γ : GaloisField 2 f)
-    (_hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
-    ∃ a₁ a₂ b₁ b₂ : (Fin (ρ - 1) ⊕ Fin (ρ - 1) ⊕ Fin 2 → GaloisField 2 f),
-      ((Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ = 0 ∧
-        (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ = 0 ∧
-        (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ = 0 ∧
-        (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₂ = 0) ∧
-      QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₁ = 1 ∧
-      QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₂ = 1 ∧
-      (QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ a₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ b₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₂ = 0 ∧
-        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₁ = 0) := by
-  let Fr : Spin.HypFrame (Spin.quadMinus ρ (GaloisField 2 f) β γ) (ρ - 1) :=
-    (Spin.Twisted.minusFrame ρ β γ).toHypFrame
-  let i0 : Fin (ρ - 1) := ⟨0, by omega⟩
-  let i1 : Fin (ρ - 1) := ⟨1, by omega⟩
-  have hij : i0 ≠ i1 := by
-    intro h
-    have : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
-    omega
-  refine ⟨Fr.vec i1 false, Fr.vec i0 false, Fr.vec i1 true, Fr.vec i0 true,
-    ⟨Fr.map_vec i1 false, Fr.map_vec i0 false, Fr.map_vec i1 true, Fr.map_vec i0 true⟩,
-    ?_, ?_, ⟨?_, ?_, ?_, ?_⟩⟩
-  · rw [Fr.polar_vec_vec]; simp
-  · rw [Fr.polar_vec_vec]; simp
-  · exact Fr.polar_vec_of_ne hij.symm false false
-  · exact Fr.polar_vec_of_ne hij.symm true true
-  · exact Fr.polar_vec_of_ne hij.symm false true
-  · exact Fr.polar_vec_of_ne hij false true
 
 private theorem bmsdop_minus_model_data (k f : ℕ)
     (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -2725,7 +2364,7 @@ private theorem bmsdop_minus_model_data (k f : ℕ)
   obtain ⟨β₀, u₀, a₁, a₂, b₁, b₂, hβlong, hframe, hpol₁, hpol₂, horth, hroot₁, hroot₂⟩ :=
     bmsdop_root_siegel k f S h1 h2 (Spin.quadMinus ρ (GaloisField 2 f) β γ) hnd_std θ hθ
       (Spin.Twisted.minusDatum ρ hirr) ι₁ ⟨hι₁inj, hι₁range⟩
-      (bmsdop_glue k f S h1 θ) hE hι₁E hD (bmsdop_minus_frame f ρ hρ β γ hirr)
+      (bmsdop_glue k f S h1 θ) hE hι₁E hD (bmsdm_minus_frame f ρ hρ β γ hirr)
   have hιrange : (ι₁.comp (MulAut.conj u₀).toMonoidHom).range = J' := by
     rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr (MulAut.conj u₀).surjective,
       Subgroup.map_top, hι₁range, hJ']
@@ -2762,213 +2401,6 @@ private theorem bmsdop_minus_model_data (k f : ℕ)
     exact hroot₁
   · rw [← Subgroup.map_map]
     exact hroot₂
-
-private lemma bmsdop_minus_arf_isometry (f ρ : ℕ) (β γ : GaloisField 2 f)
-    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
-    Nonempty ((Spin.quadMinus ρ (GaloisField 2 f) β γ).IsometryEquiv
-      (Spin.quadMinus ρ (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2)) := by
-  obtain ⟨e⟩ := GroupTheory.WeirSylow.binForm_isometry (K := GaloisField 2 f) hirr
-    (minusCoeffs_irr 2 f)
-  exact ⟨(GroupTheory.WeirSylow.quadMinusIsometry (K := GaloisField 2 f) ρ β γ).trans
-    ((QuadraticMap.IsometryEquiv.prod
-      (QuadraticMap.IsometryEquiv.refl (Spin.quadPlus (ρ - 1) (GaloisField 2 f)))
-      e.symm).trans
-    (GroupTheory.WeirSylow.quadMinusIsometry (K := GaloisField 2 f) ρ
-      (minusCoeffs 2 f).1 (minusCoeffs 2 f).2).symm)⟩
-
-private lemma bmsdop_plus_hext (f ρ : ℕ) (hρ : 3 ≤ ρ) :
-    ∀ a₁ a₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
-      a₁ ≠ 0 → a₂ ≠ 0 → LinearIndependent (GaloisField 2 f) ![a₁, a₂] →
-      (Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 →
-      (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 →
-      QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 →
-      ∃ b₁ b₂ : (Fin ρ ⊕ Fin ρ → GaloisField 2 f),
-        ((Spin.quadPlus ρ (GaloisField 2 f)) a₁ = 0 ∧
-          (Spin.quadPlus ρ (GaloisField 2 f)) a₂ = 0 ∧
-          (Spin.quadPlus ρ (GaloisField 2 f)) b₁ = 0 ∧
-          (Spin.quadPlus ρ (GaloisField 2 f)) b₂ = 0) ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₁ = 1 ∧
-        QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₂ = 1 ∧
-        (QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ a₂ = 0 ∧
-          QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) b₁ b₂ = 0 ∧
-          QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₁ b₂ = 0 ∧
-          QuadraticMap.polar (Spin.quadPlus ρ (GaloisField 2 f)) a₂ b₁ = 0) := by
-  intro a₁ a₂ ha₁ ha₂ hlin hQ₁ hQ₂ hpol
-  let Q := Spin.quadPlus ρ (GaloisField 2 f)
-  let Fr : Spin.HypFrame Q ρ := Spin.plusFrame ρ (GaloisField 2 f) hρ
-  let i0 : Fin ρ := ⟨0, by omega⟩
-  let i1 : Fin ρ := ⟨1, by omega⟩
-  have hij : i0 ≠ i1 := by
-    intro h
-    have h01 : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
-    omega
-  have hLI : LinearIndependent (GaloisField 2 f) ![Fr.vec i0 false, Fr.vec i1 false] := by
-    rw [LinearIndependent.pair_iff]
-    intro c d hcd
-    have hc : c = 0 := by
-      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i0 true)) hcd
-      simp only [map_add, map_smul, smul_eq_mul,
-        map_zero] at h
-      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
-      rw [Fr.polar_vec_of_ne hij true false, QuadraticMap.polar_comm] at h
-      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 true) = 1 from
-        Fr.polar_vec_not i0 false] at h
-      simpa using h
-    have hd : d = 0 := by
-      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i1 true)) hcd
-      simp only [map_add, map_smul, smul_eq_mul,
-        map_zero] at h
-      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
-      rw [Fr.polar_vec_of_ne hij.symm true false, QuadraticMap.polar_comm] at h
-      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 true) = 1 from
-        Fr.polar_vec_not i1 false] at h
-      simpa using h
-    exact ⟨hc, hd⟩
-  obtain ⟨g, hgO, hg⟩ := CFSG.StandardType.TableBOrth.exists_orth_apply_eq
-    (K := GaloisField 2 f) (Spin.nondegenerate_polarBilin_quadPlus ρ (GaloisField 2 f))
-    ![a₁, a₂] ![Fr.vec i0 false, Fr.vec i1 false] hlin hLI
-    (by
-      intro i
-      fin_cases i <;>
-        simp [Matrix.cons_val_zero, Matrix.cons_val_one, hQ₁, hQ₂])
-    (by
-      intro i j
-      fin_cases i <;> fin_cases j
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 false) =
-          QuadraticMap.polar (⇑Q) a₁ a₁
-        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₁, smul_zero]; simp
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i1 false) =
-          QuadraticMap.polar (⇑Q) a₁ a₂
-        rw [Fr.polar_vec_of_ne hij false false, hpol]
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i0 false) =
-          QuadraticMap.polar (⇑Q) a₂ a₁
-        rw [Fr.polar_vec_of_ne hij.symm false false, QuadraticMap.polar_comm, hpol]
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 false) =
-          QuadraticMap.polar (⇑Q) a₂ a₂
-        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₂, smul_zero]; simp)
-  have hg0 : g a₁ = Fr.vec i0 false := by simpa using hg 0
-  have hg1 : g a₂ = Fr.vec i1 false := by simpa using hg 1
-  refine ⟨g.symm (Fr.vec i0 true), g.symm (Fr.vec i1 true), ⟨hQ₁, hQ₂, ?_, ?_⟩, ?_, ?_,
-    ⟨hpol, ?_, ?_, ?_⟩⟩
-  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i0 true)),
-      LinearEquiv.apply_symm_apply]
-    exact Fr.map_vec i0 true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i1 true)),
-      LinearEquiv.apply_symm_apply]
-    exact Fr.map_vec i1 true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i0 true)),
-      hg0, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_not i0 false
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i1 true)),
-      hg1, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_not i1 false
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO (g.symm (Fr.vec i0 true))
-        (g.symm (Fr.vec i1 true)), LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_of_ne hij true true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i1 true)),
-      hg0, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_of_ne hij false true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i0 true)),
-      hg1, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_of_ne hij.symm false true
-
-private lemma bmsdop_minus_hext (f ρ : ℕ) (hρ : 3 ≤ ρ) (β γ : GaloisField 2 f)
-    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0) :
-    ∀ a₁ a₂ : (Fin (ρ - 1) ⊕ Fin (ρ - 1) ⊕ Fin 2 → GaloisField 2 f),
-      a₁ ≠ 0 → a₂ ≠ 0 → LinearIndependent (GaloisField 2 f) ![a₁, a₂] →
-      (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ = 0 →
-      (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ = 0 →
-      QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ a₂ = 0 →
-      ∃ b₁ b₂ : (Fin (ρ - 1) ⊕ Fin (ρ - 1) ⊕ Fin 2 → GaloisField 2 f),
-        ((Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ = 0 ∧
-          (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ = 0 ∧
-          (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ = 0 ∧
-          (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₂ = 0) ∧
-        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₁ = 1 ∧
-        QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₂ = 1 ∧
-        (QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ a₂ = 0 ∧
-          QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) b₁ b₂ = 0 ∧
-          QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₁ b₂ = 0 ∧
-          QuadraticMap.polar (Spin.quadMinus ρ (GaloisField 2 f) β γ) a₂ b₁ = 0) := by
-  intro a₁ a₂ ha₁ ha₂ hlin hQ₁ hQ₂ hpol
-  let Q := Spin.quadMinus ρ (GaloisField 2 f) β γ
-  let Fr : Spin.HypFrame Q (ρ - 1) := (Spin.Twisted.minusFrame ρ β γ).toHypFrame
-  let i0 : Fin (ρ - 1) := ⟨0, by omega⟩
-  let i1 : Fin (ρ - 1) := ⟨1, by omega⟩
-  have hij : i0 ≠ i1 := by
-    intro h
-    have h01 : (0 : ℕ) = 1 := by simpa [i0, i1] using congrArg Fin.val h
-    omega
-  have hLI : LinearIndependent (GaloisField 2 f) ![Fr.vec i0 false, Fr.vec i1 false] := by
-    rw [LinearIndependent.pair_iff]
-    intro c d hcd
-    have hc : c = 0 := by
-      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i0 true)) hcd
-      simp only [map_add, map_smul, smul_eq_mul,
-        map_zero] at h
-      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
-      rw [Fr.polar_vec_of_ne hij true false, QuadraticMap.polar_comm] at h
-      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 true) = 1 from
-        Fr.polar_vec_not i0 false] at h
-      simpa using h
-    have hd : d = 0 := by
-      have h := congrArg (QuadraticMap.polarBilin Q (Fr.vec i1 true)) hcd
-      simp only [map_add, map_smul, smul_eq_mul,
-        map_zero] at h
-      rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polarBilin_apply_apply] at h
-      rw [Fr.polar_vec_of_ne hij.symm true false, QuadraticMap.polar_comm] at h
-      rw [show QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 true) = 1 from
-        Fr.polar_vec_not i1 false] at h
-      simpa using h
-    exact ⟨hc, hd⟩
-  obtain ⟨g, hgO, hg⟩ := CFSG.StandardType.TableBOrth.exists_orth_apply_eq
-    (K := GaloisField 2 f)
-    (Spin.nondegenerate_polarBilin_quadMinus_of_finite ρ (GaloisField 2 f) hirr)
-    ![a₁, a₂] ![Fr.vec i0 false, Fr.vec i1 false] hlin hLI
-    (by
-      intro i
-      fin_cases i <;>
-        simp [Matrix.cons_val_zero, Matrix.cons_val_one, hQ₁, hQ₂])
-    (by
-      intro i j
-      fin_cases i <;> fin_cases j
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i0 false) =
-          QuadraticMap.polar (⇑Q) a₁ a₁
-        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₁, smul_zero]; simp
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i0 false) (Fr.vec i1 false) =
-          QuadraticMap.polar (⇑Q) a₁ a₂
-        rw [Fr.polar_vec_of_ne hij false false, hpol]
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i0 false) =
-          QuadraticMap.polar (⇑Q) a₂ a₁
-        rw [Fr.polar_vec_of_ne hij.symm false false, QuadraticMap.polar_comm, hpol]
-      · change QuadraticMap.polar (⇑Q) (Fr.vec i1 false) (Fr.vec i1 false) =
-          QuadraticMap.polar (⇑Q) a₂ a₂
-        rw [Fr.polar_vec_vec, QuadraticMap.polar_self, hQ₂, smul_zero]; simp)
-  have hg0 : g a₁ = Fr.vec i0 false := by simpa using hg 0
-  have hg1 : g a₂ = Fr.vec i1 false := by simpa using hg 1
-  refine ⟨g.symm (Fr.vec i0 true), g.symm (Fr.vec i1 true), ⟨hQ₁, hQ₂, ?_, ?_⟩, ?_, ?_,
-    ⟨hpol, ?_, ?_, ?_⟩⟩
-  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i0 true)),
-      LinearEquiv.apply_symm_apply]
-    exact Fr.map_vec i0 true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.map_of_mem hgO (g.symm (Fr.vec i1 true)),
-      LinearEquiv.apply_symm_apply]
-    exact Fr.map_vec i1 true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i0 true)),
-      hg0, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_not i0 false
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i1 true)),
-      hg1, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_not i1 false
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO (g.symm (Fr.vec i0 true))
-        (g.symm (Fr.vec i1 true)), LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_of_ne hij true true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₁ (g.symm (Fr.vec i1 true)),
-      hg0, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_of_ne hij false true
-  · rw [← CFSG.ClassicalGroups.Orthogonal.polar_map_of_mem hgO a₂ (g.symm (Fr.vec i0 true)),
-      hg1, LinearEquiv.apply_symm_apply]
-    exact Fr.polar_vec_of_ne hij.symm false true
 
 private theorem bmsdop_ext
     (k f : ℕ) (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
@@ -3046,7 +2478,7 @@ private lemma bmsdop_r2_degenerate (k f : ℕ)
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJe.1)
   have hperf : Group.IsPerfect ↥J' := (Group.isPerfect_def).mpr hJe.2.2.1
   have hsub : Subsingleton ↥J' :=
-    CFSG.RankThree.PartTwo.Sec21.subsingleton_of_isPerfect_of_isSolvable hperf hsolvJ
+    ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hperf hsolvJ
   have hsubI : Subsingleton ↥J' := hsub
   have : Nontrivial (↥J' ⧸ Subgroup.center ↥J') := (isSimpleGroup_iff _).mp hJe.2.2.2 |>.1
   exact not_subsingleton (↥J' ⧸ Subgroup.center ↥J')
@@ -3256,12 +2688,6 @@ private lemma bmsdop_r2_rhoLFun_apply (f : ℕ)
       ((g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * (bmsdop_r2_kappa f) x) := by
   simp only [bmsdop_r2_rhoLFun, LinearEquiv.trans_apply, bmsdop_r2_mulLeftEquiv_apply]
 
-private lemma bmsdop_r2_col_mul (f : ℕ) (A X : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
-    (j : Fin 2) :
-    Matrix.col (A * X) j = A.mulVec (Matrix.col X j) := by
-  ext i
-  simp only [Matrix.col_apply, Matrix.mul_apply, Matrix.mulVec_apply, dotProduct, Matrix.row]
-
 private noncomputable def bmsdop_r2_rangeMulLeftEquiv (f : ℕ)
     (A : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) :
     ↥(LinearMap.range (LinearMap.mulLeft (GaloisField 2 f) A)) ≃ₗ[GaloisField 2 f]
@@ -3269,7 +2695,7 @@ private noncomputable def bmsdop_r2_rangeMulLeftEquiv (f : ℕ)
   toFun M := fun j => ⟨Matrix.col (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) j, by
     obtain ⟨X, hX⟩ := LinearMap.mem_range.mp M.2
     refine ⟨Matrix.col X j, ?_⟩
-    rw [Matrix.mulVecLin_apply, ← bmsdop_r2_col_mul f A X j]
+    rw [Matrix.mulVecLin_apply, ← bmsdm_r2_col_mul f A X j]
     exact congrArg (fun Y => Matrix.col Y j) hX⟩
   invFun g := ⟨Matrix.of (fun i j => (g j : Fin 2 → GaloisField 2 f) i), by
     choose X hX using fun j => LinearMap.mem_range.mp (g j).2
@@ -3364,13 +2790,6 @@ private lemma bmsdop_r2_rhoRFun_apply (f : ℕ)
         Matrix (Fin 2) (Fin 2) (GaloisField 2 f))) := by
   simp only [bmsdop_r2_rhoRFun, LinearEquiv.trans_apply, bmsdop_r2_mulRightEquiv_apply]
 
-private lemma bmsdop_r2_row_mul (f : ℕ) (X B : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
-    (i : Fin 2) :
-    Matrix.row (X * B) i = B.transpose.mulVec (Matrix.row X i) := by
-  ext j
-  simp only [Matrix.row_apply, Matrix.mul_apply, Matrix.mulVec_apply, Matrix.transpose_apply,
-    dotProduct, mul_comm]
-
 private noncomputable def bmsdop_r2_rangeMulRightEquiv (f : ℕ)
     (B : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) :
     ↥(LinearMap.range (LinearMap.mulRight (GaloisField 2 f) B)) ≃ₗ[GaloisField 2 f]
@@ -3378,7 +2797,7 @@ private noncomputable def bmsdop_r2_rangeMulRightEquiv (f : ℕ)
   toFun M := fun i => ⟨Matrix.row (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) i, by
     obtain ⟨Y, hY⟩ := LinearMap.mem_range.mp M.2
     refine ⟨Matrix.row Y i, ?_⟩
-    rw [Matrix.mulVecLin_apply, ← bmsdop_r2_row_mul f Y B i]
+    rw [Matrix.mulVecLin_apply, ← bmsdm_r2_row_mul f Y B i]
     exact congrArg (fun Z => Matrix.row Z i) hY⟩
   invFun g := ⟨Matrix.of (fun i j => (g i : Fin 2 → GaloisField 2 f) j), by
     choose Y hY using fun i => LinearMap.mem_range.mp (g i).2
@@ -3516,32 +2935,6 @@ private lemma bmsdop_r2_swEquiv_eq (f : ℕ)
     mul_apply_eq_comp, bmsdop_r2_rhoLFun_apply, bmsdop_r2_rhoRFun_apply,
     LinearEquiv.apply_symm_apply, Matrix.SpecialLinearGroup.coe_transpose, inv_inv, Matrix.mul_assoc]
 
-private lemma bmsdop_r2_sl_eq_one_of_central (f : ℕ)
-    (a : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f))
-    (h : ∀ M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f),
-      (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * M =
-        M * (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))) :
-    a = 1 := by
-  have h10 : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 1 0 = 0 := by
-    have hh := congrFun (congrFun (h !![0, 1; 0, 0]) 1) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using hh
-  have h01 : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 1 = 0 := by
-    have hh := congrFun (congrFun (h !![0, 0; 1, 0]) 0) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using hh
-  have hdiag : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 0 =
-      (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 1 1 := by
-    have hh := congrFun (congrFun (h !![0, 1; 0, 0]) 0) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using hh
-  have hdet : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)).det = 1 :=
-    Matrix.SpecialLinearGroup.det_coe a
-  rw [Matrix.det_fin_two, h10, h01, mul_zero, sub_zero, ← hdiag] at hdet
-  have ha00 : (a : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 0 = 1 := by
-    rcases mul_self_eq_one_iff.mp hdet with hh | hh
-    · exact hh
-    · rw [hh, CharTwo.neg_eq]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [h10, h01, hdiag.symm, ha00]
-
 private lemma bmsdop_r2_split (f : ℕ)
     (hcard : Nat.card (GaloisField 2 f) ≠ 2) :
     (bmsdop_r2_rhoL f).range ⊔ (bmsdop_r2_rhoR f).range = ⊤ ∧
@@ -3554,7 +2947,7 @@ private lemma bmsdop_r2_split (f : ℕ)
     have hf0 : f ≠ 0 := by
       intro hf
       rw [hf] at hcard
-      exact hcard CFSG.RankThree.PartTwo.Sec21.natCard_galoisField_two_zero
+      exact hcard card_galoisField_two_zero
     have hf1 : f ≠ 1 := by
       intro hf
       rw [hf, GaloisField.card 2 1 (by norm_num)] at hcard
@@ -3626,7 +3019,7 @@ private lemma bmsdop_r2_split (f : ℕ)
       have h2' := (bmsdop_r2_kappa f).symm.injective h2
       rw [← hab, hy] at h2'
       exact h2'
-    rw [bmsdop_r2_sl_eq_one_of_central f a hcentral]
+    rw [bmsdm_r2_sl_eq_one_of_central f a hcentral]
     exact map_one (bmsdop_r2_rhoL f)
   · exact bmsdop_r2_rhoL_injective f
   · exact bmsdop_r2_rhoR_injective f
@@ -3709,7 +3102,7 @@ private lemma bmsdop_r2_component (k f : ℕ)
             Subgroup.map r ⊤ by rw [Subgroup.map_top]; exact hJ'le y.2)
         exact ⟨⟨x, by show r x ∈ J'; rw [hx]; exact y.2⟩, Subtype.ext hx⟩⟩
   have hP : CFSG.Open.IsQuasisimple ↥(J'.comap r) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv he hJe.2.2
+    Open.IsQuasisimple.of_mulEquiv he hJe.2.2
   have hsn : CFSG.Open.IsSubnormal (J'.comap r) ⊤ := by
     have h1 : IsSubnormal (J'.comap r) ((⁅bmsdop_Ge k f S e, bmsdop_Ge k f S e⁆).comap r) :=
       IsSubnormal.comap r hJe.2.1
@@ -4412,67 +3805,6 @@ private lemma bmsdop_r2_model_data
   · exact bmsdop_r2_model_data_L k f S h1 h2 hcard θ hθ E hE r ⟨hrinj, hrrange, hrspin⟩ hJ
   · exact bmsdop_r2_model_data_R k f S h1 h2 hcard θ hθ E hE r ⟨hrinj, hrrange, hrspin⟩ hJ
 
-private lemma bmsdop_r2_rank1_decomp (f : ℕ) (A : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
-    (hA : A.det = 0) :
-    ∃ u v : Fin 2 → GaloisField 2 f, A = Matrix.vecMulVec u v := by
-  rw [Matrix.det_fin_two] at hA
-  have h00 : A 0 0 * A 1 1 = A 0 1 * A 1 0 := by linear_combination hA
-  by_cases h : A 0 0 = 0
-  · by_cases h01 : A 0 1 = 0
-    · by_cases h10 : A 1 0 = 0
-      · refine ⟨![0, 1], ![0, A 1 1], ?_⟩
-        ext i j; fin_cases i <;> fin_cases j <;>
-          simp [Matrix.vecMulVec, h, h01, h10]
-      · refine ⟨![0, A 1 0], ![1, (A 1 0)⁻¹ * A 1 1], ?_⟩
-        ext i j; fin_cases i <;> fin_cases j <;>
-          simp [Matrix.vecMulVec, h, h01, h10]
-    · have h10 : A 1 0 = 0 := by
-        rcases mul_eq_zero.mp (by rw [h, zero_mul] at h00; exact h00.symm) with h' | h'
-        · exact absurd h' h01
-        · exact h'
-      refine ⟨![A 0 1, A 1 1], ![0, 1], ?_⟩
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.vecMulVec, h, h10]
-  · refine ⟨![A 0 0, A 1 0], ![1, (A 0 0)⁻¹ * A 0 1], ?_⟩
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Matrix.vecMulVec, h]; field_simp; linear_combination h00
-
-private lemma bmsdop_r2_rank1_dichotomy (f : ℕ)
-    (u₁ u₂ v₁ v₂ : Fin 2 → (GaloisField 2 f))
-    (h : (Matrix.vecMulVec u₁ v₁ + Matrix.vecMulVec u₂ v₂).det = 0) :
-    (Matrix.of ![u₁, u₂]).det = 0 ∨ (Matrix.of ![v₁, v₂]).det = 0 := by
-  have hmul : Matrix.vecMulVec u₁ v₁ + Matrix.vecMulVec u₂ v₂ =
-      (Matrix.of ![u₁, u₂]).transpose * Matrix.of ![v₁, v₂] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.vecMulVec, Matrix.mul_apply, Fin.sum_univ_two]
-  rw [hmul, Matrix.det_mul, Matrix.det_transpose] at h
-  exact mul_eq_zero.mp h
-
-private lemma bmsdop_r2_fin2_dependent (f : ℕ) (u₁ u₂ : Fin 2 → GaloisField 2 f)
-    (h₁ : u₁ ≠ 0) (_h₂ : u₂ ≠ 0)
-    (h : (Matrix.of ![u₁, u₂]).det = 0) :
-    ∃ c : GaloisField 2 f, u₂ = c • u₁ := by
-  have h00 : u₁ 0 * u₂ 1 = u₁ 1 * u₂ 0 := by
-    have h' := h
-    simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at h'
-    linear_combination h'
-  by_cases h0 : u₁ 0 = 0
-  · have h1 : u₁ 1 ≠ 0 := by
-      intro h1
-      exact h₁ (funext fun i => by fin_cases i <;> simp [h0, h1])
-    have h20 : u₂ 0 = 0 := by
-      rw [h0, zero_mul] at h00
-      exact (mul_eq_zero.mp h00.symm).resolve_left h1
-    refine ⟨u₂ 1 / u₁ 1, funext fun i => ?_⟩
-    fin_cases i <;> simp [h0, h20, Pi.smul_apply, div_eq_mul_inv]
-    field_simp [h1]
-  · refine ⟨u₂ 0 / u₁ 0, funext fun i => ?_⟩
-    fin_cases i <;> simp [Pi.smul_apply, div_eq_mul_inv]
-    · field_simp
-    · field_simp
-      linear_combination h00
-
 private lemma bmsdop_r2_lagrangian_image_or_kernel (f : ℕ)
     (_hcard : Nat.card (GaloisField 2 f) ≠ 2)
     (a₁ a₂ : Fin 2 ⊕ Fin 2 → (GaloisField 2 f))
@@ -4486,16 +3818,16 @@ private lemma bmsdop_r2_lagrangian_image_or_kernel (f : ℕ)
         bmsdop_r2_kappa f a₂ = Matrix.vecMulVec u v₂) ∨ (∃ v w₁ w₂ : Fin 2 → (GaloisField 2 f),
         bmsdop_r2_kappa f a₁ = Matrix.vecMulVec w₁ v ∧
         bmsdop_r2_kappa f a₂ = Matrix.vecMulVec w₂ v) := by
-  obtain ⟨u₁, v₁, hu₁⟩ := bmsdop_r2_rank1_decomp f (bmsdop_r2_kappa f a₁) (by
+  obtain ⟨u₁, v₁, hu₁⟩ := bmsdm_r2_rank1_decomp f (bmsdop_r2_kappa f a₁) (by
     rw [bmsdop_r2_kappa_det, hQ₁])
-  obtain ⟨u₂, v₂, hu₂⟩ := bmsdop_r2_rank1_decomp f (bmsdop_r2_kappa f a₂) (by
+  obtain ⟨u₂, v₂, hu₂⟩ := bmsdm_r2_rank1_decomp f (bmsdop_r2_kappa f a₂) (by
     rw [bmsdop_r2_kappa_det, hQ₂])
   have hdet : (Matrix.vecMulVec u₁ v₁ + Matrix.vecMulVec u₂ v₂).det = 0 := by
     rw [← hu₁, ← hu₂]
     have hp := bmsdop_r2_kappa_polar f a₁ a₂
     rw [bmsdop_r2_kappa_det, bmsdop_r2_kappa_det, hQ₁, hQ₂, sub_zero, sub_zero] at hp
     rw [← hp, hpol]
-  rcases bmsdop_r2_rank1_dichotomy f u₁ u₂ v₁ v₂ hdet with hU | hV
+  rcases bmsdm_r2_rank1_dichotomy f u₁ u₂ v₁ v₂ hdet with hU | hV
   · left
     have hu₁' : u₁ ≠ 0 := fun h => ha₁ ((bmsdop_r2_kappa f).injective (by
       rw [hu₁, h, map_zero]
@@ -4505,7 +3837,7 @@ private lemma bmsdop_r2_lagrangian_image_or_kernel (f : ℕ)
       rw [hu₂, h, map_zero]
       ext i j
       simp [Matrix.vecMulVec]))
-    obtain ⟨c, hc⟩ := bmsdop_r2_fin2_dependent f u₁ u₂ hu₁' hu₂' hU
+    obtain ⟨c, hc⟩ := bmsdm_r2_fin2_dependent f u₁ u₂ hu₁' hu₂' hU
     have hw : bmsdop_r2_kappa f a₂ = Matrix.vecMulVec u₁ (c • v₂) := by
       rw [hu₂, hc]
       ext i j
@@ -4521,7 +3853,7 @@ private lemma bmsdop_r2_lagrangian_image_or_kernel (f : ℕ)
       rw [hu₂, h, map_zero]
       ext i j
       simp [Matrix.vecMulVec]))
-    obtain ⟨c, hc⟩ := bmsdop_r2_fin2_dependent f v₁ v₂ hv₁' hv₂' hV
+    obtain ⟨c, hc⟩ := bmsdm_r2_fin2_dependent f v₁ v₂ hv₁' hv₂' hV
     have hw : bmsdop_r2_kappa f a₂ = Matrix.vecMulVec (c • u₂) v₁ := by
       rw [hu₂, hc]
       ext i j
@@ -4529,7 +3861,7 @@ private lemma bmsdop_r2_lagrangian_image_or_kernel (f : ℕ)
       ring
     exact ⟨v₁, u₁, c • u₂, hu₁, hw⟩
 
-private lemma bmsdop_r2_siegelGroup_conj (f : ℕ)
+public lemma bmsdop_r2_siegelGroup_conj (f : ℕ)
     (g : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2
         f)))
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField 2 f)))
@@ -4551,13 +3883,6 @@ private lemma bmsdop_r2_siegelGroup_conj (f : ℕ)
       CFSG.ClassicalGroups.Orthogonal.eichler _ (g u) (c • g w)
     rw [CFSG.ClassicalGroups.Orthogonal.eichler_conj hg u (c • w), map_smul]
 
-private lemma bmsdop_r2_det_add_vecMulVec (f : ℕ) (Y : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
-    (u v : Fin 2 → (GaloisField 2 f)) :
-    (Y + Matrix.vecMulVec u v).det =
-      Y.det + ((Y 1 1 * u 0 - Y 0 1 * u 1) * v 0 + (Y 0 0 * u 1 - Y 1 0 * u 0) * v 1) := by
-  simp only [Matrix.det_fin_two, Matrix.add_apply, Matrix.vecMulVec, Matrix.of_apply]
-  ring
-
 private lemma bmsdop_r2_polar_rank1 (f : ℕ) (X : Fin 2 ⊕ Fin 2 → (GaloisField 2 f))
     (u v : Fin 2 → (GaloisField 2 f)) :
     QuadraticMap.polar (Spin.quadPlus 2 (GaloisField 2 f)) X
@@ -4565,7 +3890,7 @@ private lemma bmsdop_r2_polar_rank1 (f : ℕ) (X : Fin 2 ⊕ Fin 2 → (GaloisFi
       ((bmsdop_r2_kappa f X) 1 1 * u 0 - (bmsdop_r2_kappa f X) 0 1 * u 1) * v 0 +
         ((bmsdop_r2_kappa f X) 0 0 * u 1 - (bmsdop_r2_kappa f X) 1 0 * u 0) * v 1 := by
   rw [bmsdop_r2_kappa_polar, LinearEquiv.apply_symm_apply, Matrix.det_vecMulVec, sub_zero,
-    bmsdop_r2_det_add_vecMulVec]
+    bmsdm_r2_det_add_vecMulVec]
   ring
 
 private lemma bmsdop_r2_polar_rank1_pair (f : ℕ)
@@ -4849,7 +4174,7 @@ private lemma bmsdop_r2_v_det_ne_zero (f : ℕ)
     rw [h₂, h0]; ext i j; simp [Matrix.vecMulVec]))
   have hdet0 : (Matrix.of ![v₁, v₂]).det = 0 := by
     rw [Matrix.det_fin_two]; exact hdet
-  obtain ⟨c, hc⟩ := bmsdop_r2_fin2_dependent f v₁ v₂ hv₁ hv₂ hdet0
+  obtain ⟨c, hc⟩ := bmsdm_r2_fin2_dependent f v₁ v₂ hv₁ hv₂ hdet0
   have ha2 : a₂ = c • a₁ := (bmsdop_r2_kappa f).injective (by
     rw [map_smul, h₂, hc, h₁]
     ext i j
@@ -4935,12 +4260,6 @@ private lemma bmsdop_r2_transpose_transpose (f : ℕ) (x : Fin 2 ⊕ Fin 2 → (
   apply (bmsdop_r2_kappa f).injective
   rw [bmsdop_r2_transpose_apply, bmsdop_r2_transpose_apply, Matrix.transpose_transpose]
 
-private lemma bmsdop_r2_transpose_vecMulVec (f : ℕ) (w v : Fin 2 → (GaloisField 2 f)) :
-    (Matrix.vecMulVec w v).transpose = Matrix.vecMulVec v w := by
-  ext i j
-  simp only [Matrix.transpose_apply, Matrix.vecMulVec, Matrix.of_apply]
-  exact mul_comm _ _
-
 private lemma bmsdop_r2_transpose_injective (f : ℕ) :
     Function.Injective (bmsdop_r2_transpose f) :=
   (bmsdop_r2_transpose f).injective
@@ -4954,16 +4273,6 @@ private lemma bmsdop_r2_transpose_hlin (f : ℕ) (a₁ a₂ : Fin 2 ⊕ Fin 2 �
   convert h using 1
   funext i
   fin_cases i <;> rfl
-
-private lemma bmsdop_r2_transpose_mul_E (f : ℕ) (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) :
-    (g * (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))).transpose =
-        (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * g.transpose ∧
-      (g * (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))).transpose =
-        (!![0, 0; 1, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * g.transpose := by
-  constructor <;>
-    ext i j <;>
-    fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
 
 private lemma bmsdop_r2_transpose_siegelGroup (f : ℕ) (a₁ a₂ : Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) :
     (siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) (bmsdop_r2_transpose f a₁) (bmsdop_r2_transpose
@@ -4991,9 +4300,9 @@ private lemma bmsdop_r2_siegelGroup_family2 (f : ℕ)
               (h' : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)))) := by
   obtain ⟨v, w₁, w₂, ha₁, ha₂⟩ := h
   have hT₁ : (bmsdop_r2_kappa f) (bmsdop_r2_transpose f a₁) = Matrix.vecMulVec v w₁ := by
-    rw [bmsdop_r2_transpose_apply, ha₁, bmsdop_r2_transpose_vecMulVec]
+    rw [bmsdop_r2_transpose_apply, ha₁, bmsdm_r2_transpose_vecMulVec]
   have hT₂ : (bmsdop_r2_kappa f) (bmsdop_r2_transpose f a₂) = Matrix.vecMulVec v w₂ := by
-    rw [bmsdop_r2_transpose_apply, ha₂, bmsdop_r2_transpose_vecMulVec]
+    rw [bmsdop_r2_transpose_apply, ha₂, bmsdm_r2_transpose_vecMulVec]
   obtain ⟨g, hg⟩ := bmsdop_r2_siegelGroup_family1 f (bmsdop_r2_transpose f a₁) (bmsdop_r2_transpose
       f a₂)
     (bmsdop_r2_transpose_hlin f a₁ a₂ hlin) ⟨v, w₁, w₂, hT₁, hT₂⟩
@@ -5006,8 +4315,8 @@ private lemma bmsdop_r2_siegelGroup_family2 (f : ℕ)
         ((bmsdop_r2_kappa f).symm ((↑g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * (!![0, 1; 0, 0]
             : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))))]
     congr 1
-    · rw [bmsdop_r2_transpose_symm_apply, (bmsdop_r2_transpose_mul_E f ↑g).1]
-    · rw [bmsdop_r2_transpose_symm_apply, (bmsdop_r2_transpose_mul_E f ↑g).2]
+    · rw [bmsdop_r2_transpose_symm_apply, (bmsdm_r2_transpose_mul_E f ↑g).1]
+    · rw [bmsdop_r2_transpose_symm_apply, (bmsdm_r2_transpose_mul_E f ↑g).2]
 
 private lemma bmsdop_r2_lagrangian_dichotomy (f : ℕ)
     (hcard : Nat.card (GaloisField 2 f) ≠ 2)
@@ -5088,19 +4397,6 @@ private lemma bmsdop_r2_eichler_apply_family2 (f : ℕ) (w : Fin 2 → (GaloisFi
     simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.of_apply,
       Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one] <;> ring_nf
 
-private lemma bmsdop_r2_matrix_identity_family2 (f : ℕ) (w : Fin 2 → (GaloisField 2 f)) (c :
-    (GaloisField 2 f))
-    (Y : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) :
-    Y + c • (Y 1 1 * w 0 - Y 1 0 * w 1) • Matrix.vecMulVec ![0, 1] w -
-        c • (Y 0 0 * w 1 - Y 0 1 * w 0) • Matrix.vecMulVec ![1, 0] w =
-      Y * (1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2)
-          (GaloisField 2 f))) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply,
-      Matrix.one_apply, Matrix.vecMulVec, Matrix.of_apply, Fin.sum_univ_two,
-      Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one, sub_eq_add_neg, CharTwo.neg_eq] <;> norm_num <;> ring_nf
-
 private lemma bmsdop_r2_kappa_eichler_family2 (f : ℕ) (w : Fin 2 → (GaloisField 2 f)) (c :
     (GaloisField 2 f))
     (X : Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) :
@@ -5111,28 +4407,7 @@ private lemma bmsdop_r2_kappa_eichler_family2 (f : ℕ) (w : Fin 2 → (GaloisFi
         (1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2)
             (GaloisField 2 f))) := by
   rw [bmsdop_r2_eichler_apply_family2, bmsdop_r2_polar_family2_a, bmsdop_r2_polar_family2_b,
-    bmsdop_r2_matrix_identity_family2]
-
-private lemma bmsdop_r2_family2_sq (f : ℕ) (w : Fin 2 → (GaloisField 2 f)) (c : (GaloisField 2 f)) :
-    (1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2
-        f))) * (1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2)
-            (GaloisField 2 f))) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Matrix.add_apply, Matrix.one_apply, Matrix.smul_apply,
-      Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.of_apply, Fin.reduceFinMk] <;>
-    norm_num <;> ring_nf <;>
-    rw [show (2 : GaloisField 2 f) = 0 from CharP.cast_eq_zero _ 2, mul_zero] <;> ring
-
-private lemma bmsdop_r2_family2_det (f : ℕ) (w : Fin 2 → (GaloisField 2 f)) (c : (GaloisField 2 f))
-    :
-    (1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2
-        f))).det = 1 := by
-  rw [Matrix.det_fin_two]
-  simp only [Matrix.add_apply, Matrix.one_apply, Matrix.smul_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.of_apply]; norm_num; ring_nf;
-  rw [show (2 : GaloisField 2 f) = 0 from CharP.cast_eq_zero _ 2, mul_zero]; ring
+    bmsdm_r2_matrix_identity_family2]
 
 private lemma bmsdop_r2_family2_eichler_mem_rhoR (f : ℕ) (w : Fin 2 → (GaloisField 2 f)) (c :
     (GaloisField 2 f)) :
@@ -5144,7 +4419,7 @@ private lemma bmsdop_r2_family2_eichler_mem_rhoR (f : ℕ) (w : Fin 2 → (Galoi
               (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField 2 f)))) := by
   let g : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) :=
     ⟨1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2
-        f)), bmsdop_r2_family2_det f w c⟩
+        f)), bmsdm_r2_family2_det f w c⟩
   have hg : (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) = 1 + c • (!![w 1 * w 0, w 1 * w 1; w 0 *
       w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) := rfl
   refine Subgroup.mem_map.mpr
@@ -5161,7 +4436,7 @@ private lemma bmsdop_r2_family2_eichler_mem_rhoR (f : ℕ) (w : Fin 2 → (Galoi
     rw [LinearEquiv.apply_symm_apply]
     have hgg : g * g = 1 := by
       apply Subtype.ext
-      rw [Matrix.SpecialLinearGroup.coe_mul, hg, bmsdop_r2_family2_sq,
+      rw [Matrix.SpecialLinearGroup.coe_mul, hg, bmsdm_r2_family2_sq,
         Matrix.SpecialLinearGroup.coe_one]
     rw [show g⁻¹ = g from inv_eq_of_mul_eq_one_right hgg, hg,
       bmsdop_r2_kappa_eichler_family2]
@@ -5205,20 +4480,6 @@ private lemma bmsdop_r2_map_inf_bot (f : ℕ) (hcard : Nat.card (GaloisField 2 f
   rw [Subgroup.mem_bot] at hbot
   rw [← hEqL, hbot]
   rfl
-
-private lemma bmsdop_r2_family2_M_ne_zero (f : ℕ) (w : Fin 2 → (GaloisField 2 f)) (hw : w ≠ 0) :
-    (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) ≠ 0
-        := by
-  intro hM
-  have h1 : w 1 = 0 := by
-    have h := congrFun (congrFun hM 0) 1
-    simp only [Matrix.zero_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply] at h
-    exact mul_self_eq_zero.mp h
-  have h0 : w 0 = 0 := by
-    have h := congrFun (congrFun hM 1) 0
-    simp only [Matrix.zero_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.of_apply] at h
-    exact mul_self_eq_zero.mp h
-  exact hw (funext fun i => by fin_cases i <;> simp [h0, h1])
 
 private lemma bmsdop_r2_family2_eichler_one_apply (f : ℕ) (w : Fin 2 → (GaloisField 2 f))
     (X : Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) (h1 : CFSG.ClassicalGroups.Orthogonal.eichler
@@ -5281,7 +4542,7 @@ private lemma bmsdop_r2_family2_mul_one_add_M_of_eichler_eq_one (f : ℕ) (w : F
             ![1, 0] w =
       (bmsdop_r2_kappa f) X * (1 + 1 • (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin
           2) (Fin 2) (GaloisField 2 f))) := by
-    simpa only [one_smul] using bmsdop_r2_matrix_identity_family2 f w 1 (((bmsdop_r2_kappa f) X))
+    simpa only [one_smul] using bmsdm_r2_matrix_identity_family2 f w 1 (((bmsdop_r2_kappa f) X))
   have hX : CFSG.ClassicalGroups.Orthogonal.eichler (Spin.quadPlus 2 (GaloisField 2 f))
       ((bmsdop_r2_kappa f).symm (Matrix.vecMulVec ![1, 0] w))
       (1 • ((bmsdop_r2_kappa f).symm (Matrix.vecMulVec ![0, 1] w))) X = X := by
@@ -5330,35 +4591,13 @@ private lemma bmsdop_r2_family2_E22_mul_M_eq_zero (f : ℕ) (w : Fin 2 → (Galo
     ((bmsdop_r2_kappa f).symm (!![0, 0; 0, 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))) h1
   simpa only [LinearEquiv.apply_symm_apply] using h
 
-private lemma bmsdop_r2_family2_M_eq_zero_of_E11_E22 (f : ℕ) (w : Fin 2 → (GaloisField 2 f))
-    (hE1 : (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * (!![w 1 * w 0, w 1 * w 1; w
-        0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) = 0)
-    (hE2 : (!![0, 0; 0, 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) * (!![w 1 * w 0, w 1 * w 1; w
-        0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) = 0) :
-    (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) = 0
-        := by
-  ext i j
-  fin_cases i <;> fin_cases j
-  · have h := congrFun (congrFun hE1 0) 0
-    simpa [Matrix.mul_apply, Matrix.zero_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.of_apply] using h
-  · have h := congrFun (congrFun hE1 0) 1
-    simpa [Matrix.mul_apply, Matrix.zero_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.of_apply] using h
-  · have h := congrFun (congrFun hE2 1) 0
-    simpa [Matrix.mul_apply, Matrix.zero_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.of_apply] using h
-  · have h := congrFun (congrFun hE2 1) 1
-    simpa [Matrix.mul_apply, Matrix.zero_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.of_apply] using h
-
 private lemma bmsdop_r2_family2_M_eq_zero_of_eichler_eq_one (f : ℕ) (w : Fin 2 → (GaloisField 2 f))
     (h1 : CFSG.ClassicalGroups.Orthogonal.eichler (Spin.quadPlus 2 (GaloisField 2 f))
         ((bmsdop_r2_kappa f).symm (Matrix.vecMulVec ![1, 0] w)) ((bmsdop_r2_kappa f).symm
             (Matrix.vecMulVec ![0, 1] w)) = 1) :
     (!![w 1 * w 0, w 1 * w 1; w 0 * w 0, w 0 * w 1] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) = 0
         := by
-  exact bmsdop_r2_family2_M_eq_zero_of_E11_E22 f w
+  exact bmsdm_r2_family2_M_eq_zero_of_E11_E22 f w
     (bmsdop_r2_family2_E11_mul_M_eq_zero f w h1)
     (bmsdop_r2_family2_E22_mul_M_eq_zero f w h1)
 
@@ -5367,7 +4606,7 @@ private lemma bmsdop_r2_eichler_family2_ne_one (f : ℕ) (w : Fin 2 → (GaloisF
     CFSG.ClassicalGroups.Orthogonal.eichler (Spin.quadPlus 2 (GaloisField 2 f)) ((bmsdop_r2_kappa
         f).symm (Matrix.vecMulVec ![1, 0] w))
         ((bmsdop_r2_kappa f).symm (Matrix.vecMulVec ![0, 1] w)) ≠ 1 := by
-  exact fun h1 => bmsdop_r2_family2_M_ne_zero f w hw
+  exact fun h1 => bmsdm_r2_family2_M_ne_zero f w hw
     (bmsdop_r2_family2_M_eq_zero_of_eichler_eq_one f w h1)
 
 private lemma bmsdop_r2_lagrangian_family2_excl (f : ℕ)
@@ -5466,40 +4705,12 @@ private lemma bmsdop_r2_closure_Qstd_left_classify (f : ℕ)
   · exact (bmsdop_r2_lagrangian_family2_excl f hcard a₁ a₂ ha₁ ha₂ hlin hQ₁ hQ₂ hpol hle
       h hh).elim
 
-private lemma bmsdop_r2_i0_mem_roots (f : ℕ) :
-    (Pi.single (bmsdop_r2_i0 f) 1) ∈ (SpecialLinear.rootDatum 1 (GaloisField 2 f)).roots := by
-  exact single_mem_roots (D := SpecialLinear.rootDatum 1 (GaloisField 2 f)) (bmsdop_r2_i0 f)
-
-private lemma bmsdop_r2_i0_GGLongRoot (f : ℕ) (hcard : Nat.card (GaloisField 2 f) ≠ 2) :
-    GGLongRoot (SpecialLinear.rootDatum 1 (GaloisField 2 f))
-      (Pi.single (bmsdop_r2_i0 f) 1) :=
-  bmsdop_r2_root_long f hcard
-
-private lemma bmsdop_r2_omegaGroup_le_orthogonalGroup (f : ℕ) :
-    (CFSG.RankThree.OrthogonalInvolutions.omegaGroup (Spin.quadPlus 2 (GaloisField 2 f))
-        (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField 2 f))) ≤
-            (TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField 2 f))) := by
-  intro x hx
-  have hx' : x ∈ TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField 2 f)) :=
-    (CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup.mp hx).1
-  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff] at hx' ⊢
-  exact hx'
-
 private lemma bmsdop_r2_rhoL_mem_orthogonalGroup (f : ℕ)
     (g : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
     ((bmsdop_r2_rhoL f g : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2
         → (GaloisField 2 f)))) ∈ (TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField
             2 f))) := by
-  exact bmsdop_r2_omegaGroup_le_orthogonalGroup f (bmsdop_r2_rhoL f g).property
-
-private lemma bmsdop_r2_siegelGroup_map_conj_eq (f : ℕ) (g : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f))
-    ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))
-    (hg : g ∈ (TauCeti.QuadraticMap.orthogonalGroup (Spin.quadPlus 2 (GaloisField 2 f)))) (u w :
-        (Fin 2 ⊕ Fin 2 → (GaloisField 2 f))) :
-    Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj g)) (siegelGroup (Spin.quadPlus 2 (GaloisField 2
-        f)) u w) =
-      siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) (g u) (g w) := by
-  simpa only [MulEquiv.coe_toMonoidHom] using bmsdop_r2_siegelGroup_conj f g hg u w
+  exact bmsdm_r2_omegaGroup_le_orthogonalGroup f (bmsdop_r2_rhoL f g).property
 
 private lemma bmsdop_r2_siegelGroup_family1_eq_conj (f : ℕ)
     (g : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
@@ -5517,7 +4728,7 @@ private lemma bmsdop_r2_siegelGroup_family1_eq_conj (f : ℕ)
         (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))))
       (siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) (bmsdop_r2_e11 f) (bmsdop_r2_e12 f))
           from rfl]
-  rw [bmsdop_r2_siegelGroup_map_conj_eq f (((bmsdop_r2_rhoL f g : (Fin 2 ⊕ Fin 2 → (GaloisField 2
+  rw [bmsdop_r2_siegelGroup_conj f (((bmsdop_r2_rhoL f g : (Fin 2 ⊕ Fin 2 → (GaloisField 2
       f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))
     (bmsdop_r2_rhoL_mem_orthogonalGroup f g) (bmsdop_r2_e11 f) (bmsdop_r2_e12 f)]
   rfl
@@ -5533,11 +4744,6 @@ private lemma bmsdop_r2_rhoL_conj (f : ℕ)
         (((bmsdop_r2_rhoL f u : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕
             Fin 2 → (GaloisField 2 f)))))⁻¹ := by
   simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv]
-
-private lemma bmsdop_r2_conj_toMonoidHom_apply (f : ℕ)
-    (u t : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
-    (MulEquiv.toMonoidHom (MulAut.conj u)) t = u * t * u⁻¹ := by
-  exact MulAut.conj_apply u t
 
 private lemma bmsdop_r2_conj_rhoL_apply (f : ℕ)
     (u t : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
@@ -5561,7 +4767,7 @@ private lemma bmsdop_r2_rhoL_conj_pt (f : ℕ)
       (MulAut.conj (((bmsdop_r2_rhoL f u : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)]
           (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))) ((bmsdop_r2_rhoL f t : (Fin 2 ⊕ Fin 2 →
               (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))) := by
-  rw [bmsdop_r2_conj_toMonoidHom_apply, bmsdop_r2_rhoL_conj, bmsdop_r2_conj_rhoL_apply]
+  rw [bmsdm_r2_conj_toMonoidHom_apply, bmsdop_r2_rhoL_conj, bmsdop_r2_conj_rhoL_apply]
 
 private lemma bmsdop_r2_comp_conj_eq (f : ℕ)
     (u : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
@@ -5589,18 +4795,6 @@ private lemma bmsdop_r2_rootGroup_conj_map (f : ℕ) (hcard : Nat.card (GaloisFi
             f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))).toMonoidHom := by
   rw [Subgroup.map_map, bmsdop_r2_comp_conj_eq, ← Subgroup.map_map,
     bmsdop_r2_rootGroup_upper f hcard]
-
-private lemma bmsdop_r2_rootGroup_conj_eq (f : ℕ) (hcard : Nat.card (GaloisField 2 f) ≠ 2)
-    (u : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
-    ((((SpecialLinear.rootDatum 1 (GaloisField 2 f))).rootGroup (Pi.single (bmsdop_r2_i0 f) 1)).map
-        (MulAut.conj u).toMonoidHom).map
-        ((Subgroup.subtype (CFSG.RankThree.OrthogonalInvolutions.omegaGroup (Spin.quadPlus 2
-            (GaloisField 2 f)) (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField 2 f)))).comp
-                (bmsdop_r2_rhoL f)) =
-      (siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) (bmsdop_r2_e11 f) (bmsdop_r2_e12 f)).map
-        (MulAut.conj (((bmsdop_r2_rhoL f u : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) ≃ₗ[(GaloisField 2
-            f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))).toMonoidHom := by
-  simpa only [MulEquiv.coe_toMonoidHom] using bmsdop_r2_rootGroup_conj_map f hcard u
 
 private lemma bmsdop_r2_closure_Qstd_left_eichler (f : ℕ)
     (hcard : Nat.card (GaloisField 2 f) ≠ 2)
@@ -5632,9 +4826,9 @@ private lemma bmsdop_r2_closure_Qstd_left_eichler (f : ℕ)
           (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField 2 f)))).comp
           (bmsdop_r2_rhoL f)) =
         siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) a₁ a₂ := by
-  refine ⟨Pi.single (bmsdop_r2_i0 f) 1, g, bmsdop_r2_i0_mem_roots f,
-    bmsdop_r2_i0_GGLongRoot f hcard, ?_⟩
-  rw [bmsdop_r2_rootGroup_conj_eq f hcard g, ← bmsdop_r2_siegelGroup_family1_eq_conj f g, hg]
+  refine ⟨Pi.single (bmsdop_r2_i0 f) 1, g, bmsdop_r2_root_mem f,
+    bmsdop_r2_root_long f hcard, ?_⟩
+  rw [bmsdop_r2_rootGroup_conj_map f hcard g, ← bmsdop_r2_siegelGroup_family1_eq_conj f g, hg]
 
 private lemma bmsdop_r2_closure_Qstd_left (f : ℕ)
     (hcard : Nat.card (GaloisField 2 f) ≠ 2)
@@ -5681,9 +4875,9 @@ private lemma bmsdop_r2_siegelGroup_family2_eq_conj (f : ℕ)
         (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))))
       (siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) (bmsdop_r2_e22 f) (bmsdop_r2_e12 f))
           from rfl]
-  rw [bmsdop_r2_siegelGroup_map_conj_eq f (((bmsdop_r2_rhoR f h : (Fin 2 ⊕ Fin 2 → (GaloisField 2
+  rw [bmsdop_r2_siegelGroup_conj f (((bmsdop_r2_rhoR f h : (Fin 2 ⊕ Fin 2 → (GaloisField 2
       f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))
-    (bmsdop_r2_omegaGroup_le_orthogonalGroup f (bmsdop_r2_rhoR f h).property)
+    (bmsdm_r2_omegaGroup_le_orthogonalGroup f (bmsdop_r2_rhoR f h).property)
     (bmsdop_r2_e22 f) (bmsdop_r2_e12 f)]
   congr 1
 
@@ -5721,7 +4915,7 @@ private lemma bmsdop_r2_rhoR_conj_pt (f : ℕ)
       (MulAut.conj (((bmsdop_r2_rhoR f u : (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)]
           (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))))) ((bmsdop_r2_rhoR f t : (Fin 2 ⊕ Fin 2 →
               (GaloisField 2 f)) ≃ₗ[(GaloisField 2 f)] (Fin 2 ⊕ Fin 2 → (GaloisField 2 f)))) := by
-  rw [bmsdop_r2_conj_toMonoidHom_apply, bmsdop_r2_rhoR_conj, bmsdop_r2_conj_rhoR_apply]
+  rw [bmsdm_r2_conj_toMonoidHom_apply, bmsdop_r2_rhoR_conj, bmsdop_r2_conj_rhoR_apply]
 
 private lemma bmsdop_r2_comp_conj_R_eq (f : ℕ)
     (u : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
@@ -5750,22 +4944,6 @@ private lemma bmsdop_r2_rootGroup_R_conj_eq (f : ℕ) (hcard : Nat.card (GaloisF
   rw [Subgroup.map_map, bmsdop_r2_comp_conj_R_eq, ← Subgroup.map_map,
     bmsdop_r2_rootGroup_R_upper f hcard]
 
-private lemma bmsdop_r2_mul_E11_eq_vecMulVec (f : ℕ) (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
-    :
-    g * (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) =
-      Matrix.vecMulVec (fun i => g i 0) ![1, 0] := by
-  ext i j
-  fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMulVec, Matrix.of_apply]
-
-private lemma bmsdop_r2_mul_E12_eq_vecMulVec (f : ℕ) (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
-    :
-    g * (!![0, 1; 0, 0] : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) =
-      Matrix.vecMulVec (fun i => g i 0) ![0, 1] := by
-  ext i j
-  fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMulVec, Matrix.of_apply]
-
 private lemma bmsdop_r2_family1_eichler_apply (f : ℕ)
     (g : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) (X : (Fin 2 ⊕ Fin 2 → (GaloisField 2
         f))) :
@@ -5781,8 +4959,8 @@ private lemma bmsdop_r2_family1_eichler_apply (f : ℕ)
                 1] j - (((bmsdop_r2_kappa f X) 0 0 * (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
                     1 0 - (bmsdop_r2_kappa f X) 1 0 * (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))
                         0 0)) * ![1, 0] j) := by
-  rw [bmsdop_r2_mul_E11_eq_vecMulVec f (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)),
-    bmsdop_r2_mul_E12_eq_vecMulVec f (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))]
+  rw [bmsdm_r2_mul_E11_eq_vecMulVec f (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)),
+    bmsdm_r2_mul_E12_eq_vecMulVec f (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f))]
   simpa only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
     Matrix.head_fin_const, mul_one, mul_zero, add_zero, zero_mul, sub_zero, one_mul, one_smul,
     zero_add] using
@@ -5879,7 +5057,7 @@ private lemma bmsdop_r2_lagrangian_family1_excl (f : ℕ)
   have hleL : siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) a₁ a₂ ≤ (bmsdop_r2_rhoL f).range.map
       (Subgroup.subtype (CFSG.RankThree.OrthogonalInvolutions.omegaGroup (Spin.quadPlus 2
           (GaloisField 2 f)) (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField 2 f)))) := by
-    rw [hg, bmsdop_r2_siegelGroup_family1_eq_conj f g, ← bmsdop_r2_rootGroup_conj_eq f hcard g]
+    rw [hg, bmsdop_r2_siegelGroup_family1_eq_conj f g, ← bmsdop_r2_rootGroup_conj_map f hcard g]
     exact le_trans
       (Subgroup.map_le_range ((Subgroup.subtype (CFSG.RankThree.OrthogonalInvolutions.omegaGroup
           (Spin.quadPlus 2 (GaloisField 2 f)) (Spin.nondegenerate_polarBilin_quadPlus 2 (GaloisField
@@ -5921,13 +5099,13 @@ private lemma bmsdop_r2_siegelGroup_basis_invariant_kernel (f : ℕ)
     siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) a₁ a₂ =
       siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) b₁ b₂ := by
   have ht₁ : (bmsdop_r2_kappa f) (bmsdop_r2_transpose f a₁) = Matrix.vecMulVec v w₁ := by
-    rw [bmsdop_r2_transpose_apply, ha₁, bmsdop_r2_transpose_vecMulVec]
+    rw [bmsdop_r2_transpose_apply, ha₁, bmsdm_r2_transpose_vecMulVec]
   have ht₂ : (bmsdop_r2_kappa f) (bmsdop_r2_transpose f a₂) = Matrix.vecMulVec v w₂ := by
-    rw [bmsdop_r2_transpose_apply, ha₂, bmsdop_r2_transpose_vecMulVec]
+    rw [bmsdop_r2_transpose_apply, ha₂, bmsdm_r2_transpose_vecMulVec]
   have ht₁' : (bmsdop_r2_kappa f) (bmsdop_r2_transpose f b₁) = Matrix.vecMulVec v w₁' := by
-    rw [bmsdop_r2_transpose_apply, hb₁, bmsdop_r2_transpose_vecMulVec]
+    rw [bmsdop_r2_transpose_apply, hb₁, bmsdm_r2_transpose_vecMulVec]
   have ht₂' : (bmsdop_r2_kappa f) (bmsdop_r2_transpose f b₂) = Matrix.vecMulVec v w₂' := by
-    rw [bmsdop_r2_transpose_apply, hb₂, bmsdop_r2_transpose_vecMulVec]
+    rw [bmsdop_r2_transpose_apply, hb₂, bmsdm_r2_transpose_vecMulVec]
   calc siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) a₁ a₂
       = (siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) (bmsdop_r2_transpose f a₁)
           (bmsdop_r2_transpose f a₂)).map
@@ -6058,15 +5236,6 @@ private lemma bmsdop_r2_siegelGroup_family2_rhoR_normal (f : ℕ)
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, mul_one, zero_sub, CharTwo.neg_eq]
         exact (one_ne_zero : (1 : GaloisField 2 f) ≠ 0))
 
-private lemma bmsdop_r2_matrix_inv_coe (f : ℕ)
-    (h : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
-    ((h : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)))⁻¹ =
-      (((h⁻¹ : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :
-        Matrix (Fin 2) (Fin 2) (GaloisField 2 f))) := by
-  rw [Matrix.inv_def, Matrix.SpecialLinearGroup.det_coe,
-    Matrix.SpecialLinearGroup.coe_inv]
-  simp
-
 private lemma bmsdop_r2_closure_Qstd_right (f : ℕ)
     (hcard : Nat.card (GaloisField 2 f) ≠ 2)
     (a₁ a₂ : Fin 2 ⊕ Fin 2 → GaloisField 2 f)
@@ -6092,11 +5261,11 @@ private lemma bmsdop_r2_closure_Qstd_right (f : ℕ)
         siegelGroup (Spin.quadPlus 2 (GaloisField 2 f)) a₁ a₂ := by
   obtain ⟨h, hh⟩ := bmsdop_r2_siegelGroup_family2_rhoR_normal f hcard a₁ a₂ ha₁ ha₂ hlin
     hQ₁ hQ₂ hpol hle
-  refine ⟨Pi.single (bmsdop_r2_i0 f) 1, h, bmsdop_r2_i0_mem_roots f,
-    bmsdop_r2_i0_GGLongRoot f hcard, ?_⟩
+  refine ⟨Pi.single (bmsdop_r2_i0 f) 1, h, bmsdop_r2_root_mem f,
+    bmsdop_r2_root_long f hcard, ?_⟩
   rw [bmsdop_r2_rootGroup_R_conj_eq f hcard h,
     ← bmsdop_r2_siegelGroup_family2_eq_conj f h]
-  rw [← bmsdop_r2_matrix_inv_coe f h]
+  rw [← bmsdm_r2_matrix_inv_coe f h]
   exact hh.symm
 
 private lemma bmsdop_r2_closure_V_aux (k f : ℕ)
@@ -6500,43 +5669,6 @@ private lemma bmsdop_commutator_bot_of_two_dim
   rw [← hmap2, (commutator_eq_bot_iff ↥(bmsdop_Ge k f S e)).mpr hcommG,
     Subgroup.map_bot]
 
-private lemma bmsdop_minus_two_no_singular_pair
-    (f : ℕ) (β γ : GaloisField 2 f)
-    (hirr : ∀ s : GaloisField 2 f, s ^ 2 + β * s + γ ≠ 0)
-    (x y : Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → GaloisField 2 f)
-    (hx : (Spin.quadMinus 2 (GaloisField 2 f) β γ) x = 0)
-    (hy : (Spin.quadMinus 2 (GaloisField 2 f) β γ) y = 0)
-    (hpol : QuadraticMap.polar (Spin.quadMinus 2 (GaloisField 2 f) β γ) x y = 0) :
-    ¬ LinearIndependent (GaloisField 2 f) ![x, y] := by
-  intro hLI
-  set T : Submodule (GaloisField 2 f)
-      (Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2 → GaloisField 2 f) :=
-    Submodule.span (GaloisField 2 f) ({x, y} : Set _) with hTdef
-  have hrange : Set.range ![x, y] = ({x, y} : Set _) := by
-    ext z
-    constructor
-    · rintro ⟨i, rfl⟩
-      fin_cases i <;> simp
-    · intro hz
-      rcases hz with rfl | rfl
-      · exact ⟨0, by simp⟩
-      · exact ⟨1, by simp⟩
-  have hfinT : Module.finrank (GaloisField 2 f) T = 2 := by
-    rw [hTdef, ← hrange, finrank_span_eq_card hLI]
-    simp
-  have hsing : ∀ w ∈ T, (Spin.quadMinus 2 (GaloisField 2 f) β γ) w = 0 := by
-    intro w hw
-    rw [hTdef, Submodule.mem_span_pair] at hw
-    obtain ⟨a, b, rfl⟩ := hw
-    rw [QuadraticMap.map_add (Spin.quadMinus 2 (GaloisField 2 f) β γ),
-      QuadraticMap.map_smul, QuadraticMap.map_smul, hx, hy,
-      QuadraticMap.polar_smul_left, QuadraticMap.polar_smul_right, hpol]
-    simp
-  have hminus := CFSG.ClassicalGroups.Orthogonal.isMinus_quadMinus (K := GaloisField 2 f)
-    (m := 2) (b := β) (c := γ) (by norm_num) hirr
-  obtain ⟨u, hu, hune⟩ := hminus.noTS T hfinT
-  exact hune (hsing u hu)
-
 private lemma bmsdop_minus_two_block_no_singular_pair
     (k f : ℕ) (S : Set (GL (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)))
     {e : Matrix (Fin (k + 3) ⊕ Fin (k + 3)) (Fin (k + 3) ⊕ Fin (k + 3)) (GaloisField 2 f)}
@@ -6552,8 +5684,8 @@ private lemma bmsdop_minus_two_block_no_singular_pair
       QuadraticMap.polar (bmsdop_Q k f) x y = 0 →
       ¬ LinearIndependent (GaloisField 2 f) ![x, y] := by
   intro x y hx hy hQx hQy hpol hLI
-  let x' : ↥(bmsdop_W k f e) := ⟨x, ⟨x, by rw [Matrix.toLin'_apply]; exact hx⟩⟩
-  let y' : ↥(bmsdop_W k f e) := ⟨y, ⟨y, by rw [Matrix.toLin'_apply]; exact hy⟩⟩
+  let x' : ↥(bmsdop_W k f e) := ⟨x, ⟨x, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hx⟩⟩
+  let y' : ↥(bmsdop_W k f e) := ⟨y, ⟨y, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hy⟩⟩
   have hLI' : LinearIndependent (GaloisField 2 f) ![x', y'] := by
     have hfun : (⇑(bmsdop_W k f e).subtype ∘ ![x', y']) = ![x, y] := by
       funext i
@@ -6589,14 +5721,7 @@ private lemma bmsdop_minus_two_block_no_singular_pair
     have hmap := LinearIndependent.map' hLI' θ.symm.toLinearMap
       (LinearMap.ker_eq_bot.mpr θ.symm.injective)
     simpa only [hfun] using hmap
-  exact bmsdop_minus_two_no_singular_pair f β γ hirr u w hqu hqw hpolar hLIu
-
-private lemma bmsdopx_rank_eq_finrank_range {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (e : Matrix ι ι F) :
-    e.rank = Module.finrank F (LinearMap.range (Matrix.toLin' e)) := by
-  rw [Matrix.range_toLin' e]
-  rw [← Matrix.rank_transpose e, Matrix.rank_eq_finrank_span_row (Matrix.transpose e)]
-  rw [show (Matrix.transpose e).row = Matrix.col e from by ext i j; rfl]
+  exact bmsdm_minus_two_no_singular_pair f β γ hirr u w hqu hqw hpolar hLIu
 
 private def bmsdopx_FrozenConcl
     (k f : ℕ)
@@ -6743,7 +5868,7 @@ private theorem bmsdopx_r2_model
       by_contra h
       have hf0 : f = 0 := by omega
       rw [hf0] at hcard
-      exact hcard CFSG.RankThree.PartTwo.Sec21.natCard_galoisField_two_zero
+      exact hcard card_galoisField_two_zero
     have hrank4 : Module.finrank (GaloisField 2 f)
         (LinearMap.range (Matrix.toLin' e)) = 4 := by
       rw [← bmsdopx_rank_eq_finrank_range e]; exact hrank
@@ -6904,7 +6029,7 @@ private lemma bmsdopx_frozenConcl_of_minus_ge_three
       ↥(bmsdop_W k f e))
     (hθ : ∀ x, (bmsdop_blockForm k f e) (θ x) = (Spin.quadMinus ρ (GaloisField 2 f) β γ) x) :
     bmsdopx_FrozenConcl k f S e J' := by
-  obtain ⟨eiso⟩ := bmsdop_minus_arf_isometry f ρ β γ hirr
+  obtain ⟨eiso⟩ := bmsdm_minus_arf_isometry f ρ β γ hirr
   have hθ' : ∀ x, (bmsdop_blockForm k f e) ((((eiso.toLinearEquiv).symm).trans θ) x) =
       (Spin.quadMinus ρ (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2) x := by
     intro x
@@ -6916,9 +6041,9 @@ private lemma bmsdopx_frozenConcl_of_minus_ge_three
   · exact bmsdopx_frozenConcl_minus_of_data k f S ρ hρ3 hρ
       (bmsdop_minus_model_data k f S h1 h2 hS heA hJe ρ hρ3 hρ hf
         (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f)
-        (bmsdop_std_quasisimple_minus f ρ hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
+        (bmsdm_std_quasisimple_minus f ρ hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
           (minusCoeffs_irr 2 f))
-        (bmsdop_minus_range_of_four ρ f hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
+        (bmsdm_minus_range_of_four ρ f hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
           (minusCoeffs_irr 2 f))
         (bmsdop_ambient_minus_of_four ρ f hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
           (minusCoeffs_irr 2 f))
@@ -6928,7 +6053,7 @@ private lemma bmsdopx_frozenConcl_of_minus_ge_three
     exact bmsdopx_frozenConcl_minus_of_data k f S 3 (by norm_num) hρ
       (bmsdop_minus_model_data k f S h1 h2 hS heA hJe 3 (by norm_num) hρ hf
         (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f)
-        (bmsdop_r3m_quasisimple f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
+        (bmsdm_r3m_quasisimple f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
         (bmsdop_r3m_range f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
         (bmsdop_r3m_ambient f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
         (((eiso.toLinearEquiv).symm).trans θ) hθ')
@@ -6992,7 +6117,7 @@ private theorem bmsdopx_r2_closure
       by_contra h
       have hf0 : f = 0 := by omega
       rw [hf0] at hcard
-      exact hcard CFSG.RankThree.PartTwo.Sec21.natCard_galoisField_two_zero
+      exact hcard card_galoisField_two_zero
     have hrank4 : Module.finrank (GaloisField 2 f)
         (LinearMap.range (Matrix.toLin' e)) = 4 := by
       rw [← bmsdopx_rank_eq_finrank_range e]; exact hrank
@@ -7019,7 +6144,7 @@ private theorem bmsdopx_generic_closure_plus
       (bmsdop_glue k f S h1 θ) := bmsdop_plus_extProps k f S h1 h2 ρ hρ3 θ hθ
   have hclos := bmsdop_closure k f S h1 h2 hJe (Spin.quadPlus ρ (GaloisField 2 f)) hnd_std θ hθ
     (Spin.plusDatum ρ (GaloisField 2 f) hρ3) ι₁ ⟨hι₁inj, hι₁range⟩ (bmsdop_glue k f S h1 θ) hE
-    hι₁E (bmsdop_plus_ambient f ρ hρ3) (bmsdop_plus_hext f ρ hρ3)
+    hι₁E (bmsdm_plus_ambient f ρ hρ3) (bmsdm_plus_hext f ρ hρ3)
   have hgg : ggU .POmegaPlus ρ f =
       ⟨spinGroup (Spin.quadPlus ρ (GaloisField 2 f)),
         Spin.plusDatum ρ (GaloisField 2 f) hρ3⟩ := by
@@ -7134,7 +6259,7 @@ private theorem bmsdopx_generic_closure_minus
       (minusCoeffs 2 f).1 (minusCoeffs 2 f).2) hnd_std θ hθ
     (Spin.Twisted.minusDatum ρ (minusCoeffs_irr 2 f)) ι₁ ⟨hι₁inj, hι₁range⟩
     (bmsdop_glue k f S h1 θ) hE hι₁E hD'
-    (bmsdop_minus_hext f ρ hρ3 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
+    (bmsdm_minus_hext f ρ hρ3 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
   have hgg : ggU .POmegaMinus ρ f =
       ⟨spinGroup (Spin.quadMinus ρ (GaloisField 2 f) (minusCoeffs 2 f).1
         (minusCoeffs 2 f).2), Spin.Twisted.minusDatum ρ (minusCoeffs_irr 2 f)⟩ := by
@@ -7251,7 +6376,7 @@ private lemma bmsdopx_frozenClosure_of_minus_ge_three
       ↥(bmsdop_W k f e))
     (hθ : ∀ x, (bmsdop_blockForm k f e) (θ x) = (Spin.quadMinus ρ (GaloisField 2 f) β γ) x) :
     bmsdopx_FrozenClosure k f S e J' := by
-  obtain ⟨eiso⟩ := bmsdop_minus_arf_isometry f ρ β γ hirr
+  obtain ⟨eiso⟩ := bmsdm_minus_arf_isometry f ρ β γ hirr
   have hθ' : ∀ x, (bmsdop_blockForm k f e) ((((eiso.toLinearEquiv).symm).trans θ) x) =
       (Spin.quadMinus ρ (GaloisField 2 f) (minusCoeffs 2 f).1 (minusCoeffs 2 f).2) x := by
     intro x
@@ -7261,9 +6386,9 @@ private lemma bmsdopx_frozenClosure_of_minus_ge_three
       (minusCoeffs 2 f).2) (LinearEquiv.apply_symm_apply eiso.toLinearEquiv x)
   by_cases hρ4 : 4 ≤ ρ
   · exact bmsdopx_generic_closure_minus k f S h1 h2 hS heA hJe ρ hρ3 hρ hf
-      (bmsdop_std_quasisimple_minus f ρ hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
+      (bmsdm_std_quasisimple_minus f ρ hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
         (minusCoeffs_irr 2 f))
-      (bmsdop_minus_range_of_four ρ f hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
+      (bmsdm_minus_range_of_four ρ f hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
         (minusCoeffs_irr 2 f))
       (bmsdop_ambient_minus_of_four ρ f hρ4 (minusCoeffs 2 f).1 (minusCoeffs 2 f).2
         (minusCoeffs_irr 2 f))
@@ -7271,7 +6396,7 @@ private lemma bmsdopx_frozenClosure_of_minus_ge_three
   · have hρ3eq : ρ = 3 := by omega
     subst hρ3eq
     exact bmsdopx_generic_closure_minus k f S h1 h2 hS heA hJe 3 (by norm_num) hρ hf
-      (bmsdop_r3m_quasisimple f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
+      (bmsdm_r3m_quasisimple f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
       (bmsdop_r3m_range f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
       (bmsdop_r3m_ambient f (minusCoeffs 2 f).1 (minusCoeffs 2 f).2 (minusCoeffs_irr 2 f))
       (((eiso.toLinearEquiv).symm).trans θ) hθ'

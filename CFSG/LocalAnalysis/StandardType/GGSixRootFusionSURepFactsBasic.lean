@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -72,7 +71,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -199,10 +197,10 @@ theorem ordProj_two_card_SU_six {F : Type} [Field F] [Finite F] [CharP F 2] {a :
   have hodd : Odd (∏ j ∈ Finset.Icc 2 6, CFSG.SeitzReduction.LinearPilot.unitaryFactor (2 ^ a) j) :=
     Finset.prod_induction _ Odd (fun _ _ h1 h2 => h1.mul h2) odd_one
       fun j hj => odd_unitaryFactor ha (by simp at hj; omega)
-  rw [Nat.factorization_mul (by positivity) hodd.pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hodd.pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hodd)
       (even_iff_two_dvd.mpr h2)), add_zero, ← pow_mul, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
   congr 1
   norm_num
   ring

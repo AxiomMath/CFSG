@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C623Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -78,11 +83,6 @@ theorem eq_bot_or_eq_of_inverting {G : Type*} [Group G] [Finite G] {E W : Subgro
   · right
     exact Subgroup.eq_of_le_of_card_ge hWE (by rw [hcard, hkW]; norm_num)
 
-theorem conj_mul_eq_of_eq {G : Type*} [Group G] {y z e z' e' : G} (hz : y * z * y⁻¹ = z')
-    (he : y * e * y⁻¹ = e') : y * (z * e) * y⁻¹ = z' * e' := by
-  rw [← hz, ← he]
-  group
-
 namespace Mz614
 
 variable {G : Type} [Group G] [Finite G] (m : Mz614 G)
@@ -91,30 +91,30 @@ theorem A_eq_Z_sup_inf_L (h620 : m.C620) : m.A = m.Z ⊔ (m.A ⊓ m.L) := by
   refine le_antisymm ?_ (sup_le m.Z_le_A inf_le_left)
   intro a ha
   obtain ⟨z, hz, l, hl, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (fun z hz l hl => m.Z_comm_L hz hl) (h620.1 ha)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun z hz l hl => m.Z_comm_L hz hl) (h620.1 ha)
   have hlA : l ∈ m.A := by
     have := m.A.mul_mem (m.A.inv_mem (m.Z_le_A hz)) ha
     simpa using this
-  exact (m.Z ⊔ (m.A ⊓ m.L)).mul_mem (mem_sup_left hz) (mem_sup_right ⟨hlA, hl⟩)
+  exact (m.Z ⊔ (m.A ⊓ m.L)).mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right ⟨hlA, hl⟩)
 
 theorem exists_mul_of_mem_A (h620 : m.C620) {a : G} (ha : a ∈ m.A) :
     ∃ z ∈ m.Z, ∃ e ∈ m.A ⊓ m.L, a = z * e := by
   have ha' : a ∈ m.Z ⊔ (m.A ⊓ m.L) := by rwa [← m.A_eq_Z_sup_inf_L h620]
-  exact exists_mul_of_mem_sup_of_commute (H := m.Z) (K := m.A ⊓ m.L)
+  exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := m.Z) (R := m.A ⊓ m.L)
     (fun z hz e he => m.Z_comm_L hz (Subgroup.mem_inf.1 he).2) ha'
 
 variable {m}
 
 theorem mem_normalizer_A_of_mem_normalizer_E (h620 : m.C620) {x : G} (hxL : x ∈ m.L)
     (hxN : x ∈ normalizer ((m.A ⊓ m.L : Subgroup G) : Set G)) : x ∈ normalizer (m.A : Set G) := by
-  refine mem_normalizer_of_forward_uc6 fun a ha => ?_
+  refine mem_normalizer_of_forall fun a ha => ?_
   obtain ⟨z, hz, e, he, rfl⟩ := m.exists_mul_of_mem_A h620 ha
   have hxz : x * z * x⁻¹ = z := by
     rw [mul_inv_eq_iff_eq_mul]
     exact (m.Z_comm_L hz hxL).symm
   have hxe : x * e * x⁻¹ ∈ m.A ⊓ m.L := (mem_normalizer_iff.1 hxN e).1 he
-  rw [conj_mul_eq_of_eq hxz rfl]
-  exact (m.A_eq_Z_sup_inf_L h620).symm ▸ (m.Z ⊔ (m.A ⊓ m.L)).mul_mem (mem_sup_left hz) (mem_sup_right hxe)
+  rw [conj_mul_of hxz rfl]
+  exact (m.A_eq_Z_sup_inf_L h620).symm ▸ (m.Z ⊔ (m.A ⊓ m.L)).mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right hxe)
 
 theorem c621x_of_inverting (h620 : m.C620) {x : G} (hxL : x ∈ m.L)
     (hxN : x ∈ normalizer ((m.A ⊓ m.L : Subgroup G) : Set G))
@@ -127,10 +127,10 @@ theorem c621x_of_inverting (h620 : m.C620) {x : G} (hxL : x ∈ m.L)
     calc x * x * z * (x * x)⁻¹ = x * (x * z * x⁻¹) * x⁻¹ := by group
       _ = z := by rw [hxz z hz, hxz z hz]
   have hya : ∀ z ∈ m.Z, ∀ e ∈ m.A ⊓ m.L, x * x * (z * e) * (x * x)⁻¹ = z * e⁻¹ :=
-    fun z hz e he => conj_mul_eq_of_eq (hx2z z hz) (hinv e he)
+    fun z hz e he => conj_mul_of (hx2z z hz) (hinv e he)
   have hZE : ∀ e ∈ m.A ⊓ m.L, e ∈ m.Z → e = 1 := fun e he hz => by
     have h : e ∈ m.Z ⊓ m.L := ⟨hz, he.2⟩
-    rwa [inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2, Subgroup.mem_bot] at h
+    rwa [inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2, Subgroup.mem_bot] at h
   refine ⟨x, hxA, ?_, ?_⟩
   · rw [Subgroup.mem_centralizer_iff]
     intro a ha

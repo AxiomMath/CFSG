@@ -16,15 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_of_conjugate_eq' {H : Subgroup G} {g : G} (h : conjugate H g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have := ThreeFromEight.mem_conjugate_iff (H := H) (g := g) (x := x)
-  rw [h] at this
-  exact this
-
 theorem le_normalizer_of_contains {K X Y I : Subgroup G} (hK : IsCharacteristicP 2 ↥K)
     (hX : IsBlockOfInX K X) (hY : InClassX ↥Y) (hYX : Y ≤ X) (hIK : I ≤ K)
     (hIY : I ≤ Subgroup.normalizer (Y : Set G)) : I ≤ Subgroup.normalizer (X : Set G) := by
@@ -33,7 +24,7 @@ theorem le_normalizer_of_contains {K X Y I : Subgroup G} (hK : IsCharacteristicP
   have hX' : IsBlockOfInX K (conjugate X i) := by
     refine ⟨?_, isSubnormal_conjugate hX.2.1 hiK, inClassX_conjugate hX.2.2 i⟩
     intro x hx
-    have h1 : i * x * i⁻¹ ∈ X := ThreeFromEight.mem_conjugate_iff.1 hx
+    have h1 : i * x * i⁻¹ ∈ X := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
     have h2 : i * x * i⁻¹ ∈ K := hX.1 h1
     have : x = i⁻¹ * (i * x * i⁻¹) * i := by group
     rw [this]
@@ -44,7 +35,7 @@ theorem le_normalizer_of_contains {K X Y I : Subgroup G} (hK : IsCharacteristicP
     have hcomm : ⁅X, conjugate X i⁆ = ⊥ :=
       distinct_blocks_commute_of_isBlockOfInX hK hX hX' fun h => heq h.symm
     have hYc : Y ≤ conjugate X i := by
-      have h1 : conjugate Y i = Y := ThreeFromEight.conjugate_eq_self_of_mem_normalizer (hIY hi)
+      have h1 : conjugate Y i = Y := CGT6.Nine7.conjugate_eq_of_mem_normalizer (hIY hi)
       rw [← h1]
       exact Subgroup.map_mono hYX
     refine isShortGroup_not_commutative hY.1 fun a ha b hb => ?_
@@ -63,7 +54,7 @@ theorem commutator_eq_of_contains {X Y I : Subgroup G} (hX : InClassX ↥X) (hY 
     have hYN : Y ≤ ⁅X, I⁆ :=
       calc Y = ⁅Y, I⁆ := hcomm.symm
         _ ≤ ⁅X, I⁆ := Subgroup.commutator_mono hYX le_rfl
-    exact isShortGroup_not_isPGroup hY.1 ((isPGroup_oTwoIn X).to_le (hYN.trans h1))
+    exact not_isPGroup_of_isShortGroup hY.1 ((SixThree.isPGroup_oTwoIn X).to_le (hYN.trans h1))
   · exact isShortGroup_eq_of_sup_oTwoIn hX.1 hNX hXN h1
 
 theorem pRank_eq_of_isSylowOf {Q N : Subgroup G} (hQ : IsSylowOf 2 Q N) :

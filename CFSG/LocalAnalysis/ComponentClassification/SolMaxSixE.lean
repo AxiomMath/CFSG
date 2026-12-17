@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCkInv
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCJ
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -40,7 +41,7 @@ theorem kernelBalanceAt_of_uniqueInvolution {X : Type} [Group X] [Finite X] {t :
   have huniq : ∀ P : Subgroup X, P ≤ K → IsPGroup 2 P → t ∈ P →
       ∀ y ∈ P, y ≠ 1 → y * y = 1 → y = t := by
     intro P hPK hP2 htP y hyP hy1 hy2
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_card_eq_of_le hQK hQcard hPK hP2
+    obtain ⟨k, -, hk⟩ := NineE32.exists_conj_le_of_card hQK hQcard hPK hP2
     have hyo : orderOf y = 2 := orderOf_eq_prime (by rw [sq]; exact hy2) hy1
     have h1 : k * t * k⁻¹ = t := hQu _ (hk t htP) (by rw [hconjo, hto])
     have h2 : k * y * k⁻¹ = t := hQu _ (hk y hyP) (by rw [hconjo, hyo])

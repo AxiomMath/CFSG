@@ -94,10 +94,10 @@ theorem ZDSetup.cor713_alphaOrbit_eq (S : ZDSetup X Z M) {F : Subgroup X} (hFM :
     obtain ⟨m, hm, l, hl, rfl⟩ := S.cor713_exists_mul_eq hFM hne hf
     refine ⟨l, hl, ?_⟩
     have hmM : conjugate M m = M :=
-      conjugate_eq_iff_mem_normalizer.mpr (by
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (by
         rw [S.prodDisc.normalizer_eq_self]
         exact (Subgroup.mem_inf.mp hm).2)
-    rw [← conjugate_conjugate, hmM]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hmM]
   · rintro ⟨l, hl, rfl⟩
     exact ⟨l, Cor713.zHull_le F hl, rfl⟩
 

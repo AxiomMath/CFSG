@@ -168,3 +168,38 @@ theorem mog_catalog_M24_bridge :
     span_mkQ_bridgeDiff⟩
 
 end CFSG.Monster.Code
+
+end
+
+namespace CFSG.Monster.B.TwoA.Census
+open CFSG.Monster.Code
+
+public theorem factorization_card_AutPerm :
+    (Nat.card AutPerm).factorization 2 = 10 := by
+  rw [card_AutPerm, show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
+
+end CFSG.Monster.B.TwoA.Census
+
+namespace CFSG.Monster.Schur
+open CFSG.Monster
+open CFSG.Monster.Code
+
+public theorem autPerm_maps_two' (u v : Fin 24) (huv : u ≠ v) :
+    ∃ p ∈ AutPerm, p 0 = u ∧ p 1 = v := by
+  obtain ⟨g, g0, g1⟩ := CFSG.Sporadic.Mathieu.exists_smul_eq_two
+    CFSG.Sporadic.Mathieu.m24_hyp (by decide) (by norm_num) (bridgeQ u) (bridgeQ v)
+    (bridgeQ.injective.ne huv)
+  refine ⟨bridgeQ⁻¹ * (g : Equiv.Perm (Fin 24)) * bridgeQ,
+    (mem_AutPerm_iff_conj _).2 ⟨g, g.2, fun i => by
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]⟩, ?_, ?_⟩
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, B.TwoA.bridgeQ_zero]
+    have h : (g : Equiv.Perm (Fin 24)) 0 = bridgeQ u := g0
+    rw [h, B.TwoA.bridgeQ_inv_apply]
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, B.TwoA.bridgeQ_one]
+    have h : (g : Equiv.Perm (Fin 24)) 1 = bridgeQ v := g1
+    rw [h, B.TwoA.bridgeQ_inv_apply]
+
+end CFSG.Monster.Schur

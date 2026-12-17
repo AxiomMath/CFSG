@@ -28,7 +28,7 @@ theorem lemma253BenderOrbit_list
     Lemma253BenderOrbit := by
   intro G _ _ T M H S z hs ht K hK hKB L hL
   refine isComponentIn_of_orbit (D := conjJoin H K) (𝒦 := conjFamily H K)
-    (le_normalizer_conjJoin H K) (benderRadical_le_conjJoin S H K)
+    (SteinbergBN.le_normalizer_conjJoin' H K) (benderRadical_le_conjJoin S H K)
     (isPGroup_benderRadical ht.sylow.isPGroup H K) (benderRadical_le hK.1) conjFamily_gen ?_ hL
   intro K' hK'
   have hKc : IsComponentIn K' H := mem_conjFamily_isComponentIn hK hK'
@@ -51,7 +51,7 @@ theorem lemma253ListOrbit_list
     Lemma253ListOrbit := by
   intro G _ _ T M H S z hs ht K hK hKB L hL
   refine isComponentIn_of_orbit (D := conjJoin H K) (𝒦 := conjFamily H K)
-    (le_normalizer_conjJoin H K) (radicalOf_le_conjJoin M H K) (isPGroup_radicalOf M H K)
+    (SteinbergBN.le_normalizer_conjJoin' H K) (radicalOf_le_conjJoin M H K) (isPGroup_radicalOf M H K)
     (radicalOf_le hK.1) conjFamily_gen ?_ hL
   intro K' hK'
   have hKc : IsComponentIn K' H := mem_conjFamily_isComponentIn hK hK'

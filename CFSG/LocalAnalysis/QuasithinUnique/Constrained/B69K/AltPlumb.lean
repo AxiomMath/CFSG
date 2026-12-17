@@ -121,7 +121,7 @@ theorem exists_rep {m : ℕ} (hX : E2P.ASHyp K T M) (hm : m = 5 ∨ 7 ≤ m)
     ∃ σ ∈ permGroup hX e, ∀ g : alternatingGroup (Fin m),
       ((hX.autC e t g : alternatingGroup (Fin m)) : Equiv.Perm (Fin m)) =
         σ * (g : Equiv.Perm (Fin m)) * σ⁻¹ := by
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm (hX.autC e t)
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm (hX.autC e t)
   exact ⟨σ, ⟨t, ht, hσ⟩, hσ⟩
 
 theorem invariant {m : ℕ} (hX : E2P.ASHyp K T M) (hm : m = 5 ∨ 7 ≤ m)

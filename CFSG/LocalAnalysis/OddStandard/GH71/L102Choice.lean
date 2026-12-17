@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.L103
 public import CFSG.LocalAnalysis.OddStandard.GH71.HBarCent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,16 +70,16 @@ theorem choice_102 (h : Ctx71 G z S U u) (hB1 : SpecB1) (h812 : IVK_8_12_ly)
     have := hRsyl.2.2 _ (sup_le inf_le_right hQO) h3 le_sup_left
     exact le_sup_right.trans this.le
   have hSR : S ≤ normalizer ((P ⊓ pPrimeCoreOf 2 H : Subgroup G) : Set G) := fun s hs =>
-    inf_normalizer_le_normalizer_inf ⟨hSP hs, le_normalizer_pPrimeCoreOf' H (hSH hs)⟩
+    inf_normalizer_le_normalizer_inf ⟨hSP hs, Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H (hSH hs)⟩
   have hPR : P ≤ normalizer ((P ⊓ pPrimeCoreOf 2 H : Subgroup G) : Set G) := fun x hx =>
-    inf_normalizer_le_normalizer_inf ⟨le_normalizer hx, le_normalizer_pPrimeCoreOf' H (hPN hx)⟩
+    inf_normalizer_le_normalizer_inf ⟨le_normalizer hx, Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H (hPN hx)⟩
   have hcovR : Covers (normalizer ((P ⊓ pPrimeCoreOf 2 H : Subgroup G) : Set G)) H
       (pPrimeCoreOf 2 H) :=
-    covers_frattini Nat.prime_three (pPrimeCoreOf_le' H) (le_normalizer_pPrimeCoreOf' H)
-      (odd_card_pPrimeCoreOf' H) hRsyl
+    covers_frattini Nat.prime_three (L128.pPrimeCoreOf_le H) (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' H)
+      (L52Two.odd_card_O H) hRsyl
   have hz2 : IsPGroup 2 ↥(zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h.orderOf_z, pow_one])
-  have hNz := normalizer_zpowers_eq_centralizer h.orderOf_z
+  have hNz := normalizer_zpowers_eq h.orderOf_z
   have hcovRM : Covers (normalizer ((P ⊓ pPrimeCoreOf 2 H : Subgroup G) : Set G)) (Cen z)
       (pPrimeCoreOf 2 (Cen z)) := by
     have := covers_transfer hz2 (zpowers_le.mpr (hSH h.ctx.z_mem))

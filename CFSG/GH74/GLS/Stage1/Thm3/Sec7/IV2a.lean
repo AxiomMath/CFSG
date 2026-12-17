@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -17,10 +19,6 @@ theorem q16_central_sq :
 
 theorem q16_central_ex :
     ∃ g : QuaternionGroup 4, g ≠ 1 ∧ ∀ h : QuaternionGroup 4, g * h = h * g := by decide
-
-theorem q8_invol : ∀ g : QuaternionGroup 2, g * g = 1 → g = 1 ∨ g = a 2 := by decide
-
-theorem q8_sq : ∀ g : QuaternionGroup 2, g ≠ 1 → g ≠ a 2 → g * g = a 2 := by decide
 
 theorem q8_a2 : (a 2 : QuaternionGroup 2) ≠ 1 ∧ (a 2 : QuaternionGroup 2) * a 2 = 1 ∧
     ∀ h : QuaternionGroup 2, (a 2 : QuaternionGroup 2) * h = h * a 2 := by decide
@@ -101,7 +99,7 @@ theorem quat8_facts {P : Subgroup G} (f : ↥P ≃* QuaternionGroup 2) :
       rw [← map_mul]
       have : (⟨g, hg⟩ : ↥P) * ⟨g, hg⟩ = 1 := Subtype.ext hg2
       rw [this, map_one]
-    rcases q8_invol _ h1' with h | h
+    rcases quat_mul_self _ h1' with h | h
     · left
       exact congrArg Subtype.val (f.injective (h.trans (map_one f).symm))
     · right
@@ -109,7 +107,7 @@ theorem quat8_facts {P : Subgroup G} (f : ↥P ≃* QuaternionGroup 2) :
   · intro g hg hg1 hgz
     have hne1 : f ⟨g, hg⟩ ≠ 1 := fun h => hg1 (congrArg Subtype.val (f.injective (h.trans (map_one f).symm)))
     have hne2 : f ⟨g, hg⟩ ≠ a 2 := fun h => hgz (congrArg Subtype.val ((hf ⟨g, hg⟩).1 h))
-    have := q8_sq _ hne1 hne2
+    have := E2.q8_sq _ hne1 hne2
     have h3' : f (⟨g, hg⟩ * ⟨g, hg⟩) = a 2 := by rw [map_mul]; exact this
     have h4 := (hf _).1 h3'
     exact congrArg Subtype.val h4

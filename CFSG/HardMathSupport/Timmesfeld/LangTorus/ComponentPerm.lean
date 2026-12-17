@@ -10,32 +10,7 @@ namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem u3perm_componentRoots_smul_of_isCharConj
-    {τ : Tag} {M : Type*} [CommGroup M]
-    {χ χ' : Multiplicative (Fin τ.rank → ℤ) →* M} {t : WeylGroup τ}
-    (h : IsCharConj χ χ' t) (i : KernelComponent χ) :
-    ∃ i' : KernelComponent χ',
-      componentRoots χ i = (fun α => t⁻¹ • α) '' componentRoots χ' i' := by
-  obtain ⟨⟨β, hβ⟩, rfl⟩ := Quotient.exists_rep i
-  have htβ : t • β ∈ kernelRoots χ' :=
-    (kernelRoots_iff_of_isCharConj h).2 (by rwa [inv_smul_smul])
-  refine ⟨⟦⟨t • β, htβ⟩⟧, ?_⟩
-  ext α
-  constructor
-  · rintro ⟨hα, hαi⟩
-    have htα : t • α ∈ kernelRoots χ' :=
-      (kernelRoots_iff_of_isCharConj h).2 (by rwa [inv_smul_smul])
-    refine ⟨t • α, ⟨htα, ?_⟩, inv_smul_smul t α⟩
-    rw [mk_eq_mk_iff_of_isCharConj h htα htβ]
-    simp only [inv_smul_smul]
-    exact hαi
-  · rintro ⟨γ, ⟨hγ, hγi⟩, rfl⟩
-    have hk := (kernelRoots_iff_of_isCharConj h).1 hγ
-    refine ⟨hk, ?_⟩
-    have := (mk_eq_mk_iff_of_isCharConj h hγ htβ).1 hγi
-    simpa only [inv_smul_smul] using this
-
-private theorem u3perm_exists_not_commute_pinnedX_neg
+public theorem u3perm_exists_not_commute_pinnedX_neg
     {τ : Tag} {K : Type} [Field K]
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     ∃ c d : K, pinnedX τ K β c * pinnedX τ K (-β) d ≠
@@ -70,7 +45,7 @@ theorem exists_weyl_image_component
     have h1 : rootChar a (w • (w⁻¹ • v)) = rootChar a (w⁻¹ • v) := hw (w⁻¹ • v)
     rw [smul_inv_smul] at h1
     exact h1
-  obtain ⟨j', hj'⟩ := u3perm_componentRoots_smul_of_isCharConj h j
+  obtain ⟨j', hj'⟩ := CrossChar.KacData.componentRoots_smul_of_isCharConj h j
   refine ⟨j', ?_⟩
   rw [hj', Set.image_image]
   ext x

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sp4OutCQ
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticBLinearBranches
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,8 +30,8 @@ theorem psl2CQ_statedSp_one {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p.
   by_cases h3 : p ^ j = 3
   · have : Group.IsSolvable (StatedSp 1 k) :=
       LieType.HighestRoot.isSolvable_of_mulEquiv (hk.trans h3) e.symm
-    exact absurd hL (OddInner.not_isComponent_of_isSolvable L)
-  · have hq5 := OddInner.five_le_pow hp hp2 hj h3
+    exact absurd hL (Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+  · have hq5 := five_le_pow_of_ne_three hp hp2 hj h3
     have hadm : StatedLieAdmissible .PSL 2 p j :=
       OddInner.admissible_PSL hp hj le_rfl (Or.inr (by omega)) (Or.inr h3)
     have hSL := CatalogueBGeneralLinear.specialLinear_quasisimple 2 k le_rfl
@@ -48,7 +52,7 @@ theorem psl2CQ_GL_two {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p.Prime)
     Psl2CQ p L := by
   by_cases hsmall : 2 = 1 ∨ 2 = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable 2 k hsmall
-    exact absurd hL (OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, h22, h23⟩ := CatalogueBGeneralLinear.retained_parameters 2 k (by norm_num) hsmall
   have : Group.IsPerfect L := hL.1.1
   have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
@@ -67,13 +71,13 @@ theorem psl2CQ_unitary_two {E W : Type} [Field E] [Finite E] [AddCommGroup W] [M
     (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1)
     {L : Subgroup (CatalogueBUnitaryIsometry.isometryGroup h)} (hL : IsComponent L) :
     Psl2CQ ℓ L := by
-  have hq3 := OddInner.three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   have hfix := OddInner.card_fixedSubfield hsigma hne hE
   by_cases h3 : ℓ ^ e = 3
   · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hW
       (hfix.trans h3)
-    exact absurd hL (OddInner.not_isComponent_of_isSolvable L)
-  · have hq5 := OddInner.five_le_pow hℓ hℓ2 he h3
+    exact absurd hL (Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+  · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
     have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
       hne hW (by rw [hfix]; omega) (by rw [hfix]; exact h3)
     obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
@@ -109,10 +113,10 @@ theorem psl2CQ_similitudeCentralizer_sq_plus {ℓ f : ℕ} (hℓ : ℓ.Prime) (h
   obtain ⟨-, haltP, haltM, hndP, hndM, e, -⟩ := hpos h1
   have hP' := Submodule.one_le_finrank_iff.mpr hP
   have hM' := Submodule.one_le_finrank_iff.mpr hM
-  obtain ⟨a, ha⟩ := CatalogueBAlternatingIsometry.even_finrank _ haltP hndP
-  obtain ⟨b, hb⟩ := CatalogueBAlternatingIsometry.even_finrank _ haltM hndM
+  obtain ⟨a, ha⟩ := even_finrank_of_alt_nondegenerate _ haltP hndP
+  obtain ⟨b, hb⟩ := even_finrank_of_alt_nondegenerate _ haltM hndM
   have hc : IsCompl (eigenPlus l (A : Module.End K V)) (eigenMinus l (A : Module.End K V)) :=
-    isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA')
+    isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA')
   have hsum := Submodule.finrank_add_eq_of_isCompl hc
   have hdP : finrank K (eigenPlus l (A : Module.End K V)) = 2 := by omega
   have hdM : finrank K (eigenMinus l (A : Module.End K V)) = 2 := by omega
@@ -158,7 +162,7 @@ theorem psl2CQ_similitudeCentralizer_nonsq_plus {ℓ f : ℕ} (hℓ : ℓ.Prime)
   have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
     rw [hcard]
     exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-  have := CatalogueBSymplecticB.finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
   obtain ⟨BE, -, hBEalt, hBEnd, -, hiff⟩ := hpos h1
@@ -190,7 +194,7 @@ theorem psl2CQ_similitudeCentralizer_nonsq_minus {ℓ f : ℕ} (hℓ : ℓ.Prime
   have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
     rw [hcard]
     exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-  have := CatalogueBSymplecticB.finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
   obtain ⟨h, -, hsymm, hsep, hiff⟩ := hneg h1

@@ -23,7 +23,7 @@ theorem sec8DPrime_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
   have hZL : Z0 ≤ LB M Q B := sec8_Z0_le_LB h51 hA hc hs hZ0
   have hnormQ : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hρ)) y).mp hy
-  obtain ⟨u, hu, huZ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, hu, huZ⟩ := _root_.exists_mem_notMem_of_lt hlt
   obtain ⟨hu1, hu2⟩ := Subgroup.mem_inf.mp hu
   obtain ⟨h, hhR, huh⟩ := hT3 G M Q Z B hc n t hs u hu1 huZ
   have hhM : h ∈ M := hc.Rt_le_M t hhR
@@ -52,13 +52,13 @@ theorem sec8DPrime_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
       rw [hconj, conjSubgroup_mul]
       exact huh', huZ⟩
   have hk₂N : h' * g * h⁻¹ ∈ Subgroup.normalizer ((conjSubgroup h B ⊔ Z : Subgroup G) : Set G) := by
-    refine conjSubgroup_eq_self_iff.mp ?_
-    rw [conjSubgroup_sup', hc.conj_Z_eq hk₂M, hpt']
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
+    rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hk₂M, hpt']
   have hno_h : NoA2 Q Z (LB M Q (conjSubgroup h B)) := hc.noA2_conj h5.noA2 hhM
   have hk₂L : h' * g * h⁻¹ ∈ Subgroup.normalizer (LB M Q (conjSubgroup h B) : Set G) :=
     ((hc.conj_of_mem hhM).mem_normalizer_LB_iff' h5.width h5.n_gt hno_h hk₂M).mpr hk₂N
   have eqL : conjSubgroup (h' * g) (LB M Q B) = conjSubgroup h (LB M Q B) := by
-    have h1 := conjSubgroup_eq_self_iff.mpr hk₂L
+    have h1 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hk₂L
     rw [hc.LB_conj hhM, ← conjSubgroup_mul, inv_mul_cancel_right] at h1
     exact h1
   refine ⟨h, hhR, ?_⟩

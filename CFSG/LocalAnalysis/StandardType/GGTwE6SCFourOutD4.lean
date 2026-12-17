@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6K1LineAux
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24D4T2Plumb
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.Assembly
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -121,7 +122,7 @@ theorem exists_not_inner_of_d4 (hS : E6LeviThreeToralBar)
     rwa [mul_inv_cancel_left] at hgT
   apply hnt
   refine (e6AdToral_map_conj (inv_mem D.S.D.g0_mem) _).1 (hS (AlgebraicClosure K) (ringChar K)
-    hK3 (isAlgebraic_zmod_algebraicClosure_of_finite K (ringChar K)) D.a D.hap (by simp [hall]) _
+    hK3 (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K (ringChar K)) D.a D.hap (by simp [hall]) _
     ((isElemAbelian_baseChange_comap hinj hE).map _) ?_)
   rintro _ ⟨_, ⟨_, ⟨g, hgE, rfl⟩, rfl⟩, rfl⟩
   have hg := key g hgE

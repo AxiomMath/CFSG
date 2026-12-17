@@ -29,12 +29,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.IVK.Lifted.Rnormal4
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.LU.Ident
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Prop41
@@ -62,7 +60,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.Asc75.Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingEscape
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
@@ -96,22 +93,29 @@ public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Th.Max3.Core
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GH74.Generic.BProg.B1.PilotS4
 import CFSG.GH74.Generic.S3.LeavesFine
 import CFSG.GH74.Generic.S3.Lem37
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -218,15 +222,6 @@ namespace Thm2Comp
 open SD
 
 omit [Finite G] in
-theorem mem_normalizer_of_forall {S : Subgroup G} {g : G} (h1 : ∀ n ∈ S, g * n * g⁻¹ ∈ S)
-    (h2 : ∀ n ∈ S, g⁻¹ * n * g ∈ S) : g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro n
-  refine ⟨h1 n, fun hn => ?_⟩
-  have := h2 _ hn
-  rwa [show g⁻¹ * (g * n * g⁻¹) * g = n by group] at this
-
-omit [Finite G] in
 theorem comm_mem_pPrimeCoreOf_iff {M : Subgroup G} (k g : ↥M) :
     (⁅(k : G), (g : G)⁆ ∈ pPrimeCoreOf 2 M) ↔
       ⁅QuotientGroup.mk' (pPrimeCore 2 ↥M) k, QuotientGroup.mk' (pPrimeCore 2 ↥M) g⁆ = 1 := by
@@ -296,7 +291,7 @@ theorem mem_CMbar_iff {K M : Subgroup G} (hKM : K ≤ M) (m : ↥M) :
       have := Subgroup.mem_centralizer_iff.1 hm _ hmem
       exact (comm_mem_pPrimeCoreOf_iff ⟨k, hkM⟩ m).2 (commutatorElement_eq_one_iff_mul_comm.2 this)
     refine ⟨m.2, ?_, hmN, ?_⟩
-    · refine mem_normalizer_of_forall (conj_mem_sup_of_mem_centBarK hKM hm) fun n hn => ?_
+    · refine mem_normalizer_of_conj' (conj_mem_sup_of_mem_centBarK hKM hm) fun n hn => ?_
       have := conj_mem_sup_of_mem_centBarK hKM hm' n hn
       simpa using this
     · have hAN : K ≤ normalizer (pPrimeCoreOf 2 M : Set G) := fun a ha =>
@@ -308,27 +303,6 @@ theorem mem_CMbar_iff {K M : Subgroup G} (hKM : K ≤ M) (m : ↥M) :
           rw [this]
           exact (pPrimeCoreOf 2 M).mul_mem hb
             ((mem_normalizer_iff.1 hmN _).1 ((pPrimeCoreOf 2 M).inv_mem hb)))
-
-theorem eq_one_of_isPGroup {M : Subgroup G} {E : Subgroup ↥M} (hE : IsPGroup 2 ↥E) :
-    ∀ x ∈ E, QuotientGroup.mk' (pPrimeCore 2 ↥M) x = 1 → x = 1 := by
-  obtain ⟨n, hn⟩ := hE.exists_card_eq
-  have hcop : Nat.Coprime (Nat.card ↥E) (Nat.card ↥(pPrimeCore 2 ↥M)) := by
-    rw [hn]
-    exact Nat.Coprime.pow_left n pPrimeCore_coprime_card
-  intro x hx hx1
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx1
-  have hdisj := Subgroup.disjoint_of_coprime_natCard hcop
-  have : x ∈ E ⊓ pPrimeCore 2 ↥M := ⟨hx, hx1⟩
-  rw [hdisj.eq_bot, Subgroup.mem_bot] at this
-  exact this
-
-theorem le_pRank_of_isElementaryAbelian {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE : IsElementaryAbelian 2 ↥E) {k : ℕ} (hk : Nat.card ↥E = 2 ^ k) : k ≤ pRank 2 H := by
-  refine le_csSup ⟨Nat.card H, ?_⟩ ⟨E, hE, hk⟩
-  rintro r ⟨B, -, hB⟩
-  calc r ≤ 2 ^ r := (Nat.lt_pow_self (by norm_num)).le
-    _ = Nat.card B := hB.symm
-    _ ≤ Nat.card H := Subgroup.card_le_card_group B
 
 theorem pRank_centBarK_le_pRank_CMbar {K M : Subgroup G} (hKM : K ≤ M) :
     pRank 2 ↥(centBarK M K) ≤ pRank 2 ↥(CMbar M K) := by
@@ -361,7 +335,7 @@ theorem pRank_centBarK_le_pRank_CMbar {K M : Subgroup G} (hKM : K ≤ M) :
     exact a.2
   have hE' : IsElementaryAbelian 2 ↥(E.subgroupOf (CMbar M K)) :=
     IsElementaryAbelian.subgroupOf hEle
-  refine le_pRank_of_isElementaryAbelian hE' ?_
+  refine Stage1.Thm6.Glue.le_pRank_of_card hE' ?_
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEle).toEquiv, hEcard]
 
 theorem pRank_eq_pRank_sylow {Q R : Subgroup G} (h : IsSylowOf 2 Q R) :
@@ -482,7 +456,7 @@ theorem mem_CxK_of_comm_mem_O {y r : G} {M Kc Λ : Subgroup G}
     have h3 : Nat.card ↥(pPrimeCoreOf 2 M ⊓ Y' : Subgroup G) ∣ Nat.card ↥(pPrimeCoreOf 2 M) :=
       Subgroup.card_dvd_of_le inf_le_left
     rw [h2] at h1
-    exact Odd.of_dvd_nat (card_pPrimeCoreOf_odd M) (h1.trans h3)
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (h1.trans h3)
   have hSN : ∀ s ∈ PumpCalc.bar y Kc, ∀ n ∈ N, s * n * s⁻¹ ∈ N := by
     intro s hs n hn
     rw [← hbar] at hs
@@ -552,49 +526,6 @@ theorem Q_le_CMbar_of_c1 {x : G} {K A M P Q H : Subgroup G} (hs : Stage2Setup G 
   have := (comm_mem_pPrimeCoreOf_iff k ⟨q, hqM⟩).1 (hOK hcomm)
   exact commutatorElement_eq_one_iff_mul_comm.1 this
 
-theorem exists_involution_mem_center {R : Subgroup G} (hR : IsPGroup 2 ↥R) {x : G} (hxR : x ∈ R)
-    (hx1 : x ≠ 1) : ∃ u ∈ R, orderOf u = 2 ∧ ∀ r ∈ R, u * r = r * u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial ↥R := ⟨⟨⟨x, hxR⟩, 1, fun h => hx1 (congrArg Subtype.val h)⟩⟩
-  have := hR.center_nontrivial
-  have hC : IsPGroup 2 ↥(center ↥R) := hR.of_injective (center ↥R).subtype (center ↥R).subtype_injective
-  obtain ⟨n, hn⟩ := hC.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    have h1 : 1 < Nat.card ↥(center ↥R) := Finite.one_lt_card
-    rw [hn] at h1
-    simp at h1
-  have hdvd : 2 ∣ Nat.card ↥(center ↥R) := by rw [hn]; exact dvd_pow_self 2 hn0
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  refine ⟨((a : ↥R) : G), (a : ↥R).2, ?_, fun r hr => ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-    exact ha
-  · have := Subgroup.mem_center_iff.1 a.2 ⟨r, hr⟩
-    exact (congrArg Subtype.val this).symm
-
-omit [Finite G] in
-theorem commutator_mul_commuting {a b r s : G} (hrb : r * b = b * r)
-    (hrs : r * s = s * r) (hsa : s * a = a * s) :
-    ⁅a * r, b * s⁆ = ⁅a, b⁆ := by
-  have hrb' : r * b⁻¹ = b⁻¹ * r := by
-    calc r * b⁻¹ = b⁻¹ * (b * r) * b⁻¹ := by group
-      _ = b⁻¹ * (r * b) * b⁻¹ := by rw [hrb]
-      _ = b⁻¹ * r := by group
-  have hsa' : s * a⁻¹ = a⁻¹ * s := by
-    calc s * a⁻¹ = a⁻¹ * (a * s) * a⁻¹ := by group
-      _ = a⁻¹ * (s * a) * a⁻¹ := by rw [hsa]
-      _ = a⁻¹ * s := by group
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * r * (b * s) * (r⁻¹ * a⁻¹) * (s⁻¹ * b⁻¹)
-      = a * (r * b) * s * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * (b * r) * s * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by rw [hrb]
-    _ = a * b * (r * s) * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * r) * r⁻¹ * a⁻¹ * s⁻¹ * b⁻¹ := by rw [hrs]
-    _ = a * b * s * a⁻¹ * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (s * a⁻¹) * s⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * s) * s⁻¹ * b⁻¹ := by rw [hsa']
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 omit [Finite G] in
 theorem commute_of_commutator_central {K : Subgroup G} (hK : ⁅K, K⁆ = K) {q : G}
     (hqK : ∀ k ∈ K, ⁅k, q⁆ ∈ K) (hcen : ∀ k ∈ K, ∀ k' ∈ K, ⁅k, q⁆ * k' = k' * ⁅k, q⁆) :
@@ -663,7 +594,7 @@ theorem isSylowOf_CMbar_of_le {x : G} {K A M P Q : Subgroup G} (hs : Stage2Setup
   have hCRQ : R ⊓ centralizer ({x} : Set G) = Q :=
     hQsyl.eq_of_le (le_inf hQR' (hQsyl.le.trans inf_le_left)) (fun c hc => hRx c hc.1 hc.2)
       hRp.to_inf_left
-  obtain ⟨u, huR, hu2, huc⟩ := exists_involution_mem_center hRp (hQR' hxQ) hx1
+  obtain ⟨u, huR, hu2, huc⟩ := Th2.L84Syl.exists_involution_mem_center hRp (hQR' hxQ) hx1
   have hux : u ∈ centralizer ({x} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 (huc x (hQR' hxQ))
   have huQ : u ∈ Q := by

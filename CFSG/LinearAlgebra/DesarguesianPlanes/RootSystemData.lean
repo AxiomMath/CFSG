@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LinearAlgebra.DesarguesianPlanes.LinearCentralizerData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -155,10 +157,6 @@ theorem invJ₂_eq : invJ₂ φ = J * invJ₁ φ := by
         congr 2 <;> simp
     _ = J * invJ₁ φ := by rw [h]
 
-include hJ in
-theorem J_mul_self : J * J = 1 := by
-  rw [← pow_two, ← hJ, pow_orderOf_eq_one]
-
 theorem invJ₁_mul_self : invJ₁ φ * invJ₁ φ = 1 := by
   rw [invJ₁, ← map_mul, diagGL_mul]
   simp [diagGL_one_one]
@@ -185,7 +183,7 @@ theorem invJ₂_mul_invJ₁ : invJ₂ φ * invJ₁ φ = J := by
 
 include hZ hZodd h2 hJ in
 theorem J_mul_invJ₂ : J * invJ₂ φ = invJ₁ φ := by
-  rw [invJ₂_eq φ hZ hZodd h2 hJ, ← mul_assoc, J_mul_self hJ, one_mul]
+  rw [invJ₂_eq φ hZ hZodd h2 hJ, ← mul_assoc, mul_self_of_orderOf_eq_two hJ, one_mul]
 
 variable {Y}
 variable (hY₁ : Y⁻¹ * J * Y = invJ₁ φ) (hY₂ : Y⁻¹ * invJ₁ φ * Y = invJ₂ φ)
@@ -206,15 +204,10 @@ theorem conj_Y_invJ₂ : Y⁻¹ * invJ₂ φ * Y = J := by
     _ = invJ₁ φ * (J * invJ₁ φ) := by rw [hJ₂]
     _ = J := by rw [J_commute_invJ₁, ← mul_assoc, invJ₁_mul_self, one_mul]
 
-theorem commute_conj {a g : G} (x : G) (h : a * g = g * a) :
-    (x * a * x⁻¹) * (x * g * x⁻¹) = (x * g * x⁻¹) * (x * a * x⁻¹) := by
-  simp only [mul_assoc, inv_mul_cancel_left]
-  rw [← mul_assoc a, h, mul_assoc]
-
 include hZ hZodd h2 hJ hY₁ hY₂ in
 theorem IsTorus.conj_inv_Y {g : G} (hg : IsTorus φ g) : IsTorus φ (Y⁻¹ * g * Y) := by
-  have e1 := commute_conj Y⁻¹ hg.1
-  have e2 := commute_conj Y⁻¹ hg.2
+  have e1 := conj_mul_conj_comm Y⁻¹ hg.1
+  have e2 := conj_mul_conj_comm Y⁻¹ hg.2
   rw [inv_inv, hY₁] at e1
   rw [inv_inv, hY₂] at e2
   refine ⟨?_, e1⟩
@@ -224,8 +217,8 @@ include hZ hZodd h2 hJ hY₁ hY₂ in
 theorem IsTorus.conj_Y {g : G} (hg : IsTorus φ g) : IsTorus φ (Y * g * Y⁻¹) := by
   have hJ₂ : Y * J * Y⁻¹ = invJ₂ φ := conj_eq_of_inv_conj_eq (conj_Y_invJ₂ φ hZ hZodd h2 hJ hY₁ hY₂)
   have hJ' : Y * invJ₁ φ * Y⁻¹ = J := conj_eq_of_inv_conj_eq hY₁
-  have e1 := commute_conj Y hg.1
-  have e2 := commute_conj Y hg.2
+  have e1 := conj_mul_conj_comm Y hg.1
+  have e2 := conj_mul_conj_comm Y hg.2
   rw [hJ₂] at e1
   rw [hJ'] at e2
   refine ⟨e2, ?_⟩
@@ -233,8 +226,8 @@ theorem IsTorus.conj_Y {g : G} (hg : IsTorus φ g) : IsTorus φ (Y * g * Y⁻¹)
 
 include hZ hZodd h2 hJ in
 theorem IsTorus.conj_W {g : G} (hg : IsTorus φ g) : IsTorus φ (swapW φ * g * (swapW φ)⁻¹) := by
-  have e1 := commute_conj (swapW φ) hg.1
-  have e2 := commute_conj (swapW φ) hg.2
+  have e1 := conj_mul_conj_comm (swapW φ) hg.1
+  have e2 := conj_mul_conj_comm (swapW φ) hg.2
   rw [swapW_conj_J] at e1
   rw [swapW_conj_invJ₁] at e2
   refine ⟨e1, ?_⟩

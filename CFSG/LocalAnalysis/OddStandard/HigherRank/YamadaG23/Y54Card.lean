@@ -12,7 +12,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem isCoatom_subgroupOf_of_isMaximalIn {Γ : Type} [Group Γ] {V M : Subgroup Γ}
+public theorem isCoatom_subgroupOf_of_isMaximalIn {Γ : Type} [Group Γ] {V M : Subgroup Γ}
     (h : IsMaximalIn V M) : IsCoatom (M.subgroupOf V) := by
   rw [isCoatom_iff_ge_of_le]
   refine ⟨?_, ?_⟩
@@ -23,7 +23,7 @@ private theorem isCoatom_subgroupOf_of_isMaximalIn {Γ : Type} [Group Γ] {V M :
     exact Subgroup.mem_subgroupOf.mp hmem
   · intro K hKne hMK
     by_contra hKM
-    obtain ⟨k, hkK, hkM⟩ := IsConcreteLE.not_le_iff_exists.mp hKM
+    obtain ⟨k, hkK, hkM⟩ := not_le_iff_exists_mem_notMem.mp hKM
     let N : Subgroup Γ := K.map V.subtype
     have hNV : N ≤ V := by
       rintro x ⟨y, -, rfl⟩

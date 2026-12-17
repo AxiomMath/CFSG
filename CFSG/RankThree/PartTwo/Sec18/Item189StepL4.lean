@@ -6,6 +6,11 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepsProof
 import CFSG.RankThree.PartTwo.Sec18.Tools
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -74,7 +79,7 @@ theorem le_sup_inf_n189_of_normalizer_le189 {A M H : Subgroup G} {c : G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc3 := pow_three_of_sec18H189 h
   have hc1 : c ≠ 1 := ne_one_of_pRank_eq_one189 hrank
-  obtain ⟨P, hP, hcP⟩ := Sec20.exists_isSylowOf_le (Sec20.isPGroup_zpowers_of_pow_three hc3)
+  obtain ⟨P, hP, hcP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (isPGroup_three_zpowers hc3)
     (Subgroup.zpowers_le.mpr (Sec20.self_mem_normalClosureIn M c))
   obtain ⟨k, hk, n, hn, rfl⟩ :=
     exists_mul_of_isSylowOf hP (Sec20.le_normalizer_normalClosureIn M c) hm
@@ -83,7 +88,7 @@ theorem le_sup_inf_n189_of_normalizer_le189 {A M H : Subgroup G} {c : G}
   have hnc' := conj_mem_zpowers_of_isSylowOf189 hrank.le hP hcPm hc3 hc1
     (Subgroup.inv_mem _ hn)
   rw [inv_inv] at hnc'
-  have hnN : n ∈ n189 H := hcN (mem_normalizer_zpowers189 hnc hnc')
+  have hnN : n ∈ n189 H := hcN (mem_normalizer_zpowers_of_conj hnc hnc')
   have hkM : k ∈ M := normalClosureIn_le_of_sec18H189 h hk
   have hnM : n ∈ M := by
     have he : n = k⁻¹ * (k * n) := by group
@@ -146,7 +151,7 @@ theorem card_kAlpha_of_l4_189 {M H : Subgroup G} {c : G}
     Nat.card (kAlpha189 M H c) = 60 := by
   rw [Nat.card_congr e.toEquiv,
     Nat.card_congr (Sec4.projSLEquivPSL (GaloisField 2 2)).toEquiv,
-    CFSG.Walter.psl2_even_card (by norm_num)]
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)]
   norm_num
 
 theorem not_four_dvd_relIndex_of_l4_189 (h186 : Item186H) (h187 : Item187)

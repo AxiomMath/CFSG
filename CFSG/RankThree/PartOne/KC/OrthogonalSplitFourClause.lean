@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalInnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalRegularQuasisimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -219,7 +220,7 @@ theorem OddOrderIsometry.fixedLayer_splitFour (hx : OddOrderIsometry Q p x)
     · exact (hcomm v hv u hu).symm
     · exact absurd rfl hij
   obtain ⟨hsupC, hC, hcommC⟩ := hx.fixedFactorImage_family (splitFourFactors e) hsup hL hc
-  exact ⟨ψ, e, hψ, he, hsupC, fun i => ⟨(hC i).1, ne_bot_of_isQuasisimple (hC i).2.1, (hC i).2.1,
+  exact ⟨ψ, e, hψ, he, hsupC, fun i => ⟨(hC i).1, LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot (hC i).2.1, (hC i).2.1,
     (hC i).2.2.1, (hC i).2.2.2⟩, fun u hu v hv => hcommC 0 1 (by decide) u hu v hv⟩
 
 omit [Finite K] in
@@ -239,7 +240,7 @@ theorem OddOrderIsometry.fixedLayer_unsplit (hx : OddOrderIsometry Q p x)
   have h0 := hC 0
   rw [iSup_const] at hsup
   rw [hsup] at h0
-  exact ⟨ne_bot_of_isQuasisimple h0.2.1, h0.2.1, hx.supportedFixedDerived_le_orthDerived,
+  exact ⟨LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot h0.2.1, h0.2.1, hx.supportedFixedDerived_le_orthDerived,
     h0.2.2.1, h0.2.2.2⟩
 
 end SplitFour
@@ -310,7 +311,7 @@ theorem orthogonal_inner_plane_split_four_factors
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_eq_bot hcenterT
+    conj_injective_of_center_bot hcenterT
   obtain ⟨⟨Rep0, hRep0⟩, hmain⟩ :=
     orthogonal_primary_local_components_and_fixed_residue hQ hT hp hp3 hpl B hB a ha x hxa hxp
   have hNeq : Subgroup.centralizer ({a} : Set (ProjOrthDerived Q)) =
@@ -355,7 +356,7 @@ theorem projOrthDerived_conj_injective_and_centralizer
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   obtain ⟨⟨Rep0, hRep0⟩, hmain⟩ :=
     orthogonal_primary_local_components_and_fixed_residue hQ hT hp hp3 hpl B hB a ha x hxa hxp
-  exact ⟨conj_injective_of_center_eq_bot hcenterT, (hmain Rep0 hRep0).1⟩
+  exact ⟨conj_injective_of_center_bot hcenterT, (hmain Rep0 hRep0).1⟩
 
 theorem orthogonal_inner_plane_unsplit_fixed_layer
     {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]

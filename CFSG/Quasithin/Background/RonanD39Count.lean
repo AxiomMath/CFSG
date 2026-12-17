@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanD39Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -127,7 +128,7 @@ theorem chief_count [Finite Γ] [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ T A :
   have hm : (0 : ℚ) < (rk ↥A : ℚ) := by exact_mod_cast hrkA
   have hA1map : A.map (MulAut.conj (1 : Γ)⁻¹).toMonoidHom = A := by
     ext x
-    rw [mem_conjMap]
+    rw [mem_map_conj_iff']
     simp
   have hqA : q * rk ↥A ≤ nB A V := by
     have := hqB 1 A le_rfl (by rw [hA1map]; exact hAT)

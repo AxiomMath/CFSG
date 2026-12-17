@@ -48,12 +48,12 @@ theorem exists_noncentral_isConj_centre_B :
     · exact h
   have hHcard : Nat.card H = 3 ^ 6 := by
     rw [hH]
-    exact card_heisSub hcfg hy
+    exact m4card hcfg hy
   have hpow : ∀ g : H, (g : NativeSporadic.B) ^ 3 = 1 :=
-    fun g => pow_three_eq_one_of_mem_heisSub hcfg hy g.2
+    fun g => m4_pow_three hcfg hy g.2
   have hHQ : H ≤ Q := by
     rw [hH, hQ]
-    exact heisSub_le_closure x y z
+    exact m4_closure_mono x y z
   have : Finite H := Nat.finite_of_card_ne_zero (by rw [hHcard]; norm_num)
   have : Fintype H := Fintype.ofFinite H
   have hHfcard : Fintype.card H = 3 ^ 6 := by

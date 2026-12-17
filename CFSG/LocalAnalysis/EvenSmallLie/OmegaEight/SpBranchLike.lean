@@ -5,6 +5,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,13 +35,6 @@ theorem card_subtype_map (φ : G ≃* G) {p q : G → Prop} (hpq : ∀ x, q (φ 
       invFun := fun x => ⟨φ x, (hpq _).2 x.2⟩
       left_inv := fun y => Subtype.ext (φ.apply_symm_apply _)
       right_inv := fun x => Subtype.ext (φ.symm_apply_apply _) }
-
-theorem card_map (φ : G ≃* G) (C : Subgroup G) :
-    Nat.card (C.map φ.toMonoidHom) = Nat.card C := by
-  have h1 : Nat.card (C.map φ.toMonoidHom) = Nat.card {x : G // x ∈ C.map φ.toMonoidHom} := rfl
-  have h2 : Nat.card C = Nat.card {x : G // x ∈ C} := rfl
-  rw [h1, h2]
-  exact card_subtype_map φ fun x => by simp
 
 theorem nInv_map (φ : G ≃* G) (C : Subgroup G) : nInv (C.map φ.toMonoidHom) = nInv C := by
   unfold nInv
@@ -77,7 +71,7 @@ theorem map_conj_inf_centralizer {T : Subgroup G} {g : G} (hg : g ∈ normalizer
 theorem like_conj {T : Subgroup G} {t u g : G} (hg : g ∈ normalizer (T : Set G)) :
     Like T t (g * u * g⁻¹) ↔ Like T t u := by
   unfold Like
-  rw [← map_conj_inf_centralizer hg, card_map, nInv_map, nOrd4_map]
+  rw [← map_conj_inf_centralizer hg, QuasithinUnique.card_map_equiv, nInv_map, nOrd4_map]
   have hmem : g * u * g⁻¹ ∈ T ↔ u ∈ T := by
     constructor
     · intro h

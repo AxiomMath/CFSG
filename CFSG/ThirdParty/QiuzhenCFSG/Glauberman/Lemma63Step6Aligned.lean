@@ -30,64 +30,6 @@ universe u
 
 open scoped commutatorElement IsMulCommutative
 
-private theorem normal_ambient_quotient_core_membership_iff_local
-    {p : ℕ} [Fact p.Prime]
-    {Q : Type u} [Group Q] [Finite Q]
-    (H : Subgroup Q) (hHnormal : H.Normal)
-    (x : Q) (hx : x ∈ Subgroup.normalizer (H : Set Q)) :
-    QuotientGroup.mk'
-          ((Subgroup.centralizer (H : Set Q)).subgroupOf
-            (Subgroup.normalizer (H : Set Q))) ⟨x, hx⟩ ∈
-        pCore p ((Subgroup.normalizer (H : Set Q)) ⧸
-          (Subgroup.centralizer (H : Set Q)).subgroupOf
-            (Subgroup.normalizer (H : Set Q))) ↔
-      QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) x ∈
-        pCore p (Q ⧸ Subgroup.centralizer (H : Set Q)) := by
-  classical
-  let N : Subgroup Q := Subgroup.normalizer (H : Set Q)
-  let C : Subgroup Q := Subgroup.centralizer (H : Set Q)
-  have hNtop : N = ⊤ := Subgroup.normalizer_eq_top_iff.mpr hHnormal
-  let eN : N ≃* Q :=
-    (MulEquiv.subgroupCongr hNtop).trans
-      (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q)
-  have hCmap : (C.subgroupOf N).map eN.toMonoidHom = C := by
-    ext z
-    constructor
-    · rintro ⟨n, hn, rfl⟩
-      have hnC : ((n : N) : Q) ∈ C := Subgroup.mem_subgroupOf.mp hn
-      simpa [eN, MulEquiv.subgroupCongr_apply] using hnC
-    · intro hz
-      have hzN : z ∈ N := by rw [hNtop]; simp
-      let n : N := ⟨z, hzN⟩
-      refine ⟨n, Subgroup.mem_subgroupOf.mpr hz, ?_⟩
-      simp [eN, n, MulEquiv.subgroupCongr_apply]
-  let e : N ⧸ C.subgroupOf N ≃* Q ⧸ C :=
-    QuotientGroup.congr
-      (G := N) (H := Q) (G' := C.subgroupOf N) (H' := C) eN hCmap
-  have he_mk :
-      e (QuotientGroup.mk' (C.subgroupOf N) ⟨x, hx⟩) =
-        QuotientGroup.mk' C x := by
-    rfl
-  have hcoreMap : (pCore p (N ⧸ C.subgroupOf N)).map e.toMonoidHom =
-      pCore p (Q ⧸ C) :=
-    pCore_map_iso (G := N ⧸ C.subgroupOf N) (G' := Q ⧸ C) (p := p) e
-  constructor
-  · intro hlocal
-    have hmap : e (QuotientGroup.mk' (C.subgroupOf N) ⟨x, hx⟩) ∈
-        (pCore p (N ⧸ C.subgroupOf N)).map e.toMonoidHom :=
-      Subgroup.mem_map_of_mem e.toMonoidHom hlocal
-    rw [hcoreMap, he_mk] at hmap
-    simpa [N, C] using hmap
-  · intro hambient
-    have hambient' : QuotientGroup.mk' C x ∈ pCore p (Q ⧸ C) := by
-      simpa [C] using hambient
-    rw [← hcoreMap] at hambient'
-    rcases Subgroup.mem_map.mp hambient' with ⟨z, hz, hzeq⟩
-    have hzorig : z = QuotientGroup.mk' (C.subgroupOf N) ⟨x, hx⟩ := by
-      apply e.injective
-      exact hzeq.trans he_mk.symm
-    simpa [N, C, hzorig] using hz
-
 private theorem quotient_subgroup_eq_top_of_quadratic
     {p : ℕ} [Fact p.Prime]
     {Q : Type u} [Group Q] [Finite Q]
@@ -233,7 +175,7 @@ private theorem quotient_subgroup_eq_top_of_quadratic
   have hzCore :
       QuotientGroup.mk' (Subgroup.centralizer (HA : Set A)) zA ∈
         pCore p (A ⧸ Subgroup.centralizer (HA : Set A)) := by
-    exact (normal_ambient_quotient_core_membership_iff_local
+    exact (normal_ambient_quotient_core_membership
       (p := p) HA hHA_normal zA hzNorm).mp hzLocal
   have hcoreMap :
       (pCore p (A ⧸ Subgroup.centralizer (HA : Set A))).map e.toMonoidHom =
@@ -656,7 +598,7 @@ public theorem lemma63_step6_aligned
   change eAlg.symm (coordFin ((D.ρ g : V →ₗ[ZMod p] V) v) i) = _
   rw [hcompat]
   simp [coordP, eP, eK, Dickson.specialLinearMapEquiv,
-    Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    Matrix.SpecialLinearGroup.toLin'_apply, 
     Matrix.mulVec, dotProduct]
 
 end CFSG.Glauberman

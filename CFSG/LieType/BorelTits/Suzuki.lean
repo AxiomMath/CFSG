@@ -31,3 +31,18 @@ theorem holds_of_suzukiModel {G : Type} [Group G] {p f : ℕ}
   exact (holds_sz a ha).of_mulEquiv e'.symm
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open CFSG.LieType.BorelTits
+
+public theorem q_exists_mulEquiv_sz {Q : Type} [Group Q] {f : ℕ}
+    (h : CFSG.Blueprint.SuzukiModel Q 2 f) : ∃ a : ℕ, 1 ≤ a ∧ Nonempty (Q ≃* Sz a) := by
+  obtain ⟨-, a, ha, K, _, _, rfl, hcard, ⟨e⟩⟩ := h
+  exact ⟨a, ha, ⟨e.trans ((MulEquiv.subgroupCongr
+    (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
+      (CFSG.ShultStronglyClosedTI.glaSzEquivNative a ha hcard))⟩⟩
+
+end CFSG.Quasithin

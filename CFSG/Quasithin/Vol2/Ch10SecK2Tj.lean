@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tg
 public import CFSG.Quasithin.Vol2.Ch11SecAKA15
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem lineTorusFacts_Sp4 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
     {S : Subgroup (MulAut W)} (hS : QuasithinUnique.IsSylowTwoOf S H) {U₂ : Subgroup W}
     (hU₂ : IsFlagW H S Z (2 ^ n) 2 U₂) : LineTorusFacts H S Z U₂ (2 ^ n) := by
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four (four_le_card hn hK)
+  have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four (CFSG.four_le_card hn hK)
   obtain ⟨f, hf⟩ := exists_isCoord (linModelNat _) hR
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_Usp hK (by omega) hf hS
   rw [← hK] at hU₂
@@ -84,7 +85,7 @@ theorem lineTorusFacts_Sp4 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
     have := X.mul_mem (hZX hz) (hX s hsS x hxX)
     rwa [inv_mul_cancel_right] at this
   ·
-    obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one (K := K) (by have := four_le_card hn hK; omega)
+    obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one (K := K) (by have := CFSG.four_le_card hn hK; omega)
     set d : Kˣ := Units.mk0 c hc0 with hd
     set D : Assembly.LowTwoRank.StatedSp 2 K := torusHom (fun _ : Fin 2 => d) with hD
     have hDQ : D ∈ Q2 K 1 := Ch11.SecS.C11P9A.torusHom_mem_Q2 1 _
@@ -114,7 +115,7 @@ theorem lineTorusFacts_Sp4 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤
     · obtain ⟨w, hw⟩ := hf.surj (mat 2 K g *ᵥ vec4 1 0 0 0)
       refine ⟨w, (hmemU w).mpr (by rw [hw, mat_inv_mulVec]; exact ⟨rfl, rfl⟩), fun h => ?_⟩
       have h1 := congrArg f h
-      rw [ht, psiSp_apply, hf.act4, KA.gconj_mulVec_sp, hw, mat_inv_mulVec] at h1
+      rw [ht, psiSp_apply, hf.act4, C11P9B.mat_conj_mulVec, hw, mat_inv_mulVec] at h1
       have h2 := congrArg (fun v => mat 2 K g⁻¹ *ᵥ v) h1
       simp only [mat_inv_mulVec] at h2
       have h3 := congrFun h2 (.inl 0)

@@ -163,7 +163,7 @@ theorem frameInvolutions_std (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {δ₁ δ₂ : V
       diagConj2_uSL_gen] at h2
     have hinj := ((exceptional_Lang_root_rank_one_data .E7 (GaloisField p f)
       (Pi.single j 1)).2.2.2.2.2.2.2.1 hF).1
-    have h3 := uSL_injective_of_field (hinj h2.symm)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h2.symm)
     simp only [Units.val_neg, Units.val_one, mul_one] at h3
     exact Ring.neg_one_ne_one_of_char_ne_two hF h3
   · have hδF := std_mem_fund hq hδ

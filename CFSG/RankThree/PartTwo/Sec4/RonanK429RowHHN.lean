@@ -13,7 +13,6 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -21,8 +20,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -73,7 +72,7 @@ theorem noCfgS429_hn :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .HN)) := by
     rw [RankThree.PartOne.SPOR.card_outer_HN]; norm_num
   exact noCfgS429_of_model (G' := Blueprint.NativeSporadic.HN) e
-    (center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout) good429_hn_native
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout) good429_hn_native
 
 theorem rowSOf429_hn :
     RowSOf429 (Spor .HN) :=

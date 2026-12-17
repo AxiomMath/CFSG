@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319G6Borel
 public import CFSG.Quasithin.Vol2.Ch3zXLev
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,26 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.Ch3z G6
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_commute_G6 {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction (p := fun x _ => ∃ a ∈ A, ∃ b ∈ B, x = a * b) ?_ ?_ ?_ ?_ hx
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  · exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, A.mul_mem hy₁ hy₂, z₁ * z₂, B.mul_mem hz₁ hz₂, ?_⟩
-    have h := hc y₂ hy₂ z₁ hz₁
-    calc y₁ * z₁ * (y₂ * z₂) = y₁ * (z₁ * y₂) * z₂ := by group
-      _ = y₁ * (y₂ * z₁) * z₂ := by rw [← h]
-      _ = y₁ * y₂ * (z₁ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, A.inv_mem hy, z⁻¹, B.inv_mem hz, ?_⟩
-    have h : z * y = y * z := (hc y hy z hz).symm
-    calc (y * z)⁻¹ = (z * y)⁻¹ := by rw [h]
-      _ = y⁻¹ * z⁻¹ := by group
 
 theorem isSolvable_sup_of_commute_G6 {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hA : Group.IsSolvable A) (hB : Group.IsSolvable B) : Group.IsSolvable ↥(A ⊔ B) := by
@@ -51,7 +33,7 @@ theorem isSolvable_sup_of_commute_G6 {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b
           _ = (p.1 : G) * (p.2 : G) * ((q.1 : G) * (q.2 : G)) := by group }
   have hf : Function.Surjective f := by
     rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute_G6 hc hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   exact Group.isSolvable_of_surjective hf
 
@@ -162,7 +144,7 @@ theorem BlkCtx.isSolvable_of_block (h : BlkCtx X T M 𝓗) {H₀ : Subgroup (Mul
       have hc' : ∀ a ∈ H₁, ∀ b ∈ (⨆ H ∈ 𝓕', H), a * b = b * a := by
         intro a ha b hb
         exact Subgroup.mem_centralizer_iff.mp (hcR hb) a ha
-      obtain ⟨a, ha, r, hr, rfl⟩ := mem_sup_of_commute_G6 hc' hdJ
+      obtain ⟨a, ha, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc' hdJ
       have hcr : ∀ c ∈ H₁, r * c = c * r := fun c hc => (hc' c hc r hr).symm
       have hb : ∀ b ∈ M ⊓ H₁, a * b * a⁻¹ ∈ M ⊓ H₁ ∧ a⁻¹ * b * a ∈ M ⊓ H₁ := by
         intro b hb
@@ -187,7 +169,7 @@ theorem BlkCtx.isSolvable_of_block (h : BlkCtx X T M 𝓗) {H₀ : Subgroup (Mul
               _ = a⁻¹ * b * a := by group
           rwa [e] at h1
       have haN : a ∈ Subgroup.normalizer ((M ⊓ H₁ : Subgroup (MulAut V)) : Set (MulAut V)) :=
-        B6.mem_normalizer_of_forall_mem (fun b hb' => (hb b hb').1) (fun b hb' => (hb b hb').2)
+        r5e_mem_normalizer_of_conj (fun b hb' => (hb b hb').1) (fun b hb' => (hb b hb').2)
       have haM : a ∈ M := (hblk H₁ hH₁𝓗).2 a ha haN
       have hrM : r ∈ M := by
         have := M.mul_mem (M.inv_mem haM) hdM
@@ -261,7 +243,7 @@ theorem BlkCtx.isSolvable_of_nat (h : BlkCtx X T M 𝓗) {H₀ : Subgroup (MulAu
   have hB := BlkCtx.nat_eq_borel h hH₀ he hN
   have hQ := h.isSylowTwoOf_block hH₀
   have hUinv : ∀ g ∈ H₀, ∀ u ∈ commV H₀, g u ∈ commV H₀ := fun _ hg _ hu =>
-    apply_mem_commV_of_mem hg hu
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hg hu
   refine BlkCtx.isSolvable_of_block h hH₀ ?_ ?_
   · rw [hB]
     exact natBlock_normalizer_solvable (by omega) hUinv hN hQ

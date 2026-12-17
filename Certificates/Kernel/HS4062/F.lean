@@ -4,6 +4,7 @@ public import Certificates.Kernel.HS4062.H
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Loc2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cert
 public import Certificates.Kernel.HS4062.O
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 100000
 
@@ -222,7 +223,7 @@ theorem N0_le : N0 ≤ Subgroup.normalizer (E5 : Set ↥hsP) := by
   rw [N0, Subgroup.closure_le]
   rintro y (hy | ⟨t, ht, rfl⟩)
   · exact Subgroup.le_normalizer hy
-  · refine CFSG.QuasithinUnique.A5.Kc3Cert.mem_normalizer_of_conj_le fun x hx => ?_
+  · refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨u, hu, rfl⟩ := exists_s hx
     rw [conj_s ht hu]
     exact s_mem (PI_lt ht hu)
@@ -497,7 +498,7 @@ theorem locHypD_E5 : CFSG.QuasithinUnique.A5.LocHypD E5 := by
   · by_contra hxE
     have hxN : x ∈ N0 := by
       rw [N0_eq]
-      refine CFSG.QuasithinUnique.A5.Kc3Cert.mem_normalizer_of_conj_le fun y hy => ?_
+      refine mem_normalizer_of_forall fun y hy => ?_
       rw [← (Subgroup.mem_centralizer_iff.1 hx) y hy, mul_inv_cancel_right]
       exact hy
     let X : Finset ↥hsP := Set.toFinset (E5 : Set ↥hsP) ∪ (Set.toFinset (E5 : Set ↥hsP)).image (x * ·)

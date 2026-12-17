@@ -20,6 +20,8 @@ public import CFSG.Sporadic.HNOddCore.HN
 public import CFSG.Sporadic.Schreier.LyOddCoreFree
 public import CFSG.Sporadic.ThSchreier.NodeGFExclusion
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -27,11 +29,6 @@ namespace CFSG.ComponentClassification.EvenPump
 
 open CFSG Subgroup CFSG.Blueprint CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-private theorem card_of_alt8 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 8)) :
-    Nat.card X = 20160 := by
-  rw [SolMax.card_of_mulEquiv_alt (by norm_num) e]
-  decide
 
 private theorem false_of_held_alt8
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (hna : ∃ a b : S, a * b ≠ b * a)
@@ -42,8 +39,8 @@ private theorem false_of_held_alt8
       GrSLit.HeldFix.not_isPComponent_centralizer_heT1P S
       inferInstance hna ⟨eS⟩ σ h.1 P h.2.1 h.2.2.1 h.2.2.2 with hL | ⟨⟨eA⟩⟩
   · exact ((PSL3Four.excludes_alternating_models_stated _
-      (statedClassicalModel_of_lieModel_psl hL)).2.2 (Fin 8) (by simp)).false eP
-  · have h1 := card_of_alt8 (eA.symm.trans eP)
+      (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL)).2.2 (Fin 8) (by simp)).false eP
+  · have h1 := card_of_equiv_alt8 (eA.symm.trans eP)
     have h2 := SolMax.card_of_mulEquiv_alt (by norm_num)
       (MulEquiv.refl (alternatingGroup (Fin 7)))
     rw [h1] at h2
@@ -74,10 +71,10 @@ private theorem a8PumpOutcome_of_oddCore (I : CatFC.ArmInputs)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hL := Subgroup.card_eq_card_quotient_mul_card_subgroup
       (center (P.subgroupOf (fixedSubgroup σ)))
-    rw [hZ, ← Nat.card_congr eZ.toEquiv, card_of_alt8 eP,
+    rw [hZ, ← Nat.card_congr eZ.toEquiv, card_of_equiv_alt8 eP,
       Nat.card_congr (subgroupOfEquivOfLe h.2.1).toEquiv] at hL
     have hP := Subgroup.card_eq_card_quotient_mul_card_subgroup (Open.fusionZStar P)
-    rw [card_of_alt8 eP, hL, hPex] at hP
+    rw [card_of_equiv_alt8 eP, hL, hPex] at hP
     have h2 : Nat.card (pPrimeCore 2 P) = 2 := by omega
     have hodd := pPrimeCore_coprime_card (p := 2) (G := P)
     rw [h2] at hodd
@@ -100,7 +97,7 @@ private theorem a8SporadicClause_of_inputs
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) hσ1
   have hcore : CFSG.oddCore (fixedSubgroup σ) = ⊥ :=
     oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree (hfree s hs) hna e) hσ2
+      (HarrisLit.N36.mulAut_oddCore_eq_bot (hfree s hs) hna e) hσ2
   have hcat : Catalog S :=
     Milestones.ct_catalog_nonabelian_type_partition_converse S (.inr (.inr (.inr ⟨s, ⟨e⟩⟩)))
   exact a8PumpOutcome_of_oddCore I hT hHSO hMcL hna hcat h hcore hPex eP

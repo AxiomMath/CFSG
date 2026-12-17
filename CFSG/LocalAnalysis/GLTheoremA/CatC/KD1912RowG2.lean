@@ -23,7 +23,7 @@ theorem odd_card_gLAPPrimeCoreOf_inner_G2_eight {K : Type} [Field K] [Finite K]
       Subgroup.centralizer ({MulAut.conj s} : Set (MulAut (adjointGroup .G2 K)))))) := by
   have hZ : Subgroup.center (adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hinj : Function.Injective (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) :=
-    mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hNo : CFSG.HardMathSupport.Timmesfeld.CrossChar.NoNormalPPrime 3
       (Subgroup.centralizer ({s} : Set (adjointGroup .G2 K))) :=
     CFSG.HardMathSupport.Dickson.Bal207.noNormalPPrime_centralizer_adjointG2_eight hK hs3 hs1
@@ -49,7 +49,7 @@ private theorem gLAPPrimeCoreOf_eq_bot_of_fieldCore_data {K : Type*} [Group K] [
     GLAPPrimeCoreOf p (innerAut K ⊓ Subgroup.centralizer ({α} : Set (MulAut K))) = ⊥ := by
   classical
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set H : Subgroup (MulAut K) :=
     innerAut K ⊓ Subgroup.centralizer ({α} : Set (MulAut K)) with hHdef
   set Tc : Subgroup (MulAut K) := T.map (MulAut.conj : K →* MulAut K) with hTcdef
@@ -155,7 +155,7 @@ theorem oddCoreFact_three_adjointG2_eight {K : Type} [Field K] [Finite K]
   have hZ : Subgroup.center (adjointGroup .G2 K) = ⊥ := center_adjointGroup_eq_bot
   have hinj : Function.Injective
       (MulAut.conj : adjointGroup .G2 K →* MulAut (adjointGroup .G2 K)) :=
-    mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   constructor
   · exact outTwoNilpConcl_adjointG2_eight hK
   · intro α hα

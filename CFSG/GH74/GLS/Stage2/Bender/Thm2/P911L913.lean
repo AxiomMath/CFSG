@@ -68,7 +68,7 @@ theorem false_of_V_le_centralizer_layer (h512 : IG_5_12) (H : Hyp911 z k S M p X
   ·
     have hpc : pCore p ↥N = ⊥ := by
       have := hR
-      rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+      rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
       exact le_bot_iff.mp this
     have hF : fittingSubgroup ↥N = ⊥ := by
       have h1 : (fittingSubgroup ↥N).map N.subtype = (pCore p ↥N).map N.subtype := by
@@ -121,7 +121,7 @@ theorem false_of_sl2_case_X (hC : Ctx9 G z k S M p) (hXN' : X ≤ N)
   have hp2 : p ≠ 2 := hC.odd
   have hO2' : pCore 2 ↥N = ⊥ := by
     have := hO2
-    rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   obtain ⟨J, hJ, hXJ⟩ := L915.exists_component_noncentral_of_Em hXN' hXE
   have hJ' : IsComponent (J.map (QuotientGroup.mk' (pCore p ↥N))) :=

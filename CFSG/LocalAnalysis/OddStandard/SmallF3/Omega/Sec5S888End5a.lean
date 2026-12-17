@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldY
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYGrp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,10 +38,6 @@ private theorem s888_inf_centralizer_eq_bot {Y : Type} [Group Y] [Finite Y]
   rw [hZJ, Subgroup.mem_bot] at hcenter
   exact Subgroup.mem_bot.mpr (congrArg Subtype.val hcenter)
 
-private theorem s888_le_normalizer_centralizer {Y : Type} [Group Y] (J : Subgroup Y) :
-    J ≤ Subgroup.normalizer (Subgroup.centralizer (J : Set Y) : Set Y) :=
-  (Subgroup.le_centralizer_iff.mpr le_rfl).trans (Subgroup.centralizer_le_normalizer _)
-
 private theorem s888_inf_le_normalizer_inf_centralizer {Y : Type} [Group Y] (D J : Subgroup Y) :
     D ⊓ J ≤
       Subgroup.normalizer ((D ⊓ Subgroup.centralizer (J : Set Y) : Subgroup Y) : Set Y) := by
@@ -71,9 +68,9 @@ theorem sylow_le_sup_inf_component {Y : Type} [Group Y] [Finite Y]
     hD.inf_of_le_normalizer (N := C) le_top (by rw [Subgroup.normalizer_eq_top])
   have htop : J ⊔ C = ⊤ := s888_sup_centralizer_eq_top hlayer hJ
   have hbot : J ⊓ C = ⊥ := s888_inf_centralizer_eq_bot hlayer hZ hJ
-  have hJN : J ≤ Subgroup.normalizer (C : Set Y) := s888_le_normalizer_centralizer J
+  have hJN : J ≤ Subgroup.normalizer (C : Set Y) := le_normalizer_cent J
   have hcardY : Nat.card J * Nat.card C = Nat.card Y := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hJN
+    have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hJN
     rw [htop, hbot, Subgroup.card_top, Subgroup.card_bot, mul_one] at h
     exact h.symm
   have hPbot : ((D : Subgroup Y) ⊓ J) ⊓ ((D : Subgroup Y) ⊓ C) = ⊥ := by
@@ -87,14 +84,14 @@ theorem sylow_le_sup_inf_component {Y : Type} [Group Y] [Finite Y]
     s888_inf_le_normalizer_inf_centralizer (D : Subgroup Y) J
   have hcardP : Nat.card ↥(((D : Subgroup Y) ⊓ J) ⊔ ((D : Subgroup Y) ⊓ C)) =
       Nat.card ↥((D : Subgroup Y) ⊓ J) * Nat.card ↥((D : Subgroup Y) ⊓ C) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hPN
+    have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hPN
     rw [hPbot, Subgroup.card_bot, mul_one] at h
     exact h
   have hfJ : Nat.card J ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, J.one_mem⟩, inferInstance⟩
   have hfC : Nat.card C ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, C.one_mem⟩, inferInstance⟩
   have hfact : (Nat.card J * Nat.card C).factorization 2 =
       (Nat.card J).factorization 2 + (Nat.card C).factorization 2 := by
-    rw [Nat.factorization_mul hfJ hfC, Finsupp.add_apply]
+    rw [Nat.factorization_mul hfJ hfC, add_apply]
   have hcardD : Nat.card ↥(D : Subgroup Y) = 2 ^ (Nat.card Y).factorization 2 := by
     rw [hD.card_eq, Subgroup.card_top]
   have hcard : Nat.card ↥(((D : Subgroup Y) ⊓ J) ⊔ ((D : Subgroup Y) ⊓ C)) =
@@ -117,7 +114,7 @@ theorem conj_mem_of_mem_component {Y : Type} [Group Y] [Finite Y]
     s888_inf_le_normalizer_inf_centralizer (D : Subgroup Y) J
   intro x hx
   have hxP : x ∈ ((D : Subgroup Y) ⊓ J) ⊔ ((D : Subgroup Y) ⊓ C) := hle hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hPN).mp hxP
+  obtain ⟨a, ha, b, hb, rfl⟩ := (HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hPN).mp hxP
   have hda : d * a * d⁻¹ ∈ (D : Subgroup Y) ⊓ J := hdJ a ha
   have hdb : d * b * d⁻¹ = b := by
     have hcomm : d * b = b * d := Subgroup.mem_centralizer_iff.mp hb.2 d hd

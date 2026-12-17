@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.TwD5Mat
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAux
 public import CFSG.Mathlib.GroupTheory.CoxeterCentralLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -229,16 +230,6 @@ theorem normalizerMonoidHom_range_eq_ggAutomizer {G : Type} [Group G] (B : Subgr
     refine ⟨⟨g, hg⟩, MulEquiv.ext fun b => Subtype.ext ?_⟩
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
     exact (hφ b).symm
-
-theorem inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card {G : Type} [Group G] {E R : Subgroup G}
-    (hE : ∀ x ∈ E, x ^ 3 = 1) (hR : ¬ 3 ∣ Nat.card R) : E ⊓ R = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h3 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one (hE x hx.1)
-  have hR' : orderOf x ∣ Nat.card R := Subgroup.orderOf_dvd_natCard R hx.2
-  rcases (Nat.dvd_prime Nat.prime_three).mp h3 with h | h
-  · exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp h)
-  · exact absurd (h ▸ hR') hR
 
 theorem normal_subgroupOf_inf_of_wE6 {G : Type} [Group G] {B : Basis3 G (5 + 1)} {b₀ : G}
     {K E : Subgroup G} (hB : Adapted B b₀ K E) {ε : ZMod 3}
@@ -538,7 +529,7 @@ theorem not_mem_commutator_normalizer_of_wE6
       (hQn := hQn)
   obtain ⟨s', hs', hgen'⟩ := exists_liftable_generators_wE6 hs hgen
   have hW : Nat.card CoxeterMatrix.E₆.Group = Nat.card ↥(wE6 ε) := by
-    rw [card_coxeterE6_group, show Nat.card ↥(wE6 ε) = Nat.card (wE6 ε) from rfl,
+    rw [OrthF3.ct_od2_card_coxeterE6, show Nat.card ↥(wE6 ε) = Nat.card (wE6 ε) from rfl,
       card_wE6_eq_51840 hB hX hAut hdvd]
   have hb0N : b₀ ∈ N := hEN hb
   have hkerb : QuotientGroup.mk' (Q.subgroupOf N) ⟨b₀, hb0N⟩ ∈ π.ker := by

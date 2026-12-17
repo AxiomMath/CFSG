@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Step3
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAuxField
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAuxTorus
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -45,7 +46,7 @@ variable {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ} (D : Lang
 theorem bc_Qθ {q : ModGL τ K} (hq : q ∈ Qθ τ K) :
     bc D q ∈ Qθ τ D.L ∧
       heisCoord τ D.L (bc D q) = fun β => algebraMap K D.L (heisCoord τ K q β) := by
-  refine Qθ_induction (P := fun q => bc D q ∈ Qθ τ D.L ∧
+  refine IrredF4Aux.Aux5.Qθ_ind (P := fun q => bc D q ∈ Qθ τ D.L ∧
       heisCoord τ D.L (bc D q) = fun β => algebraMap K D.L (heisCoord τ K q β)) ?_ ?_ ?_ ?_ ?_ q hq
   · refine ⟨by rw [map_one]; exact one_mem _, ?_⟩
     rw [map_one, heisCoord_one, heisCoord_one]
@@ -65,7 +66,7 @@ theorem bc_Qθ {q : ModGL τ K} (hq : q ∈ Qθ τ K) :
   · intro β hβ t
     have e : bc D (pinnedX τ K β t) = pinnedX τ D.L β (algebraMap K D.L t) := baseChangeGL_pinnedX _ _ _
     rw [e]
-    refine ⟨pinnedX_mem_Qθ_of_mem_Deg1 hβ _, ?_⟩
+    refine ⟨IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ _, ?_⟩
     rw [(heisCoord_spec τ D.L).pinnedX_deg1 β hβ, (heisCoord_spec τ K).pinnedX_deg1 β hβ]
     funext γ
     by_cases h : γ = β
@@ -130,7 +131,7 @@ theorem frob_bc {q : ModGL τ K} (hq : q ∈ Qθ τ K) : frob (τ := τ) D.Fr (b
   have hfix : ∀ t : K, D.Fr (algebraMap K D.L t) = algebraMap K D.L t := by
     intro t
     rw [D.hFr, ← map_pow, Nat.card_eq_fintype_card, FiniteField.pow_card]
-  refine Qθ_induction (P := fun q => frob (τ := τ) D.Fr (bc D q) = bc D q) ?_ ?_ ?_ ?_ ?_ q hq
+  refine IrredF4Aux.Aux5.Qθ_ind (P := fun q => frob (τ := τ) D.Fr (bc D q) = bc D q) ?_ ?_ ?_ ?_ ?_ q hq
   · simp
   · intro x y _ _ hx hy
     rw [map_mul, map_mul, hx, hy]
@@ -216,7 +217,7 @@ theorem exists_lift (hw : w • highRoot τ = highRoot τ) {ε : (Fin τ.rank �
     rw [hFycoord] at this
     exact this.symm
   have hrange : ∀ β, ∃ k : K, algebraMap K D.L k = heisCoord τ D.L y β := fun β =>
-    CoordsAux.mem_range_algebraMap_of_pow_card (by rw [← D.hFr]; exact hfixy β)
+    LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [← D.hFr]; exact hfixy β)
   choose f hf using hrange
   have hfsupp : ∀ β, β ∉ Deg1 τ → f β = 0 := fun β hβ => by
     apply (algebraMap K D.L).injective

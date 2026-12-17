@@ -5,6 +5,9 @@ public import CFSG.Quasithin.H13.NQCoreEscapingResidual
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public import CFSG.Quasithin.H13.NQCoreEscapingCenter
 public import CFSG.Quasithin.H13.NQCoreEscapingCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,38 +16,13 @@ namespace CFSG.Quasithin.H13.NQCore
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 open scoped commutatorElement
 
-theorem alternatingGroup_six_exists_mul_ne :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  by_contra hab
-  push Not at hab
-  have hc : center (alternatingGroup (Fin 6)) = ⊥ := alternatingGroup.center_eq_bot (by simp)
-  obtain ⟨a, ha⟩ := exists_ne (1 : alternatingGroup (Fin 6))
-  have h1 : a ∈ center (alternatingGroup (Fin 6)) := mem_center_iff.mpr fun g => hab g a
-  rw [hc, mem_bot] at h1
-  exact ha h1
-
-theorem center_eq_bot_of_mulEquiv_alt6 {S : Type*} [Group S] (e : S ≃* alternatingGroup (Fin 6)) :
-    center S = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hc : center (alternatingGroup (Fin 6)) = ⊥ := alternatingGroup.center_eq_bot (by simp)
-  have h1 : e z ∈ center (alternatingGroup (Fin 6)) := by
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, mem_center_iff.mp hz y']
-  rw [hc, mem_bot] at h1
-  rw [mem_bot]
-  exact e.injective (h1.trans (map_one e).symm)
-
 theorem layer_eq_top_center_eq_bot_of_alt6 {S : Type*} [Group S]
     (e : S ≃* alternatingGroup (Fin 6)) : CFSG.layer S = ⊤ ∧ center S = ⊥ := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   exact ⟨CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Unit)
-    (S := fun _ => alternatingGroup (Fin 6)) (fun _ => alternatingGroup_six_exists_mul_ne)
+    (S := fun _ => alternatingGroup (Fin 6)) (fun _ => LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian)
     (e.trans (MulEquiv.piUnique fun _ : Unit => alternatingGroup (Fin 6)).symm),
-    center_eq_bot_of_mulEquiv_alt6 e⟩
+    center_eq_bot_six e⟩
 
 section Quotient
 
@@ -127,8 +105,8 @@ theorem kerIn_le_pCore_sup {T X Y : Subgroup Q} [Y.Normal] (hT : IsPGroup 2 T)
     refine (QuotientGroup.eq_one_iff _).mp ?_
     rw [QuotientGroup.mk_pow]
     exact congrArg Subtype.val h1
-  refine E1.mem_of_pow_mem_of_coprime (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hJodd))
-    (mem_sup_right (mem_inf.mpr ⟨hk, pow_mem hx _⟩)) (mem_sup_left hm)
+  refine mem_of_pow_mem_of_pow_mem (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hJodd))
+    (Subgroup.mem_sup_right (mem_inf.mpr ⟨hk, pow_mem hx _⟩)) (Subgroup.mem_sup_left hm)
 
 theorem commutator_mem_pCore_of_center {Y J : Subgroup Q} [Y.Normal]
     (hcen : ((Y ⊓ J).subgroupOf Y).map (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥Y)) ≤
@@ -160,8 +138,8 @@ theorem inEFor_one_of_alt6_section {Q : Type} [Group Q]
   obtain ⟨e⟩ := he
   refine inEFor_one_of_alt6_quotient hT (kerIn_le_pCore_sup hT.isPGroup hYT hJodd)
     (commutator_mem_pCore_of_center hcen) hY ⟨e⟩
-    (centralizer_map_eq_bot hT hTX hYT (center_eq_bot_of_mulEquiv_alt6 e)) ?_
-  rw [E1.pCoreOf_top_eq]
+    (centralizer_map_eq_bot hT hTX hYT (center_eq_bot_six e)) ?_
+  rw [B6.pCoreOf_top]
   exact eq_bot_of_isPGroup_quotient_kerIn hT hTX _
     (CFSG.LieType.BorelTits.pCore_isPGroup 2)
 

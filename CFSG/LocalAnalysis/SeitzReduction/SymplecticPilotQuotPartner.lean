@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14Partner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14PartnerSp
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotTransfer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,7 +95,7 @@ theorem card_le_card_fixedSubgroup_quot_of_mem_normalizer [Finite G] {G₀ L : S
     (hZ : Odd (Nat.card (center G₀))) (hgN : g ∈ normalizer (G₀ : Set G))
     (hg : g⁻¹ * t * g ∈ normalizer (G₀ : Set G)) :
     Nat.card L ≤ Nat.card (fixedSubgroup (centerQuotAction G₀ ⟨g⁻¹ * t * g, hg⟩)) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   set β := G₀.normalizerMonoidHom ⟨g⁻¹, inv_mem hgN⟩ with hβ
   have hβapp : ∀ y : G₀, ((β y : G₀) : G) = g⁻¹ * y * g := fun y => by
     rw [hβ, Subgroup.normalizerMonoidHom_apply_apply_coe, inv_inv]
@@ -157,7 +159,7 @@ theorem false_of_spPartnerShapeQuot (hset : SeitzSetting G L) {m f : ℕ} (hKc :
   set θs := centerQuotAction G₀ ⟨g⁻¹ * t * g, hg⟩ with hθs
   obtain ⟨xb0, η, p, hα, hηx, hxx, ⟨β₀, hβ₀⟩, hFle, hFperf, hFcard, hFtor⟩ := hsh
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
@@ -293,7 +295,7 @@ theorem false_of_spPartnerShapeQuot (hset : SeitzSetting G L) {m f : ℕ} (hKc :
         ⟨x₀, le_normalizer x₀.2⟩ from rfl, centerQuotAction_of_mem G₀ x₀.2, Subtype.coe_eta,
         hx₀π]
       change θs * MulAut.conj xb0 = η
-      rw [hα, mul_assoc, mulAut_mul_conj_eq_of_apply_eq hηx, ← mul_assoc, ← map_mul, hxx,
+      rw [hα, mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, ← map_mul, hxx,
         map_one, one_mul]
     have hhG : h ∈ normalizer (G₀ : Set G) := htransfer h hhN β₀ (by rw [hθh]; exact hβ₀)
     have hgG : g ∈ normalizer (G₀ : Set G) := by

@@ -17,7 +17,7 @@ theorem numFactAt_m11
   refine numFactAt_of_not_dvd_aut (fun L _ _ _ ⟨e⟩ hdvd => ?_)
   have hcard : Nat.card (NativeSporadic.Carrier .M11) = 7920 := CFSG.Sporadic.Mathieu.card_M11
   have hcen : Subgroup.center (NativeSporadic.Carrier .M11) = ⊥ :=
-    CFSG.Sporadic.Schreier.m11_center_eq_bot'
+    ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have hA : Nat.card (MulAut L) ≤ 7920 := by
     have h : Nat.card (MulAut (NativeSporadic.Carrier .M11)) ≤
         Nat.card (NativeSporadic.Carrier .M11) := CFSG.Sporadic.Schreier.m11_mulAut_card
@@ -33,7 +33,7 @@ theorem numFactAt_m11
     rw [Nat.card_congr e.toEquiv]
     exact hcard
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   have : Finite (MulAut L) :=
     Finite.of_injective (fun f : MulAut L => (f : L → L)) DFunLike.coe_injective
   have hB : Nat.card L ≤ Nat.card (MulAut L) := Nat.card_le_card_of_injective _ hinj

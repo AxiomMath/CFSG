@@ -37,8 +37,6 @@ theorem Q2_mul_self (q : Q2) : q * q = 1 := by
 
 theorem Q2_one_mul_g2 : (1 : Q2) * g2 = g2 := one_mul _
 
-theorem g2_mul_g2' : g2 * g2 = 1 := g2_mul_g2
-
 namespace W5
 
 theorem ext' {w w' : W5} (h1 : w.left 1 = w'.left 1) (h2 : w.left g2 = w'.left g2)

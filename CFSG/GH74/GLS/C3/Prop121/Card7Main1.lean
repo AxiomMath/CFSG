@@ -7,6 +7,10 @@ public import CFSG.GH74.GLS.C3.Layer3.Basic
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +43,7 @@ theorem numMoved_eq_four_of_card (g : A11) (hg : orderOf g = 2)
     have hY : orderOf altY11 = 2 := orderOf_altY _
     have hconj : IsConj g altY11 :=
       isConj_alternating_of_numMoved_eq 11 g altY11 hg hY (by rw [h8, numMoved_altY11])
-    rw [card_centralizer_eq_of_isConj hconj, card_cent_altY11] at hc
+    rw [natCard_centralizer_eq_of_isConj hconj, card_cent_altY11] at hc
     norm_num [Nat.factorial] at hc
 
 theorem count_xtype (hSyl : SylFacts) (hap : IsApproxTo G A11) (x : G) (hx : orderOf x = 2)
@@ -55,7 +59,7 @@ theorem count_xtype (hSyl : SylFacts) (hap : IsApproxTo G A11) (x : G) (hx : ord
     rw [show d * x * d⁻¹ = MulAut.conj d x from rfl, MulEquiv.orderOf_eq]; exact hx
   have hxx0 : IsConj x (x0 : G) := isConj_iff.2 ⟨d, rfl⟩
   have hc0 : Nat.card ↥(centralizer ({(x0 : G)} : Set G)) = 4 * Nat.factorial 7 := by
-    rw [← card_centralizer_eq_of_isConj hxx0]; exact hcx
+    rw [← natCard_centralizer_eq_of_isConj hxx0]; exact hcx
   have hφx0o : orderOf (φ x0 : A11) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]; exact hx0o
   have hφx0 : numMoved (((φ x0 : ↥(S' : Subgroup A11)) : A11) : Perm (Fin 11)) = 4 := by
@@ -92,7 +96,7 @@ theorem count_xtype (hSyl : SylFacts) (hap : IsApproxTo G A11) (x : G) (hx : ord
       (orderOf ((e1 u : ↥(S0 : Subgroup G)) : G) = 2 ∧ IsConj x ((e1 u : ↥(S0 : Subgroup G)) : G)) := by
     intro u
     have hc : IsConj (u : G) (h⁻¹ * (u : G) * h) := isConj_iff.2 ⟨h⁻¹, by simp [mul_assoc]⟩
-    have ho : orderOf (h⁻¹ * (u : G) * h) = orderOf (u : G) := (orderOf_eq_of_isConj' hc).symm
+    have ho : orderOf (h⁻¹ * (u : G) * h) = orderOf (u : G) := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm
     show _ ↔ (orderOf (h⁻¹ * (u : G) * h) = 2 ∧ IsConj x (h⁻¹ * (u : G) * h))
     rw [ho]
     exact and_congr_right (fun _ => ⟨fun h' => h'.trans hc, fun h' => h'.trans hc.symm⟩)

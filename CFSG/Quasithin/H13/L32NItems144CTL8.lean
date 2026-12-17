@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.L32NItems144CTL7
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.H13.L32NItems144CTL1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -30,8 +34,8 @@ theorem card_quot_le {K : Subgroup G}
         rw [Nat.card_congr f.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
           Fintype.card_fin]
         decide
-      · obtain ⟨f⟩ := nonempty_equiv_SL32_of_lieModel h3
-        rw [Nat.card_congr f.toEquiv, HSType.card_SL_three_two]
+      · obtain ⟨f⟩ := LieModel.nonempty_mulEquiv_SL_three_two h3
+        rw [Nat.card_congr f.toEquiv, E9P2.FinL3.card_sl3]
 
 section Setup
 
@@ -76,7 +80,7 @@ theorem isFaithfulLocal_K₀ (h12213 : Stmt12_2_13) (h13322 : Stmt13_3_2_two)
   have htp : IsPGroup 2 ↥(Subgroup.zpowers t) :=
     S.hyp.fsu.sylow.1.to_le (Subgroup.zpowers_le.mpr htT)
   have hO : pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) ≠ ⊥ := fun hb =>
-    ht1 (by have := mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
+    ht1 (by have := Vol2.Ch10.SecB.mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
   have hH : InH (P : Subgroup G) (Subgroup.centralizer ({t} : Set G)) := ⟨hP ▸ hTX, hO⟩
   have hchar := charTwo_of_inH S.hyp.fsu.qtke.2.1 P hH
   obtain ⟨-, -, hred⟩ := conjClosure_isTwoReducedIn_of_charTwo
@@ -114,11 +118,11 @@ theorem inf_pCoreOf_eq {h : G} {K₀ : Subgroup G} (hLK : L.map (MulAut.conj h).
   have hle : L₀ ⊓ pCoreOf 2 K₀ ≤ V.map (MulAut.conj h).toMonoidHom := by
     rw [← hO]
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left hn hp
-  have hL₀c : Nat.card L₀ = 1344 := by rw [hL₀, card_map_conj, S.cardL]
+  have hL₀c : Nat.card L₀ = 1344 := by rw [hL₀, card_map_mulAutConj, S.cardL]
   have h1 := card_eq_card_imageOTwoQuot_mul K₀ L₀ hLK
   have h2 : Nat.card (imageOTwoQuot K₀ L₀) ≤ 168 := (Subgroup.card_le_card_group _).trans hK₀
   rw [hL₀c] at h1
-  have h8 : Nat.card ↥(V.map (MulAut.conj h).toMonoidHom) = 8 := by rw [card_map_conj, S.card8]
+  have h8 : Nat.card ↥(V.map (MulAut.conj h).toMonoidHom) = 8 := by rw [card_map_mulAutConj, S.card8]
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [h8]
   by_contra hlt

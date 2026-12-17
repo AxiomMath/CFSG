@@ -201,7 +201,7 @@ theorem main_contradiction [Finite G]
   have hzE : zOf e ∈ Esub e := Subgroup.subset_closure (by simp)
   have hz2 : zOf e ^ 2 = 1 := by
     rw [pow_two]
-    exact zOf_mul_self hone hlet
+    exact zOf_sq hone hlet
   have htN : ∀ x ∈ Mf, t' * x * t'⁻¹ ∈ Mf := fun x hx =>
     hst.compl.conj_mem t' (hEP ht'E) x hx
   have hzN : ∀ x ∈ Mf, zOf e * x * (zOf e)⁻¹ ∈ Mf := fun x hx =>
@@ -224,7 +224,7 @@ theorem main_contradiction [Finite G]
     rcases hst.t'_mem with h1 | h1
     · rw [h1]
       exact orderOf_e4z hone hlet
-    · rw [h1, mul_assoc, zOf_mul_self hone hlet, mul_one]
+    · rw [h1, mul_assoc, zOf_sq hone hlet, mul_one]
       exact orderOf_e4 hone hlet
   have htzC : ∀ c' ∈ Mf, (t' * zOf e) * c' = c' * (t' * zOf e) → c' ^ 3 = 1 := fun c' hc' hcu => by
     obtain ⟨c0, hc0⟩ := conj_zOf_of_orderOf hO (t' * zOf e) hord_tz

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTExcl
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,12 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.GH74.GLS.Stage12
   CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 variable {k : Kind} {Y : Type} [Group Y]
-
-theorem card_of_alt {n : ℕ} (hn : 2 ≤ n) (e : Y ≃* alternatingGroup (Fin n)) :
-    Nat.card Y = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
 
 theorem not_kindFactorAll_alt (hk : IsClassicalKind k) {n : ℕ} (hn8 : 8 ≤ n) (hn11 : n ≤ 11)
     (hY : Nonempty (Y ≃* alternatingGroup (Fin n))) : ¬ KindFactorAll k Y := by

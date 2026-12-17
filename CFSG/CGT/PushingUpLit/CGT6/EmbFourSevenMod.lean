@@ -150,11 +150,11 @@ variable {V : Type} [CommGroup V] [Finite V] {Y : Subgroup (MulAut V)} [Group.Is
     by simp [Finset.sum_add_distrib, ha.2, hb.2]⟩
   inv_mem' := fun {a} ha => ⟨fun j hj => by simp [ha.1 j hj], by simp [ha.2]⟩
 
-theorem card_movedSumZero_le {n : ℕ} (σ : Equiv.Perm (Fin n)) (h5 : σ.support.card = 5) :
+theorem card_movedSumZero_le {n : ℕ} (σ : Equiv.Perm (Fin n)) (h5 : σ.supportFinset.card = 5) :
     Nat.card (movedSumZero σ) ≤ 16 := by
   classical
-  obtain ⟨i₀, hi₀⟩ : σ.support.Nonempty := Finset.card_pos.mp (by omega)
-  let g : ↥(movedSumZero σ) → (↥(σ.support.erase i₀) → ZMod 2) := fun w j =>
+  obtain ⟨i₀, hi₀⟩ : σ.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
+  let g : ↥(movedSumZero σ) → (↥(σ.supportFinset.erase i₀) → ZMod 2) := fun w j =>
     Multiplicative.toAdd (w : Multiplicative (Fin n → ZMod 2)) j.1
   have hinj : Function.Injective g := by
     intro w w' h
@@ -164,9 +164,9 @@ theorem card_movedSumZero_le {n : ℕ} (σ : Equiv.Perm (Fin n)) (h5 : σ.suppor
     have hne : ∀ j, j ≠ i₀ → Multiplicative.toAdd (w : Multiplicative (Fin n → ZMod 2)) j =
         Multiplicative.toAdd (w' : Multiplicative (Fin n → ZMod 2)) j := by
       intro j hj
-      by_cases hjs : j ∈ σ.support
+      by_cases hjs : j ∈ σ.supportFinset
       · exact congrFun h ⟨j, Finset.mem_erase.mpr ⟨hj, hjs⟩⟩
-      · have := Equiv.Perm.notMem_support.mp hjs
+      · have := Equiv.Perm.notMem_supportFinset_iff.mp hjs
         rw [w.2.1 j this, w'.2.1 j this]
     by_cases hj : j = i₀
     · subst hj
@@ -182,8 +182,8 @@ theorem card_movedSumZero_le {n : ℕ} (σ : Equiv.Perm (Fin n)) (h5 : σ.suppor
       exact add_right_cancel (h1.trans h2.symm)
     · exact hne j hj
   have h1 := Nat.card_le_card_of_injective g hinj
-  have h2 : Nat.card (↥(σ.support.erase i₀) → ZMod 2) = 16 := by
-    have h4 : Nat.card ↥(σ.support.erase i₀) = 4 := by
+  have h2 : Nat.card (↥(σ.supportFinset.erase i₀) → ZMod 2) = 16 := by
+    have h4 : Nat.card ↥(σ.supportFinset.erase i₀) = 4 := by
       rw [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_erase_of_mem hi₀, h5]
     rw [Nat.card_fun, h4, Nat.card_zmod]
     norm_num
@@ -201,7 +201,7 @@ theorem card_commV_le_alt (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ}
         (Multiplicative.toAdd (ψ ⟨u, hu⟩))))
     {x : MulAut V} (hxY : x ∈ Y) (hx5 : x ^ 5 = 1)
     (hsupp : ((yuTheta Y φ ⟨x, hxY⟩ : alternatingGroup (Fin n)) :
-      Equiv.Perm (Fin n)).support.card = 5) :
+      Equiv.Perm (Fin n)).supportFinset.card = 5) :
     Nat.card (commV (Subgroup.zpowers x)) ≤ 16 := by
   set σ : Equiv.Perm (Fin n) :=
     ((yuTheta Y φ ⟨x, hxY⟩ : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) with hσ

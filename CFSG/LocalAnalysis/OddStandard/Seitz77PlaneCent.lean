@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77PlaneReg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem isSylowOf_centralizer (F : Facts A) (d : Datum A) (hR : Radicals d.V V�
   have hDsyl : IsSylowOf 2 D C := ⟨D₀, rfl⟩
   have hED : (d.E W : Subgroup G) ≤ D := fun x hx =>
     ⟨⟨x, hEC hx⟩, hD₀ (mem_subgroupOf.mpr hx), rfl⟩
-  have htE : d.t ∈ (d.E W : Subgroup G) := mem_sup_right (mem_zpowers _)
+  have htE : d.t ∈ (d.E W : Subgroup G) := Subgroup.mem_sup_right (mem_zpowers _)
   have hDE : D ≤ (d.E W : Subgroup G) := by
     intro x hx
     have hxC : x ∈ C := hDsyl.le hx
@@ -37,11 +39,11 @@ theorem isSylowOf_centralizer (F : Facts A) (d : Datum A) (hR : Radicals d.V V�
     have hxN : x ∈ normalizer (A : Set G) :=
       (centralizer_t_facts d.sector).1 (mem_centralizer_singleton_iff.mpr hxt)
     have hxW : ∀ w ∈ W, x * w = w * x := fun w hw =>
-      (mem_centralizer_iff.mp hxC w (mem_sup_left hw)).symm
-    obtain ⟨w, hw, k, hk, rfl⟩ := mem_sup_of_commute
+      (mem_centralizer_iff.mp hxC w (Subgroup.mem_sup_left hw)).symm
+    obtain ⟨w, hw, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha k hk => mem_centralizer_iff.mp hk a (hWV ha).2) (hcent x hxN hxW)
     have hkD : k ∈ D := by
-      have := D.mul_mem (D.inv_mem (hED (mem_sup_left hw))) hx
+      have := D.mul_mem (D.inv_mem (hED (Subgroup.mem_sup_left hw))) hx
       simpa using this
     have hsg := F.sg_eq_zpowers d hR hα
     have hDK : D ⊓ centralizer (A : Set G) = sg A d.R :=
@@ -50,7 +52,7 @@ theorem isSylowOf_centralizer (F : Facts A) (d : Datum A) (hR : Radicals d.V V�
         exact (zpowers_le).mpr ⟨hED htE, d.t_mem_K⟩)
     have hkR : k ∈ sg A d.R := hDK ▸ ⟨hkD, hk⟩
     rw [hsg] at hkR
-    exact mul_mem (mem_sup_left hw) ((zpowers_le.mpr htE) hkR)
+    exact mul_mem (Subgroup.mem_sup_left hw) ((zpowers_le.mpr htE) hkR)
   rw [show D = (d.E W : Subgroup G) from le_antisymm hDE hED] at hDsyl
   exact hDsyl
 
@@ -124,7 +126,7 @@ theorem exists_oddComplement (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁
     exact ho
   refine ⟨K.map C.subtype, map_subtype_le _, hOodd, fun n hn o ho => ?_, hsup, hinf⟩
   have hoC : o ∈ C := map_subtype_le _ ho
-  refine hodd _ (conj_mem_centralizer_of_mem_normalizer hn hoC) ?_
+  refine hodd _ (centralizer_normalized hn hoC) ?_
   rw [← (SemiconjBy.conj_mk n o).orderOf_eq]
   exact hOodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
 

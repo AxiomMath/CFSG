@@ -87,7 +87,4 @@ theorem s16t3_gl3_transitive_card (K : Subgroup (Matrix.GeneralLinearGroup (Fin 
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
 
-theorem s16t3_gl3_isSimpleGroup : IsSimpleGroup (Matrix.GeneralLinearGroup (Fin 3) (ZMod 2)) :=
-  CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
-
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

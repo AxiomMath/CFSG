@@ -53,3 +53,32 @@ structure Facts : Prop where
     ∃ p : Equiv.Perm (Fin 6), rho p = g
 
 end Certificates.Asc82NormA6
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega.T84Mod
+open Certificates.Asc82NormA6
+
+public theorem _root_.CFSG.OddStandard.SmallF3.Omega.t84Rel_map {M N : Type*} [Monoid M] [Monoid N] (f : M →* N) {x y : M} (h : Rel x y) :
+    Rel (f x) (f y) := by
+  unfold Certificates.Asc82NormA6.Rel at h ⊢
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [map_pow, map_one] using congrArg f h1
+  · simpa only [map_pow, map_one] using congrArg f h2
+  · simpa only [map_mul, map_pow, map_one] using congrArg f h3
+  · simpa only [map_mul, map_pow, map_one] using congrArg f h4
+  · simpa only [map_mul, map_pow, map_one] using congrArg f h5
+  · simpa only [map_mul, map_pow, map_one] using congrArg f h6
+
+end CFSG.OddStandard.SmallF3.Omega.T84Mod
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Certificates.Asc82NormA6
+
+public lemma sigma_ne_one : sigma ≠ 1 := by
+  intro h
+  have h0 : sigma 0 = (1 : Equiv.Perm (Fin 6)) 0 := by rw [h]
+  exact absurd h0 (by decide)
+
+end CFSG.OddStandard.SmallF3.Omega

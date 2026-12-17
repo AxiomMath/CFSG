@@ -33,7 +33,7 @@ theorem iel_spec
 omit hbH hb5 in
 theorem mem_normalizer_of_inv {c : G} (hc : c * b * c⁻¹ = b⁻¹) :
     c ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [← conj_zpow, hc, inv_zpow']
   exact Subgroup.zpow_mem_zpowers _ _
@@ -101,7 +101,7 @@ theorem T5_le_RB5 : M.T5 b ≤ RB5 hbH hb5 := by
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       exact conj_mem_T5_of_NHB g.2 hx⟩
   have hp : IsPGroup 2 ((M.T5 b).subgroupOf (M.NHB b)) := by
-    rw [IsPGroup.iff_card, card_subgroupOf_of_le hT5N, card_T5 hbH hb5]
+    rw [IsPGroup.iff_card, GH74.GLS.TwoThin.card_subgroupOf_eq hT5N, card_T5 hbH hb5]
     exact ⟨3, by norm_num⟩
   intro x hx
   have h := hp.le_sylow_of_normal (exists_sylow_NHB hbH hb5).choose
@@ -252,7 +252,7 @@ theorem eq_z_of_central_RB5
 theorem H_inf_normalizer_P5_le {g : G} (hgH : g ∈ ruH M.T)
     (hgN : g ∈ Subgroup.normalizer (P5 b : Set G)) :
     g ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
   have hyP : y ∈ P5 b := zpowers_le_P5 hb5 hy
   have hgy : g * y * g⁻¹ ∈ P5 b := (Subgroup.mem_normalizer_iff.mp hgN y).mp hyP
   have hzg : M.z * g = g * M.z := M.mem_H_iff_comm.mp hgH
@@ -268,7 +268,7 @@ theorem H_inf_normalizer_P5_le {g : G} (hgH : g ∈ ruH M.T)
 omit hbH hb5 in
 theorem normalizer_B5_le_normalizer_P5 :
     Subgroup.normalizer (Subgroup.zpowers b : Set G) ≤ Subgroup.normalizer (P5 b : Set G) :=
-  fun _ hc => mem_normalizer_of_conj_mem fun _ hx => conj_mem_P5_of_normalizes hc hx
+  fun _ hc => A4.mem_normalizer_of_conj_mem fun _ hx => conj_mem_P5_of_normalizes hc hx
 
 theorem eq_RB5_of_le_normalizer_P5
     {S : Subgroup G} (hS : IsPGroup 2 S) (hRS : RB5 hbH hb5 ≤ S)
@@ -282,7 +282,7 @@ theorem eq_RB5_of_le_normalizer_P5
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent S := hS.isNilpotent
   obtain ⟨s, hsN, hsR⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Rs hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent Rs hlt)
   have hconj : ∀ r ∈ RB5 hbH hb5, (s : G) * r * (s : G)⁻¹ ∈ RB5 hbH hb5 := by
     intro r hr
     have h := (Subgroup.mem_normalizer_iff.mp hsN ⟨r, hRS hr⟩).mp
@@ -341,7 +341,7 @@ theorem card_RB5
           exact ⟨x, hx, rfl⟩⟩ }
   have h := S.card_eq_multiplicity
   rw [show (S : Subgroup NB) = (RB5 hbH hb5).subgroupOf NB from rfl,
-    card_subgroupOf_of_le hRN, card_normalizer_B5 hbH hb5] at h
+    GH74.GLS.TwoThin.card_subgroupOf_eq hRN, card_normalizer_B5 hbH hb5] at h
   rw [h]
   have : (4000 : ℕ).factorization 2 = 5 := by
     rw [show (4000 : ℕ) = 2 ^ 5 * 125 by norm_num, Nat.factorization_mul (by norm_num)

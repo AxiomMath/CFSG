@@ -39,10 +39,10 @@ theorem commutator_component_modOdd3 (d : Std20Frame K K' J S R R' W V z t)
     {L : Subgroup (CFSG.ClassicalInvolution.Balance.OddQuot z)} (hL : CFSG.IsComponent L) : ⁅L, modOdd z M⁆ = ⊥ := by
   have hsubC : IsSubnormal M (Subgroup.centralizer ({z} : Set G)) :=
     Q3CL.ClassicalClause.isSubnormal_of_uniqueInvolution d.late_cls hM hzM
-  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hsubC
+  have hMC : M ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hsubC
   have hsolv : Group.IsSolvable ↥(modOdd z M) :=
-    isSolvable_modOdd3 hMC (d.isSolvable_member hM)
-  rcases CFSG.LocalCores.component_subnormal_subgroup hL (isSubnormal_modOdd3 hsubC) with h | h
+    Q3T7P24.isSolvable_modOdd_of_solvable hMC (d.isSolvable_member hM)
+  rcases CFSG.LocalCores.component_subnormal_subgroup hL (Q3T7P24.isSubnormal_modOdd_of_subnormal hsubC) with h | h
   · exfalso
     have : Group.IsSolvable ↥L :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h)

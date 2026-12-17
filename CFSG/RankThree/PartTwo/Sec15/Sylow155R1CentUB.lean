@@ -4,6 +4,9 @@ import CFSG.RankThree.PartTwo.Sec11.TwoStarProofLFTools
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.RankThree.PartTwo.Sec3.AlternatingSLTwoLocalRank
 import CFSG.RankThree.PartTwo.Sec11.Item116EiiCoprime
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -95,7 +98,7 @@ theorem res1Cent_exists_ub_rep {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p
         rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
       have hM : CFSG.Open.IsTwoLocal
           (Subgroup.normalizer (Subgroup.zpowers (t : G) : Set G)) := by
-        refine ⟨_, ?_, TwoStarProof.isPGroup_zpowers_of_pow htk', rfl⟩
+        refine ⟨_, ?_, GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two htk', rfl⟩
         intro h1
         apply ht1'
         have : (t : G) ∈ Subgroup.zpowers (t : G) := Subgroup.mem_zpowers _

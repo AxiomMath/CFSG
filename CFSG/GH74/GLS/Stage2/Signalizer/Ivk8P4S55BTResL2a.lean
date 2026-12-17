@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.BorelPGL
 public import CFSG.GH74.GLS.IVK.L2.BorelSylow
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -75,17 +76,6 @@ theorem exists_eq_bor_of_normalizes {W : Subgroup PSL(2, F)}
   have : g = bor a b * (bor τ 0)⁻¹ := by rw [← hab]; group
   rw [this, bor_inv_zero, bor_mul, mul_zero, zero_add]
 
-theorem units_eq_one_or_neg_one {a : Fˣ} (h : a * a = 1) : a = 1 ∨ a = -1 := by
-  have h' : ((a : F) - 1) * ((a : F) + 1) = 0 := by
-    have := congrArg Units.val h
-    simp only [Units.val_mul, Units.val_one] at this
-    linear_combination this
-  rcases mul_eq_zero.mp h' with h1 | h1
-  · left
-    exact Units.ext (by simpa [sub_eq_zero] using h1)
-  · right
-    exact Units.ext (by simp [eq_neg_iff_add_eq_zero.mpr h1])
-
 theorem bor_eq_of_involutions (h2 : (2 : F) ≠ 0) {a a' : Fˣ} {b b' : F}
     (h : bor a b * bor a b = 1) (h' : bor a' b' * bor a' b' = 1)
     (hp : bor a b * bor a' b' * (bor a b * bor a' b') = 1) (h1 : bor a b ≠ 1)
@@ -93,7 +83,7 @@ theorem bor_eq_of_involutions (h2 : (2 : F) ≠ 0) {a a' : Fˣ} {b b' : F}
   have hneg : ∀ {c : Fˣ} {d : F}, bor c d * bor c d = 1 → bor c d ≠ 1 → c = -1 := by
     intro c d hc hc1
     rw [bor_mul, bor_eq_one_iff] at hc
-    rcases units_eq_one_or_neg_one hc.1 with rfl | rfl
+    rcases Final.ModelBlock.units_sq_eq_one hc.1 with rfl | rfl
     · exfalso
       apply hc1
       rw [bor_eq_one_iff]

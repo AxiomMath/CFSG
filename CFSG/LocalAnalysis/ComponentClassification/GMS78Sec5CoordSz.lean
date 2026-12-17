@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315SzR2
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5VLikeField
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_rootCoords_of_sz {L P : Subgroup G} (hZ : Odd (Nat.card (center L
     rw [hyb, ← map_inv, ← map_mul, ← map_mul]
     rfl
   have hybN : yb ∈ normalizer ((rootSub a : Subgroup (SuzukiMatrixGroup a)) : Set _) := by
-    refine mem_normalizer_of_conj_mem_of_finite fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     obtain ⟨x, hx, rfl⟩ := hΨsurj s hs
     have hx' : y * x * y⁻¹ ∈ P := (mem_normalizer_iff.mp hyP x).mp hx
     have := hΨP _ hx'
@@ -274,7 +275,7 @@ theorem exists_rootCoords (hS : SzR G L T R a y d) :
     hS.sec3.isSylowOf_T₁ hyL hyN
   have hdy : ∀ x ∈ T ⊓ L, d⁻¹ * x * d = y⁻¹ * x * y := fun x hx => by
     simpa using inv_pow_conj_eq hS.mem_normalizer_gmsW hS.torus.mem_normalizer_gmsW hS.conj_eq 1
-      x (mem_sup_left hx)
+      x (Subgroup.mem_sup_left hx)
   have hd : RootCoords (T ⊓ L) a d u v κ :=
     ⟨h.mul, h.inj, h.surj, fun x hx => hdy x hx ▸ h.conj_mem x hx,
       fun x hx => hdy x hx ▸ h.conj_u x hx, fun x hx hu => hdy x hx ▸ h.conj_v x hx hu⟩

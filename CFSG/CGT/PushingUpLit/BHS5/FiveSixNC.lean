@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.HomTransfer
 public import CFSG.Quasithin.Background.A1a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_noncomm_of_nonabelian {P T M Y A : Subgroup (MulAut V)} (hmin : M
   have hDP : D ≤ P := inf_le_left
   have hDn : P ≤ Subgroup.normalizer (D : Set (MulAut V)) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, A1a.le_normalizer_centralizer hYn hg⟩
+      ⟨Subgroup.le_normalizer hg, le_normalizer_centralizer_of hYn hg⟩
   by_cases hDM : D ≤ M
   · have h33 := three_three_a hmin.syl hmin.lt_P hmin.max hDP hDn hDM
     have hDT : D ⊓ T ≤ pCoreOf 2 P := le_pCoreOf_of_le_normalizer 2

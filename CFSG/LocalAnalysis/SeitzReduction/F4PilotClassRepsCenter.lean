@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassReps
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -30,8 +32,8 @@ theorem exists_rootChar_eq (A B : Kˣ) : ∃ a : Fin Tag.F4.rank → Kˣ,
   obtain ⟨h1, h2, h3, h4⟩ := f4Pairing_rootR_rootS
   refine ⟨(fun i : Fin Tag.F4.rank => A ^ corootOne i) *
     (fun i : Fin Tag.F4.rank => B ^ corootFour i), ?_, ?_⟩
-  · rw [rootChar_mul_tuple, rootChar_zpow, rootChar_zpow, h1, h3, zpow_one, zpow_zero, mul_one]
-  · rw [rootChar_mul_tuple, rootChar_zpow, rootChar_zpow, h2, h4, zpow_one, zpow_zero, one_mul]
+  · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_zpow, rootChar_zpow, h1, h3, zpow_one, zpow_zero, mul_one]
+  · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_zpow, rootChar_zpow, h2, h4, zpow_one, zpow_zero, one_mul]
 
 section Center
 
@@ -47,7 +49,7 @@ theorem exists_eq_f4x_44_mul_f4x_47_of_commute [Finite K] [CharP K 2] {g : adjoi
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     rw [hg x (heightSeries_le_posUnipotent 3 hx), mul_inv_cancel_right]
   have hg' : g = ⟨u, huC⟩ :=
-    CFSG.ComponentClassification.UnbalancedCatalog.conj_injective center_adjointGroup_eq_bot hgu
+    conj_injective_of_center_bot center_adjointGroup_eq_bot hgu
   have hgU : (g : ModGL .F4 K) ∈ posUnipotent .F4 K := by
     rw [hg']
     exact hu
@@ -131,7 +133,7 @@ theorem exists_conj_eq_f4x_44_mul_f4x_47_of_mem_centralizer [Finite K] [CharP K 
   have hU : (U : Subgroup (adjointGroup .F4 K)) =
       (posUnipotentSylow (K := K) : Subgroup (adjointGroup .F4 K)).map
         (MulAut.conj g).toMonoidHom := by
-    rw [← hg, coe_smul_sylow_eq_map]
+    rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj]
   refine ⟨g, hU, exists_eq_f4x_44_mul_f4x_47_of_commute fun u hu => ?_⟩
   have huC : u ∈ adjointGroup .F4 K := posUnipotent_le_adjointGroup hu
   have hmem : g * ⟨u, huC⟩ * g⁻¹ ∈ (U : Subgroup (adjointGroup .F4 K)) := by

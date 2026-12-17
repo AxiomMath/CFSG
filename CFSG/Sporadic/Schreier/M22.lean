@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.M22Check
 public import CFSG.Monster.B.Mathieu.M22Order
 public import CFSG.Sporadic.Schreier.Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,10 +12,6 @@ namespace CFSG.Sporadic.Schreier
 open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Monster.B.Mathieu
 open CFSG.Sporadic.Th CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem m22_card : Nat.card NativeSporadic.M22 = 443520 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h⟩ := fam_M22_order
-  exact h
 
 theorem m22Certificate_originalSubgroup :
     m22Certificate.originalSubgroup = NativeSporadic.M22 := by
@@ -58,7 +55,7 @@ theorem at_m22_schreier :
     Nat.card (Outer NativeSporadic.M22) ≤ 4 ∧ IsMulCommutative (Outer NativeSporadic.M22) ∧
       Group.IsSolvable (Outer NativeSporadic.M22) := by
   obtain ⟨ha, hb, hab, hc, -, -, hT⟩ := at_m22_image_pair_count
-  exact outer_schreier_of_counts fam_m22_simplicity.2.2 (closure_pair_eq_top m22_eq _ _) ha hb
-    hab hc (by norm_num) m22_card (by norm_num) hT (by norm_num) le_rfl
+  exact outer_schreier_of_counts fam_m22_simplicity.2.2 (closure_pair_top m22_eq _ _) ha hb
+    hab hc (by norm_num) CFSG.Sporadic.Mathieu.card_M22 (by norm_num) hT (by norm_num) le_rfl
 
 end CFSG.Sporadic.Schreier

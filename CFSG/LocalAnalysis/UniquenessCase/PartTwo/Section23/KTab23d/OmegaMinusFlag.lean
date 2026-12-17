@@ -18,16 +18,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWeylLift
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.ClassicalGroups.Orthogonal.RootGroupFixedCard
 import CFSG.GroupTheory.LocalCores.Fitting
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
@@ -37,13 +29,18 @@ import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusCuts
 
 public section
 
@@ -66,25 +63,6 @@ private lemma pi_single_inl_ne_zero_Q16 {K : Type} [Field K] (k : ℕ) :
     simpa using congrFun h (Sum.inl (⟨0, by omega⟩ : Fin ((k + 3) - 1)))
   exact one_ne_zero h1
 
-private lemma map_span_singleton_iff_Q16 {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    (e : V ≃ₗ[K] V) {v : V} (hv : v ≠ 0) :
-    (Submodule.span K {v}).map e.toLinearMap = Submodule.span K {v} ↔
-      ∃ c : K, e v = c • v := by
-  rw [Submodule.map_span, Set.image_singleton]
-  change Submodule.span K {e v} = Submodule.span K {v} ↔ ∃ c : K, e v = c • v
-  have hev : e v ≠ 0 := fun h => hv (e.injective (by rw [h, map_zero]))
-  constructor
-  · intro h
-    have hmem : e v ∈ Submodule.span K {v} := by
-      rw [← h]
-      exact Submodule.mem_span_singleton_self (e v)
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
-    exact ⟨c, hc.symm⟩
-  · rintro ⟨c, hc⟩
-    have hc0 : c ≠ 0 := fun hcz => hev (by rw [hc, hcz, zero_smul])
-    rw [hc]
-    exact Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc0) v
-
 private lemma lineStab_statedQuadMinus_eq_span_Q16 {K : Type} [Field K] {b c : K} (k : ℕ)
     (w : Fin ((k + 3) - 1) ⊕ Fin ((k + 3) - 1) ⊕ Fin 2 → K) :
     lineStab (StatedOmega (StatedQuadMinus (k + 3) K b c)) w =
@@ -100,14 +78,6 @@ private lemma lineStab_statedQuadMinus_eq_span_Q16 {K : Type} [Field K] {b c : K
       map_span_singleton_iff_Q16 (toLinEquiv _ K γ.val) hw]
     simp only [toLinEquiv_apply]
 
-private lemma minusTailIsometry_hypVec_inl_Q16 {K : Type} [Field K] {b c : K} (k : ℕ)
-    (i : Fin (k + 2)) :
-    (minusTailIsometry (k + 3) K b c) (hypVec K (Fin 2 → K) (Sum.inl i)) =
-      (Pi.single (Sum.inl i) 1 : Fin (k + 2) ⊕ Fin (k + 2) ⊕ Fin 2 → K) := by
-  change tailModelEquiv (k + 2) K (Fin 2) (hypVec K (Fin 2 → K) (Sum.inl i)) =
-    (Pi.single (Sum.inl i) 1 : Fin (k + 2) ⊕ Fin (k + 2) ⊕ Fin 2 → K)
-  exact tailModelEquiv_hypVec_inl i
-
 private lemma span_symm_eq_tailFlag_Q16 {K : Type} [Field K] {b c : K} (k : ℕ) :
     (Submodule.span K {(Pi.single (Sum.inl (⟨0, by omega⟩ : Fin ((k + 3) - 1))) (1 : K) :
         Fin ((k + 3) - 1) ⊕ Fin ((k + 3) - 1) ⊕ Fin 2 → K)}).map
@@ -118,7 +88,7 @@ private lemma span_symm_eq_tailFlag_Q16 {K : Type} [Field K] {b c : K} (k : ℕ)
           Fin ((k + 3) - 1) ⊕ Fin ((k + 3) - 1) ⊕ Fin 2 → K) =
         hypVec K (Fin 2 → K) (Sum.inl (0 : Fin (k + 2))) := by
     rw [QuadraticMap.IsometryEquiv.symm_apply_eq]
-    exact (minusTailIsometry_hypVec_inl_Q16 (k := k) 0).symm
+    exact (NatBorelIrr.minusTailIsometry_hypVec_inl (k := k) 0).symm
   rw [Submodule.map_span, Set.image_singleton]
   let y : (Fin ((k + 3) - 1) ⊕ Fin ((k + 3) - 1) → K) × (Fin 2 → K) :=
     (minusTailIsometry (k + 3) K b c).symm
@@ -138,20 +108,6 @@ private lemma span_symm_eq_tailFlag_Q16 {K : Type} [Field K] {b c : K} (k : ℕ)
     subst hj0
     rfl
 
-private lemma stabilizer_tailFlag_one_eq_orthParab_Q16 {K : Type} [Field K] {A : Type}
-    [AddCommGroup A] [Module K A] {r : ℕ} (qA : QuadraticForm K A) :
-    MulAction.stabilizer (orthElementaryGroup (quadTail r qA)) (tailFlag K A r 1) =
-      orthParab r qA ![0, 1] := by
-  ext x
-  rw [mem_stabilizer_iff_map (Q := quadTail r qA), mem_orthParab, Fin.forall_fin_two]
-  constructor
-  · intro h
-    refine ⟨?_, ?_⟩
-    · simp only [Matrix.cons_val_zero, tailFlag_zero, Submodule.map_bot]
-    · simpa using h
-  · rintro ⟨-, h1⟩
-    simpa using h1
-
 theorem exists_mulEquiv_lineStab_map_eq_orthParab {K : Type} [Field K] [Finite K] [CharP K 2]
     {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (k : ℕ) :
     ∃ φ : ↥(StatedOmega (StatedQuadMinus (k + 3) K b c)) ≃*
@@ -169,6 +125,6 @@ theorem exists_mulEquiv_lineStab_map_eq_orthParab {K : Type} [Field K] [Finite K
   rw [lineStab_statedQuadMinus_eq_span_Q16 (k := k),
     tailOmegaEquiv_subspaceStabilizer (minusTailIsometry (k + 3) K b c) hQ hE,
     span_symm_eq_tailFlag_Q16 (k := k)]
-  exact stabilizer_tailFlag_one_eq_orthParab_Q16 (minusTailForm K b c)
+  exact KAdjE.stabilizer_tailFlag_one_eq_orthParab_I03 (minusTailForm K b c)
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KTabD

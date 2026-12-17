@@ -4,6 +4,9 @@ public import CFSG.Holt.H78.Sec4Toolkit
 import CFSG.Holt.H78.Sec4Prop49
 import CFSG.Holt.H78.Sec4Known
 import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -25,22 +28,6 @@ private theorem isSolvable_range_of_ker_le {H A B : Type*} [Group H] [Group A] [
   exact Group.isSolvable_of_surjective
     (f := (QuotientGroup.quotientKerEquivRange g).toMonoidHom) (MulEquiv.surjective _)
 
-private theorem isSolvable_pi_of_finite' {ι : Type*} [Finite ι] {H : ι → Type*}
-    [∀ i, Group (H i)] [∀ i, Group.IsSolvable (H i)] : Group.IsSolvable (∀ i, H i) := by
-  classical
-  have := Fintype.ofFinite ι
-  choose n hn using fun i => (inferInstance : Group.IsSolvable (H i)).solvable
-  refine ⟨⟨Finset.univ.sup n, ?_⟩⟩
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  funext i
-  have h1 : x i ∈ Subgroup.derivedSeries (H i) (Finset.univ.sup n) :=
-    Subgroup.map_derivedSeries_le_derivedSeries (Pi.evalMonoidHom H i) _ ⟨x, hx, rfl⟩
-  have h2 := Subgroup.derivedSeries_antitone (H i) (Finset.le_sup (Finset.mem_univ i)) h1
-  rw [hn i] at h2
-  exact Subgroup.mem_bot.1 h2
-
 variable {X Y : Type*} (f : X → Y)
 
 private def fibrePermSubgroup' : Subgroup (Perm X) where
@@ -55,22 +42,16 @@ private def fibrePermSubgroup' : Subgroup (Perm X) where
 
 variable {f}
 
-private theorem fibre_perm_unique' (hf : Function.Surjective f) {π : Perm X} {σ τ : Perm Y}
-    (hσ : ∀ x, f (π x) = σ (f x)) (hτ : ∀ x, f (π x) = τ (f x)) : σ = τ :=
-  Equiv.ext fun y => by
-    obtain ⟨x, rfl⟩ := hf y
-    rw [← hσ, hτ]
-
 private noncomputable def fibreActHom' (hf : Function.Surjective f) :
     fibrePermSubgroup' f →* Perm Y where
   toFun π := π.2.choose
-  map_one' := fibre_perm_unique' hf (1 : fibrePermSubgroup' f).2.choose_spec fun _ => rfl
-  map_mul' π τ := fibre_perm_unique' hf (π * τ).2.choose_spec fun x => by
+  map_one' := fibre_perm_unique hf (1 : fibrePermSubgroup' f).2.choose_spec fun _ => rfl
+  map_mul' π τ := fibre_perm_unique hf (π * τ).2.choose_spec fun x => by
     rw [Subgroup.coe_mul, Perm.mul_apply, π.2.choose_spec, τ.2.choose_spec, Perm.mul_apply]
 
 private theorem fibreActHom'_eq (hf : Function.Surjective f) (π : fibrePermSubgroup' f)
     {σ : Perm Y} (hσ : ∀ x, f ((π : Perm X) x) = σ (f x)) : fibreActHom' hf π = σ :=
-  fibre_perm_unique' hf π.2.choose_spec hσ
+  fibre_perm_unique hf π.2.choose_spec hσ
 
 end Group
 
@@ -194,7 +175,7 @@ theorem HoltData.isSolvable_closure_longInvSwap_of_isNaturalSE (D : HoltData K X
     refine Group.isSolvable_of_isSolvable_injective (f := κ) fun x y hxy => ?_
     have h := congrArg Subtype.val hxy
     exact Subtype.ext (Subtype.ext h)
-  have : Group.IsSolvable (∀ i, S i) := isSolvable_pi_of_finite'
+  have : Group.IsSolvable (∀ i, S i) := isSolvable_pi_of_finite
   exact Group.isSolvable_of_ker_le_range g.ker.subtype g (Subgroup.range_subtype _).ge
 
 end SAFL
@@ -241,7 +222,7 @@ theorem Sec4Setting.isSolvable_jSection_of_isTypeL (hS : Sec4Setting G Ω)
       (closure_longInvSwap_inf_centralizer_le_stabilizer α β s)) := by
   classical
   set V := Subgroup.zpowers s
-  have hV : IsPGroup 2 V := isPGroup_zpowers_of_orderOf_eq_two hs.orderOf_eq_two
+  have hV : IsPGroup 2 V := isPGroup_zpowers_of_orderOf_two hs.orderOf_eq_two
   have hα : α ∈ fixSet Ω V := mem_fixSet_zpowers_iff.mpr hsα
   have hβ : β ∈ fixSet Ω V := mem_fixSet_zpowers_iff.mpr hsβ
   have h3 := three_le_card_fixSet_of_isTypeL hS.star hs
@@ -284,7 +265,7 @@ theorem Sec4Setting.false_of_isTypeL_of_coord (hS : Sec4Setting G Ω)
   classical
   have h3Δ := three_le_card_holtDelta_of_holtData hS.star D'
   set V := Subgroup.zpowers z with hVdef
-  have hV : IsPGroup 2 V := isPGroup_zpowers_of_orderOf_eq_two hz.orderOf_eq_two
+  have hV : IsPGroup 2 V := isPGroup_zpowers_of_orderOf_two hz.orderOf_eq_two
   have hα : α ∈ fixSet Ω V := mem_fixSet_zpowers_iff.mpr hzα
   have hβ : β ∈ fixSet Ω V := mem_fixSet_zpowers_iff.mpr hzβ
   have h3 := three_le_card_fixSet_of_isTypeL hS.star hz
@@ -318,7 +299,7 @@ theorem Sec4Setting.false_of_isTypeL_of_coord (hS : Sec4Setting G Ω)
     have hcJ : (jEltS hS.star hc : twoPointSection G Ω α β) ∈
         longInv (twoPointSection G Ω α β) (holtDelta G Ω α β) :=
       (hS.mem_longInv_twoPointSection_iff hαβ h3Δ _).mpr ⟨c, hc, fun _ => rfl⟩
-    have hcz : c * z = z * c := mem_centralizer_zpowers_iff.mp hcV
+    have hcz : c * z = z * c := Walter.J1Props.mem_centralizer_zpowers_iff.mp hcV
     have himp : ∀ ψ, ψ ∈ F → D'.ρ k (jEltS hS.star hc) ψ ∈ F := by
       intro ψ hψ
       obtain ⟨δ, rfl⟩ := D'.exists_coord_apply_eq k ψ

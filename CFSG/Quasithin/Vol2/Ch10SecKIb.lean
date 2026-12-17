@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3A314Model
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,27 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 @[expose] def TargetCard (N : ℕ) : Prop :=
   N = 7560 ∨ N = 7800 ∨ N = 175560 ∨
     ∃ p : ℕ, p.Prime ∧ 11 ≤ p ∧ (p % 8 = 3 ∨ p % 8 = 5) ∧ N = p * (p ^ 2 - 1) / 2
-
-theorem psl2_mod_eight {p : ℕ} (h8 : p % 8 = 3 ∨ p % 8 = 5) :
-    p * (p ^ 2 - 1) / 2 % 8 = 4 := by
-  have h16 : p % 16 = 3 ∨ p % 16 = 5 ∨ p % 16 = 11 ∨ p % 16 = 13 := by omega
-  have hsq : p ^ 2 % 16 = 9 := by
-    rw [Nat.pow_mod]
-    rcases h16 with h | h | h | h <;> rw [h]
-  have hp1 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-  generalize p ^ 2 = t at hsq hp1
-  have h2 : 2 ∣ t - 1 := by omega
-  rw [Nat.mul_div_assoc _ h2, Nat.mul_mod]
-  have h3 : (t - 1) / 2 % 8 = 4 := by omega
-  rw [h3]
-  rcases h8 with h | h <;> rw [h]
-
-theorem psl2_ge {p : ℕ} (hp : 11 ≤ p) : 660 ≤ p * (p ^ 2 - 1) / 2 := by
-  have h1 : 120 ≤ p ^ 2 - 1 := by
-    have : 121 ≤ p ^ 2 := by nlinarith
-    omega
-  have : 1320 ≤ p * (p ^ 2 - 1) := by nlinarith
-  omega
 
 theorem psl2_gt {p : ℕ} (hp : 18 ≤ p) : 2520 < p * (p ^ 2 - 1) / 2 := by
   have h1 : 323 ≤ p ^ 2 - 1 := by
@@ -45,7 +25,7 @@ theorem not_sixteen_dvd {N : ℕ} (h : TargetCard N) : ¬ 16 ∣ N := by
   · norm_num
   · norm_num
   · norm_num
-  · have := psl2_mod_eight h8
+  · have := mod_eight_L2 h8
     omega
 
 theorem le_of_targetCard {N : ℕ} (h : TargetCard N) : 660 ≤ N := by
@@ -94,7 +74,7 @@ theorem target_props {Y : Type} [Group Y] [Finite Y]
     rw [Lin2.OddRank.card_of_cover_alt (m := 7) (by norm_num) hc e]
     decide
   · refine ⟨Or.inr (Or.inl ?_), Or.inr (CFSG.LieType.Simplicity.fam_PSL_simplicity Y 2 5 2 h).2⟩
-    rw [Lin2.OddRank.card_of_openPSL (by norm_num) h]
+    rw [Lin2.card_of_statedPSL (by norm_num) h]
     decide
   · obtain ⟨hs, -, hc⟩ := A5.G3.modelFacts_part3 hp (by omega) h
     exact ⟨Or.inr (Or.inr (Or.inr ⟨p, hp, h11, h8, hc⟩)), Or.inr hs⟩

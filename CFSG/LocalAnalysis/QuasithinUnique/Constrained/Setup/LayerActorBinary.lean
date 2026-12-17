@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerParab1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -65,7 +66,7 @@ theorem natCard_eq (θ : V ≃* Multiplicative W) : Nat.card V = Nat.card W :=
 theorem exists_map_eq (B' : Subgroup (W ≃ₗ[ZMod 2] W)) :
     ∃ B : Subgroup (MulAut V), B.map (binPsi θ).toMonoidHom = B' :=
   ⟨B'.map (binPsi θ).symm.toMonoidHom, by
-    have := CFSG.LocalCores.map_map_symm (binPsi θ).symm B'
+    have := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (binPsi θ).symm B'
     simpa using this⟩
 
 end Dictionary
@@ -73,17 +74,6 @@ end Dictionary
 section Elementary
 
 variable {X : Type*} [Group X]
-
-theorem isElementaryAbelian_two_of {A : Subgroup X} (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
-    (h2 : ∀ a ∈ A, a ^ 2 = 1) : CFSG.IsElementaryAbelian 2 ↥A :=
-  CFSG.IsElementaryAbelian.of_forall hc h2
-
-theorem comm_of_isElementaryAbelian_two {A : Subgroup X} (h : CFSG.IsElementaryAbelian 2 ↥A) :
-    ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-  congrArg Subtype.val (h.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem sq_of_isElementaryAbelian_two {A : Subgroup X} (h : CFSG.IsElementaryAbelian 2 ↥A) :
-    ∀ a ∈ A, a ^ 2 = 1 := fun a ha => elemPow_eq_one_of_isElementaryAbelian a ha
 
 end Elementary
 
@@ -96,15 +86,15 @@ theorem isElemAbelian2_iff_map (A : Subgroup (MulAut V)) :
     IsElemAbelian2 A ↔ CFSG.IsElementaryAbelian 2 ↥(A.map (binPsi θ).toMonoidHom) := by
   constructor
   · rintro ⟨hc, h2⟩
-    have := isElementaryAbelian_two_of hc h2
+    have := Vol2.Ch11.SecC.O8S.isElementaryAbelian_of hc h2
     exact isElementaryAbelian_map (binPsi θ).toMonoidHom A
   · intro h
     have h1 := isElementaryAbelian_map (p := 2) (binPsi θ).symm.toMonoidHom
       (A.map (binPsi θ).toMonoidHom)
     have e : (A.map (binPsi θ).toMonoidHom).map (binPsi θ).symm.toMonoidHom = A :=
-      CFSG.LocalCores.map_map_symm (binPsi θ) A
+      LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (binPsi θ) A
     rw [e] at h1
-    exact ⟨comm_of_isElementaryAbelian_two h1, sq_of_isElementaryAbelian_two h1⟩
+    exact ⟨comm_of_isElementaryAbelian_two h1, LocalAnalysis.ComponentInitial.sq_eq_one_of_elem_sub h1⟩
 
 theorem isMinOffender_map_iff (H A : Subgroup (MulAut V)) :
     IsMinOffender (H.map (binPsi θ).toMonoidHom) (A.map (binPsi θ).toMonoidHom) ↔
@@ -183,7 +173,7 @@ theorem map_hypotheses {H T M E : Subgroup (MulAut V)}
       ((Subgroup.map_lt_map_iff_of_injective hinj).1 hXH))
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective E hinj]
     exact hE.2.1
-  · have := isElementaryAbelian_two_of hE.2.2.1 hE.2.2.2.1
+  · have := Vol2.Ch11.SecC.O8S.isElementaryAbelian_of hE.2.2.1 hE.2.2.2.1
     exact isElementaryAbelian_map (binPsi θ).toMonoidHom E
   · rw [weight_map θ E, ← natCard_eq θ]
     exact hE.2.2.2.2

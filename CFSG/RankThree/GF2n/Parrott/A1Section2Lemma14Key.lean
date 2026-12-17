@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma14Pauli
 public import CFSG.RankThree.GF2n.Parrott.A1Section2Lemma14U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,20 +28,20 @@ theorem exists_fix_of_sq (B : Subgroup V) (τ : MulAut V) (hτB : ∀ v, τ v �
     ext s
     rw [pow_one, permNontrivial_pow_apply, hτ2 s.1 s.2.1]
     rfl
-  have hmod := Equiv.Perm.card_compl_support_modEq hf2
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hf2
   have hcard : Fintype.card {v : V // v ∈ B ∧ v ≠ 1} + 1 = Nat.card B := by
     rw [← Nat.card_eq_fintype_card, card_nontrivial]
     have : 0 < Nat.card B := Nat.card_pos
     omega
-  have hne : f.supportᶜ.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  have hne : f.supportFinsetᶜ.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     rw [h, Finset.card_empty] at hmod
     obtain ⟨k, hk⟩ := hB
     unfold Nat.ModEq at hmod
     omega
   obtain ⟨s, hs⟩ := hne
-  simp only [Finset.mem_compl, Equiv.Perm.mem_support, ne_eq, not_not] at hs
+  simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, ne_eq, not_not] at hs
   exact ⟨s.1, s.2.1, s.2.2, congrArg Subtype.val hs⟩
 
 end Algebra
@@ -78,7 +80,7 @@ theorem comm_mul_right {a b c : G} (ha : a ∈ J z) (hb : b ∈ J z) (hc : c ∈
     a * (b * c) * a⁻¹ * (b * c)⁻¹ = (a * b * a⁻¹ * b⁻¹) * (a * c * a⁻¹ * c⁻¹) := by
   set d := a * c * a⁻¹ * c⁻¹ with hd
   have hdz : d ∈ zpowers z := hy.comm_mem ha hc
-  have hab : a * b * a⁻¹ ∈ H z := J_le_H (conj_mem_J (J_le_H ha) hb)
+  have hab : a * b * a⁻¹ ∈ H z := J_le_H (conj_mem_J_of_mem_H (J_le_H ha) hb)
   have hdb := hy.commute_of_mem_zpowers_of_mem_H hab hdz
   have habH : a * b * a⁻¹ * b⁻¹ ∈ H z := J_le_H (hy.zpowers_le_J (hy.comm_mem ha hb))
   have hd' := hy.commute_of_mem_zpowers_of_mem_H habH hdz
@@ -92,10 +94,10 @@ theorem commute_conj_mul {g w₁ w₂ : G} (hg : g ∈ H z) (hg2 : g * g ∈ J z
     (g * w₁ * g⁻¹ * w₁) * (g * w₂ * g⁻¹ * w₂) = (g * w₂ * g⁻¹ * w₂) * (g * w₁ * g⁻¹ * w₁) := by
   set w₁' := g * w₁ * g⁻¹ with hw₁'
   set w₂' := g * w₂ * g⁻¹ with hw₂'
-  have h₁' : w₁' ∈ J z := conj_mem_J hg hw₁
-  have h₂' : w₂' ∈ J z := conj_mem_J hg hw₂
+  have h₁' : w₁' ∈ J z := conj_mem_J_of_mem_H hg hw₁
+  have h₂' : w₂' ∈ J z := conj_mem_J_of_mem_H hg hw₂
   have e1 : w₁' * w₂' * w₁'⁻¹ * w₂'⁻¹ = w₁ * w₂ * w₁⁻¹ * w₂⁻¹ := by
-    have h := conj_eq_of_mem_zpowers hg (hy.comm_mem hw₁ hw₂)
+    have h := conj_eq_of_mem_zpowers_z hg (hy.comm_mem hw₁ hw₂)
     rw [← h, hw₁', hw₂']
     group
   have e2 : w₁ * w₂' * w₁⁻¹ * w₂'⁻¹ = w₁' * w₂ * w₁'⁻¹ * w₂⁻¹ := by
@@ -107,7 +109,7 @@ theorem commute_conj_mul {g w₁ w₂ : G} (hg : g ∈ H z) (hg2 : g * g ∈ J z
     have h1 : w₁ * w₂' * w₁⁻¹ * w₂'⁻¹ =
         g * ((g⁻¹ * w₁ * g) * w₂ * (g⁻¹ * w₁ * g)⁻¹ * w₂⁻¹) * g⁻¹ := by
       rw [hw₂']; group
-    rw [h1, conj_eq_of_mem_zpowers hg (hy.comm_mem hg1J hw₂), hg1,
+    rw [h1, conj_eq_of_mem_zpowers_z hg (hy.comm_mem hg1J hw₂), hg1,
       hy.comm_mul_left hεJ h₁' hw₂]
     have hε1 : ε * w₂ * ε⁻¹ * w₂⁻¹ = 1 := by
       have hc : ε * w₂ = w₂ * ε := (hy.commute_of_mem_zpowers_of_mem_H (J_le_H hw₂) hεz).symm
@@ -164,18 +166,18 @@ theorem sq_eq_comm_of_mem_R {x : G} (hx : x ∈ hy.R) :
   have hxJ : x ∈ J z := hy.R_le_J hx
   set x₂ := s * x * s⁻¹ with hx₂
   set x₃ := s * x₂ * s⁻¹ with hx₃
-  have hx₂J : x₂ ∈ J z := conj_mem_J hsH hxJ
+  have hx₂J : x₂ ∈ J z := conj_mem_J_of_mem_H hsH hxJ
   set p := x * x₂ * x₃ with hp
   have hpz : p ∈ zpowers z := hy.orbit_mem_zpowers hx
   have hxx : x * x ∈ zpowers z := hy.sq_mem hxJ
   set c := x₂ * x * x₂⁻¹ * x⁻¹ with hc
   have hcz : c ∈ zpowers z := hy.comm_mem hx₂J hxJ
   have hx₂sq : x₂ * x₂ = x * x := by
-    have h := conj_eq_of_mem_zpowers hsH hxx
+    have h := conj_eq_of_mem_zpowers_z hsH hxx
     rw [← h, hx₂]
     group
   have hx₃sq : x₃ * x₃ = x * x := by
-    have h := conj_eq_of_mem_zpowers hsH (show x₂ * x₂ ∈ zpowers z by rw [hx₂sq]; exact hxx)
+    have h := conj_eq_of_mem_zpowers_z hsH (show x₂ * x₂ ∈ zpowers z by rw [hx₂sq]; exact hxx)
     rw [← hx₂sq, ← h, hx₃]
     group
   have hcx : ∀ w ∈ H z, w * c = c * w := fun w hw => hy.commute_of_mem_zpowers_of_mem_H hw hcz
@@ -220,7 +222,7 @@ theorem sq_conj_mul_t {t₁ w : G} (ht₁H : t₁ ∈ H z) (hts : t₁ * (s1 * s
     (t₁ * w * t₁⁻¹ * w) * (t₁ * w * t₁⁻¹ * w) = 1 := by
   set s := s1 * s2⁻¹ with hs
   have hxR := hy.conj_mul_mem_R htC (mem_commutator_conj_iff ht₁H hts) hw
-  have hsw : s * w * s⁻¹ ∈ J z := conj_mem_J hy.s_mem hw
+  have hsw : s * w * s⁻¹ ∈ J z := conj_mem_J_of_mem_H hy.s_mem hw
   have hx₂ : s * (t₁ * w * t₁⁻¹ * w) * s⁻¹ = t₁ * (s * w * s⁻¹) * t₁⁻¹ * (s * w * s⁻¹) := by
     have hts' : s * t₁ = t₁ * s := hts.symm
     have hts'' : t₁⁻¹ * s⁻¹ = s⁻¹ * t₁⁻¹ := by
@@ -243,7 +245,7 @@ theorem sq_conj_mul_of_conj {t₁ u₁ b w : G} (hbH : b ∈ H z) (ht₁H : t₁
     (u₁ * w * u₁⁻¹ * w) * (u₁ * w * u₁⁻¹ * w) = 1 := by
   set j := t₁⁻¹ * (b * u₁ * b⁻¹) with hj
   set w' := b * w * b⁻¹ with hw'
-  have hw'J : w' ∈ J z := conj_mem_J hbH hw
+  have hw'J : w' ∈ J z := conj_mem_J_of_mem_H hbH hw
   set ε := j * w' * j⁻¹ * w'⁻¹ with hε
   have hεz : ε ∈ zpowers z := hy.comm_mem hbu hw'J
   have hεc : ∀ g ∈ H z, g * ε = ε * g := fun g hg => hy.commute_of_mem_zpowers_of_mem_H hg hεz
@@ -425,7 +427,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
           (t₁ * u₁)⁻¹ * (u₁ * t₁ * u₁⁻¹ * t₁⁻¹) * (t₁ * u₁)⁻¹⁻¹ := by
         simp only [Subgroup.coe_mul, htH, huH]; group
       rw [e]
-      exact conj_mem_J ((H z).inv_mem ((H z).mul_mem ht₁H hu₁H)) hut
+      exact conj_mem_J_of_mem_H ((H z).inv_mem ((H z).mul_mem ht₁H hu₁H)) hut
     have := hcongr (tH * uH) (uH * tH) h v
     rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply] at this
     exact this.symm
@@ -467,7 +469,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
           b⁻¹ * (t₁⁻¹ * (b * u₁ * b⁻¹)) * b⁻¹⁻¹ := by
         simp only [Subgroup.coe_mul, htH, hbH', huH]; group
       rw [e]
-      exact conj_mem_J ((H z).inv_mem hbH) hbu
+      exact conj_mem_J_of_mem_H ((H z).inv_mem hbH) hbu
     have := hcongr (tH * bH) (bH * uH) h v
     rwa [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply] at this
   have hτtRb : ∀ v, τt v ∈ Rb ↔ v ∈ Rb :=
@@ -503,7 +505,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
   set ψu := hy.commV τu with hψu
   set U := ψu.range with hU
   have hψu_pi : ∀ j : J z, ψu (pi z j) =
-      pi z ⟨u₁ * j * u₁⁻¹ * j, (J z).mul_mem (conj_mem_J hu₁H j.2) j.2⟩ := by
+      pi z ⟨u₁ * j * u₁⁻¹ * j, (J z).mul_mem (conj_mem_J_of_mem_H hu₁H j.2) j.2⟩ := by
     intro j
     rw [hψu, commV_apply, hτu, conjVA_pi, ← map_mul]
     rfl
@@ -709,7 +711,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
         rw [Subgroup.zpowers_le]
         refine ⟨hy.zpowers_le_R (Subgroup.mem_zpowers z), mem_centModZ.mpr ⟨J_le_H hy.z_mem_J, ?_⟩⟩
         have e : z * t₁ * z⁻¹ * t₁⁻¹ = 1 := by
-          have hc : z * t₁ = t₁ * z := (commute_z_of_mem_H ht₁H).symm
+          have hc : z * t₁ = t₁ * z := (H_commute_w ht₁H).symm
           calc z * t₁ * z⁻¹ * t₁⁻¹ = t₁ * z * z⁻¹ * t₁⁻¹ := by rw [hc]
             _ = 1 := by group
         rw [e]
@@ -750,7 +752,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
           obtain ⟨wv, hwv, hxw⟩ := hfreet _ hxFt.1 hxFt.2
           obtain ⟨w, -, rfl⟩ := mem_imV.mp hwv
           refine ⟨w, w.2, (t₁ * w * t₁⁻¹ * w)⁻¹ * x, ?_, by group⟩
-          have hJ1 : t₁ * w * t₁⁻¹ * w ∈ J z := (J z).mul_mem (conj_mem_J ht₁H w.2) w.2
+          have hJ1 : t₁ * w * t₁⁻¹ * w ∈ J z := (J z).mul_mem (conj_mem_J_of_mem_H ht₁H w.2) w.2
           have h1 : pi z ⟨t₁ * w * t₁⁻¹ * w, hJ1⟩ = pi z ⟨x, hxJ⟩ := by
             rw [hxw, hτt, conjVA_pi, ← map_mul]
             rfl
@@ -760,9 +762,9 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
         obtain ⟨w', hw', ε', hε', rfl⟩ := hrep y hy'
         have hcomm := hy.commute_conj_mul ht₁H ht2 hw hw'
         have hH1 : t₁ * w * t₁⁻¹ * w ∈ H z :=
-          J_le_H ((J z).mul_mem (conj_mem_J ht₁H hw) hw)
+          J_le_H ((J z).mul_mem (conj_mem_J_of_mem_H ht₁H hw) hw)
         have hH2 : t₁ * w' * t₁⁻¹ * w' ∈ H z :=
-          J_le_H ((J z).mul_mem (conj_mem_J ht₁H hw') hw')
+          J_le_H ((J z).mul_mem (conj_mem_J_of_mem_H ht₁H hw') hw')
         have hεc := hy.commute_of_mem_zpowers_of_mem_H hH2 hε
         have hε'c := hy.commute_of_mem_zpowers_of_mem_H hH1 hε'
         have hεε' := hy.commute_of_mem_zpowers_of_mem_H (J_le_H (hy.zpowers_le_J hε)) hε'
@@ -779,7 +781,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
       have hzCb : zpowers z ≤ Cb := by
         rw [Subgroup.zpowers_le]
         exact ⟨hy.zpowers_le_R (Subgroup.mem_zpowers z),
-          Subgroup.mem_centralizer_singleton_iff.mpr (commute_z_of_mem_H (J_le_H hbLJ)).symm⟩
+          Subgroup.mem_centralizer_singleton_iff.mpr (H_commute_w (J_le_H hbLJ)).symm⟩
       have hFtCb : Ft ≤ imV z Cb := by
         rw [← hFteq]
         apply sup_le
@@ -801,7 +803,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
       set A := N₁ ⊔ zpowers bL with hA
       have hAR : A ≤ hy.R := sup_le inf_le_left (Subgroup.zpowers_le.mpr hbLR)
       have hn : zpowers bL ≤ Subgroup.normalizer (N₁ : Set G) := by
-        apply le_normalizer_of_commute
+        apply q_normalizes_of_comm
         intro ρ hρ x hx
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hρ
         exact (Commute.zpow_left (show Commute bL x from (hN₁b x hx).symm) k).eq
@@ -845,7 +847,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
   obtain ⟨ω, hωR, rfl⟩ := mem_imV.mp hwv
   have hωJ : (ω : G) ∈ J z := ω.2
   set ω' := c₁ * ω * c₁⁻¹ with hω'
-  have hω'J : ω' ∈ J z := conj_mem_J hc₁H hωJ
+  have hω'J : ω' ∈ J z := conj_mem_J_of_mem_H hc₁H hωJ
   have hω'R : ω' ∈ hy.R := (hc₁R ω).mp hωR
   set r := ω' * ω with hr
   have hrR : r ∈ hy.R := hy.R.mul_mem hω'R hωR
@@ -879,7 +881,7 @@ theorem exists_key {t₁ u₁ c₁ b : G} (ht₁H : t₁ ∈ H z) (hu₁H : u₁
       hy.commute_of_mem_zpowers_of_mem_H hg hd'z
     have hω2 : (ω : G) * ω ∈ zpowers z := hy.sq_mem hωJ
     have hω'2 : ω' * ω' = (ω : G) * ω := by
-      have h := conj_eq_of_mem_zpowers hc₁H hω2
+      have h := conj_eq_of_mem_zpowers_z hc₁H hω2
       rw [← h, hω']
       group
     have e1 : (ω : G) * ω' = d' * (ω' * ω) := by rw [hd']; group

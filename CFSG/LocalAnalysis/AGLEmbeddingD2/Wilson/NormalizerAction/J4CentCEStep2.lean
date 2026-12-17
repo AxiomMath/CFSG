@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCE
-public import Certificates.Certificate12619
 public import CFSG.Assembly.RankThreeEvenDefs
+import Certificates.Kernel.J4Count.FixCE
 
 public section
 
@@ -16,17 +16,13 @@ set_option linter.unusedSectionVars false
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem card_centralizer_cE_le :
-    Nat.card ↥(Subgroup.centralizer ({cE} : Set J)) ≤ 2661120 :=
-  Certificates.certificate12619
-
 section Final2
 
 theorem centralizer_cE_eq (hF : J4Facts) :
     Subgroup.centralizer ({cE} : Set J) = M2 ⊓ Subgroup.centralizer ({cE} : Set J) ∧
       Nat.card ↥(Subgroup.centralizer ({cE} : Set J)) = 2661120 := by
   have h1 := card_centralizer_cE_M2 hF
-  have h2 := card_centralizer_cE_le
+  have h2 := CertificateChecks.KernelJ4Count.FixCE.card_centralizer_cE_le'
   have heq : M2 ⊓ Subgroup.centralizer ({cE} : Set J) = Subgroup.centralizer ({cE} : Set J) :=
     Subgroup.eq_of_le_of_card_ge inf_le_right (by omega)
   exact ⟨heq.symm, by rw [← heq]; exact h1⟩

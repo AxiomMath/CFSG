@@ -34,21 +34,17 @@ theorem a2_closure_eq_top : Subgroup.closure (Set.range a2Mat) = ⊤ := by
     · exact ⟨4, rfl⟩
     · exact ⟨5, rfl⟩
 
-theorem pg_a2_card_le :
-    Finite (PG 6 a2Words) ∧ Nat.card (PG 6 a2Words) ≤ 5616 :=
-  Certificates.certificate17352
-
 theorem exists_mulEquiv_a2 :
     ∃ e : PG 6 a2Words ≃* SL(3, ZMod 3), ∀ i, e (PresentedGroup.of i) = a2Mat i := by
   obtain ⟨φ, hφ⟩ := exists_hom_of_relsHold a2Words a2Mat a2_relsHold
-  obtain ⟨hfin, hcard⟩ := pg_a2_card_le
+  obtain ⟨hfin, hcard⟩ := Certificates.certificate17352
   have := hfin
   have hsurj : Function.Surjective φ := by
     rw [← MonoidHom.range_eq_top, eq_top_iff, ← a2_closure_eq_top, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨PresentedGroup.of i, hφ i⟩
   have hSL : Nat.card SL(3, ZMod 3) = 5616 :=
-    CFSG.GH74.Generic.S1.kl3_card_sl3 (F := ZMod 3) (by simp)
+    GH74.Generic.S1.card_sl3_three (F := ZMod 3) (by simp)
   have hbij : Function.Bijective φ := hsurj.bijective_of_nat_card_le (by rw [hSL]; exact hcard)
   exact ⟨MulEquiv.ofBijective φ hbij, hφ⟩
 

@@ -69,7 +69,7 @@ theorem exists_apply_single_of_mem_diagonalGroup {g : (Module.End R (RootModule 
   rcases b with j | ⟨α, hα⟩
   · exact ⟨1, by rw [Units.val_one, one_smul]; exact hg.1 j⟩
   · obtain ⟨c, hc⟩ := hg.2 α hα
-    rw [← rootVec_eq_single_of_isRoot hα]
+    rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
     exact ⟨c, hc⟩
 
 theorem apply_apply_of_mem_diagonalGroup {g : (Module.End R (RootModule τ R))ˣ}
@@ -78,18 +78,18 @@ theorem apply_apply_of_mem_diagonalGroup {g : (Module.End R (RootModule τ R))ˣ
     (x : RootModule τ R) : (g : Module.End R (RootModule τ R)) x a = (c : R) * x a := by
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply, mul_add]
+  | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, mul_add]
   | single b r =>
     obtain ⟨c', hc'⟩ := exists_apply_single_of_mem_diagonalGroup hg b
     have hsingle : Finsupp.single b r = r • Finsupp.single b (1 : R) := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-    rw [hsingle, map_smul, hc', smul_smul, Finsupp.smul_apply, Finsupp.smul_apply, smul_eq_mul,
+    rw [hsingle, map_smul, hc', smul_smul, smul_apply, smul_apply, smul_eq_mul,
       smul_eq_mul]
     by_cases hab : b = a
     · subst hab
       rw [hc] at hc'
       have := congrArg (fun v => v b) hc'
-      simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at this
+      simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at this
       rw [this, Finsupp.single_eq_same]
       ring
     · rw [Finsupp.single_eq_of_ne (Ne.symm hab), mul_zero, mul_zero, mul_zero]
@@ -97,7 +97,7 @@ theorem apply_apply_of_mem_diagonalGroup {g : (Module.End R (RootModule τ R))ˣ
 theorem mul_comm_of_mem_diagonalGroup
     {g g' : (Module.End R (RootModule τ R))ˣ}
     (hg : g ∈ diagonalGroup) (hg' : g' ∈ diagonalGroup) : g * g' = g' * g := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) (fun α hα => ?_))
   · rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hg.1, hg'.1,
       hg.1]
   · obtain ⟨c, hc⟩ := hg.2 α hα
@@ -146,11 +146,11 @@ theorem torusGroup_inf_posUnipotent
       Finsupp.single b 1 := fun b => by
     obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hd b
     have h1 := hu.1 b
-    rw [hc, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h1
+    rw [hc, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h1
     rw [hc, h1, one_smul]
-  refine Units.ext (rootModule_end_ext (fun j => ?_) (fun α hα => ?_))
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) (fun α hα => ?_))
   · exact hone (Sum.inl j)
-  · rw [Units.val_one, one_apply_eq_self, rootVec_eq_single_of_isRoot hα]
+  · rw [Units.val_one, one_apply_eq_self, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
     exact hone _
 
 theorem triangular_borel_structure
@@ -234,3 +234,119 @@ theorem triangular_borel_structure
       exact weylElt_mem_adjointGroup i 1
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.CentralCover
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+end CFSG.RankThree.CentralCover
+
+namespace CFSG.HardMathSupport.Lang.E6Descent.DiagTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.Classical2.torusGroup_le_adjointGroup_E6 : torusGroup Tag.E6 K ≤ adjointGroup Tag.E6 K :=
+  (Subgroup.closure_le _).2 (by
+    rintro _ ⟨⟨i, t⟩, rfl⟩
+    exact torusElt_mem_adjointGroup i t)
+
+end CFSG.HardMathSupport.Lang.E6Descent.DiagTorus
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+variable {L : Type} [Field L]
+
+public theorem torusGroup_le_adjointGroup_triality :
+    torusGroup TwistTag.D4.tag L ≤ adjointGroup TwistTag.D4.tag L := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, t⟩, rfl⟩
+  exact torusElt_mem_adjointGroup i t
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.ComponentClassification.RankTwoExceptional.E7Sec8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem torusGroup_le_adjointGroup_e7 :
+    torusGroup .E7 K ≤ adjointGroup .E7 K := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, t⟩, rfl⟩
+  exact torusElt_mem_adjointGroup i t
+
+end CFSG.ComponentClassification.RankTwoExceptional.E7Sec8
+
+namespace CFSG.ComponentClassification.AS81.G2
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {K : Type} [Field K] [CharP K 2]
+
+omit [CharP K 2] in
+public theorem borelGroup_le_adjointGroup₀ :
+    borelGroup .G2 K ≤ adjointGroup .G2 K :=
+  ((triangular_borel_structure.{0, 0} .G2 K).2.2.2.2.2.2.2.2.2.2.2 K).1
+
+end CFSG.ComponentClassification.AS81.G2
+
+namespace CFSG.ComponentClassification.RankTwoExceptional.E8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem torusGroup_le_adjointGroup_e8 :
+    torusGroup .E8 K ≤ adjointGroup .E8 K := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, t⟩, rfl⟩
+  exact torusElt_mem_adjointGroup i t
+
+end CFSG.ComponentClassification.RankTwoExceptional.E8
+
+namespace CFSG.AGLEmbedding.KFactProofs.G2Q
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+end CFSG.AGLEmbedding.KFactProofs.G2Q
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+public theorem burnsideF4gG2_xUnit_mem_borel (index : Fin Tag.G2.rank) (c : K) :
+    xUnit Tag.G2 K index c ∈ borelGroup Tag.G2 K :=
+  Subgroup.mem_sup_right
+    (le_biSup (fun α => rootSubgroup Tag.G2 K α) (show (Pi.single index 1 : Fin Tag.G2.rank → ℤ) ∈
+      {α | IsRoot Tag.G2 α ∧ 0 < height α} from ⟨isRoot_single Tag.G2 index, by
+        rw [burnsideF4gG2_height_single]; exact one_pos⟩)
+      (mem_rootSubgroup.2 ⟨c, pinnedX_single Tag.G2 K index c⟩))
+
+end CFSG.ASVolI
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L]
+
+public theorem outer_rootSpan_le_adjoint (Ψ : Set (Fin τ.rank → ℤ)) :
+    rootSpan τ L Ψ ≤ adjointGroup τ L :=
+  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus

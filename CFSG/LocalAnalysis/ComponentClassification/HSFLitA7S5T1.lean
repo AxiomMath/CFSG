@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7S5Transl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,9 +29,9 @@ omit H in
 theorem conj_mem_normalizer_of_map {P P' : Subgroup X} {g n : X}
     (hg : P.map (MulAut.conj g).toMonoidHom = P') (hn : n ∈ normalizer (P' : Set X)) :
     g⁻¹ * n * g ∈ normalizer (P : Set X) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine LocalAnalysis.SymplecticFourStandard.SixG.mem_normalizer_of_map_eq ?_
   have e : g⁻¹ * n * g = g⁻¹ * (n * g) := by group
-  rw [e, map_conj_mul, map_conj_mul, hg, map_eq_of_mem_normalizer hn, map_conj_inv hg]
+  rw [e, conj_map_mul, conj_map_mul, hg, map_eq_of_mem_normalizer hn, map_conj_inv hg]
 
 theorem conj_g_k {g : X} (hgE : (S.E (S.x * S.y)).map (MulAut.conj g).toMonoidHom = S.E S.y) :
     g * S.k * g⁻¹ = S.z * S.k := by
@@ -83,7 +86,7 @@ theorem exists_g : ∃ g ∈ T₁, g ∉ S.T₂of T₁ ∧
       have := mul_mem h' (inv_mem hwT₂)
       rwa [mul_inv_cancel_right] at this)
     have hgwE : (S.E (S.x * S.y)).map (MulAut.conj (g₀ * w)).toMonoidHom = S.E S.y := by
-      rw [map_conj_mul, map_eq_of_mem_normalizer (mem_inf.mp hwT₂).2, hg₀E]
+      rw [conj_map_mul, map_eq_of_mem_normalizer (mem_inf.mp hwT₂).2, hg₀E]
     refine ⟨g₀ * w, mul_mem hg₀ (T₂of_le hwT₂), hgw, hgwE, ?_, H.conj_g_k hgwE⟩
     calc g₀ * w * S.t * (g₀ * w)⁻¹ = g₀ * (w * S.t * w⁻¹) * g₀⁻¹ := by group
       _ = (g₀ * S.t * g₀⁻¹) * (g₀ * S.z * g₀⁻¹) := by rw [hwt]; group
@@ -116,7 +119,7 @@ theorem sq_not_mem_T {g : X} (hg : g ∈ T₁) (hgt : g * S.t * g⁻¹ = S.t * S
 theorem sq_mem_and_eq {g : X} (hg : g ∈ T₁) (hgT : g ∉ S.T₂of T₁) :
     g ^ 2 ∈ S.T₂of T₁ ∧ T₁ = S.T₂of T₁ ⊔ zpowers g := by
   have hN : g ∈ normalizer (S.T₂of T₁ : Set X) :=
-    mem_normalizer_of_conj_mem fun h hh => H.conj_mem_T₂of hg hh
+    mem_normalizer_of_forall fun h hh => H.conj_mem_T₂of hg hh
   have hsq : g ^ 2 ∈ S.T₂of T₁ := by
     rcases H.mem_or_of_mem hg hgT (pow_mem hg 2) with h | h
     · exact h

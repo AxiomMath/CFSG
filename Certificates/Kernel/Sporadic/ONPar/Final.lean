@@ -12,6 +12,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Certificates.Kernel.Sporadic.ON.Gen
 import Certificates.Kernel.Sporadic.ONPar.Neg
 import Certificates.Kernel.Sporadic.ONPar.NegE
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.Sporadic.ON5.Final
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -64,12 +67,12 @@ theorem lin_nK : ON8.L nK := ON8.lin_word7 let_n
 theorem lin_gK : ON8.L gK := (Lin.comp lin_nK (Lin.comp lin_xK (Lin.comp lin_mK lin_xK)) :)
 
 theorem c_restrict : restrictOK onpVArr Data.TPoints onpV32 = true := by
-  have hR := ON3.all_range ON3.r_points
+  have hR := CFSG.all_range ON3.r_points
   have h := r_ok
   unfold rOK at h
   have hsz : Data.TPoints.size = 32 := rfl
   unfold restrictOK
-  refine ON3.allBelowN_iff.2 fun k hk => ?_
+  refine CH.allBelowN_iff'.2 fun k hk => ?_
   have hk' : k < 32 := hk
   have hlt : Data.TPoints[k]! < 245520 := by
     have := hR k hk'
@@ -134,7 +137,7 @@ theorem tinv_parts : ∀ j < 512, nget tInv j < 512 ∧
   rw [bAnd_iff] at h
   intro j hj
   have h2 := allN_spec h.2 j hj
-  rw [strictB_app', bAnd_iff] at h2
+  rw [CFSG.KC.C690.gcSB, bAnd_iff] at h2
   exact ⟨Nat.blt_eq.mp h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem om_inv : (∀ k < 8, onpOmInv[k]! = unpack 32 6 (OME.T k)) ∧
@@ -158,7 +161,7 @@ theorem cg_parts {s j : Nat} (hs : s < 8) (hj : j < 512) :
   have h := cgAll s hs
   unfold cgOK at h
   have h2 := allN_spec h j hj
-  rw [strictB_app', strictB_app', strictB_app', bAnd_iff] at h2
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, bAnd_iff] at h2
   have e : Nat.add (Nat.mul s 512) j = 512 * s + j := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega
@@ -183,8 +186,8 @@ theorem comm_get {k : Nat} (hk : k < 4096) : onpCommGens[k]! = unpack 32 6 (ONPC
   have cc := (t_tabs.2 _ (tinv_parts _ hj).1).2
   rw [e, (om_tabs.2 _ hs).1, (t_tabs.2 _ hj).1, om_inv.1 _ hs, t_inv.1 _ hj]
   unfold commTab
-  rw [CFSG.KC.L34KSnd.comp_unpack' ca cb, CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp ca cb) ca,
-    CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp (canonK_pcomp ca cb) ca) cc]
+  rw [CFSG.KD.LQT.HO.comp_unp ca cb, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp ca cb) ca,
+    CFSG.KD.LQT.HO.comp_unp (canonK_pcomp (canonK_pcomp ca cb) ca) cc]
   have g := (cg_parts hs hj).1
   rw [Nat.div_add_mod] at g
   exact congrArg (unpack 32 6) g.symm
@@ -232,11 +235,9 @@ theorem b_parts : Data.T32z = unpack 32 6 (pk 0) ∧ canonK 32 6 (mask 6) (32 * 
   refine ⟨unpack_eq_of_bindArrK a1, a2, unpack_eq_of_bindArrK a3, a4, unpack_eq_of_bindArrK a5, a6,
     a7, Nat.eq_of_beq_eq_true a8, unpack_eq_of_bindArrK a9, a10, fun j hj => ?_⟩
   have h := allN_spec a11 j hj
-  rw [strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   simp only [bAnd_iff] at h
   exact ⟨h.1, h.2.1, fun b hb => Nat.eq_of_beq_eq_true (allN_spec h.2.2 b hb)⟩
-
-theorem szOK120 : szOK 120 7 = true := CFSG.KC.L34KSnd.canon_sz b_parts.2.2.2.2.2.1
 
 theorem uinv : pinvCand 120 Data.quotientConjugator = unpack 120 7 (pk 3) := by
   obtain ⟨-, -, -, -, hu, c2, c3, e32, -⟩ := b_parts
@@ -249,7 +250,7 @@ theorem conj_unpack {g x gi : Nat} (hg : canonK 120 7 (mask 7) (120 * 7) g = tru
     conjTab 120 (unpack 120 7 g) (unpack 120 7 gi) (unpack 120 7 x) =
       unpack 120 7 (pcomp 120 7 (mask 7) (pcomp 120 7 (mask 7) g x) gi) := by
   unfold conjTab
-  rw [CFSG.KC.L34KSnd.comp_unpack' hg hx, CFSG.KC.L34KSnd.comp_unpack' (canonK_pcomp hg hx) hgi]
+  rw [CFSG.KD.LQT.HO.comp_unp hg hx, CFSG.KD.LQT.HO.comp_unp (canonK_pcomp hg hx) hgi]
 
 theorem mb_tab {j : Nat} (hj : j < 3) :
     bTab (wordArrs Data.MWords)[j]! = unpack 120 7 (pk (5 + j)) := by
@@ -332,7 +333,7 @@ theorem o_pt : ∀ i < ONPO.cnt, penumPtK 120 7 (mask 7) (120 * 7) true ONPO.G O
 theorem o_orbit : onpROrbit = penumRec 120 7 ONPO.cnt ONPO.T ONPO.PL ∧
     treeOK (conjStep 120 onpRGens onpRGensInv) onpRGens.size onpVBar
       (penumRec 120 7 ONPO.cnt ONPO.T ONPO.PL) = true :=
-  penumK_conj_sound (cap := 400) szOK120 rg_gens rgi_gens vbar_eq o_hd.2 o_pt
+  penumK_conj_sound (cap := 400) ON5K.szOK120 rg_gens rgi_gens vbar_eq o_hd.2 o_pt
 
 theorem four_ok : onpCommEnum.tabs.all (fun t => t == idTab 32 || t == Data.T32z || t == onpV32 ||
     t == comp 32 Data.T32z onpV32) = true := by
@@ -343,7 +344,7 @@ theorem four_ok : onpCommEnum.tabs.all (fun t => t == idTab 32 || t == Data.T32z
   have ct := penumPt_canon (c_parts.2.1 i hi')
   have hf := c_parts.2.2.1 i hi'
   simp only [penumRec, Array.getElem_ofFn]
-  rw [ON2129.idTab_eq, hz, hv, CFSG.KC.L34KSnd.comp_unpack' cz cv,
+  rw [ON2129.idTab_eq, hz, hv, CFSG.KD.LQT.HO.comp_unp cz cv,
     CFSG.KS.PEnum.beq_unpack ct ON2129.idCanon.1, CFSG.KS.PEnum.beq_unpack ct cz,
     CFSG.KS.PEnum.beq_unpack ct cv, CFSG.KS.PEnum.beq_unpack ct (canonK_pcomp cz cv)]
   unfold inFour c32 at hf

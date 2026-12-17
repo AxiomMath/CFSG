@@ -48,38 +48,14 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Open CFSG.Open.StatedAPI
-
-private theorem kitTame_range_eq_commutator_of_perfect {X B Ab : Type*} [Group X] [Group B]
-    [CommGroup Ab] (θ : X →* B) (hX : commutator X = ⊤) (D : B →* Ab) (hD : D.ker ≤ θ.range) :
-    θ.range = commutator B := by
-  refine le_antisymm ?_ ?_
-  · rw [MonoidHom.range_eq_map, ← hX, _root_.commutator_def, Subgroup.map_commutator,
-      _root_.commutator_def]
-    exact Subgroup.commutator_mono le_top le_top
-  · refine le_trans ?_ hD
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)
-
-private theorem kitTame_isSolvable_gl_of_le_one {E : Type*} [Field E] {m : ℕ} (hm : m ≤ 1) :
-    Group.IsSolvable (Matrix.GeneralLinearGroup (Fin m) E) := by
-  refine Group.isSolvable_of_comm fun a b => Units.ext ?_
-  rw [Units.val_mul, Units.val_mul]
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hm with rfl | rfl
-  · exact Matrix.ext fun i => i.elim0
-  · ext i j
-    rw [Matrix.mul_apply, Matrix.mul_apply, Fin.sum_univ_one, Fin.sum_univ_one,
-      Subsingleton.elim i 0, Subsingleton.elim j 0]
-    exact mul_comm _ _
 
 private theorem kitTame_group_gl (r : ℕ) (K : Type) [Field K] [Finite K] :
     CFSG.IsQuasisimple ↥(commutator (Matrix.GeneralLinearGroup (Fin r) K)) ∨
@@ -89,7 +65,7 @@ private theorem kitTame_group_gl (r : ℕ) (K : Type) [Field K] [Finite K] :
   rcases Nat.lt_or_ge r 2 with hr | hr
   · right
     have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin r) K) :=
-      kitTame_isSolvable_gl_of_le_one (by omega)
+      lieSEightSp_isSolvable_gl_of_le_one (by omega)
     infer_instance
   · by_cases hsmall : r = 2 ∧ Nat.card K ≤ 3
     · right
@@ -122,7 +98,7 @@ private theorem kitTame_group_gl (r : ℕ) (K : Type) [Field K] [Finite K] :
       let θ : Matrix.SpecialLinearGroup (Fin r) K →* Matrix.GeneralLinearGroup (Fin r) K :=
         Matrix.SpecialLinearGroup.toGL
       have hθ : θ.range = commutator (Matrix.GeneralLinearGroup (Fin r) K) := by
-        refine kitTame_range_eq_commutator_of_perfect θ hperf
+        refine lieSEightSp_range_eq_commutator_of_perfect θ hperf
           (Matrix.GeneralLinearGroup.det : Matrix.GeneralLinearGroup (Fin r) K →* Kˣ) fun g hg => ?_
         rw [MonoidHom.mem_ker] at hg
         have hdet : (g : Matrix (Fin r) (Fin r) K).det = 1 := by

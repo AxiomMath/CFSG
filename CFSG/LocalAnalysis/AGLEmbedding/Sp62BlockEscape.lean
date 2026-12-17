@@ -93,7 +93,7 @@ theorem stmtSp62Escape_of (hSoc : StmtChevTwoSocle) (hKE : KFactSp62Escape) :
           rw [Subgroup.coe_mul]; exact R.mul_mem hbR haR
         have hb2 : ((a * (b : H) : H) : G) ∈ R := by
           rw [Subgroup.coe_mul]; exact R.mul_mem haR hbR
-        exact eq_of_mk_primeComplementCore_eq (H := H) hR3 hb1 hb2
+        exact AGLEmbeddingD2.eq_of_mk_eq_of_mem (H := H) hR3 hb1 hb2
           (by rw [map_mul, map_mul, hcomm])
       exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val hba)
     · rw [Subgroup.card_map_of_injective H.subtype_injective, hE₁c, hAc]

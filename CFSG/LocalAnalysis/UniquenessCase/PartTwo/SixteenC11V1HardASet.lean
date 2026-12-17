@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1HardRes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11BigModelBA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MJoin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -23,41 +25,6 @@ private theorem s16c11_v1_rkIdx_map_equiv {G N : Type*} [Group G] [Group N]
     (e : G ≃* N) (S : Subgroup G) : rkIdx (S.map (e : G →* N)) = rkIdx S := by
   unfold rkIdx
   rw [Subgroup.index_map_equiv]
-
-private theorem s16c11_v1_fixV_prod_map {W : Type} [CommGroup W] {J₀ : Subgroup W}
-    {L : Subgroup (MulAut W)} (φ : ↥L →* MulAut ↥J₀) (Θ : ↥J₀ × ↥J₀ ≃* W)
-    (hΘ : ∀ (l : ↥L) (p : ↥J₀ × ↥J₀), (l : MulAut W) (Θ p) = Θ (φ l p.1, φ l p.2))
-    (B : Subgroup (MulAut W)) (hB : B ≤ L) :
-    fixV B = ((fixV ((B.subgroupOf L).map φ)).prod
-      (fixV ((B.subgroupOf L).map φ))).map (Θ : ↥J₀ × ↥J₀ →* W) := by
-  ext w
-  constructor
-  · intro hw
-    have hcoord : ∀ b : MulAut ↥J₀, b ∈ (B.subgroupOf L).map φ →
-        b (Θ.symm w).1 = (Θ.symm w).1 ∧ b (Θ.symm w).2 = (Θ.symm w).2 := by
-      intro b hb
-      obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hb
-      have hfix := mem_fixV.mp hw (l : MulAut W) (Subgroup.mem_subgroupOf.mp hl)
-      have hp : Θ.symm w = (φ l (Θ.symm w).1, φ l (Θ.symm w).2) := by
-        apply Θ.injective
-        rw [MulEquiv.apply_symm_apply, ← hΘ l (Θ.symm w), MulEquiv.apply_symm_apply, hfix]
-      exact ⟨(congrArg Prod.fst hp).symm, (congrArg Prod.snd hp).symm⟩
-    refine Subgroup.mem_map.mpr ⟨Θ.symm w, Subgroup.mem_prod.mpr ⟨?_, ?_⟩,
-      Θ.apply_symm_apply w⟩
-    · exact mem_fixV.mpr fun b hb => (hcoord b hb).1
-    · exact mem_fixV.mpr fun b hb => (hcoord b hb).2
-  · intro hw
-    obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hw
-    refine mem_fixV.mpr ?_
-    intro b hb
-    have hp1 : p.1 ∈ fixV ((B.subgroupOf L).map φ) := (Subgroup.mem_prod.mp hp).1
-    have hp2 : p.2 ∈ fixV ((B.subgroupOf L).map φ) := (Subgroup.mem_prod.mp hp).2
-    have hmem : φ ⟨b, hB hb⟩ ∈ (B.subgroupOf L).map φ :=
-      Subgroup.mem_map.mpr ⟨⟨b, hB hb⟩, Subgroup.mem_subgroupOf.mpr hb, rfl⟩
-    have h1 : φ ⟨b, hB hb⟩ p.1 = p.1 := mem_fixV.mp hp1 _ hmem
-    have h2 : φ ⟨b, hB hb⟩ p.2 = p.2 := mem_fixV.mp hp2 _ hmem
-    change ((⟨b, hB hb⟩ : ↥L) : MulAut W) (Θ p) = Θ p
-    rw [hΘ ⟨b, hB hb⟩ p, h1, h2]
 
 theorem s16c11_v1_aSet_cover {W : Type} [CommGroup W] [Finite W] {X K L : Subgroup (MulAut W)}
     {J₀ : Subgroup W} (hM : S16C11Model X K J₀) (hLX : L ≤ X)
@@ -190,7 +157,7 @@ theorem s16c11_v1_aSet_le_right {W : Type} [CommGroup W] [Finite W] (hW : ∀ w 
     s16c11_le_centralizer_of_mem_aSet_two hW hE hYodd hEnorm
   intro x hx
   have hxX : x ∈ K ⊔ L₀ := by rw [hdir.2.2]; exact hE.1 hx
-  obtain ⟨κ, hκ, ℓ, hℓ, hκℓ⟩ := s16c2m_exists_mul_of_mem_sup hcommKL hxX
+  obtain ⟨κ, hκ, ℓ, hℓ, hκℓ⟩ := GroupTheory.exists_mul_of_mem_sup_of_commute hcommKL hxX
   have hx2 : x ^ 2 = 1 := hE.2.2.1.2 x hx
   have hκℓcomm : Commute κ ℓ := hcommKL κ hκ ℓ hℓ
   have hxcent : x ∈ Subgroup.centralizer (Y : Set (MulAut W)) := hEcent hx

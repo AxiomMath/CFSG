@@ -9,10 +9,6 @@ namespace CFSG.RankThree.GF2n.Smith81.MinuscT
 
 open CFSG.RankThree.GF2n.Smith81.E7Model CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley
 
-theorem isRoot_rt (k : Fin 126) : IsRoot .E7 (rt k) := by
-  have hlen : (Tag.rootCertificate .E7).roots.length = 126 := Tag.rootCertificate_length .E7
-  exact RootCertificate.isRoot_root (Tag.rootCertificate_check .E7) k (by omega)
-
 section Uni
 
 variable {K : Type} [Field K] [CharP K 2]
@@ -90,24 +86,24 @@ theorem fix_heis_le {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : Fin 
   obtain ⟨w, hw, u, hu, hc₀⟩ := ker_NOp_le_L hS hSok hcl hc hC
   have hu0 : u = 0 := by
     ext μ
-    rw [Finsupp.zero_apply]
+    rw [zero_apply]
     by_contra hμ
     have hμmem : μ ∈ {a : Fin e7Data.d | inL a ∧ perpWt S a} := by
       by_contra hn
       exact hμ ((Finsupp.mem_supported' K u).1 hu μ hn)
     obtain ⟨hμL, hμperp⟩ := hμmem
     obtain ⟨k, hkok, hkA, hkpr⟩ := hStar μ hμL hμperp
-    have hrk : IsRoot .E7 (rt k) := isRoot_rt k
+    have hrk : IsRoot .E7 (rt k) := aux_clq_isRoot_rt k
     have h0 := hfix (rt k) hrk hkok hkA
     have hν1 : pr (shift (rt k) μ) (rt k) = 1 := pr_shift_self hrk hkpr
     have h1 := congrArg (fun x : V K => x (shift (rt k) μ)) h0
-    simp only [Finsupp.zero_apply] at h1
+    simp only [zero_apply] at h1
     rw [rootOp_apply hrk, ite_eq_left hν1, shift_neg_shift hrk hkpr] at h1
     have hNw : (NOp K S w) μ = 0 := by
-      rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
+      rw [NOp_eq, LinearMap.sub_apply, one_apply_eq_self, sub_apply,
         tOp_apply_of_no_top hS.1 w μ (fun β hβ => by rw [hμperp β hβ]; norm_num), sub_self]
     have hcμ : c μ = u μ := by
-      rw [hc₀, Finsupp.add_apply, hNw, zero_add]
+      rw [hc₀, add_apply, hNw, zero_add]
     exact hμ (hcμ ▸ h1)
   rw [hu0, add_zero] at hc₀
   exact ⟨w, hw, hc₀.symm⟩
@@ -147,7 +143,7 @@ theorem cov_of_star2 {S : List Rt} (hS : SOrth S) {okD : Rt → Prop} {inL : Fin
             v = e7Data.rootOp K α c'} := by
     intro μ hμL hμperp t
     obtain ⟨k, hkok, hkperp, hkpr⟩ := hStar2 μ hμL hμperp
-    have hrk : IsRoot .E7 (rt k) := isRoot_rt k
+    have hrk : IsRoot .E7 (rt k) := aux_clq_isRoot_rt k
     have hμ1 : pr μ (rt k) = 1 := hkpr
     have hμ'pr : pr (shift (-(rt k)) μ) (rt k) = -1 := pr_shift_neg hrk hμ1
     apply AddSubgroup.subset_closure

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseBFinW
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -103,11 +104,6 @@ theorem unipAll_sup_weyl_eq_top :
 end Generation
 
 section Normalize
-
-private theorem det_two {K : Type} [Field K] (B : SpecialLinearGroup (Fin 2) K) :
-    B 0 0 * B 1 1 - B 0 1 * B 1 0 = 1 := by
-  have h := B.2
-  rwa [Matrix.det_fin_two] at h
 
 theorem leviOne_mul_unipU_exists_field {K : Type} [Field K] (B : SpecialLinearGroup (Fin 2) K)
     (a c : K) :

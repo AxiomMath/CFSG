@@ -28,7 +28,7 @@ theorem G2_weyl_eq_one_or_neg_of_scalar_mod {p : ℕ} [Fact p.Prime] (hp3 : 3 < 
       ((ZMod.intCast_zmod_eq_zero_iff_dvd e p).1 he)
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · refine Or.inl ⟨weyl_G2_ext (by rw [h1, one_smul]) (by rw [h2, one_smul]), ?_⟩
+  · refine Or.inl ⟨ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (by rw [h1, one_smul]) (by rw [h2, one_smul]), ?_⟩
     have h0 := h g2a g2ia
     rwa [h1, g2a_ia, Int.cast_one, mul_one] at h0
   · exact (off g2r g2ia 1 g2r_ia (by rw [h2]; rfl) (by decide) (by decide)).elim
@@ -51,11 +51,6 @@ theorem G2_weyl_eq_one_or_neg_of_scalar_mod {p : ℕ} [Fact p.Prime] (hp3 : 3 < 
       exact neg_eq_iff_eq_neg.1 h0
 
 variable {k : Type} [Field k]
-
-theorem exists_units_orderOf_eq_of_dvd_card_sub_one [Finite k] {p : ℕ} (hp : p.Prime)
-    (hpq : p ∣ Nat.card k - 1) : ∃ ζ : kˣ, orderOf ζ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact exists_prime_orderOf_dvd_card' p (by rwa [Nat.card_units])
 
 theorem rootChar_mulSingle_eq_zpow {τ : Tag} (i : Fin τ.rank) (ζ : kˣ) (v : Fin τ.rank → ℤ) :
     rootChar (Pi.mulSingle i ζ) v = ζ ^ v i := by
@@ -131,7 +126,7 @@ theorem G2_adjointGroup_inf_centralizer_torusTorsion [Finite k] {p : ℕ} (hp : 
       torusGroup .G2 k := by
   have : Fact p.Prime := ⟨hp⟩
   have hTcomm := (triangular_borel_structure.{0, 0} .G2 k).1
-  refine le_antisymm (fun z hz => ?_) (le_inf torusGroup_le_adjointGroup_G2 fun h hh =>
+  refine le_antisymm (fun z hz => ?_) (le_inf AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint fun h hh =>
     Subgroup.mem_centralizer_iff.2 fun x hx => hTcomm _ (torusTorsion_le_torusGroup p hx) _ hh)
   obtain ⟨hzC, hzV⟩ := Subgroup.mem_inf.1 hz
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one hp hpq
@@ -163,7 +158,7 @@ theorem G2_adjointGroup_inf_centralizer_torusTorsion [Finite k] {p : ℕ} (hp : 
     fun α hα => G2_eq_g2r_of_mem_rootCharKernel hp3 hζ hα
   have hur : u ∈ rootSubgroup .G2 k g2r := by
     have := rootSpan_mono hS hu
-    rwa [rootSpan_singleton] at this
+    rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at this
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hur
   rw [canonicalRep_one, mul_one, mul_one] at hz1
   have hfix := (mem_toralCentralizer.1 (hX g2ir)).2
@@ -199,7 +194,7 @@ theorem mul_canonicalRep_mem_adjointGroup_inf_normalizer {p : ℕ} {h : ModGL .G
     (hh : h ∈ torusGroup .G2 k) (w : WeylGroup .G2) :
     h * canonicalRep (coxeterSystem .G2) k w ∈
       adjointGroup .G2 k ⊓ Subgroup.normalizer (torusTorsion k p : Set (ModGL .G2 k)) :=
-  Subgroup.mem_inf.2 ⟨mul_mem (torusGroup_le_adjointGroup_G2 hh)
+  Subgroup.mem_inf.2 ⟨mul_mem (AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint hh)
       (canonicalRep_mem_adjointGroup (coxeterSystem .G2) k w),
     mem_normalizer_torusTorsion_of_mem_normalizer
       (mul_mem (Subgroup.le_normalizer hh) (canonicalRep_mem_normalizer (R := k) w))⟩
@@ -294,7 +289,7 @@ theorem mul_canonicalRep_conj_eq_inv_of_smul_eq_neg {τ : Tag} {h : ModGL τ k}
   obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
   have hinv : (rootDiagUnit τ b)⁻¹ = rootDiagUnit τ b⁻¹ := (map_inv (rootDiagUnitHom τ k) b).symm
   have hn := ((rootDiagUnit_eq_conj_canonicalRep_iff b⁻¹ b w).2 fun v => by
-    rw [hw, rootChar_inv_apply, rootChar_neg_eq_inv, inv_inv]).symm
+    rw [hw, HardMathSupport.C14Torus.rootChar_inv_left, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, inv_inv]).symm
   have hbT : rootDiagUnit τ b⁻¹ ∈ torusGroup τ k := by
     rw [← hinv]
     exact inv_mem hx
@@ -333,3 +328,38 @@ theorem G2_toral_prime_plane_centralizer_and_scalar_normalizers (k : Type) [Fiel
       (torusTorsion_le_torusGroup p hx)⟩
 
 end CFSG.RankThree.Chevalley
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.RankThree.Chevalley
+
+public theorem G2_eq_one_of_mem_rootCharStabilizer_three
+    {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 3)
+    {w : WeylGroup .G2} (hw : ∀ i, w ∈ rootCharStabilizer (Pi.mulSingle i ζ)) : w = 1 := by
+  have key : ∀ (v : Fin Tag.G2.rank → ℤ) (i : Fin Tag.G2.rank), (w • v) i ≡ v i [ZMOD 3] := by
+    intro v i
+    have h0 : rootChar (Pi.mulSingle i ζ) (w • v) = rootChar (Pi.mulSingle i ζ) v := hw i v
+    rw [rootChar_mulSingle_eq_zpow, rootChar_mulSingle_eq_zpow, zpow_eq_zpow_iff_modEq,
+      hζ] at h0
+    exact_mod_cast h0
+  have a0 := key g2a g2ia
+  have a1 := key g2a g2ir
+  have r0 := key g2r g2ia
+  have r1 := key g2r g2ir
+  rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
+    ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact eq_one_of_smul h1 h2
+  all_goals
+    exfalso
+    rw [h1] at a0 a1
+    rw [h2] at r0 r1
+    revert a0 a1 r0 r1
+    decide
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1

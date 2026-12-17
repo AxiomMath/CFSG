@@ -28,33 +28,33 @@ theorem sJ {k : ℕ} (hk : k < 6) (h : wordJ k = true) : j3CovSift (j3CovArr k) 
 
 theorem pkProdJ (u : ℕ) : Pk 6156 13 (j3CovProd u) (prJ u) := by
   unfold j3CovProd pN prJ
-  exact pk_comp c589303W (pk_powN c589303W (pkJ (by norm_num)) _)
-    (pk_powN c589303W (pkJ (by norm_num)) _)
+  exact pk_comp CertificateChecks.KernelSporSch.J3KT.szOK' (pk_powN CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) _)
+    (pk_powN CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) _)
 
 theorem distJ : j3CovDistinct = true := by
   unfold j3CovDistinct
   refine List.all_eq_true.2 fun u hu => List.all_eq_true.2 fun v hv => ?_
   rw [List.mem_range] at hu hv
-  rw [eqA_pk c589303W (pkProdJ u) (pkProdJ v),
+  rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pkProdJ u) (pkProdJ v),
     ← Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 c589303D u hu),
     ← Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 c589303D v hv)]
   exact CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 c589303E u hu) v hv
 
 theorem conjJ {j k : ℕ} (hj : j < 6) (hk : k < 6) :
     Pk 6156 13 (j3CovConj (j3CovArr j) (j3CovArr k)) (cjJ (JC.F j) (JC.F k)) :=
-  pk_comp c589303W (pk_comp c589303W (pkJ hj) (pkJ hk)) (pk_inv c589303W (pkJ hj))
+  pk_comp CertificateChecks.KernelSporSch.J3KT.szOK' (pk_comp CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ hj) (pkJ hk)) (pk_inv CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ hj))
 
 theorem commJ {j k : ℕ} (hj : j < 6) (hk : k < 6) (h : cmJ (JC.F j) (JC.F k) = true) :
     commN 6156 (j3CovArr j) (j3CovArr k) = true := by
-  rw [commN_pk c589303W (pkJ hj) (pkJ hk)]
+  rw [commN_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ hj) (pkJ hk)]
   exact h
 
 theorem inQ_of {j k : ℕ} (hj : j < 6) (hk : k < 6) (h : inQJ (cjJ (JC.F j) (JC.F k)) = true) :
     j3CovInQ (j3CovArr j) (j3CovArr k) = true := by
   unfold j3CovInQ
-  rw [eqA_pk c589303W (conjJ hj hk) (pkJ (by norm_num)),
-    eqA_pk c589303W (conjJ hj hk) (pkJ (by norm_num)),
-    eqA_pk c589303W (conjJ hj hk) (pk_comp c589303W (pkJ (by norm_num)) (pkJ (by norm_num)))]
+  rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (conjJ hj hk) (pkJ (by norm_num)),
+    eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (conjJ hj hk) (pkJ (by norm_num)),
+    eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (conjJ hj hk) (pk_comp CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) (pkJ (by norm_num)))]
   exact h
 
 open Certificates in
@@ -87,23 +87,25 @@ theorem facts589303 : j3CovSift (j3CovArr 0) = true ∧ j3CovSift (j3CovArr 1) =
     inQ_of (by norm_num) (by norm_num) i1, inQ_of (by norm_num) (by norm_num) i2,
     inQ_of (by norm_num) (by norm_num) i3, inQ_of (by norm_num) (by norm_num) i4, ?_,
     commJ (by norm_num) (by norm_num) g2a, ?_⟩
-  · rw [eqA_pk c589303W (pk_comp c589303W (pkJ (by norm_num)) (pkJ (by norm_num)))
-      (pk_id c589303W)]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pk_comp CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) (pkJ (by norm_num)))
+      (pk_id CertificateChecks.KernelSporSch.J3KT.szOK')]
     exact q1
-  · rw [eqA_pk c589303W (pk_comp c589303W (pkJ (by norm_num)) (pkJ (by norm_num)))
-      (pk_id c589303W)]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pk_comp CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) (pkJ (by norm_num)))
+      (pk_id CertificateChecks.KernelSporSch.J3KT.szOK')]
     exact q2
-  · rw [eqA_pk c589303W (pkJ (by norm_num)) (pk_id c589303W)]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) (pk_id CertificateChecks.KernelSporSch.J3KT.szOK')]
     exact q0
-  · rw [eqA_pk c589303W (pk_powN c589303W (pkJ (by norm_num)) 3) (pk_id c589303W)]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pk_powN CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) 3) (pk_id CertificateChecks.KernelSporSch.J3KT.szOK')]
     exact a3
-  · rw [eqA_pk c589303W (pk_powN c589303W (pkJ (by norm_num)) 3) (pk_id c589303W)]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (pk_powN CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (by norm_num)) 3) (pk_id CertificateChecks.KernelSporSch.J3KT.szOK')]
     exact b3
-  · rw [eqA_pk c589303W (conjJ (by norm_num) (by norm_num))
-      (pk_inv c589303W (pkJ (by norm_num)))]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (conjJ (j := 4) (k := 2) (by norm_num) (by norm_num))
+      (pk_inv CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (k := 2) (by norm_num)))]
+    unfold ivJ at g1
     exact g1
-  · rw [eqA_pk c589303W (conjJ (by norm_num) (by norm_num))
-      (pk_inv c589303W (pkJ (by norm_num)))]
+  · rw [eqA_pk CertificateChecks.KernelSporSch.J3KT.szOK' (conjJ (j := 5) (k := 3) (by norm_num) (by norm_num))
+      (pk_inv CertificateChecks.KernelSporSch.J3KT.szOK' (pkJ (k := 3) (by norm_num)))]
+    unfold ivJ at g2b
     exact g2b
 
 end CertificateChecks.KernelCover3

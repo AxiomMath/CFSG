@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.U4Ambient
 public import CFSG.RankThree.PartOne.S12.Sec132
 import CFSG.RankThree.PartOne.S12.PerfectOddPrime
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -90,7 +91,7 @@ theorem kZero_eq_of_block_gen (h : Sec12Hyp G p A c L E) (t : MulAut E)
     exact isPerfect_map_subtype' hK.1.1
   have hTB : T ≤ Subgroup.centralizer (B : Set G) := sSup_le hSB
   have hTE : T ≤ Subgroup.centralizer (E : Set G) := sSup_le hSE
-  have hTp : Group.IsPerfect T := isPerfect_sSup_of_forall_isPerfect' hSp
+  have hTp : Group.IsPerfect T := isPerfect_sSup_of_forall_isPerfect hSp
   have hT3 : ¬ p ∣ Nat.card T := by
     intro hdvd
     obtain ⟨e, he, hecenter⟩ := exists_pow_eq_one_not_mem_center_of_isPerfect hp2 hTp hdvd

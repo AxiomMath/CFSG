@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MFixHom
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK3Aux7
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,10 +15,6 @@ open Subgroup QuadraticMap
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private theorem toSign_injective' {a b : (ZMod 3)ˣ} (h : toSign a = toSign b) : a = b := by
-  revert a b
-  decide
 
 private theorem ff6m_invDim_reflPair (hQ : Q.Nondegenerate) {a b : V} (ha : Q a ≠ 0)
     (hb : Q b ≠ 0) (hab : polar Q a b = 0) :

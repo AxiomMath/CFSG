@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11KBigC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,35 +19,15 @@ private theorem sec11_secK0_le_centralizer_z (t z : G) :
   rintro x ⟨hx, -⟩
   exact hx.2
 
-private theorem sec11_mem_normalizer_of_conj_mem [Finite G] {V : Subgroup G} {b : G}
-    (h : ∀ v ∈ V, b * v * b⁻¹ ∈ V) : b ∈ normalizer (V : Set G) := by
-  have hle : V.map (MulAut.conj b).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj b).injective).ge)
-
-private theorem sec11_odd_card_sup [Finite G] {K H : Subgroup G}
-    (hHK : H ≤ normalizer (K : Set G)) (hK : Odd (Nat.card K)) (hH : Odd (Nat.card H)) :
-    Odd (Nat.card (K ⊔ H : Subgroup G)) := by
-  rw [sup_comm]
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : K ≤ H ⊔ K)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hK
-
 private theorem sec11_le_oddCore_of_le_centralizer [Finite G] {X : Subgroup G} {z : G}
     (hXH : X ≤ centralizer ({z} : Set G))
     (hXnorm : ∀ h ∈ centralizer ({z} : Set G), h ∈ normalizer (X : Set G)) :
     oddCoreIn X ≤ oddCoreIn (centralizer ({z} : Set G)) := by
-  refine le_oddCoreIn_of_normal (le_trans (sec11KB_oddCore_le X) hXH) ?_
-    (sec11KB_oddCore_odd X)
-  rw [Subgroup.normal_subgroupOf_iff (le_trans (sec11KB_oddCore_le X) hXH)]
+  refine le_oddCoreIn_of_normal (le_trans (oddCoreIn_le_X X) hXH) ?_
+    (s888GT3_odd_card_oddCoreIn X)
+  rw [Subgroup.normal_subgroupOf_iff (le_trans (oddCoreIn_le_X X) hXH)]
   intro n k hn hk
-  exact sec11KB_conj_oddCore (hXnorm k hk) hn
+  exact conj_mem_oddCoreIn (hXnorm k hk) hn
 
 theorem sec11KB_K0_conj [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) (htX : t ∈ X)
     (hXH : X ≤ centralizer ({z} : Set G))
@@ -73,10 +54,10 @@ theorem sec11KB_K0_conj [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) 
       hOdd (h * y * h⁻¹) hwH hwodd t htX
     obtain ⟨o, ho, hoc⟩ := sec11KB_frattini ht2 htX hwN hwt
     have hocH : o⁻¹ * (h * y * h⁻¹) ∈ centralizer ({z} : Set G) :=
-      Subgroup.mul_mem _ (Subgroup.inv_mem _ (hXH (sec11KB_oddCore_le X ho))) hwH
+      Subgroup.mul_mem _ (Subgroup.inv_mem _ (hXH (oddCoreIn_le_X X ho))) hwH
     have hocodd : Odd (orderOf (o⁻¹ * (h * y * h⁻¹))) :=
-      sec11KB_odd_lift (sec11KB_oddCore_odd X)
-        (fun n hn => sec11KB_conj_oddCore hwN hn) hwodd ho
+      sec11KB_odd_lift (s888GT3_odd_card_oddCoreIn X)
+        (fun n hn => conj_mem_oddCoreIn hwN hn) hwodd ho
     have hocK0 : o⁻¹ * (h * y * h⁻¹) ∈ secK0 t z := by
       rw [secK0, oTwoRes]
       exact Subgroup.subset_closure ⟨⟨hoc, hocH⟩, hocodd⟩
@@ -111,7 +92,7 @@ theorem sec11KB_Ot_le [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) (h
         refine ⟨Subgroup.mul_mem _ haH hbH, ?_⟩
         intro x hx
         have hconj : a * (b * x * b⁻¹ * x⁻¹) * a⁻¹ ∈ O :=
-          sec11KB_conj_oddCore (hXnorm a haH) (hbX x hx)
+          conj_mem_oddCoreIn (hXnorm a haH) (hbX x hx)
         have hsum := O.mul_mem hconj (haX x hx)
         convert hsum using 1
         group
@@ -120,13 +101,13 @@ theorem sec11KB_Ot_le [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) (h
         refine ⟨Subgroup.inv_mem _ haH, ?_⟩
         intro x hx
         have hconj : a⁻¹ * (a * x * a⁻¹ * x⁻¹)⁻¹ * a ∈ O := by
-          simpa using sec11KB_conj_oddCore (hXnorm a⁻¹ (Subgroup.inv_mem _ haH))
+          simpa using conj_mem_oddCoreIn (hXnorm a⁻¹ (Subgroup.inv_mem _ haH))
             (O.inv_mem (haX x hx))
         convert hconj using 1
         group }
   have hOleC : O ≤ C := by
     intro o ho
-    refine ⟨le_trans (sec11KB_oddCore_le X) hXH ho, ?_⟩
+    refine ⟨le_trans (oddCoreIn_le_X X) hXH ho, ?_⟩
     intro x hx
     have hxox : x * o⁻¹ * x⁻¹ ∈ O := sec11KB_oddCore_norm X hx (O.inv_mem ho)
     have hprod := O.mul_mem ho hxox
@@ -142,16 +123,16 @@ theorem sec11KB_Ot_le [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) (h
   have hYC : Y ≤ C := sup_le hOleC hOtleC
   have hOtNormO : oddCoreIn (centralizer ({t} : Set G)) ≤ normalizer (O : Set G) := by
     intro a ha
-    refine sec11_mem_normalizer_of_conj_mem ?_
+    refine mem_normalizer_of_forall_conj_mem ?_
     intro n hn
-    exact sec11KB_conj_oddCore (hXnorm a (sec11_secK0_le_centralizer_z t z (hOt ha))) hn
+    exact conj_mem_oddCoreIn (hXnorm a (sec11_secK0_le_centralizer_z t z (hOt ha))) hn
   have hYodd : Odd (Nat.card Y) := by
-    have h := sec11_odd_card_sup hOtNormO (sec11KB_oddCore_odd X)
-      (sec11KB_oddCore_odd (centralizer ({t} : Set G)))
+    have h := Quasithin.H13.odd_card_sup hOtNormO (s888GT3_odd_card_oddCoreIn X)
+      (s888GT3_odd_card_oddCoreIn (centralizer ({t} : Set G)))
     simpa [Y] using h
   have hCYnorm : C ≤ normalizer (Y : Set G) := by
     intro c hc
-    refine sec11_mem_normalizer_of_conj_mem ?_
+    refine mem_normalizer_of_forall_conj_mem ?_
     intro v hv
     obtain ⟨o, ho, hocT⟩ := sec11KB_frattini ht2 htX (hXnorm c hc.1) (hc.2 t htX)
     have hocC : o⁻¹ * c ∈ C := C.mul_mem (C.inv_mem (hOleC ho)) hc
@@ -163,7 +144,7 @@ theorem sec11KB_Ot_le [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) (h
       rw [Subgroup.map_sup]
       refine sup_le ?_ ?_
       · rintro _ ⟨n, hn, rfl⟩
-        exact Subgroup.mem_sup_left (sec11KB_conj_oddCore (hXnorm (o⁻¹ * c) hc'H) hn)
+        exact Subgroup.mem_sup_left (conj_mem_oddCoreIn (hXnorm (o⁻¹ * c) hc'H) hn)
       · rintro _ ⟨n, hn, rfl⟩
         exact Subgroup.mem_sup_right
           (sec11KB_oddCore_norm (centralizer ({t} : Set G)) hc'T hn)
@@ -188,7 +169,7 @@ theorem sec11KB_Ot_le [Finite G] {t z : G} {X : Subgroup G} (ht2 : t * t = 1) (h
           (hXnorm k⁻¹ (Subgroup.inv_mem _ hk)) x).mp hx
         simpa using h
       have hcc := hc.2 (k⁻¹ * x * k) hx'
-      have hconj := sec11KB_conj_oddCore (hXnorm k hk) hcc
+      have hconj := conj_mem_oddCoreIn (hXnorm k hk) hcc
       convert hconj using 1
       group
   have hCOC : oddCoreIn C ≤ oddCoreIn (centralizer ({z} : Set G)) :=

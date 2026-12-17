@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FEven
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4S47K
+import CFSG.Mathlib.Logic.Equiv.Option
 
 public section
 
@@ -44,12 +45,6 @@ private lemma Sec4FSetup.mul_mem_E (h : Sec4FSetup t L S z A B φ) {b y : G}
   rw [map_mul, map_mul, (Int.units_eq_one_or _).resolve_left hbE,
     (Int.units_eq_one_or _).resolve_left hyE]
   decide
-
-private lemma optionCongr_removeNone_of_fixed {α : Type*} [DecidableEq α]
-    {σ : Equiv.Perm (Option α)} (h : σ none = none) :
-    Equiv.optionCongr (Equiv.removeNone σ) = σ := by
-  rw [map_equiv_removeNone, h, Equiv.swap_self]
-  exact Equiv.trans_refl σ
 
 private lemma Sec4FSetup.realizes_optionCongr (h : Sec4FSetup t L S z A B φ) {u : G} (huL : u ∈ L)
     {σ : Equiv.Perm (Fin 7)} (huv : ∀ v, IsEvenVec v → u * φ v * u⁻¹ = φ (permVec σ v)) :
@@ -124,7 +119,7 @@ private lemma Sec4FSetup.even_mem_K0_or_mul_t (h : Sec4FSetup t L S z A B φ) {x
     change h.actHom (⟨x, hx.2⟩ * (⟨u, huN⟩)⁻¹) = 1
     rw [map_mul, map_inv, ← h.eq_actHom huN (h.realizes_optionCongr huL huv), hσ,
       mul_inv_cancel])
-  have huK : u ∈ sec4K0 L A := mem_sup_left (mem_inf.mpr ⟨huL, huN⟩)
+  have huK : u ∈ sec4K0 L A := Subgroup.mem_sup_left (mem_inf.mpr ⟨huL, huN⟩)
   rcases h.cent_cases hc with hc | hc
   · exact Or.inl (by simpa using mul_mem (h.BO_le_K0 hc) huK)
   · refine Or.inr ?_
@@ -197,7 +192,7 @@ theorem Sec4FSetup.split47Cent_of_odd_sq (h : Sec4FSetup t L S z A B φ) {y : G}
       exact mul_mem (inv_mem (h.K0_le_E ((sec4K0 L A).mul_mem hk (hpow i)))) h.t_mem_E
   · by_cases hbE : b ∈ sec4E h
     · exact ⟨1, one_mem _, by rwa [mul_one]⟩
-    · exact ⟨y, mem_sup_right (mem_zpowers y), h.mul_mem_E (mem_inf.mp hb).2 hyN hbE hyE⟩
+    · exact ⟨y, Subgroup.mem_sup_right (mem_zpowers y), h.mul_mem_E (mem_inf.mp hb).2 hyN hbE hyE⟩
 
 theorem Sec4FSetup.split47Cent_of_odd_cent (h : Sec4FSetup t L S z A B φ) {y : G}
     (hyN : y ∈ normalizer (A : Set G)) (hyt : y ∈ centralizer ({t} : Set G)) (hy2 : y * y = 1)

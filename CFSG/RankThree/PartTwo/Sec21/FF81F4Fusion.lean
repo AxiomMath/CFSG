@@ -20,6 +20,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228ResProofOne
 public import CFSG.RankThree.PartTwo.Sec21.Item233
 public import CFSG.RankThree.PartTwo.Sec21.Item233OneProof
 public import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -35,14 +38,9 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 section Model
 
-theorem card_model_sp6 {H : Type} [Group H] (hH : StatedClassicalModel H .PSp 3 2 1) :
-    Nat.card H = 1451520 := by
-  rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hH).2.2.1 rfl]
-  norm_num [CFSG.Open.ordBC, Finset.prod_Icc_succ_top]
-
 theorem isQuasisimple_of_model_sp6 {H : Type} [Group H] (hH : StatedClassicalModel H .PSp 3 2 1) :
     CFSG.IsQuasisimple H := by
-  have : IsSimpleGroup H := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hH
+  have : IsSimpleGroup H := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hH
   refine CFSG.HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian ?_
   intro hcomm
   have hcen : Subgroup.center H = ⊤ :=
@@ -50,7 +48,7 @@ theorem isQuasisimple_of_model_sp6 {H : Type} [Group H] (hH : StatedClassicalMod
   rw [center_eq_bot_of_sp6Model hH] at hcen
   have h1 : Nat.card H = 1 := by
     rw [← Subgroup.card_top, ← hcen, Subgroup.card_bot]
-  rw [card_model_sp6 hH] at h1
+  rw [card_of_model_sp6 hH] at h1
   omega
 
 end Model
@@ -127,9 +125,9 @@ theorem card_cen_of_model {x : F42C} (hx : orderOf x = 3) {K : Subgroup F42C}
         rw [heq]
         exact Subgroup.mem_zpowers x
       exact hxK this.2
-  have hc := card_sup_eq_mul_of_le_centralizer hKz hinf
+  have hc := card_sup_of_commute hKz hinf
   rw [hKx] at hc
-  rw [hc, h3, card_model_sp6 hKm]
+  rw [hc, h3, card_of_model_sp6 hKm]
   norm_num
 
 theorem K12P_rA : K12P rAE := by
@@ -164,7 +162,7 @@ theorem K12C {x : F42C}
       rw [MulAut.conj_apply, ← hc]
       group
     · have : CharP (ZMod 2) ReeTag.F4.prime := inferInstanceAs (CharP (ZMod 2) 2)
-      obtain ⟨c', hc'⟩ := isConj_iff.1 phi_link_C
+      obtain ⟨c', hc'⟩ := isConj_iff.1 CFSG.KC.F4Syl3.phi_link_F42
       refine ⟨(ReeTag.F4.finiteExceptionalAut (ZMod 2)).trans (MulAut.conj (c⁻¹ * c')), ?_⟩
       rw [MulEquiv.trans_apply, MulAut.conj_apply]
       calc c⁻¹ * c' * (ReeTag.F4.finiteExceptionalAut (ZMod 2)) rAE * (c⁻¹ * c')⁻¹

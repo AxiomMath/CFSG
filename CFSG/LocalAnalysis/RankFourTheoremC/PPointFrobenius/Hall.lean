@@ -102,7 +102,7 @@ theorem fr_M_solvable [Fact p.Prime]
   have hO : Group.IsSolvable (CFSG.Open.GLBPrimeCore p M) := fr_primeCore_solvable hEv hG hl
   have hO' : Group.IsSolvable (primeComplementCore (G := M) p) := by
     have hO2 : Group.IsSolvable (CFSG.Open.rankThreePrimeCore p M) := hO
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.rankThreePrimeCore_eq_map_primeComplementCore] at hO2
+    rw [RankThreeTheoremC.stepA_primeCore_eq_map] at hO2
     exact Group.isSolvable_of_isSolvable_injective
       (f := ((primeComplementCore (G := M) p).equivMapOfInjective M.subtype
         M.subtype_injective).toMonoidHom) (MulEquiv.injective _)

@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Statements.KappaCandidateStatements
 public import CFSG.FeitThompson.Statements.SigmaNormalizerTauStatements
 import CFSG.FeitThompson.Local.SigmaComplementPrimeData
 import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -54,10 +56,10 @@ theorem FNI_kappa_complement_rank_one_prime_regularity
     natCard_eq_mul_of_isSemidirect hdecompE
   have hrelK : K.relIndex M = Nat.card ↥(sigmaCore M) * Nat.card ↥U :=
     Nat.eq_of_mul_eq_mul_left Nat.card_pos
-      (by rw [CFSG.FeitThompson.natCard_mul_relIndex hKM, hcardM, hcardE]; ring)
+      (by rw [ComponentClassification.AutL2Facts.card_mul_relIndex hKM, hcardM, hcardE]; ring)
   have hrelU : U.relIndex E = Nat.card ↥K :=
     Nat.eq_of_mul_eq_mul_left Nat.card_pos
-      (by rw [CFSG.FeitThompson.natCard_mul_relIndex hUE, hcardE])
+      (by rw [ComponentClassification.AutL2Facts.card_mul_relIndex hUE, hcardE])
   have hUκ : ∀ r ∈ (Nat.card ↥U).primeFactors, r ∉ kappaPrimes M := by
     intro r hr
     refine hHallK.2.2 r (Nat.mem_primeFactors.2 ⟨Nat.prime_of_mem_primeFactors hr, ?_, ?_⟩)

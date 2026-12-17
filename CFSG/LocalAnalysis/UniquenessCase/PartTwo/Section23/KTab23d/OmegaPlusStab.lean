@@ -16,7 +16,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOrdNatural.PCoreSL
 import CFSG.Open.StatedAPI
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -54,7 +53,7 @@ private lemma isPerfect_SL2_Q15 {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.
     Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K) :=
   Group.isPerfect_def.mpr (isQuasisimple_SL_of_four_le h4 (le_refl 2)).1
 
-private lemma pCore_SL2_Q15 {K : Type} [Field K] [Finite K] [CharP K 2] :
+public lemma pCore_SL2_Q15 {K : Type} [Field K] [Finite K] [CharP K 2] :
     CFSG.pCore 2 (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
   let e := slEquivStatedSL_Q15 2 K
   have h := CFSG.pCore_map_iso 2 e

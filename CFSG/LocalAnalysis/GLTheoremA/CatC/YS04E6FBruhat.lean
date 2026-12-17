@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.WeylTorusAct
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.LemmaR
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 
 public section
 
@@ -61,9 +62,6 @@ theorem rootDiagUnit_mem_torusGroup_of_mem (b : Fin τ.rank → Kˣ)
     MulEquiv.ext fun g => Subtype.ext (by rw [coe_rootDiagAut]; rfl)
   rw [this, rootDiagAut_eq_exactNormalAut]
   exact exactNormalAut_mem b (RingEquiv.refl K) 0
-
-theorem torusGroup_le_adjointGroup' : torusGroup τ K ≤ adjointGroup τ K :=
-  ((triangular_borel_structure.{0, 0} τ K).2.2.2.2.2.2.2.2.2.2.2 K).1.trans' le_sup_left
 
 theorem rootDiagUnit_mem_adjointGroup_of_twist (T : K ≃+* K)
     (hcube : ∀ k : Fin τ.rank → Kˣ, (∀ i, T (k i : K) = k i) →
@@ -144,7 +142,7 @@ theorem rootDiagUnit_mem_adjointGroup_of_twist (T : K ≃+* K)
   have hkfix : ∀ i, T ((m * wAct w a) i : K) = (m * wAct w a) i := fun i => by
     simpa [twU] using congrArg Units.val (congrFun hk i)
   have hkC := hcube _ hkfix
-  have hmC : rootDiagUnit τ m ∈ adjointGroup τ K := torusGroup_le_adjointGroup' hh
+  have hmC : rootDiagUnit τ m ∈ adjointGroup τ K := RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh
   have hwaC : rootDiagUnit τ (wAct w a) ∈ adjointGroup τ K := by
     have : rootDiagUnit τ (wAct w a) = (rootDiagUnit τ m)⁻¹ * rootDiagUnit τ (m * wAct w a) := by
       rw [hmul]; group
@@ -165,7 +163,7 @@ theorem hcube_E6 (T : K ≃+* K) (hT : ∀ c : Kˣ, T (c : K) = c → ∃ s : K�
   choose s hs using fun i => hT (k i) (hk i)
   have : k = fun l => s l ^ 3 := funext fun i => (hs i).symm
   rw [this]
-  exact torusGroup_le_adjointGroup'
+  exact RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (CFSG.StandardType.TableBExc.rootDiagUnit_cube_mem_torusGroup_E6 s)
 
 theorem conj_eq_rootDiagAut (h : adjointGroup Tag.E6 K) (b : Fin Tag.E6.rank → Kˣ)

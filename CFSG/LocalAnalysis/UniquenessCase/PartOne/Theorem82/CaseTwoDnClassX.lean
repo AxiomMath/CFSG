@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoDn
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoDnK11
 import CFSG.GroupTheory.AlternatingThreeRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -105,7 +106,7 @@ theorem Dn_le_of_inClassXBlock (hK11 : K11) (hK32 : CFSG.LocalAnalysis.Uniquenes
       let : Field F := instF
       let : Fintype F := instFinF
       have hF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hFcard]
-      have hchar : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
+      have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       have h4 : 4 ≤ Nat.card F := by
         rw [hF]
         calc 4 = 2 ^ 2 := by norm_num

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerCore
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerSylowQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,7 +80,7 @@ theorem solvable_linear_coset_normalizer_produces_cyclic_sylow_quotient
       hsolv
   obtain ⟨hUQ, huQ, hQcard, hsq, hQcomm, hNQ, hAeq, hNQA, hQA, hVQ, hNV, huV, hVcard, htrans,
       hQeqV, hNcard, hlift, hLn, ⟨e, he, hFe, ⟨eL⟩⟩, hKu, hLA, hsat, hprod⟩ := hcore
-  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two hu
   have hLM : localInvolutionPointHull z u ≤ M := localInvolutionPointHull_le_centralizer z u
   refine ⟨⟨f, hf, hqf⟩, hnconj, U, hUel, hUset, hUz, j, hj, htr, ?_⟩
   intro Q

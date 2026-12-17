@@ -21,6 +21,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailBarFrattini
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailStmts
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.Defs
 public import CFSG.RankThree.GF2n.Tim77.Sec3Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -144,33 +145,6 @@ theorem sec35_comm_M_A [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A 
   rw [e2]
   exact hw
 
-theorem sec35_le_of_normal_two [Finite G] {X M N : Subgroup G} [(M.subgroupOf X).Normal]
-    (hO2 : ∀ K : Subgroup (↥X ⧸ M.subgroupOf X), K.Normal → IsPGroup 2 K → K = ⊥)
-    (hNX : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hNle : N ≤ X) (hN2 : ∀ n ∈ N, n * n = 1) :
-    N ≤ M := by
-  have hNn : (N.subgroupOf X).Normal :=
-    ⟨fun n hn g => by
-      rw [Subgroup.mem_subgroupOf] at hn ⊢
-      have := hNX g.1 g.2 n hn
-      simpa using this⟩
-  have hKn : ((N.subgroupOf X).map (QuotientGroup.mk' (M.subgroupOf X))).Normal :=
-    hNn.map _ (QuotientGroup.mk'_surjective _)
-  have hKp : IsPGroup 2 ((N.subgroupOf X).map (QuotientGroup.mk' (M.subgroupOf X))) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hg
-    refine ⟨1, Subtype.ext ?_⟩
-    have hy2 : y * y = 1 := Subtype.ext (hN2 y.1 (Subgroup.mem_subgroupOf.mp hy))
-    have hy1 : y ^ 2 = 1 := by rw [sq]; exact hy2
-    simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-    rw [← map_pow, hy1, map_one]
-  intro n hn
-  have hnX : n ∈ X := hNle hn
-  have hmem : QuotientGroup.mk' (M.subgroupOf X) (⟨n, hnX⟩ : ↥X) ∈
-      (N.subgroupOf X).map (QuotientGroup.mk' (M.subgroupOf X)) :=
-    Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hn)
-  rw [hO2 _ hKn hKp, Subgroup.mem_bot] at hmem
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hmem)
-
 theorem sec35_normalizes_M
     [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setup A Ab L Lb M) {b : G}
     (hb : b ∈ normalizer ((A ⊔ Ab : Subgroup G) : Set G)) : b ∈ normalizer (M : Set G) := by
@@ -183,7 +157,7 @@ theorem sec35_normalizes_M
     exact sup_le (S.L_le.trans le_sup_left) (S.Lb_le.trans le_sup_right)
   have key : ∀ c ∈ normalizer ((A ⊔ Ab : Subgroup G) : Set G), conjSubgroup c M ≤ M := by
     intro c hc
-    apply sec35_le_of_normal_two (X := A ⊔ Ab) hO2
+    apply sec34_le_of_normal_two (X := A ⊔ Ab) hO2
     · intro x hx n hn
       rw [mem_conjSubgroup] at hn ⊢
       have hy : c⁻¹ * x * c ∈ A ⊔ Ab := by
@@ -210,26 +184,6 @@ theorem sec35_normalizes_M
     rw [show b⁻¹ * (b * h * b⁻¹) * b = h by group]
     exact hh
   · exact key b⁻¹ (inv_mem hb) (mem_conjSubgroup.2 (by rw [inv_inv]; exact hh))
-
-theorem sec35_mem_normalizer_of_comm {a : G} {T : Subgroup G} (h : ∀ t ∈ T, a * t = t * a) :
-    a ∈ normalizer (T : Set G) := by
-  have h' : ∀ t ∈ T, a⁻¹ * t = t * a⁻¹ := fun t ht => by
-    calc a⁻¹ * t = a⁻¹ * (t * a) * a⁻¹ := by group
-      _ = a⁻¹ * (a * t) * a⁻¹ := by rw [← h t ht]
-      _ = t * a⁻¹ := by group
-  refine Subgroup.mem_normalizer_iff.2 fun t => ⟨fun ht => ?_, fun ht => ?_⟩
-  · have e : a * t * a⁻¹ = t := by rw [h t ht]; group
-    rw [e]
-    exact ht
-  · have hs : a * t * a⁻¹ ∈ T := ht
-    have e2 : a⁻¹ * (a * t * a⁻¹) * a = a * t * a⁻¹ := by
-      rw [h' _ hs]
-      group
-    have e3 : t = a * t * a⁻¹ := by
-      calc t = a⁻¹ * (a * t * a⁻¹) * a := by group
-        _ = a * t * a⁻¹ := e2
-    rw [e3]
-    exact hs
 
 @[expose] def sec35BA (A B : Subgroup G) (hBC : ∀ b ∈ B, ∀ a ∈ A, a * b = b * a) :
     Subgroup G where
@@ -358,7 +312,7 @@ theorem sec35_core [Finite G] {A Ab L Lb M B : Subgroup G} (S : Prop24Setup A Ab
     obtain ⟨g', hg'⟩ := hBconj
     have hBA : Nat.card B = Nat.card A := by
       rw [hg']
-      exact card_conjSubgroup g' A
+      exact Stroth80.natCard_conjSubgroup g' A
     have hAk : Nat.card A = (L.subgroupOf A).index * Nat.card L := by
       rw [← Subgroup.card_mul_index (L.subgroupOf A), mul_comm]
       congr 1
@@ -500,7 +454,7 @@ theorem sec35_gen_dihedral [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setu
     have e : conjSubgroup x L = conjSubgroup y (conjSubgroup (y⁻¹ * x) L) := by
       rw [← conjSubgroup_mul, mul_inv_cancel_left]
     rw [e]
-    refine (conjSubgroup_le_conj_iff y).2 ?_
+    refine (Tim78.EndHelp.conj_le_conj_iff y).2 ?_
     exact le_iSup₂ (f := fun x (_ : x ∈ A ⊔ Ab) => conjSubgroup x L) (y⁻¹ * x)
       ((A ⊔ Ab).mul_mem ((A ⊔ Ab).inv_mem hy) hx)
   have hNX : ∀ y ∈ A ⊔ Ab, ∀ n ∈ N, y * n * y⁻¹ ∈ N := by
@@ -511,7 +465,7 @@ theorem sec35_gen_dihedral [Finite G] {A Ab L Lb M : Subgroup G} (S : Prop24Setu
   have hTX : ∀ W ∈ s, W ≤ N := by
     intro W hW
     obtain ⟨hWM, hXW, hW1, hirr⟩ := hs W hW
-    obtain ⟨t, htA, htL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+    obtain ⟨t, htA, htL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
     have htW : t ∈ normalizer (W : Set G) := hXW (Subgroup.mem_sup_left htA)
     obtain ⟨w, hwW, hw1, htw⟩ := sec35_exists_fixed hW1
       (fun w₁ h₁ w₂ h₂ => S.comm_M (hWM h₁) (hWM h₂))
@@ -550,7 +504,7 @@ theorem sec35_root_transport [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ct
     have e1 : centralizer (A : Set G) = conjSubgroup g'⁻¹ (centralizer (B : Set G)) := by
       rw [← hBA, centralizer_conjSubgroup_eq]
     rw [e1]
-    exact (conjSubgroup_le_conj_iff g'⁻¹).2 hAC_B
+    exact (Tim78.EndHelp.conj_le_conj_iff g'⁻¹).2 hAC_B
   have h1 := h.hyp.rootTypeInCentralizer g'⁻¹ hAC
   have h2 := (isRootTypeIn_conjSubgroup_iff_t77 (p := 2) g').2 h1
   have e2 : conjSubgroup g' (conjSubgroup g'⁻¹ A) = A := by
@@ -570,7 +524,7 @@ theorem sec35_step1_of_inner (hInner : Prop24InnerStatement) [Finite G]
     rw [← sq]
     exact (isElemAbelian_conj h.hyp.elemAbelian g).2 b (hg ▸ hb)
   obtain ⟨a, ha, hy⟩ := hInner G A Abar (Section3.A0 A Abar) (Section3.Abar0 A Abar)
-    (Section3.M A Abar) h.setup hr b (conjSubgroup_eq_self_iff.2 hBX)
+    (Section3.M A Abar) h.setup hr b (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.2 hBX)
     (Subgroup.mem_centralizer_iff.2 fun c hc => (Subgroup.mem_centralizer_iff.1
       (h.nota.le hb).2) c hc) (fun x _ => by rw [hbb]; simp)
   refine ⟨a, ha, ?_⟩
@@ -631,7 +585,7 @@ theorem sec35Dihedral_holds :
     Sec35DihedralStatement := by
   intro G _ _ A Abar S₀ B h hr b hb hBX
   obtain ⟨a, ha, hy⟩ := prop24InnerD_holds G A Abar (Section3.A0 A Abar)
-    (Section3.Abar0 A Abar) (Section3.M A Abar) h.setup hr b (conjSubgroup_eq_self_iff.2 hBX)
+    (Section3.Abar0 A Abar) (Section3.M A Abar) h.setup hr b (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.2 hBX)
     (Subgroup.mem_centralizer_iff.2 fun c hc => (Subgroup.mem_centralizer_iff.1
       (h.nota.le hb).2) c hc)
   refine ⟨a, ha, ?_⟩

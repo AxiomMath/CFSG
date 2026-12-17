@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34D38Pair
 public import CFSG.Quasithin.Background.B5Models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Ree.SuzukiOrder
 
 public section
 
@@ -20,7 +22,7 @@ theorem binaryNaturalSz_autSec_of_suzuki (hB45 : AsB45)
     (hsz : ∃ n, CFSG.Blueprint.SuzukiModel ↥K 2 n) (hq : qhatOf X ≤ ((2 : ℚ) : WithTop ℚ)) :
     ∃ f, BinaryNaturalSz (autSec K ⊤ C) ⊤ ⊥ f := by
   have hb4 := hQ.b4Hyp hV hS
-  have hsv : ∀ v : Sec (⊤ : Subgroup V) C, v ^ 2 = 1 := Bridge.sec_sq_eq_one hV ⊤ C
+  have hsv : ∀ v : Sec (⊤ : Subgroup V) C, v ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ C
   have hqsec : qhatOf (autSec X ⊤ C) ≤ ((2 : ℚ) : WithTop ℚ) := (hQ.qhatOf_autSec_le hV).trans hq
   let e : ↥K ≃* ↥(autSec K ⊤ C) :=
     B5.secEquiv K (InternalSec.le_stabSub_top K) hQ.stabKC hQ.faithful
@@ -31,7 +33,7 @@ theorem binaryNaturalSz_autSec_of_suzuki (hB45 : AsB45)
   have hsh : IsShapeGroup ↥(autSec K ⊤ C) := Or.inr (Or.inl hsz')
   have h3 : ¬ 3 ∣ Nat.card ↥(autSec K ⊤ C) := by
     obtain ⟨n, hn⟩ := hsz'
-    exact CFSG.RankThree.ThinCatalog.not_three_dvd_card_of_suzukiModel hn
+    exact RankThree.PartTwo.KFacts.KP7.three_not_dvd_card hn
   rcases hB45 _ hsv _ _ hb4 hqsec with ⟨-, ⟨A, hA'⟩, hall⟩ | ⟨-, ht⟩ | h3'
   · exfalso
     rcases b42_of_isShapeGroup hF hsv hb4 hA' (hall A hA') hsh with ⟨m, -, hn⟩ | hn3 | halt
@@ -46,14 +48,6 @@ theorem binaryNaturalSz_autSec_of_suzuki (hB45 : AsB45)
 end B45
 
 section Degree
-
-private theorem sz_order_lt {x y : ℕ} (hx : 2 ≤ x) (hxy : x < y) :
-    x ^ 2 * (x - 1) * (x ^ 2 + 1) < y ^ 2 * (y - 1) * (y ^ 2 + 1) := by
-  have h1 : x ^ 2 < y ^ 2 := Nat.pow_lt_pow_left hxy two_ne_zero
-  have h2 : x - 1 < y - 1 := by omega
-  have h3 : x ^ 2 + 1 < y ^ 2 + 1 := by omega
-  exact mul_lt_mul'' (mul_lt_mul'' h1 h2 (Nat.zero_le _) (Nat.zero_le _)) h3 (Nat.zero_le _)
-    (Nat.zero_le _)
 
 theorem eq_of_binaryNaturalSz_of_suzukiModel {V : Type} [CommGroup V]
     {H : Subgroup (MulAut V)} {f n : ℕ} (h : BinaryNaturalSz H ⊤ ⊥ f)

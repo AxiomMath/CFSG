@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Basi
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -30,10 +33,10 @@ theorem sz_quotient {H : Type} [Group H] [Finite H] {a : ℕ} {K : Type} [Field 
     ⟨rfl, a, ha, K, inferInstance, inferInstance, rfl, hK, ⟨MulEquiv.refl _⟩⟩
   have hq : CFSG.IsQuasisimple (suzukiGroup a K) :=
     isQuasisimple_of_psl2_or_sz (n := 2 * a + 1) (by omega) (Or.inr hSz)
-  have hsimple : IsSimpleGroup (suzukiGroup a K) := isSimpleGroup_of_psl2_or_sz (Or.inr hSz)
+  have hsimple : IsSimpleGroup (suzukiGroup a K) := E2.isSimpleGroup_of_psl_or_sz (Or.inr hSz)
   have h0 : CFSG.pCore 2 (suzukiGroup a K) = ⊥ := by
     have : Finite (suzukiGroup a K) := Finite.of_surjective ψ hs
-    exact GoldMLA.pCore_two_eq_bot_of_simple hq.1.commutator_eq_top hsimple
+    exact lred_pCore_two_eq_bot hq.1.commutator_eq_top hsimple
   have hker : ψ.ker = CFSG.pCore 2 H := by
     apply le_antisymm
     · exact le_sSup ⟨ψ.normal_ker, hk⟩
@@ -80,7 +83,7 @@ theorem not_list15120_of_isSz {G : Type} [Group G] [Finite G] {L : Subgroup G} {
     (hf : Odd f) (hf3 : 3 ≤ f) (hX : IsSz f (↥L ⧸ CFSG.pCore 2 ↥L)) :
     ¬ (ListA15120 L ∨ ListB15120 L ∨ ListC15120 L ∨ ListD15120 L) := by
   obtain ⟨-, a, ha, hfa, hcard⟩ := CFSG.GH74.card_of_suzukiModel hX
-  have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := isSimpleGroup_of_psl2_or_sz (Or.inr hX)
+  have hs : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := E2.isSimpleGroup_of_psl_or_sz (Or.inr hX)
   have hbig := ordSuzuki_big hf hf3
   have hD : ∀ c : ℕ, 2 ≤ c → c ≤ 6048 →
       (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)).index = c → False := by
@@ -114,7 +117,7 @@ theorem not_list15120_of_isSz {G : Type} [Group G] [Finite G] {L : Subgroup G} {
   · obtain ⟨e⟩ := h
     have h1 : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸
         Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 2520 := by
-      rw [Nat.card_congr e.toEquiv, Bridge.card_alt_seven]
+      rw [Nat.card_congr e.toEquiv, card_alt7]
     exact hD 2520 (by norm_num) (by norm_num) h1
   · have h1 : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 168 :=
       SBc11.card_of_isPSL_three_two h
@@ -123,7 +126,7 @@ theorem not_list15120_of_isSz {G : Type} [Group G] [Finite G] {L : Subgroup G} {
       SBc11.card_of_isAlt_six h
     exact hD 360 (by norm_num) (by norm_num) h1
   · have h1 : Nat.card ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) = 6048 :=
-      SBc11.card_of_isPSU_three_three h
+      Vol2.Ch11.SecA.card_of_isPSU_three h
     exact hD 6048 (by norm_num) (by norm_num) h1
 
 end List

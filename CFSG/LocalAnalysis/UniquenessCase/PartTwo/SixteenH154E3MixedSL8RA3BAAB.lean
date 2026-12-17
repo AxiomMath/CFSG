@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABG
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoSyl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMc
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -67,12 +68,12 @@ theorem s16h_sl28_seven_z_normalizer_of_C
   let Zt : Subgroup (Vtil ⊥ V hV) :=
     commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)
   let Z : Subgroup G := wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G)
-  have hZpre : Z = preTil ⊥ V hV Zt := s16h_wSub_inf_centralizer_eq_preTil D h
+  have hZpre : Z = preTil ⊥ V hV Zt := s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
   let Tbar : Subgroup (MulAut (Vtil ⊥ V hV)) :=
     (D.T.subgroupOf (stabTil ⊥ V)).map (actTil ⊥ V hV)
   let B : Subgroup (MulAut (Vtil ⊥ V hV)) := Tbar ⊓ centSub Zt
   have hTbar : CFSG.ABGLocalTools.IsSylowOf 2 Tbar (Mbar D.M ⊥ V hV) :=
-    s16c7_isSylowOf_map hT' (actTil ⊥ V hV)
+    RankThreeUC.S15.kSecLift_isSylowOf_map hT' (actTil ⊥ V hV)
   obtain ⟨E, hEMbar, hE7, hEnc, hEnorm⟩ :=
     s16h_sl28_seven_normalizer_bar D S hσ hJP h hs2 ht ht2 ht1 htr hW hcomp hthin hZ
       hbad hrow hZ4 h7 hxM hxn Tbar hTbar

@@ -103,7 +103,7 @@ theorem quasisimpleConnected3Comp_of_innerBelow (h : SolvableMemberInnerBelow) :
     exact iSup₂_le fun M hM => hall ⟨M, hM⟩ (hconn.preconnected _ _)
   have hqs : CFSG.Open.IsQuasisimple T := hT.2.2
   subst htopT
-  exact Components.quasisimple_of_equiv Subgroup.topEquiv.symm hqs
+  exact Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm hqs
 
 theorem quasisimpleConnected3Comp_of_inner (h : SolvableMemberInner) :
     QuasisimpleConnected3Comp :=

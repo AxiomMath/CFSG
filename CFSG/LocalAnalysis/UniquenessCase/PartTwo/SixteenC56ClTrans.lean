@@ -28,7 +28,7 @@ theorem aSet_map_congr_equiv_iff (φ : W ≃* W') (k : ℕ) (X A : Subgroup (Mul
   constructor
   · rintro ⟨hAX, hA1, hAe, hAc⟩
     refine ⟨(Subgroup.map_le_map_iff_of_injective hinj).1 hAX, fun h => hA1 ?_,
-      (FixVLat.isElemAbelian2_map_congr_iff φ).1 hAe, fun B hB hm => ?_⟩
+      (RankThree.S4Free.Stell.isElemAbelian2_map_congr_iff φ).1 hAe, fun B hB hm => ?_⟩
     · rw [h]; exact Subgroup.map_bot _
     · have h1 := hAc (B.map (MulAut.congr φ).toMonoidHom) (Subgroup.map_mono hB)
         (by rw [hmQ]; exact hm)
@@ -36,7 +36,7 @@ theorem aSet_map_congr_equiv_iff (φ : W ≃* W') (k : ℕ) (X A : Subgroup (Mul
       exact Subgroup.map_injective φ.injective h1
   · rintro ⟨hAX, hA1, hAe, hAc⟩
     refine ⟨Subgroup.map_mono hAX, fun h => hA1 ((Subgroup.map_eq_bot_iff_of_injective _ hinj).1 h),
-      (FixVLat.isElemAbelian2_map_congr_iff φ).2 hAe, fun B' hB' hm => ?_⟩
+      (RankThree.S4Free.Stell.isElemAbelian2_map_congr_iff φ).2 hAe, fun B' hB' hm => ?_⟩
     set B := B'.comap (MulAut.congr φ).toMonoidHom with hB
     have hBA : B ≤ A := fun b hb => (Subgroup.mem_map_iff_mem hinj).1 (hB' hb)
     have hB'e : B.map (MulAut.congr φ).toMonoidHom = B' :=

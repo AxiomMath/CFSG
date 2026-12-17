@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarCent
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupEight
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupEightLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem false_of_l44Outcome (hm : m = 11)
     isSimpleGroup_of_alt (by norm_num) eL
   have hL : Nat.card ((secL O hR).map (QuotientGroup.mk' (CFSG.oddCore (secQ (secP O R))))) =
       1814400 := by
-    rw [card_eq_of_equiv_alt (by norm_num) eL]
+    rw [card_of_alt (by norm_num) eL]
     decide
   have hLW := le_of_isSimpleGroup_of_index_lt (W := W) hsimple (by omega)
   obtain ⟨g, hg⟩ := exists_orderOf_eight_alternating_ten
@@ -105,7 +107,7 @@ theorem false_of_hsOutcome (hm : m = 11)
   have hW : Nat.card W = 44352000 := (Nat.card_congr eW.toEquiv).trans CFSG.Sporadic.HS.card_HS
   have hL : Nat.card ((secL O hR).map (QuotientGroup.mk' (CFSG.oddCore (secQ (secP O R))))) =
       1814400 := by
-    rw [card_eq_of_equiv_alt (by norm_num) (secLqEquiv O hR (by norm_num))]
+    rw [card_of_alt (by norm_num) (secLqEquiv O hR (by norm_num))]
     decide
   have hdvd := card_subgroup_dvd_card
     ((secL O hR).map (QuotientGroup.mk' (CFSG.oddCore (secQ (secP O R)))))

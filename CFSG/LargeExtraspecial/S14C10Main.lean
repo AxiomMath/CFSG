@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S14C10Alt2
 public import CFSG.LargeExtraspecial.S14C10Schur
 public import CFSG.LargeExtraspecial.S14C10Sym3
 public import CFSG.LargeExtraspecial.S14NQIrred
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -57,7 +58,7 @@ theorem claim14_10_of (hCE : CentralExtInput.{0}) (hNQ : NQIrredStmt) (h2 : PSLP
   intro G _ _ _ S g t c hSt hc hocc hext _ h7 h8 hF ih
   obtain ⟨H, C, ht, ht1, hVQ, hcase, -⟩ := case_of_occurs hocc
   have haQ := H.conj_mem
-  have htN := S6.self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htc : ∀ y ∈ Nbar S g t, t * y = y * t := fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
   have hperf := rbarPerfectStmt_of hCE G S g t c hSt hocc hext
@@ -99,10 +100,10 @@ theorem claim14_10_of (hCE : CentralExtInput.{0}) (hNQ : NQIrredStmt) (h2 : PSLP
   · rcases h3 with h3 | h3
     · obtain ⟨e⟩ := h3
       exact false_of_perm_three_prod hNQ hSt hocc hext h8b h6 h7 hperf hR0 hmap
-        (e.toMonoidHom.comp φ) (e.surjective.comp hφs) ((ker_mulEquiv_comp φ e).trans hφk)
+        (e.toMonoidHom.comp φ) (e.surjective.comp hφs) ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e).trans hφk)
     · obtain ⟨e⟩ := h3
       exact false_of_perm_three_prod hNQ hSt hocc hext h8b h6 h7 hperf hR0 hmap
-        (e.toMonoidHom.comp φ) (e.surjective.comp hφs) ((ker_mulEquiv_comp φ e).trans hφk)
+        (e.toMonoidHom.comp φ) (e.surjective.comp hφs) ((EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv φ e).trans hφk)
 
 theorem claim14_10_of_inputs (hCE : CentralExtInput.{0}) (h2 : PSLPSU10Input) : Claim14_10 :=
   claim14_10_of hCE (nqIrredStmt_of hCE) h2

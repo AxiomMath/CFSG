@@ -11,20 +11,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem normalizerMonoidHom_eq_one_iff {V : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (V : Set G)) :
-    V.normalizerMonoidHom ⟨x, hx⟩ = 1 ↔ ∀ v ∈ V, x * v = v * x := by
-  constructor
-  · intro h v hv
-    have := congrArg (fun φ : MulAut V => ((φ ⟨v, hv⟩ : V) : G)) h
-    simp at this
-    exact mul_inv_eq_iff_eq_mul.mp this
-  · intro h
-    ext w
-    simp
-    exact mul_inv_eq_iff_eq_mul.mpr (h w w.2)
-
 theorem Sit813.exists_fixed_of_noncentral_decomp {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) (hAV : ∀ a ∈ A, ∀ w ∈ V, a * w = w * a)
     (hNV : ∀ n ∈ oTwoMod (cGrp H T) K, ∀ w ∈ V, n * w = w * n) {a k t : G} (ha : a ∈ A)
@@ -34,7 +20,7 @@ theorem Sit813.exists_fixed_of_noncentral_decomp {V H T A L K : Subgroup G} {i :
   classical
   have hV : IsElemAbelian 2 V := h.minCex.hyp.hyp7.1
   have hkM : k ∈ normalizer (V : Set G) := (Subgroup.mem_inf.mp hk).2
-  have htT : t ∈ T := Sit813.rGrp_le_T ht
+  have htT : t ∈ T := rGrp_le_T ht
   have htM : t ∈ normalizer (V : Set G) := h.le_normalizer_T htT
   have haM : a ∈ normalizer (V : Set G) := h.a_le_normalizer_V ha
   obtain ⟨e, he⟩ : ∃ e : ℕ, t ^ (2 ^ e) = 1 := by
@@ -47,7 +33,7 @@ theorem Sit813.exists_fixed_of_noncentral_decomp {V H T A L K : Subgroup G} {i :
     intro x v
     simp [ρ]
   have hρ1 : ∀ x : ↥(normalizer (V : Set G)), ρ x = 1 ↔ ∀ v ∈ V, (x : G) * v = v * x :=
-    fun x => normalizerMonoidHom_eq_one_iff x.2
+    fun x => l34gAct_eq_one_iff x.2
   let ka : ↥(normalizer (V : Set G)) := ⟨k, hkM⟩
   let ta : ↥(normalizer (V : Set G)) := ⟨t, htM⟩
   have hρa : ρ (ka * ta) = 1 := (hρ1 (ka * ta)).mpr (fun v hv => by
@@ -74,7 +60,7 @@ theorem Sit813.exists_fixed_of_noncentral_decomp {V H T A L K : Subgroup G} {i :
     have hxM : x ∈ normalizer (V : Set G) := (Subgroup.mem_inf.mp hx).2
     let xa : ↥(normalizer (V : Set G)) := ⟨x, hxM⟩
     have hcomm1 : ρ (ta * xa * ta⁻¹ * xa⁻¹) = 1 := (hρ1 _).mpr (fun w hw =>
-      hNV _ ((Sit813.mem_rGrp_iff.mp ht).2.2 x hxK) w hw)
+      hNV _ ((mem_rGrp_iff.mp ht).2.2 x hxK) w hw)
     have hcomm2 : Commute (ρ ta) (ρ xa) := by
       rw [← commutatorElement_eq_one_iff_commute]
       simpa only [commutatorElement_def, map_mul, map_inv] using hcomm1

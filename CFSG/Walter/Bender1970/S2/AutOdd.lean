@@ -4,6 +4,7 @@ import Mathlib.NumberTheory.Multiplicity
 import CFSG.Walter.PSL2Facts.FieldAut
 public import CFSG.Walter.Bender1970.S2.Basic
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
 
 public section
 
@@ -178,7 +179,7 @@ theorem psl2_odd_false_of_mulAut
   have hr3 : 3 ≤ r := by
     have := hr.two_le
     omega
-  have hmod : p ^ f % 8 = q₀ % 8 := by rw [hpow]; exact pow_mod_eight_of_odd hq₀odd hrodd
+  have hmod : p ^ f % 8 = q₀ % 8 := by rw [hpow]; exact Semidihedral.FixedFieldData.odd_power_mod_eight hq₀odd hrodd
   have hq27 : 27 ≤ p ^ f := by
     rw [hpow]
     calc 27 = 3 ^ 3 := by norm_num

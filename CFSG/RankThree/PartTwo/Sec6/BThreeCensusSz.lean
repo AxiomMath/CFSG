@@ -32,7 +32,7 @@ theorem eq_one_of_mem_inner_of_pow_three (ha : 1 ≤ a)
       simp only [MulAut.conj_apply, MulAut.one_apply] at this
       calc x * g ^ 3 = g ^ 3 * x * (g ^ 3)⁻¹ * g ^ 3 := by rw [this]
         _ = g ^ 3 * x := by group
-    rw [CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK, Subgroup.mem_bot] at h2
+    rw [Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK, Subgroup.mem_bot] at h2
     exact h2
   have hg1 : g = 1 := by
     have h1 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg3

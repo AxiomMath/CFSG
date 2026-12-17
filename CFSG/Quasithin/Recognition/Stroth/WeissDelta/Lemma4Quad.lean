@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.Lemma4Transfer
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.Lemma5Kernel2
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.VertexFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -582,7 +583,7 @@ theorem exists_twoFix_of_claimA [Finite V] [Finite H] (hk : 2 ≤ k) (hm : 3 ≤
   have hwφ₂_odd : Odd (orderOf (φ₂ ⟨w, hwstab2⟩)) := by
     rw [hwφ₂]
     exact hφhinv_odd
-  obtain ⟨n, hnodd, hnφ⟩ := exists_odd_pow_map_eq φ₂ ⟨w, hwstab2⟩ hwφ₂_odd
+  obtain ⟨n, hnodd, hnφ⟩ := exists_pow_odd_order φ₂ ⟨w, hwstab2⟩ hwφ₂_odd
   let g₀ : H := w ^ n
   have hg0G1 : g₀ ∈ fixingSubgroup H (Γ.neighborSet (W.x 1)) :=
     Subgroup.pow_mem _ hwG1 n

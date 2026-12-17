@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSylow
 public import CFSG.Monster.B.Recog.GenericTransferExtremal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -199,11 +201,11 @@ variable {ε : Eps} {t : G} {L U Q P : Subgroup G} {a : G} {ψ : V6 → G} {p : 
 include hS hC
 
 theorem U_le_normalizer [Finite G] : U ≤ normalizer (A : Set G) := fun u hu =>
-  mem_normalizer_of_conj_mem (hC.P_norm u (hS.rad.U_le_P hu))
+  mem_normalizer_of_forall (hC.P_norm u (hS.rad.U_le_P hu))
 
 theorem t_not_mem_AU [Finite G] : t ∉ A ⊔ U := by
   intro ht
-  obtain ⟨c, hc, u, hu, hcu⟩ := exists_mul_of_mem_sup_normalizer (hC.U_le_normalizer hS) ht
+  obtain ⟨c, hc, u, hu, hcu⟩ := exists_mul_of_sup (hC.U_le_normalizer hS) ht
   have hut := hS.shape.commute_of_mem (hS.rad.U_le_L hu)
   have hc' : c = t * u⁻¹ := by rw [hcu]; group
   have hct : c * t = t * c := by
@@ -215,14 +217,14 @@ theorem t_not_mem_AU [Finite G] : t ∉ A ⊔ U := by
 theorem relIndex_AU [Finite G] : (A ⊔ U).relIndex (A ⊔ (U ⊔ zpowers t)) = 2 := by
   have htn := hC.t_not_mem_AU hS
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_sup_right (mem_zpowers t)), fun b hb => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers t)), fun b hb => ?_⟩
   obtain ⟨c, hc, u, hu, hbe | hbe⟩ := hC.mem_T hS hb
-  · have hbM : b ∈ A ⊔ U := hbe ▸ mul_mem (mem_sup_left hc) (mem_sup_right hu)
+  · have hbM : b ∈ A ⊔ U := hbe ▸ mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hu)
     refine Or.inr ⟨hbM, fun h => htn ?_⟩
     simpa using mul_mem (inv_mem hbM) h
   · have hbM : b * t ∈ A ⊔ U := by
       rw [hbe, mul_assoc, hS.shape.mul_self, mul_one]
-      exact mul_mem (mem_sup_left hc) (mem_sup_right hu)
+      exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right hu)
     refine Or.inl ⟨hbM, fun h => htn ?_⟩
     simpa using mul_mem (inv_mem h) hbM
 
@@ -252,7 +254,7 @@ theorem two_mul_card_le [Finite G] {t : G} (hAb : AbelBound t) (ht2 : t * t = 1)
     exact (Commute.zpow_right (hDu d hd) n)
   set B : Subgroup G := D ⊔ zpowers u
   have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    Stage1.sup_comm_of hDc (fun x hx y hy => by
+    sup_comm_of hDc (fun x hx y hy => by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hy
       rw [← zpow_add, ← zpow_add, add_comm]) hcomm hx hy
@@ -268,9 +270,9 @@ theorem two_mul_card_le [Finite G] {t : G} (hAb : AbelBound t) (ht2 : t * t = 1)
     · exact absurd h h2
     · exact h
   have hB2 : IsPGroup 2 B := IsPGroup.to_sup_of_normal_left' hD2 hu2'
-    (zpowers_le.2 (mem_normalizer_of_conj_mem fun d hd => by
+    (zpowers_le.2 (mem_normalizer_of_forall fun d hd => by
       rw [← hDu d hd, mul_inv_cancel_right]; exact hd))
-  have hlt : D < B := lt_of_le_of_ne le_sup_left fun h => huD (h ▸ mem_sup_right (mem_zpowers u))
+  have hlt : D < B := lt_of_le_of_ne le_sup_left fun h => huD (h ▸ Subgroup.mem_sup_right (mem_zpowers u))
   have hcard : 2 * Nat.card D ≤ Nat.card B := by
     obtain ⟨m, hm⟩ := card_dvd_of_le hlt.le
     have hne : Nat.card D ≠ Nat.card B := fun h => hlt.ne (eq_of_le_of_card_ge hlt.le h.ge)
@@ -283,7 +285,7 @@ theorem two_mul_card_le [Finite G] {t : G} (hAb : AbelBound t) (ht2 : t * t = 1)
   have hB'le : B' ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have hxu : x * u = u * x := hBc x hx u (mem_sup_right (mem_zpowers u))
+    have hxu : x * u = u * x := hBc x hx u (Subgroup.mem_sup_right (mem_zpowers u))
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     rw [hu] at hxu
     calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
@@ -306,7 +308,7 @@ include hS hC
 
 theorem conj_decomp [Finite G] {g : G} (hg : g * t * g⁻¹ ∈ A ⊔ U) :
     ∃ b ∈ A, ∃ h ∈ U, g * t * g⁻¹ = b * h ∧ h ∉ Q ∧ h * h ∈ Q := by
-  obtain ⟨b, hb, h, hh, hbh⟩ := exists_mul_of_mem_sup_normalizer (hC.U_le_normalizer hS) hg
+  obtain ⟨b, hb, h, hh, hbh⟩ := exists_mul_of_sup (hC.U_le_normalizer hS) hg
   have hu2 : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
     rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, hS.shape.mul_self]
     group

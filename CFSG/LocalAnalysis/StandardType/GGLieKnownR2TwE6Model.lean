@@ -167,7 +167,7 @@ private lemma twE6ShiftMap_mem {k : Type} [Field k] (j : Fin 12) (m : Fin 8 → 
   have h := W.sub_mem (hshift j m hm) hm
   simpa using h
 
-private lemma twE6PermMap_single {k : Type} [Zero k] (i : Fin 8) (x : k) :
+public lemma twE6PermMap_single {k : Type} [Zero k] (i : Fin 8) (x : k) :
     twE6PermMap (Pi.single i x) = Pi.single (twE6Perm i) x := by
   funext j
   simp only [twE6PermMap, Pi.single_apply]

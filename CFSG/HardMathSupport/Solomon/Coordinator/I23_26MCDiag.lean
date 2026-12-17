@@ -31,10 +31,6 @@ theorem mc_comm_of_ne {A B : Subgroup Y} (hA : IsComponentOf A ⊤) (hB : IsComp
   · exact absurd h hne
   · exact h x hx y hy
 
-omit [Finite Y] in
-theorem mc_conj_conj (g f : Y) (H : Subgroup Y) :
-    GLBConj g (GLBConj f H) = GLBConj (f * g) H := gLBConj_gLBConj g f H
-
 @[expose] def mcD (g k : Y) : Y := k * (g⁻¹ * k * g) * (g * k * g⁻¹)
 
 omit [Finite Y] in
@@ -47,11 +43,11 @@ theorem mc_gLBConj_inv_ne {K₁ : Subgroup Y} {g : Y} (hg3 : g ^ 3 = 1)
     intro h
     apply hne
     have := congrArg (GLBConj g) h
-    rw [mc_conj_conj, inv_mul_cancel, gLBConj_one] at this
+    rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, inv_mul_cancel, gLBConj_one] at this
     exact this.symm
   refine ⟨h1, fun h => h1 ?_⟩
   have := congrArg (GLBConj g) h
-  rw [mc_conj_conj, mc_conj_conj, inv_mul_cancel, gLBConj_one, hgg] at this
+  rw [LocalAnalysis.GLTheoremB.gLBConj_gLBConj, LocalAnalysis.GLTheoremB.gLBConj_gLBConj, inv_mul_cancel, gLBConj_one, hgg] at this
   exact this
 
 omit [Finite Y] in

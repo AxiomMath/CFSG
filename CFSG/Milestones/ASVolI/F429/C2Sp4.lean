@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F429.C2L3
 public import CFSG.Milestones.ASVolI.F429.aOddSp4
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldSpUSp
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -157,12 +158,12 @@ private theorem burnsideF429_Sp4_parabolic {f : ℕ} {H : Type} [Group H]
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSpOne_mem_rawStabilizer, burnsideF4gSpOne_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
-      (burnsideF4gSpOne_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
+      (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b
-    · exact keyS _ _ _ (fun v => (burnsideF4gSpOne_coordinateSpace_flag v).1)
-    · exact keyS _ _ _ (fun v => (burnsideF4gSpOne_coordinateSpace_flag v).2)
+    · exact keyS _ _ _ (fun v => (burnsideF4gSp_coordinateSpace_flag v).1)
+    · exact keyS _ _ _ (fun v => (burnsideF4gSp_coordinateSpace_flag v).2)
   have e1 : marking.parabolic b =
       (Q2 marking.field (if b then 1 else 0)).map marking.transport :=
     congrArg (Subgroup.map marking.transport) key
@@ -176,7 +177,7 @@ section Payload
 variable {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
 
 
-private theorem burnsideF429_c2c_Sp4_aux {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) {T : Subgroup E}
+public theorem burnsideF429_c2c_Sp4_aux {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) {T : Subgroup E}
     (hT : ChF.IsSylowOf 2 T (M₁ ⊓ M₂)) {t : E} (htT : t ∈ T)
     (htS : t ∉ pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) (htt : t * t = 1) :
     hyp.toHypF_4_4g.chart.IsFieldInv t := by
@@ -196,7 +197,7 @@ private theorem burnsideF429_c2c_Sp4_aux {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M
       cases c <;> first | rfl | exact absurd hk (by decide)
     obtain ⟨-, hpts, hlns, -, -⟩ := hfits
     have hK : Nat.card mk.field = 2 ^ f := by simpa using mk.field_card
-    have : CharP mk.field 2 := burnsideF4gSp_charP_of_card hK
+    have : CharP mk.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     set Ψ := burnsideF429_spΨ mk with hΨ
     have e0 := burnsideF429_Sp4_parabolic mk false
     have e1 := burnsideF429_Sp4_parabolic mk true
@@ -246,12 +247,6 @@ private theorem burnsideF429_c2c_Sp4_aux {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M
   | triality kind_eq => exact absurd kind_eq (by decide)
   | ree kind_eq => exact absurd kind_eq (by decide)
   | tits kind_eq => exact absurd kind_eq (by decide)
-
-theorem burnsideF429_c2c_Sp4 {f : ℕ} (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂) {T : Subgroup E}
-    (hT : ChF.IsSylowOf 2 T (M₁ ⊓ M₂)) {t : E} (htT : t ∈ T)
-    (htS : t ∉ pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) (htt : t * t = 1) :
-    hyp.toHypF_4_4g.chart.IsFieldInv t :=
-  burnsideF429_c2c_Sp4_aux hyp hT htT htS htt
 
 end Payload
 

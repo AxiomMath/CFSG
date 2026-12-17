@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.RigidFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,9 +40,6 @@ theorem xRows_spec (cn : ℕ) (i j : Fin 8) :
     toVecD_ofBits]
   simp only [Bool.and_eq_true, beq_iff_eq]
 
-theorem zmod2_ite (z : ZMod 2) : (if z = 1 then (1 : ZMod 2) else 0) = z := by
-  rcases zmod_two_cases z with rfl | rfl <;> decide
-
 theorem xRows_codeA (A : Fin 4 → Fin 4 → ZMod 2) :
     rowsMatrix 8 (Native.xRows (codeA A)) = XmA A := by
   ext i j
@@ -51,7 +50,7 @@ theorem xRows_codeA (A : Fin 4 → Fin 4 → ZMod 2) :
   by_cases hij : i.val % 2 = j.val % 2
   · rw [ite_eq_left hij]
     simp only [hij.symm, true_and, decide_eq_true_eq]
-    exact zmod2_ite _
+    exact ite_eq_one _
   · rw [ite_eq_right hij]
     have hji : ¬ j.val % 2 = i.val % 2 := fun h' => hij h'.symm
     simp only [hji, false_and, ite_false]
@@ -99,7 +98,7 @@ theorem fixesAll8_of_eq_one {R : Array ℕ} (h : rowsMatrix 8 R = 1) : Native.fi
 
 theorem pinUnique_spec
     {cn : ℕ} (hc : cn < 65536) (h : Native.pinOK cn = true) : cn = 24505 := by
-  have hu := pinUnique_check
+  have hu := CertificateChecks.KernelCo2SmithS.pinUnique_ok
   simp only [Native.pinUniqueOK, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     Bool.not_eq_true', beq_iff_eq] at hu
   rcases hu cn hc with h' | h'

@@ -25,14 +25,6 @@ private theorem gccuf_e_ne_zero {N : ℕ} {m q : Fin N} (hq : q ≠ m) :
   simp only [Pi.single_eq_same, Pi.single_eq_of_ne hq] at h1 h2
   exact zero_ne_one (h2.trans h1.symm)
 
-private theorem gccuf_e_mem_cent {N : ℕ} {S : Finset (Fin N)} {m : Fin N} (hm : m ∉ S) :
-    UnitRaw.unitVec N m ∈ UnitRaw.cent S := by
-  rw [UnitRaw.mem_cent_iff]
-  refine ⟨Pi.single m 1, rfl, ?_⟩
-  intro i hi j hj
-  rw [Pi.single_eq_of_ne (show i ≠ m from fun h => hm (h ▸ hi)),
-    Pi.single_eq_of_ne (show j ≠ m from fun h => hm (h ▸ hj))]
-
 private theorem gccuf_e_notMem_cent {N : ℕ} {S : Finset (Fin N)} {m i : Fin N}
     (hmS : m ∈ S) (hiS : i ∈ S) (him : i ≠ m) :
     UnitRaw.unitVec N m ∉ UnitRaw.cent S := by
@@ -121,7 +113,7 @@ private theorem gccuf_cent_erase_eq_span {N : ℕ} (hN : 2 ≤ N) (m' : Fin N) :
     exact fun h => h.1 rfl
   obtain ⟨q, hq⟩ := hnon
   rw [Finset.mem_erase] at hq
-  exact eq_span_singleton_of_mem_of_finrank_eq_one hdim1 (gccuf_e_mem_cent hm'not)
+  exact eq_span_singleton_of_mem_of_finrank_eq_one hdim1 (UnitRaw.gcus_unitVec_mem_cent hm'not)
     (gccuf_e_ne_zero hq.1)
 
 private theorem gccuf_normalizerOf_mono {N : ℕ} {S T : Finset (Fin N)} (h : S ⊆ T) :

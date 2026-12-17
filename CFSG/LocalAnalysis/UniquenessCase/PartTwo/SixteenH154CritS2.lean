@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Table
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Kernel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34UniqueP
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenGapFourConj
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -74,7 +75,7 @@ theorem s16h_uniqueMax_of_blockBound_two (D : Data G) (h61 : UC6.R6_1 D) (h127 :
   have hpp := D.sig_prime q hq
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 4) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h4)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h4)
   have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 hs
     (hpp.1.odd_of_ne_two hpp.2) hEM hE
   have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB hEM hE hEn
@@ -89,7 +90,7 @@ theorem s16h_v1Sub_le_preTil (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D 
     v1Sub D.M V₀ V h.isElemAbelian L ≤ preTil V₀ V h.isElemAbelian S := by
   have hV := h.isElemAbelian
   intro v hv
-  have hvV : v ∈ V := s15_Infra_v1Sub_le h.hyp125 hV hv
+  have hvV : v ∈ V := s15_LP_v1Sub_le h.hyp125 hV hv
   refine (mem_preTil_iff_of_mem V₀ V hV _ hvV).2 ?_
   have h0 : mkTil V₀ V hV (IntMod.mk hV ⟨v, hvV⟩) = 1 :=
     (QuotientGroup.eq_one_iff (N := modNull V₀ V hV) _).2 (hv1 hv)

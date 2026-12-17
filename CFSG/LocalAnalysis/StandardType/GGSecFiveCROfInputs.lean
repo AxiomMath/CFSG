@@ -11,7 +11,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggSecFiveCR_pair_order_le_four
+public theorem ggSecFiveCR_pair_order_le_four
     (hRR : GGSecFiveRootReflInput) (hCP : GGSecFiveCoxProdInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgroup G}
     (hp : p.Prime) (hp2 : p ≠ 2) (hBs : IsElemAbelian p Bs) (hNT : GGNoTransvection p Bs)

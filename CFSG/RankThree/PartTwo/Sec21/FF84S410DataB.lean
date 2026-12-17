@@ -82,7 +82,7 @@ theorem psi_Op_le (H : OmSet S e ψ) (het : Multiplicative.toAdd (e t) = tau0)
     refine le_Op_of_normalized 2 (H := MulAction.stabilizer OmG tau0) (N := N) ?_ ?_ ?_
     · intro g hg
       obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hg
-      exact (mem_Cen_iff_stab H het n).1 (Subgroup.mem_inf.1 (S3.Op_le 2 _ hn)).2
+      exact (mem_Cen_iff_stab H het n).1 (Subgroup.mem_inf.1 (FF79.m42_Op_le 2 _ hn)).2
     · intro g hg h hh
       obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hg
       obtain ⟨y, hy⟩ := psiY_surj H het ⟨h, hh⟩
@@ -133,7 +133,7 @@ theorem mem_Op_Y (H : OmSet S e ψ) (het : Multiplicative.toAdd (e t) = tau0)
 omit [Finite G] in
 theorem relIndex_Op_Y (H : OmSet S e ψ) (het : Multiplicative.toAdd (e t) = tau0)
     (hE : Nat.card Eτ = 16) : S.relIndex (Op 2 (Nor S ⊓ Cen (t : G))) = 16 := by
-  have hle : Op 2 (Nor S ⊓ Cen (t : G)) ≤ Nor S := (S3.Op_le 2 _).trans inf_le_left
+  have hle : Op 2 (Nor S ⊓ Cen (t : G)) ≤ Nor S := (FF79.m42_Op_le 2 _).trans inf_le_left
   let ψO : ↥(Op 2 (Nor S ⊓ Cen (t : G))) →* OmG := ψ.comp (Subgroup.inclusion hle)
   have hker : ψO.ker = S.subgroupOf (Op 2 (Nor S ⊓ Cen (t : G))) := by
     ext x
@@ -145,7 +145,7 @@ theorem relIndex_Op_Y (H : OmSet S e ψ) (het : Multiplicative.toAdd (e t) = tau
     · rintro ⟨x, rfl⟩
       exact psi_Op_le H het ⟨x.1, hle x.2⟩ x.2
     · intro hg
-      obtain ⟨y, hy⟩ := psiY_surj H het ⟨g, S3.Op_le 2 _ hg⟩
+      obtain ⟨y, hy⟩ := psiY_surj H het ⟨g, FF79.m42_Op_le 2 _ hg⟩
       have hyg : ψ ⟨y.1, (Subgroup.mem_inf.1 y.2).1⟩ = g := by
         have := congrArg Subtype.val hy
         exact this
@@ -181,7 +181,7 @@ theorem quot_equiv_A5 (hE : Nat.card Eτ = 16) (hPair : HypOmPair) :
     exact Subtype.ext h2
   have hK : Nat.card K = 16 := by
     rw [← hE]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (S3.Op_le 2 _)).toEquiv
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (FF79.m42_Op_le 2 _)).toEquiv
   have hQ : Nat.card (↥(MulAction.stabilizer OmG tau0) ⧸ K) = 60 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup K
     rw [card_stabilizer_sing qMinus_tau0 tau0_ne_zero, hK] at h1

@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import Certificates.Certificate43
 public import Certificates.Certificate113
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.GroupTheory.PerfectResidualNodes
@@ -39,15 +38,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
@@ -55,7 +51,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -69,7 +64,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -78,7 +72,6 @@ public import Certificates.Certificate5
 public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9
 public import Certificates.Certificate96
 public import Certificates.Certificate97
@@ -143,7 +136,7 @@ theorem factBorelCartan : FactBorelCartan := by
     obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_sylow_projUnitriangular
       (K := K) 2 (n := 3) (by norm_num)
     have hU₀ : IsSylowTwoOf (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projUnitriangular 3 K)
-        ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+        ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
     obtain ⟨d₀, hd₀, hord⟩ := C10KH.exists_cartan_projectiveSL_three (K := K)
     obtain ⟨d, hd, hdo⟩ := C10KH.exists_mem_normalizer_orderOf_of_mulEquiv
       (e.trans (CFSG.QuasithinUnique.Setup.X7a.statedSLEquivProjectiveSL 3 K)) hU₀ hd₀ hS
@@ -155,7 +148,7 @@ theorem factBorelCartan : FactBorelCartan := by
     obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_sylow_projUnipotent
       (K := K) 2 (r := 2) (by norm_num)
     have hU₀ : IsSylowTwoOf (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.projUnipotent 2 K)
-        ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+        ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
     obtain ⟨d₀, hd₀, hord⟩ := C10KH.exists_cartan_projSp (K := K)
     obtain ⟨d, hd, hdo⟩ := C10KH.exists_mem_normalizer_orderOf_of_mulEquiv e hU₀ hd₀ hS
     exact ⟨d, hd, by rw [hdo, hord, hK]⟩

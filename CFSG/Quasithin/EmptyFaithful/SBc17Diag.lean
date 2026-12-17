@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc17In
 public import CFSG.Quasithin.EmptyFaithful.SBc13JM5Rank
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -111,7 +113,7 @@ theorem exists_five_of_mem_innerSub [Finite G] {J : Subgroup G}
   obtain ⟨j, hj, c, hc, rfl⟩ := mem_innerSub_iff.mp hk
   have hjN : j ∈ Subgroup.normalizer (cMod J : Set G) :=
     normalizer_le_normalizer_cMod J (Subgroup.le_normalizer hj)
-  obtain ⟨c', hc', h⟩ := exists_pow_mul_eq hjN hc 5
+  obtain ⟨c', hc', h⟩ := exists_pow_mul_eq_pow_mul hjN hc 5
   have h1 : (j * c) ^ 5 = 1 := by
     have := pow_orderOf_eq_one (j * c)
     rwa [hk5] at this
@@ -137,7 +139,7 @@ def cosetStab (J : Subgroup G) (a : G) : Subgroup G where
   mul_mem' := by
     rintro s t ⟨hs, hs'⟩ ⟨ht, ht'⟩
     refine ⟨mul_mem hs ht, ?_⟩
-    have h1 := conj_mem_pCoreOf hs ht'
+    have h1 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf hs ht'
     have h2 : a⁻¹ * (s * t * a * (s * t)⁻¹) =
         (a⁻¹ * (s * a * s⁻¹)) * (s * (a⁻¹ * (t * a * t⁻¹)) * s⁻¹) := by
       group
@@ -146,7 +148,7 @@ def cosetStab (J : Subgroup G) (a : G) : Subgroup G where
   inv_mem' := by
     rintro s ⟨hs, hs'⟩
     refine ⟨inv_mem hs, ?_⟩
-    have h1 := conj_mem_pCoreOf (inv_mem hs) hs'
+    have h1 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (inv_mem hs) hs'
     have h2 : a⁻¹ * (s⁻¹ * a * s⁻¹⁻¹) = (s⁻¹ * (a⁻¹ * (s * a * s⁻¹)) * s⁻¹⁻¹)⁻¹ := by
       group
     rw [h2]
@@ -177,7 +179,7 @@ theorem exists_five_fixing [Finite G] {J S : Subgroup G} (hS : IsPGroup 5 S) {a 
     (fun s hs => ⟨a⁻¹ * (s * a * s⁻¹), (hSa hs).2, by group⟩)
   have ha₁J : a * w ∈ J := J.mul_mem haJ (pCoreOf_le 2 J hwW)
   have ha₁5 : (a * w) ^ 5 ∈ pCoreOf 2 J := by
-    obtain ⟨w', hw', h⟩ := exists_pow_mul_eq haN hwW 5
+    obtain ⟨w', hw', h⟩ := exists_pow_mul_eq_pow_mul haN hwW 5
     have h5 : a ^ 5 = 1 := ha5 ▸ pow_orderOf_eq_one a
     rw [h, h5, one_mul]
     exact hw'
@@ -189,7 +191,7 @@ theorem exists_five_fixing [Finite G] {J S : Subgroup G} (hS : IsPGroup 5 S) {a 
     exact mul_mem (pCoreOf_le_cMod J h) (inv_mem (pCoreOf_le_cMod J hwW))
   obtain ⟨n, hn5, hnW⟩ := exists_five_part hW2 ha₁5 ha₁W
   refine ⟨(a * w) ^ n, pow_mem ha₁J n, hn5, ?_, fun s hs => ?_⟩
-  · have h1 := conj_mem_pCoreOf (Subgroup.le_normalizer (J.inv_mem haJ)) hnW
+  · have h1 := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer (J.inv_mem haJ)) hnW
     generalize (a * w) ^ n = b at h1 ⊢
     have h2 : a⁻¹ * b = (a⁻¹ * (b * (a * w)⁻¹) * a⁻¹⁻¹) * w := by group
     rw [h2]
@@ -237,14 +239,14 @@ theorem exists_diag_mem [Finite G] {X J : Subgroup G} (hX : CFSG.Open.pRank 5 X 
   have hSle : Subgroup.zpowers k₁ ⊔ Subgroup.zpowers k₂ ≤ cosetStab J a₀ :=
     sup_le (Subgroup.zpowers_le.mpr hk₁S) (Subgroup.zpowers_le.mpr hk₂S)
   obtain ⟨a₂, ha₂J, ha₂5, ha₂W, ha₂c⟩ :=
-    exists_five_fixing (isPGroup_of_isElemAbelian hSab) ha₀J ha₀5 ha₀nc hSle
+    exists_five_fixing (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hSab) ha₀J ha₀5 ha₀nc hSle
   have ha₂S : a₂ ∈ Subgroup.zpowers k₁ ⊔ Subgroup.zpowers k₂ := by
     by_contra hna
     obtain ⟨hA, hAcard⟩ := exists_elemAbelian_sup_zpowers hSab ha₂5 ha₂c hna
     have hAX : (Subgroup.zpowers k₁ ⊔ Subgroup.zpowers k₂) ⊔ Subgroup.zpowers a₂ ≤ X :=
       sup_le (sup_le (Subgroup.zpowers_le.mpr hk₁X) (Subgroup.zpowers_le.mpr hk₂X))
         (Subgroup.zpowers_le.mpr (hJX ha₂J))
-    have h3 := CFSG.Quasithin.le_pRank Nat.prime_five hAX hA (k := 3)
+    have h3 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_five hAX hA (k := 3)
       (by rw [hAcard, hScard]; norm_num)
     omega
   have hnorm : Subgroup.zpowers k₁ ≤ Subgroup.normalizer (Subgroup.zpowers k₂ : Set G) := by

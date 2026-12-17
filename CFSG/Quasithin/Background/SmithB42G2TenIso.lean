@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42G2TenZorn
+import CFSG.Mathlib.Algebra.Quandle
 
 public noncomputable section
 
@@ -206,14 +207,6 @@ theorem val_finRotate (j : Fin f) : ((finRotate f j : Fin f) : ℕ) = ((j : ℕ)
         omega
       rw [Nat.mod_eq_of_lt this]
 
-omit [Field K] [Fintype K] [CharP K 2] [Field k] [Algebra K k] [CharP k 2] in
-theorem val_finRotate_pow (d : ℕ) (j : Fin f) :
-    (((finRotate f ^ d) j : Fin f) : ℕ) = ((j : ℕ) + d) % f := by
-  induction d with
-  | zero => rw [pow_zero, Equiv.Perm.one_apply, Nat.add_zero, Nat.mod_eq_of_lt j.2]
-  | succ d ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply, val_finRotate, ih, Nat.mod_add_mod, Nat.add_assoc]
-
 theorem tRep_map_frob (hK : Fintype.card K = 2 ^ f) (lab : Fin f → G2L) (d : ℕ) :
     ∃ (P : Matrix (TIdx (lab ∘ ⇑(finRotate f ^ d).symm)) (TIdx lab) k)
       (Q : Matrix (TIdx lab) (TIdx (lab ∘ ⇑(finRotate f ^ d).symm)) k),
@@ -227,7 +220,7 @@ theorem tRep_map_frob (hK : Fintype.card K = 2 ^ f) (lab : Fin f → G2L) (d : �
   rw [map_prod]
   refine Fintype.prod_equiv (finRotate f ^ d).symm _ _ fun j => ?_
   rw [iterateFrobenius_frK, frK_mod k hK (((finRotate f ^ d).symm j : Fin f) + d),
-    ← val_finRotate_pow, Equiv.apply_symm_apply]
+    ← Fin.coe_finRotate_pow, Equiv.apply_symm_apply]
 
 theorem tRep_map_frob_equiv (hK : Fintype.card K = 2 ^ f) (lab : Fin f → G2L) (d : ℕ) :
     Nonempty ((matRep (matMap (iterateFrobenius k 2 d) (tRep K k lab))).Equiv

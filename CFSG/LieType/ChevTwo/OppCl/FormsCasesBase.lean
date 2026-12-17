@@ -14,24 +14,6 @@ section Semilin
 
 variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
 
-theorem semilin_zero {r : Equiv.Perm V} (hr : r ∈ semilinGroup F V) : r 0 = 0 :=
-  map_zero (AddMonoidHom.mk' (fun v : V => r v) hr.1)
-
-theorem semilin_sub {r : Equiv.Perm V} (hr : r ∈ semilinGroup F V) (u v : V) :
-    r (u - v) = r u - r v :=
-  map_sub (AddMonoidHom.mk' (fun v : V => r v) hr.1) u v
-
-theorem perp_invariant (Φ : ReflForm F V) (Rh : Subgroup (Equiv.Perm V))
-    (hiso : ∀ r ∈ Rh, SemiIso Φ r) (U : Submodule F V) (hU : ∀ r ∈ Rh, ∀ v ∈ U, r v ∈ U) :
-    ∀ r ∈ Rh, ∀ v ∈ Φ.perp U, r v ∈ Φ.perp U := by
-  intro r hr v hv w hw
-  obtain ⟨τ, hτ⟩ := hiso r hr
-  have hw' : r⁻¹ w ∈ U := hU r⁻¹ (inv_mem hr) w hw
-  have hrw : r (r⁻¹ w) = w := r.apply_symm_apply w
-  have h1 : Φ.β (r (r⁻¹ w)) (r v) = τ (Φ.β (r⁻¹ w) v) := hτ (r⁻¹ w) v
-  rw [hrw] at h1
-  rw [h1, hv (r⁻¹ w) hw', map_zero]
-
 end Semilin
 
 section Stab

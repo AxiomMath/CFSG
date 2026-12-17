@@ -37,7 +37,7 @@ private theorem schreierSections_of_cZero {I : Subgroup G}
   let : IsSimpleGroup G := h.cstar.simple
   have hKGroup : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-      (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
   have hSchM : CFSG.ComponentClassification.LBalance.SchreierSections ↥M :=
     CFSG.ComponentClassification.LBalance.SchreierSections.of_isKGroup
       (fun S _ _ _ hnc hcat => hS S hnc hcat) hKGroup

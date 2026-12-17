@@ -15,13 +15,13 @@ open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.TwistedE6
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule
 
-private theorem checkPerm_eq : checkPerm = true := by decide +kernel
+public theorem checkPerm_eq : checkPerm = true := by decide +kernel
 
-private theorem checkRho_eq : checkRho = true := by decide +kernel
+public theorem checkRho_eq : checkRho = true := by decide +kernel
 
-private theorem checkTranspose_eq : checkTranspose = true := by decide +kernel
+public theorem checkTranspose_eq : checkTranspose = true := by decide +kernel
 
-private theorem checkSimple_eq : checkSimple = true := by decide +kernel
+public theorem checkSimple_eq : checkSimple = true := by decide +kernel
 
 end CertificateChecks.Batch123
 

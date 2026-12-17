@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425F
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -86,7 +89,7 @@ theorem lemma_4_2_10 (c : Inp425 G) {K : Subgroup G} (hK : K ∈ cComp M) (hKH :
       simp
   set z := h * x * h⁻¹ with hz
   have hzJ : z ∈ J := ⟨x, hxL, by simp [hz, MulAut.conj_apply]⟩
-  have hzo : orderOf z = p := by rw [hz, C2Eleven.orderOf_conj_eq]; exact hxo
+  have hzo : orderOf z = p := by rw [hz, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hxo
   obtain ⟨Y, hY, hpY⟩ : ∃ Y ∈ cComp C, p ∣ Nat.card Y := by
     by_contra hno
     push Not at hno
@@ -118,18 +121,18 @@ theorem lemma_4_2_10 (c : Inp425 G) {K : Subgroup G} (hK : K ∈ cComp M) (hKH :
         simpa [MulAut.conj_apply] using this
       rw [Subgroup.mem_normalizer_iff]
       intro y
-      rw [mem_map_conj_iff, mem_map_conj_iff, inv_inv]
+      rw [mem_conj_map, mem_conj_map, inv_inv]
       have e : h * (l' * y * l'⁻¹) * h⁻¹ =
           (h * l' * h⁻¹) * (h * y * h⁻¹) * (h * l' * h⁻¹)⁻¹ := by group
       rw [e]
       exact Subgroup.mem_normalizer_iff.mp hn _
     have hxY' : x ∈ Y' := by
-      rw [mem_map_conj_iff, inv_inv]
+      rw [mem_conj_map, inv_inv]
       exact hzY
     have hLY' := T425.le_of_noncentral_mem s.hyp.perfect s.hyp.quasisimple hLN hxL hxY' hl hxl
     rintro _ ⟨y, hy, rfl⟩
     have h1 := hLY' hy
-    rw [mem_map_conj_iff, inv_inv] at h1
+    rw [mem_conj_map, inv_inv] at h1
     simpa [MulAut.conj_apply] using h1
   have hKY : K = Y := by
     by_contra hne
@@ -139,7 +142,7 @@ theorem lemma_4_2_10 (c : Inp425 G) {K : Subgroup G} (hK : K ∈ cComp M) (hKH :
     have hCsub : IsSubnormal C M :=
       A3.subnormal_of_normal hCM
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hCM).mpr (s.le_normalizer_C c))
-    have hYM : IsSubnormal Y M := A3.subnormal_trans (subnormal_of_mem_cComp hY) hCsub
+    have hYM : IsSubnormal Y M := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (subnormal_of_mem_cComp hY) hCsub
     set P := pCoreOf 2 M with hPdef
     have hO2Y : pCoreOf 2 Y ≤ P := fun y hy => A4.pCoreOf_le_of_subnormal 2 hYM hy
     set H₀ := conjClosure L H with hH₀
@@ -176,7 +179,7 @@ theorem lemma_4_2_10 (c : Inp425 G) {K : Subgroup G} (hK : K ∈ cComp M) (hKH :
       (s.pCoreOf_M_le.trans ((pCoreOf_le 2 _).trans inf_le_left)).trans
         (CFSG.Quasithin.le_normalizer_conjClosure L H)
     have hO2 : oTwoUpper (H₀ ⊔ P) = H₀ :=
-      le_antisymm (L4212.oTwoUpper_sup_le hPH (pCoreOf_isPGroup 2 M))
+      le_antisymm (S1567.oTwoUpper_sup_le hPH (pCoreOf_isPGroup 2 M))
         (L4212.le_oTwoUpper_of_perfect le_sup_left s.H0_perfect)
     have hKH₀ : K ≤ Subgroup.normalizer (H₀ : Set G) := by
       intro k hk

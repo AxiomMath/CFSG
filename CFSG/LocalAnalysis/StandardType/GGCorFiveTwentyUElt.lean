@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpElt
 public import CFSG.LocalAnalysis.StandardType.GGInnLocalDefs
 public import CFSG.LocalAnalysis.StandardType.GGR4PumpDefs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -258,7 +259,7 @@ section AutCard
 
 variable {p d : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
 
-private theorem sumZero_pow_le_card (m p : ℕ) [NeZero p] :
+public theorem sumZero_pow_le_card (m p : ℕ) [NeZero p] :
     p ^ m ≤ Nat.card ↥(sumZero (m + 1) p) := by
   let G : (Fin m → ZMod p) → ↥(sumZero (m + 1) p) := fun v =>
     ⟨fun k => Multiplicative.ofAdd ((Fin.cons (-∑ i, v i) v : Fin (m + 1) → ZMod p) k), by

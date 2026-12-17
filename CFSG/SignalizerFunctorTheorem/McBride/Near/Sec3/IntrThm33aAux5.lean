@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux4
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33aAux2
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -21,14 +22,14 @@ theorem exists_perfect_sup
       Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) W ∧ W ⊔ X₂ = X₁ ∧ W ⊓ X₂ = ⊥ := by
   have hss := semisimpleAction_kOf h hsol hXne
   have hXK : Admits X (kOf X) :=
-    Subgroup.le_normalizer.trans (Thm211.normalizer_le_normalizer_kOf X)
+    Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hHK : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) (kOf X) :=
     sup_le (sup_le ((pair_le hP).trans hXK) (inf_le_left.trans hXK))
-      (h.admits.trans (Thm211.normalizer_le_normalizer_kOf X))
+      (h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X))
   have hBadm : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) (kOf X ⊓ X₁) :=
     Admits.inf hHK (pair_admits_H hP)
   have hB : (kOf X ⊓ X₁) ⊔ X₂ = X₁ :=
-    (chief_dichotomy (pair_chief hP) hBadm inf_le_right).resolve_left hKX₁
+    (chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hBadm inf_le_right).resolve_left hKX₁
   set W : Subgroup Γ := perfRes (kOf X ⊓ X₁) with hWdef
   have hWB : W ≤ kOf X ⊓ X₁ := Subgroup.map_subtype_le _
   have hWK : W ≤ kOf X := hWB.trans inf_le_left
@@ -37,7 +38,7 @@ theorem exists_perfect_sup
   have hWadm : Admits (X₁ ⊔ cenIn X (A : Set Γ) ⊔ A) W :=
     hBadm.trans (Nonsolvable.normalizer_le_normalizer_perfectResidual_map _)
   have hWX : W ⊔ X₂ = X₁ := by
-    rcases chief_dichotomy (pair_chief hP) hWadm hWX₁ with hle | heq
+    rcases chief_dichotomy (Thm32.chief_of_mem_iPairsY hP) hWadm hWX₁ with hle | heq
     · exact (not_perfRes_le hP inf_le_right hB hle).elim
     · exact heq
   refine ⟨W, hWB, hWperf, hWadm, hWX, ?_⟩

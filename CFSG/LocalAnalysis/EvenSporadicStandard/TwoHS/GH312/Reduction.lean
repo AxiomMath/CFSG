@@ -47,7 +47,7 @@ theorem gh312Fixed_of_almostSimple (h : GH312AlmostSimple) : GH312Fixed := by
   let 𝒞 : Set (Subgroup X) := {M : Subgroup X | CFSG.IsComponent M}
   have hCne : 𝒞.Nonempty := by
     obtain ⟨K, hK⟩ :=
-      CFSG.GH74.GLS.IVK.Proofs2.Ivk94.exists_isComponent_of_layer_ne_bot hne_layer
+      GH74.GLS.Stage2.Signalizer.Ivk8.P2S2.exists_isComponent_of_layer_ne_bot hne_layer
     exact ⟨K, hK⟩
   have hCle : 𝒞.ncard ≤ 2 := ncard_setOf_isComponent_le_two hF P hZuniq (le_of_eq hPcard)
   have hCpos : 0 < 𝒞.ncard := hCne.ncard_pos

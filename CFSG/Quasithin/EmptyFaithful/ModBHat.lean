@@ -8,6 +8,10 @@ public import CFSG.Quasithin.EmptyFaithful.ModBLin
 public import CFSG.Quasithin.EmptyFaithful.ModBAlt6
 public import CFSG.Quasithin.EmptyFaithful.ModBGrp
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -20,64 +24,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 section Excl
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem hat_card_quot {K : Subgroup G} (hK : IsHatA6Block K) :
-    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 1080 :=
-  R3c2.card_of_isHat_alt6 hK.2.1
-
-private theorem hat_not_seven_dvd {K : Subgroup G} (hK : IsHatA6Block K) : ¬ 7 ∣ Nat.card ↥K := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
-  rw [hat_card_quot hK] at h1
-  have hpc : IsPGroup 2 ↥(CFSG.pCore 2 ↥K) := by
-    exact CFSG.LieType.BorelTits.pCore_isPGroup 2
-  obtain ⟨a, ha⟩ := hpc.exists_card_eq
-  rw [ha] at h1
-  intro h7
-  rw [h1] at h7
-  have hp : Nat.Prime 7 := by norm_num
-  rcases (Nat.Prime.dvd_mul hp).mp h7 with h | h
-  · omega
-  · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h)
-    omega
-
-omit [Finite G] in
-private theorem card_quot_of_surj_ker {K : Subgroup G} {H : Type} [Group H] {α : ↥K →* H}
-    (hα : Function.Surjective α) (hker : α.ker = CFSG.pCore 2 ↥K) :
-    Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = Nat.card H :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective α hα)).toEquiv
-
-omit [Finite G] in
-private theorem card_autOn_dvd_card (K V : Subgroup G) : Nat.card ↥(autOn K V) ∣ Nat.card ↥K := by
-  refine (Subgroup.card_map_dvd (H := K.subgroupOf (Subgroup.normalizer (V : Set G)))
-    (conjAct V)).trans ?_
-  let f : ↥(K.subgroupOf (Subgroup.normalizer (V : Set G))) →* ↥K :=
-    { toFun := fun x => ⟨(x : ↥(Subgroup.normalizer (V : Set G))).1, x.2⟩
-      map_one' := rfl
-      map_mul' := fun a b => rfl }
-  exact Subgroup.card_dvd_of_injective f (fun a b hab => by
-    apply Subtype.ext
-    apply Subtype.ext
-    exact congrArg (fun y : ↥K => (y : G)) hab)
-
-omit [Group G] [Finite G] in
-private theorem card_alt_eq {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-omit [Group G] [Finite G] in
-private theorem card_alt_small {n : ℕ} (hn : n < 2) : Nat.card (alternatingGroup (Fin n)) = 1 := by
-  have : Subsingleton (Fin n) := Fin.subsingleton_iff_le_one.mpr (by omega)
-  have : Subsingleton (alternatingGroup (Fin n)) :=
-    ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-  exact Nat.card_of_subsingleton 1
-
-omit [Group G] [Finite G] in
-private theorem card_alt_ne_1080 {n : ℕ} (hn : 5 ≤ n) (hn8 : n ≤ 8) :
-    Nat.card (alternatingGroup (Fin n)) ≠ 1080 := by
-  rw [card_alt_eq (by omega)]
-  interval_cases n <;> decide
 
 private def HatCaseC (M K : Subgroup G) : Prop :=
   M.relIndex K = 15 ∧ ∃ (F : Type) (_ : Field F) (_ : Fintype F), Fintype.card F = 4 ∧
@@ -118,7 +64,7 @@ private theorem hat_caseC {H R M K V : Subgroup G} (hK : IsHatA6Block K) (hC : C
       have hq := card_quot_of_surj_ker hα hker
       rw [h1080] at hq
       by_cases hm2 : 2 ≤ m
-      · rw [card_alt_eq hm2] at hq
+      · rw [card_altGroup hm2] at hq
         by_cases hm7 : 7 ≤ m
         · have := Nat.factorial_le hm7
           have h5040 : (7 : ℕ).factorial = 5040 := by decide
@@ -126,23 +72,23 @@ private theorem hat_caseC {H R M K V : Subgroup G} (hK : IsHatA6Block K) (hC : C
         · push Not at hm7
           interval_cases m <;> revert hq <;> decide
       · push Not at hm2
-        rw [card_alt_small hm2] at hq
+        rw [card_alt_small' hm2] at hq
         omega
   · exfalso
     obtain ⟨n, α, h5, h8, -, ⟨hα, hker, -⟩, -⟩ := hb.1
     have hq := card_quot_of_surj_ker hα hker
     rw [h1080] at hq
-    exact card_alt_ne_1080 h5 h8 hq.symm
+    exact card_alternating_ne h5 h8 hq.symm
   · exact hc.2
   · exfalso
     obtain ⟨-, ⟨α, hα, hker⟩, -⟩ := hd.1
     have hq := card_quot_of_surj_ker hα hker
-    rw [h1080, card_alt_eq (by norm_num)] at hq
+    rw [h1080, card_altGroup (by norm_num)] at hq
     revert hq; decide
   · exfalso
     rcases he.1 with ⟨-, α, hα, hker, -⟩ | ⟨-, F, _, _, hF, α, hα, hker, -⟩
     · have hq := card_quot_of_surj_ker hα hker
-      rw [h1080, card_alt_eq (by norm_num)] at hq
+      rw [h1080, card_altGroup (by norm_num)] at hq
       revert hq; decide
     · have hq := card_quot_of_surj_ker hα hker
       rw [h1080, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp,
@@ -151,7 +97,7 @@ private theorem hat_caseC {H R M K V : Subgroup G} (hK : IsHatA6Block K) (hC : C
       rw [show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
       norm_num
   · exfalso
-    have h6048 := S153H.card_psu_three_three hf.1.2.1
+    have h6048 := Vol2.Ch11.SecA.card_of_isPSU_three hf.1.2.1
     omega
   · exfalso
     obtain ⟨⟨n, F, _, _, hn, hF, ⟨e⟩⟩, -⟩ := hg
@@ -208,20 +154,12 @@ private def Compat (ρ : ↥K →* GL (Fin 3) F) (e : ↥(blockU K) ≃* Multipl
     Multiplicative.toAdd (e v) =
       ((ρ k : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec (Multiplicative.toAdd (e u))
 
-private theorem conj_mem_blockU (k : ↥K) (u : ↥(blockU K)) :
-    (k : G) * u * (k : G)⁻¹ ∈ blockU K :=
-  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU K k.2) u).mp u.2
-
 omit [Fintype F] in
 private theorem compat_apply {ρ : ↥K →* GL (Fin 3) F} {e : ↥(blockU K) ≃* Multiplicative (Fin 3 → F)}
     (hρ : Compat ρ e) (k : ↥K) (u : ↥(blockU K)) :
     ((ρ k : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec (Multiplicative.toAdd (e u)) =
-      Multiplicative.toAdd (e ⟨(k : G) * u * (k : G)⁻¹, conj_mem_blockU k u⟩) :=
-  (hρ k u ⟨(k : G) * u * (k : G)⁻¹, conj_mem_blockU k u⟩ rfl).symm
-
-omit [Finite G] in
-private theorem mem_pCore_of_mem_pCoreOf {k : ↥K} (hk : (k : G) ∈ pCoreOf 2 K) :
-    k ∈ CFSG.pCore 2 ↥K := (CFSG.mem_openPCoreOf_iff k).mp hk
+      Multiplicative.toAdd (e ⟨(k : G) * u * (k : G)⁻¹, Vol2.Ch10.SecF.C10KH.conj_mem_blockU k u⟩) :=
+  (hρ k u ⟨(k : G) * u * (k : G)⁻¹, Vol2.Ch10.SecF.C10KH.conj_mem_blockU k u⟩ rfl).symm
 
 
 variable {ρ : ↥K →* GL (Fin 3) F} {e : ↥(blockU K) ≃* Multiplicative (Fin 3 → F)}
@@ -242,7 +180,7 @@ private theorem rho_eq_one_of_mem_pCore (hK : IsHatA6Block K) (hρ : Compat ρ e
   have hc : (u : G) = (n : G) * u * (n : G)⁻¹ := by
     rw [← hcent (u : G) u.2, mul_inv_cancel_right]
   have h1 := hρ n u u hc
-  simp only [Matrix.toLin'_apply, Units.val_one, Matrix.one_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Units.val_one, Matrix.one_mulVec]
   rw [← hux]
   exact h1.symm
 
@@ -252,10 +190,10 @@ private theorem mem_pCore_of_rho_eq_one (hK : IsHatA6Block K) (hρ : Compat ρ e
   have hcent : (k : G) ∈ Subgroup.centralizer (blockU K : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
-    have h1 := hρ k ⟨u, hu⟩ ⟨(k : G) * u * (k : G)⁻¹, conj_mem_blockU k ⟨u, hu⟩⟩ rfl
+    have h1 := hρ k ⟨u, hu⟩ ⟨(k : G) * u * (k : G)⁻¹, Vol2.Ch10.SecF.C10KH.conj_mem_blockU k ⟨u, hu⟩⟩ rfl
     rw [hk] at h1
     simp only [Units.val_one, Matrix.one_mulVec] at h1
-    have h2 : e ⟨(k : G) * u * (k : G)⁻¹, conj_mem_blockU k ⟨u, hu⟩⟩ = e ⟨u, hu⟩ :=
+    have h2 : e ⟨(k : G) * u * (k : G)⁻¹, Vol2.Ch10.SecF.C10KH.conj_mem_blockU k ⟨u, hu⟩⟩ = e ⟨u, hu⟩ :=
       Multiplicative.toAdd.injective h1
     have h3 := congrArg Subtype.val (e.injective h2)
     simp only at h3
@@ -264,7 +202,7 @@ private theorem mem_pCore_of_rho_eq_one (hK : IsHatA6Block K) (hρ : Compat ρ e
   have : (k : G) ∈ pCoreOf 2 K := by
     rw [← hK.2.2.2]
     exact ⟨k.2, hcent⟩
-  exact mem_pCore_of_mem_pCoreOf this
+  exact E2.BorelLift.mem_pCore_of_coe this
 
 
 
@@ -308,7 +246,7 @@ private theorem rho_mem_lineSet (hρ : Compat ρ e) {V' : Subgroup G} {k : ↥K}
     (hk : (k : G) ∈ Subgroup.normalizer (V' : Set G)) {x : Fin 3 → F} (hx : x ∈ lineSet e V') :
     ((ρ k : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).mulVec x ∈ lineSet e V' := by
   obtain ⟨u, hu, rfl⟩ := hx
-  refine ⟨⟨(k : G) * u * (k : G)⁻¹, conj_mem_blockU k u⟩, ?_, (compat_apply hρ k u).symm⟩
+  refine ⟨⟨(k : G) * u * (k : G)⁻¹, Vol2.Ch10.SecF.C10KH.conj_mem_blockU k u⟩, ?_, (compat_apply hρ k u).symm⟩
   exact (Subgroup.mem_normalizer_iff.mp hk u).mp hu
 
 omit [Fintype F] in

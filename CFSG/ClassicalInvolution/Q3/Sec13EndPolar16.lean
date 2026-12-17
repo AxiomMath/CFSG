@@ -6,23 +6,16 @@ public import CFSG.ClassicalInvolution.Q3.Sec13EndSympForm
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Fintype.Parity
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.ClassicalInvolution.Q3.Sec13.Polar
 
 variable {V : Type*} [CommGroup V]
-
-private theorem p16_zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem p16_zmod2_add_self : ∀ c : ZMod 2, c + c = 0 := by decide
-
-private theorem p16_self_eq_add : ∀ c : ZMod 2, c = c + c → c = 0 := by decide
-
-private theorem p16_ncard_eq {α : Type*} [Fintype α] (P : α → Prop) [DecidablePred P] :
-    {x | P x}.ncard = (Finset.univ.filter P).card := by
-  rw [Set.ncard_eq_toFinset_card']
-  simp
 
 private theorem p16_four_pow : ∀ (n : ℕ) (G : Type _) [CommGroup G] [Finite G]
     (B : G → G → ZMod 2), Nat.card G = n → SympForm B → ∃ m : ℕ, n = 4 ^ m := by
@@ -38,7 +31,7 @@ private theorem p16_four_pow : ∀ (n : ℕ) (G : Type _) [CommGroup G] [Finite 
       exact ⟨⟨fun a b => by rw [hx a, hx b]⟩, ⟨1⟩⟩
     exact ⟨0, by rw [← hcard, h1]; rfl⟩
   obtain ⟨x, hx1⟩ := hx
-  have hB1 : ∀ c : G, B c 1 = 0 := fun c => p16_self_eq_add _ (by
+  have hB1 : ∀ c : G, B c 1 = 0 := fun c => zmod2_self _ (by
     have h := hB.mul_right c 1 1
     rw [mul_one] at h
     exact h)
@@ -46,12 +39,12 @@ private theorem p16_four_pow : ∀ (n : ℕ) (G : Type _) [CommGroup G] [Finite 
     by_contra hcon
     push Not at hcon
     exact hx1 (hB.nondeg x hcon)
-  have hxy : B x y = 1 := (p16_zmod2_cases _).resolve_left hy
+  have hxy : B x y = 1 := (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hy
   have hyx : B y x = 1 := (hB.symm x y).symm.trans hxy
   have hw : ∀ c d : ZMod 2, ∃ w : G, B x w = c ∧ B y w = d ∧
       ∀ k : G, B k x = 0 → B k y = 0 → B k w = 0 := by
     intro c d
-    rcases p16_zmod2_cases c with rfl | rfl <;> rcases p16_zmod2_cases d with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
     · exact ⟨1, hB1 x, hB1 y, fun k _ _ => hB1 k⟩
     · exact ⟨x, hB.alt x, hyx, fun k hk _ => hk⟩
     · exact ⟨y, hxy, hB.alt y, fun k _ hk => hk⟩
@@ -103,8 +96,8 @@ private theorem p16_four_pow : ∀ (n : ℕ) (G : Type _) [CommGroup G] [Finite 
     have hg' : g * w ∈ ψ.ker := by
       rw [hKmem]
       constructor
-      · rw [hB.mul_right, hwx, p16_zmod2_add_self]
-      · rw [hB.mul_right, hwy, p16_zmod2_add_self]
+      · rw [hB.mul_right, hwx, zmod2_add_self]
+      · rw [hB.mul_right, hwy, zmod2_add_self]
     have h1 := ha ⟨g * w, hg'⟩
     have h2 : B a.1 w = 0 :=
       hwk a.1 (by rw [hB.symm]; exact haK.1) (by rw [hB.symm]; exact haK.2)
@@ -164,7 +157,7 @@ private theorem p16_natCard_ext_le [Finite V] (hsq : ∀ g : V, g * g = 1) (H : 
   rw [h1, h2]
   omega
 
-private theorem p16_natCard_closure_le [Finite V] (hsq : ∀ g : V, g * g = 1) (T : Finset V) :
+public theorem p16_natCard_closure_le [Finite V] (hsq : ∀ g : V, g * g = 1) (T : Finset V) :
     Nat.card (Subgroup.closure (T : Set V)) ≤ 2 ^ T.card := by
   classical
   induction T using Finset.induction_on with
@@ -265,10 +258,6 @@ theorem SympForm.exists_natCard_eq_four_pow [Finite V] {B : V → V → ZMod 2} 
     ∃ m : ℕ, Nat.card V = 4 ^ m :=
   p16_four_pow (Nat.card V) V B rfl hB
 
-theorem natCard_closure_le [Finite V] (hsq : ∀ a : V, a * a = 1) (T : Finset V) :
-    Nat.card (Subgroup.closure (T : Set V)) ≤ 2 ^ T.card :=
-  p16_natCard_closure_le hsq T
-
 @[expose] def nbr (B : V → V → ZMod 2) (S : Set V) (p : V) : Set V :=
   {x | x ∈ S ∧ x ≠ p ∧ B p x = 0}
 
@@ -318,7 +307,7 @@ private theorem p16_card_nbr_pair [Finite V] (hB : SympForm B) (hS : PointSet B 
     constructor
     · rintro ⟨hyN, hyT⟩
       have hy1 : B y f = 1 := by
-        rcases p16_zmod2_cases (B y f) with h | h
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B y f) with h | h
         · exact absurd (show y ∈ {j | j ∈ nbr B S z ∧ B j f = 0} from ⟨hyN, h⟩) hyT
         · exact h
       refine ⟨z * y, ⟨(mul_mem_nbr hB hS hz hyN).1, ?_⟩, ?_⟩
@@ -358,7 +347,7 @@ theorem card_far_nbr [Finite V] (hB : SympForm B) (hS : PointSet B S a) {z j : V
           · exact Or.inr (Or.inl hxzj)
           · exact Or.inr (Or.inr (Or.inl
               ((mem_qPairs_iff).2 ⟨hj', (mem_nbr_iff).2 ⟨hxS, hxz, hzx⟩, hjx, hxj, hxzj⟩)))
-      · have hzx1 : B z x = 1 := (p16_zmod2_cases _).resolve_left hzx
+      · have hzx1 : B z x = 1 := (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hzx
         exact Or.inr (Or.inr (Or.inr ⟨(mem_far_iff).2 ⟨hxS, hzx1⟩, hjx⟩))
     · rintro (rfl | rfl | hQ | hF)
       · exact ⟨hz, fun h => hjz h.symm, hjz'⟩
@@ -414,17 +403,17 @@ theorem card_far_mul [Finite V] (hB : SympForm B) (hS : PointSet B S a) {z : V} 
   set F : Finset V := Finset.univ.filter (fun s => s ∈ far B S z) with hFdef
   set Q : Finset (V × V) := Finset.univ.filter (fun q => q ∈ qPairs B S z) with hQdef
   have hNc : N.card = 2 * a := by
-    rw [hNdef, ← p16_ncard_eq (fun j => j ∈ nbr B S z)]
+    rw [hNdef, ← ncard_setOf_eq_card_filter (fun j => j ∈ nbr B S z)]
     exact hS.card_nbr z hz
-  have hFc : (far B S z).ncard = F.card := p16_ncard_eq (fun s => s ∈ far B S z)
-  have hQc : (qPairs B S z).ncard = Q.card := p16_ncard_eq (fun q => q ∈ qPairs B S z)
+  have hFc : (far B S z).ncard = F.card := ncard_setOf_eq_card_filter (fun s => s ∈ far B S z)
+  have hQc : (qPairs B S z).ncard = Q.card := ncard_setOf_eq_card_filter (fun q => q ∈ qPairs B S z)
   have hA : ∀ j ∈ N, (F.filter (fun s => B j s = 0)).card +
       (Finset.univ.filter (fun y => (j, y) ∈ qPairs B S z)).card + 2 = 2 * a := by
     intro j hj
     have hjn : j ∈ nbr B S z := (Finset.mem_filter.1 hj).2
     have h := card_far_nbr hB hS hz hjn
-    rw [p16_ncard_eq (fun s => s ∈ far B S z ∧ B j s = 0),
-      p16_ncard_eq (fun y => (j, y) ∈ qPairs B S z)] at h
+    rw [ncard_setOf_eq_card_filter (fun s => s ∈ far B S z ∧ B j s = 0),
+      ncard_setOf_eq_card_filter (fun y => (j, y) ∈ qPairs B S z)] at h
     rw [hFdef, Finset.filter_filter]
     exact h
   have hQsum : Q.card = ∑ j ∈ N, (Finset.univ.filter (fun y => (j, y) ∈ qPairs B S z)).card := by
@@ -444,7 +433,7 @@ theorem card_far_mul [Finite V] (hB : SympForm B) (hS : PointSet B S a) {z : V} 
     intro s hs
     have hsf : s ∈ far B S z := (Finset.mem_filter.1 hs).2
     have h := p16_card_nbr_pair hB hS hz hsf.2
-    rw [p16_ncard_eq (fun j => j ∈ nbr B S z ∧ B j s = 0)] at h
+    rw [ncard_setOf_eq_card_filter (fun j => j ∈ nbr B S z ∧ B j s = 0)] at h
     rw [hNdef, Finset.filter_filter]
     exact h
   have hsB : ∑ s ∈ F, (N.filter (fun j => B j s = 0)).card = F.card * a := by
@@ -466,7 +455,7 @@ theorem card_mul [Finite V] (hB : SympForm B) (hS : PointSet B S a) {z : V} (hz 
       · exact Or.inl (Set.mem_singleton_iff.2 hxz)
       · by_cases hzx : B z x = 0
         · exact Or.inr (Or.inl ((mem_nbr_iff).2 ⟨hx, hxz, hzx⟩))
-        · exact Or.inr (Or.inr ((mem_far_iff).2 ⟨hx, (p16_zmod2_cases _).resolve_left hzx⟩))
+        · exact Or.inr (Or.inr ((mem_far_iff).2 ⟨hx, (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hzx⟩))
     · rintro (h | h | h)
       · rw [Set.mem_singleton_iff] at h
         rw [h]
@@ -495,40 +484,6 @@ theorem card_mul [Finite V] (hB : SympForm B) (hS : PointSet B S a) {z : V} (hz 
   have key := card_far_mul hB hS hz
   rw [hcardS, hS.card_nbr z hz]
   nlinarith [key]
-
-private theorem p16_even_card_of_invol {α : Type*} [DecidableEq α] (f : α → α)
-    (hff : ∀ x, f (f x) = x) : ∀ (n : ℕ) (X : Finset α), X.card = n →
-      (∀ x ∈ X, f x ≠ x) → (∀ x ∈ X, f x ∈ X) → Even n := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-  intro X hX hne hinv
-  rcases X.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-  · rw [Finset.card_empty] at hX
-    rw [← hX]
-    exact ⟨0, rfl⟩
-  · have hfx : f x ∈ X := hinv x hx
-    have hxfx : f x ≠ x := hne x hx
-    have hfx' : f x ∈ X.erase x := Finset.mem_erase.2 ⟨hxfx, hfx⟩
-    have hcard : ((X.erase x).erase (f x)).card + 2 = X.card := by
-      have h1 : (X.erase x).card = X.card - 1 := Finset.card_erase_of_mem hx
-      have h2 : ((X.erase x).erase (f x)).card = (X.erase x).card - 1 :=
-        Finset.card_erase_of_mem hfx'
-      have h4 : 0 < (X.erase x).card := Finset.card_pos.2 ⟨f x, hfx'⟩
-      omega
-    have hYX : ∀ y ∈ (X.erase x).erase (f x), y ∈ X := fun y hy =>
-      Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hy)
-    have hYinv : ∀ y ∈ (X.erase x).erase (f x), f y ∈ (X.erase x).erase (f x) := by
-      intro y hy
-      rw [Finset.mem_erase, Finset.mem_erase] at hy
-      obtain ⟨h1, h2, h3⟩ := hy
-      rw [Finset.mem_erase, Finset.mem_erase]
-      refine ⟨fun h => h2 (by have := congrArg f h; rwa [hff, hff] at this),
-        fun h => h1 (by have := congrArg f h; rwa [hff] at this), hinv y h3⟩
-    obtain ⟨k, hk⟩ := ih ((X.erase x).erase (f x)).card (by omega) _ rfl
-      (fun y hy => hne y (hYX y hy)) hYinv
-    rw [← hX]
-    exact ⟨k + 1, by omega⟩
 
 open Classical in
 private theorem p16_L_comm {z : V} (hB : SympForm B) (j : V) :
@@ -592,7 +547,7 @@ theorem eight_dvd_card_qPairs [Finite V] (hB : SympForm B) (hS : PointSet B S a)
   have : Fintype V := Fintype.ofFinite V
   have hz1 : z ≠ 1 := fun h => hS.one_notMem (by rw [← h]; exact hz)
   set Q : Finset (V × V) := Finset.univ.filter (fun q => q ∈ qPairs B S z) with hQdef
-  have hQc : (qPairs B S z).ncard = Q.card := p16_ncard_eq (fun q => q ∈ qPairs B S z)
+  have hQc : (qPairs B S z).ncard = Q.card := ncard_setOf_eq_card_filter (fun q => q ∈ qPairs B S z)
   set φ : V × V → Finset V × Finset V := fun q => ({q.1, z * q.1}, {q.2, z * q.2}) with hφ
   set Qt : Finset (Finset V × Finset V) := Q.image φ with hQt
   have hfib : ∀ q0 ∈ Q, (Q.filter (fun q => φ q = φ q0)).card = 4 := by
@@ -680,7 +635,7 @@ private theorem p16_card_far_nbr_far [Finite V] (hB : SympForm B) (hS : PointSet
     · rintro ⟨htn, htA⟩
       obtain ⟨htS, hts, hst⟩ := (mem_nbr_iff).1 htn
       have hzt : B z t = 1 := by
-        rcases p16_zmod2_cases (B z t) with h | h
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B z t) with h | h
         · exact absurd (show t ∈ {j | j ∈ nbr B S s ∧ B j z = 0} from
             ⟨htn, by rw [hB.symm]; exact h⟩) htA
         · exact h
@@ -853,7 +808,7 @@ theorem natCard_le_of_qPairs_eq_empty [Finite V] (hB : SympForm B) (hS : PointSe
       · left
         exact Subgroup.subset_closure (Set.mem_insert_of_mem _ ((mem_nbr_iff).2 ⟨hx, hxz, hxB⟩))
       · right
-        exact hconn s hs x ((mem_far_iff).2 ⟨hx, (p16_zmod2_cases _).resolve_left hxB⟩)
+        exact hconn s hs x ((mem_far_iff).2 ⟨hx, (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hxB⟩)
   have htop : (⊤ : Subgroup V) ≤ p16Ext hsq E s := by
     rw [← hspan, Subgroup.closure_le]
     exact hSH
@@ -1136,7 +1091,7 @@ private theorem p16_one_leg (hB : SympForm B) (hS : PointSet B S a) (hG : GridDa
     p16_leg_disj hB hG hq hq' hqq hyl hyq (p16_legPts_sub hw) (p16_legPts_ne hS hG hq' hw)
   have hxS := p16_leg_mem hS hG hq'
   have hBq : B y (q' * x q') = 1 + B y (x q') := by rw [hB.mul_right, h1]
-  rcases p16_zmod2_cases (B y (x q')) with hc | hc
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B y (x q')) with hc | hc
   · apply Set.ncard_eq_one.2
     refine ⟨x q', ?_⟩
     ext w
@@ -1343,11 +1298,11 @@ theorem edge_count [Finite V] (hB : SympForm B) (hS : PointSet B S a)
   set Sf : Finset V := Finset.univ.filter (fun y => y ∈ sigma B S e) with hSf
   set Of : Finset V := Finset.univ.filter (fun w => w ∈ Out) with hOf
   have hSfc : Sf.card = 9 := by
-    have h := p16_ncard_eq (fun y => y ∈ sigma B S e)
+    have h := ncard_setOf_eq_card_filter (fun y => y ∈ sigma B S e)
     rw [hSf, ← h]
     exact hSgc
   have hOfc : Of.card = S.ncard - 9 := by
-    have h := p16_ncard_eq (fun w => w ∈ Out)
+    have h := ncard_setOf_eq_card_filter (fun w => w ∈ Out)
     rw [hOf, ← h, ← hOutc]
     rfl
   have hdc := Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
@@ -1359,12 +1314,12 @@ theorem edge_count [Finite V] (hB : SympForm B) (hS : PointSet B S a)
     have hwS : w ∈ S := hwO.1
     have hwSg : w ∉ sigma B S e := hwO.2
     have hBew : B w e = 1 := by
-      rcases p16_zmod2_cases (B e w) with h | h
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B e w) with h | h
       · exact absurd ⟨hwS, h⟩ hwSg
       · rw [hB.symm]
         exact h
     have hcnt := PointSet.p16_card_nbr_pair hB hS hwS hBew
-    rw [← hcnt, p16_ncard_eq (fun j => j ∈ nbr B S w ∧ B j e = 0)]
+    rw [← hcnt, ncard_setOf_eq_card_filter (fun j => j ∈ nbr B S w ∧ B j e = 0)]
     congr 1
     ext y
     simp only [hSf, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -1385,7 +1340,7 @@ theorem edge_count [Finite V] (hB : SympForm B) (hS : PointSet B S a)
     have hD := Set.ncard_inter_add_ncard_sdiff_eq_ncard (nbr B S y) (sigma B S e)
     have hset : (Of.filter (fun w => B y w = 0)).card =
         (nbr B S y \ sigma B S e).ncard := by
-      have h := p16_ncard_eq (fun w => w ∈ nbr B S y ∧ w ∉ sigma B S e)
+      have h := ncard_setOf_eq_card_filter (fun w => w ∈ nbr B S y ∧ w ∉ sigma B S e)
       have hdiff : (nbr B S y \ sigma B S e) = {w | w ∈ nbr B S y ∧ w ∉ sigma B S e} := rfl
       rw [hdiff, h]
       congr 1
@@ -1471,7 +1426,7 @@ theorem exactly_one_zero (hB : SympForm B) (hS : PointSet B S a) (hG : GridData 
       (B e j ≠ 0 ∧ B e y ≠ 0 ∧ B e (j * y) = 0) := by
   obtain ⟨-, h2⟩ := zero_nbr_card hB hS hG
   have hBej : B e (j * y) = B e j + B e y := hB.mul_right e j y
-  rcases p16_zmod2_cases (B e j) with hj0 | hj1 <;> rcases p16_zmod2_cases (B e y) with hy0 | hy1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B e j) with hj0 | hj1 <;> rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (B e y) with hy0 | hy1
   · exfalso
     have h3 := h2 j hj y hy hj0 hy0 hne hne'
     rw [hjy] at h3
@@ -2395,7 +2350,7 @@ private theorem p16_orth_closure {B : V → V → ZMod 2} (hB : SympForm B) (e :
   | one =>
     have h1 := hB.mul_right e 1 1
     rw [mul_one] at h1
-    exact p16_self_eq_add _ h1
+    exact zmod2_self _ h1
   | mul x y _ _ hx hy => rw [hB.mul_right, hx, hy, add_zero]
   | inv x _ hx =>
     rw [inv_eq_of_mul_eq_one_right (hB.sq_eq_one x)]

@@ -15,6 +15,12 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Dichotomy
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4CaseIFacts
 import CFSG.GH74.Uniqueness.Section15Aux3
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Quasithin.Background.F1Basic
+import CFSG.Shared.Quasithin.Background.F7Basic_2
+import CFSG.Shared.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 
 public section
 
@@ -221,59 +227,6 @@ theorem eq_QT_of_normal {a f : ℕ} (hfr : Frame L1 L2 S a f)
   have hGTnormD : t.GT ≤ normalizer (D : Set G) := hGTleMX.trans hM
   exact le_antisymm (le_pCoreOf_of_le_normalizer 2 hDGT hGTnormD hD2) hQD
 
-private theorem exists_sylow_imageOTwoQuot {L T : Subgroup G} (hT : IsSylowTwoOf T L) :
-    ∃ S : Sylow 2 (oTwoQuot ↥L), (S : Subgroup (oTwoQuot ↥L)) = imageOTwoQuot L T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ : pCoreOf 2 L ≤ T := hT.pCoreOf_le
-  have hTq : IsSylowTwoOf (imageOTwoQuot L T) ⊤ := QA12.isSylowTwoOf_image_top hT hQ
-  have hidx : ¬ 2 ∣ (imageOTwoQuot L T).index := by
-    have heq : ((imageOTwoQuot L T).subgroupOf ⊤).index = (imageOTwoQuot L T).index := by
-      have h1 := (Subgroup.relIndex_subgroupOf (H := imageOTwoQuot L T)
-        (K := (⊤ : Subgroup (oTwoQuot ↥L))) (L := ⊤) le_rfl)
-      simpa [Subgroup.subgroupOf_self] using h1
-    intro h
-    exact hTq.2.2 (heq.symm ▸ h)
-  exact ⟨hTq.2.1.toSylow hidx, IsPGroup.toSylow_coe _ _⟩
-
-private theorem card_normalizer_imageOTwoQuot_l2 {L T : Subgroup G} {f : ℕ} (hf : 2 ≤ f)
-    (hL2 : IsL2Quot f (oTwoQuot ↥L)) (hT : IsSylowTwoOf T L) :
-    Nat.card (Subgroup.normalizer (imageOTwoQuot L T : Set (oTwoQuot ↥L))) =
-      2 ^ f * (2 ^ f - 1) := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hScoe⟩ := exists_sylow_imageOTwoQuot hT
-  obtain ⟨e⟩ := hL2
-  let U : Sylow 2 (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    S.mapSurjective (f := e.toMonoidHom) e.surjective
-  have hUcoe : (U : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f))) =
-      (imageOTwoQuot L T).map e.toMonoidHom := by
-    have h := Sylow.coe_mapSurjective (f := e.toMonoidHom) e.surjective S
-    simp [U, hScoe]
-  have hmap : (Subgroup.normalizer (imageOTwoQuot L T : Set (oTwoQuot ↥L))).map e.toMonoidHom =
-      Subgroup.normalizer
-        ((U : Subgroup
-          (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f))) : Set _) := by
-    rw [Subgroup.map_equiv_normalizer_eq, ← hUcoe]
-  refine (Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective).symm.trans ?_
-  rw [hmap]
-  have hf1 : 1 ≤ f := le_trans (by norm_num) hf
-  have hf0 : f ≠ 0 := Nat.one_le_iff_ne_zero.mp hf1
-  exact CFSG.Walter.psl2_even_card_normalizer_sylow_two (f := f) hf0 U
-
-omit [Finite G] in
-private theorem inf_sup_le_sup_inf {L Q M : Subgroup G} (hLM : L ≤ M)
-    (hLQ : L ≤ Subgroup.normalizer (Q : Set G)) :
-    (L ⊔ Q) ⊓ M ≤ L ⊔ Q ⊓ M := by
-  intro x hx
-  obtain ⟨hxLQ, hxM⟩ := Subgroup.mem_inf.mp hx
-  have hxQL : x ∈ Q ⊔ L := by rwa [sup_comm]
-  obtain ⟨q, hq, l, hl, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hLQ).mp hxQL
-  have hqM : q ∈ M := by
-    have : (q * l) * l⁻¹ ∈ M := M.mul_mem hxM (M.inv_mem (hLM hl))
-    simpa using this
-  exact (L ⊔ Q ⊓ M).mul_mem
-    (Subgroup.mem_sup_right (Subgroup.mem_inf.mpr ⟨hq, hqM⟩)) (Subgroup.mem_sup_left hl)
-
 private theorem D2_le_LX {a f : ℕ} (hfr : Frame L1 L2 S a f)
     (hQ : t.ArcL t.QT) :
     t.D2 ≤ t.LX t.QT 1 := by
@@ -325,7 +278,7 @@ private theorem K_le_normalizer_centerOf_PX :
   have hKP : t.K ≤ Subgroup.normalizer (t.PX t.QT : Set G) := K_le_normalizer_PX t
   intro k hk
   exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hKP hk, (CFSG.Walter.Huppert.normalizer_le_normalizer_centralizer (t.PX t.QT)) (hKP hk)⟩
+    ⟨hKP hk, (normalizer_le_centralizer_normalizer (t.PX t.QT)) (hKP hk)⟩
 
 private theorem conjSub_PX_x₁ {a f : ℕ}
     (hfr : Frame L1 L2 S a f) : conjSub t.x₁ (t.PX t.QT) = t.PX t.QT := by
@@ -456,7 +409,7 @@ private theorem K_le_normalizer_sup_EX {a f : ℕ}
     exact hKMX.trans ((le_normalizer_oTwoPrime _).trans
       (normalizer_le_normalizer_pCoreOf 2 _))
   intro k hk
-  exact CFSG.Walter.Huppert.mem_normalizer_sup (hK1 hk) (hK2 hk)
+  exact mem_normalizer_sup' (hK1 hk) (hK2 hk)
 
 private theorem PX_eq_sup_EX {a f : ℕ} (hfr : Frame L1 L2 S a f)
     (hQ : t.ArcL t.QT)
@@ -661,7 +614,7 @@ private theorem card_inf_EX_EX_neg {a f : ℕ}
     (H := E) (K := E2) hEN
   have hE2card : Nat.card ↥E2 = Nat.card ↥E := by
     rw [show E2 = conjSub t.x₁ E from (conjSub_EX_x₁ t 1).symm]
-    exact CFSG.Quasithin.H13.F431.L3.card_conjSub t.x₁ E
+    exact GH74.QTGen4.DSGen4.dsa6_card_conjSub t.x₁ E
   rw [← hPeq, hE2card, card_PX t hfr hQ hP hEP] at hprod
   have hDrel : 2 ^ f * Nat.card ↥D = Nat.card ↥E := by
     have h1 : (2 ^ f * Nat.card ↥D) * Nat.card ↥E = Nat.card ↥E * Nat.card ↥E := by
@@ -723,14 +676,14 @@ private theorem centralizer_EX_le_EX {a f : ℕ}
       have h := le_normalizer_pCoreOf 2 L
       rwa [show pCoreOf 2 L = E from ArcL.pCoreOf_LX_one t hfr hQ] at h
     have hLcen : L ≤ Subgroup.normalizer (centralizer (E : Set G) : Set G) :=
-      hLE'.trans (CFSG.Walter.Huppert.normalizer_le_normalizer_centralizer E)
+      hLE'.trans (normalizer_le_centralizer_normalizer E)
     exact fun l hl =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl, hLcen hl⟩
   have hCnormal : (C.subgroupOf L).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hLC
   let π : ↥L →* oTwoQuot ↥L := QuotientGroup.mk' (pCore 2 ↥L)
   have : IsSimpleGroup (oTwoQuot ↥L) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hfr.hf
+    isSimpleGroup_oTwoQuot_of_isL2Quot hfr.hf
       (by rw [show L = t.LX t.QT 1 from rfl]; exact ArcL.isL2Quot_LX_one t hfr hQ)
   have hN : ((C.subgroupOf L).map π).Normal :=
     hCnormal.map π (QuotientGroup.mk'_surjective _)
@@ -1003,7 +956,7 @@ private theorem card_centerOf_LX_neg_eq_centerOf_LX :
     Nat.card (centerOf (t.LX t.QT (-1))) = Nat.card (centerOf (t.LX t.QT 1)) := by
   rw [show centerOf (t.LX t.QT (-1)) = conjSub t.x₁ (centerOf (t.LX t.QT 1)) from
     (map_centerOf_LX_x₁ t).1.symm]
-  exact CFSG.Quasithin.H13.F431.L3.card_conjSub t.x₁ (centerOf (t.LX t.QT 1))
+  exact GH74.QTGen4.DSGen4.dsa6_card_conjSub t.x₁ (centerOf (t.LX t.QT 1))
 
 omit [Finite G] in
 private theorem D2_le_normalizer_centerOf_LX_neg :

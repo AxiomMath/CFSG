@@ -4,6 +4,7 @@ public import CFSG.RankThree.SubgroupLists.SymplecticHeisenberg
 public import CFSG.RankThree.SubgroupLists.SymplecticInvolutions
 public import CFSG.RankThree.SubgroupLists.TransvectionRecognition
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem mem_eigSp_neg_of_orth {j : GL V₄ K} (hj : j ∈ StatedSp 2 K)
   set x₁ := (2 : K)⁻¹ • (x + (j : Matrix V₄ V₄ K) *ᵥ x)
   set x₂ := (2 : K)⁻¹ • (x - (j : Matrix V₄ V₄ K) *ᵥ x)
   have hx₁ : x₁ = 0 := by
-    apply eq_zero_of_forall_spForm
+    apply GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm
     intro y
     obtain ⟨y₁, y₂, hy⟩ := mem_eig_add_mem_eig h2 hj2 y
     rw [hy, map_add, LinearMap.add_apply]
@@ -115,7 +116,7 @@ theorem eq_spTrans_of_fix_of_sq {j u : GL V₄ K} (hj : j ∈ StatedSp 2 K)
     by_contra hcon
     push Not at hcon
     apply ha0
-    apply eq_zero_of_forall_spForm
+    apply GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm
     intro x
     by_contra hx
     apply hcon ((spForm 2 K x a)⁻¹ • x)
@@ -203,10 +204,10 @@ theorem eq_spTrans_of_fix_of_sq {j u : GL V₄ K} (hj : j ∈ StatedSp 2 K)
     have hl0 : l ≠ 0 := by
       rintro rfl
       have := congrArg (fun v => ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v) hl
-      simp only [gl_inv_mulVec_mulVec, zero_smul, mulVec_zero] at this
+      simp only [inv_mulVec_mulVec, zero_smul, mulVec_zero] at this
       simpa [spE] using congrFun this (Sum.inl 0)
     have := congrArg (fun v => ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v) hl
-    simp only [gl_inv_mulVec_mulVec, mulVec_smul] at this
+    simp only [inv_mulVec_mulVec, mulVec_smul] at this
     calc ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE
         = l⁻¹ • (l • ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE) := by
           rw [smul_smul, inv_mul_cancel₀ hl0, one_smul]
@@ -224,7 +225,7 @@ theorem entry_ne_zero_of_lineStabE {G : Subgroup (GL V₄ K)} (g : lineStabE G) 
   have hl := mulVec_spE_eq g
   rw [h0, zero_smul] at hl
   have := congrArg (fun v => (((g : GL V₄ K)⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ v) hl
-  simp only [gl_inv_mulVec_mulVec, mulVec_zero] at this
+  simp only [inv_mulVec_mulVec, mulVec_zero] at this
   simpa [spE] using congrFun this (Sum.inl 0)
 
 @[expose] noncomputable def scalarHomE (G : Subgroup (GL V₄ K)) : lineStabE G →* Kˣ where
@@ -412,7 +413,7 @@ theorem exists_eigSp_eq_span_pair {j : GL V₄ K} (hj : j ∈ StatedSp 2 K) (hj2
     by_contra hcon
     push Not at hcon
     apply spE_ne_zero (K := K)
-    apply eq_zero_of_forall_spForm
+    apply GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm
     intro x
     obtain ⟨h1, hm, hsum⟩ := mem_eig_add_mem_eig h2 hjj x
     rw [← LinearMap.BilinForm.IsAlt.neg_eq spForm_isAlt, hsum, map_add, hcon _ h1,
@@ -504,13 +505,13 @@ theorem inv_shear {g : GL V₄ K} {f : V₄ → K} {κ : K}
       ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ f = f - κ • spE := by
   have h1 : ((g⁻¹ : GL V₄ K) : Matrix V₄ V₄ K) *ᵥ spE = spE := by
     conv_lhs => rw [← hge]
-    rw [gl_inv_mulVec_mulVec]
+    rw [inv_mulVec_mulVec]
   refine ⟨h1, ?_⟩
   have : (g : Matrix V₄ V₄ K) *ᵥ (f - κ • spE) = f := by
     rw [mulVec_sub, mulVec_smul, hgf, hge]
     abel
   conv_lhs => rw [← this]
-  rw [gl_inv_mulVec_mulVec]
+  rw [inv_mulVec_mulVec]
 
 theorem commutator_fix_of_shear {s s' : GL V₄ K} {f : V₄ → K} {κ κ' : K}
     (hse : (s : Matrix V₄ V₄ K) *ᵥ spE = spE) (hs'e : (s' : Matrix V₄ V₄ K) *ᵥ spE = spE)

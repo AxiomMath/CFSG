@@ -46,7 +46,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.LabeledBlockPermutation
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5LieE
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsThree
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsYamStd
@@ -62,14 +61,12 @@ public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Steps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import Certificates.Certificate7233Base
 
 public section
 
@@ -110,7 +107,7 @@ private theorem normal_two_eq_bot_of_quasisimple {Q : Type*} [Group Q] [Finite Q
     exfalso
     exact (Subgroup.nontrivial_iff_ne_bot _).mp hc (Subgroup.eq_bot_of_card_eq _ hcard1)
 
-private theorem a2_inf_n2 (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f K) :
+public theorem a2_inf_n2 (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f K) :
     A₂sub h ⊓ N₂sub h = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
@@ -227,7 +224,7 @@ theorem u5PtStab_eq_sup :
       (Subgroup.mem_sup_right hi)
   · exact sup_le (sup_le (a2_le_u5PtStab h) N₂sub_le_u5PtStab) (i_le_u5PtStab h)
 
-private theorem n2_le_normalizer_a2 :
+public theorem n2_le_normalizer_a2 :
     N₂sub h ≤ Subgroup.normalizer (A₂sub h : Set (hypSU h 2 1)) :=
   le_sup_left.trans (N₂sub_sup_Isub_le_normalizer_A₂sub (h := h))
 

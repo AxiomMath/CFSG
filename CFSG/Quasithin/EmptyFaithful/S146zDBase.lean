@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146F22
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Quot
 public import CFSG.Quasithin.Background.F9Eighteen
 public import CFSG.Quasithin.Background.A1cA133Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -74,7 +76,7 @@ theorem CCtx.submodule_cases (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
   have hcommU : ∀ x ∈ uOfL22 T M, ∀ y ∈ uOfL22 T M, x * y = y * x := fun x hx y hy =>
     S.comm_of_mem_conjClosure hx hy
   have hN₁₂ : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy => hcommU x (c.hU₁U hx) y (c.hU₂U hy)
+    CFSG.q_normalizes_of_comm fun x hx y hy => hcommU x (c.hU₁U hx) y (c.hU₂U hy)
   have hdec : ∀ w ∈ U₁ ⊔ U₂, ∃ a ∈ U₁, ∃ b ∈ U₂, w = a * b := by
     intro w hw
     have hw' : w ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := hw
@@ -98,9 +100,9 @@ theorem CCtx.submodule_cases (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
     have hVU : V ≤ U₁ ⊔ U₂ := sup_le hWU le_sup_right
     have hKV : K ≤ Subgroup.normalizer (V : Set G) := by
       intro k hk
-      apply mem_normalizer_of_conjSub_eq
-      rw [hV, conjSub_sup, conjSub_eq_of_mem_normalizer (hKW hk),
-        conjSub_eq_of_mem_normalizer (c.le_normalizer_U₂ hk)]
+      apply SBc13.mem_normalizer_of_conjSub_eq_self
+      rw [hV, conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hKW hk),
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (c.le_normalizer_U₂ hk)]
     have hKVU₁ : K ≤ Subgroup.normalizer ((V ⊓ U₁ : Subgroup G) : Set G) := fun k hk =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hKV hk, c.hSec.KU hk⟩
     rcases c.hSec.irr (V ⊓ U₁) (le_inf hZV hZU₁) inf_le_right hKVU₁ with hv | hv

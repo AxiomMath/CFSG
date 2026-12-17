@@ -66,7 +66,7 @@ theorem solvRad_dichotomy (h36 : Vol2Native.A36CoreForSQTKCat) :
   have hyp := c.hyp
   have := hyp.fsu.simple
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
-  have hH := pCoreOf_centralizer_ne_bot c.w_ne_one c.w_sq
+  have hH := H13.kzPCoreCentralizerNeBot_kz3 c.w_ne_one c.w_sq
   obtain ⟨hcases, hcommon, -⟩ :=
     Vol2Native.lemma_1_2_1_four_core hK h36 hH c.mem
   set φ := toModO2 c.J_le with hφ
@@ -81,7 +81,7 @@ theorem solvRad_dichotomy (h36 : Vol2Native.A36CoreForSQTKCat) :
         (Subgroup.subgroupOfEquivOfLe (solvRad_le J)).injective
     exact Group.isSolvable_of_surjective (φ.subgroupMap_surjective ((solvRad J).subgroupOf J))
   have hNbR : Nb ≤ CFSG.solvableRadical ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J) :=
-    A3.le_solvableRadical hNbn hNbs
+    Timmesfeld.Bridge.le_solvableRadical' hNbn hNbs
   have hcentral : Nb ≤ Subgroup.center ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J) →
       ∀ x ∈ solvRad J, ∀ j ∈ J,
         x * j * x⁻¹ * j⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer ({w} : Set G)) := by
@@ -100,7 +100,7 @@ theorem solvRad_dichotomy (h36 : Vol2Native.A36CoreForSQTKCat) :
   · rcases hcases with hcomp | h3 | h4
     · left
       apply hcentral
-      rcases A3.eq_top_or_le_center_of_subnormal hcomp.1 hNbn.isSubnormal with h | h
+      rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hcomp.1 hNbn.isSubnormal with h | h
       · exfalso
         have hs : Group.IsSolvable ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J) := by
           have e : ↥Nb ≃* ↥(modO2Image (Subgroup.centralizer ({w} : Set G)) J) :=

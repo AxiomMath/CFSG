@@ -226,7 +226,7 @@ theorem not_thirdKind (hN : IsNormalSet D) (hD : Asc72.IsOddTransp D)
     have hodd2 : Odd (orderOf (((⟨a, ha⟩ : X) * ⟨b, hb⟩) ^ 2)) :=
       Odd.of_dvd_nat hodd (orderOf_pow_dvd 2)
     have hsq1 : ((⟨a, ha⟩ : X) * ⟨b, hb⟩) ^ 2 = 1 := hNodd _ hsq hodd2
-    exact hab (((commute_iff_mul_sq_eq_one ha2 hb2).mpr hsq1).map X.subtype)
+    exact hab (((commute_iff_sq_eq_one ha2 hb2).mpr hsq1).map X.subtype)
   have htriQ : Asc72.IsTriangle DQ uQ wQ vQ := by
     refine ⟨huDQ, hvDQ, hwDQ, ?_, ?_, ?_, ?_⟩
     ·

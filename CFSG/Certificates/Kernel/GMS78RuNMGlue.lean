@@ -3,6 +3,12 @@ module
 public import Certificates.Data.Kernel.GMS78RuNM
 public import CFSG.Certificates.Kernel.GMS78RuGenN
 public import CFSG.Certificates.Kernel.GMS78RuNGlue
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_4
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -153,7 +159,7 @@ theorem indep3_eq (r : Lin8) : indep3 r.1 r.2.1 r.2.2 = glK (packV r) := by
   cases h1 : indep3 r.1 r.2.1 r.2.2 <;> cases h2 : glK (packV r) <;> simp_all
 
 theorem selN_zero_tab (n c : Nat) : selN n c (fun k => fget 0 k 8) = 0 := by
-  rw [selN_congr (g := fun _ => 0) fun k _ => by rw [fget_eq, Nat.zero_shiftRight, Nat.zero_mod]]
+  rw [selN_congr (g := fun _ => 0) fun k _ => by rw [U6.Snd.fget_eq, Nat.zero_shiftRight, Nat.zero_mod]]
   exact selN_zero_fun n c
 
 structure Facts (nbt ntw : List (List (Fin 8))) (nc nb : List Nat) (GLL TW ADC TAU INV : Nat) : Prop where
@@ -180,10 +186,6 @@ theorem rOK_facts {INV TW ADC TAU R : Nat} (h : rOK INV TW ADC TAU R = true) :
   rw [tauA, Nat.eq_of_beq_eq_true h2]
   exact fget_orN 3 256 _ (fun _ _ => tauF_lt _ _ _) m hm
 
-theorem arr_get! {α : Type} [Inhabited α] {n : Nat} (f : Fin n → α) {i : Nat} (h : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, h⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by rw [Array.size_ofFn]; exact h), Array.getElem_ofFn]
-
 theorem empty_get! {α : Type} [Inhabited α] (i : Nat) : (#[] : Array α)[i]! = default :=
   getElem!_neg (#[] : Array α) i (by simp)
 
@@ -195,7 +197,7 @@ theorem xs8_congr (c : Nat) {f g : Nat → Fin 8} (h : ∀ j < 8, f j = g j) :
 theorem zero_facts {ADC TAU R : Nat} (hZ : zeroOK ADC TAU = true) (hR : R < 512) (h : glK R = false) :
     fget ADC R 64 = 0 ∧ fget TAU R 768 = 0 := by
   have := allN_of hZ hR
-  rw [h, orB_eq, Bool.false_or] at this
+  rw [h, HeAutK.oB_eq, Bool.false_or] at this
   obtain ⟨h1, h2⟩ := andB_true this
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
@@ -214,13 +216,13 @@ theorem Facts.mem (r : Lin8) (hg : glK (packV r) = true) : r ∈ glList := by
 theorem coArr_eq (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) {m : Nat} (hm : m < 256) :
     (Gen.nCoArr nc)[m]! = maskAppK NCOLS m := by
   simp only [Gen.nCoArr]
-  rw [arr_get! _ hm]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
   exact maskApply_eq_maskAppK F.hNC m
 
 theorem betaArr_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) {x y : Nat} (hx : x < 256) (hy : y < 256) :
     ((Gen.nBetaArr nbt nc)[x * 256 + y]!).val = nBetaK x y := by
   simp only [Gen.nBetaArr]
-  rw [arr_get! _ (by omega : x * 256 + y < 65536)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : x * 256 + y < 65536)]
   have e1 : (x * 256 + y) / 256 = x := by omega
   have e2 : (x * 256 + y) % 256 = y := by omega
   simp only [e1, e2, Gen.nBetaF]
@@ -228,7 +230,7 @@ theorem betaArr_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) {x y : Nat} (hx
   apply selN_congr
   intro j hj
   simp only [Gen.nRowArr]
-  rw [arr_get! _ (by omega : 256 * j + y < 2048)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : 256 * j + y < 2048)]
   have e3 : (256 * j + y) % 256 = y := by omega
   have e4 : (256 * j + y) / 256 = j := by omega
   simp only [e3, e4]
@@ -238,7 +240,7 @@ theorem betaArr_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) {x y : Nat} (hx
 theorem adTab_eq (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : Nat} (hm : m < 256) :
     (nAdTab[nIdx r]!)[m]! = adA ADC (packV r) m := by
   simp only [nAdTab]
-  rw [arr_get! _ (nIdx_lt r)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (nIdx_lt r)]
   simp only [nCode_nIdx, indep3_eq]
   cases hg : glK (packV r)
   · rw [ite_eq_right (by simp), empty_get!, adA, (zero_facts F.hZ (packV_lt r) hg).1, maskAppK_eq,
@@ -246,7 +248,7 @@ theorem adTab_eq (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : Na
     rfl
   · rw [ite_eq_left rfl]
     simp only [nAdArr]
-    rw [arr_get! _ hm, adA, (rOK_facts (F.rok (Facts.mem r hg))).1]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm, adA, (rOK_facts (F.rok (Facts.mem r hg))).1]
     have := nAd_eq F.hI hg (packV_lt r) m
     rw [unV_packV] at this
     exact this
@@ -259,10 +261,10 @@ theorem adTab_lt (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : Na
 theorem tauTab_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : Nat} (hm : m < 256) :
     (((Gen.nTauTab nbt ntw nc nb)[nIdx r]!)[m]!).val = tauA TAU (packV r) m := by
   simp only [Gen.nTauTab]
-  rw [arr_get! _ (nIdx_lt r)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (nIdx_lt r)]
   simp only [nCode_nIdx, indep3_eq]
   cases hg : glK (packV r)
-  · rw [ite_eq_right (by simp), empty_get!, tauA, (zero_facts F.hZ (packV_lt r) hg).2, fget_eq,
+  · rw [ite_eq_right (by simp), empty_get!, tauA, (zero_facts F.hZ (packV_lt r) hg).2, U6.Snd.fget_eq,
       Nat.zero_shiftRight, Nat.zero_mod]
     rfl
   · rw [ite_eq_left rfl]
@@ -270,9 +272,9 @@ theorem tauTab_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : 
     obtain ⟨hA, hT⟩ := rOK_facts (F.rok hr)
     rw [hT m hm]
     simp only [Gen.nTauArrW]
-    rw [arr_get! _ hm]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
     simp only
-    rw [fxor_val, xs8_val, xs8_val, coArr_eq F hm]
+    rw [fin8_xor_val, xs8_val, xs8_val, coArr_eq F hm]
     change _ = (xs8K (maskAppK NCOLS m) fun j => fget (fget TW (packV r) 24) j 3) ^^^
       (xs8K (maskAppK NCOLS m) fun j => xs8K (maskAppK NCOLS m) fun i =>
         fget (gamTab (packV r) (adK (packV r) (fget INV (packV r) 9))) (8 * i + j) 3)
@@ -288,7 +290,7 @@ theorem tauTab_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : 
       by_cases hij : i < j
       · rw [ite_eq_left hij, ite_eq_left hij]
         simp only [Gen.nGamBArr]
-        rw [arr_get! _ (by omega : 8 * i + j < 64)]
+        rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : 8 * i + j < 64)]
         have e1 : (8 * i + j) / 8 = i := by omega
         have e2 : (8 * i + j) % 8 = j := by omega
         have hbi : Gen.nB nb i = fget NBAS i 8 := F.hNB i hi
@@ -296,7 +298,7 @@ theorem tauTab_val (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (r : Lin8) {m : 
         have hi8 : fget NBAS i 8 < 256 := fget_lt NBAS i 8
         have hj8 : fget NBAS j 8 < 256 := fget_lt NBAS j 8
         simp only [e1, e2, hbi, hbj]
-        rw [fxor_val, betaArr_val F (adTab_lt F r hi8) (adTab_lt F r hj8), linApply_val,
+        rw [fin8_xor_val, betaArr_val F (adTab_lt F r hi8) (adTab_lt F r hj8), linApply_val,
           betaArr_val F hi8 hj8, adTab_eq F r hi8, adTab_eq F r hj8]
         simp only [adA, hA]
       · rw [ite_eq_right hij, ite_eq_right hij]
@@ -334,10 +336,10 @@ theorem tr_pack (m : Nat) (t : Fin 8) (r : Lin8) (hm : m < 256) :
   have h11 : (2 : Nat) ^ 11 = 2048 := rfl
   refine ⟨?_, ?_, ?_⟩
   · change fget (packT (m, t, r)) 0 8 = m
-    rw [fget_eq, Nat.zero_mul, Nat.shiftRight_zero, e, h8]
+    rw [U6.Snd.fget_eq, Nat.zero_mul, Nat.shiftRight_zero, e, h8]
     omega
   · change fget (packT (m, t, r) >>> 8) 0 3 = t.val
-    rw [fget_eq, Nat.zero_mul, Nat.shiftRight_zero, Nat.shiftRight_eq_div_pow, e, h8, h3]
+    rw [U6.Snd.fget_eq, Nat.zero_mul, Nat.shiftRight_zero, Nat.shiftRight_eq_div_pow, e, h8, h3]
     omega
   · change packT (m, t, r) >>> 11 = packV r
     rw [e, Nat.shiftRight_eq_div_pow, h11]
@@ -377,7 +379,7 @@ theorem mulT_pack (F : Facts nbt ntw nc nb GLL TW ADC TAU INV) (p q : NTrip) (hp
       (Nat.xor_lt_two_pow (n := 3) (linAppK_lt (packV r) t'.val) (fget_lt _ m' 3))) (nBetaK_lt m _)
   refine (lor3_eq (linCompK (packV r) (packV r')) hx' hv).trans ?_
   have hA : adA ADC (packV r) m' < 256 := maskAppK_lt _ _
-  rw [adTab_eq F r hq, fxor_val, fxor_val, fxor_val, linApply_val, tauTab_val F r hq,
+  rw [adTab_eq F r hq, fin8_xor_val, fin8_xor_val, fin8_xor_val, linApply_val, tauTab_val F r hq,
     betaArr_val F hp hA, ← linComp_pack]
   rfl
 
@@ -391,10 +393,6 @@ theorem smallM_spec : ∀ {L : List NTrip}, smallM L = true → ∀ p ∈ L, p.1
     · exact Nat.le_of_ble_eq_true h1
     · exact smallM_spec h2 p hp
 
-theorem getD_mem {α : Type} {L : List α} {i : Nat} (d : α) (hi : i < L.length) : L.getD i d ∈ L := by
-  rw [getD_of_lt _ _ hi]
-  exact List.getElem_mem hi
-
 theorem bindImg_facts {img imgInv rT : List NTrip} {NIMG NIMGI NRT : Nat}
     (h : bindImg img imgInv rT NIMG NIMGI NRT = true) :
     (∀ i < 7, packT (img.getD i nOneT) = fget NIMG i 20 ∧ (img.getD i nOneT).1 < 256) ∧
@@ -406,8 +404,8 @@ theorem bindImg_facts {img imgInv rT : List NTrip} {NIMG NIMGI NRT : Nat}
   obtain ⟨h4, h5⟩ := andB_true h
   have l1 : img.length = 7 := (bindList_get h1).1
   have l2 : imgInv.length = 7 := (bindList_get h2).1
-  exact ⟨fun i hi => ⟨bindList_getD h1 nOneT hi, smallM_spec h4 _ (getD_mem _ (by omega))⟩,
-    fun i hi => ⟨bindList_getD h2 nOneT hi, smallM_spec h5 _ (getD_mem _ (by omega))⟩,
+  exact ⟨fun i hi => ⟨bindList_getD h1 nOneT hi, smallM_spec h4 _ (KD.GL33K.getD_mem' _ (by omega))⟩,
+    fun i hi => ⟨bindList_getD h2 nOneT hi, smallM_spec h5 _ (KD.GL33K.getD_mem' _ (by omega))⟩,
     (bindList_get h3).1, fun i hi => bindList_getD h3 nOneT hi⟩
 
 theorem wordOfCodes_cons (c : Nat) (w : List Nat) :
@@ -434,7 +432,7 @@ theorem evalCgo_cons (ADC TAU NIMG NIMGI c : Nat) (w : List Nat) (x : Nat) :
     evalCgo ADC TAU NIMG NIMGI (c :: w) x =
       evalCgo ADC TAU NIMG NIMGI w (nIf(Nat.blt c 14, mulT ADC TAU x (sgnK NIMG NIMGI c), x)) := by
   unfold evalCgo
-  exact strictN_eq _ _
+  exact KS.Ord.strictN_eqO _ _
 
 theorem evalC_eq (ADC TAU NIMG NIMGI : Nat) (w : List Nat) :
     evalC ADC TAU NIMG NIMGI w = evalCgo ADC TAU NIMG NIMGI w ONET := rfl
@@ -448,7 +446,7 @@ theorem evalSgo_cons (ADC TAU NIMG NIMGI : Nat) (i : Fin 7) (s : Bool) (w : List
     evalSgo ADC TAU NIMG NIMGI ((i, s) :: w) x =
       evalSgo ADC TAU NIMG NIMGI w (mulT ADC TAU x (nIf(s, fget NIMG i.val 20, fget NIMGI i.val 20))) := by
   unfold evalSgo
-  exact strictN_eq _ _
+  exact KS.Ord.strictN_eqO _ _
 
 theorem evalS_eq (ADC TAU NIMG NIMGI : Nat) (w : List (Fin 7 × Bool)) :
     evalS ADC TAU NIMG NIMGI w = evalSgo ADC TAU NIMG NIMGI w ONET := rfl
@@ -627,3 +625,15 @@ theorem quad_of {R A T G : Nat}
 end CFSG.KC.GMS.NG
 
 end
+
+namespace CFSG.KC.GMS
+open CFSG.GMS78RuSim
+
+public theorem idx_mem {r : Lin8} (hr : r ∈ glList) :
+    glList.idxOf r < 168 ∧ glList.getD (glList.idxOf r) linId = r := by
+  have hl := List.idxOf_lt_length_of_mem hr
+  rw [NG.glList_length] at hl
+  refine ⟨hl, ?_⟩
+  rw [NG.getD_of_lt _ _ (by rw [NG.glList_length]; exact hl), List.getElem_idxOf]
+
+end CFSG.KC.GMS

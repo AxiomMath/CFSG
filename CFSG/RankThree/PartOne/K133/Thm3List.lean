@@ -19,7 +19,7 @@ theorem kf133Thm3_of_list (h : SectionListBound) : KF133Thm3 := by
   have hItop : I ≠ ⊤ := by
     intro htop
     have hIC : I ≤ Subgroup.centralizer ({e} : Set G) := (mem_thetaComponentsAt_iff.1 hI).1
-    exact EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab he1
+    exact HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab he1
       (eq_top_iff.2 (htop ▸ hIC))
   exact (theoremThreeListHyp_simpleQuot_of_mem_thetaComponentsAt h hKP he3.le hH.prime hI
     hItop).onList

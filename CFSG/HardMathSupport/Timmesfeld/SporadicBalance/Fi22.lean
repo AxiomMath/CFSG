@@ -10,6 +10,9 @@ public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Fi22FinalK
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Witness
 public import CFSG.Sporadic.FischerOddCore.Fi23NoComp
+import Certificates.Kernel.Fi22Reps.Final
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -133,7 +136,7 @@ theorem gLAPPrimeCoreOf_xRep_sep {k : ℕ} (hk : k ∈ [1, 2, 3]) :
     fun e he g => D_conj he g
   refine @gLAPPrimeCoreOf_eq_bot_of_separated CFSG.Sporadic.Fi22.J (inferInstance : Group CFSG.Sporadic.Fi22.J) finite_J
     CFSG.Sporadic.Fi22.D hE2 hE3 hEc
-    (xRep k) (sep_xRep hk) ?_
+    (xRep k) (CertificateChecks.KernelFi22Reps.sep_xRep hk) ?_
   intro y hy hD
   set H := Subgroup.centralizer ({xRep k} : Set CFSG.Sporadic.Fi22.J) ⊓ fixStab (xRep k) with hHdef
   have hyH : y ∈ H := by
@@ -208,8 +211,8 @@ theorem gLAPPrimeCoreOf_xRep_zero :
     exact IsPGroup.of_card (n := 9) (by rw [tabData.card_subgroup hT]; rfl)
   have hPp : IsPGroup 3 P := hTp.to_le inf_le_left
   have hPC : P ≤ C := inf_le_right
-  have hCle : Nat.card C ≤ 34992 := card_centralizer_xRep_zero_le
-  obtain ⟨t, ht4, htc⟩ := exists_orderOf_four_comm
+  have hCle : Nat.card C ≤ 34992 := CertificateChecks.KernelFi22Reps.card_centralizer_xRep_zero_le
+  obtain ⟨t, ht4, htc⟩ := CertificateChecks.KernelFi22Reps.exists_orderOf_four_comm
   have h4 : 4 ∣ Nat.card C := by
     have := Subgroup.orderOf_dvd_natCard C
       ((Subgroup.mem_centralizer_singleton_iff (g := xRep 0)).2 htc)
@@ -244,7 +247,7 @@ theorem gLAPPrimeCoreOf_xRep_zero :
     have hc : conjPt i * xRep 0 = xRep 0 * conjPt i := by
       rw [← hwi]
       exact (Subgroup.mem_centralizer_singleton_iff (g := xRep 0)).1 hwC
-    exact xRep_zero_smul_ne ⟨i, hi⟩ ((smul_eq_iff _ _ _).2 (conj_eq_self_iff.2 hc))
+    exact CertificateChecks.KernelFi22Reps.xRep_zero_smul_ne ⟨i, hi⟩ ((smul_eq_iff _ _ _).2 (conj_eq_self_iff.2 hc))
   have hQd := Subgroup.card_dvd_of_le hQw
   rcases fi22_card_centralizer_of_not_mem_D' hww hw1 hwD with h | h <;> rw [h] at hQd
   · exact card_le_of_isPGroup_of_dvd Nat.prime_three hQ (e := 4) (by norm_num) hQd
@@ -290,7 +293,7 @@ theorem sporadicOuterHolds_Fi22_three :
     have hle : H.map θ.toMonoidHom ≤ fixSubgroup σ' := by
       rintro _ ⟨h, hh, rfl⟩
       show σ' (θ h) = θ h
-      rw [hσ', congr_apply_apply, MulEquiv.symm_apply_apply, hH h hh]
+      rw [hσ', congr_apply', MulEquiv.symm_apply_apply, hH h hh]
     have hdvd : Nat.card H ∣ Nat.card (fixSubgroup σ') := by
       rw [← Subgroup.card_map_of_injective (f := θ.toMonoidHom) θ.injective]
       exact Subgroup.card_dvd_of_le hle
@@ -299,12 +302,12 @@ theorem sporadicOuterHolds_Fi22_three :
       norm_num at hd
   · intro s hs
     set ψ : S ≃* CFSG.Sporadic.Fi22.J := e0.trans fi22EquivJ with hψ
-    have hcard := @card_centralizer_mulEquiv S _ ↥CFSG.Sporadic.Fi22.J inferInstance ψ s
+    have hcard := @card_centralizer_map_equiv S _ ↥CFSG.Sporadic.Fi22.J inferInstance ψ s
     rw [← hcard]
     have hs' : orderOf (ψ s) = 3 := by rw [MulEquiv.orderOf_eq]; exact hs
     obtain ⟨k, hk, hc⟩ := fi22_classify _ hs'
     obtain ⟨c, hc⟩ := isConj_iff.1 hc
-    rw [← card_centralizer_conj c (ψ s), hc]
+    rw [← natCard_centralizer_conj c (ψ s), hc]
     exact three_pow_seven_dvd_card_centralizer_xRep hk
 
 theorem sporadicOnePairHolds_Fi22_three :

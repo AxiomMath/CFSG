@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGD
 public import CFSG.Quasithin.Vol2.Ch11G2Q8AutV
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12b
 public import CFSG.Quasithin.Vol2.Ch11SecAKC3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,13 +23,13 @@ variable {K : Type} [Field K] [CharP K 2]
 
 theorem frobConj_mul (σ : K ≃+* K) (a b : ↥(cayleyGroup K)) :
     frobConj σ (a * b) = frobConj σ a * frobConj σ b := by
-  apply cayley_ext
+  apply G2Q8.cayley_ext_Q
   intro w
   rw [← frobQ_symm σ w, g2Act_frobConj, g2Act_mul_apply, g2Act_mul_apply, g2Act_frobConj,
     g2Act_frobConj]
 
 theorem frobConj_one (σ : K ≃+* K) : frobConj σ (1 : ↥(cayleyGroup K)) = 1 := by
-  apply cayley_ext
+  apply G2Q8.cayley_ext_Q
   intro w
   rw [← frobQ_symm σ w, g2Act_frobConj]
   simp only [map_one]
@@ -39,7 +40,7 @@ theorem frobConj_inv (σ : K ≃+* K) (a : ↥(cayleyGroup K)) :
   eq_inv_of_mul_eq_one_left (by rw [← frobConj_mul, inv_mul_cancel, frobConj_one])
 
 theorem frobConj_refl (a : ↥(cayleyGroup K)) : frobConj (RingEquiv.refl K) a = a := by
-  apply cayley_ext
+  apply G2Q8.cayley_ext_Q
   intro w
   have h := g2Act_frobConj (RingEquiv.refl K) a w
   have e : ∀ v : Ix3 → K, frobQ ((RingEquiv.refl K : K ≃+* K) : K →+* K) v = v := fun v => by
@@ -69,13 +70,13 @@ theorem conj_rhoG (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ ≠ 0) 
     rw [MulAut.apply_inv_self] at h
     rw [h, smul_smul, inv_mul_cancel₀ hc, one_smul, g2Act_inv_apply, frobQ_symm']
   have key : ε = γ * frobConj σ δ * γ⁻¹ := by
-    apply cayley_ext
+    apply G2Q8.cayley_ext_Q
     intro v
     obtain ⟨w, rfl⟩ := hf.surj v
     rw [← IsCoord.actG hf hc0 hc1, hε]
     change f ((τ * _ * τ⁻¹) w) = _
     rw [MulAut.mul_apply, MulAut.mul_apply, hτ, IsCoord.actG hf hc0 hc1, hτi,
-      ← g2Act_frobConj, frobQ_symm, G2Q8.g2Act_smul, G2Q8.g2Act_smul, G2Q8.g2Act_smul,
+      ← g2Act_frobConj, frobQ_symm, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul,
       smul_smul, mul_inv_cancel₀ hc, one_smul, g2Act_mul_apply, g2Act_mul_apply]
   rw [← key, hε]
 
@@ -89,7 +90,7 @@ theorem factFieldAutPointG2_holds : FactFieldAutPointG2 := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have := finite_cayleyGroup (F := K)
   have h4 : 4 ≤ Nat.card K := by omega
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card (le_refl 2) hK'
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one (le_refl 2) hK'
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK' (by omega) hf hc0 hc1 hP
   rw [eq_map_psiG_of_sylow hg, inf_normalizer_eqG hf hc0 hc1 g] at hD
@@ -132,7 +133,7 @@ theorem factFieldAutPointG2_holds : FactFieldAutPointG2 := by
       exact mem_stdF_one_iff.mpr ⟨σ.symm t, by rw [smul_eu, mul_one]⟩
     have h1 : f (τ w) ∈ gmapG g' (stdF K 1) := (mem_stabW.mp hτU w).mp hwU
     rw [hτf, hw, ← g2Act_frobConj, frobQ_eu, RingEquiv.apply_symm_apply, mem_gmapG,
-      G2Q8.g2Act_smul, ← g2Act_mul_apply, ← g2Act_mul_apply] at h1
+      JonesParshall.g2Act_smul, ← g2Act_mul_apply, ← g2Act_mul_apply] at h1
     rw [smul_eu, mul_one, show g2Act γ₂ (eu 0 t) = c⁻¹ • (c • g2Act γ₂ (eu 0 t)) by
       rw [smul_smul, inv_mul_cancel₀ hc, one_smul]]
     exact (stdF K 1).smul_mem _ h1
@@ -150,7 +151,7 @@ theorem factFieldAutPointG2_holds : FactFieldAutPointG2 := by
     rw [← e]
     exact y.2
   rw [hΓ1] at hout
-  rcases C11P9B.ringHom_eq_id_or_sq hK (σ : K →+* K) with hid | hsq
+  rcases ringHom_eq_id_or_sq hK (σ : K →+* K) with hid | hsq
   ·
     exfalso
     have hσ1 : σ = RingEquiv.refl K := RingEquiv.ext hid
@@ -172,7 +173,7 @@ theorem factFieldAutPointG2_holds : FactFieldAutPointG2 := by
       apply Units.ext
       rw [Units.coe_map, MonoidHom.coe_ofClass, ← hsq', Units.val_pow_eq_pow_val]
       have h1 := hsq (u : K)
-      rwa [RingEquiv.coe_toRingHom] at h1
+      rwa [RingHom.coe_coe] at h1
     have hft : frobConj σ (g2T (torHomC1 K c')) = g2T (torHomC1 K c'⁻¹) := by
       rw [frobConj_g2T, torHomC1_apply, torHomC1_apply, hσu, hσu, _root_.mul_inv_rev]
     have hcomm := comm_torC1_mem c'⁻¹ hγ₂

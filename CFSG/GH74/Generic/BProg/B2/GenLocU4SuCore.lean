@@ -43,7 +43,7 @@ theorem su4_core (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ 
     Subgroup.centralizer ({xU K p f} : Set (Su K p f 4)) ⊔
       Subgroup.centralizer ({phiU K p f (A, A')} : Set (Su K p f 4)) ⊔
       Subgroup.centralizer ({xU K p f * phiU K p f (A, A')} : Set (Su K p f 4)) = ⊤ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨ι, hι, hcase⟩ := exists_sqrt_neg_one hK hp
   rcases hcase with h | h
   · exact su4_caseB hK h2 hι h A A' hA hA'

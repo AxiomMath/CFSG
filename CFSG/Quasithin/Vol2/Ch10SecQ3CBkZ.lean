@@ -70,7 +70,7 @@ theorem obl10_2_3Blocks_of
   have hsylL : IsSylowTwoOf (baum T ⊓ L₁) L₁ := by
     have h := B113.isSubnormal_inf_of_le hsubL (sup_le_sup_left hST (fsuL0 T L))
     rw [inf_eq_right.mpr (hL₁L0.trans le_sup_left)] at h
-    exact A312.isSylowTwoOf_inf_of_subnormal h hSL
+    exact L246C127.isSylowTwoOf_inf_of_isSubnormal' h hSL
   have mL : Mem T (baum T) (fsuL0 T L ⊔ T) L₁ V₁ b n :=
     ⟨hnL₁, perfect_of_mem_cComp hL₁c, A4.charTwo_of_subnormal hsubL (SecA.charTwo_L0T hyp), hL₁c,
       le_sup_right, hT2, hST, hsylL, hSL₁, hbL₁, hbS, hbo, hn, fun z hz hzs => by
@@ -86,7 +86,7 @@ theorem obl10_2_3Blocks_of
   have hsylK : IsSylowTwoOf (baum T ⊓ K) K := by
     have h := B113.isSubnormal_inf_of_le hsubK (sup_le (oTwoUpper_le H) (hST.trans hTH))
     rw [inf_eq_right.mpr (hKR.trans le_sup_left)] at h
-    exact A312.isSylowTwoOf_inf_of_subnormal h hSH
+    exact L246C127.isSylowTwoOf_inf_of_isSubnormal' h hSH
   have hchH : CharTwo H := SecD.charTwo_of_le hyp.fsu.qtke hyp.fsu.sylow hTH hH.1.2
   have mK : Mem T (baum T) H K VK b n :=
     ⟨hnK, perfect_of_mem_cComp hKc, A4.charTwo_of_subnormal hsubK hchH, hKc, hTH, hT2, hST,
@@ -97,7 +97,7 @@ theorem obl10_2_3Blocks_of
             simp
           have := hzs 1 T.one_mem
           rwa [hK1] at this
-        have hzT := quasithinOmegaOneCenter_le_center T hz
+        have hzT := SzF53B2.B2Base.zb_le_S T hz
         have hle : H ≤ Subgroup.centralizer ({z} : Set G) := by
           rw [hHK]
           refine sup_le (fun x hx => ?_) (fun x hx => ?_)

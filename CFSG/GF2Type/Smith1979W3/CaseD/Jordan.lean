@@ -14,11 +14,11 @@ section Jordan
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem isMultiplyPretransitive_of_isCycle_five (G : Subgroup (Perm α))
-    (hG : IsPreprimitive G α) {r : Perm α} (hr : r.IsCycle) (h5 : r.support.card = 5)
+    (hG : IsPreprimitive G α) {r : Perm α} (hr : r.IsCycle) (h5 : r.supportFinset.card = 5)
     (hrG : r ∈ G) (hα : 6 < Nat.card α) :
     IsMultiplyPretransitive G α (Nat.card α - 4) := by
   obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le' (le_of_lt hα)
-  have hs : ((r.support : Set α)ᶜ).ncard = n + 1 := by
+  have hs : ((r.supportFinset : Set α)ᶜ).ncard = n + 1 := by
     apply Nat.add_left_cancel
     rw [Set.ncard_add_ncard_compl, Set.ncard_coe_finset, h5, add_comm, hn]
   have hs' : n + 2 < Nat.card α := by omega
@@ -26,8 +26,8 @@ theorem isMultiplyPretransitive_of_isCycle_five (G : Subgroup (Perm α))
     apply hG.isMultiplyPreprimitive hs hs'
     have := isPretransitive_of_isCycle_mem (G := G) hr hrG
     apply IsPreprimitive.of_prime_card
-    have hcard : Nat.card ↥(SubMulAction.ofFixingSubgroup G ((r.support : Set α)ᶜ)) = 5 := by
-      change (((r.support : Set α)ᶜ)ᶜ).ncard = 5
+    have hcard : Nat.card ↥(SubMulAction.ofFixingSubgroup G ((r.supportFinset : Set α)ᶜ)) = 5 := by
+      change (((r.supportFinset : Set α)ᶜ)ᶜ).ncard = 5
       rw [compl_compl, Set.ncard_coe_finset, h5]
     rw [hcard]
     exact Nat.prime_five
@@ -180,21 +180,21 @@ theorem res_mem {X : Subgroup (Perm β)} {Ω : Finset β} {σ : Perm β} (hσ : 
   exact hσ
 
 theorem card_support_res {Ω : Finset β} (σ : Perm β) (h : ∀ x, x ∉ Ω → σ x = x) :
-    (res σ h).support.card = σ.support.card := by
+    (res σ h).supportFinset.card = σ.supportFinset.card := by
   unfold res
-  rw [Perm.support_subtypePerm]
+  rw [Perm.supportFinset_subtypePerm]
   have hmap : (({x | σ x ≠ x} : Finset Ω)).map (Function.Embedding.subtype (· ∈ Ω)) =
-      σ.support := by
+      σ.supportFinset := by
     ext x
     simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
       Function.Embedding.coe_subtype]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact Perm.mem_support.mpr hy
+      exact Perm.mem_supportFinset_iff.mpr hy
     · intro hx
-      refine ⟨⟨x, ?_⟩, Perm.mem_support.mp hx, rfl⟩
+      refine ⟨⟨x, ?_⟩, Perm.mem_supportFinset_iff.mp hx, rfl⟩
       by_contra hxΩ
-      exact Perm.mem_support.mp hx (h x hxΩ)
+      exact Perm.mem_supportFinset_iff.mp hx (h x hxΩ)
   rw [← hmap, Finset.card_map]
 
 theorem isThreeCycle_res {Ω : Finset β} {σ : Perm β} (h : ∀ x, x ∉ Ω → σ x = x)
@@ -209,11 +209,11 @@ theorem isCycle_res {Ω : Finset β} {σ : Perm β} (h : ∀ x, x ∉ Ω → σ 
   rw [← Perm.cycleType_ofSubtype (g := res σ h), ofSubtype_res]
   exact Perm.card_cycleType_eq_one.mpr hσ
 
-theorem fix_of_support_subset {Ω : Finset β} {σ : Perm β} (h : σ.support ⊆ Ω) :
+theorem fix_of_support_subset {Ω : Finset β} {σ : Perm β} (h : σ.supportFinset ⊆ Ω) :
     ∀ x, x ∉ Ω → σ x = x := by
   intro x hx
   by_contra hne
-  exact hx (h (Perm.mem_support.mpr hne))
+  exact hx (h (Perm.mem_supportFinset_iff.mpr hne))
 
 variable {X : Subgroup (Perm β)} {Ω : Finset β}
 
@@ -249,7 +249,7 @@ theorem isPreprimitive_resGroup_of_blocks (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω 
   rw [MulAction.IsTrivialBlock, not_or] at htriv
   obtain ⟨hBsub, hBtop⟩ := htriv
   have hBne : B.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hemp
     exact hBsub (hemp ▸ Set.subsingleton_empty)
   let Bf : Finset β := B.toFinset.map (Function.Embedding.subtype (· ∈ Ω))
@@ -311,11 +311,11 @@ theorem isPreprimitive_resGroup_of_blocks (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω 
 
 theorem exists_map_eq_of_five_cycle (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω → σ x = x)
     (hprim : IsPreprimitive (resGroup X Ω) {x // x ∈ Ω}) {r : Perm β} (hrX : r ∈ X)
-    (hr : r.IsCycle) (h5 : r.support.card = 5) (hΩ : 6 < Ω.card) {F F' : Finset β}
+    (hr : r.IsCycle) (h5 : r.supportFinset.card = 5) (hΩ : 6 < Ω.card) {F F' : Finset β}
     (hF : F ⊆ Ω) (hF' : F' ⊆ Ω) (hcard : F.card = F'.card) (hk : F.card + 4 ≤ Ω.card) :
     ∃ σ ∈ X, F.map σ.toEmbedding = F' := by
   have hr' : (res r (hfix r hrX)).IsCycle := isCycle_res (hfix r hrX) hr
-  have h5' : (res r (hfix r hrX)).support.card = 5 := by
+  have h5' : (res r (hfix r hrX)).supportFinset.card = 5 := by
     rw [card_support_res r (hfix r hrX), h5]
   have hr'G : res r (hfix r hrX) ∈ resGroup X Ω := res_mem hrX (hfix r hrX)
   have hN : 6 < Nat.card {x // x ∈ Ω} := by
@@ -394,7 +394,7 @@ theorem exists_map_eq_of_five_cycle (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω → σ
 
 theorem threeCycle_mem_of_primitive (hfix : ∀ σ ∈ X, ∀ x, x ∉ Ω → σ x = x)
     (hprim : IsPreprimitive (resGroup X Ω) {x // x ∈ Ω}) {c : Perm β} (hcX : c ∈ X)
-    (hc : c.IsThreeCycle) {c' : Perm β} (hc' : c'.IsThreeCycle) (hsupp : c'.support ⊆ Ω) :
+    (hc : c.IsThreeCycle) {c' : Perm β} (hc' : c'.IsThreeCycle) (hsupp : c'.supportFinset ⊆ Ω) :
     c' ∈ X := by
   have hres : (res c (hfix c hcX)).IsThreeCycle := isThreeCycle_res (hfix c hcX) hc
   have hmem : res c (hfix c hcX) ∈ resGroup X Ω := res_mem hcX (hfix c hcX)

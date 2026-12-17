@@ -26,7 +26,7 @@ private theorem i167CS_block_aux1 {S : Type} [Group S] [Finite S] {p : ℕ} (hp 
   have hO : GLAPPrimeCore p ↥J ≤ Subgroup.center ↥J := by
     by_cases htop : GLAPPrimeCore p ↥J = ⊤
     · exfalso
-      have := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hq
+      have := ComponentClassification.Quasisimple.nontrivial hq
       obtain ⟨a, b, hab⟩ := exists_pair_ne (PQuot p J)
       obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
@@ -158,7 +158,7 @@ theorem i167CS_block {K : Type} [Field K] [Finite K] {n m p : ℕ} (hK : Nat.car
   ·
     obtain ⟨-, -, s, hs2, hne, ⟨eX⟩⟩ := hSp
     have hne' : ¬(s = 2 ∧ Nat.card K = 2) := fun h => hne (by rw [h.1, h.2])
-    have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨eXZ⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot.nonempty_centerQuot_sp (s := s)
       hs2 hne' hchar eX
     exact Or.inr (Or.inr (Or.inl ⟨s, hs2, hne', ⟨eJP.trans eXZ⟩⟩))

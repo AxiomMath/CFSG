@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L107bAux
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,22 +20,6 @@ structure Sec11Perm (A M : Subgroup G) (Alt : Subgroup (Equiv.Perm (Fin 6)))
   surj : ∀ a ∈ A, ∃ v, φ v = a
   act : ∀ m ∈ M, ∃ σ ∈ Alt, ∀ v, m * φ v * m⁻¹ = φ (permVec σ v)
   act_surj : ∀ σ ∈ Alt, ∃ m ∈ M, ∀ v, m * φ v * m⁻¹ = φ (permVec σ v)
-
-theorem sec11_permVec_single (σ : Equiv.Perm (Fin 6)) (i : Fin 6) :
-    permVec σ (Pi.single i (1 : ZMod 2)) = Pi.single (σ i) (1 : ZMod 2) := by
-  funext j
-  unfold permVec
-  simp only [Function.comp_apply, Pi.single_apply]
-  by_cases h : j = σ i
-  · have h' : σ.symm j = i := (Equiv.symm_apply_eq σ).mpr h
-    simp [h]
-  · have h' : σ.symm j ≠ i := fun hh => h ((Equiv.symm_apply_eq σ).mp hh)
-    simp [h, h']
-
-theorem sec11_permVec_add (σ : Equiv.Perm (Fin 6)) (v w : Fin 6 → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := by
-  funext i
-  simp only [permVec, Function.comp_apply, Pi.add_apply]
 
 theorem sec11_permVec_eq_zero_iff (σ : Equiv.Perm (Fin 6)) (v : Fin 6 → ZMod 2) :
     permVec σ v = 0 ↔ v = 0 := by
@@ -56,11 +41,6 @@ theorem sec11_permVec_eq_one_iff (σ : Equiv.Perm (Fin 6)) (v : Fin 6 → ZMod 2
   · rintro rfl
     rfl
 
-theorem sec11_vec_add_self (v : Fin 6 → ZMod 2) : v + v = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
 theorem sec11_single_add_cases :
     ∀ i j : Fin 6, (Pi.single i (1 : ZMod 2) + Pi.single j (1 : ZMod 2) = (0 : Fin 6 → ZMod 2) ∨
       Pi.single i (1 : ZMod 2) + Pi.single j (1 : ZMod 2) = fun _ => (1 : ZMod 2)) → i = j := by
@@ -73,7 +53,7 @@ variable {A M : Subgroup G} {Alt : Subgroup (Equiv.Perm (Fin 6))} {φ : (Fin 6 �
 theorem map_zero (h : Sec11Perm A M Alt φ) : φ 0 = 1 := (h.ker 0).2 (Or.inl rfl)
 
 theorem sq (h : Sec11Perm A M Alt φ) (v : Fin 6 → ZMod 2) : φ v * φ v = 1 := by
-  rw [← h.mul, sec11_vec_add_self, h.map_zero]
+  rw [← h.mul, w6_add_self, h.map_zero]
 
 theorem inv_eq (h : Sec11Perm A M Alt φ) (v : Fin 6 → ZMod 2) : (φ v)⁻¹ = φ v :=
   inv_eq_of_mul_eq_one_right (h.sq v)
@@ -99,7 +79,7 @@ theorem perm_unique (h : Sec11Perm A M Alt φ) {σ σ' : Equiv.Perm (Fin 6)}
     (hσ : ∀ v, φ (permVec σ v) = φ (permVec σ' v)) : σ = σ' := by
   ext i
   have h1 := hσ (Pi.single i 1)
-  rw [sec11_permVec_single, sec11_permVec_single] at h1
+  rw [sec5c_permVec_single, sec5c_permVec_single] at h1
   exact congrArg Fin.val (h.single_inj h1)
 
 open Classical in
@@ -161,7 +141,7 @@ theorem rho_eq_one_iff (h : Sec11Perm A M Alt φ) {m : G} (hm : m ∈ M) :
 
 theorem conj_single (h : Sec11Perm A M Alt φ) {m : G} (hm : m ∈ M) (k : Fin 6) :
     m * φ (Pi.single k 1) * m⁻¹ = φ (Pi.single (h.rho m k) 1) := by
-  rw [h.conj_apply hm, sec11_permVec_single]
+  rw [h.conj_apply hm, sec5c_permVec_single]
 
 end Sec11Perm
 

@@ -86,7 +86,7 @@ theorem nfLiftsOK_sound {V : ℕ} {TA TB : ℕ → ℕ}
     substC [uA.map letterCode, uB.map letterCode] (FW.getD 0 [])) = vA at h
   generalize zvC V TA TB (invW (uB.map letterCode) ++
     substC [uA.map letterCode, uB.map letterCode] (FW.getD 1 [])) = vB at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨hzA, hzB, hL⟩ := h
   have hU : [uA.map letterCode, uB.map letterCode] = [uA, uB].map (List.map letterCode) := rfl
   have eA : invW (uA.map letterCode) ++ substC [uA.map letterCode, uB.map letterCode]

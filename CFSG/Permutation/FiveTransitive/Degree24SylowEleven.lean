@@ -186,11 +186,11 @@ theorem eleven_not_dvd_five_point_stabilizer_of_not_alternating
       _ = (t * vS) • x := by rw [mul_comm' vS t]
       _ = t • (vS • x) := mul_smul _ _ _
       _ = t • x := by rw [hvfix]
-  have hsuppSubset : (w.support : Set X) ⊆ Oᶜ := by
+  have hsuppSubset : (w.supportFinset : Set X) ⊆ Oᶜ := by
     intro y hy
     rw [Set.mem_compl_iff]
     intro hyO
-    exact Equiv.Perm.mem_support.mp hy (hfixOrbit hyO)
+    exact Equiv.Perm.mem_supportFinset_iff.mp hy (hfixOrbit hyO)
   have hOncard : O.ncard = 11 := by
     rw [← Nat.card_coe_set_eq,
       Nat.card_eq_fintype_card]
@@ -199,7 +199,7 @@ theorem eleven_not_dvd_five_point_stabilizer_of_not_alternating
     have htotal := Set.ncard_add_ncard_compl O
     rw [Nat.card_eq_fintype_card, hcard, hOncard] at htotal
     omega
-  have hsuppCard : w.support.card ≤ 13 := by
+  have hsuppCard : w.supportFinset.card ≤ 13 := by
     rw [← Set.ncard_coe_finset]
     exact
       (Set.ncard_le_ncard hsuppSubset).trans_eq hOcomplCard
@@ -208,7 +208,7 @@ theorem eleven_not_dvd_five_point_stabilizer_of_not_alternating
     norm_num
   have hwcycle : w.IsCycle :=
     Equiv.Perm.isCycle_of_prime_order hwprime (by omega)
-  have hwsupport : w.support.card = 11 := by
+  have hwsupport : w.supportFinset.card = 11 := by
     rw [← hwcycle.orderOf, hworder]
   exact hnotAlt
     (alternatingGroup_le_of_elevenCycle

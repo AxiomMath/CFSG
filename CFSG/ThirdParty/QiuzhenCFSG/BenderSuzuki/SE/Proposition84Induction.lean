@@ -198,16 +198,6 @@ public theorem proposition84Statement_of_steps
 
 namespace Proposition84Statement
 
-/-- Namespace-form wrapper for the checked Proposition 8.4 induction
-assembly. -/
-public theorem of_steps
-    {X : Type u} [Group X] [Finite X]
-    (M : Subgroup X) (t u0 : X)
-    (hbase : Proposition84BaseStep M t u0)
-    (hproper : Proposition84ProperStep M t u0) :
-    Proposition84Statement M t u0 :=
-  proposition84Statement_of_steps M t u0 hbase hproper
-
 end Proposition84Statement
 
 /-- Proposition 8.4, its retained model support, and the selected Lemma 8.3
@@ -235,7 +225,7 @@ public theorem IsStronglyEmbedded.exists_proposition84_with_modelSupport_of_sour
     hM.proposition_8_4_base_full_of_source_endpoints
       hXsimple ht htM h82 d83 h4b hinduction
   refine ⟨d83, ?_, ?_⟩
-  · apply Proposition84Statement.of_steps M t d83.u
+  · apply proposition84Statement_of_steps M t d83.u
     · intro Y hYV hYne hI
       exact (hbaseFull Y hYV hYne hI).1
     · exact hM.proposition84ProperStep_of_source ht htM d83

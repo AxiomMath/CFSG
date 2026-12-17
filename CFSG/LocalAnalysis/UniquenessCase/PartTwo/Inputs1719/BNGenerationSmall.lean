@@ -23,7 +23,6 @@ public import CFSG.CharacterTheory.Blocks.BrauerInduction
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.Fischer.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
@@ -37,19 +36,15 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -63,7 +58,6 @@ public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1414Defs
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.EmptyFaithful.S153D44
@@ -81,9 +75,7 @@ public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import Certificates.Kernel.SporSch.J4S.NoCP
 import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
@@ -91,11 +83,16 @@ import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
 import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.S1549COff
 import CFSG.Quasithin.Background.S1549CSup
-import CFSG.Quasithin.EmptyFaithful.SBd8Small
 import CFSG.Quasithin.EmptyFaithful.SBd8SmallL32
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -111,7 +108,7 @@ theorem k_19_21_opp_of_trioShape {S : Type} [Group S] [Finite S] (hout : IsPGrou
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsyl : CFSG.QuasithinUnique.IsSylowTwoOf (U : Subgroup S) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow U
+    Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow U
   obtain ⟨hN, P₀, P₁, -, hP₀t, hP₁t, hUP₀, -, -, -, hlat⟩ := htrio _ hsyl
   have hEh1 : ∀ α ∈ Eh, α = 1 := fun α hα => by
     obtain ⟨k, hk⟩ := hEh ⟨α, hα⟩
@@ -157,7 +154,7 @@ theorem k_19_21_opp_of_u33
   exact k_19_21_opp_of_trioShape
     (CFSG.Quasithin.SzN22.isPGroup_outer_of_equiv e CFSG.Quasithin.SzN22.isPGroup_outer_u33G)
     fun _ hU => CFSG.Quasithin.SBd8.TrioShape.of_equiv_sylow e.symm
-      CFSG.Quasithin.GoldS146R.isSylowTwoOf_u33_T CFSG.Quasithin.SBd8.trioShape_u33G hU
+      Quasithin.GoldC3.u33_isSylowT CFSG.Quasithin.SBd8.trioShape_u33G hU
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 

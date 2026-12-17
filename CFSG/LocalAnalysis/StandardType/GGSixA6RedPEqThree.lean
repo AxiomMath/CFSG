@@ -32,7 +32,7 @@ theorem ggA6_p_eq_three
       intro y
       obtain ⟨z, rfl⟩ := e.surjective y
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx z]
-    rw [center_statedSp_eq_bot, Subgroup.mem_bot] at hx'
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at hx'
     exact e.injective (by simpa using hx')
   have hQ : LieModel (L ⧸ Subgroup.center L) .PSp m 2 1 :=
     LieModel.quotient_center hZ hLie

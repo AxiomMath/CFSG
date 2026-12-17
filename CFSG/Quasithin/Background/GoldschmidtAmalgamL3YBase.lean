@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3SNbr
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3UCent
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3VNbr
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -82,7 +84,7 @@ omit [Finite D] in
 theorem card_Vv_B_of {n : ℕ} (hU : Nat.card (conjClosure V B) = n)
     {v : CosetGeom (A ⊔ B) A B} (hv : vtype v = true) : Nat.card (Vv V v) = n := by
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₁ hv
-  rw [Vv_smul h.natural.reduced.2.1, Vv_γ₁ le_sup_right h.natural.reduced.2.1, card_conjSub]
+  rw [Vv_smul h.natural.reduced.2.1, Vv_γ₁ le_sup_right h.natural.reduced.2.1, Loc442Q.card_conjSub_eq]
   exact hU
 
 theorem Vv_le_Zv_sup_zpowers {u v : CosetGeom (A ⊔ B) A B} (hu : vtype u = false)
@@ -233,7 +235,7 @@ theorem isPair_mul_mem_Zv {x ρ : CosetGeom (A ⊔ B) A B} (hx : vtype x = true)
     have h2 : a' * b'⁻¹ ∈ Zv z x := h.mul_inv_mem_Zv_of_Vv hμ'0 hμ'.symm hb' hb'1 ha' ha'1
     rw [hsq b (hVμ hb)] at h1
     rw [hsq b' (hVμ' hb')] at h2
-    have hc : a' * b = b * a' := isElemAbelian_comm hab (hVμ' ha') (hVμ hb)
+    have hc : a' * b = b * a' := StandardType.a8nr_comm_of_mem hab (hVμ' ha') (hVμ hb)
     have e1 : a * a' * (b * b') = (a * b) * (a' * b') := by
       calc a * a' * (b * b') = a * (a' * b) * b' := by group
         _ = a * (b * a') * b' := by rw [hc]
@@ -245,8 +247,8 @@ theorem isPair_mul_mem_Zv {x ρ : CosetGeom (A ⊔ B) A B} (hx : vtype x = true)
     have h2 : a' * b⁻¹ ∈ Zv z x := h.mul_inv_mem_Zv_of_Vv hμ'0 hμ'.symm hb hb1 ha' ha'1
     rw [hsq b' (hVμ hb')] at h1
     rw [hsq b (hVμ' hb)] at h2
-    have hc1 : b * b' = b' * b := isElemAbelian_comm hab (hVμ' hb) (hVμ hb')
-    have hc2 : a' * b' = b' * a' := isElemAbelian_comm hab (hVμ' ha') (hVμ hb')
+    have hc1 : b * b' = b' * b := StandardType.a8nr_comm_of_mem hab (hVμ' hb) (hVμ hb')
+    have hc2 : a' * b' = b' * a' := StandardType.a8nr_comm_of_mem hab (hVμ' ha') (hVμ hb')
     have e1 : a * a' * (b * b') = (a * b') * (a' * b) := by
       calc a * a' * (b * b') = a * a' * (b' * b) := by rw [hc1]
         _ = a * (a' * b') * b := by group
@@ -285,7 +287,7 @@ theorem card_Vv_le_eight {x ρ μ μ' : CosetGeom (A ⊔ B) A B} (hx : vtype x =
   have hcomm : Vv V ρ ≤ Subgroup.normalizer (Subgroup.zpowers b : Set D) := by
     intro y hy
     have hc := h.Vv_le_centralizer_of_dist rfl hρ0 hμ0 hdist
-    exact mem_normalizer_zpowers_of_mul_comm
+    exact normalizer_zpowers_of_commute
       (Subgroup.mem_centralizer_iff.mp (hc hy) b hb).symm
   have hb2 : b ^ 2 = 1 := by
     have hVμ : Vv V μ ≤ Vv V x := Vv_le_Vv_of_adj hμ.symm hμ0
@@ -293,7 +295,7 @@ theorem card_Vv_le_eight {x ρ μ μ' : CosetGeom (A ⊔ B) A B} (hx : vtype x =
   have hc1 : Nat.card ↥(Vv V ρ ⊔ Subgroup.zpowers b) ≤
       Nat.card (Vv V ρ) * Nat.card (Subgroup.zpowers b) :=
     GoldAmN.card_sup_le_of_le_normalizer _ _ hcomm
-  have hc2 := card_zpowers_le_two hb2
+  have hc2 := F112Crit.card_zpowers_le_two_of_sq hb2
   have h3 := Subgroup.card_le_of_le hxJ
   rw [h.card_Vv_A hρ0] at hc1
   calc Nat.card (Vv V x) ≤ Nat.card ↥(Vv V ρ ⊔ Subgroup.zpowers b) := h3

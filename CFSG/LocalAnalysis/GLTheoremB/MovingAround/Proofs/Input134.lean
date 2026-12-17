@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1113b
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddFull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,50 +13,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input134
 
 open CFSG.HardMathSupport.Solomon.Coordinator (IsChevOfChar)
-
-theorem innerAut_normal (K : Type) [Group K] :
-    ((MulAut.conj : K →* MulAut K).range).Normal := by
-  constructor
-  intro n hn g
-  obtain ⟨s, rfl⟩ := hn
-  refine ⟨g s, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem conj_ker_eq_center (K : Type) [Group K] :
-    (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext s
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun τ : MulAut K => τ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (h g).symm
-
-theorem eq_one_of_commute_inner {K : Type} [Group K] (hK : commutator K = ⊤) (σ : MulAut K)
-    (h : ∀ c : K, σ * MulAut.conj c = MulAut.conj c * σ) : σ = 1 := by
-  apply CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot_injective_of_perfect hK
-  rw [map_one]
-  ext q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  have hu : x⁻¹ * σ x ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨y, rfl⟩ := σ.surjective z
-    have e1 : σ x * σ y * (σ x)⁻¹ = x * σ y * x⁻¹ := by
-      have := congrArg (fun τ : MulAut K => τ y) (h x)
-      simpa [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc] using this
-    calc σ y * (x⁻¹ * σ x) = x⁻¹ * (x * σ y * x⁻¹) * σ x := by group
-      _ = x⁻¹ * (σ x * σ y * (σ x)⁻¹) * σ x := by rw [e1]
-      _ = x⁻¹ * σ x * σ y := by group
-  rw [CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot_mk, MulAut.one_apply]
-  apply QuotientGroup.eq.2
-  simpa [mul_inv_rev] using Subgroup.inv_mem _ hu
 
 theorem pCoreOf_conj_mem {G : Type} [Group G] (p : ℕ) {C : Subgroup G} {g : G} (hg : g ∈ C)
     {n : G} (hn : n ∈ CFSG.Open.pCoreOf p C) : g * n * g⁻¹ ∈ CFSG.Open.pCoreOf p C := by
@@ -65,26 +24,6 @@ theorem pCoreOf_conj_mem {G : Type} [Group G] (p : ℕ) {C : Subgroup G} {g : G}
   rw [map_mul, map_mul, map_inv, hsn]
   simp
 
-theorem pCoreOf_subgroupOf_normal {G : Type} [Group G] (p : ℕ) (C : Subgroup G) :
-    ((CFSG.Open.pCoreOf p C).subgroupOf C).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have := pCoreOf_conj_mem p g.2 hn
-  simpa using this
-
-theorem pCoreOf_isPGroup {G : Type} [Group G] (p : ℕ) (C : Subgroup G) :
-    IsPGroup p ↥(CFSG.Open.pCoreOf p C) := by
-  unfold CFSG.Open.pCoreOf
-  exact (CFSG.pCore_isPGroup (p := p) (G := ↥C)).map C.subtype
-
-theorem isPGroup_three_zpowers {H : Type} [Group H] [Finite H] {x : H} (hx : x ^ 3 = 1) :
-    IsPGroup 3 ↥(Subgroup.zpowers x) := by
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  obtain h1 | h3 := (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hx)
-  · exact ⟨0, by rw [h1]; simp⟩
-  · exact ⟨1, by rw [h3]; simp⟩
-
 section Certified
 
 
@@ -93,11 +32,11 @@ theorem input13_4_holds :
   intro K _ _ H' _ _ φ hK hChev hinj hX x k hx3 hx1 _ hφx
   let A : Subgroup (MulAut K) := (MulAut.conj : K →* MulAut K).range
   let S : Subgroup H' := A.comap φ
-  have hSn : S.Normal := (innerAut_normal K).comap φ
+  have hSn : S.Normal := (ggInn_normal K).comap φ
   have hSmap : S.map φ = A := Subgroup.map_comap_eq_self hX
   let e1 : ↥S ≃* ↥A := (S.equivMapOfInjective φ hinj).trans (MulEquiv.subgroupCongr hSmap)
   let e2 : (K ⧸ Subgroup.center K) ≃* ↥A :=
-    (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center K).symm).trans
+    (QuotientGroup.quotientMulEquivOfEq (qtwoDB40_ker_conj K).symm).trans
       (QuotientGroup.quotientKerEquivRange (MulAut.conj : K →* MulAut K))
   let e : ↥S ≃* (K ⧸ Subgroup.center K) := e1.trans e2.symm
   have hSs : IsSimpleGroup ↥S := e.isSimpleGroup_congr.2 hK.2
@@ -135,7 +74,7 @@ theorem input13_4_holds :
     have hmem := Subgroup.mem_zpowers x
     rw [h, Subgroup.mem_bot] at hmem
     exact hmem
-  have hQp : IsPGroup 3 ↥(Subgroup.zpowers x) := isPGroup_three_zpowers hx3
+  have hQp : IsPGroup 3 ↥(Subgroup.zpowers x) := p5_isPGroup_zpowers hx3
   have hL3 : CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQConstrained 3 :=
     CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieQConstrained_odd Nat.prime_three
       (by norm_num)
@@ -145,8 +84,8 @@ theorem input13_4_holds :
   have hPX : CFSG.Open.pCoreOf 3 N ≤ N := by
     unfold CFSG.Open.pCoreOf
     exact Subgroup.map_subtype_le _
-  have hPn : ((CFSG.Open.pCoreOf 3 N).subgroupOf N).Normal := pCoreOf_subgroupOf_normal 3 N
-  have hPp : IsPGroup 3 ↥(CFSG.Open.pCoreOf 3 N) := pCoreOf_isPGroup 3 N
+  have hPn : ((CFSG.Open.pCoreOf 3 N).subgroupOf N).Normal := StandardType.pCoreOf_normal_subgroupOf' 3 N
+  have hPp : IsPGroup 3 ↥(CFSG.Open.pCoreOf 3 N) := ASVolI.burnsideI25b_pCoreOf_isPGroup 3 N
   have hcore : CFSG.Open.GLAPPrimeCoreOf 3 N = ⊥ := by
     have hY3 : Nat.Coprime 3 (Nat.card ↥(CFSG.Open.GLAPPrimeCoreOf 3 N)) :=
       CFSG.HardMathSupport.Timmesfeld.Proving.coprime_card_GLAPPrimeCoreOf Nat.prime_three N

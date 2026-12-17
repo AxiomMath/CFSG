@@ -32,7 +32,7 @@ theorem eq_of_involutions {M : Subgroup Q} (e : ↥M ⧸ pPrimeCore 2 ↥M ≃* 
   have h3 := orderOf_dvd_natCard (⟨⟨i, hi⟩⁻¹ * ⟨j, hj⟩, h1⟩ : ↥(pPrimeCore 2 ↥M))
   have h4 := orderOf_dvd_of_pow_eq_one h2
   have hcop : Nat.Coprime (2 ^ n) (Nat.card ↥(pPrimeCore 2 ↥M)) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥M))
+    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (OddStandard.ThmC.O2.A8.oc_odd_card ↥M))
   have h5 := Nat.eq_one_of_dvd_coprimes hcop h4 h3
   rw [orderOf_eq_one_iff] at h5
   have h6 : i⁻¹ * j = 1 := by
@@ -40,18 +40,6 @@ theorem eq_of_involutions {M : Subgroup Q} (e : ↥M ⧸ pPrimeCore 2 ↥M ≃* 
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] using h7
   calc i = i * (i⁻¹ * j) := by rw [h6, mul_one]
     _ = j := by group
-
-omit [Finite Q] in
-theorem conj_mem_map_of_characteristic {X : Subgroup Q} {D : Subgroup X} [hD : D.Characteristic]
-    {g : Q} (hg : g ∈ normalizer (X : Set Q)) {x : Q} (hx : x ∈ D.map X.subtype) :
-    g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rfl
 
 omit [Finite Q] in
 theorem map_pCore_le_of_le_normalizer {p : ℕ} {X Y : Subgroup Q} (hXY : X ≤ Y)
@@ -62,7 +50,7 @@ theorem map_pCore_le_of_le_normalizer {p : ℕ} {X Y : Subgroup Q} (hXY : X ≤ 
     apply le_sSup
     refine ⟨⟨fun l hl y => ?_⟩, ?_⟩
     · rw [Subgroup.mem_subgroupOf] at hl ⊢
-      simpa using conj_mem_map_of_characteristic (hYN y.2) hl
+      simpa using comp618_conj_mem_map_of_characteristic (hYN y.2) hl
     · exact ((CFSG.pCore_isPGroup).map X.subtype).of_equiv
         (Subgroup.subgroupOfEquivOfLe hLY).symm
   calc (CFSG.pCore p X).map X.subtype
@@ -76,7 +64,7 @@ theorem map_pCore_le_pCore_of_isSubnormal {p : ℕ} {X : Subgroup Q} (hX : X.IsS
   induction hX with
   | top =>
     apply le_sSup
-    refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic ?_ hl⟩,
+    refine ⟨⟨fun l hl g => comp618_conj_mem_map_of_characteristic ?_ hl⟩,
       (CFSG.pCore_isPGroup).map _⟩
     rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
     exact Subgroup.mem_top g
@@ -182,7 +170,7 @@ theorem isSubnormal_map_of_centralizer (hθ : Function.Surjective θ) (hker : θ
     rw [mem_centralizer_singleton_iff] at hs
     exact hs.map θ
   have h1 : (H.subgroupOf C').IsSubnormal :=
-    GroupTheory.isSubnormal_subgroupOf_trans hHx hCx hHs
+    fj_isSubnormal_subgroupOf_trans hHx hCx hHs
       (centralizer_normal_comap htL hker hx).isSubnormal
   set Cq := L ⊓ centralizer ({t} : Set Q) with hCq
   have hmemCq : ∀ s ∈ C', ((θ s : ↥L) : Q) ∈ Cq := by
@@ -241,7 +229,7 @@ theorem isSubnormal_map_of_centralizer (hθ : Function.Surjective θ) (hker : θ
         (mem_normalizer_iff.mp haN (c : Q)).mp hcL
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact mul_mem (mul_mem hat hct) (inv_mem hat)
-  exact GroupTheory.isSubnormal_subgroupOf_trans h4 h5 h2 h6.isSubnormal
+  exact fj_isSubnormal_subgroupOf_trans h4 h5 h2 h6.isSubnormal
 
 end Chain
 

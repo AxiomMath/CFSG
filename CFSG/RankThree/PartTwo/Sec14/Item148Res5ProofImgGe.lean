@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item148Res4ProofImg
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepOne
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -88,7 +89,7 @@ theorem step148RankImgGeField_of_top (hTop : Step148RankImgGeFieldTop) :
     intro g hgX hg
     exact ⟨_, ⟨⟨g, hg⟩, Subgroup.mem_subgroupOf.mpr hgX, rfl⟩, rfl⟩
   have hKX : K ≤ deltaZero A (lB A) J :=
-    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono148 hKJ)
+    hP.2.2.2.2.2.2.1.le.trans (deltaZero_mono hKJ)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal D with hb | ht
   · exfalso
     have hK1 : img148 A Y K = ⊥ := by
@@ -112,7 +113,7 @@ theorem step148RankImgGeField_of_top (hTop : Step148RankImgGeFieldTop) :
     have h1 : z = ((φ' (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥J) x) : ↥φ.range) :
         ↥(Y ⊔ A) ⧸ ker148 A Y) := (congrArg Subtype.val hwz).symm
     rw [h1]
-    exact mem_img148_iff.mpr ⟨x, hJM x.2, deltaZero_mono148 hJY hx', rfl⟩
+    exact mem_img148_iff.mpr ⟨x, hJM x.2, deltaZero_mono hJY hx', rfl⟩
 
 end Steps
 

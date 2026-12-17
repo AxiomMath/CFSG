@@ -216,7 +216,7 @@ theorem exists_invariant_complement_of_central (hp : p.Prime) (hA : IsElemAbelia
     (hfix : ∀ a ∈ A, a ≠ 1 → W ⊓ Subgroup.centralizer {a} ≤ θ a ⊔ Z₀) :
     ∃ W₀ : Subgroup G, W₀ ≤ W ∧ Admits A W₀ ∧ Z₀ ⊓ W₀ = ⊥ ∧ Z₀ ⊔ W₀ = W := by
   have : Fact r.Prime := ⟨hr⟩
-  have hApG : IsPGroup p A := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA
+  have hApG : IsPGroup p A := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA
   have hWZ : W ≤ Subgroup.normalizer (Z₀ : Set G) :=
     (Subgroup.le_centralizer_iff.mp hZc).trans (Subgroup.centralizer_le_normalizer _)
   have hcomm : IsMulCommutative Z₀ :=

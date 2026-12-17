@@ -3,6 +3,9 @@ module
 public import Init
 import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Data.Fintype.EquivFin
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -83,19 +86,10 @@ theorem IsPermN.finv {n : Nat} {f : Nat → Nat} (hf : IsPermN n f) : IsPermN n 
   rw [h] at h1
   exact h1.symm.trans h2
 
-private theorem find?_congr_nat {p q : Nat → Bool} :
-    ∀ {l : List Nat}, (∀ x ∈ l, p x = q x) → l.find? p = l.find? q
-  | [], _ => rfl
-  | a :: l, h => by
-    have ha : p a = q a := h a (List.mem_cons_self ..)
-    have hl : l.find? p = l.find? q :=
-      find?_congr_nat fun x hx => h x (List.mem_cons_of_mem _ hx)
-    simp only [List.find?_cons, ha, hl]
-
 theorem finv_congr {n : Nat} {f g : Nat → Nat} (h : ∀ x < n, f x = g x) (y : Nat) :
     finv n f y = finv n g y := by
   unfold finv
-  rw [find?_congr_nat (q := fun x => g x == y)]
+  rw [ivFind_congr (q := fun x => g x == y)]
   intro x hx
   rw [h x (List.mem_range.1 hx)]
 
@@ -132,19 +126,6 @@ private theorem getD_append_left {l : List Nat} (l' : List Nat) {i : Nat} (h : i
 private theorem getD_append_self (l : List Nat) {i : Nat} (x : Nat) (h : l.length = i) :
     (l ++ [x]).getD i 0 = x := by
   simp [h]
-
-private theorem getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-private theorem exists_getD {l : List Nat} {p : Nat} (h : p ∈ l) :
-    ∃ i, ∃ _ : i < l.length, l.getD i 0 = p := by
-  obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.1 h
-  exact ⟨i, hi, by simp [List.getD_eq_getElem?_getD, hi, e]⟩
-
-private theorem length_le_of_nodup {l : List Nat} (hl : l.Nodup) (h : ∀ p ∈ l, p < n) :
-    l.length ≤ n := by
-  have := hl.length_le_of_subset (l₂ := List.range n) fun p hp => List.mem_range.2 (h p hp)
-  simpa using this
 
 private theorem letter_pts (F : Nat → Nat → Nat) (h p : Nat) (s : BS) (l : Nat) :
     ∃ u, (BS.letter F h p s l).pts = s.pts ++ u := by
@@ -185,7 +166,7 @@ private theorem letter_ok (hF : ∀ l ∈ lv, ∀ x < n, F l x < n) {s : BS} (hs
       · exact hs.lt q hq
       · rw [List.mem_singleton] at hq
         exact hq ▸ hFp
-    refine ⟨?_, ?_, ?_, ?_, hnodup, hlt, length_le_of_nodup hnodup hlt, ?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, hnodup, hlt, length_le_of_nodupT hnodup hlt, ?_, ?_, ?_, ?_, ?_⟩
     · simp [hlenpar]
     · simp [hlenlab]
     · simp
@@ -356,3 +337,40 @@ theorem trans_isPermN {s : BS} (hs : RunOK n F lv r s) (hF : ∀ l ∈ lv, IsPer
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KS.PK
+variable {n : Nat} {f : Nat → Nat} {g : Nat → Nat}
+
+public theorem isPermN_congr (h : ∀ x < n, f x = g x) (hf : IsPermN n f) : IsPermN n g := by
+  refine ⟨fun x hx => ?_, fun x hx y hy hxy => ?_⟩
+  · rw [← h x hx]
+    exact hf.1 x hx
+  · rw [← h x hx, ← h y hy] at hxy
+    exact hf.2 x hx y hy hxy
+
+end CFSG.KS.PK
+
+namespace CFSG
+
+public theorem idxOf_getDL {l : List Nat} (hnd : l.Nodup) {k : Nat} (hk : k < l.length) :
+    l.idxOf (l.getD k 0) = k := by
+  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
+  exact List.Nodup.idxOf_getElem hnd k hk
+
+end CFSG
+
+namespace CFSG
+
+public theorem getD_idxOfT {l : List Nat} {q : Nat} (hq : q ∈ l) : l.getD (l.idxOf q) 0 = q := by
+  simp [List.getD_eq_getElem?_getD, List.idxOf_lt_length_of_mem hq]
+
+end CFSG
+
+namespace CFSG.KS.PK
+
+public theorem finv_finv {n : Nat} {f : Nat → Nat} (hf : IsPermN n f) {x : Nat} (hx : x < n) :
+    finv n (finv n f) x = f x := by
+  have h := finv_apply hf.finv (hf.1 x hx)
+  rwa [finv_apply hf hx] at h
+
+end CFSG.KS.PK

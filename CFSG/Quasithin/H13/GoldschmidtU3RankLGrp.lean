@@ -19,15 +19,6 @@ theorem actO2_eq_one_iff_forall (H : Subgroup G) (h : ↥H) :
       ∀ k ∈ oTwoUpper H, (h : G) * k * (h : G)⁻¹ * k⁻¹ ∈ pCoreOf 2 (oTwoUpper H) :=
   SBc16.actHom_eq_one_iff (oTwoUpper H) (le_normalizer_oTwoUpper H h.2)
 
-theorem inter_pCoreOf_le_pCoreOf_of_le [Finite G] {K H : Subgroup G} (hKH : K ≤ H) :
-    K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  intro x hx
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer hx, le_normalizer_pCoreOf 2 H (hKH hx)⟩
-
 theorem commutator_mem_pCoreOf_oTwoUpper [Finite G] {H : Subgroup G} {h k : G}
     (hh : h ∈ pCoreOf 2 H) (hk : k ∈ oTwoUpper H) :
     h * k * h⁻¹ * k⁻¹ ∈ pCoreOf 2 (oTwoUpper H) := by
@@ -43,7 +34,7 @@ theorem commutator_mem_pCoreOf_oTwoUpper [Finite G] {H : Subgroup G} {h k : G}
     have e : h * k * h⁻¹ * k⁻¹ = h * (k * h⁻¹ * k⁻¹) := by group
     rw [e]
     exact (pCoreOf 2 H).mul_mem hh h3
-  exact inter_pCoreOf_le_pCoreOf_of_le hKH ⟨h1, h2⟩
+  exact inf_pCoreOf_le_pCoreOf_of_le hKH ⟨h1, h2⟩
 
 theorem mem_pCoreOf_of_commutators_a5 [Finite G] {K : Subgroup G}
     (e : OTwoQuot K ≃* alternatingGroup (Fin 5)) {d : G} (hd : d ∈ K)
@@ -58,7 +49,7 @@ theorem mem_pCoreOf_of_commutators_a5 [Finite G] {K : Subgroup G}
     induction y using QuotientGroup.induction_on with | H y => ?_
     obtain ⟨k, hk⟩ := y
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
-      SBc16.mem_pCore_iff_coe]
+      ASVolI.burnsideJ7_mem_pCore_iff]
     have hc : d * k⁻¹ * d⁻¹ * k⁻¹⁻¹ ∈ pCoreOf 2 K := h k⁻¹ (K.inv_mem hk)
     have h3 := (mem_normalizer_iff.mp (hKO (K.inv_mem hd)) _).mp ((pCoreOf 2 K).inv_mem hc)
     have e' : (k * d)⁻¹ * (d * k) = d⁻¹ * (d * k⁻¹ * d⁻¹ * k⁻¹⁻¹)⁻¹ * d⁻¹⁻¹ := by group
@@ -67,7 +58,7 @@ theorem mem_pCoreOf_of_commutators_a5 [Finite G] {K : Subgroup G}
     exact h3
   rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot, MulEquiv.map_eq_one_iff,
     QuotientGroup.eq_one_iff] at hcen
-  exact (SBc16.mem_pCore_iff_coe K ⟨d, hd⟩).mp hcen
+  exact (ASVolI.burnsideJ7_mem_pCore_iff K ⟨d, hd⟩).mp hcen
 
 theorem actO2_eq_one_iff [Finite G] {H : Subgroup G}
     (e : OTwoQuot (oTwoUpper H) ≃* alternatingGroup (Fin 5)) (h : ↥H) :
@@ -125,7 +116,7 @@ theorem pRank_quotient_pCore_le_three [Finite G] {H : Subgroup G}
   have hcore : CFSG.pCore 2 ↥H = CFSG.Open.pCore 2 ↥H := CFSG.pCore_eq_open _ 2
   have hker : ∀ h : ↥H, h ∈ CFSG.pCore 2 ↥H ↔ actO2 H h = 1 := fun h => by
     rw [actO2_eq_one_iff e h]
-    exact SBc16.mem_pCore_iff_coe H h
+    exact ASVolI.burnsideJ7_mem_pCore_iff H h
   let ψ : ↥H ⧸ CFSG.pCore 2 ↥H →* MulAut (OTwoQuot (oTwoUpper H)) :=
     QuotientGroup.lift _ (actO2 H) fun h hh => (hker h).mp hh
   have hψ : Function.Injective ψ := by

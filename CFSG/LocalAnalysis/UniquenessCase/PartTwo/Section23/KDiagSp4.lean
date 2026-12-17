@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KDiagL2
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherFieldParabolic
 public import CFSG.RankThree.PartOne.KC.SymplecticSemi
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -22,10 +23,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 theorem projMulEquiv_apply {K : Type} [Field K] [CharP K 2] (g : StatedSp 2 K) :
     projMulEquiv K g = proj 2 K g :=
   MulEquiv.ofBijective_apply (proj 2 K) _ g
-
-theorem mulAut_congr_symm_apply {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (f : MulAut H) (x : G) : MulAut.congr e.symm f x = e.symm (f (e x)) :=
-  rfl
 
 theorem conjSp_eq_conj {K : Type} [Field K] (s : StatedSp 2 K) :
     conjSp 2 K ⟨s, statedSp_le_gsp s.2⟩ = MulAut.conj s := by
@@ -58,7 +55,7 @@ theorem mulAut_decomp {K : Type} [Field K] [Finite K] [CharP K 2]
   have hαp : α ^ orderOf θ = 1 := by
     rw [hα, ← map_pow, pow_orderOf_eq_one, map_one]
   obtain ⟨A, σ, hAσ⟩ :=
-    CFSG.RankThree.PartOne.KCSpComm.mem_spSemilinearAutGroup_iff.mp
+    ComponentInitial.SymplecticHigher.mem_spSemilinearAutGroup_iff.mp
       (CFSG.RankThree.PartOne.CTP.mem_spSemilinearAutGroup_of_odd_pow hodd hαp)
   obtain ⟨g, hg⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.exists_conjAut_eq_statedSp (r := 2)

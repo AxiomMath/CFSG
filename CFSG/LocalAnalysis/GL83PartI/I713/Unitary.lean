@@ -12,8 +12,8 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,7 +46,7 @@ theorem outClauseFor_classical_PSU {S : Type} [Group S] [Finite S] [IsSimpleGrou
         rwa [hc, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
       · exact hc
     let e : S ⧸ Subgroup.center S ≃* unitaryPSU hU n :=
-      (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hnonab)).trans
+      (QuotientGroup.quotientMulEquivOfEq (CFSG.GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab)).trans
         (QuotientGroup.quotientBot.trans
           (eT.trans (unitaryPSUEquiv hU (by omega)).symm))
     have hout := (CFSG.Quasithin.OuterPrimeControl.perfect_unitary_central_quotient_outer_prime_control

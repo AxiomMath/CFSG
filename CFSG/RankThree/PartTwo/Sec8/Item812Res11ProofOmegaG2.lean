@@ -3,26 +3,14 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutG2OrderThree
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec8.Item812Res11
 
 open CFSG CFSG.RankThree.PartTwo.KFacts CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem conj_injective_of_center_eq_bot' {M : Type*} [Group M] (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  intro g h hgh
-  have hc : h⁻¹ * g ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 := congrArg (fun φ : MulAut M => φ x) hgh
-    simp only [MulAut.conj_apply] at h1
-    calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-      _ = h⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
 
 theorem card_range_le_nine {A M : Type*} [Group A] [Finite A] [Group M] (hA81 : Nat.card A = 81)
     (ρ : A →* M) {e w : A} (he3 : e ^ 3 = 1) (he1 : e ≠ 1) (hekr : ρ e = 1) (hwkr : ρ w = 1)
@@ -118,7 +106,7 @@ theorem fixed_of_trichotomy_conj {M : Type*} [Group M] [Finite M] (hZ : Subgroup
   set S : Subgroup (MulAut M) := R ⊓ (MulAut.conj : M →* MulAut M).range with hS
   have hS3 : Nat.card S ≤ 3 := card_inf_inn_le_three R hRc hR3 hR9 hαR hα
   have hc1 : MulAut.conj w₀ ≠ 1 := fun h1 =>
-    hw₀1 (conj_injective_of_center_eq_bot' hZ (h1.trans (map_one _).symm))
+    hw₀1 (conj_injective_of_center_bot hZ (h1.trans (map_one _).symm))
   have hco : orderOf (MulAut.conj w₀) = 3 := orderOf_eq_prime (hR3 _ hw₀R) hc1
   have hSeq : S = Subgroup.zpowers (MulAut.conj w₀) := by
     symm
@@ -150,12 +138,12 @@ theorem exists_fixed_involution_of_trichotomy {M : Type*} [Group M] [Finite M]
   obtain ⟨γ₀, hγ₀R, ⟨d₀, hd₀⟩, hγ₀1⟩ := hS1
   have hd₀1 : d₀ ≠ 1 := fun h1 => hγ₀1 (by rw [← hd₀, h1, map_one])
   have hd₀3 : d₀ ^ 3 = 1 := by
-    apply conj_injective_of_center_eq_bot' hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, hd₀, hR3 γ₀ hγ₀R, map_one]
   have hd₀o : orderOf d₀ = 3 := orderOf_eq_prime hd₀3 hd₀1
   have hαd₀ : α d₀ = d₀ := by
-    apply conj_injective_of_center_eq_bot' hZ
-    rw [← mul_mulAutConj_mul_inv, hd₀, hRc α hαR γ₀ hγ₀R, mul_inv_cancel_right]
+    apply conj_injective_of_center_bot hZ
+    rw [← Fischer.mul_conj_mul_inv, hd₀, hRc α hαR γ₀ hγ₀R, mul_inv_cancel_right]
   obtain ⟨s, hsF, hs2, hsd⟩ := hF3 d₀ ((hF d₀).mpr hαd₀) hd₀o
   exact ⟨s, hs2, fixed_of_trichotomy_conj hZ R hRc hR3 hR9 hαR hα htri (hd₀ ▸ hγ₀R) hd₀1
     ((hF s).mp hsF) hsd⟩
@@ -179,7 +167,7 @@ theorem g2_trichotomy {K : Type} [Field K] [Finite K] (hK3 : ringChar K ≠ 3)
   set φ := g2FieldHom K σ with hφ
   have key : IsInnerAut (MulAut.conj k * (φ * MulAut.conj (k⁻¹ * k₀) * φ⁻¹) *
       (MulAut.conj k₀)⁻¹) := by
-    rw [mul_mulAutConj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
     exact ⟨k * φ (k⁻¹ * k₀) * k₀⁻¹, by simp only [map_mul, map_inv]⟩
   have hpn : ∀ c : K, c ^ p ^ (n : ℕ) = c := fun c => by
     rw [← hKn, Nat.card_eq_fintype_card, FiniteField.pow_card]

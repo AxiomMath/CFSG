@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryModelPointStructure
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphismCoord
 import CFSG.GroupTheory.WielandtProductBasic
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -156,27 +158,6 @@ private lemma sq_eq_smul_one_of_block_diag {K : Type*} [Field K]
   fin_cases i <;> fin_cases j <;>
     simp [h00, h02, h20, h22, h11, h01', h10', h12', h21']
 
-private lemma eq_one_of_pow_two_pow_eq_one {K : Type*} [Field K] [CharP K 2] {x : K} {k : ℕ}
-    (h : x ^ 2 ^ k = 1) : x = 1 := by
-  have hN : (x - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow_of_commute (p := 2) (n := k) (Commute.one_right x), h, one_pow,
-      sub_self]
-  have hx : x - 1 = 0 := by
-    by_contra hne
-    exact hne (eq_zero_of_pow_eq_zero hN)
-  exact sub_eq_zero.mp hx
-
-private lemma two_pow_two_mul_add_one_mod_three (k : ℕ) :
-    2 ^ (2 * k + 1) ≡ 2 [MOD 3] := by
-  have h : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h]
-  have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-  have h4k : 4 ^ k ≡ 1 ^ k [MOD 3] := h4.pow k
-  simpa using (Nat.ModEq.mul_left 2 h4k)
-
 private theorem middleStabilizer_scalar_data
     {K : Type*} [Field K] [Finite K] (J : HermitianForm 3 K) (f : ℕ)
     (hcard : Nat.card K = (2 ^ f) ^ 2)
@@ -285,7 +266,7 @@ private lemma middle_entry_eq_inv {K : Type*} [Field K] [CharP K 2]
   rw [middle_entry_pow_of_middle_column_zero M h01 h21 (2 ^ k)] at h1
   have h2 : (ν * M 1 1) ^ 2 ^ k = 1 := by
     rw [mul_pow, hν, h1, inv_mul_cancel₀ hc0]
-  have h3 : ν * M 1 1 = 1 := eq_one_of_pow_two_pow_eq_one h2
+  have h3 : ν * M 1 1 = 1 := sk_eq_one_of_pow_two_pow h2
   exact eq_inv_of_mul_eq_one_right h3
 
 private theorem matrix_sq_eq_smul_one_of_scalar_pow {K : Type*} [Field K] [CharP K 2]

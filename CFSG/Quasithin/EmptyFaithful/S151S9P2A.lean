@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,19 +19,6 @@ open scoped Pointwise commutatorElement
 section Basic
 
 variable {X H : Type*} [Group X] [Group H]
-
-theorem card_eq_card_map_mul_card_ker [Finite X] (f : X →* H) {A : Subgroup X} (h : f.ker ≤ A) :
-    Nat.card A = Nat.card (A.map f) * Nat.card f.ker := by
-  let g : ↥A →* H := f.domRestrict A
-  have hrange : g.range = A.map f := MonoidHom.domRestrict_range A f
-  have hker : g.ker = f.ker.subgroupOf A := MonoidHom.ker_domRestrict A f
-  have h1 : Nat.card A = Nat.card (↥A ⧸ g.ker) * Nat.card g.ker :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker
-  have h2 : Nat.card (↥A ⧸ g.ker) = Nat.card g.range :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv
-  have h3 : Nat.card g.ker = Nat.card f.ker := by
-    rw [hker]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [h1, h2, h3, hrange]
 
 theorem map_comap_eq_of_uniq [Finite X] (π : X →* H) (hπ : Function.Surjective π)
     {Kb P : Subgroup H} (T₀ : Subgroup X) (hP : T₀.map π = P) (hPK : P ≤ Kb)
@@ -110,14 +100,11 @@ end Index
 
 section SL
 
-theorem card_statedSL3 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_zmod_two
-
 theorem not_isPGroup_statedSL3 :
     ¬ IsPGroup 2 ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
   intro h
   obtain ⟨n, hn⟩ := isPGroup_iff_card_dvd_pow.mp h
-  rw [card_statedSL3] at hn
+  rw [StatedAPI.card_statedSL_three_zmod_two] at hn
   have h3 : 3 ∣ 2 ^ n := (show 3 ∣ 168 by norm_num).trans hn
   have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   omega
@@ -143,52 +130,6 @@ theorem le_ker_of_normal_isPGroup {Y S : Type*} [Group Y] [Group S] [IsSimpleGro
     have hB2 : IsPGroup 2 (B.map a) := hB.map a
     rw [h] at hB2
     exact hB2.of_equiv Subgroup.topEquiv
-
-theorem commutator_mul_central_left {x y c : X} (hc : c ∈ Subgroup.center X) :
-    ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  have h1 : c * y * c⁻¹ = y := by
-    rw [← Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right]
-  calc ⁅x * c, y⁆ = x * (c * y * c⁻¹) * x⁻¹ * y⁻¹ := by simp [commutatorElement_def, mul_assoc]
-    _ = ⁅x, y⁆ := by rw [h1]; simp [commutatorElement_def, mul_assoc]
-
-theorem commutator_mul_central_right {x y c : X} (hc : c ∈ Subgroup.center X) :
-    ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have h1 : c * x⁻¹ * c⁻¹ = x⁻¹ := by
-    rw [← Subgroup.mem_center_iff.mp hc x⁻¹, mul_inv_cancel_right]
-  calc ⁅x, y * c⁆ = x * y * (c * x⁻¹ * c⁻¹) * y⁻¹ := by simp [commutatorElement_def, mul_assoc]
-    _ = ⁅x, y⁆ := by rw [h1]; simp [commutatorElement_def, mul_assoc]
-
-theorem commutator_mul_central {x y c c' : X} (hc : c ∈ Subgroup.center X)
-    (hc' : c' ∈ Subgroup.center X) : ⁅x * c, y * c'⁆ = ⁅x, y⁆ := by
-  rw [commutator_mul_central_left hc, commutator_mul_central_right hc']
-
-theorem map_commutator_comap (π : X →* H) (hπ : Function.Surjective π)
-    {Kb : Subgroup H} (hperf : ⁅Kb, Kb⁆ = Kb) :
-    (⁅Kb.comap π, Kb.comap π⁆).map π = Kb := by
-  rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hπ, hperf]
-
-theorem commutator_commutator_comap (π : X →* H) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center X) {Kb : Subgroup H} (hperf : ⁅Kb, Kb⁆ = Kb) :
-    ⁅⁅Kb.comap π, Kb.comap π⁆, ⁅Kb.comap π, Kb.comap π⁆⁆ = ⁅Kb.comap π, Kb.comap π⁆ := by
-  have h1 := map_commutator_comap π hπ hperf
-  generalize hKt : Kb.comap π = Kt at h1 ⊢
-  have hmem : ∀ z, z ∈ Kt → π z ∈ Kb := fun z hz => by rw [← hKt] at hz; exact hz
-  generalize hD : ⁅Kt, Kt⁆ = D at h1 ⊢
-  have hle : ⁅D, D⁆ ≤ D := Subgroup.commutator_le.mpr fun g hg h hh =>
-    D.mul_mem (D.mul_mem (D.mul_mem hg hh) (D.inv_mem hg)) (D.inv_mem hh)
-  refine le_antisymm hle ?_
-  have hdec : ∀ z ∈ Kt, ∃ d ∈ D, ∃ c ∈ Subgroup.center X, z = d * c := by
-    intro z hz
-    have : π z ∈ D.map π := by rw [h1]; exact hmem z hz
-    obtain ⟨d, hd, hdz⟩ := this
-    refine ⟨d, hd, d⁻¹ * z, hker ?_, by simp⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hdz, inv_mul_cancel]
-  rw [← hD]
-  refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
-  obtain ⟨d, hd, c, hc, rfl⟩ := hdec x hx
-  obtain ⟨d', hd', c', hc', rfl⟩ := hdec y hy
-  rw [commutator_mul_central hc hc', hD]
-  exact Subgroup.commutator_mem_commutator hd hd'
 
 theorem ker_le_center_aux (π : X →* H) (hπ : Function.Surjective π)
     (hX : IsSimpleGroup (X ⧸ Subgroup.center X)) (hZ : IsPGroup 2 ↥(Subgroup.center X))

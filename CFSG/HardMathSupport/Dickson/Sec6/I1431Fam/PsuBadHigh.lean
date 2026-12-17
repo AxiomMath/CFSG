@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBadRk
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Split
 public import CFSG.RankThree.PartOne.FOC.PSUModel
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBadCover
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 open CFSG CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.PartOne.Sec66T
-
-theorem odd_of_three_dvd_two_pow_add_one {f : ℕ} (h : 3 ∣ 2 ^ f + 1) : Odd f := by
-  by_contra hf
-  rw [Nat.not_odd_iff_even] at hf
-  obtain ⟨k, rfl⟩ := hf
-  have h1 : 2 ^ (k + k) % 3 = 1 := by
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  omega
 
 @[expose] def FamPsuBadHigh : StatedLieTag → ℕ → ℕ → ℕ → Prop :=
   fun t n p f => FamPsuBadRest t n p f ∧ 6 ≤ n

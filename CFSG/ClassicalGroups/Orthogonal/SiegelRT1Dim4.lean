@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -47,15 +48,6 @@ theorem not_le_orthogonal_of_ne_of_finrank_four
   have hA'eq := eq_orthogonal_of_totallySingular_of_finrank_four hnd h4 hA's hA'2
   have hAA' : A ≤ A' := hAle.trans (le_of_eq hA'eq.symm)
   exact hne (Submodule.eq_of_le_of_finrank_eq hAA' (by omega))
-
-omit [CharP K 2] [FiniteDimensional K V] in
-private theorem qf_add_three_smul (a b c : K) (p q s : V) :
-    Qf (a • p + b • q + c • s) = a * a * Qf p + b * b * Qf q + c * c * Qf s
-      + a * b * polar Qf p q + a * c * polar Qf p s + b * c * polar Qf q s := by
-  simp only [QuadraticMap.map_add Qf, QuadraticMap.map_smul Qf,
-    QuadraticMap.polar_add_left Qf, QuadraticMap.polar_smul_left Qf,
-    QuadraticMap.polar_smul_right Qf, smul_eq_mul]
-  ring
 
 omit [CharP K 2] [FiniteDimensional K V] in
 private theorem polar_eq_zero_of_mem_span_singleton {r y x : V} (hry : polar Qf r y = 0)
@@ -177,9 +169,9 @@ private theorem false_of_common_nonzero_vector (hnd : ∀ x : V, (∀ y, polar Q
   have hQ1 : Qf x₁ = 0 := s₁ x₁ hx₁L₁
   have hQ2 : Qf x₂ = 0 := s₂ x₂ hx₂L₂
   have hQ3 : Qf x₃ = 0 := s₃ x₃ hx₃L₃
-  have hr1 : polar Qf r x₁ = 0 := polar_eq_zero_of_totallySingular s₁ hrL₁ hx₁L₁
-  have hr2 : polar Qf r x₂ = 0 := polar_eq_zero_of_totallySingular s₂ hrL₂ hx₂L₂
-  have hr3 : polar Qf r x₃ = 0 := polar_eq_zero_of_totallySingular s₃ hrL₃ hx₃L₃
+  have hr1 : polar Qf r x₁ = 0 := polar_eq_zero_of_totally_singular s₁ hrL₁ hx₁L₁
+  have hr2 : polar Qf r x₂ = 0 := polar_eq_zero_of_totally_singular s₂ hrL₂ hx₂L₂
+  have hr3 : polar Qf r x₃ = 0 := polar_eq_zero_of_totally_singular s₃ hrL₃ hx₃L₃
   by_cases hP : polar Qf x₁ x₂ = 0
   · exact false_of_three_orthogonal_singular hnd h4 hQr hQ1 hQ2 hr1 hr2 hP hli
   have hO : ∀ y, polar Qf r y = 0 →
@@ -190,7 +182,7 @@ private theorem false_of_common_nonzero_vector (hnd : ∀ x : V, (∀ y, polar Q
     rw [Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     fin_cases i
-    · exact hO r (polar_self_eq_zero r)
+    · exact hO r (copl_polar_self r)
     · exact hO x₁ hr1
     · exact hO x₂ hr2
   have hA3 : finrank K (Submodule.span K (Set.range ![r, x₁, x₂])) = 3 := by
@@ -244,9 +236,9 @@ private theorem false_of_inf_eq_bot (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) 
     exact hp₁₃0 (hzero p₁₃ h13₁ (hsub h) h13₃)
   have hli := linearIndependent_three_of_not_mem hp₁₂0 h12₁ h13₁ hp₁₃span hp₂₃L₁
   exact false_of_three_orthogonal_singular hnd h4 (s₁ _ h12₁) (s₁ _ h13₁) (s₂ _ h23₂)
-    (polar_eq_zero_of_totallySingular s₁ h12₁ h13₁)
-    (polar_eq_zero_of_totallySingular s₂ h12₂ h23₂)
-    (polar_eq_zero_of_totallySingular s₃ h13₃ h23₃) hli
+    (polar_eq_zero_of_totally_singular s₁ h12₁ h13₁)
+    (polar_eq_zero_of_totally_singular s₂ h12₂ h23₂)
+    (polar_eq_zero_of_totally_singular s₃ h13₃ h23₃) hli
 
 theorem false_of_three_totallySingular_planes_pairwise_meet
     (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0) (h4 : finrank K V = 4)

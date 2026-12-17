@@ -8,6 +8,11 @@ import all CFSG.Certificates.Kernel.OpsF2KMcertSound
 import all CFSG.Certificates.Kernel.OpsF2KEnumSound
 import all CFSG.Certificates.Kernel.LocalCompCubSound
 import CFSG.Certificates.Kernel.Misc.F2BfsRec2Sound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
 
 public section
 
@@ -18,17 +23,6 @@ open CFSG.RankThree.Asc83Table.Native
 open CFSG.KC.Co1F2 (unpackR)
 open CFSG.KC.Misc.G24 (mulF2)
 open CFSG.KC.F2BfsRec (mulF2_eq_mulF)
-
-theorem qIf_eq (c : Bool) (t e : Nat) : nIf(c, t, e) = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem qStrict_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem qBeq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hc : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hc) h
 
 theorem pqF_succ (d n X e : Nat) : pqF d (n + 1) X e = nIf(Nat.beq e 0, idF d, nIf(Nat.beq e 1, X,
     strictN (mulF2 d X X) fun S => strictN (pqF d n S (Nat.shiftRight e 1)) fun Y =>
@@ -48,19 +42,19 @@ theorem unpackR_pqF (d : Nat) : ∀ n X e, e < 2 ^ n →
   | succ n ih =>
     intro X e he
     rw [pqF_succ]
-    simp only [qIf_eq, qStrict_eq, mulF2_eq_mulF]
+    simp only [nIf_eq, KS.Ord.strictN_eqO, mulF2_eq_mulF]
     unfold Ops.pow
     by_cases h0 : e = 0
     · subst h0
       have hb : Nat.beq 0 0 = true := rfl
       rw [ite_eq_left hb, ite_eq_left rfl]
       exact unpackR_idF_eq_one d
-    rw [qBeq_false h0, ite_eq_right Bool.false_ne_true, ite_eq_right h0]
+    rw [nbeqF h0, ite_eq_right Bool.false_ne_true, ite_eq_right h0]
     by_cases h1 : e = 1
     · subst h1
       have hb : Nat.beq 1 1 = true := rfl
       rw [ite_eq_left hb, ite_eq_left rfl]
-    rw [qBeq_false h1, ite_eq_right Bool.false_ne_true, ite_eq_right h1]
+    rw [nbeqF h1, ite_eq_right Bool.false_ne_true, ite_eq_right h1]
     have hs : Nat.shiftRight e 1 = e / 2 := by
       change e >>> 1 = e / 2
       rw [Nat.shiftRight_eq_div_pow, pow_one]
@@ -75,7 +69,7 @@ theorem unpackR_pqF (d : Nat) : ∀ n X e, e < 2 ^ n →
     by_cases ho : e % 2 = 1
     · have hb : Nat.beq (e % 2) 1 = true := by rw [ho]; rfl
       rw [ite_eq_left hb, ite_eq_left ho, unpackR_mulF, key]
-    · rw [qBeq_false ho, ite_eq_right Bool.false_ne_true, ite_eq_right ho, key]
+    · rw [nbeqF ho, ite_eq_right Bool.false_ne_true, ite_eq_right ho, key]
 
 theorem pqF_lt (d : Nat) : ∀ n X e, X < 2 ^ (d * d) → pqF d n X e < 2 ^ (d * d) := by
   intro n
@@ -84,7 +78,7 @@ theorem pqF_lt (d : Nat) : ∀ n X e, X < 2 ^ (d * d) → pqF d n X e < 2 ^ (d *
   | succ n ih =>
     intro X e hX
     rw [pqF_succ]
-    simp only [qIf_eq, qStrict_eq, mulF2_eq_mulF]
+    simp only [nIf_eq, KS.Ord.strictN_eqO, mulF2_eq_mulF]
     split
     · exact idF_lt d
     split
@@ -97,7 +91,7 @@ theorem powK_lt (d X e : Nat) : powK d X e < 2 ^ (d * d) := by
   change strictN (mulF d (CFSG.KC.LocalComp.Cub.powFR d X e 16 15)
     (CFSG.KC.LocalComp.Cub.powFR d X e 16 15))
     (fun sq => nIf(bit e ((16 - 1) - 15), mulF d sq X, sq)) < _
-  rw [qStrict_eq, qIf_eq]
+  rw [KS.Ord.strictN_eqO, nIf_eq]
   split <;> exact mulF_lt _ _ _
 
 theorem pqK_eq_powK {d X e : Nat} (hX : X < 2 ^ (d * d)) (he : e < 2 ^ 16) :

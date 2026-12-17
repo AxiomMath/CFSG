@@ -131,7 +131,7 @@ theorem odd_F4_cyclotomic_three_six_all_actors_local_core_product_odd {ℓ f : �
     · exact absurd (F4_three_six_regular_actor K (AlgebraicClosure K) F hF hεw hp hp3 hg hgn hx'
         hx'p hreg hxx').2 hPx
     · exact (F4_three_six_nonregular_actor K (AlgebraicClosure K) F hℓ hℓ2 hf hK hF hεw hp hp3 B
-        hB hg hgn hx' hx'p (Set.nonempty_iff_ne_empty.2 hreg) hxx').2
+        hB hg hgn hx' hx'p (Set.ne_empty_iff_nonempty.1 hreg) hxx').2
   have hreg : ∀ x : adjointGroup .F4 K, orderOf x = p →
       ¬ (⁅centralizer ({x} : Set (adjointGroup .F4 K)),
         centralizer ({x} : Set (adjointGroup .F4 K))⁆ : Subgroup (adjointGroup .F4 K)) ≠ ⊥ →
@@ -143,7 +143,7 @@ theorem odd_F4_cyclotomic_three_six_all_actors_local_core_product_odd {ℓ f : �
     · exact (F4_three_six_regular_actor K (AlgebraicClosure K) F hF hεw hp hp3 hg hgn hx' hx'p
         hreg hxx').1
     · exact absurd (F4_three_six_nonregular_actor K (AlgebraicClosure K) F hℓ hℓ2 hf hK hF hεw hp
-        hp3 B hB hg hgn hx' hx'p (Set.nonempty_iff_ne_empty.2 hreg) hxx').1 hPx
+        hp3 B hB hg hgn hx' hx'p (Set.ne_empty_iff_nonempty.1 hreg) hxx').1 hPx
   obtain ⟨hset, hodd, hnon⟩ := PlaneAssembly.plane_local_core_product_odd hinj
     (fun a b => by
       rw [← commutatorElement_def]

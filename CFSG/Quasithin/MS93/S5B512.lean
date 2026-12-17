@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S5B58
 public import CFSG.Quasithin.MS93.S310Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_mem_stab_of_mem_lamAt (h : PUHyp M T L) {q : ℕ}
   obtain ⟨y, hy, hyμ⟩ := exists_mem_stab_of_mem_lam hμ
   refine ⟨g⁻¹ * y * g, ?_, ?_⟩
   · have hγ : γ = g⁻¹ • baseA (puAmalgam h.le) := by rw [← hg1, inv_smul_smul]
-    rw [hγ, stab_smul]
+    rw [hγ, PU.stab_smul]
     exact ⟨y, hy, by simp⟩
   · rw [mul_smul, mul_smul, ← hyμ, inv_smul_smul]
 
@@ -79,7 +80,7 @@ theorem lamStep_geo (h : PUHyp M T L) (hb4 : critDist (puAmalgam h.le) = 4) {q :
   obtain ⟨y, hy, rfl⟩ := exists_mem_stab_of_mem_lamAt h hμ
   have hyγ : y • γ = γ := (mem_stab _).1 hy
   have h1 : (puAmalgam h.le).treeGraph.dist γ (y • geo _ γ γ' 2) = 2 := by
-    have := dist_smul _ y γ (geo _ γ γ' 2)
+    have := PU.dist_smul _ y γ (geo _ γ γ' 2)
     rw [hyγ] at this
     rw [this, hdγ2]
   have h2 : (puAmalgam h.le).treeGraph.dist (y • geo _ γ γ' 2) (geo _ γ γ' 2) = 4 :=
@@ -296,7 +297,7 @@ theorem s512b4_sel (h58 : S58) (hn : S512Nat) (h310m : S310m)
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  obtain ⟨α₀', hc₀, hαβ₀⟩ := exists_isCritical_geo _ hyp hb0 (isMVtx_baseA (puAmalgam h.le))
+  obtain ⟨α₀', hc₀, hαβ₀⟩ := exists_isCritical_geo _ hyp hb0 (PU.isMVtx_baseA (puAmalgam h.le))
     (adj_baseA_baseB _)
   obtain ⟨μ₀, hμ₀, hμ₀c⟩ := h58S α₀' hc₀ hαβ₀
   have hd₀ : (puAmalgam h.le).treeGraph.dist (baseA _) α₀' = 4 := hc₀.2.1.trans hb4
@@ -364,7 +365,7 @@ theorem s512b4_sel (h58 : S58) (hn : S512Nat) (h310m : S310m)
     rw [hinv₄.2.1] at hmem
     obtain ⟨y, hy, hyc⟩ := exists_mem_stab_of_mem_lamAt h hmem
     apply hi (g * y * g⁻¹)
-    · rw [hgeo4, stab_smul]
+    · rw [hgeo4, PU.stab_smul]
       exact ⟨y, hy, by simp⟩
     · rw [← hg1, mul_smul, mul_smul, inv_smul_smul, ← hyc]
 

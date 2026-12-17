@@ -72,7 +72,7 @@ theorem l3cover_nonElem_false {X S L : Subgroup G} (hStd : Std1521 X S L)
     (hne : ¬ ∀ z ∈ Subgroup.center ↥L, z ^ 2 = 1) (hz : CentralMoving1521 S L) : False := by
   obtain ⟨z, hzS, hzc, l, hl, hzl⟩ := hz
   have hN := mem_normalizer_of_centralizes_sylow hStd hco hZ hty hzS hzc
-  have hq : CFSG.IsQuasisimple ↥L := isQuasisimple_of_open1521 hco.2.2
+  have hq : CFSG.IsQuasisimple ↥L := ClassicalInvolution.ModelFacts.native_isQuasisimple hco.2.2
   have hM : IsRank2Model257 L 2 := ⟨le_rfl, Or.inl hty⟩
   have hE : IsRankTwoEvenType L := Or.inr (Or.inr (Or.inr hty))
   have hne' : ¬ IsElemAbelian 2 (centerOf L) := by

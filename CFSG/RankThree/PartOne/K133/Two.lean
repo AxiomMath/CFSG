@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.K133.Alpha
 public import CFSG.RankThree.PartOne.K133.AlphaSz
 public import CFSG.RankThree.PartOne.S13K.KFLift
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -12,14 +14,6 @@ namespace CFSG.RankThree.PartOne.K133
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.S13K CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
-
-theorem two_pow_sub_one_dvd (f k : ℕ) : 2 ^ f - 1 ∣ 2 ^ (k * f) - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 k
-  rwa [one_pow, ← pow_mul'] at this
-
-theorem suzukiModel_of_lieModel {X : Type} [Group X] {f : ℕ}
-    (h : CFSG.Blueprint.LieModel X .twistedB2 0 2 f) : CFSG.Blueprint.SuzukiModel X 2 f :=
-  (CFSG.Blueprint.LieModel.suzukiModel h).2
 
 theorem splitType_of_suzukiModel {G : Type} [Group G] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G} {f : ℕ}

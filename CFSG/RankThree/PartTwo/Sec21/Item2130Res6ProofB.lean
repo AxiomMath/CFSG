@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec16.Item1613StepsProofFixMat
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res5ProofLThree
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofMat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+import CFSG.Walter.J1.Normalizer
 
 public section
 
@@ -46,20 +50,6 @@ namespace Item2130Res6Proof
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem commute_of_isDiag {K : Type} [Field K] {M N : Matrix (Fin 3) (Fin 3) K} (hM : M.IsDiag)
-    (hN : N.IsDiag) : M * N = N * M := by
-  rw [← (Matrix.isDiag_iff_diagonal_diag M).mp hM, ← (Matrix.isDiag_iff_diagonal_diag N).mp hN,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  ring
-
-theorem isDiag_scalar_mul_diagUnits {K : Type} [Field K] (l s t : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K).IsDiag := by
-  rw [scalar_mul_diagUnits_eq, coe_diagHom]
-  exact Matrix.isDiag_diagonal _
-
 theorem eq_two_of_two_eq_zero {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField π p f K)
     (h2 : (2 : K) = 0) : p = 2 := by
   have hp : p.Prime := hK.prime
@@ -76,30 +66,6 @@ theorem eq_two_of_two_eq_zero {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK :
   have h2' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h2
   rw [CharP.cast_eq_zero_iff K p] at h2'
   exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2'
-
-theorem exists_two_of_card_four {U : Subgroup G} (hU : Nat.card U = 4) :
-    ∃ u₁ ∈ U, ∃ u₂ ∈ U, u₁ ≠ 1 ∧ u₂ ≠ 1 ∧ u₁ ≠ u₂ := by
-  classical
-  obtain ⟨u₁, hu₁, hu₁1⟩ : ∃ u ∈ U, u ≠ 1 := by
-    by_contra h
-    push Not at h
-    have : U = ⊥ := (Subgroup.eq_bot_iff_forall U).mpr h
-    rw [this, Subgroup.card_bot] at hU
-    norm_num at hU
-  obtain ⟨u₂, hu₂, hu₂1, hu₂₁⟩ : ∃ u ∈ U, u ≠ 1 ∧ u ≠ u₁ := by
-    by_contra h
-    push Not at h
-    have hsub : (U : Set G) ⊆ {1, u₁} := fun x hx => by
-      by_cases hx1 : x = 1
-      · rw [hx1]
-        exact Set.mem_insert _ _
-      · rw [h x hx hx1]
-        exact Set.mem_insert_of_mem _ rfl
-    have hle : (U : Set G).ncard ≤ ({1, u₁} : Set G).ncard := Set.ncard_le_ncard hsub
-    rw [Set.ncard_pair hu₁1.symm, ← Nat.card_coe_set_eq] at hle
-    change Nat.card U ≤ 2 at hle
-    omega
-  exact ⟨u₁, hu₁, u₂, hu₂, hu₁1, hu₂1, Ne.symm hu₂₁⟩
 
 variable {A E U L U₀ Y : Subgroup G} {c b : G}
 
@@ -144,7 +110,7 @@ theorem false_of_typeC_model (hcfg : Config2130 G A E U c L) (hC : Choice2130 A 
   have hEU0 : E ≤ Subgroup.normalizer (U₀ : Set G) := (mem_fourGroups_iff.mp hC.u_mem.1).1
   have hUC : U₀ ⊓ thetaQuotCentralizer Y = ⊥ := by
     have hEC : E ≤ Subgroup.normalizer ((thetaQuotCentralizer Y : Subgroup G) : Set G) :=
-      fun x hx => normalizer_le_normalizer_thetaQuotCentralizer Y (hEN hx)
+      fun x hx => Sec13.RonanStep131b.s1gen_normalizer_le_quot Y (hEN hx)
     rcases hirrU _ inf_le_left ((le_inf hEU0 hEC).trans
         Subgroup.inf_normalizer_le_normalizer_inf) with h | h
     · exact h
@@ -179,7 +145,7 @@ theorem false_of_typeC_model (hcfg : Config2130 G A E U c L) (hC : Choice2130 A 
     obtain ⟨lx, sx, tx, -, -, hgx⟩ := hdiag yx hyxD
     have hx' : ((g⁻¹ * yx * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag := by
       rw [hgx]
-      exact isDiag_scalar_mul_diagUnits lx sx tx
+      exact Res424Six.isDiag_scalar_mul_diagUnits lx sx tx
     have h1 : (g⁻¹ * yx * g) * (g⁻¹ * l * g) = (g⁻¹ * l * g) * (g⁻¹ * yx * g) := by
       apply Units.ext
       rw [Units.val_mul (g⁻¹ * yx * g), Units.val_mul (g⁻¹ * l * g)]
@@ -256,7 +222,7 @@ theorem false_of_typeC_model (hcfg : Config2130 G A E U c L) (hC : Choice2130 A 
       exact SetLike.coe_injective hset.symm
     have hcb : c ∈ Subgroup.zpowers b := hCA ▸ (⟨hcA, hcC⟩ : c ∈ A ⊓ thetaQuotCentralizer Y)
     exact hcfg.not_mem ((Subgroup.zpowers_le.mpr hC.b_mem.2) hcb)
-  obtain ⟨u₁, hu₁, u₂, hu₂, hu₁1, hu₂1, hu₁₂⟩ := exists_two_of_card_four hU04
+  obtain ⟨u₁, hu₁, u₂, hu₂, hu₁1, hu₂1, hu₁₂⟩ := Walter.J1.JankoHyp.exists_two_of_card_four hU04
   obtain ⟨l₁, hl₁, hl₁2, hl₁c⟩ := hlift u₁ hu₁
   obtain ⟨l₂, hl₂, hl₂2, hl₂c⟩ := hlift u₂ hu₂
   by_cases hdist : sc ≠ 1 ∧ tc ≠ 1 ∧ sc ≠ tc

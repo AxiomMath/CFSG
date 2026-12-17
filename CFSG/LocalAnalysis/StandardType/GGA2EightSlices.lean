@@ -156,50 +156,50 @@ theorem ggA2EightNonExc_holds :
       t = .twF4der := by
     revert hnotcl hnotex
     cases t <;> simp [GGTPNClTag, GGTPNExcTag]
-  have hBig : p ^ 3 ≤ Nat.card A := tne_big_three hd
+  have hBig : p ^ 3 ≤ Nat.card A := ltqNc_big_three hd
   rcases htag with h | h | h | h | h | h | h
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .triD4 := h
     refine tne_false_of_bound (p := p) (k := 3)
       (S := fun lab => lab.tag = .triD4 ∧ (p ∣ 2 ^ lab.n - 1 ∨ p ∣ 2 ^ lab.n + 1))
       (ggInndiag_pRank_le_two_triD4 (X := X) hp) hd hBig hΛX hhX ?_
     intro lab' _ hiso hhalf
-    refine ⟨(tne_labelIso_tag_eq hiso (Or.inl hx)).trans hx, ?_⟩
-    exact tne_halfSplit_dvd (Or.inl ((tne_labelIso_tag_eq hiso (Or.inl hx)).trans hx)) hhalf
+    refine ⟨(ltqNc_labelIso_tag_eq hiso (Or.inl hx)).trans hx, ?_⟩
+    exact tne_halfSplit_dvd (Or.inl ((ltqNc_labelIso_tag_eq hiso (Or.inl hx)).trans hx)) hhalf
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .G2 := h
     refine tne_false_of_bound (p := p) (k := 3) (S := fun lab => lab.tag = .G2)
       (ggInndiag_pRank_le_two_G2 (X := X) hp hp2) hd hBig hΛX hhX ?_
     intro lab' _ hiso _
-    exact (tne_labelIso_tag_eq hiso (Or.inr (Or.inl hx))).trans hx
+    exact (ltqNc_labelIso_tag_eq hiso (Or.inr (Or.inl hx))).trans hx
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .twB2 := h
     refine tne_false_of_bound (p := p) (k := 3) (S := fun lab => lab.tag = .twB2)
       (ggInndiag_pRank_le_two_twB2 (X := X) hp hp2) hd hBig hΛX hhX ?_
     intro lab' _ hiso _
-    exact (tne_labelIso_tag_eq hiso (Or.inr (Or.inr (Or.inl hx)))).trans hx
+    exact (ltqNc_labelIso_tag_eq hiso (Or.inr (Or.inr (Or.inl hx)))).trans hx
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .twF4 := h
     refine tne_false_of_bound (p := p) (k := 3)
       (S := fun lab => lab.tag = .twF4 ∧ (p ∣ 2 ^ lab.n - 1 ∨ p ∣ 2 ^ lab.n + 1))
       (ggInndiag_pRank_le_two_twF4 (X := X) hp hp2) hd hBig hΛX hhX ?_
     intro lab' _ hiso hhalf
-    refine ⟨(tne_labelIso_tag_eq hiso (Or.inr (Or.inr (Or.inr (Or.inl hx))))).trans hx, ?_⟩
+    refine ⟨(ltqNc_labelIso_tag_eq hiso (Or.inr (Or.inr (Or.inr (Or.inl hx))))).trans hx, ?_⟩
     exact tne_halfSplit_dvd
-      (Or.inr ((tne_labelIso_tag_eq hiso
+      (Or.inr ((ltqNc_labelIso_tag_eq hiso
         (Or.inr (Or.inr (Or.inr (Or.inl hx))))).trans hx)) hhalf
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .B2der := h
     refine tne_false_of_bound (p := p) (k := 3) (S := fun lab => lab.tag = .B2der)
       (ggInndiag_pRank_le_two_B2der (X := X) hp hp2) hd hBig hΛX hhX ?_
     intro lab' _ hiso _
-    exact (tne_labelIso_tag_eq hiso (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hx)))))).trans hx
+    exact (ltqNc_labelIso_tag_eq hiso (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hx)))))).trans hx
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .G2der := h
     refine tne_false_of_bound (p := p) (k := 3) (S := fun lab => lab.tag = .G2der)
       (ggInndiag_pRank_le_two_G2der (X := X) hp hp2) hd hBig hΛX hhX ?_
     intro lab' _ hiso _
-    exact (tne_labelIso_tag_eq hiso
+    exact (ltqNc_labelIso_tag_eq hiso
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hx))))))).trans hx
   · have hx : (⟨t, r, nn⟩ : LargeEvenLabel).tag = .twF4der := h
     refine tne_false_of_bound (p := p) (k := 3) (S := fun lab => lab.tag = .twF4der)
       (ggInndiag_pRank_le_two_twF4der (X := X) hp hp2) hd hBig hΛX hhX ?_
     intro lab' _ hiso _
-    exact (tne_labelIso_tag_eq hiso
+    exact (ltqNc_labelIso_tag_eq hiso
       (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hx))))))).trans hx
 
 end CFSG.StandardType

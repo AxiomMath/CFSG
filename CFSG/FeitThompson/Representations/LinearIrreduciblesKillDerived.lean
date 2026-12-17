@@ -2,9 +2,9 @@ module
 
 public import CFSG.FeitThompson.Representations.QuotientIrreducibleCharsDegreeSum
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
-import CFSG.FeitThompson.Foundations.CommutatorMonotone
 import CFSG.FeitThompson.Representations.TensorAndDualCharacters
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +19,7 @@ variable {K : Type*} [Group K]
 
 theorem commutator_top_eq_closure_inv_mul_inv_mul_mul :
     commutator K = Subgroup.closure {g : K | ∃ x y : K, x⁻¹ * y⁻¹ * x * y = g} := by
-  rw [commutator_def, commutator_eq_closure_inv_mul_inv_mul_mul]
+  rw [commutator_def, commutator_eq_closure_conj_comm]
   congr 1
   ext g
   simp

@@ -36,6 +36,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -96,7 +97,7 @@ theorem decompSetup :
   inf := D.setup.inf_eq_bot D.ne
   card := by
     obtain ⟨g, hg⟩ := D.setup.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, Stroth80.natCard_conjSubgroup]
 
 end QData
 
@@ -115,24 +116,6 @@ theorem invol_of_not_comm (hnc : ¬ ∀ a ∈ B₀, ∀ b ∈ B₁, a * b = b * 
 
 end Setup210
 
-omit [Finite G] in
-theorem comm_sup {B₀ B₁ : Subgroup G} (h0 : ∀ x ∈ B₀, ∀ y ∈ B₀, x * y = y * x)
-    (h1 : ∀ x ∈ B₁, ∀ y ∈ B₁, x * y = y * x) (h01 : ∀ a ∈ B₀, ∀ b ∈ B₁, a * b = b * a) :
-    ∀ x ∈ B₀ ⊔ B₁, ∀ y ∈ B₀ ⊔ B₁, x * y = y * x := by
-  have hc0 : B₀ ⊔ B₁ ≤ Subgroup.centralizer (B₀ : Set G) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => h0 y hy x hx)
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => h01 y hy x hx)
-  have hc1 : B₀ ⊔ B₁ ≤ Subgroup.centralizer (B₁ : Set G) := sup_le
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => (h01 x hx y hy).symm)
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => h1 y hy x hx)
-  have hc : B₀ ⊔ B₁ ≤ Subgroup.centralizer ((B₀ ⊔ B₁ : Subgroup G) : Set G) := by
-    refine sup_le (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
-      (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
-    · exact (Subgroup.mem_centralizer_iff.mp (hc0 hy) x hx).symm
-    · exact (Subgroup.mem_centralizer_iff.mp (hc1 hy) x hx).symm
-  intro x hx y hy
-  exact (Subgroup.mem_centralizer_iff.mp (hc hy) x hx)
-
 theorem tim78_2_10_d (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     {B₀ B₁ : Subgroup G} (S : Setup210 B₀ B₁) (hexp : ∀ x ∈ B₀, x ^ 4 = 1)
     [((PartTwo.omegaOneSub B₀ ⊔ PartTwo.omegaOneSub B₁).subgroupOf (B₀ ⊔ B₁)).Normal]
@@ -143,7 +126,7 @@ theorem tim78_2_10_d (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
       ((PartTwo.omegaOneSub B₀ ⊔ PartTwo.omegaOneSub B₁).subgroupOf (B₀ ⊔ B₁)) X₁ := by
   have hnc : ¬ ∀ a ∈ B₀, ∀ b ∈ B₁, a * b = b * a := by
     intro hc
-    have hX := comm_sup S.comm S.comm₁ hc
+    have hX := comm_sup_of S.comm S.comm₁ hc
     have hs : Function.Surjective fun x : ↥(B₀ ⊔ B₁) =>
         (e.trans pslMulEquivSL) (QuotientGroup.mk' _ x) :=
       (e.trans pslMulEquivSL).surjective.comp (QuotientGroup.mk'_surjective _)
@@ -155,7 +138,7 @@ theorem tim78_2_10_d (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
       rw [← hx, ← hx', ← map_mul, ← map_mul, ← map_mul, ← map_mul, hxx]
     have h00 := congrArg
       (fun g : SL(2, GaloisField 2 f) => (g : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)) 0 0) key
-    simp [Matrix.SpecialLinearGroup.coe_mul, coe_upperElt, coe_lowerElt, Matrix.mul_apply,
+    simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, CFSG.Timmesfeld.ARS.CaseH.val_lowerElt, Matrix.mul_apply,
       Fin.sum_univ_two] at h00
   obtain ⟨hne, h0, h1⟩ := S.invol_of_not_comm hnc
   have D := S.qdata_full hCen hU hexp hne h0 h1

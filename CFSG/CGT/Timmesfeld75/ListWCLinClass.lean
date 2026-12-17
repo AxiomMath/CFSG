@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinMain
 public import CFSG.CGT.Timmesfeld75.ListWCLinSylow
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -20,7 +24,7 @@ theorem sl_wc_dichotomy {T : Subgroup SL(m, K)} (hT : IsWC T) {t₀ : SL(m, K)} 
   by_contra hcon
   simp only [not_or, not_forall, not_exists, exists_prop] at hcon
   obtain ⟨⟨x₁, hx₁, v₀, hv₀⟩, ⟨x₂, hx₂, w₀, hw₀⟩⟩ := hcon
-  have hinv : ∀ {x : SL(m, K)}, x ∈ T → x * x = 1 := fun hx => elemAbelian_mul_self hT.1 hx
+  have hinv : ∀ {x : SL(m, K)}, x ∈ T → x * x = 1 := fun hx => Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hx
   have hfix : ∀ {x : SL(m, K)}, x ∈ T →
       (x : Matrix (Fin m) (Fin m) K) *ᵥ c = c ∧ φ ᵥ* (x : Matrix (Fin m) (Fin m) K) = φ :=
     fun hx => fix_of_commute_tv hc hφ ht₀ (elemAbelian_mul_comm hT.1 hx ht₀T) (hinv hx)
@@ -95,7 +99,7 @@ theorem sl_wc_dichotomy {T : Subgroup SL(m, K)} (hT : IsWC T) {t₀ : SL(m, K)} 
   have hd₂0 : d₂ ≠ 0 := mulVec_ne_zero' _ hc
   have hφ₂0 : φ₂ ≠ 0 := vecMul_ne_zero' _ hφ
   have hφ₂d₂ : φ₂ ⬝ᵥ d₂ = 0 := by
-    rw [hφ₂, hd₂, ← dotProduct_mulVec, mulVec_inv_mulVec', hφc]
+    rw [hφ₂, hd₂, ← dotProduct_mulVec, sl_mulVec_inv_mulVec, hφc]
   by_cases hd₂c : ∃ k : K, d₂ = k • c
   swap
   · push Not at hd₂c
@@ -136,7 +140,7 @@ theorem sl_wc (hm : 3 ≤ m) {T : Subgroup SL(m, K)} (hT : IsWC T) (hT1 : T ≠ 
   have hfix : ∀ {x : SL(m, K)}, x ∈ T →
       (x : Matrix (Fin m) (Fin m) K) *ᵥ c = c ∧ φ ᵥ* (x : Matrix (Fin m) (Fin m) K) = φ :=
     fun hx => fix_of_commute_tv hc hφ ht₀ (elemAbelian_mul_comm hT.1 hx ht₀T)
-      (elemAbelian_mul_self hT.1 hx)
+      (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hx)
   rcases sl_wc_dichotomy hT ht₀T hc hφ hφc ht₀ with h | h
   · refine Or.inl ⟨c, hc, hT.eq_of_le_of_transitive (fun x hx => ?_) tvCenterSL_comm ht₀T ht₀1
       (tvCenterSL_transitive hc hφ hφc ht₀)⟩
@@ -150,7 +154,7 @@ theorem sl_wc (hm : 3 ≤ m) {T : Subgroup SL(m, K)} (hT : IsWC T) (hT1 : T ≠ 
     refine ⟨a, ?_, by rw [← hX]; abel⟩
     have h2 : ((x : Matrix (Fin m) (Fin m) K) - 1) *ᵥ c = 0 := by
       rw [sub_mulVec, one_mulVec, (hfix hx).1, sub_self]
-    rw [hX, vecMulVec_mulVec'] at h2
+    rw [hX, vecMulVec_mulVec_smul] at h2
     exact (smul_eq_zero.1 h2).resolve_right hc
   · refine Or.inr ⟨φ, hφ, hT.eq_of_le_of_transitive (fun x hx => ?_) tvAxisSL_comm ht₀T ht₀1
       (tvAxisSL_transitive hc hφ hφc ht₀)⟩

@@ -8,17 +8,14 @@ public import CFSG.LocalAnalysis.StandardType.GGRawAutRestTwE6
 public import CFSG.LocalAnalysis.StandardType.GGCoverRkTwE6Frame
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelClassify
 public import CFSG.RankThree.E6.LargePrimeStabilizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
-
-private theorem mulAut_conj_conj {G : Type*} [Group G] (φ : MulAut G) (v : G) :
-    φ * MulAut.conj v * φ⁻¹ = MulAut.conj (φ v) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 private theorem diag_eq_ad {R : Type} [Group R] (D : E6ThreeModel.FrameData R)
     (m : Multiplicative (Fin CFSG.Blueprint.Chevalley.Tag.E6.rank → ZMod 3)) :
@@ -47,14 +44,6 @@ private theorem relIndex_inf_eq_relIndex_sup {G : Type*} [Group G] [Finite G]
     · exact Subgroup.index_ne_zero_of_finite
     · exact Subgroup.index_ne_zero_of_finite
   exact Nat.mul_right_cancel (Nat.pos_of_ne_zero hne) key2
-
-private theorem card_mul_card_range_dvd_of_le_ker {G : Type*} [Group G] (N X : Subgroup G)
-    {α : Type*} (ρ : N →* Equiv.Perm α) (hXN : X ≤ N) (hX : X.subgroupOf N ≤ ρ.ker) :
-    Nat.card X * Nat.card ρ.range ∣ Nat.card N := by
-  have hdvd : Nat.card (X.subgroupOf N) ∣ Nat.card ρ.ker := Subgroup.card_dvd_of_le hX
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXN).toEquiv] at hdvd
-  rw [← Subgroup.card_ker_mul_card_range ρ]
-  exact mul_dvd_mul_right hdvd _
 
 theorem not_three_dvd_relIndex_automizer_twE6
     {K : Type} [Field K] [Finite K] (n : ℕ) (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -247,7 +236,7 @@ theorem not_three_dvd_relIndex_automizer_twE6
     exact (inv_mul_eq_one.mp h2).symm
   have hWcard : Nat.card (TableBExc.E6Three.adPerm .E6 3).range = 51840 := by
     rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hInj, Subgroup.card_top]
-    exact CFSG.RankThree.E6.card_weylGroup_E6
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   have hcount : Nat.card X * Nat.card ρ.range ∣ Nat.card Nbig :=
     card_mul_card_range_dvd_of_le_ker Nbig X ρ hXNbig hXker
   have hWrange_dvd : 51840 ∣ Nat.card ρ.range := by
@@ -316,7 +305,7 @@ theorem not_three_dvd_relIndex_automizer_twE6
     change x ∈ (MulAut.conj : R →* MulAut R).range at hx
     obtain ⟨r, rfl⟩ := hx
     change g * MulAut.conj r * g⁻¹ ∈ (MulAut.conj : R →* MulAut R).range
-    exact ⟨g r, (mulAut_conj_conj g r).symm⟩
+    exact ⟨g r, (Fischer.mul_conj_mul_inv g r).symm⟩
   have h2iso : (Inn ⊓ K).relIndex Inn = K.relIndex (Inn ⊔ K) := by
     rw [Subgroup.inf_relIndex_left]
     exact relIndex_inf_eq_relIndex_sup Inn K

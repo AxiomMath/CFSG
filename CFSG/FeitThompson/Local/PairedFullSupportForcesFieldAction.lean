@@ -14,6 +14,7 @@ import CFSG.FeitThompson.Local.FreePrimeActionCentralizerBound
 import CFSG.FeitThompson.Local.BlackburnCoprimeCentralProduct
 import CFSG.FeitThompson.Local.ControlledNormalElementaryPlane
 import CFSG.FeitThompson.OddOrder.PTypeClausesIndependentOfComplement
+import CFSG.Shared.FeitThompson.Statements.FittingOverlapKappaStatements
 
 namespace CFSG.FeitThompson
 
@@ -110,9 +111,6 @@ end Submodule
 section Ambient
 
 variable {G : Type u} [Group G]
-
-theorem hallCoreIn_eq_hallCoreOf (M : Subgroup G) :
-    CFSG.FeitThompson.hallCoreIn M = CFSG.FeitThompson.Prep05.hallCoreOf M := (rfl)
 
 variable [Finite G]
 
@@ -331,7 +329,7 @@ theorem natCard_W₁_ne_three_of_isPairedSupportingSetup
         Nat.factorization_mul Nat.card_pos.ne'
           (Nat.mul_ne_zero Nat.card_pos.ne' Nat.card_pos.ne'),
         Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne']
-      simp only [Finsupp.coe_add, Pi.add_apply]
+      simp only [FunLike.coe_add, Pi.add_apply]
       rw [Nat.factorization_eq_zero_of_not_dvd hrH, Nat.factorization_eq_zero_of_not_dvd hrW₁]
       simp
     have hR0S : R0 ≤ S := hR0U.trans hUS

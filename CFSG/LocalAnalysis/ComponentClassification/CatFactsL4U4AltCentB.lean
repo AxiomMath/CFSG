@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentA
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -76,7 +77,7 @@ theorem mem_pair_iff_of_comm {i j : Fin m} (hij : i ≠ j) {c : Perm (Fin m)}
     c a ∈ ({i, j} : Finset (Fin m)) ↔ a ∈ ({i, j} : Finset (Fin m)) := by
   have hc' : c * swap i j = swap i j * c := hc.symm
   have h1 := mem_support_iff_of_comm hc' a
-  rw [support_swap hij] at h1
+  rw [supportFinset_swap hij] at h1
   exact h1
 
 theorem card_dvd_of_quot {J : Subgroup G} {n : ℕ} (hn : 2 ≤ n)

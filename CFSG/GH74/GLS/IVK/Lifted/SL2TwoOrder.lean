@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem two_power_order_sl2_le (hodd : Odd (Nat.card F)) (c : SpecialLinearGroup
   have hfac : (Nat.card (SpecialLinearGroup (Fin 2) F)).factorization 2 =
       (Nat.card (PSL2 F)).factorization 2 + 1 := by
     rw [hcard, Nat.factorization_mul (by norm_num) hpsl0]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two]
+    simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two]
     ring
   set cb : PSL2 F := π c with hcb
   have h1 : orderOf cb ∣ 2 ^ k := hc ▸ orderOf_map_dvd π c
@@ -53,7 +54,7 @@ theorem two_power_order_sl2_le (hodd : Odd (Nat.card F)) (c : SpecialLinearGroup
       change π (c ^ orderOf cb) = 1
       rw [map_pow]
       exact pow_orderOf_eq_one cb
-    have hsq := sq_eq_one_of_mem_center_sl2 hmem
+    have hsq := center_mul_self hmem
     calc c ^ (2 * orderOf cb) = (c ^ orderOf cb) * (c ^ orderOf cb) := by rw [two_mul, pow_add]
       _ = 1 := hsq
   obtain ⟨i, hi, hti⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1

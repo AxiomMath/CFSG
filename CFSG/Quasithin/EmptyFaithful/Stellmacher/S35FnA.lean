@@ -81,9 +81,9 @@ theorem comm_swap (hS : Sit H M S) {m α' γ' : Geo H M} (hm : vtype m = true) (
     · exact h
   have hZε : Zv ε = conjSub w (Zv α') := by
     rw [← hgε, Zv_smul]
-  have hα5 : vtype α' = false := S35.Std.vtype_nbr_S3 hm hα
-  have hγ5 : vtype γ' = false := S35.Std.vtype_nbr_S3 hm hγ
-  have hε5 : vtype ε = false := S35.Std.vtype_nbr_S3 hm hε
+  have hα5 : vtype α' = false := Kleidman.F204.vtype_nbr_false hm hα
+  have hγ5 : vtype γ' = false := Kleidman.F204.vtype_nbr_false hm hγ
+  have hε5 : vtype ε = false := Kleidman.F204.vtype_nbr_false hm hε
   have hZα : Zv α' ≤ Zv m := S35.Std.Zv_le_Zv_of_nbr hS hα5 (S35.Std.mem_nbrs_symm.1 hα)
   have hZγ : Zv γ' ≤ Zv m := S35.Std.Zv_le_Zv_of_nbr hS hγ5 (S35.Std.mem_nbrs_symm.1 hγ)
   have hZε' : Zv ε ≤ Zv m := S35.Std.Zv_le_Zv_of_nbr hS hε5 (S35.Std.mem_nbrs_symm.1 hε)

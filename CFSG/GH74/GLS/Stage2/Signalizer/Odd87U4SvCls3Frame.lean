@@ -50,7 +50,7 @@ theorem u4_cls3_frame (h : UnitaryFieldData p f K) (hp : p ≠ 2) {A : GL (HypIn
       (A : Matrix (HypIndex 2 0) (HypIndex 2 0) K) *ᵥ (fun a => h.bar (w a)) = w := fun w hw => by
     have h1 := mem_conjFixed.mp hw
     simpa [conjOp_apply] using h1
-  have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => two_ne_zero_of_odd h hp (by
+  have h2k : (2 : h.fixedField) ≠ 0 := fun h0 => Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp (by
     rw [← map_ofNat h.fixedField.subtype 2, h0, map_zero])
   have : Invertible (2 : h.fixedField) := invertibleOfNonzero h2k
   obtain ⟨vb, hvb⟩ := LinearMap.BilinForm.exists_orthogonal_basis (B := B) ⟨fun x y => hBs.eq x y⟩

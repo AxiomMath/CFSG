@@ -20,6 +20,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporAut168
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416Pass
 public import Certificates.Certificate17632Base
 import CFSG.Assembly.OpenBridges
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,9 +73,9 @@ private theorem gkw_component_of_l33
       Subgroup.centralizer (Q : Set G)) :=
     M13Normal.isPGroup_of_card_lt hxZ hx (m := 48) (N := 936) (by norm_num) hle (by norm_num)
   have hpQ : 13 ∣ Nat.card ↥Q := by rw [hQcard]; norm_num
-  have hZ' : Subgroup.center ↥Q = ⊥ := M13Normal.center_eq_bot_of_simple_nonab hnab
+  have hZ' : Subgroup.center ↥Q = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hLq : CFSG.Open.IsQuasisimple ↥Q :=
-    ⟨M13Normal.commutator_eq_top_of_simple_nonab hnab,
+    ⟨commutator_eq_top_of_simple hnab,
       ((QuotientGroup.quotientMulEquivOfEq hZ').trans QuotientGroup.quotientBot).isSimpleGroup⟩
   exact ⟨Q, glaPComponent_of_normal_quasisimple hQC hconj hLq
     (glaPPrimeCore_eq_bot_of_normal_quasisimple hp.out hQC hconj hLq hpQ hcent)⟩
@@ -99,7 +102,7 @@ private theorem gkw_component_conj_xE
   have hs : (MulAut.conj m⁻¹) (gw thirteenX ^ k) = s := by
     rw [← h]
     simp [mul_assoc]
-  rw [map_centralizer_singleton, hs] at h2
+  rw [lmap_centralizer, hs] at h2
   exact ⟨_, h2⟩
 
 theorem ggSporK_bmPCentralF1F4_gmat_thirteen

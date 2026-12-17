@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJF4LeviFrame
 public import CFSG.LocalAnalysis.StandardType.GGTBJE8LeviSplitComp
 public import CFSG.LocalAnalysis.StandardType.GGTBTorF4
 import CFSG.LocalAnalysis.StandardType.GGF4NbrAutReflKGReduce
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -92,19 +93,6 @@ theorem ggF4_model
         ∀ b ∈ Bs, ∃ x ∈ X, ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹ :=
   ggF4_model' hRig (Or.inl hn) hΛ hinn hlab
 
-private theorem f4ls_two_le {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hpn : p ∣ 2 ^ n - 1) :
-    2 ≤ n := by
-  by_contra h
-  have hn1 : n = 1 := by omega
-  rw [hn1] at hpn
-  have h1 : p ∣ 1 := by simpa using hpn
-  exact hp.ne_one (Nat.dvd_one.mp h1)
-
-private theorem f4ls_torusPow_eq (K : Type) [Field K]
-    (p : ℕ) :
-    TableBF4.torusPow K p = TableBExc.torusPow .F4 K p :=
-  Subgroup.ext fun _ => Iff.rfl
-
 private theorem f4ls_exists_conj_torusPow_range
     {X : Type} [Group X] {Fq : Type} [Field Fq] [Finite Fq] [CharP Fq 2]
     {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hq : p ∣ Nat.card Fq - 1)
@@ -118,7 +106,7 @@ private theorem f4ls_exists_conj_torusPow_range
           (MulAut.conj : adjointGroup .F4 Fq →* MulAut (adjointGroup .F4 Fq)) := by
   have hp : p.Prime := Fact.out
   obtain ⟨g, hg⟩ := exists_conjugator_torusPow hp hp2 hq hEel hEcard
-  rw [f4ls_torusPow_eq] at hg
+  rw [LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.torusPow_F4_eq] at hg
   refine ⟨e.trans (MulAut.conj g), ?_⟩
   have hcomp : MulAut.congr (e.trans (MulAut.conj g)) =
       (MulAut.congr e).trans (MulAut.congr (MulAut.conj g)) := by
@@ -132,7 +120,7 @@ private theorem f4ls_exists_conj_torusPow_range
     MonoidHom.ext fun _ => rfl
   rw [hcomp, hhom, ← Subgroup.map_map, hA, Subgroup.map_map, ← hg, Subgroup.map_map]
   exact congrArg (fun h => E.map h)
-    (MonoidHom.ext fun x => congr_conj (MulAut.conj g) x)
+    (MonoidHom.ext fun x => congr_conj' (MulAut.conj g) x)
 
 private theorem largeEvenLabelAll_torusLift_f4Split
     {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpn : p ∣ 2 ^ n - 1) :
@@ -159,7 +147,7 @@ theorem ggF4Split_model_L
   classical
   have hp : p.Prime := Fact.out
   have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hΛ.1 hpn
-  have hn2 : 2 ≤ n := f4ls_two_le hp hΛ.1 hpn
+  have hn2 : 2 ≤ n := two_le_of_dvd_two_pow_sub_one hp hΛ.1 hpn
   have hml : LargeEvenMarking ↥L (fun _ _ _ I _ θ => Bs ≤ Subgroup.normalizer (L : Set G) ∧
       ∀ b ∈ Bs, ∃ φ ∈ I, LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) φ) :=
     hH.2.2.1.1
@@ -196,7 +184,7 @@ theorem ggF4Split_model_K
   classical
   have hp : p.Prime := Fact.out
   have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hΛ.1 hpn
-  have hn2 : 2 ≤ n := f4ls_two_le hp hΛ.1 hpn
+  have hn2 : 2 ≤ n := two_le_of_dvd_two_pow_sub_one hp hΛ.1 hpn
   have hnb : GGNbr p B x D J y K := hH.2.2.2.2.1
   have hmk : LargeEvenMarking ↥K (fun _ _ _ I _ θ => Bs ≤ Subgroup.normalizer (K : Set G) ∧
       ∀ b ∈ Bs, ∃ φ ∈ I, LargeEvenInduces θ (fun l l' => (l' : G) = b⁻¹ * l * b) φ) :=
@@ -287,7 +275,7 @@ theorem f4Split_frame
     rw [hw _ (ExcFrames.frameDiag_mem hfull ζ hζ s)]
     exact ExcFrames.canonicalRep_conj_frameDiag ζ hζ w s
   refine ⟨ζ, hζ, ι, n, hζo, hι, hrange, hιcoe, hsimple, ?_⟩
-  obtain ⟨l⟩ := F4SplitTorus.exists_unitValue_equiv (K := K)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := K)
   let φ : (Fin Tag.F4.rank → Kˣ) →* adjointGroup .F4 K := F4SplitTorus.coordHom
   let E := TableBExc.torusPow .F4 K p
   have hFormula : ∀ k (a : Fin Tag.F4.rank → Kˣ),
@@ -310,12 +298,12 @@ theorem f4Split_frame
     exact h
   have hEiff : ∀ g, g ∈ E ↔ g ^ p = 1 ∧ g ∈ φ.range := fun g => by
     change g ∈ TableBExc.torusPow .F4 K p ↔ _
-    rw [← f4ls_torusPow_eq]
+    rw [← LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.torusPow_F4_eq]
     exact (F4SplitTorus.mem_torusPow_iff g p).trans and_comm
   have hcent : Subgroup.centralizer (E : Set (adjointGroup .F4 K)) ≤ φ.range := by
     change Subgroup.centralizer
       ((TableBExc.torusPow .F4 K p : Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)) ≤ _
-    rw [← f4ls_torusPow_eq]
+    rw [← LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.torusPow_F4_eq]
     exact centralizer_torusPow_le_coordHom_range hp hp2 hq
   have hAB : Tag.F4.cartan * cartanInvF4 = 1 := cartan_mul_cartanInv_F4
   have hBA : cartanInvF4 * Tag.F4.cartan = 1 :=
@@ -343,7 +331,7 @@ theorem f4Split_frame
     fin_cases i <;> fin_cases j <;> rfl
   have hM : CFSG.LieType.RootSystem.coxeterMatrix
       (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-    FrameRoute.coxeterF4_eq.symm
+    pnx_hmat_F4.symm
   rw [hM, hC] at hwh
   exact hwh
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalBender
 public import CFSG.GH74.Bender
 public import CFSG.CGT.Timmesfeld75.BenderInputsBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,14 +22,14 @@ theorem invAutGen_of_statedPSU_two {S : Type} [Group S] {f : ℕ}
     ∀ φ : MulAut S, φ * φ = 1 → φ ≠ 1 → InvAutGen S φ := by
   intro φ hφ2 hφ1
   have hB : CFSG.BenderSuzuki.IsBenderGroup S :=
-    CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup
+    Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup
       (CFSG.QuasithinUnique.K1.fusionIsBenderGroup_of_stated_psu_three hf h)
   obtain ⟨n, i, e, hT⟩ := isBenderGroup_iff_exists_benderType.mp hB
   have : Finite S := CFSG.CGT.Timmesfeld75.finite_of_isBenderGroup hB
   by_cases hin : ∃ g : S, ∀ x : S, φ x = g * x * g⁻¹
   · obtain ⟨g, hg⟩ := hin
     have hφ : φ = MulAut.conj g := MulEquiv.ext hg
-    have hZ := center_eq_bot_of_isSimpleGroup (isSimpleGroup_of_isBenderGroup hB)
+    have hZ := sd_center_eq_bot_of_simple (isSimpleGroup_of_isBenderGroup hB)
       (exists_not_commute_of_isBenderGroup hB)
     have hg2 : g * g = 1 := by
       have hc : g * g ∈ Subgroup.center S := by

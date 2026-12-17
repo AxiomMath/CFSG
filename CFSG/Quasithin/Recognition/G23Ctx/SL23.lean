@@ -6,6 +6,9 @@ public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Data.ZMod.Basic
 public meta import Mathlib.Data.ZMod.Defs
 public meta import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -20,9 +23,6 @@ variable {X : Type*} [Group X]
 theorem sl_fin_unique_invol : ∀ A : SL(2, ZMod 3), A * A = 1 → A ≠ 1 → A = zS := by
   decide +kernel
 
-theorem sl_fin_pow4_mul : ∀ A B : SL(2, ZMod 3), A ^ 4 = 1 → B ^ 4 = 1 → (A * B) ^ 4 = 1 := by
-  decide +kernel
-
 theorem sl_fin_pow12 : ∀ A : SL(2, ZMod 3), (A ^ 3) ^ 4 = 1 := by
   decide +kernel
 
@@ -32,9 +32,6 @@ theorem sl_fin_centralizer :
 
 theorem sl_fin_exists_comm :
     ∃ S T : SL(2, ZMod 3), S ^ 4 = 1 ∧ T ^ 4 = 1 ∧ S * T * S⁻¹ * T⁻¹ = zS := by
-  decide +kernel
-
-theorem sl_fin_exists_order_three : ∃ A : SL(2, ZMod 3), A ^ 3 = 1 ∧ A ≠ 1 := by
   decide +kernel
 
 theorem sl_fin_order_three_fpf :
@@ -76,7 +73,7 @@ theorem sl23_pow4_mul (hX : Nonempty (X ≃* SL(2, ZMod 3))) :
   intro x y hx hy
   apply e.injective
   rw [map_pow, map_mul, map_one]
-  exact sl_fin_pow4_mul (e x) (e y) (by rw [← map_pow, hx, map_one])
+  exact kl_q8_mul (e x) (e y) (by rw [← map_pow, hx, map_one])
     (by rw [← map_pow, hy, map_one])
 
 theorem sl23_pow12 (hX : Nonempty (X ≃* SL(2, ZMod 3))) : ∀ x : X, (x ^ 3) ^ 4 = 1 := by
@@ -305,7 +302,7 @@ theorem sl23_aut_dichotomy (hX : Nonempty (X ≃* SL(2, ZMod 3))) (φ : X ≃* X
     have h := congrArg Matrix.det hgg'
     rw [Matrix.det_mul, Matrix.det_one, h0, zero_mul] at h
     exact zero_ne_one h
-  rcases gap2_det_pm _ hdg with h1 | h1
+  rcases omm_sign_eq _ hdg with h1 | h1
   ·
     left
     obtain ⟨S, hS⟩ : ∃ S : SL(2, ZMod 3), S.1 = g := ⟨⟨g, h1⟩, rfl⟩

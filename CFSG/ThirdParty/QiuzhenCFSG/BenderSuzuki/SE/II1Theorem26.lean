@@ -11,6 +11,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.theorem_7_15
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_6_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Suzuki.VI.proposition_2_9
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.BrauerPermutation
+import CFSG.Mathlib.Algebra.Module.Submodule.LinearMap
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Mathlib.RingTheory.Complex
 
 namespace CFSG
 end CFSG
@@ -100,40 +104,6 @@ private theorem ii1Theorem26_regular_commutative
     exact b.property
   exact (Subgroup.mem_centralizer_singleton_iff.mp hbcent).symm
 
-private theorem ii1Theorem26_card_conjBy
-    {X : Type u} [Group X] [Finite X]
-    (K : Subgroup X) (g : X) :
-    Nat.card (K.conjBy g) = Nat.card K := by
-  simpa [Subgroup.conjBy] using
-    (Subgroup.card_map_of_injective
-      (K := K) (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective)
-
-private theorem ii1Theorem26_mem_normalizer_of_conjBy_eq
-    {X : Type u} [Group X]
-    {K : Subgroup X} {g : X} (hg : K.conjBy g = K) :
-    g ∈ Subgroup.normalizer (K : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ K.conjBy g := by
-      rw [Subgroup.conjBy, Subgroup.mem_map]
-      exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ K.conjBy g := by
-      simpa [hg] using hx
-    rw [Subgroup.conjBy, Subgroup.mem_map] at hx'
-    rcases hx' with ⟨y, hy, hyx⟩
-    have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := by
-      simpa [MulAut.conj_apply] using hyx
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by simp [mul_assoc]
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by rw [← hyx']
-        _ = y := by simp [mul_assoc]
-    simpa [hxy] using hy
-
 private theorem ii1Theorem26_isTI_normalizer
     {X : Type u} [Group X] [Finite X]
     (K : Subgroup X)
@@ -180,9 +150,9 @@ private theorem ii1Theorem26_isTI_normalizer
       exact hy'
     have hEq : K.conjBy g = K :=
       Subgroup.eq_of_le_of_card_ge hconj_le_K
-        (le_of_eq (ii1Theorem26_card_conjBy K g).symm)
+        (le_of_eq (External.natCard_conjBy_eq K g).symm)
     exfalso
-    exact hg (ii1Theorem26_mem_normalizer_of_conjBy_eq hEq)
+    exact hg (mem_normalizer_of_conjBy_eq_local hEq)
 
 private theorem ii1Theorem26_isTI_self_normalizing
     {X : Type u} [Group X] [Finite X]
@@ -260,7 +230,7 @@ private theorem ii1Theorem26_normalizer_frobenius
   have hDne : D ≠ ⊥ := by
     intro hDbot
     have hFcard : Nat.card F = Nat.card K :=
-      natCard_subgroupOf_eq K N hKleN
+      rankThree_card_subgroupOf_eq K N hKleN
     have hDcard : Nat.card D = 1 := by simp [hDbot]
     have hcard : Nat.card N = Nat.card K := by
       calc
@@ -440,69 +410,6 @@ private theorem ii1Theorem26_two_pretransitive_of_core_quotient
     (pointStabilizerCoreQuotientAction_mk_smul g a).symm.trans hgac',
     (pointStabilizerCoreQuotientAction_mk_smul g b).symm.trans hgbd'⟩
 
-private theorem ii1Theorem26_fixedPointSubgroup_bot_of_regular_prime
-    {H R : Type*} [Group H] [Finite H] [Group R] [Finite R]
-    [MulDistribMulAction R H] (hregular : ActsRegularly R H)
-    {P : Subgroup R} (hPprime : Nat.Prime (Nat.card P)) :
-    letI : MulDistribMulAction P H :=
-      MulDistribMulAction.compHom H P.subtype
-    fixedPointSubgroup (↥P) H = ⊥ := by
-  classical
-  let : MulDistribMulAction P H :=
-    MulDistribMulAction.compHom H P.subtype
-  have hP_ne_bot : P ≠ ⊥ := by
-    intro hPbot
-    exact hPprime.ne_one (by simp [hPbot])
-  let : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).2 hP_ne_bot
-  obtain ⟨x, hx_ne⟩ := exists_ne (1 : P)
-  apply le_antisymm
-  · intro y hy
-    have hxR_ne : (x : R) ≠ 1 := by
-      intro hxR
-      exact hx_ne (Subtype.ext hxR)
-    have hy_z :
-        y ∈ fixedPointSubgroup (↥(Subgroup.zpowers (x : R))) H := by
-      rw [fixedPointSubgroup, FixedPoints.mem_subgroup] at hy ⊢
-      intro z
-      have hzP : (z : R) ∈ P :=
-        (Subgroup.zpowers_le).2 x.2 z.2
-      have hyP := hy ⟨(z : R), hzP⟩
-      change (z : R) • y = y at hyP
-      exact hyP
-    simpa [hregular (x : R) hxR_ne] using hy_z
-  · exact bot_le
-
-private theorem ii1Theorem26_coprime_card_of_regular_action
-    {H R : Type*} [Group H] [Finite H] [Group R] [Finite R]
-    [MulDistribMulAction R H] (hregular : ActsRegularly R H) :
-    Nat.Coprime (Nat.card H) (Nat.card R) := by
-  classical
-  refine Nat.coprime_of_dvd ?_
-  intro r hr_prime hr_dvd_H hr_dvd_R
-  let : Fact r.Prime := ⟨hr_prime⟩
-  obtain ⟨P, hPcard_pow⟩ :=
-    Sylow.exists_subgroup_card_pow_prime (G := R) r (n := 1) (by
-      simpa using hr_dvd_R)
-  have hPcard : Nat.card P = r := by simpa using hPcard_pow
-  have hPprime : Nat.Prime (Nat.card P) := by simpa [hPcard] using hr_prime
-  let : MulDistribMulAction P H :=
-    MulDistribMulAction.compHom H P.subtype
-  have hfix : fixedPointSubgroup (↥P) H = ⊥ :=
-    ii1Theorem26_fixedPointSubgroup_bot_of_regular_prime hregular hPprime
-  have hPp : IsPGroup r P :=
-    IsPGroup.of_card (G := P) (p := r) (n := 1) (by simp [hPcard])
-  have hone_fix : (1 : H) ∈ MulAction.fixedPoints (↥P) H := by
-    simp [MulAction.mem_fixedPoints]
-  obtain ⟨x, hx_fix, hx_ne_one⟩ :=
-    hPp.exists_fixed_point_of_prime_dvd_card_of_fixed_point
-      (α := H) hr_dvd_H hone_fix
-  have hx_mem : x ∈ fixedPointSubgroup (↥P) H := by
-    rw [FixedPoints.mem_subgroup]
-    exact MulAction.mem_fixedPoints.mp hx_fix
-  have hx_bot : x ∈ (⊥ : Subgroup H) := by
-    simpa [hfix] using hx_mem
-  exact hx_ne_one (Subgroup.mem_bot.mp hx_bot).symm
-
 private theorem ii1Theorem26_normalizer_factor_of_quotient_normal
     {X : Type u} [Group X] [Finite X]
     (W K : Subgroup X) [W.Normal]
@@ -580,7 +487,7 @@ private theorem ii1Theorem26_normalizer_factor_of_quotient_normal
     exact Subtype.ext hwone
   have hregularConj : ActsRegularly Ksub Wsub := hFrob.regular_conj_action
   have hcoprimeWK : Nat.Coprime (Nat.card Wsub) (Nat.card Ksub) :=
-    ii1Theorem26_coprime_card_of_regular_action hregularConj
+    coprime_card_of_regular_action hregularConj
   have hquotCard : Nat.card (S ⧸ Wsub) = Nat.card Ksub := by
     calc
       Nat.card (S ⧸ Wsub) = Wsub.index :=
@@ -618,9 +525,9 @@ private theorem ii1Theorem26_normalizer_factor_of_quotient_normal
   have hcardKxsub : Nat.card Kxsub = Nat.card Ksub := by
     calc
       Nat.card Kxsub = Nat.card Kx :=
-        natCard_subgroupOf_eq Kx S hKxleS
+        rankThree_card_subgroupOf_eq Kx S hKxleS
       _ = Nat.card K := hcardKx
-      _ = Nat.card Ksub := (natCard_subgroupOf_eq K S hKleS).symm
+      _ = Nat.card Ksub := (rankThree_card_subgroupOf_eq K S hKleS).symm
   have hcompX : Wsub.IsComplement' Kxsub := by
     apply Subgroup.isComplement'_of_card_mul_and_disjoint
     · rw [hcardKxsub]
@@ -652,76 +559,9 @@ private theorem ii1Theorem26_normalizer_factor_of_quotient_normal
       _ = (K.conjBy k).conjBy w := Subgroup.conjBy_mul K w k
       _ = K.conjBy w := by rw [hKk]
   have hnormalizes : w⁻¹ * x ∈ Subgroup.normalizer (K : Set X) := by
-    apply ii1Theorem26_mem_normalizer_of_conjBy_eq
+    apply mem_normalizer_of_conjBy_eq_local
     exact Subgroup.conjBy_inv_mul_cancel K (hsAmbient.trans hsConjW).symm
   exact ⟨w, hwW, w⁻¹ * x, hnormalizes, by group⟩
-
-private theorem ii1Theorem26_frobenius_not_mem_kernel_conjugate_mem_complement
-    {H : Type*} [Group H] [Finite H]
-    (F D : Subgroup H)
-    (hFrob : IsFrobeniusGroupWithKernelComplement F D)
-    {x : H} (hxnotF : x ∉ F) :
-    ∃ a : F, ∃ r : D,
-      (a : H)⁻¹ * x * (a : H) = (r : H) := by
-  classical
-  let : F.Normal := hFrob.normal
-  have hxSup : x ∈ F ⊔ D := by
-    simp [hFrob.isComplement'.sup_eq_top]
-  rcases (Subgroup.mem_sup_of_normal_left (s := F) (t := D) (x := x)).1 hxSup with
-    ⟨k, hkF, r, hrD, hkr⟩
-  let rD : D := ⟨r, hrD⟩
-  have hrne : rD ≠ 1 := by
-    intro hr1
-    apply hxnotF
-    rw [← hkr]
-    have hr_eq : r = 1 := by
-      simpa [rD] using congrArg Subtype.val hr1
-    simp [hr_eq, hkF]
-  have hcent : elementCentralizerIn F (rD : H) = ⊥ :=
-    (lemma_3_1 F D hFrob.kernel_ne_bot hFrob.complement_ne_bot
-      hFrob.normal hFrob.isComplement').mp hFrob rD hrne
-  let delta : F → F := fun a =>
-    ⟨(a : H) * r * (a : H)⁻¹ * r⁻¹, by
-      have hconjF : r * (a : H)⁻¹ * r⁻¹ ∈ F :=
-        hFrob.normal.conj_mem ((a : H)⁻¹) (F.inv_mem a.2) r
-      simpa [mul_assoc] using F.mul_mem a.2 hconjF⟩
-  have hdelta_inj : Function.Injective delta := by
-    intro a b hab
-    have habH :
-        (a : H) * r * (a : H)⁻¹ * r⁻¹ =
-          (b : H) * r * (b : H)⁻¹ * r⁻¹ := congrArg Subtype.val hab
-    have hcomm :
-        (b : H)⁻¹ * (a : H) * r = r * ((b : H)⁻¹ * (a : H)) := by
-      have hab1 :
-          (a : H) * r * (a : H)⁻¹ =
-            (b : H) * r * (b : H)⁻¹ := by
-        simpa [mul_assoc] using congrArg (fun t : H => t * r) habH
-      have hab2 := congrArg (fun t : H => (b : H)⁻¹ * t * (a : H)) hab1
-      simpa [mul_assoc] using hab2
-    let c : F :=
-      ⟨(b : H)⁻¹ * (a : H), F.mul_mem (F.inv_mem b.2) a.2⟩
-    have hcCent : (c : H) ∈ elementCentralizerIn F (rD : H) := by
-      refine ⟨c.2, ?_⟩
-      refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-      change (c : H) * (rD : H) = (rD : H) * (c : H)
-      simpa [c, rD] using hcomm
-    have hcBot : (c : H) ∈ (⊥ : Subgroup H) := by
-      simpa [hcent] using hcCent
-    have hc_eq : (c : H) = 1 := by simpa using hcBot
-    apply Subtype.ext
-    have h := congrArg (fun t : H => (b : H) * t) hc_eq
-    simpa [c, mul_assoc] using h
-  have hdelta_surj : Function.Surjective delta :=
-    Finite.surjective_of_injective hdelta_inj
-  rcases hdelta_surj ⟨k, hkF⟩ with ⟨a, ha⟩
-  have haH : (a : H) * r * (a : H)⁻¹ * r⁻¹ = k :=
-    congrArg Subtype.val ha
-  have hconj_x : (a : H)⁻¹ * x * (a : H) = r := by
-    rw [← hkr]
-    have hk_eq : k = (a : H) * r * (a : H)⁻¹ * r⁻¹ := haH.symm
-    rw [hk_eq]
-    group
-  exact ⟨a, rD, by simpa [rD] using hconj_x⟩
 
 private theorem ii1Theorem26_self_normalizing_false
     {X : Type u} {Omega : Type v}
@@ -742,7 +582,7 @@ private theorem ii1Theorem26_self_normalizing_false
     intro x hxH
     by_contra hxY
     obtain ⟨a, r, hconj⟩ :=
-      ii1Theorem26_frobenius_not_mem_kernel_conjugate_mem_complement
+      External.xi1115_frobenius_not_mem_kernel_conjugate_mem_complement
         Y K hFrob hxY
     have hrfix : (r : X) • ((a : X)⁻¹ • alpha) =
         (a : X)⁻¹ • alpha := by
@@ -829,7 +669,7 @@ private theorem ii1Theorem26_permutationCharacter_apply
   change LinearMap.trace ℂ (MonoidAlgebra ℂ Q)
       (Representation.ofMulAction ℂ X Q g) = _
   rw [hmap]
-  rw [Theory.Character.trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
+  rw [trace_linearEquiv_eq_ncard_fixedPoints_of_permutes_basis
     (MonoidAlgebra.basis Q ℂ) sigma T hT]
   congr 1
 
@@ -1241,7 +1081,7 @@ private theorem ii1Theorem26_two_pretransitive_of_frobenius_complement_card
   let : Fintype F := Fintype.ofFinite F
   have hKleN : K ≤ N := Subgroup.le_normalizer
   have hFcard : Nat.card F = Nat.card K :=
-    natCard_subgroupOf_eq K N hKleN
+    rankThree_card_subgroupOf_eq K N hKleN
   have hOmega0card : Fintype.card Omega0 = Fintype.card D := by
     have hKOmega : Fintype.card K = Fintype.card Omega := by
       simpa [Nat.card_eq_fintype_card] using hOmegaCard
@@ -1373,65 +1213,6 @@ private theorem ii1Theorem26_two_pretransitive_of_frobenius_complement_card
       _ = y⁻¹ • (y • e) := by rw [hd]
       _ = e := inv_smul_smul _ _
 
-private theorem ii1Theorem26_irreducible_hasPositiveDegree
-    {G : Type*} [Group G] [Finite G]
-    {phi : ClassFunction G}
-    (hirr : IsIrreducibleCharacterOnGroup phi) :
-    ∃ n : ℕ, 0 < n ∧ degree phi = (n : ℂ) := by
-  rcases hirr with ⟨n, rho, hrho, hphi⟩
-  have hdeg : degree phi = (n : ℂ) := by
-    rw [hphi]
-    simp [degree, Representation.character]
-  have hnne : n ≠ 0 := by
-    intro hn
-    apply Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup phi
-      ⟨n, rho, hrho, hphi⟩
-    rw [hdeg, hn]
-    norm_num
-  exact ⟨n, Nat.pos_of_ne_zero hnne, hdeg⟩
-
-private theorem ii1Theorem26_coherentExtension_signed_irreducible_family
-    {L G : Type u} [Group L] [Finite L] [Group G] [Finite G]
-    {Y : Finset (Section1.ClassFunction L)}
-    {T tau : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-    (htau : Section6.coherentExtension Y T tau)
-    (hYirr : ∀ eta : Y,
-      Section1.IsIrreducibleCharacterOnGroup (eta : Section1.ClassFunction L)) :
-    ∃ epsilon : Y → ℂ, ∃ mu : Y → Section1.ClassFunction G,
-      (∀ eta, Section1.IsSign (epsilon eta)) ∧
-        (∀ eta, Section1.IsIrreducibleCharacterOnGroup (mu eta)) ∧
-          (∀ eta : Y, tau (eta : Section1.ClassFunction L) =
-            epsilon eta • mu eta) ∧ Function.Injective mu := by
-  classical
-  have hsigned : ∀ eta : Y,
-      Section3.IsSignedIrreducibleCharacter
-        (tau (eta : Section1.ClassFunction L)) := by
-    intro eta
-    exact Section6.theorem_6_8_coherentExtension_mem_signedIrreducible
-      htau eta.2 (hYirr eta)
-  choose epsilon hepsilon mu hmu htau_mu using hsigned
-  refine ⟨epsilon, mu, hepsilon, hmu, htau_mu, ?_⟩
-  intro eta xi hmu_eq
-  apply Subtype.ext
-  by_contra heta_xi
-  have hsource_zero :
-      Section1.scalarProduct L (eta : Section1.ClassFunction L)
-        (xi : Section1.ClassFunction L) = 0 :=
-    Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
-      (hYirr eta) (hYirr xi) heta_xi
-  have himage_zero :
-      Section1.scalarProduct G
-        (tau (eta : Section1.ClassFunction L))
-        (tau (xi : Section1.ClassFunction L)) = 0 := by
-    rw [Section5.isCFLinearIsometryOnSpan_apply_of_mem
-      htau.1 eta.2 xi.2, hsource_zero]
-  rw [htau_mu eta, htau_mu xi, hmu_eq,
-    Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right,
-    Section1.scalarProduct_irreducibleCharacter_self (hmu xi)] at himage_zero
-  rcases hepsilon eta with hepsilon_eta | hepsilon_eta <;>
-    rcases hepsilon xi with hepsilon_xi | hepsilon_xi <;>
-      simp [hepsilon_eta, hepsilon_xi] at himage_zero
-
 private theorem ii1Theorem26_coherent_signed_family_common
     {G : Type u} [Group G] [Finite G]
     (N : Subgroup G) (F : Subgroup N) [F.Normal]
@@ -1468,7 +1249,7 @@ private theorem ii1Theorem26_coherent_signed_family_common
       Section6.coherentExtension Y (Section1.inducedCFLinear N) tau :=
     ⟨htauIso, htauVirtual, htauAgree⟩
   obtain ⟨epsilon, mu, hepsilon, hmuIrr, htauMu, hmuInj⟩ :=
-    ii1Theorem26_coherentExtension_signed_irreducible_family
+    External.huppert_XI_6_coherentExtension_signed_irreducible_family
       htau hYirr
   have hspan : ∀ eta xi : Y,
       Section5.integerSpanOn Y Section5.puncturedSet
@@ -1490,9 +1271,9 @@ private theorem ii1Theorem26_coherent_signed_family_common
   have hepsilonEq : ∀ eta xi : Y, epsilon eta = epsilon xi := by
     intro eta xi
     obtain ⟨nη, hnη, hdegη⟩ :=
-      ii1Theorem26_irreducible_hasPositiveDegree (G := G) (hmuIrr eta)
+      Section4.positiveNatDegree_of_irreducible_pf43 (G := G) (hmuIrr eta)
     obtain ⟨nξ, hnξ, hdegξ⟩ :=
-      ii1Theorem26_irreducible_hasPositiveDegree (G := G) (hmuIrr xi)
+      Section4.positiveNatDegree_of_irreducible_pf43 (G := G) (hmuIrr xi)
     have hzero :
         degree (epsilon eta • mu eta - epsilon xi • mu xi) = 0 := by
       simpa [map_sub, htauMu] using hdegreeTau eta xi
@@ -1583,65 +1364,6 @@ private theorem ii1Theorem26_scalarProduct_subgroupOf_transport
     _ = scalarProduct K theta (subgroupRestriction K phi) := by
       rw [htheta, hphi]
 
-private theorem ii1Theorem26_exists_irreducible_constituent_of_subgroupRestriction
-    {L : Type u} [Group L] [Finite L]
-    (K : Subgroup L)
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ θ : Section1.ClassFunction K,
-      Section1.IsIrreducibleCharacterOnGroup θ ∧
-        Section1.scalarProduct K θ (Section1.subgroupRestriction K χ) ≠ 0 := by
-  rcases hχ with ⟨n, ρ, hρirr, hρchar⟩
-  let ρK : Representation ℂ K (Fin n → ℂ) := ρ.comp K.subtype
-  let : Nontrivial (Fin n → ℂ) :=
-    Subrepresentation.irreducible_module_nontrivial ρ
-  obtain ⟨φ, hφirr⟩ :=
-    Subrepresentation.irreducible_subrepresentation_of_finite_dimensional ρK
-  let : Nontrivial φ.toSubmodule :=
-    Subrepresentation.irreducible_module_nontrivial φ.toRepresentation
-  let incl : Theory.Representation.RepMap φ.toRepresentation ρK := by
-    refine Theory.Representation.RepMap.mk φ.toSubmodule.subtype ?_
-    intro k
-    ext v
-    rfl
-  have hincl_ne : incl ≠ 0 := by
-    intro hzero
-    obtain ⟨v, hv⟩ := exists_ne (0 : φ.toSubmodule)
-    have hval : incl v = 0 := by
-      simpa using
-        congrArg (fun f : Theory.Representation.RepMap φ.toRepresentation ρK => f v) hzero
-    have hsub : v = 0 := by
-      apply Subtype.ext
-      simpa [incl] using hval
-    exact hv hsub
-  have hinner_res :
-      Section1.scalarProduct K ρK.character φ.toRepresentation.character ≠ 0 := by
-    have hfinpos :
-        0 < Module.finrank ℂ
-          (Representation.IntertwiningMap φ.toRepresentation ρK) := by
-      rw [Module.finrank_pos_iff_exists_ne_zero]
-      exact ⟨incl, hincl_ne⟩
-    rw [Section1.scalarProduct_representation_char_eq_finrank]
-    exact_mod_cast (Nat.ne_of_gt hfinpos)
-  have hresChar :
-      Section1.subgroupRestriction K χ = ρK.character := by
-    ext k
-    simp [ρK, Section1.subgroupRestriction, hρchar, Representation.character]
-  refine ⟨φ.toRepresentation.character, ?_, ?_⟩
-  · refine ⟨Module.finrank ℂ φ.toSubmodule,
-      Section1.standardizeRepresentation φ.toRepresentation, ?_, ?_⟩
-    · exact Section1.standardizeRepresentation_irreducible φ.toRepresentation hφirr
-    · ext k
-      symm
-      exact Section1.standardizeRepresentation_character φ.toRepresentation k
-  · have hinner_res' :
-        Section1.scalarProduct K (Section1.subgroupRestriction K χ)
-          φ.toRepresentation.character ≠ 0 := by
-      simpa [hresChar] using hinner_res
-    exact
-      (Section1.scalarProduct_ne_zero_swap
-        φ.toRepresentation.character (Section1.subgroupRestriction K χ)).2 hinner_res'
-
 private theorem ii1Theorem26_nonprincipal_constituent_mem_exceptional
     {G : Type u} {I : Type w}
     [Group G] [Finite G] [Fintype I] [DecidableEq I]
@@ -1675,7 +1397,7 @@ private theorem ii1Theorem26_nonprincipal_constituent_mem_exceptional
     rw [hchar]
     exact isIrreducibleCharacterOnGroup_of_representation
       (Representation.trivial ℂ K ℂ)
-      Theory.Character.trivial_complex_irreducible
+      trivial_complex_irreducible
   have hprincipalZero : ∀ i, i ≠ i0 →
       scalarProduct K (principalCharacter K)
         (subgroupRestriction K (psi i)) = 0 := by
@@ -1702,7 +1424,7 @@ private theorem ii1Theorem26_nonprincipal_constituent_mem_exceptional
   by_contra hnot
   push Not at hnot
   obtain ⟨thetaIn, hthetaInIrr, hthetaInNeZero⟩ :=
-    ii1Theorem26_exists_irreducible_constituent_of_subgroupRestriction
+    Section4Scratch.exists_irreducible_constituent_of_subgroupRestriction_pf45
       K (hpsiIrr i)
   have hthetaInNePrincipal : thetaIn ≠ principalCharacter K := by
     intro htheta
@@ -1730,7 +1452,7 @@ private theorem ii1Theorem26_nonprincipal_constituent_mem_exceptional
     apply hki0
     simpa [j] using congrArg equivI h
   obtain ⟨thetaOut, hthetaOutIrr, hthetaOutNeZero⟩ :=
-    ii1Theorem26_exists_irreducible_constituent_of_subgroupRestriction
+    Section4Scratch.exists_irreducible_constituent_of_subgroupRestriction_pf45
       K (hpsiIrr j)
   have hthetaOutNePrincipal : thetaOut ≠ principalCharacter K := by
     intro htheta
@@ -1858,14 +1580,14 @@ private theorem ii1Theorem26_nonprincipal_constituent_mem_exceptional
       exact scalarProduct_irreducibleCharacter_eq_zero_of_ne
         (hmuIrr eta) (hpsiIrr i) (Ne.symm (hnot eta))
     rw [map_sub, htauMu etaIn, htauMu etaOut,
-      Section5.scalarProduct_sub_left, scalarProduct_smul_left,
+      Section5.scalarProduct_sub_left_pf53, scalarProduct_smul_left,
       scalarProduct_smul_left, hmuZero etaIn, hmuZero etaOut]
     simp
   have hright : scalarProduct G
       (tau ((etaIn : ClassFunction N) - (etaOut : ClassFunction N)))
       (psi i) = 1 := by
     rw [htau.2.2 _ hspan]
-    rw [map_sub, Section5.scalarProduct_sub_left]
+    rw [map_sub, Section5.scalarProduct_sub_left_pf53]
     change scalarProduct G (inducedCF N (etaIn : ClassFunction N)) (psi i) -
       scalarProduct G (inducedCF N (etaOut : ClassFunction N)) (psi i) = 1
     rw [scalarProduct_inducedCF_left N _ _ hpsiClass,
@@ -1880,95 +1602,6 @@ private noncomputable def ii1Theorem26OutsideSum
   classical
   letI : Fintype X := Fintype.ofFinite X
   exact ∑ x : X, if x ∈ S then 0 else f x
-
-private lemma ii1Theorem26_sum_eq_sum_subgroup_of_supported
-    {G M : Type*} [Group G] [Fintype G] [AddCommMonoid M]
-    (H : Subgroup G) [Fintype H] (f : G → M)
-    (hzero : ∀ g : G, g ∉ H → f g = 0) :
-    (∑ g : G, f g) = ∑ h : H, f h := by
-  classical
-  let s : Finset G := Finset.univ.filter fun g : G => g ∈ H
-  have hs : ∀ g : G, g ∈ s ↔ g ∈ H := by
-    intro g
-    simp [s]
-  have hsub : ∑ g ∈ s, f g = ∑ h : H, f h :=
-    Finset.sum_subtype (s := s) (p := fun g : G => g ∈ H) hs f
-  calc
-    (∑ g : G, f g) = ∑ g : G, if g ∈ H then f g else 0 := by
-      refine Finset.sum_congr rfl ?_
-      intro g _hg
-      by_cases hgH : g ∈ H
-      · simp [hgH]
-      · simp [hgH, hzero g hgH]
-    _ = ∑ g ∈ s, f g := by
-      simpa [s] using
-        (Finset.sum_filter (s := (Finset.univ : Finset G))
-          (p := fun g : G => g ∈ H) f).symm
-    _ = ∑ h : H, f h := hsub
-
-private lemma ii1Theorem26_inducedCF_apply_of_suzuki_ti_ne_one
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] (K : Set G)
-    (hTI : External.Suzuki.VI.IsTISubsetRelative H K)
-    {theta : Section1.ClassFunction H}
-    (hthetaClass : Section1.IsClassFunction theta)
-    (hthetaSupport : ∀ h : H, (h : G) ∉ K → theta h = 0)
-    {x : G} (hx : x ∈ K) (hxne : x ≠ 1) :
-    Section1.inducedCF H theta x = theta ⟨x, hTI.1 hx⟩ := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let : Fintype H := Fintype.ofFinite H
-  let xH : H := ⟨x, hTI.1 hx⟩
-  let f : G → ℂ := fun y =>
-    if hy : y * x * y⁻¹ ∈ H then theta ⟨y * x * y⁻¹, hy⟩ else 0
-  have hzero : ∀ y : G, y ∉ H → f y = 0 := by
-    intro y hyH
-    by_cases hyconjH : y * x * y⁻¹ ∈ H
-    · by_cases hyconjK : y * x * y⁻¹ ∈ K
-      · obtain ⟨h, hh⟩ := hTI.2.2.1 hx hyconjK ⟨y, rfl⟩
-        have hc : (h : G)⁻¹ * y ∈ Subgroup.centralizer ({x} : Set G) := by
-          rw [Subgroup.mem_centralizer_iff]
-          intro a ha
-          have ha_eq : a = x := by simpa using ha
-          subst a
-          calc
-            x * ((h : G)⁻¹ * y) =
-                (h : G)⁻¹ * ((h : G) * x * (h : G)⁻¹) * y := by group
-            _ = (h : G)⁻¹ * (y * x * y⁻¹) * y := by rw [hh]
-            _ = ((h : G)⁻¹ * y) * x := by group
-        have hcH : (h : G)⁻¹ * y ∈ H :=
-          hTI.2.2.2 x hx hxne hc
-        have hyH' : y ∈ H := by
-          have := H.mul_mem h.property hcH
-          simpa using this
-        exact False.elim (hyH hyH')
-      · have hvanish :
-            theta ⟨y * x * y⁻¹, hyconjH⟩ = 0 :=
-          hthetaSupport ⟨y * x * y⁻¹, hyconjH⟩ hyconjK
-        simp [f, hyconjH, hvanish]
-    · simp [f, hyconjH]
-  have hconst : ∀ y : H, f y = theta xH := by
-    intro y
-    have hyconjH : (y : G) * x * (y : G)⁻¹ ∈ H :=
-      H.mul_mem (H.mul_mem y.property xH.property) (H.inv_mem y.property)
-    have hsub :
-        (⟨(y : G) * x * (y : G)⁻¹, hyconjH⟩ : H) = y * xH * y⁻¹ := by
-      ext
-      rfl
-    have hclass :
-        theta ⟨(y : G) * x * (y : G)⁻¹, hyconjH⟩ = theta xH := by
-      simpa [hsub] using hthetaClass y xH
-    simp [f, hyconjH, hclass]
-  have hsum : (∑ y : G, f y) = ∑ y : H, f y := by
-    exact ii1Theorem26_sum_eq_sum_subgroup_of_supported H f hzero
-  have hsumConst : (∑ y : H, f y) = (Nat.card H : ℂ) * theta xH := by
-    simp [hconst, Finset.card_univ]
-  have hcardH : (Nat.card H : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := H)).ne'
-  unfold Section1.inducedCF Section1.inducedClassFunction
-  change (Nat.card H : ℂ)⁻¹ * (∑ y : G, f y) = theta xH
-  rw [hsum, hsumConst]
-  field_simp [hcardH]
 
 private theorem ii1Theorem26_ti_outside_sum
     {X : Type*} [Group X] [Finite X]
@@ -2044,7 +1677,7 @@ private theorem ii1Theorem26_ti_outside_sum
       have haK : a ∈ (K : Set X) := haA.1
       have hane : a ≠ 1 := by simpa using haA.2
       have hval :=
-        ii1Theorem26_inducedCF_apply_of_suzuki_ti_ne_one
+        External.Suzuki.VI.inducedCF_apply_of_suzuki_ti_ne_one
           N (K : Set X) hTI hthetaClass hthetaSupport haK hane
       have hthetaA : theta ⟨a, hTI.1 haK⟩ = f a := by
         dsimp [theta]
@@ -2069,7 +1702,7 @@ private theorem ii1Theorem26_ti_outside_sum
     exact (mul_eq_zero.mp hlocal).resolve_left
       (inv_ne_zero (by exact_mod_cast (Nat.card_pos (α := K)).ne'))
   have hsumThetaSub : (∑ n : N, theta n) = ∑ z : F, theta z := by
-    apply ii1Theorem26_sum_eq_sum_subgroup_of_supported F theta
+    apply sum_eq_sum_subgroup_of_supported F theta
     intro n hnF
     have hnK : (n : X) ∉ K := by
       intro hnK
@@ -2172,15 +1805,6 @@ private theorem ii1Theorem26_ti_outside_sum
 
 
 
-private theorem ii1Theorem26_irreducible_value_isIntegral
-    {G : Type*} [Group G] [Finite G]
-    {phi : ClassFunction G}
-    (hirr : IsIrreducibleCharacterOnGroup phi) (x : G) :
-    IsIntegral ℤ (phi x) := by
-  rcases hirr with ⟨n, rho, _hrho, hphi⟩
-  rw [hphi]
-  exact Theory.Character.representation_character_isIntegral rho x
-
 
 private theorem ii1Theorem26_burnside_normalizer_eq_top
     {G : Type u} {Q : Type v} {I : Type w}
@@ -2223,7 +1847,7 @@ private theorem ii1Theorem26_burnside_normalizer_eq_top
     apply hki0
     simpa [i2] using congrArg equivI h
   obtain ⟨s, hspos, hsdeg⟩ :=
-    ii1Theorem26_irreducible_hasPositiveDegree (G := G) (hpsiIrr i1)
+    Section4.positiveNatDegree_of_irreducible_pf43 (G := G) (hpsiIrr i1)
   let A : Set G := (K : Set G) \ ({1} : Set G)
   have hOneOutside : (1 : G) ∉ Section2.conjugateSet A := by
     rintro ⟨a, ha, g, hga⟩
@@ -2260,7 +1884,7 @@ private theorem ii1Theorem26_burnside_normalizer_eq_top
       x ∉ Section2.conjugateSet A →
       ∃ c : ℕ, psi i1 x = (c : ℂ) := by
     intro x hx
-    have hint := ii1Theorem26_irreducible_value_isIntegral (hpsiIrr i1) x
+    have hint := PFAppendixIV.step7_value_isIntegral_of_irreducible (hpsiIrr i1) x
     have hrat : ∃ q : ℚ, psi i1 x = (q : ℂ) := by
       let fixed := Nat.card (MulAction.fixedBy Q x)
       refine ⟨((fixed : ℚ) - 1) / (m : ℚ), ?_⟩
@@ -2274,7 +1898,7 @@ private theorem ii1Theorem26_burnside_normalizer_eq_top
           _ = (fixed : ℂ) - 1 := by linear_combination -hformula
       rw [hquot]
       norm_num
-    obtain ⟨z, hz⟩ := Theory.Character.isaacs_lemma_3_2_core hint hrat
+    obtain ⟨z, hz⟩ := isaacs_lemma_3_2_core hint hrat
     let fixed := Nat.card (MulAction.fixedBy Q x)
     have hformula := hpiFormula x hx
     rw [ii1Theorem26_permutationCharacter_apply, hz] at hformula

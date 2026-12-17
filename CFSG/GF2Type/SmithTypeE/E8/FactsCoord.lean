@@ -57,9 +57,9 @@ theorem coord_rho_sub {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
       ∑ a : Fin e7Data.d, if (e7Data.wt a ⬝ᵥ β = -1 ∧
         e7Data.wt b = e7Data.wt a + MinData.toWeight β) then v a else 0 := by
   rw [e7Rep56_pinnedElt_apply hβ, one_smul, add_sub_cancel_left, rootOp_apply_eq_sum,
-    _root_.Finsupp.finsetSum_apply]
+    sum_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finsupp.smul_apply, rootOp_single_coord hβ]
+  rw [smul_apply, rootOp_single_coord hβ]
   split_ifs <;> simp
 
 theorem coord_rho {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
@@ -78,11 +78,6 @@ theorem wt_dot_shift {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) {a 
     e7Data.wt b ⬝ᵥ β = 1 := by
   rw [hb, add_dotProduct, ha]
   linarith [tw_dot_self hβ]
-
-theorem exists_shift {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) {a : Fin e7Data.d}
-    (ha : e7Data.wt a ⬝ᵥ β = -1) :
-    ∃ b : Fin e7Data.d, e7Data.wt b = e7Data.wt a + MinData.toWeight β :=
-  CFSG.GF2Type.SmithTypeE.E8.exists_wt_eq_of_dotProduct hβ ha
 
 theorem coord_rho_sub_ne_zero {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β)
     (v : Fin e7Data.d →₀ ZMod 2) {b : Fin e7Data.d}
@@ -108,15 +103,11 @@ theorem rep_mem_weightVec {w : Fin e7Data.d →₀ ZMod 2} (hw : w ∈ weightVec
   refine mem_weightVec_iff.2 ⟨g * h, ?_⟩
   rw [map_mul, mul_apply_eq_comp]
 
-private theorem rep_inv_mul (g : ↥(adjointGroup .E7 (ZMod 2))) (w : Fin e7Data.d →₀ ZMod 2) :
-    e7Rep56 (ZMod 2) g⁻¹ (e7Rep56 (ZMod 2) g w) = w := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
 theorem rep_mem_weightVec_iff (g : ↥(adjointGroup .E7 (ZMod 2))) {w : Fin e7Data.d →₀ ZMod 2} :
     e7Rep56 (ZMod 2) g w ∈ weightVec ↔ w ∈ weightVec := by
   refine ⟨fun hw => ?_, fun hw => rep_mem_weightVec hw g⟩
   have h := rep_mem_weightVec hw g⁻¹
-  rwa [rep_inv_mul] at h
+  rwa [rep_inv_apply'] at h
 
 private theorem reach_single_aux : ∀ N : ℕ, ∀ a ∈ reachIter e7Data 0 N, ∃ h : a < e7Data.d,
     (Finsupp.single (⟨a, h⟩ : Fin e7Data.d) (1 : ZMod 2) : Fin e7Data.d →₀ ZMod 2) ∈ weightVec := by
@@ -287,7 +278,7 @@ theorem rho_pinned_e7Y56_mem_W0 {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot 
   by_cases h : e7Data.wt 0 ⬝ᵥ β = -1
   · rw [ite_eq_left h]
     refine add_mem h0 (single_mem_W0 ?_)
-    obtain ⟨b, hb⟩ := exists_shift hβ (a := ⟨0, by decide⟩) h
+    obtain ⟨b, hb⟩ := exists_wt_eq_of_dotProduct hβ (a := ⟨0, by decide⟩) h
     rw [wt_e7Shift hb]
     exact zero_shift_grade hβ h hb
   · rw [ite_eq_right h, add_zero]

@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldMark
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalBasic
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -106,7 +108,7 @@ theorem q1OmegaQuotient_component_action
     rw [← h1]
     exact (hcommA a ha).map (MulAut.congr e.symm)
   have hCH : CFSG.Assembly.IsComponentOf CH (ggAutFixedSubgroup uH) := by
-    have h := isComponentOf_map_mulEquiv e.symm (CFSG.Assembly.isComponentOf_iff_open.mpr hJ)
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv e.symm (CFSG.Assembly.isComponentOf_iff_open.mpr hJ)
     change CFSG.Assembly.IsComponentOf (J.map e.symm.toMonoidHom)
       ((ggAutFixedSubgroup u).map e.symm.toMonoidHom) at h
     rw [← gdf_fixed_congr e.symm u] at h
@@ -204,7 +206,7 @@ theorem q1RToralTransfer_DTwD_high :
     obtain ⟨K, fieldK, finiteK, hK, hQK⟩ := hQ
     let : Field K := fieldK
     let : Finite K := finiteK
-    have hK2 : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have hK2 : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     let : CharP K 2 := hK2
     let Φ : QuadraticForm K (Fin rank ⊕ Fin rank → K) := TableBOrth.qPlusForm K rank
     have hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate :=
@@ -221,7 +223,7 @@ theorem q1RToralTransfer_DTwD_high :
     have hconj : Function.Injective
         (MulAut.conj : ↥(LargeEvenOmega (LargeEvenQPlus K rank)) →*
           MulAut ↥(LargeEvenOmega (LargeEvenQPlus K rank))) :=
-      (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZraw)
+      (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZraw)
     refine ⟨K, fieldK, finiteK, hK, ?_⟩
     refine ⟨hQK, ?_⟩
     intro A hA hAI hToral u hu huord J hJ
@@ -234,7 +236,7 @@ theorem q1RToralTransfer_DTwD_high :
     obtain ⟨K, fieldK, finiteK, hK, b, c, hbc, hQK⟩ := hQ
     let : Field K := fieldK
     let : Finite K := finiteK
-    have hK2 : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+    have hK2 : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     let : CharP K 2 := hK2
     let Φ : QuadraticForm K (LargeEvenMinusIdx (rank - 1) → K) :=
       TableBOrth.qMinusForm K (rank - 1) b c
@@ -258,7 +260,7 @@ theorem q1RToralTransfer_DTwD_high :
     have hconj : Function.Injective
         (MulAut.conj : ↥(LargeEvenOmega (LargeEvenQMinus (rank - 1) b c)) →*
           MulAut ↥(LargeEvenOmega (LargeEvenQMinus (rank - 1) b c))) :=
-      (MonoidHom.ker_eq_bot_iff _).mp (CFSG.GroupTheory.ker_conj_eq_center.trans hZraw)
+      (MonoidHom.ker_eq_bot_iff _).mp (LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.trans hZraw)
     refine ⟨K, fieldK, finiteK, hK, b, c, hbc, hQK, ?_⟩
     intro A hA hAI hToral u hu huord J hJ
     exact q1OmegaQuotient_component_action (LargeEvenQMinus (rank - 1) b c) Φ

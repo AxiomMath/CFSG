@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure314Radical
 public import CFSG.Quasithin.Background.A3Structure312Iso
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,30 +11,9 @@ namespace CFSG.Quasithin.A314
 
 open CFSG.Assembly.LowTwoRank
 
-theorem card_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem card_isAlt {n : ℕ} (hn : 2 ≤ n) {X : Type} [Group X] (h : IsAlt n X) :
-    Nat.card X = n.factorial / 2 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, card_alt n hn]
-
-theorem card_isAlt_five {X : Type} [Group X] (h : IsAlt 5 X) : Nat.card X = 60 := by
-  rw [card_isAlt (by norm_num) h]
-  norm_num [Nat.factorial]
-
-theorem exists_noncomm_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
-    (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup X := { ‹Group X› with mul_comm := fun a b => h a b }
-  exact hp (IsSimpleGroup.prime_card (α := X))
-
 theorem isAlt_facts {n : ℕ} (hn6 : 6 ≤ n) (hn7 : n ≤ 7) {X : Type} [Group X] [Finite X]
     (h : IsAlt n X) : IsSimpleGroup X ∧ (∃ a b : X, a * b ≠ b * a) ∧ Nat.card X ≠ 60 := by
-  have hcard : Nat.card X = n.factorial / 2 := card_isAlt (by omega) h
+  have hcard : Nat.card X = n.factorial / 2 := J4Excl.card_isAlt (by omega) h
   have hs : IsSimpleGroup X := by
     obtain ⟨e⟩ := h
     have : IsSimpleGroup (alternatingGroup (Fin n)) :=
@@ -41,16 +22,16 @@ theorem isAlt_facts {n : ℕ} (hn6 : 6 ≤ n) (hn7 : n ≤ 7) {X : Type} [Group 
   have hn : n = 6 ∨ n = 7 := by omega
   rcases hn with rfl | rfl
   · have : Nat.card X = 360 := by rw [hcard]; norm_num [Nat.factorial]
-    refine ⟨hs, exists_noncomm_of_simple hs ?_, by omega⟩
+    refine ⟨hs, nonab_of_simple hs ?_, by omega⟩
     rw [this]
     norm_num
   · have : Nat.card X = 2520 := by rw [hcard]; norm_num [Nat.factorial]
-    refine ⟨hs, exists_noncomm_of_simple hs ?_, by omega⟩
+    refine ⟨hs, nonab_of_simple hs ?_, by omega⟩
     rw [this]
     norm_num
 
 theorem card_ne_sixty_of_isAlt_six {X : Type} [Group X] (h : IsAlt 6 X) : Nat.card X ≠ 60 := by
-  rw [card_isAlt (by norm_num) h]
+  rw [J4Excl.card_isAlt (by norm_num) h]
   norm_num [Nat.factorial]
 
 theorem solvable_of_isElemAbelianOfRank {p n : ℕ} {V : Type} [Group V]
@@ -106,7 +87,7 @@ theorem excl_simple {X : Type} [Group X] [Finite X] {V : Subgroup X} [V.Normal]
   have h := solvableRadical_eq_of_simple hV hs hna
   let e : X ⧸ CFSG.solvableRadical X ≃* X ⧸ V := QuotientGroup.quotientMulEquivOfEq h
   apply hn
-  rw [← Nat.card_congr e.toEquiv, card_isAlt (by norm_num) hA]
+  rw [← Nat.card_congr e.toEquiv, J4Excl.card_isAlt (by norm_num) hA]
   norm_num [Nat.factorial]
 
 theorem excl_simple_self {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
@@ -127,7 +108,7 @@ theorem excl_hat {X : Type} [Group X] [Finite X] {V : Subgroup X} [V.Normal]
   obtain ⟨e⟩ := solvableRadical_quotient_equiv hV hq
   have hfin : Finite S := Finite.of_equiv _ eS.toEquiv
   apply hS hfin
-  rw [← Nat.card_congr (e.trans eS).toEquiv, card_isAlt (by norm_num) hA]
+  rw [← Nat.card_congr (e.trans eS).toEquiv, J4Excl.card_isAlt (by norm_num) hA]
   norm_num [Nat.factorial]
 
 theorem excl_hat_self {X : Type} [Group X] [Finite X] {S : Type} [Group S] (hHat : IsHat X S)

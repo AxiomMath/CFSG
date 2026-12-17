@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Irr
+import CFSG.Shared.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallCases
 
 public section
 
@@ -63,49 +64,6 @@ section Helpers
 
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin
 
-private theorem s16c1_elementaryGroup_le_commutator_of_perfect {K V : Type*} [Field K]
-    [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-    (hperf : Group.IsPerfect ↥(elementaryGroup Q)) :
-    elementaryGroup Q ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
-      TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
-  have := hperf
-  calc elementaryGroup Q = ⁅elementaryGroup Q, elementaryGroup Q⁆ :=
-        (Subgroup.commutator_eq_self).symm
-    _ ≤ _ := Subgroup.commutator_mono (elementaryGroup_le_orthogonalGroup Q)
-        (elementaryGroup_le_orthogonalGroup Q)
-
-private theorem s16c1_eichler_mem_statedOmega {d : ℕ} (hd : 3 ≤ d) {K : Type} [Field K]
-    (b c : K) (hK2 : Nat.card K = 2) (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
-    {g : (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2 → K) ≃ₗ[K]
-      (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2 → K)}
-    (hg : g ∈ elementaryGroup (quadMinus d K b c)) :
-    (toLinEquiv (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2) K).symm g ∈
-      StatedOmega (StatedQuadMinus d K b c) := by
-  have : CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2 K :=
-    CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.IsF2.of_natCard_eq_two hK2
-  have hQ : (polarBilin (quadMinus d K b c)).Nondegenerate :=
-    nondegenerate_polarBilin_quadMinus_of_finite d K hpoly
-  have hfr : 6 ≤ Module.finrank K (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2 → K) := by
-    rw [Module.finrank_fintype_fun_eq_card]
-    simp [Fintype.card_sum]
-    omega
-  have hperf : Group.IsPerfect ↥(elementaryGroup (quadMinus d K b c)) :=
-    Group.isPerfect_def.mpr
-      (CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.commutator_elementaryGroup_eq_top_f2
-        hQ hfr)
-  have hle : elementaryGroup (quadMinus d K b c) ≤
-      ⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c),
-        TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c)⁆ :=
-    s16c1_elementaryGroup_le_commutator_of_perfect hperf
-  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_eq_comap
-    (CFSG.LieType.Universal.Spin.coe_quadMinus d K b c), Subgroup.mem_comap]
-  change (toLinEquiv (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2) K)
-    ((toLinEquiv (Fin (d - 1) ⊕ Fin (d - 1) ⊕ Fin 2) K).symm g) ∈
-    ⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c),
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus d K b c)⁆
-  rw [MulEquiv.apply_symm_apply]
-  exact hle hg
-
 end Helpers
 
 section Natural
@@ -146,7 +104,7 @@ theorem natOmegaMinus_exists_eichler {H : Subgroup (MulAut W)}
       (CFSG.ClassicalGroups.Orthogonal.eichler
         (CFSG.LieType.Universal.Spin.quadMinus 3 K b c) u w) ∈
       StatedOmega (StatedQuadMinus 3 K b c) :=
-    s16c1_eichler_mem_statedOmega (d := 3) (by norm_num) b c hK2 hpoly
+    eichler_mem_statedOmega (d := 3) (by norm_num) b c hK2 hpoly
       (eichler_mem_elementaryGroup (CFSG.LieType.Universal.Spin.quadMinus 3 K b c) u w)
   let γ : ↥(StatedOmega (StatedQuadMinus (6 / 2) K b c)) :=
     ⟨(toLinEquiv (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) K).symm

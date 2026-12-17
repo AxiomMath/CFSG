@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 
 public section
@@ -11,40 +12,25 @@ open Subgroup CFSG.Quasithin.OperatorJH
 
 variable {G : Type} [Group G] {n : ℕ}
 
-private theorem map_conj_map_conj_inv (K : Subgroup G) (g : G) :
-    (K.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = K := by
-  ext y
-  rw [mem_map_conj_iff, mem_map_conj_iff]
-  simp [mul_assoc]
-
-private theorem normalizer_map_conj (K : Subgroup G) (g : G) :
-    normalizer ((K.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (normalizer (K : Set G)).map (MulAut.conj g).toMonoidHom :=
-  (map_equiv_normalizer_eq K (MulAut.conj g)).symm
-
-private theorem map_conj_eq_of_mem_normalizer {Y : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (Y : Set G)) : Y.map (MulAut.conj g).toMonoidHom = Y :=
-  mem_normalizer_iff_map_conj_eq.mp hg
-
 theorem isYSimple_map_conj {Y C S : Subgroup G} {g : G} (h : IsYSimple Y C S)
     (hg : g ∈ normalizer (Y : Set G)) :
     IsYSimple Y (C.map (MulAut.conj g).toMonoidHom) (S.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨hlt, hSC, hYC, hYS, hmax⟩ := h
   have hinj := (MulAut.conj g).injective
-  have hY := map_conj_eq_of_mem_normalizer hg
-  have hY' := map_conj_eq_of_mem_normalizer (inv_mem hg)
+  have hY := map_conj_eq_self hg
+  have hY' := map_conj_eq_self (inv_mem hg)
   refine ⟨(map_lt_map_iff_of_injective hinj).mpr hlt, ?_, ?_, ?_, fun J hCJ hJS hSJ hYJ => ?_⟩
-  · rw [normalizer_map_conj]
+  · rw [sec8t84_normalizer_map]
     exact map_mono hSC
-  · rw [normalizer_map_conj, ← hY]
+  · rw [sec8t84_normalizer_map, ← hY]
     exact map_mono hYC
-  · rw [normalizer_map_conj, ← hY]
+  · rw [sec8t84_normalizer_map, ← hY]
     exact map_mono hYS
   · set J' := J.map (MulAut.conj g⁻¹).toMonoidHom
-    have hJ : J'.map (MulAut.conj g).toMonoidHom = J := map_conj_map_conj_inv J g
+    have hJ : J'.map (MulAut.conj g).toMonoidHom = J := map_conj_cancel J g
     have hback : ∀ K : Subgroup G,
         (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = K := fun K => by
-      simpa using map_conj_map_conj_inv K g⁻¹
+      simpa using map_conj_cancel K g⁻¹
     have h1 : C ≤ J' := by
       rw [← hback C]
       exact map_mono hCJ
@@ -52,10 +38,10 @@ theorem isYSimple_map_conj {Y C S : Subgroup G} {g : G} (h : IsYSimple Y C S)
       rw [← hback S]
       exact map_mono hJS
     have h3 : S ≤ normalizer (J' : Set G) := by
-      rw [normalizer_map_conj, ← hback S]
+      rw [sec8t84_normalizer_map, ← hback S]
       exact map_mono hSJ
     have h4 : Y ≤ normalizer (J' : Set G) := by
-      rw [normalizer_map_conj, ← hY']
+      rw [sec8t84_normalizer_map, ← hY']
       exact map_mono hYJ
     rcases hmax J' h1 h2 h3 h4 with h5 | h5
     · left
@@ -229,16 +215,16 @@ theorem conj (h : IsChiEmb ζ d₁ d₂ C S φ β) (hn : n ≠ 0) (hζ : orderOf
     rintro d e rfl s
     group
   refine ⟨fun s hs t ht => ?_, fun s hs => ?_, fun s hs => ?_, fun s hs => ?_⟩
-  · rw [mem_map_conj_iff] at hs ht
+  · rw [mem_map_conj_iff'] at hs ht
     have e : g⁻¹ * (s * t) * g = g⁻¹ * s * g * (g⁻¹ * t * g) := by group
     rw [e, h.map_mul _ hs _ ht]
-  · rw [mem_map_conj_iff] at hs
-    rw [h.eq_zero_iff _ hs, mem_map_conj_iff]
-  · rw [mem_map_conj_iff] at hs
+  · rw [mem_map_conj_iff'] at hs
+    rw [h.eq_zero_iff _ hs, mem_map_conj_iff']
+  · rw [mem_map_conj_iff'] at hs
     simp only
     rw [key d₁ _ h₁ s]
     exact (h.conj_mul_pow hn hζ hS₁ hS₂ a b _ hs).2
-  · rw [mem_map_conj_iff] at hs
+  · rw [mem_map_conj_iff'] at hs
     simp only
     rw [key d₂ _ h₂ s]
     exact (h.conj_mul_pow hn hζ hS₁ hS₂ a' b' _ hs).2

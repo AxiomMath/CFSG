@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3OQGen
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -24,6 +25,6 @@ theorem outNoA4_of_statedClassicalModel_PSU {S : Type} [Group S] {n p f : ℕ}
   have : Finite K := h.finite
   have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic h.prime K h.card).2
   exact OutNoA4.of_mulEquiv (e'.trans e.symm)
-    (outNoA4_of_ker_cyclic (primeFormFieldFactor h hC hn hq') mul_comm_of_isCyclic hker.le hcyc)
+    (outNoA4_of_ker_cyclic (primeFormFieldFactor h hC hn hq') comm_of_isCyclic hker.le hcyc)
 
 end CFSG.ComponentClassification.HarrisLit.T1.F3FG

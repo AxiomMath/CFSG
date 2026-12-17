@@ -17,7 +17,7 @@ theorem abel_sq_eq_one (h : IsTutteSys s r l ξ Hs) {i k : ℕ} (hi : i < s) (ha
     induction n with
     | zero =>
       intro _
-      refine ⟨by simp [tx_zero], ?_⟩
+      refine ⟨by simp [Xvii.tx_zero], ?_⟩
       have := tx_sq_mem h (k := 1) le_rfl (by omega)
       simpa [h.zero] using this
     | succ n ih =>
@@ -66,7 +66,7 @@ theorem abelian_iff (h : IsTutteSys s r l ξ Hs) {i : ℕ} (hi : 1 ≤ i) (his :
     have hd : tx r l ((k - j : ℕ) : ℤ) ^ 2 = 1 := hsq (k - j) (by omega) (by omega)
     have hsh := tx_shift_l r l ((k - j : ℕ) : ℤ) 0 (j : ℤ)
     have e : ((k - j : ℕ) : ℤ) + (j : ℤ) = (k : ℤ) := by omega
-    rw [tx_zero, inv_one, mul_one, zero_add, e] at hsh
+    rw [Xvii.tx_zero, inv_one, mul_one, zero_add, e] at hsh
     have hsqk : (tx r l (k : ℤ) * (tx r l (j : ℤ))⁻¹) *
         (tx r l (k : ℤ) * (tx r l (j : ℤ))⁻¹) = 1 := by
       have conj_sq : ∀ x : H,

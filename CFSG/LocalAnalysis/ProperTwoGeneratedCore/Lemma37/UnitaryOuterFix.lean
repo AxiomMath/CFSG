@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitaryAut
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,20 +16,6 @@ open CFSG.ShultStronglyClosedTI.UnitaryAutomorphism CFSG.ProperTwoGeneratedCore.
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {K : Type} [Field K]
-
-theorem zpow_apply_eq_self_of_apply_eq_self {τ : K ≃+* K} {b : K} (h : τ b = b) (m : ℤ) :
-    (τ ^ m) b = b := by
-  let Stab : Subgroup (K ≃+* K) :=
-    { carrier := {ρ | ρ b = b}
-      mul_mem' := fun {ρ₁ ρ₂} h₁ h₂ => by
-        change ρ₁ (ρ₂ b) = b
-        rw [show ρ₂ b = b from h₂, show ρ₁ b = b from h₁]
-      one_mem' := rfl
-      inv_mem' := fun {ρ} hρ => by
-        change ρ.symm b = b
-        conv_lhs => rw [← show ρ b = b from hρ]
-        exact ρ.symm_apply_apply b }
-  exact (Subgroup.zpowers_le.mpr (show τ ∈ Stab from h)) (Subgroup.zpow_mem_zpowers τ m)
 
 theorem ringEquiv_apply_eq_self_of_mul_self [Finite K] (J : HermitianForm 3 K) {f : ℕ}
     (hf : 1 ≤ f) (hcard : Nat.card K = (2 ^ f) ^ 2)
@@ -56,7 +44,7 @@ theorem ringEquiv_apply_eq_self_of_mul_self [Finite K] (J : HermitianForm 3 K) {
     obtain ⟨m, hm⟩ := hdvd
     exact ⟨m, by push_cast at hm; linarith⟩
   rw [← hj, hm, _root_.zpow_mul, zpow_natCast]
-  exact zpow_apply_eq_self_of_apply_eq_self hφf m
+  exact ringZpow_apply_eq_self hφf m
 
 theorem conj_comm_of_frobenius [Finite K] (J : HermitianForm 3 K) {q : ℕ}
     (hcard : Nat.card K = q ^ 2) (hfixed : Nat.card {x : K // J.conj x = x} = q) (σ : K ≃+* K)
@@ -110,12 +98,6 @@ theorem hermitianUnipotentPSU_eq_psuMk (J : HermitianForm 3 K)
       psuMk J ⟨hermitianUnipotentGL J z, hermitianUnipotentGL_mem J hJ z⟩ :=
   Subtype.ext rfl
 
-theorem trace_conj_GL (A X : GL (Fin 3) K) :
-    ((A * X * A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).trace =
-      (X : Matrix (Fin 3) (Fin 3) K).trace := by
-  rw [Units.val_mul, Units.val_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← Units.val_mul,
-    inv_mul_cancel, Units.val_one, Matrix.one_mul]
-
 theorem conj_eq_of_psuMk_eq [CharP K 2] (J : HermitianForm 3 K)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {A X : GL (Fin 3) K}
     (hX : (X : Matrix (Fin 3) (Fin 3) K).trace = 1) (hmem : A * X * A⁻¹ ∈ J.specialSubgroup)
@@ -124,8 +106,8 @@ theorem conj_eq_of_psuMk_eq [CharP K 2] (J : HermitianForm 3 K)
     A * X * A⁻¹ = hermitianUnipotentGL J w := by
   rw [hermitianUnipotentPSU_eq_psuMk J hJ] at h
   refine eq_of_mk_eq_of_trace_eq (congrArg Subtype.val h) ?_ ?_
-  · rw [trace_conj_GL, hX, hermitianUnipotentGL_val, trace_hermitianUnipotentMatrix]
-  · rw [trace_conj_GL, hX]
+  · rw [trace_conj_gl, hX, hermitianUnipotentGL_val, trace_hermitianUnipotentMatrix]
+  · rw [trace_conj_gl, hX]
     exact one_ne_zero
 
 abbrev rootE : Matrix (Fin 3) (Fin 3) K := !![0, 0, 1; 0, 0, 0; 0, 0, 0]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHLk2A
 public import CFSG.Quasithin.Vol2.Ch10SecKHNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -96,17 +97,17 @@ theorem mem_sup_of_conj_le {n : ℕ} (hn : n = 4 ∨ n = 5)
   have hconjR : ∀ r ∈ blockRadical n (ZMod 2) (compositionCuts a),
       (g⁻¹ * θ k * g) * r * (g⁻¹ * θ k * g)⁻¹ ∈ unitriangular n (ZMod 2) := by
     intro r hr
-    have hr' : g * r * g⁻¹ ∈ R' := (mem_map_conj_iff g _ _).2 (by simpa [mul_assoc] using hr)
+    have hr' : g * r * g⁻¹ ∈ R' := (sec38b_mem_map_conj g _ _).2 (by simpa [mul_assoc] using hr)
     obtain ⟨w, hw, hwr⟩ := hRW _ hr'
     have h1 : θ (k * w * k⁻¹) ∈ (Ub : Subgroup SL) :=
       hUbc ▸ Subgroup.mem_map_of_mem θ (hk w hw)
-    rw [hB, mem_map_conj_iff, map_mul, map_mul, map_inv, hwr] at h1
+    rw [hB, sec38b_mem_map_conj, map_mul, map_mul, map_inv, hwr] at h1
     have he : (g⁻¹ * θ k * g) * r * (g⁻¹ * θ k * g)⁻¹ =
         g⁻¹ * (θ k * (g * r * g⁻¹) * (θ k)⁻¹) * g := by group
     rw [he]
     exact h1
   have hθk : θ k ∈ (X₀ ⊔ (U₀ : Subgroup K₀)).map θ := by
-    rw [hJb, hY, mem_map_conj_iff]
+    rw [hJb, hY, sec38b_mem_map_conj]
     exact mem_flagStabilizer_of_conj_le hconjR
   obtain ⟨j, hj, hjk⟩ := hθk
   have hjk' : j⁻¹ * k ∈ θ.ker := by

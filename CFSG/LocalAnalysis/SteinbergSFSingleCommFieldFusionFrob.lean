@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionDefs
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommCanonical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -54,10 +57,6 @@ theorem sixFF_ff3a_frob_diagTorus : ∀ g ∈ diagTorus K, frobAut K g ∈ diagT
   show glMat (frobAut K g : GL (Fin 4) K) = diagMat (r ^ 2) (s ^ 2)
   rw [← h2, ← hg]
   exact mat_frobAut g
-
-theorem sixFF_ff3a_pow_antiUnipotent (k : ℕ) :
-    ∀ g ∈ antiUnipotent K, (frobAut K ^ k) g ∈ antiUnipotent K :=
-  sixFF_ff3a_frob_pow_mem _ sixFF_ff3a_frob_antiUnipotent k
 
 theorem sixFF_ff3a_pow_diagTorus (k : ℕ) :
     ∀ g ∈ diagTorus K, (frobAut K ^ k) g ∈ diagTorus K :=
@@ -125,13 +124,13 @@ theorem sixFF_ff3a (hS : SCSetting L K n φ t i) (_hH : SixHConclusion φ t i) :
     FF3aConcl φ t i := by
   intro f hfC k hk
   have hP : ∀ x ∈ P φ, (f : G) * x * (f : G)⁻¹ ∈ P φ :=
-    sixFF_ff3a_conj_pull (φ := φ) f k hk (antiUnipotent K) (sixFF_ff3a_pow_antiUnipotent k)
+    sixFF_ff3a_conj_pull (φ := φ) f k hk (antiUnipotent K) (EvenBN.Sp4.frob_mem_unipotent k)
   have hZ : ∀ x ∈ zpowers t, (f : G) * x * (f : G)⁻¹ ∈ zpowers t :=
     sixFF_ff3a_conj_zpowers hfC
   have hQ : ∀ x ∈ Q φ t, (f : G) * x * (f : G)⁻¹ ∈ Q φ t :=
-    fun x hx => RootAxisTwoCore.conj_mem_sup hP hZ hx
+    fun x hx => conj_mem_sup_of_forall hP hZ hx
   have hfQ : (f : G) ∈ normalizer ((Q φ t : Subgroup G) : Set G) :=
-    RootAxisTwoCore.mem_normalizer_of_conj_le hQ
+    mem_normalizer_of_forall hQ
   have hfD : (f : G) ∈ normalizer ((D φ t i : Subgroup G) : Set G) :=
     canon_N5_4 hS.fc i hS.ne_bot hS.eq_bot hfC hfQ
   have hfEn : (f : G) ∈ En φ t i.swap := canon_N5_7 hS.fc i hS.ne_bot hS.eq_bot hfQ
@@ -156,10 +155,10 @@ theorem sixFF_ff3a (hS : SCSetting L K n φ t i) (_hH : SixHConclusion φ t i) :
       (show Commute (f : G) (w φ ax) from sixFF_ff3a_comm_w f k hk ax).inv_right.eq
     exact sixFF_ff3a_conj_map (f : G) (w φ ax)⁻¹ hc (Mc φ t i) hMc
   have hMhat : ∀ ax : Axis, ∀ x ∈ Mhat φ t i ax, (f : G) * x * (f : G)⁻¹ ∈ Mhat φ t i ax :=
-    fun ax x hx => RootAxisTwoCore.conj_mem_sup hMc (hMw ax) hx
+    fun ax x hx => conj_mem_sup_of_forall hMc (hMw ax) hx
   have hSt : ∀ x ∈ S φ t i, (f : G) * x * (f : G)⁻¹ ∈ S φ t i :=
-    fun x hx => RootAxisTwoCore.conj_mem_sup (hMhat Axis.one) (hMhat Axis.two) hx
-  exact ⟨RootAxisTwoCore.mem_normalizer_of_conj_le hSt, hfTp⟩
+    fun x hx => conj_mem_sup_of_forall (hMhat Axis.one) (hMhat Axis.two) hx
+  exact ⟨mem_normalizer_of_forall hSt, hfTp⟩
 
 omit [IsSimpleGroup G] in
 theorem sixFF_ff3 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i)
@@ -178,9 +177,9 @@ theorem sixFF_ff3 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ t i)
     obtain ⟨-, -, hJ2⟩ := hH.normal_Mhat Axis.two
     have h1 : x ∈ normalizer (Mhat φ t i Axis.one : Set G) := hJ1 hx
     have h2 : x ∈ normalizer (Mhat φ t i Axis.two : Set G) := hJ2 hx
-    exact RootAxisTwoCore.mem_normalizer_of_conj_le fun y hy =>
-      RootAxisTwoCore.conj_mem_sup (fun z hz => canon_conj_of_normalizer h1 hz)
-        (fun z hz => canon_conj_of_normalizer h2 hz) hy
+    exact mem_normalizer_of_forall fun y hy =>
+      conj_mem_sup_of_forall (fun z hz => conj_mem_of_mem_normalizer' h1 hz)
+        (fun z hz => conj_mem_of_mem_normalizer' h2 hz) hy
   obtain ⟨s, hs, hgs⟩ := f0 g hg
   have hsT : s ∈ normalizer (Tplus φ t i : Set G) :=
     (Subgroup.le_normalizer : Tplus φ t i ≤ normalizer (Tplus φ t i : Set G)) (hST hs)

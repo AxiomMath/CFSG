@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP2Thm7c
 public import CFSG.ClassicalInvolution.Asc77.AscP1Nine3
 public import CFSG.ClassicalInvolution.Asc77.AscT7ASetup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,7 +63,7 @@ theorem wz : Wz p f := by
   have hWS : (⨆ U ∈ η, U) ≤ (S : Subgroup G) := iSup₂_le fun U hU => (hη.1 hU).2
   obtain ⟨x, hx, hx4⟩ := T7C.exists_orderOf_four_mem_inf hp hq hΩ hW hWS hK hR hRS hz
   refine ⟨_, hW, ?_⟩
-  rw [← T7A.sq_eq_of_orderOf_four hz hx.1 hx4]
+  rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz hx.1 hx4]
   exact Subgroup.mul_mem _ hx.2 hx.2
 
 end CFSG.ClassicalInvolution.Asc77

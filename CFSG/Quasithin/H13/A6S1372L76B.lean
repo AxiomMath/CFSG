@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.H13.A6S1372SixteenTilde
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -75,7 +76,7 @@ theorem two_le_pRank_of_e9 {X : Type*} [Group X] [Finite X] {Y : Subgroup X} {a 
       fun e => h.2.2.2.1 (congrArg Subtype.val e), fun e => h.2.2.2.2.1 (congrArg Subtype.val e),
       fun e => h.2.2.2.2.2.1 (congrArg Subtype.val e),
       fun e => h.2.2.2.2.2.2 (congrArg Subtype.val e)⟩
-  have h2 := CFSG.RankThree.PartOne.two_le_pRank_of_two_elements Nat.prime_three
+  have h2 := two_le_pRank_of_commute_independent Nat.prime_three
     (Commute.eq h'.1 |> fun e => (e : Commute _ _)) h'.2.1 h'.2.2.1 h'.indep
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h2
   rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup Y]

@@ -316,7 +316,7 @@ private def p9uFL_rightSteps (γ : List ((I ⊕ J) × (C₁ × C₂))) : List (J
     | Sum.inl _ => none
     | Sum.inr j => some (j, p.2.2)
 
-private theorem p9uFL_prod_isGallery_inl {X : ChamberSystem I C₁} {Y : ChamberSystem J C₂}
+public theorem p9uFL_prod_isGallery_inl {X : ChamberSystem I C₁} {Y : ChamberSystem J C₂}
     {x : C₁ × C₂} {γ : List (I × C₁)} (hγ : X.IsGallery x.1 γ) :
     (X.prod Y).IsGallery x (γ.map fun p => ((Sum.inl p.1 : I ⊕ J), (p.2, x.2))) ∧
       galleryEnd x (γ.map fun p => ((Sum.inl p.1 : I ⊕ J), (p.2, x.2))) =
@@ -328,7 +328,7 @@ private theorem p9uFL_prod_isGallery_inl {X : ChamberSystem I C₁} {Y : Chamber
     obtain ⟨ihg, ihe⟩ := ih (x := (p.2, x.2)) h2
     exact ⟨⟨⟨h1, rfl⟩, ihg⟩, by simpa using ihe⟩
 
-private theorem p9uFL_prod_isGallery_inr {X : ChamberSystem I C₁} {Y : ChamberSystem J C₂}
+public theorem p9uFL_prod_isGallery_inr {X : ChamberSystem I C₁} {Y : ChamberSystem J C₂}
     {x : C₁ × C₂} {γ : List (J × C₂)} (hγ : Y.IsGallery x.2 γ) :
     (X.prod Y).IsGallery x (γ.map fun p => ((Sum.inr p.1 : I ⊕ J), (x.1, p.2))) ∧
       galleryEnd x (γ.map fun p => ((Sum.inr p.1 : I ⊕ J), (x.1, p.2))) =

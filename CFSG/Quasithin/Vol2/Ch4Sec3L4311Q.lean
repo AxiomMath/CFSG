@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311C135
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4310Mod
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311Set
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem eq_bot_of_inf_eq_bot_of_charTwo {X S N : Subgroup G} (hchar : CharTwo X)
     (hS : IsSylowTwoOf S X) (hNX : N ≤ X) (hN : X ≤ Subgroup.normalizer (N : Set G))
     (hNS : N ⊓ S = ⊥) : N = ⊥ := by
-  have hOS : pCoreOf 2 X ≤ S := pCoreOf_two_le_of_isSylowTwoOf hS
+  have hOS : pCoreOf 2 X ≤ S := F53Push.pCoreOf_le_of_sylow hS
   have hNC : N ≤ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
     intro x hx
     refine ⟨hNX hx, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -54,7 +56,7 @@ theorem c134Q_sup_eq {K X : Subgroup G} (hperf : ⁅K, K⁆ = K)
   have hON : pCoreOf 2 (K ⊔ X) ≤ Subgroup.normalizer (K : Set G) :=
     (pCoreOf_le 2 _).trans hKXN
   show ⁅pCoreOf 2 (K ⊔ X), K⁆ ≤ ⁅pCoreOf 2 K, K⁆
-  rw [commutator_eq_commutator_commutator_of_perfect' hperf hON]
+  rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hON]
   exact Subgroup.commutator_mono h1 le_rfl
 
 namespace Setting4311
@@ -84,12 +86,12 @@ theorem sup_inf_centralizer_eq_bot (hR : L2RankOneSylowFact) (hC : LemmaC53C56Si
     (K ⊔ T ⊓ H) ⊓ Subgroup.centralizer (K : Set G) = ⊥ := by
   have hSK : T ⊓ H ≤ Subgroup.normalizer (K : Set G) := s.sk.S_le_normalizer
   have hsyl := s.isSylowTwoOf_S_sup hR hC h37 h38 h39
-  have hchKS : CharTwo (K ⊔ T ⊓ H) := charTwo_sup_of_isPGroup s.charTwo hsyl.2.1 hSK
+  have hchKS : CharTwo (K ⊔ T ⊓ H) := A5.C25.charTwo_sup s.charTwo hsyl.2.1 hSK
   have hKSN : K ⊔ T ⊓ H ≤ Subgroup.normalizer (K : Set G) :=
     _root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hSK
   refine eq_bot_of_inf_eq_bot_of_charTwo hchKS hsyl inf_le_left (fun x hx =>
     mem_normalizer_inf (Subgroup.le_normalizer hx)
-      (mem_normalizer_centralizer_of_mem (hKSN hx))) ?_
+      (mem_normalizer_centralizer_of_mem_normalizer (hKSN hx))) ?_
   rw [eq_bot_iff, ← s.cent]
   exact fun x hx => ⟨hx.2, hx.1.2⟩
 
@@ -145,7 +147,7 @@ theorem pCoreOf_sup_eq (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lemm
     rw [hQ]
     exact s.dualQ
   rw [← hQ]
-  exact h135 G (K ⊔ T ⊓ H) (T ⊓ H) K m F α hMS (mem_cComp_sup s.sk.cComp hSK)
+  exact h135 G (K ⊔ T ⊓ H) (T ⊓ H) K m F α hMS (S151TC.mem_cComp_sup_of_normalizer s.sk.cComp hSK)
     (Subgroup.coe_mul_of_right_le_normalizer_left K (T ⊓ H) hSK) hKSN s.two_le s.card_F s.modO2
     (s.sup_inf_centralizer_eq_bot hR hC h37 h38 h39) hU hD
 

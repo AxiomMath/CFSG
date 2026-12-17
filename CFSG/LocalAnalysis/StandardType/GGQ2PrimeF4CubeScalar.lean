@@ -30,17 +30,13 @@ private theorem charpoly_dvd_pow_of_pow_three_eq_scalar {R : Type*} [CommRing R]
   refine ⟨B.det, ?_⟩
   simpa [Matrix.charpoly, Matrix.charmatrix] using h2
 
-private theorem F4_pow_three_eq_one_of_ne_zero {a : F4} (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have := FiniteField.pow_card_sub_one_eq_one a ha
-  rwa [F4.card] at this
-
 private theorem F4_ne_pow_three_of_ne_zero_of_ne_one {b c : F4} (hc0 : c ≠ 0) (hc1 : c ≠ 1) :
     b ^ 3 ≠ c := by
   intro hb
   have hb0 : b ≠ 0 := by
     rintro rfl
     exact hc0 (by simpa using hb.symm)
-  exact hc1 (hb.symm.trans (F4_pow_three_eq_one_of_ne_zero hb0))
+  exact hc1 (hb.symm.trans (LocalAnalysis.GLTheoremA.CatB.U42Cat.F4_pow_three_eq_one hb0))
 
 theorem eq_one_of_det_eq_one_of_pow_three_eq_scalar {s : Matrix (Fin 6) (Fin 6) F4}
     (hs : s.det = 1) {c : F4} (h : s ^ 3 = Matrix.scalar (Fin 6) c) : c = 1 := by
@@ -69,6 +65,30 @@ theorem eq_one_of_det_eq_one_of_pow_three_eq_scalar {s : Matrix (Fin 6) (Fin 6) 
   rw [heq, coeff_zero_eq_eval_zero, hs] at hdet
   simp only [Fintype.card_fin, eval_pow, eval_sub, eval_X, eval_C] at hdet
   have hc2 : c ^ 2 = 1 := by linear_combination -hdet
-  exact hc1 (by linear_combination (-c) * hc2 + F4_pow_three_eq_one_of_ne_zero hc0)
+  exact hc1 (by linear_combination (-c) * hc2 + LocalAnalysis.GLTheoremA.CatB.U42Cat.F4_pow_three_eq_one hc0)
 
 end CFSG.GGQ2Prime
+
+end
+
+namespace S2MathAs3_1615
+
+public lemma ltrl6uni_cube_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
+    {S : Matrix (Fin 6) (Fin 6) K} (hS : S.det = 1) {κ : K}
+    (h : S ^ 3 = Matrix.scalar (Fin 6) κ) : κ = 1 := by
+  have : Fintype K := Fintype.ofFinite K
+  have hcard : Fintype.card K = Fintype.card CFSG.Fischer.F4 := by
+    rw [CFSG.Fischer.F4.card, ← Nat.card_eq_fintype_card, hK]
+  let e : K ≃+* CFSG.Fischer.F4 := FiniteField.ringEquivOfCardEq hcard
+  have h1 : (e.toRingHom.mapMatrix S).det = 1 := by
+    rw [← RingHom.map_det, hS, map_one]
+  have h2 : (e.toRingHom.mapMatrix S) ^ 3 = Matrix.scalar (Fin 6) (e κ) := by
+    rw [← map_pow e.toRingHom.mapMatrix S 3, h]
+    ext i j
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.scalar_apply,
+      Matrix.diagonal_apply]
+    split_ifs <;> simp
+  have h3 := CFSG.GGQ2Prime.eq_one_of_det_eq_one_of_pow_three_eq_scalar h1 h2
+  exact e.injective (by rw [h3, map_one])
+
+end S2MathAs3_1615

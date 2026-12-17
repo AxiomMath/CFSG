@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs16
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -30,33 +31,6 @@ theorem rk2_exists_realizer (hp : p.Prime) (h1 : 1 ≤ GLATwoLocalRank p Y) :
   rw [hAcard, hS, ← hH]
 
 end Realizer
-
-theorem rk2_isElemAbelian_sup_zpowers {G : Type} [Group G] {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A)
-    {c : G} (hc : c ^ p = 1) (hcomm : ∀ a ∈ A, a * c = c * a) :
-    IsElemAbelian p (A ⊔ Subgroup.zpowers c) := by
-  have hcl : A ⊔ Subgroup.zpowers c = Subgroup.closure ((A : Set G) ∪ {c}) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, ← Subgroup.zpowers_eq_closure]
-  rw [hcl]
-  have hpair : ((A : Set G) ∪ {c}).Pairwise Commute := by
-    intro x hx y hy hxy
-    rcases hx with hx | hx <;> rcases hy with hy | hy
-    · exact isElemAbelian_commute hA hx hy
-    · rw [Set.mem_singleton_iff.1 hy]; exact hcomm x hx
-    · rw [Set.mem_singleton_iff.1 hx]; exact (hcomm y hy).symm
-    · exact absurd ((Set.mem_singleton_iff.1 hx).trans (Set.mem_singleton_iff.1 hy).symm) hxy
-  have hcomm' := Subgroup.isMulCommutative_closure hpair
-  refine ⟨hcomm', fun x hx => ?_⟩
-  refine Subgroup.closure_induction (p := fun x _ => x ^ p = 1) ?_ ?_ ?_ ?_ hx
-  · intro x hx
-    rcases hx with hx | hx
-    · exact hA.2 x hx
-    · rw [Set.mem_singleton_iff.1 hx]; exact hc
-  · exact one_pow p
-  · intro x y hx hy hx1 hy1
-    have hxy : Commute x y := Subtype.ext_iff.1 (hcomm'.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [hxy.mul_pow, hx1, hy1, one_mul]
-  · intro x hx hx1
-    rw [inv_pow, hx1, inv_one]
 
 section Main
 
@@ -165,7 +139,7 @@ theorem rk2_twoLocal_add_one_le (hp : p.Prime) {K X : Subgroup G} (hKX : K ≤ X
     have hnorm : Subgroup.zpowers c' ≤ Subgroup.normalizer ((A.map i : Subgroup ↥X) : Set ↥X) := by
       rw [Subgroup.zpowers_le]
       exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun a ha => hcomm' a ha)
-    have hmul := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     have hCcard : Nat.card (Subgroup.zpowers c') = p := by
       rw [Nat.card_zpowers, orderOf_eq_prime hc'p hc'1]
     have hinf : Nat.card ↥(A.map i ⊓ Subgroup.zpowers c') = 1 := by

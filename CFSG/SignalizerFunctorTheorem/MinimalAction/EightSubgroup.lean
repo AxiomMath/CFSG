@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.CyclicThree
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
 
 public section
 
@@ -30,11 +31,6 @@ namespace EightSetting
 variable {P : Subgroup G} {d : G} {W : Subgroup G}
 
 omit [Finite G] in
-private theorem mem_omegaCenter_iff {q : ℕ} {T : Subgroup G} {z : G} :
-    z ∈ omegaCenter q T ↔ z ∈ T ∧ (∀ t ∈ T, z * t = t * z) ∧ z ^ q = 1 :=
-  Iff.rfl
-
-omit [Finite G] in
 private theorem normal_omegaCenter {T : Subgroup G} (hT : T.Normal) :
     (omegaCenter 2 T).Normal where
   conj_mem z hz g := by
@@ -53,26 +49,12 @@ private theorem isElemAbelian_omegaCenter (T : Subgroup G) :
   exact (mem_omegaCenter_iff.1 a.2).2.1 b (mem_omegaCenter_iff.1 b.2).1
 
 omit [Finite G] in
-private theorem mem_normalizer_of_normal {N : Subgroup G} (hN : N.Normal) (g : G) :
-    g ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.normalizer_eq_top_iff.2 hN]
-  exact Subgroup.mem_top g
-
-omit [Finite G] in
 private theorem mem_centralizer_zpowers {y z : G} (hyz : y * z = z * y) :
     z ∈ Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
   exact (Commute.zpow_left (show Commute y z from hyz) k).eq
-
-private theorem two_dvd_natCard_of_ne_bot {H : Subgroup G} (hH : IsPGroup 2 H) (hne : H ≠ ⊥) :
-    2 ∣ Nat.card H := by
-  obtain ⟨n, hn⟩ := hH.exists_card_eq
-  rcases n with _ | n
-  · exact absurd (Subgroup.card_eq_one.1 (hn.trans (pow_zero 2))) hne
-  · rw [hn]
-    exact dvd_pow_self 2 n.succ_ne_zero
 
 private theorem exists_mem_orderOf_eq_two {H : Subgroup G} (hH : 2 ∣ Nat.card H) :
     ∃ x ∈ H, orderOf x = 2 := by
@@ -98,7 +80,7 @@ private theorem P_ne_bot (h : EightSetting P d W) : P ≠ ⊥ := by
 private theorem omegaCenter_ne_bot (h : EightSetting P d W) : omegaCenter 2 P ≠ ⊥ := by
   have hmod := centralizer_card_modEq 2 Nat.prime_two P P h.pgroup Subgroup.le_normalizer
   obtain ⟨x, hx, hx2⟩ := exists_mem_orderOf_eq_two
-    ((hmod.dvd_iff dvd_rfl).1 (two_dvd_natCard_of_ne_bot h.pgroup (P_ne_bot h)))
+    ((hmod.dvd_iff dvd_rfl).1 (two_dvd_card_of_ne_bot h.pgroup (P_ne_bot h)))
   obtain ⟨hxP, hxC⟩ := Subgroup.mem_inf.1 hx
   have hxZ : x ∈ omegaCenter 2 P := by
     refine mem_omegaCenter_iff.2
@@ -153,7 +135,7 @@ private theorem le_omegaCenter_aux (h : EightSetting P d W) {U : Subgroup G}
     W ≤ omegaCenter 2 P := by
   have hUe : IsElemAbelian 2 U := elementary_abelian_of_le 2 (isElemAbelian_omegaCenter P) hUZ
   have hUW : U ≤ W := by
-    have hsup : IsElemAbelian 2 (W ⊔ U) := isElemAbelian_sup h.elem hUe fun a ha b hb =>
+    have hsup : IsElemAbelian 2 (W ⊔ U) := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm h.elem hUe fun a ha b hb =>
       Subgroup.mem_centralizer_iff.1 (hUC hb) a ha
     have hW : W = W ⊔ U := Subgroup.eq_of_le_of_card_ge le_sup_left
       (by rw [card_eq_four h]; exact h.rank _ hsup)
@@ -171,9 +153,9 @@ theorem eq_omegaCenter (h : EightSetting P d W) : W = omegaCenter 2 P := by
   have hZ := normal_omegaCenter h.normal
   have hZe := isElemAbelian_omegaCenter P
   have hmod := centralizer_card_modEq 2 Nat.prime_two W (omegaCenter 2 P)
-    (elementary_abelian_isPGroup 2 W h.elem) fun w _ => mem_normalizer_of_normal hZ w
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 W h.elem) fun w _ => FeitThompson.mem_normalizer_of_normal hZ w
   have h2Z : 2 ∣ Nat.card (omegaCenter 2 P) :=
-    two_dvd_natCard_of_ne_bot (elementary_abelian_isPGroup 2 _ hZe) (omegaCenter_ne_bot h)
+    two_dvd_card_of_ne_bot (RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 _ hZe) (omegaCenter_ne_bot h)
   have hWZ : W ≤ omegaCenter 2 P :=
     le_omegaCenter_aux (U := omegaCenter 2 P ⊓ Subgroup.centralizer (W : Set G)) h inf_le_left
       inf_le_right (normalizes_inf h) ((hmod.dvd_iff dvd_rfl).1 h2Z)
@@ -218,7 +200,7 @@ theorem star (h : EightSetting P d W) {y : G} (hy : IsPGroup 3 (Subgroup.zpowers
     (∀ z ∈ W, y * z = z * y → z = 1) ∧ (∀ g ∈ P, y * g = g * y → g = 1) ∧ y ^ 3 = 1 := by
   have hWZ := eq_omegaCenter h
   have hWn : W.Normal := h.normal_left
-  have hW1 := eq_one_of_commute h hy (mem_normalizer_of_normal hWn y) hyW
+  have hW1 := eq_one_of_commute h hy (FeitThompson.mem_normalizer_of_normal hWn y) hyW
   have hP1 : ∀ g ∈ P, y * g = g * y → g = 1 := by
     intro g hgP hyg
     by_contra hg1
@@ -237,12 +219,12 @@ theorem star (h : EightSetting P d W) {y : G} (hy : IsPGroup 3 (Subgroup.zpowers
       have ha' : a ∈ omegaCenter 2 P := by rwa [← hWZ]
       exact (Commute.zpow_right
         (show Commute a (g ^ n) from (mem_omegaCenter_iff.1 ha').2.1 _ htP) k).eq
-    have hE := isElemAbelian_sup h.elem (isElemAbelian_zpowers ht2) hcomm
+    have hE := HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm h.elem (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht2) hcomm
     have hEW : W = W ⊔ Subgroup.zpowers (g ^ n) := Subgroup.eq_of_le_of_card_ge le_sup_left
       (by rw [card_eq_four h]; exact h.rank _ hE)
     exact htW (by rw [hEW]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
   refine ⟨hW1, hP1, ?_⟩
-  have hcube := cube_centralizes h.pgroup (mem_normalizer_of_normal h.normal y) hy hP1
+  have hcube := cube_centralizes h.pgroup (FeitThompson.mem_normalizer_of_normal h.normal y) hy hP1
     fun E _ hE => h.rank E hE
   have hy3 : y ^ 3 ∈ P := h.selfCentralizing _ fun g hg => (hcube g hg).symm
   obtain ⟨a, ha⟩ := h.pgroup.exists_orderOf_dvd_pow ⟨y ^ 3, hy3⟩

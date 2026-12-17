@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11G2Q8LeviG2
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartE
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aCartA
 public import CFSG.Quasithin.Vol2.Ch11SecSFactsCartan
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -114,7 +115,7 @@ theorem gammaW_one_eqG [Finite K] (h4 : 4 ≤ Nat.card K) (hf : IsCoord (lmG K) 
     Ch11.SecS.gammaW H (hf.pre (gmapG g (stdF K 1)).toAddSubgroup) =
       (stabV0 K).map (psiG hc0 hc1 π g) := by
   change perfectCore (H ⊓ Ch11.SecA.stabW _) = _
-  rw [← map_stabQ_eq hf hc0 hc1 g, perfectCore_map _ (psiG_injective hf hc0 hc1 g),
+  rw [← map_stabQ_eq hf hc0 hc1 g, H13.F431.perfectCore_map_of_injective _ (psiG_injective hf hc0 hc1 g),
     perfectCore_stabQ_one h4]
 
 theorem gammaW_two_eqG (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ ≠ 0) (hc1 : c₀ ≠ 1)
@@ -122,7 +123,7 @@ theorem gammaW_two_eqG (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ �
     Ch11.SecS.gammaW H (hf.pre (gmapG g (stdF K 2)).toAddSubgroup) =
       (perfectCore (stabQ (stdF K 2))).map (psiG hc0 hc1 π g) := by
   change perfectCore (H ⊓ Ch11.SecA.stabW _) = _
-  rw [← map_stabQ_eq hf hc0 hc1 g, perfectCore_map _ (psiG_injective hf hc0 hc1 g)]
+  rw [← map_stabQ_eq hf hc0 hc1 g, H13.F431.perfectCore_map_of_injective _ (psiG_injective hf hc0 hc1 g)]
 
 end Real
 
@@ -132,7 +133,7 @@ theorem factCartanG2_holds : Ch11.SecS.FactCartanG2 := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have := finite_cayleyGroup (F := K)
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   rw [eq_map_psiG_of_sylow hg, inf_normalizer_eqG hf hc0 hc1 g] at hD

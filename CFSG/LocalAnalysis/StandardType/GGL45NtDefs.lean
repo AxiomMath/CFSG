@@ -191,3 +191,19 @@ theorem ggL45TorusH_of_parts {p : ℕ} {K : Type*} [Group K] {R : Type} [Group R
   exact ⟨s, hs, c, k, hk, hc, H1, H2, H3, h4⟩
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.HardMathSupport.C14Cl
+open CFSG
+open CFSG.Open
+open CFSG.StandardType
+
+public theorem cLG1_mono {p : ℕ} {R : Type} [Group R] {I F F' : Set (MulAut R)}
+    (hFF' : F ⊆ F') (h : GGL45NtCore p R I F') : GGL45NtCore p R I F := by
+  intro hRsimple hRnonab Ebar f' hEab hcard hEbarI hf'p hconj hcomm hSat
+  obtain ⟨f, hfF', u, huI, hford, hf'eq⟩ := hconj
+  exact h hRsimple hRnonab Ebar f' hEab hcard hEbarI hf'p
+    ⟨f, hFF' hfF', u, huI, hford, hf'eq⟩ hcomm hSat
+
+end CFSG.HardMathSupport.C14Cl

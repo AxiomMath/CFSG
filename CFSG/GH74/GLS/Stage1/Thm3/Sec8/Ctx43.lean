@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx42
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -33,7 +35,7 @@ theorem S_eq_sup (hY : YData S K₁ W₂ U h Y) : S = Y ⊔ Nh S h := by
 
 theorem card_S (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)
     (hY : YData S K₁ W₂ U h Y) : Nat.card ↥S = 64 * Nat.card ↥(Nh S h) := by
-  have h1 := Basic.card_sup_mul_card_inf' (A := Y) (B := Nh S h) hY.Nh_le_normalizer
+  have h1 := M.card_sup_mul_card_inf (A := Y) (B := Nh S h) hY.Nh_le_normalizer
   rw [hY.Y_inf_Nh hII hs, Subgroup.card_bot, mul_one, ← hY.S_eq_sup, hY.card] at h1
   exact h1
 
@@ -94,7 +96,7 @@ theorem card_Nh_eq_two_mul (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W
     intro b hb hbn
     have hbW : b ∉ Wsub S U := fun h' => hbn (Subgroup.mem_inf.2 ⟨hb, h'⟩)
     exact Subgroup.mem_inf.2 ⟨mul_mem hb ht, hs.not_mem_W_mul hII hb.1 ht.1 hbW htW⟩
-  have h1 := Basic.card_mul_relIndex_of_le hle
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hle
   rw [h2] at h1
   omega
 

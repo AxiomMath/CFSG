@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltGenRootK
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixAut
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import Certificates.Kernel.LocalComp.SixAut
 
 public section
 
@@ -35,30 +38,26 @@ theorem liftA_fix_iff (hn : 6 ≤ n) (z : alternatingGroup (Fin n)) (y : Fin n) 
   rw [liftA_apply_castLE, (Fin.castLEEmb _).injective.eq_iff, (tau45 hn).injective.eq_iff]
 
 theorem support_liftA_eq_iff (hn : 6 ≤ n) (z₁ z₂ : alternatingGroup (Fin n)) :
-    (liftA hn z₁ : Perm (Fin (n + 4))).support = (liftA hn z₂ : Perm (Fin (n + 4))).support ↔
+    (liftA hn z₁ : Perm (Fin (n + 4))).supportFinset = (liftA hn z₂ : Perm (Fin (n + 4))).supportFinset ↔
       ∀ y : Fin n, (z₁ : Perm (Fin n)) y = y ↔ (z₂ : Perm (Fin n)) y = y := by
   constructor
   · intro h y
     have h1 : Fin.castLEEmb (by omega : n ≤ n + 4) (tau45 hn y) ∈
-        (liftA hn z₁ : Perm (Fin (n + 4))).support ↔
+        (liftA hn z₁ : Perm (Fin (n + 4))).supportFinset ↔
         Fin.castLEEmb (by omega : n ≤ n + 4) (tau45 hn y) ∈
-          (liftA hn z₂ : Perm (Fin (n + 4))).support := by rw [h]
-    rw [mem_support, mem_support, not_iff_not, liftA_fix_iff, liftA_fix_iff] at h1
+          (liftA hn z₂ : Perm (Fin (n + 4))).supportFinset := by rw [h]
+    rw [mem_supportFinset_iff, mem_supportFinset_iff, not_iff_not, liftA_fix_iff,
+      liftA_fix_iff] at h1
     exact h1
   · intro h
     ext p
-    rw [mem_support, mem_support, not_iff_not]
+    rw [mem_supportFinset_iff, mem_supportFinset_iff, not_iff_not]
     by_cases hp : p ∈ Set.range (Fin.castLEEmb (by omega : n ≤ n + 4))
     · obtain ⟨i, rfl⟩ := hp
       obtain ⟨y, rfl⟩ := (tau45 hn).surjective i
       rw [liftA_fix_iff, liftA_fix_iff]
       exact h y
     · rw [liftA_apply_of_not_mem hn z₁ hp, liftA_apply_of_not_mem hn z₂ hp]
-
-theorem card_support_of_cycleType {α : Type*} [Fintype α] [DecidableEq α] {π : Perm α}
-    (hπ : π.cycleType = {2, 2}) : π.support.card = 4 := by
-  rw [← sum_cycleType, hπ]
-  rfl
 
 end Lift
 
@@ -72,7 +71,7 @@ theorem mem_normalizer_of_conj_mem_centralizer {t a b : G} (ht1 : t ≠ 1) (ht2 
     (ha : a⁻¹ * t * a ∈ centralizer (A : Set G)) (hb : b⁻¹ * t * b ∈ centralizer (A : Set G)) :
     b⁻¹ * a ∈ normalizer (A : Set G) := by
   have hc := s.sec3
-  have hKt := RankTwoSporadic.tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+  have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
   by_contra hN
   have hN' : b⁻¹ * a ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rwa [normalizer_centralizer_eq hc.hyp.standard]
@@ -131,15 +130,15 @@ theorem conj_mem_centralizer_of_fix {γ π : alternatingGroup (Fin (n + 4))}
   rw [← map_mul, ← map_mul, hc]
 
 theorem support_eq_of_mem_centralizer {π : alternatingGroup (Fin (n + 4))}
-    (hπ : Φ π ∈ centralizer (A : Set G)) (h4 : (π : Perm (Fin (n + 4))).support.card = 4) :
-    (π : Perm (Fin (n + 4))).support = Finset.univ.map (Fin.natAddEmb n) := by
-  have hsub : (π : Perm (Fin (n + 4))).support ⊆ Finset.univ.map (Fin.natAddEmb n) := by
+    (hπ : Φ π ∈ centralizer (A : Set G)) (h4 : (π : Perm (Fin (n + 4))).supportFinset.card = 4) :
+    (π : Perm (Fin (n + 4))).supportFinset = Finset.univ.map (Fin.natAddEmb n) := by
+  have hsub : (π : Perm (Fin (n + 4))).supportFinset ⊆ Finset.univ.map (Fin.natAddEmb n) := by
     intro x hx
     rw [Finset.mem_map]
     by_cases hxn : (x : ℕ) < n
     · exfalso
       have h1 := s.fix_of_mem_centralizer hπ ⟨x, hxn⟩
-      rw [mem_support] at hx
+      rw [mem_supportFinset_iff] at hx
       apply hx
       have h2 : (Fin.castLEEmb (by omega : n ≤ n + 4) ⟨x, hxn⟩ : Fin (n + 4)) = x :=
         Fin.ext (by simp)
@@ -156,7 +155,7 @@ theorem support_eq_of_conj_mem_centralizer {π₁ π₂ : alternatingGroup (Fin 
     (h2 : (π₂ : Perm (Fin (n + 4))).cycleType = {2, 2})
     (hx1 : x⁻¹ * Φ π₁ * x ∈ centralizer (A : Set G))
     (hx2 : x⁻¹ * Φ π₂ * x ∈ centralizer (A : Set G)) :
-    (π₁ : Perm (Fin (n + 4))).support = (π₂ : Perm (Fin (n + 4))).support := by
+    (π₁ : Perm (Fin (n + 4))).supportFinset = (π₂ : Perm (Fin (n + 4))).supportFinset := by
   obtain ⟨γ, hγ⟩ := exists_conj_eq_of_cycleType_eq (σ := rootLast n) (τ := π₁)
     (by rw [cycleType_rootLast, h1]) rootLast_mul_rootLast rootLast_ne_one
   have hr : (Φ γ)⁻¹ * Φ π₁ * Φ γ = Φ (rootLast n) := by
@@ -195,7 +194,7 @@ theorem support_eq_of_conj_mem_centralizer {π₁ π₂ : alternatingGroup (Fin 
         (γ : Perm (Fin (n + 4)))⁻¹ := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
     group
-  rw [e1, e2, support_conj, support_conj, hs1, hs2]
+  rw [e1, e2, supportFinset_conj, supportFinset_conj, hs1, hs2]
 
 end AltGenSetting
 
@@ -204,8 +203,8 @@ theorem cycleType_liftA_of_le_seven {n : ℕ} (hn : 6 ≤ n) (h7 : n ≤ 7)
     ((liftA hn w : alternatingGroup (Fin (n + 4))) : Perm (Fin (n + 4))).cycleType = {2, 2} := by
   have hw2 : (w : Perm (Fin n)) * w = 1 := congrArg Subtype.val h2
   have hw1 : (w : Perm (Fin n)) ≠ 1 := fun h => h1 (Subtype.ext h)
-  have hle : (w : Perm (Fin n)).support.card ≤ n := by
-    have := Finset.card_le_univ (w : Perm (Fin n)).support
+  have hle : (w : Perm (Fin n)).supportFinset.card ≤ n := by
+    have := Finset.card_le_univ (w : Perm (Fin n)).supportFinset
     rwa [Fintype.card_fin] at this
   have hct : (w : Perm (Fin n)).cycleType = {2, 2} := by
     rcases cycleType_of_mul_self hw1 hw2 (mem_alternatingGroup.mp w.2) (by omega) with h | h
@@ -213,7 +212,7 @@ theorem cycleType_liftA_of_le_seven {n : ℕ} (hn : 6 ≤ n) (h7 : n ≤ 7)
     · exfalso
       have h8 := sum_cycleType (w : Perm (Fin n))
       rw [h] at h8
-      have h8' : (w : Perm (Fin n)).support.card = 8 := by rw [← h8]; rfl
+      have h8' : (w : Perm (Fin n)).supportFinset.card = 8 := by rw [← h8]; rfl
       omega
   rw [coe_liftA, cycleType_viaEmbeddingHom', cycleType_conj, hct]
 
@@ -258,16 +257,16 @@ theorem exists_conjPerm_six {x : G}
     rw [← hγ₀, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Perm.mul_apply,
       Perm.mul_apply, Perm.coe_inv, symm_apply_apply,
       s.fix_of_mem_centralizer s.rootLast_mem_centralizer i]
-  have hsupp : (liftA s.six_le a6d1 : Perm (Fin (6 + 4))).support =
-      (liftA s.six_le a6d2 : Perm (Fin (6 + 4))).support :=
+  have hsupp : (liftA s.six_le a6d1 : Perm (Fin (6 + 4))).supportFinset =
+      (liftA s.six_le a6d2 : Perm (Fin (6 + 4))).supportFinset :=
     (support_liftA_eq_iff s.six_le a6d1 a6d2).mpr (by decide)
   have hfix2 : ∀ i : Fin 6, (liftA s.six_le a6d2 : Perm (Fin (6 + 4)))
       ((γ₀ : Perm (Fin (6 + 4))) (Fin.castLEEmb (by omega : 6 ≤ 6 + 4) i)) =
         (γ₀ : Perm (Fin (6 + 4))) (Fin.castLEEmb (by omega : 6 ≤ 6 + 4) i) := by
     intro i
     by_contra hne
-    have h1 := mem_support.mpr hne
-    rw [← hsupp, mem_support] at h1
+    have h1 := mem_supportFinset_iff.mpr hne
+    rw [← hsupp, mem_supportFinset_iff] at h1
     exact h1 (hfix1 i)
   have hK1 := s.conj_mem_centralizer_of_fix hfix1
   have hK2 := s.conj_mem_centralizer_of_fix hfix2
@@ -302,7 +301,7 @@ theorem exists_conjPerm_six {x : G}
     hw1' (Subtype.ext h)
   have hw2q : ((α a6d2 : alternatingGroup (Fin 6)) : Perm (Fin 6)) ≠ 1 := fun h =>
     hw2' (Subtype.ext h)
-  obtain ⟨σ, -, hσ⟩ := four6_check ((α a6d1 : alternatingGroup (Fin 6)) : Perm (Fin 6)) hw1p hw1q
+  obtain ⟨σ, -, hσ⟩ := CertificateChecks.KernelLC.SixAut.invGood ((α a6d1 : alternatingGroup (Fin 6)) : Perm (Fin 6)) hw1p hw1q
     (mem_alternatingGroup.mp (α a6d1).2) ((α a6d2 : alternatingGroup (Fin 6)) : Perm (Fin 6))
     hw2p hw2q hne.symm hcomm (mem_alternatingGroup.mp (α a6d2).2)
   rcases hσ with ⟨h1, h2⟩ | ⟨h1, h2⟩

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.OpsW4N
 public import CFSG.Certificates.Kernel.OpsMcertNSound
 public import CFSG.Certificates.Kernel.OpsLayKSnd
 import CFSG.Certificates.Kernel.OpsKSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem w4Check_of_N {A B : Nat} {D : W4Data} (eA : O₀.decode D.base.seedA = H
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hn, hp⟩, hout⟩, hinv⟩, hr⟩ := h
   obtain ⟨Rl, hk, hlen, hR⟩ := regs_of_N H eA eB hA hB hp hr
-  rw [forceL_eq, forceB_eq] at hk
+  rw [CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, J3Rec.forceB_eq] at hk
   unfold w4OK at hk
   simp only [Bool.and_eq_true] at hk
   obtain ⟨⟨⟨hel, hTT⟩, hmove⟩, hcomm⟩ := hk
@@ -139,7 +140,7 @@ theorem w4Check_of_L {c : Lay} {d A B : Nat} {LA LB : List Char} {D : W4Data}
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc]
   refine ⟨h2, hlt, houts, hinv, Snd.elemOK_of hc hp hxs htk hel,
     Snd.eq_of_rel (Snd.rel_mul hc hp hT hT) (Snd.rel_one hc hp) hTT, ?_, ?_⟩
-  · refine Snd.any_mono (fun k hk hb => ?_) hmove
+  · refine any_mono (fun k hk hb => ?_) hmove
     exact Snd.vne_of_vrel hc hp (Snd.vrel_vmul hc hp (Snd.vrel_unit hc hp (htk k hk)) hT)
       (Snd.vrel_unit hc hp (htk k hk)) (Snd.ne_of_not_beq hb)
   · refine List.all_eq_true.2 fun r hr => ?_

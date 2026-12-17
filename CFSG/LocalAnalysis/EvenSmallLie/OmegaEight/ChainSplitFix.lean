@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitTilData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainTransfer
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainZ4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -200,7 +202,7 @@ theorem two_mul_card_le' [Finite G] {t : G} {n : ℕ}
     exact (Commute.zpow_right (hDu d hd) n)
   set B : Subgroup G := D ⊔ zpowers u
   have hBc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
-    Stage1.sup_comm_of hDc (fun x hx y hy => by
+    sup_comm_of hDc (fun x hx y hy => by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hx
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hy
       rw [← _root_.zpow_add, ← _root_.zpow_add, add_comm]) hcomm hx hy
@@ -216,9 +218,9 @@ theorem two_mul_card_le' [Finite G] {t : G} {n : ℕ}
     · exact absurd h h2
     · exact h
   have hB2 : IsPGroup 2 B := IsPGroup.to_sup_of_normal_left' hD2 hu2'
-    (zpowers_le.2 (mem_normalizer_of_conj_mem fun d hd => by
+    (zpowers_le.2 (mem_normalizer_of_forall fun d hd => by
       rw [← hDu d hd, mul_inv_cancel_right]; exact hd))
-  have hlt : D < B := lt_of_le_of_ne le_sup_left fun h => huD (h ▸ mem_sup_right (mem_zpowers u))
+  have hlt : D < B := lt_of_le_of_ne le_sup_left fun h => huD (h ▸ Subgroup.mem_sup_right (mem_zpowers u))
   have hcard : 2 * Nat.card D ≤ Nat.card B := by
     obtain ⟨m, hm⟩ := card_dvd_of_le hlt.le
     have hne : Nat.card D ≠ Nat.card B := fun h => hlt.ne (eq_of_le_of_card_ge hlt.le h.ge)
@@ -231,7 +233,7 @@ theorem two_mul_card_le' [Finite G] {t : G} {n : ℕ}
   have hB'le : B' ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [mem_centralizer_singleton_iff]
-    have hxu : x * u = u * x := hBc x hx u (mem_sup_right (mem_zpowers u))
+    have hxu : x * u = u * x := hBc x hx u (Subgroup.mem_sup_right (mem_zpowers u))
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
     rw [hu] at hxu
     calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group

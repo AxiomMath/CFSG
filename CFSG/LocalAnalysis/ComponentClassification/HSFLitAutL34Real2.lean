@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Real
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Model2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.ComponentClassification.HSFLit.AutL34
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.GrSLit
 open CFSG.ComponentClassification.UnbalancedLayer Subgroup
-
-theorem pow_two_eq_64 {k m : ℕ} (h : 2 ^ k * m = 20160) (hm : ¬ 2 ∣ m) : 2 ^ k = 64 := by
-  have hk : k < 15 := by
-    by_contra hk
-    have : 2 ^ 15 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hm0 : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at h)
-    nlinarith
-  interval_cases k <;> omega
 
 theorem pow_two_le_64 {k : ℕ} (h : 2 ^ k ∣ 20160) : 2 ^ k ≤ 64 := by
   obtain ⟨m, hm⟩ := h
@@ -160,7 +153,7 @@ theorem img_inf_K_eq {Sg : Subgroup G}
       ((GrS4.isPGroup_of_isSylowTwoIn hP).comap_subtype (K := K)).map κ
     obtain ⟨k, hk⟩ := hp.exists_card_eq
     rw [hk] at h1 ⊢
-    exact pow_two_eq_64 h1 hodd
+    exact card_eq_64 h1 hodd
   have hle : Nat.card ↥(ρ.img Sg ⊓ S) ≤ 64 := by
     have hp : IsPGroup 2 ↥(ρ.img Sg ⊓ S) :=
       (ρ.img_isPGroup (GrS4.isPGroup_of_isSylowTwoIn hS)).to_le inf_le_left

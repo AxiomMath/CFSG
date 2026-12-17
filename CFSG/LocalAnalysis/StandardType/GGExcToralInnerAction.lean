@@ -70,12 +70,6 @@ theorem exists_smul_eq_neg_E7_E8 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) :
   · exact ⟨e7Neg, e7Neg_smul⟩
   · exact ⟨e8Neg, e8Neg_smul⟩
 
-theorem mul_comm_of_smul_eq_neg {τ : Tag} {w₀ : WeylGroup τ}
-    (hw₀ : ∀ v : Fin τ.rank → ℤ, w₀ • v = -v) (u : WeylGroup τ) : u * w₀ = w₀ * u := by
-  apply eq_of_smul_eq_smul (α := Fin τ.rank → ℤ)
-  intro v
-  rw [mul_smul, mul_smul, hw₀, hw₀, smul_neg]
-
 theorem canonicalRep_conj_rootDiagUnit_of_smul_eq_neg {τ : Tag} {L : Type} [Field L]
     {w₀ : WeylGroup τ} (hw₀ : ∀ v : Fin τ.rank → ℤ, w₀ • v = -v) (b : Fin τ.rank → Lˣ) :
     canonicalRep (coxeterSystem τ) L w₀ * rootDiagUnit τ b *
@@ -94,7 +88,7 @@ theorem canonicalRep_mul_comm_of_smul_eq_neg {τ : Tag} {R : Type} [CommRing R] 
         (canonicalRep (coxeterSystem τ) R v * canonicalRep (coxeterSystem τ) R w) := by
   rw [← CFSG.RankThree.PartOne.Q1327T.canonicalRep_mul_charTwo v w,
     ← CFSG.RankThree.PartOne.Q1327T.canonicalRep_mul_charTwo,
-    ← CFSG.RankThree.PartOne.Q1327T.canonicalRep_mul_charTwo, mul_comm_of_smul_eq_neg hw₀]
+    ← CFSG.RankThree.PartOne.Q1327T.canonicalRep_mul_charTwo, pnx_mul_comm_of_neg hw₀]
 
 theorem finite_fixed_le_map_adjointGroup_E7_E8 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Type}
     [Field K] [Finite K] [CharP K 2] (Fr : AlgebraicClosure K →+* AlgebraicClosure K)
@@ -147,7 +141,7 @@ theorem exists_conj_eq_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Ty
   have hFbc : ∀ y : ModGL τ (AlgebraicClosure K),
       entrywiseFrobGL τ (AlgebraicClosure K) 2 f y =
         baseChangeGL (iterateFrobenius (AlgebraicClosure K) 2 f) y := fun y =>
-    units_map_entrywiseHom_eq_baseChangeGL _ y
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL _ y
   have hbcinj : Function.Injective
       (baseChangeGL (τ := τ) (algebraMap K (AlgebraicClosure K))) :=
     baseChangeGL_injective (algebraMap K (AlgebraicClosure K))
@@ -156,7 +150,7 @@ theorem exists_conj_eq_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Ty
       ((x : adjointGroup τ K) : ModGL τ K) * g ∈ torusGroup τ (AlgebraicClosure K) :=
     fun x => hgT _ (Subgroup.mem_map_of_mem _ x.2)
   choose a ha using fun x : E =>
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup (hmemT x)
+    ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (hmemT x)
   have hgx : ∀ x : E, g * rootDiagUnit τ (a x) * g⁻¹ =
       baseChangeGL (algebraMap K (AlgebraicClosure K))
         ((x : adjointGroup τ K) : ModGL τ K) := by
@@ -280,7 +274,7 @@ theorem exists_conj_eq_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Ty
     have hDd : ∀ x : E, baseChangeGL δ'.toRingHom (rootDiagUnit τ (a x)) =
         rootDiagUnit τ (a x) ^ m := by
       intro x
-      rw [baseChangeGL_rootDiagUnit, show rootDiagUnit τ (a x) ^ m =
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, show rootDiagUnit τ (a x) ^ m =
         rootDiagUnit τ (a x ^ m) from
           ((rootDiagUnitHom τ (AlgebraicClosure K)).map_pow (a x) m).symm]
       congr 1
@@ -297,7 +291,7 @@ theorem exists_conj_eq_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Ty
         ((x : adjointGroup τ K) : ModGL τ K) =
           r₂ * ((x : adjointGroup τ K) : ModGL τ K) ^ m * r₂⁻¹ := by
       intro x
-      rw [units_map_entrywiseHom_eq_baseChangeGL]
+      rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
       apply hbcinj
       rw [← hDφ, map_mul, map_mul, map_inv, map_pow, hr₂y, ← hg₁φ x, map_mul, map_mul, map_inv,
         hDd x, conj_pow]
@@ -315,7 +309,7 @@ theorem exists_conj_eq_of_toral {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Ty
   obtain ⟨g', hg', a', -, δ, -, hβx⟩ := CFSG.SeitzReduction.mem_diagonalFieldActors_E7_E8 hτ β
   obtain ⟨r₀, hr₀, hr₀x⟩ := hfield δ
   have hda : rootDiagUnit τ a' ∈ adjointGroup τ K :=
-    torusGroup_le_adjointGroup (full_of_E7_E8 hτ a')
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (full_of_E7_E8 hτ a')
   refine ⟨⟨g' * rootDiagUnit τ a' * r₀, mul_mem (mul_mem hg' hda) hr₀⟩, fun x hx => ?_⟩
   apply Subtype.ext
   rw [hβx x, show Units.map (entrywiseHom δ.toRingHom)

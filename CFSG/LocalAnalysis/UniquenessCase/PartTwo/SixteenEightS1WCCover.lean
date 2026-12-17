@@ -49,7 +49,7 @@ theorem s16w_isPGroup_ker_of_two_multiplier {Y : Type} [Group Y] [Finite Y]
   have hP2n : (R.map f).Normal :=
     Subgroup.Normal.map (CFSG.pCore_normal (p := 2) (G := Y)) f hf
   have hRle : R ≤ N := by
-    rcases CFSG.ASVolI.A129Aux.normal_eq_top_or_le_center hX hP2n with htop | hcen
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hX hP2n with htop | hcen
     · exfalso
       have h2X : IsPGroup 2 X := by
         have htop' : IsPGroup 2 ↥(⊤ : Subgroup X) := htop ▸ hP2
@@ -137,14 +137,7 @@ theorem s16w_isPGroup_ker_of_two_multiplier {Y : Type} [Group Y] [Finite Y]
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s16w_preBarSub_mono {M V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
-    {Xbar Ybar : Subgroup (MulAut (Vtil V₀ V hV))} (h : Xbar ≤ Ybar) :
-    preBarSub M V₀ V hV Xbar ≤ preBarSub M V₀ V hV Ybar := by
-  unfold preBarSub
-  exact inf_le_inf_left _ (Subgroup.map_mono (Subgroup.comap_mono h))
-
-private theorem s16w_layer_barImage {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
+public theorem s16w_layer_barImage {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
     {X : Subgroup G} {Kb : Subgroup (MulAut (Vtil V₀ V hV))}
     (hMs : D.M ≤ stabTil V₀ V) (hKM : Kb ≤ Mbar D.M V₀ V hV) (hXM : X ≤ D.M)
     (hbar : barSub V₀ V hV X = Kb) (hKq : CFSG.Open.IsQuasisimple ↥Kb)
@@ -162,71 +155,6 @@ private theorem s16w_layer_barImage {D : Data G} {V₀ V : Subgroup G} {hV : IsE
     exact CFSG.Open.IsQuasisimple.of_mulEquiv eB hKq
   exact le_antisymm (sSup_le fun _ hK => hK.1)
     (le_sSup ⟨le_rfl, CFSG.Open.IsSubnormal.refl B, hqB⟩)
-
-private theorem s16w_preBarSub_conj_mem {D : Data G} {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V}
-    (hMs : D.M ≤ stabTil V₀ V) (Xbar : Subgroup (MulAut (Vtil V₀ V hV)))
-    (hXbar_le : Xbar ≤ Mbar D.M V₀ V hV)
-    (hXbarN : (Xbar.subgroupOf (Mbar D.M V₀ V hV)).Normal) {m x : G} (hm : m ∈ D.M) :
-    x ∈ preBarSub D.M V₀ V hV Xbar ↔ m * x * m⁻¹ ∈ preBarSub D.M V₀ V hV Xbar := by
-  have hnorm := (Subgroup.normal_subgroupOf_iff_le_normalizer hXbar_le).1 hXbarN
-  constructor
-  · intro hx
-    obtain ⟨hxM, hxs, hxXbar⟩ := (mem_preBarSub D.M V₀ V hV Xbar).1 hx
-    have hst : m * x * m⁻¹ ∈ stabTil V₀ V :=
-      (stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem (hMs hm) hxs)
-        ((stabTil V₀ V).inv_mem (hMs hm))
-    refine (mem_preBarSub D.M V₀ V hV Xbar).2
-      ⟨D.M.mul_mem (D.M.mul_mem hm hxM) (D.M.inv_mem hm), hst, ?_⟩
-    have hact : actTil V₀ V hV ⟨m * x * m⁻¹, hst⟩ =
-        actTil V₀ V hV ⟨m, hMs hm⟩ * actTil V₀ V hV ⟨x, hxs⟩ *
-          (actTil V₀ V hV ⟨m, hMs hm⟩)⁻¹ := by
-      rw [show (⟨m * x * m⁻¹, hst⟩ : stabTil V₀ V) =
-          ⟨m, hMs hm⟩ * ⟨x, hxs⟩ * (⟨m, hMs hm⟩ : stabTil V₀ V)⁻¹ from
-        Subtype.ext (by simp [mul_assoc]), map_mul, map_mul, map_inv]
-    rw [hact]
-    have hmem := Subgroup.mem_normalizer_iff.1
-      (hnorm (actTil_mem_barSub V₀ V hV hm (hMs hm)))
-    exact (hmem (actTil V₀ V hV ⟨x, hxs⟩)).1 hxXbar
-  · intro hx
-    obtain ⟨hxM, hxs, hxXbar⟩ := (mem_preBarSub D.M V₀ V hV Xbar).1 hx
-    have hx_eq : x = m⁻¹ * (m * x * m⁻¹) * m := by group
-    have hxM' : x ∈ D.M := by
-      rw [hx_eq]
-      exact D.M.mul_mem (D.M.mul_mem (D.M.inv_mem hm) hxM) hm
-    have hxs' : x ∈ stabTil V₀ V := by
-      rw [hx_eq]
-      exact (stabTil V₀ V).mul_mem
-        ((stabTil V₀ V).mul_mem ((stabTil V₀ V).inv_mem (hMs hm)) hxs) (hMs hm)
-    refine (mem_preBarSub D.M V₀ V hV Xbar).2 ⟨hxM', hxs', ?_⟩
-    have hmsi : m⁻¹ ∈ stabTil V₀ V := (stabTil V₀ V).inv_mem (hMs hm)
-    have hact : actTil V₀ V hV ⟨x, hxs'⟩ =
-        actTil V₀ V hV ⟨m⁻¹, hmsi⟩ * actTil V₀ V hV ⟨m * x * m⁻¹, hxs⟩ *
-          (actTil V₀ V hV ⟨m⁻¹, hmsi⟩)⁻¹ := by
-      rw [show (⟨x, hxs'⟩ : stabTil V₀ V) =
-          ⟨m⁻¹, hmsi⟩ * ⟨m * x * m⁻¹, hxs⟩ * (⟨m⁻¹, hmsi⟩ : stabTil V₀ V)⁻¹ from
-        Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group),
-          map_mul, map_mul, map_inv]
-    rw [hact]
-    have hmem := Subgroup.mem_normalizer_iff.1
-      (hnorm (actTil_mem_barSub V₀ V hV (D.M.inv_mem hm) hmsi))
-    exact (hmem (actTil V₀ V hV ⟨m * x * m⁻¹, hxs⟩)).1 hxXbar
-
-omit [Finite G] in
-private theorem s16w_layer_top_of_O2E_eq {Y : Subgroup G} (hYE : F11.O2E Y = Y) :
-    CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)) = ⊤ := by
-  have hπ : Function.Surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) :=
-    QuotientGroup.mk'_surjective _
-  have hTop : (⊤ : Subgroup ↥Y).map Y.subtype = Y := by
-    rw [Subgroup.map_top, Subgroup.range_subtype]
-  have hcomap : (CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y))).comap
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) = ⊤ := by
-    apply Subgroup.map_injective Y.subtype_injective
-    change F11.O2E Y = (⊤ : Subgroup ↥Y).map Y.subtype
-    rw [hYE, hTop]
-  have h := Subgroup.map_comap_eq_self_of_surjective hπ
-    (CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)))
-  rw [hcomap, Subgroup.map_top_of_surjective _ hπ] at h
-  exact h.symm
 
 def S16wCover (D : Data G) (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
     (Xb : Subgroup (MulAut (Vtil V₀ V hV))) : Prop :=
@@ -262,7 +190,7 @@ theorem S16gRowCtx.cover_of_simple (h : S16gRowCtx D V₀ V L hV)
   have hX_le : X ≤ D.M := by rw [hXdef]; exact inf_le_left
   have hCX : F11.CTilde D.M V₀ V ≤ X := by
     rw [hXdef, cTilde_eq_preBarSub_bot hV hMn]
-    exact s16w_preBarSub_mono bot_le
+    exact s16g_preBarSub_mono bot_le
   have hbarX : barSub V₀ V hV X = Kb := by
     rw [hXdef, barSub_preBarSub]
     exact inf_eq_left.2 hKM
@@ -276,7 +204,7 @@ theorem S16gRowCtx.cover_of_simple (h : S16gRowCtx D V₀ V L hV)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     change x ∈ preBarSub D.M V₀ V hV Kb ↔ m * x * m⁻¹ ∈ preBarSub D.M V₀ V hV Kb
-    exact s16w_preBarSub_conj_mem hMs Kb hKM hKN hm
+    exact s16t_l4_preBarSub_conj_mem hMs Kb hKM hKN hm
   obtain ⟨Y, hY, -⟩ :=
     h.std.h119 V₀ V (Hyp125.hyp11 h.std.h127 h.setting.hyp16.hyp125) X hCX hX_le hlayerim
   have hY_le : Y ≤ D.M := hY.1.trans hX_le
@@ -322,7 +250,7 @@ theorem S16gRowCtx.cover_of_simple (h : S16gRowCtx D V₀ V L hV)
       (Subgroup.inclusion_injective hle)
   have hperfY : Group.IsPerfect ↥Y := Subgroup.isPerfect_iff.mpr hY.2.1
   have hlayerY : CFSG.Open.rankThreeLayer (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y)) = ⊤ :=
-    s16w_layer_top_of_O2E_eq hY.2.2.1
+    s16g_layer_top_of_O2E_eq hY.2.2.1
   let eQ : ↥Y ⧸ N ≃* ↥Kb :=
     (QuotientGroup.quotientKerEquivOfSurjective φ hφ).trans (MulEquiv.subgroupCongr hbarY)
   have hN2 : IsPGroup 2 ↥N :=
@@ -379,7 +307,7 @@ theorem S16gRowCtx.cover_lBar (h : S16gRowCtx D V₀ V L hV)
   refine h.cover_of_simple hLM
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 h.mBar_le_normalizer) hsimple ?_ hmult
   intro hc
-  exact CFSG.LocalAnalysis.GLTheoremA.SFM12.not_all_commute_of_quasisimple h.quasi
+  exact GLTheoremA.S11.y10xD_not_comm h.quasi
     fun a b => hc.is_comm.comm a b
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

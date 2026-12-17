@@ -81,7 +81,7 @@ theorem row329M12_holds :
         exact h2
       · exact hA.1 a ha b hb)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAG).toEquiv,
-      B45Mat.card_eq_two_pow_rk hA] at h8
+      B1.card_elemAbelian hA] at h8
     by_contra hlt
     push Not at hlt
     have : 2 ^ 4 ≤ 2 ^ rk ↥A := Nat.pow_le_pow_right (by norm_num) hlt

@@ -93,7 +93,7 @@ theorem perfRad_map_unipJ_singleton_le (h : BorelQuotient D n H π M) {J : Set (
   · refine CFSG.LieType.Steinberg.le_normalizer_sup ?_ ?_
     · exact (Subgroup.map_mono (hXU.trans (posUnipotent_le_unipJ J))).trans
         (map_unipJ_le_normalizer_map_unipRad h J)
-    · refine le_normalizer_of_le_centralizer ?_
+    · refine le_normalizer_of_le_centralizer' ?_
       rw [Subgroup.map_le_iff_le_comap]
       refine iSup₂_le fun k hk => ?_
       have hkj : k ≠ j := fun e => hk.2 (Set.mem_singleton_iff.2 e)

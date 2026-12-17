@@ -1,6 +1,9 @@
 module
 
 public import Std.Data.DTreeMap.Internal.Balancing
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -63,33 +66,9 @@ theorem Facts.order_lt (F : Facts N k cnt nx T par lab pos) {i i' : Nat} (h0 : 0
 
 end Facts
 
-theorem forIn_range'_yield {β : Type} (n s : Nat) (init : β)
-    (f : Nat → β → Id (ForInStep β)) (P : Nat → β → Prop)
-    (h : ∀ j < n, ∀ b, P j b → ∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P n (Id.run (forIn (List.range' s n) init f)) := by
-  induction n generalizing s init P with
-  | zero => simpa using h0
-  | succ n ih =>
-    rw [List.range'_succ, List.forIn_cons]
-    obtain ⟨b', hb, hP⟩ := h 0 (by omega) init h0
-    rw [Nat.add_zero] at hb
-    rw [hb]
-    have := ih (s + 1) b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by omega) b hbj
-      exact ⟨b'', by rw [show s + 1 + j = s + (j + 1) by omega]; exact e, p⟩) hP
-    simpa using this
-
 theorem push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i < a.size) :
     (a.push x)[i]! = a[i]! := by
   rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-theorem push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-
-theorem set_get {α : Type} [Inhabited α] {a : Array α} {y z : Nat} {v : α}
-    (hz : z < a.size) : (a.set! y v)[z]! = if y = z then v else a[z]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds y v) z (by simp; omega),
-    Array.getElem_setIfInBounds hz, getElem!_pos a z hz]
 
 abbrev St := Array Nat × Array Nat × Array Nat × Array Bool
 
@@ -189,13 +168,13 @@ theorem inner_step (F : Facts N k cnt nx T par lab pos) {h j : Nat} (hh : h < cn
         exact hget i a
       · have e : i = st.1.size := by omega
         subst e
-        have e1 : (st.2.1.push h)[st.1.size]! = h := by rw [← hp]; exact push_eq
-        have e2 : (st.2.2.1.push j)[st.1.size]! = j := by rw [← hl]; exact push_eq
+        have e1 : (st.2.1.push h)[st.1.size]! = h := by rw [← hp]; exact BfsReplay.push_eq
+        have e2 : (st.2.2.1.push j)[st.1.size]! = j := by rw [← hl]; exact BfsReplay.push_eq
         refine ⟨?_, ?_, ?_⟩
-        · rw [push_eq, ← hqm, hx]
+        · rw [BfsReplay.push_eq, ← hqm, hx]
         · rw [e1, ← hqm, hpq]
         · rw [e2, ← hqm, hlq]
-    · rw [Array.size_push, set_get (by omega)]
+    · rw [Array.size_push, set!_get' (by omega)]
       by_cases e : nx (T h) j = z
       · rw [ite_eq_left e]
         exact iff_of_true rfl ⟨st.1.size, by omega, by rw [← hqm, ← hx, e]⟩
@@ -313,7 +292,7 @@ theorem outer_spec (F : Facts N k cnt nx T par lab pos) :
     · have : i = 0 := by simp at hi; omega
       subst this
       simp [F.par_zero, F.lab_zero]
-    · rw [set_get (by simp; omega)]
+    · rw [set!_get' (by simp; omega)]
       by_cases e : T 0 = z
       · rw [ite_eq_left e]
         exact iff_of_true rfl ⟨0, by simp, e⟩

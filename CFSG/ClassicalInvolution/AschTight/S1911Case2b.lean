@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911C11
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem mem_W_of_comm_U (h11b : C19_11bTmp p f) (hd : Sec19DataT p f K z S W L t
     (haU : ∀ u ∈ K ⊓ W, a * u = u * a) : a ∈ W := by
   have haV := comm_V_of_comm_U hd haS hat haU
   have haW : a ∈ Subgroup.centralizer (W : Set G) := by
-    have h := mem_centralizer_sup_of (H₁ := K ⊓ W) (H₂ := V)
+    have h := mem_centralizer_sup (Z := K ⊓ W) (Z' := V)
       (Subgroup.mem_centralizer_iff.mpr fun u hu => (haU u hu).symm)
       (Subgroup.mem_centralizer_iff.mpr fun v hv => (haV v hv).symm)
     rwa [← sup_eq_inf_sup hd] at h

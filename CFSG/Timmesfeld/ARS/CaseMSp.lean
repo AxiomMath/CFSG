@@ -445,3 +445,28 @@ theorem Sec12.exists_aligned_sp (hS : Sec12 R A A₀) {E C : Subgroup G} {P Q : 
     hfr.commuting
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open scoped Matrix
+open CFSG
+open CFSG.Timmesfeld.ARS
+open CFSG.Timmesfeld.ARS.CaseM
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem schur_spForm_symm [CharP F 2] (u v : Fin n ⊕ Fin n → F) :
+    spForm u v = spForm v u := by
+  rw [spForm_comm u v, CharTwo.neg_eq]
+
+end CFSG.RankThree.GF2n.Tim79a
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open CFSG.Timmesfeld.ARS
+open CFSG.Timmesfeld.ARS.CaseM
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem tor_spForm_swap [CharP F 2] (u v : Fin n ⊕ Fin n → F) : spForm v u = spForm u v := by
+  rw [spForm_comm u v, CharTwo.neg_eq]
+
+end CFSG.RankThree.GF2n.Tim79a

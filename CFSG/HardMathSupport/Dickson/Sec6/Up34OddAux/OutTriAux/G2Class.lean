@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.G2Class
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,13 +34,13 @@ section G2
 theorem noL34Layer_fieldActor_odd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 3) (σ : K ≃+* K)
     (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) : NoL34Layer (fieldActor (t := TwistTag.D4) σ σ) := by
-  have := TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hs := isSimpleGroup_fixSubgroup_fieldActor_D4 ℓ f hℓ hℓ2 K hK σ hσ
   have hnab := nonabelian_fixSubgroup_fieldActor_D4 ℓ f hℓ hℓ2 K hK σ hσ
   refine noL34Layer_of_fixed_equiv _ (MulEquiv.refl _) hs hnab fun hT => ?_
   have h1 := card_eq_of_isLThreeFour hT
   rw [TriD4Aux.card_fixSubgroup_fieldActor hℓ hf hK σ hσ] at h1
-  have h2 := lt_lieOrderNumerator_g2 (TriD4Aux.three_le_pow_of_odd hℓ hℓ2 hf)
+  have h2 := lt_lieOrderNumerator_g2 (three_le_prime_pow hℓ hℓ2 hf)
   omega
 
 end G2

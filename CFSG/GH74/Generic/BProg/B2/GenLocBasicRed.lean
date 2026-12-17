@@ -22,7 +22,7 @@ variable {A : Type} [Group A]
 theorem isEA_subgroup (hA : CFSG.IsElementaryAbelian 2 A) (E : Subgroup A) :
     CFSG.IsElementaryAbelian 2 ↥E := by
   have := hA
-  refine WeakSigGen.isElementaryAbelian_of_forall (G := A) (fun u _ v _ => mul_comm' u v)
+  refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (G := A) (fun u _ v _ => mul_comm' u v)
     (fun u _ => WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hA u)
 
 theorem isEA_of_surjective {B : Type} [Group B] (hA : CFSG.IsElementaryAbelian 2 A) (π : A →* B)
@@ -474,3 +474,35 @@ theorem genLoc_of_genLocSub [Finite J] (h : GenLocSub J) : GenLoc J := by
 end G3
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocL3Lin
+
+public theorem gammaAct_eq_top_of_conj {J : Type} [Group J] {A : Type} [Group A] (α : A →* MulAut J)
+    (β : MulAut J) (h : gammaAct ((MulAut.conj β).toMonoidHom.comp α) = ⊤) : gammaAct α = ⊤ := by
+  let α' : A →* MulAut J := (MulAut.conj β).toMonoidHom.comp α
+  have hc : ∀ a x, α' a (β x) = β (α a x) := by
+    intro a x
+    change (β * α a * β⁻¹) (β x) = β (α a x)
+    simp
+  have h2 := GenLocBasic.gammaAct_map_equiv (β : J ≃* J) α α' hc
+  have h4 : (gammaAct α).map (β : J ≃* J).toMonoidHom = ⊤ := h2.symm.trans h
+  have h5 := Subgroup.comap_map_eq_self_of_injective (f := (β : J ≃* J).toMonoidHom)
+    (β : J ≃* J).injective (gammaAct α)
+  rw [h4, Subgroup.comap_top] at h5
+  exact h5.symm
+
+end CFSG.GH74.Generic.BProg.B2.GenLocL3Lin
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocL3Five
+
+public theorem isRank23_map_conj {J : Type} [Group J] (D : Subgroup (MulAut J)) (hD : IsRank23 ↥D)
+    (β : MulAut J) : IsRank23 ↥(D.map (MulAut.conj β).toMonoidHom) := by
+  have hinj : Function.Injective (MulAut.conj β).toMonoidHom := (MulAut.conj β).injective
+  let e := D.equivMapOfInjective (MulAut.conj β).toMonoidHom hinj
+  refine ⟨GenLocBasic.isEA_of_surjective hD.1 e.toMonoidHom e.surjective, ?_⟩
+  rw [← GenLocBasic.pRank_congr e]
+  exact hD.2
+
+end CFSG.GH74.Generic.BProg.B2.GenLocL3Five

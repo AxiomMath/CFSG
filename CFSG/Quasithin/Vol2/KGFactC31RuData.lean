@@ -104,3 +104,9 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Sporadic.Th.Native
 end CFSG.Quasithin.KGC31.Ru
 
 end
+
+namespace CFSG.Quasithin.KGC31.Ru
+
+public theorem hWordsZ_length : hWordsZ.length = 4 := rfl
+
+end CFSG.Quasithin.KGC31.Ru

@@ -16,15 +16,6 @@ section Rigid
 
 variable {W : Type} [Group W] [Finite W] {p : ℕ} {H E : Subgroup W}
 
-theorem ggAllInner_of_lieModel_PSp {K : Type} [Group K] {m : ℕ} (hm : 3 ≤ m)
-    (hK : LieModel K .PSp m 2 1) : ∀ α : MulAut K, ∃ k : K, α = MulAut.conj k := by
-  intro α
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hK.statedClassicalModel (by decide)
-  have hF' : Nat.card F = 2 := by simpa using hF
-  obtain ⟨g, hg⟩ := SpTwoThree.all_inner_statedProj hF' hm (MulAut.congr e α)
-  obtain ⟨k, hk⟩ := (CFSG.RankThree.PartTwo.KFacts.isInnerAut_congr e α).mp ⟨g, hg.symm⟩
-  exact ⟨k, hk.symm⟩
-
 private theorem ggShR_E_le_generalizedFitting
     (hin : ∀ α : MulAut ↥(CFSG.generalizedFitting W), ∃ k, α = MulAut.conj k)
     (hyp : GGHypThreeSixteenFlat p H E) :
@@ -99,7 +90,7 @@ private theorem ggShR_E_le_commutator
     IsPGroup.comap_of_injective hEp (H ⊓ K).subtype (H ⊓ K).subtype_injective
   have := hNnormal
   have hle : E.subgroupOf (H ⊓ K) ≤ M.subgroupOf (H ⊓ K) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.i1810_le_of_not_dvd_index hPp hNindex
+    i1810_le_of_not_dvd_index hPp hNindex
   intro e he
   have he' : (⟨e, hEHK he⟩ : ↥(H ⊓ K)) ∈ E.subgroupOf (H ⊓ K) := by
     rw [Subgroup.mem_subgroupOf]; exact he
@@ -246,7 +237,7 @@ theorem ggShadow_rigid_spEight (hyp : GGHypThreeSixteenFlat p H E)
       ∀ α : MulAut ↥(CFSG.generalizedFitting W),
         (∀ c ∈ C, α ⟨c.1, (Subgroup.mem_inf.mp c.2).2⟩ = ⟨c.1, (Subgroup.mem_inf.mp c.2).2⟩) →
           α = 1 := by
-  refine ggShadow_rigid hyp hCE (ggAllInner_of_lieModel_PSp (by norm_num) hK) ?_ ?_ ?_
+  refine ggShadow_rigid hyp hCE (SeitzReduction.SporadicRefine.allInner_of_lieModel_PSp_two (by norm_num) hK) ?_ ?_ ?_
   · exact (ggShadow_spEight_component hyp hL hperf hKH hp hK).1
   · exact ggShadow_not_isSolvable hperf hL
   · intro hdvd
@@ -289,7 +280,7 @@ theorem ggShadow_rigid_spSix
       ∀ α : MulAut ↥(CFSG.generalizedFitting W),
         (∀ c ∈ C, α ⟨c.1, (Subgroup.mem_inf.mp c.2).2⟩ = ⟨c.1, (Subgroup.mem_inf.mp c.2).2⟩) →
           α = 1 := by
-  refine ggShadow_rigid hyp hCE (ggAllInner_of_lieModel_PSp (by norm_num) hK) ?_ ?_ ?_
+  refine ggShadow_rigid hyp hCE (SeitzReduction.SporadicRefine.allInner_of_lieModel_PSp_two (by norm_num) hK) ?_ ?_ ?_
   · exact (ggShadow_spSix_component hyp hL hperf hKH hp hK).1
   · exact ggShadow_not_isSolvable hperf hL
   · intro hdvd

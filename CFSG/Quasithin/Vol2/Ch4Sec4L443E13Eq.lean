@@ -37,7 +37,7 @@ theorem conjClosure_eq_of_quasisimple (s : Setting443 G T M L B Tp VB) (h37 : A3
   have : Group.IsPerfect ↥LB := Subgroup.isPerfect_iff.mpr (perfectCore_perfect _)
   have : ((L ⊔ Q).subgroupOf LB).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (hLBMp.trans hXN)
-  rcases le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       (((L ⊔ Q).subgroupOf LB).map (QuotientGroup.mk' (CFSG.pCore 2 ↥LB))) with hc | ht
   · exfalso
     have hcomm : ∀ a ∈ LB, a ∈ L ⊔ Q → ∀ b ∈ LB, ⁅a, b⁆ ∈ Q := by
@@ -48,7 +48,7 @@ theorem conjClosure_eq_of_quasisimple (s : Setting443 G T M L B Tp VB) (h37 : A3
         rw [← QuotientGroup.ker_mk' (CFSG.pCore 2 ↥LB), MonoidHom.mem_ker, map_commutatorElement,
           commutatorElement_eq_one_iff_mul_comm]
         exact (Subgroup.mem_center_iff.mp hmem _).symm
-      exact hO2 ((coe_mem_pCoreOf_two_iff _).mpr h1)
+      exact hO2 ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1)
     have hLBN : LB ≤ Subgroup.normalizer (Q : Set G) := hLBMp.trans hQN
     have hLBZ : LB ≤ centralizerSection ⊤ L Q := by
       refine fun b hb => ⟨Subgroup.mem_top b, hMpN (hLBMp hb), hLBN hb, fun l hl => ?_⟩
@@ -85,7 +85,7 @@ theorem conjClosure_eq_of_quasisimple (s : Setting443 G T M L B Tp VB) (h37 : A3
       (CFSG.LocalCores.isQuasisimple_nontrivial s.hyp.quasisimple).exists_pair_ne
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-    refine hxy (QuotientGroup.eq.mpr ((coe_mem_pCoreOf_two_iff _).mp (hLO ?_)))
+    refine hxy (QuotientGroup.eq.mpr ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp (hLO ?_)))
     exact (x⁻¹ * y).2
   ·
     have hsup : (L ⊔ Q).subgroupOf LB ⊔ CFSG.pCore 2 ↥LB = ⊤ := by

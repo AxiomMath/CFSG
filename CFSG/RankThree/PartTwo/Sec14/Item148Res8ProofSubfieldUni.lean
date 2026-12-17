@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -33,7 +36,7 @@ theorem subfieldOver_of_unitary {Γ : Type} [Group Γ] [Finite Γ]
   have hcube : 2 ^ (3 * n) = (2 ^ n) ^ 3 := by rw [← pow_mul, mul_comm]
   have hmod : 2 ^ (3 * n) % 3 = 2 ^ n % 3 := by
     rw [hcube]
-    exact Item148Rank.pow_three_mod_three148 _
+    exact pow_three_mod_three _
   have hodd : Odd n := by
     rcases Nat.even_or_odd n with ⟨m, rfl⟩ | ho
     · exfalso
@@ -151,10 +154,10 @@ theorem subfieldOver_of_unitary {Γ : Type} [Group Γ] [Finite Γ]
     exact (Subgroup.commutator_mono hK'fix hK'fix).trans (commutator_fix_le_l3bUT hU rfl h₀)
   have hcardP : Nat.card P₀ = Nat.card K := by
     have h1 := card_unitarySU_eq_three_mul hU hodd h₀
-    rw [CFSG.RankThree.PartTwo.KFacts.card_unitarySU_three h₀] at h1
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h₀] at h1
     have h2 := CFSG.RankThree.PartTwo.KFacts.KS14.card_projSU_three_mul_gcd 2 n hn
     have hg : Nat.gcd 3 (2 ^ n + 1) = 3 :=
-      Nat.gcd_eq_left (by have := two_pow_mod_three_of_odd hodd; omega)
+      Nat.gcd_eq_left (by have := two_pow_mod_three_odd hodd; omega)
     rw [hg, ← mul_assoc] at h2
     have h3 : 3 * Nat.card P₀ = Nat.card (CFSG.Assembly.RankThreeEven.projSU 3 2 n) * 3 := by
       rw [← h1, h2]

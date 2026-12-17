@@ -73,11 +73,6 @@ theorem mem_autIn_of_induces {H Y : Subgroup G} {m : G} {α : MulAut ↥Y} (hm :
   rw [h.eq_conjAut]
   exact sec1011_conjAut_mem hm h.mem_normalizer
 
-theorem autIn_mono {H K Y : Subgroup G} (h : H ≤ K) : autIn H Y ≤ autIn K Y := by
-  intro α hα
-  obtain ⟨m, hmH, hI⟩ := exists_induces hα
-  exact mem_autIn_of_induces (h hmH) hI
-
 variable [Finite G] {t : G} {L S : Subgroup G} {z g : G} {B E : Subgroup G}
 
 theorem O_comm_A (h8A : Asc82Lemma8A) (hctx : Sec8Ctx G t L S z g B) {o a : G}

@@ -15,14 +15,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -32,13 +24,8 @@ public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.KFacts.K426Kit
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -48,17 +35,15 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate13636Base
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
 public import Certificates.Kernel.Co2I301.SmallProof
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public noncomputable section
 
@@ -71,47 +56,6 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
   CFSG.Sporadic.Co2Schreier CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2T
   CFSG.HardMathSupport.Dickson.I271 CFSG.HardMathSupport.Dickson.I271.Co2Cent
   CFSG.Sporadic.Co2I301
-
-private theorem invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-private theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
 
 private theorem comm2300_iff {t u : Array ℕ} {G H : Equiv.Perm (Fin 2300)} (ht : Rep 2300 t G)
     (hu : Rep 2300 u H) : comm2300 t u = true ↔ Commute G H :=
@@ -267,10 +211,6 @@ private theorem eq_one_of_fix_base_aux :
   rw [Q.levelSubgroup_terminal_eq_bot hQ] at hmem
   exact hmem
 
-private theorem mem_Lsub_of_sift {t : Array ℕ} {G : Equiv.Perm (Fin 2300)} (hG : Rep 2300 t G)
-    (h : siftA 2300 (rawLevels 2300 (co2LArrs ()) co2LBase) co2LBase 0 t = true) : G ∈ Lsub :=
-  co2_mem_Lsub_of_sift hG h
-
 private theorem Lsub_le_P : Lsub ≤ co2P := fun _ hl =>
   (Subgroup.mem_inf.1 (co2CaseB_spec.2.2.2.2.1 hl)).2
 
@@ -285,7 +225,7 @@ private theorem conj_mem_Lsub {t : Array ℕ} {T : Equiv.Perm (Fin 2300)} (ht : 
   have hr : Rep 2300 (conj2300 (invCand 2300 (i301H ())) (i301H ()) t) (PH⁻¹ * T * PH) := by
     rw [mul_assoc]
     exact rep_compA rep_Hi (rep_compA ht rep_H)
-  exact mem_Lsub_of_sift hr h
+  exact HardMathSupport.Dickson.I271.co2_mem_Lsub_of_sift hr h
 
 private theorem mem_P_of_conj {T : Equiv.Perm (Fin 2300)} (hT : PH⁻¹ * T * PH ∈ co2P) :
     T ∈ co2P := by
@@ -304,7 +244,7 @@ private theorem K0_le_P : PK₀ ≤ co2P := by
   · exact k1_mem_P
   · exact k2_mem_P
 
-private theorem gens_mem_locC_aux : PD ∈ locC ∧ PS ∈ locC ∧ PB₂ ∈ locC ∧ PB₃ ∈ locC ∧ PK₁ ∈ locC ∧
+public theorem gens_mem_locC_aux : PD ∈ locC ∧ PS ∈ locC ∧ PB₂ ∈ locC ∧ PB₃ ∈ locC ∧ PK₁ ∈ locC ∧
     PK₂ ∈ locC := by
   have F := smallFacts
   have mem : ∀ {t : Array ℕ} {G : Equiv.Perm (Fin 2300)}, Rep 2300 t G → G ∈ co2P →
@@ -347,7 +287,7 @@ private theorem mem_K0_facts_aux :
     mem_K0_of_inK0 (rep_conj2300 rep_S hSi rep_K1) F.inSK1,
     mem_K0_of_inK0 (rep_conj2300 rep_S hSi rep_K2) F.inSK2⟩
 
-private theorem commute_facts_aux :
+public theorem commute_facts_aux :
     Commute PD PS ∧ Commute PD PB₂ ∧ Commute PD PB₃ ∧ Commute PD PK₁ ∧
     Commute PD PK₂ ∧ Commute PB₂ PB₃ ∧ Commute locZ PD ∧ Commute locZ PS ∧ Commute locZ PB₂ ∧
     Commute locZ PB₃ ∧ Commute locZ PK₁ ∧ Commute locZ PK₂ := by

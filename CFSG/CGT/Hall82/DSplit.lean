@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Hall82.DBasic
 public import CFSG.GroupTheory.GL52.SylowTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -178,24 +180,6 @@ private lemma zeta_sq_ne (hD : DModelFacts) : heZeta ^ 2 ≠ heZeta := by
     group
   exact hD.zeta_ne h1
 
-private lemma mem_zpowers_three {H : Type*} [Group H] {x y : H}
-    (h3 : x ^ 3 = 1) (hy : y ∈ Subgroup.zpowers x) :
-    y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← hk, zpow_eq_zpow_emod' k h3]
-  rw [show ((3 : ℕ) : ℤ) = 3 by norm_num]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have hlt : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  have hcases : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hcases with h | h | h
-  · rw [h, zpow_zero]
-    exact Or.inl rfl
-  · rw [h, zpow_one]
-    exact Or.inr (Or.inl rfl)
-  · rw [h]
-    right; right
-    exact zpow_natCast x 2
-
 private lemma exists_decomp (S : Setting G M L)
     (hF : ModelFacts) (hD : DModelFacts)
     (hc : HexaCoord (blockU L) R (hallPts (blockU L) L) rep)
@@ -242,7 +226,7 @@ private lemma exists_decomp (S : Setting G M L)
             rw [show m * θ * m⁻¹ = y from rfl, hy_eq, hconj]
         _ = θ := by group
     have hkK : k ∈ Subgroup.normalizer (Subgroup.zpowers θ : Set ↥M) :=
-      CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem (x := θ) (g := k) (by
+      mem_normalizer_zpowers_of_mem (t := θ) (n := k) (by
         rw [hkθ]
         exact Subgroup.mem_zpowers θ)
     exact ⟨a, k, hkK, hm⟩
@@ -278,7 +262,7 @@ private lemma exists_decomp (S : Setting G M L)
             rw [show m * θ * m⁻¹ = y from rfl, hy_eq, hconj]
         _ = θ ^ 2 := by group
     have hkK : k ∈ Subgroup.normalizer (Subgroup.zpowers θ : Set ↥M) :=
-      CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem (x := θ) (g := k) (by
+      mem_normalizer_zpowers_of_mem (t := θ) (n := k) (by
         rw [hkθ]
         exact Subgroup.pow_mem _ (Subgroup.mem_zpowers θ) 2)
     exact ⟨a, k, hkK, hm⟩
@@ -298,7 +282,7 @@ private lemma inf_subgroupOf_normalizer_zpowers_eq_bot (S : Setting G M L)
   have hψconj : S.psiM hc (k * θ * k⁻¹) = heZeta := by
     rw [map_mul, map_mul, map_inv, hψθ, hψk]
     group
-  rcases mem_zpowers_three hθ3 hk_mem_zp with hk1 | hkθ | hkθ2
+  rcases mem_zpowers_cube hθ3 hk_mem_zp with hk1 | hkθ | hkθ2
   · exfalso
     rw [hk1, map_one] at hψconj
     exact hD.zeta_ne hψconj.symm

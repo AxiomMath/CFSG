@@ -86,7 +86,7 @@ theorem ggNbr_D4Tag_L
   rw [hDy, ggInf_centralizer_pair hLx] at hcomp
   have hJcomp := ggIsComponentOf_ggFixSub_normalizerMonoidHom hyN hcomp
   have hJ' : GGHasLabel labJ (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
       (Subgroup.map_center_eq _)).symm hJ
   exact hD4prop ↥L ψ hψsurj hψker hLperf (L.normalizerMonoidHom ⟨y, hyN⟩) hep hφe
     (J.subgroupOf L) hJcomp labJ hJ2 hJ'
@@ -139,7 +139,7 @@ theorem ggNbr_D4Tag_K
     isComponentOf_inf_centralizer_of_ggNbr hSS hDJ hnb hJK
   have hJcomp := ggIsComponentOf_ggFixSub_normalizerMonoidHom hxN hcomp
   have hJ' : GGHasLabel labJ (↥(J.subgroupOf K) ⧸ Subgroup.center ↥(J.subgroupOf K)) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
       (Subgroup.map_center_eq _)).symm hJ
   exact hD4prop ↥K ψ hψsurj hψker hKperf (K.normalizerMonoidHom ⟨x, hxN⟩) hep hφe
     (J.subgroupOf K) hJcomp labJ hJ2 hJ'

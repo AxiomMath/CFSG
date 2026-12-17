@@ -197,3 +197,9 @@ public theorem psl2_card_formula
   exact ((Nat.div_eq_iff_eq_mul_right (by norm_num) hdvd).2 heq).symm
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv

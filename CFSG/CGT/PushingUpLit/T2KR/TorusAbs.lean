@@ -61,7 +61,7 @@ theorem card_eq_mul_card_map (hS : Sec3 T T₁) {k : ℕ} (hk : Nat.card TQ = k)
 theorem card_map_eq_two_of_dihedral (hS : Sec3 T T₁) {n : ℕ} (hn : Odd n)
     (h : Nonempty (XQ ≃* DihedralGroup n)) : Nat.card TQ = 2 := by
   obtain ⟨e⟩ := h
-  have hT2 : IsPGroup 2 TQ := isPGroup_two_of_isElemAbelian hS.isElemAbelian_map
+  have hT2 : IsPGroup 2 TQ := Quasithin.G92.isPGroup_two_of_elem hS.isElemAbelian_map
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card (p := 2)).1 hT2
   have hdvd : Nat.card TQ ∣ Nat.card XQ := Subgroup.card_subgroup_dvd_card _
   rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card] at hdvd

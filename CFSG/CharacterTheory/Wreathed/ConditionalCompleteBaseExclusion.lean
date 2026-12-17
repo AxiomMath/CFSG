@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseFamily
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseDiag
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseGeneric
+import CFSG.Shared.Mathlib.Tactic.NormNum.Eq
 
 public section
 
@@ -49,9 +50,6 @@ theorem quadSign_ne_zero (l : Fin 4) : quadSign l ≠ 0 := by
   rw [h0, zero_mul] at h
   exact zero_ne_one h
 
-theorem sign_ne_zero {a : ℤ} (ha : a = 1 ∨ a = -1) : a ≠ 0 := by
-  rcases ha with rfl | rfl <;> norm_num
-
 theorem BaseFamily.eta_outside
     (hF : BaseFamily B p A Bq Dq ω σ τ₀ κ J χ y₀ C xj M γ ε xk yr cd cd' V dg) {r : ℕ}
     (hr : r ∈ Finset.Ico 1 M) {η : ι} {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1)
@@ -68,8 +66,8 @@ theorem BaseFamily.eta_outside
         rw [hzero _ ((hF.quad t ht).mem l') (quad_point_outside hF ht hr (Ne.symm hrt) l')
           (fun h => hl' ((hF.quad t ht).inj (h.trans hηl))), mul_zero])
         (fun h => absurd (Finset.mem_univ l) h), ← hηl, hcη] at h
-    exact mul_ne_zero (mul_ne_zero (quadSign_ne_zero l) (sign_ne_zero ((hF.quad t ht).sign l)))
-      (sign_ne_zero hξ) h
+    exact mul_ne_zero (mul_ne_zero (quadSign_ne_zero l) (Semidihedral.FieldFactorOne.TableCoordinates.sign_ne_zero ((hF.quad t ht).sign l)))
+      (Semidihedral.FieldFactorOne.TableCoordinates.sign_ne_zero hξ) h
 
 theorem mem_outside0_of_outside {φ : ι} {γ' : Fin 4 → ι} (hφ : φ ∈ B)
     (h : Outside p A Bq Dq ω J χ γ' φ) :

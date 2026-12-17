@@ -16,11 +16,6 @@ open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
 
 namespace Item228Census3Proof
 
-theorem finite_adjointGroupG2 {K : Type} [Field K] [Finite K] :
-    Finite (adjointGroup .G2 K) := by
-  have : Finite (ModGL .G2 K) := finite_modGL
-  exact Subtype.finite
-
 theorem noL2Config228_threeA {K : Type} [Field K] [Finite K]
     {z : adjointGroup .G2 K}
     (h : ∃ N : Subgroup (adjointGroup .G2 K),
@@ -32,7 +27,7 @@ theorem noL2Config228_threeA {K : Type} [Field K] [Finite K]
         ∃ x ∈ N, (∀ n ∈ N, x * n = n * x) ∧ x ≠ 1 ∧ x ^ 3 = 1) :
     NoL2Config228
       (inSubgroup perfectResidual (Subgroup.centralizer ({z} : Set (adjointGroup .G2 K)))) := by
-  have : Finite (adjointGroup .G2 K) := finite_adjointGroupG2
+  have : Finite (adjointGroup .G2 K) := HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.finite_adjointGroup_G2'
   obtain ⟨N, hNC, hcomm, hq, x, hxN, hxc, hx1, -⟩ := h
   have hN : ⁅N, N⁆ = N := Subgroup.isPerfect_iff.mp hq.1
   have heq := inSubgroup_perfectResidual_eq_of_commutator hNC hN hcomm
@@ -67,7 +62,7 @@ theorem noL2Config228_threeB (hB : G2ThreeBCent) (hK3 : ringChar K ≠ 3)
 theorem noL2Normal228_adjointG2
     (hC : G2ThreeConjSL2) (hA : G2ThreeACent) (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K)
     (h2 : (2 : K) ≠ 0) : NoL2Normal228 (adjointGroup .G2 K) := by
-  have : Finite (adjointGroup .G2 K) := finite_adjointGroupG2
+  have : Finite (adjointGroup .G2 K) := HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.finite_adjointGroup_G2'
   refine Item228Census2Proof.noL2Normal228_of_noL2Config center_adjointGroup_eq_bot
     fun y hy => ?_
   have hy3 : y ^ 3 = 1 := hy ▸ pow_orderOf_eq_one y

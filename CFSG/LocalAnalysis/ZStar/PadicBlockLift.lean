@@ -360,7 +360,7 @@ theorem toZModPow_principalBlockPadicCoeff (n : ℕ) (g : G) :
 theorem principalBlockPadic_coeff (g : G) :
     (principalBlockPadic (G := G)).coeff g = principalBlockPadicCoeff (G := G) g := by
   classical
-  simp [principalBlockPadic, Finsupp.finsetSum_apply, Finsupp.single_apply]
+  simp [principalBlockPadic, Finsupp.single_apply]
 
 @[expose] noncomputable def reducePadic (n : ℕ) :
     MonoidAlgebra ℤ_[2] G →+* ModularGroupAlgebra (G := G) n :=

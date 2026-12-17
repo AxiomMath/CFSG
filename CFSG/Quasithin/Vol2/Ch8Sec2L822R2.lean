@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822R1
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319Three
 public import CFSG.Quasithin.Background.RonanD33
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,14 +18,6 @@ open scoped IsMulCommutative commutatorElement
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem res822_closure_conj {S : Set G} {m : G} (hS : ∀ x ∈ S, m * x * m⁻¹ ∈ S) (y : G)
-    (hy : y ∈ Subgroup.closure S) : m * y * m⁻¹ ∈ Subgroup.closure S := by
-  have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj m).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    exact Subgroup.subset_closure (hS x hx)
-  exact hle hy
 
 theorem res822_oTwoUpper_conj {P : Subgroup G} {m : G} (hm : ∀ x ∈ P, m * x * m⁻¹ ∈ P) (y : G)
     (hy : y ∈ oTwoUpper P) : m * y * m⁻¹ ∈ oTwoUpper P := by
@@ -142,12 +136,6 @@ theorem res822_act_one {V L : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : 
   intro v
   rw [Subgroup.coe_one, MulAut.one_apply]
   exact h v
-
-theorem res822_subgroupOf_normal {L Y : Subgroup G} (_hYL : Y ≤ L) (hY : ∀ g ∈ L, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) :
-    (Y.subgroupOf L).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  exact hY g g.2 n hn
 
 theorem res822_Y_inter_pCore_eq_bot {L Y : Subgroup G} [Finite G] (hYL : Y ≤ L)
     (_hYnorm : ∀ g ∈ L, ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) (hO : pCoreOf 2 Y = ⊥) : Y ⊓ pCoreOf 2 L = ⊥ := by
@@ -322,7 +310,7 @@ theorem res822CoverJ3_of
   unfold KerNoThree
   intro h3
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hrow
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hMeq : fsuM T L = Subgroup.normalizer (L : Set G) := by
     show Subgroup.normalizer (fsuL0 T L : Set G) = _
     rw [hL0]

@@ -28,52 +28,10 @@ private noncomputable def ltrb1f0a_frobHom {Omega : Type} [Field Omega] [IsAlgCl
   map_zero' := ρ.frobLinear.map_zero
   map_add' := fun a b => ρ.frobLinear.map_add a b
 
-private theorem ltrb1f0a_rho_add {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    {p : ℕ} (S : LangSetup τ L p) (x y : Fin τ.rank → ℤ) :
-    S.ρ (x + y) = S.ρ x + S.ρ y := by
-  have hρform := S.frob.iform_eq
-  by_contra hne
-  have hd : S.ρ (x + y) - S.ρ x - S.ρ y ≠ 0 := by
-    intro h
-    apply hne
-    have h' : S.ρ (x + y) - (S.ρ x + S.ρ y) = 0 := by
-      simpa only [sub_sub] using h
-    exact sub_eq_zero.mp h'
-  have hpos := CFSG.LieType.Steinberg.Adjoint.iform_self_pos hd
-  have hR := CFSG.LieType.Steinberg.Adjoint.iform_add_right (x + y) x y
-  have hP : CFSG.LieType.Steinberg.Adjoint.iform (x + y) x =
-      CFSG.LieType.Steinberg.Adjoint.iform x x +
-        CFSG.LieType.Steinberg.Adjoint.iform x y := by
-    rw [CFSG.LieType.Steinberg.Adjoint.iform_add_left,
-      CFSG.LieType.Steinberg.Adjoint.iform_comm y x]
-  have hQ : CFSG.LieType.Steinberg.Adjoint.iform (x + y) y =
-      CFSG.LieType.Steinberg.Adjoint.iform x y +
-        CFSG.LieType.Steinberg.Adjoint.iform y y := by
-    rw [CFSG.LieType.Steinberg.Adjoint.iform_add_left]
-  have hzero : CFSG.LieType.Steinberg.Adjoint.iform
-      (S.ρ (x + y) - S.ρ x - S.ρ y) (S.ρ (x + y) - S.ρ x - S.ρ y) = 0 := by
-    have hexp : CFSG.LieType.Steinberg.Adjoint.iform
-        (S.ρ (x + y) - S.ρ x - S.ρ y) (S.ρ (x + y) - S.ρ x - S.ρ y)
-        = CFSG.LieType.Steinberg.Adjoint.iform (x + y) (x + y)
-          + CFSG.LieType.Steinberg.Adjoint.iform x x
-          + CFSG.LieType.Steinberg.Adjoint.iform y y
-          - 2 * CFSG.LieType.Steinberg.Adjoint.iform (x + y) x
-          - 2 * CFSG.LieType.Steinberg.Adjoint.iform (x + y) y
-          + 2 * CFSG.LieType.Steinberg.Adjoint.iform x y := by
-      simp only [CFSG.LieType.Steinberg.Adjoint.iform_sub_left,
-        CFSG.LieType.Steinberg.Adjoint.iform_sub_right, hρform]
-      rw [CFSG.LieType.Steinberg.Adjoint.iform_comm x (x + y),
-        CFSG.LieType.Steinberg.Adjoint.iform_comm y (x + y),
-        CFSG.LieType.Steinberg.Adjoint.iform_comm y x]
-      ring
-    rw [hexp, hR, hP, hQ]
-    ring
-  exact absurd hpos (by rw [hzero]; exact lt_irrefl 0)
-
 private noncomputable def ltrb1f0a_rhoAddHom {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
     {p : ℕ} (S : LangSetup τ L p) :
     (Fin τ.rank → ℤ) →+ (Fin τ.rank → ℤ) :=
-  AddMonoidHom.mk' S.ρ (ltrb1f0a_rho_add S)
+  AddMonoidHom.mk' S.ρ (LangSetup.rho_add S)
 
 private theorem ltrb1f0a_rhoHom_eq_frobHom {Omega : Type} [Field Omega] [IsAlgClosed Omega]
     [CharP Omega 2]

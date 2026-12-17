@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81JMat
 public import CFSG.Open.StatedDefs
 public import CFSG.Open.StatedAPI
 public import CFSG.RankThree.GF2n.Smith81.S81BA5Rank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -42,20 +43,6 @@ theorem gl_det_map {R S : Type} [CommRing R] [CommRing S] (f : R →+* S) (g : G
     (Matrix.GeneralLinearGroup.map f g : Matrix (Fin 6) (Fin 6) S).det =
       f ((g : Matrix (Fin 6) (Fin 6) R).det) :=
   (RingHom.map_det f _).symm
-
-theorem gl_symm_map_map {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') (g : GL (Fin 6) K) :
-    Matrix.GeneralLinearGroup.map (e.symm : K' →+* K)
-      (Matrix.GeneralLinearGroup.map (e : K →+* K') g) = g := by
-  apply Units.ext
-  ext i j
-  simp
-
-theorem gl_map_symm_map {K K' : Type} [Field K] [Field K'] (e : K ≃+* K') (g : GL (Fin 6) K') :
-    Matrix.GeneralLinearGroup.map (e : K →+* K')
-      (Matrix.GeneralLinearGroup.map (e.symm : K' →+* K) g) = g := by
-  apply Units.ext
-  ext i j
-  simp
 
 theorem exists_lift_involutions {Γ X : Type*} [Group Γ] [Group X] (π : Γ →* X)
     (hπ : Function.Surjective π) (hker3 : ∀ n ∈ π.ker, n ^ 3 = 1)

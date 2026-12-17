@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3IBound
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PLayer2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -58,16 +60,6 @@ end Basic
 
 section Involution
 
-theorem eq_one_of_mul_self_cube {G : Type*} [Group G] {x : G} (h2 : x * x = 1) (h3 : x ^ 3 = 1) :
-    x = 1 := by
-  calc x = x * (x * x) := by rw [h2, mul_one]
-    _ = x ^ 3 := (pow_three x).symm
-    _ = 1 := h3
-
-theorem commute_ringEquiv (a b : K ≃+* K) : a * b = b * a := by
-  have := isCyclic_ringEquiv' (K := K)
-  exact (IsCyclic.commGroup (α := K ≃+* K)).mul_comm a b
-
 theorem exists_layerAct_involution (α t : MulAut ↥(adjointGroup Tag.D4 K)) (hα3 : α ^ 3 = 1)
     (ht2 : t * t = 1) (hb3 : (t * α) ^ 3 = 1)
     (hUα : (unitU K).map α.toMonoidHom = unitU K) (hUt : (unitU K).map t.toMonoidHom = unitU K) :
@@ -89,7 +81,7 @@ theorem exists_layerAct_involution (α t : MulAut ↥(adjointGroup Tag.D4 K)) (h
     intro k δ
     show (la.r k (la.r k (la'.r k δ))).1 = _
     rw [hr, hr, hr', hm, pow_add, pow_add]
-    simp only [permLattice_mul']
+    simp only [LieType.Chevalley.permLattice_mul]
   have ht2' : (t * α * α * α) * (t * α * α * α) = 1 := by rw [hteq]; exact ht2
   obtain ⟨hrr, hσσ, hff⟩ := LayerAct.unique_eq ht2' (LayerAct.comp' la1 la1) (LayerAct.one' (K := K))
   have hρ2 : d4Rho ^ m * d4Rho ^ m = 1 := by
@@ -101,16 +93,16 @@ theorem exists_layerAct_involution (α t : MulAut ↥(adjointGroup Tag.D4 K)) (h
       fun p j => permLattice_single p j
     rw [hr1, hr1, show δi.1 = rA i from rfl, e1, e1] at h1
     exact (rA_inj _ _).1 h1
-  have hρ3 : (d4Rho ^ m) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, d4Rho_pow_three, one_pow]
-  have hρ1 : d4Rho ^ m = 1 := eq_one_of_mul_self_cube hρ2 hρ3
+  have hρ3 : (d4Rho ^ m) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, CFSG.HardMathSupport.Lang.D4Three.d4Rho_pow_three', one_pow]
+  have hρ1 : d4Rho ^ m = 1 := eq_one_of_sq_cube hρ2 hρ3
   have hrid : ∀ k δ, la1.r k δ = δ := fun k δ =>
-    Subtype.ext (by rw [hr1, hρ1, permLattice_one'])
+    Subtype.ext (by rw [hr1, hρ1, StandardType.GGFinModel.permLattice_one_aux])
   have hσ1 : σ' * σ * σ = 1 := by
     have h3 : (σ' * σ * σ) ^ 3 = 1 := by
       have hc1 : Commute (σ' * σ) σ := commute_ringEquiv _ _
       have hc2 : Commute σ' σ := commute_ringEquiv _ _
       rw [hc1.mul_pow, hc2.mul_pow, hσ'3, hσ3, one_mul, one_mul]
-    exact eq_one_of_mul_self_cube hσσ h3
+    exact eq_one_of_sq_cube hσσ h3
   have hf2 : ∀ k δ, la1.f k δ * la1.f k δ = 1 := by
     intro k δ
     have h := hff k δ

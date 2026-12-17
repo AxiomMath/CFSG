@@ -1,6 +1,7 @@
 module
 
 public import CFSG.FeitThompson.Representations.ConjugacyClassSumScalar
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -19,7 +20,7 @@ variable {G k V : Type*} [Group G] [Field k] [IsAlgClosed k] [AddCommGroup V] [M
 omit [IsAlgClosed k] [FiniteDimensional k V] in
 private theorem algebraMap_end_injective (ρ : _root_.Representation k G V) [ρ.IsIrreducible] :
     Function.Injective (Algebra.ofId k (Module.End k V)) := by
-  have : Nontrivial V := nontrivial_of_isIrreducible ρ
+  have : Nontrivial V := irreducible_module_nontrivial ρ
   exact FaithfulSMul.algebraMap_injective k (Module.End k V)
 
 private theorem asAlgebraHom_mem_range_of_mem_center

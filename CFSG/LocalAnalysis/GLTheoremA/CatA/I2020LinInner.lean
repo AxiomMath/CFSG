@@ -38,7 +38,7 @@ private theorem exists_linear_of_good_primaryFactor
     rw [map_sub, map_pow, aeval_X, aeval_C]
     have h1 : ((glA A : LinearMap.GeneralLinearGroup F (Fin n → F)) :
         Module.End F (Fin n → F)) = Matrix.toLin' (A : Matrix (Fin n) (Fin n) F) := rfl
-    rw [h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hA]
+    rw [h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hA]
     ext v i
     by_cases hi : i = v <;> simp [hi]
   have hmindvd : minpoly F (glA A : Module.End F (Fin n → F)) ∣ X ^ p - C (c : F) :=

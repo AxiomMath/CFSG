@@ -33,9 +33,9 @@ theorem exists_good_frame (hP : Q3CL.PartIHypG Ω) (d : Data Ω K K' z u J t W) 
   have hz : IsUniqueInvolution K z := hf.hz
   have hzK' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hf.hK'
   have hK'Ω : K' ∈ Ω := hf.hK'.1
-  obtain ⟨ρK, hρK⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hf.mem hz d.hzW
-  obtain ⟨ρK', hρK'⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hK'Ω hzK' d.hzW
-  obtain ⟨ρJ, hρJ⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hf.hJ.1 hf.ht d.htW
+  obtain ⟨ρK, hρK⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hf.mem hz d.hzW
+  obtain ⟨ρK', hρK'⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hK'Ω hzK' d.hzW
+  obtain ⟨ρJ, hρJ⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hf.hJ.1 hf.ht d.htW
   have hzρ : IsUniqueInvolution ρK.K z := by rw [hρK]; exact hz
   have hzρ' : IsUniqueInvolution ρK'.K z := by rw [hρK']; exact hzK'
   have htρ : IsUniqueInvolution ρJ.K t := by rw [hρJ]; exact hf.ht
@@ -94,16 +94,6 @@ theorem exists_good_frame (hP : Q3CL.PartIHypG Ω) (d : Data Ω K K' z u J t W) 
   exact ⟨w * w', hfr, c.good_mul hgw hgw', c.good_of_mem_inf ρK ⟨ρK.hRK.1 hzin.1, hzin.2⟩,
     c.good_of_mem_inf ρJ ⟨ρJ.hRK.1 htin.1, htin.2⟩⟩
 
-theorem comm_zt (hΩ : HypOmegaGen Ω) (hf : TwinFrameData Ω K K' z u J t) : z * t = t * z := by
-  obtain ⟨S₀, R₀, R₀', T₀, hR₀, hR₀', hT₀, -, -, -, -, hRT, -⟩ :=
-    A7Q.Gen.exists_twinSylow hΩ hf.mem hf.hz hf.hK' hf.hne hf.hJ
-  have h8R : 8 ≤ Nat.card R₀ := Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hf.mem hR₀)
-  have h8T : 8 ≤ Nat.card T₀ :=
-    Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hf.hJ.1 hT₀)
-  have hzR : z ∈ R₀ := mem_of_isUniqueInvolution_of_isPGroup hf.hz hR₀.1 hR₀.2.1 (by omega)
-  have htT : t ∈ T₀ := mem_of_isUniqueInvolution_of_isPGroup hf.ht hT₀.1 hT₀.2.1 (by omega)
-  exact hRT z hzR t htT
-
 theorem mGrp_le_normalizer_alpha (hP : Q3CL.PartIHypG Ω) (hs : AlphaSteps Ω)
     (d : Data Ω K K' z u J t W) :
     MGrp Ω W ≤ Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y) := by
@@ -111,7 +101,7 @@ theorem mGrp_le_normalizer_alpha (hP : Q3CL.PartIHypG Ω) (hs : AlphaSteps Ω)
   have hΩ : HypOmegaGen Ω := hP.hyp
   have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP d.hW
   obtain ⟨u', hfr, hgu, hgz, hgt⟩ := exists_good_frame hP d
-  have hzt : z * t = t * z := comm_zt hΩ hf
+  have hzt : z * t = t * z := Hat2A7S.twinFrame_comm_zt hΩ hf
   have hA0 : IsElemAbelian2 (Subgroup.closure ({t, z} : Set Y)) 2 :=
     T7A.isElemAbelian2_closure_pair hf.ht.sq hf.hz.sq hf.ht.ne_one hf.hz.ne_one
       hf.t_ne_z hzt.symm

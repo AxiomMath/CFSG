@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifty
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20d
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07Use
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -53,14 +54,6 @@ theorem centralizer_sup_eq_inf_centralizer_of_commute {Y : Type*} [Group Y]
       _ = (x * a) * b := by rw [hxa]
       _ = x * (a * b) := by group
 
-theorem pCoreOf_eq_inf_pCoreOf_of_subnormal {M L : Subgroup G}
-    (hL : CFSG.Open.IsSubnormal L M) :
-    CFSG.Open.pCoreOf 2 L = L ⊓ CFSG.Open.pCoreOf 2 M := by
-  refine le_antisymm ?_ ?_
-  · exact le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
-      (CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 hL)
-  · exact CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 (CFSG.Quasithin.A4.subnormal_le hL)
-
 theorem mem_ker_rhoL_iff_mem_centralizer_barImage
     {M L M0 : Subgroup G} (hL : L ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.calC M)
     (hM0M : M0 ≤ M) (hM0N : M0 ≤ Subgroup.normalizer (L : Set G))
@@ -72,7 +65,7 @@ theorem mem_ker_rhoL_iff_mem_centralizer_barImage
           (CFSG.LocalAnalysis.UniquenessCase.UC22.barImage M L : Set (Bar2 M)) := by
   have hLM : L ≤ M := hL.1.le
   have hO2 : CFSG.Open.pCoreOf 2 L = L ⊓ CFSG.Open.pCoreOf 2 M :=
-    pCoreOf_eq_inf_pCoreOf_of_subnormal hL.1
+    PartTwo.s15_Three_pCoreOf_eq_inf hL.1
   have hO2_le : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 M := by
     rw [hO2]; exact inf_le_right
   constructor
@@ -97,7 +90,7 @@ theorem mem_ker_rhoL_iff_mem_centralizer_barImage
       M.mul_mem (M.mul_mem (M.mul_mem (hM0M m.2) hxM) (M.inv_mem (hM0M m.2)))
         (M.inv_mem hxM)
     have hcM' : (⟨(m : G) * (x : G) * (m : G)⁻¹ * (x : G)⁻¹, hmemM⟩ : ↥M) ∈
-        CFSG.pCore 2 ↥M := (CFSG.mem_openPCoreOf_iff (p := 2) ⟨_, hmemM⟩).mp hcM
+        CFSG.pCore 2 ↥M := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) ⟨_, hmemM⟩).mp hcM
     have hq : QuotientGroup.mk' (CFSG.pCore 2 ↥M)
         ⟨(m : G) * (x : G) * (m : G)⁻¹ * (x : G)⁻¹, hmemM⟩ = 1 :=
       (QuotientGroup.eq_one_iff _).2 hcM' 
@@ -144,7 +137,7 @@ theorem mem_ker_rhoL_iff_mem_centralizer_barImage
     have hcM' : (⟨(m : G) * (x : G) * (m : G)⁻¹ * (x : G)⁻¹, hmemM⟩ : ↥M) ∈
         CFSG.pCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 hq'
     have hcM : (m : G) * (x : G) * (m : G)⁻¹ * (x : G)⁻¹ ∈
-        CFSG.Open.pCoreOf 2 M := (CFSG.mem_openPCoreOf_iff (p := 2) ⟨_, hmemM⟩).mpr hcM'
+        CFSG.Open.pCoreOf 2 M := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) ⟨_, hmemM⟩).mpr hcM'
     have hxL : (m : G) * (x : G) * (m : G)⁻¹ ∈ L := by
       have hmap : L.map (MulAut.conj (m : G)).toMonoidHom = L :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hM0N m.2)
@@ -175,7 +168,7 @@ theorem pRank_mulAut_barImage_le_one
       Subgroup.center (CFSG.LocalAnalysis.UniquenessCase.UC22.Bar2 L))) =
       2 ^ 8 * 3 ^ 3 * 5 * 7 := by
     obtain ⟨K, hfield, hfin, hKcard, ⟨eK⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hSL.1.2
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hSL.1.2
     let := hfield
     let := hfin
     have hk : Nat.card K = 4 := by rw [hKcard]; norm_num
@@ -319,7 +312,7 @@ theorem two_le_pRank_centralizer_barX
   have hL'calC : L' ∈ calC S.M := by
     rw [hL'map]
     exact CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map S.M (MulAut.conj g)
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.1
+      (sz32b_mem_normalizer_iff_map.1
         (Subgroup.le_normalizer hgM)) hL
   have hLM : L ≤ S.M := hL.1.le
   have hL'LM : L' ≤ S.M := hL'calC.1.le
@@ -483,7 +476,7 @@ theorem two_le_pRank_centralizer_barX
   rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup M0] at hineq
   have hP_le_M : P ≤ S.M := by
     rw [hPdef]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21c_barPreimage_le S.M C
+    exact PartTwo.s13_barPreimage_le S.M C
   have hPidx : (P ⊓ M0).relIndex P ≤ 2 := by
     rw [inf_comm P M0, Subgroup.inf_relIndex_right]
     have hPM : P ≤ S.M := hP_le_M

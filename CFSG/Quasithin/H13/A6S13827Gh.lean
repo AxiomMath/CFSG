@@ -57,48 +57,4 @@ theorem comm_mem_of_relIndex_dvd_two {Γ : Type*} [Group Γ] {V₁ W : Subgroup 
     rw [e]
     exact V₁.mul_mem h2 (V₁.inv_mem h1)
 
-theorem exists_hom_two_of_not_mem {E : Type} [CommGroup E] [Finite E] (hE : ∀ w : E, w ^ 2 = 1)
-    {D : Subgroup E} {c : E} (hc : c ∉ D) :
-    ∃ f : E →* Multiplicative (ZMod 2), (∀ d ∈ D, f d = 1) ∧ f c ≠ 1 := by
-  let _ : Module (ZMod 2) (Additive E) := AddCommGroup.zmodModule (n := 2) fun x => by
-    have := hE (Additive.toMul x)
-    apply Additive.toMul.injective
-    rw [toMul_nsmul, this, toMul_zero]
-  let D' : Submodule (ZMod 2) (Additive E) :=
-    { carrier := {x | Additive.toMul x ∈ D}
-      add_mem' := fun ha hb => D.mul_mem ha hb
-      zero_mem' := D.one_mem
-      smul_mem' := fun r x hx => by
-        fin_cases r
-        · show Additive.toMul ((0 : ZMod 2) • x) ∈ D
-          rw [zero_smul]
-          exact D.one_mem
-        · show Additive.toMul ((1 : ZMod 2) • x) ∈ D
-          rw [one_smul]
-          exact hx }
-  have hc' : Submodule.Quotient.mk (p := D') (Additive.ofMul c) ≠ 0 := by
-    rw [Ne, Submodule.Quotient.mk_eq_zero]
-    exact hc
-  obtain ⟨φ, hφ⟩ : ∃ φ : Module.Dual (ZMod 2) (Additive E ⧸ D'),
-      φ (Submodule.Quotient.mk (Additive.ofMul c)) ≠ 0 := by
-    by_contra hall
-    push Not at hall
-    exact hc' ((Module.forall_dual_apply_eq_zero_iff (ZMod 2) _).1 hall)
-  let f : E →* Multiplicative (ZMod 2) :=
-    { toFun := fun w => Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul w)))
-      map_one' := by
-        show Multiplicative.ofAdd (φ (D'.mkQ 0)) = 1
-        rw [map_zero, map_zero]
-        rfl
-      map_mul' := fun a b => by
-        show Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul a + Additive.ofMul b))) = _
-        rw [map_add, map_add, ofAdd_add] }
-  refine ⟨f, fun d hd => ?_, fun h1 => hφ ?_⟩
-  · have h0 : D'.mkQ (Additive.ofMul d) = 0 := (Submodule.Quotient.mk_eq_zero _).2 hd
-    show Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul d))) = 1
-    rw [h0, map_zero]
-    rfl
-  · have : Multiplicative.ofAdd (φ (D'.mkQ (Additive.ofMul c))) = 1 := h1
-    exact this
-
 end CFSG.Quasithin.H13.A6.A6G2

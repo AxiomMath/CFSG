@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step37
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3LinePrim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -67,7 +68,7 @@ theorem z_ne_one : z ≠ 1 := by
   exact absurd h1 (by norm_num)
 
 theorem center_sup : centerIn (Q₀ ⊔ Q) = zpowers z := by
-  refine Sec3.centerIn_eq_zpowers H.ext ⟨mem_sup_right H.z_mem_Q, ?_⟩ H.z_ne_one
+  refine Sec3.centerIn_eq_zpowers H.ext ⟨Subgroup.mem_sup_right H.z_mem_Q, ?_⟩ H.z_ne_one
   have h : Q₀ ⊔ Q ≤ centralizer ({z} : Set G) := sup_le
     (fun a ha => mem_centralizer_singleton_iff.mpr
       ((mem_centralizer_iff.mp H.z_mem_centerIn_Q₀.2) a ha))
@@ -382,7 +383,7 @@ theorem mem_Q_of_ρ_eq_one {b : G} (hb : b ∈ B₀) (h : H.xsub.ρ ⟨b, H.B₀
       rw [show (⟨c * a * c⁻¹, H.B₀_le_N (mul_mem (mul_mem hc ha.1) (inv_mem hc))⟩ : H.xsub.N) =
         ⟨c, H.B₀_le_N hc⟩ * ⟨a, H.B₀_le_N ha.1⟩ * (⟨c, H.B₀_le_N hc⟩)⁻¹ from rfl,
         map_mul, map_mul, ha.2, mul_one, map_inv, mul_inv_cancel]
-    refine G2.mem_normalizer_of_conj (fun a ha => key hc ha) (fun a ha => ?_)
+    refine mem_normalizer_of_both (fun a ha => key hc ha) (fun a ha => ?_)
     have := key (inv_mem hc) ha
     rwa [inv_inv] at this
   have hKB : K = B₀ := H.B₀_simple K (fun a ha => ha.1) hnorm hKQ
@@ -469,7 +470,7 @@ theorem ρX_inf_ρB₀ : H.ρX ⊓ H.ρB₀ = ⊥ := by
 noncomputable abbrev K₀ : Subgroup (H.xsub.Qt ≃ₗ[ZMod 2] H.xsub.Qt) := H.ρX ⊔ H.ρB₀
 
 theorem card_K₀ : Nat.card H.K₀ = 77760 := by
-  have h := card_sup_mul_card_inf (H := H.ρX) (R := H.ρB₀)
+  have h := card_sup_mul_card_inf_ch62 (A := H.ρX) (C := H.ρB₀)
     (H.ρB₀_le_centralizer.trans (centralizer_le_normalizer _))
   rw [H.ρX_inf_ρB₀, card_bot, mul_one, H.card_ρX, H.card_ρB₀] at h
   rw [h]

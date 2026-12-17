@@ -6,9 +6,11 @@ import all CFSG.Sporadic.Fi23.SetupBase
 
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
-public import CFSG.Sporadic.Fi23.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Fi23M.Final
+public meta import Certificates.Data.CFSGNative.Fi23.Certificate
+public import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 
@@ -28,20 +30,17 @@ end Facts
 theorem certificate_parts : matrixChecks = true ∧
     conjOrbitOKW 253 matD matA matA matB matBi orb 3 = true ∧ actionChecks orb 3 = true ∧
     productChecks orb = true := by
-  have h := fi23_certificate
+  have h := KD.Fi23K.fi23_cert
   unfold fi23Certificate at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, h4⟩
 
-theorem matrixFacts :
-    MatrixFacts := matrixFacts_of certificate_parts.1
-
 noncomputable abbrev gA : GL (Fin 253) (ZMod 3) :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero mA (det_mA_ne_zero matrixFacts)
+  Matrix.GeneralLinearGroup.mkOfDetNeZero mA (det_mA_ne_zero CertificateChecks.KernelFi23M.matrixFacts)
 
 noncomputable abbrev gB : GL (Fin 253) (ZMod 3) :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero mB (det_mB_ne_zero matrixFacts)
+  Matrix.GeneralLinearGroup.mkOfDetNeZero mB (det_mB_ne_zero CertificateChecks.KernelFi23M.matrixFacts)
 
 noncomputable abbrev J :
     Subgroup (GL (Fin 253) (ZMod 3)) := Subgroup.closure {gA, gB}
@@ -72,7 +71,7 @@ theorem mat_a : mat a = mA := rfl
 theorem mat_b : mat b = mB := rfl
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 253) (ZMod 3)))
   convert h using 2
   ext x
@@ -84,8 +83,8 @@ theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
     · right; exact Subtype.ext h
 
 noncomputable def fi23EquivJ : Blueprint.NativeSporadic.Fi23 ≃* J :=
-  Blueprint.NativeSporadic.matrixSeedEquiv 3 253 (by norm_num) mA mB (det_mA_ne_zero matrixFacts)
-    (det_mB_ne_zero matrixFacts)
+  Blueprint.NativeSporadic.matrixSeedEquiv 3 253 (by norm_num) mA mB (det_mA_ne_zero CertificateChecks.KernelFi23M.matrixFacts)
+    (det_mB_ne_zero CertificateChecks.KernelFi23M.matrixFacts)
 
 theorem det_eq_one (g : J) : (mat g).det = 1 := by
   obtain ⟨g, hg⟩ := g
@@ -93,8 +92,8 @@ theorem det_eq_one (g : J) : (mat g).det = 1 := by
   induction hg using Subgroup.closure_induction with
   | mem x hx =>
     rcases hx with rfl | rfl
-    · exact det_mA matrixFacts
-    · exact det_mB matrixFacts
+    · exact det_mA CertificateChecks.KernelFi23M.matrixFacts
+    · exact det_mB CertificateChecks.KernelFi23M.matrixFacts
   | one => simp
   | mul x y _ _ hx hy => rw [Units.val_mul, Matrix.det_mul, hx, hy, mul_one]
   | inv x _ hx =>
@@ -105,13 +104,13 @@ theorem det_eq_one (g : J) : (mat g).det = 1 := by
 theorem a_inv : a⁻¹ = a := by
   rw [inv_eq_iff_mul_eq_one]
   apply mat_injective
-  exact matrixFacts.A_sq
+  exact CertificateChecks.KernelFi23M.matrixFacts.A_sq
 
 theorem mat_b_inv : mat b⁻¹ = toMatW 253 matBi := by
   rw [toMatW_matBi]
   have h1 : mat b⁻¹ * mB = 1 := by
     rw [← mat_b, ← mat_mul, inv_mul_cancel, mat_one]
-  calc mat b⁻¹ = mat b⁻¹ * (mB * (mB * mB)) := by rw [matrixFacts.B_inv, mul_one]
+  calc mat b⁻¹ = mat b⁻¹ * (mB * (mB * mB)) := by rw [CertificateChecks.KernelFi23M.matrixFacts.B_inv, mul_one]
     _ = (mat b⁻¹ * mB) * (mB * mB) := by rw [mul_assoc]
     _ = mB * mB := by rw [h1, one_mul]
 
@@ -136,11 +135,11 @@ theorem mat_d : mat d = toMatW 253 matD := by
 theorem d_sq : d * d = 1 := by
   apply mat_injective
   rw [mat_mul, mat_d, matD_facts.2.2, mat_one]
-  exact matrixFacts.D_sq
+  exact CertificateChecks.KernelFi23M.matrixFacts.D_sq
 
 theorem d_ne_one : d ≠ 1 := by
   intro h
-  apply matrixFacts.D_ne
+  apply CertificateChecks.KernelFi23M.matrixFacts.D_ne
   rw [← matD_facts.2.2, ← mat_d, h, mat_one]
 
 theorem d_inv : d⁻¹ = d := by

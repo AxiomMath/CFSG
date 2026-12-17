@@ -28,10 +28,6 @@ open CFSG.LocalAnalysis.ComponentInitial (SchreierFor isComponentOf_iff_isCompon
       TwoComponents.badSubgroup Y = ⊥ ∧ CFSG.Assembly.ComponentType.LocalBProperty Y) ∧
     ∀ T : Subgroup Y, T ≠ ⊥ → IsPGroup 2 T → OddCoreCommutators Y T
 
-theorem kProper_of_isKGroupCat {Y : Type} [Group Y] (hY : SectionRank.IsKGroupCat Y) :
-    CFSG.Assembly.KProper Blueprint.Catalog Y :=
-  CFSG.KCore.KGroupNonab.kProperNonab (CFSG.KCore.KGroupAllSimple.kGroupNonab hY)
-
 theorem kGroup_B_inclusion_of_inputs (hS : SchreierFor Blueprint.Catalog)
     (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hheld : KProperRelativeB.HeldInput) :
     ∀ (Y : Type) [Group Y] [Finite Y], SectionRank.IsKGroupCat Y →
@@ -53,7 +49,7 @@ theorem kGroup_B_inclusion_of_inputs (hS : SchreierFor Blueprint.Catalog)
     have hquot : ∀ (N : Subgroup Y) (_ : N.Normal), N ≠ ⊥ →
         CentralTwoBInclusion.Property (Y ⧸ N) := by
       intro N _ hN
-      exact ih _ (hn ▸ MinimalBCenter.quotient_card_lt N hN) (Y ⧸ N) rfl (hY.quotient N)
+      exact ih _ (hn ▸ card_quotient_lt_of_ne_bot N hN) (Y ⧸ N) rfl (hY.quotient N)
     by_contra hfail
     obtain ⟨S, hS1, hS2, hSfail⟩ : ∃ S : Subgroup Y, S ≠ ⊥ ∧ IsPGroup 2 S ∧
         ¬ (TwoComponents.badSubgroup (normalizer (S : Set Y))).map
@@ -203,7 +199,7 @@ theorem kProper_section_B_conclusion_of_inputs (hS : SchreierFor Blueprint.Catal
     (f : H ⧸ N ≃* Y) : SectionRank.IsKGroupCat Y ∧ KGroupBConclusion Y := by
   have hHK : SectionRank.IsKGroupCat H :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK H hH
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hK H hH
   have hYK : SectionRank.IsKGroupCat Y := (hHK.quotient N).of_mulEquiv f.symm
   have : Finite Y := Finite.of_equiv (H ⧸ N) f.toEquiv
   exact ⟨hYK, kGroupBConclusion_of_inputs hS hU hheld hYK⟩

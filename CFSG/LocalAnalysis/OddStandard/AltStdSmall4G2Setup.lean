@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4G2Homo
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4CentCard
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoS0
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -21,7 +23,7 @@ theorem perm_pow_eight {m : ℕ} (hm : m ≤ 15) {σ : Perm (Fin m)} {j : ℕ} (
   intro ℓ hℓ
   have h1 : ℓ ∣ 2 ^ j := (Perm.dvd_of_mem_cycleType hℓ).trans (orderOf_dvd_of_pow_eq_one hj)
   obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have h2 : 2 ^ i ≤ m := (Perm.le_card_support_of_mem_cycleType hℓ).trans
+  have h2 : 2 ^ i ≤ m := (Perm.le_card_supportFinset_of_mem_cycleType hℓ).trans
     ((Finset.card_le_univ _).trans (by simp))
   have hi3 : i ≤ 3 := by
     by_contra h
@@ -36,7 +38,7 @@ theorem perm_pow_four_of_sign_of_le {m : ℕ} (hm : m ≤ 9) {σ : Perm (Fin m)}
   intro ℓ hℓ
   have h1 : ℓ ∣ 2 ^ j := (Perm.dvd_of_mem_cycleType hℓ).trans (orderOf_dvd_of_pow_eq_one hj)
   obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have h2 : 2 ^ i ≤ 9 := (Perm.le_card_support_of_mem_cycleType hℓ).trans
+  have h2 : 2 ^ i ≤ 9 := (Perm.le_card_supportFinset_of_mem_cycleType hℓ).trans
     ((Finset.card_le_univ _).trans (by simpa using hm))
   have hi3 : i ≤ 3 := by
     by_contra h
@@ -93,12 +95,6 @@ theorem z_ne_one (c : Config G L Q n θ z) : z ≠ 1 := fun h => by
   rw [h, orderOf_one] at this
   omega
 
-theorem z_mem_centralizer_L (c : Config G L Q n θ z) : z ∈ centralizer (L : Set G) :=
-  c.ot.cyc.le c.ot.cyc.mem
-
-theorem L_le_centralizer_z (c : Config G L Q n θ z) : L ≤ centralizer ({z} : Set G) :=
-  le_cent_single c.ot.std c.ot.cyc
-
 theorem eq_one_of_mem_L_of_mem_cent (c : Config G L Q n θ z) {x : G} (hxL : x ∈ L)
     (hxK : x ∈ centralizer (L : Set G)) : x = 1 :=
   AltStdBal.eq_one_of_mem_of_mem_centralizer θ (by have := c.hn8; omega) hxL hxK
@@ -112,7 +108,7 @@ theorem Yodd_spec (c : Config G L Q n θ z) :
   have hQz := zpowers_eq c
   have hQM : Q ≤ M := by
     rw [← hQz, zpowers_le]
-    exact ⟨z_mem_centralizer_L c, mem_centralizer_singleton_iff.2 rfl⟩
+    exact ⟨Fus.Main.z_mem_centralizer_L c, mem_centralizer_singleton_iff.2 rfl⟩
   have hMK : M ≤ centralizer (L : Set G) := inf_le_left
   have hi : ¬ 2 ∣ Q.relIndex M := by
     intro h2
@@ -153,7 +149,7 @@ theorem mem_Lfree_iff (c : Config G L Q n θ z) {g : G} :
     obtain ⟨l, hl, y, hy, rfl⟩ := Set.mem_mul.1 hg'
     exact ⟨l, hl, y, hy, rfl⟩
   · rintro ⟨l, hl, y, hy, rfl⟩
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hy)
 
 theorem mem_L_of_two_pow (c : Config G L Q n θ z) {g : G} (hg : g ∈ Lfree L z) {j : ℕ}
     (hj : g ^ 2 ^ j = 1) : g ∈ L := by
@@ -222,7 +218,7 @@ theorem mem_Lfree_of_odd_pow (c : Config G L Q n θ z) {g : G}
       rw [pow_succ, pow_mul, sq, z_mul_self c, one_pow, one_mul] at hq1
       exact z_ne_one c hq1
   rw [hq', mul_one]
-  exact mul_mem (mem_sup_left hl) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hy)
 
 theorem mem_Lfree_of_odd (c : Config G L Q n θ z) {g : G}
     (hgC : g ∈ centralizer ({z} : Set G)) (hgL : g ∈ L ⊔ centralizer (L : Set G))
@@ -415,7 +411,7 @@ private theorem exists_two_pow_mul (c : Config G L Q n θ z) {g : G}
     · exact ⟨1, one_mem _, by rw [mul_one, h]⟩
     · exact ⟨z, mem_zpowers z, h.symm⟩
   have hcomm : Commute l q :=
-    mem_centralizer_iff.1 ((zpowers_le.2 (z_mem_centralizer_L c)) hq) l hl
+    mem_centralizer_iff.1 ((zpowers_le.2 (Fus.Main.z_mem_centralizer_L c)) hq) l hl
   have hq2 : q ^ 2 = 1 := by
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hq
     rcases zpow_eq_one_or_eq (z_mul_self c) j with h | h
@@ -474,3 +470,18 @@ theorem card_sylow_eq_cardN (c : Config G L Q n θ z) (P : Sylow 2 (centralizer 
 end Expo
 
 end CFSG.OddStandard.AltStdSmall4.G2
+
+end
+
+namespace CFSG.OddStandard.AltStdSmall4.G2.TermData
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {Q : Subgroup G} {n : ℕ} {θ : L ≃* alternatingGroup (Fin n)} {z : G} {m : ℕ} {A : Subgroup G} {D : Subgroup G} (c : Config G L Q n θ z) (h : TermData θ c.hn8 z m A D)
+
+omit h in
+public theorem z_mem_centralizer_E : z ∈ centralizer (E θ c.hn8 : Set G) := by
+  rw [mem_centralizer_iff]
+  intro e he
+  exact mem_centralizer_singleton_iff.1 (L_le_centralizer_z c (E_le_L c.hn8 he))
+
+end CFSG.OddStandard.AltStdSmall4.G2.TermData

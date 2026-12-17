@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCL34Aux
 public import CFSG.GH74.KGroups.L34Tables
+import Certificates.Kernel.PermCent.KG5124Glue
 
 public section
 
@@ -16,8 +17,8 @@ theorem isConj_of_involutions_P {y z : ↥QP.originalSubgroup} (hy : y * y = 1) 
     rw [pow_two]; exact congrArg Subtype.val hy
   have hz2 : (z : Equiv.Perm (Fin 42)) ^ 2 = 1 := by
     rw [pow_two]; exact congrArg Subtype.val hz
-  obtain ⟨g1, hg1P, hg1⟩ := one_class_P y y.2 hy2 (fun h => hy1 (Subtype.ext h))
-  obtain ⟨g2, hg2P, hg2⟩ := one_class_P z z.2 hz2 (fun h => hz1 (Subtype.ext h))
+  obtain ⟨g1, hg1P, hg1⟩ := Certificates.Kernel.PkCV.KGrp.K5124.one_class' y y.2 hy2 (fun h => hy1 (Subtype.ext h))
+  obtain ⟨g2, hg2P, hg2⟩ := Certificates.Kernel.PkCV.KGrp.K5124.one_class' z z.2 hz2 (fun h => hz1 (Subtype.ext h))
   refine isConj_iff.2 ⟨⟨g2 * g1⁻¹, QP.originalSubgroup.mul_mem hg2P
     (QP.originalSubgroup.inv_mem hg1P)⟩, Subtype.ext ?_⟩
   show g2 * g1⁻¹ * (y : Equiv.Perm (Fin 42)) * (g2 * g1⁻¹)⁻¹ = z

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Lp2Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Lp2Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,14 +32,14 @@ theorem bar_Vn_isElemAb (hS : Sit H M S) (c : Chart2 α') :
   · intro a ha
     obtain ⟨x, hx, rfl⟩ := (c.mem_bar_iff).mp ha
     rw [← map_mul]
-    have : x * x = 1 := Subtype.ext (by simpa using Vn_sq hS β hx)
+    have : x * x = 1 := Subtype.ext (by simpa using C56.Vn_mul_self hS β hx)
     rw [this, map_one]
   · intro a ha b hb
     obtain ⟨x, hx, rfl⟩ := (c.mem_bar_iff).mp ha
     obtain ⟨y, hy, rfl⟩ := (c.mem_bar_iff).mp hb
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Vn_comm hS β hx hy)
+    exact Subtype.ext (C56.Vn_comm hS β hx hy)
 
 theorem bar_Vn_isQuad (hS : Sit H M S) (hp : S34.PD β α') (c : Chart2 α') :
     IsQuad (c.bar (Vn β)) := by
@@ -52,7 +54,7 @@ theorem bar_Vn_isQuad (hS : Sit H M S) (hp : S34.PD β α') (c : Chart2 α') :
     have h2 := hRV h1
     refine (F53B3.N37.mem_fixSecIn_iff c.le c.Vn_le_normalizer_Cb).mpr ⟨h2.2, fun b hb => ?_⟩
     have e : b * ⁅x, a⁆ * b⁻¹ * ⁅x, a⁆⁻¹ = 1 := by
-      rw [Vn_comm hS β hb h2.1]
+      rw [C56.Vn_comm hS β hb h2.1]
       group
     rw [e]
     exact (Cb α').one_mem
@@ -100,7 +102,7 @@ theorem Vn_mem_or (hS : Sit H M S) (hp : S34.PD β α') (c : Chart2 α') {d : Pe
     (hθ : c.θ ⟨v, hvs⟩ = d) {w : G} (hw : w ∈ Vn β) : w ∈ Qv α' ∨ v⁻¹ * w ∈ Qv α' := by
   have hws : w ∈ stab α' := (Std.PD_Vn_le_stab hS hp).1 hw
   have hmem : c.θ ⟨w, hws⟩ ∈ Subgroup.zpowers d := hd ▸ c.mem_bar_of_mem hw hws
-  rcases (mem_zpowers_iff_of_mul_self hdd).mp hmem with h | h
+  rcases (mem_zpowers_sq hdd).mp hmem with h | h
   · exact Or.inl ((c.ker_iff hS hp.vδ' ⟨w, hws⟩).mp h)
   · refine Or.inr ?_
     have h1 : c.θ (⟨v, hvs⟩⁻¹ * ⟨w, hws⟩) = 1 := by
@@ -129,8 +131,8 @@ theorem not_Vn_le_Qv (hS : Sit H M S) (hneg : ¬ ClaimLP H M) (hp : S34.PD β α
     exact h2
   have hst : Vn α' ≤ stab β := (Std.PD_Vn_le_stab hS hp).2
   have hcomm : ∀ c' ∈ Cb α', ∀ y ∈ Zv β, y * c' = c' * y := fun c' hc' y hy =>
-    (central_comm hS hp.vδ hy (hst (c.le hc'))).symm
-  have h3 := card_sup_le_of_comm hcomm
+    (Lp.central_comm hS hp.vδ hy (hst (c.le hc'))).symm
+  have h3 := Lp.card_sup_le_of_comm hcomm
   have h4 := Subgroup.card_le_of_le hKJ
   rw [hS.cardZ5 β hp.vδ] at h3
   have hpos : 0 < Nat.card (Cb α') := Nat.card_pos

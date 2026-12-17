@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10T1Frame
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10T1Spin
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10T1Root
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public noncomputable section
 
@@ -15,14 +16,6 @@ open CFSG CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Universal.Spin
   CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance
 open scoped MatrixGroups
-
-theorem center_eq_bot_of_isSimpleGroup_of_exists {T : Type} [Group T] [IsSimpleGroup T]
-    (h : ∃ x y : T, x * y ≠ y * x) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    exact hxy (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top y) x)
 
 theorem exists_quotient_of_frame {S G P : Type} [Group S] [Group G] [Group P] (Ψ : S →* G)
     {W : Subgroup G} (hW : Ψ.range = W) (hker : Ψ.ker ≤ Subgroup.center S) (π : S →* P)
@@ -109,7 +102,7 @@ theorem center_matrixProjectiveDerived_plus (hn : 3 ≤ n) :
     Subgroup.center (matrixProjectiveDerived (coordinateQuadPlus n K)) = ⊥ := by
   have := isPerfect_statedOmega_quadPlus (K := K) hn
   have := ClassicalGroups.Orthogonal.isSimpleGroup_statedProj_statedOmega_quadPlus (K := K) hn
-  have h0 := center_eq_bot_of_isSimpleGroup_of_exists
+  have h0 := center_eq_bot_of_nonabelian
     (exists_mul_ne_mul_statedProj (H := StatedOmega (StatedQuadPlus n K)))
   set e := coordinatePlusWitnessEquiv K
     (MulEquiv.refl (StatedProj (StatedOmega (StatedQuadPlus n K))))
@@ -189,7 +182,7 @@ theorem exists_pairSpan_e6D5Tw_proj
   have hxU : ∀ d, ΨM (x d) ∈ rootSubgroup .E6 K (e6D5TwRoot 0) := by
     intro d
     have hβ : IsRoot .E6 (e6D5TwRoot 0) := isRoot_single _ _
-    rw [← map_subtype_rootGroup _ hβ]
+    rw [← StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ hβ]
     refine ⟨Ψ (x d), hy ⟨_, ⟨F.longRoot hij true t (.ofAdd d), ?_, rfl⟩, rfl⟩, rfl⟩
     rw [plusRootGroup_single]
     exact ⟨_, rfl⟩

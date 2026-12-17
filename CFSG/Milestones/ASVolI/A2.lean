@@ -29,6 +29,24 @@ public import CFSG.LieType.Steinberg.CentralExt.GriessUnitaryOdd
 public import CFSG.LocalAnalysis.SectionRank.QTK.CentreFact.LayerT
 public import CFSG.Quasithin.Background.A3FactsNumber
 public import CFSG.Milestones.ASVolI.I1
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LieType.Universal.Unitary.Model
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.LocalAnalysis.SectionRank.QTK.CentreFact.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -308,13 +326,13 @@ end
       pRank p (⊤ : Subgroup (G ⧸ K)) ≤ pRank p (⊤ : Subgroup G) ∧
       twoLocalPrimeRank p (G ⧸ K) ≤ twoLocalPrimeRank p G)
 
-private theorem a27_pRank_top_subgroup_eq {X : Type*} [Group X] [Finite X] (p : ℕ) :
+public theorem a27_pRank_top_subgroup_eq {X : Type*} [Group X] [Finite X] (p : ℕ) :
     CFSG.pRank p ↥(⊤ : Subgroup X) = CFSG.pRank p X := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top p ↥(⊤ : Subgroup X),
     CFSG.SectionRank.pRank_eq_open_pRank_top p X,
     ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (⊤ : Subgroup X)]
 
-private theorem a27_twoLocalPrimeRank_le_pRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp :
+public theorem a27_twoLocalPrimeRank_le_pRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp :
     p.Prime) :
     twoLocalPrimeRank p X ≤ CFSG.pRank p X := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
@@ -322,33 +340,12 @@ private theorem a27_twoLocalPrimeRank_le_pRank {X : Type*} [Group X] [Finite X] 
   rintro _ ⟨H, -, rfl⟩
   exact CFSG.SectionRank.pRank_mono hp.one_lt le_top
 
-private theorem a27_twoLocalPrimeRank_le_evenRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp
-    : p.Prime)
-    (hp2 : p ≠ 2) : twoLocalPrimeRank p X ≤ evenRank X := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, hH, rfl⟩
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨p, H, hp, hp2, hH, rfl⟩
-  rintro _ ⟨q, K, hq, -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K
-
-private theorem a214_evenRank_le_two_of_isStronglyQuasithin {X : Type*} [Group X] [Finite X]
+public theorem a214_evenRank_le_two_of_isStronglyQuasithin {X : Type*} [Group X] [Finite X]
     (h : CFSG.IsStronglyQuasithin X) : evenRank X ≤ 2 := by
   refine csSup_le' ?_
   rintro _ ⟨p, H, hp, hp2, -, rfl⟩
   exact (CFSG.SectionRank.pRank_mono hp.one_lt le_top).trans
     (CFSG.SectionRank.isStronglyQuasithin_iff.mp h p hp hp2)
-
-private theorem a214_evenRank_le_two_and_isKGroupCat_of_minimalCounterexampleABC {G : Type}
-    [Group G]
-    [Finite G] (h : IsMinimalCounterexampleABC G) :
-    evenRank G ≤ 2 ∧ CFSG.SectionRank.IsKGroupCat G := by
-  rcases h.1 with hA | hB | hC
-  · by_contra hc
-    exact hA fun h1 h2 => absurd ⟨h1, h2⟩ hc
-  · by_contra hc
-    exact hB fun _ _ h1 h2 => absurd ⟨h1, h2⟩ hc
-  · by_contra hc
-    exact hC fun _ _ hsq => absurd ⟨a214_evenRank_le_two_of_isStronglyQuasithin hsq.1, hsq.2⟩ hc
 
 theorem as_A_2_7 : A_2_7 := by
   intro G _ _ K _ p hp hp2
@@ -381,35 +378,7 @@ theorem as_A_2_7 : A_2_7 := by
 
 section BurnsideMA2
 
-private theorem burnside_pRank_top_eq {X : Type*} [Group X] [Finite X] (p : ℕ) :
-    CFSG.pRank p ↥(⊤ : Subgroup X) = CFSG.pRank p X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p ↥(⊤ : Subgroup X),
-    CFSG.SectionRank.pRank_eq_open_pRank_top p X,
-    ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (⊤ : Subgroup X)]
-
-private theorem burnside_twoLocalPrimeRank_le_pRank {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) : twoLocalPrimeRank p X ≤ CFSG.pRank p X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  refine csSup_le' ?_
-  rintro _ ⟨H, -, rfl⟩
-  exact CFSG.SectionRank.pRank_mono hp.one_lt le_top
-
-private theorem burnside_twoLocalPrimeRank_le_evenRank {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : twoLocalPrimeRank p X ≤ evenRank X := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, hH, rfl⟩
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨p, H, hp, hp2, hH, rfl⟩
-  rintro _ ⟨q, K, hq, -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K
-
-private theorem burnside_evenRank_le_two_of_isStronglyQuasithin {X : Type*} [Group X] [Finite X]
-    (h : CFSG.IsStronglyQuasithin X) : evenRank X ≤ 2 := by
-  refine csSup_le' ?_
-  rintro _ ⟨p, H, hp, hp2, -, rfl⟩
-  exact (CFSG.SectionRank.pRank_mono hp.one_lt le_top).trans
-    (CFSG.SectionRank.isStronglyQuasithin_iff.mp h p hp hp2)
-
-private theorem burnside_evenRank_isKGroup_of_minimalABC {G : Type} [Group G] [Finite G]
+public theorem burnside_evenRank_isKGroup_of_minimalABC {G : Type} [Group G] [Finite G]
     (h : IsMinimalCounterexampleABC G) :
     evenRank G ≤ 2 ∧ CFSG.SectionRank.IsKGroupCat G := by
   rcases h.1 with hA | hB | hC
@@ -418,31 +387,16 @@ private theorem burnside_evenRank_isKGroup_of_minimalABC {G : Type} [Group G] [F
   · by_contra hc
     exact hB fun _ _ h1 h2 => absurd ⟨h1, h2⟩ hc
   · by_contra hc
-    exact hC fun _ _ hsq => absurd ⟨burnside_evenRank_le_two_of_isStronglyQuasithin hsq.1, hsq.2⟩ hc
+    exact hC fun _ _ hsq => absurd ⟨a214_evenRank_le_two_of_isStronglyQuasithin hsq.1, hsq.2⟩ hc
 
-private theorem burnside_pRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X]
+public theorem burnside_pRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X]
     [Finite Y]
     {p : ℕ} (hp : 1 < p) (f : X →* Y) (hf : Function.Injective f) :
     CFSG.pRank p X ≤ CFSG.pRank p Y := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top p X, CFSG.SectionRank.pRank_eq_open_pRank_top p Y]
   exact CFSG.SectionRank.pRank_top_le_of_injective hp f hf
 
-private theorem burnside_pRank_quotient_two {Y : Type*} [Group Y] [Finite Y] (N : Subgroup Y)
-    [N.Normal]
-    (hN : IsPGroup 2 N) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.pRank p (Y ⧸ N) = CFSG.pRank p Y := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hnd : ¬ p ∣ Nat.card N := by
-    intro h
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hN
-    rw [hk] at h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-  have h := CFSG.SectionRank.pRank_quotient_eq (p := p) N hnd
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p (Y ⧸ N),
-    CFSG.SectionRank.pRank_eq_open_pRank_top p Y]
-  exact h
-
-private theorem burnside_isTwoLocal_map_inj {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
+public theorem burnside_isTwoLocal_map_inj {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
     (hf : Function.Injective f) {L : Subgroup X} (hL : IsTwoLocal L) :
     ∃ L' : Subgroup Y, IsTwoLocal L' ∧ L.map f ≤ L' := by
   obtain ⟨P, hP1, hP2, rfl⟩ := hL
@@ -452,7 +406,7 @@ private theorem burnside_isTwoLocal_map_inj {X Y : Type*} [Group X] [Group Y] (f
   · exact hP2.of_equiv (P.equivMapOfInjective f hf)
   · exact Subgroup.le_normalizer_map (H := P) f
 
-private theorem burnside_twoLocalPrimeRank_le_of_injective {X Y : Type*} [Group X] [Group Y]
+public theorem burnside_twoLocalPrimeRank_le_of_injective {X Y : Type*} [Group X] [Group Y]
     [Finite X]
     [Finite Y] {p : ℕ} (hp : p.Prime) (f : X →* Y) (hf : Function.Injective f) :
     twoLocalPrimeRank p X ≤ twoLocalPrimeRank p Y := by
@@ -465,18 +419,6 @@ private theorem burnside_twoLocalPrimeRank_le_of_injective {X Y : Type*} [Group 
   refine h1.trans (le_csSup ⟨Nat.card Y, ?_⟩ ⟨L', hL', rfl⟩)
   rintro _ ⟨K, -, rfl⟩
   exact CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt K
-
-private theorem burnside_evenRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X]
-    [Finite Y] (f : X →* Y) (hf : Function.Injective f) : evenRank X ≤ evenRank Y := by
-  refine csSup_le' ?_
-  rintro _ ⟨q, L, hq, hq2, hL, rfl⟩
-  obtain ⟨L', hL', hLL'⟩ := burnside_isTwoLocal_map_inj f hf hL
-  have h1 : CFSG.Open.pRank q L ≤ CFSG.Open.pRank q L' :=
-    (CFSG.SectionRank.pRank_le_map hq.one_lt f hf L).trans
-      (CFSG.SectionRank.pRank_mono hq.one_lt hLL')
-  refine h1.trans (le_csSup ⟨Nat.card Y, ?_⟩ ⟨q, L', hq, hq2, hL', rfl⟩)
-  rintro _ ⟨q', K, hq', -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq'.one_lt K
 
 private theorem burnside_isTwoLocal_top {G : Type*} [Group G] (U : Subgroup G) [U.Normal]
     (hU2 : IsPGroup 2 U) (hU1 : U ≠ ⊥) : IsTwoLocal (⊤ : Subgroup G) :=
@@ -495,7 +437,7 @@ private theorem burnside_pRank_le_two_of_pCore {G : Type} [Group G] [Finite G] {
     p.Prime)
     (hp2 : p ≠ 2) (hev : evenRank G ≤ 2) (hU : pCore 2 G ≠ ⊥) : CFSG.pRank p G ≤ 2 :=
   (burnside_pRank_le_twoLocalPrimeRank_of_pCore hp hU).trans
-    ((burnside_twoLocalPrimeRank_le_evenRank hp hp2).trans hev)
+    ((Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev)
 
 private theorem burnside_evenRank_quotient_le_two {G : Type} [Group G] [Finite G] (U : Subgroup G)
     [U.Normal] (hU2 : IsPGroup 2 U) (hU1 : U ≠ ⊥) (hev : evenRank G ≤ 2) :
@@ -513,7 +455,7 @@ private theorem burnside_evenRank_quotient_le_two {G : Type} [Group G] [Finite G
     exact CFSG.SectionRank.pRank_le_card_of_one_lt hq'.one_lt K⟩
     ⟨q, ⊤, hq, hq2, burnside_isTwoLocal_top U hU2 hU1, rfl⟩
 
-private theorem burnside_isSectionOf_quotient {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
+public theorem burnside_isSectionOf_quotient {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
     IsSectionOf (X ⧸ N) X := by
   refine ⟨⊤, N, inferInstance, ⟨QuotientGroup.congr N (N.subgroupOf ⊤) Subgroup.topEquiv.symm ?_⟩⟩
   ext x
@@ -524,27 +466,18 @@ private theorem burnside_isSectionOf_quotient {X : Type} [Group X] (N : Subgroup
   · intro hx
     exact ⟨(x : X), hx, rfl⟩
 
-private theorem burnside_isSectionOf_quotient_quotient {G : Type} [Group G] (N M : Subgroup G)
+public theorem burnside_isSectionOf_quotient_quotient {G : Type} [Group G] (N M : Subgroup G)
     [N.Normal] [M.Normal] (h : N ≤ M) : IsSectionOf (G ⧸ M) (G ⧸ N) := by
   obtain ⟨H, K, hK, ⟨e⟩⟩ := burnside_isSectionOf_quotient (M.map (QuotientGroup.mk' N))
   exact ⟨H, K, hK, ⟨(QuotientGroup.quotientQuotientEquivQuotient N M h).symm.trans e⟩⟩
 
-private theorem burnside_isProperSectionOf_subgroup {G : Type} [Group G] [Finite G] (H : Subgroup G)
+public theorem burnside_isProperSectionOf_subgroup {G : Type} [Group G] [Finite G] (H : Subgroup G)
     (hH : H ≠ ⊤) : IsProperSectionOf ↥H G := by
   refine ⟨⟨H, ⊥, inferInstance, ⟨?_⟩⟩, ?_⟩
   · exact (QuotientGroup.quotientBot (G := ↥H)).symm.trans
       (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf H).symm)
   · exact lt_of_le_of_ne (Subgroup.card_le_card_group H) fun h =>
       hH ((Subgroup.card_eq_iff_eq_top H).mp h)
-
-private theorem burnside_card_quotient_lt {G : Type*} [Group G] [Finite G] (U : Subgroup G)
-    [U.Normal]
-    (hU : U ≠ ⊥) : Nat.card (G ⧸ U) < Nat.card G := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup U
-  have h1 : 1 < Nat.card U := (Subgroup.one_lt_card_iff_ne_bot U).mpr hU
-  have h2 : 0 < Nat.card (G ⧸ U) := Nat.card_pos
-  rw [h]
-  exact lt_mul_of_one_lt_right h2 h1
 
 private theorem burnside_card_section_le {X : Type*} [Group X] [Finite X] {S : Type*} [Group S]
     (h : IsSectionOf S X) : Nat.card S ≤ Nat.card X := by
@@ -588,7 +521,7 @@ private theorem burnside_isSectionOf_subgroup {G : Type} [Group G] (M : Subgroup
   exact ⟨H.map M.subtype, K.map M.subtype, hn,
     ⟨e.trans (QuotientGroup.congr (K.subgroupOf H) _ φ hmap)⟩⟩
 
-private theorem burnside_layer_map_le {G H : Type*} [Group G] [Group H] (f : G →* H)
+public theorem burnside_layer_map_le {G H : Type*} [Group G] [Group H] (f : G →* H)
     (hf : Function.Surjective f) : (genFittingLayer G).map f ≤ genFittingLayer H := by
   apply Subgroup.map_le_iff_le_comap.mpr
   apply sSup_le
@@ -600,16 +533,12 @@ private theorem burnside_layer_map_le {G H : Type*} [Group G] [Group H] (f : G �
   · exact CFSG.ComponentClassification.Layer.component_le
       (CFSG.ComponentClassification.LocalComponents.image hcomponent f hf hkilled)
 
-private theorem burnside_genFittingLayer_top_of_surjective {G H : Type*} [Group G] [Group H]
+public theorem burnside_genFittingLayer_top_of_surjective {G H : Type*} [Group G] [Group H]
     (hG : genFittingLayer G = ⊤) (f : G →* H) (hf : Function.Surjective f) :
     genFittingLayer H = ⊤ := by
   have h := burnside_layer_map_le f hf
   rw [hG, Subgroup.map_top_of_surjective f hf] at h
   exact top_le_iff.mp h
-
-private theorem burnside_quotCenter_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty ((A ⧸ Subgroup.center A) ≃* (B ⧸ Subgroup.center B)) :=
-  ⟨QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e (Subgroup.map_center_eq e)⟩
 
 private theorem burnside_centerOf_map {G : Type} [Group G] (M : Subgroup G) (X : Subgroup ↥M) :
     centerOf (X.map M.subtype) = (centerOf X).map M.subtype := by
@@ -626,12 +555,6 @@ private theorem burnside_centerOf_map {G : Type} [Group G] (M : Subgroup G) (X :
     rintro _ ⟨y, hy, rfl⟩
     exact congrArg Subtype.val (hc y hy)
 
-private theorem burnside_isComponentOf_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) {L K : Subgroup X} (h : IsComponentOf L K) :
-    IsComponentOf (L.map f) (K.map f) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map f,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective f hf).symm h.2.2⟩
-
 private theorem burnside_clauseB_transport {G : Type} [Group G] [Finite G] (M : Subgroup G)
     {S : Type} [Group S] [Finite S]
     (h : ∃ (H H₁ H₂ : Subgroup ↥M) (n₁ n₂ : ℕ),
@@ -647,9 +570,9 @@ private theorem burnside_clauseB_transport {G : Type} [Group G] [Finite G] (M : 
   obtain ⟨H, H₁, H₂, n₁, n₂, ⟨e⟩, hr, hsup, hc1, hc2, hs1, hs2, h31, ho1, h32, ho2, hcen, hg⟩ := h
   have hf : Function.Injective M.subtype := M.subtype_injective
   refine ⟨H.map M.subtype, H₁.map M.subtype, H₂.map M.subtype, n₁, n₂, ?_, ?_, ?_,
-    burnside_isComponentOf_map M.subtype hf hc1, burnside_isComponentOf_map M.subtype hf hc2,
+    StandardType.TableCRes.isComponentOf_map_injective M.subtype hf hc1, StandardType.TableCRes.isComponentOf_map_injective M.subtype hf hc2,
     ?_, ?_, h31, ho1, h32, ho2, ?_, hg⟩
-  · obtain ⟨c⟩ := burnside_quotCenter_equiv (H.equivMapOfInjective M.subtype hf)
+  · obtain ⟨c⟩ := nonempty_center_quot_mulEquiv (H.equivMapOfInjective M.subtype hf)
     exact ⟨e.trans c⟩
   · exact (CFSG.pRank_congr_of_mulEquiv (H.equivMapOfInjective M.subtype hf).symm 3).trans hr
   · rw [hsup, Subgroup.map_sup]
@@ -668,23 +591,23 @@ private theorem burnside_theoremAConclusion_of_subgroup {G : Type} [Group G] [Fi
   refine ⟨?_, fun hG => ?_⟩
   · rcases h1 with ⟨ha, hb⟩ | ⟨hp3, hB⟩
     · exact Or.inl ⟨ha.trans (burnside_twoLocalPrimeRank_le_of_injective hp H.subtype
-        H.subtype_injective), (burnside_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩
+        H.subtype_injective), (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩
     · exact Or.inr ⟨hp3, burnside_clauseB_transport H hB⟩
   · have hH : CFSG.pRank p ↥H ≤ CFSG.pRank p G :=
       burnside_pRank_le_of_injective hp.one_lt H.subtype H.subtype_injective
-    simp only [burnside_pRank_top_eq] at h2 hG ⊢
+    simp only [a27_pRank_top_subgroup_eq] at h2 hG ⊢
     exact (h2 (hH.trans hG)).trans hH
 
-private theorem burnside_theoremAConclusion_of_injective {G : Type} [Group G] [Finite G] {S : Type}
+public theorem burnside_theoremAConclusion_of_injective {G : Type} [Group G] [Finite G] {S : Type}
     [Group S] [Finite S] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hev : evenRank G ≤ 2)
     (f : S →* G) (hf : Function.Injective f) : TheoremAConclusion G S p := by
   unfold TheoremAConclusion
   refine ⟨Or.inl ⟨burnside_twoLocalPrimeRank_le_of_injective hp f hf,
-    (burnside_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => ?_⟩
-  simp only [burnside_pRank_top_eq]
+    (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => ?_⟩
+  simp only [a27_pRank_top_subgroup_eq]
   exact burnside_pRank_le_of_injective hp.one_lt f hf
 
-private theorem burnside_theoremAConclusion_of_mulEquiv {G : Type} [Group G] [Finite G] {S S' :
+public theorem burnside_theoremAConclusion_of_mulEquiv {G : Type} [Group G] [Finite G] {S S' :
     Type}
     [Group S] [Group S'] [Finite S] [Finite S'] {p : ℕ} (hp : p.Prime) (e : S ≃* S')
     (h : TheoremAConclusion G S' p) : TheoremAConclusion G S p := by
@@ -698,7 +621,7 @@ private theorem burnside_theoremAConclusion_of_mulEquiv {G : Type} [Group G] [Fi
       obtain ⟨H, H₁, H₂, n₁, n₂, ⟨e'⟩, rest⟩ := B
       exact ⟨H, H₁, H₂, n₁, n₂, ⟨e.trans e'⟩, rest⟩
   · have hS : CFSG.pRank p S = CFSG.pRank p S' := CFSG.pRank_congr_of_mulEquiv e p
-    simp only [burnside_pRank_top_eq] at h2 hG ⊢
+    simp only [a27_pRank_top_subgroup_eq] at h2 hG ⊢
     rw [hS]
     exact h2 hG
 
@@ -709,7 +632,7 @@ private theorem burnside_a28_cover {G : Type} [Group G] [Finite G] {S : Type} [G
   by_contra hne
   have hA : TheoremAHolds ↥H := hprop ↥H (burnside_isProperSectionOf_subgroup H hne)
   have hevH : evenRank ↥H ≤ 2 :=
-    (burnside_evenRank_le_of_injective H.subtype H.subtype_injective).trans hev
+    (RankThree.PartOne.PlaneAux.evenRank_le_of_injective H.subtype H.subtype_injective).trans hev
   have hKH : CFSG.SectionRank.IsKGroupCat ↥H := hK.subgroup H
   exact hnc (burnside_theoremAConclusion_of_subgroup H hp hp2 hev
     ((hA hevH hKH S hH hss).1 p hp hp2))
@@ -753,68 +676,8 @@ private theorem burnside_pRank_quotient_sup_two {G : Type} [Group G] [Finite G] 
   exact hN'.symm
 
 
-private theorem burnside_card_le_three_pow_of_injective {G α K : Type*} [Finite G] [Fintype α]
-    [Field K]
-    (φ : G → α → K) (hφ : Function.Injective φ) (h3 : ∀ g a, φ g a ^ 3 = 1) :
-    Nat.card G ≤ 3 ^ Fintype.card α := by
-  classical
-  set S : Finset K := (Polynomial.nthRoots 3 (1 : K)).toFinset
-  have hS : S.card ≤ 3 := (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots 3 1)
-  let ψ : G → (α → S) := fun g a =>
-    ⟨φ g a, by rw [Multiset.mem_toFinset, Polynomial.mem_nthRoots (by norm_num)]; exact h3 g a⟩
-  have hψ : Function.Injective ψ := fun g g' h =>
-    hφ (funext fun a => congrArg Subtype.val (congrFun h a))
-  calc Nat.card G ≤ Nat.card (α → S) := Nat.card_le_card_of_injective ψ hψ
-    _ = S.card ^ Fintype.card α := by
-        rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_coe]
-    _ ≤ 3 ^ Fintype.card α := Nat.pow_le_pow_left hS _
-
-open Polynomial Module Matrix in
-private theorem burnside_exists_common_eigenbasis_pow_three {K : Type*} [Field K] [IsAlgClosed K]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (h3 : (3 : K) ≠ 0) (E : Subgroup (GL ι K))
-    (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ 3 = 1) :
-    ∃ (b : Module.Basis ι K (ι → K)) (d : GL ι K → ι → K),
-      ∀ x ∈ E, ∀ a, (x : Matrix ι ι K) *ᵥ b a = d x a • b a := by
-  classical
-  set f : E → Module.End K (ι → K) :=
-    fun x => Matrix.toLinAlgEquiv' ((x : GL ι K) : Matrix ι ι K) with hfdef
-  have hfcomm : ∀ i j, Commute (f i) (f j) := fun i j => by
-    change Matrix.toLinAlgEquiv' _ * Matrix.toLinAlgEquiv' _ =
-      Matrix.toLinAlgEquiv' _ * Matrix.toLinAlgEquiv' _
-    rw [← map_mul, ← map_mul, ← Units.val_mul, ← Units.val_mul, hcomm _ i.2 _ j.2]
-  have hf3 : ∀ i, f i ^ 3 = 1 := fun i => by
-    change (Matrix.toLinAlgEquiv' _) ^ 3 = 1
-    rw [← map_pow, ← Units.val_pow_eq_pow_val, hexp _ i.2, Units.val_one, map_one]
-  have hsep : (X ^ 3 - C (1 : K)).Separable :=
-    separable_X_pow_sub_C 1 (by exact_mod_cast h3) one_ne_zero
-  have hss : ∀ i, (f i).IsSemisimple := fun i =>
-    Module.End.isSemisimple_of_squarefree_aeval_eq_zero hsep.squarefree (by simp [hf3 i])
-  set W : (E → K) → Submodule K (ι → K) := fun χ => ⨅ i, (f i).maxGenEigenspace (χ i) with hW
-  have hind : iSupIndep W :=
-    Module.End.independent_iInf_maxGenEigenspace_of_forall_mapsTo f
-      (fun i j φ => Module.End.mapsTo_maxGenEigenspace_of_comm (hfcomm j i) φ)
-  have htop : ⨆ χ, W χ = ⊤ :=
-    Module.End.iSup_iInf_maxGenEigenspace_eq_top_of_iSup_maxGenEigenspace_eq_top_of_commute f
-      (fun i j _ => hfcomm i j) (fun i => Module.End.iSup_maxGenEigenspace_eq_top (f i))
-  have hint : DirectSum.IsInternal W :=
-    DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hind htop
-  set b₀ := hint.collectedBasis (fun χ => Module.finBasis K (W χ))
-  let e := b₀.indexEquiv (Pi.basisFun K ι)
-  refine ⟨b₀.reindex e, fun x a => if hx : x ∈ E then (e.symm a).1 ⟨x, hx⟩ else 0, ?_⟩
-  intro x hx a
-  have hmem : b₀.reindex e a ∈ W (e.symm a).1 := by
-    rw [Module.Basis.reindex_apply]
-    exact hint.collectedBasis_mem _ _
-  have h1 : b₀.reindex e a ∈ (f ⟨x, hx⟩).maxGenEigenspace ((e.symm a).1 ⟨x, hx⟩) :=
-    (Submodule.mem_iInf _).mp hmem ⟨x, hx⟩
-  rw [(hss ⟨x, hx⟩).isFinitelySemisimple.maxGenEigenspace_eq_eigenspace,
-    Module.End.mem_eigenspace_iff] at h1
-  simp only [hx, ↓reduceDIte]
-  rw [← h1]
-  rfl
-
 open Module Matrix in
-private theorem burnside_card_le_of_det_eq_one_of_isAlgClosed {K : Type*} [Field K] [IsAlgClosed K]
+public theorem burnside_card_le_of_det_eq_one_of_isAlgClosed {K : Type*} [Field K] [IsAlgClosed K]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (h3 : (3 : K) ≠ 0) (a₀ : ι)
     (E : Subgroup (GL ι K)) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
     (hexp : ∀ x ∈ E, x ^ 3 = 1) (hdet : ∀ x ∈ E, (x : Matrix ι ι K).det = 1) [Finite E] :
@@ -845,23 +708,23 @@ private theorem burnside_card_le_of_det_eq_one_of_isAlgClosed {K : Type*} [Field
   have eigen_ext : ∀ {x y : GL ι K}, x ∈ E → y ∈ E → (∀ a, d x a = d y a) → x = y := by
     intro x y hx hy h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply b.ext
     intro a
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hb x hx a, hb y hy a, h a]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hb x hx a, hb y hy a, h a]
   have eigen_det : ∀ {x : GL ι K}, x ∈ E → (x : Matrix ι ι K).det = ∏ a, d x a := by
     intro x hx
-    rw [← LinearMap.det_toLin', ← LinearMap.det_toMatrix b,
+    rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← LinearMap.det_toMatrix b,
       show LinearMap.toMatrix b b (Matrix.toLin' (x : Matrix ι ι K)) =
         Matrix.diagonal (d x) from ?_, Matrix.det_diagonal]
     ext i j
-    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb x hx j, map_smul, b.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb x hx j, map_smul, b.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij
       simp
-    · simp [hij, Ne.symm hij]
-  have h := burnside_card_le_three_pow_of_injective (α := {a : ι // a ≠ a₀})
+    · simp [hij]
+  have h := RankThree.PartTwo.Sec4.card_le_three_pow_of_injective (α := {a : ι // a ≠ a₀})
     (fun (x : E) a => d x a)
     (fun x y hxy => by
       have hxy' : ∀ a, a ≠ a₀ → d x a = d y a := fun a ha => congrFun hxy ⟨a, ha⟩
@@ -884,7 +747,7 @@ private theorem burnside_card_le_of_det_eq_one_of_isAlgClosed {K : Type*} [Field
     (fun x a => eigen_pow_three x.2 (hexp x x.2) a)
   rwa [Fintype.card_subtype_compl, Fintype.card_subtype_eq] at h
 
-private theorem burnside_card_le_of_det_eq_one {K : Type*} [Field K] {ι : Type*} [Fintype ι]
+public theorem burnside_card_le_of_det_eq_one {K : Type*} [Field K] {ι : Type*} [Fintype ι]
     [DecidableEq ι] (h3 : (3 : K) ≠ 0) (a₀ : ι) (E : Subgroup (GL ι K)) [Finite E]
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ 3 = 1)
     (hdet : ∀ x ∈ E, (x : Matrix ι ι K).det = 1) :
@@ -912,21 +775,7 @@ private theorem burnside_card_le_of_det_eq_one {K : Type*} [Field K] {ι : Type*
       rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hdet x hx, map_one])
   rwa [Subgroup.card_map_of_injective hΦ] at h
 
-private theorem burnside_three_ne_zero_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hcard : Nat.card K = (2 ^ n) ^ 2) : (3 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  have : CharP K 3 := (CharP.charP_iff_prime_eq_zero Nat.prime_three).mpr h3
-  obtain ⟨m, -, hm⟩ := FiniteField.card K 3
-  rw [← Nat.card_eq_fintype_card, hcard] at hm
-  have h3d : 3 ∣ (2 ^ n) ^ 2 := by
-    rw [hm]
-    exact dvd_pow_self 3 m.pos.ne'
-  have := Nat.prime_three.dvd_of_dvd_pow (Nat.prime_three.dvd_of_dvd_pow h3d)
-  omega
-
-private theorem burnside_pRank_three_le_two_of_isSUn {n : ℕ} {X : Type} [Group X] [Finite X]
+public theorem burnside_pRank_three_le_two_of_isSUn {n : ℕ} {X : Type} [Group X] [Finite X]
     (h : IsSUn 3 (2 ^ n) X) : CFSG.pRank 3 X ≤ 2 := by
   obtain ⟨K, hK, hKf, hcard, ⟨e⟩⟩ := h
   have h3K : (3 : K) ≠ 0 := burnside_three_ne_zero_of_card hcard
@@ -953,23 +802,7 @@ private theorem burnside_pRank_three_le_two_of_isSUn {n : ℕ} {X : Type} [Group
   have h32 : 3 ^ r ≤ 3 ^ 2 := by simpa using hbound
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h32
 
-private theorem burnside_not_commutative_of_quasisimple {L : Type*} [Group L]
-    (h : CFSG.Open.IsQuasisimple L) : ¬ ∀ a b : L, a * b = b * a := by
-  intro hc
-  have hz : Subgroup.center L = ⊤ :=
-    (Subgroup.eq_top_iff' _).mpr fun a => Subgroup.mem_center_iff.mpr fun b => hc b a
-  obtain ⟨-, hs⟩ := h
-  have : Subsingleton (L ⧸ Subgroup.center L) := by
-    rw [hz]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact (not_subsingleton (L ⧸ Subgroup.center L)) inferInstance
-
-private theorem burnside_isComponentOf_subgroupOf {X : Type*} [Group X] {H L : Subgroup X}
-    (h : IsComponentOf L H) : IsComponentOf (L.subgroupOf H) ⊤ :=
-  ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib h.2.1.subgroupOf,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-
-private theorem burnside_false_of_clauseB_simple {X : Type} [Group X] [Finite X] {R : Type}
+public theorem burnside_false_of_clauseB_simple {X : Type} [Group X] [Finite X] {R : Type}
     [Group R]
     [IsSimpleGroup R] (hnab : ∃ a b : R, a * b ≠ b * a) {H H₁ H₂ : Subgroup X} {n₁ : ℕ}
     (e : R ≃* ↥H ⧸ Subgroup.center ↥H) (hr : CFSG.pRank 3 ↥H = 3) (hsup : H = H₁ ⊔ H₂)
@@ -1040,7 +873,7 @@ private theorem burnside_false_of_clauseB_simple {X : Type} [Group X] [Finite X]
     exact hQc _ _
 
 
-private theorem burnside_a213_structure {G : Type} [Group G] [Finite G] {S : Type} [Group S]
+public theorem burnside_a213_structure {G : Type} [Group G] [Finite G] {S : Type} [Group S]
     [Finite S]
     {p : ℕ}
     (h11 : ∀ (G : Type) [Group G] [Finite G] (S : Type) [Group S] [Finite S] (p : ℕ),
@@ -1098,102 +931,6 @@ private theorem burnside_a213_structure {G : Type} [Group G] [Finite G] {S : Typ
   rw [← hO']
   exact CFSG.pCore_isPGroup
 
-private theorem burnside_a213_of_a211_a212
-    (h11 : ∀ (G : Type) [Group G] [Finite G] (S : Type) [Group S] [Finite S] (p : ℕ),
-      IsMinimalCounterexampleToA G S p →
-      Nonempty ((G ⧸ pCore p G) ≃* (S ⧸ Subgroup.center S)))
-    (h12 : ∀ (G : Type) [Group G] [Finite G], IsMinimalCounterexampleABC G → ¬ TheoremAHolds G →
-      IsQuasisimple G) :
-    ∀ (G : Type) [Group G] [Finite G], IsMinimalCounterexampleABC G →
-    (IsSimpleGroup G ∧ (¬ TheoremBHolds G ∨ ¬ TheoremCHolds G)) ∨
-    (IsQuasisimple G ∧ ¬ IsSimpleGroup G ∧ ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧
-      IsPGroup p (Subgroup.center G) ∧
-      ∃ (Z : Subgroup G) (_ : Z.Normal), Z ≠ ⊥ ∧ Z ≤ Subgroup.center G ∧
-        evenRank G ≤ 2 ∧ CFSG.SectionRank.IsKGroupCat G ∧ IsSectionOf (G ⧸ Z) G ∧
-        genFittingLayer (G ⧸ Z) = ⊤ ∧ ¬ TheoremAConclusion G (G ⧸ Z) p ∧
-        ∀ (q : ℕ), q.Prime → q ≠ 2 →
-          ∀ (S : Type) [Group S] [Finite S], IsSectionOf S G → genFittingLayer S = ⊤ →
-            ¬ TheoremAConclusion G S q → q = p) := by
-  intro G _ _ hmin
-  by_cases hB : TheoremBHolds G
-  swap
-  · left
-    refine ⟨?_, Or.inl hB⟩
-    by_contra hns
-    exact hB fun hs => absurd hs hns
-  by_cases hC : TheoremCHolds G
-  swap
-  · left
-    refine ⟨?_, Or.inr hC⟩
-    by_contra hns
-    exact hC fun hs => absurd hs hns
-  right
-  have hA : ¬ TheoremAHolds G := by
-    rcases hmin.1 with h | h | h
-    · exact h
-    · exact absurd hB h
-    · exact absurd hC h
-  have hev : evenRank G ≤ 2 := by
-    by_contra h
-    exact hA fun h' => absurd h' h
-  have hKG : CFSG.SectionRank.IsKGroupCat G := by
-    by_contra h
-    exact hA fun _ h' => absurd h' h
-  obtain ⟨S, _, _, hSsec, hSss, hnot⟩ : ∃ (S : Type) (_ : Group S) (_ : Finite S),
-      IsSectionOf S G ∧ genFittingLayer S = ⊤ ∧
-      ¬ ((∀ p : ℕ, p.Prime → p ≠ 2 → TheoremAConclusion G S p) ∧
-        (CFSG.IsStronglyQuasithin G → CFSG.IsStronglyQuasithin S)) := by
-    by_contra hcon
-    push Not at hcon
-    refine hA ?_
-    intro _ _ S _ _ hs hss
-    exact hcon S _ _ hs hss
-  obtain ⟨p, hp, hp2, hnp⟩ : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ ¬ TheoremAConclusion G S p := by
-    by_contra hcon
-    push Not at hcon
-    refine hnot ⟨fun p hp hp2 => hcon p hp hp2, fun hsqt q hq hq2 => ?_⟩
-    have hc := hcon q hq hq2
-    unfold TheoremAConclusion at hc
-    have h2 := hc.2
-    simp only [burnside_pRank_top_eq] at h2
-    have h3 := hsqt q hq hq2
-    exact (h2 h3).trans h3
-  have hmin' : IsMinimalCounterexampleToA G S p :=
-    ⟨hev, hKG, hSsec, hSss, hp, hp2, hnp, fun X _ _ hX => (hmin.2 X hX).1⟩
-  have hqs : IsQuasisimple G := h12 G hmin hA
-  obtain ⟨K, hKn, ⟨e⟩, hK1, hKtop, hKz, hpz⟩ := burnside_a213_structure h11 hqs hmin'
-  refine ⟨hqs, ?_, p, hp, hp2, hpz, K, hKn, hK1, hKz, hev, hKG,
-    burnside_isSectionOf_quotient K, ?_, ?_, ?_⟩
-  · intro hs
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with h | h
-    · exact hK1 h
-    · exact hKtop h
-  · exact burnside_genFittingLayer_top_of_surjective hSss e.toMonoidHom e.surjective
-  · intro hconc
-    exact hnp (burnside_theoremAConclusion_of_mulEquiv hp e hconc)
-  · intro q hq hq2 S' _ _ hS'sec hS'ss hnq
-    have hmin'' : IsMinimalCounterexampleToA G S' q :=
-      ⟨hev, hKG, hS'sec, hS'ss, hq, hq2, hnq, fun X _ _ hX => (hmin.2 X hX).1⟩
-    obtain ⟨-, -, -, -, -, -, hqz⟩ := burnside_a213_structure h11 hqs hmin''
-    obtain ⟨g, hg1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hK1
-    have : Fact p.Prime := ⟨hp⟩
-    have : Fact q.Prime := ⟨hq⟩
-    have hgz : (g : G) ∈ Subgroup.center G := hKz g.2
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hpz) ⟨g, hgz⟩
-    obtain ⟨l, hl⟩ := (IsPGroup.iff_orderOf.mp hqz) ⟨g, hgz⟩
-    have hne1 : orderOf (⟨g, hgz⟩ : Subgroup.center G) ≠ 1 := by
-      intro h
-      apply hg1
-      have := orderOf_eq_one_iff.mp h
-      exact Subtype.ext (congrArg (fun z : Subgroup.center G => (z : G)) this)
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      exact hne1 (by rw [hk]; simp)
-    have hdvd : p ∣ q ^ l := by
-      rw [← hl, hk]
-      exact dvd_pow_self p hk0
-    exact ((Nat.prime_dvd_prime_iff_eq hp hq).mp (hp.dvd_of_dvd_pow hdvd)).symm
-
 end BurnsideMA2
 
 theorem as_A_2_8 : A_2_8 := by
@@ -1212,7 +949,7 @@ theorem as_A_2_10 : A_2_10 := by
   have hU2 : IsPGroup 2 (pCore 2 G) := CFSG.pCore_isPGroup
   have hrk : CFSG.pRank p G ≤ 2 := burnside_pRank_le_two_of_pCore hp hp2 hev hU
   have hproper : IsProperSectionOf (G ⧸ pCore 2 G) G :=
-    ⟨burnside_isSectionOf_quotient _, burnside_card_quotient_lt _ hU⟩
+    ⟨burnside_isSectionOf_quotient _, normal_quotient_card_strict _ hU⟩
   have hA : TheoremAHolds (G ⧸ pCore 2 G) := hprop _ hproper
   have hevQ : evenRank (G ⧸ pCore 2 G) ≤ 2 := burnside_evenRank_quotient_le_two _ hU2 hU hev
   have hKQ : CFSG.SectionRank.IsKGroupCat (G ⧸ pCore 2 G) := hKg.quotient _
@@ -1235,10 +972,10 @@ theorem as_A_2_10 : A_2_10 := by
     burnside_pRank_quotient_two _ hU2 hp hp2
   have hSle : CFSG.pRank p S ≤ CFSG.pRank p G := by
     have h3 : CFSG.pRank p ↥(⊤ : Subgroup (G ⧸ pCore 2 G)) ≤ 2 := by
-      rw [burnside_pRank_top_eq, hq1]
+      rw [a27_pRank_top_subgroup_eq, hq1]
       exact hrk
     have h4 := h2 h3
-    simp only [burnside_pRank_top_eq] at h4
+    simp only [a27_pRank_top_subgroup_eq] at h4
     rw [hq1] at h4
     calc CFSG.pRank p S = CFSG.pRank p (G ⧸ K) := CFSG.pRank_congr_of_mulEquiv e p
       _ = CFSG.pRank p (G ⧸ (K ⊔ pCore 2 G)) := burnside_pRank_quotient_sup_two K _ hU2 hp hp2
@@ -1246,10 +983,10 @@ theorem as_A_2_10 : A_2_10 := by
   apply hnc
   unfold TheoremAConclusion
   refine ⟨Or.inl ⟨?_, ?_⟩, fun _ => ?_⟩
-  · exact (burnside_twoLocalPrimeRank_le_pRank hp).trans
+  · exact (a27_twoLocalPrimeRank_le_pRank hp).trans
       (hSle.trans (burnside_pRank_le_twoLocalPrimeRank_of_pCore hp hU))
-  · exact (burnside_twoLocalPrimeRank_le_evenRank hp hp2).trans hev
-  · simp only [burnside_pRank_top_eq]
+  · exact (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev
+  · simp only [a27_pRank_top_subgroup_eq]
     exact hSle
 
 @[expose] def A_2_11 : Prop :=
@@ -1267,63 +1004,6 @@ section BurnsideTA11
       (StatedClassicalModel T .PSL 3 s f ∨ StatedClassicalModel T .PSU 3 s f) ∧
       ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = s ^ f ∧
         ∃ φ : Matrix.SpecialLinearGroup (Fin 2) K →* T, Function.Injective φ)
-
-private theorem burnsideTA11_pRank_top_eq {X : Type*} [Group X] [Finite X] (p : ℕ) :
-    CFSG.pRank p ↥(⊤ : Subgroup X) = CFSG.pRank p X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p ↥(⊤ : Subgroup X),
-    CFSG.SectionRank.pRank_eq_open_pRank_top p X,
-    ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (⊤ : Subgroup X)]
-
-private theorem burnsideTA11_twoLocalPrimeRank_le_evenRank {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : twoLocalPrimeRank p X ≤ evenRank X := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, hH, rfl⟩
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨p, H, hp, hp2, hH, rfl⟩
-  rintro _ ⟨q, K, hq, -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K
-
-private theorem burnsideTA11_isSectionOf_quotient {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
-    ChA.IsSectionOf (X ⧸ N) X := by
-  refine ⟨⊤, N, inferInstance, ⟨QuotientGroup.congr N (N.subgroupOf ⊤) Subgroup.topEquiv.symm ?_⟩⟩
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨(x : X), hx, rfl⟩
-
-private theorem burnsideTA11_isSectionOf_quotient_quotient {G : Type} [Group G] (N M : Subgroup G)
-    [N.Normal] [M.Normal] (h : N ≤ M) : ChA.IsSectionOf (G ⧸ M) (G ⧸ N) := by
-  obtain ⟨H, K, hK, ⟨e⟩⟩ := burnsideTA11_isSectionOf_quotient (M.map (QuotientGroup.mk' N))
-  exact ⟨H, K, hK, ⟨(QuotientGroup.quotientQuotientEquivQuotient N M h).symm.trans e⟩⟩
-
-private theorem burnsideTA11_card_quotient_lt {G : Type*} [Group G] [Finite G] (U : Subgroup G)
-    [U.Normal] (hU : U ≠ ⊥) : Nat.card (G ⧸ U) < Nat.card G := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup U
-  have h1 : 1 < Nat.card U := (Subgroup.one_lt_card_iff_ne_bot U).mpr hU
-  have h2 : 0 < Nat.card (G ⧸ U) := Nat.card_pos
-  rw [h]
-  exact lt_mul_of_one_lt_right h2 h1
-
-private theorem burnsideTA11_layer_map_le {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : (genFittingLayer G).map f ≤ genFittingLayer H := by
-  apply Subgroup.map_le_iff_le_comap.mpr
-  apply sSup_le
-  intro component hcomponent
-  apply Subgroup.map_le_iff_le_comap.mp
-  by_cases hkilled : component ≤ f.ker
-  · rw [component.map_eq_bot_iff.mpr hkilled]
-    exact bot_le
-  · exact CFSG.ComponentClassification.Layer.component_le
-      (CFSG.ComponentClassification.LocalComponents.image hcomponent f hf hkilled)
-
-private theorem burnsideTA11_genFittingLayer_top_of_surjective {G H : Type*} [Group G] [Group H]
-    (hG : genFittingLayer G = ⊤) (f : G →* H) (hf : Function.Surjective f) :
-    genFittingLayer H = ⊤ := by
-  have h := burnsideTA11_layer_map_le f hf
-  rw [hG, Subgroup.map_top_of_surjective f hf] at h
-  exact top_le_iff.mp h
 
 section Cfg
 
@@ -1358,7 +1038,7 @@ private theorem burnsideTA11_cfg (hmin : ChA.IsMinimalCounterexampleToA G S p) :
       have hs : s ∈ Y.map π := hYmap ▸ Subgroup.mem_top s
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hs
       exact ⟨⟨y, hy⟩, rfl⟩
-    obtain ⟨H, K', hK', ⟨e'⟩⟩ := burnsideTA11_isSectionOf_quotient φ.ker
+    obtain ⟨H, K', hK', ⟨e'⟩⟩ := burnside_isSectionOf_quotient φ.ker
     exact ⟨H, K', hK', ⟨(QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm.trans e'⟩⟩
   have hss : CFSG.layer S = ⊤ := by
     rw [← CFSG.Adapters.genFittingLayer_eq_foundations]
@@ -1376,7 +1056,7 @@ private theorem burnsideTA11_cfg (hmin : ChA.IsMinimalCounterexampleToA G S p) :
     have := hsyl 2 P
     have hle : (P : Subgroup ((Subgroup.center S).comap π)).map
         ((Subgroup.center S).comap π).subtype ≤ pCore 2 G :=
-      CFSG.RankThree.OddKernel.le_pCore inferInstance (P.isPGroup.map _)
+      Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly inferInstance (P.isPGroup.map _)
     rw [hO2, le_bot_iff] at hle
     exact (Subgroup.map_eq_bot_iff_of_injective _
       ((Subgroup.center S).comap π).subtype_injective).mp hle
@@ -1395,7 +1075,7 @@ private theorem burnsideTA11_odd_not_dvd_of_pgroup {q p : ℕ} [hq : Fact q.Prim
   refine ⟨(hq.out.odd_of_ne_two hq2).pow, fun h => hpq ?_⟩
   exact (Nat.prime_dvd_prime_iff_eq hp hq.out).mp (hp.dvd_of_dvd_pow h)
 
-private theorem burnsideTA11_evenRank_le_two_of_local {X : Type*} [Group X] [Finite X]
+public theorem burnsideTA11_evenRank_le_two_of_local {X : Type*} [Group X] [Finite X]
     (h : ∀ r : ℕ, r.Prime → r ≠ 2 → twoLocalPrimeRank r X ≤ 2) : evenRank X ≤ 2 := by
   refine csSup_le' ?_
   rintro _ ⟨r, H, hr, hr2, hH, rfl⟩
@@ -1537,22 +1217,22 @@ private theorem burnsideTA11_card_le_of_det_eq_one_of_isAlgClosed {K : Type*} [F
   have eigen_ext : ∀ {x y : GL ι K}, x ∈ E → y ∈ E → (∀ a, d x a = d y a) → x = y := by
     intro x y hx hy h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply b.ext
     intro a
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hb x hx a, hb y hy a, h a]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hb x hx a, hb y hy a, h a]
   have eigen_det : ∀ {x : GL ι K}, x ∈ E → (x : Matrix ι ι K).det = ∏ a, d x a := by
     intro x hx
-    rw [← LinearMap.det_toLin', ← LinearMap.det_toMatrix b,
+    rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', ← LinearMap.det_toMatrix b,
       show LinearMap.toMatrix b b (Matrix.toLin' (x : Matrix ι ι K)) =
         Matrix.diagonal (d x) from ?_, Matrix.det_diagonal]
     ext i j
-    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb x hx j, map_smul, b.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb x hx j, map_smul, b.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij
       simp
-    · simp [hij, Ne.symm hij]
+    · simp [hij]
   have h := burnsideTA11_card_le_pow_of_injective (α := {a : ι // a ≠ a₀}) hr0
     (fun (x : E) a => d x a)
     (fun x y hxy => by
@@ -1609,140 +1289,14 @@ end SLBound
 
 section ClauseB
 
-private theorem burnsideTA11_three_ne_zero_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hcard : Nat.card K = (2 ^ n) ^ 2) : (3 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  have h3 : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  have : CharP K 3 := (CharP.charP_iff_prime_eq_zero Nat.prime_three).mpr h3
-  obtain ⟨m, -, hm⟩ := FiniteField.card K 3
-  rw [← Nat.card_eq_fintype_card, hcard] at hm
-  have h3d : 3 ∣ (2 ^ n) ^ 2 := by
-    rw [hm]
-    exact dvd_pow_self 3 m.pos.ne'
-  have := Nat.prime_three.dvd_of_dvd_pow (Nat.prime_three.dvd_of_dvd_pow h3d)
-  omega
-
-private theorem burnsideTA11_pRank_three_le_two_of_isSUn {n : ℕ} {X : Type} [Group X] [Finite X]
-    (h : ChA.IsSUn 3 (2 ^ n) X) : CFSG.pRank 3 X ≤ 2 := by
-  obtain ⟨K, hK, hKf, hcard, ⟨e⟩⟩ := h
-  have h3K : (3 : K) ≠ 0 := burnsideTA11_three_ne_zero_of_card hcard
-  rw [CFSG.pRank_congr_of_mulEquiv e 3]
-  refine csSup_le' ?_
-  rintro r ⟨B, hB, hr⟩
-  obtain ⟨hBc, hBe⟩ := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 B).mp hB
-  set E : Subgroup (GL (Fin 3) K) := B.map (StatedSU 3 (2 ^ n) K).subtype with hEdef
-  have hfin : Finite E := inferInstance
-  have hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul]
-    exact congrArg _ (congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : B) ⟨y, hy⟩))
-  have hexp : ∀ x ∈ E, x ^ 3 = 1 := by
-    rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hBe x hx, map_one]
-  have hdet : ∀ x ∈ E, (x : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rintro _ ⟨x, -, rfl⟩
-    exact CFSG.Open.StatedAPI.det_of_mem_statedSU x.2
-  have hbound := burnsideTA11_card_le_of_det_eq_one (r := 3) (by norm_num)
-    (by exact_mod_cast h3K) (0 : Fin 3) E hcomm hexp hdet
-  rw [Fintype.card_fin, hEdef,
-    Subgroup.card_map_of_injective (StatedSU 3 (2 ^ n) K).subtype_injective, hr] at hbound
-  have h32 : 3 ^ r ≤ 3 ^ 2 := by simpa using hbound
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h32
-
-private theorem burnsideTA11_not_commutative_of_quasisimple {L : Type*} [Group L]
-    (h : CFSG.Open.IsQuasisimple L) : ¬ ∀ a b : L, a * b = b * a := by
-  intro hc
-  have hz : Subgroup.center L = ⊤ :=
-    (Subgroup.eq_top_iff' _).mpr fun a => Subgroup.mem_center_iff.mpr fun b => hc b a
-  obtain ⟨-, hs⟩ := h
-  have : Subsingleton (L ⧸ Subgroup.center L) := by
-    rw [hz]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact (not_subsingleton (L ⧸ Subgroup.center L)) inferInstance
-
-private theorem burnsideTA11_isComponentOf_subgroupOf {X : Type*} [Group X] {H L : Subgroup X}
-    (h : IsComponentOf L H) : IsComponentOf (L.subgroupOf H) ⊤ :=
-  ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib h.2.1.subgroupOf,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1) h.2.2⟩
-
-private theorem burnsideTA11_false_of_clauseB_simple {X : Type} [Group X] [Finite X] {R : Type}
-    [Group R] [IsSimpleGroup R] (hnab : ∃ a b : R, a * b ≠ b * a) {H H₁ H₂ : Subgroup X}
-    {n₁ : ℕ} (e : R ≃* ↥H ⧸ Subgroup.center ↥H) (hr : CFSG.pRank 3 ↥H = 3) (hsup : H = H₁ ⊔ H₂)
-    (hc₁ : IsComponentOf H₁ H) (hc₂ : IsComponentOf H₂ H) (hs₁ : ChA.IsSUn 3 (2 ^ n₁) ↥H₁) :
-    False := by
-  by_cases hne : H₁ = H₂
-  · subst hne
-    rw [sup_idem] at hsup
-    subst hsup
-    have := burnsideTA11_pRank_three_le_two_of_isSUn hs₁
-    omega
-  · have hle₁ : H₁ ≤ H := hc₁.1
-    have hle₂ : H₂ ≤ H := hc₂.1
-    have hA₁ := burnsideTA11_isComponentOf_subgroupOf hc₁
-    have hA₂ := burnsideTA11_isComponentOf_subgroupOf hc₂
-    have hne' : H₁.subgroupOf H ≠ H₂.subgroupOf H := by
-      intro h
-      apply hne
-      have := Subgroup.subgroupOf_inj.mp h
-      rwa [inf_of_le_left hle₁, inf_of_le_left hle₂] at this
-    have hcomm := CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hA₁ hA₂ hne'
-    have hsupA : H₁.subgroupOf H ⊔ H₂.subgroupOf H = ⊤ := by
-      apply Subgroup.map_injective H.subtype_injective
-      rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-        inf_of_le_left hle₁, inf_of_le_left hle₂, ← hsup, ← MonoidHom.range_eq_map,
-        Subgroup.range_subtype]
-    set π := QuotientGroup.mk' (Subgroup.center ↥H) with hπ
-    set B₁ : Subgroup (↥H ⧸ Subgroup.center ↥H) := (H₁.subgroupOf H).map π with hB₁
-    set B₂ : Subgroup (↥H ⧸ Subgroup.center ↥H) := (H₂.subgroupOf H).map π with hB₂
-    have hBsup : B₁ ⊔ B₂ = ⊤ := by
-      rw [hB₁, hB₂, ← Subgroup.map_sup, hsupA,
-        Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-    have hle : H₁.subgroupOf H ≤ Subgroup.centralizer ((H₂.subgroupOf H : Subgroup ↥H) : Set ↥H) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    have hBc : ∀ x ∈ B₁, ∀ y ∈ B₂, x * y = y * x := by
-      rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      have hba : b * a = a * b := Subgroup.mem_centralizer_iff.mp (hle ha) b hb
-      rw [← map_mul, ← map_mul, hba]
-    have hQs : IsSimpleGroup (↥H ⧸ Subgroup.center ↥H) := e.symm.isSimpleGroup
-    have hnormB : ∀ (B C : Subgroup (↥H ⧸ Subgroup.center ↥H)), B ⊔ C = ⊤ →
-        (∀ x ∈ B, ∀ y ∈ C, x * y = y * x) → B.Normal := by
-      intro B C hBC hc
-      rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hBC]
-      refine sup_le Subgroup.le_normalizer fun y hy => Subgroup.centralizer_le_normalizer _ ?_
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      exact hc h hh y hy
-    have hB₁n : B₁.Normal := hnormB B₁ B₂ hBsup hBc
-    have hB₂n : B₂.Normal :=
-      hnormB B₂ B₁ (by rw [sup_comm]; exact hBsup) (fun x hx y hy => (hBc y hy x hx).symm)
-    have hnotbot : ∀ {L : Subgroup X}, IsComponentOf L H → ¬ ((L.subgroupOf H).map π = ⊥) := by
-      intro L hL hbot
-      rw [Subgroup.map_eq_bot_iff, hπ, QuotientGroup.ker_mk'] at hbot
-      refine burnsideTA11_not_commutative_of_quasisimple hL.2.2 fun a b => ?_
-      have ha : (⟨(a : X), hL.1 a.2⟩ : ↥H) ∈ Subgroup.center ↥H := hbot a.2
-      have h1 := Subgroup.mem_center_iff.mp ha ⟨(b : X), hL.1 b.2⟩
-      exact Subtype.ext (congrArg (fun z : ↥H => (z : X)) h1.symm)
-    have hB₁top : B₁ = ⊤ :=
-      (IsSimpleGroup.eq_bot_or_eq_top_of_normal B₁).resolve_left (hnotbot hc₁)
-    have hB₂top : B₂ = ⊤ :=
-      (IsSimpleGroup.eq_bot_or_eq_top_of_normal B₂).resolve_left (hnotbot hc₂)
-    have hQc : ∀ a b : ↥H ⧸ Subgroup.center ↥H, a * b = b * a := fun a b =>
-      hBc a (by rw [hB₁top]; exact Subgroup.mem_top a) b (by rw [hB₂top]; exact Subgroup.mem_top b)
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact hQc _ _
-
 private theorem burnsideTA11_isPerfect_of_sup_components {X : Type*} [Group X] {H H₁ H₂ :
     Subgroup X}
     (hsup : H = H₁ ⊔ H₂) (hc₁ : IsComponentOf H₁ H) (hc₂ : IsComponentOf H₂ H) :
     Group.IsPerfect ↥H := by
   have hle₁ : H₁ ≤ H := hc₁.1
   have hle₂ : H₂ ≤ H := hc₂.1
-  have hA₁ := burnsideTA11_isComponentOf_subgroupOf hc₁
-  have hA₂ := burnsideTA11_isComponentOf_subgroupOf hc₂
+  have hA₁ := burnside_isComponentOf_subgroupOf hc₁
+  have hA₂ := burnside_isComponentOf_subgroupOf hc₂
   have hsupA : H₁.subgroupOf H ⊔ H₂.subgroupOf H = ⊤ := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
@@ -1783,7 +1337,7 @@ private theorem burnsideTA11_false_of_clauseB {X : Type} [Group X] [Finite X] {Y
   have hinj : Function.Injective φ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZY]
     exact hφc
-  exact burnsideTA11_false_of_clauseB_simple hnab
+  exact burnside_false_of_clauseB_simple hnab
     ((MulEquiv.ofBijective φ ⟨hinj, hφ⟩).symm.trans e) hr hsup hc₁ hc₂ hs₁
 
 end ClauseB
@@ -1835,7 +1389,7 @@ private theorem burnsideTA11_R1 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
       ((Subgroup.map_eq_bot_iff_of_injective _ C.subtype_injective).mp h)
   obtain ⟨hQodd, hQpcop⟩ := burnsideTA11_odd_not_dvd_of_pgroup hq2 hp hpq hQq
   have hproper : ChA.IsProperSectionOf (G ⧸ Q) G :=
-    ⟨burnsideTA11_isSectionOf_quotient Q, burnsideTA11_card_quotient_lt Q hQne⟩
+    ⟨burnside_isSectionOf_quotient Q, normal_quotient_card_strict Q hQne⟩
   have hA : ChA.TheoremAHolds (G ⧸ Q) := hprop _ hproper
   have hKQ : CFSG.SectionRank.IsKGroupCat (G ⧸ Q) := hK.quotient _
   have hlocQ : ∀ r : ℕ, r.Prime → r ≠ 2 → twoLocalPrimeRank r (G ⧸ Q) ≤ 2 := by
@@ -1856,7 +1410,7 @@ private theorem burnsideTA11_R1 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
     · have hrQ : ¬ r ∣ Nat.card Q := (burnsideTA11_odd_not_dvd_of_pgroup hq2 hr hrq hQq).2
       calc twoLocalPrimeRank r (G ⧸ Q) ≤ twoLocalPrimeRank r G :=
             CFSG.RankThree.Classical2.localRank_quotient_le hr hr2 Q hrQ
-        _ ≤ evenRank G := burnsideTA11_twoLocalPrimeRank_le_evenRank hr hr2
+        _ ≤ evenRank G := Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hr hr2
         _ ≤ 2 := hev
   have hevQ : evenRank (G ⧸ Q) ≤ 2 := burnsideTA11_evenRank_le_two_of_local hlocQ
   set K : Subgroup G := π.ker with hKdef
@@ -1869,7 +1423,7 @@ private theorem burnsideTA11_R1 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
     exact one_mem _
   have hKQC : K ⊔ Q ≤ C := sup_le hKC hQC
   have hTsec : ChA.IsSectionOf (G ⧸ (K ⊔ Q)) (G ⧸ Q) :=
-    burnsideTA11_isSectionOf_quotient_quotient _ _ le_sup_right
+    burnside_isSectionOf_quotient_quotient _ _ le_sup_right
   have hsurj : Function.Surjective
       ((QuotientGroup.map K (K ⊔ Q) (MonoidHom.id G) le_sup_left).comp e1.toMonoidHom) := by
     intro y
@@ -1878,7 +1432,7 @@ private theorem burnsideTA11_R1 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
     rfl
   have hTss : genFittingLayer (G ⧸ (K ⊔ Q)) = ⊤ :=
-    burnsideTA11_genFittingLayer_top_of_surjective hss _ hsurj
+    burnside_genFittingLayer_top_of_surjective hss _ hsurj
   have hconc := (hA hevQ hKQ _ hTsec hTss).1 p hp hp2
   unfold ChA.TheoremAConclusion at hconc
   obtain ⟨hconc1, hconc2⟩ := hconc
@@ -1920,7 +1474,7 @@ private theorem burnsideTA11_R1 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
   · exact absurd hB hnotB
   apply hnc
   unfold ChA.TheoremAConclusion
-  refine ⟨Or.inl ⟨?_, (burnsideTA11_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun hG => ?_⟩
+  refine ⟨Or.inl ⟨?_, (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun hG => ?_⟩
   · calc twoLocalPrimeRank p S = twoLocalPrimeRank p (G ⧸ K) :=
           (CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e1 hp)
       _ ≤ twoLocalPrimeRank p (G ⧸ (K ⊔ Q)) :=
@@ -1935,7 +1489,7 @@ private theorem burnsideTA11_R1 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
       exact CFSG.SectionRank.pRank_quotient_eq Q hQpcop
     have hS : CFSG.pRank p S = CFSG.pRank p (G ⧸ (K ⊔ Q)) :=
       (CFSG.pRank_congr_of_mulEquiv e1 p).trans (burnsideTA11_pRank_quotient_sup K Q hq2 hp hpq hQq)
-    simp only [burnsideTA11_pRank_top_eq] at hconc2 hG ⊢
+    simp only [a27_pRank_top_subgroup_eq] at hconc2 hG ⊢
     rw [hS]
     exact hGQ ▸ hconc2 (hGQ ▸ hG)
 
@@ -1944,17 +1498,6 @@ end R1
 section Misc
 
 variable {G : Type} [Group G] [Finite G] {S : Type} [Group S] [Finite S] {p : ℕ}
-
-private theorem burnsideTA11_pCoreOf_top {G : Type*} [Group G] (p : ℕ) :
-    CFSG.Open.pCoreOf p (⊤ : Subgroup G) = CFSG.pCore p G := by
-  unfold CFSG.Open.pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv p (Subgroup.topEquiv (G := G)).symm,
-    Subgroup.map_map]
-  have hid : (Subgroup.subtype ⊤).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    rfl
-  rw [hid, Subgroup.map_id]
 
 private theorem burnsideTA11_relPPrimeCore_top (G : Type) [Group G] [Finite G] :
     (relPPrimeCore 2 (⊤ : Subgroup G)).Normal ∧
@@ -1975,11 +1518,11 @@ private theorem burnsideTA11_coprime_kernel (hev : evenRank G ≤ 2) (hp : p.Pri
     ChA.TheoremAConclusion G S p := by
   have : Fact p.Prime := ⟨hp⟩
   unfold ChA.TheoremAConclusion
-  refine ⟨Or.inl ⟨?_, (burnsideTA11_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => ?_⟩
+  refine ⟨Or.inl ⟨?_, (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => ?_⟩
   · calc twoLocalPrimeRank p S = twoLocalPrimeRank p (G ⧸ K) :=
           CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e hp
       _ ≤ twoLocalPrimeRank p G := CFSG.RankThree.Classical2.localRank_quotient_le hp hp2 K hK
-  · simp only [burnsideTA11_pRank_top_eq]
+  · simp only [a27_pRank_top_subgroup_eq]
     rw [CFSG.pRank_congr_of_mulEquiv e p, CFSG.SectionRank.pRank_eq_open_pRank_top p (G ⧸ K),
       CFSG.SectionRank.pRank_eq_open_pRank_top p G]
     exact (CFSG.SectionRank.pRank_quotient_eq K hK).le
@@ -2024,7 +1567,7 @@ private theorem burnsideTA11_R2b {π : G →* S} {C : Subgroup G} [C.Normal] (hc
     CFSG.Open.pRank 2 (⊤ : Subgroup G) ≤ 3 ∧ CFSG.Open.pRank 2 (⊤ : Subgroup G) ≤ 2 := by
   have : Fact r.Prime := ⟨hr⟩
   have hloc : twoLocalPrimeRank r G ≤ 2 :=
-    (burnsideTA11_twoLocalPrimeRank_le_evenRank hr hr2).trans hev
+    (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hr hr2).trans hev
   obtain ⟨E, hEC, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hr.one_lt C
   have hEp : IsPGroup r E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
   have hEcore : E ≤ CFSG.pCore r G := by
@@ -2033,11 +1576,11 @@ private theorem burnsideTA11_R2b {π : G →* S} {C : Subgroup G} [C.Normal] (hc
     obtain ⟨P, hP⟩ := hEp'.exists_le_sylow
     have := hcfg.syl r P
     have hle : (P : Subgroup C).map C.subtype ≤ CFSG.pCore r G :=
-      CFSG.RankThree.OddKernel.le_pCore inferInstance (P.isPGroup.map _)
+      Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly inferInstance (P.isPGroup.map _)
     intro x hx
     exact hle ⟨⟨x, hEC hx⟩, hP (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   have hcore : 2 < CFSG.pRank r ↥(pCoreOf r (⊤ : Subgroup G)) := by
-    rw [CFSG.SectionRank.pRank_coe_eq_openPRank, burnsideTA11_pCoreOf_top]
+    rw [CFSG.SectionRank.pRank_coe_eq_openPRank, RankThreeCoreUniqueness.Helpers.pCoreOf_top_eq_pCore]
     exact lt_of_lt_of_le hrank (CFSG.SectionRank.le_pRank hr.one_lt hEcore hE hEcard)
   obtain ⟨h3, hmore⟩ := as_A_1_28 G r hr hr2 hloc ⊤ hcore
   rw [CFSG.SectionRank.pRank_coe_eq_openPRank] at h3
@@ -2083,15 +1626,15 @@ private theorem burnsideTA11_simple_of_twoRank_le_three {X : Type}
       (CFSG.LocalCores.distinct_components_commute hC₁ hC₂).resolve_left (fun h => hne h.symm)
     have hZ₁ := CFSG.RankThree.OddKernel.center_eq_bot_of_isComponent hE hZ hC₁
     have hZ₂ := CFSG.RankThree.OddKernel.center_eq_bot_of_isComponent hE hZ hC₂
-    obtain ⟨hs₁, hnab₁⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hC₁.1 hZ₁
-    obtain ⟨hs₂, hnab₂⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hC₂.1 hZ₂
+    obtain ⟨hs₁, hnab₁⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hC₁.1 hZ₁
+    obtain ⟨hs₂, hnab₂⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hC₂.1 hZ₂
     obtain ⟨V₁, hV₁c, hV₁2, hV₁4⟩ :=
       CFSG.RankThree.OddKernel.exists_four_group_of_isSimpleGroup hnab₁
     obtain ⟨V₂, hV₂c, hV₂2, hV₂4⟩ :=
       CFSG.RankThree.OddKernel.exists_four_group_of_isSimpleGroup hnab₂
     have h12 : C₁ ≤ Subgroup.centralizer (C₂ : Set X) :=
       (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hcomm
-    obtain ⟨V, hVc, hV2, hV16⟩ := CFSG.RankThree.OddKernel.exists_elementary_sixteen
+    obtain ⟨V, hVc, hV2, hV16⟩ := exists_elementary_sixteen
       (V₁ := V₁.map C₁.subtype) (V₂ := V₂.map C₂.subtype)
       (by rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩; exact congrArg Subtype.val (hV₁c x hx y hy))
       (by rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩; exact congrArg Subtype.val (hV₂c x hx y hy))
@@ -2126,7 +1669,7 @@ private theorem burnsideTA11_simple_of_twoRank_le_three {X : Type}
   subst hC1top
   have hq : CFSG.IsQuasisimple X :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.topEquiv (G := X)) hC₁.1
-  exact (CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hq hZ).1
+  exact (LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq hZ).1
 
 omit [Finite S] in
 private theorem burnsideTA11_R4one {π : G →* S} {C : Subgroup G} [C.Normal]
@@ -2159,7 +1702,7 @@ private theorem burnsideTA11_R4one {π : G →* S} {C : Subgroup G} [C.Normal]
   calc twoLocalPrimeRank r (G ⧸ C)
       = twoLocalPrimeRank r (↥(⊤ : Subgroup G) ⧸ Subgroup.center ↥(⊤ : Subgroup G)) :=
         (CFSG.RankThree.PartTwo.Census.localRank_eq_of_mulEquiv e₂ hr).symm
-    _ ≤ evenRank _ := burnsideTA11_twoLocalPrimeRank_le_evenRank hr hr2
+    _ ≤ evenRank _ := Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hr hr2
     _ ≤ 2 := h
 
 omit [Finite G] [Finite S] in
@@ -2204,7 +1747,7 @@ private theorem burnsideTA11_R4 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
       Nat.card (Subgroup.center L) = 1 ∨ Nat.card (Subgroup.center L) = 3 := by
     intro L hL
     obtain ⟨L', hL', hne⟩ := hother L hL
-    have hL'even : Even (Nat.card L') := CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hL'.1
+    have hL'even : Even (Nat.card L') := GH74.GLS.Prop27.even_card_of_quasisimple hL'.1
     obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := L') 2 (even_iff_two_dvd.mp hL'even)
     have ht2 : orderOf (t : G) = 2 := by rw [Subgroup.orderOf_coe]; exact ht
     have hcommL : ∀ x ∈ L, Commute x (t : G) := by
@@ -2238,7 +1781,7 @@ private theorem burnsideTA11_R4 {π : G →* S} {C : Subgroup G} [C.Normal] (hcf
       rw [CFSG.SectionRank.pRank_coe_eq_openPRank]
       refine le_trans (CFSG.SectionRank.pRank_mono hr.one_lt hLN) ?_
       refine le_trans ?_ hev
-      refine le_trans ?_ (burnsideTA11_twoLocalPrimeRank_le_evenRank hr hr2)
+      refine le_trans ?_ (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hr hr2)
       exact le_csSup ⟨Nat.card G, by
         rintro _ ⟨K, -, rfl⟩
         exact CFSG.SectionRank.pRank_le_card_of_one_lt hr.one_lt K⟩
@@ -2291,15 +1834,6 @@ section Main
 variable {G : Type} [Group G] [Finite G] {S : Type} [Group S] [Finite S] {p : ℕ}
 
 section R3exc
-
-private theorem burnsideTA11_isProperSectionOf_subgroup {G : Type} [Group G] [Finite G] (H :
-    Subgroup G)
-    (hH : H ≠ ⊤) : ChA.IsProperSectionOf ↥H G := by
-  refine ⟨⟨H, ⊥, inferInstance, ⟨?_⟩⟩, ?_⟩
-  · exact (QuotientGroup.quotientBot (G := ↥H)).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf H).symm)
-  · exact lt_of_le_of_ne (Subgroup.card_le_card_group H) fun h =>
-      hH ((Subgroup.card_eq_iff_eq_top H).mp h)
 
 @[expose] def burnsideTA11_negOne (K : Type) [Field K] : Matrix.SpecialLinearGroup (Fin 2) K :=
   ⟨-1, by simp [Matrix.det_neg]⟩
@@ -2453,8 +1987,8 @@ private theorem burnsideTA11_R3exc {π : G →* S} {C : Subgroup G} [C.Normal] (
       rw [← map_mul, ← map_mul, burnsideTA11_negOne_central x]
     rw [hcfg.center_eq, Subgroup.mem_bot, ← map_one φ] at hcentral
     exact burnsideTA11_negOne_ne_one h2K (hφ hcentral)
-  have hA : ChA.TheoremAHolds ↥L := hprop ↥L (burnsideTA11_isProperSectionOf_subgroup L hL)
-  have hevL : evenRank ↥L ≤ 2 := (CFSG.RankThree.PartTwo.evenRank_subgroup_le L).trans hev
+  have hA : ChA.TheoremAHolds ↥L := hprop ↥L (burnside_isProperSectionOf_subgroup L hL)
+  have hevL : evenRank ↥L ≤ 2 := (RankThree.PartOne.Sec9A.evenRank_subgroup_le L).trans hev
   have hKL : CFSG.SectionRank.IsKGroupCat ↥L := hKG.subgroup L
   let ι : ↥L →* ↥φ.range := ((QuotientGroup.mk' C).comp L.subtype).codRestrict φ.range
     (fun g => g.2)
@@ -2468,7 +2002,7 @@ private theorem burnsideTA11_R3exc {π : G →* S} {C : Subgroup G} [C.Normal] (
   have e₁ : Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥L ⧸ ι.ker :=
     (MonoidHom.ofInjective hφ).trans (QuotientGroup.quotientKerEquivOfSurjective ι hι).symm
   have hsecL : ChA.IsSectionOf (Matrix.SpecialLinearGroup (Fin 2) K) ↥L := by
-    obtain ⟨H', K', hK', ⟨e'⟩⟩ := burnsideTA11_isSectionOf_quotient ι.ker
+    obtain ⟨H', K', hK', ⟨e'⟩⟩ := burnside_isSectionOf_quotient ι.ker
     exact ⟨H', K', hK', ⟨e₁.trans e'⟩⟩
   have hX : genFittingLayer (Matrix.SpecialLinearGroup (Fin 2) K) = ⊤ := by
     rw [CFSG.Adapters.genFittingLayer_eq_foundations]
@@ -2567,7 +2101,7 @@ private theorem burnsideTA11_main
   have hCp : IsPGroup p C := by
     rw [IsPGroup.iff_card]
     exact ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hCne (fun hd hdC => key _ hd hdC)⟩
-  have hle1 : C ≤ pCore p G := CFSG.RankThree.OddKernel.le_pCore inferInstance hCp
+  have hle1 : C ≤ pCore p G := Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly inferInstance hCp
   have hle2 : pCore p G ≤ C := by
     have : (pCore p G).Normal := CFSG.pCore_normal
     refine CFSG.RankThree.OddKernel.le_of_odd_card_normal hcfg.layer_eq hcfg.center_eq ?_
@@ -2768,33 +2302,12 @@ end Orbit
 
 section Models
 
-private theorem burnsideTA11_charP_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) : CharP K p := by
-  have : Fintype K := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp', hn⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card, hK] at hn
-  have hdvd : p ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hn]
-    exact dvd_pow_self p (by omega)
-  have : p = ringChar K := (Nat.prime_dvd_prime_iff_eq hp hp').mp (hp.dvd_of_dvd_pow hdvd)
-  rw [this]
-  infer_instance
-
 private theorem burnsideTA11_natCast_ne_zero {K : Type} [Field K] {p r : ℕ} [CharP K p] (hp :
     p.Prime)
     (hr : r.Prime) (hrp : r ≠ p) : (r : K) ≠ 0 := by
   intro h
   have := (CharP.cast_eq_zero_iff K p r).mp h
   exact hrp ((Nat.prime_dvd_prime_iff_eq hp hr).mp this).symm
-
-private theorem burnsideTA11_twoLocal_le_pRank {T : Type*} [Group T] [Finite T] {r : ℕ} (hr :
-    r.Prime) :
-    twoLocalPrimeRank r T ≤ CFSG.pRank r T := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  refine csSup_le' ?_
-  rintro _ ⟨H, -, rfl⟩
-  exact CFSG.SectionRank.pRank_mono hr.one_lt le_top
 
 private theorem burnsideTA11_twoLocal_le_of_orbit {T : Type} [Group T] [Finite T] {p c d k : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (h2 : CFSG.Open.pRank 2 (⊤ : Subgroup T) ≤ 2)
@@ -2864,7 +2377,7 @@ private theorem burnsideTA11_PSL2_local {T : Type} [Group T] [Finite T] {K : Typ
     have h1 : CFSG.pRank r (StatedProj (StatedSL 2 K)) ≤ 1 :=
       CFSG.RankThree.PartOne.pRank_statedProj_statedSL_le hr
         (fun h => hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h)) hbound
-    calc twoLocalPrimeRank r T ≤ CFSG.pRank r T := burnsideTA11_twoLocal_le_pRank hr
+    calc twoLocalPrimeRank r T ≤ CFSG.pRank r T := a27_twoLocalPrimeRank_le_pRank hr
       _ = CFSG.pRank r (StatedProj (StatedSL 2 K)) := CFSG.pRank_congr_of_mulEquiv e r
       _ ≤ 1 := h1
       _ ≤ 2 := by norm_num
@@ -2872,26 +2385,6 @@ private theorem burnsideTA11_PSL2_local {T : Type} [Group T] [Finite T] {K : Typ
 end Models
 
 section E4
-
-open CFSG.RankThree.CentralCover Matrix in
-private theorem burnsideTA11_scalar_eq_one {K : Type} [Field K] [CharP K 3] {c : K} (hc : c ^ 3
-    = 1) :
-    c = 1 := by
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  have h : (c - 1) ^ 3 = 0 := by linear_combination hc + (c - c ^ 2) * h3
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-
-open CFSG.RankThree.CentralCover Matrix in
-private theorem burnsideTA11_coe_oddDiag₃ {K : Type} [Field K] :
-    ((oddDiag₃ K : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![-1, -1, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [oddDiag₃]
-
-open CFSG.RankThree.CentralCover Matrix in
-private theorem burnsideTA11_coe_oddDiag₂ {K : Type} [Field K] :
-    ((oddDiag₂ K : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![-1, 1, -1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [oddDiag₂]
 
 open CFSG.RankThree.CentralCover Matrix in
 private theorem burnsideTA11_E4_core {K : Type} [Field K] [Finite K] [CharP K 3]
@@ -2915,7 +2408,7 @@ private theorem burnsideTA11_E4_core {K : Type} [Field K] [Finite K] [CharP K 3]
     rw [← hc] at hdet
     have hc3 : (c : K) ^ 3 = 1 := by
       simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.det_smul] using hdet
-    have hc1 : (c : K) = 1 := burnsideTA11_scalar_eq_one hc3
+    have hc1 : (c : K) = 1 := eq_one_of_pow_three_eq_one_of_charP hc3
     apply Subtype.ext
     rw [← hc]
     have : c = 1 := Units.ext hc1
@@ -2932,10 +2425,10 @@ private theorem burnsideTA11_E4_core {K : Type} [Field K] [Finite K] [CharP K 3]
   set W : Matrix (Fin 3) (Fin 3) K := ((w : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) with hW
   have e₃ : W * diagonal ![-1, -1, 1] = diagonal ![-1, -1, 1] * W := by
     have := congrArg (fun x : H => ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hw₃
-    simpa [hW, burnsideTA11_coe_oddDiag₃, Subgroup.coe_mul, Units.val_mul] using this
+    simpa [hW, GH74.GLS.IVK.Proofs2.linConj_coe_oddDiag₃, Subgroup.coe_mul, Units.val_mul] using this
   have e₂ : W * diagonal ![-1, 1, -1] = diagonal ![-1, 1, -1] * W := by
     have := congrArg (fun x : H => ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) hw₂
-    simpa [hW, burnsideTA11_coe_oddDiag₂, Subgroup.coe_mul, Units.val_mul] using this
+    simpa [hW, GH74.GLS.IVK.Proofs2.linConj_coe_oddDiag₂, Subgroup.coe_mul, Units.val_mul] using this
   have hoff : ∀ i j : Fin 3, i ≠ j → W i j = 0 := by
     intro i j hij
     have a3 := congrFun (congrFun e₃ i) j
@@ -2958,7 +2451,7 @@ private theorem burnsideTA11_E4_core {K : Type} [Field K] [Finite K] [CharP K 3]
     simpa [hW] using this
   have hd1 : ∀ i, W i i = 1 := by
     intro i
-    refine burnsideTA11_scalar_eq_one ?_
+    refine eq_one_of_pow_three_eq_one_of_charP ?_
     have h := congrFun (congrFun hW3 i) i
     rw [hdiag, Matrix.diagonal_pow] at h
     simpa using h
@@ -3049,7 +2542,7 @@ private theorem burnsideTA11_PSL3_local_s {T : Type} [Group T] [Finite T] {K : T
   have hval : ∀ t : T, orderOf t = 2 →
       padicValNat p (Nat.card (Subgroup.centralizer ({t} : Set T))) = f := by
     intro t ht
-    rw [← CFSG.Semidihedral.Principal.DegreeThreeModel.card_centralizer_mulEquiv φ t]
+    rw [← card_centralizer_equiv φ t]
     exact CFSG.Semidihedral.Principal.DegreeThreeModel.padicValNat_centralizer_psl3 hp hpodd hf hK
       (φ t) (by rw [MulEquiv.orderOf_eq, ht])
   have hH1 := burnsideTA11_H1_of_valuation hp hval
@@ -3082,7 +2575,7 @@ private theorem burnsideTA11_PSU3_local_s {T : Type} [Group T] [Finite T] {K : T
   have hval : ∀ t : T, orderOf t = 2 →
       padicValNat p (Nat.card (Subgroup.centralizer ({t} : Set T))) = f := by
     intro t ht
-    rw [← CFSG.Semidihedral.Principal.DegreeThreeModel.card_centralizer_mulEquiv e t]
+    rw [← card_centralizer_equiv e t]
     exact CFSG.Semidihedral.Principal.DegreeThreeModel.padicValNat_centralizer_psu3 hpodd hf hK
       (e t) (by rw [MulEquiv.orderOf_eq, ht])
   have hH1 := burnsideTA11_H1_of_valuation hp hval
@@ -3149,7 +2642,7 @@ private theorem burnsideTA11_PSL3_local_ne {T : Type} [Group T] [Finite T] {K : 
         rwa [hK] at this
     · exact CFSG.RankThree.PartOne.pRank_statedProj_statedSL_le hr
         (fun h => hr3 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp h)) hbound
-  calc twoLocalPrimeRank r T ≤ CFSG.pRank r T := burnsideTA11_twoLocal_le_pRank hr
+  calc twoLocalPrimeRank r T ≤ CFSG.pRank r T := a27_twoLocalPrimeRank_le_pRank hr
     _ = CFSG.pRank r (StatedProj (StatedSL 3 K)) := CFSG.pRank_congr_of_mulEquiv e r
     _ ≤ 2 := hP
 
@@ -3184,7 +2677,7 @@ private theorem burnsideTA11_PSU3_local_ne {T : Type} [Group T] [Finite T] {K : 
     · refine burnsideTA11_pRank_proj_le hr (fun hd => hr3 ?_) hbound
       rw [hcard] at hd
       exact (Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp (hd.trans (Nat.gcd_dvd_left _ _))
-  calc twoLocalPrimeRank r T ≤ CFSG.pRank r T := burnsideTA11_twoLocal_le_pRank hr
+  calc twoLocalPrimeRank r T ≤ CFSG.pRank r T := a27_twoLocalPrimeRank_le_pRank hr
     _ = CFSG.pRank r (StatedProj (StatedSU 3 (p ^ f) K)) := CFSG.pRank_congr_of_mulEquiv e r
     _ ≤ 2 := hP
 
@@ -3389,7 +2882,7 @@ private theorem burnsideTA11_rank_two_dichotomy : burnsideTA11_Rank2Fact := by
     obtain ⟨e⟩ := he
     have hcard : Nat.card T = 7920 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11
+      exact CFSG.Semidihedral.GL2Recognition.card_statedM11
     exact burnsideTA11_local_le_two_of_card fun r hr hr2 h3 =>
       burnsideTA11_not_cube_dvd (Or.inr (Or.inl rfl)) hr hr2 (hcard ▸ h3)
 
@@ -3433,13 +2926,13 @@ end
 
 theorem as_A_2_14 : A_2_14 := by
   intro G _ _ hmin p hp hp2 _ Z _ hZ1 hZc _ hnA
-  obtain ⟨hev, -⟩ := a214_evenRank_le_two_and_isKGroupCat_of_minimalCounterexampleABC hmin
+  obtain ⟨hev, -⟩ := burnside_evenRank_isKGroup_of_minimalABC hmin
   have key : 2 < pRank p (⊤ : Subgroup (G ⧸ Z)) := by
     by_contra hle
     obtain ⟨hr1, hr2⟩ := (as_A_2_7 G Z p hp hp2).2.2.2.2 (not_lt.mp hle)
     apply hnA
     unfold TheoremAConclusion
-    exact ⟨Or.inl ⟨hr2, (a27_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => hr1⟩
+    exact ⟨Or.inl ⟨hr2, (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => hr1⟩
   refine ⟨key, fun hcard => ?_⟩
   have hZdvd : Nat.card Z ∣ Nat.card (Subgroup.center G) := Subgroup.card_dvd_of_le hZc
   rw [hcard] at hZdvd
@@ -3472,7 +2965,7 @@ theorem as_A_2_15 : A_2_15 := by
   have hMprop : IsProperSectionOf ↥M G := burnside_isProperSectionOf_subgroup M hMne
   have hAM : TheoremAHolds ↥M := (hmin.2 ↥M hMprop).1
   have hevM : evenRank ↥M ≤ 2 :=
-    (burnside_evenRank_le_of_injective M.subtype M.subtype_injective).trans hev
+    (RankThree.PartOne.PlaneAux.evenRank_le_of_injective M.subtype M.subtype_injective).trans hev
   have hKM : CFSG.SectionRank.IsKGroupCat ↥M := hKG.subgroup M
   have hconc := (hAM hevM hKM R hRsec hRss).1
   have hAq : ∀ q : ℕ, q.Prime → q ≠ 2 →
@@ -3481,7 +2974,7 @@ theorem as_A_2_15 : A_2_15 := by
     have hh := hconc q hq hq2
     unfold TheoremAConclusion at hh
     have h2 := hh.2
-    simp only [burnside_pRank_top_eq] at h2
+    simp only [a27_pRank_top_subgroup_eq] at h2
     exact h2 h
   have hMloc : ∀ q : ℕ, q.Prime → IsTwoLocal M → CFSG.pRank q ↥M ≤ twoLocalPrimeRank q G := by
     intro q hq hT
@@ -3490,13 +2983,13 @@ theorem as_A_2_15 : A_2_15 := by
       rintro _ ⟨K, -, rfl⟩
       exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K⟩ ⟨M, hT, rfl⟩
   have hloc2 : ∀ q : ℕ, q.Prime → q ≠ 2 → twoLocalPrimeRank q G ≤ 2 := fun q hq hq2 =>
-    (burnside_twoLocalPrimeRank_le_evenRank hq hq2).trans hev
+    (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hq hq2).trans hev
   have hMG : CFSG.pRank r ↥M ≤ CFSG.pRank r G :=
     burnside_pRank_le_of_injective hr.one_lt M.subtype M.subtype_injective
   refine ⟨fun hG => ?_, fun hT => ?_, fun hsimple hnab => ?_⟩
-  · simp only [burnside_pRank_top_eq] at hG ⊢
+  · simp only [a27_pRank_top_subgroup_eq] at hG ⊢
     exact ⟨hAq r hr hr2 (hMG.trans hG), hMG⟩
-  · simp only [burnside_pRank_top_eq]
+  · simp only [a27_pRank_top_subgroup_eq]
     have hle := hMloc r hr hT
     exact ⟨hAq r hr hr2 (hle.trans (hloc2 r hr hr2)), hle, hloc2 r hr hr2⟩
   · have : IsSimpleGroup R := hsimple
@@ -3729,17 +3222,10 @@ private theorem ta_lift_card_le {G : Type} [Group G] [Finite G] {p : ℕ} [hp : 
   exact ta_exists_elemAbelian_of_preimage hp2 Z (Subgroup.center G) le_rfl hZc hZcard hZscard
     hZsexp E hE hEk (fun z hz => hcenEh hz)
 
-private theorem ta_card_eq_pow_of_isElemAbelian {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) {E : Subgroup X} (hE : IsElemAbelian p E) : ∃ k : ℕ, Nat.card E = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact IsPGroup.iff_card.1 fun g => ⟨1, Subtype.ext (by
-    rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact hE.2 _ g.2)⟩
-
 private theorem ta_card_le_of_pRank {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {H E : Subgroup X} (hH : CFSG.Open.pRank p H ≤ 2) (hEH : E ≤ H) (hE : IsElemAbelian p E) :
     Nat.card E ≤ p ^ 2 := by
-  obtain ⟨k, hk⟩ := ta_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
   have := CFSG.SectionRank.le_pRank hp.one_lt hEH hE hk
   rw [hk]
   exact Nat.pow_le_pow_right hp.pos (this.trans hH)
@@ -3764,20 +3250,6 @@ private theorem ta_map_ne_bot {X Y : Type*} [Group X] [Group Y] {p : ℕ} (hp2 :
     Nat.Coprime.pow_left m ((Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2))
   have h3 : Nat.Coprime (orderOf x) p := Nat.Coprime.coprime_dvd_left h1 hcop
   exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd h3 h2)
-
-private theorem ta_pRank_top_eq {X : Type*} [Group X] [Finite X] (p : ℕ) :
-    CFSG.pRank p ↥(⊤ : Subgroup X) = CFSG.pRank p X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p ↥(⊤ : Subgroup X),
-    CFSG.SectionRank.pRank_eq_open_pRank_top p X,
-    ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (⊤ : Subgroup X)]
-
-private theorem ta_twoLocalPrimeRank_le_evenRank {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : twoLocalPrimeRank p X ≤ evenRank X := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, hH, rfl⟩
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨p, H, hp, hp2, hH, rfl⟩
-  rintro _ ⟨q, K, hq, -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K
 
 private theorem ta_twoLocalPrimeRank_le_two_of_bound {X : Type*} [Group X] [Finite X] {p : ℕ}
     (h : ∀ R : Subgroup X, R ≠ ⊥ → IsPGroup 2 R →
@@ -3830,7 +3302,7 @@ private theorem ta_caseII_big (hC : CFSG.SectionRank.QTK.QTCentreFact) (hRd : QT
   have hloc : twoLocalPrimeRank p (G ⧸ Z) ≤ 2 := by
     refine ta_twoLocalPrimeRank_le_two_of_bound fun R hR hR2 => ?_
     refine CFSG.SectionRank.pRank_le hp1 fun E hEH hE => ?_
-    obtain ⟨k, hk⟩ := ta_card_eq_pow_of_isElemAbelian hp hE
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
     have hR' : R.map f ≠ ⊥ := ta_map_ne_bot hp2 hp f hkerf hR hR2
     have hEN : E.map f ≤ Subgroup.normalizer ((R.map f : Subgroup _) : Set _) :=
       (Subgroup.map_mono hEH).trans (Subgroup.le_normalizer_map f)
@@ -3860,9 +3332,9 @@ private theorem ta_caseII_big (hC : CFSG.SectionRank.QTK.QTCentreFact) (hRd : QT
       rw [hbot, Subgroup.card_bot] at hZscard
       have := hp.one_lt
       nlinarith
-    rw [ta_pRank_top_eq, CFSG.SectionRank.pRank_eq_open_pRank_top]
+    rw [a27_pRank_top_subgroup_eq, CFSG.SectionRank.pRank_eq_open_pRank_top]
     refine CFSG.SectionRank.pRank_le hp1 fun E _ hE => ?_
-    obtain ⟨k, hk⟩ := ta_card_eq_pow_of_isElemAbelian hp hE
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
     have hbd : Nat.card (E.map f) ≤ p ^ 2 :=
       ta_card_le_of_pRank hp hQ le_top (CFSG.Open.IsElemAbelian.map hE f)
     rcases hlift E hE hk hbd with hk2 | ⟨F, -, hFe, hFc⟩
@@ -3873,10 +3345,10 @@ private theorem ta_caseII_big (hC : CFSG.SectionRank.QTK.QTCentreFact) (hRd : QT
       omega
   have h7 := as_A_2_7 G Z p hp hp2
   unfold TheoremAConclusion
-  refine ⟨Or.inl ⟨h7.2.2.2.1 hloc, (ta_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, ?_⟩
+  refine ⟨Or.inl ⟨h7.2.2.2.1 hloc, (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, ?_⟩
   intro hG
   have hG' : CFSG.pRank p G ≤ 2 := by
-    rwa [ta_pRank_top_eq] at hG
+    rwa [a27_pRank_top_subgroup_eq] at hG
   exact h7.2.2.1 (hrk hG')
 
 
@@ -3900,12 +3372,12 @@ private theorem ta_caseII_small (hC : CFSG.SectionRank.QTK.QTCentreFact) (hRd : 
     ta_twoLocalPrimeRank_le_two_of_bound (hC G hq hK hev p hp hp2 hpc)
   have h7 := as_A_2_7 G (Subgroup.center G) p hp hp2
   unfold TheoremAConclusion
-  refine ⟨Or.inl ⟨h7.2.2.2.1 hloc, (ta_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, ?_⟩
+  refine ⟨Or.inl ⟨h7.2.2.2.1 hloc, (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, ?_⟩
   intro hG
   have hG' : CFSG.pRank p G ≤ 2 := by
-    rwa [ta_pRank_top_eq] at hG
+    rwa [a27_pRank_top_subgroup_eq] at hG
   have hQ : CFSG.pRank p ↥(⊤ : Subgroup (G ⧸ Subgroup.center G)) ≤ 2 := by
-    rw [ta_pRank_top_eq]
+    rw [a27_pRank_top_subgroup_eq]
     exact hRd G hq hK hev p hp hp2 hpz hZ1 hG'
   exact h7.2.2.1 hQ
 
@@ -4169,7 +3641,7 @@ private theorem ta_rankDown_holds : QTCentreRankDown := by
     rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact hb
   have hrk' : CFSG.pRank r ↥(⊤ : Subgroup K) ≤ 2 := by
-    rw [ta_pRank_top_eq]
+    rw [a27_pRank_top_subgroup_eq]
     exact hrk
   have h := ta_rankDown_sub he hq' (hK.subgroup ⊤) hr hr2 hpz' hZ1' hrk'
   have e' : (↥(⊤ : Subgroup K) ⧸ center ↥(⊤ : Subgroup K)) ≃* K ⧸ center K :=
@@ -4177,12 +3649,6 @@ private theorem ta_rankDown_holds : QTCentreRankDown := by
   rwa [CFSG.pRank_congr_of_mulEquiv e' r] at h
 
 end RankDown
-
-private theorem ta_lieModel_of_statedClassicalModel {S : Type} [Group S] {t : StatedLieTag} {n
-    p f : ℕ}
-    (hm : StatedClassicalModel S t n p f) : LieModel S t n p f := by
-  refine Or.inl ⟨?_, hm⟩
-  cases t <;> first | exact hm.2.elim | simp [classicalTags]
 
 private theorem ta_catalog_cases {X : Type} [Group X] (h : Catalog X) :
     (∃ p : ℕ, p.Prime ∧ Nonempty (X ≃* Multiplicative (ZMod p))) ∨
@@ -4198,7 +3664,7 @@ private theorem ta_catalog_cases {X : Type} [Group X] (h : Catalog X) :
   rcases h with hc | ha | ⟨t, n, p, f, hm⟩ | hx | hs
   · exact Or.inl hc
   · exact Or.inr (Or.inl ha)
-  · rcases key hm.1 (ta_lieModel_of_statedClassicalModel hm) with h | h
+  · rcases key hm.1 (HardMathSupport.Foote.FamilyReduction.lieModel_of_classical hm) with h | h
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
   · rcases hx with ⟨t, p, f, ht, hm⟩ | ⟨t, p, f, ht, hm⟩ | ⟨p, f, hm⟩
@@ -4215,149 +3681,7 @@ private theorem ta_catalog_cases {X : Type} [Group X] (h : Catalog X) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr hs)))
 
 
-private theorem ta_pRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    {p : ℕ} (hp : 1 < p) (f : X →* Y) (hf : Function.Injective f) :
-    CFSG.pRank p X ≤ CFSG.pRank p Y := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p X, CFSG.SectionRank.pRank_eq_open_pRank_top p Y]
-  exact CFSG.SectionRank.pRank_top_le_of_injective hp f hf
-
-private theorem ta_isTwoLocal_map_inj {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) {L : Subgroup X} (hL : IsTwoLocal L) :
-    ∃ L' : Subgroup Y, IsTwoLocal L' ∧ L.map f ≤ L' := by
-  obtain ⟨P, hP1, hP2, rfl⟩ := hL
-  refine ⟨Subgroup.normalizer ((P.map f : Subgroup Y) : Set Y), ⟨P.map f, ?_, ?_, rfl⟩, ?_⟩
-  · intro h
-    exact hP1 ((Subgroup.map_eq_bot_iff_of_injective P hf).mp h)
-  · exact hP2.of_equiv (P.equivMapOfInjective f hf)
-  · exact Subgroup.le_normalizer_map (H := P) f
-
-private theorem ta_twoLocalPrimeRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X]
-    [Finite Y] {p : ℕ} (hp : p.Prime) (f : X →* Y) (hf : Function.Injective f) :
-    twoLocalPrimeRank p X ≤ twoLocalPrimeRank p Y := by
-  refine csSup_le' ?_
-  rintro _ ⟨L, hL, rfl⟩
-  obtain ⟨L', hL', hLL'⟩ := ta_isTwoLocal_map_inj f hf hL
-  have h1 : CFSG.Open.pRank p L ≤ CFSG.Open.pRank p L' :=
-    (CFSG.SectionRank.pRank_le_map hp.one_lt f hf L).trans
-      (CFSG.SectionRank.pRank_mono hp.one_lt hLL')
-  refine h1.trans (le_csSup ⟨Nat.card Y, ?_⟩ ⟨L', hL', rfl⟩)
-  rintro _ ⟨K, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt K
-
-private theorem ta_isSectionOf_quotient {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
-    IsSectionOf (X ⧸ N) X := by
-  refine ⟨⊤, N, inferInstance, ⟨QuotientGroup.congr N (N.subgroupOf ⊤) Subgroup.topEquiv.symm ?_⟩⟩
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨(x : X), hx, rfl⟩
-
-private theorem ta_layer_map_le {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : (genFittingLayer G).map f ≤ genFittingLayer H := by
-  apply Subgroup.map_le_iff_le_comap.mpr
-  apply sSup_le
-  intro component hcomponent
-  apply Subgroup.map_le_iff_le_comap.mp
-  by_cases hkilled : component ≤ f.ker
-  · rw [component.map_eq_bot_iff.mpr hkilled]
-    exact bot_le
-  · exact CFSG.ComponentClassification.Layer.component_le
-      (CFSG.ComponentClassification.LocalComponents.image hcomponent f hf hkilled)
-
-private theorem ta_genFittingLayer_top_of_surjective {G H : Type*} [Group G] [Group H]
-    (hG : genFittingLayer G = ⊤) (f : G →* H) (hf : Function.Surjective f) :
-    genFittingLayer H = ⊤ := by
-  have h := ta_layer_map_le f hf
-  rw [hG, Subgroup.map_top_of_surjective f hf] at h
-  exact top_le_iff.mp h
-
-private theorem ta_theoremAConclusion_of_injective {G : Type} [Group G] [Finite G] {S : Type}
-    [Group S] [Finite S] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hev : evenRank G ≤ 2)
-    (f : S →* G) (hf : Function.Injective f) : TheoremAConclusion G S p := by
-  unfold TheoremAConclusion
-  refine ⟨Or.inl ⟨ta_twoLocalPrimeRank_le_of_injective hp f hf,
-    (ta_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => ?_⟩
-  simp only [ta_pRank_top_eq]
-  exact ta_pRank_le_of_injective hp.one_lt f hf
-
-private theorem ta_theoremAConclusion_of_mulEquiv {G : Type} [Group G] [Finite G] {S S' : Type}
-    [Group S] [Group S'] [Finite S] [Finite S'] {p : ℕ} (hp : p.Prime) (e : S ≃* S')
-    (h : TheoremAConclusion G S' p) : TheoremAConclusion G S p := by
-  unfold TheoremAConclusion at h ⊢
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨?_, fun hG => ?_⟩
-  · rcases h1 with ⟨ha, hb⟩ | ⟨hp3, B⟩
-    · exact Or.inl ⟨(ta_twoLocalPrimeRank_le_of_injective hp e.toMonoidHom e.injective).trans
-        ha, hb⟩
-    · refine Or.inr ⟨hp3, ?_⟩
-      obtain ⟨H, H₁, H₂, n₁, n₂, ⟨e'⟩, rest⟩ := B
-      exact ⟨H, H₁, H₂, n₁, n₂, ⟨e.trans e'⟩, rest⟩
-  · have hS : CFSG.pRank p S = CFSG.pRank p S' := CFSG.pRank_congr_of_mulEquiv e p
-    simp only [ta_pRank_top_eq] at h2 hG ⊢
-    rw [hS]
-    exact h2 hG
-
-private theorem ta_a213_structure {G : Type} [Group G] [Finite G] {S : Type} [Group S] [Finite S]
-    {p : ℕ}
-    (h11 : ∀ (G : Type) [Group G] [Finite G] (S : Type) [Group S] [Finite S] (p : ℕ),
-      IsMinimalCounterexampleToA G S p →
-      Nonempty ((G ⧸ pCore p G) ≃* (S ⧸ Subgroup.center S)))
-    (hq : IsQuasisimple G) (hmin : IsMinimalCounterexampleToA G S p) :
-    ∃ (K : Subgroup G) (_ : K.Normal), Nonempty (S ≃* G ⧸ K) ∧ K ≠ ⊥ ∧ K ≠ ⊤ ∧
-      K ≤ Subgroup.center G ∧ IsPGroup p (Subgroup.center G) := by
-  obtain ⟨K, hKn, ⟨e⟩⟩ := (as_A_2_8 G S p hmin).2
-  have hmin2 := hmin
-  obtain ⟨hev, -, -, -, hp, hp2, hnc, -⟩ := hmin2
-  have hq2 := hq
-  obtain ⟨-, hsimple, -⟩ := hq2
-  have hK1 : K ≠ ⊥ := by
-    intro hK
-    subst hK
-    refine hnc (ta_theoremAConclusion_of_injective hp hp2 hev
-      ((QuotientGroup.quotientBot (G := G)).toMonoidHom.comp e.toMonoidHom) ?_)
-    exact (QuotientGroup.quotientBot (G := G)).injective.comp e.injective
-  have hKtop : K ≠ ⊤ := by
-    intro hK
-    subst hK
-    have : Subsingleton (G ⧸ (⊤ : Subgroup G)) := QuotientGroup.subsingleton_quotient_top
-    refine hnc (ta_theoremAConclusion_of_injective hp hp2 hev (1 : S →* G) ?_)
-    intro a b _
-    exact e.injective (Subsingleton.elim _ _)
-  have hKz : K ≤ Subgroup.center G :=
-    (CFSG.LocalCores.quasisimple_normal_subgroups hq hKn).resolve_left hKtop
-  obtain ⟨f⟩ := h11 G S p hmin
-  obtain ⟨-, -, hZK⟩ := CFSG.LocalCores.quasisimple_central_quotient hq K hKz
-  have e1 : (S ⧸ Subgroup.center S) ≃* ((G ⧸ K) ⧸ Subgroup.center (G ⧸ K)) :=
-    QuotientGroup.congr (Subgroup.center S) (Subgroup.center (G ⧸ K)) e (Subgroup.map_center_eq e)
-  have e2 : ((G ⧸ K) ⧸ Subgroup.center (G ⧸ K)) ≃* G ⧸ Subgroup.center G :=
-    (QuotientGroup.quotientMulEquivOfEq hZK).trans
-      (QuotientGroup.quotientQuotientEquivQuotient K (Subgroup.center G) hKz)
-  have hcard : Nat.card (G ⧸ pCore p G) = Nat.card (G ⧸ Subgroup.center G) :=
-    Nat.card_congr (f.toEquiv.trans (e1.trans e2).toEquiv)
-  have hO : pCore p G ≤ Subgroup.center G := by
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
-      (CFSG.pCore_normal (p := p) (G := G)) with h | h
-    · exfalso
-      have h1 : Nat.card (G ⧸ pCore p G) = 1 := Subgroup.index_eq_one.mpr h
-      rw [h1] at hcard
-      obtain ⟨hsub, -⟩ := Nat.card_eq_one_iff_unique.mp hcard.symm
-      exact (not_subsingleton (G ⧸ Subgroup.center G)) hsub
-    · exact h
-  have hO' : pCore p G = Subgroup.center G := by
-    refine Subgroup.eq_of_le_of_card_ge hO ?_
-    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pCore p G)
-    have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center G)
-    rw [hcard] at h1
-    have hpos : 0 < Nat.card (G ⧸ Subgroup.center G) := Nat.card_pos
-    exact (Nat.eq_of_mul_eq_mul_left hpos (h1.symm.trans h2)).ge
-  refine ⟨K, hKn, ⟨e⟩, hK1, hKtop, hKz, ?_⟩
-  rw [← hO']
-  exact CFSG.pCore_isPGroup
-
-private theorem ta_a_2_13_of_a_2_11_a_2_12
+public theorem ta_a_2_13_of_a_2_11_a_2_12
     (h11 : ∀ (G : Type) [Group G] [Finite G] (S : Type) [Group S] [Finite S] (p : ℕ),
       IsMinimalCounterexampleToA G S p →
       Nonempty ((G ⧸ pCore p G) ≃* (S ⧸ Subgroup.center S)))
@@ -4414,26 +3738,26 @@ private theorem ta_a_2_13_of_a_2_11_a_2_12
     have hc := hcon q hq hq2
     unfold TheoremAConclusion at hc
     have h2 := hc.2
-    simp only [ta_pRank_top_eq] at h2
+    simp only [a27_pRank_top_subgroup_eq] at h2
     have h3 := hsqt q hq hq2
     exact (h2 h3).trans h3
   have hmin' : IsMinimalCounterexampleToA G S p :=
     ⟨hev, hKG, hSsec, hSss, hp, hp2, hnp, fun X _ _ hX => (hmin.2 X hX).1⟩
   have hqs : IsQuasisimple G := h12 G hmin hA
-  obtain ⟨K, hKn, ⟨e⟩, hK1, hKtop, hKz, hpz⟩ := ta_a213_structure h11 hqs hmin'
+  obtain ⟨K, hKn, ⟨e⟩, hK1, hKtop, hKz, hpz⟩ := burnside_a213_structure h11 hqs hmin'
   refine ⟨hqs, ?_, p, hp, hp2, hpz, K, hKn, hK1, hKz, hev, hKG,
-    ta_isSectionOf_quotient K, ?_, ?_, ?_⟩
+    burnside_isSectionOf_quotient K, ?_, ?_, ?_⟩
   · intro hs
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal K with h | h
     · exact hK1 h
     · exact hKtop h
-  · exact ta_genFittingLayer_top_of_surjective hSss e.toMonoidHom e.surjective
+  · exact burnside_genFittingLayer_top_of_surjective hSss e.toMonoidHom e.surjective
   · intro hconc
-    exact hnp (ta_theoremAConclusion_of_mulEquiv hp e hconc)
+    exact hnp (burnside_theoremAConclusion_of_mulEquiv hp e hconc)
   · intro q hq hq2 S' _ _ hS'sec hS'ss hnq
     have hmin'' : IsMinimalCounterexampleToA G S' q :=
       ⟨hev, hKG, hS'sec, hS'ss, hq, hq2, hnq, fun X _ _ hX => (hmin.2 X hX).1⟩
-    obtain ⟨-, -, -, -, -, -, hqz⟩ := ta_a213_structure h11 hqs hmin''
+    obtain ⟨-, -, -, -, -, -, hqz⟩ := burnside_a213_structure h11 hqs hmin''
     obtain ⟨g, hg1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hK1
     have : Fact p.Prime := ⟨hp⟩
     have : Fact q.Prime := ⟨hq⟩
@@ -4573,13 +3897,6 @@ private theorem ta_shape_of_equiv {K : Type} [Group K] [Finite K] (hperf : Group
     (fun m => ψ.injective (by rw [map_pow, hE, map_one])) hr hZ (ta_not_cube_dvd hr hr2 hN')
     (ta_not_sq_dvd hr hr2 hE')
 
-private theorem ta_card_mult_zmod (d : ℕ) [NeZero d] : Nat.card (Multiplicative (ZMod d)) = d := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod d) ≃ ZMod d), Nat.card_zmod]
-
-private theorem ta_exp_mult_zmod (d : ℕ) (a : Multiplicative (ZMod d)) : a ^ d = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 private theorem ta_shape_of_cyclic {K : Type} [Group K] [Finite K] (hperf : Group.IsPerfect K)
     {d : ℕ}
     (hd : d = 2 ∨ d = 3 ∨ d = 4 ∨ d = 5 ∨ d = 6 ∨ d = 12)
@@ -4588,7 +3905,7 @@ private theorem ta_shape_of_cyclic {K : Type} [Group K] [Finite K] (hperf : Grou
     Nat.card (Subgroup.center K) ∣ r ^ 2 ∧ ∀ z ∈ Subgroup.center K, z ^ r = 1 := by
   obtain ⟨ψ⟩ := h
   have : NeZero d := ⟨by omega⟩
-  exact ta_shape_of_equiv hperf ψ (N := d) (E := d) (ta_card_mult_zmod d) (ta_exp_mult_zmod d)
+  exact ta_shape_of_equiv hperf ψ (N := d) (E := d) (f2_card_mult_zmod d) (pow_eq_one_multiplicative_zmod d)
     (by omega) (by omega) hr hr2 hZ
 
 private theorem ta_shape_of_two_two {K : Type} [Group K] [Finite K] (hperf : Group.IsPerfect K)
@@ -4872,106 +4189,6 @@ open CFSG.ASVolI.ChA
 open CFSG.Blueprint
 open scoped commutatorElement
 
-private theorem burnsideTA12_pRank_top_eq {X : Type*} [Group X] [Finite X] (p : ℕ) :
-    CFSG.pRank p ↥(⊤ : Subgroup X) = CFSG.pRank p X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p ↥(⊤ : Subgroup X),
-    CFSG.SectionRank.pRank_eq_open_pRank_top p X,
-    ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (⊤ : Subgroup X)]
-
-private theorem burnsideTA12_twoLocalPrimeRank_le_pRank {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) : twoLocalPrimeRank p X ≤ CFSG.pRank p X := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  refine csSup_le' ?_
-  rintro _ ⟨H, -, rfl⟩
-  exact CFSG.SectionRank.pRank_mono hp.one_lt le_top
-
-private theorem burnsideTA12_twoLocalPrimeRank_le_evenRank {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : twoLocalPrimeRank p X ≤ evenRank X := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, hH, rfl⟩
-  refine le_csSup ⟨Nat.card X, ?_⟩ ⟨p, H, hp, hp2, hH, rfl⟩
-  rintro _ ⟨q, K, hq, -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt K
-
-private theorem burnsideTA12_evenRank_le_two_of_isStronglyQuasithin {X : Type*} [Group X] [Finite X]
-    (h : CFSG.IsStronglyQuasithin X) : evenRank X ≤ 2 := by
-  refine csSup_le' ?_
-  rintro _ ⟨p, H, hp, hp2, -, rfl⟩
-  exact (CFSG.SectionRank.pRank_mono hp.one_lt le_top).trans
-    (CFSG.SectionRank.isStronglyQuasithin_iff.mp h p hp hp2)
-
-private theorem burnsideTA12_evenRank_isKGroup_of_minimalABC {G : Type} [Group G] [Finite G]
-    (h : IsMinimalCounterexampleABC G) :
-    evenRank G ≤ 2 ∧ CFSG.SectionRank.IsKGroupCat G := by
-  rcases h.1 with hA | hB | hC
-  · by_contra hc
-    exact hA fun h1 h2 => absurd ⟨h1, h2⟩ hc
-  · by_contra hc
-    exact hB fun _ _ h1 h2 => absurd ⟨h1, h2⟩ hc
-  · by_contra hc
-    exact hC fun _ _ hsq =>
-      absurd ⟨burnsideTA12_evenRank_le_two_of_isStronglyQuasithin hsq.1, hsq.2⟩ hc
-
-private theorem burnsideTA12_pRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X]
-    [Finite Y] {p : ℕ} (hp : 1 < p) (f : X →* Y) (hf : Function.Injective f) :
-    CFSG.pRank p X ≤ CFSG.pRank p Y := by
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top p X, CFSG.SectionRank.pRank_eq_open_pRank_top p Y]
-  exact CFSG.SectionRank.pRank_top_le_of_injective hp f hf
-
-private theorem burnsideTA12_isTwoLocal_map_inj {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (hf : Function.Injective f) {L : Subgroup X} (hL : IsTwoLocal L) :
-    ∃ L' : Subgroup Y, IsTwoLocal L' ∧ L.map f ≤ L' := by
-  obtain ⟨P, hP1, hP2, rfl⟩ := hL
-  refine ⟨Subgroup.normalizer ((P.map f : Subgroup Y) : Set Y), ⟨P.map f, ?_, ?_, rfl⟩, ?_⟩
-  · intro h
-    exact hP1 ((Subgroup.map_eq_bot_iff_of_injective P hf).mp h)
-  · exact hP2.of_equiv (P.equivMapOfInjective f hf)
-  · exact Subgroup.le_normalizer_map (H := P) f
-
-private theorem burnsideTA12_twoLocalPrimeRank_le_of_injective {X Y : Type*} [Group X] [Group Y]
-    [Finite X] [Finite Y] {p : ℕ} (hp : p.Prime) (f : X →* Y) (hf : Function.Injective f) :
-    twoLocalPrimeRank p X ≤ twoLocalPrimeRank p Y := by
-  refine csSup_le' ?_
-  rintro _ ⟨L, hL, rfl⟩
-  obtain ⟨L', hL', hLL'⟩ := burnsideTA12_isTwoLocal_map_inj f hf hL
-  have h1 : CFSG.Open.pRank p L ≤ CFSG.Open.pRank p L' :=
-    (CFSG.SectionRank.pRank_le_map hp.one_lt f hf L).trans
-      (CFSG.SectionRank.pRank_mono hp.one_lt hLL')
-  refine h1.trans (le_csSup ⟨Nat.card Y, ?_⟩ ⟨L', hL', rfl⟩)
-  rintro _ ⟨K, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt K
-
-private theorem burnsideTA12_evenRank_le_of_injective {X Y : Type*} [Group X] [Group Y] [Finite X]
-    [Finite Y] (f : X →* Y) (hf : Function.Injective f) : evenRank X ≤ evenRank Y := by
-  refine csSup_le' ?_
-  rintro _ ⟨q, L, hq, hq2, hL, rfl⟩
-  obtain ⟨L', hL', hLL'⟩ := burnsideTA12_isTwoLocal_map_inj f hf hL
-  have h1 : CFSG.Open.pRank q L ≤ CFSG.Open.pRank q L' :=
-    (CFSG.SectionRank.pRank_le_map hq.one_lt f hf L).trans
-      (CFSG.SectionRank.pRank_mono hq.one_lt hLL')
-  refine h1.trans (le_csSup ⟨Nat.card Y, ?_⟩ ⟨q, L', hq, hq2, hL', rfl⟩)
-  rintro _ ⟨q', K, hq', -, -, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq'.one_lt K
-
-private theorem burnsideTA12_isSectionOf_quotient {X : Type} [Group X] (N : Subgroup X) [N.Normal] :
-    IsSectionOf (X ⧸ N) X := by
-  refine ⟨⊤, N, inferInstance, ⟨QuotientGroup.congr N (N.subgroupOf ⊤) Subgroup.topEquiv.symm ?_⟩⟩
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    exact ⟨(x : X), hx, rfl⟩
-
-private theorem burnsideTA12_isProperSectionOf_subgroup {G : Type} [Group G] [Finite G] (H : Subgroup G)
-    (hH : H ≠ ⊤) : IsProperSectionOf ↥H G := by
-  refine ⟨⟨H, ⊥, inferInstance, ⟨?_⟩⟩, ?_⟩
-  · exact (QuotientGroup.quotientBot (G := ↥H)).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf H).symm)
-  · exact lt_of_le_of_ne (Subgroup.card_le_card_group H) fun h =>
-      hH ((Subgroup.card_eq_iff_eq_top H).mp h)
-
 private theorem burnsideTA12_isSectionOf_of_mulEquiv {S S' X : Type} [Group S] [Group S'] [Group X]
     (e : S ≃* S') (h : IsSectionOf S' X) : IsSectionOf S X := by
   obtain ⟨H, K, hK, ⟨e'⟩⟩ := h
@@ -4987,7 +4204,7 @@ private theorem burnsideTA12_isSectionOf_subgroup_of_surjective {G S : Type} [Gr
   have e : ↥Y ⧸ (f.comp Y.subtype).ker ≃* S :=
     QuotientGroup.quotientKerEquivOfSurjective _ hs
   exact burnsideTA12_isSectionOf_of_mulEquiv e.symm
-    (burnsideTA12_isSectionOf_quotient (X := ↥Y) (f.comp Y.subtype).ker)
+    (burnside_isSectionOf_quotient (X := ↥Y) (f.comp Y.subtype).ker)
 
 
 private theorem burnsideTA12_layer_eq_top {X : Type*} [Group X] (h : genFittingLayer X = ⊤) :
@@ -5106,10 +4323,10 @@ private theorem burnsideTA12_pRank_two_le_two {G : Type} [Group G] [Finite G] {H
     CFSG.pRank 2 G ≤ 2 := by
   have := hD.normal
   have hcore : 2 < CFSG.pRank p ↥(pCoreOf p (⊤ : Subgroup G)) := by
-    rw [CFSG.Quasithin.pCoreOf_top, ← hH, CFSG.SectionRank.pRank_coe_eq_openPRank]
+    rw [Quasithin.F6.GoldAmL.pCoreOf_top_eq, ← hH, CFSG.SectionRank.pRank_coe_eq_openPRank]
     exact h3
   obtain ⟨h1, h2⟩ := as_A_1_28 G p hp hp2 hloc ⊤ hcore
-  rw [burnsideTA12_pRank_top_eq] at h1 h2
+  rw [a27_pRank_top_subgroup_eq] at h1 h2
   by_contra hgt
   have h3' : CFSG.pRank 2 G = 3 := by omega
   obtain ⟨a, -, ha1, ha2, hcomm⟩ := h2 h3'
@@ -5152,8 +4369,8 @@ private theorem burnsideTA12_four_le_pRank_two {X : Type} [Group X]
     exact this
   have hz1 := CFSG.RankThree.OddKernel.center_eq_bot_of_isComponent hL hZ h₁
   have hz2 := CFSG.RankThree.OddKernel.center_eq_bot_of_isComponent hL hZ h₂
-  obtain ⟨hs1, hn1⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple h₁.1 hz1
-  obtain ⟨hs2, hn2⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple h₂.1 hz2
+  obtain ⟨hs1, hn1⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre h₁.1 hz1
+  obtain ⟨hs2, hn2⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre h₂.1 hz2
   obtain ⟨V₁, hV₁c, hV₁2, hV₁4⟩ := CFSG.RankThree.OddKernel.exists_four_group_of_isSimpleGroup hn1
   obtain ⟨V₂, hV₂c, hV₂2, hV₂4⟩ := CFSG.RankThree.OddKernel.exists_four_group_of_isSimpleGroup hn2
   set W₁ : Subgroup X := V₁.map K₁.subtype with hW₁
@@ -5185,7 +4402,7 @@ private theorem burnsideTA12_four_le_pRank_two {X : Type} [Group X]
       exact Subtype.ext (hc y y.2 z (hW₂K hz2'))
     rw [hz1, Subgroup.mem_bot] at hzc
     exact Subgroup.mem_bot.2 (congrArg Subtype.val hzc)
-  obtain ⟨V, hVc, hV2, hV16⟩ := CFSG.RankThree.OddKernel.exists_elementary_sixteen hW₁c hW₂c hW₁2
+  obtain ⟨V, hVc, hV2, hV16⟩ := exists_elementary_sixteen hW₁c hW₂c hW₁2
     hW₂2 hW₁4 hW₂4 (fun x hx y hy => hc x (hW₁K hx) y (hW₂K hy)) hinf
   exact CFSG.SectionRank.le_pRank (by norm_num : 1 < 2) (le_top : V ≤ ⊤)
     ⟨⟨⟨fun a b => Subtype.ext (hVc a a.2 b b.2)⟩⟩, fun x hx => hV2 x hx⟩
@@ -5207,7 +4424,7 @@ private theorem burnsideTA12_isSimple_of_rank {X : Type} [Group X]
   · subst hK
     have hq : CFSG.IsQuasisimple X :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv h₁.1
-    exact CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hq hZ
+    exact LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq hZ
   · exfalso
     by_cases hall : ∀ K : Subgroup X, CFSG.IsComponent K → K = K₁
     · apply hK
@@ -5426,10 +4643,10 @@ private theorem burnsideTA12_false_of_sl2 {G : Type} [Group G] [Finite G] (hev :
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz w).symm]
     rw [hZ, Subgroup.mem_bot] at hcen
     exact hz1 (hφ (by rw [hcen, map_one]))
-  have hMprop : IsProperSectionOf ↥M G := burnsideTA12_isProperSectionOf_subgroup M hMne
+  have hMprop : IsProperSectionOf ↥M G := burnside_isProperSectionOf_subgroup M hMne
   have hA : TheoremAHolds ↥M := hprop ↥M hMprop
   have hevM : evenRank ↥M ≤ 2 :=
-    (burnsideTA12_evenRank_le_of_injective M.subtype M.subtype_injective).trans hev
+    (RankThree.PartOne.PlaneAux.evenRank_le_of_injective M.subtype M.subtype_injective).trans hev
   have hKM : CFSG.SectionRank.IsKGroupCat ↥M := hKG.subgroup M
   let ψ : ↥M →* ↥Y := ((QuotientGroup.mk' H).comp M.subtype).codRestrict Y fun m => m.2
   let f' : ↥M →* Matrix.SpecialLinearGroup (Fin 2) F :=
@@ -5448,13 +4665,13 @@ private theorem burnsideTA12_false_of_sl2 {G : Type} [Group G] [Finite G] (hev :
     exact hg
   have hsec : IsSectionOf (Matrix.SpecialLinearGroup (Fin 2) F) ↥M :=
     burnsideTA12_isSectionOf_of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective f' hf').symm
-      (burnsideTA12_isSectionOf_quotient f'.ker)
+      (burnside_isSectionOf_quotient f'.ker)
   have hss : genFittingLayer (Matrix.SpecialLinearGroup (Fin 2) F) = ⊤ :=
     burnsideTA12_genFittingLayer_top_of_quasisimple (CFSG.GH74.KGroups.L3Eps.isQuasisimple_sl2c h4)
   have hconc := (hA hevM hKM _ hsec hss).1 s hs hs2
   have hloc := burnsideTA12_le_twoLocalPrimeRank_sl2 hs hs2 (by omega) hF
   have hM2 : twoLocalPrimeRank s ↥M ≤ 2 :=
-    (burnsideTA12_twoLocalPrimeRank_le_evenRank hs hs2).trans hevM
+    (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hs hs2).trans hevM
   unfold TheoremAConclusion at hconc
   rcases hconc.1 with ⟨ha, hb⟩ | ⟨-, H', H₁, H₂, n₁, n₂, ⟨e⟩, -, hsup, hc1, hc2, -⟩
   · omega
@@ -5491,25 +4708,16 @@ open CFSG.Blueprint in
           ∃ n₁ n₂ : ℕ, IsSUn 3 (2 ^ n₁) ↥L₁ ∧ IsSUn 3 (2 ^ n₂) ↥L₂ ∧ 3 ≤ n₁ ∧ Odd n₁ ∧ 3 ≤ n₂ ∧
             Odd n₂ ∧ (Nat.gcd n₁ n₂ = 1 ∨ Nat.gcd n₁ n₂ = 3)
 
-private theorem burnsideTA12_theoremAConclusion_of_injective {G : Type} [Group G] [Finite G] {S : Type}
-    [Group S] [Finite S] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hev : evenRank G ≤ 2)
-    (f : S →* G) (hf : Function.Injective f) : TheoremAConclusion G S p := by
-  unfold TheoremAConclusion
-  refine ⟨Or.inl ⟨burnsideTA12_twoLocalPrimeRank_le_of_injective hp f hf,
-    (burnsideTA12_twoLocalPrimeRank_le_evenRank hp hp2).trans hev⟩, fun _ => ?_⟩
-  simp only [burnsideTA12_pRank_top_eq]
-  exact burnsideTA12_pRank_le_of_injective hp.one_lt f hf
-
 private theorem burnsideTA12_twoLocalPrimeRank_congr {X Y : Type*} [Group X] [Group Y] [Finite X]
     [Finite Y] {p : ℕ} (hp : p.Prime) (e : X ≃* Y) :
     twoLocalPrimeRank p X = twoLocalPrimeRank p Y :=
-  le_antisymm (burnsideTA12_twoLocalPrimeRank_le_of_injective hp e.toMonoidHom e.injective)
-    (burnsideTA12_twoLocalPrimeRank_le_of_injective hp e.symm.toMonoidHom e.symm.injective)
+  le_antisymm (burnside_twoLocalPrimeRank_le_of_injective hp e.toMonoidHom e.injective)
+    (burnside_twoLocalPrimeRank_le_of_injective hp e.symm.toMonoidHom e.symm.injective)
 
 private theorem burnsideTA12_no_injective {G : Type} [Group G] [Finite G] {S : Type} [Group S] [Finite S]
     {p : ℕ} (hmin : IsMinimalCounterexampleToA G S p) (f : S →* G) : ¬ Function.Injective f := by
   obtain ⟨hev, -, -, -, hp, hp2, hnc, -⟩ := hmin
-  exact fun hf => hnc (burnsideTA12_theoremAConclusion_of_injective hp hp2 hev f hf)
+  exact fun hf => hnc (burnside_theoremAConclusion_of_injective hp hp2 hev f hf)
 
 
 private theorem burnsideTA12_two_le_pRank_two {X : Type} [Group X]
@@ -5551,7 +4759,7 @@ private theorem burnsideTA12_noncentral_false
     by_contra hle
     exact hnc (burnsideTA12_central_of_rank_le_two hD hp hp2 hHp (not_lt.mp hle))
   have hloc : twoLocalPrimeRank p G ≤ 2 :=
-    (burnsideTA12_twoLocalPrimeRank_le_evenRank hp hp2).trans hev
+    (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev
   have h2G : CFSG.pRank 2 G ≤ 2 := burnsideTA12_pRank_two_le_two hD hp hp2 hH hloc hrank3
   have hHodd : Odd (Nat.card H) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hHp
@@ -5593,7 +4801,7 @@ private theorem burnsideTA12_noncentral_false
     rw [hmapH] at h
     exact h
   have hpgt : 2 < CFSG.pRank p ↥(⊤ : Subgroup G) := by
-    rw [burnsideTA12_pRank_top_eq, CFSG.SectionRank.pRank_eq_open_pRank_top p G]
+    rw [a27_pRank_top_subgroup_eq, CFSG.SectionRank.pRank_eq_open_pRank_top p G]
     exact lt_of_lt_of_le hrank3 (CFSG.SectionRank.pRank_mono hp.one_lt le_top)
   rcases hR2F (G ⧸ H) hsimple hnab hr2 with hi | ⟨s, f, hs, hs2, hf, -, F, _, _, hF, φ, hφ⟩
   swap
@@ -5610,10 +4818,10 @@ private theorem burnsideTA12_noncentral_false
           (e.symm.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center S))) := by
         refine e.symm.injective.comp ?_
         rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hZS]
-      exact (burnsideTA12_twoLocalPrimeRank_le_of_injective hp _ hinj).trans (hi p hp hp2)
+      exact (burnside_twoLocalPrimeRank_le_of_injective hp _ hinj).trans (hi p hp hp2)
     · have hr2S : twoRank (S ⧸ Subgroup.center S) = 2 :=
         (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 2) e).symm.trans hr2
-      exact (burnsideTA12_twoLocalPrimeRank_le_pRank hp).trans
+      exact (a27_twoLocalPrimeRank_le_pRank hp).trans
         (hCover S p hp hp2 hq hr2S hZS hZp)
   have h1 : twoLocalPrimeRank p S ≤ twoLocalPrimeRank p G := by
     have hA7 := (as_A_2_7 G π.ker p hp hp2).2.2.2.1
@@ -5625,13 +4833,6 @@ private theorem burnsideTA12_noncentral_false
   refine ⟨Or.inl ⟨h1, hloc⟩, fun hle => ?_⟩
   exact absurd hle (by omega)
 
-
-private theorem burnsideTA12_card_eq_pow_of_isElemAbelian {X : Type*} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) {E : Subgroup X} (hE : IsElemAbelian p E) : ∃ k : ℕ, Nat.card E = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact IsPGroup.iff_card.1 fun g => ⟨1, Subtype.ext (by
-    rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
-    exact hE.2 _ g.2)⟩
 
 private theorem burnsideTA12_twoLocalPrimeRank_le_of_bound {X : Type*} [Group X] [Finite X] {p : ℕ} {k : ℕ}
     (h : ∀ R : Subgroup X, R ≠ ⊥ → IsPGroup 2 R →
@@ -5648,21 +4849,6 @@ private theorem burnsideTA12_pRank_normalizer_le {X : Type*} [Group X] [Finite X
   rintro _ ⟨K, -, rfl⟩
   exact CFSG.SectionRank.pRank_le_card_of_one_lt hp.one_lt K
 
-private theorem burnsideTA12_card_le_prod_map {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (E : Subgroup (X × Y)) :
-    Nat.card E ≤ Nat.card (E.map (MonoidHom.fst X Y)) * Nat.card (E.map (MonoidHom.snd X Y)) := by
-  let f : E → (E.map (MonoidHom.fst X Y)) × (E.map (MonoidHom.snd X Y)) := fun e =>
-    (⟨(e : X × Y).1, Subgroup.mem_map_of_mem (MonoidHom.fst X Y) e.2⟩,
-      ⟨(e : X × Y).2, Subgroup.mem_map_of_mem (MonoidHom.snd X Y) e.2⟩)
-  have hf : Function.Injective f := by
-    intro a b h
-    have h1 := congrArg (fun z => (z.1 : X)) h
-    have h2 := congrArg (fun z => (z.2 : Y)) h
-    exact Subtype.ext (Prod.ext h1 h2)
-  calc Nat.card E ≤ Nat.card ((E.map (MonoidHom.fst X Y)) × (E.map (MonoidHom.snd X Y))) :=
-        Nat.card_le_card_of_injective f hf
-    _ = _ := Nat.card_prod _ _
-
 private theorem burnsideTA12_pRank_le_prod {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
     {p : ℕ} (hp : p.Prime) (H : Subgroup (X × Y)) :
     CFSG.Open.pRank p H ≤ CFSG.Open.pRank p (H.map (MonoidHom.fst X Y)) +
@@ -5672,20 +4858,16 @@ private theorem burnsideTA12_pRank_le_prod {X Y : Type*} [Group X] [Group Y] [Fi
     CFSG.SectionRank.isElemAbelian_map hE _
   have hE2 : IsElemAbelian p (E.map (MonoidHom.snd X Y)) :=
     CFSG.SectionRank.isElemAbelian_map hE _
-  obtain ⟨a, ha⟩ := burnsideTA12_card_eq_pow_of_isElemAbelian hp hE1
-  obtain ⟨b, hb⟩ := burnsideTA12_card_eq_pow_of_isElemAbelian hp hE2
+  obtain ⟨a, ha⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE1
+  obtain ⟨b, hb⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE2
   have ha' : a ≤ CFSG.Open.pRank p (H.map (MonoidHom.fst X Y)) :=
     CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.map_mono hEH) hE1 ha
   have hb' : b ≤ CFSG.Open.pRank p (H.map (MonoidHom.snd X Y)) :=
     CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.map_mono hEH) hE2 hb
-  calc Nat.card E ≤ _ := burnsideTA12_card_le_prod_map E
+  calc Nat.card E ≤ _ := card_le_card_map_prod E
     _ = p ^ a * p ^ b := by rw [ha, hb]
     _ = p ^ (a + b) := (pow_add p a b).symm
     _ ≤ _ := Nat.pow_le_pow_right hp.pos (add_le_add ha' hb')
-
-private theorem burnsideTA12_isPGroup_map {X Y : Type*} [Group X] [Group Y] {T : Subgroup X}
-    (hT : IsPGroup 2 T) (f : X →* Y) : IsPGroup 2 (T.map f) :=
-  hT.of_surjective (f.subgroupMap T) (f.subgroupMap_surjective T)
 
 private theorem burnsideTA12_twoLocalPrimeRank_prod_le {X Y : Type*} [Group X] [Group Y] [Finite X]
     [Finite Y] {r : ℕ} (hr : r.Prime) :
@@ -5701,8 +4883,8 @@ private theorem burnsideTA12_twoLocalPrimeRank_prod_le {X Y : Type*} [Group X] [
     Subgroup.le_normalizer_map (MonoidHom.fst X Y)
   have hNY : N.map (MonoidHom.snd X Y) ≤ Subgroup.normalizer (TY : Set Y) :=
     Subgroup.le_normalizer_map (MonoidHom.snd X Y)
-  have hTX2 : IsPGroup 2 TX := burnsideTA12_isPGroup_map hT2 _
-  have hTY2 : IsPGroup 2 TY := burnsideTA12_isPGroup_map hT2 _
+  have hTX2 : IsPGroup 2 TX := isPGroup_map_two hT2 _
+  have hTY2 : IsPGroup 2 TY := isPGroup_map_two hT2 _
   have hX_top : CFSG.Open.pRank r (N.map (MonoidHom.fst X Y)) ≤
       CFSG.Open.pRank r (⊤ : Subgroup X) := CFSG.SectionRank.pRank_mono hr.one_lt le_top
   have hY_top : CFSG.Open.pRank r (N.map (MonoidHom.snd X Y)) ≤
@@ -5727,21 +4909,6 @@ private theorem burnsideTA12_twoLocalPrimeRank_prod_le {X Y : Type*} [Group X] [
   rcases hTne with h | h
   · exact hbound.trans ((add_le_add (hX_loc h) hY_top).trans (le_max_left _ _))
   · exact hbound.trans ((add_le_add hX_top (hY_loc h)).trans (le_max_right _ _))
-
-private theorem burnsideTA12_isElemAbelian_prod {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    {E₁ : Subgroup X} {E₂ : Subgroup Y} (h₁ : IsElemAbelian p E₁) (h₂ : IsElemAbelian p E₂) :
-    IsElemAbelian p (E₁.prod E₂) := by
-  have c1 := h₁.1
-  have c2 := h₂.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    change (a : X × Y) * b = b * a
-    refine Prod.ext ?_ ?_
-    · exact congrArg Subtype.val
-        (c1.is_comm.comm (⟨(a : X × Y).1, a.2.1⟩ : E₁) ⟨(b : X × Y).1, b.2.1⟩)
-    · exact congrArg Subtype.val
-        (c2.is_comm.comm (⟨(a : X × Y).2, a.2.2⟩ : E₂) ⟨(b : X × Y).2, b.2.2⟩)
-  · exact Prod.ext (h₁.2 _ hx.1) (h₂.2 _ hx.2)
 
 private theorem burnsideTA12_pRank_prod_ge {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
     {p : ℕ} (hp : p.Prime) (A : Subgroup X) (B : Subgroup Y) :
@@ -5982,27 +5149,6 @@ private theorem burnsideTA12_center_le_component {G : Type} [Group G] [Finite G]
   rw [this]
   exact (x a₀).2
 
-private theorem burnsideTA12_exists_two_subgroup {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hK : CFSG.IsComponent K) : ∃ T : Subgroup G, T ≠ ⊥ ∧ IsPGroup 2 T ∧ T ≤ K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hev : Even (Nat.card ↥K) := CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hK.1
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 (even_iff_two_dvd.1 hev)
-  have hx2 : ((x : G)) ^ 2 = 1 := by
-    have : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-    exact congrArg Subtype.val this
-  have hx1 : (x : G) ≠ 1 := by
-    intro h
-    have : x = 1 := Subtype.ext h
-    rw [this, orderOf_one] at hx
-    omega
-  refine ⟨Subgroup.zpowers (x : G), ?_, ?_, ?_⟩
-  · intro h
-    exact hx1 (by simpa using Subgroup.zpowers_eq_bot.1 h)
-  · have hord : orderOf (x : G) = 2 := orderOf_eq_prime hx2 hx1
-    exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
-  · rw [Subgroup.zpowers_le]
-    exact x.2
-
 private theorem burnsideTA12_exists_two_subgroup_of_le {G : Type} [Group G] {L T : Subgroup G}
     (hT : T ≠ ⊥) (hT2 : IsPGroup 2 T) (hTL : T ≤ L) :
     ∃ T' : Subgroup ↥L, T' ≠ ⊥ ∧ IsPGroup 2 T' := by
@@ -6016,7 +5162,7 @@ private theorem burnsideTA12_exists_two_subgroup_of_le {G : Type} [Group G] {L T
 private theorem burnsideTA12_pRank_component_le {G : Type} [Group G] [Finite G] (hev : evenRank G ≤ 2)
     {A A' : Subgroup G} (hA : CFSG.IsComponent A) (hA' : CFSG.IsComponent A') (hne : A ≠ A')
     {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : CFSG.Open.pRank r A ≤ 2 := by
-  obtain ⟨T, hT, hT2, hTA'⟩ := burnsideTA12_exists_two_subgroup hA'
+  obtain ⟨T, hT, hT2, hTA'⟩ := SectionRank.QTK.CentreFact.layer_exists_two_subgroup_le_component hA'
   have hcomm : ⁅A, A'⁆ = ⊥ := (CFSG.LocalCores.distinct_components_commute hA hA').resolve_left hne
   have hc : ∀ x ∈ A, ∀ y ∈ A', x * y = y * x := by
     intro x hx y hy
@@ -6046,27 +5192,8 @@ private theorem burnsideTA12_pRank_component_le {G : Type} [Group G] [Finite G] 
       exact hmem2
   exact (CFSG.SectionRank.pRank_mono hr.one_lt hAN).trans
     ((burnsideTA12_pRank_normalizer_le hr hT hT2).trans
-      ((burnsideTA12_twoLocalPrimeRank_le_evenRank hr hr2).trans hev))
+      ((Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hr hr2).trans hev))
 
-
-private theorem burnsideTA12_layer_map_le {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : (genFittingLayer G).map f ≤ genFittingLayer H := by
-  apply Subgroup.map_le_iff_le_comap.mpr
-  apply sSup_le
-  intro component hcomponent
-  apply Subgroup.map_le_iff_le_comap.mp
-  by_cases hkilled : component ≤ f.ker
-  · rw [component.map_eq_bot_iff.mpr hkilled]
-    exact bot_le
-  · exact CFSG.ComponentClassification.Layer.component_le
-      (CFSG.ComponentClassification.LocalComponents.image hcomponent f hf hkilled)
-
-private theorem burnsideTA12_genFittingLayer_top_of_surjective {G H : Type*} [Group G] [Group H]
-    (hG : genFittingLayer G = ⊤) (f : G →* H) (hf : Function.Surjective f) :
-    genFittingLayer H = ⊤ := by
-  have h := burnsideTA12_layer_map_le f hf
-  rw [hG, Subgroup.map_top_of_surjective f hf] at h
-  exact top_le_iff.mp h
 
 private theorem burnsideTA12_alpha {G : Type} [Group G] [Finite G] {S : Type} [Group S] [Finite S] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hev : evenRank G ≤ 2) (hKG : CFSG.SectionRank.IsKGroupCat G)
@@ -6092,17 +5219,17 @@ private theorem burnsideTA12_alpha {G : Type} [Group G] [Finite G] {S : Type} [G
   have hsqt : ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pRank r ↥A ≤ 2 := fun r hr hr2 => by
     rw [CFSG.SectionRank.pRank_coe_eq_openPRank]
     exact burnsideTA12_pRank_component_le hev hA hA' hne hr hr2
-  have hAprop : IsProperSectionOf ↥A G := burnsideTA12_isProperSectionOf_subgroup A hAne
+  have hAprop : IsProperSectionOf ↥A G := burnside_isProperSectionOf_subgroup A hAne
   have hTA : TheoremAHolds ↥A := hprop ↥A hAprop
   have hevA : evenRank ↥A ≤ 2 :=
-    (burnsideTA12_evenRank_le_of_injective A.subtype A.subtype_injective).trans hev
+    (RankThree.PartOne.PlaneAux.evenRank_le_of_injective A.subtype A.subtype_injective).trans hev
   have hKA : CFSG.SectionRank.IsKGroupCat ↥A := hKG.subgroup A
   have hKle : π.ker ≤ A := hker.trans (burnsideTA12_center_le_component hL hA hZ)
   have : π.ker.Normal := MonoidHom.normal_ker π
   set KA : Subgroup ↥A := π.ker.subgroupOf A with hKAdef
-  have hsecA : IsSectionOf (↥A ⧸ KA) ↥A := burnsideTA12_isSectionOf_quotient KA
+  have hsecA : IsSectionOf (↥A ⧸ KA) ↥A := burnside_isSectionOf_quotient KA
   have hssA : genFittingLayer (↥A ⧸ KA) = ⊤ :=
-    burnsideTA12_genFittingLayer_top_of_surjective
+    burnside_genFittingLayer_top_of_surjective
       (burnsideTA12_genFittingLayer_top_of_quasisimple hA.1) (QuotientGroup.mk' KA)
       (QuotientGroup.mk'_surjective KA)
   have hconcA := (hTA hevA hKA (↥A ⧸ KA) hsecA hssA).1 p hp hp2
@@ -6113,19 +5240,19 @@ private theorem burnsideTA12_alpha {G : Type} [Group G] [Finite G] {S : Type} [G
     · exact ha
     · exfalso
       have h1 : CFSG.pRank 3 ↥H' ≤ CFSG.pRank 3 ↥A :=
-        burnsideTA12_pRank_le_of_injective (by norm_num) H'.subtype H'.subtype_injective
+        burnside_pRank_le_of_injective (by norm_num) H'.subtype H'.subtype_injective
       have h2 := hsqt 3 Nat.prime_three (by norm_num)
       omega
   have hr : CFSG.pRank p (↥A ⧸ KA) ≤ CFSG.pRank p ↥A := by
-    have := hc2 (by rw [burnsideTA12_pRank_top_eq]; exact hsqt p hp hp2)
-    simpa only [burnsideTA12_pRank_top_eq] using this
+    have := hc2 (by rw [a27_pRank_top_subgroup_eq]; exact hsqt p hp hp2)
+    simpa only [a27_pRank_top_subgroup_eq] using this
   have hr' : CFSG.Open.pRank p (⊤ : Subgroup (↥A ⧸ KA)) ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥A) := by
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top, ← CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact hr
   obtain ⟨ρ, hρ, hρK⟩ := burnsideTA12_retraction hL hA hZ
   obtain ⟨Ψ, hΨ⟩ := burnsideTA12_directFactor A ρ hρ
-  obtain ⟨T₁, hT₁, hT₁2, hT₁A⟩ := burnsideTA12_exists_two_subgroup hA
-  obtain ⟨T₂, hT₂, hT₂2, hT₂A'⟩ := burnsideTA12_exists_two_subgroup hA'
+  obtain ⟨T₁, hT₁, hT₁2, hT₁A⟩ := SectionRank.QTK.CentreFact.layer_exists_two_subgroup_le_component hA
+  obtain ⟨T₂, hT₂, hT₂2, hT₂A'⟩ := SectionRank.QTK.CentreFact.layer_exists_two_subgroup_le_component hA'
   have hX : ∃ T : Subgroup ↥A, T ≠ ⊥ ∧ IsPGroup 2 T :=
     burnsideTA12_exists_two_subgroup_of_le hT₁ hT₁2 hT₁A
   have hY : ∃ T : Subgroup ↥ρ.ker, T ≠ ⊥ ∧ IsPGroup 2 T :=
@@ -6165,19 +5292,19 @@ private theorem burnsideTA12_alpha {G : Type} [Group G] [Finite G] {S : Type} [G
   let ι : G ⧸ π.ker →* (↥A ⧸ KA) × ↥ρ.ker := (QuotientGroup.kerLift θ).comp eθ.toMonoidHom
   have hιinj : Function.Injective ι := (QuotientGroup.kerLift_injective θ).comp eθ.injective
   have hloc : twoLocalPrimeRank p G ≤ 2 :=
-    (burnsideTA12_twoLocalPrimeRank_le_evenRank hp hp2).trans hev
+    (Quasithin.RonanF617.Setting.twoLocalPrimeRank_le_evenRank hp hp2).trans hev
   have hS2 : twoLocalPrimeRank p S ≤ twoLocalPrimeRank p G := by
     calc twoLocalPrimeRank p S = twoLocalPrimeRank p (G ⧸ π.ker) :=
           (burnsideTA12_twoLocalPrimeRank_congr hp eS).symm
       _ ≤ twoLocalPrimeRank p ((↥A ⧸ KA) × ↥ρ.ker) :=
-          burnsideTA12_twoLocalPrimeRank_le_of_injective hp ι hιinj
+          burnside_twoLocalPrimeRank_le_of_injective hp ι hιinj
       _ ≤ twoLocalPrimeRank p (↥A × ↥ρ.ker) :=
           burnsideTA12_twoLocal_transfer hp hX hY hl hr'
       _ = twoLocalPrimeRank p G := burnsideTA12_twoLocalPrimeRank_congr hp Ψ
   have hpS : CFSG.pRank p S ≤ CFSG.pRank p G := by
     have h1 : CFSG.pRank p S = CFSG.pRank p (G ⧸ π.ker) := (CFSG.pRank_congr_of_mulEquiv eS p).symm
     have h2 : CFSG.pRank p (G ⧸ π.ker) ≤ CFSG.pRank p ((↥A ⧸ KA) × ↥ρ.ker) :=
-      burnsideTA12_pRank_le_of_injective hp.one_lt ι hιinj
+      burnside_pRank_le_of_injective hp.one_lt ι hιinj
     have h3 : CFSG.pRank p ((↥A ⧸ KA) × ↥ρ.ker) ≤ CFSG.pRank p (↥A × ↥ρ.ker) := by
       rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
       exact (burnsideTA12_pRank_top_prod_le hp).trans
@@ -6186,14 +5313,9 @@ private theorem burnsideTA12_alpha {G : Type} [Group G] [Finite G] {S : Type} [G
     omega
   unfold TheoremAConclusion
   refine ⟨Or.inl ⟨hS2, hloc⟩, fun _ => ?_⟩
-  simp only [burnsideTA12_pRank_top_eq]
+  simp only [a27_pRank_top_subgroup_eq]
   exact hpS
 
-
-private theorem burnsideTA12_isComponentOf_top {G : Type} [Group G] {K : Subgroup G}
-    (h : CFSG.IsComponent K) : IsComponentOf K ⊤ :=
-  ⟨le_top, (CFSG.Adapters.isSubnormal_top_iff K).2 h.2,
-    ⟨Group.isPerfect_def.1 h.1.1, h.1.2.1⟩⟩
 
 private theorem burnsideTA12_centerOf_eq {G : Type} [Group G] (K : Subgroup G) :
     centerOf K = (Subgroup.center ↥K).map K.subtype := by
@@ -6295,7 +5417,7 @@ private theorem burnsideTA12_beta (hPair : burnsideTA12_PairFact) {G : Type} [Gr
       exact hrank
     unfold TheoremAConclusion
     refine ⟨Or.inr ⟨rfl, ⊤, K₁, K₂, n₁, n₂, ⟨eS'⟩, hrank', hsup.symm,
-      burnsideTA12_isComponentOf_top h₁, burnsideTA12_isComponentOf_top h₂, hs1, hs2, h31, ho1,
+      LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent h₁, LocalAnalysis.UniquenessCase.PartOne.Section8.g211_isComponentOf_top_of_isComponent h₂, hs1, hs2, h31, ho1,
       h32, ho2, hcen, hgcd⟩, fun h => ?_⟩
     omega
 
@@ -6409,7 +5531,7 @@ private theorem burnsideTA12_exists_counterexample {G : Type} [Group G] [Finite 
     have hc := hcon q hq hq2
     unfold TheoremAConclusion at hc
     have h2 := hc.2
-    simp only [burnsideTA12_pRank_top_eq] at h2
+    simp only [a27_pRank_top_subgroup_eq] at h2
     have h3 := hsqt q hq hq2
     exact (h2 h3).trans h3
   exact ⟨S, ‹_›, ‹_›, p, hev, hKG, hSsec, hSss, hp, hp2, hnp, fun X _ _ hX => (hmin.2 X hX).1⟩
@@ -6433,165 +5555,6 @@ open CFSG.ASVolI.ChA
 open CFSG.Blueprint
 open scoped commutatorElement MatrixGroups
 
-private theorem burnsideTA12_card_le_three_pow_of_injective {G α K : Type*} [Finite G] [Fintype α]
-    [Field K]
-    (φ : G → α → K) (hφ : Function.Injective φ) (h3 : ∀ g a, φ g a ^ 3 = 1) :
-    Nat.card G ≤ 3 ^ Fintype.card α := by
-  classical
-  set S : Finset K := (Polynomial.nthRoots 3 (1 : K)).toFinset
-  have hS : S.card ≤ 3 := (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots 3 1)
-  let ψ : G → (α → S) := fun g a =>
-    ⟨φ g a, by rw [Multiset.mem_toFinset, Polynomial.mem_nthRoots (by norm_num)]; exact h3 g a⟩
-  have hψ : Function.Injective ψ := fun g g' h =>
-    hφ (funext fun a => congrArg Subtype.val (congrFun h a))
-  calc Nat.card G ≤ Nat.card (α → S) := Nat.card_le_card_of_injective ψ hψ
-    _ = S.card ^ Fintype.card α := by
-        rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_coe]
-    _ ≤ 3 ^ Fintype.card α := Nat.pow_le_pow_left hS _
-
-open Polynomial Module Matrix in
-private theorem burnsideTA12_exists_common_eigenbasis_pow_three {K : Type*} [Field K] [IsAlgClosed K]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (h3 : (3 : K) ≠ 0) (E : Subgroup (GL ι K))
-    (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ 3 = 1) :
-    ∃ (b : Module.Basis ι K (ι → K)) (d : GL ι K → ι → K),
-      ∀ x ∈ E, ∀ a, (x : Matrix ι ι K) *ᵥ b a = d x a • b a := by
-  classical
-  set f : E → Module.End K (ι → K) :=
-    fun x => Matrix.toLinAlgEquiv' ((x : GL ι K) : Matrix ι ι K) with hfdef
-  have hfcomm : ∀ i j, Commute (f i) (f j) := fun i j => by
-    change Matrix.toLinAlgEquiv' _ * Matrix.toLinAlgEquiv' _ =
-      Matrix.toLinAlgEquiv' _ * Matrix.toLinAlgEquiv' _
-    rw [← map_mul, ← map_mul, ← Units.val_mul, ← Units.val_mul, hcomm _ i.2 _ j.2]
-  have hf3 : ∀ i, f i ^ 3 = 1 := fun i => by
-    change (Matrix.toLinAlgEquiv' _) ^ 3 = 1
-    rw [← map_pow, ← Units.val_pow_eq_pow_val, hexp _ i.2, Units.val_one, map_one]
-  have hsep : (X ^ 3 - C (1 : K)).Separable :=
-    separable_X_pow_sub_C 1 (by exact_mod_cast h3) one_ne_zero
-  have hss : ∀ i, (f i).IsSemisimple := fun i =>
-    Module.End.isSemisimple_of_squarefree_aeval_eq_zero hsep.squarefree (by simp [hf3 i])
-  set W : (E → K) → Submodule K (ι → K) := fun χ => ⨅ i, (f i).maxGenEigenspace (χ i) with hW
-  have hind : iSupIndep W :=
-    Module.End.independent_iInf_maxGenEigenspace_of_forall_mapsTo f
-      (fun i j φ => Module.End.mapsTo_maxGenEigenspace_of_comm (hfcomm j i) φ)
-  have htop : ⨆ χ, W χ = ⊤ :=
-    Module.End.iSup_iInf_maxGenEigenspace_eq_top_of_iSup_maxGenEigenspace_eq_top_of_commute f
-      (fun i j _ => hfcomm i j) (fun i => Module.End.iSup_maxGenEigenspace_eq_top (f i))
-  have hint : DirectSum.IsInternal W :=
-    DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hind htop
-  set b₀ := hint.collectedBasis (fun χ => Module.finBasis K (W χ))
-  let e := b₀.indexEquiv (Pi.basisFun K ι)
-  refine ⟨b₀.reindex e, fun x a => if hx : x ∈ E then (e.symm a).1 ⟨x, hx⟩ else 0, ?_⟩
-  intro x hx a
-  have hmem : b₀.reindex e a ∈ W (e.symm a).1 := by
-    rw [Module.Basis.reindex_apply]
-    exact hint.collectedBasis_mem _ _
-  have h1 : b₀.reindex e a ∈ (f ⟨x, hx⟩).maxGenEigenspace ((e.symm a).1 ⟨x, hx⟩) :=
-    (Submodule.mem_iInf _).mp hmem ⟨x, hx⟩
-  rw [(hss ⟨x, hx⟩).isFinitelySemisimple.maxGenEigenspace_eq_eigenspace,
-    Module.End.mem_eigenspace_iff] at h1
-  simp only [hx, ↓reduceDIte]
-  rw [← h1]
-  rfl
-
-open Module Matrix in
-private theorem burnsideTA12_card_le_of_det_eq_one_of_isAlgClosed {K : Type*} [Field K] [IsAlgClosed K]
-    {ι : Type*} [Fintype ι] [DecidableEq ι] (h3 : (3 : K) ≠ 0) (a₀ : ι)
-    (E : Subgroup (GL ι K)) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (hexp : ∀ x ∈ E, x ^ 3 = 1) (hdet : ∀ x ∈ E, (x : Matrix ι ι K).det = 1) [Finite E] :
-    Nat.card E ≤ 3 ^ (Fintype.card ι - 1) := by
-  classical
-  obtain ⟨b, d, hb⟩ := burnsideTA12_exists_common_eigenbasis_pow_three h3 E hcomm hexp
-  have eigen_mul : ∀ {x y : GL ι K}, x ∈ E → y ∈ E → ∀ a, d (x * y) a = d x a * d y a := by
-    intro x y hx hy a
-    have h1 := hb (x * y) (E.mul_mem hx hy) a
-    rw [Units.val_mul, ← Matrix.mulVec_mulVec, hb y hy a, Matrix.mulVec_smul, hb x hx a,
-      smul_smul] at h1
-    rw [mul_comm]
-    exact (smul_left_injective K (b.ne_zero a) h1).symm
-  have eigen_one : ∀ a, d 1 a = 1 := by
-    intro a
-    have h0 := hb 1 E.one_mem a
-    rw [Units.val_one, Matrix.one_mulVec] at h0
-    exact smul_left_injective K (b.ne_zero a) (show d 1 a • b a = (1 : K) • b a by
-      rw [← h0, one_smul])
-  have eigen_pow_three : ∀ {x : GL ι K}, x ∈ E → x ^ 3 = 1 → ∀ a, d x a ^ 3 = 1 := by
-    intro x hx hx3 a
-    have h := eigen_mul (E.mul_mem hx hx) hx a
-    have h1 := eigen_mul hx hx a
-    have hx3' : x * x * x = 1 := by rw [mul_assoc, ← pow_three, hx3]
-    rw [hx3', eigen_one a, h1] at h
-    rw [h]
-    ring
-  have eigen_ext : ∀ {x y : GL ι K}, x ∈ E → y ∈ E → (∀ a, d x a = d y a) → x = y := by
-    intro x y hx hy h
-    apply Units.ext
-    apply Matrix.toLin'.injective
-    apply b.ext
-    intro a
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hb x hx a, hb y hy a, h a]
-  have eigen_det : ∀ {x : GL ι K}, x ∈ E → (x : Matrix ι ι K).det = ∏ a, d x a := by
-    intro x hx
-    rw [← LinearMap.det_toLin', ← LinearMap.det_toMatrix b,
-      show LinearMap.toMatrix b b (Matrix.toLin' (x : Matrix ι ι K)) =
-        Matrix.diagonal (d x) from ?_, Matrix.det_diagonal]
-    ext i j
-    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply, hb x hx j, map_smul, b.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, Matrix.diagonal_apply]
-    by_cases hij : i = j
-    · subst hij
-      simp
-    · simp [hij, Ne.symm hij]
-  have h := burnsideTA12_card_le_three_pow_of_injective (α := {a : ι // a ≠ a₀})
-    (fun (x : E) a => d x a)
-    (fun x y hxy => by
-      have hxy' : ∀ a, a ≠ a₀ → d x a = d y a := fun a ha => congrFun hxy ⟨a, ha⟩
-      apply Subtype.ext
-      refine eigen_ext x.2 y.2 fun a => ?_
-      by_cases ha : a = a₀
-      · subst ha
-        have hx := (eigen_det x.2).symm.trans (hdet x x.2)
-        have hy := (eigen_det y.2).symm.trans (hdet y y.2)
-        rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ a)] at hx hy
-        have hp : ∏ c ∈ Finset.univ.erase a, d x c = ∏ c ∈ Finset.univ.erase a, d y c :=
-          Finset.prod_congr rfl fun c hc => hxy' c (Finset.ne_of_mem_erase hc)
-        rw [hp] at hx
-        have hne : ∏ c ∈ Finset.univ.erase a, d y c ≠ 0 := by
-          intro h0
-          rw [h0, mul_zero] at hy
-          exact zero_ne_one hy
-        exact mul_right_cancel₀ hne (hx.trans hy.symm)
-      · exact hxy' a ha)
-    (fun x a => eigen_pow_three x.2 (hexp x x.2) a)
-  rwa [Fintype.card_subtype_compl, Fintype.card_subtype_eq] at h
-
-private theorem burnsideTA12_card_le_of_det_eq_one {K : Type*} [Field K] {ι : Type*} [Fintype ι]
-    [DecidableEq ι] (h3 : (3 : K) ≠ 0) (a₀ : ι) (E : Subgroup (GL ι K)) [Finite E]
-    (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ x ∈ E, x ^ 3 = 1)
-    (hdet : ∀ x ∈ E, (x : Matrix ι ι K).det = 1) :
-    Nat.card E ≤ 3 ^ (Fintype.card ι - 1) := by
-  set L := AlgebraicClosure K
-  set Φ := Matrix.GeneralLinearGroup.map (n := ι) (algebraMap K L)
-  have hΦ : Function.Injective Φ := fun _ _ h =>
-    Units.ext (Matrix.map_injective (algebraMap K L).injective (congrArg Units.val h))
-  have h3' : (3 : L) ≠ 0 := by
-    intro h
-    apply h3
-    apply (algebraMap K L).injective
-    rw [map_ofNat, h, map_zero]
-  have : Finite (E.map Φ) := Finite.of_surjective _ (Φ.subgroupMap_surjective E)
-  have h := burnsideTA12_card_le_of_det_eq_one_of_isAlgClosed h3' a₀ (E.map Φ)
-    (by
-      rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-      rw [← map_mul, ← map_mul, hcomm x hx y hy])
-    (by
-      rintro _ ⟨x, hx, rfl⟩
-      rw [← map_pow, hexp x hx, map_one])
-    (by
-      rintro _ ⟨x, hx, rfl⟩
-      change ((x : Matrix ι ι K).map (algebraMap K L)).det = 1
-      rw [← RingHom.mapMatrix_apply, ← RingHom.map_det, hdet x hx, map_one])
-  rwa [Subgroup.card_map_of_injective hΦ] at h
-
 
 private theorem burnsideTA12_pRank_three_le_two_of_det {X : Type} [Group X] [Finite X] {K : Type}
     [Field K] (h3K : (3 : K) ≠ 0) (ι : X →* GL (Fin 3) K) (hι : Function.Injective ι)
@@ -6612,7 +5575,7 @@ private theorem burnsideTA12_pRank_three_le_two_of_det {X : Type} [Group X] [Fin
   have hdet' : ∀ x ∈ E, (x : Matrix (Fin 3) (Fin 3) K).det = 1 := by
     rintro _ ⟨x, -, rfl⟩
     exact hdet x
-  have hbound := burnsideTA12_card_le_of_det_eq_one h3K (0 : Fin 3) E hcomm hexp hdet'
+  have hbound := burnside_card_le_of_det_eq_one h3K (0 : Fin 3) E hcomm hexp hdet'
   rw [Fintype.card_fin, hEdef, Subgroup.card_map_of_injective hι, hr] at hbound
   have h32 : 3 ^ r ≤ 3 ^ 2 := by simpa using hbound
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h32
@@ -6689,7 +5652,7 @@ private theorem burnsideTA12_l3Cover (hR : burnsideTA12_Rows) : CFSG.GH74.GLS.LU
       rw [hcardM]
       exact (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne')
     have hS₀ : Group.IsPerfect SL(3, F) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     refine CFSG.GH74.GLS.LU.Local.exists_surjective_of_card_hopfMultiplier_le hS₀ hE p₀ hp₀ hk₀.le
       π hπ hker ?_
     rw [hcardM, hk₀, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 3 (by norm_num),
@@ -6830,119 +5793,6 @@ private theorem burnsideTA12_cover_psu3 (hR : burnsideTA12_Rows)
   exact burnsideTA12_pRank_three_le_two_of_det h3F' (StatedSU 3 (s ^ f) F').subtype
     (StatedSU 3 (s ^ f) F').subtype_injective (fun x => CFSG.Open.StatedAPI.det_of_mem_statedSU x.2)
 
-private theorem burnsideTA12_pRank_three_cover_alternating {n : ℕ} (hn6 : 6 ≤ n) (hn8 : n ≤ 8)
-    {K : Type} [Group K] [Finite K] [Group.IsPerfect K]
-    (π : K →* alternatingGroup (Fin n)) (hπ : Function.Surjective π)
-    (hC : π.ker ≤ Subgroup.center K) : CFSG.pRank 3 K = 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q₀, hQ₀⟩ := CFSG.SectionRank.exists_sylow_eq_sylowThreeAlt hn6 hn8
-  obtain ⟨P, hP⟩ := Sylow.mapSurjective_surjective hπ 3 Q₀
-  have hmap : (P : Subgroup K).map π = (Q₀ : Subgroup (alternatingGroup (Fin n))) := by
-    rw [← Sylow.coe_mapSurjective hπ P, hP]
-  have hQel : CFSG.Open.IsElemAbelian 3 (Q₀ : Subgroup (alternatingGroup (Fin n))) :=
-    hQ₀ ▸ CFSG.SectionRank.isElemAbelian_sylowThreeAlt hn6
-  have hQcard : Nat.card (Q₀ : Subgroup (alternatingGroup (Fin n))) = 3 ^ 2 :=
-    hQ₀ ▸ CFSG.SectionRank.card_sylowThreeAlt hn6
-  obtain ⟨C⟩ : Nonempty (Sylow 3 π.ker) := inferInstance
-  obtain ⟨-, hCle⟩ :=
-    CFSG.ShultStronglyClosedTI.central_cover_elementary_rank_two_sylow_kernel_bound
-      π hπ hC C Q₀ hQel hQcard
-  set A : Subgroup K := (C : Subgroup π.ker).map π.ker.subtype
-  have hAZ : A ≤ Subgroup.center K := (Subgroup.map_subtype_le _).trans hC
-  have hAP : A ≤ (P : Subgroup K) :=
-    CFSG.ShultStronglyClosedTI.central_pSubgroup_le_sylow P A hAZ (C.isPGroup.map π.ker.subtype)
-  have hker := CFSG.ShultStronglyClosedTI.central_kernel_sylow_restriction π hC C P
-  have hder := CFSG.ShultStronglyClosedTI.central_kernel_sylow_restriction_le_derived π hC C P
-  have hkercard :
-      Nat.card (π.subgroupMap (P : Subgroup K)).ker = Nat.card (C : Subgroup π.ker) := by
-    rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAP).toEquiv]
-    exact (Nat.card_congr ((C : Subgroup π.ker).equivMapOfInjective π.ker.subtype
-      Subtype.coe_injective).toEquiv).symm
-  have hcardP : Nat.card (P : Subgroup K) = 3 ^ 2 * Nat.card (C : Subgroup π.ker) := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (π.subgroupMap (P : Subgroup K)).ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _
-        (MonoidHom.subgroupMap_surjective π (P : Subgroup K))).toEquiv,
-      Nat.card_congr (MulEquiv.subgroupCongr hmap).toEquiv, hQcard, hkercard]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 C.isPGroup
-  have hk1 : k ≤ 1 := by
-    by_contra h
-    push Not at h
-    have : 3 ^ 2 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) h
-    omega
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← (CFSG.SectionRank.pRank_sylow P).1]
-  apply le_antisymm
-  · refine CFSG.SectionRank.pRank_le (by norm_num) fun E hEP hE => ?_
-    by_contra hlt
-    push Not at hlt
-    have hEle : Nat.card E ≤ Nat.card (P : Subgroup K) := Subgroup.card_le_of_le hEP
-    interval_cases k
-    · rw [hk] at hcardP
-      omega
-    · rw [hk] at hcardP
-      have hdvd : Nat.card E ∣ 27 := by
-        have := Subgroup.card_dvd_of_le hEP
-        rwa [show Nat.card (P : Subgroup K) = 27 by omega] at this
-      have hE27 : Nat.card E = 27 := by
-        have h27 : Nat.card E ≤ 27 := Nat.le_of_dvd (by norm_num) hdvd
-        generalize Nat.card E = d at hdvd h27 hlt
-        interval_cases d <;> omega
-      have hEP' : E = (P : Subgroup K) :=
-        Subgroup.eq_of_le_of_card_ge hEP (by omega)
-      have hcomm : IsMulCommutative ↥(P : Subgroup K) := hEP' ▸ hE.1
-      have hbot : (π.subgroupMap (P : Subgroup K)).ker ≤ ⊥ := by
-        have := hder
-        rwa [commutator_eq_bot] at this
-      have h1 : Nat.card (π.subgroupMap (P : Subgroup K)).ker = 1 := by
-        rw [le_bot_iff.mp hbot]
-        exact Subgroup.card_bot
-      omega
-  · by_contra hlt
-    push Not at hlt
-    have hnc : ¬ IsCyclic ↥(P : Subgroup K) := by
-      intro hcyc
-      have h1 : IsCyclic ↥((P : Subgroup K).map π) :=
-        isCyclic_of_surjective (π.subgroupMap (P : Subgroup K))
-          (MonoidHom.subgroupMap_surjective π (P : Subgroup K))
-      rw [hmap] at h1
-      obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.1 h1
-      have hg3 : g ^ 3 = 1 := Subtype.ext (hQel.2 _ g.2)
-      have := orderOf_dvd_of_pow_eq_one hg3
-      rw [hg, hQcard] at this
-      omega
-    have : Fact (IsPGroup 3 ↥(P : Subgroup K)) := ⟨P.isPGroup⟩
-    obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a (p := 3) (by norm_num) hnc
-    have hSel' := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 S).1 hSel
-    have h2 := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3)
-      (Subgroup.map_subtype_le S)
-      (CFSG.SectionRank.isElemAbelian_map hSel' (P : Subgroup K).subtype)
-      (by rw [Subgroup.card_map_of_injective (P : Subgroup K).subtype_injective, hScard])
-    omega
-
-private theorem burnsideTA12_cover_of_equiv {K S : Type} [Group K] [Group S]
-    (e : K ⧸ Subgroup.center K ≃* S) :
-    ∃ π : K →* S, Function.Surjective π ∧ π.ker = Subgroup.center K :=
-  ⟨e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K)),
-    e.surjective.comp (QuotientGroup.mk'_surjective _), by ext g; simp⟩
-
-private theorem burnsideTA12_I_2_2_two {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) :
-    (Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 6)) ∨
-        Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 7))) → CFSG.pRank 3 K = 2 := by
-  have : Group.IsPerfect K := hK.1
-  rintro (he | he)
-  · obtain ⟨e⟩ := he
-    obtain ⟨π, hπ, hker⟩ := burnsideTA12_cover_of_equiv e
-    exact burnsideTA12_pRank_three_cover_alternating (by norm_num) (by norm_num) π hπ hker.le
-  · obtain ⟨e⟩ := he
-    obtain ⟨π, hπ, hker⟩ := burnsideTA12_cover_of_equiv e
-    exact burnsideTA12_pRank_three_cover_alternating (by norm_num) (by norm_num) π hπ hker.le
-
-
-private theorem burnsideTA12_card_hopf_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier X) =
-      Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) :=
-  Nat.card_congr ((CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess X).symm.trans
-    ((CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).trans
-      (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess Y))).toEquiv
 
 private theorem burnsideTA12_card_hopf_of_rows (hR : burnsideTA12_Rows)
     {J : Type} [Group J] {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ}
@@ -6964,12 +5814,12 @@ private theorem burnsideTA12_exc_psl2 {s f : ℕ} (hs2 : s ≠ 2) (h92 : ¬ (s =
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
   split <;> first | rfl | simp_all
 
-private theorem burnsideTA12_exc_psl3 {s f : ℕ} (hs2 : s ≠ 2) :
+public theorem burnsideTA12_exc_psl3 {s f : ℕ} (hs2 : s ≠ 2) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 s f = (1, 1) := by
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
   split <;> first | rfl | simp_all
 
-private theorem burnsideTA12_exc_psu3 {s f : ℕ} :
+public theorem burnsideTA12_exc_psu3 {s f : ℕ} :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 s f = (1, 1) := by
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
   split <;> first | rfl | simp_all
@@ -7032,10 +5882,10 @@ private theorem burnsideTA12_coverFact_of (hList : burnsideTA12_RankTwoList)
     · obtain ⟨rfl, rfl⟩ := h92
       obtain ⟨e6⟩ := CFSG.Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hmod
       have h6 : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (S ⧸ Subgroup.center S)) =
-          6 := (burnsideTA12_card_hopf_congr e6).trans hA6
+          6 := (OddStandard.ONanRec.B2.card_hopfMultiplier_congr e6).trans hA6
       have hp3 := hp3_of_dvd_six (key 6 h6)
       subst hp3
-      rw [burnsideTA12_I_2_2_two hq (Or.inl ⟨e6⟩)]
+      rw [burnsideI2a_I_2_2_two hq (Or.inl ⟨e6⟩)]
     · exfalso
       have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 2 s f = (1, 1) :=
         burnsideTA12_exc_psl2 hs2 h92
@@ -7098,14 +5948,14 @@ private theorem burnsideTA12_coverFact_of (hList : burnsideTA12_RankTwoList)
   ·
     obtain ⟨e⟩ := he7
     have h6 : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (S ⧸ Subgroup.center S)) =
-        6 := (burnsideTA12_card_hopf_congr e).trans hA7
+        6 := (OddStandard.ONanRec.B2.card_hopfMultiplier_congr e).trans hA7
     have hp3 := hp3_of_dvd_six (key 6 h6)
     subst hp3
-    rw [burnsideTA12_I_2_2_two hq (Or.inr ⟨e⟩)]
+    rw [burnsideI2a_I_2_2_two hq (Or.inr ⟨e⟩)]
   ·
     exfalso
     obtain ⟨e⟩ := he11
-    obtain ⟨π, hπ, hker⟩ := burnsideTA12_cover_of_equiv e
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e
     have hodd : Odd (Nat.card π.ker) := by
       rw [hker, hk]
       exact (hp.odd_of_ne_two hp2).pow
@@ -7169,23 +6019,8 @@ private theorem burnsideTA12_exists_E9 {L : Subgroup H} (hL : CFSG.IsComponent L
   have hg3 : g ^ 3 = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
   obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_sq_of_lift Nat.prime_three hg3 hgZ
     (fun h => absurd (by rw [hZ]) h)
-  refine ⟨E.map L.subtype, isElemAbelian_map _ hE, ?_, map_subtype_le E⟩
+  refine ⟨E.map L.subtype, HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hE, ?_, map_subtype_le E⟩
   rw [Subgroup.card_map_of_injective L.subtype_injective, hEc]
-
-private theorem burnsideTA12_isPGroup_zpowers_of_sq {X : Type*} [Group X] {x : X} (hx : x ^ 2 = 1) :
-    IsPGroup 2 (zpowers x) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  change (g : X) ^ 2 ^ 1 = 1
-  rw [← hm, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-private theorem burnsideTA12_mem_normalizer_zpowers {X : Type*} [Group X] {g x : X} (h : Commute x g) :
-    x ∈ normalizer ((zpowers g : Subgroup X) : Set X) := by
-  refine Subgroup.centralizer_le_normalizer ((zpowers g : Subgroup X) : Set X)
-    (Subgroup.mem_centralizer_iff.2 fun y hy => ?_)
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact (h.symm.zpow_left m).eq
 
 private theorem burnsideTA12_false_of_normalizing (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -7193,7 +6028,7 @@ private theorem burnsideTA12_false_of_normalizing (he : CFSG.Open.evenRank H ≤
     (hF₂ : CFSG.Open.IsElemAbelian r F₂) (hF₂c : Nat.card F₂ = r ^ 2) (hF₂L : F₂ ≤ L₂) {y : H}
     (hyr : y ^ r = 1) (hyL : y ∉ L₂) (hyN : y ∈ normalizer (R : Set H))
     (hyF : ∀ g ∈ F₂, Commute y g) : False := by
-  have hF₂N : F₂ ≤ normalizer (R : Set H) := hF₂L.trans (le_normalizer_of_commuting hc hRL)
+  have hF₂N : F₂ ≤ normalizer (R : Set H) := hF₂L.trans (CFSG.SectionRank.QTK.CoverB.le_normalizer_of_commuting hc hRL)
   obtain ⟨F, hF, hFc, hFN⟩ := exists_elemAbelian_sup hr hF₂ hF₂c hyr hyF
     (fun h => hyL (hF₂L h)) (K := normalizer (R : Set H)) hyN hF₂N
   have := le_two_of_evenRank_le_two he hR hR2 hr hr2 hF hFN hFc
@@ -7207,8 +6042,8 @@ private theorem burnsideTA12_false_of_extra_element (he : CFSG.Open.evenRank H �
     False :=
   burnsideTA12_false_of_normalizing he hc hr hr2
     (fun h => ht1 (Subgroup.mem_bot.mp (h ▸ mem_zpowers t)))
-    (burnsideTA12_isPGroup_zpowers_of_sq ht2) (zpowers_le.2 htL) hF₂ hF₂c hF₂L hyr hyL
-    (burnsideTA12_mem_normalizer_zpowers hyt) hyF
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2) (zpowers_le.2 htL) hF₂ hF₂c hF₂L hyr hyL
+    (BenderSuzuki.PFchapter1section1.proposition_6_b_mem_normalizer_zpowers_of_commute hyt) hyF
 
 private theorem burnsideTA12_false_of_lift (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {y : ↥L₁}
@@ -7299,82 +6134,6 @@ private theorem burnsideTA12_centerOf_eq_of_card (he : CFSG.Open.evenRank H ≤ 
       rw [← hw]
       exact hc _ w.2 g (hE₂L hg))
 
-private theorem burnsideTA12_quot_equiv {Y S : Type} [Group Y] [Group S] (φ : Y ≃* S) (Z : Subgroup S)
-    [Z.Normal] (hZ : center S = Z) : Nonempty (Y ⧸ center Y ≃* S ⧸ Z) :=
-  ⟨QuotientGroup.congr (center Y) Z φ (by rw [Subgroup.map_center_eq φ, hZ])⟩
-
-private theorem burnsideTA12_center_statedSL_eq {K : Type} [Field K] (n : ℕ) :
-    center ↥(StatedSL n K) = (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) := by
-  rw [← CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars n K,
-    Subgroup.map_center_eq (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n K)]
-
-open CFSG.Open.StatedCenterThree in
-private theorem burnsideTA12_center_statedSU_le_scalars {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hK : Nat.card K = q ^ 2) :
-    center ↥(StatedSU 3 q K) ≤ (StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 q K) := by
-  intro z hz
-  have hq2 := two_le_of_card_eq_sq hK
-  have hq : q ≠ 0 := by omega
-  obtain ⟨a, ha⟩ := exists_orderOf_eq hK
-  have haq : a ^ (q + 1) = 1 := ha ▸ pow_orderOf_eq_one a
-  have ha1 : (a : K) ≠ 1 := fun h => by
-    have : a = 1 := Units.ext h
-    rw [this, orderOf_one] at ha
-    omega
-  have ha2 : (a : K) ≠ ((a⁻¹ : Kˣ) : K) := fun h => by
-    have h' : a ^ 2 = 1 := by
-      rw [sq]
-      nth_rw 2 [Units.ext h]
-      exact mul_inv_cancel a
-    have := orderOf_dvd_of_pow_eq_one h'
-    rw [ha] at this
-    have := Nat.le_of_dvd (by norm_num) this
-    omega
-  have hb1 : ((a⁻¹ : Kˣ) : K) ≠ 1 := fun h => ha1 (by
-    have : a⁻¹ = 1 := Units.ext h
-    rw [inv_eq_one.mp this, Units.val_one])
-  have hinj : Function.Injective ![(a : K), ((a⁻¹ : Kˣ) : K), 1] := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  obtain ⟨M, hMdef⟩ : ∃ M : Matrix (Fin 3) (Fin 3) K,
-      M = (((z : ↥(StatedSU 3 q K)) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := ⟨_, rfl⟩
-  have hcomm : ∀ g : ↥(StatedSU 3 q K), ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * M =
-      M * ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := fun g => by
-    have := Subgroup.mem_center_iff.mp hz g
-    rw [hMdef]
-    exact congrArg
-      (fun x : ↥(StatedSU 3 q K) => ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) this
-  have hD := hcomm ⟨diagGL a, diagGL_mem hq haq⟩
-  have hdiag := eq_diagonal_of_commute hinj hD.symm
-  have hP := hcomm ⟨cyc3GL, cyc3GL_mem hq⟩
-  change cyc3 * M = M * cyc3 at hP
-  rw [hdiag] at hP
-  obtain ⟨h1, h2⟩ := eq_of_diagonal_commute_cyc3 hP.symm
-  have hMs : M = Matrix.scalar (Fin 3) (M 0 0) := by
-    rw [hdiag, Matrix.scalar_apply]
-    congr 1
-    funext i
-    fin_cases i
-    · rfl
-    · exact h1
-    · exact h2
-  have hdet := CFSG.Open.StatedAPI.det_of_mem_statedSU (z : ↥(StatedSU 3 q K)).2
-  rw [← hMdef] at hdet
-  rw [hMs, Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-    Fintype.card_fin] at hdet
-  have hne : M 0 0 ≠ 0 := fun h0 => by rw [h0] at hdet; simp at hdet
-  refine Subgroup.mem_subgroupOf.2 ⟨Units.mk0 (M 0 0) hne, ?_⟩
-  apply Units.ext
-  simp only [Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0]
-  rw [← hMdef]
-  exact hMs.symm
-
-private theorem burnsideTA12_center_statedSU_eq {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hK : Nat.card K = q ^ 2) :
-    center ↥(StatedSU 3 q K) = (StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 q K) :=
-  le_antisymm (burnsideTA12_center_statedSU_le_scalars hK)
-    (CFSG.LieType.Universal.Unitary.statedScalars_subgroupOf_le_center 3 q)
-
 private theorem burnsideTA12_RLLift_of_real {Y : Type} [Group Y] [Finite Y]
     (h : RealLocalElement (Y ⧸ center Y) 3) : burnsideTA12_RLLift Y := by
   obtain ⟨R, hR, hR2, x, hxN, hx, d, hd⟩ := h
@@ -7392,7 +6151,7 @@ private theorem burnsideTA12_RLLift_of_real {Y : Type} [Group Y] [Finite Y]
 private theorem burnsideTA12_RLLift_of_isSL3 {Y : Type} [Group Y] [Finite Y] {q : ℕ}
     (h : CFSG.Quasithin.IsSL3 q Y) : burnsideTA12_RLLift Y := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := h
-  obtain ⟨e⟩ := burnsideTA12_quot_equiv φ _ (burnsideTA12_center_statedSL_eq 3)
+  obtain ⟨e⟩ := ggTriD4InnerCompAux_quot_equiv φ _ (Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL 3)
   exact burnsideTA12_RLLift_of_real
     (RealLocalElement.of_mulEquiv e
       CFSG.SectionRank.QTK.CentreFact.LayerPair.realLocalElement_psl_three)
@@ -7403,7 +6162,7 @@ private theorem burnsideTA12_RLLift_of_isSU3_odd {Y : Type} [Group Y] [Finite Y]
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := h
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := CFSG.LieType.Steinberg.charP_of_card_eq_sq_pow hp hK
-  obtain ⟨e⟩ := burnsideTA12_quot_equiv φ _ (burnsideTA12_center_statedSU_eq hK)
+  obtain ⟨e⟩ := ggTriD4InnerCompAux_quot_equiv φ _ (burnsideTA12_center_statedSU_eq hK)
   exact burnsideTA12_RLLift_of_real
     (RealLocalElement.of_mulEquiv e
       (CFSG.SectionRank.QTK.CentreFact.LayerPair.realLocalElement_psu_three_odd (f := f) hp2))
@@ -7686,7 +6445,7 @@ private theorem burnsideTA12_su3_witness_s {K : Type} [Field K] [Finite K] {f : 
     calc ζ * ζ = ζ * ζ⁻¹⁻¹ := by rw [inv_inv]
       _ = ζ * ζ⁻¹⁻¹ := rfl
       _ = 1 := by rw [← this, mul_inv_cancel]
-  have hxel : CFSG.Open.IsElemAbelian s (zpowers x) := CFSG.Open.isElemAbelian_zpowers hxs
+  have hxel : CFSG.Open.IsElemAbelian s (zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxs
   obtain ⟨F, hF, hFc, -⟩ := CFSG.SectionRank.QTK.CoverB.exists_elemAbelian_sup hs (k := 1) hxel
     (by rw [Nat.card_zpowers, hxord, pow_one]) hx's hcomm hx'n
     (K := ⊤) (Subgroup.mem_top _) le_top
@@ -7819,12 +6578,6 @@ private theorem burnsideTA12_su3_data9 {K : Type} [Field K] [Finite K] {f : ℕ}
     rw [← hm]
     exact T.zpow_mem hx3 m
 
-private theorem burnsideTA12_center_pow_three {Y : Type} [Group Y] (hZ : Nat.card (center Y) = 3)
-    {z : Y} (hz : z ∈ center Y) : z ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := ↥(center Y)) (x := ⟨z, hz⟩)
-  rw [hZ] at h
-  simpa using congrArg Subtype.val h
-
 private theorem burnsideTA12_gcd_cond (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b) (hZ₁ : Nat.card (center ↥L₁) = 3) {f₁ f₂ : ℕ}
     (h₁ : IsSUn 3 (2 ^ f₁) ↥L₁) (h₂ : IsSUn 3 (2 ^ f₂) ↥L₂) (hf₁ : 3 ≤ f₁) (ho₁ : Odd f₁)
@@ -7876,7 +6629,7 @@ private theorem burnsideTA12_gcd_cond (he : CFSG.Open.evenRank H ≤ 2) {L₁ L�
   · intro hxL
     have hw : φ₁.symm x ∈ center ↥L₁ :=
       mem_center_of_mem_commuting hc (y := φ₁.symm x) hxL
-    have h3 : (φ₁.symm x) ^ 3 = 1 := burnsideTA12_center_pow_three hZ₁ hw
+    have h3 : (φ₁.symm x) ^ 3 = 1 := pow_three_of_mem_center hZ₁ hw
     have hord : orderOf (φ₁.symm x) = s := by rw [MulEquiv.orderOf_eq, hxo]
     have : s ∣ 3 := hord ▸ orderOf_dvd_of_pow_eq_one h3
     exact hs3 ((Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).1 this)
@@ -7893,14 +6646,14 @@ private theorem burnsideTA12_false_of_pair_data (he : CFSG.Open.evenRank H ≤ 2
     (he3 : e₂ ^ 3 = 1) (hx₂c : x₂ ^ 3 ∈ center ↥L₂) (hx₂3 : x₂ ^ 3 ≠ 1)
     (hexω : e₂ ∉ zpowers (x₂ ^ 3)) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hω3 : (x₂ ^ 3) ^ 3 = 1 := burnsideTA12_center_pow_three hZ₂ hx₂c
+  have hω3 : (x₂ ^ 3) ^ 3 = 1 := pow_three_of_mem_center hZ₂ hx₂c
   have hωord : orderOf (x₂ ^ 3) = 3 := orderOf_eq_prime hω3 hx₂3
   have hZgen : center ↥L₂ = zpowers (x₂ ^ 3) := by
     symm
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.2 hx₂c) ?_
     rw [Nat.card_zpowers, hωord, hZ₂]
   obtain ⟨F₀, hF₀, hF₀c, hF₀K⟩ := exists_elemAbelian_sup Nat.prime_three (k := 1)
-    (CFSG.Open.isElemAbelian_zpowers hω3) (by rw [Nat.card_zpowers, hωord, pow_one]) he3
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hω3) (by rw [Nat.card_zpowers, hωord, pow_one]) he3
     (fun g hg => by
       have hgz : g ∈ center ↥L₂ := by rw [hZgen]; exact hg
       exact Subgroup.mem_center_iff.mp hgz e₂)
@@ -7952,7 +6705,7 @@ private theorem burnsideTA12_false_of_pair_data (he : CFSG.Open.evenRank H ≤ 2
     have hw : (⟨(x₁ : H), hxL₂⟩ : ↥L₂) ∈ center ↥L₂ := mem_center_of_mem_commuting hc' x₁.2
     have hw' : x₁ ∈ center ↥L₁ := mem_center_of_mem_commuting hc (y := x₁) hxL₂
     exact hx₁3 (by
-      have := burnsideTA12_center_pow_three hZ₁ hw'
+      have := pow_three_of_mem_center hZ₁ hw'
       exact this)
   have ht2H : (t₁ : H) ^ 2 = 1 := by rw [← SubgroupClass.coe_pow, ht2]; rfl
   have ht1H : (t₁ : H) ≠ 1 := fun h => ht1 (Subtype.ext (by simpa using h))
@@ -7963,14 +6716,6 @@ private theorem burnsideTA12_false_of_pair_data (he : CFSG.Open.evenRank H ≤ 2
     Commute.mul_left (hc _ x₁.2 g (hF₂L hg)) ((hF₂x g hg).symm.zpow_left (-k))
   exact burnsideTA12_false_of_extra_element he hc Nat.prime_three (by norm_num) t₁.2 ht2H ht1H
     hF₂ hF₂c hF₂L hy3 hyL hyt hyF
-
-private theorem burnsideTA12_center_symm {A B : Type} [Group A] [Group B] (φ : A ≃* B) {z : B}
-    (hz : z ∈ center B) : φ.symm z ∈ center A := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  apply φ.injective
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-  exact hz (φ g)
 
 private theorem burnsideTA12_false_of_both_nine (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b) (hZ₁ : Nat.card (center ↥L₁) = 3)
@@ -7988,11 +6733,11 @@ private theorem burnsideTA12_false_of_both_nine (he : CFSG.Open.evenRank H ≤ 2
     (hxt.map φ₁.symm) ?_ ?_ (x₂ := φ₂.symm x') (e₂ := φ₂.symm e') (hxe'.map φ₂.symm)
     (by rw [← map_pow, he3', map_one]) ?_ ?_ ?_
   · rw [← map_pow]
-    exact burnsideTA12_center_symm φ₁ hx3c
+    exact mem_center_symm φ₁ hx3c
   · rw [← map_pow]
     exact fun h => hx3 (φ₁.symm.injective (by rw [h, map_one]))
   · rw [← map_pow]
-    exact burnsideTA12_center_symm φ₂ hx3c'
+    exact mem_center_symm φ₂ hx3c'
   · rw [← map_pow]
     exact fun h => hx3' (φ₂.symm.injective (by rw [h, map_one]))
   · intro h
@@ -8000,33 +6745,6 @@ private theorem burnsideTA12_false_of_both_nine (he : CFSG.Open.evenRank H ≤ 2
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 h
     refine Subgroup.mem_zpowers_iff.2 ⟨m, φ₂.symm.injective ?_⟩
     rw [map_zpow, map_pow, hm]
-
-omit [Finite H] in
-private theorem burnsideTA12_mem_sup_of_commute {A B : Subgroup H}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : H} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ hy hz =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    obtain ⟨a', ha', b', hb', rfl⟩ := hz
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have hba : b * a' = a' * b := (hc a' ha' b hb).eq.symm
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [hba]
-      _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have hba : b * a = a * b := (hc a ha b hb).eq.symm
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        rw [← mul_inv_rev, ← mul_inv_rev, hba]
 
 private theorem burnsideTA12_card_le_of_quotient {H₀ : Subgroup H} (N : Subgroup ↥H₀) [N.Normal]
     {A : Subgroup H} (hA : A ≤ H₀) (hAel : CFSG.Open.IsElemAbelian 3 A) {m : ℕ}
@@ -8074,7 +6792,7 @@ private theorem burnsideTA12_rank_sup_le {L₁ L₂ : Subgroup H} (hc : ∀ a �
       simpa using congrArg Subtype.val h
   have hZc : ∀ z ∈ Z, ∀ x ∈ L₁ ⊔ L₂, z * x = x * z := by
     intro z hz x hx
-    obtain ⟨u, hu, v, hv, rfl⟩ := burnsideTA12_mem_sup_of_commute hc hx
+    obtain ⟨u, hu, v, hv, rfl⟩ := fz_mem_sup_of_commute hc hx
     have h1 : z * u = u * z := (hc u hu z (hZ₂ hz)).eq.symm
     have h2 : z * v = v * z := (hc z (hZ₁ hz) v hv).eq
     calc z * (u * v) = (z * u) * v := by group
@@ -8124,7 +6842,7 @@ private theorem burnsideTA12_rank_sup_le {L₁ L₂ : Subgroup H} (hc : ∀ a �
     rw [hj, hj2]
   have hfac : ∀ a ∈ A', ∃ u ∈ E₁, ∃ v ∈ E₂, a = u * v := by
     intro a ha
-    obtain ⟨u, hu, v, hv, rfl⟩ := burnsideTA12_mem_sup_of_commute hc (hA'H ha)
+    obtain ⟨u, hu, v, hv, rfl⟩ := fz_mem_sup_of_commute hc (hA'H ha)
     have hcomm_v : ∀ e ∈ E₂, Commute v e := by
       intro e he
       have h1 : u * v * e = e * (u * v) :=
@@ -8246,11 +6964,6 @@ private theorem burnsideTA12_cube_root_of_det_one {K : Type} [Field K] (M : Matr
   rw [map_add, map_mul, map_mul, hAP, hApol, mul_zero, mul_zero, add_zero, map_one] at h1
   exact zero_ne_one h1
 
-private theorem burnsideTA12_two_pow_odd_mod_three {f : ℕ} (hf : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 private theorem burnsideTA12_no_order_nine {K : Type} [Field K] [Finite K] {q : ℕ}
     (hK : Nat.card K = q ^ 2) (hq3 : q % 3 = 2) (h9 : ¬ 9 ∣ q + 1)
     (M : Matrix (Fin 3) (Fin 3) K) (hdet : M.det = 1) {c : Kˣ} (hc3 : c ^ 3 = 1)
@@ -8304,7 +7017,7 @@ private theorem burnsideTA12_su3_no_order_nine {K : Type} [Field K] [Finite K] {
       Fintype.card_fin] at h1
     exact Units.ext (by simpa using h1)
   have hc1 : c = 1 :=
-    burnsideTA12_no_order_nine hK (burnsideTA12_two_pow_odd_mod_three hf) h9 M hdet hc3 hM3
+    burnsideTA12_no_order_nine hK (two_pow_mod_three_odd hf) h9 M hdet hc3 hM3
   refine Subtype.ext ?_
   have h1 : ((v ^ 3 : StatedSU 3 (2 ^ f) K) : GL (Fin 3) K) = 1 := by
     rw [← hcv, hc1, map_one]
@@ -8348,7 +7061,7 @@ private theorem burnsideTA12_normal_subgroupOf_sup {L₁ L₂ : Subgroup H}
     (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b) : (L₂.subgroupOf (L₁ ⊔ L₂)).Normal := by
   refine ⟨fun n hn g => ?_⟩
   rw [Subgroup.mem_subgroupOf] at hn ⊢
-  obtain ⟨u, hu, v, hv, hg⟩ := burnsideTA12_mem_sup_of_commute hc g.2
+  obtain ⟨u, hu, v, hv, hg⟩ := fz_mem_sup_of_commute hc g.2
   have hg' : (g : H) = u * v := hg
   show (g : H) * (n : H) * (g : H)⁻¹ ∈ L₂
   have hvn : v * (n : H) * v⁻¹ ∈ L₂ := L₂.mul_mem (L₂.mul_mem hv hn) (L₂.inv_mem hv)
@@ -8371,7 +7084,7 @@ private theorem burnsideTA12_quotient_equiv {L₁ L₂ : Subgroup H} (hc : ∀ a
   have hsurj : Function.Surjective θ := by
     intro x
     obtain ⟨x₀, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨u, hu, v, hv, hx⟩ := burnsideTA12_mem_sup_of_commute hc x₀.2
+    obtain ⟨u, hu, v, hv, hx⟩ := fz_mem_sup_of_commute hc x₀.2
     refine ⟨⟨u, hu⟩, ?_⟩
     change QuotientGroup.mk (Subgroup.inclusion le_sup_left ⟨u, hu⟩) = QuotientGroup.mk x₀
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -8390,13 +7103,6 @@ private theorem burnsideTA12_quotient_equiv {L₁ L₂ : Subgroup H} (hc : ∀ a
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerθ.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective θ hsurj)⟩
 
-private theorem burnsideTA12_center_map {A B : Type} [Group A] [Group B] (φ : A ≃* B) {z : A}
-    (hz : z ∈ center A) : φ z ∈ center B := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨a, rfl⟩ := φ.surjective g
-  rw [← map_mul, ← map_mul, hz a]
-
 omit [Finite H] in
 private theorem burnsideTA12_hiii {L₂ : Subgroup H} {f : ℕ} (hf : Odd f) (h₂ : IsSUn 3 (2 ^ f) ↥L₂)
     (h9 : ¬ 9 ∣ 2 ^ f + 1) :
@@ -8409,7 +7115,7 @@ private theorem burnsideTA12_hiii {L₂ : Subgroup H} {f : ℕ} (hf : Odd f) (h�
     exact hcv.symm)
   have hcen : φ ((⟨v, hv⟩ : ↥L₂) ^ 3) ∈ center ↥(StatedSU 3 (2 ^ f) K) := by
     rw [hw3]
-    exact burnsideTA12_center_map φ hc
+    exact a2l_mem_center_of_equiv φ hc
   have h1 := burnsideTA12_su3_no_order_nine hf hK h9 (v := φ ⟨v, hv⟩) (by
     rw [← map_pow]
     exact hcen)
@@ -8425,12 +7131,12 @@ private theorem burnsideTA12_hii {L₁ L₂ : Subgroup H} (hc : ∀ a ∈ L₁, 
   intro Ē hĒ
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := h₁
   obtain ⟨e⟩ := burnsideTA12_quotient_equiv hc hker
-  obtain ⟨e'⟩ := burnsideTA12_quot_equiv φ _ (burnsideTA12_center_statedSU_eq hK)
+  obtain ⟨e'⟩ := ggTriD4InnerCompAux_quot_equiv φ _ (burnsideTA12_center_statedSU_eq hK)
   have hf1 : 1 ≤ f := by obtain ⟨k, hk⟩ := hf; omega
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f K :=
     ⟨Nat.prime_two, hf1, by rw [hK, ← pow_mul, mul_comm]⟩
   have h3 : 3 ∣ 2 ^ f + 1 := by
-    have := burnsideTA12_two_pow_odd_mod_three hf
+    have := two_pow_mod_three_odd hf
     omega
   have hrank := CFSG.LieType.SeitzGeneration.pRank_three_projSU_three_le hU h3
   have heq := CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) (e.symm.trans e')

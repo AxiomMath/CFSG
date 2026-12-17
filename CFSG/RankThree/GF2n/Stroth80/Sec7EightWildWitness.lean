@@ -77,7 +77,7 @@ theorem step76EightWildWitness_of_moves_meet (h34 : Stroth34Statement)
   have huZ0 : g * t * g⁻¹ ∉ Z0 := by
     intro hu
     obtain ⟨w₀, hw₀, hw₀V⟩ := hwild
-    exact hw₀V (sec39_Z_le_Vt ((hZc G M Q Z B hc n t hs Z0 hZ0 _ hu).2 w₀ hw₀))
+    exact hw₀V (aux_Z_le_Vt ((hZc G M Q Z B hc n t hs Z0 hZ0 _ hu).2 w₀ hw₀))
   obtain ⟨y, hy, v, hv, hyv⟩ :=
     hMoves G M Q Z B hc n t hs hno h4 Z0 hZ0 g hgM _ hs1 hs2 huZ0 hVinf
   have hD1 : ∀ y₀ ∈ conjSubgroup g (LB M Q B ⊓ hc.CN t), y₀ ∈ M ∧ y₀ ∈ H0 M Z ∧
@@ -122,7 +122,7 @@ theorem step76EightWildWitness_of_moves_meet (h34 : Stroth34Statement)
     have e : y' = y * (y⁻¹ * y' * y) * y⁻¹ := by group
     have hcH : y' ∈ H0 M Z := by
       rw [e]
-      exact sec7_conj_mem_H0 hc hyM (hc.Rt_le_H0 t (hZ0.le hz'))
+      exact Ctx.conj_mem_H0 hc hyM (hc.Rt_le_H0 t (hZ0.le hz'))
     have hcV : ∀ v' ∈ Vt M (LB M Q B) B Z t, ⁅y', v'⁆ ∈ Z := by
       intro v' hv'
       rw [e]

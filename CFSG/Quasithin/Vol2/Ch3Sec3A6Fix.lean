@@ -148,11 +148,6 @@ theorem del0_not_inner :
   have h0 := P5.fix_ab _ (key aL) (key bL)
   exact j45_ne_e0 _ (P5.eq_of_add_eq_zero h0).symm
 
-theorem heartAct_mul_aux (σ τ : Equiv.Perm (Fin 6)) (y : AltHeart 6) :
-    heartAct 6 (σ * τ) y = heartAct 6 σ (heartAct 6 τ y) := by
-  apply eps_injective
-  rw [eps_heartAct, eps_heartAct, eps_heartAct, act_mul]
-
 theorem crossed_eq_zero {ε : Equiv.Perm (Fin 6) → AltHeart 6}
     (hε : ∀ σ τ, ε (σ * τ) = ε σ + heartAct 6 σ (ε τ))
     (h0 : ∀ x ∈ alternatingGroup (Fin 6), ε x = 0) (σ : Equiv.Perm (Fin 6)) : ε σ = 0 := by

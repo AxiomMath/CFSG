@@ -33,12 +33,12 @@ theorem c61A3Double : C61A3Double := by
   intro G _ _ T M H S L hcs h3 hne
   obtain ⟨s, h⟩ := exists_A3A3 hcs h3 hne
   obtain ⟨C⟩ := exists_gcfg h
-  exact c61_gen C (A3x.hU0 h) (fun hj _ => hne hj) (Or.inr ⟨h3, hne⟩) (fun _ hj => hne hj)
+  exact c61_gen C (C56.blockU0_eq_pCoreOf h) (fun hj _ => hne hj) (Or.inr ⟨h3, hne⟩) (fun _ hj => hne hj)
 
 theorem c56DoubleA3 : C56DoubleA3 := by
   intro G _ _ T M H S L hcs h3 hne M₀ hSM hMT h2
   obtain ⟨s, h⟩ := exists_A3A3 hcs h3 hne
   obtain ⟨C⟩ := exists_gcfg h
-  exact c56_gen_double C (A3x.hU0 h) hne hSM hMT h2
+  exact c56_gen_double C (C56.blockU0_eq_pCoreOf h) hne hSM hMT h2
 
 end CFSG.QuasithinUnique.AppD

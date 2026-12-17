@@ -24,6 +24,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorus
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -317,7 +318,7 @@ theorem offender_in_L (HA : Alt7Hyp (alternatingGroup (Fin 7)))
   obtain ⟨θ, hθ⟩ := exists_theta ρ eL hUc hUUL hU0 hSA B hBN
   have hker := theta_eq_one_iff ρ eL hUc hUUL hU0 B hBN θ hθ
   have hdim : finrank (ZMod 2) ↥U = 4 := by
-    have h := natCard_submodule_zmod2 U
+    have h := natCard_submodule_eq U
     rw [hU16] at h
     have h' : 2 ^ finrank (ZMod 2) ↥U = 2 ^ 4 := by rw [← h]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h'
@@ -372,7 +373,7 @@ theorem offender_in_L (HA : Alt7Hyp (alternatingGroup (Fin 7)))
   have hfin_le : finrank (ZMod 2) ↥(fixOn ρ B U) ≤ finrank (ZMod 2) ↥U :=
     Submodule.finrank_mono (inf_le_left)
   have hpow : 2 ^ secCod ρ B ⊥ U * Nat.card (fixOn ρ B U) = 16 := by
-    rw [natCard_submodule_zmod2 (fixOn ρ B U), secCod, hrel, hdim, ← pow_add]
+    rw [natCard_submodule_eq (fixOn ρ B U), secCod, hrel, hdim, ← pow_add]
     have : 4 - finrank (ZMod 2) ↥(fixOn ρ B U) + finrank (ZMod 2) ↥(fixOn ρ B U) = 4 := by
       rw [hdim] at hfin_le; omega
     rw [this]; norm_num

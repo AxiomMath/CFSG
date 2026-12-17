@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtCompletion
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -98,20 +99,6 @@ theorem gold_relIndex_inf_normalCore_le_eight {A : Type*} [Group A] [Finite A]
       rw [h0] at this
       exact Nat.card_pos.ne' (Nat.eq_zero_of_zero_dvd this)
   exact (Subgroup.relIndex_le_of_le_left hle hne).trans hbound
-
-theorem gold_sup_zpowers_eq_top {B : Type*} [Group B] {H : Subgroup B} (hH : H.index = 3) {d : B}
-    (hd : d ∉ H) : H ⊔ Subgroup.zpowers d = ⊤ := by
-  have hdvd : (H ⊔ Subgroup.zpowers d).index ∣ 3 := by
-    rw [← hH]
-    exact Subgroup.index_dvd_of_le le_sup_left
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-  · exact Subgroup.index_eq_one.mp h1
-  · exfalso
-    have hmul := Subgroup.relIndex_mul_index (le_sup_left : H ≤ H ⊔ Subgroup.zpowers d)
-    rw [hH, h3] at hmul
-    have hrel : H.relIndex (H ⊔ Subgroup.zpowers d) = 1 := by omega
-    have hle : H ⊔ Subgroup.zpowers d ≤ H := Subgroup.relIndex_eq_one.mp hrel
-    exact hd (hle (Subgroup.mem_sup_right (Subgroup.mem_zpowers d)))
 
 namespace GoldAmalgam
 

@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 import CFSG.Adapters.LinearCatalogStated
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -93,7 +95,7 @@ theorem card_range_dvd_of_not_sq [Finite A] {Y B : Subgroup A} {p : ℕ} (hp : p
 theorem mem_inner_of_odd_two_pow {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     {j : ℕ} (hA : Nat.card (MulAut X) = 2 ^ j * Nat.card X) {σ : MulAut X}
     (hσ : Odd (orderOf σ)) : σ ∈ OuterAutomorphisms.inner X := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hI : Nat.card (OuterAutomorphisms.inner X) = Nat.card X := by
     rw [OuterAutomorphisms.inner, MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj,
       Subgroup.card_top]
@@ -127,7 +129,7 @@ theorem card_range_dvd_three_of_overgroup96 [Finite A] {Y P B : Subgroup A}
       (Subgroup.center (↥Y ⧸ Subgroup.center ↥Y)) with h | h
     · exact h
     · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm hab
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hS : IsPGroup 3 ↥(quotAut hBY).range :=
     hB.of_surjective (quotAut hBY).rangeRestrict (quotAut hBY).rangeRestrict_surjective
   have hin : ∀ b : ↥B, ∃ x, MulAut.conj x = quotAut hBY b := fun b => by
@@ -213,7 +215,7 @@ theorem not_sq_dvd_small {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
 
 theorem nonempty_mulEquiv_projectiveSL_of_alt8 {X : Type} [Group X]
     (e : X ≃* alternatingGroup (Fin 8)) : Nonempty (X ≃* projectiveSL 4 (GaloisField 2 1)) := by
-  obtain ⟨e₁⟩ := CFSG.LargeExtraspecial.S4.nonempty_mulEquiv_psl_of_alternating_eight e
+  obtain ⟨e₁⟩ := GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight e
   have := Fintype.ofFinite (GaloisField 2 1)
   have hcard : Fintype.card (ZMod 2) = Fintype.card (GaloisField 2 1) := by
     rw [ZMod.card, ← Nat.card_eq_fintype_card, GaloisField.card 2 1 (by norm_num), pow_one]
@@ -282,7 +284,7 @@ theorem parabIrrOn_psl27 :
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hpq, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
+  obtain ⟨hpq, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
   have h := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
   rw [hpq, hf] at h
   obtain ⟨e₇⟩ := CFSG.GH74.KGroups.L27.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)
@@ -302,7 +304,7 @@ theorem parabIrrOn_psu33 :
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hpq, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hpq, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have hM := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hpq, hf] at hM
   obtain ⟨eU⟩ := CFSG.GH74.KGroups.U33.equiv_of_lieModel (Or.inl ⟨by decide, hM⟩)

@@ -5,6 +5,8 @@ public import CFSG.Timmesfeld.ARS.Sec3Components
 public import CFSG.Timmesfeld.ARS.Sec3Special
 public import CFSG.Timmesfeld.ARS.Sec3Commuting
 public import CFSG.Timmesfeld.ARS.Sec4Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,12 +18,6 @@ open CFSG.Timmesfeld.RankOne
 variable {G : Type*} [Group G] {R : Set (Subgroup G)}
 
 namespace QD
-
-theorem commutator_le_of_le {H K L : Subgroup G} (hH : H ≤ L) (hK : K ≤ L) : ⁅H, K⁆ ≤ L := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  rw [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem (hH hh) (hK hk)) (L.inv_mem (hH hh))) (L.inv_mem (hK hk))
 
 theorem commuting_commutator {B C M : Subgroup G} (hB : Commuting B M)
     (hC : C ≤ Subgroup.normalizer (M : Set G)) : Commuting ⁅B, C⁆ M := by
@@ -175,7 +171,7 @@ theorem special_of_mem_isolatedSet [Finite G] {E F : Subgroup G} (hE : E ∈ iso
     · exact absurd h' h
     · exact absurd h' (hE.2 F hF.1)
     · exact h'
-  exact ⟨hs, mem_isolatedSet_of_le hR hs.1 (commutator_le_of_le (le_Q hE) (le_Q hF))⟩
+  exact ⟨hs, mem_isolatedSet_of_le hR hs.1 (commutator_le_of_le1424 (le_Q hE) (le_Q hF))⟩
 
 theorem commutator_le_Q {B C : Subgroup G} (hB : B ≤ Subgroup.normalizer (D : Set G))
     (hC : C ≤ Q R D) : ⁅B, C⁆ ≤ Q R D := by
@@ -324,7 +320,7 @@ theorem exists_mem_lambdaSet_opposite {D F : Subgroup G} (hD : D ∈ R) (hF : F 
     have hFBn : F ⊔ B ≤ Subgroup.normalizer ((D₁ ⊔ D : Subgroup G) : Set G) :=
       sup_le (le_normalizer_of_conjSub_le hFnorm) (le_normalizer_of_conjSub_le hBnorm)
     have hLn : ⁅F, B⁆ ≤ Subgroup.normalizer ((D₁ ⊔ D : Subgroup G) : Set G) :=
-      (commutator_le_of_le le_sup_left le_sup_right).trans hFBn
+      (commutator_le_of_le1424 le_sup_left le_sup_right).trans hFBn
     have hLD : Commuting ⁅F, B⁆ D := by
       refine Sec3.commuting_of_forall_conjSub_eq hR hLR hD (fun l hl => ?_) hiso
       refine conjSub_eq_self_iff.2 (le_normalizer_of_conjSub_le (F := ⁅F, B⁆) (fun l' hl' => ?_) hl)

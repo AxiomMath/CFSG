@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticSigTI
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
-public import Certificates.Certificate41721
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointExoticDefs
+import Certificates.Kernel.MaxD2.McLR.Glue
+import Certificates.Kernel.MaxD2.McLR.HeisGlue
 
 public section
 
@@ -40,8 +41,8 @@ theorem exists_sylow_weakTI_mcl
       have h1 : [mcl275A, mcl275B, mcl275U].length = 3 := rfl
       have h2 : mclFiveDataR.gT.size = 3 := rfl
       rw [h1, h2])
-    (by rw [mclR_closure_eq]; exact card_mcl275R) mcl_five_check_R
-    Certificates.certificate41721
+    (by rw [mclR_closure_eq]; exact card_mcl275R) CertificateChecks.KernelMaxD2.McLR.mcl_heis
+    CertificateChecks.KernelMaxD2.McLR.mcl_ti
   rw [mclR_closure_eq] at hRG hTI
   refine exists_sylow_weakTI_of_equiv hp Φ hRG ?_ hTI
   rw [hcardR, hcardX, factorization_eq_of_pow_dvd Nat.prime_five (k := 3) (by norm_num)

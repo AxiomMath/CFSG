@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item16Tail
 import CFSG.RankThree.PartTwo.Sec13.Item13K410
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -57,7 +58,7 @@ theorem fix_of_centralizer {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {b : 
   have hWb : W ≤ Subgroup.centralizer ({b} : Set G) := fun w hw => hCb ⟨hUd hw.1, hw.2⟩
   have hXc : X ≤ Subgroup.centralizer ({c} : Set G) := hXL.trans h.le_centralizer
   have hXW : X ≤ Subgroup.normalizer (W : Set G) :=
-    Proof169.le_normalizer_inf hXU (hXc.trans Subgroup.le_normalizer)
+    le_normalizer_inf' hXU (hXc.trans Subgroup.le_normalizer)
   set W₁ := ⁅W, X⁆ with hW₁
   have hW₁W : W₁ ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hXW
   have hcop : ¬ 5 ∣ Nat.card W := by

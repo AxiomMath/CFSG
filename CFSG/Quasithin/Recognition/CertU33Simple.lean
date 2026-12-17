@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.CertU33Dc
 public import CFSG.Quasithin.Recognition.CertPermSimple
+import CFSG.Mathlib.GroupTheory.GroupAction.Primitive
 
 public section
 
@@ -124,7 +125,7 @@ theorem u33S_genwords : ∀ k : Fin 5,
   intro k
   have h := u33S_rep_word _ (u33S_genwords_letters k k.2)
   rw [u33S_genwords_L k k.2] at h
-  exact eq_of_repL h (u33_genTab_rep k k.2)
+  exact eq_of_repL h (CertificateChecks.Batch19953.u33_genTab_rep_0 k k.2)
 
 theorem u33S_trans_letters : (∀ l ∈ u33W u33STWord, l.1 < 5) ∧
     ∀ p < 27, ∀ l ∈ u33W (u33SHWords.getD p ""), l.1 < 5 := by
@@ -153,7 +154,7 @@ theorem u33S_trans :
 theorem u33GenP_mem (i : ℕ) : u33GenP i ∈ u33J := by
   unfold u33GenP
   split_ifs with h
-  · obtain ⟨hsz, -⟩ := u33Chain_check
+  · obtain ⟨hsz, -⟩ := Certificates.certificate8080
     exact Subgroup.subset_closure ⟨i, by rw [hsz]; exact h, permOfArr_u33Gens ⟨i, h⟩⟩
   · exact Subgroup.one_mem _
 
@@ -174,7 +175,7 @@ theorem closure_a0_b0
   · unfold u33J
     refine (Subgroup.closure_le _).2 ?_
     rintro g ⟨k, hk, rfl⟩
-    obtain ⟨hsz, -⟩ := u33Chain_check
+    obtain ⟨hsz, -⟩ := Certificates.certificate8080
     rw [hsz] at hk
     have hg : permOfArr 28 u33Gens[k]! = u33GenP k := by
       rw [show u33GenP k = u33Img ⟨k, hk⟩ by simp [u33GenP, hk]]
@@ -223,7 +224,7 @@ theorem u33J_pretransitive
 theorem u33J_preprimitive
     : MulAction.IsPreprimitive ↥u33J (Fin 28) := by
   have := u33J_pretransitive
-  refine isPreprimitive_of_suborbit_labels' (G := ↥u33J) (X := Fin 28) (0 : Fin 28)
+  refine isPreprimitive_of_labels (G := ↥u33J) (X := Fin 28) (0 : Fin 28)
     (MulAction.stabilizer ↥u33J (0 : Fin 28)) (fun h hh => hh) (k := 2)
     (fun p => if p = 0 then (0 : Fin 2) else 1) ?_ ?_
   · intro p q hpq

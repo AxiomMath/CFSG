@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section5.Torus
 public import CFSG.Walter.W67.Section5.Real3
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -259,28 +261,6 @@ theorem stab_zero : MulAction.stabilizer PSL(2, F) (psl2ProjectiveZero F) =
   change (unipOpp F) ⊔ (torus F).map (MulAut.conj (weyl F)).toMonoidHom = _
   rw [torus_conj_weyl]
 
-theorem even_mul_sq_sub_one {q : ℕ} (hq : Odd q) : Even (q * (q ^ 2 - 1)) := by
-  obtain ⟨k, rfl⟩ := hq
-  apply Nat.even_mul.mpr
-  right
-  have : (2 * k + 1) ^ 2 - 1 = 2 * (2 * k * (k + 1)) := by
-    rw [show (2 * k + 1) ^ 2 = 4 * k * k + 4 * k + 1 by ring]
-    rw [Nat.add_sub_cancel]
-    ring
-  rw [this]
-  exact even_two_mul _
-
-theorem even_mul_sq_sub_one_div_two {q : ℕ} (hq : Odd q) : Even (q * (q ^ 2 - 1) / 2) := by
-  obtain ⟨k, rfl⟩ := hq
-  have h1 : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by
-    rw [show (2 * k + 1) ^ 2 = 4 * k * k + 4 * k + 1 by ring]
-    rw [Nat.add_sub_cancel]
-    ring
-  obtain ⟨j, hj⟩ := Nat.even_mul_succ_self k
-  rw [h1, hj, show (2 * k + 1) * (4 * (j + j)) = 2 * ((2 * k + 1) * (2 * (j + j))) by ring,
-    Nat.mul_div_cancel_left _ (by norm_num)]
-  exact Nat.even_mul.mpr (Or.inr (even_two_mul _))
-
 theorem le_borel_of_odd
     {p f : ℕ} [hpp : Fact p.Prime] [Finite F] (hFcard : Nat.card F = p ^ f)
     (hp : Odd p) (hF5 : 5 ≤ Nat.card F) {M : Subgroup PSL(2, F)} (hTM : torus F ≤ M)
@@ -420,7 +400,7 @@ theorem le_borel_of_odd
       Finite.of_surjective _ Matrix.ProjGenLinGroup.mk_surjective
     apply hoddcard _ hPGL
     have hcardm : Nat.card (GaloisField p m) = p ^ m := GaloisField.card p m hm
-    rw [BenderSuzuki.External.huppertXI13_card_pgl2, hcardm]
+    rw [huppertXI13_card_pgl2, hcardm]
     exact even_mul_sq_sub_one hp.pow
 
 theorem le_unip_of_isPGroup {p f : ℕ} [Fact p.Prime] [Finite F] (hFcard : Nat.card F = p ^ f)

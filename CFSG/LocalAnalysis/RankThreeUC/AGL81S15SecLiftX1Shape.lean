@@ -18,7 +18,7 @@ theorem eq_of_isComponentOf_of_isSolvable_quotient {Y : Type} [Group Y] [Finite 
     (hN : CFSG.Open.IsComponentOf N ⊤) (hK : CFSG.Open.IsComponentOf K ⊤) : K = N := by
   have := hs
   have : Group.IsPerfect ↥K := ⟨hK.2.2.1⟩
-  exact CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le
+  exact StandardType.QTwo.plh_eq_of_isComponentOf_of_le
     (CFSG.Assembly.isComponentOf_iff_open.2 hK) (CFSG.Assembly.isComponentOf_iff_open.2 hN)
     (CFSG.ComponentClassification.CatalogueBLinearTwo.perfect_le_normal_of_solvable_quotient N K)
 
@@ -131,7 +131,7 @@ theorem gnShape_sup_of_normal {T T₁ T₂ L : Subgroup X} {Ls : Subgroup (X ⧸
   rcases (hg.shape _ hcomp).2 with ⟨hcl, hro⟩ | ⟨n, hn, ⟨e⟩⟩
   · obtain ⟨e⟩ := nonempty_mulEquiv_quotient_center_map_toStar_subgroupOf
       (le_sup_right : T ≤ L ⊔ T) (le_sup_left : L ≤ L ⊔ T) hq hq₁
-    exact Or.inl ⟨isClassicalTwoOrG2_of_mulEquiv e hcl, fun h => hro (rankOneChevTwo_of_equiv e h)⟩
+    exact Or.inl ⟨K21dRedProof.isClassicalTwoOrG2_of_mulEquiv e hcl, fun h => hro (rankOneChevTwo_of_equiv e h)⟩
   · have h5 : 5 ≤ Nat.card (Fin n) := by
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]
       rcases hn with rfl | ⟨h8, -⟩ <;> omega

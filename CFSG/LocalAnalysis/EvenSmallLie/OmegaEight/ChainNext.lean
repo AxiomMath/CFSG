@@ -27,7 +27,7 @@ theorem mem_Csub {x : G} : x ∈ Csub t Q A ↔ x ∈ Rsub t Q A ∧ ∀ y ∈ A
 
 omit hinv in
 theorem A_le_C [Finite G] : A ≤ Csub t Q A := fun b hb =>
-  mem_Csub.2 ⟨hC.At_le_R hS (mem_sup_left hb), fun y hy => hC.level.comm b hb y hy⟩
+  mem_Csub.2 ⟨hC.At_le_R hS (Subgroup.mem_sup_left hb), fun y hy => hC.level.comm b hb y hy⟩
 
 theorem t_not_mem_C [Finite G] : t ∉ Csub t Q A := by
   have hQ := hS.rad.card_Q
@@ -78,7 +78,7 @@ theorem decomp_C [Finite G] {x s : G} (hx : x ∈ Csub t Q A) (hs : s ∈ Csub t
     (h : cOf ψ t k x = cOf ψ t k s) : ∃ b ∈ A, x = s * b := by
   refine ⟨s⁻¹ * x, hC.mem_A_of_cOf_C hS hinv (mul_mem (inv_mem hs) hx) ?_, by group⟩
   rw [hC.cOf_mul_R hS hinv (inv_mem (C_le_R hs)) (C_le_R hx), hC.cOf_inv_R hS hinv (C_le_R hs),
-    h, v6_add_self]
+    h, CPrime.add_self_V6]
 
 theorem cm_mem_A_C [Finite G] {x : G} (hx : x ∈ Csub t Q A) : cm t x ∈ A := by
   rw [hC.cm_eq_wOf_inv hS hinv (mem_Rsub.1 (C_le_R hx)).1]
@@ -279,7 +279,7 @@ theorem level_C [Finite G] (hM3 : HomEndZero ε)
   have hcomm := hC.C_comm hS hinv hM3 hM4 htr
   have hsqA : ∀ x ∈ Csub t Q A, x * x ∈ A := fun x hx => by
     refine hC.mem_A_of_cOf_C hS hinv (mul_mem hx hx) ?_
-    rw [hC.cOf_mul_R hS hinv (C_le_R hx) (C_le_R hx), v6_add_self]
+    rw [hC.cOf_mul_R hS hinv (C_le_R hx) (C_le_R hx), CPrime.add_self_V6]
   refine ⟨hcomm, hC.card_C hS hinv hM3 hM4 htr, (hC.level.Q_le).trans (hC.A_le_C hS),
     fun x hx hx1 => ?_, fun x hx => ?_⟩
   · have hcm := hC.cm_mem_A_C hS hinv hx
@@ -304,7 +304,7 @@ theorem tact_C [Finite G] (hM3 : HomEndZero ε)
   have hLC := hC.level_C hS hinv hM3 hM4 htr
   have hsqA : ∀ x ∈ Csub t Q A, x * x ∈ A := fun x hx => by
     refine hC.mem_A_of_cOf_C hS hinv (mul_mem hx hx) ?_
-    rw [hC.cOf_mul_R hS hinv (C_le_R hx) (C_le_R hx), v6_add_self]
+    rw [hC.cOf_mul_R hS hinv (C_le_R hx) (C_le_R hx), CPrime.add_self_V6]
   set μ : G → G := fun x => x * x * (cm t x)⁻¹
   have hμA : ∀ x ∈ Csub t Q A, μ x ∈ A := fun x hx =>
     mul_mem (hsqA x hx) (inv_mem (hC.cm_mem_A_C hS hinv hx))
@@ -408,7 +408,7 @@ theorem pw_C [Finite G] (hM3 : HomEndZero ε)
     rintro _ ⟨x, hx, rfl⟩
     rw [sq]
     refine hC.mem_A_of_cOf_C hS hinv (mul_mem hx hx) ?_
-    rw [hC.cOf_mul_R hS hinv (C_le_R hx) (C_le_R hx), v6_add_self]
+    rw [hC.cOf_mul_R hS hinv (C_le_R hx) (C_le_R hx), CPrime.add_self_V6]
   refine eq_of_le_of_card_ge hle ?_
   rw [hLC.card_pw_two hS.rad.card_Q (fun _ hq => hS.rad.Q_mul_self hq) (by omega),
     Nat.add_sub_cancel, hC.level.card_eq]
@@ -425,13 +425,13 @@ theorem normalizer_le_C [Finite G] (hM3 : HomEndZero ε)
       rw [hS.rad.lin_eq_iff (hC.normalizes_Q hS hinv (inv_mem hxN))]
       have := (mem_Rsub.1 (C_le_R (inv_mem hx))).2 _ (hS.rad.ψ_mem (cOf ψ t k g))
       rw [this, mul_inv_cancel_right]
-    rw [hlin, hxg, v6_add_self]
+    rw [hlin, hxg, CPrime.add_self_V6]
   have hyNA := hC.mem_NA_of_cOf_eq_zero hS hinv (mul_mem (inv_mem hxN) hg) hy
   have hle : A ⊔ (P ⊔ zpowers t) ≤ Csub t Q A ⊔ (P ⊔ zpowers t) :=
     sup_le_sup_right (hC.A_le_C hS) _
   have : g = x * (x⁻¹ * g) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hx) (hle hyNA)
+  exact mul_mem (Subgroup.mem_sup_left hx) (hle hyNA)
 
 theorem next_level [Finite G] (hM3 : HomEndZero ε)
     (hM4 : HomEndModZero ε) (hE : EndF2 ε)

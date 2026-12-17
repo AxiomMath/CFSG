@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Gap452Proof
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -422,15 +427,6 @@ theorem IsSimpleCover.false_of_rep [Finite G] [Finite T]
 
 end Cover
 
-theorem center_eq_bot_of_simple_nonabelian {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnab : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center T := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
 theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
     [Group.IsPerfect X] {T : Type} [Group T] [Finite T] (hT : ResidualData T) {π : X →* T}
     (hπ : IsSimpleCover π) (h9 : ¬ 9 ∣ Nat.card π.ker)
@@ -439,7 +435,7 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
     (R : Subgroup X) [R.Normal] (hR : IsPGroup p R) : R ≤ Subgroup.center X := by
   classical
   have : IsSimpleGroup T := hT.simple
-  have hcenterT : Subgroup.center T = ⊥ := center_eq_bot_of_simple_nonabelian hT.nonabelian
+  have hcenterT : Subgroup.center T = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hT.nonabelian
   have hlayerT : CFSG.layer T = ⊤ :=
     CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Unit) (S := fun _ => T)
       (fun _ => hT.nonabelian) (MulEquiv.funUnique Unit T).symm
@@ -465,7 +461,7 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
   obtain ⟨-, hWcomm, hWpow⟩ := SectionRank.Ccomm.frattini_quotient_elementary hDp
   have hWp : IsPGroup p (D ⧸ frattini D) := fun x => ⟨1, by rw [pow_one, hWpow]⟩
   obtain ⟨n, hn⟩ := hWp.exists_card_eq
-  obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWcomm hWpow hn
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWpow hn
   let φ : X →* Module.End (ZMod p) (Fin n → ZMod p) :=
     { toFun := fun x => coordLin e (α x)
       map_one' := by rw [map_one, coordLin_one]; rfl
@@ -536,7 +532,7 @@ theorem le_center_of_isPGroup {X : Type} [Group X] [Finite X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨E16, hE16c, hE16sq, hE16card⟩ := hT.e16
   have hE16p : IsPGroup 2 E16 := IsPGroup.of_card (n := 4) (by rw [hE16card]; norm_num)
-  obtain ⟨P, hP2, hPE⟩ := exists_isPGroup_map_eq hπYs hE16p
+  obtain ⟨P, hP2, hPE⟩ := exists_isPGroup_map_eq_of_surjective hπYs hE16p
   by_cases hCodd : Odd (Nat.card C)
   ·
     have hPC : ∀ x ∈ P, πY x = 1 → x = 1 := by
@@ -754,7 +750,7 @@ theorem isQuasisimple_of_residualData {T : Type} [Group T]
     (ψ : X ⧸ K ≃* T) : IsQuasisimple X := by
   classical
   have : IsSimpleGroup T := hT.simple
-  have hcenterT : Subgroup.center T = ⊥ := center_eq_bot_of_simple_nonabelian hT.nonabelian
+  have hcenterT : Subgroup.center T = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hT.nonabelian
   let π : X →* T := ψ.toMonoidHom.comp (QuotientGroup.mk' K)
   have hπs : Function.Surjective π := by
     intro y

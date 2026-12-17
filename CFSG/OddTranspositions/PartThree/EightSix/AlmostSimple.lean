@@ -10,7 +10,6 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemai
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.OddTranspositions.PartThree.EightFive.QNotCentralCore
-public import CFSG.Permutation.BurnsideSchur
 import CFSG.CGT.Timmesfeld75.Statements
 import CFSG.CGT.Timmesfeld75.Targets
 import CFSG.Fischer.NoF25.Local
@@ -23,8 +22,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.WreathQuotient
 import CFSG.Sporadic.Th.Max3.Data

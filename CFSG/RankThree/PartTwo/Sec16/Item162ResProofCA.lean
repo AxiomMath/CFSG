@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
 public import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -71,7 +72,7 @@ theorem mem_zpowers_of_mem_sectionCentralizer {A Y : Subgroup G}
     have hxO := Step163Alt.mem_pCoreOf_of_mem_centralizerSection hZ hxY hxD.2
     obtain ⟨m, hm⟩ := hOp ⟨x, hxO⟩
     have h2 : x ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    exact Step163Alt.eq_one_of_two_three h2 (by rw [pow_one]; exact hA.2 x hxD.1)
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three h2 (by rw [pow_one]; exact hA.2 x hxD.1)
   set B := Subgroup.zpowers b ⊔ Subgroup.zpowers b' with hBdef
   have hBD : B ≤ D := sup_le (Subgroup.zpowers_le.mpr hbD) (Subgroup.zpowers_le.mpr hb'D)
   have hBA : B ≤ A := hBD.trans inf_le_left
@@ -110,7 +111,7 @@ theorem mem_zpowers_of_mem_sectionCentralizer {A Y : Subgroup G}
       exact φ.injective h1
     have hzO : (z : G) ∈ O := by
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        Step163Alt.mem_pCore_two_iff] at hz1
+        Quasithin.szN4_mem_pCore_iff] at hz1
       exact hz1
     obtain ⟨n, hn⟩ := hOp ⟨z, hzO⟩
     refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
@@ -137,7 +138,7 @@ theorem mem_zpowers_of_mem_sectionCentralizer {A Y : Subgroup G}
   have hb3 : b ^ 3 = 1 := hA.2 b hb.1
   have hb'3 : b' ^ 3 = 1 := hA.2 b' hb'.1
   set E := F ⊔ Subgroup.zpowers b with hEdef
-  have hE : CFSG.Assembly.IsElemAbelian 3 E := Sec15.isElemAbelian_sup_zpowers hF hb3 hFb
+  have hE : CFSG.Assembly.IsElemAbelian 3 E := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hF hb3 hFb
   have hdisj : Disjoint F (Subgroup.zpowers b) := by
     rw [Subgroup.disjoint_def]
     intro x hxF hxb
@@ -160,7 +161,7 @@ theorem mem_zpowers_of_mem_sectionCentralizer {A Y : Subgroup G}
       exact Subgroup.mem_centralizer_iff.mp (hAC hb'.1) b hb.1
     intro x hx
     exact Subgroup.mem_centralizer_singleton_iff.mp (hle hx)
-  have hsup := hmax E hEE (E ⊔ Subgroup.zpowers b') (Sec15.isElemAbelian_sup_zpowers hE hb'3 hEb')
+  have hsup := hmax E hEE (E ⊔ Subgroup.zpowers b') (LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE hb'3 hEb')
     le_sup_left
   have hb'E : b' ∈ E :=
     hsup ▸ (le_sup_right : Subgroup.zpowers b' ≤ E ⊔ Subgroup.zpowers b') (Subgroup.mem_zpowers b')

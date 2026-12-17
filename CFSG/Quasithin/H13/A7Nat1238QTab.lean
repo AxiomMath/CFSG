@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.A7Nat1238Q
 public import CFSG.Quasithin.H13.A7Nat1238YSetup
 public import CFSG.Quasithin.Background.A3Structure314Cases
 public import CFSG.Quasithin.H13.A7Nat1238QTabA7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,12 +56,6 @@ theorem map_le_normalizer_modO2Image {H L S : Subgroup G}
   have := one_dir s⁻¹ hsi _ hq
   simpa [map_inv, mul_assoc] using this
 
-omit [Finite G] in
-theorem commutator_subgroupOf_self {K H : Subgroup G} (hKH : K ≤ H) (hK : ⁅K, K⁆ = K) :
-    ⁅K.subgroupOf H, K.subgroupOf H⁆ = K.subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hKH, hK]
-
 theorem insp1238QTab_core
     (hF : A314Facts) (h312 : Vol2Native.A312ForSQTKCat) (h1222 : Stmt12_2_2)
     (h1225 : Stmt12_2_5) (hyp : Hyp1223 G T L V) (h : A7NatPre T L V ψ) {e : V}
@@ -101,7 +96,7 @@ theorem insp1238QTab_core
       exact ⟨t⁻¹ * k * t, hKeK.le hk', by simp [MulAut.conj_apply, mul_assoc]⟩
     have heq := QuasithinUnique.Vol2Native.lemma_1_2_4_unique hLocal
       QuasithinUnique.Vol2Native.a37ForSQTKCat_proved hH2 hKeF hKt hK hKzt hKeK.le
-    exact A38.map_conj_eq_iff.1 heq
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.1 heq
   set H := K₀ ⊔ T with hH
   set P := CFSG.pCore 2 ↥H with hP
   have hK₀loc := hK₀max.1
@@ -144,7 +139,7 @@ theorem insp1238QTab_core
     exact not_subnormal_of_mem_cComp hK hKeK hKe1 hKep
       (IsSubnormal.step hKeK.le ((Subgroup.normal_subgroupOf_iff_le_normalizer hKeK.le).2 h2)
         (subnormal_of_mem_cComp hK))
-  rcases Vol2Native.lemma_1_2_4_list_of_a3 (h312 _ hQ) hSH hKeH hKeF hK₀c (hKeK.le.trans hKK₀)
+  rcases lemma_1_2_4_list_of_a3_sq (h312 _ hQ) hSH hKeH hKeF hK₀c (hKeK.le.trans hKK₀)
     with heq | hcase | hnq
   · exact absurd heq hBL.ne
   swap
@@ -170,7 +165,7 @@ theorem insp1238QTab_core
     isAlt_quot_solvableRadical_of_surj (Kv_modO2_alt5 hyp h he) hπs hπk
   have hBfam : Bb ∈ lFamily Tb := modO2Image_mem_lFamily hSH hKeH hKeF
   have hTΛ : QuasithinUnique.IsSylowTwoOf (Tb ⊓ Lb) Lb :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hLc) hTbar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLc) hTbar
   have hB1 : Bb ∈ lFamily (Tb ⊓ Lb) :=
     cComp_mem_of_le hBfam le_sup_left (sup_le_sup_left inf_le_left _)
   have h314 := A314.of_case hF ⟨hBfam, hBL, hTΛ, hB1, hA⟩ hcase
@@ -188,7 +183,7 @@ theorem insp1238QTab_core
     have hTKb : Tb ≤ normalizer (Kb : Set (↥H ⧸ P)) := map_le_normalizer_modO2Image hTK
     have hTBb : Tb ≤ normalizer (Bb : Set (↥H ⧸ P)) := map_le_normalizer_modO2Image hTKe
     have hKbp : ⁅Kb, Kb⁆ = Kb := by
-      rw [hKb, modO2Image, ← Subgroup.map_commutator, commutator_subgroupOf_self hKH hKp]
+      rw [hKb, modO2Image, ← Subgroup.map_commutator, subgroupOf_perfect hKH hKp]
     obtain ⟨eB⟩ := hB5
     have htop := eq_top_of_alt7_overgroup (Λ := ↥Lb) hLq.1.commutator_eq_top hLZ hfr hfk hScard
       (B := Bb.subgroupOf Lb) (K := Kb.subgroupOf Lb) (P := (Tb ⊓ Lb).subgroupOf Lb)
@@ -197,7 +192,7 @@ theorem insp1238QTab_core
         fun h => hBKs.ne (by
         rw [Subgroup.subgroupOf_inj, inf_eq_left.2 hBL.le, inf_eq_left.2 hKL] at h
         exact h))
-      (commutator_subgroupOf_self hKL hKbp)
+      (subgroupOf_perfect hKL hKbp)
       (fun b hb x hx => (hSN b).1 (le_normalizer (Subgroup.mem_subgroupOf.1 hb)) x hx)
       (isSylowTwoOf_top_subgroupOf hTΛ)
       (fun t ht x hx => (hSN t).1 (hTBb (Subgroup.mem_subgroupOf.1 ht).1) x hx)

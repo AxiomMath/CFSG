@@ -28,19 +28,6 @@ theorem exists_frame_tA
       group
     exact not_isI4PlusIn_of_conj_tB (QP45.originalSubgroup.inv_mem hc) h' hp
 
-theorem commutator_le_of_le {G : Type} [Group G] {L X Y : Subgroup G} (hX : X ≤ L) (hY : Y ≤ L) :
-    ⁅X, Y⁆ ≤ L := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact L.mul_mem (L.mul_mem (L.mul_mem (hX ha) (hY hb)) (L.inv_mem (hX ha))) (L.inv_mem (hY hb))
-
-theorem conjugate_le_of_le {G : Type} [Group G] {L X : Subgroup G} {g : G} (hX : X ≤ L)
-    (hg : g ∈ L) : CFSG.conjugate X g ≤ L := by
-  intro y hy
-  rw [mem_conjugate_iff'] at hy
-  have h := L.mul_mem (L.mul_mem (L.inv_mem hg) (hX hy)) hg
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at h
-
 end Pk
 
 end CFSG.OddStandard.SmallF3.Omega

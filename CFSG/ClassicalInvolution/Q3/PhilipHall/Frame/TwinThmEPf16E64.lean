@@ -126,7 +126,7 @@ theorem e189_e64_alt2 {Y : Type} [Group Y] [Finite Y] {Δ : Set (Subgroup Y)}
   refine e189_aeOn_alt2 F (by norm_num) I
     (fun σ => σ ∈ AE.l32 ∧ Equiv.Perm.sign σ = 1) ?_ ?_ hK hJ hz ht hzt hne
   · rintro σ ⟨hl, hs⟩
-    exact Subgroup.mem_map_of_mem _ ⟨ofPerm_mem_aeSub hs, hl⟩
+    exact Subgroup.mem_map_of_mem _ ⟨Sec13.AE8End.ae8b1_ofPerm_mem hs, hl⟩
   · intro α hα β hβ
     obtain ⟨γ, hγ𝒜, hγ, c, hc, hσ⟩ := e64_comb α hα β hβ
     refine ⟨γ, hγ𝒜, hγ, fun δ _ hδ he => ?_, hσ⟩

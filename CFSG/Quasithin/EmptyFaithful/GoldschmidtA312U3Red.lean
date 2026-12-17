@@ -37,7 +37,7 @@ theorem two_pow_dvd_card_of_odd_index (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
     2 ^ (3 + (p + 1).factorization 2) ∣ Nat.card M := by
   have hfac : (Nat.card ↥(unitarySU p 1 F 3)).factorization 2 = (Nat.card M).factorization 2 := by
     rw [← Subgroup.card_mul_index M, Nat.factorization_mul Nat.card_pos.ne'
-      (Subgroup.index_ne_zero_of_finite), Finsupp.add_apply,
+      (Subgroup.index_ne_zero_of_finite), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
   have h1 := factorization_card_su3 hp2 hF
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
@@ -57,7 +57,7 @@ theorem two_pow_dvd_card_of_odd_index (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
   have h3 : 3 ≤ (p - 1).factorization 2 + (p + 1).factorization 2 := by
     have := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two
       (mul_ne_zero hp0 (Nat.succ_ne_zero p))).mp h8
-    rwa [Nat.factorization_mul hp0 (Nat.succ_ne_zero p), Finsupp.add_apply] at this
+    rwa [Nat.factorization_mul hp0 (Nat.succ_ne_zero p), add_apply] at this
   refine (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mpr ?_
   omega
 

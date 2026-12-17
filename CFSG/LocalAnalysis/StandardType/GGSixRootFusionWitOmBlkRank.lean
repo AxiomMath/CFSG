@@ -113,54 +113,6 @@ section Piece
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
   {p : ℕ}
 
-omit [CharP K 2] in
-theorem exists_genMax_ge (hnd : Q.polarBilin.Nondegenerate)
-    (hT : ∃ T : Submodule K (Fin d → K), Module.finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
-    (hp : p.Prime) (hp2 : p ≠ 2) {E₀ : Subgroup (GL (Fin d) K)} (hE₀ : E₀ ≤ matrixDerived Q)
-    (hpow : ∀ a ∈ E₀, a ^ p = 1) (hcomm : ∀ a ∈ E₀, ∀ b ∈ E₀, a * b = b * a) :
-    ∃ E : Subgroup (GL (Fin d) K), GenMax (polB Q) (matrixDerived Q) p E ∧ E₀ ≤ E := by
-  classical
-  set Γ := matrixDerived Q with hΓ
-  set P : Subgroup (GL (Fin d) K) → Prop := fun E =>
-    E ≤ Γ ∧ E₀ ≤ E ∧ (∀ a ∈ E, a ^ p = 1) ∧ ∀ a ∈ E, ∀ b ∈ E, a * b = b * a with hP
-  set R : ℕ → Prop := fun k => ∃ E, P E ∧ Nat.card E = k with hR
-  have hP0 : P E₀ := ⟨hE₀, le_rfl, hpow, hcomm⟩
-  have hbound : ∀ k, R k → k ≤ Nat.card (GL (Fin d) K) := by
-    rintro k ⟨E, -, rfl⟩
-    exact Subgroup.card_le_card_group E
-  have hR0 : R (Nat.card E₀) := ⟨_, hP0, rfl⟩
-  set N := Nat.findGreatest R (Nat.card (GL (Fin d) K)) with hN
-  obtain ⟨E, hE, hEN⟩ : R N := Nat.findGreatest_spec (hbound _ hR0) hR0
-  refine ⟨E, ⟨polB_isSymm, hnd.1, hp, hp2, hE.1, hE.2.2.1, hE.2.2.2, fun g hg hgp hgE => ?_,
-    fun g hg v w => polB_glin_of_mem_isometries (matrixDerived_le_isometries Q (hE.1 hg)) v w,
-    fun c hc W hW hWA => ?_⟩, hE.2.1⟩
-  · set E' := Subgroup.closure ((E : Set (GL (Fin d) K)) ∪ {g}) with hE'
-    have h1 := closure_comm_pow (S := (E : Set (GL (Fin d) K)) ∪ {g}) (p := p)
-      (by
-        rintro x (hx | hx) y (hy | hy)
-        · exact hE.2.2.2 x hx y hy
-        · rw [Set.mem_singleton_iff.mp hy]; exact (hgE x hx).symm
-        · rw [Set.mem_singleton_iff.mp hx]; exact hgE y hy
-        · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy])
-      (by
-        rintro x (hx | hx)
-        · exact hE.2.2.1 x hx
-        · rw [Set.mem_singleton_iff.mp hx]; exact hgp)
-    have hEE' : E ≤ E' := fun x hx => Subgroup.subset_closure (Or.inl hx)
-    have hE'Γ : E' ≤ Γ := by
-      rw [hE', Subgroup.closure_le]
-      rintro x (hx | hx)
-      · exact hE.1 hx
-      · rw [Set.mem_singleton_iff.mp hx]; exact hg
-    have hP' : P E' := ⟨hE'Γ, hE.2.1.trans hEE', h1.2, h1.1⟩
-    have hcard : Nat.card E' ≤ Nat.card E := by
-      rw [hEN]
-      exact Nat.le_findGreatest (hbound _ ⟨E', hP', rfl⟩) ⟨E', hP', rfl⟩
-    have heq : E = E' := Subgroup.eq_of_le_of_card_ge hEE' hcard
-    rw [heq]
-    exact Subgroup.subset_closure (Or.inr rfl)
-  · exact exists_restrict_mem_omega hnd hT hp hp2 (hE.1 hc) (hE.2.2.1 c hc) hW (hWA c hc)
-
 omit [Finite K] [CharP K 2] in
 theorem glin_pow_of_eqOn {y b : GL (Fin d) K}
     (hUy : ∀ u ∈ grng y, glin y u ∈ grng y) (hbon : ∀ w ∈ grng y, glin b w = glin y w) :
@@ -234,7 +186,7 @@ theorem mem_zpowers_of_piece (hnd : Q.polarBilin.Nondegenerate)
     · exact hA.le ha.1
     · rw [ha]; exact hx
     · rw [Set.mem_singleton_iff.mp ha]; exact hz
-  obtain ⟨E, hE, hE₀E⟩ := exists_genMax_ge hnd hT hA.prime hA.ne_two hE₀Ω hE₀p hE₀c
+  obtain ⟨E, hE, hE₀E⟩ := OrdPNsOm.exists_genMax_le_orth hnd hT hA.prime hA.ne_two hE₀Ω hE₀p hE₀c
   have hcardE := card_le_card_of_genMax hnd hT hE hA
   have hcardE₀ := Subgroup.card_le_of_le hE₀E
   have hAle : Nat.card A ≤ Nat.card A₀ * p := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeY2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ui
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,18 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_z3_subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 private theorem s16h_z3_barImage11_barPreimage11 (D : Data G) {V₀ V : Subgroup G}
     [((F11.CTilde D.M V₀ V).subgroupOf D.M).Normal]
@@ -48,7 +37,7 @@ theorem s16h_z3_card_eq_barSub_mul {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V
     {M Y : Subgroup G} (hYM : Y ≤ M) (hM : M ≤ normalizer (V : Set G))
     (hY : Y ≤ stabTil V₀ V) :
     Nat.card ↥Y = Nat.card ↥(barSub V₀ V hV Y) * Nat.card ↥(Y ⊓ F11.CTilde M V₀ V) := by
-  have h := uc22p22u_card_eq_map_mul_inf_ker (actTil V₀ V hV) (Y.subgroupOf (stabTil V₀ V))
+  have h := s15_Three_card_eq_card_map_mul_card_ker (actTil V₀ V hV) (Y.subgroupOf (stabTil V₀ V))
   have h1 : (Y.subgroupOf (stabTil V₀ V)).map (actTil V₀ V hV) = barSub V₀ V hV Y := rfl
   have h2 : (Y.subgroupOf (stabTil V₀ V)) ⊓ (actTil V₀ V hV).ker =
       (Y ⊓ F11.CTilde M V₀ V).subgroupOf (stabTil V₀ V) := by
@@ -138,7 +127,7 @@ theorem s16h_z3_exists_xbar_of_bar {D : Data G} {V₀ V : Subgroup G} (h : Hyp16
   have hcommmap : ((⁅Mbar D.M V₀ V hV, Mbar D.M V₀ V hV⁆).subgroupOf
         (Mbar D.M V₀ V hV)).map e.symm.toMonoidHom =
       ⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)), ⊤⁆ := by
-    rw [s16h_z3_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
+    rw [s16e_core_subgroupOf_commutator_self, Subgroup.map_commutator, Subgroup.map_top,
       MonoidHom.range_eq_top.mpr e.symm.surjective]
   have hXcomm : Xbar ≤ ⁅(⊤ : Subgroup (F11.MBar11 D.M V₀ V)), ⊤⁆ := by
     rw [hXbar]

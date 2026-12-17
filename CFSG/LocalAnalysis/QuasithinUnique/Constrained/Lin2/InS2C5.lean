@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2C4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,12 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
 
-omit [Finite G] in
-theorem mul_comm_of_cyclic {F : Subgroup G} (hF : IsCyclic ↥F) {a b : G} (ha : a ∈ F)
-    (hb : b ∈ F) : a * b = b * a := by
-  have := hF
-  exact congrArg Subtype.val ((IsCyclic.commGroup (α := F)).mul_comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 namespace S2Base
 
 variable (B : S2Base T M H S L D n t M₀ x₀ q W)
@@ -26,7 +25,7 @@ include B
 omit [Finite G] B in
 theorem blockZ_conjR : blockZ (conjR L t) = conjR (blockZ L) t := by
   unfold blockZ
-  rw [DoubleA3.blockU_conjR, conjR_inf, conjR_centralizer]
+  rw [YG.DoubleA3.blockU_conjR, conjR_inf, conjR_centralizer]
 
 theorem Z₂_le_W₂ : blockZ (conjR L t) ≤ conjR W t := by
   rw [blockZ_conjR]
@@ -34,7 +33,7 @@ theorem Z₂_le_W₂ : blockZ (conjR L t) ≤ conjR W t := by
 
 theorem loc₂' : AppE.Loc (baum S) (conjR L t) (blockU (conjR L t))
     (conjSubgroup (baum S ⊓ Subgroup.centralizer (blockU L : Set G)) t) (conjR W t) q := by
-  rw [DoubleA3.blockU_conjR]
+  rw [YG.DoubleA3.blockU_conjR]
   exact B.su.loc₂
 
 theorem baum_le_normalizer_D : D ≤ Subgroup.normalizer (baum S : Set G) := by
@@ -50,8 +49,8 @@ theorem hall_comm {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : Sub
   have hD₂D : D₂ ≤ D := hD ▸ le_sup_right
   have hDc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
     rw [hD]
-    exact commute_sup_of_comm (fun a ha b hb => mul_comm_of_cyclic hT₁.cyclic ha hb)
-      (fun a ha b hb => mul_comm_of_cyclic hT₂.cyclic ha hb)
+    exact comm_sup_of (fun a ha b hb => mul_comm_of_isCyclic hT₁.cyclic ha hb)
+      (fun a ha b hb => mul_comm_of_isCyclic hT₂.cyclic ha hb)
       (fun a ha b hb => B.comm_elem a (hD₁L ha) b (hD₂L hb))
   have hDyc : ∀ a ∈ conjR D x₀, ∀ b ∈ conjR D x₀, a * b = b * a := by
     intro a ha b hb
@@ -72,13 +71,13 @@ theorem hall_comm {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : Sub
   have hD₂eq := B.D_inf_L₂_eq hD₁L hD₂L hD
   have hBD₁ : B' ≤ Subgroup.normalizer (D₁ : Set G) := by
     intro b hb
-    refine mem_normalizer_of_conj_mem fun d hd => ?_
+    refine mem_normalizer_of_forall_conj_mem fun d hd => ?_
     have h1 : b * d * b⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.1 (hBD hb) d).1 (hD₁D hd)
     have h2 : b * d * b⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hBL hb) d).1 (hD₁L hd)
     rw [← hD₁eq]; exact ⟨h1, h2⟩
   have hBD₂ : B' ≤ Subgroup.normalizer (D₂ : Set G) := by
     intro b hb
-    refine mem_normalizer_of_conj_mem fun d hd => ?_
+    refine mem_normalizer_of_forall_conj_mem fun d hd => ?_
     have h1 : b * d * b⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.1 (hBD hb) d).1 (hD₂D hd)
     have h2 : b * d * b⁻¹ ∈ conjR L t :=
       (Subgroup.mem_normalizer_iff.1 (hBL₂ hb) d).1 (hD₂L hd)
@@ -88,14 +87,14 @@ theorem hall_comm {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : Sub
     rw [B.baum_eq]; exact hH.le_R hb
   have hBW : B' ≤ Subgroup.normalizer (W : Set G) := by
     intro b hb
-    have := mem_normalizer_commutator (C1.mem_normalizer_blockU (hBL hb)) (hbR b hb)
+    have := mem_normalizer_commutator_of_mem (C1.mem_normalizer_blockU (hBL hb)) (hbR b hb)
     rwa [B.su.loc.rk.comm_UB] at this
   have hBW₂ : B' ≤ Subgroup.normalizer ((conjR W t : Subgroup G) : Set G) := by
     intro b hb
     have h1 : b ∈ Subgroup.normalizer ((blockU (conjR L t) : Subgroup G) : Set G) :=
       C1.mem_normalizer_blockU (hBL₂ hb)
-    rw [DoubleA3.blockU_conjR] at h1
-    have h2 := mem_normalizer_commutator h1 (hbR b hb)
+    rw [YG.DoubleA3.blockU_conjR] at h1
+    have h2 := mem_normalizer_commutator_of_mem h1 (hbR b hb)
     have h3 : b ∈ Subgroup.normalizer
         ((⁅conjSubgroup (blockU L) t, baum S⁆ : Subgroup G) : Set G) := h2
     rw [B.su.loc₂.rk.comm_UB] at h3
@@ -115,9 +114,9 @@ theorem hall_comm {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : Sub
     (B.baum_le_normalizer_D.trans' hD₂D) (hD₂D.trans hH.D_le) hBD₂ hBW₂ hd'B
     (fun d hd => hcomm d (hD₂D hd))
   have hN : D₂ ≤ Subgroup.normalizer (D₁ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => B.comm_elem a (hD₁L ha) b (hD₂L hb)
+    le_normalizer_of_elementwise_commute fun a ha b hb => B.comm_elem a (hD₁L ha) b (hD₂L hb)
   rw [hD] at hd
-  obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).1 hd
+  obtain ⟨d₁, hd₁, d₂, hd₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hN).1 hd
   calc d₁ * d₂ * d' = d₁ * (d₂ * d') := by group
     _ = d₁ * (d' * d₂) := by rw [h₂ d₂ hd₂]
     _ = (d₁ * d') * d₂ := by group
@@ -132,8 +131,8 @@ theorem hall_abelian {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : 
   have hD₂L : D₂ ≤ conjR L t := hT₂.le_borel.trans inf_le_left
   have hDc : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
     rw [hD]
-    exact commute_sup_of_comm (fun a ha b hb => mul_comm_of_cyclic hT₁.cyclic ha hb)
-      (fun a ha b hb => mul_comm_of_cyclic hT₂.cyclic ha hb)
+    exact comm_sup_of (fun a ha b hb => mul_comm_of_isCyclic hT₁.cyclic ha hb)
+      (fun a ha b hb => mul_comm_of_isCyclic hT₂.cyclic ha hb)
       (fun a ha b hb => B.comm_elem a (hD₁L ha) b (hD₂L hb))
   have hDyc : ∀ a ∈ conjR D x₀, ∀ b ∈ conjR D x₀, a * b = b * a := by
     intro a ha b hb
@@ -145,7 +144,7 @@ theorem hall_abelian {B' : Subgroup G} (hH : S2Hall S L D x₀ B') {D₁ D₂ : 
       _ = x₀⁻¹ * b' * x₀ * (x₀⁻¹ * a' * x₀) := by group
   intro a ha b hb
   rw [hH.eq_sup] at ha hb
-  exact commute_sup_of_comm hDc hDyc (B.hall_comm hH hT₁ hT₂ hD) a ha b hb
+  exact comm_sup_of hDc hDyc (B.hall_comm hH hT₁ hT₂ hD) a ha b hb
 
 end S2Base
 

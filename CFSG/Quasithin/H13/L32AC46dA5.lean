@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC46d
 public import CFSG.Quasithin.H13.L32AC46cA5
 public import CFSG.Quasithin.H13.L32AC45c
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -36,20 +37,20 @@ theorem lemma14_7_46_of_A5
     · exact absurd h hl1K
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have hG₀ := lemma14_7_46_amalgam_of_A5 hA5 h4 hN1 h29 h1222 h1332 h1334 h37 h38 h30 h32 h45 G T
     L V H S K hK hHeq n hn hLie hl1K V₂ hV2
   set I₂ := L32A.i2 T V V₂ with hI₂
   set G₀ := I₂ ⊔ K ⊔ T with hG₀def
   have hTG₀ : T ≤ G₀ := le_sup_right
   have hKG₀ : K ≤ G₀ := le_sup_right.trans le_sup_left
-  have hTsyl₀ : IsSylowTwoOf T G₀ := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTG₀
+  have hTsyl₀ : IsSylowTwoOf T G₀ := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTG₀
   obtain ⟨K₀, hK₀, hKK₀⟩ := CFSG.Quasithin.lemma_1_2_4_exists S.hyp.fsu.qtke S.hyp.fsu.simple
     S.hyp.fsu.nonabelian h37 h39 hG₀ hTsyl₀ hKG₀ hKl
   obtain ⟨-, hKL, -, hF918⟩ := h30 G T L V H S K hK
   have hKn := le_normalizer_of_setting h37 h38 S hK hTK
   have hHeq' : conjClosure K T ⊔ (l1 T L V ⊔ T) = H := by
-    rw [conjClosure_T_eq_self hTK]
+    rw [L1295B.conjClosure_eq hTK]
     exact hHeq.symm
   rw [hHeq'] at hF918
   have hF := hF918.toHypF98
@@ -91,7 +92,7 @@ theorem lemma14_7_46_of_A5
       intro hle
       have S₁ := setting_g1 h1332 h1334 S
       have hTsyl₁ : IsSylowTwoOf T (A6.g1 T V) :=
-        isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTG₁
+        isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTG₁
       obtain ⟨K₁, hK₁, hK₀K₁⟩ := CFSG.Quasithin.lemma_1_2_4_exists S.hyp.fsu.qtke
         S.hyp.fsu.simple S.hyp.fsu.nonabelian h37 h39 S₁.hz.1.2 hTsyl₁ hle
         (cComp_subset_lFamily hTG₀ hK₀)
@@ -118,7 +119,7 @@ theorem lemma14_7_46_of_A5
       exact hne (eq_of_card_cStar_eq S.hyp hTG₀ hK₀ hKK₀ hTK (by rw [h60, hc])).symm
     · have hc : Nat.card (cStar K₀) = 168 := by
         rw [Nat.card_congr (cStarEquiv K₀).toEquiv]
-        exact card_of_lieModel_psl_three_two hP
+        exact LieModel.card_psl_three_two hP
       rw [hc] at hdvd
       norm_num at hdvd
 

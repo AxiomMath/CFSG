@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Statement
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -17,9 +18,6 @@ section FStar
 
 variable {G : Type} [Group G]
 
-private theorem fstar_le (Y : Subgroup G) : Fstar Y ≤ Y :=
-  Subgroup.map_subtype_le _
-
 private theorem fstar_subgroupOf (Y : Subgroup G) :
     (Fstar Y).subgroupOf Y = genFittingFStar ↥Y :=
   Subgroup.comap_map_eq_self_of_injective Y.subtype_injective _
@@ -31,15 +29,6 @@ private theorem le_normalizer_fstar (Y : Subgroup G) :
   exact CFSG.ComponentClassification.GeneralizedFitting.normal ↥Y
 
 variable [Finite G]
-
-private theorem centralizer_fstar_le (Y : Subgroup G) :
-    Y ⊓ Subgroup.centralizer (Fstar Y : Set G) ≤ Fstar Y := by
-  intro x hx
-  have hy : (⟨x, hx.1⟩ : ↥Y) ∈ Subgroup.centralizer (genFittingFStar ↥Y : Set ↥Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro u hu
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx.2 (u : G) ⟨u, hu, rfl⟩)
-  exact ⟨_, CFSG.ComponentClassification.GeneralizedFitting.centralizer_le ↥Y hy, rfl⟩
 
 end FStar
 

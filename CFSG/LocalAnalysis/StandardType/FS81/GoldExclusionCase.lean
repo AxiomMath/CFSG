@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt.Basic
 import CFSG.LocalAnalysis.StandardType.FS81.GoldExclusionTr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +56,7 @@ theorem goldExclusionSylow_layer_case {X : Type} [Group X] [Finite X] {A M : Sub
     obtain ⟨htP, htM⟩ := Subgroup.mem_inf.1 ht
     have hnN : (⟨r, hrM⟩ : M) ∈
         Subgroup.normalizer ((A.subgroupOf M : Subgroup M) : Set M) :=
-      (mem_normalizer_subgroupOf_iff hAM ⟨r, hrM⟩).2 hrN
+      (mem_normalizer_subgroupOf_iff' hAM ⟨r, hrM⟩).2 hrN
     have hsPm : (⟨t, htM⟩ : M) ∈ (Pm : Subgroup M) := by
       rw [hPm]
       exact Subgroup.mem_subgroupOf.2 htP
@@ -69,7 +70,7 @@ theorem goldExclusionSylow_layer_case {X : Type} [Group X] [Finite X] {A M : Sub
     apply hn2
     intro n hn
     have hnN : ((n : M) : X) ∈ Subgroup.normalizer (A : Set X) :=
-      (mem_normalizer_subgroupOf_iff hAM n).1 hn
+      (mem_normalizer_subgroupOf_iff' hAM n).1 hn
     have hnR : (n : X) ∈ R := Subgroup.mem_inf.2 ⟨hnN, n.2⟩
     have hnT : (n : X) ∈ T₀ := hRT hnR
     rw [hT₀def] at hnT

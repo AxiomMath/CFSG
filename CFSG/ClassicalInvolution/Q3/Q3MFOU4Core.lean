@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3MFOU4Shape
 public import CFSG.ClassicalInvolution.Q3.Q3MFOU4Diag
 public import CFSG.ClassicalInvolution.Q3.Q3MFOU4Graph
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 

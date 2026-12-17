@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L54Aux
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Transport
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -92,14 +93,6 @@ theorem twoElem_of_mul_self {w : G} (h : w * w = 1) : ∃ n : ℕ, w ^ 2 ^ n = 1
   ⟨1, by simpa [pow_two] using h⟩
 
 omit [Finite G] in
-theorem conj_mem_rightConjugate {M : Subgroup G} {m : G} (hm : m ∈ M) (g : G) :
-    g⁻¹ * m * g ∈ rightConjugate M g := by
-  rw [mem_rightConjugate_iff]
-  have e : g * (g⁻¹ * m * g) * g⁻¹ = m := by group
-  rw [e]
-  exact hm
-
-omit [Finite G] in
 theorem rightConjugate_conj_g (J : Subgroup G) (m g : G) :
     rightConjugate (rightConjugate J g) (g⁻¹ * m * g) = rightConjugate J (m * g) := by
   rw [rightConjugate_mul]
@@ -117,10 +110,10 @@ theorem centralizer_le_of_centralizes {w b : G} (hw1 : w ≠ 1) (hw2 : ∃ n : �
   have hA := L54.isPGroup_zpowers hw2
   have hA1 : Subgroup.zpowers w ≠ ⊥ := fun h => hw1 (Subgroup.zpowers_eq_bot.1 h)
   have hN : rightConjugate J b ≤ Subgroup.normalizer ((Subgroup.zpowers w : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_zpowers (hcomm y hy)
+    fun y hy => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcomm y hy)
   intro k hk
   rw [Subgroup.mem_centralizer_singleton_iff] at hk
-  exact c.normalizer_le hA hA1 hb hN (mem_normalizer_zpowers hk)
+  exact c.normalizer_le hA hA1 hb hN (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hk)
 
 theorem kp {w b h : G} (hw1 : w ≠ 1) (hw2 : ∃ n : ℕ, w ^ 2 ^ n = 1) (hb : b ∈ M)
     (hcb : ∀ x ∈ rightConjugate J b, x * w = w * x)
@@ -154,7 +147,7 @@ theorem comm_J {a : G} (ha : a ∈ M) (hne : rightConjugate J a ≠ J) {x y : G}
 theorem comm_conj_g (g : G) {a b : G} (ha : a ∈ M) (hb : b ∈ M)
     (hne : rightConjugate J (a * g) ≠ rightConjugate J (b * g)) {x y : G}
     (hx : x ∈ rightConjugate J (a * g)) (hy : y ∈ rightConjugate J (b * g)) : x * y = y * x := by
-  have hmem : ∀ m ∈ M, g⁻¹ * m * g ∈ rightConjugate M g := fun m hm => conj_mem_rightConjugate hm g
+  have hmem : ∀ m ∈ M, g⁻¹ * m * g ∈ rightConjugate M g := fun m hm => ComponentClassification.AschbacherTheorem3.conj_mem_rightConjugate hm g
   have key : ∀ m : G, rightConjugate (rightConjugate J g) (g⁻¹ * m * g) =
       rightConjugate J (m * g) := fun m => rightConjugate_conj_g J m g
   refine (c.transport g).comm_conj (hmem a ha) (hmem b hb) ?_ ?_ ?_
@@ -169,7 +162,7 @@ theorem centralizer_le_of_centralizes_g (g : G) {w b : G} (hw1 : w ≠ 1)
     (hw2 : ∃ n : ℕ, w ^ 2 ^ n = 1) (hb : b ∈ M)
     (hcomm : ∀ x ∈ rightConjugate J (b * g), x * w = w * x) :
     Subgroup.centralizer ({w} : Set G) ≤ rightConjugate M g := by
-  refine (c.transport g).centralizer_le_of_centralizes hw1 hw2 (conj_mem_rightConjugate hb g) ?_
+  refine (c.transport g).centralizer_le_of_centralizes hw1 hw2 (ComponentClassification.AschbacherTheorem3.conj_mem_rightConjugate hb g) ?_
   intro x hx
   rw [rightConjugate_conj_g] at hx
   exact hcomm x hx

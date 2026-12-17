@@ -11,21 +11,11 @@ open CFSG.Open CFSG.LieType.BorelTits
 
 variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] {H : Type} [Group H]
 
-theorem semiIso_polar_of_semiIsoQ (Φ : QuadForm F V) {r : Equiv.Perm V}
-    (hr : r ∈ semilinGroup F V) (hΦ : SemiIsoQ Φ r) : SemiIso Φ.polar r := by
-  obtain ⟨τ, hτ⟩ := hΦ
-  refine ⟨τ, fun u v => ?_⟩
-  have h := Φ.Q_add (r u) (r v)
-  rw [← semilin_map_add hr u v] at h
-  simp only [hτ] at h
-  rw [Φ.Q_add u v, map_add, map_add] at h
-  linear_combination -h
-
 theorem singSeq_map_of_semiIsoQ (Φ : QuadForm F V) (ρ : H →* Module.End F V) (Q : Subgroup H)
     {s : Equiv.Perm V} (hs : s ∈ semilinGroup F V) (hsΦ : SemiIsoQ Φ s)
     (hsN : NormQ ρ s Q) (hs'N : NormQ ρ s⁻¹ Q) :
     ∀ j, ∀ w ∈ singSeq Φ ρ Q j, s w ∈ singSeq Φ ρ Q j := by
-  have hpol : SemiIso Φ.polar s := semiIso_polar_of_semiIsoQ Φ hs hsΦ
+  have hpol : SemiIso Φ.polar s := FS.semiIso_polar Φ hs hsΦ
   obtain ⟨τ, hτ⟩ := hsΦ
   intro j w hw
   have hw' := mem_singSeq.mp hw
@@ -42,7 +32,7 @@ theorem singFlag_inv (Φ : QuadForm F V) (ρ : H →* Module.End F V)
   have hsing' : ∀ j, ∀ w ∈ singSeq Φ ρ Q j, r⁻¹ w ∈ singSeq Φ ρ Q j :=
     singSeq_map_of_semiIsoQ Φ ρ Q (inv_mem hr) (semiIsoQ_inv Φ hΦ) h2
       (by rw [inv_inv]; exact h1)
-  have hPolar : SemiIso Φ.polar r := semiIso_polar_of_semiIsoQ Φ hr hΦ
+  have hPolar : SemiIso Φ.polar r := FS.semiIso_polar Φ hr hΦ
   unfold singFlag isoCompletion at hv ⊢
   split_ifs at hv ⊢
   · exact hsing k v hv

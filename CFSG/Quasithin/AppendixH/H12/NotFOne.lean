@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HM22RowMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem not_isFOneModule_of_mhat22
   rintro ⟨A, ⟨hAM, hA1, hAc, hAs⟩, hoff⟩
   have hAs' : ∀ a ∈ A, a * a = 1 := fun a ha => by rw [← pow_two]; exact hAs a ha
   have hfixle : ∀ b ∈ A, fixV A ≤ fixV (Subgroup.zpowers b) := fun b hb v hv =>
-    mem_fixV_zpowers_iff.mpr (hv b hb)
+    mem_fixV_zpowers_iff_apply.mpr (hv b hb)
   have hrk5 := rk_le_of_card_le hAs (card_le_of_le_normalizer hL hz1 hdi (hAM.trans hMN) hAc hAs')
   obtain ⟨⟨b, hbA⟩, hb1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hA1
   have hb1' : b ≠ 1 := fun h1 => hb1 (Subtype.ext h1)
@@ -37,12 +38,12 @@ theorem not_isFOneModule_of_mhat22
       have h1 := le_rkIdx_of_card_le hV hc (j := 8)
         ((Subgroup.card_le_of_le (hfixle b hbA)).trans (by simpa using hb))
       omega
-    · obtain ⟨b', hb'A, hb'1, hb'b⟩ := exists_ne_of_two_lt_card (A := A) (by omega) b
+    · obtain ⟨b', hb'A, hb'1, hb'b⟩ := exists_mem_ne_two (A := A) (by omega) b
       obtain ⟨v, hv, hv'⟩ := hne b (hAL hbA) b' (hAL hb'A) (hAs' b hbA) (hAs' b' hb'A) hb1' hb'1
         (hAc b hbA b' hb'A) (Ne.symm hb'b)
       have hlt : fixV A < fixV (Subgroup.zpowers b) := by
         refine lt_of_le_of_ne (hfixle b hbA) fun heq => hv' ?_
-        have h1 : v ∈ fixV A := heq ▸ mem_fixV_zpowers_iff.mpr hv
+        have h1 : v ∈ fixV A := heq ▸ mem_fixV_zpowers_iff_apply.mpr hv
         exact h1 b' hb'A
       have hcard := Subgroup.card_lt_of_lt hlt
       obtain ⟨j, hj⟩ := exists_card_eq_four_pow hV hz3 hzf (fixV A) fun x hx a ha => by
@@ -104,7 +105,7 @@ theorem not_isFOneModule_of_mhat22
       have hle : fixV A ≤ fixV (A ⊓ L) ⊓ fixV (Subgroup.zpowers a) := fun v hv =>
         ⟨fun c hc => hv c (Subgroup.mem_inf.mp hc).1, hfixle a haA hv⟩
       have hXb : fixV (A ⊓ L) ≤ fixV (Subgroup.zpowers b0) := fun v hv =>
-        mem_fixV_zpowers_iff.mpr (hv b0 hb0)
+        mem_fixV_zpowers_iff_apply.mpr (hv b0 hb0)
       have h16 : Nat.card ↥(fixV A) ≤ 2 ^ 4 := by
         have h1 : Nat.card ↥(fixV A) ^ 2 ≤ (2 ^ 4) ^ 2 := by
           calc Nat.card ↥(fixV A) ^ 2

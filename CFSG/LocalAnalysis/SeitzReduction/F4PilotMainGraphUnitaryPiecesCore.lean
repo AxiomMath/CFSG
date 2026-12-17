@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,13 +14,6 @@ open scoped commutatorElement
 section Core
 
 variable {M P : Type*} [Group M] [Group P]
-
-theorem uPiece_map_centralizer_le (j : M →* P) (S : Subgroup M) :
-    (centralizer (S : Set M)).map j ≤ centralizer ((S.map j : Subgroup P) : Set P) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨s, hs, rfl⟩
-  rw [← map_mul, ← map_mul, mem_centralizer_iff.1 hx s hs]
 
 theorem uPiece_comap_centralizer_le (j : M →* P) (hj : Function.Injective j) (S : Subgroup M) :
     (centralizer ((S.map j : Subgroup P) : Set P)).comap j ≤ centralizer (S : Set M) := by

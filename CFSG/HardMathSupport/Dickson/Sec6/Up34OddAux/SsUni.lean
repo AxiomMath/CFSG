@@ -17,12 +17,6 @@ section Core
 
 variable {ℓ f n : ℕ} {K : Type} [Field K]
 
-theorem noL34Layer_primeFormConjHom (hO : LieOrderFormulasInput) (h : UnitaryFieldData ℓ f K)
-    (hℓ : 5 ≤ ℓ) (A : primeFormUnitary h (idGram K n)) {c : Kˣ}
-    (hA : (A : GL (Fin n) K) ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
-    NoL34Layer (primeFormConjHom h (idGram K n) A) :=
-  LieSemisimple.noL34Layer_primeFormConjHom_aux hO h hℓ A hA
-
 theorem noL34Layer_of_mem_primeFormD (hO : LieOrderFormulasInput) (h : UnitaryFieldData ℓ f K)
     (hℓ : 5 ≤ ℓ) (hn : 3 ≤ n) {ψ : MulAut (primeFormP h (idGram K n))}
     (hψD : ψ ∈ primeFormD h (idGram K n)) (hψ3 : ψ ^ 3 = 1) : NoL34Layer ψ := by
@@ -32,7 +26,7 @@ theorem noL34Layer_of_mem_primeFormD (hO : LieOrderFormulasInput) (h : UnitaryFi
     omega
   have h1 : primeFormConjHom h (idGram K n) (A ^ 3) = 1 := by rw [map_pow]; exact hψ3
   obtain ⟨c, -, hc⟩ := (primeFormConjHom_eq_one_iff hn hq (A ^ 3)).mp h1
-  exact noL34Layer_primeFormConjHom hO h hℓ A (c := c) (by rw [← Subgroup.coe_pow]; exact hc)
+  exact LieSemisimple.noL34Layer_primeFormConjHom_aux hO h hℓ A (c := c) (by rw [← Subgroup.coe_pow]; exact hc)
 
 end Core
 

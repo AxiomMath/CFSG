@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafSpor
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMathieuCase
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesB
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRu
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -32,11 +33,11 @@ theorem not_isL34Type_of_comps {s : TauCeti.SporadicName}
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by
     rw [sq]; exact MulEquiv.ext fun y => h.1 y) hσ1
   have hcore := CatLeaf.oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-    (CatLeaf.mulAut_oddCore_eq_bot_of_sporadicOddCoreFree hfree hna e) hσ2
+    (HarrisLit.N36.mulAut_oddCore_eq_bot hfree hna e) hσ2
   obtain ⟨hcomp, ⟨eZ⟩⟩ := h.isComponent_of_oddCore hcore
   set L := P.subgroupOf (fixedSubgroup σ) with hLdef
   have hsL : SmallCentralQuotient L :=
-    Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eZ hL))
+    Or.inr (Or.inr (LieModel.of_mulEquiv eZ hL))
   have key : ∀ {F : Subgroup S} (hF : fixedSubgroup σ = F),
       IsComponent (L.map (MulEquiv.subgroupCongr hF).toMonoidHom) ∧
         SmallCentralQuotient (L.map (MulEquiv.subgroupCongr hF).toMonoidHom) := by

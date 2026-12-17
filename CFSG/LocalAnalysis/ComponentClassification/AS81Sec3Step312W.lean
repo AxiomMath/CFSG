@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step38Rho
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step312Lin
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,28 +39,6 @@ theorem mem_centerIn_rightConjugate_iff (H : Subgroup G) (g x : G) :
 
 variable [Finite G]
 
-theorem Sec312.exists_mem_normalizer_of_lt
-    {S H : Subgroup G} (hS : IsPGroup 2 S) (hHS : H ≤ S) (hne : H ≠ S) :
-    ∃ x ∈ S, x ∈ normalizer (H : Set G) ∧ x ∉ H := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : H.subgroupOf S < ⊤ :=
-    lt_top_iff_ne_top.2 fun h => hne (le_antisymm hHS (Subgroup.subgroupOf_eq_top.1 h))
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨x, x.2, ?_, hxn⟩
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · intro hh
-    have := (hx ⟨h, hHS hh⟩).1 (by simpa [Subgroup.mem_subgroupOf] using hh)
-    simpa [Subgroup.mem_subgroupOf] using this
-  · intro hh
-    have hhS : h ∈ S := by
-      have : (x : G)⁻¹ * (x * h * x⁻¹) * x ∈ S :=
-        S.mul_mem (S.mul_mem (S.inv_mem x.2) (hHS hh)) x.2
-      simpa [mul_assoc] using this
-    have := (hx ⟨h, hhS⟩).2 (by simpa [Subgroup.mem_subgroupOf] using hh)
-    simpa [Subgroup.mem_subgroupOf] using this
-
 end General
 
 namespace XSub
@@ -87,7 +67,7 @@ theorem two_le_pRank_of_mem {H : Subgroup G} {a : G} (haQ : a ∈ D.Q₁) (haH :
   have hmemL : ∀ w ∈ L, w = 0 ∨ w = D.cl a := by
     intro w hw
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hw
-    rcases Sec312.zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact Or.inl (zero_smul _ _)
     · exact Or.inr (one_smul _ _)
   have hE : D.clPre L ≤ H := by
@@ -123,7 +103,7 @@ theorem conj_eq_of_mem_zpowers {g : G} (hg : g ∈ centralizer ({D.z} : Set G)) 
 @[expose] noncomputable def conj (g : G) (hg : g ∈ centralizer ({D.z} : Set G)) : XSub G where
   Q₁ := rightConjugate D.Q₁ g
   z := D.z
-  extraspecial := CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     (Subgroup.equivMapOfInjective D.Q₁ (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective) D.extraspecial
   center_eq := by
@@ -489,7 +469,7 @@ theorem exists_isSylowOf_weaklyClosed
     exact hT'
   exfalso
   obtain ⟨t, htT', htN, htT₀⟩ :=
-    Sec312.exists_mem_normalizer_of_lt hT'.isPGroup hT₀T' heq
+    exists_normalizer_gt hT'.isPGroup hT₀T' heq
   have htC : t ∈ C := hT'.le htT'
   have hQt : rightConjugate D.Q₁ t ≤ T₀ := by
     have h1 : rightConjugate T₀ t = T₀ := (rightConjugate_eq_self_iff T₀ t).mpr htN
@@ -502,7 +482,7 @@ theorem exists_isSylowOf_weaklyClosed
     sup_le hT₀T' (zpowers_le.mpr htT')
   have hsup := hT₀.eq_of_le le_sup_left (sup_le hT₀.le (zpowers_le.mpr htNQ))
     (hT'.isPGroup.to_le hle)
-  exact htT₀ (hsup ▸ mem_sup_right (mem_zpowers t))
+  exact htT₀ (hsup ▸ Subgroup.mem_sup_right (mem_zpowers t))
 
 omit [Finite G] in
 theorem comm_of_mem_zpowers {x c : G} (hx : x ∈ centralizer ({D.z} : Set G))

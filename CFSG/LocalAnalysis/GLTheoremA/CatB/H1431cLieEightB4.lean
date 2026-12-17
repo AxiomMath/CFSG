@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieEightSp8
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cInspSp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cMult
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -96,7 +97,7 @@ theorem lieSEightAt_B4 (hGA : CFSG.Open.GriessAllModelsStatement) (hStar : LieSE
   let := hKfield
   have := hKfin
   have hK8 : Nat.card K = 8 := by rw [hKcard]; norm_num
-  have : CharP K 2 := lieSEight_charP_two hK8
+  have : CharP K 2 := charP_two_of_card_eight hK8
   have hπ : Function.Bijective (QuotientGroup.mk' (Subgroup.center Y)) :=
     ⟨(MonoidHom.ker_eq_bot_iff _).1 (by rw [QuotientGroup.ker_mk', hZ]),
       QuotientGroup.mk'_surjective _⟩
@@ -118,7 +119,7 @@ theorem lieSEightAt_B4 (hGA : CFSG.Open.GriessAllModelsStatement) (hStar : LieSE
     (by norm_num) hβ hβ3
   have hZP : Subgroup.center (StatedProj (StatedSp 4 K)) = ⊥ := by
     rw [← Subgroup.map_center_eq eY, hZ, Subgroup.map_bot]
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZP
+  have hinj := conj_injective_of_center_bot hZP
   have hx₀3 : x₀ ^ 3 = 1 := by
     apply hinj
     rw [map_pow, hx₀, hβ3, map_one]
@@ -162,7 +163,7 @@ theorem lieSEightAt_B4 (hGA : CFSG.Open.GriessAllModelsStatement) (hStar : LieSE
       apply hinn
       refine ⟨eY a, ?_⟩
       rw [h]
-      exact (CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj eY a).symm
+      exact (congr_mulAutConj eY a).symm
     have h9 := hrk U hU1 hU2 hUC E hEC hEN hE hZE hne
     exact absurd (hc27.trans h9) (by norm_num)
 

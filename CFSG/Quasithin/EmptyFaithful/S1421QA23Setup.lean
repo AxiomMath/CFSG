@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA15R
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtB42ListFTypes
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtLJComm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtLJCtx
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -36,7 +37,7 @@ theorem Core3Ctx.commutator_thompsonJ_eq (h210 : Lemma14210) (c : Core3Ctx T M H
   have hSyl : IsSylowTwoOf (sOf T K1) (L ⊔ sOf T K1) := hG0 ▸ isSylowTwoOf_g0 c.inM c.sylow
   have hSN : sOf T K1 ≤ Subgroup.normalizer (L : Set G) :=
     ((le_sup_right : sOf T K1 ≤ L ⊔ sOf T K1).trans hG0.symm.le).trans c.g0Of_le_normalizer
-  have hJS : thompsonJ (sOf T K1) ≤ sOf T K1 := thompsonJ_le_self151 _
+  have hJS : thompsonJ (sOf T K1) ≤ sOf T K1 := S152Fin.thompsonJ_le_left _
   refine LJ.commutator_thompsonJ_eq_of_le_normalizer hSyl (subnormal_of_mem_cComp hLX)
     (hJS.trans hSN) (perfect_of_mem_cComp hLX) hq (M := Subgroup.normalizer
       (thompsonJ (sOf T K1) : Set G)) le_rfl fun h => c.not_le_mc ?_
@@ -83,7 +84,7 @@ theorem Core3Ctx.listTypes
   have hred := C1GN.isTwoReducedIn_VZ hX hSyl
   have hVe : IsElemAbelian 2 (VZ S (L ⊔ S)) := hred.2.2.1
   have : IsMulCommutative ↥(VZ S (L ⊔ S)) := hVe.1
-  have hO2 := LJ.pCoreOf_le_centralizer hred
+  have hO2 := H13.U3.pCoreOf_le_centralizer_of_reduced hred
   have hLnV : ¬ L ≤ Subgroup.centralizer (VZ S (L ⊔ S) : Set G) := by
     intro hLV
     apply c.not_le_mc
@@ -109,7 +110,7 @@ theorem Core3Ctx.listTypes
   have hLN : L ≤ Subgroup.normalizer (VZ S (L ⊔ S) : Set G) := le_sup_left.trans hred.2.1
   have hsub : IsSubnormal L (L ⊔ S) := subnormal_of_mem_cComp hLX
   have hO2L : pCoreOf 2 L ≤ Subgroup.centralizer (VZ S (L ⊔ S) : Set G) := fun x hx =>
-    hO2 (S151S5.pCoreOf_le_of_isSubnormal' hsub hx)
+    hO2 (H13.A5.pCoreOf_two_le_of_subnormal hsub hx)
   have hle : CFSG.pCore 2 ↥L ≤ (InternalSec.autOnHom hLN).ker := by
     intro x hx
     rw [InternalSec.mem_ker_autOnHom]
@@ -132,13 +133,13 @@ theorem Core3Ctx.listTypes
     CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hq hρs hne
   have hker := CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple hq hne
   have hlist := SBc3.autOn_mem_list_of_component h56 hVe hred hSQ hLcJ hY'
-  have hSQL : SQTKGroup ↥L := B5.sqtk_of_le hSQ le_sup_left
+  have hSQL : SQTKGroup ↥L := InternalSec.sqtkGroup_mono hSQ le_sup_left
   have hSQX : SQTKGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
     InternalSec.sqtkGroup_of_surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
       (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup)
       hSQL
   have hO2X : CFSG.pCore 2 (↥L ⧸ CFSG.pCore 2 ↥L) = ⊥ :=
-    Setup.Campbell.pCore_quotient_pCore_eq_bot' 2
+    SteinbergBS.pCore_quotient_pCore_eq_bot 2
   exact B42ListF.list_of_b56 hcover hG2 hq hSQX hO2X hY' ρ hρs hker hlist
 
 end S1421

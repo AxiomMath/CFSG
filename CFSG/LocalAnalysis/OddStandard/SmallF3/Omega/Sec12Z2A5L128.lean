@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5Clo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKGroup
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127K
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -39,7 +42,7 @@ theorem isKGroupCat_secNb {G : Type} [Group G] [Finite G] (hs : IsSimpleGroup G)
   have hKN : CFSG.SectionRank.IsKGroupCat ↥(secN V) :=
     CFSG.ComponentClassification.UnbalancingLocal.kGroupOver_of_kProper
       (fun e h => CFSG.SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => CFSG.ComponentClassification.UnbalancingLocal.catalog_of_abelian_simple
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative
         S hcomm) hK (secN V) hne
   exact isKGroupCat_autIn hKN
 
@@ -70,13 +73,13 @@ theorem asc82Lemma128K_of (hp : Asc82Pre11) (h123 : Asc82Lemma123) (h124 : Asc82
     by_contra hn
     apply ht1
     rw [betaOf, dite_eq_right hn]
-  have ht2 : t * t = 1 := sec126_mul_self_of_orderOf hctx.involution
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hctx.involution
   have hτ2 : betaOf (secV t S L E) t * betaOf (secV t S L E) t = 1 := by
     rw [← sec127_betaOf_mul htN htN, ht2, sec127_betaOf_one]
   obtain ⟨hKeq, ⟨e⟩⟩ := h125b G t L S z K1 K2 E hctx
   have hKcard : Nat.card ↥(autIn (secN (secV t S L E) ⊓ centralizer ({t} : Set G))
       (secV t S L E)) = 120 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, sec127_card_alt5_type]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alternatingGroup_fin_five]
     have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
       rw [Nat.card_eq_fintype_card]
       rfl

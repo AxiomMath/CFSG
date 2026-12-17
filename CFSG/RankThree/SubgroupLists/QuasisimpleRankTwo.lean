@@ -4,6 +4,7 @@ public import CFSG.RankThree.SubgroupLists.SL3Involutions
 public import CFSG.Milestones.LR_rank_two_isomorphism_types
 public import CFSG.Assembly.LowTwoRank
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,14 +14,11 @@ open Matrix CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem two_ne_zero_of_odd_card (hK : Odd (Nat.card K)) : (2 : K) ≠ 0 :=
-  CFSG.Wreathed.OddLinearThreeCentralizerCore.two_ne_zero K hK
-
 theorem twoRank_le_two_of_det_eq_one (hK : Odd (Nat.card K)) {H : Subgroup (GL (Fin 3) K)}
     (hdet : ∀ x ∈ H, (x : Matrix (Fin 3) (Fin 3) K).det = 1) :
     CFSG.Assembly.twoRank H ≤ 2 := by
   classical
-  have h2 := two_ne_zero_of_odd_card hK
+  have h2 := two_ne_zero_of_odd_card' hK
   unfold CFSG.Assembly.twoRank CFSG.Assembly.pRank
   refine csSup_le ⟨0, ⊥, bot_le, ?_, by simp⟩ ?_
   · refine ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => ?_⟩

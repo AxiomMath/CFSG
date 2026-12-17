@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleField
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofL3Plus
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofUniFix
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -17,16 +18,6 @@ open scoped commutatorElement
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem commutator_mul_central {a b z w : G} (hz : ∀ g, g * z = z * g)
-    (hw : ∀ g, g * w = w * g) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ =
-      a * (z * (b * w)) * z⁻¹ * a⁻¹ * (b * w)⁻¹ := by group
-  rw [h1, ← hz (b * w)]
-  have h2 : a * (b * w * z) * z⁻¹ * a⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-  rw [h2, ← hw a⁻¹]
-  group
 
 theorem eq_of_subnormal_of_le_simple {K P C : Subgroup G} (hKP : K ≤ P) (hPC : P ≤ C)
     (hsub : (K.subgroupOf C).IsSubnormal) (hP : IsSimpleGroup P) (hnt : K ≠ ⊥) : K = P := by

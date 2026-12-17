@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.QTGen4.Recog.Ku.A6ModelB
 public import CFSG.GH74.QTGen4.Recog.Ku.A6Model
 public import CFSG.Quasithin.Recognition.HSType15a
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -47,17 +49,11 @@ theorem coordMap_gram {ω : A → A → ZMod 2} (hω : IsPolarForm ω) {b : Fin 
   simp only [coordMap, hω.mul_left, hω.mul_right, zp_form hω, hG]
   simp [sympGram, spForm]
 
-theorem zmod2_eq_zero_of_ne_one : ∀ a : ZMod 2, a ≠ 1 → a = 0 := by decide
-theorem zmod2_eq_one_of_ne_zero : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-theorem zmod2_add_eq_zero_iff : ∀ a c : ZMod 2, a + c = 0 → a = c := by decide
-theorem zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
-theorem zmod2_add_self_zero : ∀ a : ZMod 2, a + a = 0 := by decide
-
 theorem exists_form_one {ω : A → A → ZMod 2} (hnd : ∀ x : A, (∀ w, ω x w = 0) → x = 1)
     {z : A} (hz : z ≠ 1) : ∃ x, ω z x = 1 := by
   by_contra h
   push Not at h
-  exact hz (hnd z fun w => zmod2_eq_zero_of_ne_one _ (h w))
+  exact hz (hnd z fun w => ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ (h w))
 
 theorem exists_form_on_kernel {ω : A → A → ZMod 2} (hω : IsPolarForm ω)
     (hsq : ∀ x : A, x * x = 1) (hnd : ∀ x : A, (∀ w, ω x w = 0) → x = 1)
@@ -67,7 +63,7 @@ theorem exists_form_on_kernel {ω : A → A → ZMod 2} (hω : IsPolarForm ω)
   push Not at h
   obtain ⟨x, hx⟩ := exists_form_one hnd hz1
   have hker : ∀ v, ω z v = 0 → ω z' v = 0 := fun v hv =>
-    zmod2_eq_zero_of_ne_one _ (h v hv)
+    ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ (h v hv)
   have claim : ∀ v, ω z' v = ω z v * ω z' x := by
     intro v
     rcases zmod2_cases (ω z v) with h0 | h1
@@ -75,11 +71,11 @@ theorem exists_form_on_kernel {ω : A → A → ZMod 2} (hω : IsPolarForm ω)
       exact hker v h0
     · have hv' : ω z (v * x) = 0 := by
         rw [hω.mul_right z v x, h1, hx]
-        exact zmod2_one_add_one
+        exact one_add_one_zmod_two
       have h3 := hker _ hv'
       rw [hω.mul_right z' v x] at h3
       rw [h1, one_mul]
-      exact zmod2_add_eq_zero_iff _ _ h3
+      exact zmod_two_eq_of_add _ _ h3
   rcases zmod2_cases (ω z' x) with hc | hc
   · apply hz'1
     apply hnd
@@ -89,7 +85,7 @@ theorem exists_form_on_kernel {ω : A → A → ZMod 2} (hω : IsPolarForm ω)
       apply hnd
       intro w
       rw [hω.mul_left z' z w, claim w, hc, mul_one]
-      exact zmod2_add_self_zero _
+      exact two_add_self _
     apply hzz
     calc z' = z' * (z * z) := by rw [hsq z, mul_one]
       _ = z' * z * z := (mul_assoc _ _ _).symm
@@ -106,15 +102,15 @@ theorem exists_pair {ω : A → A → ZMod 2} (hω : IsPolarForm ω)
     · exact ⟨x, hx, hc⟩
     · refine ⟨x * w, ?_, ?_⟩
       · rw [hω.mul_right z x w, hx, hw0, add_zero]
-      · rw [hω.mul_right z' x w, zmod2_eq_one_of_ne_zero _ hc, hw1]
-        exact zmod2_one_add_one
+      · rw [hω.mul_right z' x w, zmod2_eq_one _ hc, hw1]
+        exact one_add_one_zmod_two
   by_cases hb : ω b1 w = 0
   · exact ⟨b1, w, hb1z, hb1z', hw0, hw1, hb⟩
   · refine ⟨b1, w * z, hb1z, hb1z', ?_, ?_, ?_⟩
     · simp [hω.mul_right z w z, hw0, hω.alt]
     · rw [hω.mul_right z' w z, hw1, hω.symm' z' z, hzz', add_zero]
-    · rw [hω.mul_right b1 w z, zmod2_eq_one_of_ne_zero _ hb, hω.symm' b1 z, hb1z]
-      exact zmod2_one_add_one
+    · rw [hω.mul_right b1 w z, zmod2_eq_one _ hb, hω.symm' b1 z, hb1z]
+      exact one_add_one_zmod_two
 
 theorem symp_basis {ω : A → A → ZMod 2} (hω : IsPolarForm ω)
     (hsq : ∀ x : A, x * x = 1) (hnd : ∀ x : A, (∀ w, ω x w = 0) → x = 1)
@@ -141,7 +137,7 @@ theorem coordMap_inj_of_gram {ω : A → A → ZMod 2} (hω : IsPolarForm ω) {b
     exact coordMap_gram hω hG u' (spE k)
   have key : ∀ k, spForm (u + v) (spE k) = 0 := by
     intro k
-    rw [spForm_add_left, ← hk u k, ← hk v k, h, zmod2_add_self_zero]
+    rw [spForm_add_left, ← hk u k, ← hk v k, h, two_add_self]
   have h0 : u + v = 0 := spForm_nondeg (u + v) key
   calc u = (u + v) + v := by rw [add_assoc, add_self_sp, add_zero]
     _ = 0 + v := by rw [h0]

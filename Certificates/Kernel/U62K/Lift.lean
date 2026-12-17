@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.U62CoversB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.U62CoversLarge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.YS14.Fi23T2Tab
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -128,8 +129,8 @@ theorem u_sylow_iso' {Tsub : Subgroup CFSG.Sporadic.Fi23.J} (hle : Tsub ≤ lvl 
   intro S
   have hcardT : Nat.card ↥(Tsub.subgroupOf (lvl 2)) =
       2 ^ (Nat.card ↥(lvl 2)).factorization 2 := by
-    rw [card_lvl_two, show (36787322880 : ℕ) = 2 ^ 17 * 280665 by norm_num,
-      CFSG.EvenSporadicStandard.YS14.factorization_two_pow_mul 17 280665 (by norm_num),
+    rw [CFSG.LocalAnalysis.GLTheoremA.H1017.Fi23Twist.card_lvl_two, show (36787322880 : ℕ) = 2 ^ 17 * 280665 by norm_num,
+      CFSG.factorization_two_pow_mul 17 280665 (by norm_num),
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hcard]
     norm_num
   let T₀ : Sylow 2 ↥(lvl 2) := Sylow.ofCard (Tsub.subgroupOf (lvl 2)) hcardT

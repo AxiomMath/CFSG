@@ -34,8 +34,8 @@ theorem Cfg.mem_cfgM_of_mul_self_eq_one_of_mem_sup (c : Cfg T T₁) {t : G} (htt
   by_cases hsM : s ∈ cfgM T T₁
   · exact (cfgM T T₁).mul_mem (Cfg.normIn_le_cfgM_right T T₁ hb) hsM
   · exfalso
-    have hbb : b * b = 1 := elemAbelian_mul_self c.wc₁.1 (normIn_le _ _ hb)
-    have hss : s * s = 1 := elemAbelian_mul_self c.wc.1 hs
+    have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 (normIn_le _ _ hb)
+    have hss : s * s = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 hs
     have hcomm : s * b = b * s := by
       have h1 : (b * s)⁻¹ = b * s := inv_eq_of_mul_eq_one_right htt
       rwa [mul_inv_rev, inv_eq_of_mul_eq_one_right hss, inv_eq_of_mul_eq_one_right hbb] at h1
@@ -53,7 +53,7 @@ theorem Cfg.commute_conj_L₁ (c : Cfg T T₁) {h : G} (hh : h ∈ Subgroup.norm
     rw [← normIn_conj, hhT]
   have hwc₂ : IsWC (conjSubgroup h T₁) := c.wc₁.conj h
   have hTT₂ : T ⊓ conjSubgroup h T₁ = ⊥ := by
-    have h1 := conjSubgroup_inf h T T₁
+    have h1 := RankThree.GF2n.conjSubgroup_inf h T T₁
     rw [hhT, c.inf] at h1
     exact h1.symm.trans (Subgroup.map_bot _)
   by_cases hT₂ : conjSubgroup h T₁ = T₁
@@ -72,7 +72,7 @@ theorem Cfg.commute_conj_L₁ (c : Cfg T T₁) {h : G} (hh : h ∈ Subgroup.norm
       have h1 : t ∈ T ⊓ conjSubgroup h T₁ := ⟨htT, htT₂⟩
       rwa [hTT₂, Subgroup.mem_bot] at h1)
     have htt : t * t = 1 :=
-      elemAbelian_mul_self (isElemAbelian_conjSubgroup c.wc₁.1 h) htT₂
+      Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup c.wc₁.1 h) htT₂
     have htM : t ∈ cfgM T T₁ := c.mem_cfgM_of_mul_self_eq_one_of_mem_sup htt ht.2 htT
     obtain ⟨a, ha, b, hb, hab⟩ := c.mem_cfgM_iff.1 htM
     have hb1 : b ≠ 1 := by
@@ -91,7 +91,7 @@ theorem Cfg.commute_conj_L₁ (c : Cfg T T₁) {h : G} (hh : h ∈ Subgroup.norm
     have hcommL : ∀ x ∈ conjSubgroup h (normIn T₁ T), ∀ y ∈ normIn T T₁, x * y = y * x :=
       fun x hx y hy => mul_comm_of_mem_inf_normalizer hTT₂ (hL₂T₂ x hx) (hL₂N x hx)
         (normIn_le _ _ hy) (hMN y (Cfg.normIn_le_cfgM_left T T₁ hy))
-    have haa : a * a = 1 := elemAbelian_mul_self c.wc.1 (normIn_le _ _ ha)
+    have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 (normIn_le _ _ ha)
     have hbat : b = a * t := by rw [hab, ← mul_assoc, haa, one_mul]
     have hxb : ∀ x ∈ conjSubgroup h (normIn T₁ T), x * b = b * x := by
       intro x hx

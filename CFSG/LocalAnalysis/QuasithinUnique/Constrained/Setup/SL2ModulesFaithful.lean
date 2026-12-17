@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

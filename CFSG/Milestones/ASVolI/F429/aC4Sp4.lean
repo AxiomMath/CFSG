@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.F429.aC4Gen
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsSpAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,10 +25,10 @@ theorem burnsideF429a_key_of_model₂ {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
   have hφx : ∀ x : C, φ x = ((Ψ x : ↥Gp) : E) := fun x => rfl
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (P₁ ⊓ P₂).map Ψ.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, h₁, h₂, Subgroup.map_inf_eq _ _ _ Ψ.injective]
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (P₁ ⊓ P₂).map φ := burnsideF429_inf_eq_map Ψ hB
-  have hG₁ : Gp ⊓ M₁ = P₁.map φ := burnsideF429_inf_eq_map Ψ h₁
-  have hG₂ : Gp ⊓ M₂ = P₂.map φ := burnsideF429_inf_eq_map Ψ h₂
+    rw [inf_subgroupOf', h₁, h₂, Subgroup.map_inf_eq _ _ _ Ψ.injective]
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (P₁ ⊓ P₂).map φ := burnsideF4m_inf_eq_map Ψ hB
+  have hG₁ : Gp ⊓ M₁ = P₁.map φ := burnsideF4m_inf_eq_map Ψ h₁
+  have hG₂ : Gp ⊓ M₂ = P₂.map φ := burnsideF4m_inf_eq_map Ψ h₂
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = U.map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hU]
   let β : MulAut C := (Ψ.trans (burnsideF4d_rho Gp r)).trans Ψ.symm

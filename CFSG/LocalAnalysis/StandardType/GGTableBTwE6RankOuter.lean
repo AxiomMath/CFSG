@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectW
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.Quasithin.Background.A3Structure36BPrime
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -28,12 +30,6 @@ namespace TwE6Rank
 section ElemAbelian
 
 variable {G H : Type*} [Group G] [Group H] {p : ℕ}
-
-theorem isElemAbelian_comap {f : G →* H} (hf : Function.Injective f) {A : Subgroup H}
-    (hA : IsElemAbelian p A) : IsElemAbelian p (A.comap f) := CFSG.Open.IsElemAbelian.comap hA hf
-
-theorem isElemAbelian_map (f : G →* H) {A : Subgroup G} (hA : IsElemAbelian p A) :
-    IsElemAbelian p (A.map f) := CFSG.SectionRank.isElemAbelian_map hA _
 
 end ElemAbelian
 
@@ -50,7 +46,7 @@ theorem card_le_four_E6
     {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hpq : p ∣ Nat.card k + 1) {B : Subgroup (adjointGroup Tag.E6 k)} (hB : IsElemAbelian p B) :
     Nat.card B ≤ p ^ 4 := by
-  have h5 := CFSG.LieType.SeitzGeneration.five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have he := orderOf_natCast_eq_two hp (by omega) hpq
   have hpk : ¬ p ∣ Nat.card k := fun h => by
     have h1 : p ∣ 1 := (Nat.dvd_add_right h).1 hpq
@@ -136,7 +132,7 @@ theorem card_le_four_of_outer {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Cha
       rw [show ι ⟨g, hg.1⟩ = _ from hge]
       exact ⟨φ a, ⟨a, ha, rfl⟩, rfl⟩, hge⟩
   have hB : IsElemAbelian p (A''.comap ι) :=
-    isElemAbelian_comap hι (isElemAbelian_map _ (isElemAbelian_map _ hA))
+    LocalAnalysis.UniquenessCase.PartTwo.s16g_isElemAbelian_comap hι (ExcFrames.isElemAbelian_map_frame _ (ExcFrames.isElemAbelian_map_frame _ hA))
   have hpS : p ∣ Nat.card S + 1 := by rw [hS]; exact hpq
   calc Nat.card A = Nat.card (A.map φ.toMonoidHom) :=
         (Subgroup.card_map_of_injective φ.injective).symm
@@ -189,7 +185,7 @@ theorem card_le_four_of_outer_recipeR (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) 
     exact h
   rw [← Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   refine card_le_four_of_outer hn hK _ (iterateFrobenius_def 2 n) hp hp3 hpq hα hαo
-    (isElemAbelian_map _ hA) ?_
+    (ExcFrames.isElemAbelian_map_frame _ hA) ?_
   rintro _ ⟨a, ha, rfl⟩
   change α (e a) = e a
   rw [hαx, MulEquiv.symm_apply_apply, hfix a ha]
@@ -216,7 +212,7 @@ theorem ggTwE6EndNodeInput_of_inner
   rw [TwE6Delta.liftRank_of_ne hp3]
   intro A hA h5 _ hU
   obtain ⟨U, hU1, hU2, hUN⟩ := hU
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   have hp3' : 3 < p := by
     have := hp.two_le
     omega

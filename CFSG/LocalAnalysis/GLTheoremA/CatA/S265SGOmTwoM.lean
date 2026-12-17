@@ -21,7 +21,6 @@ import CFSG.Quasithin.Vol2.Ch10StatementsInputs
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS3
-import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -30,8 +29,9 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914E
 import CFSG.RankThree.PartTwo.Sec20.OneSteps
 import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-import CFSG.Walter.J1Props
 import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -51,7 +51,7 @@ theorem SG.conclB_rMinus_two (K : Type) [Field K] [Finite K] (b c : K) (hK : Nat
         (∃ a b : A, a * b ≠ b * a) ∧ 3 ∣ Nat.card A := by
   intro X hX _ d hdX hd1 J hJ hcat
   exfalso
-  obtain ⟨φ⟩ := CatB.exists_ringEquiv_zmod_two hK
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two hK
   have hφ : φ b = 1 ∧ φ c = 1 := by
     have key : ∀ b' c' : ZMod 2, (∀ s : ZMod 2, s ^ 2 + b' * s + c' ≠ 0) → b' = 1 ∧ c' = 1 := by
       decide
@@ -63,9 +63,9 @@ theorem SG.conclB_rMinus_two (K : Type) [Field K] [Finite K] (b c : K) (hK : Nat
       (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ fun v =>
         CFSG.ClassicalInvolution.Upgrade.statedQuadMinus_comp φ hφ.1 hφ.2 v))⟩
   have hirr : ∀ s : GaloisField 2 1, s ^ 2 + 1 * s + 1 ≠ 0 := fun s => by
-    rcases RonanK429F.gf2_eq_zero_or_one s with rfl | rfl
+    rcases gf2_eq_zero_or_one s with rfl | rfl
     · simp
-    · rw [one_pow, one_mul, RonanK429F.gf2_one_add_one, zero_add]
+    · rw [one_pow, one_mul, gf2_one_add_one, zero_add]
       exact one_ne_zero
   have hJdvd : Nat.card (J ⧸ Subgroup.center J) ∣ 2 ^ 12 * 3 ^ 4 * 5 * 7 * 17 := by
     have h2 := Subgroup.card_subgroup_dvd_card J
@@ -75,7 +75,7 @@ theorem SG.conclB_rMinus_two (K : Type) [Field K] [Finite K] (b c : K) (hK : Nat
   have h7 : 7 ∣ Nat.card (Subgroup.centralizer ({e d} : Set RonanK429F.Om8)) := by
     have hle : J.map (e : OrthRest.RMinus K 3 b c →* RonanK429F.Om8) ≤
         Subgroup.centralizer ({e d} : Set RonanK429F.Om8) := by
-      rw [← HSubT.map_centralizer_singleton e d]
+      rw [← t1428_map_centralizer e d]
       exact Subgroup.map_mono hJ.1
     have h2 := Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective (f := (e : OrthRest.RMinus K 3 b c →* RonanK429F.Om8))
@@ -93,7 +93,7 @@ theorem SG.conclB_rMinus_two (K : Type) [Field K] [Finite K] (b c : K) (hK : Nat
   have hJ' : IsComponentOf (J.map (ψ : OrthRest.RMinus K 3 b c →* RonanK429F.Om8))
       (Subgroup.centralizer ({ψ d} : Set RonanK429F.Om8)) := by
     have h := HSubT.isComponentOf_map_mulEquiv hJ ψ
-    rwa [HSubT.map_centralizer_singleton ψ d] at h
+    rwa [t1428_map_centralizer ψ d] at h
   have hJD : J.map (ψ : OrthRest.RMinus K 3 b c →* RonanK429F.Om8) ≤
       RonanK429F.Om8.psiD.range :=
     RonanK429F.le_of_commutator_mem (C := Subgroup.centralizer ({ψ d} : Set RonanK429F.Om8))

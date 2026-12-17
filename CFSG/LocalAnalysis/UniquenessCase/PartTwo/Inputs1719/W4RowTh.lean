@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm11_1RowH
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowAutInner
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowDihedral
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Th
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,6 +27,6 @@ theorem w4Thm11_1RowM_Th_holds :
     rw [orderOf_thDih, ← Nat.card_congr CFSG.Sporadic.Th.thEquivJ.toEquiv] at h
     exact h
   exact W4Row.le_mParam_of_dihedral hW hO2 (fun t ht _ => hYL.le ht) e (p := 19) (by norm_num)
-    h19 (by rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_19]) th_dihedral
+    h19 (by rw [orderOf_two_zmod_nineteen]) th_dihedral
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

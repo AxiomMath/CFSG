@@ -38,14 +38,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate119
 public import Certificates.Certificate12
 public import Certificates.Certificate122
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -318,7 +315,7 @@ theorem highestRootData_of_datum (h3 : SL2OuterComm) {K : Type} [Group K] [Finit
     rw [eq_bot_iff]
     intro x hx
     rw [mem_bot]
-    refine hinj x (mem_sup_left hx) ?_
+    refine hinj x (Subgroup.mem_sup_left hx) ?_
     have : φ x ∈ (D.rootGroup r).map φ := mem_map_of_mem φ hx
     rwa [hV, mem_bot] at this
   exact ⟨{

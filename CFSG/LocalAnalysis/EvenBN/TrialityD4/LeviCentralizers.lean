@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.Levi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -27,8 +29,8 @@ theorem J_le_J₆_sup_J₁ : d.J ≤ d.J₆ ⊔ d.J₁ := by
     change l = (d.nmUnits β)⁻¹ * (l * d.nmUnits β)
     rw [mul_comm l, inv_mul_cancel_left]
   rw [e]
-  exact mul_mem (mem_sup_left (by rw [d.J₆_eq_range_hBCD]; exact ⟨β, rfl⟩))
-    (mem_sup_right ((d.torus_mem_J₁_iff _).2 rfl))
+  exact mul_mem (Subgroup.mem_sup_left (by rw [d.J₆_eq_range_hBCD]; exact ⟨β, rfl⟩))
+    (Subgroup.mem_sup_right ((d.torus_mem_J₁_iff _).2 rfl))
 
 theorem J_le_J₄_sup_J₂ : d.J ≤ d.J₄ ⊔ d.J₂ := by
   rintro _ ⟨⟨l, m⟩, rfl⟩
@@ -39,8 +41,8 @@ theorem J_le_J₄_sup_J₂ : d.J ≤ d.J₄ ⊔ d.J₂ := by
     change m = d.unitsIncl β⁻¹ * (d.unitsIncl β * m)
     rw [map_inv, inv_mul_cancel_left]
   rw [e]
-  exact mul_mem (mem_sup_left (by rw [d.J₄_eq_range_hA]; exact ⟨β, rfl⟩))
-    (mem_sup_right ((d.torus_mem_J₂_iff _).2 rfl))
+  exact mul_mem (Subgroup.mem_sup_left (by rw [d.J₄_eq_range_hA]; exact ⟨β, rfl⟩))
+    (Subgroup.mem_sup_right ((d.torus_mem_J₂_iff _).2 rfl))
 
 theorem J₆_inf_J₁ : d.J₆ ⊓ d.J₁ = ⊥ := by
   rw [eq_bot_iff]
@@ -150,8 +152,8 @@ theorem yamada_three_eight_four :
     rcases d.normalizer_V_cases hg with hgB | ⟨x, hx, h, hh, y, hy, rfl⟩
     · exact hB hgB
     · exact mul_mem (mul_mem (hB (mul_mem (le_sup_left (a := d.S) hx)
-        (le_sup_right (a := d.S) hh))) (mem_sup_right (mem_sup_left d.u_mem_leviShort)))
-        (mem_sup_right (mem_sup_left (d.U₁_le_leviShort hy)))
+        (le_sup_right (a := d.S) hh))) (Subgroup.mem_sup_right (Subgroup.mem_sup_left d.u_mem_leviShort)))
+        (Subgroup.mem_sup_right (Subgroup.mem_sup_left (d.U₁_le_leviShort hy)))
   · exact sup_le (d.D_le_S.trans d.S_le_normalizer_V)
       (sup_le d.leviShort_le_normalizer_V (hJ₁J.trans d.J_le_normalizer_V))
   · rw [eq_bot_iff]
@@ -200,8 +202,8 @@ theorem yamada_three_eight_five :
     rcases d.normalizer_Y_cases hg with hgB | ⟨x, hx, h, hh, y, hy, rfl⟩
     · exact hB hgB
     · exact mul_mem (mul_mem (hB (mul_mem (le_sup_left (a := d.S) hx)
-        (le_sup_right (a := d.S) hh))) (mem_sup_right (mem_sup_left d.v_mem_leviLong)))
-        (mem_sup_right (mem_sup_left (d.U₂_le_leviLong hy)))
+        (le_sup_right (a := d.S) hh))) (Subgroup.mem_sup_right (Subgroup.mem_sup_left d.v_mem_leviLong)))
+        (Subgroup.mem_sup_right (Subgroup.mem_sup_left (d.U₂_le_leviLong hy)))
   · exact sup_le (d.M_le_S.trans d.S_le_normalizer_Y)
       (sup_le d.leviLong_le_normalizer_Y (hJ₂J.trans d.J_le_normalizer_Y))
   · rw [eq_bot_iff]
@@ -384,11 +386,6 @@ theorem conj_invol_mem_centralizer {w : X} (hw : w * w = 1) {T : Subgroup X}
     _ = w * z * w * t := by
         rw [show w * (z * (w * t * w)) * w = w * z * w * t * (w * w) by group, hw, mul_one]
 
-theorem mul_eq_mul_of_conj_eq {G : Type*} [Group G] {j x : G} (h : j * x * j⁻¹ = x) :
-    j * x = x * j := by
-  calc j * x = j * x * j⁻¹ * j := by group
-    _ = x * j := by rw [h]
-
 theorem bruhat_parts_mem_centralizer {T : Subgroup X} (hTJ : T ≤ d.J) {x h w y : X}
     (hx : x ∈ d.S) (hh : h ∈ d.J) (hw : w ∈ d.weyl) (hy : y ∈ d.Uminus w)
     (hg : x * h * w * y ∈ centralizer (T : Set X)) :
@@ -397,9 +394,9 @@ theorem bruhat_parts_mem_centralizer {T : Subgroup X} (hTJ : T ≤ d.J) {x h w y
   have key : ∀ j ∈ T, j * x * j⁻¹ = x ∧ w * j * w⁻¹ = j ∧ j * y * j⁻¹ = y := fun j hj =>
     d.bruhat_parts_of_commute hx hh hw hy (hTJ hj) (by
       rw [(mem_centralizer_iff.1 hg) j hj, mul_inv_cancel_right])
-  refine ⟨mem_centralizer_iff.2 fun j hj => mul_eq_mul_of_conj_eq (key j hj).1,
-    mem_centralizer_iff.2 fun j hj => (mul_eq_mul_of_conj_eq (key j hj).2.1).symm,
-    mem_centralizer_iff.2 fun j hj => mul_eq_mul_of_conj_eq (key j hj).2.2⟩
+  refine ⟨mem_centralizer_iff.2 fun j hj => commute_of_conj_eq (key j hj).1,
+    mem_centralizer_iff.2 fun j hj => (commute_of_conj_eq (key j hj).2.1).symm,
+    mem_centralizer_iff.2 fun j hj => commute_of_conj_eq (key j hj).2.2⟩
 
 theorem J₄_le_and_v_mem_of {N : Subgroup X} (hU : d.U₂ ≤ N)
     (hv : ∀ z ∈ N, d.v * z * d.v ∈ N) : d.J₄ ≤ N ∧ d.v ∈ N := by
@@ -622,9 +619,9 @@ theorem centralizer_J₀_eq : centralizer (d.J₀ : Set X) = d.leviJ₀ ⊔ d.J 
   obtain ⟨hxC, hwC, hyC⟩ := d.bruhat_parts_mem_centralizer d.J₀_le_J hx hh hw hy hg
   obtain ⟨k, rfl⟩ := d.exists_weylWord_eq hw
   exact mul_mem (mul_mem (mul_mem
-    (mem_sup_left (d.mem_leviJ₀_of_mem_S_of_mem_centralizer_J₀ hx hxC)) (mem_sup_right hh))
-    (mem_sup_left (d.weylWord_mem_leviJ₀_of_mem_centralizer_J₀ hwC)))
-    (mem_sup_left (d.mem_leviJ₀_of_mem_S_of_mem_centralizer_J₀ (d.Uminus_le_S _ hy) hyC))
+    (Subgroup.mem_sup_left (d.mem_leviJ₀_of_mem_S_of_mem_centralizer_J₀ hx hxC)) (Subgroup.mem_sup_right hh))
+    (Subgroup.mem_sup_left (d.weylWord_mem_leviJ₀_of_mem_centralizer_J₀ hwC)))
+    (Subgroup.mem_sup_left (d.mem_leviJ₀_of_mem_S_of_mem_centralizer_J₀ (d.Uminus_le_S _ hy) hyC))
 
 theorem torus_mul_v_conj_inv (l : (d.Γ₀)ˣ) (m : d.Γˣ) :
     d.torus (l, m) * (d.v * (d.torus (l, m))⁻¹ * d.v) = d.hA l := by
@@ -716,13 +713,13 @@ theorem u_conj_mem_leviJ₀ {z : X} (hz : z ∈ d.leviJ₀) : d.u * z * d.u ∈ 
   simpa [d.u_inv] using hle hz
 
 theorem uvu_conj_x₂ (a : d.Γ₀) : d.u * d.v * d.u * d.x₂ a * (d.u * d.v * d.u)⁻¹ = d.x₆ a := by
-  rw [conj_mul_conj, conj_mul_conj, d.u_conj_x₂, d.v_conj_x₅, d.u_conj_x₆]
+  rw [conj_frob_eq, conj_frob_eq, d.u_conj_x₂, d.v_conj_x₅, d.u_conj_x₆]
 
 theorem commutator_leviJ₀ : ⁅d.leviJ₀, d.leviJ₀⁆ = d.leviJ₀ := by
   have := d.finite
   set N := ⁅d.leviJ₀, d.leviJ₀⁆ with hN
   have hconj : ∀ g ∈ normalizer (d.leviJ₀ : Set X), ∀ z ∈ N, g * z * g⁻¹ ∈ N :=
-    fun g hg z hz => conj_mem_commutator hg hz
+    fun g hg z hz => conj_mem_commutator_of_mem_normalizer hg hz
   have hK : ∀ g ∈ d.leviJ₀, g ∈ normalizer (d.leviJ₀ : Set X) := fun g hg =>
     le_normalizer hg
   have hu : d.u ∈ normalizer (d.leviJ₀ : Set X) :=

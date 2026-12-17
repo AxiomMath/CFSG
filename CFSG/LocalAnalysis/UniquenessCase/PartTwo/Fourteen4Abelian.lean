@@ -50,20 +50,13 @@ private theorem card_inf_centralizer_eq {V : Subgroup G} {g y z : G}
   exact (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm
 
 omit [Finite G] in
-private theorem centralizer_inv_singleton (y : G) :
-    centralizer ({y⁻¹} : Set G) = centralizer ({y} : Set G) := by
-  ext z
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact (Commute.inv_right_iff (a := z) (b := y))
-
-omit [Finite G] in
 private theorem normalizes_inf_centralizer {V : Subgroup G} {g y : G}
     (hg : g ∈ normalizer (V : Set G)) (hy : g * y * g⁻¹ = y ∨ g * y * g⁻¹ = y⁻¹) :
     g ∈ normalizer ((V ⊓ centralizer ({y} : Set G) : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq, map_conj_inf_centralizer hg]
   rcases hy with h | h
   · rw [h]
-  · rw [h, centralizer_inv_singleton]
+  · rw [h, centralizer_inv_eq]
 
 omit [Finite G] in
 private theorem eq_bot_of_commute {V X : Subgroup G} {x : G} (hX : X = zpowers x)
@@ -84,12 +77,6 @@ private theorem mem_zpowers_sq {y : G} (hy : y ^ 3 = 1) : y ∈ zpowers (y ^ 2) 
   rw [this, hy, one_mul]
 
 omit [Finite G] in
-private theorem zpow_eq_of_pow_three {y : G} (hy : y ^ 3 = 1) (i : ℤ) : y ^ i = y ^ (i % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv i 3]
-  have h3 : y ^ (3 : ℤ) = 1 := by exact_mod_cast hy
-  rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-
-omit [Finite G] in
 private theorem exists_mem_zpowers {x₁ x₂ : G} (h12 : x₁ * x₂ = x₂ * x₁)
     (h1 : x₁ ^ 3 = 1) (h2 : x₂ ^ 3 = 1) {x : G} (hx : x ∈ zpowers x₁ ⊔ zpowers x₂)
     (hx1 : x ≠ 1) :
@@ -106,7 +93,7 @@ private theorem exists_mem_zpowers {x₁ x₂ : G} (h12 : x₁ * x₂ = x₂ * x
   obtain ⟨a, ha, b, hb, rfl⟩ := hxmul
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  rw [zpow_eq_of_pow_three h1 i, zpow_eq_of_pow_three h2 j] at hx1 ⊢
+  rw [zpow_emod_three h1 i, zpow_emod_three h2 j] at hx1 ⊢
   have hi : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
   have hj : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
   have hx2inv : x₂ ^ 2 = x₂⁻¹ := by
@@ -129,14 +116,6 @@ private theorem exists_mem_zpowers {x₁ x₂ : G} (h12 : x₁ * x₂ = x₂ * x
   · exact Or.inr (Or.inl (mem_zpowers_sq h1))
   · rw [← hsq']; exact Or.inr (Or.inr (Or.inr (mem_zpowers_sq hy3')))
   · rw [← hsq]; exact Or.inr (Or.inr (Or.inl (mem_zpowers_sq hy3)))
-
-omit [Finite G] in
-private theorem centralizer_singleton_le_of_mem_zpowers {x y : G} (hy : y ∈ zpowers x) :
-    centralizer ({x} : Set G) ≤ centralizer ({y} : Set G) := by
-  intro v hv
-  rw [Subgroup.mem_centralizer_singleton_iff] at hv ⊢
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ((show Commute v x from hv).zpow_right k).eq
 
 private theorem card_eq_prime_of_sq {q : ℕ} (hq : q.Prime) {V A B : Subgroup G} (hV : IsPGroup q V)
     (hV1 : V ≠ ⊥) (hVc : Nat.card V ≤ q ^ 3) (hAle : A ≤ V)
@@ -185,17 +164,17 @@ theorem eq_sup_diagonals {q : ℕ} (hq : q.Prime) (hq3 : q ≠ 3) {V X₁ X₂ :
   have hmX : (m : G) ∈ zpowers x₁ ⊔ zpowers x₂ := by rw [← hX₁, ← hX₂]; exact m.2
   rcases exists_mem_zpowers hcomm hx₁3 hx₂3 hmX hm1 with h | h | h | h
   · intro v hv
-    have hv' := centralizer_singleton_le_of_mem_zpowers h hv.2
+    have hv' := cen_le_of_mem_zpowers h hv.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hv'
     rw [eq_bot_of_commute hX₂ hC₂ hv.1 hv']
     exact Subgroup.one_mem _
   · intro v hv
-    have hv' := centralizer_singleton_le_of_mem_zpowers h hv.2
+    have hv' := cen_le_of_mem_zpowers h hv.2
     rw [Subgroup.mem_centralizer_singleton_iff] at hv'
     rw [eq_bot_of_commute hX₁ hC₁ hv.1 hv']
     exact Subgroup.one_mem _
-  · exact (inf_le_inf_left V (centralizer_singleton_le_of_mem_zpowers h)).trans le_sup_left
-  · exact (inf_le_inf_left V (centralizer_singleton_le_of_mem_zpowers h)).trans le_sup_right
+  · exact (inf_le_inf_left V (cen_le_of_mem_zpowers h)).trans le_sup_left
+  · exact (inf_le_inf_left V (cen_le_of_mem_zpowers h)).trans le_sup_right
 
 omit [Finite G] in
 theorem centralizes_of_inverted {A : Subgroup G} (hA : IsCyclic A) {x n : G} (hx : x ^ 3 = 1)
@@ -286,7 +265,7 @@ theorem abelian_338 {q : ℕ} (hq : q.Prime) (hq3 : q ≠ 3) {V X₁ X₂ : Subg
     exact hBle.trans (hVV.trans ((Subgroup.centralizer_le hAle).trans
       (Subgroup.centralizer_le_normalizer _)))
   have hcard : Nat.card V = Nat.card A * Nat.card B := by
-    have h := CFSG.GH74.Uniqueness.card_sup_mul_card_inf' hBnA
+    have h := Walter.W67.Sec52.card_sup_mul_card_inf hBnA
     rw [sup_comm, ← hVAB, hAB, Subgroup.card_bot, mul_one] at h
     exact h
   obtain ⟨n, hnV, hn₁, hn₂⟩ := hk true false
@@ -299,7 +278,7 @@ theorem abelian_338 {q : ℕ} (hq : q.Prime) (hq3 : q ≠ 3) {V X₁ X₂ : Subg
         _ = (x₁ * x₂⁻¹)⁻¹ := by
           rw [mul_inv_rev, inv_inv]; exact hc.inv_left.eq
     have h := card_inf_centralizer_eq hnV hz
-    rw [centralizer_inv_singleton] at h
+    rw [centralizer_inv_eq] at h
     exact h
   have hAq : Nat.card A = q := card_eq_prime_of_sq hq hVq hV1 hVc hAle hcard hcardAB
   have hAcyc : IsCyclic A := isCyclic_of_prime_card hAq

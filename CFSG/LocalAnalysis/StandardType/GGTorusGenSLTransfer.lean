@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBTorus
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBRkDefs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBBridge
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
+import CFSG.Shared.LocalAnalysis.StandardType.GGFieldCaseL48TBPosition
 
 public section
 
@@ -64,24 +65,12 @@ private theorem ggLAut_trans_eq_congr {G : Type*} [Group G] (L : Subgroup G)
       simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
       rw [ggLAut_apply]
 
-private theorem position_of_mulEquiv {p : ℕ} {M : Type} [Group M]
-    {L' E : Subgroup M} {R R' : Type} [Group R] [Group R']
-    {I : Set (MulAut R)} {I' : Set (MulAut R')} (e : R ≃* R')
-    (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I')
-    {θ : L' ⧸ Subgroup.center L' ≃* R} {hE : E ≤ Subgroup.normalizer (L' : Set M)}
-    (hP : GGTableBPosition p L' E I θ hE) :
-    GGTableBPosition p L' E I' (θ.trans e) hE := by
-  obtain ⟨hperf, hEA, hcard, h4, h5, h6, h7⟩ := hP
-  exact ⟨hperf, hEA, hcard, fun x => by
-    rw [ggLAut_trans_eq_congr]
-    exact hI _ (h4 x), h5, h6, h7⟩
-
 theorem ggTorusGenTableB_of_mulEquiv {p : ℕ} {R R' : Type} [Group R] [Group R']
     {I : Set (MulAut R)} {I' : Set (MulAut R')} (e : R ≃* R')
     (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I') (h : GGTorusGenTableB p R' I') :
     GGTorusGenTableB p R I := by
   intro M _ _ L' E E₁ D' J' d θ hE hpos hne hE₁ hbot hcard hnorm hD'E hDE hD'd hd hJ
-  exact h M L' E E₁ D' J' d (θ.trans e) hE (position_of_mulEquiv e hI hpos)
+  exact h M L' E E₁ D' J' d (θ.trans e) hE (ggTableBPosition_of_mulEquiv e hI hpos)
     hne hE₁ hbot hcard hnorm hD'E hDE hD'd hd hJ
 
 end CFSG.StandardType

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Aut.Core
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,15 +17,10 @@ theorem burnsideAut_congr_conj_eq {S M : Type*} [Group S] [Group M] (e' : S ≃*
   ext x
   simp [MulAut.congr_apply, MulAut.mul_apply]
 
-theorem burnsideAut_mul_conj_mul_inv {S : Type*} [Group S] (χ : MulAut S) (y : S) :
-    χ * MulAut.conj y * χ⁻¹ = MulAut.conj (χ y) := by
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
 theorem burnsideAut_isInnDiagAut_conj {S : Type} [Group S] (χ ψ : MulAut S)
     (h : ChA.IsInnDiagAut S ψ) : ChA.IsInnDiagAut S (χ * ψ * χ⁻¹) := by
   rcases h with ⟨y, rfl⟩ | ⟨n, K, hK1, hK2, e', c, hK, hc⟩ | ⟨n, K, hK1, hK2, e', c, hK, hc⟩
-  · exact Or.inl ⟨χ y, (burnsideAut_mul_conj_mul_inv χ y).symm⟩
+  · exact Or.inl ⟨χ y, (Fischer.mul_conj_mul_inv χ y).symm⟩
   · refine Or.inr (Or.inl ⟨n, K, hK1, hK2, χ.symm.trans e', c, hK, ?_⟩)
     rw [burnsideAut_congr_conj_eq]
     exact hc
@@ -50,24 +47,14 @@ section Transport
 
 variable {G : Type} [Group G]
 
-theorem burnsideAut_conjNormal_of_mem {L : Subgroup G} [L.Normal] {l : G} (hl : l ∈ L) :
-    MulAut.conjNormal l = MulAut.conj (⟨l, hl⟩ : ↥L) := by
-  ext x
-  simp [MulAut.conjNormal_apply, MulAut.conj_apply]
-
 theorem burnsideAut_autImage_of_le {L X : Subgroup G} [L.Normal] (hX : X ≤ L) :
     CFSG.Quasithin.A315.autImage L X = (X.subgroupOf L).map (MulAut.conj : ↥L →* MulAut ↥L) := by
   ext φ
   constructor
   · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨x, hX hx⟩, Subgroup.mem_subgroupOf.2 hx, (burnsideAut_conjNormal_of_mem (hX hx)).symm⟩
+    exact ⟨⟨x, hX hx⟩, Subgroup.mem_subgroupOf.2 hx, (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_mem (hX hx)).symm⟩
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, Subgroup.mem_subgroupOf.1 hy, burnsideAut_conjNormal_of_mem y.2⟩
-
-theorem burnsideAut_congr_conj {S M : Type*} [Group S] [Group M] (e : S ≃* M) (y : S) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext m
-  simp [MulAut.congr_apply, map_mul, map_inv]
+    exact ⟨y, Subgroup.mem_subgroupOf.1 hy, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_mem y.2⟩
 
 theorem burnsideAut_map_congr_conj {S M : Type*} [Group S] [Group M] (e : S ≃* M) (U : Subgroup S) :
     (U.map (MulAut.conj : S →* MulAut S)).map (MulAut.congr e).toMonoidHom =
@@ -75,7 +62,7 @@ theorem burnsideAut_map_congr_conj {S M : Type*} [Group S] [Group M] (e : S ≃*
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
   ext y : 1
-  exact burnsideAut_congr_conj e y
+  exact congr_conj_eq e y
 
 theorem burnsideAut_conj_congr_symm {S M : Type*} [Group S] [Group M] (e : S ≃* M) (l : S)
     (x : MulAut M) :

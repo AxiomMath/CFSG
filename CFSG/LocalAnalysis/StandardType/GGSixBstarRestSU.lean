@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarRestDefs
 public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSURepair
 public import CFSG.LocalAnalysis.StandardType.GGInvolutionClassSURoot
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSpUSUWitt
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -41,20 +42,6 @@ theorem inv_apply_rev {P : GL (Fin n) F}
   · intro k _ hk
     simp only [antidiag, Matrix.of_apply, Fin.rev_rev]
     rw [ite_eq_right hk, zero_mul]
-  · simp
-
-theorem mul_single_mul_apply (P R : Matrix (Fin n) (Fin n) F) (i j : Fin n) (c : F)
-    (a b : Fin n) : (P * single i j c * R) a b = P a i * c * R j b := by
-  rw [Matrix.mul_apply, Finset.sum_eq_single j]
-  · rw [Matrix.mul_apply, Finset.sum_eq_single i]
-    · rw [Matrix.single_apply_same]
-    · intro k _ hk
-      rw [Matrix.single_apply_of_row_ne hk.symm, mul_zero]
-    · simp
-  · intro k _ hk
-    rw [Matrix.mul_apply, Finset.sum_eq_zero, zero_mul]
-    intro l _
-    rw [Matrix.single_apply_of_col_ne _ _ hk.symm, mul_zero]
   · simp
 
 theorem conj_agrees {P : GL (Fin n) F}
@@ -177,34 +164,12 @@ section Long
 
 open CFSG.LieType.Universal.Unitary.SUExtras CFSG.LieType.Steinberg
 
-theorem ht_le_of_mem_roots {n : ℕ} {δ : Fin (n / 2) → ℤ}
-    (hδ : δ ∈ roots (isFiniteType_cartan n) (divisible n)) : ht δ ≤ (n : ℤ) - 1 := by
-  rw [roots_eq] at hδ
-  rcases hδ with ⟨i, j, -, -, -, -, h⟩ | ⟨i, -, h⟩ | ⟨hodd, i, -, h⟩
-  · rw [ht_eq_of_weight_sub h.symm]
-    have := i.isLt
-    have := j.isLt
-    omega
-  · have h' : weight n i - weight n (Fin.rev i) = toStd n δ := by
-      rw [weight_rev', sub_neg_eq_add, ← two_nsmul, h]
-    rw [ht_eq_of_weight_sub h']
-    simp only [Fin.val_rev]
-    omega
-  · have hn : n % 2 = 1 := Nat.odd_iff.mp (Nat.not_even_iff_odd.mp hodd)
-    have hk : Fin.rev (⟨n / 2, by omega⟩ : Fin n) = ⟨n / 2, by omega⟩ :=
-      Fin.ext (by simp only [Fin.val_rev]; omega)
-    have h' : weight n i - weight n ⟨n / 2, by omega⟩ = toStd n δ := by
-      rw [weight_eq_zero_of_rev_eq hk, sub_zero, h]
-    rw [ht_eq_of_weight_sub h']
-    have := i.isLt
-    omega
-
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
 
 theorem ggTopRoot_longRoot (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 2 ≤ n) :
     GGLongRoot (rootDatum hF n) (ggTopRoot n) := by
   refine ⟨1, ggTopRoot n, ggTopRoot_mem_roots hn, fun δ hδ => ?_, ?_⟩
-  · exact (ht_le_of_mem_roots hδ).trans (ht_ggTopRoot hn).ge
+  · exact (LieKnownR2.Geo.ht_le_of_mem_roots' hδ).trans (ht_ggTopRoot hn).ge
   · rw [map_one]
     rfl
 
@@ -215,7 +180,7 @@ theorem mat_eq_of_mem_rootGroup_top (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (h
         (((z : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) ⟨0, by omega⟩
           (Fin.rev ⟨0, by omega⟩)) := by
   have hmax : ∀ δ ∈ roots (isFiniteType_cartan n) (divisible n), ht δ ≤ ht (ggTopRoot n) :=
-    fun δ hδ => (ht_le_of_mem_roots hδ).trans (ht_ggTopRoot hn).ge
+    fun δ hδ => (LieKnownR2.Geo.ht_le_of_mem_roots' hδ).trans (ht_ggTopRoot hn).ge
   exact mat_eq_of_mem_rootGroup_maxHeight (unitaryInvolution_involutive hF) hn
     (ggTopRoot_mem_roots hn) hmax hz
 

@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
 public import CFSG.Quasithin.H13.A5S136c
 public import CFSG.Quasithin.H13.L32A727b
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 

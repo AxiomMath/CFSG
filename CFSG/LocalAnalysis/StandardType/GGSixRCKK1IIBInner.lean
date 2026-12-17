@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1Defs
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownForms
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -137,7 +138,7 @@ theorem rckK1b_of_inner {G : Type} [Group G] [Finite G] (hZ : Subgroup.center G 
     calc g * r = (g * r * g⁻¹) * g := by group
       _ = r * g := by rw [hgr]
   have hCK : Subgroup.centralizer (K : Set (MulAut G)) = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec4.E27.centralizer_range_conj_eq_bot (X := G) hZ
+    LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot (K := G) hZ
   have hYleK : Y ≤ K := by
     have h' : Y ≤ K ⊔ Subgroup.centralizer (K : Set (MulAut G)) := hI Y hY2 h1 h2 h3
     rw [hCK, sup_bot_eq] at h'

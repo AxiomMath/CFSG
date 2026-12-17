@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.A5ModF4
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.A5ModOrbit
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -20,7 +22,7 @@ theorem lin_case [Finite W] (ω : W →ₗ[ZMod 2] W) (hcomm : ∀ (g : A5) (w :
       Function.Injective α₂ ∧ Function.Surjective α₂ ∧
       ∀ (g : A5) (w : W), e (g • w) = (α₂ g : Matrix (Fin 2) (Fin 2) F4).mulVec (e w) := by
   classical
-  have h2 : ∀ w : W, w + w = 0 := add_self_eq_zero'
+  have h2 : ∀ w : W, w + w = 0 := add_self_V
   let : Module F4 W := modF4 ω.toAddMonoidHom h2 hω
   have hsm : ∀ (g : A5) (x : F4) (v : W), g • (x • v) = x • (g • v) := by
     intro g x v

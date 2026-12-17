@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U52
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.A8Model
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
 
 public section
 
@@ -18,34 +22,6 @@ open scoped commutatorElement
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_eq_range_mul_ker {H N : Type*} [Group H] [Finite H] [Group N] (ψ : H →* N) :
-    Nat.card H = Nat.card ψ.range * Nat.card ψ.ker := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
-
-theorem eq_of_central_aut {Q : Type*} [Group Q] (hQ : commutator Q = ⊤) (α : Q →* Q)
-    (h : ∀ q, α q * q⁻¹ ∈ Subgroup.center Q) (q : Q) : α q = q := by
-  let c : Q →* Subgroup.center Q :=
-    { toFun := fun q => ⟨α q * q⁻¹, h q⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun q r => Subtype.ext (by
-        have hz := Subgroup.mem_center_iff.1 (h r)
-        show α (q * r) * (q * r)⁻¹ = (α q * q⁻¹) * (α r * r⁻¹)
-        calc α (q * r) * (q * r)⁻¹ = (α q * (α r * r⁻¹)) * q⁻¹ := by
-              rw [map_mul, mul_inv_rev]; simp only [mul_assoc]
-          _ = ((α r * r⁻¹) * α q) * q⁻¹ := by rw [hz (α q)]
-          _ = (α r * r⁻¹) * (α q * q⁻¹) := by group
-          _ = (α q * q⁻¹) * (α r * r⁻¹) := (hz (α q * q⁻¹)).symm) }
-  have hker : ∀ g r : Q, c ⁅g, r⁆ = 1 := fun g r => by
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2
-      (Subtype.ext (Subgroup.mem_center_iff.1 (c r).2 (c g)))
-  have htop : commutator Q ≤ c.ker :=
-    Subgroup.commutator_le.2 fun g _ r _ => MonoidHom.mem_ker.2 (hker g r)
-  rw [hQ] at htop
-  have hq := MonoidHom.mem_ker.1 (htop (Subgroup.mem_top q))
-  exact mul_inv_eq_one.1 (congrArg Subtype.val hq)
 
 noncomputable def conjEnd (K : Subgroup G) (g : G) (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     K →* K :=
@@ -256,13 +232,6 @@ theorem exists_conj_of_card9 {R : Subgroup A8} (hR : Nat.card R = 9) (hR3 : IsPG
   rw [← hQ₁, ← hQ₂]
   exact h.symm
 
-theorem subsingleton_quot {H : Type*} [Group H] [Subsingleton H] (N : Subgroup H) :
-    Subsingleton (H ⧸ N) :=
-  ⟨fun x y => by
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-    rw [Subsingleton.elim a b]⟩
-
 omit [Finite G] in
 theorem standardize {K B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (K : Set G))
     {ε : ↥K →* A8} (hε : Function.Surjective ε) {ρ : ↥B →* A8}
@@ -387,14 +356,14 @@ theorem T_part {K B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (K : Set G))
     have h1 := Nat.card_pos (α := ↥(Subgroup.center ↥K))
     have h2 : Nat.card a8V0 ≤ Nat.card a8V0 * Nat.card (Subgroup.center ↥K) :=
       Nat.le_mul_of_pos_right _ h1
-    have h9 := a8V0_big
+    have h9 := CFSG.LocalAnalysis.GLTheoremA.CatB.nine_le_V0
     omega
   have hnotle : ¬ T₀.map K.subtype ≤ GLAPPrimeCoreOf 3 K := by
     intro hle
     obtain ⟨y₀, hy₀⟩ := hε a8v1
     have hy₀T : (y₀ : G) ∈ T₀.map K.subtype :=
       (hTmem _).2 ⟨y₀, show ε y₀ ∈ a8V0 by rw [hy₀]; exact a8v1_mem_V0, rfl⟩
-    have h1 := (mem_primeCoreOf_iff y₀).1 (hle hy₀T)
+    have h1 := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff y₀).1 (hle hy₀T)
     rw [hO] at h1
     have h2 : ε y₀ = 1 := MonoidHom.mem_ker.1 (by rw [hεker]; exact h1)
     rw [hy₀] at h2
@@ -443,7 +412,7 @@ theorem E_facts {B D : Subgroup G} (hBab : IsElemAbelian 3 B) (hDB : D ≤ B) (h
       Nat.card_zpowers, a8c8_orderOf] at h1
     omega
   have hE3 : IsE3 3 B (a8E B (ρ := ρ)) := by
-    refine ⟨Subgroup.map_subtype_le _, isElemAbelian_mono hBab (Subgroup.map_subtype_le _), ?_⟩
+    refine ⟨Subgroup.map_subtype_le _, MovingAround.l1110_isElemAbelian_of_le hBab (Subgroup.map_subtype_le _), ?_⟩
     rw [a8E, Nat.card_congr (Subgroup.equivMapOfInjective E' B.subtype B.subtype_injective).toEquiv.symm,
       hcardE']
     norm_num
@@ -556,7 +525,7 @@ theorem layer_part {K B D X : Subgroup G} (hKq : CFSG.Open.IsQuasisimple ↥K)
         _ = (x * (d : G)) * (b₁ : G) ^ n := by rw [hdx]
         _ = x * ((d : G) * (b₁ : G) ^ n) := by group
   rw [hX]
-  have hL : GLAPComponent 3 X K := S12.glaPComponent_of_quasisimple' Nat.prime_three hKX hKq hdvd
+  have hL : GLAPComponent 3 X K := S10.glaPComponent_of_quasisimple Nat.prime_three hKX hKq hdvd
   obtain ⟨J, hJ, ⟨hJe⟩, -⟩ := exists_component_of_layer_lift hL ε hε (by rw [hεker, hO]) hy3
     (Kb := a8Kb) (by rw [hεy]; exact a8Kb_le_centralizer) (by rw [hεy]; exact a8_centralizer)
     (by rw [hεy]; exact a8Kb_inf_zpowers) a8Kb_simple a8Kb_nonabelian (by rw [a8Kb_card]; norm_num)

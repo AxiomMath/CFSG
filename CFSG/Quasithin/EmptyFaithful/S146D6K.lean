@@ -60,21 +60,19 @@ theorem mp_symm : ∀ a b : Fin 6, mpairP a b → mpairP b a := by
   unfold mpairP
   decide +kernel
 
-theorem rd6 (σ : Perm (Fin 6)) (i : Fin 6) : rd (enc σ) i = σ i := rd_enc (by norm_num) σ i
-
 theorem inSaK_iff (σ : Perm (Fin 6)) : inSaK (enc σ) = true ↔ inSaP σ := by
-  have h4 : rd (enc σ) 4 = ((σ 4 : Fin 6) : ℕ) := rd6 σ 4
-  have h5 : rd (enc σ) 5 = ((σ 5 : Fin 6) : ℕ) := rd6 σ 5
+  have h4 : rd (enc σ) 4 = ((σ 4 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 4
+  have h5 : rd (enc σ) 5 = ((σ 5 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 5
   unfold inSaK inSaP
   rw [h4, h5, Bool.and_eq_true, s45_iff, s45_iff]
 
 theorem inSbK_iff (σ : Perm (Fin 6)) : inSbK (enc σ) = true ↔ inSbP σ := by
-  have h0 : rd (enc σ) 0 = ((σ 0 : Fin 6) : ℕ) := rd6 σ 0
-  have h1 : rd (enc σ) 1 = ((σ 1 : Fin 6) : ℕ) := rd6 σ 1
-  have h2 : rd (enc σ) 2 = ((σ 2 : Fin 6) : ℕ) := rd6 σ 2
-  have h3 : rd (enc σ) 3 = ((σ 3 : Fin 6) : ℕ) := rd6 σ 3
-  have h4 : rd (enc σ) 4 = ((σ 4 : Fin 6) : ℕ) := rd6 σ 4
-  have h5 : rd (enc σ) 5 = ((σ 5 : Fin 6) : ℕ) := rd6 σ 5
+  have h0 : rd (enc σ) 0 = ((σ 0 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 0
+  have h1 : rd (enc σ) 1 = ((σ 1 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 1
+  have h2 : rd (enc σ) 2 = ((σ 2 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 2
+  have h3 : rd (enc σ) 3 = ((σ 3 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 3
+  have h4 : rd (enc σ) 4 = ((σ 4 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 4
+  have h5 : rd (enc σ) 5 = ((σ 5 : Fin 6) : ℕ) := GF2Type.Aschbacher1976Full.HS.CruxNineK.rd_enc6 σ 5
   unfold inSbK inSbP
   rw [h0, h1, h2, h3, h4, h5, Bool.and_eq_true, Bool.and_eq_true, mpK_iff, mpK_iff, mpK_iff, and_assoc]
 

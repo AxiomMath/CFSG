@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.KE.CTCasesE6Nine
 import CFSG.RankThree.PartOne.KE.CTCasesE6Twelve
 import CFSG.RankThree.PartOne.KE.CTMain
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,8 +16,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL
 open CFSG.Blueprint.Chevalley
 open CFSG.RankThree.Chevalley (exhaustionPhi exhaustionMinusFactors small_prime_geom_sum_guard)
 
-
-theorem zmod7_phi5_ne : ∀ x : ZMod 7, x ^ 4 + x ^ 3 + x ^ 2 + x + 1 ≠ 0 := by decide
 
 section
 
@@ -45,10 +44,10 @@ theorem untwCrossRankStep_E6 (g5 : CyclicSylowGap Tag.E6 5) : UntwCrossRankStep 
   have hcong := natCast_card_eq_of_pow (p := p) hK hk
   have hpk : ¬ p ∣ Nat.card k := by
     rw [hk]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hlow : ∀ e : ℕ, (e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6) →
       (p : ℤ) ∣ (exhaustionPhi e).eval (Nat.card K : ℤ) →
       2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (adjointGroup Tag.E6 k)) := by

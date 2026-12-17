@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaMinusField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusFinal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,7 +117,7 @@ omit [CharP k 2] [Finite k] in
 theorem graphKindModelInput_omegaMinus8_of_pieces
     (hP : OmegaMinusPieceComputation) : GraphKindModelInput .omegaMinus8 := by
   intro f hf k _ _ hK
-  have : CharP k 2 := charP_two_of_natCard_eq_two_pow hK
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hK
   have hk4 : 4 ≤ Nat.card k := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num

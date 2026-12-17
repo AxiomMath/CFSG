@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328Basic
 public import CFSG.Quasithin.Background.B5IrrA
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -33,18 +35,6 @@ theorem quasithinGenFitting_eq_of_two_pow {Ω : Type*} [Group Ω] [Finite Ω] {Y
     exact (Subgroup.normal_subgroupOf_iff hLY).2 fun l y hl hy => hn y hy l hl
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem exists_isSylowTwoOf_ge {H P : Subgroup (MulAut V)} (hPH : P ≤ H) (hP : IsPGroup 2 ↥P) :
-    ∃ S : Subgroup (MulAut V), IsSylowTwoOf S H ∧ P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP' : IsPGroup 2 ↥(P.subgroupOf H) := hP.comap_of_injective H.subtype H.subtype_injective
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥H).map H.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩,
-    fun x hx => ⟨⟨x, hPH hx⟩, hQ hx, rfl⟩⟩
-  have : ((Q : Subgroup ↥H).map H.subtype).subgroupOf H = (Q : Subgroup ↥H) :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  rw [this]
-  exact Q.not_dvd_index
 
 structure Sec328 (L S : Subgroup (MulAut V)) : Prop where
   sq : ∀ v : V, v ^ 2 = 1
@@ -94,10 +84,10 @@ theorem sup_inf_centralizer_le :
 
 theorem two_pow_mem : ∀ m ∈ L ⊔ S, ∃ k : ℕ, m ^ 2 ^ k ∈ L := by
   intro m hm
-  obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer h.norm).1 hm
+  obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' h.norm).1 hm
   obtain ⟨j, hj⟩ := h.two ⟨t, ht⟩
   have htj : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨x', hx', hx⟩ := A4.exists_pow_mul_eq hl (h.norm ht) (2 ^ j)
+  obtain ⟨x', hx', hx⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (h.norm ht) (2 ^ j)
   rw [htj, mul_one] at hx
   exact ⟨j, hx ▸ hx'⟩
 
@@ -118,7 +108,7 @@ theorem not_le_of_isPGroup {R : Subgroup (MulAut V)} (hR : IsPGroup 2 ↥R) : ¬
   have hnil := (hR.to_le hle).isNilpotent
   have : Group.IsPerfect ↥L := h.quasi.1
   have : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open h.quasi)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi)
   exact Group.IsPerfect.not_isNilpotent ↥L hnil
 
 theorem pCoreOf_eq_bot : pCoreOf 2 (L ⊔ S) = ⊥ := by
@@ -126,9 +116,9 @@ theorem pCoreOf_eq_bot : pCoreOf 2 (L ⊔ S) = ⊥ := by
   have hR2 : IsPGroup 2 ↥(pCoreOf 2 (L ⊔ S)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ S)
   have hRM : pCoreOf 2 (L ⊔ S) ≤ L ⊔ S := CFSG.LieType.BorelTits.pCoreOf_le 2 (L ⊔ S)
-  have hcomm := B1Red.commute_of_normal_not_le (B1Red.isQuasisimple_to_open h.quasi)
+  have hcomm := B1Red.commute_of_normal_not_le (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi)
     (fun n hn l hl => h.conj_mem (hRM hn) hl)
-    (fun l hl n hn => B1Red.conj_mem_pCoreOf_prime 2 (Subgroup.mem_sup_left hl) hn)
+    (fun l hl n hn => LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 (Subgroup.mem_sup_left hl) hn)
     (h.not_le_of_isPGroup hR2)
   rw [eq_bot_iff]
   intro r hr
@@ -138,7 +128,7 @@ theorem pCoreOf_eq_bot : pCoreOf 2 (L ⊔ S) = ⊥ := by
 
 theorem genFitting_eq : quasithinGenFitting (L ⊔ S) = L :=
   quasithinGenFitting_eq_of_two_pow le_sup_left (fun _ hm _ hl => h.conj_mem hm hl)
-    (B1Red.isQuasisimple_to_open h.quasi) h.two_pow_mem h.pCoreOf_eq_bot
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi) h.two_pow_mem h.pCoreOf_eq_bot
 
 theorem sqtk_sup : SQTKGroup ↥(L ⊔ S) := by
   have := h.normal_subgroupOf
@@ -173,11 +163,11 @@ theorem sup_inf_centSec_eq_bot : (L ⊔ S) ⊓ centSec (commV L) (fixV L ⊓ com
   have hMW := h.le_stabSub_commV
   have hMU := h.le_stabSub_fixV
   have hnot : ¬ L ≤ N := fun hle => h.not_le_centSec (hle.trans inf_le_right)
-  have hcomm := B1Red.commute_of_normal_not_le (B1Red.isQuasisimple_to_open h.quasi) (N := N)
+  have hcomm := B1Red.commute_of_normal_not_le (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h.quasi) (N := N)
     (fun n hn l hl => h.conj_mem hn.1 hl)
     (fun l hl n hn => ⟨(L ⊔ S).mul_mem ((L ⊔ S).mul_mem (Subgroup.mem_sup_left hl) hn.1)
         ((L ⊔ S).inv_mem (Subgroup.mem_sup_left hl)),
-      conj_mem_centSec (hMW (Subgroup.mem_sup_left hl)) (hMU (Subgroup.mem_sup_left hl)) hn.2⟩)
+      StabLat.conj_mem_centSec (hMW (Subgroup.mem_sup_left hl)) (hMU (Subgroup.mem_sup_left hl)) hn.2⟩)
     hnot
   rw [eq_bot_iff]
   intro n hn

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S36Two
 public import CFSG.Quasithin.Vol2.KGNatSemiLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -19,10 +21,6 @@ variable {G : Type} [Group G] {F : Type} [Field F] {L U : Subgroup G}
   ∀ x ∈ K, ∀ y ∈ U, ∀ c : F, N.coord y = c • N.coord x → y ∈ K
 
 section CoordMap
-
-theorem conj_mem_of_normalizer {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G)) {u : G}
-    (hu : u ∈ U) : t * u * t⁻¹ ∈ U :=
-  (Subgroup.mem_normalizer_iff.mp ht u).mp hu
 
 theorem coord_ne_zero {u : G} (hu : u ∈ U) (hu1 : u ≠ 1) : N.coord u ≠ 0 := fun h =>
   hu1 (N.eq_one_of_coord_eq_zero hu h)
@@ -327,10 +325,6 @@ theorem IsCoordMap.linear_of_le (ha : Function.Surjective a) {t : G}
 
 variable [CharP F 2]
 
-theorem eq_one_of_pow_two_pow {μ : F} {e : ℕ} (h : μ ^ 2 ^ e = 1) : μ = 1 := by
-  have h1 : (μ - 1) ^ 2 ^ e = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero _ two_ne_zero) |>.mp h1)
-
 variable [Finite F] [Finite G]
 
 theorem commutator_mem_of_two {E₁ E₂ : Subgroup G} (hE₁ : IsFClosed N E₁) (hE₂ : IsFClosed N E₂)
@@ -415,7 +409,7 @@ theorem commutator_mem_of_two {E₁ E₂ : Subgroup G} (hE₁ : IsFClosed N E₁
   obtain ⟨r, hr, hrk⟩ := hiter (2 ^ e)
   rw [hid] at hrk
   have hμ1 : μ = 1 := by
-    refine eq_one_of_pow_two_pow (e := e) ?_
+    refine eq_one_of_pow_two_pow (n := e) ?_
     by_contra hne
     apply hp₁
     have h1 : (1 - μ ^ 2 ^ e) • N.coord p = N.coord r := by

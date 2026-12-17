@@ -62,7 +62,7 @@ theorem largeEvenLabelAll_frame_omegaMinusNs
   obtain ⟨htag, hl, hle, hpn⟩ := h
   dsimp only at htag hl hle hpn ⊢
   subst htag
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   split_ifs at hQ ⊢ with h2 h3
   · omega
@@ -96,7 +96,7 @@ theorem largeEvenLabelAll_frame_omegaPlusNs
   obtain ⟨htag, hl, hlo, hpn⟩ := h
   dsimp only at htag hl hlo hpn ⊢
   subst htag
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   split_ifs at hQ ⊢ with h3
   · omega

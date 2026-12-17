@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.ONanSylowPres
 public import CFSG.LocalAnalysis.OddStandard.ONanSylowTools
 public import Certificates.Data.ONanF2Facts
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Certificates.Data.ONanF2Tools
 
 public section
 
@@ -63,9 +65,6 @@ theorem closure_genE : Subgroup.closure {g | g ∈ genE} = ⊤ := by
     · rintro ⟨i, rfl⟩
       fin_cases i <;> simp
   rw [this, closure_range_gen]
-
-theorem invEL_getD (i : Fin 7) : invEL.getD i 1 = invE i := by
-  fin_cases i <;> simp [invEL]
 
 theorem exists_conj_invE (h : f2Check = true) {u : AlpE} (hu : u * u = 1) (hu1 : u ≠ 1) :
     ∃ i : Fin 7, ∃ c : AlpE, c⁻¹ * invE i * c = u := by
@@ -282,14 +281,6 @@ theorem centralizer_invE_eq (h : f2Check = true) (i : Fin 3) :
   ext g
   rw [Subgroup.mem_centralizer_singleton_iff, mem_subE_cent_iff h i g, commute_iff_eq, ← h1 i g]
 
-theorem card_list_filter {α : Type*} [DecidableEq α] (L : List α) (hL : L.Nodup) (p : α → Prop)
-    [DecidablePred p] :
-    Nat.card {x : α // x ∈ L ∧ p x} = (L.filter fun x => decide (p x)).length := by
-  have e : {x : α // x ∈ L ∧ p x} ≃ {x : α // x ∈ (L.filter fun x => decide (p x)).toFinset} :=
-    Equiv.subtypeEquivRight fun x => by simp
-  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
-    List.toFinset_card_of_nodup (hL.filter _)]
-
 theorem card_involutions_cent (h : f2Check = true) (i : Fin 3) (j : Fin 7) :
     Nat.card {u : AlpE // u ∈ subE (genCentE i) ∧ u * u = 1 ∧ u ≠ 1 ∧
       ∃ c : AlpE, c⁻¹ * invE j * c = u} = centCount i j := by
@@ -315,8 +306,6 @@ theorem centralizer_special (h : f2Check = true) :
   · ext g
     have e : g ∈ subE (genMaxE 1) ↔ g ∈ ballMaxL.getD 1 [] := mem_subE_max_iff h 1 g
     rw [Subgroup.mem_centralizer_singleton_iff, e, commute_iff_eq, ← h5 g]
-
-instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 instance : Fact (IsPGroup 2 AlpE) := ⟨isPGroup⟩
 

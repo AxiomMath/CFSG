@@ -6,6 +6,7 @@ import CFSG.CGT.PushingUpLit.SolK.GenFour
 import CFSG.GH74.GLS.IVK.Proofs2.GHInvRee
 import CFSG.LocalAnalysis.ComponentClassification.HSFLitGen
 public import CFSG.Walter.J1Props.Facts
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -32,16 +33,6 @@ theorem commutative_of_isPGroup_of_sylow {X : Type*} [Group X] [Finite X] (S : S
   calc g * x' * g⁻¹ * (g * y' * g⁻¹) = g * (x' * y') * g⁻¹ := by group
     _ = g * (y' * x') * g⁻¹ := by rw [this]
     _ = g * y' * g⁻¹ * (g * x' * g⁻¹) := by group
-
-theorem center_eq_bot_of_perfect_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    [Group.IsPerfect X] : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hc : ∀ a b : X, a * b = b * a := fun a b => by
-      have ha : a ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm
-    exact Group.IsPerfect.not_isMulCommutative X ⟨⟨hc⟩⟩
 
 theorem sectionalTwoRankLE_of_card_le {G : Type*} [Group G] [Finite G] {r : ℕ}
     (h : Nat.card G ≤ 2 ^ r) : SectionalTwoRankLE G r := fun P _ =>
@@ -124,7 +115,7 @@ theorem false_of_shape45_of_mem {N : Type} [Group N] [Finite N] {H : Subgroup N}
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hLC).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hLC).surjective
   have := hsimple
-  have hcenter : Subgroup.center (↥L ⧸ Z) = ⊥ := center_eq_bot_of_perfect_of_simple
+  have hcenter : Subgroup.center (↥L ⧸ Z) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   have htL : t ∉ L := by
     intro htL
     have hcentral : (⟨t, htL⟩ : ↥L) ∈ Subgroup.center ↥L := by
@@ -189,7 +180,7 @@ theorem pumpup_ree
       (rankCertified_of_shape45 (Or.inl ⟨f', hm⟩)) (ree_sectionalTwoRankLE_three hT)
   · have h5' := h5
     obtain ⟨e0⟩ := h5'
-    have hJ : IsSimpleGroup CFSG.Open.walterJ1 := CFSG.Walter.J1Props.J1_simple
+    have hJ : IsSimpleGroup CFSG.Open.walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
     let e : (↥L ⧸ Z) ≃* CFSG.Open.walterJ1 := e0.trans CFSG.Walter.walterJ1EquivNative.symm
     have hsimple : IsSimpleGroup (↥L ⧸ Z) := e.isSimpleGroup
     exact false_of_shape45_of_mem hs htH hZn hsimple hZo

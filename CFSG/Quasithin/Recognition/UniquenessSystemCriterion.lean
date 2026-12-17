@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.UniquenessSystemDefs
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -80,12 +81,6 @@ theorem totFun_symm_mem_of_stabImage {K : Subgroup G} {w : Gb} (hw : w ∈ stabI
   obtain ⟨k, hk, rfl⟩ := mem_stabImage.mp hw
   rw [totFun_coe, MulEquiv.symm_apply_apply]
   exact hk
-
-theorem conj_mem_of_normalizer {K : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) : h⁻¹ * k * h ∈ K := by
-  have hh' : h⁻¹ ∈ Subgroup.normalizer (K : Set G) := inv_mem hh
-  have := (Subgroup.mem_normalizer_iff.mp hh' k).mp hk
-  simpa using this
 
 theorem conj_mem_of_normalizer' {K : Subgroup G} {h : G}
     (hh : h ∈ Subgroup.normalizer (K : Set G)) {k : G} (hk : k ∈ K) : h * k * h⁻¹ ∈ K :=

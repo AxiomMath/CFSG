@@ -56,12 +56,12 @@ theorem false_of_alternating (hAlt : CFSG.OddStandard.AltStdCyclicBalancedFalse)
       · exact h
     have hzN : z ∈ N := hZN hzcenter
     have hbot : pPrimeCore 2 ↥Y = ⊥ := by
-      rw [← oddCore_eq_pPrimeCore_two ↥Y]
+      rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two ↥Y]
       exact hY.oddCore_eq_bot
     have : (pPrimeCore 2 ↥Y).Normal := CFSG.pPrimeCore_normal
     have hTypU : TypU ↥Y := by
       refine Or.inr (Or.inr (Or.inr ⟨n, by omega, ?_⟩))
-      exact isDoubleCoverOfAlt_of_mulEquiv
+      exact GH74.GLS.IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
         ((QuotientGroup.quotientBot (G := ↥Y)).symm.trans
           (QuotientGroup.quotientMulEquivOfEq hbot).symm) hDC
     have hdat : CentralDatum ↥Y :=

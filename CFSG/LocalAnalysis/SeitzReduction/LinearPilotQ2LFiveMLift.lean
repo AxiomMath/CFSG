@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveMFix
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWCat
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +56,7 @@ theorem le_sup_of_barImg_le {H H' : Subgroup G} (hH : H ≤ normalizer (W : Set 
       rw [map_mul, map_inv, hyx, inv_mul_cancel]
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf] at h2
     exact h2
-  have h3 := mul_mem (mem_sup_left hy) (mem_sup_right h1 : y⁻¹ * x ∈ H' ⊔ W)
+  have h3 := mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right h1 : y⁻¹ * x ∈ H' ⊔ W)
   rwa [mul_inv_cancel_left] at h3
 
 theorem barImg_mono {H H' : Subgroup G} (h : H ≤ H') : barImg W H ≤ barImg W H' :=
@@ -62,29 +65,15 @@ theorem barImg_mono {H H' : Subgroup G} (h : H ≤ H') : barImg W H ≤ barImg W
 theorem barImg_inf_le (H H' : Subgroup G) : barImg W (H ⊓ H') ≤ barImg W H ⊓ barImg W H' :=
   le_inf (barImg_mono inf_le_left) (barImg_mono inf_le_right)
 
-theorem commutator_subgroupOf_of_le_both {N H H' : Subgroup G} (hH : H ≤ N) (hH' : H' ≤ N) :
-    ⁅H, H'⁆.subgroupOf N = ⁅H.subgroupOf N, H'.subgroupOf N⁆ := by
-  apply Subgroup.map_injective N.subtype_injective
-  have hc : ⁅H, H'⁆ ≤ N :=
-    (commutator_mono hH hH').trans (CFSG.Quasithin.A3.commutator_self_le N)
-  rw [map_commutator, map_subgroupOf_eq_of_le hc, map_subgroupOf_eq_of_le hH,
-    map_subgroupOf_eq_of_le hH']
-
-theorem sup_subgroupOf_of_le {N H H' : Subgroup G} (hH : H ≤ N) (hH' : H' ≤ N) :
-    (H ⊔ H').subgroupOf N = H.subgroupOf N ⊔ H'.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_sup, map_subgroupOf_eq_of_le (sup_le hH hH'), map_subgroupOf_eq_of_le hH,
-    map_subgroupOf_eq_of_le hH']
-
 theorem barImg_commutator {H H' : Subgroup G} (hH : H ≤ normalizer (W : Set G))
     (hH' : H' ≤ normalizer (W : Set G)) :
     barImg W ⁅H, H'⁆ = ⁅barImg W H, barImg W H'⁆ := by
-  rw [barImg, barImg, barImg, ← map_commutator, commutator_subgroupOf_of_le_both hH hH']
+  rw [barImg, barImg, barImg, ← map_commutator, commutator_subgroupOf_insp hH hH']
 
 theorem barImg_sup {H H' : Subgroup G} (hH : H ≤ normalizer (W : Set G))
     (hH' : H' ≤ normalizer (W : Set G)) :
     barImg W (H ⊔ H') = barImg W H ⊔ barImg W H' := by
-  rw [barImg, barImg, barImg, ← Subgroup.map_sup, sup_subgroupOf_of_le hH hH']
+  rw [barImg, barImg, barImg, ← Subgroup.map_sup, OddStandard.SmallF3.Omega.sec8t84_subgroupOf_sup hH hH']
 
 theorem barImg_map_conj {H : Subgroup G} (hH : H ≤ normalizer (W : Set G)) {t : G}
     (htN : t ∈ normalizer (W : Set G)) :
@@ -172,7 +161,7 @@ theorem le_normalizer_barLift (A : Subgroup (seitzBar W)) :
   have hwNP : (⟨w, hwN⟩ : normalizer (W : Set G)) ∈
       normalizer (CFSG.Quasithin.perfectCore P : Set (normalizer (W : Set G))) :=
     CFSG.Quasithin.normalizer_le_normalizer_perfectCore P (le_normalizer hwP)
-  apply mem_normalizer_of_conj_mem_finite
+  apply mem_normalizer_of_forall
   rintro _ ⟨x, hx, rfl⟩
   exact ⟨_, (mem_normalizer_iff.1 hwNP x).1 hx, rfl⟩
 
@@ -227,7 +216,7 @@ theorem barImg_le_normalizer {X M : Subgroup G} (h : X ≤ normalizer (M : Set G
     barImg W X ≤ normalizer (barImg W M : Set (seitzBar W)) := by
   intro z hz
   obtain ⟨x, hx, hxN, rfl⟩ := exists_of_mem_barImg hz
-  apply mem_normalizer_of_conj_mem_finite
+  apply mem_normalizer_of_forall
   intro w hw
   obtain ⟨m, hm, hmN, rfl⟩ := exists_of_mem_barImg hw
   rw [← map_inv, ← map_mul, ← map_mul]

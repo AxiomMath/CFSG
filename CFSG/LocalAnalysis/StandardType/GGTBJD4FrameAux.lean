@@ -78,19 +78,6 @@ theorem ggTBJD4_exists_y {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
   rw [← hH]
   exact hHD'
 
-theorem ggTBJD4_not_isCyclic {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {D : Subgroup G} (hDel : IsElemAbelian p D) (hDcard : Nat.card D = p ^ 2) : ¬ IsCyclic D := by
-  rintro hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := D) (h := hcyc)
-  have hgp : g ^ p = 1 := by
-    apply Subtype.ext
-    simpa using hDel.2 (g : G) g.2
-  have hdvd : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one hgp
-  have hcard : orderOf g = p ^ 2 := by rw [hg, hDcard]
-  have hpp : p ^ 2 ∣ p := hcard ▸ hdvd
-  have hle : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hpp
-  nlinarith [hp.two_le]
-
 theorem ggTBJD4_card_inf_le {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {x : G}
     {L D : Subgroup G} (hDcard : Nat.card D = p ^ 2) (hxD : x ∈ D) (hxL : x ∉ L) :
     Nat.card ↥(D ⊓ L) ≤ p := by

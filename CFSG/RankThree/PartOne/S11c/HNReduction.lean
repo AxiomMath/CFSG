@@ -106,7 +106,7 @@ theorem maximalMovingHN_of_inputs
   have hp5 : p = 5 := by
     obtain ⟨hAL, U, hpl, -⟩ := moving_maximal_plane_witness hS h hL
     have hp : p.Prime := hpl.prime
-    have hcT : Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := center_eq_bot_of_simple hnab
+    have hcT : Subgroup.center (L ⧸ Subgroup.center L) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
     have hOutT : Nat.card (Outer (L ⧸ Subgroup.center L)) = 2 := by
       rw [Nat.card_congr
         (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
@@ -123,7 +123,7 @@ theorem maximalMovingHN_of_inputs
       obtain ⟨b, hb⟩ := exists_inner_of_pow_eq_one_of_not_dvd_card_outer hp hOut ε
         (elemPow_eq_one_of_isElementaryAbelian (A := (centerQuotientAction hAL).range) ε hε)
       exact ⟨b, hb⟩
-    have hinj := conj_injective_of_center_eq_bot hcT
+    have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcT
     have hcardInn : Nat.card (inner (L ⧸ Subgroup.center L)) =
         Nat.card (L ⧸ Subgroup.center L) :=
       (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm

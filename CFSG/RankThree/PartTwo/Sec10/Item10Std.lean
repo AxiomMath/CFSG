@@ -5,6 +5,12 @@ public import CFSG.RankThree.PartTwo.KFacts.KS10L27
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.GroupTheory.ABGLocalTools.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.RankThree.PartTwo.Sec9.Notation
 
 public section
 
@@ -12,16 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec10
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.ABGLocalTools (IsSylowOf)
-
-theorem IsSylowOf.inf_of_isSubnormal {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P : Subgroup G} (hP : IsSylowOf p P ⊤) {H : Subgroup G} (hH : H.IsSubnormal) :
-    IsSylowOf p (P ⊓ H) H := by
-  induction hH with
-  | top => simpa using hP
-  | step H K hHK _ hN ih =>
-    have h1 := ih.inf_of_le_normalizer hHK
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hHK).mp hN)
-    rwa [inf_assoc, inf_eq_right.mpr hHK] at h1
 
 theorem exists_isSylowOf_le_normalizer {G : Type*} [Group G] [Finite G] {p q : ℕ}
     [Fact p.Prime] [Fact q.Prime] {E Y : Subgroup G} (hE : IsPGroup p E)
@@ -81,7 +77,7 @@ theorem mem_thetaPreimage_iff {x : G} :
 theorem card_thetaPreimage :
     Nat.card (thetaPreimage L V) = Nat.card (aschbacherSolvableCore 3 L) * Nat.card V := by
   rw [thetaPreimage, Subgroup.card_map_of_injective L.subtype_injective,
-    CFSG.ABGLocalTools.card_comap_mk']
+    HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk]
 
 theorem not_three_dvd_card_thetaPreimage (hV : IsPGroup 2 V) :
     ¬ 3 ∣ Nat.card (thetaPreimage L V) := by
@@ -199,18 +195,14 @@ theorem Sec10Std.isPGroup_R (h : Sec10Std G A c L a R) : IsPGroup 3 R :=
 
 theorem Sec10Std.R_le_centralizer (h : Sec10Std G A c L a R) :
     R ≤ Subgroup.centralizer ({c} : Set G) :=
-  Sec11.le_centralizer_of_le_normalizer_zpowers h.orderOf_c h.isPGroup_R h.isSylowOf.le
+  Sec12.le_centralizer_of_isPGroup h.orderOf_c h.isPGroup_R h.isSylowOf.le
 
 theorem Sec10Std.R_le_normalizer (h45 : Sec4.Item4_5) (h : Sec10Std G A c L a R) :
     R ≤ Subgroup.normalizer (L : Set G) :=
   Sec11.le_normalizer_of_isPGroup_of_le_centralizer h45 h.toTheoremFourHyp
     (h.pow_three h.mem_A) h.ne_one h.isPGroup_R h.R_le_centralizer L h.mem_thetaComponentsAt
 
-theorem Sec10Std.A_le_R (h : Sec10Std G A c L a R) : A ≤ R := le_of_hyp91 h.toHyp91
-
-theorem not_three_dvd_card_theta (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 L) :=
-  (solvable_prime_complement_core_characterization (H := L) Nat.prime_three).2.2.1
+theorem Sec10Std.A_le_R (h : Sec10Std G A c L a R) : A ≤ R := Sec11.Item1133Proof.le_R h.toHyp91
 
 theorem eq_one_of_mem_theta_of_isPGroup {x : G} {k : ℕ}
     (hx : x ∈ inSubgroup (aschbacherSolvableCore 3) L) (hk : x ^ 3 ^ k = 1) : x = 1 := by
@@ -241,7 +233,7 @@ theorem Sec10Std.isSylowOf_inf_L (h : Sec10Std G A c L a R) : IsSylowOf 3 (R ⊓
   set C := Subgroup.centralizer ({c} : Set G) with hC
   obtain ⟨hLC, hL'⟩ := mem_thetaComponentsIn_iff.mp h.mem_thetaComponentsAt
   have hCH : C ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun g hg =>
-    Sec10.mem_normalizer_zpowers_of_conj_mem (by
+    mem_normalizer_zpowers (by
       rw [Subgroup.mem_centralizer_singleton_iff.mp hg, mul_inv_cancel_right]
       exact Subgroup.mem_zpowers c)
   have hRC : IsSylowOf 3 R C := h.isSylowOf.of_le h.R_le_centralizer hCH
@@ -249,7 +241,7 @@ theorem Sec10Std.isSylowOf_inf_L (h : Sec10Std G A c L a R) : IsSylowOf 3 (R ⊓
     rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff C, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.mpr h.R_le_centralizer, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     exact hRC
-  have h1 := IsSylowOf.inf_of_isSubnormal hR' hL'.2.1
+  have h1 := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.isSylowOf_inf_subnormal hR' hL'.2.1
   rw [← CFSG.ABGLocalTools.isSylowOf_map_subtype_iff C] at h1
   have e1 : (R.subgroupOf C ⊓ L.subgroupOf C).map C.subtype = R ⊓ L := by
     ext x
@@ -264,7 +256,7 @@ theorem Sec10Std.eq_one_of_mem_inf_thetaQuotCentralizer (h : Sec10Std G A c L a 
     (hxR : x ∈ R) (hxL : x ∈ L) (hx : x ∈ Sec4.thetaQuotCentralizer L) : x = 1 := by
   obtain ⟨e⟩ := h.exists_mulEquiv_psl2
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e
+    GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.GorensteinWalter.psl2_center_eq_bot _)
   have hθ := Sec11.mem_theta_of_mem_thetaQuotCentralizer hZ hxL hx
   obtain ⟨k, hk⟩ := h.isPGroup_R ⟨x, hxR⟩
@@ -349,38 +341,13 @@ theorem Sec10Std.isElemAbelian_inf (h : Sec10Std G A c L a R) :
 theorem Sec10Std.card_inf (h : Sec10Std G A c L a R) : Nat.card (R ⊓ L : Subgroup G) = 27 :=
   h.isElemAbelian_inf_and_card.2
 
-theorem Sec10Std.c_not_mem_L (h : Sec10Std G A c L a R) : c ∉ L := not_mem_of_sec10Std h
-
 theorem Sec10Std.a_not_mem_L (h : Sec10Std G A c L a R) : a ∉ L := by
   intro haL
   obtain ⟨haN, hout⟩ := h.toHyp81.inducesOuterTheta
   apply hout
   rw [show (⟨a, haN⟩ : Subgroup.normalizer (L : Set G)) = ⟨a, Subgroup.le_normalizer haL⟩ from
-    rfl, Sec11.thetaQuotMulAut_compAction_of_mem L haL]
+    rfl, AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L haL]
   exact ⟨_, rfl⟩
-
-omit [Finite G] in
-theorem disjoint_zpowers_of_pow_three {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) (hxH : x ∉ H) :
-    Disjoint H (Subgroup.zpowers x) := by
-  rw [Subgroup.disjoint_def]
-  intro y hyH hyx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hyx
-  have hx3' : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-  rw [zpow_eq_zpow_emod k hx3'] at hyH ⊢
-  have hk : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hk with hk | hk | hk <;> rw [hk] at hyH ⊢
-  · exact zpow_zero x
-  · exact absurd (by simpa using hyH) hxH
-  · exfalso
-    apply hxH
-    have h1 : x = (x ^ (2 : ℤ)) ^ (2 : ℤ) := by
-      rw [← zpow_mul, show (2 : ℤ) * 2 = 1 + 3 by norm_num, zpow_add, hx3', mul_one, zpow_one]
-    rw [h1]
-    exact H.zpow_mem hyH 2
-
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_pow_three {x : G} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 theorem Sec10Std.commute_c_of_mem_inf (h : Sec10Std G A c L a R) {x : G} (hx : x ∈ R ⊓ L) :
     x * c = c * x :=
@@ -389,7 +356,7 @@ theorem Sec10Std.commute_c_of_mem_inf (h : Sec10Std G A c L a R) {x : G} (hx : x
 theorem Sec10Std.isElemAbelian_D (h : Sec10Std G A c L a R) :
     CFSG.Assembly.IsElemAbelian 3 (sec10D c R L) := by
   rw [sec10D, sup_comm]
-  exact Sec15.isElemAbelian_sup_zpowers h.isElemAbelian_inf (h.pow_three h.mem_A)
+  exact LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers h.isElemAbelian_inf (h.pow_three h.mem_A)
     fun e he => h.commute_c_of_mem_inf he
 
 theorem Sec10Std.card_D (h : Sec10Std G A c L a R) : Nat.card (sec10D c R L) = 81 := by
@@ -398,7 +365,7 @@ theorem Sec10Std.card_D (h : Sec10Std G A c L a R) : Nat.card (sec10D c R L) = 8
     exact Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun y hy => h.commute_c_of_mem_inf hy)
   have hdis : Disjoint (R ⊓ L) (Subgroup.zpowers c) :=
-    disjoint_zpowers_of_pow_three (h.pow_three h.mem_A) fun hc => h.c_not_mem_L hc.2
+    CFSG.disjoint_zpowers_of_not_mem (h.pow_three h.mem_A) fun hc => h.c_not_mem_L hc.2
   rw [sec10D, sup_comm, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hN hdis,
     h.card_inf, Nat.card_zpowers, h.orderOf_c]
 

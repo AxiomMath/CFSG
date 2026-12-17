@@ -47,7 +47,7 @@ theorem exists_clsInner_d4_three (Q : TauCeti.PrimePower)
   obtain ⟨e⟩ := e
   subst hQq
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 Q, hv⟩) with hKdef
-  have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hKc : Nat.card K = Q.p ^ Q.exponent := CFSG.Models.card_fixedField_of
     (TauCeti.LieTypeIndex.characteristic_D 4 Q) (TauCeti.LieTypeIndex.fieldExponent_D 4 Q)
   let e' : PSimple 3 S ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=

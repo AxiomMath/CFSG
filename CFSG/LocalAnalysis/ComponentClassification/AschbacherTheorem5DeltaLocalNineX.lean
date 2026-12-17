@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineConj
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,23 +20,10 @@ section Abstract
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem exists_invariant_sylow_le {K R P : Subgroup X} (hR : IsPGroup 2 R)
-    (hRK : R ≤ Subgroup.normalizer (K : Set X)) (hP : IsPGroup 2 P) (hPK : P ≤ K)
-    (hRP : R ≤ Subgroup.normalizer (P : Set X)) :
-    ∃ S : Subgroup X, IsSylowOf 2 S K ∧ P ≤ S ∧ R ≤ Subgroup.normalizer (S : Set X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : IsPGroup 2 (P ⊔ R : Subgroup X) := IsPGroup.to_sup_of_normal_left' hP hR hRP
-  obtain ⟨Q, hQ, hle⟩ := AschbacherTheorem3.exists_isSylowOf_le h2
-    (sup_le_sup_right hPK R : P ⊔ R ≤ K ⊔ R)
-  refine ⟨Q ⊓ K, hQ.inf_of_le_normalizer le_sup_left (sup_le Subgroup.le_normalizer hRK),
-    le_inf (le_sup_left.trans hle) hPK, fun t ht => ?_⟩
-  exact Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨Subgroup.le_normalizer (hle (Subgroup.mem_sup_right ht)), hRK ht⟩
-
 theorem mem_normalizer_iSup₂ {m : ℕ} {I : Fin m → Prop} {K : Fin m → Subgroup X} {x : X}
     (h : ∀ j, I j → x ∈ Subgroup.normalizer (K j : Set X)) :
     x ∈ Subgroup.normalizer ((⨆ j, ⨆ (_ : I j), K j : Subgroup X) : Set X) := by
-  apply AschbacherToolkit.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   have hle : (⨆ j, ⨆ (_ : I j), K j : Subgroup X) ≤
       (⨆ j, ⨆ (_ : I j), K j : Subgroup X).comap (MulAut.conj x).toMonoidHom := by
     refine iSup₂_le fun j hj y hy => ?_
@@ -79,7 +68,7 @@ theorem exists_X (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixIn
     intro j j' x hx
     have h1 : x ∈ Subgroup.normalizer (L j : Set G) := by
       rw [hLeq j]
-      apply Eight.le_normalizer_factor hC' j
+      apply DeltaGlobal.le_normalizer_factor hC' j
       have := hx.1
       rw [hLeq j'] at this
       exact preimage_le _ _ this
@@ -108,7 +97,7 @@ theorem exists_X (h3 : AschbacherTheorem3.Theorem3Statement) (hin : SectionSixIn
       inf_le_left, hTjZ j hj⟩⟩
   ·
     intro hTX
-    obtain ⟨b, hba, hbm⟩ := Six.exists_third hr a m
+    obtain ⟨b, hba, hbm⟩ := exists_ne_ne hr a m
     apply hTjZ b hbm
     intro y hy
     have hyT : y ∈ T := by

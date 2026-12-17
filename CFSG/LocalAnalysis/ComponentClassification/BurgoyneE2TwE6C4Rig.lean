@@ -11,7 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.E2
 open CFSG Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.E6SignedGraph
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit rootChar)
-open CFSG.ComponentClassification.CatLeafProof (rootChar_single')
 open CFSG.RankThree.Chevalley (conjGL baseChangeGL_simpleRootSL2 trace_baseChangeGL
   ordinary_E_root_SL2_full_module_traces_all_characteristics)
 open scoped MatrixGroups
@@ -50,7 +49,7 @@ theorem eq_one_of_commute_pair {e : Fin TwistTag.E6.tag.rank → Kˣ}
           group
       _ = _ := by
           rw [hd, rootDiagUnit_conj_pinnedX e (isRoot_single _ i),
-            rootDiagUnit_conj_pinnedX e (isRoot_single _ j), rootChar_single', rootChar_single',
+            rootDiagUnit_conj_pinnedX e (isRoot_single _ j), RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single,
             mul_one, mul_one, pinnedX_single, pinnedX_single]
   rw [hc.eq, mul_inv_cancel_right] at hconj
   rcases orbit_pair_or_single a with ⟨-, -, hword⟩ | ⟨h', -, -⟩
@@ -69,12 +68,12 @@ theorem twE6Untwist_commute_simpleRootSL2 (μ : Kˣ) (B : SL2 K) :
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩) <;> rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     · have h := rootDiagUnit_conj_pinnedX (twE6Tuple μ)
         (isRoot_single TwistTag.E6.tag ⟨3, by decide⟩) c
-      rw [rootChar_single', h3, Units.val_one, one_mul, pinnedX_single] at h
+      rw [RankThree.PartOne.KE.CTTorus.rootChar_single, h3, Units.val_one, one_mul, pinnedX_single] at h
       rw [twE6Untwist]
       exact (mul_inv_eq_iff_eq_mul.1 h).symm
     · have h := rootDiagUnit_conj_pinnedX (twE6Tuple μ)
         (IsRoot.neg (isRoot_single TwistTag.E6.tag ⟨3, by decide⟩)) c
-      rw [rootChar_neg', rootChar_single', h3, inv_one, Units.val_one, one_mul,
+      rw [rootChar_neg', RankThree.PartOne.KE.CTTorus.rootChar_single, h3, inv_one, Units.val_one, one_mul,
         pinnedX_neg_single] at h
       rw [twE6Untwist]
       exact (mul_inv_eq_iff_eq_mul.1 h).symm
@@ -105,7 +104,7 @@ theorem trace_entrywise (δ : K ≃+* K) (y : ModGL TwistTag.E6.tag K) :
           Module.End K (RootModule TwistTag.E6.tag K)) =
       δ (LinearMap.trace K (RootModule TwistTag.E6.tag K)
         (y : Module.End K (RootModule TwistTag.E6.tag K))) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, trace_baseChangeGL]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, trace_baseChangeGL]
   rfl
 
 theorem eq_one_of_odd_fix_twE6C4Sub {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
@@ -185,7 +184,7 @@ theorem eq_one_of_odd_fix_twE6C4Sub {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
             ModGL TwistTag.E6.tag K) : Module.End K (RootModule TwistTag.E6.tag K))} ⊆
         (RingHom.eqLocusField δ.toRingHom (RingHom.id K) : Set K) := by
       rintro _ ⟨A, rfl⟩
-      rw [conjGL_one', one_mul, inv_one, mul_one]
+      rw [RankThree.PartOne.KE.conjGL_one, one_mul, inv_one, mul_one]
       exact htr A
     have hle := Subfield.closure_le.2 hsub
     rw [hcl] at hle
@@ -272,7 +271,7 @@ theorem eq_one_of_odd_fix_twE6C4Sub {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     have h := hcommE _ (hmemK _ hv)
     rw [baseChangeGL_xUnit, map_one, ← pinnedX_single] at h
     have h1 := rootChar_eq_one_of_commute (isRoot_single _ _) h
-    rwa [rootChar_single'] at h1
+    rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
   have hθ : rootChar e e6Theta = 1 := by
     have hv : pinnedX TwistTag.E6.tag (fixSubfield σ) e6Theta 1 ∈
         rootGenerated (fixSubfield σ) :=

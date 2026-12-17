@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL3T59
 public import CFSG.ClassicalInvolution.Q3.TL3T53
 public import CFSG.ClassicalInvolution.Q3.TL3T57
 public import CFSG.ClassicalInvolution.Q3.TL3T58
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -77,10 +79,10 @@ private theorem exists_exact_over {P : Set (Subgroup G)} {n : ℕ} (I : AEIdent 
       (MonoidHom.ker_eq_bot_iff _).mp (TL4.aeCoverOddKer_proved G P n I hn hodd hH)
     exact ⟨Finset.univ, Finset.subset_univ _, fun {x y} _ _ hxy =>
       congrArg Subtype.val (hinj hxy)⟩
-  · obtain ⟨p, hp⟩ := AE.Block4.exists_not_mem (s := δ) (by omega)
+  · obtain ⟨p, hp⟩ := exists_not_mem (s := δ) (by omega)
     set Γ := insert p δ with hΓ
     have hΓc : Γ.card = 5 := by rw [Finset.card_insert_of_notMem hp, hδ]
-    obtain ⟨q, hq⟩ := AE.Block4.exists_not_mem (s := Γ) (by omega)
+    obtain ⟨q, hq⟩ := exists_not_mem (s := Γ) (by omega)
     have hodd : Odd Γ.card := by rw [hΓc]; decide
     exact ⟨Γ, Finset.subset_insert p δ, fun {x y} hx hy hxy =>
       I.eq_of_map_eq_over hH (by omega) hodd hq hx hy hxy⟩

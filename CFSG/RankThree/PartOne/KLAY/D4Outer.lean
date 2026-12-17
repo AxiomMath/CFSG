@@ -116,7 +116,7 @@ theorem simpleRootSL2_mem_rootSpan_d4S {i : Fin TwistTag.D4.tag.rank}
     (hi : Pi.single i 1 ∈ d4S) (A : SL2 K) :
     simpleRootSL2 TwistTag.D4.tag K i A ∈ rootSpan TwistTag.D4.tag K d4S := by
   have h := KE.rootRankOneGroup_le_rootSpan (τ := TwistTag.D4.tag) (L := K)
-    (isRoot_of_mem_d4S hi) hi (neg_mem_d4S hi) ⟨A, by rw [rootSL2_single]⟩
+    (isRoot_of_mem_d4S hi) hi (neg_mem_d4S hi) ⟨A, by rw [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]⟩
   exact h
 
 theorem exists_of_mem_rootSpan_d4S {x : ModGL TwistTag.D4.tag K}
@@ -191,8 +191,8 @@ theorem phi3_mem_graphFixedRootGroup (hP : D4Param p f K σ) (A : SL2 K) :
         ⟨?_, phi3_mem_twistedFixedGroup hP _⟩
       rw [phi3_apply, muD4_apply, map_uSL, map_uSL, simpleRootSL2_uSL, simpleRootSL2_uSL,
         simpleRootSL2_uSL]
-      exact mul_mem (xUnit_mem_posUnipotent _ _)
-        (mul_mem (xUnit_mem_posUnipotent _ _) (xUnit_mem_posUnipotent _ _))
+      exact mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _)
+        (mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _))
     · change phi3 σ (vSL c) ∈ graphFixedRootGroup TwistTag.D4 K σ
       refine graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _
         ⟨?_, phi3_mem_twistedFixedGroup hP _⟩
@@ -314,7 +314,7 @@ theorem d4_act_three (hP : D4Param p f K σ) (b : Fin 2 → rootsOfUnity p K) (A
       simpleRootSL2 TwistTag.D4.tag K i (conjSL (diagUnitOne χ) M) := by
     intro i M hi
     have h := rootDiagUnit_conj_rootSL2 a (IsRoot.basis i) M
-    rw [rootSL2_single, rootChar_single, hi] at h
+    rw [HardMathSupport.Timmesfeld.CrossChar.rootSL2_single, KE.CTTorus.rootChar_single, hi] at h
     exact h
   rw [phi3_apply, muD4_apply, phi3_apply, muD4_apply]
   have e : ∀ X Y Z d : ModGL TwistTag.D4.tag K, d * (X * (Y * Z)) * d⁻¹ =

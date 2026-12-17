@@ -15,43 +15,13 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ}
 
-theorem exists_sq_add_sq_eq [Finite K] (hK : ringChar K ≠ 2) (c : K) :
-    ∃ y z : K, y ^ 2 + z ^ 2 = c := by
-  have : Fintype K := Fintype.ofFinite K
-  have hodd : Fintype.card K % 2 = 1 := FiniteField.odd_card_of_char_ne_two hK
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := K)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C c)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by norm_num) c) hodd
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C]
-    at hab
-  exact ⟨a, b, by linear_combination hab⟩
-
-theorem bil_single_single (w : Fin d → K) (i j : Fin d) :
-    bil w (Pi.single i 1) (Pi.single j 1) = if i = j then w i else 0 := by
-  rw [bil_eq_sum, Finset.sum_eq_single i]
-  · by_cases hij : i = j
-    · subst hij
-      simp
-    · simp [hij]
-  · intro k _ hk
-    simp [hk]
-  · simp
-
 theorem bil_single_self (w : Fin d → K) (i : Fin d) :
     bil w (Pi.single i 1) (Pi.single i 1) = w i := by
-  rw [bil_single_single, ite_eq_left rfl]
+  rw [Orth516.bil_single_single, ite_eq_left rfl]
 
 theorem bil_single_ne (w : Fin d → K) {i j : Fin d} (h : i ≠ j) :
     bil w (Pi.single i 1) (Pi.single j 1) = 0 := by
-  rw [bil_single_single, ite_eq_right h]
-
-theorem bil_add_left (w : Fin d → K) (v v' y : Fin d → K) :
-    bil w (v + v') y = bil w v y + bil w v' y := by
-  rw [bil, add_dotProduct]
-
-theorem bil_add_right (w : Fin d → K) (v y y' : Fin d → K) :
-    bil w v (y + y') = bil w v y + bil w v y' := by
-  rw [bil, mulVec_add, dotProduct_add]
+  rw [Orth516.bil_single_single, ite_eq_right h]
 
 theorem coe_comm_reflGL (h2 : (2 : K) ≠ 0) {w : Fin d → K} {b : Fin d} (hwb : w b ≠ 0)
     {u : Fin d → K} (hQu : bil w u u = w b)

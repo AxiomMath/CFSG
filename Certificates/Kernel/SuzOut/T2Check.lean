@@ -4,7 +4,6 @@ public import Certificates.Kernel.SuzOut.T2Chain
 public import Certificates.Kernel.Sporadic.SuzInv.Text2
 public import CFSG.Certificates.Kernel.PermToolSound
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 
 set_option maxRecDepth 400000

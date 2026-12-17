@@ -16,12 +16,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem Vtil_sq_eq_one {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (w : Vtil V₀ V hV) :
-    w ^ 2 = 1 := by
-  induction w using QuotientGroup.induction_on with
-  | H x => rw [← QuotientGroup.mk_pow]; simp [IntMod.sq_eq_one]
-
 theorem map_congrHom_symm_eq {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
     {H : Subgroup (MulAut W)} {H' : Subgroup (MulAut W')}
     (h : H' = H.map (CFSG.Quasithin.H.congrHom e)) :
@@ -39,11 +33,6 @@ theorem realizes_of_map_congrHom {W W' : Type} [CommGroup W] [CommGroup W']
     (hR : D.Realizes H' ⊤ ⊥) : D.Realizes H ⊤ ⊥ := by
   rw [← map_congrHom_symm_eq e h]
   exact CFSG.Quasithin.H.LU.realizes_map D e.symm hR
-
-theorem isSpn_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSpn X n a) : IsSpn Y n a := by
-  obtain ⟨hn, K, hK, hKf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
 
 theorem binaryNaturalSL_of_map_congrHom {W W' : Type} [CommGroup W] [CommGroup W']
     (e : W ≃* W') {H : Subgroup (MulAut W)} {H' : Subgroup (MulAut W')}
@@ -88,23 +77,23 @@ theorem IsNaturalClassicalModule.of_map_congrHom {W W' : Type} [CommGroup W] [Co
   rcases hnat with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11
   · exact Or.inl ⟨CFSG.Blueprint.LieModel.of_mulEquiv eH.symm h1.1,
       binaryNaturalSL_of_map_congrHom e h h1.2⟩
-  · exact Or.inr (Or.inl ⟨IsOmegaMinus.of_mulEquiv eH.symm h2.1,
+  · exact Or.inr (Or.inl ⟨PartTwo.s15_Three_isOmegaMinus_of_mulEquiv eH.symm h2.1,
       natOmegaMinus_of_map_congrHom e h h2.2⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨IsOmegaPlus.of_mulEquiv eH.symm h3.1,
+  · exact Or.inr (Or.inr (Or.inl ⟨PartTwo.s15_Three_isOmegaPlus_of_mulEquiv eH.symm h3.1,
       natOmegaPlus_of_map_congrHom e h h3.2⟩))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨CFSG.Blueprint.LieModel.of_mulEquiv eH.symm h4.1,
       natSpn_of_map_congrHom e h h4.2⟩)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨IsSLn.of_mulEquiv eH.symm h5.1, binaryNaturalSL_of_map_congrHom e h h5.2⟩))))
+      ⟨KAdjE.isSLn_of_mulEquiv_A01 eH.symm h5.1, binaryNaturalSL_of_map_congrHom e h h5.2⟩))))
   · obtain ⟨a, hn, h6a, h6b⟩ := h6
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨a, hn, IsSUn.of_mulEquiv eH.symm h6a, natSUn_of_map_congrHom e h h6b⟩)))))
+      ⟨a, hn, Inputs1719.Thm14_5.isSUn_of_mulEquiv eH.symm h6a, natSUn_of_map_congrHom e h h6b⟩)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨IsOmegaMinus.of_mulEquiv eH.symm h7.1, natOmegaMinus_of_map_congrHom e h h7.2⟩))))))
+      ⟨PartTwo.s15_Three_isOmegaMinus_of_mulEquiv eH.symm h7.1, natOmegaMinus_of_map_congrHom e h h7.2⟩))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨IsSLn.of_mulEquiv eH.symm h8.1, binaryNaturalSL_of_map_congrHom e h h8.2⟩)))))))
+      ⟨KAdjE.isSLn_of_mulEquiv_A01 eH.symm h8.1, binaryNaturalSL_of_map_congrHom e h h8.2⟩)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨IsOmegaPlus.of_mulEquiv eH.symm h9.1, natOmegaPlus_of_map_congrHom e h h9.2⟩))))))))
+      ⟨PartTwo.s15_Three_isOmegaPlus_of_mulEquiv eH.symm h9.1, natOmegaPlus_of_map_congrHom e h h9.2⟩))))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (Or.inl ⟨isSpn_of_mulEquiv eH.symm h10.1, natSpn_of_map_congrHom e h h10.2⟩)))))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
@@ -149,18 +138,6 @@ theorem autQuot_commutator {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
         (Subgroup.map_commutator _ _ (quotHom U)).symm
     _ = (H.subgroupOf (stabSub U)).map (quotHom U) := by rw [hsub]
     _ = autQuot H U := rfl
-
-theorem resHom_mem_normalizer_autSub {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
-    {U : Subgroup V} {s : MulAut V} (hsU : s ∈ stabSub U)
-    (hsN : s ∈ Subgroup.normalizer (H : Set (MulAut V))) :
-    resHom U ⟨s, hsU⟩ ∈ Subgroup.normalizer (autSub H U : Set (MulAut ↥U)) := by
-  have h1 : (⟨s, hsU⟩ : ↥(stabSub U)) ∈
-      Subgroup.normalizer ((H.subgroupOf (stabSub U) : Subgroup ↥(stabSub U)) :
-        Set ↥(stabSub U)) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    simpa [Subgroup.mem_subgroupOf] using Subgroup.mem_normalizer_iff.mp hsN (h : MulAut V)
-  exact Subgroup.le_normalizer_map (resHom U) ⟨⟨s, hsU⟩, h1, rfl⟩
 
 theorem quotHom_mem_normalizer_autQuot {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
     {U : Subgroup V} {s : MulAut V} (hsU : s ∈ stabSub U)
@@ -302,12 +279,12 @@ theorem k_add_two_le_rkIdx_fixV_of_mem_N (c : Ctx23L D Ch) (hTv : KNoTransv)
   have hkA : 3 ≤ k ∨ 2 ≤ k ∧ IsOmegaMinus ↥(autSub H A') 4 k := by
     rcases hk with h3 | ⟨h2, hOm⟩
     · exact Or.inl h3
-    · exact Or.inr ⟨h2, IsOmegaMinus.of_mulEquiv eH.symm hOm⟩
+    · exact Or.inr ⟨h2, PartTwo.s15_Three_isOmegaMinus_of_mulEquiv eH.symm hOm⟩
   have hsN := actN_mem_normalizer_barSub c hLN (x := x)
   have hsA := actN_mem_stabSub_imgTil c hA hAV hAN (x := x)
   have hsAN : resHom A' ⟨actN c x, hsA⟩ ∈
       Subgroup.normalizer (autSub H A' : Set (MulAut ↥A')) :=
-    resHom_mem_normalizer_autSub hsA hsN
+    Quasithin.yb_resHom_mem_normalizer hsA hsN
   have hsBN : quotHom A' ⟨actN c x, hsA⟩ ∈
       Subgroup.normalizer (autQuot H A' : Set (MulAut ((Vtil ⊥ c.V hV) ⧸ A'))) :=
     quotHom_mem_normalizer_autQuot hsA hsN
@@ -317,7 +294,7 @@ theorem k_add_two_le_rkIdx_fixV_of_mem_N (c : Ctx23L D Ch) (hTv : KNoTransv)
   have hs2B : orderOf (quotHom A' ⟨actN c x, hsA⟩) = 2 :=
     orderOf_quotHom_eq_two hH hHA hCW hsN hsA hs2 hnotcent
   exact k_add_two_le_rkIdx_fixV_zpowers (W := Vtil ⊥ c.V hV) (H := H) (A' := A')
-    (Vtil_sq_eq_one hV) hH hHA hCA hCW hnatA hkA hsN hsA hs2 hnotcent hsAN hs2A hsBN hs2B
+    (WeakClosure81.Vtil_pow_two hV) hH hHA hCA hCW hnatA hkA hsN hsA hs2 hnotcent hsAN hs2A hsBN hs2B
     hperfB hTv
 
 end Ctx23L

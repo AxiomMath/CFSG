@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.BrauerWongFocal
 public import CFSG.CharacterTheory.Wreathed.QuaternionOvergroupsSupport
 public import CFSG.CharacterTheory.Wreathed.BrauerWongModel
 public import CFSG.CharacterTheory.Wreathed.BrauerWongSupport
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public noncomputable section
 
@@ -116,15 +117,6 @@ theorem typeII_of_base_order_two (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     exact Nat.eq_of_mul_eq_mul_right (pow_pos two_pos _) h2
   · rw [hinf, hF]
     exact modelY_nonempty_equiv n hn S e
-
-omit [Finite G] in
-theorem commutator_le_of_index_two {N : Subgroup G} (hN : N.index = 2) :
-    commutator G ≤ N := by
-  let : N.Normal := Subgroup.normal_of_index_eq_two hN
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (G ⧸ N) = 2 := by rw [← Subgroup.index_eq_card]; exact hN
-  let : IsCyclic (G ⧸ N) := isCyclic_of_prime_card hcard
-  exact Subgroup.Normal.quotient_commutative_iff_commutator_le.mp IsCyclic.isMulCommutative
 
 omit [Finite G] in
 theorem inv_mul_mem_of_isConj_of_index_two {N : Subgroup G} (hN : N.index = 2) {x y : G}

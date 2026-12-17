@@ -47,7 +47,7 @@ public theorem corollary_9_5
       (s := derivedSubgroup E))
   have hEcard : Nat.card E = Nat.card
       (W ⊓ (M ⊓ rightConjugate M t) : Subgroup X) := by
-    simpa [E] using natCard_subgroupOf_eq
+    simpa [E] using rankThree_card_subgroupOf_eq
       (W ⊓ (M ⊓ rightConjugate M t)) W inf_le_left
   have hpE : p ∣ Nat.card
       (W ⊓ (M ⊓ rightConjugate M t) : Subgroup X) := by

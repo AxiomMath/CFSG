@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -46,7 +47,7 @@ theorem mem_normalizer_J (h : Cfg A B) {w y : G}
     have heq : (A ⊔ zpowers y).map (MulAut.conj w).toMonoidHom = A ⊔ zpowers y :=
       Subgroup.eq_of_le_of_card_ge hle
         (by rw [Subgroup.card_map_of_injective (MulAut.conj w).injective])
-    exact mem_normalizer_of_map_eq heq
+    exact linodd_mem_normalizer_of_map_eq heq
   · exfalso
     obtain ⟨a, ha, hya⟩ := hyA
     have huA : ∀ m ∈ A, w * y * w⁻¹ * m = m * (w * y * w⁻¹) := by

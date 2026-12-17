@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.SectionRank.QTK.A134ListTits
 import CFSG.LocalAnalysis.SectionRank.QTK.A134ListMat
 import CFSG.LocalAnalysis.SectionRank.QTK.A134ListSporB
 import CFSG.Quasithin.Background.A3FactsA134
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -37,7 +38,7 @@ theorem a134Types_or_oddLocalWitness {S : Type} [Group S] [Finite S]
     · exact Or.inl (Or.inl ⟨f, hmodel⟩)
     · rcases (show f = 1 ∨ 2 ≤ f by omega) with rfl | hf2
       · exact Or.inl (Or.inr (Or.inr (Or.inr ⟨7, 1, by norm_num, by norm_num, le_rfl,
-          by norm_num, CFSG.Quasithin.A3Facts.statedPSL_two_seven_of_three_two hmodel⟩)))
+          by norm_num, Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hmodel⟩)))
       · exact Or.inr (oddLocalWitness_psl_three_even hf2 hmodel)
     · by_cases hf3 : f = 3
       · subst hf3

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLinePSL
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -15,7 +17,7 @@ theorem conj_proj_eq_conjAut (g : SpecialLinearGroup (Fin d) K) :
     MulAut.conj (proj d K g) = conjAut d K (SpecialLinearGroup.toGL g) := by
   ext r
   obtain ⟨h, rfl⟩ := proj_surjective d K r
-  rw [MulAut.conj_apply, conjAut_proj, slConjugation_toGL_eq, map_mul, map_mul, map_inv]
+  rw [MulAut.conj_apply, conjAut_proj, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, map_mul, map_mul, map_inv]
 
 @[expose] noncomputable def rootGL {ζ : K} (hζ0 : ζ ≠ 0) {i j : Fin d} (hij : i ≠ j) :
     GL (Fin d) K :=
@@ -82,7 +84,7 @@ theorem mapsTo_unitriangular_of_comm_rootT (hp : p.Prime) (hp2 : p ≠ 2) (hd : 
   have hrel1 : ∀ (i j : Fin d), i ≠ j → ∀ k, rootT (σ ζ) i j (π k) = rootT ζ i j k := by
     intro i j hij k
     obtain ⟨c, hc⟩ := hrel i j hij
-    obtain ⟨m, hmi, hmj, hmi', hmj'⟩ := exists_ne_of_four hd i j (π.symm i) (π.symm j)
+    obtain ⟨m, hmi, hmj, hmi', hmj'⟩ := exists_ne_four hd i j (π.symm i) (π.symm j)
     have h1 := hc m
     have hπmi : π m ≠ i := fun h => hmi' (by rw [← h, Equiv.symm_apply_apply])
     have hπmj : π m ≠ j := fun h => hmj' (by rw [← h, Equiv.symm_apply_apply])
@@ -91,13 +93,13 @@ theorem mapsTo_unitriangular_of_comm_rootT (hp : p.Prime) (hp2 : p ≠ 2) (hd : 
   have hπ1 : ∀ k, π k = k := by
     intro k
     by_contra hk
-    obtain ⟨j, hjk, hjπ⟩ := exists_ne_of_two (by omega) k (π k)
+    obtain ⟨j, hjk, hjπ⟩ := exists_ne_ne (by omega) k (π k)
     have h1 := hrel1 k j (Ne.symm hjk) k
     rw [rootT_other _ hk (Ne.symm hjπ), rootT_left] at h1
     exact hζ1 h1.symm
   have hAd : (A : Matrix (Fin d) (Fin d) K) =
       diagonal (fun i => (A : Matrix (Fin d) (Fin d) K) i i) := by
-    apply eq_diagonal_of_commute_diagonal
+    apply CFSG.StandardType.TypeA.eq_diagonal_of_commute_diagonal
     intro u
     have h := hπ u
     have e : u ∘ π = u := funext fun k => by rw [Function.comp_apply, hπ1 k]

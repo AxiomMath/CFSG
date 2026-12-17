@@ -136,7 +136,7 @@ theorem s16c11_le_normalizer_barSub_wClos_of_pGroup (D : Data G) (h1610 : R16_10
   let C : Subgroup (MulAut (Vtil V₀ V hV)) := Xbar ⊓ centSub (fixV Tbar)
   let N : Subgroup (MulAut (Vtil V₀ V hV)) := Xbar ⊓ normalizer (Wbar : Set _)
   have hcent : P ⊓ centSub (fixV Tbar) = ⊥ :=
-    s16c11_inf_centSub_fixV_eq_bot (s15_Infra_vtil_sq_eq_one V₀ V hV) hodd hTbar hPT
+    s16c11_inf_centSub_fixV_eq_bot (s15_LP_vtil_sq_eq_one V₀ V hV) hodd hTbar hPT
   have hCP : C ⊓ P = ⊥ := by
     refine le_bot_iff.1 ((le_inf inf_le_right (inf_le_left.trans inf_le_right)).trans ?_)
     rw [hcent]

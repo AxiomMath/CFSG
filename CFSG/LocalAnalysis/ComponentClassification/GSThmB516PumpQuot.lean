@@ -47,12 +47,6 @@ theorem mem_normalizer_of_le_centralizer {Y : Type*} [Group Y] [Finite Y] {L K :
   exact LocalAnalysis.ComponentInitial.mem_normalizer_of_conjSub_le (hconj β hβ).le
     (hconj β⁻¹ hβ').le
 
-theorem isPGroup_zpowers_of_pow {Y : Type*} [Group Y] {β : Y} (hβ : ∃ n : ℕ, β ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers β) := by
-  obtain ⟨n, hn⟩ := hβ
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hn)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm])
-
 variable {X : Type*} [Group X] [Finite X]
 
 local notation "π" => QuotientGroup.mk' (pPrimeCore 2 X)
@@ -70,7 +64,7 @@ theorem isPComponent_map_centralizer {β : X} (hβ : ∃ n : ℕ, β ^ 2 ^ n = 1
     (hM : IsPComponent 2 (M.subgroupOf (centralizer ({β} : Set X)))) :
     M.map π ≤ centralizer ({π β} : Set (X ⧸ pPrimeCore 2 X)) ∧
       IsPComponent 2 ((M.map π).subgroupOf (centralizer ({π β} : Set (X ⧸ pPrimeCore 2 X)))) := by
-  have hc := OddQuot.centralizer_map_eq (isPGroup_zpowers_of_pow hβ)
+  have hc := OddQuot.centralizer_map_eq (LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two hβ)
   rw [MonoidHom.map_zpowers, centralizer_zpowers_eq, centralizer_zpowers_eq] at hc
   have h := OddQuot.isPComponent_map π OddQuot.not_two_dvd_card_ker hMC hM
   rw [← hc] at h
@@ -96,7 +90,7 @@ theorem exists_pComponent_of_map_eq {L₀ : Subgroup (X ⧸ pPrimeCore 2 X)} (hL
     rw [← QuotientGroup.ker_mk' (pPrimeCore 2 X), ← comap_map_eq]
     exact (le_comap_map π M).trans (comap_mono h)
   have hsol : Group.IsSolvable (pPrimeCore 2 X) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ OddQuot.odd_card_pPrimeCore
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ Burgoyne.C.odd_card_pPrimeCore
   have hLs : L.IsSubnormal :=
     ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 L).mp hL).1
   refine ⟨L, hL, ?_, hsup L K (by rw [hLm, hKL])⟩

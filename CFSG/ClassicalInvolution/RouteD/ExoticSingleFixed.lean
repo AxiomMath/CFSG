@@ -52,6 +52,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

@@ -35,7 +35,7 @@ theorem exists_comm_eq (hBlk : J4BlockFacts) {T M L Mm I H K : Subgroup G}
   have hVE : ⁅reducedAggregate (L ⊔ T), L⁆ = E := v_eq hBlk c h6
   have hEZ : E ≤ centerOf Rp := by
     rw [← hVE]
-    exact c.V_le_omega.trans (C1GN.omegaOneCenterOf_le_centerOf _)
+    exact c.V_le_omega.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _)
   have hEab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp (hEZ hb).2 a (hEZ ha).1
   let χ : ↥R₁ →* G :=
@@ -79,7 +79,7 @@ theorem exists_comm_eq (hBlk : J4BlockFacts) {T M L Mm I H K : Subgroup G}
           rw [hlr]
       _ = l * ((s : G) * r * (s : G)⁻¹ * r⁻¹) * l⁻¹ := by group
   have hWne : χ.range ≠ ⊥ := by
-    obtain ⟨y, hyR₁, hyR⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyR₁, hyR⟩ := exists_mem_notMem_of_lt hlt
     intro hbot
     have h1 : χ ⟨y, hyR₁⟩ ∈ χ.range := ⟨_, rfl⟩
     rw [hbot, Subgroup.mem_bot, hχ] at h1

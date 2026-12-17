@@ -101,17 +101,6 @@ theorem s15_Three_gen_transvections (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (M
   {X | ∃ a ∈ A, X = R₁.map a.toMonoidHom}
 
 omit [Finite W] in
-private lemma s15_Three_mem_fixV_zpowers_of {t : MulAut W} {x : W} (h : t x = x) :
-    x ∈ fixV (Subgroup.zpowers t) := by
-  rw [mem_fixV]
-  intro s hs
-  have hle : Subgroup.zpowers t ≤ MulAction.stabilizer (MulAut W) x := by
-    rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have := hle hs
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
-
-omit [Finite W] in
 private theorem s15_Three_tconj_mem {A : Subgroup (MulAut W)} {t a : MulAut W} (ha : a ∈ A) :
     a⁻¹ * t * a ∈ s15TGroup A t :=
   Subgroup.subset_closure ⟨a, ha, rfl⟩
@@ -135,7 +124,7 @@ private theorem s15_Three_tgroup_conj {A : Subgroup (MulAut W)} {t a j : MulAut 
     exact (s15TGroup A t).inv_mem ihx
 
 omit [Finite W] in
-private theorem s15_Three_tgroup_stable {A : Subgroup (MulAut W)} {t : MulAut W}
+public theorem s15_Three_tgroup_stable {A : Subgroup (MulAut W)} {t : MulAut W}
     {R : Subgroup W} (hR : StableUnder A R) (hRt : StableUnder (Subgroup.zpowers t) R) :
     StableUnder (s15TGroup A t) R := by
   have hgen : ∀ x ∈ ({x | ∃ a ∈ A, x = a⁻¹ * t * a} : Set (MulAut W)), x ∈ stabSub R := by
@@ -158,27 +147,6 @@ private theorem s15_Three_tgroup_stable {A : Subgroup (MulAut W)} {t : MulAut W}
       simpa [MulAut.mul_apply, MulAut.inv_apply] using h3
   intro j hj u hu
   exact ((((Subgroup.closure_le (stabSub R)).2 hgen) hj) u).2 hu
-
-private theorem s15_Three_J_exists_irr_le {J : Subgroup (MulAut W)} {X : Subgroup W}
-    (hX : StableUnder J X) (h : X ≠ ⊥) : ∃ I : Subgroup W, I ≤ X ∧ IsIrrOn J I ⊥ := by
-  classical
-  let s : Set (Subgroup W) := {I | I ≤ X ∧ StableUnder J I ∧ I ≠ ⊥}
-  have hwf : WellFounded (InvImage (· < ·) (fun a : Subgroup W => Nat.card a)) :=
-    InvImage.wf (fun a : Subgroup W => Nat.card a) wellFounded_lt
-  have hsne : s.Nonempty := ⟨X, le_rfl, hX, h⟩
-  obtain ⟨I, hIs, hImin⟩ := hwf.has_min s hsne
-  refine ⟨I, hIs.1, ?_⟩
-  refine ⟨bot_lt_iff_ne_bot.2 hIs.2.2, hIs.2.1, ?_, ?_⟩
-  · intro x _ u hu
-    rw [Subgroup.mem_bot] at hu
-    rw [Subgroup.mem_bot, hu, map_one]
-  · intro K hK _ hKI
-    by_cases hKbot : K = ⊥
-    · exact Or.inl hKbot
-    · refine Or.inr ?_
-      by_contra hne
-      have hKs : K ∈ s := ⟨hKI.trans hIs.1, hK, hKbot⟩
-      exact hImin K hKs (Subgroup.card_lt_of_lt (lt_of_le_of_ne hKI hne))
 
 omit [Finite W] in
 private theorem s15_Three_irr_map_tgroup {A : Subgroup (MulAut W)} {t a : MulAut W}
@@ -220,12 +188,12 @@ private theorem s15_Three_irr_map_tgroup {A : Subgroup (MulAut W)} {t a : MulAut
     · right
       rw [← Subgroup.map_comap_eq_self_of_surjective (f := a.toMonoidHom) a.surjective K, hY]
 
-private theorem s15_Three_card_comm_two (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W}
+public theorem s15_Three_card_comm_two (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W}
     (ht : InducesTransvection t ⊤) : Nat.card ↥(commSub ⊤ (Subgroup.zpowers t)) = 2 := by
   rw [card_eq_two_pow hW (commSub ⊤ (Subgroup.zpowers t)), ht.2, pow_one]
 
 omit [Finite W] in
-private theorem s15_Three_blocks_map {A : Subgroup (MulAut W)} {R₁ X : Subgroup W}
+public theorem s15_Three_blocks_map {A : Subgroup (MulAut W)} {R₁ X : Subgroup W}
     {a : MulAut W} (ha : a ∈ A) (hX : X ∈ s15Blocks A R₁) :
     X.map a.toMonoidHom ∈ s15Blocks A R₁ := by
   obtain ⟨b, hb, rfl⟩ := hX
@@ -279,7 +247,7 @@ private theorem s15_Three_blocks_conj_eq {A : Subgroup (MulAut W)} {R₀ : Subgr
     simp
 
 omit [Finite W] in
-private theorem s15_Three_sSup_blocks_of_stab {A : Subgroup (MulAut W)} {R₁ : Subgroup W}
+public theorem s15_Three_sSup_blocks_of_stab {A : Subgroup (MulAut W)} {R₁ : Subgroup W}
     (h : ∀ a ∈ A, R₁.map a.toMonoidHom = R₁) : sSup (s15Blocks A R₁) = R₁ := by
   apply le_antisymm
   · apply sSup_le
@@ -295,7 +263,7 @@ theorem s15_Three_blocks_exists {A : Subgroup (MulAut W)} {t : MulAut W} {R : Su
     ∃ R₁ : Subgroup W, R₁ ≤ R ∧ IsIrrOn (s15TGroup A t) R₁ ⊥ ∧
       commSub R₁ (Subgroup.zpowers t) ≠ ⊥ ∧ sSup (s15Blocks A R₁) = R := by
   have hRstab : StableUnder (s15TGroup A t) R := s15_Three_tgroup_stable hR.2.1 hRt
-  obtain ⟨R₀, hR₀R, hR₀⟩ := s15_Three_J_exists_irr_le hRstab hR.1.ne'
+  obtain ⟨R₀, hR₀R, hR₀⟩ := s15_Three_exists_irr_le hRstab hR.1.ne'
   have hle : ∀ a ∈ A, R₀.map a.toMonoidHom ≤ R := by
     intro a ha
     rw [Subgroup.map_le_iff_le_comap]
@@ -357,7 +325,7 @@ theorem s15_Three_blocks_fix (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W
     by_contra hxnot
     exact h ⟨x, hx, hxnot⟩
   obtain ⟨x, hxX, hxfix⟩ := hxexists
-  have htx : t x ≠ x := fun h => hxfix (s15_Three_mem_fixV_zpowers_of h)
+  have htx : t x ≠ x := fun h => hxfix (TwelveNineteen.mem_fixV_zpowers_of h)
   have hnotfixR₁ : ¬ R₁ ≤ fixV (Subgroup.zpowers t) :=
     fun h => htR₁ (commSub_eq_bot_iff.2 h)
   have hrexists : ∃ r ∈ R₁, r ∉ fixV (Subgroup.zpowers t) := by
@@ -367,7 +335,7 @@ theorem s15_Three_blocks_fix (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W
     by_contra hrnot
     exact h ⟨r, hr, hrnot⟩
   obtain ⟨r, hrR₁, hrfix⟩ := hrexists
-  have htr : t r ≠ r := fun h => hrfix (s15_Three_mem_fixV_zpowers_of h)
+  have htr : t r ≠ r := fun h => hrfix (TwelveNineteen.mem_fixV_zpowers_of h)
   have hc₁mem : t x * x⁻¹ ∈ R₁.map a.toMonoidHom :=
     (R₁.map a.toMonoidHom).mul_mem (hXt t (Subgroup.mem_zpowers t) x hxX)
       ((R₁.map a.toMonoidHom).inv_mem hxX)
@@ -423,7 +391,7 @@ theorem s15_Three_one_block_conj {A : Subgroup (MulAut W)} {t : MulAut W} {R R�
       by_contra hrnot
       exact h ⟨r, hr, hrnot⟩
     obtain ⟨r, hrR₁, hrfix⟩ := hrexists
-    have htr : t r ≠ r := fun h => hrfix (s15_Three_mem_fixV_zpowers_of h)
+    have htr : t r ≠ r := fun h => hrfix (TwelveNineteen.mem_fixV_zpowers_of h)
     obtain ⟨e, he, heq⟩ := hconj a ha
     have heu : e⁻¹ r ∈ R₁ := hJ.2.1 e⁻¹ ((s15TGroup A t).inv_mem he) r hrR₁
     have hkey : t (a (e⁻¹ r)) ≠ a (e⁻¹ r) := by

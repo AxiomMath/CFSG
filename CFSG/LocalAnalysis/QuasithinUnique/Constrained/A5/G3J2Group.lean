@@ -139,7 +139,7 @@ theorem noDelta5In_of_noPair {X : Type} [Group X] [Finite X] (hX : NoPairTwoFive
   have hD' := hD
   obtain ⟨α, β, -, hαk, hβ, hact⟩ := hD'
   set V : Subgroup X := (CFSG.pCore 2 ↥B).map B.subtype with hV
-  have hVe : IsElemAbelian 2 V := Lin2.isElemAbelian_map' hD.isElemAbelian_pCore B.subtype
+  have hVe : IsElemAbelian 2 V := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hD.isElemAbelian_pCore B.subtype
   have hxo : orderOf (x : X) = 5 := by rw [Subgroup.orderOf_coe]; exact hx
   have hnorm : ∀ v ∈ V, (x : X) * v * (x : X)⁻¹ ∈ V := by
     rintro _ ⟨u, hu, rfl⟩
@@ -221,39 +221,39 @@ theorem false_of_alt5_block_of_noPair {X : Type} [Group X] (hX : NoPairTwoFive X
     orderOf_eq_prime (by rw [← map_pow, hℓp, map_one]) (fun h => hℓq (hθk ℓ h))
   set U' : Subgroup ↥L := (blockU L).subgroupOf L with hU'
   have hU'e : IsElemAbelian 2 U' :=
-    Lin2.OddRank.isElemAbelian_subgroupOf (Lin2.OddRank.isElemAbelian_blockU hs)
+    RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf (AppC.isElemAbelian_blockU hs)
   have hUnorm : ∀ u ∈ U', ℓ * u * ℓ⁻¹ ∈ U' := by
     intro u hu
     rw [hU', Subgroup.mem_subgroupOf] at hu ⊢
     have := (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU L ℓ.2) (u : G)).mp hu
     simpa using this
-  have hVe : IsElemAbelian 2 (U'.map θ) := Lin2.isElemAbelian_map' hU'e θ
+  have hVe : IsElemAbelian 2 (U'.map θ) := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hU'e θ
   have hnorm : ∀ v ∈ U'.map θ, θ ℓ * v * (θ ℓ)⁻¹ ∈ U'.map θ := by
     rintro _ ⟨u, hu, rfl⟩
     exact ⟨ℓ * u * ℓ⁻¹, hUnorm u hu, by simp⟩
   have hcent := centralizes_of_noPair hX hVe hxo hnorm
   have hβ1 : ∀ u : ↥(blockU L), β u = 1 := by
     intro u
-    set uL : ↥L := ⟨(u : G), (Lin2.OddRank.blockU_le_L hs) u.2⟩ with huL
+    set uL : ↥L := ⟨(u : G), (Quasithin.s151v_blockU_le_L hs) u.2⟩ with huL
     have huU' : uL ∈ U' := by rw [hU', Subgroup.mem_subgroupOf]; exact u.2
     have hc := hcent (θ uL) ⟨uL, huU', rfl⟩
     set v : ↥(blockU L) := ⟨ℓ * (u : G) * ℓ⁻¹, by
       have := (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU L ℓ.2) (u : G)).mp u.2
       simpa using this⟩ with hv
-    have hvL : (⟨(v : G), (Lin2.OddRank.blockU_le_L hs) v.2⟩ : ↥L) = ℓ * uL * ℓ⁻¹ := by
+    have hvL : (⟨(v : G), (Quasithin.s151v_blockU_le_L hs) v.2⟩ : ↥L) = ℓ * uL * ℓ⁻¹ := by
       apply Subtype.ext
       simp [hv, huL]
-    have hθv : θ (⟨(v : G), (Lin2.OddRank.blockU_le_L hs) v.2⟩ : ↥L) = θ uL := by
+    have hθv : θ (⟨(v : G), (Quasithin.s151v_blockU_le_L hs) v.2⟩ : ↥L) = θ uL := by
       rw [hvL, map_mul, map_mul, map_inv]
       exact hc
-    have hcK : (⟨((v * u⁻¹ : ↥(blockU L)) : G), hLK ((Lin2.OddRank.blockU_le_L hs)
+    have hcK : (⟨((v * u⁻¹ : ↥(blockU L)) : G), hLK ((Quasithin.s151v_blockU_le_L hs)
         (v * u⁻¹).2)⟩ : ↥K) ∈ Subgroup.center ↥K := by
-      have h1 : θ (⟨(v : G), (Lin2.OddRank.blockU_le_L hs) v.2⟩ * uL⁻¹) = 1 := by
+      have h1 : θ (⟨(v : G), (Quasithin.s151v_blockU_le_L hs) v.2⟩ * uL⁻¹) = 1 := by
         rw [map_mul, map_inv, hθv, mul_inv_cancel]
       have h2 := e.injective (h1.trans (map_one e).symm)
       exact (QuotientGroup.eq_one_iff _).mp h2
     have hZmem : ((v * u⁻¹ : ↥(blockU L)) : G) ∈ blockZ L :=
-      mem_blockZ_of_mem_center (v * u⁻¹).2 hLK (hLK ((Lin2.OddRank.blockU_le_L hs) (v * u⁻¹).2)) hcK
+      mem_blockZ_of_mem_center (v * u⁻¹).2 hLK (hLK ((Quasithin.s151v_blockU_le_L hs) (v * u⁻¹).2)) hcK
     have hker : v * u⁻¹ ∈ β.ker := by
       rw [hβk]
       exact hZmem

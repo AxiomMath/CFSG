@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LieType.SteinbergBRMulEquivCores
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -15,23 +17,6 @@ open Subgroup
   ∀ (r : ℕ) (R : Type) [Group R] [Finite R], r.Prime → r ≠ 2 → IsPGroup r R →
     CFSG.Open.pRank r (⊤ : Subgroup R) ≤ 3 →
     ∀ B : Subgroup (MulAut R), Nat.Coprime 3 (Nat.card B) → Group.IsSolvable ↥B
-
-private lemma ker_conjNormal_eq_centralizer {G : Type*} [Group G] {H : Subgroup G} [H.Normal] :
-    (MulAut.conjNormal (H := H)).ker = Subgroup.centralizer (H : Set G) := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg x hx
-    have h1 : (MulAut.conjNormal (H := H) g) ⟨x, hx⟩ = (1 : MulAut H) ⟨x, hx⟩ := by rw [hg]
-    have h2 : g * x * g⁻¹ = x := by
-      simpa using congrArg Subtype.val h1
-    calc x * g = (g * x * g⁻¹) * g := by rw [h2]
-      _ = g * x := by simp [mul_assoc]
-  · intro hg
-    ext v
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    have hv := hg v v.2
-    rw [← hv, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem isSolvable_of_layer_eq_bot (hK3 : KFactAutRankThreeSolvable) {Z : Type} [Group Z]
     [Finite Z] (h2 : CFSG.pCore 2 Z = ⊥) (hE : CFSG.layer Z = ⊥)
@@ -45,7 +30,7 @@ theorem isSolvable_of_layer_eq_bot (hK3 : KFactAutRankThreeSolvable) {Z : Type} 
   have hker : ∀ r : ℕ, C r = Subgroup.centralizer (V r : Set Z) := by
     intro r
     dsimp only [C, V]
-    exact ker_conjNormal_eq_centralizer
+    exact BenderSuzuki.External.conjNormal_ker_eq_centralizer
   have hquot : ∀ r : (Nat.card Z).primeFactors,
       Group.IsSolvable (Z ⧸ C (r : ℕ)) := by
     intro r
@@ -169,7 +154,7 @@ theorem nonempty_quot_solvableRadical_mulEquiv {Y : Type} [Group Y] [Finite Y] {
   have hPsolv : Group.IsSolvable ↥P :=
     CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_comap_mk' (R := N) (N := center Q)
   have hPleR : P ≤ R :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hPnormal hPsolv
+    Timmesfeld.Bridge.le_solvableRadical' hPnormal hPsolv
   have hRmap_normal : (R.map (QuotientGroup.mk' N)).Normal :=
     (inferInstance : R.Normal).map (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N)
   have hRsolv : Group.IsSolvable ↥R :=

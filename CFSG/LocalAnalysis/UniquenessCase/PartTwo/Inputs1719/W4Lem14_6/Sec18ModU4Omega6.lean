@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Sec
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallField
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Rank
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -31,8 +33,8 @@ theorem le_disp_of_linear_coords {I : Type} [CommGroup I] [Finite I]
   let ρ : Representation (ZMod 2) ↥L (Additive I) :=
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp (binaryLin.comp L.subtype)
   have hirrρ : Fact ρ.IsIrreducible := by
-    refine ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mpr ⟨?_, fun U hU => ?_⟩⟩
-    · obtain ⟨x, -, hx⟩ := _root_.IsConcreteLE.exists_of_lt hirr.1
+    refine ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mpr ⟨?_, fun U hU => ?_⟩⟩
+    · obtain ⟨x, -, hx⟩ := _root_.exists_mem_notMem_of_lt hirr.1
       refine ⟨⟨Additive.ofMul x, 0, fun h0 => hx ?_⟩⟩
       have hx1 : x = 1 := congrArg Additive.toMul h0
       rw [hx1]
@@ -99,7 +101,7 @@ theorem le_disp_of_linear_coords {I : Type} [CommGroup I] [Finite I]
     rw [Nat.card_congr β.toEquiv, Nat.card_fun, hF, Nat.card_eq_fintype_card, ← pow_mul]
   have hdimW : Module.finrank (ZMod 2) (Additive I) = k * Fintype.card ι :=
     Nat.pow_right_injective le_rfl
-      ((CFSG.QuasithinUnique.Setup.X7.natCard_eq_two_pow_finrank (Additive I)).symm.trans hcardW)
+      ((H.SL3Rep.natCard_eq_two_pow (Additive I)).symm.trans hcardW)
   have hdisp : disp t = Module.finrank (ZMod 2)
       (LinearMap.range ((s : Additive I →ₗ[ZMod 2] Additive I) - 1)) := rfl
   have hrn := LinearMap.finrank_range_add_finrank_ker
@@ -114,7 +116,7 @@ theorem le_disp_of_linear_coords {I : Type} [CommGroup I] [Finite I]
     have hRμ : ∀ c, ∀ r ∈ R, μ c r ∈ R := by
       rintro c _ ⟨x, rfl⟩
       refine ⟨μ c x, ?_⟩
-      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm']
+      simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hcomm']
     let N : Submodule F (ι → F) :=
       { carrier := β '' R
         add_mem' := by
@@ -135,7 +137,7 @@ theorem le_disp_of_linear_coords {I : Type} [CommGroup I] [Finite I]
       exact hr
     have h1 : Nat.card R = 2 ^ disp t := by
       rw [hdisp]
-      exact CFSG.QuasithinUnique.Setup.X7.natCard_eq_two_pow_finrank R
+      exact H.SL3Rep.natCard_eq_two_pow R
     have h2 : Nat.card N = 2 ^ (k * Module.finrank F N) := by
       rw [Module.natCard_eq_pow_finrank (K := F), hF, ← pow_mul]
     have hdeq : disp t = k * Module.finrank F N :=
@@ -170,7 +172,7 @@ theorem le_disp_of_linear_coords {I : Type} [CommGroup I] [Finite I]
       Nat.card_congr (Equiv.subtypeEquivRight fun v => by
         rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
         rfl)
-    rw [hfix, CFSG.QuasithinUnique.Setup.X7.natCard_eq_two_pow_finrank, hcardW,
+    rw [hfix, H.SL3Rep.natCard_eq_two_pow, hcardW,
       ← pow_mul] at hsq
     have hker := Nat.pow_right_injective le_rfl hsq
     have hk2 : 2 * k ≤ k * Fintype.card ι := by

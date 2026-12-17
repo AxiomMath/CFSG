@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.GL3TwoOrder
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.MkOfDetNeZero
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -106,7 +107,7 @@ theorem selfNormalizing_of_card_eight (P : Subgroup G3) (hP : Nat.card P = 8) {g
     (h : ∀ x ∈ P, g * x * g⁻¹ ∈ P) : g ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hG : Nat.card G3 = 168 :=
-    CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.card_GL_three_two
+    card_GL_three_two
   have hf : (Nat.card G3).factorization 2 = 3 := by
     rw [hG]; decide +kernel
   let SP : Sylow 2 G3 := Sylow.ofCard P (by rw [hf, hP]; norm_num)

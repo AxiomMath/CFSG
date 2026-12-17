@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12InvPlan
 public import CFSG.RankThree.PartTwo.KFacts.KS18M12
 import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12InvTools
 import CFSG.RankThree.PartTwo.Sec13.Item137ProofM12
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem invPartB_of (hK18 : KFacts.KS18M12) : InvPartB := by
     obtain ⟨f, hf, e, he, rfl⟩ := hx'
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hY.hcomm f hf e he)
     refine pow_three_mul_of_central (u := c ^ (-k)) (hFe.2 f hf) (hEe.2 e he) ?_
-      (zpow_pow_three_eq_one hc3 _) ?_ ?_
+      (zpow_pow_three hc3 _) ?_ ?_
     · rw [zpow_neg, hk]
       group
     · exact (Commute.zpow_left (hFc c hY.hcF f hf) (-k)).eq

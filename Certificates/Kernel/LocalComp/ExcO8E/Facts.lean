@@ -16,6 +16,8 @@ public import Certificates.Kernel.LocalComp.ExcO8E.R16s
 public import Certificates.Kernel.LocalComp.SliceJoin
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -66,15 +68,15 @@ theorem kZI3 : invEqK 480 9 (mask 9) (480 * 9) Z3 Z3 = true := by quickRfl
 
 theorem imgZ1 : imageList z1 = (unpack 480 9 Z1).toList :=
   CertificateChecks.KernelLQT.He4148.imageList_of_rep
-    (CertificateChecks.KernelLQT.He4148.unpack_size' _ _ _)
+    (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (CertificateChecks.KernelLQT.He4148.unpack_facts z1_eq kZI1 kZI1).2.1
 theorem imgZ2 : imageList z2 = (unpack 480 9 Z2).toList :=
   CertificateChecks.KernelLQT.He4148.imageList_of_rep
-    (CertificateChecks.KernelLQT.He4148.unpack_size' _ _ _)
+    (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (CertificateChecks.KernelLQT.He4148.unpack_facts z2_eq kZI2 kZI2).2.1
 theorem imgZ3 : imageList z3 = (unpack 480 9 Z3).toList :=
   CertificateChecks.KernelLQT.He4148.imageList_of_rep
-    (CertificateChecks.KernelLQT.He4148.unpack_size' _ _ _)
+    (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (CertificateChecks.KernelLQT.He4148.unpack_facts z3_eq kZI3 kZI3).2.1
 
 theorem corrZ : Corr 480 9 zs [Z1, Z2, Z3] :=
@@ -268,21 +270,21 @@ theorem repsE : repsOK 480 (listTables seGens) (listTables (seGens.map (·⁻¹)
     repSizes 480 (listTables seGens) (listTables (seGens.map (·⁻¹))) (seReps.map toTable) 600 =
       RE.CS :=
   repsOK_of_img seGens_len (fun j hj => imgSE j (lt_of_lt_of_eq hj seGens_len.symm))
-    (fun j hj => allN_spec kPSE j hj) (fun j hj => and_of_bAnd (allN_spec kCE j hj))
+    (fun j hj => allN_spec kPSE j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kCE j hj))
     (seReps_len.trans (by decide)) (fun i hi => imgRE i (lt_of_lt_of_eq hi (by decide))) kOffE
     kPosE cntE kRE
 
 theorem reps48 : repsOK 480 (listTables s48Gens) (listTables (s48Gens.map (·⁻¹)))
       (cosetOrderTables s48Q 1 2) (r48Reps.map toTable) 600 = true :=
   (repsOK_of_img s48Gens_len (fun j hj => img48 j (lt_of_lt_of_eq hj s48Gens_len.symm))
-    (fun j hj => allN_spec kP48 j hj) (fun j hj => and_of_bAnd (allN_spec kC48 j hj))
+    (fun j hj => allN_spec kP48 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC48 j hj))
     (r48Reps_len.trans (by decide)) (fun i hi => imgR48 i (lt_of_lt_of_eq hi (by decide))) kOff48
     kPos48 cnt48 kR48).1
 
 theorem reps16 : repsOK 480 (listTables s16Gens) (listTables (s16Gens.map (·⁻¹)))
       (cosetOrderTables s16Q 1 2) (r16Reps.map toTable) 600 = true :=
   (repsOK_of_img s16Gens_len (fun j hj => img16 j (lt_of_lt_of_eq hj s16Gens_len.symm))
-    (fun j hj => allN_spec kP16 j hj) (fun j hj => and_of_bAnd (allN_spec kC16 j hj))
+    (fun j hj => allN_spec kP16 j hj) (fun j hj => SporSch.CodesImg.bAnd_true (allN_spec kC16 j hj))
     (r16Reps_len.trans (by decide)) (fun i hi => imgR16 i (lt_of_lt_of_eq hi (by decide))) kOff16
     kPos16 cnt16 kR16).1
 
@@ -326,7 +328,7 @@ theorem arr_check : censusArrCheck = true := by
     rw [List.all_eq_true]
     intro k hk
     have hk' := List.mem_range.1 hk
-    obtain ⟨p1, p2⟩ := and_of_bAnd (allN_spec kAE k hk')
+    obtain ⟨p1, p2⟩ := SporSch.CodesImg.bAnd_true (allN_spec kAE k hk')
     exact inv_pair (eArrs_eq k hk') p1 p2
   have h3 : schreierPermEq (evalCodes eGens [1, 5, 1, 5]) z2 = true := by
     have hl : lettersK eGens.length [1, 5, 1, 5] = true := by rw [eGens_len]; quickRfl
@@ -388,8 +390,8 @@ theorem fusion_check : censusFusionCheck = true := by
     rfl
   have hxs : xs.all (fun x => ordTest 480 2 (toTable x) && !zs.any (schreierPermEq x)) = true := by
     simp only [xs, zs, List.all_cons, List.all_nil, List.any_cons, List.any_nil,
-      ordTest_of_ordIs sz imgX48 c48 (by norm_num) o48,
-      ordTest_of_ordIs sz imgX16 c16 (by norm_num) o16,
+      SporSch.MOC.ordTest_of_ordIs' sz imgX48 c48 (by norm_num) o48,
+      SporSch.MOC.ordTest_of_ordIs' sz imgX16 c16 (by norm_num) o16,
       schreierPermEq_of_neCK imgX48 imgZ1 n481, schreierPermEq_of_neCK imgX48 imgZ2 n482,
       schreierPermEq_of_neCK imgX48 imgZ3 n483, schreierPermEq_of_neCK imgX16 imgZ1 n161,
       schreierPermEq_of_neCK imgX16 imgZ2 n162, schreierPermEq_of_neCK imgX16 imgZ3 n163]
@@ -400,7 +402,7 @@ theorem fusion_check : censusFusionCheck = true := by
         let g := tab (evalCodes eGens p.2.2)
         decide (p.2.1 ≤ xs.length) &&
           schreierPermEq (g * p.1 * g⁻¹) (xs.getD (p.2.1 - 1) 1)) = true := by
-    refine all_zip_of fun i hl hm => ?_
+    refine CFSG.all_zip_of fun i hl hm => ?_
     have hi : i < seRepWords.length := lt_of_lt_of_eq hl seReps_len
     have hr := imgRE i hi
     rw [List.getD_eq_getElem _ _ hl] at hr
@@ -420,13 +422,13 @@ theorem fusion_check : censusFusionCheck = true := by
         · rfl
         · exact absurd (Nat.eq_of_beq_eq_true e) hk
       rw [hb] at hf
-      obtain ⟨hk2, hf⟩ := and_of_bAnd hf
-      obtain ⟨h1, hf⟩ := and_of_bAnd hf
-      obtain ⟨h2, h3⟩ := and_of_bAnd hf
+      obtain ⟨hk2, hf⟩ := SporSch.CodesImg.bAnd_true hf
+      obtain ⟨h1, hf⟩ := SporSch.CodesImg.bAnd_true hf
+      obtain ⟨h2, h3⟩ := SporSch.CodesImg.bAnd_true hf
       rw [ite_eq_right hk, tab_eq]
       have h1' : lettersK eGens.length wd = true := by rw [eGens_len]; exact h1
       have hw := evalCodes_img sz imgE pE one480 h1'
-      have himg := mulK_rep sz (mulK_rep sz hw hr) (invK_rep hw h2)
+      have himg := SporSch.MOC.mulK_rep' sz (SporSch.MOC.mulK_rep' sz hw hr) (SporSch.MOC.invK_rep' hw h2)
       rw [Nat.eq_of_beq_eq_true h3] at himg
       have hk' : k ≤ 2 := Nat.le_of_ble_eq_true hk2
       have hxl : k - 1 < xs.length := by
@@ -439,12 +441,12 @@ theorem fusion_check : censusFusionCheck = true := by
       (seReps.map toTable) 600)).all (fun p =>
       (xsFix.zip xsMin).all fun q => fixNum p.1 != q.1 || decide (q.2 ≤ p.2)) = true := by
     rw [repsE.2]
-    refine all_zip_of fun i hl hm => ?_
+    refine CFSG.all_zip_of fun i hl hm => ?_
     have hi : i < seRepWords.length := lt_of_lt_of_eq hl seReps_len
     have hr := imgRE i hi
     rw [List.getD_eq_getElem _ _ hl] at hr
     have hs := allN_spec kSize i hi
-    rw [lget_eq RE.CS i, List.getD_eq_getElem _ _ hm] at hs
+    rw [KC.E3.lget_eq3 RE.CS i, List.getD_eq_getElem _ _ hm] at hs
     dsimp only
     rw [fix_eq hr]
     exact minK_spec hs

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.StdOdd.PopH
 public import CFSG.Certificates.Kernel.StdOdd.ChainSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem popH_eq : ∀ (d x : ℕ),
     by_cases hx : x = 0
     · subst hx
       simp [Nat.zero_testBit]
-    · rw [beq_false_of_ne' hx]
+    · rw [nbeqF hx]
       change forceN (Nat.shiftLeft 1 d) (fun sh =>
         forceN (Nat.land x (Nat.sub (Nat.shiftLeft 1 sh) 1)) fun lo =>
         forceN (Nat.shiftRight x sh) fun hi => Nat.add (popH d lo) (popH d hi)) = _
@@ -66,7 +67,7 @@ theorem popK_of_count : ∀ (c x n : ℕ), x < 2 ^ n →
       rintro rfl
       simp [Nat.zero_testBit] at h
     obtain ⟨t, ht, e⟩ := land_sub_one x hx
-    refine ⟨by rw [beq_false_of_ne' hx]; rfl, ?_⟩
+    refine ⟨by rw [nbeqF hx]; rfl, ?_⟩
     rw [e]
     have htn : 2 ^ t < 2 ^ n := by
       by_contra hc

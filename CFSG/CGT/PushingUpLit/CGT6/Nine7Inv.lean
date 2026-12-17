@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Clique
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem conjugate_inv_mul_self_of_mem_centralizer {u c : G}
     (hc : c ∈ Subgroup.centralizer ({u} : Set G)) : c⁻¹ * u * c = u := by
-  have := mem_centralizer_single.1 hc
+  have := sixK_mem_cent_iff.1 hc
   calc c⁻¹ * u * c = c⁻¹ * (u * c) := by group
     _ = c⁻¹ * (c * u) := by rw [this]
     _ = u := by group
@@ -57,8 +58,8 @@ theorem conjugate_eq_of_noncentral {A B B₂ : Subgroup G} (hA : QS A) (hs : Sta
   · exfalso
     apply hnc
     have huBc : u ∈ conjugate B c := by
-      rw [mem_conjugate]
-      have := mem_centralizer_single.1 hc
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+      have := sixK_mem_cent_iff.1 hc
       have e : c * u * c⁻¹ = u := by
         calc c * u * c⁻¹ = (c * u) * c⁻¹ := rfl
           _ = (u * c) * c⁻¹ := by rw [this]
@@ -80,6 +81,6 @@ theorem centralizer_le_normalizer_of_noncentral {A B B₂ : Subgroup G} (hA : QS
     (hB : B ∈ ConjCl A) (hB₂ : B₂ ∈ ConjCl A) (hcomm : ⁅B, B₂⁆ = ⊥) {u : G}
     (hu : orderOf u = 2) (huB : u ∈ B) (hnc : u ∉ Subgroup.centralizer (B : Set G)) :
     Subgroup.centralizer ({u} : Set G) ≤ Subgroup.normalizer (B : Set G) := fun _ hc =>
-  mem_normalizer_of_conjugate_eq (conjugate_eq_of_noncentral hA hs hB hB₂ hcomm hu huB hnc hc)
+  Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_of_noncentral hA hs hB hB₂ hcomm hu huB hnc hc)
 
 end CFSG.CGT.PushingUpLit.CGT6.Nine7

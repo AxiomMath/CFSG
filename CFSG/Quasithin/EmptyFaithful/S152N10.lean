@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152Stmts
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
 public import CFSG.Quasithin.Background.B2FactorizationSolvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,20 +19,6 @@ namespace S152N
 section Dihedral
 
 variable {Γ : Type*} [Group Γ]
-
-theorem exists_involution_of_equiv_dihedral {A : Subgroup Γ} {n : ℕ} [NeZero n]
-    (e : ↥A ≃* DihedralGroup n) : ∃ u ∈ A, u ^ 2 = 1 ∧ u ≠ 1 := by
-  refine ⟨((e.symm (DihedralGroup.sr 0) : ↥A) : Γ), (e.symm (DihedralGroup.sr 0)).2, ?_, ?_⟩
-  · have h : e.symm (DihedralGroup.sr 0) ^ 2 = 1 := by
-      rw [← map_pow, pow_two, DihedralGroup.sr_mul_self, map_one]
-    exact congrArg Subtype.val h
-  · intro h1
-    have h2 : e.symm (DihedralGroup.sr 0) = 1 := Subtype.ext h1
-    have h3 : DihedralGroup.sr (0 : ZMod n) = 1 := by
-      have := congrArg e h2
-      simpa using this
-    rw [DihedralGroup.one_def] at h3
-    cases h3
 
 theorem props_of_not_four_dvd [Finite Γ] {Mb Tb M0 : Subgroup Γ} (hsyl : IsSylowTwoOf Tb Mb)
     (h4 : ¬ 4 ∣ Nat.card Mb) (hM0 : M0 ≤ Mb) (hnorm : ∀ g ∈ Mb, ∀ y ∈ M0, g * y * g⁻¹ ∈ M0)
@@ -55,7 +43,7 @@ theorem tbar_props {T Mc M : Subgroup G} (hs : Setting152 T Mc M) (hc : Lemma152
   have hTM : T ≤ M := hs.mf.1.1.2
   have hMN : M ≤ Subgroup.normalizer (V154 T Mc M : Set G) := le_normalizer_V154 T Mc M
   have hsyl : IsSylowTwoOf (autOn T (V154 T Mc M)) (autOn M (V154 T Mc M)) :=
-    B2F.isSylowTwoOf_autI hV hMN (isSylowTwoOf_of_le151 hs.qtfe.sylow hTM)
+    B2F.isSylowTwoOf_autI hV hMN (isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTM)
   have hM0le : mBar0 T Mc M ≤ autOn M (V154 T Mc M) := by
     unfold mBar0
     rw [JhatOn_eq hV]
@@ -200,7 +188,7 @@ theorem stageLemma15210_of (h1518 : StageLemma1518) (h15201 : StageLemma15201) :
         have hgy : g * y * g⁻¹ = y := by
           rw [hcomm g hg y (hA2.1 hy)]; group
         rw [hgy]; exact hy) hx
-    exact A4.mem_normalizer_commutator hxV hxP
+    exact mem_normalizer_commutator' hxV hxP
 
 end Final
 

@@ -38,7 +38,7 @@ theorem spTypeB_holds : SpTypeB := by
       LieTypeIndex.isDuplicateRepresentative_iff]
     exact ⟨⟨by omega, fun h => by omega⟩, fun h => by omega⟩
   let d : ValidLieTypeIndex := ⟨.B r q, hv⟩
-  have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have _ : Finite ↥d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hK : Nat.card (ZMod 2) = Nat.card ↥d.fixedField := by
     rw [ValidLieTypeIndex.card_fixedField]
     simp [ValidLieTypeIndex.fieldOrder, d, q]

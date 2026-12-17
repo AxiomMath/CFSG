@@ -16,36 +16,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Seitz
 open CFSG.ComponentClassification.Burgoyne.E2 (e6GraphSign)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 
-private theorem fixed_of_conj_image_e6 {G : Type*} [Group G] (ψ β : MulAut G) {a : G}
-    (h : (ψ * β * ψ⁻¹) a = a) : β (ψ.symm a) = ψ.symm a := by
-  have h' : ψ (β (ψ.symm a)) = a := by
-    simpa only [MulAut.mul_apply, MulAut.inv_apply] using h
-  apply ψ.injective
-  rw [h', ψ.apply_symm_apply]
-
-private theorem fixed_of_generators_e6' {G : Type} [Group G] [Finite G] [Finite (MulAut G)]
-    (E : Subgroup (MulAut G))
-    {x : MulAut G} {h : G} (hxE : x ∈ E) (hhE : MulAut.conj h ∈ E)
-    (hx2 : x * x = 1) (hconj2 : MulAut.conj h * MulAut.conj h = 1)
-    (hcomm : x * MulAut.conj h = MulAut.conj h * x)
-    (hxne : x ≠ 1) (hhne : MulAut.conj h ≠ 1) (hne : MulAut.conj h ≠ x)
-    (h4 : Nat.card E = 4) {a : G} (hfixx : x a = a) (hfixh : MulAut.conj h a = a) :
-    ∀ e ∈ E, e a = a := by
-  obtain ⟨hmem, -, -, hcard⟩ :=
-    CFSG.GH74.GLS.Stage1.Main.four_of_invols (u₁ := MulAut.conj h) (u₂ := x)
-      hconj2 hx2 hcomm.symm hhne hxne hne
-  have hEeq : zpowers (MulAut.conj h) ⊔ zpowers x = E :=
-    Subgroup.eq_of_le_of_card_ge
-      (sup_le (zpowers_le.2 hhE) (zpowers_le.2 hxE))
-      (by rw [hcard, h4])
-  intro e he
-  rw [← hEeq] at he
-  rcases hmem e he with rfl | rfl | rfl | rfl
-  · rfl
-  · exact hfixh
-  · exact hfixx
-  · rw [MulAut.mul_apply, hfixx, hfixh]
-
 
 theorem exists_fixed_rElement_four_e6 {K : Type} [Field K] [Finite K] (hK : ringChar K ≠ 2)
     (E : Subgroup (MulAut ↥(adjointGroup .E6 K))) (hE : CFSG.Open.IsElemAbelian 2 E)
@@ -160,8 +130,8 @@ theorem exists_fixed_rElement_four_e6 {K : Type} [Field K] [Finite K] (hK : ring
       exact hu1 h
     · apply δ.injective
       rw [map_pow, δ.apply_symm_apply, hun, map_one]
-    · refine fixed_of_generators_e6' E hxE hhE hx2 hch2 hcomm hx1 hch1 hxh1 h4
-        (fixed_of_conj_image_e6 δ x (by rw [hδT]; exact huα)) ?_
+    · refine fixed_of_generators_e6 E hxE hhE hx2 hch2 hcomm hx1 hch1 hxh1 h4
+        (fixed_of_conj_image δ x (by rw [hδT]; exact huα)) ?_
       have hcomm' : Commute (δ.symm u) h := by
         have hmul := congrArg δ.symm hucomm.eq
         rw [map_mul, map_mul, hh'def, δ.symm_apply_apply] at hmul
@@ -201,7 +171,7 @@ theorem seitzFour_e6 :
   set A := E.map (MulAut.conjNormal : G →* MulAut ↥L)
   have hA : CFSG.Open.IsElemAbelian 2 A := hE.map _
   have hA4 : Nat.card A = 4 := by
-    rw [Subgroup.card_map_of_injective (conjNormal_injective_of_centralizer_eq_bot hC), h4]
+    rw [Subgroup.card_map_of_injective (CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective hC), h4]
   set A' := A.map (MulAut.congr φ).toMonoidHom
   have hA' : CFSG.Open.IsElemAbelian 2 A' := hA.map _
   have hA'4 : Nat.card A' = 4 := by

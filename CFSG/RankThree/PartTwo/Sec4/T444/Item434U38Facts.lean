@@ -4,6 +4,7 @@ public import Certificates.Certificate188001
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Chain
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Abs
 public import CFSG.YGroups.Model233F.RawChain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -267,21 +268,6 @@ theorem X7_fixed : Nat.card {p : Fin 513 // X7 p = p} = 2 := by
 
 end Elements3
 
-theorem card_centralizer_subtype {G : Type*} [Group G] (K : Subgroup G) (g : K) :
-    Nat.card (Subgroup.centralizer ({g} : Set K)) =
-      Nat.card (Subgroup.centralizer ({(g : G)} : Set G) ⊓ K : Subgroup G) := by
-  refine Nat.card_congr
-    { toFun := fun c => ⟨(c.1 : G), Subgroup.mem_inf.2 ⟨?_, c.1.2⟩⟩
-      invFun := fun d => ⟨⟨d.1, (Subgroup.mem_inf.1 d.2).2⟩, ?_⟩
-      left_inv := fun c => rfl
-      right_inv := fun d => rfl }
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 c.2
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact congrArg Subtype.val h
-  · have h := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 d.2).1
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext h
-
 theorem mem_centralizer_subtype {G : Type*} [Group G] (K : Subgroup G) (g c : K) :
     c ∈ Subgroup.centralizer ({g} : Set K) ↔
       (c : G) ∈ Subgroup.centralizer ({(g : G)} : Set G) := by
@@ -324,10 +310,10 @@ theorem u38_K0_perm : ∀ E Y : Subgroup U38G, CFSG.Open.IsElemAbelian 3 E → N
     exact Sigma0_ne_one (congrArg Subtype.val h)
   · exact U38G_smul_fix Sigma0_mem Sigma0_fix0
   · exact U38G_smul_fix Sigma0_mem Sigma0_fix1
-  · exact (card_centralizer_subtype U38G ⟨Sigma0, Sigma0_mem⟩).trans Sigma0_centralizer.1
+  · exact (card_centralizer_subgroup_eq U38G ⟨Sigma0, Sigma0_mem⟩).trans Sigma0_centralizer.1
   · exact (Subgroup.orderOf_coe (⟨y, hyU⟩ : U38G)).symm.trans hyo
   · exact (Subgroup.orderOf_coe (⟨X19, X19_mem⟩ : U38G)).symm.trans X19_order
-  · exact ((card_centralizer_subtype U38G ⟨X19, X19_mem⟩).trans X19_centralizer_card).le
+  · exact ((card_centralizer_subgroup_eq U38G ⟨X19, X19_mem⟩).trans X19_centralizer_card).le
 
 end Transfer
 

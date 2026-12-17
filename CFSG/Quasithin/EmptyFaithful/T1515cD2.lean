@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115
 public import CFSG.Quasithin.Background.C1PackC129Solv
 public import CFSG.Quasithin.EmptyFaithful.T1515Inputs
 public import CFSG.Quasithin.EmptyFaithful.T1515cB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -88,7 +92,7 @@ theorem lemma_15_1_19_two1515c {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
     (A4.pCoreOf_le_of_subnormal 2 (IsBlock2.isSubnormal hXblock)).trans
       (IsSylowTwoOf.pCoreOf_le hSyl)
   have hMzNH : Mz ≤ Subgroup.normalizer ((K ⊔ Q : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_sup1515c (hKN hy) (hMzNQ hy)
+    mem_normalizer_sup_of_mem (hKN hy) (hMzNQ hy)
   have hincl : ∀ x ∈ Lb i, ∀ h ∈ oTwoUpper Mz, x * h * x⁻¹ ∈ oTwoUpper Mz := by
     intro x hx
     have key : oTwoUpper Mz ≤ (oTwoUpper Mz).comap (MulAut.conj x).toMonoidHom := by
@@ -105,7 +109,7 @@ theorem lemma_15_1_19_two1515c {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
         simpa [mul_assoc] using this
       show x * y * x⁻¹ ∈ oTwoUpper Mz
       refine mem_oTwoUpper_of_odd hxyMz ?_
-      rw [C2Eleven.orderOf_conj_eq]
+      rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact hy.2
     intro h hh
     exact key hh

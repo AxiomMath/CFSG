@@ -98,15 +98,15 @@ private theorem CN_conj_BZ {x : G} (hxL : x ∈ LB M Q B) {y : G} (hy : y ∈ hc
   have hyV : ∀ v ∈ Vt M (LB M Q B) B Z x, ⁅y, v⁆ ∈ Z := (Ctx.mem_CN.mp hy).2
   have hB : B ≤ Vt M (LB M Q B) B Z x := by
     simpa [conjSubgroup_one] using
-      sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := x) (m := 1)
+      aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := x) (m := 1)
         M.one_mem (by simpa [conjSubgroup_one] using hxL)
   have hcomm : ∀ b ∈ B, ⁅y, b⁆ ∈ Z := fun b hb => hyV b (hB hb)
   have hYZ : conjSubgroup y Z = Z := hc.conj_Z_eq hyM
   have hcard : Nat.card ↥(conjSubgroup y B ⊔ Z) = Nat.card ↥(B ⊔ Z) := by
     calc Nat.card ↥(conjSubgroup y B ⊔ Z)
         = Nat.card ↥(conjSubgroup y B ⊔ conjSubgroup y Z) := by rw [hYZ]
-      _ = Nat.card ↥(conjSubgroup y (B ⊔ Z)) := by rw [← conjSubgroup_sup']
-      _ = Nat.card ↥(B ⊔ Z) := card_conjSubgroup y (B ⊔ Z)
+      _ = Nat.card ↥(conjSubgroup y (B ⊔ Z)) := by rw [← Tim77.conjSubgroup_sup_t77]
+      _ = Nat.card ↥(B ⊔ Z) := natCard_conjSubgroup y (B ⊔ Z)
   have hle : conjSubgroup y B ⊔ Z ≤ B ⊔ Z := by
     refine sup_le (fun z hz => ?_) le_sup_right
     rw [mem_conjSubgroup] at hz
@@ -148,7 +148,7 @@ theorem Rt_ne_LB (cfg : HS9.Cfg93c hc n t r Z0 h) {x : G}
   have hle : conjSubgroup h (LB M Q B) ≤ LB M Q B := by
     rwa [hR] at hsup
   have heq : conjSubgroup h (LB M Q B) = LB M Q B :=
-    Subgroup.eq_of_le_of_card_ge hle (card_conjSubgroup h (LB M Q B)).ge
+    Subgroup.eq_of_le_of_card_ge hle (natCard_conjSubgroup h (LB M Q B)).ge
   exact cfg.hne heq.symm
 
 omit [Finite G] in
@@ -189,7 +189,7 @@ private theorem Z0_inf_CN_eq (h34 : Stroth34Statement) (h311a : Stroth311aStatem
   have hNnorm : ∀ y ∈ hc.CN x, y ∈ Subgroup.normalizer (Z0 : Set G) :=
     fun y hy => CN_le_normalizer_Z0 cfg hxL hZ0L hy
   refine le_antisymm (fun d hd => ?_)
-    (le_inf (hc.Q_le_centre cfg.hs.mem cfg.hZ0) (sec8_Q_le_CN hc hxL))
+    (le_inf (hc.Q_le_centre cfg.hs.mem cfg.hZ0) (endgO_Q_le_CN hc hxL))
   obtain ⟨hdZ0, hdN⟩ := Subgroup.mem_inf.mp hd
   have hmemZ0x : d ∈ Z0x := by
     refine hcent d hdN (fun b hb => ?_)
@@ -564,10 +564,10 @@ private theorem false_of_core (h34 : Stroth34Statement) (h311a : Stroth311aState
   have hQn : ∀ ρ ∈ Rt M (LB M Q B) x, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M x hρ)) y).mp hy
   have hZR : ∀ r ∈ Rt M (LB M Q B) x, conjSubgroup r Z0x = Z0x := fun r hr =>
-    conjSubgroup_eq_self_iff.mpr (hZ0x.mem_normalizer hQn hr)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hZ0x.mem_normalizer hQn hr)
   have hNinv : ∀ r ∈ Rt M (LB M Q B) x, conjSubgroup r (hc.CN x) = hc.CN x := by
     intro r hr
-    refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun y hy => ?_)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun y hy => ?_)
     exact hc.CN_conj_mem hxL hr hy
   have hNR : hc.CN x ≤ Rt M (LB M Q B) x := fun y hy => (Ctx.mem_CN.mp hy).1
   exact (not_central_of_min hsq hlt hNR hNinv hZR hmin) hcomm

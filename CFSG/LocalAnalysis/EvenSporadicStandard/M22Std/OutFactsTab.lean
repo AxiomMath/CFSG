@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.TabGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +42,7 @@ theorem IsTabsOf.mem_iff (h : τ.IsTabsOf S L) (x : G) : x ∈ S ↔ τ.tb x ∈
   exact hy
 
 theorem IsTabsOf.card (h : τ.IsTabsOf S L) (hnd : L.Nodup) : Nat.card S = L.length := by
-  rw [← natCard_subtype_mem L hnd]
+  rw [← Quasithin.AppendixH.H12.Model.card_subtype_mem L hnd]
   refine Nat.card_congr (Equiv.ofBijective (fun a : S => (⟨τ.tb a, h.mem a a.2⟩ : {x // x ∈ L}))
     ⟨fun a b hab => Subtype.ext (τ.inj (congrArg Subtype.val hab)), fun b => ?_⟩)
   obtain ⟨x, hx, hxb⟩ := h.exists_mem b.1 b.2

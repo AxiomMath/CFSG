@@ -187,10 +187,10 @@ theorem qtwoDB41_coord_hyperplanes {m : ℕ} (hm : 6 ≤ m) {c : Fin m}
             qtwoDB41_dSign_mem_stab hab (fun h => hcB (h ▸ haB)) (fun h => hcB (h ▸ hbB))
           exact hinv _ hstab H0 hH0
         have hH1ne : H0.map (dSign m a b).toLinearMap ≠ H0 :=
-          qtwoDB41_map_dSign_ne hfker hab (Ne.symm hac') (Ne.symm hbc') ((hfsupp a).mp haB)
+          qtwoDB41_dSign_ne hfker hab (Ne.symm hac') (Ne.symm hbc') ((hfsupp a).mp haB)
             ((hfsupp b).mp hbB) ((hfsupp c').mp hc'B)
         have hH1supp : qtwoDB41_supp (H0.map (dSign m a b).toLinearMap) = B := by
-          rw [qtwoDB41_mem_supp_map_dSign', hBdef]
+          rw [CFSG.StandardType.QTwo.qtwoDB41_mem_supp_map_dSign, hBdef]
         have hH0not : H0 ∉ (B.product K).image phi := by
           intro hmem
           rcases Finset.mem_image.mp hmem with ⟨p, hp, hpeq⟩

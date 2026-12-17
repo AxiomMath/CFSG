@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K1214.OmegaAlg
 public import CFSG.RankThree.PartOne.K1214.RData
 public import CFSG.RankThree.PartOne.K1214.Center
 import CFSG.RankThree.PartOne.S12.Sec12Three
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -142,7 +143,7 @@ theorem kf1214Omega_of (h112 : InSec11Two) (hRig : LieRigidity3) (hKR : KFixedRe
   have hbot : R ⊓ Z = ⊥ := by
     refine eq_bot_of_pGroup_le (N := I ⊓ Subgroup.centralizer (I : Set G))
       (hPp.to_le (fun x hx => hx.1.1)) (fun x hx => ⟨hx.1.2, hx.2.1⟩) ?_
-    rw [card_inf_centralizer]
+    rw [card_inf_centralizer_eq_card_center]
     exact zI_pPrime h112 ctx hL hF
   have hRc : ∀ r' ∈ R, ∀ r'' ∈ R, r' * r'' = r'' * r' := fun r' hr' r'' hr'' => by
     have h1 : φR (⟨r', hr'⟩ * ⟨r'', hr''⟩) = φR (⟨r'', hr''⟩ * ⟨r', hr'⟩) := by

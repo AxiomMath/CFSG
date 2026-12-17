@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2G1Bar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W3Lem71Holds
 public import CFSG.Goldschmidt.Steps.G74Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.MSubBasic
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -811,7 +812,7 @@ private theorem hatL_isNaturalSum_rank_le {Q : Type} [Group Q] [Finite Q] {ι F 
   classical
   obtain ⟨s, hsup, hsupK, hmod⟩ := h
   have hsne : s.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hse
     exact hK (by rw [← hsupK, hse, Finset.sup_empty])
   obtain ⟨W, hW⟩ := hsne
@@ -845,19 +846,6 @@ private theorem hatL_card_wHat {J E : Subgroup G} (Mo : ModDataE J E)
   · intro x
     obtain ⟨w, hw, hwx⟩ := mem_wHat.mp x.2
     exact ⟨⟨w, hw⟩, Subtype.ext hwx.symm⟩
-
-omit [Finite G] in
-private theorem hatL_card_sp {J E : Subgroup G} (Mo : ModDataE J E) (S : Subgroup G) :
-    Nat.card ↥(Mo.sp S) = Nat.card ↥(S ⊓ E) := by
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun e : ↥(S ⊓ E) =>
-      (⟨Mo.ι (e : G), Mo.mem_sp.mpr ⟨(e : G), e.2, rfl⟩⟩ : ↥(Mo.sp S))) ?_).symm
-  constructor
-  · intro a b hab
-    exact Subtype.ext (Mo.ι_injOn a.2.2 b.2.2 (Subtype.ext_iff.mp hab))
-  · intro w
-    obtain ⟨e, he, hwe⟩ := Mo.mem_sp.mp w.2
-    exact ⟨⟨e, he⟩, Subtype.ext hwe⟩
 
 omit [Finite G] in
 private theorem hatL_padic_card_sup {J E : Subgroup G} (Mo : ModDataE J E)
@@ -1006,7 +994,7 @@ theorem hatL_shape (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (hS : S
     have hcardU : Nat.card ↥U1 = Nat.card ↥V₀ := by
       rw [hUeq, hatL_card_wHat Mo, hatL_card_sp Mo, hVE]
     have hcardB : Nat.card ↥B1 = Nat.card ↥V₀ := by
-      rw [hBeq, hatL_card_wHat Mo, hatL_card_sp Mo, hWE, E3.card_conjSubgroup]
+      rw [hBeq, hatL_card_wHat Mo, hatL_card_sp Mo, hWE, S153E.card_conjSubgroup153]
     have hcore : padicValNat 2 (Nat.card ↥(pCoreOf 2 X)) = 2 * mSub V₀ := by
       rw [hO2']
       refine hatL_padic_card_sup Mo ?_ ?_ hUB' hcardU hcardB

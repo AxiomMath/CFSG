@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Escape
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,12 +63,6 @@ theorem maximal_of_normalizer_le (hp : p.Prime) {D Q : Subgroup X}
     rw [inf_eq_right.mpr hQT]
     exact hNQ.le)
   exact le_antisymm hle hQT
-
-theorem mem_normalizer_of_map_conj_le {H : Subgroup X} {u : X}
-    (h : H.map (MulAut.conj u).toMonoidHom ≤ H) : u ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge h
-    (le_of_eq (Subgroup.card_map_of_injective (MulAut.conj u).injective).symm)
 
 theorem false_of_dvd_inf_conj (hp : p.Prime) {X₀ : Subgroup X}
     (hN : ∀ Y : Subgroup X, Y ≤ X₀ → IsPGroup p Y → Y ≠ ⊥ →

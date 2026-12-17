@@ -24,55 +24,6 @@ private theorem weak1_phi_rho_sq_sub_ofInt (hrel : τ.m + 1 = τ.n)
   rw [show τ.action.ρ = Type100.ρM from action_rho_eq_type100 τ hrel]
   rw [← Torus.ofInt_sub]
 
-omit [Finite G] in
-private theorem weak1_e_commutator_rho (dD : StrothWeakTypeData D τ) (x : D) :
-    dD.e (Additive.ofMul
-        (conjBy (Subgroup.inv_mem (Subgroup.normalizer (D : Set G))
-      dD.ρ_mem) x * x⁻¹)) =
-      (τ.action.φρ - AddMonoidHom.id (Torus τ.k))
-        (-(τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))))) := by
-  let hρinv : dD.ρ⁻¹ ∈ Subgroup.normalizer (D : Set G) :=
-    Subgroup.inv_mem (Subgroup.normalizer (D : Set G)) dD.ρ_mem
-  have hconj : conjBy dD.ρ_mem (conjBy hρinv x) = x := by
-    apply Subtype.ext
-    simp only [conjBy, Subtype.coe_mk]
-    group
-  have h1 : τ.action.φρ (dD.e (Additive.ofMul
-        (conjBy hρinv x))) =
-      dD.e (Additive.ofMul x) := by
-    rw [← dD.ρ_conj]
-    rw [hconj]
-  have h2 : dD.e (Additive.ofMul
-        (conjBy hρinv x)) =
-      τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))) := by
-    have h3 : τ.action.φρ (τ.action.φρ (τ.action.φρ
-          (dD.e (Additive.ofMul
-            (conjBy hρinv x))))) =
-        dD.e (Additive.ofMul
-          (conjBy hρinv x)) := by
-      have := DFunLike.congr_fun τ.action.rels.rho_cube
-        (dD.e (Additive.ofMul
-          (conjBy hρinv x)))
-      simpa using this
-    calc dD.e (Additive.ofMul
-          (conjBy hρinv x))
-        = τ.action.φρ (τ.action.φρ (τ.action.φρ
-            (dD.e (Additive.ofMul
-              (conjBy hρinv x))))) := h3.symm
-      _ = τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))) := by rw [h1]
-  rw [ofMul_mul, map_add, h2, ofMul_inv, map_neg]
-  rw [sub_eq_add_neg]
-  rw [show τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))) +
-      -dD.e (Additive.ofMul x) =
-      (τ.action.φρ + -AddMonoidHom.id (Torus τ.k))
-        (-(τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul x))))) from by
-    rw [AddMonoidHom.add_apply, AddMonoidHom.neg_apply, AddMonoidHom.id_apply, map_neg]
-    have hcube := DFunLike.congr_fun τ.action.rels.rho_cube
-      (dD.e (Additive.ofMul x))
-    simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply] at hcube
-    rw [hcube]
-    abel]
-
 
 private theorem weak1_phi_rho_sq_sub_two_torsion
     (hrel : τ.m + 1 = τ.n) (ε : Fin 3 → ℤ) :
@@ -95,7 +46,7 @@ private theorem weak1_phi_rho_sq_sub_two_torsion
         -ε 1 * (2 : ℤ) ^ τ.m - ε 2 * (2 : ℤ) ^ τ.m] := by
     funext i
     fin_cases i <;>
-      simp [v, hk1, hk2, type100_rhoM_mulVec] <;>
+      simp [v, hk1, hk2, rhoM_mulVec] <;>
       ring
   rw [hvec]
   apply Torus.ofInt_eq_ofInt_iff.mpr
@@ -160,7 +111,7 @@ private theorem weak1_rho_commutator_mem_closure (dD : StrothWeakTypeData D τ)
       Torus.ofInt τ.k
         ![0, (ε 2 - 2 * ε 1) * (2 : ℤ) ^ τ.m,
           -(ε 1 + ε 2) * (2 : ℤ) ^ τ.m] := by
-    rw [weak1_e_commutator_rho]
+    rw [weak_e_commutator_rho]
     rw [show (τ.action.φρ - AddMonoidHom.id (Torus τ.k))
         (-(τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul d))))) =
         (τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul d))) -
@@ -240,7 +191,7 @@ private theorem weak1_e_commutator_rho_ofInt (dD : StrothWeakTypeData D τ) (hre
   have hcube := DFunLike.congr_fun τ.action.rels.rho_cube
     (dD.e (Additive.ofMul y))
   simp only [AddMonoidHom.comp_apply, AddMonoidHom.id_apply] at hcube
-  rw [weak1_e_commutator_rho]
+  rw [weak_e_commutator_rho]
   rw [show (τ.action.φρ - AddMonoidHom.id (Torus τ.k))
       (-(τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul y))))) =
       (τ.action.φρ (τ.action.φρ (dD.e (Additive.ofMul y))) -
@@ -298,17 +249,17 @@ private theorem weak1_rho_commutator_a_pow (dD : StrothWeakTypeData D τ)
     intro i
     fin_cases i
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1]
       rw [Int.modEq_zero_iff_dvd]
       refine ⟨-2, ?_⟩
       rw [show τ.k 0 = τ.m from rfl]
       ring
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1]
       rw [Int.modEq_zero_iff_dvd]
       exact ⟨-1, by ring⟩
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1]
   have hEqD : (conjBy hρinv ya * ya⁻¹ : D) = bb :=
     Additive.ofMul.injective (dD.e.injective heq)
   rw [← hval, hEqD]
@@ -372,15 +323,15 @@ private theorem weak1_rho_commutator_ab_pow (dD : StrothWeakTypeData D τ)
     intro i
     fin_cases i
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1, hk2]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1, hk2]
       rw [Int.modEq_zero_iff_dvd]
       refine ⟨-2, ?_⟩
       rw [show τ.k 0 = τ.m from rfl]
       ring
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1, hk2]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1, hk2]
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1, hk2]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1, hk2]
       rw [Int.modEq_zero_iff_dvd]
       exact ⟨-1, by ring⟩
   have hEqD : (conjBy hρinv y2 * y2⁻¹ : D) = aa :=

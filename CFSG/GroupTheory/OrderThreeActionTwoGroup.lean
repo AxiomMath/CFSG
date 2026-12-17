@@ -357,7 +357,7 @@ theorem exists_orderOf_eq_three_of_not_le_of_relIndex_nine [Finite G] {K S R : S
     intro r hr
     have hxK : (⟨r, hRK hr⟩ : ↥K) ∈ R.subgroupOf K := Subgroup.mem_subgroupOf.mpr hr
     exact Subgroup.mem_subgroupOf.mp (hle hxK)
-  obtain ⟨x, hxR, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hRnotSub
+  obtain ⟨x, hxR, hxS⟩ := not_le_iff_exists_mem_notMem.mp hRnotSub
   have hxK : (x : G) ∈ K := x.2
   have hyR : (x : G) ∈ R := Subgroup.mem_subgroupOf.mp hxR
   have hyS : (x : G) ∉ S := fun h => hxS (Subgroup.mem_subgroupOf.mpr h)

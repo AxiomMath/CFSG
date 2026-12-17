@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixFrameAux2
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoSixFrameAux4
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoModuleTorus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -13,48 +16,6 @@ open CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
-
-private theorem centralizer_inv_singleton_eq {G : Type} [Group G] {x : G} :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext c
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h2 : x * c = c * x := by
-      calc x * c = x * (c * x⁻¹) * x := by group
-        _ = x * (x⁻¹ * c) * x := by rw [h]
-        _ = c * x := by group
-    exact h2.symm
-  · intro h
-    calc c * x⁻¹ = x⁻¹ * (x * c) * x⁻¹ := by group
-      _ = x⁻¹ * (c * x) * x⁻¹ := by rw [h]
-      _ = x⁻¹ * c := by group
-
-private theorem mul_inv_comm {G : Type} [Group G] {a b : G} (h : a * b = b * a) :
-    a * b⁻¹ = b⁻¹ * a := by
-  calc a * b⁻¹ = b⁻¹ * (b * a) * b⁻¹ := by group
-    _ = b⁻¹ * (a * b) * b⁻¹ := by rw [h]
-    _ = b⁻¹ * a := by group
-
-private theorem isPGroup_torUSix (hK : Nat.card K = 4) :
-    IsPGroup 3 (USixTwo.torU K) := by
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro y
-  exact ⟨1, Subtype.ext (by
-    simpa using congrArg Subtype.val (USixTwo.ModuleProof.torU_pow_three hK hω y))⟩
-
-private theorem not_isCyclic_torUSix (hK : Nat.card K = 4) :
-    ¬ IsCyclic (USixTwo.torU K) := by
-  intro hcyc
-  have := hcyc
-  obtain ⟨ω, hω⟩ := USixTwo.exists_root_omega hK
-  have hdvd : Monoid.exponent ↥(USixTwo.torU K) ∣ 3 :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
-      USixTwo.ModuleProof.torU_pow_three hK hω g
-  rw [IsCyclic.exponent_eq_card, USixTwo.card_torU hK] at hdvd
-  have hle : 3 ^ 4 ≤ 3 := Nat.le_of_dvd (by norm_num) hdvd
-  norm_num at hle
 
 private theorem exists_noncyclic_pSubgroup_of_quot (hK : Nat.card K = 4) {L : Subgroup G}
     (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1))) :
@@ -86,7 +47,7 @@ private theorem exists_noncyclic_pSubgroup_of_quot (hK : Nat.card K = 4) {L : Su
     have hQtop : ((Sylow.mapSurjective (f := φ) hφ Q : Sylow 3 ↥(USixTwo.torU K)) :
         Subgroup ↥(USixTwo.torU K)) = ⊤ := by
       refine ((Sylow.mapSurjective (f := φ) hφ Q).maximal_isPGroup.eq_of_ge (y := ⊤) ?_ le_top).symm
-      exact IsPGroup.to_subgroup (isPGroup_torUSix hK) ⊤
+      exact IsPGroup.to_subgroup (isPGroup_torU hK) ⊤
     have hQmap : (Q : Subgroup ↥P).map φ = ⊤ := by
       rw [← Sylow.coe_mapSurjective (f := φ) hφ Q]
       exact hQtop
@@ -106,7 +67,7 @@ private theorem exists_noncyclic_pSubgroup_of_quot (hK : Nat.card K = 4) {L : Su
       have he : e ∈ (Q : Subgroup ↥P).map φ := by rw [hQmap]; exact Subgroup.mem_top e
       obtain ⟨q, hq, hqe⟩ := Subgroup.mem_map.mp he
       exact ⟨⟨q, hq⟩, hqe⟩
-    exact (not_isCyclic_torUSix hK) (isCyclic_of_surjective ψ hψ)
+    exact (not_isCyclic_torU hK) (isCyclic_of_surjective ψ hψ)
   obtain ⟨Q, hQp, hQnc⟩ := hnc
   refine ⟨Q.map L.subtype, Subgroup.map_subtype_le Q, hQp.map L.subtype, ?_⟩
   intro hcyc
@@ -114,22 +75,6 @@ private theorem exists_noncyclic_pSubgroup_of_quot (hK : Nat.card K = 4) {L : Su
   exact hQnc (isCyclic_of_injective
     (Subgroup.equivMapOfInjective Q L.subtype (Subgroup.subtype_injective L)).toMonoidHom
     (Subgroup.equivMapOfInjective Q L.subtype (Subgroup.subtype_injective L)).injective)
-
-private theorem e6QTwoSixNormalizesBs {Bs : Subgroup G} {x g : G}
-    (hx : x ∈ Bs) (hgB : ∀ y ∈ Bs, g * y * g⁻¹ * y⁻¹ ∈ Subgroup.zpowers x) :
-    g ∈ Subgroup.normalizer (Bs : Set G) := by
-  have hxBs : Subgroup.zpowers x ≤ Bs := Subgroup.zpowers_le.mpr hx
-  have hmap_le : Bs.map (MulAut.conj g).toMonoidHom ≤ Bs := by
-    rintro _ ⟨y, hy, rfl⟩
-    change g * y * g⁻¹ ∈ Bs
-    have h := hxBs (hgB y hy)
-    have heq : g * y * g⁻¹ = (g * y * g⁻¹ * y⁻¹) * y := by group
-    rw [heq]
-    exact Bs.mul_mem h hy
-  have hmap_eq : Bs.map (MulAut.conj g).toMonoidHom = Bs := by
-    refine Subgroup.eq_of_le_of_card_ge hmap_le ?_
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  rwa [Subgroup.mem_normalizer_iff_map_conj_eq]
 
 private theorem e6QTwoSixNormalizesL (hK : Nat.card K = 4) {L : Subgroup G} {x : G}
     (θ : L ⧸ Subgroup.center L ≃* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
@@ -158,7 +103,7 @@ private theorem e6QTwoSixNormalizesL (hK : Nat.card K = 4) {L : Subgroup G} {x :
       rw [hgx]
     have hle := Subgroup.map_centralizer_le_centralizer_image ({x} : Set G)
       (MulAut.conj g).toMonoidHom
-    rw [himage, centralizer_inv_singleton_eq] at hle
+    rw [himage, centralizer_cinv_eq] at hle
     have hmap_eq : C.map (MulAut.conj g).toMonoidHom = C := by
       refine Subgroup.eq_of_le_of_card_ge hle ?_
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
@@ -170,7 +115,7 @@ private theorem e6QTwoSixNormalizesL (hK : Nat.card K = 4) {L : Subgroup G} {x :
     change g * l * g⁻¹ ∈ C
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hlx : l * x = x * l := Subgroup.mem_centralizer_singleton_iff.mp (hLx hl)
-    have hlxinv : l * x⁻¹ = x⁻¹ * l := mul_inv_comm hlx
+    have hlxinv : l * x⁻¹ = x⁻¹ * l := comm_inv hlx
     calc (g * l * g⁻¹) * x = g * l * (g⁻¹ * x * g) * g⁻¹ := by group
       _ = g * (l * x⁻¹) * g⁻¹ := by rw [hgxinv]; simp only [mul_assoc]
       _ = g * (x⁻¹ * l) * g⁻¹ := by rw [hlxinv]
@@ -383,7 +328,7 @@ private theorem e6QTwoSixOddPart (hK : Nat.card K = 4) {Bs L : Subgroup G} {x g 
       apply Subtype.ext
       exact hg2pow
     rw [hpow, map_one]
-  have hγj1 : γ ^ j = 1 := e6QTwoEqOneOfPowThreeOfPowTwo hγj3 hγj2
+  have hγj1 : γ ^ j = 1 := pow_three_pow_two_eq_one_cv hγj3 hγj2
   have hg2C : g₂ ∈ Subgroup.centralizer (L : Set G) := by
     have hker : (⟨g₂, hg2N⟩ : N) ∈ βN.ker := by
       rw [MonoidHom.mem_ker, ← hγj]
@@ -423,7 +368,7 @@ theorem e6QTwoSixNotMemOfConjEqInv (hK : Nat.card K = 4) {Bs L : Subgroup G} {x 
     nth_rewrite 2 [hxinv]
     exact mul_inv_cancel x
   have hx3 : x ^ 3 = 1 := hBs.2 x hx
-  exact hx1 (e6QTwoEqOneOfPowThreeOfPowTwo (k := 1) hx3 (by simpa using hx2))
+  exact hx1 (pow_three_pow_two_eq_one_cv (n := 1) hx3 (by simpa using hx2))
 
 end CFSG.StandardType.E6QTwo
 

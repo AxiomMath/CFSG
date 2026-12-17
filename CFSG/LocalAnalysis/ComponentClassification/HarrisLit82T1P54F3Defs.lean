@@ -71,8 +71,8 @@ theorem harris82Lemma54Three_of_hatFor3 (h : HatFor3 fun _ _ => True) :
         (Open.griessHopfMultiplier ((X ⧸ pPrimeCore 2 X) ⧸ center (X ⧸ pPrimeCore 2 X)))) := by
     rcases hM with ⟨-, -, -, hc⟩ | ⟨-, ⟨e'⟩⟩
     · intro m r hm hr hl
-      have h1 := hc m r hm hr (hl.imp (GSThmB.OddQuot.lieModel_of_equiv e)
-        (GSThmB.OddQuot.lieModel_of_equiv e))
+      have h1 := hc m r hm hr (hl.imp (Blueprint.LieModel.of_mulEquiv e)
+        (Blueprint.LieModel.of_mulEquiv e))
       rw [Frame.ordProj_card_fusionZStar] at h1
       rw [h1, Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv]
     · exfalso
@@ -80,7 +80,7 @@ theorem harris82Lemma54Three_of_hatFor3 (h : HatFor3 fun _ _ => True) :
       exact TBLit.not_isPerfect_sl2Three
         (Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective)
   exact Concl3.of_map hπs hk htt htZ' (h (X ⧸ pPrimeCore 2 X) hX.2 Frame.isPGroup_center_bar τ n
-    trivial (GSThmB.OddQuot.lieModel_of_equiv e.symm hlie) hc _ (Frame.orderOf_map_eq_two hk ht)
+    trivial (Blueprint.LieModel.of_mulEquiv e.symm hlie) hc _ (Frame.orderOf_map_eq_two hk ht)
     htZ')
 
 end CFSG.ComponentClassification.HarrisLit.T1.P54.F3

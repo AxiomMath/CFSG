@@ -121,7 +121,7 @@ theorem cases148_of_not_le
       · obtain ⟨φ⟩ := hE5
         exact Or.inl ⟨(Subgroup.subgroupOfEquivOfLe hEimg).symm.trans φ⟩
       · obtain ⟨htc, hq⟩ := hE6
-        exact Or.inr ⟨Proof15Res8Diag.isTripleCover_congr
+        exact Or.inr ⟨KFacts.KS14.isTripleCover_congr
           (Subgroup.subgroupOfEquivOfLe hEimg) htc,
           CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEimg) hq⟩
   ·

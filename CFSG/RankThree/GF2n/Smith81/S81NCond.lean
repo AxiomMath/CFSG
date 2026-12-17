@@ -18,19 +18,6 @@ variable {G : Type} [Group G]
     SmithECfg M Q Z B → InCaseE3L M Q Z B → ∀ (X : Subgroup G) (x : G), Sit M Q Z X x →
       Q ⊓ QB X ≠ ⊥ → ∃ v : G, IsConj x v ∧ v ∈ Q ∧ v ∈ QB X
 
-private theorem exists_conj_of_isZConjugate' {Z A X : Subgroup G} (hA : IsZConjugate Z A)
-    (hX : IsZConjugate Z X) : ∃ g : G, X = conjSubgroup g A := by
-  obtain ⟨y, rfl⟩ := hA
-  obtain ⟨g₀, rfl⟩ := hX
-  refine ⟨g₀ * y⁻¹, ?_⟩
-  rw [← conjSubgroup_mul, inv_mul_cancel_right]
-
-private theorem exists_sit_of_isConj' {M Q Z : Subgroup G} (H : StrothHyp M Q Z) {z x : G}
-    (hz : z ∈ Z) (hz1 : z ≠ 1) (hzx : IsConj z x) (hM : x ∈ M) (hQ : x ∉ Q) :
-    ∃ X : Subgroup G, Sit M Q Z X x := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hzx
-  exact ⟨_, Sit.of_conj H hz hz1 hM hQ⟩
-
 theorem smith212ENonfusedE3L_of_cond
     (hFE1 : Smith24E3LUniformStatement) (hTacit : ETacitE3LStatement) (h34 : Stroth34Statement)
     (h28a : Smith28aE3LStatement) (hcond : E3L28CondStatement) :
@@ -38,7 +25,7 @@ theorem smith212ENonfusedE3L_of_cond
   intro G _ _ M Q Z B IH hc h3L z hz hz1 x hxM hxQ hzx w hw hw1 hfus
   have H : StrothHyp M Q Z := hc.ctx.hyp
   have hZQ : Z ≤ Q := H.Z_normal.1
-  obtain ⟨X, hs⟩ := exists_sit_of_isConj' H hz hz1 hzx hxM hxQ
+  obtain ⟨X, hs⟩ := exists_sit_of_isConj_T H hz hz1 hzx hxM hxQ
   have hQX : Q ⊓ QB X ≠ ⊥ := h28a G M Q Z B IH hc h3L X x hs
   obtain ⟨A, hAc, hAQ, hAZ, hAX, hAXne, -⟩ :=
     smith29_of_exists hs (hcond G M Q Z B IH hc h3L X x hs hQX)
@@ -69,11 +56,11 @@ theorem smith212ENonfusedE3L_of_cond
     apply hxQ
     simpa using Q.mul_mem h1 (Q.inv_mem (hZQ hw))
   have hXc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A X :=
-    ⟨hHA, exists_conj_of_isZConjugate' hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hXz, by rw [← hQBA]; exact hXQ, hAXne.symm⟩
   have hZc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A Z :=
-    ⟨hHA, exists_conj_of_isZConjugate' hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hZz, by rw [← hQBA]; exact hZQA, hAZ.symm⟩
   have hDc : Ctx (conjSubgroup y M) (conjSubgroup y Q) A D :=
-    ⟨hHA, exists_conj_of_isZConjugate' hAc hDz, by rw [← hQBA]; exact hDQ, hDA⟩
+    ⟨hHA, exists_conj_of_isZConjugate_T hAc hDz, by rw [← hQBA]; exact hDQ, hDA⟩
   have hne : Z ⊔ A ≠ X ⊔ A := by
     intro h
     have hx' : x ∈ Z ⊔ A := h ▸ (Subgroup.mem_sup_left hs.mem : x ∈ X ⊔ A)

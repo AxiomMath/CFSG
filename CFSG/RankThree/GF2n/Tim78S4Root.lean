@@ -39,6 +39,7 @@ import CFSG.RankThree.GF2n.Tim78RootType
 import CFSG.RankThree.GF2n.Tim78P215
 import CFSG.RankThree.GF2n.Tim78Involution
 public import CFSG.RankThree.GF2n.Statements
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -67,8 +68,8 @@ theorem commute_of_root_aux (hCen : BenderCenterInput) (hU : UnitaryTwoGeneratio
   classical
   set A := conjSubgroup k B with hAdef
   set Ab := conjSubgroup x A with hAbdef
-  have hAel : Assembly.IsElemAbelian 2 A := Tim77.isElemAbelian_map' H.elemAb _
-  have hAbel : Assembly.IsElemAbelian 2 Ab := Tim77.isElemAbelian_map' hAel _
+  have hAel : Assembly.IsElemAbelian 2 A := ComponentClassification.RankTwoSporadic.isElemAbelian_map H.elemAb _
+  have hAbel : Assembly.IsElemAbelian 2 Ab := ComponentClassification.RankTwoSporadic.isElemAbelian_map hAel _
   have hAti : IsTI A := isTI_conjSubgroup H.ti k
   have hAbti : IsTI Ab := isTI_conjSubgroup hAti x
   have hAbM : Ab ≤ M := by
@@ -84,7 +85,7 @@ theorem commute_of_root_aux (hCen : BenderCenterInput) (hU : UnitaryTwoGeneratio
     have h23 := Tim77.tim77_2_3 hAbel hAbti (g := x⁻¹) (by rw [hconj]; exact hAN)
     rw [hconj] at h23
     intro a ha b hb
-    exact comm_of_isElemAbelian h23 (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hb)
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian h23 (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hb)
   · exfalso
     set L := A ⊓ Subgroup.normalizer (Ab : Set G) with hLdef
     set Lb := Ab ⊓ Subgroup.normalizer (A : Set G) with hLbdef
@@ -96,7 +97,7 @@ theorem commute_of_root_aux (hCen : BenderCenterInput) (hU : UnitaryTwoGeneratio
       have : (Subgroup.subgroupOf (L ⊔ Lb) Y).Normal := hNorm
       let N : Subgroup ↥Y := (Y ⊓ Q).subgroupOf Y
       have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-        fun y hy => mem_normalizer_inf (Subgroup.le_normalizer hy)
+        fun y hy => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hy)
           (H.M_le_normalizer_Q (hYM hy))
       have hN2 : IsPGroup 2 N :=
         (H.isPGroup_Q.to_le (inf_le_right : Y ⊓ Q ≤ Q)).comap_of_injective Y.subtype
@@ -131,7 +132,7 @@ theorem commute_of_root_aux (hCen : BenderCenterInput) (hU : UnitaryTwoGeneratio
       rw [show e' * e₂ * e'⁻¹ = e₂ by rw [← hc]; group]
       exact he₂
     have hca := hN e' he'Q hnorm
-    obtain ⟨t, htA, htL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+    obtain ⟨t, htA, htL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
     have he'L : e' ∈ L :=
       S.mem_L_of_commute_M htA htL (Subgroup.mem_sup_right he'Lb) (hca t htA).symm
     have h1 : e' ∈ A ⊓ Ab := ⟨S.L_le he'L, he'Ab⟩
@@ -149,10 +150,10 @@ theorem le_Q_of_root (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     conjSubgroup k B ≤ Q := by
   classical
   set A := conjSubgroup k B with hAdef
-  have hAel : Assembly.IsElemAbelian 2 A := Tim77.isElemAbelian_map' H.elemAb _
+  have hAel : Assembly.IsElemAbelian 2 A := ComponentClassification.RankTwoSporadic.isElemAbelian_map H.elemAb _
   have hAti : IsTI A := isTI_conjSubgroup H.ti k
   set V : Subgroup ↥M := A.subgroupOf M with hV
-  have hVel : Assembly.IsElemAbelian 2 V := Tim77.isElemAbelian_subgroupOf hAel M
+  have hVel : Assembly.IsElemAbelian 2 V := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hAel M
   have hAconjM : ∀ x ∈ M, conjSubgroup x A ≤ M := by
     intro x hx z hz
     rw [mem_conjSubgroup] at hz

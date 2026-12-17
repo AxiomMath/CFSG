@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A5S1327zc
 public import CFSG.Quasithin.H13.A5S1328Sym1
+import CFSG.Shared.Quasithin.H13.A5Producer
 
 public section
 
@@ -29,16 +30,6 @@ theorem fix_pa_pb_eq (x : W5) (ha : pact pa x = x) (hb : pact pb x = x) :
   · exact ⟨1, map_one _, by rw [map_one, one_mul]⟩
   · exact ⟨_, W4_eq.1, W4_eq.2⟩
 
-theorem K4_facts : pa * pa = 1 ∧ pb * pb = 1 ∧ pb * pa * pb⁻¹ * pa⁻¹ = 1 := by
-  decide
-
-theorem isElemAbelian_zpowers_of_mul_self {G : Type} [Group G] {x : G} (hx : x * x = 1) :
-    IsElemAbelian 2 (Subgroup.zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hx2 : x ^ 2 = 1 := by rw [pow_two, hx]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
-
 theorem mem_v0list_cases : ∀ σ ∈ E1.LiftS5.v0list, σ = 1 ∨ σ = pa ∨ σ = pb ∨ σ = pa * pb := by
   decide +kernel
 
@@ -46,25 +37,6 @@ namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)
 include S
-
-theorem rho_V {v : G} (hv : v ∈ V) : S.frame.ρ ⟨v, Subgroup.le_normalizer hv⟩ = 1 := by
-  refine S.frame.rho_eq_one_of_mem _ ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  exact B2F.isElemAbelian_comm S.elemAbelian_V hw hv
-
-theorem eq_mul_conj_of_psi (g : ↥(Subgroup.normalizer (V : Set G))) {v : G} (hv : v ∈ V)
-    {u₀ : W5} (h : S.frame.ψ ⟨v, hv⟩ = u₀ * pact (S.frame.ρ g) u₀) :
-    v = (S.frame.ψ.symm u₀ : G) * ((g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹) := by
-  have hmem : (g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹ ∈ V :=
-    (Subgroup.mem_normalizer_iff.mp g.2 _).mp (S.frame.ψ.symm u₀).2
-  have h2 : S.frame.ψ ⟨(g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹, hmem⟩ =
-      pact (S.frame.ρ g) u₀ := by
-    rw [S.psi_conj, MulEquiv.apply_symm_apply]
-  have h3 : S.frame.ψ (S.frame.ψ.symm u₀ *
-      ⟨(g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹, hmem⟩) = S.frame.ψ ⟨v, hv⟩ := by
-    rw [map_mul, h2, MulEquiv.apply_symm_apply, h]
-  exact (congrArg Subtype.val (S.frame.ψ.injective h3)).symm
 
 theorem exists_K4_lift (hTV : T ⊓ Subgroup.centralizer (V : Set G) ≤ V) :
     ∃ (a b : G) (ha : a ∈ Subgroup.normalizer (V : Set G))
@@ -90,7 +62,7 @@ theorem exists_K4_lift (hTV : T ⊓ Subgroup.centralizer (V : Set G) ≤ V) :
   have hsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
     have := S.elemAbelian_V.2 v hv
     rwa [pow_two] at this
-  obtain ⟨hpa2, hpb2, hpab⟩ := K4_facts
+  obtain ⟨hpa2, hpb2, hpab⟩ := GH74.QTGen4.U42.K4_facts
   obtain ⟨⟨a₀, ha₀N⟩, ha₀TL, ha₀⟩ := S.K4_TL pa (Or.inr (Or.inl rfl))
   simp only at ha₀TL
   have hs : a₀ * a₀ ∈ V :=
@@ -220,8 +192,8 @@ theorem rootFourLiftQuot_of (hTV : T ⊓ Subgroup.centralizer (V : Set G) ≤ V)
     exact (Commute.zpow_zpow hab m n).eq
   have hAT : A ≤ T := sup_le (Subgroup.zpowers_le.mpr haTL.1) (Subgroup.zpowers_le.mpr hbTL.1)
   have hAL : A ≤ L := sup_le (Subgroup.zpowers_le.mpr haTL.2) (Subgroup.zpowers_le.mpr hbTL.2)
-  have hAel : IsElemAbelian 2 A := isElemAbelian_sup_of_commute
-    (isElemAbelian_zpowers_of_mul_self ha2) (isElemAbelian_zpowers_of_mul_self hb2) hcomm
+  have hAel : IsElemAbelian 2 A := CGT.PushingUpLit.LIT.Foote.L54.isElemAbelian_sup
+    (A5.zpowers_isElemAbelian ha2) (A5.zpowers_isElemAbelian hb2) hcomm
   refine ⟨A, hAT, hAL, hAel, ?_⟩
   set φ : ↥L →* Equiv.Perm (Fin 5) := S.frame.ρ.comp (Subgroup.inclusion S.frame.L_le) with hφ
   have hN : CFSG.pCore 2 ↥L ≤ φ.ker := by

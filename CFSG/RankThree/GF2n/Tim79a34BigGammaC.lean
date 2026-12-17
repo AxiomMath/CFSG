@@ -235,7 +235,7 @@ private theorem gammaC_conj_S_eq [Finite G] (hc : MinCex M V Q P H) {r : G} (hrX
     mem_normalizer_iff_conjSubgroup_eq.mpr hrW
   have hrC : conjSubgroup r (Q ⊓ Subgroup.centralizer (wOf V H : Set G)) =
       Q ⊓ Subgroup.centralizer (wOf V H : Set G) := by
-    have h := mem_normalizer_inf
+    have h := ABGLocalTools.mem_normalizer_inf
       (mem_normalizer_iff_conjSubgroup_eq.mpr hrQ) (mem_normalizer_centralizer hrNW)
     exact mem_normalizer_iff_conjSubgroup_eq.mp h
   have hrA : conjSubgroup r (V ⊓ wOf V H) = V ⊓ wOf V H := by

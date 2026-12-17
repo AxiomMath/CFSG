@@ -4,6 +4,8 @@ import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxExc2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.RationalTypeAModel
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -555,7 +557,7 @@ theorem tagLie_tauDatum :
   have h4S : (4 : Fin Tag.E6.rank) ∈ d4Support := by
     change (4 : Fin Tag.E6.rank) ≠ 0 ∧ (4 : Fin Tag.E6.rank) ≠ 5
     decide
-  refine ⟨.POmegaMinus, 4, _, rfl, lieModel_orbitGroup_of_datum_four (τ := Tag.E6)
+  refine ⟨.POmegaMinus, 4, _, rfl, ExcUntw.lieModel_orbitGroup_of_datum_four_of_root_data (τ := Tag.E6)
     (Or.inr (Or.inl rfl)) (tauDatum L ℓ f hf) (m := 4) le_rfl
     (CompsPTwoDChainO.twoDChainRecog_all hf le_rfl) bTau bTau_root bTau_injective iform_bTau
     ?_ ?_ ?_ ?_ ?_⟩
@@ -1000,7 +1002,7 @@ theorem tagLie_rationalComponent_of_d4_outer {tagP : StatedLieTag → Prop} [E6S
           fun _ ht => ht ▸ hP2⟩
     · exact htri u hu _ (Or.inl rfl) hact
     · exact htri u hu _ (Or.inr rfl) hact
-  rw [rationalComponent_eq_of_layer S i hρ hlayer.1]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hlayer.1]
   exact hlayer.2
 
 theorem d4_outer_htri_of_layer {tagP : StatedLieTag → Prop} [E6Sub τ] (hL3 : D4TrialityLayer τ)
@@ -1376,7 +1378,7 @@ theorem tagLie_rationalComponent_of_d4_twE6_of_layer {tagP : StatedLieTag → Pr
       Q.equivMapOfInjective _ (MulAut.conj nv).injective
     exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hlayer.1,
       TagLieType.map_conj (MulAut.conj nv) hlayer.2⟩
-  rw [rationalComponent_eq_of_layer S i hρ hqs.1, ringChar.eq L ℓ]
+  rw [HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqs.1, ringChar.eq L ℓ]
   exact hqs.2
 
 end D4TwComponent
@@ -1451,10 +1453,10 @@ theorem e6Tri_images_A {g : WeylGroup Tag.E6}
   rw [← hc] at hS
   have h := e6TriSearchA_eq
   rw [e6TriSearchA] at h
-  have g₀ := bor_of_not (List.all_eq_true.1 h _ (hr 0)) (by
+  have g₀ := imp_of_or (List.all_eq_true.1 h _ (hr 0)) (by
     rw [pf 0 1 _ e1, pf 0 2 _ e2, pf 0 3 _ e3, pf 0 4 _ e4]
     decide)
-  have g₅ := bor_of_not (List.all_eq_true.1 g₀ _ (hr 5)) (by
+  have g₅ := imp_of_or (List.all_eq_true.1 g₀ _ (hr 5)) (by
     rw [pf 5 1 _ e1, pf 5 2 _ e2, pf 5 3 _ e3, pf 5 4 _ e4, decide_eq_true hS]
     decide)
   simpa using g₅
@@ -1487,10 +1489,10 @@ theorem e6Tri_images_B {g : WeylGroup Tag.E6}
   rw [← hc] at hS
   have h := e6TriSearchB_eq
   rw [e6TriSearchB] at h
-  have g₀ := bor_of_not (List.all_eq_true.1 h _ (hr 0)) (by
+  have g₀ := imp_of_or (List.all_eq_true.1 h _ (hr 0)) (by
     rw [pf 0 1 _ e1, pf 0 2 _ e2, pf 0 3 _ e3, pf 0 4 _ e4]
     decide)
-  have g₅ := bor_of_not (List.all_eq_true.1 g₀ _ (hr 5)) (by
+  have g₅ := imp_of_or (List.all_eq_true.1 g₀ _ (hr 5)) (by
     rw [pf 5 1 _ e1, pf 5 2 _ e2, pf 5 3 _ e3, pf 5 4 _ e4, decide_eq_true hS]
     decide)
   simpa using g₅
@@ -1860,8 +1862,8 @@ theorem tagLie_rank_four_E6_untw_three {L : Type} [Field L] [IsAlgClosed L] {p�
       ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   have hE6 := e6FixDNAll_proved
   have hℓp : ringChar L ≠ 3 := ringChar_ne_of_pow_eq_one Nat.prime_three hap ha1
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, hv, hρ⟩ := S.d4_pinnedT_of_prime Nat.prime_three hpL facts_E6 kacCount_E6_four
     (by decide) (by decide)
     (fun y hy => far_d4_E6 y fun z hz => by
@@ -1931,8 +1933,8 @@ theorem tagLie_rationalComponent_E6 {L : Type} [Field L] [IsAlgClosed L] {p₀ :
       ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -1971,8 +1973,8 @@ theorem tagLie_rationalComponent_untw {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 �
   classical
   have hp : Nat.Prime 3 := Nat.prime_three
   have hℓp : ringChar L ≠ 3 := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

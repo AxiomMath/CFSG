@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.GoldschmidtC137SQU33Sec
 public import CFSG.Quasithin.H13.GoldschmidtC137SQBurn
 public import CFSG.Quasithin.H13.GoldschmidtC137SQFrat
 public import CFSG.Quasithin.H13.GoldschmidtC137SQSyl7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +32,7 @@ theorem card_normalizer_dvd_of_sylow_seven {Y : Type} [Group Y] [Finite Y] [IsSi
   have hle : (Subgroup.normalizer (PH : Set H)).map H.subtype ≤
       Subgroup.normalizer (QY : Set Y) := by
     rintro _ ⟨n, hn, rfl⟩
-    refine mem_normalizer_of_conj_le (QY : Subgroup Y) fun y hy => ?_
+    refine ksm_mem_normalizer_of_map_le (QY : Subgroup Y) fun y hy => ?_
     obtain ⟨x, hx, rfl⟩ := hy
     exact ⟨n * x * n⁻¹, (Subgroup.mem_normalizer_iff.1 hn x).1 hx, rfl⟩
   have hd := Subgroup.card_dvd_of_le hle
@@ -66,7 +67,7 @@ theorem card_section_u33 {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
     have h864 : Nat.card (H ⧸ N) ∣ 864 :=
       hcop.dvd_of_dvd_mul_right (by norm_num; exact hS6048)
     obtain ⟨a, b, hab⟩ := exists_pow_two_pow_three_of_dvd h864
-    have hsolv := isSolvable_of_card_two_three hab
+    have hsolv := OddStandard.SmallF3.Omega.cl_isSolvable_of_natCard hab
     obtain ⟨x, y, hxy⟩ := hnab
     exact hxy (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv x y)
   let π : H →* (H ⧸ N) := QuotientGroup.mk' N

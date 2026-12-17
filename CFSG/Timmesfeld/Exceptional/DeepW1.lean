@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Exceptional.SigmaDiam
 import CFSG.Timmesfeld.Bridge.SchurNarrow
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,9 +15,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Moufang CFSG.Blueprint
 open CFSG.Timmesfeld.Moufang.J2 (nativeGens)
 
 variable {G : Type*} [Group G] {D : Set G}
-
-private theorem mul_mul_self_cancel' {d : G} (hd2 : d * d = 1) (y : G) : d * (d * y) = y := by
-  rw [← mul_assoc, hd2, one_mul]
 
 theorem orderOf_eq_three_of_pow_six {a : G} (h6 : a ^ 6 = 1) (hodd : Odd (orderOf a))
     (h1 : a ≠ 1) : orderOf a = 3 := by
@@ -129,7 +129,7 @@ theorem eq_line_of_five' (h : Hyp G D) (hNL : NoLevi D) (hNP : NoPolar D) (hPl :
           rw [show (u * w * u) * (u * c * u) = u * w * (u * u) * c * u by group, hu, mul_one]
           group
       _ = w * d * c := by rw [h2, hcu]
-  have e1 := orderOf_conj_eq u (w * c)
+  have e1 := Monster.GMS.orderOf_conj_aux u (w * c)
   rw [hconjc, ← hwd.eq] at e1
   have h3 : orderOf (w * c) = 3 := by rw [orderOf_mul_comm_eq]; exact hw3
   have hdw2 : d * w * (d * w) = 1 := hD.mul_self_eq_one hwdD
@@ -160,7 +160,7 @@ theorem lift_point' (h : Hyp G D) (hNP : NoPolar D) (hd : d ∈ D) (hc : c ∈ D
   have ht1 : P3.toSeed (PresentedGroup.of 1) = nativeGens 1 := P3.toSeed_of 1
   have hq : P3.toSeed ((q * PresentedGroup.of 0) * (q * PresentedGroup.of 0)) = 1 := by
     rw [map_mul, map_mul, hqk, ht0, ← pow_two]
-    exact (commute_iff_mul_sq_eq_one (hJ.x_sq k) hJ.d_sq).1 (hJ.d_comm k).symm
+    exact (commute_iff_sq_eq_one (hJ.x_sq k) hJ.d_sq).1 (hJ.d_comm k).symm
   have hz2 := P3.mul_self_eq_one_of_toSeed φ hq
   have hzc := P3.commute_of_toSeed φ hq
   rw [map_mul, map_mul, hφ0] at hz2 hzc
@@ -168,7 +168,7 @@ theorem lift_point' (h : Hyp G D) (hNP : NoPolar D) (hd : d ∈ D) (hc : c ∈ D
     by_contra hnc
     have hnc' : ¬ Commute (φ q) d := fun e => hnc e.symm
     have h4 : orderOf (φ q * d) = 4 := by
-      rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hqD) hd2] at hnc'
+      rw [commute_iff_sq_eq_one (hD.mul_self_eq_one hqD) hd2] at hnc'
       have : orderOf (φ q * d) = 2 ^ 2 := by
         refine orderOf_eq_prime_pow (p := 2) ?_ ?_
         · simpa using hnc'
@@ -375,7 +375,7 @@ private theorem same_line {p a b w : G} (hp2 : p * p = 1) (ha : a = w ∨ a = p 
   rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
   · exact .inl rfl
   · exact .inr rfl
-  · exact .inr (mul_mul_self_cancel' hp2 _).symm
+  · exact .inr (iii_e_mul_e hp2 _).symm
   · exact .inl rfl
 
 theorem not_six_near (h : Hyp G D) (hNP : NoPolar D) (hNL : NoLevi D) (hPl : ExcNoPlane D)
@@ -474,7 +474,7 @@ theorem isSporadicJ2_of_three_near {G : Type} [Group G] {D : Set G} (h : Hyp G D
     rintro _ (⟨i, rfl⟩ | ⟨i, rfl⟩)
     · exact ⟨hyD i, hyd i, hydD i⟩
     · exact ⟨hydD i, (Commute.refl p).mul_right (hyd i),
-        by rw [mul_mul_self_cancel' hp2]; exact hyD i⟩
+        by rw [iii_e_mul_e hp2]; exact hyD i⟩
   have hcard : (Set.range y ∪ Set.range (fun i => p * y i)).ncard = 10 := by
     rw [Set.ncard_union_eq hdisj, Set.ncard_range_of_injective hinj1,
       Set.ncard_range_of_injective hinj2, Nat.card_eq_fintype_card, Fintype.card_fin]

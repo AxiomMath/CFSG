@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherIncidenceGraph
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherSubspaceIndex
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -40,14 +41,6 @@ theorem exists_map_projStabilizer [Finite K] (α : MulAut (StatedProj (StatedSp 
   obtain ⟨W', h0', hW', heq⟩ := h
   exact ⟨W', h0', hW', heq⟩
 
-theorem map_map_conj {G : Type*} [Group G] (α : MulAut G) (x : G) (H : Subgroup G) :
-    (H.map (MulAut.conj x).toMonoidHom).map α.toMonoidHom =
-      (H.map α.toMonoidHom).map (MulAut.conj (α x)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext h
-  simp [map_mul, map_inv]
-
 theorem exists_map_projStabilizer_of_finrank [Finite K] (α : MulAut (StatedProj (StatedSp 2 K)))
     {W₁ W₂ W₁' : Submodule K (Fin 2 ⊕ Fin 2 → K)}
     (hW₁ : IsTotallyIsotropic (pairedSympForm K 2) W₁)
@@ -64,6 +57,6 @@ theorem exists_map_projStabilizer_of_finrank [Finite K] (α : MulAut (StatedProj
   · rw [hbot, finrank_bot] at hfr
     exact Submodule.finrank_eq_zero.mp hfr.symm
   · have hg' : W₂ = W₁.map (spAct g) := hg.symm
-    rw [hg', projStabilizer_map_spAct, map_map_conj, h, ← hh', ← projStabilizer_map_spAct]
+    rw [hg', projStabilizer_map_spAct, map_map_conj_eq_mulAut, h, ← hh', ← projStabilizer_map_spAct]
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F

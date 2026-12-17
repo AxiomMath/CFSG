@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLNsX
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLInner
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -49,8 +51,8 @@ theorem commute_nonsplit (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n)
       intro x hx
       have h1 := commute_of_isComponentOf (L := (psi n K).range) hRodd hRi hRconj hQ hr
         ⟨x, hx, rfl⟩
-      apply conj_injective hZ
-      rw [conj_apply_eq, ← psi_apply]
+      apply conj_inj_of_center_bot hZ
+      rw [StandardType.conj_apply_mulAut, ← psi_apply]
       calc r * psi n K x * r⁻¹ = psi n K x * r * r⁻¹ := by rw [h1]
         _ = psi n K x := by group
     have hodd : Odd (orderOf r) := by
@@ -148,7 +150,7 @@ theorem commute_inner_nonsplit {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf : 
   have hcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f (by omega)
   have hoddK : Odd (Nat.card (GaloisField p f)) := by rw [hcard]; exact hpodd.pow
   have h2 : (2 : GaloisField p f) ≠ 0 := Ring.two_ne_zero
-    (CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card _ hoddK)
+    (ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard _ hoddK)
   exact commute_nonsplit h2 hn hZ A c hA hc hRodd hRi hRc
 
 end CFSG.ComponentClassification.Foote5.OddLieCore

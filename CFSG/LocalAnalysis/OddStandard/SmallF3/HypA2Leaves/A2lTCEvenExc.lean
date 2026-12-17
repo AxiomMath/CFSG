@@ -57,7 +57,7 @@ theorem a2l_evenTCOuter_G2
     by_contra h
     interval_cases f <;> norm_num at hq
   have hu : UntwistedChevalleyModel K .G2 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hu
   have : Finite (ModGL .G2 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -65,7 +65,7 @@ theorem a2l_evenTCOuter_G2
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .G2 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', hfe, k, _, _, hk, ⟨Φ⟩⟩ := a2l_even_G2_outer_fixed hf2 hF β hβ2 hβo
   have : Finite (ModGL .G2 k) := finite_modGL
@@ -82,7 +82,7 @@ theorem a2l_evenTCOuter_F4
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .F4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -92,7 +92,7 @@ theorem a2l_evenTCOuter_F4
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hF
@@ -126,9 +126,9 @@ private theorem a2l_evenTCOuter_E7_E8
       (t = .E7 ∧ τ = .E7 ∨ t = .E8 ∧ τ = .E8) ∧ UntwistedChevalleyModel K τ (2 ^ f) := by
     rcases ht with rfl | rfl
     · exact ⟨.E7, Or.inl rfl, Or.inl ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2⟩
     · exact ⟨.E8, Or.inr rfl, Or.inr ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2⟩
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hu
   have : Finite (ModGL τ F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -136,7 +136,7 @@ private theorem a2l_evenTCOuter_E7_E8
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup τ F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, hs, ⟨Φ⟩⟩ := even_E7_E8_outer_fixed hτ hf hF β hβ2 hβo
   have : Finite (ModGL τ k) := finite_modGL

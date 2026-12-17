@@ -9,6 +9,7 @@ public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import Certificates.Kernel.Misc.Perm.J2C3B
 import Mathlib.Tactic.Group
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -21,7 +22,7 @@ open CFSG.ComponentClassification.J2Cover CFSG.RankThree.Native CFSG.Monster.B.C
 open CFSG.Monster.B.Fischer CFSG.KC.Bfs
 open CFSG.Monster.B.Co2 (Rep eqA_iff eq_of_eqA rep_compA allLt_iff)
 open CFSG.KC.Misc.Clos (allN_iff)
-open CFSG.KC.OrbLoop (eqA_refl eq_of_eqA_size zOrbit_spec)
+open CFSG.KC.OrbLoop (eq_of_eqA_size zOrbit_spec)
 
 theorem eqA_conjInv_conj {g y : Array ℕ} (hg : validA 315 g = true) (hy : validA 315 y = true) :
     eqA 315 (conjInvA 315 g (conjA 315 g y)) y = true := by
@@ -77,17 +78,8 @@ theorem eqA_conj_of {h s t m z : Array ℕ} (vh : validA 315 h = true) (vs : val
   rw [e₁, e₂]
   group
 
-theorem map_get! {f : Array ℕ → Array ℕ} {a : Array (Array ℕ)} {h : ℕ} (hh : h < a.size) :
-    (a.map f)[h]! = f a[h]! := by
-  rw [getElem!_pos _ h (by simpa using hh), Array.getElem_map, getElem!_pos a h hh]
-
 theorem unpack_size (P : ℕ) : (unpack 315 9 P).size = 315 := by
   simp [unpack]
-
-theorem zop : ∀ i < 560, permB 315 9 (ZoP.F i) = true := fun i hi => by
-  have := (allN_iff _ _).1 zo_points i hi
-  simp only [pointA, Bool.and_eq_true] at this
-  exact this.1.1
 
 theorem zo_valid {i : ℕ} (hi : i < cZo.pts.size) : validA 315 cZo.pts[i]! = true := by
   have := arrCertOK_valid zo_cert hi
@@ -156,7 +148,7 @@ theorem closedT {g : Array ℕ} (k : ℕ) (hk : k < 2) (hgk : g = autStrong[k]!)
     rw [hgk]
     exact clT y hy k hk
   rw [Bool.and_eq_true]
-  refine ⟨any_of_mem ((hS _).2 (hc x hx)) (eqA_refl _ _), ?_⟩
+  refine ⟨any_of_mem ((hS _).2 (hc x hx)) (CFSG.KC.B0SuzK.eqA_self _ _), ?_⟩
   obtain ⟨y, hy, rfl⟩ := conjA_surj hg validT sizeT hc x hx
   exact any_of_mem ((hS y).2 hy) (eqA_conjInv_conj hg (validT y hy))
 
@@ -203,7 +195,7 @@ theorem coverAt (i : ℕ) (hi : i < 560) :
       (unpack 315 9 (ZoP.F i))) = true := by
   have hw' := witK_spec (witL_spec W 0 cov i (wlen ▸ hi))
   rw [Nat.zero_add] at hw'
-  rw [inZ_unpack (zop i hi), Bool.or_eq_true]
+  rw [inZ_unpack (CertificateChecks.KernelMisc.J2C3.permB_Zo i hi), Bool.or_eq_true]
   rcases hw' with h | ⟨hk, hr, e⟩
   · left
     rcases h with h | h | h <;> simp only [h, Nat.beq_refl, Bool.true_or, Bool.or_true]
@@ -225,11 +217,11 @@ theorem coverAt (i : ℕ) (hi : i < 560) :
     rw [Array.getElem_map, ← getElem!_pos cCz.pts k (cz.1 ▸ hk), cz.2.1 k hk,
       ← getElem!_pos mArrs r (msize ▸ hr)]
     refine eqA_conj_of (cz_valid hk) hzv htv (maV r hr) hzA ?_ ?_
-    · rw [comp_unpack hw (czp k hk) (zop i hi), comp_unpack hw htr.1 (czp k hk),
-        eqA_unpack hw (permB_pcomp hw (czp k hk) (zop i hi)) (permB_pcomp hw htr.1 (czp k hk)), e]
+    · rw [comp_unpack hw (czp k hk) (CertificateChecks.KernelMisc.J2C3.permB_Zo i hi), comp_unpack hw htr.1 (czp k hk),
+        CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw (czp k hk) (CertificateChecks.KernelMisc.J2C3.permB_Zo i hi)) (CFSG.KC.Wit3.permB_mul hw htr.1 (czp k hk)), e]
       exact Nat.beq_refl _
     · rw [ma r hr, hz, comp_unpack hw (maP r hr) pZ, comp_unpack hw htr.1 (maP r hr),
-        eqA_unpack hw (permB_pcomp hw (maP r hr) pZ) (permB_pcomp hw htr.1 (maP r hr))]
+        CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw (maP r hr) pZ) (CFSG.KC.Wit3.permB_mul hw htr.1 (maP r hr))]
       exact htr.2
 
 theorem coverAll : allLt (zOrbit ()).size (fun i => inZ (zOrbit ())[i]! ||
@@ -261,10 +253,10 @@ theorem scS (r : ℕ) (hr : r < 8) : ∀ h < 3, (wGens mArrs[r]!)[h]! = unpack 3
 theorem wordOK (r : ℕ) (hr : r < 8) : CFSG.RankThree.PartTwo.Sec4.Ronan148V.wordsOK r = true := by
   have hS := scS r hr
   have hSp := scP r hr
-  have hSIp : ∀ h < 3, permB 315 9 (SIC r h) = true := fun h hh => permB_pinvS hw (hSp h hh)
+  have hSIp : ∀ h < 3, permB 315 9 (SIC r h) = true := fun h hh => CFSG.KC.Wit3.permB_inv hw (hSp h hh)
   have hSI : ∀ h < 3, ((wGens mArrs[r]!).map (invCand 315))[h]! = unpack 315 9 (SIC r h) := by
     intro h hh
-    rw [map_get! (by simp [wGens]; omega), hS h hh, inv_unpack (hSp h hh)]
+    rw [CFSG.map_getElem! (by simp [wGens]; omega), hS h hh, inv_unpack (hSp h hh)]
     rfl
   have hl := (allN_iff _ _).1 lK r hr
   rw [Bool.and_eq_true] at hl
@@ -274,8 +266,8 @@ theorem wordOK (r : ℕ) (hr : r < 8) : CFSG.RankThree.PartTwo.Sec4.Ronan148V.wo
   dsimp only
   rw [wordA_unpack hw hS hSI hSp hSIp hl.1, wordA_unpack hw hS hSI hSp hSIp hl.2,
     hab 0 (by norm_num), hab 1 (by norm_num),
-    eqA_unpack hw (permB_wordK hw hSp hSIp hl.1) (by quickRfl),
-    eqA_unpack hw (permB_wordK hw hSp hSIp hl.2) (by quickRfl), hl.1, hl.2, hwk.1, hwk.2]
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_wordK hw hSp hSIp hl.1) (by quickRfl),
+    CFSG.KC.Misc.ArrEnum.eqA_unpack' hw (permB_wordK hw hSp hSIp hl.2) (by quickRfl), hl.1, hl.2, hwk.1, hwk.2]
   rfl
 
 theorem over_ok : overCheck () = true := by
@@ -285,7 +277,7 @@ theorem over_ok : overCheck () = true := by
   simp only [Bool.and_eq_true, beq_iff_eq] at hs
   have h9 : eqA 315 (zOrbit ())[0]! zArr = true := by
     rw [orbit.2.2]
-    exact eqA_refl _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   unfold overCheck
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   exact ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨va, vb⟩, gcz_size⟩, hs.1.1⟩, hs.1.2⟩, hs.2⟩, h7⟩, orbit.2.1⟩, h9⟩,

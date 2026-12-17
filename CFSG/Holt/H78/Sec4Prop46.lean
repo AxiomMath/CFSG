@@ -3,6 +3,8 @@ module
 public import CFSG.Holt.H78.Sec4Prop46S
 public import CFSG.Holt.H78.Sec4Prop46A3
 public import CFSG.Holt.H78.Sec4Prop46BTypes
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +75,7 @@ theorem Prop46Setup.exists_w_isPGroup (hP : Prop46Setup G Ω α v P) {b : Ω}
   have hτH : τ ∈ H := hmemH τ hτv
     (stabilizer_inf_le_stabilizer_pair α b (Subgroup.mem_inf.mpr ⟨hτα, hτb⟩))
   have h2 : ∀ {g : G}, g * g = 1 → IsPGroup 2 (Subgroup.zpowers g) := fun hg =>
-    zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq, hg])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hg])
   obtain ⟨S, hτS, hS⟩ := exists_fusionIsSylowIn_ge (h2 hτ2) (Subgroup.zpowers_le.mpr hτH)
   obtain ⟨S₀, hw₀S₀, hS₀⟩ := exists_fusionIsSylowIn_ge
     (h2 (mul_self_eq_one_of_mem_longInv hw₀.1)) (Subgroup.zpowers_le.mpr hw₀H)
@@ -119,7 +121,7 @@ theorem Prop46Setup.exists_tau_of_isTypeBAt (hS : Sec4Setting G Ω) (hP : Prop46
 theorem Prop46Setup.nonempty_caseAStart (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v P)
     (hP1 : P ≠ ⊥) : Nonempty (CaseAStart G Ω α v P) := by
   have hodd : Odd (Nat.card P) :=
-    Odd.of_dvd_nat odd_card_pPrimeCore_two (Subgroup.card_dvd_of_le hP.le_oddCore)
+    Odd.of_dvd_nat ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (Subgroup.card_dvd_of_le hP.le_oddCore)
   obtain ⟨β, hβα, hβC, h1⟩ := hS.exists_one_lt_card_holtDelta hP.typeL.orderOf_eq_two
     hP.typeL.smul_eq hP.normal hodd hP1
   rcases hP.typeAB β hβC hβα h1 with hA | hB
@@ -161,7 +163,7 @@ theorem Sec4Setting.false_of_prop46Setup (hS : Sec4Setting G Ω) (hP : Prop46Set
   have hXΛ : X.Λ = holtDelta G Ω α X.β := hΛ
   obtain ⟨V, hVs, hTV⟩ := X.exists_sylow_le_normalizer hT2 (by rw [hXΛ]; exact hTN)
   obtain ⟨r, β₂, γ₂, hout, hτβ₂, hB₂, -⟩ := hCA.2 X V τ hVs (hTV hwT)
-    (zpowers_isPGroup_two_of_pow_eq_one (n := 1) (by rw [pow_one, sq, hτ2])) (hTV hτT) hτv
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])) (hTV hτT) hτv
     hτα hτb
   exact hτB β₂ hout.mem_β₁ hout.ne hτβ₂ hB₂
 

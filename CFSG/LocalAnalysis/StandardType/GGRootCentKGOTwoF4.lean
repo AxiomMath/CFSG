@@ -65,22 +65,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 namespace KGF4
 
-private theorem exists_mulAut_conj_of_mem_normalizer {U G : Type*} [Group U] [Group G]
-    {ψ : U →* G} (hψ : Function.Injective ψ) {a : G}
-    (ha : a ∈ Subgroup.normalizer (ψ.range : Set G)) :
-    ∃ α : MulAut U, ∀ k : U, a * ψ k * a⁻¹ = ψ (α k) := by
-  let Θ : U ≃* ψ.range := MonoidHom.ofInjective hψ
-  let α : MulAut U := (Θ.trans (ψ.range.normalizerMonoidHom ⟨a, ha⟩)).trans Θ.symm
-  have hΘ : ∀ x : U, ((Θ x : ψ.range) : G) = ψ x := fun x => by
-    show ((MonoidHom.ofInjective hψ x : ψ.range) : G) = ψ x
-    rw [MonoidHom.ofInjective_apply]
-  refine ⟨α, fun k => ?_⟩
-  have h1 : ((Θ (α k) : ψ.range) : G) = a * ψ k * a⁻¹ := by
-    have e : Θ (α k) = ψ.range.normalizerMonoidHom ⟨a, ha⟩ (Θ k) := by
-      simp only [α, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-    rw [e, GGRootNorm.coe_normalizerMonoidHom, hΘ k]
-  exact h1.symm.trans (hΘ (α k))
-
 private theorem range_comp_mulAut {U G : Type*} [Group U] [Group G] (ψ : U →* G) (e : MulAut U) :
     (ψ.comp e.toMonoidHom).range = ψ.range := by
   rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr e.surjective, Subgroup.map_top]
@@ -96,10 +80,10 @@ theorem pCoreOf_le_range_of_zT {K : Type} [Field K] [Finite K] [CharP K 2] {f : 
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   intro a ha
   have haM : a ∈ Subgroup.normalizer (ψ.range : Set G) ⊓
-      Subgroup.centralizer {ψ (F4Pilot.zT K)} := GGRootNorm.pCoreOf_le _ ha
+      Subgroup.centralizer {ψ (F4Pilot.zT K)} := RCKC1.rckGL1_pCoreOf_le _ ha
   have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := haM.1
   have haC : a ∈ Subgroup.centralizer ({ψ (F4Pilot.zT K)} : Set G) := haM.2
-  obtain ⟨α, hα⟩ := exists_mulAut_conj_of_mem_normalizer hψ ha_norm
+  obtain ⟨α, hα⟩ := KGE6.exists_mulAut_conj_of_mem_normalizer hψ ha_norm
   have hαz : α (F4Pilot.zT K) = F4Pilot.zT K := by
     apply hψ
     rw [← hα]
@@ -161,7 +145,7 @@ theorem pCoreOf_le_range_of_zT {K : Type} [Field K] [Finite K] [CharP K 2] {f : 
       have := hN'
       exact OmegaPilot.normal_isPGroup_eq_bot_of_isQuasisimple F4Pilot.isQuasisimple_C3Levi
         F4Pilot.center_C3Levi_eq_bot N' hN' hN'2
-    exact RCSTOm.eq_bot_of_subgroupOf_eq_bot hN hbot
+    exact ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hN hbot
   obtain ⟨h, hhL, hkey⟩ :=
     KGRig.exists_levi_conj_eq_of_mem_pCoreOf hψ hCx.symm hLQ (disjoint_iff.mpr hdisj) hQ ha
       hc0 hconj
@@ -277,7 +261,7 @@ private theorem exists_conj_zT_of_pinnedX {γ : Fin Tag.F4.rank → ℤ} (hγ : 
   have hnconj : n * ⟨pinnedX .F4 K (orbitCertRoot .F4 47) c, pinnedX_mem_adjointGroup _ _⟩ *
       n⁻¹ = ⟨pinnedX .F4 K γ c, pinnedX_mem_adjointGroup _ _⟩ := by
     refine Subtype.ext ?_
-    have h := CFSG.LieType.Chevalley.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr c
+    have h := RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hr c
     rw [hw] at h
     simpa [n] using h
   refine ⟨n * d, ?_⟩

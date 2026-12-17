@@ -7,48 +7,13 @@ public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootTransport
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieHeis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
 namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
 
 section Generic
-
-private theorem mem_map_conj_iff_aux {Γ : Type*} [Group Γ] (H : Subgroup Γ) (g u : Γ) :
-    u ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * u * g ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g⁻¹ * u * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-private theorem map_conj_mul_aux {Γ : Type*} [Group Γ] (H : Subgroup Γ) (a b : Γ) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem exists_hyperplane_le_aux {Y : Type*} [Group Y] {p : ℕ} (hp : p.Prime)
-    {D E : Subgroup Y} (h1 : D.relIndex E ≤ p) (hE : Nat.card E = p ^ 3) :
-    ∃ F : Subgroup Y, F ≤ E ∧ F.relIndex E = p ∧ F ≤ D := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h2 : D.relIndex E ∣ p ^ 3 := hE ▸ Subgroup.relIndex_dvd_card D E
-  obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow hp).1 h2
-  have hi1 : i ≤ 1 := by
-    by_contra h
-    have h3 : p ^ 2 ≤ p ^ i := Nat.pow_le_pow_right hp.pos (by omega)
-    have h4 : p < p ^ 2 := by
-      have := hp.two_le
-      nlinarith
-    omega
-  interval_cases i
-  · rw [pow_zero] at hi'
-    obtain ⟨F, hFE, hF⟩ := CFSG.LieType.SeitzGeneration.exists_hyperplane_of_card hE
-    exact ⟨F, hFE, hF, hFE.trans (Subgroup.relIndex_eq_one.1 hi')⟩
-  · rw [pow_one] at hi'
-    exact ⟨D ⊓ E, inf_le_right, by rw [Subgroup.inf_relIndex_right, hi'], inf_le_left⟩
 
 end Generic
 
@@ -124,12 +89,12 @@ theorem exists_longRootPair_of_negDatum (q : ℕ) (K : Type) [Field K] [Finite K
       (MulAut.conj (baseChangeGL (algebraMap K (AlgebraicClosure K)) u₃)).toMonoidHom =
       (rootSpan TwistTag.E6.tag (AlgebraicClosure K) {γ, -γ}).map
         (MulAut.conj g0).toMonoidHom := by
-    rw [← hconj, hdec, map_conj_mul_aux,
-      ExcWideThree.map_conj_eq_of_mem_normalizer
+    rw [← hconj, hdec, map_conj_mul_eq,
+      map_conj_eq_of_mem_normalizer'
         (CFSG.RankThree.PartOne.KE.torusGroup_le_normalizer_rootSpan hrootsθ ht₃)]
   refine ⟨(TwE6LongRoot.stdX σ).map (MulAut.conj U₃).toMonoidHom,
     (TwE6LongRoot.stdXm σ).map (MulAut.conj U₃).toMonoidHom, ⟨U₃, rfl, rfl⟩, fun u => ?_⟩
-  rw [hSeq, mem_map_conj_iff_aux, hSL2, ← hSbar, mem_map_conj_iff_aux]
+  rw [hSeq, ffTorus_mem_map_conj_iff, hSL2, ← hSbar, ffTorus_mem_map_conj_iff]
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, hU₃c]
 
 theorem exists_hyperplane_commute_of_rootSpan {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
@@ -199,7 +164,7 @@ theorem exists_hyperplane_commute_of_rootSpan {K : Type} [Field K] [Finite K] {�
       simpa using h0
     obtain ⟨s, hs, hsu⟩ := Subgroup.mem_map.1 hu
     have hsc : rootDiagUnit TwistTag.E6.tag a * s = s * rootDiagUnit TwistTag.E6.tag a := by
-      have hle := rootSpan_le_centralizer_rootDiagUnit (L := L) a
+      have hle := peel_rootSpan_le_centralizer (L := L) a
         (S := {γ, -γ}) (by
           intro α hα
           rcases hα with rfl | rfl

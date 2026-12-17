@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.RouteD.LocalMembers
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalPSU
 public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Frame
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -62,7 +64,7 @@ theorem psu_model_equiv (hp2 : p ≠ 2) {n : ℕ}
   · intro hR
     obtain ⟨g, rfl⟩ := hs R0 hR0f R hR
     show (R0.map (MulAut.conj g).toMonoidHom).map (Unitary.conjEquiv P hP).toMonoidHom ∈ _
-    rw [map_map_conj]
+    rw [map_map_conj_comm]
     exact longRootSetU_conjInvariant hn2 _ _ hR0L
   · intro hL
     obtain ⟨i, hi⟩ := hL
@@ -73,7 +75,7 @@ theorem psu_model_equiv (hp2 : p ≠ 2) {n : ℕ}
         (Unitary.conjEquiv P hP).injective
       rw [hc]
       show _ = (R0.map (MulAut.conj ((Unitary.conjEquiv P hP).symm c)).toMonoidHom).map _
-      rw [map_map_conj]
+      rw [map_map_conj_comm]
       simp only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]
     rw [hRR]
     obtain ⟨g, γ', hγ', rfl⟩ := hR0f
@@ -221,7 +223,7 @@ theorem isPerfect_su (hq : 5 ≤ p ^ f) {n : ℕ} (hn3 : 3 ≤ n) :
   have hK := typeU_card_field (p := p) (f := f) hq
   have h := (Unitary.isQuasisimple_statedSU_of_card (n := n) hK hn3
     (Transfer.pair_ne_three_two_of_five_le hq)).1
-  have h2 := Unitary.isQuasisimple_of_mulEquiv
+  have h2 := LocalCores.isQuasisimple_of_mulEquiv
     (MulEquiv.subgroupCongr (Unitary.SUid_eq_statedSU hK n)).symm h
   exact h2.1
 
@@ -255,7 +257,7 @@ theorem typeU_locImg_self_le_Q₀ (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ} (
         (centralizingLayer_le_centralizer Ω {z} w'.2)
     have hrc : r ∈ Subgroup.center (Su (GaloisField p (2 * f)) p f (m + 1)) := by
       have := isPerfect_su (p := p) (f := f) hq hn3
-      refine mem_center_of_comm_mem_center fun s => d.ker_le ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => d.ker_le ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
       rw [commutatorElement_def, ← hcentral (d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
     obtain ⟨i, hi⟩ := hL

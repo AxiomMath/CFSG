@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Torus
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Gen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -45,58 +48,11 @@ section G2Torus
 
 variable {K : Type} [Field K]
 
-theorem g2_rootDiagUnit_mem_torusGroup (b : Fin Tag.G2.rank → Kˣ) :
-    rootDiagUnit Tag.G2 b ∈ torusGroup Tag.G2 K := by
-  have c00 : Tag.G2.cartan g2i0 g2i0 = 2 := by decide
-  have c01 : Tag.G2.cartan g2i0 g2i1 = -1 := by decide
-  have c10 : Tag.G2.cartan g2i1 g2i0 = -3 := by decide
-  have c11 : Tag.G2.cartan g2i1 g2i1 = 2 := by decide
-  have h : rootDiagUnit Tag.G2 b = torusElt Tag.G2 K g2i0 (b g2i0 ^ 2 * b g2i1 ^ 3) *
-      torusElt Tag.G2 K g2i1 (b g2i0 * b g2i1 ^ 2) := by
-    rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit, ← rootDiagUnit_mul]
-    congr 1
-    funext j
-    fin_cases j
-    · show b g2i0 = (b g2i0 ^ 2 * b g2i1 ^ 3) ^ Tag.G2.cartan g2i0 g2i0 *
-        (b g2i0 * b g2i1 ^ 2) ^ Tag.G2.cartan g2i1 g2i0
-      rw [c00, c10]
-      apply Units.ext
-      simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, Units.val_pow_eq_pow_val]
-      have := (b g2i0).ne_zero
-      have := (b g2i1).ne_zero
-      field_simp
-    · show b g2i1 = (b g2i0 ^ 2 * b g2i1 ^ 3) ^ Tag.G2.cartan g2i0 g2i1 *
-        (b g2i0 * b g2i1 ^ 2) ^ Tag.G2.cartan g2i1 g2i1
-      rw [c01, c11]
-      apply Units.ext
-      simp only [Units.val_mul, Units.val_zpow_eq_zpow_val, Units.val_pow_eq_pow_val]
-      have := (b g2i0).ne_zero
-      have := (b g2i1).ne_zero
-      field_simp
-  rw [h]
-  exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
-
 end G2Torus
 
 section Diag
 
 variable {F : Type} [Field F]
-
-theorem exists_unit_sq_ne_one_fin [Finite F] (h4 : 4 ≤ Nat.card F) : ∃ t : Fˣ, t ^ 2 ≠ 1 := by
-  let f : Polynomial F := Polynomial.X * (Polynomial.X ^ 2 - 1)
-  have hf : f ≠ 0 := by
-    intro h
-    have := congrArg (fun p => p.coeff 3) h
-    simp [f, Polynomial.coeff_X_mul, Polynomial.coeff_X_pow, Polynomial.coeff_one] at this
-  have hdeg : f.natDegree < Nat.card F := by
-    have : f.natDegree ≤ 3 := by simp only [f]; compute_degree
-    omega
-  obtain ⟨m, hm⟩ := exists_eval_ne_zero_fin f hf hdeg
-  have hm' : m * (m ^ 2 - 1) ≠ 0 := by simpa [f] using hm
-  refine ⟨Units.mk0 m (left_ne_zero_of_mul hm'), fun h => ?_⟩
-  have := congrArg Units.val h
-  simp only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one] at this
-  exact (right_ne_zero_of_mul hm') (by rw [this]; ring)
 
 theorem coe_diagGL_two (s : Fˣ) : ((diagGL s : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
     !![(s : F), 0; 0, 1] := rfl
@@ -153,7 +109,7 @@ theorem chart_matrix_antidiag (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F)
       rootChart Tag.G2 F 1 g2i0 (glConjSL D A))
     (hinv : ∀ t ∈ torusGroup Tag.G2 F, y * t * y⁻¹ = t⁻¹) :
     (D : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 ∧ (D : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   obtain ⟨t, ht⟩ := exists_unit_sq_ne_one_fin h4
   have hΦinj : Function.Injective (rootChart Tag.G2 F 1 g2i0) := rootChart_injective hK2 1 g2i0
   have hmem : rootChart Tag.G2 F 1 g2i0 (HSL t) ∈ torusGroup Tag.G2 F := by
@@ -166,7 +122,7 @@ theorem chart_matrix_antidiag (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F)
   simp only [glConjSL_coe] at h3
   have h4' : (D : Matrix (Fin 2) (Fin 2) F) * (HSL t : Matrix (Fin 2) (Fin 2) F) =
       (((HSL t)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) * (D : Matrix (Fin 2) (Fin 2) F) := by
-    rw [← h3, Matrix.mul_assoc, Matrix.mul_assoc, gl_inv_mul D, Matrix.mul_one]
+    rw [← h3, Matrix.mul_assoc, Matrix.mul_assoc, glInv_mul D, Matrix.mul_one]
   have e00 := congrFun (congrFun h4' 0) 0
   have e11 := congrFun (congrFun h4' 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two, coe_HSL, Matrix.SpecialLinearGroup.coe_inv,
@@ -192,7 +148,7 @@ theorem adjointGroup_le_toralCentralizer_sup (hodd : Odd (Nat.card F)) (h11 : 11
     (hinv : ∀ t ∈ torusGroup Tag.G2 F, y * t * y⁻¹ = t⁻¹) :
     adjointGroup Tag.G2 F ≤ toralCentralizer Tag.G2 F ![-1, 1] ⊔
       (adjointGroup Tag.G2 F ⊓ Subgroup.centralizer ({y} : Set (ModGL Tag.G2 F))) := by
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hK2
   set M := toralCentralizer Tag.G2 F ![-1, 1] ⊔
       (adjointGroup Tag.G2 F ⊓ Subgroup.centralizer ({y} : Set (ModGL Tag.G2 F))) with hM
@@ -215,7 +171,7 @@ theorem adjointGroup_le_toralCentralizer_sup (hodd : Odd (Nat.card F)) (h11 : 11
   have hy₂ : y ∈ toralCentralizer Tag.G2 F a₂ := by
     rw [mem_toralCentralizer]
     refine ⟨hy, ?_⟩
-    have hd := hinv _ (g2_rootDiagUnit_mem_torusGroup (K := F) a₂)
+    have hd := hinv _ (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 (L := F) a₂)
     have hdinv : (rootDiagUnit Tag.G2 a₂)⁻¹ = rootDiagUnit Tag.G2 a₂ := by
       rw [rootDiagUnit_inv]
       congr 1
@@ -282,7 +238,7 @@ theorem adjointGroup_le_toralCentralizer_sup (hodd : Odd (Nat.card F)) (h11 : 11
       ext i j
       fin_cases i <;> fin_cases j <;> simp [B₀, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
     have hglB : glConjSL D B₀ = B₀ :=
-      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, gl_mul_inv, Matrix.mul_one])
+      Subtype.ext (by rw [glConjSL_coe, hcomm, Matrix.mul_assoc, mul_glInv, Matrix.mul_one])
     have hyB : y * rootChart Tag.G2 F 1 g2i0 B₀ = rootChart Tag.G2 F 1 g2i0 B₀ * y := by
       have := hD B₀
       rw [hglB] at this
@@ -294,8 +250,8 @@ theorem adjointGroup_le_toralCentralizer_sup (hodd : Odd (Nat.card F)) (h11 : 11
     rw [one_smul, rootChar_single_g2] at hd
     rw [hconj, ← show (fun _ : Fin Tag.G2.rank => s') g2i0 = s' from rfl]
     rw [← hd]
-    exact mul_mem (mul_mem (hTM (g2_rootDiagUnit_mem_torusGroup _)) (hPM hP))
-      (inv_mem (hTM (g2_rootDiagUnit_mem_torusGroup _)))
+    exact mul_mem (mul_mem (hTM (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)) (hPM hP))
+      (inv_mem (hTM (RankThree.Chevalley.rootDiagUnit_mem_torusGroup_G2 _)))
   have htop := eq_top_of_normTorus h11 h2 κ hA hB
   have hall : ∀ A : SL2 F, rootChart Tag.G2 F 1 g2i0 A ∈ M := fun A => by
     have : A ∈ M.comap (rootChart Tag.G2 F 1 g2i0) := by rw [htop]; trivial

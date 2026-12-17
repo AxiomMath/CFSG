@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInBCD
 import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResSmall
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
 public import CFSG.Quasithin.SteinbergCBAlternatingFive
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open scoped commutatorElement
-
-private theorem openQuasisimple_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ}
-    {L J E : Subgroup G} {d : G} (h : Shape15Cfg p L J E d) :
-    CFSG.Open.IsQuasisimple ↥L :=
-  ⟨h.qs.1.commutator_eq_top, h.qs.2.1⟩
 
 private theorem chevAut_ne_one_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ}
     {L J E : Subgroup G} {d : G} (h : Shape15Cfg p L J E d)
@@ -79,12 +75,6 @@ private theorem chevAut_ne_one_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ}
   rw [h.faithful, Subgroup.mem_bot] at hmem
   exact h.d_ne hmem
 
-private theorem mulAut_congr_conj_apply {R R' : Type} [Group R] [Group R'] (e : R ≃* R')
-    (r : R) : MulAut.congr e (MulAut.conj r) = MulAut.conj (e r) := by
-  ext y
-  change e (r * e.symm y * r⁻¹) = e r * y * (e r)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
 private theorem map_fixSubgroup_eq_of_commute {Q : Type*} [Group Q] {α β : MulAut Q}
     (h : α * β = β * α) :
     (fixSubgroup β).map α.toMonoidHom = fixSubgroup β := by
@@ -129,8 +119,8 @@ theorem ambigHalf_holds : AmbigHalf := by
   have hdp : d ^ p = 1 := hcfg.elem.2 d hcfg.d_mem
   have hbp : b ^ p = 1 := hcfg.elem.2 b hb
   have hdb : d * b = b * d :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hcfg.elem hcfg.d_mem hb
-  have hdP : IsPGroup p (Subgroup.zpowers d) := isPGroup_zpowers_of_pow_eq_one hdp
+    RankThreeUC.S15.tiPair_comm hcfg.elem hcfg.d_mem hb
+  have hdP : IsPGroup p (Subgroup.zpowers d) := ggIsPGroup_zpowers hdp
   have hqL : CFSG.Open.IsQuasisimple ↥L := openQuasisimple_of_cfg hcfg
   have hpJ : p ∣ Nat.card ↥J :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110d.prime_dvd_card_of_glaPComponent
@@ -153,7 +143,7 @@ theorem ambigHalf_holds : AmbigHalf := by
     have h0 : chevAut p L ⟨d, hdN⟩ = 1 := by rw [← hx, h1]; simp
     exact chevAut_ne_one_of_cfg hcfg h0
   have hxp : x ^ p = 1 := by
-    refine CFSG.LocalAnalysis.GLTheoremA.I142C.conj_injective_of_center hScenter ?_
+    refine conj_inj_of_center_bot hScenter ?_
     rw [map_pow, hx, chevAut_pow_eq_one p L hdN hdp, map_one]
   let Jstar : Subgroup (PSimple p L) := chevTransfer p L J
   have hJstar : GLAPComponent p (fixSubgroup (chevAut p L ⟨d, hdN⟩)) Jstar :=
@@ -232,7 +222,7 @@ theorem ambigHalf_holds : AmbigHalf := by
     set xd : alternatingGroup (Fin n) := e0 x with hxddef
     have hxd_conj : MulAut.conj xd = MulAut.congr e0 (chevAut p L ⟨d, hdN⟩) := by
       rw [hxddef, ← hx]
-      exact (mulAut_congr_conj_apply e0 x).symm
+      exact (congr_conj' e0 x).symm
     have hxdp : xd ^ p = 1 := by
       rw [hxddef, ← map_pow, hxp, map_one]
     have hmapA : ∀ (K : Subgroup (PSimple p L)),
@@ -247,7 +237,7 @@ theorem ambigHalf_holds : AmbigHalf := by
             (MonoidHom.ker_eq_bot_iff _).mpr e0.injective
           rw [hker, inf_bot_eq, Subgroup.card_bot]
           exact Nat.coprime_one_right p) hK
-      rw [← CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e0
+      rw [← GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e0
         (chevAut p L ⟨d, hdN⟩)] at h
       rw [← hxd_conj, CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h
       exact h
@@ -286,7 +276,7 @@ theorem ambigHalf_holds : AmbigHalf := by
       have : IsSimpleGroup (PSimple p L) := hSsimple
       have hcard : Nat.card (PSimple p L) = 168 := by
         obtain ⟨hq7p, he1⟩ :=
-          CFSG.LocalAnalysis.GLTheoremA.I142C.primePower_eq_of_card
+          primePower_eq_of_card
             (by norm_num : Nat.Prime 7) hq7
         obtain ⟨-, hSCor⟩ := CFSG.Models.lieModel_A 1 q hv e0
         rcases hSCor with hSC | ⟨h0, -⟩
@@ -294,7 +284,7 @@ theorem ambigHalf_holds : AmbigHalf := by
           exact CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_seven hSC
         · exact absurd h0 (by norm_num)
       have hconj1 : MulAut.conj x ≠ 1 := fun h1 =>
-        hx1 (CFSG.LocalAnalysis.GLTheoremA.I142C.conj_injective_of_center hScenter
+        hx1 (conj_inj_of_center_bot hScenter
           (h1.trans (map_one _).symm))
       have hP : Jstar ≤ fixSubgroup (MulAut.conj x) := by
         rw [hx]

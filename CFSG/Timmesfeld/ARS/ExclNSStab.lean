@@ -15,16 +15,6 @@ namespace ExclNS
 
 variable {A A₀ : Subgroup G}
 
-theorem conjSub_conjSub_inv (X : Subgroup G) (g : G) : conjSub (conjSub X g) g⁻¹ = X := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-theorem conjSub_inv_conjSub (X : Subgroup G) (g : G) : conjSub (conjSub X g⁻¹) g = X := by
-  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-
-theorem le_normalizer_of_commuting' {E U : Subgroup G} (h : Commuting E U) :
-    U ≤ Subgroup.normalizer (E : Set G) := fun u hu =>
-  conjSub_eq_self_iff.1 (conjSub_of_forall_commute fun e he => (h e he u hu).symm)
-
 @[expose] def stabBar (R : Set (Subgroup G)) (A A₀ B : Subgroup G) :
     Subgroup (↥(levi R A A₀) ⧸ Subgroup.center ↥(levi R A A₀)) :=
   ((Subgroup.normalizer (B : Set G)).subgroupOf (levi R A A₀)).map
@@ -103,7 +93,7 @@ theorem stabBar_conjSub (hS : Sec13 R A A₀) {B : Subgroup G} (hB : B ∈ lambd
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   constructor
   · intro h
-    rw [conjSub_mul, conjSub_mul, h, conjSub_conjSub_inv]
+    rw [conjSub_mul, conjSub_mul, h, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
   · intro h
     calc conjSub (conjSub B v) w = conjSub B ((v : G) * ((v : G)⁻¹ * w * v)) := by
           rw [← conjSub_mul]
@@ -189,7 +179,7 @@ theorem exists_le_stabBar_of_isPGroup (hS : Sec13 R A A₀)
       exact (Subgroup.mem_subgroupOf.1 hx').2
     have hnil := S.isPGroup.isNilpotent
     obtain ⟨s, hsN, hsQ⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (h := hnil) _ hQlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (h := hnil) _ hQlt)
     obtain ⟨v, hv⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥(levi R A A₀)) (s : _)
     have hsT : ∀ x ∈ T, (s : _) * x * (s : _)⁻¹ ∈ P := by
       intro x hx

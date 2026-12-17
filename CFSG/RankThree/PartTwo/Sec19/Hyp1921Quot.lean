@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec3.Sims321Action
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.RankThree.PartTwo.Late.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -33,13 +35,13 @@ theorem Hyp1921.mem_pCoreOf_of_commutator_mem (h : Hyp1921 G A M N L) {x : G} (h
     intro q
     obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective _ q
     have h1 : (⟨x, hxL⟩ * l * ⟨x, hxL⟩⁻¹ * l⁻¹ : L) ∈ CFSG.pCore 2 ↥L :=
-      (CFSG.mem_openPCoreOf_iff _).mp (hx l l.2)
+      (Sec17.PropU.pu_mem_pCoreOf_iff _).mp (hx l l.2)
     have h2 : π (⟨x, hxL⟩ * l * ⟨x, hxL⟩⁻¹ * l⁻¹) = 1 := (QuotientGroup.eq_one_iff _).mpr h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
     exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h2)).symm
   rw [h.center_quot_eq_bot, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff] at hcen
-  exact (CFSG.mem_openPCoreOf_iff (⟨x, hxL⟩ : L)).mpr hcen
+  exact (Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hxL⟩ : L)).mpr hcen
 
 theorem Hyp1921.isElemAbelian_of_card_eq_nine (h : Hyp1921 G A M N L) {B : Subgroup G}
     (hBL : B ≤ L) (hB : Nat.card B = 9) : CFSG.Open.IsElemAbelian 3 B := by
@@ -62,7 +64,7 @@ theorem Hyp1921.isElemAbelian_of_card_eq_nine (h : Hyp1921 G A M N L) {B : Subgr
       (MulEquiv.map_eq_one_iff e).mp h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
     have h3 : (x : G) ∈ CFSG.Open.pCoreOf 2 L :=
-      (CFSG.mem_openPCoreOf_iff (Subgroup.inclusion hBL x)).mpr h2
+      (Sec17.PropU.pu_mem_pCoreOf_iff (Subgroup.inclusion hBL x)).mpr h2
     have h4 : B ⊓ CFSG.Open.pCoreOf 2 L = ⊥ :=
       Subgroup.card_eq_one.mp (Sec20.card_inf_eq_one_of_isPGroup hB3
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L))
@@ -73,7 +75,7 @@ theorem Hyp1921.isElemAbelian_of_card_eq_nine (h : Hyp1921 G A M N L) {B : Subgr
     rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top, hB]
   have hEl : CFSG.Open.IsElemAbelian 3 Ψ.range :=
     CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr
-      (KFacts.L34.isElementaryAbelian_of_card_eq_nine KFacts.L34.card_galoisField_two_two hcard)
+      (KFacts.L34.isElementaryAbelian_of_card_eq_nine card_galoisField_two_two hcard)
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
   · show a * b = b * a
     apply hinj

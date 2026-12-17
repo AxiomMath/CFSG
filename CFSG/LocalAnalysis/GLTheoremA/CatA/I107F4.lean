@@ -12,11 +12,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
   ∀ lab : GLALabel, GLAInLambda2 lab → survivor107 lab →
     Rk2LabelAll lab fun R [Group R] _ _ => catalogIs R S9.isList107
 
-theorem catalogIs_of_mulEquiv_src {S R : Type} [Group S] [Group R] {Q : TauCeti.CFSGIndex → Prop}
-    (h : catalogIs R Q) (e : S ≃* R) : catalogIs S Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.trans f⟩⟩
-
 theorem rk2IsLabel_inLambda2 {S : Type} [Group S] {lab : GLALabel} (h : Rk2IsLabel S lab) : GLAInLambda2 lab := by
   obtain ⟨-, lab0, hlab0, hraw⟩ := h
   obtain ⟨R, _, I, F, hQ⟩ := rk2_rawDatum_exists hraw

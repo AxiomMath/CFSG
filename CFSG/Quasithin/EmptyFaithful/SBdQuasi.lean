@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153G26
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem commutator_eq_bot_of_solvable_normal {Γ : Type*} [Group Γ] {A B : Subg
   · exfalso
     have hAle : A ≤ B := Subgroup.subgroupOf_eq_top.mp htop
     have := hBs
-    exact S153D.not_isSolvable_of_isQuasisimple hA
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hA
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAle))
   · rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro a ha
@@ -148,7 +150,7 @@ theorem commutator_solvRad_le {G : Type} [Group G] [Finite G] {U L I : Subgroup 
   have hRU : solvRad L ≤ Subgroup.normalizer (U : Set G) := hRL.trans hLU
   have hcomm : ⁅autOn L U, autOn (solvRad L) U⁆ = ⊥ :=
     commutator_eq_bot_of_solvable_normal hLq (autOn_le_autOn _ hRL)
-      (autOn_le_normalizer_autOn hLU hRU hLR) (S153D.isSolvable_autOn hRU (solvRad_isSolvable L))
+      (Setup.Lift.autOn_le_normalizer_autOn hLU hRU hLR) (S153D.isSolvable_autOn hRU (solvRad_isSolvable L))
   have h0 : autOn ⁅L, solvRad L⁆ U = ⊥ := by
     rw [S153D.autOn_commutator hLU hRU]
     exact hcomm
@@ -177,10 +179,10 @@ theorem input26Quasisimple_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
   have hCU : C ≤ Subgroup.centralizer (UI153 T I : Set G) := inf_le_right
   have hLC : L ≤ Subgroup.normalizer (C : Set G) := fun l hl =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hl, B2F.le_normalizer_centralizer hLU hl⟩
+      ⟨Subgroup.le_normalizer hl, B6.le_normalizer_centralizer hLU hl⟩
   have hYC : Yp ≤ Subgroup.normalizer (C : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hYL hy, B2F.le_normalizer_centralizer hYU hy⟩
+      ⟨hYL hy, B6.le_normalizer_centralizer hYU hy⟩
   have hCM : C ≤ M ⊓ I := fun x hx => hF3.cent_le ⟨hLle hx.1, hx.2⟩
   have hCYn : C ≤ Subgroup.normalizer (Yp : Set G) := by
     intro x hx
@@ -219,7 +221,7 @@ theorem input26Quasisimple_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
     have h2 : ⁅⁅C, L⁆, Yp⁆ ≤ pCoreOf 2 L :=
       (Subgroup.commutator_mono (Subgroup.le_normalizer_iff_commutator_le_left.mp hLC)
         le_rfl).trans hCY
-    have := S153D.commutator_commutator_le_of_rotate (A := L) (B := Yp) (C := C) hNL hNY
+    have := commutator_commutator_le_of_le_normalizer (H₁ := L) (H₂ := Yp) (H₃ := C) hNL hNY
       (hCL.trans hNL) h1 h2
     rwa [hLY] at this
   have hRL : solvRad L ≤ L := solvRad_le L
@@ -234,16 +236,16 @@ theorem input26Quasisimple_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
     have h2 : ⁅⁅solvRad L, L⁆, L⁆ ≤ pCoreOf 2 L := by
       rw [Subgroup.commutator_comm (solvRad L) L]
       exact h1
-    have := S153D.commutator_commutator_le_of_rotate (A := L) (B := L) (C := solvRad L) hNL hNL
+    have := commutator_commutator_le_of_le_normalizer (H₁ := L) (H₂ := L) (H₃ := solvRad L) hNL hNL
       (hRL.trans hNL) h1 h2
     rwa [hLperf] at this
   have hnorm₂ : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal
   have hN₂R : CFSG.pCore 2 ↥L ≤ (solvRad L).subgroupOf L := by
     intro x hx
-    have hxO : (x : G) ∈ pCoreOf 2 L := (S153D.mem_pCore_iff x).mp hx
+    have hxO : (x : G) ∈ pCoreOf 2 L := (szN4_mem_pCore_iff x).mp hx
     have hOnorm : ((pCoreOf 2 L).subgroupOf L).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le 2 L)).mpr hNL
-    have hsub : IsSubnormal (pCoreOf 2 L) L := A4.subnormal_of_normal (pCoreOf_le 2 L) hOnorm
+    have hsub : IsSubnormal (pCoreOf 2 L) L := A3.subnormal_of_normal (pCoreOf_le 2 L) hOnorm
     have hsolv : Group.IsSolvable ↥(pCoreOf 2 L) := by
       have : Group.IsNilpotent ↥(pCoreOf 2 L) := (pCoreOf_isPGroup 2 L).isNilpotent
       infer_instance
@@ -270,12 +272,12 @@ theorem input26Quasisimple_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) :
       refine hLRN ?_
       rw [Subgroup.commutator_comm]
       exact Subgroup.commutator_mem_commutator ((solvRad L).inv_mem hlR) (L.inv_mem l'.2)
-    refine (S153D.mem_pCore_iff _).mpr ?_
+    refine (szN4_mem_pCore_iff _).mpr ?_
     have e : ((((l' * l)⁻¹ * (l * l') : ↥L)) : G) = ⁅(l : G)⁻¹, (l' : G)⁻¹⁆ := by
       simp [commutatorElement_def, mul_assoc]
     rw [e]
     exact hc
-  have hperfL : Group.IsPerfect ↥L := S153D.isPerfect_of_commutator_eq hLperf
+  have hperfL : Group.IsPerfect ↥L := isPerfect_of_comm_eq hLperf
   have hperfQ : Group.IsPerfect (↥L ⧸ CFSG.pCore 2 ↥L) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.pCore 2 ↥L))
       (QuotientGroup.mk'_surjective _)

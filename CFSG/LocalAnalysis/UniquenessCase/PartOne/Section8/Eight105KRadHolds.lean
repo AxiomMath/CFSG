@@ -7,7 +7,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KTorusAbelian
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KTypesHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KTypesCore
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts

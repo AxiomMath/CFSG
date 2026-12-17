@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KF.F132Row6
 public import CFSG.RankThree.PartOne.KF.F132LayerData
 public import CFSG.RankThree.PartOne.KF.F132KZeroQs
 public import CFSG.RankThree.PartOne.KF.R6LeviA
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -80,9 +82,9 @@ theorem statedModel_psu_three_of_layer {K : Type} [Field K] [Finite K] [CharP K 
     {ι : ↥(SU (unitaryInvolution K 2 f) 3) →* Y} (hι : Function.Injective ι) (hD : D = ι.range)
     (e : X ⧸ Subgroup.center X ≃* ↥D ⧸ Subgroup.center ↥D) :
     StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 3 2 f := by
-  obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hD)
-  obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv (MonoidHom.ofInjective hι).symm
-  exact Equivariance.statedClassicalModel_of_mulEquiv (e.trans (e₃.trans e₄)).symm
+  obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hD)
+  obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv (MonoidHom.ofInjective hι).symm
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (e.trans (e₃.trans e₄)).symm
     (statedModel_SU_three hK hf)
 
 theorem row6_layerA (h : Sec12Hyp G p A c L E) (hf3 : 3 ≤ f)

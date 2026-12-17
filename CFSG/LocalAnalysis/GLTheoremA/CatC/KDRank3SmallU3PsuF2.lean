@@ -4,6 +4,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallU3Psu
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3SmallU3Mat
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -99,7 +101,7 @@ theorem f2_psu (h : UnitaryFieldData 3 3 K) (hK : ringChar K ≠ 2) (h3 : (3 : K
   by_contra hW0
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
   obtain ⟨b, hbE, hbI⟩ : ∃ b ∈ E, b ∉ inner (unitaryPSU h 3) := by
-    obtain ⟨b, hb, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+    obtain ⟨b, hb, hbn⟩ := not_le_iff_exists_mem_notMem.1 hnot
     exact ⟨b, hb, hbn⟩
   have hb3 : b ^ 3 = 1 := hE.2 b hbE
   have hbD : b ∉ (psuConj h).range := fun hm => hbI (range_psuConj_le_inner h hm)
@@ -161,7 +163,7 @@ theorem f2_psu (h : UnitaryFieldData 3 3 K) (hK : ringChar K ≠ 2) (h3 : (3 : K
     obtain ⟨w, -, rfl⟩ := Finset.mem_image.1 hy
     have hvw : (v : MulAut (unitaryPSU h 3)) * (w : MulAut (unitaryPSU h 3)) =
         (w : MulAut (unitaryPSU h 3)) * (v : MulAut (unitaryPSU h 3)) :=
-      isElemAbelian_commute hE (hvV v).1 (hvV w).1
+      RankThreeUC.S15.tiPair_comm hE (hvV v).1 (hvV w).1
     have hcomm : uv v * uv w = uv w * uv v := by
       show c⁻¹ * (v : MulAut (unitaryPSU h 3)) * c * (c⁻¹ * (w : MulAut (unitaryPSU h 3)) * c) =
         c⁻¹ * (w : MulAut (unitaryPSU h 3)) * c * (c⁻¹ * (v : MulAut (unitaryPSU h 3)) * c)
@@ -178,13 +180,13 @@ theorem f2_psu (h : UnitaryFieldData 3 3 K) (hK : ringChar K ≠ 2) (h3 : (3 : K
     obtain ⟨v, -, rfl⟩ := Finset.mem_image.1 hx
     have hv3 : (uv v) ^ 3 = 1 := by
       show (c⁻¹ * (v : MulAut (unitaryPSU h 3)) * c) ^ 3 = 1
-      rw [conj_pow', hE.2 _ (hvV v).1, mul_one, inv_mul_cancel]
+      rw [GLTheoremB.MovingAround.Lemma118T.conj_pow_eq, hE.2 _ (hvV v).1, mul_one, inv_mul_cancel]
     have hL3 : L (uv v) ^ 3 = 1 :=
       pow_eq_one_of_conj_pow h h3 _ 3 (by rw [hL' v]; exact hv3)
     exact mat_pow_eq_one hL3
   have hfu : ∀ v : V, f * uv v = uv v * f := by
     intro v
-    have hcomm := isElemAbelian_commute hE hbE (hvV v).1
+    have hcomm := RankThreeUC.S15.tiPair_comm hE hbE (hvV v).1
     rw [hbH] at hcomm
     show f * (c⁻¹ * (v : MulAut (unitaryPSU h 3)) * c) = c⁻¹ * (v : MulAut (unitaryPSU h 3)) * c * f
     calc f * (c⁻¹ * (v : MulAut (unitaryPSU h 3)) * c)
@@ -198,8 +200,8 @@ theorem f2_psu (h : UnitaryFieldData 3 3 K) (hK : ringChar K ≠ 2) (h3 : (3 : K
         QuotientGroup.mk (L (uv v)) := by
       have e1 : MulAut.conj (f (QuotientGroup.mk (L (uv v)) : unitaryPSU h 3)) =
           MulAut.conj (QuotientGroup.mk (L (uv v)) : unitaryPSU h 3) := by
-        rw [← mul_conj_mul_inv' f, hL' v, hfu v, mul_inv_cancel_right]
-      exact conj_injective_of_center (center_trivial h) e1
+        rw [← mul_conj_mul_inv f, hL' v, hfu v, mul_inv_cancel_right]
+      exact eq_of_conj_eq_conj (center_trivial h) e1
     have hent := fixed_entries h h3 σ (L (uv v)) hfix i j
     exact RingHom.mem_eqLocusField.2 (by simpa using hent)
   have hPU : ∀ x ∈ P, (x.map h.bar)ᵀ * x = 1 := by
@@ -209,7 +211,7 @@ theorem f2_psu (h : UnitaryFieldData 3 3 K) (hK : ringChar K ≠ 2) (h3 : (3 : K
   set t₁ : MulAut (unitaryPSU h 3) := c⁻¹ * t₀ * c with ht₁
   have ht₁I : t₁ ∈ inner (unitaryPSU h 3) := conj_mem_inner c htI
   have ht₁2 : t₁ ^ 2 = 1 := by
-    rw [ht₁, conj_pow', ht₀, ht2, mul_one, inv_mul_cancel]
+    rw [ht₁, GLTheoremB.MovingAround.Lemma118T.conj_pow_eq, ht₀, ht2, mul_one, inv_mul_cancel]
   have ht₁1 : t₁ ≠ 1 := by
     intro e
     apply ht1

@@ -118,7 +118,7 @@ theorem ggAutStructureAt_PSU : GGAutStructureAt .PSU := by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     have hm : 3 ≤ m := by omega
     have h : UnitaryFieldData 2 f (GaloisField 2 (2 * f)) :=
-      RootDetectSU.unitaryFieldData_two (card_galoisField_two_mul 2 f hf) hf
+      SeitzReduction.SymplecticPilot.ctua_unitaryFieldData (card_galoisField_two_mul 2 f hf) hf
     have hC' : Subgroup.centralizer (ψ.range : Set G) = ⊥ := by
       rw [hrange]
       exact hC

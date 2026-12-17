@@ -19,8 +19,8 @@ theorem heightSet_permLattice
     {h : ℤ} :
     ∀ α ∈ heightSet TwistTag.E6.tag h,
       permLattice TwistTag.E6.perm α ∈ heightSet TwistTag.E6.tag h :=
-  fun _ hα => ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hα.2.1,
-    by rw [height_permLattice]; exact hα.2.2⟩
+  fun _ hα => ⟨hα.1.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hα.2.1,
+    by rw [ToralSign.height_permLattice]; exact hα.2.2⟩
 
 theorem heightSet_closed {h : ℤ} :
     ∀ α ∈ heightSet TwistTag.E6.tag h, ∀ β ∈ heightSet TwistTag.E6.tag h, ∀ a b : ℕ, 1 ≤ a →
@@ -153,7 +153,7 @@ theorem twisted_E6_model
   obtain ⟨σ', hσ', -, -, -, k, hkset, hkcard, -⟩ :=
     finite_graph_field_parameter_fields TwistTag.E6 Nat.prime_two hf K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   have hK : Nat.card K = 2 ^ (2 * f) := by
     rw [hcard, ← pow_mul, mul_comm]
     rfl

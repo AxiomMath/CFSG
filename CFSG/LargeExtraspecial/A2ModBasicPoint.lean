@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.A2ModBasic
 public import CFSG.LargeExtraspecial.OrthoF2Timmesfeld12
 public import CFSG.LargeExtraspecial.OrthoF2Radical
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -50,7 +51,7 @@ theorem mul_self_of_mem_closure_of_common_point (hA : A2Action D Q ρ) {P : V} (
   obtain ⟨u, hPu, hu⟩ := hA.exists_eichler_of_mem_closure hP hPD hD hg
   apply hA.injective
   rw [map_mul, map_one, hu]
-  exact eichler_mul_self hPu
+  exact AS35YR.siegel_mul_self hPu
 
 theorem commute_of_common_point (hA : A2Action D Q ρ) {P : V} (hP : P ≠ 0)
     (hPD : ∀ d ∈ D, P ∈ commSpace (ρ d)) {g h : X} (hg : g ∈ Subgroup.closure D)

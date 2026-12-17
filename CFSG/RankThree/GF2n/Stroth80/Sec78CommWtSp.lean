@@ -121,13 +121,13 @@ theorem sec8ctr_comm_W_le_Z (h34 : Stroth34Statement) (h53 : Stroth53Statement)
     rw [h35C] at hx
     exact mem_secSub.mpr ⟨x, hx, hxb⟩
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
-  have hBZV : B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le (hc.B_le_Vt hs.mem) sec39_Z_le_Vt
+  have hBZV : B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le (hc.B_le_Vt hs.mem) aux_Z_le_Vt
   have hCZV : conjSubgroup r B ⊔ Z ≤ Vt M (LB M Q B) B Z t := hc.conj_Rt_le_Vt hs.mem hrR
   have hBcard : Nat.card B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hCcard : Nat.card (conjSubgroup r B) = Nat.card Z := by
-    rw [card_conjSubgroup, hBcard]
+    rw [natCard_conjSubgroup, hBcard]
   have hcardF₁ : Nat.card ↥(secSub κ (B ⊔ Z)) ≤ Nat.card Z := by
     have h1 := natCard_secSub_mul hZQ hκ (le_sup_right : Z ≤ B ⊔ Z) (sup_le hc.le hZQ)
     rw [hc.card_sup_Z, hBcard] at h1
@@ -141,9 +141,9 @@ theorem sec8ctr_comm_W_le_Z (h34 : Stroth34Statement) (h53 : Stroth53Statement)
       (∀ ρ ∈ Rt M (LB M Q B) t, ∀ u ∈ U, ρ * u * ρ⁻¹ ∈ U) → U = Z ∨ U = Vt M (LB M Q B) B Z t :=
     fun U hZU hUV hRU => hpts.naturalRep.eq_or_eq_of_invariant natIrred_statedSp
       addCommutantScalar_statedSp hZU hUV hRU
-  have hirr := secSub_irred_of_irred hκ sec39_Z_le_Vt hVQ hnormQ hirrG
+  have hirr := secSub_irred_of_irred hκ aux_Z_le_Vt hVQ hnormQ hirrG
   have hcardV : Nat.card ↥(secSub κ (Vt M (LB M Q B) B Z t)) = Nat.card Z ^ (2 * m) := by
-    have h1 := natCard_secSub_mul hZQ hκ sec39_Z_le_Vt hVQ
+    have h1 := natCard_secSub_mul hZQ hκ aux_Z_le_Vt hVQ
     rw [hpts.card_V, pow_succ] at h1
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
   have hm2 := hpts.two_le

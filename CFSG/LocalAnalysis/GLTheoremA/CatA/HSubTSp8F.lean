@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTSp8
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015Four
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs273d2
 public import CFSG.LieType.SeitzGeneration.OuterSpData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,7 +76,7 @@ theorem sp8_iso_of_schur (hS : SchurSp8) {H : Type} [Group H] (J : Subgroup H)
     (QuotientGroup.quotientMulEquivOfEq hkerEq.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective π hπs)
   have hcatJ : catalogIs (↥J ⧸ Subgroup.center ↥J) S9.isSp8two :=
-    catalogIs_of_mulEquiv eQ.symm hcat
+    I2018.catalogIs_congr' eQ.symm hcat
   have hZ : Subgroup.center ↥J = ⊥ := hS ↥J hJq hcatJ
   have hπinj : Function.Injective π := by
     rw [injective_iff_map_eq_one]
@@ -135,7 +136,7 @@ theorem sp8_holds_of (hS : SchurSp8) (GU : GUBlockFacts) : KSubT.CompFactSp8 := 
   rw [hJC] at hK
   have hKJ : K ≤ J := hK.1.trans inf_le_left
   have hK1 : CFSG.Open.IsComponentOf (K.subgroupOf J) (Subgroup.centralizer ({j} : Set ↥J)) := by
-    have h := isComponentOf_subgroupOf hKJ hK
+    have h := StandardType.pjb_isComponentOf_subgroupOf hKJ hK
     have hX : (J ⊓ Subgroup.centralizer ({(j : H)} : Set H)).subgroupOf J =
         Subgroup.centralizer ({j} : Set ↥J) := by
       ext y
@@ -150,7 +151,7 @@ theorem sp8_holds_of (hS : SchurSp8) (GU : GUBlockFacts) : KSubT.CompFactSp8 := 
   have hL : CFSG.Open.IsComponentOf ((K.subgroupOf J).map (eJ0 : ↥J →* ↥(StatedSp 4 (ZMod 2))))
       (Subgroup.centralizer ({eJ0 j} : Set ↥(StatedSp 4 (ZMod 2)))) := by
     have h := isComponentOf_map_mulEquiv hK1 eJ0
-    rwa [map_centralizer_singleton] at h
+    rwa [t1428_map_centralizer] at h
   have hcube : ∀ y : ↥J, cJ (cJ (cJ y)) = y := by
     intro y
     apply Subtype.ext
@@ -201,8 +202,8 @@ theorem sp8_holds_of (hS : SchurSp8) (GU : GUBlockFacts) : KSubT.CompFactSp8 := 
     QuotientGroup.congr (Subgroup.center ↥K)
       (Subgroup.center ↥((K.subgroupOf J).map (eJ0 : ↥J →* ↥(StatedSp 4 (ZMod 2)))))
       eKL (Subgroup.map_center_eq eKL)
-  refine ⟨catalogIs_of_mulEquiv eQ.symm hsp.1, fun hA6 => ?_⟩
-  obtain ⟨eLA6⟩ := hsp.2 (catalogIs_of_mulEquiv eQ hA6)
+  refine ⟨I2018.catalogIs_congr' eQ.symm hsp.1, fun hA6 => ?_⟩
+  obtain ⟨eLA6⟩ := hsp.2 (I2018.catalogIs_congr' eQ hA6)
   exact catalogIs_alt6_of_equiv (eKL.trans eLA6)
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT

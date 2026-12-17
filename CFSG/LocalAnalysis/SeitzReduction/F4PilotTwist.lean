@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwistLevi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAlignField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeExists
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -370,13 +371,6 @@ theorem isCompatible_fieldFamily
 
 end Family
 
-theorem exists_mul_eq_of_mem_sup_of_commute {M : Type*} [Group M] {A B : Subgroup M}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : M} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [← range_noncommCoprod_subtype hcomm] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 section Images
 
 
@@ -484,7 +478,7 @@ theorem exists_isCompatible_field (hX : FieldNeighbourIso σ e .X) (hY : FieldNe
         have hyab : (⟨y, levi_le_sup_of_mem_of_mem J.2 h0 h3 y.2⟩ :
             ↥(CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {0} ⊔
               CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {3})) =
-            ⟨a', mem_sup_left a'.2⟩ * ⟨b', mem_sup_right b'.2⟩ := by
+            ⟨a', Subgroup.mem_sup_left a'.2⟩ * ⟨b', Subgroup.mem_sup_right b'.2⟩ := by
           refine Subtype.ext (Subtype.ext ?_)
           change ((y : adjointGroup .F4 K) : ModGL .F4 K) =
             ((a' : adjointGroup .F4 K) : ModGL .F4 K) * ((b' : adjointGroup .F4 K) : ModGL .F4 K)
@@ -510,7 +504,7 @@ theorem mem_zpowers_of_forall_fixSubfield {K : Type} [Field K] [Finite K] {σ ρ
   have hfix : ∀ x ∈ FixedPoints.subfield (Subgroup.zpowers σ) K, ρ x = x := fun x hx =>
     hρ ⟨x, hx ⟨σ, Subgroup.mem_zpowers σ⟩⟩
   obtain ⟨h, hh⟩ := FixedPoints.toAlgAut_surjective (Subgroup.zpowers σ) K
-    (AlgEquiv.ofRingEquiv (f := ρ) fun x => hfix x x.2)
+    (AlgEquiv.ofCommutes ρ fun x : FixedPoints.subfield (Subgroup.zpowers σ) K => hfix x x.2)
   have hρh : (h : K ≃+* K) = ρ := RingEquiv.ext fun x => AlgEquiv.ext_iff.1 hh x
   exact hρh ▸ h.2
 

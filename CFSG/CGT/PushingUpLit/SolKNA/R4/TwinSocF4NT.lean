@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ExitDichA
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_automorphism_fixed_field_cardinality)
 
 variable {K : Type} [Field K]
-
-theorem frob_pow_apply {p : ℕ} {σ : K ≃+* K} (hσ : ∀ a, σ a = a ^ p) (n : ℕ) (x : K) :
-    (σ ^ n) x = x ^ (p ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', RingAut.mul_apply, ih, hσ, ← pow_mul, pow_succ' p n, mul_comm]
 
 theorem exists_involution_frob {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hK : Nat.card K = p ^ f) {ρ : K ≃+* K} (hρ : ρ * ρ = 1) (hρ1 : ρ ≠ 1) :
@@ -42,12 +37,7 @@ theorem exists_involution_frob {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 
   · rw [← pow_add, hg]
     congr 1
     omega
-  · rw [heq, frob_pow_apply hσ]
-
-theorem pow_apply_eq_self {σ : K ≃+* K} {x : K} (h : σ x = x) (n : ℕ) : (σ ^ n) x = x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ', RingAut.mul_apply, ih, h]
+  · rw [heq, pow_apply_eq_pow_of_frobenius hσ]
 
 theorem fieldAut_eq_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hK : Nat.card K = p ^ f) {l : Kˣ} {k : ℕ} (hlord : orderOf l = 2 ^ k)
@@ -84,7 +74,7 @@ theorem fieldAut_eq_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f
         congr 1
         omega
       rw [hexp, pow_mul]
-      exact pow_apply_eq_self hτ2 _
+      exact fixed_pow hτ2 _
     · have ht1' : t = 1 := le_antisymm h ht1
       subst ht1'
       simpa using hl

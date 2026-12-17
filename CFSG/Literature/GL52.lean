@@ -23,7 +23,7 @@ theorem centralizer_structure_conj {x : G} {K : Subgroup G}
   obtain ⟨h1, h2, h3⟩ := h
   have hC : Subgroup.centralizer {c * x * c⁻¹} =
       (Subgroup.centralizer {x}).map (MulAut.conj c).toMonoidHom := by
-    rw [map_centralizer_singleton]
+    rw [Wreathed.ReducedInvolution.centralizer_map_mulEquiv]
     rfl
   have hZ : Subgroup.zpowers (c * x * c⁻¹) =
       (Subgroup.zpowers x).map (MulAut.conj c).toMonoidHom := by

@@ -204,16 +204,6 @@ theorem exists_u_r {B : Type*} [Group B] [Finite B] {R1 : Subgroup B}
   · have := congrArg (fun w : ↥K => ((w : ↥R1) : B)) hur
     simpa using this
 
-theorem eq_one_of_two_elem {K : Type*} [Group K] [Finite K] {N : Subgroup K}
-    (hN : Odd (Nat.card N)) {x : K} (hx : x ∈ N) {a : ℕ} (ha : x ^ (2 ^ a) = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : ↥N) ∣ 2 ^ a :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using ha))
-  have h2 := orderOf_dvd_natCard (⟨x, hx⟩ : ↥N)
-  have hcop : Nat.Coprime (2 ^ a) (Nat.card N) :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hN)
-  have h3 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h3)
-
 theorem false_of_mcl_alt7 {z : G} {S : Subgroup G} (hctx : Stage2Ctx G z Kind.mcl S)
     {H : Subgroup G} (hSH : S ≤ H) {J : Subgroup (HBar H)} (hJ : IsComponent J)
     (eJ : (↥J ⧸ center ↥J) ≃* alternatingGroup (Fin 7)) : False := by

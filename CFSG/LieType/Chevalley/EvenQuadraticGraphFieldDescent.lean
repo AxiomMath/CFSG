@@ -125,7 +125,7 @@ theorem exists_conj_eq_of_sq_eq_frobenius
   have hmap : ((adjointGroup τ K).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL τ L)).toMonoidHom =
         (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml ⟨h.2, hhF⟩)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml ⟨h.2, hhF⟩)
   let eH : adjointGroup τ K ≃* (adjointGroup τ K).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (adjointGroup τ K) (baseChangeGL (algebraMap K L))
       (baseChangeGL_injective _)
@@ -193,7 +193,7 @@ theorem quadratic_involution_descent_of_lang
         baseChangeGL (algebraMap K L) (β u : ModGL τ K) := congrArg Subtype.val (hβ u)
     rw [coe_adjointBaseChangeHom, hα, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
       Subgroup.coe_mul, hβu, coe_adjointBaseChangeHom, map_mul, map_mul, map_mul, map_mul, map_inv,
-      map_inv, baseChangeGL_rootDiagUnit]
+      map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     rfl
   obtain ⟨ψ, hψ⟩ := exists_conj_eq_of_sq_eq_frobenius τ K hK L Fr hFr S hS2 hLang β hβ
     (ι g * dL) α hαx hα2
@@ -273,7 +273,7 @@ theorem even_exceptional_quadratic_field_graph_field_involution_descent
       (baseChangeGL (algebraMap K (AlgebraicClosure K)) u) =
         baseChangeGL (algebraMap K (AlgebraicClosure K)) (Units.map (entrywiseHom δ) u) := by
     intro τ u
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFeι]
   have hFeFe : ∀ {τ : Tag} (g : ModGL τ (AlgebraicClosure K)), Units.map (entrywiseHom Fe)
       (Units.map (entrywiseHom Fe) g) = Units.map (entrywiseHom (Fe.comp Fe)) g := by

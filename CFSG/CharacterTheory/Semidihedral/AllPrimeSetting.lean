@@ -21,7 +21,7 @@ theorem oddCoreIn_map_mulEquiv (φ : G ≃* G) (H : Subgroup G) :
   have hmap : (H.map φ.toMonoidHom).subtype.comp e.toMonoidHom = φ.toMonoidHom.comp H.subtype := by
     ext x
     rfl
-  simp only [oddCoreIn, QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+  simp only [oddCoreIn, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   rw [← CFSG.pPrimeCore_map_iso 2 e, Subgroup.map_map, hmap, ← Subgroup.map_map]
 
 theorem isSylowOf_map_mulEquiv [Finite G] {p : ℕ} [Fact p.Prime] (φ : G ≃* G)
@@ -77,7 +77,7 @@ theorem frontierSetting_ON {G : Type} [Group G] {n : ℕ} (S : Sylow 2 G)
     (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (t : G) (p f : ℕ) :
     (frontierSetting S fS t p f).ON = (N t).map (C t).subtype := by
   change (CFSG.oddCore (C t)).map (C t).subtype = _
-  rw [QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+  rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
 
 section Layer
 
@@ -202,7 +202,7 @@ theorem frontierSetting_isValid {G : Type} [Group G] [Finite G] [IsSimpleGroup G
       ON_le_L₀ := by
         rw [frontierSetting_ON]
         exact Subgroup.map_mono (N_le_localLayerPreimage t)
-      N_le_normalizer_L₀ := CFSG.ABGTheoremB.le_normalizer_map_subtype (C t) (localLayerPreimage t)
+      N_le_normalizer_L₀ := le_normalizer_map_subtype' (C t) (localLayerPreimage t)
       L₀_quotient := by
         have hker := layerQuotientHom_ker t eta
         rw [← frontierSetting_ON S fS t p f] at hker
@@ -243,7 +243,41 @@ theorem allLocalPrimesOrdinary_of_theoremBStar {G : Type} [Group G] [Finite G]
   dsimp only [ordinaryLocalSylow]
   rw [hPa]
   refine ⟨hTR', ?_, hact⟩
-  rw [oddCoreIn, QuaternionFocalFactorization.oddCore_eq_twoPrimeCore] at hR'st
+  rw [oddCoreIn, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore] at hR'st
   exact exists_sylow_of_isSylowOf_map_subtype _ _ hR'st
+
+end CFSG.Semidihedral.AllPrime
+
+end
+
+namespace CFSG.Semidihedral.AllPrime
+open CFSG.Open
+open CFSG.Semidihedral
+open CFSG.Semidihedral.ActualSimpleLayerLocalPackage
+open CFSG.ABGTheoremB
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem frontierSetting_C_eq {n : ℕ} (S : Sylow 2 G)
+    (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (t : G) (p f : ℕ) (sC : C t)
+    (hsC : (sC : G) = (fS (s n) : G)) :
+    (frontierSetting S fS t p f).C =
+      (Subgroup.centralizer ({sC} : Set (C t))).map (C t).subtype := by
+  ext g
+  change g ∈ Subgroup.centralizer (Subgroup.closure ({t, (fS (s n) : G)} : Set G) : Set G) ↔ _
+  rw [Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
+  constructor
+  · intro h
+    have hgt : g ∈ C t :=
+      Subgroup.mem_centralizer_singleton_iff.mpr (h t (Set.mem_insert _ _)).symm
+    refine ⟨⟨g, hgt⟩, Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
+    change g * (sC : G) = (sC : G) * g
+    rw [hsC]
+    exact (h _ (Set.mem_insert_of_mem _ rfl)).symm
+  · rintro ⟨c, hc, rfl⟩ x hx
+    rcases hx with rfl | rfl
+    · exact (Subgroup.mem_centralizer_singleton_iff.mp c.2).symm
+    · rw [← hsC]
+      exact (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc)).symm
 
 end CFSG.Semidihedral.AllPrime

@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma8
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec9Lemma9Para
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,16 +49,16 @@ theorem commutator_eq_bot_of_conjugate_le_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222
 
   set V' := CFSG.conjugate V k⁻¹ with hV'def
   have hmem' : ∀ x, x ∈ V' ↔ k⁻¹ * x * k ∈ V := fun x => by
-    rw [hV'def, SteinbergBS.mem_conjugate_iff, inv_inv]
+    rw [hV'def, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have hmemA : ∀ x ∈ V, k⁻¹ * x * k ∈ CFSG.conjugate V k := fun x hx => by
-    rw [SteinbergBS.mem_conjugate_iff, show k * (k⁻¹ * x * k) * k⁻¹ = x by group]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show k * (k⁻¹ * x * k) * k⁻¹ = x by group]
     exact hx
   have hV'C : V' ≤ Subgroup.centralizer (V₁ : Set G) := by
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hyA : k⁻¹ * y * k ∈ CFSG.conjugate V₁ k := by
-      rw [SteinbergBS.mem_conjugate_iff, show k * (k⁻¹ * y * k) * k⁻¹ = y by group]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show k * (k⁻¹ * y * k) * k⁻¹ = y by group]
       exact hy
     rw [hV₁k] at hyA
     have h1 := Subgroup.mem_centralizer_iff.1 hyA.2 _ ((hmem' x).1 hx)
@@ -79,21 +80,21 @@ theorem commutator_eq_bot_of_conjugate_le_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222
     calc x = k * (k⁻¹ * x * k) * k⁻¹ := by group
       _ = 1 := by rw [h1]; group
   have hVV' : ⁅V, V'⁆ = CFSG.conjugate ⁅CFSG.conjugate V k, V⁆ k⁻¹ := by
-    rw [conjugate_commutator, conjugate_conjugate_inv]
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.Ctx49.irred_conjugate_comm, conjugate_conjugate_inv']
   have hVV'ne : ⁅V, V'⁆ ≠ ⊥ := by
     rw [hVV', Ne, conjugate_eq_bot_iff]
     exact hAV
   set W' := CFSG.conjugate W k⁻¹ with hW'def
   have hW'VV : W' ≤ ⁅V, V'⁆ := by
     rw [hVV']
-    exact LinearS3.conjugate_mono hWAV _
-  have hW'V' : W' ≤ V' := LinearS3.conjugate_mono hW.1 _
-  have hcW' : Nat.card W' = 2 ^ (n - 1) := by rw [LinearS3.card_conjugate, hW.2.1]
-  have hcV' : Nat.card V' = 2 ^ n := by rw [LinearS3.card_conjugate, hcard]
+    exact LocalAnalysis.GorensteinLyons.conjugate_mono_wc hWAV _
+  have hW'V' : W' ≤ V' := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hW.1 _
+  have hcW' : Nat.card W' = 2 ^ (n - 1) := by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hW.2.1]
+  have hcV' : Nat.card V' = 2 ^ n := by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcard]
 
-  have hA := lemma12_8_4_one_F4 h1222 hcx.hyp hV₁ (isHzOne_normalizer_F4 h12213 hcx.hyp hV₁)
+  have hA := lemma12_8_4_one_F4 h1222 hcx.hyp hV₁ (GH74.QTGen4.Leaves.isHzOne_normalizer_F4 h12213 hcx.hyp hV₁)
   have hUQ : ∀ x ∈ u128 V V₁, ∀ y ∈ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)),
-      x * y * x⁻¹ * y⁻¹ ∈ V₁ := fun x hx y hy => commutator_mem_of_mem_pCoreOf hA hx hy
+      x * y * x⁻¹ * y⁻¹ ∈ V₁ := fun x hx y hy => almostSpecial_commutator_mem_of_mem_pCoreOf hA hx hy
   have hUab : ∀ x ∈ u128 V V₁, ∀ y ∈ u128 V V₁, x * y = y * x := by
     have hU := h1294 G T L V n hcx V₁ hV₁
     exact fun x hx y hy => congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : ↥(u128 V V₁)) ⟨y, hy⟩)
@@ -214,10 +215,10 @@ theorem commutator_eq_bot_of_conjugate_le_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222
     have hV'V : V' ≤ Subgroup.normalizer (V : Set G) := by
       intro m hm
       rcases hyp.ti_of_1222_F4 h1222 (hCM (hV'CM hm)) with h | h
-      · exact SteinbergBS.mem_normalizer_of_conjugate_eq h
+      · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h
       · exfalso
         have h1 : V₁ ≤ V ⊓ CFSG.conjugate V m := le_inf hV₁.1 fun x hx => by
-          rw [SteinbergBS.mem_conjugate_iff]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
           exact hV₁.1 ((Subgroup.mem_normalizer_iff.1 (hV'N hm) x).1 hx)
         rw [h, le_bot_iff] at h1
         have h2 := hV₁.2.1
@@ -237,7 +238,7 @@ theorem commutator_eq_bot_of_conjugate_le_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1222
       exact mul_mem hx ((Subgroup.mem_normalizer_iff.1 (hK₁n (hV'N hv')) _).1 (inv_mem hx))
     by_contra hne
     have hnorm : (⁅K₁, V'⁆.subgroupOf K₁).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 (le_normalizer_commutator_left K₁ V')
+      (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 (le_normalizer_commutator_left' K₁ V')
     have hrad := le_solvRad_of_subnormal_lt (show K₁ ∈ cComp _ from hK₁c)
       (A3.subnormal_of_normal hNK hnorm) (lt_of_le_of_ne hNK hne)
     exact hKV'nle (hrad.trans (solvRad_le_pCoreOf hsK hnabK))

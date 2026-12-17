@@ -80,3 +80,88 @@ theorem allN_spec {n : Nat} {f : Nat → Bool} (h : allN n f = true) : ∀ i < n
 end CFSG.KS
 
 end
+
+namespace CFSG.KS.Co1Row26683
+open CFSG.KC.Enum
+
+public theorem allBlk0 {f : Nat → Bool} {len : Nat} (h : allBlk 0 f len = true) :
+    ∀ l < len, f l = true := fun l hl => by
+  have := allBlk_spec h l hl
+  rwa [Nat.add_eq, Nat.zero_add] at this
+
+end CFSG.KS.Co1Row26683
+
+namespace CertificateChecks.KernelSpor.Q3AG
+open CFSG.KC.Enum
+open CFSG.KS
+
+public theorem allN_get {n : Nat} {f : Nat → Bool} (h : allN n f = true) {i : Nat} (hi : i < n) :
+    f i = true := CFSG.KS.allN_spec h i hi
+
+end CertificateChecks.KernelSpor.Q3AG
+
+namespace CFSG.KS.ON
+open CFSG.KC.Enum
+open CFSG.KS
+
+public theorem slice_pt {F : Nat → Bool} {SL NS : Nat}
+    (h : ∀ s < NS, allBlk (Nat.mul s SL) F SL = true) : ∀ i < NS * SL, F i = true := by
+  intro i hi
+  have hSL : 0 < SL := by
+    rcases Nat.eq_zero_or_pos SL with e | e
+    · rw [e, Nat.mul_zero] at hi
+      exact absurd hi (Nat.not_lt_zero _)
+    · exact e
+  have hs : i / SL < NS := by
+    rw [Nat.div_lt_iff_lt_mul hSL]
+    exact hi
+  have := allBlk_spec (h (i / SL) hs) (i % SL) (Nat.mod_lt i hSL)
+  have e : Nat.add (Nat.mul (i / SL) SL) (i % SL) = i := by
+    change i / SL * SL + i % SL = i
+    rw [Nat.mul_comm]
+    exact Nat.div_add_mod i SL
+  rw [e] at this
+  exact this
+
+end CFSG.KS.ON
+
+namespace CertificateChecks.KernelSporSch.J4InvP
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem _root_.CFSG.KC.D4K.forall_of_slices {k S : Nat} {f : Nat → Bool} (hk : 0 < k)
+    (h : ∀ s < S, allBlk (Nat.mul k s) f k = true) : ∀ j < k * S, f j = true := by
+  intro j hj
+  have hs : j / k < S := (Nat.div_lt_iff_lt_mul hk).2 (by rwa [Nat.mul_comm])
+  have := allBlk_spec (h _ hs) (j % k) (Nat.mod_lt j hk)
+  rwa [show Nat.add (Nat.mul k (j / k)) (j % k) = j from Nat.div_add_mod j k] at this
+
+end CertificateChecks.KernelSporSch.J4InvP
+
+namespace CertificateChecks.KernelSporSch.PHSCount
+open CFSG.KC.Enum
+open CFSG.KS
+set_option maxRecDepth 400000
+
+public theorem blk_spec {R B N : Nat} {f : Nat → Bool} {h : Nat → Nat → Bool}
+    (hh : ∀ g r, h g r = allBlk (Nat.mul (Nat.add (Nat.mul g R) r) B) f B)
+    (hall : ∀ g < N, ∀ r < R, h g r = true) (hR : 0 < R) (hB : 0 < B) {i : Nat}
+    (hi : i < N * R * B) : f i = true := by
+  have hg : i / (R * B) < N := by
+    rw [Nat.div_lt_iff_lt_mul (Nat.mul_pos hR hB)]
+    rw [Nat.mul_assoc] at hi
+    exact hi
+  have h0 := hall (i / (R * B)) hg (i / B % R) (Nat.mod_lt _ hR)
+  rw [hh] at h0
+  have h1 := allBlk_spec h0 (i % B) (Nat.mod_lt _ hB)
+  have e : Nat.add (Nat.mul (Nat.add (Nat.mul (i / (R * B)) R) (i / B % R)) B) (i % B) = i := by
+    change (i / (R * B) * R + i / B % R) * B + i % B = i
+    have h2 : i / (R * B) * R + i / B % R = i / B := by
+      rw [Nat.mul_comm R B, ← Nat.div_div_eq_div_mul]
+      exact Nat.div_add_mod' (i / B) R
+    rw [h2]
+    exact Nat.div_add_mod' i B
+  rwa [e] at h1
+
+end CertificateChecks.KernelSporSch.PHSCount

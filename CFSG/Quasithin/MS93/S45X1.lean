@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45X0
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -82,9 +83,9 @@ theorem commutator_top_vv_le (hp : IsGoodPath _ p N) {a : ℕ} (ha : Even a) (h1
   · refine commutator_conjCl_le hRn hμα fun g hg => ?_
     have e : Vv (puAmalgam h.le) (p a) =
         (Vv (puAmalgam h.le) (p a)).map (MulAut.conj g).toMonoidHom :=
-      (map_conj_eq_of_mem_normalizer (hVn hg)).symm
+      (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)).symm
     rw [e, ← Subgroup.map_commutator]
-    refine (Subgroup.map_mono ?_).trans (map_conj_eq_of_mem_normalizer (hRn hg)).le
+    refine (Subgroup.map_mono ?_).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hRn hg)).le
     rw [Subgroup.commutator_comm, ← hVV]
     exact Subgroup.commutator_mono le_rfl (c.vhat_le_vv hμ)
   · have hc' := c.whv_le_centralizer_vv hγ (by
@@ -128,9 +129,9 @@ theorem commutator_top_qv_le (hZV : c.HZV) (hQ4 : c.HQ4) (hp : IsGoodPath _ p N)
   refine S46.commutator_sup_le_of_le_normalizer hWhn (S4A.conjCl_le_of_le hμα) hWh ?_ ?_
   · refine commutator_conjCl_le hWhn hμα fun g hg => ?_
     rw [show Qv (puAmalgam h.le) (p a) = (Qv (puAmalgam h.le) (p a)).map
-      (MulAut.conj g).toMonoidHom from (map_conj_eq_of_mem_normalizer (hQn hg)).symm,
+      (MulAut.conj g).toMonoidHom from (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hQn hg)).symm,
       ← Subgroup.map_commutator]
-    refine (Subgroup.map_mono ?_).trans (map_conj_eq_of_mem_normalizer (hWhn hg)).le
+    refine (Subgroup.map_mono ?_).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWhn hg)).le
     exact (Subgroup.commutator_mono hμγ (qv_le_qv _ h20 hα hαβ)).trans hKey
   · exact (c.commutator_whv_qv_le' hZV hp ha (by omega) (by omega)).trans
       ((le_sup_right.trans (c.vhat_le_whv' hZV hp ha (by omega) (by omega))))
@@ -255,7 +256,7 @@ theorem relIndex_top_le (hp : IsGoodPath _ p N) {a : ℕ} (ha : Even a) (h12 : 1
       (c.mem_usup_iff hψ hγ hγ3)).mpr heq
   set P := H₁ ⊓ H₃ with hP
   have hPc : Nat.card ↥P = Fintype.card F := by
-    rw [Module.natCard_eq_pow_finrank (K := F), finrank_inf_eq_one hr1 hr3 hne, pow_one,
+    rw [Module.natCard_eq_pow_finrank (K := F), finrank_inf_of_ne hr1 hr3 hne, pow_one,
       Nat.card_eq_fintype_card]
   have ha2 : Even (a - 2) := (Nat.even_sub (by omega)).mpr (iff_of_true ha (by decide))
   have hRU := c.critR_eq_usup_inf hp ha2 (by omega) (by omega)

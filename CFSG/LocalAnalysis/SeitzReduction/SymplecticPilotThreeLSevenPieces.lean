@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOddSiegel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -59,7 +61,7 @@ theorem pieceCore_eq_map_of_lift (hK : 4 ≤ Nat.card K) (e : L ≃* StatedSp 3 
     (Y := modelToG e (T₄.map (complSpHom k))) (centralizerPerfectCore_le_centralizer _)
     (UnitaryPilot.modelToG_mono e hT₄)
     (by rw [← UnitaryPilot.modelToG_sup]; exact UnitaryPilot.modelToG_mono e hfact),
-    perfectCore_inf_centralizer_eq_map hY, ← hTY, ← hΦ']
+    F4Pilot.perfectCore_inf_centralizer_eq_map hY, ← hTY, ← hΦ']
   have hcore : perfectCore (centralizer (((((T₄.map β).map (statedSpMap (σ : K →+* F) 2)).map
       (ctEmbed 1)).map Φ' : Subgroup (neighbourCore e k)) : Set (neighbourCore e k))) =
       C.map Φ' := by
@@ -83,7 +85,7 @@ theorem perfectCore_centralizer_oddStdTorus (hF : 4 ≤ Nat.card F) :
       blockSpecialLinear (K := F) oddFixBlock := by
   refine le_antisymm ?_ (blockSpecialLinear_oddFix_le_perfectCore_centralizer hF)
   obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one_of_four_le hF
-  have e3 := coe_units_ne_inv_of_ne_one hκ₀
+  have e3 := units_ne_inv_of_ne_one hκ₀
   have e1 : (κ₀ : F) ≠ 1 := fun h => hκ₀ (Units.ext h)
   have e2 : ((κ₀⁻¹ : Fˣ) : F) ≠ 1 := fun h => hκ₀ (inv_eq_one.1 (Units.ext h))
   have e4 : (κ₀ : F) ≠ (κ₀ : F)⁻¹ := by simpa using e3

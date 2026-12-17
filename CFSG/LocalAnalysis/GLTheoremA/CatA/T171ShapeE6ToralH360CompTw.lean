@@ -159,7 +159,7 @@ theorem nonempty_twE6ToralLangComp (n : ℕ) (K : Type) [Field K] [Finite K] (hn
     have hbc_inj : Function.Injective bc :=
       baseChangeGL_injective (τ := Tag.E6) (algebraMap K L)
     exact Subtype.ext (hbc_inj (by rw [hbc]; simp))
-  have hpow : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpow : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hzbH : g⁻¹ * uWb * g ∈ torusGroup Tag.E6 L := by
     have h := htorus wb (by simp)
     change g⁻¹ * (ub : ModGL Tag.E6 L) * g ∈ torusGroup Tag.E6 L at h
@@ -238,7 +238,7 @@ theorem nonempty_twE6ToralLangComp (n : ℕ) (K : Type) [Field K] [Finite K] (hn
     intro h0
     have h23 : 2 ∣ 3 := (CharP.cast_eq_zero_iff L 2 3).1 h0
     omega
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3L (fun h => by cases h) hT hap h1
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L (fun h => by cases h) hT hap h1
   let ρR : C ≃* TwE6Delta.RecipeR K n := ε
   let βd : MulAut C := RecipeExcLang.twConj K σ wd
   let βb : MulAut C := RecipeExcLang.twConj K σ wb

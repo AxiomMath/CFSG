@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Prop46b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -61,7 +65,7 @@ theorem exists_x_Q (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F) (hQ8 : 8 ≤ N
   have hrF : r ∈ F := h.Q_le_F hrQ
   have hr'F : y * r * y⁻¹ ∈ F := h.Q_le_F hr'Q
   have hsq1 : (y * r * y⁻¹ * r) * (y * r * y⁻¹ * r) = 1 := by
-    have hc : r * (y * r * y⁻¹) = (y * r * y⁻¹) * r := comm_of_cyclic hF hrF hr'F
+    have hc : r * (y * r * y⁻¹) = (y * r * y⁻¹) * r := mul_comm_of_isCyclic hF hrF hr'F
     calc (y * r * y⁻¹ * r) * (y * r * y⁻¹ * r)
         = (y * r * y⁻¹) * (r * (y * r * y⁻¹)) * r := by group
       _ = (y * r * y⁻¹) * ((y * r * y⁻¹) * r) * r := by rw [hc]
@@ -104,7 +108,7 @@ theorem exists_conj_yu (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
   have hz1 := h.z_ne
   have hz2 := h.z_sq
   have huS : u ∈ S := by rw [hu]; exact mul_mem (h.P_le hu₁P) (h.Q_le hu₂Q)
-  have huR : u ∈ P ⊔ Q := by rw [hu]; exact mul_mem (mem_sup_left hu₁P) (mem_sup_right hu₂Q)
+  have huR : u ∈ P ⊔ Q := by rw [hu]; exact mul_mem (Subgroup.mem_sup_left hu₁P) (Subgroup.mem_sup_right hu₂Q)
   have hu2 : u * u = 1 := by
     have hc : u₂ * u₁ = u₁ * u₂ := (h.PQ_comm u₁ hu₁P u₂ hu₂Q).symm
     rw [hu]
@@ -138,7 +142,7 @@ theorem exists_conj_yu (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     intro hmem
     apply hyPF
     have : u₂⁻¹ * (u₂ * y) ∈ P ⊔ F :=
-      mul_mem (inv_mem (mem_sup_right (h.Q_le_F hu₂Q))) hmem
+      mul_mem (inv_mem (Subgroup.mem_sup_right (h.Q_le_F hu₂Q))) hmem
     simpa using this
   have hy₂ : Is47b S P F (u₂ * y) := h.toCfg1.is47b_of hy₂S hy₂2 hy₂PF
   have hconj_u₂ : ∃ p ∈ P, p⁻¹ * (u₂ * y) * p = y * u := by
@@ -171,7 +175,7 @@ theorem exists_conj_yu (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
   rcases hcases with hQ4 | hQ8
   · obtain ⟨s, hsS, hs⟩ := h.exists_not_norm hF hTr hy' hzy huS hu2 hu1 hnotz
     obtain ⟨v, hv, q, hq, hvq⟩ :=
-      mem_sup_of_commute (fun a ha b hb => h.PQ_comm a ha b hb) (hSR s hsS y hyS)
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.PQ_comm a ha b hb) (hSR s hsS y hyS)
     have hy'' : s * y * s⁻¹ = v * q * y := by
       calc s * y * s⁻¹ = (s * y * s⁻¹ * y⁻¹) * y := by group
         _ = v * q * y := by rw [hvq]
@@ -191,12 +195,12 @@ theorem exists_conj_yu (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
       · exfalso
         apply hs
         rw [hy'', e, mul_one]
-        exact mul_mem (mem_sup_left hv) (mem_sup_right (mem_zpowers y))
+        exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right (mem_zpowers y))
       · exfalso
         apply hs
         rw [hy'', e]
-        exact mul_mem (mul_mem (mem_sup_left hv) (mem_sup_left h.z_P))
-          (mem_sup_right (mem_zpowers y))
+        exact mul_mem (mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_left h.z_P))
+          (Subgroup.mem_sup_right (mem_zpowers y))
       · rw [e, hu]
         have e1 : v * u₂ * (u₁ * u₂)⁻¹ = v * u₁⁻¹ := by group
         rw [e1]; exact mul_mem hv (inv_mem hu₁P)

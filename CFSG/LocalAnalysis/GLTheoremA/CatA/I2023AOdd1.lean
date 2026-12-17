@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023ACtx
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023ABs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,22 +32,6 @@ theorem exists_conj_into_sylow {N : Subgroup G} (P : Sylow 2 ↥N)
     exact h1
   exact ⟨_, h3, rfl⟩
 
-theorem mem_normalizer_of_conj_le {T : Subgroup G} {a : G} (h : ∀ t ∈ T, a * t * a⁻¹ ∈ T) :
-    a ∈ Subgroup.normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  let f : ↥T → ↥T := fun t => ⟨a * t * a⁻¹, h t t.2⟩
-  have hinj : Function.Injective f := fun s t hst => by
-    have := congrArg Subtype.val hst
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨t, ht⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨a * y * a⁻¹, hy⟩
-  have := congrArg Subtype.val ht
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact t.2
-
 theorem exists_mul_mem_normalizer {X N : Subgroup G}
     (hXN : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N) (P : Sylow 2 ↥N) {g : G} (hg : g ∈ X) :
     ∃ n ∈ N, n * g ∈ Subgroup.normalizer
@@ -59,7 +44,7 @@ theorem exists_mul_mem_normalizer {X N : Subgroup G}
     exact hXN g hg t (hTN ht)
   have hU2 : IsPGroup 2 U := (P.isPGroup.map N.subtype).map _
   obtain ⟨n, hn, hconj⟩ := exists_conj_into_sylow P hUN hU2
-  refine ⟨n, hn, mem_normalizer_of_conj_le fun t ht => ?_⟩
+  refine ⟨n, hn, mem_normalizer_of_forall_conj_mem fun t ht => ?_⟩
   have h := hconj (g * t * g⁻¹) ⟨t, ht, rfl⟩
   have e : (n * g) * t * (n * g)⁻¹ = n * (g * t * g⁻¹) * n⁻¹ := by group
   rw [e]

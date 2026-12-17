@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.JLemmaQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,8 +28,8 @@ theorem le_sup_pCore_of_map_jMap_le {S S' : Subgroup R} (hS : IsElemAbelian 2 S)
   have hz : QuotientGroup.mk' (CFSG.pCore 2 R) (s⁻¹ * u) ∈
       Subgroup.center (R ⧸ CFSG.pCore 2 R) :=
     (QuotientGroup.eq_one_iff _).1 (MonoidHom.mem_ker.1 hw)
-  have hss : s * s = 1 := elemAbelian_mul_self hS' hs
-  have huu : u * u = 1 := elemAbelian_mul_self hS hu
+  have hss : s * s = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS' hs
+  have huu : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS hu
   have hsu' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
   have hw2 : (s⁻¹ * u) * (s⁻¹ * u) ∈ CFSG.pCore 2 R := by
     set mk := QuotientGroup.mk' (CFSG.pCore 2 R) with hmk
@@ -52,7 +54,7 @@ theorem le_sup_pCore_of_map_jMap_le {S S' : Subgroup R} (hS : IsElemAbelian 2 S)
     exact (QuotientGroup.eq_one_iff _).1 e
   have hwO : s⁻¹ * u ∈ CFSG.pCore 2 R := by
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 R) (s⁻¹ * u) = 1 := by
-      refine eq_one_of_mul_self_of_odd (odd_card_center_quot_pCore (R := R)) hz ?_
+      refine QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_center_quot_pCore (R := R)) hz ?_
       rw [← map_mul]
       exact (QuotientGroup.eq_one_iff _).2 hw2
     exact (QuotientGroup.eq_one_iff _).1 h1
@@ -67,7 +69,7 @@ theorem eq_of_map_jMap_le {T : Subgroup R} (hT : IsWC T) {a b : R}
     (isElemAbelian_conjSubgroup hT.1 b) h
   have hwcb : IsWC (conjSubgroup b T) := hT.conj b
   have hS : IsPGroup 2 ↥(conjSubgroup b T ⊔ CFSG.pCore 2 R) :=
-    (isPGroup_two_of_isElemAbelian hwcb.1).to_sup_of_normal_right CFSG.pCore_isPGroup
+    (Quasithin.G92.isPGroup_two_of_elem hwcb.1).to_sup_of_normal_right CFSG.pCore_isPGroup
   have hconj : conjSubgroup (a * b⁻¹) (conjSubgroup b T) ≤ conjSubgroup b T ⊔ CFSG.pCore 2 R := by
     rw [conjSubgroup_conjSubgroup, show a * b⁻¹ * b = a by group]
     exact hle

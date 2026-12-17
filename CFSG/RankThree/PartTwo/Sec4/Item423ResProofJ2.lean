@@ -6,6 +6,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423ResProofL27
 import CFSG.RankThree.PartTwo.Sec14.Item14J2
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -100,11 +108,11 @@ theorem eq_pCore_normalizer {S : Type} [Group S] [Finite S] {y : S} {V : Subgrou
   set Nz := Subgroup.normalizer ((Subgroup.zpowers y : Subgroup S) : Set S) with hNz
   have hVC : V ≤ Subgroup.centralizer ({y} : Set S) := hVO ▸ Subgroup.map_subtype_le _
   have hVN : V ≤ Nz := fun v hv =>
-    Sec13.Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer (hVC hv)
+    mem_normalizer_zpowers_uc6b (hVC hv)
   have hNV : ∀ g ∈ Nz, g ∈ Subgroup.normalizer (V : Set S) := fun g hg => by
     rw [hVO]
     exact Step462UAlphaProof.mem_normalizer_inSubgroup_pCore
-      (Step462UAlphaProof.mem_normalizer_centralizer_singleton hg)
+      (mem_normalizer_centralizer_of_mem_normalizer_zpowers hg)
   have hle : V ≤ inSubgroup (CFSG.pCore 2) Nz :=
     Sporadic.J2.le_inSubgroup_pCore hVN
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hVN).mpr hNV) hV2
@@ -136,9 +144,9 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
     have h := Subgroup.map_center_eq φ
     rw [hZ] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp h
-  have hinj := Step462UAlphaM12.conj_injective hZS
+  have hinj := conj_injective_of_center_bot hZS
   have hy3 : y ^ 3 = 1 := hDe.2 y hyD
-  obtain ⟨P, hDP⟩ := (Sec5.isPGroup_of_isElemAbelian hDe).exists_le_sylow
+  obtain ⟨P, hDP⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hDe).exists_le_sylow
   have hyZ := not_mem_inf_centralizer h415 ⟨φ⟩ P hy1 hV4 hVC hCV
   obtain ⟨-, -, -, h4, -⟩ := h415 S ⟨φ⟩ P _ rfl _ rfl
   obtain ⟨-, hNy, -, hmax⟩ := h4 D ⟨hDP, hD9⟩ y hyD hyZ
@@ -150,7 +158,7 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
       n ∈ Subgroup.normalizer (V : Set S) := fun n hn => by
     rw [hVO]
     exact Step462UAlphaProof.mem_normalizer_inSubgroup_pCore
-      (Step462UAlphaProof.mem_normalizer_centralizer_singleton hn)
+      (mem_normalizer_centralizer_of_mem_normalizer_zpowers hn)
   set W : Subgroup S := R.comap (MulAut.conj : S →* MulAut S) with hW
   have hW2 : IsPGroup 2 W := hR2.comap_of_injective _ hinj
   have hWC : W ≤ Subgroup.centralizer
@@ -182,7 +190,7 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
         (Subgroup.mem_normalizer_iff.mp (hRN y hyN) α⁻¹).mp (R.inv_mem hα)
       have h2 := R.mul_mem hα h1
       have e : α * (MulAut.conj y * α⁻¹ * (MulAut.conj y)⁻¹) = MulAut.conj (α y * y⁻¹) := by
-        rw [map_mul, map_inv, ← Sporadic.J2.mulAut_mul_conj]
+        rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
         group
       rwa [e] at h2
     have hw : α y * y⁻¹ ∈ V := hWV hc
@@ -193,7 +201,7 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
       have h2 : α y = (α y * y⁻¹) * y := by group
       rw [h2, (Commute.mul_pow hwy 3), hy3, mul_one] at h1
       exact h1
-    obtain ⟨k, hk⟩ := Sporadic.J2.two_of_mem hV2 hw
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hV2 hw
     have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
     have h1 : α y * y⁻¹ = 1 := orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop
       (orderOf_dvd_of_pow_eq_one hw3) (orderOf_dvd_of_pow_eq_one hk))
@@ -202,9 +210,9 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
   have hRN' : R ≤ Subgroup.normalizer
       ((Subgroup.zpowers (MulAut.conj y) : Subgroup (MulAut S)) : Set (MulAut S)) := by
     intro α hα
-    refine Sec13.Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer ?_
+    refine mem_normalizer_zpowers_uc6b ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h1 := Sporadic.J2.mulAut_mul_conj α y
+    have h1 := Fischer.mul_conj_mul_inv α y
     rw [hRy α hα] at h1
     calc α * MulAut.conj y = α * MulAut.conj y * α⁻¹ * α := by group
       _ = MulAut.conj y * α := by rw [h1]
@@ -215,7 +223,7 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
   have hIVN : IV ≤ Subgroup.normalizer
       ((Subgroup.zpowers (MulAut.conj y) : Subgroup (MulAut S)) : Set (MulAut S)) := by
     rintro _ ⟨v, hv, rfl⟩
-    refine Sec13.Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer ?_
+    refine mem_normalizer_zpowers_uc6b ?_
     rw [Subgroup.mem_centralizer_singleton_iff]
     show MulAut.conj v * MulAut.conj y = MulAut.conj y * MulAut.conj v
     rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp (hVC hv)]
@@ -227,7 +235,7 @@ theorem k462UAlphaAt_of_inner (h415 : Item4_15)
     rw [mem_invariantPiSubgroups_piOf_iff Nat.prime_two]
     refine ⟨sup_le hRN' hIVN, hY2, ?_⟩
     rintro _ ⟨n, hn, rfl⟩
-    exact Step462UAlphaM12.mem_normalizer_sup (hRN n hn)
+    exact mem_normalizer_sup' (hRN n hn)
       (Subgroup.le_normalizer_map _ (Subgroup.mem_map_of_mem _ (hNV n hn)))
   rw [← hVN] at hmax
   have heq := (mem_maxInvariantPiSubgroups_iff.mp hmax).2 _ hYmem le_sup_right

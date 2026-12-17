@@ -7,6 +7,8 @@ public import CFSG.RankThree.GF2n.Smith81.S81E7Form
 public import CFSG.RankThree.GF2n.Smith81.Sec220TvLemmas
 public import CFSG.RankThree.GF2n.Smith81.S81CS8
 public import CFSG.RankThree.GF2n.Smith81.Sec220Coprime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -195,13 +197,6 @@ theorem E5Act.isRootElt (h : E5Act hL M₀ ψ Θ) {φ : Lgen M (LB M Q B) →* (
   rw [← h.eq_of_mul_inv_mem ht hsQ, e1]
   exact hs
 
-theorem orderOf_conj_mul_inv {H : Type*} [Group H] (a x : H) : orderOf (a * x * a⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective x
-  have e : (MulAut.conj a).toMonoidHom x = a * x * a⁻¹ := by
-    simp [MulAut.conj_apply]
-  rw [e] at h
-  exact h
-
 theorem orderOf_image_eq [Finite G] (Hs : StrothHyp M Q Z) {A : Type*}
     [Group A] (Θ : ↥(H0 M Z) →* A) (hΘ : ∀ m : ↥(H0 M Z), Θ m = 1 ↔ (m : G) ∈ Q) {v : G}
     (hvH : v ∈ H0 M Z) (hv : Odd (orderOf v)) : orderOf (Θ ⟨v, hvH⟩) = orderOf v := by
@@ -216,7 +211,7 @@ theorem orderOf_image_eq [Finite G] (Hs : StrothHyp M Q Z) {A : Type*}
       have := (hΘ _).mp h1
       simpa using this
     have h2 : v ^ k = 1 :=
-      eq_one_of_mem_of_orderOf_dvd_odd (isPGroup_Q' Hs) hvk hv (orderOf_pow_dvd k)
+      eq_one_of_mem_of_orderOf_dvd_odd (Stroth80.isPGroup_Q Hs) hvk hv (orderOf_pow_dvd k)
     exact orderOf_dvd_of_pow_eq_one h2
 
 theorem E5Act.exists_vform [Finite G] [CharP K 2]
@@ -232,7 +227,7 @@ theorem E5Act.exists_vform [Finite G] [CharP K 2]
   have hord := orderOf_image_eq Hs Θ h.ker hvH hodd
   have hne : Θ ⟨v, hvH⟩ ≠ 1 := by
     intro h1
-    exact hv1 (eq_one_of_mem_of_orderOf_dvd_odd (isPGroup_Q' Hs) ((h.ker _).mp h1) hodd dvd_rfl)
+    exact hv1 (eq_one_of_mem_of_orderOf_dvd_odd (Stroth80.isPGroup_Q Hs) ((h.ker _).mp h1) hodd dvd_rfl)
   obtain ⟨a, ha, s, t, hs, ht, hax, hay⟩ := fe3_conj hrx hry
     (by rw [← hΘv, hord]; exact hodd) (by rw [← hΘv]; exact hne)
   refine ⟨a, ha, s, t, hs, ht, ?_⟩
@@ -264,9 +259,9 @@ theorem E5Act.exists_vframe [Finite G] [CharP K 2]
       have : a * Θ ⟨v, hvH⟩ * a⁻¹ = 1 := h1
       rw [mul_inv_eq_one] at this
       exact mul_eq_left.mp this
-    exact hv1 (eq_one_of_mem_of_orderOf_dvd_odd (isPGroup_Q' Hs) ((h.ker _).mp h2) hodd dvd_rfl)
+    exact hv1 (eq_one_of_mem_of_orderOf_dvd_odd (Stroth80.isPGroup_Q Hs) ((h.ker _).mp h2) hodd dvd_rfl)
   · show Odd (orderOf (a * Θ ⟨v, hvH⟩ * a⁻¹))
-    rw [orderOf_conj_mul_inv, orderOf_image_eq Hs Θ h.ker hvH hodd]
+    rw [Monster.GMS.orderOf_conj_aux, orderOf_image_eq Hs Θ h.ker hvH hodd]
     exact hodd
 
 theorem E5Act.mem_Cv_iff [Finite G] [CharP K 2] (h : E5Act hL M₀ ψ Θ)
@@ -308,7 +303,7 @@ variable
 theorem E3L45World.factors (hW : E3L45World M Q Z B z v) :
     ∃ x y : G, IsConj z x ∧ IsConj z y ∧ x ∈ H0 M Z ∧ y ∈ H0 M Z ∧ x ∉ Q ∧ y ∉ Q ∧ v = x * y := by
   have Hs : StrothHyp M Q Z := hW.hStroth
-  have hQ2 : IsPGroup 2 Q := isPGroup_Q' Hs
+  have hQ2 : IsPGroup 2 Q := Stroth80.isPGroup_Q Hs
   obtain ⟨⟨x₀, y₀, hx₀, hy₀, hx₀z, hy₀z, hv⟩, hv_odd, hv1⟩ := hW.hv
   have hv1' : orderOf v ≠ 1 := by omega
   have hvM : v ∈ M := hW.v_mem_H0.1

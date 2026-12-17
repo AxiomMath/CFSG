@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.KGFact1295Ct
 public import CFSG.Quasithin.SteinbergCDBinaryLinearAutIndexThree
 public import CFSG.LocalAnalysis.SignalizerFunctor.SubgroupProductIndices
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,12 +33,6 @@ theorem card_eq_of_modO2 {M : Type} [Group M] [Finite M] {B : Subgroup M}
     rw [Nat.card_congr e.toEquiv, card_SL_eq (by norm_num), Nat.card_zmod]
     decide
   rw [h1, h2, hr]
-
-theorem not_nine_dvd (r : ℕ) : ¬ 9 ∣ 168 * 2 ^ r := by
-  intro h
-  have hc : Nat.Coprime 9 (2 ^ r) := Nat.Coprime.pow_right r (by norm_num)
-  have := hc.dvd_of_dvd_mul_right h
-  omega
 
 theorem noE9_of_not_dvd {M : Type*} [Group M] [Finite M] {H : Subgroup M}
     (h : ¬ 9 ∣ Nat.card H) : NoE9 H := by
@@ -94,7 +90,7 @@ theorem classify {B : Subgroup SL₅}
       exact hx
     obtain ⟨b, hb, u, hu, rfl⟩ := Set.mem_mul.1 hx'
     obtain ⟨k, hk⟩ := isPGroup_unitriangular_charTwo (K := ZMod 2) (n := 5) (by norm_num) ⟨u, hu⟩
-    obtain ⟨b', hb', e⟩ := CFSG.Quasithin.A4.exists_pow_mul_eq hb (hU hu) (2 ^ k)
+    obtain ⟨b', hb', e⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hb (hU hu) (2 ^ k)
     have hu1 : u ^ 2 ^ k = 1 := congrArg Subtype.val hk
     refine ⟨k, ?_⟩
     rw [e, hu1, mul_one]
@@ -189,13 +185,13 @@ theorem exists_conj_of_normalizes {B : Subgroup SL₅} {J : Set ℕ}
     have hgU : g ∈ unitriangular 5 (ZMod 2) := by
       have h1 := hαU
       rw [hmap, BinaryParabolic.map_graphAut_unitriangular] at h1
-      have hg' := CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq h1
+      have hg' := mem_normalizer_of_map_conj_eq' h1
       rwa [normalizer_unitriangular, BinaryParabolic.upperTriangular_eq_unitriangular] at hg'
     have hQ : (flagStabilizer 5 (ZMod 2) J).map α.toMonoidHom = flagStabilizer 5 (ZMod 2) J := by
       rw [← hBJ, Subgroup.map_sup, hαB, hαU]
     have hfix : ∀ I : Set ℕ, (flagStabilizer 5 (ZMod 2) I).map (MulAut.conj g).toMonoidHom =
         flagStabilizer 5 (ZMod 2) I := fun I =>
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+      map_conj_eq_of_mem_normalizer'
         (Subgroup.le_normalizer (unitriangular_le_flag I hgU))
     rcases hJ with rfl | rfl
     · rw [hmap, map_graphAut_34, hfix] at hQ

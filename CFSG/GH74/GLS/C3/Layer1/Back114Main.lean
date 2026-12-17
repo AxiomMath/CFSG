@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Back114W
 public import CFSG.GH74.GLS.C3.Layer1.BackAuxSA
 public import CFSG.GH74.GLS.C3.Layer1.BackStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -117,8 +118,8 @@ theorem conj_W_le_U (h : IsAConfigW n x K T Q S a) :
     refine ⟨(a⁻¹ * g * a) * w * (a⁻¹ * g * a)⁻¹, hw', ?_⟩
     show a * ((a⁻¹ * g * a) * w * (a⁻¹ * g * a)⁻¹) * a⁻¹ = g * (a * w * a⁻¹) * g⁻¹
     group
-  · rw [hA, card_map_conj]
-    exact TwoThin.card_pPrimeCoreOf_odd C
+  · rw [hA, card_map_mulAutConj]
+    exact Stage2.Signalizer.L52Two.odd_card_O C
 
 theorem U_le_W (h : IsAConfigW n x K T Q S a)
     (hA2 : ∀ u ∈ centralizer ((Ysub x K T a : Subgroup G) : Set G),
@@ -126,8 +127,8 @@ theorem U_le_W (h : IsAConfigW n x K T Q S a)
     pPrimeCoreOf 2 (centralizer ((Ysub x K T a : Subgroup G) : Set G)) ≤
       pPrimeCoreOf 2 (centralizer ({x} : Set G)) := by
   intro u hu
-  have hodd := odd_orderOf_of_mem_pPrimeCoreOf hu
-  have huY : u ∈ centralizer ((Ysub x K T a : Subgroup G) : Set G) := TwoThin.pPrimeCoreOf_le _ hu
+  have hodd := LU.Local.odd_orderOf_pPrimeCoreOf hu
+  have huY : u ∈ centralizer ((Ysub x K T a : Subgroup G) : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hu
   exact h.odd_mem_W (hA2 u huY hodd) hodd
 
 theorem a_mem_normalizer_W (h : IsAConfigW n x K T Q S a)
@@ -137,7 +138,7 @@ theorem a_mem_normalizer_W (h : IsAConfigW n x K T Q S a)
   set W : Subgroup G := pPrimeCoreOf 2 (centralizer ({x} : Set G)) with hW
   have hle : W.map (MulAut.conj a).toMonoidHom ≤ W := (h.conj_W_le_U).trans (h.U_le_W hA2)
   have hcard : Nat.card ↥W ≤ Nat.card ↥(W.map (MulAut.conj a).toMonoidHom) := by
-    rw [card_map_conj]
+    rw [card_map_mulAutConj]
   have heq : W.map (MulAut.conj a).toMonoidHom = W := Subgroup.eq_of_le_of_card_ge hle hcard
   rw [mem_normalizer_iff]
   intro w

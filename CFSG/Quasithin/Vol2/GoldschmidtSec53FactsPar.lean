@@ -10,14 +10,6 @@ open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem even_card_of_isPGroup_two {Z : Subgroup G} (hZ : IsPGroup 2 Z) (hne : Z ≠ ⊥) :
-    Even (Nat.card Z) := by
-  obtain ⟨k, hk⟩ := hZ.exists_card_eq
-  rcases k with _ | k
-  · exact absurd (Subgroup.eq_bot_of_card_eq Z (by simpa using hk)) hne
-  · rw [hk, pow_succ]
-    exact even_two.mul_left _
-
 theorem odd_ncard_nonone {Z : Subgroup G} (hZ : IsPGroup 2 Z) (hne : Z ≠ ⊥) :
     Odd {x : G | x ∈ Z ∧ x ≠ 1}.ncard := by
   have h1 : {x : G | x ∈ Z ∧ x ≠ 1} = (Z : Set G) \ {1} := by
@@ -25,7 +17,7 @@ theorem odd_ncard_nonone {Z : Subgroup G} (hZ : IsPGroup 2 Z) (hne : Z ≠ ⊥) 
     simp
   have h2 := Set.ncard_sdiff_singleton_of_mem (s := (Z : Set G)) Z.one_mem
   have h3 : (Z : Set G).ncard = Nat.card Z := (Nat.card_coe_set_eq (Z : Set G)).symm
-  obtain ⟨r, hr⟩ := even_card_of_isPGroup_two hZ hne
+  obtain ⟨r, hr⟩ := CGT.PushingUpLit.A4.L35.even_card_of_isPGroup hZ hne
   have hpos : 0 < Nat.card Z := Nat.card_pos
   rw [h1, h2, h3]
   exact ⟨r - 1, by omega⟩
@@ -112,12 +104,12 @@ theorem exists_conj_mem_centerOf_of_transitive {S T C Z₁ Z₂ : Subgroup G} (h
       exact hC₂ x hx.1 y hy.1 hx.2 hy.2
   · refine key {x | x ∈ centerOf S ∧ x ∉ Z₁ ∧ x ∉ Z₂} ?_ ?_ ?_ ?_ u ⟨hu, hu₁, hu₂⟩
     · rintro t ht x ⟨hx, hx1, hx2⟩
-      exact ⟨conj_mem_centerOf (hTS ht) hx, fun h => hx1 ((hinvN Z₁ hT₁ t ht x).mp h),
+      exact ⟨F112R.St84.u4q_conj_mem_centerOf (hTS ht) hx, fun h => hx1 ((hinvN Z₁ hT₁ t ht x).mp h),
         fun h => hx2 ((hinvN Z₂ hT₂ t ht x).mp h)⟩
     · exact odd_ncard_third hZ₁ hZ₂ hZ₁₂
-        (even_card_of_isPGroup_two (hS2.to_le (hZ₁.trans hcS)) hne₁)
-        (even_card_of_isPGroup_two (hS2.to_le (hZ₂.trans hcS)) hne₂)
-        (even_card_of_isPGroup_two (hS2.to_le hcS) (fun h => hne₁ (by
+        (CGT.PushingUpLit.A4.L35.even_card_of_isPGroup (hS2.to_le (hZ₁.trans hcS)) hne₁)
+        (CGT.PushingUpLit.A4.L35.even_card_of_isPGroup (hS2.to_le (hZ₂.trans hcS)) hne₂)
+        (CGT.PushingUpLit.A4.L35.even_card_of_isPGroup (hS2.to_le hcS) (fun h => hne₁ (by
           rw [eq_bot_iff]; exact (hZ₁.trans h.le))))
     · exact fun x hx => hx.1
     · intro x hx y hy

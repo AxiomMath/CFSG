@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.U3S1347P4B
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.H13.U3S132210B
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -53,8 +55,8 @@ theorem s1347_four_count (S : A6.Setting134 G T L V)
   have hR₂2 : IsPGroup 2 R₂ := pCoreOf_isPGroup 2 _
   have hON : L ⊔ T ≤ normalizer (O : Set G) := le_normalizer_pCoreOf 2 _
   have hR₂N : R₂ ≤ normalizer (O : Set G) := hR₂T.trans (le_sup_right.trans hON)
-  have hcO : c ∈ normalizer (O : Set G) := hON (mem_sup_left hcL)
-  have hcR₂ : c ∈ normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 _ (mem_sup_left hcL2)
+  have hcO : c ∈ normalizer (O : Set G) := hON (Subgroup.mem_sup_left hcL)
+  have hcR₂ : c ∈ normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hcL2)
   have hupper : C.relIndex R₂ ≤ 64 := s134_relIndex_R2_le S hB hcL2 hc3
   have hb : 4 ≤ (O ⊔ (R₂ ⊓ C)).relIndex R₂ := by
     rcases relIndex_sup_eq_one_or hc3 hR₂2 hOR hR₂N hcO hcR₂ with h | h

@@ -10,30 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private theorem s15k_jp_s3_altDn_three_ker : (FFModel.altDn 3).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 = ⊥
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 3 * G6.allOnes 3 = 1 := by decide +kernel
-  have hnot : G6.allOnes 3 ∉ G6.coreMod 3 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 3) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 3) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
-
 theorem s15k_jp_s3 {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {J : Subgroup (MulAut W)} {R : Subgroup W} (hst : ∀ j ∈ J, ∀ r ∈ R, j r ∈ R)
     (hR : Nat.card R = 4) (hJ : Nat.card J = 6)

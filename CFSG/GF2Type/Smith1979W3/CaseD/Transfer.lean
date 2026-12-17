@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979W3.CaseD.Perm8
 public import CFSG.GF2Type.Smith1979W3.CaseD.TypeDict
 public import CFSG.LargeExtraspecial.Types
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaSix Matrix E
   CFSG.LargeExtraspecial CFSG.RankThree.OrthogonalInvolutions
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
-
-theorem sub_eq_add_of_module_zmod_two {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-    (v w : W) : v - w = v + w := by
-  have hneg : -w = w := by
-    rw [neg_eq_iff_add_eq_zero]
-    have h2 : w + w = 0 := by
-      have h : (1 + 1 : ZMod 2) • w = 0 := by
-        rw [show (1 + 1 : ZMod 2) = 0 from by decide, zero_smul]
-      rwa [add_smul, one_smul] at h
-    exact h2
-  rw [sub_eq_add_neg, hneg]
 
 @[expose] noncomputable def mLin :
     Perm (Fin 8) →* ((ι6 → ZMod 2) ≃ₗ[ZMod 2] (ι6 → ZMod 2)) :=
@@ -107,13 +98,13 @@ theorem mem_commImage_iff (σ : Perm (Fin 8)) (y : ι6 → ZMod 2) :
     rw [commImage, Finset.mem_image] at hy
     obtain ⟨w, -, hw⟩ := hy
     refine ⟨permLin E σ (E.symm w) - E.symm w, sub_mem_commSpace _ _, ?_⟩
-    rw [sub_eq_add_of_module_zmod_two, map_add, E_permLin, LinearEquiv.apply_symm_apply, ← hw,
+    rw [e_sub, map_add, E_permLin, LinearEquiv.apply_symm_apply, ← hw,
       add_comm]
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨v, hv⟩ := mem_commSpace.mp hx
     rw [commImage, Finset.mem_image]
     refine ⟨E v, Finset.mem_univ _, ?_⟩
-    rw [← hv, sub_eq_add_of_module_zmod_two, map_add, E_permLin, add_comm]
+    rw [← hv, e_sub, map_add, E_permLin, add_comm]
 
 theorem card_commImage_eq (σ : Perm (Fin 8)) :
     (commImage σ).card = Nat.card (commSpace (permLin E σ)) := by

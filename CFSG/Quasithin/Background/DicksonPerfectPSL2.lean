@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.DicksonPerfectBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.Quasithin.Dickson
 
 open CFSG.Glauberman.Dickson CFSG.GorensteinWalter
 open scoped commutatorElement
-
-theorem not_isSolvable_alt_five : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hnc : ¬ ∀ a b : alternatingGroup (Fin 5), a * b = b * a := by decide +kernel
-  exact fun h => hnc (IsSimpleGroup.comm_iff_isSolvable.2 h)
 
 theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
   rw [Nat.card_eq_fintype_card]
@@ -85,7 +81,7 @@ theorem overgroup_alternating_five_psl2_prime
     have hMs : Group.IsSolvable M :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hML)
         (Subgroup.inclusion_injective hML)
-    exact not_isSolvable_alt_five
+    exact not_isSolvable_alternatingGroup_five
       (Group.isSolvable_of_isSolvable_injective (f := eM.symm.toMonoidHom) eM.symm.injective)
   · exact Or.inl h
   · right

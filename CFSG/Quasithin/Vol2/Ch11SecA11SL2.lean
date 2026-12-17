@@ -14,17 +14,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-omit [Field K] in
-theorem exists_finset_card_four [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) :
-    ∃ s : Finset K, s.card = 4 := by
-  have := Fintype.ofFinite K
-  have hle : 4 ≤ (Finset.univ : Finset K).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hK]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq hle
-  exact ⟨s, hs⟩
-
 theorem isQuasisimple_SL2 (h4 : ∃ s : Finset K, s.card = 4) :
     CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) K) := by
   have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := K) (n := 2) le_rfl (Or.inr h4)
@@ -53,13 +42,13 @@ theorem isSimpleGroup_SL2 [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K =
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hK
   obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl
-    (Or.inr (exists_finset_card_four hn hK))
+    (Or.inr (H13.NQCat.exists_finset_card_four_of_card hn hK))
   exact (CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)).symm.isSimpleGroup
 
 theorem isQuasisimple_of_mulEquiv_SL2 [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
     {X : Type*} [Group X] (e : X ≃* Matrix.SpecialLinearGroup (Fin 2) K) :
     CFSG.IsQuasisimple X :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-    (isQuasisimple_SL2 (exists_finset_card_four hn hK))
+    (isQuasisimple_SL2 (H13.NQCat.exists_finset_card_four_of_card hn hK))
 
 end CFSG.Quasithin.Vol2.Ch11.SecA

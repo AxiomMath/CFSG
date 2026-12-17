@@ -12,6 +12,11 @@ public import Certificates.Kernel.SporSch.Tits.Inv2266M
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -41,11 +46,6 @@ theorem all5_of_nil {L : Array Level} {p : Array Nat → Bool}
   · rfl
 
 theorem ndK : (baseArr 1755 titsKBase).toList.Nodup := by decide
-theorem ndS : (baseArr 1755 titsSBase).toList.Nodup := by decide
-
-theorem canTRS : allN 5 (fun i => allN (rcnt (TitsS.LR i)) (fun a =>
-    canonK 1755 11 (mask 11) (1755 * 11) (trAt 1755 (1755 * 11) TitsS.LR TitsS.TR i a))) = true := by
-  quickRfl
 
 theorem sKs {X : Nat} (cX : C X) (h : sK X = true) :
     siftA 1755 (rawLevels 1755 titsKArrs (baseArr 1755 titsKBase)) (baseArr 1755 titsKBase) 0
@@ -73,28 +73,11 @@ theorem wq {j m : Nat} (hj : j ∈ jL) (hm : m ∈ uL) : sK (W m j) = true ∧ C
 theorem ult : ∀ m ∈ uL, m < 32 := by decide
 
 theorem cFL {m : Nat} (hm : m < 32) : C (FL.getD m 0) :=
-  fArrs_eq.2 _ (getD_mem (by rw [FL_len]; exact hm))
+  fArrs_eq.2 _ (CFSG.getD_mem (by rw [FL_len]; exact hm))
 
 theorem fA_eq {m : Nat} (hm : m < 32) : fA m = unpack 1755 11 (FL.getD m 0) := by
   unfold fA
   rw [fArrs_eq.1, getD_mapU (by rw [FL_len]; exact hm)]
-
-theorem tw_eq {X P V W : Array Nat} {σ p ν ν' : Equiv.Perm (Fin 1755)} (hX : Rep 1755 X σ)
-    (hP : Rep 1755 P p) (hV : Rep 1755 V ν) (hW : Rep 1755 W ν')
-    (hrel : compA 1755 W P = compA 1755 P V) :
-    commA (compA 1755 X P) V = eqA 1755 (compA 1755 X W) (compA 1755 V X) := by
-  have hPV := rep_compA hP hV
-  rw [← hrel] at hPV
-  have e : ν' * p = p * ν := Rep.unique (rep_compA hW hP) hPV
-  unfold commA
-  rw [Bool.eq_iff_iff, eqA_iff (rep_compA (rep_compA hX hP) hV) (rep_compA hV (rep_compA hX hP)),
-    eqA_iff (rep_compA hX hW) (rep_compA hV hX)]
-  constructor
-  · intro h
-    have h' : σ * ν' * p = ν * σ * p := by rw [mul_assoc, e, ← mul_assoc, h, mul_assoc]
-    exact mul_right_cancel h'
-  · intro h
-    rw [mul_assoc, ← e, ← mul_assoc, h, mul_assoc]
 
 theorem tw2_eq {X P V W Z : Array Nat} {σ p ν ν' ζ : Equiv.Perm (Fin 1755)} (hX : Rep 1755 X σ)
     (hP : Rep 1755 P p) (hV : Rep 1755 V ν) (hW : Rep 1755 W ν') (hZ : Rep 1755 Z ζ)
@@ -146,7 +129,7 @@ theorem cT_eq : NLoc.cT (gptR t0 t1 t2 t3 t4) =
       bc htr (i := 11) (by decide), bc htr (i := 12) (by decide), Bool.and_assoc]
   rw [e]
   congr 1
-  exact all_congr_mem fun j hj => any_congr_mem fun m hm => bt htr hj hm
+  exact CFSG.all_eq_of fun j hj => CFSG.KTabPack.any_congr_mem fun m hm => bt htr hj hm
 
 theorem repX : ∃ σ, Rep 1755 (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4)) σ := by
   obtain ⟨⟨a0, h0, rfl⟩, ⟨a1, h1, rfl⟩, ⟨a2, h2, rfl⟩, ⟨a3, h3, rfl⟩, ⟨a4, h4, rfl⟩⟩ := htr
@@ -170,7 +153,7 @@ theorem cTP_eq : cTP (gptR t0 t1 t2 t3 t4) =
     obtain ⟨ν', hν'⟩ := repK (vq hi).2.2.1 (vq hi).2.1
     rw [baseTwG_eq bindsK TitsK.head TitsK.hl (NS := 220) (CH := 8) (by norm_num) TitsK.hs ndK htr
       (vq hi).2.2.1 (sKs (vq hi).2.2.1 (vq hi).2.1) cv (sKs cv (vq hi).1), vA_eq (jlt i hi), pi_eq,
-      tw_eq hσ hp1 hν hν' (hrel hi)]
+      Batch27583.tw_eq hσ hp1 hν hν' (hrel hi)]
   have tt {j m : Nat} (hj : j ∈ jL) (hm : m ∈ uL) :
       baseTw TitsK.BP 5 (gptR t0 t1 t2 t3 t4) (pgR (VQ j)) (pgR (W m j)) =
         eqA 1755 (compA 1755 (compA 1755 (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4))
@@ -200,7 +183,7 @@ theorem cTP_eq : cTP (gptR t0 t1 t2 t3 t4) =
       tc (i := 11) (by decide), tc (i := 12) (by decide), Bool.and_assoc]
   rw [e]
   congr 1
-  exact all_congr_mem fun j hj => any_congr_mem fun m hm => tt hj hm
+  exact CFSG.all_eq_of fun j hj => CFSG.KTabPack.any_congr_mem fun m hm => tt hj hm
 
 end KPart
 
@@ -262,8 +245,6 @@ theorem cancel {X : Array Nat} (hX : X.size = 1755) :
   rw [pi_eq, piInv_eq]
   exact cancelG hX hp1 hinv fun i hi => by rw [unpack_getT hi]; exact rI i hi
 
-theorem unpack_size' (P : Nat) : (unpack 1755 11 P).size = 1755 := by simp [unpack]
-
 theorem inS_false {g : Array Nat} (hz : g[pg 11 (mask 11) TitsS.BP 0]! < 1755)
     (h : out0 (g[pg 11 (mask 11) TitsS.BP 0]!) = true) : inS g = false := by
   have hb0 : (baseArr 1755 titsSBase)[0]! = pg 11 (mask 11) TitsS.BP 0 :=
@@ -279,7 +260,7 @@ include htr
 
 theorem gX : ∀ q < 1755, (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4))[q]! =
     gptR t0 t1 t2 t3 t4 q ∧ gptR t0 t1 t2 t3 t4 q < 1755 := by
-  obtain ⟨k0, k1, k2, k3, k4⟩ := canOf canTRS htr
+  obtain ⟨k0, k1, k2, k3, k4⟩ := canOf Batch27580.canTRS htr
   obtain ⟨-, hg⟩ := gpt_facts k0 k1 k2 k3 k4
   intro q hq
   rw [gptR_eq]
@@ -299,7 +280,7 @@ theorem notInT_of {x : Array Nat} {gx : Nat → Nat} (hx : ∀ q < 1755, x[q]! =
       pg 11 (mask 11) YI (gx (pg 11 (mask 11) Y b)) ∧
       pg 11 (mask 11) YI (gx (pg 11 (mask 11) Y b)) < 1755 := by
     intro b hb'
-    rw [compA_get hb', yi_eq, yArr_eq.1, unpack_getT hb', compA_get (rY b hb'), (hx _ (rY b hb')).1,
+    rw [OddCore.compA_get hb', yi_eq, yArr_eq.1, unpack_getT hb', OddCore.compA_get (rY b hb'), (hx _ (rY b hb')).1,
       unpack_getT (hx _ (rY b hb')).2]
     exact ⟨rfl, rYI _ (hx _ (rY b hb')).2⟩
   have hb0 : b0 = pg 11 (mask 11) TitsS.BP 0 := rfl
@@ -313,7 +294,7 @@ theorem notInT_of {x : Array Nat} {gx : Nat → Nat} (hx : ∀ q < 1755, x[q]! =
       CFSG.Quasithin.piInv)[pg 11 (mask 11) TitsS.BP 0]! =
       pg 11 (mask 11) YI (gx (pg 11 (mask 11) Y (pg 11 (mask 11) PiI
         (pg 11 (mask 11) TitsS.BP 0)))) := by
-    rw [compA_get hb, piInv_eq, unpack_getT hb]
+    rw [OddCore.compA_get hb, piInv_eq, unpack_getT hb]
     exact (ev _ (rPI _ hb)).1
   rw [inS_false (g := compA 1755 (compA 1755 (compA 1755 (invCand 1755 (yArr ())) x) (yArr ()))
     CFSG.Quasithin.piInv) (by rw [e2]; exact (ev _ (rPI _ hb)).2) (by rw [e2]; exact h.2)]
@@ -324,10 +305,10 @@ theorem inK_eq : inK (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4)) 
   have hKS : ∀ j < 7, siftA 1755 (rawLevels 1755 titsSArrs (baseArr 1755 titsSBase))
       (baseArr 1755 titsSBase) 0 titsKArrs[j]! = true := fun j hj => by
     rw [bindsK.2.2.2.2.1 j hj]
-    have c := allN_spec canK j hj
+    have c := allN_spec CertificateChecks.KernelSporSch.TitsCentral.canK j hj
     exact siftK_soundR bindsS permS TitsS.hl rfl (hi_of c) (range_of_canonK c) (allN_spec kInS j hj)
   rw [ktKB_eq bindsK permK TitsK.hl bindsS TitsS.head TitsS.hl (NS := 220) (CH := 8) (by norm_num)
-    TitsS.hs ndS hKS htr]
+    TitsS.hs TitsCentral.ndSc hKS htr]
   rfl
 
 theorem pS_of (h : PS t0 t1 t2 t3 t4 = true) :
@@ -344,7 +325,7 @@ theorem pS_of (h : PS t0 t1 t2 t3 t4 = true) :
           gptR t0 t1 t2 t3 t4 (pg 11 (mask 11) Pi q) < 1755 := by
         obtain ⟨-, -, -, rP⟩ := canonK_facts cPi
         intro q hq
-        rw [compA_get hq, pi_eq, unpack_getT hq]
+        rw [OddCore.compA_get hq, pi_eq, unpack_getT hq]
         exact gX htr _ (rP q hq)
       rw [notInT_of (gX htr) h.1, notInT_of hx' h.2]
       rfl
@@ -400,11 +381,11 @@ theorem c34 : eqA 1755 (compA 1755 (vProd [4, 5]) (vA 10))
 
 theorem c5 : (List.range 32).all (fun m => m % 8 == 0 ||
     kWords.any fun w => !commA (fA m) (vProd w)) = true := by
-  refine (all_congr_mem fun m hm => ?_).trans f4
+  refine (CFSG.all_eq_of fun m hm => ?_).trans f4
   have hm' : m < 32 := List.mem_range.1 hm
   have cF := cFL hm'
   congr 1
-  refine any_congr_mem fun w hw => ?_
+  refine CFSG.KTabPack.any_congr_mem fun w hw => ?_
   obtain ⟨hv, cv⟩ := vProd_eq (kw_lt w hw)
   rw [fA_eq hm', hv]
   unfold commA
@@ -413,15 +394,15 @@ theorem c5 : (List.range 32).all (fun m => m % 8 == 0 ||
 
 theorem c6 : (List.range 32).all (fun m => m % 4 == 0 ||
     kWords.any fun w => !commInU11 (fA m) (vProd w)) = true := by
-  refine (all_congr_mem fun m hm => ?_).trans f5
+  refine (CFSG.all_eq_of fun m hm => ?_).trans f5
   have hm' : m < 32 := List.mem_range.1 hm
   have cF := cFL hm'
   congr 1
-  refine any_congr_mem fun w hw => ?_
+  refine CFSG.KTabPack.any_congr_mem fun w hw => ?_
   obtain ⟨hv, cv⟩ := vProd_eq (kw_lt w hw)
   unfold commInU11
   congr 1
-  refine any_congr_mem fun u hu => ?_
+  refine CFSG.KTabPack.any_congr_mem fun u hu => ?_
   have hu' := ult u hu
   have cU := cFL hu'
   rw [fA_eq hm', fA_eq hu', hv, cmpU cF cv, cmpU cU cv, cmpU (cmpC cU cv) cF,
@@ -429,13 +410,13 @@ theorem c6 : (List.range 32).all (fun m => m % 4 == 0 ||
   rfl
 
 theorem c14 : (List.range 32).all (fun m => m % 4 == 0 || !commInU10 (yArr ()) (fA m)) = true := by
-  refine (all_congr_mem fun m hm => ?_).trans f7
+  refine (CFSG.all_eq_of fun m hm => ?_).trans f7
   have hm' : m < 32 := List.mem_range.1 hm
   have cF := cFL hm'
   have cY := yArr_eq.2
   congr 2
   unfold commInU10
-  refine any_congr_mem fun i hi => ?_
+  refine CFSG.KTabPack.any_congr_mem fun i hi => ?_
   have hi' : 4 * i < 32 := by have := List.mem_range.1 hi; omega
   have cU := cFL hi'
   rw [fA_eq hm', fA_eq hi', yArr_eq.1, cmpU cY cF, cmpU cU cF, cmpU (cmpC cU cF) cY,
@@ -487,7 +468,5 @@ end CertificateChecks.Batch27586
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27586 : Certificates.TitsAschbacherNLocal.nlocCheck () = true := CertificateChecks.Batch27586.nloc_ok
 
 end Certificates

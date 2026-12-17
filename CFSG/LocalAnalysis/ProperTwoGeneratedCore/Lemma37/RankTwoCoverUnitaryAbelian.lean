@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralTwoCoverTransfer
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -109,9 +110,9 @@ theorem commute_of_map_mem_center (hψ : Function.Surjective ψ)
     · have hx : ψ x = ψ w * ψ (w⁻¹ * x) := by rw [← map_mul, mul_inv_cancel_left]
       have hx' : ψ x' = ψ w' * ψ (w'⁻¹ * x') := by rw [← map_mul, mul_inv_cancel_left]
       rw [map_commutatorElement, hx, hx',
-        CFSG.ProperTwoGeneratedCore.CentralTwoCover.commutatorElement_central_mul_left
+        commutator_central_mul_left
           (fun g => (Subgroup.mem_center_iff.mp hw g)),
-        CFSG.ProperTwoGeneratedCore.CentralTwoCover.commutatorElement_central_mul_right
+        commutator_central_mul_right
           (fun g => (Subgroup.mem_center_iff.mp hw' g))]
   obtain ⟨y, hyY, hyw⟩ := hRY (hZR hw₁)
   have hz : ψ (y⁻¹ * w₁) = 1 := by rw [map_mul, map_inv, hyw, inv_mul_cancel]

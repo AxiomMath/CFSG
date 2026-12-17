@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1379c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -73,7 +77,7 @@ theorem cLT_le_T (hhat : ¬ IsHatA6 L) :
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := S.h13.sylow.1 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := A5.pow_mem_mul_of_normalizes hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (V : Set G) := Subgroup.pow_mem _ hxC _
     rw [he] at hC
@@ -108,9 +112,9 @@ theorem le_normalizer_cLT :
     L ⊔ T ≤ Subgroup.normalizer (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :
       Set G) := by
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le S.frame.L_le S.frame.T_le
-  refine A5.le_normalizer_of_forall_conj_mem fun g hg c hc => ⟨?_, ?_⟩
+  refine CFSG.le_normalizer_of_conj fun g hg c hc => ⟨?_, ?_⟩
   · exact (L ⊔ T).mul_mem ((L ⊔ T).mul_mem hg hc.1) ((L ⊔ T).inv_mem hg)
-  · exact A5.conj_mem_centralizer_of_mem_normalizer (hLTV hg) hc.2
+  · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLTV hg) hc.2
 
 theorem exists_g0135 : ∃ g : ↥(Subgroup.normalizer (V : Set G)), (g : G) ∈ L ∧
     S.frame.ρ g = swap 0 1 * swap 3 5 :=
@@ -333,7 +337,7 @@ theorem cLT_le_normalizer_VHg :
   have hgN : (C.g : G) ∈ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     S.le_normalizer_cLT (le_sup_left (a := L) C.g_mem)
-  refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
   rw [mem_VHg] at hx ⊢
   have hq' : (C.g : G) * q * (C.g : G)⁻¹ ∈ (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) :=
     (Subgroup.mem_normalizer_iff.mp hgN q).mp hq
@@ -348,7 +352,7 @@ theorem cLT_le_normalizer_VHg :
 omit hab in
 theorem cLT_le_normalizer_I :
     (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (C.I : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
   have h1 := S.cLT_le_normalizer_VH hNS h13315 h1356two hH hhat hq
   have h2 := C.cLT_le_normalizer_VHg hNS h13315 h1356two hH hhat hq
   have hle : conjClosure V H ⊔ C.VHg ≤ C.I.comap (MulAut.conj q).toMonoidHom := by
@@ -375,10 +379,10 @@ theorem W_le_normalizer_A :
   constructor
   · rintro ⟨ha1, ha2⟩
     exact ⟨(Subgroup.mem_normalizer_iff.mp h1 a).mp ha1,
-      A5.conj_mem_centralizer_of_mem_normalizer hxN ha2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN ha2⟩
   · rintro ⟨ha1, ha2⟩
     refine ⟨(Subgroup.mem_normalizer_iff.mp h1 a).mpr ha1, ?_⟩
-    have := A5.conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ hxN) ha2
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ hxN) ha2
     simpa [mul_assoc] using this
 
 end Hat

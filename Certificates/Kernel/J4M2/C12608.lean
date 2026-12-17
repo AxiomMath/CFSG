@@ -31,7 +31,7 @@ theorem v2N_natV2 {n : Nat} (hn : n < 2 ^ 112) : v2N (natV2 n) = n := by
   apply Nat.eq_of_testBit_eq
   intro k
   by_cases hk : k < 112
-  · rw [← testBit_v2N _ (by omega)]
+  · rw [← CFSG.KC.J4Q.testBit_V2 _ (by omega)]
     exact V2.ofFn_testBit _ hk
   · have hle : 2 ^ 112 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
     have h1 : v2N (natV2 n) < 2 ^ 112 := v2N_lt112 (V2.ofFn_wf _)
@@ -209,9 +209,6 @@ theorem c0pKOK_ok : c0pKOK = true := by
   · rw [dist_eq (R := fun f : Bool × Nat => qNFRows f.1 f.2) (K := fun f => qNFK f.1 f.2)
       (fun f => qNF_enc f.1 f.2)]
     exact h4
-
-open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction in
-theorem c12608 : c0pKOK = true := c0pKOK_ok
 
 end CertificateChecks.KernelJ4M2
 

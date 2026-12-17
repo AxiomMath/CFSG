@@ -46,7 +46,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
@@ -198,11 +197,6 @@ theorem rootDetectAt_spinPlus {F : Type} [Field F] [Finite F] [CharP F 2] {n f :
 end RootDetectSpin
 
 section Family
-
-theorem ggU_pOmegaPlus {n f : ℕ} (hn : 3 ≤ n) :
-    ggU .POmegaPlus n f = ⟨spinGroup (quadPlus n (GaloisField 2 f)),
-      plusDatum n (GaloisField 2 f) hn⟩ := by
-  simp only [ggU, lieUniversal, hn, ↓reduceDIte]
 
 theorem ggRootDetect_pOmegaPlus : GGRootDetect .POmegaPlus := by
   refine ggRootDetect_of_rootDetectAt fun n f hadm _ => ?_

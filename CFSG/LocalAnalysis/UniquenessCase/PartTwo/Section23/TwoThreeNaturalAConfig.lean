@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22rr
 public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveCases
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeFourteenFiveTransport
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -22,40 +24,6 @@ open CFSG.Blueprint (LieModel)
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem eq_bot_of_perfect_of_isPGroup_two {H : Type*} [Group H] [Finite H]
-    {B : Subgroup H} (hB : ⁅B, B⁆ = B) (hB2 : IsPGroup 2 B) : B = ⊥ := by
-  have := Fact.mk Nat.prime_two
-  have : Group.IsNilpotent B := hB2.isNilpotent
-  have htop : _root_.commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
-
-private theorem nontrivial_bar2_of_perfect {H : Type} [Group H] [Finite H] {Y : Subgroup H}
-    (hperf : ⁅Y, Y⁆ = Y) (hne : Y ≠ ⊥) : Nontrivial (Bar2 Y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hnt
-  rw [not_nontrivial_iff_subsingleton] at hnt
-  have htop : CFSG.pCore 2 ↥Y = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    have hx : (QuotientGroup.mk x : Bar2 Y) = 1 := Subsingleton.elim _ _
-    exact (QuotientGroup.eq_one_iff x).mp hx
-  have hP : IsPGroup 2 ↥(CFSG.pCore 2 ↥Y) := CFSG.pCore_isPGroup
-  rw [htop] at hP
-  exact hne (eq_bot_of_perfect_of_isPGroup_two hperf (hP.of_equiv Subgroup.topEquiv))
 
 omit [Finite G] in
 private theorem le_centralizer_of_barSub_eq_bot {A X : Subgroup G} (hA : IsElemAbelian 2 A)
@@ -85,7 +53,7 @@ private noncomputable def bar2Map {A X : Subgroup G} (hA : IsElemAbelian 2 A)
         QuotientGroup.eq_one_iff]
       have hle : (CFSG.pCore 2 ↥X).map (barSubHom hA X hX) ≤
           CFSG.pCore 2 ↥(barSub (⊥ : Subgroup G) A hA X) :=
-        CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup
+        SteinbergCC.le_pCore_of_normal_of_isPGroup
           (Subgroup.Normal.map CFSG.pCore_normal _ (barSubHom_surjective hA X hX))
           (CFSG.pCore_isPGroup.map _)
       exact hle ⟨x, hx, rfl⟩)
@@ -125,7 +93,7 @@ private theorem commutator_le_pCoreOf_of_ne' {M K K' : Subgroup G} (hK : K ∈ c
       rw [Subgroup.map_commutator]
       exact hcomm
     rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
-  rw [CFSG.GroupTheory.commutator_subgroupOf_eq hK.1.le hK'.1.le] at hsub
+  rw [qd46_commutator_subgroupOf hK.1.le hK'.1.le] at hsub
   have hM : ⁅K, K'⁆ ≤ M := Subgroup.commutator_le_of_le hK.1.le hK'.1.le
   intro x hx
   exact ⟨⟨x, hM hx⟩, hsub hx, rfl⟩
@@ -136,7 +104,7 @@ private theorem barSub_commutator_eq {A X Y : Subgroup G} (hA : IsElemAbelian 2 
     barSub (⊥ : Subgroup G) A hA ⁅X, Y⁆ =
       ⁅barSub (⊥ : Subgroup G) A hA X, barSub (⊥ : Subgroup G) A hA Y⁆ := by
   unfold barSub
-  rw [← CFSG.GroupTheory.commutator_subgroupOf_eq hX hY, Subgroup.map_commutator]
+  rw [← qd46_commutator_subgroupOf hX hY, Subgroup.map_commutator]
 
 omit [Finite G] in
 private theorem isPGroup_barSub_two {A X : Subgroup G} (hA : IsElemAbelian 2 A)
@@ -281,7 +249,7 @@ private theorem eq_L_or_eq_sup_conj_aux
   refine ⟨t, htT, ?_, hsup⟩
   clear hG2 h3D4 h2F4
   intro heq
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have hKstab : K ≤ stabTil (⊥ : Subgroup G) A :=
     (CFSG.Quasithin.A3.subnormal_le hK.1).trans hLstab
@@ -306,7 +274,7 @@ private theorem eq_L_or_eq_sup_conj_aux
     exact (isPGroup_barSub_two hA ((CFSG.LieType.BorelTits.pCoreOf_le 2 c.L).trans hLstab)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 c.L)).to_le hle
   have hXbot : barSub (⊥ : Subgroup G) A hA K = ⊥ :=
-    eq_bot_of_perfect_of_isPGroup_two hperfX hX2
+    eq_bot_of_perfect_of_isPGroup hperfX hX2
   have hLbot : barSub (⊥ : Subgroup G) A hA c.L = ⊥ := by
     rw [(congrArg (barSub (⊥ : Subgroup G) A hA) hsup).trans (barSub_sup hA hKstab hKtstab),
       heq, hXbot, sup_bot_eq]
@@ -316,37 +284,6 @@ private theorem eq_L_or_eq_sup_conj_aux
   intro a ha
   exact ⟨hAV ha, Subgroup.mem_centralizer_iff.mpr fun l hl =>
     (Subgroup.mem_centralizer_iff.mp (hcent hl) a ha).symm⟩
-
-private theorem eq_bot_of_perfect_of_isSolvable {H : Type*} [Group H] {B : Subgroup H}
-    (hB : ⁅B, B⁆ = B) [Group.IsSolvable B] : B = ⊥ := by
-  have htop : _root_.commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
-
-private theorem le_of_isPGroup_of_not_dvd_index' {H : Type*} [Group H] [Finite H] {p : ℕ}
-    [Fact p.Prime] {N P : Subgroup H} [N.Normal] (hN : ¬ p ∣ N.index) (hP : IsPGroup p P) :
-    P ≤ N := by
-  have hQ : IsPGroup p (P.map (QuotientGroup.mk' N)) := hP.map _
-  have hdvd : Nat.card (P.map (QuotientGroup.mk' N)) ∣ N.index :=
-    Subgroup.card_subgroup_dvd_card _
-  have h1 : Nat.card (P.map (QuotientGroup.mk' N)) = 1 := by
-    rcases hQ.card_eq_or_dvd with h | h
-    · exact h
-    · exact absurd (h.trans hdvd) hN
-  rw [Subgroup.card_eq_one, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
-  exact h1
 
 private theorem le_of_le_normalizer_of_odd {S P L : Subgroup G} (hS : IsPGroup 2 S)
     (hSL : S ≤ L) (hPL : P ≤ L) (hSN : S ≤ Subgroup.normalizer (P : Set G))
@@ -566,10 +503,10 @@ private theorem product_L0_eq_L_aux
   ·
     exfalso
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hL0P' : c.L0 ≤ P := hL0P ▸ uc22p21c_Hinf_le P
+    have hL0P' : c.L0 ≤ P := hL0P ▸ uc22s209_hinf_le P
     have hL0N : c.L0 ≤ Subgroup.normalizer ((D.T ⊓ c.L : Subgroup G) : Set G) := hL0P'.trans hN
     set S := hTLsyl.toSylow
-    have hsolv := CFSG.GH74.GLS.C3.Layer1.U1a.isSolvable_normalizer_sylow_two S
+    have hsolv := GH74.Generic.S1.isSolvable_normalizer_sylow S
     have hBle : c.L0.subgroupOf c.L ≤ Subgroup.normalizer ((S : Subgroup ↥c.L) : Set ↥c.L) := by
       intro x hx
       rw [Subgroup.mem_normalizer_iff]
@@ -580,7 +517,7 @@ private theorem product_L0_eq_L_aux
     have : Group.IsSolvable ↥(c.L0.subgroupOf c.L) :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hBle) (Subgroup.inclusion_injective _)
     have hperf : ⁅c.L0.subgroupOf c.L, c.L0.subgroupOf c.L⁆ = c.L0.subgroupOf c.L := by
-      rw [CFSG.GroupTheory.commutator_subgroupOf_eq c.hL0L c.hL0L, c.hL0.1.2.1]
+      rw [qd46_commutator_subgroupOf c.hL0L c.hL0L, c.hL0.1.2.1]
     have hbot := eq_bot_of_perfect_of_isSolvable hperf
     apply Ctx23L.L0_not_le_M c
     intro x hx
@@ -621,7 +558,7 @@ private theorem not_isQuasisimple_of_isSzL2Product {X : Type} [Group X] {n : ℕ
   have hcen : ∀ {Y : Type} [Group Y] [IsSimpleGroup Y] (φ : X →* Y),
       Function.Surjective φ → φ.ker ≤ Subgroup.center X := by
     intro Y _ _ φ hφ
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqC
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqC
       φ.ker with h | h
     · exact h
     · exfalso
@@ -633,7 +570,7 @@ private theorem not_isQuasisimple_of_isSzL2Product {X : Type} [Group X] {n : ℕ
   have h₂ : N₂ ≤ Subgroup.center X :=
     hcen _ (fun a => ⟨f.symm (a, 1), by simp⟩)
   have htop : Subgroup.center X = ⊤ := eq_top_iff.mpr (hsup ▸ sup_le h₁ h₂)
-  obtain ⟨a, b, hab⟩ := uc22pw_exists_noncomm_of_quasisimple hq
+  obtain ⟨a, b, hab⟩ := uc22p20g_nonab_of_quasisimple hq
   exact hab (Subgroup.mem_center_iff.mp (htop ▸ Subgroup.mem_top b) a)
 
 private theorem not_isQuasisimple_of_isSU3CentralSquare {X : Type} [Group X]
@@ -644,10 +581,10 @@ private theorem not_isQuasisimple_of_isSU3CentralSquare {X : Type} [Group X]
     (CFSG.Foundations.SteinbergCA.quasisimple_iff X).2.2.1.mpr hq
   have hnc : ∀ {K : Subgroup X}, CFSG.Open.IsQuasisimple ↥K → ¬ K ≤ Subgroup.center X := by
     intro K hK hle
-    obtain ⟨a, b, hab⟩ := uc22pw_exists_noncomm_of_quasisimple hK
+    obtain ⟨a, b, hab⟩ := uc22p20g_nonab_of_quasisimple hK
     apply hab
     exact Subtype.ext (Subgroup.mem_center_iff.mp (hle a.2) (b : X)).symm
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hqC K₁ with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqC K₁ with h | h
   · exact hnc hK₁.1 h
   · apply hnc hK₂.1
     intro y hy
@@ -692,7 +629,7 @@ private theorem shape_K_A_of_single_aux
   clear hG2 h3D4 h2F4
   have hLcal : c.L ∈ calL D.T D.M := c.hL.1
   have hTL : D.T ≤ Subgroup.normalizer (c.L : Set G) := c.hL.1.1
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have h2 := barSub_pCoreOf_eq_bot_of_isComponentOf c h208 h1930 hA hAV hK
   have hcomp := isComponentOf_K_Mbar c h208 h1930 hA hAV hAne hAN hK hgen
@@ -812,7 +749,7 @@ theorem Ctx23L.nParam_barSub_L0 {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D C
     (_hmin : ∀ B : Subgroup G, B ≤ A → c.N ≤ Subgroup.normalizer (B : Set G) →
       B = ⊥ ∨ B = A) :
     NParam (barSub (⊥ : Subgroup G) A hA c.L0) c.n := by
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hLstab : c.L ≤ stabTil (⊥ : Subgroup G) A := (Ctx23L.L_le_N c).trans hNstab
   have hL0stab : c.L0 ≤ stabTil (⊥ : Subgroup G) A := c.hL0L.trans hLstab
   have hL0cal : c.L0 ∈ calL D.T D.M := c.hL0.1
@@ -901,7 +838,7 @@ theorem Ctx23L.nParam_barSub_L0 {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D C
             exact (isPGroup_barSub_two hA
               ((CFSG.LieType.BorelTits.pCoreOf_le 2 c.L0).trans hL0stab)
               (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 c.L0)).to_le hYle
-          exact hX₁ (eq_bot_of_perfect_of_isPGroup_two hperfY hY2)
+          exact hX₁ (eq_bot_of_perfect_of_isPGroup hperfY hY2)
         · refine Or.inr ⟨barSub (⊥ : Subgroup G) A hA L₁, barSub (⊥ : Subgroup G) A hA L₂,
             ?_, ?_, hsupA, heq, ?_⟩
           · exact ⟨TwelveTwentyThree.isSubnormal_barSub (V₀ := ⊥) hA h₁.1,
@@ -942,7 +879,7 @@ theorem Ctx23L.rankOne_shape_barSub_K_of_product {D : Data G} {Ch : Choice2011 G
   have hKt : K.map (MulAut.conj t).toMonoidHom ∈ calC c.L :=
     calC_map_conj_of_mem_normalizer hK (hTL htT)
   have hKne : K.map (MulAut.conj t).toMonoidHom ≠ K := fun h => hne (by rw [h])
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hKstab : K ≤ stabTil (⊥ : Subgroup G) A :=
     ((CFSG.Quasithin.A3.subnormal_le hK.1).trans (Ctx23L.L_le_N c)).trans hNstab
   have hts : t ∈ stabTil (⊥ : Subgroup G) A := hNstab (Ctx23L.T_le_N c htT)
@@ -985,7 +922,7 @@ theorem Ctx23L.nParam_barSub_K_of_product {D : Data G} {Ch : Choice2011 G}
   have hshape := Ctx23L.rankOne_shape_barSub_K_of_product c h208 h1930 hA hAV hAne hAN hmin hK
     hgen hprod hL0L
   obtain ⟨t, htT, hne, -⟩ := hprod
-  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := N_le_stabTil_of_le_normalizer c hAN
+  have hNstab : c.N ≤ stabTil (⊥ : Subgroup G) A := Ctx23L.N_le_stabTil c hAN
   have hKstab : K ≤ stabTil (⊥ : Subgroup G) A :=
     ((CFSG.Quasithin.A3.subnormal_le hK.1).trans (Ctx23L.L_le_N c)).trans hNstab
   have hts : t ∈ stabTil (⊥ : Subgroup G) A := hNstab (Ctx23L.T_le_N c htT)

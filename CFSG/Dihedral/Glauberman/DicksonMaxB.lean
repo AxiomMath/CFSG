@@ -6,6 +6,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theor
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.GaussSum
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -183,7 +185,7 @@ theorem dickson_psl2_subgroup_existence (hF : Nat.card F = p ^ f) :
       interval_cases hr : p ^ f % 16 <;> simp_all
     have hp2 : p ≠ 2 := by
       rintro rfl
-      have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+      have hf0 : f ≠ 0 := huppert_II_8_27_field_exponent_ne_zero hF
       have : 2 ∣ 2 ^ f := dvd_pow_self 2 hf0
       omega
     have hsq : IsSquare (2 : F) := by

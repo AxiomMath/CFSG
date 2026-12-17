@@ -66,3 +66,20 @@ theorem of_mem_omegaOneCenter (hH : pCoreOf 2 H ≠ ⊥) (hS : IsSylowTwoOf S H)
 end Lemma115Hyp
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {X : Type} [Group X] [Finite X]
+
+public theorem q_card_of_isSylowTwoOf {P N : Subgroup X} (h : IsSylowTwoOf P N) :
+    Nat.card P = 2 ^ (Nat.card N).factorization 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hP2 : IsPGroup 2 ↥(P.subgroupOf N) :=
+    h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm
+  have := Sylow.card_eq_multiplicity (hP2.toSylow h.2.2)
+  rw [IsPGroup.toSylow_coe] at this
+  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.1).toEquiv] at this
+
+end CFSG.Quasithin

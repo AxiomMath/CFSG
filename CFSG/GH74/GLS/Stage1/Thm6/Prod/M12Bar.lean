@@ -170,7 +170,7 @@ theorem stage1M12_Cfields {S' : Subgroup (CentralizerBar z)} {a b y x : Centrali
     have := hc.R₁_normal
     exact this)
   have cfg := barCfg_of_conc h hS hcen hc
-  have hO : pPrimeCore 2 (CentralizerBar z) = ⊥ := pPrimeCore_quotient_eq_bot _
+  have hO : pPrimeCore 2 (CentralizerBar z) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore _
   obtain ⟨A, hAcyc, hOres, hFst, hcomm, hfix, hpcore, htop, -⟩ := cfg.summary hO
   have hI : oPrimePResidual 2 (CentralizerBar z) ≤ InnerE z := by
     rw [innerE_eq_top_of_fstar_solvable _ (fstar_solvable_of_pcore hFst hpcore)]

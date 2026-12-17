@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Skeleton
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Hyp
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411Order
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -35,30 +36,6 @@ theorem word1411_conj_eq {s : G} (hs : s * s = 1) (x₁ x₂ x₃ : G) :
 end Words
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
-
-omit [Finite X] in
-private theorem relIndex_centralizer_conj_tools {I : Subgroup X} (hI : I.Normal) (g x : X) :
-    (centralizer ({g * x * g⁻¹} : Set X)).relIndex I =
-      (centralizer ({x} : Set X)).relIndex I := by
-  have hcomap : (centralizer ({g * x * g⁻¹} : Set X)).comap
-      (MulAut.conj g).toMonoidHom = centralizer ({x} : Set X) := by
-    ext y
-    simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      have h1 : g * (x * y) * g⁻¹ = g * (y * x) * g⁻¹ := by
-        calc g * (x * y) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-          _ = g * y * g⁻¹ * (g * x * g⁻¹) := hy.symm
-          _ = g * (y * x) * g⁻¹ := by group
-      exact (mul_left_cancel (mul_right_cancel h1)).symm
-    · intro hy
-      calc g * y * g⁻¹ * (g * x * g⁻¹) = g * (y * x) * g⁻¹ := by group
-        _ = g * (x * y) * g⁻¹ := by rw [hy]
-        _ = g * x * g⁻¹ * (g * y * g⁻¹) := by group
-  rw [← hcomap, Subgroup.relIndex_comap]
-  congr 1
-  exact (Subgroup.normal_iff_map_conj_eq.mp hI g).symm
 
 theorem not_sq_dvd_card_mulAut_of_two_group {U : Type*} [Group U] [Finite U] {k : ℕ}
     (hU : Nat.card U = 2 ^ k) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -360,7 +337,7 @@ private theorem false_of_excl_two (h : Hyp1411 X L S) {π : X →* X ⧸ CFSG.pP
     fin_cases i
     · exact hle
     · change (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 4
-      rw [htinv, relIndex_centralizer_conj_tools hIn]
+      rw [htinv, relIndex_centralizer_conj_eight hIn]
       exact hle
   set y : X := t * (ℓ * t⁻¹ * ℓ⁻¹) with hy
   have hymem : y ∈ closure (Set.range u) :=
@@ -409,7 +386,7 @@ private theorem false_of_excl_four (h : Hyp1411 X L S) {π : X →* X ⧸ CFSG.p
     exact mem_top _
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hc : ∀ ℓ : X, (centralizer ({ℓ * t * ℓ⁻¹} : Set X)).relIndex I ≤ 4 := fun ℓ => by
-    rw [relIndex_centralizer_conj_tools hIn]
+    rw [relIndex_centralizer_conj_eight hIn]
     exact hle
   have hc' : ∀ ℓ : X, (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 4 := fun ℓ => by
     rw [htinv]
@@ -472,7 +449,7 @@ private theorem false_of_excl_sq (h : Hyp1411 X L S) {π : X →* X ⧸ CFSG.pPr
     exact mem_top _
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hc' : ∀ ℓ : X, (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 4 := fun ℓ => by
-    rw [htinv, relIndex_centralizer_conj_tools hIn]
+    rw [htinv, relIndex_centralizer_conj_eight hIn]
     exact hle
   have hu4 : ∀ i, (centralizer ({u i} : Set X)).relIndex I ≤ 4 := by
     intro i
@@ -578,7 +555,7 @@ private theorem false_of_excl_two_pow (h : Hyp1411 X L S) {π : X →* X ⧸ CFS
     fin_cases i
     · exact hle
     · change (centralizer ({ℓ * t⁻¹ * ℓ⁻¹} : Set X)).relIndex I ≤ 4
-      rw [htinv, relIndex_centralizer_conj_tools hIn]
+      rw [htinv, relIndex_centralizer_conj_eight hIn]
       exact hle
   obtain ⟨U, hUI, hUcard, hUy⟩ := exists_subgroup_normalized_closure hI u hun (fun _ => 4) hu4
   have hU16 : Nat.card U ≤ 16 := by
@@ -680,15 +657,6 @@ theorem noSmall1411_of_forall_word1411 (h : Hyp1411 X L S)
     obtain ⟨x₁, x₂, x₃, hx⟩ := hW α hα
     exact Or.inr (Or.inl ⟨x₁, x₂, x₃, q, k, hq, hq2, hk, h8, hx⟩)
 
-omit [Finite X] in
-private theorem isElemTwo_map_tools {Y : Type*} [Group Y] (f : X →* Y) {A : Subgroup X}
-    (hA : Sec3.IsElemTwo A) : Sec3.IsElemTwo (A.map f) := by
-  refine ⟨?_, ?_⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hA.1 a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_mul, hA.2 a ha, map_one]
-
 private theorem relIndex_pCore_dvd_card_map (h : Hyp1411 X L S) {A : Subgroup X} (hAS : A ≤ S) :
     (CFSG.pCore 2 X).relIndex A ∣
       Nat.card ↥(A.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X))) := by
@@ -717,7 +685,7 @@ theorem relIndex_pCore_le_two_of_pRank_le_one (h : Hyp1411 X L S)
     ∀ A : Subgroup X, A ≤ S → Sec3.IsElemTwo A → (CFSG.pCore 2 X).relIndex A ≤ 2 := by
   intro A hAS hA
   have hcard : Nat.card (A.map (QuotientGroup.mk' (CFSG.pPrimeCore 3 X))) ≤ 2 :=
-    (Sec3.card_le_two_pow_pRank (map_mono hAS) (isElemTwo_map_tools _ hA)).trans
+    (Sec3.card_le_two_pow_pRank (map_mono hAS) (isElemTwo_map1412 _ hA)).trans
       ((Nat.pow_le_pow_right two_pos hS).trans_eq (pow_one 2))
   exact (Nat.le_of_dvd Nat.card_pos (relIndex_pCore_dvd_card_map h hAS)).trans hcard
 

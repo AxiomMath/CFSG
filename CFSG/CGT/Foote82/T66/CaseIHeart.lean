@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote82.T66.Basic
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
 import CFSG.CGT.Foote82.Lemma62Tools
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -91,11 +92,6 @@ theorem eq_of_supp_three {p q r : Fin N} (hpq : p ≠ q) (hqr : q ≠ r) (hpr : 
     · subst hiq; simp [Ne.symm hpq, hqr]
     · simp [hiq]
 
-theorem sum_evenWeight (y : evenWeight N) : ∑ i, (y : Fin N → ZMod 2) i = 0 := by
-  have := y.2
-  simp only [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply] at this
-  exact this
-
 theorem sub_supp (τ : Perm (Fin N)) (y : evenWeight N) (i : Fin N) (hi : τ⁻¹ i = i) :
     ((evenWeightPerm τ y - y : evenWeight N) : Fin N → ZMod 2) i = 0 := by
   show (y : Fin N → ZMod 2) (τ⁻¹ i) - (y : Fin N → ZMod 2) i = 0
@@ -177,11 +173,6 @@ theorem image_le (hH : HeartFor X N ρ X' β) {c : GLV V} (hcX : c ∈ X) (hcX' 
   obtain ⟨hw', hwT⟩ := hle hw
   exact hwT
 
-theorem card_eq_two_pow (W : Submodule (ZMod 2) V) :
-    Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (FiniteField.pow_finrank_eq_natCard 2 W).symm
-
 theorem finrank_commSpace_le_two (hH : HeartFor X N ρ X' β) (hinj : Function.Injective ρ)
     {c : GLV V} (hcX : c ∈ X) (hcX' : c ∈ X') (h3 : (ρ ⟨c, hcX⟩).IsThreeCycle) :
     Module.finrank (ZMod 2) ↥(commSpace (Subgroup.zpowers c) ⊤) ≤ 2 := by
@@ -192,12 +183,12 @@ theorem finrank_commSpace_le_two (hH : HeartFor X N ρ X' β) (hinj : Function.I
       rw [← orderOf_injective ρ hinj, ← hσ, h3.orderOf]
     rwa [Subgroup.orderOf_mk] at h1
   have hodd : Odd (orderOf c) := by rw [hord]; decide
-  obtain ⟨p, hp⟩ : ∃ p, p ∈ σ.support := by
-    have : σ.support.Nonempty := by
-      rw [← Finset.card_pos, h3.card_support]; norm_num
+  obtain ⟨p, hp⟩ : ∃ p, p ∈ σ.supportFinset := by
+    have : σ.supportFinset.Nonempty := by
+      rw [← Finset.card_pos, h3.card_supportFinset]; norm_num
     exact this
-  have hsupp : σ.support = {p, σ p, σ (σ p)} := (h3.support_eq_iff_mem_support).2 hp
-  have hσp : σ p ≠ p := Equiv.Perm.mem_support.1 hp
+  have hsupp : σ.supportFinset = {p, σ p, σ (σ p)} := (h3.supportFinset_eq_iff_mem_supportFinset).2 hp
+  have hσp : σ p ≠ p := Equiv.Perm.mem_supportFinset_iff.1 hp
   have hσ3 : σ ^ 3 = 1 := by rw [← h3.orderOf]; exact pow_orderOf_eq_one σ
   have hpq : p ≠ σ p := Ne.symm hσp
   have hqr : σ p ≠ σ (σ p) := fun h => hσp (σ.injective h).symm
@@ -225,7 +216,7 @@ theorem finrank_commSpace_le_two (hH : HeartFor X N ρ X' β) (hinj : Function.I
     refine ⟨_, fun i h1 h2 h3' => sub_supp _ y i ?_, rfl⟩
     have hi : σ i = i := by
       by_contra hi
-      have : i ∈ σ.support := Equiv.Perm.mem_support.2 hi
+      have : i ∈ σ.supportFinset := Equiv.Perm.mem_supportFinset_iff.2 hi
       rw [hsupp] at this
       simp only [Finset.mem_insert, Finset.mem_singleton] at this
       tauto
@@ -244,7 +235,7 @@ theorem finrank_commSpace_le_two (hH : HeartFor X N ρ X' β) (hinj : Function.I
           ((x : evenWeight N) : Fin N → ZMod 2) = (pairEW p (σ p) : Fin N → ZMod 2) ∨
           ((x : evenWeight N) : Fin N → ZMod 2) = (pairEW (σ p) (σ (σ p)) : Fin N → ZMod 2) ∨
           ((x : evenWeight N) : Fin N → ZMod 2) = (pairEW p (σ (σ p)) : Fin N → ZMod 2) :=
-        fun x => eq_of_supp_three hpq hqr hpr _ (sum_evenWeight _) x.2
+        fun x => eq_of_supp_three hpq hqr hpr _ (EightFive.sum_evenWeight _) x.2
       have hne : ∀ a b c' d : Fin N, a ≠ b → (pairEW a b : Fin N → ZMod 2) ≠ 0 := by
         intro a b _ _ hab h
         have := congrFun h a
@@ -292,7 +283,7 @@ theorem finrank_commSpace_le_two (hH : HeartFor X N ρ X' β) (hinj : Function.I
       ((commSpace (Subgroup.zpowers c) ⊤).sub_mem w₁.2 w₂.2) h2
     exact Subtype.ext (sub_eq_zero.1 h3)
   have hcard := (Nat.card_le_card_of_injective f hf).trans hcardT
-  rw [card_eq_two_pow] at hcard
+  rw [natCard_submodule_eq] at hcard
   by_contra hlt
   push Not at hlt
   have : 2 ^ 3 ≤ 2 ^ Module.finrank (ZMod 2) ↥(commSpace (Subgroup.zpowers c) ⊤) :=

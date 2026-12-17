@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Lie
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Par
 public import CFSG.Quasithin.Vol2.Ch11L2Q5cL34Out
 public import CFSG.Quasithin.H13.A7Nat1238QTab
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,7 +24,7 @@ open CFSG.Quasithin.Vol2.Ch11.SecB (L2BadType FactMathieuOrders)
 theorem IsSL3Ch5.of_mulEquiv {Y Z : Type} [Group Y] [Group Z] {m : ℕ} (e : Y ≃* Z)
     (h : IsSL3Ch5 m Y) : IsSL3Ch5 m Z := by
   rcases h with h | ⟨F, hF, hFf, hcard, ⟨eF⟩⟩
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
+  · exact Or.inl (LieModel.of_mulEquiv e h)
   · exact Or.inr ⟨F, hF, hFf, hcard, ⟨e.symm.trans eF⟩⟩
 
 variable {G : Type} [Group G] [Finite G]
@@ -35,7 +36,7 @@ theorem exists_psl3_quotient {K : Subgroup G} [Group.IsPerfect ↥K] {m : ℕ} (
         CFSG.Open.IsQuasisimple (↥K ⧸ CFSG.Open.pCore 2 ↥K) := by
   rcases h with hL3 | ⟨F, _, _, hF, ⟨eF⟩⟩
   · have hY : IsPSL 3 2 m (O2Q K) :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL3
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL3
     have : IsSimpleGroup (O2Q K) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 m hY).2
     exact ⟨O2Q K, inferInstance, inferInstance, inferInstance, QuotientGroup.mk' _,
       QuotientGroup.mk'_surjective _, hY, openQuasisimple_of isQuasisimple_o2q_of_simple⟩
@@ -61,7 +62,7 @@ theorem false_of_l34 (hM : FactMathieuOrders)
     (hSL : IsSL3Ch5 2 (O2Q K)) (hD : E2.IsDiagramNontrivial S K (S ⊓ K)) : False := by
   have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr l.perfect
   obtain ⟨Y, _, _, _, ψ, hψ, hY, hQ⟩ := exists_psl3_quotient le_rfl hSL
-  have hYab := Vol2.Ch11.SecB.nonabelian_of_perfect_surjective ψ hψ
+  have hYab := nonabelian_of_perfect_surjective ψ hψ
   rcases l.cases h312 with hc | hnq
   · have hM23L := Vol2.Ch11.SecB.m23_of_case_of_l34 hYab (isPGroup_openPCore K) hQ ψ hψ hY hM
       (barMap l.le_X) (barMap_surjective _) hc
@@ -79,7 +80,7 @@ theorem false_of_l34 (hM : FactMathieuOrders)
     have hSb : IsSylowTwoOf (o2Img X S ⊓ modO2Image X K) (modO2Image X K) := by
       have h1 : IsSylowTwoOf (o2Img X S) (modO2Image X K ⊔ o2Img X S) :=
         QuasithinUnique.isSylowTwoOf_of_le l.sylowBar le_sup_right
-      have h2 := A312.isSylowTwoOf_inf_of_subnormal
+      have h2 := L246C127.isSylowTwoOf_inf_of_isSubnormal'
         (subnormal_of_mem_cComp (show modO2Image X K ∈ cComp (modO2Image X K ⊔ o2Img X S)
           from l.bar_lFamily)) h1
       exact h2

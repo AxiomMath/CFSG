@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Facts2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Lift
 public import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420Norm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,34 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1420
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
-
-theorem catalogIs_transport_H1420 {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs A Q) : catalogIs B Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-theorem mulEquiv_quot_center_of_card_one {Y : Type} [Group Y] (h : Nat.card (Subgroup.center Y) = 1) :
-    Nonempty (Y ≃* Y ⧸ Subgroup.center Y) := by
-  have hbot : Subgroup.center Y = ⊥ := Subgroup.eq_bot_of_card_eq _ h
-  exact ⟨QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)⟩
-
-theorem inf_eq_bot_of_pGroup_of_not_dvd {G : Type} [Group G] [Finite G] {A O : Subgroup G}
-    (hA : IsPGroup 3 A) (hO : ¬ 3 ∣ Nat.card O) : A ⊓ O = ⊥ := by
-  have hp : Nat.Prime 3 := Nat.prime_three
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hA
-  have hdvd : Nat.card (A ⊓ O : Subgroup G) ∣ 3 ^ k := by
-    rw [← hk]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 hdvd
-  have hj0 : j = 0 := by
-    by_contra hne
-    apply hO
-    have h3 : 3 ∣ Nat.card (A ⊓ O : Subgroup G) := by
-      rw [hj]
-      exact dvd_pow_self 3 hne
-    exact h3.trans (Subgroup.card_dvd_of_le inf_le_right)
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.eq_bot_of_card_eq _ hj
 
 theorem pQuot_commute_of_commutator_mem {G : Type} [Group G] {K : Subgroup G} {k a : G} (hk : k ∈ K)
     (ha : a ∈ K) (hc : ⁅k, a⁆ ∈ GLAPPrimeCoreOf 3 K) :
@@ -84,29 +58,6 @@ theorem inf_eq_bot_of_centre {G : Type} [Group G] [Finite G] {K A : Subgroup G}
   rw [hAO] at hmem
   exact hmem
 
-theorem not_dvd_card_core {G : Type} [Group G] [Finite G] (K : Subgroup G) :
-    ¬ 3 ∣ Nat.card (GLAPPrimeCore 3 ↥K) := by
-  have h := not_dvd_card_glaPPrimeCoreOf Nat.prime_three K
-  unfold GLAPPrimeCoreOf at h
-  rwa [Subgroup.card_map_of_injective K.subtype_injective] at h
-
-theorem isElemAbelian_zpowers_three {G : Type} [Group G] {b : G} (hb : b ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers b) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 x.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 y.2
-    apply Subtype.ext
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    rw [← hm, ← hn, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb, one_zpow]
-
-theorem isElemAbelian_bot' {G : Type} [Group G] (p : ℕ) : CFSG.Open.IsElemAbelian p (⊥ : Subgroup G) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    simp [Subgroup.mem_bot.1 a.2, Subgroup.mem_bot.1 b.2]
-  · rw [Subgroup.mem_bot.1 hx, one_pow]
-
 theorem le_twoLocalRank_of_witness {G : Type} [Group G] [Finite G] {K A : Subgroup G} {s r : ℕ}
     (hA : CFSG.Open.IsElemAbelian 3 A) (hAN : A ≤ Subgroup.normalizer (K : Set G)) (hAK : A ⊓ K = ⊥)
     (hAc : ∀ a ∈ A, ∀ k ∈ K, ⁅k, a⁆ ∈ GLAPPrimeCoreOf 3 K) (hAr : Nat.card A = 3 ^ r)
@@ -116,7 +67,7 @@ theorem le_twoLocalRank_of_witness {G : Type} [Group G] [Finite G] {K A : Subgro
   obtain ⟨P, W, hP, hP2, hWN, hW, hWc⟩ := twoLocal_of_witness hA hAN hAK hAc V E hV hV2 hE hEV hEc
   have hk : Nat.card W = 3 ^ (s + r) := by
     rw [hWc, hAr, pow_add]
-  have h1 := CFSG.LocalAnalysis.GLTheoremA.S8.L84.le_pRank_of_isElemAbelian Nat.prime_three hWN hW hk
+  have h1 := S11.y10xE_le_pRank Nat.prime_three hWN hW hk
   have h2 := CFSG.LocalAnalysis.GLTheoremA.S8.L84.pRank_normalizer_le_glaTwoLocalRank Nat.prime_three hP hP2
   exact h1.trans h2
 
@@ -153,8 +104,8 @@ theorem in8910_i1432_of_facts (G : Type) [Group G] [Finite G] (hI112 : I112NormA
   have hPQ : ∀ (Q : TauCeti.CFSGIndex → Prop), Nat.card (Subgroup.center (PQuot 3 K)) = 1 →
       catalogIs (PSimple 3 K) Q → catalogIs (PQuot 3 K) Q := by
     intro Q hc h
-    obtain ⟨e⟩ := mulEquiv_quot_center_of_card_one hc
-    exact catalogIs_transport_H1420 e.symm h
+    obtain ⟨e⟩ := nonempty_mulEquiv_centerQuot hc
+    exact ys03_catalogIs_of_mulEquiv e.symm h
   refine ⟨fun hIt => ?_, fun hIt hm => ?_⟩
   ·
     rcases hD4 G K I y hmodel hIt with hFi | hD27
@@ -164,7 +115,7 @@ theorem in8910_i1432_of_facts (G : Type) [Group G] [Finite G] (hI112 : I112NormA
         hCent (PQuot 3 K) hQ hcen3 (Or.inl hD27)
       obtain ⟨V, E0, hV, hV2, hEV, hE0, hE0c⟩ := hWD4 (PQuot 3 K) (hPQ _ hcenter hD27)
       obtain ⟨S, -, hSel, hScard⟩ :=
-        CFSG.RankThree.Classical2.exists_elemAbelian_lift (GLAPPrimeCore 3 ↥K) (not_dvd_card_core K) hE0
+        CFSG.RankThree.Classical2.exists_elemAbelian_lift (GLAPPrimeCore 3 ↥K) (I113.not_dvd_card_glaPPrimeCore K) hE0
       have hEK : ∃ E : Subgroup G, E ≤ K ∧ CFSG.Open.IsElemAbelian 3 E ∧ 3 ^ 3 ≤ Nat.card E := by
         refine ⟨S.map K.subtype, Subgroup.map_subtype_le S,
           isElemAbelian_map_of_injOn K.subtype S hSel, ?_⟩
@@ -173,13 +124,13 @@ theorem in8910_i1432_of_facts (G : Type) [Group G] [Finite G] (hI112 : I112NormA
       have hBN : B ≤ Subgroup.normalizer (K : Set G) :=
         hI112 hp (by norm_num) X B K hX hB hBX hK hEK
       have hB0el : CFSG.Open.IsElemAbelian 3 (B ⊓ centModSubgroup 3 K) :=
-        isElemAbelian_mono hBel inf_le_left
+        MovingAround.l1110_isElemAbelian_of_le hBel inf_le_left
       have hB0N : (B ⊓ centModSubgroup 3 K) ≤ Subgroup.normalizer (K : Set G) := fun x hx => hx.2.1
       have hB0c : ∀ a ∈ B ⊓ centModSubgroup 3 K, ∀ k ∈ K, ⁅k, a⁆ ∈ GLAPPrimeCoreOf 3 K :=
         fun a ha k hk => ha.2.2 k hk
       have hB0K : (B ⊓ centModSubgroup 3 K) ⊓ K = ⊥ :=
-        inf_eq_bot_of_centre hcenter (isPGroup_of_isElemAbelian hB0el) hB0c
-      obtain ⟨r, hr⟩ := CFSG.LocalAnalysis.GLTheoremA.S8.L84.exists_card_eq_pow_of_isElemAbelian hB0el
+        inf_eq_bot_of_centre hcenter (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB0el) hB0c
+      obtain ⟨r, hr⟩ := MovingAround.Lemma118R.card_eq_pow_of_elemAb hB0el
       have hrank := le_twoLocalRank_of_witness hB0el hB0N hB0K hB0c hr V E0 hV hV2 hE0 hEV hE0c
       have hBrk := hBD4 G K I B y hmodel hIt hD27 hBel hBN hyB
       rw [hBcard, hr] at hBrk
@@ -198,14 +149,14 @@ theorem in8910_i1432_of_facts (G : Type) [Group G] [Finite G] (hI112 : I112NormA
         fun a ha k hk => hbC.2 (Subgroup.commutator_mem_commutator hk ha)
       have hcard : Nat.card (Subgroup.zpowers b) = 3 ^ 1 := by
         rw [Nat.card_zpowers, orderOf_eq_prime hb3 hb1, pow_one]
-      exact le_twoLocalRank_of_witness (isElemAbelian_zpowers_three hb3) (Subgroup.zpowers_le.2 hbC.1)
-        (inf_eq_bot_of_centre hc (isPGroup_of_isElemAbelian (isElemAbelian_zpowers_three hb3)) hAc)
+      exact le_twoLocalRank_of_witness (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hb3) (Subgroup.zpowers_le.2 hbC.1)
+        (inf_eq_bot_of_centre hc (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hb3)) hAc)
         hAc hcard V E0 hV hV2 hE0 hEV hE0c
     rcases hG2 G K I y hmodel hIt with hTh | hFi | hG227 | hD43 | hTD43 | hD427
     · exact hTh
     · exfalso
       obtain ⟨V, E0, hV, hV2, hEV, hE0, hE0c⟩ := hWFi (PQuot 3 K) hQ hFi
-      have hrank := le_twoLocalRank_of_witness (A := ⊥) (r := 0) (isElemAbelian_bot' 3) bot_le
+      have hrank := le_twoLocalRank_of_witness (A := ⊥) (r := 0) (RankThreeTheoremC.thc_isElemAbelian_bot 3) bot_le
         (bot_inf_eq _) (fun a ha k _ => by
           rw [Subgroup.mem_bot.1 ha, commutatorElement_one_right]
           exact Subgroup.one_mem _) (by simp) V E0 hV hV2 hE0 hEV hE0c

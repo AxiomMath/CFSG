@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingConjugacy
 public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionGeometryZStar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -23,14 +25,6 @@ theorem point_class_not_mem_normal_of_point_not_mem
   have hz := (inferInstance : M.Normal).conj_mem _ htM g
   exact hzM (by simpa only [rightConjugateElem, mul_assoc,
     mul_inv_cancel_left, mul_inv_cancel, mul_one] using hz)
-
-theorem odd_card_of_no_order_two (A : Subgroup G)
-    (hno : ∀ a ∈ A, orderOf a ≠ 2) : Odd (Nat.card A) := by
-  apply Nat.not_even_iff_odd.mp
-  intro heven
-  obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := A) 2
-    (even_iff_two_dvd.mp heven)
-  exact hno a a.property ((Subgroup.orderOf_coe a).trans ha)
 
 theorem local_point_ambient_card_ne_two {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) : Nat.card G ≠ 2 := by

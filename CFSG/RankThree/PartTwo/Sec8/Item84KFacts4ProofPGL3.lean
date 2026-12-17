@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.LinearAlgebra.Matrix.CharP
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -13,16 +14,6 @@ open scoped MatrixGroups
 variable {K : Type} [Field K]
 
 section Nilpotent
-
-theorem pow_three_eq_zero_of_isNilpotent {N : Matrix (Fin 3) (Fin 3) K} (hN : IsNilpotent N) :
-    N ^ 3 = 0 := by
-  have hcp := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-  have hcp' : N.charpoly = Polynomial.X ^ 3 := by
-    have := hcp.eq_zero
-    rwa [sub_eq_zero, Fintype.card_fin] at this
-  have h := Matrix.aeval_self_charpoly N
-  rw [hcp'] at h
-  simpa using h
 
 variable [CharP K 2]
 
@@ -183,7 +174,7 @@ theorem sq_eq_one_of_commute_orderThree {x w : PGL(3, K)} (hx : ∃ e : ℕ, x ^
     refine ⟨2 ^ e, ?_⟩
     rw [hNdef, sub_pow_char_pow_of_commute 2 e (Commute.one_right _), ← Units.val_pow_eq_pow_val,
       hU, Units.val_one, one_pow, sub_self]
-  have hN3 := pow_three_eq_zero_of_isNilpotent hnil
+  have hN3 := pow_three_eq_zero_of_isNilpotent' hnil
   by_cases hN2 : N ^ 2 = 0
   ·
     have hU2 : U ^ 2 = 1 := by

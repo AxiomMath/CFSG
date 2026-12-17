@@ -115,18 +115,11 @@ theorem autQuot_mono {X X' : Subgroup (MulAut V)} (h : X ≤ X') (U : Subgroup V
 
 namespace B1More
 
-theorem card_map_mul_card_inf_ker {G H : Type*} [Group G] [Group H] (K : Subgroup G)
-    (f : G →* H) : Nat.card ↥(K.map f) * Nat.card ↥(K ⊓ f.ker) = Nat.card K := by
-  have h1 : f.ker.relIndex K = Nat.card (K.map f) := Subgroup.relIndex_ker K f
-  have h2 := Subgroup.relIndex_mul_card f.ker K
-  rw [h1, inf_comm] at h2
-  exact h2
-
 end B1More
 
 theorem card_autQuot_mul {A : Subgroup (MulAut V)} {U : Subgroup V} (hA : A ≤ stabSub U) :
     Nat.card (autQuot A U) * Nat.card ↥(A ⊓ centQuot U) = Nat.card A := by
-  have h2 := B1More.card_map_mul_card_inf_ker (A.subgroupOf (stabSub U)) (quotHom U)
+  have h2 := S143.card_map_mul_card_inf_ker_of_hom (A.subgroupOf (stabSub U)) (quotHom U)
   have h3 : A.subgroupOf (stabSub U) ⊓ (quotHom U).ker =
       (A ⊓ centQuot U).subgroupOf (stabSub U) := by
     ext g
@@ -151,7 +144,7 @@ theorem mk_mem_fixV_autQuot {X : Subgroup (MulAut V)} {U : Subgroup V} {v : V} :
 
 theorem card_fixV_le_autQuot [Finite V] {A : Subgroup (MulAut V)} {U : Subgroup V} :
     Nat.card (fixV A) ≤ Nat.card (fixV (autQuot A U)) * Nat.card ↥(U ⊓ fixV A) := by
-  have h1 := B1More.card_map_mul_card_inf_ker (fixV A) (QuotientGroup.mk' U)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixV A) (QuotientGroup.mk' U)
   have h2 : (fixV A).map (QuotientGroup.mk' U) ≤ fixV (autQuot A U) := by
     rintro _ ⟨v, hv, rfl⟩
     exact mk_mem_fixV_autQuot.2 fun g hg _ => by rw [hv g hg]; simp
@@ -223,7 +216,7 @@ theorem card_autSec_mul {A : Subgroup (MulAut V)} {W U : Subgroup V}
   have h1 : Nat.card (autSec A W U) * Nat.card ↥(autSub A W ⊓ centQuot (U.subgroupOf W)) =
       Nat.card (autSub A W) := card_autQuot_mul (autSub_le_stabSub_subgroupOf hAU)
   have h2 := card_autSub_mul hAW
-  have h3 := B1More.card_map_mul_card_inf_ker ((A ⊓ centSec W U).subgroupOf (stabSub W))
+  have h3 := S143.card_map_mul_card_inf_ker_of_hom ((A ⊓ centSec W U).subgroupOf (stabSub W))
     (resHom W)
   have hK : ((A ⊓ centSec W U).subgroupOf (stabSub W)).map (resHom W) =
       autSub A W ⊓ centQuot (U.subgroupOf W) := by
@@ -379,5 +372,57 @@ theorem section_equality [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFStarOf
     rw [h2]
     exact hv
   exact Subgroup.eq_top_of_card_eq _ (by simpa using hcsup)
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.T4213N
+open CFSG.Quasithin
+open scoped IsMulCommutative Matrix
+variable {V : Type*} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem _root_.CFSG.Quasithin.sq_eq_one_sec (hV : ∀ v : V, v ^ 2 = 1) (W U : Subgroup V) : ∀ x : Sec W U, x ^ 2 = 1 := by
+  intro x
+  obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective x
+  rw [← QuotientGroup.mk_pow]
+  have : w ^ 2 = 1 := Subtype.ext (by simpa using hV (w : V))
+  rw [this, QuotientGroup.mk_one]
+
+end CFSG.Quasithin.H13.Ch4.T4213N
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10KH
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V] [Finite V] {W : Subgroup V} {U : Subgroup V}
+
+omit [Finite V] in
+public theorem _root_.CFSG.CGT.PushingUpLit.BHS.sec_sq_eq_one' (hV : ∀ v : V, v ^ 2 = 1) (W U : Subgroup V) : ∀ v : Sec W U, v ^ 2 = 1 := by
+  intro v
+  induction v using QuotientGroup.induction_on with
+  | H w =>
+    rw [← QuotientGroup.mk_pow, show w ^ 2 = 1 from Subtype.ext (by simpa using hV w),
+      QuotientGroup.mk_one]
+
+end CFSG.Quasithin.Vol2.Ch10.SecF.C10KH
+
+namespace CFSG.Quasithin.MS93.S46
+open CFSG.Quasithin
+variable {V : Type} [CommGroup V]
+
+public theorem card_sec_bot [Finite V] (W : Subgroup V) : Nat.card (Sec W ⊥) = Nat.card W := by
+  have := card_sec_mul (bot_le : (⊥ : Subgroup V) ≤ W)
+  rwa [Subgroup.card_bot, mul_one] at this
+
+end CFSG.Quasithin.MS93.S46
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {Mp : Subgroup (MulAut W)}
+
+omit [Finite W] in
+public theorem d321d_map_fixV {g : MulAut W} (hg : g ∈ Subgroup.normalizer (Mp : Set (MulAut W))) :
+    (fixV Mp).map g.toMonoidHom = fixV Mp := by
+  apply map_eq_of_mem_stabSub
+  exact d321d_le_stabSub_fixV (Subgroup.zpowers_le.mpr hg) (Subgroup.mem_zpowers g)
 
 end CFSG.Quasithin

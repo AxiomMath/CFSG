@@ -6,7 +6,6 @@ public import CFSG.YGroups.Y443.Native.EdgeNoncommBase
 public import CFSG.YGroups.Y443.Native.Hom
 public import CFSG.YGroups.Y443.CentralProjection
 public import CFSG.YGroups.Y443.Native.EdgeNoncommInputs
-public import Certificates.Certificate9356
 public import CFSG.Monster.AxisCount.DenseNative
 public import CFSG.YGroups.Defs
 public import CFSG.YGroups.Exact.Y322Inputs
@@ -27,7 +26,7 @@ public meta import CFSG.YGroups.Y443.Native.Words
 public meta import Certificates.Data.CFSGNative.MonsterAxis.Dense
 public meta import Certificates.Data.CFSGNative.YGroups.Y443.MonsterWords
 public meta import Certificates.Data.CFSGNative.YGroups.Y443.Witness
-public import Certificates.Certificate9356Base
+import Certificates.Kernel.KDense.Y443.Bray
 
 public section
 
@@ -82,9 +81,6 @@ theorem fM_C_X :
     (agS (y443GenOfLetter p.1))⁻¹ * agS (y443GenOfLetter p.2)
   rw [y443T_mul_eq, map_mul, map_inv, fM_axS, fM_axS]
 
-theorem edge_moves : wordLin edgeWord ≠ 1 :=
-  Certificates.certificate9356
-
 end EdgeNoncomm
 
 open EdgeNoncomm in
@@ -95,7 +91,7 @@ theorem fM_C_X_pow_four_ne_one :
   have h1 := coe_pairsProd nP_lt
   have h2 : wordLin edgeWord = 1 := by
     rw [edgeWord, wordLin_powL, ← h1, ← Subgroup.coe_pow, h, Subgroup.coe_one]
-  exact edge_moves h2
+  exact CertificateChecks.KernelKDense.Y443.c9356 h2
 
 open EdgeNoncomm in
 theorem fM_C_X_noncomm :

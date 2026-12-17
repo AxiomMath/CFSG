@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L4Desc
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55UDesc
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,97 +50,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.GorensteinWalter
   CFSG.ComponentClassification.CatalogueSchreierLinearTwo
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 
-theorem exists_card_eq_pow_ringChar {K : Type} [Field K] [Finite K] :
-    ∃ f : ℕ, 1 ≤ f ∧ (ringChar K).Prime ∧ Nat.card K = ringChar K ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨f, hℓ, hK⟩ := FiniteField.card K (ringChar K)
-  exact ⟨f, f.pos, hℓ, by rw [Nat.card_eq_fintype_card, hK]⟩
-
-theorem linear_cases_three_of_three_le {n : ℕ} (hn : 3 ≤ n) {K : Type} [Field K] [Finite K]
-    (β : MulAut (LinearFlag.projectiveSL n K)) (hβ : β ^ 3 = 1) :
-    (∃ (A : GL (Fin n) K) (c : Kˣ), A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) c ∧
-      β = LinearFlag.conjAut n K A) ∨
-    (∃ (h : MulAut (LinearFlag.projectiveSL n K)) (σ : K ≃+* K), orderOf σ = 3 ∧
-      β = h * LinearFlag.fieldAut n K σ * h⁻¹) := by
-  obtain ⟨f, hf, hℓ, hK⟩ := exists_card_eq_pow_ringChar (K := K)
-  have hdesc := CFSG.RankThree.LinearDescent.higher_linear_prime_semilinear_field_descent
-    hℓ hf hn hK
-  by_cases hlin : β ∈ LinearFlag.linearAutGroup n K
-  · left
-    have hrange : LinearFlag.linearAutGroup n K = (LinearFlag.conjAut n K).range := by
-      rw [LinearFlag.linearAutGroup, ← MonoidHom.coe_range, Subgroup.closure_eq]
-    rw [hrange] at hlin
-    obtain ⟨A, rfl⟩ := hlin
-    have hAp : A ^ 3 ∈ (LinearFlag.conjAut n K).ker := by rw [MonoidHom.mem_ker, map_pow, hβ]
-    rw [hdesc.1] at hAp
-    obtain ⟨c, hc⟩ := hAp
-    exact ⟨A, c, hc.symm, rfl⟩
-  · right
-    obtain ⟨A, σ, rfl⟩ := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.exists_conj_field_of_odd hn
-      (by decide : Odd 3) hβ
-    have hmem : LinearFlag.conjAut n K A * LinearFlag.fieldAut n K σ ∈
-        LinearFlag.semilinearAutGroup n K :=
-      mul_mem (LinearFlag.linearAutGroup_le_semilinearAutGroup
-        (LinearFlag.conjAut_mem_linearAutGroup A))
-        (LinearFlag.fieldAut_mem_semilinearAutGroup σ)
-    have hne : LinearFlag.conjAut n K A * LinearFlag.fieldAut n K σ ≠ 1 := fun h =>
-      hlin (h ▸ one_mem _)
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have hord : orderOf (LinearFlag.conjAut n K A * LinearFlag.fieldAut n K σ) = 3 :=
-      orderOf_eq_prime hβ hne
-    obtain ⟨-, τ, hτ, ⟨h, -, hβτ⟩, -⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.linear_prime_descent_char hℓ hf hn hK Nat.prime_three
-        hmem hlin hord
-    exact ⟨h, τ, hτ, hβτ⟩
-
-theorem linear_cases_three_two {K : Type} [Field K] [Finite K]
-    (β : MulAut (LinearFlag.projectiveSL 2 K)) (hβ : β ^ 3 = 1) :
-    (∃ (A : GL (Fin 2) K) (c : Kˣ), A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 2) c ∧
-      β = LinearFlag.conjAut 2 K A) ∨
-    (∃ (h : MulAut (LinearFlag.projectiveSL 2 K)) (σ : K ≃+* K), orderOf σ = 3 ∧
-      β = h * LinearFlag.fieldAut 2 K σ * h⁻¹) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨β₀, hββ₀⟩ : ∃ β₀ : MulAut (PSL2 K), MulAut.congr (psl2Equiv K) β₀ = β :=
-    ⟨(MulAut.congr (psl2Equiv K)).symm β, (MulAut.congr (psl2Equiv K)).apply_symm_apply β⟩
-  have hβ₀p : β₀ ^ 3 = 1 :=
-    (MulAut.congr (psl2Equiv K)).injective (by rw [map_pow, hββ₀, hβ, map_one])
-  by_cases hD : β₀ ∈ (pglAction K).range
-  · left
-    obtain ⟨g, hg⟩ := hD
-    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-    have hβA : β = LinearFlag.conjAut 2 K A := by
-      rw [← hββ₀, ← hg]
-      exact congr_pglAction_mk A
-    have hAp : A ^ 3 ∈ Subgroup.center (GL (Fin 2) K) := by
-      have h1 : pglAction K (Matrix.ProjGenLinGroup.mk (A ^ 3)) = pglAction K 1 := by
-        rw [map_pow, map_pow, hg, hβ₀p, map_one]
-      exact Matrix.ProjGenLinGroup.mk_eq_one.1
-        (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K h1)
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar] at hAp
-    obtain ⟨c, hc⟩ := hAp
-    exact ⟨A, c, hc.symm, hβA⟩
-  · right
-    have hne : β₀ ≠ 1 := fun h => hD ⟨1, by rw [map_one, h]⟩
-    have hord : orderOf β₀ = 3 := orderOf_eq_prime hβ₀p hne
-    obtain ⟨σ, hσ, g, hgσ⟩ :=
-      CFSG.RankThree.PartTwo.KFacts.linear_two_prime_order_field_descent Nat.prime_three β₀ hord hD
-    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-    have hcongr : MulAut.congr (psl2Equiv K)
-        (pglAction K (Matrix.ProjGenLinGroup.mk A)) = LinearFlag.conjAut 2 K A :=
-      congr_pglAction_mk A
-    refine ⟨LinearFlag.conjAut 2 K A, σ, hσ, ?_⟩
-    rw [← hββ₀, hgσ, map_mul, map_mul, map_inv, hcongr, congr_psl2FieldAut]
-
-theorem congr_conj_apply {S G : Type} [Group S] [Group G] (e : S ≃* G) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem congr_self_eq {P : Type} [Group P] (ϕ x : MulAut P) :
-    MulAut.congr (ϕ : P ≃* P) x = ϕ * x * ϕ⁻¹ := by
-  ext y
-  rfl
-
 theorem lieCompCase_linear_ne3
     (hb : LieOrderBridge) (_hQ : YS08.LieQ.LieQConstrainedInner 3)
     (hSL : SLFactorFacts) (hA6 : SLAltSixFacts) {S : Type} [Group S] [Finite S]
@@ -178,7 +89,7 @@ theorem lieCompCase_linear_ne3
     rw [hchar] at h1
     refine LieCompExport.of_congr e' ?_
     refine LieCompExport.of_congr (h⁻¹ : MulAut _) ?_
-    rw [congr_self_eq, hβh]
+    rw [CFSG.congr_self_eq, hβh]
     have : h⁻¹ * (h * LinearFlag.fieldAut (r + 1) (GaloisField q.p q.exponent) σ * h⁻¹) * h⁻¹⁻¹ =
         LinearFlag.fieldAut (r + 1) (GaloisField q.p q.exponent) σ := by group
     rw [this]
@@ -240,13 +151,13 @@ theorem lieCompCase_unitary_ne3 (hb : LieOrderBridge) (_hQ : YS08.LieQ.LieQConst
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' β)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' Nat.prime_three
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' Nat.prime_three
         (by norm_num) (MulAut.congr e' β) hord _ rfl hσp
     have h1 := lieCompExport_primeFormFieldHom hSU hSU6 h hn3 hC
       (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' β)) hσp
     refine LieCompExport.of_congr e' ?_
     refine LieCompExport.of_congr ((primeFormConjHom h (idGram K (r + 1)) M)⁻¹ : MulAut _) ?_
-    rw [congr_self_eq, inv_inv, hM]
+    rw [CFSG.congr_self_eq, inv_inv, hM]
     exact h1
 
 end Un
@@ -257,33 +168,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
-
-theorem exists_statedClassicalModel_psp {S : Type} [Group S]
-    (idx : TauCeti.ValidLieTypeIndex)
-    (hsp : (∃ r q, idx.1 = .B r q ∧ (q.p = 2 ∨ r = 2)) ∨ ∃ r q, idx.1 = .C r q)
-    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
-    ∃ r f : ℕ, StatedClassicalModel S .PSp r (lieIndexChar idx.1) f := by
-  obtain ⟨d, hv⟩ := idx
-  rcases hsp with ⟨r, q, hd, hq⟩ | ⟨r, q, hd⟩
-  · dsimp only at hd
-    subst hd
-    have hr := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
-      ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
-    rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · exact ⟨2, q.exponent, CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv e⟩
-    · have hq2 : q.p = 2 := hq.resolve_right (by omega)
-      exact ⟨r, q.exponent,
-        CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hq2 hr3 e⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨r, q.exponent, CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv e⟩
-
-theorem ringChar_eq_of_card {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime)
-    (hK : Nat.card K = ℓ ^ f) : ringChar K = ℓ := by
-  have := Fintype.ofFinite K
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : CharP K ℓ := charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-  exact ringChar.eq K ℓ
 
 theorem lieCompCase_symplectic_ne3
     (hb : LieOrderBridge) (_hQ : YS08.LieQ.LieQConstrainedInner 3)
@@ -316,7 +200,7 @@ theorem lieCompCase_symplectic_ne3
       Nat.prime_three (by norm_num) hD hβ'
     have hβs : β = MulAut.conj (e'.symm t) := by
       apply (MulAut.congr e').injective
-      rw [← ht, congr_conj_apply, MulEquiv.apply_symm_apply]
+      rw [← ht, congr_conj', MulEquiv.apply_symm_apply]
     have hs3 : (e'.symm t) ^ 3 = 1 := by
       have hc : (e'.symm t) ^ 3 ∈ Subgroup.center S := by
         rw [Subgroup.mem_center_iff]
@@ -347,10 +231,10 @@ theorem lieCompCase_symplectic_ne3
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 3 Nat.prime_three _ hE hD hord
     have h1 := lieCompExport_fieldAut_sp spFactorFacts_holds spAltSixFacts_holds
       spFourTwoFacts_holds hr σ hσ
-    rw [ringChar_eq_of_card hℓ hK] at h1
+    rw [CFSG.ringChar_eq_of_card hℓ hK] at h1
     refine LieCompExport.of_congr e' ?_
     refine LieCompExport.of_congr (h⁻¹ : MulAut _) ?_
-    rw [congr_self_eq, hβeq]
+    rw [CFSG.congr_self_eq, hβeq]
     have : h⁻¹ * (h * SymplecticHigher.fieldAut r K σ * h⁻¹) * h⁻¹⁻¹ =
         SymplecticHigher.fieldAut r K σ := by group
     rw [this]
@@ -362,28 +246,6 @@ section Or
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator CFSG.Assembly.LowTwoRank
-
-theorem exists_statedClassicalModel_orth {S : Type} [Group S]
-    (idx : TauCeti.ValidLieTypeIndex)
-    (hor : (∃ r q, idx.1 = .B r q ∧ q.p ≠ 2 ∧ 3 ≤ r) ∨ (∃ r q, idx.1 = .D r q) ∨
-      ∃ r q, idx.1 = .twistedD r q)
-    (e : S ≃* (TauCeti.CFSGIndex.lie idx).Group) :
-    ∃ (t : StatedLieTag) (n f : ℕ), (t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) ∧
-      StatedClassicalModel S t n (lieIndexChar idx.1) f := by
-  obtain ⟨d, hv⟩ := idx
-  rcases hor with ⟨r, q, hd, hq2, hr3⟩ | ⟨r, q, hd⟩ | ⟨r, q, hd⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨.POmegaOdd, r, q.exponent, Or.inl rfl,
-      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hq2 hr3 e⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨.POmegaPlus, r, q.exponent, Or.inr (Or.inl rfl),
-      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv e⟩
-  · dsimp only at hd
-    subst hd
-    exact ⟨.POmegaMinus, r, q.exponent, Or.inr (Or.inr rfl),
-      CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv e⟩
 
 theorem lieCompCase_orthogonal_ne3 (hb : LieOrderBridge) (_hQ : YS08.LieQ.LieQConstrainedInner 3)
     {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)

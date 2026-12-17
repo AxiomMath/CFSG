@@ -13,10 +13,6 @@ open CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem conjAct_eq_one_iff {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) :
-    conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
 theorem mem_centralizer_of_orderOf {V : Subgroup G} {b p : G}
     (hb : b ∈ Subgroup.normalizer (V : Set G)) (hp : p ∈ Subgroup.normalizer (V : Set G))
     (hbp : conjAct V ⟨b, hb⟩ = conjAct V ⟨p, hp⟩) (hbo : Odd (orderOf b))
@@ -38,33 +34,7 @@ theorem mem_centralizer_of_orderOf {V : Subgroup G} {b p : G}
     exact (Nat.not_even_iff_odd.mpr hodd) ((Nat.even_pow' hne).mpr even_two)
   rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
   rw [← hbp] at hj
-  exact (conjAct_eq_one_iff ⟨b, hb⟩).mp hj
-
-theorem conj_mem_centralizer {V : Subgroup G} {y c : G}
-    (hyV : y ∈ Subgroup.normalizer (V : Set G)) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    y * c * y⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hw : y⁻¹ * v * y⁻¹⁻¹ ∈ V :=
-    (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hyV) v).mp hv
-  have hcw := (Subgroup.mem_centralizer_iff.mp hc) _ hw
-  simp only [inv_inv] at hcw
-  calc v * (y * c * y⁻¹) = y * ((y⁻¹ * v * y) * c) * y⁻¹ := by group
-    _ = y * (c * (y⁻¹ * v * y)) * y⁻¹ := by rw [hcw]
-    _ = y * c * y⁻¹ * v := by group
-
-theorem le_normalizer_inf_centralizer {X V : Subgroup G}
-    (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
-    X ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => ⟨X.mul_mem (X.mul_mem hx hc.1) (X.inv_mem hx),
-    conj_mem_centralizer (hXV hx) hc.2⟩, fun hc => ?_⟩
-  have h1 : x⁻¹ * (x * c * x⁻¹) * x⁻¹⁻¹ ∈ X ⊓ Subgroup.centralizer (V : Set G) :=
-    ⟨X.mul_mem (X.mul_mem (X.inv_mem hx) hc.1) (X.inv_mem (X.inv_mem hx)),
-      conj_mem_centralizer ((Subgroup.normalizer _).inv_mem (hXV hx)) hc.2⟩
-  simpa [mul_assoc] using h1
+  exact (a6br_conjAct_eq_one_iff ⟨b, hb⟩).mp hj
 
 variable [Finite G]
 
@@ -135,7 +105,7 @@ theorem isPGroup_inf_centralizer {X N V L0 : Subgroup G} (hNX : N ≤ X)
     have hact : conjAct V ⟨(b : G), hbV⟩ = conjAct V ⟨((p : G))⁻¹, hpV⟩ := by
       have h1 : (⟨(b : G), hbV⟩ : Subgroup.normalizer (V : Set G)) =
           ⟨((p : G))⁻¹, hpV⟩ * ⟨d, hdV⟩ := Subtype.ext hbeq
-      rw [h1, map_mul, (conjAct_eq_one_iff ⟨d, hdV⟩).mpr hd.2, mul_one]
+      rw [h1, map_mul, (a6br_conjAct_eq_one_iff ⟨d, hdV⟩).mpr hd.2, mul_one]
     have hbo : Odd (orderOf (b : G)) :=
       Odd.of_dvd_nat hDodd (Subgroup.orderOf_dvd_natCard D hbD)
     have hpo : ∃ j : ℕ, ((p : G))⁻¹ ^ 2 ^ j = 1 := by
@@ -150,11 +120,11 @@ theorem isPGroup_inf_centralizer {X N V L0 : Subgroup G} (hNX : N ≤ X)
         (Subgroup.normalizer _).mul_mem ((Subgroup.normalizer _).mul_mem
           ((Subgroup.normalizer _).mul_mem hbV hlV) ((Subgroup.normalizer _).inv_mem hbV))
           ((Subgroup.normalizer _).inv_mem hlV)
-      refine (conjAct_eq_one_iff ⟨_, hmem⟩).mp ?_
+      refine (a6br_conjAct_eq_one_iff ⟨_, hmem⟩).mp ?_
       have h1 : (⟨(b : G) * l * (b : G)⁻¹ * l⁻¹, hmem⟩ : Subgroup.normalizer (V : Set G)) =
           ⟨(b : G), hbV⟩ * ⟨l, hlV⟩ * (⟨(b : G), hbV⟩)⁻¹ * (⟨l, hlV⟩)⁻¹ := rfl
       rw [h1, map_mul, map_mul, map_mul, map_inv, map_inv,
-        (conjAct_eq_one_iff ⟨(b : G), hbV⟩).mpr hbC]
+        (a6br_conjAct_eq_one_iff ⟨(b : G), hbV⟩).mpr hbC]
       group
     have hdp : d = (p : G) := by rw [← hpb', hb1, mul_one]
     obtain ⟨j, hj⟩ := hP2 ⟨(p : G), hpP⟩

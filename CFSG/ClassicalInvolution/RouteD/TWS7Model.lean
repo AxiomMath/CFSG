@@ -54,6 +54,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -93,7 +95,7 @@ theorem modelLeafD_proved : ModelLeafD p f := by
   have hker' : ψ'.ker ≤ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) := by
     intro y hy
     have h1 : σ.symm y ∈ ψ.ker := hy
-    have := TWS6.map_mem_center σ (hψ h1)
+    have := mulEquiv_mem_center σ (hψ h1)
     simpa using this
   have hτr' : ∀ k, τ (ψ' k) ∈ ψ'.range := by
     intro k

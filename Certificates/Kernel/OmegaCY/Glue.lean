@@ -52,7 +52,7 @@ theorem lemmaY_case
   have ht : tabOK cyTab = true := by
     have h := hgk
     unfold gensK at h
-    simp only [cy_bAndD, Bool.and_eq_true] at h
+    simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
     exact h.1
   obtain ⟨hr, hne⟩ := gensK_sound (by norm_num) (by norm_num) hG hgk
   have hσ1 : σ 1 = Certificates.OmegaT0.z0 () :=

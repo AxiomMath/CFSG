@@ -10,10 +10,6 @@ public section
 
 namespace CFSG.Assembly.Dichotomy
 
-private theorem isElemAbelian_of_le {G : Type*} [Group G] {p : ℕ} {E X : Subgroup G}
-    (hE : IsElemAbelian p E) (hXE : X ≤ E) : IsElemAbelian p X :=
-  CFSG.Open.IsElemAbelian.mono hE hXE
-
 private theorem card_frattini_quotient_le_four (Q : Type*) [Group Q] [Finite Q]
     (hQ : IsPGroup 2 Q) (hrank : CFSG.pRank 2 Q ≤ 1) :
     Nat.card (Q ⧸ frattini Q) ≤ 4 := by
@@ -126,7 +122,7 @@ theorem twoRank_le_two_of_charP_two_core_rank_le_one (H : Type*) [Group H] [Fini
         rintro _ ⟨x, hx, rfl⟩
         exact hKQ (MonoidHom.mem_ker.mpr (MonoidHom.mem_ker.mp hx))
       have hX : IsElemAbelian 2 (f.ker.map E.subtype) :=
-        isElemAbelian_of_le hE (Subgroup.map_subtype_le _)
+        Open.IsElemAbelian.mono hE (Subgroup.map_subtype_le _)
       have hXp : IsPGroup 2 (f.ker.map E.subtype) := fun x =>
         ⟨1, Subtype.ext (by simpa using hX.2 x x.2)⟩
       obtain ⟨k, hk⟩ := hXp.exists_card_eq

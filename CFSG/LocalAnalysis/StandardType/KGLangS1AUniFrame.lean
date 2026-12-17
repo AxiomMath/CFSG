@@ -12,70 +12,13 @@ import CFSG.LocalAnalysis.StandardType.KGLangTorAFields
 import CFSG.LocalAnalysis.StandardType.KGLangTorAUniCore
 import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeAFrame
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
-
-private theorem kgLangS1AUniFrameAux_dvd_add_one {p x : ℕ} (hp : p.Prime)
-    (h : p ∣ x ^ p + 1) : p ∣ x + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((x ^ p + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h
-  rw [Nat.cast_add, Nat.cast_pow, ZMod.pow_card, Nat.cast_one] at h1
-  rw [← ZMod.natCast_eq_zero_iff]
-  simpa using h1
-
-private theorem kgLangS1AUniFrameAux_map_subtype_unitary {d n p : ℕ} {F : Type} [Field F]
-    [Finite F] (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
-    {σ : F ≃+* F} (hσ : orderOf σ = p)
-    (h₀ : UnitaryFieldData 2 (n / p) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ))
-    {P : GL (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)}
-    (hP : P ∈ UnitaryHigher.primeFormUnitary h₀
-      (RankThree.PartOne.KCUnitaryModel.idGram
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ) d)) :
-    Matrix.transpose (((↑(Matrix.GeneralLinearGroup.map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype P) :
-        GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map
-        (unitaryFieldData_of_card hn hF).bar) *
-      ((↑(Matrix.GeneralLinearGroup.map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype P) :
-        GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = 1 := by
-  have hPmat : Matrix.transpose (((↑P : GL (Fin d)
-      (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) : Matrix (Fin d) (Fin d)
-      (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)).map h₀.bar) *
-      ((↑P : GL (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) :
-        Matrix (Fin d) (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) = 1 := by
-    have hp' := hP
-    rw [UnitaryHigher.mem_primeFormUnitary] at hp'
-    simpa [RankThree.PartOne.KCUnitaryModel.idGram] using hp'
-  have hbar : (((↑(Matrix.GeneralLinearGroup.map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype P) :
-        GL (Fin d) F) : Matrix (Fin d) (Fin d) F).map
-        (unitaryFieldData_of_card hn hF).bar) =
-      (((↑P : GL (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) :
-        Matrix (Fin d) (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)).map h₀.bar).map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype := by
-    ext i j
-    simp only [Matrix.GeneralLinearGroup.map_apply, Matrix.map_apply]
-    exact kgLangTorA_pow_eq_on_fixed hn hp hp2 hF hσ (P i j)
-  rw [hbar, show Matrix.transpose ((((↑P : GL (Fin d)
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) :
-        Matrix (Fin d) (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)).map h₀.bar).map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype) =
-      (Matrix.transpose (((↑P : GL (Fin d)
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) :
-        Matrix (Fin d) (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)).map h₀.bar)).map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype from Matrix.transpose_map]
-  change (Matrix.transpose (((↑P : GL (Fin d)
-      (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) :
-      Matrix (Fin d) (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)).map h₀.bar)).map
-      (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype *
-      ((↑P : GL (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)) :
-        Matrix (Fin d) (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ)).map
-        (GroupTheory.SteinbergBK.semilinearFixedSubfield σ).subtype = 1
-  rw [← Matrix.map_mul, hPmat, Matrix.map_one _ (map_zero _) (map_one _)]
 
 private theorem kgLangS1AUniFrameAux_scalar_cancel {d : ℕ} {F : Type} [Field F]
     {c c' : Fˣ} {X Y : GL (Fin d) F}
@@ -159,12 +102,12 @@ theorem kgLangS1A_uni_frame {d n p : ℕ} {F : Type} [Field F] [Finite F]
     have hk' : n / p = k := by rw [hk, Nat.mul_div_right k hp.pos]
     rw [hk', ← pow_mul, hk, mul_comm]
   have hpq : p ∣ 2 ^ (n / p) + 1 := by
-    apply kgLangS1AUniFrameAux_dvd_add_one hp
+    apply dvd_succ_of_dvd_pow_succ hp
     rw [hpow]
     exact hsplit
   have h₀ : UnitaryFieldData 2 (n / p)
       (GroupTheory.SteinbergBK.semilinearFixedSubfield σ) :=
-    unitaryFieldData_of_card hnpad hcard0
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hnpad hcard0
   obtain ⟨S, hmemS, hprojS, hcardS, hSgu, hdecomp⟩ :=
     kgLangS1A_uni_fixed_group hF hn hd3 hdq hp hp2 hσ hX hXI hf₀ hXf
   have hSnorm : LargeEvenGUSet (Fin d) F (2 ^ n) ⊆
@@ -267,7 +210,7 @@ theorem kgLangS1A_uni_frame {d n p : ℕ} {F : Type} [Field F] [Finite F]
   obtain ⟨P, hP, a, hdiag, hsum, hne⟩ :=
     kgLangS1A_uni_weight h₀ hp hpq hd hprojS hcomm hSgu hcardS'
   let U : GL (Fin d) F := ι P
-  have hbar_eq : h.bar = (unitaryFieldData_of_card hn hF).bar := by
+  have hbar_eq : h.bar = (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hF).bar := by
     ext c
     simp only [UnitaryFieldData.bar_apply h]
   have hUσ : Matrix.GeneralLinearGroup.map (σ : F →+* F) U = U := by
@@ -276,7 +219,7 @@ theorem kgLangS1A_uni_frame {d n p : ℕ} {F : Type} [Field F] [Finite F]
       (N₀ := (P : GL (Fin d) (GroupTheory.SteinbergBK.semilinearFixedSubfield σ))) 1
   have hU : U ∈ TableB.unitGroup (ι := Fin d) h.bar := by
     rw [TableB.mem_unitGroup, hbar_eq]
-    exact kgLangS1AUniFrameAux_map_subtype_unitary hF hn hp hp2 hσ h₀ hP
+    exact kgLangTorAUniCoreAux_map_subtype_unitary hF hn hp hp2 hσ h₀ hP
   refine ⟨U, a, hUσ, hU, ?_, hsum, hne⟩
   intro B hBgu x hxX hBx
   obtain ⟨c, M, hMS, hBeq⟩ := hdecomp B hBgu x hxX hBx

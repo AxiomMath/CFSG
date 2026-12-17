@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.ClassBound
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.Excl27G2Facts
 public import Certificates.Certificate320001
-public import Certificates.Certificate320002
 public import Certificates.Certificate320004
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
@@ -15,21 +14,20 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Th.Max3.CentA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -192,8 +190,8 @@ theorem card_K₀_inf_centralizer_le :
     rw [@MulEquiv.orderOf_eq ↥(Subgroup.closure (Set.range lJ)) inferInstance
       CFSG.GH74.QTGen4.Recog.G23.Ghat inferInstance e a', Subgroup.orderOf_mk]
     exact orderOf_eq_prime (by rw [sq]; exact hswJ_zero_mul_self) hswJ_zero_ne_one
-  rw [← CFSG.GH74.GLS.IVK.GHInv.card_centralizer_subtype _ a',
-    @CFSG.GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv ↥(Subgroup.closure (Set.range lJ))
+  rw [← card_centralizer_subgroup _ a',
+    @card_centralizer_congr ↥(Subgroup.closure (Set.range lJ))
       CFSG.GH74.QTGen4.Recog.G23.Ghat inferInstance inferInstance e a']
   exact (CFSG.LocalAnalysis.EvenBN.LinearThree.G2Three.card_centralizer_of_orderOf_eq_two
     (K := ZMod 3) (Nat.card_zmod 3) h2).le

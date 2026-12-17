@@ -268,15 +268,6 @@ end Bridge
 
 section Root
 
-theorem coeff_ne_zero_of_irreducible {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  rintro rfl
-  obtain ⟨δ, hδ⟩ := isSquare_of_charTwo' c
-  apply hirr δ
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [hδ]
-  linear_combination δ ^ 2 * h2
-
 theorem exists_root_of_card_eq_sq {K F : Type} [Field K] [Finite K] [CharP K 2] [Field F]
     [Finite F] (ι : K →+* F) (hF : Nat.card F = Nat.card K ^ 2) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : ∃ α : F, α ^ 2 + ι b * α + ι c = 0 := by

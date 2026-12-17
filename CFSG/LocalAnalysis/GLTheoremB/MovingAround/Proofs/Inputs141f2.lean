@@ -12,6 +12,13 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTLargeReeComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141e2
 import CFSG.LieType.SeitzGeneration.HeisSmallModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.RankThree.PartTwo.KFacts.K71G2
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_2
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -23,18 +30,9 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup Perfe
 
 open scoped commutatorElement
 
-theorem card_fixSubfield_pow {K : Type} [Field K] [Finite K] (σ : K ≃+* K) :
-    Nat.card (CFSG.LieType.Chevalley.fixSubfield σ) ^ orderOf σ = Nat.card K := by
-  have h : CFSG.LieType.Chevalley.fixSubfield σ = CFSG.GH74.GLS.IVK.fixedField σ := by
-    ext x
-    rw [CFSG.GH74.GLS.IVK.mem_fixedField_iff]
-    exact Iff.rfl
-  rw [h]
-  exact CFSG.GH74.GLS.IVK.fixedField_card_pow σ
-
 theorem four_le_card_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] (h3 : 3 ≤ Nat.card K) :
     4 ≤ Nat.card K := by
-  have h2 := Inputs141e.two_dvd_card_of_charTwo (K := K)
+  have h2 := two_dvd_card (K := K)
   rcases (show Nat.card K = 3 ∨ 4 ≤ Nat.card K by omega) with h | h
   · rw [h] at h2
     omega
@@ -80,7 +78,7 @@ theorem twoInCoreLayer_untw_inndiag (hout : LangOuterTwo) {τ : Tag}
   have hmon : MonomialToralAt τ p :=
     monomialToralAt_exc monomialToralAt_E6_five monomialToralAt_E7_five
       (by rcases hτ with h' | h' | h' | h' | h' <;> simp [h']) hp hp2
-  have hpK : ¬ p ∣ Nat.card K := Inputs141e.not_dvd_card_of_charTwo hp hp2
+  have hpK : ¬ p ∣ Nat.card K := not_dvd_card_of_charTwo hp hp2
   obtain ⟨S', a, ι, hSq, -, hT, hap, h1, hinj, hrange, hconj⟩ :=
     exists_langSetup_of_inner_untw hτ hp hpK (Or.inl hp5) hmon hperf β h
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
@@ -103,7 +101,7 @@ theorem twoInCoreLayer_untw_field {τ : Tag} {K : Type} [Field K] [Finite K] [Ch
   refine twoInCoreLayer_entrywiseAdjointAut τ σ hp hp5 fun hτG2 hk2 hp7 => hexc7 ⟨hτG2, ?_, hp7⟩
   have : Fact p.Prime := ⟨hp⟩
   have hord : orderOf σ = p := orderOf_eq_prime hσp hσ
-  have h1 := card_fixSubfield_pow σ
+  have h1 := RankThree.PartTwo.KFacts.card_fixSubfield_pow σ
   rw [hord, hk2, hp7] at h1
   exact h1.symm
 
@@ -123,7 +121,7 @@ theorem twoInCoreLayer_untw (hout : LangOuterTwo) {τ : Tag}
   have hFG : τ = .F4 ∨ τ = .G2 → TwoInCoreLayer p β' := by
     intro hτFG
     obtain ⟨g, σ, hβe, hσp⟩ :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.exists_form_FG hτFG hG2 hp hp2 β' hβ'
+      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_form_FG hτFG hG2 hp hp2 β' hβ'
     by_cases hσ : σ = 1
     · subst hσ
       rw [exactNormalAut_one_one_zero, mul_one] at hβe
@@ -339,7 +337,7 @@ theorem twoInCoreLayer_reeGamma_F4_inner {a : ℕ} (ha : 1 ≤ a) {K : Type} [Fi
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨N, hNC, hN2, -, hcomp, -⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.largeRee_component_chev ha hK hp (by omega) y hy
-  have hC := CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj y
+  have hC := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj y
   intro x hx hx2
   rw [hC] at hx ⊢
   have hxN : x ∈ N := by
@@ -353,7 +351,7 @@ theorem twoInCoreLayer_reeGamma_F4_inner {a : ℕ} (ha : 1 ≤ a) {K : Type} [Fi
   · obtain ⟨hle, hq, hsub⟩ := hcomp hN
     exact le_core_sup_layer_of_isComponentOf hp
       ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub,
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hq⟩ hxN
+        GLTheoremA.T263.DX.open_of_native hq⟩ hxN
 
 theorem coprime_35942400 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h5 : p ≠ 5) (h13 : p ≠ 13) :
     Nat.Coprime p 35942400 := by
@@ -371,7 +369,7 @@ theorem twoInCoreLayer_reeGamma_F4_field {a : ℕ} {K : Type} [Field K] [Finite 
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   obtain ⟨b, hkcard, hchar, ⟨eC⟩⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv' hK hp hp2 σ hσ
+    HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv hK hp hp2 σ hσ
   have := hchar
   have : Finite (fixSubfield σ) := Subtype.finite
   have : Finite (ModGL ReeTag.F4.tag (fixSubfield σ)) := finite_modGL
@@ -380,7 +378,7 @@ theorem twoInCoreLayer_reeGamma_F4_field {a : ℕ} {K : Type} [Field K] [Finite 
   ·
     have hk2 : Nat.card (fixSubfield σ) = 2 := by simpa using hkcard
     have hap : 2 * a + 1 = p := by
-      have h1 := card_fixSubfield_pow σ
+      have h1 := RankThree.PartTwo.KFacts.card_fixSubfield_pow σ
       rw [hσ, hk2, hK] at h1
       exact (Nat.pow_right_injective le_rfl h1).symm
     have hcard := (CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion 0
@@ -391,7 +389,7 @@ theorem twoInCoreLayer_reeGamma_F4_field {a : ℕ} {K : Type} [Field K] [Finite 
     exact coprime_35942400 hp hp5 (fun h => hexc ⟨hap, Or.inl h⟩) (fun h => hexc ⟨hap, Or.inr h⟩)
   ·
     have hs : IsSimpleGroup ↥(ReeTag.F4.reeGamma (fixSubfield σ) b) :=
-      CFSG.SignalizerFunctorTheorem.CatalogBridge.isSimpleGroup_reeGamma_F4 hb hkcard
+      StandardType.gff_isSimpleGroup_reeGamma hb hkcard
     have hperf : commutator (ReeTag.F4.reeGamma (fixSubfield σ) b) = ⊤ :=
       ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hkcard
     have hnc : ∃ x y : ↥(ReeTag.F4.reeGamma (fixSubfield σ) b), x * y ≠ y * x := by
@@ -525,17 +523,6 @@ theorem eq_top_of_two_elements {E : Type} [Group E] [Finite E] [IsSimpleGroup E]
     norm_num at hx
   · exact top_le_iff.1 (h ▸ hNH)
 
-theorem commutatorElement_mul_mem_center {G : Type*} [Group G] {a b c d : G} (hc : c ∈ Subgroup.center G)
-    (hd : d ∈ Subgroup.center G) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' : ∀ g, c * g = g * c := fun g => (Subgroup.mem_center_iff.1 hc g).symm
-  have hd' : ∀ g, d * g = g * d := fun g => (Subgroup.mem_center_iff.1 hd g).symm
-  calc ⁅a * c, b * d⁆ = a * (c * (b * d * c⁻¹)) * a⁻¹ * (d⁻¹ * b⁻¹) := by
-        rw [commutatorElement_def]; group
-    _ = a * (b * d * c⁻¹ * c) * a⁻¹ * (d⁻¹ * b⁻¹) := by rw [hc']
-    _ = a * b * (d * (a⁻¹ * d⁻¹)) * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d⁻¹ * d) * b⁻¹ := by rw [hd']
-    _ = ⁅a, b⁆ := by rw [commutatorElement_def]; group
-
 theorem conj_mem_commutator_of_normalizes {G : Type*} [Group G] {H : Subgroup G} {g x : G}
     (hg : ∀ y ∈ H, g * y * g⁻¹ ∈ H) (hg' : ∀ y ∈ H, g⁻¹ * y * g ∈ H) (hx : x ∈ ⁅H, H⁆) :
     g * x * g⁻¹ ∈ ⁅H, H⁆ := by
@@ -553,14 +540,6 @@ theorem conj_mem_commutator_of_normalizes {G : Type*} [Group G] {H : Subgroup G}
     Subgroup.mem_map_of_mem _ hx
   rw [h1] at h2
   exact h2
-
-theorem isQuasisimple_of_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hG : CFSG.Open.IsQuasisimple G) : CFSG.Open.IsQuasisimple H := by
-  obtain ⟨hp, hs⟩ := hG
-  have hc : (Subgroup.center G).map (e : G →* H) = Subgroup.center H := Subgroup.map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : G →* H) e.surjective, ← Subgroup.map_commutator, hp]
 
 theorem conj_mem_oPrimeResidualOf {X : Type*} [Group X] {C : Subgroup X} {g : X}
     (hg : ∀ c ∈ C, g * c * g⁻¹ ∈ C) (hg' : ∀ c ∈ C, g⁻¹ * c * g ∈ C) {l : X}
@@ -984,7 +963,7 @@ theorem oPrimeResidualOf_le_of_badDecomp {K Z : Subgroup X} (hZN : Z ≤ Subgrou
     intro m₁ hm₁ m₂ hm₂
     obtain ⟨d₁, hd₁, hc₁⟩ := hMKD m₁ hm₁
     obtain ⟨d₂, hd₂, hc₂⟩ := hMKD m₂ hm₂
-    have e1 := commutatorElement_mul_mem_center (a := d₁) (b := d₂) hc₁ hc₂
+    have e1 := commutatorElement_mul_center (d := d₁) (d' := d₂) hc₁ hc₂
     rw [mul_inv_cancel_left, mul_inv_cancel_left] at e1
     rw [e1]
     exact Subgroup.commutator_mem_commutator hd₁ hd₂
@@ -1068,7 +1047,7 @@ theorem oPrimeResidualOf_le_of_badDecomp {K Z : Subgroup X} (hZN : Z ≤ Subgrou
     exact Subgroup.map_comap_le _ _
   have hL₀C : D.map K.subtype ≤ C := hL₀L.trans hLC
   have hL₀q : CFSG.Open.IsQuasisimple ↥(D.map K.subtype) :=
-    isQuasisimple_of_mulEquiv' (D.equivMapOfInjective K.subtype K.subtype_injective) hDq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (D.equivMapOfInjective K.subtype K.subtype_injective) hDq
   have hL₀core : D.map K.subtype ≤ GLAPPrimeCoreOf p C ⊔ GLAPLayer p C :=
     le_core_sup_layer_of_isComponentOf hp ⟨hL₀C, hsubX, hL₀q⟩
   have hBad : Inputs2323.BadFactor p K Z z L := by
@@ -1122,7 +1101,7 @@ theorem oPrimeResidualOf_le_of_badDecomp {K Z : Subgroup X} (hZN : Z ≤ Subgrou
     exact hg
   have hs : π ⟨g, hgK⟩ ∈ fixSubgroup β := hCfix g hg
   have hs2 : IsPGroup 2 ↥(Subgroup.zpowers (π ⟨g, hgK⟩)) := by
-    refine isPGroup_zpowers_of_pow_eq_one (m := k₂) ?_
+    refine basic_isPGroup_zpowers_of_pow (a := k₂) ?_
     have e1 : (⟨g, hgK⟩ : ↥K) ^ (2 ^ k₂) = 1 := Subtype.ext (by simpa using hk₂)
     rw [← map_pow, e1, map_one]
   obtain ⟨b, hbB, hb2, c, hc, hsbc⟩ := hdec _ hs hs2
@@ -1190,7 +1169,7 @@ theorem input14_1BadOn_of_simpleOrDecomp {R : ℕ → TauCeti.LieTypeIndex → P
   have hβ1 : β ≠ 1 := by
     intro hβ
     apply hz1
-    have hα1 : α = 1 := Inputs141c.eq_one_of_mul_inv_mem_center hKq.1 α fun x => hker (by
+    have hα1 : α = 1 := eq_one_of_mul_inv_mem_center hKq.1 α fun x => hker (by
       rw [MonoidHom.mem_ker, map_mul, map_inv, hαβ, hβ, MulAut.one_apply, mul_inv_cancel])
     have hzC : z ∈ Subgroup.centralizer (K : Set X) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -1230,7 +1209,7 @@ theorem badDecomp_of_badFix {S : Type} [Group S] [Finite S] {p : ℕ} {β : MulA
   have hBfix : B ≤ fixSubgroup β := le_of_closure_two _
   have hBJ : B ≤ J := (Subgroup.closure_le J).2 fun x hx => by
     obtain ⟨hx, k, hk⟩ := hx
-    exact hJ2 x hx (isPGroup_zpowers_of_pow_eq_one (m := k) hk)
+    exact hJ2 x hx (basic_isPGroup_zpowers_of_pow (a := k) hk)
   have hBaut : ∀ φ : MulAut S, (∀ x ∈ fixSubgroup β, φ x ∈ fixSubgroup β) → ∀ b ∈ B, φ b ∈ B := by
     intro φ hφ b hb
     have hle : B ≤ B.comap φ.toMonoidHom := by
@@ -1406,10 +1385,10 @@ theorem badFix_entrywise_G2 {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K 
   classical
   obtain ⟨J, hJle, -, ⟨eJ⟩, hJ2⟩ := exists_fixed_normal_two .G2 σ
   have : Finite (fixSubfield σ) := Subtype.finite
-  obtain ⟨hDs, hDcard⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.g2Two_derived_exc hk2
+  obtain ⟨hDs, hDcard⟩ := QuasithinUnique.Id2519.g2Two_derived hk2
   have := hDs
   obtain ⟨e1⟩ := nonempty_commutator_sub_equiv J
-  obtain ⟨e2⟩ := nonempty_commutator_congr eJ
+  obtain ⟨e2⟩ := nonempty_commutator_mulEquiv eJ
   refine badFix_of_equiv J hJle hJ2 ?_ (e1.trans e2) ?_ ?_ ?_
   · rw [Nat.card_congr eJ.toEquiv, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hk2]
     unfold ordG2
@@ -1436,7 +1415,7 @@ theorem input14_1BadSimpleOrBadOn_G2_128 (hout : LangOuterTwo) :
     hβ1 ((MulAut.congr (e.trans eK)).injective (h.trans (map_one _).symm))
   generalize MulAut.congr (e.trans eK) β = β' at hβ' hβ1' ⊢
   obtain ⟨g, σ, hβe, hσp⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.exists_form_FG (Or.inr rfl) hG2 hp (by norm_num) β'
+    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_form_FG (Or.inr rfl) hG2 hp (by norm_num) β'
       hβ'
   by_cases hσ : σ = 1
   · left
@@ -1474,9 +1453,9 @@ theorem badFix_of_fixSubgroup_equiv_reeTwo {S : Type} [Group S] [Finite S] {β :
     (eC : ↥(fixSubgroup β) ≃* ↥(ReeTag.F4.reeGamma k 0)) : BadFix 13 β := by
   classical
   obtain ⟨e1⟩ := nonempty_commutator_sub_equiv (fixSubgroup β)
-  obtain ⟨e2⟩ := nonempty_commutator_congr (eC.trans (CFSG.LieType.Ree.ReeTag.reeFixedEquivReeGamma k 0).symm)
-  have := CFSG.ComponentClassification.ExcSelector.isSimpleGroup_commutator_reeFixed_tits hk
-  have hidx := CFSG.ComponentClassification.ExcSelector.index_commutator_reeFixed_tits_le hk
+  obtain ⟨e2⟩ := nonempty_commutator_mulEquiv (eC.trans (CFSG.LieType.Ree.ReeTag.reeFixedEquivReeGamma k 0).symm)
+  have := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk
+  have hidx := RankThree.PartTwo.Sec8.Item8KFacts2Proof.index_commutator_tits_le hk
   have hcardΓ : Nat.card ↥(ReeTag.F4.reeGamma k 0) = 35942400 := by
     rw [(CFSG.RankThree.LargeReeOrder.large_Ree_exact_native_order_and_prime_factor_exhaustion 0 k
       (by simpa using hk)).1]
@@ -1524,9 +1503,9 @@ theorem input14_1BadSimpleOrBadOn_reeF4_13 :
     rw [show (MulAut.conj g)⁻¹ * (MulAut.conj g * ReeTag.F4.reeGammaFieldAut _ 6 σ * (MulAut.conj g)⁻¹) *
       (MulAut.conj g)⁻¹⁻¹ = ReeTag.F4.reeGammaFieldAut _ 6 σ by group]
     obtain ⟨b, hkcard, hchar, ⟨eC⟩⟩ :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv' hK hp (by norm_num) σ hσ
+      HardMathSupport.Solomon.Coordinator.LieComp.exists_fixSubgroup_fieldAut_equiv hK hp (by norm_num) σ hσ
     have hb : b = 0 := by
-      have h1 := card_fixSubfield_pow σ
+      have h1 := RankThree.PartTwo.KFacts.card_fixSubfield_pow σ
       rw [hσ, hkcard, hK, ← pow_mul] at h1
       have := Nat.pow_right_injective le_rfl h1
       omega
@@ -1551,7 +1530,7 @@ theorem badDecomp_conj_of_family {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
     BadDecomp p (MulAut.conj x) := by
   classical
   have hfix : fixSubgroup (MulAut.conj x) = ⨆ i, A i := by
-    rw [hjoin, fixSubgroup_conj_eq_centralizer']
+    rw [hjoin, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
   have hAfix : ∀ i, A i ≤ fixSubgroup (MulAut.conj x) := fun i => hfix ▸ le_iSup A i
   have hAn : ∀ i, ∀ c ∈ fixSubgroup (MulAut.conj x), ∀ b ∈ A i, c * b * c⁻¹ ∈ A i := by
     intro i c hc' b hb
@@ -1588,7 +1567,7 @@ theorem badDecomp_conj_of_family {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
     have hMfix : M i ≤ fixSubgroup (MulAut.conj x) := (hMA i).trans (hAfix i)
     rcases hM i hi with hperf | ⟨hcop, hnorm⟩
     · exact (hlay _ hMfix hperf).trans (glaLayer_le_core_sup_layer hp _)
-    · refine le_sup_of_le_left (le_glaPPrimeCoreOf_of_isSubnormal hp (isSubnormal_of_normal hMfix ?_) hcop)
+    · refine le_sup_of_le_left (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp (GLTheoremA.S11.y10xB_isSubnormal_of_normal_in hMfix ?_) hcop)
       refine ⟨fun n hn c => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact hnorm c c.2 n hn
@@ -1609,7 +1588,7 @@ theorem badDecomp_conj_of_family {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
     have hgM : g ∈ ⨆ i, M i := Inputs141d.mem_iSup_of_two A M hc (fun i y hy hy2 => hM2 i y hy hy2) hg hg2
     rw [iSup_split_single M i₀] at hgM
     have hgBN : g ∈ A i₀ ⊔ N := (sup_le_sup_right (hMA i₀) N) hgM
-    obtain ⟨b, hb, n, hn, rfl⟩ := Input183.mem_sup_of_commute hcommBN hgBN
+    obtain ⟨b, hb, n, hn, rfl⟩ := RankThreeTheoremC.u3l42_decomp hcommBN hgBN
     obtain ⟨k, hk⟩ := Inputs141d.exists_pow_eq_one_of_isPGroup hg2
     have hbk : b ^ (2 ^ k) = 1 := by
       have h1 : b ^ (2 ^ k) * n ^ (2 ^ k) = 1 := by
@@ -1621,7 +1600,7 @@ theorem badDecomp_conj_of_family {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
         exact inv_mem (pow_mem (hNle hn) _)
       rw [hind.eq_bot, Subgroup.mem_bot] at hmem
       exact hmem
-    exact ⟨b, hb, isPGroup_zpowers_of_pow_eq_one hbk, n, hNcore hn, rfl⟩
+    exact ⟨b, hb, basic_isPGroup_zpowers_of_pow hbk, n, hNcore hn, rfl⟩
 
 end BadDecompFamily
 
@@ -1670,7 +1649,7 @@ theorem twoGood_statedSp_of_ne (s : ℕ) (K : Type) [Field K] [Finite K] [CharP 
   have hK3 : Nat.card K ≠ 3 := by
     intro h
     have : Fintype K := Fintype.ofFinite K
-    have h2 := FiniteField.cast_card_eq_zero K
+    have h2 := Nat.cast_card_eq_zero K
     rw [Fintype.card_eq_nat_card, h] at h2
     have h3' : ((3 : ℕ) : K) = 1 := by
       have : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
@@ -1863,7 +1842,7 @@ theorem badDecomp_conj_sp_two [Finite K] (hK2 : Nat.card K = 2) (hr : 2 ≤ r)
     rw [Nat.card_congr ψ.toEquiv, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK2]
     decide
   obtain ⟨e1⟩ := nonempty_commutator_sub_equiv (A O₁)
-  obtain ⟨e2⟩ := nonempty_commutator_congr ψ
+  obtain ⟨e2⟩ := nonempty_commutator_mulEquiv ψ
   have eA := (e1.trans e2).trans (CFSG.SignalizerFunctorTheorem.NonLocal.commutatorSpTwoEquiv hK2)
   have h6 : 5 ≤ Nat.card (Fin 6) := by rw [Nat.card_fin]; norm_num
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup h6
@@ -1885,7 +1864,7 @@ theorem badDecomp_conj_sp_two [Finite K] (hK2 : Nat.card K = 2) (hr : 2 ≤ r)
     intro γ hγx hγ5 b hb
     obtain ⟨y, rfl⟩ := hinn γ hγ5
     have hyx : y * x = x * y := by
-      apply CFSG.SeitzReduction.mulAut_conj_injective_of_center_eq_bot hZ
+      apply conj_injective_of_center_bot hZ
       rw [map_mul, map_mul]
       exact hγx
     have hyC : y ∈ ⨆ O, A O := by
@@ -2072,27 +2051,6 @@ theorem not_sq_dvd_card_closure_two {G : Type} [Group G] [Finite G] {p : ℕ} (h
   rw [hh1, orderOf_one] at hh
   exact hp.one_lt.ne hh
 
-theorem eq_zero_or_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (x : K) :
-    x = 0 ∨ x = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  by_contra hx
-  push Not at hx
-  have h3 : ({0, 1, x} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hx.2.symm]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, hx.1.symm⟩
-  have h4 := Finset.card_le_univ ({0, 1, x} : Finset K)
-  rw [h3, Fintype.card_eq_nat_card, hK] at h4
-  omega
-
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (σ : K ≃+* K) :
-    σ = 1 := by
-  ext x
-  rcases eq_zero_or_eq_one_of_card_two hK x with rfl | rfl
-  · simp
-  · simp
-
 section BadF4
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
@@ -2159,12 +2117,12 @@ theorem badFix_of_langSetup {τ : Tag} {K : Type} [Field K] [Finite K] (hK2 : ri
     refine (Subgroup.closure_le _).2 ?_
     rintro y ⟨hyfix, k, hk⟩
     have hyΓ : ι y ∈ S'.Γ ⊓ Subgroup.centralizer {d} := by
-      have h1 := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj ι hι β d hβ
+      have h1 := GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β d hβ
       rw [hrange] at h1
       rw [← h1]
       exact ⟨y, hyfix, rfl⟩
     exact mem_iSup_ratTwo S' hK2 hp (by norm_num) hT hap hyΓ
-      (isPGroup_zpowers_of_pow_eq_one (m := k) (by rw [← map_pow, hk, map_one]))
+      (basic_isPGroup_zpowers_of_pow (a := k) (by rw [← map_pow, hk, map_one]))
   have hnorm : ∀ t ∈ ⨆ O : Set.range (rationalRoots S'.ρ (rootCharHom a)), ratTwo O.1 M,
       ∀ u ∈ ⁅Ti, Ti⁆, t * u * t⁻¹ ∈ ⁅Ti, Ti⁆ := by
     intro t ht
@@ -2224,9 +2182,9 @@ theorem input14_1BadSimpleOrBadOn_F4_two (hout : LangOuterTwo) :
     hβ1 ((MulAut.congr (e.trans eK)).injective (h.trans (map_one _).symm))
   generalize MulAut.congr (e.trans eK) β = β' at hβ' hβ1' ⊢
   obtain ⟨g, σ, hβe, -⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy.exists_form_FG (Or.inl rfl)
+    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_form_FG (Or.inl rfl)
       (fun h => absurd h (by decide)) hp (by norm_num) β' hβ'
-  have hσ1 : σ = 1 := ringEquiv_eq_one_of_card_two hK2 σ
+  have hσ1 : σ = 1 := GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one hK2 σ
   subst hσ1
   rw [exactNormalAut_one_one_zero, mul_one] at hβe
   subst hβe
@@ -2260,7 +2218,7 @@ theorem input14_1BadSimpleOrBadOn_F4_two (hout : LangOuterTwo) :
     · exact absurd h' hnp
     · exact absurd h' hnc
     · refine badFix_of_langSetup hK2r S' ι hinj hrange (MulAut.conj g) hconj hT hp rfl hap i eA ?_
-      rw [fixSubgroup_conj_eq_centralizer' g]
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj g]
       refine not_sq_dvd_card_closure_two hp (by norm_num) ?_ hgord
       rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hK2]
       unfold ordF4

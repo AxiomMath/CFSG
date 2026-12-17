@@ -64,7 +64,7 @@ theorem disc14N_of_conn (I : TwinDiscBase n) (s : Setting n R S t₀ K K' z u J 
   have hNK : Subgroup.normalizer (K : Set Y) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y) := fun g hg =>
     hs.centralizer_le hf
-      (T7A.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
+      (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (hf.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)))
   obtain ⟨x, hxN, hx⟩ : ∃ x ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set Y)) : Set Y), conjSub x K = J' := by
     by_cases hne : dComp Ω K = dstarComp Ω K

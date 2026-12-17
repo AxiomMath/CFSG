@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.GammaU.StepAInputs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -38,7 +39,7 @@ theorem appN_lt {r : Array ℕ} (hr : ∀ x ∈ r, x < 4096) (n : ℕ) : appN r 
     rw [List.foldl_cons]
     refine ih _ ?_
     split_ifs
-    · refine xor_lt hacc ?_
+    · refine xor_lt_4096 hacc ?_
       rw [getElem!_def]
       split
       · rename_i x hx

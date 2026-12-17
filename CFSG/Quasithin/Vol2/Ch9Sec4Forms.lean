@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3Conj
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -24,11 +26,6 @@ theorem lr_eq_of_smul {A B A' B' : GL (Fin 2) K} {c : K} (hc : c ≠ 0)
   rw [Om4.toAdd_lr, Om4.toAdd_lr, hA, hB]
   simp only [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     inv_mul_cancel₀ hc, one_smul]
-
-theorem eq_of_sq_eq_sq [CharP K 2] {a b : K} (h : a ^ 2 = b ^ 2) : a = b := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (a - b) ^ 2 = 0 := by linear_combination h + (b ^ 2 - a * b) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
 
 theorem exists_rho_of_sq [CharP K 2] {A B : GL (Fin 2) K} (hA : Om4.IsUT A) (hB : Om4.IsUT B)
     (hAB : (A : Matrix (Fin 2) (Fin 2) K) 0 0 * (B : Matrix (Fin 2) (Fin 2) K) 0 0 = 1)

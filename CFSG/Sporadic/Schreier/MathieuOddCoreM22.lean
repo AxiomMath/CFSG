@@ -1,7 +1,12 @@
 module
 
-public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Check
 public import CFSG.Sporadic.Schreier.MathieuOddCoreAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -29,8 +34,8 @@ theorem m22_rep_data1 :
       Nat.card m22CentQ1.originalSubgroup = 384 ∧
       OddWitness m22CentQ1.originalSubgroup 3 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨-, -, hord⟩ := m22_oddcore_cover
-  obtain ⟨hc, ho, hcomm, hw⟩ := m22_oddcore_cent1
+  obtain ⟨-, -, hord⟩ := CertificateChecks.KernelSporSch.M22OC.cover
+  obtain ⟨hc, ho, hcomm, hw⟩ := CertificateChecks.KernelSporSch.M22OC.cent1
   refine ⟨evalCodes_mem _ m22_gens_mem _, ?_, ?_, ?_, oddWitness_of_oddWitnessOK hn _ hc hw⟩
   · exact (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
       (List.all_eq_true.1 hord _ (by rw [m22InvReps_eq]; simp))
@@ -46,7 +51,7 @@ theorem m22_involution_centralizer_witness :
       OddWitness (centralizerIn NativeSporadic.M22 u) mu := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, hKw1⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -66,38 +71,19 @@ theorem m22_involution_centralizer_witness :
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     subst hd
     refine ⟨hK1, ?_, by rw [hKc1]; norm_num, hKw1⟩
-    rw [hsz, hKc1, m22Certificate_originalSubgroup, m22_card]
+    rw [hsz, hKc1, m22Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M22]
 
 theorem m22_inner_oddCore
     (t : NativeSporadic.M22) (ht : orderOf t = 2) :
     CFSG.oddCore (Subgroup.centralizer ({t} : Set NativeSporadic.M22)) = ⊥ :=
   inner_oddCore_eq_bot _ m22_involution_centralizer_witness t ht
 
-theorem m22_gens_not_comm : m22a * m22b ≠ m22b * m22a := by
-  have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
-  obtain ⟨hoa, hob, hws, -⟩ := m22_oddcore_aut
-  have ha' : orderOf m22gA = 2 :=
-    (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hoa
-  have hb' : orderOf m22gB = 4 :=
-    (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1 hob
-  have hwr : WordsRel m22AutWords m22gA m22gB :=
-    (wordsTest_iff perm_faithful (rep_toTable hn _) (rep_toTable hn _) ha' hb' (by norm_num)
-      (by norm_num) (by decide)).1 hws
-  have hc := (wordsRel_coe (H := NativeSporadic.M22) m22AutWords m22a m22b).1 hwr
-    ([0, 1, 2, 3], 6) (by decide)
-  rw [evalW_commutator] at hc
-  exact mul_ne_mul_of_orderOf_commutator hc (by norm_num)
-
-theorem m22_center_eq_bot' :
-    Subgroup.center NativeSporadic.M22 = ⊥ :=
-  center_eq_bot_of_simple fam_m22_simplicity.2.2 m22_gens_not_comm
-
 theorem m22_mulAut_card :
     Nat.card (MulAut NativeSporadic.M22) ≤ 2 * Nat.card NativeSporadic.M22 := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_oddcore_cover
-  obtain ⟨hoa, hob, hws, htot⟩ := m22_oddcore_aut
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
+  obtain ⟨hoa, hob, hws, htot⟩ := CertificateChecks.KernelSporSch.M22OC.aut
   rw [m22InvReps_eq] at hok htot
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -110,7 +96,7 @@ theorem m22_mulAut_card :
   have hwr : WordsRel m22AutWords m22gA m22gB :=
     (wordsTest_iff perm_faithful (rep_toTable hn _) (rep_toTable hn _) ha' hb' (by norm_num)
       (by norm_num) hpos).1 hws
-  have hbound := card_mulAut_le_wordPairs m22a m22b (closure_pair_eq_top m22_eq _ _)
+  have hbound := card_mulAut_le_wordPairs m22a m22b (closure_pair_top m22_eq _ _)
     m22AutWords ((wordsRel_coe (H := NativeSporadic.M22) m22AutWords m22a m22b).1 hwr)
   have hoa' : orderOf m22a = 2 := by rw [← Subgroup.orderOf_coe]; exact ha'
   have hob' : orderOf m22b = 4 := by rw [← Subgroup.orderOf_coe]; exact hb'
@@ -124,7 +110,7 @@ theorem m22_mulAut_card :
     (by norm_num) hpos (pairTables_spec hn hA hB) [m22Rep1] hrepsA 2000 hok
   rw [htot, m22Certificate_originalSubgroup] at hcount
   rw [hcount] at hbound
-  rw [m22_card]
+  rw [CFSG.Sporadic.Mathieu.card_M22]
   exact hbound
 
 end CFSG.Sporadic.Schreier

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -46,10 +47,6 @@ end Commutators
 section CentralQuotient
 
 variable {A B C : Type*} [Group A] [Group B] [Group C]
-
-theorem exists_factor (π : A →* B) (hπ : Function.Surjective π) (φ : A →* C)
-    (hk : π.ker ≤ φ.ker) : ∃ h : B →* C, ∀ a, h (π a) = φ a :=
-  ⟨π.liftOfSurjective hπ ⟨φ, hk⟩, fun a => π.liftOfRightInverse_comp_apply _ _ ⟨φ, hk⟩ a⟩
 
 theorem map_center_eq_center (h : B →* C) (hs : Function.Surjective h)
     (hker : h.ker ≤ Subgroup.center B) (hperf : ⁅(⊤ : Subgroup B), (⊤ : Subgroup B)⁆ = ⊤) :
@@ -119,32 +116,11 @@ theorem nonempty_quotientCenterEquiv_of_central_ker (h : B →* C) (hs : Functio
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hfk).symm.trans
     (QuotientGroup.quotientKerEquivOfSurjective f hfs)⟩
 
-theorem commutator_eq_top_of_surjective (h : B →* C) (hs : Function.Surjective h)
-    (hB : commutator B = ⊤) : commutator C = ⊤ := by
-  rw [commutator_def] at hB ⊢
-  have := congrArg (Subgroup.map h) hB
-  rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective h hs] at this
-  exact this
-
 end CentralQuotient
 
 section PCore
 
 variable {Y : Type*} [Group Y]
-
-theorem pCore_quotient_pCore_eq_bot : CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) = ⊥ := by
-  set P := CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y)
-  set f := QuotientGroup.mk' (CFSG.pCore 2 Y)
-  have hker : IsPGroup 2 f.ker := by
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have hle : P.comap f ≤ CFSG.pCore 2 Y :=
-    le_sSup ⟨CFSG.pCore_normal.comap f, CFSG.pCore_isPGroup.comap_of_ker_isPGroup f hker⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff]
-  exact hle hx
 
 variable [Finite Y]
 

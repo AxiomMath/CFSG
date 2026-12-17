@@ -3,6 +3,10 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.BHS.SymNatMaxSwap
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -19,38 +23,23 @@ theorem exists_fixed_of_swaps (hn : Odd n) {T' : Set (Equiv.Perm (Fin n))}
   by_contra h
   push Not at h
   have hfin : T'.Finite := Set.toFinite T'
-  have hU : hfin.toFinset.biUnion Equiv.Perm.support = Finset.univ := by
+  have hU : hfin.toFinset.biUnion Equiv.Perm.supportFinset = Finset.univ := by
     refine Finset.eq_univ_iff_forall.2 fun m => ?_
     obtain ⟨t, htT, htm⟩ := h m
-    exact Finset.mem_biUnion.2 ⟨t, hfin.mem_toFinset.2 htT, Equiv.Perm.mem_support.2 htm⟩
-  have hd : (↑hfin.toFinset : Set (Equiv.Perm (Fin n))).PairwiseDisjoint Equiv.Perm.support := by
+    exact Finset.mem_biUnion.2 ⟨t, hfin.mem_toFinset.2 htT, Equiv.Perm.mem_supportFinset_iff.2 htm⟩
+  have hd : (↑hfin.toFinset : Set (Equiv.Perm (Fin n))).PairwiseDisjoint Equiv.Perm.supportFinset := by
     intro t ht t' ht' hne
     have ht1 := hfin.mem_toFinset.1 ht
     have ht2 := hfin.mem_toFinset.1 ht'
     exact disjoint_support_of_commute (hs t ht1) (hs t' ht2) (hc t ht1 t' ht2) hne
   have hcard := Finset.card_biUnion hd
   rw [hU, Finset.card_univ, Fintype.card_fin] at hcard
-  have h2 : ∑ t ∈ hfin.toFinset, t.support.card = ∑ t ∈ hfin.toFinset, 2 :=
+  have h2 : ∑ t ∈ hfin.toFinset, t.supportFinset.card = ∑ t ∈ hfin.toFinset, 2 :=
     Finset.sum_congr rfl fun t ht =>
-      Equiv.Perm.card_support_eq_two.2 (hs t (hfin.mem_toFinset.1 ht))
+      Equiv.Perm.card_supportFinset_eq_two.2 (hs t (hfin.mem_toFinset.1 ht))
   rw [h2, Finset.sum_const, smul_eq_mul] at hcard
   obtain ⟨k, hk⟩ := hn
   omega
-
-theorem mem_normalizer_zpowers_of_conj {α : Type*} [Group α] {d a : α}
-    (h1 : a * d * a⁻¹ ∈ Subgroup.zpowers d) (h2 : a⁻¹ * d * a ∈ Subgroup.zpowers d) :
-    a ∈ Subgroup.normalizer (Subgroup.zpowers d : Set α) := by
-  have key : ∀ b : α, b * d * b⁻¹ ∈ Subgroup.zpowers d →
-      ∀ h ∈ Subgroup.zpowers d, b * h * b⁻¹ ∈ Subgroup.zpowers d := by
-    intro b hb h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    rw [← conj_zpow]
-    exact Subgroup.zpow_mem _ hb k
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key a h1 h, fun hh => ?_⟩
-  have := key a⁻¹ (by simpa using h2) _ hh
-  simpa [mul_assoc] using this
 
 theorem injective_triple {a b c : Fin n} (h01 : a ≠ b) (h02 : a ≠ c) (h12 : b ≠ c) :
     Function.Injective ![a, b, c] := by
@@ -69,7 +58,7 @@ theorem closure_le_normalizer_zpowers_cyc {T' : Set (Equiv.Perm (Fin n))}
       Subgroup.normalizer (Subgroup.zpowers (cyc x (t₀ x) c) : Set (Equiv.Perm (Fin n))) := by
   classical
   refine (Subgroup.closure_le _).2 fun t ht => ?_
-  have e1 : t₀ = Equiv.swap x (t₀ x) := eq_swap_of_isSwap_apply_ne (hs t₀ ht₀) hx
+  have e1 : t₀ = Equiv.swap x (t₀ x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t₀ ht₀) hx
   have hy : t₀ (t₀ x) = x := by
     have := congrArg (fun σ : Equiv.Perm (Fin n) => σ (t₀ x)) e1
     simpa using this

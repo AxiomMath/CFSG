@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockTorus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,74 +17,15 @@ private theorem fin_ofNat_ne {n : ℕ} [NeZero n] {a b : ℕ} (ha : a < n) (hb :
   rw [Fin.val_ofNat, Fin.val_ofNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h'
   exact hab h'
 
-private theorem transvection_one_mul_self {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) * SpecialLinearGroup.transvection hij 1 = 1 := by
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  have ht := Matrix.SpecialLinearGroup.transvection_mul_neg hij (1 : F2)
-  rwa [hneg] at ht
-
 private theorem transvection_one_inv {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
     (SpecialLinearGroup.transvection hij (1 : F2))⁻¹ = SpecialLinearGroup.transvection hij 1 :=
-  inv_eq_of_mul_eq_one_right (transvection_one_mul_self hij)
+  inv_eq_of_mul_eq_one_right (transvection_self_mul hij)
 
 private theorem transvection_congr {n : ℕ} {i j i' j' : Fin n} (hi : i = i') (hj : j = j')
     (hij : i ≠ j) (hij' : i' ≠ j') (c : F2) :
     SpecialLinearGroup.transvection hij c = SpecialLinearGroup.transvection hij' c := by
   apply Subtype.ext
   rw [SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe, hi, hj]
-
-private theorem mul_inv_mul_mul_self {G : Type*} [Group G] {x y : G} (hx : x * x = 1) :
-    (x * y * x) * x = x * y := by
-  rw [mul_assoc (x * y) x x, hx, mul_one]
-
-private theorem commute_inv_of_commute {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    a * b⁻¹ = b⁻¹ * a := by
-  have h1 : b⁻¹ * a * b = a := by
-    rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h2 : b⁻¹ * a = a * b⁻¹ := by
-    have := congrArg (· * b⁻¹) h1
-    simpa [mul_assoc] using this
-  exact h2.symm
-
-private theorem omegaBlock_eq_mul (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-          (1 : F2) *
-        SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm 1 := by
-  have hx2 : SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-      SpecialLinearGroup.transvection
-        (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 = 1 :=
-    transvection_one_mul_self _
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  rw [omegaBlock, weylRep, hneg]
-  exact mul_inv_mul_mul_self hx2
-
-private theorem slPerm_conj_transvection {n : ℕ} (π : Equiv.Perm (Fin (n + 1)))
-    {i j : Fin (n + 1)} (hij : i ≠ j) (c : F2) :
-    slPerm gf2_two π * SpecialLinearGroup.transvection hij c * (slPerm gf2_two π)⁻¹ =
-      SpecialLinearGroup.transvection (π.injective.ne hij) c := by
-  have h := conj_transvection_of_coe_eq_signedPerm (g := slPerm gf2_two π)
-    (coe_slPerm gf2_two π) (fun s => by simp) hij c
-  simpa using h
-
-private theorem mem_conj_closure_of_mem_conj_gens {G : Type*} [Group G] (s : Set G)
-    (H : Subgroup G) (c : G) (hH : H = Subgroup.closure s)
-    (hgen : ∀ x ∈ s, c * x * c⁻¹ ∈ H) : ∀ t ∈ H, c * t * c⁻¹ ∈ H := by
-  intro t ht
-  rw [hH] at ht
-  induction ht using Subgroup.closure_induction with
-  | mem y hy => exact hgen y hy
-  | one => simp
-  | mul y z _ _ ihy ihz =>
-      rw [show c * (y * z) * c⁻¹ = (c * y * c⁻¹) * (c * z * c⁻¹) by group]
-      exact mul_mem ihy ihz
-  | inv y _ ihy =>
-      rw [show c * y⁻¹ * c⁻¹ = (c * y * c⁻¹)⁻¹ by group]
-      exact inv_mem ihy
 
 theorem commute_omegaBlock_slOn {n : ℕ} {S : Set (Fin (n + 1))} {k : Fin n}
     (hk : k.castSucc ∉ S ∧ k.succ ∉ S) {g : SpecialLinearGroup (Fin (n + 1)) F2}
@@ -97,7 +40,7 @@ theorem commute_omegaBlock_slOn {n : ℕ} {S : Set (Fin (n + 1))} {k : Fin n}
       have hbj : b ≠ k.succ := fun h => hk.2 (h ▸ hb)
       have h : k.castSucc ≠ k.succ :=
         (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
-      rw [omegaBlock_eq_mul]
+      rw [omegaBlock_eq_xy]
       have hzx : Commute (SpecialLinearGroup.transvection hab c)
           (SpecialLinearGroup.transvection h 1) :=
         Matrix.SpecialLinearGroup.commute_transvection hab h hbi haj.symm c 1
@@ -113,23 +56,23 @@ theorem commute_omegaBlock_slOn {n : ℕ} {S : Set (Fin (n + 1))} {k : Fin n}
         _ = y * (omegaBlock n k * z) := mul_assoc _ _ _
         _ = y * (z * omegaBlock n k) := by rw [ihz]
         _ = (y * z) * omegaBlock n k := (mul_assoc _ _ _).symm
-  | inv y _ ihy => exact commute_inv_of_commute ihy
+  | inv y _ ihy => exact comm_inv_of_comm ihy
 
 theorem slPerm_conj_omegaBlock {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) {k k' : Fin n}
     (h0 : π k.castSucc = k'.castSucc) (h1 : π k.succ = k'.succ) :
     slPerm gf2_two π * omegaBlock n k * (slPerm gf2_two π)⁻¹ = omegaBlock n k' := by
   have h : k.castSucc ≠ k.succ := (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
   have h' : k'.castSucc ≠ k'.succ := (show k'.castSucc < k'.succ from Fin.castSucc_lt_succ).ne
-  rw [omegaBlock_eq_mul (n := n) (k := k), omegaBlock_eq_mul (n := n) (k := k')]
+  rw [omegaBlock_eq_xy (n := n) (k := k), omegaBlock_eq_xy (n := n) (k := k')]
   rw [show slPerm gf2_two π *
         (SpecialLinearGroup.transvection h (1 : F2) *
           SpecialLinearGroup.transvection h.symm 1) * (slPerm gf2_two π)⁻¹ =
       (slPerm gf2_two π * SpecialLinearGroup.transvection h 1 * (slPerm gf2_two π)⁻¹) *
         (slPerm gf2_two π * SpecialLinearGroup.transvection h.symm 1 *
           (slPerm gf2_two π)⁻¹) by group]
-  rw [slPerm_conj_transvection π h 1,
+  rw [ggHalfGraphAgree_slPerm_conj_transvection π h 1,
       transvection_congr h0 h1 (π.injective.ne h) h' 1,
-      slPerm_conj_transvection π h.symm 1,
+      ggHalfGraphAgree_slPerm_conj_transvection π h.symm 1,
       transvection_congr h1 h0 (π.injective.ne h.symm) h'.symm 1]
 
 theorem slPerm_conj_omegaBlock_inv {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) {k k' : Fin n}
@@ -137,16 +80,16 @@ theorem slPerm_conj_omegaBlock_inv {n : ℕ} (π : Equiv.Perm (Fin (n + 1))) {k 
     slPerm gf2_two π * omegaBlock n k * (slPerm gf2_two π)⁻¹ = (omegaBlock n k')⁻¹ := by
   have h : k.castSucc ≠ k.succ := (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne
   have h' : k'.castSucc ≠ k'.succ := (show k'.castSucc < k'.succ from Fin.castSucc_lt_succ).ne
-  rw [omegaBlock_eq_mul (n := n) (k := k), omegaBlock_eq_mul (n := n) (k := k')]
+  rw [omegaBlock_eq_xy (n := n) (k := k), omegaBlock_eq_xy (n := n) (k := k')]
   rw [show slPerm gf2_two π *
         (SpecialLinearGroup.transvection h (1 : F2) *
           SpecialLinearGroup.transvection h.symm 1) * (slPerm gf2_two π)⁻¹ =
       (slPerm gf2_two π * SpecialLinearGroup.transvection h 1 * (slPerm gf2_two π)⁻¹) *
         (slPerm gf2_two π * SpecialLinearGroup.transvection h.symm 1 *
           (slPerm gf2_two π)⁻¹) by group]
-  rw [slPerm_conj_transvection π h 1,
+  rw [ggHalfGraphAgree_slPerm_conj_transvection π h 1,
       transvection_congr h0 h1 (π.injective.ne h) h'.symm 1,
-      slPerm_conj_transvection π h.symm 1,
+      ggHalfGraphAgree_slPerm_conj_transvection π h.symm 1,
       transvection_congr h1 h0 (π.injective.ne h.symm) h' 1,
       _root_.mul_inv_rev, transvection_one_inv h'.symm, transvection_one_inv h']
 

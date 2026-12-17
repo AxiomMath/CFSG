@@ -141,7 +141,7 @@ theorem exists_core_move (hn : 3 ≤ n) (hQ : ∃ v, coordinateQuadPlus n K v �
       (∀ v' ∈ LinearMap.ker (sNil s.val),
         projLift hQ r v' - v' ∈ LinearMap.range (sNil s.val)) ∧
       projLift hQ r v - v ∉ C := by
-  obtain ⟨a, ha⟩ := exists_unit_ne_one (K := K) hq4
+  obtain ⟨a, ha⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one (K := K) hq4
   have ha1 : (1 - (a : K)) ≠ 0 := fun h => ha (Units.ext (sub_eq_zero.mp h).symm)
   have hUC : ∀ z ∈ U, z ∈ C → z = 0 := fun z hzU hzC => by
     have hz : z ∈ U ⊓ C := Submodule.mem_inf.mpr ⟨hzU, hzC⟩

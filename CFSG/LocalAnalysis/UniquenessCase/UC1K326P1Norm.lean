@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326P1Loc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +49,7 @@ theorem rank_four_contradiction (h : Hyp326 G n P) {L₁ L₂ L₃ : Subgroup G}
     · rw [h]
       exact hzc x
     · rw [Set.mem_singleton_iff.mp h]
-      exact component_commute h₁ h₂ h₁₂ ht₁ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₂ h₁₂ ht₁ hx
   have hS3 : ∀ s ∈ ({(z : G), t₁, t₂} : Set G), ∀ x ∈ L₃, s * x = x * s := by
     intro s hs x hx
     rcases Set.mem_insert_iff.mp hs with h | hs
@@ -54,9 +57,9 @@ theorem rank_four_contradiction (h : Hyp326 G n P) {L₁ L₂ L₃ : Subgroup G}
       exact hzc x
     rcases Set.mem_insert_iff.mp hs with h | h
     · rw [h]
-      exact component_commute h₁ h₃ h₁₃ ht₁ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₃ h₁₃ ht₁ hx
     · rw [Set.mem_singleton_iff.mp h]
-      exact component_commute h₂ h₃ h₂₃ ht₂ hx
+      exact RankFourTheoremC.PEmpty.P64Asm.component_commute h₂ h₃ h₂₃ ht₂ hx
   have hb1 : t₁ ∉ Subgroup.closure ({(z : G)} : Set G) := nf_notMem_closure hS1 hl₁ hlt₁
   have hc1 : t₂ ∉ Subgroup.closure ({(z : G), t₁} : Set G) := nf_notMem_closure hS2 hl₂ hlt₂
   have hd1 : t₃ ∉ Subgroup.closure ({(z : G), t₁, t₂} : Set G) := nf_notMem_closure hS3 hl₃ hlt₃
@@ -67,22 +70,13 @@ theorem rank_four_contradiction (h : Hyp326 G n P) {L₁ L₂ L₃ : Subgroup G}
     rw [h, orderOf_one] at ht
     norm_num at ht
   obtain ⟨hE, hcard⟩ := card_closure_four (hzc t₁) (hzc t₂) (hzc t₃)
-    (component_commute h₁ h₂ h₁₂ ht₁ ht₂) (component_commute h₁ h₃ h₁₃ ht₁ ht₃)
-    (component_commute h₂ h₃ h₂₃ ht₂ ht₃) (hpow _ hzo') (hpow _ hord₁) (hpow _ hord₂)
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₂ h₁₂ ht₁ ht₂) (RankFourTheoremC.PEmpty.P64Asm.component_commute h₁ h₃ h₁₃ ht₁ ht₃)
+    (RankFourTheoremC.PEmpty.P64Asm.component_commute h₂ h₃ h₂₃ ht₂ ht₃) (hpow _ hzo') (hpow _ hord₁) (hpow _ hord₂)
     (hpow _ hord₃) (hne _ hzo') hb1 hc1 hd1
   have h4 : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE (hcard.trans (by norm_num))
   have h3 := pRank_top_le_three h
   omega
-
-omit [Finite G] in
-theorem map_conj_map_conj (L : Subgroup G) (a b : G) :
-    (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      L.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
 theorem conj_ne_of_odd_order {g : G} (hg : Odd (orderOf g)) {L : Subgroup G}
@@ -97,7 +91,7 @@ theorem conj_ne_of_odd_order {g : G} (hg : Odd (orderOf g)) {L : Subgroup G}
       ext x
       simp
     | succ m ih =>
-      rw [pow_succ', ← map_conj_map_conj, ih, ha]
+      rw [pow_succ', ← uc22p22d_map_conj_map_conj, ih, ha]
   refine ⟨fun h => hne ?_, fun h => hne ?_⟩
   · obtain ⟨j, hj⟩ := hg
     have hg' : g = (g ^ 2) ^ (j + 1) := by
@@ -107,7 +101,7 @@ theorem conj_ne_of_odd_order {g : G} (hg : Odd (orderOf g)) {L : Subgroup G}
     conv_lhs => rw [hg']
     exact hpow (g ^ 2) h2 (j + 1)
   · have h1 := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) h
-    rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel,
+    rw [uc22p22d_map_conj_map_conj, uc22p22d_map_conj_map_conj, inv_mul_cancel,
       show g⁻¹ * g ^ 2 = g by group] at h1
     have h0 : L.map (MulAut.conj (1 : G)).toMonoidHom = L := by
       ext x
@@ -141,8 +135,8 @@ theorem comp_normalized (h : Hyp326 G n P) {L : Subgroup G} (hL : CFSG.Open.IsCo
       exact hyx' ▸ hy
   obtain ⟨h1, h2⟩ := conj_ne_of_odd_order hodd hne
   exact rank_four_contradiction h hL
-    (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.isComponentOf_map_conj hL g)
-    (CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.isComponentOf_map_conj hL (g ^ 2))
+    (RankThreeUC.S15.isComponentOf_conj_aux hL g)
+    (RankThreeUC.S15.isComponentOf_conj_aux hL (g ^ 2))
     (fun he => hne he.symm) h1 h2
 
 theorem comp_center_ne_bot (h : Hyp326 G n P) {L : Subgroup G} (hL : CFSG.Open.IsComponentOf L ⊤) :

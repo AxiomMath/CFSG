@@ -188,42 +188,6 @@ theorem apply_eq_self_of_not_movedSpace_le {t : U ≃ₗ[K] U}
     rw [hspan]
     exact Submodule.span_le.mpr (by rintro x rfl; exact hxW))
 
-theorem eq_one_of_forall_sub_mem_of_finrank_eq_one {A : Subgroup (U ≃ₗ[K] U)}
-    (hA : QTwoLin.TransvectionFree A) {W : Submodule K U} (hW : Module.finrank K W = 1)
-    {g : U ≃ₗ[K] U} (hg : g ∈ A) (hfix : ∀ w ∈ W, g w = w) (hquot : ∀ v, g v - v ∈ W) :
-    g = 1 := by
-  have hWne : W ≠ ⊥ := by
-    intro hbot
-    rw [hbot, finrank_bot] at hW
-    exact Nat.zero_ne_one hW
-  obtain ⟨w₀, hw₀mem, hw₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hWne
-  have hWspan : W = Submodule.span K {w₀} :=
-    eq_span_singleton_of_mem_of_finrank_eq_one hW hw₀mem hw₀ne
-  let Φ : U →ₗ[K] (Submodule.span K {w₀}) :=
-    LinearMap.codRestrict (Submodule.span K {w₀}) ((g : U →ₗ[K] U) - 1) fun v => by
-      rw [← hWspan]
-      simpa using hquot v
-  let ψ : U →ₗ[K] K :=
-    (LinearEquiv.toSpanNonzeroSingleton K U w₀ hw₀ne).symm.toLinearMap.comp Φ
-  have hψ : ∀ v, ψ v • w₀ = g v - v := by
-    intro v
-    simp [ψ, Φ, LinearMap.codRestrict_apply, LinearMap.sub_apply]
-  have hψ0 : ψ w₀ = 0 := by
-    have h := hψ w₀
-    rw [hfix w₀ hw₀mem, sub_self] at h
-    exact (smul_eq_zero.mp h).resolve_right hw₀ne
-  by_contra hgne
-  have hψne : ψ ≠ 0 := by
-    intro hzero
-    apply hgne
-    ext v
-    have h := hψ v
-    rw [hzero] at h
-    simp only [LinearMap.zero_apply, zero_smul] at h
-    exact sub_eq_zero.mp h.symm
-  exact hA g hg ⟨w₀, ψ, hw₀ne, hψne, hψ0,
-    fun v => by rw [hψ v]; abel⟩
-
 private theorem splitSupport_of_disjoint [FiniteDimensional K U] {H : Subgroup (U ≃ₗ[K] U)}
     {l : ℕ} (hinf : HardMathSupport.Kantor79.commutatorSpace H ⊓ centralizerSpace H = ⊥)
     (hdim : Module.finrank K (HardMathSupport.Kantor79.commutatorSpace H) = l)
@@ -713,5 +677,65 @@ theorem splitSupport_of_isRefl (hp : p ≠ 2) [Module.Finite (ZMod p) U] {l : �
       (fun i => (hx i).2) hdim hirr
 
 end Prime
+
+end CFSG.StandardType.ZS
+
+end
+
+namespace CFSG.StandardType.ZS.FourRefl
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U] [Module.Finite (ZMod p) U]
+
+omit [Module.Finite (ZMod p) U] in
+public lemma finrank_movedSpace_of_isRefl {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t) :
+    Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace t) = 1 := ht.2
+
+end CFSG.StandardType.ZS.FourRefl
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem zs4d_commutatorSpace_mono {A B : Subgroup (U ≃ₗ[ZMod p] U)} (h : A ≤ B) :
+    HardMathSupport.Kantor79.commutatorSpace A ≤ HardMathSupport.Kantor79.commutatorSpace B :=
+  commutatorSpace_le_iff.mpr fun g hg v => commutatorSpace_le_iff.mp le_rfl g (h hg) v
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+public theorem zs4d_commutatorSpace_sup_le {A B : Subgroup (U ≃ₗ[ZMod p] U)}
+    {W : Submodule (ZMod p) U} (hA : HardMathSupport.Kantor79.commutatorSpace A ≤ W)
+    (hB : HardMathSupport.Kantor79.commutatorSpace B ≤ W) :
+    HardMathSupport.Kantor79.commutatorSpace (A ⊔ B) ≤ W := by
+  let P : Subgroup (U ≃ₗ[ZMod p] U) :=
+    { carrier := {g | ∀ v, g v - v ∈ W}
+      mul_mem' := by
+        intro x y hx hy v
+        rw [mul_apply_eq_comp, ← sub_add_sub_cancel _ (y v)]
+        exact W.add_mem (hx (y v)) (hy v)
+      one_mem' := by
+        intro v
+        simp
+      inv_mem' := by
+        intro x hx v
+        have h := W.neg_mem (hx (x⁻¹ v))
+        rwa [neg_sub, show x (x⁻¹ v) = v from x.apply_symm_apply v] at h }
+  have hAP : A ≤ P := fun g hg v => commutatorSpace_le_iff.mp hA g hg v
+  have hBP : B ≤ P := fun g hg v => commutatorSpace_le_iff.mp hB g hg v
+  exact commutatorSpace_le_iff.mpr fun g hg v => sup_le hAP hBP hg v
+
+end CFSG.StandardType.ZS
+
+namespace CFSG.StandardType.ZS
+variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
+
+open Module in
+public theorem finrank_centralizerSpace_eq_of_splitSupport [Module.Finite (ZMod p) U]
+    {H : Subgroup (U ≃ₗ[ZMod p] U)} {l : ℕ} (hH : SplitSupport H l) :
+    Module.finrank (ZMod p) (centralizerSpace H) = Module.finrank (ZMod p) U - l := by
+  have h := Submodule.finrank_sup_add_finrank_inf_eq
+    (HardMathSupport.Kantor79.commutatorSpace H) (centralizerSpace H)
+  rw [hH.1.inf_eq_bot, hH.1.sup_eq_top, finrank_bot, finrank_top, hH.2.1] at h
+  omega
 
 end CFSG.StandardType.ZS

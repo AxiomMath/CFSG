@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Center
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -15,22 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec5o_mem_zpowers_eq_one_or_eq {G : Type} [Group G] {g x : G}
-    (hg : orderOf g = 2) (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  rw [Subgroup.mem_zpowers_iff] at hx
-  obtain ⟨k, rfl⟩ := hx
-  rw [← zpow_mod_orderOf, hg]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [Nat.cast_ofNat, h, zpow_zero]
-  · right; rw [Nat.cast_ofNat, h, zpow_one]
-
-private theorem sec5o_not_isCyclic_q8 : ¬ IsCyclic (QuaternionGroup 2) := by
-  intro hcyc
-  have : IsCyclic (QuaternionGroup 2) := hcyc
-  have hc : IsMulCommutative (QuaternionGroup 2) := inferInstance
-  exact absurd (hc.is_comm.comm (QuaternionGroup.a (1 : ZMod (2 * 2)))
-    (QuaternionGroup.xa (0 : ZMod (2 * 2)))) (by decide)
 
 theorem sec5o_twoCoreIn_le_conj (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36)
     (h52a : Asc82Lemma52a) [Finite G] {t : G} {L S : Subgroup G} {z : G}
@@ -46,7 +32,7 @@ theorem sec5o_twoCoreIn_le_conj (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36)
   have hD : Sec3PocketData t L z K :=
     sec3PocketData_of_sl23PocketIn hS.involution hS.component hLF hnorm hs.pocket.1 hK
   have hord : orderOf (t * z) = 2 := by
-    rw [← hg, orderOf_conjugate_eq t g, hS.involution]
+    rw [← hg, GF2Type.CenterFour.orderOf_conj_eq' t g, hS.involution]
   have htcent : t ∈ centralizer (((L ⊔ zpowers t : Subgroup G)) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -87,7 +73,7 @@ theorem sec5o_twoCoreIn_le_conj (h34a : Asc82Lemma34a) (h36 : Asc82Lemma36)
       sec5_isCyclic_of_isSylow2Of h52a' hSyl
     have hcycQ : IsCyclic ↥(twoCoreIn K) := Subgroup.isCyclic_of_le hle'
     obtain ⟨e⟩ := hq
-    exact sec5o_not_isCyclic_q8 (e.isCyclic.mp hcycQ)
+    exact quaternionGroupTwo_not_isCyclic (e.isCyclic.mp hcycQ)
   · exact hle
 
 theorem sec5o_inf_centerIn_conj (h52b : Asc82Lemma52b) [Finite G] {t : G} {L S : Subgroup G}
@@ -103,7 +89,7 @@ theorem sec5o_inf_centerIn_conj (h52b : Asc82Lemma52b) [Finite G] {t : G} {L S :
     rw [sec5_mem_centerIn_iff]
     exact ⟨hxQ, fun y hy => (sec5_mem_centerIn_iff.mp hxZ).2 y (hQ hy)⟩
   rw [hZ] at hxZQ
-  rcases sec5o_mem_zpowers_eq_one_or_eq hz2 hxZQ with hx1 | hxz
+  rcases eq_one_or_eq_of_mem_zpowers_two hz2 hxZQ with hx1 | hxz
   · exact hx1
   · exfalso
     have hzZ : z ∈ centerIn (CFSG.conjugate L g) := hxz ▸ hxZ
@@ -116,8 +102,8 @@ theorem sec5o_inf_centerIn_conj (h52b : Asc82Lemma52b) [Finite G] {t : G} {L S :
       rw [← h52b'.2]
       exact hzI
     have htz2 : orderOf (t * z) = 2 := by
-      rw [← hg, orderOf_conjugate_eq t g, hS.involution]
-    rcases sec5o_mem_zpowers_eq_one_or_eq htz2 hzpow with hz1 | hztz
+      rw [← hg, GF2Type.CenterFour.orderOf_conj_eq' t g, hS.involution]
+    rcases eq_one_or_eq_of_mem_zpowers_two htz2 hzpow with hz1 | hztz
     · exact absurd hz2 (by rw [hz1, orderOf_one]; decide)
     · have ht1 : t = 1 := by
         refine mul_right_cancel (a := t) (b := z) (c := 1) ?_

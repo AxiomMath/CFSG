@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Aut
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Base
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L34Base4
 import CFSG.GroupTheory.MulAutCongr
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -105,7 +106,7 @@ theorem fourFacts_S :
       have h : MulAut.congr (conjAutS c)⁻¹ (conjAutS s) ∈
           B.map (MulAut.congr (conjAutS c)⁻¹).toMonoidHom :=
         Subgroup.mem_map_of_mem _ hsB'
-      rwa [hs, CFSG.mulAut_congr_conj] at h
+      rwa [hs, congr_conj_eq] at h
     have htne : (conjAutS c)⁻¹ ⟨s, hsS⟩ ≠ 1 := by
       rw [ne_eq, EmbeddingLike.map_eq_one_iff]
       exact fun h => hsne (Subtype.ext (Subtype.ext_iff.mp h :))
@@ -120,7 +121,7 @@ open CFSG.Blueprint (LieModel)
 
 theorem fourFacts_of_l34
     {Y : Type} [Group Y] (hY : LieModel Y .PSL 3 2 2) : FourFacts Y := by
-  obtain ⟨e⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hY
+  obtain ⟨e⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hY
   exact L34.fourFacts_S.of_mulEquiv e.symm
 
 end CFSG.LocalAnalysis.WeakClosure81.Asch6

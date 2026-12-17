@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.Words
 public import CFSG.Certificates.Kernel.Spor.PK.NatChain
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -96,14 +98,6 @@ private def stepL (n : Nat) (gens : Int → Table) (L : Array Table) (w : List I
   let T := wordT n (CFSG.Sporadic.Fi23.Native.slpLetterT gens L) w
   (L.push T).push (invT n T)
 
-private theorem push_get!_lt {α : Type} [Inhabited α] (L : Array α) (a : α) {l : Nat}
-    (hl : l < L.size) : (L.push a)[l]! = L[l]! := by
-  rw [getElem!_pos _ l (by simp; omega), getElem!_pos _ l hl, Array.getElem_push_lt]
-
-private theorem push_get!_eq {α : Type} [Inhabited α] (L : Array α) (a : α) :
-    (L.push a)[L.size]! = a := by
-  rw [getElem!_pos _ L.size (by simp), Array.getElem_push_eq]
-
 private theorem getD_append_lt {α : Type} (M M' : List α) (d : α) {l : Nat} (h : l < M.length) :
     (M ++ M').getD l d = M.getD l d := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_left h]
@@ -151,18 +145,18 @@ private theorem slp_fold {n : Nat} (hn : n < 2 ^ 32) {gens : Int → Table} {G :
     · intro l hl
       show TR n ((L.push _).push _)[l]! _
       by_cases h1 : l < 2 * j
-      · rw [getD_append_lt _ _ _ (by omega), push_get!_lt _ _ (by simp; omega),
-          push_get!_lt _ _ (by omega)]
+      · rw [getD_append_lt _ _ _ (by omega), get!_push_lt _ _ (by simp; omega),
+          get!_push_lt _ _ (by omega)]
         exact hTR l h1
       · by_cases h2 : l = 2 * j
         · subst h2
-          rw [getD_append_ge _ _ _ (by omega), hM, Nat.sub_self, ← hL, push_get!_lt _ _ (by simp),
-            push_get!_eq]
+          rw [getD_append_ge _ _ _ (by omega), hM, Nat.sub_self, ← hL, get!_push_lt _ _ (by simp),
+            get!_push_eq]
           exact hWT
         · have h3 : l = 2 * j + 1 := by omega
           subst h3
           rw [getD_append_ge _ _ _ (by omega), hM, show 2 * j + 1 - 2 * j = 1 by omega]
-          have h4 := push_get!_eq (L.push (wordT n (CFSG.Sporadic.Fi23.Native.slpLetterT gens L) wd))
+          have h4 := get!_push_eq (L.push (wordT n (CFSG.Sporadic.Fi23.Native.slpLetterT gens L) wd))
             (invT n (wordT n (CFSG.Sporadic.Fi23.Native.slpLetterT gens L) wd))
           rw [Array.size_push, hL] at h4
           rw [h4]
@@ -282,16 +276,6 @@ theorem lettersFn_odd {n : Nat} (gens : Int → Nat → Nat) (ws : List (List In
   have h := lettersFrom_odd n gens ws [] hj
   simp only [List.length_nil, Nat.zero_add] at h
   exact h
-
-private theorem isPermN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ x < n, f x = g x)
-    (hf : IsPermN n f) : IsPermN n g :=
-  ⟨fun x hx => by rw [← h x hx]; exact hf.1 x hx,
-    fun x hx y hy e => hf.2 x hx y hy (by rw [h x hx, h y hy]; exact e)⟩
-
-private theorem finv_finv {n : Nat} {f : Nat → Nat} (hf : IsPermN n f) {x : Nat} (hx : x < n) :
-    finv n (finv n f) x = f x := by
-  have h := finv_apply hf.finv (hf.1 x hx)
-  rwa [finv_apply hf hx] at h
 
 theorem lettersOK_letters {n : Nat} {D : Data} (hn : n < 2 ^ 32) (hD : D.words.size < 2 ^ 31)
     (hA : TR n D.tA (ap D.tA)) (hA' : IsPermN n (ap D.tA)) (hB : TR n D.tB (ap D.tB))

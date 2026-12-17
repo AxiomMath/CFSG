@@ -4,7 +4,6 @@ public import CFSG.Blueprint.NativeSporadic
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
 import Certificates.Kernel.BabyMonster.Three.Cert
 import Certificates.Kernel.BabyMonster.Seeds
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 
 public section

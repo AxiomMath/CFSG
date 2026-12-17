@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.HighestRoot.CentLinear
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.RootSU2
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -82,7 +83,7 @@ theorem mem_rootSU2_of_orderOf_eq_three (hK : Nat.card K = (p ^ f) ^ 2) (h3q : p
     have hdvd : p ∣ p ^ f := dvd_pow_self p hf
     rw [h3q] at hdvd
     exact (Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_three).1 hdvd
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (by omega)
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (by omega)
   obtain ⟨ι, hι0, hιsq, hιnorm⟩ := exists_sq_eq_neg_one_of_three hK h3q
   set X := suMat x with hXdef
   have hxz : X * negBlock K n 0 = negBlock K n 0 * X := by
@@ -153,7 +154,7 @@ theorem mem_rootSU2_of_orderOf_eq_three (hK : Nat.card K = (p ^ f) ^ 2) (h3q : p
 
 theorem centralizerCondition_rootSU2 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hn : 2 ≤ n) :
     CentralizerCondition (fixedSubfield K p f) (rootSU2 K p f hn) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hc := isClassicalSL2_rootSU2 hK hp hn
   intro z hz hz2
   obtain rfl := (isLongRootSU2_standard (K := K) (p := p) (f := f) hn).eq_of_orderOf_eq_two hK hp

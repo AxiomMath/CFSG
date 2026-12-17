@@ -11,11 +11,9 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -32,23 +30,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -59,6 +45,15 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -105,13 +100,6 @@ theorem GGIsReflection.conj' {p : ℕ} {φ : MulAut ↥Bs} (h : GGIsReflection p
     rw [hb, MulAut.apply_inv_self]
 
 include hg in
-theorem ggConjAut_conj_apply (t : MulAut ↥Bs) (b : ↥Bs) :
-    (((ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹) b : ↥Bs) : G) =
-      g * (t ⟨g⁻¹ * b * g, ((ggConjAut Bs hg)⁻¹ b).2⟩ : G) * g⁻¹ := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, ggConjAut_apply]
-  rfl
-
-include hg in
 theorem mem_ggInduced_map_conj {t : MulAut ↥Bs} {Jt : Subgroup G} (ht : t ∈ ggInduced Jt Bs) :
     ggConjAut Bs hg * t * (ggConjAut Bs hg)⁻¹ ∈
       ggInduced (Jt.map (MulAut.conj g).toMonoidHom) Bs := by
@@ -143,24 +131,6 @@ theorem ggFixG_conj (t : MulAut ↥Bs) :
     have hb' : t b = b := hb
     simp [MulAut.mul_apply, hb']
 
-theorem centralizer_map_conj (S : Subgroup G) (g : G) :
-    Subgroup.centralizer ((S.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.centralizer (S : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  simp only [SetLike.mem_coe, Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · intro h s hs
-    have := h (g * s * g⁻¹) (by rw [show g⁻¹ * (g * s * g⁻¹) * g = s by group]; exact hs)
-    calc s * (g⁻¹ * y * g) = g⁻¹ * ((g * s * g⁻¹) * y) * g := by group
-      _ = g⁻¹ * (y * (g * s * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * y * g * s := by group
-  · intro h s hs
-    have := h (g⁻¹ * s * g) hs
-    calc s * y = g * ((g⁻¹ * s * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * y * g) * (g⁻¹ * s * g)) * g⁻¹ := by rw [this]
-      _ = y * s := by group
-
 end Transport
 
 theorem normalizer_le_normalizer_ggG0 [Finite G] {p : ℕ} (hp : p.Prime) {B Bs : Subgroup G}
@@ -184,9 +154,9 @@ theorem normalizer_le_normalizer_ggG0 [Finite G] {p : ℕ} (hp : p.Prime) {B Bs 
       apply hne
       rw [← h]
       group
-    · rw [ggFixG_conj hg, centralizer_map_conj]
+    · rw [ggFixG_conj hg, centralizer_map_conj_eq]
       exact Subgroup.map_mono hJC
-    · rw [ggFixG_conj hg, centralizer_map_conj]
+    · rw [ggFixG_conj hg, centralizer_map_conj_eq]
       exact (CFSG.ComponentClassification.Burgoyne.isPComponent_subgroupOf_map_iff p hp hf).mp hpc
   apply Subgroup.mem_normalizer_fintype
   intro n hn

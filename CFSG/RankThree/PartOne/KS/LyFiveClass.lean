@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.LySevenProof
 public import CFSG.RankThree.PartOne.KS.LyFiveGeneric
 public import Certificates.Data.CFSGNative.LyFive.Conj
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -10,7 +11,6 @@ namespace CFSG.RankThree.PartOne.LyFive
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.Sporadic.LySchreier.Native
   CFSG.Sporadic.Ly.Native CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 open Certificates.certificate3085 (lySeed)
 
 theorem conjTree_parts' {root : Array ℕ} {gens : Array (Array ℕ × Array ℕ)}
@@ -27,11 +27,11 @@ theorem conjTree_parts' {root : Array ℕ} {gens : Array (Array ℕ × Array ℕ
     have := hred v hv
     simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', decide_eq_true_eq] at this
     exact ⟨this.1, this.2⟩
-  · have := (allIn_eq_true.1 htree) k hk1 hk2
+  · have := (KS.PK.mth_allIn_iff.1 htree) k hk1 hk2
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
     exact ⟨this.1.1, this.1.2, this.2⟩
-  · have e1 := (allIn_eq_true.1 hidx) k (Nat.zero_le _) hk
-    have e2 := (allIn_eq_true.1 hidx) k' (Nat.zero_le _) hk'
+  · have e1 := (KS.PK.mth_allIn_iff.1 hidx) k (Nat.zero_le _) hk
+    have e2 := (KS.PK.mth_allIn_iff.1 hidx) k' (Nat.zero_le _) hk'
     simp only [beq_iff_eq] at e1 e2
     rw [← e1, ← e2, he]
 
@@ -123,7 +123,7 @@ theorem conjClosedOK_spec {gens : Array (Array ℕ × Array ℕ)}
       T.1[k']! = mul7 (mul7 gens[j]!.1 T.1[k]!) gens[j]!.2 := by
   intro k hk j hj
   unfold conjClosedOK at h
-  have h1 := (allIn_eq_true.1 h) k (Nat.zero_le _) hk
+  have h1 := (KS.PK.mth_allIn_iff.1 h) k (Nat.zero_le _) hk
   rw [Array.all_eq_true'] at h1
   have h2 := h1 gens[j]! (by rw [getElem!_pos gens j hj]; exact Array.getElem_mem hj)
   exact foldl_insert_contains T.1 T.1.size _ h2
@@ -257,7 +257,7 @@ theorem card_centralizer_lyH_ge
   have hc := orbit_card_le_of_closed ht hroot hT hpos hcl
   have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct (lyH lySeed))
     (⟨t, ht⟩ : lyH lySeed))
-  rw [Nat.card_prod, Nat.card_congr ConjAct.toConjAct.symm.toEquiv, card_stabilizer_conjAct'] at h
+  rw [Nat.card_prod, Nat.card_congr ConjAct.toConjAct.symm.toEquiv, card_stabilizer_conjAct] at h
   rw [← card_centralizer_inf_eq (lyH lySeed) t ht] at h
   have hcard : Nat.card (lyH lySeed) = 5859000000 := seven_space_centralizer_bound.2.1
   rw [hcard] at h

@@ -63,7 +63,7 @@ theorem l56u_range_pairing {T : M₀.E ≃ₗ[K] M₀.E} (hTB : ∀ e f, M₀.B 
     rw [hperp _ (by rw [← hg]; exact hι _) (s (S (ι u'))) (S (s (ι u'))) ?_, hSB]
     rw [hs _ hSU]
     have h0 := hs _ (hι u')
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self] at h0 ⊢
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self] at h0 ⊢
     rw [← hST, ← map_sub, h0]
   · rw [hβ]
     exact hperp _ (hι u) _ _ (by rw [hs _ (hι u'), hz])
@@ -90,7 +90,7 @@ theorem l56u_false_of_SLNat (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
   have hVT := hc.Vt_le_Tt_of_SLNat hs h35 hsl
   obtain ⟨K', _, _, hK', d, -, φ', hrange, -, hRN, hZn, ψ, hψ⟩ := hsl
   set V := Vt M (LB M Q B) B Z u with hVdef
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVQ : V ≤ Q := hc.Vt_le_Q u
   have hcardQ : Nat.card (↥V ⧸ Z.subgroupOf V) = Nat.card Z ^ d := by
     rw [Nat.card_congr ψ.toEquiv,
@@ -172,8 +172,8 @@ theorem l56u_gen_of_opp (h34 : Stroth34Statement) (hX : Classify.TheoremXStateme
       y⁻¹ * r ∈ hc.CN u := by
   classical
   have ht := hs.mem
-  have hL₁R : conjSubgroup c (LB M Q B) ≤ Rt M (LB M Q B) u := conjSubgroup_le_Rt hcM huc
-  have hL₂R : conjSubgroup d (LB M Q B) ≤ Rt M (LB M Q B) u := conjSubgroup_le_Rt hdM hud
+  have hL₁R : conjSubgroup c (LB M Q B) ≤ Rt M (LB M Q B) u := aux_le_Rt hcM huc
+  have hL₂R : conjSubgroup d (LB M Q B) ≤ Rt M (LB M Q B) u := aux_le_Rt hdM hud
   obtain ⟨n', γ, M₀, -, h⟩ := stroth_globalModelDataGF hc.hyp
   have hS : ∀ (c : GaloisField 2 n') (e : M₀.E), e ∈ M₀.img (Vt M (LB M Q B) B Z u) →
       c • e ∈ M₀.img (Vt M (LB M Q B) B Z u) :=
@@ -189,9 +189,9 @@ theorem l56u_gen_of_opp (h34 : Stroth34Statement) (hX : Classify.TheoremXStateme
       ↥(imgSub M₀ (Vt M (LB M Q B) B Z u) hS) := by
     obtain ⟨K₁, _, _, hK₁, m₁', hm₁', φ₁, -, -, hsec⟩ := hSymp
     have hcardV := card_eq_of_sectionAct
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := u)) hsec
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := u)) hsec
     have hcardM := M₀.card_eq (hc.Vt_le_Q u)
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := u))
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := u))
     have hfin : Nat.card (M₀.img (Vt M (LB M Q B) B Z u)) =
         Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z u) hS) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun v => mem_imgSub.symm)
@@ -218,9 +218,9 @@ theorem l56u_gen_of_opp (h34 : Stroth34Statement) (hX : Classify.TheoremXStateme
   obtain ⟨e₁, he₁0, heB₁, hepr₁, heful₁⟩ := D.elation_data h34 hs h hdim hcM huc
   obtain ⟨e₂, he₂0, heB₂, hepr₂, heful₂⟩ := D.elation_data h34 hs h hdim hdM hud
   have hVQ : Vt M (LB M Q B) B Z u ≤ Q := hc.Vt_le_Q u
-  have hbV : b ∈ Vt M (LB M Q B) B Z u := sec39_conjB_le_Vt hcM huc hb
+  have hbV : b ∈ Vt M (LB M Q B) B Z u := aux_le_Vt hcM huc hb
   have hBdV : conjSubgroup d B ⊔ Z ≤ Vt M (LB M Q B) B Z u :=
-    sup_le (sec39_conjB_le_Vt hdM hud) sec39_Z_le_Vt
+    sup_le (aux_le_Vt hdM hud) aux_Z_le_Vt
   have huaV : ⁅u, a⁆ ∈ Vt M (LB M Q B) B Z u := hBdV hua
   obtain ⟨φ, hφπ, -, -⟩ := exists_actionHom_H0 hc.hyp h
   have huM : u ∈ M := hc.LB_le_M ht
@@ -244,12 +244,12 @@ theorem l56u_gen_of_opp (h34 : Stroth34Statement) (hX : Classify.TheoremXStateme
   obtain ⟨s₁, hs₁⟩ := (heB₁ (M₀.π b)).mp (M₀.pi_mem_img hb (hVQ hbV))
   have hua' : M₀.π ⁅u, a⁆ ∈ M₀.img (conjSubgroup d B) := by
     have hBdn : conjSubgroup d B ≤ Subgroup.normalizer (Z : Set G) := fun x hx =>
-      hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hVQ (sec39_conjB_le_Vt hdM hud hx)))
+      hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hVQ (aux_le_Vt hdM hud hx)))
     have hmem : ⁅u, a⁆ ∈ ((conjSubgroup d B : Set G) * (Z : Set G)) := by
       rw [← Subgroup.coe_mul_of_left_le_normalizer_right (conjSubgroup d B) Z hBdn]
       exact hua
     obtain ⟨b', hb', z, hz, hbz⟩ := hmem
-    have hb'Q : b' ∈ Q := hVQ (sec39_conjB_le_Vt hdM hud hb')
+    have hb'Q : b' ∈ Q := hVQ (aux_le_Vt hdM hud hb')
     have hzQ : z ∈ Q := hc.Z_le_Q hz
     have e1 : M₀.π ⁅u, a⁆ = M₀.π b' := by
       rw [← hbz, M₀.π_mul _ hb'Q _ hzQ, (M₀.π_ker z hzQ).mpr hz, add_zero]

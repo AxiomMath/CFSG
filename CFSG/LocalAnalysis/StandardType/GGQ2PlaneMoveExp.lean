@@ -169,7 +169,7 @@ private theorem pme_orientEquiv_mem_evenSignedPermGroupOn {t : ℕ} (S : Finset 
       rfl
     rw [h1]
     exact Subgroup.one_mem _
-  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr hA0
+  · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp hA0
     have hposA : 0 < A.card := Finset.card_pos.mpr ⟨a, ha⟩
     have hcard : (A.erase a).card = A.card - 1 := Finset.card_erase_of_mem ha
     have hpos : 0 < (A.erase a).card := by

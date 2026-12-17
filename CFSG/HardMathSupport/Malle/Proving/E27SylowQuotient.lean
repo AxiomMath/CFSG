@@ -48,7 +48,7 @@ theorem exists_sylow_hom_comm_of_surjective
   have hv : (Nat.card G).factorization 3 = (Nat.card J).factorization 3 := by
     have hkpos : Nat.card π.ker ≠ 0 := (Nat.card_pos (α := π.ker)).ne'
     have hJpos : Nat.card J ≠ 0 := (Nat.card_pos (α := J)).ne'
-    rw [← hJ, Nat.factorization_mul hkpos hJpos, Finsupp.add_apply,
+    rw [← hJ, Nat.factorization_mul hkpos hJpos, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   let e : P ≃* f.range := MonoidHom.ofInjective hinj
   refine ⟨f.range, φ.comp e.symm.toMonoidHom, ?_, ?_⟩

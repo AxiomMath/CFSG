@@ -11,16 +11,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {H R M K : Subgroup G}
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_thompsonJ (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (thompsonJ S : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have e : B6.conjSub g S = S := B6.conjSub_eq_self hg
-  have := B6.thompsonJ_conjSub S g
-  rw [e] at this
-  exact this.symm
-
 namespace Hyp27
 
 theorem omegaOneCenterOf_le_R (h : Hyp27 H R M K) :
@@ -30,14 +20,14 @@ theorem omegaOneCenterOf_le_R (h : Hyp27 H R M K) :
 theorem le_of_thompsonJ_le (h : Hyp27 H R M K) (hJ : thompsonJ R ≤ pCoreOf 2 (K ⊔ R)) :
     K ≤ M := by
   have heq : thompsonJ (pCoreOf 2 (K ⊔ R)) = thompsonJ R :=
-    B6.thompsonJ_eq_of_le hJ h.pCoreOf_sup_le
+    GammaExtra.thompsonJ_eq_of_le hJ h.pCoreOf_sup_le
   have hJne : thompsonJ R ≠ ⊥ := CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot h.isPGroup h.R_ne_bot
   have hXJ : K ⊔ R ≤ Subgroup.normalizer (thompsonJ R : Set G) := by
     rw [← heq]
-    exact (le_normalizer_pCoreOf 2 (K ⊔ R)).trans (normalizer_le_normalizer_thompsonJ _)
+    exact (le_normalizer_pCoreOf 2 (K ⊔ R)).trans (LocalAnalysis.RankThreeTheoremC.Generic49U3.normalizer_le_normalizer_thompsonJ' _)
   intro x hx
   refine h.hyp.cgs ?_
-  exact inf_normalizer_le_cgsIn_of_char (B6.thompsonJ_le R) hJne
+  exact L246.C123.le_cgsIn_of_char (B6.thompsonJ_le R) hJne
     (CFSG.QuasithinUnique.Setup.characteristic_thompsonJ R)
     ⟨h.K_le hx, hXJ (Subgroup.mem_sup_left hx)⟩
 
@@ -76,10 +66,10 @@ theorem isFFModule_and_offender (h : Hyp27 H R M K) :
   refine ⟨isFFModule_autOn hV hVR hXV hAX hA hAc, ?_⟩
   let _ : CommGroup V := commGroupOfElemAbelian hV
   have hA2 : IsA2 (autOn (K ⊔ R) V) (autOn A V) :=
-    ⟨autOn_le_autOn V hAX, autOn_ne_bot_of_not_le_centralizer hAn hAc,
+    ⟨autOn_le_autOn V hAX, AutOn.autOn_ne_bot_of_not_le_centralizer hAn hAc,
       isElemAbelian2_autOn hV hA.2.1 hAn⟩
   have hcard : Nat.card V + 0 ≤ Nat.card (autOn A V) * Nat.card (fixV (autOn A V)) := by
-    rw [add_zero, card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
+    rw [add_zero, AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hV hAn]
     exact card_le_relIndex_mul_card hV hVR hA
   obtain ⟨B, hBA, hB, -⟩ := B1.exists_offender_below hA2 0 hcard
   exact ⟨B, hBA.trans (autOn_le_autOn V hA.1), hB⟩

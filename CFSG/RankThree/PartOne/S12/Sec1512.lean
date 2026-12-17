@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S12.Sec1514Defs
 public import CFSG.RankThree.PartOne.S12.Sec15FA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem false_of_normal_in_twoLocal [Finite G] (hchar : IsCharacteristicPType G 
   have hQM : Q ≤ M := hQ ▸ Subgroup.map_subtype_le _
   have hMQ : M ≤ Subgroup.normalizer (Q : Set G) := hQ ▸
     (Subgroup.le_normalizer.trans
-      (Sec15Final.normalizer_le_normalizer_map_subtype_of_characteristic inferInstance))
+      (normalizer_le_normalizer_map_subtype_of_char inferInstance))
   have h1 : X ⊓ Q = ⊥ := by
     refine hX2 _ inf_le_left (fun x hx => ?_) (hQ2.to_le inf_le_right)
     rw [Subgroup.mem_normalizer_iff]
@@ -215,14 +216,6 @@ theorem config_of_inputs {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {I T A : Subgro
     intro hdvd
     exact hT.2.2 (h1 ▸ dvd_mul_of_dvd_left hdvd _)
   exact ⟨hp, h5, le_sup_left, hHN, faithful_sup hT.1 hTS hTC hIC, hTS, hAI, hAe, hAcard⟩
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers {t : G} :
-    Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  intro x hx
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact hx
 
 omit [Finite G] in
 theorem mem_centralizer_of_mem_normalizer_zpowers {t m : G} (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1)

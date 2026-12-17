@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.T2K.Cohomology
 public import CFSG.CGT.PushingUpLit.T2K.Sylow
 public import CFSG.CGT.PushingUpLit.T2KR.GalDescent
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -314,7 +315,7 @@ theorem mem_LQ_of_chi_eq_one {m : ↥M} {k : ℕ} (hk : m ^ 2 ^ k = 1) (hχ : H.
       rw [h1, ih, pow_succ']
   have hπpow : π ^ 2 ^ k = 1 := by rw [hπ, ← map_pow, hk, map_one]
   have hdet1 : columnDet π = 1 := by
-    apply eq_one_of_pow_two_pow_eq_one (k := k)
+    apply eq_one_of_pow_two_pow (n := k)
     rw [← hdetpow, hπpow, columnDet_one]
   have hdet : (columnMat π).det = 1 := by rw [det_columnMat, hdet1]
   set g : Matrix.SpecialLinearGroup (Fin 2) (Fq n) := ⟨columnMat π, hdet⟩ with hg

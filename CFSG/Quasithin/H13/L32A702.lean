@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A74
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,29 +12,12 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_comm' {A X K : Subgroup G} (hab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hXA : X ≤ A) (hKA : K ≤ A) : K ≤ Subgroup.normalizer (X : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [hab k (hKA hk) x (hXA hx), mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have hxA : x ∈ A := by
-      have h1 : k * x * k⁻¹ ∈ A := hXA hx
-      have := A.mul_mem (A.mul_mem (A.inv_mem (hKA hk)) h1) (hKA hk)
-      simpa [mul_assoc] using this
-    rwa [hab k (hKA hk) x hxA, mul_inv_cancel_right] at hx
-
 theorem relIndex_sup_le_two {A V₁ X K : Subgroup G} (hab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     (hXA : X ≤ A) (hKA : K ≤ A) (hV₁X : V₁ ≤ X) (hV₁K : V₁ ≤ K) (hK2 : V₁.relIndex K ≤ 2) :
     X.relIndex (X ⊔ K) ≤ 2 := by
   have h2 : X.relIndex (X ⊔ K) = X.relIndex K := by
     rw [sup_comm]
-    exact A4.relIndex_sup_eq_of_le_normalizer' (le_normalizer_of_comm' hab hXA hKA)
+    exact relIndex_sup_of_le_normalizer_ctl (le_normalizer_of_le_of_abelian hab hXA hKA)
   rw [h2]
   have hd : (X ⊓ K).relIndex K ∣ V₁.relIndex K :=
     Subgroup.relIndex_dvd_of_le_left K (le_inf hV₁X hV₁K)
@@ -84,7 +69,7 @@ theorem inf_V_eq (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : Stmt13
     (hHI : H ≤ Subgroup.normalizer (I : Set G)) : V ⊓ I = fsuV1 T V := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   obtain ⟨z, a, b, hz, hz1, ha, haV, hb, hbV⟩ := S14.exists_basis

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdPair
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvdDelta
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperUnitary
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_swap_group (hM : Model φ) {s t : Fin d} (hst : s ≠ t) (hd : 3 
     rw [Subgroup.zpowers_eq_bot] at hbot
     apply IOneU.projMk_swapSU_ne_one hM.field hst
     exact (projMk_eq_one_iff (by omega)).mpr (hM.ker P hbot)
-  · refine isPGroup_two_zpowers (k := 1) ?_
+  · refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) ?_
     rw [← map_pow, hP, IOneU.swapSU_sq hM.field s t, map_one]
   · intro a' ha' u hu
     obtain ⟨t', ht'⟩ := hdiag a' ha'
@@ -117,7 +118,7 @@ theorem exists_witness (hM : Model φ) (hp : p.Prime) (hpq : p ∣ 2 ^ n + 1) (h
       (∀ k, τ k ^ p = 1) ∧ (∀ k, k ≠ s → k ≠ t → k ≠ c → τ k = 1) ∧ τ s = τ t ∧
       φ (IOneU.swapSU hM.field c e) * φ g ≠ φ g * φ (IOneU.swapSU hM.field c e) := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   obtain ⟨ζ, hζo, hζq⟩ := exists_orderOf_eq_norm_one hM.field hp hpq
   have hζp : ζ ^ p = 1 := hζo ▸ pow_orderOf_eq_one ζ
   have hζroot : ζ ∈ rootsOfUnity p K := by

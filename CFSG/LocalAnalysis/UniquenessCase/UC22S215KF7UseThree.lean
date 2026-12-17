@@ -36,7 +36,7 @@ theorem kf7Use_dataOfSetup (hSQ : StronglyEmbeddedSolvableQ) (hSE : StronglyEmbe
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper htop
   rcases hSQ k.p hpp h5 _
-      (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore k.p ↥H))
+      (Open.IsKGroup.quotient hKH (CFSG.pPrimeCore k.p ↥H))
       (CFSG.pPrimeCore_quotient_eq_bot hpp) (k.two_le_pRank_quotient_pPrimeCore hk) _
       (k.isStronglyPEmbedded_map_quotient_pPrimeCore hk) (hno H hk (k.step75 h5 hSE)) with
     hsol | ⟨hp5, -, -, hY⟩

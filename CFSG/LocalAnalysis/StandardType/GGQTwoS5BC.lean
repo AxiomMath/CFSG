@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -202,9 +204,6 @@ private lemma perm_eq_id {m : ℕ} (hm : 3 ≤ m) (P : Fin m ≃ Fin m)
   have := hfix i.val i.isLt
   simpa using this
 
-private lemma zmod3_eq_one_or_neg_one {x : ZMod 3} (hx : x ≠ 0) : x = 1 ∨ x = -1 :=
-  (by decide : ∀ y : ZMod 3, y ≠ 0 → y = 1 ∨ y = -1) x hx
-
 end ggQ2sb
 
 theorem ggQ2s5_of_BC (D : GGQ2Lin 3) {m : ℕ} (hm : 3 ≤ m) (f : Fin m ≃ {k // k ≠ D.a})
@@ -300,7 +299,7 @@ theorem ggQ2s5_of_BC (D : GGQ2Lin 3) {m : ℕ} (hm : 3 ≤ m) (f : Fin m ≃ {k 
     intro i
     have := hz (f.symm i)
     simpa [μ'] using this
-  refine ⟨μ' z, ggQ2sb.zmod3_eq_one_or_neg_one (h.1 (f z)), 1, ?_, ?_⟩
+  refine ⟨μ' z, eq_one_or_of_ne_zero (h.1 (f z)), 1, ?_, ?_⟩
   · exact Subgroup.one_mem _
   · intro i
     rw [hπfix i, hμfix i]

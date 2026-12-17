@@ -1,7 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCheck
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
+import CFSG.Mathlib.Data.Finset.Card
+import Certificates.Kernel.LocalComp.Weyl3184Facts
+public import Certificates.Certificate3184
 
 public noncomputable section
 
@@ -23,20 +25,11 @@ theorem isInvA_spec' {t : Array ℕ} (h : isInvA n t t = true) :
         rw [← this]
     _ = 1 := mul_inv_cancel _
 
-theorem countP_range_eq_card' (p : ℕ → Bool) :
-    (List.range n).countP p = ((Finset.range n).filter fun i => p i = true).card := by
-  rw [Finset.card_filter]
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-    rw [List.range_succ, List.countP_append, ih, Finset.sum_range_succ]
-    simp [List.countP_cons]
-
 @[expose] def fixCard' (x : Equiv.Perm (Fin n)) : ℕ := (Finset.univ.filter fun q => x q = q).card
 
 theorem fixCard'_eq_countP {t : Array ℕ} {x : Equiv.Perm (Fin n)} (h : Rep n t x) :
     fixCard' x = fixCount n t := by
-  rw [fixCount, countP_range_eq_card', fixCard', ← Finset.card_map Fin.valEmbedding]
+  rw [fixCount, countP_range_eq_card, fixCard', ← Finset.card_map Fin.valEmbedding]
   congr 1
   ext i
   simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
@@ -69,17 +62,15 @@ end Arrays
 
 theorem reflS_size : reflS.size = 120 := by simp [reflS, posRoots]
 
-theorem wS_size : wS.size = 13 := by simp [wS, sgsRoots]
-
 @[expose] def wQ : RawSchreierDatum 240 :=
-  RawSchreierDatum.ofArrays 240 (by norm_num) wS 13 (by rw [wS_size]) wBase (by decide) wWords
+  RawSchreierDatum.ofArrays 240 (by norm_num) wS 13 (by rw [CertificateChecks.KernelLC.W3184.wS_size]) wBase (by decide) wWords
 
 theorem wChain_ok :
     (rawChainOK 240 (wS.extract 0 13) wS (wBase.map Fin.val).toArray wWords 4 = true ∧
       rawOrbitSizes 240 wS (wBase.map Fin.val).toArray = [240, 126, 60, 2, 24, 2, 2, 2]) ∧
       ∀ r < 240, siftA 240 (rawLevels 240 wS (wBase.map Fin.val).toArray)
         (wBase.map Fin.val).toArray 0 (reflArr r) = true := by
-  have h := wChain_check
+  have h := CertificateChecks.KernelLC.W3184.wChain
   simp only [wChainCheck, Bool.and_eq_true, beq_iff_eq, allLt_iff] at h
   exact h
 
@@ -103,7 +94,7 @@ structure ReflFacts : Prop where
   zcomm : ∀ r < 240, eqA 240 (compA 240 negArr (reflArr r)) (compA 240 (reflArr r) negArr) = true
 
 theorem refl_facts : ReflFacts := by
-  have h := refl_check
+  have h := CertificateChecks.KernelLC.W3184.reflCheck_ok
   simp only [reflCheck, Bool.and_eq_true, allLt_iff, beq_iff_eq, decide_eq_true_eq,
     List.any_eq_true, List.mem_range] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h

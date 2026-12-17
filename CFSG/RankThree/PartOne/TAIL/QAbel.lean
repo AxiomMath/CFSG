@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.TAIL.QStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,32 +10,6 @@ namespace CFSG.RankThree.PartOne.TAIL
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_zpowers_of_commute {x y : G} (hxy : x * y = y * x) :
-    x ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have hc : ∀ i : ℤ, x * y ^ i = y ^ i * x := fun i => (Commute.zpow_right (show Commute x y from hxy) i).eq
-  constructor
-  · intro hg
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    have : x * y ^ i * x⁻¹ = y ^ i := by rw [hc i]; group
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers y) i
-  · intro hg
-    obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hg
-    have : g = y ^ i := by
-      calc g = x⁻¹ * (x * g * x⁻¹) * x := by group
-        _ = x⁻¹ * y ^ i * x := by rw [← hi]
-        _ = y ^ i := by
-          have : x⁻¹ * y ^ i = y ^ i * x⁻¹ := by
-            have := hc i
-            calc x⁻¹ * y ^ i = x⁻¹ * (y ^ i * x) * x⁻¹ := by group
-              _ = x⁻¹ * (x * y ^ i) * x⁻¹ := by rw [this]
-              _ = y ^ i * x⁻¹ := by group
-          rw [this]; group
-    rw [this]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨i, rfl⟩
 
 theorem card_eq_mul_of_decomp {Y Z Q : Subgroup G} (hinf : Y ⊓ Z = ⊥) (hYQ : Y ≤ Q) (hZQ : Z ≤ Q)
     (hQ : ∀ q ∈ Q, ∃ y ∈ Y, ∃ z ∈ Z, q = y * z) : Nat.card Q = Nat.card Y * Nat.card Z := by
@@ -134,7 +109,7 @@ theorem y₀_orderOf : orderOf y₀ = 49 := by
   have hdord : orderOf d = 7 := orderOf_eq_prime (h.B_pow h.d_mem) h.d_ne
   have hdcard : Nat.card (Subgroup.zpowers d) = 7 := by rw [Nat.card_zpowers, hdord]
   have hdy : d ∈ Subgroup.normalizer (Subgroup.zpowers y₀ : Set G) := by
-    apply mem_normalizer_zpowers_of_commute
+    apply CGT.Hall82.Setting.normalizer_zpowers_of_commute
     have := h.y₀_cB d h.d_mem
     calc d * y₀ = y₀ * d * y₀⁻¹ * y₀ := by rw [this]
       _ = y₀ * d := by group

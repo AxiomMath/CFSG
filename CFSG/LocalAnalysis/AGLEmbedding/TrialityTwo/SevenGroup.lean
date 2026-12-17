@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OutL27Proof
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.GL32
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenDim
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -21,7 +24,7 @@ theorem exists_mul_ne_mul_of_isLThreeTwo (hX : IsLThreeTwo X) : ∃ a b : X, a *
   push Not at h
   let _ : CommGroup X := { mul_comm := h }
   have hp := IsSimpleGroup.prime_card (α := X)
-  rw [CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_card_eq hX] at hp
+  rw [LocalAnalysis.RankThreeTheoremC.a6a_card_isLThreeTwo hX] at hp
   norm_num at hp
 
 theorem center_eq_bot_of_isLThreeTwo (hX : IsLThreeTwo X) : Subgroup.center X = ⊥ := by
@@ -66,7 +69,7 @@ theorem pow_seven_or_pow_three_of_GL {K : Type} [Field K] (hK : Nat.card K = 2)
     Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one, mul_one] at hy
   have hc : ∀ c : K, algebraMap K (Algebra.adjoin K {M}) c = 0 ∨
       algebraMap K (Algebra.adjoin K {M}) c = 1 := fun c => by
-    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
     · exact .inl (map_zero _)
     · exact .inr (map_one _)
   have h2 : (2 : Algebra.adjoin K {M}) = 0 := by
@@ -95,11 +98,6 @@ theorem isLThreeTwo_GL_of_card {K : Type} [Field K] (hK : Nat.card K = 2) :
 section Rigid
 
 variable {X : Type} [Group X]
-
-theorem mulAut_pow_apply (β : MulAut X) (n : ℕ) (x : X) : (β ^ n) x = β^[n] x := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
 
 theorem eq_one_of_mulAut (hX : IsLThreeTwo X) (h21 : ∀ z : X, z ^ 21 = 1 → z ^ 7 = 1 ∨ z ^ 3 = 1)
     {g : X} (hg7 : g ^ 7 = 1) (hg : g ≠ 1) (β : MulAut X) (hβ : β g = g) (h3 : β ^ 3 = 1) :

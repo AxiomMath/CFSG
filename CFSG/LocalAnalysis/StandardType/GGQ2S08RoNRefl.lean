@@ -13,23 +13,9 @@ variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G} {n : ℕ}
 noncomputable abbrev ggQ2s08rNS (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) : M.V ≃ₗ[ZMod 3] M.V :=
   ggLin (p := 3) M.model (M.simple i)
 
-private theorem ggQ2s08rN_mem_automizer (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) :
-    M.simple i ∈ ggAutomizer L Bs := by
-  rw [M.automizer_L]
-  exact Subgroup.subset_closure (Set.mem_range_self i)
-
 private theorem ggQ2s08rNS_apply (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) (v : M.V) :
     ggQ2s08rNS M i v = v - M.root i v • M.coroot i :=
   M.simple_apply i v
-
-private theorem ggQ2s08rN_coroot_ne_zero (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) :
-    M.coroot i ≠ 0 := by
-  intro h
-  have h2 : M.root i (M.coroot i) = 0 := by rw [h, map_zero]
-  rw [M.pairing, M.isCartan.1 i] at h2
-  have h3 : ((2 : ℤ) : ZMod 3) = (2 : ZMod 3) := by norm_num
-  rw [h3] at h2
-  exact (by decide : (2 : ZMod 3) ≠ 0) h2
 
 private theorem ggQ2s08rNS_fixed_xV (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) :
     ggQ2s08rNS M i M.xV = M.xV := by
@@ -37,24 +23,6 @@ private theorem ggQ2s08rNS_fixed_xV (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) :
     rw [M.fixed_x]
     exact Submodule.mem_span_singleton_self M.xV
   exact (mem_ggFixedSubmodule_iff.mp hx) (M.simple i) (ggQ2s08rN_mem_automizer M i)
-
-theorem ggQ2s08rN_root_xV (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) : M.root i M.xV = 0 := by
-  have h : ggQ2s08rNS M i M.xV = M.xV - M.root i M.xV • M.coroot i :=
-    ggQ2s08rNS_apply M i M.xV
-  rw [ggQ2s08rNS_fixed_xV M i] at h
-  have hz : M.root i M.xV • M.coroot i = 0 := sub_eq_self.mp h.symm
-  exact (smul_eq_zero.mp hz).resolve_right (ggQ2s08rN_coroot_ne_zero M i)
-
-theorem ggQ2s08rN_coroot_not_mem (M : GGQ2LDatum 3 Bs L x) (i : M.Λ) :
-    M.coroot i ∉ Submodule.span (ZMod 3) {M.xV} := by
-  intro hmem
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
-  have h2 : M.root i (M.coroot i) = 0 := by
-    rw [← hc, map_smul, ggQ2s08rN_root_xV M i, smul_zero]
-  rw [M.pairing, M.isCartan.1 i] at h2
-  have h3 : ((2 : ℤ) : ZMod 3) = (2 : ZMod 3) := by norm_num
-  rw [h3] at h2
-  exact (by decide : (2 : ZMod 3) ≠ 0) h2
 
 private theorem ggQ2s08rN_coxeter_apply (M : GGQ2LDatum 3 Bs L x) {e : Fin n ≃ M.Λ}
     (he : M.coxeter = (CoxeterMatrix.A n).reindex e) (i j : Fin n) :
@@ -78,24 +46,6 @@ private theorem ggQ2s08rN_A_nonadj (k l : Fin n) (hkl : k ≠ l) (h1 : (k : ℕ)
   rw [show (CoxeterMatrix.A n) k l =
     (if k = l then (1 : ℕ) else if (l : ℕ) + 1 = k ∨ (k : ℕ) + 1 = l then 3 else 2) from rfl]
   rw [ite_eq_right hkl, ite_eq_right (fun h => h.elim h2 h1)]
-
-private theorem ggQ2s08rN_cartan_eq_zero_of_cox_two (M : GGQ2LDatum 3 Bs L x)
-    {i j : M.Λ} (hij : i ≠ j) (h : M.coxeter i j = 2) :
-    M.cartan i j = 0 ∧ M.cartan j i = 0 := by
-  rcases M.isCartan.2 i j hij with ⟨-, h1, h2⟩ | ⟨h3, -, -⟩ | ⟨h3, -, -⟩ | ⟨h3, -, -⟩
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
-  · exfalso; omega
-
-private theorem ggQ2s08rN_cartan_eq_neg_one_of_cox_three (M : GGQ2LDatum 3 Bs L x)
-    {i j : M.Λ} (hij : i ≠ j) (h : M.coxeter i j = 3) :
-    M.cartan i j = -1 ∧ M.cartan j i = -1 := by
-  rcases M.isCartan.2 i j hij with ⟨h2, -, -⟩ | ⟨-, h1, h2⟩ | ⟨h2, -, -⟩ | ⟨h2, -, -⟩
-  · exfalso; omega
-  · exact ⟨h1, h2⟩
-  · exfalso; omega
-  · exfalso; omega
 
 private theorem ggQ2s08rNS_apply_apply (M : GGQ2LDatum 3 Bs L x) (i j : M.Λ) (v : M.V) :
     ggQ2s08rNS M i (ggQ2s08rNS M j v) =
@@ -248,9 +198,9 @@ private theorem ggQ2s08rN_repr_coord {V : Type} [AddCommGroup V] [Module (ZMod 3
     intro m
     calc (Finsupp.single si (1 : ZMod 3)) m
         = ((Finsupp.single i (1 : ZMod 3)) - γ • b.repr h) m := congrArg (fun z => z m) hr
-      _ = (Finsupp.single i (1 : ZMod 3)) m - (γ • b.repr h) m := Finsupp.sub_apply _ _ m
+      _ = (Finsupp.single i (1 : ZMod 3)) m - (γ • b.repr h) m := sub_apply _ _ m
       _ = (Finsupp.single i (1 : ZMod 3)) m - γ * b.repr h m := by
-          rw [Finsupp.smul_apply, smul_eq_mul]
+          rw [smul_apply, smul_eq_mul]
   constructor
   · intro j hj hjs
     have h2 := hval j

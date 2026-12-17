@@ -151,7 +151,7 @@ theorem isComponentIn_imgGL {K B : Subgroup G} (hinv : CFSG.HardMathSupport.Meie
   have hHN : K ⊔ B ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hBN
   obtain ⟨e, -⟩ := exists_mulEquiv_imgGL hinv hKs hKU
   refine ⟨hle, (CFSG.IsQuasisimple.congr (e.trans (Subgroup.subgroupOfEquivOfLe hle).symm)).1
-    (ExcAux.isQuasisimple_of_isComponentOf hK), ?_⟩
+    (GLTheoremB.Prop95I1921.isQuasisimple_of_comp hK), ?_⟩
   exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).2 (imgGL_le_normalizer hHN)).isSubnormal
 
 theorem center_imgGL_eq_bot {K B : Subgroup G} (hinv : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ (K ⊔ B) (commOn ρ K ⊤))
@@ -160,7 +160,7 @@ theorem center_imgGL_eq_bot {K B : Subgroup G} (hinv : CFSG.HardMathSupport.Meie
   obtain ⟨e, -⟩ := exists_mulEquiv_imgGL hinv hKs hKU
   have := hKs
   have : IsSimpleGroup ↥(imgGL ρ (K ⊔ B) (commOn ρ K ⊤) hinv K) := e.symm.isSimpleGroup
-  exact ExcAux.center_eq_bot ((CFSG.IsQuasisimple.congr e).1 (ExcAux.isQuasisimple_of_isComponentOf hK))
+  exact ExcAux.center_eq_bot ((CFSG.IsQuasisimple.congr e).1 (GLTheoremB.Prop95I1921.isQuasisimple_of_comp hK))
 
 theorem map_commGL_imgGL {K B X : Subgroup G} (hinv : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ (K ⊔ B) (commOn ρ K ⊤))
     (hX : X ≤ K ⊔ B) :

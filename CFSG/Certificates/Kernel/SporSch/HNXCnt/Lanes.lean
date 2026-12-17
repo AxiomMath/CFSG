@@ -8,6 +8,12 @@ import CFSG.Certificates.Kernel.Spor.PackFld
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import Certificates.Data.Kernel.SporSch.HNXOrb
 public import Certificates.Data.Kernel.SporSch.HNXPrim
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -22,14 +28,6 @@ theorem lanes_rec_inv {P : Nat → Nat → Prop} {x : Nat} {F : Nat → Nat → 
   induction n with
   | zero => intro _; exact h0
   | succ n ih => intro hn; exact hs n (by omega) _ (ih (by omega))
-
-theorem lanes_rec_add (F : Nat → Nat) : ∀ n,
-    Nat.rec (motive := fun _ => Nat) (nat_lit 0) (fun k acc => Nat.add acc (F k)) n =
-      ∑ k ∈ range n, F k
-  | 0 => rfl
-  | n + 1 => by
-    rw [Finset.sum_range_succ, ← lanes_rec_add F n]
-    rfl
 
 theorem lanes_lt {w n : Nat} {g : Nat → Nat} (hg : ∀ t < n, g t < 2 ^ w) :
     ∑ t ∈ range n, g t * 2 ^ (w * t) < 2 ^ (w * n) :=
@@ -71,18 +69,9 @@ theorem lanes_sum_ext {m M : Nat} (hm : m ≤ M) (F : Nat → Nat) :
   rw [h2, Nat.add_zero]
   exact Finset.sum_congr rfl fun r hr => ite_eq_left (Finset.mem_range.1 hr)
 
-theorem lanes_dm (x a b c : Nat) (h : b + c ≤ a) : x % 2 ^ a / 2 ^ b % 2 ^ c = x / 2 ^ b % 2 ^ c := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  by_cases hi : i < c
-  · have : i + b < a := by omega
-    simp [hi, this]
-  · simp [hi]
-
 theorem row_lane (Y r l : Nat) (hl : l < 133) :
     fldW Y (1729 * r) 1729 / 2 ^ (13 * l) % 2 ^ 13 = Y / 2 ^ (1729 * r + 13 * l) % 2 ^ 13 := by
-  rw [fldW_eq, lanes_dm _ _ _ _ (by omega), Nat.div_div_eq_div_mul, ← Nat.pow_add]
+  rw [fldW_eq, HNLocal.GatPf.mod_div_mod _ _ _ _ (by omega), Nat.div_div_eq_div_mul, ← Nat.pow_add]
 
 theorem lanes_rows (m : Nat) (G : Nat → Nat) :
     ∑ u ∈ range (133 * m), G u * 2 ^ (13 * u) =
@@ -131,14 +120,15 @@ theorem leafA_eq {CM3 M : Nat} (hc : constsOK CM3 M = true) (L c : Nat) (hc64 : 
   rfl
 
 set_option exponentiation.threshold 1729 in
+set_option maxRecDepth 100000 in
 theorem lanes_CM3 {CM3 M : Nat} (hc : constsOK CM3 M = true) :
     CM3 = ∑ r ∈ range 64, 7 * 2 ^ (1729 * r) := by
   unfold constsOK at hc
   have h := Nat.eq_of_beq_eq_true ((CFSG.KS.bAnd_iff _ _).1 hc).1
-  rw [h]
-  refine (lanes_rec_or (f := fun _ => 7) (fun _ _ => by
+  have key := lanes_rec_or (f := fun _ => nat_lit 7) (fun _ _ => by
     exact Nat.lt_of_lt_of_le (by norm_num : 7 < 2 ^ 3) (Nat.pow_le_pow_right (by omega) (by omega)))
-    64 le_rfl).trans ?_
+    64 le_rfl
+  refine h.trans (key.trans ?_)
   refine Finset.sum_congr rfl fun r hr => ?_
   rw [ite_eq_left (Finset.mem_range.1 hr)]
 
@@ -146,10 +136,6 @@ theorem lanes_rec_eq {x N : Nat} {F : Nat → Nat → Nat} {S : Nat → Nat} (h0
     (hs : ∀ i < N, ∀ acc, acc = S i → F i acc = S (i + 1)) :
     ∀ n ≤ N, Nat.rec (motive := fun _ => Nat) x F n = S n :=
   lanes_rec_inv (P := fun n acc => acc = S n) h0 hs
-
-theorem lanes_rec_succ (x : Nat) (F : Nat → Nat → Nat) (n : Nat) :
-    Nat.rec (motive := fun _ => Nat) x F (n + 1) = F n (Nat.rec (motive := fun _ => Nat) x F n) :=
-  rfl
 
 theorem lanes_ent_lt (W j k : Nat) : ent13 W j k < 2 ^ 13 := Nat.mod_lt _ (by positivity)
 
@@ -203,7 +189,7 @@ theorem lanes_trM_outer (W : Nat) : ∀ n ≤ 133,
     (if u % 133 < n then ent13 W (u % 133) (u / 133) else 0) * 2 ^ (13 * u)) ?_ ?_ n hn
   · exact (Finset.sum_eq_zero fun r _ => by rw [ite_eq_right (Nat.not_lt_zero _), Nat.zero_mul]).symm
   · intro i hi acc hacc
-    rw [loopStrictN_eq, loopStrictN_eq, hacc]
+    rw [Ord.strictN_eqO, Ord.strictN_eqO, hacc]
     refine (lanes_trM_inner W i hi (nat_lit 133) (Nat.le_refl _)).trans ?_
     refine Finset.sum_congr rfl fun u hu => ?_
     have := Finset.mem_range.1 hu
@@ -250,17 +236,21 @@ theorem validHN_spec {W : Nat} (h : validHN W = true) :
   exact h2
 
 set_option exponentiation.threshold 229957 in
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 230000 in
 theorem canonG_spec {G : Nat} (h : canonG G = true) :
     G = ∑ k ∈ Finset.range 133, ∑ l ∈ Finset.range 133, ent13 G k l * 2 ^ (1729 * k + 13 * l) ∧
       ∀ k < 133, ∀ l < 133, ent13 G k l < 5 := by
-  unfold canonG at h
-  obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
+  have hh := h
+  unfold canonG at hh
+  rw [CFSG.KS.bAnd_iff] at hh
+  obtain ⟨h1, h2⟩ := hh
   have hlt' : G < 1 <<< 229957 := Nat.blt_eq.mp h1
   rw [Nat.shiftLeft_eq, Nat.one_mul, show (229957 : Nat) = 13 * (133 * 133) by norm_num] at hlt'
   have hlt : G < 2 ^ (13 * (133 * 133)) := hlt'
   refine ⟨lanes_canon_eq hlt, fun k hk l hl => ?_⟩
   have h3 := CFSG.KS.allN_spec h2 k hk
-  rw [strictB_eq] at h3
+  rw [KC.C690.gcSB] at h3
   have h4 := CFSG.KS.allN_spec h3 l hl
   have h5 : fldW (fldW G (Nat.mul 1729 k) 1729) (Nat.mul 13 l) 13 < 5 := Nat.blt_eq.mp h4
   rw [fldW_eq] at h5
@@ -334,7 +324,7 @@ theorem lanes_qgo (T : Nat → Nat) (t : Nat) : ∀ (Q : List Nat) (k : Nat),
   | cons q Q ih =>
     intro k
     dsimp only
-    rw [strictN_eq, ih]
+    rw [QMdlK.strictN_q, ih]
     have hh : ∀ r < 64, (if k + 1 ≤ 64 * t + r ∧ 64 * t + r < k + 1 + Q.length then
         xv T (Q[64 * t + r - (k + 1)]!) else 0) < 2 ^ 1729 := fun r _ => by
       split
@@ -405,9 +395,6 @@ theorem lanes_col {CM3 M A : Nat} (hc : constsOK CM3 M = true) {a : Nat → Nat}
     · simp [hb3]
   · simp [hi]
 
-theorem lanes_dm133 {i j : Nat} (hj : j < 133) : (133 * i + j) / 133 = i ∧ (133 * i + j) % 133 = j :=
-  ⟨by omega, by omega⟩
-
 theorem lanes_rowG {G : Nat} {g : Nat → Nat → Nat}
     (hG : G = ∑ k ∈ Finset.range 133, ∑ l ∈ Finset.range 133, g k l * 2 ^ (1729 * k + 13 * l))
     (hg : ∀ k < 133, ∀ l < 133, g k l < 2 ^ 13) {k : Nat} (hk : k < 133) :
@@ -462,13 +449,6 @@ theorem lanes_U (c g : Nat → Nat → Nat) :
           obtain ⟨e1, e2⟩ := lanes_dm133 (i := i) (Finset.mem_range.1 hj)
           rw [e1, ite_eq_right hi, Nat.zero_mul]
 
-theorem lanes_mulC_rec (A G CM3 RM n : Nat) :
-    Nat.rec (motive := fun _ => Nat) (nat_lit 0)
-      (fun k acc => Nat.add acc (Nat.mul (Nat.land (Nat.shiftRight A (Nat.mul (nat_lit 3) k)) CM3)
-        (Nat.land (Nat.shiftRight G (Nat.mul (nat_lit 1729) k)) RM))) n =
-      ∑ k ∈ range n, ((A >>> (3 * k)) &&& CM3) * ((G >>> (1729 * k)) &&& RM) :=
-  lanes_rec_add _ n
-
 theorem lanes_F_le {a : Nat → Nat} {g : Nat → Nat → Nat} (hg : ∀ k < 133, ∀ l < 133, g k l < 5)
     (r l : Nat) (hl : l < 133) :
     ∑ k ∈ range 133, (a r / 2 ^ (3 * k) % 8) * g k l ≤ 3724 := by
@@ -508,7 +488,7 @@ theorem mulC_lane {CM3 M A G : Nat} (hc : constsOK CM3 M = true) {a : Nat → Na
     (fun t ht => Nat.lt_of_le_of_lt (hFb t ht) (by norm_num))
   unfold CFSG.KS.Ord.pk at hR hL hH
   beta_reduce at hR hL hH
-  have hrec := lanes_mulC_rec A G CM3 CFSG.KD.OrdHN.RM (nat_lit 133)
+  have hrec := HNLocal.RowPf.mulC_rec A G CM3 CFSG.KD.OrdHN.RM (nat_lit 133)
   unfold mulC
   rw [hrec, hRM, hU, hL, hH, hR, show 1729 * r + 13 * l = 13 * (133 * r + l) by ring,
     lanes_lane (fun t _ => Nat.lt_of_lt_of_le (Nat.mod_lt _ (by omega)) (by norm_num)) (by omega)]
@@ -539,6 +519,7 @@ theorem lanes_blk {T : Nat → Nat} {CM3 M : Nat} (hc : constsOK CM3 M = true) {
   unfold xe
   rw [← h1]
   exact if_congr (by omega) rfl rfl
+set_option maxRecDepth 100000 in
 
 theorem qBasisK_sound {T : Nat → Nat} {CM3 M : Nat} (hc : constsOK CM3 M = true) {Q : List Nat}
     {G : Nat} (h : qBasisK T CM3 Q G = true) :
@@ -546,11 +527,11 @@ theorem qBasisK_sound {T : Nat → Nat} {CM3 M : Nat} (hc : constsOK CM3 M = tru
       ∀ r < 133, ∀ l < 133,
         (∑ k ∈ Finset.range 133, xe T (Q[r]!) k * ent13 G k l) % 5 = if r = l then 1 else 0 := by
   unfold qBasisK at h
-  obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  obtain ⟨-, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  obtain ⟨h3, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  obtain ⟨h4, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  obtain ⟨h5, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h
+  obtain ⟨h1, h⟩ := by rw [CFSG.KS.bAnd_iff] at h; exact h
+  obtain ⟨-, h⟩ := by rw [CFSG.KS.bAnd_iff] at h; exact h
+  obtain ⟨h3, h⟩ := by rw [CFSG.KS.bAnd_iff] at h; exact h
+  obtain ⟨h4, h⟩ := by rw [CFSG.KS.bAnd_iff] at h; exact h
+  obtain ⟨h5, h6⟩ := by rw [CFSG.KS.bAnd_iff] at h; exact h
   have hlen : Q.length = 133 := by
     rw [← lanes_lenQ]
     exact Nat.eq_of_beq_eq_true h1

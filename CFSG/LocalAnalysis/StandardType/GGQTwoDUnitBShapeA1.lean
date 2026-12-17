@@ -15,33 +15,11 @@ variable {p : ℕ} {B Bs : Subgroup G} {x : G} {L : Subgroup G} {F0 : Type} [Fie
   {ε : Equiv.Perm (Fin m) ≃* ↥(ggAutomizer L Bs)}
 
 omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDB3_a1_diag_val (c : Fin m → F0ˣ) :
-    ((qTwoChartTwoThree_diag c : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) =
-      Matrix.diagonal fun i => (c i : F0) := rfl
-
-omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDB3_a1_diag_mul (c c' : Fin m → F0ˣ) :
-    qTwoChartTwoThree_diag (c * c') =
-      qTwoChartTwoThree_diag c * qTwoChartTwoThree_diag c' := by
-  apply Units.ext
-  simp only [Units.val_mul, qTwoChartTwoThree_diag]
-  rw [Matrix.diagonal_mul_diagonal]
-  congr 1
-
-omit [Finite F0] [CharP F0 2] in
 private theorem qtwoDB3_a1_diag_one :
     qTwoChartTwoThree_diag (fun _ : Fin m => (1 : F0ˣ)) = 1 := by
   apply Units.ext
   simp only [Units.val_one, qTwoChartTwoThree_diag]
   rw [← Matrix.diagonal_one]
-
-omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDB3_a1_diag_inv (c : Fin m → F0ˣ) :
-    (qTwoChartTwoThree_diag c)⁻¹ = qTwoChartTwoThree_diag (fun j => (c j)⁻¹) := rfl
-
-omit [Finite F0] [CharP F0 2] in
-private theorem qtwoDB3_a1_diag_inv_diag (c : Fin m → F0ˣ) :
-    qTwoChartTwoThree_diag c⁻¹ = (qTwoChartTwoThree_diag c)⁻¹ := rfl
 
 omit [Finite F0] [CharP F0 2] in
 private theorem qtwoDB3_a1_diag_const_comm (l : F0ˣ) (u : GL (Fin m) F0) :
@@ -67,11 +45,11 @@ private theorem qtwoDB3_a1_diag_injective {c c' : Fin m → F0ˣ}
   apply Units.ext
   have hmat := congrArg (fun g : GL (Fin m) F0 => (g : Matrix (Fin m) (Fin m) F0)) h
   have hii := congrArg (fun M : Matrix (Fin m) (Fin m) F0 => M i i) hmat
-  rw [qtwoDB3_a1_diag_val, qtwoDB3_a1_diag_val, Matrix.diagonal_apply_eq,
+  rw [qTwoChartTwoThree_diag_val, qTwoChartTwoThree_diag_val, Matrix.diagonal_apply_eq,
     Matrix.diagonal_apply_eq] at hii
   exact hii
 
-private theorem qtwoDB3_a1_perm_mulVec (σ : Equiv.Perm (Fin m)) (i : Fin m) :
+public theorem qtwoDB3_a1_perm_mulVec (σ : Equiv.Perm (Fin m)) (i : Fin m) :
     Matrix.mulVec
       (((ggPermSU (K := F0) (f := 1) (n := m) σ : Su F0 2 1 m) : GL (Fin m) F0) :
         Matrix (Fin m) (Fin m) F0) (Pi.single i 1) = Pi.single (σ⁻¹ i) 1 := by
@@ -157,7 +135,7 @@ private theorem qtwoDB3_a1_perm_key (π : Equiv.Perm (Fin m)) (e : Fin m → F0�
     _ = qTwoChartTwoThree_diag e * (qTwoChartTwoThree_diag (fun a => e (π⁻¹ a)))⁻¹ := by
         rw [hP]
     _ = qTwoChartTwoThree_diag (fun a => e a * (e (π⁻¹ a))⁻¹) := by
-        rw [qtwoDB3_a1_diag_inv, ← qtwoDB3_a1_diag_mul]
+        rw [qtwoDB3_a1_diag_inv, ← qtwoDB19_diag_mul]
         congr 1
 
 omit [Finite G] in
@@ -276,7 +254,7 @@ theorem qtwoDB3_ind_exists (hbase : QTwoUnitBase p B Bs x L ψ ε) {s : G} (hs :
   refine ⟨c, ?_⟩
   have hdiag : qTwoChartTwoThree_diag c = g := by
     apply Units.ext
-    rw [qtwoDB3_a1_diag_val, hgd]
+    rw [qTwoChartTwoThree_diag_val, hgd]
     rfl
   intro u
   rcases hind u with ⟨u', hu'mat, hu'ψ⟩
@@ -290,7 +268,7 @@ theorem qtwoDB3_ind_mul {s s' : G} {c c' : Fin m → F0ˣ}
   obtain ⟨u₁, hu₁mat, hu₁ψ⟩ := h' u
   obtain ⟨u₂, hu₂mat, hu₂ψ⟩ := h u₁
   refine ⟨u₂, ?_, ?_⟩
-  · rw [hu₂mat, hu₁mat, qtwoDB3_a1_diag_mul]
+  · rw [hu₂mat, hu₁mat, qtwoDB19_diag_mul]
     group
   · rw [hu₂ψ, hu₁ψ]
     group
@@ -413,7 +391,7 @@ theorem qtwoDB3_ind_smul {s : G} {c : Fin m → F0ˣ} (l : F0ˣ)
   refine ⟨u', ?_, hu'ψ⟩
   have hD : qTwoChartTwoThree_diag (fun i => l * c i) =
       qTwoChartTwoThree_diag (fun _ : Fin m => l) * qTwoChartTwoThree_diag c := by
-    rw [← qtwoDB3_a1_diag_mul]
+    rw [← qtwoDB19_diag_mul]
     rfl
   have hconj : (qTwoChartTwoThree_diag (fun _ : Fin m => l) * qTwoChartTwoThree_diag c) *
         (u : GL (Fin m) F0) *

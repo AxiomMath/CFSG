@@ -11,26 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148S
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec4
 
-theorem card_inf_centralizer_of_isHeisThree {S : Type} [Group S] {P : Subgroup S}
-    (hP : IsHeisThree P) :
-    Nat.card (P ⊓ Subgroup.centralizer (P : Set S) : Subgroup S) = 3 := by
-  obtain ⟨hext3, -, -⟩ := hP
-  obtain ⟨-, -, -, hZ3⟩ := hext3
-  have hcen : (P ⊓ Subgroup.centralizer (P : Set S)).subgroupOf P = Subgroup.center P := by
-    ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-      Subgroup.mem_center_iff]
-    constructor
-    · rintro ⟨-, h⟩ g
-      exact Subtype.ext (h (g : S) g.2)
-    · intro h
-      refine ⟨x.2, fun h' hh' => ?_⟩
-      exact congrArg Subtype.val (h ⟨h', hh'⟩)
-  have h1 := Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (inf_le_left : P ⊓ Subgroup.centralizer (P : Set S) ≤ P)).toEquiv
-  rw [hcen, hZ3] at h1
-  exact h1.symm
-
 theorem typeOrders425_J2_ge : ∀ x ∈ typeOrders425 604800 85, 1080 ≤ x := by
   decide +kernel
 
@@ -53,7 +33,7 @@ theorem survJ2_of {S : Type} [Group S] [Finite S] (e : S ≃* Blueprint.NativeSp
     Subgroup.mem_centralizer_singleton_iff.mp (hPC hh)⟩
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hext, -⟩, -⟩ :=
     CFSG.RankThree.PartTwo.Sec4.Sporadic.rank3II_4_15 S ⟨e⟩ P Z hZdef _ rfl
-  have hZcard : Nat.card Z = 3 := card_inf_centralizer_of_isHeisThree hHeis
+  have hZcard : Nat.card Z = 3 := Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hHeis
   have hZeq : Subgroup.zpowers s = Z := by
     apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hsZ)
     exact le_of_eq (by rw [Nat.card_zpowers, hc.orderOf_eq, hZcard])

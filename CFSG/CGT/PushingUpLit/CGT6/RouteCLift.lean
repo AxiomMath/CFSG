@@ -93,9 +93,9 @@ theorem elemAutEquivGL_trans (e : V ≃* Multiplicative (Fin n → ZMod 2))
     elemAutEquivGL (e.trans A) x =
       mulAutEquivGL n A * elemAutEquivGL e x * (mulAutEquivGL n A)⁻¹ := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun u => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   obtain ⟨v, rfl⟩ := exists_coord_eq (e.trans A) u
   have hc : coord (e.trans A) v =
       (mulAutEquivGL n A : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ coord e v := by

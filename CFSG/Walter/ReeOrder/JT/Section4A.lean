@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -64,19 +67,6 @@ theorem oddCoreOf_eq_of [Finite X] {H N : Subgroup X} (hNH : N ≤ H)
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv, Nat.coprime_two_left]
       exact hodd⟩
     exact ⟨⟨x, hNH hx⟩, hmem (by rw [Subgroup.mem_subgroupOf]; exact hx), rfl⟩
-
-theorem eq_of_orderOf_eq_two_of_isCyclic [Finite X] {U : Subgroup X} (hU : IsCyclic U)
-    {a b : X} (ha : a ∈ U) (hb : b ∈ U) (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) :
-    a = b := by
-  have ha' : orderOf (⟨a, ha⟩ : U) = 2 := by rw [Subgroup.orderOf_mk, ha2]
-  have hb' : orderOf (⟨b, hb⟩ : U) = 2 := by rw [Subgroup.orderOf_mk, hb2]
-  have heq : Subgroup.zpowers (⟨a, ha⟩ : U) = Subgroup.zpowers ⟨b, hb⟩ :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, ha', hb'])
-  have hmem : (⟨a, ha⟩ : U) ∈ Subgroup.zpowers ⟨b, hb⟩ := heq ▸ Subgroup.mem_zpowers _
-  rcases (mem_zpowers_of_orderOf_eq_two hb').mp hmem with h1 | h1
-  · rw [h1, orderOf_one] at ha'
-    omega
-  · exact congrArg Subtype.val h1
 
 theorem card_eq_two_mul_of_xor {H K : Subgroup X} (hHK : H ≤ K) {a : X} (haK : a ∈ K)
     (hxor : ∀ b ∈ K, (b * a ∈ H ↔ b ∉ H)) : Nat.card K = 2 * Nat.card H := by
@@ -181,7 +171,7 @@ theorem nonempty_data
     · refine ⟨h.t * τ, s.T.mul_mem s.t_mem_T hτT, hτF, fun h1 => hτt ?_⟩
       rw [← mul_one h.t, ← h1, ← mul_assoc, h.t_mul_t, one_mul]
   have hvt : h.t ≠ v := fun h0 => h.t_not_mem (h0 ▸ hvF)
-  have hvv : v * v = 1 := mul_self_of_isKleinFour' hT hvT
+  have hvv : v * v = 1 := mul_self_of_isKleinFour hT hvT
   have hv2 : orderOf v = 2 := orderOf_eq_prime (by rw [pow_two]; exact hvv) hv1
   set T₀ := GorensteinWalter.kleinFourOfCommutingInvolutions h.t v h.t_mul_t hvv
     (h.commute_of_mem_F hvF).symm
@@ -220,7 +210,7 @@ variable {s} (d : s.Data)
 
 theorem v_mem_T : d.v ∈ s.T := (d.mem_T _).mpr (Or.inr (Or.inr (Or.inl rfl)))
 
-theorem v_mul_v : d.v * d.v = 1 := mul_self_of_isKleinFour' s.four d.v_mem_T
+theorem v_mul_v : d.v * d.v = 1 := mul_self_of_isKleinFour s.four d.v_mem_T
 
 theorem orderOf_v : orderOf d.v = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact d.v_mul_v) d.v_ne_one
@@ -472,7 +462,7 @@ theorem conj_eq_inv_of_mem_S
     intro hzU
     have hz2 : orderOf z = 2 := orderOf_eq_prime
       (by rw [pow_two]; exact h.mul_self_of_mem_sylow hp s.S s.t_mem_S hzS) hz1
-    have := eq_of_orderOf_eq_two_of_isCyclic d.torus.cyclic hzU d.v_mem_U hz2 d.orderOf_v
+    have := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d.torus.cyclic hzU d.v_mem_U hz2 d.orderOf_v
     exact hzT (this ▸ d.v_mem_T)
   have hzy : z * y * z⁻¹ = y⁻¹ := by
     rcases d.torus.conj_eq hzv hyU with ⟨h1, -⟩ | ⟨-, h1⟩
@@ -515,7 +505,7 @@ theorem centralizer_T_eq :
 theorem normalizer_T_le_normalizer_Q :
     Subgroup.normalizer (s.T : Set G) ≤ Subgroup.normalizer (s.Q : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨hxC, hodd⟩ := (s.mem_Q_iff hp).mp hx
   refine (s.mem_Q_iff hp).mpr ⟨?_, by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact hodd⟩
   rw [Subgroup.mem_centralizer_iff] at hxC ⊢

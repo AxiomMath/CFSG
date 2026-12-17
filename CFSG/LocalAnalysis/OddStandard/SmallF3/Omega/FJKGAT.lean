@@ -169,7 +169,7 @@ theorem fjKGAAt_omegaGroup_six_minus (hQ : Q.Nondegenerate)
       obtain ⟨h, rfl⟩ := σ.surjective g
       rw [← map_mul, ← map_mul, hnc h]
     exact MonoidHom.mem_ker.mpr (hker2 _ (hcen _ hσc))
-  obtain ⟨β, hσβ, hββ⟩ := sec63PT_exists_induced_aut (omegaToProj_surjective hQ) hσσ hkerσ
+  obtain ⟨β, hσβ, hββ⟩ := exists_induced_aut (omegaToProj_surjective hQ) hσσ hkerσ
   have hβ1 : β ≠ 1 := by
     intro hβ
     apply hσ1

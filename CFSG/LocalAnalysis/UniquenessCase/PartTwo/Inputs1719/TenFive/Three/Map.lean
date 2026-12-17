@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3Heis
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.CentralProductExtraspecial
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.Heis
 import CFSG.Monster.B.Short.Extraspecial
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -18,11 +20,6 @@ theorem IsExtraGood.map {S T : Type*} [Group S] [Group T] {f : S →* T}
   obtain ⟨H, N, hxH, hH, hN⟩ := h
   exact ⟨H.map f, N, Subgroup.mem_map_of_mem f hxH,
     IsSpecialType.of_mulEquiv (Subgroup.equivMapOfInjective H f hf) hH, hN⟩
-
-private theorem congr_congr_symm {S T : Type*} [Group S] [Group T] (φ : S ≃* T) (σ : MulAut T) :
-    MulAut.congr φ (MulAut.congr φ.symm σ) = σ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem IsGenGood.of_mulEquiv {S T : Type*} [Group S] [Group T] (φ : S ≃* T) {σ : MulAut S}
     (h : IsGenGood σ) : IsGenGood (MulAut.congr φ σ) := by
@@ -96,28 +93,6 @@ theorem InvolGen.of_mulEquiv {S T : Type*} [Group S] [Group T] (φ : S ≃* T)
 theorem InvolGen.involGood {S : Type*} [Group S] (h : InvolGen S) : InvolGood S :=
   fun σ hσ => Or.inr (h σ hσ)
 
-private theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : CFSG.IsExtraspecialPGroup p G) : CFSG.IsExtraspecialPGroup p H := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (Subgroup.center G).map (e : G →* H) = Subgroup.center H :=
-    Subgroup.map_center_eq e
-  have hcomm' : (_root_.commutator G).map (e : G →* H) = _root_.commutator H := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 e.surjective]
-  have hfrat' : (frattini G).map (e : G →* H) = frattini H := by
-    apply le_antisymm
-    · rw [Subgroup.map_le_iff_le_comap]
-      exact frattini_le_comap_frattini_of_surjective e.surjective
-    · intro x hx
-      refine ⟨e.symm x, frattini_le_comap_frattini_of_surjective
-        (φ := (e.symm : H →* G)) e.symm.surjective hx, ?_⟩
-      exact e.apply_symm_apply x
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hcomm', ← hc, hcomm]
-  · rw [← hfrat', ← hc, hfrat]
-  · rw [← hc, ← hcard]
-    exact (Nat.card_congr (Subgroup.equivMapOfInjective _ _ e.injective).toEquiv).symm
-
 private theorem isExtraspecial_range_heis {F : Type*} [Field F] [Finite F]
     (hF : Nat.card F = 3) {S : Type*} [Group S] {ι : Heis F →* S}
     (hι : Function.Injective ι) :
@@ -143,7 +118,7 @@ private theorem isExtraspecial_range_heis {F : Type*} [Field F] [Finite F]
   have hPq : CFSG.IsExtraspecialPGroup 3 (↥ι.range ⧸ ⊥) :=
     hsp'.2.2.2 (D := ⊥) bot_le hbotrel
   have hP : CFSG.IsExtraspecialPGroup 3 ↥ι.range :=
-    isExtraspecialPGroup_of_mulEquiv QuotientGroup.quotientBot hPq
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv QuotientGroup.quotientBot hPq
   have : Finite ↥ι.range := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact ⟨(CFSG.isExtraspecialPGroup_iff_isExtraspecial).mp hP, hcard, hsp'.1⟩
 
@@ -236,9 +211,9 @@ theorem isSpecialType_sup_heis_pair {F : Type*} [Field F] [Finite F]
       have hcardD : Nat.card ↥D = 1 := by omega
       exact Subgroup.eq_bot_of_card_eq D hcardD
     have hP : CFSG.IsExtraspecialPGroup 3 (↥(ι₁.range ⊔ ι₂.range) ⧸ ⊥) :=
-      isExtraspecialPGroup_of_mulEquiv QuotientGroup.quotientBot.symm
+      RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv QuotientGroup.quotientBot.symm
         (CFSG.IsExtraspecial.isExtraspecialPGroup (p := 3) (hE := hEsup))
-    exact isExtraspecialPGroup_of_mulEquiv
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (QuotientGroup.quotientMulEquivOfEq hDbot).symm hP
 
 theorem isExtraGood_of_mem_sup_heis_pair {F : Type*} [Field F] [Finite F] (hF : Nat.card F = 3)
@@ -294,7 +269,7 @@ theorem isExtraGood_of_heis_pair {F : Type*} [Field F] [Finite F] (hF : Nat.card
     rw [hZA, Subgroup.card_map_of_injective ι₁.range.subtype_injective]
     exact hEA.center_order_p
   have hcardH : Nat.card ↥(ι₁.range ⊔ ι₂.range) = 3 ^ 5 := by
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hcomm'
+    have h := card_sup_mul_card_inf_of_comm hcomm'
     rw [hcardA, hcardB, hcardZ] at h
     have h' : Nat.card ↥(ι₁.range ⊔ ι₂.range) * 3 = 3 ^ 5 * 3 := by
       calc Nat.card ↥(ι₁.range ⊔ ι₂.range) * 3 = 27 * 27 := h

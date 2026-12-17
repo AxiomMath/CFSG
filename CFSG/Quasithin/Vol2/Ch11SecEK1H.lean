@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecEK1D
 public import CFSG.Quasithin.Vol2.Ch11G2Q8ParG2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -23,7 +25,7 @@ theorem factCentLeviG2_holds : FactCentLeviG2 := by
   have hpt := factPointG2A_holds K n hn hK W hW H ⊥ π hπ P hP U hU
   have hβU := mem_stabW_of_comm hfix hpt hc
   have htorus := factTorusPointG2_holds K n hn hK W hW H π hπ P hP U hU
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 := eq_U1_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU)
@@ -37,7 +39,7 @@ theorem factCentLeviG2_holds : FactCentLeviG2 := by
     hβH).mp hβU
   have hx0 : (q6 (1 : K) 0 0 0 0 0) ≠ 0 := fun h => one_ne_zero (congrFun h (.inl 0))
   obtain ⟨σ, hσ⟩ := hf.exists_semilinear (fun T hT => commutant_g2Derived hc0 hc1 _ T hT)
-    hx0 β (bot_maps β) (bot_maps β⁻¹) (inv_conj_mem_of_conj_mem hβH)
+    hx0 β (bot_maps β) (bot_maps β⁻¹) (conj_inv_mem_of_conj_mem hβH)
   have hσid := sigma_eq_id_of_centralizesG h4 hf hc0 hc1 g (bot_maps β) hβU hβU₃ hc hσ
   set T := hf.autMap β (bot_maps β) with hTdef
   have hTf : ∀ w, T (f w) = f (β w) := hf.autMap_apply β (bot_maps β)
@@ -82,7 +84,7 @@ theorem factCentLeviG2_holds : FactCentLeviG2 := by
     have h1 := hAeq (g2Act g⁻¹ v)
     rw [hAapp, g2Act_apply_inv] at h1
     have h2 := congrArg (g2Act g) h1
-    rw [g2Act_apply_inv, G2Q8.g2Act_smul] at h2
+    rw [g2Act_apply_inv, JonesParshall.g2Act_smul] at h2
     rw [h2, g2Act_mul_apply, g2Act_mul_apply]
   have hpow : ∀ j : ℕ, ∀ w, f ((β ^ j) w) = c ^ j • g2Act ((g * h₀ * g⁻¹) ^ j) (f w) := by
     intro j
@@ -132,6 +134,6 @@ theorem factCentLeviG2_holds : FactCentLeviG2 := by
     rintro rfl
     exact hv0 hf.map_one
   obtain ⟨a, ha⟩ := htorus β hβH' w₀ hw₀U hw₀1 hβw₀ hc
-  exact eq_one_of_odd_of_two_pow hmo hβm ha
+  exact eq_one_of_odd_of_two hmo hβm ha
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AModel
 import CFSG.Quasithin.Vol2.KGFact1297Rank
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -125,7 +126,7 @@ theorem exists_elemAbelian_nine_slPi_quot (hK : PiField π p f K) (hq : ModThree
       = 1 := by
     rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_one]
     congr 1
-    exact Subtype.ext cycThree_pow_three
+    exact Subtype.ext RankThree.PartTwo.Sec13.RonanItem137PGL.cycThree_cube
   have ha1 : (QuotientGroup.mk a : ↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K))
       ≠ 1 := by
     intro h
@@ -150,41 +151,25 @@ theorem exists_elemAbelian_nine_slPi_quot (hK : PiField π p f K) (hq : ModThree
     CFSG.Quasithin.H13.KG1297.exists_elemAbelian_nine ha3 hc3 hmk ha1 hba
   exact ⟨E, ⟨⟨⟨fun x y => Subtype.ext (hcomm x.1 x.2 y.1 y.2)⟩⟩, hexp⟩, hcard⟩
 
-theorem exists_elemAbelian_nine_of_mulEquiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X')
-    (h : ∃ E : Subgroup X', CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9) :
-    ∃ E : Subgroup X, CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, ⟨⟨hc⟩, hx⟩, hcard⟩ := h
-  refine ⟨E.map e.symm.toMonoidHom, ⟨⟨⟨?_⟩⟩, ?_⟩, ?_⟩
-  · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
-    apply Subtype.ext
-    change e.symm a * e.symm b = e.symm b * e.symm a
-    rw [← map_mul, ← map_mul]
-    exact congrArg e.symm (congrArg Subtype.val (hc.comm ⟨a, ha⟩ ⟨b, hb⟩))
-  · rintro _ ⟨a, ha, rfl⟩
-    change e.symm a ^ 3 = 1
-    rw [← map_pow, hx a ha, map_one]
-  · rw [Subgroup.card_map_of_injective e.symm.injective]
-    exact hcard
-
 theorem exists_elemAbelian_nine_of_isL3Type {X : Type} [Group X] (h : IsL3Type X) :
     ∃ E : Subgroup X, CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   rcases h with ⟨K, hKf, hFin, hc, (⟨⟨e⟩⟩ | ⟨⟨e⟩⟩)⟩ | ⟨K, hKf, hFin, q, hcard, hq3, (⟨⟨e⟩⟩ | ⟨⟨e⟩⟩)⟩
   · obtain ⟨p, f, hK, hmod, -⟩ := exists_true_data K hc
-    exact exists_elemAbelian_nine_of_mulEquiv
+    exact RankThree.PartTwo.Sec15.Sylow155R1.res1Cent_exists_e9_of_mulEquiv
       (e.trans (QuotientGroup.quotientMulEquivOfEq (center_slPi_eq hK hmod)).symm)
       (exists_elemAbelian_nine_slPi_quot hK hmod)
   · obtain ⟨p, f, hK, hmod, -⟩ := exists_true_data K hc
-    exact exists_elemAbelian_nine_of_mulEquiv e (exists_elemAbelian_nine_slPi hK hmod)
+    exact RankThree.PartTwo.Sec15.Sylow155R1.res1Cent_exists_e9_of_mulEquiv e (exists_elemAbelian_nine_slPi hK hmod)
   · obtain ⟨p, f, rfl, ⟨hF⟩⟩ := exists_unitaryFieldData hcard
     have hK : PiField false p f K := ⟨hF.prime, hF.one_le, by rw [piCard, Bool.cond_false]; exact hcard⟩
     have hmod : ModThree false (p ^ f) := hq3
-    exact exists_elemAbelian_nine_of_mulEquiv
+    exact RankThree.PartTwo.Sec15.Sylow155R1.res1Cent_exists_e9_of_mulEquiv
       (e.trans (QuotientGroup.quotientMulEquivOfEq (center_slPi_eq hK hmod)).symm)
       (exists_elemAbelian_nine_slPi_quot hK hmod)
   · obtain ⟨p, f, rfl, ⟨hF⟩⟩ := exists_unitaryFieldData hcard
     have hK : PiField false p f K := ⟨hF.prime, hF.one_le, by rw [piCard, Bool.cond_false]; exact hcard⟩
     have hmod : ModThree false (p ^ f) := hq3
-    exact exists_elemAbelian_nine_of_mulEquiv e (exists_elemAbelian_nine_slPi hK hmod)
+    exact RankThree.PartTwo.Sec15.Sylow155R1.res1Cent_exists_e9_of_mulEquiv e (exists_elemAbelian_nine_slPi hK hmod)
 
 end Elements
 

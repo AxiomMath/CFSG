@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.NQSetupOddCore
 public import CFSG.Quasithin.H13.NQSetupPlaneAction
 public import CFSG.Quasithin.SteinbergBMTIPairCommutation
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,15 +33,15 @@ theorem normalizer_le_normalizer_weakClosure [Finite G] (U Y : Subgroup G) :
     have hmem : CFSG.conjugate U (h * g⁻¹) ∈
         {X : Subgroup G | (∃ h : G, CFSG.conjugate U h = X) ∧ X ≤ Y} := by
       refine ⟨⟨h * g⁻¹, rfl⟩, fun y hy => ?_⟩
-      rw [BlueprintB2.mem_conjugate_iff] at hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
       have h1 : g⁻¹ * y * g ∈ X := by
-        rw [← hX, BlueprintB2.mem_conjugate_iff]
+        rw [← hX, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         rwa [show h * (g⁻¹ * y * g) * h⁻¹ = h * g⁻¹ * y * (h * g⁻¹)⁻¹ by group]
       have h2 := (mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mp (hXY h1)
       rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group] at h2
     have hx' : g * x * g⁻¹ ∈ CFSG.conjugate U (h * g⁻¹) := by
-      rw [BlueprintB2.mem_conjugate_iff]
-      rw [← hX, BlueprintB2.mem_conjugate_iff] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+      rw [← hX, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       rwa [show h * g⁻¹ * (g * x * g⁻¹) * (h * g⁻¹)⁻¹ = h * x * h⁻¹ by group]
     exact le_sSup hmem hx'
   exact hle hk
@@ -98,10 +100,10 @@ theorem supplement_frattini_of_le_normalizer [Finite G] {L N R L₁ : Subgroup G
   have hRR : R ≤ normalizer (R : Set G) := le_normalizer
   have hL₁L₁ : L₁ ≤ normalizer (L₁ : Set G) := le_normalizer
   have hTN₁ : (T : Subgroup G) ≤ normalizer ((L₁ ⊓ N : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf (hTL₁ ht) (hTN ht)
+    mem_normalizer_inf_of_mem (hTL₁ ht) (hTN ht)
   have hRN₁ : R ≤ normalizer ((L₁ ⊓ N : Subgroup G) : Set G) := hRT.trans hTN₁
   have hS1 : CFSG.ABGLocalTools.IsSylowOf 2 (T : Subgroup G) ((L₁ ⊓ N) ⊔ T) :=
-    (isSylowOf_top T).of_le le_sup_right le_top
+    (SeitzReduction.RankOne.gmi_isSylowOf_top T).of_le le_sup_right le_top
   have hS2 := hS1.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTN₁)
   have hTR : (T : Subgroup G) ⊓ (L₁ ⊓ N) = R ⊓ (L₁ ⊓ N) :=
     le_antisymm (le_inf ((inf_le_inf_left _ inf_le_right).trans hTNR) inf_le_right)
@@ -114,7 +116,7 @@ theorem supplement_frattini_of_le_normalizer [Finite G] {L N R L₁ : Subgroup G
     rw [coe_mul_of_right_le_normalizer_left _ _ hRN₁, Set.mem_mul] at hy'
     obtain ⟨n, hn, r, hr, rfl⟩ := hy'
     have hn' : l * n * l⁻¹ ∈ L₁ ⊓ N :=
-      (mem_normalizer_iff.mp (mem_normalizer_inf (hL₁L₁ hl) (hL₁N hl)) n).mp hn
+      (mem_normalizer_iff.mp (mem_normalizer_inf_of_mem (hL₁L₁ hl) (hL₁N hl)) n).mp hn
     have hc : l * r * l⁻¹ * r⁻¹ ∈ L₁ ⊓ N := by
       refine mem_inf.mpr ⟨?_, hRc r hr l (hL₁L hl)⟩
       have h1 : r * l⁻¹ * r⁻¹ ∈ L₁ :=
@@ -122,7 +124,7 @@ theorem supplement_frattini_of_le_normalizer [Finite G] {L N R L₁ : Subgroup G
       rw [show l * r * l⁻¹ * r⁻¹ = l * (r * l⁻¹ * r⁻¹) by group]
       exact mul_mem hl h1
     rw [show l * (n * r) * l⁻¹ = (l * n * l⁻¹) * (l * r * l⁻¹ * r⁻¹) * r by group]
-    exact mul_mem (mul_mem (mem_sup_left hn') (mem_sup_left hc)) (mem_sup_right hr)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hn') (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right hr)
   have hconjR : ∀ r ∈ R, ∀ y ∈ (L₁ ⊓ N) ⊔ R, r * y * r⁻¹ ∈ (L₁ ⊓ N) ⊔ R := by
     intro r hr y hy
     have hy' : y ∈ (((L₁ ⊓ N) ⊔ R : Subgroup G) : Set G) := hy
@@ -130,10 +132,10 @@ theorem supplement_frattini_of_le_normalizer [Finite G] {L N R L₁ : Subgroup G
     obtain ⟨n, hn, r', hr', rfl⟩ := hy'
     have hn' : r * n * r⁻¹ ∈ L₁ ⊓ N := (mem_normalizer_iff.mp (hRN₁ hr) n).mp hn
     rw [show r * (n * r') * r⁻¹ = (r * n * r⁻¹) * (r * r' * r⁻¹) by group]
-    exact mul_mem (mem_sup_left hn') (mem_sup_right (mul_mem (mul_mem hr hr') (inv_mem hr)))
+    exact mul_mem (Subgroup.mem_sup_left hn') (Subgroup.mem_sup_right (mul_mem (mul_mem hr hr') (inv_mem hr)))
   have hXY : L₁ ⊔ R ≤ normalizer (((L₁ ⊓ N) ⊔ R : Subgroup G) : Set G) := by
-    refine sup_le (fun l hl => mem_normalizer_of_conj_mem (hconj l hl) ?_)
-      (fun r hr => mem_normalizer_of_conj_mem (hconjR r hr) ?_)
+    refine sup_le (fun l hl => mem_normalizer_of_both (hconj l hl) ?_)
+      (fun r hr => mem_normalizer_of_both (hconjR r hr) ?_)
     · intro y hy
       simpa using hconj l⁻¹ (inv_mem hl) y hy
     · intro y hy
@@ -142,7 +144,7 @@ theorem supplement_frattini_of_le_normalizer [Finite G] {L N R L₁ : Subgroup G
   have hFr := frattini_le_sup hYX hXY hS3
   refine le_antisymm (fun l hl => ?_) (sup_le inf_le_left inf_le_left)
   have hl' : l ∈ ((((L₁ ⊓ N) ⊔ R) ⊔ ((L₁ ⊔ R) ⊓ normalizer (R : Set G)) : Subgroup G) :
-      Set G) := hFr (mem_sup_left hl)
+      Set G) := hFr (Subgroup.mem_sup_left hl)
   rw [coe_mul_of_right_le_normalizer_left _ _ (inf_le_left.trans hXY), Set.mem_mul] at hl'
   obtain ⟨y, hy, a, ha, rfl⟩ := hl'
   have hy' : y ∈ (((L₁ ⊓ N) ⊔ R : Subgroup G) : Set G) := hy
@@ -166,7 +168,7 @@ theorem supplement_frattini_of_le_normalizer [Finite G] {L N R L₁ : Subgroup G
   have hA : a₁ * (r * r') ∈ L₁ ⊓ normalizer (R : Set G) :=
     mem_inf.mpr ⟨mul_mem ha₁L hr'', mul_mem ha₁N (hRR (mul_mem hr hr'))⟩
   rw [show n * r * (l' * r') = n * (a₁ * (r * r')) by rw [ha₁]; group]
-  exact mul_mem (mem_sup_left hn) (mem_sup_right hA)
+  exact mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hA)
 
 theorem residual_of_radical_supplement [Finite G] {L A : Subgroup G}
     (hsimple : IsSimpleGroup (L ⧸ CFSG.solvableRadical L))
@@ -181,7 +183,7 @@ theorem residual_of_radical_supplement [Finite G] {L A : Subgroup G}
     mem_map_iff_mem L.subtype_injective
   have hNL : N ≤ L := map_subtype_le _
   have hLN : L ≤ normalizer (N : Set G) :=
-    le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hAN : A ≤ normalizer (N : Set G) := hAL.trans hLN
   set D := N.subgroupOf A with hD
   have hDn : D.Normal := ⟨fun x hx a => by
@@ -253,7 +255,7 @@ theorem residual_of_radical_supplement [Finite G] {L A : Subgroup G}
   rw [hD, mem_subgroupOf] at h2
   have e : n * a = n * (k : G) * ((k : G)⁻¹ * a) := by group
   rw [e]
-  refine mul_mem (mul_mem (mem_sup_left hn) (mem_sup_right ⟨k, hk, rfl⟩)) (mem_sup_left ?_)
+  refine mul_mem (mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right ⟨k, hk, rfl⟩)) (Subgroup.mem_sup_left ?_)
   simpa using h2
 
 end General
@@ -290,7 +292,7 @@ theorem inf_centralizer_qtnqU {T L M : Subgroup G} (h : QTNQ T L M) :
     exact mem_inf.mpr ⟨mul_mem (mul_mem (mul_mem haL hbL) (inv_mem haL)) (inv_mem hbL),
       commutator_mem_centralizer_of_stability hUc inf_le_right hX ha hb⟩
   have hLD : L ≤ normalizer (D : Set G) :=
-    le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hDn : (D.subgroupOf A₀).Normal := ⟨fun x hx a => by
     rw [mem_subgroupOf] at hx ⊢
     simp only [coe_mul, coe_inv]
@@ -320,7 +322,7 @@ theorem inf_centralizer_qtnqU {T L M : Subgroup G} (h : QTNQ T L M) :
         exact ⟨⟨x, hx⟩, rfl⟩
   have hA₀n : (A₀.subgroupOf L).Normal := by
     refine (normal_subgroupOf_iff_le_normalizer hA₀L).mpr fun l hl => ?_
-    refine mem_normalizer_inf (le_normalizer hl) ?_
+    refine mem_normalizer_inf_of_mem (le_normalizer hl) ?_
     rw [mem_normalizer_iff]
     intro x
     have hlU := hLU hl
@@ -388,7 +390,7 @@ theorem nq_TI_weak_closure_local_normalizer_witness {T L M : Subgroup G} (h : QT
     rw [hW]
     refine le_sSup ⟨⟨1, ?_⟩, hUT⟩
     ext x
-    rw [BlueprintB2.mem_conjugate_iff, one_mul, inv_one, mul_one]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, one_mul, inv_one, mul_one]
   have hWWR : W = sSup {X : Subgroup G | (∃ g : G, CFSG.conjugate (qtnqU L M) g = X) ∧ X ≤ R} := by
     rw [hW]
     congr 1
@@ -398,7 +400,7 @@ theorem nq_TI_weak_closure_local_normalizer_witness {T L M : Subgroup G} (h : QT
   have hWU : ⁅W, qtnqU L M⁆ = ⊥ := commutator_eq_bot_iff_le_centralizer.mpr (hWR.trans hRC)
   have hDL : (CFSG.solvableRadical L).map L.subtype ≤ L := map_subtype_le _
   have hLD : L ≤ normalizer ((CFSG.solvableRadical L).map L.subtype : Set G) :=
-    le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   let T' : Sylow 2 G := h.sylow.1.toSylow h.sylow.2
   have hT' : (T' : Subgroup G) = T := IsPGroup.toSylow_coe _ _
   have hRc : ∀ r ∈ R, ∀ l ∈ L, l * r * l⁻¹ * r⁻¹ ∈ (CFSG.solvableRadical L).map L.subtype := by
@@ -428,7 +430,7 @@ theorem nq_TI_weak_closure_local_normalizer_witness {T L M : Subgroup G} (h : QT
     rw [← hCL]
     exact inf_le_right
   have hFr := supplement_frattini_of_le_normalizer T' (hT' ▸ hTL.trans
-    (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) hLD (hT' ▸ hRT) hTNR
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) hLD (hT' ▸ hRT) hTNR
     hRc le_rfl (hT' ▸ hTL)
   rw [inf_eq_right.mpr hDL] at hFr
   have hRW : normalizer (R : Set G) ≤ normalizer (W : Set G) := by
@@ -459,7 +461,7 @@ theorem nq_TI_weak_closure_local_normalizer_witness {T L M : Subgroup G} (h : QT
       normalizer ((normalizer (W : Set G) : Subgroup G) : Set G) := le_normalizer
   have hTA : T ≤ normalizer (A : Set G) := fun t ht => by
     rw [hA]
-    exact mem_normalizer_inf (hTL ht) (hNN (hTW ht))
+    exact mem_normalizer_inf_of_mem (hTL ht) (hNN (hTW ht))
   have hTK : T ≤ normalizer (K : Set G) := by
     have hKc : K = perfectCore A := by
       rw [hK, perfectCore_eq_map_perfectResidual]

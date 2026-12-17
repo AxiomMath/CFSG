@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmChars
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmComp
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoCase
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -188,7 +192,7 @@ theorem choice_core (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) :=
     Finite.of_injective (fun f : V ≃ₗ[K] V => (f : V → V)) DFunLike.coe_injective
-  have hJp : ⁅J, J⁆ = J := LayerFacts.ggCommutator_eq_of_isQuasisimple hJq
+  have hJp : ⁅J, J⁆ = J := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJq
   have hcount : ∀ U : Finset (Fin C.s), (∀ i ∈ U, ∀ a, ∀ g ∈ J,
       g * C.tor (Pi.single i a) = C.tor (Pi.single i a) * g) → U.card + 1 < C.s := by
     intro U hU
@@ -286,7 +290,7 @@ theorem choice_core (hK : Nat.card K = 2) (hQ : (polarBilin Q).Nondegenerate)
       exact mem_specialBlock_of_mul_self hK (C.swap_mem_phi3Block hK bsw' hβ1 hβ3 hbsw')
         (C.swap_mul_self h13 bsw')
     · apply C.swap_commute_tor bsw
-      rw [moveExp_apply, moveExp_apply, hπ1, hπ2, hη1, hη2, hε a, sgnZ_sgnZ_xor, he,
+      rw [moveExp_apply, moveExp_apply, hπ1, hπ2, hη1, hη2, hε a, FrameRoute.sgnZ_xor, he,
         bxor_bxor_cancel, sgnZ_false]
 
 end Choice

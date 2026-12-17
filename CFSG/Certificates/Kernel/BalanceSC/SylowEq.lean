@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.BalanceSC.Sylow
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataPerm
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -18,24 +20,14 @@ open CFSG.KC.LQT.P (allN anyN)
 open CFSG.KC.Misc.ArrEnum (allNP_iff anyNP_eq)
 open CFSG.OddStandard.Solomon75
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem strictL_eq (y : ℕ) (k : ℕ → List ℕ) : strictL y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_true_eq (c e : Bool) : bIf(c, true, e) = (c || e) := by cases c <;> rfl
-
-theorem bIf_eq_true (c t : Bool) : bIf(c, t, true) = (!c || t) := by cases c <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
 
 theorem allL_eq (L : List ℕ) (f : ℕ → Bool) : allL L f = L.all f := by
   induction L with
   | nil => rfl
   | cons d L ih =>
     change bAnd(f d, allL L f) = _
-    rw [ih, List.all_cons, bAnd_eq]
+    rw [ih, List.all_cons, KS.Raw.Orb.bAnd_eq]
 
 theorem anyL_eq (L : List ℕ) (f : ℕ → Bool) : anyL L f = L.any f := by
   induction L with
@@ -67,40 +59,24 @@ theorem getL_eq (L : List ℕ) (i : ℕ) : getL 0 L i = L[i]! := by
 
 theorem allN_eq (m : ℕ) (f : ℕ → Bool) : allN m f = Nat.all m fun i _ => f i := by
   apply Bool.eq_iff_iff.2
-  rw [allNP_iff, AhatData.nat_all_iff]
+  rw [allNP_iff, nat_all_iff]
 
 theorem anyN_eq (m : ℕ) (f : ℕ → Bool) : anyN m f = Nat.any m fun i _ => f i := by
   apply Bool.eq_iff_iff.2
-  rw [anyNP_eq, AhatData.nat_any_iff, List.any_eq_true]
+  rw [anyNP_eq, nat_any_iff, List.any_eq_true]
   simp only [List.mem_range]
   exact ⟨fun ⟨i, hi, h⟩ => ⟨i, hi, h⟩, fun ⟨i, hi, h⟩ => ⟨i, hi, h⟩⟩
-
-theorem all_congr' {L : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ L, f x = g x) :
-    L.all f = L.all g := by
-  induction L with
-  | nil => rfl
-  | cons d L ih =>
-    rw [List.all_cons, List.all_cons, h d List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem d hx)]
-
-theorem any_congr' {L : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ L, f x = g x) :
-    L.any f = L.any g := by
-  induction L with
-  | nil => rfl
-  | cons d L ih =>
-    rw [List.any_cons, List.any_cons, h d List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem d hx)]
 
 theorem natAll_congr {m : ℕ} {f g : ℕ → Bool} (h : ∀ i < m, f i = g i) :
     (Nat.all m fun i _ => f i) = Nat.all m fun i _ => g i := by
   apply Bool.eq_iff_iff.2
-  rw [AhatData.nat_all_iff, AhatData.nat_all_iff]
+  rw [nat_all_iff, nat_all_iff]
   exact ⟨fun H i hi => (h i hi) ▸ H i hi, fun H i hi => (h i hi) ▸ H i hi⟩
 
 theorem natAny_congr {m : ℕ} {f g : ℕ → Bool} (h : ∀ i < m, f i = g i) :
     (Nat.any m fun i _ => f i) = Nat.any m fun i _ => g i := by
   apply Bool.eq_iff_iff.2
-  rw [AhatData.nat_any_iff, AhatData.nat_any_iff]
+  rw [nat_any_iff, nat_any_iff]
   exact ⟨fun ⟨i, hi, H⟩ => ⟨i, hi, (h i hi) ▸ H⟩, fun ⟨i, hi, H⟩ => ⟨i, hi, (h i hi).symm ▸ H⟩⟩
 
 variable {n : ℕ}
@@ -129,7 +105,7 @@ theorem suppA_u (a : ℕ) : AhatData.suppA n (unpack n 4 a) = movK n a := by
       change AhatData.suppAux (unpack n 4 a) k +
           (if (unpack n 4 a)[k]! == k then 0 else 1) =
         Nat.add (movK k a) (nIf(Nat.beq (pg 4 15 a k) k, 0, 1))
-      rw [ih (by omega), CFSG.KS.Raw.Orb.unpack_get (by omega : k < n)]
+      rw [ih (by omega), KS.SporSch.unpack_getT (by omega : k < n)]
       change _ + (if pg 4 15 a k == k then 0 else 1) = _
       cases h : Nat.beq (pg 4 15 a k) k
       · have := Nat.ne_of_beq_eq_false h
@@ -142,7 +118,7 @@ theorem invA_u (hw : szOK n 4 = true) {a : ℕ} (ha : PP n 4 a) (m : ℕ) :
     (AhatData.eqA n (AhatData.mulA n (unpack n 4 a) (unpack n 4 a)) (AhatData.idA n) &&
       AhatData.suppA n (unpack n 4 a) == m) = invK n m (pidn n 4) a := by
   rw [mulA_u ha ha, idA_u hw, eqA_u (pp_mul ha ha) (CFSG.KC.BfsPin.PP.id hw), suppA_u, invK,
-    strictB_eq, bAnd_eq]
+    CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq]
   rfl
 
 theorem isoA_u (hw : szOK n 4 = true) {a : ℕ} (ha : PP n 4 a) :
@@ -161,7 +137,7 @@ theorem commA_u {a b : ℕ} (ha : PP n 4 a) (hb : PP n 4 b) :
 theorem adjA_u (hw : szOK n 4 = true) {a b : ℕ} (ha : PP n 4 a) (hb : PP n 4 b) :
     AhatData.adjA n (unpack n 4 a) (unpack n 4 b) = adjK n (pidn n 4) a b := by
   rw [AhatData.adjA, eqA_u ha hb, commA_u ha hb, mulA_u ha hb, isoA_u hw (pp_mul ha hb), adjK,
-    bAnd_eq, bAnd_eq, notB_eq, Bool.and_assoc]
+    KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, notB_eq, Bool.and_assoc]
 
 variable {N : ℕ} {PT : ℕ → ℕ} {tab : Array (Array ℕ)}
 
@@ -190,13 +166,13 @@ theorem isoArr_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n 
 
 theorem nbrOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n tab).toList = I) :
     AhatData.nbrOK n tab = nbrK n PT I := by
-  rw [AhatData.nbrOK, ← Array.all_toList, hI, nbrK, strictB_eq, allL_eq]
-  refine all_congr' fun k hk => ?_
+  rw [AhatData.nbrOK, ← Array.all_toList, hI, nbrK, CFSG.KS.PF.strictB_eqP, allL_eq]
+  refine all_congr_mem fun k hk => ?_
   have hk' := lt_of_mem_iso B hI hk
-  rw [strictB_eq, anyL_eq, ← Array.any_toList, hI]
-  refine any_congr' fun l hl => ?_
+  rw [CFSG.KS.PF.strictB_eqP, anyL_eq, ← Array.any_toList, hI]
+  refine any_mem fun l hl => ?_
   have hl' := lt_of_mem_iso B hI hl
-  rw [strictB_eq, B.get k hk', B.get l hl', adjA_u B.sz (B.pp k hk') (B.pp l hl')]
+  rw [CFSG.KS.PF.strictB_eqP, B.get k hk', B.get l hl', adjA_u B.sz (B.pp k hk') (B.pp l hl')]
 
 theorem connOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n tab).toList = I)
     (ORD : List ℕ) : AhatData.connOK n tab ORD.toArray = connK n PT I ORD := by
@@ -214,7 +190,7 @@ theorem connOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n 
   unfold AhatData.connOK
   rw [hA]
   dsimp only
-  rw [connK, strictB_eq, strictB_eq, bAnd_eq, bAnd_eq, bAnd_eq, allN_eq, allN_eq,
+  rw [connK, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, allN_eq, allN_eq,
     List.size_toArray, getL_eq, List.getElem!_toArray (xs := ORD), Bool.and_assoc,
     Bool.and_assoc]
   refine congrArg₂ (· && ·) (Bool.eq_iff_iff.2 (by simp [Nat.blt_eq])) ?_
@@ -224,12 +200,12 @@ theorem connOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n 
     apply Bool.eq_iff_iff.2
     rw [Array.contains_iff_mem, List.mem_toArray, memL_iff]
   · refine natAll_congr fun k _ => ?_
-    rw [bAnd_eq, bIf_true_eq, getL_eq, List.getElem!_toArray (xs := ORD)]
+    rw [KS.Raw.Orb.bAnd_eq, B3M.mmBOr, getL_eq, List.getElem!_toArray (xs := ORD)]
     refine congrArg₂ (· && ·) (Bool.eq_iff_iff.2 (by simp [Nat.blt_eq]))
       (congrArg₂ (· || ·) (Bool.eq_iff_iff.2 (by simp [Nat.beq_eq])) ?_)
     rw [anyN_eq]
     refine natAny_congr fun j _ => ?_
-    simp only [strictB_eq, getL_eq]
+    simp only [CFSG.KS.PF.strictB_eqP, getL_eq]
     rw [List.getElem!_toArray (xs := ORD), (hget _).1, (hget _).1,
       adjA_u B.sz (hget _).2 (hget _).2]
 
@@ -237,7 +213,7 @@ theorem c2_u (hw : szOK n 4 = true) {a b : ℕ} (ha : PP n 4 a) (hb : PP n 4 b) 
     (AhatData.commA n (unpack n 4 a) (unpack n 4 b) &&
       AhatData.isoA n (AhatData.mulA n (unpack n 4 a) (unpack n 4 b))) =
       c2K n (pidn n 4) a b (pcomp n 4 15 a b) := by
-  rw [commA_u ha hb, mulA_u ha hb, isoA_u hw (pp_mul ha hb), c2K, bAnd_eq]
+  rw [commA_u ha hb, mulA_u ha hb, isoA_u hw (pp_mul ha hb), c2K, KS.Raw.Orb.bAnd_eq]
 
 theorem c3_u (hw : szOK n 4 = true) {a b c : ℕ} (ha : PP n 4 a) (hb : PP n 4 b)
     (hc : PP n 4 c) :
@@ -249,7 +225,7 @@ theorem c3_u (hw : szOK n 4 = true) {a b c : ℕ} (ha : PP n 4 a) (hb : PP n 4 b
         (unpack n 4 c))) = c3K n (pidn n 4) a b (pcomp n 4 15 a b) c := by
   rw [commA_u ha hc, commA_u hb hc, mulA_u ha hc, mulA_u hb hc, mulA_u ha hb,
     mulA_u (pp_mul ha hb) hc, isoA_u hw (pp_mul ha hc), isoA_u hw (pp_mul hb hc),
-    isoA_u hw (pp_mul (pp_mul ha hb) hc), c3K, bAnd_eq, bAnd_eq, bAnd_eq, bAnd_eq]
+    isoA_u hw (pp_mul (pp_mul ha hb) hc), c3K, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq]
   simp only [Bool.and_assoc]
 
 theorem c4_u (hw : szOK n 4 = true) {a b c d : ℕ} (ha : PP n 4 a) (hb : PP n 4 b)
@@ -279,25 +255,25 @@ theorem c4_u (hw : szOK n 4 = true) {a b c d : ℕ} (ha : PP n 4 a) (hb : PP n 4
     mulA_u hbc hd, mulA_u habc hd, isoA_u hw (pp_mul ha hd), isoA_u hw (pp_mul hb hd),
     isoA_u hw (pp_mul hc hd), isoA_u hw (pp_mul hab hd), isoA_u hw (pp_mul hac hd),
     isoA_u hw (pp_mul hbc hd), isoA_u hw (pp_mul habc hd), c4K]
-  simp only [bAnd_eq, Bool.and_assoc]
+  simp only [KS.Raw.Orb.bAnd_eq, Bool.and_assoc]
 
 theorem rankOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n tab).toList = I) :
     AhatData.rankOK n tab = rankK n PT I := by
   have hpp : ∀ k ∈ I, PP n 4 (PT k) := fun k hk => B.pp k (lt_of_mem_iso B hI hk)
   unfold AhatData.rankOK
   simp only [← Array.all_toList, isoArr_eq B hI, List.all_map, Function.comp_def]
-  rw [rankK, strictB_eq, allL_eq]
-  refine all_congr' fun ka ha => ?_
-  rw [strictB_eq, allL_eq]
-  refine all_congr' fun kb hb => ?_
-  rw [strictB_eq, strictB_eq, c2_u B.sz (hpp ka ha) (hpp kb hb), bIf_eq_true, allL_eq]
+  rw [rankK, CFSG.KS.PF.strictB_eqP, allL_eq]
+  refine all_congr_mem fun ka ha => ?_
+  rw [CFSG.KS.PF.strictB_eqP, allL_eq]
+  refine all_congr_mem fun kb hb => ?_
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, c2_u B.sz (hpp ka ha) (hpp kb hb), B3M.tmBImp, allL_eq]
   congr 1
-  refine all_congr' fun kc hc => ?_
-  rw [strictB_eq, c3_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc), bIf_eq_true, strictB_eq,
-    strictB_eq, strictB_eq, allL_eq]
+  refine all_congr_mem fun kc hc => ?_
+  rw [CFSG.KS.PF.strictB_eqP, c3_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc), B3M.tmBImp, CFSG.KS.PF.strictB_eqP,
+    CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, allL_eq]
   congr 1
-  refine all_congr' fun kd hd => ?_
-  rw [strictB_eq, notB_eq, c4_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc) (hpp kd hd)]
+  refine all_congr_mem fun kd hd => ?_
+  rw [CFSG.KS.PF.strictB_eqP, notB_eq, c4_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc) (hpp kd hd)]
 
 theorem eightE_u {L : List ℕ} (hlen : L.length = 8) (hp : ∀ x ∈ L, PP n 4 x) :
     ((Nat.all 8 fun i _ => Nat.all 8 fun j _ => (L.map (unpack n 4)).toArray.any fun z =>
@@ -314,11 +290,11 @@ theorem eightE_u {L : List ℕ} (hlen : L.length = 8) (hp : ∀ x ∈ L, PP n 4 
       getElem!_pos _ i (by simpa using hi'),
       getElem!_pos L i hi', List.getElem_map]
     exact ⟨rfl, hp _ (List.getElem_mem hi')⟩
-  rw [eightE, bAnd_eq]
+  rw [eightE, KS.Raw.Orb.bAnd_eq]
   simp only [allN_eq]
   congr 1
   · refine natAll_congr fun i hi => natAll_congr fun j hj => ?_
-    rw [(hget i hi).1, (hget j hj).1, mulA_u (hget i hi).2 (hget j hj).2, strictB_eq,
+    rw [(hget i hi).1, (hget j hj).1, mulA_u (hget i hi).2 (hget j hj).2, CFSG.KS.PF.strictB_eqP,
       ← Array.any_toList, List.toList_toArray, List.any_map]
     apply Bool.eq_iff_iff.2
     rw [memL_iff, List.any_eq_true]
@@ -349,21 +325,21 @@ theorem eightSub_u (hw : szOK n 4 = true) {a b c : ℕ} (ha : PP n 4 a) (hb : PP
     rintro x (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     exacts [CFSG.KC.BfsPin.PP.id hw, ha, hb, hab, hc, pp_mul ha hc, pp_mul hb hc, pp_mul hab hc]
   unfold AhatData.eightSubOK
-  rw [hE, eightE_u rfl hEp, eightSubK, strictB_eq, strictB_eq, strictB_eq]
+  rw [hE, eightE_u rfl hEp, eightSubK, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
 
 theorem eightOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n tab).toList = I) :
     AhatData.eightOK n tab = eightK n PT I := by
   have hpp : ∀ k ∈ I, PP n 4 (PT k) := fun k hk => B.pp k (lt_of_mem_iso B hI hk)
   unfold AhatData.eightOK
   simp only [← Array.any_toList, isoArr_eq B hI, List.any_map, Function.comp_def]
-  rw [eightK, strictB_eq, anyL_eq]
-  refine any_congr' fun ka ha => ?_
-  rw [strictB_eq, anyL_eq]
-  refine any_congr' fun kb hb => ?_
-  rw [strictB_eq, strictB_eq, bAnd_eq, ← c2_u B.sz (hpp ka ha) (hpp kb hb), anyL_eq]
+  rw [eightK, CFSG.KS.PF.strictB_eqP, anyL_eq]
+  refine any_mem fun ka ha => ?_
+  rw [CFSG.KS.PF.strictB_eqP, anyL_eq]
+  refine any_mem fun kb hb => ?_
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, ← c2_u B.sz (hpp ka ha) (hpp kb hb), anyL_eq]
   congr 1
-  refine any_congr' fun kc hc => ?_
-  rw [strictB_eq, bAnd_eq, ← c3_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc),
+  refine any_mem fun kc hc => ?_
+  rw [CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, ← c3_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc),
     eightSub_u B.sz (hpp ka ha) (hpp kb hb) (hpp kc hc)]
 
 theorem halfOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n tab).toList = I) :
@@ -375,17 +351,17 @@ theorem halfOK_eq {I : List ℕ} (B : Bind n N PT tab) (hI : (AhatData.isoIdx n 
       rw [Array.getElem_toList, List.getElem_map, List.getElem_range,
         ← B.get i (by simpa [B.size] using h1), getElem!_pos tab i (by simpa using h1)]
   unfold AhatData.halfOK
-  rw [← Array.any_toList, hI, halfK, strictB_eq, anyL_eq]
-  refine any_congr' fun k hk => ?_
+  rw [← Array.any_toList, hI, halfK, CFSG.KS.PF.strictB_eqP, anyL_eq]
+  refine any_mem fun k hk => ?_
   have hk' := lt_of_mem_iso B hI hk
-  rw [strictB_eq, bAnd_eq, allN_eq, anyNP_eq, ← Array.any_toList, htl, List.any_map, B.size,
+  rw [CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, allN_eq, anyNP_eq, ← Array.any_toList, htl, List.any_map, B.size,
     B.get k hk']
   congr 1
   · refine natAll_congr fun j hj => ?_
-    rw [strictB_eq, B.get j hj, commA_u (B.pp k hk') (B.pp j hj)]
-  · refine any_congr' fun s hs => ?_
+    rw [CFSG.KS.PF.strictB_eqP, B.get j hj, commA_u (B.pp k hk') (B.pp j hj)]
+  · refine any_mem fun s hs => ?_
     have hs := List.mem_range.1 hs
-    rw [Function.comp_apply, strictB_eq, bAnd_eq, bAnd_eq, dblA_u B.sz (B.pp s hs),
+    rw [Function.comp_apply, CFSG.KS.PF.strictB_eqP, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, dblA_u B.sz (B.pp s hs),
       commA_u (B.pp s hs) (B.pp k hk'), mulA_u (B.pp s hs) (B.pp k hk'),
       isoA_u B.sz (pp_mul (B.pp s hs) (B.pp k hk')), Bool.and_assoc]
 

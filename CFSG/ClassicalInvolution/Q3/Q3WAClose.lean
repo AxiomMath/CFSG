@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WANodes
 public import CFSG.ClassicalInvolution.Q3.Q3WAMain
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,7 +39,7 @@ theorem ACore3.ncard_locFamily_le [Finite G] (c : ACore3 m Ω K z) :
       obtain ⟨L, hL, rfl⟩ := mem_locFamily_iff.mp hK'
       have hcL := card_locImg3 c.hΩ c.hex hL
       have hcard := c.d.card_le
-      rw [card_sl2_gf3] at hcard
+      rw [Q3Z.card_sl2_three] at hcard
       exact Subgroup.eq_of_le_of_card_ge h (by rw [hcL]; exact hcard)
     · exact Or.inr ⟨R, hR, rfl⟩
   have himg := Set.ncard_image_le
@@ -67,7 +68,7 @@ theorem ACore3.typeA_centralizingMembers [Finite G] (c : ACore3 m Ω K z)
   have h2 := two_ne_zero_gf3
   set F := GaloisField 3 1 with hF
   set N := (rootSL2 F hn).map ψ with hNdef
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
   have hNm : N ∈ centralizingMembers Ω {g₀ * z * g₀⁻¹} := by
     rw [centralizingMembers_conj c.hΩ.conjInvariant g₀ z]
     exact ⟨K, hKz, hg₀.symm⟩
@@ -129,7 +130,7 @@ theorem ACore3.typeA_closure [Finite G] (c : ACore3 m Ω K z)
   have hN₀Ω : (rootSL2 F hn).map ψ ∈ Ω := hΩψ _ ⟨_, isLongRootSL2_standard hn⟩
   obtain ⟨g₀, hg₀⟩ := hsingle _ hN₀Ω
   have hNeq : ((rootSL2 F hn).map (MulAut.conj g₁).toMonoidHom).map ψ =
-      conjSub (ψ g₁) ((rootSL2 F hn).map ψ) := map_map_conj ψ g₁ _
+      conjSub (ψ g₁) ((rootSL2 F hn).map ψ) := map_map_conj_comm ψ g₁ _
   rw [hNeq] at hLN hcomm
   set L' := conjSub (ψ g₁)⁻¹ L with hL'
   have hL'Ω : L' ∈ Ω := c.hΩ.conjInvariant _ L hL
@@ -149,7 +150,7 @@ theorem ACore3.typeA_closure [Finite G] (c : ACore3 m Ω K z)
     · exact longRootSet_conjInvariant hn g₁ _ (map_tailBlock_mem_longRootSet h2 hk hR')
     · have hRL'' : (R'.map (tailBlock F (m + 1))).map ψ = L' := by
         rw [Subgroup.map_map]; exact hRL'
-      rw [map_map_conj, hRL'']
+      rw [map_map_conj_comm, hRL'']
       exact hLL'
 
 
@@ -175,7 +176,7 @@ theorem ACore3.typeA_of_chain [Finite G] (c : ACore3 m Ω K z)
   have hΩψ : ∀ R ∈ longRootSet (K := F) hn, R.map ψ ∈ Ω := by
     intro R hR
     obtain ⟨g, rfl⟩ := (mem_longRootSet_iff hn).mp hR
-    rw [map_map_conj, hU0]
+    rw [map_map_conj_comm, hU0]
     exact c.hΩ.conjInvariant _ _ (hUΩ _)
   set 𝔖 : Set (Subgroup G) := {L | ∃ R ∈ longRootSet (K := F) hn, L = R.map ψ} with h𝔖
   have hsub : 𝔖 ⊆ Ω := by

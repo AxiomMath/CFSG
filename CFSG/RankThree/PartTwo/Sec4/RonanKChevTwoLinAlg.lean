@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiEigen
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -17,21 +19,6 @@ section Split
 
 variable {L : Type} [Field L] [CharP L 2]
 
-private theorem eq_one_of_mul_self_eq_one_of_charTwo {d : L} (hd : d * d = 1) : d = 1 := by
-  have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-  have h : (d + 1) * (d + 1) = 0 := by linear_combination hd + (d + 1) * h2
-  have h' : d + 1 = 0 := mul_self_eq_zero.mp h
-  linear_combination h' - h2
-
-omit [CharP L 2] in
-private theorem entry_eq_zero_of_commute_diag {d : Fin 3 → L}
-    {M : Matrix (Fin 3) (Fin 3) L} (h : M * diagonal d = diagonal d * M) {i j : Fin 3}
-    (hij : d i ≠ d j) : M i j = 0 := by
-  have e := congrFun (congrFun h i) j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul] at e
-  have h0 : M i j * (d j - d i) = 0 := by rw [mul_sub, e, mul_comm, sub_self]
-  exact (mul_eq_zero.mp h0).resolve_right (sub_ne_zero.mpr (Ne.symm hij))
-
 private theorem eq_one_of_commute_diag_of_mul_self {d : Fin 3 → L} (h01 : d 0 ≠ d 1)
     (h02 : d 0 ≠ d 2) (h12 : d 1 ≠ d 2) {M : Matrix (Fin 3) (Fin 3) L}
     (hMD : M * diagonal d = diagonal d * M) (hMM : M * M = 1) : M = 1 := by
@@ -46,9 +33,9 @@ private theorem eq_one_of_commute_diag_of_mul_self {d : Fin 3 → L} (h01 : d 0 
   have e2 := congrFun (congrFun hMM 2) 2
   simp only [Matrix.mul_apply, Fin.sum_univ_three, m01, m02, m12, m10, m20, m21, mul_zero,
     add_zero, zero_add, Matrix.one_apply_eq] at e0 e1 e2
-  have d0 := eq_one_of_mul_self_eq_one_of_charTwo e0
-  have d1 := eq_one_of_mul_self_eq_one_of_charTwo e1
-  have d2 := eq_one_of_mul_self_eq_one_of_charTwo e2
+  have d0 := Census.eq_one_of_mul_self_eq_one e0
+  have d1 := Census.eq_one_of_mul_self_eq_one e1
+  have d2 := Census.eq_one_of_mul_self_eq_one e2
   ext i j
   fin_cases i <;> fin_cases j <;> simp [m01, m02, m12, m10, m20, m21, d0, d1, d2]
 

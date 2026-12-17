@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpModel
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuModel
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RInnerSL
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Inner
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -23,15 +24,6 @@ open scoped commutatorElement
 section Pieces
 
 variable {G : Type} [Group G]
-
-theorem conjSub_closure_triple (h x y w : G) :
-    conjSub h (Subgroup.closure ({x, y, w} : Set G)) =
-      Subgroup.closure ({h * x * h⁻¹, h * y * h⁻¹, h * w * h⁻¹} : Set G) := by
-  unfold conjSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext v
-  simp [Set.image_insert_eq, MulAut.conj_apply]
 
 theorem closure_triple_mul_right {z t a : G} (hz : z * z = 1) :
     Subgroup.closure ({z, t, a * z} : Set G) = Subgroup.closure ({z, t, a} : Set G) := by
@@ -88,10 +80,6 @@ section TwinSmall
 
 variable (p : ℕ) [Fact p.Prime]
 
-theorem twinSmallInner_proved' : TwinSmallInner p :=
-  twinSmallInner_of_rows (twinSmallInnerSp p) (twinSmallInnerSL p) (twinSmallInnerSU p)
-    (G2D4Models.Twin.twinSmallInnerD4 p)
-
 end TwinSmall
 
 section Main
@@ -111,8 +99,8 @@ theorem res20_7Hyp51At_proved : Res20_7Hyp51At p f := by
   have hzK' : IsUniqueInvolution K' z := d.late_hzK'
   have hcK : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ hKΩ hzK
   have hcK' : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ hK'Ω hzK'
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hcK
-  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hcK'
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hcK
+  have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hcK'
   have hMz : K ⊔ K' ≤ Subgroup.centralizer ({z} : Set G) := sup_le hKz hK'z
   have hK'N : K' ≤ Subgroup.normalizer (K : Set G) :=
     hΩ.le_normalizer_of_twin hK'Ω hKΩ d.ne hzK' hzK
@@ -168,14 +156,14 @@ theorem res20_7Hyp51At_proved : Res20_7Hyp51At p f := by
       _ = g⁻¹ * (g * z) := by rw [hgz]
       _ = z := by group)
   have hB'ab : IsElemAbelian 2 (Subgroup.closure ({z, t', a} : Set G)) :=
-    isElemAbelian_closure_three hz2 ht'2 ha2 hzt' haz.symm hat'.symm
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht'2 ha2 hzt' haz.symm hat'.symm
   have hB : conjSub g (Subgroup.closure ({z, t, a} : Set G)) =
       Subgroup.closure ({z, t', a} : Set G) := by
-    rw [conjSub_closure_triple, hgzg, hgag]
+    rw [T7B.conjSub_closure_three, hgzg, hgag]
   have hzB : z ∈ Subgroup.closure ({z, t', a} : Set G) := Subgroup.subset_closure (by simp)
   have ht'B : t' ∈ Subgroup.closure ({z, t', a} : Set G) := Subgroup.subset_closure (by simp)
   have haB : a ∈ Subgroup.closure ({z, t', a} : Set G) := Subgroup.subset_closure (by simp)
-  have hres := twinSmallInner_proved' p
+  have hres := T7K.twinSmallInner_K p
   have hlift : ∀ c : G, g * c * g⁻¹ = c →
       Hyp51At (Subgroup.closure ({z, t', a} : Set G)) c →
         Hyp51At (Subgroup.closure ({z, t, a} : Set G)) c := fun c hc h =>

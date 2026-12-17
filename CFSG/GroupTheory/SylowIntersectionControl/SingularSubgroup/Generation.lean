@@ -9,6 +9,7 @@ import CFSG.GroupTheory.PCore.NormalPCoreOf
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCore
 import CFSG.GroupTheory.SylowIntersectionControl.RegularGeneration
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem sup_eq_of_thompsonJ_le (h : GomiThm45Counterexample c G S) {M : Subgroup
       ((CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mp
         h.isSylowTwoOf).inf_of_le_normalizer hMG hGM)
   have hEq : S ⊓ M = pCoreOf 2 M :=
-    IsSylowTwoOf.eq_of_le hMsyl (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+    IsSylowTwoOf.eq_of_le hMsyl (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)
       inf_le_right hT.isPGroup
   have hJQ : thompsonJ S ≤ pCoreOf 2 M :=
     (le_inf (CFSG.Quasithin.B6.thompsonJ_le S) hJM).trans (le_of_eq hEq)
@@ -59,7 +60,7 @@ theorem sup_eq_of_thompsonJ_le (h : GomiThm45Counterexample c G S) {M : Subgroup
     pCoreOf_le_pCoreOf_of_le_normalizer 2 hMG hGM
   have hQcent : pCoreOf 2 G ≤ Subgroup.centralizer (gomiV G : Set Ω) := by
     refine Subgroup.le_centralizer_iff.mpr ?_
-    exact (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf (pCoreOf 2 G)).trans
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 G)).trans
       (show CFSG.Quasithin.centerOf (pCoreOf 2 G) ≤
         Subgroup.centralizer (pCoreOf 2 G : Set Ω) from inf_le_right)
   exact h.not_thompsonJ_le_centralizer (hJQ.trans (hQ.trans hQcent))
@@ -101,7 +102,7 @@ theorem not_isRegular_of_baum_le (h : GomiThm45Counterexample c G S)
     {M : Subgroup Ω} (hMG : M ≤ G) (hGM : G ≤ Subgroup.normalizer (M : Set Ω))
     (hbM : baum S ≤ M) : ¬ c.selection.IsRegular M := by
   intro hreg
-  have hJM : thompsonJ S ≤ M := (CFSG.Quasithin.B6.thompsonJ_le_baum S).trans hbM
+  have hJM : thompsonJ S ≤ M := (C5.thompsonJ_le_baum' S).trans hbM
   have hMS : M ⊔ S = G := h.sup_eq_of_thompsonJ_le hMG hGM hJM
   have hSyl : IsSylowOf 2 (S ⊓ M) M :=
     (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mp
@@ -121,7 +122,7 @@ theorem not_isRegular_of_baum_le (h : GomiThm45Counterexample c G S)
     h.le_iSup_sylowMembers_of_isRegular hMG hreg hbM hIso hSyl
   have hSN : S ≤ Subgroup.normalizer (omegaOneCenterOf S : Set Ω) :=
     (Subgroup.le_centralizer_iff.mpr
-      ((CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf S).trans
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans
         (show CFSG.Quasithin.centerOf S ≤ Subgroup.centralizer (S : Set Ω) from
           inf_le_right))).trans (Subgroup.centralizer_le_normalizer _)
   let X : Subgroup Ω := G ⊓ Subgroup.normalizer (omegaOneCenterOf S : Set Ω)
@@ -152,7 +153,7 @@ theorem le_conjClosure_baum (h : GomiThm45Counterexample c G S) (h31 : GomiFact3
   have hGM : G ≤ Subgroup.normalizer (conjClosure (baum S) G : Set Ω) :=
     le_normalizer_conjClosure (baum S) G
   have hbM : baum S ≤ conjClosure (baum S) G := le_conjClosure (baum S) G
-  have hJM : thompsonJ S ≤ conjClosure (baum S) G := (B6.thompsonJ_le_baum S).trans hbM
+  have hJM : thompsonJ S ≤ conjClosure (baum S) G := (C5.thompsonJ_le_baum' S).trans hbM
   by_contra hle
   have hlt : conjClosure (baum S) G < G := lt_of_le_of_ne hMG fun e => hle e.ge
   have hT : IsSylowTwoOf (S ⊓ conjClosure (baum S) G) (conjClosure (baum S) G) :=

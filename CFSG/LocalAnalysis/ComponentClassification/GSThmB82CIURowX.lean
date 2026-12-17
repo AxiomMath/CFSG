@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIURowsCom
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUXOdd
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +35,7 @@ theorem false_of_even {M : Type} [Group M] [Finite M] (hq : IsQuasisimple M)
     have := QPUJ.Even.isSimpleGroup_of_lieModel_psl_two h5 hJLie
     have : Group.IsPerfect (↥J ⧸ pPrimeCore 2 ↥J) :=
       Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-    have hZq : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := Seven.center_eq_bot_of_isPerfect
+    have hZq : center (↥J ⧸ pPrimeCore 2 ↥J) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
     rw [eq_bot_iff]
     intro z hz
     obtain ⟨hzJ, hzZ⟩ := mem_inf.mp hz
@@ -176,7 +177,7 @@ theorem false_of_odd
   have : Group.IsPerfect M := hq.1
   have : Group.IsPerfect (M ⧸ center M) :=
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  have hZS : center (M ⧸ center M) = ⊥ := Seven.center_eq_bot_of_isPerfect
+  have hZS : center (M ⧸ center M) = ⊥ := center_eq_bot_of_isSimpleGroup_of_isPerfect
   obtain ⟨tb, htb⟩ : ∃ tb : M ⧸ center M, tb = t := ⟨_, rfl⟩
   have ht1 : tb ≠ 1 := by
     intro h1
@@ -201,7 +202,7 @@ theorem false_of_odd
     exact mem_bot.mp hcen
   have hαo : orderOf (MulAut.conj tb) = 2 := orderOf_eq_prime (by rw [sq]; exact hα2) hα1
   obtain ⟨hJbC, hJbpc⟩ := QPUCl.isPComponent_map_centralizer t hJC hJpc
-  rw [← htb, ← QPUJ.Odd.fixedSubgroup_conj tb] at hJbC hJbpc
+  rw [← htb, ← AschbacherComponentInvolution.fixed_conjugation_eq_centralizer tb] at hJbC hJbpc
   have hKq := hB (MulAut.conj tb) hα2 hα1 _ hJbpc
   obtain ⟨-, -, hKs, -⟩ := hJbpc
   rcases hG (M ⧸ center M) n r e hadm.1 hr2 hadm hLie (MulAut.conj tb) hαo _ ⟨hKq, hKs⟩ with
@@ -223,7 +224,7 @@ theorem false_of_odd
   have hJq : IsQuasisimple ↥J := (LocalAnalysis.ComponentInitial.isQuasisimple_congr eK).mpr hKq
   have := QPUJ.Even.isSimpleGroup_of_lieModel_psl_two h5 hJLie
   have hX : Blueprint.LieModel (↥J ⧸ center ↥J) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.quotientMulEquivOfEq (QPUJ.Odd.pPrimeCore_eq_center hJq)) hJLie
   obtain ⟨τ', n', f'', -, hL⟩ := CatLeafProof.oddLieCentralQuotient_of_mulEquiv eK hK
   exact hr (HarrisLit.L35.char_eq_of_pslTwo hp hp2 h5 hr2 hX hL)
@@ -240,7 +241,7 @@ theorem cfQPUJ6CrossChar_holds :
   · subst hr2
     exact QPUJ6.false_of_even hq hZ2 ht2 htZ hJC hJpc h5 hJLie hmod
   · have : IsSimpleGroup (M ⧸ center M) := hq.2.1
-    obtain ⟨hLie, hB, hG⟩ := QPUJ.Odd.family_facts (QPUJ.Odd.exists_mul_ne_quot hq) hr2 hmod
+    obtain ⟨hLie, hB, hG⟩ := QPUJ.Odd.family_facts (EvenSporadicStandard.Induction.Closing.nonabelian_quotient_of_quasisimple hq) hr2 hmod
     exact QPUJ6.false_of_odd hq hZ2 ht2 htZ hJC hJpc hp hp2 h5 hJLie hr hr2 hmod.1 hLie hB hG
 
 end CFSG.ComponentClassification.GSThmB

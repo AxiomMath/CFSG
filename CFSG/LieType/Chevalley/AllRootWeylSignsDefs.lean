@@ -38,7 +38,7 @@ theorem witness_mem_cert
   obtain ⟨hwalk, -⟩ := witnessCheck_spec (τ := τ)
   have hseed : ((τ.idx (τ.witnesses.seeds.getD b 0) : Fin τ.rank) : ℕ) <
       τ.rootCertificate.roots.length :=
-    lt_of_lt_of_le (Fin.is_lt _) rootCertificate_basis_table.1
+    lt_of_lt_of_le (Fin.is_lt _) Blueprint.Chevalley.cert_basis_table.1
   obtain ⟨hlt, -⟩ := certWalk_spec (decodeWord (τ.witnesses.words.getD b 0)) hseed
   rw [← hwalk b hb, List.getD_eq_getElem _ _ hlt]
   exact List.getElem_mem hlt
@@ -122,7 +122,7 @@ theorem eq_of_decodeVec_eq
     (h : decodeVec (τ := τ) (τ.witnesses.roots.getD m 0) =
       decodeVec (τ.witnesses.roots.getD b 0)) :
     τ.witnesses.roots.getD m 0 = τ.witnesses.roots.getD b 0 := by
-  have hpos := rootCertificate_root_injOn (witnessCertPos_lt hm) (witnessCertPos_lt hb)
+  have hpos := Steinberg.Minuscule.MinData.root_injOn (witnessCertPos_lt hm) (witnessCertPos_lt hb)
     ((root_witnessCertPos hm).trans (h.trans (root_witnessCertPos hb).symm))
   have e1 : τ.rootCertificate.roots.getD (witnessCertPos τ m) 0 = τ.witnesses.roots.getD m 0 :=
     List.getD_idxOf (witness_mem_cert hm)
@@ -134,7 +134,7 @@ theorem pinnedSignW_eq
     {b : ℕ} (hb : b < τ.witnesses.roots.length) :
     pinnedSignW τ b = (rootOperatorFamily τ).pinnedFamilySign
       (decodeVec (τ.witnesses.roots.getD b 0)) := by
-  obtain ⟨hr, hbasis, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨hr, hbasis, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have hroot := root_witnessCertPos hb
   have hlt := witnessCertPos_lt hb
   unfold pinnedSignW
@@ -151,14 +151,14 @@ theorem pinnedSignW_eq
       rintro ⟨j, hj⟩
       have hj' : τ.rootCertificate.root (witnessCertPos τ b) = τ.rootCertificate.root j := by
         rw [hroot, hj, hbasis j]
-      exact h1 ((rootCertificate_root_injOn hlt (lt_of_lt_of_le j.2 hr) hj') ▸ j.2)
+      exact h1 ((Steinberg.Minuscule.MinData.root_injOn hlt (lt_of_lt_of_le j.2 hr) hj') ▸ j.2)
     have hn2 : ¬∃ j, decodeVec (τ := τ) (τ.witnesses.roots.getD b 0) = -Pi.single j 1 := by
       rintro ⟨j, hj⟩
       have hj0 : (j : ℕ) < τ.rootCertificate.roots.length := lt_of_lt_of_le j.2 hr
       have hj' : τ.rootCertificate.root (witnessCertPos τ b) =
           τ.rootCertificate.root (τ.rootCertificate.image j j) := by
         rw [hroot, hj, rootCertificate_root_image hj0, hbasis j, reflect_single_self]
-      have heq := rootCertificate_root_injOn hlt (rootCertificate_image_lt hj0 j) hj'
+      have heq := Steinberg.Minuscule.MinData.root_injOn hlt (rootCertificate_image_lt hj0 j) hj'
       rw [negBasisIndex, List.find?_eq_none] at hn
       exact hn j (List.mem_finRange j) (by rw [heq]; exact beq_self_eq_true _)
     have hk : τ.witnesses.roots.findIdx

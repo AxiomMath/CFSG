@@ -127,7 +127,7 @@ theorem acts_trivially_of_normal_pGroup {Q Γ W₀ W₁ : Subgroup G} (hQ : IsPG
   intro q hq x hx
   by_cases hsub : W₁ ≤ W₀
   · exact W₀.mul_mem (hconjΓ q (hQΓ hq) x (hsub hx)) (W₀.inv_mem (hsub hx))
-  obtain ⟨x₁, hx₁, hx₁W⟩ := IsConcreteLE.not_le_iff_exists.mp hsub
+  obtain ⟨x₁, hx₁, hx₁W⟩ := not_le_iff_exists_mem_notMem.mp hsub
   obtain ⟨xf, hxfW, hxfQ, hxf⟩ : ∃ xf : G, xf ∈ W₁ ∧ (∀ q ∈ Q, q * xf * q⁻¹ * xf⁻¹ ∈ W₀) ∧
       xf ∉ W₀ := by
     let : MulAction ↥Q (↥W₁ ⧸ W₀.subgroupOf W₁) :=

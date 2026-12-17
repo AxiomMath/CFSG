@@ -76,8 +76,8 @@ theorem ggNbrLangAxisOn_typeARank_of_kg_of_inputs
   have hp2 : p ≠ 2 := hcfg.1.2.2.2.2.2.1.2.1
   have hBstar : GGBstar p B Bs := hcfg.2.1
   refine NbrLangTypeA.ggMarkingAll_mono ?_
-    (ggRegKG_markingAll_and (ggRegKG_markingAll_and (ggRegKG_markingAll_and
-      (ggRegKG_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
+    (ggL45_markingAll_and (ggL45_markingAll_and (ggL45_markingAll_and
+      (ggL45_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
         (ggRegKG_markingAll_guard (S := fun _ lab => lab.tag = .A ∨ lab.tag = .twA)
           (P := GGRawInnField p) (p := p) (fun lab hlab hs => hraw p hp hp2 lab hlab hs) ↥K))
       (ggRegKG_markingAll_guard (S := fun _ lab => lab.tag = .A ∨ lab.tag = .twA)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.HCl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,9 +32,9 @@ theorem burnsideJ4NP_verdictW_map_conj {W₀ : Subgroup J} (h : burnsideJ4NP_Ver
   intro A₀ hA
   have hW : Subgroup.closure {x | x ∈ A₀.map (MulAut.conj g⁻¹).toMonoidHom ∧
       burnsideJ4NP_Is2A x} = W₀ := by
-    rw [burnsideJ4NP_closure2A_map_conj, hA, burnsideJ4NP_map_conj_inv_map_conj]
+    rw [burnsideJ4NP_closure2A_map_conj, hA, conj_conj_inv]
   have e : (A₀.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A₀ := by
-    simpa using burnsideJ4NP_map_conj_inv_map_conj A₀ g⁻¹
+    simpa using conj_conj_inv A₀ g⁻¹
   rw [← e]
   exact burnsideJ4NP_verdictAt_map_conj (h _ hW) g
 
@@ -80,9 +82,9 @@ theorem burnsideJ4NP_verdictWH_map_conj {W₀ : Subgroup J} (h : burnsideJ4NP_Ve
   intro A₀ hA
   have hW : Subgroup.closure {x | x ∈ A₀.map (MulAut.conj g⁻¹).toMonoidHom ∧
       burnsideJ4NP_Is2A x} = W₀ := by
-    rw [burnsideJ4NP_closure2A_map_conj, hA, burnsideJ4NP_map_conj_inv_map_conj]
+    rw [burnsideJ4NP_closure2A_map_conj, hA, conj_conj_inv]
   have e : (A₀.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A₀ := by
-    simpa using burnsideJ4NP_map_conj_inv_map_conj A₀ g⁻¹
+    simpa using conj_conj_inv A₀ g⁻¹
   rw [← e]
   exact burnsideJ4NP_verdictAtH_map_conj (h _ hW) hg
 

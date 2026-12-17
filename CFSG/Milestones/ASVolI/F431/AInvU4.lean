@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.AInv
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLieStdTwo
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,15 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H13.F431 CFSG.
   CFSG.LieType.Universal.Unitary
 
 section U4Lie
-
-theorem burnsideF4m_map_equiv_symm_of_eq {X D : Type} [Group X] [Group D] (e : X ≃* D)
-    {M : Subgroup X} {Q : Subgroup D} (h : Q = M.map e.toMonoidHom) :
-    Q.map e.symm.toMonoidHom = M := by
-  rw [h, Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
 
 theorem burnsideF4m_invCent_U4 {f : ℕ} (hf : 1 ≤ f) {D : Type} [Group D] [Finite D]
     (hD : CFSG.Blueprint.LieModel D .PSU 4 2 f) (A : LieAmalgamExt D)
@@ -35,14 +27,14 @@ theorem burnsideF4m_invCent_U4 {f : ℕ} (hf : 1 ≤ f) {D : Type} [Group D] [Fi
   have S1 := Un.stdTwo_datum hF ζ hf
   obtain ⟨e', hTD, hP⟩ := BN.exists_iso_of_yam (Un.unSystem hF ζ) (Un.isSylowTwoOf_unU hF) e A
   have hU : A.TD.map e'.symm.toMonoidHom = Un.unU hF 4 :=
-    burnsideF4m_map_equiv_symm_of_eq e' hTD
+    map_equiv_symm_of_eq e' hTD
   rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact burnsideF4m_invCent_of_twoClassD A hgen hcen hodd
       (Lift.twoClassD_of_std A e'.symm S1 (Or.inr ⟨rfl, rfl⟩)
-        (burnsideF4m_map_equiv_symm_of_eq e' h2) (burnsideF4m_map_equiv_symm_of_eq e' h1) hU)
+        (map_equiv_symm_of_eq e' h2) (map_equiv_symm_of_eq e' h1) hU)
   · exact burnsideF4m_invCent_of_twoClassD A hgen hcen hodd
       (Lift.twoClassD_of_std A e'.symm S1 (Or.inl ⟨rfl, rfl⟩)
-        (burnsideF4m_map_equiv_symm_of_eq e' h1) (burnsideF4m_map_equiv_symm_of_eq e' h2) hU)
+        (map_equiv_symm_of_eq e' h1) (map_equiv_symm_of_eq e' h2) hU)
 
 variable {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
 

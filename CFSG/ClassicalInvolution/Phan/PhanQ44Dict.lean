@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanQ43Theta
 public import CFSG.ClassicalInvolution.Phan.PhanQ7Dict
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpin
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -153,7 +154,7 @@ theorem lineOfPt_injective : Function.Injective (lineOfPt M D hp2 hq) := by
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective y
   rw [lineOfPt_mk, lineOfPt_mk] at hxy
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   have hmem : ptVec M D g ∈ Submodule.span _ {ptVec M D h} :=
     hxy ▸ Submodule.mem_span_singleton_self _
   obtain ⟨κ, hκ⟩ := Submodule.mem_span_singleton.1 hmem
@@ -177,8 +178,8 @@ theorem lineOfPt_ff (h2K : (2 : GaloisField p (2 * e)) ≠ 0)
 include hp2 hq in
 theorem exists_pt_of_ffK {v : V8 (GaloisField p (2 * e))} (hv : ffK D v) :
     ∃ x, lineOfPt M D hp2 hq x = Submodule.span _ {v} := by
-  have h2 := two_ne_zero_gf hp2 e
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2 := two_ne_zero_galoisField_td4 hp2 e
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   have hodd := (CFSG.ClassicalInvolution.ModelFacts.card_galoisField_facts hp2 hq).1
   obtain ⟨κ, hκ, z, rfl⟩ := exists_npair_of_ffK D hodd h2K M.hε hv
   obtain ⟨g, rfl⟩ := exists_smul_z0 h2 hodd M.hε M.h4 z
@@ -189,7 +190,7 @@ theorem exists_pt_of_ffK {v : V8 (GaloisField p (2 * e))} (hv : ffK D v) :
 include hp2 hq in
 theorem adj_iff_adjL (x y : spinGroup (quadPlus 4 (GaloisField p e)) ⧸ parab M.S {1, 2, 3}) :
     (ptGraph M.S).Adj x y ↔ AdjL D (lineOfPt M D hp2 hq x) (lineOfPt M D hp2 hq y) := by
-  have h2K := two_ne_zero_gf hp2 (2 * e)
+  have h2K := two_ne_zero_galoisField_td4 hp2 (2 * e)
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective y
   rw [adj_iff M hp2 hq, lineOfPt_mk, lineOfPt_mk, adjL_span_iff, ptVec, ptVec,

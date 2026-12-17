@@ -6,6 +6,9 @@ public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.IntervalCases
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -20,19 +23,17 @@ open CFSG.KC.Enum CFSG.KC.FrameE78.Refl Matrix
 
 theorem dec_apply (n x : ℕ) (q : Fin n) : dec n x q = (ln x q : ZMod 3) := rfl
 
-private theorem cast_mod3 (a : ℕ) : ((a % 3 : ℕ) : ZMod 3) = (a : ZMod 3) := ZMod.natCast_mod a 3
-
 private theorem sum_fin_range (n : ℕ) (f : ℕ → ℕ) :
     ((∑ q ∈ Finset.range n, f q : ℕ) : ZMod 3) = ∑ q : Fin n, (f q : ZMod 3) := by
   rw [Nat.cast_sum, Finset.sum_range]
 
 theorem dec_cvec (n C c : ℕ) : dec n (cvec n C c) = Cm n C *ᵥ dec n c := by
   funext p
-  rw [dec_apply, ln_cvec C c p.isLt, cast_mod3, sum_fin_range]
+  rw [dec_apply, ln_cvec C c p.isLt, M3BF.cast_mod3, sum_fin_range]
   simp only [Nat.cast_mul, mulVec, dotProduct, Cm, dec_apply]
 
 theorem dot3_cast (n u v : ℕ) : (dot3 n u v : ZMod 3) = dec n u ⬝ᵥ dec n v := by
-  rw [dot3_eq, cast_mod3, sum_fin_range]
+  rw [dot3_eq, M3BF.cast_mod3, sum_fin_range]
   simp only [Nat.cast_mul, dotProduct, dec_apply]
 
 private theorem two_eq : (2 : ZMod 3) = -1 := by decide
@@ -45,7 +46,7 @@ theorem mulVec_ev {n : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 3)) (j : Fin n) :
 theorem dec_sV {n C x : ℕ} (hx : ∀ q < n, ln x q ≤ 2) (j : Fin n) :
     dec n (sV n C j x) = sS (Cm n C) j *ᵥ dec n x := by
   funext p
-  rw [dec_apply, ln_sV p.isLt (hx p p.isLt), cast_mod3, rf_mulVec, mulVec_ev]
+  rw [dec_apply, ln_sV p.isLt (hx p p.isLt), M3BF.cast_mod3, rf_mulVec, mulVec_ev]
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
     single_dotProduct, one_mul, Cm, dec_apply, two_eq]
   ring
@@ -67,7 +68,7 @@ theorem dec_sRt (n C c : ℕ) (i : Fin n) :
   simp only [sR, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, hb]
   by_cases h : q = i
   · subst h
-    simp only [ev, Pi.single_eq_same, ite_true, cast_mod3, dec_apply, Nat.cast_add, Nat.cast_mul,
+    simp only [ev, Pi.single_eq_same, ite_true, M3BF.cast_mod3, dec_apply, Nat.cast_add, Nat.cast_mul,
       Nat.cast_ofNat, two_eq]
     ring
   · rw [ite_eq_right (fun e => h (Fin.ext e))]
@@ -90,16 +91,12 @@ private theorem bits21845_odd : ∀ k, Nat.testBit 21845 (2 * k + 1) = false := 
   · exact Nat.testBit_lt_two_pow (lt_of_lt_of_le (by decide : (21845 : ℕ) < 2 ^ 16)
       (Nat.pow_le_pow_right (by decide) (by omega)))
 
-private theorem four_pow' (n : ℕ) : (4 : ℕ) ^ n = 2 ^ (2 * n) := by
-  rw [pow_mul]
-  rfl
-
 theorem VOK_negL {n y : ℕ} (hn : n ≤ 8) (hy : VOK n y) : VOK n (negL y) := by
   refine ⟨?_, fun q hq => ?_⟩
-  · rw [four_pow']
+  · rw [four_pow]
     apply Nat.lt_pow_two_of_testBit
     intro i hi
-    have hy' : y < 2 ^ (2 * n) := by rw [← four_pow']; exact hy.1
+    have hy' : y < 2 ^ (2 * n) := by rw [← four_pow]; exact hy.1
     change (((y &&& 21845) <<< 1) ||| ((y &&& 43690) >>> 1)).testBit i = false
     rw [Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_shiftRight, Nat.testBit_and,
       Nat.testBit_and, Nat.testBit_lt_two_pow (lt_of_lt_of_le hy'

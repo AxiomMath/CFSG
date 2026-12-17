@@ -20,14 +20,10 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneLinearStageZero
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Walter.J1
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -42,10 +38,14 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -54,9 +54,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U5
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.U5K.Hyp
 open CFSG.ABGLocalTools (IsSylowOf)
-open CFSG.LocalAnalysis.EvenBN.U4 (centralizer_subgroupOf centralizer_singleton_subgroupOf
-  normalizer_subgroupOf' inf_subgroupOf' map_subtype_subgroupOf card_subgroupOf_of_le
-  zpowers_mk_eq isSylowOf_subgroupOf existsUnique_subgroupOf_iff
+open CFSG.LocalAnalysis.EvenBN.U4 (isSylowOf_subgroupOf existsUnique_subgroupOf_iff
   map_closure_commutator_subgroupOf not_normal_of_isSylowOf_zpowers)
 
 local notation "actΓ" => CFSG.RankThree.PartOne.U5K.Hyp.act
@@ -76,7 +74,7 @@ theorem Hyp.localFieldBound_one (hd : d.Hyp) (hf : 3 ≤ f) :
     GMS.LocalFieldBound (d.N₁.subgroupOf (centralizer (d.I₁ : Set G))) hd.tOne (2 * f) := by
   set H := centralizer (d.I₁ : Set G) with hHdef
   refine ⟨fun x hx => ?_, fun hn => absurd hn (by omega)⟩
-  rw [centralizer_singleton_subgroupOf hd.t_mem_centralizer_I₁, mem_subgroupOf] at hx
+  rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hd.t_mem_centralizer_I₁, mem_subgroupOf] at hx
   set c : G := (x : G) with hcdef
   have hcI : c ∈ centralizer (d.I₁ : Set G) := x.2
   have hcL := hd.centralizer_le_normalizer hx
@@ -101,12 +99,12 @@ theorem Hyp.localFieldBound_one (hd : d.Hyp) (hf : 3 ≤ f) :
   have hbH : (d.η g)⁻¹ * (c * c) ∈ H := mul_mem (inv_mem hgH) (mul_mem hcI hcI)
   have hcN : (⟨(d.η g)⁻¹ * (c * c), hbH⟩ : H) ∈
       centralizer ((d.N₁.subgroupOf H : Subgroup H) : Set H) := by
-    rw [centralizer_subgroupOf d.N₁_le_centralizer_I₁, mem_subgroupOf]
+    rw [subgroupOf_centralizer_eq d.N₁_le_centralizer_I₁, mem_subgroupOf]
     exact hbC
   have e : x ^ 2 = ⟨d.η g, hgH⟩ * ⟨(d.η g)⁻¹ * (c * c), hbH⟩ :=
     Subtype.ext (by simp [sq, hcdef])
   rw [e]
-  exact mul_mem (mem_sup_left (mem_subgroupOf.2 ⟨g, hg, rfl⟩)) (mem_sup_right hcN)
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.2 ⟨g, hg, rfl⟩)) (Subgroup.mem_sup_right hcN)
 
 theorem Hyp.gmsLinearLocalApplication_one (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) :
@@ -123,10 +121,10 @@ theorem Hyp.gmsLinearLocalApplication_one (hGMS : GMSK.GMSUnitarySharpKRankOneSt
   have hVH : d.V₁ ≤ H := d.V₁_le_centralizer_I₁
   have hDH : d.D₁ ≤ H := d.D₁_le_N₁.trans hNH
   have hCt : centralizer ({tH} : Set H) = (centralizer ({d.t} : Set G)).subgroupOf H :=
-    centralizer_singleton_subgroupOf hd.t_mem_centralizer_I₁
+    StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hd.t_mem_centralizer_I₁
   have hCA : centralizer ((d.N₁.subgroupOf H : Subgroup H) : Set H) =
       (H ⊓ centralizer (d.N₁ : Set G)).subgroupOf H := by
-    rw [centralizer_subgroupOf hNH, inf_subgroupOf_left]
+    rw [subgroupOf_centralizer_eq hNH, inf_subgroupOf_left]
   have hzt : zpowers tH = (zpowers d.t).subgroupOf H := zpowers_mk_eq hd.t_mem_centralizer_I₁
   have htH2 : orderOf tH = 2 := by rw [htHdef, Subgroup.orderOf_mk, hd.t_two]
   have hsyl : IsSylowOf 2 (zpowers tH)
@@ -146,7 +144,7 @@ theorem Hyp.gmsLinearLocalApplication_one (hGMS : GMSK.GMSUnitarySharpKRankOneSt
       normalizer ((d.N₁.subgroupOf H : Subgroup H) : Set H) := by
     intro x hx
     rw [hCt, mem_subgroupOf] at hx
-    rw [normalizer_subgroupOf' hNH, mem_subgroupOf]
+    rw [normalizer_subgroupOf hNH, mem_subgroupOf]
     refine mem_normalizer_fintype fun n hn => ?_
     exact hd.conj_mem_N₁ (hd.centralizer_le_normalizer hx) x.2 hn
   have hAC : d.N₁.subgroupOf H ≤ centralizer ({tH} : Set H) := by
@@ -160,7 +158,7 @@ theorem Hyp.gmsLinearLocalApplication_one (hGMS : GMSK.GMSUnitarySharpKRankOneSt
     ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, fun S _ => he S⟩
   ·
     have hsq : CFSG.Open.IsQuasisimple (d.N₁.subgroupOf H) :=
-      CFSG.ComponentClassification.Components.quasisimple_of_equiv (subgroupOfEquivOfLe hNH)
+      Open.IsQuasisimple.of_mulEquiv (subgroupOfEquivOfLe hNH)
         hd.isQuasisimple_N₁
     have hR : ∀ r ∈ zpowers tH, r ≠ 1 → r = tH := by
       intro r hr hr1
@@ -220,35 +218,35 @@ theorem Hyp.gmsLinearLocalApplication_one (hGMS : GMSK.GMSUnitarySharpKRankOneSt
     have := hd.isElementaryAbelian_V₁ hGMS
     exact CFSG.IsElementaryAbelian.subgroupOf hVH
   ·
-    rw [card_subgroupOf_of_le hVH, hd.card_V₁ hGMS]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hVH, hd.card_V₁ hGMS]
     ring
   ·
-    rw [normalizer_subgroupOf' hVH, mem_subgroupOf]
+    rw [normalizer_subgroupOf hVH, mem_subgroupOf]
     exact hd.t_mem_normalizer_V₁
   ·
-    rw [inf_subgroupOf', hd.V₁_inf_N₁ hGMS]
+    rw [inf_subgroupOf_eq_subgroupOf_inf, hd.V₁_inf_N₁ hGMS]
   ·
-    rw [hCt, inf_subgroupOf', hd.V₁_inf_centralizer_t hGMS]
+    rw [hCt, inf_subgroupOf_eq_subgroupOf_inf, hd.V₁_inf_centralizer_t hGMS]
   ·
     apply map_injective H.subtype_injective
     rw [map_closure_commutator_subgroupOf hVH hd.t_mem_centralizer_I₁,
-      map_subtype_subgroupOf hUH]
+      map_subgroupOf_eq hUH]
     exact hd.closure_commutator_V₁ hGMS
   ·
-    rw [normalizer_subgroupOf' hUH, inf_subgroupOf']
+    rw [normalizer_subgroupOf hUH, inf_subgroupOf_eq_subgroupOf_inf]
     exact subgroupOf_mono _ (le_inf d.D₁_le_N₁ d.D₁_le_normalizer_U₁)
   ·
     have := d.isCyclic_D₁
     exact isCyclic_of_surjective (subgroupOfEquivOfLe hDH).symm.toMonoidHom
       (subgroupOfEquivOfLe hDH).symm.surjective
   ·
-    rw [card_subgroupOf_of_le hDH, d.card_D₁, ← pow_mul, mul_comm]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hDH, d.card_D₁, ← pow_mul, mul_comm]
   ·
-    rw [inf_subgroupOf', hd.D₁_inf_U₁, bot_subgroupOf]
+    rw [inf_subgroupOf_eq_subgroupOf_inf, hd.D₁_inf_U₁, bot_subgroupOf]
   ·
-    rw [← subgroupOf_sup hUH hDH, normalizer_subgroupOf' hUH, inf_subgroupOf', d.U₁_sup_D₁]
+    rw [← subgroupOf_sup hUH hDH, normalizer_subgroupOf hUH, inf_subgroupOf_eq_subgroupOf_inf, d.U₁_sup_D₁]
   ·
-    rw [normalizer_subgroupOf' hVH]
+    rw [normalizer_subgroupOf hVH]
     exact subgroupOf_mono _ (hd.D₁_le_normalizer_V₁ hGMS)
   ·
     rw [hCt]

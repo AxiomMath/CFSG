@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.A6N.Final
 import CFSG.RankThree.PartOne.N1322.CaseA6
 import CFSG.RankThree.PartOne.NF7H.StabSwap
 import CFSG.RankThree.PartOne.NF7H.SwapFin
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -94,7 +96,7 @@ theorem excData_of_threeAlternatingSix (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin
   exact excData_of_inner_of_hom hp e hR hI hHG hirr
     (fun t ht _ => dec_z6 hp5 hn hirr hZ3 e6 t ht)
     f hf hker hker3 ExcRow.J35 (by simpa [ExcRow.admissible] using hp3) rfl
-    hcard hZK hcen N1322.A6_noncomm
+    hcard hZK hcen LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     (fun a b _ _ _ _ => a6_orderOf_mul_le_five_z6 a b) a6_hatt_z6 a6_hone_z6
 
 private lemma exists_central_order_three_z6 {H : Subgroup (GL (Fin 3) (ZMod p))}
@@ -117,7 +119,7 @@ private lemma noncomm_of_threeAlternatingSix_z6 {H : Subgroup (GL (Fin 3) (ZMod 
     e6.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center H))
   have hf : Function.Surjective f :=
     e6.surjective.comp (QuotientGroup.mk'_surjective (Subgroup.center H))
-  obtain ⟨x, y, hxy⟩ := N1322.A6_noncomm
+  obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   obtain ⟨a, rfl⟩ := hf x
   obtain ⟨b, rfl⟩ := hf y
   refine ⟨(a : GL (Fin 3) (ZMod p)), a.2, (b : GL (Fin 3) (ZMod p)), b.2, ?_⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KF.ClsSUUpper
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapValField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -26,11 +28,6 @@ theorem su5M_unitary (g : SU f4Frob 5) :
 theorem su5M_det (g : SU f4Frob 5) : (su5M g).det = 1 :=
   g.2.1
 
-theorem fin5_rev0 : Fin.rev (0 : Fin 5) = 4 := rfl
-theorem fin5_rev1 : Fin.rev (1 : Fin 5) = 3 := rfl
-theorem fin5_rev2 : Fin.rev (2 : Fin 5) = 2 := rfl
-theorem fin5_rev3 : Fin.rev (3 : Fin 5) = 1 := rfl
-theorem fin5_rev4 : Fin.rev (4 : Fin 5) = 0 := rfl
 theorem fin3_rev0 : Fin.rev (0 : Fin 3) = 2 := rfl
 theorem fin3_rev1 : Fin.rev (1 : Fin 3) = 1 := rfl
 theorem fin3_rev2 : Fin.rev (2 : Fin 3) = 0 := rfl
@@ -48,7 +45,7 @@ theorem card_SU_f4Frob_three : Nat.card (SU f4Frob 3) = 216 := by
         ∏ i ∈ Finset.Icc 2 3, (((2 ^ 1 : ℕ) : ℤ) ^ i - (-1) ^ i) := by
     rw [Nat.card_congr (CFSG.LieType.Universal.Unitary.equivStatedSU hF 3).toEquiv]
     exact CFSG.RankThree.PartOne.KFU.card_statedSU_eq
-      (CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hF le_rfl) (by norm_num)
+      (SymplecticPilot.ctua_unitaryFieldData hF le_rfl) (by norm_num)
   rw [e] at h
   have h' : (Nat.card (SU f4Frob 3) : ℤ) = 216 := by
     rw [h]
@@ -138,7 +135,7 @@ theorem su5_mid_unitary {g : M5c} (hU : conjTr f4Frob g * (antidiag 5 : M5c) * g
   have e := congrFun (congrFun hU a.castSucc.succ) b.castSucc.succ
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_five] at e
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_three]
-  simp only [fin5_rev0, fin5_rev1, fin5_rev2, fin5_rev3, fin5_rev4, fin3_rev0, fin3_rev1,
+  simp only [CFSG.fin5_rev0, CFSG.fin5_rev1, CFSG.fin5_rev2, CFSG.fin5_rev3, CFSG.fin5_rev4, fin3_rev0, fin3_rev1,
     fin3_rev2] at e ⊢
   fin_cases a <;> fin_cases b <;> simp_all [su5Mid, antidiag]
 
@@ -185,7 +182,7 @@ theorem su5SecT_unitary (d : F4c) (A : Matrix (Fin 3) (Fin 3) F4c)
   simp only [Fin.sum_univ_three, fin3_rev0, fin3_rev1, fin3_rev2] at h20 h21 h22
   ext i j
   rw [conjTr_mul_antidiag_mul_apply, Fin.sum_univ_five]
-  simp only [fin5_rev0, fin5_rev1, fin5_rev2, fin5_rev3, fin5_rev4]
+  simp only [CFSG.fin5_rev0, CFSG.fin5_rev1, CFSG.fin5_rev2, CFSG.fin5_rev3, CFSG.fin5_rev4]
   fin_cases i <;> fin_cases j <;> simp_all [su5SecT, antidiag, mul_comm]
 
 @[expose] noncomputable def su5SecTElt (d : F4c) (A : Matrix (Fin 3) (Fin 3) F4c)
@@ -261,7 +258,7 @@ theorem su5DetR_surjective : Function.Surjective su5DetR := by
   exact hx.2.2.2
 
 theorem su5_card_range_rhoT : Nat.card su5RhoT.range = 648 := by
-  rw [card_eq_card_ker_mul_card_range su5DetR, su5_card_ker_detR,
+  rw [orth_card_eq_ker_mul_range su5DetR, su5_card_ker_detR,
     MonoidHom.range_eq_top.2 su5DetR_surjective, Subgroup.card_top, Nat.card_eq_fintype_card,
     Fintype.card_units, CFSG.GH74.Uniqueness.SU.SU5.F4c.card_eq]
 
@@ -353,7 +350,7 @@ theorem su5KTElt_surjective :
   have e1 := ex 1
   have e2 := ex 2
   have e3 := ex 3
-  simp only [Fin.sum_univ_five, fin5_rev0, fin5_rev1, fin5_rev2, fin5_rev3, fin5_rev4] at e1 e2 e3
+  simp only [Fin.sum_univ_five, CFSG.fin5_rev0, CFSG.fin5_rev1, CFSG.fin5_rev2, CFSG.fin5_rev3, CFSG.fin5_rev4] at e1 e2 e3
   simp [antidiag, b11, b21, b31, s41, b12, b22, b32, s42, b13, b23, b33, s43, s44'] at e1 e2 e3
   have r34 := f4c_eq_of_add_eq_zero _ _ e1
   have r24 := f4c_eq_of_add_eq_zero _ _ e2
@@ -373,6 +370,6 @@ theorem su5_card_ker_rhoT : Nat.card su5RhoT.ker = 128 := by
 
 theorem su5_card_centralizer_t : Nat.card (Subgroup.centralizer ({su5T} : Set (SU f4Frob 5))) =
     82944 := by
-  rw [card_eq_card_ker_mul_card_range su5RhoT, su5_card_ker_rhoT, su5_card_range_rhoT]
+  rw [orth_card_eq_ker_mul_range su5RhoT, su5_card_ker_rhoT, su5_card_range_rhoT]
 
 end CFSG.SeitzReduction.F4Pilot

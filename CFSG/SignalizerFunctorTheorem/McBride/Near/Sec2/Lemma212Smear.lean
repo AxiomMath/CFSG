@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,9 +29,9 @@ theorem orbit_data {J : Subgroup Γ} (hJ : J ∈ lcal G) :
       K.map (MulAut.conj b).toMonoidHom ∈
         {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom} := by
     rintro b hb _ ⟨a, ha, rfl⟩
-    exact ⟨b * a, mul_mem (hB.le hb) ha, Thm210.map_conj_map_conj J a b⟩
+    exact ⟨b * a, mul_mem (hB.le hb) ha, Subgroup.map_conj_map_conj J a b⟩
   have hJ₁ : J ∈ {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom} :=
-    ⟨1, one_mem A, (Thm210.map_conj_one J).symm⟩
+    ⟨1, one_mem A, (map_conj_one' J).symm⟩
   have htr : ∀ K ∈ {K | ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom},
       ∃ b ∈ B, K = J.map (MulAut.conj b).toMonoidHom := by
     rintro _ ⟨a, ha, rfl⟩
@@ -58,7 +59,7 @@ theorem smear_eq {J : Subgroup Γ} (hJ : J ∈ lcal G) :
 theorem smear_le {J : Subgroup Γ} (hJ : J ∈ lcal G) :
     smear J B ≤ kOf G ⊓ Subgroup.centralizer (B : Set Γ) := by
   rw [smear_eq H hB hJ]
-  exact inf_le_inf_right _ (orbitClosure_le_of_normalizer (H.hK.le hJ) H.A_le_normalizer)
+  exact inf_le_inf_right _ (Lemma27.orbitClosure_le_of_le_of_normalizes (H.hK.le hJ) H.A_le_normalizer)
 
 theorem projIn_smear {J : Subgroup Γ} (hJ : J ∈ lcal G) : projIn (lcal G) J (smear J B) = J := by
   obtain ⟨S₁, hG₁, hS₁, hJ₁, -, -, hproj, -⟩ := orbit_data H hB hJ

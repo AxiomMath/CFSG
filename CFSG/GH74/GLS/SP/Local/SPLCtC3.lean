@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLCtT2
 public import CFSG.GH74.GLS.SP.Local.SPLCtDX2
 public import CFSG.GH74.GLS.SP.Local.SPLCtC1aSyl
 public import CFSG.GH74.GLS.SP.Local.SPLCtT1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -265,7 +267,7 @@ theorem ct_decomp (hs : SPLSetup D.toSPLNot0) (hA : SPLCtA D) (hK2 : SPLCenIAt D
       have h1 := Act_normal D t₀⁻¹ (D.Ct.inv_mem (hT.T_le (T₀_le_T D hT ht₀))) _ ha
       have e : t₀⁻¹ * (t₀ * a * t₀⁻¹) * t₀⁻¹⁻¹ = a := by group
       rwa [e] at h1
-  obtain ⟨a, ha, t₀', ht₀', hmat⟩ := sup_decomp_of_le_normalizer hT₀norm hmAT
+  obtain ⟨a, ha, t₀', ht₀', hmat⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hT₀norm hmAT
   refine ⟨a, ha, t₀' * g, ?_, g⁻¹ * n, ⟨hc₁C, hc₁Ct⟩, ?_⟩
   · exact T.mul_mem (T₀_le_T D hT ht₀') hgT
   · calc c = m * n := by rw [hn]; group

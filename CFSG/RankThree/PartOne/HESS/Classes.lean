@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.HESS.NoSwap
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.RankThree.PartOne.KFOUT3 (SL3 Tor rt permSL IsZeta diagSL tSep)
 section Act
 
 variable {G : Type} [Group G]
-
-theorem conjBy_mul' (g h : G) (S : Subgroup G) : conjBy (g * h) S = conjBy g (conjBy h S) := by
-  ext x
-  rw [Equivariance.mem_conjBy, Equivariance.mem_conjBy, Equivariance.mem_conjBy]
-  simp [mul_assoc]
 
 theorem conjBy_one' (S : Subgroup G) : conjBy (1 : G) S = S := by
   ext x
@@ -83,12 +79,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {A J : Subgroup G} {c : G} {L
   {P : Subgroup (MulAut A)} {z : MulAut A} {K : Type} [Field K] [Finite K] [CharP K 2]
   {ρ : SL3 K →* G}
 
-theorem JGood.torusImage_le {c' : G} {J : Subgroup G} (h : JGood p A c' J) :
-    torusImage A J ≤ reflectionGroup p A := by
-  have h1 := h.facts12.three.1
-  rw [h1]
-  exact Subgroup.closure_mono Set.inter_subset_left
-
 theorem LineHyp.rot_mem_Tbar (hS : HessSetup p A c L f P z) {c' : G} (hL : LineHyp p A c' J f ρ) :
     ρ (permSL (finRotate 3)) ∈ Tbar A P := by
   refine ⟨hL.permSL_mem_normalizer _, ?_⟩
@@ -119,7 +109,7 @@ theorem HessSetup.exists_line_of_mem (hS : HessSetup p A c L f P z) {J : Subgrou
       LineHyp p A c' J f ρ := by
   obtain ⟨c', hJg⟩ := hS.good J hJ
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hS.griess hJg hS.f_dvd (hS.model J hJ)
-  have hKc : CharP K 2 := charP_two_of_card hK
+  have hKc : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, hKf, hKfin, hKc, ρ, c', ⟨hJg, hρ, hK, hS.f_dvd⟩⟩
 
 theorem HessSetup.tbar_transitive (hS : HessSetup p A c L f P z) {t x : MulAut A}

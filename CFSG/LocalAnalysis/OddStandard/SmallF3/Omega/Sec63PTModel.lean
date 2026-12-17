@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -37,21 +38,5 @@ theorem sec63PT_nontrivial_p3 :
     exact (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
       4 (ZMod 3)).symm.isSimpleGroup
   exact hsimple.toNontrivial
-
-theorem sec63PT_std_form
-    (α : MulAut (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 4 (ZMod 3))) :
-    ∃ (A : GL (Fin 4) (ZMod 3)) (ε : ℕ), ε ≤ 1 ∧
-      α = CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut 4 (ZMod 3) A *
-        CFSG.LocalAnalysis.ComponentInitial.LinearFlag.dualAut 4 (ZMod 3) ^ ε := by
-  obtain ⟨A, σ, ε, hε, h⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_std_of_mulEquiv (n := 4) (K := ZMod 3)
-      (by norm_num) (MulEquiv.refl _) α
-  have hσ : σ = 1 := Subsingleton.elim σ 1
-  have hc : MulAut.congr (MulEquiv.refl
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 4 (ZMod 3))) α = α := by
-    ext x
-    rfl
-  rw [hc, hσ, map_one, mul_one] at h
-  exact ⟨A, ε, hε, h⟩
 
 end CFSG.OddStandard.SmallF3.Omega

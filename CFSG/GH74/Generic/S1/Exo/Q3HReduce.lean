@@ -6,6 +6,8 @@ public import CFSG.GH74.Generic.S1.Exo.NbLoc
 public import CFSG.GH74.Generic.S1.CompIdent
 public import CFSG.GH74.Generic.S1.SL2Facts
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,10 +19,6 @@ open scoped commutatorElement
 variable {H : Type} [Group H] [Finite H] {c y : H} {JA JB : Subgroup H}
 
 theorem q8_pow_four : ∀ g : Q8, g ^ 4 = 1 := by decide
-
-theorem q8_z_sq : (QuaternionGroup.a 2 : Q8) * QuaternionGroup.a 2 = 1 := by decide
-
-theorem q8_z_ne : (QuaternionGroup.a 2 : Q8) ≠ 1 := by decide
 
 theorem pCore_two_le_centralizer_layer : CFSG.pCore 2 H ≤ Subgroup.centralizer (layer H : Set H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -38,9 +36,9 @@ theorem Nbhd3Hyp.q8A (h : Nbhd3Hyp H c y JA JB) :
   have hct : c = t := (ht c h.c_mem h.c_sq).resolve_left h.c_ne_one
   refine ⟨ψ, hψi, hψm, ?_⟩
   have hsq : ψ (QuaternionGroup.a 2) * ψ (QuaternionGroup.a 2) = 1 := by
-    rw [← map_mul, q8_z_sq, map_one]
+    rw [← map_mul, q8_a2_sq, map_one]
   rcases ht _ (hψm _) hsq with h1 | h1
-  · exact absurd (hψi (h1.trans (map_one ψ).symm)) q8_z_ne
+  · exact absurd (hψi (h1.trans (map_one ψ).symm)) q8_ne
   · rw [h1, hct]
 
 theorem Nbhd3Hyp.q8B (h : Nbhd3Hyp H c y JA JB) :
@@ -50,9 +48,9 @@ theorem Nbhd3Hyp.q8B (h : Nbhd3Hyp H c y JA JB) :
   have hyt : y = t := (ht y h.y_mem h.y_sq).resolve_left h.y_ne_one
   refine ⟨ψ, hψi, hψm, ?_⟩
   have hsq : ψ (QuaternionGroup.a 2) * ψ (QuaternionGroup.a 2) = 1 := by
-    rw [← map_mul, q8_z_sq, map_one]
+    rw [← map_mul, q8_a2_sq, map_one]
   rcases ht _ (hψm _) hsq with h1 | h1
-  · exact absurd (hψi (h1.trans (map_one ψ).symm)) q8_z_ne
+  · exact absurd (hψi (h1.trans (map_one ψ).symm)) q8_ne
   · rw [h1, hyt]
 
 omit [Finite H] in

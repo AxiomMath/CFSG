@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -355,36 +356,6 @@ section Data
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-theorem nm_mem_orthDerived_of_pow_eq_one {V : Type*} [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) {p : ℕ} (hodd : Odd p)
-    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgp : g ^ p = 1) :
-    g ∈ orthDerived Q := by
-  refine CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT
-    (CFSG.RankThree.OrthogonalInvolutions.mem_omegaGroup.mpr ⟨hg, ?_⟩)
-  have h2 : ∀ z : Multiplicative (ZMod 2), z ^ 2 = 1 := by decide
-  have hz : CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩ = 1 := by
-    have hzp : (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩) ^ p = 1 := by
-      rw [← map_pow]
-      have : (⟨g, hg⟩ : ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) ^ p = 1 := Subtype.ext hgp
-      rw [this, map_one]
-    obtain ⟨k, hk⟩ := hodd
-    have : (CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩) ^ (2 * k + 1) =
-        CFSG.RankThree.OrthogonalInvolutions.dicksonHom Q hQ ⟨g, hg⟩ := by
-      rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-    rw [← this, ← hk]
-    exact hzp
-  rw [CFSG.RankThree.OrthogonalInvolutions.dicksonHom_apply, ← ofAdd_zero,
-    Multiplicative.ofAdd.injective.eq_iff, ZMod.natCast_eq_zero_iff_even] at hz
-  exact hz
-
-theorem ne_zero_of_irreducible_charTwo {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    b ≠ 0 := by
-  rintro rfl
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) c
-  apply hirr r
-  rw [hr, zero_mul, add_zero, _root_.sq, CharTwo.add_self_eq_zero]
-
 theorem exists_nonabelian_radical_quadMinus {n : ℕ} (hn : 4 ≤ n) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {ℓ : ℕ} (hℓ : Odd ℓ) {A : GL (Fin (n - 1)) K}
     (hA : A ^ ℓ = 1) (hA1 : A ≠ 1) :
@@ -417,7 +388,7 @@ theorem exists_nonabelian_radical_quadMinus {n : ℕ} (hn : 4 ≤ n) {b c : K}
     hR₀p.comap_of_injective _ (orthDerived (quadMinus n K b c)).subtype_injective, ?_,
     Subtype.ext (by simpa using hxp), fun h => hA1 (nmLevi_injective ?_),
     ⟨a₀, hEΩ _ _⟩, ha₀R, ⟨a₁, hEΩ _ _⟩, ha₁R,
-    fun h => eichler_mul_ne (by omega) (ne_zero_of_irreducible_charTwo hirr)
+    fun h => eichler_mul_ne (by omega) (ne_zero_of_irr hirr)
       (congrArg Subtype.val h)⟩
   · rw [mem_normalizer_iff]
     intro g

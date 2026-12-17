@@ -275,7 +275,7 @@ private theorem uc22s2122np_conj_X {D : Data G} {W F X : Subgroup G} {s : ℕ}
     ∃ X' : Subgroup G, X' ≤ F ∧ Nat.card X' = Nat.card X ∧ X' ∈ uniqueSet D.M := by
   classical
   have : Fact s.Prime := ⟨hs⟩
-  obtain ⟨w, hwW, hwX⟩ := UC6.exists_conj_le_of_isSylowOf hFsyl hXW hXp
+  obtain ⟨w, hwW, hwX⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hFsyl hXW hXp
   refine ⟨X.map (MulAut.conj w⁻¹).toMonoidHom, ?_, ?_, ?_⟩
   · rintro x ⟨y, hy, rfl⟩
     simpa [MulAut.conj_apply] using hwX y hy

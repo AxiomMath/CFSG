@@ -47,3 +47,53 @@ theorem torusGL_mem (a : ℕ) (x : (F a)ˣ) : torusGL a x ∈ Sz a :=
       ∀ b b', c b b' = 0
 
 end CFSG.CGT.PushingUpLit.SolKNA
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA
+open CFSG.Open
+open CFSG.RankThree.GF2n.SzExplicit
+open Matrix
+
+public theorem coe_rootSz (a : ℕ) (α β : F a) :
+    (((rootSz a α β : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
+      rootMat a α β := rfl
+
+end CFSG.CGT.PushingUpLit.SolKNA
+
+namespace CFSG.CGT.PushingUpLit.SolKNA
+open CFSG.Open
+open CFSG.RankThree.GF2n.SzExplicit
+open Matrix
+
+public theorem coe_torusSz (a : ℕ) (x : (F a)ˣ) :
+    (((torusSz a x : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
+      torusMat a x := rfl
+
+end CFSG.CGT.PushingUpLit.SolKNA
+
+namespace CFSG.CGT.PushingUpLit.SolKNA
+open CFSG.RankThree.GF2n.SzExplicit
+open Matrix
+
+public theorem torusMat_mulVec (a : ℕ) (x : (F a)ˣ) (v : Fin 4 → F a) :
+    torusMat a x *ᵥ v = ![(x : F a) ^ (1 + 2 ^ a) * v 0, (x : F a) ^ (2 ^ a) * v 1,
+      ((x : F a) ^ (2 ^ a))⁻¹ * v 2, ((x : F a) ^ (1 + 2 ^ a))⁻¹ * v 3] := by
+  ext i
+  fin_cases i <;> simp [torusMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+
+end CFSG.CGT.PushingUpLit.SolKNA
+
+namespace CFSG.RankThree.GF2n.Tim78
+open CFSG
+open CFSG.Open
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.SzExplicit
+open CFSG.CGT.PushingUpLit.SolKNA
+
+public theorem szTorus_one (a : ℕ) : torusSz a 1 = 1 := by
+  refine Subtype.ext (Units.ext ?_)
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [CFSG.CGT.PushingUpLit.SolKNA.coe_torusSz, torusMat]
+
+end CFSG.RankThree.GF2n.Tim78

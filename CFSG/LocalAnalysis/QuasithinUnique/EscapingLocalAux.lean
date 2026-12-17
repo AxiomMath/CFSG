@@ -13,22 +13,6 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem exists_mem_inf_normalizer_not_mem [Finite G] {U V : Subgroup G} (hV : IsPGroup 2 V)
-    (hUV : U ≤ V) (hne : U ≠ V) :
-    ∃ x ∈ V ⊓ Subgroup.normalizer (U : Set G), x ∉ U := by
-  have : Group.IsNilpotent V := hV.isNilpotent
-  have hlt : U.subgroupOf V < ⊤ := by
-    refine lt_top_iff_ne_top.mpr fun htop => hne ?_
-    refine le_antisymm hUV ?_
-    intro v hv
-    have : (⟨v, hv⟩ : V) ∈ U.subgroupOf V := htop ▸ Subgroup.mem_top _
-    exact this
-  have hnorm := Group.normalizerCondition_of_isNilpotent (G := V) _ hlt
-  obtain ⟨x, hx, hxn⟩ := Set.exists_of_ssubset hnorm
-  refine ⟨x, ?_, hxn⟩
-  rw [← map_subtype_normalizer hUV]
-  exact ⟨x, hx, rfl⟩
-
 theorem exists_conj_mem_of_isPGroup [Finite G] {M T S : Subgroup G} (hTM : T ≤ M)
     (hT : IsPGroup 2 T) (hTind : ¬ 2 ∣ (T.subgroupOf M).index) (hSM : S ≤ M)
     (hS : IsPGroup 2 S) : ∃ m ∈ M, ∀ s ∈ S, m * s * m⁻¹ ∈ T := by
@@ -60,29 +44,6 @@ theorem pCoreOf_le_of_isSylowTwoOf {S H : Subgroup G} (hS : IsSylowTwoOf S H) :
   change Subgroup.map H.subtype (CFSG.Open.pCore 2 H) ≤ S
   rw [← h3]
   exact h2
-
-theorem exists_isSylowTwoOf_ge [Finite G] {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ S : Subgroup G, IsSylowTwoOf S H ∧ P ≤ S := by
-  have hP' : IsPGroup 2 (P.subgroupOf H) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  have hQS : (Q : Subgroup H).map H.subtype ≤ H := Subgroup.map_subtype_le _
-  refine ⟨(Q : Subgroup H).map H.subtype, ⟨hQS, Q.isPGroup.map H.subtype, ?_⟩, ?_⟩
-  · change ¬ 2 ∣ (Subgroup.comap H.subtype ((Q : Subgroup H).map H.subtype)).index
-    rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    exact Sylow.not_dvd_index Q
-  · intro x hx
-    have := hQ (show (⟨x, hPH hx⟩ : H) ∈ P.subgroupOf H from hx)
-    exact ⟨_, this, rfl⟩
-
-theorem oddCore_eq_pPrimeCore (K : Type*) [Group K] : CFSG.oddCore K = CFSG.pPrimeCore 2 K := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
-theorem odd_card_oddCore (K : Type*) [Group K] [Finite K] : Odd (Nat.card (CFSG.oddCore K)) := by
-  rw [oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem le_of_forall_hyperplane_centralizer [Finite G] {R U X : Subgroup G}
     (hRU : ∀ u ∈ U, ∀ r ∈ R, u * r * u⁻¹ ∈ R) (hR : ¬ 2 ∣ Nat.card R) (hU : IsElemAbelian 2 U)
@@ -127,7 +88,52 @@ theorem le_of_forall_hyperplane_centralizer [Finite G] {R U X : Subgroup G}
   rw [← key] at hr'
   exact hle hr'
 
-theorem isCharacteristicP_of_charTwo {K : Subgroup G} (hK : CharTwo K) :
-    CFSG.IsCharacteristicP 2 K := CFSG.QuasithinUnique.charTwo_iff_isCharacteristicP.mp hK
-
 end CFSG.QuasithinUnique.EscapingLocal
+
+end
+
+namespace CFSG.EvenSporadicStandard.M12Std.Rbc
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.EvenSporadicStandard.M12Std.Rbc
+
+namespace CFSG.Quasithin.H13.Sec1211Nq
+open CFSG.QuasithinUnique
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.zb_charTwo_sup [Finite G] {K R : Subgroup G} (hRK : R ≤ Subgroup.normalizer (K : Set G))
+    (hR : IsPGroup 2 R) (hK : CharTwo K) : CharTwo (K ⊔ R) :=
+  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hK hR hRK
+
+end CFSG.Quasithin.H13.Sec1211Nq
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsidePrelim
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.charTwo_of_le_ch615 {Y P : Subgroup G} (hYP : Y ≤ P) (hP : CharTwo P)
+    (hR : pCoreOf 2 P ≤ Y) : CharTwo Y := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hP hYP hR
+
+end CFSG.AGLEmbeddingD2.Tits.MsidePrelim
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecC
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.Vol2.Ch10.SecC
+
+namespace CFSG.Quasithin.E217R4
+open CFSG.Open
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem charTwo_of_le {H H₀ : Subgroup G} (hchar : CharTwo H) (hQ : pCoreOf 2 H ≤ H₀)
+    (hH₀ : H₀ ≤ H) : CharTwo H₀ := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hchar hH₀ hQ
+
+end CFSG.Quasithin.E217R4

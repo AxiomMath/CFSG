@@ -7,6 +7,16 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieL3OBorelMain
 public import CFSG.Quasithin.Vol2.F134LieU3
 public import CFSG.Quasithin.Background.A3Structure315Facts
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Dynamics.PeriodicPts.Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -79,31 +89,12 @@ theorem burnsideA315x_le_of_out {G : Type} [Group G] {L T B : Subgroup G}
   exact Odd.of_dvd_nat h.odd h1
 
 
-open scoped Pointwise in
-theorem burnsideA315x_relIndex_sup {G : Type} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B hB) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
-
 theorem burnsideA315x_sylow_inf {G : Type} [Group G] {L T : Subgroup G} [L.Normal]
     (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) :
     CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L := by
   refine ⟨inf_le_right, hT.2.1.to_le inf_le_left, ?_⟩
   have h1 : T.relIndex (L ⊔ T) = T.relIndex L :=
-    burnsideA315x_relIndex_sup (A := L) (B := T)
+    LocalAnalysis.WeakClosure81.relIndex_sup_eq_relIndex_of_le_normalizer (A := L) (B := T)
       (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have h2 : T.relIndex (L ⊔ T) ∣ T.relIndex ⊤ :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex T (L ⊔ T) ⊤ le_sup_right le_top)
@@ -115,111 +106,6 @@ theorem burnsideA315x_sylow_inf {G : Type} [Group G] {L T : Subgroup G} [L.Norma
   rw [h3, ← h1] at h2L
   exact h2L.trans h2
 
-
-open scoped Pointwise in
-theorem burnsideA315x_coe_sup {G : Type*} [Group G] {H K : Subgroup G}
-    (h : (H : Set G) * K = K * H) : ((H ⊔ K : Subgroup G) : Set G) = H * K := by
-  let T : Subgroup G :=
-    { carrier := (H : Set G) * K
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨c, hc, d, hd, rfl⟩
-        have hbc : b * c ∈ (K : Set G) * H := ⟨b, hb, c, hc, rfl⟩
-        rw [← h] at hbc
-        obtain ⟨c', hc', b', hb', hcb⟩ := hbc
-        have hcb : c' * b' = b * c := hcb
-        refine ⟨a * c', H.mul_mem ha hc', b' * d, K.mul_mem hb' hd, ?_⟩
-        calc a * c' * (b' * d) = a * (c' * b') * d := by group
-          _ = a * (b * c) * d := by rw [hcb]
-          _ = a * b * (c * d) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have hba : b⁻¹ * a⁻¹ ∈ (K : Set G) * H := ⟨b⁻¹, K.inv_mem hb, a⁻¹, H.inv_mem ha, rfl⟩
-        rw [← h] at hba
-        show (a * b)⁻¹ ∈ (H : Set G) * K
-        rw [_root_.mul_inv_rev]
-        exact hba }
-  have hT : H ⊔ K = T := le_antisymm
-    (sup_le (fun x hx => ⟨x, hx, 1, K.one_mem, mul_one x⟩)
-      (fun x hx => ⟨1, H.one_mem, x, hx, one_mul x⟩))
-    (fun x ⟨a, ha, b, hb, hab⟩ => hab ▸ Subgroup.mul_mem_sup ha hb)
-  rw [hT]
-  rfl
-
-open scoped Pointwise in
-theorem burnsideA315x_card_sup {G : Type*} [Group G] {H K : Subgroup G}
-    (h : (H : Set G) * K = K * H) (hHK : H ⊓ K = ⊥) :
-    Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
-  rw [← Nat.card_prod]
-  have hc := congrArg (fun s : Set G => Nat.card s) (burnsideA315x_coe_sup h)
-  change Nat.card (H ⊔ K : Subgroup G) = Nat.card ((H : Set G) * K : Set G) at hc
-  rw [hc]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun q : H × K =>
-    (⟨(q.1 : G) * q.2, Set.mul_mem_mul q.1.2 q.2.2⟩ : ((H : Set G) * K : Set G))) ⟨?_, ?_⟩)
-  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ hab
-    have h' : a * b = a' * b' := congrArg Subtype.val hab
-    have hm : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h']
-        _ = b' * b⁻¹ := by group
-    have hmem : a'⁻¹ * a ∈ H ⊓ K :=
-      ⟨H.mul_mem (H.inv_mem ha') ha, hm ▸ K.mul_mem hb' (K.inv_mem hb)⟩
-    rw [hHK, Subgroup.mem_bot] at hmem
-    obtain rfl : a' = a := inv_mul_eq_one.mp hmem
-    obtain rfl : b = b' := mul_left_cancel h'
-    rfl
-  · rintro ⟨_, ⟨a, ha, b, hb, rfl⟩⟩
-    exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
-
-open scoped Pointwise in
-theorem burnsideA315x_map_permute {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    {H K : Subgroup G} (h : (H : Set G) * K = K * H) :
-    ((H.map f : Subgroup G') : Set G') * (K.map f : Subgroup G') =
-      (K.map f : Subgroup G') * (H.map f : Subgroup G') := by
-  rw [Subgroup.coe_map, Subgroup.coe_map, ← Set.image_mul, h, Set.image_mul]
-
-open scoped Pointwise in
-theorem burnsideA315x_subgroupOf_permute {G : Type*} [Group G] {H K N : Subgroup G}
-    (hHN : H ≤ N) (h : (H : Set G) * K = K * H) :
-    ((H.subgroupOf N : Subgroup N) : Set N) * ((K ⊓ N).subgroupOf N : Subgroup N) =
-      ((K ⊓ N).subgroupOf N : Subgroup N) * (H.subgroupOf N : Subgroup N) := by
-  ext y
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at ha hb
-    have hab : (a : G) * b ∈ (K : Set G) * H := by
-      rw [← h]
-      exact Set.mul_mem_mul ha (Subgroup.mem_inf.1 hb).1
-    obtain ⟨k, hk, x, hx, hkx⟩ := hab
-    have hkN : k ∈ N := by
-      have e : k = a * b * x⁻¹ := by rw [← hkx]; group
-      rw [e]
-      exact N.mul_mem (N.mul_mem a.2 b.2) (N.inv_mem (hHN hx))
-    refine ⟨⟨k, hkN⟩, ?_, ⟨x, hHN hx⟩, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact ⟨hk, hkN⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact hx
-    · apply Subtype.ext
-      simpa using hkx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at ha hb
-    have hab : (a : G) * b ∈ (H : Set G) * K := by
-      rw [h]
-      exact Set.mul_mem_mul (Subgroup.mem_inf.1 ha).1 hb
-    obtain ⟨x, hx, k, hk, hxk⟩ := hab
-    have hkN : k ∈ N := by
-      have e : k = x⁻¹ * (a * b) := by rw [← hxk]; group
-      rw [e]
-      exact N.mul_mem (N.inv_mem (hHN hx)) (N.mul_mem a.2 b.2)
-    refine ⟨⟨x, hHN hx⟩, ?_, ⟨k, hkN⟩, ?_, ?_⟩
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact hx
-    · rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
-      exact ⟨hk, hkN⟩
-    · apply Subtype.ext
-      simpa using hxk
 
 
 open scoped Pointwise in
@@ -257,7 +143,7 @@ theorem burnsideA315x_config_of_le {G : Type} [Group G] {L T B : Subgroup G}
       exact hab.is_comm.comm _ _
     · right
       exact ⟨r, hr, hBr.of_equiv eB.symm⟩
-  · exact burnsideA315x_subgroupOf_permute (K := T) hBL h.perm
+  · exact subgroupOf_permute (K := T) hBL h.perm
 
 open scoped Pointwise in
 theorem burnsideA315x_config_of_hyp {G : Type} [Group G] {L T B : Subgroup G}
@@ -373,31 +259,18 @@ theorem burnsideA315x_alt7_orders
   have hM : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   obtain ⟨i, hi, hiZ⟩ := Seven.overgroup_Z hTM
-  have h5 := Seven.card_Z hi
+  have h5 := Quasithin.H23P4.card_lat_a7 hi
   rw [← hiZ, Seven.card_map_subtype, hM] at h5
   interval_cases i <;> simp at h5 <;> omega
 
-
-theorem burnsideA315x_prime_dvd_lcm {r : ℕ} (hr : r.Prime) (M : Multiset ℕ) (h : r ∣ M.lcm) :
-    ∃ c ∈ M, r ∣ c := by
-  induction M using Multiset.induction_on with
-  | empty =>
-    rw [Multiset.lcm_zero] at h
-    exact absurd (Nat.le_of_dvd one_pos h) (by have := hr.two_le; omega)
-  | cons a s ih =>
-    rw [Multiset.lcm_cons, lcm_eq_nat_lcm] at h
-    rcases (Nat.Prime.dvd_lcm hr).1 h with h | h
-    · exact ⟨a, Multiset.mem_cons_self a s, h⟩
-    · obtain ⟨c, hc, hrc⟩ := ih h
-      exact ⟨c, Multiset.mem_cons_of_mem hc, hrc⟩
 
 theorem burnsideA315x_perm_two_primes {n r s : ℕ} (hr : r.Prime) (hs : s.Prime) (hrs : r ≠ s)
     (h1 : n < r + s) (h2 : n < r * s) (σ : Equiv.Perm (Fin n)) (hσr : r ∣ orderOf σ)
     (hσs : s ∣ orderOf σ) : False := by
   classical
   rw [← Equiv.Perm.lcm_cycleType] at hσr hσs
-  obtain ⟨c, hc, hrc⟩ := burnsideA315x_prime_dvd_lcm hr _ hσr
-  obtain ⟨c', hc', hsc'⟩ := burnsideA315x_prime_dvd_lcm hs _ hσs
+  obtain ⟨c, hc, hrc⟩ := prime_dvd_multiset_lcm hr _ hσr
+  obtain ⟨c', hc', hsc'⟩ := prime_dvd_multiset_lcm hs _ hσs
   have hsum : σ.cycleType.sum ≤ n := by simpa using Equiv.Perm.sum_cycleType_le σ
   have hle : ∀ x ∈ σ.cycleType, x ≤ σ.cycleType.sum :=
     Multiset.single_le_sum (fun _ _ => Nat.zero_le _)
@@ -499,27 +372,10 @@ theorem burnsideA315x_alt6_odd_inner {α : MulAut (alternatingGroup (Fin 6))}
   rfl
 
 
-theorem burnsideA315x_out_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ β : MulAut Y, Odd (orderOf β) → ∃ l : Y, β = MulAut.conj l) :
-    ∀ α : MulAut X, Odd (orderOf α) → ∃ l : X, α = MulAut.conj l := by
-  intro α hα
-  have hodd : Odd (orderOf (MulAut.congr e α)) := by rwa [MulEquiv.orderOf_eq]
-  obtain ⟨l', hl'⟩ := h _ hodd
-  refine ⟨e.symm l', MulEquiv.ext fun x => ?_⟩
-  apply e.injective
-  have h1 : (MulAut.congr e α) (e x) = (MulAut.conj l') (e x) := by rw [hl']
-  have h2 : (MulAut.congr e α) (e x) = e (α x) := by
-    show e (α (e.symm (e x))) = e (α x)
-    rw [e.symm_apply_apply]
-  have h3 : (MulAut.conj l') (e x) = e ((MulAut.conj (e.symm l')) x) := by
-    rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv, e.apply_symm_apply]
-  rw [h2, h3] at h1
-  exact h1
-
 theorem burnsideA315x_out_alt {X : Type} [Group X] {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≤ 8)
     (e : X ≃* alternatingGroup (Fin n)) :
     ∀ α : MulAut X, Odd (orderOf α) → ∃ l : X, α = MulAut.conj l := by
-  refine burnsideA315x_out_of_mulEquiv e fun β hβ => ?_
+  refine oddInner_transport e fun β hβ => ?_
   by_cases h6 : n = 6
   · subst h6
     exact burnsideA315x_alt6_odd_inner hβ
@@ -537,7 +393,7 @@ theorem burnsideA315x_Config.sup_card {X : Type} [Group X] [Finite X] {S B : Sub
     (Nat.coprime_two_left.2 hc.odd).symm.pow_right k
   have h1 : Nat.card ↥(B ⊓ S) ∣ 1 := hcop.gcd_eq_one ▸ Nat.dvd_gcd hdB hdS
   have hbot : B ⊓ S = ⊥ := Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.1 h1)
-  exact ⟨le_sup_right, burnsideA315x_card_sup hc.perm hbot⟩
+  exact ⟨le_sup_right, Quasithin.H.Tri.card_sup_eq_mul hc.perm hbot⟩
 
 theorem burnsideA315x_Config.false_of_pow_three {X : Type} [Group X] {S B : Subgroup X}
     (hc : burnsideA315x_Config X S B) [Finite X] {k : ℕ} (h : Nat.card ↥B = 3 ^ k) : False :=
@@ -587,7 +443,7 @@ theorem burnsideA315x_alt_orders_B {X : Type} [Group X] [Finite X] {S B : Subgro
     (hcard : Nat.card (alternatingGroup (Fin n)) = 2 ^ k * m) (hm : ¬ 2 ∣ m) (P : ℕ → Prop)
     (hP : ∀ S' H : Subgroup ↥(alternatingGroup (Fin n)), CFSG.QuasithinUnique.IsSylowTwoOf S' ⊤ →
       S' ≤ H → P (Nat.card H)) : P (Nat.card ↥B * 2 ^ k) := by
-  have hS' := CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_map_mulEquiv e hc.sylow
+  have hS' := Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e hc.sylow
   obtain ⟨hle, hcardsup⟩ := hc.sup_card
   have hSk : Nat.card ↥(S.map e.toMonoidHom) = 2 ^ k :=
     CFSG.Quasithin.H13.FiveNorm.card_eq_of_isSylowTwoOf_top hS' hcard hm
@@ -610,7 +466,7 @@ theorem burnsideA315x_alt_false
   have p7 : Nat.Prime 7 := by norm_num
   interval_cases n
   · have h := burnsideA315x_alt_orders_B hc e (k := 2) (m := 15)
-      (by rw [CFSG.QuasithinUnique.Bridge.Over.CertA5.card_alt]; norm_num) (by decide)
+      (by rw [card_alternatingGroup_fin_five]; norm_num) (by decide)
       (fun N => N = 4 ∨ N = 12 ∨ N = 60)
       (fun S' H hS' hle => burnsideA315x_alt5_orders hS' hle)
     have hB : Nat.card ↥B = 1 ∨ Nat.card ↥B = 3 ∨ Nat.card ↥B = 15 := by omega
@@ -620,7 +476,7 @@ theorem burnsideA315x_alt_false
     · exact two 3 5 p3 p5 (by norm_num) (by norm_num) (by norm_num) (by rw [hB]; norm_num)
         (by rw [hB]; norm_num)
   · have h := burnsideA315x_alt_orders_B hc e (k := 3) (m := 45)
-      (by rw [CFSG.QuasithinUnique.L246C127.Even6.card_alt]; norm_num) (by decide)
+      (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num) (by decide)
       (fun N => N = 8 ∨ N = 24 ∨ N = 360)
       (fun S' H hS' hle => burnsideA315x_alt6_orders hS' hle)
     have hB : Nat.card ↥B = 1 ∨ Nat.card ↥B = 3 ∨ Nat.card ↥B = 45 := by omega
@@ -648,7 +504,7 @@ theorem burnsideA315x_alt_false
     · exact two 3 5 p3 p5 (by norm_num) (by norm_num) (by norm_num) (by rw [hB]; norm_num)
         (by rw [hB]; norm_num)
   · have h := burnsideA315x_alt_orders_B hc e (k := 6) (m := 315)
-      (by rw [CFSG.QuasithinUnique.L246C127.Even8.card_alt]; norm_num) (by decide)
+      (by rw [card_alt8]; norm_num) (by decide)
       (fun N => N = 64 ∨ N = 192 ∨ N = 576 ∨ N = 1344 ∨ N = 20160)
       (fun S' H hS' hle => burnsideA315x_alt8_orders hS' hle)
     have hB : Nat.card ↥B = 1 ∨ Nat.card ↥B = 3 ∨ Nat.card ↥B = 9 ∨ Nat.card ↥B = 21 ∨
@@ -720,11 +576,6 @@ theorem burnsideA315x_sylow_facts {F : Type} [Field F] [Finite F] {p e : ℕ} (h
     have := Nat.pow_right_injective (le_refl 2) this
     omega
 
-
-theorem burnsideA315x_cyclic_of_le {X : Type} [Group X] {S H : Subgroup X} (hSH : S ≤ H)
-    (hH : IsCyclic ↥H) : IsCyclic ↥S :=
-  isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hSH).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe hSH).surjective
 
 theorem burnsideA315x_alt_no_order {Y : Type} [Group Y] {n : ℕ} (e : Y ≃* alternatingGroup (Fin n))
     {r s : ℕ} (hr : r.Prime) (hs : s.Prime) (hrs : r ≠ s) (h1 : n < r + s) (h2 : n < r * s)
@@ -1062,7 +913,7 @@ theorem burnsideA315x_Config.map {X Y : Type} [Group X] [Group Y] {S B : Subgrou
     (hc : burnsideA315x_Config X S B) (e : X ≃* Y) :
     burnsideA315x_Config Y (S.map e.toMonoidHom) (B.map e.toMonoidHom) := by
   have eB : ↥B ≃* ↥(B.map e.toMonoidHom) := B.equivMapOfInjective e.toMonoidHom e.injective
-  refine ⟨CFSG.Quasithin.H13.FiveNorm.isSylowTwoOf_map_mulEquiv e hc.sylow, ?_, ?_, ?_, ?_⟩
+  refine ⟨Quasithin.H13.F431.U42.isSylowTwoOf_top_map' e hc.sylow, ?_, ?_, ?_, ?_⟩
   · rw [← Nat.card_congr eB.toEquiv]
     exact hc.odd
   · intro hp
@@ -1075,7 +926,7 @@ theorem burnsideA315x_Config.map {X Y : Type} [Group X] [Group Y] {S B : Subgrou
       exact hab.is_comm.comm _ _
     · right
       exact ⟨r, hr, hBr.of_equiv eB⟩
-  · exact burnsideA315x_map_permute e.toMonoidHom hc.perm
+  · exact GroupTheory.map_permutes_map e.toMonoidHom hc.perm
 
 theorem burnsideA315x_l2_core {p e : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (he1 : 1 ≤ e)
@@ -1186,7 +1037,7 @@ theorem burnsideA315x_l2Fact : CFSG.Quasithin.A315L2Fact := by
     eK.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans
       (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 2)
         (FiniteField.ringEquivOfCardEq hcardK)))
-  have hOut := burnsideA315x_out_of_mulEquiv eL
+  have hOut := oddInner_transport eL
     (burnsideA315x_psl2_odd_inner hp hq (by omega))
   obtain ⟨hBL, hc⟩ := burnsideA315x_config_of_hyp h hOut
   have hc' := hc.map eL
@@ -1348,21 +1199,8 @@ theorem burnsideA315x_gl3_card_eq'' {q : ℕ} (hq : 2 ≤ q) :
 
 theorem burnsideA315x_factorization_mul_of_not_dvd {X M r : ℕ} (hX : X ≠ 0) (hM : M ≠ 0)
     (hr : ¬ r ∣ M) : (X * M).factorization r = X.factorization r := by
-  rw [Nat.factorization_mul hX hM, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hr,
+  rw [Nat.factorization_mul hX hM, add_apply, Nat.factorization_eq_zero_of_not_dvd hr,
     add_zero]
-
-theorem burnsideA315x_sq_sub_one {q : ℕ} (hq : 1 ≤ q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  obtain ⟨a, rfl⟩ : ∃ a, q = a + 1 := ⟨q - 1, by omega⟩
-  have : (a + 1) ^ 2 = a * (a + 1 + 1) + 1 := by ring
-  rw [Nat.add_sub_cancel]
-  omega
-
-theorem burnsideA315x_cube_sub_one {q : ℕ} (hq : 1 ≤ q) :
-    q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
-  obtain ⟨a, rfl⟩ : ∃ a, q = a + 1 := ⟨q - 1, by omega⟩
-  have : (a + 1) ^ 3 = a * ((a + 1) ^ 2 + (a + 1) + 1) + 1 := by ring
-  rw [Nat.add_sub_cancel]
-  omega
 
 theorem burnsideA315x_coprime_one {q r : ℕ} (hq : 2 ≤ q) (hr5 : 5 ≤ r) (h1 : r ∣ q - 1) :
     ¬ r ∣ q + 1 ∧ ¬ r ∣ q ^ 2 + q + 1 := by
@@ -1462,11 +1300,11 @@ theorem burnsideA315x_gl3_key (F : Type) [Field F] [Finite F] {r : ℕ} (hr : r.
       · rcases (Nat.Prime.dvd_mul hr).1 h with h | h
         · rcases (Nat.Prime.dvd_mul hr).1 h with h | h
           · exact h1 h
-          · rw [burnsideA315x_sq_sub_one (by omega)] at h
+          · rw [CFSG.Open.StatedCenterThree.sq_sub_one_eq (by omega)] at h
             rcases (Nat.Prime.dvd_mul hr).1 h with h | h
             · exact h1 h
             · exact h2 h
-        · rw [burnsideA315x_cube_sub_one (by omega)] at h
+        · rw [cube_sub_one_eq (by omega)] at h
           rcases (Nat.Prime.dvd_mul hr).1 h with h | h
           · exact h1 h
           · exact h3 h
@@ -1551,18 +1389,13 @@ theorem burnsideA315x_proj_rsub_abelian {F : Type} [Field F] [Finite F] {r : ℕ
   apply Subtype.ext
   exact congrArg (fun z : ↥(R'.map H.subtype) => ((z : GL (Fin 3) F))) this
 
-theorem burnsideA315x_zpowers_isPGroup {X : Type} [Group X] {g : X} {k : ℕ}
-    (h : g ^ (2 ^ k) = 1) : IsPGroup 2 ↥(Subgroup.zpowers g) := by
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hi])
-
 theorem burnsideA315x_dihedral_witness {X : Type} [Group X] {α γ : X} (h1 : α ^ 2 = 1)
     (h2 : γ ^ 4 = 1) (h3 : α * γ * α⁻¹ = γ⁻¹) (h4 : γ ^ 2 ≠ 1) :
     ∃ D : Subgroup X, IsPGroup 2 ↥D ∧ ∃ x ∈ D, ∃ y ∈ D, x * y ≠ y * x := by
   have hα : IsPGroup 2 ↥(Subgroup.zpowers α) :=
-    burnsideA315x_zpowers_isPGroup (k := 1) (by simpa using h1)
+    ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using h1)
   have hγ : IsPGroup 2 ↥(Subgroup.zpowers γ) :=
-    burnsideA315x_zpowers_isPGroup (k := 2) (by simpa using h2)
+    ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 2) (by simpa using h2)
   have hαinv : α⁻¹ = α := by
     rw [inv_eq_iff_mul_eq_one, ← pow_two, h1]
   have hconj : ∀ n : ℤ, α * γ ^ n * α⁻¹ = γ ^ (-n) := fun n => by
@@ -1681,18 +1514,6 @@ theorem burnsideA315x_false_of_comm_sylow {X : Type} [Group X] [Finite X] {S : S
   exact hxy (congrArg Subtype.val
     ((burnsideA315x_twoGroup_comm hS hab D hD).is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
 
-theorem burnsideA315x_comm_of_card_dvd_sq {G : Type} [Group G] {p : ℕ} (hp : p.Prime)
-    (h : Nat.card G ∣ p ^ 2) : IsMulCommutative G := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨i, hi, hcard⟩ := (Nat.dvd_prime_pow hp).1 h
-  interval_cases i
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.1 (by simpa using hcard)).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Finite G := Nat.finite_of_card_ne_zero (by rw [hcard]; exact (pow_pos hp.pos 1).ne')
-    have : IsCyclic G := isCyclic_of_prime_card (by simpa using hcard)
-    infer_instance
-  · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq hcard
-
 theorem burnsideA315x_eq_of_nonabelian {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {B Q : Subgroup G} (hBQ : B ≤ Q) (hQ : Nat.card ↥Q = p ^ 3) (_hB : IsPGroup p ↥B)
     (hnab : ¬ IsMulCommutative ↥B) : B = Q := by
@@ -1703,7 +1524,7 @@ theorem burnsideA315x_eq_of_nonabelian {G : Type} [Group G] [Finite G] {p : ℕ}
   · apply hne
     exact Subgroup.eq_of_le_of_card_ge hBQ (by rw [hQ, hcard, hi3])
   · apply hnab
-    refine burnsideA315x_comm_of_card_dvd_sq hp ?_
+    refine isMulCommutative_of_card_dvd_sq hp ?_
     rw [hcard]
     exact pow_dvd_pow p (by omega)
 
@@ -1785,7 +1606,7 @@ theorem burnsideA315x_Config.sup_solvable {X : Type} [Group X] [Finite X] {S B :
     exact (Nat.coprime_two_left.2 hc.odd).symm.pow_right k
   · intro g
     have hg : (g : X) ∈ ((B ⊔ S : Subgroup X) : Set X) := g.2
-    rw [burnsideA315x_coe_sup hc.perm] at hg
+    rw [coe_sup_eq_mul_of_mul_comm hc.perm] at hg
     obtain ⟨b, hb, s, hs, hbs⟩ := hg
     exact ⟨⟨b, hBle hb⟩, hb, ⟨s, hle hs⟩, hs, Subtype.ext hbs.symm⟩
 
@@ -2034,5 +1855,24 @@ theorem burnsideA315x_l3rFact : CFSG.Quasithin.A315L3RFact := by
   exact ⟨⟨fun a b => eB.symm.injective (by
     rw [map_mul, map_mul]
     exact hab.is_comm.comm _ _)⟩⟩
+
+end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+
+public theorem burnsideAut_isSylowTwoOf_subgroupOf {G : Type} [Group G] {L T : Subgroup G} [L.Normal]
+    (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) :
+    CFSG.QuasithinUnique.IsSylowTwoOf ((T ⊓ L).subgroupOf L) ⊤ := by
+  have hsyl := burnsideA315x_sylow_inf (L := L) hT
+  refine ⟨le_top, ?_, ?_⟩
+  · exact hsyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
+  · have h1 : (((T ⊓ L).subgroupOf L).subgroupOf (⊤ : Subgroup ↥L)).index =
+        ((T ⊓ L).subgroupOf L).index := by
+      change ((T ⊓ L).subgroupOf L).relIndex ⊤ = _
+      exact Subgroup.relIndex_top_right _
+    rw [h1]
+    exact hsyl.2.2
 
 end CFSG.ASVolI

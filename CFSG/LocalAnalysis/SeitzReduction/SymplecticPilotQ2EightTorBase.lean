@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaTorOne
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaTorTwo
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -25,7 +27,7 @@ theorem mem_zpowers_zThreeSL_of_odd (hK : Nat.card K = 2) {B : SL(2, K)}
       (B : Matrix (Fin 2) (Fin 2) K) 0 1 * (B : Matrix (Fin 2) (Fin 2) K) 1 0 = 1 := by
     rw [← Matrix.det_fin_two]
     exact B.2
-  rcases eq_zero_or_eq_one_of_natCard_two hK
+  rcases eq_zero_or_eq_one_of_card hK
       ((B : Matrix (Fin 2) (Fin 2) K) 0 0 + (B : Matrix (Fin 2) (Fin 2) K) 1 1) with ht | ht
   ·
     have e00 : (B : Matrix (Fin 2) (Fin 2) K) 0 0 * (B : Matrix (Fin 2) (Fin 2) K) 0 0 +
@@ -56,13 +58,13 @@ theorem mem_zpowers_zThreeSL_of_odd (hK : Nat.card K = 2) {B : SL(2, K)}
   ·
     have haa : (B : Matrix (Fin 2) (Fin 2) K) 0 0 * (B : Matrix (Fin 2) (Fin 2) K) 0 0 =
         (B : Matrix (Fin 2) (Fin 2) K) 0 0 := by
-      rcases eq_zero_or_eq_one_of_natCard_two hK ((B : Matrix (Fin 2) (Fin 2) K) 0 0) with h | h <;>
+      rcases eq_zero_or_eq_one_of_card hK ((B : Matrix (Fin 2) (Fin 2) K) 0 0) with h | h <;>
         rw [h] <;> ring
     have hbc : (B : Matrix (Fin 2) (Fin 2) K) 0 1 * (B : Matrix (Fin 2) (Fin 2) K) 1 0 = 1 := by
       linear_combination -hdet + (B : Matrix (Fin 2) (Fin 2) K) 0 0 * ht - haa - h2
     have hone : ∀ x y : K, x * y = 1 → x = 1 := by
       intro x y hxy
-      rcases eq_zero_or_eq_one_of_natCard_two hK x with h | h
+      rcases eq_zero_or_eq_one_of_card hK x with h | h
       · rw [h, zero_mul] at hxy
         exact absurd hxy zero_ne_one
       · exact h

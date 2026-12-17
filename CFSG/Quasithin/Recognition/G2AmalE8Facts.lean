@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.G2AmalE8Model
 public import CFSG.Quasithin.Recognition.G2AmalE8Check
 public import CFSG.Quasithin.Recognition.M12AmalE8Iso
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -226,11 +228,6 @@ theorem idxSubgroup_le_S
   rintro _ ⟨i, hi, rfl⟩
   exact sG_mem_S (hlt i hi)
 
-theorem card_mem_list (X : List ℕ) (hX : X.Nodup) : Nat.card {i // i ∈ X} = X.length := by
-  have e : Fin X.attach.length ≃ {i // i ∈ X} :=
-    List.Nodup.getEquivOfForallMemList X.attach (hX.attach) (fun x => List.mem_attach X x)
-  rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_fin, List.length_attach]
-
 theorem card_of_idx
     {B : Subgroup G2P} {X : List ℕ} (hX : X.Nodup) (hlt : ∀ i ∈ X, i < 64)
     (hB : ∀ g, g ∈ B ↔ ∃ i ∈ X, g = sG i) : Nat.card B = X.length := by
@@ -254,7 +251,7 @@ theorem closure_le_normalizer_of_conj_g2
     (h : ∀ s ∈ S, ∀ k ∈ K, s * k * s⁻¹ ∈ K ∧ s⁻¹ * k * s ∈ K) :
     Subgroup.closure S ≤ Subgroup.normalizer (K : Set G2P) :=
   (Subgroup.closure_le _).2 fun s hs =>
-    mem_normalizer_of_conj (fun k hk => (h s hs k hk).1) (fun k hk => (h s hs k hk).2)
+    mem_normalizer_of_both (fun k hk => (h s hs k hk).1) (fun k hk => (h s hs k hk).2)
 
 theorem conj_gen_idx
     {k : ℕ} (hk : k < 6) {j i : ℕ} (hj : j < 64) (hi : i < 64)

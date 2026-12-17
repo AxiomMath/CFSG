@@ -32,10 +32,10 @@ theorem isIrreducibleMatrixRep_zpowers_of_orderOf_eq
     CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.minpoly_irreducible_natDegree_eq
       (K := K) (p := p) (n := n) hn hord hMp hM1
   have hirr' : Irreducible (minpoly K (Matrix.toLin' M)) := by
-    rw [Matrix.minpoly_toLin']
+    rw [Matrix.toLin'_apply', Matrix.minpoly_mulVecLin]
     exact hirr
   have hdeg' : (minpoly K (Matrix.toLin' M)).natDegree = Module.finrank K (Fin n → K) := by
-    rw [Matrix.minpoly_toLin', hdeg, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+    rw [Matrix.toLin'_apply', Matrix.minpoly_mulVecLin, hdeg, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
   intro W hW
   by_cases hbot : W = ⊥
   · exact Or.inl hbot
@@ -44,7 +44,7 @@ theorem isIrreducibleMatrixRep_zpowers_of_orderOf_eq
       intro w hw
       have hmem : (u : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W :=
         hW ⟨u, Subgroup.mem_zpowers u⟩ w hw
-      simpa [M, Matrix.toLin'_apply] using hmem
+      simpa [M, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
     have : Nontrivial W := Submodule.nontrivial_iff_ne_bot.2 hbot
     let g : Module.End K W := (Matrix.toLin' M).restrict hWE
     have hzero : aeval g (minpoly K (Matrix.toLin' M)) = 0 := by

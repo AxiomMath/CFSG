@@ -21,18 +21,18 @@ theorem even_orderOf_of_swap {s : X} {β γ : Subgroup X} (hβγ : β ≠ γ)
   have hpow : ∀ n : ℕ, conjugate β (s ^ (2 * n)) = β ∧ conjugate β (s ^ (2 * n + 1)) = γ := by
     intro n
     induction n with
-    | zero => exact ⟨by simp [conjugate_one], by simpa using h1⟩
+    | zero => exact ⟨by simp [ComponentClassification.LiteratureLocal.conjugate_one'], by simpa using h1⟩
     | succ n ih =>
       have e1 : s ^ (2 * (n + 1)) = s ^ (2 * n + 1) * s := by
         rw [← pow_succ]; ring_nf
       have e2 : s ^ (2 * (n + 1) + 1) = s ^ (2 * (n + 1)) * s := by rw [← pow_succ]
       have a1 : conjugate β (s ^ (2 * (n + 1))) = β := by
-        rw [e1, ← conjugate_conjugate, ih.2, h2]
+        rw [e1, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ih.2, h2]
       refine ⟨a1, ?_⟩
-      rw [e2, ← conjugate_conjugate, a1, h1]
+      rw [e2, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, a1, h1]
   have h3 := (hpow k).2
   rw [← hk, pow_orderOf_eq_one] at h3
-  rw [conjugate_one] at h3
+  rw [ComponentClassification.LiteratureLocal.conjugate_one'] at h3
   exact hβγ h3
 
 end Swap
@@ -56,19 +56,19 @@ theorem IsProductDisconnected.exists_swap_of_isSylowOf (hZ : IsInvariantInvoluti
   have hxγ : x ∈ γ := (Subgroup.mem_inf.mp hx).2
   have ht2 : t * t = 1 := hZ.mul_self_eq_one ht
   have htγβ : conjugate γ t = β := by
-    rw [← htβ, conjugate_conjugate, ht2, conjugate_one]
+    rw [← htβ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ht2, ComponentClassification.LiteratureLocal.conjugate_one']
   have hxβ' : conjugate β x⁻¹ = β :=
     (h.conjugate_eq_iff_mem hβ).mpr (β.inv_mem hxβ)
   have hxγ' : conjugate γ x⁻¹ = γ :=
     (h.conjugate_eq_iff_mem hγ).mpr (γ.inv_mem hxγ)
   have hxβ'' : conjugate β x = β := (h.conjugate_eq_iff_mem hβ).mpr hxβ
   have hxγ'' : conjugate γ x = γ := (h.conjugate_eq_iff_mem hγ).mpr hxγ
-  have hQ' : conjugate Q t = Q := conjugate_eq_iff_mem_normalizer.mpr htQ
+  have hQ' : conjugate Q t = Q := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htQ
   have hPx : conjugate P x⁻¹ = Q := by
-    rw [← hxQ, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+    rw [← hxQ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   refine ⟨x⁻¹ * t * x, ?_, ?_, ?_, ?_⟩
   · simpa [mul_assoc] using hZ.2 t ht x
-  · rw [← conjugate_eq_iff_mem_normalizer]
+  · rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     rw [conjugate_mul_mul, hPx, hQ', hxQ]
   · rw [conjugate_mul_mul, hxβ', htβ, hxγ'']
   · rw [conjugate_mul_mul, hxγ', htγβ, hxβ'']
@@ -165,9 +165,9 @@ theorem IsProductDisconnected.lemma51 (hZ : IsInvariantInvolutionSet Z)
         hRN.of_le (le_inf hRN' hRβ) inf_le_left
       have hRγ' : R ≤ conjugate (N ⊓ β) n := by
         have : conjugate (N ⊓ β) n = N ⊓ γ := by
-          rw [conjugate_inf, ← hnβγ]
+          rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ← hnβγ]
           congr 1
-          exact conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hn)
+          exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hn)
         rw [this]
         exact le_inf hRN' hRγ
       obtain ⟨e, he, hen⟩ := exists_mul_mem_normalizer_of_isSylowOf hp hRNβ hRγ'
@@ -175,7 +175,7 @@ theorem IsProductDisconnected.lemma51 (hZ : IsInvariantInvolutionSet Z)
       have heN : e ∈ N := (Subgroup.mem_inf.mp he).1
       have hβΩ : β ∈ omega M := (h.mem_omegaFix_iff.mp hβ).1
       have hs1 : conjugate β (e * n) = γ := by
-        rw [← conjugate_conjugate, (h.conjugate_eq_iff_mem hβΩ).mpr heβ, hnβγ]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, (h.conjugate_eq_iff_mem hβΩ).mpr heβ, hnβγ]
       have hsΩ : conjugate γ (e * n) ∈ omegaFix M (R : Set X) := by
         refine conjugate_mem_omegaFix_of_mem_normalizer hen ?_
         rw [hΩR]; exact Or.inr rfl
@@ -184,7 +184,7 @@ theorem IsProductDisconnected.lemma51 (hZ : IsInvariantInvolutionSet Z)
         rcases hsΩ with hsΩ | hsΩ
         · exact hsΩ
         · exfalso
-          exact hβγ (conjugate_injective (e * n) (hs1.trans hsΩ.symm))
+          exact hβγ (OddStandard.SmallF3.Omega.s888_conjugate_injective (e * n) (hs1.trans hsΩ.symm))
       exact ⟨e * n, N.mul_mem heN hn, even_orderOf_of_swap hβγ hs1 hs2, hs1, hs2⟩
   refine ⟨?_, hb⟩
   have h1lt : 1 < (omegaFix M (P : Set X)).ncard := by omega
@@ -202,7 +202,7 @@ theorem IsProductDisconnected.lemma51 (hZ : IsInvariantInvolutionSet Z)
       (R : Set X)).ncard < (omegaFix M (P : Set X)).ncard) (Set.toFinite _)
     have hδΩ : δ ∈ omega M := hδP.1
     have hnR : ¬ R ≤ δ := fun hle => hδR (h.mem_omegaFix_iff.mpr ⟨hδΩ, hle⟩)
-    obtain ⟨r, hrR, hrδ⟩ := IsConcreteLE.not_le_iff_exists.mp hnR
+    obtain ⟨r, hrR, hrδ⟩ := not_le_iff_exists_mem_notMem.mp hnR
     exact ⟨r, hRN' hrR, δ, hδP, fun heq => hrδ ((h.conjugate_eq_iff_mem hδΩ).mp heq)⟩
 
 end Lemma51

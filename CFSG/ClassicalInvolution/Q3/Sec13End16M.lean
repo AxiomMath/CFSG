@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.AE.Bar
 public import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.ClassicalInvolution.Q3.AE.Wreath
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.ClassicalInvolution.Q3.AE
 open Wr
 
 variable {n : ℕ}
-
-private theorem e16m_ofVec_eq_one (u : Fin n → ZMod 2) : Wr.ofVec u = 1 ↔ u = 0 :=
-  ⟨fun h => congrArg Wr.vec h, fun h => by subst h; rfl⟩
-
-private theorem e16m_ofVec_eq_allOnes (u : Fin n → ZMod 2) :
-    Wr.ofVec u = Wr.allOnes n ↔ u = fun _ => 1 :=
-  ⟨fun h => congrArg Wr.vec h, fun h => by subst h; rfl⟩
 
 private theorem e16m_conj_ofVec (v : Fin n → ZMod 2) (E : Wr n) :
     Wr.ofVec v * E * (Wr.ofVec v)⁻¹ = Wr.ofVec (fun x => v x + v (E.perm.symm x)) * E := by
@@ -32,14 +29,6 @@ private theorem e16m_comm_iff (v : Fin n → ZMod 2) (E : Wr n) :
     mul_eq_right]
   change (QuotientGroup.mk (Wr.ofVec _) : AEQ n) = 1 ↔ _
   rw [QuotientGroup.eq_one_iff, mem_piSub, e16m_ofVec_eq_one, e16m_ofVec_eq_allOnes]
-
-private theorem e16m_exists_notMem (s : Finset (Fin n)) (hs : s.card < n) : ∃ x, x ∉ s := by
-  by_contra hne
-  have : s = Finset.univ := Finset.eq_univ_of_forall fun x => by
-    by_contra hx
-    exact hne ⟨x, hx⟩
-  rw [this, Finset.card_univ, Fintype.card_fin] at hs
-  omega
 
 private theorem e16m_mem_of_range {α : Finset (Fin n)} {h : α.card = 4} {x : Fin n}
     (hx : x ∈ Set.range (emb α h)) : x ∈ α := by
@@ -93,14 +82,10 @@ private theorem e16m_vec_const_kStarList : ∀ k ∈ kStarList, k.perm = 1 → �
     k.vec i = k.vec j := by
   decide +kernel
 
-private theorem e16m_zmod2_key : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem e16m_zmod2_eq : ∀ p q : ZMod 2, p + q = 0 → p = q := by decide
-
 private theorem e16m_ofVec_mem {α : Finset (Fin n)} {h : α.card = 4} {b : Bool}
     {u : Fin n → ZMod 2} (hsupp : ∀ x, x ∉ Set.range (emb α h) → u x = 0)
     (hconst : ∀ i j : Fin 4, u (emb α h i) = u (emb α h j)) : Wr.ofVec u ∈ memAt α h b := by
-  rcases e16m_zmod2_key (u (emb α h 0)) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (u (emb α h 0)) with h0 | h1
   · have hu : u = 0 := funext fun x => by
       by_cases hx : x ∈ Set.range (emb α h)
       · obtain ⟨i, rfl⟩ := hx
@@ -186,10 +171,10 @@ private theorem e16m_rel_of_centralizes (v : Fin n → ZMod 2) {α : Finset (Fin
     have hi := congrFun h0 (emb α h i)
     simp only [Pi.zero_apply] at hi
     rw [hap, embedPerm_symm_apply] at hi
-    exact e16m_zmod2_eq _ _ hi
+    exact p8b_z2_eq _ _ hi
   · exfalso
     have hi := congrFun h1 x₀
-    rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hx₀, Wr.zmod_two_add_self] at hi
+    rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hx₀, zmod2_add_self] at hi
     exact absurd hi (by decide)
 
 theorem vec_normalizes_memBar_iff (hn : 5 ≤ n) (α : Finset (Fin n)) (h : α.card = 4) (b : Bool)
@@ -209,7 +194,7 @@ theorem vec_normalizes_memBar_iff (hn : 5 ≤ n) (α : Finset (Fin n)) (h : α.c
     have hsupp : ∀ x, x ∉ Set.range (emb α h) → (fun y => v y + v (a.perm.symm y)) x = 0 := by
       intro x hx
       show v x + v (a.perm.symm x) = 0
-      rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hx, Wr.zmod_two_add_self]
+      rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hx, zmod2_add_self]
     have heq := mkQ_inj_of_supportedOn hn (supportedOn_of_mem_memAt ha')
       (e16m_supp_mul ha _ hsupp) hEq
     have hmem : Wr.ofVec (fun x => v x + v (a.perm.symm x)) ∈ memAt α h b := by
@@ -229,7 +214,7 @@ theorem vec_normalizes_memBar_iff (hn : 5 ≤ n) (α : Finset (Fin n)) (h : α.c
       apply e16m_ofVec_mem
       · intro y hy
         show v y + v (a.perm.symm y) = 0
-        rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hy, Wr.zmod_two_add_self]
+        rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hy, zmod2_add_self]
       · intro i j
         exact e16m_u_const ha v hsum i j
     rw [hconj]
@@ -241,7 +226,7 @@ theorem vec_centralizes_memBar_iff (hn : 5 ≤ n) (α : Finset (Fin n)) (h : α.
       ∀ i ∈ α, ∀ j ∈ α, v i = v j := by
   constructor
   · intro H
-    obtain ⟨x₀, hx₀⟩ := e16m_exists_notMem α (by omega)
+    obtain ⟨x₀, hx₀⟩ := exists_notMem_of_card_lt α (by omega)
     have hx₀r : x₀ ∉ Set.range (emb α h) := fun hr => hx₀ (e16m_mem_of_range hr)
     have r1 := e16m_rel_of_centralizes v H (d := d₁) (by simp) hx₀r
     have r2 := e16m_rel_of_centralizes v H (d := d₂) (by simp) hx₀r
@@ -283,8 +268,8 @@ theorem vec_centralizes_memBar_iff (hn : 5 ≤ n) (α : Finset (Fin n)) (h : α.
       have hm : a.perm.symm (emb α h i) ∈ Set.range (emb α h) :=
         (supportedOn_of_mem_memAt ha).perm_mem (Set.mem_range_self i)
       rw [hv _ (e16m_mem_of_range (Set.mem_range_self i)) _ (e16m_mem_of_range hm),
-        Wr.zmod_two_add_self]
-    · rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hy, Wr.zmod_two_add_self]
+        zmod2_add_self]
+    · rw [SupportedOn.perm_symm (supportedOn_of_mem_memAt ha) hy, zmod2_add_self]
 
 theorem eq_vec_of_comm_vectors (hn : 5 ≤ n) {x : AEQ n}
     (hx : ∀ f : Fin n → ZMod 2, ∑ i, f i = 0 → x * mkQ n (Wr.ofVec f) = mkQ n (Wr.ofVec f) * x) :
@@ -292,7 +277,7 @@ theorem eq_vec_of_comm_vectors (hn : 5 ≤ n) {x : AEQ n}
   obtain ⟨⟨w, σ⟩, rfl⟩ := QuotientGroup.mk_surjective x
   have hfix : ∀ i, σ i = i := by
     intro i
-    obtain ⟨j, hj⟩ := e16m_exists_notMem ({i, σ i} : Finset (Fin n)) (by
+    obtain ⟨j, hj⟩ := exists_notMem_of_card_lt ({i, σ i} : Finset (Fin n)) (by
       have := Finset.card_le_two (a := i) (b := σ i)
       omega)
     have hji : j ≠ i := fun e => hj (by simp [e])
@@ -302,7 +287,7 @@ theorem eq_vec_of_comm_vectors (hn : 5 ≤ n) {x : AEQ n}
       simp only [f, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
       decide
     have hc := (e16m_comm_iff f ⟨w, σ⟩).mp (hx f hsum).symm
-    obtain ⟨x₀, hx₀⟩ := e16m_exists_notMem ({i, j, σ i, σ j} : Finset (Fin n)) (by
+    obtain ⟨x₀, hx₀⟩ := exists_notMem_of_card_lt ({i, j, σ i, σ j} : Finset (Fin n)) (by
       have := Finset.card_le_four (a := i) (b := j) (c := σ i) (d := σ j)
       omega)
     have hx₀' : x₀ ≠ i ∧ x₀ ≠ j ∧ x₀ ≠ σ i ∧ x₀ ≠ σ j := by
@@ -335,7 +320,7 @@ theorem const_eq_of_syntheme {p₁ p₂ : Finset (Fin 6)} (h₁ : p₁.card = 2)
     (hv₂ : ∀ i ∈ p₂ᶜ, ∀ j ∈ p₂ᶜ, v i = v j) : v = 0 ∨ v = fun _ => 1 := by
   have hcard : (p₁ ∪ p₂).card = 4 := by
     rw [Finset.card_union_of_disjoint hd, h₁, h₂]
-  obtain ⟨m, hm⟩ := e16m_exists_notMem (p₁ ∪ p₂) (by omega)
+  obtain ⟨m, hm⟩ := exists_notMem_of_card_lt (p₁ ∪ p₂) (by omega)
   have hm1 : m ∉ p₁ := fun h => hm (Finset.mem_union_left _ h)
   have hm2 : m ∉ p₂ := fun h => hm (Finset.mem_union_right _ h)
   have hconst : ∀ i, v i = v m := by
@@ -346,7 +331,7 @@ theorem const_eq_of_syntheme {p₁ p₂ : Finset (Fin 6)} (h₁ : p₁.card = 2)
       · exact hv₂ i (by simpa using hi2) m (by simpa using hm2)
     · exact hv₁ i (by simpa using hi1) m (by simpa using hm1)
   have hvm : v = fun _ => v m := funext hconst
-  rcases e16m_zmod2_key (v m) with h0 | h1
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (v m) with h0 | h1
   · left
     rw [hvm, h0]
     rfl

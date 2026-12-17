@@ -19,7 +19,7 @@ theorem exists_conj_elemAbelian (hsyl : uSylCheck = true) {P : Subgroup UX}
     (hPe : IsElemAbelian 3 P) {n : ℕ} (hPn : Nat.card P = n) :
     ∃ (g : UX) (Pt : Subgroup SUg), Pt ≤ sylS ∧ IsElemAbelian 3 Pt ∧ Nat.card Pt = n ∧
       P.map (MulAut.conj g).toMonoidHom = Pt.map piU := by
-  obtain ⟨g, Pt, hPt, hmap⟩ := exists_conj_sylS hsyl (Sec5.isPGroup_of_isElemAbelian hPe)
+  obtain ⟨g, Pt, hPt, hmap⟩ := exists_conj_sylS hsyl (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe)
   have hPe' : IsElemAbelian 3 (P.map (MulAut.conj g).toMonoidHom) :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ hPe
   rw [hmap] at hPe'
@@ -132,9 +132,6 @@ theorem cover1_spec (hsyl : uSylCheck = true) (hrt : uRtCheck = true) (hk : uKin
   refine ⟨ue, w, hue, ?_, hw, conj_mem_rtS hsyl hrt hw hue_dec.symm hrtp⟩
   intro e
   exact hne (dec4_injective hcu canon4_one4 (by rw [hue_dec, e, map_one, dec4_one4]))
-
-theorem length_yEls (n : ℕ) : (yEls n).length = 27 := by
-  simp [yEls]
 
 theorem yOK_spec {n : ℕ} (h : yOK n = true) :
     (yTriple n).length = 3 ∧ (∀ l ∈ yWord n, l < 4) ∧
@@ -249,7 +246,7 @@ theorem card_yGrp_ge (hsyl : uSylCheck = true) (hy : uYCheck = true) {n : ℕ} (
     exact ((inSub_triple (hgen 0 (by norm_num)) x hx).mul
       (inSub_triple (hgen 1 (by norm_num)) y hy')).mul
       (inSub_triple (hgen 2 (by norm_num)) w hw)
-  have hsz : (yEls n).toArray.size = 27 := by simpa using length_yEls n
+  have hsz : (yEls n).toArray.size = 27 := by simpa using KC.U43P.yEls_length n
   have hmemt : ∀ t : Fin 27, (yEls n).toArray.getD t [] ∈ yEls n := fun t =>
     List.mem_toArray.mp (getD_mem_array _ [] (by rw [hsz]; exact t.2))
   have hex : ∀ t : Fin 27, ∃ g ∈ yGrp n, dec4 ((yEls n).toArray.getD t []) = toMat g := fun t =>

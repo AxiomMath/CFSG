@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Bar3
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.Defs
 
 public section
 
@@ -21,10 +23,10 @@ theorem c25_small_case {X K B : Subgroup G} (hK : GLAPComponent 3 X K) (hBel : I
     omega
   obtain ⟨E, hEB, hES, hrk⟩ := c25_exists_sub hBel hBN (S := ⊥) bot_le h3
   have hEN : E ≤ Subgroup.normalizer (K : Set G) := hEB.trans hBN
-  have hE3 : IsPGroup 3 ↥E := c25_isPGroup_of_elemAbelian (c25_isElemAbelian_mono hEB hBel)
+  have hE3 : IsPGroup 3 ↥E := c25_isPGroup_of_elemAbelian (Lang.E6Descent.isElemAbelian_mono hEB hBel)
   have hEd : E ≤ dQ K := by
     intro e he
-    refine (LocalBalance.Lemma54Ns.mem_centralizerQuot_iff_barAut' 3 (J := K)
+    refine (LocalBalance.mem_centralizerQuot_iff_barAut 3 (J := K)
       ⟨e, hEN he⟩).2 ?_
     have : barAut 3 K ⟨e, hEN he⟩ ∈ c25Img K E :=
       ⟨⟨e, hEN he⟩, Subgroup.mem_subgroupOf.2 he, rfl⟩

@@ -166,7 +166,7 @@ private theorem eq_one_of_fixes_and_sub_mem [Module.Finite (ZMod p) U]
         · exact absurd (Submodule.finrank_eq_zero.mp h0) hWbot
         · exact h0
       omega
-    exact eq_one_of_forall_sub_mem_of_finrank_eq_one hA hW1 hk
+    exact eq_one_of_fixes_line hA hW1 hk
       (fun w hw => hfix w (hWle hw)) (fun v => by
         change ((k : U →ₗ[ZMod p] U) - 1) v ∈ W
         exact ⟨v, rfl⟩)
@@ -455,7 +455,7 @@ private theorem subquotHom_injective_of_fixes [Module.Finite (ZMod p) U]
     closure_insert_le hb hHG
   have hz1 : ((x * y⁻¹ : Subgroup.closure (insert b (H : Set (U ≃ₗ[ZMod p] U)))) :
       U ≃ₗ[ZMod p] U) = 1 := by
-    refine eq_one_of_forall_sub_mem_of_finrank_eq_one hG hdimCH (hFG (x * y⁻¹).2) ?_ ?_
+    refine eq_one_of_fixes_line hG hdimCH (hFG (x * y⁻¹).2) ?_ ?_
     · exact fixes_centralizerSpace_of_closure hbe _ (x * y⁻¹).2
     · intro v
       exact (subquotEquiv_eq_one_iff (h₁ _ (x * y⁻¹).2) (h₂ _ (x * y⁻¹).2)).mp hz

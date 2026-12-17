@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneSwapRoot
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneRooting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +65,7 @@ theorem transfer_cond_swap
       show orderOf ((a⁻¹ * u * a) ^ 2) = 2
       rw [show (a⁻¹ * u * a) ^ 2 = a⁻¹ * ((u : G) ^ 2) * a by rw [pow_two, pow_two]; group, hu2]
       have := h.square.central.2.1
-      rwa [← orderOf_inv_mul_mul_eq z a] at this
+      rwa [← GF2Type.CenterFour.orderOf_conj_eq' z a] at this
     have hz' : sylowBar hz u' ^ 2 = escapingBar z := by
       rcases h.sq_eq_of_mem_normalizer_swap hsS hs hle (hbarS u') hN' with h1 | h1
       · rw [h1, orderOf_one] at hinv

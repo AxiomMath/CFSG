@@ -108,7 +108,7 @@ theorem false_of_isDirSumOver_case_two {W : Type} [CommGroup W] [Finite W]
     have hXH : X ≤ H := by
       rw [hH]
       exact le_iSup₂_of_le X hX le_rfl
-    exact hXH.trans (CFSG.Quasithin.Vol2.Ch10.G16.le_stabSub_fixV H)
+    exact hXH.trans (PartTwo.s16h_le_stabSub_fixV H)
   have hsum' : IsDirSumOver (conjSet L Y)
       (fun X => (commV X).map (QuotientGroup.mk' (fixV H))) :=
     isDirSumOver_congr
@@ -141,7 +141,7 @@ private theorem le_normalizer_of_iSupIndep_commV {W : Type} [CommGroup W]
     hind.mono_right hle
   have hKleR : K ≤ R := CFSG.Quasithin.A3.subnormal_le hKsub
   have hcommKleR : commV K ≤ commV R :=
-    CFSG.Quasithin.H13.commV_mono_ch615 hKleR
+    H13.Mat.commV_mono_mat hKleR
   have hKmap : K.map (MulAut.conj t).toMonoidHom = K :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hTK ht)
   have hEq : (commV K).map t.toMonoidHom = commV K := by
@@ -253,7 +253,7 @@ theorem normal_of_higher_rank {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
   have hHne : H ≠ KA := by
     have h := iSup_conjSet_ne_self_of_not_normal hcomp.1 hnot
     simpa [H, KA] using h
-  have htrich := h128 (Vtil ⊥ A hA) (s15_Infra_vtil_sq_eq_one ⊥ A hA) Y
+  have htrich := h128 (Vtil ⊥ A hA) (PartTwo.s15_LP_vtil_sq_eq_one ⊥ A hA) Y
     (by simpa [O2Trivial, Y] using hbasic.1) (by simpa [Y] using hbasic.2.2.2)
     KA hcomp H hH.symm
   have hne1 : ¬ dMinDeg ↥KA ≤ E3.mParam Y := by
@@ -276,7 +276,7 @@ theorem eq_of_isQuasisimple_of_isComponentOf {W : Type} [CommGroup W] [Finite W]
     have h := CFSG.Open.IsSubnormal.comap (f := H.subtype) hL.2.1
     simpa [Subgroup.subgroupOf_self] using h
   have hsubSubM : (L.subgroupOf H).IsSubnormal :=
-    (CFSG.Quasithin.A3.subnormal_top_iff).mp hsubSub
+    (IsSubnormal.top_iff).mp hsubSub
   have hcompSub : CFSG.IsComponent (L.subgroupOf H) :=
     (CFSG.Foundations.SteinbergCA.component_iff _).mpr
       ⟨(CFSG.Quasithin.A3.isQuasisimple_iff_open).mpr hqSub, hsubSubM⟩
@@ -284,7 +284,7 @@ theorem eq_of_isQuasisimple_of_isComponentOf {W : Type} [CommGroup W] [Finite W]
     (CFSG.Quasithin.A3.isQuasisimple_iff_open).mpr hL.2.2
   have hHnative : CFSG.IsQuasisimple ↥H :=
     (CFSG.Quasithin.A3.isQuasisimple_iff_open).mpr hH
-  rcases CFSG.Quasithin.A3.eq_top_or_le_center_of_subnormal hHnative hcompSub.2 with
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hHnative hcompSub.2 with
     htop | hcen
   · have hHL : H ≤ L := by
       intro x hx

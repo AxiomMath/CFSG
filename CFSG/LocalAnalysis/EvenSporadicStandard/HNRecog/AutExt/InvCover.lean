@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.IsoOn
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -10,12 +11,9 @@ open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G} {a' z' : G'}
 
-private theorem invCover_conj_self {k : G} (hk : k ∈ Gx a) : k * a * k⁻¹ = a := by
-  rw [← mem_Gx.mp hk, mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem invCover_mul_conj {k x : G} (hk : k ∈ Gx a) :
     a * (k * x * k⁻¹) = k * (a * x) * k⁻¹ :=
-  calc a * (k * x * k⁻¹) = (k * a * k⁻¹) * (k * x * k⁻¹) := by rw [invCover_conj_self hk]
+  calc a * (k * x * k⁻¹) = (k * a * k⁻¹) * (k * x * k⁻¹) := by rw [Section3.sixA_conj_fix hk]
     _ = k * (a * x) * k⁻¹ := by group
 
 private theorem invCover_exists_conj {r s : ↥(Gx a)} (h : IsConj r s) :
@@ -24,9 +22,6 @@ private theorem invCover_exists_conj {r s : ↥(Gx a)} (h : IsConj r s) :
   refine ⟨(c : G), c.2, ?_⟩
   have h' := congrArg (Subtype.val) hc
   simpa using h'
-
-private theorem invCover_isConj {x y k : G} (h : k * x * k⁻¹ = y) : IsConj x y :=
-  isConj_iff.mpr ⟨k, h⟩
 
 theorem inv_cover (h : F5Std a z) {t : G} (ht : t ∈ InvIn (Gx a)) :
     t = a ∨ t ∈ orb2A a a ∨ t ∈ orb2B a z a ∨ t ∈ orb2AB a z a ∨ t ∈ orb2BB a z a := by
@@ -49,18 +44,18 @@ theorem inv_cover (h : F5Std a z) {t : G} (ht : t ∈ InvIn (Gx a)) :
     have hkt : k * (GxSelf a : G) * k⁻¹ = t := hkt
     left
     rw [← hkt]
-    simpa [GxSelf] using invCover_conj_self (a := a) hk
+    simpa [GxSelf] using Section3.sixA_conj_fix (y := a) hk
   ·
     change IsConj z₀ (⟨t, ht.1⟩ : ↥(Gx a)) at hi
     obtain ⟨k, hk, hkt⟩ := invCover_exists_conj hi
     have hkt : k * (z₀ : G) * k⁻¹ = t := hkt
     right; right; right; left
-    refine ⟨hz₀.trans (invCover_isConj hkt), ?_⟩
+    refine ⟨hz₀.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq hkt), ?_⟩
     have hat : a * t = k * (a * (z₀ : G)) * k⁻¹ := by
       rw [← hkt]
       exact invCover_mul_conj (a := a) (x := (z₀ : G)) hk
     rw [hat]
-    exact haz₀.trans (invCover_isConj rfl)
+    exact haz₀.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq rfl)
   ·
     change IsConj (GxSelf a * z₀) (⟨t, ht.1⟩ : ↥(Gx a)) at hi
     obtain ⟨k, hk, hkt⟩ := invCover_exists_conj hi
@@ -74,31 +69,31 @@ theorem inv_cover (h : F5Std a z) {t : G} (ht : t ∈ InvIn (Gx a)) :
       calc a * (k * (a * (z₀ : G)) * k⁻¹) = k * (a * (a * (z₀ : G))) * k⁻¹ :=
             invCover_mul_conj (a := a) (x := a * (z₀ : G)) hk
         _ = k * (z₀ : G) * k⁻¹ := by rw [haz]
-    refine ⟨haz₀.trans (invCover_isConj hkt), ?_⟩
+    refine ⟨haz₀.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq hkt), ?_⟩
     rw [hat]
-    exact hz₀.trans (invCover_isConj rfl)
+    exact hz₀.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq rfl)
   ·
     change IsConj b (⟨t, ht.1⟩ : ↥(Gx a)) at hi
     obtain ⟨k, hk, hkt⟩ := invCover_exists_conj hi
     have hkt : k * (b : G) * k⁻¹ = t := hkt
     right; left
-    refine ⟨hbA.trans (invCover_isConj hkt), ?_⟩
+    refine ⟨hbA.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq hkt), ?_⟩
     have hat : a * t = k * (a * (b : G)) * k⁻¹ := by
       rw [← hkt]
       exact invCover_mul_conj (a := a) (x := (b : G)) hk
     rw [hat]
-    exact hbaA.trans (invCover_isConj rfl)
+    exact hbaA.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq rfl)
   ·
     change IsConj u (⟨t, ht.1⟩ : ↥(Gx a)) at hi
     obtain ⟨k, hk, hkt⟩ := invCover_exists_conj hi
     have hkt : k * (u : G) * k⁻¹ = t := hkt
     right; right; right; right
-    refine ⟨huB.trans (invCover_isConj hkt), ?_⟩
+    refine ⟨huB.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq hkt), ?_⟩
     have hat : a * t = k * (a * (u : G)) * k⁻¹ := by
       rw [← hkt]
       exact invCover_mul_conj (a := a) (x := (u : G)) hk
     rw [hat]
-    exact hauB.trans (invCover_isConj rfl)
+    exact hauB.trans (OddStandard.SmallF3.FritzII.fzFus_conj_of_eq rfl)
 
 theorem eq_one_or_eq_of_central (h : F5Std a z) {g : G} (hg : g ∈ Gx a)
     (hc : ∀ x ∈ Gx a, g * x = x * g) : g = 1 ∨ g = a := by

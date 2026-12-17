@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3Frame
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34L3PSplitDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,26 +23,6 @@ open CFSG.Blueprint (LieModel)
 @[expose] def L3ThreeNoFive : Prop :=
   ∀ (X : Type) [Group X] [Finite X], (LieModel X .PSL 3 3 1 ∨ LieModel X .PSU 3 3 1) →
     ¬ 5 ∣ Nat.card (MulAut X)
-
-private theorem mul_conj_mul_inv {X : Type} [Group X] (d : MulAut X) (y : X) :
-    d * MulAut.conj y * d⁻¹ = MulAut.conj (d y) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-private theorem conj_injective {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h : a * z * a⁻¹ = b * z * b⁻¹ := by
-      simpa only [MulAut.conj_apply] using congrArg (fun φ : MulAut X => φ z) hab
-    calc z * (b⁻¹ * a) = b⁻¹ * (b * z * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * z * a⁻¹) * a := by rw [h]
-      _ = b⁻¹ * a * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  calc a = b * (b⁻¹ * a) := by group
-    _ = b := by rw [hc, mul_one]
 
 theorem l3InvertSplit_of_frames (hlin : L3FrameExists .PSL)
     (huni : L3FrameExists .PSU) (h3 : L3ThreeNoFive) : L3InvertSplit := by
@@ -78,7 +60,7 @@ theorem l3InvertSplit_of_frames (hlin : L3FrameExists .PSL)
       rw [← map_mul, ← map_inv, ← map_mul]
       rfl
     rw [hconj] at h
-    apply conj_injective hZ
+    apply conj_inj_of_center_bot hZ
     rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

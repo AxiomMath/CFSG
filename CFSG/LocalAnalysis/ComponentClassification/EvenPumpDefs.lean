@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpReduce
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -90,7 +93,7 @@ theorem evenAltPumpInput_of_leaf (hleaf : EvenAltPumpLeaf) : EvenAltPumpInput :=
       exact mem_map_of_mem _ ht
     have hmem := hZ (mem_map_of_mem T.subtype ht')
     have hN : (Open.fusionZStar ↥M).Normal := by
-      rw [Sol78.fusionZStar_eq_comap]
+      rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
       exact Normal.comap inferInstance _
     have hnorm : (pPrimeCore 2 ↥T).map T.subtype ≤
         normalizer (((Open.fusionZStar ↥M).map M.subtype : Subgroup H) : Set H) := by
@@ -109,7 +112,7 @@ theorem evenAltPumpInput_of_leaf (hleaf : EvenAltPumpLeaf) : EvenAltPumpInput :=
           rw [hwe]
           group
     rw [sup_comm] at hmem
-    obtain ⟨w, hw, o, ho, hwo⟩ := Sol76.exists_mul_of_mem_sup_normalizer hnorm hmem
+    obtain ⟨w, hw, o, ho, hwo⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hmem
     obtain ⟨o₀, ho₀, rfl⟩ := ho
     obtain ⟨w₀, hw₀, rfl⟩ := hw
     refine ⟨eTT.symm o₀, ?_, ?_⟩

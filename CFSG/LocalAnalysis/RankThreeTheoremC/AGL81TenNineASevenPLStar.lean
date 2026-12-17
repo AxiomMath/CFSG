@@ -57,7 +57,7 @@ theorem autOn_le_autOn_of_act
     (hact : ∀ s ∈ S, ∃ l ∈ L, ∀ v ∈ blockV S L, s * v * s⁻¹ = l * v * l⁻¹) :
     autOn S (blockV S L) ≤ autOn L (blockV S L) := by
   intro x hx
-  obtain ⟨g, hgS, rfl⟩ := Setup.mem_autOn_iff.mp hx
+  obtain ⟨g, hgS, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hx
   obtain ⟨l, hlL, hact'⟩ := hact (g : G) hgS
   have hcen : l⁻¹ * (g : G) ∈ Subgroup.centralizer (blockV S L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -74,9 +74,9 @@ theorem autOn_le_autOn_of_act
     have h3 : l = (g : G) * (l⁻¹ * (g : G))⁻¹ := by group
     rw [h3]
     exact Subgroup.mul_mem (Subgroup.normalizer _) g.2 ((Subgroup.normalizer _).inv_mem h1)
-  refine Setup.mem_autOn_iff.mpr ⟨⟨l, hlV⟩, hlL, ?_⟩
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨l, hlV⟩, hlL, ?_⟩
   ext v
-  rw [Setup.coe_conjAct_apply, Setup.coe_conjAct_apply]
+  rw [Quasithin.F95gens_conjAct_apply, Quasithin.F95gens_conjAct_apply]
   exact (hact' v v.2).symm
 
 theorem conj_mem_of_conjAct_mem_normalizer_autOn (hA : Asc81bHyp M S)

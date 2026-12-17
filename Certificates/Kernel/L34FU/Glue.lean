@@ -134,16 +134,6 @@ theorem pow8_of_mem_R {ρ : Equiv.Perm (Fin 42)} (hρ : ρ ∈ R)
   have hx8 : x ^ 8 = 1 := by rw [hxe, conj_pow, hy8, mul_one, mul_inv_cancel]
   simpa [x] using congrArg Subtype.val hx8
 
-theorem g₄_comm_r₄ : g₄ * r₄ = r₄ * g₄ := by
-  have hg : g₄T = unpack 42 6 (L34R.G 3) := L34Cert.g_eq (k := 3) (by decide)
-  have c3 : Cn (L34R.G 3) := L34Cert.cnG (by decide)
-  have c4 : Cn (RP 3) := L34Cert.cnRP (by decide)
-  have h : (comp 42 g₄T (r₄T ()) == comp 42 (r₄T ()) g₄T) = true := by
-    rw [hg, L34Cert.r4_eq, CFSG.KC.L34W.OCS.comp_eq c3 c4, CFSG.KC.L34W.OCS.comp_eq c4 c3,
-      CFSG.KC.L34KSnd.beq_unpack (CFSG.KC.L34W.OCS.cn_pc c3 c4) (CFSG.KC.L34W.OCS.cn_pc c4 c3)]
-    exact ch23204_g4
-  exact ((tabRep_g₄.comp tabRep_r₄).beq_iff (tabRep_r₄.comp tabRep_g₄)).mp h
-
 theorem sixteen_witness {t i : ℕ} (ht : t < 64) (hi : i < 36)
     (h2 : wordPerm (tg t) * repPerm i * (wordPerm (tg t) * repPerm i) = 1)
     (hr : wordPerm (tg t) * repPerm i * r₂ = r₂ * (wordPerm (tg t) * repPerm i))
@@ -185,7 +175,7 @@ theorem facts23204 :
         wordPerm (tg t) * repPerm i * r₂ = r₂ * (wordPerm (tg t) * repPerm i) →
         (∃ c ∈ R, wordPerm (tg t) * repPerm i = c * r₄ * c⁻¹) →
         ∃ x ∈ allM, betaRepM 1 x = x ∧ pow4X (mulM x (betaYM t i x)) = (0, 2, 0) :=
-  ⟨fun _ hρ h16 => pow8_of_mem_R hρ h16, g₄_comm_r₄,
+  ⟨fun _ hρ h16 => pow8_of_mem_R hρ h16, CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeOC.g₄_mul_r₄,
     fun _ ht _ hi h2 hr hc => sixteen_witness ht hi h2 hr hc⟩
 
 end CertificateChecks.KernelL34FU

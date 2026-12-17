@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutK
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2CentZc
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutCent
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2OutFusPar
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem centerOf_outS_le {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
       (x : MulAut (C K)) = MulAut.conj g * fieldAut K σ) :
     centerOf (outS hgen) ≤ centerOf (perfectCore N) := by
   have hinj : Function.Injective (iK A hgen) := iK_injective A hgen center_C_eq_bot'
-  rw [show outS hgen = (U K).map (iK A hgen) from rfl, centerOf_map_inj _ hinj,
+  rw [show outS hgen = (U K).map (iK A hgen) from rfl, ASVolI.burnsideB46_centerOf_map _ hinj,
     centerOf_perfectCore_N_eq hn hK hgen P hN]
   refine Subgroup.map_mono ?_
   intro g hg
@@ -61,7 +63,7 @@ theorem center_T_of {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (h : IsNo
   intro w hw hc hw1
   have hgenK := h.inn_le_K hn hK
   have hinjC : Function.Injective (MulAut.conj : C K →* MulAut (C K)) :=
-    conj_injective_of_center center_C_eq_bot'
+    conj_inj_of_center_bot center_C_eq_bot'
   obtain ⟨u, hu, σ, hσ, hwu⟩ := (mem_outT_iff hn hK h hσ₁ hgen w).1 hw
   have key : ∀ u' ∈ U K, u' * u = u * (fieldAut K σ) u' := by
     intro u' hu'
@@ -71,7 +73,7 @@ theorem center_T_of {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (h : IsNo
     simp only [Subgroup.coe_mul, iK_coe, hwu] at h2
     have e1 : fieldAut K σ * MulAut.conj u' =
         MulAut.conj ((fieldAut K σ) u') * fieldAut K σ := by
-      have := aut_conj_conj (fieldAut K σ) u'
+      have := mul_conj_mul_inv (fieldAut K σ) u'
       calc fieldAut K σ * MulAut.conj u'
           = (fieldAut K σ * MulAut.conj u' * (fieldAut K σ)⁻¹) * fieldAut K σ := by group
         _ = _ := by rw [this]

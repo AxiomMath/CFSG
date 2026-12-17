@@ -40,7 +40,7 @@ theorem smul_Xstar_of_smul_flag [Finite K] (hr : 3 ≤ r)
     (hgE : g ∈ orthElementaryGroup (quadPlus r K)) (hg : g • flag r K (r - 1) = flag r K (r - 1)) :
     g • Xstar r K (by omega) = Xstar r K (by omega) := by
   have hgO := orthElementaryGroup_le _ hgE
-  rcases eq_flag_or_eq_Xstar (by omega) (map_mem_singularSubspaces hgO
+  rcases eq_flag_or_eq_Xstar (by omega) (ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces hgO
       (Xstar_mem_singularSubspaces (by omega)))
       (by rw [← hg]; exact Submodule.map_mono le_sup_left) with h | h
   · exfalso

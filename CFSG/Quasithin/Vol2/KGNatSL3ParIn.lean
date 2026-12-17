@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGNatSL3Lev
 public import CFSG.Quasithin.Vol2.KGNatPointT
 public import CFSG.Quasithin.Vol2.KGNatSL3Torus
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem mem_of_linear_two (hf : IsCoord (linModelNat (StatedSL 3 K)) H ⊥ π f)
     mul_inv_eq_one.mp (Subgroup.mem_bot.mp ((hf.eq_iff a b).mp h))
   set A := LinearMap.toMatrix' TL with hA
   have hAv : ∀ v, A *ᵥ v = TL v := fun v => by
-    rw [hA, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [hA, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have hpow : ∀ j : ℕ, ∀ w, (A ^ j) *ᵥ f w = f ((s ^ j) w) := by
     intro j
     induction j with
@@ -32,10 +34,10 @@ theorem mem_of_linear_two (hf : IsCoord (linModelNat (StatedSL 3 K)) H ⊥ π f)
       intro w
       rw [pow_succ', pow_succ', ← Matrix.mulVec_mulVec, ih, hAv, hTL, MulAut.mul_apply]
   have hA1 : A ^ 2 ^ m = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     obtain ⟨w, rfl⟩ := hf.surj v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hpow, hm, MulAut.one_apply, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hpow, hm, MulAut.one_apply, Matrix.one_mulVec]
   have hdet : A.det = 1 :=
     eq_one_of_pow_two_pow (by rw [← Matrix.det_pow, hA1, Matrix.det_one])
   set B : SpecialLinearGroup (Fin 3) K := ⟨A, hdet⟩
@@ -50,7 +52,7 @@ theorem mem_of_linear_two (hf : IsCoord (linModelNat (StatedSL 3 K)) H ⊥ π f)
 omit [Finite K] [CharP K 2] in
 theorem uMat_mulVec_e2 (t : K) : uMat 0 0 t *ᵥ ![0, 0, 1] = ![0, 0, 1] + t • ![0, 1, 0] := by
   rw [uMat_mulVec]
-  exact vec3_eq (by simp) (by simp) (by simp)
+  exact vec3_ext (by simp) (by simp) (by simp)
 
 theorem sigma_eq_id_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2) K) = ⊤)
     {Z : Subgroup W} (hf : IsCoord (linModelNat (StatedSL 3 K)) H Z π f)
@@ -106,7 +108,7 @@ theorem sigma_eq_id_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
   simp only [map_one, one_mul] at h11 h12
   have hy1 : y 1 ≠ 0 := by
     intro h0
-    have hy' : y = y 0 • ![1, 0, 0] := vec3_eq (by simp) (by simp [h0]) (by simp [h12])
+    have hy' : y = y 0 • ![1, 0, 0] := vec3_ext (by simp) (by simp [h0]) (by simp [h12])
     obtain ⟨w₁, hw₁⟩ := hf.surj ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![0, 1, 0])
     have hsw : s w₁ ∈ hf.pre (gmap g (flagSpace 3 K 1)).toAddSubgroup := by
       refine (hUmem _).mpr ⟨y 0, ?_⟩

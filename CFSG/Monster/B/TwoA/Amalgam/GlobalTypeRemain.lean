@@ -70,22 +70,6 @@ theorem natCard_vStab_inf_of_sphereFour
   rw [e1, e2, e3, natCard_vStab_eq, native_coset_graph_order_four_common_neighbors.2.1 v] at h
   omega
 
-theorem mem_sphereFour_comm
-    {v w : CVert} : w ∈ sphereFour v ↔ v ∈ sphereFour w := by
-  have h : ∀ a b : CVert, lblOrd b a = lblOrd a b := fun a b => by
-    have e1 : clabel b * clabel a = MulAut.conj (clabel a)⁻¹ (clabel a * clabel b) := by
-      rw [MulAut.conj_apply, inv_inv]
-      group
-    rw [lblOrd, lblOrd, e1, MulEquiv.orderOf_eq]
-  refine ⟨fun hw => ⟨SimpleGraph.dist_comm.trans hw.1, ?_⟩,
-    fun hv => ⟨SimpleGraph.dist_comm.trans hv.1, ?_⟩⟩
-  · show lblOrd w v = 4 ∨ lblOrd w v = 8
-    rw [h]
-    exact hw.2
-  · show lblOrd v w = 4 ∨ lblOrd v w = 8
-    rw [h]
-    exact hv.2
-
 theorem exists_cvMul_eq_of_sphereThree
     {a b v w : CVert} (hb : b ∈ sphereThree a)
     (hw : w ∈ sphereThree v) : ∃ s : Shat, cvMul a s = v ∧ cvMul b s = w := by
@@ -241,7 +225,7 @@ theorem ncard_pairStabOrbit_of_cross
     (hu3 : u ∈ sphereThree w) : (pairStabOrbit v w u).ncard = 663552 := by
   have hvw : ¬cgraph.Adj w v := fun h =>
     (cgraph_dist_eq_two_iff.1 hw.1).2.1 (cgraph.adj_symm h)
-  have hv4 : v ∈ sphereFour w := mem_sphereFour_comm.1 hw
+  have hv4 : v ∈ sphereFour w := mem_sphereFour_symm.1 hw
   have hv3 : v ∈ outerOrbit w u 142155 ∪ outerOrbit w u 694980 ∪ outerOrbit w u 3127410 := by
     rw [← (type_three_neighborhood_global_distance_bound_of hamb hu3).1]
     exact ⟨cgraph.adj_symm hu, fun h => hvw h.1⟩
@@ -267,7 +251,7 @@ theorem exists_mem_neighborSet_inter_sphereThree
     {v w : CVert} (hw : w ∈ sphereFour v) :
     ∃ u, u ∈ cgraph.neighborSet v ∧ u ∈ sphereThree w := by
   obtain ⟨a, b, c, hb, hc, hbc⟩ := exists_cross_type_edge
-  obtain ⟨s, hsc, hsa⟩ := exists_cvMul_eq_of_sphereFour (mem_sphereFour_comm.1 hc) hw
+  obtain ⟨s, hsc, hsa⟩ := exists_cvMul_eq_of_sphereFour (mem_sphereFour_symm.1 hc) hw
   refine ⟨cvMul b s, ?_, ?_⟩
   · rw [← hsc]
     exact (cgraph_adj_cvMul c b s).2 (cgraph.adj_symm hbc)

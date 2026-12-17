@@ -54,35 +54,11 @@ private def wMon_subgroup {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [
         _ = c i • a⁻¹ (f k) := by simp
     rw [h1, smul_smul, inv_mul_cancel₀ (hc i), one_smul]
 
-private theorem wMon_permMap_apply {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-    {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
-    permMap p f σ (f i) = f (σ i) := by
-  rw [permMap, Module.Basis.equiv_apply]
-
 private theorem wMon_permMap_mem {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
     [Module (ZMod p) U] {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) (σ : Equiv.Perm (Fin n)) :
     permMap p f σ ∈ wMon_subgroup f := by
   intro i
-  exact ⟨σ i, 1, one_ne_zero, by rw [wMon_permMap_apply, one_smul]⟩
-
-private theorem wMon_diagMap_apply {p : ℕ} {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-    {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) (d : Fin n → (ZMod p)ˣ) (i : Fin n) :
-    diagMap p f d (f i) = ((d i : (ZMod p)ˣ) : ZMod p) • f i := by
-  unfold diagMap
-  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply]
-  have hX : (LinearEquiv.piCongrRight fun j => LinearEquiv.smulOfUnit (d j))
-      (f.equivFun (f i)) = Pi.single i ((d i : (ZMod p)ˣ) : ZMod p) := by
-    funext j
-    rw [LinearEquiv.piCongrRight_apply]
-    by_cases h : i = j
-    · subst h
-      simp [Module.Basis.equivFun_self, LinearEquiv.smulOfUnit, Units.smul_def, smul_eq_mul,
-        mul_one]
-    · simp [Module.Basis.equivFun_self, LinearEquiv.smulOfUnit, h]
-  rw [hX, Module.Basis.equivFun_symm_apply, Fintype.sum_eq_single i]
-  · simp
-  · intro j hj
-    simp [Pi.single_eq_of_ne hj]
+  exact ⟨σ i, 1, one_ne_zero, by rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul]⟩
 
 private theorem wMon_diagMap_mem {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
     [Module (ZMod p) U] {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) (d : Fin n → (ZMod p)ˣ) :

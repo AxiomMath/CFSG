@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -53,10 +55,10 @@ theorem thetaPlaneIntersection_map_equiv {G : Type u} {H : Type v}
       equivalence.surjective hcentral hkernel plane
   · apply (Subgroup.map_le_map_iff_of_injective (f := equivalence.symm.toMonoidHom)
       equivalence.symm.injective).mp
-    rw [subgroup_map_equiv_symm]
+    rw [map_symm_map_mulEquiv]
     have hle := thetaPlaneIntersection_map_le_of_central_pKernel prime hprime equivalence.symm.toMonoidHom
       equivalence.symm.surjective hsymmCentral hsymmKernel (plane.map equivalence.toMonoidHom)
-    simpa only [subgroup_map_equiv_symm] using hle
+    simpa only [map_symm_map_mulEquiv] using hle
 
 theorem thetaPlaneCommutators_map_equiv {G : Type u} {H : Type v}
     [Group G] [Group H] [Finite G] [Finite H]
@@ -80,11 +82,11 @@ theorem thetaPlaneCommutators_map_equiv {G : Type u} {H : Type v}
       equivalence.surjective hcentral hkernel plane equivalence.injective.injOn
   · apply (Subgroup.map_le_map_iff_of_injective (f := equivalence.symm.toMonoidHom)
       equivalence.symm.injective).mp
-    rw [subgroup_map_equiv_symm]
+    rw [map_symm_map_mulEquiv]
     have hle := thetaPlaneCommutators_map_le_of_central_pKernel prime hprime equivalence.symm.toMonoidHom
       equivalence.symm.surjective hsymmCentral hsymmKernel (plane.map equivalence.toMonoidHom)
       equivalence.symm.injective.injOn
-    simpa only [subgroup_map_equiv_symm] using hle
+    simpa only [map_symm_map_mulEquiv] using hle
 
 theorem thetaPlaneAlpha_map_equiv {G : Type u} {H : Type v}
     [Group G] [Group H] [Finite G] [Finite H]

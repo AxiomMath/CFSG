@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S2b
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -97,7 +98,7 @@ theorem not_three_dvd_N : ¬ 3 ∣ Nat.card (closure ({t, x₁, x₂} : Set G)) 
 
 theorem rho_norm_N : ∀ n ∈ closure ({t, x₁, x₂} : Set G), rho * n * rho⁻¹ ∈
     closure ({t, x₁, x₂} : Set G) := by
-  refine conj_mem_closure (S := ({t, x₁, x₂} : Set G)) ?_
+  refine fh7_closure_conj (S := ({t, x₁, x₂} : Set G)) ?_
   intro s hs
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
   rcases hs with hs | hs | hs
@@ -156,7 +157,7 @@ private theorem contradiction_of_decomp
       calc rho * (t * tau) * rho⁻¹ = (rho * t * rho⁻¹) * (rho * tau * rho⁻¹) := by group
         _ = t * tau := by rw [h1, h2]
   have hk'O : rho * k * rho⁻¹ ∈ ctxO t tau x₁ x₂ :=
-    (O_normal_M t tau x₁ x₂).2 rho hc.rho_mem_M k hkO
+    (L34.O_normal_M t tau x₁ x₂).2 rho hc.rho_mem_M k hkO
   have hk'C : rho * k * rho⁻¹ ∈
       centralizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
     rw [Subgroup.mem_centralizer_iff]

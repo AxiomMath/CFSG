@@ -12,6 +12,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -41,33 +44,12 @@ theorem ite_bz (b : Bool) : (if b then (1 : ZMod 2) else 0) = bz b := rfl
 theorem bz_decide (p : Prop) [Decidable p] : bz (decide p) = if p then 1 else 0 := by
   by_cases h : p <;> simp [h, bz]
 
-theorem nxor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-theorem nland (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem nlor (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem nshl (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
-theorem nshr (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem nmul (a b : Nat) : Nat.mul a b = a * b := rfl
-theorem nadd (a b : Nat) : Nat.add a b = a + b := rfl
-theorem nsub (a b : Nat) : Nat.sub a b = a - b := rfl
-theorem ndiv (a b : Nat) : Nat.div a b = a / b := rfl
-theorem nmod (a b : Nat) : Nat.mod a b = a % b := rfl
-
-theorem forceB_eq' (v : Nat) (k : Nat → Nat) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
 theorem LM_eq : LM = 2 ^ 64 - 1 := by
   unfold LM
   norm_num
 
 theorem M128_eq : (340282366920938463463374607431768211455 : Nat) = 2 ^ 128 - 1 := by
   norm_num
-
-theorem testBit_one' (i : Nat) : (1 : Nat).testBit i = decide (i = 0) := by
-  have := @Nat.testBit_two_pow 0 i
-  rw [Nat.pow_zero] at this
-  rw [this]
-  by_cases h : i = 0 <;> simp [h, eq_comm]
 
 theorem mod_sparse {y : Nat} (hy : ∀ p, y.testBit p = true → p % 64 = 0) :
     y % 2 ^ 64 = if y.testBit 0 then 1 else 0 := by
@@ -163,7 +145,7 @@ theorem testBit_mul_sparse_off {c y r : Nat} (hc : c < 2 ^ 64) (hr : r < 64)
 theorem SMn_eq (n : Nat) : SMn n = 1 * ((2 ^ (64 * n) - 1) / (2 ^ 64 - 1)) := by
   rw [Nat.one_mul, ← LM_eq]
   unfold SMn
-  rw [nshl, Nat.one_shiftLeft]
+  rw [CFSG.KC.Benes.nshl, Nat.one_shiftLeft]
   rfl
 
 theorem testBit_SMn (n q : Nat) :
@@ -182,7 +164,10 @@ theorem testBit_SMn_mul (n j : Nat) : (SMn n).testBit (64 * j) = decide (j < n) 
   · simp [h]
   · simp [h]
 
-theorem SM_eq : SM = SMn 4370 := rfl
+theorem SM_eq : SM = SMn 4370 := by
+  have h : Nat.mul (nat_lit 64) 4370 = nat_lit 279680 := by decide +kernel
+  unfold SM SMn
+  rw [h]
 
 @[expose] noncomputable def mInner (t SMa SMb : Nat) (Bs : List Nat) (Ac a0 a1 : Nat) : Nat :=
   List.rec (motive := fun _ => Nat → Nat → Nat → Nat)
@@ -211,7 +196,7 @@ theorem mOuter_bit (S : Nat) (Bs : List Nat) (A q : Nat) : ∀ m acc,
   | 0, acc => by simp [mOuter]
   | m + 1, acc => by
     change bz ((mOuter S Bs A m (Nat.xor acc (mRound S Bs A m))).testBit q) = _
-    rw [mOuter_bit S Bs A q m, nxor, Nat.testBit_xor, bz_xor, Finset.sum_range_succ]
+    rw [mOuter_bit S Bs A q m, CFSG.KC.Benes.nxor, Nat.testBit_xor, bz_xor, Finset.sum_range_succ]
     ring
 
 theorem mInner_bit (t SMa SMb : Nat) (q : Nat) : ∀ (Bs : List Nat) (Ac a0 a1 : Nat),
@@ -223,7 +208,7 @@ theorem mInner_bit (t SMa SMb : Nat) (q : Nat) : ∀ (Bs : List Nat) (Ac a0 a1 :
               (Bs.getD s 0 &&& SMb)).testBit (t + 1 + q)))
   | [], Ac, a0, a1 => by
     change bz ((Nat.xor (Nat.shiftRight a0 t) (Nat.shiftRight a1 (Nat.succ t))).testBit q) = _
-    rw [nxor, nshr, nshr, Nat.testBit_xor, bz_xor, Nat.testBit_shiftRight, Nat.testBit_shiftRight]
+    rw [CFSG.KC.Benes.nxor, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nshr, Nat.testBit_xor, bz_xor, Nat.testBit_shiftRight, Nat.testBit_shiftRight]
     simp
   | T :: Bs, Ac, a0, a1 => by
     change bz ((mInner t SMa SMb Bs (Nat.shiftRight Ac 4096)
@@ -232,7 +217,7 @@ theorem mInner_bit (t SMa SMb : Nat) (q : Nat) : ∀ (Bs : List Nat) (Ac a0 a1 :
           (Nat.land Ac 340282366920938463463374607431768211455) 64)
           (Nat.land T SMb)))).testBit q) = _
     rw [mInner_bit t SMa SMb q Bs, List.length_cons, Finset.sum_range_succ']
-    simp only [nxor, nshr, nland, nmul, Nat.testBit_xor, bz_xor, M128_eq, List.getD_cons_succ,
+    simp only [CFSG.KC.Benes.nxor, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nland, CFSG.r_mul, Nat.testBit_xor, bz_xor, M128_eq, List.getD_cons_succ,
       List.getD_cons_zero, Nat.mul_zero, Nat.shiftRight_zero]
     have e : ∀ s, Ac >>> 4096 >>> (4096 * s) = Ac >>> (4096 * (s + 1)) := by
       intro s
@@ -292,7 +277,7 @@ theorem mRound_bit {S : Nat} (hS : ∀ p, S.testBit p = true → p % 64 = 0) (Bs
             bz ((Bs.getD s 0).testBit (64 * j + (u + u + 1)))) * bz (S.testBit (64 * j)) := by
   unfold mRound
   rw [mInner_bit]
-  simp only [nadd, nshl, nshr, nmul, Nat.zero_testBit, bz_false, zero_add, Nat.succ_eq_add_one]
+  simp only [CFSG.KC.Benes.nadd, CFSG.KC.Benes.nshl, CFSG.KC.Benes.nshr, CFSG.r_mul, Nat.zero_testBit, bz_false, zero_add, Nat.succ_eq_add_one]
   apply Finset.sum_congr rfl
   intro s _
   rw [term_bit hS (col_lt _) _ (by omega) j t0 ht0,
@@ -383,12 +368,6 @@ theorem lenLL_eq : ∀ (l : List (List Nat)), lenLL l = l.length
     change Nat.succ (lenLL l) = _
     rw [lenLL_eq l, List.length_cons]
 
-theorem getD_map_of_lt {f : Nat → Nat} {l : List Nat} {i : Nat} (hi : i < l.length) :
-    (l.map f).getD i 0 = f (l.getD i 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map,
-    List.getElem?_eq_getElem hi]
-  rfl
-
 @[expose] noncomputable def wfFold (chk : Nat → Nat → Bool) (M : List Nat) (s : Nat) : Nat :=
   List.rec (motive := fun _ => Nat → Nat) (fun s => s)
     (fun T _ ih s => Bool.rec (motive := fun _ => Nat) (nat_lit 100000) (ih (Nat.succ s)) (chk T s))
@@ -430,7 +409,7 @@ theorem rowsSn_eq (n s : Nat) : rowsSn n s = min 64 (n - 64 * s) := by
 theorem testBit_mask (n r q : Nat) (hr : r ≤ 64) :
     (Nat.mul (SMn n) (Nat.sub (Nat.shiftLeft 1 r) 1)).testBit q =
       (decide (q < 64 * n) && decide (q % 64 < r)) := by
-  rw [nmul, nsub, nshl, Nat.one_shiftLeft, SMn_eq, Nat.one_mul, Nat.mul_comm,
+  rw [r_mul, CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft, SMn_eq, Nat.one_mul, Nat.mul_comm,
     CFSG.KC.Benes.testBit_mul_div (by norm_num) rfl
       (Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.two_pow_pos r) Nat.one_pos)
         (Nat.pow_le_pow_right (by norm_num) hr)), Nat.testBit_two_pow_sub_one]
@@ -445,7 +424,7 @@ theorem wf_bit {n : Nat} {M : List Nat} (h : wfMatn n M = true) :
   by_cases hs : s < M.length
   · have := Nat.eq_of_beq_eq_true (hc s hs)
     rw [Nat.zero_add] at this
-    rw [← this, nland, Nat.testBit_and, testBit_mask n _ _ (by rw [rowsSn_eq]; omega)] at hq
+    rw [← this, CFSG.KC.Benes.nland, Nat.testBit_and, testBit_mask n _ _ (by rw [rowsSn_eq]; omega)] at hq
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hq
     exact hq.2
   · rw [List.getD_eq_default _ _ (by omega), Nat.zero_testBit] at hq
@@ -458,7 +437,9 @@ theorem wf_bit' {n : Nat} {M : List Nat} (h : wfMatn n M = true) {s j t : Nat} (
   rw [rowsSn_eq] at this
   omega
 
-theorem wfMat_eq (M : List Nat) : wfMat M = wfMatn 4370 M := rfl
+theorem wfMat_eq (M : List Nat) : wfMat M = wfMatn 4370 M := by
+  unfold wfMat wfMatn maskS rowsS rowsSn
+  simp only [SM_eq]
 
 @[expose] noncomputable def stripMatG (n : Nat) (S : List Nat) : Matrix (Fin n) (Fin n) (ZMod 2) :=
   fun i j => if (lget S (i.val / 64)).testBit (64 * j.val + i.val % 64) then 1 else 0
@@ -475,7 +456,7 @@ theorem stripMatG_mul {n : Nat} (hn : n ≤ 4416) {A B : List Nat} (hA : A.lengt
     stripMatG n A * stripMatG n B = stripMatG n (A.map (mulSn n B)) := by
   ext i j
   have hi : i.val / 64 < A.length := by omega
-  rw [Matrix.mul_apply, stripMatG_apply, getD_map_of_lt hi,
+  rw [Matrix.mul_apply, stripMatG_apply, LQT.BC.Pf.getD_map_lt hi,
     mulSn_bit n B _ j.val (i.val % 64) (Nat.mod_lt _ (by norm_num)), (wf_bit hB).1,
     decide_eq_true j.isLt, bz_true, mul_one]
   simp only [stripMatG_apply]
@@ -494,7 +475,7 @@ theorem mulWn_nil (n A : Nat) : mulWn n [] A = A := rfl
 theorem mulWn_cons (n : Nat) (B : List Nat) (Ws : List (List Nat)) (A : Nat) :
     mulWn n (B :: Ws) A = mulWn n Ws (mulSn n B A) := by
   change forceB (mulSn n B A) (mulWn n Ws) = _
-  rw [forceB_eq']
+  rw [BenesW.forceB_eq]
 
 theorem stripMatG_foldl {n : Nat} (hn : n ≤ 4416) : ∀ {Ws : List (List Nat)} {A : List Nat},
     (∀ W ∈ Ws, wfMatn n W = true) → A.length = 69 →
@@ -525,7 +506,7 @@ theorem testBit_idSn (n s q : Nat) :
     (idSn n s).testBit q = (decide (q ≥ 4096 * s) &&
       (decide (q - 4096 * s < 65 * rowsSn n s) && decide ((q - 4096 * s) % 65 = 0))) := by
   unfold idSn
-  rw [nshl, nmul, nmul, ndiv, nsub, nshl, Nat.one_shiftLeft, Nat.testBit_shiftLeft]
+  rw [CFSG.KC.Benes.nshl, r_mul, r_mul, CFSG.KC.Benes.ndiv, CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft, Nat.testBit_shiftLeft]
   change (decide (q ≥ 4096 * s) &&
     ((2 ^ (65 * rowsSn n s) - 1) / (2 ^ 65 - 1)).testBit (q - 4096 * s)) = _
   rw [← Nat.one_mul ((2 ^ (65 * rowsSn n s) - 1) / (2 ^ 65 - 1)),
@@ -536,7 +517,7 @@ theorem stripMatG_id {n : Nat} (hn : n ≤ 4416) {L : List Nat}
   ext i j
   rw [stripMatG_apply, Matrix.one_apply, hL]
   have hi : i.val / 64 < 69 := by omega
-  rw [getD_map_of_lt (by simpa using hi), List.getD_eq_getElem?_getD, List.getElem?_range hi,
+  rw [LQT.BC.Pf.getD_map_lt (by simpa using hi), List.getD_eq_getElem?_getD, List.getElem?_range hi,
     Option.getD_some, testBit_idSn]
   have hr := rowsSn_eq n (i.val / 64)
   have hi' := i.isLt
@@ -558,14 +539,14 @@ theorem stripMatG_id {n : Nat} (hn : n ≤ 4416) {L : List Nat}
 
 theorem Q63_eq : Q63 = (2 ^ 3969 - 1) / (2 ^ 63 - 1) := by
   unfold Q63
-  rw [ndiv, nsub, nshl, Nat.one_shiftLeft]
+  rw [CFSG.KC.Benes.ndiv, CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft]
   change (2 ^ 3969 - 1) / 9223372036854775807 = _
   have e : (9223372036854775807 : Nat) = 2 ^ 63 - 1 := by norm_num
   rw [e]
 
 theorem SM63_eq : SM63 = 1 * ((2 ^ 4032 - 1) / (2 ^ 64 - 1)) := by
   unfold SM63
-  rw [ndiv, nsub, nshl, Nat.one_shiftLeft, Nat.one_mul, LM_eq]
+  rw [CFSG.KC.Benes.ndiv, CFSG.KC.Benes.nsub, CFSG.KC.Benes.nshl, Nat.one_shiftLeft, Nat.one_mul, LM_eq]
 
 @[expose] noncomputable def chunk (r q : Nat) : Nat :=
   Nat.shiftLeft (Nat.land (Nat.mul (Nat.land (Nat.shiftRight r (Nat.mul 63 q))
@@ -575,7 +556,7 @@ theorem testBit_chunk (r q P : Nat) :
     (chunk r q).testBit P = (decide (4032 * q ≤ P) && (decide (P - 4032 * q < 3969) &&
       (decide ((P - 4032 * q) % 64 = 0) && r.testBit (63 * q + (P - 4032 * q) % 63)))) := by
   unfold chunk
-  rw [nshl, nland, nmul, nmul, nland, nshr, nmul, Nat.testBit_shiftLeft, Nat.testBit_and]
+  rw [CFSG.KC.Benes.nshl, CFSG.KC.Benes.nland, r_mul, r_mul, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr, r_mul, Nat.testBit_shiftLeft, Nat.testBit_and]
   have e : (9223372036854775807 : Nat) = 2 ^ 63 - 1 := by norm_num
   change (decide (P ≥ 4032 * q) && ((((r >>> (63 * q)) &&& (2 ^ 63 - 1)) * Q63).testBit
     (P - 4032 * q) && SM63.testBit (P - 4032 * q))) = _
@@ -595,7 +576,7 @@ theorem spreadRow_rec (r : Nat) : ∀ m P, (Nat.rec (motive := fun _ => Nat) (na
   | 0, P => by simp
   | m + 1, P => by
     change (Nat.lor _ (chunk r m)).testBit P = true ↔ _
-    rw [nlor, Nat.testBit_or, Bool.or_eq_true, spreadRow_rec r m P]
+    rw [CFSG.KC.Benes.nlor, Nat.testBit_or, Bool.or_eq_true, spreadRow_rec r m P]
     constructor
     · rintro (⟨q, hq, h⟩ | h)
       · exact ⟨q, by omega, h⟩
@@ -639,8 +620,10 @@ theorem spreadRow_eq (r : Nat) : spreadRow r = Nat.rec (motive := fun _ => Nat) 
         (fun acc' => ih (Nat.succ t) acc'))
       (Nat.beq (Nat.shiftRight r n) (nat_lit 0))) blk t acc
 
+set_option shiftLeft.threshold 280000 in
 theorem stripOfBlock_eq (blk : List Nat) : stripOfBlock blk = sob 279680 4370 blk 0 0 := rfl
 
+set_option shiftLeft.threshold 300000 in
 theorem stripOfBlockn_eq (n : Nat) (blk : List Nat) :
     stripOfBlockn n blk = sob 282624 n blk 0 0 := rfl
 
@@ -663,14 +646,14 @@ theorem sob_spec (F n : Nat) : ∀ (blk : List Nat) (t acc : Nat),
     cases hb : Nat.beq (Nat.shiftRight r n) 0
     · left
       change Nat.shiftLeft 1 F = 2 ^ F
-      rw [nshl, Nat.one_shiftLeft]
+      rw [CFSG.KC.Benes.nshl, Nat.one_shiftLeft]
     · have hr : r < 2 ^ n := by
         have := Nat.eq_of_beq_eq_true hb
-        rw [nshr, Nat.shiftRight_eq_div_pow] at this
+        rw [CFSG.KC.Benes.nshr, Nat.shiftRight_eq_div_pow] at this
         exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos n)).1 this
       change forceB _ (fun acc' => sob F n blk (Nat.succ t) acc') = 2 ^ F ∨
         ((∀ r' ∈ r :: blk, r' < 2 ^ n) ∧ forceB _ (fun acc' => sob F n blk (Nat.succ t) acc') = _)
-      rw [forceB_eq']
+      rw [BenesW.forceB_eq]
       rcases sob_spec F n blk (Nat.succ t) _ with h | ⟨h1, h2⟩
       · exact Or.inl h
       · refine Or.inr ⟨?_, ?_⟩
@@ -679,7 +662,7 @@ theorem sob_spec (F n : Nat) : ∀ (blk : List Nat) (t acc : Nat),
           · rw [h']
             exact hr
           · exact h1 r' h'
-        · rw [h2, nlor, nmul, Nat.mul_zero, nlor, Nat.or_zero, nshl, orRows, Nat.or_assoc]
+        · rw [h2, CFSG.KC.Benes.nlor, r_mul, Nat.mul_zero, CFSG.KC.Benes.nlor, Nat.or_zero, CFSG.KC.Benes.nshl, orRows, Nat.or_assoc]
 
 theorem testBit_orRows {j t' : Nat} (ht' : t' < 64) (hj : j < 4410) :
     ∀ (blk : List Nat) (t0 : Nat), (∀ r ∈ blk, r < 2 ^ 4410) → t0 + blk.length ≤ 64 →
@@ -743,9 +726,6 @@ theorem sob_strip {F n : Nat} (hF : 64 * n ≤ F) (hn : n ≤ 4410) {blk : List 
       · have := hT (64 * j + t) (by rw [← h, h2, Nat.zero_or]; exact hb)
         omega
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem rows_of_blocks {F n : Nat} (hF : 64 * n ≤ F) (hn : n ≤ 4410) {R : List (List Nat)}
     {S : List Nat} (hS : wfMatn n S = true)
     (hR : ∀ s < 69, (R.getD s []).length = rowsSn n s ∧ sob F n (R.getD s []) 0 0 = S.getD s 0)
@@ -778,6 +758,7 @@ theorem allBlocks_spec : ∀ {R : List (List Nat)} {S : List Nat} {s0 : Nat}, Al
       have := h2 i (by simp at hi; omega)
       rwa [Nat.succ_eq_add_one, Nat.add_assoc, Nat.add_comm 1 i] at this
 
+set_option shiftLeft.threshold 280000 in
 theorem blockOK_spec {blk : List Nat} {T s : Nat} (h : blockOK blk T s = true) :
     blk.length = rowsSn 4370 s ∧ sob 279680 4370 blk 0 0 = T := by
   unfold blockOK at h
@@ -805,7 +786,7 @@ theorem vInner_eq (ih : Nat → Nat → Nat) : ∀ (blk : List Nat) (v acc : Nat
   | [], v, acc => rfl
   | r :: blk, v, acc => by
     change forceB _ (fun acc' => vInner ih blk (Nat.shiftRight v 1) acc') = _
-    rw [forceB_eq', vInner_eq ih blk, List.length_cons, VL, nshr, nxor, nmul, nland,
+    rw [BenesW.forceB_eq, vInner_eq ih blk, List.length_cons, VL, CFSG.KC.Benes.nshr, CFSG.KC.Benes.nxor, r_mul, CFSG.KC.Benes.nland,
       ← Nat.shiftRight_add, Nat.add_comm 1]
 
 theorem VL_append : ∀ (L1 L2 : List Nat) (v acc : Nat),
@@ -820,11 +801,6 @@ theorem vOuter_eq : ∀ (Rb : List (List Nat)) (v acc : Nat), vOuter Rb v acc = 
   | blk :: Rb, v, acc => by
     change vInner (vOuter Rb) blk v acc = _
     rw [vInner_eq, vOuter_eq Rb, List.flatten_cons, VL_append]
-
-theorem testBit_and_one_mul (v r j : Nat) :
-    ((v &&& 1) * r).testBit j = (v.testBit 0 && r.testBit j) := by
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one v with h | h <;> simp [h]
 
 theorem VL_bit (j : Nat) : ∀ (L : List Nat) (v acc : Nat),
     bz ((VL L v acc).testBit j) = bz (acc.testBit j) +
@@ -951,13 +927,6 @@ theorem foldRows_eq (f : Nat → Nat → Nat → Nat) (M : List Nat) (st : Nat) 
 theorem foldRowsn_eq (n : Nat) (f : Nat → Nat → Nat → Nat) (M : List Nat) (st : Nat) :
     foldRowsn n f M st = fOuter (SMn n) f M 0 st := rfl
 
-theorem foldl_ext {f g : Nat → Nat → Nat} : ∀ (l : List Nat) (st : Nat),
-    (∀ x ∈ l, ∀ st, f st x = g st x) → l.foldl f st = l.foldl g st
-  | [], _, _ => rfl
-  | x :: l, st, h => by
-    rw [List.foldl_cons, List.foldl_cons, h x List.mem_cons_self,
-      foldl_ext l _ (fun y hy => h y (List.mem_cons_of_mem _ hy))]
-
 theorem fInner_eq (S : Nat) (f : Nat → Nat → Nat → Nat) (ih : Nat → Nat → Nat) : ∀ (m T i st : Nat),
     fInner S f ih m T i st =
       ih (i + m) ((List.range m).foldl (fun st x => f (i + x) ((T >>> x) &&& S) st) st)
@@ -965,11 +934,11 @@ theorem fInner_eq (S : Nat) (f : Nat → Nat → Nat → Nat) (ih : Nat → Nat 
   | m + 1, T, i, st => by
     change forceB (f i (Nat.land T S) st)
       (fun st' => fInner S f ih m (Nat.shiftRight T 1) (Nat.succ i) st') = _
-    rw [forceB_eq', fInner_eq S f ih m, List.range_succ_eq_map, List.foldl_cons, List.foldl_map]
+    rw [BenesW.forceB_eq, fInner_eq S f ih m, List.range_succ_eq_map, List.foldl_cons, List.foldl_map]
     have e1 : Nat.succ i + m = i + (m + 1) := by omega
-    rw [e1, Nat.add_zero, Nat.shiftRight_zero, nland, nshr]
+    rw [e1, Nat.add_zero, Nat.shiftRight_zero, CFSG.KC.Benes.nland, CFSG.KC.Benes.nshr]
     congr 1
-    apply foldl_ext
+    apply foldl_congr_mem
     intro x _ st'
     rw [← Nat.shiftRight_add]
     have e2 : Nat.succ i + x = i + Nat.succ x := by omega
@@ -989,10 +958,6 @@ theorem fOuter_eq (S : Nat) (f : Nat → Nat → Nat → Nat) : ∀ (M : List Na
       have e1 : (64 + x) / 64 = x / 64 + 1 := by omega
       have e2 : (64 + x) % 64 = x % 64 := by omega
       rw [e1, e2, List.getD_cons_succ, Nat.add_assoc]
-
-theorem bool_rec_eq {α : Sort _} (x y : α) (b : Bool) :
-    (Bool.rec (motive := fun _ => α) x y b) = if b then y else x := by
-  cases b <;> rfl
 
 theorem log2_lt_of {r st : Nat} (h0 : r ≠ 0) (h1 : r < st) (h2 : r < r ^^^ st) :
     r.log2 < st.log2 := by
@@ -1201,9 +1166,13 @@ theorem stripMatG_linIndep {n : Nat} {M : List Nat} {ι : Type*} (r : ι → Fin
     have h2 := hlog i'
     omega
 
-theorem mulS_eq (Bs : List Nat) (A : Nat) : mulS Bs A = mulSn 4370 Bs A := rfl
+theorem mulS_eq (Bs : List Nat) (A : Nat) : mulS Bs A = mulSn 4370 Bs A := by
+  unfold mulS mulSn
+  simp only [SM_eq]
 
-theorem mulW_eq (Ws : List (List Nat)) (A : Nat) : mulW Ws A = mulWn 4370 Ws A := rfl
+theorem mulW_eq (Ws : List (List Nat)) (A : Nat) : mulW Ws A = mulWn 4370 Ws A := by
+  unfold mulW mulWn
+  simp only [mulS_eq]
 
 theorem idS_eq (s : Nat) : idS s = idSn 4370 s := rfl
 
@@ -1224,7 +1193,7 @@ theorem allStrips_spec {Ws : List (List Nat)} : ∀ {A C : List Nat}, AllStrips 
   | _, _, .nil => rfl
   | _, _, .cons a c as cs hb h => by
     rw [allStrips_spec h, List.map_cons, ← Nat.eq_of_beq_eq_true hb]
-    rfl
+    rw [mulW_eq]
 
 @[expose] def StripShape (n : Nat) (X : List Nat) : Prop :=
   X.length = 69 ∧ ∀ s j t, t < 64 → (X.getD s 0).testBit (64 * j + t) = true → j < n ∧ 64 * s + t < n
@@ -1236,7 +1205,7 @@ theorem stripShape_id (n : Nat) : StripShape n ((List.range 69).map (idSn n)) :=
   refine ⟨by simp, ?_⟩
   intro s j t ht hq
   by_cases hs : s < 69
-  · rw [getD_map_of_lt (by simpa using hs), List.getD_eq_getElem?_getD, List.getElem?_range hs,
+  · rw [LQT.BC.Pf.getD_map_lt (by simpa using hs), List.getD_eq_getElem?_getD, List.getElem?_range hs,
       Option.getD_some, testBit_idSn] at hq
     have hr := rowsSn_eq n s
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hq
@@ -1296,10 +1265,12 @@ theorem wfFold_of (chk : Nat → Nat → Bool) : ∀ (M : List Nat) (s : Nat),
     omega
 
 theorem isId_id : isId ((List.range 69).map (idSn 4370)) = true := by
-  change Nat.beq (wfFold (fun T s => Nat.beq T (idS s)) ((List.range 69).map (idSn 4370)) 0) 69 = true
+  have key : ∀ X : List Nat, isId X = Nat.beq (wfFold (fun T s => Nat.beq T (idS s)) X 0) 69 :=
+    fun X => rfl
+  rw [key]
   rw [wfFold_of _ _ 0 (fun i hi => by
     rw [List.length_map, List.length_range] at hi
-    rw [getD_map_of_lt (by simpa using hi), List.getD_eq_getElem?_getD, List.getElem?_range hi,
+    rw [LQT.BC.Pf.getD_map_lt (by simpa using hi), List.getD_eq_getElem?_getD, List.getElem?_range hi,
       Option.getD_some, Nat.zero_add, idS_eq]
     exact Nat.beq_refl _)]
   simp
@@ -1307,3 +1278,23 @@ theorem isId_id : isId ((List.range 69).map (idSn 4370)) = true := by
 end CFSG.KC.BM.SL
 
 end
+
+namespace CFSG.KC.BM.F4
+open CFSG.KC.BM
+open CFSG.KC.BM.SL
+
+public theorem mulW_cons (B : List Nat) (Ws : List (List Nat)) (A : Nat) :
+    mulW (B :: Ws) A = mulW Ws (mulS B A) := by
+  rw [mulW_eq, mulW_eq, mulS_eq]
+  exact mulWn_cons 4370 B Ws A
+
+end CFSG.KC.BM.F4
+
+namespace CFSG.KC.BM.Reg
+open CFSG.KC.BM.SL
+
+public theorem stripMat_idStrips : stripMat idStrips = 1 := by
+  rw [stripMat_eq]
+  exact stripMatG_id (by norm_num) idStrips_eq
+
+end CFSG.KC.BM.Reg

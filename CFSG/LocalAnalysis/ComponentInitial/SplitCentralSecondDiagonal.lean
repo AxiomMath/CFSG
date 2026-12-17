@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBLocalB
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,7 +52,7 @@ theorem split_central_involution_prevents_second_diagonal {C : CFSG.Assembly.Gro
   have hJ' : CFSG.Assembly.IsComponentOf (L.subgroupOf H) (centralizer ({t} : Set H)) := by
     rw [← isComponentOf_map_iff H.subtype_injective, map_centralizer_singleton_of_injective
       H.subtype_injective, Subgroup.range_subtype, Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact isComponentOf_of_le hL (le_inf hLH hL.1) inf_le_right
+    exact Assembly.IsComponentOf.of_le_of_le hL (le_inf hLH hL.1) inf_le_right
   obtain ⟨-, M, hM, hcase⟩ := hpump H hKH hlocB t ht _ hJ'
   have hMG : CFSG.Assembly.IsComponentOf (M.map H.subtype) H := by
     have h := (isComponentOf_map_iff H.subtype_injective (Q := M) (K := ⊤)).2

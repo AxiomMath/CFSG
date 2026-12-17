@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.PhanD4Dce.CoverNData
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 200000
 
@@ -10,30 +11,16 @@ namespace CFSG.KD.PhanD4Dce
 
 open CFSG.KC.TwDce3
 
-theorem brec_and_true {x y : Bool} (h : Bool.rec (motive := fun _ => Bool) false y x = true) :
-    x = true ∧ y = true := by
-  cases x <;> cases y
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact absurd h (by decide)
-  · exact ⟨rfl, rfl⟩
-
-theorem brec_and_intro {x y : Bool} (hx : x = true) (hy : y = true) :
-    Bool.rec (motive := fun _ => Bool) false y x = true := by
-  subst hx
-  subst hy
-  rfl
-
 theorem allRange_join {P : Nat → Bool} {a : Nat} (m₁ : Nat) : ∀ {m₂ : Nat},
     CFSG.KC.TwDce2.allRange P a m₁ = true → CFSG.KC.TwDce2.allRange P (a + m₁) m₂ = true →
       CFSG.KC.TwDce2.allRange P a (m₁ + m₂) = true
   | 0, h1, _ => h1
   | m₂ + 1, h1, h2 => by
-    have h2' := brec_and_true (show Bool.rec (motive := fun _ => Bool) false (P (Nat.add (a + m₁) m₂))
+    have h2' := KS.SporSch.Pf.band_t (show Bool.rec (motive := fun _ => Bool) false (P (Nat.add (a + m₁) m₂))
       (CFSG.KC.TwDce2.allRange P (a + m₁) m₂) = true from h2)
     show Bool.rec (motive := fun _ => Bool) false (P (Nat.add a (m₁ + m₂)))
       (CFSG.KC.TwDce2.allRange P a (m₁ + m₂)) = true
-    refine brec_and_intro (allRange_join m₁ h1 h2'.1) ?_
+    refine oBandI (allRange_join m₁ h1 h2'.1) ?_
     have e : Nat.add a (m₁ + m₂) = Nat.add (a + m₁) m₂ := by
       simp only [Nat.add_eq]
       omega

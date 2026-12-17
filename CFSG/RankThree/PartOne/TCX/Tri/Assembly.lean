@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.TCX.Transport
 public import CFSG.RankThree.PartOne.TCX.Interface
 public import CFSG.RankThree.PartOne.S11c.Sec66PSUFrame
 public import CFSG.RankThree.PartOne.K128.D4Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,11 +34,11 @@ theorem threeCompT_trialityD4 : ThreeCompT .trialityD4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, hKf, hKfin, σ, δ₀, φ, hKcard, hσ, hδ₀, hδ₀ord, hzp⟩ :=
     stdForm_trialityD4 hp hp5 hM hαp hαinn
-  have hadm := statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   have hn0 : n = 0 := hadm.2.2
   subst hn0
   have hm1 : 1 ≤ p * f₀ := hadm.2.1
-  have hch := chevalleyModel_of_lieModel (by decide) (by decide) (by decide) hM
+  have hch := chevalleyModel_of_lieModel_exc (by decide) (by decide) (by decide) hM
   have hH : Holds (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) 2 :=
     (holds_of_twistedChevalleyModel hm1 hch.2).of_mulEquiv φ
   have hpf : 1 ≤ 3 * (p * f₀) := by omega
@@ -116,7 +117,7 @@ theorem threeCompT_trialityD4 : ThreeCompT .trialityD4 := by
       SingleLayerData p α (Subgroup.centralizer ({x} : Set T)) := fun hlay => by
     have hlay' : SingleLayerData p α'
         ((Subgroup.centralizer ({x} : Set T)).map φ.toMonoidHom) := by
-      rw [map_centralizer_singleton_mulEquiv']
+      rw [lmap_centralizer]
       exact singleLayerData_of_zpowers_eq hp.pos hzp hβp hlay
     exact singleLayerData_of_mulEquiv (p := p) φ hαφ hlay'
   refine ⟨fun D hD hDst => ?_, fun S hS hS2 hSα hxS => ?_⟩

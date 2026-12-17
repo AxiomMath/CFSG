@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64F
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,21 +14,9 @@ section Dihedral
 
 variable {Q : Type*} [Group Q] {a b : Q}
 
-theorem dihedral_conj (ha : a * a = 1) (hb : b * b = 1) : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  rw [mul_inv_rev, ha', hb', ← mul_assoc, ha, one_mul]
-
-theorem dihedral_conj_zpow (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
-    a * (a * b) ^ i * a⁻¹ = ((a * b) ^ i)⁻¹ := by
-  have h := dihedral_conj ha hb
-  have : a * (a * b) ^ i * a⁻¹ = (a * (a * b) * a⁻¹) ^ i := by
-    rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
-  rw [this, h, inv_zpow]
-
 theorem dihedral_zpow_mul (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
     (a * b) ^ i * a = a * (a * b) ^ (-i) := by
-  have h := dihedral_conj_zpow ha hb (-i)
+  have h := conj_zpow_mul_pair ha hb (-i)
   have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   rw [zpow_neg, inv_inv] at h
   calc (a * b) ^ i * a = (a * ((a * b) ^ i)⁻¹ * a⁻¹) * a := by rw [h]

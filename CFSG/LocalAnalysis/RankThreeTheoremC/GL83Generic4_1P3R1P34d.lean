@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointPlane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
 import CFSG.RankThree.PartOne.HNB.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,25 +18,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem p34_mem_normalizer_commutator {A D : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hD : g ∈ normalizer (D : Set G)) :
-    g ∈ normalizer ((⁅A, D⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hD ⊢
-  rw [Subgroup.map_commutator, hA, hD]
-
-omit [Finite G] in
-theorem p34_mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hA, hB]
-
-omit [Finite G] in
-theorem p34_mem_normalizer_centralizer_of_le {L : Subgroup G} {g : G}
-    (hg : g ∈ centralizer (L : Set G)) :
-    g ∈ normalizer ((centralizer (L : Set G) : Subgroup G) : Set G) :=
-  normalizer_le_normalizer_centralizer L (centralizer_le_normalizer L hg)
 
 theorem p34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
     (hKM : CFSG.AGLEmbeddingD2.KFactM11Three) (hKA : KFactM11TwoSignalizer)
@@ -50,7 +35,7 @@ theorem p34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1
   have hQsyl : IsSylowOf 3 Q C := hgen.2.2.1
   have hQab : IsMulCommutative Q := p34_isMulCommutative_of_isSylowOf hY hKM hKA hQsyl
   have hQc : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hQab ha hb
+    szb_comm_of_isMulComm hQab ha hb
   set T₀ : Subgroup G := pCoreOf 2 M with hT₀
   have hT₀2 : IsPGroup 2 T₀ := CFSG.PreuniquenessRankFour.Helpers.pCoreOf_isPGroup 2 M
   have hMT₀ : M ≤ normalizer (T₀ : Set G) :=
@@ -62,7 +47,7 @@ theorem p34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1
   have hQL : Q ≤ centralizer (L₀ : Set G) := fun q hq =>
     mem_centralizer_iff.mpr fun l hl => hQc l (hL₀Q hl) q hq
   have hQA : Q ≤ normalizer (A : Set G) := fun q hq =>
-    p34_mem_normalizer_inf (hMT₀ (hQM hq)) (p34_mem_normalizer_centralizer_of_le (hQL hq))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMT₀ (hQM hq)) (p34_mem_normalizer_centralizer_of_le (hQL hq))
   have hQD : Q ≤ normalizer (D : Set G) := fun q hq =>
     centralizer_le_normalizer D (mem_centralizer_iff.mpr fun d hd => hQc d (hDQ hd) q hq)
   have hDA : D ≤ normalizer (A : Set G) := fun d hd => hQA (hDQ hd)
@@ -81,12 +66,12 @@ theorem p34_false_of_bad_conj_line (hS : Setting G) (hU0 : FullCoreLocal G) (hD1
       exact Nat.Coprime.pow _ _ (by norm_num)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hnil : Group.IsNilpotent A := hA2.isNilpotent
-    exact CFSG.RankThree.PartOne.HNB.commutator_double_eq_self_of_coprime_solvable D A hDA hcop
+    exact GL83.commutator_double_eq_self D A hDA hcop
       inferInstance
   have hT2 : IsPGroup 2 T := hA2.to_le hTA
   have hTL : T ≤ centralizer (L₀ : Set G) := hTA.trans inf_le_right
   have hQT : Q ≤ normalizer (T : Set G) := fun q hq =>
-    p34_mem_normalizer_commutator (hQA hq) (hQD hq)
+    mem_normalizer_commutator_of_mem (hQA hq) (hQD hq)
   set κ : G →* G := (MulAut.conj g⁻¹).toMonoidHom with hκ
   have hκinj : Function.Injective κ := (MulAut.conj g⁻¹).injective
   have hxL : g * x * g⁻¹ ∈ L₀ := hg ▸ ⟨x, mem_zpowers x, rfl⟩

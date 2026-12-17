@@ -23,8 +23,4 @@ theorem le_normalizer_L_of (h1332 : Stmt13_3_2) (h : Hyp147 G T L V) {X : Subgro
   rw [← huniq M' hM'max (hLTX.trans hXM')]
   exact hXM'
 
-theorem card_of_lieModel_psl_three_two {X : Type} [Group X] (h : LieModel X .PSL 3 2 1) :
-    Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two (h.statedClassicalModel (by decide))
-
 end CFSG.Quasithin.H13.L32A.C

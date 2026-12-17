@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22Data
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLatAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -131,12 +135,12 @@ theorem a312For_M22_closure
     have hcomm : ⁅Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]},
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]}⁆ ≤
           Subgroup.closure {g | g ∈ p5Gens} :=
-      commutator_le_of_card_eq_two_mul hAL (by rw [hcardj, hAcard])
+      commutator_le_of_card_two_mul hAL (by rw [hcardj, hAcard])
     have hperf : ⁅Subgroup.closure {g | g ∈ p5Gens}, Subgroup.closure {g | g ∈ p5Gens}⁆ =
         Subgroup.closure {g | g ∈ p5Gens} := perfect_of_perfOK (rawIsEnc 22) perf5_ok
-    have hsimple := Seven.alt5_simple
+    have hsimple := isSimpleGroup_alt5
     have hext := isExt_of_perfectCore_ext (M := Mgrp) hB hAL hLM hcomm hperf hPL
-      Seven.alt5_nonabelian V hVc hVsq hVcard e
+      RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian V hVc hVsq hVcard e
     iterate 10 right
     left
     left
@@ -162,12 +166,12 @@ theorem a312For_M22_closure
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[3]}⁆ ≤
           Subgroup.closure {g | g ∈ l6Gens} := by
       rw [← hLA]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     have hperf : ⁅Subgroup.closure {g | g ∈ l6Gens}, Subgroup.closure {g | g ∈ l6Gens}⁆ =
         Subgroup.closure {g | g ∈ l6Gens} := perfect_of_perfOK (rawIsEnc 22) perf6_ok
-    have hsimple := Seven.alt6_simple
+    have hsimple := isSimpleGroup_alt6
     have hext := isExt_of_perfectCore_ext (M := Mgrp) hB hAL hLM hcomm hperf hPL
-      Seven.alt6_nonabelian V hVc hVsq hVcard e
+      LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian V hVc hVsq hVcard e
     iterate 10 right
     left
     left
@@ -206,3 +210,43 @@ theorem m22 : FamM22 := by
     (M22Lat.a312For_M22 (CFSG.LocalCores.isQuasisimple_of_mulEquiv e' hq))
 
 end CFSG.QuasithinUnique.Vol2Native.A312L
+
+end
+
+namespace CFSG.Quasithin.A38c14
+open Equiv
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Vol2Native.A312L
+open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
+open CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
+
+public theorem card_Mgrp : Nat.card Mgrp = 443520 :=
+  cert.card_m (rawIsEnc 22) (LatCert.closedOK_of_check cert_check)
+    (LatCert.sizesOK_of_check cert_check)
+
+end CFSG.Quasithin.A38c14
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KH.M22Block
+open Equiv
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Vol2Native.A312L
+open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
+open CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
+open CFSG.Quasithin.A38c14
+open scoped commutatorElement
+open CFSG.Quasithin hiding lemma_1_2_1_one lemma_1_2_1_two lemma_1_2_4_exists lemma_1_2_4_unique lemma_1_2_4_existsUnique normal_conjClosure_of_pCoreOf_ne_bot
+
+public theorem isQuasisimple_Mgrp :
+    CFSG.IsQuasisimple ↥Mgrp := by
+  have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M22 :=
+    CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
+  have : IsSimpleGroup ↥Mgrp := (MulEquiv.subgroupCongr mGens_closure).isSimpleGroup
+  refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ?_).1
+  by_contra h
+  push Not at h
+  let _ : CommGroup ↥Mgrp := { (inferInstance : Group ↥Mgrp) with mul_comm := h }
+  have hp := IsSimpleGroup.prime_card (α := ↥Mgrp)
+  rw [card_Mgrp] at hp
+  norm_num at hp
+
+end CFSG.Quasithin.Vol2.Ch10.SecB.C10KH.M22Block

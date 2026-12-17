@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B4Norm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,11 +13,6 @@ namespace C10
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z g : G} {B E : Subgroup G}
-
-omit [Finite G] in
-theorem kappa_eq_one_iff (E : Subgroup G) (x : ↥(normalizer (E : Set G))) :
-    E.normalizerMonoidHom x = 1 ↔ (x : G) ∈ centralizer (E : Set G) := by
-  rw [← MonoidHom.mem_ker, Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf]
 
 omit [Finite G] in
 theorem range_kappa (E : Subgroup G) : E.normalizerMonoidHom.range = secNb E := by
@@ -39,7 +35,7 @@ theorem two_elt_cent_le (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) :
   have hxO : x ∈ E ⊔ oddCoreIn (normalizer (E : Set G)) := by rw [← hCE]; exact hx
   have hcomm : ∀ a ∈ E, ∀ b ∈ oddCoreIn (normalizer (E : Set G)), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hOle hb) a ha
-  obtain ⟨a, haE, b, hbO, rfl⟩ := A3.exists_mul_of_comm hcomm hxO
+  obtain ⟨a, haE, b, hbO, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hxO
   rcases k with _ | j
   · simp only [pow_zero, pow_one] at hk
     rw [hk]
@@ -52,7 +48,7 @@ theorem two_elt_cent_le (F : Sec8T84Base) (hE : Sec8E G t L S z g B E) :
       exact hk
     have hdvd : orderOf b ∣ 2 ^ (j + 1) := orderOf_dvd_of_pow_eq_one hbpow
     have hbodd : Odd (orderOf b) :=
-      Odd.of_dvd_nat (odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ hbO)
+      Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ hbO)
     have hcop : Nat.Coprime (orderOf b) (2 ^ (j + 1)) :=
       (hbodd.coprime_two_right).pow_right (j + 1)
     have hborder : orderOf b = 1 :=

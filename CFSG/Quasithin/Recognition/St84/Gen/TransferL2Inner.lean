@@ -97,7 +97,7 @@ theorem exists_mul_inv_commutator_mem_pCoreOf_of_isL2Quot_of_commutator_mem {L T
   have hker : ∀ x : ↥L, α x = 1 ↔ (x : G) ∈ Q := by
     intro x
     rw [← MonoidHom.mem_ker, hαker]
-    exact (CFSG.mem_openPCoreOf_iff x).symm
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).symm
   have hQL : Q ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
   have hcQ : c ∈ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L hcL

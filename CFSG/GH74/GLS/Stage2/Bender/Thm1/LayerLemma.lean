@@ -15,10 +15,6 @@ section Layer
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem Fm_nilpotent (M : Subgroup G) : Group.IsNilpotent ↥(Fm M) :=
-  Group.nilpotent_of_mulEquiv (G := ↥(fittingSubgroup ↥M))
-    ((fittingSubgroup ↥M).equivMapOfInjective M.subtype M.subtype_injective)
-
 theorem centralizes_Em {M N X : Subgroup G} (hXN : X ≤ N) (hXF : X ≤ Fm M) (hEM : Em N ≤ M) :
     X ≤ centralizer (Em N : Set G) := by
   set E : Subgroup ↥N := layer ↥N with hE

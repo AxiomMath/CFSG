@@ -12,7 +12,9 @@ import CFSG.ClassicalInvolution.Asc77.WP3FrameBootTwinLift
 import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
-import CFSG.ClassicalInvolution.Balance.WeakFrame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.ClassicalInvolution.Balance.WeakFrame.Exact
 
 public section
 
@@ -35,16 +37,6 @@ local notation "LTag" => CFSG.Assembly.LowTwoRank.StatedLieTag
 section Elements
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
-
-theorem exists_order_four {N : Subgroup G} {w : G} (hN : IsClassicalMember p f N w)
-    (hodd : Odd (Nat.card (GaloisField p f))) :
-    ∃ a ∈ N, a * a * w⁻¹ ∈ oddCoreIn N ∧ ∃ k ∈ N, a * k * a⁻¹ * k⁻¹ ∉ oddCoreIn N :=
-  CFSG.ClassicalInvolution.Asc77.exists_order_four hN hodd
-
-omit [Finite G] in
-theorem exists_zpowers_involution_of_sq_mem {x : G} {N : Subgroup G} (hN : Odd (Nat.card N))
-    (hx2 : x * x ∈ N) : ∃ u ∈ Subgroup.zpowers x, u * u = 1 ∧ u * x⁻¹ ∈ N :=
-  CFSG.ClassicalInvolution.Asc77.exists_zpowers_involution_of_sq_mem hN hx2
 
 end Elements
 
@@ -85,7 +77,7 @@ variable (C : TwinShapeCtx p f Ω z)
 
 theorem exists_lift (S : C.Spec) : Nonempty (TwinLift C) := by
   classical
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField C.hp C.hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField C.hp C.hq
   have hzC := XCtx.hzC z
   have hz2 : z * z = 1 := C.hKz.sq
   obtain ⟨T, hTΩ, hTcl, hTmod⟩ := C.exists_twin S
@@ -95,8 +87,8 @@ theorem exists_lift (S : C.Spec) : Nonempty (TwinLift C) := by
   have hKmod : modOdd z C.K = (C.psi C.i₀).range := by
     have := S.hK₀
     rwa [C.exactCore_K] at this
-  obtain ⟨a, haK, ha2, k, hkK, hka⟩ := exists_order_four hKcl hodd
-  obtain ⟨a', ha'T, ha'2, -⟩ := exists_order_four hTcl hodd
+  obtain ⟨a, haK, ha2, k, hkK, hka⟩ := Asc77.exists_order_four hKcl hodd
+  obtain ⟨a', ha'T, ha'2, -⟩ := Asc77.exists_order_four hTcl hodd
   have haC : a ∈ Subgroup.centralizer ({z} : Set G) := hKC haK
   have ha'C : a' ∈ Subgroup.centralizer ({z} : Set G) := hTC ha'T
   have hkC : k ∈ Subgroup.centralizer ({z} : Set G) := hKC hkK
@@ -213,7 +205,7 @@ theorem exists_lift (S : C.Spec) : Nonempty (TwinLift C) := by
   obtain ⟨w, hw⟩ := C.hΩ.classical N hN.1
   have hwC := C.involution_mem_centralizer hN hw
   have hwE := C.involution_mem_exactCore hN hw
-  have hwsq := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hwsq := (IsClassicalMember.isCentralInvolution hw).sq
   have hwbar : oddQuotMk z ⟨w, hwC⟩ ∈ (C.psi C.i₁).range := by
     have := oddQuotMk_mem_modOdd hwE hwC
     rw [hNmod] at this
@@ -256,7 +248,7 @@ theorem exists_lift (S : C.Spec) : Nonempty (TwinLift C) := by
     rw [this]
     exact modOdd_conjSub_of_mem_oddCoreIn ho
   have hzfix : ∀ o : G, o ∈ Subgroup.centralizer ({z} : Set G) → o * z * o⁻¹ = z :=
-    fun o ho => conj_eq_of_mem_centralizer_singleton ho
+    fun o ho => t_conj_of_mem_C ho
   have hubar : oddQuotMk z ⟨o₁ * u₀ * o₁⁻¹, huC⟩ =
       oddQuotMk z ⟨a, haC⟩ * oddQuotMk z ⟨a', ha'C⟩ :=
     (hbar o₁ u₀ ho₁ ho₁C hu₀C huC).trans hu₀bar

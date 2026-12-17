@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1Slim
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Link
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

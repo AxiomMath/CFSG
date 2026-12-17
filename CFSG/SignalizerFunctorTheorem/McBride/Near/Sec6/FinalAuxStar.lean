@@ -22,11 +22,11 @@ theorem thetaStarFun_le (a : G) : thetaStarFun p A θ a ≤ θ a :=
 
 theorem admits_thetaStarFun (hθ : NearFunctor p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     Admits A (thetaStarFun p A θ a) :=
-  (admits_perfRes (hθ.isFunctor.normalized a ha ha1)).sup
+  (Thm53A.admits_perfRes (hθ.isFunctor.normalized a ha ha1)).sup
     (Admits.inf (hθ.isFunctor.normalized a ha ha1) (admits_sTwo hθ))
 
 theorem admits_perfRes_inf (a : G) : Admits (θ a ⊓ sTwo p A θ) (perfRes (θ a)) :=
-  inf_le_left.trans (admits_perfRes (admits_self (θ a)))
+  inf_le_left.trans (Thm53A.admits_perfRes (admits_self (θ a)))
 
 theorem coprime_perfRes_sup (hθ : NearFunctor p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     Nat.Coprime p (Nat.card (perfRes (θ a) ⊔ (θ a ⊓ sTwo p A θ) : Subgroup G)) :=
@@ -58,7 +58,7 @@ theorem cenIn_perfRes_le
   have hF := hθ.isFunctor
   have hQ := cenIn_inf_sTwo_le hθ ha ha1 hb hb1
   by_cases hsa : Group.IsSolvable (θ a)
-  · have hbot := (perfRes_eq_bot_iff (θ a)).mpr hsa
+  · have hbot := (Thm53A.perfRes_eq_bot_iff (θ a)).mpr hsa
     intro x hx
     have : x ∈ perfRes (θ a) := hx.1
     rw [hbot, Subgroup.mem_bot] at this
@@ -91,14 +91,14 @@ theorem cenIn_perfRes_le
       have hEq := h.perfRes_thetaOf_eq_kOf hB1 hBA hsB
       intro x hx
       have h1 : x ∈ perfRes (thetaOf θ B) := hEq ▸ hP hx
-      exact le_sup_left (b := θ b ⊓ sTwo p A θ) (perfRes_mono hb' h1)
+      exact le_sup_left (b := θ b ⊓ sTwo p A θ) (Thm53A.perfRes_mono hb' h1)
 
 theorem balance_thetaStarFun
     {a b : G} (ha : a ∈ A) (ha1 : a ≠ 1) (hb : b ∈ A) (hb1 : b ≠ 1) :
     thetaStarFun p A θ a ⊓ Subgroup.centralizer {b} ≤ thetaStarFun p A θ b := by
   have hθ := h.hyp.nearFunctor
   have hcop := coprime_perfRes_sup hθ ha ha1
-  have hAP : Admits A (perfRes (θ a)) := admits_perfRes (hθ.isFunctor.normalized a ha ha1)
+  have hAP : Admits A (perfRes (θ a)) := Thm53A.admits_perfRes (hθ.isFunctor.normalized a ha ha1)
   have hAQ : Admits A (θ a ⊓ sTwo p A θ) :=
     Admits.inf (hθ.isFunctor.normalized a ha ha1) (admits_sTwo hθ)
   have hsup := cenIn_sup_le_sup hθ.prime hθ.elemAbelian hAP hAQ (admits_perfRes_inf a) hcop hb

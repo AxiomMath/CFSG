@@ -145,7 +145,7 @@ theorem p23_conj_e_mod_t (hc : P23Cfg n Y R S t K' W u e g) {C : Subgroup Y}
       (∀ y ∈ A ⊔ B, y * w = w * y) → w = 1 ∨ w = T :=
     fun hw hc' => F7Y.eq_of_comm_sup hz hsA hsB h8A h8B nA nB hcommAB hw hc'
   have hXAB : conjSub X (A ⊔ B) = A ⊔ B := by
-    rw [Sec13.L94T.conjSub_sup_eq]
+    rw [Sec7.conjSub_sup_eq]
     rcases hXA with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2]
     · rw [h1, h2, sup_comm]

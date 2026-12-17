@@ -6,6 +6,9 @@ public import CFSG.GH74.GLS.Stage2.OddAut.FixedCore
 public import CFSG.RankThree.PartTwo.KFacts.AutG2
 public import CFSG.RankThree.SteinbergR3ESmallReeCosetDescent
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -45,7 +48,7 @@ theorem g2FieldHom_faithful (σ : K ≃+* K) (hσ : IsInnerAut (g2FieldHom K σ)
       change exactNormalAut Tag.G2 K 1 (fr ^ j) 0 = _
       rw [finiteExceptionalAut_pow_two_mul]
       exact exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2 (σ := fr ^ j)
-        (ringAut_pow_apply_of_frobenius hfr j)
+        (pow_apply_eq_pow_of_frobenius hfr j)
     have h2 : Θ (g2FieldHom K (fr ^ j)) = Multiplicative.ofAdd ((2 * j : ℕ) : ZMod (2 * f)) :=
       hΘ1 _ 1 (2 * j) (by rw [h1, map_one, one_mul])
     have h3 : g2FieldHom K (fr ^ j) ∈ Θ.ker := by
@@ -56,7 +59,7 @@ theorem g2FieldHom_faithful (σ : K ≃+* K) (hσ : IsInnerAut (g2FieldHom K σ)
     have h4 : 2 * f ∣ 2 * j := (ZMod.natCast_eq_zero_iff _ _).1 h3'
     have h5 : f ∣ j := Nat.dvd_of_mul_dvd_mul_left (by norm_num) h4
     rw [← orderOf_dvd_iff_pow_eq_one.1 (hord ▸ h5)]
-  · have h5 := five_le_of_ne_three hp hp2 hp3
+  · have h5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
     have h4 : 4 ≤ Nat.card K := by
       rw [hK]
       calc 4 ≤ 5 := by norm_num
@@ -96,7 +99,7 @@ theorem g2_three_odd_nf {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
       ReeTag.G2.finiteExceptionalAut K ^ (2 * j) := by
     rw [finiteExceptionalAut_pow_two_mul]
     exact exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2 (σ := fr ^ j)
-      (ringAut_pow_apply_of_frobenius hfr j)
+      (pow_apply_eq_pow_of_frobenius hfr j)
   refine ⟨g, fr ^ j, ?_⟩
   rw [h1, ← hj]
   exact hk
@@ -107,7 +110,7 @@ theorem g2_nf_of_ne_three (hp3 : p ≠ 3) (α : MulAut (adjointGroup Tag.G2 K)) 
   classical
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact (pow_pos hp.pos f).ne')
   have hchar : CharP K p := finite_field_prime_power_characteristic hp hf hK
-  have h5 := five_le_of_ne_three hp hp2 hp3
+  have h5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 ≤ 5 := by norm_num
@@ -179,7 +182,7 @@ theorem g2_field_descent_of_nf {r : ℕ} (hr : r.Prime)
     rw [hm]
     exact Nat.mul_div_cancel_left m hr.pos
   set τ : K ≃+* K := fr ^ m with hτ
-  have hτc : ∀ c, τ c = c ^ p ^ m := ringAut_pow_apply_of_frobenius hfr m
+  have hτc : ∀ c, τ c = c ^ p ^ m := pow_apply_eq_pow_of_frobenius hfr m
   have hτr : τ ^ r = 1 := by
     rw [hτ, ← pow_mul, show m * r = f by rw [hm]; ring, ← hord, pow_orderOf_eq_one]
   obtain ⟨j, hj⟩ : ∃ j : ℕ, fr ^ j = σ' := by
@@ -274,7 +277,7 @@ theorem eq_one_of_forall_fixedFieldImage_faithful {σ : K ≃+* K}
     have h1 := hfix ⟨ι j', hj'C⟩ hj'J
     change (g : ModGL τ K) * Units.map (entrywiseHom φ.toRingHom) (ι j') *
       (g : ModGL τ K)⁻¹ = ι j' at h1
-    rw [← hgg', units_map_entrywiseHom_baseChangeGL_restrict, ← map_inv, ← map_mul,
+    rw [← hgg', LieType.Chevalley.entrywise_baseChangeGL_fixSubfieldRestrict, ← map_inv, ← map_mul,
       ← map_mul] at h1
     exact hιinj h1
   obtain ⟨hg1, hψ1⟩ := hfaith ⟨g', hg'⟩ ψ hid
@@ -444,7 +447,7 @@ theorem g2_false_of_field {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
           g2FieldHom K τ * (MulAut.conj g * g2FieldHom K ρ) := by rw [← hg]; exact hcomm
       have h2' : g2FieldHom K τ * MulAut.conj g = MulAut.conj (g2FieldHom K τ g) *
           g2FieldHom K τ := by
-        have := mul_mulAutConj_mul_inv (g2FieldHom K τ) g
+        have := Fischer.mul_conj_mul_inv (g2FieldHom K τ) g
         calc g2FieldHom K τ * MulAut.conj g
             = (g2FieldHom K τ * MulAut.conj g * (g2FieldHom K τ)⁻¹) * g2FieldHom K τ := by group
           _ = _ := by rw [this]
@@ -459,7 +462,7 @@ theorem g2_false_of_field {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
       have h4 : MulAut.conj g = MulAut.conj (g2FieldHom K τ g) := mul_right_cancel h3'
       have hinj : Function.Injective
           (MulAut.conj : adjointGroup Tag.G2 K →* MulAut (adjointGroup Tag.G2 K)) :=
-        mulAut_conj_injective_of_center_bot hcenter
+        conj_injective_of_center_bot hcenter
       exact (hinj h4).symm
     have hgJ : (g : ModGL Tag.G2 K) ∈ fixedFieldImage Tag.G2 τ :=
       (g2_mem_fixSub_iff τ g).1 hgfix
@@ -487,7 +490,7 @@ theorem g2_false_of_field {p f r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
     have hlk : ∀ x : fixSubfield τ, x ^ p ^ l = x := by
       intro x
       have h1 := hρk x x.2
-      rw [← hl, ringAut_pow_apply_of_frobenius hfr l] at h1
+      rw [← hl, pow_apply_eq_pow_of_frobenius hfr l] at h1
       exact Subtype.ext (by simpa using h1)
     have hml : f / r ∣ l := dvd_of_forall_pow_prime_pow_eq hp (fixSubfield τ) hkcard hlk
     have hρr : ρ ^ r = 1 := by

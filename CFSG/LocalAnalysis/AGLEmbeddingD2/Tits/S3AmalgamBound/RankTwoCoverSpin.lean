@@ -7,6 +7,8 @@ public import CFSG.LieType.Universal.Spin.Datum
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -37,25 +39,10 @@ theorem rk1_ubarD (hn : 3 ≤ n) (k : Fin n) :
   exact rank_nodeN (distinct4_node hn k)
 
 omit [Finite F] in
-theorem sl2_cube : (upperSL2 (1 : F) * lowerSL2 1) ^ 3 = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  rw [pow_three]
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  have e1 : ((upperSL2 (1 : F) : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      !![1, 1; 0, 1] := rfl
-  have e2 : ((lowerSL2 (1 : F) : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      !![1, 0; 1, 1] := rfl
-  rw [e1, e2]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two] <;> grind
-
-omit [Finite F] in
 theorem ubarD_pow_three (hn : 3 ≤ n) (k : Fin n) : (ubarD (F := F) hn k) ^ 3 = 1 := by
   have : ubarD (F := F) hn k = rankOneD F hn k (upperSL2 1 * lowerSL2 1) := by
     rw [map_mul, rankOneD_upperSL2, rankOneD_lowerSL2]; rfl
-  rw [this, ← map_pow, sl2_cube, map_one]
+  rw [this, ← map_pow, StandardType.AutOm.upper_mul_lower_pow_three, map_one]
 
 omit [Finite F] in
 theorem ubarD_ne_one (hn : 3 ≤ n) (k : Fin n) : ubarD (F := F) hn k ≠ 1 := by
@@ -63,13 +50,6 @@ theorem ubarD_ne_one (hn : 3 ≤ n) (k : Fin n) : ubarD (F := F) hn k ≠ 1 := b
   have := rk1_ubarD (F := F) hn k
   rw [h, map_one, Units.val_one] at this
   simp [rk1] at this
-
-omit [Finite F] [CharP F 2] in
-theorem eq_zero_or_one_of_card_two (hF : Nat.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · exact Or.inr ((hy c hc).trans (hy 1 one_ne_zero).symm)
 
 omit [Finite F] in
 theorem hom_pow_three (φ : Multiplicative F →* spinGroup (quadPlus n F)) (c : F) :
@@ -88,8 +68,8 @@ theorem mul_eq_ubarD (hF : Nat.card F = 2) (hn : 3 ≤ n) (k : Fin n)
   obtain ⟨cy, rfl⟩ := hy
   obtain ⟨c, rfl⟩ := Multiplicative.ofAdd.surjective cx
   obtain ⟨d, rfl⟩ := Multiplicative.ofAdd.surjective cy
-  rcases eq_zero_or_one_of_card_two hF c with rfl | rfl <;>
-    rcases eq_zero_or_one_of_card_two hF d with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hF c with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card hF d with rfl | rfl
   · exact absurd (by simp) h1
   · simp only [ofAdd_zero, map_one, one_mul] at h3 h1 ⊢
     rw [hom_pow_three] at h3
@@ -98,23 +78,6 @@ theorem mul_eq_ubarD (hF : Nat.card F = 2) (hn : 3 ≤ n) (k : Fin n)
     rw [hom_pow_three] at h3
     exact absurd h3 h1
   · rfl
-
-theorem zpow_cases {G : Type*} [Group G] {u : G} (h : u ^ 3 = 1) (m : ℤ) :
-    u ^ m = 1 ∨ u ^ m = u ∨ u ^ m = u⁻¹ := by
-  obtain ⟨q, r, hm, hr0, hr3⟩ : ∃ q r : ℤ, m = 3 * q + r ∧ 0 ≤ r ∧ r < 3 :=
-    ⟨m / 3, m % 3, by omega, by omega, by omega⟩
-  have hq : u ^ (3 * q) = 1 := by
-    rw [zpow_mul]
-    simp [h]
-  have : u ^ m = u ^ r := by rw [hm, zpow_add, hq, one_mul]
-  rw [this]
-  obtain rfl | rfl | rfl : r = 0 ∨ r = 1 ∨ r = 2 := by omega
-  · left; simp
-  · right; left; simp
-  · right; right
-    have : u * u ^ 2 = 1 := by rw [← pow_succ']; exact h
-    simp only [zpow_ofNat]
-    exact (eq_inv_of_mul_eq_one_right this).symm.symm
 
 omit [Finite F] in
 theorem rk1_conj_zpow_ubarD (hn : 3 ≤ n) (k : Fin n) (m : ℤ) (g : spinGroup (quadPlus n F)) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWitOrthTypeD4
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthCrAux
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthCoord
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthPolar
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem owR34_alphaD4_apply (i : Fin 4) (v : Fin 4 → ZMod 3) :
   rfl
 
 theorem owR34_alphaD4_self (i : Fin 4) : owR34_alphaD4 i (owR34_aD4 i) = 2 := by
-  rw [owR34_alphaD4_apply, owR34_cartanD4 i i, owR34_diagD4 i]
+  rw [owR34_alphaD4_apply, owR34_cartanD4 i i, owR34_diagD4 i.rev]
 
 noncomputable def owR34_sD4 (i : Fin 4) :
     (Fin 4 → ZMod 3) ≃ₗ[ZMod 3] (Fin 4 → ZMod 3) :=
@@ -54,7 +55,8 @@ theorem owR34_hs_D4 : ∀ i v, owR34_sD4 i v = v - owR34_alphaD4 i v • owR34_a
   simp only [owR34_sD4, Module.reflection_apply]
 
 theorem owR34_hP_D4 : ∀ i j : Fin 4,
-    owR34_alphaD4 i (owR34_aD4 j) = (CartanMatrix.D 4 i j : ZMod 3) := by
+    owR34_alphaD4 i (owR34_aD4 j) =
+      ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j : ZMod 3) := by
   intro i j
   rw [owR34_alphaD4_apply]
   exact owR34_cartanD4 i j

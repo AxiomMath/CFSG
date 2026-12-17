@@ -135,8 +135,8 @@ theorem sq_eq_one_of_blockPairSU4_mem_scalars {q : ℕ} (hq : 1 ≤ q)
   have e33 := e 3 3
   simp [coe_blockPairSU4, coe_blockPairGL4, diagMat4, Matrix.GeneralLinearGroup.coe_scalar,
     Matrix.scalar_apply] at e00 e01 e10 e11 e22 e23 e32 e33
-  have d1 := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.1.2
-  have d2 := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.2.2
+  have d1 := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.1.2
+  have d2 := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.2.2
   rw [Matrix.det_fin_two] at d1 d2
   have hrr1 : (c : K) * c = 1 := by
     rw [← e00, ← e11, ← e01, ← e10] at d1

@@ -49,10 +49,6 @@ theorem exists_hom (hXY : ∀ x ∈ X, ∃ y ∈ Y, ∀ v, p (x v) = y (p v))
     obtain ⟨y, hy, hxy⟩ := hXY x x.2
     exact ⟨⟨y, hy⟩, Subtype.ext (eq_of_corr hfX (hf y hy) x.2 (hfc y hy) hxy)⟩
 
-theorem apply_mem_commV {x : MulAut V} (hx : x ∈ X) {u : V} (hu : u ∈ commV X) :
-    x u ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hx hu
-
 theorem realizesVia_of_map [Group.IsPerfect ↥X] (hp : Function.Surjective p)
     (hXY : ∀ x ∈ X, ∃ y ∈ Y, ∀ v, p (x v) = y (p v)) (hker : ∀ x ∈ X, ∀ v, p v = 1 → x v = v)
     {φ : ↥Y →* ↥X} (hφs : Function.Surjective φ)
@@ -69,7 +65,7 @@ theorem realizesVia_of_map [Group.IsPerfect ↥X] (hp : Function.Surjective p)
   let q : ↥(commV X) →* ↥(commV Y) :=
     (p.comp (commV X).subtype).codRestrict (commV Y) fun u => hpU u u.2
   have hq : ∀ u : ↥(commV X), ((q u : ↥(commV Y)) : W) = p u := fun _ => rfl
-  refine ⟨hφs.comp hπ, inf_le_right, hkersec, fun x u hu => apply_mem_commV x.2 hu,
+  refine ⟨hφs.comp hπ, inf_le_right, hkersec, fun x u hu => CGT.PushingUpLit.BHS5.map_mem_commV_of_mem x.2 hu,
     fun x z hz => ?_, hsec, hkerinv, β.comp q, ?_, ?_, ?_⟩
   · rw [hz.1 x x.2]
     exact hz

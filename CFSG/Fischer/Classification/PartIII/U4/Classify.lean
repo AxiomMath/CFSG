@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.PartIII.U4.Points
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.Foundations.SteinbergCAGeneratedCoreNodes
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.QuaternionRankOne
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -60,7 +61,7 @@ theorem pRank_le_one_of_noCommuting {G : Type} [Group G] [Finite G] {Y : Subgrou
       _ ≤ 2 ^ Open.pRank 2 Y := Nat.pow_le_pow_right (by norm_num) hgt'
   have hne : E ≠ ⊥ := (Subgroup.one_lt_card_iff_ne_bot E).mp (by omega)
   obtain ⟨a, ha⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-  have hEel := CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff.mp hE
+  have hEel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE
   have ha1 : (a : G) ≠ 1 := fun h' => ha (Subtype.ext h')
   have ha2 : (a : G) ^ 2 = 1 := hEel.2 a a.2
   have hao : orderOf (a : G) = 2 := orderOf_eq_prime ha2 ha1

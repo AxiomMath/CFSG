@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_4
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_7
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.SourceTypePBridge
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -26,7 +27,7 @@ universe u v
 /-! ## (13.5) -/
 
 
-private theorem theorem_13_5_virtualCharacter_one_eq_int
+public theorem theorem_13_5_virtualCharacter_one_eq_int
     {K : Type u}
     [Group K]
     [Finite K]
@@ -105,7 +106,7 @@ private theorem theorem_13_5_subgroup_restriction_raw_energy_eq_ambient
     ← mul_assoc, mul_inv_cancel₀ hMcard, one_mul]
   exact hsum_subgroup.symm.trans hsum_support.symm
 
-private theorem theorem_13_5_punctured_energy_eq_card_mul_cfNormSq_sub_one
+public theorem theorem_13_5_punctured_energy_eq_card_mul_cfNormSq_sub_one
     {K : Type u}
     [Group K]
     [Finite K]
@@ -156,58 +157,6 @@ private theorem theorem_13_5_punctured_energy_eq_card_mul_cfNormSq_sub_one
   have hcard : (Nat.card H : ℝ) ≠ 0 := by
     exact_mod_cast (Nat.card_pos (α := H)).ne'
   field_simp [hcard]
-
-private theorem theorem_13_5_subgroupInKernel_conjugateOrbitConj_iff
-    {K : Type u}
-    [Group K]
-    (H A : Subgroup K)
-    [hH : H.Normal]
-    [hA : A.Normal]
-    (hAH : A ≤ H)
-    (theta : Section1.ClassFunction H)
-    (i : Section1.conjugateOrbitIndex H theta) :
-    Section1.subgroupInKernel'
-        (Section1.conjugateOrbitConj H theta i) (A.subgroupOf H) ↔
-      Section1.subgroupInKernel' theta (A.subgroupOf H) := by
-  have hconjugate_iff : ∀ x : K,
-      Section1.subgroupInKernel'
-          (Section1.conjugateOnNormal H theta x) (A.subgroupOf H) ↔
-        Section1.subgroupInKernel' theta (A.subgroupOf H) := by
-    intro x
-    constructor
-    · intro hker a
-      have hmemA : x⁻¹ * (((a : A.subgroupOf H) : H) : K) * x ∈ A := by
-        simpa using hA.conj_mem (((a : A.subgroupOf H) : H) : K)
-          (Subgroup.mem_subgroupOf.mp a.property) x⁻¹
-      have hmemH : x⁻¹ * (((a : A.subgroupOf H) : H) : K) * x ∈ H := hAH hmemA
-      have hker' :=
-        hker ⟨⟨x⁻¹ * (((a : A.subgroupOf H) : H) : K) * x, hmemH⟩,
-          Subgroup.mem_subgroupOf.mpr hmemA⟩
-      have hdegree :
-          Section1.degree (Section1.conjugateOnNormal H theta x) =
-            Section1.degree theta := by
-        unfold Section1.conjugateOnNormal Section1.degree
-        exact congrArg theta (Subtype.ext (by simp))
-      rw [hdegree] at hker'
-      simpa [Section1.conjugateOnNormal, mul_assoc] using hker'
-    · intro hker a
-      have hmemA : x * (((a : A.subgroupOf H) : H) : K) * x⁻¹ ∈ A := by
-        simpa using hA.conj_mem (((a : A.subgroupOf H) : H) : K)
-          (Subgroup.mem_subgroupOf.mp a.property) x
-      have hmemH : x * (((a : A.subgroupOf H) : H) : K) * x⁻¹ ∈ H := hAH hmemA
-      have hker' :=
-        hker ⟨⟨x * (((a : A.subgroupOf H) : H) : K) * x⁻¹, hmemH⟩,
-          Subgroup.mem_subgroupOf.mpr hmemA⟩
-      have hdegree :
-          Section1.degree (Section1.conjugateOnNormal H theta x) =
-            Section1.degree theta := by
-        unfold Section1.conjugateOnNormal Section1.degree
-        exact congrArg theta (Subtype.ext (by simp))
-      rw [hdegree]
-      simpa [Section1.conjugateOnNormal] using hker'
-  refine Quotient.inductionOn i ?_
-  intro x
-  exact hconjugate_iff x
 
 private theorem theorem_13_5_subgroupRestriction_inducedCF_orthogonal_of_kernel
     {K : Type u}
@@ -322,7 +271,7 @@ private theorem theorem_13_5_restriction_inducedCF_orthogonal_kernelConstituent
   have hcoeff_int : ∀ i,
       ∃ z : ℤ, Section1.scalarProduct H alpha (psi i) = (z : ℂ) := by
     intro i
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int halpha_virtual
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int halpha_virtual
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
         (hpsi_irreducible i))
   let coeff := Section3.irreducibleBasisCoeff alpha hcoeff_int
@@ -545,95 +494,6 @@ private theorem theorem_13_5_subgroup_energy_cast_add
     _ = _ := by
       simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
 
-private theorem theorem_13_5_isMulCommutative_sup_of_le_centralizer
-    {G : Type u} [Group G]
-    {A Y : Subgroup G}
-    (hAcomm : IsMulCommutative A)
-    (hYcomm : IsMulCommutative Y)
-    (hYleCentA : Y ≤ Subgroup.centralizer (A : Set G)) :
-    IsMulCommutative (A ⊔ Y : Subgroup G) := by
-  classical
-  let D : Subgroup G := A ⊔ Y
-  let AD : Subgroup D := A.subgroupOf D
-  let YD : Subgroup D := Y.subgroupOf D
-  have hA_norm_Y : A ≤ Subgroup.normalizer (Y : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have hcomm : a * y = y * a :=
-        Subgroup.mem_centralizer_iff.mp (hYleCentA hy) a ha
-      have hconj : a * y * a⁻¹ = y := by
-        calc
-          a * y * a⁻¹ = y * a * a⁻¹ := by rw [hcomm]
-          _ = y := by simp [mul_assoc]
-      simpa [hconj] using hy
-    · intro hy
-      let y' : G := a * y * a⁻¹
-      have hy'Y : y' ∈ Y := by simpa [y'] using hy
-      have hcomm' : a * y' = y' * a :=
-        Subgroup.mem_centralizer_iff.mp (hYleCentA hy'Y) a ha
-      have hconj : a⁻¹ * y' * a = y' := by
-        have h := congrArg (fun t : G => a⁻¹ * t) hcomm'
-        simpa [mul_assoc] using h.symm
-      have hy_eq : y = y' := by
-        calc
-          y = a⁻¹ * y' * a := by simp [y', mul_assoc]
-          _ = y' := hconj
-      simpa [hy_eq] using hy'Y
-  have : YD.Normal := by
-    simpa [D, YD] using
-      (Subgroup.normal_subgroupOf_sup_of_le_normalizer
-        (H := A) (N := Y) hA_norm_Y)
-  have hAD_YD_top : AD ⊔ YD = ⊤ := by
-    calc
-      AD ⊔ YD = D.subgroupOf D := by
-        symm
-        exact Subgroup.subgroupOf_sup
-          (A := A) (A' := Y) (B := D) (by simp [D]) (by simp [D])
-      _ = ⊤ := by simp
-  refine ⟨⟨fun x y => ?_⟩⟩
-  have hxTop : x ∈ AD ⊔ YD := by simp [hAD_YD_top]
-  have hyTop : y ∈ AD ⊔ YD := by simp [hAD_YD_top]
-  rcases (Subgroup.mem_sup_of_normal_right (s := AD) (t := YD) (x := x)).1 hxTop with
-    ⟨aD, haD, bD, hbD, hxab⟩
-  rcases (Subgroup.mem_sup_of_normal_right (s := AD) (t := YD) (x := y)).1 hyTop with
-    ⟨cD, hcD, dD, hdD, hycd⟩
-  let a : G := aD
-  let b : G := bD
-  let c : G := cD
-  let d : G := dD
-  have haA : a ∈ A := by simpa [a, AD, Subgroup.mem_subgroupOf] using haD
-  have hbY : b ∈ Y := by simpa [b, YD, Subgroup.mem_subgroupOf] using hbD
-  have hcA : c ∈ A := by simpa [c, AD, Subgroup.mem_subgroupOf] using hcD
-  have hdY : d ∈ Y := by simpa [d, YD, Subgroup.mem_subgroupOf] using hdD
-  have hx_eq : (x : G) = a * b := by
-    have hval := congrArg (fun z : D => (z : G)) hxab
-    simpa [a, b] using hval.symm
-  have hy_eq : (y : G) = c * d := by
-    have hval := congrArg (fun z : D => (z : G)) hycd
-    simpa [c, d] using hval.symm
-  have hac : a * c = c * a :=
-    setLike_mul_comm (s := A) haA hcA
-  have hbd : b * d = d * b :=
-    setLike_mul_comm (s := Y) hbY hdY
-  have hbc : b * c = c * b :=
-    (Subgroup.mem_centralizer_iff.mp (hYleCentA hbY) c hcA).symm
-  have had : a * d = d * a :=
-    Subgroup.mem_centralizer_iff.mp (hYleCentA hdY) a haA
-  apply Subtype.ext
-  change (x : G) * (y : G) = (y : G) * (x : G)
-  rw [hx_eq, hy_eq]
-  calc
-    (a * b) * (c * d) = a * (b * c) * d := by simp [mul_assoc]
-    _ = a * (c * b) * d := by rw [hbc]
-    _ = (a * c) * (b * d) := by simp [mul_assoc]
-    _ = (c * a) * (d * b) := by rw [hac, hbd]
-    _ = c * (a * d) * b := by simp [mul_assoc]
-    _ = c * (d * a) * b := by rw [had]
-    _ = (c * d) * (a * b) := by simp [mul_assoc]
-
 public theorem theorem_13_5_H_subgroupOf_isMulCommutative
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U V C D H : Subgroup G)
@@ -675,7 +535,7 @@ public theorem theorem_13_5_H_subgroupOf_isMulCommutative
     exact hx'.2
   have hHcomm : IsMulCommutative H := by
     rw [hH]
-    exact theorem_13_5_isMulCommutative_sup_of_le_centralizer
+    exact xi91_isMulCommutative_sup_of_le_centralizer
       hPcomm hCcomm hCleCentP
   refine ⟨⟨fun x y => ?_⟩⟩
   apply Subtype.ext
@@ -684,7 +544,7 @@ public theorem theorem_13_5_H_subgroupOf_isMulCommutative
     (show (((x : H.subgroupOf Smax) : Smax) : G) ∈ H from x.property)
     (show (((y : H.subgroupOf Smax) : Smax) : G) ∈ H from y.property)
 
-private theorem theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
+public theorem theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
     {L : Type u} [Group L] [Finite L]
     {H : Subgroup L}
     {S : Finset (Section1.ClassFunction L)}
@@ -789,18 +649,6 @@ private theorem theorem_13_5_transportClassFunction_isCharacter
   simp [Section6.theorem_6_8_transportClassFunction, hχeq,
     Representation.character]
 
-private theorem theorem_13_5_isVirtualCharacter_int_smul
-    {K : Type u} [Group K] [Finite K]
-    (z : ℤ) {phi : Section1.ClassFunction K}
-    (hphi : Theory.Character.IsVirtualCharacter phi) :
-    Theory.Character.IsVirtualCharacter ((z : ℂ) • phi) := by
-  classical
-  rcases hphi with ⟨r, m, n, rho, rfl⟩
-  refine ⟨r, fun i => z * m i, n, rho, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum,
-    mul_assoc]
-
 private theorem theorem_13_5_isVirtualCharacter_fintype_int_sum
     {K : Type u} {I : Type v} [Group K] [Finite K] [Fintype I]
     (z : I → ℤ) (phi : I → Section1.ClassFunction K)
@@ -819,8 +667,8 @@ private theorem theorem_13_5_isVirtualCharacter_fintype_int_sum
           Section3.isVirtualCharacter_principalCharacter
     | @insert i s hi ih =>
         rw [Finset.sum_insert hi]
-        exact Section3.isVirtualCharacter_add
-          (theorem_13_5_isVirtualCharacter_int_smul (z i) (hphi i)) ih
+        exact Section2.isVirtualCharacter_add
+          (Section5.isVirtualCharacter_zsmul_pf53 (z i) (hphi i)) ih
   simpa using hsum Finset.univ
 
 private theorem theorem_13_5_integer_sum_character_kernelConstituentData
@@ -886,7 +734,7 @@ private theorem theorem_13_5_normalized_induced_restriction_kernel_package
   let : HS.Normal := hHnormal
   let : PS.Normal := hPnormal
   have hθchar : Section1.IsCharacter θ :=
-    Section6.theorem_6_8_isCharacter_of_irreducible hθirr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr
   rcases hθirr with ⟨m, θrep, hθrepirr, hθeq⟩
   subst θ
   let orbitRep := Section1.conjugateOrbitSumRepresentation HS θrep
@@ -1106,7 +954,7 @@ private theorem theorem_13_5_expansion_source
   have h77 := Section7.theorem_7_7 A Smax H K T η
     (fun _ : Fin n => 1) τind χ coeff
       h76 hτind henum hbasis hχclass hcoeffPackage
-  rcases theorem_13_2_agreesWithInductionOnBookAZero
+  rcases section13_theorem_13_2_agreesWithInductionOnBookAZero_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
         p q u v c d _hsource with
     ⟨_Ms, A0book, H_A0, hA0hyp, _hMsChoice, _hA0TI, _hMsSharp,
@@ -1180,7 +1028,7 @@ private theorem theorem_13_5_expansion_source
       change Theory.Character.IsVirtualCharacter
         (Section1.inducedCF Smax (η (Fin.succ i) - η 0))
       exact Section2.inducedCF_isVirtualCharacter_of_virtualCharacter Smax hdiffVirt
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hindVirt hχvirt
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hindVirt hχvirt
   choose z hz using hcoeffInt
   have hstarCoeff : ∀ i : Fin n, star (coeff i) = coeff i := by
     intro i
@@ -1196,7 +1044,7 @@ private theorem theorem_13_5_expansion_source
     intro i
     by_cases hiS1 : η (Fin.succ i) ∈ S1
     · refine ⟨Section1.principalCharacter H,
-        Section6.theorem_6_8_isCharacter_of_irreducible
+        Section1.isCharacter_of_isIrreducibleCharacterOnGroup
           Section3.principalCharacter_isIrreducibleCharacterOnGroup, ?_, ?_⟩
       · intro y
         rfl
@@ -1347,7 +1195,7 @@ private theorem theorem_13_5_squareSumFormula_source
     rw [Section1.supportedOn_iff]
     intro x hx
     rw [hζ1_induced]
-    exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+    exact Section1.inducedClassFunction_eq_zero_of_not_mem
       (H.subgroupOf Smax) theta hx
   have horthogonal : Section1.scalarProduct H ζ1H α = 0 :=
     theorem_13_5_restriction_inducedCF_orthogonal_kernelConstituent
@@ -1581,7 +1429,7 @@ public theorem theorem_13_5_virtualCharacterKernelConstituent_subgroupInKernel
   have hcoeff_int : ∀ i,
       ∃ z : ℤ, Section1.scalarProduct H α (ψ i) = (z : ℂ) := by
     intro i
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hvirt
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hvirt
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup (hψirr i))
   let coeff := Section3.irreducibleBasisCoeff α hcoeff_int
   have hdecomp : Section1.evalCoeff ψ coeff = α := by

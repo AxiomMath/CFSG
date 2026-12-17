@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.GammaUOrbSound
 public import CFSG.GF2Type.Smith1979.GammaU.FrameFixInputs
 public import CFSG.GF2Type.Smith1979.GammaU.NativeBridge
 public import CFSG.GF2Type.Smith1979.GammaU.PairBridge
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -103,10 +106,10 @@ theorem comm_of_perpB {r : Array ℕ} (hr : rowsOK r.toList = true)
     rfl
   have hmem : ∀ c ∈ perpB, φ (vecOf c) ∈ spanOf d0 := fun c hcm => by
     have h := hc c hcm
-    rw [List.contains_iff_mem, mem_spanList_iff hd (xor_lt (appN_lt hrl c) (hpl c hcm))] at h
+    rw [List.contains_iff_mem, mem_spanList_iff hd (xor_lt_4096 (appN_lt hrl c) (hpl c hcm))] at h
     rw [← hφ]
     exact h
-  rw [mem_spanList_iff hd (xor_lt (appN_lt hrl x) hx), hφ]
+  rw [mem_spanList_iff hd (xor_lt_4096 (appN_lt hrl x) hx), hφ]
   refine mem_of_perp φ _ (fun j h4 h5 => ?_) ?_ (vecOf x) (perp_coord hf)
   · have hj : 2 ^ (j : ℕ) ∈ perpB := by revert j; decide
     rw [← vecOf_two_pow]
@@ -168,10 +171,10 @@ theorem frameFixAt_of {i : ℕ} (hrg : rowsG i = true) (hrc : rowsC i = true) (h
   · simp only [wit, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at hw
     obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hlen, f1⟩, f2⟩, f3⟩, f4⟩, f5⟩, w1⟩, w2⟩, w3⟩, w4⟩, w5⟩ := hw
     have m16 : (compOf i).getD 16 idR ∈ compOf i := by
-      rw [getD_of_lt idR (by omega : 16 < (compOf i).length)]
+      rw [Mtx.getD_of_lt idR (by omega : 16 < (compOf i).length)]
       exact List.getElem_mem _
     have m8 : (compOf i).getD 8 idR ∈ compOf i := by
-      rw [getD_of_lt idR (by omega : 8 < (compOf i).length)]
+      rw [Mtx.getD_of_lt idR (by omega : 8 < (compOf i).length)]
       exact List.getElem_mem _
     have key : ∀ l ∈ compOf i, ∀ x < 4096, ∀ d, f0b x a0 = false → appN l x ^^^ x = d →
         ((compOf i).any fun l => (List.range 4096).any fun x =>

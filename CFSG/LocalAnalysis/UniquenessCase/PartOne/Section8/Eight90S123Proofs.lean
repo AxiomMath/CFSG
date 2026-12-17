@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90S123
 public import Certificates.Certificate113
-public import Certificates.Certificate3139
 public import Certificates.Certificate8020
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
@@ -62,7 +61,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -98,7 +96,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -142,7 +139,6 @@ import CFSG.Quasithin.Background.B69Lift
 import CFSG.Quasithin.Background.B69Mod
 import CFSG.Quasithin.Background.B69Simple
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.F3
 import CFSG.Quasithin.Background.GoldschmidtS146RBend1
 import CFSG.Quasithin.EmptyFaithful.S146F4
 import CFSG.Quasithin.EmptyFaithful.S153E59A
@@ -167,6 +163,10 @@ import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 import CFSG.RankThree.ThinCatalog.OuterThreeFree
 import CFSG.Yardstones.M67c2c3e09a6b.Definitions
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -364,12 +364,12 @@ theorem r890_prop2_2 :
   classical
   obtain ⟨hJ2, -, he3⟩ := h885 L P hset
   have hNC := r890p22_cent_normal (D := D) hNL
-  have hCM : UC22.F08.CentOverO2 D.M L ≤ D.M := fun x hx => (PartTwo.mem_centOverO2_iff.mp hx).1
+  have hCM : UC22.F08.CentOverO2 D.M L ≤ D.M := fun x hx => (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have h3C := r890p22_three_not_dvd_cent (D := D) hset.mem hJ2 hset.sylow (h889 L P hset) hNC
   have h5C := r890p22_pRank_five_cent_le_one hset hNL h885
   have : IsSimpleGroup G := D.standing.simple
   have hKM : CFSG.Open.IsKGroup ↥D.M := D.standing.kProper.isKGroup D.M
-    (CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab D.M D.maxLocal.1)
+    (RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab D.M D.maxLocal.1)
   have hrM : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p D.M ≤ 3 := fun p hp hp2 =>
     (CFSG.RankThreeCoreUniqueness.Helpers.local_pRank_le_evenRank p hp hp2 D.M
       D.maxLocal.1).trans he3.le
@@ -418,7 +418,7 @@ theorem r890_prop2_2 :
         (CFSG.Blueprint.LieModel.suzukiModel hSzQ).2).2
     have h2' : CFSG.Open.pCoreOf 2 (CFSG.solvableRadical H) = ⊥ := by
       have hsn : (CFSG.solvableRadical H).IsSubnormal := Subgroup.Normal.isSubnormal inferInstance
-      have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2) hsn
+      have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hsn
       rw [h2, le_bot_iff] at hle
       exact hle
     have hcent : ¬ Subgroup.centralizer ((CFSG.solvableRadical H : Subgroup H) : Set H) ≤
@@ -451,7 +451,7 @@ theorem r890_prop2_2 :
   have hsub : CFSG.Open.IsSubnormal (UC22.F08.CentOverO2 D.M L) D.M :=
     CFSG.Quasithin.A3.subnormal_of_normal hCM
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hCM).mpr hNC)
-  obtain ⟨hodd, h3n⟩ := r890_odd_three_le_of_isSz hn
+  obtain ⟨hodd, h3n⟩ := PartTwo.s13_odd_three_le_of_isSz hn
   exact ⟨CFSG.Quasithin.perfectCore (UC22.F08.CentOverO2 D.M L), n,
     ⟨CFSG.Quasithin.A3.subnormal_perfectCore hsub,
       CFSG.Quasithin.perfectCore_perfect _, hquasi⟩,
@@ -466,7 +466,7 @@ private theorem r90s7a_commutator_le_of_le_cent {G : Type} [Group G] [Finite G]
   intro x hx y hy
   have hx' : x ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.F08.CentOverO2 M L := h hx
   have hcomm :=
-    (CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff.mp hx').2 y hy
+    (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx').2 y hy
   simpa only [commutatorElement_def] using hcomm
 
 private theorem r90s7a_ne_of_le_cent {G : Type} [Group G] [Finite G]
@@ -481,7 +481,7 @@ private theorem r90s7a_ne_of_le_cent {G : Type} [Group G] [Finite G]
   have hcore : CFSG.pCore 2 ↥L = ⊤ := by
     rw [Subgroup.eq_top_iff']
     intro x
-    rw [← CFSG.mem_openPCoreOf_iff x]
+    rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x]
     exact hLO2 x.2
   have hss : Subsingleton (CFSG.LocalAnalysis.UniquenessCase.UC22.Bar2 L) :=
     QuotientGroup.subsingleton_iff.mpr hcore
@@ -1138,7 +1138,7 @@ theorem r890_chiefFactorExists : ChiefFactorExists_890 := by
     have hmem :=
       CFSG.GroupTheory.commutator_mem_of_chief (N := L ⊔ J) (P := pCoreOf 2 J)
         (R₁ := W₁) (R₂ := W₀) hP
-        ((uc22main1_pCoreOf_le J).trans le_sup_right) hΓJ
+        ((UC22.uc22p20b_pCoreOf_le J).trans le_sup_right) hΓJ
         (IsPGroup.to_le hP hW1P) (lt_of_le_of_ne hW01 hne) hΓ1 hΓ0 h10 hmin
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -1149,7 +1149,7 @@ theorem r890_chiefFactorExists : ChiefFactorExists_890 := by
     have hmem :=
       CFSG.GroupTheory.commutator_mem_of_chief (N := L ⊔ J) (P := pCoreOf 2 L)
         (R₁ := W₁) (R₂ := W₀) (uc22main1_isPGroup_pCoreOf L)
-        ((uc22main1_pCoreOf_le L).trans le_sup_left) hΓL
+        ((UC22.uc22p20b_pCoreOf_le L).trans le_sup_left) hΓL
         (IsPGroup.to_le hP hW1P) (lt_of_le_of_ne hW01 hne) hΓ1 hΓ0 h10 hmin
     rw [Subgroup.commutator_le]
     intro a ha b hb

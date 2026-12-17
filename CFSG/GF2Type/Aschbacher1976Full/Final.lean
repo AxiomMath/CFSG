@@ -32,7 +32,7 @@ theorem HS.badCruxStmt_holds : HS.BadCruxStmt :=
 theorem aschbacher1976Statement_holds
     : Aschbacher1976Statement :=
   aschbacher1976Statement_of_inputs
-    { shape := asc76ShapeHolds
+    { shape := CFSG.GF2Type.Aschbacher1976Full.asc76ShapeHolds_of_bigZ
       dihedral := leafDihedral_holds
       semidihedral := leafSemidihedral_holds
       q8 := leafQ8_holds

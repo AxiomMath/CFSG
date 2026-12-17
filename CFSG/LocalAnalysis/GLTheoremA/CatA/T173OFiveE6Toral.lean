@@ -284,7 +284,7 @@ theorem lift_diag_mem_B (hcfg : Cfg173 3 S B N D K x)
     have h := commute_lift_of_diag hcfg hq M i (ψ i) (hψ i) hdiag g ⟨γ, hγ3, hγg⟩ b hb
     simpa only [hydef] using h
   have hYea : IsElemAbelian 3 (Subgroup.zpowers y) :=
-    CFSG.Open.isElemAbelian_zpowers hy3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3
   have hcomm : ∀ a ∈ B, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
     intro a ha b hb
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

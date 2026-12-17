@@ -94,7 +94,7 @@ theorem false_of_wcl (hin : SectionSixGlobalInputs) (hloc : SectionSixLocalResul
       apply le_antisymm
       · rw [AschbacherTheorem3.omegaOne, Subgroup.closure_le]
         rintro x ⟨hxS, hx2⟩
-        exact mem_omegaOne (hΩ (mem_omegaOne hxS hx2)) hx2
+        exact AschbacherTheorem3.mem_omegaOne (hΩ (AschbacherTheorem3.mem_omegaOne hxS hx2)) hx2
       · exact AschbacherTheorem3.omegaOne_mono inf_le_left
     refine end_of_6_4 hin hC d ⟨hT, hΩ, AschbacherTheorem3.isMulCommutative_of_le hΩ hWab,
       ?_, ?_⟩
@@ -186,7 +186,7 @@ theorem lemma613MainCase_of_residual (hres : Lemma613Residual) : Lemma613MainCas
   have hVZ : 2 ≤ Nat.card (V ⊓ Z : Subgroup G) := by
     have hne : (V ⊓ Z : Subgroup G) ≠ ⊥ := by
       intro hb
-      have hmem : s ∈ V ⊓ Z := ⟨mem_omegaOne hsWZ.1 hs2, hsWZ.2⟩
+      have hmem : s ∈ V ⊓ Z := ⟨AschbacherTheorem3.mem_omegaOne hsWZ.1 hs2, hsWZ.2⟩
       rw [hb, Subgroup.mem_bot] at hmem
       exact hs1 hmem
     have := (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
@@ -197,7 +197,7 @@ theorem lemma613MainCase_of_residual (hres : Lemma613Residual) : Lemma613MainCas
         apply le_antisymm
         · rw [AschbacherTheorem3.omegaOne, Subgroup.closure_le]
           rintro x ⟨hxS, hx2⟩
-          exact mem_omegaOne (hΩ (mem_omegaOne hxS hx2)) hx2
+          exact AschbacherTheorem3.mem_omegaOne (hΩ (AschbacherTheorem3.mem_omegaOne hxS hx2)) hx2
         · exact AschbacherTheorem3.omegaOne_mono inf_le_left
       refine ⟨hΩ, ?_⟩
       rw [hΩV]

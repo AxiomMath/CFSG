@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeTransportModule
 public import CFSG.GroupTheory.RegularRepGF2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeMinimal
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -29,11 +30,6 @@ theorem dMinDeg_le_of_surjective {K H : Type} [Group K] [Group H] [Finite H] [No
     obtain ⟨x, rfl⟩ := hq y
     exact congrArg (fun φ => φ x) h1
   exact Nat.sInf_le ⟨g.comp q, hcomp⟩
-
-private theorem N_le_stabTil {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
-    {A : Subgroup G} (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
-    c.N ≤ stabTil ⊥ A :=
-  le_inf hAN (by rw [Subgroup.normalizer_eq_top]; exact le_top)
 
 omit [Finite G] in
 theorem fixV_barSub_eq_imgTil_centralizer {A : Subgroup G} (hA : IsElemAbelian 2 A)
@@ -85,7 +81,7 @@ private theorem T_le_stabTil {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
 private theorem L0_le_stabTil {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A : Subgroup G} (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
     c.L0 ≤ stabTil ⊥ A :=
-  (Ctx23L.L0_le_N c).trans (N_le_stabTil c hAN)
+  (Ctx23L.L0_le_N c).trans (Ctx23L.N_le_stabTil c hAN)
 
 theorem fixV_T_barSub_eq {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A : Subgroup G} (hA : IsElemAbelian 2 A) (hAV : A ≤ c.V)
@@ -101,16 +97,10 @@ theorem fixV_T_barSub_eq {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
       have hxC : x ∈ Subgroup.centralizer (D.T : Set G) := hx.2
       have hxT : x ∈ D.T := Ctx23L.V_le_T_basic c (hAV hxA)
       change x ∈ CFSG.RankThree.PartOne.omegaOneCenterIn D.T
-      rw [CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff]
+      rw [CGT.PushingUp.mem_omegaOneCenterIn_iff]
       exact ⟨hxT, fun k hk => Subgroup.mem_centralizer_iff.mp hxC k hk,
         by simpa using hA.2 x hxA⟩
   rw [hTZ]
-
-private theorem inf_Z_ne_bot_of_min {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
-    {A : Subgroup G} (hAV : A ≤ c.V) (hAne : A ≠ ⊥)
-    (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) :
-    A ⊓ D.Z ≠ ⊥ :=
-  Ctx23L.inf_Z_ne_bot c hAV hAne (T_le_normalizer_of_le_N c hAN)
 
 private theorem L0_le_centralizer_of_mem_fixV {D : Data G} {Ch : Choice2011 G}
     (c : Ctx23L D Ch) {A : Subgroup G} (hA : IsElemAbelian 2 A)
@@ -146,7 +136,7 @@ theorem commSub_fixV_T_hinf_ne_bot {D : Data G} {Ch : Choice2011 G} (c : Ctx23L 
   rw [fixV_T_barSub_eq c hA hAV hAN,
     fixV_barSub_eq_imgTil_centralizer hA hL0stab] at hfix
   obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (inf_Z_ne_bot_of_min c hAV hAne hAN)
+    (inf_Z_ne_bot_of_normalizer c hAV hAne hAN)
   have hzA : (z : G) ∈ A := z.2.1
   have hzZ : (z : G) ∈ D.Z := z.2.2
   have hz1' : (z : G) ≠ 1 := fun h => hz1 (Subtype.ext h)
@@ -167,7 +157,7 @@ private theorem le_sup_centralizer_of_actTil_mem {D : Data G} {Ch : Choice2011 G
     {x : G} (hxL : x ∈ c.L) (hxP : ∀ h : x ∈ stabTil ⊥ A,
       actTil ⊥ A hA ⟨x, h⟩ ∈ barSub ⊥ A hA P) :
     x ∈ P ⊔ (c.L ⊓ Subgroup.centralizer (A : Set G)) := by
-  have hLstab : c.L ≤ stabTil ⊥ A := (Ctx23L.L_le_N c).trans (N_le_stabTil c hAN)
+  have hLstab : c.L ≤ stabTil ⊥ A := (Ctx23L.L_le_N c).trans (Ctx23L.N_le_stabTil c hAN)
   have hxPA : actTil ⊥ A hA ⟨x, hLstab hxL⟩ ∈ barSub ⊥ A hA P := hxP (hLstab hxL)
   obtain ⟨p, hpP, hpact⟩ := (mem_barSub ⊥ A hA P _).1 hxPA
   have hact : actTil ⊥ A hA (p⁻¹ * ⟨x, hLstab hxL⟩) = 1 := by

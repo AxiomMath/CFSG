@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.PartTwo.Sec21.Item229Pre
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item68
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -70,7 +71,7 @@ theorem item211NoFieldThreeT_of (hST : Item1134E27ST) (h45 : Sec4.Item4_5)
   exact hST G A c L hpair.standing hpair.mem_S hAT (by rw [h27]; norm_num) hcA hpairs.2.1 hL
     (Item211Proof.sectionCentralizer_eq h45 h66 hpair)
     (Or.inl (Item211Proof.exists_invTwoBarNontrivial hpair))
-    (hpair.side (mem_partTwoE_of_card hpair h27)) x hx
+    (hpair.side (Item228ResProof.mem_partTwoE_of_card hpair h27)) x hx
 
 end Certs
 
@@ -177,7 +178,7 @@ theorem item228NoFieldThree_of (hN : Sec11.Item1134E27N) (hST : Item1134E27ST)
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨haA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hXa⟩) ?_
     rw [Nat.card_zpowers, ha3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S X hX)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S X hX)
       fun y hy => hAe.2 y hy.1
   have hsc : Late.sectionCentralizer A X ((aschbacherSolvableCore 3 X).map X.subtype) =
       (Subgroup.zpowers a : Set G) := by
@@ -208,7 +209,7 @@ theorem item228NoFieldThree_of (hN : Sec11.Item1134E27N) (hST : Item1134E27ST)
     fun h => not_five_dvd_card (X := lBar X) (Or.inl h) h5
   have hU8 : ¬ Sec4.IsSLThreePiAt (X ⧸ aschbacherSolvableCore 3 X) 8 :=
     fun h => not_five_dvd_card (X := lBar X) (Or.inr h) h5
-  have hEF := hpair.side (mem_partTwoE_of_card hpair h27)
+  have hEF := hpair.side (Item228ResProof.mem_partTwoE_of_card hpair h27)
   have h27' : Nat.card A = 27 := by rw [h27]; norm_num
   by_cases hAT : A ∈ partTwoT G
   · exact hST G A a X hpair.standing hpair.mem_S hAT h27' haA ha1 hXs hsc

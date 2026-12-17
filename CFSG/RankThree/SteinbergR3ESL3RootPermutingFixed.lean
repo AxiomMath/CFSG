@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 public import CFSG.RankThree.SteinbergR3EUnitaryBlockDescent
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.RankThree.SL3RootPermuting
 open Matrix CFSG.RankThree.Classical CFSG.RankThree.Classical2 CFSG.RankThree.UnitaryBlock
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (blockSL)
 open scoped MatrixGroups
-
-theorem odd_gcd_three (x : ℕ) : Odd (Nat.gcd 3 x) := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (Nat.gcd_dvd_left 3 x) with h | h <;> rw [h] <;>
-    decide
 
 variable {ℓ f : ℕ} {k : Type} [Field k] {Ω : Type} [Field Ω] [Algebra k Ω]
 

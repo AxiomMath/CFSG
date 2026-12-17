@@ -5,6 +5,9 @@ public import Certificates.Kernel.Sporadic.Fi24Net.G
 public import CFSG.Certificates.Kernel.Spor.Fi24NetSound
 public import CFSG.Certificates.Kernel.Spor.Fi24NetPtSound
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -71,18 +74,18 @@ theorem letPT_eq : letPT = letN NW := by
   · have hc : andB (Nat.blt x 306936) (Nat.blt l 26) = true := by
       rw [Nat.blt_eq.mpr h.1, Nat.blt_eq.mpr h.2]
       rfl
-    rw [hc, CFSG.KS.Fi24NetPt.strictN_eq, letN_eq]
+    rw [hc, KS.Ord.strictN_eqO, letN_eq]
     have hj : l / 2 < 13 := by omega
-    have hs : Nat.shiftRight l 1 = l / 2 := shr_one l
+    have hs : Nat.shiftRight l 1 = l / 2 := SlpM.chk_shr l
     rcases Nat.even_or_odd' l with ⟨j, rfl | rfl⟩
     · have e0 : Nat.beq (Nat.land (2 * j) 1) 0 = true := by
-        rw [land_one]
+        rw [SlpM.chk_land]
         simp
       have ej : 2 * j / 2 = j := by omega
       rw [hs, e0, ej, LN_even]
       exact tab_fwd (by omega) h.1
     · have e0 : Nat.beq (Nat.land (2 * j + 1) 1) 0 = false := by
-        rw [land_one]
+        rw [SlpM.chk_land]
         simp only [Nat.mul_add_mod, Nat.one_mod]
         rfl
       have ej : (2 * j + 1) / 2 = j := by omega

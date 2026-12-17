@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecOrthNat
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.IrredClassification
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseDict
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -173,40 +174,6 @@ section Comm
 
 variable {G : Type} [Group G]
 
-theorem commutator_zpowers_le {N R : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (R : Set G))
-    (h : ∀ n ∈ N, ⁅n, x⁆ ∈ R) : ⁅N, Subgroup.zpowers x⁆ ≤ R := by
-  let T : Subgroup G :=
-    { carrier := {g | g ∈ Subgroup.normalizer (R : Set G) ∧ ∀ n ∈ N, ⁅n, g⁆ ∈ R}
-      one_mem' := ⟨Subgroup.one_mem _, fun n _ => by simp [commutatorElement_def]⟩
-      mul_mem' := by
-        rintro g k ⟨hg, hg'⟩ ⟨hk, hk'⟩
-        refine ⟨Subgroup.mul_mem _ hg hk, fun n hn => ?_⟩
-        have e : ⁅n, g * k⁆ = ⁅n, g⁆ * (g * ⁅n, k⁆ * g⁻¹) := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact R.mul_mem (hg' n hn) ((Subgroup.mem_normalizer_iff.mp hg _).mp (hk' n hn))
-      inv_mem' := by
-        rintro g ⟨hg, hg'⟩
-        refine ⟨Subgroup.inv_mem _ hg, fun n hn => ?_⟩
-        have e : ⁅n, g⁻¹⁆ = g⁻¹ * ⁅n, g⁆⁻¹ * g⁻¹⁻¹ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) _).mp (R.inv_mem (hg' n hn)) }
-  have hz : Subgroup.zpowers x ≤ T := Subgroup.zpowers_le.mpr ⟨hx, h⟩
-  rw [Subgroup.commutator_le]
-  intro n hn g hg
-  exact (hz hg).2 n hn
-
-theorem commutator_zpowers_le_self {W : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (W : Set G)) : ⁅W, Subgroup.zpowers x⁆ ≤ W := by
-  rw [Subgroup.commutator_le]
-  intro w hw g hg
-  have hg' : g ∈ Subgroup.normalizer (W : Set G) := (Subgroup.zpowers_le.mpr hx) hg
-  have h1 : g * w⁻¹ * g⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hg' _).mp (W.inv_mem hw)
-  have : ⁅w, g⁆ = w * (g * w⁻¹ * g⁻¹) := by simp only [commutatorElement_def]; group
-  rw [this]
-  exact W.mul_mem hw h1
-
 theorem card_commutator_zpowers {W : Subgroup G} {x : G}
     (hW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (hx : x ∈ Subgroup.normalizer (W : Set G)) :
     Nat.card (⁅W, Subgroup.zpowers x⁆ : Subgroup G) =
@@ -249,7 +216,7 @@ theorem card_commutator_zpowers {W : Subgroup G} {x : G}
       exact commutatorElement_eq_one_iff_mul_comm.mpr (h x rfl).symm
   have hrange : (⁅W, Subgroup.zpowers x⁆ : Subgroup G) = f.range.map W.subtype := by
     apply le_antisymm
-    · refine commutator_zpowers_le ?_ fun n hn => ⟨f ⟨n, hn⟩, ⟨_, rfl⟩, rfl⟩
+    · refine ggQ2x_commutator_zpowers_le ?_ fun n hn => ⟨f ⟨n, hn⟩, ⟨_, rfl⟩, rfl⟩
       rw [Subgroup.mem_normalizer_iff]
       intro r
       constructor
@@ -269,12 +236,6 @@ theorem card_commutator_zpowers {W : Subgroup G} {x : G}
       exact Subgroup.commutator_mem_commutator w.2 (Subgroup.mem_zpowers x)
   rw [hrange, Subgroup.card_map_of_injective W.subtype_injective, ← Subgroup.index_ker, hker]
   rfl
-
-theorem relIndex_sup_eq_of_le_normalizer {A N : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (N : Set G)) : N.relIndex (A ⊔ N) = N.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A N h).toEquiv.symm
 
 end Comm
 

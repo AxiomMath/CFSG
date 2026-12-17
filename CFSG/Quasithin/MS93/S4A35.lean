@@ -45,7 +45,7 @@ theorem s35_core (h : PUHyp M T L) (hC : CentHyp (puAmalgam h.le)) {F : Type} [F
     isSL3Full_iff_exists_via.mpr ⟨F, inferInstance, inferInstance, φ, hφ⟩
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hc' := ms22_iii _ h20 hb hC hc
   have hα := hc.1

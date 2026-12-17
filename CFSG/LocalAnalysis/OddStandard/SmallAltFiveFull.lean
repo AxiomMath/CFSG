@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveFocal
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -109,7 +113,7 @@ theorem Full.two_pow_card_H (hf : Full L S t e) :
     2 ^ (Nat.card (centralizer ({t} : Set G))).factorization 2 = 8 * Nat.card (sg L S) := by
   have hRpos : Nat.card (centralizer (L : Set G) ⊓ centralizer ({t} : Set G) : Subgroup G) ≠ 0 :=
     Nat.card_pos.ne'
-  rw [hf.card_H, Nat.factorization_mul (by norm_num) hRpos, Finsupp.add_apply, pow_add,
+  rw [hf.card_H, Nat.factorization_mul (by norm_num) hRpos, add_apply, pow_add,
     ← card_sg_eq_R hf.sector]
   congr 1
   rw [show (Nat.factorization 120) 2 = 3 by decide +kernel]
@@ -134,7 +138,7 @@ theorem Full.card_P (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t} : Set G))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 := card_inf_eq_of_normal (p := 2) (X := centralizer ({t} : Set G)) (N := L) (Q := qg t Q)
     hf.L_le_H (centralizer_t_facts hf.sector).2.2.1 (qg_le_H t Q) (card_qg t Q)
-  rw [h1, Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+  rw [h1, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   decide +kernel
 
 @[expose] noncomputable def Full.rho (hf : Full L S t e) :
@@ -386,7 +390,7 @@ theorem Full.qg_eq_PS_sup (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t} : S
   apply le_antisymm
   · intro q hq
     by_cases hqA : q ∈ (qg t Q ⊓ L) ⊔ sg L S
-    · exact mem_sup_left hqA
+    · exact Subgroup.mem_sup_left hqA
     · have hidx := hf.index_PS Q hSQ
       have hmul := (Subgroup.mul_mem_iff_of_index_two hidx (a := ⟨q, hq⟩) (b := ⟨h, hh⟩)).2
         (by
@@ -395,8 +399,8 @@ theorem Full.qg_eq_PS_sup (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t} : S
       rw [mem_subgroupOf] at hmul
       have : q = (q * h) * h⁻¹ := by group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_left (show q * h ∈ _ from hmul))
-        (mem_sup_right (Subgroup.inv_mem _ (mem_zpowers h)))
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (show q * h ∈ _ from hmul))
+        (Subgroup.mem_sup_right (Subgroup.inv_mem _ (mem_zpowers h)))
   · exact sup_le (hf.P_le_qg_sup Q hSQ) (zpowers_le.mpr hh)
 
 theorem Full.exists_swap_of_involution (hf : Full L S t e)
@@ -458,7 +462,7 @@ theorem Full.exists_conj_in_L (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t}
   have hXcard : Nat.card X = 2 ^ (Nat.card (alternatingGroup (Fin 5))).factorization 2 := by
     rw [Subgroup.card_map_of_injective e.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : qg t Q ⊓ L ≤ L)).toEquiv,
-      hf.card_P Q, card_alternatingGroup_five]
+      hf.card_P Q, card_alternatingGroup_fin_five]
     decide +kernel
   let P' : Sylow 2 (alternatingGroup (Fin 5)) := Sylow.ofCard X hXcard
   have hmem : ∀ {y : G} (hy : y ∈ qg t Q ⊓ L),
@@ -477,10 +481,6 @@ theorem Full.exists_conj_in_L (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t}
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
     exact hn
   exact congrArg Subtype.val h1
-
-theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  rw [CFSG.LocalAnalysis.oddCore_eq_pPrimeCore_two, ← Nat.coprime_two_left]
-  exact CFSG.pPrimeCore_coprime_card
 
 theorem Full.rho_eq_one_of_normal_odd (hf : Full L S t e)
     {N : Subgroup (centralizer ({t} : Set G))} (hNn : N.Normal) (hNodd : Odd (Nat.card N))
@@ -516,7 +516,7 @@ theorem Full.false_of_zStar (hf : Full L S t e)
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
         rw [e1]
         exact Subgroup.card_dvd_of_le inf_le_left
-      exact Odd.of_dvd_nat (odd_card_oddCore G) h1
+      exact Odd.of_dvd_nat (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G) h1
     have := hf.rho_eq_one_of_normal_odd hNn hNodd (h := h) (mem_subgroupOf.mpr ⟨hh, h.2⟩)
     show Perm.sign (hf.rho h) = 1
     rw [this, map_one]
@@ -536,7 +536,7 @@ theorem Full.PS_comm (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t} : Set G)
     {a b : G} (ha : a ∈ (qg t Q ⊓ L) ⊔ sg L S) (hb : b ∈ (qg t Q ⊓ L) ⊔ sg L S) :
     a * b = b * a := by
   have hP : ∀ p ∈ qg t Q ⊓ L, ∀ q ∈ qg t Q ⊓ L, p * q = q * p := fun p hp q hq =>
-    comm_of_mul_self_eq_one (hf.mul_self_P Q hp) (hf.mul_self_P Q hq)
+    comm_of_sq_eq_one (hf.mul_self_P Q hp) (hf.mul_self_P Q hq)
       (hf.mul_self_P Q (Subgroup.mul_mem _ hp hq))
   obtain ⟨p, hp, u, hu, rfl⟩ := (mem_sup_iff_of_commute (A := qg t Q ⊓ L) (B := sg L S)
     (fun a ha b hb => hf.L_comm_sg ha.2 hb) a).1 ha
@@ -607,7 +607,7 @@ theorem Full.normalizer_fixes_t_of_no_outer (hf : Full L S t e)
     rw [mem_subgroupOf] at hmul
     have ha : q * h⁻¹ ∈ (qg t Q ⊓ L) ⊔ sg L S := hmul
     have h1 := hcomm p₁ hp₁.1 (hf.mul_self_P Q hp₁)
-    have h2 := hf.PS_comm Q ha (mem_sup_left hp₁)
+    have h2 := hf.PS_comm Q ha (Subgroup.mem_sup_left hp₁)
     apply hne
     have h3 : (q * h⁻¹) * (h * p₁ * h⁻¹) = (q * h⁻¹) * p₁ := by
       calc (q * h⁻¹) * (h * p₁ * h⁻¹) = (q * p₁) * h⁻¹ := by group
@@ -633,7 +633,7 @@ theorem Full.normalizer_fixes_t_of_no_outer (hf : Full L S t e)
       _ = e' * (n * q * n⁻¹) := by group
   intro n hn
   obtain ⟨w, hw, hwt⟩ := exists_sq_eq_t hf.sector hf.four_le
-  have hsq := hf.sq_mem_sg Q (hAn n hn w (mem_sup_right hw))
+  have hsq := hf.sq_mem_sg Q (hAn n hn w (Subgroup.mem_sup_right hw))
   have h1 : (n * w * n⁻¹) * (n * w * n⁻¹) = n * t * n⁻¹ := by
     rw [← hwt]
     group
@@ -678,7 +678,7 @@ theorem Full.exists_involution (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t
     exact inv_eq_of_mul_eq_one_right hp₁sq
   have hvfix : h * v * h⁻¹ = v := by
     have hcomm : p₁ * (h * p₁ * h⁻¹) = (h * p₁ * h⁻¹) * p₁ :=
-      comm_of_mul_self_eq_one hp₁sq (hf.mul_self_P Q hhpP)
+      comm_of_sq_eq_one hp₁sq (hf.mul_self_P Q hhpP)
         (hf.mul_self_P Q (Subgroup.mul_mem _ hp₁ hhpP))
     have hh2c : h * h * p₁ = p₁ * (h * h) := by
       have := hf.L_comm_sg hp₁.2 hh2
@@ -693,7 +693,7 @@ theorem Full.exists_involution (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t
     have hA : (qg t Q ⊓ L) ⊔ sg L S ≤ centralizer ({v} : Set G) := by
       refine sup_le (fun a ha => mem_centralizer_singleton_iff.mpr ?_)
         (fun u hu => mem_centralizer_singleton_iff.mpr ?_)
-      · exact comm_of_mul_self_eq_one (hf.mul_self_P Q ha) (hf.mul_self_P Q hvP)
+      · exact comm_of_sq_eq_one (hf.mul_self_P Q ha) (hf.mul_self_P Q hvP)
           (hf.mul_self_P Q (Subgroup.mul_mem _ ha hvP))
       · exact (hf.L_comm_sg hvP.2 hu).symm
     have hh' : zpowers h ≤ centralizer ({v} : Set G) := by

@@ -28,7 +28,7 @@ theorem qtwoDNbr_jlabel_unit {B Bs L D J : Subgroup G} {x : G} (hcfg : GGConfig 
   have hψL : ∀ s : Su K 2 1 n, ψ s ∈ L := fun s => hrange ▸ ⟨s, rfl⟩
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) := by
     intro b hb
-    refine ggNSPosPF3C_mem_normalizer_of_conj_mem fun l hl => ?_
+    refine CFSG.mem_normalizer_of_forall_conj_mem fun l hl => ?_
     obtain ⟨s, rfl⟩ : l ∈ ψ.range := hrange ▸ hl
     obtain ⟨g, -, hg⟩ := hdiag b hb
     obtain ⟨s', -, hs'⟩ := hg.2 s

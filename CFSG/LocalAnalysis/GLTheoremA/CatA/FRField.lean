@@ -85,7 +85,7 @@ theorem coreSub_of_subfield {S : Type} [Group S] [Finite S] {β : MulAut S} {D :
         omega
       · rw [h]
         unfold twoPart
-        rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, pow_add,
+        rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, pow_add,
           Nat.Prime.factorization_self Nat.prime_two]
         simp
     rw [h1, hcard]

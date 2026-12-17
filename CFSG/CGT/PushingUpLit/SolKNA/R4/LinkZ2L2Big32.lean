@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigQuatAut
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 

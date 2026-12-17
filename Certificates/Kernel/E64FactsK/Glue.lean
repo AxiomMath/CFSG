@@ -12,11 +12,6 @@ open CFSG.KC.WrTwin CFSG.KC.E64AutK CFSG.KC.E64FactsK CFSG.KD.E64Aut
   CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
   CFSG.ClassicalInvolution.Q3.E64Data Certificates.AE117 Certificates.E64Aut Certificates.E64Facts
 
-theorem finAll_iff_k {α : Type} {s : Finset α} {f : α → Bool} :
-    finAll s f = true ↔ ∀ x ∈ s, f x = true := by
-  unfold finAll
-  exact decide_eq_true_iff
-
 theorem centOK_k {ℓ : Finset (Fin 7)} (hℓ : ℓ ∈ fanoLines) :
     Certificates.E64Facts.centOK (l32Fin ()) (evenFin ()) (memS ℓ) (centAt ℓ) = true := by
   have hA := List.all_eq_true.1 e64f_g1 ℓ hℓ
@@ -30,10 +25,10 @@ theorem centOK_k {ℓ : Finset (Fin 7)} (hℓ : ℓ ∈ fanoLines) :
     intro c hc
     have h3 := hA.1.1.1.1 c hc
     rwa [commP_eq (pp := pi14) rfl] at h3
-  · rw [finAll_iff_k]
+  · rw [CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.E64Aut.finAll_iff]
     intro τ hτ
     by_cases hS : ((memSK ℓ).all fun s => decide (τ * s.perm = s.perm * τ)) = true
-    · rw [hS, Bool.not_true, Bool.false_or, finAll_iff_k]
+    · rw [hS, Bool.not_true, Bool.false_or, CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc.E64Aut.finAll_iff]
       intro v hv
       by_cases hc : commAll (memSK ℓ) ⟨v, τ⟩ = true
       · rw [hc, Bool.not_true, Bool.false_or]
@@ -75,8 +70,6 @@ theorem g2Check_k : g2Check () = true := by
     exact hB
   · simp only [memS_eq, ← commP_eq rfl, ← eqPi_eq rfl, ← beq_enc, ← pm_enc]
     exact hC
-
-theorem conjCheck_k : conjCheck () = true := e64f_conj
 
 end CFSG.KD.E64FactsK
 

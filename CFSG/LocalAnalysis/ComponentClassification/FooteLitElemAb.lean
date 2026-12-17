@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 public import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -84,23 +87,6 @@ theorem mem_of_isKleinFour {W : Subgroup G} (hW : IsKleinFour W) {w x y : G} (hw
     (fun h => hyw (congrArg Subtype.val h)) (fun h => hyx (congrArg Subtype.val h))
   exact congrArg Subtype.val h
 
-theorem sq_eq_one_of_isKleinFour {W : Subgroup G} (hW : IsKleinFour W) {x : G} (hx : x ∈ W) :
-    x ^ 2 = 1 := by
-  have h := IsKleinFour.mul_self (G := W) ⟨x, hx⟩
-  rw [sq]
-  exact congrArg Subtype.val h
-
-theorem commute_of_sq_eq_one {B : Subgroup G} (hB : ∀ x ∈ B, x ^ 2 = 1) {x y : G} (hx : x ∈ B)
-    (hy : y ∈ B) : x * y = y * x := by
-  have h1 : ∀ z ∈ B, z⁻¹ = z := fun z hz => inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hB z hz)
-  calc x * y = (x * y)⁻¹ := (h1 _ (mul_mem hx hy)).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [h1 y hy, h1 x hx]
-
-theorem isMulCommutative_of_sq_eq_one {B : Subgroup G} (hB : ∀ x ∈ B, x ^ 2 = 1) :
-    IsMulCommutative B :=
-  ⟨⟨fun x y => Subtype.ext (commute_of_sq_eq_one hB x.2 y.2)⟩⟩
-
 theorem sq_eq_one_of_mem_sup {H K : Subgroup G} (hH : ∀ x ∈ H, x ^ 2 = 1)
     (hK : ∀ x ∈ K, x ^ 2 = 1) (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
     ∀ g ∈ H ⊔ K, g ^ 2 = 1 := by
@@ -123,16 +109,11 @@ theorem sq_eq_one_of_mem_sup {H K : Subgroup G} (hH : ∀ x ∈ H, x ^ 2 = 1)
   rw [sq, show a * b * (a * b) = a * (b * a) * b by group, ← hc a ha b hb,
     show a * (a * b) * b = (a * a) * (b * b) by group, ← sq, ← sq, hH a ha, hK b hb, one_mul]
 
-theorem sq_eq_one_of_mem_zpowers {x : G} (hx2 : x ^ 2 = 1) {y : G} (hy : y ∈ zpowers x) :
-    y ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
-
 theorem sup_zpowers_spec [Finite G] {W : Subgroup G} (hW : IsKleinFour W) {x : G} (hxW : x ∉ W)
     (hx2 : x ^ 2 = 1) (hcomm : ∀ w ∈ W, w * x = x * w) :
     (∀ g ∈ W ⊔ zpowers x, g ^ 2 = 1) ∧ Nat.card ↥(W ⊔ zpowers x) = 8 := by
-  refine ⟨sq_eq_one_of_mem_sup (fun y hy => sq_eq_one_of_isKleinFour hW hy)
-    (fun y hy => sq_eq_one_of_mem_zpowers hx2 hy) fun w hw y hy => ?_, ?_⟩
+  refine ⟨sq_eq_one_of_mem_sup (fun y hy => kleinFour_sq hW hy)
+    (fun y hy => Asc75T4.sq_eq_one_of_mem_zpowers hx2 hy) fun w hw y hy => ?_, ?_⟩
   · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
     exact (Commute.zpow_right (hcomm w hw) k).eq
   · rw [card_sup_zpowers_eq hxW hx2 hcomm, hW.card_four]
@@ -156,7 +137,7 @@ theorem isKleinFour_sup_zpowers [Finite G] {x y : G} (hx2 : x ^ 2 = 1) (hy2 : y 
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
     exact (Commute.zpow_left hc k).eq
   refine isKleinFour_of_card_eq_four ?_ (sq_eq_one_of_mem_sup
-    (fun z hz => sq_eq_one_of_mem_zpowers hx2 hz) (fun z hz => sq_eq_one_of_mem_zpowers hy2 hz)
+    (fun z hz => Asc75T4.sq_eq_one_of_mem_zpowers hx2 hz) (fun z hz => Asc75T4.sq_eq_one_of_mem_zpowers hy2 hz)
     fun a ha b hb => ?_)
   · rw [card_sup_zpowers_eq hyx hy2 hcomm, Nat.card_zpowers, orderOf_eq_prime hx2 hx1]
   · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
@@ -194,7 +175,7 @@ theorem exists_card_eight_mem [Finite G] {F : Subgroup G} (hF2 : ∀ x ∈ F, x 
   obtain ⟨W, hW, hWF⟩ := exists_isKleinFour_le hF2 (by rw [hF8]; norm_num)
   have hxW : x ∉ W := fun h => hx (hWF h)
   obtain ⟨h2, h8⟩ := sup_zpowers_spec hW hxW hx2 fun w hw => hxF w (hWF hw)
-  exact ⟨_, h2, h8, mem_sup_right (mem_zpowers x), sup_le_sup_right hWF _⟩
+  exact ⟨_, h2, h8, Subgroup.mem_sup_right (mem_zpowers x), sup_le_sup_right hWF _⟩
 
 theorem eq_of_isKleinFour_of_commute [Finite G] {α : Type*} (𝓜 : Subgroup G → α) {R : Subgroup G}
     (h𝓜 : ∀ F W : Subgroup G, F ≤ R → (∀ x ∈ F, x ^ 2 = 1) → Nat.card F = 8 →
@@ -206,10 +187,10 @@ theorem eq_of_isKleinFour_of_commute [Finite G] {α : Type*} (𝓜 : Subgroup G 
     rw [heq]
   have hWU' : ¬ W ≤ U := fun h => hUW (Subgroup.eq_of_le_of_card_ge h
     (by rw [hW.card_four, hU.card_four])).ge
-  obtain ⟨u, hu, huW⟩ := IsConcreteLE.not_le_iff_exists.mp hUW
-  obtain ⟨w, hw, hwU⟩ := IsConcreteLE.not_le_iff_exists.mp hWU'
-  have hu2 := sq_eq_one_of_isKleinFour hU hu
-  have hw2 := sq_eq_one_of_isKleinFour hW hw
+  obtain ⟨u, hu, huW⟩ := not_le_iff_exists_mem_notMem.mp hUW
+  obtain ⟨w, hw, hwU⟩ := not_le_iff_exists_mem_notMem.mp hWU'
+  have hu2 := kleinFour_sq hU hu
+  have hw2 := kleinFour_sq hW hw
   have hu1 : u ≠ 1 := fun h => huW (h ▸ one_mem W)
   have hw1 : w ≠ 1 := fun h => hwU (h ▸ one_mem U)
   have hwu : u ≠ w := fun h => hwU (h ▸ hu)
@@ -269,3 +250,47 @@ theorem card_le_two_mul_card_inf_centralizer_of_or [Finite G] {H : Subgroup G} {
       rfl
 
 end CFSG.ComponentClassification.FooteLit
+
+end
+
+namespace CFSG.ComponentClassification.Sol76.Sig
+open CFSG
+open Subgroup
+variable {X : Type} [Group X]
+
+public theorem isKleinFour_map_conj_aux {B : Subgroup X} (hB : IsKleinFour B) (g : X) :
+    IsKleinFour (B.map (MulAut.conj g).toMonoidHom) := by
+  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
+  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hB.card_four]
+  · obtain ⟨v, hv, rfl⟩ := hx
+    rw [← map_pow, kleinFour_sq hB hv, map_one]
+
+end CFSG.ComponentClassification.Sol76.Sig
+
+namespace CFSG.ComponentClassification.Sol76.Sig.GSYard03
+
+public theorem _root_.CFSG.ComponentClassification.Sol76.Sig.GSYard03.k2_isKleinFour_map_inj {X Y : Type} [Group X] [Group Y] {f : X →* Y}
+    (hf : Function.Injective f) {E : Subgroup X} (hE : IsKleinFour E) :
+    IsKleinFour (E.map f) := by
+  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
+  · rw [Subgroup.card_map_of_injective hf, hE.card_four]
+  · obtain ⟨v, hv, rfl⟩ := hx
+    rw [← map_pow, kleinFour_sq hE hv, map_one]
+
+end CFSG.ComponentClassification.Sol76.Sig.GSYard03
+
+namespace CFSG.ComponentClassification.Sol76.Sig
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.FooteLit
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.ComponentClassification.Sol76.Sig.GSYard02.gsy02_isKleinFour_map {X' : Type} [Group X'] {f : X →* X'}
+    (hf : Function.Injective f) {V : Subgroup X} (hV : IsKleinFour V) :
+    IsKleinFour (V.map f) := by
+  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
+  · rw [Subgroup.card_map_of_injective hf, hV.card_four]
+  · obtain ⟨v, hv, rfl⟩ := hx
+    rw [← map_pow, kleinFour_sq hV hv, map_one]
+
+end CFSG.ComponentClassification.Sol76.Sig

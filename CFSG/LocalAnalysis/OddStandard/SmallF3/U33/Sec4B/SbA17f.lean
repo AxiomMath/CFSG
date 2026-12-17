@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbA17e
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC17
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,11 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private lemma mul_eq_of_conj_eq {g w : G} (h : g * w * g⁻¹ = w) : g * w = w * g := by
-  have := congrArg (fun y => y * g) h
-  simpa [mul_assoc] using this
 
 theorem l17_no_order_eight (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {w : G}
     (hw : w ∈ ctxP t tau x₁ x₂ rho) (hw4 : w ^ 4 = (x₁ * x₂) ^ 2)
@@ -83,8 +80,8 @@ theorem l17_no_order_eight (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {w :
     have heq : x₁ ^ 2 * (x₁ * x₂) ^ 2 = x₁ ^ 2 * 1 := by rw [← hgy, hone, mul_one]
     exact hz_ne (mul_left_cancel heq)
   have hg_not_T1 : t * lam ∉ zpowers w ⊔ zpowers v₁ := fun h => hg_not_P (hT1_le_P h)
-  have hgw : w * (t * lam) = (t * lam) * w := (mul_eq_of_conj_eq hg).symm
-  have hgv1 : v₁ * (t * lam) = (t * lam) * v₁ := (mul_eq_of_conj_eq hgv1_conj).symm
+  have hgw : w * (t * lam) = (t * lam) * w := (comm_of_conj' hg).symm
+  have hgv1 : v₁ * (t * lam) = (t * lam) * v₁ := (comm_of_conj' hgv1_conj).symm
   have hcomm_g_T1 : ∀ x ∈ zpowers w ⊔ zpowers v₁, x * (t * lam) = (t * lam) * x := by
     have hle : zpowers w ⊔ zpowers v₁ ≤ centralizer ({(t * lam)} : Set G) := by
       refine sup_le ?_ ?_
@@ -100,11 +97,11 @@ theorem l17_no_order_eight (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {w :
     norm_num at h
     exact h
   have hT1_comm : IsMulCommutative ↥(zpowers w ⊔ zpowers v₁) :=
-    isMulCommutative_sup_of_commute (P := zpowers w) (Q := zpowers v₁) hcomm_wv1_gen
+    isMulCommutative_sup_of_elementwise_commute (A := zpowers w) (B := zpowers v₁) hcomm_wv1_gen
       inferInstance inferInstance
   have hB_comm : IsMulCommutative ↥((zpowers w ⊔ zpowers v₁) ⊔ zpowers (t * lam)) := by
-    refine isMulCommutative_sup_of_commute (P := zpowers w ⊔ zpowers v₁)
-      (Q := zpowers (t * lam)) ?_ hT1_comm inferInstance
+    refine isMulCommutative_sup_of_elementwise_commute (A := zpowers w ⊔ zpowers v₁)
+      (B := zpowers (t * lam)) ?_ hT1_comm inferInstance
     intro a ha b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hca : Commute a (t * lam) := hcomm_g_T1 a ha

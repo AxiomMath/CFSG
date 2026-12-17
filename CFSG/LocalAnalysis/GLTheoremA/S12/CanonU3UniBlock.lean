@@ -18,7 +18,6 @@ public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG2
 public import CFSG.Goldschmidt.StatementsG3
@@ -56,16 +55,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjug
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -75,10 +65,8 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918C6
 public import CFSG.Quasithin.Background.FFC7G
@@ -141,44 +129,39 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.Fi22Schreier
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -197,32 +180,13 @@ variable {ℓ f : ℕ} {K : Type} [Field K] {hK : UnitaryFieldData ℓ f K}
   {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {B : V →ₛₗ[hK.bar] V →ₗ[K] K} {x : LinearMap.GeneralLinearGroup K V}
 
-omit [FiniteDimensional K V] in
-theorem specialBlock_eq_kerImage {a : K[X]} {Ω : Type*} [Group Ω]
-    (φ : orbitFactor B x a ≃* Ω) (ι : Ω →* blockGL (x : Module.End K V) a)
-    (D : Ω →* (AdjoinRoot a)ˣ) (hD : ∀ w, D w = blockGLDet (x : Module.End K V) a (ι w))
-    (hcompat : ∀ s : orbitFactor B x a,
-      ι (φ s) = blockRestrict x a ⟨s.1, orbitFactor_le_gl_centralizer s.2⟩) :
-    specialBlock B x a = kerImage (orbitFactor B x a) φ D := by
-  ext g
-  rw [mem_specialBlock, mem_kerImage]
-  constructor
-  · rintro ⟨hs, hg, h⟩
-    refine ⟨hs, ?_⟩
-    rw [hD, hcompat ⟨g, hs⟩]
-    exact h
-  · rintro ⟨hs, h⟩
-    refine ⟨hs, orbitFactor_le_gl_centralizer hs, ?_⟩
-    rw [hD, hcompat ⟨g, hs⟩] at h
-    exact h
-
 theorem nonempty_specialBlock_mulEquiv_SL {a : primaryFactors (x : Module.End K V)}
     (hP : PairedPrimaryBlock hK B x a) :
     Nonempty (↥(specialBlock B x (a : K[X])) ≃*
       SpecialLinearGroup (Fin (primaryMultiplicity (x : Module.End K V) (a : K[X])))
         (AdjoinRoot (a : K[X]))) := by
   obtain ⟨φ, hφ, -⟩ := exists_pairedFactor hP
-  have hspec := specialBlock_eq_kerImage φ (MonoidHom.id _)
+  have hspec := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.UnitaryBlocks.specialBlock_eq_kerImage' φ (MonoidHom.id _)
     (blockGLDet (x : Module.End K V) (a : K[X])) (fun _ => rfl)
     (fun s => blockGL_ext fun v hv => hφ s v hv)
   obtain ⟨e1⟩ := nonempty_kerImage_mulEquiv (orbitFactor B x (a : K[X])) φ
@@ -429,20 +393,6 @@ section Kernel
 
 variable {ℓ f n : ℕ} {K : Type} [Field K] {h : UnitaryFieldData ℓ f K}
 
-theorem toLin_scalar_apply (c : Kˣ) (w : Fin n → K) :
-    (Matrix.GeneralLinearGroup.toLin (GeneralLinearGroup.scalar (Fin n) c) :
-      (Fin n → K) →ₗ[K] (Fin n → K)) w = (c : K) • w := by
-  rw [Matrix.GeneralLinearGroup.toLin_apply]
-  have hscalar : Matrix.scalar (Fin n) (c : K) =
-      (c : K) • (1 : Matrix (Fin n) (Fin n) K) := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp [Matrix.scalar_apply]
-    · simp [Matrix.scalar_apply, hij]
-  change (Matrix.scalar (Fin n) (c : K)) *ᵥ w = (c : K) • w
-  rw [hscalar, Matrix.smul_mulVec, Matrix.one_mulVec]
-
 theorem eq_one_of_mem_specialBlock_of_mem_normOneScalars
     {x : LinearMap.GeneralLinearGroup K (Fin n → K)}
     (H : UnitaryPrimaryData h.bar (idForm h n) x)
@@ -496,7 +446,7 @@ theorem ordTwistedA_two_pow_mul_three (hn : Odd n) :
   have hq : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   rw [ordTwistedA_two_eq hq]
   have hg : Nat.gcd 3 (2 ^ n + 1) = 3 := by
-    exact Nat.gcd_eq_left (CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.three_dvd_pow_add_one hn)
+    exact Nat.gcd_eq_left (three_dvd_two_pow_add_one hn)
   rw [hg]
   have hpow3 : (2 ^ n) ^ 3 = 2 ^ (3 * n) := by rw [← pow_mul, Nat.mul_comm]
   have hpow2 : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, Nat.mul_comm]
@@ -504,8 +454,8 @@ theorem ordTwistedA_two_pow_mul_three (hn : Odd n) :
   have hdiv : 3 ∣ (2 ^ (2 * n) - 1) * (2 ^ (3 * n) + 1) := by
     refine dvd_mul_of_dvd_left ?_ _
     have h3 : 3 ∣ (2 ^ n) ^ 2 - 1 :=
-      (CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.three_dvd_pow_add_one hn).trans
-        (CFSG.Timmesfeld.Orders.add_one_dvd_sq_sub_one (2 ^ n))
+      (three_dvd_two_pow_add_one hn).trans
+        (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (2 ^ n))
     rwa [hpow2] at h3
   rw [Nat.div_mul_cancel (dvd_mul_of_dvd_right hdiv (2 ^ (3 * n)))]
 
@@ -521,7 +471,7 @@ theorem padicValNat_card_specialLinear {E : Type} [Field E] [Finite E] {m e : �
       Nat.one_lt_pow (by omega) (Nat.one_lt_pow (by omega) (by norm_num) : 1 < 2 ^ e)
     omega
   have hprododd : Odd (∏ j ∈ Finset.Icc 2 m, ((2 ^ e) ^ j - 1)) :=
-    CFSG.Timmesfeld.Orders.odd_prod fun j hj =>
+    odd_prod fun j hj =>
       CFSG.Timmesfeld.Orders.odd_pow_sub_one he (by
         have := (Finset.mem_Icc.1 hj).1
         omega)
@@ -1318,7 +1268,7 @@ theorem three_dvd_card_center_of_component_primeForm (h : UnitaryFieldData 2 f K
     rw [hd1, mul_one, hfn]
   have h3 : 3 ∣ 2 ^ (f * (a : K[X]).natDegree) + 1 := by
     rw [hqeq]
-    exact CFSG.SignalizerFunctorTheorem.McBride.PSL2Even.three_dvd_pow_add_one hn
+    exact three_dvd_two_pow_add_one hn
   have hZ3 : Nat.card (Subgroup.center ↥G) = 3 := by
     change Nat.card (Subgroup.center ↥(StatedSU
       (primaryMultiplicity (x : Module.End K (Fin N → K)) (a : K[X]))

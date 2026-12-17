@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.S11c.G2Plane
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2CentralCoverFiveActors
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -25,7 +27,7 @@ theorem g2_prime_order_automorphism_inner {T : Type} [Group T] {ℓ f : ℕ} (h�
   have : CharP K ℓ :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hℓ hf hK
   set e' : T ≃* adjointGroup .G2 K := e.trans (adjointQuotientEquiv .G2 K) with he'
-  refine mem_range_conj_of_congr e' β ?_
+  refine mem_range_conj_of_equiv_mem e' β ?_
   have hβ' : orderOf (MulAut.congr e' β) = q := by
     rw [MulEquiv.orderOf_eq, hβ]
   have hℓ3 : 3 ≤ ℓ := by
@@ -130,7 +132,7 @@ theorem actualCoverOddG2PlaneCentralization : ActualCoverOddG2PlaneCentralizatio
     (Subgroup.equivMapOfInjective E' MulAut.conj hinj).trans (MulEquiv.subgroupCongr hE'map)
   have : Fact p.Prime := ⟨hp⟩
   have hE'el : IsElementaryAbelian p E' :=
-    isElementaryAbelian_of_mulEquiv' eEE'.symm hplane.elementary
+    IsElementaryAbelian.of_mulEquiv eEE'.symm hplane.elementary
   have hE'card : Nat.card E' = p ^ 2 := by
     rw [Nat.card_congr eEE'.toEquiv]
     exact hplane.card

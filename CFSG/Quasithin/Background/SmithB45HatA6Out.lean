@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45HatA6OutData
 public import CFSG.Quasithin.Background.SmithB42HatA6Dim
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -107,16 +108,8 @@ theorem isElemAbelian_Q9 : CFSG.Open.IsElemAbelian 3 Q9 := by
     rw [List.all_eq_true] at h
     exact beq_iff_eq.mp (h _ hw)
 
-theorem factorization_three : (360 : ℕ).factorization 3 = 2 := by
-  have h : (360 : ℕ) = 3 ^ 2 * 40 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-instance fact_prime_three : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 noncomputable def sylowQ9 : Sylow 3 ↥A6Models.psl29 :=
-  Sylow.ofCard Q9 (by rw [card_Q9, card_psl29, factorization_three]; norm_num)
+  Sylow.ofCard Q9 (by rw [card_Q9, card_psl29, factorization_three_360]; norm_num)
 
 theorem coe_sylowQ9 : (sylowQ9 : Subgroup ↥A6Models.psl29) = Q9 := Sylow.coe_ofCard _ _
 
@@ -125,11 +118,6 @@ theorem conjAut_mul (b c : AutA6) :
   refine MulEquiv.ext fun x => Subtype.ext ?_
   show (b : P10) * (c : P10) * (x : P10) * ((b : P10) * (c : P10))⁻¹ =
     (b : P10) * ((c : P10) * (x : P10) * (c : P10)⁻¹) * (b : P10)⁻¹
-  group
-
-theorem conjAut_one : DoubleA3.conjAut 1 = 1 := by
-  refine MulEquiv.ext fun x => Subtype.ext ?_
-  show (1 : P10) * (x : P10) * (1 : P10)⁻¹ = x
   group
 
 theorem conjAut_of_mem {b : AutA6} (hb : (b : P10) ∈ A6Models.psl29) :
@@ -203,7 +191,7 @@ theorem mem_of_commute_center (hHyp : B4Hyp G L) (hP : B42TypeHatA6 ↥L) {zL : 
   obtain ⟨b, hb⟩ := DoubleA3.conjAut_surjective φ
   have hb2 : b * b = 1 := by
     apply DoubleA3.conjAut_injective
-    rw [conjAut_mul, hb, conjAut_one, ← map_mul]
+    rw [conjAut_mul, hb, H13.A6.conjAut_one', ← map_mul]
     have : (⟨a, haG⟩ : ↥G) * ⟨a, haG⟩ = 1 := Subtype.ext ha2
     rw [this, map_one]
   have hlift : ∀ s : ↥A6Models.psl29, ∃ l : ↥L', eQ (QuotientGroup.mk l) = s := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.HighestRoot.CentG2
 public import CFSG.ClassicalInvolution.ModelFacts.Families
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLang
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem rootChar_smul_eq_of_single
   rw [hw, CFSG.LieType.Chevalley.rootChar_sum]
   conv_rhs => rw [hv, CFSG.LieType.Chevalley.rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [CFSG.LieType.Chevalley.rootChar_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, h i]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h i]
   congr 1
   simpa using (rootChar_nsmul_single b i 1).symm
 
@@ -254,14 +255,6 @@ theorem highestRootCZ_G2
   ⟨g2e0, (g2_e0_isLongest K).1, (g2_e0_isLongest K).2, fun _ hz h2 =>
     ⟨g2_centralizer_le_normalizer hK hz h2, fun h => absurd h h3⟩⟩
 
-theorem map_conj_subgroupOf {G : Type*} [Group G] {H X : Subgroup G} (n : H) :
-    (X.subgroupOf H).map (MulAut.conj n).toMonoidHom =
-      (X.map (MulAut.conj (n : G)).toMonoidHom).subgroupOf H := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
-    Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
 theorem g2_exists_smul_eq
     {γ : Fin (Tag.rank .G2) → ℤ} (hγ : γ ∈ (g2Datum K).roots)
     (hlong : ∀ δ ∈ (g2Datum K).roots, rootForm (g2Datum K) δ δ ≤ rootForm (g2Datum K) γ γ) :
@@ -331,7 +324,7 @@ theorem not_highestRootCZ_G2_three
   ·
     rw [hJ] at hL
     have hL' := Subgroup.map_injective φ.injective hL
-    obtain ⟨x, y, hxy⟩ := exists_not_commute_sl2 (K := K)
+    obtain ⟨x, y, hxy⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := K)
     apply hxy
     have ha : ((eL₀.symm x : g2L₀ K) : adjointGroup .G2 K) ∈ rankOneGroup (g2Datum K) g2e0 :=
       hL' ▸ (eL₀.symm x).2

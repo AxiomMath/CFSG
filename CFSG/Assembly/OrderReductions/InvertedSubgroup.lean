@@ -17,6 +17,7 @@ public import Mathlib.RingTheory.TensorProduct.Finite
 public import CFSG.Assembly.OrderReductions.InvariantSylow
 public import CFSG.Assembly.OrderReductions.PrimeInvolutionGeneration
 public import CFSG.Assembly.OrderReductions.PrimeInvolutionSylow
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -110,7 +111,7 @@ theorem fixed_by_generators_iff {actor group : Type*} [Group actor] [Group group
           change action (first * second) element = element
           change action first element = element at first_fixed
           change action second element = element at second_fixed
-          rw [CFSG.OrderReductions.PrimeInvolutionGeneration.action_mul_apply, second_fixed, first_fixed]
+          rw [hom_mul_apply, second_fixed, first_fixed]
         inv_mem' := fun {original} original_fixed => by
           change action original⁻¹ element = element
           change action original element = element at original_fixed

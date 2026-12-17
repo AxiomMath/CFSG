@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.GF2n.Smith81.LinOddDefs
 public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
 public import CFSG.RankThree.GF2n.Smith81.Sec1Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -65,7 +69,7 @@ theorem root_le_Q (H : StrothHyp M Q Z) {Y : Subgroup G} (hY : IsZConjugate Z Y)
           g * (g⁻¹ * z' * g * (g⁻¹ * y' * g)) * g⁻¹ := by rw [hc]
       simpa [mul_assoc] using this
     have hYM : Y ≤ M := by
-      have h1 : Y ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_of_comm hYC
+      have h1 : Y ≤ Subgroup.normalizer (Z : Set G) := shift_le_normalizer_of_comm hYC
       rw [H.normalizer_Z.1] at h1
       exact h1
     have hYQ : ∀ y' ∈ Y, y' ∈ Q := by
@@ -148,18 +152,6 @@ theorem cond_conj {B V₁ V₂ : Subgroup G} (hcond : Lin212CondProp M Q Z B V�
   rw [e1, StrothHyp.QB_Z H] at h1
   exact h1
 
-omit [Finite G] in
-theorem commutator_zpowers_le {V : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (V : Set G)) : ⁅V, Subgroup.zpowers x⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv k hk
-  have hkN : k ∈ Subgroup.normalizer (V : Set G) :=
-    (Subgroup.zpowers_le.mpr hx) hk
-  have h1 : k * v⁻¹ * k⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hkN _).mp (V.inv_mem hv)
-  have e : ⁅v, k⁆ = v * (k * v⁻¹ * k⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact V.mul_mem hv h1
-
 theorem comm_Q_inf_V (H : StrothHyp M Q Z) {V₁ V₂ : Subgroup G} (hZ₁ : Z ≤ V₁) (hV₁Q : V₁ ≤ Q)
     (hZ₂ : Z ≤ V₂) (hV₂Q : V₂ ≤ Q) (hint : V₁ ⊓ V₂ = Z)
     (hQ : ∀ q ∈ Q, ∃ a ∈ V₁, ∃ b ∈ V₂, q = a * b) {x : G} (hx2 : x * x = 1)
@@ -168,8 +160,8 @@ theorem comm_Q_inf_V (H : StrothHyp M Q Z) {V₁ V₂ : Subgroup G} (hZ₁ : Z �
     y ∈ ⁅V₁, Subgroup.zpowers x⁆ ⊔ Z := by
   set P₁ : Subgroup G := ⁅V₁, Subgroup.zpowers x⁆ ⊔ Z with hP₁
   set P₂ : Subgroup G := ⁅V₂, Subgroup.zpowers x⁆ ⊔ Z with hP₂
-  have hP₁V : P₁ ≤ V₁ := sup_le (commutator_zpowers_le hx₁) hZ₁
-  have hP₂V : P₂ ≤ V₂ := sup_le (commutator_zpowers_le hx₂) hZ₂
+  have hP₁V : P₁ ≤ V₁ := sup_le (commutator_zpowers_le_self hx₁) hZ₁
+  have hP₂V : P₂ ≤ V₂ := sup_le (commutator_zpowers_le_self hx₂) hZ₂
   have hZP₁ : Z ≤ P₁ := le_sup_right
   have hP₁conj : ∀ q ∈ Q, ∀ p ∈ P₁, q * p * q⁻¹ ∈ P₁ := by
     intro q hq p hp
@@ -227,19 +219,6 @@ theorem commutator_zpowers_conj (g : G) (V : Subgroup G) (x : G) :
   rw [h1]
   exact (Subgroup.map_commutator (H₁ := V) (H₂ := Subgroup.zpowers x)
     (MulAut.conj g).toMonoidHom).symm
-
-omit [Finite G] in
-theorem conjSubgroup_sup (g : G) (A C : Subgroup G) :
-    conjSubgroup g (A ⊔ C) = conjSubgroup g A ⊔ conjSubgroup g C :=
-  Subgroup.map_sup _ _ _
-
-omit [Finite G] in
-theorem card_sup_of_comm_inf_bot {A C : Subgroup G} (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    (hAC : A ⊓ C = ⊥) : Nat.card ↥(A ⊔ C) = Nat.card A * Nat.card C := by
-  have h := card_sup_mul_card_inf_of_normalizer (A := A) (C := C)
-    (le_normalizer_of_comm fun c hc a ha => (hcomm a ha c hc).symm)
-  rw [hAC, Subgroup.card_bot, mul_one] at h
-  exact h
 
 omit [Finite G] in
 theorem decomp_swap {Q V₁ V₂ : Subgroup G} (hZ₁ : ∀ a ∈ V₁, ∀ q ∈ Q, q * a * q⁻¹ ∈ V₁)

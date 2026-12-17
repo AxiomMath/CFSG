@@ -8,6 +8,13 @@ import CFSG.Goldschmidt.Steps.Fusion
 import CFSG.Goldschmidt.Steps.PropHSetup
 import CFSG.Goldschmidt.Steps.ZStarLemma
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,7 +66,7 @@ theorem four_le_card [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) (S 
       rw [hN0, Subgroup.mem_bot] at h
       calc g * (u : G) = (g * u * g⁻¹ * (u : G)⁻¹) * u * g := by group
         _ = u * g := by rw [h, one_mul]
-    rw [PropHSetup.center_eq_bot hnab, Subgroup.mem_bot] at hz
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hz
     exact hu1' hz
   · rw [hNtop, Subgroup.card_top] at hNodd
     have huo : orderOf (u : G) = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1'
@@ -77,7 +84,7 @@ theorem normalizer_le_of_le (S : Sylow 2 G) {A U H E : Subgroup G} (hAS : A ≤ 
     N3a G S U A hUS hUcl ((S.isPGroup).to_le hAS) hUA
   have hmap : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ S := by
     intro y hy
-    rw [mem_map_conj_inv_iff] at hy
+    rw [mem_conjMap] at hy
     have h1 := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) (g * y * g⁻¹)).1 hy
     have e : g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y := by group
     rw [e] at h1
@@ -136,7 +143,7 @@ theorem local_clause [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact Subgroup.mem_inf.2 ⟨hUS (Subgroup.mem_inf.1 hx).1, (Subgroup.mem_inf.1 hx).2⟩
   have hEab : IsMulCommutative E :=
-    isMulCommutative_subgroupOf (PropHSetup.isMulCommutative_of_le hUel.1 inf_le_left) C
+    isMulCommutative_subgroupOf (section15_isMulCommutative_of_le hUel.1 inf_le_left) C
   have hEexp : ∀ e ∈ E, e ^ 2 = 1 := fun e he =>
     Subtype.ext (by simpa using hUel.2 _ (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 he)).1)
   have hE4' : 4 ≤ Nat.card E := by
@@ -191,7 +198,7 @@ theorem local_clause [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
       intro g
       have hg : g ∈ C := htop ▸ Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.1 hg
-    rw [PropHSetup.center_eq_bot hnab, Subgroup.mem_bot] at htZ
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at htZ
     rw [htZ, orderOf_one] at ht
     exact absurd ht (by norm_num)
   have hCcard : Nat.card C < Nat.card G := by
@@ -226,7 +233,7 @@ theorem local_clause [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
       rw [pow_one, sq, hy]
       calc g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g := by group
         _ = 1 := by rw [← sq, hUel.2 z hzU]; group
-    obtain ⟨c, hc⟩ := exists_conj_mem_sylow T hy2
+    obtain ⟨c, hc⟩ := exists_conj_mem_of_pow T hy2
     rw [hT, Subgroup.mem_subgroupOf] at hc
     have e : ((c * ⟨y, hyC⟩ * c⁻¹ : C) : G) = (g * (c : G)⁻¹)⁻¹ * z * (g * (c : G)⁻¹) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -309,8 +316,8 @@ theorem lemmaX :
     have hzC : z ∈ C := Subgroup.mem_centralizer_singleton_iff.2 htz.eq.symm
     have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.2 rfl
     have htsq : t ^ 2 ^ 1 = 1 := by rw [pow_one, ← ht, pow_orderOf_eq_one]
-    obtain ⟨T₀, hT₀⟩ := (isPGroup_zpowers_of_pow_eq_one
-      (t := (⟨z, hzC⟩ : C)) (n := 1) (Subtype.ext hzsq)).exists_le_sylow
+    obtain ⟨T₀, hT₀⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two
+      (a := (⟨z, hzC⟩ : C)) (k := 1) (Subtype.ext hzsq)).exists_le_sylow
     have hzT₀ : (⟨z, hzC⟩ : C) ∈ (T₀ : Subgroup C) := hT₀ (Subgroup.mem_zpowers _)
     have htT₀ : (⟨t, htC⟩ : C) ∈ (T₀ : Subgroup C) := by
       have hcent : Subgroup.zpowers (⟨t, htC⟩ : C) ≤ Subgroup.center C := by
@@ -318,7 +325,7 @@ theorem lemmaX :
         intro c
         exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 c.2)
       have := Subgroup.normal_of_le_center hcent
-      exact (isPGroup_zpowers_of_pow_eq_one (Subtype.ext htsq)).le_sylow_of_normal T₀
+      exact (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (Subtype.ext htsq)).le_sylow_of_normal T₀
         (Subgroup.mem_zpowers _)
     obtain ⟨S', hS'⟩ := (T₀.isPGroup.map C.subtype).exists_le_sylow
     have hzS' : z ∈ (S' : Subgroup G) := hS' ⟨_, hzT₀, rfl⟩
@@ -342,7 +349,7 @@ theorem lemmaX :
       rfl
     have hzk : k⁻¹ * z * k ∈ U := by
       have h1 : z ∈ (S : Subgroup G).map (MulAut.conj k).toMonoidHom := hS'eq ▸ hzS'
-      rw [mem_map_conj_iff] at h1
+      rw [mem_map_conj_iff'] at h1
       exact hUcl z hzU k h1
     have hkH : k ∈ H := by
       obtain ⟨h, hhH, hh⟩ := N5a G S A H hAS hAab hAcl hNA z k hzH
@@ -369,7 +376,7 @@ theorem lemmaX :
       rw [hS'eq]
       exact stronglyClosed_map_conj hUcl k
     have hU'el : IsElemAbelian 2 U' := by
-      refine ⟨isMulCommutative_map hUel.1 _, ?_⟩
+      refine ⟨isMulCommutative_map_conjSub hUel.1 _, ?_⟩
       rintro _ ⟨u, hu, rfl⟩
       rw [← map_pow, hUel.2 u hu, map_one]
     have hNH' : Subgroup.normalizer (U' : Set G) ≤ H := by
@@ -378,7 +385,7 @@ theorem lemmaX :
         rw [Subgroup.mem_normalizer_iff]
         intro y
         have h2 := Subgroup.mem_normalizer_iff.1 hg (k * y * k⁻¹)
-        rw [mem_map_conj_iff, mem_map_conj_iff] at h2
+        rw [mem_map_conj_iff', mem_map_conj_iff'] at h2
         have e1 : k⁻¹ * (k * y * k⁻¹) * k = y := by group
         have e2 : k⁻¹ * (g * (k * y * k⁻¹) * g⁻¹) * k =
             k⁻¹ * g * k * y * (k⁻¹ * g * k)⁻¹ := by group
@@ -389,7 +396,7 @@ theorem lemmaX :
       exact H.mul_mem (H.mul_mem hkH (hNH h1)) (H.inv_mem hkH)
     have hCH' : ∀ u ∈ U', u ≠ 1 → Subgroup.centralizer ({u} : Set G) ≤ H := by
       intro u hu hu1 g hg
-      rw [mem_map_conj_iff] at hu
+      rw [mem_map_conj_iff'] at hu
       have hu1' : k⁻¹ * u * k ≠ 1 := by
         intro h
         apply hu1
@@ -404,7 +411,7 @@ theorem lemmaX :
       have e : g = k * (k⁻¹ * g * k) * k⁻¹ := by group
       rw [e]
       exact H.mul_mem (H.mul_mem hkH h2) (H.inv_mem hkH)
-    have hzU' : z ∈ U' := mem_map_conj_iff.2 hzk
+    have hzU' : z ∈ U' := mem_map_conj_iff'.2 hzk
     have hcardU' : Nat.card U' = Nat.card U :=
       Subgroup.card_map_of_injective (MulAut.conj k).injective
     have hE4 : 4 ≤ Nat.card (U' ⊓ C : Subgroup G) := by
@@ -438,7 +445,7 @@ theorem lemmaX :
           rw [Subgroup.mem_centralizer_singleton_iff]
           have hts : k⁻¹ * t * k ∈ (S : Subgroup G) := by
             have h1 : t ∈ (S : Subgroup G).map (MulAut.conj k).toMonoidHom := hS'eq ▸ htS'
-            rwa [mem_map_conj_iff] at h1
+            rwa [mem_map_conj_iff'] at h1
           have hc := Subgroup.mem_centralizer_iff.1 (hZS hu) _ hts
           show k * u * k⁻¹ * t = t * (k * u * k⁻¹)
           calc k * u * k⁻¹ * t = k * (u * (k⁻¹ * t * k)) * k⁻¹ := by group
@@ -446,7 +453,7 @@ theorem lemmaX :
             _ = t * (k * u * k⁻¹) := by group
         rw [inf_of_le_left hU'C, hcardU']
         exact hU4
-    exact local_clause hnab hIH S' hA'S (isMulCommutative_map hAab _) hA'cl
+    exact local_clause hnab hIH S' hA'S (isMulCommutative_map_conjSub hAab _) hA'cl
       (Subgroup.map_mono hUA) hU'el hU'cl hNH' hCH' ht hSyl hE4 hzU' hz1 htz htH
   have hcrit := CFSG.ShultStronglyClosedTI.local_criterion G H z
     ⟨hHtop, hzH, hz2, fun g => ?_, hloc⟩ hcen
@@ -471,7 +478,7 @@ theorem lemmaX :
     exact odd_one
   ·
     show z ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ g ∈ H
-    rw [mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     constructor
     · intro hg
       obtain ⟨h, hhH, hh⟩ := N5a G S A H hAS hAab hAcl hNA z g⁻¹ hzH (by simpa using hg)

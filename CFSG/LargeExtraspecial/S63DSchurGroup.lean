@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,21 +51,6 @@ open scoped commutatorElement
 section Cube
 
 variable {G : Type*} [Group G]
-
-theorem conj_commutatorElement_eq (y u v : G) :
-    y * ⁅u, v⁆ * y⁻¹ = ⁅y * u * y⁻¹, y * v * y⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem conj_eq_of_mem_center {c : G} (hc : c ∈ center G) (y : G) : y * c * y⁻¹ = c := by
-  rw [mem_center_iff.mp hc y, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_of_mem_center {u v w : G} (h : ⁅u, w⁆ ∈ center G) :
-    ⁅u, v * w⁆ = ⁅u, v⁆ * ⁅u, w⁆ := by
-  have e : ⁅u, v * w⁆ = ⁅u, v⁆ * (v * ⁅u, w⁆ * v⁻¹) := by
-    simp only [commutatorElement_def]
-    group
-  rw [e, conj_eq_of_mem_center h]
 
 theorem commutatorElement_center_mul {u c w : G} (hc : c ∈ center G) :
     ⁅u, c * w⁆ = ⁅u, w⁆ := by
@@ -80,25 +67,25 @@ theorem commutator_eq_one_of_cube {x₁ x₂ x₃ y : G} (h₂ : y * x₁ * y⁻
   set c := y * x₃ * y⁻¹ * (x₂ * x₁)⁻¹ with hc
   have hy3 : y * x₃ * y⁻¹ = c * (x₂ * x₁) := by rw [hc]; group
   have had : ⁅x₁, x₂⁆ = ⁅x₂, x₃⁆ := by
-    calc ⁅x₁, x₂⁆ = y * ⁅x₁, x₂⁆ * y⁻¹ := (conj_eq_of_mem_center h12 y).symm
+    calc ⁅x₁, x₂⁆ = y * ⁅x₁, x₂⁆ * y⁻¹ := (conj_central h12 y).symm
       _ = ⁅x₂, x₃⁆ := by rw [conj_commutatorElement_eq, h₂, h₃]
   have hba : ⁅x₁, x₃⁆ = ⁅x₁, x₂⁆⁻¹ := by
     have h21 : ⁅x₂, x₁⁆ ∈ center G := by
       rw [← commutatorElement_inv]
       exact inv_mem h12
-    calc ⁅x₁, x₃⁆ = y * ⁅x₁, x₃⁆ * y⁻¹ := (conj_eq_of_mem_center h13 y).symm
+    calc ⁅x₁, x₃⁆ = y * ⁅x₁, x₃⁆ * y⁻¹ := (conj_central h13 y).symm
       _ = ⁅x₂, c * (x₂ * x₁)⁆ := by rw [conj_commutatorElement_eq, h₂, hy3]
       _ = ⁅x₂, x₂⁆ * ⁅x₂, x₁⁆ := by
-        rw [commutatorElement_center_mul hrel, commutatorElement_mul_of_mem_center h21]
+        rw [commutatorElement_center_mul hrel, commutatorElement_mul_right_of_mem_center h21]
       _ = ⁅x₁, x₂⁆⁻¹ := by rw [commutatorElement_self, one_mul, commutatorElement_inv]
   have hdd : ⁅x₂, x₃⁆ = ⁅x₂, x₃⁆⁻¹ * ⁅x₁, x₃⁆⁻¹ := by
     have h31 : ⁅x₃, x₁⁆ ∈ center G := by
       rw [← commutatorElement_inv]
       exact inv_mem h13
-    calc ⁅x₂, x₃⁆ = y * ⁅x₂, x₃⁆ * y⁻¹ := (conj_eq_of_mem_center h23 y).symm
+    calc ⁅x₂, x₃⁆ = y * ⁅x₂, x₃⁆ * y⁻¹ := (conj_central h23 y).symm
       _ = ⁅x₃, c * (x₂ * x₁)⁆ := by rw [conj_commutatorElement_eq, h₃, hy3]
       _ = ⁅x₃, x₂⁆ * ⁅x₃, x₁⁆ := by
-        rw [commutatorElement_center_mul hrel, commutatorElement_mul_of_mem_center h31]
+        rw [commutatorElement_center_mul hrel, commutatorElement_mul_right_of_mem_center h31]
       _ = ⁅x₂, x₃⁆⁻¹ * ⁅x₁, x₃⁆⁻¹ := by rw [commutatorElement_inv, commutatorElement_inv]
   rw [hba, had, inv_inv, inv_mul_cancel] at hdd
   refine ⟨had.trans hdd, ?_, hdd⟩

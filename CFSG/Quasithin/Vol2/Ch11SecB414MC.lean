@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecS12Q
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -137,15 +140,10 @@ omit [Finite F] [CharP F 2] in
     ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) k.succ i.succ
 
 omit [Finite F] [CharP F 2] in
-theorem coe_mul_inv_GL (g : GL (Fin 3) F) :
-    (g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-omit [Finite F] [CharP F 2] in
 theorem conj_uMat_entry (g : GL (Fin 3) F) (v : Fin 2 → F) (j : Fin 2) :
     ((g : Matrix (Fin 3) (Fin 3) F) * (uMat v : Matrix (Fin 3) (Fin 3) F) *
       ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) 0 j.succ = (rhoMatG g *ᵥ v) j := by
-  have h := congrFun (congrFun (coe_mul_inv_GL g) 0) j.succ
+  have h := congrFun (congrFun (gl_mul_inv g) 0) j.succ
   simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] at h
   fin_cases j <;>
   · simp [rhoMatG, coe_uMat, Matrix.mul_apply, Fin.sum_univ_three, Matrix.mulVec, dotProduct,
@@ -194,20 +192,13 @@ theorem rhoMatG_eq_of_mk_eq {g g' : GL (Fin 3) F}
   obtain ⟨c, rfl⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp h
   exact (rhoMatG_mul_scalar g c).symm
 
-omit [Finite F] [CharP F 2] in
-theorem matrix_ext_mulVec {M N : Matrix (Fin 2) (Fin 2) F} (h : ∀ v, M *ᵥ v = N *ᵥ v) :
-    M = N := by
-  ext i k
-  have := congrFun (h (Pi.single k 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
 theorem rhoMatG_mul (hF : Nat.card F = 4) {g h : GL (Fin 3) F}
     (hg : ProjGenLinGroup.mk g ∈
       Subgroup.normalizer ((pCoreOf 2 (Ptheta F 0) : Subgroup (PGL3 F)) : Set (PGL3 F)))
     (hh : ProjGenLinGroup.mk h ∈
       Subgroup.normalizer ((pCoreOf 2 (Ptheta F 0) : Subgroup (PGL3 F)) : Set (PGL3 F))) :
     rhoMatG (g * h) = rhoMatG g * rhoMatG h := by
-  refine matrix_ext_mulVec fun v => ?_
+  refine mat_ext_of_mulVec fun v => ?_
   have hgh : ProjGenLinGroup.mk (g * h) ∈
       Subgroup.normalizer ((pCoreOf 2 (Ptheta F 0) : Subgroup (PGL3 F)) : Set (PGL3 F)) := by
     rw [map_mul]

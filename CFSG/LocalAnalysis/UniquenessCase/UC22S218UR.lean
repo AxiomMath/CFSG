@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SigmaRankThree13
 import CFSG.LocalAnalysis.UniquenessCase.UC22S217Sp4
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.UniqueSetOfCentralizer
 import CFSG.GH74.Uniqueness.SU.SU1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -70,12 +73,12 @@ theorem s21_8UR_of_r72 {D : Data G} {Ch : Choice2011 G} (he : CFSG.Open.evenRank
   have hrM : CFSG.Open.pRank r D.M ≤ 2 := by
     by_contra h
     exact uc22p218s_not_stronglyEmbedded D Ch h211 hH c hLM hML hX hn hr hr2 hrn
-      (UC6S846.sp_of_mem_sig hSg hns (hσ r hr (uc22s218u_seven_le hn hr hrn) (by omega)))
+      (UC6S846.sp_of_mem_sig hSg hns (hσ r hr (seven_le_of_prime_dvd_two_pow_sub_one hn hr hrn) (by omega)))
   have hrL : CFSG.Open.pRank r L = 2 := uc22p218c_pRank_eq_two_of_bar2 hX hr hrn
   have hO : IsPGroup 2 (pCoreOf 2 L) := UC6S846.isPGroup_pCoreOf L
   have hOL : pCoreOf 2 L ≤ L := map_subtype_le _
   have hLO : L ≤ normalizer (pCoreOf 2 L : Set G) :=
-    le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf L)
+    le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   obtain ⟨y, hyM, hyo, hyL⟩ :=
     uc22s218u_exists_trivial_action D Ch h211 hH c hML hX hp hp2 hsp (hSg.three_le p hpσ)
   have hyp : IsPGroup p (zpowers y) :=
@@ -140,10 +143,10 @@ theorem s21_8UR_of_r72 {D : Data G} {Ch : Choice2011 G} (he : CFSG.Open.evenRank
   obtain ⟨w', hw'L, hw'C⟩ := uc22s218u_exists_conj_commute (L := L ⊓ centralizer (X : Set G))
     (O := pCoreOf 2 L ⊓ centralizer (X : Set G)) hp hp2 hp hp2 (hO.to_le inf_le_left)
     (inf_le_inf_right _ hOL)
-    (fun l hl => uc22s218u_mem_normalizer_inf (hLO (mem_inf.1 hl).1)
+    (fun l hl => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLO (mem_inf.1 hl).1)
       (le_normalizer (mem_inf.1 hl).2))
     hzp (zpowers_le.2 hzLC) (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy'o, pow_one]))
-    (uc22s218u_mem_normalizer_inf (hML hy'M) (le_normalizer hwC))
+    (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hML hy'M) (le_normalizer hwC))
     (fun l hl => mem_inf.2 ⟨hy'L l (mem_inf.1 hl).1,
       mul_mem (mul_mem (mul_mem hwC (mem_inf.1 hl).2) (inv_mem hwC)) (inv_mem (mem_inf.1 hl).2)⟩)
   set z₁ : G := w' * z * w'⁻¹ with hz₁
@@ -169,7 +172,7 @@ theorem s21_8UR_of_r72 {D : Data G} {Ch : Choice2011 G} (he : CFSG.Open.evenRank
         hLM (mem_inf.1 hz₁LC).1⟩))
       (zpowers_le.2 (mem_inf.2 ⟨centralizer_le_normalizer _ hwC, hy'M⟩))
   have hrank : 1 < CFSG.Open.pRank p (normalizer (X : Set G) ⊓ D.M) := by
-    have := UC6S846.le_pRank' hp hEN hEel hEc
+    have := GLTheoremA.S11.y10xE_le_pRank hp hEN hEel hEc
     omega
   have hNX : normalizer (X : Set G) ≤ D.M :=
     uc22s218u_normalizer_le D hp hp2 hsp h71 h72 hKf hXM hX1 hrank hn3
@@ -178,9 +181,9 @@ theorem s21_8UR_of_r72 {D : Data G} {Ch : Choice2011 G} (he : CFSG.Open.evenRank
   have hE : ∀ E : Subgroup G, E ≤ D.M → IsElemAbelian r E → Nat.card E = r ^ 2 →
       p ∣ Nat.card (D.M ⊓ centralizer (E : Set G) : Subgroup G) := by
     intro E hEM hEel hEc
-    obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+    obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
     obtain ⟨E₀, hE₀L, hE₀el, hE₀c⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hr hrL.ge
-    obtain ⟨R₀, hR₀, hE₀R₀⟩ := UC6.exists_isSylowOf_ge (hE₀L.trans hLM) hE₀el.isPGroup
+    obtain ⟨R₀, hR₀, hE₀R₀⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (hE₀L.trans hLM) hE₀el.isPGroup
     obtain ⟨k, hkM, hk⟩ := hR₀.exists_mem_conj hR
     have hE₁R : E₀.map (MulAut.conj k).toMonoidHom ≤ R := by
       rintro _ ⟨e, he, rfl⟩
@@ -200,7 +203,7 @@ theorem s21_8UR_of_r72 {D : Data G} {Ch : Choice2011 G} (he : CFSG.Open.evenRank
       hEel.sup_of_commute hE₁el fun a ha b hb => mem_centralizer_iff.1 (hE₁C hb) a (hER ha)
     obtain ⟨j, hj⟩ := hsup.isPGroup.exists_card_eq
     have hj2 : j ≤ 2 :=
-      (UC6S846.le_pRank' hr (sup_le hEM (hE₁L.trans hLM)) hsup hj).trans hrM
+      (GLTheoremA.S11.y10xE_le_pRank hr (sup_le hEM (hE₁L.trans hLM)) hsup hj).trans hrM
     have hle : Nat.card (E ⊔ E₀.map (MulAut.conj k).toMonoidHom : Subgroup G) ≤ r ^ 2 := by
       rw [hj]
       exact Nat.pow_le_pow_right hr.pos hj2

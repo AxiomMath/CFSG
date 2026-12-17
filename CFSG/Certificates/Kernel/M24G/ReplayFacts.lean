@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.M24G.IdxSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -17,13 +18,6 @@ theorem drop_eq_cons {β : Type} {l : List β} {n : Nat} {y : β} {t : List β}
   rw [List.drop_eq_getElem_cons hn] at e
   injection e with e1 e2
   exact ⟨hn, e1, e2⟩
-
-theorem getD_of_drop_eq_cons {l : List Nat} {n y : Nat} {t : List Nat}
-    (e : l.drop n = y :: t) : n < l.length ∧ l.getD n 0 = y ∧ l.drop (n + 1) = t := by
-  obtain ⟨hn, e1, e2⟩ := drop_eq_cons e
-  refine ⟨hn, ?_, e2⟩
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hn, e1]
-  rfl
 
 variable {α : Type} [DecidableEq α] {key : α → Nat} {pos : KTree (Nat × Nat)} {L : List α}
   {par gen : List Nat}

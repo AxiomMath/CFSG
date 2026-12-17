@@ -7,6 +7,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,14 +21,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem L3C2Gen_conj_mem_centralizer {S : Set G} {g y : G} (hg : g ∈ Subgroup.centralizer S)
-    (hy : y ∈ Subgroup.centralizer S) : g * y * g⁻¹ ∈ Subgroup.centralizer S := by
-  refine Subgroup.mem_centralizer_iff.mpr fun s hs => ?_
-  have hsg : Commute s g := Subgroup.mem_centralizer_iff.mp hg s hs
-  have hsy : Commute s y := Subgroup.mem_centralizer_iff.mp hy s hs
-  exact (hsg.mul_right hsy).mul_right hsg.inv_right
-
-omit [Finite G] in
 theorem L3C2Gen_le_normalizer_centralizer (S : Set G) :
     Subgroup.centralizer S ≤ Subgroup.normalizer (Subgroup.centralizer S : Set G) := by
   intro g hg
@@ -33,25 +28,11 @@ theorem L3C2Gen_le_normalizer_centralizer (S : Set G) :
   intro x
   constructor
   · intro hx
-    exact L3C2Gen_conj_mem_centralizer hg hx
+    exact r5gl_conj_mem_centralizer hg hx
   · intro hx
-    have h := L3C2Gen_conj_mem_centralizer ((Subgroup.centralizer S).inv_mem hg) hx
+    have h := r5gl_conj_mem_centralizer ((Subgroup.centralizer S).inv_mem hg) hx
     have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
     rwa [e] at h
-
-omit [Finite G] in
-theorem L3C2Gen_exists_mul_mem_sup {N P : Subgroup G} (hP : P ≤ Subgroup.normalizer (N : Set G))
-    {x : G} (hx : x ∈ N ⊔ P) : ∃ n ∈ N, ∃ p ∈ P, n * p = x := by
-  have hx' : x ∈ ((N ⊔ P : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N P hP] at hx'
-  obtain ⟨n, hn, p, hp, hnp⟩ := Set.mem_mul.mp hx'
-  exact ⟨n, hn, p, hp, hnp⟩
-
-theorem L3C2Gen_coprime_three_card_of_two {T : Subgroup G} (hT2 : IsPGroup 2 T) :
-    Nat.Coprime 3 (Nat.card T) := by
-  obtain ⟨n, hn⟩ := hT2.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
 
 theorem L3C2Gen_inf_centralizer_le {A T : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hT2 : IsPGroup 2 T) (hAT : A ≤ Subgroup.normalizer (T : Set G)) {B : Subgroup G}
@@ -63,7 +44,7 @@ theorem L3C2Gen_inf_centralizer_le {A T : Subgroup G} (hA : CFSG.Assembly.IsElem
       (T ⊓ pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G))) ⊔
         (T ⊓ pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))) := by
   have : IsMulCommutative A := hA.1
-  have hA3 : IsPGroup 3 A := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 3 A hA
+  have hA3 : IsPGroup 3 A := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hA
   have hAC : A ≤ Subgroup.centralizer (B : Set G) := by
     intro a ha
     refine Subgroup.mem_centralizer_iff.mpr fun b hb => ?_
@@ -75,14 +56,14 @@ theorem L3C2Gen_inf_centralizer_le {A T : Subgroup G} (hA : CFSG.Assembly.IsElem
   set NB := pPrimeCoreOf 3 CB with hNB
   set P := pPrimeCoreOf 3 CA with hP
   have hCAB : CA ≤ CB := Subgroup.centralizer_le hBA
-  have hCBN : CB ≤ Subgroup.normalizer (NB : Set G) := le_normalizer_pPrimeCoreOf_gen 3 CB
+  have hCBN : CB ≤ Subgroup.normalizer (NB : Set G) := Sec14.le_normalizer_pPrimeCoreOf 3 CB
   have hAN : A ≤ Subgroup.normalizer (NB : Set G) := hAC.trans hCBN
   have hCAN : CA ≤ Subgroup.normalizer (NB : Set G) := hCAB.trans hCBN
-  have hPCA : P ≤ CA := pPrimeCoreOf_le_self 3 CA
+  have hPCA : P ≤ CA := Sec14.pPrimeCoreOf_le 3 CA
   have hPN : P ≤ Subgroup.normalizer (NB : Set G) := hPCA.trans hCAN
   have hdecomp : ∀ m ∈ T ⊓ CB, ∃ n ∈ NB, ∃ p ∈ P, n * p = m :=
-    fun m hm => L3C2Gen_exists_mul_mem_sup hPN (hq hm)
-  have hcopT := L3C2Gen_coprime_three_card_of_two hT2
+    fun m hm => sixK_mem_sup_factor hPN (hq hm)
+  have hcopT := coprime_three_of_isPGroup_two hT2
   have hcompl : ¬ 3 ∣ Nat.card (T ⊓ CB : Subgroup G) := by
     have hdvd : Nat.card (T ⊓ CB : Subgroup G) ∣ Nat.card T := Subgroup.card_dvd_of_le inf_le_left
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (Nat.Coprime.of_dvd_right hdvd hcopT)
@@ -144,7 +125,7 @@ theorem le_sup_pPrimeCore_of_hyperplanes {A T : Subgroup G} (hA : CFSG.Assembly.
         T ⊓ pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G))) ⊔
       (T ⊓ pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))) := by
   have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_hyperplanes (p := 3)
-    Nat.prime_three hA (by omega) hAT (L3C2Gen_coprime_three_card_of_two hT2)
+    Nat.prime_three hA (by omega) hAT (coprime_three_of_isPGroup_two hT2)
   refine (le_of_eq hgen.symm).trans ?_
   refine iSup₂_le fun B hB => ?_
   have hBH : IsHyperplane A B := hB

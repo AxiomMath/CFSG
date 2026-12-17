@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre42b
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreD0
+import CFSG.Mathlib.Algebra.Group.Basic
 
 
 public section
@@ -15,42 +16,11 @@ open Equiv Equiv.Perm CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheorem
 variable {G : Type} [Group G] [Finite G] {b b₁ b₂ : G} {L B K : Subgroup G}
 variable {θ : ↥(Nor L) →* Perm (Fin 8)}
 
-theorem E_coord (h : FF84Sec4 b L B K b₁ b₂) {x : G}
-    (hx : x ∈ Subgroup.closure ({b, b₁} : Set G)) : ∃ i j : ℤ, x = b ^ i * b₁ ^ j := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ i j : ℤ, x = b ^ i * b₁ ^ j}
-      mul_mem' := by
-        rintro x y ⟨i, j, rfl⟩ ⟨i', j', rfl⟩
-        refine ⟨i + i', j + j', ?_⟩
-        have := mul_coord h i j 0 i' j' 0
-        simpa using this
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro x ⟨i, j, rfl⟩
-        refine ⟨-i, -j, ?_⟩
-        apply inv_eq_of_mul_eq_one_right
-        have := mul_coord h i j 0 (-i) (-j) 0
-        simpa using this }
-  have : Subgroup.closure ({b, b₁} : Set G) ≤ S := by
-    rw [Subgroup.closure_le]
-    intro z hz
-    rcases hz with rfl | hz
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff.1 hz]; exact ⟨0, 1, by simp⟩
-  exact this hx
-
-theorem E_le_B (h : FF84Sec4 b L B K b₁ b₂) : Subgroup.closure ({b, b₁} : Set G) ≤ B :=
-  (Subgroup.closure_le _).2 (by
-    intro z hz
-    rcases hz with rfl | hz
-    · exact mem_b h
-    · rw [Set.mem_singleton_iff.1 hz]; exact mem_b₁ h)
-
 theorem relIndex_E (h : FF84Sec4 b L B K b₁ b₂) :
     (Subgroup.closure ({b, b₁} : Set G)).relIndex B = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set U := Subgroup.closure ({b, b₁} : Set G) with hU
-  have hUB : U ≤ B := E_le_B h
+  have hUB : U ≤ B := closure_pair_le h
   have hxU : b ∈ U := Subgroup.subset_closure (by simp)
   have hyU : b₁ ∈ U := Subgroup.subset_closure (by simp)
   have hc27 : Nat.card B = 3 ^ 3 := card_B h
@@ -156,25 +126,6 @@ theorem exists_inv_b₁ (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂) (hθ :
   calc x * b₁ * x⁻¹ = z * b₁⁻¹ := by rw [hz]; group
     _ = b₁⁻¹ := by rw [hz1, one_mul]
 
-omit [Finite G] in
-theorem eq_one_of_two_group_odd {S H : Subgroup G} (hS : IsPGroup 2 S) (hH : Odd (Nat.card H))
-    {c : G} (hcS : c ∈ S) (hcH : c ∈ H) : c = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨c, hcS⟩
-  have h1 : orderOf c ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact congrArg Subtype.val hk
-  have h2 : orderOf c ∣ Nat.card H := by
-    have := orderOf_dvd_natCard (⟨c, hcH⟩ : ↥H)
-    rwa [Subgroup.orderOf_mk] at this
-  have h3 : orderOf c ∣ 2 ^ k := h1
-  have hodd : ¬ 2 ∣ orderOf c := by
-    intro hd
-    have := hd.trans h2
-    exact (Nat.not_even_iff_odd.2 hH) (even_iff_two_dvd.2 this)
-  have h4 : Nat.Coprime (orderOf c) (2 ^ k) :=
-    Nat.Coprime.pow_right k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd).symm
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd h4 h3)
-
 theorem M_le_theta_cen_b (hA : A8Model L)
     (h : FF84Sec4 b L B K b₁ b₂) {m : G} (hm : m ∈ Theta (Cen (b * b₁))) (hmB : m ∈ CenS B) :
     m ∈ Theta (Cen b) := by
@@ -200,10 +151,10 @@ theorem M_le_theta_cen_b (hA : A8Model L)
   have hX : N0 ≤ Theta (Opp 3 (Cen b)) := by
     refine le_theta_of_normal inf_le_left ?_ hsolv h3
     intro x hx n hn
-    exact Subgroup.mem_inf.2 ⟨FF79.L14.Opp_conj_mem (FF79.L14.Opp_le 3 _ hx) (Subgroup.mem_inf.1 hn).1,
+    exact Subgroup.mem_inf.2 ⟨FF79.m42_Opp_conj_mem (FF79.L14.Opp_le 3 _ hx) (Subgroup.mem_inf.1 hn).1,
       theta_norm _ (hXD hx) (Subgroup.mem_inf.1 hn).2⟩
   have hXC : Theta (Opp 3 (Cen b)) ≤ Theta (Cen b) :=
-    theta_mono_normal (FF79.L14.Opp_le 3 _) (fun c hc x hx => FF79.L14.Opp_conj_mem hc hx)
+    theta_mono_normal (FF79.L14.Opp_le 3 _) (fun c hc x hx => FF79.m42_Opp_conj_mem hc hx)
   exact hXC (hX (Subgroup.mem_inf.2 ⟨hmX, hm⟩))
 
 theorem M_le_theta_cen_b₁ (hA : A8Model L)

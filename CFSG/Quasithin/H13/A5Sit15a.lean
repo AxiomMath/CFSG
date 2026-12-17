@@ -1,14 +1,14 @@
 module
 
 public import CFSG.Quasithin.H13.A5Sit
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
-open CFSG.Quasithin.H13.A5 (exists_not_isPGroup_mod_of_not_mem le_normalizer_commutator
-  perm3_normal_pgroup_eq_bot)
+open CFSG.Quasithin.H13.A5 (exists_not_isPGroup_mod_of_not_mem le_normalizer_commutator)
 
 namespace A5Sit
 
@@ -57,7 +57,7 @@ theorem F956_data (hF956 : A5.StmtF956i) :
           Equiv.Perm (Fin 3))) ∧
       (V ⊔ conjSub h⁻¹ V) ⊓ pCoreOf 2 H = V₃ ⊔ conjSub h⁻¹ V₃ := by
   have hV := S.not_V_le
-  obtain ⟨v, hvV, hvQ⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+  obtain ⟨v, hvV, hvQ⟩ := not_le_iff_exists_mem_notMem.1 hV
   obtain ⟨g, hgH, y, hy, hyQ⟩ :=
     exists_not_isPGroup_mod_of_not_mem (S.V_le_H hvV) (S.elemAbelian_V.2 v hvV) hvQ
   have hcl : Subgroup.closure ({v, g * v * g⁻¹} : Set G) ≤ V ⊔ conjSub (g⁻¹)⁻¹ V := by
@@ -114,7 +114,7 @@ theorem I_data (hUQ8 : IsQ8Sq ↥(conjClosure V₃ H)) {h : G} (hh : h ∈ H)
           have : ((((CFSG.Open.pCore 2 ↥I).map
               (QuotientGroup.mk' ((pCoreOf 2 H).subgroupOf I))).map e.toMonoidHom)).Normal :=
             Subgroup.Normal.map hnorm _ e.surjective
-          exact perm3_normal_pgroup_eq_bot _ (hpg.map _)
+          exact normal_isPGroup_perm_three_eq_bot _ (hpg.map _)
         rw [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h1
         exact h1
       rintro _ ⟨x, hx, rfl⟩

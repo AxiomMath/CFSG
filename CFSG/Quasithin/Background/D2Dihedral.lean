@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D2Seventeen
 public import CFSG.Quasithin.Background.D2Misc
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -100,18 +101,18 @@ theorem eq_one_of_fixes_vector (hV : ∀ v : V, v ^ 2 = 1) {X D : Subgroup (MulA
   set F : Subgroup V := commV D ⊓ fixV (Subgroup.zpowers g) with hF
   have hFD : ∀ y ∈ D, ∀ f ∈ F, y f ∈ F := by
     intro y hy f hf
-    refine ⟨?_, mem_fixV_zpowers_iff.mpr ?_⟩
+    refine ⟨?_, mem_fixV_zpowers_iff_apply.mpr ?_⟩
     · have : y f = (y f * f⁻¹) * f := by group
       rw [this]
       exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨y, hy, f, rfl⟩) hf.1
-    · have h1 : g f = f := mem_fixV_zpowers_iff.mp hf.2
+    · have h1 : g f = f := mem_fixV_zpowers_iff_apply.mp hf.2
       calc g (y f) = (g * y) f := rfl
         _ = (y * g) f := by rw [hcomm y hy]
         _ = y (g f) := rfl
         _ = y f := by rw [h1]
   have hF0 : F ≠ ⊥ := by
     intro h
-    have : v ∈ F := ⟨hv, mem_fixV_zpowers_iff.mpr hgv⟩
+    have : v ∈ F := ⟨hv, mem_fixV_zpowers_iff_apply.mpr hgv⟩
     rw [h, Subgroup.mem_bot] at this
     exact hv1 this
   have hFeq := Xk_irreducible hV hk hD hFD inf_le_left hF0
@@ -120,7 +121,7 @@ theorem eq_one_of_fixes_vector (hV : ∀ v : V, v ^ 2 = 1) {X D : Subgroup (MulA
   have hu : u ∈ commV D ⊔ fixV D := by rw [hsup]; exact Subgroup.mem_top u
   obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup.mp hu
   have ha' : a ∈ F := by rw [hFeq]; exact ha
-  rw [map_mul, mem_fixV_zpowers_iff.mp ha'.2, hV₂ c hc]
+  rw [map_mul, mem_fixV_zpowers_iff_apply.mp ha'.2, hV₂ c hc]
   rfl
 
 theorem mul_mem_of_inverting (hV : ∀ v : V, v ^ 2 = 1) {X D : Subgroup (MulAut V)} {m : ℕ}
@@ -422,9 +423,9 @@ theorem tinv_dichotomy (hV : ∀ v : V, v ^ 2 = 1) {X D : Subgroup (MulAut V)} {
   rcases D2_12_3 hV hm hb hbm with ⟨hcomm, hcomm2⟩ | ⟨Y, hY, hinvY, -, -, hothers⟩
   · right
     refine ⟨fun y hy => (hcomm y (hDle hy)).symm, fun v hv => ?_⟩
-    have h1 : v ∈ commV (Gk X m) := commV_mono hDle hv
+    have h1 : v ∈ commV (Gk X m) := H13.Mat.commV_mono_mat hDle hv
     have h2 : commV (Gk X m) ≤ fixV (Subgroup.zpowers b) := commSub_eq_bot_iff.mp hcomm2
-    exact mem_fixV_zpowers_iff.mp (h2 h1)
+    exact mem_fixV_zpowers_iff_apply.mp (h2 h1)
   · by_cases hYD : Y = D
     · subst hYD
       left
@@ -437,7 +438,7 @@ theorem tinv_dichotomy (hV : ∀ v : V, v ^ 2 = 1) {X D : Subgroup (MulAut V)} {
       have h3 := D2_11_3 hV hb hxX hx1 hxodd (hinvY x hxY) hrkx
       rw [hxz] at h3
       intro v hv
-      exact mem_fixV_zpowers_iff.mp (commSub_eq_bot_iff.mp h3.2.1 hv)
+      exact mem_fixV_zpowers_iff_apply.mp (commSub_eq_bot_iff.mp h3.2.1 hv)
     · right
       obtain ⟨h1, h2⟩ := hothers D hD (fun h => hYD h.symm)
       exact ⟨fun y hy => h1 y hy, fun v hv => h2 v hv⟩
@@ -449,7 +450,7 @@ theorem commV_zpowers_le_of_forall {b : MulAut V} (hb2 : b ^ 2 = 1) {W : Subgrou
   rw [commV, Subgroup.closure_le]
   rintro _ ⟨g, hg, v, rfl⟩
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rcases zpow_involution hb2 k with e | e
+  rcases zpow_sq_eq hb2 k with e | e
   · rw [e]; simp
   · rw [e]; exact h v
 
@@ -463,7 +464,7 @@ theorem kindI_of_inverts {D : Subgroup (MulAut V)} (hsup : commV D ⊔ fixV D = 
   have hv : v ∈ commV D ⊔ fixV D := by rw [hsup]; exact Subgroup.mem_top v
   obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := Subgroup.mem_sup.mp hv
   have h1 : b v₁ ∈ commV D :=
-    commV_smul_mem (fun p hp => by rw [hinv p hp]; exact D.inv_mem hp) hv₁
+    commV_apply_mem_of_normalizes (fun p hp => by rw [hinv p hp]; exact D.inv_mem hp) hv₁
   rw [map_mul, hfix v₂ hv₂, mul_inv, mul_mul_mul_comm, mul_inv_cancel, mul_one]
   exact (commV D).mul_mem h1 ((commV D).inv_mem hv₁)
 
@@ -477,7 +478,7 @@ theorem kindII_of_commutes {D : Subgroup (MulAut V)} (hsup : commV D ⊔ fixV D 
   have hv : v ∈ commV D ⊔ fixV D := by rw [hsup]; exact Subgroup.mem_top v
   obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := Subgroup.mem_sup.mp hv
   have h1 : b v₂ ∈ fixV D := by
-    refine fixV_smul_mem (fun p hp => ?_) hv₂
+    refine B69.mem_fixV_of_conj (fun p hp => ?_) hv₂
     have : b⁻¹ * p * b = p := by
       calc b⁻¹ * p * b = b⁻¹ * (p * b) := by group
         _ = b⁻¹ * (b * p) := by rw [← hcomm p hp]
@@ -565,7 +566,7 @@ theorem D2_dihedral (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r :
       refine (D2_20 hV h).2 (fixV D) fun B hB => ?_
       obtain ⟨b, hb, hbz, -, -, hbV⟩ := hmemb B hB
       rw [← hbz]
-      exact fun v hv => mem_fixV_zpowers_iff.mpr (hbV v hv)
+      exact fun v hv => mem_fixV_zpowers_iff_apply.mpr (hbV v hv)
     have hcommtop : commV D = ⊤ := by
       rw [hfixD, sup_bot_eq] at hsup
       exact hsup
@@ -597,7 +598,7 @@ theorem D2_dihedral (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r :
     have hfix : ∀ w ∈ commV D, (d * d) w = w := by
       intro w hw
       have hw' : d w ∈ commV D :=
-        commV_smul_mem (fun q hq => D.mul_mem (D.mul_mem hdD hq) (D.inv_mem hdD)) hw
+        commV_apply_mem_of_normalizes (fun q hq => D.mul_mem (D.mul_mem hdD hq) (D.inv_mem hdD)) hw
       have h1 : t⁻¹ w = w := by
         calc t⁻¹ w = t⁻¹ (t w) := by rw [htfix w hw]
           _ = w := by simp

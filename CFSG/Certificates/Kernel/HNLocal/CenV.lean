@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.HNLocalV
 public import CFSG.Certificates.Kernel.HNLocal.Defs
 import all CFSG.Certificates.Kernel.HNLocal.Cen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.KS.HNLocal
 open CFSG.KC.Ord CFSG.KC.HNLocal CFSG.KS.Ord Matrix
 
 variable {L H CM RM ONE LV HV : Nat}
-
-private theorem cenV_div_add {x k i : Nat} (hi : i < k) :
-    (x + 2 ^ k) / 2 ^ i % 2 = x / 2 ^ i % 2 := by
-  have h2 : (2 : Nat) ^ k = 2 ^ i * (2 * 2 ^ (k - i - 1)) := by
-    rw [← Nat.pow_succ', ← Nat.pow_add]
-    congr 1
-    omega
-  rw [h2, Nat.add_mul_div_left _ _ (Nat.two_pow_pos i), Nat.add_mul_mod_self_left]
-
-private theorem cenV_div_add_self {x k : Nat} (hx : x < 2 ^ k) :
-    (x + 2 ^ k) / 2 ^ k % 2 = 1 := by
-  rw [show x + 2 ^ k = x + 2 ^ k * 1 by rw [Nat.mul_one],
-    Nat.add_mul_div_left _ _ (Nat.two_pow_pos k), Nat.div_eq_of_lt hx, Nat.zero_add]
 
 private theorem cenV_vec (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = true) {v M : Nat}
     (hv : CenPf.VCanon 5 133 13 v) (hM : Canon 5 133 13 M) :
@@ -48,7 +36,7 @@ private theorem wordV_ok (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = tr
           CFSG.KC.Loop.strictN (wordV (vecR 5 13 1729 133 9 LV HV RM) PC v m k) (fun a =>
             Bool.rec (motive := fun _ => Nat) a (vecR 5 13 1729 133 9 LV HV RM a (PC k))
               (Nat.beq (Nat.land (Nat.shiftRight m k) 1) 1)) := rfl
-      rw [e0, CenPf.strictN_eq]
+      rw [e0, Ord.strictN_eqO]
     have hland : Nat.land (Nat.shiftRight m k) 1 = m / 2 ^ k % 2 := by
       change (m >>> k) &&& 1 = _
       rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
@@ -90,7 +78,7 @@ private theorem elemV_ok (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = tr
         (wordV (vecR 5 13 1729 133 9 LV HV RM) PC (unitV a) e nb) e nb) (unitV a)))) = true := h
   rw [CenPf.letB_eq] at h'
   generalize Nat.land (Nat.shiftRight tg 2) 255 = a at h'
-  obtain ⟨ha, hn⟩ := CenPf.andT h'
+  obtain ⟨ha, hn⟩ := Ord.andB_true h'
   have ha' : a < 133 := Nat.le_of_ble_eq_true ha
   obtain ⟨hu1, -⟩ := CenPf.unit_spec (p := 5) (w := 13) (d := 133) (by norm_num) (by norm_num) ha'
   have hu1' : CenPf.VCanon 5 133 13 (unitV a) := hu1
@@ -107,7 +95,7 @@ private theorem cenV_succ {vm : Nat → Nat → Nat} {PC TG : Nat → Nat} {nb U
       (letB (vm v (PC k)) (fun v' => cenV vm PC TG nb U n (Nat.succ k) v'
         (Nat.add idx (Nat.shiftLeft (nat_lit 1) k))))
       (cenV vm PC TG nb U n (Nat.succ k) v idx) = true := h
-  obtain ⟨h1, h2⟩ := CenPf.bAndT h'
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h'
   rw [CenPf.letB_eq] at h2
   exact ⟨h1, h2⟩
 

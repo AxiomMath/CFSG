@@ -43,17 +43,6 @@ theorem e6Wt_injective : Function.Injective e6Wt := fun a b h =>
     have := congrFun h i
     simpa [e6Wt] using this))
 
-theorem rootIntMatrix_apply' (j : Fin 6 ⊕ Fin 6) (r s : Fin 54) :
-    rootIntMatrix j r s =
-      if r = matrixIndexEquiv (reflection (Sum.elim id id j) (matrixIndexEquiv.symm s)) then
-        (if matrixWeight s (Sum.elim id id j) = (Sum.elim (fun _ ↦ -1) (fun _ ↦ 1) j : ℤ)
-          then summandSign (matrixIndexEquiv.symm s) else 0) else 0 := by
-  rw [rootIntMatrix]
-  exact kostantRootGeneratorIntMatrix_apply_of_eq
-    (TauCeti.serreRootGenerator (CartanMatrix.E 6)ᵀ)
-    (TauCeti.serreH ℚ (CartanMatrix.E 6)ᵀ) rep lattice.toAddSubgroup
-    rep_kostantForm_mem_lattice j matrixBasis (rep_rootGenerator_matrixBasis_eq_smul j s) r
-
 theorem e6Blk_eq_iff (a b : Fin 54) : e6Blk a = e6Blk b ↔ matrixSummand a = matrixSummand b := by
   unfold e6Blk matrixSummand
   rcases matrixIndexEquiv.symm a <;> rcases matrixIndexEquiv.symm b <;> simp
@@ -123,7 +112,7 @@ theorem rootIntMatrix_inl_eq (i : Fin 6) :
     rootIntMatrix (.inl i) =
       (raisingMatrix i).submatrix matrixIndexEquiv.symm matrixIndexEquiv.symm := by
   ext r s
-  rw [rootIntMatrix_apply', Matrix.submatrix_apply, raisingMatrix_apply]
+  rw [E6DoubledMinuscule.rootIntMatrix_apply, Matrix.submatrix_apply, raisingMatrix_apply]
   simp only [Sum.elim_inl, id_eq, matrixWeight_apply]
   by_cases h1 : r = matrixIndexEquiv (reflection i (matrixIndexEquiv.symm s)) <;>
     by_cases h2 : e6DoubledMinusculeWeight (matrixIndexEquiv.symm s) i = -1 <;>
@@ -133,7 +122,7 @@ theorem rootIntMatrix_inr_eq (i : Fin 6) :
     rootIntMatrix (.inr i) =
       (loweringMatrix i).submatrix matrixIndexEquiv.symm matrixIndexEquiv.symm := by
   ext r s
-  rw [rootIntMatrix_apply', Matrix.submatrix_apply, loweringMatrix_apply]
+  rw [E6DoubledMinuscule.rootIntMatrix_apply, Matrix.submatrix_apply, loweringMatrix_apply]
   simp only [Sum.elim_inr, id_eq, matrixWeight_apply]
   by_cases h1 : r = matrixIndexEquiv (reflection i (matrixIndexEquiv.symm s)) <;>
     by_cases h2 : e6DoubledMinusculeWeight (matrixIndexEquiv.symm s) i = 1 <;>
@@ -201,14 +190,10 @@ theorem e6E_ne_zero (L : Type*) [CommRing L] [Nontrivial L] (j : Fin 6) : e6E L 
   intro h
   have e := congrArg (fun M : Matrix (Fin 54) (Fin 54) L =>
     M (matrixIndexEquiv (.inl (e6MinusculeReflection j a))) (matrixIndexEquiv (.inl a))) h
-  simp only [e6E, Matrix.map_apply, rootIntMatrix_apply', Equiv.symm_apply_apply,
+  simp only [e6E, Matrix.map_apply, E6DoubledMinuscule.rootIntMatrix_apply, Equiv.symm_apply_apply,
     reflection_inl, Sum.elim_inl, id_eq, matrixWeight_apply, e6DoubledMinusculeWeight_inl, ha,
     ite_true, summandSign_inl, Int.cast_one, Matrix.zero_apply] at e
   exact one_ne_zero e
-
-theorem cartan_E6_off (i j : Fin 6) (hij : i ≠ j) :
-    Tag.cartan .E6 i j = 0 ∨ Tag.cartan .E6 i j = -1 := by
-  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | (left; rfl) | (right; rfl)
 
 theorem e6_isDiag_of_commute {L : Type*} [Field L] (h2 : (2 : L) ≠ 0)
     {z : Matrix (Fin 54) (Fin 54) L}

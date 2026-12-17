@@ -119,3 +119,30 @@ theorem cChecks_ok :
   exact ⟨letters_inner, uInv.2, ⟨kInv.2, wInv.2⟩, cRec_facts.2.2⟩
 
 end CertificateChecks.KernelSporSch.HNCTab
+
+end
+
+namespace CFSG.Sporadic.HNOddCore
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open CFSG.Sporadic.HNOddCore.Native
+
+public theorem progRun_fst_inv (n : Nat) (arr : Array (Array Nat)) (a b d : Nat)
+    (rest : List (Bool × ℕ × ℕ × ℕ)) :
+    (progRun n arr ((false, a, b, d) :: rest)).1 =
+      (progRun n (arr.set! b (pinvCand n arr[a]!)) rest).1 := rfl
+
+end CFSG.Sporadic.HNOddCore
+
+namespace CFSG.Sporadic.HNOddCore
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open CFSG.Sporadic.HNOddCore.Native
+
+public theorem progRun_snd_inv (n : Nat) (arr : Array (Array Nat)) (a b d : Nat)
+    (rest : List (Bool × ℕ × ℕ × ℕ)) :
+    (progRun n arr ((false, a, b, d) :: rest)).2 =
+      (pisInv n arr[a]! (pinvCand n arr[a]!) &&
+        (progRun n (arr.set! b (pinvCand n arr[a]!)) rest).2) := rfl
+
+end CFSG.Sporadic.HNOddCore

@@ -69,14 +69,6 @@ theorem exists_not_commute_of_isBenderGroup
   · rw [← h4] at hprime
     norm_num at hprime
 
-theorem isConj_of_involutions_of_isBenderGroup
-    (h : IsBenderGroup K) {x y : K} (hx : orderOf x = 2)
-    (hy : orderOf y = 2) : IsConj x y := by
-  obtain ⟨n, i, e, hT⟩ := exists_benderType_of_isBenderGroup h
-  have hx' := orderOf_eq_prime_iff.mp hx
-  have hy' := orderOf_eq_prime_iff.mp hy
-  exact hT.lemma_3_4_a (by simpa [sq] using hx'.1) hx'.2 (by simpa [sq] using hy'.1) hy'.2
-
 theorem isStronglyEmbedded_normalizer_of_isBenderGroup
     (h : IsBenderGroup K) (S : Sylow 2 K) :
     IsStronglyEmbedded (normalizer ((S : Subgroup K) : Set K)) := by

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCaseTwoEnd
 public import CFSG.Holt.General.Aschbacher73
 public import CFSG.Goldschmidt.Steps.GoldTypeBender
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -12,7 +15,7 @@ namespace CFSG.ComponentClassification.SolMax
 
 open CFSG Subgroup Equiv MulAction CFSG.Open
 open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylowCenter
-  sylowCenter_le benderBorel_sylowCenter isStronglyEmbedded_of_fusion)
+  sylowCenter_le benderBorel_sylowCenter)
 open CFSG.ComponentClassification.AschbacherToolkit.Goldschmidt (mem_sylowCenter_of_sq_eq_one)
 open scoped MatrixGroups
 
@@ -87,16 +90,6 @@ theorem exists_lift_of_mem_normalizer {L : Subgroup ↥(permGrp H w)} {Syl : Syl
   obtain ⟨d, hd⟩ := toPermGrp_surjective (n : ↥(permGrp H w))
   exact ⟨d, (toPermGrp_mem_stabilizer_iff d).mp (hd ▸ hn), hd⟩
 
-theorem eq_one_of_odd_of_isPGroup {K : Type*} [Group K] {Y : Subgroup K} (hY : IsPGroup 2 Y)
-    {g : K} (hg : g ∈ Y) (hodd : Odd (orderOf g)) : g = 1 := by
-  obtain ⟨k, hk⟩ := hY ⟨g, hg⟩
-  have hk' : g ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk')
-  rcases j with _ | j
-  · rwa [pow_zero, orderOf_eq_one_iff] at hj
-  · rw [hj, pow_succ] at hodd
-    exact absurd hodd (by simp [Nat.odd_mul, Nat.not_odd_iff_even])
-
 theorem commute_inv_mul_of_conj {K : Type*} [Group K] {a b x e : K}
     (ha : a * x * a⁻¹ * x⁻¹ = 1 ∨ a * x * a⁻¹ * x⁻¹ = e)
     (hb : b * x * b⁻¹ * x⁻¹ = 1 ∨ b * x * b⁻¹ * x⁻¹ = e) (hab : a * x = x * a ↔ b * x = x * b) :
@@ -137,7 +130,7 @@ theorem odd_orderOf_toPermGrp [Finite X] {c : ↥(centralizer ({w} : Set X))} (h
   exact Odd.of_dvd_nat h (orderOf_map_dvd _ c)
 
 theorem smul_eq_iff_of_four [Finite X] {c : ↥(centralizer ({w} : Set X))} (hcH : (c : X) ∈ H)
-    (hc2 : c * c = 1) (hc4 : (ρ ⟨c, S.HN hcH⟩).support.card = 4) (ω : Cos H w) :
+    (hc2 : c * c = 1) (hc4 : (ρ ⟨c, S.HN hcH⟩).supportFinset.card = 4) (ω : Cos H w) :
     toPermGrp H w c • ω = ω ↔ ω = basePt H w := by
   have hc2' : (c : X) * c = 1 := congrArg Subtype.val hc2
   obtain ⟨d, rfl⟩ := QuotientGroup.mk_surjective ω
@@ -182,7 +175,7 @@ theorem Q_fix [Finite X] {q : ↥(permGrp H w)} (hq : q ∈ S.Qgrp) (hq2 : order
     have hsq : toPermGrp H w c ^ 2 = 1 := by rw [← hq2]; exact pow_orderOf_eq_one _
     rw [map_pow, pow_succ, pow_mul, hsq, one_pow, one_mul]
   have hk4 : (ρ ⟨((c ^ k : ↥(centralizer ({w} : Set X))) : X),
-      S.HN (pow_mem hcH k)⟩).support.card = 4 := by
+      S.HN (pow_mem hcH k)⟩).supportFinset.card = 4 := by
     have e : ρ ⟨((c ^ k : ↥(centralizer ({w} : Set X))) : X), S.HN (pow_mem hcH k)⟩ =
         ρ ⟨c, S.HN hcH⟩ := hkρ
     rw [e]
@@ -298,10 +291,10 @@ theorem sq₁₂ : x₁ * x₂ * (x₁ * x₂) = 1 := by
     _ = x₁ * (x₁ * x₂) * x₂ := by rw [cfg.c₁₂]
     _ = 1 := by rw [← mul_assoc, cfg.sq₁, one_mul, cfg.sq₂]
 
-theorem four₁ : (ρ ⟨x₁, S.HN cfg.h₁⟩).support.card = 4 := by
+theorem four₁ : (ρ ⟨x₁, S.HN cfg.h₁⟩).supportFinset.card = 4 := by
   rw [cfg.ρ₁]; exact card_support_b1 S.m13
 
-theorem four₂ : (ρ ⟨x₂, S.HN cfg.h₂⟩).support.card = 4 := by
+theorem four₂ : (ρ ⟨x₂, S.HN cfg.h₂⟩).supportFinset.card = 4 := by
   rw [cfg.ρ₂]; exact card_support_b2 S.m13
 
 theorem ρ₁₂ : ρ ⟨((x₁ * x₂ : ↥(centralizer ({w} : Set X))) : X), S.HN cfg.h₁₂⟩ =
@@ -311,7 +304,7 @@ theorem ρ₁₂ : ρ ⟨((x₁ * x₂ : ↥(centralizer ({w} : Set X))) : X), S
   exact e
 
 theorem four₁₂ : (ρ ⟨((x₁ * x₂ : ↥(centralizer ({w} : Set X))) : X),
-    S.HN cfg.h₁₂⟩).support.card = 4 := by
+    S.HN cfg.h₁₂⟩).supportFinset.card = 4 := by
   rw [cfg.ρ₁₂]; exact card_support_b1b2 S.m13
 
 end Config
@@ -367,7 +360,7 @@ theorem exists_base_of_involution [Finite X] (hc₀ : ∃ c₀ : X, c₀ * w = w
     (hx₁L : toPermGrp H w x₁ ∈ L) {s : ↥L} (hs : s ∈ normalizer ((Syl : Subgroup ↥L) : Set ↥L))
     (hs1 : s ≠ 1) (hs2 : s ^ 2 = 1) :
     ∃ (y : ↥(centralizer ({w} : Set X))) (hy : (y : X) ∈ H), y * y = 1 ∧
-      (ρ ⟨y, S.HN hy⟩).support.card = 4 ∧ ρ ⟨y, S.HN hy⟩ ∈ baseSubgroup S.m13 ∧
+      (ρ ⟨y, S.HN hy⟩).supportFinset.card = 4 ∧ ρ ⟨y, S.HN hy⟩ ∈ baseSubgroup S.m13 ∧
       toPermGrp H w y = s := by
   have hx₁2 : (x₁ : X) * x₁ = 1 := congrArg Subtype.val cfg.sq₁
   let z : ↥L := ⟨toPermGrp H w x₁, hx₁L⟩
@@ -379,7 +372,7 @@ theorem exists_base_of_involution [Finite X] (hc₀ : ∃ c₀ : X, c₀ * w = w
   have hz2 : z ^ 2 = 1 := Subtype.ext (by
     change toPermGrp H w x₁ ^ 2 = 1
     rw [sq, ← map_mul, cfg.sq₁, map_one])
-  obtain ⟨n, hn, hns⟩ := (isStronglyEmbedded_of_fusion hSE).involutions_conjugate_in hzN
+  obtain ⟨n, hn, hns⟩ := (ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE).involutions_conjugate_in hzN
     ⟨hz1, hz2⟩ hs ⟨hs1, hs2⟩
   obtain ⟨d, hdH, hd⟩ := exists_lift_of_mem_normalizer hSyl hn
   have hdw : (d : X) * w = w * d := mem_centralizer_singleton_iff.mp d.2
@@ -396,7 +389,7 @@ theorem exists_base_of_involution [Finite X] (hc₀ : ∃ c₀ : X, c₀ * w = w
   · calc d⁻¹ * x₁ * d * (d⁻¹ * x₁ * d) = d⁻¹ * (x₁ * x₁) * d := by group
       _ = 1 := by rw [cfg.sq₁]; group
   · rw [e]
-    have h := Perm.card_support_conj (σ := (ρ ⟨d, S.HN hdH⟩)⁻¹) (τ := b1 S.m13)
+    have h := Perm.card_supportFinset_conj (σ := (ρ ⟨d, S.HN hdH⟩)⁻¹) (τ := b1 S.m13)
     rw [inv_inv] at h
     rw [h, card_support_b1]
   · rw [e]
@@ -424,7 +417,7 @@ theorem eq_of_ρ_eq [Finite X] {L : Subgroup ↥(permGrp H w)} {Syl : Sylow 2 �
     rw [← orderOf_coe]
     exact hodd
   exact inv_mul_eq_one.mp
-    (eq_one_of_odd_of_isPGroup Syl.isPGroup (mul_mem (inv_mem hs) hs') hodd')
+    (eq_one_of_odd_of_mem Syl.isPGroup (mul_mem (inv_mem hs) hs') hodd')
 
 theorem card_center_le_seven [Finite X] (hc₀ : ∃ c₀ : X, c₀ * w = w * c₀ ∧ c₀ ∉ H)
     {x₁ x₂ c p : ↥(centralizer ({w} : Set X))} (cfg : S.Config x₁ x₂ c p)
@@ -435,7 +428,7 @@ theorem card_center_le_seven [Finite X] (hc₀ : ∃ c₀ : X, c₀ * w = w * c�
   obtain ⟨hSE, hZ2, hZcard, -⟩ := benderBorel_sylowCenter hB Syl
   have hσ1 : σ8 S.m13 ≠ 1 := fun h => by
     have := card_support_σ8 S.m13
-    rw [h, Perm.support_one, Finset.card_empty] at this
+    rw [h, Perm.supportFinset_one, Finset.card_empty] at this
     omega
   have hlift : ∀ s : ↥(sylowCenter (Syl : Subgroup ↥L)), ∃ (y : ↥(centralizer ({w} : Set X)))
       (hy : (y : X) ∈ H), ρ ⟨y, S.HN hy⟩ ∈ baseSubgroup S.m13 ∧ ρ ⟨y, S.HN hy⟩ ≠ σ8 S.m13 ∧
@@ -859,7 +852,7 @@ theorem centralizer_le [Finite X] : centralizer ({w} : Set X) ≤ H := by
   rcases hBen with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   ·
     have : Finite PSL(2, GaloisField 2 f) := Finite.of_equiv _ e.toEquiv
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+    have hB := (Open.bender_psl2_borel_full
       f hf).map_mulEquiv e.symm
     have hf2 : f = 2 := by
       have h7 := hq7 hB
@@ -883,7 +876,7 @@ theorem centralizer_le [Finite X] : centralizer ({w} : Set X) ≤ H := by
     exact S.false_of_card_five hc₀ cfg h5
   ·
     have : Finite (PSU3 2 f) := Finite.of_equiv _ e.toEquiv
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2
+    have hB := (CFSG.Open.bender_psu3_borel_full
       f hf).map_mulEquiv e.symm
     have hf2 : f = 2 := by
       have h7 := hq7 hB
@@ -894,7 +887,7 @@ theorem centralizer_le [Finite X] : centralizer ({w} : Set X) ≤ H := by
     exact S.false_of_unitary hc₀ cfg hwP hx₁P hx₂P hSyl hx₁L hx₂L (by rw [hf2]; norm_num) hB
   ·
     have : Finite (Sz a) := Finite.of_equiv _ e.toEquiv
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4
+    have hB := (CFSG.Open.bender_suzuki_borel_full
       a ha).map_mulEquiv e.symm
     have h7 := hq7 hB
     have : 8 ≤ 2 ^ (2 * a + 1) :=
@@ -907,9 +900,9 @@ end Setup
 theorem centralizer_le_of_eight [Finite X] (hρ : IsPermAction θ ρ) (hm : 13 ≤ m) (hMH : M ≤ H)
     (hHN : H ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)) (htH : t ∈ H)
-    (ht2 : t * t = 1) (ht4 : (ρ ⟨t, hHN htH⟩).support.card = 4)
+    (ht2 : t * t = 1) (ht4 : (ρ ⟨t, hHN htH⟩).supportFinset.card = 4)
     (hfus : ∀ g : X, g * t * g⁻¹ ∈ H → g ∈ H) (hsyl : ∃ P : Sylow 2 X, (P : Subgroup X) ≤ H)
-    {v : X} (hvH : v ∈ H) (hv2 : v * v = 1) (hv8 : (ρ ⟨v, hHN hvH⟩).support.card = 8) :
+    {v : X} (hvH : v ∈ H) (hv2 : v * v = 1) (hv8 : (ρ ⟨v, hHN hvH⟩).supportFinset.card = 8) :
     centralizer ({v} : Set X) ≤ H := by
   have hρv2 : ρ ⟨v, hHN hvH⟩ * ρ ⟨v, hHN hvH⟩ = 1 := by
     rw [← map_mul, show (⟨v, hHN hvH⟩ : ↥(normalizer (M : Set X))) * ⟨v, hHN hvH⟩ = 1 from
@@ -956,7 +949,7 @@ theorem signalizerCaseTwoWInput_holds
   have ht2 : t * t = 1 := by rw [← sq, ← htord, pow_orderOf_eq_one]
   have htH : t ∈ normalizer (Sol78.signalizerCompletion E E : Set X) :=
     CaseTwo.mem_of_conj_mem_of_sylow htord hfus hSyl
-  have ht4 : (ρ ⟨t, hHN htH⟩).support.card = 4 :=
+  have ht4 : (ρ ⟨t, hHN htH⟩).supportFinset.card = 4 :=
     S.card_support_t_of_add_four hT13 hML hSch hMH hMpc (hHN htH) hJM hρ
   have hgH' : g ∈ normalizer (Sol78.signalizerCompletion E E : Set X) := hfus g hgH
   have hsq : ∀ (x : X) (hx : x ∈ normalizer (Sol78.signalizerCompletion E E : Set X)),
@@ -970,8 +963,8 @@ theorem signalizerCaseTwoWInput_holds
       ρ ⟨g, hHN hgH'⟩ * ρ ⟨t, hHN htH⟩ * (ρ ⟨g, hHN hgH'⟩)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul]
     rfl
-  have ht'4 : (ρ ⟨g * t * g⁻¹, hHN hgH⟩).support.card = 4 := by
-    rw [hρt', Perm.card_support_conj, ht4]
+  have ht'4 : (ρ ⟨g * t * g⁻¹, hHN hgH⟩).supportFinset.card = 4 := by
+    rw [hρt', Perm.card_supportFinset_conj, ht4]
   have hwH : t * (g * t * g⁻¹) ∈ normalizer (Sol78.signalizerCompletion E E : Set X) :=
     mul_mem htH hgH
   have hw2 : t * (g * t * g⁻¹) * (t * (g * t * g⁻¹)) = 1 := by
@@ -988,17 +981,17 @@ theorem signalizerCaseTwoWInput_holds
     exact mul_mem (mem_alternatingGroup_of_four (hsq t htH ht2) ht4)
       (mem_alternatingGroup_of_four (hsq _ hgH ht'2) ht'4)
   have hdvd := four_dvd_card_support_of_mem_alternating (hsq _ hwH hw2) hA
-  have hle : (ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩).support.card ≤ 8 := by
+  have hle : (ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩).supportFinset.card ≤ 8 := by
     rw [hρw]
-    calc _ ≤ ((ρ ⟨t, hHN htH⟩).support ∪ (ρ ⟨g * t * g⁻¹, hHN hgH⟩).support).card :=
-          Finset.card_le_card (Perm.support_mul_le _ _)
-      _ ≤ (ρ ⟨t, hHN htH⟩).support.card + (ρ ⟨g * t * g⁻¹, hHN hgH⟩).support.card :=
+    calc _ ≤ ((ρ ⟨t, hHN htH⟩).supportFinset ∪ (ρ ⟨g * t * g⁻¹, hHN hgH⟩).supportFinset).card :=
+          Finset.card_le_card (Perm.supportFinset_mul_subset _ _)
+      _ ≤ (ρ ⟨t, hHN htH⟩).supportFinset.card + (ρ ⟨g * t * g⁻¹, hHN hgH⟩).supportFinset.card :=
           Finset.card_union_le _ _
       _ = 8 := by rw [ht4, ht'4]
-  have h0 : (ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩).support.card ≠ 0 := by
+  have h0 : (ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩).supportFinset.card ≠ 0 := by
     intro h0
     have h1 : ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩ = 1 :=
-      Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
+      Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
     have hodd := hk _ hwH (hρ.mem_coreActionKernel _ h1)
     have hw1 : t * (g * t * g⁻¹) = 1 := by
       have hdvd2 : orderOf (t * (g * t * g⁻¹)) ∣ 2 :=
@@ -1010,7 +1003,7 @@ theorem signalizerCaseTwoWInput_holds
     apply hne
     calc g * t * g⁻¹ = t⁻¹ * (t * (g * t * g⁻¹)) := by group
       _ = t := by rw [hw1, mul_one]; exact inv_eq_of_mul_eq_one_right ht2
-  have h4 : (ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩).support.card ≠ 4 := by
+  have h4 : (ρ ⟨t * (g * t * g⁻¹), hHN hwH⟩).supportFinset.card ≠ 4 := by
     intro h4
     obtain ⟨c, -, hc⟩ := hρ.exists_conj_of_four (by omega) hMH hk (hHN htH) (hHN hwH) htH hwH
       ht2 hw2 ht4 h4

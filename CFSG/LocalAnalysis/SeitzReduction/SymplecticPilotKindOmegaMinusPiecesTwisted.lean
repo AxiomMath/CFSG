@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinusPie
 public import CFSG.RankThree.PartOne.CTP.SpinMinusEven
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisModule
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusPiecesOrders
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -146,12 +147,6 @@ section Theta
 
 variable [Finite K] [CharP K 2] {b c : K}
 
-omit [Finite K] [CharP K 2] in
-theorem kOmM_commutator_range_of_isPerfect {X Y : Type*} [Group X] [Group Y] [Group.IsPerfect X]
-    (f : X →* Y) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
-
 variable (b c) in
 @[expose] noncomputable def kOmMThetaGL (hr : 3 ≤ r) :
     spinGroup (quadMinus 3 K b c) →* GL (Fin (r + 1 - 1) ⊕ Fin (r + 1 - 1) ⊕ Fin 2) K :=
@@ -213,7 +208,7 @@ theorem kOmMTheta_longBlock (hK : 4 ≤ Nat.card K) (hr : 3 ≤ r)
   · rw [MonoidHom.range_comp]
     exact kOmM_spinMatrix_rLong_le_centralizer hk (fun t ht => ht)
   · have := CFSG.RankThree.PartOne.KCRootAxis.sl2_isPerfect hK
-    exact kOmM_commutator_range_of_isPerfect _
+    exact range_perfect _
   · rw [hshort, kOmM_card_short hkj]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).le
 
@@ -245,7 +240,7 @@ theorem kOmMTheta_shortBlock (hK : 4 ≤ Nat.card K) (hr : 3 ≤ r)
     exact kOmM_spinMatrix_shortBlock_le_centralizer hirr (fun t ht => ht)
   · have := CFSG.RankThree.PartOne.KCRootAxis.sl2_isPerfect
       (four_le_card_shortField' (b := b) (c := c))
-    exact kOmM_commutator_range_of_isPerfect _
+    exact range_perfect _
   · have := finite_shortField (b := b) (c := c)
     have hE : Nat.card (ShortField b c) = Nat.card K ^ 2 := by
       rw [Nat.card_congr (QuadraticAlgebra.equivProd (-c) b), Nat.card_prod, _root_.sq]

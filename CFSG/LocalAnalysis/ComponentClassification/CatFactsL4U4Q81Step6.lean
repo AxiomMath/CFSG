@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Defs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81R
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step6a
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Q81Step6c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -81,7 +85,7 @@ theorem not_isOfType_component
       (mem_centralizer_singleton_iff.mp (hs.sylow.le hs.setup.z_mem.1)).symm
   have hC := hs.lemma44a_z.1
   have hRp : IsPGroup 2 R := hR.isPGroup
-  have htR : t ∈ R := hTR (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htR : t ∈ R := hTR (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   have hzR : z ∈ R := by
     have h1 : z ∈ R ⊓ centralizer (R : Set X) := by rw [hZR]; exact mem_zpowers z
     exact (mem_inf.mp h1).1
@@ -187,7 +191,7 @@ theorem not_isOfType_component
   have hb₁V : b₁ ∈ closure {z, a₁} := by rw [hVeq]; exact hb₁E
   have hzz : z * z = 1 := by rw [← sq, ← hz, pow_orderOf_eq_one]
   have hb₁eq : b₁ = z * a₁ := by
-    rcases Q81.mem_closure_pair_cases hzz (hEmul a₁ ha₁E) hza₁ hb₁V with h | h | h | h
+    rcases closure_pair_subset hzz (hEmul a₁ ha₁E) hza₁ hb₁V with h | h | h | h
     · exfalso
       apply hbA
       rw [show (⟨b₁, hb₁z⟩ : ↥(centralizer ({z} : Set X))) = 1 from Subtype.ext h,
@@ -226,11 +230,11 @@ theorem not_isOfType_component
     fun x hx => mem_centralizer_singleton_iff.mpr ((Q81.mem_centerIn.mp hbg).2 x hx).symm
   obtain ⟨J₂, hJ₂le, hJ₂, hb₁J₂, -, g₂, hg₂, hg₂k⟩ := Lemma47.exists_lift_two_component hb₁z
     hb₁2 hA'le (Q81.isPComponent_subgroupOf hA'le hA'p) (Q81.mem_centerIn.mp hbg).1
-  have hCW := Lemma47.centralizer_closure_pair z a₁
+  have hCW := centralizer_closure_pair_eq_inf z a₁
   have hL₁ : IsTwoComponentIn J₁ (centralizer ((closure {z, a₁} : Subgroup X) : Set X)) := by
     rw [hCW]
     exact (isTwoComponentIn_iff hJ₁le).mpr hJ₁
-  have hCC := Q81.centralizer_inf_mul z a₁
+  have hCC := centralizer_inf_mul_eq z a₁
   rw [hb₁eq, hCC] at hJ₂le hJ₂
   have hL₂ : IsTwoComponentIn J₂ (centralizer ((closure {z, a₁} : Subgroup X) : Set X)) := by
     rw [hCW]
@@ -247,7 +251,7 @@ theorem not_isOfType_component
   let eA : ↥A ≃* ↥(Q81.conjSub A g) :=
     A.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
   have hmA' : Blueprint.LieModel (↥(Q81.conjSub A g) ⧸ center ↥(Q81.conjSub A g)) .PSL 2 3 m :=
-    GSThmB.OddQuot.lieModel_of_equiv
+    Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr (center ↥A) (center ↥(Q81.conjSub A g)) eA
         (Q81.map_center_equiv eA)) hm
   have hM₂ : IsMTypeSchur 3 ↥J₂ := isMTypeSchur_of_surjective hGO Nat.prime_three
@@ -264,8 +268,8 @@ theorem not_isOfType_component
     exact ha₀
   obtain ⟨eZ₁⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective g₁ hg₁ hg₁k
   have hmJ₁ : Blueprint.LieModel (↥J₁ ⧸ Open.fusionZStar ↥J₁) .PSL 2 3 m :=
-    GSThmB.OddQuot.lieModel_of_equiv (eZ₁.trans (QuotientGroup.quotientMulEquivOfEq
-      (fusionZStar_eq_center_of_pPrimeCore_eq_bot hOA))).symm hm
+    Blueprint.LieModel.of_mulEquiv (eZ₁.trans (QuotientGroup.quotientMulEquivOfEq
+      (N36.fusionZStar_eq_center hOA))).symm hm
   exact hcat (hT2 X hnonab hK _ hW.1 hW.2 a₁ ha₁W b₁ hb₁W ha₁1 hb₁1 hne J₁ J₂ hL₁ hL₂ ha₁J₁
     hb₁J₂ 3 Nat.prime_three (by norm_num) hM₁ hM₂ ⟨m, hmJ₁⟩)
 

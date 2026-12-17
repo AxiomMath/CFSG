@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,31 +12,10 @@ namespace S1421QA17
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem mulEquiv_mem_map_iff (e : A ≃* B) (K : Subgroup A) (x : A) :
-    e x ∈ K.map e.toMonoidHom ↔ x ∈ K := by
-  rw [Subgroup.mem_map_equiv, e.symm_apply_apply]
-
-theorem mulEquiv_map_centralizer_singleton (e : A ≃* B) (j : A) :
-    (Subgroup.centralizer ({j} : Set A)).map e.toMonoidHom =
-      Subgroup.centralizer ({e j} : Set B) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-    show e x * e j = e j * e x
-    rw [← map_mul, ← map_mul, hx']
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
-
 theorem mulEquiv_map_inf_centralizer_singleton (e : A ≃* B) (T : Subgroup A) (j : A) :
     T.map e.toMonoidHom ⊓ Subgroup.centralizer ({e j} : Set B) =
       (T ⊓ Subgroup.centralizer ({j} : Set A)).map e.toMonoidHom := by
-  rw [Subgroup.map_inf _ _ _ e.injective, mulEquiv_map_centralizer_singleton]
+  rw [Subgroup.map_inf _ _ _ e.injective, lmap_centralizer]
 
 noncomputable def infCentralizerMulEquiv (e : A ≃* B) (T : Subgroup A) (j : A) :
     ↥(T ⊓ Subgroup.centralizer ({j} : Set A)) ≃*
@@ -53,8 +34,8 @@ theorem OuterInvolutionData.map (e : A ≃* B) {T N : Subgroup A}
     (h : OuterInvolutionData T N) :
     OuterInvolutionData (T.map e.toMonoidHom) (N.map e.toMonoidHom) := by
   obtain ⟨j, hjT, hjN, hj2, hjc, hw, hP, hE⟩ := h
-  refine ⟨e j, (mulEquiv_mem_map_iff e T j).mpr hjT,
-    fun hj => hjN ((mulEquiv_mem_map_iff e N j).mp hj), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨e j, (mem_map_iff_symm e T j).mpr hjT,
+    fun hj => hjN ((mem_map_iff_symm e N j).mp hj), ?_, ?_, ?_, ?_, ?_⟩
   · rw [← map_pow, hj2, map_one]
   · rw [mulEquiv_map_inf_centralizer_singleton, Subgroup.card_map_of_injective e.injective]
     exact hjc
@@ -64,12 +45,12 @@ theorem OuterInvolutionData.map (e : A ≃* B) {T N : Subgroup A}
     subst hw0'
     have hc : ∀ t ∈ T, t * w0 = w0 * t := fun t ht => e.injective (by
       rw [map_mul, map_mul]
-      exact hwc (e t) ((mulEquiv_mem_map_iff e T t).mpr ht))
+      exact hwc (e t) ((mem_map_iff_symm e T t).mpr ht))
     have h1 : w0 ≠ 1 := fun h => hw1 (by rw [h, map_one])
     obtain ⟨⟨y, hy, hy2⟩, hx⟩ := hw w0 hw0T hc h1
     refine ⟨⟨e y, ?_, ?_⟩, ?_⟩
     · rw [mulEquiv_map_inf_centralizer_singleton]
-      exact (mulEquiv_mem_map_iff e _ y).mpr hy
+      exact (mem_map_iff_symm e _ y).mpr hy
     · rw [← map_pow, hy2]
     · intro x hxm hx2 hxsq
       rw [mulEquiv_map_inf_centralizer_singleton] at hxm
@@ -105,7 +86,7 @@ theorem OuterInvolutionData.map (e : A ≃* B) {T N : Subgroup A}
     obtain ⟨u, huT, hu⟩ := Subgroup.mem_map.mp hu'T
     have hu'' : e u = u' := hu
     subst hu''
-    have huN : u ∈ N := (mulEquiv_mem_map_iff e N u).mp hu'N
+    have huN : u ∈ N := (mem_map_iff_symm e N u).mp hu'N
     have hu2' : u ^ 2 = 1 := e.injective (by rw [map_pow, map_one]; exact hu2)
     have hu1' : u ≠ 1 := fun h => hu1 (by rw [h, map_one])
     intro hf

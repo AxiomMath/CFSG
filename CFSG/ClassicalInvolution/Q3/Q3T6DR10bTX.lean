@@ -51,7 +51,7 @@ theorem Std20Three.r10b_TX (d : Std20Three K K' J S R R' W V z t) (c8 : Concl20_
   obtain ⟨z₀, hz₀⟩ := d.hyp.classical K hKΩ
   obtain ⟨hfact, ⟨eK⟩⟩ := hz₀.witness
   have hF3 : Nat.card (GaloisField 3 1) = 3 := by
-    rw [natCard_galoisField_eq (p := 3) (f := 1) Nat.one_pos]
+    rw [ComponentClassification.TBLit.L34P.card_galoisField (p := 3) (n := 1) Nat.one_pos]
     norm_num
   have hFodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hF3]; exact ⟨1, rfl⟩
   have hR8' : Nat.card R' = 8 :=

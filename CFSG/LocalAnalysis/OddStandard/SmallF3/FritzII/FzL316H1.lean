@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316H0
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY4Defs
 
 public section
 
@@ -14,31 +16,6 @@ private theorem fzlV4_card : Nat.card fzlV4 = 4 := by
 
 private theorem fzlV4_normal : fzlV4.Normal where
   conj_mem := by decide
-
-private theorem not_three_dvd_orderOf_of_isPGroup {G : Type} [Group G] {H : Subgroup G}
-    (hH : IsPGroup 2 H) {g : G} (hg : g ∈ H) : ¬ 3 ∣ orderOf g := by
-  obtain ⟨n, hn⟩ := hH ⟨g, hg⟩
-  have hn' : g ^ 2 ^ n = 1 := by
-    have := congrArg (Subtype.val) hn
-    simpa using this
-  have hdvd : orderOf g ∣ 2 ^ n := orderOf_dvd_iff_pow_eq_one.mpr hn'
-  intro h3
-  have h32 : 3 ∣ 2 ^ n := h3.trans hdvd
-  have h32' : 3 ∣ 2 := (by norm_num : Nat.Prime 3).dvd_of_dvd_pow h32
-  norm_num at h32'
-
-private theorem FzZ2xSigma4_pow_twelve (z : FzZ2xSigma4) : z ^ 12 = 1 := by
-  have h : ∀ z : FzZ2xSigma4, z ^ 12 = 1 := by decide +kernel
-  exact h z
-
-private theorem three_dvd_orderOf_of_pow_twelve (z : FzZ2xSigma4) (h12 : z ^ 12 = 1)
-    (h4 : z ^ 4 ≠ 1) : 3 ∣ orderOf z := by
-  have hdvd : orderOf z ∣ 12 := orderOf_dvd_iff_pow_eq_one.mpr h12
-  by_contra h3
-  have hcop : Nat.Coprime (orderOf z) 3 :=
-    ((Nat.prime_three.coprime_iff_not_dvd).mpr h3).symm
-  have hdvd4 : orderOf z ∣ 4 := hcop.dvd_of_dvd_mul_right (m := 4) hdvd
-  exact h4 (orderOf_dvd_iff_pow_eq_one.mp hdvd4)
 
 private theorem fzl_finite_check (g : FzZ2xSigma4) (hg : g ∉ fzlK8) :
     (∃ h : FzZ2xSigma4, (g * (h * g * h⁻¹)) ^ 4 ≠ 1) ∨ g ^ 4 ≠ 1 := by

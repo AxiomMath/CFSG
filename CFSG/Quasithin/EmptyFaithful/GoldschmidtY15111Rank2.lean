@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F6Cat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Case
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Lift
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,7 +21,7 @@ theorem card_eq_four_of_isCaseTwo {D : Type} [Group D] [Finite D] (hc2 : F6.IsF6
   rcases hc2 with he | ⟨φ, hφ, hN⟩
   · obtain ⟨e⟩ := he
     refine ⟨9, by decide, ?_⟩
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, gold_card_perm_fin_three]
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_perm_three]
   · refine ⟨27, by decide, ?_⟩
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv,
@@ -67,13 +69,13 @@ theorem rank_two_perfect {P H V : Subgroup I} {c ch : I}
       exact (false_of_index_four h hV16 hVQ hVH hcV hc3 hfree h5.symm).elim
     ·
       have hKperf : K ≤ perfectCore (⊤ : Subgroup (I ⧸ X)) :=
-        le_perfectCore_of_perfect le_top (commutator_eq_self_of_perfect' hK.1.1)
+        le_perfectCore_of_perfect le_top (commutator_eq_self_of_perfect hK.1.1)
       rcases hcase with ⟨h₁, -, -⟩ | ⟨h₂, -, -⟩
       · exact Or.inl (mem_perfectCore_of_map_pPrimeCore hc3 (hKperf (h₁ hcπ)))
       · exact Or.inr (mem_perfectCore_of_map_pPrimeCore hch3 (hKperf (h₂ hchπ)))
     ·
       have hLperf : twoResidual (⊤ : Subgroup (I ⧸ X)) ≤ perfectCore (⊤ : Subgroup (I ⧸ X)) :=
-        le_perfectCore_of_perfect le_top (commutator_eq_self_of_perfect' hL.1)
+        le_perfectCore_of_perfect le_top (commutator_eq_self_of_perfect hL.1)
       have hcπ' : π c ∈ twoResidual (⊤ : Subgroup (I ⧸ X)) :=
         F6.mem_twoResidual_of_odd (Subgroup.mem_top _) (hodd c hc3)
       exact Or.inl (mem_perfectCore_of_map_pPrimeCore hc3 (hLperf hcπ'))

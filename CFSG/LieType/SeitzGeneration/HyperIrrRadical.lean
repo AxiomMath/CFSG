@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperIrrGroup
 public import CFSG.LieType.SeitzGeneration.HyperIrrQuasi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -158,7 +160,7 @@ theorem not_exists_pow_eq_of_irreducible {p : ℕ} (hp : p.Prime) (hn : 0 < n)
   let W : Submodule F (Fin n → F) :=
     LinearMap.ker (Matrix.toLin' (M₀ - ξ • (1 : Matrix (Fin n) (Fin n) F)))
   have hW : ∀ w, w ∈ W ↔ M₀.mulVec w = ξ • w := fun w => by
-    simp [W, LinearMap.mem_ker, Matrix.toLin'_apply, sub_eq_zero]
+    simp [W, LinearMap.mem_ker, Matrix.toLin'_apply', sub_eq_zero]
   have hstab : ∀ z : SpecialLinearGroup (Fin n) F,
       M₀ * (z : Matrix (Fin n) (Fin n) F) = (z : Matrix (Fin n) (Fin n) F) * M₀ →
       z ∈ stabSub W := fun z hMz w hw => by

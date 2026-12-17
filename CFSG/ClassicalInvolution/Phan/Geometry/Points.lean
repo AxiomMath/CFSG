@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.Geometry.Basic
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -22,14 +23,6 @@ section Points
   {L | L ≤ W ∧ finrank K L = 1 ∧ ¬ Nondeg σ L}
 
 variable {W : Submodule K (Fin m → K)}
-
-theorem exists_eq_span_of_finrank_eq_one {L : Submodule K (Fin m → K)} (h : finrank K L = 1) :
-    ∃ v : Fin m → K, v ≠ 0 ∧ L = K ∙ v := by
-  obtain ⟨v, rfl⟩ := ((Submodule.finrank_le_one_iff_isPrincipal L).mp h.le).principal
-  refine ⟨v, ?_, rfl⟩
-  rintro rfl
-  rw [Submodule.span_zero_singleton, finrank_bot] at h
-  exact absurd h (by norm_num)
 
 theorem span_singleton_mem_pts {v : Fin m → K} (hv : v ≠ 0) (hvW : v ∈ W) : K ∙ v ∈ pts W :=
   ⟨(Submodule.span_singleton_le_iff_mem _ _).mpr hvW, finrank_span_singleton hv⟩

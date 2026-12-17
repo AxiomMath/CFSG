@@ -26,38 +26,6 @@ open CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Steinber
   CFSG.LieType.Steinberg.Isogeny CFSG.LieType.Steinberg.TwistedE6
   CFSG.LieType.Steinberg.Exceptional
 
-private theorem mem_contextImage {G : Type} [Group G] {G0 H : Subgroup G} {φ : MulAut G0} :
-    φ ∈ contextImage G0 H ↔
-      ∃ n : Subgroup.normalizer (G0 : Set G), (n : G) ∈ H ∧
-        Subgroup.normalizerMonoidHom G0 n = φ := by
-  rw [contextImage, Subgroup.mem_map]
-  simp only [Subgroup.mem_comap]
-  exact Iff.rfl
-
-private theorem contextImage_card_of_le_normalizer {G : Type} [Group G]
-    {G0 H : Subgroup G} (hH : H ≤ Subgroup.normalizer (G0 : Set G))
-    (hC : Subgroup.centralizer (G0 : Set G) = ⊥) :
-    Nat.card (contextImage G0 H) = Nat.card H := by
-  have hker : (Subgroup.normalizerMonoidHom G0).ker = ⊥ := by
-    rw [Subgroup.normalizerMonoidHom_ker, hC, Subgroup.bot_subgroupOf]
-  have hinj : Function.Injective (Subgroup.normalizerMonoidHom G0) :=
-    (MonoidHom.ker_eq_bot_iff _).mp hker
-  change Nat.card ((H.comap (Subgroup.normalizer (G0 : Set G)).subtype).map
-    (Subgroup.normalizerMonoidHom G0)) = Nat.card H
-  rw [Subgroup.card_map_of_injective hinj]
-  have hmap : (H.comap (Subgroup.normalizer (G0 : Set G)).subtype).map
-      (Subgroup.normalizer (G0 : Set G)).subtype = H := by
-    rw [Subgroup.map_comap_eq, Subgroup.range_subtype]
-    exact inf_eq_right.mpr hH
-  have hcard : Nat.card (H.comap (Subgroup.normalizer (G0 : Set G)).subtype) =
-      Nat.card H := by
-    conv_rhs => rw [← hmap]
-    exact (Subgroup.card_map_of_injective
-      (f := (Subgroup.normalizer (G0 : Set G)).subtype)
-      (K := H.comap (Subgroup.normalizer (G0 : Set G)).subtype)
-      (Subgroup.subtype_injective (Subgroup.normalizer (G0 : Set G)))).symm
-  rw [hcard]
-
 private theorem realizedSubgroup_le_model {C : Type} [Group C] {I : Subgroup (MulAut C)}
     {L : Type} [Field L] [IsAlgClosed L]
     (R : ShapeRealization C I L) (E : Subgroup (MulAut C)) :
@@ -66,21 +34,6 @@ private theorem realizedSubgroup_le_model {C : Type} [Group C] {I : Subgroup (Mu
   rw [realizedSubgroup, Subgroup.mem_map] at hx
   obtain ⟨φ, -, rfl⟩ := hx
   exact R.action_mem φ
-
-private theorem realizedSubgroup_card_of_le {C : Type} [Group C]
-    {I : Subgroup (MulAut C)} {L : Type} [Field L] [IsAlgClosed L]
-    (R : ShapeRealization C I L) {E : Subgroup (MulAut C)} (hE : E ≤ I) :
-    Nat.card (realizedSubgroup R E) = Nat.card E := by
-  change Nat.card ((E.comap I.subtype).map R.action) = Nat.card E
-  rw [Subgroup.card_map_of_injective R.action_injective]
-  have hmap : (E.comap I.subtype).map I.subtype = E := by
-    rw [Subgroup.map_comap_eq, Subgroup.range_subtype]
-    exact inf_eq_right.mpr hE
-  have hcard : Nat.card (E.comap I.subtype) = Nat.card E := by
-    conv_rhs => rw [← hmap]
-    exact (Subgroup.card_map_of_injective
-      (f := I.subtype) (K := E.comap I.subtype) I.subtype_injective).symm
-  rw [hcard]
 
 private theorem exists_lang_realization
     {G : Type} [Group G] [Finite G]
@@ -157,7 +110,7 @@ private theorem exists_lang_realization
     obtain ⟨R, hRsetup, hRreal⟩ :=
       realization_conj_same R₀ (show h ∈ R₀.setup.D.model by rw [hR₀setup]; exact hh_model)
     have hDI : contextImage (ggG0 3 B x L D J) D ≤ I₀ :=
-      (contextImage_mono (hctx.stdSub.1.1.trans hctx.bstar.1)).trans hBsI
+      (contextImage_mono_aux (hctx.stdSub.1.1.trans hctx.bstar.1)).trans hBsI
     have hBT : realizedSubgroup R (contextImage (ggG0 3 B x L D J) Bs) ≤
         torusGroup .E6 (AlgebraicClosure (GaloisField 2 f)) := by
       rw [hRreal]
@@ -245,7 +198,7 @@ private theorem exists_lang_realization
     obtain ⟨R, hRsetup, hRreal⟩ :=
       realization_conj_same R₀ (show h ∈ R₀.setup.D.model by rw [hR₀setup]; exact hh_model)
     have hDI : contextImage (ggG0 3 B x L D J) D ≤ I₀ :=
-      (contextImage_mono (hctx.stdSub.1.1.trans hctx.bstar.1)).trans hBsI
+      (contextImage_mono_aux (hctx.stdSub.1.1.trans hctx.bstar.1)).trans hBsI
     have hBT : realizedSubgroup R (contextImage (ggG0 3 B x L D J) Bs) ≤
         torusGroup .E6 (AlgebraicClosure K) := by
       rw [hRreal]
@@ -290,12 +243,12 @@ private theorem toralKernelContext_of_data
       (realizedSubgroup R (contextImage (ggG0 3 B x L D J) J)) a := by
   refine ⟨?_, ?_, ?_, ?_, ha3, ?_, ?_, ?_, ?_, hsign⟩
   · exact realizedSubgroup_le_model R _
-  · exact (realizedSubgroup_mono R (contextImage_mono hBBs)).trans hBT
+  · exact (realizedSubgroup_mono_aux R (contextImage_mono_aux hBBs)).trans hBT
   · intro x hx
     rw [realizedSubgroup, Subgroup.mem_map] at hx
     obtain ⟨φ, hφ, rfl⟩ := hx
     have hφ' : φ.1 ∈ contextImage (ggG0 3 B x L D J) B := Subgroup.mem_comap.mp hφ
-    rw [mem_contextImage] at hφ'
+    rw [mem_contextImage_aux] at hφ'
     obtain ⟨n, hnB, hnφ⟩ := hφ'
     have hφ3' : (φ.1 : MulAut (ggG0 3 B x L D J)) ^ 3 = 1 := by
       rw [← hnφ]
@@ -313,7 +266,7 @@ private theorem toralKernelContext_of_data
     rw [hcard]
     exact hBcard
   · rw [hplane]
-    exact realizedSubgroup_mono R (contextImage_mono hDB)
+    exact realizedSubgroup_mono_aux R (contextImage_mono_aux hDB)
   · rw [hplane, realizedSubgroup_card_of_le R hDI,
       contextImage_card_of_le_normalizer (hDB.trans hBN) hC, hcardD]
   · rw [hplane]
@@ -346,12 +299,12 @@ theorem context_toral_data
     exists_lang_realization hctx s1 hshape
   obtain ⟨a, hplane, ha3⟩ := exists_plane_of_realization hctx s1 R hDI hBT
   have hBI : contextImage (ggG0 3 B x L D J) B ≤ I :=
-    (contextImage_mono hctx.bstar.1).trans hBsI
+    (contextImage_mono_aux hctx.bstar.1).trans hBsI
   have hJleG0 : J ≤ ggG0 3 B x L D J :=
     hctx.j_isComponentOf_inf.1.trans inf_le_left
   have hJleG1 : J ≤ ggG1 ψ := hJleG0.trans (ggG0_le_ggG1 hctx.range_eq)
   have hJI : contextImage (ggG0 3 B x L D J) J ≤ I :=
-    (contextImage_mono hJleG1).trans hG1I
+    (contextImage_mono_aux hJleG1).trans hG1I
   have hBexp : ∀ b ∈ B, b ^ 3 = 1 :=
     fun b hb => hctx.bstar.2.1.2 b (hctx.bstar.1 hb)
   have hBN : B ≤ Subgroup.normalizer (ggG0 3 B x L D J : Set G) :=

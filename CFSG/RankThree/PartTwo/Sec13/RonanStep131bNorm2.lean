@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bPlan
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -48,12 +49,8 @@ theorem norm2_mem_center_map_iff {Y : Type} [Group Y] (σ : Y ≃* Y) (x : Y) :
     have h' := congrArg σ (h (σ.symm g))
     simpa using h'
 
-theorem norm2_center_map_eq {Y : Type} [Group Y] (σ : MulAut Y) :
-    (Subgroup.center Y).map σ.toMonoidHom = Subgroup.center Y :=
-  norm2_map_eq_of_forall_mem_iff _ σ (norm2_mem_center_map_iff σ)
-
 def norm2_quotAutHom (Y : Type) [Group Y] : MulAut Y →* MulAut (Y ⧸ Subgroup.center Y) where
-  toFun σ := QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) σ (norm2_center_map_eq σ)
+  toFun σ := QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) σ (map_center_aut σ)
   map_one' := MulEquiv.ext fun q => by
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
     rfl
@@ -63,7 +60,7 @@ def norm2_quotAutHom (Y : Type) [Group Y] : MulAut Y →* MulAut (Y ⧸ Subgroup
 
 theorem norm2_quotAutHom_mk {Y : Type} [Group Y] (σ : MulAut Y) (y : Y) :
     norm2_quotAutHom Y σ (y : Y ⧸ Subgroup.center Y) = ((σ y : Y) : Y ⧸ Subgroup.center Y) :=
-  QuotientGroup.congr_mk _ _ σ (norm2_center_map_eq σ) y
+  QuotientGroup.congr_mk _ _ σ (map_center_aut σ) y
 
 theorem Norm2.of_inner {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     (hAut : Nat.card (MulAut X) ≤ 2 * Nat.card X) (S : Sylow 3 X)

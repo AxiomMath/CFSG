@@ -16,6 +16,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsCover
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29Sj
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -23,30 +28,6 @@ namespace CFSG.ComponentClassification.GSThmB.P29
 
 open CFSG Subgroup CFSG.LocalAnalysis.ComponentInitial LinearFlag
   CFSG.ComponentClassification.CatFactsL4U4 DiagL CSL
-
-theorem inf_centralizer_eq_bot {P : Type*} [Group P] {K : Subgroup P} (hK : center ↥K = ⊥) :
-    K ⊓ centralizer (K : Set P) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hx, hxc⟩
-  have : (⟨x, hx⟩ : ↥K) ∈ center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hxc g g.2)
-  rw [hK, mem_bot] at this
-  rw [mem_bot]
-  exact congrArg Subtype.val this
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (h : center A = ⊥) : center B = ⊥ := by
-  rw [eq_bot_iff]
-  intro b hb
-  have : φ.symm b ∈ center A := by
-    rw [Subgroup.mem_center_iff]
-    intro a
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, Subgroup.mem_center_iff.mp hb]
-  rw [h, mem_bot] at this
-  rw [mem_bot, ← φ.apply_symm_apply b, this, map_one]
 
 theorem center_eq_bot_of_sec8 {H : Type} [Group H] [Finite H] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hf : 1 ≤ f) {J₁ : Subgroup H} (hO : pPrimeCore 2 ↥J₁ = ⊥)
@@ -130,23 +111,23 @@ theorem cf82Prop29L4Corr : CF82Prop29L4Corr := by
       exact Nat.mul_dvd_mul_left 2 h
     have hv : padicValNat 2 (q ^ 2 * (q ^ 4 - 1)) = m + 2 := by
       rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) h4, Nat.multiplicity_pow q 2,
-        ← Nat.padicValNat_def, P211.v2_odd hqodd, ← Nat.padicValNat_def,
+        ← Nat.padicValNat_def, padicValNat_two_of_odd hqodd, ← Nat.padicValNat_def,
         P211.v2_four hqodd hq3', hv2]
       ring
     have := pow_succ_multiplicity_not_dvd (p := 2) (n := q ^ 2 * (q ^ 4 - 1))
       (Nat.mul_ne_zero (by positivity) h4)
     rw [← Nat.padicValNat_def, hv] at this
     exact this h'
-  have hJp : ⁅J₁, J₁⁆ = J₁ := P211.commutator_eq_of_isPComp hJC hJ
+  have hJp : ⁅J₁, J₁⁆ = J₁ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJC hJ
   have hJp' : ⁅JK F neg_one_ne_zero', JK F neg_one_ne_zero'⁆ = JK F neg_one_ne_zero' := by
-    rw [← hJK, ← Subgroup.map_commutator, AZ.subgroupOf_perfect hJF hJp]
+    rw [← hJK, ← Subgroup.map_commutator, perfect_subgroupOf hJF hJp]
   have φ : ↥J₁ ≃* ↥(JK F neg_one_ne_zero') :=
     (Subgroup.subgroupOfEquivOfLe hJF).symm.trans
       ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
         (MulEquiv.subgroupCongr hJK))
   have hJZ : JK F neg_one_ne_zero' ⊓
       centralizer (JK F neg_one_ne_zero' : Set (projectiveSL 4 F)) = ⊥ :=
-    inf_centralizer_eq_bot (center_eq_bot_of_mulEquiv φ (center_eq_bot_of_sec8 hp hp2 hf hO hJt))
+    inf_centralizer_eq_bot_of_center_eq_bot (center_eq_bot_congr φ (center_eq_bot_of_sec8 hp hp2 hf hO hJt))
   obtain ⟨x, y, hxy, hZ⟩ := L4M.exists_zM (F := F) (m := m) (by rw [hFq]; exact hq3) (by omega)
     (by rw [hFq]; exact hm1) (by rw [hFq]; exact hm2)
   obtain ⟨M⟩ := L4M.nonempty_model h2 hneg hxy hm hZ hJp' hJc hJZ hL1 hL2 hJ2

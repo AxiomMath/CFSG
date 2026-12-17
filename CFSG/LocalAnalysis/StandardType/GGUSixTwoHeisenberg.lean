@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Basic.Heisenberg
 public import CFSG.GroupTheory.FixedPointFreeOutsideCentral
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,26 +26,6 @@ structure HeisSetup where
   hfb : f * ⁅a, c⁆ * f⁻¹ = ⁅a, c⁆
   hdb : d * ⁅a, c⁆ * d⁻¹ = ⁅a, c⁆
   hbne : ⁅a, c⁆ ≠ 1
-
-theorem isMulCommutative_of_isPGroup_three_card_le_nine {H : Type*} [Group H] [Finite H]
-    (hp : IsPGroup 3 H) (hcard : Nat.card H ≤ 9) : ∀ x y : H, x * y = y * x := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := hp.exists_card_eq
-  have hk2 : k ≤ 2 := by
-    by_contra h
-    have h3 : 3 ^ 3 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [hk] at hcard
-    omega
-  interval_cases k
-  · have : Subsingleton H := Finite.card_le_one_iff_subsingleton.1 (by rw [hk]; norm_num)
-    exact fun x y => Subsingleton.elim (x * y) (y * x)
-  · have hcyc : IsCyclic H := isCyclic_of_prime_card (p := 3) (by rw [hk]; norm_num)
-    let : IsMulCommutative H := hcyc.isMulCommutative
-    exact fun x y => (IsMulCommutative.is_comm (M := H)).comm x y
-  · have h9 : Nat.card H = 9 := by rw [hk]; norm_num
-    let : IsMulCommutative H := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) h9
-    exact fun x y => (IsMulCommutative.is_comm (M := H)).comm x y
 
 namespace HeisSetup
 
@@ -317,7 +298,7 @@ theorem card_closure [Finite Γ] :
         have h3 : 3 ^ 3 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
       interval_cases k <;> norm_num
-    exact hnonab (isMulCommutative_of_isPGroup_three_card_le_nine hp h9)
+    exact hnonab (commute_of_card_le_nine hp h9)
   omega
 
 end HeisSetup

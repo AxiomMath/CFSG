@@ -3,16 +3,15 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H3
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H5
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 
 open CFSG.Quasithin.Vol2.Ch11.SecA.C11P9B CFSG.Assembly.LowTwoRank
-
-theorem card_SL_four_two : Nat.card (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_four]
 
 noncomputable def sylow64 (Q : Subgroup (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)))
     (hQ : Nat.card Q = 64) : Sylow 2 (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) :=
@@ -49,7 +48,7 @@ theorem factK7L4_holds : FactK7L4 := by
   have hN : Nat.card X = 20160 := by
     rw [Nat.card_congr (Equiv.ofBijective f ⟨hinj, hf⟩), card_SL_four_two]
   cases s
-  · have h := card_mul_gcd_of_isPSU3 hX
+  · have h := B69.card_psu_three_mul hX
     generalize r ^ e = q at h
     have hd1 : 1 ≤ Nat.gcd 3 (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have hd3 : Nat.gcd 3 (q + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)

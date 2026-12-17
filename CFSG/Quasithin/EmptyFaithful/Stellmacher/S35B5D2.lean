@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35B5D1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ChSyl
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,12 +62,12 @@ theorem dswap (hC : Ch.Ctx H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = fal
     (hne : δ'' ≠ δ) (h : Vn δ'' ≤ Vn β ⊔ Vn δ) :
     ∀ q ∈ Qv β, ∀ y ∈ Vn δ, q * y * q⁻¹ * y⁻¹ ∈ Vn β := by
   have hS := hC.sit
-  have hl3 : vtype l = true := vtype_nbr_S5 hβ hl
+  have hl3 : vtype l = true := S34.cii_vtype_true hβ hl
   have hβl : β ∈ nbrs l := mem_nbrs_symm.mpr hl
   have hδl : δ ∈ nbrs l := mem_nbrs_symm.mp hlδ
   have hδ''l : δ'' ∈ nbrs l := mem_nbrs_symm.mp hlδ''
-  have hvδ : vtype δ = false := vtype_nbr_S3 hl3 hδl
-  have hvδ'' : vtype δ'' = false := vtype_nbr_S3 hl3 hδ''l
+  have hvδ : vtype δ = false := Kleidman.F204.vtype_nbr_false hl3 hδl
+  have hvδ'' : vtype δ'' = false := Kleidman.F204.vtype_nbr_false hl3 hδ''l
   obtain ⟨h1, h2, -⟩ := hC.hR β l δ δ'' hβ hl hlδ hlδ'' hδ hδ'' hne
   have hAB : ∀ a ∈ Vn β, ∀ b ∈ Vn δ, a * b = b * a := fun a ha b hb =>
     Wl_comm hS l a (Vn_le_Wl hβl ha) b (Vn_le_Wl hδl hb)
@@ -74,7 +75,7 @@ theorem dswap (hC : Ch.Ctx H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = fal
     Wl_comm hS l a (Vn_le_Wl hβl ha) b (Vn_le_Wl hδ''l hb)
   have hAel := Vn_isElemAbelian hS β
   have hAc : ∀ a ∈ Vn β, ∀ b ∈ Vn β, a * b = b * a := fun a ha b hb =>
-    EmptyFaithful.Stellmacher.OrdinaryProofs.comm_of_mem_isMulCommutative hAel.1 ha hb
+    v_comm hAel.1 ha hb
   have hA2 : ∀ a ∈ Vn β, a * a = 1 := fun a ha => by rw [← pow_two]; exact hAel.2 a ha
   have hR1 : Vn β ⊓ Vn δ ≤ Vn δ'' := by rw [h1]; exact inf_le_right
   have hR2 : Vn δ ⊓ Vn δ'' ≤ Vn β := by rw [← h2]; exact inf_le_left
@@ -92,10 +93,10 @@ theorem dswap (hC : Ch.Ctx H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = fal
     Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left h) (by omega)
   have hBe : Vn δ ≤ Vn β ⊔ Vn δ'' := by rw [hsup]; exact le_sup_right
   have hZ : Zv β ≤ Vn β ⊓ Vn δ :=
-    le_inf (Zv_le_Vn_S5 hS hβ) (Zv_le_Vn hlδ |>.trans' (Zv_le_Zv_of_nbr hS hβ hl))
+    le_inf (Zv_le_Vn_S5 hS hβ) (S34.Zv_le_Vn_nbr hlδ |>.trans' (Zv_le_Zv_of_nbr hS hβ hl))
   have key : ∀ q ∈ Qv β, q ∉ Qv l → ∀ y ∈ Vn δ, q * y * q⁻¹ * y⁻¹ ∈ Vn β := by
     intro q hq hql
-    have hqβ : q ∈ stab β := Ch.Qv_le_stab' β hq
+    have hqβ : q ∈ stab β := S29.S29Step5.Qv_le_stab_self β hq
     have hql' : q ∈ stab l := Qv_le_stab hS hl hq
     let g : ↥(H ⊔ M) := ⟨q, stab_le β hqβ⟩
     have hg1 : g • δ = δ'' :=
@@ -111,11 +112,11 @@ theorem dswap (hC : Ch.Ctx H M S) {β l δ δ'' : Geo H M} (hβ : vtype β = fal
     · exact fun y hy => conj_mem_Vn g hg2 hy
   intro q hq
   by_cases hql : q ∈ Qv l
-  · obtain ⟨t, htβ, htl⟩ := IsConcreteLE.not_le_iff_exists.mp (Q_not_le hS hβ hl)
+  · obtain ⟨t, htβ, htl⟩ := not_le_iff_exists_mem_notMem.mp (Q_not_le hS hβ hl)
     have h1 := key t⁻¹ ((Qv β).inv_mem htβ) (fun h' => htl ((Qv l).inv_mem_iff.mp h'))
     have h2 := key (t * q) ((Qv β).mul_mem htβ hq)
       (fun h' => htl (by simpa using (Qv l).mul_mem h' ((Qv l).inv_mem hql)))
-    have := trivAct_mul (Vn_normal β ((Qv β).inv_mem htβ |> Ch.Qv_le_stab' β)) h1 h2
+    have := trivAct_mul (Vn_normal β ((Qv β).inv_mem htβ |> S29.S29Step5.Qv_le_stab_self β)) h1 h2
     simpa using this
   · exact key q hq hql
 

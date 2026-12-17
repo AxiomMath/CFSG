@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualSp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -172,11 +175,6 @@ theorem conj_injective_PP :
   have : spInner 2 K g = spInner 2 K h := by rw [spInner_eq_conj, spInner_eq_conj]; exact hxy
   rw [spInner_injective this]
 
-theorem aut_conj_conj {P : Type*} [Group P] (s : MulAut P) (x : P) :
-    s * MulAut.conj x * s⁻¹ = MulAut.conj (s x) := by
-  ext m
-  simp [MulAut.conj_apply]
-
 theorem aut_decomp {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f)
     (α : MulAut (StatedProj (StatedSp 2 K))) :
     ∃ (g : StatedSp 2 K) (j : ℕ), j < 2 * f ∧ α = spInner 2 K g * exceptionalAut K ^ j ∧
@@ -243,7 +241,7 @@ theorem no_fixed_pair_of_unique_maximal {P : Type*} [Group P] [Finite P]
     · rw [← hfix s hs j]
       exact ⟨q, hq, rfl⟩
     · simp only [hιdef]
-      exact (aut_conj_conj s q).symm
+      exact (Fischer.mul_conj_mul_inv s q).symm
   have hSnorm : ∀ j, ∀ s ∈ S, s ∈ Subgroup.normalizer (A j : Set (MulAut P)) := by
     intro j s hs
     rw [Subgroup.mem_normalizer_iff]
@@ -359,7 +357,7 @@ theorem unique_Sylow_overgroup_forces_odd_diagram_coset : UniqueSylowOddDiagramC
     have h1 : ∀ s ∈ S, ∀ x ∈ Ux, s x ∈ Ux := by
       intro s hs x hx
       have : s * MulAut.conj x * s⁻¹ ∈ S := mul_mem (mul_mem hs hx) (inv_mem hs)
-      rw [aut_conj_conj] at this
+      rw [Fischer.mul_conj_mul_inv] at this
       exact this
     intro s hs
     ext y

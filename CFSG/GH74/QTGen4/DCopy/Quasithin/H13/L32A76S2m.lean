@@ -14,6 +14,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASetting
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk9
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NModule
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Polar.PerpPerp
 public import CFSG.Fischer.T46Simple
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,7 +66,7 @@ theorem not_perp_subset_stabOrb {p q : Fin 693} (h : ¬ perp p q) :
     exact h'
   obtain ⟨k, hk, hkx⟩ := t46SubLab_orb (g⁻¹ q) (g⁻¹ x) ((tr q h).trans (tr x hx).symm)
   refine ⟨g * k * g⁻¹, T46.mul_mem (T46.mul_mem hg (t46lvl_one_le hk)) (T46.inv_mem hg), ?_, ?_⟩
-  · simp only [Equiv.Perm.mul_apply, perm_inv_apply_self]
+  · simp only [Equiv.Perm.mul_apply, pinv_apply_self]
     rw [← Equiv.Perm.smul_def k 0, t46lvl_one_fix hk]
   · simp only [Equiv.Perm.mul_apply]
     rw [← Equiv.Perm.smul_def k, hkx, perm_apply_inv_self]
@@ -79,10 +80,10 @@ theorem image_stabOrb {π : Equiv.Perm (Fin 693)}
   constructor
   · rintro ⟨_, ⟨g, hg, hgp, rfl⟩, rfl⟩
     refine ⟨π * g * π⁻¹, (hN g).1 hg, ?_, ?_⟩ <;>
-      simp only [Equiv.Perm.mul_apply, perm_inv_apply_self, hgp]
+      simp only [Equiv.Perm.mul_apply, pinv_apply_self, hgp]
   · rintro ⟨h, hh, hhp, rfl⟩
     refine ⟨π⁻¹ (h (π q)), ⟨π⁻¹ * h * π⁻¹⁻¹, (hN' h).1 hh, ?_, ?_⟩, perm_apply_inv_self π _⟩ <;>
-      simp only [inv_inv, Equiv.Perm.mul_apply, hhp, perm_inv_apply_self]
+      simp only [inv_inv, Equiv.Perm.mul_apply, hhp, pinv_apply_self]
 
 theorem perp_apply_of_mem_normalizer {π : Equiv.Perm (Fin 693)}
     (hπ : π ∈ Subgroup.normalizer (T46 : Set (Equiv.Perm (Fin 693)))) {p q : Fin 693}
@@ -101,7 +102,7 @@ theorem isPolarAut_of_mem_normalizer {π : Equiv.Perm (Fin 693)}
     (hπ : π ∈ Subgroup.normalizer (T46 : Set (Equiv.Perm (Fin 693)))) : IsPolarAut π := by
   have hπ' := Subgroup.inv_mem _ hπ
   have map_perp : ∀ a b, perp (π a) (π b) ↔ perp a b := fun a b =>
-    ⟨fun h => by simpa only [perm_inv_apply_self] using perp_apply_of_mem_normalizer hπ' h,
+    ⟨fun h => by simpa only [pinv_apply_self] using perp_apply_of_mem_normalizer hπ' h,
       perp_apply_of_mem_normalizer hπ⟩
   refine ⟨map_perp, fun a b => ?_⟩
   by_cases hab : perp a b

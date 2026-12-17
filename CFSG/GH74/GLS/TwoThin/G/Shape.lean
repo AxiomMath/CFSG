@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.TwoThin.G.Pred
 public import CFSG.GH74.E2.Components
+import CFSG.GH74.E2.CompCertsJ3
+import CFSG.GH74.E2.CompCertsMathieu
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.GH74.Generic.Context
+import CFSG.Shared.LocalAnalysis.ComponentInitial.OddLinearTwoAliases
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms_4
 
 public section
 
@@ -79,9 +85,9 @@ theorem shape_of_even
   rcases hEL _ D.isSimple_quotient D.nonabelian_quotient hE D.gen4_quotient with
     hA5 | hL27 | hL28 | hSz | h216 | h34 | h42 | hU34 | hU42
   · exact D.shape_of_psl2 hG Nat.prime_five (by norm_num) isFM9_five
-      (lieModel_psl_two_five_of_shapeA5 hA5)
+      (AS16.E2.lieModel_of_shapeA5 hA5)
   · exact D.shape_of_psl2 hG Nat.prime_seven (by norm_num) isFM9_seven
-      (lieModel_psl_two_seven_of_shapeL27 hL27)
+      (E2.lieModel_of_shapeL27 hL27)
   · have hbot := D.center_bot_of_noTwoCover (hF.noTwoCover_even _ (Or.inl hL28)) (MulEquiv.refl _)
     exact C2Shape.of_L28 (lieModel_of_center_bot hbot hL28) hbot
   · rcases hF.sz8_cover K D.quasi D.pgroup hSz with hle | hng
@@ -97,7 +103,7 @@ theorem shape_of_even
     · by_cases hexp : Monoid.exponent ↥(center K) = 4
       · exact absurd (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h34, hexp⟩))))) D.not_excluded
       · exact absurd D.gen4 (hF.l34_cover K D.quasi D.pgroup h34 hbot hexp)
-  · obtain ⟨eA8⟩ := Filter.t_iso_L4_two _ (stated_of_lieModel_PSL h42)
+  · obtain ⟨eA8⟩ := Filter.t_iso_L4_two _ (BProg.B2.T4.T4OutCore.stated_PSL h42)
     by_cases hbot : center K = ⊥
     · exact (D.false_of_cert hbot (rank3_L4_2 (lieModel_of_center_bot hbot h42))).elim
     · have hle := hG.alt_cover 8 (by norm_num) (by norm_num) K D.quasi D.pgroup ⟨eA8⟩
@@ -105,9 +111,9 @@ theorem shape_of_even
         D.not_excluded
   · have hbot := D.center_bot_of_noTwoCover
       (hF.noTwoCover_even _ (Or.inr (Or.inr hU34))) (MulEquiv.refl _)
-    exact (D.false_of_cert hbot (rank3_U3_4 (lieModel_of_center_bot hbot hU34))).elim
+    exact (D.false_of_cert hbot (BProg.B3.S1IdentTable.rankCertified_u34 (lieModel_of_center_bot hbot hU34))).elim
   · have hP : LieModel (K ⧸ center K) .PSp 2 3 1 :=
-      Or.inl ⟨by decide, Filter.t_iso_U4_two _ (stated_of_lieModel_PSU hU42)⟩
+      Or.inl ⟨by decide, Filter.t_iso_U4_two _ (BProg.B2.T4.T4OutCore.stated_PSU hU42)⟩
     rcases hG.psp4_cover 3 1 Nat.prime_three (by norm_num) K D.quasi D.pgroup hP with
       hbot | ⟨F, _, _, hF3, ⟨e⟩⟩
     · exact (D.false_of_cert hbot (rank3_U4_2 (lieModel_of_center_bot hbot hU42))).elim
@@ -119,7 +125,7 @@ theorem false_of_psl4_three (hG : GenericKnownFacts) (hL : LieModel (K ⧸ cente
   by_cases hbot : center K = ⊥
   · exact D.false_of_cert hbot (rank3_L4_3 (lieModel_of_center_bot hbot hL))
   · obtain ⟨-, -, F, _, _, hF, ⟨eS⟩⟩ := lieModel_psl_data hL
-    have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq Nat.prime_three (by norm_num) hF
+    have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card Nat.prime_three (by norm_num) hF
     have hodd : Odd (Nat.card F) := by rw [hF]; decide
     obtain ⟨π, hπ, hcompat⟩ := hG.psl4_cover K D.quasi D.pgroup F hodd eS
     rcases cover_branch_SL4 hF2 eS π hπ hcompat hbot with ⟨-, ⟨e⟩⟩ | ⟨h1, -⟩
@@ -148,7 +154,7 @@ theorem false_of_g2_three
 theorem shape_of_M12 (hF : E2ComponentFacts)
     (hM : NativeSporadic.IsSporadic (K ⧸ center K) .M12) : C2Shape K := by
   by_cases hbot : center K = ⊥
-  · exact (D.false_of_cert hbot (rank3_M12 (isSporadic_of_center_bot hbot hM))).elim
+  · exact (D.false_of_cert hbot (E2.rankCertified_of_isSporadic_M12 (isSporadic_of_center_bot hbot hM))).elim
   · exact C2Shape.of_2M12
       ⟨D.quasi, card_center_eq_two_of_le hbot (hF.m12_cover K D.quasi D.pgroup hM), hM⟩
 
@@ -157,8 +163,8 @@ theorem false_of_M22_J2 (hF : E2ComponentFacts)
       NativeSporadic.IsSporadic (K ⧸ center K) .J2) : False := by
   by_cases hbot : center K = ⊥
   · rcases h with h | h
-    · exact D.false_of_cert hbot (rank3_M22 (isSporadic_of_center_bot hbot h))
-    · exact D.false_of_cert hbot (rank3_J2 (isSporadic_of_center_bot hbot h))
+    · exact D.false_of_cert hbot (E2.rankCertified_of_isSporadic_M22 (isSporadic_of_center_bot hbot h))
+    · exact D.false_of_cert hbot (E2.rankCertified_of_isSporadic_J2 (isSporadic_of_center_bot hbot h))
   · exact hF.cover_not_gen4 K D.quasi D.pgroup h hbot D.gen4
 
 theorem false_of_large_sporadic
@@ -196,12 +202,12 @@ theorem c2Shape_of_component
   · exact D.shape_of_M12 hF hM12
   · exact (D.false_of_M22_J2 hF (Or.inl hM22)).elim
   · by_cases hbot : center K = ⊥
-    · exact (D.false_of_cert hbot (rank3_M23 (isSporadic_of_center_bot hbot hM23))).elim
+    · exact (D.false_of_cert hbot (E2.rankCertified_of_isSporadic_M23 (isSporadic_of_center_bot hbot hM23))).elim
     · exact (hF.cover_not_gen4_M23_J3 K D.quasi D.pgroup (Or.inl hM23) hbot D.gen4).elim
   · exact (D.false_of_large_sporadic (by decide) hM24).elim
   · exact (D.false_of_M22_J2 hF (Or.inr hJ2)).elim
   · by_cases hbot : center K = ⊥
-    · exact (D.false_of_cert hbot (rank3_J3 (isSporadic_of_center_bot hbot hJ3))).elim
+    · exact (D.false_of_cert hbot (E2.rankCertified_of_isSporadic_J3 (isSporadic_of_center_bot hbot hJ3))).elim
     · exact (hF.cover_not_gen4_M23_J3 K D.quasi D.pgroup (Or.inr hJ3) hbot D.gen4).elim
   · exact (D.false_of_large_sporadic (by decide) hJ4).elim
   · exact (D.false_of_large_sporadic (by decide) hHS).elim

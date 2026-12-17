@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Input1433Reduction
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.ExcRankCarrier
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -78,19 +82,6 @@ theorem false_of_cover_lift {X : Type} [Group X] [Finite X] {K Q₁ Q J : Subgro
     c.rank_le
   omega
 
-theorem exists_cover {K S : Type} [Group K] [Group S] (e : (K ⧸ Subgroup.center K) ≃* S) :
-    ∃ π : K →* S, Function.Surjective π ∧ π.ker = Subgroup.center K := by
-  refine ⟨e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K)),
-    e.surjective.comp (QuotientGroup.mk'_surjective _), ?_⟩
-  ext y
-  rw [MonoidHom.mem_ker]
-  change e (QuotientGroup.mk' (Subgroup.center K) y) = 1 ↔ _
-  rw [map_eq_one_iff e e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
-theorem card_fixedField_eq (d : ValidLieTypeIndex) [Fintype d.fixedField] :
-    Fintype.card d.fixedField = d.fieldOrder := by
-  rw [← Nat.card_eq_fintype_card, ValidLieTypeIndex.card_fixedField]
-
 theorem ringChar_fixedField_eq (d : ValidLieTypeIndex) [Fintype d.fixedField] :
     ringChar d.fixedField = d.characteristic := by
   have : Fact d.characteristic.Prime := ⟨d.characteristic_prime⟩
@@ -113,14 +104,6 @@ theorem liftDatum_of_commuting_SL2 (d : ValidLieTypeIndex) [Fintype d.fixedField
       rwa [card_fixedField_eq]
     · exact liftDatum_of_commuting_SL2_odd (by rwa [ringChar_fixedField_eq]) (by
         rwa [ringChar_fixedField_eq]) φ hφ hcomm
-
-theorem three_dvd_two_pow_sub_one_of_even {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 2 ^ (k + k) % 3 = 1 := by
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  have := Nat.one_le_two_pow (n := k + k)
-  omega
 
 theorem pow_mod_three_of_not_dvd {q : PrimePower} (h2 : q.p = 2)
     (hn3 : ¬ 3 ∣ q.p ^ q.exponent - 1) : q.p ^ q.exponent % 3 = 2 := by
@@ -147,7 +130,7 @@ section Families
 theorem e6_liftDatum (q : PrimePower) (hv : (LieTypeIndex.E6 q).Valid) (hp3 : q.p ≠ 3) :
     LiftDatum (CFSGIndex.lie ⟨.E6 q, hv⟩).Group 3 := by
   set d : ValidLieTypeIndex := ⟨.E6 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have hchar : d.characteristic = q.p := LieTypeIndex.characteristic_E6 q
   by_cases h2 : q.p = 2
@@ -159,7 +142,7 @@ theorem e6_liftDatum (q : PrimePower) (hv : (LieTypeIndex.E6 q).Valid) (hp3 : q.
 theorem e7_liftDatum (q : PrimePower) (hv : (LieTypeIndex.E7 q).Valid) (hp3 : q.p ≠ 3) :
     LiftDatum (CFSGIndex.lie ⟨.E7 q, hv⟩).Group 3 := by
   set d : ValidLieTypeIndex := ⟨.E7 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have hchar : d.characteristic = q.p := LieTypeIndex.characteristic_E7 q
   obtain ⟨φ, hinj, hcomm⟩ := e7_commuting_SL2' q hv
@@ -173,7 +156,7 @@ theorem e7_liftDatum (q : PrimePower) (hv : (LieTypeIndex.E7 q).Valid) (hp3 : q.
 theorem e8_liftDatum (q : PrimePower) (hv : (LieTypeIndex.E8 q).Valid) (hp3 : q.p ≠ 3) :
     LiftDatum (CFSGIndex.lie ⟨.E8 q, hv⟩).Group 3 := by
   set d : ValidLieTypeIndex := ⟨.E8 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have hchar : d.characteristic = q.p := LieTypeIndex.characteristic_E8 q
   obtain ⟨φ, hinj, hcomm⟩ := e8_commuting_SL2 q hv
@@ -187,7 +170,7 @@ theorem e8_liftDatum (q : PrimePower) (hv : (LieTypeIndex.E8 q).Valid) (hp3 : q.
 theorem f4_liftDatum (q : PrimePower) (hv : (LieTypeIndex.F4 q).Valid) (hp3 : q.p ≠ 3)
     (hq : ¬ (q.p = 2 ∧ Odd q.exponent)) : LiftDatum (CFSGIndex.lie ⟨.F4 q, hv⟩).Group 3 := by
   set d : ValidLieTypeIndex := ⟨.F4 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have hchar : d.characteristic = q.p := LieTypeIndex.characteristic_F4 q
   have hfo : d.fieldOrder = q.p ^ q.exponent :=
@@ -199,7 +182,7 @@ theorem f4_liftDatum (q : PrimePower) (hv : (LieTypeIndex.F4 q).Valid) (hp3 : q.
 theorem twistedE6_liftDatum (q : PrimePower) (hv : (LieTypeIndex.twistedE6 q).Valid)
     (hp3 : q.p ≠ 3) : LiftDatum (CFSGIndex.lie ⟨.twistedE6 q, hv⟩).Group 3 := by
   set d : ValidLieTypeIndex := ⟨.twistedE6 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have hchar : d.characteristic = q.p := LieTypeIndex.characteristic_twistedE6 q
   have hfo : d.fieldOrder = q.p ^ q.exponent :=
@@ -246,7 +229,7 @@ theorem nonD4LieContraOn_exceptional_of_small (h : NonD4LieContraOnExcSmall) :
   by_cases hs : ExcSmallIndex idx.1
   · exact h X K Q₁ Q J t q p c hp hp3 idx hfam hs hchev he hnD4
   · obtain ⟨e⟩ := he
-    obtain ⟨π, hπs, hker⟩ := exists_cover e
+    obtain ⟨π, hπs, hker⟩ := exists_surjective_ker_eq_center e
     obtain ⟨d, hv⟩ := idx
     cases d with
     | A n q' => simp [lieFamily] at hfam

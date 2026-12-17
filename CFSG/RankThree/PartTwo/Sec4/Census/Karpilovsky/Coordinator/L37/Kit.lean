@@ -93,18 +93,6 @@ theorem transvection_mem_of_one_mem {n : Type*} [Fintype n] [DecidableEq n] {p :
   rw [← ZMod.natCast_zmod_val c, transvection_natCast]
   exact S.pow_mem h1 _
 
-theorem card_psl_three_seven :
-    Nat.card (ProjectiveSpecialLinearGroup (Fin 3) (ZMod 7)) = 1876896 := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := ZMod 7) (n := 3)
-    (by norm_num)
-  rw [← Nat.card_congr
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 (ZMod 7)).toEquiv,
-    Nat.card_zmod, show Finset.Icc 2 3 = ({2, 3} : Finset ℕ) by decide,
-    Finset.prod_pair (by norm_num)] at h
-  rw [h]
-  norm_num
-
 theorem isSimpleGroup_psl_three_seven :
     IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 3) (ZMod 7)) :=
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩

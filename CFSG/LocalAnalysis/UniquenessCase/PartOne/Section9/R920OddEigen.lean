@@ -3,6 +3,7 @@ module
 public import CFSG.Open.StatedAPI
 import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreLemmaSPrime
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCArith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem orderOf_le_of_conj_of_mulEquiv {Q : Type} [Group Q] {K : Type} [Field K]
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.natCast_ne_zero_of_not_dvd_card hq
       (by
         rw [hK]
-        exact CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291OL.OFRC.not_dvd_pow_of_ne hq hp hpq)
+        exact not_dvd_pow hq hp hpq)
   have hqn : q.Coprime n := (Nat.Prime.coprime_iff_not_dvd hq).mpr
     fun h => absurd (Nat.le_of_dvd hn h) (by omega)
   exact orderOf_le_of_conj_statedProj hq hqK hqn hT (a := e a) (b := e b)

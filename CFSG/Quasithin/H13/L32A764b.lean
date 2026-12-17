@@ -18,12 +18,6 @@ namespace Ctx764
 variable (C : Ctx764 G T L V)
 include C
 
-omit C in
-theorem pCoreOf_kz_le : pCoreOf 2 (kz T V) ≤ pCoreOf 2 (hz T V) := fun _ hk =>
-  A4.pCoreOf_le_of_subnormal 2 (A4.subnormal_of_normal (oTwoUpper_le _)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le _)).mpr
-      (le_normalizer_oTwoUpper _))) hk
-
 theorem exists_kq {s : G} (hs : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) :
     ∃ k ∈ kz T V, k ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ∧ ∃ q ∈ pCoreOf 2 (hz T V),
       s = k * q := by
@@ -55,7 +49,7 @@ theorem sq_mem_Q {r : G} (hr : r ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) :
     have h1 : (⟨k, hk⟩ : ↥(kz T V)) ^ 2 ∈ π.ker := by
       rw [MonoidHom.mem_ker, map_pow, hπ2]
     rw [hπk, Subgroup.mem_subgroupOf] at h1
-    have := pCoreOf_kz_le (T := T) (V := V) h1
+    have := pCoreOf_kz_le_QH (T := T) (V := V) h1
     simpa [sq] using this
   have hkH : k ∈ hz T V := oTwoUpper_le _ hk
   have hq' : k⁻¹ * q * k ∈ pCoreOf 2 (hz T V) := by
@@ -129,7 +123,7 @@ theorem card_dS {s : G} (hs : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T))
     (hsQ : s ∉ pCoreOf 2 (hz T V)) : Nat.card ↥(dS T V s) = 8 := by
   have hN : dS T V s ≤ Subgroup.normalizer (u0 T V : Set G) :=
     ((C.dS_le_U hs).trans C.U_le_H).trans (hz_le_normalizer_u0 C.hyp C.hMod)
-  have h1 := L32NSet14.card_sup_mul_card_inf hN
+  have h1 := TJ1.card_sup_mul_card_inf hN
   rw [C.dS_sup_u0 hs hsQ, C.dS_inf_u0 hs hsQ, C.hF.card_V₁] at h1
   have h4 := (relIndex_sup_u0 C.hyp C.hMod C.h63 C.hF).1
   have h2 := Subgroup.relIndex_mul_card (u0 T V) (V ⊔ u0 T V)

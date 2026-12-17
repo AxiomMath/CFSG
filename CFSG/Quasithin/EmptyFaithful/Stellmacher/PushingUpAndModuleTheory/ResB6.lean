@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResB5
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResB3Model
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem Zv_le_Oo_sup (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
   have hzQ : z ∈ Qv δ := charTwo_stab hA δ ⟨hT.1 hzT,
     Subgroup.mem_centralizer_iff.mpr fun q hq => Subgroup.mem_centralizer_iff.mp hzC q (hQT hq)⟩
   have hL1Q : L1Of δ ≤ Qv δ := inf_le_left
-  obtain ⟨o, ho, l, hl, rfl⟩ := mem_sup_of_commute
+  obtain ⟨o, ho, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun o ho l hl => hcentral o ho l (hL1Q hl)) (hQsup ▸ hzQ)
   have hlT : ∀ t ∈ T, t * l = l * t := by
     intro t ht
@@ -80,7 +82,7 @@ theorem Zv_le_Oo_sup (hA : F53Amalgam H M S) (h : ConfR δ μ U) :
 theorem Oo_le_Zv (hA : F53Amalgam H M S) (h : ConfR δ μ U) : OoOf δ ≤ Zv δ := by
   obtain ⟨fr⟩ := h.exists_frame hA
   obtain ⟨w₀, hw₀, hfix⟩ := exists_fixed_Syl
-  have hSQ : Qv δ ≤ stab δ ⊓ stab μ := Qv_le_edge hA (h.sig.adj : μ ∈ nbrs δ)
+  have hSQ : Qv δ ≤ stab δ ⊓ stab μ := Qv_le_inf hA (h.sig.adj : μ ∈ nbrs δ)
   have hOQ : OoOf δ ≤ Qv δ := by
     obtain ⟨c, V₀, -, -, -, -, -, -, -, -, h9, -⟩ := h.A3 hA
     exact h9

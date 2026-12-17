@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.Quasithin.Background.B5Statement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -98,11 +99,6 @@ section Derived
 
 variable {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)} {U Z : Subgroup V}
 
-theorem commutator_le_self {Ω : Type*} [Group Ω] (H : Subgroup Ω) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem alternatingNatural_derived {n : ℕ} (hn : 5 ≤ n) (h : SymmetricNatural H U Z n) :
     AlternatingNatural ⁅H, H⁆ U Z n := by
   obtain ⟨π, hπ⟩ := h
@@ -129,9 +125,9 @@ theorem alternatingNatural_derived {n : ℕ} (hn : 5 ≤ n) (h : SymmetricNatura
     obtain ⟨x, hx, hxy⟩ := hy
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
   · intro g u hu
-    exact hUinv ⟨(g : MulAut V), commutator_le_self H g.2⟩ u hu
+    exact hUinv ⟨(g : MulAut V), Subgroup.commutator_le_self H g.2⟩ u hu
   · intro g z hz
-    exact hZinv ⟨(g : MulAut V), commutator_le_self H g.2⟩ z hz
+    exact hZinv ⟨(g : MulAut V), Subgroup.commutator_le_self H g.2⟩ z hz
   · intro (γ : ↥(alternatingGroup (Fin n))) m hm
     exact hsec (γ : Equiv.Perm (Fin n)) m hm
   · intro (γ : ↥(alternatingGroup (Fin n))) m hm
@@ -156,7 +152,7 @@ theorem g2NaturalDerived_of_g2Natural {a : ℕ} (h : G2Natural H U Z a) :
       exact ⟨g, congrArg Subtype.val hg⟩
   have hmap : (commutator ↥Γ).map ψ = ⁅H, H⁆ := by
     rw [commutator, Subgroup.map_commutator, ← MonoidHom.range_eq_map, hrange]
-  have hle : ⁅Γ, Γ⁆ ≤ Γ := commutator_le_self Γ
+  have hle : ⁅Γ, Γ⁆ ≤ Γ := Subgroup.commutator_le_self Γ
   let incl : ↥⁅Γ, Γ⁆ →* ↥Γ := Subgroup.inclusion hle
   have hincl : ∀ x : ↥⁅Γ, Γ⁆, incl x ∈ commutator ↥Γ := by
     intro x
@@ -177,9 +173,9 @@ theorem g2NaturalDerived_of_g2Natural {a : ℕ} (h : G2Natural H U Z a) :
       rw [← Subgroup.map_subtype_commutator]; exact ⟨c, hc, rfl⟩
     exact ⟨⟨c, hcmem⟩, Subtype.ext hcy⟩
   · intro g u hu
-    exact hUinv ⟨(g : MulAut V), commutator_le_self H g.2⟩ u hu
+    exact hUinv ⟨(g : MulAut V), Subgroup.commutator_le_self H g.2⟩ u hu
   · intro g z hz
-    exact hZinv ⟨(g : MulAut V), commutator_le_self H g.2⟩ z hz
+    exact hZinv ⟨(g : MulAut V), Subgroup.commutator_le_self H g.2⟩ z hz
   · intro γ m hm
     exact hsec (incl γ) m hm
   · intro γ m hm

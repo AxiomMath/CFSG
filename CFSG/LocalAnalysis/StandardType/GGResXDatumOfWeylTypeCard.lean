@@ -40,7 +40,7 @@ theorem ggResXDatum_nbr_of_weylTypeCard (hRig : GGLabelRigidInput)
   have hBs : IsElemAbelian p Bs := hcfg.tableB_facts.2.1
   have hN : Bs ≤ Subgroup.normalizer (K : Set G) := GGInnerDiagOn.le_normalizer hInnK
   have hZ := ggNbr_card_center_le_of_centerPCyclic hcyc hcfg hInnK
-  obtain ⟨R, _, θ, I, F, hBsI, hT⟩ := exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas hP hN
+  obtain ⟨R, _, θ, I, F, hBsI, hT⟩ := exists_datum_of_label hRig hInnK hlab hhas hP hN
   obtain ⟨hW, hG2⟩ := ggWeylReflectionGroup_of_ggTorusWeylTypeW_card hcfg hr3 hNoTr hnb hInnK.1 θ
     hN hBsI (hr hN) hT hZ
   exact ggResXDatum_of_weylReflectionGroup hp2 hBs hNoTr hW hG2
@@ -56,7 +56,7 @@ theorem ggResXDatum_L_of_weylTypeCard (hRig : GGLabelRigidInput) {G : Type} [Gro
   have hp2 : p ≠ 2 := hcfg.1.2.2.2.2.2.1.2.1
   have hBs : IsElemAbelian p Bs := hcfg.tableB_facts.2.1
   have hN : Bs ≤ Subgroup.normalizer (L : Set G) := GGInnerDiagOn.le_normalizer hInnL
-  obtain ⟨R, _, θ, I, F, hBsI, hT⟩ := exists_innerDiagDatum_of_labelAll hRig hInnL hlab hhas hP hN
+  obtain ⟨R, _, θ, I, F, hBsI, hT⟩ := exists_datum_of_label hRig hInnL hlab hhas hP hN
   have hTB := ggTorusTBGroup_of_card hcfg hr3 hInnL.1 θ hN hBsI (hr hN)
   obtain ⟨hW, hG2⟩ := ggWeylReflectionGroup_of_ggTorusWeylTypeW_TB hcfg hNoTr θ hN hTB hT
     (card_bstar_inf_center_le hcfg)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56bB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,25 +24,12 @@ open S35.C56
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem comm_mem_inter (hS : Sit H M S) {β l δ : Geo H M} (hlδ : l ∈ nbrs δ) {E : Subgroup G}
-    (hbV : ∀ b ∈ Vn δ ⊓ E, ∀ q ∈ ⁅Qv β, Lr β⁆, ⁅b, q⁆ ∈ Vn β) {b q : G}
-    (hb : b ∈ Vn δ ⊓ E) (hq : q ∈ ⁅Qv β, Lr β⁆) (hql : q ∈ Qv l) :
-    ⁅b, q⁆ ∈ Vn β ⊓ Vn δ := by
-  refine ⟨hbV b hb q hq, ?_⟩
-  have hqs : q ∈ stab δ := Std.Qv_le_stab hS (Std.mem_nbrs_symm.mpr hlδ) hql
-  have h1 : q * b⁻¹ * q⁻¹ ∈ Vn δ :=
-    conj_mem_of_le_normalizer (Std.Vn_normal δ) hqs ((Vn δ).inv_mem hb.1)
-  have e : ⁅b, q⁆ = b * (q * b⁻¹ * q⁻¹) := by
-    simp only [commutatorElement_def, mul_assoc]
-  rw [e]
-  exact (Vn δ).mul_mem hb.1 h1
-
 theorem comm_mem_Cb (hS : Sit H M S) (hII : CaseII H M) {β l δ : Geo H M}
     (hβ : vtype β = false) (hl : l ∈ nbrs β) (hlδ : l ∈ nbrs δ) (hδ : δ ≠ β) {E : Subgroup G}
     (hE : stab β ≤ Subgroup.normalizer (E : Set G)) (hEW : E ≤ Wb β) (hEL : ⁅E, Lr β⁆ ≤ Vn β)
     {t : G} (ht : t ∈ ⁅Qv β, Lr β⁆) (htl : t ∉ Qv l) {b : G} (hb : b ∈ Vn δ ⊓ E) :
     ∀ q ∈ ⁅Qv β, Lr β⁆, ⁅b, q⁆ ∈ S34.Cb β := by
-  have hlt : vtype l = true := Std.vtype_nbr_S5 hβ hl
+  have hlt : vtype l = true := S34.cii_vtype_true hβ hl
   have hRl : Vn β ⊓ Vn δ = Zv l := hII β l δ hβ hl hlδ hδ
   have hR4 : Nat.card ↥(Vn β ⊓ Vn δ) = 4 := by rw [hRl]; exact hS.cardZ3 l hlt
   have hZR : Zv β ≤ Vn β ⊓ Vn δ := by
@@ -63,12 +52,12 @@ theorem comm_mem_Cb (hS : Sit H M S) (hII : CaseII H M) {β l δ : Geo H M}
   have hgen : ∀ q ∈ ⁅Qv β, Lr β⁆, ⁅b, q⁆ ∈ K := by
     intro q hq
     by_cases hql : q ∈ Qv l
-    · exact hRK (comm_mem_inter hS hlδ hbV hb hq hql)
+    · exact hRK (C56.comm_mem_inter hS hlδ hbV hb hq hql)
     · have h0 : t⁻¹ * q ∈ Qv β ⊓ Qv l :=
-        inv_mul_mem_of_relIndex_eq_two (Std.relIndex_Qv hS hβ hl) (Q_le_Qv β hq) (Q_le_Qv β ht)
+        SzSurvLoc.inv_mul_mem_of_relIndex_two (Std.relIndex_Qv hS hβ hl) (Q_le_Qv β hq) (Q_le_Qv β ht)
           (fun h => hql h.2) (fun h => htl h.2)
       have hq0 : t⁻¹ * q ∈ ⁅Qv β, Lr β⁆ := Subgroup.mul_mem _ (Subgroup.inv_mem _ ht) hq
-      have h1 := hR _ (comm_mem_inter hS hlδ hbV hb hq0 h0.2)
+      have h1 := hR _ (C56.comm_mem_inter hS hlδ hbV hb hq0 h0.2)
       have e : ⁅b, q⁆ = ⁅b, t⁆ * (t * ⁅b, t⁻¹ * q⁆ * t⁻¹) := by
         simp only [commutatorElement_def]
         group

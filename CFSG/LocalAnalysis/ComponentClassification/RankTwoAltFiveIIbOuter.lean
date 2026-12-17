@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveIIbDefs
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -22,7 +23,7 @@ theorem normalizer_R_le : normalizer (R : Set G) ≤ normalizer (A : Set G) := b
     rw [h1, card_bot] at this
     omega
   rw [← normalizer_centralizer_eq h.hyp.standard]
-  exact normalizer_two_subgroup_le _ _ (tightlyEmbedded_centralizer h.hyp.standard)
+  exact normalizer_two_subgroup_le _ _ (Open.standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard)
     h.sylowR.isPGroup h.sylowR.le hR1
 
 variable {P : Subgroup G} {x z r₁ : G} (hx : OuterInvol R T V₀ P x z r₁)
@@ -49,7 +50,7 @@ theorem outer_not_inner : ¬ ∃ a ∈ A, ∀ y ∈ A, x * y * x⁻¹ = a * y * 
       rw [← hax w hwA] at hw
       exact (mem_normalizer_iff.mp hxV₀ w).mpr hw
   obtain ⟨v, hv, b, hb, rfl⟩ :=
-    AS76b.exists_mul_of_mem_sup_of_le_normalizer (zpowers_le.mpr hb₀N) (hb₀norm _ haA haN)
+    ABGTheoremB.exists_mul_of_mem_sup (zpowers_le.mpr hb₀N) (hb₀norm _ haA haN)
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
   have hact : ∀ w ∈ V₀, x * w * x⁻¹ = b₀ ^ k * w * (b₀ ^ k)⁻¹ := by
     intro w hw
@@ -79,7 +80,7 @@ theorem outer_not_inner : ¬ ∃ a ∈ A, ∀ y ∈ A, x * y * x⁻¹ = a * y * 
     _ = x * w := by group
 
 theorem outer_r_mem_X : r₁ ∈ rankTwoX A := by
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   have hXn : (rankTwoX A).Normal := normalClosure_normal
   obtain ⟨r, hr, hr1, hrr₁⟩ := exists_ne_one_ne h.cardR hR2 hx.r_mem
   have hxr : x * r * x⁻¹ ∈ R := (mem_normalizer_iff.mp hx.normR r).mp hr
@@ -104,9 +105,9 @@ theorem outer_r_mem_X : r₁ ∈ rankTwoX A := by
     · exact absurd h1 hxrr₁
     · exact h1
   have hxG : x ∈ rankTwoX A ⊔ R := by rw [h.sup_top]; exact mem_top x
-  obtain ⟨y, hy, s, hs, rfl⟩ := AS76b.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨y, hy, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup
     (by rw [normalizer_eq_top_iff.mpr hXn]; exact le_top) hxG
-  have hsr : s * r = r * s := h.comm (mem_sup_left hs) (mem_sup_left hr)
+  have hsr : s * r = r * s := h.comm (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_left hr)
   have hmem : r⁻¹ * (y * s * r * (y * s)⁻¹) ∈ rankTwoX A := by
     have e : r⁻¹ * (y * s * r * (y * s)⁻¹) = (r⁻¹ * y * r) * y⁻¹ := by
       calc r⁻¹ * (y * s * r * (y * s)⁻¹) = r⁻¹ * y * (s * r) * s⁻¹ * y⁻¹ := by group

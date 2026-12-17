@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.ClassicalInvolution.AschTight.S19TBr3
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,10 +20,6 @@ open scoped MatrixGroups
 
 section Four
 
-theorem Aut.eq_one_or_neg_one_of_sq_eq_one :
-    ∀ g : SL(2, ZMod 3), g * g = 1 → g = 1 ∨ g = -1 := by
-  decide +kernel
-
 theorem exists_fixed_of_mem_inn3 {β : MulAut SL(2, ZMod 3)} (hβ : β * β = 1) (hi : β ∈ inn3) :
     ∃ h : SL(2, ZMod 3), orderOf h = 4 ∧ β h = h := by
   obtain ⟨g, rfl⟩ := mem_inn3_iff.mp hi
@@ -34,7 +32,7 @@ theorem exists_fixed_of_mem_inn3 {β : MulAut SL(2, ZMod 3)} (hβ : β * β = 1)
   rcases (Aut.mem_center_sl2Three_iff _).mp hcen with h1 | h1
   ·
     have hg : (MulAut.conj g : MulAut SL(2, ZMod 3)) = 1 := by
-      rcases Aut.eq_one_or_neg_one_of_sq_eq_one g h1 with rfl | rfl
+      rcases eq_of_mul_self g h1 with rfl | rfl
       · exact map_one _
       · rw [← MonoidHom.mem_ker, Aut.ker_conj_sl2Three, Aut.mem_center_sl2Three_iff]
         right
@@ -75,7 +73,7 @@ theorem exists_orderOf_four_of_four_group3 (J : Subgroup G)
     rw [← map_mul, show n * n = 1 from Subtype.ext hn, map_one]
   have h2grp : ∀ n : Subgroup.normalizer (J : Set G), (n : G) * n = 1 →
       IsPGroup 2 (Subgroup.zpowers (n : G)) := fun n hn =>
-    (S19Q.isPGroup_zpowers_iff_exists_pow (n : G)).mpr ⟨1, by rw [pow_one, sq, hn]⟩
+    (isPGroup_zpowers_iff (n : G)).mpr ⟨1, by rw [pow_one, sq, hn]⟩
   have hlift : ∀ n : Subgroup.normalizer (J : Set G), (n : G) * n = 1 →
       S19T.oddAct J e₁ n ∈ inn3 → ∃ w ∈ J, orderOf w = 4 ∧ w * n = n * w := by
     intro n hn hni

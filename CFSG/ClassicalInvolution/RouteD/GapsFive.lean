@@ -7,6 +7,8 @@ public import CFSG.ClassicalInvolution.RouteD.GapsEnd4Aux
 public import CFSG.ClassicalInvolution.RouteD.TypeEFive
 public import CFSG.ClassicalInvolution.RouteD.TypeENodes
 public import CFSG.ClassicalInvolution.RouteD.TypeERecognition
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
+import CFSG.Shared.ClassicalInvolution.RouteD.GapsEnd4Aux
 
 public section
 
@@ -185,8 +187,8 @@ theorem ACtx.partner_normalizes_nodes {m : ℕ} (c : ACtx p f m Ω K z) (hm : 4 
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff hΩ c.hP1 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (commutes_symm
-      ((attach (nd.j 0) (nd.mem 0 (by omega)).1 (commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+    exact hfirst (Commutes.symm
+      ((attach (nd.j 0) (nd.mem 0 (by omega)).1 (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   obtain ⟨μ, hμ, hpat, -⟩ := partner_pattern_amb c.hodd c.h5 hm hcl ψ c.d.ker_le σ hσ2
     hstab hfix hmove
   refine ⟨μ, hμ, fun a ha => ?_⟩
@@ -206,15 +208,6 @@ theorem ACtx.partner_normalizes_nodes {m : ℕ} (c : ACtx p f m Ω K z) (hm : 4 
   have h1 := locAut_locImg hconj htz (nd.j a)
   rw [hmapeq] at h1
   exact locImg_injOn hΩ c.hP1 (hmemΩz _ (nd.mem a ha)) (nd.mem a ha) h1.symm
-
-omit [Finite G] in
-theorem commute_of_conjSub_eq {L : Subgroup G} {w t : G} (h2 : (2 : GaloisField p f) ≠ 0)
-    (hex : classicalInvolutionOddCore L = ⊥) (hL : IsClassicalMember p f L w)
-    (ht : conjSub t L = L) : Commute t w := by
-  have hcl : IsClassicalMember p f (conjSub t L) (t * w * t⁻¹) := hL.conj t
-  rw [ht] at hcl
-  have := unique_involution_of_isClassicalMember h2 hex hL hcl
-  exact (mul_inv_eq_iff_eq_mul.mp this.symm : t * w = w * t)
 
 theorem ACtx.adapted_partner (c : ACtx p f 5 Ω K z) (hMFZ : FundNoncentral p)
     (hshape : LocalShapeA p f 5 Ω z) (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K)
@@ -246,7 +239,7 @@ theorem routeD_typeA_five_final (hMFZ : FundNoncentral p) (hp2 : p ≠ 2) (hq : 
   obtain ⟨d⟩ := LocalShapeA.nonempty_dict (by norm_num) hΩ hK hz hshape
   let c : ACtx p f 5 Ω K z :=
     { hm := by norm_num, hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz,
-      hP1 := hP1, d := d, hF := oddCoverSL3_of_five_le hq, hlift := Or.inl (by norm_num) }
+      hP1 := hP1, d := d, hF := NonClassical.oddCoverSL3 hq, hlift := Or.inl (by norm_num) }
   obtain ⟨nd⟩ := c.nonempty_nodes
   obtain ⟨β, hβ, hadp⟩ := ACtx.adapted_partner c hMFZ hshape hsingle nd
   obtain ⟨wβ, hwβ⟩ := hβ.cl

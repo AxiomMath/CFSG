@@ -46,12 +46,12 @@ theorem inf_coreActionKernel_le_B {M R : Subgroup X} (hR2 : IsPGroup 2 R) (hBR :
         (hU2.to_le (zpowers_le.mpr hu)) (zpowers_le.mpr huB)).comap_subtype
     have hR'le : (R' : Subgroup _) ≤ (h.B ⊔ zpowers u).subgroupOf (coreActionKernel h.V) := by
       rw [hR']
-      exact fun w hw => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hw))
+      exact fun w hw => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hw))
     have heq := R'.maximal_isPGroup.eq_of_le hp hR'le
-    have h1 : (⟨u, hle (mem_sup_right (mem_zpowers u))⟩ : ↥(coreActionKernel h.V)) ∈
+    have h1 : (⟨u, hle (Subgroup.mem_sup_right (mem_zpowers u))⟩ : ↥(coreActionKernel h.V)) ∈
         (R' : Subgroup _) := by
       rw [heq]
-      exact mem_subgroupOf.mpr (mem_sup_right (mem_zpowers u))
+      exact mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers u))
     rw [hR'] at h1
     exact mem_subgroupOf.mp h1
   have hUBset : ((U ⊔ h.B : Subgroup X) : Set X) = (U : Set X) * (h.B : Set X) :=
@@ -70,13 +70,13 @@ theorem inf_coreActionKernel_le_B {M R : Subgroup X} (hR2 : IsPGroup 2 R) (hBR :
       intro z
       constructor
       · intro hz
-        have h1 := (mem_normalizer_iff.mp hw ⟨z, mem_sup_right hz⟩).mp (mem_subgroupOf.mpr hz)
+        have h1 := (mem_normalizer_iff.mp hw ⟨z, Subgroup.mem_sup_right hz⟩).mp (mem_subgroupOf.mpr hz)
         exact mem_subgroupOf.mp h1
       · intro hz
         have hzP : z ∈ P := by
           have h2 : (w : X)⁻¹ * ((w : X) * z * (w : X)⁻¹) * w = z := by group
           rw [← h2]
-          exact P.mul_mem (P.mul_mem (P.inv_mem w.2) (mem_sup_right hz)) w.2
+          exact P.mul_mem (P.mul_mem (P.inv_mem w.2) (Subgroup.mem_sup_right hz)) w.2
         have h1 := (mem_normalizer_iff.mp hw ⟨z, hzP⟩).mpr (mem_subgroupOf.mpr hz)
         exact mem_subgroupOf.mp h1
     have huN : u ∈ normalizer (h.B : Set X) := by
@@ -91,7 +91,7 @@ theorem inf_coreActionKernel_le_B {M R : Subgroup X} (hR2 : IsPGroup 2 R) (hBR :
     have hlt := Group.normalizerCondition_of_isNilpotent B' (lt_top_iff_ne_top.mpr hne)
     exact absurd hNB (not_le_of_gt hlt)
   intro u hu
-  have h1 : (⟨u, mem_sup_left hu⟩ : ↥P) ∈ B' := by rw [hBtop]; exact mem_top _
+  have h1 : (⟨u, Subgroup.mem_sup_left hu⟩ : ↥P) ∈ B' := by rw [hBtop]; exact mem_top _
   exact mem_subgroupOf.mp h1
 
 theorem inf_coreActionKernel_le_secB0 {y : X} {M R : Subgroup X} (hR2 : IsPGroup 2 R)
@@ -100,7 +100,7 @@ theorem inf_coreActionKernel_le_secB0 {y : X} {M R : Subgroup X} (hR2 : IsPGroup
   have hUB := h.inf_coreActionKernel_le_B hR2 hBR hRN hVM
   intro u hu
   refine mem_inf.mpr ⟨hUB hu, ?_⟩
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   apply hUB
   obtain ⟨huR, huK⟩ := mem_inf.mp hu
   refine mem_inf.mpr ⟨R.mul_mem (R.mul_mem hyR huR) (R.inv_mem hyR), ?_⟩

@@ -4,7 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Local
 public import CFSG.Sporadic.SuzOddCore.Outer
-public import Certificates.Certificate9458
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.SporE81.SuzGlue
+public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporSuzE81Data
 
 public section
 
@@ -63,13 +65,13 @@ theorem item434Spor_Suz_27 :
     · exact hZ
   have : IsSimpleGroup suzM := suzM_isSimpleGroup
   have hcen : Subgroup.center suzM = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [suzM_card]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [suzM_card]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer suzM) := by
     have e' : NativeSporadic.Carrier .Suz ≃* suzM := suzEquivM
     rw [← Nat.card_congr (equivalence e').toEquiv, outer_carrier_suz.1]
     norm_num
   exact (Item434SporE81.false_of_e27 hc e hcen hout
-    (fun P hP hP27 => exists_e81_of_e81Check suzE81 Certificates.certificate9458
+    (fun P hP hP27 => exists_e81_of_e81Check suzE81 CertificateChecks.KernelE81.SuzK.e81Check_true
       Item434SporSuz.pg_mem Item434SporSuz.qOrd_eq hP hP27) hZ h27).elim
 
 end Families

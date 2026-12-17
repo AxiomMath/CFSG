@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Classical2.MatrixFrobeniusLang
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Order.Star.Conjneg
 
 public section
 
@@ -47,20 +48,6 @@ theorem exists_fixed_matrix [Finite K] (hp : p.Prime) (hℓ : ℓ.Prime) (he : 1
     exact this
   have h2 : (⇑σ)^[p] ∘ v = v := funext fun i => iterate_eq_id_of_orderOf σ hσ (v i)
   rw [h1, h2, Matrix.one_mulVec]
-
-theorem iterate_mul_apply (σ : K ≃+* K) (lam : K) (j : ℕ) (v : K) :
-    (fun x : K => lam * σ x)^[j] v = (∏ i ∈ Finset.range j, (σ ^ i) lam) * (σ ^ j) v := by
-  induction j generalizing v with
-  | zero => simp
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ih, Finset.prod_range_succ']
-    have e1 : ∀ i, σ ((σ ^ i) lam) = (σ ^ (i + 1)) lam := fun i => by rw [pow_succ']; rfl
-    have e2 : σ ((σ ^ j) v) = (σ ^ (j + 1)) v := by rw [pow_succ']; rfl
-    rw [map_mul, map_prod]
-    simp only [e1, e2, pow_zero]
-    change lam * ((∏ i ∈ Finset.range j, (σ ^ (i + 1)) lam) * (σ ^ (j + 1)) v) =
-      (∏ i ∈ Finset.range j, (σ ^ (i + 1)) lam) * lam * (σ ^ (j + 1)) v
-    ring
 
 theorem exists_hilbert90 [Finite K] (hp : p.Prime) (hℓ : ℓ.Prime) (he : 1 ≤ e)
     (hK : Nat.card K = ℓ ^ e) (σ : K ≃+* K) (hσ : orderOf σ = p) (lam : K)

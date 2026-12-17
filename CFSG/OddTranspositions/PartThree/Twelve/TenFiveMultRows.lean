@@ -180,9 +180,9 @@ theorem exists_lift_isModelReflectionPair {ι : Type} [Fintype ι] [DecidableEq 
     apply Units.ext
     change (spinMatrix Q x : Matrix ι ι (ZMod 5)) =
       ((g₀ : GL ι (ZMod 5)) : Matrix ι ι (ZMod 5))
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, spinMatrix_mulVec, hmat v, hx,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, spinMatrix_mulVec, hmat v, hx,
       mul_apply_eq_comp]
     rw [modelReflect_eq hcoe haQ (modelReflect Q₀ b v), modelReflect_eq hcoe hbQ v,
       CFSG.ClassicalGroups.Orthogonal.reflect_apply (Q := Q) (v := a) haQ,
@@ -511,7 +511,7 @@ theorem modelReflectionPair_ne_one {g₀ : ↥(StatedOmega (StatedQuadOdd 2 (ZMo
     refine h'.trans ?_
     rw [modelReflect_eq_reflect b b hb, modelReflect_eq_reflect a
       (CFSG.ClassicalGroups.Orthogonal.reflect (quadOdd 2 (ZMod 5)) b b) ha]
-  rw [CFSG.GH74.Filter.reflect_apply_self (Q := quadOdd 2 (ZMod 5))
+  rw [ComponentClassification.HarrisLit.Hin.reflect_self_eq (Q := quadOdd 2 (ZMod 5))
       (by rwa [CFSG.LieType.Universal.Spin.coe_quadOdd]), map_neg,
     CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero hpol] at h1
   have hb0 : b = 0 := by

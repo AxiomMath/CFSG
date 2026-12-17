@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4PreBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
 open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 
 variable {G : Type} [Group G] [Finite G] {b b₁ b₂ : G} {L B K : Subgroup G}
-
-omit [Finite G] in
-theorem zpow_emod_three {g : G} (hg : g ^ 3 = 1) (k : ℤ) : g ^ k = g ^ (k % 3) := by
-  conv_lhs => rw [← Int.emod_add_mul_ediv k 3, zpow_add, zpow_mul]
-  have : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  rw [this, one_zpow, mul_one]
 
 omit [Finite G] in
 theorem mem_of_zpow_mem {g : G} (hg : g ^ 3 = 1) {H : Subgroup G} {k : ℤ} (hk : ¬ (3 : ℤ) ∣ k)
@@ -77,20 +72,6 @@ theorem mul_coord (h : FF84Sec4 b L B K b₁ b₂) (a c d a' c' d' : ℤ) :
     ac_rfl
   exact congrArg Subtype.val key
 
-omit [Finite G] in
-theorem six_coord {x : G} (hx : x ∈ ({b, b⁻¹, b₁, b₁⁻¹, b₂, b₂⁻¹} : Set G)) :
-    ∃ a c d : ℤ, x = b ^ a * b₁ ^ c * b₂ ^ d ∧
-      ((a = 1 ∧ c = 0 ∧ d = 0) ∨ (a = -1 ∧ c = 0 ∧ d = 0) ∨ (a = 0 ∧ c = 1 ∧ d = 0) ∨
-        (a = 0 ∧ c = -1 ∧ d = 0) ∨ (a = 0 ∧ c = 0 ∧ d = 1) ∨ (a = 0 ∧ c = 0 ∧ d = -1)) := by
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ⟨1, 0, 0, by simp, by simp⟩
-  · exact ⟨-1, 0, 0, by simp, by simp⟩
-  · exact ⟨0, 1, 0, by simp, by simp⟩
-  · exact ⟨0, -1, 0, by simp, by simp⟩
-  · exact ⟨0, 0, 1, by simp, by simp⟩
-  · exact ⟨0, 0, -1, by simp, by simp⟩
-
 theorem xy_cases (h : FF84Sec4 b L B K b₁ b₂) {x y : G}
     (hx : x ∈ ({b, b⁻¹, b₁, b₁⁻¹, b₂, b₂⁻¹} : Set G))
     (hy : y ∈ ({b, b⁻¹, b₁, b₁⁻¹, b₂, b₂⁻¹} : Set G)) (hxy : x * y = b * b₁) :
@@ -113,5 +94,39 @@ theorem xy_cases (h : FF84Sec4 b L B K b₁ b₂) {x y : G}
   rcases hcase with ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
   · left; simp
   · right; simp
+
+end CFSG.RankThree.PartTwo.Sec21.FF84.S4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF84.S4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+open CFSG.RankThree.PartTwo.Sec21.FF84
+variable {G : Type} [Group G] [Finite G] {b : G} {b₁ : G} {b₂ : G} {L : Subgroup G} {B : Subgroup G} {K : Subgroup G}
+
+public theorem E_coord (h : FF84Sec4 b L B K b₁ b₂) {x : G}
+    (hx : x ∈ Subgroup.closure ({b, b₁} : Set G)) : ∃ i j : ℤ, x = b ^ i * b₁ ^ j := by
+  let S : Subgroup G :=
+    { carrier := {x | ∃ i j : ℤ, x = b ^ i * b₁ ^ j}
+      mul_mem' := by
+        rintro x y ⟨i, j, rfl⟩ ⟨i', j', rfl⟩
+        refine ⟨i + i', j + j', ?_⟩
+        have := mul_coord h i j 0 i' j' 0
+        simpa using this
+      one_mem' := ⟨0, 0, by simp⟩
+      inv_mem' := by
+        rintro x ⟨i, j, rfl⟩
+        refine ⟨-i, -j, ?_⟩
+        apply inv_eq_of_mul_eq_one_right
+        have := mul_coord h i j 0 (-i) (-j) 0
+        simpa using this }
+  have : Subgroup.closure ({b, b₁} : Set G) ≤ S := by
+    rw [Subgroup.closure_le]
+    intro z hz
+    rcases hz with rfl | hz
+    · exact ⟨1, 0, by simp⟩
+    · rw [Set.mem_singleton_iff.1 hz]; exact ⟨0, 1, by simp⟩
+  exact this hx
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S4

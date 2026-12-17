@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclDirect
 public import CFSG.Quasithin.Background.F918V5GComp
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -66,7 +67,7 @@ private theorem exists_faithful_barImage_of_sl3_four
   let hFfield' : Field F := hFfield
   let hFfinite' : Finite F := hFfinite
   have hCharP : CharP F 2 :=
-    CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow (f := 2) hFcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) hFcard
   let π : ↥C →* ↥(StatedSL 3 F) := eH.toMonoidHom.comp f
   have hπsurj : Function.Surjective π := eH.surjective.comp hfsurj
   have hπker : π.ker = f.ker :=
@@ -153,7 +154,7 @@ theorem s15_eq_one_of_sl3_four_component
       exact mem_fixV.mp (hle hw) x hx.2
     have hx1 : x = 1 :=
       CFSG.CGT.PushingUpLit.CGT6.eq_one_of_trivial_on_commV
-        (s15_Infra_vtil_sq_eq_one V₀ V hV) hx.1 hxodd (by
+        (s15_LP_vtil_sq_eq_one V₀ V hV) hx.1 hxodd (by
           intro w hw
           rw [CFSG.Quasithin.commV_eq_commSub] at hw
           exact hfix w hw)
@@ -164,7 +165,7 @@ theorem s15_eq_one_of_sl3_four_component
       ⟨(H.equivMapOfInjective (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective).symm.trans e⟩⟩
   have hcomp' : CFSG.Open.IsComponentOf (H.map (MulAut.conj g).toMonoidHom) A :=
-    CFSG.Quasithin.F918V5G.isComponentOf_map_conj hcompH hgA
+    CGT.Foote82.BranchAAux.isComponentOf_conj hcompH hgA
   obtain ⟨ψ, hψ⟩ := exists_barLift_of_hyp125 c.setting.hyp16.hyp125
   obtain ⟨K, hK, _hbarK, hCcomp, hCmap, hCinj, hCrank⟩ :=
     exists_faithful_barImage_of_sl3_four c.setting.hyp16.hyp125 c.std.h127 c.std.h119

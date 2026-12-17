@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.PGroup
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 open MulAction
 
@@ -15,12 +17,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {G : Type*} [Group G] {V K B : Subgroup G}
-
-theorem natCard_mul_relIndex (h : V ≤ K) : Nat.card V * V.relIndex K = Nat.card K := by
-  have h1 := natCard_eq_natCard_range_leftCoset_mul_natCard (V.subgroupOf K)
-  rw [natCard_range_leftCoset] at h1
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv.symm, Subgroup.relIndex, mul_comm]
-  exact h1.symm
 
 section FreeAction
 
@@ -91,7 +87,7 @@ theorem succ_two_mul_mul_natCard_le_natCard [Finite G] (hGodd : Odd (Nat.card G)
     (2 * p + 1) * Nat.card V ≤ Nat.card K := by
   have hVKle : V ≤ K := hVK.le
   set x := V.relIndex K with hxdef
-  have hx : Nat.card V * x = Nat.card K := natCard_mul_relIndex hVKle
+  have hx : Nat.card V * x = Nat.card K := ComponentClassification.AutL2Facts.card_mul_relIndex hVKle
   have hV1 : Nat.card V ≡ 1 [MOD p] := by
     refine natCard_modEq_one_of_centralizer_inf_eq_bot hp hBV hBcard fun b hb hb1 => ?_
     refine le_antisymm ?_ bot_le

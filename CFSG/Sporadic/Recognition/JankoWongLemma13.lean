@@ -123,7 +123,7 @@ theorem exists_three_element_normalizing {G : Type*} [Group G] [Finite G] {A : S
       rw [htop]; exact Nat.card_congr (Subgroup.topEquiv).toEquiv
     rw [hH₀, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ).toEquiv] at this
     omega
-  obtain ⟨g₀, hg₀N, hg₀H⟩ := IsConcreteLE.exists_of_lt (hNC H₀ hlt')
+  obtain ⟨g₀, hg₀N, hg₀H⟩ := exists_mem_notMem_of_lt (hNC H₀ hlt')
   refine ⟨Q, hQ3, hQ, (g₀ : G), g₀.2, fun hmem => hg₀H (Subgroup.mem_subgroupOf.mpr hmem), ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro h
@@ -156,7 +156,7 @@ theorem perm8_pow_three_of_pow_three_pow {σ : Perm (Fin 8)} {n : ℕ} (h : σ ^
     have h4 : 3 ^ k ≤ 8 := by
       have h5 := Multiset.le_sum_of_mem hc
       rw [Equiv.Perm.sum_cycleType] at h5
-      calc 3 ^ k ≤ σ.support.card := h5
+      calc 3 ^ k ≤ σ.supportFinset.card := h5
         _ ≤ Fintype.card (Fin 8) := Finset.card_le_univ _
         _ = 8 := by simp
     rcases k with _ | _ | k
@@ -339,7 +339,7 @@ theorem PG_lt_NNP (h81 : Nat.card c.OG = 81) : c.PG < c.NNP := by
       rw [htop]; exact Nat.card_congr (Subgroup.topEquiv).toEquiv
     rw [hH₀, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPGO).toEquiv, c.card_PG, h81] at this
     omega
-  obtain ⟨g₀, hg₀N, hg₀H⟩ := IsConcreteLE.exists_of_lt (hNC H₀ hlt)
+  obtain ⟨g₀, hg₀N, hg₀H⟩ := exists_mem_notMem_of_lt (hNC H₀ hlt)
   have hgPG : (g₀ : G) ∉ c.PG := fun hmem => hg₀H (Subgroup.mem_subgroupOf.mpr hmem)
   have hgN : (g₀ : G) ∈ normalizer (c.PG : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

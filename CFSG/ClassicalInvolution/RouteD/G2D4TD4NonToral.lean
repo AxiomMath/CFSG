@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Sup
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Gen
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4Edge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,7 +50,7 @@ theorem sup_centralizer_eq_top_model_td4 (hp2 : p ≠ 2) {e : ℕ}
       _ ≤ (p ^ e) ^ 3 := Nat.pow_le_pow_left hq3 3
   set σ := iterateFrobenius (GaloisField p (3 * e)) p e with hσdef
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : slLong σ hσ (-1) ≠ 1 := by
     intro h
     have h' := twistedIncl_slLong_neg_one hσ

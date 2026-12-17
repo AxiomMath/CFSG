@@ -62,7 +62,7 @@ theorem a1_5 {X A : Subgroup G} (hX : Odd (Nat.card X)) (hA : IsElemAbelian 2 A)
         (Subgroup.equivMapOfInjective _ X.subtype X.subtype_injective)).mp this
     have hFodd : Odd (Nat.card F) := hX.of_dvd_nat (Subgroup.card_dvd_of_le hFX)
     have hAF : A ≤ Subgroup.normalizer (F : Set G) :=
-      hAX.trans (normalizer_le_normalizer_map_of_characteristic (CFSG.fittingSubgroup X))
+      hAX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.fittingSubgroup X))
     have hFfaith : A ⊓ Subgroup.centralizer (F : Set G) = ⊥ := by
       rw [eq_bot_iff]
       rintro a ⟨haA, haC⟩
@@ -77,7 +77,7 @@ theorem a1_5 {X A : Subgroup G} (hX : Odd (Nat.card X)) (hA : IsElemAbelian 2 A)
           _ = ((x : X) : G) := by group
       have := congrArg Subtype.val hone
       simpa using this
-    have hApg : IsPGroup 2 A := isPGroup_of_isElemAbelian hA
+    have hApg : IsPGroup 2 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA
     have hFne : F ≠ ⊥ := by
       intro h
       rw [h] at hFfaith

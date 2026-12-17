@@ -65,7 +65,7 @@ private theorem endg_conj_Rt_le (hc : Ctx M Q Z B) {t c : G} (hcM : c ∈ M)
     intro m hm hT
     obtain ⟨hcm, hT'⟩ := endg_key hc hcM hct hm hT
     rw [← conjSubgroup_mul]
-    exact conjSubgroup_le_Rt hcm hT'
+    exact aux_le_Rt hcm hT'
   show conjSubgroup c (⨆ (m : G) (_ : m ∈ M) (_ : t ∈ conjSubgroup m (LB M Q B)),
     conjSubgroup m (LB M Q B)) ≤ _
   rw [conjSubgroup_iSup_eq]
@@ -86,7 +86,7 @@ private theorem endg_conj_Vt_le (hc : Ctx M Q Z B) {t c : G} (hcM : c ∈ M)
     exact le_sup_of_le_right (le_iSup₂_of_le (c * m) hcm (le_iSup_of_le hT' le_rfl))
   show conjSubgroup c (Z ⊔ ⨆ (m : G) (_ : m ∈ M) (_ : t ∈ conjSubgroup m (LB M Q B)),
     conjSubgroup m B) ≤ _
-  rw [conjSubgroup_sup', hc.conj_Z_eq hcM, conjSubgroup_iSup_eq]
+  rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hcM, conjSubgroup_iSup_eq]
   refine sup_le le_sup_left (iSup_le fun m => ?_)
   rw [conjSubgroup_iSup_eq]
   refine iSup_le fun hm => ?_
@@ -188,17 +188,6 @@ private theorem endg14_mk_normalizer_bar {G : Type} [Group G] {M Q S : Subgroup 
   rw [← map_inv, ← map_mul, ← map_mul, endg14_mem_bar_iff hQS, endg14_mem_bar_iff hQS]
   exact Subgroup.mem_normalizer_iff.mp hy (z : G)
 
-private theorem endg14_commute_mem {G : Type} [Group G] {M Q : Subgroup G}
-    [(Q.subgroupOf M).Normal] {x y : M}
-    (h : QuotientGroup.mk' (Q.subgroupOf M) x * QuotientGroup.mk' (Q.subgroupOf M) y =
-      QuotientGroup.mk' (Q.subgroupOf M) y * QuotientGroup.mk' (Q.subgroupOf M) x) :
-    ⁅(x : G), (y : G)⁆ ∈ Q := by
-  have h1 : ⁅QuotientGroup.mk' (Q.subgroupOf M) x, QuotientGroup.mk' (Q.subgroupOf M) y⁆ = 1 :=
-    commutatorElement_eq_one_iff_mul_comm.mpr h
-  rw [← map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) x y,
-    QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
 theorem endg_isTI_bar {G : Type} [Group G] {M Q Z0 : Subgroup G} [(Q.subgroupOf M).Normal]
     (hQ : Q ≤ Z0) (_hZM : Z0 ≤ M)
     (hTI : ∀ g ∈ M, ∀ u ∈ Z0, u ∉ Q → g * u * g⁻¹ ∈ Z0 →
@@ -235,7 +224,7 @@ theorem endg_EgenX_le_bar {G : Type} [Group G] {M Q Z0 : Subgroup G} [(Q.subgrou
     have hybar : QuotientGroup.mk' (Q.subgroupOf M) (⟨y₁, hyM⟩ : M) ∈
         conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) g') (bar M Q Z0) :=
       (endg14_mem_conj_iff hQ g' ⟨y₁, hyM⟩).mpr hy₁
-    exact endg14_commute_mem (hg _ hzbar _ hybar)
+    exact mem_Q_of_mk_mul_comm (hg _ hzbar _ hybar)
   exact Subgroup.mem_map.mpr ⟨y', Subgroup.mem_subgroupOf.mpr (hle hyc), rfl⟩
 
 theorem endg_hE_bar {G : Type} [Group G] {M Q Z0 : Subgroup G} [(Q.subgroupOf M).Normal]
@@ -260,12 +249,6 @@ private theorem endgO_iSup_iSup_induction {G : Type} [Group G] {ι : Type} (R : 
     (fun i y hy => Subgroup.iSup_induction (C := C) (x := y) (fun _ : R i => F i) hy
       (fun j z hz => mem i j z hz) one mul)
     one mul
-
-private theorem endgO_Q_le_CN {G : Type} [Group G] [Finite G]
-    {M Q Z B : Subgroup G} (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) :
-    Q ≤ hc.CN t :=
-  fun _x hx => Ctx.mem_CN.mpr ⟨hc.Q_le_Rt ht hx, fun _v hv =>
-    hc.hyp.toHyp79.comm_mem_V hx (hc.Vt_le_Q t hv)⟩
 
 private theorem endgO_CN_le_M {G : Type} [Group G] [Finite G]
     {M Q Z B : Subgroup G} (hc : Ctx M Q Z B) (t : G) : hc.CN t ≤ M :=
@@ -303,10 +286,10 @@ theorem endg_N_gen_bar {G : Type} [Group G] [Finite G]
         have h1 : (QuotientGroup.mk' (Q.subgroupOf M) ⟨g, hgM⟩ : Mbar M Q) ∈
             conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) ⟨h, hhM⟩)
               (bar M Q (LB M Q B)) :=
-          (mk_mem_conj_bar_iff_sec4 hQL ⟨h, hhM⟩ ⟨g, hgM⟩).mpr hg.1
+          (mk_mem_conj_bar_iff hQL ⟨h, hhM⟩ ⟨g, hgM⟩).mpr hg.1
         have h2 : (QuotientGroup.mk' (Q.subgroupOf M) ⟨g, hgM⟩ : Mbar M Q) ∈
             bar M Q (hc.CN t) :=
-          (mk_mem_bar_iff_sec4 hQC ⟨g, hgM⟩).mpr hg.2
+          (mk_mem_bar_iff hQC ⟨g, hgM⟩).mpr hg.2
         exact le_iSup₂ (f := fun (h' : Mbar M Q) (_ : h' ∈ bar M Q (Rt M (LB M Q B) t)) =>
           conjSubgroup h' (bar M Q (LB M Q B)) ⊓ bar M Q (hc.CN t))
           (QuotientGroup.mk' (Q.subgroupOf M) ⟨h, hhM⟩) hmemR
@@ -339,14 +322,10 @@ theorem endg_N_normal_bar {G : Type} [Group G] [Finite G]
   rw [Subgroup.mem_subgroupOf] at hn ⊢
   exact hc.bar_CN_conj_mem htL g.2 hn
 
-private theorem endgP_le_centralizer {Γ : Type} [Group Γ] {C K : Subgroup Γ}
-    (h : ∀ c ∈ C, ∀ x ∈ K, c * x = x * c) : K ≤ Subgroup.centralizer (C : Set Γ) :=
-  fun x hx => Subgroup.mem_centralizer_iff.mpr fun c hc => h c hc x hx
-
 private theorem endgP_false_of_centralizer {Γ : Type} [Group Γ] {C L : Subgroup Γ}
     (hC : IsComponent C) (hCL : C ≤ L) (hcent : L ≤ Subgroup.centralizer (C : Set Γ)) :
     False := by
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hC
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hC
   apply hab
   apply Subtype.ext
   exact Subgroup.mem_centralizer_iff.mp (hcent (hCL b.2)) a a.2
@@ -375,7 +354,7 @@ theorem endg_count_of_45 {G : Type} [Group G] [Finite G]
   have hqSL : ∀ X : Subgroup (Mbar M Q), IsSLModel 2 (Nat.card Z) ↥X →
       CFSG.IsQuasisimple ↥X := by
     rintro X ⟨K, hF, hFin, hK, ⟨e⟩⟩
-    exact isQuasisimple_of_mulEquiv' e.symm (hSL2 K hK)
+    exact LocalCores.isQuasisimple_of_mulEquiv e.symm (hSL2 K hK)
   rcases h with hq | ⟨X, Y, hsup, -, hcomm, hXq, hYSL⟩ |
     ⟨X₁, X₂, X₃, hsup, -, -, hc12, hc3, hX₁SL, hX₂SL, hX₃SL, -, -, -⟩
   ·
@@ -405,8 +384,8 @@ theorem endg_count_of_45 {G : Type} [Group G] [Finite G]
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hne
     obtain ⟨hCX, hCY⟩ := hne
     have hcent : X ⊔ Y ≤ Subgroup.centralizer (C : Set (Mbar M Q)) :=
-      sup_le (endgP_le_centralizer fun c hc x hx => comm_of_ne_component hC hXc hCX c hc x hx)
-        (endgP_le_centralizer fun c hc y hy => comm_of_ne_component hC hYc hCY c hc y hy)
+      sup_le (bar_le_centralizer_of_comm fun c hc x hx => comm_of_ne_component hC hXc hCX c hc x hx)
+        (bar_le_centralizer_of_comm fun c hc y hy => comm_of_ne_component hC hYc hCY c hc y hy)
     exact endgP_false_of_centralizer hC (CFSG.LocalCores.component_le_layer hC)
       (by rw [← hsup]; exact hcent)
   ·
@@ -448,9 +427,9 @@ theorem endg_count_of_45 {G : Type} [Group G] [Finite G]
     obtain ⟨h1, h2, h3⟩ := hne
     have hcent : X₁ ⊔ X₂ ⊔ X₃ ≤ Subgroup.centralizer (C : Set (Mbar M Q)) :=
       sup_le (sup_le
-          (endgP_le_centralizer fun c hc x hx => comm_of_ne_component hC hc₁ h1 c hc x hx)
-          (endgP_le_centralizer fun c hc x hx => comm_of_ne_component hC hc₂ h2 c hc x hx))
-        (endgP_le_centralizer fun c hc x hx => comm_of_ne_component hC hc₃ h3 c hc x hx)
+          (bar_le_centralizer_of_comm fun c hc x hx => comm_of_ne_component hC hc₁ h1 c hc x hx)
+          (bar_le_centralizer_of_comm fun c hc x hx => comm_of_ne_component hC hc₂ h2 c hc x hx))
+        (bar_le_centralizer_of_comm fun c hc x hx => comm_of_ne_component hC hc₃ h3 c hc x hx)
     exact endgP_false_of_centralizer hC (CFSG.LocalCores.component_le_layer hC)
       (by rw [← hsup]; exact hcent)
 
@@ -458,10 +437,6 @@ section BridgeCore
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   [(Q.subgroupOf M).Normal]
-
-omit [Finite G] in
-theorem endg_bar_mono {S T : Subgroup G} (h : S ≤ T) : bar M Q S ≤ bar M Q T :=
-  Subgroup.map_mono fun _x hx => h hx
 
 theorem endg_endHyp (h34 : Stroth34Statement) (h44 : Stroth44Statement)
     (h45 : Stroth45Statement) (h311a : Stroth311aStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
@@ -489,7 +464,7 @@ theorem endg_endHyp (h34 : Stroth34Statement) (h44 : Stroth44Statement)
   have hNM : hc.CN t ≤ M := fun x hx => hRM (Ctx.mem_CN.mp hx).1
   let tm : ↥M := ⟨t, htM⟩
   have hcardA : Nat.card (bar M Q Z0) = Nat.card Z := by
-    have h1 := bar_card_mul_card_of_le (M := M) hQZ0 hZ0M
+    have h1 := Tim37.card_bar_mul_card_of_le (M := M) hQZ0 hZ0M
     rw [hcardZ0] at h1
     have h2 : Nat.card (bar M Q Z0) * Nat.card Q = Nat.card Z * Nat.card Q := by
       rw [h1, mul_comm]
@@ -521,17 +496,17 @@ theorem endg_endHyp (h34 : Stroth34Statement) (h44 : Stroth44Statement)
   refine
     { o2 := hc.pCore_two_Mbar
       H_normal := hc.normal_bar_H0
-      A_le_R := endg_bar_mono hZ0.le
-      R_le_H := endg_bar_mono (hc.Rt_le_H0 t)
+      A_le_R := Smith81.Smith23E1.B8.bar_mono_le hZ0.le
+      R_le_H := Smith81.Smith23E1.B8.bar_mono_le (hc.Rt_le_H0 t)
       t_mem := Subgroup.mem_map.mpr ⟨tm, Subgroup.mem_subgroupOf.mpr htZ0, rfl⟩
       t_ne := fun h => hs.notQ
         (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h))
       A_sq := fun a ha => by
-        have := hc.isElemAbelian_bar_LB.2 a (endg_bar_mono hLBZ ha)
+        have := hc.isElemAbelian_bar_LB.2 a (Smith81.Smith23E1.B8.bar_mono_le hLBZ ha)
         rwa [pow_two] at this
       A_comm := fun a ha b hb => congrArg Subtype.val
-        (hc.isElemAbelian_bar_LB.1.is_comm.comm ⟨a, endg_bar_mono hLBZ ha⟩
-          ⟨b, endg_bar_mono hLBZ hb⟩)
+        (hc.isElemAbelian_bar_LB.1.is_comm.comm ⟨a, Smith81.Smith23E1.B8.bar_mono_le hLBZ ha⟩
+          ⟨b, Smith81.Smith23E1.B8.bar_mono_le hLBZ hb⟩)
       A_cent := fun a ha r hr => by
         obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp ha
         exact endg_comm_centre hZ0 hRM (Subgroup.mem_subgroupOf.mp hz) hr
@@ -543,7 +518,7 @@ theorem endg_endHyp (h34 : Stroth34Statement) (h44 : Stroth44Statement)
         have hrM : r ∈ M := hRM hr
         have hcomm := hxc (QuotientGroup.mk ⟨r, hrM⟩)
           (Subgroup.mem_map.mpr ⟨⟨r, hrM⟩, Subgroup.mem_subgroupOf.mpr hr, rfl⟩)
-        exact (mk_commute_iff y ⟨r, hrM⟩).mp hcomm
+        exact (caseA2_commute_iff y ⟨r, hrM⟩).mp hcomm
       A_card := ⟨jj, ?_, ?_⟩
       N_le := hc.bar_CN_le_bar_Rt t
       N_normal := endg_N_normal_bar hc ht
@@ -554,11 +529,11 @@ theorem endg_endHyp (h34 : Stroth34Statement) (h44 : Stroth44Statement)
       N_large := ?_
       F0 := fun c hct => by
         obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective c
-        have hcom : ⁅(y : G), t⁆ ∈ Q := (mk_commute_iff y tm).mp hct
+        have hcom : ⁅(y : G), t⁆ ∈ Q := (caseA2_commute_iff y tm).mp hct
         exact ⟨mk_mem_normalizer_bar_of_normalizer hQR y
-            (conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc y.2 hcom)),
+            (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc y.2 hcom)),
           mk_mem_normalizer_bar_of_normalizer hQN y
-            (conjSubgroup_eq_self_iff.mp (endg_F0_CN hc y.2 hcom))⟩
+            (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_CN hc y.2 hcom))⟩
       F5 := fun Y hY hYH hodd => h44 G M Q Z B hc n hs.width hs.n_gt
         hs.noA2 hs.gen Y hYH
         (fun l _ => (Subgroup.normalizer_eq_top_iff.mpr hY) ▸ Subgroup.mem_top l) hodd
@@ -575,7 +550,7 @@ theorem endg_endHyp (h34 : Stroth34Statement) (h44 : Stroth44Statement)
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) hj
     omega
   · rw [hcardA, hZ2]
-  · have hNcard := bar_card_mul_card_of_le (M := M) hQN hNM
+  · have hNcard := Tim37.card_bar_mul_card_of_le (M := M) hQN hNM
     have hlt := hlarge
     rw [← hNcard] at hlt
     rw [hcardA]

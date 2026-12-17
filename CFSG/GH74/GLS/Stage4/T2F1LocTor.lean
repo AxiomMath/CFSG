@@ -2,34 +2,12 @@ module
 
 public import Mathlib.Tactic.Group
 public import Mathlib.Data.Nat.Totient
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Rest.F1Loc
-
-theorem exists_mul_of_mem_sup_of_comm {G : Type} [Group G] {H₁ H₂ : Subgroup G}
-    (h : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a) {g : G} (hg : g ∈ H₁ ⊔ H₂) :
-    ∃ g₁ ∈ H₁, ∃ g₂ ∈ H₂, g = g₁ * g₂ := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ g₁ ∈ H₁, ∃ g₂ ∈ H₂, g = g₁ * g₂}
-      one_mem' := ⟨1, H₁.one_mem, 1, H₂.one_mem, (one_mul 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨b₁, hb₁, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * b₁, H₁.mul_mem ha₁ hb₁, a₂ * b₂, H₂.mul_mem ha₂ hb₂, ?_⟩
-        have hab := h b₁ hb₁ a₂ ha₂
-        calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [← hab]
-          _ = a₁ * b₁ * (a₂ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-        refine ⟨a₁⁻¹, H₁.inv_mem ha₁, a₂⁻¹, H₂.inv_mem ha₂, ?_⟩
-        have hab := h a₁ ha₁ a₂ ha₂
-        calc (a₁ * a₂)⁻¹ = (a₂ * a₁)⁻¹ := by rw [hab]
-          _ = a₁⁻¹ * a₂⁻¹ := by group }
-  have hS : H₁ ⊔ H₂ ≤ S :=
-    sup_le (fun x hx => ⟨x, hx, 1, H₂.one_mem, (mul_one x).symm⟩)
-      (fun x hx => ⟨1, H₁.one_mem, x, hx, (one_mul x).symm⟩)
-  exact hS hg
 
 theorem exists_mul_of_odd_pow {G : Type} [Group G] {H H₁ H₂ : Subgroup G}
     (hc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (h₁ : H₁ ≤ H) (h₂ : H₂ ≤ H)
@@ -131,28 +109,6 @@ theorem torus_fixed_of_nonsingular {G : Type} [Group G] {H H₁ H₂ : Subgroup 
       _ = a ^ 3 * (f * x * f⁻¹ * x⁻¹) * (a ^ 3)⁻¹ := by rw [pow_three']; group
       _ = f * x * f⁻¹ * x⁻¹ := h5
   exact mul_inv_eq_one.1 (hns _ hyH₂ hyodd h4)
-
-theorem modEq_one_of_pow_odd {k r e : ℕ} (hr : Odd r) (h : k ^ r ≡ 1 [MOD 2 ^ e]) :
-    k ≡ 1 [MOD 2 ^ e] := by
-  rcases Nat.eq_zero_or_pos e with rfl | he
-  · exact Nat.modEq_one
-  · have : NeZero (2 ^ e) := ⟨pow_ne_zero _ two_ne_zero⟩
-    have hr0 : r ≠ 0 := hr.pos.ne'
-    have hu : (k : ZMod (2 ^ e)) ^ r = 1 := by
-      have := (ZMod.natCast_eq_natCast_iff _ _ _).2 h
-      simpa using this
-    have hv : Units.ofPowEqOne _ r hu hr0 ^ r = 1 := Units.pow_ofPowEqOne hu hr0
-    have hv2 : Units.ofPowEqOne _ r hu hr0 ^ Nat.totient (2 ^ e) = 1 := by
-      rw [← ZMod.card_units_eq_totient]
-      exact pow_card_eq_one
-    have hcop : r.Coprime (Nat.totient (2 ^ e)) := by
-      rw [Nat.totient_prime_pow Nat.prime_two he]
-      simpa using Nat.Coprime.pow_right (e - 1) (Nat.coprime_two_right.2 hr)
-    have hv1 := (pow_eq_one_iff_of_coprime hcop).1 ⟨hv, hv2⟩
-    have hk : (k : ZMod (2 ^ e)) = ((1 : ℕ) : ZMod (2 ^ e)) := by
-      have := congrArg (fun u : (ZMod (2 ^ e))ˣ => (u : ZMod (2 ^ e))) hv1
-      simpa using this
-    exact (ZMod.natCast_eq_natCast_iff _ _ _).1 hk
 
 theorem cyclic_odd_conj_trivial {G : Type} [Group G] {C : Subgroup G} [Finite C] (hC : IsCyclic C)
     {f : G} (hfC : ∀ x ∈ C, f * x * f⁻¹ ∈ C) {r : ℕ} (hr : Odd r) (hfr : f ^ r = 1)

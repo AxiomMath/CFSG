@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Row49
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -14,7 +15,6 @@ open CFSG.LocalAnalysis.GLTheoremA.CatB.U48.Row49
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48 (SU4 fieldSU4 fieldFactor4
   mem_range_conj_of_fieldFactor4_eq_one)
 open CFSG.RankThree.PartTwo.KFacts.KS21.U58 (K)
-open CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43 (factorization_three_25920)
 
 
 
@@ -124,11 +124,11 @@ theorem ipart_fix_model {G : Type} [Group G] [Finite G] (X L : Subgroup G) (b : 
   have hψk : ¬ 3 ∣ Nat.card ψ.ker :=
     restrictTo_ker (piOf L e) F hYL hπF (not_three_dvd_card_ker_piOf e)
   have hcardF' : Nat.card ↥F = 25920 := hcardF
-  have hsimp : IsSimpleGroup ↥F := isSimple_of_u4two hcatF
+  have hsimp : IsSimpleGroup ↥F := S10.isSimple_of_isU4two hcatF
   have hC : GLAPPrimeCore 3 ↥F = ⊥ := pPrimeCore_eq_bot_of_simple (by rw [hcardF']; norm_num)
   have hS : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup ↥F) := by
     have : IsSimpleGroup ↥(⊤ : Subgroup ↥F) := Subgroup.topEquiv.isSimpleGroup
-    refine isQuasisimple_of_simple_nonabelian ?_
+    refine RankThree.GF2n.Tim79a.bar_isQuasisimple ?_
     intro hcomm
     have hp := (@Group.is_simple_iff_prime_card ↥(⊤ : Subgroup ↥F) _ hcomm).1 inferInstance
     rw [Subgroup.card_top, hcardF'] at hp

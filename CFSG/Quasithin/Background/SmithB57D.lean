@@ -7,6 +7,8 @@ public import CFSG.Quasithin.H13.VolII16
 public import CFSG.Quasithin.Background.B56Main
 public import CFSG.Quasithin.Background.FFC7C
 public import CFSG.Quasithin.Background.B1More13A
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -201,7 +203,7 @@ theorem natural_data {L : Subgroup (MulAut V)} {U : Subgroup V} {m : ℕ}
   obtain ⟨F, hFf, hfin, hc, π, hπ⟩ := h
   have : Fintype F := Fintype.ofFinite F
   have hFc : Fintype.card F = 2 ^ m := by rw [← Nat.card_eq_fintype_card]; exact hc
-  have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hsurj : Function.Surjective π := hπ.1
   obtain ⟨f, hfs, hfk, hfe⟩ := FFC.exists_natMap hπ
   have hfinj : Function.Injective f := by
@@ -234,7 +236,7 @@ theorem natural_data {L : Subgroup (MulAut V)} {U : Subgroup V} {m : ℕ}
       refine Nat.card_le_card_of_injective
         (fun u => ⟨Multiplicative.toAdd (f ⟨u.1, u.2.1⟩), ?_⟩) ?_
       · rw [mem_fixSub]
-        have hu : l u.1 = u.1 := mem_fixV_zpowers.mp u.2.2
+        have hu : l u.1 = u.1 := mem_fixV_zpowers_iff_apply.mp u.2.2
         have hu' : ((π γ : ↥L) : MulAut V) (u.1 : V) ∈ U := by
           rw [hγ]
           show l u.1 ∈ U
@@ -413,7 +415,7 @@ theorem case4_data {G A X : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 2 = 1)
       _ = x * c := by rw [h1]
   · intro w hw q hq
     have hqXA : q ∈ X ⊔ A := CFSG.LieType.BorelTits.pCoreOf_le 2 (X ⊔ A) hq
-    obtain ⟨l, hl, a', ha', rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnX).1 hqXA
+    obtain ⟨l, hl, a', ha', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnX).1 hqXA
     have hl1 : l * (φ ⟨a', ha'⟩ : MulAut V) = 1 := by
       refine hfaith _ (X.mul_mem hl (φ ⟨a', ha'⟩).2) (fun u hu => ?_)
       have h1 : (l * a') u = u := hUW hu _ hq
@@ -432,7 +434,7 @@ variable {V : Type} [CommGroup V] [Finite V]
 theorem s3Elems_of_natural {X : Subgroup (MulAut V)} {U : Subgroup V} {m : ℕ}
     (h : BinaryNaturalSL X U ⊥ 3 m) : FFC.S3Elems ↥X := by
   obtain ⟨F, hFf, hFt, hF, ⟨π⟩, -⟩ := natural_data h
-  have : CharP F 2 := charP_two_of_card hF
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
   exact FFC.s3Elems_statedSL_three.of_mulEquiv π
 
 theorem false_of_three_S3 {G L K K' : Subgroup (MulAut V)} (hq : IsQuotientOfSQTKTauCeti ↥G)
@@ -484,11 +486,6 @@ end Final
 section B59Last
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem card_le_of_offender {G A : Subgroup (MulAut V)} (hA : IsFFStarOffender G A) :
-    Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
-  have := hA.2.2.2 ⊥ bot_le
-  rwa [B1.card_bot_mul_card_fixV] at this
 
 theorem card_ne_two {G A L : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 2 = 1)
     (hmin : IsFFStarMin G A) (hL : CFSG.Open.IsComponentOf L G) (hLA : ⁅L, A⁆ = L)
@@ -571,7 +568,7 @@ theorem b59Last_holds
   have hAel : IsElemAbelian2 A := hmin.1.2.2.1
   have hcent : A ≤ Subgroup.centralizer (fittingOf G : Set (MulAut V)) :=
     FFC.asB58 V G hc A hmin
-  have hoff := card_le_of_offender hmin.1
+  have hoff := ASVolI.burnsideB49x_offender_card hmin.1
   have hLq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hLperf : ⁅L, L⁆ = L := by
     have : Group.IsPerfect ↥L := ⟨hLq.1⟩
@@ -590,7 +587,7 @@ theorem b59Last_holds
     exact (Subgroup.nontrivial_iff_ne_bot L).1 hLnt (hLA ▸ h0)
   obtain ⟨m, F, hFf, hFt, hm, hF, ⟨πL⟩, hUrk, hUfix, hfaith, φ, hφU, hψL, hW0⟩ :=
     case4_data hV hmin hL hLA hnat hinner
-  have : CharP F 2 := charP_two_of_card hF
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
   have hSL : FFC.S3Elems ↥L := FFC.s3Elems_statedSL_three.of_mulEquiv πL
   set U := commSub (fixV (pCoreOf 2 (L ⊔ A))) L with hU
   have hψG : ∀ a : ↥A, (φ a : MulAut V)⁻¹ * a ∈ G := fun a =>
@@ -679,7 +676,7 @@ theorem b59Last_holds
   obtain ⟨hnatK, hinnerK⟩ := hcase K hK hKL hKA
   obtain ⟨k, F', hF'f, hF't, hk, hF', ⟨πK⟩, hUKrk, hUKfix, hfaithK, φK, hφKU, hψK, hW0K⟩ :=
     case4_data hV hmin hK hKA hnatK hinnerK
-  have : CharP F' 2 := charP_two_of_card hF'
+  have : CharP F' 2 := SBc17.charP_two_of_card_eq_pow hF'
   have hSK : FFC.S3Elems ↥K := FFC.s3Elems_statedSL_three.of_mulEquiv πK
   have hφKa : ∀ a : ↥A, (φK a : MulAut V) * a = a * φK a := by
     intro a

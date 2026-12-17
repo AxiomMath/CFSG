@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Quasithin.Background.G11Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.Quasithin
 namespace RonanG1015
 
 open CFSG.Open CFSG.Quasithin.G11
-
-theorem not_cube_dvd_20160 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 3 ∣ 20160 := by
-  intro h
-  have hle : p ^ 3 ≤ 20160 := Nat.le_of_dvd (by norm_num) h
-  have hp27 : p ≤ 27 := by
-    by_contra hlt
-    push Not at hlt
-    have : 28 ^ 3 ≤ p ^ 3 := Nat.pow_le_pow_left hlt 3
-    omega
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
 theorem isStronglyQuasithin_of_card_dvd {G : Type*} [Group G] [Finite G]
     (h : Nat.card G ∣ 20160) : CFSG.IsStronglyQuasithin G := by

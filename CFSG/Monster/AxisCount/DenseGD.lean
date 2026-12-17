@@ -32,14 +32,9 @@ theorem tabD_get (f : Model.Pauli → Model.Pauli) (d : ℕ) (hd : d < 4096) :
   rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, Array.getElem?_map, Array.getElem?_range]
   simp [hd]
 
-theorem pairN_zero_right (x : ℕ) : Model.pairN x 0 = false := by
-  unfold Model.pairN Model.parN
-  rw [Nat.and_zero]
-  decide
-
 theorem pauli_decomp (s : Bool) (a d : ℕ) :
     Model.Pauli.mul (s, 0, 0) (Model.Pauli.mul (false, a, 0) (false, 0, d)) = (s, a, d) := by
-  simp [Model.Pauli.mul, pairN_zero_right]
+  simp [Model.Pauli.mul, KC.Rep4371X.pairN_zero]
 
 theorem conjQ_pauliQ_central (P : Pvis) (s : Bool) :
     conjQ P (pauliQ (s, 0, 0)) = pauliQ (s, 0, 0) := by
@@ -89,3 +84,20 @@ theorem fastAct_conj (P : Pvis) (f : Model.Pauli → Model.Pauli)
   exact hconj.trans hrhs.symm
 
 end CFSG.Monster.AxisCount
+
+end
+
+namespace CertificateChecks.KernelKDenseP.E11
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.AxisCount
+set_option maxRecDepth 100000
+
+public theorem split_sign (s : Bool) (P : Model.Pauli) :
+    ((s, P.2.1, P.2.2) : Model.Pauli) = Model.Pauli.mul (s ^^ P.1, 0, 0) P := by
+  obtain ⟨p, a, d⟩ := P
+  simp only [Model.Pauli.mul, Model.Pauli.s, Model.Pauli.a, Model.Pauli.d,
+    CFSG.KC.Rep4371X.pairN_zero, Nat.zero_xor, Prod.mk.injEq, and_true]
+  cases s <;> cases p <;> rfl
+
+end CertificateChecks.KernelKDenseP.E11

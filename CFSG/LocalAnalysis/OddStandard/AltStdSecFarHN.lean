@@ -19,6 +19,10 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootPartner
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS1
 public import CFSG.Milestones.CT_catalog_nonabelian_type_partition
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,19 +33,6 @@ open Subgroup Equiv Equiv.Perm
 section Card
 
 variable {A : Type*} [Group A] [Finite A]
-
-theorem card_comap_mk' (N : Subgroup A) [N.Normal] (H : Subgroup (A ⧸ N)) :
-    Nat.card (H.comap (QuotientGroup.mk' N)) = Nat.card H * Nat.card N := by
-  have h1 := Subgroup.card_mul_index (H.comap (QuotientGroup.mk' N))
-  have h2 := Subgroup.card_mul_index H
-  rw [Subgroup.index_comap_of_surjective H (QuotientGroup.mk'_surjective N)] at h1
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have hi : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  rw [h3, ← h2] at h1
-  have h4 : Nat.card (H.comap (QuotientGroup.mk' N)) * H.index =
-      (Nat.card H * Nat.card N) * H.index := by
-    rw [h1]; ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi) h4
 
 end Card
 
@@ -219,7 +210,7 @@ theorem exists_two_subgroup_of_hn
     norm_num
   set Ch := C.comap π with hCh
   have hChcard : 2 ^ 5 ∣ Nat.card Ch := by
-    rw [hCh, card_comap_mk' Od C]
+    rw [hCh, card_comap_mk Od C]
     exact Dvd.dvd.mul_right hCcard _
   have h9 : (9 : Fin (13 + 3)) ∉ fourSet (13 + 3) := by decide
   have h10 : (10 : Fin (13 + 3)) ∉ fourSet (13 + 3) := by decide
@@ -324,7 +315,7 @@ theorem exists_two_subgroup_of_hn
       Subgroup.card_map_of_injective O.φ_injective, card_secR hR]
   have hTcard : Nat.card T = Nat.card T₁ * 4 := by
     rw [hT, Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hThat,
-      card_comap_mk' _ T₁, hPin]
+      card_comap_mk _ T₁, hPin]
   have hf5 : orderOf (O.φ fiveCyc) = 5 := by
     rw [orderOf_injective O.φ O.φ_injective, orderOf_fiveCyc]
   refine ⟨T, ?_, ?_, ?_, ?_⟩

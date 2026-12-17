@@ -12,13 +12,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K]
 
-theorem three_ne_zero_of_charP {K : Type} [Field K] (p : ℕ) [hp : Fact p.Prime] [CharP K p]
-    (h3p : p ≠ 3) : (3 : K) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact h3p ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_three).mp h')
-
 theorem no_cube_root_of_not_dvd_units {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0)
     (hK : ¬ 3 ∣ Nat.card Kˣ) : ∀ c : K, c ^ 2 + c + 1 ≠ 0 := by
   intro c hc
@@ -140,7 +133,7 @@ theorem KD264Y1ClsLin_holds : KD264Y1ClsLin := by
       ·
         exfalso
         obtain ⟨E, hE, hc⟩ := exists_elemAbelian_card_81 (K := K) (m := r + 1) (by omega) hdiv
-        have h4 := le_pRank_of_elemAbelian_card (k := 4) (by norm_num) le_top hE hc
+        have h4 := HardMathSupport.Malle.OvergroupTransport.le_pRank_of_elemAbelian (k := 4) (by norm_num) le_top hE hc
         omega
     ·
       have hpK : ¬ 3 ∣ Nat.card K := by

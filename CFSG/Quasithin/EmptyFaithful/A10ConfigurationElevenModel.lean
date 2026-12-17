@@ -7,6 +7,7 @@ import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationNineModel
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationTenModel
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationCaseModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,8 +52,6 @@ theorem V2_le_H1m : baseSub ⊥ V ≤ H1m := by
 
 theorem Jh_center : ∀ f ∈ Jh, (∀ g ∈ Jh, f * g = g * f) → f = 1 ∨ f = t0 ∨ f = t0' ∨ f = z0 := by
   decide +kernel
-
-theorem t0'_eq : t0' = t0 * z0 := by decide +kernel
 
 theorem T2h_decomp : ∀ y ∈ T2h, ∃ v ∈ baseSub ⊥ V, ∃ w ∈ Wm false, y = v * w := by
   decide +kernel
@@ -116,7 +115,7 @@ instance : DecidablePred (· ∈ Kv2) := inferInstanceAs (DecidablePred (· ∈ 
 instance : DecidablePred (· ∈ Ktau) := inferInstanceAs (DecidablePred (· ∈ baseSub Ftau D))
 
 theorem card_S0m : Nat.card S0m = 32 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem Kv2_le_S0m : Kv2 ≤ S0m := by
@@ -154,7 +153,7 @@ theorem e1t0_mem_S0m : e1 * t0 ∈ S0m := by decide +kernel
 theorem E0h_comm : ∀ x ∈ E0h, ∀ y ∈ E0h, x * y = y * x := by decide +kernel
 
 theorem card_E0h : Nat.card E0h = 4 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 theorem e1_ne_one : e1 ≠ 1 := by decide +kernel
@@ -175,7 +174,5 @@ theorem T2h_comm_t0' : ∀ y ∈ T2h, y * t0' = t0' * y := by decide +kernel
 theorem t0'_ne_one : t0' ≠ 1 := by decide +kernel
 
 theorem t0'_sq : t0' * t0' = 1 := by decide +kernel
-
-theorem t0_mul_t0'_eq : t0 * t0' = z0 := by decide +kernel
 
 end CFSG.Quasithin.A10

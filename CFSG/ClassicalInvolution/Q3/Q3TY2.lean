@@ -14,13 +14,6 @@ open CFSG.ClassicalInvolution.ModelFacts.OddCover CFSG.LieType.Steinberg
   CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.CurtisTits
 open scoped MatrixGroups
 
-theorem card_sl2_three : Nat.card SL(2, GaloisField 3 1) = 24 := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := by
-    rw [GaloisField.card 3 1 one_ne_zero]
-    norm_num
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-  norm_num
-
 
 theorem spinMinus6_three_noCover {b c : GaloisField 3 1}
     (hirr : ∀ s : GaloisField 3 1, s ^ 2 + b * s + c ≠ 0) :
@@ -41,7 +34,7 @@ theorem spinMinus6_three_noCover {b c : GaloisField 3 1}
       (fun _ hγ => isPGroup_minusRootGroup hirr hγ) hπ hcen hQ.2 fun i => ?_).exists
     by_cases hi : i.val + 1 < 3 - 1
     · have hcop : Nat.Coprime (Nat.card π.ker) (Nat.card SL(2, GaloisField 3 1)) := by
-        rw [card_sl2_three, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num]
+        rw [Q3Z.card_sl2_three, show (24 : ℕ) = 2 ^ 3 * 3 by norm_num]
         refine Nat.Coprime.mul_right (Nat.Coprime.pow_right 3 ?_) ?_
         · exact Nat.coprime_two_right.mpr hQ.1
         · exact ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hQ.2).symm

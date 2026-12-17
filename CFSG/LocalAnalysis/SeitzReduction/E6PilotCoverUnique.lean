@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldTorus
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotEndOddQuot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParam
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,12 +107,6 @@ theorem exists_commute_of_mk_commute (hZ : Odd (Nat.card (center M))) {w : M} (h
   calc w * m' = w * m' * w⁻¹ * w := by group
     _ = m' * w := by rw [hm'1]
 
-omit [Finite M] in
-theorem mk_eq_of_mul_inv_mem_center {a b : M} (h : a * b⁻¹ ∈ center M) :
-    (QuotientGroup.mk a : M ⧸ center M) = QuotientGroup.mk b := by
-  rw [QuotientGroup.eq, show a⁻¹ * b = b⁻¹ * (a * b⁻¹)⁻¹ * b⁻¹⁻¹ by group]
-  exact (inferInstance : (center M).Normal).conj_mem _ (inv_mem h) b⁻¹
-
 end Generic
 
 section Action
@@ -209,8 +206,8 @@ theorem not_inner_quot_E6 (hset : StandardSetting G L) {f : ℕ} {K : Type} [Fie
     (htM : t ∈ normalizer (M : Set G)) :
     normalizerQuotMulAut eM ⟨t, htM⟩ ∉
       (MulAut.conj : adjointGroup .E6 K₂ →* MulAut (adjointGroup .E6 K₂)).range := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have hf : 1 ≤ f := F4Pilot.one_le_of_natCard_eq_two_pow hK
   rintro ⟨c, hc⟩
   set β := M.normalizerMonoidHom ⟨t, htM⟩ with hβdef
@@ -323,10 +320,10 @@ theorem inf_centralizer_eq_of_mem_normalizer_E6_cover (hset : StandardSetting G 
       ∃ φ : MulAut (adjointGroup .E6 K₂),
         φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ = entrywiseAdjointAut .E6 σ) ∧
     M ⊓ centralizer ({t} : Set G) = L := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have : Finite (adjointGroup .E6 K₂) := by
     have : Finite (ModGL Tag.E6 K₂) := finite_modGL
     infer_instance

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGReverseMarking
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs
 public import CFSG.HardMathSupport.Timmesfeld.Balance.Alt.Lower
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84Inputs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,7 +73,7 @@ theorem noTrialityMarking_of_inner {X L : Subgroup G} (hL : GLAPComponent 3 X L)
   rintro _lab R _ I _F θ ⟨-, hmul, hinv, hinn, -⟩ φ hφ
   have e := (induces_indRel_iff hbN θ).1 hφ
   obtain ⟨s, hs⟩ := (indAut_mem_inner_iff hp3 hL hbN).2 hin
-  have hφc : φ = MulAut.conj (θ s) := by rw [e, ← hs, MI.congr_conj]
+  have hφc : φ = MulAut.conj (θ s) := by rw [e, ← hs, congr_conj']
   intro γ
   have h1 : γ * φ * γ⁻¹ * φ⁻¹ = MulAut.conj (γ (θ s)) * MulAut.conj (θ s)⁻¹ := by
     rw [hφc, ← map_inv]

@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Fi22Twist.Q01
 public import CFSG.Certificates.Kernel.Fi22Twist.ConjSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -34,20 +37,20 @@ theorem q01C_spec {K T DF : ℕ → ℕ} {Gk j n i : ℕ} (h : q01C K T DF Gk j 
     (qpE (T i) 3 ≠ 1 → q01Cube T n i = true →
       cntR (fun y => bAnd(q01Cube T n y, Nat.beq (q01T T n i y) (q01T T n y i))) n < 27) := by
   unfold q01C at h
-  rw [sB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨h1, fun t ht => CFSG.KS.allN_spec h2 t ht, h3, fun hf => ?_, fun hf hc => ?_⟩
   · have e : Nat.beq (qpE (T i) 3) 1 = true := Eq.mpr Nat.beq_eq hf
-    rw [bRec_eq, ite_eq_left e, sB_eq] at h4
+    rw [ON.bIfE, ite_eq_left e, PackFld.strictB_eqP] at h4
     obtain ⟨h5, h6⟩ := (CFSG.KS.bAnd_iff _ _).1 h4
-    exact ⟨blt_of h5, h6⟩
+    exact ⟨lt_of_blt h5, h6⟩
   · have e : ¬ (Nat.beq (qpE (T i) 3) 1 = true) := by
       rw [Nat.beq_eq]
       exact hf
-    rw [bRec_eq, ite_eq_right e, bRec_eq, ite_eq_left hc] at h4
-    exact blt_of h4
+    rw [ON.bIfE, ite_eq_right e, ON.bIfE, ite_eq_left hc] at h4
+    exact lt_of_blt h4
 
 variable {g : ℕ → Equiv.Perm (Fin 3510)} {pp pj : ℕ → ℕ} {lt : ℕ → ℕ → ℕ} {n m : ℕ}
 
@@ -71,7 +74,7 @@ theorem tmF_spec (hT : TabData g (parOf n pp pj) (ltOf m n lt) n m) :
       rw [tabElt_zero, one_mul]
       rfl
     · obtain ⟨hp0, hj0⟩ := hT.par_lt a (Nat.pos_of_ne_zero h0) han
-      have hpar : (parOf n pp pj)[a]! = (pp a, pj a) := ofFnG (fun i => (pp i, pj i)) han
+      have hpar : (parOf n pp pj)[a]! = (pp a, pj a) := SporSch.LyLoop.ofFn_getP (fun i => (pp i, pj i)) han
       have hp : pp a < a := by
         rw [hpar] at hp0
         exact hp0
@@ -82,8 +85,8 @@ theorem tmF_spec (hT : TabData g (parOf n pp pj) (ltOf m n lt) n m) :
       obtain ⟨h3, h4⟩ := hT.left (pj a) hj _ h1
       have hL : ((ltOf m n lt)[pj a]!)[tmF lt pp pj f (pp a) b]! =
           lt (pj a) (tmF lt pp pj f (pp a) b) := by
-        rw [ofFnG (fun j => Array.ofFn (n := n) fun i => lt j i.val) hj,
-          ofFnG (fun i => lt (pj a) i) h1]
+        rw [SporSch.LyLoop.ofFn_getP (fun j => Array.ofFn (n := n) fun i => lt j i.val) hj,
+          SporSch.LyLoop.ofFn_getP (fun i => lt (pj a) i) h1]
       rw [hL] at h3 h4
       rw [tmF_succ_ne b h0]
       refine ⟨h3, ?_⟩

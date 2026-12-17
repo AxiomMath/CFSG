@@ -47,10 +47,10 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 import CFSG.Assembly.OpenBridges
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Pieces
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -234,7 +234,7 @@ theorem ggNbrLSideLin_lift {K : Type} [Field K] [Finite K] (h2 : (2 : K) = 0) {d
     obtain rfl : d = 0 := by omega
     have : Subsingleton (LargeEvenProj (StatedSL 0 K)) :=
       Quotient.instSubsingletonQuotient _
-    have := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial
+    have := ComponentClassification.Quasisimple.nontrivial
       (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ)
     obtain ⟨a, b, hab⟩ := exists_pair_ne (CFSG.Yardstones.Md0ec50421ce4.PQuot 3 J)
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a

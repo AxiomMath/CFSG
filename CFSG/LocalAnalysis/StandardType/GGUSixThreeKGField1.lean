@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGDefs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.LinearAlgebra.FreeAlgebra
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -12,43 +15,6 @@ open Matrix Polynomial CFSG.LocalAnalysis.ComponentInitial
   CFSG.StandardType.TableBUE CFSG.StandardType.TableBUD CFSG.Assembly CFSG.StandardType
 
 section Helpers
-
-private theorem irreducible_X_pow_three_sub_C {K : Type*} [Field K] {c : K}
-    (hc : ∀ d : K, d ^ 3 ≠ c) : Irreducible (X ^ 3 - C c : K[X]) := by
-  have hdeg : (X ^ 3 - C c : K[X]).natDegree = 3 := natDegree_X_pow_sub_C c
-  refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot (by rw [hdeg]; simp)
-    fun μ hμ => ?_
-  rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hμ
-  exact hc μ hμ
-
-private theorem natDegree_dvd_finrank_of_aeval_eq_zero {K M : Type*} [Field K] [AddCommGroup M]
-    [Module K M] {f : K[X]} (hf : Irreducible f) (T : Module.End K M)
-    (hT : aeval T f = 0) : f.natDegree ∣ Module.finrank K M := by
-  have := Fact.mk hf
-  let φ : AdjoinRoot f →ₐ[K] Module.End K M :=
-    Ideal.Quotient.liftₐ (Ideal.span {f}) (aeval T) fun a ha => by
-      obtain ⟨b, rfl⟩ := Ideal.mem_span_singleton'.1 ha
-      rw [map_mul, hT, mul_zero]
-  let : Module (AdjoinRoot f) M := Module.compHom M φ.toRingHom
-  have : IsScalarTower K (AdjoinRoot f) M := ⟨fun c a m => by
-    change φ (c • a) m = c • φ a m
-    rw [map_smul]
-    rfl⟩
-  have h1 : Module.finrank K (AdjoinRoot f) = f.natDegree := by
-    rw [(AdjoinRoot.powerBasis hf.ne_zero).finrank, AdjoinRoot.powerBasis_dim]
-  rw [← Module.finrank_mul_finrank K (AdjoinRoot f) M, h1]
-  exact dvd_mul_right _ _
-
-private theorem coe_aeval_restrict_apply {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
-    (T : Module.End K M) {W : Submodule K M} (hW : ∀ v ∈ W, T v ∈ W) (p : K[X]) (w : W) :
-    ((aeval (T.restrict hW) p w : W) : M) = aeval T p w := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
-      Submodule.coe_add, hp, hq]
-  | monomial n a =>
-    rw [aeval_monomial, aeval_monomial, mul_apply_eq_comp, mul_apply_eq_comp,
-      Module.algebraMap_end_apply, Module.algebraMap_end_apply, Module.End.pow_restrict,
-      Submodule.coe_smul, LinearMap.restrict_apply]
 
 end Helpers
 
@@ -65,7 +31,7 @@ theorem three_dvd_finrank_of_invariant {M : Module.End K V} {l : K} (hl : ∀ c 
     rw [map_sub, map_pow, aeval_X, aeval_C, hM, sub_self]
   have hT : aeval (M.restrict hW) (X ^ 3 - C l : K[X]) = 0 := by
     ext w
-    rw [coe_aeval_restrict_apply, hMpoly]
+    rw [aeval_restrict_apply, hMpoly]
     simp
   have hdvd := natDegree_dvd_finrank_of_aeval_eq_zero hirr (M.restrict hW) hT
   have hdeg : (X ^ 3 - C l : K[X]).natDegree = 3 := natDegree_X_pow_sub_C l

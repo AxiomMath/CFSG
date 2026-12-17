@@ -10,21 +10,6 @@ open scoped commutatorElement
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding
 
-theorem centralizes_fstar_aux_isSubnormal_map {Y Z : Type} [Group Y] [Group Z] (π : Y →* Z)
-    {A B : Subgroup Y} (h : CFSG.Open.IsSubnormal A B) :
-    CFSG.Open.IsSubnormal (A.map π) (B.map π) := by
-  induction h with
-  | refl H => exact CFSG.Open.IsSubnormal.refl _
-  | @step H M K hHM hnorm hMK ih =>
-    refine CFSG.Open.IsSubnormal.step (Subgroup.map_mono hHM) ?_ ih
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨n₀, hn₀, hnn₀⟩ := hn
-    obtain ⟨g₀, hg₀, hgg₀⟩ := g.2
-    have h1 := hnorm.conj_mem ⟨n₀, hHM hn₀⟩ hn₀ ⟨g₀, hg₀⟩
-    refine ⟨g₀ * n₀ * g₀⁻¹, h1, ?_⟩
-    rw [map_mul, map_mul, map_inv, hnn₀, hgg₀]
-    rfl
-
 theorem centralizes_fstar_aux_component_map {Y : Type} [Group Y] (Chat : Subgroup Y)
     {K : Subgroup ↥Chat} (hK : CFSG.IsComponent K) :
     CFSG.Open.IsComponentOf (K.map Chat.subtype) Chat := by
@@ -32,7 +17,7 @@ theorem centralizes_fstar_aux_component_map {Y : Type} [Group Y] (Chat : Subgrou
   refine ⟨Subgroup.map_subtype_le K, ?_, ?_⟩
   · have := centralizes_fstar_aux_isSubnormal_map Chat.subtype hsub
     rwa [Subgroup.map_top, Subgroup.range_subtype] at this
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (K.equivMapOfInjective Chat.subtype Chat.subtype_injective).symm hq
 
 theorem centralizes_fstar_aux_layer_le {Y : Type} [Group Y] (Chat : Subgroup Y) :

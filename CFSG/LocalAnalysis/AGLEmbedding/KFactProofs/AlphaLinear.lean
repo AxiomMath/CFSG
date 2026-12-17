@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaDefs
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Fin
 
 public section
 
@@ -14,8 +15,6 @@ namespace CFSG.AGLEmbedding.R3
 
 @[expose] def qMat (p n : ℕ) (q : List ℕ) : Matrix (Fin n) (Fin n) (ZMod p) :=
   fun a b => ((q.getD (n * a.val + b.val) 0 : ℕ) : ZMod p)
-
-theorem fsum_eq (N : ℕ) (f : Fin N → ℤ) : fsum N f = ∑ i, f i := (Fin.sum_univ_def f).symm
 
 theorem cast_fsum {p : ℕ} (N : ℕ) (f : Fin N → ℤ) :
     ((fsum N f : ℤ) : ZMod p) = ∑ i, ((f i : ℤ) : ZMod p) := by

@@ -16,36 +16,6 @@ namespace L3Hyp
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-omit [Finite V] in
-theorem mem_fixV_zpowers {a : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-omit [Finite V] in
-theorem smul_eq_self_iff {f : MulAut V} {U : Subgroup V} : f • U = U ↔ f ∈ stabSub U := by
-  constructor
-  · intro h u
-    constructor
-    · intro hu
-      have h1 : f • u ∈ f • U := by
-        rw [h]
-        rw [MulAut.smul_def]
-        exact hu
-      exact Subgroup.smul_mem_pointwise_smul_iff.1 h1
-    · intro hu
-      have h1 := Subgroup.smul_mem_pointwise_smul u f U hu
-      rw [h, MulAut.smul_def] at h1
-      exact h1
-  · intro h
-    ext x
-    rw [Subgroup.mem_smul_pointwise_iff_exists]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rw [MulAut.smul_def]
-      exact (h y).2 hy
-    · intro hx
-      refine ⟨f⁻¹ x, (h (f⁻¹ x)).1 (by rw [MulAut.apply_inv_self]; exact hx), ?_⟩
-      rw [MulAut.smul_def, MulAut.apply_inv_self]
-
 theorem card_complements_le (hV2 : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 2 ^ 4) {z : V} :
     Nat.card {U : Subgroup V // U.index = 2 ∧ z ∉ U} ≤ 8 := by
   classical
@@ -146,7 +116,7 @@ theorem not_mem_stabSub_of_invol {a : MulAut V} {U : Subgroup V} {z : V}
     exact Subgroup.subset_closure ⟨a, Subgroup.mem_zpowers a, u, rfl⟩
   have hker : Nat.card f.ker ≤ Nat.card ↥(U ⊓ fixV (Subgroup.zpowers a)) := by
     refine Nat.card_le_card_of_injective
-      (fun u => ⟨((u : ↥U) : V), (u : ↥U).2, mem_fixV_zpowers.2 ?_⟩) ?_
+      (fun u => ⟨((u : ↥U) : V), (u : ↥U).2, Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 ?_⟩) ?_
     · exact mul_inv_eq_one.1 u.2
     · intro u v h
       have h1 : (((u : ↥U) : V)) = ((v : ↥U) : V) :=
@@ -219,7 +189,7 @@ theorem l3HyperplaneFact1248 : L3HyperplaneFact1248 := by
   have hstab : Nat.card (MulAction.stabilizer ↥X U) = Nat.card ↥(X ⊓ stabSub U) := by
     have h1 : MulAction.stabilizer ↥X U = (X ⊓ stabSub U).subgroupOf X := by
       ext g
-      rw [MulAction.mem_stabilizer_iff, hsmul, smul_eq_self_iff, Subgroup.mem_subgroupOf]
+      rw [MulAction.mem_stabilizer_iff, hsmul, sxc_smul_eq_iff, Subgroup.mem_subgroupOf]
       exact ⟨fun h => ⟨g.2, h⟩, fun h => h.2⟩
     rw [h1]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv

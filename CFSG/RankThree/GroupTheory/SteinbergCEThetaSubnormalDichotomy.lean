@@ -10,12 +10,6 @@ namespace CFSG.RankThree.GroupTheory
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank
 open scoped commutatorElement
 
-theorem eq_bot_of_isPerfect_of_isSolvable {X : Type*} [Group X] {K : Subgroup X}
-    (hP : Group.IsPerfect K) (hS : Group.IsSolvable K) : K = ⊥ := by
-  by_contra hne
-  have : Nontrivial K := (Subgroup.nontrivial_iff_ne_bot K).mpr hne
-  exact Group.IsPerfect.not_isSolvable K hS
-
 theorem le_of_isPerfect_of_le_sup_of_subgroupOf_normal {H : Type*} [Group H]
     {A L N P : Subgroup H} (hAL : A ≤ L) (hAn : (A.subgroupOf L).Normal) [N.Normal]
     (hNsol : Group.IsSolvable N) (hP : Group.IsPerfect P) (hPL : P ≤ L) (hPAN : P ≤ A ⊔ N) :

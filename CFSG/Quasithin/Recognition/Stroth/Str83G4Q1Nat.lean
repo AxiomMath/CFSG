@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4C2
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CP2
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -45,7 +47,7 @@ theorem str83G4_phi_mul_left
     str83G4_commutator_x_q1_le hfr
   have hZx : ⁅x, u⁆ ∈ Z1 L1 L2 S := hcomm (Subgroup.commutator_mem_commutator hx hu)
   have hZy : ⁅y, u⁆ ∈ Z1 L1 L2 S := hcomm (Subgroup.commutator_mem_commutator hy hu)
-  have hZab : IsElemAbelian 2 (Z1 L1 L2 S) := B2F.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)
+  have hZab : IsElemAbelian 2 (Z1 L1 L2 S) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (Q1 L1 L2 S)
   calc ⁅x * y, u⁆ = x * ⁅y, u⁆ * x⁻¹ * ⁅x, u⁆ :=
         commutatorElement_mul_left_eq_conj_mul x y u
     _ = (x * ⁅y, u⁆ * x⁻¹) * ⁅x, u⁆ := by group
@@ -272,7 +274,7 @@ theorem str83N_eq_x_of_isChiefStep
     have hgH : g ∈ L1 ⊔ S := twoResidual_le (L1 ⊔ S) hg
     refine ⟨hgH, str83G4_sup_le_normalizer_z1 hfr hgH, fun u hu => ?_⟩
     have hgo : g ∈ oTwoUpper (L1 ⊔ S) := by
-      rwa [← F6.twoResidual_eq_oTwoUpper]
+      rwa [← H13.twoResidual_eq_oTwoUpper_bridge]
     have hmem : ⁅u, g⁆ ∈ str83N L1 L2 S :=
       Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hu hgo)
     have hmemZ : ⁅u, g⁆ ∈ Z1 L1 L2 S := h ▸ hmem

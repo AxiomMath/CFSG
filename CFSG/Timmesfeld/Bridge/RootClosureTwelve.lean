@@ -18,10 +18,6 @@ variable {G : Type*} [Group G] {D : Set G}
 private theorem dvd_three_of_odd_of_dvd_six {k : ℕ} (hk : Odd k) (h6 : k ∣ 6) : k ∣ 3 :=
   (Nat.coprime_two_right.2 hk).dvd_of_dvd_mul_left (by simpa using h6)
 
-private theorem eq_three_of_odd_of_dvd_six {k : ℕ} (hk : Odd k) (h1 : k ≠ 1) (h6 : k ∣ 6) :
-    k = 3 :=
-  ((Nat.dvd_prime Nat.prime_three).1 (dvd_three_of_odd_of_dvd_six hk h6)).resolve_left h1
-
 theorem orderOf_eq_three_of_four (hD : IsRootInvolutionSet D) {d a b y : G} (hd : d ∈ D)
     (ha : a ∈ rootSet D d) (hb : b ∈ rootSet D d) (hy : y ∈ D) (h3 : orderOf (a * y) = 3)
     (h4 : orderOf (y * (a * b)) = 4) : orderOf (b * y) = 3 := by
@@ -34,7 +30,7 @@ theorem orderOf_eq_three_of_four (hD : IsRootInvolutionSet D) {d a b y : G} (hd 
   rw [show y * a * (a * b) = y * b by rw [mul_assoc y a, ← mul_assoc a a, ha2, one_mul]] at h6
   obtain ⟨hby, hoddby⟩ := opposite_of_orderOf_eq_three hD hd ha hy h3 hb
   rw [orderOf_mul_comm_eq]
-  refine eq_three_of_odd_of_dvd_six (by rwa [orderOf_mul_comm_eq] at hoddby) ?_
+  refine LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.eq_three_of_dvd_six (by rwa [orderOf_mul_comm_eq] at hoddby) ?_
     (orderOf_dvd_of_pow_eq_one h6)
   intro h1
   apply hby

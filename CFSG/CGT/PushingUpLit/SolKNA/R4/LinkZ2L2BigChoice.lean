@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big27
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big36
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big37
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,11 +26,11 @@ theorem mulAut_congr_mem_innGrp_iff {A B : Type} [Group A] [Group B] (φ : A ≃
   · intro h
     obtain ⟨m, hm⟩ := MonoidHom.mem_range.mp h
     refine MonoidHom.mem_range.mpr ⟨φ.symm m, (MulAut.congr φ).injective ?_⟩
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hm
   · intro h
     obtain ⟨m, rfl⟩ := MonoidHom.mem_range.mp h
-    exact MonoidHom.mem_range.mpr ⟨φ m, (mulAut_congr_conj φ m).symm⟩
+    exact MonoidHom.mem_range.mpr ⟨φ m, (congr_conj_eq φ m).symm⟩
 
 theorem exists_pow_two_pow_of_lt_orderOf {G : Type} [Group G] {H : Subgroup G}
     (hH : IsPGroup 2 ↥H) {β : G} (hβ : β ∈ H) {e : ℕ} (he : 2 ^ e < orderOf β) :
@@ -39,7 +42,7 @@ theorem exists_pow_two_pow_of_lt_orderOf {G : Type} [Group G] {H : Subgroup G}
     rw [hK'] at he
     exact (Nat.pow_lt_pow_iff_right (by norm_num)).mp he
   exact ⟨K, hlt, by rw [← hK']; exact pow_orderOf_eq_one β,
-    (pow_half_mul_self_eq_one (by omega) hK').2⟩
+    (pow_mul_self_eq_one (by omega) hK').2⟩
 
 end Aut
 
@@ -86,7 +89,7 @@ theorem Z2SetR.rhoT_eq_of_actsLike (hs : Z2SetR r n R S t J u R₀ T₀ P) {x w 
   have h1 := actsLike_mul (actsLike_refl (linkLayer R t) w⁻¹) h
     (hs.conjSub_Λt_of_mem hw) (hs.conjSub_Λt_of_mem hwi)
   rw [inv_mul_cancel] at h1
-  have h2 := (hs.rhoT_eq_one_iff (Subgroup.mul_mem _ hwi hx)).mpr (actsTriv_iff.mpr h1)
+  have h2 := (hs.rhoT_eq_one_iff (Subgroup.mul_mem _ hwi hx)).mpr (Z2W.actsTriv_iff.mpr h1)
   have e : (⟨w⁻¹ * x, Subgroup.mul_mem _ hwi hx⟩ : ↥(edgeCent (P : Subgroup Y) t u)) =
       (⟨w, hw⟩ : ↥(edgeCent (P : Subgroup Y) t u))⁻¹ * ⟨x, hx⟩ := rfl
   rw [e, map_mul, map_inv] at h2
@@ -157,9 +160,9 @@ theorem Z2SetR.exists_choiceB (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
   have hbu : b₀ * g * u * (b₀ * g)⁻¹ = t := hs.swap_u hbP hbt
   have hmA : b₀⁻¹ * g * b₀⁻¹⁻¹ ∈ edgeCent (P : Subgroup Y) t u :=
     hs.conj_mem_edgeCent ((P : Subgroup Y).inv_mem hb₀P) hgA
-  have hb₀u' : b₀⁻¹ * u * b₀⁻¹⁻¹ = t := inv_conj_of_conj hb₀t
+  have hb₀u' : b₀⁻¹ * u * b₀⁻¹⁻¹ = t := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hb₀t
   have hmtriv : ActsTriv (linkLayer R t) (b₀⁻¹ * g * b₀⁻¹⁻¹) := by
-    have h := actsTriv_conj hg2 b₀⁻¹
+    have h := Z2W.actsTriv_conj hg2 b₀⁻¹
     rwa [hs.conjSub_Λu_swap hb₀u'] at h
   have hbb : b₀ * g * (b₀ * g) ∈ edgeCent (P : Subgroup Y) t u :=
     hs.mul_self_mem_edgeCent hbP
@@ -189,8 +192,8 @@ theorem Z2SetR.exists_choiceB (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
     (((Commute.refl (b₀ * g)).mul_right (Commute.refl (b₀ * g))).pow_right _).eq
   have hct : ActsLike (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u)
       ((b₀ * g * (b₀ * g)) ^ 2 ^ (K - 1)) t := by
-    have h := actsLike_conj hlike (b₀ * g)
-    rwa [hs.conjSub_Λt_swap hbt, conj_eq_of_comm hcomm, hbu] at h
+    have h := Z2W.actsLike_conj hlike (b₀ * g)
+    rwa [hs.conjSub_Λt_swap hbt, conj_of_comm hcomm, hbu] at h
   have hΛt : ∀ y ∈ linkLayer R t, t * y = y * t := fun y hy =>
     (Subgroup.mem_centralizer_singleton_iff.mp (linkLayerAt_le_centralizer hy)).symm
   have hΛu : ∀ y ∈ linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u, u * y = y * u :=
@@ -211,9 +214,9 @@ theorem Z2SetR.exists_choiceB (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 4 �
     exact Subgroup.pow_mem _ (Subgroup.mul_mem _ (Subgroup.mem_zpowers _)
       (Subgroup.mem_zpowers _)) _
   · rw [← mul_assoc]
-    exact actsTriv_mul_of_comm hΛt (actsTriv_mul_of_actsLike huΛ hs.u2 hlike)
+    exact Z2W.actsTriv_mul_of_comm hΛt (Z2W.actsTriv_mul_of_actsLike huΛ hs.u2 hlike)
   · rw [← hs.comm_t_u, ← mul_assoc]
-    exact actsTriv_mul_of_comm hΛu (actsTriv_mul_of_actsLike htΛ hs.t2 hct)
+    exact Z2W.actsTriv_mul_of_comm hΛu (Z2W.actsTriv_mul_of_actsLike htΛ hs.t2 hct)
 
 end Cit3
 

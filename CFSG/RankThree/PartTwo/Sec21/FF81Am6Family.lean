@@ -9,11 +9,9 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -90,16 +88,10 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -113,14 +105,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -129,6 +118,10 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
 
 @[expose] public section
 
@@ -232,8 +225,8 @@ theorem commute_levi_one_three :
       ∀ y ∈ CFSG.LieType.CurtisTits.levi (Adjoint.f4Datum K).rootGroup {3}, Commute x y := by
   rw [CFSG.LieType.CurtisTits.levi_singleton, CFSG.LieType.CurtisTits.levi_singleton,
     CFSG.LieType.CurtisTits.rankOne, CFSG.LieType.CurtisTits.rankOne]
-  refine forall_commute_sup_left (forall_commute_sup_right ?_ ?_)
-    (forall_commute_sup_right ?_ ?_)
+  refine forall_commute_sup_left (commute_sup_right ?_ ?_)
+    (commute_sup_right ?_ ?_)
   · exact fun x hx y hy => commute_rootGroup_one_three (Or.inl rfl) (Or.inl rfl) hx hy
   · exact fun x hx y hy => commute_rootGroup_one_three (Or.inl rfl) (Or.inr rfl) hx hy
   · exact fun x hx y hy => commute_rootGroup_one_three (Or.inr rfl) (Or.inl rfl) hx hy
@@ -516,7 +509,7 @@ theorem FamilyData.exists_ne_one (hθ : Function.Injective D.θP) :
   have hu0 : (u : ↥(adjointGroup .F4 K)) ∈ Lv K {0} := by
     unfold Lv
     rw [CFSG.LieType.CurtisTits.levi_singleton]
-    exact mem_sup_left u.2
+    exact Subgroup.mem_sup_left u.2
   refine ⟨u, hu0, fun h => hu ?_⟩
   have h1 : D.θP ⟨u, Lv_zero_le_P hu0⟩ = D.θP 1 := by rw [h, map_one]
   have h2 := hθ h1
@@ -528,9 +521,9 @@ omit [Finite K] [CharP K CFSG.LieType.Ree.ReeTag.F4.prime] in
 theorem FamilyData.range_phi_le (J : {J : Finset (Fin (Adjoint.f4Datum K).rank) // J.card ≤ 2}) :
     (D.phi J).range ≤ D.θP.range ⊔ D.θA.range := by
   have hP : ∀ j (x : ↥(Lv K {j})), j ≠ 3 → D.rho j x ∈ D.θP.range ⊔ D.θA.range := fun j x hj =>
-    mem_sup_left ⟨_, (D.rho_of_ne hj x).symm⟩
+    Subgroup.mem_sup_left ⟨_, (D.rho_of_ne hj x).symm⟩
   have hA : ∀ (x : ↥(Lv K {3})), D.rho 3 x ∈ D.θP.range ⊔ D.θA.range := fun x =>
-    mem_sup_right ⟨_, (D.rho_three x).symm⟩
+    Subgroup.mem_sup_right ⟨_, (D.rho_three x).symm⟩
   unfold FamilyData.phi
   by_cases h3 : (3 : Fin (Tag.rank .F4)) ∈ J.1
   · rw [dite_eq_left h3]

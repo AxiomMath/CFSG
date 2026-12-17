@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2pFactsPSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Walter.Cited.PSL2Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

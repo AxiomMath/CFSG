@@ -21,16 +21,12 @@ variable [Finite G] {X T V L P : Subgroup G} {h : C137Base X T V L P} (F : C137F
 
 theorem conjAut_map_ρ (c : Gp 6) (K : Subgroup (Gp 6)) :
     B1.conjAut (F.ρ c) (K.map F.ρ) = (cj c K).map F.ρ := by
-  rw [conjAut_eq_map_gc, Subgroup.map_map]
+  rw [B3.conjAut_eq_map_conj, Subgroup.map_map]
   unfold cj
   rw [Subgroup.map_map]
   congr 1
   ext k
   simp [map_mul, map_inv]
-
-theorem isElemAbelian2_mono_gc {W : Type*} [CommGroup W] {A B : Subgroup (MulAut W)} (h : B ≤ A)
-    (hA : IsElemAbelian2 A) : IsElemAbelian2 B :=
-  ⟨fun a ha b hb => hA.1 a (h ha) b (h hb), fun a ha => hA.2 a (h ha)⟩
 
 theorem point_exists_A0 (hR : autI h.hVe (pCoreOf 2 P) = R1.map F.ρ)
     (hJ : ¬ thompsonJ (pCoreOf 2 P) ≤ centralizer (V : Set G)) :

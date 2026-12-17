@@ -82,7 +82,7 @@ theorem Nbar_eq_zpowers_of_N0bar {g : G} (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.
     (hN0 : Nbar S g t = N0bar S g t) (hLN : S.Lbar g ⊓ Nbar S g t = zpowers t) :
     Nbar S g t = zpowers t := by
   have haQ := H.conj_mem
-  refine le_antisymm ?_ (zpowers_le.mpr (S6.self_mem_Nbar H ht))
+  refine le_antisymm ?_ (zpowers_le.mpr (S5.mem_Nbar_self H ht))
   rw [hN0]
   refine iSup₂_le fun k hk => ?_
   rintro y ⟨hyL, hyN⟩

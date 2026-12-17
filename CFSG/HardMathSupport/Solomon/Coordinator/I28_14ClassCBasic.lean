@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_14Defs
 public import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -168,10 +170,6 @@ section Avg
 
 variable {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
 
-theorem i28_14_C_nsmul_odd {n : ℕ} (hn : Odd n) (x : U) : n • x = x := by
-  have h : (n : ZMod 2) = 1 := (ZMod.natCast_eq_one_iff_odd).mpr hn
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2), h, one_smul]
-
 theorem i28_14_C_odd_card {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {A : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) U)} [Finite A] (hA : IsElemAbelian p A)
     {E : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) U)} (hEA : E ≤ A) :
@@ -206,7 +204,7 @@ theorem avgOp_of_mem_fixSub (hE : Odd (Fintype.card E)) {x : U} (hx : x ∈ fixS
   have : ∀ e : E, ((e : LinearMap.GeneralLinearGroup (ZMod 2) U) : U →ₗ[ZMod 2] U) x = x :=
     fun e => hx e e.2
   simp only [this, Finset.sum_const, Finset.card_univ]
-  exact i28_14_C_nsmul_odd hE x
+  exact odd_nsmul_eq_self hE x
 
 theorem avgOp_comp {e' : LinearMap.GeneralLinearGroup (ZMod 2) U} (he' : e' ∈ E) (x : U) :
     avgOp E ((e' : U →ₗ[ZMod 2] U) x) = avgOp E x := by

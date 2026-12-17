@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Seed.McL
 import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -37,7 +39,7 @@ theorem excludedIndex_A_of_five_le (r : ℕ) (q : PrimePower) (hv : (LieTypeInde
     have hU : Nat.card (GaloisField q.p q.exponent)ˣ = 2 ^ q.exponent - 1 := by
       rw [Nat.card_units, hK, hq2]
     obtain ⟨s, hs, hs2, -, hsd⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one hf2
+      exists_prime_ne_five_dvd_two_pow_sub_one hf2
     exact excludedIndex_A_of_four_le r q hv hs hs2
       (CFSG.RankThree.PartTwo.Census.le_localRank_PSL_torus (m := 4) hs (by rw [hU]; exact hsd)
         (by omega) (by omega) (Or.inl (by omega)))
@@ -78,7 +80,7 @@ theorem excludedIndex_twistedA_of_five_le (r : ℕ) (q : PrimePower)
         · exact absurd h6 (by norm_num)
         · exact absurd hs (by norm_num)
     · obtain ⟨s, hs, hs2, hsd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf1
+        StandardType.ggK1Dl_odd_prime_dvd hf1
       exact excludedIndex_twistedA_of_four_le r q hv hs hs2
         (CFSG.RankThree.PartTwo.Census.le_localRank_statedSU_torus (k := 3) hu hs
           (by rw [hq2]; exact hsd) (by omega) (Or.inl (by omega)))
@@ -118,10 +120,6 @@ theorem isoLThreePi_of_twistedA2 {X : Type} [Group X] {q : PrimePower}
   refine Or.inr ⟨?_, ⟨e.trans (CFSG.RankThree.PartTwo.Census.typeTwistedAGroupEquivProjSU 2 q hv)⟩⟩
   rw [← PrimePower.card_def]
   omega
-
-theorem eq_three_of_card_eq_three {q : PrimePower} (h : q.card = 3) :
-    q.p = 3 ∧ q.exponent = 1 :=
-  (Nat.Prime.pow_eq_iff Nat.prime_three).mp (by rw [← PrimePower.card_def]; exact h)
 
 theorem rank3II_4_3_of_open (h41 : Item4_1) (hmult : TripleCoverInputs)
     (hSuz : TripleCoverSuzRankFour) (hU62 : TripleCoverU62RankFour) (hspin : SpinRankFour)
@@ -191,7 +189,7 @@ theorem rank3II_4_3_of_open (h41 : Item4_1) (hmult : TripleCoverInputs)
               obtain ⟨rfl, -, -⟩ := h62
               exact htc))).elim
           · exact (hex (excludedIndex_twistedA_of_five_le r q hv hr5 h62) e).elim
-      · obtain ⟨hp3, hf1⟩ := eq_three_of_card_eq_three hq3
+      · obtain ⟨hp3, hf1⟩ := primePower_eq_three hq3
         obtain ⟨p, f, hp, hf⟩ := q
         obtain rfl : p = 3 := hp3
         obtain rfl : f = 1 := hf1
@@ -199,11 +197,11 @@ theorem rank3II_4_3_of_open (h41 : Item4_1) (hmult : TripleCoverInputs)
           ⟨e.trans (CFSG.RankThree.PartTwo.Census.typeTwistedAGroupEquivProjSU 3 _ hv)⟩))))
     | B r q =>
       obtain ⟨rfl, hq3⟩ := hd
-      obtain ⟨hp3, -⟩ := eq_three_of_card_eq_three hq3
+      obtain ⟨hp3, -⟩ := primePower_eq_three hq3
       exact (hex (excludedIndex_of_four_le (hspin.typeB 3 q hv le_rfl (fun h => by omega)
         (fun h => by omega))) e).elim
     | G2 q =>
-      obtain ⟨hp3, hf1⟩ := eq_three_of_card_eq_three hd
+      obtain ⟨hp3, hf1⟩ := primePower_eq_three hd
       exact Or.inr (Or.inr (Or.inr (Or.inl
         (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e
           (chevalleyExceptionalModel_G2_three q hv hp3 hf1)))))

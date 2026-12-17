@@ -72,7 +72,7 @@ private theorem sec4I_exists_smul_basis (fr : Sec4IFrame Q) (g : OGroup Q)
       intro i hi
       have h := congrArg (fun y => fr.b.repr y i) heps
       rw [sec4IT_repr] at h
-      simp only [map_smul, Finsupp.smul_apply, smul_eq_mul] at h
+      simp only [map_smul, smul_apply, smul_eq_mul] at h
       exact mul_right_cancel₀ hi h
     have hval : ((sec4ISgn ((Pi.single k 1 + Pi.single m 1 : Fin 7 → ZMod 2) k) :
           (ZMod 3)ˣ) : ZMod 3) =
@@ -97,7 +97,7 @@ private theorem sec4I_exists_smul_basis (fr : Sec4IFrame Q) (g : OGroup Q)
       simpa using this
     exact hvne this
   obtain ⟨k0, hk0ne⟩ := Finsupp.ne_iff.mp hrepr_ne
-  simp only [Finsupp.zero_apply] at hk0ne
+  simp only [zero_apply] at hk0ne
   refine ⟨k0, Units.mk0 (fr.b.repr v k0) hk0ne, ?_⟩
   rw [Units.val_mk0]
   have hother : ∀ i : Fin 7, i ≠ k0 → fr.b.repr v i = 0 := by
@@ -131,8 +131,8 @@ private theorem sec4I_sigma_injective (fr : Sec4IFrame Q) (g : OGroup Q)
     have := congrArg (fun y => (g : V ≃ₗ[ZMod 3] V).symm y) hzero
     simpa using this
   have hcoord := congrArg (fun y => fr.b.repr y j) hvec
-  simp only [map_sub, map_smul, Finsupp.sub_apply, Finsupp.smul_apply, map_zero,
-    Finsupp.zero_apply, Module.Basis.repr_self, Finsupp.single_eq_same,
+  simp only [map_sub, map_smul, sub_apply, smul_apply, map_zero,
+    zero_apply, Module.Basis.repr_self, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne hne, smul_eq_mul, mul_one, mul_zero, sub_zero] at hcoord
   exact (c j').ne_zero hcoord
 

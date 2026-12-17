@@ -17,34 +17,13 @@ theorem exc_exists_linearExt {τ : Tag} (w : WeylGroup τ) :
     (CFSG.LieType.RootSystem.weylAction (isFiniteType_cartan τ) w)).map
     (Int.castRingHom ℚ)), ?_⟩
   intro x
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   funext i
   change Matrix.mulVec ((LinearMap.toMatrix'
     (CFSG.LieType.RootSystem.weylAction (isFiniteType_cartan τ) w)).map
     (Int.castRingHom ℚ)) ((Int.castRingHom ℚ) ∘ x) i = excToQ (w • x) i
   rw [← RingHom.map_mulVec, LinearMap.toMatrix'_mulVec, smul_def]
   rfl
-
-private theorem exc_reflection_det_aux1 {τ : Tag} {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
-    (x : Fin τ.rank → ℤ) :
-    corootPair γ x = ∑ i, x i * corootPair γ (Pi.single i 1) := by
-  have hp : CFSG.LieType.Steinberg.Adjoint.iform γ γ ≠ 0 :=
-    (iform_self_pos_of_isRoot hγ).ne'
-  refine mul_right_cancel₀ hp ?_
-  calc corootPair γ x * CFSG.LieType.Steinberg.Adjoint.iform γ γ
-      = 2 * CFSG.LieType.Steinberg.Adjoint.iform γ x := corootPair_mul hγ x
-    _ = 2 * (∑ i, x i * CFSG.LieType.Steinberg.Adjoint.iform γ (Pi.single i 1)) := by
-          congr 1
-          conv_lhs => rw [pi_eq_sum_univ' x]
-          rw [iform_finset_sum_right]
-          exact Finset.sum_congr rfl fun i _ =>
-            by rw [CFSG.LieType.Steinberg.Adjoint.iform_smul_right]
-    _ = (∑ i, x i * corootPair γ (Pi.single i 1)) *
-          CFSG.LieType.Steinberg.Adjoint.iform γ γ := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [mul_assoc, corootPair_mul hγ (Pi.single i 1)]
-          ring
 
 theorem exc_reflection_det {τ : Tag} {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ)
     (L : (Fin τ.rank → ℚ) →ₗ[ℚ] (Fin τ.rank → ℚ))
@@ -86,7 +65,7 @@ theorem exc_reflection_det {τ : Tag} {γ : Fin τ.rank → ℤ} (hγ : IsRoot �
       simp only [excToQ_apply]
       push_cast
       exact Finset.sum_congr rfl fun i _ => by ring
-    rw [hsum, ← exc_reflection_det_aux1 hγ γ, hcc]
+    rw [hsum, ← HardMathSupport.Timmesfeld.CrossChar.corootPair_eq_sum hγ γ, hcc]
     norm_num
   rw [hLt, LinearMap.transvection.det, hfγ]
   norm_num

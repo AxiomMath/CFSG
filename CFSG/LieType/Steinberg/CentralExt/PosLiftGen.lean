@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.PosLiftSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -10,30 +12,6 @@ open scoped commutatorElement
 namespace CFSG.LieType.Steinberg.CentralExt.PosLift
 
 open CFSG.LieType.Steinberg
-
-theorem commute_of_rev_sep {E G : Type*} [Group E] [Group G] {π : E →* G}
-    (hcen : π.ker ≤ Subgroup.center E) {k : Type*} [Field k] {x y : k → G} {X Y : k → E}
-    (hX : ∀ s t, X (s + t) = X s * X t) (hπX : ∀ s, π (X s) = x s) (hπY : ∀ s, π (Y s) = y s)
-    (hxy : ∀ s t, x s * y t = y t * x s) {e : E} {a : k} (ha : a ≠ 1)
-    (h1 : ∀ s, e * X s * e⁻¹ = X (a * s)) (h2 : ∀ t, e * Y t * e⁻¹ = Y t) (s t : k) :
-    X s * Y t = Y t * X s := by
-  have hc : ∀ s, ⁅X s, Y t⁆ ∈ Subgroup.center E := fun s => hcen (by
-    rw [MonoidHom.mem_ker, map_commutatorElement, hπX, hπY, commutatorElement_eq_one_iff_mul_comm]
-    exact hxy s t)
-  have hadd : ∀ s s', ⁅X (s + s'), Y t⁆ = ⁅X s, Y t⁆ * ⁅X s', Y t⁆ := fun s s' => by
-    rw [hX]
-    exact TorusLift.commutatorElement_mul_left_of_central (hc s')
-  have hinv : ∀ s, ⁅X (a * s), Y t⁆ = ⁅X s, Y t⁆ := fun s => by
-    have e1 : e * ⁅X s, Y t⁆ * e⁻¹ = ⁅X (a * s), Y t⁆ := by
-      rw [conjugate_commutatorElement, h1, h2]
-    rw [← e1, Subgroup.mem_center_iff.1 (hc s) e, mul_inv_cancel_right]
-  have h0 : ∀ s, ⁅X ((a - 1) * s), Y t⁆ = 1 := fun s => by
-    have h := hadd ((a - 1) * s) s
-    rw [show (a - 1) * s + s = a * s by ring, hinv] at h
-    exact right_eq_mul.1 h
-  have h0s := h0 ((a - 1)⁻¹ * s)
-  rw [← mul_assoc, mul_inv_cancel₀ (sub_ne_zero.2 ha), one_mul] at h0s
-  exact commutatorElement_eq_one_iff_mul_comm.1 h0s
 
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K} {k : Type*} [Field k] {x : (Fin D.rank → ℤ) → k → K}
@@ -53,7 +31,7 @@ theorem injOn_posUnipotent_lift' (hcen : π.ker ≤ Subgroup.center E) (hD : D.d
         (_ : ε ∈ posRoots D ∧ (ε = b ∨ ∃ p : ℕ × ℕ, 0 < p.1 ∧ 0 < p.2 ∧ ε = p.1 • a + p.2 • b)),
           chevRoot X ε) :
     Set.InjOn π ((⨆ γ ∈ posRoots D, chevRoot X γ : Subgroup E) : Set E) := by
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list (S := posRoots D)
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted (S := posRoots D)
     ((RootSystem.ofCartan D.isFiniteType D.divisible).finite_roots.subset fun _ h => h.1) ht
   have hsub : (⨆ γ ∈ posRoots D, chevRoot X γ) = ⨆ v ∈ L, chevRoot X v := by
     simp only [← hmem]

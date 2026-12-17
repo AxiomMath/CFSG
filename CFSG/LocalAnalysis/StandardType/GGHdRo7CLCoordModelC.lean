@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTwSUSigned
 public import CFSG.LocalAnalysis.StandardType.GGTwSURank
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SULCoordModelA
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,20 +30,6 @@ variable {G : Type} [Group G] [Finite G]
 open CFSG.StandardType CFSG.Open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma hdRo7CLCoordAux_eq_one_of_mem_centralizer_of_center_eq_bot {X : Subgroup G}
-    (hX : Subgroup.center X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz : (⟨z, hzX⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    apply Subtype.ext
-    exact Subgroup.mem_centralizer_iff.mp hzC (w : G) w.2
-  have hz1 : (⟨z, hzX⟩ : X) ∈ (⊥ : Subgroup X) := by
-    rw [← hX]
-    exact hz
-  simpa using Subgroup.mem_bot.mp hz1
 
 private def hdRo7CLCoordAux_prodHom (Bs X : Subgroup G) :
     ↥(Bs ⊓ X) × ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) →* ↥Bs where
@@ -78,7 +66,7 @@ private lemma hdRo7CLCoordAux_prodHom_bijective {p : ℕ} {B Bs X : Subgroup G} 
       rw [hz_eq]
       exact (Subgroup.centralizer (X : Set G)).mul_mem hc'C
         ((Subgroup.centralizer (X : Set G)).inv_mem hcC)
-    have hz1 : x'⁻¹ * x = 1 := hdRo7CLCoordAux_eq_one_of_mem_centralizer_of_center_eq_bot hZ hzX hzC
+    have hz1 : x'⁻¹ * x = 1 := thc_eq_one hZ hzX hzC
     have hxeq : x = x' := (inv_mul_eq_one.mp hz1).symm
     have hceq : c = c' := by
       apply mul_left_cancel (a := x)
@@ -103,11 +91,6 @@ private noncomputable def hdRo7CLCoordAux_subgroupOfEquiv (Bs X : Subgroup G) :
   right_inv _x := Subtype.ext rfl
   map_mul' _x _y := Subtype.ext rfl
 
-omit [Finite G] in
-private lemma hdRo7CLCoordAux_card_subgroupOf (Bs X : Subgroup G) :
-    Nat.card ↥((Bs ⊓ X).subgroupOf X) = Nat.card ↥(Bs ⊓ X) :=
-  Nat.card_congr (hdRo7CLCoordAux_subgroupOfEquiv Bs X).toEquiv
-
 private def hdRo7CLCoordAux_SignedData (p : ℕ) (Bs X : Subgroup G) : Prop :=
   ∃ (k : ℕ) (τ : (Fin k → Multiplicative (ZMod p)) →* ↥(Bs ⊓ X)),
     Function.Injective τ ∧ Function.Surjective τ ∧
@@ -131,7 +114,7 @@ private lemma hdRo7CLCoordAux_signedData_of_signedEltSC {p : ℕ} {B Bs X : Subg
     (h : GGTorusSignedEltSC p ↥X) : hdRo7CLCoordAux_SignedData p Bs X := by
   have hEab' : IsElemAbelian p ((Bs ⊓ X).subgroupOf X) := hEab.subgroupOf X
   have h3' : p ^ 3 ≤ Nat.card ↥((Bs ⊓ X).subgroupOf X) := by
-    rw [hdRo7CLCoordAux_card_subgroupOf]; exact h3
+    rw [card_subgroupOf_inf]; exact h3
   have hsc : ∀ g : ↥X, (∀ e ∈ (Bs ⊓ X).subgroupOf X, g * e = e * g) → g ^ p = 1 →
       g ∈ (Bs ⊓ X).subgroupOf X := by
     intro g hgc hgp

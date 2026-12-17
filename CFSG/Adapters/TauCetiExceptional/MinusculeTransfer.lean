@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Adapters.TauCetiExceptional.TwistedTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -50,7 +51,7 @@ theorem commutator_le_map :
   rw [map_commutatorElement]
   have e₁ : F g₁ = g₁ * (g₁⁻¹ * F g₁) := by group
   have e₂ : F g₂ = g₂ * (g₂⁻¹ * F g₂) := by group
-  rw [e₁, e₂, Twisted.commutatorElement_mul_mul_of_mem_center _ _ (h.inv_mul_mem_center hr₁)
+  rw [e₁, e₂, comm_mul_central _ _ (h.inv_mul_mem_center hr₁)
     (h.inv_mul_mem_center hr₂)]
 
 variable (hperf : ⁅⁅frobFixedGroup τ L Fr, frobFixedGroup τ L Fr⁆,
@@ -68,7 +69,7 @@ theorem map_commutator_fixedSubgroup :
     ↥(commutator ↥(fixedSubgroup F)) →* ↥⁅frobFixedGroup τ L Fr, frobFixedGroup τ L Fr⁆ :=
   ((π.comp (fixedSubgroup F).subtype).comp (commutator ↥(fixedSubgroup F)).subtype).codRestrict _
     fun x => by
-      rw [← h.map_commutator_fixedSubgroup hperf, ← Twisted.map_subtype_commutator]
+      rw [← h.map_commutator_fixedSubgroup hperf, ← Subgroup.map_subtype_commutator]
       exact ⟨((x : ↥(fixedSubgroup F)) : G), ⟨x, x.2, rfl⟩, rfl⟩
 
 theorem coe_derivedMap (x : ↥(commutator ↥(fixedSubgroup F))) :
@@ -77,7 +78,7 @@ theorem coe_derivedMap (x : ↥(commutator ↥(fixedSubgroup F))) :
 
 theorem derivedMap_surjective : Function.Surjective (h.derivedMap hperf) := by
   rintro ⟨y, hy⟩
-  rw [← h.map_commutator_fixedSubgroup hperf, ← Twisted.map_subtype_commutator,
+  rw [← h.map_commutator_fixedSubgroup hperf, ← Subgroup.map_subtype_commutator,
     Subgroup.map_map] at hy
   obtain ⟨x, hx, rfl⟩ := hy
   exact ⟨⟨x, hx⟩, rfl⟩

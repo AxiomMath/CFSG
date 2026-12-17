@@ -11,13 +11,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma pjt_mulAut_congr_symm_trans_apply {M N P : Type} [Group M] [Group N] [Group P]
-    (e₁ : M ≃* N) (e₂ : M ≃* P) (ψ : MulAut M) :
-    MulAut.congr (e₁.symm.trans e₂) (MulAut.congr e₁ ψ) = MulAut.congr e₂ ψ := by
-  ext x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_trans_apply,
-    MulEquiv.symm_apply_apply, MulEquiv.apply_symm_apply]
-
 theorem ggMaxRank_automizerTransport {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
     {X J A : Subgroup G} (hJ : J ≤ X) (hA : A ≤ X) (θ : ↥X ≃* G') :
     ∃ (eA : ↥A ≃* ↥((A.subgroupOf X).map θ.toMonoidHom))
@@ -59,7 +52,7 @@ theorem ggMaxRank_automizerTransport {G G' : Type} [Group G] [Finite G] [Group G
   let σ₂ : MulAut ↥A₁ →* MulAut ↥(A₁.map g) := (MulAut.congr e₂).toMonoidHom
   let σ : MulAut ↥A →* MulAut ↥(A₁.map g) := (MulAut.congr eA).toMonoidHom
   have hσ : ∀ ψ : MulAut ↥A₁, σ (σ₁ ψ) = σ₂ ψ := fun ψ =>
-    pjt_mulAut_congr_symm_trans_apply e₁ e₂ ψ
+    congr_symm_trans_congr e₁ e₂ ψ
   have hmap : (ggAutomizer J₁ A₁).map σ₂ = ((ggAutomizer J₁ A₁).map σ₁).map σ := by
     ext φ
     simp only [Subgroup.mem_map]

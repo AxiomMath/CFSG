@@ -4,6 +4,8 @@ import CFSG.Holt.H78.Sec4Known
 import CFSG.Holt.H78.Sec4Box
 import CFSG.Holt.H78.SEModelFive
 public import CFSG.Holt.H78.Sec4Toolkit
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -30,12 +32,6 @@ private def fibrePermSubgroup : Subgroup (Perm X) where
 
 variable {f}
 
-private theorem fibre_perm_unique (hf : Function.Surjective f) {π : Perm X} {σ τ : Perm Y}
-    (hσ : ∀ x, f (π x) = σ (f x)) (hτ : ∀ x, f (π x) = τ (f x)) : σ = τ :=
-  Equiv.ext fun y => by
-    obtain ⟨x, rfl⟩ := hf y
-    rw [← hσ, hτ]
-
 private noncomputable def fibreActHom (hf : Function.Surjective f) :
     fibrePermSubgroup f →* Perm Y where
   toFun π := π.2.choose
@@ -50,22 +46,6 @@ private theorem fibreActHom_eq (hf : Function.Surjective f) (π : fibrePermSubgr
 end Fibre
 
 section Simple
-
-private theorem closure_orderOf_eq_two_eq_top {M : Type*} [Group M] [IsSimpleGroup M] {x : M}
-    (hx : orderOf x = 2) : Subgroup.closure {y : M | orderOf y = 2} = ⊤ := by
-  have hconj : Group.conjugatesOfSet {y : M | orderOf y = 2} ⊆ {y : M | orderOf y = 2} := by
-    intro z hz
-    obtain ⟨a, ha, c, hc⟩ := Group.mem_conjugatesOfSet_iff.mp hz
-    exact (SemiconjBy.orderOf_eq _ hc).symm.trans ha
-  have hle : Subgroup.normalClosure {y : M | orderOf y = 2} ≤
-      Subgroup.closure {y : M | orderOf y = 2} := Subgroup.closure_mono hconj
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.normalClosure {y : M | orderOf y = 2}) with h | h
-  · have hx1 : x ∈ (⊥ : Subgroup M) := h ▸ Subgroup.subset_normalClosure hx
-    rw [Subgroup.mem_bot] at hx1
-    rw [hx1, orderOf_one] at hx
-    exact absurd hx (by norm_num)
-  · exact eq_top_iff.mpr (h ▸ hle)
 
 theorem IsNaturalSE.isEmpty_mulEquiv_alternatingGroup_fin {Δ : Type*} [Finite Δ]
     {M : Subgroup (Perm Δ)} (hM : IsNaturalSE M) (h5 : Nat.card Δ ≠ 5) {m : ℕ} (hm : 5 ≤ m) :

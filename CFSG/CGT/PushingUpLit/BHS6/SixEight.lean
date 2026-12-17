@@ -50,7 +50,7 @@ theorem six_eight {G T : Subgroup Γ} (hG : CharTwo G) (hT : IsSylowOf 2 T G) :
       ⟨(isSylowTwoOf_of_isSylowOf hT).1 (hWT hw), ?_⟩)
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact (Subgroup.mem_centralizer_iff.mp (C1GN.omegaOneCenterOf_le_centerOf T hz).2 w
+    exact (Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz).2 w
       (hWT hw)).symm
   apply hEC
   intro e he

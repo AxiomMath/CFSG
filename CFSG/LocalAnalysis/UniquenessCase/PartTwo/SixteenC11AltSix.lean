@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11AltForced
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -38,10 +39,6 @@ theorem s16c11_altSix_words_fix :
 theorem s16c11_altSix_words_card : (S16C11AltWords s16c11AltSixGens 6).card = 2 ^ 3 := by
   decide +kernel
 
-theorem s16c11_altSix_card : Nat.card ↥(alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem s16c11_altSix_uniq :
     ∀ k : Fin (2 ^ 6), ∑ i, S16C11AltBits 6 k i = 0 → ¬ S16C11AltEqv 0 (S16C11AltBits 6 k) →
       (∀ g ∈ s16c11AltSixGens, S16C11AltEqv (S16C11AltBits 6 k)
@@ -76,7 +73,7 @@ theorem s16c11_altSix_forced :
       T₁.relIndex (S16C11SetStab (S16C11AltAct 6) {y₀, a, b}) = 3 ∧
       ∃ g ∈ S16C11SetStab (S16C11AltAct 6) {y₀, a, b}, S16C11AltAct 6 g y₀ ≠ y₀ :=
   s16c11_alt_forced_even_of_checks s16c11AltSixGens 6 3 45 s16c11_altSix_words_fix
-    s16c11_altSix_words_card s16c11_altSix_card (by decide)
+    s16c11_altSix_words_card card_alt_six (by decide)
     (x₀ := s16c11AltSixX0) (xa := s16c11AltSixXa) (xb := s16c11AltSixXb)
     s16c11AltSixSa s16c11AltSixSb (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)

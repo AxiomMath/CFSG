@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitOrthA
 import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCoxeter
 import CFSG.LocalAnalysis.StandardType.GGTBJTypeBFrameChange
 import TauCeti.GroupTheory.Coxeter.Geometric.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

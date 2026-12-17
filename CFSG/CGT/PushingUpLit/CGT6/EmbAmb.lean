@@ -13,9 +13,6 @@ section Rho
 
 variable {G : Type} [Group G] (V : Subgroup G) [V.Normal]
 
-theorem top_le_normalizer_of_normal : (⊤ : Subgroup G) ≤ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.normalizer_eq_top V]
-
 @[expose] noncomputable def ambRho : G →* MulAut ↥V :=
   (actOn V ⊤ (top_le_normalizer_of_normal V)).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom
 

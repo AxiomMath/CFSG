@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35YLSBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -124,13 +127,13 @@ theorem center_LbarAsc_eq_bot_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
   have h4l : orderOf (((d : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) * ((e : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt))
       = 4 := by
     rw [← Subgroup.coe_mul, Subgroup.orderOf_coe, h4']
-  have hdA := isTypeA_of_mem_DbarAsc_YL hS hd
+  have hdA := AS35V.isTypeA_of_mem_DbarAsc hS hd
   obtain ⟨a, haC, ha0, hWa⟩ := exists_fix_of_orderOf_eq_four_YL S.q_nondegenerate hdA
-    (isTypeA_of_mem_DbarAsc_YL hS he) h4l hiso (hwc _ (subset_closure hd))
+    (AS35V.isTypeA_of_mem_DbarAsc hS he) h4l hiso (hwc _ (subset_closure hd))
     (hwc _ (subset_closure he))
   have hWd : ∀ v ∈ commSpace ((d : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt), W v = v :=
     apply_eq_of_fix_of_pow_three_YL hW3 hdA.2.2.2.1
-      (fun v hv => map_mem_commSpace_of_commute_YL (hwc _ (subset_closure hd)) hv) haC ha0 hWa
+      (fun v hv => DW.apply_mem_commSpace_of_commute (hwc _ (subset_closure hd)) hv) haC ha0 hWa
   have hall : ∀ d' ∈ S.DbarAsc, ∀ v ∈ commSpace ((d' : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt), W v = v := by
     intro d' hd' v hv
     obtain ⟨g, hg, hgd⟩ := hst.conj _ hd d' hd'
@@ -176,7 +179,7 @@ theorem center_LbarAsc_eq_bot_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
     change W (W v) = v
     change W (W v) - W v = W v - v at h
     rw [sub_eq_iff_eq_add] at h
-    rw [h, sub_add_eq_add_sub, add_self_YL, zero_sub, OrthoF2.vec_neg]
+    rw [h, sub_add_eq_add_sub, f2_add_self, zero_sub, neg_eq_self']
   have hw2 : w * w = 1 := Subtype.ext hsq
   have hdvd : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, hw2])
   rw [hwo] at hdvd
@@ -218,11 +221,11 @@ theorem exists_inv_of_center_eq_bot_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
     mk_ne_one_YL hst.conj (d := ⟨t₀, hT⟩) ht₀
   have h2 : QuotientGroup.mk' (center S.LbarAsc) ⟨t₀, hT⟩ *
       QuotientGroup.mk' (center S.LbarAsc) ⟨t₀, hT⟩ = 1 :=
-    mul_self_of_mem_image_YL (D := S.DbarAsc) (fun _ hd => mul_self_of_mem_DbarAsc_YL hd)
+    mul_self_of_mem_image_YL (D := S.DbarAsc) (fun _ hd => asc_mul_self_of_mem hd)
       ⟨⟨t₀, hT⟩, ht₀, rfl⟩
   have h3 : IsTypeA S.q (actHat_YL hc (QuotientGroup.mk' (center S.LbarAsc) ⟨t₀, hT⟩)) 2 := by
     rw [actHat_YL_mk]
-    exact isTypeA_of_mem_DbarAsc_YL hS ht₀
+    exact AS35V.isTypeA_of_mem_DbarAsc hS ht₀
   exact ⟨_, mk_mem_EhatAsc_YL (d := ⟨t₀, hT⟩) ht₀, h1, h2, h3⟩
 
 theorem not_inspNondeg_of_fpf_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
@@ -241,7 +244,7 @@ theorem not_inspNondeg_of_fpf_YL (hS : S.SixHyp) (hst : S.Asc512Standing)
       = 4 := by
     rw [← Subgroup.coe_mul, Subgroup.orderOf_coe, h4']
   obtain ⟨a, haC, ha0, hya⟩ := exists_fix_of_orderOf_eq_four_YL S.q_nondegenerate
-    (isTypeA_of_mem_DbarAsc_YL hS hd) (isTypeA_of_mem_DbarAsc_YL hS he) h4l hy
+    (AS35V.isTypeA_of_mem_DbarAsc hS hd) (AS35V.isTypeA_of_mem_DbarAsc hS he) h4l hy
     (hyL _ (subset_closure hd)) (hyL _ (subset_closure he))
   obtain ⟨g, hg, hgd⟩ := hst.conj t ht _ hd
   have ha' : a ∈ commSpace (((g : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) * (t : S.Qt ≃ₗ[ZMod 2] S.Qt) *

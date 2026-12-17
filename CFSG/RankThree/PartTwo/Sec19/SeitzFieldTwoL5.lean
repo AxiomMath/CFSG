@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSLRoot
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -9,14 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec19
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.RankThree.PartOne.CTP
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
-
-theorem linearAutGroup_eq_range_conjAut (n : ℕ) (K : Type) [Field K] :
-    linearAutGroup n K = (conjAut n K).range := by
-  rw [linearAutGroup, ← MonoidHom.coe_range, Subgroup.closure_eq]
-
-theorem scalar_three_eq_smul_one {F : Type} [Field F] (c : F) :
-    scalar (Fin 3) c = c • (1 : Matrix (Fin 3) (Fin 3) F) := by
-  rw [scalar_apply, smul_one_eq_diagonal]
 
 theorem trace_one_add_single {F : Type} [Field F] {i j : Fin 3} (hij : i ≠ j) :
     trace ((1 : Matrix (Fin 3) (Fin 3) F) + single i j 1) = 3 := by
@@ -42,7 +37,7 @@ theorem eq_one_of_conj_scalar {F : Type} [Field F] (h3 : (3 : F) ≠ 0)
     {X X' G : Matrix (Fin 3) (Fin 3) F} {c : F} (hX'X : X' * X = 1)
     (hG : trace G = 3) (hc : X * G * X' = G * scalar (Fin 3) c) : c = 1 := by
   have ht := congrArg trace hc
-  rw [trace_mul_comm (X * G) X', ← mul_assoc, hX'X, one_mul, scalar_three_eq_smul_one,
+  rw [trace_mul_comm (X * G) X', ← mul_assoc, hX'X, one_mul, scalar_eq_smul_one,
     Matrix.mul_smul, mul_one, trace_smul, smul_eq_mul, hG] at ht
   exact mul_right_cancel₀ h3 (by rw [one_mul]; exact ht.symm)
 
@@ -50,24 +45,10 @@ theorem trace_conj_eq {F : Type} [Field F] {H H' M : Matrix (Fin 3) (Fin 3) F}
     (hHH : H' * H = 1) : trace (H * M * H') = trace M := by
   rw [trace_mul_comm, ← mul_assoc, hHH, one_mul]
 
-theorem mul_eq_mul_of_conj_eq {F : Type} [Field F] {X X' G : Matrix (Fin 3) (Fin 3) F}
-    (hX'X : X' * X = 1) (hc : X * G * X' = G) : X * G = G * X := by
-  calc X * G = X * G * (X' * X) := by rw [hX'X, mul_one]
-    _ = X * G * X' * X := by rw [mul_assoc (X * G) X' X]
-    _ = G * X := by rw [hc]
-
 theorem b5_conj_cancel {α : Type*} [Monoid α] {P Q Z : α} (hPQ : P * Q = 1) :
     P * (Q * Z * P) * Q = Z := by
   calc P * (Q * Z * P) * Q = (P * Q) * Z * (P * Q) := by simp only [mul_assoc]
     _ = Z := by rw [hPQ, one_mul, mul_one]
-
-theorem b5_commute_of_conj {α : Type*} [Monoid α] {P Q Yn M : α} (hQP : Q * P = 1)
-    (h : Yn * (P * M * Q) = P * M * Q * Yn) : (Q * Yn * P) * M = M * (Q * Yn * P) := by
-  calc (Q * Yn * P) * M = (Q * Yn * P) * M * (Q * P) := by rw [hQP, mul_one]
-    _ = Q * (Yn * (P * M * Q)) * P := by simp only [mul_assoc]
-    _ = Q * (P * M * Q * Yn) * P := by rw [h]
-    _ = (Q * P) * (M * (Q * Yn * P)) := by simp only [mul_assoc]
-    _ = M * (Q * Yn * P) := by rw [hQP, one_mul]
 
 theorem b5_commute_of_one_add {α : Type*} [Ring α] {W E : α}
     (h : W * (1 + E) = (1 + E) * W) : W * E = E * W := by

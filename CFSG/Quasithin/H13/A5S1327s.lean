@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs
 public import CFSG.Quasithin.H13.A5S1327f
 public import CFSG.Quasithin.H13.A5S1327q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -16,15 +19,11 @@ section Blocks
 variable {G : Type} [Group G] {U : Subgroup G} {hU : IsElemAbelian 2 U}
   {H T : Subgroup G} {K₁ K₂ : Subgroup (MulAut (IntMod U hU))}
 
-theorem commV_mono' {W : Type*} [CommGroup W] {H K : Subgroup (MulAut W)} (h : H ≤ K) :
-    commV H ≤ commV K :=
-  Subgroup.closure_mono fun _ ⟨g, hg, v, hv⟩ => ⟨g, h hg, v, hv⟩
-
 theorem commV_zpowers_eq [Finite G] {K : Subgroup (MulAut (IntMod U hU))}
     (hN : ActsAsNaturalL2 K (commV K))
     {y : MulAut (IntMod U hU)} (hy : y ∈ K) (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
     commV (Subgroup.zpowers y) = commV K := by
-  refine le_antisymm (commV_mono' ((Subgroup.zpowers_le).2 hy)) ?_
+  refine le_antisymm (Mat.commV_mono_mat ((Subgroup.zpowers_le).2 hy)) ?_
   have hst : ∀ l ∈ K, ∀ u ∈ commV K, l u ∈ commV K := fun l hl u hu => commV_stable K hl hu
   have hinj : Set.InjOn (commHomAut y) (commV K : Set (IntMod U hU)) := by
     intro u hu v hv huv
@@ -46,7 +45,7 @@ theorem apply_eq_of_odd_of_fixed {K : Subgroup (MulAut (IntMod U hU))}
     (hg : (commV K).map g.toMonoidHom = commV K) {e : IntMod U hU} (he : e ∈ commV K)
     (he1 : e ≠ 1) (hge : g e = e) : ∀ u ∈ commV K, g u = u := by
   have hst : ∀ l ∈ K, ∀ u ∈ commV K, l u ∈ commV K := fun l hl u hu => commV_stable K hl hu
-  have hgs : g ∈ stabSub (commV K) := S1417.mem_stabSub_of_map_eq hg
+  have hgs : g ∈ stabSub (commV K) := LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq hg
   have hgU : ∀ u ∈ commV K, g u ∈ commV K := fun u hu => (hgs u).2 hu
   obtain ⟨k, hk, hkg⟩ := S1417.exists_apply_eq_of_stab hN hst hgs
   have hgnU : ∀ n : ℕ, ∀ u ∈ commV K, (g ^ n) u ∈ commV K := by
@@ -99,9 +98,9 @@ theorem commV_autI_twoResidual [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy
     commV (autI hU (twoResidual H)) = commV K₁ ⊔ commV K₂ := by
   have hL := B.autI_twoResidual_eq hy₁ hy₁3 hy₁1 hy₂ hy₂3 hy₂1
   apply le_antisymm
-  · exact (commV_mono' B.autI_twoResidual_le).trans TwoBlocks.commV_sup_le
+  · exact (Mat.commV_mono_mat B.autI_twoResidual_le).trans TwoBlocks.commV_sup_le
   · rw [← commV_zpowers_eq B.nat₁ hy₁ hy₁3 hy₁1, ← commV_zpowers_eq B.nat₂ hy₂ hy₂3 hy₂1, hL]
-    exact sup_le (commV_mono' le_sup_left) (commV_mono' le_sup_right)
+    exact sup_le (Mat.commV_mono_mat le_sup_left) (Mat.commV_mono_mat le_sup_right)
 
 theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y₁ ∈ K₁)
     (hy₁3 : y₁ ^ 3 = 1) (hy₁1 : y₁ ≠ 1) (hy₂ : y₂ ∈ K₂) (hy₂3 : y₂ ^ 3 = 1) (hy₂1 : y₂ ≠ 1)
@@ -133,8 +132,8 @@ theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
     intro u hu
     rw [← B.commV_autI_twoResidual hy₁ hy₁3 hy₁1 hy₂ hy₂3 hy₂1] at hu ⊢
     have h1 : g u ∈ (commV (autI hU (twoResidual H))).map g.toMonoidHom := ⟨u, hu, rfl⟩
-    rw [commV_map_conjAut] at h1
-    refine commV_mono' ?_ h1
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut] at h1
+    refine Mat.commV_mono_mat ?_ h1
     intro x hx
     rw [B1.mem_conjAut] at hx
     have := hgL _ hx
@@ -149,7 +148,7 @@ theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
       rw [MulAut.mul_apply, map_mul, B.apply_eq₂ hqK hu₁, map_mul,
         B.apply_eq₁ hpK (hst₂ q hqK u₂ hu₂)]
     rw [e1] at hfix
-    obtain ⟨h1, h2⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot B.commV_inf (hst₁ p hpK u₁ hu₁) hu₁
+    obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul B.commV_inf (hst₁ p hpK u₁ hu₁) hu₁
       (hst₂ q hqK u₂ hu₂) hu₂ hfix
     rw [natL2_fix_eq_one B.nat₁ hst₁ hpK (hpow y₁ hy₁3 p hp) hp1 hu₁ h1,
       natL2_fix_eq_one B.nat₂ hst₂ hqK (hpow y₂ hy₂3 q hq) hq1 hu₂ h2, one_mul]
@@ -167,7 +166,7 @@ theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
       y ∈ Subgroup.zpowers y₁ ∨ y ∈ Subgroup.zpowers y₂ := by
     intro y hyL _ _ ⟨u, hu, hu1, hyu⟩
     rw [hL] at hyL
-    obtain ⟨p, hp, q, hq, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hc hyL
+    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_comm hc hyL
     by_cases hp1 : p = 1
     · right; rw [hp1, one_mul]; exact hq
     · by_cases hq1 : q = 1
@@ -234,11 +233,11 @@ theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
         simp only [Nat.mul_zero, pow_zero]
         exact S1417.conjAut_eq_of_mem (Subgroup.one_mem _)
       | succ m ih =>
-        rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, pow_succ', S1417.conjAut_mul, pow_succ',
-          S1417.conjAut_mul, ih, h, h₂]
+        rw [show 2 * (m + 1) = 2 * m + 1 + 1 by ring, pow_succ', A6.A6Tv.conjAut_mul', pow_succ',
+          A6.A6Tv.conjAut_mul', ih, h, h₂]
     obtain ⟨m, hm⟩ := hgodd
     have h1 : B1.conjAut (g ^ orderOf g) (Subgroup.zpowers y₁) = Subgroup.zpowers y₂ := by
-      rw [hm, pow_succ', S1417.conjAut_mul, hiter m, h]
+      rw [hm, pow_succ', A6.A6Tv.conjAut_mul', hiter m, h]
     rw [pow_orderOf_eq_one, S1417.conjAut_eq_of_mem (Subgroup.one_mem _)] at h1
     exact hA12 h1
   have hfix₂ : B1.conjAut g (Subgroup.zpowers y₂) = Subgroup.zpowers y₂ := by
@@ -246,14 +245,14 @@ theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
     · exact absurd (hinjc _ _ (h.trans hfix₁.symm)) hA12.symm
     · exact h
   have hU₁ : (commV K₁).map g.toMonoidHom = commV K₁ := by
-    rw [← commV_zpowers_eq B.nat₁ hy₁ hy₁3 hy₁1, commV_map_conjAut, hfix₁]
+    rw [← commV_zpowers_eq B.nat₁ hy₁ hy₁3 hy₁1, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hfix₁]
   have hU₂ : (commV K₂).map g.toMonoidHom = commV K₂ := by
-    rw [← commV_zpowers_eq B.nat₂ hy₂ hy₂3 hy₂1, commV_map_conjAut, hfix₂]
+    rw [← commV_zpowers_eq B.nat₂ hy₂ hy₂3 hy₂1, AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, hfix₂]
   have hgU₁ : ∀ u ∈ commV K₁, g u ∈ commV K₁ := fun u hu => by
     rw [← hU₁]; exact ⟨u, hu, rfl⟩
   have hgU₂ : ∀ u ∈ commV K₂, g u ∈ commV K₂ := fun u hu => by
     rw [← hU₂]; exact ⟨u, hu, rfl⟩
-  have htU : (commV K₁).map t.toMonoidHom = commV K₂ := by rw [commV_map_conjAut, ht]
+  have htU : (commV K₁).map t.toMonoidHom = commV K₂ := by rw [AGLEmbeddingD2.Tits.S3AmalgamBound.map_commV_conjAut, ht]
   obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ := Subgroup.mem_sup.mp heU
   have he₂1 : e₂ ≠ 1 := by
     intro h
@@ -273,7 +272,7 @@ theorem apply_eq_of_odd [Finite G] {y₁ y₂ : MulAut (IntMod U hU)} (hy₁ : y
     rw [B.commV_inf, Subgroup.mem_bot] at this
     exact he1 this
   rw [map_mul] at hge
-  obtain ⟨hge₁, hge₂⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot B.commV_inf (hgU₁ e₁ he₁) he₁
+  obtain ⟨hge₁, hge₂⟩ := eq_of_mul_eq_mul B.commV_inf (hgU₁ e₁ he₁) he₁
     (hgU₂ e₂ he₂) he₂ hge
   have h₁ := apply_eq_of_odd_of_fixed B.nat₁ hgodd hU₁ he₁ he₁1 hge₁
   have h₂ := apply_eq_of_odd_of_fixed B.nat₂ hgodd hU₂ he₂ he₂1 hge₂
@@ -300,7 +299,7 @@ theorem H0_le_normalizer_oTwoUpper (h331 : Stmt3_3_1)
     S.H0 H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := by
   have hXi := S.isXiStar_oTwoUpper h331 h1222 h5172 h1332 hH hHZ hsolv hS3
   have hU := h137 G T S.h13.simple S.h13.nonabelian S.h13.qtke S.h13.sylow _ hXi
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨pCoreOf 2 (S.H0 H), hO2, pCoreOf_isPGroup 2 _, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (S.H0 H) : Set G)))
   have hH0M' : S.H0 H ≤ M' := (le_normalizer_pCoreOf 2 _).trans hM'le

@@ -6,8 +6,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.EachUnfold
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.Short.AxisAction
-public import CFSG.Monster.B.Short.OrbitCertBase
 public import CFSG.Monster.B.Short.OrbitSpec
+public meta import Certificates.Data.CFSGNative.MonsterB.Short
 
 public section
 

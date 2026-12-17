@@ -22,7 +22,7 @@ theorem kgUni_holds :
   classical
   obtain ⟨F, hF', hFf, d, τ, hτ, hτQ, hcardF, hd, hd3, A, u, e, hA, hαu, hu⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnUni.innDiag_unitary_data hcen hF hin
-  have h2 : (2 : F) = 0 := CFSG.LocalAnalysis.GLTheoremA.CanonTriL.two_eq_zero_of_card
+  have h2 : (2 : F) = 0 := two_eq_zero_of_natCard_pow
     (n := 2 * lab.n) (by rw [hcardF, ← pow_mul, Nat.mul_comm])
   generalize hQdef : 2 ^ lab.n = Q at *
   have hdQ : (d, Q) ≠ (3, 2) := by

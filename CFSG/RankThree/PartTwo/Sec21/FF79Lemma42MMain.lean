@@ -29,8 +29,8 @@ theorem sit_main (h14 : FF79_1_4) (h41 : FF79_4_1)
   cenβ := m42_OUp_le 3 _
   Hnorm := fun g hg x hx => m42_OUp_conj_mem hg hx
   H3 := fun g hg hc => m42_mem_OUp hg hc
-  e_mem := (m42_Lay_le _ hγK).1
-  f_mem := (m42_Lay_le _ hbL).1
+  e_mem := (lay_le _ hγK).1
+  f_mem := (lay_le _ hbL).1
   ord_e := h.ord_γ
   ord_f := h.ord_b
   comm := h.comm_bγ.symm
@@ -58,8 +58,8 @@ theorem sit_sym (h14 : FF79_1_4) (h41 : FF79_4_1)
   cenβ := m42_OUp_le 3 _
   Hnorm := fun _g hg _x hx => m42_OUp_conj_mem hg hx
   H3 := fun _g hg hc => m42_mem_OUp hg hc
-  e_mem := (m42_Lay_le _ hbL).1
-  f_mem := (m42_Lay_le _ hγK).1
+  e_mem := (lay_le _ hbL).1
+  f_mem := (lay_le _ hγK).1
   ord_e := h.ord_b
   ord_f := h.ord_γ
   comm := h.comm_bγ

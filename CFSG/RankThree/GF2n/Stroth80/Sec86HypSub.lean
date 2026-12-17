@@ -63,7 +63,7 @@ theorem sec8_exists_Hconj_of_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec
       have : gb = (gb⁻¹)⁻¹ := (inv_inv gb).symm
       rw [this, hgky]; group
     rw [e, ← CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
-      CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hk)]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hk)]
   have hcb : conjSubgroup gb (bar M Q Z0) = bar M Q (conjSubgroup g Z0) :=
     conjSubgroup_bar hQZ0 hQM ⟨g, hg⟩
   refine ⟨y⁻¹, (bar M Q (H0 M Z)).inv_mem hy, ?_, ?_⟩
@@ -73,29 +73,6 @@ theorem sec8_exists_Hconj_of_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec
     rw [← hconj, hcb] at hEq
     have hQc : Q ≤ conjSubgroup g Z0 := Q_le_conjSubgroup hQZ0 hQM ⟨g, hg⟩
     exact h2 (bar_injective_of_ge hQc hQZ0 (conj_le_M hZ0M hg) hZ0M hEq)
-
-theorem sec8_card_bar_Z0 (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
-    (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {Z0 : Subgroup G}
-    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) :
-    Nat.card ↥(bar M Q Z0) = Nat.card Z := by
-  have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
-  have hZ0M : Z0 ≤ M := hc.centre_le_M t hZ0
-  have hcard := bar_card_mul_card_of_le (M := M) (S := Z0) hQZ0 hZ0M
-  have hZ0card := sec86ZCard_of_51 h51 hA G M Q Z B hc n t hs Z0 hZ0
-  rw [hZ0card, Nat.mul_comm (Nat.card Q) (Nat.card Z)] at hcard
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard
-
-omit [(Q.subgroupOf M).Normal] in
-omit [Finite G] in
-theorem sec8_invAbelian_of_irred (hc : Ctx M Q Z B) {t : G} {Z0 : Subgroup G}
-    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q)
-    (hirr : IsIrredModule (Rt M (LB M Q B) t) (hc.CN t) Z0) : InvAbelian hc t Z0 := by
-  intro A hZ0A hAN hAinv hANe x hx y hy
-  rcases hirr.2.2.2 A hZ0A hAN hAinv with h | h
-  · rw [h] at hx hy
-    exact hZ0.comm_mem hx (hZ0.le hy)
-  · exact absurd h hANe
 
 theorem step86HypSub_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
     (hA : Sec8AExistsStatement) (hZt : Sec8ZtStatement) (hirr : Sec86IrredStatement) :
@@ -122,7 +99,7 @@ theorem step86HypSub_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   rw [hcen]
   have hq4 : 4 ≤ Nat.card ↥(bar (H0 M Z) Q Z0) := by
     have h4 : 4 ≤ Nat.card ↥(bar M Q Z0) := by
-      rw [sec8_card_bar_Z0 h51 hA hc hs hZ0]
+      rw [card_bar_Z0_sp h51 hA hc hs hZ0]
       exact hc.hyp.q4
     rw [← map_embBar_bar hH0M hQH hZ0H0, Subgroup.card_map_of_injective hinj] at h4
     exact h4
@@ -135,7 +112,7 @@ theorem step86HypSub_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   rw [comap_embBar_bar hH0M hQH hZ0H0, comap_embBar_bar hH0M hQH hCNH0] at hex'
   have hnormR : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hρ)) y).mp hy
-  have hInv := sec8_invAbelian_of_irred hc hZ0 hirrC
+  have hInv := invAbelian_of_irred hc hZ0 hirrC
   have hInv' : ∀ A : Subgroup (↥(H0 M Z) ⧸ Q.subgroupOf (H0 M Z)),
       bar (H0 M Z) Q Z0 ≤ A → A ≤ bar (H0 M Z) Q (hc.CN t) →
       (∀ k ∈ NormIn ⊤ (bar (H0 M Z) Q Z0), k ∈ Subgroup.normalizer (A : Set _)) →
@@ -147,13 +124,13 @@ theorem step86HypSub_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hZ0H0 hu⟩ ∈ A :=
         hVA (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
       rw [← hbarA] at h1
-      exact (mk_mem_bar_iff_sec4 hQA' _).mp h1
+      exact (mk_mem_bar_iff hQA' _).mp h1
     have hA'N : A' ≤ hc.CN t := by
       intro u hu
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hA'H0 hu⟩ ∈
           bar (H0 M Z) Q (hc.CN t) :=
         hAN (hbarA ▸ Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
-      exact (mk_mem_bar_iff_sec4 hQCN _).mp h1
+      exact (mk_mem_bar_iff hQCN _).mp h1
     have hA'ne : A' ≠ hc.CN t := fun h => hANe (by rw [← hbarA, h])
     have hRinv : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A' = A' := by
       intro r hr
@@ -162,8 +139,8 @@ theorem step86HypSub_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
       have h1 := mk_mem_normalizer_bar_of_normalizer (M := H0 M Z) hQZ0 ⟨r, hrH0⟩ hrZ0
       have h2 := hAinv _ (mem_NormIn.mpr ⟨Subgroup.mem_top _, h1⟩)
       rw [← hbarA] at h2
-      exact conjSubgroup_eq_self_iff.mpr
-        (mem_normalizer_of_mk_mem_normalizer_bar (M := H0 M Z) hQA' hA'H0 ⟨r, hrH0⟩ h2)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+        (mem_normalizer_of_mk_mem_normalizer (M := H0 M Z) hQA' hA'H0 ⟨r, hrH0⟩ h2)
     have hab := hInv A' hZ0A hA'N hRinv hA'ne
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.mp (hbarA ▸ hx)
     obtain ⟨y', hy', rfl⟩ := Subgroup.mem_map.mp (hbarA ▸ hy)

@@ -36,7 +36,7 @@ theorem T_normalizes_E1 {y : centralizer ({z} : Set G)} (hy : y ∈ T₁) {e : G
       _ = (y : G) * a * ((y : G)⁻¹ * (b * y) * (y : G)⁻¹ * (y : G)) * (y : G)⁻¹ := by rw [hyb]
       _ = ((y : G) * a * (y : G)⁻¹) * b := by group
   rw [this]
-  exact Subgroup.mul_mem _ (mem_sup_left (D.T₁_normalizes_lift hy ha)) (mem_sup_right hb)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (D.T₁_normalizes_lift hy ha)) (Subgroup.mem_sup_right hb)
 
 
 include D in
@@ -93,7 +93,7 @@ theorem normalizes_E1 {x : G}
   have hEH : E ≤ centralizer ({z} : Set G) := fun y hy => D.cfg.T_le (hET hy)
   have htE1 : t ∈ E1 := by
     obtain ⟨t', ht', rfl⟩ := D.tlift
-    exact mem_sup_left (mem_liftSub.2 ⟨t', rfl, ht' ▸ D.W.t_mem⟩)
+    exact Subgroup.mem_sup_left (mem_liftSub.2 ⟨t', rfl, ht' ▸ D.W.t_mem⟩)
   have hzE : z ∈ E := by
     rw [hmemE]
     have h2 : x * (z * t) * x⁻¹ = z := by
@@ -104,7 +104,7 @@ theorem normalizes_E1 {x : G}
       calc x⁻¹ * z * x = x⁻¹ * (x * (z * t) * x⁻¹) * x := by rw [h2]
         _ = z * t := by group
     rw [h1]
-    exact Subgroup.mul_mem _ (mem_sup_right (mem_zpowers z)) htE1
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (mem_zpowers z)) htE1
   have hEnorm : ∀ y ∈ T, ∀ e ∈ E, y * e * y⁻¹ ∈ E := by
     intro y hy e he
     rw [hmemE] at he ⊢
@@ -185,7 +185,7 @@ theorem normalizes_E1 {x : G}
     omega
   obtain ⟨l, hlF, hl1, hl8⟩ := D.orbit8_lift
   set e0 : G := x * l * x⁻¹ with he0
-  have hlE1 : (l : G) ∈ E1 := mem_sup_left (mem_liftSub.2 ⟨l, rfl, hlF⟩)
+  have hlE1 : (l : G) ∈ E1 := Subgroup.mem_sup_left (mem_liftSub.2 ⟨l, rfl, hlF⟩)
   have he0E : e0 ∈ E := (hmemE _).2 (by
     rw [he0, show x⁻¹ * (x * (l : G) * x⁻¹) * x = l by group]
     exact hlE1)
@@ -254,7 +254,7 @@ theorem normalizes_E1 {x : G}
     have h3 : (l₀ : G)⁻¹ * e = z ^ k := by simpa [zH] using (congrArg Subtype.val hk).symm
     have h4 : e = (l₀ : G) * z ^ k := by rw [← h3]; group
     rw [h4]
-    exact Subgroup.mul_mem _ (mem_sup_left hl₀) (mem_sup_right (Subgroup.zpow_mem _
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl₀) (Subgroup.mem_sup_right (Subgroup.zpow_mem _
       (mem_zpowers z) k))
   exact Subgroup.eq_of_le_of_card_ge hEle (by rw [hEcard, D.card_E1 hF])
 

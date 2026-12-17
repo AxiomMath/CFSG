@@ -93,3 +93,36 @@ structure RankTwoHyp (G : Type) [Group G] [Finite G] (A : Subgroup G) : Prop whe
     ¬ NativeSporadic.SporadicRep (rankTwoQuot A)
 
 end CFSG.ComponentClassification.RankTwoStandard
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoL3Four
+open Subgroup
+open CFSG.ComponentClassification.RankTwoStandard
+variable {G : Type} [Group G]
+
+public theorem commutator_rankTwoX_eq_top {A : Subgroup G} (hA : commutator A = ⊤) :
+    commutator (rankTwoX A) = ⊤ := by
+  have : Group.IsPerfect ↥A := (Group.isPerfect_def).2 hA
+  have hle : A ≤ rankTwoX A := le_normalClosure
+  have hN : (rankTwoX A).Normal := normalClosure_normal
+  have hder : A ≤ ⁅rankTwoX A, rankTwoX A⁆ := by
+    calc A = ⁅A, A⁆ := Subgroup.commutator_eq_self.symm
+      _ ≤ ⁅rankTwoX A, rankTwoX A⁆ := Subgroup.commutator_mono hle hle
+  have heq : ⁅rankTwoX A, rankTwoX A⁆ = rankTwoX A :=
+    le_antisymm (Subgroup.commutator_le_self _) (normalClosure_le_normal hder)
+  exact (Group.isPerfect_def).1 (Subgroup.isPerfect_iff.mpr heq)
+
+end CFSG.ComponentClassification.RankTwoL3Four
+
+namespace CFSG.ComponentClassification.RankTwoL3Four
+open Subgroup
+open CFSG.ComponentClassification.RankTwoStandard
+variable {G : Type} [Group G]
+
+public theorem le_centralizer_rankTwoX {A N : Subgroup G} [N.Normal]
+    (h : N ≤ centralizer (A : Set G)) : N ≤ centralizer (rankTwoX A : Set G) := by
+  rw [le_centralizer_iff] at h ⊢
+  exact normalClosure_le_normal h
+
+end CFSG.ComponentClassification.RankTwoL3Four

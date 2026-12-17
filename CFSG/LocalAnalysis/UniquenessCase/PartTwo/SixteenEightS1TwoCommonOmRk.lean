@@ -71,7 +71,7 @@ theorem s16e_two_om_comm_rk_ge {W : Type} [CommGroup W] [Finite W] {H : Subgroup
     exact hγGL (Units.ext h1)
   have hK2' : Nat.card K = 2 := by simpa using hK2
   have htwoK : (2 : K) = 0 := by
-    have hq := FiniteField.cast_card_eq_zero (K := K)
+    have hq := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, hK2'] at hq
     exact hq
   have hneg : ∀ y : K, -y = y := by

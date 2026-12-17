@@ -150,7 +150,7 @@ theorem exists_fixed_conj_into_graphFixed_tw {L : Type} [Field L] [IsAlgClosed L
       _ = g0 * h₀⁻¹ * (nv⁻¹ * n') := by rw [hn'nv]
       _ = g1 * n' := by rw [hg1def]; group
   have hg1C : g1 ∈ adjointGroup TwistTag.E6.tag L :=
-    mul_mem (mul_mem hg0C (inv_mem (torusGroup_le_adjointGroup' hh₀T)))
+    mul_mem (mul_mem hg0C (inv_mem (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh₀T)))
       (inv_mem (canonicalRep_mem_adjointGroup _ L v))
   have hn'Γ : n' ∈ graphCentralizer TwistTag.E6.tag L (diagramMap TwistTag.E6 L) := by
     have h := canonicalRep_mem_twistedFixedGroup (t := TwistTag.E6) (K := L)
@@ -176,7 +176,7 @@ theorem exists_fixed_conj_into_graphFixed_tw {L : Type} [Field L] [IsAlgClosed L
         graphCentralizer TwistTag.E6.tag L (diagramMap TwistTag.E6 L) := by
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
       · exact mul_mem (mul_mem (canonicalRep_mem_adjointGroup _ L v)
-          (torusGroup_le_adjointGroup' (hd s))) (inv_mem (canonicalRep_mem_adjointGroup _ L v))
+          (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hd s))) (inv_mem (canonicalRep_mem_adjointGroup _ L v))
       · rw [mem_centralizer_singleton_iff_conj_eq]
         exact hv s
     have hconj : (g1 * f⁻¹)⁻¹ * (g0 * d s * g0⁻¹) * (g1 * f⁻¹) =

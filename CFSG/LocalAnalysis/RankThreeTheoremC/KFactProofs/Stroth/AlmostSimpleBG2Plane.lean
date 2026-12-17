@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.SeitzGeneration.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,18 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 
 open CFSG.Open (IsElemAbelian)
 open CFSG.LieType.SeitzGeneration (RankLE2)
-
-open scoped Pointwise in
-private theorem exists_conj_le_sylow' {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (Q : Sylow p G) (E : Subgroup G) (hE : IsPGroup p E) :
-    ∃ y : G, E.map (MulAut.conj y).toMonoidHom ≤ Q := by
-  obtain ⟨S, hES⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
-  refine ⟨g, ?_⟩
-  have hgS : (g • S : Sylow p G).toSubgroup = S.toSubgroup.map (MulAut.conj g).toMonoidHom := rfl
-  rw [hg] at hgS
-  rw [hgS]
-  exact Subgroup.map_mono hES
 
 theorem exists_isElemAbelian_card_sq_of_mem {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
     (hp : p.Prime) (hrle : RankLE2 p Y)
@@ -54,7 +43,7 @@ theorem exists_isElemAbelian_card_sq_of_mem {Y : Type*} [Group Y] [Finite Y] {p 
   ·
     obtain ⟨E₀, hE₀, hE₀c⟩ := hE₀
     have hE₀p : IsPGroup p E₀ := IsPGroup.of_card hE₀c
-    obtain ⟨y, hy⟩ := exists_conj_le_sylow' P E₀ hE₀p
+    obtain ⟨y, hy⟩ := exists_conj_le_sylow_of_isPGroup P E₀ hE₀p
     set E₁ : Subgroup Y := E₀.map (MulAut.conj y).toMonoidHom with hE₁
     have hE₁a : IsElemAbelian p E₁ := CFSG.Open.IsElemAbelian.map hE₀ _
     have hE₁c : Nat.card E₁ = p ^ 2 := by

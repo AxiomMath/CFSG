@@ -21,17 +21,13 @@ variable {K : Type} [Field K]
 private def e4P (K : Type) [Field K] : ιP → K :=
   Pi.single (Sum.inr 1) 1
 
-private lemma quadP_apply (v : ιP → K) :
-    StatedQuadPlus 2 K v = v (Sum.inl 0) * v (Sum.inr 0) + v (Sum.inl 1) * v (Sum.inr 1) := by
-  simp [StatedQuadPlus, Fin.sum_univ_two]
-
 private def polarP (u v : ιP → K) : K :=
   StatedQuadPlus 2 K (u + v) - StatedQuadPlus 2 K u - StatedQuadPlus 2 K v
 
 private lemma polarP_apply (u v : ιP → K) :
     polarP u v = u (Sum.inl 0) * v (Sum.inr 0) + v (Sum.inl 0) * u (Sum.inr 0) +
       u (Sum.inl 1) * v (Sum.inr 1) + v (Sum.inl 1) * u (Sum.inr 1) := by
-  rw [polarP, quadP_apply, quadP_apply, quadP_apply]
+  rw [polarP, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   simp only [Pi.add_apply]
   ring
 
@@ -48,11 +44,11 @@ private lemma polarP_e2_e4 : polarP (e2P K) (e4P K) = 1 := by
   simp [e2P, e4P]
 
 private lemma quadP_e2 : StatedQuadPlus 2 K (e2P K) = 0 := by
-  rw [quadP_apply]
+  rw [RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   simp [e2P]
 
 private lemma quadP_e4 : StatedQuadPlus 2 K (e4P K) = 0 := by
-  rw [quadP_apply]
+  rw [RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq]
   simp [e4P]
 
 private lemma polarP_mulVec {g : GL ιP K}
@@ -150,11 +146,11 @@ theorem exists_mulVec_e2P_eq [CharP K 2] {g : GL ιP K}
     exact h
   have hfprod : f (Sum.inl 1) * f (Sum.inr 1) = 0 := by
     have h := hQf
-    rw [quadP_apply, hf0] at h
+    rw [RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, hf0] at h
     simpa using h
   have hhprod : h4 (Sum.inl 1) * h4 (Sum.inr 1) = 0 := by
     have h := hQh
-    rw [quadP_apply, hh0] at h
+    rw [RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.plus_quad_eq, hh0] at h
     simpa using h
   have hpfh : polarP f h4 = 1 := by
     have hp := polarP_mulVec hg (e2P K) (e4P K)

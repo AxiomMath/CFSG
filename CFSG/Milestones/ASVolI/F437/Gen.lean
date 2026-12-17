@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F4TISets
 public import CFSG.Milestones.ASVolI.F4Sylow
 public import CFSG.Milestones.ASVolI.F431.BCoreGenQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -36,10 +37,6 @@ theorem burnsideF437_not_mem_Gp [Finite E] {Gp R : Subgroup E} {fb : E}
       rintro rfl
       exact hR R.one_mem
   exact hR ((CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hsyl) (hle (Subgroup.mem_zpowers fb)))
-
-theorem burnsideF437_ne_one {R : Subgroup E} {fb : E} (hR : fb ∉ R) : fb ≠ 1 := by
-  rintro rfl
-  exact hR R.one_mem
 
 theorem burnsideF437_conj_mem {Gp : Subgroup E} [Gp.Normal] {fb : E} :
     ∀ e ∈ Subgroup.centralizer ({fb} : Set E), ∀ d ∈ cenIn Gp fb, e * d * e⁻¹ ∈ cenIn Gp fb := by
@@ -211,38 +208,6 @@ section Sylow
 
 variable {E : Type} [Group E]
 
-theorem burnsideF437_conjSub_eq_iff {g : E} {H : Subgroup E} :
-    conjSub g H = H ↔ g ∈ Subgroup.normalizer (H : Set E) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    constructor
-    · intro hx
-      have : g * x * g⁻¹ ∈ conjSub g H := mul_mem_conjSub hx
-      rwa [h] at this
-    · intro hx
-      rw [← h, mem_conjSub] at hx
-      simpa [mul_assoc] using hx
-  · intro h
-    ext x
-    rw [mem_conjSub, h (g⁻¹ * x * g)]
-    simp [mul_assoc]
-
-theorem burnsideF437_mem_normalizer_inf {g : E} {A B : Subgroup E}
-    (hA : g ∈ Subgroup.normalizer (A : Set E)) (hB : g ∈ Subgroup.normalizer (B : Set E)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup E) : Set E) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-theorem burnsideF437_card_conjSub (g : E) (H : Subgroup E) :
-    Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
-
-theorem burnsideF437_conjSub_normal {Gp : Subgroup E} [Gp.Normal] (g : E) : conjSub g Gp = Gp :=
-  burnsideF437_conjSub_eq_iff.mpr (by
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]; exact Subgroup.mem_top g)
-
 theorem burnsideF437_sylow_sbar [Finite E] {Gp B P₁ P₂ : Subgroup E}
     (hP : IsLieParabolics 2 Gp B P₁ P₂) :
     ChF.IsSylowOf 2 (pCoreOf 2 B) Gp ∧ B = Gp ⊓ Subgroup.normalizer (pCoreOf 2 B : Set E) := by
@@ -257,7 +222,7 @@ theorem burnsideF437_sylow_sbar [Finite E] {Gp B P₁ P₂ : Subgroup E}
     obtain ⟨x, -, hx⟩ := CFSG.Quasithin.F7.isSylowTwoOf_exists_conj_le hS' hS.1 hS.2.1
     have h2 : Nat.card S ≤ Nat.card S' := by
       have := Subgroup.card_le_of_le hx
-      rwa [burnsideF437_card_conjSub] at this
+      rwa [GH74.QTGen4.DSGen4.dsa6_card_conjSub] at this
     exact (Subgroup.eq_of_le_of_card_ge h1 h2).symm
   rw [hBS]
   exact ⟨hS, hSS' ▸ hB⟩
@@ -291,7 +256,7 @@ theorem burnsideF437_normalizer_le_of_unique [Finite E] {Gp M₁ M₂ R : Subgro
   rw [← burnsideF437_conjSub_eq_iff]
   refine huniq _ ?_ ?_
   · have := CFSG.Quasithin.F7.isSylowTwoOf_conj hsyl g
-    rw [burnsideF437_conjSub_normal (Gp := Gp) g] at this
+    rw [H13.F431.L3.conjSub_eq_of_normal_subgroup (Inn := Gp) g] at this
     exact this
   · rw [← burnsideF437_conjSub_eq_iff.mpr hg]
     exact conjSub_mono g hRS
@@ -311,7 +276,7 @@ theorem burnsideF437_frattini [Finite E] {Gp M₁ M₂ R : Subgroup E} [Gp.Norma
     (CFSG.Quasithin.F7.isPGroup_conjSub hsyl.2.1)
   have heq : conjSub e R = conjSub d R :=
     Subgroup.eq_of_le_of_card_ge hdle (by
-      rw [burnsideF437_card_conjSub, burnsideF437_card_conjSub])
+      rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub])
   have hN : d⁻¹ * e ∈ Subgroup.normalizer (R : Set E) := by
     rw [← burnsideF437_conjSub_eq_iff, conjSub_mul, heq, conjSub_conjSub_inv]
   refine ⟨d, hd, d⁻¹ * e, ⟨?_, hRN hN⟩, by group⟩
@@ -332,7 +297,7 @@ theorem burnsideF437_pCoreOf_cen [Finite E] {Gp M₁ M₂ : Subgroup E} {fb : E}
       (CFSG.Quasithin.F7.isSylowTwoOf_mono_right hsyl hRle hle2)
   · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hRle ?_ hsyl.2.1
     intro x hx
-    refine burnsideF437_mem_normalizer_inf ?_ ?_
+    refine mem_normalizer_inf_of ?_ ?_
     · exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx.1
     · exact Subgroup.le_normalizer hx.2
 
@@ -349,7 +314,7 @@ theorem burnsideF437_dynkin [Finite E] {Gp M₁ M₂ : Subgroup E} [Gp.Normal] {
   have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ heN
   rw [burnsideF437_pCoreOf_cen hsyl] at h1
   have h2 := hRN h1
-  exact burnsideF437_mem_normalizer_inf (burnsideF4m_mem_normalizer_inf (Gp := Gp) h2.1)
+  exact mem_normalizer_inf_of (burnsideF4m_mem_normalizer_inf (Gp := Gp) h2.1)
     (Subgroup.le_normalizer he)
 
 theorem burnsideF437_sup_eq {Gp M₁ M₂ : Subgroup E} {fb : E}

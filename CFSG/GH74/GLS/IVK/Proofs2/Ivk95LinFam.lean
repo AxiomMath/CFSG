@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95LinMain
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95Leaves
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -21,7 +22,7 @@ theorem ivk95l_empty_psl {m : ℕ} (hm : m = 4 ∨ m = 5) {p f : ℕ} (hodd : Od
     have := CFSG.LocalCores.isQuasisimple_nontrivial hqs
     exact (Subgroup.nontrivial_iff_ne_bot _).1 this
   obtain ⟨k, _, _, hkcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hJ
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hJ
   let π : SL(m, k) →* J :=
     e.symm.toMonoidHom.comp (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj m k)
   have hπ : IsCentralQuot π := by

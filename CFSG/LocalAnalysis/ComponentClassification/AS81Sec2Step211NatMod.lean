@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step211NatHexa
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,12 +19,6 @@ theorem sum_evenize (v : Fin 6 → ZMod 2) : ∑ i, evenize v i = 0 := by
   simp only [evenize, Fin.succ_ne_zero, ↓reduceIte]
   rw [← two_mul]
   exact mul_eq_zero_of_left (by decide) _
-
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
-theorem decide_add_eq_one : ∀ a b : ZMod 2,
-    decide (a + b = 1) = xor (decide (a = 1)) (decide (b = 1)) := by
-  decide
 
 section Mod
 

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveAmbient
 public import CFSG.LocalAnalysis.StandardType.GGTwE6FieldDescent
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaOutdiag
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,24 +19,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.StandardType.TwE6RootKill CFSG.StandardType.TwE6RootAs
 
 section Plain
-
-theorem conj_injective_of_center_bot {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [injective_iff_map_eq_one]
-  intro a ha
-  have hc : a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut G => φ g) ha
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * a = a * g * a⁻¹ * a := by rw [h]
-      _ = a * g := by group
-  rwa [hZ, Subgroup.mem_bot] at hc
-
-theorem mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (c : G) :
-    φ * MulAut.conj c * φ⁻¹ = MulAut.conj (φ c) := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 end Plain
 
@@ -107,7 +92,7 @@ theorem twNormTwo_of_inner (hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = 
     {Y V : Subgroup (MulAut ↥(twistedE6RootGroup K σ))} (hV1 : V ≠ ⊥) (hV2 : IsPGroup 2 V)
     (hVI : V ≤ (MulAut.conj : ↥(twistedE6RootGroup K σ) →* MulAut ↥(twistedE6RootGroup K σ)).range)
     (hYV : ∀ y ∈ Y, ∀ v ∈ V, y * v * y⁻¹ ∈ V) : TwNormTwo K σ (twMatPre K σ Y) := by
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := CFSG.conj_injective_of_center_bot hZ
   set U₀ : Subgroup ↥(twistedE6RootGroup K σ) :=
     V.comap (MulAut.conj : ↥(twistedE6RootGroup K σ) →* MulAut ↥(twistedE6RootGroup K σ)) with hU₀
   refine ⟨U₀.map (twistedE6RootGroup K σ).subtype, Subgroup.map_subtype_le _, fun hbot => hV1 ?_,
@@ -122,7 +107,7 @@ theorem twNormTwo_of_inner (hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = 
     obtain ⟨w, hw, rfl⟩ := hx
     refine ⟨RecipeExcLang.twConj K σ w u, ?_, rfl⟩
     change MulAut.conj (RecipeExcLang.twConj K σ w u) ∈ V
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     exact hYV _ hw _ hu
 
 end Mat

@@ -45,7 +45,7 @@ theorem odd_orderOf_of_mem_center {x : A ⧸ CFSG.pCore 2 A}
     hp2.comap_of_ker_isPGroup _ hker
   have hpren : ((Subgroup.zpowers y).comap (QuotientGroup.mk' (CFSG.pCore 2 A))).Normal :=
     hnorm.comap _
-  have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hpren hpre
+  have hle := SteinbergCC.le_pCore_of_normal_of_isPGroup hpren hpre
   obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective y
   have hgmem : g ∈ (Subgroup.zpowers y).comap (QuotientGroup.mk' (CFSG.pCore 2 A)) := by
     rw [Subgroup.mem_comap]

@@ -36,6 +36,7 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate8166
 public import Certificates.Certificate9530
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,10 +50,6 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10GField
 
 section Outer
 
-
-theorem tri_d4Graph_zero {K : Type} [Field K] : d4Graph K 0 = 1 :=
-  MulEquiv.ext fun h => Subtype.ext (by
-    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
 
 theorem tri_innDiagKind_of_recipe {S : Type} [Group S] {n : ℕ} (hperf : commutator S = ⊤)
     (hlam : LargeEvenInLambda2 (⟨.D, 4, n⟩ : GLALabel))
@@ -146,7 +143,7 @@ theorem triOuterD4_of_rig (hRig : GGLabelRigidInput) : TriOuterD4 := by
     obtain ⟨d, hd⟩ := CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exactNormalAut_eq_conj_of_charTwo
       hring2 a
     have hα1 : α' = MulAut.conj (g * d) * entrywiseAdjointAut Tag.D4 σ := by
-      rw [hα'eq, tri_d4Graph_zero, mul_one,
+      rw [hα'eq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one,
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz.exactNormalAut_D4_eq_mul, hd,
         map_mul, mul_assoc]
     have hu : MulAut.congr e α = MulAut.conj ((isoAdj K).symm (g * d)) *
@@ -155,7 +152,7 @@ theorem triOuterD4_of_rig (hRig : GGLabelRigidInput) : TriOuterD4 := by
         rw [hcongr]
         ext x
         simp [MulAut.congr_apply]
-      rw [h1, hα1, map_mul, tri_congr_conj]
+      rw [h1, hα1, map_mul, congr_conj']
     by_cases hI : MulAut.congr e α ∈ LargeEvenInnSet (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4)))
     · exact hin (tri_innDiagKind_of_recipe hperf hlam' hK hsR hnaR θ hI hind)
     · refine hfld (tri_fieldKind_of_recipe hperf hlam' hK hsR hnaR θ

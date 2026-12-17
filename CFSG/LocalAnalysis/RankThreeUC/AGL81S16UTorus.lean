@@ -108,17 +108,6 @@ theorem torusSU_one_smul_eq (Z : Subgroup Fˣ) (hZ : ∀ a ∈ Z, σ (a : F) * a
   funext i
   fin_cases i <;> simp [torusVec, h2, h3]
 
-theorem isElemAbelian_range {A H : Type*} [CommGroup A] [Group H] (f : A →* H) {p : ℕ}
-    (hA : ∀ x : A, x ^ p = 1) : IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha⟩ := x.2
-    obtain ⟨b, hb⟩ := y.2
-    apply Subtype.ext
-    show (x : H) * y = y * x
-    rw [← ha, ← hb, ← map_mul, ← map_mul, mul_comm]
-  · obtain ⟨a, rfl⟩ := hx
-    rw [← map_pow, hA, map_one]
-
 theorem exists_stab_of_hom {A : Type} [CommGroup A] {p k : ℕ} (hA : ∀ x : A, x ^ p = 1)
     (hcard : Nat.card A = p ^ k) (Θ : A →* ↥(SUid σ 4)) (hΘ : Function.Injective Θ)
     {v w : Fin 4 → F} (hfix : ∀ x, Θ x • v = v) (t : ↥(SUid σ 4)) (htv : t • v = w) :
@@ -129,7 +118,7 @@ theorem exists_stab_of_hom {A : Type} [CommGroup A] {p k : ℕ} (hA : ∀ x : A,
   have hinj : Function.Injective Ψ :=
     (SUid σ 4).subtype_injective.comp ((MulAut.conj t).injective.comp hΘ)
   have hΨa : ∀ a, Ψ a = ((t * Θ a * t⁻¹ : ↥(SUid σ 4)) : GL (Fin 4) F) := fun a => rfl
-  refine ⟨Ψ.range, ?_, isElemAbelian_range Ψ hA, ?_, ?_⟩
+  refine ⟨Ψ.range, ?_, HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range Ψ hA, ?_, ?_⟩
   · rintro _ ⟨a, rfl⟩
     rw [hΨa]
     exact (t * Θ a * t⁻¹).2

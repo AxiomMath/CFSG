@@ -128,7 +128,7 @@ private theorem huppert_IV_3_7_sylow_quotient_equiv_center_normalizer_source
             -- Since `N_Q(S) ≤ N_Q(Z(S))`, commutators from `N_Q(S)` map into
             -- the commutator subgroup of `N_Q(Z(S))`.
             have hNS_le_ZN : NS ≤ ZN := by
-              simpa [NS, ZN, centerIn_eq_map_center_local] using
+              simpa [NS, ZN, centerIn_eq_map_center] using
                 hkt_normalizer_le_normalizer_map_subtype_of_characteristic
                   (Q := Q) (H := (S : Subgroup Q))
                   (K := Subgroup.center (S : Subgroup Q))

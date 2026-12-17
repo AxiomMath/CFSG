@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.U42.ModelFrame
 public import CFSG.GH74.QTGen4.U42.U0Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -139,7 +140,7 @@ theorem sign_permOf_eq_one
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK'le).toEquiv
   have hMi : M.index = 2 := by
     have h := Subgroup.index_mul_card (H := M)
-    rw [hMcard, card_alt5] at h
+    rw [hMcard, card_alternatingGroup_fin_five] at h
     omega
   have := Subgroup.normal_of_index_eq_two hMi
   have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=
@@ -147,7 +148,7 @@ theorem sign_permOf_eq_one
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal M with h | h
   · have h1 : Nat.card M = 1 := by rw [h, Subgroup.card_bot]
     omega
-  · have h1 : Nat.card M = 60 := by rw [h, Subgroup.card_top, card_alt5]
+  · have h1 : Nat.card M = 60 := by rw [h, Subgroup.card_top, card_alternatingGroup_fin_five]
     omega
 
 @[expose] noncomputable def thetaF :
@@ -185,6 +186,6 @@ theorem thetaF_surjective :
     Function.Surjective thetaF := by
   rw [← MonoidHom.range_eq_top]
   apply Subgroup.eq_top_of_card_eq
-  rw [card_range_thetaF, card_alt5]
+  rw [card_range_thetaF, card_alternatingGroup_fin_five]
 
 end CFSG.GH74.QTGen4.U42

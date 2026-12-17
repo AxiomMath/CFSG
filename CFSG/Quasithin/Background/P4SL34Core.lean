@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -153,14 +156,6 @@ theorem isLowerUni_map_transpose (σ : F ≃+* F) {t : SpecialLinearGroup (Fin 3
   · simp [Matrix.transpose_apply, Matrix.map_apply, ht.1 j i h, Matrix.one_apply_ne h.ne]
   · simp [ht.2]
 
-theorem coe_mul_coe_inv (A : GL (Fin 3) F) :
-    (A : Matrix (Fin 3) (Fin 3) F) * ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem coe_inv_mul_coe (A : GL (Fin 3) F) :
-    ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 theorem isLowerUni_conj (A : GL (Fin 3) F) (σ : F ≃+* F)
     (hT : ∀ u ∈ unitriangular 3 F, graphAut A σ u ∈ unitriangular 3 F)
     (hsq : ∀ x, graphAut A σ (graphAut A σ x) = x) {u : SpecialLinearGroup (Fin 3) F}
@@ -182,7 +177,7 @@ theorem isLowerUni_conj (A : GL (Fin 3) F) (σ : F ≃+* F)
           (((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
             (A : Matrix (Fin 3) (Fin 3) F)) := by
           simp only [Matrix.mul_assoc]
-      _ = _ := by rw [coe_inv_mul_coe, Matrix.one_mul, Matrix.mul_one]
+      _ = _ := by rw [gl_inv_mul, Matrix.one_mul, Matrix.mul_one]
   rw [h2]
   exact isLowerUni_map_transpose σ (inv_mem ht)
 
@@ -202,7 +197,7 @@ theorem sq_ne_one_graphAut [CharP F 2] (A : GL (Fin 3) F) (σ : F ≃+* F)
     congr 2
     ext i j
     fin_cases i <;> fin_cases j <;> simp [coe_tri]
-  obtain ⟨ha, hb⟩ := core_matrix _ _ (coe_mul_coe_inv A) (coe_inv_mul_coe A) h1 h2 a' b' c' hmat
+  obtain ⟨ha, hb⟩ := core_matrix _ _ (gl_mul_inv A) (gl_inv_mul A) h1 h2 a' b' c' hmat
   rw [hβ, tri_inv, tri_mul, tri_mul]
   intro h
   have h02 := congrArg
@@ -212,18 +207,6 @@ theorem sq_ne_one_graphAut [CharP F 2] (A : GL (Fin 3) F) (σ : F ≃+* F)
   have h2' : (2 : F) = 0 := CharTwo.two_eq_zero
   subst ha
   linear_combination (-1 : F) * h02 + (c' - b') * h2'
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] (a b z₁ z₂ : G)
-    (h1 : z₁ ∈ Subgroup.center G) (h2 : z₂ ∈ Subgroup.center G) :
-    ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have c1 : ∀ x : G, ⁅x, z₂⁆ = 1 := fun x => by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_center_iff.mp h2 x
-  have c2 : ∀ x : G, ⁅z₁, x⁆ = 1 := fun x => by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp h1 x).symm
-  rw [commutatorElement_mul_right_eq_mul_conj, c1, commutatorElement_mul_left_eq_conj_mul, c2]
-  simp
 
 theorem descendAut_injective (F : Type) [Field F] : Function.Injective (descendAut 3 F) := by
   rw [injective_iff_map_eq_one]
@@ -244,7 +227,7 @@ theorem descendAut_injective (F : Type) [Field F] : Function.Injective (descendA
     obtain ⟨z₁, hz₁, ha⟩ := hz a
     obtain ⟨z₂, hz₂, hb⟩ := hz b
     show e ⁅a, b⁆ = ⁅a, b⁆
-    rw [map_commutatorElement, ha, hb, commutatorElement_mul_central a b z₁ z₂ hz₁ hz₂]
+    rw [map_commutatorElement, ha, hb, ggComm_mul_central a b z₁ z₂ hz₁ hz₂]
   rw [CFSG.ClassicalModels.specialLinear_commutator_eq_top_of_three_le (K := F) (n := 3)
     le_rfl] at hle
   refine MulEquiv.ext fun g => ?_
@@ -316,7 +299,7 @@ theorem linInd_conj (g : SpecialLinearGroup (Fin 3) F) : LinInd (MulAut.conj g) 
 theorem linInd_conj_field (A : GL (Fin 3) F) (σ : F ≃+* F) :
     LinInd (CatalogueBHigherLinearAction.slConjugation 3 F A *
       CatalogueBHigherLinearField.slFieldAut (Fin 3) F σ) := by
-  refine ⟨(mapAdd σ).trans (mulVecAdd _ _ (coe_mul_coe_inv A) (coe_inv_mul_coe A)),
+  refine ⟨(mapAdd σ).trans (mulVecAdd _ _ (gl_mul_inv A) (gl_inv_mul A)),
     fun x v => ?_⟩
   change (A : Matrix (Fin 3) (Fin 3) F) *ᵥ
       (fun i => σ (((x : Matrix (Fin 3) (Fin 3) F) *ᵥ v) i)) =
@@ -333,12 +316,7 @@ theorem linInd_conj_field (A : GL (Fin 3) F) (σ : F ≃+* F) :
       SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =
         (x : Matrix (Fin 3) (Fin 3) F).map σ := rfl
   rw [hx, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc,
-    coe_inv_mul_coe, Matrix.mul_one]
-
-theorem mem_smul_sylow_iff {G : Type*} [Group G] {p : ℕ} {g w : G} {S : Sylow p G} :
-    w ∈ ((g • S : Sylow p G) : Subgroup G) ↔ g⁻¹ * w * g ∈ (S : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-    ← map_inv, MulAut.conj_apply, inv_inv]
+    gl_inv_mul, Matrix.mul_one]
 
 theorem exists_sq_ne_one [Finite F] [CharP F 2] (α₁ : MulAut (SpecialLinearGroup (Fin 3) F))
     (P₁ : Sylow 2 (SpecialLinearGroup (Fin 3) F)) (hP : ∀ x ∈ P₁, α₁ x ∈ P₁)
@@ -349,7 +327,7 @@ theorem exists_sq_ne_one [Finite F] [CharP F 2] (α₁ : MulAut (SpecialLinearGr
   have hmem : ∀ w : SpecialLinearGroup (Fin 3) F,
       w ∈ (P₁ : Subgroup (SpecialLinearGroup (Fin 3) F)) ↔ g⁻¹ * w * g ∈ unitriangular 3 F := by
     intro w
-    rw [← hg, mem_smul_sylow_iff, hQ]
+    rw [← hg, Monster.B.mem_sylow_smul_iff, hQ]
   set β : MulAut (SpecialLinearGroup (Fin 3) F) :=
     MulAut.conj g⁻¹ * α₁ * MulAut.conj g with hβdef
   have hβ : ∀ x, β x = g⁻¹ * α₁ (g * x * g⁻¹) * g := by

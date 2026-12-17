@@ -10,9 +10,8 @@ public import CFSG.LieType.Steinberg.CentralExt.UnitaryRootGroups
 public import CFSG.LieType.Steinberg.TwistedE6.Local
 public import CFSG.LieType.Steinberg.TwistedD4.Local
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
+public import CFSG.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -28,36 +27,6 @@ open CFSG.LieType.Steinberg.TwistedE6 CFSG.LieType.Steinberg.Minuscule
 
 variable {k : Type} [Field k] (θ : k →+* k) {p : ℕ} [Fact p.Prime] [CharP k p]
 
-private theorem xm_pow_e6'
-    (γ : Fin (Tag.rank .E6) → ℤ) (c : k) (m : ℕ) :
-    (e6Data_valid.xm k γ c) ^ m = e6Data_valid.xm k γ (m • c) := by
-  induction m with
-  | zero => simp [e6Data_valid.xm_zero]
-  | succ m ih => rw [pow_succ, ih, ← e6Data_valid.xm_add, succ_nsmul]
-
-theorem isPGroup_twistedE6_rootGroup
-    {β : Fin (Tag.rank .F4) → ℤ} (hβ : IsRoot .F4 β) :
-    IsPGroup p (twistedRootGroup k θ β) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨x, hx⟩
-  have hpc : ∀ c : k, p • c = 0 := fun c => by
-    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-  have hxp : (⟨x, hx⟩ : twistedRootGroup k θ β) ^ p = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    obtain ⟨α₀, hα₀, hproj⟩ := exists_proj_eq hβ
-    show ((x : fixedGroup k θ) : e6Data_valid.minGroup k) ^ p = 1
-    by_cases hfix : rho α₀ = α₀
-    · obtain ⟨c, -, hc⟩ := (mem_twistedRootGroup_iff_of_fixed θ hα₀ hproj hfix _).1 hx
-      rw [hc, xm_pow_e6', hpc, e6Data_valid.xm_zero]
-    · obtain ⟨c, hc⟩ := (mem_twistedRootGroup_iff_of_pair θ hα₀ hproj hfix _).1 hx
-      rw [hc, ((commute_xm_rho hα₀ hfix) _ _).mul_pow, xm_pow_e6', xm_pow_e6', hpc, hpc,
-        e6Data_valid.xm_zero, e6Data_valid.xm_zero, mul_one]
-  have hdvd : orderOf (⟨x, hx⟩ : twistedRootGroup k θ β) ∣ p := orderOf_dvd_of_pow_eq_one hxp
-  rcases (Nat.dvd_prime Fact.out).1 hdvd with h | h
-  · exact ⟨0, by rw [h, pow_zero]⟩
-  · exact ⟨1, by rw [h, pow_one]⟩
-
 end TwistedE6
 
 section TwistedD4
@@ -66,41 +35,6 @@ open CFSG.LieType.Steinberg.TwistedD4 CFSG.Blueprint.Chevalley CFSG.LieType.Chev
   CFSG.LieType.Steinberg.Adjoint
 
 variable {K : Type} [Field K]
-
-private theorem xPar_pow''
-    {τ : Tag} {F : RootOperatorFamily τ} (γ : Fin τ.rank → ℤ) (c : K)
-    (m : ℕ) : (xPar F γ c) ^ m = xPar F γ (m • c) := by
-  induction m with
-  | zero => simp [xPar_zero]
-  | succ m ih => rw [pow_succ, ih, ← xPar_add, succ_nsmul]
-
-theorem isPGroup_twistedD4_rootGroup
-    (σ : K →+* K) (hσ : ∀ c, σ (σ (σ c)) = c) {p : ℕ}
-    [Fact p.Prime] [CharP K p] {β : Fin (Tag.rank .G2) → ℤ} (hβ : IsRoot .G2 β) :
-    IsPGroup p (twistedRootGroup σ β) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨x, hx⟩
-  have hpc : ∀ c : K, p • c = 0 := fun c => by
-    rw [nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
-  have hxp : (⟨x, hx⟩ : twistedRootGroup σ β) ^ p = 1 := by
-    apply Subtype.ext
-    apply Subtype.ext
-    have hg := (mem_twistedRootGroup (σ := σ)).1 hx
-    obtain ⟨α, hα, hproj⟩ := exists_proj_eq hβ
-    show ((x : twistedGroup σ) : adjointGroup d4 K) ^ p = 1
-    by_cases hfix : rho α = α
-    · obtain ⟨c, -, hc⟩ := (mem_twistedRootSubgroupD4_iff_of_fixed hσ hα hproj hfix _).1 hg
-      rw [hc, xPar_pow'', hpc, xPar_zero]
-    · obtain ⟨c, hc⟩ := (mem_twistedRootSubgroupD4_iff_of_orbit hσ hα hproj hfix _).1 hg
-      have hadd : ∀ m : ℕ, xOrbit σ α c ^ m = xOrbit σ α (m • c) := fun m => by
-        induction m with
-        | zero => simp [xOrbit_zero]
-        | succ m ih => rw [pow_succ, ih, ← xOrbit_add σ hα hfix, succ_nsmul]
-      rw [hc, hadd, hpc, xOrbit_zero]
-  have hdvd : orderOf (⟨x, hx⟩ : twistedRootGroup σ β) ∣ p := orderOf_dvd_of_pow_eq_one hxp
-  rcases (Nat.dvd_prime Fact.out).1 hdvd with h | h
-  · exact ⟨0, by rw [h, pow_zero]⟩
-  · exact ⟨1, by rw [h, pow_one]⟩
 
 end TwistedD4
 
@@ -159,7 +93,7 @@ theorem isPGroup_rootGroup_modelUniv
         (RootSystem.ofCartan (Minuscule.e7Datum (GaloisField p e)).isFiniteType
           (Minuscule.e7Datum (GaloisField p e)).divisible) (Minuscule.roots_eq _)) hγ
   | twistedE6 =>
-    exact fun γ hγ => isPGroup_twistedE6_rootGroup _
+    exact fun γ hγ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6 _
       (TwistedE6.isRoot_of_mem_twistedDatum_roots _ hγ)
   | trialityD4 =>
     have hcard : Nat.card (GaloisField p (3 * e)) = (p ^ e) ^ 3 := by

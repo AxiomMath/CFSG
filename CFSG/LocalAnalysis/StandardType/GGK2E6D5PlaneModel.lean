@@ -14,7 +14,7 @@ theorem d5_actual_CK_model
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ}
     {C : Matrix Λ Λ ℤ} (e : Fin 5 ≃ Λ)
     (hM : M = (ggCoxeterMatrixD 5).reindex e) (hC : GGIntCartan M C) :
-    ∀ i j : Fin 5, C (e i) (e j) = CartanMatrix.D 5 i j := by
+    ∀ i j : Fin 5, C (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j := by
   classical
   have hMle : ∀ a b, M a b ≤ 3 := by
     intro a b
@@ -24,7 +24,7 @@ theorem d5_actual_CK_model
     intro i j k l hij hkl h4 _
     have := hMle i j
     omega
-  let Cstd : Matrix Λ Λ ℤ := Matrix.reindex e e (CartanMatrix.D 5)
+  let Cstd : Matrix Λ Λ ℤ := Matrix.reindex e e ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
   have hCstd : GGIntCartan M Cstd := by
     rw [hM]
     exact (ggIntCartan_D 5).reindex e

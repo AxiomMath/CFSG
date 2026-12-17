@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem POmegaBlock.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
   · rw [← hc]
     exact h.isPGroup_center.map e.toMonoidHom
   · obtain ⟨n, hn, hm⟩ := h.shape
-    exact ⟨n, hn, ComponentClassification.GSThmB.OddQuot.lieModel_of_equiv
+    exact ⟨n, hn, Blueprint.LieModel.of_mulEquiv
       (QuotientGroup.congr (center A) (center B) e hc) hm⟩
 
 theorem IsPOmegaMember.mem_center {L : Type} [Group L] {J : Subgroup L} {u : L}
@@ -75,7 +76,7 @@ theorem IsPOmegaMember.map_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L �
     obtain ⟨x, hx, hxe⟩ := Subgroup.mem_map.mp hc'
     rwa [← e.injective hxe]
   · have := h.subnormal.map e.toMonoidHom
-    rwa [ComponentClassification.GSThmB.OddQuot.map_centralizer_singleton_equiv] at this
+    rwa [map_centralizer_singleton_eq] at this
 
 theorem HasPOmegaMember.of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
     (h : HasPOmegaMember L) : HasPOmegaMember L' := by

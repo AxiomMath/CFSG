@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.StdLoc
 public import CFSG.LocalAnalysis.StandardType.FS81.D6HostsAux
 public import CFSG.LocalAnalysis.StandardType.FS81.D6Unique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,20 +15,6 @@ namespace CFSG.StandardType.FrameRoute.FS81.D6M
 open CFSG.ClassicalInvolution.WeakCT
 
 variable {G : Type} [Group G]
-
-theorem mem_map_conj {X : Subgroup G} {w y : G} :
-    y ∈ X.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * y * w ∈ X := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro h
-    exact ⟨_, h, by simp [mul_assoc]⟩
-
-theorem map_conj_map_conj_inv (X : Subgroup G) (w : G) :
-    (X.map (MulAut.conj w⁻¹).toMonoidHom).map (MulAut.conj w).toMonoidHom = X := by
-  ext y
-  rw [mem_map_conj, mem_map_conj]
-  simp [mul_assoc]
 
 theorem le_normalizer_map_conj {E X : Subgroup G} (hEX : E ≤ Subgroup.normalizer (X : Set G))
     {w : G} (hw : w ∈ Subgroup.normalizer (E : Set G)) :
@@ -42,9 +29,9 @@ theorem le_normalizer_map_conj {E X : Subgroup G} (hEX : E ≤ Subgroup.normaliz
   have key := (Subgroup.mem_normalizer_iff.mp (hEX ht')) (w⁻¹ * y * w)
   rw [show w⁻¹ * t * w * (w⁻¹ * y * w) * (w⁻¹ * t * w)⁻¹ = w⁻¹ * (t * y * t⁻¹) * w by group]
     at key
-  have e1 : y ∈ X.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * y * w ∈ X := mem_map_conj
+  have e1 : y ∈ X.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * y * w ∈ X := mem_conj_map
   have e2 : t * y * t⁻¹ ∈ X.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * (t * y * t⁻¹) * w ∈ X :=
-    mem_map_conj
+    mem_conj_map
   exact e1.trans (key.trans e2.symm)
 
 @[expose] def IsRootAt (E : Subgroup G) (B : Basis3 G 7) (X : Subgroup G) (v : Coords 7) : Prop :=
@@ -57,7 +44,7 @@ theorem IsRootAt.map_conj {E X : Subgroup G} {B : Basis3 G 7} {v u : Coords 7}
     IsRootAt E B (X.map (MulAut.conj w).toMonoidHom) u := by
   obtain ⟨hEX, s, hsX, hs2, hsv, hXc⟩ := h
   refine ⟨le_normalizer_map_conj hEX hw, w * s * w⁻¹,
-    mem_map_conj.mpr (by simpa [mul_assoc] using hsX), ?_, ?_, ?_⟩
+    mem_conj_map.mpr (by simpa [mul_assoc] using hsX), ?_, ?_, ?_⟩
   · calc w * s * w⁻¹ * (w * s * w⁻¹) = w * (s * s) * w⁻¹ := by group
       _ = 1 := by rw [hs2, mul_one, mul_inv_cancel]
   · rw [← hwv]
@@ -97,12 +84,12 @@ theorem map_conj_eq_of_isRootAt [Finite G] {b₀ : G} {K E : Subgroup G}
   have hwv' : w⁻¹ * B.vec v * w⁻¹⁻¹ = B.vec u := by rw [← hwv]; group
   have hYK : Y.map (MulAut.conj w⁻¹).toMonoidHom ≤ K := by
     intro y hy
-    rw [mem_map_conj, inv_inv] at hy
+    rw [mem_conj_map, inv_inv] at hy
     have h := hYL hy
-    rw [mem_map_conj] at h
+    rw [mem_conj_map] at h
     simpa [mul_assoc] using h
   rw [IsRootAt.eq hstd hB hrec hu0 hu hX (hY.map_conj hw' hwv') hXK hYK,
-    map_conj_map_conj_inv]
+    map_conj_cancel]
 
 private theorem vec_pow_three (B : Basis3 G 7) (v : Coords 7) : B.vec v ^ 3 = 1 := by
   have h3 : v + v + v = 0 := by

@@ -123,7 +123,7 @@ theorem f4_qplus_perx (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hq : 4 ≤ 2 ^ f
       rw [hempty]
       simp [rootSpan]
     have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-      ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+      ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
     obtain ⟨ψ, hψinj, hψ, hψHQ, hψR, hψadj, -, hψV⟩ := qp_core K L hK hp hp3 g0 hg0C hg0 hperf
       hx c hh b hb (rootCharKernel b) rfl (fun α hα => hα.1) hrootneg (ι' := Empty)
       (fun e => e.elim) (fun e => e.elim) (fun e => e.elim) (fun e => e.elim) (fun e => e.elim)
@@ -138,8 +138,8 @@ theorem f4_qplus_perx (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hq : 4 ≤ 2 ^ f
         rw [this, one_mul, mul_one])
     refine ⟨ψ, hψinj, hψ, fun V hVn hVs v hv => subtorusSigma_le_twistedTorusOf _ _ _
       (hψV V hVn hVs v hv), fun hne => ?_⟩
-    exact absurd rfl (Finset.nonempty_iff_ne_empty.1 hne)
-  · have hJne : J.Nonempty := Finset.nonempty_iff_ne_empty.2 hJe
+    exact absurd rfl (Finset.ne_empty_iff_nonempty.2 hne)
+  · have hJne : J.Nonempty := Finset.ne_empty_iff_nonempty.1 hJe
     obtain ⟨i₀, ι', P, hfam, hP1, hlayer, h₀, hh₀C, hh₀⟩ :=
       qp_family_exists (L := L) (K := K) f hf hK hq J hJe hJu
     obtain ⟨hPfin, hPq, hPQ, hPR, hPadj, hPnorm, hPcent⟩ := hfam

@@ -161,7 +161,7 @@ theorem A_le_closure (hq : 2 < Nat.card F) :
         ↥(autOn L (Uq M T L))) : MulAut ↥(Uq M T L)) (ψ y) : G) = l * (ψ y : G) * l⁻¹ := by
       show ((((π g : ↥(autOn L (Uq M T L))) : MulAut ↥(Uq M T L)) (ψ y)) : G) = _
       rw [hπl]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     refine Subgroup.subset_closure ⟨l, hlL, (ψ y : G), (ψ y).2, ?_, ?_⟩
     · rw [hlα, hg]
       exact transv_mem_X₂ _

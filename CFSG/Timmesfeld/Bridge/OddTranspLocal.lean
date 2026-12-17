@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddTranspSecondKind
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,13 +72,13 @@ theorem commute_of_mem_commutator {a f : G} (ha : a ∈ D) (hf : f ∈ D) (hfa :
     rw [Subgroup.commutator_le]
     intro q hq t ht
     rw [Subgroup.mem_centralizer_singleton_iff]
-    rcases (mem_zpowers_of_mul_self (hD.mul_self_eq_one ha)).mp ht with rfl | rfl
+    rcases (mem_zpowers_sq (hD.mul_self_eq_one ha)).mp ht with rfl | rfl
     · simp
     ·
       have hP : IsPGroup 2 (Subgroup.closure ({t, f} : Set G) ⊔ Q : Subgroup G) := by
         refine IsPGroup.to_sup_of_normal_right ?_ hQ
         exact isPGroup_two_closure_pair (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hf) (k := 1)
-          (by rw [pow_one, ← (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one ha)
+          (by rw [pow_one, ← (commute_iff_sq_eq_one (hD.mul_self_eq_one ha)
             (hD.mul_self_eq_one hf))]; exact hfa.symm)
       have htP : t ∈ (Subgroup.closure ({t, f} : Set G) ⊔ Q : Subgroup G) :=
         Subgroup.mem_sup_left (Subgroup.subset_closure (by simp))
@@ -96,10 +98,10 @@ theorem commute_of_mem_commutator_self {a : G} (ha : a ∈ D) {y y' : G}
   refine Asc72.commute_of_mem_closure ?_ hy hy'
   rintro _ ⟨q, hq, t, ht, rfl⟩ _ ⟨q', hq', t', ht', rfl⟩
   have ha2 := hD.mul_self_eq_one ha
-  rcases (mem_zpowers_of_mul_self ha2).mp ht with h | h
+  rcases (mem_zpowers_sq ha2).mp ht with h | h
   · rw [h, commutatorElement_one_right]
     exact Commute.one_left _
-  rcases (mem_zpowers_of_mul_self ha2).mp ht' with h' | h'
+  rcases (mem_zpowers_sq ha2).mp ht' with h' | h'
   · rw [h', commutatorElement_one_right]
     exact Commute.one_right _
   rw [h, h']
@@ -109,15 +111,6 @@ theorem commute_of_mem_commutator_self {a : G} (ha : a ∈ D) {y y' : G}
     simpa using commute_conj_of_mem hD hN hQ ha hq' Q.one_mem
   simp only [commutatorElement_def]
   exact (h1.mul_left h3.symm.inv_left).mul_right (h2.inv_right.mul_left (Commute.refl a⁻¹))
-
-omit hD hN hQn in
-theorem exists_orderOf_eq_two_pow {x : G} (hx : x ∈ Q) : ∃ k : ℕ, orderOf x = 2 ^ k := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk')
-  exact ⟨i, hi⟩
 
 theorem commute_iff_of_mem {a b : G} (ha : a ∈ D) (hb : b ∈ D) (hab : ¬ Commute a b) {y : G}
     (hy : y ∈ Q) : Commute y (a * b) ↔ Commute y a ∧ Commute y b := by
@@ -147,7 +140,7 @@ theorem commute_iff_of_mem {a b : G} (ha : a ∈ D) (hb : b ∈ D) (hab : ¬ Com
         rw [hu]
         calc y⁻¹ * a * y * b = y⁻¹ * a * y * (a * a) * b := by rw [ha2, mul_one]
           _ = y⁻¹ * (a * y * a) * (a * b) := by group
-      obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hQ huQ
+      obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hQ huQ
       have hoddab : Odd (orderOf (a * b)) := hD.odd_of_not_commute ha hb hab
       have hab1 : orderOf (a * b) ≠ 1 := by
         intro h1
@@ -208,7 +201,7 @@ theorem exists_conj_of_mul_inv_mem [Finite G] {a b c : G} (ha : a ∈ D) (hb : b
         group
       rw [e]
       exact Q.mul_mem hacQ (hQn.conj_mem _ hacQ x)
-    obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hQ hsq
+    obtain ⟨k, hk⟩ := orderOf_eq_two_pow_of_isPGroup hQ hsq
     have h1 : (a * c * x) ^ 2 ^ (k + 1) = 1 := by
       rw [pow_succ', pow_mul, ← hk, pow_orderOf_eq_one]
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
@@ -246,7 +239,7 @@ theorem commute_of_mul_inv_mem_of_commute {a c f : G} (ha : a ∈ D) (hc : c ∈
   have hP : IsPGroup 2 (Subgroup.closure ({a, f} : Set G) ⊔ Q : Subgroup G) := by
     refine IsPGroup.to_sup_of_normal_right ?_ hQ
     exact isPGroup_two_closure_pair (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hf) (k := 1)
-      (by rw [pow_one, ← (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one ha)
+      (by rw [pow_one, ← (commute_iff_sq_eq_one (hD.mul_self_eq_one ha)
         (hD.mul_self_eq_one hf))]; exact hfa.symm)
   have haP : a ∈ (Subgroup.closure ({a, f} : Set G) ⊔ Q : Subgroup G) :=
     Subgroup.mem_sup_left (Subgroup.subset_closure (by simp))

@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.F918T2
 public import CFSG.Quasithin.Background.F918T7
 public import CFSG.Quasithin.Background.F918U5
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4F
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesFour
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -80,13 +83,13 @@ theorem altV_psiMat (γ : ↥(StatedSL 5 (ZMod 2))) (v : Fin 10 → ZMod 2) :
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 
 theorem psiMat_mul (γ δ : ↥(StatedSL 5 (ZMod 2))) : psiMat (γ * δ) = psiMat γ * psiMat δ := by
-  refine matrix_ext_mulVec fun v => altV_injective ?_
+  refine mat_ext_mulVec fun v => altV_injective ?_
   rw [← Matrix.mulVec_mulVec, altV_psiMat, altV_psiMat, altV_psiMat, B5.Ln.dmat_mul,
     Matrix.transpose_mul]
   simp only [Matrix.mul_assoc]
 
 theorem psiMat_one : psiMat 1 = 1 := by
-  refine matrix_ext_mulVec fun v => altV_injective ?_
+  refine mat_ext_mulVec fun v => altV_injective ?_
   rw [altV_psiMat, B5.Ln.dmat_one, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one,
     Matrix.one_mulVec]
 
@@ -154,8 +157,6 @@ theorem psiMat_gam_col {w : ℕ} (hw : w < 2) (j : Fin 10) :
   rw [← h]
   funext r
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
-
-theorem zmod2_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
 
 @[expose] def tvU (p : ℕ) : ℕ := Nat.xor D35Chk.idm (2 ^ (D35Chk.upos.getD p 0))
 

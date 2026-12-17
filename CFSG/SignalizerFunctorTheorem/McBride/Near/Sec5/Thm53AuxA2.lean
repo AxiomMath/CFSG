@@ -5,6 +5,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxSmear
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KHat
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,26 +23,11 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 
 variable {Γ : Type u} [Group Γ]
 
-theorem isElemAbelian_zpowers {p : ℕ} {a : Γ} (hap : a ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers hap
-
 theorem not_isSolvable_of_mem_lcal {X J : Subgroup Γ} (hJ : J ∈ lcal X) :
     ¬ Group.IsSolvable ↥J := by
   obtain ⟨-, -, hs, hnc⟩ := mem_lcal_iff.mp hJ
   intro hsol
   exact hnc (isMulCommutative_iff.mpr fun a b => IsSimpleGroup.comm_iff_isSolvable.mpr hsol a b)
-
-theorem mem_map_conj_inv_iff {J : Subgroup Γ} {w : Γ} {z : Γ} :
-    z ∈ J.map (MulAut.conj w⁻¹).toMonoidHom ↔ w * z * w⁻¹ ∈ J := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change w * (w⁻¹ * y * w⁻¹⁻¹) * w⁻¹ ∈ J
-    have : w * (w⁻¹ * y * w⁻¹⁻¹) * w⁻¹ = y := by group
-    rwa [this]
-  · intro h
-    refine ⟨w * z * w⁻¹, h, ?_⟩
-    change w⁻¹ * (w * z * w⁻¹) * w⁻¹⁻¹ = z
-    group
 
 theorem mem_normalizer_of_mem_normalizer_map_conj {J : Subgroup Γ} {a w : Γ}
     (h : a ∈ Subgroup.normalizer ((J.map (MulAut.conj w⁻¹).toMonoidHom : Subgroup Γ) : Set Γ)) :
@@ -48,7 +35,7 @@ theorem mem_normalizer_of_mem_normalizer_map_conj {J : Subgroup Γ} {a w : Γ}
   rw [Subgroup.mem_normalizer_iff]
   intro x
   have h2 := Subgroup.mem_normalizer_iff.mp h (w⁻¹ * x * w)
-  rw [mem_map_conj_inv_iff, mem_map_conj_inv_iff] at h2
+  rw [mem_conjMap, mem_conjMap] at h2
   have e1 : w * (w⁻¹ * x * w) * w⁻¹ = x := by group
   have e2 : w * (a * (w⁻¹ * x * w) * a⁻¹) * w⁻¹ = w * a * w⁻¹ * x * (w * a * w⁻¹)⁻¹ := by group
   rw [e1, e2] at h2
@@ -135,7 +122,7 @@ theorem mem_normalizer_of_isSolvable_cen (hp : p.Prime) (hsol : sol X = ⊥) {a 
   have hproj := projIn_centralizer_eq hdp hperm hJ
   rw [hN] at hproj
   have hKC : kOf X ⊓ Subgroup.centralizer (A : Set Γ) ≤ X ⊓ Subgroup.centralizer {a} := by
-    rw [hA, Thm52Aux.centralizer_zpowers_eq]
+    rw [hA, centralizer_zpowers_om]
     exact inf_le_inf_right _ (kOf_le X)
   have hsurj : Function.Surjective ((hdp.coord hJ).comp
       (Subgroup.inclusion (inf_le_left : kOf X ⊓ Subgroup.centralizer (A : Set Γ) ≤ kOf X))) := by
@@ -181,8 +168,8 @@ theorem perfRes_khat_le_kOf (hsol : sol X = ⊥)
     perfRes (khat X) ≤ kOf X := by
   classical
   have hdp := isDirectProduct_lcal_kOf hsol
-  have hPperf : Group.IsPerfect ↥(perfRes (khat X)) := isPerfect_perfRes (khat X)
-  have hPkhat : perfRes (khat X) ≤ khat X := perfRes_le _
+  have hPperf : Group.IsPerfect ↥(perfRes (khat X)) := Sec6S33.isPerfect_perfRes (khat X)
+  have hPkhat : perfRes (khat X) ≤ khat X := Sec6S33.perfRes_le _
   have hPJ : ∀ J ∈ lcal X, perfRes (khat X) ≤ Subgroup.normalizer (J : Set Γ) := fun J hJ g hg =>
     normalizer_of_mem_khat hsol (hPkhat hg) J hJ
   intro g hg
@@ -249,7 +236,7 @@ theorem perfRes_le_kOf_of_isSolvable_cen (hp : p.Prime) (hsol : sol X = ⊥)
   have hXN : X ≤ AChief.nrm (khat X) := fun x hx =>
     mem_normalizer_khat_of_mem_normalizer (Subgroup.le_normalizer hx)
   have haN : a ∈ AChief.nrm (khat X) := mem_normalizer_khat_of_mem_normalizer haX
-  have hE : IsElemAbelian p (Subgroup.zpowers a) := isElemAbelian_zpowers hap
+  have hE : IsElemAbelian p (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap
   have hEY : Subgroup.zpowers a ≤ Subgroup.normalizer (X : Set Γ) := Subgroup.zpowers_le.mpr haX
   have hEN : Subgroup.zpowers a ≤ AChief.nrm (khat X) := Subgroup.zpowers_le.mpr haN
   have himg := AChief.qimg_inf_centralizer hp hE hEY hEN hXN hcop
@@ -257,7 +244,7 @@ theorem perfRes_le_kOf_of_isSolvable_cen (hp : p.Prime) (hsol : sol X = ⊥)
       Subgroup.zpowers (AChief.qmap (khat X) ⟨a, haN⟩) := SolQuot.qimg_zpowers haN
   have htriv : AChief.qimg (khat X) X ≤
       Subgroup.centralizer ((AChief.qimg (khat X) (Subgroup.zpowers a) : Subgroup _) : Set _) := by
-    rw [hqz, Thm52Aux.centralizer_zpowers_eq]
+    rw [hqz, centralizer_zpowers_om]
     intro z hz
     obtain ⟨x, hx, rfl⟩ := (AChief.mem_qimg_iff (khat X) X z).mp hz
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -268,7 +255,7 @@ theorem perfRes_le_kOf_of_isSolvable_cen (hp : p.Prime) (hsol : sol X = ⊥)
     exact (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
   have hcen' : AChief.qimg (khat X) (X ⊓ Subgroup.centralizer {a}) = AChief.qimg (khat X) X := by
     have := himg
-    rw [Thm52Aux.centralizer_zpowers_eq] at this
+    rw [centralizer_zpowers_om] at this
     rw [this]
     exact inf_eq_left.mpr htriv
   have hsolq : Group.IsSolvable ↥(AChief.qimg (khat X) X) := by
@@ -288,7 +275,7 @@ theorem perfRes_le_kOf_of_isSolvable_cen (hp : p.Prime) (hsol : sol X = ⊥)
   have hperfN : perfRes X ≤ khat X := by
     rintro _ ⟨y, hy, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hle (by exact hy))
-  exact (le_perfRes_of_isPerfect (isPerfect_perfRes X) hperfN).trans
+  exact (Sec6S33.le_perfRes_of_isPerfect (Sec6S33.isPerfect_perfRes X) hperfN).trans
     (perfRes_khat_le_kOf hsol hOut)
 
 end Components

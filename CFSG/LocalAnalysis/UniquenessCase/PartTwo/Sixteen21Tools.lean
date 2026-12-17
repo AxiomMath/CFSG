@@ -23,16 +23,6 @@ private abbrev conjAction (C : Subgroup G) : MulAction ↥C G where
       (a : G) * ((b : G) * g * (b : G)⁻¹) * (a : G)⁻¹
     simp [mul_assoc]
 
-private theorem one_le_pRank_of_dvd_card {Q : Type*} [Group Q] [Finite Q] (J : Subgroup Q)
-    {r : ℕ} (hr : r.Prime) (hd : r ∣ Nat.card J) : 1 ≤ CFSG.Open.pRank r J := by
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' r hd
-  have hx' : orderOf (x : Q) = r := (Subgroup.orderOf_coe x).trans hx
-  refine CFSG.SectionRank.le_pRank (p := r) (H := J) (E := Subgroup.zpowers (x : Q)) (k := 1)
-    hr.one_lt (Subgroup.zpowers_le.2 x.2) ?_ ?_
-  · exact CFSG.Open.isElemAbelian_zpowers (by rw [← hx']; exact pow_orderOf_eq_one (x : Q))
-  · rw [Nat.card_zpowers, hx', pow_one]
-
 theorem one_le_pRank_of_mem_small {M V₀ : Subgroup G} (hMV₀ : M ≤ normalizer (V₀ : Set G))
     (hV₀ : Nat.card V₀ ≤ 4) {p : ℕ} (hp : p.Prime) (hrk : 2 ≤ CFSG.Open.pRank p M) {v : G}
     (hv : v ∈ V₀) (hv1 : v ≠ 1) :

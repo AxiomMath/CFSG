@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsNoFrobGL
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsFourL34
-public import Certificates.Certificate22214
+import Certificates.Kernel.LocalComp.L34T1.Glue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsNoFrobCertInputs
 
 public section
 
@@ -19,7 +20,7 @@ structure NoFrobParts : Prop where
       comp 42 (comp 42 (comp 42 x7T u) (x7Pow x7T 6)) u
 
 theorem noFrobParts : NoFrobParts := by
-  have h := Certificates.certificate22214
+  have h := CertificateChecks.KernelLC.L34T1.frob_true
   simp only [noFrobOK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne,
     Array.all_eq_true_iff_forall_mem] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h

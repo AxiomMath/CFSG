@@ -38,7 +38,7 @@ theorem twoPart_fixNum_quotient {H : Type*} [Group H] [Finite H] (Z : Subgroup H
     rw [hCD]
     unfold twoPart
     rw [Nat.factorization_mul (Nat.card_pos (α := g.ker)).ne' (Nat.card_pos (α := D)).ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd (by
+      add_apply, Nat.factorization_eq_zero_of_not_dvd (by
         rintro ⟨c, hc⟩
         exact (Nat.not_even_iff_odd.2 hker) ⟨c, by omega⟩), zero_add]
   have h3 : twoPart (Nat.card C') = twoPart (Nat.card D) := by
@@ -243,23 +243,6 @@ section Inner
 
 @[expose] def InnFree (p : ℕ) {R : Type*} [Group R] (F : Set (MulAut R)) : Prop :=
   ∀ f ∈ F, orderOf f = p → f ∉ (MulAut.conj : R →* MulAut R).range
-
-theorem congr_mem_range_conj {R S : Type*} [Group R] [Group S] (e : R ≃* S) (f : MulAut R) :
-    MulAut.congr e f ∈ (MulAut.conj : S →* MulAut S).range ↔
-      f ∈ (MulAut.conj : R →* MulAut R).range := by
-  constructor
-  · rintro ⟨q, hq⟩
-    refine ⟨e.symm q, MulEquiv.ext fun g => e.injective ?_⟩
-    have h := congrArg (fun β : MulAut S => β (e g)) hq
-    simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-      MulEquiv.symm_apply_apply, map_mul, map_inv, MulEquiv.apply_symm_apply] at h ⊢
-    exact h
-  · rintro ⟨r, hr⟩
-    refine ⟨e r, MulEquiv.ext fun s => ?_⟩
-    have h := congrArg (fun β : MulAut R => β (e.symm s)) hr
-    simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply] at h ⊢
-    rw [← h]
-    simp
 
 end Inner
 

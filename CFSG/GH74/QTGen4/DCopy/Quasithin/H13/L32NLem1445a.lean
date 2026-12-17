@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444o
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -147,7 +148,7 @@ theorem lemma1445Two_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
     lemma1444One_of_inputs_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest G T L V h hext h32 hG2
   obtain ⟨hHKT, -⟩ :=
     lemma1444Seven_of_inputs_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest G T L V h hext h32 hG2
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   obtain ⟨V₂, g, hV₂, hgP, hgH⟩ := h.exists_plane_and_g_F4 h13322 hV (exist1282g_F4 h1222)
   obtain ⟨D, Q₁, Q₂, S⟩ :=
@@ -160,7 +161,7 @@ theorem lemma1445Two_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
   set K := oTwoUpper H with hKdef
   have hKH : K ≤ H := oTwoUpper_le H
   have hTS := h.isSylowTwoOf_l32nH_F4 hV
-  have hQT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTS
+  have hQT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTS
   refine ⟨imageOTwoQuot H K, ?_, hKel, hK9, ?_⟩
   ·
     have hKn : (K.subgroupOf H).Normal :=
@@ -192,7 +193,7 @@ theorem lemma1445Two_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
     · exact fun x hx => ⟨hQT hx.2, hx.1⟩
 
   have hTN : T ≤ Subgroup.normalizer (K : Set G) := hTS.1.trans (le_normalizer_oTwoUpper H)
-  have hprod := L32NSet14.card_sup_mul_card_inf hTN
+  have hprod := L32A.TJ1.card_sup_mul_card_inf hTN
   have hsup : T ⊔ K = H := by rw [sup_comm, ← hHKT]
   rw [hsup, hTK, hT64] at hprod
   have hKcard := card_eq_card_imageOTwoQuot_mul H K hKH

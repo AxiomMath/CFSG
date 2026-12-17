@@ -3,17 +3,14 @@ module
 public import Mathlib.LinearAlgebra.Center
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
 namespace CFSG.Quasithin.H13.Mult
 
 open Module
-
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 section Y
 
@@ -30,27 +27,12 @@ theorem eq_zero_or_eq_id_of_commute (hd : 2 ≤ finrank (ZMod 2) Y) {φ : Y →�
     show φ * _ = _ * φ
     refine LinearMap.ext fun y => ?_
     exact hφ (LinearEquiv.transvection h0) y
-  rcases zmod_two_eq_zero_or_one (a : ZMod 2) with h | h
+  rcases zmod2_cases (a : ZMod 2) with h | h
   · left
     rw [ha, Subring.smul_def, h, zero_smul]
   · right
     rw [ha, Subring.smul_def, h, one_smul]
     rfl
-
-omit [Module.Finite (ZMod 2) Y] in
-theorem exists_linearEquiv_apply_eq {y₀ y : Y} (hy₀ : y₀ ≠ 0) (hy : y ≠ 0) :
-    ∃ τ : Y ≃ₗ[ZMod 2] Y, τ y₀ = y := by
-  let f := (LinearEquiv.toSpanNonzeroSingleton (ZMod 2) Y y₀ hy₀).symm.trans
-    (LinearEquiv.toSpanNonzeroSingleton (ZMod 2) Y y hy)
-  obtain ⟨g, hg⟩ := Submodule.exists_linearEquiv_restrict_eq f
-  refine ⟨g, ?_⟩
-  have h1 := hg ⟨y₀, Submodule.mem_span_singleton_self y₀⟩
-  have h2 : f ⟨y₀, Submodule.mem_span_singleton_self y₀⟩ =
-      ⟨y, Submodule.mem_span_singleton_self y⟩ := by
-    simp only [f, LinearEquiv.trans_apply]
-    rw [← LinearEquiv.toSpanNonzeroSingleton_one (ZMod 2) Y y₀ hy₀, LinearEquiv.symm_apply_apply,
-      LinearEquiv.toSpanNonzeroSingleton_one]
-  rw [← h1, h2]
 
 end Y
 
@@ -351,7 +333,8 @@ theorem eq_one_of_theta_eq_one [Finite E] {e : ↥(Cent Ls)} (he : theta h hc hb
     refine LinearMap.ext fun x => ?_
     have := LinearEquiv.congr_fun he x
     rw [theta_apply] at this
-    rw [Matrix.toLin'_apply, this, Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, this, Matrix.toLin'_apply',
+      Matrix.mulVecLin_one]
     rfl
   apply Subtype.ext
   refine LinearEquiv.ext fun x => ?_

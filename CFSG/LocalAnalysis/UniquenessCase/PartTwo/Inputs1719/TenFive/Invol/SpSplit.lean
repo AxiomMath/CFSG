@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpCases
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.SpHeis_2
 
 public section
 
@@ -14,10 +15,6 @@ variable {r : ℕ} {K : Type} [Field K]
 private lemma spForm_smul_left (s : K) (y z : Fin r ⊕ Fin r → K) :
     spForm (s • y) z = s * spForm y z := by
   rw [spForm, spForm, smul_dotProduct, smul_eq_mul]
-
-private lemma spForm_smul_right (t : K) (y z : Fin r ⊕ Fin r → K) :
-    spForm y (t • z) = t * spForm y z := by
-  rw [spForm, spForm, mulVec_smul, dotProduct_smul, smul_eq_mul]
 
 private lemma spForm_smul (s t : K) (y z : Fin r ⊕ Fin r → K) :
     spForm (s • y) (t • z) = s * t * spForm y z := by

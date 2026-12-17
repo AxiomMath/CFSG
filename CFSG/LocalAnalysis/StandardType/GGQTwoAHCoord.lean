@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAHL
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -88,9 +90,6 @@ private lemma ggQ2_AH_prefixSum_single {m : ℕ} (i j : Fin m) (c : ZMod 3) :
     have hne : j ≠ b := by intro hbj; exact h (hbj ▸ hb')
     simp [hne]
 
-private lemma ggQ2_AH_fin_eq_nat {n : ℕ} {i j : Fin n} : i = j ↔ (i : ℕ) = (j : ℕ) :=
-  Fin.ext_iff
-
 private lemma ggQ2_AH_fin_cast_eq {n : ℕ} {i j : Fin n} :
     ((⟨(i : ℕ), Nat.lt_succ_of_lt i.isLt⟩ : Fin (n + 1)) =
       ⟨(j : ℕ), Nat.lt_succ_of_lt j.isLt⟩) ↔ (i : ℕ) = (j : ℕ) := by
@@ -125,7 +124,7 @@ private lemma ggQ2_AH_prefixSum_root (n : ℕ) (i j : Fin n) :
     ggQ2_AH_prefixSum (n + 1) ⟨(i : ℕ), Nat.lt_succ_of_lt i.isLt⟩ (ggQ2_AH_root n j) =
       if i = j then 1 else 0 := by
   rw [ggQ2_AH_root, map_sub, ggQ2_AH_prefixSum_single, ggQ2_AH_prefixSum_single]
-  simp only [ggQ2_AH_fin_le, ggQ2_AH_fin_succ_le, ggQ2_AH_fin_eq_nat]
+  simp only [ggQ2_AH_fin_le, ggQ2_AH_fin_succ_le, Fin.ext_iff]
   by_cases hij : (i : ℕ) = (j : ℕ)
   · have h : ¬ ((j : ℕ) + 1 ≤ (i : ℕ)) := by omega
     rw [ite_eq_left (le_of_eq hij.symm), ite_eq_right h, ite_eq_left hij]
@@ -156,7 +155,7 @@ private lemma ggQ2_AH_prefix_det_ne_zero (n : ℕ) :
 
 private lemma ggQ2_AH_root_linearIndependent (n : ℕ) :
     LinearIndependent (ZMod 3) (ggQ2_AH_root n) := by
-  apply linearIndependent_of_det_ne_zero (h := ggQ2_AH_root n)
+  apply alg_linearIndependent_of_det_ne_zero (h := ggQ2_AH_root n)
     (α := fun i => ggQ2_AH_prefixSum (n + 1) ⟨(i : ℕ), Nat.lt_succ_of_lt i.isLt⟩)
   exact ggQ2_AH_prefix_det_ne_zero n
 
@@ -234,7 +233,7 @@ lemma ggQ2_AH_dot_root_root (n : ℕ) (i j : Fin n) :
         else if (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) then -1 else 0) := by
   rw [ggQ2_AH_root, ggQ2_AH_root, sub_dotProduct, dotProduct_sub, dotProduct_sub,
     ggQ2_AH_single_dot, ggQ2_AH_single_dot, ggQ2_AH_single_dot, ggQ2_AH_single_dot]
-  simp only [ggQ2_AH_fin_eq_nat]
+  simp only [Fin.ext_iff]
   by_cases hij : (i : ℕ) = (j : ℕ)
   · rw [ite_eq_left hij, ite_eq_right (by omega : ¬ (i : ℕ) = (j : ℕ) + 1),
       ite_eq_right (by omega : ¬ (i : ℕ) + 1 = (j : ℕ)),
@@ -273,10 +272,6 @@ lemma ggQ2_AH_dot_root_cartan {D : GGQ2Lin 3} {n : ℕ} (e : Fin n ≃ D.ι)
         rw [ggQ2_A_label, ite_eq_right hij, ite_eq_right hlab]
       have hc := ggQ2_AH_cartan_of_label2 e hA hij hA2
       rw [hc]; decide
-
-lemma ggQ2_AH_dot_apply {m : ℕ} (c v : GGBCV m) :
-    ggBCDot c v = c ⬝ᵥ v := by
-  simp [ggBCDot, LinearMap.sum_apply, LinearMap.proj_apply, dotProduct]
 
 theorem ggQ2_AH_coord (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn1 : 1 ≤ n)
     (e : Fin n ≃ D.ι)
@@ -326,11 +321,11 @@ theorem ggQ2_AH_coord (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn1 : 1 ≤ n)
       rw [h1, hbτ]
       change (D.cartan (e i) (e j) : ZMod 3) =
         ggBCDot (ggQ2_AH_root n i) (ggQ2_AH_root n j)
-      rw [ggQ2_AH_dot_apply]
+      rw [ggQ2x_ggBCDot_apply]
       exact (ggQ2_AH_dot_root_cartan e hA i j).symm
     rw [hroot]
     simp only [LinearMap.comp_apply]
-    rw [ggQ2_AH_dot_apply]
+    rw [ggQ2x_ggBCDot_apply]
     rfl
 
 end CFSG.StandardType

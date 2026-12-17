@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoKey
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -19,14 +21,6 @@ private theorem tor_nsmul (hζ : ζ ^ 3 = 1) (m : ℕ) (f : Fin F.s → ZMod 3) 
   induction m with
   | zero => rw [zero_nsmul, F.tor_zero, pow_zero]
   | succ m ih => rw [succ_nsmul, F.tor_add hζ, ih, pow_succ]
-
-omit [Finite K] [CharP K 2] in
-private theorem tor_smul (hζ : ζ ^ 3 = 1) (κ : ZMod 3) (f : Fin F.s → ZMod 3) :
-    F.tor (κ • f) = (F.tor f : StatedSp n K) ^ κ.val := by
-  rw [show κ • f = κ.val • f by
-    ext i
-    rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, nsmul_eq_mul, ZMod.natCast_zmod_val]]
-  exact tor_nsmul F hζ κ.val f
 
 private theorem fix_of_mem_spFixedFactor (hK : Nat.card K = 2) {x g : StatedSp n K}
     (hg : g ∈ spFixedFactor x) {v : Fin n ⊕ Fin n → K}
@@ -158,7 +152,7 @@ theorem mem_spFixedFactor_of_disjoint (hK : Nat.card K = 2) (hζo : IsPrimitiveR
 theorem eq_one_of_forall_mem_spFixedFactor (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
     {ι : Type*} (fs : ι → Fin F.s → ZMod 3) (hcover : ∀ i, ∃ j, fs j i ≠ 0) {g : StatedSp n K}
     (hg : ∀ j, g ∈ spFixedFactor (F.tor (fs j))) : g = 1 := by
-  refine eq_of_spEnd_eq' fun v => ?_
+  refine LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => ?_
   rw [spEnd_one_apply]
   obtain ⟨d, rfl⟩ := F.Φ.surjective v
   have hsingle : ∀ (i : Fin F.s) (u : L), spEnd g (F.Φ (Pi.single i u)) = F.Φ (Pi.single i u) := by

@@ -21,6 +21,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RC1Neg
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RFlag
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4RFive
 public import CFSG.Certificates.Kernel.TcRes.C3TreeSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -37,7 +41,7 @@ theorem swOK_rec {U RC L M LF : ℕ → ℕ} {REPS START q : ℕ}
     (hsw : swOK U RC L M LF REPS START q = true) :
     ∀ p, fld START 16 q ≤ p → p < fld START 16 (q + 1) →
       p < fld START 16 75 ∧ pq (prec LF p) = q := by
-  simp only [swOK, strictB_eq, andB_eq_true, nsub, Nat.succ_eq_add_one] at hsw
+  simp only [swOK, strictB_eq, andB_eq_true, CFSG.r_sub, Nat.succ_eq_add_one] at hsw
   have key : ∀ c p prev, swWalk L M LF (kq U RC REPS q) q (fld START 16 75) c p prev = true →
       ∀ t < c, p + t < fld START 16 75 ∧ pq (prec LF (p + t)) = q := by
     intro c
@@ -47,7 +51,7 @@ theorem swOK_rec {U RC L M LF : ℕ → ℕ} {REPS START q : ℕ}
       intro p prev h t ht
       change swStep L M LF (kq U RC REPS q) q (fld START 16 75) p prev
         (swWalk L M LF (kq U RC REPS q) q (fld START 16 75) c (p + 1)) = true at h
-      simp only [swStep, strictB_eq, andB_eq_true, blt_eq_true, beq_eq_true, nadd, nmul] at h
+      simp only [swStep, strictB_eq, andB_eq_true, blt_eq_true, beq_eq_true, CFSG.r_add, CFSG.r_mul] at h
       rcases t with _ | t
       · exact ⟨by simpa using h.1, by simpa using h.2.1⟩
       · have := ih (p + 1) _ h.2.2.2.2.2.2 t (by omega)
@@ -61,16 +65,6 @@ theorem c1_tot : fld C1P.START 16 75 ≤ 1872 := by decide +kernel
 
 theorem rep23_id : ∀ m < 6, tf (Nat.land (Nat.shiftRight C1.REPS (23 * 42)) M42) m = m := by
   decide +kernel
-
-theorem c1_neg_mem {τ : Tag}
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i : KernelComponent χ}
-    {α : Fin τ.rank → ℤ} (hα : α ∈ componentRoots χ i) : -α ∈ componentRoots χ i := by
-  obtain ⟨hα', rfl⟩ := hα
-  have hneg : -α ∈ kernelRoots χ := ⟨IsRoot.neg hα'.1, chi_neg hα'.2⟩
-  refine ⟨hneg, (mk_eq_of_iform_ne_zero (α := ⟨α, hα'⟩) (β := ⟨-α, hneg⟩) ?_).symm⟩
-  change iform α (-α) ≠ 0
-  rw [iform_neg_right]
-  exact neg_ne_zero.2 (iform_self_pos_of_isRoot hα'.1).ne'
 
 theorem tcDataOK_conj {τ : Tag}
     (g : WeylGroup τ) {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
@@ -136,12 +130,12 @@ theorem mleaf_walk {W T M : ℕ} {ok : ℕ → Bool} : ∀ n p rest,
     rw [strictB_eq, andB_eq_true] at h
     rcases i with _ | i
     · have h1 := h.1
-      rw [orB_eq_true, ble_eq_true] at h1
+      rw [orB_eq_true, ble_gl] at h1
       rcases h1 with h1 | h1
       · omega
       · simpa using h1
     · have := ih (Nat.succ p) (Nat.shiftRight rest W) h.2 i (by omega) (by omega)
-      rw [nshr, nshr, ← Nat.shiftRight_add, show W + W * i = W * (i + 1) by ring] at this
+      rw [Nat.shiftRight_eq, Nat.shiftRight_eq, ← Nat.shiftRight_add, show W + W * i = W * (i + 1) by ring] at this
       exact this
 
 open CFSG.KC.TcRes.Lane in
@@ -159,14 +153,14 @@ theorem ml_of_leaf {RT X Y ADJ POS DEC NEG PW START : ℕ} {RC LS LF AS : ℕ �
     16 _ _ hl (p % 16) (Nat.mod_lt _ (by norm_num)) (by
       change p / 16 * 16 + p % 16 < fld START 16 75
       omega)
-  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [nshr, Nat.shiftRight_eq_div_pow]
+  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow]
   have e2 : Nat.land p 15 = p % 16 := by
-    rw [nland]
+    rw [raw_land]
     exact Nat.and_two_pow_sub_one_eq_mod p 4
   have e3 : prec LF p = Nat.land (Nat.shiftRight (LF (p / 16)) (547 * (p % 16))) M547 := by
     change Nat.land (Nat.shiftRight (LF (Nat.shiftRight p 4)) (Nat.mul (Nat.land p 15) 547))
       M547 = _
-    rw [e1, e2, nmul, mul_comm]
+    rw [e1, e2, r_mul, mul_comm]
   rw [e3]
   exact orB_eq_true.1 h
 
@@ -277,7 +271,7 @@ theorem e6Dv : DatumRaw Tag.E6 72 (vecOf Tag.E6.rank E6.V) (fun g v => rtv E6.RT
     (fun g v => Nat.beq (fld (fld E6.ADJ 72 g) 1 v) 1) (fun i => fld E6.NEG 7 i) :=
   { e6D with
     refl := fun g hg v hv => by
-      rw [rtv_eq_fld _ _ _ hv]
+      rw [CFSG.KC.TcRes.rtv_eq _ _ _ hv]
       exact e6D.refl g hg v hv }
 
 theorem e6_ycl' : ∀ m < 6, ∀ j < 12, fld (E6.yc m) 16 j ≤ 3 := by decide +kernel
@@ -346,7 +340,7 @@ theorem c1_rep_surv {q : ℕ}
     rw [hφ, hφ, ← iform_smul w x y]
     rcases hε with h | h <;> rw [h]
     · simp only [one_smul]
-    · simp only [neg_one_smul, iform_neg_right]
+    · simp only [neg_one_smul, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]
       simp [iform, Finset.sum_neg_distrib]
   have hph : ∀ g < 72, vecOf Tag.E6.rank E6.V (phq C1P.PW E6.NEG q g) =
       φ (vecOf Tag.E6.rank E6.V g) := by
@@ -364,7 +358,7 @@ theorem c1_rep_surv {q : ℕ}
   have hmv01 : Nat.land (Nat.shiftRight (prec C1P.LF p) 27) 1 = 0 ∨
       Nat.land (Nat.shiftRight (prec C1P.LF p) 27) 1 = 1 := by
     have : Nat.land (Nat.shiftRight (prec C1P.LF p) 27) 1 < 2 := by
-      rw [nland]
+      rw [raw_land]
       exact lt_of_le_of_lt Nat.and_le_right (by norm_num)
     omega
   rcases hmv01 with hmv | hmv
@@ -404,7 +398,7 @@ theorem c1_rep_surv {q : ℕ}
       exact hγ0.1
     obtain ⟨C, rt, hg0C, hrtC, hCΦ, hconn, hcl, holen0, holen⟩ := hblk g0 hg0
     obtain ⟨i, hi⟩ := exists_componentRoots_eq_image himg hCΦ hrtC hconn hcl
-    have hiJ : i = iJ := eq_of_mem_componentRoots (hi ▸ Set.mem_image_of_mem _ hg0C) hγ0
+    have hiJ : i = iJ := LieType.Chevalley.eq_of_mem_componentRoots (hi ▸ Set.mem_image_of_mem _ hg0C) hγ0
     subst hiJ
     rcases holen with h1 | ⟨jb, hjb⟩
     ·
@@ -434,7 +428,7 @@ theorem c1_rep_surv {q : ℕ}
         fun g hg => hρφ _ (e6D.isRoot g hg)
       obtain ⟨iJ', hiJ', hdJ⟩ := tcDataOK_of_compRaw e6Dv hsym1 ρ φ hker hform himg hphN hph
         hρv hcJ hkJ
-      have hiJ'' : iJ' = i := eq_of_mem_componentRoots
+      have hiJ'' : iJ' = i := LieType.Chevalley.eq_of_mem_componentRoots
         (hiJ' ▸ Set.mem_image_of_mem _ hrtC) (hi ▸ Set.mem_image_of_mem _ hrtC)
       rw [hiJ''] at hdJ
       obtain ⟨hxv, hcover⟩ := c1_lines hred hspan
@@ -559,7 +553,7 @@ theorem c1_surv {b : ℕ} (hb : b < 3)
         (componentRoots (tcChiPl Tag.E6 3 (P.map (tcrDualLin h 3))) iJ') = 1 := by
       refine componentOrbitLength_eq_one_of_neg
         (CFSG.StandardType.LieKnownR2.ExcPos.kernelRoots_finite.subset fun α hα => hα.1)
-        (fun γ hγ => c1_neg_mem hγ) (fun γ hγ => hneg γ hγ.1.1)
+        (fun γ hγ => ComponentClassification.ExcSelector.neg_mem_componentRoots hγ) (fun γ hγ => hneg γ hγ.1.1)
     have h2 := hS'.1
     omega
   push Not at hid
@@ -767,14 +761,14 @@ theorem ml8_of_leaf {ADJ POS DEC PW : ℕ} {RC BS LS LF AS : ℕ → ℕ}
     16 _ _ hl (p % 16) (Nat.mod_lt _ (by norm_num)) (by
       change p / 16 * 16 + p % 16 < 1612
       omega)
-  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [nshr, Nat.shiftRight_eq_div_pow]
+  have e1 : Nat.shiftRight p 4 = p / 16 := by rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow]
   have e2 : Nat.land p 15 = p % 16 := by
-    rw [nland]
+    rw [raw_land]
     exact Nat.and_two_pow_sub_one_eq_mod p 4
   have e3 : prec5 LF p = Nat.land (Nat.shiftRight (LF (p / 16)) (448 * (p % 16))) M448 := by
     change Nat.land (Nat.shiftRight (LF (Nat.shiftRight p 4)) (Nat.mul (Nat.land p 15) 448))
       M448 = _
-    rw [e1, e2, nmul, mul_comm]
+    rw [e1, e2, r_mul, mul_comm]
   rw [e3]
   exact orB_eq_true.1 h
 
@@ -854,6 +848,7 @@ theorem lam_inj {vec : ℕ → Fin Tag.E8.rank → ℤ} {T0 B PV MW r : ℕ}
 
 theorem c2_ls_mid : ∀ l < 1010, C2M.LS (1038 + l) = 0 := by decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem c2_ls_hi : ∀ l < 2048, C2M.LS (2048 + l) = C2M.LS l := by decide +kernel
 
 theorem c2_hls : ∀ l < 4096, C2M.LS l = 0 ∨
@@ -935,7 +930,7 @@ theorem c2_phi0_surv {s : ℕ}
   have hmv01 : Nat.land (Nat.shiftRight (prec5 C2P.LF p) 21) 1 = 0 ∨
       Nat.land (Nat.shiftRight (prec5 C2P.LF p) 21) 1 = 1 := by
     have : Nat.land (Nat.shiftRight (prec5 C2P.LF p) 21) 1 < 2 := by
-      rw [CFSG.KC.TcRes.Lane.nland]
+      rw [raw_land]
       exact lt_of_le_of_lt Nat.and_le_right (by norm_num)
     omega
   rcases hmv01 with hmv | hmv
@@ -975,7 +970,7 @@ theorem c2_phi0_surv {s : ℕ}
       exact hγ0.1
     obtain ⟨C, rt, hg0C, hrtC, hCΦ, hconn, hcl, -, holen⟩ := hblk g0 hg0
     obtain ⟨i, hi⟩ := exists_componentRoots_eq_image himg hCΦ hrtC hconn hcl
-    have hiJ : i = iJ := eq_of_mem_componentRoots (hi ▸ Set.mem_image_of_mem _ hg0C) hγ0
+    have hiJ : i = iJ := LieType.Chevalley.eq_of_mem_componentRoots (hi ▸ Set.mem_image_of_mem _ hg0C) hγ0
     subst hiJ
     rcases holen with h1 | ⟨blk, hjb⟩
     · have hrN : rt < 240 := ((hCΦ hrtC : rt ∈ mset 240 _)).1
@@ -1002,7 +997,7 @@ theorem c2_phi0_surv {s : ℕ}
           (fun g hg j => (root_lanes (n := 8) (by norm_num) (ch715750all.e8_root g hg)).2.2.1 j)
           e8_qb hjb
       obtain ⟨iJ', hiJ', hdJ⟩ := tcDataOK5_of_compRaw e8D ρ hker hform himg hphN hphρ hcJ hks
-      have hiJ'' : iJ' = i := eq_of_mem_componentRoots
+      have hiJ'' : iJ' = i := LieType.Chevalley.eq_of_mem_componentRoots
         (hiJ' ▸ Set.mem_image_of_mem _ hrtC) (hi ▸ Set.mem_image_of_mem _ hrtC)
       rw [hiJ''] at hdJ
       have hind : ∀ a b : ZMod 5, a • lam B (v5 (Nat.land (prec5 C2P.LF p) 1023)) +
@@ -1709,7 +1704,7 @@ theorem c3_lineΦ (hp : 13 ≤ p)
   have hR : ∀ k < 12, fld C3.REPS 8 k < 240 := fun k hk => (c3_reps k hk).1
   have hcls := cls_spec c3_hVl hR ch715752.cls
   intro g
-  simp only [mset, Set.mem_ofPred_eq, Set.mem_singleton_iff, forall_eq, Lane.bit_iff, Lane.nlor,
+  simp only [mset, Set.mem_ofPred_eq, Set.mem_singleton_iff, forall_eq, Lane.bit_iff, CFSG.raw_lor,
     Nat.testBit_or, Bool.or_eq_true]
   refine and_congr_right fun hg => ?_
   have hpb := pbE_spec c3_hVl hg (pbW_spec ch715750all.c3_root g hg)
@@ -1859,7 +1854,7 @@ theorem c3_base :
   obtain ⟨iJ0, hiJ0, hdJ⟩ := c3_comp (Q := (P : Set (Fin Tag.E8.rank → ZMod p))) hiso hρ hφ
     hfrob (c3_planeΦ hp13 hF4 hρ hφ hP2 hfrob h0 h2) (lnJ_spec ch715752.lineJ).1
   have hJeq : iJ0 = iJ :=
-    eq_of_mem_componentRoots (by rw [hiJ0]; exact Set.mem_image_of_mem _ (ha0 12 (by norm_num)))
+    LieType.Chevalley.eq_of_mem_componentRoots (by rw [hiJ0]; exact Set.mem_image_of_mem _ (ha0 12 (by norm_num)))
       ha
   subst hJeq
   have hdJ2 : 2 ≤ (tkCd5 (Nat.shiftRight (C3.LPs 12) 240)).r := by
@@ -1877,7 +1872,7 @@ theorem c3_base :
     obtain ⟨i, hi, -⟩ := c3_comp (Q := {x}) hiso hρ hφ hfx
       (c3_lineSG hp13 hF4 hρ hφ hP2 hfrob h0 h2 hxP hex) (lnJ_spec ch715752.lineJ).1
     have hie : i = ix :=
-      eq_of_mem_componentRoots (by rw [hi]; exact Set.mem_image_of_mem _ (ha0 12 (by norm_num)))
+      LieType.Chevalley.eq_of_mem_componentRoots (by rw [hi]; exact Set.mem_image_of_mem _ (ha0 12 (by norm_num)))
         (hJx ha)
     subst hie
     exact hne (hi.trans hiJ0.symm)
@@ -1885,7 +1880,7 @@ theorem c3_base :
   obtain ⟨i, hi, hdx⟩ := c3_comp (Q := {x}) hiso hρ hφ hfx
     (c3_lineΦ hp13 hF4 hρ hφ hP2 hfrob h0 h2 hxP hx0 hk hkx) (ch715750all.c3_line k hk)
   have hie : i = ix :=
-    eq_of_mem_componentRoots (by rw [hi]; exact Set.mem_image_of_mem _ (ha0 k (by omega)))
+    LieType.Chevalley.eq_of_mem_componentRoots (by rw [hi]; exact Set.mem_image_of_mem _ (ha0 k (by omega)))
       (hJx ha)
   subst hie
   have hdx2 : 2 ≤ (tkCd5 (Nat.shiftRight (C3.LPs k) 240)).r := by
@@ -2032,7 +2027,7 @@ theorem certificate715752_of_checks :
     have hδ' : ψ δ ∈ componentRoots (tcChiPl Tag.E8 p (P.map (tcrDualLin h p))) j := by
       rw [← hj]
       exact ⟨δ, hδ, hρ' δ⟩
-    exact iform_eq_zero_of_mem_componentRoots' hij hγ hδ'
+    exact LieType.Chevalley.iform_eq_zero_of_ne_class hij hγ hδ'
   obtain ⟨a, haJ, b, hbJ, hab1⟩ := hab
   have haJ' : h • a ∈ componentRoots (tcChiPl Tag.E8 p (P.map (tcrDualLin h p))) iJ' := by
     rw [hiJ']

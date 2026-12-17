@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4D4Main
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Inv
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Parts
 public import CFSG.Sporadic.J4.QT2LocHBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -199,9 +200,6 @@ theorem complete_of_pentagon_cover_b
     _ = (((V'.map (cm g)).map (cm k)).map (cm c⁻¹)) := by rw [hg]
     _ = V'.map (cm (c⁻¹ * k * g)) := by rw [map_cm_map_cm, map_cm_map_cm]
 
-theorem not_sq_dvd_card_J_b (hF : J4Basic) : ¬ 5 ^ 2 ∣ Nat.card ↥J :=
-  Dec2.five_sq_not_dvd_card_J_b hF
-
 theorem j4GlobalRad_of_verdict_b (hF : J4Basic) (h : J4VVerdict) : J4GlobalRad := by
   intro L hL hLp hnH hno
   have hcore : D5Core L := by
@@ -214,7 +212,7 @@ theorem j4GlobalRad_of_verdict_b (hF : J4Basic) (h : J4VVerdict) : J4GlobalRad :
       exact exists_orderOf_five α hα
     have hxN : x ∈ Subgroup.normalizer ((pCoreOf 2 L : Subgroup ↥J) : Set ↥J) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hxL
-    have hR := radV_of_classRad (not_sq_dvd_card_J_b hF) hcr hxN hx5
+    have hR := radV_of_classRad (CFSG.QuasithinUnique.A5.Dec2.five_sq_not_dvd_card_J_b hF) hcr hxN hx5
     exact ⟨hR.1, x, hxL, hx5, hR.2⟩
   · exfalso
     rcases hNo L hL hLp rfl with ⟨g, hg⟩ | ⟨y, hy2, hyc⟩

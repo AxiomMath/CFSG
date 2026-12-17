@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.OddIndex
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,27 +14,11 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog Subgroup
 
-private theorem natCard_Elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-private theorem natCard_perm_fin_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  norm_num
-
 private theorem factorization_two_pow_eleven_mul_fifteen :
     Nat.factorization (2 ^ 11 * 15) 2 = 11 := by
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
-
-private theorem zpow_eq_one_or_self_of_sq_eq_one {H : Type*} [Group H] {x : H}
-    (hx : x ^ 2 = 1) (k : ℤ) : x ^ k = 1 ∨ x ^ k = x := by
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, show x ^ (2 : ℤ) = 1 by simpa using hx, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, show x ^ (2 : ℤ) = 1 by simpa using hx,
-      one_zpow, one_mul, zpow_one]
 
 private theorem mem_sup_zpowers_two {H : Type*} [Group H] {x y w : H}
     (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hcomm : x * y = y * x)
@@ -50,8 +38,8 @@ private theorem mem_sup_zpowers_two {H : Type*} [Group H] {x y w : H}
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
   rw [← hab]
-  rcases zpow_eq_one_or_self_of_sq_eq_one hx m with h1 | h1 <;>
-    rcases zpow_eq_one_or_self_of_sq_eq_one hy n with h2 | h2 <;>
+  rcases zpow_sq_eq hx m with h1 | h1 <;>
+    rcases zpow_sq_eq hy n with h2 | h2 <;>
     rw [h1, h2] <;> simp
 
 private theorem natCard_of_isShapeTwoTwoSixS5 {X : Type*} [Group X]
@@ -61,15 +49,15 @@ private theorem natCard_of_isShapeTwoTwoSixS5 {X : Type*} [Group X]
   have : N.Normal := hNnorm
   have : (V.subgroupOf N).Normal := hVnorm.subgroupOf N
   have hcardV : Nat.card V = 2 ^ 2 := by
-    rw [Nat.card_congr (Classical.choice hVE).toEquiv, natCard_Elem2]
+    rw [Nat.card_congr (Classical.choice hVE).toEquiv, card_Elem2_eq]
   have hcardNV : Nat.card (N ⧸ V.subgroupOf N) = 2 ^ 6 := by
-    rw [Nat.card_congr (Classical.choice hNVE).toEquiv, natCard_Elem2]
+    rw [Nat.card_congr (Classical.choice hNVE).toEquiv, card_Elem2_eq]
   have hcardN : Nat.card N = 2 ^ 8 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (V.subgroupOf N), hcardNV,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVN).toEquiv, hcardV]
     norm_num
   have hcardXN : Nat.card (X ⧸ N) = 120 := by
-    rw [Nat.card_congr (Classical.choice hXNE).toEquiv, natCard_perm_fin_five]
+    rw [Nat.card_congr (Classical.choice hXNE).toEquiv, card_perm_five]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hcardXN, hcardN]
   norm_num
 
@@ -100,7 +88,7 @@ theorem exists_isConj_z_of_labelled (hI : TwoHSInterface) (hS : SuborbitFacts) {
   have hfacH : (Nat.card ↥(Gx a)).factorization 2 = 11 := by
     rw [hF.card_eq, show 2 ^ 11 * 3 ^ 2 * 5 ^ 3 * 7 * 11 = 2 ^ 11 * (3 ^ 2 * 5 ^ 3 * 7 * 11)
         by ring,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.factorization_pow_self (by norm_num : Nat.Prime 2),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3 ^ 2 * 5 ^ 3 * 7 * 11)]
   have hcardfacT : Nat.card T = 2 ^ (Nat.card ↥(Gx a)).factorization 2 := by
@@ -178,7 +166,7 @@ theorem exists_isConj_z_of_labelled (hI : TwoHSInterface) (hS : SuborbitFacts) {
     have hwa' : w = a := by
       have h2 := congrArg (fun x : ↥(Gx a) => (x : G)) hh
       simpa [w', GxSelf] using h2
-    exact not_isConj_of_isF5Type hI h ((hwa' ▸ hConj_zw).symm)
+    exact not_isConj_of_isF5Type' hI h ((hwa' ▸ hConj_zw).symm)
   rcases hcase with hh | hh | hh | hh
   · exact absurd hh hw'_ne_one
   · exact absurd hh hw'_ne_aH

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFSeventeenTable
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCore
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,7 +44,7 @@ theorem ggCQ_comap_of_injective {H : Type*} [Group H] (f : G →* H) (hf : Funct
 theorem ggCQ_map_of_perfect {H : Type*} [Group H] (ψ : G →* H)
     (hker : ψ.ker ≤ Subgroup.center G) {S : Subgroup G} (hS : Group.IsPerfect S) :
     ggCQ (S.map ψ) = ggCQ S := by
-  obtain ⟨e⟩ := ggCenterQuotEquiv_of_surjective hS (ψ.subgroupMap S)
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hS (ψ.subgroupMap S)
     (ψ.subgroupMap_surjective S) (fun x hx => by
       have h1 : ψ (x : G) = 1 := congrArg Subtype.val hx
       have hxZ := hker h1
@@ -56,7 +60,7 @@ theorem card_eq_ggCQ_mul (S : Subgroup G) :
 theorem odd_card_center_of {S : Subgroup G} [Finite S]
     (hz : ∀ z ∈ S, (∀ y ∈ S, z * y = y * z) → z ^ 2 = 1 → z = 1) :
     Odd (Nat.card (Subgroup.center ↥S)) := by
-  refine LayerFacts.odd_card_of_forall_sq_eq_one fun x hx => ?_
+  refine odd_card_of_forall_sq_eq_one fun x hx => ?_
   have h := hz ((x : S) : G) (x : S).2 (fun y hy => by
     have := Subgroup.mem_center_iff.mp x.2 ⟨y, hy⟩
     exact (congrArg Subtype.val this).symm) (by
@@ -97,24 +101,20 @@ theorem ggAKFG_not_excThree {G : Type} [Group G] {C : Subgroup G}
         IsEmpty ((↥C ⧸ Subgroup.center ↥C) ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨h1, h2, h3⟩ := h
   exact ⟨fun hD => h1 (ggAKFT_card_of_dFourTwo hD), fun hU => h2 (ggAKFL_card_of_uFourTwo hU),
-    ⟨fun e => h3 ((Nat.card_congr e.toEquiv).trans ggAKFL_card_alternatingGroup_six)⟩⟩
+    ⟨fun e => h3 ((Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)⟩⟩
 
 end Orders
 
 section Arith
-
-theorem ggAKFG_le_of_two_pow_dvd {k e n : ℕ} (hn : Odd n) (h : 2 ^ k ∣ 2 ^ e * n) : k ≤ e :=
-  (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp
-    ((Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hn)).dvd_of_dvd_mul_right h)
 
 theorem ggAKFG_le_of_dvd {k N₀ z : ℕ} (hz : Odd z) (h : 2 ^ k ∣ N₀ * z) :
     (N₀ = 174182400 → k ≤ 12) ∧ (N₀ = 25920 → k ≤ 6) ∧ (N₀ = 360 → k ≤ 3) := by
   have h' : 2 ^ k ∣ N₀ :=
     (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hz)).dvd_of_dvd_mul_right h
   refine ⟨fun hN => ?_, fun hN => ?_, fun hN => ?_⟩ <;> subst hN
-  · exact ggAKFG_le_of_two_pow_dvd (n := 42525) ⟨21262, by norm_num⟩ (h'.trans (by norm_num))
-  · exact ggAKFG_le_of_two_pow_dvd (n := 405) ⟨202, by norm_num⟩ (h'.trans (by norm_num))
-  · exact ggAKFG_le_of_two_pow_dvd (n := 45) ⟨22, by norm_num⟩ (h'.trans (by norm_num))
+  · exact ggAKFG_le_of_two_pow_dvd (c := 42525) ⟨21262, by norm_num⟩ (h'.trans (by norm_num))
+  · exact ggAKFG_le_of_two_pow_dvd (c := 405) ⟨202, by norm_num⟩ (h'.trans (by norm_num))
+  · exact ggAKFG_le_of_two_pow_dvd (c := 45) ⟨22, by norm_num⟩ (h'.trans (by norm_num))
 
 theorem ggAKFG_ordSL_good {d a : ℕ} (hd : 2 ≤ d) (ha : 1 ≤ a) :
     GGNotExcThreeOrder ((2 ^ a) ^ (d * (d - 1) / 2) * (∏ j ∈ Finset.Icc 2 d, ((2 ^ a) ^ j - 1)) /
@@ -226,16 +226,10 @@ end Arith
 
 namespace LayerExcThree
 
-theorem exists_card_eq_two_pow (D : Type) [Field D] [Finite D] [CharP D 2] :
-    ∃ a : ℕ, 1 ≤ a ∧ Nat.card D = 2 ^ a := by
-  have : Fintype D := Fintype.ofFinite D
-  obtain ⟨k, -, hk⟩ := FiniteField.card D 2
-  exact ⟨k, k.pos, by rw [Nat.card_eq_fintype_card, hk]⟩
-
 theorem ggNotExcThree_of_mulEquiv_SL {G : Type*} [Group G] {S : Subgroup G} {D : Type}
     [Field D] [Finite D] [CharP D 2] {m : ℕ} (hm : 2 ≤ m)
     (e : ↥S ≃* Matrix.SpecialLinearGroup (Fin m) D) : GGNotExcThreeOrder (ggCQ S) := by
-  obtain ⟨a, ha1, ha⟩ := exists_card_eq_two_pow D
+  obtain ⟨a, ha1, ha⟩ := spHomTriv_card D
   rw [ggCQ_eq_of_mulEquiv e,
     Nat.card_congr (projectiveSpecialLinearGroupEquivStatedProj m D).toEquiv,
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by omega), ha]

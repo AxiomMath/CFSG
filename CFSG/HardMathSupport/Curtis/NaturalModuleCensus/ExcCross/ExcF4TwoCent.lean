@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcF4TwoD
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.ExcLangNTitsLift
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcF4Cent
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.F4Two
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,9 +17,8 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
 open CFSG.HardMathSupport.Curtis.UnitaryLevi (SM wordW wordW_append laF lbF wa wb QF4 QF4_comm
-  QF4_cube QF4_pGroup nine_dvd_QF4 wa_mem_QF4 wb_mem_QF4 exists_conj_mem_QF4 mem_QF4 wa_cube
-  wb_cube wa_wb_comm inv_eq_sq_of_cube inv_wa_wb inv_wa_wb_wb pair_nine card_centralizer_conj
-  wordW_cube_of wordW_comm_of pair_comm_of_closure solve_int_fpf)
+  QF4_cube QF4_pGroup nine_dvd_QF4 wa_mem_QF4 wb_mem_QF4 exists_conj_mem_QF4 mem_QF4 wa_cube wb_cube
+  wa_wb_comm inv_wa_wb inv_wa_wb_wb pair_nine wordW_cube_of wordW_comm_of solve_int_fpf)
 
 section Abstract
 
@@ -345,7 +347,7 @@ theorem boundTwA_core (h3 : 3 ∣ Nat.card F + 1) (lx ly : List (Fin Tag.F4.rank
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed F
   obtain ⟨ω, hω⟩ := exists_orderOf_three_μC (F := F) (L := L) h3
   obtain ⟨C, hCinj, hCsurj, hCmem⟩ := exists_nfix_lift Fr hFr w0 QF4 QF4_pGroup
-    (fun q _ => Subgroup.mem_centralizer_singleton_iff.2 (weylGroup_mul_comm_of_neg hw0 q).symm)
+    (fun q _ => Subgroup.mem_centralizer_singleton_iff.2 (LocalAnalysis.GLTheoremA.KD264Lie.X1Exc.mul_comm_of_smul_neg hw0 q).symm)
   obtain ⟨gx, hgxC, hgx⟩ := hCsurj _ hx
   obtain ⟨gy, hgyC, hgy⟩ := hCsurj _ hy
   have hcomm : gy * gx = gx * gy := hCinj _ (mul_mem hgyC hgxC) _ (mul_mem hgxC hgyC) (by
@@ -414,7 +416,7 @@ theorem boundTwB_core (h3 : 3 ∣ Nat.card F + 1) (lx l₁ l₂ : List (Fin Tag.
   obtain ⟨ω, hω⟩ := exists_orderOf_three_μC (F := F) (L := L) h3
   have hcen : ∀ Q : Subgroup (WeylGroup Tag.F4),
       Q ≤ Subgroup.centralizer ({w0} : Set (WeylGroup Tag.F4)) := fun Q q _ =>
-    Subgroup.mem_centralizer_singleton_iff.2 (weylGroup_mul_comm_of_neg hw0 q).symm
+    Subgroup.mem_centralizer_singleton_iff.2 (LocalAnalysis.GLTheoremA.KD264Lie.X1Exc.mul_comm_of_smul_neg hw0 q).symm
   obtain ⟨C, hCinj, hCsurj, -⟩ := exists_nfix_lift Fr hFr w0 QF4 QF4_pGroup (hcen _)
   obtain ⟨gx, hgxC, hgx⟩ := hCsurj _ hx
   obtain ⟨g₁, hg₁C, hg₁⟩ := hCsurj _ hy₁
@@ -507,13 +509,13 @@ theorem bdTw_of_QF4 (h3 : 3 ∣ Nat.card F + 1) {x : WeylGroup Tag.F4} (hx : x �
   · exact absurd (by simp) hx1
   · simpa using bdTw_wb Fr hFr hw0 h3
   · have := (bdTw_wb Fr hFr hw0 h3).inv
-    rwa [inv_eq_sq_of_cube wb_cube, ← one_mul (wb ^ 2), ← pow_zero wa] at this
+    rwa [inv_eq_sq wb_cube, ← one_mul (wb ^ 2), ← pow_zero wa] at this
   · simpa using bdTw_wa Fr hFr hw0 h3
   · simpa using bdTw_ab Fr hFr hw0 h3
   · have := bdTw_ab2 Fr hFr hw0 h3
     simpa [pow_two, mul_assoc] using this
   · have := (bdTw_wa Fr hFr hw0 h3).inv
-    rwa [inv_eq_sq_of_cube wa_cube, ← mul_one (wa ^ 2), ← pow_zero wb] at this
+    rwa [inv_eq_sq wa_cube, ← mul_one (wa ^ 2), ← pow_zero wb] at this
   · have := (bdTw_ab2 Fr hFr hw0 h3).inv
     rwa [inv_wa_wb_wb] at this
   · have := (bdTw_ab Fr hFr hw0 h3).inv
@@ -565,7 +567,7 @@ theorem nfixF4NLevel : CFSG.HardMathSupport.Malle.E27Lie.ExcCross.NFixF4NLevel :
       exact mul_left_cancel (h'.trans (mul_one w).symm)
     have hQ := bdTw_of_QF4 Fr hFr hw0 h3 hw hne (g * s * g⁻¹) hconj
       (by rw [conj_pow, hs3]; simp)
-    rwa [card_centralizer_conj] at hQ
+    rwa [natCard_centralizer_conj] at hQ
 
 end Final
 

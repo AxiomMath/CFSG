@@ -33,10 +33,6 @@ theorem natural_of_fixed [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {M : ℕ} (hM : 
   rw [hVL, ← horb]
   exact hnat
 
-private theorem nrr_commV_map_conj (H : Subgroup (MulAut V)) (g : MulAut V) :
-    commV (H.map (MulAut.conj g).toMonoidHom) = (commV H).map g.toMonoidHom :=
-  CFSG.Quasithin.commV_map_conj_eq H g
-
 theorem card_commV_of_conj_threeCycle {k : ℕ} (hk : 3 ≤ k) {K : Subgroup (MulAut V)}
     (θ : K ≃* alternatingGroup (Fin k)) (h : IsNatSectionWith (altAct k) θ (commV K) ⊥)
     (hsplit : commV K ⊔ fixV K = ⊤) {y' g x : MulAut V} (hy' : y' ∈ K)
@@ -96,7 +92,7 @@ private theorem rec418_core [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {k : ℕ} (hk
   have hgen' : commV K ⊔ commV (Subgroup.zpowers x) = ⊤ := by
     refine eq_top_iff.mpr ?_
     rw [← hVL, ← hgen]
-    exact commV_sup_le _ _
+    exact Quasithin.commV_sup_le151c _ _
   obtain ⟨v, hv1, hvK, hxvK⟩ :=
     exists_fixed_of_split_of_triv hV hk hk5 θK hnatK hNK c hN hx3 hxN hcard hNF hgen'
   have hEF := three_inf_commV_eq_bot_of_triv hV hk hk5 θK hnatK hNK c hN hx3 hxN hNF

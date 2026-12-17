@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -22,18 +26,9 @@ theorem uc22br4_isKGroup_mbar (hG : CFSG.Open.IsKProper G) (M V : Subgroup G) (h
     CFSG.Open.IsKGroup (MBar M V) :=
   uc22br4_isKGroup_mbar_of_isKGroup M V (hG.isKGroup M hM)
 
-theorem uc22br4_isKGroup_catalog_of_open {X : Type} [Group X] [Finite X]
-    (h : CFSG.Open.IsKGroup X) : CFSG.IsKGroup X :=
-  CFSG.KCore.KGroupNonab.kGroupAllSimple CFSG.Assembly.inCatalog_isoInvariant
-    CFSG.Assembly.inCatalog_containsAbelianSimple h
-
 theorem uc22br4_isKGroup_mbar_catalog (hG : CFSG.Open.IsKProper G) (M V : Subgroup G)
     (hM : M ≠ ⊤) : CFSG.IsKGroup (MBar M V) :=
-  uc22br4_isKGroup_catalog_of_open (uc22br4_isKGroup_mbar hG M V hM)
-
-theorem uc22br4_M_ne_top (D : Data G) : D.M ≠ ⊤ := by
-  have := D.standing.simple
-  exact CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top D.standing.nonab D.maxLocal.1
+  AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (uc22br4_isKGroup_mbar hG M V hM)
 
 theorem uc22br4_isKGroup_mbar_data_catalog (D : Data G) (V : Subgroup G) :
     CFSG.IsKGroup (MBar D.M V) :=
@@ -47,20 +42,10 @@ theorem uc22br4_phi_apply (M V K : Subgroup G) (hKM : K ≤ M) (k : ↥K) :
     uc22br4_phi M V K hKM k = (QuotientGroup.mk ⟨(k : G), hKM k.2⟩ : MBar M V) := rfl
 
 omit [Finite G] in
-theorem uc22br4_range_inclusion {K M : Subgroup G} (hKM : K ≤ M) :
-    (Subgroup.inclusion hKM).range = K.subgroupOf M := by
-  ext x
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact k.2
-  · intro hx
-    exact ⟨⟨x, hx⟩, rfl⟩
-
-omit [Finite G] in
 theorem uc22br4_range_phi (M V K : Subgroup G) (hKM : K ≤ M) :
     (uc22br4_phi M V K hKM).range = mbarImage M V K := by
   unfold uc22br4_phi mbarImage
-  rw [MonoidHom.range_comp, uc22br4_range_inclusion hKM]
+  rw [MonoidHom.range_comp, range_inclusion_eq hKM]
 
 omit [Finite G] in
 theorem uc22br4_ker_phi (M V K : Subgroup G) (hV : M ≤ normalizer (V : Set G)) (hKM : K ≤ M) :
@@ -151,9 +136,9 @@ theorem uc22br4_injective (M V : Subgroup G) (hV : M ≤ normalizer (V : Set G))
 @[expose] def uc22br4_conjAut (M V : Subgroup G) (hV : M ≤ normalizer (V : Set G)) :
     ↥M →* MulAut ↥V where
   toFun m :=
-    { toFun := fun v => ⟨(m : G) * v * (m : G)⁻¹, uc22br_gt_conj_mem hV m.2 v.2⟩
+    { toFun := fun v => ⟨(m : G) * v * (m : G)⁻¹, conj_mem_of_normalizes hV m.2 v.2⟩
       invFun := fun v => ⟨(m : G)⁻¹ * v * (m : G), by
-        have := uc22br_gt_conj_mem hV (inv_mem m.2) v.2
+        have := conj_mem_of_normalizes hV (inv_mem m.2) v.2
         simpa using this⟩
       left_inv := fun v => Subtype.ext (by simp [mul_assoc])
       right_inv := fun v => Subtype.ext (by simp [mul_assoc])
@@ -258,7 +243,7 @@ theorem uc22br4_symm_rho (hV : M ≤ normalizer (V : Set G)) (e : ↥V ≃* Mult
     ((e.symm (Multiplicative.ofAdd (ρ (QuotientGroup.mk m) x)) : ↥V) : G) =
       (m : G) * ((e.symm (Multiplicative.ofAdd x) : ↥V) : G) * (m : G)⁻¹ := by
   set v : ↥V := e.symm (Multiplicative.ofAdd x) with hv
-  have hmem := uc22br_gt_conj_mem hV m.2 v.2
+  have hmem := conj_mem_of_normalizes hV m.2 v.2
   have h1 := hc m v ⟨(m : G) * v * (m : G)⁻¹, hmem⟩ rfl
   have hev : Multiplicative.toAdd (e v) = x := by simp [hv]
   rw [hev] at h1
@@ -322,7 +307,7 @@ theorem uc22br4_subgrp_normalizer (hV : M ≤ normalizer (V : Set G)) (e : ↥V 
   have key : ∀ m ∈ M, ∀ g ∈ uc22br4_subgrp e ρ S, m * g * m⁻¹ ∈ uc22br4_subgrp e ρ S := by
     intro m hm g hg
     obtain ⟨hgV, hgS⟩ := hg
-    have hmem := uc22br_gt_conj_mem hV hm hgV
+    have hmem := conj_mem_of_normalizes hV hm hgV
     refine ⟨hmem, ?_⟩
     have h1 := hc ⟨m, hm⟩ ⟨g, hgV⟩ ⟨m * g * m⁻¹, hmem⟩ rfl
     rw [h1, toAdd_ofAdd]
@@ -416,75 +401,6 @@ theorem uc22br4_isIrreducible_iff (M V : Subgroup G) (hV : M ≤ normalizer (V :
       obtain ⟨hgV, hgS⟩ := hg
       simpa using hgS
 
-theorem uc22br4_isQuasisimple_of_surjective {S T : Type*} [Group S] [Group T]
-    (hS : CFSG.Open.IsQuasisimple S) (ψ : S →* T) (hψ : Function.Surjective ψ) [Nontrivial T] :
-    CFSG.Open.IsQuasisimple T := by
-  obtain ⟨hperf, hsimp⟩ := hS
-  have : Group.IsPerfect S := ⟨hperf⟩
-  have : Group.IsPerfect T := Group.IsPerfect.ofSurjective hψ
-  refine ⟨Group.IsPerfect.commutator_eq_top, ?_⟩
-  have hle : center S ≤ (center T).comap ψ := fun z hz =>
-    Subgroup.map_center_le_center hψ (Subgroup.mem_map_of_mem ψ hz)
-  let ψ' : S ⧸ center S →* T ⧸ center T := QuotientGroup.map (center S) (center T) ψ hle
-  have hψ' : Function.Surjective ψ' := by
-    intro y
-    obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨s, rfl⟩ := hψ t
-    exact ⟨QuotientGroup.mk s, rfl⟩
-  have := hsimp
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ'.ker with h | h
-  · have hinj : Function.Injective ψ' := (MonoidHom.ker_eq_bot_iff ψ').1 h
-    exact (MulEquiv.ofBijective ψ' ⟨hinj, hψ'⟩).isSimpleGroup_congr.1 hsimp
-  · exfalso
-    have hcomm : ∀ a b : T, a * b = b * a := by
-      intro a b
-      have h1 : (QuotientGroup.mk a : T ⧸ center T) = 1 := by
-        obtain ⟨z, hz⟩ := hψ' (QuotientGroup.mk a)
-        rw [← hz]
-        exact (MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top z))
-      have ha : a ∈ center T := (QuotientGroup.eq_one_iff a).1 h1
-      exact ((Subgroup.mem_center_iff.1 ha b)).symm
-    have : IsMulCommutative T := ⟨⟨hcomm⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative T ‹_›
-
-theorem uc22br4_conj_mem_map_of_characteristic {Y : Type*} [Group Y] {X : Subgroup Y}
-    {D : Subgroup X} [hD : D.Characteristic] {g : Y} (hg : g ∈ normalizer (X : Set Y)) {x : Y}
-    (hx : x ∈ D.map X.subtype) : g * x * g⁻¹ ∈ D.map X.subtype := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  let φ := Subgroup.normalizerMonoidHom X ⟨g, hg⟩
-  have hfix : D.map φ.toMonoidHom = D := (Subgroup.characteristic_iff_map_eq.mp hD) φ
-  refine ⟨φ y, ?_, ?_⟩
-  · rw [← hfix]
-    exact Subgroup.mem_map_of_mem _ hy
-  · rw [Subgroup.coe_subtype, Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-theorem uc22br4_map_pCore_le_pCore_of_isSubnormal {Y : Type*} [Group Y] (p : ℕ) {K : Subgroup Y}
-    (hK : K.IsSubnormal) : (CFSG.pCore p K).map K.subtype ≤ CFSG.pCore p Y := by
-  have key : ∀ {X Z : Subgroup Y}, X ≤ Z → Z ≤ normalizer (X : Set Y) →
-      (CFSG.pCore p X).map X.subtype ≤ (CFSG.pCore p Z).map Z.subtype := by
-    intro X Z hXZ hZN
-    have hLZ : (CFSG.pCore p X).map X.subtype ≤ Z := (Subgroup.map_subtype_le _).trans hXZ
-    have hle : ((CFSG.pCore p X).map X.subtype).subgroupOf Z ≤ CFSG.pCore p Z := by
-      apply le_sSup
-      refine ⟨⟨fun l hl z => ?_⟩, ?_⟩
-      · rw [Subgroup.mem_subgroupOf] at hl ⊢
-        simpa using uc22br4_conj_mem_map_of_characteristic (hZN z.2) hl
-      · exact ((CFSG.pCore_isPGroup (p := p) (G := X)).map X.subtype).of_equiv
-          (Subgroup.subgroupOfEquivOfLe hLZ).symm
-    calc (CFSG.pCore p X).map X.subtype
-        = (((CFSG.pCore p X).map X.subtype).subgroupOf Z).map Z.subtype :=
-          (Subgroup.map_subgroupOf_eq_of_le hLZ).symm
-      _ ≤ (CFSG.pCore p Z).map Z.subtype := Subgroup.map_mono hle
-  induction hK with
-  | top =>
-    apply le_sSup
-    refine ⟨⟨fun l hl g => uc22br4_conj_mem_map_of_characteristic ?_ hl⟩,
-      (CFSG.pCore_isPGroup (p := p) (G := (⊤ : Subgroup Y))).map _⟩
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-    exact Subgroup.mem_top g
-  | step X Z hXZ hZ hN ih =>
-    exact (key hXZ ((Subgroup.normal_subgroupOf_iff_le_normalizer hXZ).mp hN)).trans ih
-
 omit [Finite G] in
 theorem uc22br4_isComponentOf_mbarImage (M V K : Subgroup G) (hV : M ≤ normalizer (V : Set G))
     (hO2 : CFSG.pCore 2 (MBar M V) = ⊥) (hK : K ∈ calC M) (hKV : ¬ K ≤ centralizer (V : Set G)) :
@@ -505,7 +421,7 @@ theorem uc22br4_isComponentOf_mbarImage (M V K : Subgroup G) (hV : M ≤ normali
     have hsnr : φ.range.IsSubnormal := by
       rw [hrange]
       exact CFSG.Open.IsSubnormal.top_iff.1 hsn
-    have h1 := uc22br4_map_pCore_le_pCore_of_isSubnormal 2 hsnr
+    have h1 := GH74.GLS.Balance.SolvComp.map_pCore_le_pCore_of_isSubnormal 2 hsnr
     rw [hO2] at h1
     have hnorm : ((CFSG.pCore 2 ↥K).map φ.rangeRestrict).Normal :=
       Subgroup.Normal.map CFSG.pCore_normal _ φ.rangeRestrict_surjective

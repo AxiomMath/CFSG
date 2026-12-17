@@ -28,7 +28,7 @@ theorem center_su4_eq (hK : Nat.card K = 4) :
     Subgroup.center ↥(StatedSU 4 2 K) =
       (StatedScalars (Fin 4) K).subgroupOf (StatedSU 4 2 K) := by
   have := finite_of_card_four hK
-  have h := unitaryFieldData_of_card hK
+  have h := StandardType.QTwo.qTwoNGB_ufd hK
   ext z
   rw [Subgroup.mem_center_iff, Subgroup.mem_subgroupOf]
   constructor
@@ -57,12 +57,12 @@ theorem center_su4_eq (hK : Nat.card K = 4) :
 theorem exists_unitary_scalar_of_mem_NSU (hK : Nat.card K = 4) {g : GL (Fin 4) K}
     (hg : g ∈ NSU K) :
     ∃ (c : K) (u : GL (Fin 4) K), c ≠ 0 ∧
-      ((u : Matrix (Fin 4) (Fin 4) K).map (unitaryFieldData_of_card hK).bar)ᵀ *
+      ((u : Matrix (Fin 4) (Fin 4) K).map (StandardType.QTwo.qTwoNGB_ufd hK).bar)ᵀ *
         (u : Matrix (Fin 4) (Fin 4) K) = 1 ∧
       (g : Matrix (Fin 4) (Fin 4) K) = c • (u : Matrix (Fin 4) (Fin 4) K) := by
   classical
   have := finite_of_card_four hK
-  have h := unitaryFieldData_of_card hK
+  have h := StandardType.QTwo.qTwoNGB_ufd hK
   have hK' : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
   let e : ↥(StatedSU 4 2 K) ⧸ Subgroup.center ↥(StatedSU 4 2 K) ≃* StatedProj (StatedSU 4 2 K) :=
     QuotientGroup.quotientMulEquivOfEq (center_su4_eq hK)
@@ -132,7 +132,7 @@ theorem exists_unitary_scalar_of_mem_NSU (hK : Nat.card K = 4) {g : GL (Fin 4) K
         ext i
         by_cases hi : i = 3
         · simp [hi]
-        · simp only [hi, ite_false, bar_eq_sq h]
+        · simp only [hi, ite_false, UnitaryFourCover.bar_apply_two h]
           linear_combination hx3
     obtain ⟨s', hs', hgs⟩ := hact ⟨s, hs⟩
     simp only [MonoidHom.id_apply] at hs' hgs

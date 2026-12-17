@@ -11,6 +11,7 @@ public import Certificates.Kernel.Co2HeavyK.M22
 public import Certificates.Kernel.Co2HeavyK.Transp
 public import Certificates.Kernel.Sporadic.Co2Inv.Recs
 public import Certificates.Kernel.Sporadic.Co2Inv.Gens
+import CFSG.Shared.Certificates.Kernel.SporSch.Co2M.Seeds
 
 set_option exponentiation.threshold 600
 
@@ -46,14 +47,14 @@ theorem rowCheck_of {X T PT PTi : ℕ} (ht : transposeRows 22 (unpackR 22 X) = u
     refine congrArg (Array.ofFn (n := 2300)) (funext fun i => ?_)
     obtain ⟨hlt, he⟩ := hvec i i.2
     rewrite [he]
-    exact posTable_ok _ hlt
+    exact KernelCo2Smith.hpt _ hlt
   obtain ⟨hinv, hisinv⟩ := invEqK_sound hp
   unfold rowCheck
   rewrite [hperm]
   simp only [Bool.and_eq_true, beq_iff_eq, allLt_iff]
-  refine ⟨⟨⟨⟨wfRows_unpack _, unpack_size _ _ _⟩, by rewrite [hinv]; exact hisinv⟩,
+  refine ⟨⟨⟨⟨wfRows_unpack _, SporSch.RuOrbKS.unpack_sizeR _ _ _⟩, by rewrite [hinv]; exact hisinv⟩,
     fun i hi => ?_⟩, ?_⟩
-  · rewrite [unpack_get hi, (hvec i hi).2]
+  · rewrite [SporSch.unpack_getT hi, (hvec i hi).2]
     exact rfl
   · exact siftK_soundR KernelSpor.Co2A.binds KernelSpor.Co2A.perm KernelSpor.Co2A.hl rfl
       (Nat.eq_of_beq_eq_true hh) (range_of_permOK hp) hs

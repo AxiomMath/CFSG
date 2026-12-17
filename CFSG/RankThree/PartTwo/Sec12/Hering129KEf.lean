@@ -361,7 +361,7 @@ theorem exists_E_of_hess (hL3 : Gap129HessL3) (hD4 : Gap129HessD4)
         have hEf : f ∈ E := Subgroup.mem_sup_right hf
         have h2 := congrArg (fun φ : MulAut E => (φ ⟨f, hEf⟩ : E).1) h
         have h3 : n' * f * n'⁻¹ = f := by
-          simpa [Sec4.normalizerMonoidHom_apply_coe] using h2
+          simpa [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom] using h2
         rw [← map_inv, ← map_mul, ← map_mul, h3]
     obtain ⟨eR⟩ := Hering129KEa.nonempty_range_mulEquiv E.normalizerMonoidHom
       Fh.normalizerMonoidHom α hα hker

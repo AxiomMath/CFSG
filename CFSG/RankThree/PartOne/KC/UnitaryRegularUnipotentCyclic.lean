@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public section
 
@@ -53,12 +54,6 @@ variable {K : Type*} [Field K] {n : ℕ}
 theorem pow_eq_zero_of_le {N : Matrix (Fin n) (Fin n) K} (hNn : N ^ n = 0) {m : ℕ} (hm : n ≤ m) :
     N ^ m = 0 := by
   rw [← Nat.add_sub_cancel' hm, pow_add, hNn, zero_mul]
-
-theorem eq_zero_of_forall_mulVec_eq_zero {M : Matrix (Fin n) (Fin n) K}
-    (hM : ∀ v, M *ᵥ v = 0) : M = 0 := by
-  ext i j
-  have h1 := congrFun (hM (Pi.single j 1)) i
-  rwa [mulVec_single_one, col_apply] at h1
 
 theorem linearIndependent_pow_mulVec {N : Matrix (Fin n) (Fin n) K} (hNn : N ^ n = 0)
     {v : Fin n → K} (hv : (N ^ (n - 1)) *ᵥ v ≠ 0) :

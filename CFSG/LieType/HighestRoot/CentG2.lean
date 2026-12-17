@@ -4,6 +4,8 @@ public import CFSG.LieType.HighestRoot.CentChevalley
 public import CFSG.LieType.HighestRoot.CentChevalleyToral
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -61,7 +63,7 @@ theorem eq_or_eq_of_le_sup_of_isPerfect {J L₀ L : Subgroup G} (hJq : CFSG.IsQu
       refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
       · simpa using (Subgroup.mem_normalizer_iff.1 (hA g.2) n).1 hn.1
       · simpa using mul_mem (mul_mem g.2 hn.2) (inv_mem g.2)
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hAq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hAq
       hnorm.isSubnormal with htop | hZ
     · left
       have hAL : A ≤ L := fun a ha => by
@@ -82,7 +84,7 @@ theorem eq_or_eq_of_le_sup_of_isPerfect {J L₀ L : Subgroup G} (hJq : CFSG.IsQu
       have h1 : ⁅⁅L, A⁆, L⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 hcen
       have h2 : ⁅⁅A, L⁆, L⁆ = ⊥ := by rwa [Subgroup.commutator_comm A L]
       have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-      rw [commutator_self_eq_of_isPerfect hLp, Subgroup.commutator_eq_bot_iff_le_centralizer] at h3
+      rw [RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hLp, Subgroup.commutator_eq_bot_iff_le_centralizer] at h3
       intro l hl a ha
       exact (Subgroup.mem_centralizer_iff.1 (h3 hl) a ha).symm
   have hZJ : ∀ c ∈ J, (∀ a ∈ J, c * a = a * c) → ∀ l ∈ L, c * l = l * c := fun c hc hcJ l hl =>
@@ -159,8 +161,8 @@ theorem g2_mem_kernel_of_isRoot
     {x y : ℕ} (h : IsRoot .G2 (x • α + y • β)) :
     x • α + y • β ∈ rootCharKernel (signTuple .G2 K g2l) := by
   refine ⟨h, ?_⟩
-  rw [rootChar_add, ← natCast_zsmul, ← natCast_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul,
-    CFSG.LieType.Chevalley.rootChar_zsmul, hα.2, hβ.2, one_zpow, one_zpow, mul_one]
+  rw [rootChar_add, ← natCast_zsmul, ← natCast_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hα.2, hβ.2, one_zpow, one_zpow, mul_one]
 
 theorem g2_not_isRoot_comb
     (hK : ringChar K ≠ 2) {α β : Fin (Tag.rank .G2) → ℤ}
@@ -307,7 +309,7 @@ theorem g2_rootChar_w
   rw [hw, CFSG.LieType.Chevalley.rootChar_sum]
   conv_rhs => rw [hv, CFSG.LieType.Chevalley.rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [CFSG.LieType.Chevalley.rootChar_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   congr 1
   rw [rootChar_signTuple, rootChar_signTuple]
   fin_cases i
@@ -345,7 +347,7 @@ theorem g2_rootDiagUnit_mem_short
           (canonicalRep (coxeterSystem .G2) K (simple .G2 g2s * simple .G2 g2l))⁻¹ := by
     rw [rootDiagUnit_eq_conj_canonicalRep_iff]
     exact g2_rootChar_w
-  rw [hconj, ← torusElt_neg_one_eq, ← simpleRootSL2_HSL, ← neg_one_eq_HSL_neg_one, ← he]
+  rw [hconj, ← torusElt_neg_one_eq, ← simpleRootSL2_HSL, ← ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, ← he]
   exact (e (-1)).2
 
 end Centralizer
@@ -390,15 +392,6 @@ theorem coe_eq_one_or_eq_of_mem_center (hK : ringChar K ≠ 2) {A : Subgroup G}
     have ht' := (CFSG.Semidihedral.OddFieldSL2.orderOf_eq_two_iff K h2 _).1 ht2'
     exact congrArg Subtype.val (eA.injective (hx2.trans ht'.symm))
 
-theorem exists_not_commute_sl2 : ∃ x y : Matrix.SpecialLinearGroup (Fin 2) K, x * y ≠ y * x := by
-  refine ⟨CFSG.LocalAnalysis.ComponentInitial.sl2Upper K 1,
-    CFSG.LocalAnalysis.ComponentInitial.sl2Lower K 1, fun h => ?_⟩
-  have h1 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) K =>
-    (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at h1
-  simp [CFSG.LocalAnalysis.ComponentInitial.sl2Upper,
-    CFSG.LocalAnalysis.ComponentInitial.sl2Lower, Matrix.mul_apply, Fin.sum_univ_two] at h1
-
 theorem isPerfect_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (hB : Group.IsPerfect B) : Group.IsPerfect A := by
   refine ⟨?_⟩
@@ -419,7 +412,7 @@ theorem g2_rootDiagUnit_mem_long
     rootDiagUnit .G2 (signTuple .G2 K g2l) ∈
         rootSubgroup .G2 K g2e0 ⊔ rootSubgroup .G2 K (-g2e0) ∧
       orderOf (rootDiagUnit .G2 (signTuple .G2 K g2l)) = 2 := by
-  rw [← torusElt_neg_one_eq, ← simpleRootSL2_HSL, ← neg_one_eq_HSL_neg_one]
+  rw [← torusElt_neg_one_eq, ← simpleRootSL2_HSL, ← ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL]
   refine ⟨?_, ?_⟩
   · rw [← closure_xUnit_yUnit_eq_rootSubgroup_sup, ← range_simpleRootSL2]
     exact ⟨_, rfl⟩
@@ -504,7 +497,7 @@ theorem g2_eq_or_eq
     have hLS : L ≤ J ⊔ L₀ := hJS ▸ le_rootSpan_of_isPerfect hK ha hLX hperf
     have hJq := ((@hfinJ inferInstance).2 h5).1
     have hL₀q := ((@hfinL₀ inferInstance).2 h5).1
-    obtain ⟨x, y, hxy⟩ := exists_not_commute_sl2 (K := K)
+    obtain ⟨x, y, hxy⟩ := GH74.GLS.Stage2.Signalizer.Odd87.sl2_exists_not_comm (F := K)
     have hLc : ∃ x ∈ L, ∃ y ∈ L, x * y ≠ y * x :=
       ⟨eL.symm x, (eL.symm x).2, eL.symm y, (eL.symm y).2, fun h => hxy (by
         have h' : eL.symm x * eL.symm y = eL.symm y * eL.symm x := Subtype.ext h

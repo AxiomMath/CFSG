@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Schreier.J4SCatalogU
 public import CFSG.RankThree.PartTwo.Sec4.Item47CoreOut
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicSmall
 public import CFSG.RankThree.PartOne.CTP.SporadicNoncomm
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.Blueprint
 
 theorem hasNoncommPair_three_J2 :
     HasNoncommPair 3 NativeSporadic.J2 := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   exact CFSG.RankThree.PartOne.CTP.hasNoncommPair_of_cubic Nat.prime_three hx hy hz hc
 
 theorem hasNoncommPair_three_J4 :

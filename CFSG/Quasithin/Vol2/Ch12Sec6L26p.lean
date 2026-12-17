@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGFacts26c
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26n
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26o
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +23,7 @@ variable {Q : Type} [Group Q] {K L P T : Subgroup Q} {v : Q}
 theorem conj_unique (hZ : Subgroup.center ↥K = ⊥) {k k' : ↥K}
     (h : MulAut.conj k = MulAut.conj k') : k = k' := by
   have h1 : MulAut.conj (k⁻¹ * k') = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
-  have h2 := mem_center_of_conj_eq_one h1
+  have h2 := ii4_mem_center_of_conj_eq_one h1
   rw [hZ, Subgroup.mem_bot] at h2
   rw [← inv_mul_eq_one]
   exact h2
@@ -79,11 +84,11 @@ theorem exists_inner_three (hF : FactL211Loc12626) (hK : IsPSL 2 11 1 ↥K) {p :
   obtain ⟨k, hk⟩ := d1 α (Odd.of_dvd_nat (by decide) (orderOf_dvd_of_pow_eq_one hα3))
   refine ⟨k, ?_, fun x hx => ?_⟩
   · have h1 : MulAut.conj (k ^ 3) = 1 := by rw [map_pow, hk, hα3]
-    have := mem_center_of_conj_eq_one h1
+    have := ii4_mem_center_of_conj_eq_one h1
     rwa [hZ, Subgroup.mem_bot] at this
   · have h1 := congrArg (fun β : MulAut ↥K => ((β ⟨x, hx⟩ : ↥K) : Q)) hk
     simp only [MulAut.conj_apply] at h1
-    rw [conjK_apply] at h1
+    rw [coe_normalizerMonoidHom_apply] at h1
     simpa using h1.symm
 
 omit [Finite Q] in
@@ -208,7 +213,7 @@ theorem exists_mem_inf_cent (hF : FactL211Loc12626) (hc : Conf12626 K L P T v)
     have h1 := hc.P_card
     rw [← h, Nat.card_zpowers, orderOf_eq_prime (hP3 xK hxP) hx1] at h1
     omega
-  obtain ⟨p, hp, hpx⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨p, hp, hpx⟩ := exists_mem_notMem_of_lt hlt
   obtain ⟨k, hk3, hk⟩ := exists_inner_three hF hK (hPN p hp) (hP3 p hp)
   have hkx : ∀ y ∈ K, xK * y * xK⁻¹ = ((⟨xK, hxK⟩ : ↥K) : Q) * y * ((⟨xK, hxK⟩ : ↥K) : Q)⁻¹ :=
     fun y _ => rfl
@@ -246,7 +251,7 @@ theorem exists_inv_L211 (hF : FactL211Loc12626) (hc : Conf12626 K L P T v)
   set α := K.normalizerMonoidHom ⟨v, hc.v_norm⟩ with hα
   have hfix : α ⟨xK, hxK⟩ = ⟨xK, hxK⟩ := by
     apply Subtype.ext
-    rw [hα, conjK_apply, hc.L_cent xK (hc.P_le hxP)]
+    rw [hα, coe_normalizerMonoidHom_apply, hc.L_cent xK (hc.P_le hxP)]
     group
   have hα2 : α ^ 2 = 1 := by
     rw [hα, ← map_pow]
@@ -259,24 +264,20 @@ theorem exists_inv_L211 (hF : FactL211Loc12626) (hc : Conf12626 K L P T v)
   obtain ⟨k, hk⟩ := d2 α hα2 ⟨_, hx3, hfix⟩
   refine ⟨k, ?_, fun h1 => ?_, fun x hx => ?_⟩
   · have h1 : MulAut.conj (k ^ 2) = 1 := by rw [map_pow, hk, hα2]
-    have := mem_center_of_conj_eq_one h1
+    have := ii4_mem_center_of_conj_eq_one h1
     rwa [hZ, Subgroup.mem_bot] at this
   · rw [h1, map_one] at hk
     obtain ⟨x, hxK', hx⟩ := hc.v_nc
     apply hx
     have h2 := congrArg (fun β : MulAut ↥K => ((β ⟨x, hxK'⟩ : ↥K) : Q)) hk
     simp only [MulAut.one_apply] at h2
-    rw [hα, conjK_apply] at h2
+    rw [hα, coe_normalizerMonoidHom_apply] at h2
     calc v * x = v * x * v⁻¹ * v := by group
       _ = x * v := by rw [← h2]
   · have h2 := congrArg (fun β : MulAut ↥K => ((β ⟨x, hx⟩ : ↥K) : Q)) hk
     simp only [MulAut.conj_apply] at h2
-    rw [hα, conjK_apply] at h2
+    rw [hα, coe_normalizerMonoidHom_apply] at h2
     simpa using h2.symm
-
-theorem orderOf_conj' {X : Type} [Group X] (g x : X) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulEquiv.injective _) x
-  simpa [MulAut.conj_apply] using this
 
 theorem T_le_normalizer_L211 (hF : FactL211Loc12626) (hc : Conf12626 K L P T v)
     (hK : IsPSL 2 11 1 ↥K) {k₀ : ↥K} (hk₀2 : k₀ ^ 2 = 1) (hk₀1 : k₀ ≠ 1)
@@ -291,7 +292,7 @@ theorem T_le_normalizer_L211 (hF : FactL211Loc12626) (hc : Conf12626 K L P T v)
       rw [hcard]; rcases hn with rfl | rfl <;> norm_num)
     obtain ⟨g, hg⟩ := d3 k₀ y hk₀2 hk₀1 (by rcases hn with rfl | rfl <;> simp [hy])
     refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · have := orderOf_conj' g⁻¹ y
+    · have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ y
       rw [inv_inv] at this
       rw [this, hy]
     · calc k₀ * (g⁻¹ * y * g) * k₀⁻¹ = g⁻¹ * ((g * k₀ * g⁻¹) * y * (g * k₀ * g⁻¹)⁻¹) * g := by
@@ -340,7 +341,7 @@ theorem T_le_normalizer_L211 (hF : FactL211Loc12626) (hc : Conf12626 K L P T v)
       rw [show v * (a * b) * v⁻¹ = (v * a * v⁻¹) * (v * b * v⁻¹) by group, hva, hvb, mul_inv_rev]
       exact (Commute.inv_inv hcab).eq
     have hao : orderOf a = 5 := by rw [ha, Subgroup.orderOf_coe, hx5o]
-    have hbo : orderOf b = 3 := by rw [hb, orderOf_conj', Subgroup.orderOf_coe, hy3o]
+    have hbo : orderOf b = 3 := by rw [hb, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, Subgroup.orderOf_coe, hy3o]
     have ha5 : a ^ 5 = 1 := by rw [← hao]; exact pow_orderOf_eq_one a
     have hb3 : b ^ 3 = 1 := by rw [← hbo]; exact pow_orderOf_eq_one b
     have hz15 : (a * b) ^ 15 = 1 := by
@@ -392,7 +393,7 @@ theorem mem_normalizer_PK (hF : FactL211Loc12626) (hK : IsPSL 2 11 1 ↥K) {k₀
         _ = v * (h * xK * h⁻¹) := by group
     have hxo' : orderOf (⟨xK, hxK⟩ : ↥K) = 3 := by rw [Subgroup.orderOf_mk, hxo]
     have hyo' : orderOf (⟨h * xK * h⁻¹, hyK⟩ : ↥K) = 3 := by
-      rw [Subgroup.orderOf_mk, orderOf_conj', hxo]
+      rw [Subgroup.orderOf_mk, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hxo]
     have hmem := d6 k₀ ⟨xK, hxK⟩ ⟨_, hyK⟩ hk₀2 hk₀1 hxo' hyo' (hcomm xK hxK hxv)
       (hcomm _ hyK hyv)
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -403,7 +404,7 @@ theorem mem_normalizer_PK (hF : FactL211Loc12626) (hK : IsPSL 2 11 1 ↥K) {k₀
     calc g⁻¹ * v = g⁻¹ * (v * g) * g⁻¹ := by group
       _ = g⁻¹ * (g * v) * g⁻¹ := by rw [hgv]
       _ = v * g⁻¹ := by group
-  refine mem_normalizer_of_forall (fun z hz => ?_) (fun z hz => ?_)
+  refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
   · obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← conj_zpow]
     exact Subgroup.zpow_mem _ (hkey g hgK hgv) n
@@ -439,7 +440,7 @@ theorem comm_eq_bot_L211 (hF : FactL211Loc12626) (hK : IsPSL 2 11 1 ↥K) {k₀ 
     obtain ⟨n, hn⟩ := hY2.exists_card_eq
     rw [hn]
     exact Nat.Coprime.pow_right n (by norm_num)
-  have hidem := S126Cop.comm_comm_eq hXN hcop
+  have hidem := coprime_commutator_commutator_eq hXN hcop
   set Z := ⁅Y, Subgroup.zpowers xK⁆ with hZ
   have hZY : Z ≤ Y := (Subgroup.le_normalizer_iff_commutator_le_left).mp hXN
   have hZK : Z ≤ K := by
@@ -529,7 +530,7 @@ theorem le_comm_zpowers (hF : FactL211Loc12626) (hK : IsPSL 2 11 1 ↥K)
   have hn : (⁅K, Subgroup.zpowers v⁆.subgroupOf K).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (A3.le_normalizer_commutator_left K _ g.2) _).mp hx
+    exact (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left K _ g.2) _).mp hx
   have := hs
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅K, Subgroup.zpowers v⁆.subgroupOf K) with
     h | h
@@ -556,7 +557,7 @@ theorem perfect_L211 (hF : FactL211Loc12626) (hK : IsPSL 2 11 1 ↥K) : ⁅K, K�
   have hn : (⁅K, K⁆.subgroupOf K).Normal := by
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (A3.le_normalizer_commutator_left K K g.2) _).mp hx
+    exact (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left K K g.2) _).mp hx
   have := hs
   refine le_antisymm hle ?_
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅K, K⁆.subgroupOf K) with h | h

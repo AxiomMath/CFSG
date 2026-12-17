@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Co
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuNHom
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourCore
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,15 +27,11 @@ theorem exists_of_mem_map_conj {G : Type*} [Group G] {D : Subgroup G} {g0 y : G}
   obtain ⟨x, hx, rfl⟩ := hy
   exact ⟨x, hx, rfl⟩
 
-theorem conj_elt_mem_map_conj {G : Type*} [Group G] {D : Subgroup G} {g0 x : G} (hx : x ∈ D) :
-    g0 * x * g0⁻¹ ∈ D.map (MulAut.conj g0).toMonoidHom :=
-  ⟨x, hx, rfl⟩
-
 theorem mem_of_mem_map_conj {G : Type*} [Group G] {D T : Subgroup G} {g0 g0' : G}
     (h : ∀ y ∈ D.map (MulAut.conj g0).toMonoidHom, y ∈ T.map (MulAut.conj g0').toMonoidHom) :
     ∀ x ∈ D, (g0⁻¹ * g0')⁻¹ * x * (g0⁻¹ * g0') ∈ T := by
   intro x hx
-  obtain ⟨t, ht, hte⟩ := h _ (conj_elt_mem_map_conj hx)
+  obtain ⟨t, ht, hte⟩ := h _ (conj_mem_map hx)
   have hte' : g0' * t * g0'⁻¹ = g0 * x * g0⁻¹ := hte
   have : (g0⁻¹ * g0')⁻¹ * x * (g0⁻¹ * g0') = t := by
     calc (g0⁻¹ * g0')⁻¹ * x * (g0⁻¹ * g0') = g0'⁻¹ * (g0 * x * g0⁻¹) * g0' := by group
@@ -42,19 +40,12 @@ theorem mem_of_mem_map_conj {G : Type*} [Group G] {D T : Subgroup G} {g0 g0' : G
   rw [this]
   exact ht
 
-theorem prod_zpow_eq_zpow_finset_sum {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (ζ : G)
-    (f : ι → ℤ) : ∏ j ∈ s, ζ ^ f j = ζ ^ ∑ j ∈ s, f j := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 theorem rootChar_eq_one_iff_dvd_pairing {τ : Tag} {L : Type} [Field L] {p : ℕ} {ζ : Lˣ}
     (hζ : IsPrimitiveRoot ζ p) (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ)
     (ha : ∀ j, a j = ζ ^ v j) (γ : Fin τ.rank → ℤ) :
     rootChar a γ = 1 ↔ (p : ℤ) ∣ ∑ j, γ j * v j := by
   have h : rootChar a γ = ζ ^ (∑ j, γ j * v j) := by
-    rw [rootChar, ← prod_zpow_eq_zpow_finset_sum]
+    rw [rootChar, ← prod_zpow_eq_zpow_finsetSum]
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [ha j, ← zpow_mul, mul_comm]
   rw [h]

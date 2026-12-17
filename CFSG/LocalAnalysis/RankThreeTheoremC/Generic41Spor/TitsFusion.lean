@@ -10,8 +10,8 @@ public section
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3ZT u3U0 U3LineWC GenericComponentClass TypeSE
-  Lemma33Data U3Lemma33 lemma33_gen u3f_false_of_lines fusion_of_wc_S fus_exists_mul_of_sup_eq
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3ZT u3U0 U3LineWC
+  GenericComponentClass TypeSE Lemma33Data U3Lemma33 lemma33_gen u3f_false_of_lines fusion_of_wc_S
   fus_mem_zpowers_of_isCyclic_of_pow_prime)
 
 variable {G : Type} [Group G] [Finite G]

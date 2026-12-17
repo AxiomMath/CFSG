@@ -9,6 +9,7 @@ public import CFSG.LargeExtraspecial.S12Seven
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.ONRigidInputs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.ONThreeCent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,22 +32,6 @@ open CFSG.RankThree.LocalRank (aschbacherSolvableCore)
     ∀ H : Subgroup (MulAut Y), (MulAut.conj : Y →* MulAut Y).range ≤ H →
       ∀ σ ∈ H, orderOf σ = 3 →
         inSubgroup (aschbacherSolvableCore 3) (H ⊓ Subgroup.centralizer ({σ} : Set (MulAut Y))) = ⊥
-
-private lemma conj_injective_of_center_eq_bot
-    {Y : Type} [Group Y] (hZY : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro y hy
-  have hyZ : y ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have h2 : y * h * y⁻¹ = h := by
-      have hc := congrArg (fun φ : MulAut Y => φ h) hy
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using hc
-    calc h * y = (y * h * y⁻¹) * y := by rw [h2]
-      _ = y * h := by group
-  rw [hZY] at hyZ
-  exact Subgroup.mem_bot.1 hyZ
 
 private lemma exists_order_three_of_conj_injective
     {Y : Type} [Group Y] [Finite Y]
@@ -316,10 +301,10 @@ theorem k4Theta_of_innerCore
   have hYcopy := hY
   obtain ⟨eY⟩ := hYcopy
   have hZY : Subgroup.center Y = ⊥ :=
-    CFSG.Sporadic.FischerOddCore.center_eq_bot_of_mulEquiv eY
+    GorensteinWalter.center_eq_bot_of_mulEquiv eY
       (CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_ON_eq_bot)
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot hZY
+    conj_inj_of_center_bot hZY
   have hOut : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer Y) ∣ 2 :=
     CFSG.Sporadic.SteinbergBI.cti_on_outer_order_divides_two hY
   obtain ⟨y, hy3, hyσ⟩ :=
@@ -393,7 +378,7 @@ theorem threeCover_GM :
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.isPerfect_GM
   refine ⟨⟨hPerfect.commutator_eq_top, hSimpleQuot⟩, ?_, ?_⟩
   · rw [CFSG.RankThree.Native.ONTriple.center_GM, Nat.card_zpowers,
-      CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.orderOf_zG_eq_three]
+      RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.orderOf_zG']
   · exact ⟨onTripleCenterQuotEquiv⟩
 
 private lemma exists_lift_of_order_three
@@ -479,7 +464,7 @@ private lemma card_center_subgroupOf_commutator
       CFSG.RankThree.Native.ONTriple.GM).subgroupOf J₀) = 3 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZJ).toEquiv,
     CFSG.RankThree.Native.ONTriple.center_GM, Nat.card_zpowers,
-    CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.orderOf_zG_eq_three]
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.orderOf_zG']
 
 private lemma card_quotient_commutator
     {J₀ : Subgroup CFSG.RankThree.Native.ONTriple.GM}

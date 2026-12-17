@@ -4,8 +4,6 @@ public import CFSG.Milestones.ASVolI.I2
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.G2OddCover
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.McL
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J3LocalDet
 public import CFSG.LocalAnalysis.SectionRank.LocalDet
 public import CFSG.LocalAnalysis.SectionRank.SQT
@@ -18,14 +16,12 @@ public import CFSG.Alternating.Multipliers.Small
 public import CFSG.RankThree.PerfectCover.HopfCover
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
-public import Certificates.Certificate7280
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryLift
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover2
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCentralFourModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsSylowPosition
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
-public import CFSG.Goldschmidt75.Transfer
 public import CFSG.Quasithin.Background.E2KGSz8CoverPf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.M22Centralizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Cov2
@@ -70,7 +66,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
 public import Certificates.Certificate7290
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarCOdd
-public import Certificates.Certificate7291
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarSylowE
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Lift
 public import CFSG.Quasithin.Vol2.KGFactC31RuCoverDbl
@@ -84,9 +79,7 @@ public import CFSG.GH74.GLS.IVK.Lifted.TwoCoverRank
 public import CFSG.Quasithin.H13.L32AKG1468g
 public import CFSG.LargeExtraspecial.BridgeNat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.SzCoverNative
-public import Certificates.Certificate7295
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.CentCoverNative
-public import Certificates.Certificate7296
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SLocalNodes
@@ -94,12 +87,10 @@ public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SCommGenInputs
-public import Certificates.Certificate2169
 public import CFSG.Sporadic.J4.Local
 public import Certificates.Kernel.Sporadic.Fi22.C2068
 public import Certificates.Kernel.Sporadic.Fi22.C3151
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.GH74.GLS.Defs
 public import CFSG.Goldschmidt75.WeakClosure
 public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4CoverMult
@@ -123,7 +114,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1AutModel
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -143,8 +133,36 @@ public import CFSG.Quasithin.H13.L32NStatements
 public import CFSG.Quasithin.Recognition.G23TypeDefs
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import Certificates.Kernel.CosetJ.RhoRu
+import Certificates.Kernel.CosetJ.Ru
+import Certificates.Kernel.LocalComp.L34P3.Glue
+import Certificates.Kernel.MatCC.M22.TabCheck
+import Certificates.Kernel.Misc.RuCoverNet.Final7295
+import Certificates.Kernel.Misc.RuCoverNet.Final7296
+import Certificates.Kernel.TwoHS.FourGlue
+import Certificates.Kernel.TwoHS.HarCGlue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsI22CertInputs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -152,100 +170,6 @@ namespace CFSG.ASVolI
 
 open CFSG.Open
 section PartBurnsideI2a_part12
-
-theorem burnsideI2a_pRank_three_cover_alternating {n : ℕ} (hn6 : 6 ≤ n) (hn8 : n ≤ 8)
-    {K : Type} [Group K] [Finite K] [Group.IsPerfect K]
-    (π : K →* alternatingGroup (Fin n)) (hπ : Function.Surjective π)
-    (hC : π.ker ≤ Subgroup.center K) : CFSG.pRank 3 K = 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q₀, hQ₀⟩ := CFSG.SectionRank.exists_sylow_eq_sylowThreeAlt hn6 hn8
-  obtain ⟨P, hP⟩ := Sylow.mapSurjective_surjective hπ 3 Q₀
-  have hmap : (P : Subgroup K).map π = (Q₀ : Subgroup (alternatingGroup (Fin n))) := by
-    rw [← Sylow.coe_mapSurjective hπ P, hP]
-  have hQel : CFSG.Open.IsElemAbelian 3 (Q₀ : Subgroup (alternatingGroup (Fin n))) :=
-    hQ₀ ▸ CFSG.SectionRank.isElemAbelian_sylowThreeAlt hn6
-  have hQcard : Nat.card (Q₀ : Subgroup (alternatingGroup (Fin n))) = 3 ^ 2 :=
-    hQ₀ ▸ CFSG.SectionRank.card_sylowThreeAlt hn6
-  obtain ⟨C⟩ : Nonempty (Sylow 3 π.ker) := inferInstance
-  obtain ⟨-, hCle⟩ :=
-    CFSG.ShultStronglyClosedTI.central_cover_elementary_rank_two_sylow_kernel_bound
-      π hπ hC C Q₀ hQel hQcard
-  set A : Subgroup K := (C : Subgroup π.ker).map π.ker.subtype
-  have hAZ : A ≤ Subgroup.center K := (Subgroup.map_subtype_le _).trans hC
-  have hAP : A ≤ (P : Subgroup K) :=
-    CFSG.ShultStronglyClosedTI.central_pSubgroup_le_sylow P A hAZ (C.isPGroup.map π.ker.subtype)
-  have hker := CFSG.ShultStronglyClosedTI.central_kernel_sylow_restriction π hC C P
-  have hder := CFSG.ShultStronglyClosedTI.central_kernel_sylow_restriction_le_derived π hC C P
-  have hkercard :
-      Nat.card (π.subgroupMap (P : Subgroup K)).ker = Nat.card (C : Subgroup π.ker) := by
-    rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAP).toEquiv]
-    exact (Nat.card_congr ((C : Subgroup π.ker).equivMapOfInjective π.ker.subtype
-      Subtype.coe_injective).toEquiv).symm
-  have hcardP : Nat.card (P : Subgroup K) = 3 ^ 2 * Nat.card (C : Subgroup π.ker) := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (π.subgroupMap (P : Subgroup K)).ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _
-        (MonoidHom.subgroupMap_surjective π (P : Subgroup K))).toEquiv,
-      Nat.card_congr (MulEquiv.subgroupCongr hmap).toEquiv, hQcard, hkercard]
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 C.isPGroup
-  have hk1 : k ≤ 1 := by
-    by_contra h
-    push Not at h
-    have : 3 ^ 2 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) h
-    omega
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← (CFSG.SectionRank.pRank_sylow P).1]
-  apply le_antisymm
-  · refine CFSG.SectionRank.pRank_le (by norm_num) fun E hEP hE => ?_
-    by_contra hlt
-    push Not at hlt
-    have hEle : Nat.card E ≤ Nat.card (P : Subgroup K) := Subgroup.card_le_of_le hEP
-    interval_cases k
-    · rw [hk] at hcardP
-      omega
-    · rw [hk] at hcardP
-      have hdvd : Nat.card E ∣ 27 := by
-        have := Subgroup.card_dvd_of_le hEP
-        rwa [show Nat.card (P : Subgroup K) = 27 by omega] at this
-      have hE27 : Nat.card E = 27 := by
-        have h27 : Nat.card E ≤ 27 := Nat.le_of_dvd (by norm_num) hdvd
-        generalize Nat.card E = d at hdvd h27 hlt
-        interval_cases d <;> omega
-      have hEP' : E = (P : Subgroup K) :=
-        Subgroup.eq_of_le_of_card_ge hEP (by omega)
-      have hcomm : IsMulCommutative ↥(P : Subgroup K) := hEP' ▸ hE.1
-      have hbot : (π.subgroupMap (P : Subgroup K)).ker ≤ ⊥ := by
-        have := hder
-        rwa [commutator_eq_bot] at this
-      have h1 : Nat.card (π.subgroupMap (P : Subgroup K)).ker = 1 := by
-        rw [le_bot_iff.mp hbot]
-        exact Subgroup.card_bot
-      omega
-  · by_contra hlt
-    push Not at hlt
-    have hnc : ¬ IsCyclic ↥(P : Subgroup K) := by
-      intro hcyc
-      have h1 : IsCyclic ↥((P : Subgroup K).map π) :=
-        isCyclic_of_surjective (π.subgroupMap (P : Subgroup K))
-          (MonoidHom.subgroupMap_surjective π (P : Subgroup K))
-      rw [hmap] at h1
-      obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.1 h1
-      have hg3 : g ^ 3 = 1 := Subtype.ext (hQel.2 _ g.2)
-      have := orderOf_dvd_of_pow_eq_one hg3
-      rw [hg, hQcard] at this
-      omega
-    have : Fact (IsPGroup 3 ↥(P : Subgroup K)) := ⟨P.isPGroup⟩
-    obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a (p := 3) (by norm_num) hnc
-    have hSel' := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 S).1 hSel
-    have h2 := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3)
-      (Subgroup.map_subtype_le S)
-      (CFSG.SectionRank.isElemAbelian_map hSel' (P : Subgroup K).subtype)
-      (by rw [Subgroup.card_map_of_injective (P : Subgroup K).subtype_injective, hScard])
-    omega
-
-theorem burnsideI2a_cover_of_equiv {K S : Type} [Group K] [Group S]
-    (e : K ⧸ Subgroup.center K ≃* S) :
-    ∃ π : K →* S, Function.Surjective π ∧ π.ker = Subgroup.center K :=
-  ⟨e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center K)),
-    e.surjective.comp (QuotientGroup.mk'_surjective _), by ext g; simp⟩
 
 theorem burnsideI2a_cover_equiv {S : Type} [Group S] [Finite S] [Group.IsPerfect S]
     (hM : IsCyclic (CFSG.RankThree.PerfectCover.hopfMultiplier S))
@@ -312,81 +236,6 @@ theorem burnsideI2a_cover_equiv {S : Type} [Group S] [Finite S] [Group.IsPerfect
     (QuotientGroup.quotientMulEquivOfEq hker)).trans
       (QuotientGroup.quotientKerEquivOfSurjective h₂ hs₂)⟩
 
-theorem burnsideI2a_isPerfect_sl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨a, -, ha⟩ : ∃ a ∈ (Finset.univ : Finset F), a ∉ ({0, 1, -1} : Finset F) :=
-    Finset.exists_mem_notMem_of_card_lt_card (by
-      rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-      exact lt_of_le_of_lt Finset.card_le_three (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha
-  obtain ⟨ha0, ha1, ha2⟩ := ha
-  refine ⟨Matrix.SL2.commutator_eq_top ha0 fun h => ?_⟩
-  rcases sq_eq_one_iff.mp h with h | h
-  · exact ha1 h
-  · exact ha2 h
-
-theorem burnsideI2a_natCard_center_sl2 {F : Type} [Field F] (h2 : (2 : F) ≠ 0) :
-    Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = 2 := by
-  classical
-  have hneg : (-1 : Matrix.SpecialLinearGroup (Fin 2) F) ≠ 1 := by
-    intro h
-    have h1 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one] at h1
-    simp at h1
-    exact h2 (by linear_combination -h1)
-  have hmem : ∀ A : Matrix.SpecialLinearGroup (Fin 2) F,
-      A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) ↔ A = 1 ∨ A = -1 := by
-    intro A
-    rw [Matrix.SpecialLinearGroup.mem_center_iff]
-    constructor
-    · rintro ⟨r, hr, hrA⟩
-      rw [Fintype.card_fin] at hr
-      rcases sq_eq_one_iff.mp hr with rfl | rfl
-      · left
-        ext i j
-        rw [← hrA]
-        fin_cases i <;> fin_cases j <;> simp
-      · right
-        ext i j
-        rw [← hrA]
-        fin_cases i <;> fin_cases j <;> simp
-    · rintro (rfl | rfl)
-      · refine ⟨1, by simp, ?_⟩
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp
-      · refine ⟨-1, by norm_num, ?_⟩
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp
-  rw [Nat.card_eq_two_iff]
-  refine ⟨⟨1, (hmem 1).mpr (Or.inl rfl)⟩, ⟨-1, (hmem (-1)).mpr (Or.inr rfl)⟩,
-    fun h => hneg (congrArg Subtype.val h).symm, ?_⟩
-  ext ⟨A, hA⟩
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-  rcases (hmem A).mp hA with rfl | rfl
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-theorem burnsideI2a_psl_five_alternating :
-    Nonempty
-      (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5) ≃* alternatingGroup (Fin 5)) := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; norm_num)
-  have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) = 120 := by
-    rw [Matrix.card_SL_field (𝔽 := ZMod 5) 2, ZMod.card, Fin.prod_univ_two]
-    norm_num
-  have h60 : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) = 60 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-      (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)))
-    rw [burnsideI2a_natCard_center_sl2 (Ring.two_ne_zero (by
-      rw [ZMod.ringChar_zmod_n]; norm_num)), hSL] at h
-    change 120 = Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) * 2 at h
-    omega
-  exact CFSG.QuasithinUnique.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty h60
-
 theorem burnsideI2a_sl2_cover {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {S : Type} [Group S]
     (e : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F ≃* S) :
     ∃ π : Matrix.SpecialLinearGroup (Fin 2) F →* S, Function.Surjective π ∧
@@ -400,7 +249,7 @@ theorem burnsideI2a_sl2_cover {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {S : Typ
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))),
     e.surjective.comp (QuotientGroup.mk'_surjective _), hker.le, ?_⟩
   rw [hker]
-  exact burnsideI2a_natCard_center_sl2 h2
+  exact natCard_center_sl2_eq_two h2
 
 theorem burnsideI2a_card_center_eq_two {K : Type} [Group K] [Finite K] [Group.IsPerfect K]
     {d : ℕ} (hd : 5 ≤ d) (π : K →* alternatingGroup (Fin d)) (hπ : Function.Surjective π)
@@ -424,13 +273,13 @@ theorem burnsideI2a_I_2_2_one {K : Type} [Group K] [Finite K]
   refine ⟨fun ⟨e⟩ => ?_, fun ⟨e⟩ => ?_⟩
   ·
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-    obtain ⟨π, hπ, hker⟩ := burnsideI2a_cover_of_equiv e
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e
     have hcard := burnsideI2a_card_center_eq_two (by norm_num) π hπ hker h2 hZ
-    obtain ⟨ePSL⟩ := burnsideI2a_psl_five_alternating
+    obtain ⟨ePSL⟩ := CFSG.SectionRank.Ccomm.projective_five_alternating
     obtain ⟨π', hπ', hker', hcard'⟩ := burnsideI2a_sl2_cover (F := ZMod 5)
       (Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; norm_num)) ePSL
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) :=
-      burnsideI2a_isPerfect_sl2 (by rw [Nat.card_zmod]; norm_num)
+      isPerfect_sl2 (by rw [Nat.card_zmod]; norm_num)
     have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
       ⟨commutator_alternatingGroup_eq_top (by simp)⟩
     obtain ⟨hMcyc, hMcard⟩ := CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five
@@ -441,7 +290,7 @@ theorem burnsideI2a_I_2_2_one {K : Type} [Group K] [Finite K]
     have hF : Nat.card (GaloisField 3 2) = 9 := by
       rw [GaloisField.card 3 2 (by norm_num)]
       norm_num
-    obtain ⟨π, hπ, hker⟩ := burnsideI2a_cover_of_equiv e
+    obtain ⟨π, hπ, hker⟩ := exists_surjective_ker_eq_center e
     have hcard := burnsideI2a_card_center_eq_two (by norm_num) π hπ hker h2 hZ
     obtain ⟨ePSL⟩ :=
       CFSG.Sporadic.Recognition.JankoWong.nonempty_mulEquiv_alternatingGroup_six_of_card_nine hF
@@ -449,25 +298,13 @@ theorem burnsideI2a_I_2_2_one {K : Type} [Group K] [Finite K]
       Ring.two_ne_zero (by rw [ringChar.eq (GaloisField 3 2) 3]; norm_num)
     obtain ⟨π', hπ', hker', hcard'⟩ := burnsideI2a_sl2_cover (F := GaloisField 3 2) h2F ePSL
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 2)) :=
-      burnsideI2a_isPerfect_sl2 (by rw [hF]; norm_num)
+      isPerfect_sl2 (by rw [hF]; norm_num)
     have : Group.IsPerfect (alternatingGroup (Fin 6)) :=
       ⟨commutator_alternatingGroup_eq_top (by simp)⟩
     obtain ⟨hMcyc, hMcard⟩ := CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_six
     have : Finite (CFSG.RankThree.PerfectCover.hopfMultiplier (alternatingGroup (Fin 6))) :=
       Nat.finite_of_card_ne_zero (by rw [hMcard]; norm_num)
     exact burnsideI2a_cover_equiv hMcyc π π' hπ hπ' hker.le hker' (hcard.trans hcard'.symm)
-
-theorem burnsideI2a_I_2_2_two {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) :
-    (Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 6)) ∨
-        Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 7))) → CFSG.pRank 3 K = 2 := by
-  have : Group.IsPerfect K := hK.1
-  rintro (he | he)
-  · obtain ⟨e⟩ := he
-    obtain ⟨π, hπ, hker⟩ := burnsideI2a_cover_of_equiv e
-    exact burnsideI2a_pRank_three_cover_alternating (by norm_num) (by norm_num) π hπ hker.le
-  · obtain ⟨e⟩ := he
-    obtain ⟨π, hπ, hker⟩ := burnsideI2a_cover_of_equiv e
-    exact burnsideI2a_pRank_three_cover_alternating (by norm_num) (by norm_num) π hπ hker.le
 
 section
 
@@ -777,21 +614,6 @@ theorem burnsideI22P3_parabolic
   · exact Or.inl (hfin P1 hP1S hP1ne h)
   · exact Or.inr (hfin P2 hP2S hP2ne h)
 
-theorem burnsideI22P3_pCoreOf_le {G : Type} [Group G] [Finite G] {H T : Subgroup G}
-    (hTH : T ≤ H) (hT : IsPGroup 2 T) (hT2 : ¬ 2 ∣ T.index) : pCoreOf 2 H ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' : IsPGroup 2 (T.subgroupOf H) := by
-    obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hT
-    refine IsPGroup.of_card (n := n) ?_
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTH).toEquiv, hn]
-  have hidx : ¬ 2 ∣ (T.subgroupOf H).index := fun h =>
-    hT2 (h.trans (Subgroup.relIndex_dvd_index_of_le hTH))
-  have hle := (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).le_sylow_of_normal (hT'.toSylow hidx)
-  have hle' : (CFSG.pCore 2 ↥H) ≤ T.subgroupOf H := hle
-  calc pCoreOf 2 H = (CFSG.pCore 2 ↥H).map H.subtype := rfl
-    _ ≤ (T.subgroupOf H).map H.subtype := Subgroup.map_mono hle'
-    _ = T := Subgroup.map_subgroupOf_eq_of_le hTH
-
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.PSL3Four
   CFSG.PSL3Four in
 structure burnsideI22P3_Datum (P U V : Subgroup (Equiv.Perm (Fin 42))) : Prop where
@@ -806,12 +628,6 @@ structure burnsideI22P3_Datum (P U V : Subgroup (Equiv.Perm (Fin 42))) : Prop wh
   Prod : ∀ t ∈ T0, ∃ u ∈ U, ∃ v ∈ V, t = u * v
   NC : ∃ a ∈ U, ∃ b ∈ T0, a * b ≠ b * a
 
-theorem burnsideI22P3_pCoreOf_conj_mem {G : Type} [Group G] {H : Subgroup G} {c r : G}
-    (hc : c ∈ H) (hr : r ∈ pCoreOf 2 H) : c * r * c⁻¹ ∈ pCoreOf 2 H := by
-  obtain ⟨⟨r', hr'H⟩, hrp, rfl⟩ := hr
-  exact ⟨⟨c, hc⟩ * ⟨r', hr'H⟩ * ⟨c, hc⟩⁻¹, (CFSG.pCore_normal (p := 2) (G := ↥H)).conj_mem _ hrp
-    ⟨c, hc⟩, rfl⟩
-
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.PSL3Four
   CFSG.PSL3Four in
 theorem burnsideI22P3_pCore_eq {K : Type} [Group K] [Finite K] {q : K →* Equiv.Perm (Fin 42)}
@@ -824,7 +640,7 @@ theorem burnsideI22P3_pCore_eq {K : Type} [Group K] [Finite K] {q : K →* Equiv
   have hVPk : Subgroup.comap q U ≤ (Pk : Subgroup K) := fun x hx => (hPk x).1 (hD.UT hx)
   apply le_antisymm
   ·
-    have hR := burnsideI22P3_pCoreOf_le hPkH Pk.isPGroup Pk.not_dvd_index
+    have hR := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.pCoreOf_le_of_odd_index hPkH Pk.isPGroup Pk.not_dvd_index
     intro r hr
     have hN : (pCoreOf 2 (Subgroup.comap q P)).map q ≤ U := by
       refine hD.O2 _ ?_ ?_
@@ -835,7 +651,7 @@ theorem burnsideI22P3_pCore_eq {K : Type} [Group K] [Finite K] {q : K →* Equiv
         have hcH : c ∈ Subgroup.comap q P := by
           rw [Subgroup.mem_comap, hc]
           exact hg
-        refine ⟨c * r' * c⁻¹, burnsideI22P3_pCoreOf_conj_mem hcH hr', ?_⟩
+        refine ⟨c * r' * c⁻¹, Quasithin.H13.kzPCoreOfConj_kz3 hcH hr', ?_⟩
         rw [map_mul, map_mul, map_inv, hc]
     exact hN ⟨r, hr, rfl⟩
   ·
@@ -866,8 +682,8 @@ theorem burnsideI22P3_trans_sound {ws : List (List ℕ)}
   obtain ⟨⟨⟨⟨hE, -⟩, hU0⟩, hk0⟩, hall⟩ := h
   refine ⟨hU0, hk0, fun k hk hU hk0' => ?_⟩
   have hEn := enumerates_wordClosure hE
-  have h1 := (allBelow_eq_true.1 hall) k hk
-  simp only [Bool.or_eq_true, Bool.not_eq_true', anyBelow_eq_true, beq_iff_eq] at h1
+  have h1 := (KS.BfsReplay.allBelow_iff.1 hall) k hk
+  simp only [Bool.or_eq_true, Bool.not_eq_true', KS.MaxD2.anyBelow_iff, beq_iff_eq] at h1
   rcases h1 with (hU' | hk') | ⟨i, hi, hcomp⟩
   · rw [hU] at hU'
     exact absurd hU' (by simp)
@@ -884,9 +700,9 @@ theorem burnsideI22P3_prod_sound {inU inV : ℕ → Bool}
     ∀ k < 64, ∃ a < 64, inU a = true ∧ ∃ b < 64, inV b = true ∧
       wordPerm (tg a) * wordPerm (tg b) = wordPerm (tg k) := by
   intro k hk
-  simp only [burnsideI22P3_prodCheck, allBelow_eq_true] at h
+  simp only [burnsideI22P3_prodCheck, KS.BfsReplay.allBelow_iff] at h
   have h1 := h k hk
-  simp only [anyBelow_eq_true, Bool.and_eq_true, beq_iff_eq] at h1
+  simp only [KS.MaxD2.anyBelow_iff, Bool.and_eq_true, beq_iff_eq] at h1
   obtain ⟨a, ha, hUa, b, hb, hVb, hcomp⟩ := h1
   exact ⟨a, ha, hUa, b, hb, hVb, ((tabRep_tgT a).comp (tabRep_tgT b)).eq_iff (tabRep_tgT k) |>.1 hcomp⟩
 
@@ -910,7 +726,7 @@ theorem burnsideI22P3_check_parts :
     burnsideI22P3_prodCheck (fun k => k < 16) (fun k => k % 4 == 0) = true ∧
     burnsideI22P3_prodCheck (fun k => k % 4 == 0) (fun k => k < 16) = true ∧
     burnsideI22P3_ncCheck 1 16 = true := by
-  have h := Certificates.certificate7280
+  have h := CertificateChecks.KernelLC.L34P3.check_true
   simp only [burnsideI22P3_check, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
@@ -925,10 +741,10 @@ theorem burnsideI22P3_o2_sound
   intro n hn
   obtain ⟨k, hk, rfl⟩ := exists_tg (hN hn)
   refine ⟨k, hk, ?_, rfl⟩
-  simp only [burnsideI22P3_o2Check, Bool.and_eq_true, allBelow_eq_true] at h
+  simp only [burnsideI22P3_o2Check, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨hinv, h⟩ := h
   have hk' := h k hk
-  simp only [Bool.or_eq_true, anyBelow_eq_true] at hk'
+  simp only [Bool.or_eq_true, KS.MaxD2.anyBelow_iff] at hk'
   rcases hk' with hU | ⟨j, hj, hnot⟩
   · exact hU
   · exfalso
@@ -939,19 +755,12 @@ theorem burnsideI22P3_o2_sound
     exact not_mem_of_notInOK enumerates_T0 hnot hc (hN (hnorm _
       (Subgroup.subset_closure ⟨ws[j], List.getElem_mem hj', rfl⟩) _ hn))
 
-theorem burnsideI22P3_T0_le_B0 :
-    CFSG.ComponentClassification.GrSLit.L34Facts.T0 ≤
-      CFSG.ComponentClassification.GrSLit.L34Facts.B0 := by
-  open CFSG.ComponentClassification.GrSLit.L34Facts in
-  exact fun t ht => normalizer_T0_le (T0_le_S ht) fun t' ht' =>
-    T0.mul_mem (T0.mul_mem ht ht') (T0.inv_mem ht)
-
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
   CFSG.ComponentClassification.PSL3Four in
 theorem burnsideI22P3_datum1 :
     burnsideI22P3_Datum P1 U1 U2 := by
   obtain ⟨h1, -, h3, -, h5, -, h7⟩ := burnsideI22P3_check_parts
-  have hTP : T0 ≤ P1 := burnsideI22P3_T0_le_B0.trans B0_le_P1_P2.1
+  have hTP : T0 ≤ P1 := CFSG.ComponentClassification.GrSLit.L34Facts.T0_le_B0.trans B0_le_P1_P2.1
   obtain ⟨hU4, h40, htr⟩ := burnsideI22P3_trans_sound h3
   refine ⟨closure_wordSet_le _, U1_le_T0, U2_le_T0, hTP, fun g hg u hu =>
     (Subgroup.mem_normalizer_iff.1 (P1_le_normalizer_U1 hg) u).1 hu, ?_, ?_, ?_, ?_⟩
@@ -988,7 +797,7 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.GrSLit.L34Facts
 theorem burnsideI22P3_datum2 :
     burnsideI22P3_Datum P2 U2 U1 := by
   obtain ⟨-, h2, -, h4, -, h6, h7⟩ := burnsideI22P3_check_parts
-  have hTP : T0 ≤ P2 := burnsideI22P3_T0_le_B0.trans B0_le_P1_P2.2
+  have hTP : T0 ≤ P2 := CFSG.ComponentClassification.GrSLit.L34Facts.T0_le_B0.trans B0_le_P1_P2.2
   obtain ⟨hU4, h40, htr⟩ := burnsideI22P3_trans_sound h4
   have hU2 : ∀ k, k % 4 = 0 → k < 64 → wordPerm (tg k) ∈ U2 := fun k hk4 hk64 => by
     have : wordPerm (tg k) = wordPerm (tg (4 * (k / 4))) := by
@@ -1469,7 +1278,7 @@ theorem burnsideI22P3_b3_core {K : Type} [Group K] [Finite K] {q : K →* Equiv.
   have hZD : Subgroup.center K ≤ D := by
     intro z hz
     have hzPk : z ∈ (Pk : Subgroup K) := hZ2.le_sylow_of_normal Pk hz
-    have hT := CFSG.Goldschmidt75.mem_commutator_of_mem_center Pk hz hzPk (by rw [hperf]; trivial)
+    have hT := mem_commutator_of_mem_center Pk hz hzPk (by rw [hperf]; trivial)
     refine (Subgroup.commutator_le.2 (fun x hx y hy => ?_)) hT
     obtain ⟨r₁, hr₁, s₁, hs₁, rfl⟩ := hdecomp x hx
     obtain ⟨r₂, hr₂, s₂, hs₂, rfl⟩ := hdecomp y hy
@@ -1816,25 +1625,6 @@ structure burnsideI22P46_Datum (G : Type) [Group G] (V : Subgroup G) : Prop wher
   cent : ∀ v ∈ V, v ≠ 1 → Nat.card (Subgroup.centralizer ({v} : Set G)) ≤ 384
   quot : Nonempty (G ⧸ V ≃* Equiv.Perm (Fin 5))
 
-theorem burnsideI22P46_perm5_normal (M : Subgroup (Equiv.Perm (Fin 5))) [M.Normal] :
-    M = ⊥ ∨ alternatingGroup (Fin 5) ≤ M := by
-  by_cases h : M = ⊥
-  · exact Or.inl h
-  · refine Or.inr (Equiv.Perm.alternatingGroup_le_of_normal (by simp) ?_)
-    exact (Subgroup.nontrivial_iff_ne_bot M).2 h
-
-theorem burnsideI22P46_alt5_not_pGroup : ¬ IsPGroup 2 (alternatingGroup (Fin 5)) := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 h
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup] at hn
-  simp at hn
-  have : (60 : ℕ) = 2 ^ n := hn
-  have h4 : (4 : ℕ) ∣ 2 ^ n := by rw [← this]; norm_num
-  have h3 : (3 : ℕ) ∣ 2 ^ n := by rw [← this]; norm_num
-  have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
-  omega
-
 theorem burnsideI22P46_irr {G : Type} [Group G] {V : Subgroup G}
     (h : burnsideI22P46_Datum G V) (W : Subgroup G) (hWV : W ≤ V) (hW : W.Normal) :
     W = ⊥ ∨ W = V := by
@@ -1928,7 +1718,7 @@ theorem burnsideI22P46_perm5_quot {T : Type} [Group T] (hT : IsPGroup 2 T)
     rcases burnsideI22P46_perm5_normal f.ker with h | h
     · exfalso
       have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).1 h
-      exact burnsideI22P46_alt5_not_pGroup
+      exact not_isPGroup_alt5
         (IsPGroup.of_injective hT (f.comp (alternatingGroup (Fin 5)).subtype)
           (hinj.comp (alternatingGroup (Fin 5)).subtype_injective))
     · exact h
@@ -1944,7 +1734,7 @@ theorem burnsideI22P46_perm5_pGroup (M : Subgroup (Equiv.Perm (Fin 5))) [M.Norma
   rcases burnsideI22P46_perm5_normal M with h | h
   · exact h
   · exfalso
-    exact burnsideI22P46_alt5_not_pGroup
+    exact not_isPGroup_alt5
       (IsPGroup.of_injective hM (Subgroup.inclusion h) (Subgroup.inclusion_injective h))
 
 theorem burnsideI22P46_comm_V {G : Type} [Group G] {V : Subgroup G}
@@ -2385,12 +2175,6 @@ theorem burnsideI22P46_part_6_a_two
   burnsideI22P46_frattiniOf_eq_bot _ (burnsideI22P46_pcore_sq hM hc Js hJs)
 
 open CFSG.ASVolI.ChIJK in
-theorem burnsideI22P46_twoResidual_le {K : Type} [Group K] (C : Subgroup K) :
-    twoResidual C ≤ C := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
-open CFSG.ASVolI.ChIJK in
 theorem burnsideI22P46_twoResidual_conj {K : Type} [Group K] (C : Subgroup K) {c x : K}
     (hc : c ∈ C) (hx : x ∈ twoResidual C) : c * x * c⁻¹ ∈ twoResidual C := by
   obtain ⟨x', hx', rfl⟩ := hx
@@ -2456,24 +2240,6 @@ theorem burnsideI22P46_le_pCoreOf {K : Type} [Group K] (X N : Subgroup K) (hNX :
   have hle : N.subgroupOf X ≤ CFSG.pCore 2 ↥X :=
     le_sSup (show N.subgroupOf X ∈ {K : Subgroup ↥X | K.Normal ∧ IsPGroup 2 K} from ⟨hn, h2'⟩)
   exact hle (Subgroup.mem_subgroupOf.2 hx)
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideI22P46_pCoreOf_isPGroup {K : Type} [Group K] (X : Subgroup K) :
-    IsPGroup 2 (pCoreOf 2 X) := by
-  intro g
-  obtain ⟨x', hx', hg⟩ := g.2
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) ⟨x', hx'⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have : x' ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← hg]
-  have h3 : ((x' ^ (2 ^ k) : ↥X) : K) = 1 := by rw [this]; rfl
-  simpa using h3
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideI22P46_pCoreOf_le {K : Type} [Group K] (X : Subgroup K) : pCoreOf 2 X ≤ X := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
 
 theorem burnsideI22P46_le_of_normal {G : Type} [Group G] (C N S : Subgroup G)
     (hNC : N ≤ C) (hSC : S ≤ C) (hN2 : IsPGroup 2 N) (hS2 : IsPGroup 2 S)
@@ -2751,7 +2517,7 @@ theorem burnsideI22P46_BData.exists_sq (D : burnsideI22P46_BData t y φ S0 h a A
   have hN0n : (N0.subgroupOf (twoResidual C)).Normal := by
     refine ⟨fun n hn x₁ => ?_⟩
     have hn' : (n : K) ∈ N0 := hn
-    have hx₁C : (x₁ : K) ∈ C := burnsideI22P46_twoResidual_le C x₁.2
+    have hx₁C : (x₁ : K) ∈ C := burnsideJ3b_twoResidual_le C x₁.2
     exact ⟨hNtn _ hx₁C _ hn'.1, hXn _ hx₁C _ hn'.2⟩
   have hN0p : IsPGroup 2 N0 := by
     intro n
@@ -2783,7 +2549,7 @@ theorem burnsideI22P46_BData.sq_unique (D : burnsideI22P46_BData t y φ S0 h a A
   set X := twoResidual C with hX
   set P := pCoreOf 2 X with hP
   set Cs := φ.range ⊓ Subgroup.centralizer ({φ y} : Set (Equiv.Perm (Fin 22))) with hCs
-  have hPC : P ≤ C := (burnsideI22P46_pCoreOf_le X).trans (burnsideI22P46_twoResidual_le C)
+  have hPC : P ≤ C := (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le X).trans (burnsideJ3b_twoResidual_le C)
   have hPφCs : P.map φ ≤ Cs := by
     rintro _ ⟨p, hp, rfl⟩
     exact ⟨⟨p, rfl⟩, (D.mem_cent_iff p).1 (hPC hp)⟩
@@ -2801,7 +2567,7 @@ theorem burnsideI22P46_BData.sq_unique (D : burnsideI22P46_BData t y φ S0 h a A
   have hPφ2 : IsPGroup 2 (P.map φ) := by
     intro g
     obtain ⟨p, hp, hpg⟩ := g.2
-    obtain ⟨k, hk⟩ := burnsideI22P46_pCoreOf_isPGroup X ⟨p, hp⟩
+    obtain ⟨k, hk⟩ := Quasithin.H13.I1277.pcore_isPGroup X ⟨p, hp⟩
     refine ⟨k, Subtype.ext ?_⟩
     have : p ^ (2 ^ k) = 1 := congrArg Subtype.val hk
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
@@ -3012,7 +2778,7 @@ theorem burnsideI22P46_b_data
     constructor
     · intro hx
       rw [hc.center_eq] at hx
-      exact eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hc.orderOf_t hx
+      exact ProperTwoGeneratedCore.involution_zpowers_elements hc.orderOf_t hx
     · rintro (rfl | rfl)
       · exact Subgroup.one_mem _
       · exact hc.center_eq ▸ Subgroup.mem_zpowers _
@@ -3285,7 +3051,7 @@ open CFSG.Sporadic.Recognition.M22Multiplier CFSG.Quasithin.HM22 CFSG.Blueprint
 open CFSG.Sporadic.Mathieu (m22gA m22gB) in
 theorem burnsideI22P46_pi_AB :
     burnsideI22P46_pi i22fAP = m22gA ∧ burnsideI22P46_pi i22fBP = m22gB := by
-  have h := burnsideI22P46_lift_surj (m22TabCheck_eq_true)
+  have h := burnsideI22P46_lift_surj (CertificateChecks.KernelM22Tab.m22TabCheck_true)
   constructor
   · show ((m22Pi (PresentedGroup.mk _ (FreeGroup.mk m22SurjA)) : NativeSporadic.M22) :
       Equiv.Perm (Fin 22)) = m22gA
@@ -3337,18 +3103,6 @@ theorem burnsideI22P46_sylow_conj {G : Type*} [Group G] [Finite G] (V S0 : Subgr
   rw [hg] at h2
   simpa using h2
 
-theorem burnsideI22P46_comm_of_sq {G : Type*} [Group G] (V : Subgroup G) (hsq : ∀ v ∈ V, v * v = 1)
-    {a b : G} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a := by
-  have ha2 := hsq a ha
-  have hb2 := hsq b hb
-  have hab := hsq _ (V.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
-  have hab' : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  calc a * b = (a * b)⁻¹ := hab'.symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev _ _
-    _ = b * a := by rw [ha', hb']
-
 open CFSG.Sporadic.Recognition.M22Multiplier CFSG.Quasithin.HM22 CFSG.Blueprint
   CFSG.EvenSporadicStandard.M22Std CFSG.QuasithinUnique.Ch1.M22Cover
   CFSG.Sporadic.Recognition.CoverRecipe CFSG.LieType.Multipliers CFSG.CosetTable in
@@ -3393,7 +3147,7 @@ theorem burnsideI22P46_preimage_nonabelian
     have := Subgroup.mem_subgroupOf.1 (hgM ⟨v, hVM hv⟩ (Subgroup.mem_subgroupOf.2 hv))
     simpa using this
   have hsurj : Function.Surjective m22Pi :=
-    coverMap_surjective isPresentation_m22 (lift_m22CommWord m22TabCheck_eq_true)
+    coverMap_surjective isPresentation_m22 (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true)
   obtain ⟨pg, hpg⟩ := hsurj gM
   have hpgg : burnsideI22P46_pi pg = g := by
     show ((m22Pi pg : NativeSporadic.M22) : Equiv.Perm (Fin 22)) = g
@@ -3454,7 +3208,7 @@ theorem burnsideI22P46_preimage_nonabelian
     obtain ⟨hy1', b, hb, hyb⟩ := hYmem y' hy'
     have hyS := hYS0 y hy
     have hyS' := hYS0 y' hy'
-    have hab2 : a * b = b * a := burnsideI22P46_comm_of_sq Vn hsq ha hb
+    have hab2 : a * b = b * a := commute_of_forall_sq Vn hsq ha hb
     have hcomY : y * y' = y' * y := by
       rw [hya, hyb]
       calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
@@ -3850,7 +3604,7 @@ theorem burnsideI22P46_isZ4StarQ8Sq_E {K : Type} [Group K] [Finite K]
     obtain ⟨m, hm⟩ := h2
     have hk : k = 2 * m := by omega
     have hmem : s ^ k ∈ Subgroup.zpowers t := ⟨m, by rw [hk, zpow_mul, zpow_two, ← htdef]⟩
-    exact eq_one_or_eq_of_mem_zpowers hto hmem
+    exact ProperTwoGeneratedCore.involution_zpowers_elements hto hmem
   have hpar : ∀ u v : K, u ∈ Subgroup.center K → v ∈ Subgroup.center K →
       u ∉ Subgroup.zpowers t → v ∉ Subgroup.zpowers t → u⁻¹ * v ∈ Subgroup.zpowers t := by
     intro u v hu hv hut hvt
@@ -4026,7 +3780,7 @@ theorem burnsideI22P46_isZ4StarQ8Sq_E {K : Type} [Group K] [Finite K]
       obtain ⟨k, hk⟩ := hZ u (hNZ huNc)
       exact ⟨k, hk⟩
   have hsq' : ∀ c ∈ E, c * c = 1 ∨ c * c = t := fun c hc' =>
-    eq_one_or_eq_of_mem_zpowers hto (hsq_all c hc')
+    ProperTwoGeneratedCore.involution_zpowers_elements hto (hsq_all c hc')
   have htZ : t ∈ Subgroup.center K := Subgroup.mem_center_iff.2 fun g => (htcen g).symm
   have S : CommPair t E :=
     { z_mem := hZE htZ
@@ -4096,9 +3850,9 @@ theorem burnsideI22P46_part_6_a_three
     exact (hqker x).1 ((map_eq_one_iff e e.injective).1 h1)
   obtain ⟨φ, hφs, hφc⟩ : ∃ φ : M22Cover →* K, Function.Surjective φ ∧ qM.comp φ = m22Pi :=
     exists_surjective_lift isPresentation_m22 (fun i => mk_commWords_mem_commutator (m22Comm i))
-      (lift_m22CommWord m22TabCheck_eq_true) qM hqM hqMker
+      (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true) qM hqM hqMker
   have hpisurj : Function.Surjective m22Pi :=
-    coverMap_surjective isPresentation_m22 (lift_m22CommWord m22TabCheck_eq_true)
+    coverMap_surjective isPresentation_m22 (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true)
   have hPcard : Nat.card M22Cover = 443520 * 12 := by
     have h1 := card_cover_eq m22Pi hpisurj
     rw [m22Pi_ker.2, CFSG.Sporadic.Mathieu.card_M22] at h1
@@ -4138,7 +3892,7 @@ theorem burnsideI22P46_part_6_a_three
     have : y = q (φ r) := hι hyr
     rw [hE, ← this]
     exact hy
-  have hcommVn := burnsideI22P46_comm_of_sq Vn hVn_sq hp hp'
+  have hcommVn := commute_of_forall_sq Vn hVn_sq hp hp'
   have hnonab : ∃ a ∈ E, ∃ b ∈ E, a * b ≠ b * a := by
     refine ⟨φ p, hmemE p hp, φ p', hmemE p' hp', fun hcom => ?_⟩
     set κ : M22Cover := p * p' * p⁻¹ * p'⁻¹ with hκ
@@ -4155,7 +3909,7 @@ theorem burnsideI22P46_part_6_a_three
       rw [hcommVn]
       group
     have hker_central : ∀ r : M22Cover, m22Pi r = 1 → r ∈ Subgroup.center M22Cover := fun r hr =>
-      coverMap_ker_le_center isPresentation_m22 (lift_m22CommWord m22TabCheck_eq_true) hr
+      coverMap_ker_le_center isPresentation_m22 (lift_m22CommWord CertificateChecks.KernelM22Tab.m22TabCheck_true) hr
     have hκc : κ ∈ Subgroup.center M22Cover := hker_central κ hκπ
     have hppc : p * p ∈ Subgroup.center M22Cover := by
       apply hker_central
@@ -4203,16 +3957,6 @@ end PartBurnsideI22P46
 
 section PartBurnsideI22P5
 
-theorem burnsideI22P5_card_ker_dvd {K X : Type} [Group K] [Finite K] [Group X] [Finite X]
-    [Group.IsPerfect K] [Group.IsPerfect X] (π : K →* X) (hπ : Function.Surjective π)
-    (hker : π.ker ≤ Subgroup.center K) {m : ℕ}
-    (hm : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier X) = m) :
-    Nat.card π.ker ∣ m := by
-  obtain ⟨-, h, -, -, -, hmap, -⟩ :=
-    CFSG.RankThree.PerfectCover.perfect_central_kernel_quotient_of_hopf_multiplier π hπ hker
-  rw [← hmap, ← hm]
-  exact Subgroup.card_map_dvd _ h
-
 theorem burnsideI22P5_card_center_eq_two {K : Type} [Group K] [Finite K]
     (hK : CFSG.IsQuasisimple K) (hZ : Subgroup.center K ≠ ⊥)
     (hM : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (K ⧸ Subgroup.center K)) = 2) :
@@ -4221,7 +3965,7 @@ theorem burnsideI22P5_card_center_eq_two {K : Type} [Group K] [Finite K]
   have : Group.IsPerfect (K ⧸ Subgroup.center K) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center K))
       (QuotientGroup.mk'_surjective _)
-  have h := burnsideI22P5_card_ker_dvd (QuotientGroup.mk' (Subgroup.center K))
+  have h := burnsideI8h_card_ker_dvd (QuotientGroup.mk' (Subgroup.center K))
     (QuotientGroup.mk'_surjective _) (by rw [QuotientGroup.ker_mk']) hM
   rw [QuotientGroup.ker_mk'] at h
   rcases (Nat.dvd_prime Nat.prime_two).1 h with h1 | h1
@@ -4713,7 +4457,7 @@ theorem burnsideI22P5_J2_setup
   obtain ⟨e⟩ := h
   have e' : K ⧸ Subgroup.center K ≃* CFSG.Blueprint.NativeSporadic.J2 := e
   refine ⟨burnsideI22P5_card_center_eq_two hK hZ ?_, ⟨e'.trans (nativeEquivP.trans Lift.toModels)⟩⟩
-  rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr
     e']
   exact CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nativeRow_J2
 
@@ -5039,7 +4783,7 @@ theorem burnsideI22P5_M12_setup {K : Type} [Group K] [Finite K]
   obtain ⟨e⟩ := h
   have e' : K ⧸ Subgroup.center K ≃* CFSG.Blueprint.NativeSporadic.M12 := e
   refine ⟨burnsideI22P5_card_center_eq_two hK hZ ?_, ⟨e'⟩⟩
-  rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr
     e']
   exact CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nativeRow_M12
 
@@ -5179,7 +4923,7 @@ theorem burnsideI22P5_HS_isTwoCentral_iff
     {Y : Type} [Group Y]
     (hY : CFSG.Blueprint.NativeSporadic.IsSporadic Y .HS) (y : Y) (hy : orderOf y = 2) :
     IsTwoCentralInvolution y ↔ Nat.card (Subgroup.centralizer ({y} : Set Y)) = 7680 := by
-  have hcard := CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_eq_of_isSporadic_hs hY
+  have hcard := EvenSporadicStandard.HSStd.Zassenhaus.Outer.card_of_hs hY
   have : Finite Y := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hy2 : y ^ 2 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
@@ -5192,7 +4936,7 @@ theorem burnsideI22P5_HS_isTwoCentral_iff
     rw [Sylow.card_eq_multiplicity S, hcard]
     have : (44352000 : ℕ).factorization 2 = 9 := by
       rw [show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this]
@@ -5262,7 +5006,7 @@ theorem burnsideI22P5_HS_b1
   let y : CFSG.Sporadic.Schreier.hsP := eH (k : K ⧸ Subgroup.center K)
   have hy2 : orderOf y = 2 := by rw [MulEquiv.orderOf_eq]; exact hq2
   have hCy : Nat.card (Subgroup.centralizer ({y} : Set CFSG.Sporadic.Schreier.hsP)) = 2880 :=
-    (CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_centralizer_equiv eH _).trans hC'
+    (card_centralizer_equiv eH _).trans hC'
   obtain ⟨hmem2, hord2⟩ := CFSG.EvenSporadicStandard.HSStd.hsT2_mem_ord
   let b : CFSG.Sporadic.Schreier.hsP := ⟨CFSG.Sporadic.SmallOddCore.hsT2, hmem2⟩
   have hb2 : orderOf b = 2 := by rw [← Subgroup.orderOf_coe]; exact hord2
@@ -5343,8 +5087,8 @@ theorem burnsideI22P5_HS_outer_witness
   rcases hr with rfl | rfl | rfl | rfl
   · exact absurd hout (by simp)
   · exact absurd hout (by simp)
-  · exact key 0 harFourOK_true.1 (by simp [harRho])
-  · exact key 1 harFourOK_true.2 (by simp [harRho])
+  · exact key 0 KD.TwoHS.harFourOK_true.1 (by simp [harRho])
+  · exact key 1 KD.TwoHS.harFourOK_true.2 (by simp [harRho])
 
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier in
 theorem burnsideI22P5_HS_b2
@@ -5432,7 +5176,7 @@ theorem burnsideI22P5_G2_card_center
     (e : K ⧸ Subgroup.center K ≃* adjointGroup .G2 F) :
     Nat.card (Subgroup.center K) = 2 := by
   refine burnsideI22P5_card_center_eq_two hK hZ ?_
-  rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv e,
+  rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e,
     ← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv]
   exact (CFSG.LieType.Multipliers.G24.multiplier_G2_four hF).1
 
@@ -5454,7 +5198,7 @@ theorem burnsideI22P5_G2_sylow
       norm_num [CFSG.Open.ordG2]
     have h3 : (251596800 : ℕ).factorization 2 = 12 := by
       rw [show (251596800 : ℕ) = 2 ^ 12 * 61425 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [h1, hcardU, hF, h2, h3]
@@ -5793,11 +5537,6 @@ theorem burnsideI22P5_G2_b2
   exact burnsideI22P5_b2_of_sq ht hZt (burnsideI22P5_G2_strong hF hZ2 e) α hk2 hαk
 
 open CFSG.ASVolI.ChIJK in
-theorem burnsideI22P5_twoResidual_le {G : Type} [Group G] (H : Subgroup G) :
-    twoResidual H ≤ H :=
-  Subgroup.map_subtype_le _
-
-open CFSG.ASVolI.ChIJK in
 theorem burnsideI22P5_twoResidual_le_of_index {G : Type} [Group G] (H : Subgroup G)
     (M : Subgroup H) (hM : M.Normal) (n : ℕ) (hn : M.index = 2 ^ n) :
     twoResidual H ≤ M.map H.subtype :=
@@ -5879,22 +5618,6 @@ theorem burnsideI22P5_pCoreOf_conj {G : Type} [Group G] (H : Subgroup G) (g : G)
     (burnsideI22P5_conjEquiv H g hg)] at hmem
   exact ⟨_, hmem, rfl⟩
 
-theorem burnsideI22P5_pCoreOf_le {G : Type} [Group G] (H : Subgroup G) : pCoreOf 2 H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem burnsideI22P5_pCoreOf_isPGroup {G : Type} [Group G] (H : Subgroup G) :
-    IsPGroup 2 (pCoreOf 2 H) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := H)).map H.subtype
-
-theorem burnsideI22P5_le_pCoreOf {G : Type} [Group G] (H M : Subgroup G) (hMH : M ≤ H)
-    (hM : (M.subgroupOf H).Normal) (hp : IsPGroup 2 M) : M ≤ pCoreOf 2 H := by
-  have hp' : IsPGroup 2 (M.subgroupOf H) :=
-    IsPGroup.of_injective hp (Subgroup.subgroupOfEquivOfLe hMH).toMonoidHom
-      (MulEquiv.injective _)
-  have h1 : M.subgroupOf H ≤ CFSG.pCore 2 ↥H := le_sSup ⟨hM, hp'⟩
-  have h2 := Subgroup.map_mono (f := H.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hMH] at h2
-
 theorem burnsideI22P5_pCoreOf_conj_of_normal {G : Type} [Group G] (C N : Subgroup G)
     (hN : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N) :
     ∀ c ∈ C, ∀ q ∈ pCoreOf 2 N, c * q * c⁻¹ ∈ pCoreOf 2 N := by
@@ -5918,24 +5641,12 @@ theorem burnsideI22P5_odd_mem_twoResidual {G : Type} [Group G] [Finite G] (C : S
   rw [Subgroup.orderOf_mk]
   exact hodd
 
-theorem burnsideI22P5_mem_zpowers_two {K : Type} [Group K] {t : K} (ht : orderOf t = 2) {x : K}
-    (hx : x ∈ Subgroup.zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← sq, ← ht]; exact pow_orderOf_eq_one t
-  have hn : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2, zpow_add, zpow_mul]
-    rw [ht2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left; rw [hn, h0, zpow_zero]
-  · right; rw [hn, h1, zpow_one]
-
 theorem burnsideI22P5_eq_or_mul {K X : Type} [Group K] [Group X] (π : K →* X) {t : K}
     (ht : orderOf t = 2) (hker : π.ker = Subgroup.zpowers t) {a b : K} (h : π a = π b) :
     b = a ∨ b = a * t := by
   have hmem : a⁻¹ * b ∈ Subgroup.zpowers t := by
     rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rcases burnsideI22P5_mem_zpowers_two ht hmem with h1 | h1
+  rcases sft_zpowers_cases ht hmem with h1 | h1
   · left
     rw [inv_mul_eq_one] at h1
     exact h1.symm
@@ -6051,7 +5762,7 @@ theorem burnsideI22P5_comap_isPGroup {K X : Type} [Group K] [Group X] (π : K �
     rw [← hker]; exact h1
   have h3 : ((y : K) ^ (2 ^ k)) ^ 2 = 1 := by
     have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-    rcases burnsideI22P5_mem_zpowers_two ht h2 with h | h
+    rcases sft_zpowers_cases ht h2 with h | h
     · rw [h]; exact one_pow 2
     · rw [h]; exact ht2
   refine ⟨k + 1, Subtype.ext ?_⟩
@@ -6065,8 +5776,8 @@ theorem burnsideI22P5_Q_le {K : Type} [Group K] [Finite K] (C T : Subgroup K) (h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := CFSG.ASVolI.ChIJK.twoResidual C with hN
   set Q := pCoreOf 2 N with hQ
-  have hNC : N ≤ C := burnsideI22P5_twoResidual_le C
-  have hQC : Q ≤ C := (burnsideI22P5_pCoreOf_le N).trans hNC
+  have hNC : N ≤ C := burnsideJ3b_twoResidual_le C
+  have hQC : Q ≤ C := (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le N).trans hNC
   have hTp : IsPGroup 2 (T.subgroupOf C) :=
     IsPGroup.of_injective hT2 (Subgroup.subgroupOfEquivOfLe hTC).toMonoidHom (MulEquiv.injective _)
   have hTi : ¬ 2 ∣ (T.subgroupOf C).index := by
@@ -6076,7 +5787,7 @@ theorem burnsideI22P5_Q_le {K : Type} [Group K] [Finite K] (C T : Subgroup K) (h
     exact Dvd.dvd.mul_right hd _
   let P : Sylow 2 C := hTp.toSylow hTi
   have hQp : IsPGroup 2 (Q.subgroupOf C) :=
-    IsPGroup.of_injective (burnsideI22P5_pCoreOf_isPGroup N)
+    IsPGroup.of_injective (Quasithin.H13.I1277.pcore_isPGroup N)
       (Subgroup.subgroupOfEquivOfLe hQC).toMonoidHom (MulEquiv.injective _)
   have hconj : ∀ c ∈ C, ∀ q ∈ Q, c * q * c⁻¹ ∈ Q :=
     burnsideI22P5_pCoreOf_conj_of_normal C N (burnsideI22P5_twoResidual_conj C)
@@ -6099,7 +5810,7 @@ theorem burnsideI22P5_odd_lift {K X : Type} [Group K] [Group X] (π : K →* X) 
   · have h1 : y ^ m ∈ Subgroup.zpowers t := by
       rw [← hker, MonoidHom.mem_ker, map_pow, hy]; exact ham
     have h2 : (y ^ m) ^ 2 = 1 := by
-      rcases burnsideI22P5_mem_zpowers_two ht h1 with h | h
+      rcases sft_zpowers_cases ht h1 with h | h
       · rw [h]; exact one_pow 2
       · rw [h]; exact ht2
     obtain ⟨k, hk⟩ := hodd.add_one
@@ -6137,8 +5848,8 @@ theorem burnsideI22P5_unique_square_of_data {K X : Type} [Group K] [Finite K] [G
     rw [hCeq, Subgroup.mem_comap]
   set N : Subgroup K := twoResidual C with hN
   set Q : Subgroup K := pCoreOf 2 N with hQ
-  have hNC : N ≤ C := burnsideI22P5_twoResidual_le C
-  have hQN : Q ≤ N := burnsideI22P5_pCoreOf_le N
+  have hNC : N ≤ C := burnsideJ3b_twoResidual_le C
+  have hQN : Q ≤ N := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le N
   set T : Subgroup K := S.comap π with hT
   have hTC : T ≤ C := fun y hy => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff]; exact hTu y hy
@@ -6168,7 +5879,7 @@ theorem burnsideI22P5_unique_square_of_data {K X : Type} [Group K] [Finite K] [G
     show π ((g : K) * (x : K) * (g : K)⁻¹) ∈ W
     rw [map_mul, map_mul, map_inv]
     exact hWn _ ((hmemC _).1 (hNC g.2)) _ hx'⟩
-  have hMQ : M ≤ Q := burnsideI22P5_le_pCoreOf N M inf_le_left hMn hMp
+  have hMQ : M ≤ Q := burnsideI22P46_le_pCoreOf N M inf_le_left hMn hMp
   have hnQ : n ∈ Q := hMQ (Subgroup.mem_inf.2 ⟨hnN, Subgroup.mem_comap.2 (hnπ ▸ hw₀)⟩)
   have hn2 : n ^ 2 = u ∨ n ^ 2 = u * t := by
     have h1 : π u = π (n ^ 2) := by rw [map_pow, hnπ, hw₀sq]
@@ -6189,7 +5900,7 @@ theorem burnsideI22P5_unique_square_of_data {K X : Type} [Group K] [Finite K] [G
   have hzmem : ∀ v : K, (∃ z ∈ Subgroup.center K, v = u * z) → v = u ∨ v = u * t := by
     rintro v ⟨z, hz, rfl⟩
     rw [hZt] at hz
-    rcases burnsideI22P5_mem_zpowers_two ht hz with h | h
+    rcases sft_zpowers_cases ht hz with h | h
     · left; rw [h, mul_one]
     · right; rw [h]
   refine ⟨n ^ 2, ⟨?_, n, hnQ, rfl⟩, ?_⟩
@@ -6446,7 +6157,7 @@ theorem burnsideI22P5_M12c_fixed_A0 :
     fixedCount elemA0 = 4 := by
   unfold fixedCount
   have h : ∀ i, (elemA0 : Equiv.Perm (Fin 12)) i =
-      ![0, 1, 11, 4, 3, 5, 6, 10, 9, 8, 7, 2] i := permA0_apply
+      ![0, 1, 11, 4, 3, 5, 6, 10, 9, 8, 7, 2] i := CertificateChecks.Batch11004.permA0_apply_4
   simp only [h]
   decide +kernel
 
@@ -6456,7 +6167,7 @@ theorem burnsideI22P5_M12c_fixed_A1 :
     fixedCount elemA1 = 0 := by
   unfold fixedCount
   have h : ∀ i, (elemA1 : Equiv.Perm (Fin 12)) i =
-      ![1, 0, 3, 2, 11, 6, 5, 8, 7, 10, 9, 4] i := permA1_apply
+      ![1, 0, 3, 2, 11, 6, 5, 8, 7, 10, 9, 4] i := CertificateChecks.Batch11004.permA1_apply_5
   simp only [h]
   decide +kernel
 
@@ -6864,7 +6575,7 @@ theorem burnsideI22P5_M12c_T_level
       rw [this, MulEquiv.apply_symm_apply]
     have hsq : ∀ z : InternalSylow.S.comap π, (ι z * ι z).fst = fN (ι z).snd (ι z).snd := by
       intro z
-      rw [CocycleExtension.mul_fst, zmod2_add_self, zero_add]
+      rw [CocycleExtension.mul_fst, two_add_self, zero_add]
     have hx2' : (⟨x, hx⟩ * ⟨x, hx⟩ : InternalSylow.S.comap π) = ⟨u, hu'⟩ := Subtype.ext (by
       show x * x = u
       rw [← sq]; exact hx2)
@@ -7049,7 +6760,7 @@ theorem burnsideI22P5_J2c_check_parts :
         ((wordPerm oddW5 * wordPerm oddW5) * (wordPerm oddW5 * wordPerm oddW5)) *
           (elt k : Perm315) * wordPerm oddW5 = (elt (nth 0 oddC5i k) : Perm315))) ∧
     (∀ i, i < 128 → mulIdx i i = 4 → bitAt fRows i i = true) := by
-  have h := Certificates.certificate7290
+  have h := CertificateChecks.Batch7290.oddCheck_eq
   simp only [oddCheck, Bool.and_eq_true, Bool.not_eq_true', allLt_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   have rg3 : Rep 315 (wordArr oddW3) (wordPerm oddW3) := rep_wordArr oddW3
@@ -7542,7 +7253,7 @@ theorem burnsideI22P5_J2c_T_level
       have hy' : ι ⟨u, hu'⟩ = ⟨(ι ⟨u, hu'⟩).fst, eS.symm (elt 4)⟩ :=
         CocycleExtension.ext rfl huR
       rw [hy', rfEquiv_mk]
-      rcases CFSG.ComponentClassification.CentralCover.zmod_two_cases (ι ⟨u, hu'⟩).fst with h | h
+      rcases zmod2_cases (ι ⟨u, hu'⟩).fst with h | h
       · rw [h]; exact Or.inr (Or.inl rfl)
       · rw [h]; exact Or.inr (Or.inr (Or.inr (by
           rw [zR_mul_central])))
@@ -7556,7 +7267,7 @@ theorem burnsideI22P5_J2c_T_level
       rw [this, MulEquiv.apply_symm_apply]
     have hsq : ∀ z : Sp.comap π, (ι z * ι z).fst = fN (ι z).snd (ι z).snd := by
       intro z
-      rw [CocycleExtension.mul_fst, CFSG.ComponentClassification.CentralCover.zmod_two_add_self, zero_add]
+      rw [CocycleExtension.mul_fst, two_add_self, zero_add]
     have hx2' : (⟨x, hx⟩ * ⟨x, hx⟩ : Sp.comap π) = ⟨u, hu'⟩ := Subtype.ext (by
       show x * x = u
       rw [← sq]; exact hx2)
@@ -7700,7 +7411,7 @@ open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier.Native in
 theorem burnsideI22P5_HSc_ok1 :
     harCOK1 () = true := by
-  have h := Certificates.certificate7291
+  have h := KD.TwoHS.harCOK_true
   simp only [harCOK, Bool.and_eq_true] at h
   exact h.1.1
 
@@ -7709,7 +7420,7 @@ open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier.Native in
 theorem burnsideI22P5_HSc_ok2 :
     harCOK2 () = true := by
-  have h := Certificates.certificate7291
+  have h := KD.TwoHS.harCOK_true
   simp only [harCOK, Bool.and_eq_true] at h
   exact h.1.2
 
@@ -7718,7 +7429,7 @@ open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier.Native in
 theorem burnsideI22P5_HSc_ok3 :
     harCOK3 () = true := by
-  have h := Certificates.certificate7291
+  have h := KD.TwoHS.harCOK_true
   simp only [harCOK, Bool.and_eq_true] at h
   exact h.2
 
@@ -7848,7 +7559,7 @@ theorem burnsideI22P5_HSc_rep_qgen
     cases p.2
     · exact burnsideI22P5_HSc_rep_g5 M
     · exact burnsideI22P5_HSc_rep_g3 M
-  have h := rep_tComm hn11200 h1 h2
+  have h := rep_tComm sy_hn h1 h2
   rw [commutatorElement_def] at h
   simpa only [map_mul, map_inv] using h
 
@@ -7869,11 +7580,11 @@ theorem burnsideI22P5_HSc_map_Q
     obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hx
     have hT : tComm 11200 (tU p.1) (if p.2 then harCG3 () else harCG5 ()) ∈ harCQ () :=
       List.mem_map.2 ⟨p, hp, rfl⟩
-    exact ⟨_, hT, rep_unique (rep_tp (hperm _ hT)) (burnsideI22P5_HSc_rep_qgen M hp)⟩
+    exact ⟨_, hT, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hperm _ hT)) (burnsideI22P5_HSc_rep_qgen M hp)⟩
   · rintro ⟨T, hT, rfl⟩
     obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hT
     exact ⟨_, List.mem_map.2 ⟨p, hp, rfl⟩,
-      (rep_unique (rep_tp (hperm _ hT)) (burnsideI22P5_HSc_rep_qgen M hp)).symm⟩
+      (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp (hperm _ hT)) (burnsideI22P5_HSc_rep_qgen M hp)).symm⟩
 
 open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Schreier
@@ -7890,7 +7601,7 @@ theorem burnsideI22P5_HSc_pow3 {K : Type} [Group K] (M : CoverModel K) {a : K} {
     (hA : Rep 11200 A (M.ρ a))
     (h : tblEq 11200 (compT 11200 (compT 11200 A A) A) (idT 11200) = true) : a ^ 3 = 1 := by
   apply M.ρ_inj
-  have h1 := (tblEq_idT_iff hn11200 (Rep.compT (Rep.compT hA hA) hA)).1 h
+  have h1 := (tblEq_idT_iff sy_hn (Rep.compT (Rep.compT hA hA) hA)).1 h
   rw [map_pow, map_one, pow_succ, pow_two]
   exact h1
 
@@ -7902,7 +7613,7 @@ theorem burnsideI22P5_HSc_pow5 {K : Type} [Group K] (M : CoverModel K) {a : K} {
     (h : tblEq 11200 (compT 11200 (compT 11200 (compT 11200 (compT 11200 A A) A) A) A)
       (idT 11200) = true) : a ^ 5 = 1 := by
   apply M.ρ_inj
-  have h1 := (tblEq_idT_iff hn11200
+  have h1 := (tblEq_idT_iff sy_hn
     (Rep.compT (Rep.compT (Rep.compT (Rep.compT hA hA) hA) hA) hA)).1 h
   rw [map_pow, map_one, pow_succ, pow_succ, pow_succ, pow_two]
   exact h1
@@ -7913,7 +7624,7 @@ open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 theorem burnsideI22P5_HSc_ne_one {K : Type} [Group K] (M : CoverModel K) {a : K} {A : Table}
     (hA : Rep 11200 A (M.ρ a)) (h : (!tblEq 11200 A (idT 11200)) = true) : a ≠ 1 := by
   intro ha
-  have : tblEq 11200 A (idT 11200) = true := (tblEq_idT_iff hn11200 hA).2 (by rw [ha, map_one])
+  have : tblEq 11200 A (idT 11200) = true := (tblEq_idT_iff sy_hn hA).2 (by rw [ha, map_one])
   rw [this] at h
   exact Bool.false_ne_true h
 
@@ -7926,7 +7637,7 @@ theorem burnsideI22P5_HSc_memT_of_rep {L : Array Table} {x : Table} {g : Equiv.P
   rw [memT, Array.any_eq_true]
   refine ⟨k, hk, ?_⟩
   rw [getElem!_pos L k hk] at hL
-  exact (tblEq_iff_eq hx hL).2 rfl
+  exact (KS.Tbl.tblEq_iff_eq hx hL).2 rfl
 
 open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Schreier
@@ -7979,7 +7690,7 @@ theorem burnsideI22P5_HSc_card_Q
   obtain ⟨-, he, -⟩ := burnsideI22P5_HSc_ok2_parts
   rw [← Subgroup.card_map_of_injective M.ρ_inj,
     burnsideI22P5_HSc_map_Q M.toCoverMaps burnsideI22P5_HSc_perm_Q]
-  exact (enumOK_spec hn11200 burnsideI22P5_HSc_perm_Q he).1
+  exact (enumOK_spec sy_hn burnsideI22P5_HSc_perm_Q he).1
 
 open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Schreier
@@ -8002,7 +7713,7 @@ theorem burnsideI22P5_HSc_normalizes
     intro c hc'
     have := List.all_eq_true.1 hc c hc'
     simpa only [Bool.and_eq_true] using this
-  have hmem := normOK_spec hn11200 burnsideI22P5_HSc_perm_Q he hcs hn hk
+  have hmem := normOK_spec sy_hn burnsideI22P5_HSc_perm_Q he hcs hn hk
   rw [Subgroup.mem_normalizer_iff] at hmem ⊢
   intro h
   have h1 := hmem (M.ρ h)
@@ -8023,7 +7734,7 @@ theorem burnsideI22P5_HSc_x0_mem
   obtain ⟨-, he, -, hm, -⟩ := burnsideI22P5_HSc_ok2_parts
   rw [← Subgroup.mem_map_iff_mem M.ρ_inj,
     burnsideI22P5_HSc_map_Q M.toCoverMaps burnsideI22P5_HSc_perm_Q]
-  exact mem_genOf_of_memT hn11200 burnsideI22P5_HSc_perm_Q he
+  exact mem_genOf_of_memT sy_hn burnsideI22P5_HSc_perm_Q he
     (burnsideI22P5_HSc_rep_x0 M.toCoverMaps) hm
 
 open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
@@ -8037,7 +7748,7 @@ theorem burnsideI22P5_HSc_x0_sq
   have h1 := Rep.compT (burnsideI22P5_HSc_rep_x0 M.toCoverMaps)
     (burnsideI22P5_HSc_rep_x0 M.toCoverMaps)
   rw [map_pow, pow_two]
-  exact (tblEq_iff_eq h1 M.rep_z1E).1 hs
+  exact (KS.Tbl.tblEq_iff_eq h1 M.rep_z1E).1 hs
 
 open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Schreier
@@ -8049,7 +7760,7 @@ theorem burnsideI22P5_HSc_L
     False := by
   obtain ⟨henum, hall⟩ := burnsideI22P5_HSc_ok3_parts
   obtain ⟨-, -, -, -, -, -, -, -, -, hcinv⟩ := burnsideI22P5_HSc_ok1_parts
-  obtain ⟨-, -, hcov, -⟩ := enumOK_spec hn11200 harU_perm henum
+  obtain ⟨-, -, hcov, -⟩ := enumOK_spec sy_hn harU_perm henum
   have hT0 : ∀ x ∈ M.T0, ∃ k < (mulClosureH 11200 harU.toArray 2000).1.size,
       Rep 11200 (mulClosureH 11200 harU.toArray 2000).1[k]! (M.ρ x) := by
     intro x hx
@@ -8072,7 +7783,7 @@ theorem burnsideI22P5_HSc_L
     exact Rep.compT M.rep_tE M.rep_z1E
   have hsq : tblEq 11200 (compT 11200 (mulClosureH 11200 harU.toArray 2000).1[k]!
       (mulClosureH 11200 harU.toArray 2000).1[k]!) harZ2 = true := by
-    refine (tblEq_iff_eq (Rep.compT hkrep hkrep) hz2).2 ?_
+    refine (KS.Tbl.tblEq_iff_eq (Rep.compT hkrep hkrep) hz2).2 ?_
     rw [← map_mul, ← pow_two, hy2]
   have h := Array.all_eq_true.1 hall k hk
   rw [← getElem!_pos (mulClosureH 11200 harU.toArray 2000).1 k hk] at h
@@ -8152,7 +7863,7 @@ theorem burnsideI22P5_orderOf_map_prime {K X : Type} [Group K] [Group X] (π : K
   · exfalso
     have h2 : π g = 1 := orderOf_eq_one_iff.1 h1
     have h3 : g ∈ Subgroup.zpowers t := by rw [← hker]; exact h2
-    rcases burnsideI22P5_mem_zpowers_two ht h3 with h | h
+    rcases sft_zpowers_cases ht h3 with h | h
     · rw [h, orderOf_one] at hg
       exact hp.out.one_lt.ne hg
     · rw [h, ht] at hg
@@ -8192,10 +7903,10 @@ theorem burnsideI22P5_HSc_rho_mem_gens
     simp only [List.mem_toArray] at hT ⊢
     exact List.mem_append_left _ hT
   · have hmem : harCG3 () ∈ harCGens () := by simp [harCGens]
-    rw [rep_unique (burnsideI22P5_HSc_rep_g3 M.toCoverMaps) (rep_tp (hperm _ hmem))]
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (burnsideI22P5_HSc_rep_g3 M.toCoverMaps) (rep_tp (hperm _ hmem))]
     exact tp_mem_genOf hmem
   · have hmem : harCG5 () ∈ harCGens () := by simp [harCGens]
-    rw [rep_unique (burnsideI22P5_HSc_rep_g5 M.toCoverMaps) (rep_tp (hperm _ hmem))]
+    rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (burnsideI22P5_HSc_rep_g5 M.toCoverMaps) (rep_tp (hperm _ hmem))]
     exact tp_mem_genOf hmem
 
 open CFSG.EvenSporadicStandard.TwoHS CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
@@ -8217,7 +7928,7 @@ theorem burnsideI22P5_HS_c_z1
       · exact one_mem _
       · exact Subgroup.mem_zpowers _
     · intro hx
-      exact burnsideI22P5_mem_zpowers_two ht hx
+      exact sft_zpowers_cases ht hx
   have hker : M.π.ker = Subgroup.zpowers M.tE := by rw [M.ker_pi_eq, hZt]
   have : Finite ↥CFSG.Sporadic.Schreier.hsP := Finite.of_surjective M.π M.π_surj
   set S : Subgroup ↥CFSG.Sporadic.Schreier.hsP := M.T0.map M.π with hS
@@ -8474,11 +8185,11 @@ theorem burnsideI22P7_setup
   obtain ⟨e₀⟩ := hRu
   have hperf : Group.IsPerfect K := hK.1
   obtain ⟨hpos, hle⟩ := CFSG.Sporadic.Recognition.RuMultiplier.card_griessHopfMultiplier_J_le
-    Certificates.certificate15024 Certificates.certificate15026
+    Certificates.certificate15024 CertificateChecks.KernelCosetJ.Ru.index_le
   have f := CFSG.Sporadic.Bridge.Ru.nativeEquiv
   have e' : K ⧸ Subgroup.center K ≃*
       CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Recognition.RuMultiplier.ruVec := e₀.trans f
-  have hdvd := CFSG.Sporadic.Recognition.HeMultiplier.card_center_dvd_griess
+  have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess
     (S := CFSG.Sporadic.SmallF2.J CFSG.Sporadic.Recognition.RuMultiplier.ruVec) hperf e'
   have hcard : Nat.card (Subgroup.center K) ≤ 2 := (Nat.le_of_dvd hpos hdvd).trans hle
   have hnt : Nontrivial (Subgroup.center K) := (Subgroup.nontrivial_iff_ne_bot _).2 hZ
@@ -8493,24 +8204,6 @@ theorem burnsideI22P7_setup
   have hcz : Nat.card (Subgroup.zpowers (z : K)) = 2 := by rw [Nat.card_zpowers, ht]
   exact ⟨e₀.trans (CFSG.Sporadic.RuSchreier.ruEquivP), z, ht,
     (Subgroup.eq_of_le_of_card_ge hle' (by rw [h2, hcz])).symm⟩
-
-open CFSG.ASVolI.ChIJK in
-theorem burnsideI22P7_isTwoCentral_map {G H : Type} [Group G] [Finite G] [Group H] (φ : G ≃* H)
-    {x : G} (h : IsTwoCentralInvolution x) : IsTwoCentralInvolution (φ x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hx2, hx1, T, hxT, hc⟩ := h
-  have hf : Function.Surjective (φ.toMonoidHom) := φ.surjective
-  have hT : ((Sylow.mapSurjective hf T : Sylow 2 H) : Subgroup H) = (T : Subgroup G).map φ.toMonoidHom :=
-    Sylow.coe_mapSurjective hf T
-  refine ⟨by rw [← map_pow, hx2, map_one], fun h1 => hx1 (φ.injective (by rw [h1, map_one])),
-    Sylow.mapSurjective hf T, ?_, ?_⟩
-  · rw [hT]
-    exact Subgroup.mem_map_of_mem _ hxT
-  · intro y hy
-    rw [hT] at hy
-    obtain ⟨w, hw, rfl⟩ := hy
-    show φ w * φ x = φ x * φ w
-    rw [← map_mul, ← map_mul, hc w hw]
 
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier in
 theorem burnsideI22P7_isTwoCentral_iff
@@ -8595,7 +8288,7 @@ theorem burnsideI22P7_sq_eq_one_of_mem_ruZP
     rw [conj_pow, hv2]; group
   have htc : ∀ y : K, y * t = t * y := fun y => Subgroup.mem_center_iff.1 (hcen (Subgroup.mem_zpowers t)) y
   have ht2 : t ^ 2 = 1 := by rw [← ht]; exact pow_orderOf_eq_one t
-  rcases CFSG.EvenSporadicStandard.TwoRu.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
   · have : x = g' * v * g'⁻¹ := by
       have := h1; rw [mul_inv_eq_one] at this; exact this
     rw [this]; exact hw2
@@ -8649,7 +8342,7 @@ theorem burnsideI22P7_six_le_pRank
     by_cases h1 : ((q x : ruP) : Equiv.Perm (Fin 4060)) = 1
     · have hx1 : x ∈ q.ker := by rw [MonoidHom.mem_ker]; exact Subtype.ext h1
       rw [hker] at hx1
-      rcases CFSG.EvenSporadicStandard.TwoRu.eq_one_or_eq_of_mem_zpowers ht hx1 with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers ht hx1 with h | h
       · rw [h]; simp
       · rw [h, ← ht]; exact pow_orderOf_eq_one t
     · obtain ⟨m, hm, hmu⟩ := exists_conj_t64 hxu h1
@@ -8687,14 +8380,14 @@ theorem burnsideI22P7_clause_b
     have hs2 : (e i) ^ 2 = 1 := by rw [← map_pow, hi2, map_one]
     have hs1 : e i ≠ 1 := fun h => hi1 (e.injective (by rw [h, map_one]))
     have hnc : ¬ IsTwoCentralInvolution (e i) := fun h => hn (by
-      have := burnsideI22P7_isTwoCentral_map e.symm h
+      have := burnsideI22P5_isTwoCentral_map e.symm h
       simpa using this)
     rcases involution_dichotomy hs2 hs1 with ⟨g, hg⟩ | hA
     · refine ⟨k, burnsideI22P7_orderOf_lift_B hq ht hker hcen (g := g) ?_, hk⟩
       rw [hqe, hk]; exact hg
     · exact absurd ((burnsideI22P7_isTwoCentral_iff).2 ⟨hs2, hs1, hA⟩) hnc
   · intro t' ht'
-    have h1 := burnsideI22P7_isTwoCentral_map e ht'
+    have h1 := burnsideI22P5_isTwoCentral_map e ht'
     obtain ⟨-, -, hz⟩ := (burnsideI22P7_isTwoCentral_iff).1 h1
     obtain ⟨k, hk⟩ := QuotientGroup.mk_surjective t'
     exact ⟨k, burnsideI22P7_sq_eq_one_of_mem_ruZP hq ht hker hcen (by rw [hqe, hk]; exact hz), hk⟩
@@ -8801,8 +8494,8 @@ theorem burnsideI22P7_faithful
       ((q a : ruP) : Equiv.Perm (Fin 4060)) = ruA0 ∧
       ((q b : ruP) : Equiv.Perm (Fin 4060)) = ruA1 ∧ a ^ 2 = t := by
   have hTab : RuTabFact := Certificates.certificate15024
-  have hRho : ruRhoCheck = true := Certificates.certificate15025
-  have hL0 := Certificates.certificate15026
+  have hRho : ruRhoCheck = true := CertificateChecks.KernelCosetJ.RhoRu.check
+  have hL0 := CertificateChecks.KernelCosetJ.Ru.index_le
   have : IsSimpleGroup ruP := isSimpleGroup_ruP
   obtain ⟨qJ, hqJx⟩ : ∃ qJ : K →* J ruVec, ∀ x, qJ x = ruJEquivP.symm (q x) :=
     ⟨MonoidHom.comp (MulEquiv.toMonoidHom ruJEquivP.symm) q, fun _ => rfl⟩
@@ -8818,7 +8511,7 @@ theorem burnsideI22P7_faithful
   have hcardL : Nat.card K = 291852288000 := by
     rw [qJ.ker.card_eq_card_quotient_mul_card_subgroup,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hqJs).toEquiv,
-      CFSG.Sporadic.Bridge.Ru.card_J, hkerJ, Nat.card_zpowers, ht]
+      Quasithin.H13.LocDbl.RuCert.ru_card, hkerJ, Nat.card_zpowers, ht]
   obtain ⟨φ, hφ, hcomp⟩ := CFSG.Sporadic.Recognition.CoverTransfer.exists_bijective_of_card_le
     isPresentation_ruGen ruCommW_mem_commutator (lift_ruCommW hTab) qJ hqJs hkerc (hcardL ▸ hle)
   let eqv : RuCover ≃* K := MulEquiv.ofBijective φ hφ
@@ -8837,7 +8530,7 @@ theorem burnsideI22P7_faithful
       rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, hcomp]
       exact hzPker
     rw [hkerJ] at hmem
-    rcases eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h1 | h1
     · exact absurd (hφ.1 (h1.trans (map_one φ).symm)) hzP1
     · exact h1
   have hρz : ρ (ruWE ruZWord) ≠ 1 := by
@@ -8927,7 +8620,7 @@ theorem burnsideI22P7_exists_sz_lifts
     ∃ s' t' : K, ((q s' : ruP) : Equiv.Perm (Fin 4060)) = sG ∧
       ((q t' : ruP) : Equiv.Perm (Fin 4060)) = tG ∧
       ∀ v ∈ szRels, CFSG.Sporadic.Bridge.wordProd (CFSG.Sporadic.Bridge.TwoGen.img2 s' t') v = 1 := by
-  have hchk : szCoverChk () = true := Certificates.certificate7295
+  have hchk : szCoverChk () = true := CertificateChecks.KernelMisc.RuCoverNet.szCoverChk_true
   simp only [szCoverChk, Bool.and_eq_true, and_assoc] at hchk
   obtain ⟨hl0, hl1, hi0, hi1, hflag, him1, him2, hiw, hih, hil0, hil1, hil2, his, hit, hrels⟩ := hchk
   obtain ⟨ψ, a, b, hψinj, ha, hb, hqa, hqb, ha2⟩ := burnsideI22P7_faithful hq ht hker hcen hl1
@@ -9121,38 +8814,11 @@ theorem burnsideI22P7_split_Sz
     rw [← hcomp]
     rfl
 
-open scoped commutatorElement in
-theorem burnsideI22P7_isQuasisimple_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hn : ∃ a b : S, a * b ≠ b * a) : CFSG.IsQuasisimple S := by
-  have hc : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      exact hab (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm
-  let e : S ⧸ Subgroup.center S ≃* S :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, ?_, ?_⟩
-  · rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hn
-      apply hab
-      have hm : ⁅a, b⁆ ∈ commutator S := by
-        rw [_root_.commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-      rw [h, Subgroup.mem_bot] at hm
-      exact commutatorElement_eq_one_iff_mul_comm.1 hm
-    · exact h
-  · exact (MulEquiv.isSimpleGroup_congr e).2 inferInstance
-  · obtain ⟨a, b, hab⟩ := hn
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul]; exact h))⟩
-
 theorem burnsideI22P7_layer_eq {G : Type*} [Group G] {C N : Subgroup G} (hNC : N ≤ C)
     (hnorm : (N.subgroupOf C).Normal) [IsSimpleGroup N] (hnab : ∃ a b : N, a * b ≠ b * a)
     (hcomm : ∀ x ∈ C, ∀ y ∈ C, x * y * x⁻¹ * y⁻¹ ∈ N) :
     (CFSG.layer ↥C).map C.subtype = N := by
-  have hNq : CFSG.IsQuasisimple N := burnsideI22P7_isQuasisimple_of_simple hnab
+  have hNq : CFSG.IsQuasisimple N := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnab
   have hcomp : CFSG.IsComponent (N.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNC).symm hNq,
       hnorm.isSubnormal⟩
@@ -9165,13 +8831,6 @@ theorem burnsideI22P7_layer_eq {G : Type*} [Group G] {C N : Subgroup G} (hNC : N
   have hlayer : CFSG.layer ↥C = N.subgroupOf C :=
     le_antisymm (sSup_le fun M hM => hle M hM) (le_sSup hcomp)
   rw [hlayer, Subgroup.map_subgroupOf_eq_of_le hNC]
-
-theorem burnsideI22P7_nonabelian_of_card {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (hc : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup S := { ‹Group S› with mul_comm := h }
-  exact hc (IsSimpleGroup.prime_card (α := S))
 
 open CFSG.Sporadic.RuSchreier CFSG.EvenSporadicStandard.Induction.RuSz in
 theorem burnsideI22P7_comm_mem_K0
@@ -9280,7 +8939,7 @@ theorem burnsideI22P7_layer_centralizer
     have := (Subgroup.mem_normalizer_iff.1 (ruL_le_normalizer (Subgroup.mem_subgroupOf.1 hl))
       (q : Equiv.Perm (Fin 4060))).1 (Subgroup.mem_subgroupOf.1 hq)
     exact Subgroup.mem_subgroupOf.2 (by simpa using this)
-  · obtain ⟨a, b, hab⟩ := burnsideI22P7_nonabelian_of_card (S := K0) (by rw [card_K0]; norm_num)
+  · obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := K0) (by rw [card_K0]; norm_num)
     exact ⟨e0.symm a, e0.symm b, fun h => hab (e0.symm.injective (by
       rw [map_mul, map_mul]; exact h))⟩
   · intro x hx y hy
@@ -9304,7 +8963,7 @@ theorem burnsideI22P7_clause_a
   have hs2 : (e i) ^ 2 = 1 := by rw [← map_pow, hi2, map_one]
   have hs1 : e i ≠ 1 := fun h => hi1 (e.injective (by rw [h, map_one]))
   have hnc : ¬ IsTwoCentralInvolution (e i) := fun h => hn (by
-    have := burnsideI22P7_isTwoCentral_map e.symm h
+    have := burnsideI22P5_isTwoCentral_map e.symm h
     simpa using this)
   obtain ⟨g, hg⟩ : ∃ g : ruP, e i = g * ruAEl * g⁻¹ := by
     rcases involution_dichotomy hs2 hs1 with h | hA
@@ -9418,7 +9077,7 @@ theorem burnsideI22P7_frattini_eq {K : Type} [Group K] [Finite K] {Q : Subgroup 
   have hmem : ∀ c < 64, eta f 6 c ∈ Eg f 6 := fun c _ => eta_mem_Eg 6 le_rfl c
   have hjN : ∀ k < 6, j k ∈ Subgroup.normalizer (Eg f 6 : Set K) := by
     intro k hk
-    refine CFSG.EvenSporadicStandard.Induction.RuSz.mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem (fun x hx => ?_)
     induction hx using Subgroup.closure_induction with
     | mem y hy =>
       obtain ⟨i, hi, rfl⟩ := hy
@@ -10384,7 +10043,7 @@ theorem burnsideI22P7_cent_facts
     (hcen : Subgroup.zpowers t ≤ Subgroup.center K) :
     ∃ c0 c1 : K, ((q c0 : ruP) : Equiv.Perm (Fin 4060)) = ruC0 ∧
       ((q c1 : ruP) : Equiv.Perm (Fin 4060)) = ruC1 ∧ burnsideI22P7_CFacts t c0 c1 := by
-  have hchk : ccChk () = true := Certificates.certificate7296
+  have hchk : ccChk () = true := CertificateChecks.KernelMisc.RuCoverNet.ccChk_true
   simp only [ccChk, Bool.and_eq_true] at hchk
   obtain ⟨hl1, hchkAt⟩ := hchk
   obtain ⟨ψ, a, b, hψinj, ha, hb, hqa, hqb, ha2⟩ := burnsideI22P7_faithful hq ht hker hcen hl1
@@ -10424,20 +10083,6 @@ theorem burnsideI22P7_cent_facts
     congrArg Prod.snd hq0
   exact ⟨(slotRun ruCProg a b).1, (slotRun ruCProg a b).2, eq1, eq2, ⟨hz2, hzc, hy5, hy5ne, hfacA, hfacL, hel, hinj, hconj, hsq, hcom, hzeta,
       hteta, hcos', hy1c, hy2c, hcomm⟩⟩
-
-theorem burnsideI22P7_eq_one_of_pGroup_five {K : Type*} [Group K] {P : Subgroup K}
-    (hP : IsPGroup 2 P) {x : K} (hx : x ∈ P) (h5 : x ^ 5 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨x, hx⟩
-  have hk' : orderOf x = 2 ^ k := (Subgroup.orderOf_coe (⟨x, hx⟩ : P)).trans hk
-  have h1 : orderOf x ∣ 5 := orderOf_dvd_of_pow_eq_one h5
-  rw [hk'] at h1
-  have hk0 : k = 0 := by
-    by_contra hne
-    have : 2 ∣ 5 := (dvd_pow_self 2 hne).trans h1
-    omega
-  rw [hk0, pow_zero] at hk'
-  exact orderOf_eq_one_iff.mp hk'
 
 open CFSG.Sporadic.RuSchreier in
 theorem burnsideI22P7_jj_image {K : Type*} [Group K] {f : K →* Equiv.Perm (Fin 4060)} {c0 c1 : K}
@@ -10524,29 +10169,8 @@ theorem burnsideI22P7_Q_card
     rw [burnsideI22P7_Q_iff hker hc0 hc1 htQ, Subgroup.mem_comap, Subgroup.mem_subgroupOf]
   have hcard : Nat.card (Subgroup.closure {x | ∃ k < 6, x = burnsideI22P7_jj c0 c1 k}) = 4096 := by
     rw [heq, CFSG.GH74.GLS.IVK.Lifted.card_comap_of_surjective_two hq, hker, Nat.card_zpowers, ht,
-      card_subgroupOf_of_le ruJ_le, card_ruJ]
+      natCard_subgroupOf ruJ_le, card_ruJ]
   exact ⟨hcard, IsPGroup.of_card (n := 12) (by rw [hcard]; norm_num)⟩
-
-theorem burnsideI22P7_isPGroup_pCoreOf {G : Type*} [Group G] (X : Subgroup G) :
-    IsPGroup 2 (CFSG.Open.pCoreOf 2 X) := by
-  unfold CFSG.Open.pCoreOf
-  exact CFSG.pCore_isPGroup.map _
-
-theorem burnsideI22P7_conj_mem_pCoreOf {G : Type*} [Group G] {X : Subgroup G} {g o : G}
-    (hg : g ∈ X) (ho : o ∈ CFSG.Open.pCoreOf 2 X) : g * o * g⁻¹ ∈ CFSG.Open.pCoreOf 2 X := by
-  unfold CFSG.Open.pCoreOf at ho ⊢
-  obtain ⟨o', ho', rfl⟩ := ho
-  exact ⟨⟨g, hg⟩ * o' * ⟨g, hg⟩⁻¹, CFSG.pCore_normal.conj_mem o' ho' _, rfl⟩
-
-theorem burnsideI22P7_le_pCoreOf {G : Type*} [Group G] {X N : Subgroup G} (hNX : N ≤ X)
-    (hn : ∀ x ∈ X, ∀ y ∈ N, x * y * x⁻¹ ∈ N) (hp : IsPGroup 2 N) :
-    N ≤ CFSG.Open.pCoreOf 2 X := by
-  have hnorm : (N.subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff hNX).2 fun h k hh hk => hn k hk h hh
-  have hp' : IsPGroup 2 (N.subgroupOf X) := hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNX).symm
-  have hle : N.subgroupOf X ≤ CFSG.pCore 2 ↥X := le_sSup ⟨hnorm, hp'⟩
-  intro x hx
-  exact ⟨⟨x, hNX hx⟩, hle (show (⟨x, hNX hx⟩ : ↥X) ∈ N.subgroupOf X from hx), rfl⟩
 
 open CFSG.EvenSporadicStandard.TwoRu.CentCover CFSG.Sporadic.RuSchreier in
 theorem burnsideI22P7_terms_mem {K : Type} [Group K] {c0 c1 : K} {C : Subgroup K}
@@ -10659,7 +10283,7 @@ theorem burnsideI22P7_core_eq
     rintro x ⟨y, _, rfl⟩
     exact y.2
   have hRC : R ≤ C := hRX.trans hXC
-  have hR2 : IsPGroup 2 R := burnsideI22P7_isPGroup_pCoreOf X
+  have hR2 : IsPGroup 2 R := burnsideI23x_pCoreOf_isPGroup X
   obtain ⟨lam, hlam⟩ := burnsideI22P7_blockHom_exists ((ruP.subtype.comp q).comp C.subtype)
     (fun x => hCr x.1 x.2)
   have hy5C : burnsideI22P7_y5 c0 c1 ∈ C := evalSigned_mem hgens _
@@ -10675,7 +10299,7 @@ theorem burnsideI22P7_core_eq
     intro h
     have h1 := (hlam _).1 h
     have h2 : burnsideI22P7_y5 c0 c1 ∈ Q := (hQiff _).2 h1
-    exact F.y5_ne (burnsideI22P7_eq_one_of_pGroup_five hQ2 h2 F.y5_pow)
+    exact F.y5_ne (eq_one_of_pow_five_of_isPGroup hQ2 h2 F.y5_pow)
   have hN2 : IsPGroup 2 ((R.subgroupOf C).map lam) :=
     (hR2.of_equiv (Subgroup.subgroupOfEquivOfLe hRC).symm).map lam
   have hyN : ∀ n ∈ (R.subgroupOf C).map lam, yL * n * yL⁻¹ ∈ (R.subgroupOf C).map lam := by
@@ -10684,7 +10308,7 @@ theorem burnsideI22P7_core_eq
     · show _ ∈ R.subgroupOf C
       rw [Subgroup.mem_subgroupOf]
       have hr' : (r : K) ∈ R := hr
-      simpa using burnsideI22P7_conj_mem_pCoreOf hy5X hr'
+      simpa using EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hy5X hr'
     · rw [map_mul, map_mul, map_inv]
   have hyN' : ∀ n ∈ (R.subgroupOf C).map lam, yL⁻¹ * n * yL ∈ (R.subgroupOf C).map lam := by
     rintro _ ⟨r, hr, rfl⟩
@@ -10692,7 +10316,7 @@ theorem burnsideI22P7_core_eq
     · show _ ∈ R.subgroupOf C
       rw [Subgroup.mem_subgroupOf]
       have hr' : (r : K) ∈ R := hr
-      have := burnsideI22P7_conj_mem_pCoreOf (Subgroup.inv_mem X hy5X) hr'
+      have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (Subgroup.inv_mem X hy5X) hr'
       simpa using this
     · rw [map_mul, map_mul, map_inv]
   have hbot := burnsideI22P7_perm_six_two_group hN2 hyL5 hyL1 hyN hyN'
@@ -10730,7 +10354,7 @@ theorem burnsideI22P7_model_of_facts
     rw [MonoidHom.mem_ker, map_mul, map_inv, huq, hqz, mul_inv_cancel]
   rw [hker] at hmem
   have huz : u = zh ∨ u = t * zh := by
-    rcases CFSG.EvenSporadicStandard.TwoRu.eq_one_or_eq_of_mem_zpowers ht hmem with h | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers ht hmem with h | h
     · left
       rwa [mul_inv_eq_one] at h
     · right

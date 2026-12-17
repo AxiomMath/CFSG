@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SteinbergBKFixedPointCoprime
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+public import Mathlib.GroupTheory.Complement
 
 public section
 
@@ -42,7 +43,7 @@ theorem prime_frobenius_quotient [Finite G] {K R : Subgroup G} [K.Normal]
       rw [← map_mul]
       exact congrArg _ hkx
   have hne : K.map (QuotientGroup.mk' N) ≠ ⊥ := by
-    obtain ⟨k, hk, hkN⟩ := IsConcreteLE.exists_of_lt hNK
+    obtain ⟨k, hk, hkN⟩ := exists_mem_notMem_of_lt hNK
     intro hbot
     have hmem : QuotientGroup.mk' N k ∈ K.map (QuotientGroup.mk' N) := ⟨k, hk, rfl⟩
     rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem

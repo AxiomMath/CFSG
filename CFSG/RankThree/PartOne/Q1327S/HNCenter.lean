@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.HNFiveBasic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,7 +21,7 @@ include hR
 theorem ker_AU_P (hX : XU ≠ 1) :
     (hR.AU.comp (Subgroup.inclusion (Rel.P_le_H (q := q) (x := x) (r := r)))).ker =
       (QG q).subgroupOf (QG q ⊔ zpowers x) := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   set L := QG q
   set P := L ⊔ zpowers x
   let φ : ↥P →* GL (Fin 4) (ZMod 5) :=
@@ -53,7 +54,7 @@ theorem ker_AU_P (hX : XU ≠ 1) :
 
 theorem card_central_le (hX : XU ≠ 1) {E : Subgroup G} (hEP : E ≤ QG q ⊔ zpowers x)
     (hEc : ∀ y ∈ E, ∀ w ∈ QG q ⊔ zpowers x, y * w = w * y) : Nat.card E ≤ 5 := by
-  have := fact5
+  have := CFSG.instFactPrimeFive
   set L := QG q
   set P := L ⊔ zpowers x
   have hLP : L ≤ P := le_sup_left

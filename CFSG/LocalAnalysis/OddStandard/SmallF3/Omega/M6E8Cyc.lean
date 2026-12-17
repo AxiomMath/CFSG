@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Common.DihedralEvenRank
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,57 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem m6e8_cyclic_unique_involution {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    {x y : H} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  have hle := IsCyclic.card_pow_eq_one_le (α := H) (n := 2) (by norm_num)
-  by_contra hne
-  have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; omega
-  have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy; omega
-  have hsub : ({1, x, y} : Finset H) ⊆ Finset.univ.filter (fun a => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [← hx]; exact pow_orderOf_eq_one _
-    · rw [← hy]; exact pow_orderOf_eq_one _
-  have hcard : ({1, x, y} : Finset H).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨1, x, y, hx1.symm, hy1.symm, hne, rfl⟩
-  have h2 := Finset.card_le_card hsub
-  omega
-
-private theorem m6e8_unique_involution {A : Subgroup G} (hAcyc : IsCyclic A) {u v : G}
-    (hu : u ∈ A) (hv : v ∈ A) (hu2 : orderOf u = 2) (hv2 : orderOf v = 2) : u = v := by
-  have : IsCyclic ↥A := hAcyc
-  have hu2' : orderOf (⟨u, hu⟩ : ↥A) = 2 := by
-    rw [← Subgroup.orderOf_coe (⟨u, hu⟩ : ↥A)]; exact hu2
-  have hv2' : orderOf (⟨v, hv⟩ : ↥A) = 2 := by
-    rw [← Subgroup.orderOf_coe (⟨v, hv⟩ : ↥A)]; exact hv2
-  have h : (⟨u, hu⟩ : ↥A) = ⟨v, hv⟩ :=
-    m6e8_cyclic_unique_involution (H := ↥A) hu2' hv2'
-  exact Subtype.ext_iff.mp h
-
-private theorem m6e8_exists_orderOf_four {A : Subgroup G} (hAcyc : IsCyclic A)
-    (h4 : 4 ∣ Nat.card A) : ∃ ζ ∈ A, orderOf ζ = 4 := by
-  have : IsCyclic ↥A := hAcyc
-  have : Fintype ↥A := Fintype.ofFinite _
-  obtain ⟨x, hx⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥A)
-  have h4' : 4 ∣ orderOf x := by rw [hx]; exact h4
-  have hx0 : orderOf x ≠ 0 := (orderOf_pos x).ne'
-  refine ⟨((x ^ (orderOf x / 4) : ↥A) : G), (x ^ (orderOf x / 4)).2, ?_⟩
-  rw [Subgroup.orderOf_coe]
-  exact orderOf_pow_orderOf_div hx0 h4'
-
-omit [Finite G] in
-private theorem m6e8_normalizer_of_index_two {C K : Subgroup G} (hKC : K ≤ C)
-    (hKi : K.relIndex C = 2) {c : G} (hcC : c ∈ C) : c ∈ normalizer (K : Set G) := by
-  have hKi' : (K.subgroupOf C).index = 2 := hKi
-  have : (K.subgroupOf C).Normal := Subgroup.normal_of_index_eq_two hKi'
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer hKC).mp inferInstance hcC
 
 theorem m6e8_central_mem {K A : Subgroup G} {r : G} (hAK : A ≤ K) (hAcyc : IsCyclic A)
     (hAord : ∀ k ∈ K, k ∉ A → orderOf k < Nat.card A)
@@ -199,11 +150,11 @@ theorem m6e8_normalizer_fixes {C K A : Subgroup G} {r c g : G} (hKC : K ≤ C)
     (hcC : c ∈ C) (hcK : c ∉ K) (hc2 : c * c = 1) (hg : g ∈ normalizer (C : Set G)) :
     g * r = r * g := by
   classical
-  have hcKn : c ∈ normalizer (K : Set G) := m6e8_normalizer_of_index_two hKC hKi hcC
+  have hcKn : c ∈ normalizer (K : Set G) := burnsideC5x_TH_conj_mem hKC hKi hcC
   have hcAn : c ∈ normalizer (A : Set G) := m6e8_normalizer_mem hAK hAcyc hAord hcKn
   have hsq : ∀ x ∈ C, x ^ 2 ∈ A := m6e8_sq_mem hKC hKi hAK hAi hcC hcK hc2 hcKn hcAn
   have hrA : r ∈ A := m6e8_central_mem hAK hAcyc hAord hrK hr2 hrZ
-  obtain ⟨ζ, hζA, hζord⟩ := m6e8_exists_orderOf_four hAcyc h4
+  obtain ⟨ζ, hζA, hζord⟩ := exists_orderOf_four_of_cyclic hAcyc h4
   have hζ2sq : (ζ ^ 2) ^ 2 = 1 := by
     rw [← pow_mul, show 2 * 2 = 4 by norm_num, ← hζord]
     exact pow_orderOf_eq_one ζ
@@ -214,7 +165,7 @@ theorem m6e8_normalizer_fixes {C K A : Subgroup G} {r c g : G} (hKC : K ≤ C)
     omega
   have hζ2ord : orderOf (ζ ^ 2) = 2 := orderOf_eq_prime hζ2sq hζ2ne
   have hζ2A : ζ ^ 2 ∈ A := A.pow_mem hζA 2
-  have hζ2eq : r = ζ ^ 2 := m6e8_unique_involution hAcyc hrA hζ2A hr2 hζ2ord
+  have hζ2eq : r = ζ ^ 2 := sec64_unique_inv hAcyc hrA hζ2A hr2 hζ2ord
   have hζC : ζ ∈ C := hKC (hAK hζA)
   have hgζC : g * ζ * g⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp hg ζ).mp hζC
   have hgrgA : g * r * g⁻¹ ∈ A := by
@@ -225,7 +176,7 @@ theorem m6e8_normalizer_fixes {C K A : Subgroup G} {r c g : G} (hKC : K ≤ C)
     rwa [h2] at h
   have hgrg2 : orderOf (g * r * g⁻¹) = 2 := by
     simpa only [MulAut.conj_apply, hr2] using MulEquiv.orderOf_eq (MulAut.conj g) r
-  have hgrge : g * r * g⁻¹ = r := m6e8_unique_involution hAcyc hgrgA hrA hgrg2 hr2
+  have hgrge : g * r * g⁻¹ = r := sec64_unique_inv hAcyc hgrgA hrA hgrg2 hr2
   calc g * r = (g * r * g⁻¹) * g := by group
     _ = r * g := by rw [hgrge]
 

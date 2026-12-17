@@ -54,7 +54,7 @@ theorem noL34Layer_entrywise {τ : Tag} {K : Type} [Field K] [Finite K] (σ : K 
   · obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
   · intro hT
-    exact hL34 (IsLThreeFour.of_mulEquiv e hT)
+    exact hL34 (I28_8.isLThreeFour_of_equiv e hT)
 
 theorem noL34Layer_entrywise_of_model
     (hO : ComponentClassification.CatLeaf.LieOrderFormulasInput) {τ : Tag}
@@ -83,7 +83,7 @@ theorem noL34OuterAt_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.G2 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -103,7 +103,7 @@ theorem noL34OuterAt_g2 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
   have hZ : Subgroup.center ↥(adjointGroup Tag.G2 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T hp2 (Or.inr (Or.inl ⟨rfl, by decide, hM⟩))
-    hsimp (exists_noncomm_of_center_bot hZ)
+    hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end G2
 
@@ -123,7 +123,7 @@ theorem noL34OuterAt_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.F4 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -142,7 +142,7 @@ theorem noL34OuterAt_f4 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
   have hZ : Subgroup.center ↥(adjointGroup Tag.F4 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T hp2 (Or.inr (Or.inl ⟨rfl, by decide, hM⟩))
-    hsimp (exists_noncomm_of_center_bot hZ)
+    hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end F4
 
@@ -162,7 +162,7 @@ theorem noL34OuterAt_e7 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.E7 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -185,7 +185,7 @@ theorem noL34OuterAt_e7 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
   have hZ : Subgroup.center ↥(adjointGroup Tag.E7 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T hp2 (Or.inr (Or.inl ⟨rfl, by decide, hM⟩))
-    hsimp (exists_noncomm_of_center_bot hZ)
+    hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end E7
 
@@ -205,7 +205,7 @@ theorem noL34OuterAt_e8 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
     · exact hE.2
     · exact absurd ht' (by decide)
     · exact absurd ht' (by decide)
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   have hβ3 : MulAut.congr θ ψ ^ 3 = 1 := by rw [← map_pow, hψ3, map_one]
   have hβinn : MulAut.congr θ ψ ∉ inner ↥(adjointGroup Tag.E8 F) := fun hin =>
     hψ ((congr_mem_inner_iff_of_equiv θ ψ).mp hin)
@@ -228,7 +228,7 @@ theorem noL34OuterAt_e8 (hO : ComponentClassification.CatLeaf.LieOrderFormulasIn
   have hZ : Subgroup.center ↥(adjointGroup Tag.E8 ↥(fixSubfield T)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL34Layer_entrywise_of_model hO T hp2 (Or.inr (Or.inl ⟨rfl, by decide, hM⟩))
-    hsimp (exists_noncomm_of_center_bot hZ)
+    hsimp (exists_ne_comm_of_center_eq_bot hZ)
 
 end E8
 

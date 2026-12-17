@@ -40,7 +40,6 @@ public import Certificates.Certificate72
 public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
-public import Certificates.Certificate8064
 public import Certificates.Certificate82
 public import Certificates.Certificate83
 public import Certificates.Certificate84
@@ -100,6 +99,9 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -119,7 +121,7 @@ theorem l3HoltEnd_holds
     exact absurd ht2 (by norm_num)
   have : Nontrivial ↥Y := ⟨⟨⟨t, htY⟩, 1, ht1⟩⟩
   have hYnsolv : ¬ Group.IsSolvable ↥Y :=
-    fs81Hl_not_solvable_of_commutator_top hEm.1
+    not_isSolvable_of_perfect hEm.1
   have hnonab : ∃ a b : G, a * b ≠ b * a := by
     have hnonabY : ∃ a b : ↥Y, a * b ≠ b * a := by
       by_contra h
@@ -133,8 +135,8 @@ theorem l3HoltEnd_holds
     intro q
     induction q using QuotientGroup.induction_on with
     | H g =>
-      rw [CFSG.RankThree.PartTwo.Sec21.smul_mk_eq_iff,
-        CFSG.RankThree.PartTwo.Sec21.mk_eq_mk_one_iff]
+      rw [smul_mk_eq_iff,
+        mk_eq_base_iff]
       constructor
       · intro hg
         have hg' : g⁻¹ ∈ Y := hconj g⁻¹ (by simpa using hg)

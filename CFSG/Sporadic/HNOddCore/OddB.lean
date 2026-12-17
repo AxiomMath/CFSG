@@ -3,7 +3,6 @@ module
 public import CFSG.Sporadic.HNOddCore.OddA
 public import Certificates.Certificate2096
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 

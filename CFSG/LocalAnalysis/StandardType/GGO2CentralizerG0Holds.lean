@@ -29,7 +29,7 @@ theorem ggChevTwo_pCoreOf_inf_centralizer_eq_bot {X : Type} [Group X] [Finite X]
     fun a g => Subgroup.normalizerMonoidHom_apply_apply_coe G₀ (Subgroup.inclusion hAN a) g
   have : Fact p.Prime := ⟨hp⟩
   have hR : IsPGroup p φ.range :=
-    (IsElemAbelian.isPGroup (isElemAbelian_zpowers hbp)).of_surjective φ.rangeRestrict
+    (IsElemAbelian.isPGroup (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hbp)).of_surjective φ.rangeRestrict
       φ.rangeRestrict_surjective
   have h0 := CFSG.LieType.ChevTwo.chev2CoreCent_of_leaves ↥G₀ hG₀ hna hC p hp hp2 φ.range hR
   have hmap : (CFSG.LieType.ChevTwo.autCentralizer φ.range).map G₀.subtype =

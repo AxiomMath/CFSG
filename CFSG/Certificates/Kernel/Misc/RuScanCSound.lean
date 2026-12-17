@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.RuScanC
 public import CFSG.Certificates.Kernel.Misc.RuScanSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -79,15 +80,10 @@ theorem mQ_mem (xs : Nat → M) (m r : Nat) {K : Subgroup M} (hK : ∀ k < r, xs
 
 end Masks
 
-theorem bit_beq (m j : Nat) : Nat.beq (Nat.land (Nat.shiftRight m j) 1) 1 = m.testBit j := by
-  change Nat.beq ((m >>> j) &&& 1) 1 = _
-  rw [Nat.testBit_eq_decide_div_mod_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ j) with h | h <;> rw [h] <;> rfl
-
 theorem tIf_eq {T : Nat} {τ : G} (hT : PRep 4060 12 T τ) (m j : Nat) (x : Fin 4060) :
     tIf T m j x = (((if m.testBit j then τ else 1 : G)) x : Nat) := by
   unfold tIf
-  rw [bit_beq]
+  rw [beq_bit]
   cases m.testBit j
   · rfl
   · exact apP_eq hT x
@@ -117,7 +113,7 @@ theorem prodT_eq {XP : Nat → Nat} {g ob m r : Nat} {xs : Nat → G}
   | r' + 1, hr, v => by
     change prodT XP g ob m r'
       (nIf(Nat.beq (Nat.land (Nat.shiftRight m r') 1) 1, cAp XP g (ob + r') v, v)) = _
-    rw [bit_beq, mQ_succ]
+    rw [beq_bit, mQ_succ]
     cases hb : m.testBit r'
     · exact (prodT_eq hx r' (by omega) v).trans (by simp)
     · change prodT XP g ob m r' (cAp XP g (ob + r') v) = _
@@ -132,8 +128,8 @@ theorem elemOK_sound {ys : List Nat} {gs : List G} (h : PL ys gs) {T : Nat} {τ 
       ((gs.prod * xs k * gs.prod⁻¹) ⟨b, by omega⟩ : Nat) = ((mQ xs Tm r) ⟨b, by omega⟩ : Nat) := by
   intro b hb
   unfold elemOK at hc
-  have hcb := RuBase.allN_iff.1 hc b hb
-  simp only [strictB_eq, RuBase.bAnd_eq', Bool.and_eq_true] at hcb
+  have hcb := CFSG.KS.Raw.Orb.allN_iff.1 hc b hb
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at hcb
   obtain ⟨h1, hq, hy1, hyq, hw, hp⟩ := hcb
   have hu1 : Kh (ko + b) < 4060 := Nat.blt_eq.mp h1
   have huq : Kh (ko + (4 * (q - 1) + b)) < 4060 := Nat.blt_eq.mp hq
@@ -164,12 +160,12 @@ theorem candOK_sound {ys : List Nat} {T : Nat} {Kh V XP CT D : Nat → Nat} {nc 
         (V (64 + 32 * l + 28)) (32 * D (o + 1)) (D (o + (3 + 2 * k))) (D (o + (4 + 2 * k)))
         (rk (CT (D (o + 2)))) k = true := by
   unfold candOK at hc
-  simp only [strictB_eq, RuBase.bAnd_eq', Bool.and_eq_true] at hc
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at hc
   obtain ⟨hk, hl, hci, ht, hq, he⟩ := hc
   refine ⟨fun i hi => ?_, hl, Nat.blt_eq.mp hci, Nat.blt_eq.mp ht, ?_,
-    fun k hk' => RuBase.allN_iff.1 he k hk'⟩
+    fun k hk' => CFSG.KS.Raw.Orb.allN_iff.1 he k hk'⟩
   · unfold kbndK at hk
-    exact Nat.blt_eq.mp (RuBase.allN_iff.1 hk i hi)
+    exact Nat.blt_eq.mp (CFSG.KS.Raw.Orb.allN_iff.1 hk i hi)
   · have e : Bool.rec (motive := fun _ => Nat) 5 7 (Nat.blt (CT (D (o + 2))) 3) =
         V (64 + 32 * l + 28) := Nat.eq_of_beq_eq_true hq
     rw [← e]
@@ -186,9 +182,9 @@ theorem candC3_sound {LR TR D Kh V XP CT : Nat → Nat} {nc go H T N dofs lo cnt
         (lo + d) (16 * (dofs + (lo + d))) = true := by
   intro d hd
   unfold candC3 at hc
-  simp only [strictB_eq] at hc
-  have h := RuBase.allN_iff.1 hc d hd
-  rw [RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 hc d hd
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.blt_eq.mp h.1, h.2⟩
 
 theorem candC2_sound {LR TR D Kh V XP CT : Nat → Nat} {nc go H T N dofs lo cnt : Nat}
@@ -199,9 +195,9 @@ theorem candC2_sound {LR TR D Kh V XP CT : Nat → Nat} {nc go H T N dofs lo cnt
         D (lo + d) (16 * (dofs + (lo + d))) = true := by
   intro d hd
   unfold candC2 at hc
-  simp only [strictB_eq] at hc
-  have h := RuBase.allN_iff.1 hc d hd
-  rw [RuBase.bAnd_eq', Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 hc d hd
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.blt_eq.mp h.1, h.2⟩
 
 end CFSG.KC.Misc.RuScan

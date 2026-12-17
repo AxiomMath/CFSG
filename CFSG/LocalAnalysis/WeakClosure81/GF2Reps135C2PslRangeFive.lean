@@ -49,7 +49,7 @@ private theorem c2slr5_card_two_le_orbitSize {n : ℕ} {S : Finset (Fin n)} (hn 
 private theorem c2slr5_single_of_orbitSize_le {n : ℕ} (hn : 2 ≤ n) {S : Finset (Fin n)}
     (h0 : (⟨0, by omega⟩ : Fin n) ∉ S) (hne : S ≠ ∅) (hcard : orbitSize S ≤ n) :
     ∃ j : Fin n, S = {j} := by
-  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
   by_cases h2 : 2 ≤ S.card
   · have hlow := c2slr5_card_two_le_orbitSize hn h0 h2
     have hc : S.card < n := by
@@ -65,7 +65,7 @@ private theorem c2slr5_single_of_orbitSize_le_three {n : ℕ} (hn : 5 ≤ n)
     {S : Finset (Fin n)} (h0 : (⟨0, by omega⟩ : Fin n) ∉ S) (hne : S ≠ ∅)
     (hcard : orbitSize S ≤ 3 * n) : ∃ j : Fin n, S = {j} := by
   have hn2 : 2 ≤ n := by omega
-  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
   by_cases h2 : 2 ≤ S.card
   · have hlow := c2slr5_card_two_le_orbitSize hn2 h0 h2
     have h4 : 4 ≤ n - 1 := by omega

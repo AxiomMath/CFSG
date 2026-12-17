@@ -8,6 +8,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.RankThree.GroupTheory.SteinbergBMSectionTenSetup
 public import CFSG.RankThree.LocalRank.SelectorCases
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -15,10 +17,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.RankThree CFSG.RankThree.LocalRank
   CFSG.RankThree.GroupTheory CFSG.RankThree.GroupTheory.SteinbergBY
-
-theorem isElementaryAbelian_of_isElemAbelian_prime {G : Type*} [Group G] {q : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian q E) : IsElementaryAbelian q E := by
-  exact CFSG.Open.IsElemAbelian.isElementaryAbelian hE
 
 theorem section_ten_preferred_setup_existence :
     ∀ (G : Type) [Group G] [Finite G] [IsSimpleGroup G], (∃ a b : G, a * b ≠ b * a) →
@@ -37,10 +35,10 @@ theorem section_ten_preferred_setup_existence :
     obtain ⟨H, hH, hHr⟩ := CFSG.RankThreeEvenClassification.Helpers.twoLocalRank_attained q
       hqprime G (by change 0 < localRank q G; omega)
     obtain ⟨E, hEH, hEab, hEcard⟩ :=
-      CFSG.RankThreeEvenClassification.Helpers.pRank_attained q hqprime H
+      PreuniquenessRankFour.Helpers.pRank_attained q hqprime H
     obtain ⟨S, hS1, hS2, hHS⟩ := hH
     have hpr : CFSG.Open.pRank q H = 3 := hHr.trans hqrank
-    refine ⟨E, isElementaryAbelian_of_isElemAbelian_prime hEab, ?_, S, hS1, hS2, ?_⟩
+    refine ⟨E, Open.IsElemAbelian.isElementaryAbelian hEab, ?_, S, hS1, hS2, ?_⟩
     · rw [hEcard]
       exact congrArg (q ^ ·) hpr
     · exact hEH.trans hHS.le
@@ -60,7 +58,7 @@ theorem section_ten_preferred_setup_existence_of_milestone {G : Type} [Group G] 
     ∃ (p : ℕ) (A : Subgroup G), SteinbergBM.SectionTenSetup G p A :=
   section_ten_preferred_setup_existence G hnonab
     (CFSG.ComponentClassification.CatalogueKProper.isKProper_iff_kProper.mpr hK)
-    (CFSG.GH74.isCharTwoType_iff.mp hchar)
+    (Assembly.isCharTwoType_iff_isCharacteristicPType.mp hchar)
     ((CFSG.RankThree.OddKernel.evenRank_eq_twoLocalOddRank G).symm.trans hrank) hq
 
 end CFSG.RankThree.PartOne

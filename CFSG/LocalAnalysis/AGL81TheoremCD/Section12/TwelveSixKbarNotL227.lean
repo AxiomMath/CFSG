@@ -23,7 +23,7 @@ private theorem center_eq_bot_of_kbar_l227
     (h27 : LieModel (kbarQuot p M H) .PSL 2 3 3) :
     center (modTwoCore (kSub p M H)) = ⊥ := by
   have hodd : Odd (Nat.card (center (modTwoCore (kSub p M H)))) :=
-    CFSG.RankThree.PartTwo.Sec15.F153L3C2.odd_card_center_of_pCore_eq_bot
+    Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot
       (CFSG.RankThree.PartTwo.Sec15.F153L3C2.quot_pCore_two_eq_bot (kSub p M H))
   exact CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.center_eq_bot_of_k4a_hyp
     (modTwoCore (kSub p M H)) hK.2.2.1 hodd h27
@@ -226,7 +226,7 @@ theorem TwelveSixKCtx.false_of_kbar_l227
   have hZ : center (modTwoCore (kSub p M H)) = ⊥ :=
     center_eq_bot_of_kbar_l227 hK h27
   have hY : LieModel (modTwoCore (kSub p M H)) .PSL 2 3 3 :=
-    LieModel.of_quotient_center hZ h27
+    GH74.E2.lieModel_of_center_bot hZ h27
   have hVH : D.V ≤ H := (D.V_le.trans (D.sup_le hc.data)).trans inf_le_left
   have hVX : D.V ⊓ xSub p M H = ⊥ :=
     hc.inf_xSub_eq_bot D.cfg (D.centralizer_le₁ hc) (D.centralizer_le₂ hc)

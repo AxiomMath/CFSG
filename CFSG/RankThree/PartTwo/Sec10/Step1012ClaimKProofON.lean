@@ -43,7 +43,7 @@ theorem false_of_autHyp_le (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
     (Sec4.thetaQuotMulAut X).comp ((Sec4.compAction X).comp (Subgroup.inclusion hDN)) with hψ
   have hrange : CFSG.Assembly.IsElemAbelian 3 ψ.range := by
     rw [MonoidHom.range_eq_map]
-    refine Sec4.isElemAbelian_map ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩,
+    refine LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩,
       fun x _ => Subtype.ext ?_⟩
     · exact congrArg Subtype.val (h.isElemAbelian_D.1.is_comm.comm x.1 y.1)
     · simpa using h.isElemAbelian_D.2 x x.2
@@ -108,7 +108,7 @@ theorem false_of_autHyp_le (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
       rw [hF'', Subgroup.mem_subgroupOf] at hx'
       exact hx'
     exact Step1012ClaimProof.mem_normalizer_thetaPreimage_of_invariant (hDN x.2) (hVF' _ hxF)
-  have hE'3 : IsPGroup 3 E' := (Sec4.isPGroup_of_isElemAbelian h.isElemAbelian_D).to_le hE'D
+  have hE'3 : IsPGroup 3 E' := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' h.isElemAbelian_D).to_le hE'D
   have h27 : 3 ^ 3 ∣ Nat.card E' := by
     obtain ⟨k, hk⟩ := hE'3.exists_card_eq
     rw [hk]
@@ -126,7 +126,7 @@ theorem false_of_autHyp_le (h45 : Sec4.Item4_5) (h97 : Sec9.Item97)
       (h.isElemAbelian_D.1.is_comm.comm ⟨x, hED x.2⟩ ⟨y, hED y.2⟩))⟩⟩,
       fun x hx => h.isElemAbelian_D.2 x (hED hx)⟩
   obtain ⟨T, -, hT1, hT2, hET⟩ := exists_pGroup_le_normalizer (p := 3) (q := 2)
-    (Sec4.isPGroup_of_isElemAbelian hEe) (not_three_dvd_card_thetaPreimage hV2)
+    (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEe) (not_three_dvd_card_thetaPreimage hV2)
     (two_dvd_card_thetaPreimage hV2 hV1) (hEE'.trans hE'Y)
   have hEmem : E ∈ partTwoE G := ⟨hEe, by rw [hEcard]; norm_num, T, hT1, hT2, hET⟩
   rw [h.partTwoE_eq h.card_eq] at hEmem

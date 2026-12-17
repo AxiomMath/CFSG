@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item233InnerDiagonal
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesMatrix
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -507,7 +508,7 @@ theorem exists_fourGroup_SL34 [Finite G] {A Z : Subgroup G} (hAe : IsElemAbelian
     rw [hVeq, Subgroup.card_map_of_injective hVinj, card_V0]
   have hVe : IsElemAbelian 2 V := by
     rw [hVeq]
-    exact CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map isElemAbelian_V0 _
+    exact Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom isElemAbelian_V0 _
   have hconjV : ∀ a (ha : a ∈ A) (g : GL (Fin 3) F4), τ ⟨a, hAN ha⟩ = slConjugation 3 F4 g →
       (∀ i j, i ≠ j → (g : Matrix (Fin 3) (Fin 3) F4) i j = 0) → ∀ t : F4,
       a * ((e.symm (tv (Multiplicative.ofAdd t)) : Z) : G) * a⁻¹ =

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU4Iso
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -34,35 +38,7 @@ theorem thompson_involution_index_two {Y : Type*} [Group Y] [Finite Y] {P T : Su
   · left; exact h
   · right; exact ⟨g, hg, hc'⟩
 
-theorem oResidual_le_of_isPGroup_quotient {Y : Type*} [Group Y] {N : Subgroup Y} [N.Normal]
-    (h : IsPGroup 2 (Y ⧸ N)) : GLS.oResidual 2 Y ≤ N := by
-  refine (Subgroup.closure_le N).mpr ?_
-  intro y hy
-  have hy' : Nat.Coprime (orderOf y) 2 := hy
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf).mp h (QuotientGroup.mk y)
-  have hd : orderOf (QuotientGroup.mk y : Y ⧸ N) ∣ orderOf y :=
-    orderOf_map_dvd (QuotientGroup.mk' N) y
-  rw [hk] at hd
-  have hcop : Nat.Coprime (2 ^ k) (orderOf y) := (Nat.Coprime.pow_left k (hy'.symm))
-  have h1 : 2 ^ k = 1 := Nat.Coprime.eq_one_of_dvd hcop hd
-  have hone : orderOf (QuotientGroup.mk y : Y ⧸ N) = 1 := by rw [hk, h1]
-  exact (QuotientGroup.eq_one_iff y).mp (orderOf_eq_one_iff.mp hone)
-
 variable {G : Type} [Group G]
-
-omit [Group G] in
-theorem zpowers_commute_of {G : Type} [Group G] {x z : G} (h : x * z = z * x) :
-    ∀ a ∈ zpowers x, ∀ b ∈ zpowers z, a * b = b * a := by
-  rintro a ⟨m, rfl⟩ b ⟨n, rfl⟩
-  exact (Commute.zpow_zpow (show Commute x z from h) m n).eq
-
-theorem inv_mul_mem_of_relIndex_eq_two {T U : Subgroup G} (hUidx : U.relIndex T = 2) {a b : G}
-    (haT : a ∈ T) (hbT : b ∈ T) (haU : a ∉ U) (hbU : b ∉ U) : a⁻¹ * b ∈ U := by
-  have key := (Subgroup.mul_mem_iff_of_index_two (H := U.subgroupOf T) hUidx
-    (a := (⟨a, haT⟩ : T)⁻¹) (b := ⟨b, hbT⟩)).2 (by
-      rw [inv_mem_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-      exact iff_of_false haU hbU)
-  exact Subgroup.mem_subgroupOf.1 key
 
 theorem mem_centralizer_of_normalizes {S U : Subgroup G}
     (hn : ∀ g ∈ S, ∀ u ∈ U, g * u * g⁻¹ ∈ U) {t q : G} (ht : t ∈ S)
@@ -103,7 +79,7 @@ theorem x_not_mem_oResidual {X V S K : Subgroup G} {x z w : G}
           rw [Ne, Subgroup.relIndex_eq_one]
           intro h
           exact hxT (h hxS)
-        have h1 : (centralizer (U₁ : Set G)).relIndex S ≠ 0 := SU1.relIndex_ne_zero_of_finite _ _
+        have h1 : (centralizer (U₁ : Set G)).relIndex S ≠ 0 := relIndex_ne_zero_of_finite' _ _
         omega
       have hPp : IsPGroup 2 ↥(S.subgroupOf X) :=
         IsPGroup.of_equiv hS.2.1 (Subgroup.subgroupOfEquivOfLe hSX).symm
@@ -144,7 +120,7 @@ theorem x_not_mem_oResidual {X V S K : Subgroup G} {x z w : G}
       rcases thompson_involution_index_two hPp hPidx hTn hcos huP huT hu2 with
         ⟨N, hN, -, hNp, huN⟩ | ⟨g, hg, hgc⟩
       · have := hN
-        exact absurd (oResidual_le_of_isPGroup_quotient hNp hxO') huN
+        exact absurd (GLS.Stage1.Thm6.Prod.oResidual_le_of_isPGroup_quotient hNp hxO') huN
       · refine ⟨(g : G), g.2, ?_, fun k hk => ?_⟩
         · have := (Subgroup.mem_subgroupOf.mp hg).1
           simpa using this
@@ -207,8 +183,8 @@ variable [Finite G]
 theorem lemma181_core {X V : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
     (hV : IsIsolatedVertex X V) : ∃ x z S K, Conf181 X V x z S K := by
   have hV4 := hV.isFour
-  have hVel := SU1.isElemAbelian_iff.mp hV4.2.1
-  obtain ⟨S₁, hS₁⟩ := exists_isSylowIn (centralizer (V : Set G) ⊓ X)
+  have hVel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hV4.2.1
+  obtain ⟨S₁, hS₁⟩ := SU10.exists_isSylowIn (centralizer (V : Set G) ⊓ X)
   obtain ⟨x, hxV, hx1, hrk2⟩ := exists_x_rank_two hX hV hS₁
   have hx2 : x * x = 1 := by rw [← pow_two]; exact hVel.2 x hxV
   have hxo : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
@@ -242,7 +218,7 @@ theorem lemma181_core {X V : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
   have hzo : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1
   have hzn : z ∉ zpowers x := by
     intro hm
-    rcases eq_one_or_eq_of_mem_zpowers hx2 hm with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hm with h | h
     · exact hz1 h
     · exact hzx h
   obtain ⟨-, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two
@@ -254,11 +230,11 @@ theorem lemma181_core {X V : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
     intro c hcS hcc hc2
     have hcV : c ∈ V := hV.mem_of_commute (hSX hcS) hc2 (fun v hv => (hcc v (hVS hv)).symm)
     rw [← hgen] at hcV
-    obtain ⟨a, ha, b, hb, hab⟩ := SU1.mem_sup_of_commute
-      (zpowers_commute_of (show x * z = z * x from hVel.1 x hxV z hzV)) hcV
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm
+      (zpowers_commute (show x * z = z * x from hVel.1 x hxV z hzV)) hcV
     obtain ⟨s, hs, hsx⟩ := hxnc
-    have hac := eq_one_or_eq_of_mem_zpowers hx2 ha
-    have hbc := eq_one_or_eq_of_mem_zpowers hz2 hb
+    have hac := eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 ha
+    have hbc := eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hb
     rcases hac with h1 | h1 <;> rcases hbc with h2 | h2
     · left; rw [← hab, h1, h2]; simp
     · right; rw [← hab, h1, h2]; simp
@@ -282,10 +258,10 @@ theorem lemma181_core {X V : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
   obtain ⟨-, hall⟩ := SU1.ig10_21_iii Nat.prime_two hS.2.1 hSrk
     (exists_isNormalEp2 hS.2.1 hSrk) ⟨V, h4S⟩ hisoS (E := zpowers z)
     (Subgroup.zpowers_le.mpr hzS) (le_normalizer_zpowers_of_central hzc)
-    (SU1.isElemAbelian_zpowers hz2') (by rwa [Ne, Subgroup.zpowers_eq_bot])
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2') (by rwa [Ne, Subgroup.zpowers_eq_bot])
   have hxE : x ∉ zpowers z := by
     intro hm
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hm with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hm with h | h
     · exact hx1 h
     · exact hzx h.symm
   obtain ⟨-, K, hKS, hKC, hKinf, hKsup, hVEK, hKrk⟩ := (hall x hxV hxE).2
@@ -296,7 +272,7 @@ theorem lemma181_core {X V : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
     push Not at hcon
     have hkn : k ∉ zpowers z := by
       intro hm
-      rcases eq_one_or_eq_of_mem_zpowers hz2 hm with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hm with h | h
       · exact hcon.1 h
       · exact hcon.2 h
     have hcomm : z * k = k * z := (hzc k (hKS hkK)).symm
@@ -315,11 +291,11 @@ theorem lemma181_core {X V : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
       obtain ⟨y, hyK, -, -, hyyV, hyy1⟩ := exists_orderOf_four (P := K) (V := zpowers z)
         (hS.2.1.to_le hKS)
         (fun v hv => by
-          rcases eq_one_or_eq_of_mem_zpowers hz2 hv with h | h <;> rw [h] <;> simp [hz2])
+          rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hv with h | h <;> rw [h] <;> simp [hz2])
         (fun t ht h => by
           rcases hKinv t ht h with h' | h' <;> rw [h'] <;> simp)
         hk hkn
-      rcases eq_one_or_eq_of_mem_zpowers hz2 hyyV with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hyyV with h | h
       · exact hyy1 h
       · exact hcon y hyK h
     have hCle : centralizer ({x} : Set G) ⊓ S ≤ V := by

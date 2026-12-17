@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,27 +10,6 @@ namespace CFSG.EvenSporadicStandard.HSStd
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_centralizer_singleton (t g : G) :
-    (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * t * g⁻¹} : Set G) := by
-  ext x
-  rw [Subgroup.mem_map, mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' := mem_centralizer_singleton_iff.mp hy
-    show g * y * g⁻¹ * (g * t * g⁻¹) = g * t * g⁻¹ * (g * y * g⁻¹)
-    calc g * y * g⁻¹ * (g * t * g⁻¹) = g * (y * t) * g⁻¹ := by group
-      _ = g * (t * y) * g⁻¹ := by rw [hy']
-      _ = g * t * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-    calc g⁻¹ * x * g * t = g⁻¹ * (x * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * x) * g := by rw [hx]
-      _ = t * (g⁻¹ * x * g) := by group
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
 
 theorem exists_mem_normalizer_conj {t t' g : G} (hg : g * t * g⁻¹ = t') {Q : Subgroup G}
     (hQ : IsPGroup 2 Q) (hQM : Q ≤ centralizer ({t} : Set G))
@@ -41,7 +21,7 @@ theorem exists_mem_normalizer_conj {t t' g : G} (hg : g * t * g⁻¹ = t') {Q : 
   have hfinj : Function.Injective f := (MulAut.conj g).injective
   set M' : Subgroup G := centralizer ({t'} : Set G) with hM'
   have hMeq : (centralizer ({t} : Set G)).map f = M' := by
-    rw [hM', ← hg]; exact map_conj_centralizer_singleton t g
+    rw [hM', ← hg]; exact map_centralizer_singleton_conj t g
   set Q'' : Subgroup G := Q.map f with hQ''
   have hQ''M : Q'' ≤ M' := by
     rw [← hMeq]; exact Subgroup.map_mono hQM

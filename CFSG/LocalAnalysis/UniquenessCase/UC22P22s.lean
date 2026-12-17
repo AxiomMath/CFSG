@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront12
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,118 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (jOf)
 variable {G : Type} [Group G] [Finite G]
 
 namespace P22s
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {N S : Subgroup G} (hSN : S ≤ normalizer (N : Set G)) {h : G}
-    (hh : h ∈ N ⊔ S) : ∃ n ∈ N, ∃ s ∈ S, h = n * s := by
-  rw [Subgroup.sup_eq_closure] at hh
-  induction hh using Subgroup.closure_induction'' with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, S.one_mem, by simp⟩
-    · exact ⟨1, N.one_mem, x, hx, by simp⟩
-  | inv_mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x⁻¹, N.inv_mem hx, 1, S.one_mem, by simp⟩
-    · exact ⟨1, N.one_mem, x⁻¹, S.inv_mem hx, by simp⟩
-  | one => exact ⟨1, N.one_mem, 1, S.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨n, hn, s, hs, rfl⟩ := hx
-    obtain ⟨n', hn', s', hs', rfl⟩ := hy
-    refine ⟨n * (s * n' * s⁻¹), N.mul_mem hn ((mem_normalizer_iff.1 (hSN hs) n').1 hn'), s * s',
-      S.mul_mem hs hs', by group⟩
-
-omit [Finite G] in
-theorem exists_pow_eq_mul {N : Subgroup G} {n s : G} (hn : n ∈ N) (hs : s ∈ normalizer (N : Set G))
-    (k : ℕ) : ∃ n' ∈ N, (n * s) ^ k = n' * s ^ k := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨n', hn', he⟩ := ih
-    have hsk : s ^ k ∈ normalizer (N : Set G) := pow_mem hs k
-    refine ⟨n' * (s ^ k * n * (s ^ k)⁻¹), N.mul_mem hn' ((mem_normalizer_iff.1 hsk n).1 hn), ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
-
-omit [Finite G] in
-theorem exists_two_pow_mem_of_mem_sup {N S : Subgroup G} (hS : IsPGroup 2 S)
-    (hSN : S ≤ normalizer (N : Set G)) {h : G} (hh : h ∈ N ⊔ S) : ∃ k : ℕ, h ^ (2 ^ k) ∈ N := by
-  obtain ⟨n, hn, s, hs, rfl⟩ := exists_mul_of_mem_sup hSN hh
-  obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
-  have hk' : s ^ (2 ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨n', hn', he⟩ := exists_pow_eq_mul hn (hSN hs) (2 ^ k)
-  exact ⟨k, by rw [he, hk', mul_one]; exact hn'⟩
-
-omit [Finite G] in
-theorem conj_eq_of_commute_commutator {y q : G} {r : ℕ} (hr : Odd r) (hy : y ^ r = 1)
-    (hc2 : ∃ b : ℕ, (y * q * y⁻¹ * q⁻¹) ^ (2 ^ b) = 1)
-    (hcomm : y * (y * q * y⁻¹ * q⁻¹) = (y * q * y⁻¹ * q⁻¹) * y) : y * q * y⁻¹ = q := by
-  set c := y * q * y⁻¹ * q⁻¹ with hc
-  have hyc : y * c * y⁻¹ = c := by rw [hcomm]; group
-  have hyck : ∀ k : ℕ, y * c ^ k * y⁻¹ = c ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc y * c ^ (k + 1) * y⁻¹ = (y * c ^ k * y⁻¹) * (y * c * y⁻¹) := by rw [pow_succ]; group
-        _ = c ^ (k + 1) := by rw [ih, hyc, pow_succ]
-  have hpow : ∀ k : ℕ, y ^ k * q * (y ^ k)⁻¹ = c ^ k * q := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      calc y ^ (k + 1) * q * (y ^ (k + 1))⁻¹ = y * (y ^ k * q * (y ^ k)⁻¹) * y⁻¹ := by
-            rw [pow_succ']; group
-        _ = (y * c ^ k * y⁻¹) * (y * q * y⁻¹) := by rw [ih]; group
-        _ = c ^ k * (c * q) := by rw [hyck k, hc]; group
-        _ = c ^ (k + 1) * q := by rw [pow_succ]; group
-  have hcr : c ^ r = 1 := by
-    have h1 := hpow r
-    rw [hy] at h1
-    have : q = c ^ r * q := by simpa using h1
-    have h2 := congrArg (fun z => z * q⁻¹) this
-    simpa using h2.symm
-  obtain ⟨b, hb⟩ := hc2
-  have hdvd1 : orderOf c ∣ r := orderOf_dvd_of_pow_eq_one hcr
-  have hdvd2 : orderOf c ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hb
-  have hcop : Nat.Coprime r (2 ^ b) :=
-    Nat.Coprime.pow_right b ((Nat.coprime_two_right).2 hr)
-  have h1 : orderOf c = 1 := Nat.eq_one_of_dvd_coprimes hcop hdvd1 hdvd2
-  have hc1 : c = 1 := orderOf_eq_one_iff.1 h1
-  have : y * q * y⁻¹ * q⁻¹ * q = q := by rw [← hc, hc1, one_mul]
-  simpa using this
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {P : Subgroup G} {h : G} (hh : h ∈ normalizer (P : Set G)) :
-    h ∈ normalizer (centralizer (P : Set G) : Set G) := by
-  have key : ∀ h ∈ normalizer (P : Set G), ∀ z ∈ centralizer (P : Set G),
-      h * z * h⁻¹ ∈ centralizer (P : Set G) := by
-    intro h hh z hz
-    rw [mem_centralizer_iff] at hz ⊢
-    intro p hp
-    have hp' : h⁻¹ * p * h⁻¹⁻¹ ∈ P := (mem_normalizer_iff.1 (inv_mem hh) p).1 hp
-    have := hz _ hp'
-    calc p * (h * z * h⁻¹) = h * ((h⁻¹ * p * h⁻¹⁻¹) * z) * h⁻¹ := by group
-      _ = h * (z * (h⁻¹ * p * h⁻¹⁻¹)) * h⁻¹ := by rw [this]
-      _ = h * z * h⁻¹ * p := by group
-  rw [mem_normalizer_iff]
-  intro z
-  refine ⟨fun hz => key h hh z hz, fun hz => ?_⟩
-  have := key h⁻¹ (inv_mem hh) _ hz
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem mem_normalizer_inf' {A B : Subgroup G} {h : G} (hA : h ∈ normalizer (A : Set G))
-    (hB : h ∈ normalizer (B : Set G)) : h ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨hzA, hzB⟩
-    exact ⟨(mem_normalizer_iff.1 hA z).1 hzA, (mem_normalizer_iff.1 hB z).1 hzB⟩
-  · rintro ⟨hzA, hzB⟩
-    exact ⟨(mem_normalizer_iff.1 hA z).2 hzA, (mem_normalizer_iff.1 hB z).2 hzB⟩
 
 end P22s
 
@@ -148,7 +40,7 @@ theorem uc22p22s_centralizer_pCore_sup_le {M N Ni S : Subgroup G}
   have hHNi : H ≤ normalizer (Ni : Set G) := sup_le Subgroup.le_normalizer hSNi
   have h1 : Q ⊓ Ni ≤ P :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_right.trans le_sup_left)
-      (fun h hh => mem_normalizer_inf' (hMQ (hHM hh)) (hHNi hh)) (hQ2.to_le inf_le_left)
+      (fun h hh => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMQ (hHM hh)) (hHNi hh)) (hQ2.to_le inf_le_left)
   have h2 : IsPGroup 2 ↥(H ⊓ centralizer (P : Set G)) := by
     rintro ⟨x, hxH, hxC⟩
     obtain ⟨e, r, hr, hor⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
@@ -199,7 +91,7 @@ theorem uc22p22s_centralizer_pCore_sup_le {M N Ni S : Subgroup G}
     ext
     simp [← hydef, hy1]
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun h hh => mem_normalizer_inf' (Subgroup.le_normalizer hh)
-      (mem_normalizer_centralizer (hHP hh))) h2
+    (fun h hh => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hh)
+      (mem_normalizer_centralizer_of_mem_normalizer (hHP hh))) h2
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -11,6 +11,10 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AG
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3AQ
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BM
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G5Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -22,29 +26,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-private lemma sec8t84g5u_unique {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a a' b b' : G}
-    (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') :
-    a = a' ∧ b = b' := by
-  have hmem : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h1 : a'⁻¹ * a = 1 := by
-    have hmem' : a'⁻¹ * a ∈ A ⊓ B :=
-      Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem ha') ha, by
-        rw [hmem]
-        exact B.mul_mem hb' (B.inv_mem hb)⟩
-    rw [hAB] at hmem'
-    exact Subgroup.mem_bot.mp hmem'
-  have h2 : b' * b⁻¹ = 1 := by rw [← hmem]; exact h1
-  exact ⟨(inv_mul_eq_one.mp h1).symm, (mul_inv_eq_one.mp h2).symm⟩
-
-private lemma sec8t84g5u_mem_sup {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  obtain ⟨a, ha, b, hb, hab⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hc hx
-  exact ⟨a, ha, b, hb, hab.symm⟩
-
 private lemma sec8t84g5u_fix {A B : Subgroup G}
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥) {y : G}
     (hyA : ∀ a ∈ A, y * a * y⁻¹ ∈ A) (hyB : ∀ b ∈ B, y * b * y⁻¹ ∈ B)
@@ -52,13 +33,13 @@ private lemma sec8t84g5u_fix {A B : Subgroup G}
     (hB1 : ∀ b ∈ B, y * b = b * y → b = 1) :
     ∀ u ∈ A ⊔ B, y * u = u * y → u = 1 := by
   intro u hu hyu
-  obtain ⟨a, ha, b, hb, rfl⟩ := sec8t84g5u_mem_sup hc hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hu
   have hconj : y * (a * b) * y⁻¹ = (y * a * y⁻¹) * (y * b * y⁻¹) := by group
   have h_eq : (y * a * y⁻¹) * (y * b * y⁻¹) = a * b := by
     rw [← hconj]
     calc y * (a * b) * y⁻¹ = ((a * b) * y) * y⁻¹ := by rw [hyu]
       _ = a * b := by group
-  have huniq := sec8t84g5u_unique hAB (hyA a ha) ha (hyB b hb) hb h_eq
+  have huniq := eq_of_mul_eq_of_inf_eq_bot hAB (hyA a ha) ha (hyB b hb) hb h_eq
   have hya : y * a = a * y := by
     calc y * a = (y * a * y⁻¹) * y := by group
       _ = a * y := by rw [huniq.1]
@@ -66,19 +47,6 @@ private lemma sec8t84g5u_fix {A B : Subgroup G}
     calc y * b = (y * b * y⁻¹) * y := by group
       _ = b * y := by rw [huniq.2]
   rw [hA1 a ha hya, hB1 b hb hyb, one_mul]
-
-private lemma sec8t84g5u_conj_conj {t : G} (ht : t * t = 1) (A : Subgroup G) :
-    (A.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = A := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj t).toMonoidHom.comp (MulAut.conj t).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    rw [inv_eq_of_mul_eq_one_right ht]
-    calc t * (t * x * t) * t = (t * t) * x * (t * t) := by group
-      _ = x := by simp [ht]
-  rw [hcomp, Subgroup.map_id]
 
 end Helpers
 
@@ -116,7 +84,7 @@ theorem sec8t84g_U_y (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4) {G : Type} [Group
     exact sup_le h.D.mod1.V_le h.D.mod1.F_le
   have hU2leT2 : U2 ≤ T2 := by
     rw [hU2def]
-    exact sup_le (sec8t84g3a_V2_le_T2 h.D) (sec8t84g3a_F2_le_T2 h.D)
+    exact sup_le (sec8t84g4_V2_le h.D) (sec8t84g4_F2_le h.D)
   have hcomm : ∀ a ∈ U1, ∀ b ∈ U2, a * b = b * a :=
     fun a ha b hb => h.D.comm a (hU1leT1 ha) b (hU2leT2 hb)
   have hUinf : U1 ⊓ U2 = ⊥ := by
@@ -124,7 +92,7 @@ theorem sec8t84g_U_y (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4) {G : Type} [Group
     exact sec8t84g3a_U_inf h.D
   have hUWeq : W = U1 ⊔ U2 := by
     rw [hWdef, hU1def, hU2def]
-    exact sec8t84g3a_W_eq h.D
+    exact sec8t84g4_W_eq h.D
   have hC1le : C1 ≤ U1 := by rw [hC1def]; exact inf_le_left
   have hC2le : C2 ≤ U2 := by rw [hC2def]; exact inf_le_left
   have hC1cent : C1 ≤ centralizer ({γ} : Set G) := by
@@ -140,14 +108,14 @@ theorem sec8t84g_U_y (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4) {G : Type} [Group
   have hC12 : IsElemAb2 (C1 ⊔ C2) 4 := by
     refine ⟨?_, ?_⟩
     · exact hC1'.1.sup_of_commute hC2'.1 hcommC
-    · rw [sec124_card_sup hcommC hinfC, hC1'.2, hC2'.2]
+    · rw [card_sup_eq_mul hcommC hinfC, hC1'.2, hC2'.2]
       norm_num
   have hUcent : (C1 ⊔ C2) ≤ centralizer ({γ} : Set G) := sup_le hC1cent hC2cent
   have hU1map : U1.map (MulAut.conj t).toMonoidHom = U2 := by
     rw [hU1def, hU2def, Subgroup.map_sup, h.D.V2_eq, h.D.F2_eq]
   have hU2map : U2.map (MulAut.conj t).toMonoidHom = U1 := by
     rw [← hU1map]
-    exact sec8t84g5u_conj_conj h.D.t_sq U1
+    exact map_conj_conj_of_sq h.D.t_sq U1
   have htC : t ∈ centralizer ({γ} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact htγ

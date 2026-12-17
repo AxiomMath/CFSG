@@ -28,3 +28,15 @@ open CFSG.Sporadic.Th.Native CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
     (List.range L[i]!.pts.size).map fun k => arrTable n L[i]!.tr[k]!
 
 end CFSG.ComponentClassification.J2Cover
+
+end
+
+namespace CertificateChecks.KernelSpor.S16J2
+open CFSG.Sporadic.Th.Native
+set_option maxRecDepth 400000
+
+public theorem all4 {p : Table → Bool} {a b c d : Table} (ha : p a = true) (hb : p b = true)
+    (hc : p c = true) (hd : p d = true) : [a, b, c, d].all p = true := by
+  simp [ha, hb, hc, hd]
+
+end CertificateChecks.KernelSpor.S16J2

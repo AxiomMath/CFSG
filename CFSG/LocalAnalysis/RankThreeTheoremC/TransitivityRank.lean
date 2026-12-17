@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityPair
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ConstrainedGlobalization
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,37 +17,11 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem invariantTwoMaximalWithin_map {A K T : Subgroup G} (φ : MulAut G)
-    (h : invariantTwoMaximalWithin A K T) :
-    invariantTwoMaximalWithin (A.map φ.toMonoidHom) (K.map φ.toMonoidHom)
-      (T.map φ.toMonoidHom) := by
-  refine ⟨map_mono h.1, h.2.1.map φ.toMonoidHom, ?_, ?_⟩
-  · have himage := Subgroup.map_mono (f := φ.toMonoidHom) h.2.2.1
-    rwa [Subgroup.map_equiv_normalizer_eq] at himage
-  · intro L hLK hL hAL hTL
-    have hL' := hL.map φ.symm.toMonoidHom
-    have hAL' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hAL
-    rw [map_automorphism_symm_map, Subgroup.map_equiv_normalizer_eq] at hAL'
-    have hLK' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hLK
-    rw [map_automorphism_symm_map] at hLK'
-    have hTL' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hTL
-    rw [map_automorphism_symm_map] at hTL'
-    have heq := h.2.2.2 (L.map φ.symm.toMonoidHom) hLK' hL' hAL' hTL'
-    apply Subgroup.map_injective (f := φ.symm.toMonoidHom) φ.symm.injective
-    rwa [map_automorphism_symm_map]
-
-omit [Finite G] in
-theorem sylow_coe_smul_eq_map {p : ℕ} (P : Sylow p G) (g : G) :
-    ((g • P : Sylow p G) : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  rfl
-
 theorem IsCoreMaxLocal.smul {p : ℕ} (hp : 1 < p) {P : Sylow p G} {M : Subgroup G}
     (hM : IsCoreMaxLocal p P M) (g : G) :
     IsCoreMaxLocal p (g • P) (M.map (MulAut.conj g).toMonoidHom) := by
   refine ⟨rankThreeIsMaxTwoLocal_map hM.1 _, ?_⟩
-  rw [sylow_coe_smul_eq_map, ← aschCore_map_automorphism 2 p hp]
+  rw [coe_sylow_smul_eq_map, ← aschCore_map_automorphism 2 p hp]
   exact map_mono hM.2
 
 theorem ExtremalObstruction.exists_mem_normalizer_zpowers_eq (hS : Setting G)
@@ -67,7 +46,7 @@ theorem ExtremalObstruction.exists_mem_normalizer_zpowers_eq (hS : Setting G)
     rw [hid, Subgroup.map_id]
     exact Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hdz)
       (by rw [hcard z hzD hz1, hcard d hdD hd1])
-  obtain ⟨g₀, hg₀N, hg₀M⟩ := IsConcreteLE.not_le_iff_exists.mp hext.obstruction.2.2.2
+  obtain ⟨g₀, hg₀N, hg₀M⟩ := not_le_iff_exists_mem_notMem.mp hext.obstruction.2.2.2
   have hwD : g₀ * z * g₀⁻¹ ∈ D := (mem_normalizer_iff.mp hg₀N z).mp hzD
   have hwz : g₀ * z * g₀⁻¹ ∉ zpowers z := by
     intro hw
@@ -112,10 +91,10 @@ theorem not_normalizer_inf_le_map_conj_of_relativePair {p : ℕ} (hprime : p.Pri
   have hDg' : D.map φ.symm.toMonoidHom = D := by
     have := map_automorphism_symm_map D φ
     rwa [hDg] at this
-  have hDH : D ≤ H := common_normalizer_le_normalizer_inf D R T hRmax.2.1 hTmax.2.1
+  have hDH : D ≤ H := SignalizerFunctor.Helpers.normalizer_inf_of_le D R T hRmax.2.1 hTmax.2.1
   obtain ⟨T₁, hTHT₁, hT₁⟩ := exists_invariantTwoMaximalWithin_containing D H (T ⊓ H)
     inf_le_right hTmax.1.to_inf_left
-    (common_normalizer_le_normalizer_inf D T H hTmax.2.1 (hDH.trans le_normalizer))
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le D T H hTmax.2.1 (hDH.trans le_normalizer))
   have hT₁M : T₁ ≤ M := le_of_normalizer_inf_le_of_relativePair hRmax hTmax hRM hTM hmaximal
     hT₁.2.1 hT₁.2.2.1 hTHT₁
   have hDMg : D ≤ M.map φ.toMonoidHom := hDg ▸ map_mono hDM
@@ -133,7 +112,7 @@ theorem not_normalizer_inf_le_map_conj_of_relativePair {p : ℕ} (hprime : p.Pri
     rwa [h2] at this
   have hTcM : Tc ≤ M := by
     by_contra hTcM
-    have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two T (R ⊓ T)
+    have hgrow := pgroup_normalizer_strict_growth 2 Nat.prime_two T (R ⊓ T)
       hTmax.1 (inf_lt_of_rankTwoMaximal hRmax hTmax hRM hTM)
     have hle : T ⊓ H ≤ Tc ⊓ T := le_inf (hTHT₁.trans hT₁Tc) inf_le_left
     exact lt_irrefl _ ((Subgroup.card_lt_of_lt hgrow).trans_le ((card_le_of_le hle).trans
@@ -193,7 +172,7 @@ theorem ExtremalObstruction.pRank_normalizer_inf_eq_two (hS : Setting G) (hD1 : 
     (P.isPGroup.to_le hDP) (hDH.trans hHM')
   set P'' : Sylow p G := ((m : G)⁻¹) • P' with hP''
   have hDP'' : D ≤ (P'' : Subgroup G) := by
-    rw [hP'', sylow_coe_smul_eq_map]
+    rw [hP'', coe_sylow_smul_eq_map]
     intro d hd
     refine ⟨(m : G) * d * (m : G)⁻¹, hm ⟨d, hd, rfl⟩, ?_⟩
     simp [mul_assoc]

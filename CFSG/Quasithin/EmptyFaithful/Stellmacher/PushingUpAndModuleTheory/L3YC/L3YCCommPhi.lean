@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCBilZero
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -12,34 +16,12 @@ section Proj
 
 variable {G : Type} [Group G]
 
-theorem mem_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← hc a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have := hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-            exact this.symm }
-  have : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact this hx
-
 theorem exists_proj {C U Z : Subgroup G} (hZ : Z = C ⊔ U) (hCU : C ⊓ U = ⊥)
     (hc : ∀ a ∈ C, ∀ b ∈ U, a * b = b * a) :
     ∃ π : ↥Z →* ↥U, ∀ z : ↥Z, ∃ c ∈ C, (z : G) = c * (π z : G) := by
   classical
   have hdec : ∀ z : ↥Z, ∃ c ∈ C, ∃ u ∈ U, (z : G) = c * u := fun z =>
-    mem_sup_of_commute hc (hZ ▸ z.2)
+    exists_mul_of_mem_sup_of_comm hc (hZ ▸ z.2)
   have huniq : ∀ c c' : G, c ∈ C → c' ∈ C → ∀ u u' : G, u ∈ U → u' ∈ U → c * u = c' * u' →
       u = u' := by
     intro c c' hcC hc'C u u' hu hu' h
@@ -103,17 +85,6 @@ theorem comm_mem_of_trivial {L Φ Z Q : Subgroup G} {F : Type} [Field F]
     rw [MonoidHom.mem_ker, map_mul, map_inv, hbb, mul_inv_cancel]
   rw [hβk, Subgroup.mem_subgroupOf] at hker
   simpa using hker
-
-theorem proj_unique {C U : Subgroup G} (hCU : C ⊓ U = ⊥) {c c' u u' : G} (hc : c ∈ C) (hc' : c' ∈ C)
-    (hu : u ∈ U) (hu' : u' ∈ U) (h : c * u = c' * u') : u = u' := by
-  have h1 : c'⁻¹ * c = u' * u⁻¹ := by
-    calc c'⁻¹ * c = c'⁻¹ * (c * u) * u⁻¹ := by group
-      _ = c'⁻¹ * (c' * u') * u⁻¹ := by rw [h]
-      _ = u' * u⁻¹ := by group
-  have hmem : u' * u⁻¹ ∈ C ⊓ U := ⟨h1 ▸ C.mul_mem (C.inv_mem hc') hc, U.mul_mem hu' (U.inv_mem hu)⟩
-  rw [hCU, Subgroup.mem_bot] at hmem
-  calc u = (u' * u⁻¹)⁻¹ * u' := by group
-    _ = u' := by rw [hmem]; group
 
 end Proj
 
@@ -428,7 +399,7 @@ theorem comm_frattini_eq [Finite G]
       intro y
       rw [← Finset.univ_sum_single y]
       refine Finset.sum_induction _ Pw hPwadd hPw0 fun k _ => ?_
-      exact hPwk k (y k) (eq_zero_or_one_of_card_two hF _)
+      exact hPwk k (y k) (LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF _)
     obtain ⟨ψ, hψ, hψc⟩ := hPwall (Multiplicative.toAdd (βΦ ⟨φ, hφ⟩) 0)
     have hβ : βΦ ψ = βΦ ⟨φ, hφ⟩ := by
       apply Multiplicative.toAdd.injective

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltFixedCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -8,14 +9,11 @@ namespace CFSG.EvenSporadicStandard.Co2Std.Exclusion.KDM22Proof
 
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-private lemma not_dvd_two_pow (e : ℕ) : ¬(11 ∣ 2 ^ e) := fun h =>
-  absurd (Nat.prime_eleven.dvd_of_dvd_pow h) (by norm_num)
-
 private lemma dvd_or_dvd_of_dvd_two_pow_mul_mul {e a b : ℕ}
     (h : 11 ∣ 2 ^ e * a * b) : 11 ∣ a ∨ 11 ∣ b := by
   rcases Nat.prime_eleven.dvd_mul.1 h with h | h
   · rcases Nat.prime_eleven.dvd_mul.1 h with h | h
-    · exact absurd h (not_dvd_two_pow e)
+    · exact absurd h (not_eleven_dvd_two_pow e)
     · exact Or.inl h
   · exact Or.inr h
 

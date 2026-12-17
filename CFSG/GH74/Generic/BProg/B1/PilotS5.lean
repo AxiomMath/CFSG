@@ -5,6 +5,9 @@ public import CFSG.GH74.Generic.BProg.B1.PilotS5Facts
 public import CFSG.GH74.Generic.BProg.Stage2QSProofAbs
 public import CFSG.GH74.GLS.TwoThin.Bridge
 public import CFSG.RankThree.PartOne.KC.PlaneLifting
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,13 +21,6 @@ open scoped commutatorElement
 section GLevel
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem hat_equiv_imgBar {x : G} {K : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K) :
-    Nonempty ((↥K ⧸ pPrimeCore 2 ↥K) ≃* ↥(imgBar x K)) := by
-  obtain ⟨hKC, Kb, -, hsub, -⟩ := hK
-  obtain ⟨e1⟩ := TwoThin.hat_equiv_subgroupOf hKC
-  obtain ⟨e2⟩ := TwoThin.hat_equiv_map (M := K.subgroupOf (centralizer ({x} : Set G))) hsub
-  exact ⟨e1.trans e2⟩
 
 
 theorem not_mem_of_center_trivial {x : G} {K : Subgroup G}
@@ -57,9 +53,6 @@ theorem xbar_not_mem_imgBar {x : G} {K : Subgroup G} (hx : orderOf x = 2)
   have := mem_of_two_pow_eq_one_of_map_mem hK.2 h2 hmem
   exact hxK (Subgroup.mem_subgroupOf.1 this)
 
-theorem orderOf_xbar {x : G} (hx : orderOf x = 2) : orderOf (xbar x) = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact xbar_mul_self hx) (xbar_ne_one hx)
-
 theorem bar_facts {x y : G} {K : Subgroup G} (hKC : K ≤ centralizer ({x} : Set G)) (hyK : y ∈ K)
     (hy2 : orderOf y = 2) :
     bar x y ∈ imgBar x K ∧ bar x y ≠ 1 ∧ orderOf (bar x y) = 2 := by
@@ -82,7 +75,7 @@ theorem bar_not_mem_zpowers_xbar {x y : G} {K : Subgroup G} (hx : orderOf x = 2)
     (hy2 : orderOf y = 2) : bar x y ∉ zpowers (xbar x) := by
   intro hmem
   obtain ⟨h1, h2, -⟩ := bar_facts hK.1 hyK hy2
-  rcases mem_zpowers_of_two (orderOf_xbar hx) hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements (L5U5.orderOf_xbar hx) hmem with h | h
   · exact h2 h
   · exact xbar_not_mem_imgBar hx hK hxK (h ▸ h1)
 
@@ -128,7 +121,7 @@ theorem exists_source_of_four {x : G} {K : Subgroup G}
     have hdisj : Disjoint E (zpowers x) := by
       rw [Subgroup.disjoint_def]
       intro a haE hax
-      rcases mem_zpowers_of_two hx hax with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hax with h | h
       · exact h
       · exact absurd (h ▸ haE) hxE
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E (zpowers x) hnorm hdisj,
@@ -176,9 +169,9 @@ theorem closure_pair_facts {x y : G} (hx : orderOf x = 2) (hy : orderOf y = 2) (
     have hdisj : Disjoint (zpowers x) (zpowers y) := by
       rw [Subgroup.disjoint_def]
       intro a hax hay
-      rcases mem_zpowers_of_two hx hax with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hax with h | h
       · exact h
-      · rcases mem_zpowers_of_two hy hay with h' | h'
+      · rcases ProperTwoGeneratedCore.involution_zpowers_elements hy hay with h' | h'
         · exact h'
         · exact absurd (h.symm.trans h') hne
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnorm hdisj,

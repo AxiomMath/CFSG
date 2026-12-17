@@ -77,7 +77,7 @@ theorem stage1531InspectBCatNoTwo_of_inputs_F4 (h113 : StageLemma14113) (h56 : A
     exact hy
   have hB53 := b53Hyp_autI_thompsonJ_of_faithful hV0 hIN hVI _ ρ hρ
     (fun g => S1567.alpha153 T Mc M E s r68.le_normalizer g = 1) hρα hJ hD
-    (sqtkGroup_of_le hSQ (B6.thompsonJ_le _))
+    (InternalSec.sqtkGroup_mono hSQ (B6.thompsonJ_le _))
   have hmapN := map_barQ_eq_autI hV0 hIN _ ρ
     (fun g => S1567.alpha153 T Mc M E s r68.le_normalizer g = 1) hρα
     (B6.thompsonJ_le (G0_153 T Mc M E s)) hJ

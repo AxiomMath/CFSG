@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.YCentK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.YThree
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.EtaGz
+import CFSG.Mathlib.Algebra.Group.Semigroup
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -11,15 +13,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem mul_self_of_comm {M : Type} [Semigroup M] {x y : M} (hxy : x * y = y * x) :
-    (x * y) * (x * y) = (x * x) * (y * y) :=
-  Commute.mul_mul_mul_comm hxy.symm x y
-
-private theorem mul_self_of_class (h : F5Base a z) {x : G} (hx : IsConj a x ∨ IsConj z x) :
-    x * x = 1 := by
-  have h2 : x ^ 2 = 1 := by simpa [h.orderOf_eq_two hx] using pow_orderOf_eq_one x
-  rwa [pow_two] at h2
 
 theorem aut_Y_cent_of_base (h : F5Base a z) {b w t : G} (hb : IsConj a b) (hw : w ∈ orb2BB a z b)
     (ht : t ∈ Gxy b w ∧ t ∈ orb2A a b) {η : G → G}
@@ -137,7 +130,7 @@ theorem aut_Y_cent_of_base (h : F5Base a z) {b w t : G} (hb : IsConj a b) (hw : 
       rcases hu₀v with h' | h'
       · rw [h']; exact hw.1
       · rw [h']; exact hwb'
-    exact not_isConj_of_isF5Type h.iface h.typ (ht.2.1.trans hzt.symm)
+    exact Section3.not_isConj_of_isF5Type' h.iface h.typ (ht.2.1.trans hzt.symm)
   have hconj_t : ∀ x ∈ Gxy b w, t * x * t⁻¹ = y * x * y⁻¹ := by
     intro x hx
     have hc : u₀ * (y * x * y⁻¹) = (y * x * y⁻¹) * u₀ :=

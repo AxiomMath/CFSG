@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428Trans
 public import CFSG.LocalAnalysis.GLTheoremA.P51.Conj
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.GLTheoremB.GammaStarConj
 
 public section
 
@@ -12,31 +14,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T1428
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open scoped commutatorElement
 
-private theorem k_normalizer_inf {Ω : Type} [Group Ω] {K : Subgroup Ω} {y b : Ω}
-    (hbK : b ∈ Subgroup.normalizer (K : Set Ω)) (hby : Commute b y) :
-    b ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({y} : Set Ω) : Subgroup Ω) : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hK' := (Subgroup.mem_normalizer_iff.1 hbK) h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  have hc : Commute (b * h * b⁻¹) y ↔ Commute h y := by
-    constructor
-    · intro H
-      have H' : Commute (b⁻¹ * (b * h * b⁻¹) * b) y := (hby.inv_left.mul_left H).mul_left hby
-      have e : b⁻¹ * (b * h * b⁻¹) * b = h := by group
-      rw [e] at H'
-      exact H'
-    · intro H
-      exact ((hby.mul_left H).mul_left hby.inv_left)
-  change h ∈ K ∧ Commute h y ↔ b * h * b⁻¹ ∈ K ∧ Commute (b * h * b⁻¹) y
-  rw [hc]
-  exact and_congr hK' Iff.rfl
-
 private theorem k_three_conj {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {B M : Subgroup Ω} {k : ℕ} (hB : Nat.card B = p ^ k) (hnot : ¬ B ≤ Subgroup.normalizer (M : Set Ω)) :
     ∃ b₁ ∈ B, ∃ b₂ ∈ B, GLBConj b₁ M ≠ M ∧ GLBConj b₂ M ≠ M ∧ GLBConj b₂ M ≠ GLBConj b₁ M := by
-  obtain ⟨b₁, hb₁B, hb₁⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨b₁, hb₁B, hb₁⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hb₁' : GLBConj b₁ M ≠ M := fun h => hb₁ (mem_normalizer_iff_gLBConj_eq.2 h)
   refine ⟨b₁, hb₁B, ?_⟩
   by_contra hcon
@@ -134,7 +115,7 @@ theorem t1428Core_of_facts (hNorm : T1428NormFact) (hType : T1428TypeFact) (hNon
       by_contra hne
       exact hc ⟨M, hM, hne⟩)
   have hyp : y ^ p = 1 := hBel.2 y hyB
-  have hcomm : ∀ b ∈ B, Commute b y := fun b hb => isElemAbelian_commute hBel hb hyB
+  have hcomm : ∀ b ∈ B, Commute b y := fun b hb => RankThreeUC.S15.tiPair_comm hBel hb hyB
   have hyN : y ∈ Subgroup.normalizer (K : Set Ω) := hBK hyB
   have hBC : B ≤ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({y} : Set Ω) : Subgroup Ω) : Set Ω) :=
     fun b hb => k_normalizer_inf (hBK hb) (hcomm b hb)
@@ -154,9 +135,9 @@ theorem t1428Core_of_facts (hNorm : T1428NormFact) (hType : T1428TypeFact) (hNon
     rw [pRank_subgroupOf_eq hBX']
     exact (twoLocalRank_le_subgroup hp _).trans hrankX
   have hB''el : IsElemAbelian p (B.subgroupOf ((K ⊓ Subgroup.centralizer ({y} : Set Ω)) ⊔ B)) :=
-    isElemAbelian_subgroupOf_of hBel
+    RankThreeUC.S15.L34Config.toAConfig_aux_elemAbelian hBel
   have hM₁'' : GLAPComponent p ⊤ (M₁.subgroupOf ((K ⊓ Subgroup.centralizer ({y} : Set Ω)) ⊔ B)) :=
-    glaPComponent_top_of hp hM₁X'
+    glaPComponent_top_subgroupOf hp hM₁X'
   have hnM₁'' : ¬ B.subgroupOf ((K ⊓ Subgroup.centralizer ({y} : Set Ω)) ⊔ B) ≤
       Subgroup.normalizer ((M₁.subgroupOf ((K ⊓ Subgroup.centralizer ({y} : Set Ω)) ⊔ B) :
         Subgroup ↥((K ⊓ Subgroup.centralizer ({y} : Set Ω)) ⊔ B)) : Set ↥((K ⊓ Subgroup.centralizer ({y} : Set Ω)) ⊔ B)) := by
@@ -179,7 +160,7 @@ theorem t1428Core_of_facts (hNorm : T1428NormFact) (hType : T1428TypeFact) (hNon
   have hcatConj : ∀ (b : Ω) (Q : TauCeti.CFSGIndex → Prop), catalogIs (PSimple 3 M₁) Q →
       catalogIs (PSimple 3 (GLBConj b M₁)) Q := by
     intro b Q h
-    obtain ⟨e₁⟩ := CFSG.LocalAnalysis.GLTheoremA.P51.nonempty_pQuot_gLBConj 3 b M₁
+    obtain ⟨e₁⟩ := S8.L84.pQuot_conj 3 b M₁
     obtain ⟨e₂⟩ := nonempty_pSimple_congr e₁
     exact (catalogIs_congr e₂).2 h
   have hInn : S10.InnDiagOn 3 (Subgroup.zpowers y) K := by

@@ -14,16 +14,6 @@ open scoped IsMulCommutative
 
 variable {H : Type*} [Group H] [Finite H]
 
-omit [Finite H] in
-theorem mem_normalizer_of_conj_mem {Y : Subgroup H} {n : H}
-    (h1 : ∀ y ∈ Y, n * y * n⁻¹ ∈ Y) (h2 : ∀ y ∈ Y, n⁻¹ * y * n⁻¹⁻¹ ∈ Y) :
-    n ∈ normalizer (Y : Set H) := by
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨h1 y, fun hy => ?_⟩
-  have := h2 _ hy
-  simpa [mul_assoc] using this
-
 theorem irreducible_Frattini_normalizer_coprime_two_space_triviality {p : ℕ} (hp : p.Prime)
     (_hp2 : p ≠ 2) {P : Subgroup H} (hP : IsPGroup p P) (hPexp : ∀ x ∈ P, x ^ p = 1)
     (hdim : p ^ 2 ≤ (frattini P).index)
@@ -88,7 +78,7 @@ theorem irreducible_Frattini_normalizer_coprime_two_space_triviality {p : ℕ} (
         (LinearMap.GeneralLinearGroup k V)) := fun n hn => le_normalizer_map ρ ⟨n, hn, rfl⟩
     have hN₂ : normalizer (P : Set H) ≤ normalizer (Y₂ : Set H) := by
       intro n hn
-      refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+      refine F134.LieOdd.mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
       · obtain ⟨hyΛ, hyP⟩ := mem_inf.mp hy
         refine mem_inf.mpr ⟨?_, (mem_normalizer_iff.mp hn y).mp hyP⟩
         rw [mem_comap, map_mul, map_mul, map_inv]

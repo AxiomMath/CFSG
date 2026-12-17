@@ -55,8 +55,8 @@ theorem card_eq_two_of_modO2Surj {L : Subgroup G} (hq : IsLnTwoQuot L 3) {n : �
     [Field F] [Fintype F] (hFc : Fintype.card F = 2 ^ n)
     {α : ↥L →* ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F)} (hα : IsModO2Surj L α) :
     Fintype.card F = 2 := by
-  have h168 := card_quot_of_isLnTwoQuot hq
-  have hq' := card_quot_of_surj_ker' hα.1 hα.2
+  have h168 := S15223P4.K.card_quot_X hq
+  have hq' := ModB.card_quot_of_surj_ker hα.1 hα.2
   rw [h168] at hq'
   have hSL : Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) = 168 := by
     rw [Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).toEquiv]

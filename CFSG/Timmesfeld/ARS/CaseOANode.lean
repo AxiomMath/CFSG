@@ -265,12 +265,6 @@ theorem commutator_eq_of_frames (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ 
         (conjSub_mem_lambdaStar_of_mem_levi hR hE (mul_mem (hF₁.range _) (hF₂.range _)))
         hQ.symm).1
 
-theorem commuting_conjSub_iff {X Y : Subgroup G} (g : G) :
-    Commuting (conjSub X g) (conjSub Y g) ↔ Commuting X Y := by
-  refine ⟨fun hc => ?_, fun hc => hc.conjSub g⟩
-  have h1 := hc.conjSub g⁻¹
-  rwa [← conjSub_mul, ← conjSub_mul, inv_mul_cancel, conjSub_one, conjSub_one] at h1
-
 theorem exists_node (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ R)
     (hAne : sigmaSet R A ≠ lambdaSet R A) (hmax : IsSigmaMaximal R (centralGroup R A))
     (hA₀ : A₀ ∈ omegaSet R A) (h2 : Nat.card (leviComps R A A₀) = 2) {Δ₁ Δ₂ : Set (Subgroup G)}
@@ -396,7 +390,7 @@ theorem exists_node (h : Hyp G R) {A A₀ : Subgroup G} (hA : A ∈ R)
         (D.rootGroup (Pi.single i 1)).map Ψ := by
       rw [map_conjSub_eq, hact _ (hnsing k), map_neg, hi, neg_neg]
     have h1 : Commuting C₁ ((D.rootGroup (-Pi.single k 1)).map Ψ) := by
-      rw [← commuting_conjSub_iff (Ψ (nrep hct w₁)), hC₁def, ← conjSub_mul, mul_inv_cancel,
+      rw [← commuting_conjSub_iff' (Ψ (nrep hct w₁)), hC₁def, ← conjSub_mul, mul_inv_cancel,
         conjSub_one, e1]
       exact hEi
     have h2 := h1.conjSub (Ψ₂ (nrep hF₂.hct w₂))⁻¹

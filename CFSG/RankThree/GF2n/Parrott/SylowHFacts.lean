@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.SylowH
 import CFSG.GF2Type.Aschbacher1976Full.HSFiniteDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -286,23 +291,6 @@ private theorem conj_ut_aux : beta1 * beta * alpha1 * (u * (alpha1 * alpha1)) =
     alpha1 * alpha2 * (beta1 * beta * alpha1) := by
   decide +kernel
 
-private theorem mem_normalizer_closure {G : Type*} [Group G] [Finite G] {s : Set G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  have hle : (Subgroup.closure s).map (MulAut.conj g).toMonoidHom ≤ Subgroup.closure s := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
-    intro x hx
-    exact h x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-
-private theorem closure_eq_of_subset {G : Type*} [Group G] {s : Set G} {l : List G}
-    (h1 : ∀ y ∈ s, y ∈ Subgroup.closure {x | x ∈ l})
-    (h2 : ∀ y ∈ l, y ∈ Subgroup.closure s) :
-    Subgroup.closure s = Subgroup.closure {x | x ∈ l} :=
-  le_antisymm ((Subgroup.closure_le _).2 h1) ((Subgroup.closure_le _).2 h2)
-
 private theorem comm_of_comm_gens {G : Type*} [Group G] {s : Set G}
     (h : ∀ x ∈ Subgroup.closure s, ∀ g ∈ s, x * g = g * x) :
     ∀ x ∈ Subgroup.closure s, ∀ y ∈ Subgroup.closure s, x * y = y * x := by
@@ -348,21 +336,6 @@ private theorem closure_le_normalizer {lG lX : List ↥QA45.originalSubgroup} {T
         Set ↥QA45.originalSubgroup) :=
   (Subgroup.closure_le _).2 fun g hg =>
     mem_normalizer_closure (conj_mem_closure_list hG hX hX h g hg)
-
-private theorem map_center_eq_inf_centralizer {G : Type*} [Group G] (X : Subgroup G) :
-    (Subgroup.center ↥X).map X.subtype = X ⊓ Subgroup.centralizer (X : Set G) := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_iff, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun h hh => congrArg Subtype.val (hw ⟨h, hh⟩)⟩
-  · rintro ⟨hz, hc⟩
-    exact ⟨⟨z, hz⟩, fun w => Subtype.ext (hc w.1 w.2), rfl⟩
-
-private theorem card_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card ↥(H.map (MulAut.conj g).toMonoidHom) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 private theorem isElemAbelian_of {X : Subgroup ↥QA45.originalSubgroup}
     {l : List ↥QA45.originalSubgroup} {Tgs : List ℕ}
@@ -427,7 +400,7 @@ local notation "bA" => (⟨beta, beta_mem_A⟩ : ↥QA45.originalSubgroup)
 namespace SylowHFactsAux
 
 private theorem tabN_t : tabN t = tN := by
-  rw [← alpha1_sq, tabN_mul, tabN_alpha1]
+  rw [← CertificateChecks.Parrott946.Alg.alpha1_sq, tabN_mul, tabN_alpha1]
   rfl
 
 private noncomputable def lO : List ↥QA45.originalSubgroup := [tA, a1A, b1A, a2A, b2A]
@@ -470,7 +443,7 @@ private theorem lE2_tab : (lE2.map Subtype.val).map tabN = TgsE2 := by
 
 private theorem tA_mem_closure {s : Set ↥QA45.originalSubgroup} (h : a1A ∈ s) :
     tA ∈ Subgroup.closure s := by
-  have : tA = a1A * a1A := Subtype.ext alpha1_sq.symm
+  have : tA = a1A * a1A := Subtype.ext CertificateChecks.Parrott946.Alg.alpha1_sq.symm
   rw [this]
   exact mul_mem (Subgroup.subset_closure h) (Subgroup.subset_closure h)
 
@@ -560,12 +533,12 @@ private theorem t_commutes_T {y : ↥QA45.originalSubgroup} (hy : y ∈ sylowTwo
     refine (Subgroup.closure_le _).2 fun g hg => ?_
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact Subtype.ext t_commute_u.symm
-    · exact Subtype.ext t_commute_v.symm
-    · exact Subtype.ext t_commute_alpha1.symm
-    · exact Subtype.ext t_commute_beta1.symm
-    · exact Subtype.ext t_commute_alpha2.symm
-    · exact Subtype.ext t_commute_beta2.symm
+    · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u.symm
+    · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v.symm
+    · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_alpha1.symm
+    · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_beta1.symm
+    · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_alpha2.symm
+    · exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_beta2.symm
   exact Subgroup.mem_centralizer_singleton_iff.1 (hle hy)
 
 private theorem eq_one_or_t {z : ↥QA45.originalSubgroup} (hz : z ∈ sylowTwoQA45)
@@ -592,9 +565,9 @@ private theorem card_zpowers_tA : Nat.card ↥(Subgroup.zpowers tA) = 2 := by
   rw [Nat.card_zpowers]
   refine orderOf_eq_prime ?_ ?_
   · rw [sq]
-    exact Subtype.ext t_sq
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
   · intro h
-    exact t_ne_one (by simpa using congrArg Subtype.val h)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (by simpa using congrArg Subtype.val h)
 
 private theorem card_oTwoQA45_aux : Nat.card ↥oTwoQA45 = 32 := by
   rw [oTwoQA45_eq, card_closure_list lO_tab hclO ndO, lenO]
@@ -670,7 +643,7 @@ theorem commutator_oTwoQA45 : ⁅oTwoQA45, oTwoQA45⁆ = Subgroup.zpowers tA := 
       refine Subtype.ext ?_
       rw [commutatorElement_def]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [comm_a1_b1, alpha1_sq]
+      rw [comm_a1_b1, CertificateChecks.Parrott946.Alg.alpha1_sq]
     rw [← h1]
     exact Subgroup.commutator_mem_commutator
       (lO_mem_oTwoQA45 (by simp only [lO, List.mem_cons, true_or, or_true]))
@@ -695,7 +668,7 @@ theorem sylowTwoQA45_inf_centralizer :
 theorem isExtraspecial2_oTwoQA45 :
     CFSG.LargeExtraspecial.Timmesfeld.IsExtraspecial2 oTwoQA45 := by
   refine ⟨IsPGroup.of_card card_oTwoQA45, ?_, ?_⟩
-  · rw [commutator_oTwoQA45, map_center_eq_inf_centralizer, oTwoQA45_inf_centralizer]
+  · rw [commutator_oTwoQA45, center_map_subtype_eq_inf_centralizer, oTwoQA45_inf_centralizer]
   · rw [commutator_oTwoQA45]
     exact card_zpowers_tA
 
@@ -733,14 +706,14 @@ theorem map_conj_eVQA45 : eVQA45.map (MulAut.conj b1A).toMonoidHom = eVAQA45 := 
 theorem conj_v_uvt_QA45 : bA * vA * bA⁻¹ = uA * vA * tA := by
   refine Subtype.ext ?_
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [mul_inv_eq_iff_eq_mul, ← alpha1_sq]
+  rw [mul_inv_eq_iff_eq_mul, ← CertificateChecks.Parrott946.Alg.alpha1_sq]
   exact beta_mul_v_aux
 
 theorem conj_ut_alpha12_QA45 :
     b1A * bA * a1A * (uA * tA) * (b1A * bA * a1A)⁻¹ = a1A * a2A := by
   refine Subtype.ext ?_
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  rw [mul_inv_eq_iff_eq_mul, ← alpha1_sq]
+  rw [mul_inv_eq_iff_eq_mul, ← CertificateChecks.Parrott946.Alg.alpha1_sq]
   exact conj_ut_aux
 
 end Model

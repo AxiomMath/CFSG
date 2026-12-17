@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4APt
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -141,7 +143,7 @@ theorem hypStab_trans (w w' : Fin 4 → ZMod 2) (hw0 : w ≠ 0) (hw1 : w ≠ Pi.
   · simpa [blk4', A', Matrix.vecMul, dotProduct, Fin.sum_univ_four] using hA2
   · simp [blk4', A', Matrix.vecMul, dotProduct, Fin.sum_univ_four]
     have e : w 0 * x 0 + w 1 * x 1 + w 2 * x 2 + w 3 = w' 3 + w 3 + w 3 := by rw [hx']
-    rw [e, add_assoc, Heis.zmod2_add_self, add_zero]
+    rw [e, add_assoc, zmod2_add_self, add_zero]
 
 theorem sl_vecMul_mul {n : ℕ} (M N : SpecialLinearGroup (Fin n) (ZMod 2)) (v : Fin n → ZMod 2) :
     v ᵥ* ((M * N : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =

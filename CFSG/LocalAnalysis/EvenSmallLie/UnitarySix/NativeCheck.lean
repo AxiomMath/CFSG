@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeCheckBase
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
 public meta import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
@@ -18,10 +17,6 @@ open _root_.Certificates (closureU)
 open scoped Pointwise
 
 open _root_.Certificates (closureU)
-
-theorem chains_check :
-    chainsCheck = true :=
-  Certificates.certificate3010.1
 
 theorem structure_check :
     (∀ x ∈ aGens, orderOf x = 2 ∧ ∀ y ∈ aGens, x * y = y * x) ∧
@@ -79,9 +74,5 @@ theorem square_check :
       (o1 * o2) ^ 2 = j1 ∧ y2 ^ 2 = j2 ∧
       ∀ k ∈ closureU kGens, k * j3 = j3 * k → ∀ a ∈ closureU aGens, (a * k) ^ 2 ≠ j3 :=
   Certificates.certificate3010.2.2.2.2.2.2.1
-
-theorem beta_check :
-    betaCheck = true :=
-  Certificates.certificate3010.2.2.2.2.2.2.2
 
 end CFSG.EvenSmallLie.UnitarySix

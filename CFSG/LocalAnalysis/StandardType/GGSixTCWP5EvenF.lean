@@ -19,7 +19,7 @@ theorem false_of_fieldExt_label_A1_twE6
     (hF : GGSixLSevenFieldExtCase J .twistedE6 f) : False := by
   obtain ⟨t', m, f', -, hmod, hnot⟩ := hF
   have hcen : Subgroup.center (↥J ⧸ Subgroup.center ↥J) = ⊥ :=
-    center_quot_eq_bot_of_isQuasisimple hJ
+    HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hJ
   obtain ⟨lab', hlab', ht', -, -, hdeg', hraw'⟩ := exists_label_rawDatum_of_lieModel hcen hmod
   have hΛ : LargeEvenInLambda2 (⟨.A, 1, 2 * f⟩ : LargeEvenLabel) :=
     ⟨by simp; omega, by simp, fun _ => by simp; omega⟩

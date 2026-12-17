@@ -8,19 +8,15 @@ import CFSG.ClassicalGroups.Orthogonal.Basic
 import TauCeti.FieldTheory.SquareClassGroup.Basic
 import TauCeti.Algebra.Group.Units.Basic
 import CFSG.LieType.Universal.SpinOmega.Range
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 open Subgroup
-
-private lemma owSp_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hpge : 2 ≤ p := (Fact.out : p.Prime).two_le
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  exact hp2 (le_antisymm hle hpge)
 
 private theorem owSp_form_of_isRefl_form {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [Invertible (2 : K)] (Q : QuadraticForm K V)
@@ -141,7 +137,7 @@ theorem wit_classRefl_of_mem_closure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U
     (c : ZMod p) (hc : c ≠ 0) {r : U ≃ₗ[ZMod p] U} (hr : IsRefl p r)
     (hmem : r ∈ closure (ClassRefl p Q c)) : r ∈ ClassRefl p Q c := by
   have : Fact p.Prime := ⟨hp⟩
-  have : Invertible (2 : ZMod p) := invertibleOfNonzero (owSp_two_ne_zero hp2)
+  have : Invertible (2 : ZMod p) := invertibleOfNonzero (two_ne_zero_of_ne_two hp2)
   have hClassOrth : ∀ t ∈ ClassRefl p Q c, t ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
     intro t ht
     exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr ht.2.1
@@ -203,7 +199,7 @@ theorem wit_classRefl_of_mem_closure {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U
           ⟨r, hr_orth⟩ ∈ Subgroup.closure ({x} : Set
             ((ZMod p)ˣ × Multiplicative (TauCeti.SquareClassGroup (ZMod p)))) at h
       simpa using h
-    rcases CFSG.ClassicalInvolution.eq_one_or_eq_or_eq_mul_of_mem_closure_pair hxx hxx rfl hx2 with
+    rcases closure_pair_subset hxx hxx rfl hx2 with
       h | h | h | h
     · exact Or.inl h
     · exact Or.inr h

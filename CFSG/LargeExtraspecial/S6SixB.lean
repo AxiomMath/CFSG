@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S6Six
 public import CFSG.LargeExtraspecial.S6ThreeA
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -41,7 +43,7 @@ theorem Tt_le_clSub (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} {ht : t ∈ S.Lba
     obtain ⟨x, hx, rfl⟩ := S.exists_cl v
     exact S.cl_mem_clSub hx hx
   have hkQ : k * S.z * k⁻¹ ∈ S.QG := V_le_QG hkV
-  have hv0 : S.cl (k * S.z * k⁻¹) ≠ 0 := cl_conj_z_ne_zero S hkQ hkz
+  have hv0 : S.cl (k * S.z * k⁻¹) ≠ 0 := Setting.cl_conj_z_ne_zero S hkQ hkz
   obtain ⟨k', hk', hkk'⟩ := exists_of_mem_orbit
     (hL.mem_orbit ⟨_, hkV.2⟩ fun h => hv0 (congrArg Subtype.val h)) H.conj_mem
   rw [clSub_eq_of_cl_eq hkQ hkz (conj_mem_QG' S k'.2 H.conj_mem) hkk']
@@ -84,7 +86,7 @@ theorem polar_eq_zero_of_fixSpace_eq (H : Hyp4 S g) {t : S.O} {ht : t ∈ S.Lbar
     exact this
   have hφc : φ c' = 0 := hφ0 _ (Submodule.subset_span (by simp))
   have hφv : φ v' = 0 := hφ0 _ (Submodule.subset_span (by simp))
-  have hφw1 : φ w' = 1 := zmod2_eq_one_of_ne_zero hφw
+  have hφw1 : φ w' = 1 := zmod_two_eq_one hφw
   have hτ : LinearEquiv.transvection hφc ∈ RmodN S g t := by
     rw [hL.eq_top]
     exact Subgroup.mem_top _
@@ -177,7 +179,7 @@ theorem isTypeA_of_linCase (H : Hyp4 S g) {t : S.O} {ht : t ∈ S.Lbar g} (ht1 :
   obtain ⟨y₀, hy₀⟩ := mem_commSpace.mp hu₀
   have hlam0 : lam y₀ = 1 := by
     rw [hlam, hy₀]
-    exact zmod2_eq_one_of_ne_zero hqu₀
+    exact zmod_two_eq_one hqu₀
   have hrange : LinearMap.range lam = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro c

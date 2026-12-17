@@ -84,16 +84,6 @@ theorem compLine_eq_of_le {U W : CompVert σ}
   exact sup_eq_of_mem_ptsOn ⟨L.2.1, hL⟩ ⟨hU, hUL⟩ ⟨hW, hWL⟩ hcoll.1
 
 omit [Finite K] [CharP K 2] in
-theorem not_flagGraph_adj_of_finrank_one {X Y : FlagVert σ 3}
-    (hX : Module.finrank K X.1 = 1) (hY : Module.finrank K Y.1 = 1) :
-    ¬ (flagGraph σ 3).Adj X Y := by
-  intro h
-  rcases h with h | h | ⟨h1, h2, -⟩
-  · exact (ne_of_lt h) (Submodule.eq_of_le_of_finrank_eq (le_of_lt h) (by rw [hX, hY]))
-  · exact (ne_of_lt h) (Submodule.eq_of_le_of_finrank_eq (le_of_lt h) (by rw [hY, hX]))
-  · omega
-
-omit [Finite K] [CharP K 2] in
 theorem lt_of_flagGraph_adj_of_finrank_one_of_four {X Y : FlagVert σ 3}
     (hX : Module.finrank K X.1 = 1) (hY : Module.finrank K Y.1 = 4)
     (h : (flagGraph σ 3).Adj X Y) : X.1 < Y.1 := by
@@ -131,7 +121,7 @@ theorem expandCompEdge_of_flipColl {U W : CompVert σ}
       Walk.cons (Or.inl (compLine_lt_left hU hW hcoll))
         (Walk.cons (Or.inr (Or.inl (compLine_lt_right hU hW hcoll))) Walk.nil) := by
   have hnot : ¬ (flagGraph σ 3).Adj U.1 W.1 :=
-    not_flagGraph_adj_of_finrank_one hU.2 hW.2
+    D4Q2.d4v_flagGraph_pt_pt hU.2 hW.2
   unfold expandCompEdge
   rw [dite_eq_right hnot]
 
@@ -154,7 +144,7 @@ theorem expandCompEdge_symm_of_flipColl {U W : CompVert σ}
         (Walk.cons (Or.inr (Or.inl (compLine_lt_right hW hU hcolls))) Walk.nil) := by
   subst hh
   have hnot : ¬ (flagGraph σ 3).Adj W.1 U.1 :=
-    not_flagGraph_adj_of_finrank_one hW.2 hU.2
+    D4Q2.d4v_flagGraph_pt_pt hW.2 hU.2
   unfold expandCompEdge
   rw [dite_eq_right hnot]
 
@@ -182,7 +172,7 @@ theorem expandCompEdge_triangle_point_last {U V W : CompVert σ}
   have hfg_vw : (flagGraph σ 3).Adj V.1 W.1 :=
     flagGraph_adj_of_compGraph_adj_of_not_both_points (Or.inl hV4) hvw
   have hfalse_wu : ¬ (flagGraph σ 3).Adj W.1 U.1 :=
-    not_flagGraph_adj_of_finrank_one hW1 hU1
+    D4Q2.d4v_flagGraph_pt_pt hW1 hU1
   have hcoll : FlipColl σ W.1.1 U.1.1 :=
     ((show (flagGraph σ 3).Adj W.1 U.1 ∨
         (IsFlipflopPt σ W.1.1 ∧ IsFlipflopPt σ U.1.1 ∧ FlipColl σ W.1.1 U.1.1)
@@ -231,7 +221,7 @@ theorem expandCompEdge_triangle_point_middle {U V W : CompVert σ}
   have hfg_wu : (flagGraph σ 3).Adj W.1 U.1 :=
     flagGraph_adj_of_compGraph_adj_of_not_both_points (Or.inr hU4) hwu
   have hfalse_vw : ¬ (flagGraph σ 3).Adj V.1 W.1 :=
-    not_flagGraph_adj_of_finrank_one hV1 hW1
+    D4Q2.d4v_flagGraph_pt_pt hV1 hW1
   have hcoll : FlipColl σ V.1.1 W.1.1 :=
     ((show (flagGraph σ 3).Adj V.1 W.1 ∨
         (IsFlipflopPt σ V.1.1 ∧ IsFlipflopPt σ W.1.1 ∧ FlipColl σ V.1.1 W.1.1)
@@ -282,7 +272,7 @@ theorem expandCompEdge_triangle_two_point_solid {U V W : CompVert σ}
     (huv : (compGraph σ).Adj U V) (hvw : (compGraph σ).Adj V W) (hwu : (compGraph σ).Adj W U) :
     Homotopic ((expandCompEdge huv).append ((expandCompEdge hvw).append (expandCompEdge hwu))) .nil := by
   have hfalse_uv : ¬ (flagGraph σ 3).Adj U.1 V.1 :=
-    not_flagGraph_adj_of_finrank_one hU1 hV1
+    D4Q2.d4v_flagGraph_pt_pt hU1 hV1
   have hcoll : FlipColl σ U.1.1 V.1.1 :=
     ((show (flagGraph σ 3).Adj U.1 V.1 ∨
         (IsFlipflopPt σ U.1.1 ∧ IsFlipflopPt σ V.1.1 ∧ FlipColl σ U.1.1 V.1.1)
@@ -366,15 +356,15 @@ theorem expandCompEdge_triangle_three_points (hσ : IsUnitaryInvolution σ)
   have hcollUV : FlipColl σ U.1.1 V.1.1 :=
     ((show (flagGraph σ 3).Adj U.1 V.1 ∨
         (IsFlipflopPt σ U.1.1 ∧ IsFlipflopPt σ V.1.1 ∧ FlipColl σ U.1.1 V.1.1)
-      from huv).resolve_left (not_flagGraph_adj_of_finrank_one hU1 hV1)).2.2
+      from huv).resolve_left (D4Q2.d4v_flagGraph_pt_pt hU1 hV1)).2.2
   have hcollVW : FlipColl σ V.1.1 W.1.1 :=
     ((show (flagGraph σ 3).Adj V.1 W.1 ∨
         (IsFlipflopPt σ V.1.1 ∧ IsFlipflopPt σ W.1.1 ∧ FlipColl σ V.1.1 W.1.1)
-      from hvw).resolve_left (not_flagGraph_adj_of_finrank_one hV1 hW1)).2.2
+      from hvw).resolve_left (D4Q2.d4v_flagGraph_pt_pt hV1 hW1)).2.2
   have hcollWU : FlipColl σ W.1.1 U.1.1 :=
     ((show (flagGraph σ 3).Adj W.1 U.1 ∨
         (IsFlipflopPt σ W.1.1 ∧ IsFlipflopPt σ U.1.1 ∧ FlipColl σ W.1.1 U.1.1)
-      from hwu).resolve_left (not_flagGraph_adj_of_finrank_one hW1 hU1)).2.2
+      from hwu).resolve_left (D4Q2.d4v_flagGraph_pt_pt hW1 hU1)).2.2
   obtain ⟨S, hSsolid, hUS, hVS, hWS⟩ :=
     exists_solid_contains_of_flipColl_triangle hσ hK hU hV hW hcollUV hcollVW hcollWU
   have hS4 : Module.finrank K S = 4 := hSsolid.2
@@ -494,7 +484,7 @@ theorem expandCompEdge_via_line {U W : CompVert σ} {L : FlagVert σ 3}
   let hU : IsFlipflopPt σ U.1.1 := ⟨U.1.2.1, hU1⟩
   let hW : IsFlipflopPt σ W.1.1 := ⟨W.1.2.1, hW1⟩
   have hfalse : ¬ (flagGraph σ 3).Adj U.1 W.1 :=
-    not_flagGraph_adj_of_finrank_one hU1 hW1
+    D4Q2.d4v_flagGraph_pt_pt hU1 hW1
   have hcoll : FlipColl σ U.1.1 W.1.1 :=
     ((show (flagGraph σ 3).Adj U.1 W.1 ∨
         (IsFlipflopPt σ U.1.1 ∧ IsFlipflopPt σ W.1.1 ∧ FlipColl σ U.1.1 W.1.1)

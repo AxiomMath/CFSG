@@ -7,6 +7,8 @@ public import CFSG.Open.StatedDefs
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarUniqueRootPlaneA
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -28,24 +30,13 @@ private theorem idPSL_inv_mul_sq {G : Type} [Group G] {a b : G}
     _ = (a⁻¹ * a⁻¹) * (b * b) := by group
     _ = 1 := by rw [← mul_inv_rev, ha, inv_one, hb, one_mul]
 
-private theorem idPSL_char2_sq_eq_one {F : Type} [Field F] [CharP F 2] {a : F}
-    (ha : a * a = 1) : a = 1 := by
-  have ha' : a ^ 2 = 1 := by simpa [pow_two] using ha
-  have h : (a + 1) ^ 2 = 0 := by
-    rw [add_sq, ha']
-    ring_nf
-    simp [CharTwo.two_eq_zero]
-  have h2 : a + 1 = 0 := sq_eq_zero_iff.mp h
-  have : a = -1 := by rwa [eq_neg_iff_add_eq_zero]
-  rw [this, CharTwo.neg_eq]
-
 private theorem idPSL_center_eq_one {F : Type} [Field F] [CharP F 2]
     {A : Matrix.SpecialLinearGroup (Fin (1 + 1)) F}
     (hA : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin (1 + 1)) F)) : A = 1 := by
   obtain ⟨a, hapow, hamat⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
   have ha2 : a ^ 2 = 1 := by simpa using hapow
   have haa : a * a = 1 := by simpa [pow_two] using ha2
-  have ha1 : a = 1 := idPSL_char2_sq_eq_one haa
+  have ha1 : a = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one haa
   apply Subtype.ext
   rw [← hamat, ha1]
   simp [Matrix.scalar_apply, Matrix.SpecialLinearGroup.coe_one]
@@ -70,7 +61,7 @@ private theorem idPSL_eq_of_center_involution {m : ℕ} {F : Type} [Field F] [Ch
     have h1' : Matrix.scalar (Fin (m + 1)) (a * a) = Matrix.scalar (Fin (m + 1)) 1 := by
       simpa [Matrix.scalar_apply, Matrix.diagonal_mul_diagonal] using hmat1
     exact Matrix.scalar_inj.mp h1'
-  have ha1 : a = 1 := idPSL_char2_sq_eq_one haa
+  have ha1 : a = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one haa
   have hC1 : u1⁻¹ * u2 = 1 := by
     apply Subtype.ext
     rw [← hamat, ha1]

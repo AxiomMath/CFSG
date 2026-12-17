@@ -5,6 +5,11 @@ public import CFSG.GroupTheory.ABGDGroups.LinearSignalizers
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeV4InputsLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsFrobenius
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -86,7 +91,7 @@ theorem conj_mul_eq_scalar {X : SpecialLinearGroup (Fin 2) F}
     (map_inv _ _).symm
   apply Units.ext
   rw [hinv]
-  simp only [Units.val_mul, toGL_coe, SL_coe_inv, adjugate_fin_two]
+  simp only [Units.val_mul, toGL_coe, CFSG.SL_inv_coe, adjugate_fin_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [mul_apply_two, h1, h2, k1, k2, GeneralLinearGroup.scalar, Matrix.det_fin_two] <;>
@@ -158,13 +163,6 @@ theorem commute_yV_of_projectiveMap (hb : ¬ IsSquare b) {n : ℕ} (hmn : m = 2 
     exact cyclicGenerator_sq_pow_m
   exact commute_of_conj_eq_mul ha hc hcg hg (by rw [hcdef]; group)
 
-theorem ringChar_ne_two_of_two_ne_zero (h2 : (2 : F) ≠ 0) : ringChar F ≠ 2 := by
-  intro h
-  apply h2
-  have h' := ringChar.Nat.cast_ringChar (R := F)
-  rw [h] at h'
-  exact_mod_cast h'
-
 theorem le_modelC_of_odd
     [Finite F] (hF : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card F))
     (h2 : (2 : F) ≠ 0) (hb : ¬ IsSquare b) {n : ℕ} (hmn : m = 2 ^ n) (h4 : 4 ∣ m)
@@ -177,7 +175,7 @@ theorem le_modelC_of_odd
       Subgroup.normalizer (Y : Set _)) :
     Y ≤ ModelSignalizers.modelC b m hm heven Sigma hSigma := by
   classical
-  have hF2 := ringChar_ne_two_of_two_ne_zero h2
+  have hF2 := LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2
   set κ := projectiveMap F b m hm heven with hκdef
   set ι₀ : CentralExtension F b m hm heven →* SemilinearExtension F b m hm heven Sigma hSigma :=
     SemidirectProduct.inl with hι₀
@@ -204,12 +202,12 @@ theorem le_modelC_of_odd
   have hι2 : ι * ι = 1 := by
     have hww : weyl F * weyl F = minusIdentity F := by
       apply Subtype.ext
-      rw [SL_coe_mul, weyl_mul_weyl, minusIdentity_coe]
+      rw [SL_coe_mul, weyl_mul_weyl, CentralSL2.minusIdentity_val]
     rw [hιdef, ← map_mul, hww, hmid]
   have hδ2 : δ * δ = 1 := by
     have hXX : X * X = minusIdentity F := by
       apply Subtype.ext
-      rw [SL_coe_mul, mul_self_of_conj hX, minusIdentity_coe]
+      rw [SL_coe_mul, mul_self_of_conj hX, CentralSL2.minusIdentity_val]
     rw [hδdef, ← map_mul, hXX, hmid]
   have hι1 : ι ≠ 1 := fun h => hXJ (commute_of_toPGL_eq_one h X).symm
   have hδ1 : δ ≠ 1 := fun h => hXJ (commute_of_toPGL_eq_one h (weyl F))
@@ -371,7 +369,7 @@ theorem le_modelC_of_isPGroup
     Y ≤ ModelSignalizers.modelC b m hm heven Sigma hSigma := by
   classical
   have hp : p.Prime := Fact.out
-  have : CharP F p := charP_of_card_eq_pow hp hcard
+  have : CharP F p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
   have hF2 : ringChar F ≠ 2 := by rw [ringChar.eq F p]; exact hp2
   have hpF : p ∣ Nat.card F := by rw [hcard]; exact dvd_pow_self p (by omega)
   have hw2 : w ≠ minusIdentity F := by
@@ -462,7 +460,7 @@ theorem le_modelC_of_isPGroup
     have hPnorm : ∀ g, (∀ x ∈ K', g * x * g⁻¹ ∈ K') →
         g ∈ Subgroup.normalizer (P : Set (SpecialLinearGroup (Fin 2) F)) := by
       intro g hg
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall_conj_mem
       intro x hx
       refine ⟨hg x hx.1, ?_⟩
       obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hNp) ⟨π x, hx.2⟩

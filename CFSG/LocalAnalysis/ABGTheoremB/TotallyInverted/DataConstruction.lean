@@ -15,7 +15,7 @@ namespace DataConstruction
 variable {G : Type} [Group G] {σ : Setting G}
 
 theorem conjSub_eq_bot_of_eq_bot {X : Subgroup G} (h : X = ⊥) (g : G) : conjSub g X = ⊥ := by
-  rw [h, conjSub_bot]
+  rw [h, Conjugacy.conjSub_bot]
 
 variable [Finite G] {r : ℕ} {J Q Qs : Subgroup G} {a : G}
 
@@ -31,13 +31,13 @@ theorem lemma71_all (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : r
       else {σ.Ps r i} := by
   have h := maximals_image_conjSub (a ^ (i : ℕ)) (signalizers σ.N σ.C r)
   rw [← signalizers_conjSub, conjSub_pow_N hcyc, conjSub_pow_C haN,
-    lemma71_zero hσ hT hr hr2 hti hJ hP₀ hQ, Set.image_pair, conjSub_sup, conjSub_sup,
+    lemma71_zero hσ hT hr hr2 hti hJ hP₀ hQ, Set.image_pair, Conjugacy.conjSub_sup, Conjugacy.conjSub_sup,
     conjSub_pow_Ps hcyc] at h
   rw [h]
   split_ifs with hc
   · rfl
   · obtain ⟨h1, h2⟩ := hQ.trivial hc
-    rw [h1, h2, conjSub_bot, sup_bot_eq, Set.pair_eq_singleton]
+    rw [h1, h2, Conjugacy.conjSub_bot, sup_bot_eq, Set.pair_eq_singleton]
 
 open scoped Classical in
 theorem lemma72_all (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : r ≠ 2)
@@ -52,7 +52,7 @@ theorem lemma72_all (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : r
       else {R ⊔ σ.Ps r i} := by
   have : Fact r.Prime := ⟨hr⟩
   have hR' : IsSylowOf r (conjSub (a ^ (i : ℕ))⁻¹ R) σ.C := by
-    have := isSylowOf_conjSub hR (a ^ (i : ℕ))⁻¹
+    have := Conjugacy.isSylowOf_conjSub hR (a ^ (i : ℕ))⁻¹
     rwa [conjSub_pow_inv_C haN] at this
   have h := setOf_image_conjSub_ge (a ^ (i : ℕ)) (maximals (signalizersPerm σ.N σ.T σ.C r))
     (conjSub (a ^ (i : ℕ))⁻¹ R)
@@ -60,11 +60,11 @@ theorem lemma72_all (hσ : σ.IsValid) (hT : σ.TIFacts) (hr : r.Prime) (hr2 : r
     conjSub_pow_N hcyc, conjSub_pow_T haN, conjSub_pow_C haN,
     lemma72_zero hσ hT hr hr2 hti hJ hP₀ hQ hR', Set.image_pair] at h
   rw [h]
-  simp only [conjSub_sup, conjSub_conjSub_inv, conjSub_pow_Ps hcyc]
+  simp only [Conjugacy.conjSub_sup, conjSub_conjSub_inv, conjSub_pow_Ps hcyc]
   split_ifs with hc
   · rfl
   · obtain ⟨h1, h2⟩ := hQ.trivial hc
-    rw [h1, h2, conjSub_bot, sup_bot_eq, Set.pair_eq_singleton]
+    rw [h1, h2, Conjugacy.conjSub_bot, sup_bot_eq, Set.pair_eq_singleton]
 
 end DataConstruction
 
@@ -128,8 +128,8 @@ theorem nonempty_data_core {G : Type} [Group G] [Finite G] {σ : Setting G} (hσ
     Qs := fun i => conjSub (a ^ (i : ℕ)) Qs₀
     Q_trivial := fun hc _ => ⟨conjSub_eq_bot_of_eq_bot (hQ.trivial hc).1 _,
       conjSub_eq_bot_of_eq_bot (hQ.trivial hc).2 _⟩
-    Q_le := fun _ => ⟨conjSub_mono hQ.le, conjSub_mono hQ.le_s⟩
-    Q_pgroup := fun _ => ⟨isPGroup_conjSub hQ.isPGroup _, isPGroup_conjSub hQ.isPGroup_s _⟩
+    Q_le := fun _ => ⟨Conjugacy.conjSub_mono hQ.le, Conjugacy.conjSub_mono hQ.le_s⟩
+    Q_pgroup := fun _ => ⟨Conjugacy.isPGroup_conjSub hQ.isPGroup _, Conjugacy.isPGroup_conjSub hQ.isPGroup_s _⟩
     Q_C := fun _ => ⟨le_normalizer_conjSub_of_eq (conjSub_pow_C haN _) hQ.normal,
       le_normalizer_conjSub_of_eq (conjSub_pow_C haN _) hQ.normal_s⟩
     Q_conj := fun i => ⟨conjSub_conjSub_pow hcyc hQ.normal i,

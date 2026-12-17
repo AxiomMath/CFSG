@@ -70,14 +70,14 @@ theorem false_of_le_rPart_of_elem (hc : D1IbCore p P M H R Rbar K z) (hB : D1IbB
     have hcard : Nat.card (barM M L) = 1080 := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥(barM M L)), hZ,
         Nat.card_congr e.toEquiv]
-      have := two_mul_card_alternatingGroup_fin (n := 6) (by norm_num)
+      have := card_alt_two_mul_factorial (m := 6) (by norm_num)
       rw [show Nat.factorial 6 = 720 by rfl] at this
       omega
     exact (not_pow_three_dvd_of_five_le hp hp5).1 (hcard ▸ hdvdL)
   · obtain ⟨-, ⟨e⟩, -⟩ := h5
     have hcard : Nat.card (barM M L) = 2520 := by
       rw [Nat.card_congr e.toEquiv]
-      have := two_mul_card_alternatingGroup_fin (n := 7) (by norm_num)
+      have := card_alt_two_mul_factorial (m := 7) (by norm_num)
       rw [show Nat.factorial 7 = 5040 by rfl] at this
       omega
     exact (not_pow_three_dvd_of_five_le hp hp5).2 (hcard ▸ hdvdL)

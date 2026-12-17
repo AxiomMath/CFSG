@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.IdxFourFuseK
 public import CFSG.Certificates.Kernel.IdxFourSiftSound
 public import CFSG.Certificates.Kernel.IdxFourChainCard
 public import CFSG.GF2Type.Smith1979.GammaU.Violation
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -30,12 +32,12 @@ theorem lvlGrp_eq_genGrp {gs : List (Array Nat)} (htl : TL.getD 0 [] = List.rang
     rw [List.mem_range] at hg
     have hg' : g < gs.length := by rw [hlen]; exact hg
     refine ⟨gs[g], List.getElem_mem hg', fun v => ?_⟩
-    rw [hU v, linP_eq_of_rowsP (hr g hg), getD_of_lt _ hg']
+    rw [hU v, linP_eq_of_rowsP (hr g hg), Mtx.getD_of_lt _ hg']
   · rintro ⟨r, hr', hU⟩
     obtain ⟨g, hg, rfl⟩ := List.getElem_of_mem hr'
     have hg' : g < j0 := by rw [← hlen]; exact hg
     refine ⟨g, List.mem_range.2 hg', fun v => ?_⟩
-    rw [hU v, linP_eq_of_rowsP (hr g hg'), getD_of_lt _ hg]
+    rw [hU v, linP_eq_of_rowsP (hr g hg'), Mtx.getD_of_lt _ hg]
 
 theorem eltP_eq (q : Nat) :
     eltP T O q =
@@ -70,10 +72,6 @@ theorem exists_eltP (hC : ChainHyp SP SI T O PS B TL WD TR R 2 j0 n) {U : GL}
 
 end Chain
 
-theorem fld_zero (h : Nat) : fld h 0 = h &&& 4095 := by
-  change (h >>> 0) &&& 4095 = h &&& 4095
-  rw [Nat.shiftRight_zero]
-
 theorem mulPk_congr : ∀ (k : Nat) {g h g' h' : Nat},
     (∀ j < k, ap12 g (fld h j) = ap12 g' (fld h' j)) → mulPk k g h = mulPk k g' h'
   | 0, _, _, _, _, _ => rfl
@@ -86,19 +84,11 @@ theorem mulPk_congr : ∀ (k : Nat) {g h g' h' : Nat},
       rw [fld_shiftRight, fld_shiftRight]
       exact hf (j + 1) (by omega))]
 
-theorem linP_single (m : Nat) (j : Fin 12) : linP m (Pi.single j 1) = vecOf (fld m j) := by
-  rw [linP_apply, Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb
-    simp [Pi.single_eq_of_ne hb]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
 theorem mulP_eq_of_isP {U : GL} {g h g' h' : Nat} (h1 : IsP U (mulP g h))
     (h2 : IsP U (mulP g' h')) : mulP g h = mulP g' h' := by
   refine mulPk_congr 12 fun j hj => ?_
   have e := (h1 (Pi.single ⟨j, hj⟩ 1)).symm.trans (h2 (Pi.single ⟨j, hj⟩ 1))
-  rw [linP_single, linP_single, fld_mulP, fld_mulP] at e
+  rw [GUS.linP_single, GUS.linP_single, fld_mulP, fld_mulP] at e
   exact vecOf_inj (ap12_lt _ _) (ap12_lt _ _) e
 
 theorem mulP_idP : mulP idP idP = idP := by decide +kernel

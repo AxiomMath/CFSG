@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQCoreA6EOneStmt
 import CFSG.Quasithin.H13.NQCoreAlt6Lift
 import CFSG.Dihedral.PerfectDihedralFourgroupAction
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -13,29 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E1 CFSG.Quasithin.A1b
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
-
-theorem e22ps4_perm3_prod_conj (g : Equiv.Perm (Fin 3)) (hg : g ≠ 1) :
-    ∃ c : Equiv.Perm (Fin 3), (g * (c * g * c⁻¹)) ^ 3 = 1 ∧ g * (c * g * c⁻¹) ≠ 1 := by
-  revert g
-  decide +kernel
-
-theorem e22ps4_perm3_normal_pGroup_eq_bot (N : Subgroup (Equiv.Perm (Fin 3))) [N.Normal]
-    (hN : IsPGroup 2 N) : N = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_bot]
-  by_contra hg1
-  obtain ⟨c, h3, h1⟩ := e22ps4_perm3_prod_conj g hg1
-  have hy : g * (c * g * c⁻¹) ∈ N := N.mul_mem hg ((Subgroup.Normal.conj_mem (H := N) g hg c))
-  obtain ⟨k, hk⟩ := hN ⟨_, hy⟩
-  have hk' : (g * (c * g * c⁻¹)) ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  apply h1
-  have hd3 := orderOf_dvd_of_pow_eq_one h3
-  have hd2 := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num)
-  have h := Nat.dvd_gcd hd3 hd2
-  rw [hcop] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
 
 theorem e22ps4_perm3_even_sq (σ : Equiv.Perm (Fin 3)) (h1 : Equiv.Perm.sign σ = 1)
     (h2 : σ ^ 2 = 1) : σ = 1 := by
@@ -56,7 +35,7 @@ theorem e22ps4_pCore_eq_ker {K : Type*} [Group K] [Finite K] (Φ : K →* Equiv.
     (CFSG.LieType.BorelTits.pCore_normal 2).map Φ hΦ
   have hp : IsPGroup 2 ((CFSG.Open.pCore 2 K).map Φ) :=
     (CFSG.LieType.BorelTits.pCore_isPGroup 2).map Φ
-  have hb := e22ps4_perm3_normal_pGroup_eq_bot _ hp
+  have hb := normal_isPGroup_perm_three_eq_bot _ hp
   intro x hx
   rw [MonoidHom.mem_ker]
   have hx' : Φ x ∈ (CFSG.Open.pCore 2 K).map Φ := Subgroup.mem_map_of_mem Φ hx
@@ -87,7 +66,7 @@ theorem e22ps4_card_normalizer {V' : Subgroup H} (hV' : IsKleinFour ↥V')
     Nat.card (Subgroup.normalizer (V' : Set H)) = 24 := by
   have := hV'
   have h1 := Subgroup.card_ker_mul_card_of_surjective hsurj
-  rw [CFSG.GorensteinWalter.kleinFourAut_card V'] at h1
+  rw [kleinFourAut_card V'] at h1
   have h2 : Nat.card V'.normalizerMonoidHom.ker = 4 := by
     rw [Subgroup.normalizerMonoidHom_ker, hcent,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := V'))).toEquiv]

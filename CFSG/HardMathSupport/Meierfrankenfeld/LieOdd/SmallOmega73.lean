@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.Orth
 public import CFSG.LieType.Steinberg.CentralExt.SpinSevenThree
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_pomega_model_of_lie_B3_three {L : Type} [Group L] [Finite L]
     Nat.card (Subgroup.center L) ∣ 3 ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K),
       Nat.card K = 3 ∧
         Nonempty (L ⧸ Subgroup.center L ≃* StatedProj (StatedOmega (StatedQuadOdd 3 K))) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B 3 q, hv⟩ : ValidLieTypeIndex)
   set K := ↥(ValidLieTypeIndex.fixedField ⟨.B 3 q, hv⟩)
   have hK : Nat.card K = q.p ^ q.exponent := by
@@ -59,7 +61,7 @@ theorem lt_of_omega73_of_center_bot {W : Type} [CommGroup W] [Finite W]
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 3 := charP_of_card_eq_prime_pow (f := 1) (by
     rw [← Nat.card_eq_fintype_card]; exact hK')
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card Nat.prime_three (by norm_num) hK'
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq Nat.prime_three (by norm_num) hK'
   have hord := card_sup_le_of_pomegaOdd hW hq.1 hirr hcenter hEN hel Nat.prime_three
     (by norm_num) le_rfl hK' (r := 3) le_rfl (n := 2 * 3 + 1) rfl θ
   have hdim := two_pow_le_card_of_pomega hW (p := 3) (by norm_num) (coe_quadOdd 3 K)

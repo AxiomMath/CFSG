@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A5S136sz0
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -45,7 +47,7 @@ theorem sz_aut_eq_one_of_inv {X : Type} [Group X] [Finite X]
       _ = g₀ ^ 3 * z := by group
   have hcop : Nat.Coprime 3 (orderOf g₀) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h =>
-      H13.A5.ConfSz.three_not_dvd_card hX (h.trans (orderOf_dvd_natCard g₀))
+      A6.SzCase.not_three_dvd_of_isSz hX (h.trans (orderOf_dvd_natCard g₀))
   have hg₀c : g₀ ∈ Subgroup.center X :=
     (Subgroup.zpowers_le.mpr hc3) (A4.mem_zpowers_pow_of_coprime hcop)
   rw [← hg₀]

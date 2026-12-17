@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering2119TypeC
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End7Proof2126
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End5ProofPair
 public import CFSG.RankThree.PartTwo.Sec6.Item68
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,22 +33,6 @@ theorem mem_normalizer_of_fix {L : Subgroup G} {c d e : G} {Le : Subgroup G}
     rwa [Subgroup.card_map_of_injective (MulAut.conj h).injective]
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hLeU _ h1 h2)
 
-theorem two_pow_mul_odd_inj {a b r r' : ℕ} (hr : Odd r) (hr' : Odd r')
-    (h : 2 ^ a * r = 2 ^ b * r') : a = b := by
-  have key : ∀ {a b r r' : ℕ}, Odd r → 2 ^ a * r = 2 ^ b * r' → a < b → False := by
-    intro a b r r' hr h hab
-    obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_lt hab
-    have h2 : 2 ^ a * r = 2 ^ a * (2 ^ (c + 1) * r') := by rw [h]; ring
-    have h3 : r = 2 ^ (c + 1) * r' := Nat.eq_of_mul_eq_mul_left (by positivity) h2
-    have h4 : 2 ∣ r := by
-      rw [h3]
-      exact Dvd.dvd.mul_right (dvd_pow_self 2 (Nat.succ_ne_zero c)) _
-    exact (Nat.not_even_iff_odd.mpr hr) (even_iff_two_dvd.mpr h4)
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · exact key hr h hlt
-  · exact key hr' h.symm hlt
-
 theorem eq_max_of_equiv {n n' : ℕ} (hn' : 1 ≤ n')
     (e : projSL 3 (GaloisField 2 n) ≃* projSL 3 (GaloisField 2 n')) : n' = max n 1 := by
   obtain ⟨r, hr, h1⟩ := Item21LateProof.card_projSL3_eq n
@@ -51,7 +40,7 @@ theorem eq_max_of_equiv {n n' : ℕ} (hn' : 1 ≤ n')
   have h3 : 2 ^ (3 * max n 1) * r = 2 ^ (3 * max n' 1) * r' := by
     rw [← h1, ← h2]
     exact Nat.card_congr e.toEquiv
-  have h4 := two_pow_mul_odd_inj hr hr' h3
+  have h4 := eq_of_pow_mul_odd hr hr' h3
   rw [max_eq_left hn'] at h4
   omega
 
@@ -98,7 +87,7 @@ theorem exists_mem_of_fix (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U' K : 
     (hfixe hwK) hwd hwA hwmove (hfixe htK) htd
   have htT : ∀ y ∈ A, y⁻¹ * (t * y * t⁻¹) ∈ Subgroup.zpowers d := fun y hy =>
     (mem_trivOnQuot_iff.mp (hKle htS)) ⟨y, hy⟩
-  have hB9 := card_zpowers_sup_zpowers (hcomm d hdA e heA) hd3 he3 hd1 hed
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA e heA) hd3 he3 hd1 hed
   have hx₀ : ∃ x₀ ∈ A, x₀ ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers e := by
     by_contra h
     push Not at h
@@ -165,7 +154,7 @@ theorem exists_mem_of_fix (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U' K : 
   rcases hj' with rfl | rfl
   · exact hfix_d u hu hue (by rwa [pow_one] at hjd) hutriv
   ·
-    have hud : u * d * u⁻¹ = d⁻¹ := by rw [hjd]; exact sq_eq_inv_of_pow_three hd3
+    have hud : u * d * u⁻¹ = d⁻¹ := by rw [hjd]; exact pow_two_eq_inv hd3
     have hvd : u * t * d * (u * t)⁻¹ = d := by
       calc u * t * d * (u * t)⁻¹ = u * (t * d * t⁻¹) * u⁻¹ := by group
         _ = u * d⁻¹ * u⁻¹ := by rw [htd]
@@ -287,7 +276,7 @@ theorem item2126LocB_of (h211 : Item211) (h2115 : Item2115) (h2116 : Item2116)
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨he, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hKc⟩) ?_
     rw [Nat.card_zpowers, he3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpairK.standing A hpairK.mem_S (Lf e) hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpairK.standing A hpairK.mem_S (Lf e) hLs)
       fun y hy => h3 y hy.1
   have hdA : d ∈ A := hE.mem_d.1
   have hd3 : d ^ 3 = 1 := h3 d hdA
@@ -335,7 +324,7 @@ theorem item2126LocB_of (h211 : Item211) (h2115 : Item2115) (h2116 : Item2116)
         exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.mem_sup_left hδd))
           (Subgroup.mem_sup_right hy)
       simpa using Subgroup.inv_mem _ h2
-    have h9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA e he) hd3 he3' hd1 hed
+    have h9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA e he) hd3 he3' hd1 hed
     have h10 := Subgroup.card_le_of_le hle
     rw [h27, h9] at h10
     norm_num at h10
@@ -405,7 +394,7 @@ theorem item2126Loc_of_torus (h211 : Item211) (h2115 : Item2115) (h2116 : Item21
       calc y * (m * x * m⁻¹) = m * ((m⁻¹ * y * m) * x) * m⁻¹ := by group
         _ = m * (x * (m⁻¹ * y * m)) * m⁻¹ := by rw [h1]
         _ = m * x * m⁻¹ * y := by group
-    · exact Item2119End5Proof.isElemAbelian_map hPe _
+    · exact LocalAnalysis.GLTheoremB.MovingAround.Lemma1112b.isElemAbelian_map hPe _
     · rw [Subgroup.card_map_of_injective (MulAut.conj m).injective, hP2]
   have hmP : m ∈ Subgroup.normalizer (P : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hPm

@@ -6,7 +6,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
@@ -38,8 +37,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
+import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -54,18 +55,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (unitLambdaDiag unitLambd
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-private theorem unit_pow_three (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have hun : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have h := pow_card_eq_one' (x := u)
-  simpa [hun] using h
-
-omit [Finite K] [CharP K 2] in
-theorem cube_eq_one_of_ne_zero (hK : Nat.card K = 4) {x : K} (hx : x ≠ 0) :
-    x ^ 3 = 1 := by
-  have h := congrArg (fun u : Kˣ => (u : K)) (unit_pow_three hK (Units.mk0 x hx))
-  simpa [Units.val_pow_eq_pow_val, Units.val_mk0] using h
-
 theorem diagGL_mem_SUid (hK : Nat.card K = 4) {d : Fin 3 → Kˣ}
     (hdet : (∏ i, (d i : K)) = 1) :
     diagGL d ∈ SUid (unitaryInvolution K 2 1) 3 := by
@@ -76,7 +65,7 @@ theorem diagGL_mem_SUid (hK : Nat.card K = 4) {d : Fin 3 → Kˣ}
     congr 1
     funext i
     rw [unitaryInvolution_apply, pow_one, ← pow_succ]
-    exact cube_eq_one_of_ne_zero hK (d i).ne_zero
+    exact pow_three_eq_one_of_card_four hK (d i).ne_zero
 
 omit [Finite K] [CharP K 2] in
 private theorem diagGL_pow_three_eq_one (hK : Nat.card K = 4) (d : Fin 3 → Kˣ) :

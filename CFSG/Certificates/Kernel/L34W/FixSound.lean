@@ -4,6 +4,7 @@ module
 public import Certificates.Data.Kernel.L34W.Fix
 public import CFSG.Certificates.Kernel.L34W.ModKSound
 public import CFSG.Certificates.Kernel.L34W.OuterSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -21,7 +22,7 @@ theorem betaK_eq (b i x : ℕ) : betaK A b i x =
       (pg 10 (mask 10) b (x / 16) % 4 + (x / 4 % 4 * (ent A i 64 % 12 / 3) +
         x % 4 * (ent A i 65 % 12 / 3))) := by
   unfold betaK
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
   rfl
 
 @[expose] def BRow (b t i : ℕ) : Prop := ∀ k < 64, dec (pg 10 (mask 10) b k) = betaYM t i (k, 0, 0)
@@ -39,9 +40,6 @@ theorem fixC_eq (hA : AlOf A) {b t i : ℕ} (hb : BRow b t i) (hi : i < 36) (m :
     (hx : x < 1024) : fixC A b i m x = fixKB (kbOfMask m) t i (dec x) := by
   unfold fixC fixKB
   rw [eqC_eq, dec_betaK hA hb hi hx]
-
-theorem bIf_iff {c x y : Bool} : bIf(c, x, y) = true ↔ (c = true ∧ x = true) ∨ (c = false ∧ y = true) := by
-  cases c <;> simp
 
 theorem d1W_spec (hT : T1Of T) (hA : AlOf A) {m i b i' b' t t' x y : ℕ} (hb : BRow b t i)
     (hb' : BRow b' t' i') (hi : i < 36) (hi' : i' < 36) (h : d1W T A m i b i' b' x y = true) :
@@ -117,18 +115,18 @@ theorem dW_spec (hT : T1Of T) (hA : AlOf A) {q i b t ty k w : ℕ} (hb : BRow b 
   intro kb
   obtain ⟨hex, hcy, hfu⟩ := mask_facts q hq
   unfold dW at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   generalize pg 10 (mask 10) w 0 = tag at h
   generalize pg 10 (mask 10) w 1 = x at h
   generalize pg 10 (mask 10) w 2 = y at h
   generalize pg 10 (mask 10) w 3 = z at h
   generalize pg 10 (mask 10) w 4 = u at h
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · simp only [bAnd_iff, bNot_eq, Bool.not_eq_true'] at h
     obtain ⟨hp, h0, hk⟩ := h
     obtain ⟨-, hx⟩ := dP_spec hT hA hb hi hk64 hp
     exact Or.inl ⟨dec x, hx, Nat.ne_of_beq_eq_false h0, Nat.ne_of_beq_eq_false hk⟩
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · simp only [bAnd_iff, bNot_eq, Bool.not_eq_true'] at h
     obtain ⟨⟨⟨p1, p2⟩, p3, p4⟩, hd, e1, e2, e3⟩ := h
     obtain ⟨d1, d2, d3⟩ := dist3_spec hd
@@ -136,14 +134,14 @@ theorem dW_spec (hT : T1Of T) (hA : AlOf A) {q i b t ty k w : ℕ} (hb : BRow b 
     exact Or.inr (Or.inl ⟨dec x, dec y, dec z, dec u, (dP_spec hT hA hb hi hk64 p1).2,
       (dP_spec hT hA hb hi hk64 p2).2, (dP_spec hT hA hb hi hk64 p3).2,
       (dP_spec hT hA hb hi hk64 p4).2, d1, d2, d3, e1, e2, e3⟩)
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨-, h⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨-, h⟩
   · simp only [bAnd_iff, bNot_eq, Bool.not_eq_true'] at h
     obtain ⟨⟨hk0, hty'⟩, hc, hr⟩ := h
     refine Or.inr (Or.inr ⟨fun e => ?_, ?_, hcy hc, ?_⟩)
     · subst e
       exact absurd hk0 (by decide)
     · exact hty.trans ((Nat.eq_of_beq_eq_true hty').trans hex.symm)
-    · rcases bIf_iff.1 hr with ⟨h14, -⟩ | ⟨-, h3⟩
+    · rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 hr with ⟨h14, -⟩ | ⟨-, h3⟩
       · exact Or.inl (hfu (Nat.eq_of_beq_eq_true h14))
       · simp only [bAnd_iff] at h3
         obtain ⟨⟨p1, p2⟩, p3, hd⟩ := h3

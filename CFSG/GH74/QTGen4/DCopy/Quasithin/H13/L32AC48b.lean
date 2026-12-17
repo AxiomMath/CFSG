@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC48b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A767n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AC30b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem centralizer_eq_bot_F4 (h28 : Lemma14_7_28_F4) (S : Setting147 G T L V H)
   have hcore : ∀ p : ℕ, p.Prime → CFSG.pCore p ↥C = ⊥ := by
     intro p hp
     have : Fact p.Prime := ⟨hp⟩
-    have hPn : ((CFSG.pCore p ↥C).map C.subtype).Normal := map_subtype_normal_of_char _
+    have hPn : ((CFSG.pCore p ↥C).map C.subtype).Normal := normal_map_of_characteristic _
     have hPp : IsPGroup p ↥((CFSG.pCore p ↥C).map C.subtype) :=
       CFSG.pCore_isPGroup.map C.subtype
     have hPC : (CFSG.pCore p ↥C).map C.subtype ≤ C := Subgroup.map_subtype_le _
@@ -159,7 +160,7 @@ theorem lemma14_7_48_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hHK : H ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     have h1 := map_conj_mem_cComp hK hg
     rw [huniq, Set.mem_singleton_iff] at h1
     exact h1
@@ -168,7 +169,7 @@ theorem lemma14_7_48_of_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
   have hKbn : (modO2Image H K).Normal := hKn.map _ (QuotientGroup.mk'_surjective _)
   obtain ⟨e⟩ := modO2_mulEquiv hK
   let e' : cStar K ≃* ↥(modO2Image H K) :=
-    (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq_pCore K)).trans e
+    (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq K)).trans e
   have hqb : CFSG.IsQuasisimple ↥(modO2Image H K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e' (hq K hK)
   have hlb : IsList47 ↥(modO2Image H K) := (hlist K hK).of_mulEquiv e'

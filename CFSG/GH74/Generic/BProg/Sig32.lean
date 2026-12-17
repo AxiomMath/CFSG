@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2SigHalf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Foundations.HigherElementaryThompson
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,7 +24,7 @@ theorem AG_inf_centralizer_le_supK [Finite G] {k : ℕ} (hk : 1 ≤ k) {A S S' :
   have hcopY : Nat.Coprime 2 (Nat.card ↥(AG S ⊓ centralizer (S' : Set G))) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hcopAG
   have hAnorm : A ≤ normalizer ((AG S ⊓ centralizer (S' : Set G) : Subgroup G) : Set G) :=
-    fun q hq => mem_normalizer_inf (mem_normalizer_AG_of_le hAe hS.1 hq)
+    fun q hq => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_AG_of_le hAe hS.1 hq)
       (Subgroup.le_normalizer (mem_centralizer_of_le hAe hS'.1 hq))
   have hfact := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two A (AG S ⊓ centralizer (S' : Set G)) (CFSG.IsElementaryAbelian.isPGroup 2 ↥A)
@@ -33,8 +38,8 @@ theorem AG_inf_centralizer_le_supK [Finite G] {k : ℕ} (hk : 1 ≤ k) {A S S' :
   have hcentr : (AG S ⊓ centralizer (S' : Set G)) ⊓ centralizer (A : Set G) ≤
       pPrimeCoreOf 2 (centralizer (A : Set G)) := by
     have h1 : AG S ⊓ centralizer (A : Set G) ≤ pPrimeCoreOf 2 (centralizer (A : Set G)) :=
-      le_pPrimeCoreOf_of_normalizes inf_le_right
-        (fun c hc => mem_normalizer_inf (mem_normalizer_AG_of_mem_centralizer hS.1 hc)
+      LU.Local.le_pPrimeCoreOf_odd inf_le_right
+        (fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_AG_of_mem_centralizer hS.1 hc)
           (Subgroup.le_normalizer hc))
         (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hcopAG)
     exact (le_inf (inf_le_left.trans inf_le_left) inf_le_right).trans h1
@@ -52,7 +57,7 @@ theorem sup_inf_centralizer_leK [Finite G] {k : ℕ} (hk : 1 ≤ k) {A S S' : Su
   intro x hx
   obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.mp hx
   obtain ⟨a, ha, z, hz, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing _ _ hZnorm x).mp hx1
+    (mem_sup_of_normalizing _ _ hZnorm x).mp hx1
   have hzS' : z ∈ centralizer (S' : Set G) :=
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hS'.1) (hZC hz)
   have haS' : a ∈ centralizer (S' : Set G) := by
@@ -67,7 +72,7 @@ theorem thetaHalf_le_iSupK [Finite G] {k : ℕ} {A : Subgroup G} (hAe : CFSG.IsE
   refine sup_le (iSup₂_le fun D hD => ?_) ?_
   · have hnorm : A ≤ normalizer (AG D : Set G) := fun q hq =>
       mem_normalizer_AG_of_le hAe hD.1 hq
-    refine (CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ _ hnorm).trans ?_
+    refine (commutator_le_of_normalized _ _ hnorm).trans ?_
     obtain ⟨S, hSD, hScard⟩ := Th2Sig6.exists_sub_card hD.2.1 hD.2.2
     exact (Th2Sig6.AG_anti hSD).trans
       (le_sup_left.trans (le_iSup₂_of_le S ⟨hSD.trans hD.1, hScard⟩ le_rfl))
@@ -90,7 +95,7 @@ theorem b_ig_21_6_halfK (k : ℕ) (hk : 1 ≤ k) (G : Type) [Group G] [Finite G]
   have hZC : pPrimeCoreOf 2 (centralizer (A : Set G)) ≤ centralizer (A : Set G) :=
     Th2Sig6.pPrimeCoreOf_le
   have hZodd : Odd (Nat.card ↥(pPrimeCoreOf 2 (centralizer (A : Set G)))) :=
-    TwoThin.card_pPrimeCoreOf_odd _
+    Stage2.Signalizer.L52Two.odd_card_O _
   have hAGodd : ∀ S ∈ CFSG.Open.signalizerFunctorEk 2 k A, Odd (Nat.card ↥(AG S)) := by
     intro S hS
     obtain ⟨s, hsS, hs1⟩ := Th2Sig6.exists_ne_one_of_card (k := k) hk hS.2
@@ -100,17 +105,17 @@ theorem b_ig_21_6_halfK (k : ℕ) (hk : 1 ≤ k) (G : Type) [Group G] [Finite G]
     intro S hS
     refine Nat.coprime_two_left.mpr ?_
     rw [sup_comm]
-    exact Th2SigHalf.odd_card_sup_of_le_normalizer
+    exact odd_card_sup_of_le_normalizer
       (Th2SigHalf.le_normalizer_AG_of_le_centralizer hS.1 hZC) hZodd (hAGodd S hS)
   have h := CFSG.SignalizerFunctorTheorem.signalizer_functor_theorem_two G k hk A hAe'
     hAcard (fun S => AG S ⊔ pPrimeCoreOf 2 (centralizer (A : Set G)))
     (fun S hS => sup_le Th2Sig6.AG_le_centralizer
       (hZC.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hS.1))))
     hcop
-    (fun S hS q hq => Th2SigHalf.mem_normalizer_sup (Th2SigHalf.mem_normalizer_AG_of_le hAe hS.1 hq)
+    (fun S hS q hq => mem_normalizer_sup_of_mem (Th2SigHalf.mem_normalizer_AG_of_le hAe hS.1 hq)
       (Th2SigHalf.mem_normalizer_of_le_centralizer hZC hq))
     (fun S hS S' hS' => Th2SigHalf.sup_inf_centralizer_leK hk hAe hweak hS hS')
-    (fun S hS => Th2Sig6.hypB_two_of_coprime _ (hcop S hS))
+    (fun S hS => SignalizerFunctorTheorem.mcBrideHypothesisB_two_of_coprime _ (hcop S hS))
   obtain ⟨⟨hcopW, -⟩, -, -, -⟩ := h
   have hAr2 : k ≤ CFSG.pRank 2 ↥A := by omega
   exact (Nat.coprime_two_left.mp hcopW).of_dvd_nat

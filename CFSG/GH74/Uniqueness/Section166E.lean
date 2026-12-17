@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section166B
 public import CFSG.GH74.Uniqueness.Section166D
 public import CFSG.GH74.Uniqueness.Bender.Out
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.Uniqueness.Section7Cor713Defs
 
 public section
 
@@ -146,14 +148,14 @@ theorem isCyclic_of_isPGroup_of_mem
       have h4 : j ^ 2 ^ 2 = (j * j) * (j * j) := by
         rw [show (2 : ℕ) ^ 2 = 2 + 2 by norm_num, pow_add, sq]
       rw [h4, hj2]
-      exact u_mul_self c
+      exact Conf16.u_mul_self c
     have hjmem := mem_zpowers_of_mem_J_B S c h163 h164 h165 hB hj hjB hj4
     by_cases hj1 : j = 1
     · rw [hj1, one_mul] at hj2
-      exact u_ne_one c hj2.symm
-    · have := eq_of_mem_zpowers_of_ne_one c.hu2 hjmem hj1
-      rw [this, u_mul_self c] at hj2
-      exact u_ne_one c hj2.symm
+      exact Conf16.u_ne_one c hj2.symm
+    · have := OddTranspositions.PartFour.ListFive.eq_of_mem_zpowers_of_ne_one c.hu2 hjmem hj1
+      rw [this, Conf16.u_mul_self c] at hj2
+      exact Conf16.u_ne_one c hj2.symm
   have hrange : IsCyclic f.range := by
     have hp : IsPGroup 2 f.range := by
       rintro ⟨_, x, rfl⟩
@@ -210,19 +212,19 @@ theorem isCyclic_of_isPGroup
       · exact absurd (S.invariant.isConj_mem c.hz h.symm) (hRZ a haR)
       · exact h
     obtain ⟨g, hg⟩ := isConj_iff.mp hau
-    have hR₁ : IsPGroup 2 (conjugate R g) := isPGroup_conjugate hR g
+    have hR₁ : IsPGroup 2 (conjugate R g) := GLS.C3.Layer1.Back.isPGroup_conjugate' hR g
     have hR₁Z : ∀ x ∈ conjugate R g, x ∉ Z := by
       intro x hx hxZ
-      rw [mem_conjugate_iff] at hx
+      rw [Bender.mem_conjugate_iff_mul_inv] at hx
       refine hRZ _ hx ?_
       have := S.invariant.2 x hxZ g⁻¹
       simpa using this
     have hu₁ : c.u ∈ conjugate R g := by
-      rw [mem_conjugate_iff, hg]
+      rw [Bender.mem_conjugate_iff_mul_inv, hg]
       exact haR
     have hcyc := isCyclic_of_isPGroup_of_mem S c h163 h164 h165 hB hR₁ hR₁Z hu₁
     have hRe : conjugate (conjugate R g) g⁻¹ = R := by
-      rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     rw [← hRe]
     exact isCyclic_of_surjective
       ((MulAut.conj g⁻¹⁻¹).toMonoidHom.subgroupMap (conjugate R g))

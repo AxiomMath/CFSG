@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSU
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,18 +18,6 @@ open Matrix CFSG.RankThree.Classical CFSG.RankThree.Classical2 CFSG.SectionRank.
 open scoped commutatorElement MatrixGroups
 
 set_option linter.unusedSectionVars false
-
-theorem cycFamily_norm_apply_of_eq_one
-    {G : Type*} [Group G] {F : G →* G} {s : ℕ} [NeZero s] (P : CycFamily F s) (hs : s = 1)
-    (y : P.S 0) : P.norm y = (y : G) := by
-  subst hs
-  have h : P.diag y = Pi.mulSingle 0 (P.iter 0 y) := by
-    funext k
-    have hk : k = 0 := Subsingleton.elim _ _
-    subst hk
-    rfl
-  rw [CycFamily.norm, MonoidHom.comp_apply, h, CycFamily.mu_mulSingle, CycFamily.coe_iter]
-  simp
 
 
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
@@ -76,7 +65,7 @@ theorem rationalComponent_eq_range_of_hom_norm
     obtain ⟨hu0', huZ'⟩ := P.mem_Y.1 hu'
     rw [hP0] at hu0 hu0'
     exact hθY u u' hu0 hu0' huZ huZ'
-  have hΓM : S.Γ ≤ S.D.model := commutator_le_self' _
+  have hΓM : S.Γ ≤ S.D.model := Subgroup.commutator_le_self _
   have hrsA : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ P.Afix := by
     intro x hx
     obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
@@ -207,7 +196,7 @@ theorem two_suN_exists_hom_conj (hT : rootDiagUnit τ ta ∈ S.D.torus)
       congr 2
       rw [hd a b hab]
       simp only [Units.val_neg, Units.val_mul, Units.val_inv_eq_inv_val,
-        RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
       have h0 : (d a : L) ≠ 0 := Units.ne_zero _
       have h0' : (d b : L) ≠ 0 := Units.ne_zero _
       field_simp
@@ -302,7 +291,7 @@ theorem two_suN_exists_hom_conj (hT : rootDiagUnit τ ta ∈ S.D.torus)
         Commute w y := fun w hw y => (Subgroup.mem_center_iff.1 hw y).symm
     have hfixc : stdUnitary σQ.toRingHom ⁅X, X'⁆ = ⁅X, X'⁆ := by
       rw [map_commutatorElement, hX, hX']
-      exact CycFamily.commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
+      exact commutatorElement_central_mul (hcomm c hc X) (hcomm c hc X')
         (hcomm c hc c') (hcomm c' hc' X) (hcomm c' hc' X')
     refine ⟨⟨⁅X, X'⁆, (hCmem _).2 hfixc⟩, ?_⟩
     rw [hθ]
@@ -319,7 +308,7 @@ theorem two_suN_exists_hom_conj (hT : rootDiagUnit τ ta ∈ S.D.torus)
     hθfix hθY hθZ
   refine ⟨σQ, hσc, f, hf1, hfker, hf2, z, fun c => ?_⟩
   have hnorm := hfn c ⟨θ c, by rw [hP0]; exact hθS c⟩ rfl
-  rw [hnorm, cycFamily_norm_apply_of_eq_one P hs1]
+  rw [hnorm, MovingAround.Inputs141f.cycFamily_norm_eq_self_of_eq_one P hs1]
   rfl
 
 end KSConn

@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.A4Local
 public import CFSG.Quasithin.Background.B1ChiefCount
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3328Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -173,9 +178,9 @@ theorem parabolic_gen₀ [Finite G] {Γ : Type} [Group Γ] [Finite Γ] {T K : Su
   have hcore2 : CFSG.Open.pCore 2 ↥P = R.subgroupOf P :=
     le_antisymm (hcore _ (CFSG.LieType.BorelTits.pCore_normal 2)
       (CFSG.LieType.BorelTits.pCore_isPGroup 2)) (CFSG.LieType.BorelTits.le_pCore 2 hNn hRp)
-  refine ⟨CFSG.Quasithin.A4.oTwoUpper_oTwoUpper P, hTP.trans (le_normalizer_oTwoUpper P), ?_,
+  refine ⟨Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' P, hTP.trans (le_normalizer_oTwoUpper P), ?_,
     ⟨(QuotientGroup.quotientMulEquivOfEq hcore1).trans ψ⟩, ?_, hRT⟩
-  · rw [sup_comm, ← CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper]
+  · rw [sup_comm, ← twoResidual_eq_oTwoUpper_bridge]
     exact CFSG.Quasithin.sup_twoResidual_eq hTsyl
   · rw [pCoreOf, hcore2]
     exact Subgroup.map_subgroupOf_eq_of_le hRP
@@ -204,7 +209,7 @@ theorem commutator_le_of_ncAtMost {K U A : Subgroup G} (hK : oTwoUpper K = K) (h
   | _ n ih =>
   by_cases hAU : A = U
   · subst hAU
-    exact commutator_le_of_le_normalizer hKA
+    exact comm_le_of_le_normalizer hKA
   obtain ⟨B, hUB, hBA, hKB, hmax⟩ := exists_max (lt_of_le_of_ne hUA (Ne.symm hAU)) hKU
   have hc : IsTwoChiefFactor K A B := ⟨hBA, hAK, hKA, hKB, hmax, fun a ha => by
     obtain ⟨k, hk⟩ := hA2 ⟨a, ha⟩
@@ -252,7 +257,7 @@ theorem commutator_le_of_ncAtMost {K U A : Subgroup G} (hK : oTwoUpper K = K) (h
         have hyc : y * c * y⁻¹ = c * u₁' := by
           rw [hu₁']
           group
-        obtain ⟨n', hn', e'⟩ := ChiefCount.pow_mul_mem hcN hu₁'U j
+        obtain ⟨n', hn', e'⟩ := pow_mul_mem_of_mem_normalizer hcN hu₁'U j
         have hyw : y * w * y⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hKU hy) w).mp hw
         have hcn : c ^ j * n' * (c ^ j)⁻¹ ∈ U :=
           (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hcN j) n').mp hn'
@@ -283,7 +288,7 @@ theorem commutator_le_of_ncAtMost {K U A : Subgroup G} (hK : oTwoUpper K = K) (h
       exact U.inv_mem hw
     obtain ⟨s, hs⟩ := hA2 ⟨c, hcA⟩
     have hs' : c ^ 2 ^ s = 1 := by simpa using congrArg Subtype.val hs
-    exact Lem3328.mem_of_pow_odd hyo hcm (by rw [hs']; exact U.one_mem)
+    exact mem_of_pow_odd hyo hcm (by rw [hs']; exact U.one_mem)
   let C' : Subgroup G :=
     { carrier := {g | g ∈ Subgroup.normalizer (U : Set G) ∧ g ∈ Subgroup.normalizer (A : Set G) ∧
         ∀ a ∈ A, g * a * g⁻¹ * a⁻¹ ∈ U}
@@ -336,12 +341,6 @@ theorem exists_top_factor {K U : Subgroup G} (hUK : U ≤ K)
       rw [this]
       exact B.one_mem⟩
   · exact (not_le_of_gt hBU) (hUc.trans h)
-
-theorem le_oTwoUpper_sup {H S : Subgroup G} (hS : IsSylowTwoOf S H) : H ≤ oTwoUpper H ⊔ S := by
-  have h := CFSG.Quasithin.sup_twoResidual_eq hS
-  rw [CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper] at h
-  rw [sup_comm] at h
-  exact h.ge
 
 theorem dih_check : ∀ g : DihedralGroup 6, g ≠ 1 → g ≠ DihedralGroup.r 3 →
     ∃ h : DihedralGroup 6, g * (h * g * h⁻¹) ≠ 1 ∧ (g * (h * g * h⁻¹)) ^ 3 = 1 := by

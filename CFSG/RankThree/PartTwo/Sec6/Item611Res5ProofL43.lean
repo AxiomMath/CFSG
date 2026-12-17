@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43Unip
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43Inv
 public import CFSG.RankThree.PartTwo.Sec21.ThreeLocalSporProofKS611
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemL43
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,14 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec6.Res611Res5.L43
 
 open Matrix CFSG.RankThree.PartTwo.Sec4.Item434RemL43
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem card_centralizer_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun y => ?_)).symm
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  change y * x = x * y ↔ e y * e x = e x * e y
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
 
 @[expose] def negOneSL : SL4 := ⟨-1, by decide⟩
 
@@ -95,7 +88,7 @@ theorem card_centralizer_of_orderOf_eq_three {z : PSL43} (hz : orderOf z = 3) :
   obtain ⟨g, hg⟩ := exists_conj_mem_projUnitriangular hz
   have hconj : Nat.card (Subgroup.centralizer ({g⁻¹ * z * g} : Set PSL43)) =
       Nat.card (Subgroup.centralizer ({z} : Set PSL43)) := by
-    have h := card_centralizer_mulEquiv (MulAut.conj g⁻¹) z
+    have h := card_centralizer_equiv (MulAut.conj g⁻¹) z
     rwa [MulAut.conj_apply, inv_inv] at h
   have hz' : orderOf (g⁻¹ * z * g) = 3 := by
     have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) z
@@ -226,13 +219,13 @@ theorem kL43ThreeClassData_holds : KL43ThreeClassData := by
   set e := projSLEquivPSL43
   refine ⟨fun z hz => ?_, fun t ht => ?_⟩
   · have hz' : orderOf (e z) = 3 := by rw [MulEquiv.orderOf_eq, hz]
-    rw [← card_centralizer_mulEquiv e z]
+    rw [← card_centralizer_equiv e z]
     rcases card_centralizer_of_orderOf_eq_three hz' with h | h | h <;> rw [h]
     · exact ⟨3, 6, by norm_num, Or.inr (Or.inr ⟨rfl, by norm_num⟩)⟩
     · exact ⟨3, 5, by norm_num, Or.inr (Or.inr ⟨rfl, le_rfl⟩)⟩
     · exact ⟨0, 4, by norm_num, Or.inl ⟨by norm_num, by norm_num⟩⟩
   · have ht' : orderOf (e t) = 2 := by rw [MulEquiv.orderOf_eq, ht]
-    rw [← card_centralizer_mulEquiv e t]
+    rw [← card_centralizer_equiv e t]
     exact not_dvd_card_centralizer_of_orderOf_eq_two ht'
 
 theorem kCentCharThreeL43_holds : KCentCharThreeL43 :=

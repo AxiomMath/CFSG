@@ -24,8 +24,6 @@ open CFSG.KD.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.InvFam CFSG.KC
   G := G65
   KS := recT ksL65 6 36
 
-theorem c65_beq {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem inO_eq : inO = fun w => CFSG.KC.Co1M.orbMemK 98280
     (CFSG.KC.VecK.lk CertificateChecks.KernelVec.Co1.S 32) 17 w :=
   funext fun w => cm_orb_inPts w
@@ -58,17 +56,17 @@ theorem ok65 : GraphOK w65 := by
   obtain ⟨d3, d1⟩ := andB_true_iff.1 k65_adj
   exact {
     rA := by
-      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← c65_beq a0]
+      rw [CertificateChecks.KernelCo1Cover.rowsA_eq, ← Nat.eq_of_beq_eq_true a0]
       rfl
     rB := by
-      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← c65_beq a1]
+      rw [CertificateChecks.KernelCo1Cover.rowsB_eq, ← Nat.eq_of_beq_eq_true a1]
       rfl
     prog := w65_prog
     tr := tr
-    lenG := c65_beq lg
+    lenG := Nat.eq_of_beq_eq_true lg
     idx := ix
     fix := fx
-    len := ⟨c65_beq l0, c65_beq l1⟩
+    len := ⟨Nat.eq_of_beq_eq_true l0, Nat.eq_of_beq_eq_true l1⟩
     eqv0 := k65_eqv0
     eqv1 := k65_eqv1
     vert := by
@@ -80,7 +78,7 @@ theorem ok65 : GraphOK w65 := by
       exact d3
     adj1 := by
       rw [labG_eq]
-      exact InvFam.notB_true d1 }
+      exact KernelCo2W11.ob_notB d1 }
 
 end CertificateChecks.KernelCo1M
 

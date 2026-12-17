@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.Blocks
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -28,19 +29,6 @@ section Orbit
 
 omit [Fintype α] [DecidableEq α]
 
-private theorem mem_orbit_iff' {E : Subgroup (Perm α)} {x y : α} :
-    y ∈ orbit E x ↔ ∃ e ∈ E, e x = y := by
-  constructor
-  · rintro ⟨⟨e, he⟩, rfl⟩
-    exact ⟨e, he, rfl⟩
-  · rintro ⟨e, he, rfl⟩
-    exact ⟨⟨e, he⟩, rfl⟩
-
-private theorem apply_mem_orbit {E : Subgroup (Perm α)} {e : Perm α} (he : e ∈ E) {x y : α}
-    (hy : y ∈ orbit E x) : e y ∈ orbit E x := by
-  obtain ⟨f, hf, rfl⟩ := mem_orbit_iff'.mp hy
-  exact mem_orbit_iff'.mpr ⟨e * f, E.mul_mem he hf, rfl⟩
-
 private theorem apply_mem_orbit_iff_self {E : Subgroup (Perm α)} {e : Perm α} (he : e ∈ E)
     {x z : α} : e z ∈ orbit E x ↔ z ∈ orbit E x :=
   ⟨fun h => by simpa using apply_mem_orbit (E.inv_mem he) h, apply_mem_orbit he⟩
@@ -55,7 +43,7 @@ private theorem not_mem_of_mem_orbit {E : Subgroup (Perm α)} {x y z : α} (hx :
 private theorem eq_on_orbit {E : Subgroup (Perm α)} (hEab : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e)
     {e f : Perm α} (he : e ∈ E) (hf : f ∈ E) {x : α} (h : e x = f x) {y : α}
     (hy : y ∈ orbit E x) : e y = f y := by
-  obtain ⟨g, hg, rfl⟩ := mem_orbit_iff'.mp hy
+  obtain ⟨g, hg, rfl⟩ := mem_orbit_subgroup_iff.mp hy
   have h1 : e (g x) = g (e x) := by
     simpa using congrArg (fun m : Perm α => m x) (hEab e he g hg)
   have h2 : f (g x) = g (f x) := by
@@ -64,18 +52,11 @@ private theorem eq_on_orbit {E : Subgroup (Perm α)} (hEab : ∀ e ∈ E, ∀ f 
 
 private theorem apply_mem_orbit_map_iff {E : Subgroup (Perm α)} {m : Perm α}
     (hm : ∀ e ∈ E, e * m = m * e) {x y : α} : m y ∈ orbit E (m x) ↔ y ∈ orbit E x := by
-  simp only [mem_orbit_iff']
+  simp only [mem_orbit_subgroup_iff]
   refine exists_congr fun e => and_congr_right fun he => ?_
   have h : e (m x) = m (e x) := by simpa using congrArg (fun f : Perm α => f x) (hm e he)
   rw [h]
   exact m.injective.eq_iff
-
-private theorem apply_mem_orbit_of_mem_normalizer {E : Subgroup (Perm α)} {n : Perm α}
-    (hn : n ∈ normalizer (E : Set (Perm α))) {x y : α} (hy : y ∈ orbit E x) :
-    n y ∈ orbit E (n x) := by
-  obtain ⟨e, he, rfl⟩ := mem_orbit_iff'.mp hy
-  refine mem_orbit_iff'.mpr ⟨n * e * n⁻¹, (mem_normalizer_iff.mp hn e).mp he, ?_⟩
-  simp [Perm.mul_apply]
 
 private noncomputable def onOrbit {E : Subgroup (Perm α)} (x₀ : α) {e : Perm α} (he : e ∈ E) :
     Perm α :=
@@ -141,7 +122,7 @@ omit [Fintype α] [DecidableEq α] in
 theorem localBase_regular {E : Subgroup (Perm α)} (hEab : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e)
     (x₀ : α) {y : α} (hy : y ∈ orbit E x₀) :
     ∃! u : localBase E x₀, (u : Perm α) x₀ = y := by
-  obtain ⟨e, he, rfl⟩ := mem_orbit_iff'.mp hy
+  obtain ⟨e, he, rfl⟩ := mem_orbit_subgroup_iff.mp hy
   refine ⟨⟨onOrbit x₀ he, onOrbit_mem_localBase he⟩,
     onOrbit_apply_of_mem he (mem_orbit_self x₀), fun v hv => ?_⟩
   exact Subtype.ext (localBase_ext hEab v.2 (onOrbit_mem_localBase he)
@@ -312,9 +293,9 @@ private theorem DiagData.comm_apply (hD : DiagData E K x₀ p) {e k : Perm α} (
 
 private theorem DiagData.exists_actsAs (hD : DiagData E K x₀ p) {t : Perm α} (ht : t ∈ K)
     (htx : t x₀ ∈ orbit E x₀) : ∃ e ∈ E, ∀ v ∈ orbit E x₀, t v = e v := by
-  obtain ⟨e₀, he₀, h₀⟩ := mem_orbit_iff'.mp htx
+  obtain ⟨e₀, he₀, h₀⟩ := mem_orbit_subgroup_iff.mp htx
   refine ⟨e₀, he₀, fun v hv => ?_⟩
-  obtain ⟨e, he, rfl⟩ := mem_orbit_iff'.mp hv
+  obtain ⟨e, he, rfl⟩ := mem_orbit_subgroup_iff.mp hv
   rw [hD.comm_apply he ht, ← h₀]
   simpa using congrArg (fun f : Perm α => f x₀) (hD.ab e he e₀ he₀)
 

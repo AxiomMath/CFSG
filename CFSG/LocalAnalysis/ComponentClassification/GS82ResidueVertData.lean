@@ -16,10 +16,10 @@ theorem false_of_typQ_of_typL16
     False := by
   rcases hA.1 with hodd | ⟨n, -, h2A⟩
   · have hY : Blueprint.OddLieType ((B ⧸ pPrimeCore 2 B) ⧸ center (B ⧸ pPrimeCore 2 B)) :=
-      oddLieType_of_mulEquiv ((Sol78.coreQuotientCenterEquiv A).symm.trans
+      RankTwoOddLie.oddLieType_of_equiv ((Sol78.coreQuotientCenterEquiv A).symm.trans
         (Sol78.centerQuotCongr e)) hodd
     exact not_oddLieType_of_l34 hB.1 hY
-  · obtain ⟨-, h2, -⟩ := isDoubleCoverOfAlt_of_mulEquiv e h2A
+  · obtain ⟨-, h2, -⟩ := GH74.GLS.IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e h2A
     rw [hB.2] at h2
     exact absurd h2 (by norm_num)
 
@@ -43,7 +43,7 @@ theorem exists_conj_mulAut' {M : Subgroup H} {x : H} (hx : orderOf x = 2)
       _ = y := by rw [hxx]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({x} : Set H)).subgroupOf M := by
     ext y
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hy

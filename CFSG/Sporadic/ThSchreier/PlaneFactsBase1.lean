@@ -51,9 +51,6 @@ theorem centImageRows_length : centImageRows.length = 240 :=
 theorem centImageRows_lt : ∀ n ∈ centImageRows, n < 2 ^ 248 :=
   ctuc_Th_centralizer_plane_data.2.2.2.2.2.2.2.2.1
 
-private theorem native_star_mem : 120754 ∈ centImageIdx :=
-  Certificates.certificate2317
-
 section Facts
 
 variable (hF : OrbitFacts) (hS : ThScanFacts)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zXAXi
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inputs5
 public import CFSG.Quasithin.EmptyFaithful.S146F20
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_star_rep (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     rw [hKP]
     exact hk
   obtain ⟨q', hq', a, ha, rfl⟩ :=
-    (Ch1Sec3.mem_sup_iff_of_le_normalizer hP.le_normalizer_pCoreOf_two).mp hk'
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hP.le_normalizer_pCoreOf_two).mp hk'
   refine ⟨a, ha, ?_⟩
   have hq'Q : q' ∈ pCoreOf 2 H := (hpK ▸ hq' : q' ∈ oTwoUpper H ⊓ pCoreOf 2 H).2
   have hqH : q ∈ H := pCoreOf_le 2 H hq
@@ -125,7 +126,7 @@ theorem act_mod_pCoreOf (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
   have hu' : u ∈ pCoreOf 2 (oTwoUpper H) ⊔ (T ⊓ Subgroup.normalizer (P : Set G)) := by
     rw [← hTeq]
     exact hu
-  obtain ⟨q, hq, s, hs, rfl⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hTN).mp hu'
+  obtain ⟨q, hq, s, hs, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).mp hu'
   obtain ⟨k, hk⟩ := hcyc s hs
   refine ⟨k, fun x hx => ?_⟩
   have hqQ : q ∈ pCoreOf 2 H := (hpK ▸ hq : q ∈ oTwoUpper H ⊓ pCoreOf 2 H).2
@@ -206,7 +207,7 @@ theorem not_autCyclic_aux (S : Setting146 G T M) (hred : IsRedCE T M H PQ p)
     ¬ EmptyFaithfulMultiple.AutCyclic T P := by
   rintro ⟨c, hc, hcyc⟩
   obtain ⟨-, -, hidx⟩ := h.isSylowTwoOf_inf_H₁ S hred
-  obtain ⟨σ, hσ, hσQ⟩ := exists_mem_not_mem_of_relIndex_two hidx
+  obtain ⟨σ, hσ, hσQ⟩ := exists_mem_diff_of_relIndex_two hidx
   have hσT : σ ∈ T := hσ.1.1
   have hσH₁ : σ ∈ H₁ := hσ.2
   have hω := commutator_mem_pCoreOf S hred h hP hc hcyc (T.inv_mem h.t_mem) hσT

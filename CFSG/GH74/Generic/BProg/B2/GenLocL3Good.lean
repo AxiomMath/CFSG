@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasic
 public import CFSG.GH74.Generic.BProg.B2.GenLocL2SL
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3Blk
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -57,7 +60,7 @@ theorem isDiag_diag3 (u : Fin 3 → Kˣ) :
 
 theorem exists_diag3 {x : GL (Fin 3) K}
     (hx : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag) : ∃ u : Fin 3 → Kˣ, x = diag3 u := by
-  have hd0 : ∀ a, (x : Matrix (Fin 3) (Fin 3) K) a a ≠ 0 := GenLocL3Blk.diag_ne_zero hx
+  have hd0 : ∀ a, (x : Matrix (Fin 3) (Fin 3) K) a a ≠ 0 := apply_self_ne_zero_of_isDiag hx
   refine ⟨fun a => Units.mk0 _ (hd0 a), ?_⟩
   apply Units.ext
   rw [coe_diag3]
@@ -165,7 +168,7 @@ theorem gammaAct_eq_top_of_blocks {A : Type} [Group A]
     rintro _ _ ⟨x, σ, hx, rfl⟩ ⟨x', τ, hx', rfl⟩
     refine ⟨x * GeneralLinearGroup.map (σ : K →+* K) x', σ * τ, ?_, ?_⟩
     · rw [Units.val_mul]
-      exact GenLocL3NFFrame.isDiag_mul' hx (GenLocL3NFFrame.isDiag_map_gl σ hx')
+      exact isDiag_mul' hx (GenLocL3NFFrame.isDiag_map_gl σ hx')
     · have s1 := LinearFlag.fieldAut_mul_conjAut (n := 3) (K := K) σ x'
       calc LinearFlag.conjAut 3 K x * LinearFlag.fieldAut 3 K σ *
             (LinearFlag.conjAut 3 K x' * LinearFlag.fieldAut 3 K τ)
@@ -224,27 +227,12 @@ theorem adm_comap_noDual {A : Type} [Group A] [Finite A] (hA : CFSG.IsElementary
         exact (noDual K).mul_mem hh' ((noDual K).inv_mem hh)
     rw [hidx]
 
-theorem scalar_of_commute_sl2 (M : Matrix (Fin 2) (Fin 2) K)
-    (h : ∀ g : SL(2, K), M * (g : Matrix (Fin 2) (Fin 2) K) = (g : Matrix (Fin 2) (Fin 2) K) * M) :
-    ∃ c : K, M = c • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  let g1 : SL(2, K) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  let g2 : SL(2, K) := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  have e1 := h g1
-  have e2 := h g2
-  have e10 := congrFun (congrFun e1 0) 0
-  have e11 := congrFun (congrFun e1 0) 1
-  have e20 := congrFun (congrFun e2 0) 0
-  simp [g1, g2, Matrix.mul_apply, Fin.sum_univ_two] at e10 e11 e20
-  refine ⟨M 0 0, ?_⟩
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp <;> first | assumption | linear_combination (-1 : K) * e11
-
 theorem det_sq_aux (S S' Dm D' : Matrix (Fin 2) (Fin 2) K) (hSS : S' * S = 1) (hDD : D' * Dm = 1)
     (hdetS : S.det = 1)
     (key : ∀ g : SL(2, K), S * (g : Matrix (Fin 2) (Fin 2) K) * S' =
       Dm * (g : Matrix (Fin 2) (Fin 2) K) * D') : IsSquare Dm.det := by
   have hDD' : Dm * D' = 1 := mul_eq_one_comm.1 hDD
-  obtain ⟨c, hc⟩ := scalar_of_commute_sl2 (D' * S) (fun g => by
+  obtain ⟨c, hc⟩ := exists_smul_one_of_commute_sl (D' * S) (fun g => by
     have h1 := key g
     have e1 : D' * (S * (g : Matrix (Fin 2) (Fin 2) K) * S') * S = D' * S * g := by
       rw [show D' * (S * (g : Matrix (Fin 2) (Fin 2) K) * S') * S =

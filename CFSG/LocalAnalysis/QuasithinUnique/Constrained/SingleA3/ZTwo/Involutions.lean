@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.SetupS
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem claimB {A B : Subgroup G} (hd : D8Data R A B z) {e r : G}
     calc e⁻¹ * r * e = (e⁻¹ * r * e * (z * y)) * (z * y)⁻¹ := by group
       _ = r * y * (z * y)⁻¹ := by rw [h1]
       _ = r * z⁻¹ := by group
-      _ = r * z := by rw [inv_eq_self_of_sq_eq_one hd.z_sq]
+      _ = r * z := by rw [sq_eq_one_inv hd.z_sq]
   have h3 : r * z ∈ B := by
     have := hA r hr
     rwa [h2] at this

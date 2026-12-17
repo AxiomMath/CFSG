@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHalfAlphaPre
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveRes
 public import CFSG.LocalAnalysis.StandardType.GGHalfAux
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,13 +17,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J K : Subgroup G} {y : G} {φ₁ φ₂ : SpecialLinearGroup (Fin 6) F2 →* G}
   (h : GGHalfCtx p B Bs x L D J 3 y K φ₁ φ₂)
 
-private theorem conj_mul_inv_cancel {G : Type*} [Group G] {a b t : G}
-    (hab : a * b * a⁻¹ = a * t * a⁻¹) : b = t := by
-  have h' : a * b = a * t := by
-    have := congrArg (fun z => z * a) hab
-    simpa only [mul_assoc, inv_mul_cancel, mul_one] using this
-  exact mul_left_cancel h'
-
 include h
 
 theorem alpha_zeta5 {α : MulAut (SpecialLinearGroup (Fin 6) F2)}
@@ -33,7 +27,7 @@ theorem alpha_zeta5 {α : MulAut (SpecialLinearGroup (Fin 6) F2)}
     intro s t hst
     have h1 : hElt φ₂ * φ₁ (α s) * (hElt φ₂)⁻¹ =
         hElt φ₂ * φ₁ t * (hElt φ₂)⁻¹ := by rw [hα s, hst]
-    exact h.coords.inj₁ (conj_mul_inv_cancel h1)
+    exact h.coords.inj₁ (qdd_conj_injective h1)
   have h0 : α (omegaBlock 5 0) = omegaBlock 5 0 := key (alpha_v h)
   have h2 : α (omegaBlock 5 2) = omegaBlock 5 4 := by
     refine key ?_

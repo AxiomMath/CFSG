@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.WeakClosure81.W15SixC
 public import CFSG.LocalAnalysis.WeakClosure81.TwelveSixC
 public import CFSG.Goldschmidt.Steps.G2Grp
 public import CFSG.GroupTheory.PCore.Transport
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.LocalAnalysis.WeakClosure81.FiveFourThree
 public import CFSG.LocalAnalysis.WeakClosure81.FiveNineTwo
 public import CFSG.Monster.Code.Weights
@@ -14,13 +13,24 @@ public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Background.B2FactorizationSum
 public import CFSG.Quasithin.Background.B4Statement
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F918P1
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -69,12 +79,6 @@ theorem le_ker_of_isPGroup_map_of_odd_relIndex {H L : Type*} [Group H] [Finite H
     exact this
   exact hx1
 
-private theorem kerIn_top_eq_normalCore' {Γ : Type*} [Group Γ] (K : Subgroup Γ) :
-    CFSG.Quasithin.kerIn K ⊤ = K.normalCore := by
-  ext x
-  simp only [CFSG.Quasithin.kerIn, Subgroup.mem_mk, Subgroup.mem_top, forall_true_left,
-    Subgroup.normalCore]
-
 variable {G : Type} [Group G] [Finite G]
 
 namespace Cex156
@@ -83,7 +87,7 @@ variable {M V₀ V U S A X T : Subgroup G}
 
 theorem card_A (h : Cex156 M V₀ V U S A X T) : Nat.card A = 2 ^ mSub V₀ := by
   obtain ⟨g, rfl⟩ := h.conj_A
-  rw [E3.card_conjSubgroup]
+  rw [S153E.card_conjSubgroup153]
   exact card_eq_two_pow_mSub h.cex.hyp.elemAbelian₀.isPGroup
 
 theorem two_lt_relIndex (h : Cex156 M V₀ V U S A X T) : 2 < (A ⊓ kerMOf M X).relIndex A := by
@@ -116,7 +120,7 @@ theorem setting12Two (h : Cex156 M V₀ V U S A X T) {n : ℕ}
     exact h.min.unique_max hNX hAN' hne ⟨x, hx, rfl⟩
   type := by
     have e : (↥X ⧸ (M.subgroupOf X).normalCore) ≃* (↥X ⧸ CFSG.Quasithin.kerIn (M.subgroupOf X) ⊤) :=
-      QuotientGroup.quotientMulEquivOfEq (kerIn_top_eq_normalCore' _).symm
+      QuotientGroup.quotientMulEquivOfEq (QuasithinUnique.Setup.Layer.Actor.kerIn_top_eq_normalCore _).symm
     rcases hn with hn | hn
     · exact Or.inl (isPSL_congr e hn)
     · exact Or.inr (isSz_congr e hn)
@@ -164,7 +168,7 @@ theorem ker_le_centralizer (hMult : SchurMultiplierInput) (h : Cex156 M V₀ V U
   have : Fact (IsElemAbelian 2 (eSub V₀ X T)) := ⟨h.isElemAbelian_eSub⟩
   have hmap := Setting12Two.isPGroup_map_ker hMult (h.setting12Two hn) h.rep h.repQuad
   have hkerIn : CFSG.Quasithin.kerIn (M.subgroupOf X) ⊤ = (kerMOf M X).subgroupOf X := by
-    rw [kerIn_top_eq_normalCore', subgroupOf_kerMOf]
+    rw [QuasithinUnique.Setup.Layer.Actor.kerIn_top_eq_normalCore, subgroupOf_kerMOf]
   rw [hkerIn] at hmap
   have hT₀K : (T ⊓ kerMOf M X).subgroupOf X ≤ (kerMOf M X).subgroupOf X := fun x hx =>
     Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.1 hx).2

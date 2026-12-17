@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126e
 public import CFSG.Quasithin.Vol2.Ch12Sec6Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,7 +43,7 @@ theorem isComponent_star {K : Subgroup G} (hK : K ∈ cComp H)
     push Not at hcomm
     exact not_isSolvable_of_mem_cComp hL (Group.isSolvable_of_comm hcomm)
   exact ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1,
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hL)⟩
+    IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hL)⟩
 
 theorem commute_star {K K' : Subgroup G} (hK : K ∈ cComp H) (hK' : K' ∈ cComp H)
     (hne : K ≠ K') (hs : IsSimpleGroup ↥(S126.star H K))
@@ -112,23 +113,6 @@ theorem range_mulHom (A B : Subgroup Q) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = 
     (mulHom A B hc).range = A ⊔ B := by
   rw [mulHom, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
 
-omit [Finite Q] in
-theorem card_sup_of_commute {A B : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hi : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  rw [← range_mulHom A B hc, ← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofInjective _ (mulHom_injective hc hi))).symm
-
-omit [Finite Q] in
-theorem card_eq_card_map_mul {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (S : Subgroup X) :
-    Nat.card S = Nat.card (S.map f) * Nat.card ↥(S ⊓ f.ker) := by
-  let g : ↥S →* Y := f.comp S.subtype
-  have hr : g.range = S.map f := by rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hk : Nat.card g.ker = Nat.card ↥(S ⊓ f.ker) := by
-    refine Nat.card_congr ⟨fun x => ⟨((x : ↥S) : X), (x : ↥S).2, x.2⟩,
-      fun y => ⟨⟨y, y.2.1⟩, y.2.2⟩, fun x => rfl, fun y => rfl⟩
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange g).toEquiv, hr, hk]
-
 theorem exists_mul_of_le_sup {A B P : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hi : A ⊓ B = ⊥) (hPAB : P ≤ A ⊔ B) (hP : Nat.card P = 9) (hA : ¬ 9 ∣ Nat.card A)
     (hB : ¬ 9 ∣ Nat.card B) : ∀ p ∈ P, ∃ a ∈ P ⊓ A, ∃ b ∈ P ⊓ B, p = a * b := by
@@ -143,7 +127,7 @@ theorem exists_mul_of_le_sup {A B P : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ B
   have hsmall : ∀ (Z : Type u) [Group Z] (f : ↥A × ↥B →* Z) (S : Subgroup Z),
       P'.map f ≤ S → ¬ 9 ∣ Nat.card S → 3 ≤ Nat.card ↥(P' ⊓ f.ker) := by
     intro Z _ f S hle h9
-    have h1 := card_eq_card_map_mul f P'
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker f P'
     rw [hP'9] at h1
     have hd1 : Nat.card (P'.map f) ∣ 9 := ⟨_, h1⟩
     have hd2 : Nat.card (P'.map f) ∣ Nat.card S := Subgroup.card_dvd_of_le hle
@@ -167,7 +151,7 @@ theorem exists_mul_of_le_sup {A B P : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ B
   set S₁ := (P' ⊓ (MonoidHom.snd ↥A ↥B).ker).map (MonoidHom.fst _ _) with hS₁
   set S₂ := (P' ⊓ (MonoidHom.fst ↥A ↥B).ker).map (MonoidHom.snd _ _) with hS₂
   have hc₁ : Nat.card S₁ = Nat.card ↥(P' ⊓ (MonoidHom.snd ↥A ↥B).ker) := by
-    have h := card_eq_card_map_mul (MonoidHom.fst ↥A ↥B) (P' ⊓ (MonoidHom.snd ↥A ↥B).ker)
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (MonoidHom.fst ↥A ↥B) (P' ⊓ (MonoidHom.snd ↥A ↥B).ker)
     have hb : P' ⊓ (MonoidHom.snd ↥A ↥B).ker ⊓ (MonoidHom.fst ↥A ↥B).ker = ⊥ := by
       rw [eq_bot_iff]
       rintro ⟨a, b⟩ ⟨⟨-, hb⟩, ha⟩
@@ -175,7 +159,7 @@ theorem exists_mul_of_le_sup {A B P : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ B
     rw [hb, Subgroup.card_bot, mul_one] at h
     exact h.symm
   have hc₂ : Nat.card S₂ = Nat.card ↥(P' ⊓ (MonoidHom.fst ↥A ↥B).ker) := by
-    have h := card_eq_card_map_mul (MonoidHom.snd ↥A ↥B) (P' ⊓ (MonoidHom.fst ↥A ↥B).ker)
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker (MonoidHom.snd ↥A ↥B) (P' ⊓ (MonoidHom.fst ↥A ↥B).ker)
     have hb : P' ⊓ (MonoidHom.fst ↥A ↥B).ker ⊓ (MonoidHom.snd ↥A ↥B).ker = ⊥ := by
       rw [eq_bot_iff]
       rintro ⟨a, b⟩ ⟨⟨-, ha⟩, hb⟩

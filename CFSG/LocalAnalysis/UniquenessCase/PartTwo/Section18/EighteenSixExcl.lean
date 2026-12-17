@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixty
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qm
 public import CFSG.LargeExtraspecial.OutSixBasic
 public import CFSG.CGT.Foote82.T66.MC2Quot
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -71,9 +74,6 @@ noncomputable abbrev s18XBar (D : Data G) (V₀ V : Subgroup G) (L : Subgroup G)
       (IsIrrOn (barSub V₀ V h.hyp125.isElemAbelian (UC22.conjClosure D.M L)) ⊤ ⊥ ∧
         E3.mQuot (⊤ : Subgroup (Vtil V₀ V h.hyp125.isElemAbelian)) ⊥ = 16)))
 
-theorem isChar2LieShape_PSU_five : IsChar2LieShape .PSU 5 :=
-  Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))))
-
 theorem fstar_eq_generalizedFittingSubgroupOf {D : Data G} {V₀ V : Subgroup G}
     (hV : IsElemAbelian 2 V) :
     Fstar (Mbar D.M V₀ V hV) =
@@ -84,7 +84,7 @@ theorem fstar_eq_generalizedFittingSubgroupOf {D : Data G} {V₀ V : Subgroup G}
   have hmap : (⊤ : Subgroup ↥(Mbar D.M V₀ V hV)).map (Mbar D.M V₀ V hV).subtype =
       Mbar D.M V₀ V hV := by
     rw [Subgroup.map_top, Subgroup.range_subtype]
-  have h := CFSG.Walter.generalizedFittingSubgroupOf_map_subtype'
+  have h := GorensteinWalter.generalizedFittingSubgroupOf_map_subtype
     (Mbar D.M V₀ V hV) ⊤
   rwa [hmap] at h
 
@@ -144,7 +144,7 @@ theorem not_isL2_four_of_fstar (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     have hXeq : CFSG.GorensteinWalter.generalizedFittingSubgroupOf Y = X :=
       hFstar_eq ▸ hFYX
     rw [hXeq] at hFnormal
-    exact CFSG.GorensteinWalter.le_normalizer_of_isNormalIn hFnormal
+    exact GorensteinWalter.le_normalizer_of_isNormalIn_local hFnormal
   have hSC : StatedClassicalModel ↥X .PSL 2 2 4 :=
     LieModel.statedClassicalModel_of_ne_zero (by norm_num : (2 : ℕ) ≠ 0) hX2
   obtain ⟨eX⟩ := CFSG.Quasithin.F134.nonempty_mulEquiv_psl2 (p := 2) (f := 4) hSC
@@ -301,7 +301,7 @@ theorem not_isZ3xL2_64_of_shape {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L 
     (barSub V₀ V hV L).map (MulAut.conj (φ : MulAut (Vtil V₀ V hV))).toMonoidHom
   have hKcomp : ∀ φ : Y, IsComponentOf (K φ) Y := by
     intro φ
-    exact CFSG.Quasithin.B113.isComponentOf_conj hLbar_comp φ.2
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hLbar_comp φ.2
   have hKperf : ∀ φ : Y, ⁅K φ, K φ⁆ = K φ := fun φ =>
     Subgroup.isPerfect_iff.mp ((Group.isPerfect_def).2 (hKcomp φ).2.2.1)
   have hKleF : ∀ φ : Y, K φ ≤ F := by
@@ -321,7 +321,7 @@ theorem not_isZ3xL2_64_of_shape {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L 
   have hXconj : X = UC22.conjClosure Y (barSub V₀ V hV L) := hXeq.trans hconjEq.symm
   have hLbar_le_X : barSub V₀ V hV L ≤ X := by
     rw [hXconj]
-    exact TwelveTwentyThree.le_conjClosure Y (barSub V₀ V hV L)
+    exact InS3.Campbell340.le_conjClosure_self Y (barSub V₀ V hV L)
   obtain ⟨A, B, hAg, hBg, ⟨e⟩, hAcyc, hBL2⟩ := hZ'
   let _ : Group A := hAg
   let _ : Group B := hBg
@@ -335,7 +335,7 @@ theorem not_isZ3xL2_64_of_shape {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L 
         (Subgroup.subgroupOfEquivOfLe (hKleF φ)).symm
       have hperfK : Group.IsPerfect ↥(K φ) := Subgroup.isPerfect_iff.mpr (hKperf φ)
       exact Group.IsPerfect.ofSurjective (f := e'.toMonoidHom) e'.surjective
-    have h := CFSG.Certificates.perfect_hom_comm_trivial
+    have h := RankThree.PartTwo.Sec15.Wales154.eq_one_of_isPerfect
       (π.comp ((K φ).subgroupOf F).subtype) ⟨x, hx⟩
     simpa using h
   have hXle : X ≤ (π.ker).map F.subtype := by

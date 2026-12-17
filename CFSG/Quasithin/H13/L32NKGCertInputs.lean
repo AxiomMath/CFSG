@@ -146,3 +146,11 @@ abbrev bt (n i : ℕ) : Bool := n.testBit i
     Gv.all fun z => !(mulC z z == oneC && z != oneC) || Gv.any fun γ => mulC γ z != mulC z γ
 
 end CFSG.Quasithin.H13.KGCert
+
+end
+
+namespace CFSG.Quasithin.H13.KGCert
+
+public theorem length_mulC (A B : List ℕ) : (mulC A B).length = B.length := List.length_map _
+
+end CFSG.Quasithin.H13.KGCert

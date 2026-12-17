@@ -21,7 +21,7 @@ private theorem solvableRadicalSubgroupOf_le_center (h : Setting C n) :
     (inferInstance : (CFSG.solvableRadical ↥(⊤ : Subgroup Q)).Normal).map _
       (fun q => ⟨⟨q, Subgroup.mem_top q⟩, rfl⟩)
   have : (R.subgroupOf C).Normal := inferInstance
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top h.quasisimple
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple h.quasisimple
     (R.subgroupOf C) with hle | htop
   · exact hle
   · exfalso

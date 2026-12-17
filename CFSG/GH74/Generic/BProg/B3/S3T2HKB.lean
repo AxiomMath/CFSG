@@ -104,10 +104,10 @@ theorem hKB_proved {G : Type} [Group G] [Finite G] :
     exact sup_le hAN fun c hc => hc.2.1
   have hOΓ : pPrimeCoreOf 2 K ≤ Γ := by
     have hBO : B ≤ normalizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) := fun g hg =>
-      LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pPrimeCore 2 ↥K)
+      Holt.General.NoRelevant.normalizer_le_normalizer_map (pPrimeCore 2 ↥K)
         (hBN hg)
     refine (B2.le_iSup_centralizer_hyperplanes hBel (by rw [hB4]; norm_num) hBO
-      (TwoThin.card_pPrimeCoreOf_odd K)).trans ?_
+      (Stage2.Signalizer.L52Two.odd_card_O K)).trans ?_
     refine iSup_le fun Q => iSup_le fun hQB => iSup_le fun hQr => ?_
     have hQr' : 3 ≤ pRank 2 ↥Q := by rw [hB4] at hQr; omega
     have hQγ : normalizer (Q : Set G) ≤ Γ := le_iSup₂_of_le Q hQB (le_iSup_of_le hQr' le_rfl)
@@ -148,7 +148,7 @@ theorem hKB_proved {G : Type} [Group G] [Finite G] :
       have h1 : Nat.card ↥V ∣ Nat.card ↥(pPrimeCoreOf 2 K) :=
         Subgroup.card_dvd_of_le inf_le_right
       intro h2
-      exact (Nat.not_even_iff_odd.mpr (TwoThin.card_pPrimeCoreOf_odd K))
+      exact (Nat.not_even_iff_odd.mpr (Stage2.Signalizer.L52Two.odd_card_O K))
         (even_iff_two_dvd.mpr (h2.trans h1))
     have hNinf : ∀ g : G, g ∈ normalizer (centralizer ({b} : Set G) : Set G) →
         g ∈ normalizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) →
@@ -162,7 +162,7 @@ theorem hKB_proved {G : Type} [Group G] [Finite G] :
       intro u hu
       refine hNinf u (Subgroup.le_normalizer ?_) ?_
       · exact Subgroup.mem_centralizer_singleton_iff.2 (hBc u hu.1 b hbB)
-      · exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      · exact Holt.General.NoRelevant.normalizer_le_normalizer_map
           (pPrimeCore 2 ↥K) (hBN hu.1)
     have hkV : k ∈ normalizer (V : Set G) := hNinf k (Subgroup.le_normalizer hkb) (hKO hkK)
     have hx : ∀ u ∈ B₀, u * k * u⁻¹ * k⁻¹ ∈ V := by
@@ -177,21 +177,21 @@ theorem hKB_proved {G : Type} [Group G] [Finite G] :
         rw [h2]
         exact inv_mem h1
     obtain ⟨v, hvV, hfix⟩ := exists_fixed_in_coset hB₀2 hVodd hB₀V hkV hx
-    have hvK : v ∈ K := TwoThin.pPrimeCoreOf_le K hvV.2
+    have hvK : v ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K hvV.2
     set P : Subgroup G := closure ({b, x} : Set G) with hP
     have hPB : P ≤ B :=
       (Subgroup.closure_le B).2 (Set.insert_subset_iff.2 ⟨hbB, Set.singleton_subset_iff.2 hxB⟩)
     have hPA : P ≤ A :=
       (Subgroup.closure_le A).2 (Set.insert_subset_iff.2 ⟨hEA hbE, Set.singleton_subset_iff.2 hxA⟩)
-    have hPel : CFSG.IsElementaryAbelian 2 ↥P := Th2Sig6.isElementaryAbelian_of_le hBel hPB
-    have hRel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hc2
+    have hPel : CFSG.IsElementaryAbelian 2 ↥P := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hPB
+    have hRel := GLS.isElementaryAbelian_zpowers_of_orderOf_two hc2
     have hP2 : 2 ≤ pRank 2 ↥P :=
       C3.Layer1.U1a.two_le_pRank_of_commute (subset_closure (by simp)) (subset_closure (by simp))
         hb2 hx2 (hBc b hbB x hxB) hbx
     have hcd : Th2.CommDisj P (zpowers c) := by
       refine ⟨fun p hp r hr => hBc p (hPB hp) r ((Subgroup.zpowers_le.2 hcB) hr), ?_⟩
       refine eq_bot_iff.2 fun z hz => ?_
-      rcases CFSG.GH74.GLS.mem_zpowers_two hc2 hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hc2 hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (hPA (h0 ▸ hz.1)) hcA
     have hr := hcd.pRank_sup hPel hRel le_rfl le_rfl

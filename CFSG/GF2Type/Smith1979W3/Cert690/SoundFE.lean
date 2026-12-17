@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Check
 public import CFSG.GF2Type.Smith1979W3.Cert690.SoundFE2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -65,13 +66,9 @@ theorem nodup_toList_of_hashSetOfArray_size {A : Array ℕ}
   rw [List.nodup_iff_length_dedup_eq, ← List.card_toFinset]
   exact hcard
 
-theorem array_getElem!_eq_getElem {A : Array ℕ} {i : ℕ} (h : i < A.size) : A[i]! = A[i] := by
-  rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, Array.getD_getElem?]
-  simp [h]
-
 theorem list_toArray_getElem! {l : List ℕ} {i : ℕ} (h : i < l.length) :
     (l.toArray)[i]! = l[i]! := by
-  rw [array_getElem!_eq_getElem (by simpa using h), getElem!_eq_getElem_of_lt h]
+  rw [Sp43.getElem!_eq (by simpa using h), getElem!_eq_getElem_of_lt h]
   exact List.getElem_toArray (by simpa using h)
 
 theorem array_getElem_mem_toList {A : Array ℕ} {i : ℕ} (h : i < A.size) :
@@ -129,7 +126,7 @@ theorem enumOK_sound {gens : List ℕ} {E : Array ℕ} {par : Array (ℕ × ℕ)
   ·
     have h0 : 0 < E.size := Nat.pos_of_ne_zero hne
     have hE0' : E[0]! = Code.one := hE0
-    rw [array_getElem!_eq_getElem h0] at hE0'
+    rw [Sp43.getElem!_eq h0] at hE0'
     rw [← hE0']
     exact array_getElem_mem_toList h0
   ·
@@ -137,7 +134,7 @@ theorem enumOK_sound {gens : List ℕ} {E : Array ℕ} {par : Array (ℕ × ℕ)
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hc
     have hiE : i < E.size := by simpa [Array.length_toList] using hi
     rw [Array.getElem_toList (by simpa [Array.length_toList] using hiE)]
-    rw [← array_getElem!_eq_getElem hiE]
+    rw [← Sp43.getElem!_eq hiE]
     exact hlt i hiE
   ·
     exact nodup_toList_of_hashSetOfArray_size hset
@@ -152,7 +149,7 @@ theorem enumOK_sound {gens : List ℕ} {E : Array ℕ} {par : Array (ℕ × ℕ)
     have hcE : E.toList[i] = E[i] :=
       Array.getElem_toList (by simpa [Array.length_toList] using hiE)
     have hgj : gs[j]! = gens[j]! := hgget j hj
-    simpa [hcE, array_getElem!_eq_getElem hiE, hgj] using hmem
+    simpa [hcE, Sp43.getElem!_eq hiE, hgj] using hmem
   ·
     intro g hg
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hg
@@ -163,7 +160,7 @@ theorem enumOK_sound {gens : List ℕ} {E : Array ℕ} {par : Array (ℕ × ℕ)
     refine ⟨E[i], ?_, ?_⟩
     · exact array_getElem_mem_toList hi
     · have hgj : gs[j] = gens[j]! := by
-        rw [← array_getElem!_eq_getElem hgsz]
+        rw [← Sp43.getElem!_eq hgsz]
         exact hgget j hj
       have hieq' : Code.mul (gs[j]) (E[i]) = Code.one := beq_iff_eq.1 hieq
       rw [hgj] at hieq'
@@ -173,7 +170,7 @@ theorem enumOK_sound {gens : List ℕ} {E : Array ℕ} {par : Array (ℕ × ℕ)
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hc
     have hiE : i < E.size := by simpa [Array.length_toList] using hi
     rw [Array.getElem_toList (by simpa [Array.length_toList] using hiE)]
-    rw [← array_getElem!_eq_getElem hiE]
+    rw [← Sp43.getElem!_eq hiE]
     exact enum_reach hE0 hpar_ne i hiE
 
 end CFSG.GF2Type.Smith1979W3.Cert690

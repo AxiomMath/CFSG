@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OutCard
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieS6a
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F5EndB
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -36,8 +37,6 @@ theorem transvection_pow_char {ℓ : ℕ} [CharP K ℓ] {m : ℕ} {i j : Fin m} 
     | zero => rw [pow_zero, zero_smul, SpecialLinearGroup.transvection_coeff_zero]
     | succ k ih => rw [pow_succ, ih, ← SpecialLinearGroup.transvection_add, succ_nsmul]
   rw [h, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul, SpecialLinearGroup.transvection_coeff_zero]
-
-theorem coe_neg_one_SL2 : ((-1 : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = -1 := rfl
 
 variable (n : ℕ)
 
@@ -167,7 +166,7 @@ theorem false_of_config_skewSplit [Finite K] (hK : ringChar K ≠ 2) (hr : 3 ≤
     have e2 := congrFun (congrFun hc (Sum.inl (Fin.natAdd 2 ⟨0, hn⟩)))
       (Sum.inl (Fin.natAdd 2 ⟨0, hn⟩))
     rw [MonoidHom.comp_apply, coe_leviSL, fromBlocks_apply₁₁, coe_slBlk] at e1 e2
-    rw [slBlkMat_castAdd, coe_neg_one_SL2] at e1
+    rw [slBlkMat_castAdd, coe_neg_one_sl2] at e1
     rw [slBlkMat_natAdd] at e2
     simp only [Matrix.neg_apply, Matrix.one_apply_eq, Matrix.smul_apply, smul_eq_mul,
       mul_one] at e1 e2
@@ -262,7 +261,7 @@ theorem false_of_config_skewNs [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = -1 := by
     have hd1 : (((diagSL K (-1) : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = -1 := by
-      rw [coe_diagSL, coe_neg_one_SL2, kron_neg_one_one]
+      rw [coe_diagSL, coe_neg_one_sl2, kron_neg_one_one]
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Units.val_mul, Units.val_mul, hd1, Matrix.mul_neg,
       Matrix.mul_one, Matrix.neg_mul, ← Units.val_mul, ← Subgroup.coe_mul, mul_inv_cancel,
       Subgroup.coe_one, Units.val_one]

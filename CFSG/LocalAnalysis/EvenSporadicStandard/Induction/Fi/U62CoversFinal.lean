@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.U62CoversLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi22EvenCoverProved
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InFixes
 public import CFSG.GH74.Generic.GKFBridge
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -15,16 +17,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.EvenSporadicStandard.Induction.Fi
 
 open Subgroup CFSG.EvenSporadicStandard.Solomon78 CFSG.RankThree.PerfectCover
-
-theorem u62Cov_oddCore_map_le {K : Type} [Group K] [Finite K] (α : MulAut K) :
-    (CFSG.oddCore K).map α.toMonoidHom ≤ CFSG.oddCore K := by
-  have hN : ((CFSG.oddCore K).map α.toMonoidHom).Normal :=
-    (inferInstance : (CFSG.oddCore K).Normal).map α.toMonoidHom α.surjective
-  have hodd' : Odd (Nat.card ((CFSG.oddCore K).map α.toMonoidHom)) := by
-    rw [Subgroup.card_map_of_injective (f := α.toMonoidHom) α.injective]
-    exact CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd (G := K)
-  exact le_sSup (show (CFSG.oddCore K).map α.toMonoidHom ∈
-    {N : Subgroup K | N.Normal ∧ Odd (Nat.card N)} from ⟨hN, hodd'⟩)
 
 theorem u62Cov_lift_of_oddCore (K : Type) [Group K] [Finite K]
     (hcent : CFSG.oddCore K ≤ center K) (hperf : commutator K = ⊤) {n : ℕ}
@@ -108,7 +100,7 @@ section Final
 theorem card_hopfMultiplier_u62 (hGA : CFSG.Open.GriessAllModelsStatement) :
     Nat.card (hopfMultiplier (Fi22D ⧸ center Fi22D)) = 12 := by
   rw [CFSG.GH74.Generic.card_hopfMultiplier_of_griess hGA
-    (CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) fi22D_classical)]
+    (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) fi22D_classical)]
   have hg : CFSG.Blueprint.Multiplier.genericOrders .PSU 6 2 1 = (3, 1) := by decide
   have he : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 6 2 1 = (2, 2) := by decide
   rw [hg, he]

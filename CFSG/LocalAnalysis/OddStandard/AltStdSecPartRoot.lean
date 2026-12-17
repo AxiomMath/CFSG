@@ -185,7 +185,7 @@ theorem exists_corr_eq_conj₂ (h : Setting G L n) (d : Cyc L Q z) (T : ShapeTwo
       exact mem_conjSub_inv_iff.2 (by
         rw [hsx]; simpa [mul_assoc] using hywy)
     · have hsN : (s : G) ∈ normalizer (L : Set G) := AltStdBal.centralizer_le_normalizer h d hsC
-      have h1 := rho_conj_apply e h.hn hsN x ⟨s * (x : G) * s⁻¹, hsxL⟩ rfl
+      have h1 := AltStdSmall4.rho_conj_eq e h.hn hsN x ⟨s * (x : G) * s⁻¹, hsxL⟩ rfl
       have h2 : rho e h.hn ⟨s, hsN⟩ = c := hs
       rw [h2] at h1
       rw [← h1]

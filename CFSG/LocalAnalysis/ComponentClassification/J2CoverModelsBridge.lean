@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverTransferAutomorphism
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsRigid
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -240,12 +241,12 @@ theorem tauN_tauN (x : RfN) : tauN (tauN x) = x := by
   map_mul' p q := by
     have hτp : ∀ (e : ZMod 2) (y : R), φ (TwistExt.tauPow D e y) = TwistExt.tauPow D' e (φ y) := by
       intro e y
-      rcases TwistExt.zmod_two_cases e with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl
       · rw [TwistExt.tauPow_zero, TwistExt.tauPow_zero]
       · rw [TwistExt.tauPow_one, TwistExt.tauPow_one, hτ]
     have hzp : ∀ k : ZMod 2, φ (TwistExt.zPow D k) = TwistExt.zPow D' k := by
       intro k
-      rcases TwistExt.zmod_two_cases k with rfl | rfl
+      rcases zmod2_cases k with rfl | rfl
       · rw [TwistExt.zPow_zero, TwistExt.zPow_zero, map_one]
       · rw [TwistExt.zPow_one, TwistExt.zPow_one, hz]
     refine TwistExt.ext ?_ rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Act
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OStep1
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 
 public section
 
@@ -59,7 +60,7 @@ theorem sec5b517_h_mem (h37 : Asc82Lemma37) (h513 : Asc82Lemma513) (h514 : Asc82
     rw [sec5b_conjugate_sup]
     rw [sec5b_conjugate_sup K₁ K₂ h]
     have hB : CFSG.conjugate (CFSG.conjugate K₁ h ⊔ CFSG.conjugate K₂ h) h = K₁ ⊔ K₂ := by
-      rw [sec5b_conjugate_sup, sec5b517_conjugate_conjugate, sec5b517_conjugate_conjugate]
+      rw [sec5b_conjugate_sup, GF2Type.CenterFour.cj_conj_conj, GF2Type.CenterFour.cj_conj_conj]
       rw [← sec5b_conjugate_sup K₁ K₂ (h * h)]
       exact h13.2
     rw [hB]
@@ -82,7 +83,7 @@ theorem sec5b517_swap (h37 : Asc82Lemma37) (h514 : Asc82Lemma514) (h515b : Asc82
       sec5b513_mem_normalizer_twoRes hc₀norm
     rwa [← c.prod] at htwoRes
   have hABconj : CFSG.conjugate (K₁ ⊔ K₂) c₀ = K₁ ⊔ K₂ :=
-    sec5b513_conjugate_eq_iff.mpr hAB
+    sec63P_conjugate_eq_iff.mpr hAB
   have hd1mem : h⁻¹ * t * h ∈ K₁ ⊔ K₂ := c.h_t
   have hd1ord : orderOf (h⁻¹ * t * h) = 2 := by
     simpa [MulAut.conj_apply, inv_inv, c.involution] using
@@ -140,7 +141,7 @@ theorem sec5b517_orbit (h37 : Asc82Lemma37) (h513 : Asc82Lemma513) (h514 : Asc82
   · refine ⟨h, hh, ?_⟩
     rw [hp]
   · refine ⟨c₀ * h, mul_mem hc₀ hh, ?_⟩
-    rw [hp, ← sec5b517_conjugate_conjugate K₁ c₀ h, hc₀conj]
+    rw [hp, ← GF2Type.CenterFour.cj_conj_conj K₁ c₀ h, hc₀conj]
 
 theorem sec5b517_trans (h37 : Asc82Lemma37) (h513 : Asc82Lemma513) (h514 : Asc82Lemma514)
     (h515b : Asc82Lemma515b) (swap : Asc82FactSwap6) (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
@@ -150,7 +151,7 @@ theorem sec5b517_trans (h37 : Asc82Lemma37) (h513 : Asc82Lemma513) (h514 : Asc82
   obtain ⟨n₁, hn₁, hP₁⟩ := sec5b517_orbit h37 h513 h514 h515b swap c P hP
   obtain ⟨n₂, hn₂, hP₂⟩ := sec5b517_orbit h37 h513 h514 h515b swap c P' hP'
   refine ⟨n₁⁻¹ * n₂, mul_mem (inv_mem hn₁) hn₂, ?_⟩
-  rw [← hP₁, ← hP₂, sec5b517_conjugate_conjugate,
+  rw [← hP₁, ← hP₂, GF2Type.CenterFour.cj_conj_conj,
     show n₁ * (n₁⁻¹ * n₂) = n₂ from by group]
 
 end CFSG.OddStandard.SmallF3.Omega

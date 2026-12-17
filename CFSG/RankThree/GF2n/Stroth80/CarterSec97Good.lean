@@ -17,8 +17,8 @@ theorem LB_conjSubgroup (M Q B : Subgroup G) {g : G}
     LB M Q (conjSubgroup g B) = conjSubgroup g (LB M Q B) := by
   unfold LB
   have hM : conjSubgroup g M = M :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
-  rw [QB_conj, conjSubgroup_sup', conjSubgroup_inf, hQ g hg, hM]
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hg)
+  rw [QB_conj, Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, hQ g hg, hM]
 
 omit [Finite G] in
 theorem HS9.goodPt_conj_of_mem (M Q B Y : Subgroup G) {g : G}

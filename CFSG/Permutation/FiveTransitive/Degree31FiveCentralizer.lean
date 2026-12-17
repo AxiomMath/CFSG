@@ -29,15 +29,15 @@ theorem nine_not_dvd_card
   have hmin := HighDegreeManningSupport.degree_le_two_mul_support
     P (by omega) h5 hnotAlt u.val.property hne
   rw [hcard] at hmin
-  change 31 ≤ 2 * g.support.card at hmin
+  change 31 ≤ 2 * g.supportFinset.card at hmin
   have hsub : fixedPoints Q X ⊆ Function.fixedPoints g := fun x hx => hx u
   have hfixle := Set.ncard_le_ncard hsub
   rw [← Nat.card_coe_set_eq,← Nat.card_coe_set_eq,
     Nat.card_eq_fintype_card (α := Function.fixedPoints g),Equiv.Perm.card_fixedPoints,
     g.sum_cycleType,hcard] at hfixle
-  have hsle : g.support.card ≤ 31 := hcard ▸ Finset.card_le_univ g.support
+  have hsle : g.supportFinset.card ≤ 31 := hcard ▸ Finset.card_le_univ g.supportFinset
   have hcases : m + 1 = 4 ∨ m + 1 = 5 := by omega
-  have hgsupport : 20 ≤ g.support.card := by omega
+  have hgsupport : 20 ≤ g.supportFinset.card := by omega
   let C : Subgroup P :=
     Subgroup.centralizer (Q : Set P)
   let baseMap : C →* Equiv.Perm X :=
@@ -63,15 +63,15 @@ theorem nine_not_dvd_card
       (Subgroup.centralizer
         ({g} : Set (Equiv.Perm X)))
       hbaseMapMem
-  let supportMap : C →* Equiv.Perm g.support :=
+  let supportMap : C →* Equiv.Perm g.supportFinset :=
     (Degree28ThirteenCentralizer.centralizerToSupport g).comp centMap
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hsupportMapMem :
       ∀ q : C, supportMap q ∈
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) := by
+            Set (Equiv.Perm g.supportFinset)) := by
     intro q
     rw [Subgroup.mem_centralizer_singleton_iff]
     apply Equiv.ext
@@ -89,11 +89,11 @@ theorem nine_not_dvd_card
       C →*
         Subgroup.centralizer
           ({gSupport} :
-            Set (Equiv.Perm g.support)) :=
+            Set (Equiv.Perm g.supportFinset)) :=
     supportMap.codRestrict
       (Subgroup.centralizer
         ({gSupport} :
-          Set (Equiv.Perm g.support)))
+          Set (Equiv.Perm g.supportFinset)))
       hsupportMapMem
   have hsupportCentMapInjective :
       Function.Injective supportCentMap := by
@@ -114,25 +114,25 @@ theorem nine_not_dvd_card
     let wP : P := w
     let wPerm : Equiv.Perm X := wP
     have hwFixSupport :
-        ∀ x ∈ g.support, wPerm x = x := by
+        ∀ x ∈ g.supportFinset, wPerm x = x := by
       intro x hx
       have happly :=
         congrFun
           (congrArg DFunLike.coe hwSupportOne)
-          (⟨x, hx⟩ : g.support)
+          (⟨x, hx⟩ : g.supportFinset)
       exact congrArg Subtype.val happly
     have hwSupportSubset :
-        wPerm.support ⊆ g.supportᶜ := by
+        wPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       exact
-        Equiv.Perm.mem_support.mp hx
+        Equiv.Perm.mem_supportFinset_iff.mp hx
           (hwFixSupport x hxg)
     have hwSupportCard :
-        wPerm.support.card ≤ 11 := by
+        wPerm.supportFinset.card ≤ 11 := by
       calc
-        wPerm.support.card ≤ g.supportᶜ.card :=
+        wPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hwSupportSubset
         _ ≤ 11 := by
           rw [Finset.card_compl, hcard]
@@ -145,21 +145,21 @@ theorem nine_not_dvd_card
       exact hwOne
     have hm := HighDegreeManningSupport.degree_le_two_mul_support
       P (by omega) h5 hnotAlt wP.prop hwPermNe
-    change Fintype.card X ≤ 2 * wPerm.support.card at hm
+    change Fintype.card X ≤ 2 * wPerm.supportFinset.card at hm
     rw [hcard] at hm
     omega
   have hgSupportExtend :
       Equiv.Perm.ofSubtype gSupport = g := by
     exact Equiv.Perm.ofSubtype_subtypePerm
-      (fun _ => g.apply_mem_support)
-      (fun x hx => Equiv.Perm.mem_support.mpr hx)
+      (fun _ => g.apply_mem_supportFinset)
+      (fun x hx => Equiv.Perm.mem_supportFinset_iff.mpr hx)
   have hgSupportCycleType :
       gSupport.cycleType = g.cycleType := by
     rw [← Equiv.Perm.cycleType_ofSubtype,
       hgSupportExtend]
   have hd := Subgroup.card_dvd_of_injective supportCentMap hsupportCentMapInjective
   have hcentnot : ¬ 9 ∣ Nat.card
-      (Subgroup.centralizer ({gSupport} : Set (Equiv.Perm g.support))) := by
+      (Subgroup.centralizer ({gSupport} : Set (Equiv.Perm g.supportFinset))) := by
     rw [Equiv.Perm.nat_card_centralizer,hgSupportCycleType,hm,hgorder,
       Fintype.card_coe,← hsum]
     rcases hcases with h | h <;> rw [h] <;> norm_num

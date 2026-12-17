@@ -1,8 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.Co3CertCheckBase
-import all CFSG.Sporadic.Schreier.Co3CertCheckBase
 
 public import CFSG.Sporadic.Schreier.Co3Arrays
 public meta import CFSG.Sporadic.Schreier.Co3Arrays
@@ -22,14 +20,5 @@ theorem co3Layout_check :
     (∀ L < 14, isInvA 12 (co3Arr12 L) (invCand 12 (co3Arr12 L)) = true) ∧
     (∀ r < 276, co3FormWord r < 2 ^ 253) :=
   Certificates.certificate2152.1
-
-theorem co3Words_check :
-    wordsOK 2 14 co3ChainDerivations = true ∧ wordsOK 2 14 co3CoprimeDerivations = true ∧
-    wordsOK 8 10 co3TDerivations = true ∧ wordsOK 7 14 co3MDerivations = true ∧
-    wordsOK 6 11 co3M1Derivations = true ∧ wordsOK 4 8 co3MCommDerivations = true ∧
-    wordsOK 3 8 co3M1CommDerivations = true ∧ wordsOK 13 25 co3JointDerivations = true ∧
-    wordsOK 63 66 co3Sp36Derivations = true ∧ wordsOK 6 16 co3M36Derivations = true ∧
-    wordsOK 5 13 co3M112Derivations = true :=
-  Certificates.certificate2152.2
 
 end CFSG.Sporadic.Schreier.Co3

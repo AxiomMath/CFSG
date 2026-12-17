@@ -33,6 +33,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Local.HighRankAbelianUniquenessCentralizers
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -88,7 +91,7 @@ theorem FNI_plane_normalizer_overlap_ambient_sylows
     h₇ G hG p M A E T hosp hsc hAE hT hNT q hq hqidx hqcard Q₀ hQ₀C hQ₀card
   have hqσT : q ∉ sigmaPrimes T := (mem_tauTwoPrimes_iff.1 hqτT).2.1
   have hqrankT : elementaryAbelianPRank q ↥T = 2 := (mem_tauTwoPrimes_iff.1 hqτT).2.2
-  obtain ⟨B', hB'T, hB'plane⟩ := exists_isPlaneAt_le_of_elementaryAbelianPRank_eq_two hq hqrankT
+  obtain ⟨B', hB'T, hB'plane⟩ := exists_isPlaneAt_of_elementaryAbelianPRank_eq_two hq hqrankT
   obtain ⟨hnilT, -, -⟩ := h₉ G hG08 T B' q hT hq hqσT hB'T hB'plane
   obtain ⟨hrankM, -, -, -⟩ := h₆ G hG p M A hosp
   obtain ⟨-, hτ₂σ⟩ :=
@@ -117,7 +120,7 @@ theorem FNI_plane_normalizer_overlap_ambient_sylows
   have := hQcyc
   have hQabel : IsMulCommutative ↥Q := inferInstance
   have hQT : Q ≤ T :=
-    (le_centralizer_of_isMulCommutative_of_le hQabel hQ₀Q).trans
+    (commutative_subgroup_le_centralizer hQabel hQ₀Q).trans
       ((centralizer_le_normalizer _).trans hQ₀T)
   have habel : ∀ R : Subgroup G, _root_.CFSG.FeitThompson.IsSylowSubgroup q R → IsMulCommutative ↥R := by
     intro R hR
@@ -176,13 +179,13 @@ theorem FNI_plane_normalizer_overlap_ambient_sylows
       rw [← hQcardE]; exact Subgroup.card_dvd_of_le (hQeq ▸ hQ₀C)
     have hdvd2 : q ^ ((Nat.card ↥E).factorization q + 1) ∣ Nat.card ↥E := by
       have hmul := mul_dvd_mul hdvd1 hqidx
-      rw [← pow_succ, natCard_mul_relIndex_of_le hCE] at hmul
+      rw [← pow_succ, natCard_mul_relIndex hCE] at hmul
       exact hmul
     have hle := (Nat.Prime.pow_dvd_iff_le_factorization hq (Nat.card_pos (α := ↥E)).ne').1 hdvd2
     omega
   obtain ⟨R, hR⟩ := (IsPGroup.of_card hQcardE).exists_le_sylow
   refine ⟨hfirst, (R : Subgroup G), ⟨R, rfl⟩, habel _ ⟨R, rfl⟩, ?_⟩
-  exact (le_centralizer_of_isMulCommutative_of_le (habel _ ⟨R, rfl⟩) (hQ₀Q.trans hR)).trans
+  exact (commutative_subgroup_le_centralizer (habel _ ⟨R, rfl⟩) (hQ₀Q.trans hR)).trans
     ((centralizer_le_normalizer _).trans hQ₀T)
 
 end

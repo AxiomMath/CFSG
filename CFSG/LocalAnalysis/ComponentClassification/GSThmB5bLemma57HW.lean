@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bBasicHW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma56HW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma57
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceAssemblyCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -16,11 +18,6 @@ namespace Hyp52W
 
 variable {H : Type} [Group H] [Finite H] (h : Hyp52W H)
 
-theorem conj_mem_P {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
-  refine mem_inf.mpr ⟨mul_mem (mul_mem hs (h.P_le_S hy)) (inv_mem hs), ?_⟩
-  have := GSThmB.conj_mem_coreActionKernel (inv_mem (h.S_le_normalizer hs)) (mem_inf.mp hy).2
-  rwa [inv_inv] at this
-
 theorem D_inf_P_eq_bot (hZ : center (OddBar h.J) = ⊥) : h.D ⊓ h.P = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
@@ -32,7 +29,7 @@ theorem D_inf_P_eq_bot (hZ : center (OddBar h.J) = ⊥) : h.D ⊓ h.P = ⊥ := b
 theorem D_ne_bot : h.D ≠ ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hJeven : Even (Nat.card h.J) := by
-    have h1 := even_card_of_isQuasisimple' h.isQuasisimple_J
+    have h1 := GH74.GLS.Prop27.even_card_of_quasisimple h.isQuasisimple_J
     obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (pPrimeCore 2 ↥h.J)
     rw [hk]
     exact h1.mul_right k
@@ -47,7 +44,7 @@ theorem D_ne_bot : h.D ≠ ⊥ := by
     have := (mem_normalizer_iff.mp (inv_mem (mem_inf.mp hm).2) t).mp t.2
     rwa [inv_inv] at this
   have hmS' : m⁻¹ * (t : H) * m ∈ h.S := hmS (by
-    rw [mem_conjugate_iff, show m * (m⁻¹ * (t : H) * m) * m⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show m * (m⁻¹ * (t : H) * m) * m⁻¹ = t by group]
     exact mem_zpowers _)
   have h1 : m⁻¹ * (t : H) * m = 1 := by
     have hmD : m⁻¹ * (t : H) * m ∈ h.D := mem_inf.mpr ⟨hmS', hmJ⟩
@@ -108,17 +105,6 @@ theorem K_le_layer_W : h.K ≤ h.V := by
   rw [← h.layer_eq_K]
   exact le_sup_left
 
-theorem a_not_mem_B : h.a ∉ h.B := by
-  intro haB
-  have hax : h.a ∈ conjugate h.B h.x := by
-    rw [mem_conjugate_iff, h.x_comm_a, mul_inv_cancel_right]
-    exact haB
-  have := h.inf_conjugate_x ▸ mem_inf.mpr ⟨haB, hax⟩
-  have h1 : h.a = 1 := mem_bot.mp this
-  have h2 := h.orderOf_a
-  rw [h1, orderOf_one] at h2
-  exact absurd h2 (by norm_num)
-
 end Hyp52W
 
 namespace Hyp59W
@@ -133,13 +119,13 @@ theorem x_mem_normalizer_T : h.x ∈ normalizer (h.T : Set H) := by
       intro c hcS hcQ y hy
       obtain ⟨hyQ, hyP⟩ := mem_inf.mp hy
       exact mem_inf.mpr ⟨(mem_normalizer_iff.mp hcQ y).mp hyQ, h.toHyp52W.conj_mem_P hcS hyP⟩
-    apply mem_normalizer_of_conj_mem (key _ h.x_mem hxQ)
+    apply mem_normalizer_of_both (key _ h.x_mem hxQ)
     intro y hy
     have := key _ (inv_mem h.x_mem) (inv_mem hxQ) y hy
     rwa [inv_inv] at this
   · have hTP : h.T = h.P := le_antisymm inf_le_right (fun y hy => mem_inf.mpr ⟨hPQ hy, hy⟩)
     rw [hTP]
-    apply mem_normalizer_of_conj_mem (fun y hy => h.toHyp52W.conj_mem_P h.x_mem hy)
+    apply mem_normalizer_of_both (fun y hy => h.toHyp52W.conj_mem_P h.x_mem hy)
     intro y hy
     have := h.toHyp52W.conj_mem_P (inv_mem h.x_mem) hy
     rwa [inv_inv] at this

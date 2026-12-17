@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33bAux4
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm33bAux1
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_iEset_greatest
   refine ⟨⁅F, A⁆, hRK, ⟨⟨hRK.trans (kOf_le X), ?_⟩, ?_⟩, fun Z hZ => ?_⟩
   · refine sup_le ?_ (le_sup_right.trans hRadm)
     have hQK : cenIn X (A : Set Γ) ≤ Subgroup.normalizer (kOf X : Set Γ) := fun d hd =>
-      Thm211.normalizer_le_normalizer_kOf X (Subgroup.le_normalizer (Subgroup.mem_inf.mp hd).1)
+      Thm52Aux.normalizer_le_normalizer_kOf X (Subgroup.le_normalizer (Subgroup.mem_inf.mp hd).1)
     have hQA : cenIn X (A : Set Γ) ≤ Subgroup.normalizer (A : Set Γ) := fun d hd =>
       Subgroup.centralizer_le_normalizer (A : Set Γ) (Subgroup.mem_inf.mp hd).2
     intro d hd
@@ -67,8 +68,8 @@ theorem concl_of_key
   obtain ⟨W₀, -, -, -, -, -, -, -, hY0⟩ := pair_rigid h hsol hXne hXe key hZP hZsol
   subst hY0
   have hXK : Admits X (kOf X) :=
-    Subgroup.le_normalizer.trans (Thm211.normalizer_le_normalizer_kOf X)
-  have hAK : Admits A (kOf X) := h.admits.trans (Thm211.normalizer_le_normalizer_kOf X)
+    Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
+  have hAK : Admits A (kOf X) := h.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hall : ∀ P ∈ iPairsY A X ⊥, P.2 = ⊥ ∧ P.1 ≤ kOf X ∧ Group.IsPerfect ↥P.1 ∧
       cenIn X (P.1 : Set Γ) = ⊥ := fun P hP' =>
     pair_eq_of_Y_bot h hsol hXne hXe key (X₁ := P.1) (X₂ := P.2) hP'
@@ -82,7 +83,7 @@ theorem concl_of_key
     refine ⟨⟨⟨kOf_le X, sup_le (inf_le_left.trans hXK) hAK⟩, ⟨bot_le, admits_bot _⟩, ?_, ?_⟩,
       bot_inf_eq _⟩
     · refine ⟨⟨bot_le, admits_bot _⟩, ⟨le_sup_left.trans le_sup_left, hKH⟩,
-        bot_lt_iff_ne_bot.mpr (Thm211.kOf_ne_bot hsol hXne), ?_⟩
+        bot_lt_iff_ne_bot.mpr (Lemma213.kOf_ne_bot hsol hXne), ?_⟩
       intro V hV _ hVK
       exact eq_bot_or_eq_kOf h hsol hXne hP' hX₁K hX₁perf hX₁cen hVK hV.2
     · refine eq_bot_iff.mpr fun g hg => ?_

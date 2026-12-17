@@ -44,6 +44,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -66,10 +68,6 @@ structure HermCtx (K : Type) [Field K] [Fintype K] [CharP K 2] (ω : K) : Prop w
 variable {K : Type} [Field K] [Fintype K] [CharP K 2]
 
 omit [Fintype K] in
-theorem two_eq_zero_K : (2 : K) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero K 2
-
-omit [Fintype K] in
 theorem sqK_apply (x : K) : sqK K x = x ^ 2 := rfl
 
 omit [Fintype K] in
@@ -78,11 +76,6 @@ theorem cK_sq (c : ZMod 2) : cK K c ^ 2 = cK K c := by
   congr 1
   revert c
   decide
-
-omit [Fintype K] in
-theorem sq_add_char2 (x y : K) : (x + y) ^ 2 = x ^ 2 + y ^ 2 := by
-  rw [add_sq, two_eq_zero_K]
-  ring
 
 theorem pow_four {ω : K} (C : HermCtx K ω) (x : K) : x ^ 4 = x := by
   have h := FiniteField.pow_card x
@@ -137,7 +130,7 @@ theorem comb_eq_zero {ω : K} (h0 : ω ≠ 0) (h1 : ω ≠ 1) {a c : ZMod 2}
       exact h0 h
     · rw [map_one] at h
       apply h1
-      linear_combination h - (two_eq_zero_K (K := K))
+      linear_combination h - (RankThree.GF2n.Smith81.seg_two (K := K))
 
 theorem exists_comb {ω : K} (C : HermCtx K ω) (b : K) :
     ∃ c₁ c₂ : ZMod 2, b = cK K c₁ + cK K c₂ * ω := by
@@ -426,7 +419,7 @@ theorem exists_fixed_of_cube {ω : K} (C : HermCtx K ω) {β : Matrix (Fin 2) (F
   have hX2 : X * (β.map (sqK K)).transpose = (c ^ 2) • X := by
     ext i j
     have hj := hi j
-    have h2 := two_eq_zero_K (K := K)
+    have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
     simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply, X, Matrix.of_apply,
       Matrix.transpose_apply, Matrix.map_apply, sqK_apply, smul_eq_mul]
     linear_combination (w i * (β j 0 * w 0 + β j 1 * w 1 + c * w j)) * hj +

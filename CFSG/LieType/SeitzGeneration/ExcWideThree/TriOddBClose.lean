@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddBBridge
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.ClosingOddProved
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddEllField
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.ThreeQ1Long
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

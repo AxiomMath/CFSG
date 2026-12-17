@@ -103,3 +103,15 @@ theorem NSLType.twistedE6Datum (k : Type*) [Field k] (θ : k →+* k)
   NSLType.f4 i₀ hi₀
 
 end CFSG.Timmesfeld.ARS
+
+end
+
+namespace CFSG.Timmesfeld.ARS
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.Blueprint.Chevalley
+
+public theorem cartan_F4_ne_cartanC : Tag.cartan .F4 ≠ Symplectic.cartanC (Tag.rank .F4) := by
+  decide
+
+end CFSG.Timmesfeld.ARS

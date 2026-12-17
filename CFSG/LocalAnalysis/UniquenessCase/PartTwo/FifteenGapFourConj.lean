@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open Subgroup
 
 variable {A : Type} [Group A]
-
-theorem s15GapFour_map_conj_mul (K : Subgroup A) (a b : A) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem s15GapFour_map_conj_one (K : Subgroup A) :
-    K.map (MulAut.conj (1 : A)).toMonoidHom = K := by
-  ext x
-  simp [Subgroup.mem_map]
 
 theorem s15GapFour_ncard_conj_le [Finite A] (M K L : Subgroup A) :
     Set.ncard {X : Subgroup A | ∃ φ ∈ M, X = K.map (MulAut.conj φ).toMonoidHom} ≤
@@ -48,13 +37,13 @@ theorem s15GapFour_ncard_conj_le [Finite A] (M K L : Subgroup A) :
     have hn : ψ'⁻¹ * φ ∈ M ⊓ normalizer (L : Set A) := by
       refine Subgroup.mem_inf.2 ⟨M.mul_mem (M.inv_mem hψ'M) hφ, ?_⟩
       have key : L.map (MulAut.conj (ψ'⁻¹ * φ)).toMonoidHom = L := by
-        rw [s15GapFour_map_conj_mul, hLeq, ← s15GapFour_map_conj_mul, inv_mul_cancel,
-          s15GapFour_map_conj_one]
+        rw [conj_map_mul, hLeq, ← conj_map_mul, inv_mul_cancel,
+          conj_map_one]
       exact mem_normalizer_iff_map_conj_eq.2 key
     refine ⟨(K.map (MulAut.conj (ψ'⁻¹ * φ)).toMonoidHom, L.map (MulAut.conj φ).toMonoidHom),
       ⟨⟨_, hn, rfl⟩, hL'⟩, ?_⟩
     change (K.map (MulAut.conj (ψ'⁻¹ * φ)).toMonoidHom).map (MulAut.conj ψ').toMonoidHom = _
-    rw [← s15GapFour_map_conj_mul, mul_inv_cancel_left]
+    rw [← conj_map_mul, mul_inv_cancel_left]
   calc 𝒦.ncard ≤ ((fun p : Subgroup A × Subgroup A =>
         p.1.map (MulAut.conj (ψ p.2)).toMonoidHom) '' (𝒞 ×ˢ 𝓛)).ncard :=
         Set.ncard_le_ncard hsub (Set.toFinite _)
@@ -74,10 +63,10 @@ theorem s15GapFour_mem_normalizer_of_odd [Finite A] (N K : Subgroup A)
   have hcS : ∀ n, c n ∈ S := fun n => ⟨y ^ n, N.pow_mem hy n, rfl⟩
   have hcsucc : ∀ n, c (n + 1) = (c n).map (MulAut.conj y).toMonoidHom := fun n => by
     simp only [c, pow_succ']
-    exact s15GapFour_map_conj_mul K y (y ^ n)
+    exact conj_map_mul K y (y ^ n)
   have hc0 : c 0 = K := by
     simp only [c, pow_zero]
-    exact s15GapFour_map_conj_one K
+    exact conj_map_one K
   have hc1 : c 1 = K.map (MulAut.conj y).toMonoidHom := by
     simp [c]
   have hinj : Function.Injective (Subgroup.map (MulAut.conj y).toMonoidHom) :=
@@ -120,7 +109,7 @@ theorem s15GapFour_mem_normalizer_of_odd [Finite A] (N K : Subgroup A)
   obtain ⟨j, rfl⟩ := hq
   have hcq : c (2 * j + 1) = K := by
     simp only [c, hyq]
-    exact s15GapFour_map_conj_one K
+    exact conj_map_one K
   rw [hcsucc, heven, hc0] at hcq
   exact hne' (by rw [hc1, hc0]; exact hcq)
 

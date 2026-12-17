@@ -106,7 +106,7 @@ theorem parabolicPair_lfMinus {n : ℕ} {K : Type} [Field K] [Finite K] [CharP K
   have hlt := hidx _ _ (hfl i1).1 (by rw [(hfl i1).2, hi1]) (hfl i0).1
     (by rw [(hfl i0).2, hi0])
   refine ⟨(S : Subgroup (lfMinusModel n K b c)),
-    CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow S, ?_⟩
+    HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' S, ?_⟩
   refine parabolicPair_of_coatoms (Ps := pOmegaMinusParabolics n K b c) ?_ ?_ ?_ ?_
   · rintro P ⟨i, rfl⟩
     exact ⟨covBy_top_iff.1 (pOmegaMinusCoatom_holds n K b c hn hirr i), hSle i⟩

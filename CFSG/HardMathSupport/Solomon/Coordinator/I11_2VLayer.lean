@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Layer
 public import CFSG.LocalAnalysis.GLTheoremB.PCompLift
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_PartIIExists
 import CFSG.Quasithin.Background.F918V5GComp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,7 +45,7 @@ theorem i112v_layer {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
   have hJ := J_eq_range hp hb hbp hbn hidx hcomm
   rw [hJ] at hZ ⊢
   have hZc : Nat.card (Subgroup.center ↥L) = 1 ∨ Nat.card (Subgroup.center ↥L) = p := by
-    rwa [← card_center_eq]
+    rwa [← card_inf_centralizer_eq_card_center]
   have hZ0 : ∀ x ∈ Subgroup.center ↥L, lN hcomm x = 1 := by
     rcases lN_center_trivial_or hbp hcomm hZc with h | h
     · exact h
@@ -97,16 +98,6 @@ theorem i112v_layer {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
   rw [hlay]
   exact ⟨hs, hdvd, ⟨e⟩⟩
 
-theorem i112v_glaPPrimeCore_eq_bot {p : ℕ} (hp : p.Prime) {K : Type*} [Group K] [Finite K]
-    [IsSimpleGroup K] (hdvd : p ∣ Nat.card K) : GLAPPrimeCore p K = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p K) with h | h
-  · exact h
-  · exfalso
-    have hc : Nat.Coprime p (Nat.card (GLAPPrimeCore p K)) := CFSG.pPrimeCore_coprime_card
-    rw [h, Subgroup.card_top] at hc
-    exact (Nat.Prime.coprime_iff_not_dvd hp).1 hc hdvd
-
 section Lift
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ}
@@ -128,7 +119,7 @@ theorem i112v_glaPComponent_of_layer_simple (hp : p.Prime) {C : Subgroup G}
     unfold barX
     rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
   have huniq : ∀ K, GLAPComponent p C K → K = GLAPLayer p C := fun K hK =>
-    eq_of_isSubnormal_of_simple (isSubnormal_of_le_of_le hK.2.1 (hle K hK) hLC) (hne K hK)
+    eq_of_isSubnormal_of_simple (Quasithin.A3.subnormal_of_le_of_le hK.2.1 (hle K hK) hLC) (hne K hK)
   refine ⟨?_, huniq⟩
   by_contra hno
   have hset : {K | GLAPComponent p C K} = ∅ := by

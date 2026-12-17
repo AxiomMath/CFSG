@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec5.Items52
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_3
 
 public section
 
@@ -62,9 +66,9 @@ theorem eq_bot_of_le_img148_of_coprime {P : Subgroup (↥(Y ⊔ A) ⧸ ker148 A 
         pow_orderOf_eq_one, Subgroup.coe_one]
     have hmα3 : (QuotientGroup.mk' (ker148 A Y) m) ^ 3 = 1 := by rw [← map_pow, hm3, map_one]
     have h1 : QuotientGroup.mk' (ker148 A Y) m = 1 :=
-      Res2LBal.eq_one_of_mem_of_pow hP3 hm (m := 1) (by rw [pow_one]; exact hmα3)
+      eq_one_of_mem_of_pow hP3 hm (k := 1) (by rw [pow_one]; exact hmα3)
     rw [mk'_ker148_eq_one_iff] at h1
-    have h2 : (m : G) = 1 := eq_one_of_pow_three_pow_eq_one148
+    have h2 : (m : G) = 1 := eq_one_of_pow_three_pow
       (coprime_card_pPrimeCoreOf 3 Y) h1 (k := 1) (by
         rw [pow_one, ← Subgroup.coe_pow, hm3, Subgroup.coe_one])
     have h3' : (g : G) = 1 := hmg' ▸ h2
@@ -86,7 +90,7 @@ theorem exists_lift_centralizer148 (hA3 : ∀ a ∈ A, a ^ 3 = 1)
     ∃ (g : G) (hg : g ∈ Y ⊔ A), g ∈ H ∧ g ∈ Subgroup.centralizer (B : Set G) ∧
       QuotientGroup.mk' (ker148 A Y) ⟨g, hg⟩ = x := by
   obtain ⟨k, hkM, hkH, rfl⟩ := mem_img148_iff.mp hxH
-  have hB3 : IsPGroup 3 B := isPGroup_three_of_pow148 fun b hb => hA3 b (hBA hb)
+  have hB3 : IsPGroup 3 B := isPGroup_three_of_pow_three fun b hb => hA3 b (hBA hb)
   have hN3 : Nat.Coprime 3 (Nat.card (H ⊓ pPrimeCoreOf 3 Y : Subgroup G)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
       (coprime_card_pPrimeCoreOf 3 Y)
@@ -223,7 +227,7 @@ theorem step148RankImgLeEq_holds :
       intro y hy
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       exact (Commute.zpow_left (hAc e he a ha.1) k).eq
-    have hdvd := Item148Res4.card_sup_dvd_of_le_normalizer (Subgroup.zpowers e) (A ⊓ J) hN
+    have hdvd := GroupTheory.CoprimeActionSupport.NormalizingJoinCardDividesProduct.card_dvd_product (Subgroup.zpowers e) (A ⊓ J) hN
     rw [← hA, h27] at hdvd
     have he3' : Nat.card (Subgroup.zpowers e) ≤ 3 := by
       rw [Nat.card_zpowers]
@@ -300,7 +304,7 @@ theorem step148RankImgLeEq_holds :
       (inf_le_left.trans hAY) hx.1 hxB
     exact img148_le_normalizer (le_normalizer_pPrimeCoreOf 3 _)
       (mem_img148_iff.mpr ⟨g, hg, ⟨hgY, hgB⟩, rfl⟩)
-  refine Item148Res4.img148_deltaZero_le fun R hR => ?_
+  refine HJRes2.img148_deltaZero_le_of fun R hR => ?_
   have hRY : R ≤ Y := hR.2
   have hRM : R ≤ Y ⊔ A := hRY.trans le_sup_left
   have hAR : A ≤ Subgroup.normalizer (R : Set G) := (mem_scriptQ_iff.mp hR.1.1).2.1
@@ -329,11 +333,11 @@ theorem step148RankImgLeEq_holds :
       refine le_trans (le_inf hAR ?_) Subgroup.inf_normalizer_le_normalizer_inf
       have hAB : A ≤ Subgroup.normalizer ((A ⊓ J : Subgroup G) : Set G) :=
         le_trans (le_inf Subgroup.le_normalizer hAJ) Subgroup.inf_normalizer_le_normalizer_inf
-      exact hAB.trans (Sec5.normalizer_le_normalizer_centralizer _)
+      exact hAB.trans (normalizer_le_centralizer_normalizer _)
     have hR₀3 : Nat.Coprime 3 (Nat.card R₀) :=
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr fun h =>
         hR3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
-    have hAp : IsPGroup 3 A := isPGroup_three_of_pow148 hA3
+    have hAp : IsPGroup 3 A := isPGroup_three_of_pow_three hA3
     have hidem := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent 3
       Nat.prime_three A R₀ hAp hAR₀ hR₀3
     have hcomR₀ : ⁅R₀, A⁆ ≤ R₀ := by
@@ -382,7 +386,7 @@ theorem step148RankImgLeEq_holds :
   have hxe : ∀ x ∈ img148 A Y R, ⁅x, alpha148 A Y e he⁆ ∈ img148 A Y J := by
     intro x hx
     have hB3 : IsPGroup 3 (img148 A Y (A ⊓ J)) := by
-      refine isPGroup_three_of_pow148 fun b hb => ?_
+      refine isPGroup_three_of_pow_three fun b hb => ?_
       obtain ⟨a, ha, haA, rfl⟩ := mem_img148_iff.mp hb
       rw [← map_pow]
       have : (⟨a, ha⟩ : ↥(Y ⊔ A)) ^ 3 = 1 := Subtype.ext (by simpa using hA3 a haA.1)

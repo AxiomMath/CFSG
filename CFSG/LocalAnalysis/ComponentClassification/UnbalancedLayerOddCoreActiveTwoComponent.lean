@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerActiveCore
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreTwoComponents
 public import CFSG.LocalAnalysis.StandardType.GGPumpupQuot
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,19 +14,11 @@ open CFSG CFSG.LocalCores Subgroup
 
 variable {H : Type*} [Group H]
 
-theorem map_mem_normalizer {G' : Type*} [Group G'] (f : H →* G') {L : Subgroup H} {g : H}
-    (hg : g ∈ normalizer (L : Set H)) : f g ∈ normalizer ((L.map f : Subgroup G') : Set G') := by
-  apply mem_normalizer_iff_map_conj_eq.mpr
-  change (L.map f).map (MulAut.conj (f g)).toMonoidHom = L.map f
-  rw [map_conj_eq_conjugate, ← map_inv, ← map_conjugate, ← map_conj_eq_conjugate]
-  congr 1
-  exact mem_normalizer_iff_map_conj_eq.mp hg
-
 theorem commutator_isSubnormal {L A : Subgroup H} (hL : L.IsSubnormal)
     (hA : A ≤ normalizer (L : Set H)) : (⁅L, A⁆ : Subgroup H).IsSubnormal :=
-  IsSubnormal.step _ L (commutator_le_left_of_le_normalizer hA) hL
-    ((normal_subgroupOf_iff_le_normalizer (commutator_le_left_of_le_normalizer hA)).mpr
-      (le_normalizer_commutator L A))
+  IsSubnormal.step _ L (comm_le_of_le_normalizer hA) hL
+    ((normal_subgroupOf_iff_le_normalizer (comm_le_of_le_normalizer hA)).mpr
+      (Subgroup.normalizer_commutator_ge_left L A))
 
 theorem eq_of_le_of_map_eq {p : ℕ} {L J : Subgroup H} (hL : IsPComponent p L) (hJL : J ≤ L)
     (hJ : J.IsSubnormal)
@@ -63,7 +57,7 @@ theorem odd_fixed_core_active_two_component {t : H} (ht : orderOf t = 2) {D : Su
     exact map_mem_normalizer _ (hDL hd)
   have hDbKt : D.map (QuotientGroup.mk' (pPrimeCore 2 H)) ≤
       normalizer (conjugate K (QuotientGroup.mk' (pPrimeCore 2 H) t) : Set _) := by
-    rw [← hLK, ← map_conjugate]
+    rw [← hLK, ← Quasithin.H13.NQRigid.map_conjugate_hom]
     intro x hx
     obtain ⟨d, hd, rfl⟩ := mem_map.mp hx
     exact map_mem_normalizer _ (hDLt hd)
@@ -76,15 +70,15 @@ theorem odd_fixed_core_active_two_component {t : H} (ht : orderOf t = 2) {D : Su
     rw [← hLK, ← map_commutator, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
     rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hLsub,
       subgroupOf_map_subtype]
-    exact le_inf hbot (commutator_le_left_of_le_normalizer hDL)
+    exact le_inf hbot (comm_le_of_le_normalizer hDL)
   obtain ⟨htK, hKD, hKt⟩ := active_component htb hDbC hDbn hDbodd hK heven hDbK hDbKt hne
   have htL : t ∈ normalizer (L : Set H) := mem_normalizer_of_map hL (by rw [hLK]; exact htK)
   have htLz : zpowers t ≤ normalizer (L : Set H) := zpowers_le.mpr htL
   refine ⟨hDL, htL, ?_, ?_⟩
-  · apply eq_of_le_of_map_eq hL (commutator_le_left_of_le_normalizer hDL)
+  · apply eq_of_le_of_map_eq hL (comm_le_of_le_normalizer hDL)
       (commutator_isSubnormal hLsub hDL)
     rw [map_commutator, hLK, hKD]
-  · apply eq_of_le_of_map_eq hL (commutator_le_left_of_le_normalizer htLz)
+  · apply eq_of_le_of_map_eq hL (comm_le_of_le_normalizer htLz)
       (commutator_isSubnormal hLsub htLz)
     rw [map_commutator, hLK, MonoidHom.map_zpowers, hKt]
 

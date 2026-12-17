@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.RuRank3TitsCls
 public import CFSG.LocalAnalysis.StandardType.TitsFiveOvergroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.TitsOver.Five.Glue
 
 public section
 
@@ -38,11 +40,9 @@ theorem eq_map_conj_inv {H M : Subgroup (Equiv.Perm (Fin 1755))} {c : Equiv.Perm
 
 theorem parts : Sound pairData titsS ∧ pairCheck pairData = true ∧
     checkSideGen pairData sideGenWords = true := by
-  have hc : titsFiveCheck () = true := Certificates.certificate465004
+  have hc : titsFiveCheck () = true := Five.titsFive_check
   obtain ⟨hpair, hsg, -, -⟩ := titsFiveCheck_parts hc
   exact ⟨sound_pairData (pairCheck_parts hpair).1, hpair, hsg⟩
-
-theorem pairG_eq : pairG pairData titsS = titsD := titsD_eq_closure_titsS.symm
 
 theorem card_L : Nat.card L = 7800 := by
   obtain ⟨hS, hpair, -⟩ := parts
@@ -52,10 +52,10 @@ theorem eq_conj_of_pairP_le {Y : Subgroup (Equiv.Perm (Fin 1755))}
     (hPY : R ≤ Y) (hYD : Y ≤ titsD) (hY : Y ≠ titsD)
     (hN : ¬ Nat.card Y ∣ 1200) :
     ∃ a ∈ titsD, Y = L.map (MulAut.conj a).toMonoidHom := by
-  have hc : titsFiveCheck () = true := Certificates.certificate465004
+  have hc : titsFiveCheck () = true := Five.titsFive_check
   obtain ⟨hS, hpair, hsg⟩ := parts
   obtain ⟨-, -, hN', -, -, hCover, -, -⟩ := pairCheck_parts hpair
-  have hG := pairG_eq
+  have hG := CFSG.LocalAnalysis.UniquenessCase.UC6.TitsCore.pairG_eq
   by_cases hYN : Y ≤ pairN pairData titsS
   · exfalso
     apply hN
@@ -86,11 +86,11 @@ theorem eq_conj_of_card {Y : Subgroup (Equiv.Perm (Fin 1755))} (hYD : Y ≤ tits
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨hS, hpair, -⟩ := parts
   have hP := (pairCheck_parts hpair).2.1
-  have hPD : R ≤ titsD := fun x hx => pairG_eq ▸ pairP_le_pairG hx
+  have hPD : R ≤ titsD := fun x hx => CFSG.LocalAnalysis.UniquenessCase.UC6.TitsCore.pairG_eq ▸ pairP_le_pairG hx
   have hP25 : Nat.card R = 5 ^ 2 := (card_pairP hS hP).trans rfl
   have hD : Nat.card titsD = 5 ^ 2 * 718848 := card_titsD.trans (by norm_num)
   let S : Sylow 5 titsD := Sylow.ofCard (R.subgroupOf titsD) (by
-    rw [card_subgroupOf_of_le hPD, hP25]
+    rw [CFSG.natCard_subgroupOf hPD, hP25]
     exact card_eq_pow_factorization hD (by norm_num))
   have hSc : (S : Subgroup titsD) = R.subgroupOf titsD := Sylow.coe_ofCard _ _
   have hinv : ∀ (g : titsD) (X : Subgroup titsD),
@@ -125,7 +125,7 @@ theorem eq_conj_of_card {Y : Subgroup (Equiv.Perm (Fin 1755))} (hYD : Y ≤ tits
     have hcard : Nat.card (X.map titsD.subtype) = Nat.card X :=
       Subgroup.card_map_of_injective titsD.subtype_injective
     exact eq_conj_of_pairP_le hPX (Subgroup.map_subtype_le X) hne (by rwa [hcard])
-  have hcY : Nat.card (Y.subgroupOf titsD) = Nat.card Y := card_subgroupOf_of_le hYD
+  have hcY : Nat.card (Y.subgroupOf titsD) = Nat.card Y := CFSG.natCard_subgroupOf hYD
   have hne : Y.subgroupOf titsD ≠ ⊤ := by
     intro h
     apply hY

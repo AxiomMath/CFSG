@@ -60,6 +60,10 @@ import CFSG.RankThree.PartOne.S12K.Rigidity
 import CFSG.LieType.Ree.LargeReeEightTorus
 import CFSG.LocalAnalysis.UniquenessCase.UC22S22b
 import CFSG.LocalAnalysis.UniquenessCase.UC6R2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -79,15 +83,15 @@ theorem uc22p20g_two_part {m N : ℕ} {Z : ℕ → Prop} (hP : CFSG.Timmesfeld.O
     (hm : UC22P20gSmallOrder m) : N = 2 ∨ N = 3 ∨ N = 6 ∨ N = 8 := by
   obtain ⟨r, hr, hmr⟩ := hP.two
   rcases hm with rfl | rfl | rfl | rfl | rfl
-  · exact Or.inl (CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr (by decide : Odd 15)
+  · exact Or.inl (eq_of_pow_mul_odd hr (by decide : Odd 15)
       (hmr.symm.trans (by norm_num)))
-  · exact Or.inr (Or.inl (CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr (by decide : Odd 21)
+  · exact Or.inr (Or.inl (eq_of_pow_mul_odd hr (by decide : Odd 21)
       (hmr.symm.trans (by norm_num))))
-  · exact Or.inr (Or.inr (Or.inl (CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr
+  · exact Or.inr (Or.inr (Or.inl (eq_of_pow_mul_odd hr
       (by decide : Odd 315) (hmr.symm.trans (by norm_num)))))
-  · exact Or.inr (Or.inr (Or.inl (CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr
+  · exact Or.inr (Or.inr (Or.inl (eq_of_pow_mul_odd hr
       (by decide : Odd 975) (hmr.symm.trans (by norm_num)))))
-  · exact Or.inr (Or.inr (Or.inr (CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr
+  · exact Or.inr (Or.inr (Or.inr (eq_of_pow_mul_odd hr
       (by decide : Odd 3825) (hmr.symm.trans (by norm_num)))))
 
 theorem uc22p20g_big_not_small {m N : ℕ} {Z : ℕ → Prop}
@@ -110,22 +114,6 @@ section Helpers
 
 variable {X : Type} [Group X]
 
-theorem uc22p20g_nonab_of_quasisimple (hq : CFSG.Open.IsQuasisimple X) : ∃ a b : X, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
-theorem uc22p20g_center_bot_of_simple (hq : CFSG.Open.IsQuasisimple X) (hs : IsSimpleGroup X) :
-    Subgroup.center X = ⊥ := by
-  have := hs
-  exact uc22p22a_center_eq_bot (uc22p20g_nonab_of_quasisimple hq)
-
-theorem uc22p20g_card_quot_center_of_eq_bot (h : Subgroup.center X = ⊥) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card X :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).toEquiv
-
 theorem uc22p20g_normal_of_commuting {N₁ N₂ : Subgroup X} (hsup : N₁ ⊔ N₂ = ⊤)
     (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) : N₁.Normal := by
   have h3 : N₁ ⊔ N₂ ≤ Subgroup.normalizer (N₁ : Set X) := by
@@ -141,7 +129,7 @@ theorem uc22p20g_qs_simple (hnab : ∃ a b : X, a * b ≠ b * a) (hs : IsSimpleG
     CFSG.Open.IsQuasisimple X ∧ ¬ UC22P20gSmallOrder (Nat.card (X ⧸ Subgroup.center X)) := by
   have := hs
   refine ⟨uc22p22a_isQuasisimple_of_simple hnab, fun hm => ?_⟩
-  rw [uc22p20g_card_quot_center_of_eq_bot (uc22p22a_center_eq_bot hnab), hc] at hm
+  rw [card_quotient_center_of_eq_bot (center_eq_bot_of_nonabelian hnab), hc] at hm
   exact uc22p20g_big_not_small hP hN hm
 
 theorem uc22p20g_qs_classical (hnab : ∃ a b : X, a * b ≠ b * a) {t : StatedLieTag} {m n : ℕ}
@@ -203,7 +191,7 @@ theorem uc22p20g_qs_L2 (hnab : ∃ a b : X, a * b ≠ b * a) {n : ℕ} (hn : 2 <
   have hs := CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) h
   have := hs
   refine ⟨uc22p22a_isQuasisimple_of_simple hnab, fun hm => ?_⟩
-  rw [uc22p20g_card_quot_center_of_eq_bot (uc22p22a_center_eq_bot hnab),
+  rw [card_quotient_center_of_eq_bot (center_eq_bot_of_nonabelian hnab),
     h.card_eq_lieOrd (by norm_num)] at hm
   exact uc22p20g_ordA_one_not_small hn hm
 
@@ -415,13 +403,6 @@ theorem uc22p20g_shape_cases (hE : UC22P20gExcFacts) (hs : UC22P20gShape X)
   · exact Or.inr (uc22p20g_prod_of_szL2Product hn h)
   · exact Or.inr (uc22p20g_prod_of_square h)
 
-theorem uc22p20g_nonab_of_simple_card [IsSimpleGroup X] (h : ¬ (Nat.card X).Prime) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative X := ⟨⟨fun a b => hcon a b⟩⟩
-  exact h ((Group.is_simple_iff_prime_card (α := X)).1 inferInstance)
-
 theorem uc22p20g_not_quasisimple_of_commuting (hq : CFSG.Open.IsQuasisimple X)
     {N₁ N₂ : Subgroup X} (hsup : N₁ ⊔ N₂ = ⊤) (hcomm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a)
     (h₁ : ∃ a ∈ N₁, ∃ b ∈ N₁, a * b ≠ b * a) (h₂ : ∃ a ∈ N₂, ∃ b ∈ N₂, a * b ≠ b * a) :
@@ -468,9 +449,9 @@ theorem uc22p20g_small_facts (h : UC22P20gSmall X) :
       (by decide) h
     have := hs
     have hcard : Nat.card X = 60 := (h.card_eq_lieOrd (by norm_num)).trans (by decide)
-    have hnab := uc22p20g_nonab_of_simple_card (X := X) (by rw [hcard]; norm_num)
+    have hnab := exists_noncomm_of_simple_not_prime (S := X) (by rw [hcard]; norm_num)
     refine ⟨uc22p22a_isQuasisimple_of_simple hnab, ?_⟩
-    rw [uc22p20g_card_quot_center_of_eq_bot (uc22p22a_center_eq_bot hnab), hcard]
+    rw [card_quotient_center_of_eq_bot (center_eq_bot_of_nonabelian hnab), hcard]
     exact Or.inl rfl
   · refine ⟨h.1, ?_⟩
     rw [h.2.card_eq_lieOrd (by norm_num)]
@@ -487,7 +468,7 @@ theorem uc22p20g_small_facts (h : UC22P20gSmall X) :
   · obtain ⟨hs, hnab⟩ := uc22p22a_sp4_simple X 2 h
     have := hs
     refine ⟨uc22p22a_isQuasisimple_of_simple hnab, ?_⟩
-    rw [uc22p20g_card_quot_center_of_eq_bot (uc22p22a_center_eq_bot hnab),
+    rw [card_quotient_center_of_eq_bot (center_eq_bot_of_nonabelian hnab),
       h.card_eq_lieOrd (by norm_num)]
     unfold UC22P20gSmallOrder
     decide
@@ -557,20 +538,20 @@ theorem uc22p20g_a5_not_shape (hE : UC22P20gExcFacts) [Finite X] (hs : UC22P20gS
     (hPc : Nat.card ↥P = 60) : False := by
   have := hPs
   have hPnab : ∃ a b : ↥P, a * b ≠ b * a :=
-    uc22p20g_nonab_of_simple_card (by rw [hPc]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [hPc]; norm_num)
   have hPq : CFSG.Open.IsQuasisimple ↥P := uc22p22a_isQuasisimple_of_simple hPnab
   have hnab : ∃ a b : X, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hPnab
     exact ⟨a, b, fun h => hab (Subtype.ext h)⟩
   rcases uc22p20g_shape_cases hE hs hnab with ⟨hq, hns⟩ | ⟨N₁, N₂, hsup, hcomm, h₁, h₂, hn₁, hn₂⟩
-  · rcases CFSG.Quasithin.A3.eq_top_or_le_center_of_subnormal
+  · rcases Monster.B.CTIB.subnormal_eq_top_or_le_center
       (CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq)
       (CFSG.Open.IsSubnormal.top_iff.mp hsn) with htop | hle
     · subst htop
       have hXs : IsSimpleGroup X := Subgroup.topEquiv.symm.isSimpleGroup
       have hX60 : Nat.card X = 60 := by rw [← Subgroup.card_top]; exact hPc
       refine hns ?_
-      rw [uc22p20g_card_quot_center_of_eq_bot (uc22p20g_center_bot_of_simple hq hXs), hX60]
+      rw [card_quotient_center_of_eq_bot (PartTwo.Inputs1719.r1asm_center_eq_bot hq hXs), hX60]
       exact Or.inl rfl
     · obtain ⟨a, b, hab⟩ := hPnab
       exact hab (Subtype.ext (Subgroup.mem_center_iff.1 (hle b.2) a))
@@ -581,13 +562,6 @@ theorem uc22p20g_a5_not_shape (hE : UC22P20gExcFacts) [Finite X] (hs : UC22P20gS
 end Components
 
 section Main
-
-theorem uc22p20g_two_le_of_isL2 {X : Type} [Group X] {n : ℕ} (h : IsL2 X n) : 2 ≤ n := by
-  obtain ⟨-, h1, -, h22, -⟩ := h.admissible
-  by_contra hlt
-  have hn1 : n = 1 := by omega
-  subst hn1
-  exact h22 rfl
 
 theorem uc22p20g_one_le_of_isSL3 {X : Type} [Group X] {n : ℕ} (h : IsSL3 X n) : 1 ≤ n := by
   obtain ⟨-, h1, -⟩ := h.2.admissible
@@ -605,7 +579,7 @@ theorem uc22p20g_three_le_of_nparam_calL (hE : UC22P20gExcFacts) {D : Data G} (h
   · rcases hsingle with hSz | hL2 | hSU3 | hSL3 | hSp4
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.three_le_of_lieModel_twistedB2 hSz
       omega
-    · have h2 := uc22p20g_two_le_of_isL2 hL2
+    · have h2 := two_le_of_isL2 hL2
       obtain rfl : n = 2 := by omega
       exact uc22p20g_small_not_shape hE (Or.inl hL2) hshape
     · have h2 := uc22p22a_two_le_of_isU3 hSU3.2
@@ -621,7 +595,7 @@ theorem uc22p20g_three_le_of_nparam_calL (hE : UC22P20gExcFacts) {D : Data G} (h
   · rcases hall L₁ (by simp) with hSz | hL2 | ⟨h3, -⟩
     · have := CFSG.LocalAnalysis.EvenBN.GMSK.three_le_of_lieModel_twistedB2 hSz
       omega
-    · have h2 := uc22p20g_two_le_of_isL2 hL2
+    · have h2 := two_le_of_isL2 hL2
       obtain rfl : n = 2 := by omega
       have hsubn : CFSG.Open.IsSubnormal L₁ L := hL₁.1
       have hle : L₁ ≤ L := uc22p22a_le_of_isSubnormal hsubn

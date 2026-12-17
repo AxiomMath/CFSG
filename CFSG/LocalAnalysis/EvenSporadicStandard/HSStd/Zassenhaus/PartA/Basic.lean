@@ -3,6 +3,8 @@ module
 public import CFSG.Open.FusionDefs
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Wreath
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -46,10 +48,6 @@ theorem fusionOddCore_eq_standardComponentOddCore (H : Type*) [Group H] :
 theorem fusionOddCoreOf_eq (H : Subgroup G) :
     Open.fusionOddCoreOf H = (Open.fusionOddCore ↥H).map H.subtype := rfl
 
-theorem fusionOddCoreOf_le (H : Subgroup G) : Open.fusionOddCoreOf H ≤ H := by
-  rintro _ ⟨a, -, rfl⟩
-  exact a.2
-
 end OddCore
 
 section SgnProd
@@ -65,7 +63,7 @@ open Equiv
       ext ⟨a, b⟩
       simp only [MonoidHom.comp_apply, MonoidHom.mul_apply, MulEquiv.coe_toMonoidHom,
         MonoidHom.one_apply]
-      obtain h | h := zmod2_cases g
+      obtain h | h := zmodTwo_cases g
       · subst h
         simp [swapHom]
       · subst h
@@ -83,5 +81,77 @@ theorem sgnProd_tau : sgnProd (tau : Wr2 (Perm (Fin 5))) = 1 := by
 theorem mem_DE4 {w : Wr2 (Perm (Fin 5))} : w ∈ DE4 ↔ sgnProd w = 1 := MonoidHom.mem_ker
 
 end SgnProd
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_Vsub_iff {t u : G} (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) {y : G} :
+    y ∈ Vsub t u ↔ y = 1 ∨ y = t ∨ y = u ∨ y = t * u := by
+  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
+  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
+  have hut : u * t = t * u := htu.symm
+  have e1 : t * (t * u) = u := by rw [← mul_assoc, ht, one_mul]
+  have e2 : u * (t * u) = t := by rw [← mul_assoc, hut, mul_assoc, hu, mul_one]
+  have e3 : t * u * t = u := by rw [mul_assoc, hut, ← mul_assoc, ht, one_mul]
+  have e4 : t * u * u = t := by rw [mul_assoc, hu, mul_one]
+  have e5 : t * u * (t * u) = 1 := by rw [← mul_assoc, e3, hu]
+  constructor
+  · intro hy
+    let M : Subgroup G :=
+      { carrier := {y | y = 1 ∨ y = t ∨ y = u ∨ y = t * u}
+        one_mem' := Or.inl rfl
+        mul_mem' := by
+          rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
+            simp [ht, hu, hut, e1, e2, e3, e4, e5]
+        inv_mem' := by
+          rintro x (rfl | rfl | rfl | rfl)
+          · simp
+          · simp [hti]
+          · simp [hui]
+          · simp [mul_inv_rev, hti, hui, hut] }
+    have hle : Vsub t u ≤ M :=
+      sup_le ((zpowers_le).2 (Or.inr (Or.inl rfl))) ((zpowers_le).2 (Or.inr (Or.inr (Or.inl rfl))))
+    exact hle hy
+  · rintro (h | h | h | h) <;> subst h
+    · exact one_mem _
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem commute_Vsub {t u c : G} (h1 : c * t = t * c) (h2 : c * u = u * c) :
+    ∀ y ∈ Vsub t u, c * y = y * c := by
+  have hle : Vsub t u ≤ Cen c :=
+    sup_le ((zpowers_le).2 (mem_Cen.2 h1.symm)) ((zpowers_le).2 (mem_Cen.2 h2.symm))
+  intro y hy
+  exact (mem_Cen.1 (hle hy)).symm
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_centralizer_Vsub {t u c : G} :
+    c ∈ centralizer ((Vsub t u : Subgroup G) : Set G) ↔ c * t = t * c ∧ c * u = u * c := by
+  constructor
+  · intro hc
+    exact ⟨(mem_centralizer_iff.1 hc t (Subgroup.mem_sup_left (mem_zpowers t))).symm,
+      (mem_centralizer_iff.1 hc u (Subgroup.mem_sup_right (mem_zpowers u))).symm⟩
+  · rintro ⟨h1, h2⟩
+    exact mem_centralizer_iff.2 fun y hy => (commute_Vsub h1 h2 y hy).symm
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA

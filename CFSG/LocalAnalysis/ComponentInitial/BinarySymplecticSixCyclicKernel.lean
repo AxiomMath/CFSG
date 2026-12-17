@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpComm
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionKernel
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStar
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixModelTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -54,17 +59,6 @@ section Product
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_of_normal {L H : Subgroup G} (hLH : L ≤ H) (hLn : (L.subgroupOf H).Normal)
-    {h : G} (hh : h ∈ H) : L.map (MulAut.conj h).toMonoidHom = L := by
-  have hmem : ∀ {k : G}, k ∈ H → ∀ x ∈ L, k * x * k⁻¹ ∈ L := fun {k} hk x hx => by
-    have := hLn.conj_mem ⟨x, hLH hx⟩ (mem_subgroupOf.2 hx) ⟨k, hk⟩
-    rwa [mem_subgroupOf] at this
-  refine le_antisymm ?_ fun x hx => ⟨h⁻¹ * x * h, by simpa using hmem (inv_mem hh) x hx, ?_⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hmem hh x hx
-  · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 @[expose] def conjRestrict (L : Subgroup G) (h : G) (hL : L.map (MulAut.conj h).toMonoidHom = L) :
     MulAut L :=
   ((MulAut.conj h).subgroupMap L).trans (MulEquiv.subgroupCongr hL)
@@ -77,7 +71,7 @@ theorem sup_eq_of_inner {L H T : Subgroup G} (hLH : L ≤ H) (hLn : (L.subgroupO
     (hinner : ∀ α : MulAut L, ∃ l : L, α = MulAut.conj l)
     (hT : centralizer (L : Set G) ⊓ H = T) : L ⊔ T = H := by
   refine le_antisymm (sup_le hLH (hT ▸ inf_le_right)) fun h hh => ?_
-  obtain ⟨l, hl⟩ := hinner (conjRestrict L h (map_conj_eq_of_normal hLH hLn hh))
+  obtain ⟨l, hl⟩ := hinner (conjRestrict L h (map_conj_eq_of_mem_of_normal hLH hLn hh))
   have hc : (l : G)⁻¹ * h ∈ T := by
     rw [← hT]
     refine Subgroup.mem_inf.2 ⟨mem_centralizer_iff.2 fun x hx => ?_,
@@ -89,7 +83,7 @@ theorem sup_eq_of_inner {L H T : Subgroup G} (hLH : L ≤ H) (hLn : (L.subgroupO
       _ = (l : G)⁻¹ * h * x := by group
   have : h = l * ((l : G)⁻¹ * h) := by group
   rw [this]
-  exact mul_mem (mem_sup_left l.2) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right hc)
 
 end Product
 
@@ -130,7 +124,7 @@ theorem centralizer_eq_top_of_isolated {G : Type} [Group G] [Finite G]
       refine le_antisymm hPS fun x hx => ?_
       have : (⟨x, hx⟩ : S) ∈ PG.subgroupOf S := htop ▸ mem_top _
       exact this
-    obtain ⟨n, hn, hnU⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hn, hnU⟩ := exists_mem_notMem_of_lt
       (p_group_normalizer_condition S.isPGroup hlt)
     set Q : Subgroup G :=
       (normalizer ((PG.subgroupOf S : Subgroup S) : Set S)).map (S : Subgroup G).subtype
@@ -242,11 +236,6 @@ theorem range_mulProd {L T : Subgroup G} (hT : T ≤ centralizer (L : Set G)) :
   · rintro ⟨l, hl, s, hs, rfl⟩
     exact ⟨(⟨l, hl⟩, ⟨s, hs⟩), rfl⟩
 
-theorem card_sup_eq_mul {L T : Subgroup G} (hT : T ≤ centralizer (L : Set G)) (hLT : L ⊓ T = ⊥) :
-    Nat.card (L ⊔ T : Subgroup G) = Nat.card L * Nat.card T := by
-  rw [← range_mulProd hT, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective (mulProd_injective hT hLT)).toEquiv).symm
-
 @[expose] noncomputable def projL {L T : Subgroup G} (hT : T ≤ centralizer (L : Set G))
     (hLT : L ⊓ T = ⊥) : (L ⊔ T : Subgroup G) →* L :=
   (MonoidHom.fst L T).comp ((MonoidHom.ofInjective (mulProd_injective hT hLT)).symm.toMonoidHom.comp
@@ -332,17 +321,13 @@ theorem standard_binary_symplectic_six_initial {G : Type} [Group G] [Finite G]
     apply hLn
     refine ⟨fun n hn g => ?_⟩
     have hgH : g ∈ centralizer ({(t : G)} : Set G) := htop ▸ mem_top g
-    have h := map_conj_eq_of_normal hLH hLnH hgH
+    have h := map_conj_eq_of_mem_of_normal hLH hLnH hgH
     rw [← h]
     exact ⟨n, hn, rfl⟩
 
 section Kernel
 
 variable {G : Type*} [Group G]
-
-theorem orderOf_inv_mul_mul (g z : G) : orderOf (g⁻¹ * z * g) = orderOf z := by
-  have h : g⁻¹ * z * g = MulAut.conj g⁻¹ z := by rw [MulAut.conj_apply, inv_inv]
-  rw [h, MulEquiv.orderOf_eq]
 
 theorem card_le_two_of_le_isCyclic [Finite G] {C M : Subgroup G} (hC : IsCyclic C) (hMC : M ≤ C)
     (hM : ∀ x ∈ M, x ^ 2 = 1) : Nat.card M ≤ 2 := by
@@ -370,7 +355,7 @@ theorem inf_map_conj_eq_bot [Finite G] {T : Subgroup G} {z : G}
   obtain ⟨t, htT, htw⟩ := mem_map.1 (Subgroup.mem_inf.1 w.2).2
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at htw
   have ht2 : orderOf t = 2 := by
-    rw [← orderOf_inv_mul_mul g t, htw, hw2]
+    rw [← orderOf_conj_inv g t, htw, hw2]
   rw [huniq t htT ht2, hwz] at htw
   exact hne htw
 
@@ -396,7 +381,7 @@ theorem standard_binary_symplectic_six_sylow_eq {G : Type} [Group G] [Finite G]
     rwa [hz] at h
   have hzL : z ∈ centralizer (L : Set G) := hTC hzT
   set y := g⁻¹ * z * g with hy
-  have hy2 : orderOf y = 2 := by rw [hy, orderOf_inv_mul_mul, hz]
+  have hy2 : orderOf y = 2 := by rw [hy, orderOf_conj_inv, hz]
   obtain ⟨u, huL, s, hsT, hus⟩ := (mem_sup_of_le_centralizer hTC).1 (hsup ▸ hgH)
   have hcomm : u * s = s * u := mem_centralizer_iff.1 (hTC hsT) u huL
   have hy2' : y ^ 2 = 1 := by
@@ -422,7 +407,7 @@ theorem standard_binary_symplectic_six_sylow_eq {G : Type} [Group G] [Finite G]
   obtain ⟨hA₀e, hA₀c, hA₀C, -⟩ := pullSub_radical hb hnd hV φ₀ hW' hd'
   have hA₀L : A₀ ≤ L := pullSub_le φ₀ _
   have hA₀comm : ∀ a ∈ A₀, ∀ a' ∈ A₀, a * a' = a' * a := fun a ha a' ha' =>
-    mul_comm_of_isElementaryAbelian hA₀e ha ha'
+    Sporadic.LySchreier.ea_comm hA₀e ha ha'
   have hTGcomm : ∀ t ∈ TG, ∀ t' ∈ TG, t * t' = t' * t := by
     have : IsMulCommutative TG := IsCyclic.isMulCommutative
     exact fun t ht t' ht' => congrArg Subtype.val (this.is_comm.comm ⟨t, ht⟩ ⟨t', ht'⟩)
@@ -466,7 +451,7 @@ theorem standard_binary_symplectic_six_sylow_eq {G : Type} [Group G] [Finite G]
     rw [eq_bot_iff, ← hinf]
     exact inf_le_inf hA₀L hzTG
   have hPcard : Nat.card P = 128 := by
-    rw [hP, card_sup_eq_mul (hzTG.trans hTA₀) hA₀z, hA₀c, Nat.card_zpowers, hz]
+    rw [hP, card_sup_of_commute (hzTG.trans hTA₀) hA₀z, hA₀c, Nat.card_zpowers, hz]
   set Pc : Subgroup (K.map c.toMonoidHom) := (P.map c.toMonoidHom).subgroupOf (K.map c.toMonoidHom)
     with hPc
   set E₀ : Subgroup G := (Pc.map f).map L.subtype with hE₀
@@ -475,7 +460,7 @@ theorem standard_binary_symplectic_six_sylow_eq {G : Type} [Group G] [Finite G]
       card_map_of_injective c.injective, hPcard]
   have hPcsq : ∀ x ∈ P.map c.toMonoidHom, x ^ 2 = 1 := by
     rintro _ ⟨p, hp, rfl⟩
-    rw [← map_pow, pow_two, mul_self_of_isElementaryAbelian hPe hp, map_one]
+    rw [← map_pow, pow_two, Sporadic.LySchreier.ea_sq hPe hp, map_one]
   set fP : Pc →* L := f.comp Pc.subtype with hfP
   set ι : Pc →* G := (K.map c.toMonoidHom).subtype.comp Pc.subtype with hι
   have hιinj : Function.Injective ι := (subtype_injective _).comp (subtype_injective _)
@@ -542,11 +527,11 @@ theorem standard_binary_symplectic_six_sylow_eq {G : Type} [Group G] [Finite G]
     exact hkC
   have hTGsq : ∀ t ∈ TG, t ^ 2 = 1 := by
     intro t ht
-    have htK : c t ∈ K.map c.toMonoidHom := ⟨t, mem_sup_right ht, rfl⟩
+    have htK : c t ∈ K.map c.toMonoidHom := ⟨t, Subgroup.mem_sup_right ht, rfl⟩
     have h1 := hfE ⟨c t, htK⟩
     have h2 : (f ⟨c t, htK⟩ : G) ^ 2 = 1 := by
       rw [pow_two]
-      exact mul_self_of_isElementaryAbelian hE₀e h1
+      exact Sporadic.LySchreier.ea_sq hE₀e h1
     have h3 : f (⟨c t, htK⟩ ^ 2) = 1 := by
       rw [map_pow]
       exact Subtype.ext (by rw [SubgroupClass.coe_pow, h2, OneMemClass.coe_one])

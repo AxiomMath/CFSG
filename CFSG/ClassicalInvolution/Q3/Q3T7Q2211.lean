@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7Q22SecC
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2210
 public import CFSG.ClassicalInvolution.Asc77.AscC22P11
 public import CFSG.ClassicalInvolution.Asc77.AscC22P2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,9 +71,9 @@ theorem sectionConnected_of_hyp22 (h4 : Q3T8.Asc77.Hyp22FourTwins) (hF : Q3T8.As
   have hMz : Q3T8.Generic.IsClassicalMember K₃ z := Q3T8.Asc77.isClassicalMember_of_twin hΩ hK₃Ω
       hzK₃
   have hnc : ¬ ({u₁ * u₂} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hc1
+    not_subset_center_of_ne_one (Q3T8.Asc77.exists_noncomm_of_isClassicalMember hMz) hc1
   have hcA : IsPGroup 2 (Subgroup.zpowers (u₁ * u₂)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+      isPGroup_two_zpowers_of_sq hc2
   have hL : Q3T8.Asc77.LayerOrthType Ω (u₁ * u₂) 6 (piSign 3 1) :=
       Q3T8.Asc77.c22_8X_layer_of_inputs h4 hF h
   exact Q3T8.Asc77.C22G.sectionConnected_of_layer hΩ hcA
@@ -169,9 +172,9 @@ theorem mem_normalizer_alpha_of_frame (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.A
   have hcg := Q3T8.Asc77.S22.comm_gen hs
   set u : G := g₀ * g₁ with hu
   set w : G := g₁ * g₂ with hwdef
-  have huB : u ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := T7B.mem_closure_fst
-  have hzB : z ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := T7B.mem_closure_snd
-  have hwB : w ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := T7B.mem_closure_thd
+  have huB : u ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := mem_closure_fst
+  have hzB : z ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := mem_closure_snd
+  have hwB : w ∈ Subgroup.closure ({g₀ * g₁, z, g₁ * g₂} : Set G) := mem_closure_thd
   have cuz : u * z = z * u := hcg u (by simp [hu]) z (by simp)
   have cuw : u * w = w * u := hcg u (by simp [hu, hwdef]) w (by simp [hwdef])
   have czw : z * w = w * z := hcg z (by simp) w (by simp [hwdef])
@@ -222,7 +225,7 @@ theorem mem_normalizer_alpha_of_frame (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.A
     have hyw'' : y * w' * y⁻¹ = w' := by rw [hyw']; group
     have hconj : conjSub y (Subgroup.closure ({u, w'} : Set G)) =
         Subgroup.closure ({u, w'} : Set G) := by
-      rw [T7A.conjSub_closure_pair, hyu', hyw'']
+      rw [Asc77.conjSub_closure_pair, hyu', hyw'']
     have := mem_normalizer_alphaOf_of_conjSub_eq hconj
     rwa [hα] at this
   rcases hw with h1 | h1
@@ -305,7 +308,7 @@ theorem oddCore_centralizer_le_normalizer_alpha
       _ = (n⁻¹ * z * n * z)⁻¹ := by
         simp only [mul_inv_rev, inv_inv, hzi, mul_assoc]
   obtain ⟨s, hsm, hss⟩ := T7J.exists_sq_mem_zpowers (hodd m hmα)
-  have hzs : z * s * z⁻¹ = s⁻¹ := T7J.conj_inv_of_mem_zpowers hzm hsm
+  have hzs : z * s * z⁻¹ = s⁻¹ := OddStandard.SmallF3.Omega.sec4F_conj_zpowers_eq_inv hzm hsm
   have hsα : s ∈ α₀ := (Subgroup.zpowers_le.mpr hmα) hsm
   have hzn : z * n * z⁻¹ = n * m := by
     rw [hm, hzi]
@@ -553,7 +556,7 @@ theorem fuseFrame_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp5
     hP123.to_sup_of_normal_right' h4.2.1 (sup_le (sup_le
       (T7A.le_normalizer_of_commutes c14.symm) (T7A.le_normalizer_of_commutes c24.symm))
       (T7A.le_normalizer_of_commutes c34.symm))
-  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T7.modU_toGen3 hΩ) hP
+  obtain ⟨W, hW, hWD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T6D.hypGen_of_modU hΩ) hP
   have hD₁ : R₁ ∈ DSet Ω W := hWD R₁ (mem_RSet_of_isSylow2In hK h1)
     (le_sup_left.trans (le_sup_left.trans le_sup_left))
   have hD₂ : R₂ ∈ DSet Ω W := hWD R₂ (mem_RSet_of_isSylow2In hK' h2)
@@ -623,7 +626,7 @@ theorem fuseFrame_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp5
     have hmem : g i ∈ (ρ i).R ⊓ W := by rw [h1]; exact (hg i).1
     exact hmem.1
   have hgsq : ∀ i, g i * g i = z := fun i =>
-    sq_eq_involution_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
+    Uniform.U4.mul_self_eq_of_orderOf_four (hzρ i) (hg i).1.1 (hg i).2
   have hzW : z ∈ W := c.mem_W_of_isUniqueInvolution (ρ 0) (hzρ 0)
   have htW : t ∈ W := c.mem_W_of_isUniqueInvolution σ ht
   have hcomm : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := fun x hx y hy => c.comm_W x hx y hy
@@ -633,7 +636,7 @@ theorem fuseFrame_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp5
           rw [mul_assoc, ← mul_assoc (g 1), ← hcomm _ (hgW 0) _ (hgW 1)]; group
       _ = 1 := by rw [hgsq 0, hgsq 1]; exact (hzρ 0).sq
   have hc2 : IsPGroup 2 (Subgroup.zpowers (g 0 * g 1)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2
+      isPGroup_two_zpowers_of_sq hu2
   have hg0R₁ : g 0 ∈ R₁ := by simpa [hρ0R] using hgR 0
   have hg1R₂ : g 1 ∈ R₂ := by simpa [hρ1R] using hgR 1
   have hR₃C : R₃ ≤ Subgroup.centralizer ({g 0 * g 1} : Set G) := by
@@ -1004,8 +1007,8 @@ theorem frame_at_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51
   obtain ⟨a, a', ha, ha', ha4, ha'4, haa', R, R', b, b', y, hR, hR', hRR', hRc, hR'c, hbR, hb'R',
     hb4, hb'4, hbz, hb'z, hy, hyz, htz, hzt, hyα⟩ :=
       Q3T8.Asc77.C22P.fuseFrame_alpha h51z h51u hs hK₄ h41 h42 h43 hμ
-  have haz : a * a = z := sq_eq_involution_of_orderOf_four hz ha ha4
-  have ha'z : a' * a' = z := sq_eq_involution_of_orderOf_four hz' ha' ha'4
+  have haz : a * a = z := Uniform.U4.mul_self_eq_of_orderOf_four hz ha ha4
+  have ha'z : a' * a' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' ha' ha'4
   have haa2 : (a * a') * (a * a') = 1 := by
     calc (a * a') * (a * a') = (a * a) * (a' * a') := by
           rw [mul_assoc, ← mul_assoc a' a a', ← haa']; group
@@ -1046,7 +1049,7 @@ theorem frame_at_alpha (h51z : CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.Hyp22Hyp51
   
   have hα : alphaOf (Subgroup.closure ({u₁ * u₂, z} : Set G)) =
       conjSub c (alphaOf (Subgroup.closure ({a * a', z} : Set G))) := by
-    have e := T7A.conjSub_closure_pair c (a * a') z
+    have e := Asc77.conjSub_closure_pair c (a * a') z
     rw [hcz, hconj] at e
     rw [← e, alphaOf_conjSub]
   rw [hα, mem_normalizer_iff_conjSub_eq]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233ComponentsLemma
 public import CFSG.RankThree.PartTwo.Sec21.Item233TablesL44
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -204,17 +207,13 @@ theorem permAut_mem_starOf (σ : Equiv.Perm (Fin 4)) :
   rw [normalizerMonoidHom_coe_apply, permAut_apply]
   exact permSL_conj σ a
 
-theorem comm_identity_aux {P : Type*} [Group P] (hP : ∀ x y : P, x * y = y * x) (x y p q : P) :
-    y * x * (p * q) = x * p * (y * q) := by
-  rw [hP y x, mul_assoc x y, mul_assoc x p, ← mul_assoc y p, hP y p, mul_assoc p y q]
-
 @[expose] def commHomL44 {P : Type*} [Group P] (hP : ∀ x y : P, x * y = y * x) (φ : MulAut P) :
     P →* P where
   toFun a := a⁻¹ * φ a
   map_one' := by simp
   map_mul' a b := by
     simp only [mul_inv_rev, map_mul]
-    exact comm_identity_aux hP _ _ _ _
+    exact mul_mul_mul_comm_D4 hP _ _ _ _
 
 theorem commHomL44_ker {P : Type*} [Group P] (hP : ∀ x y : P, x * y = y * x) (φ : MulAut P) :
     (commHomL44 hP φ).ker = fixedSubgroupOf φ := by
@@ -251,16 +250,11 @@ theorem card_commOf_mul_fixed_A0 (φ : MulAut A0) :
   rw [← card_A0]
   exact card_commOf_mul_card_fixed A0_comm φ
 
-theorem ext_sum (v : Fin 3 → ZMod 3) : ∑ i, ext v i = 0 := by
-  rw [Fin.sum_univ_four]
-  change v 0 + v 1 + v 2 + -(v 0 + v 1 + v 2) = 0
-  exact add_neg_cancel _
-
 theorem fixed_iff_ext (σ : Equiv.Perm (Fin 4)) (v : Fin 3 → ZMod 3) :
     reindexSL σ (δ (Multiplicative.ofAdd v)) = δ (Multiplicative.ofAdd v) ↔
       ext v ∘ σ = ext v := by
   rw [reindexSL_δ]
-  have hs : ∑ i, (ext v ∘ σ) i = 0 := (Equiv.sum_comp σ (ext v)).trans (ext_sum v)
+  have hs : ∑ i, (ext v ∘ σ) i = 0 := (Equiv.sum_comp σ (ext v)).trans (CFSG.RankThree.PartTwo.Sec21.TablesL44.sum_ext v)
   constructor
   · intro h
     have h1 : res (ext v ∘ σ) = v := Multiplicative.ofAdd.injective (δ_injective h)
@@ -358,13 +352,6 @@ theorem fibre_pair_decide : ∀ i j a b : Fin 4, i ≠ j →
       a = b ∨ ((a = i ∨ a = j) ∧ (b = i ∨ b = j)) := by
   decide
 
-theorem perfect_hom_trivial {P A : Type*} [Group P] [CommMonoid A]
-    (hP : Group.IsPerfect P) (f : P →* A) (x : P) : f x = 1 := by
-  have h1 : commutator P ≤ (f.toHomUnits).ker := Group.Abelianization.commutator_le_ker _
-  rw [hP.commutator_eq_top] at h1
-  have h2 := MonoidHom.mem_ker.mp (h1 (Subgroup.mem_top x))
-  simpa using congrArg Units.val h2
-
 theorem entry_comm_ext (g : M) (v : Fin 3 → ZMod 3)
     (hv : g * δ (Multiplicative.ofAdd v) = δ (Multiplicative.ofAdd v) * g) (a b : Fin 4)
     (hab : (g : Matrix (Fin 4) (Fin 4) F4) a b ≠ 0) : ext v b = ext v a := by
@@ -396,7 +383,7 @@ theorem diag_eq_one_of_perfect {P : Subgroup M} (hP : Group.IsPerfect P) (k : Fi
           rw [hrow _ g.2 l hl, zero_mul]
         · simp }
   intro g hg
-  exact perfect_hom_trivial hP f ⟨g, hg⟩
+  exact StandardType.GGHalf.perfect_hom_eq_one hP f ⟨g, hg⟩
 
 theorem isIdOutside_of_perfect {i j : Fin 4} (hij : i ≠ j) {P : Subgroup M}
     (hP : Group.IsPerfect P)
@@ -791,7 +778,7 @@ theorem det_blkM_fibre_eq_one {v : Fin 3 → ZMod 3} {Q : Type*} [Group Q]
         simp only [map_mul, Matrix.SpecialLinearGroup.coe_mul]
         rw [blkM_mul_of_sat (satBlock_fibre (isBlockDiag_of_mem_centralizer (hf x)) κ),
           Matrix.det_mul] }
-  exact perfect_hom_trivial hQ Fdet q
+  exact StandardType.GGHalf.perfect_hom_eq_one hQ Fdet q
 
 theorem mem_iSup_fibre_of_perfect {v : Fin 3 → ZMod 3} {Q : Type*} [Group Q]
     (hQ : Group.IsPerfect Q) (f : Q →* M)
@@ -910,7 +897,7 @@ theorem exists_Phi {I A : Subgroup G} (hAI : A ≤ I) (hAe : IsElemAbelian 3 A)
     ∃ Φ : I ≃* M, (A.subgroupOf I).map Φ.toMonoidHom = A0 := by
   set e' : I ≃* M := e.trans equivSL with he'
   have hA'e : IsElemAbelian 3 ((A.subgroupOf I).map e'.toMonoidHom) :=
-    CFSG.RankThree.PartTwo.Sec21.isElemAbelian_map (isElemAbelian_subgroupOf hAe I) _
+    Quasithin.Vol2.Ch11.O10.isElemAbelian_map_hom (LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf hAe I) _
   have hcardA : Nat.card ((A.subgroupOf I).map e'.toMonoidHom) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective e'.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAI).toEquiv, hA]
@@ -963,9 +950,6 @@ theorem mem_normalizer_iff_Phi {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* M
         exact I.mul_mem (I.mul_mem (I.inv_mem y.2) hI) y.2
       exact ⟨fun h => absurd h hgA, fun h => absurd (hAI h) hyg⟩
 
-theorem normalizerMonoidHom_coe_apply_G {A : Subgroup G} (n : Subgroup.normalizer (A : Set G))
-    (c : A) : ((A.normalizerMonoidHom n c : A) : G) = (n : G) * (c : G) * (n : G)⁻¹ := rfl
-
 theorem congr_normalizer {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* M)
     (hΦA : (A.subgroupOf I).map Φ.toMonoidHom = A0) (n : Subgroup.normalizer (A : Set G))
     (hn : (n : G) ∈ I) :
@@ -978,7 +962,7 @@ theorem congr_normalizer {I A : Subgroup G} (hAI : A ≤ I) (Φ : I ≃* M)
   obtain ⟨c, rfl⟩ := (thetaA hAI Φ hΦA).surjective a'
   have hxy : (⟨((A.normalizerMonoidHom n c : A) : G), hAI (A.normalizerMonoidHom n c).2⟩ : I) =
       (⟨(n : G), hn⟩ : I) * ⟨(c : G), hAI c.2⟩ * (⟨(n : G), hn⟩ : I)⁻¹ :=
-    Subtype.ext (normalizerMonoidHom_coe_apply_G n c)
+    Subtype.ext (normalizerMonoidHom_val n c)
   rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulEquiv.trans_apply,
     normalizerMonoidHom_coe_apply, coe_thetaA hAI Φ hΦA, coe_thetaA hAI Φ hΦA, hxy, map_mul,
     map_mul, map_inv]
@@ -1044,39 +1028,6 @@ theorem mem_fixedInG_of {A : Subgroup G} {φ : MulAut A} {a : A} (h : φ a = a) 
     (a : G) ∈ fixedInG A φ :=
   Subgroup.mem_map.mpr ⟨a, by rw [mem_fixedSubgroupOf]; exact h, rfl⟩
 
-theorem mem_centralizer_zpowers_iff {b x : G} :
-    x ∈ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) ↔ b * x = x * b := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact h b (Subgroup.mem_zpowers b)
-  · intro h h' hh'
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (SetLike.mem_coe.mp hh')
-    exact ((show Commute b x from h).zpow_left k).eq
-
-theorem exists_gen_of_card_three [Finite G] {H : Subgroup G} (h : Nat.card H = 3) :
-    ∃ b ∈ H, b ≠ 1 ∧ H = Subgroup.zpowers b := by
-  have hne : ∃ x ∈ H, x ≠ 1 := by
-    by_contra hc
-    push Not at hc
-    have hbot : H = ⊥ := (Subgroup.eq_bot_iff_forall H).mpr hc
-    rw [hbot, Subgroup.card_bot] at h
-    exact absurd h (by norm_num)
-  obtain ⟨x, hxH, hx1⟩ := hne
-  have hzle : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hxH
-  have hdvd : Nat.card (Subgroup.zpowers x) ∣ 3 := by
-    rw [← h]
-    exact Subgroup.card_dvd_of_le hzle
-  rw [Nat.card_zpowers] at hdvd
-  have h3 : orderOf x = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h1
-    · exact absurd (orderOf_eq_one_iff.mp h1) hx1
-    · exact h1
-  refine ⟨x, hxH, hx1, ?_⟩
-  have hcard : Nat.card H ≤ Nat.card (Subgroup.zpowers x) :=
-    le_of_eq (by rw [Nat.card_zpowers, h3, h])
-  exact (Subgroup.eq_of_le_of_card_ge hzle hcard).symm
-
 theorem map_inf_centralizer_zpowers {I : Subgroup G} {K : Type*} [Group K] (Φ : I ≃* K)
     {b : G} (hb : b ∈ I) :
     ((I ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G)).subgroupOf I).map
@@ -1086,7 +1037,7 @@ theorem map_inf_centralizer_zpowers {I : Subgroup G} {K : Type*} [Group K] (Φ :
   constructor
   · rintro ⟨x, hx, rfl⟩
     have hx' := Subgroup.mem_subgroupOf.mp hx
-    rw [Subgroup.mem_inf, mem_centralizer_zpowers_iff] at hx'
+    rw [Subgroup.mem_inf, BrauerLinearThree.mem_centralizer_zpowers_iff] at hx'
     rw [MulEquiv.coe_toMonoidHom]
     show Φ x * Φ ⟨b, hb⟩ = Φ ⟨b, hb⟩ * Φ x
     rw [← map_mul, ← map_mul]
@@ -1094,7 +1045,7 @@ theorem map_inf_centralizer_zpowers {I : Subgroup G} {K : Type*} [Group K] (Φ :
   · intro hy
     obtain ⟨x, rfl⟩ := Φ.surjective y
     refine ⟨x, ?_, rfl⟩
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, mem_centralizer_zpowers_iff]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, BrauerLinearThree.mem_centralizer_zpowers_iff]
     refine ⟨x.2, ?_⟩
     have h2 : Φ (⟨b, hb⟩ * x) = Φ (x * ⟨b, hb⟩) := by
       rw [map_mul, map_mul]
@@ -1274,7 +1225,7 @@ theorem terminalRootComponentsL44 :
   intro G _ _ I A hAI hAe hT D hrefl hconj hcl B hBA hB3 X hX
   obtain ⟨⟨e⟩, hA⟩ := hT
   obtain ⟨Φ, hΦA⟩ := exists_Phi hAI hAe e hA
-  obtain ⟨b, -, hb1, rfl⟩ := exists_gen_of_card_three hB3
+  obtain ⟨b, -, hb1, rfl⟩ := AGLEmbeddingD2.exists_eq_zpowers_of_card_three hB3
   have hbA : b ∈ A := hBA (Subgroup.mem_zpowers b)
   have hbI : b ∈ I := hAI hbA
   have ha1 : (⟨b, hbA⟩ : A) ≠ 1 := fun h => hb1 (congrArg Subtype.val h)
@@ -1295,7 +1246,7 @@ theorem terminalRootComponentsL44 :
   have hPB : ∀ P : Subgroup G, P ≤ Subgroup.centralizer (fixedInG A ψ : Set G) →
       P ≤ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) := by
     intro P hPC x hx
-    exact mem_centralizer_zpowers_iff.mpr (Subgroup.mem_centralizer_iff.mp (hPC hx) b hbC)
+    exact BrauerLinearThree.mem_centralizer_zpowers_iff.mpr (Subgroup.mem_centralizer_iff.mp (hPC hx) b hbC)
   refine ⟨ψ, hψD, fun P hPI hPC hPperf => le_map_subtype_of_subgroupOf_le (le_inf hPI (hPB P hPC))
     (subgroupOf_le_of_perfect hAI Φ hΦA hψ hij hfib hHI hΦH hmemY hPI hPC hPperf)⟩
 

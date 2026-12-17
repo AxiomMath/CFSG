@@ -127,7 +127,7 @@ theorem spinAction_injective (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (h2 : (
 
 theorem range_leviHom_le (hn : 4 ≤ n) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     (leviHom n K).range ≤ (spinAction (quadMinus n K b c)).range := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K)
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K)
     (n := n - 1) (by omega)
   rw [range_spinAction_quadMinus_eq_commutator hn hirr, MonoidHom.range_eq_map,
     ← Group.IsPerfect.commutator_eq_top, commutator_def, Subgroup.map_commutator]

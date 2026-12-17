@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.S12.InputsSec15
 import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 
@@ -14,52 +18,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.ABGLocalTools (IsSylowOf exists_isSylowOf isSylowOf_of_card)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem isSylowOf_of_normalizer_le {p : ℕ} [Fact p.Prime] {S E M : Subgroup G}
-    (hSE : IsSylowOf p S E) (hEM : E ≤ M) (hN : normalizer (S : Set G) ≤ E) :
-    IsSylowOf p S M := by
-  obtain ⟨Q, hQ⟩ := (hSE.isPGroup.comap_subtype (K := M)).exists_le_sylow
-  obtain ⟨T, hT, hST⟩ : ∃ T : Subgroup G, IsSylowOf p T M ∧ S ≤ T :=
-    ⟨(Q : Subgroup M).map M.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hEM (hSE.le hx)⟩, hQ hx, rfl⟩⟩
-  by_cases hTS : S = T
-  · exact hTS ▸ hT
-  · exfalso
-    have hgrow := pGroup_proper_subgroup_lt_internal_normalizer p Fact.out T S hT.isPGroup
-      (lt_of_le_of_ne hST hTS)
-    have heq : T ⊓ normalizer (S : Set G) = S :=
-      hSE.eq_of_le (le_inf hST le_normalizer) (inf_le_right.trans hN) hT.isPGroup.to_inf_left
-    exact hgrow.ne heq.symm
-
-private theorem exists_mem_map_conj_eq_of_isSylowOf {p : ℕ} [Fact p.Prime] {A B M : Subgroup G}
-    (hA : IsSylowOf p A M) (hB : IsSylowOf p B M) :
-    ∃ m ∈ M, A.map (MulAut.conj m).toMonoidHom = B := by
-  obtain ⟨QA, rfl⟩ := hA
-  obtain ⟨QB, rfl⟩ := hB
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq M QA QB
-  refine ⟨m, m.2, ?_⟩
-  rw [← hm, sylow_conjugate_eq_map, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-private theorem one_le_pRank_of_isPGroup_of_ne_bot {p : ℕ} [Fact p.Prime] {Q : Subgroup G}
-    (hQ : IsPGroup p Q) (hne : Q ≠ ⊥) : 1 ≤ CFSG.Open.pRank p Q := by
-  have hdvd : p ∣ Nat.card Q :=
-    hQ.card_eq_or_dvd.resolve_left fun h => hne (Subgroup.card_eq_one.mp h)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  have hx' : orderOf (x : G) = p := (Subgroup.orderOf_coe x).trans hx
-  unfold CFSG.Open.pRank
-  refine le_csSup (pRank_set_bddAbove p (Fact.out : p.Prime).one_lt Q)
-    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
-  · obtain ⟨i, rfl⟩ := hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx', pow_orderOf_eq_one,
-      one_zpow]
-  · rw [Nat.card_zpowers, hx', pow_one]
-
-private theorem ne_bot_of_one_le_pRank {p : ℕ} (hp : 1 < p) {Q : Subgroup G}
-    (hQ : 1 ≤ CFSG.Open.pRank p Q) : Q ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨E, hE, -, hcard⟩ := pRank_attained p ⊥ hQ
-  rw [le_bot_iff.mp hE, Subgroup.card_bot] at hcard
-  exact (Nat.one_lt_pow (by omega) hp).ne' hcard.symm
 
 theorem isStronglyPEmbedded_of_normalizer_le {p : ℕ} [Fact p.Prime] {M : Subgroup G}
     (hM : M ≠ ⊤) (hpM : p ∣ Nat.card M)
@@ -94,10 +52,10 @@ theorem isStronglyPEmbedded_of_normalizer_le {p : ℕ} [Fact p.Prime] {M : Subgr
   have hS'M' : IsSylowOf p (S.map (MulAut.conj g⁻¹).toMonoidHom) M := by
     refine isSylowOf_of_card hS'M ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hSM'.card_eq]
-  obtain ⟨m, hmM, hm⟩ := exists_mem_map_conj_eq_of_isSylowOf hS'M' hSM'
+  obtain ⟨m, hmM, hm⟩ := UniquenessCase.PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hS'M' hSM'
   have hc : m * g⁻¹ ∈ normalizer (S : Set G) := by
     have : S.map (MulAut.conj (m * g⁻¹)).toMonoidHom = S := by
-      rw [← conjugate_map_mul S m g⁻¹]
+      rw [← szz_map_conj_mul S m g⁻¹]
       exact hm
     exact mem_normalizer_iff_map_conj_eq.mpr this
   have hg' : g⁻¹ ∈ M := by simpa using M.mul_mem (M.inv_mem hmM) (hN hc)
@@ -111,7 +69,7 @@ theorem normalizer_le_of_gamma_one_le {p : ℕ} [Fact p.Prime] {P : Sylow p G} {
   have h1 : 1 ≤ CFSG.Open.pRank p (Q.map (MulAut.conj (m : G)).toMonoidHom) := by
     rw [← pRank_eq_of_subgroup_equiv p (Fact.out : p.Prime).one_lt Q _
       (Q.equivMapOfInjective (MulAut.conj (m : G)).toMonoidHom (MulAut.conj (m : G)).injective)]
-    exact one_le_pRank_of_isPGroup_of_ne_bot hQp hQ
+    exact UniquenessCase.PartOne.Section8.covfacts_gamma_one_le_pRank hQp hQ
   have hN := (gamma_normalizer_le 1 p (P : Subgroup G) _ hm h1).trans hΓ
   intro x hx
   have hx' : (MulAut.conj (m : G)) x ∈ M := hN (by
@@ -128,7 +86,7 @@ theorem gamma_one_le_iff_isStronglyPEmbedded {p : ℕ} [Fact p.Prime] {P : Sylow
   · exact (P.isPGroup.card_eq_or_dvd.resolve_left fun h =>
       hP (Subgroup.card_eq_one.mp h)).trans (Subgroup.card_dvd_of_le hPM)
   · refine (gamma_le_iff 1 p (P : Subgroup G) M).mpr fun Q hQP hQ1 => ?_
-    exact hY.normalizer_le (ne_bot_of_one_le_pRank (Fact.out : p.Prime).one_lt hQ1)
+    exact hY.normalizer_le (AGL81TheoremCD.Section12.ne_bot_of_one_le_pRank (Fact.out : p.Prime).one_lt hQ1)
       (P.isPGroup.to_le hQP) (hQP.trans hPM)
 
 theorem IsWitnessGen.gamma_one_le_iff (hS : CFSG.LocalAnalysis.AGL81TheoremCD.StandingGen G)
@@ -138,10 +96,10 @@ theorem IsWitnessGen.gamma_one_le_iff (hS : CFSG.LocalAnalysis.AGL81TheoremCD.St
       CFSG.RankThree.PartOne.IsStronglyPEmbedded p M := by
   have : Fact p.Prime := ⟨hp.prime⟩
   have := hS.simple
-  have hP : (P : Subgroup G) ≠ ⊥ := ne_bot_of_one_le_pRank (Fact.out : p.Prime).one_lt
+  have hP : (P : Subgroup G) ≠ ⊥ := AGL81TheoremCD.Section12.ne_bot_of_one_le_pRank (Fact.out : p.Prime).one_lt
     (by have := hp.rank; omega)
   exact gamma_one_le_iff_isStronglyPEmbedded (hw.sylow_le hp)
-    (twoLocal_ne_top hS.nonab M hw.maxLocal.1) hP
+    (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hw.maxLocal.1) hP
 
 theorem IsWitness.gamma_one_le_iff (hS : Standing G) {p : ℕ} (hp : p ∈ rankThreeSigmaA G)
     {P : Sylow p G} {M : Subgroup G} (hw : IsWitness p P M) :

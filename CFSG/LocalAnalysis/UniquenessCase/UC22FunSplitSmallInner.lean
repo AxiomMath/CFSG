@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.ClassicalInvolution.Q3.Q3T6FaAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +18,7 @@ theorem mem_range_conj_of_odd_of_card_three (hF : Nat.card F = 3)
     α ∈ (MulAut.conj : SpecialLinearGroup (Fin 2) F →*
       MulAut (SpecialLinearGroup (Fin 2) F)).range := by
   classical
-  obtain ⟨ρ⟩ := CFSG.ClassicalInvolution.Q3.Q3T6.Fa.nonempty_ringEquiv_zmod_three hF
+  obtain ⟨ρ⟩ := nonempty_ringEquiv_zmod_three hF
   let e : SpecialLinearGroup (Fin 2) F ≃* SpecialLinearGroup (Fin 2) (ZMod 3) :=
     CFSG.ClassicalInvolution.Disconnected.AschTight.S19K.slMap2 ρ
   let β : MulAut (SpecialLinearGroup (Fin 2) (ZMod 3)) := MulAut.congr e α

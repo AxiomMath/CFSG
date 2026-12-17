@@ -54,7 +54,7 @@ theorem exists_conj_normalizer (hF : Nat.card F = 4) {P : Subgroup (PGL3 F)}
   obtain ⟨⟨-, S, hS, hNS⟩, hPt, hmax⟩ := hP
   obtain ⟨c₀, rfl⟩ := exists_conj_S0P hF hS
   have hS0 : CFSG.QuasithinUnique.IsSylowTwoOf (S0P F) ⊤ := by
-    have := isSylowTwoOf_map (MulAut.conj c₀⁻¹) hS
+    have := F431.U42.isSylowTwoOf_top_map' (MulAut.conj c₀⁻¹) hS
     rwa [Subgroup.map_map, show (MulAut.conj c₀⁻¹).toMonoidHom.comp (MulAut.conj c₀).toMonoidHom =
       MonoidHom.id _ by ext x; simp [MulAut.conj_apply, mul_assoc], Subgroup.map_id] at this
   have hconj : ∀ Q : Subgroup (PGL3 F),

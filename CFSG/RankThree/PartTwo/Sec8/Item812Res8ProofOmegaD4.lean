@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofTransport
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,7 +37,7 @@ theorem autFix_conj_eq_centralizer {M : Type*} [Group M] (w : M) :
 noncomputable def perfectResidualCongr {A B : Type*} [Group A] [Group B] (φ : A ≃* B) :
     perfectResidual A ≃* perfectResidual B :=
   ((perfectResidual A).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv φ))
+    (MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv φ))
 
 noncomputable def inSubgroupPerfectResidualEquiv {H : Type} [Group H] (C : Subgroup H) :
     inSubgroup perfectResidual C ≃* perfectResidual C :=
@@ -133,7 +136,7 @@ theorem pair89OmegaD4_of (h45 : Sec4.Item4_5) (hS : Item86ResProof.KF86D4ShiftCo
     rw [← himg, Nat.card_congr ι.toEquiv]
     exact Item87Proof.card_projSL_two_three hm'1
   obtain ⟨-, K, _, _, σ, hK, hσ, ⟨E⟩⟩ := Item812Res7.exists_trialityD4_model hD
-  have hinj := Item812Res7.conj_injective_of_center_trivial
+  have hinj := conj_injective_of_center_bot
     (exceptional_fixed_center_trivial TwistTag.D4 K σ)
   have hxout : InducesOuterTheta x Le := by
     rcases hxk with hk | hk
@@ -191,7 +194,7 @@ theorem pair89OmegaD4_of (h45 : Sec4.Item4_5) (hS : Item86ResProof.KF86D4ShiftCo
     have hcard : Nat.card (Le ⧸ aschbacherSolvableCore 3 Le) =
         2 ^ (3 * m') * ((2 ^ (3 * m')) ^ 2 - 1) := by
       rw [← hres, hC, inSubgroup, Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        KFacts.perfectResidual_eq_top_of_isPerfect
+        LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect
           (hperf.ofSurjective (f := (Subgroup.topEquiv).symm.toMonoidHom)
             (MulEquiv.surjective _)),
         Subgroup.card_top, Subgroup.card_top]
@@ -204,7 +207,7 @@ theorem pair89OmegaD4_of (h45 : Sec4.Item4_5) (hS : Item86ResProof.KF86D4ShiftCo
     exact (Item86ResProof.sigD4_of_isoTrialityD4 hm'1 hD).profile.ne_of_ne hodd2
       (by omega) hcard
   obtain ⟨v, hv1, hv2, hτv, hvw⟩ := hV m' hodd K σ hK hσ _ w hτ3 hτin
-    (Item812Res7.apply_eq_of_commute_conj hinj hττc) hw3 hres'
+    (apply_eq_of_commute hinj hττc) hw3 hres'
   have hclass : ∀ (y : G) (hy : y ∈ Subgroup.normalizer (Le : Set G)),
       Sec4.IsStdGraphFieldConj σ (inducedAutHom Le E ⟨y, hy⟩) →
         IsoGTwoEven (barCentralizer (Subgroup.zpowers y) Le) m' := by
@@ -215,7 +218,7 @@ theorem pair89OmegaD4_of (h45 : Sec4.Item4_5) (hS : Item86ResProof.KF86D4ShiftCo
     fun y hy hyout => Or.inr (KFacts.InducesStdKind.triality m' hm'1 _ hK σ hσ
       (KFacts.inducesKindTriality_graphField hm'1 hK hσ Le (h3 y hy) hyout E))
   rcases Item812Res7.isStdGraphFieldConj_or_shift hS hK hσ hτ3 hτin (orderOf_eq_prime hw3 hw1)
-    (Item812Res7.apply_eq_of_commute_conj hinj hττc) hv1 hv2 hτv hvw with hstd | ⟨ε, -, hstd⟩
+    (apply_eq_of_commute hinj hττc) hv1 hv2 hτv hvw with hstd | ⟨ε, -, hstd⟩
   · exact ⟨x, hxA, hxk, hclass x hxN hstd⟩
   · have hεA : x * d ^ ε ∈ A := A.mul_mem hxA (A.zpow_mem hdA ε)
     have hεN : x * d ^ ε ∈ Subgroup.normalizer (Le : Set G) := hAN hεA

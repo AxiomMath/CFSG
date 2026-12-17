@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactJ4M3Q
 public import CFSG.Quasithin.H13.KGFactA314J4
 public import CFSG.Quasithin.H13.KGFactT3J4Lat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -374,7 +376,7 @@ theorem pCoreOf_le_centralizer_V0 : pCoreOf 2 M3 ≤ Subgroup.centralizer (V0 : 
   have hqM : q ∈ M3 := CFSG.LieType.BorelTits.pCoreOf_le 2 M3 hq
   have h1 : α ⟨q, hqM⟩ ∈ ((pCoreOf 2 M3).subgroupOf M3).map α := ⟨⟨q, hqM⟩, hq, rfl⟩
   rw [himg, Subgroup.mem_bot] at h1
-  exact (normalizerMonoidHom_eq_one_iff' V0 ⟨q, hqM⟩).mp h1
+  exact (normalizerMonoidHom_eq_one_iff_mem_centralizer V0 ⟨q, hqM⟩).mp h1
 
 theorem pCoreOf_le_K3 : pCoreOf 2 M3 ≤ K3 := le_inf pCoreOf_le_centralizer_V0 pCoreOf_le_fix
 
@@ -431,3 +433,19 @@ theorem M3_maximal :
 end Core
 
 end CFSG.Quasithin.J4M3
+
+end
+
+namespace CFSG.SectionRank.QTK.Insp443.J4
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.J4M3
+open CFSG.Quasithin.J4Fam
+open CFSG.Sporadic.J4
+open scoped IsMulCommutative Matrix
+
+public theorem M3_le_normalizer_Q : M3 ≤ Subgroup.normalizer (Qg : Set J) :=
+  pCoreOf_M3_eq ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M3
+
+end CFSG.SectionRank.QTK.Insp443.J4

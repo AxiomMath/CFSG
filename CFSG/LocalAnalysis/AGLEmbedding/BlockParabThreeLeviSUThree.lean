@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SUThreeFieldTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCore
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSULift
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -148,7 +150,7 @@ theorem fourierElt_mem_normalizer :
     simp only [Subgroup.coe_mul, Units.val_mul, fourierElt, heisXSU, heisYSU, coe_mkSUid, h1])
   have hy : fourierElt hσ hs * heisYSU = heisXSU hσ hs * fourierElt hσ hs := ext_mat (by
     simp only [Subgroup.coe_mul, Units.val_mul, fourierElt, heisXSU, heisYSU, coe_mkSUid, h2])
-  refine mem_normalizer_closure_of_forall_conj_mem ?_
+  refine mem_normalizer_closure ?_
   rintro s (rfl | rfl)
   · rw [hx, mul_inv_cancel_right]
     have hyR : (heisYSU : SUid (unitaryInvolution F 2 1) 3) ∈ Subgroup.closure
@@ -264,7 +266,7 @@ theorem exists_su_three_two_heis (hF : Nat.card F = (2 ^ 1) ^ 2) {L : Type*} [Gr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_wittMatrix hF 3
   set e : L ≃* SUid (unitaryInvolution F 2 1) 3 := Ψ.trans (conjEquiv P hP) with he
-  obtain ⟨ζ, hζ0, hζ1, hζ3⟩ := exists_primitive_cube_root_of_card_four hF
+  obtain ⟨ζ, hζ0, hζ1, hζ3⟩ := exists_omega_eightU hF
   have hσ : unitaryInvolution F 2 1 ζ = ζ ^ 2 := by rw [unitaryInvolution_apply, pow_one]
   have hs : 1 + ζ + ζ ^ 2 = 0 := by
     have h : (ζ - 1) * (1 + ζ + ζ ^ 2) = 0 := by

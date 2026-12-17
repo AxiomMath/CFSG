@@ -40,6 +40,8 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1621StepsProofPara
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldExc
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -144,7 +146,7 @@ theorem center_eq_bot_of_isPerfect_perm_six {H : Subgroup (Equiv.Perm (Fin 6))}
     exact le_bot_iff.mp (fun x _ => Subgroup.mem_bot.mpr (Subsingleton.elim x 1))
   rcases CFSG.RankThree.PartTwo.Sec4.Census.perfect_perm_six hH hbot with hA6 | he5
   · rw [hA6]
-    exact CFSG.RankThree.PartTwo.Sec14.center_eq_bot_of_mulEquiv_alternating_six (MulEquiv.refl _)
+    exact center_eq_bot_six (MulEquiv.refl _)
   · obtain ⟨e5⟩ := he5
     have : IsSimpleGroup ↥H :=
       (MulEquiv.isSimpleGroup_congr e5).2 (alternatingGroup.isSimpleGroup (by simp))
@@ -288,7 +290,7 @@ theorem z_fixes_orbit_of_six'
   have hmap : K.map (MulAut.conj z).toMonoidHom = K := by
     rw [← hsmul (⟨z, hzI⟩ : ↥I) K]
     exact hfixK
-  exact CFSG.LocalAnalysis.GorensteinLyons.map_conj_eq_self_iff.mp hmap
+  exact map_conjHom_eq_iff_mem_normalizer.mp hmap
 
 theorem z_normalizes_orbit
     (_hPSz : CFSG.RankThree.PartTwo.KFacts.KPSz) (_hK8 : K8Cat)

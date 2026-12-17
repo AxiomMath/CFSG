@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911ExcCommon
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2Aut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2Field
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Item128StepsProofCaseA
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec12.Hering129Defs
 public import CFSG.RankThree.PartTwo.Sec12.Item125DiagSU
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -32,7 +33,7 @@ theorem item125BarNot9_of
     Or.inl ⟨q, hq⟩
   have hL := h.mem_thetaComponentsAt
   have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 :=
-    card_center_eq_three_of_isSLThreePi ⟨q, hq⟩
+    Sec13.card_center_of_isSLThreePi ⟨q, hq⟩
   have hperf : commutator (L ⧸ aschbacherSolvableCore 3 L) = ⊤ := by
     have h1 := (isQuasisimple_thetaQuot_of_mem hL).1
     rwa [Group.isPerfect_def] at h1

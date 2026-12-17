@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,24 +12,20 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.L915
 open Subgroup
 open scoped commutatorElement
 
-theorem comm_mul_left {X : Type} [Group X] (g h x : X) :
-    ⁅g * h, x⁆ = g * ⁅h, x⁆ * g⁻¹ * ⁅g, x⁆ := by
-  simp only [commutatorElement_def]; group
-
 theorem comm_comm_eq_one {X : Type} [Group X] (a b x : X) (hu : ⁅a, x⁆ ∈ center X)
     (hv : ⁅b, x⁆ ∈ center X) : ⁅⁅a, b⁆, x⁆ = 1 := by
   have hcu : ∀ g : X, g * ⁅a, x⁆ = ⁅a, x⁆ * g := fun g => Subgroup.mem_center_iff.mp hu g
   have hcv : ∀ g : X, g * ⁅b, x⁆ = ⁅b, x⁆ * g := fun g => Subgroup.mem_center_iff.mp hv g
   have h1 : ⁅a * b, x⁆ = ⁅b, x⁆ * ⁅a, x⁆ := by
-    rw [comm_mul_left, hcv a]; group
+    rw [commutatorElement_mul_left', hcv a]; group
   have h2 : ⁅b * a, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ := by
-    rw [comm_mul_left, hcu b]; group
+    rw [commutatorElement_mul_left', hcu b]; group
   have h3 : a * b = ⁅a, b⁆ * (b * a) := by
     rw [commutatorElement_def]; group
   have hc : ∀ w : X, w ∈ center X → ∀ g : X, g * w * g⁻¹ = w := fun w hw g => by
     rw [Subgroup.mem_center_iff.mp hw g]; group
   have h4 : ⁅a * b, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ * ⁅⁅a, b⁆, x⁆ := by
-    rw [h3, comm_mul_left, h2, hc _ (Subgroup.mul_mem _ hu hv)]
+    rw [h3, commutatorElement_mul_left', h2, hc _ (Subgroup.mul_mem _ hu hv)]
   have h5 : ⁅b, x⁆ * ⁅a, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ := hcu ⁅b, x⁆
   rw [h1, h5] at h4
   have : ⁅a, x⁆ * ⁅b, x⁆ * ⁅⁅a, b⁆, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ * 1 := by rw [mul_one]; exact h4.symm
@@ -36,18 +34,6 @@ theorem comm_comm_eq_one {X : Type} [Group X] (a b x : X) (hu : ⁅a, x⁆ ∈ c
 section Lift
 
 variable {X : Type} [Group X]
-
-theorem eq_one_of_sq_eq_one_of_odd_center (hZ : Odd (Nat.card ↥(center X))) {c : X}
-    (hc : c ∈ center X) (hc2 : c * c = 1) : c = 1 := by
-  have h1 : orderOf (⟨c, hc⟩ : ↥(center X)) ∣ Nat.card ↥(center X) := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨c, hc⟩ : ↥(center X)) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    simpa [pow_two] using hc2
-  have h3 : Nat.gcd 2 (Nat.card ↥(center X)) = 1 := Nat.coprime_two_left.mpr hZ
-  have h4 : orderOf (⟨c, hc⟩ : ↥(center X)) = 1 := Nat.dvd_one.mp (h3 ▸ Nat.dvd_gcd h2 h1)
-  have := orderOf_eq_one_iff.mp h4
-  exact congrArg Subtype.val this
 
 theorem exists_involution_lift [Finite X] (hZ : Odd (Nat.card ↥(center X))) {y : X ⧸ center X}
     (hy2 : y * y = 1) : ∃ x : X, x * x = 1 ∧ (QuotientGroup.mk x : X ⧸ center X) = y := by
@@ -66,22 +52,6 @@ theorem exists_involution_lift [Finite X] (hZ : Odd (Nat.card ↥(center X))) {y
     rw [QuotientGroup.mk_pow, hk, pow_succ, pow_mul, pow_two]
     have : (QuotientGroup.mk y₀ * QuotientGroup.mk y₀ : X ⧸ center X) = 1 := hy2
     rw [this, one_pow, one_mul]
-
-theorem involution_lift_unique (hZ : Odd (Nat.card ↥(center X))) {x x' : X} (hx : x * x = 1)
-    (hx' : x' * x' = 1) (h : (QuotientGroup.mk x : X ⧸ center X) = QuotientGroup.mk x') : x = x' := by
-  have hc : x⁻¹ * x' ∈ center X := QuotientGroup.eq.mp h
-  set c := x⁻¹ * x' with hcdef
-  have hxc : x * c = c * x := Subgroup.mem_center_iff.mp hc x
-  have e : x' = x * c := by rw [hcdef]; group
-  have h2 : c * c = 1 := by
-    calc c * c = (x * x) * (c * c) := by rw [hx, one_mul]
-      _ = x * (x * c) * c := by group
-      _ = x * (c * x) * c := by rw [hxc]
-      _ = (x * c) * (x * c) := by group
-      _ = x' * x' := by rw [← e]
-      _ = 1 := hx'
-  have h3 : c = 1 := eq_one_of_sq_eq_one_of_odd_center hZ hc h2
-  rw [e, h3, mul_one]
 
 end Lift
 
@@ -138,11 +108,11 @@ theorem mem_derived2_centralizer_of_hom [Finite X] (hZ : Odd (Nat.card ↥(cente
       rw [commutatorElement_eq_one_iff_mul_comm]
       exact Subgroup.mem_center_iff.mp hss x |>.symm
     have h2 : ⁅s * s, x⁆ = ⁅s, x⁆ * ⁅s, x⁆ := by
-      rw [comm_mul_left]
+      rw [commutatorElement_mul_left']
       have := Subgroup.mem_center_iff.mp hcs s
       rw [this]; group
     have h3 : ⁅s, x⁆ = 1 :=
-      eq_one_of_sq_eq_one_of_odd_center hZ hcs (by rw [← h2]; exact h1)
+      EvenSporadicStandard.Induction.Closing.eq_one_of_sq_eq_one_of_odd_center hZ hcs (by rw [← h2]; exact h1)
     exact ⟨s, hmemC s h3, hs'⟩
   have hTop : (⊤ : Subgroup D).map Φ ≤ E := by
     rw [hD, Subgroup.map_sup, Subgroup.map_commutator, MonoidHom.map_zpowers]

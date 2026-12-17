@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.TwE6MaxEleven.Local
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,42 +14,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem maxElevenB_exists_zpow_of_mem_normalizer {G : Type*} [Group G]
-    {C : Subgroup G} [IsCyclic C] {k : G} (hk : k ∈ Subgroup.normalizer (C : Set G)) :
-    ∃ m : ℤ, ∀ c ∈ C, k * c * k⁻¹ = c ^ m := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic (C.normalizerMonoidHom ⟨k, hk⟩).toMonoidHom
-  exact ⟨m, fun c hc => by simpa using congrArg Subtype.val (hm ⟨c, hc⟩)⟩
-
-private theorem maxElevenB_commutator_le_centralizer_of_isCyclic {G : Type*} [Group G]
-    {C K : Subgroup G} [IsCyclic C] (hK : K ≤ Subgroup.normalizer (C : Set G)) :
-    ⁅K, K⁆ ≤ Subgroup.centralizer (C : Set G) := by
-  rw [Subgroup.commutator_le]
-  intro k₁ hk₁ k₂ hk₂
-  obtain ⟨m₁, h₁⟩ := maxElevenB_exists_zpow_of_mem_normalizer (hK hk₁)
-  obtain ⟨m₂, h₂⟩ := maxElevenB_exists_zpow_of_mem_normalizer (hK hk₂)
-  obtain ⟨n₁, h₁'⟩ := maxElevenB_exists_zpow_of_mem_normalizer (Subgroup.inv_mem _ (hK hk₁))
-  obtain ⟨n₂, h₂'⟩ := maxElevenB_exists_zpow_of_mem_normalizer (Subgroup.inv_mem _ (hK hk₂))
-  have e₁ : ∀ c ∈ C, (c ^ n₁) ^ m₁ = c := fun c hc => by
-    rw [← h₁ _ (C.zpow_mem hc n₁), ← h₁' c hc]
-    group
-  have e₂ : ∀ c ∈ C, (c ^ n₂) ^ m₂ = c := fun c hc => by
-    rw [← h₂ _ (C.zpow_mem hc n₂), ← h₂' c hc]
-    group
-  refine Subgroup.mem_centralizer_iff.mpr fun c hc => ?_
-  have hc₂ := C.zpow_mem hc n₂
-  have hc₂₁ := C.zpow_mem hc₂ n₁
-  have hc₂₁₂ := C.zpow_mem hc₂₁ m₂
-  have key : ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹ = c := by
-    calc ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹
-        = k₁ * (k₂ * (k₁⁻¹ * (k₂⁻¹ * c * k₂⁻¹⁻¹) * k₁⁻¹⁻¹) * k₂⁻¹) * k₁⁻¹ := by
-          rw [commutatorElement_def]; group
-      _ = (((c ^ n₂) ^ n₁) ^ m₂) ^ m₁ := by rw [h₂' c hc, h₁' _ hc₂, h₂ _ hc₂₁, h₁ _ hc₂₁₂]
-      _ = c := by
-          rw [← zpow_mul (c ^ n₂) n₁ m₂, mul_comm n₁ m₂, zpow_mul (c ^ n₂) m₂ n₁, e₂ c hc,
-            e₁ c hc]
-  calc c * ⁅k₁, k₂⁆ = ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹ * ⁅k₁, k₂⁆ := by rw [key]
-    _ = ⁅k₁, k₂⁆ * c := by group
 
 private theorem maxElevenB_factorization_eleven :
     (2 ^ 36 * 3 ^ 9 * 5 ^ 2 * 7 ^ 2 * 11 * 13 * 17 * 19).factorization 11 = 1 := by

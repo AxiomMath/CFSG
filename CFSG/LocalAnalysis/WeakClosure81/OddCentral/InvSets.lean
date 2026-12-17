@@ -1,5 +1,8 @@
 module
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.InvertsMinimal
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open Subgroup CFSG.LocalAnalysis.WeakClosure81.OddCentral
@@ -106,10 +109,6 @@ theorem pow_cube_succ_eq {G : Type*} [Group G] {g : G} {N : ℕ} (hN : g ^ N = 1
 theorem fin3_other (i j : Fin 3) (hji : j ≠ i) : j = i + 1 ∨ j = i + 2 := by
   revert i j; decide
 
-theorem fin3_add1_ne (i : Fin 3) : i + 1 ≠ i := by revert i; decide
-
-theorem fin3_add2_ne (i : Fin 3) : i + 2 ≠ i := by revert i; decide
-
 omit [Finite Y] in
 theorem exists_inv_lift {P Z₀ : Subgroup Y} [hZn : Z₀.Normal] (hZc : Z₀ ≤ center Y)
     {d : Fin 3 → Y} (hd : ∀ i, d i * d i = 1) (hdc : ∀ i j, d i * d j = d j * d i)
@@ -128,7 +127,7 @@ theorem exists_inv_lift {P Z₀ : Subgroup Y} [hZn : Z₀.Normal] (hZc : Z₀ �
   set j := i + 1 with hj
   set k := i + 2 with hk
   have hji : j ≠ i := fin3_add1_ne i
-  have hki : k ≠ i := fin3_add2_ne i
+  have hki : k ≠ i := fin_three_add_two_ne i
   have hdi : (d i)⁻¹ = d i := inv_eq_of_mul_eq_one_right (hd i)
   set q₀ := x * (d i * x * (d i)⁻¹)⁻¹ with hq₀
   have hq₀P : q₀ ∈ P := P.mul_mem hx (P.inv_mem (hdP i x hx))
@@ -198,16 +197,6 @@ theorem exists_inv_lift {P Z₀ : Subgroup Y} [hZn : Z₀.Normal] (hZc : Z₀ �
     rw [map_pow, hπq₂, ← pow_mul, show 2 ^ 3 * h ^ 3 = (Nat.card P + 1) ^ 3 by rw [hn]; ring,
       ← map_pow, pow_cube_succ_eq hxN]
 
-theorem eq_one_of_sq_of_odd {G : Type*} [Group G] {W : Subgroup G} (hW : Odd (Nat.card W))
-    {e : G} (he : e ∈ W) (hee : e * e = 1) : e = 1 := by
-  have h1 : orderOf e ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr (by rw [sq, hee])
-  have h2 : Odd (orderOf e) := Odd.of_dvd_nat hW (Subgroup.orderOf_dvd_natCard W he)
-  have h3 : orderOf e = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact h
-    · rw [h] at h2; exact absurd h2 (by decide)
-  exact orderOf_eq_one_iff.mp h3
-
 omit [Finite Y] in
 theorem exists_inv_decomp {P Z₀ : Subgroup Y} [hPn : P.Normal] [hZn : Z₀.Normal]
     (hZc : Z₀ ≤ center Y) (hP' : ∀ x ∈ P, ∀ y ∈ P, x * y * x⁻¹ * y⁻¹ ∈ Z₀)
@@ -255,7 +244,7 @@ theorem exists_inv_decomp {P Z₀ : Subgroup Y} [hPn : P.Normal] [hZn : Z₀.Nor
         show π (d 0) * e⁻¹ * (π (d 0))⁻¹ = (π (d 0) * e * (π (d 0))⁻¹)⁻¹ by group, hue, inv_inv]
     have := hLAW 0 1 (by decide) e heW h01
     rw [hue] at this
-    exact eq_one_of_sq_of_odd hWodd heW (by
+    exact QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hWodd heW (by
       calc e * e = e * e⁻¹ := by rw [this]
         _ = 1 := mul_inv_cancel e)
   have hd2 : π (d 2) = π (d 0) * π (d 1) * π (d 0 * d 1 * d 2) := by
@@ -304,10 +293,6 @@ theorem exists_inv_decomp {P Z₀ : Subgroup Y} [hPn : P.Normal] [hZn : Z₀.Nor
     mul_assoc, hWab a haW c hcW', ← mul_assoc, hWab b hbW c hcW']
 
 omit [Finite Y] in
-theorem conj_eq_of_comm {a b : Y} (h : a * b = b * a) : a * b * a⁻¹ = b := by
-  rw [h]; group
-
-omit [Finite Y] in
 theorem c_inv_of_mem_invSet {P : Subgroup Y} {d : Fin 3 → Y} {l : Fin 3} {a : Y}
     (ha : a ∈ InvSet P d l) : (d 0 * d 1 * d 2) * a * (d 0 * d 1 * d 2)⁻¹ = a⁻¹ := by
   obtain ⟨-, hl, hj⟩ := ha
@@ -343,7 +328,7 @@ theorem commute_of_invSet {P Z₀ : Subgroup Y} (hZc : Z₀ ≤ center Y) (hZP :
       _ = a⁻¹ * ζ⁻¹ * a := by rw [hζ]; group
       _ = ζ⁻¹ := by rw [show a⁻¹ * ζ⁻¹ = ζ⁻¹ * a⁻¹ from
           (mem_center_iff.mp (hZc (Z₀.inv_mem hζZ)) a⁻¹)]; group
-  have hζ1 : ζ = 1 := eq_one_of_sq_of_odd hPodd (hZP hζZ) (by
+  have hζ1 : ζ = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hPodd (hZP hζZ) (by
     calc ζ * ζ = ζ * ζ⁻¹ := by rw [← h2, h1]
       _ = 1 := mul_inv_cancel ζ)
   calc a * b = ζ * b * a := by rw [hζ]; group

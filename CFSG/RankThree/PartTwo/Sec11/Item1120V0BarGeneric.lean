@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCentCore
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsR
 public import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +32,7 @@ theorem thetaAut_mem_imgJ (_h : Sec11Std G A c L a R Y) {w : G}
     (hj : j ∈ imgJ Y L a) : Sec4.Item426.thetaAut Y hwY j ∈ imgJ Y L a := by
   have hwN : w ∈ Subgroup.normalizer (sec11K L a : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (GroupTheory.SteinbergBY.mem_normalizer_inf hwL
+      (mem_normalizer_inf_of_mem hwL
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hwa)))
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hj
   have hk : w * (x : G) * w⁻¹ ∈ sec11K L a :=
@@ -61,7 +63,7 @@ theorem thetaAut_s_mem_theta_imgJ (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a 
     (Sec6.mem_thetaQuotCentralizer_iff.mp hsC).2
   have hsK : s ∈ Subgroup.normalizer (sec11K L a : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (GroupTheory.SteinbergBY.mem_normalizer_inf hsL
+      (mem_normalizer_inf_of_mem hsL
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hsa)))
   have hKY : sec11K L a ≤ Y := h.sec11K_le
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hj
@@ -239,7 +241,7 @@ theorem orderOf_conj_le_orderOf_thetaAut (h45 : Sec4.Item4_5) (h113 : Item113) (
   have hRcL := Item1116Proof.le_centralizer_and_normalizer h45 h
   have hCcH : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    rw [CFSG.RankThree.GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   have hTX : R ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (Y : Set G) := by
     rintro w ⟨hwR, hwC⟩
@@ -357,7 +359,7 @@ theorem s_commutator_mem_theta (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y
     (Sec6.mem_thetaQuotCentralizer_iff.mp hsC).2
   have hsK : s ∈ Subgroup.normalizer (sec11K L a : Set G) :=
     GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual _
-      (GroupTheory.SteinbergBY.mem_normalizer_inf hsL
+      (mem_normalizer_inf_of_mem hsL
         (Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hsa)))
   intro k hk
   have hkL : k ∈ L := sec11K_le L a hk
@@ -367,7 +369,7 @@ theorem s_commutator_mem_theta (h45 : Sec4.Item4_5) (h : Sec11Data G A c L a R Y
     Sec13.inf_inSubgroup_theta_le (sec11K_le L a) ⟨hzK, hsθ k hkL⟩
   have e : s * k * s⁻¹ * k⁻¹ = k * (k⁻¹ * (s * k * s⁻¹)) * k⁻¹ := by group
   rw [e]
-  exact KS11LieProof.conj_mem_inSubgroup hk hzθ
+  exact Sec13.conj_mem_inSubgroup_theta hk hzθ
 
 theorem v0_data (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     (hbig : Sec11Big G A c L a R Y d x s r g) :
@@ -396,7 +398,7 @@ theorem v0_data (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
   have hgN : g ∈ Subgroup.normalizer (Y : Set G) := Subgroup.le_normalizer hgY
   have hx3Y : x ^ 3 ∈ Y := Item1119Proof.x_cube_mem_Y h45 h
   have hRcL := Item1116Proof.le_centralizer_and_normalizer h45 h
-  have hcR : c ∈ R := Item1115Proof.A_le_R h.toHyp91 h.mem_A
+  have hcR : c ∈ R := le_R_of_hyp91 h.toHyp91 h.mem_A
   have hca : c * a = a * c := congrArg Subtype.val
     (h.mem_partTwoF.1.1.is_comm.comm ⟨c, h.mem_A⟩ ⟨a, h.a_mem⟩)
   have hcN : c ∈ Subgroup.normalizer (Y : Set G) :=

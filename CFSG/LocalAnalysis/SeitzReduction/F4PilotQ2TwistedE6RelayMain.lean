@@ -20,8 +20,7 @@ open CFSG.LieType.Universal.Unitary (antidiag)
 open CFSG.Timmesfeld.LieEmbed (a5Root c3ToF4)
 open CFSG.LieType.Ree (ReeTag)
 open CFSG.Assembly.LowTwoRank (StatedSp)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 open scoped MatrixGroups
 
 local instance f4PilotQ2TwistedE6RelayMainNeZeroRankF4 : NeZero Tag.F4.rank := ⟨by decide⟩

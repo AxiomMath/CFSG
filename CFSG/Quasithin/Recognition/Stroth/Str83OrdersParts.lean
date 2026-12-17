@@ -23,7 +23,7 @@ private noncomputable def actionOnQuot (Li S : Subgroup G)
   (oTwoQuotConj Li).comp (Subgroup.inclusion (sup_le Subgroup.le_normalizer hS))
 
 omit [Finite G] in
-private theorem oTwoQuotConj_of_mem {L : Subgroup G} (x : ↥L) :
+public theorem oTwoQuotConj_of_mem {L : Subgroup G} (x : ↥L) :
     oTwoQuotConj L ⟨(x : G), Subgroup.le_normalizer x.2⟩ =
       MulAut.conj (QuotientGroup.mk' (CFSG.pCore 2 ↥L) x) := by
   ext q
@@ -81,7 +81,7 @@ private theorem ker_action_inf_eq {Li Lj S : Subgroup G} (h : Hyp111At Li Lj S)
     rw [hZ, Subgroup.mem_bot] at hcen
     have hyQ : (⟨(y : G), hyl⟩ : ↥Li) ∈ CFSG.pCore 2 ↥Li :=
       (QuotientGroup.eq_one_iff (x := (⟨(y : G), hyl⟩ : ↥Li))).mp hcen
-    exact Subgroup.mem_subgroupOf.mpr ((CFSG.Quasithin.F1.mem_pCore_iff_coe _).mp hyQ)
+    exact Subgroup.mem_subgroupOf.mpr ((A38c8.mem_pCore_iff_coe' _).mp hyQ)
   · intro hy
     have hyl : (y : G) ∈ pCoreOf 2 Li := Subgroup.mem_subgroupOf.mp hy
     have hylL : (y : G) ∈ Li := (CFSG.LieType.BorelTits.pCoreOf_le 2 Li) hyl
@@ -95,7 +95,7 @@ private theorem ker_action_inf_eq {Li Lj S : Subgroup G} (h : Hyp111At Li Lj S)
     have hq : QuotientGroup.mk' (CFSG.pCore 2 ↥Li) ⟨(y : G), hylL⟩ = 1 :=
       (QuotientGroup.eq_one_iff
         (x := (⟨(y : G), hylL⟩ : ↥Li))).mpr
-        ((CFSG.Quasithin.F1.mem_pCore_iff_coe _).mpr hyl)
+        ((A38c8.mem_pCore_iff_coe' _).mpr hyl)
     rw [hq, map_one]
 
 private theorem ker_action_le_pCoreOf {Li Lj S : Subgroup G} (h : Hyp111At Li Lj S)
@@ -117,7 +117,7 @@ private theorem ker_action_le_pCoreOf {Li Lj S : Subgroup G} (h : Hyp111At Li Lj
       exact Subgroup.relIndex_subgroupOf (H := Li) (K := P) (L := P) le_rfl
     have h2 : Li.relIndex P = (Li ⊓ S).relIndex S := by
       rw [show P = S ⊔ Li from by rw [show P = Li ⊔ S from rfl, sup_comm]]
-      rw [CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer (D := Li) (T := S) h.normalizes]
+      rw [Lin2.relIndex_sup_of_le_normalizer (B := Li) (A := S) h.normalizes]
       exact (Subgroup.inf_relIndex_right Li S).symm
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := h.pgroup.index ((Li ⊓ S).subgroupOf S)
@@ -183,7 +183,7 @@ private theorem exists_mem_inf_of_mem {Li Lj S : Subgroup G} (h : Hyp111At Li Lj
       simpa [Subgroup.orderOf_coe] using
         (orderOf_dvd_of_mem_zpowers g.2).trans (orderOf_dvd_of_pow_eq_one hαpow)
     exact Subgroup.zpowers_le.mp
-      (CFSG.GH74.Uniqueness.SU.K.KI8.le_of_isPGroup_of_odd_index hodd hP2)
+      (ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hodd hP2)
   obtain ⟨l, hl⟩ := hαmem
   obtain ⟨l', hl'⟩ := QuotientGroup.mk_surjective (s := CFSG.pCore 2 ↥Li) l
   have hσl : σ ⟨l', hLiP l'.2⟩ = α := by
@@ -204,7 +204,7 @@ private theorem exists_mem_inf_of_mem {Li Lj S : Subgroup G} (h : Hyp111At Li Lj
         σ.ker := MonoidHom.mem_ker.mpr hxker
     have hle := ker_action_le_pCoreOf h hZ hx
     have hpc : pCoreOf 2 (⊤ : Subgroup ↥P) = CFSG.pCore 2 ↥P :=
-      CFSG.Quasithin.pCoreOf_top 2
+      F6.GoldAmL.pCoreOf_top_eq 2
     rw [hpc] at hle
     change s * (l' : G)⁻¹ ∈ (CFSG.pCore 2 ↥P).map P.subtype
     exact Subgroup.mem_map.mpr ⟨_, hle, rfl⟩
@@ -245,7 +245,7 @@ theorem borelOf_le_normalizer_of_odd_outer {Li Lj S : Subgroup G}
           (P.inv_mem (hLiP l.2))⟩ : ↥P) ∈ σ.ker := MonoidHom.mem_ker.mpr hxker
       have hle := ker_action_le_pCoreOf h hZ hx
       have hpc : pCoreOf 2 (⊤ : Subgroup ↥P) = CFSG.pCore 2 ↥P :=
-        CFSG.Quasithin.pCoreOf_top 2
+        F6.GoldAmL.pCoreOf_top_eq 2
       rw [hpc] at hle
       change s * (l : G)⁻¹ ∈ (CFSG.pCore 2 ↥P).map P.subtype
       exact Subgroup.mem_map.mpr ⟨_, hle, rfl⟩
@@ -339,7 +339,7 @@ private theorem relIndex_pCoreOf_vertex_left {L1 L2 S : Subgroup G}
     hS1P.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L1 ⊔ bigB L1 L2 S))
   have hrel : Q.relIndex S = Q.relIndex S1 := by
     rw [hE]
-    exact CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hS1N
+    exact Lin2.relIndex_sup_of_le_normalizer hS1N
   rw [hrel, ← Subgroup.inf_relIndex_right Q S1]
   have hinf : Q ⊓ S1 = pCoreOf 2 L1 := by
     rw [show Q ⊓ S1 = (Q ⊓ L1) ⊓ S1 from by
@@ -401,7 +401,7 @@ private theorem relIndex_pCoreOf_vertex_right {L1 L2 S : Subgroup G}
     hS1P.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L2 ⊔ bigB L1 L2 S))
   have hrel : Q.relIndex S = Q.relIndex S1 := by
     rw [hE]
-    exact CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hS1N
+    exact Lin2.relIndex_sup_of_le_normalizer hS1N
   rw [hrel, ← Subgroup.inf_relIndex_right Q S1]
   have hinf : Q ⊓ S1 = pCoreOf 2 L2 := by
     rw [show Q ⊓ S1 = (Q ⊓ L2) ⊓ S1 from by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSixBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -80,14 +81,6 @@ section Quat
 
 variable {R : Subgroup G} {a b : G}
 
-theorem conj_zpow_of_inv (hbab : b * a * b⁻¹ = a⁻¹) (n : ℤ) : b * a ^ n * b⁻¹ = a ^ (-n) := by
-  rw [← conj_zpow, hbab, inv_zpow, zpow_neg]
-
-theorem zpow_mul_eq_of_inv (hbab : b * a * b⁻¹ = a⁻¹) (i : ℤ) : a ^ i * b = b * a ^ (-i) := by
-  have h := conj_zpow_of_inv hbab (-i)
-  rw [neg_neg] at h
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
-
 theorem mul_zpow_mul_self_eq (hbab : b * a * b⁻¹ = a⁻¹) (i : ℤ) :
     (b * a ^ i) * (b * a ^ i) = b * b := by
   calc b * a ^ i * (b * a ^ i) = b * (a ^ i * b) * a ^ i := by group
@@ -142,26 +135,12 @@ theorem quat_normal_form {k : ℤ} (hbab : b * a * b⁻¹ = a⁻¹) (hk : b * b 
           rw [mul_assoc, ← zpow_add, neg_neg]
           congr 2
 
-theorem not_mem_zpowers_of_inv (hbab : b * a * b⁻¹ = a⁻¹) (ha : a * a ≠ 1) :
-    b ∉ Subgroup.zpowers a := by
-  intro hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h1 : a ^ i * a * (a ^ i)⁻¹ = a := by
-    rw [(Commute.zpow_left (Commute.refl a) i).eq]
-    group
-  rw [h1] at hbab
-  exact ha (eq_inv_iff_mul_eq_one.mp hbab)
-
 
 end Quat
 
 section Adapt
 
 variable {R : Subgroup G} {s a b : G}
-
-theorem sigma_sigma (hs2 : s * s = 1) (x : G) : s * (s * x * s⁻¹) * s⁻¹ = x := by
-  calc s * (s * x * s⁻¹) * s⁻¹ = (s * s) * x * (s * s)⁻¹ := by group
-    _ = x := by rw [hs2]; group
 
 theorem exists_adjust {k : ℤ} (hs2 : s * s = 1) (hsR : ∀ r ∈ R, s * r * s⁻¹ ∈ R) (haR : a ∈ R)
     (hbR : b ∈ R) (hclos : Subgroup.closure ({a, b} : Set G) = R) (hbab : b * a * b⁻¹ = a⁻¹)
@@ -177,7 +156,7 @@ theorem exists_adjust {k : ℤ} (hs2 : s * s = 1) (hsR : ∀ r ∈ R, s * r * s�
     intro hmem
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hmem
     apply hnb
-    have : b = s * (s * b * s⁻¹) * s⁻¹ := (sigma_sigma hs2 b).symm
+    have : b = s * (s * b * s⁻¹) * s⁻¹ := (conj_conj_eq_of_mul_self hs2 b).symm
     rw [this, ← hi, hσpow]
     exact Subgroup.zpow_mem_zpowers a (-i)
   rcases quat_normal_form hbab hk hclos _ hσb with ⟨i, hi⟩ | ⟨j, hj⟩

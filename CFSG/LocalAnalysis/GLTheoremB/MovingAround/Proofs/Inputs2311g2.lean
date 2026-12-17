@@ -84,9 +84,18 @@ public import CFSG.RankThree.Chevalley.SteinbergBNF4NativeB2
 public import CFSG.RankThree.Chevalley.SteinbergBUF4B2QuarticDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourDescent
 public import CFSG.RankThree.Chevalley.SteinbergBUF4CyclotomicFourTools
-public import CFSG.RankThree.Chevalley.SteinbergCAF4EvenQPlusTwoPairs
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -507,7 +516,7 @@ theorem twE6DiagRegular_uniPlaneGen_of_ne_two
   have hMnorm : ∀ g ∈ twE6LongRootLevi X Xm ⊔ twE6LongRootTorus X Xm,
       (H ⊓ twE6LongRootRadical X).map (MulAut.conj g).toMonoidHom = H ⊓ twE6LongRootRadical X := by
     intro g hg
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem H (hJTH hg)]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, GH74.GLS.TwoThin.map_conj_eq_of_mem H (hJTH hg)]
     congr 1
     exact map_conj_pCoreOf_eq (twE6LongRootParabolic X) (ringChar K) (hJTP hg)
   have hXM : X ≤ H ⊓ twE6LongRootRadical X := le_inf (hXS.trans hSH) hXQ
@@ -849,7 +858,7 @@ theorem uniClosure_eq_top_of_twoFrames_rgen {r : ℕ} (ψA : M₁ →* G) (ψB :
   have heE' := heE
   rw [hEg] at heE'
   obtain ⟨_, ⟨i, hi0⟩, _, ⟨j, hj0⟩, hce⟩ :=
-    CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.exists_mul_of_mem_sup_of_commute hzc heE'
+    s16c1610_mem_sup_of_commute hzc heE'
   simp only at hi0 hj0
   rw [← hi0, ← hj0] at hce
   have hi : orderOf (a ^ i) = p := by
@@ -960,7 +969,7 @@ theorem exists_offLine_rgen_of_kernel {τ : Tag} {K : Type} [Field K] [Finite K]
   let χ : (Fin τ.rank → ℤ) → (E →* Lˣ) := fun α =>
     { toFun := fun x => rootChar (β x) α
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α
-      map_mul' := fun x y => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun x y => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hχp : ∀ α (x : E), χ α x ^ p = 1 := fun α x => CTTorus.rootChar_pow_eq_one (hβp x) α
   have hker : ∀ α, ∃ x : E, x ≠ 1 ∧ χ α x = 1 := fun α =>
     exists_ne_one_ker hp hEc (χ α) (hχp α)
@@ -1046,7 +1055,7 @@ theorem not_isSolvable_rClosure_of_layer {τ : Tag} {K L : Type} [Field K] [Fini
   have : Finite (ModGL τ K) := finite_modGL
   have hPle : Pt ≤ ψ.range := by
     rw [← hcomm]
-    exact ThirdLineAux.commutator_le_self' _
+    exact Subgroup.commutator_le_self _
   have : Finite Pt := by
     have : Finite ψ.range := Set.Finite.to_subtype (Set.finite_range ψ)
     exact Finite.of_injective _ (Subgroup.inclusion_injective hPle)
@@ -1061,7 +1070,7 @@ theorem not_isSolvable_rClosure_of_layer {τ : Tag} {K L : Type} [Field K] [Fini
     have h1 : simpleRootSL2 τ L i (Matrix.SpecialLinearGroup.map (algebraMap K L) Y) = 1 := by
       have := congrArg (fun w => h₀⁻¹ * w * h₀) h
       simpa [mul_assoc] using this
-    apply CFSG.GH74.Filter.Lie.sl2_map_injective (algebraMap K L)
+    apply sl2_map_injective (algebraMap K L)
     apply CFSG.RankThree.Chevalley.simpleRootSL2_injective_of_field τ i
     rw [h1, map_one, map_one]
   have hdvd : ringChar K ∣ Nat.card Pt := by
@@ -1104,7 +1113,7 @@ theorem not_isSolvable_rClosure_of_layer {τ : Tag} {K L : Type} [Field K] [Fini
   have hPsol : Group.IsSolvable ↥Pt := by
     have := hmapsol
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hPS)
-  exact CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.not_isSolvable_of_isQuasisimple' hPq hPsol
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hPq hPsol
 
 theorem exists_offLine_rgen_F4_aux (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime] [CharP K ℓ]
     (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) (δ : ℤ) (hδ : δ = 1 ∨ δ = -1)
@@ -1740,13 +1749,13 @@ theorem iSup_b4Chain_le_uniClosure_of_coprime {K : Type} [Field K] [Finite K] (h
     rw [← hEc]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE_le).toEquiv
   have hcardE' : Nat.card E' = p ^ 2 := by
-    rw [← CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker Ψ' hdisE', hmapE',
+    rw [← card_map_of_disjoint_ker Ψ' hdisE', hmapE',
       hcardE1]
   set Ebar : Subgroup _ := E'.map π with hEbar
   have hEbarea : IsElemAbelian p Ebar :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE'ea π
   have hcardEbar : Nat.card Ebar = p ^ 2 := by
-    rw [hEbar, CFSG.LieType.SeitzGeneration.ExcHigh.card_map_eq_of_disjoint_ker π
+    rw [hEbar, card_map_of_disjoint_ker π
       (disjoint_ker_of_exponent π hπcop hE'ea.2), hcardE']
   have hmodel := orthU3_oddPlanes (r := 4) (by norm_num) hp hp2 hpK h2 Ebar hEbarea hcardEbar
   have hG := uniClosure_eq_top_of_quotient π hπsurj hZ.le hπcop hrcop hperf E' hE'ea.2 hmodel
@@ -1872,13 +1881,6 @@ theorem degCountE8_cases {e : ℕ} (h : 2 ≤ degCount Tag.E8 e) :
       e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 5 ∨ e = 6 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by decide
   exact key e h30 h
 
-theorem orderOf_natCast_eq_one_of_dvd_pred {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q - 1) :
-    orderOf ((q : ℕ) : ZMod p) = 1 := by
-  rw [orderOf_eq_one_iff]
-  have h1 := (ZMod.natCast_eq_zero_iff (q - 1) p).2 h
-  rw [Nat.cast_sub hq, Nat.cast_one, sub_eq_zero] at h1
-  exact h1
-
 theorem orderOf_natCast_dvd_two_of_dvd_succ {p q : ℕ} (h : p ∣ q + 1) :
     orderOf ((q : ℕ) : ZMod p) ∣ 2 := by
   apply orderOf_dvd_of_pow_eq_one
@@ -1887,10 +1889,6 @@ theorem orderOf_natCast_dvd_two_of_dvd_succ {p q : ℕ} (h : p ∣ q + 1) :
   have h2 : ((q : ℕ) : ZMod p) = -1 := eq_neg_of_add_eq_zero_left h1
   rw [h2]
   norm_num
-
-theorem one_le_primePower_card_excFive (q : PrimePower) : 1 ≤ q.card := by
-  rw [PrimePower.card_def]
-  exact Nat.one_le_pow _ _ q.prime_p.pos
 
 
 theorem uniSeitzPlanes_F4_inner_five :
@@ -1918,15 +1916,15 @@ theorem uniSeitzPlanes_F4_inner_five :
       Subgroup.closure {k | ∃ x ∈ E₀, x ≠ 1 ∧ Commute k x ∧ ∃ m : ℕ, k ^ (ringChar K ^ m) = 1} = ⊤ := by
     intro E₀ h1 h2
     rcases degCountF4_cases (e := e) (by omega) with h1' | h2' | h3 | h4 | h6
-    · exact absurd (Or.inl (dvd_sub_one_of_orderOf_eq_one hq1 (he ▸ h1'))) hpq
+    · exact absurd (Or.inl (dvd_sub_one_of_orderOf_eq_one' hq1 (he ▸ h1'))) hpq
     · exact absurd (Or.inr (dvd_add_one_of_orderOf_eq_two hp (he ▸ h2'))) hpq
     · exact f4Phi3UniNative K hK3 hp hp5 (by rw [hKq]; exact he ▸ h3) E₀ h1 h2
     · exact f4Phi4UniNative K (Ring.two_ne_zero hK2) p hp5
-        (by rw [hKq]; exact CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp (he ▸ h4))
+        (by rw [hKq]; exact dvd_sq_add_one_of_orderOf hp (he ▸ h4))
         E₀ h1 h2
     · exact f4Phi6UniNative K hK3 hp hp5 (by rw [hKq]; exact he ▸ h6) E₀ h1 h2
   have h := uniPlaneGen_of_native_uniClosure (p := p) (r := ringChar K) eK
-    (conj_injective_of_mulEquiv eK (conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+    (conj_injective_of_mulEquiv eK (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 _ => hnat E₀ h1 h2) hE hc hin ?_
   · rw [hring] at h
     simpa using h
@@ -1975,13 +1973,13 @@ theorem uniSeitzPlanes_E6_inner_five_vacuous :
   rcases degCountE6_cases (e := e) (by omega) with h1 | h2 | h3 | h4 | h6
   · refine hn (normalizesRSubgroup_E6_of_dvd_sq_sub_one q hv hp hp5 ?_ (IsPGroup.of_card hc) hin)
     rw [hsq]
-    exact Dvd.dvd.mul_right (dvd_sub_one_of_orderOf_eq_one hq1 (he ▸ h1)) _
+    exact Dvd.dvd.mul_right (dvd_sub_one_of_orderOf_eq_one' hq1 (he ▸ h1)) _
   · refine hn (normalizesRSubgroup_E6_of_dvd_sq_sub_one q hv hp hp5 ?_ (IsPGroup.of_card hc) hin)
     rw [hsq]
     exact Dvd.dvd.mul_left (dvd_add_one_of_orderOf_eq_two hp (he ▸ h2)) _
   · exact hcls (Or.inl (he ▸ h3))
   · exact hn (CFSG.LieType.SeitzGeneration.normalizesRSubgroup_E6_phi4 q hv hp
-      (CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp (he ▸ h4))
+      (dvd_sq_add_one_of_orderOf hp (he ▸ h4))
       (IsPGroup.of_card hc) hin)
   · exact hcls (Or.inr (he ▸ h6))
 
@@ -2001,7 +1999,7 @@ theorem uniSeitzPlanes_E7_inner_five_vacuous :
   · exact false_of_inner_plane_of_rankLE1 hp (conj_injective_cat_E7 q hv)
       (rankLE1_cat_E7 q hv hp hpq' hcnt) hE hc hin
   rcases degCountE7_cases (e := e) (by omega) with h1 | h2 | h3 | h4 | h6
-  · have hd := dvd_sub_one_of_orderOf_eq_one hq1 (he ▸ h1)
+  · have hd := dvd_sub_one_of_orderOf_eq_one' hq1 (he ▸ h1)
     by_cases hp7 : p = 7
     · subst hp7
       exact hn (normalizesRSubgroup_E7_A6_of_not_dvd_index q hv hp
@@ -2012,24 +2010,9 @@ theorem uniSeitzPlanes_E7_inner_five_vacuous :
   · exact hn (normalizesRSubgroup_E7_of_not_dvd_index q hv hp
       (not_dvd_index_E7_of_orderOf_eq_three hp hp5 (he ▸ h3)) (IsPGroup.of_card hc) hin)
   · exact hn (CFSG.LieType.SeitzGeneration.normalizesRSubgroup_E7_phi4 q hv hp hp2
-      (CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp (he ▸ h4))
+      (dvd_sq_add_one_of_orderOf hp (he ▸ h4))
       (IsPGroup.of_card hc) hin)
   · exact hcls (Or.inr (he ▸ h6))
-
-theorem uniSeitzPlanes_twE6_inner_five_vacuous :
-    UniSeitzPlanes fun d p E => InnerPlane d p E ∧ 5 ≤ p ∧
-      (∃ q : PrimePower, d.1 = .twistedE6 q ∧ (p ∣ q.card - 1 ∨
-        degCountTw (orderOf ((q.card : ℕ) : ZMod p)) ≤ 1)) ∧
-      ¬ NormalizesRSubgroup d E := by
-  rintro ⟨d, hv⟩ p hp hp2 hpd _ E hE hc ⟨hin, hp5, ⟨q, hq, hcls⟩, hn⟩
-  obtain rfl : d = .twistedE6 q := hq
-  have : Fact p.Prime := ⟨hp⟩
-  have hpq' : p ≠ q.p := fun h => hpd (by rw [LieTypeIndex.characteristic_twistedE6]; exact h)
-  exfalso
-  rcases hcls with h1 | hcnt
-  · exact hn (normalizesRSubgroup_twistedE6_of_dvd_sub_one q hv hp hp5 h1 (IsPGroup.of_card hc) hin)
-  · exact false_of_inner_plane_of_rankLE1 hp (CFSG.LieType.SeitzGeneration.conj_injective_cat_twistedE6 q hv)
-      (rankLE1_cat_twistedE6 q hv hp hpq' hcnt) hE hc hin
 
 end ExcCatFive
 
@@ -2084,7 +2067,7 @@ theorem uniClosure_twistedGroup_three {K : Type} [Field K] [Finite K] (σ : K �
     exact this
   have hoL : orderOf L = 3 := by
     rw [orderOf_injective (Matrix.SpecialLinearGroup.map (n := Fin 2)
-      (fixedField σ.toRingHom).subtype) (sl_map_injective _) M, hM]
+      (fixedField σ.toRingHom).subtype) (sl2_map_injective _) M, hM]
   have hov : orderOf v = 3 := by
     rw [orderOf_injective (slShort σ.toRingHom hσ3') (slShort_injective hσ3') L, hoL]
   have hb₀theta : ((b₀ : twistedGroup σ.toRingHom) : adjointGroup d4 K) ∈
@@ -2115,7 +2098,7 @@ theorem uniClosure_twistedGroup_three {K : Type} [Field K] [Finite K] (σ : K �
       have h2 := (h1.zpow_left i).eq
       rw [hi] at h2
       exact h2.symm
-    have h2 := CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.sq_eq_one_of_mem_center hLc
+    have h2 := sq_eq_one_of_mem_center hLc
     have h3 : orderOf L ∣ 2 := orderOf_dvd_of_pow_eq_one h2
     rw [hoL] at h3
     exact absurd h3 (by norm_num)
@@ -2279,7 +2262,7 @@ theorem uniPlaneGen_triality_three_twistedTorus {q : TauCeti.PrimePower}
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj := conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   set E₀C := E.comap (MulAut.conj : CFSG.LieType.SeitzGeneration.Cat ⟨.trialityD4 q, hv⟩ →* _) with hE₀C
   have hE₀C : IsElemAbelian 3 E₀C := isElemAbelian_comap_conj hinj hE
   have hmap : E₀C.map (MulAut.conj : CFSG.LieType.SeitzGeneration.Cat ⟨.trialityD4 q, hv⟩ →* _) = E :=
@@ -2536,7 +2519,7 @@ theorem uniPlaneClosure_d4_caseA_excD4 {ℓ f e : ℕ} [Fact ℓ.Prime] {K : Typ
   have hβ3 : (α * ι) ^ 3 = 1 :=
     CFSG.elemPow_eq_one_of_isElementaryAbelian (α * ι) (E.mul_mem hαE hιE)
   obtain ⟨g₃, a₃, hαι⟩ := normalForm_mul g g' a b σ 1 0
-  simp only [d4Graph_zero, mul_one] at hαι
+  simp only [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαι
   rw [← rootDiagAut_eq_normalAut, ← hα, ← hι] at hαι
   set L := AlgebraicClosure K
   obtain ⟨ψa, hψa, hFa⟩ := exists_conj_fixedSubgroup_D4_field hK hK4 he hef T σ hT hT3 hσ L g a α
@@ -2644,7 +2627,7 @@ theorem uniPlaneClosure_d4_field_excD4 {K : Type} [Field K] [Finite K] (hK2 : ri
   have : CharP K (ringChar K) := ringChar.charP K
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   subst hε0
-  rw [d4Graph_zero, mul_one] at hα
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα
   obtain ⟨e, T, he0, hef, hT, hT3, hσT⟩ := exists_frobenius_of_cube hℓ n.pos K hK σ hσ3 hσ1
   have hT1 : T ≠ 1 := by
     rintro rfl
@@ -2909,7 +2892,7 @@ theorem uniPlaneClosure_d4_graphLong_excD4 {K : Type} [Field K] [Finite K] (hK3 
     (hAE : MulAut.conj (sl2At K ⟨2, by decide⟩ A) ∈ E) (hA1 : sl2At K ⟨2, by decide⟩ A ≠ 1) :
     uniPlaneClosure (ringChar K) E = ⊤ := by
   have hZ : Subgroup.center ↥(adjointGroup Tag.D4 K) = ⊥ := center_adjointGroup_eq_bot
-  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   have hc1 : MulAut.conj (sl2At K ⟨2, by decide⟩ A) ≠ 1 := fun h =>
     hA1 (hinj (h.trans (map_one _).symm))
   rw [eq_top_iff, ← closure_rElements_long_excD4 hK3 A, Subgroup.closure_le]
@@ -3008,74 +2991,27 @@ theorem d4Graph_one_outerTripleExcD4 (X Y Z : SL2 K) :
   simp only
   rw [mul_assoc, h03.eq, ← mul_assoc, h13.eq]
 
-theorem HSL_conj_uSL_excD4 (s : Kˣ) (c : K) : HSL s * uSL c * (HSL s)⁻¹ = uSL ((s : K) ^ 2 * c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv, coe_HSL, coe_uSL, coe_uSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two, pow_two]; ring
-
-theorem HSL_conj_vSL_excD4 (s : Kˣ) (c : K) :
-    HSL s * vSL c * (HSL s)⁻¹ = vSL (((s⁻¹ : Kˣ) : K) ^ 2 * c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv, coe_HSL, coe_vSL, coe_vSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two, pow_two]; ring
-
-theorem HSL_mul_excD4 (s s' : Kˣ) : HSL s * HSL s' = HSL (s * s') := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_HSL, coe_HSL, coe_HSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one_excD4 : HSL (1 : Kˣ) = (1 : SL2 K) := by
-  apply Subtype.ext
-  rw [coe_HSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem uSL_mul_excD4 (a b : K) : uSL a * uSL b = uSL (a + b) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_uSL, coe_uSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 theorem vSL_mul_excD4 (a b : K) : vSL a * vSL b = vSL (a + b) := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
-theorem uSL_zero_excD4 : uSL (0 : K) = 1 := by
-  apply Subtype.ext
-  rw [coe_uSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem vSL_zero_excD4 : vSL (0 : K) = 1 := by
-  apply Subtype.ext
-  rw [coe_vSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem uSL_pow_ringChar_excD4 (c : K) : uSL c ^ ringChar K = 1 := by
   have h : ∀ m : ℕ, uSL c ^ m = uSL ((m : K) * c) := by
     intro m
     induction m with
-    | zero => rw [pow_zero, Nat.cast_zero, zero_mul, uSL_zero_excD4]
-    | succ m ih => rw [pow_succ, ih, uSL_mul_excD4, Nat.cast_succ, add_mul, one_mul]
-  rw [h, ringChar.Nat.cast_ringChar, zero_mul, uSL_zero_excD4]
+    | zero => rw [pow_zero, Nat.cast_zero, zero_mul, ClassicalInvolution.G2D4Models.uSL_zero_tt]
+    | succ m ih => rw [pow_succ, ih, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, Nat.cast_succ, add_mul, one_mul]
+  rw [h, ringChar.Nat.cast_ringChar, zero_mul, ClassicalInvolution.G2D4Models.uSL_zero_tt]
 
 theorem vSL_pow_ringChar_excD4 (c : K) : vSL c ^ ringChar K = 1 := by
   have h : ∀ m : ℕ, vSL c ^ m = vSL ((m : K) * c) := by
     intro m
     induction m with
-    | zero => rw [pow_zero, Nat.cast_zero, zero_mul, vSL_zero_excD4]
+    | zero => rw [pow_zero, Nat.cast_zero, zero_mul, RankThree.CentralLiftSO.Lift.vSL_zero]
     | succ m ih => rw [pow_succ, ih, vSL_mul_excD4, Nat.cast_succ, add_mul, one_mul]
-  rw [h, ringChar.Nat.cast_ringChar, zero_mul, vSL_zero_excD4]
+  rw [h, ringChar.Nat.cast_ringChar, zero_mul, RankThree.CentralLiftSO.Lift.vSL_zero]
 
 theorem sl2Short_HSL_mul_d4Graph_excD4 (ω : Kˣ) (hω3 : ω ^ 3 = 1) :
     sl2Short K (HSL ω) * d4Graph K 1 (outerTripleExcD4 K (1, HSL ω, HSL (ω ^ 2))) =
@@ -3084,11 +3020,11 @@ theorem sl2Short_HSL_mul_d4Graph_excD4 (ω : Kˣ) (hω3 : ω ^ 3 = 1) :
   congr 1
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
   · show HSL ω * HSL (ω ^ 2) = 1
-    rw [HSL_mul_excD4, ← pow_succ', hω3, HSL_one_excD4]
+    rw [RankThree.PartOne.HSL_mul_HSL', ← pow_succ', hω3, LieType.Chevalley.HSL_one]
   · show HSL ω * 1 = HSL ω
     rw [mul_one]
   · show HSL ω * HSL ω = HSL (ω ^ 2)
-    rw [HSL_mul_excD4, sq]
+    rw [RankThree.PartOne.HSL_mul_HSL', sq]
 
 theorem conj_sl2Short_mul_d4Graph_excD4 (ω : Kˣ) (hω3 : ω ^ 3 = 1) :
     MulAut.conj (sl2Short K (HSL ω)) * d4Graph K 1 =
@@ -3142,9 +3078,9 @@ theorem outerTripleExcD4_uSL_mul (a b c a' b' c' : K) :
   rw [← map_mul]
   congr 1
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · exact uSL_mul_excD4 a a'
-  · exact uSL_mul_excD4 b b'
-  · exact uSL_mul_excD4 c c'
+  · exact ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt a a'
+  · exact ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt b b'
+  · exact ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt c c'
 
 theorem outerTripleExcD4_vSL_mul (a b c a' b' c' : K) :
     outerTripleExcD4 K (vSL a, vSL b, vSL c) * outerTripleExcD4 K (vSL a', vSL b', vSL c') =
@@ -3160,14 +3096,14 @@ theorem outerTripleExcD4_uSL_zero (a b c : K) :
     outerTripleExcD4 K (uSL a, uSL 0, uSL 0) = sl2At K ⟨0, by decide⟩ (uSL a) ∧
       outerTripleExcD4 K (uSL 0, uSL b, uSL 0) = sl2At K ⟨1, by decide⟩ (uSL b) ∧
       outerTripleExcD4 K (uSL 0, uSL 0, uSL c) = sl2At K ⟨3, by decide⟩ (uSL c) := by
-  simp only [outerTripleExcD4_apply, uSL_zero_excD4, map_one, mul_one, one_mul]
+  simp only [outerTripleExcD4_apply, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one, mul_one, one_mul]
   exact ⟨trivial, trivial, trivial⟩
 
 theorem outerTripleExcD4_vSL_zero (a b c : K) :
     outerTripleExcD4 K (vSL a, vSL 0, vSL 0) = sl2At K ⟨0, by decide⟩ (vSL a) ∧
       outerTripleExcD4 K (vSL 0, vSL b, vSL 0) = sl2At K ⟨1, by decide⟩ (vSL b) ∧
       outerTripleExcD4 K (vSL 0, vSL 0, vSL c) = sl2At K ⟨3, by decide⟩ (vSL c) := by
-  simp only [outerTripleExcD4_apply, vSL_zero_excD4, map_one, mul_one, one_mul]
+  simp only [outerTripleExcD4_apply, RankThree.CentralLiftSO.Lift.vSL_zero, map_one, mul_one, one_mul]
   exact ⟨trivial, trivial, trivial⟩
 
 theorem sl2At_outer_mem_of_three_excD4 (h3 : (3 : K) ≠ 0) {w : K} (hw3 : w ^ 3 = 1)
@@ -3255,7 +3191,7 @@ theorem uniPlaneClosure_d4_graphShort_excD4 [Finite K] (h3 : (3 : K) ≠ 0) (ω 
   have hwinv : w⁻¹ = w ^ 2 := inv_eq_of_mul_eq_one_right (by linear_combination hw3)
   have hω23 : (ω ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
   have hx2E : MulAut.conj (sl2Short K (HSL (ω ^ 2))) ∈ E := by
-    have e : HSL (ω ^ 2) = HSL ω * HSL ω := by rw [HSL_mul_excD4, sq]
+    have e : HSL (ω ^ 2) = HSL ω * HSL ω := by rw [RankThree.PartOne.HSL_mul_HSL', sq]
     rw [e, map_mul, map_mul]
     exact E.mul_mem hxE hxE
   have hω4 : (ω ^ 2) ^ 2 = ω := by
@@ -3272,28 +3208,28 @@ theorem uniPlaneClosure_d4_graphShort_excD4 [Finite K] (h3 : (3 : K) ≠ 0) (ω 
     intro a
     have h := hconjH ω hω3 hxE _ (d4Graph_one_outerTripleExcD4 _ _ _)
       (outerTripleExcD4_uSL_pow_ringChar a a a)
-    rw [conj_outerTripleExcD4, HSL_conj_uSL_excD4, HSL_conj_uSL_excD4, Units.val_pow_eq_pow_val, ← hw,
+    rw [conj_outerTripleExcD4, ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt, ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt, Units.val_pow_eq_pow_val, ← hw,
       e41] at h
     exact h
   have hu2 : ∀ a, outerTripleExcD4 K (uSL a, uSL (w * a), uSL (w ^ 2 * a)) ∈ H := by
     intro a
     have h := hconjH (ω ^ 2) hω23 hx2E _ (d4Graph_one_outerTripleExcD4 _ _ _)
       (outerTripleExcD4_uSL_pow_ringChar a a a)
-    rw [conj_outerTripleExcD4, HSL_conj_uSL_excD4, HSL_conj_uSL_excD4, hω4, Units.val_pow_eq_pow_val, ← hw,
+    rw [conj_outerTripleExcD4, ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt, ClassicalInvolution.G2D4Models.HSL_conj_uSL_tt, hω4, Units.val_pow_eq_pow_val, ← hw,
       e41] at h
     exact h
   have hv1 : ∀ a, outerTripleExcD4 K (vSL a, vSL (w ^ 2 * a), vSL (w * a)) ∈ H := by
     intro a
     have h := hconjH (ω ^ 2) hω23 hx2E _ (d4Graph_one_outerTripleExcD4 _ _ _)
       (outerTripleExcD4_vSL_pow_ringChar a a a)
-    rw [conj_outerTripleExcD4, HSL_conj_vSL_excD4, HSL_conj_vSL_excD4, hω4, Units.val_inv_eq_inv_val,
+    rw [conj_outerTripleExcD4, ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2, ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2, hω4, Units.val_inv_eq_inv_val,
       Units.val_inv_eq_inv_val, Units.val_pow_eq_pow_val, ← hw, hwinv, e41, e82] at h
     exact h
   have hv2 : ∀ a, outerTripleExcD4 K (vSL a, vSL (w * a), vSL (w ^ 2 * a)) ∈ H := by
     intro a
     have h := hconjH ω hω3 hxE _ (d4Graph_one_outerTripleExcD4 _ _ _)
       (outerTripleExcD4_vSL_pow_ringChar a a a)
-    rw [conj_outerTripleExcD4, HSL_conj_vSL_excD4, HSL_conj_vSL_excD4, Units.val_inv_eq_inv_val,
+    rw [conj_outerTripleExcD4, ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2, ClassicalInvolution.ModelFacts.Levi.HSL_conj_vSL_A2, Units.val_inv_eq_inv_val,
       Units.val_inv_eq_inv_val, Units.val_pow_eq_pow_val, ← hw, hwinv, e41, e82] at h
     exact h
   refine eq_top_of_simple_mem fun i c => ?_
@@ -3494,7 +3430,7 @@ theorem uniPlaneClosure_triality_tauB_excD4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
   obtain ⟨hτgen, hAgen, hsup, hτ1⟩ := triality_tau_facts_excD4 hℓ hℓ2 hℓ3 hf hK σ hσ
   have hZ : Subgroup.center (C0 σ) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
-  have hinj := CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
   have hcb1 : MulAut.conj b ≠ 1 := fun h => hb1 (hinj (h.trans (map_one _).symm))
   have hJH : fixedSubgroup (tauAut σ) ≤ uniPlaneClosure (ringChar K) E :=
     hτgen.trans (Subgroup.closure_le _ |>.2 fun s ⟨hs, hsr⟩ =>
@@ -3647,7 +3583,7 @@ theorem uniPlaneClosure_triality_tauA_excD4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
       exact Subgroup.inv_mem _ hZ
     have hM2 : M * M = 1 := by
       rw [← sq]
-      exact CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.sq_eq_one_of_mem_center hMc
+      exact sq_eq_one_of_mem_center hMc
     apply ha1
     have : M = 1 := by
       calc M = M ^ 3 * (M * M)⁻¹ := by group
@@ -3808,7 +3744,7 @@ theorem oddCpfRest3_of_rest4 {d : TauCeti.ValidLieTypeIndex} {p : ℕ}
           cases hq'
           rcases hE8 with h5' | ⟨-, h1 | h2⟩ | h4
           · omega
-          · have := orderOf_natCast_eq_one_of_dvd_pred (one_le_primePower_card_excFive _) h1
+          · have := orderOf_eq_one_of_dvd_sub_one (one_le_primePower_card_excFive _) h1
             rcases he with he | he | he | he <;> omega
           · have h2' := orderOf_natCast_dvd_two_of_dvd_succ h2
             rcases he with he | he | he | he <;> rw [he] at h2' <;> norm_num at h2'
@@ -3905,8 +3841,8 @@ theorem uniSeitzPlanes_oddCpfRest3_of_rest4 (h : UniSeitzPlanes OddCpfRest4) :
           refine hres5 h5 (Or.inr (Or.inr (Or.inl ⟨q, rfl, hp7, ?_⟩)))
           rcases degCountE8_cases (by omega : 2 ≤ degCount Tag.E8 (orderOf ((q.card : ℕ) : ZMod p))) with
             h1 | h2 | h3 | h4 | h5' | h6 | h8 | h10 | h12
-          · exact absurd ⟨q, rfl, Or.inr (Or.inl ⟨hp7, Or.inl (ExcHigh.dvd_sub_one_of_orderOf_eq_one hq1 h1)⟩)⟩ hE8
-          · exact absurd ⟨q, rfl, Or.inr (Or.inl ⟨hp7, Or.inr (ExcHigh.dvd_add_one_of_orderOf_eq_two hp h2)⟩)⟩ hE8
+          · exact absurd ⟨q, rfl, Or.inr (Or.inl ⟨hp7, Or.inl (dvd_sub_one_of_orderOf_eq_one' hq1 h1)⟩)⟩ hE8
+          · exact absurd ⟨q, rfl, Or.inr (Or.inl ⟨hp7, Or.inr (dvd_add_one_of_orderOf_eq_two hp h2)⟩)⟩ hE8
           · exact Or.inl h3
           · exact absurd ⟨q, rfl, Or.inr (Or.inr h4)⟩ hE8
           · exact absurd h5' hn5

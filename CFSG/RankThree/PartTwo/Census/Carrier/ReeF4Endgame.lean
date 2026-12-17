@@ -13,13 +13,6 @@ section Powers
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
 
-theorem exponent_mul_exponent_perm (i : Fin ReeTag.F4.tag.rank) :
-    ReeTag.F4.exponent i * ReeTag.F4.exponent (ReeTag.F4.perm i) = 2 := by
-  fin_cases i <;> decide
-
-theorem perm_perm (i : Fin ReeTag.F4.tag.rank) : ReeTag.F4.perm (ReeTag.F4.perm i) = i := by
-  fin_cases i <;> decide
-
 theorem finiteExceptionalAut_pow_xElement (a : ℕ) (i : Fin ReeTag.F4.tag.rank) (c : K) :
     (ReeTag.F4.finiteExceptionalAut K ^ (2 * a)) (xElement i c) = xElement i (c ^ 2 ^ a) ∧
       (ReeTag.F4.finiteExceptionalAut K ^ (2 * a + 1)) (xElement i c) =
@@ -30,8 +23,8 @@ theorem finiteExceptionalAut_pow_xElement (a : ℕ) (i : Fin ReeTag.F4.tag.rank)
     have h2 : (ReeTag.F4.finiteExceptionalAut K ^ (2 * (a + 1))) (xElement i c) =
         xElement i (c ^ 2 ^ (a + 1)) := by
       rw [show 2 * (a + 1) = 2 * a + 1 + 1 by ring, pow_succ', MulAut.mul_apply, (ih c).2,
-        ReeTag.finiteExceptionalAut_xElement, perm_perm, ← pow_mul, mul_assoc,
-        exponent_mul_exponent_perm, pow_succ]
+        ReeTag.finiteExceptionalAut_xElement, F4NativeNormalForm.f4_perm_perm, ← pow_mul, mul_assoc,
+        F4NativeNormalForm.f4_exponent_mul_perm, pow_succ]
     refine ⟨h2, ?_⟩
     rw [pow_succ', MulAut.mul_apply, h2, ReeTag.finiteExceptionalAut_xElement, ← pow_mul]
 
@@ -42,8 +35,8 @@ theorem finiteExceptionalAut_pow_yElement (a : ℕ) (i : Fin ReeTag.F4.tag.rank)
   | succ a ih =>
     rw [show 2 * (a + 1) = 2 * a + 1 + 1 by ring, pow_succ', pow_succ', MulAut.mul_apply,
       MulAut.mul_apply, ih, ReeTag.finiteExceptionalAut_yElement,
-      ReeTag.finiteExceptionalAut_yElement, perm_perm, ← pow_mul, ← pow_mul,
-      exponent_mul_exponent_perm, pow_succ]
+      ReeTag.finiteExceptionalAut_yElement, F4NativeNormalForm.f4_perm_perm, ← pow_mul, ← pow_mul,
+      F4NativeNormalForm.f4_exponent_mul_perm, pow_succ]
 
 theorem finiteExceptionalAut_pow_even (a : ℕ) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ 2 ^ a)
     (x : adjointGroup ReeTag.F4.tag K) :

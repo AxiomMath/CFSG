@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,28 +12,6 @@ open CFSG CFSG.Open CFSG.LieType.BorelTits
 section General
 
 variable {X : Type} [Group X]
-
-theorem normalizer_le_normalizer_centralizer (U : Subgroup X) :
-    Subgroup.normalizer (U : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (U : Set X) : Set X) := by
-  have key : ∀ n ∈ Subgroup.normalizer (U : Set X), ∀ m ∈ Subgroup.centralizer (U : Set X),
-      n * m * n⁻¹ ∈ Subgroup.centralizer (U : Set X) := by
-    intro n hn m hm
-    rw [Subgroup.mem_centralizer_iff]
-    intro u hu
-    have hu' : n⁻¹ * u * n ∈ U := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) u).mp hu
-      simpa using this
-    have h1 : (n⁻¹ * u * n) * m = m * (n⁻¹ * u * n) := Subgroup.mem_centralizer_iff.mp hm _ hu'
-    calc u * (n * m * n⁻¹) = n * ((n⁻¹ * u * n) * m) * n⁻¹ := by group
-      _ = n * (m * (n⁻¹ * u * n)) * n⁻¹ := by rw [h1]
-      _ = n * m * n⁻¹ * u := by group
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key n hn x hx, fun hx => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ hx
-  simpa [mul_assoc] using this
 
 end General
 
@@ -53,7 +32,7 @@ theorem exists_moved_of_charTwo (hX : IsCharTwoType X) {U : Subgroup X} (hU : Is
   set R := pCoreOf 2 M with hR
   set N' := pCoreOf 2 N with hN'
   have hMN : M ≤ N := Subgroup.centralizer_le_normalizer _
-  have hNnormM : N ≤ Subgroup.normalizer (M : Set X) := normalizer_le_normalizer_centralizer U
+  have hNnormM : N ≤ Subgroup.normalizer (M : Set X) := normalizer_le_normalizer_CE U
   have hR2 : IsPGroup 2 R := pCoreOf_isPGroup 2 M
   have hN'2 : IsPGroup 2 N' := pCoreOf_isPGroup 2 N
   have hNnormN' : N ≤ Subgroup.normalizer (N' : Set X) := le_normalizer_pCoreOf 2 N

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.FieldFFTwo
 public import CFSG.RankThree.PartOne.Mult.Exceptional
+import CFSG.Shared.Open.GriessAllModelsStatement
+import CFSG.Shared.Open.GriessAllModelsStatement_2
 
 public section
 
@@ -58,7 +60,7 @@ theorem oddCenterLie_of_griess
     (hSR : OddCenterSuzukiRee) : OddCenterLie := by
   intro J _ _ hq t n m hm5 hmodel
   have : Group.IsPerfect J := hq.1
-  have hadm : StatedLieAdmissible t n 2 m := statedLieAdmissible_of_lieModel hmodel
+  have hadm : StatedLieAdmissible t n 2 m := LieModel.admissible hmodel
   have hne : t ≠ .POmegaOdd := fun h => by
     subst h
     exact absurd rfl hadm.2.2.2
@@ -67,13 +69,13 @@ theorem oddCenterLie_of_griess
     have := hadm.2.2
     omega
   rcases hmodel with ⟨-, hmod⟩ | ⟨hn0, ht, hM⟩ | ⟨hn0, ht, hM⟩ | ⟨hn0, ht, hM⟩
-  · exact fun h2 => table_odd hm5 hn hne (h2.trans (card_center_dvd_of_model hGA hq hmod))
+  · exact fun h2 => table_odd hm5 hn hne (h2.trans (Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq hmod))
   · subst hn0
     obtain ⟨dd, hdd, he⟩ := Mult.exists_index_of_chevalley
       CFSG.TauCetiBridge.Even.chevalleyBridgesAll Nat.prime_two ht hM
     have hm : Models.LieModel (J ⧸ Subgroup.center J) t 0 2 m :=
       ⟨hM.1, Or.inr ⟨rfl, dd, hdd, he⟩⟩
-    exact fun h2 => table_odd hm5 hn hne (h2.trans (Mult.card_center_dvd_of_lieModel hGA hq hm))
+    exact fun h2 => table_odd hm5 hn hne (h2.trans (OddStandard.SmallF3.Omega.l34g_card_center_dvd_table hGA hq hm))
   · subst hn0
     have hmod : LieModel (J ⧸ Subgroup.center J) t 0 2 m := Or.inr (Or.inr (Or.inl ⟨rfl, ht, hM⟩))
     have hF4 : t = .twistedF4 := by

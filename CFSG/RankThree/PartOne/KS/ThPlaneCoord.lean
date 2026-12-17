@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.ExtraspecialNormalForm
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -57,20 +58,6 @@ theorem coord_eq_zero_iff (h : Rel z q c) (hinj : Function.Injective (Function.u
 theorem nf_eq_zpow_mul (s : ZMod 2) (v : Fin n → ZMod 2) :
     nf z q s v = z ^ s.val * nf z q 0 v := by
   simp [nf]
-
-theorem zpow_val_inj (hz1 : z ≠ 1) {a b : ZMod 2}
-    (hab : z ^ a.val = z ^ b.val) : a = b := by
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
-  · rfl
-  · exfalso
-    rw [val_one_two] at hab
-    simp at hab
-    exact hz1 hab.symm
-  · exfalso
-    rw [val_one_two] at hab
-    simp at hab
-    exact hz1 hab
-  · rfl
 
 @[expose] noncomputable def actv (z : G) (q : Fin n → G) (m : G) (v : Fin n → ZMod 2) :
     Fin n → ZMod 2 :=

@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.Transvection.Basic
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -50,14 +51,10 @@ theorem symplecticTransvection_apply (hB : B.IsAlt) (a : V) (c : K) (x : V) :
     (symplecticTransvection B hB a c : V →ₗ[K] V) x = x + (c * B x a) • a :=
   rfl
 
-private theorem gl_ext {g h : LinearMap.GeneralLinearGroup K V}
-    (H : ∀ x, (g : V →ₗ[K] V) x = (h : V →ₗ[K] V) x) : g = h :=
-  Units.ext (LinearMap.ext H)
-
 theorem symplecticTransvection_mul (hB : B.IsAlt) (a : V) (c d : K) :
     symplecticTransvection B hB a c * symplecticTransvection B hB a d =
       symplecticTransvection B hB a (c + d) := by
-  refine gl_ext fun x => ?_
+  refine gl_ext_card fun x => ?_
   rw [Units.val_mul, mul_apply_eq_comp, symplecticTransvection_apply,
     symplecticTransvection_apply, symplecticTransvection_apply, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, hB.self_eq_zero, smul_zero, add_zero]
@@ -65,7 +62,7 @@ theorem symplecticTransvection_mul (hB : B.IsAlt) (a : V) (c d : K) :
 
 theorem symplecticTransvection_zero (hB : B.IsAlt) (a : V) :
     symplecticTransvection B hB a 0 = 1 :=
-  gl_ext fun x => by rw [symplecticTransvection_apply, zero_mul, zero_smul, add_zero]; rfl
+  gl_ext_card fun x => by rw [symplecticTransvection_apply, zero_mul, zero_smul, add_zero]; rfl
 
 theorem symplecticTransvection_inv (hB : B.IsAlt) (a : V) (c : K) :
     (symplecticTransvection B hB a c)⁻¹ = symplecticTransvection B hB a (-c) := by

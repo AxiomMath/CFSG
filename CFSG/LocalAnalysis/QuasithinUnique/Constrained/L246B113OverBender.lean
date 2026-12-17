@@ -8,7 +8,6 @@ public import CFSG.LieType.Simplicity.Suzuki
 public import CFSG.Assembly.OrderReductions.CharacterInflation
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 
 public section
@@ -40,7 +39,7 @@ theorem le_normalizer_of_bender {X : Type} [Group X] [Finite X] [hs : IsSimpleGr
       exact Nat.card_unique
     omega
   by_contra hnot
-  obtain ⟨m₀, hm₀M, hm₀N⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨m₀, hm₀M, hm₀N⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hconj : ∀ g : X, ∀ x ∈ (Q : Subgroup X), g * x * g⁻¹ ∈ M := by
     intro g x hx
     have hex : ∃ m ∈ M, m⁻¹ * g ∈ N := by
@@ -99,7 +98,7 @@ theorem overgroups_of_bender {X : Type} [Group X] [Finite X] (hB : fusionIsBende
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs : IsSimpleGroup X := RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   obtain ⟨Q⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  refine Overgroups.of_sylow (Q : Subgroup X) (isSylowTwoOf_top_of_sylow Q) fun Y hQY hY => ?_
+  refine Overgroups.of_sylow (Q : Subgroup X) (H13.L32A.C.SkPf.isSylowTwoOf_sylow Q) fun Y hQY hY => ?_
   obtain ⟨_, _, _, hBor⟩ := exists_borel_of_bender hB
   obtain ⟨hSE, ⟨D, hDcyc, -, -, hsup⟩, -, -, -⟩ := hBor Q
   have hsolvN := isSolvable_normalizer_of_sup_cyclic Q.isPGroup hDcyc hsup

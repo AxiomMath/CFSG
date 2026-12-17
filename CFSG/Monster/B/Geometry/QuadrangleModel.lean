@@ -3,6 +3,10 @@ module
 public import CFSG.Monster.B.Geometry.ModelResidue
 public import CFSG.LieType.Chevalley.C2E6MinusSixBase
 public import CFSG.LieType.Chevalley.C2E6MinusSixWitt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -41,9 +45,6 @@ theorem mem_qflagTypeAut {g : Equiv.Perm QFlag} :
     g ∈ qflagTypeAut ↔ ∀ x y, ((g x).pt = (g y).pt ↔ x.pt = y.pt) ∧
       ((g x).line = (g y).line ↔ x.line = y.line) :=
   Iff.rfl
-
-theorem perm_inv_apply_self {α : Type*} (g : Equiv.Perm α) (x : α) : g⁻¹ (g x) = x :=
-  Equiv.symm_apply_apply g x
 
 theorem finrank_qvertex (v : QVertex) :
     finrank (ZMod 2) v.1 = 1 ∨ finrank (ZMod 2) v.1 = 2 :=
@@ -105,9 +106,9 @@ theorem qVertexMap_line (x : QFlag) : qVertexMap g x.line = (g x).line := by
 theorem qVertexMap_inv_comp (v : QVertex) : qVertexMap g⁻¹ (qVertexMap g v) = v := by
   rcases finrank_qvertex v with h | h
   · obtain ⟨x, rfl⟩ := exists_qflag_pt h
-    rw [qVertexMap_pt hg, qVertexMap_pt (inv_mem hg), perm_inv_apply_self]
+    rw [qVertexMap_pt hg, qVertexMap_pt (inv_mem hg), pinv_apply_self]
   · obtain ⟨x, rfl⟩ := exists_qflag_line h
-    rw [qVertexMap_line hg, qVertexMap_line (inv_mem hg), perm_inv_apply_self]
+    rw [qVertexMap_line hg, qVertexMap_line (inv_mem hg), pinv_apply_self]
 
 theorem qVertexMap_comp_inv (v : QVertex) : qVertexMap g (qVertexMap g⁻¹ v) = v := by
   have := qVertexMap_inv_comp (inv_mem hg) v
@@ -191,7 +192,7 @@ theorem eq_one_of_fix_planes {σ : Equiv.Perm QVertex} (hσ : σ ∈ C2E6Overlap
     mul_mem (mul_mem (inv_mem hψ) hσ) hψ
   have hfix : ∀ v w : QVertex, ψ v = w → σ w = w → (ψ⁻¹ * σ * ψ) v = v := by
     intro v w hvw hw
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hvw, hw, ← hvw, perm_inv_apply_self]
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hvw, hw, ← hvw, pinv_apply_self]
   have hψv : ∀ (v w : QVertex), v.1.map (φ.toLinearEquiv : X →ₗ[ZMod 2] X) = w.1 → ψ v = w :=
     fun v w h => Subtype.ext h
   have key := C2E6Overlap.eq_one_of_fix_base hτ fun f hf => by
@@ -246,7 +247,7 @@ theorem QFlag.eq_one_of_fix {g : Equiv.Perm QFlag} (hg : g ∈ qflagTypeAut) {x 
 theorem isTotallySingular_span_singleton {r : X} (hr : Q r = 0) :
     IsTotallySingular ((ZMod 2) ∙ r) := by
   intro x hx
-  rcases C2E6Overlap.mem_span_singleton_zmod_two.mp hx with rfl | rfl
+  rcases mem_span_singleton_iff.mp hx with rfl | rfl
   · exact map_zero Q
   · exact hr
 
@@ -284,14 +285,14 @@ theorem pathLE_of_not_opposite {x y : QFlag} (h : ¬x.IsOpposite y) :
     have hQv : Q v = 0 := y.line.2.1 v (y.pt_le_line hv)
     have hsing : IsTotallySingular (Submodule.span (ZMod 2) {u, v}) := by
       intro w hw
-      rcases C2E6Overlap.mem_span_pair_zmod_two.mp hw with rfl | rfl | rfl | rfl
+      rcases mem_span_pair_iff.mp hw with rfl | rfl | rfl | rfl
       · exact map_zero Q
       · exact hQu
       · exact hQv
       · rw [C2E6Overlap.Q_add, hQu, hQv, ← C2E6Overlap.polar_Q, huv]
         simp
     have hfin : finrank (ZMod 2) (Submodule.span (ZMod 2) {u, v}) = 2 :=
-      C2E6Overlap.finrank_span_pair_zmod_two hu0 hv0 huv'
+      Sporadic.ThSchreier.finrank_span_pair_of_ne hu0 hv0 huv'
     let N : QVertex := ⟨Submodule.span (ZMod 2) {u, v}, hsing, Or.inr hfin⟩
     let w₁ : QFlag := ⟨x.pt, N, x.finrank_pt, hfin, by
       rw [hxu]

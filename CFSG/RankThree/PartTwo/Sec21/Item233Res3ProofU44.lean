@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item233Res3ProofRefl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,7 +17,7 @@ open CFSG.LieType.Universal.Unitary (SU)
 open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 open CFSG.RankThree.PartOne.KFU (D8Mod d8Tor permGL_mem_SU exists_conj_into_d8Tor_su d8Comb_four
-  d8Vec_mem_SU mem_d8Tor_iff card_center_mulEquiv)
+  d8Vec_mem_SU mem_d8Tor_iff)
 open U4Lines (torusD coe_torusD weyl₁ conj_weyl₁ shortSL perfectResidual_short
   nonempty_shortSL_mulEquiv_galois mapL perfectResidualEquiv)
 
@@ -109,7 +114,7 @@ theorem exists_reflection_of_model [Finite G] {M : Type*} [Group M] {A Z : Subgr
     intro h
     have h1 : C ≤ Z ⊓ Subgroup.centralizer (Z : Set G) :=
       le_inf (h.trans (Subgroup.zpowers_le.mpr hy0Z)) inf_le_right
-    rw [inf_centralizer_self_eq_bot hZc] at h1
+    rw [inf_centralizer_eq_bot_of_center hZc] at h1
     have h2 := Subgroup.card_le_of_le h1
     rw [hC3, Subgroup.card_bot] at h2
     omega
@@ -206,7 +211,7 @@ theorem exists_model_U44 [Finite G] {A Z : Subgroup G}
         ∀ f (hf : f ∈ A ⊓ Z), e ⟨f, (Subgroup.mem_inf.mp hf).2⟩ ∈ T44 := by
   have hAe : IsElemAbelian 3 A := hA.prop
   have hZc : Subgroup.center Z = ⊥ := by
-    have h := card_center_mulEquiv eZ
+    have h := card_center_congr eZ
     rw [center_U44, Subgroup.card_bot] at h
     exact Subgroup.eq_bot_of_card_eq _ h
   have h27 : ¬ 27 ∣ Nat.card Z := by

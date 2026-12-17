@@ -92,7 +92,7 @@ theorem mem_T0_of_rhoL_mem_inner {D : Data G} {X : Subgroup G} (hX : X ∈ calC 
         refine ⟨D.T.mul_mem (D.T.mul_mem ht hy₀'.1) (D.T.inv_mem ht), ?_⟩
         exact (Subgroup.mem_normalizer_iff.mp (hMX (D.sylowM.le ht)) (y₀ : G)).mp hy₀'.2
       have hcoe : ((Subgroup.normalizerMonoidHom X ⟨t, hTnorm ht⟩ y₀ : ↥X) : G) =
-          t * (y₀ : G) * t⁻¹ := rhoL_mk_coe X ⟨t, hTnorm ht⟩ y₀
+          t * (y₀ : G) * t⁻¹ := actN_mk_coe X ⟨t, hTnorm ht⟩ y₀
       have heq : (Subgroup.normalizerMonoidHom X ⟨t, hTnorm ht⟩ y₀ : ↥X) =
           ⟨t * (y₀ : G) * t⁻¹, hmem.2⟩ := Subtype.ext hcoe
       rw [← hπy₀]

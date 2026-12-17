@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Fin76bOm.AutE
 public import CFSG.Certificates.Kernel.Fin76bAut.Card
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import Mathlib.Tactic.Group
+import CFSG.Init.Core
 
 public section
 
@@ -52,17 +53,17 @@ theorem eAEK_spec {ET : ℕ → ℕ} {cnt : ℕ} {T : ℕ → ℕ} (h : eAEK ET 
     (hcomm : ∀ x < 32, eG (T i) (eG (T k) x) = eG (T k) (eG (T i) x)) :
     ∃ d < 32, eG (T i) d = d ∧ ∃ j < 3, ∀ e < 32,
       eMul ET (eG (T k) e) d = eMul ET d (eAEPw (T i) j e) := by
-  have hc : eAECube (T i) = true := allN_iff.2 fun a ha => beq_t.2 (hcube a ha)
+  have hc : eAECube (T i) = true := allN_iff.2 fun a ha => beq_eq_true.2 (hcube a ha)
   have hid : eAEId (T i) = false := by
     obtain ⟨a, ha, hne⟩ := hne
     cases h' : eAEId (T i)
     · rfl
-    · exact absurd (beq_t.1 (allN_iff.1 h' a ha)) hne
+    · exact absurd (beq_eq_true.1 (allN_iff.1 h' a ha)) hne
   have hf : eAEFix (T i) (T k) = true := allN_iff.2 fun x hx => by
     cases hb : Nat.beq (eG (T i) x) x
     · rfl
-    · exact beq_t.2 (hfix x hx (beq_t.1 hb))
-  have hm : eAEComm (T i) (T k) = true := allN_iff.2 fun x hx => beq_t.2 (hcomm x hx)
+    · exact beq_eq_true.2 (hfix x hx (beq_eq_true.1 hb))
+  have hm : eAEComm (T i) (T k) = true := allN_iff.2 fun x hx => beq_eq_true.2 (hcomm x hx)
   have h1 := allN_iff.1 h i hi
   simp only [strictB_eq, hc, hid, bIf_eq, Bool.false_eq_true, ↓reduceIte] at h1
   have h2 := allN_iff.1 h1 k hk
@@ -71,7 +72,7 @@ theorem eAEK_spec {ET : ℕ → ℕ} {cnt : ℕ} {T : ℕ → ℕ} (h : eAEK ET 
   obtain ⟨d, hd, hd2⟩ := eAnyN_spec h2
   simp only [bAnd_eq, Bool.and_eq_true] at hd2
   obtain ⟨j, hj, hj2⟩ := eAnyN_spec hd2.2
-  exact ⟨d, hd, beq_t.1 hd2.1, j, hj, fun e he => beq_t.1 (allN_iff.1 hj2 e he)⟩
+  exact ⟨d, hd, beq_eq_true.1 hd2.1, j, hj, fun e he => beq_eq_true.1 (allN_iff.1 hj2 e he)⟩
 
 open CFSG.KC.Fin76bU in
 theorem eAEIsoU_spec {R P Q : ℕ} (h : eAEIsoU R P Q = true) :
@@ -80,10 +81,10 @@ theorem eAEIsoU_spec {R P Q : ℕ} (h : eAEIsoU R P Q = true) :
       ∀ a < 32, ∀ b < 32, fldU 5 R a = fldU 5 R b → a = b := by
   unfold eAEIsoU at h
   simp only [bAnd_eq, Bool.and_eq_true, allN_iff] at h
-  refine ⟨beq_t.1 h.1, fun a ha b hb => beq_t.1 (h.2 a ha b hb).1, fun a ha b hb hab => ?_⟩
+  refine ⟨beq_eq_true.1 h.1, fun a ha b hb => beq_eq_true.1 (h.2 a ha b hb).1, fun a ha b hb hab => ?_⟩
   have h2 := (h.2 a ha b hb).2
-  rw [beq_t.2 hab] at h2
-  exact beq_t.1 h2
+  rw [beq_eq_true.2 hab] at h2
+  exact beq_eq_true.1 h2
 
 theorem autEFact_of_eAEK {H : Type*} [Group H] {M : Array (Array ℕ)} {elt : ℕ → H}
     (R : Realizes H 32 M elt) {ET : ℕ → ℕ} (hM : ∀ a < 32, ∀ b < 32, mt M a b = eMul ET a b)

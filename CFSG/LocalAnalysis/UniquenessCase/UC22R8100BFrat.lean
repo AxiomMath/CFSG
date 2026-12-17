@@ -172,7 +172,7 @@ theorem uc22r8100b_exists_elemAbelian_le_normalizer {p q : ℕ} (hp : p.Prime) (
     exact (Subgroup.card_ker_mul_card_of_surjective hφN).symm
   have hpos : 0 < Nat.card (N ⊓ K : Subgroup Γ) := Nat.card_pos
   have hfac : (Nat.card N).factorization p = m := by
-    rw [hNcard, Nat.factorization_mul hpos.ne' (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+    rw [hNcard, Nat.factorization_mul hpos.ne' (pow_ne_zero _ hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hcop, hp.factorization_pow, Finsupp.single_eq_same,
       zero_add]
   have hDcard : Nat.card D = p ^ m := by rw [hD.card_eq, hfac]

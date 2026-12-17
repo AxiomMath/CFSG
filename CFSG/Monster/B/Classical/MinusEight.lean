@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailWittFlags
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,23 +21,6 @@ instance commutator_self_subgroupOf_normal {G : Type*} [Group G] (H : Subgroup G
   Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_left H H)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
-
-private theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-theorem scalars_eq_bot : scalars (ZMod 2) V = ⊥ := by
-  refine eq_bot_iff.2 fun g hg => ?_
-  obtain ⟨c, hc⟩ := mem_scalars.1 hg
-  rw [Subgroup.mem_bot]
-  refine LinearEquiv.ext fun v => ?_
-  rcases zmod_two_cases c with rfl | rfl
-  · have h0 : ∀ w : V, w = 0 := fun w => by
-      have := hc (g⁻¹ w)
-      rwa [LinearEquiv.apply_inv_apply', zero_smul] at this
-    rw [h0 (g v), h0 ((1 : V ≃ₗ[ZMod 2] V) v)]
-  · rw [hc v, one_smul]
-    rfl
 
 theorem finrank_tailSpace_eq_two [FiniteDimensional (ZMod 2) V]
     (hQ : (polarBilin Q).Nondegenerate) (hV : finrank (ZMod 2) V = 8) {P : ℕ → HypPair Q}
@@ -69,7 +54,7 @@ theorem derived_nontrivial_isSimpleGroup (hQ : (polarBilin Q).Nondegenerate)
     (Or.inr (finrank_tailSpace_eq_two hQ hV hP))
   have hbot : (scalars (ZMod 2) V).subgroupOf ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
       TauCeti.QuadraticMap.orthogonalGroup Q⁆ = ⊥ := by
-    rw [scalars_eq_bot, Subgroup.bot_subgroupOf]
+    rw [Quasithin.H13.L1294O.scalars_eq_bot, Subgroup.bot_subgroupOf]
   let e := QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot.symm)
   exact ⟨e.toEquiv.nontrivial, e.isSimpleGroup⟩
 
@@ -202,7 +187,7 @@ private theorem flag_swap_of_frame [FiniteDimensional (ZMod 2) V] {e f : Fin 3 �
       have hm : m ∈ Submodule.span (ZMod 2) {e 0, e 1} :=
         hME (Submodule.mem_span_singleton_self m)
       obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.1 hm
-      rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
       · simp at hm0
       · left
         simp
@@ -231,7 +216,7 @@ private theorem flag_swap_of_frame [FiniteDimensional (ZMod 2) V] {e f : Fin 3 �
           have := congrArg (fun x => polar Q x (f 1)) hc
           simp only [polar_smul_left, polar_add_left, hef] at this
           simp at this
-  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hg0]
+  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hg0]
   · refine map_span_eq_of_forall_mem g fun s hs => ?_
     rcases hs with rfl | rfl
     · rw [hg0]
@@ -246,8 +231,8 @@ private theorem flag_swap_of_frame [FiniteDimensional (ZMod 2) V] {e f : Fin 3 �
       exact Submodule.add_mem _ (Submodule.subset_span (by simp)) (Submodule.subset_span (by simp))
     · rw [hg2]
       exact Submodule.subset_span (by simp)
-  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hg1, add_comm]
-  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hg01]
+  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hg1, add_comm]
+  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hg01]
 
 theorem flag_swap_elementary [FiniteDimensional (ZMod 2) V] (hQ : (polarBilin Q).Nondegenerate)
     {E₁ E₂ E₃ : Submodule (ZMod 2) V} (h12 : E₁ < E₂) (h23 : E₂ < E₃)
@@ -387,7 +372,7 @@ theorem minus_eight_derived_flag_action_of_equivalent
   have hnd₀ : (polarBilin (quadMinus 4 (ZMod 2) 1 1)).Nondegenerate :=
     nondegenerate_polarBilin_quadMinus 4 (ZMod 2) (by decide)
   have hnd : (polarBilin Q).Nondegenerate := by
-    refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+    refine nondegenerate_polarBilin fun v hv => ?_
     have h0 : φ v = 0 := eq_zero_of_polar_eq_zero hnd₀ fun w => by
       rw [← φ.apply_symm_apply w, ← polar_isometryEquiv φ]
       exact hv _

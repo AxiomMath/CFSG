@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
 public import CFSG.LieType.BorelTits.Flag
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public section
 
@@ -12,13 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.Assembly.LowTwoRank
 section Blocks
 
 variable {F : Type} [Field F]
-
-theorem two_eq_zero_of_card_eq_four [Fintype F] (hF : Fintype.card F = 4) : (2 : F) = 0 := by
-  have h : ((4 : ℕ) : F) = 0 := hF ▸ FiniteField.cast_card_eq_zero F
-  have h4 : (2 : F) ^ 2 = 0 := by
-    rw [show (2 : F) ^ 2 = ((4 : ℕ) : F) by norm_num]
-    exact h
-  exact pow_eq_zero_iff (by norm_num) |>.mp h4
 
 theorem mul_eq_fromBlocks (M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) :
     M * N = fromBlocks (M.toBlocks₁₁ * N.toBlocks₁₁ + M.toBlocks₁₂ * N.toBlocks₂₁)
@@ -147,36 +143,6 @@ section Two
 
 variable {F : Type} [Field F]
 
-theorem exists_sl2_mulVec_single (a : Fin 2 → F) (ha : a ≠ 0) :
-    ∃ M : SpecialLinearGroup (Fin 2) F, (M : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] = a := by
-  by_cases h0 : a 0 = 0
-  · have h1 : a 1 ≠ 0 := by
-      intro h1
-      apply ha
-      funext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![0, -(a 1)⁻¹; a 1, 0], by simp [det_fin_two_of, h1]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [h0]
-  · refine ⟨⟨!![a 0, 0; a 1, (a 0)⁻¹], by simp [det_fin_two_of, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp
-
-theorem exists_sl2_mulVec (a b : Fin 2 → F) (ha : a ≠ 0) (hb : b ≠ 0) :
-    ∃ M : SpecialLinearGroup (Fin 2) F, (M : Matrix (Fin 2) (Fin 2) F) *ᵥ a = b := by
-  obtain ⟨A, hA⟩ := exists_sl2_mulVec_single a ha
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single b hb
-  have hmul : ∀ (M N : SpecialLinearGroup (Fin 2) F) (v : Fin 2 → F),
-      ((M * N : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) *ᵥ v =
-        (M : Matrix (Fin 2) (Fin 2) F) *ᵥ ((N : Matrix (Fin 2) (Fin 2) F) *ᵥ v) := by
-    intro M N v
-    rw [Matrix.mulVec_mulVec]
-    rfl
-  refine ⟨B * A⁻¹, ?_⟩
-  rw [hmul, ← hA, ← hmul A⁻¹ A, inv_mul_cancel]
-  change (B : Matrix (Fin 2) (Fin 2) F) *ᵥ ((1 : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0]) = b
-  rw [one_mulVec, hB]
-
 variable (h2 : (2 : F) = 0)
 include h2
 
@@ -288,7 +254,7 @@ theorem exists_toBlocks₂₂_mulVec (hperf : commutator Λ = ⊤)
     (hsurj : Function.Surjective (slHom f h21 hperf)) (a b : Fin 2 → F) (ha : a ≠ 0)
     (hb : b ≠ 0) :
     ∃ x, (f x : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).toBlocks₂₂ *ᵥ a = b := by
-  obtain ⟨D, hD⟩ := exists_sl2_mulVec a b ha hb
+  obtain ⟨D, hD⟩ := ASVolI.burnsideB49_sl2_trans2 a b ha hb
   let A : SpecialLinearGroup (Fin 2) F := ⟨(adjugate (D : Matrix (Fin 2) (Fin 2) F))ᵀ, by
     rw [det_transpose, det_adjugate, D.2, one_pow]⟩
   obtain ⟨x, hx⟩ := hsurj A

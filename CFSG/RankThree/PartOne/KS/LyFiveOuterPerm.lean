@@ -12,8 +12,8 @@ open Equiv Equiv.Perm
 theorem fix_support_of_commute_cycle {α : Type*} [Fintype α] [DecidableEq α] {c σ : Perm α}
     (hc : c.IsCycle) (hc5 : orderOf c = 5) (hσ : σ * σ = 1) (hcom : Commute σ c) {x : α}
     (hx : c x ≠ x) : σ x = x := by
-  have hsx : σ x ∈ c.support := (mem_support_iff_of_commute hcom x).2 (mem_support.2 hx)
-  have hcy : c.SameCycle x (σ x) := hc.sameCycle hx (mem_support.1 hsx)
+  have hsx : σ x ∈ c.supportFinset := (mem_supportFinset_iff_of_commute hcom x).2 (mem_supportFinset_iff.2 hx)
+  have hcy : c.SameCycle x (σ x) := hc.sameCycle hx (mem_supportFinset_iff.1 hsx)
   obtain ⟨i, -, -, hi⟩ := SameCycle.exists_pow_eq c hcy
   have h1 : σ (σ x) = x := by simpa using congrArg (fun p : Perm α => p x) hσ
   have h2 : σ ((c ^ i) x) = (c ^ i) (σ x) := by
@@ -38,7 +38,7 @@ theorem eq_one_of_commute_even_centralizer (w σ : Perm (Fin 11)) (hw5 : w ^ 5 =
     intro x hx
     have hcyc : (w.cycleOf x).IsCycle := isCycle_cycleOf w hx
     have hcF : w.cycleOf x ∈ w.cycleFactorsFinset :=
-      cycleOf_mem_cycleFactorsFinset_iff.2 (mem_support.2 hx)
+      cycleOf_mem_cycleFactorsFinset_iff.2 (mem_supportFinset_iff.2 hx)
     have hcw : Commute (w.cycleOf x) w := self_mem_cycle_factors_commute hcF
     have hxc : (w.cycleOf x) x ≠ x := by rw [cycleOf_apply_self]; exact hx
     have hord : orderOf (w.cycleOf x) ∣ 5 :=
@@ -68,14 +68,14 @@ theorem eq_one_of_commute_even_centralizer (w σ : Perm (Fin 11)) (hw5 : w ^ 5 =
     rw [hσσ] at h1
     exact hi h1.symm
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hF : (w.supportᶜ).card ≡ Fintype.card (Fin 11) [MOD 5] :=
-    card_compl_support_modEq (p := 5) (n := 1) (by simpa using hw5)
-  have hiF : i ∈ w.supportᶜ := Finset.mem_compl.2 (notMem_support.2 hwi)
-  have hjF : σ i ∈ w.supportᶜ := Finset.mem_compl.2 (notMem_support.2 hwj)
-  have hFle : (w.supportᶜ).card ≤ 11 := by
-    simpa using Finset.card_le_univ (w.supportᶜ)
-  have hF2 : 2 ≤ (w.supportᶜ).card := by
-    have : ({i, σ i} : Finset (Fin 11)) ⊆ w.supportᶜ := by
+  have hF : (w.supportFinsetᶜ).card ≡ Fintype.card (Fin 11) [MOD 5] :=
+    card_compl_supportFinset_modEq (p := 5) (n := 1) (by simpa using hw5)
+  have hiF : i ∈ w.supportFinsetᶜ := Finset.mem_compl.2 (notMem_supportFinset_iff.2 hwi)
+  have hjF : σ i ∈ w.supportFinsetᶜ := Finset.mem_compl.2 (notMem_supportFinset_iff.2 hwj)
+  have hFle : (w.supportFinsetᶜ).card ≤ 11 := by
+    simpa using Finset.card_le_univ (w.supportFinsetᶜ)
+  have hF2 : 2 ≤ (w.supportFinsetᶜ).card := by
+    have : ({i, σ i} : Finset (Fin 11)) ⊆ w.supportFinsetᶜ := by
       intro x hx
       rcases Finset.mem_insert.1 hx with rfl | hx
       · exact hiF
@@ -83,15 +83,15 @@ theorem eq_one_of_commute_even_centralizer (w σ : Perm (Fin 11)) (hw5 : w ^ 5 =
     have h2 : ({i, σ i} : Finset (Fin 11)).card = 2 := Finset.card_pair (Ne.symm hi)
     rw [← h2]
     exact Finset.card_le_card this
-  have hF6 : 6 ≤ (w.supportᶜ).card := by
+  have hF6 : 6 ≤ (w.supportFinsetᶜ).card := by
     unfold Nat.ModEq at hF
     simp only [Fintype.card_fin] at hF
     omega
-  set G : Finset (Fin 11) := ((w.supportᶜ).erase i).erase (σ i) with hG
+  set G : Finset (Fin 11) := ((w.supportFinsetᶜ).erase i).erase (σ i) with hG
   have hGcard : 4 ≤ G.card := by
-    have e1 : ((w.supportᶜ).erase i).card = (w.supportᶜ).card - 1 :=
+    have e1 : ((w.supportFinsetᶜ).erase i).card = (w.supportFinsetᶜ).card - 1 :=
       Finset.card_erase_of_mem hiF
-    have e2 : G.card = ((w.supportᶜ).erase i).card - 1 :=
+    have e2 : G.card = ((w.supportFinsetᶜ).erase i).card - 1 :=
       Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hi, hjF⟩)
     omega
   obtain ⟨k, hkG, l, hlG, hkl⟩ := Finset.one_lt_card.1 (by omega : 1 < G.card)
@@ -103,26 +103,26 @@ theorem eq_one_of_commute_even_centralizer (w σ : Perm (Fin 11)) (hw5 : w ^ 5 =
   have hil : i ≠ l := fun h => hl'.1 h.symm
   have hnd : [i, k, l].Nodup := by simp [hik, hil, hkl]
   set τ : Perm (Fin 11) := swap i k * swap k l with hτ
-  have hτs : τ.support = {i, k, l} := support_swap_mul_swap hnd
+  have hτs : τ.supportFinset = {i, k, l} := supportFinset_swap_mul_swap hnd
   have hsign : sign τ = 1 := by
     simp [hτ, sign_mul, sign_swap hik, sign_swap hkl]
   have hdisj : τ.Disjoint w := fun x => by
-    by_cases hx : x ∈ τ.support
+    by_cases hx : x ∈ τ.supportFinset
     · right
       rw [hτs] at hx
-      have hxF : x ∈ w.supportᶜ := by
+      have hxF : x ∈ w.supportFinsetᶜ := by
         rcases Finset.mem_insert.1 hx with rfl | hx
         · exact hiF
         · rcases Finset.mem_insert.1 hx with rfl | hx
           · exact hk'.2
           · rw [Finset.mem_singleton.1 hx]; exact hl'.2
-      exact notMem_support.1 (Finset.mem_compl.1 hxF)
+      exact notMem_supportFinset_iff.1 (Finset.mem_compl.1 hxF)
     · left
-      exact notMem_support.1 hx
+      exact notMem_supportFinset_iff.1 hx
   have hcτ : Commute τ σ := hcomm τ hsign hdisj.commute
   have hconj : σ * τ * σ⁻¹ = τ := by
     rw [← hcτ.eq, mul_assoc, mul_inv_cancel, mul_one]
-  have hsupp := support_conj (σ := σ) (τ := τ)
+  have hsupp := supportFinset_conj (σ := σ) (τ := τ)
   rw [hconj, hτs] at hsupp
   have hmem : σ i ∈ ({i, k, l} : Finset (Fin 11)) := by
     rw [hsupp]

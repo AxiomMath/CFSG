@@ -13,15 +13,9 @@ open Matrix Subgroup CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 
 variable {f : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 f K)
 
-theorem un5w_fieldP_mul_innM_mul_inv (σ : K ≃+* K) (g : hypSU hK 2 1) :
-    fieldP hK σ * innM hK g * (fieldP hK σ)⁻¹ = innM hK (fieldAut hK σ g) := by
-  have h1 := aut5_mul_cj5_mul_inv hK (fieldP hK σ) (hypProj hK 2 1 g)
-  rw [fieldP_apply] at h1
-  exact h1
-
 theorem un5w_comm_iff {u : hypSU hK 2 1} (hu : u ∈ hypUnitriangular hK 2 1) (σ : K ≃+* K) :
     fieldP hK σ * innM hK u = innM hK u * fieldP hK σ ↔ fieldAut hK σ u = u := by
-  have e := un5w_fieldP_mul_innM_mul_inv hK σ u
+  have e := un5tg_fieldP_innM hK σ u
   have hu' : fieldAut hK σ u ∈ hypUnitriangular hK 2 1 :=
     (fieldAut_mem_unitriangular hK σ u).2 hu
   constructor

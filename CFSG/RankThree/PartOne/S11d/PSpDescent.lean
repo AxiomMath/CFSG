@@ -69,7 +69,7 @@ theorem lieGoodComponentFixT_PSp : LieGoodComponentFixT .PSp := by
   obtain ⟨hn, K, _, _, hK, φ, σ, hσord, hφα⟩ :=
     exists_fieldAut_model_PSp hp hp5 hM hf₀ α hαp hαinn
   have hf : 1 ≤ p * f₀ := Nat.mul_pos hp.pos hf₀
-  have : CharP K 2 := charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero n := ⟨by omega⟩
   have hr : 1 ≤ n := by omega
   have : Fact p.Prime := ⟨hp⟩

@@ -136,19 +136,6 @@ section Nonfusion
 
 variable {G : Type} [Group G]
 
-private theorem exists_conj_of_isZConjugate_T {Z A X : Subgroup G} (hA : IsZConjugate Z A)
-    (hX : IsZConjugate Z X) : ∃ g : G, X = conjSubgroup g A := by
-  obtain ⟨y, rfl⟩ := hA
-  obtain ⟨g₀, rfl⟩ := hX
-  refine ⟨g₀ * y⁻¹, ?_⟩
-  rw [← conjSubgroup_mul, inv_mul_cancel_right]
-
-private theorem exists_sit_of_isConj_T {M Q Z : Subgroup G} (H : StrothHyp M Q Z) {z x : G}
-    (hz : z ∈ Z) (hz1 : z ≠ 1) (hzx : IsConj z x) (hM : x ∈ M) (hQ : x ∉ Q) :
-    ∃ X : Subgroup G, Sit M Q Z X x := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hzx
-  exact ⟨_, Sit.of_conj H hz hz1 hM hQ⟩
-
 end Nonfusion
 
 section NonfusionE5

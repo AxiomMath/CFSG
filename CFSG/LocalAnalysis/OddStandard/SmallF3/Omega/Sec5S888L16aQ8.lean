@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B517Core
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -10,21 +12,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
-
-theorem l16a_zpowers_eq_one_or_self {z : G} (hz : z * z = 1) {x : G} (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℕ) = 1 := by rwa [pow_two]
-  rw [zpow_eq_zpow_emod' k h2]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    show z ^ (k % (2 : ℤ)) = 1
-    rw [hk]
-    simp
-  · right
-    show z ^ (k % (2 : ℤ)) = z
-    rw [hk]
-    simp
 
 private def l16aI : SL23 := ⟨!![0, 1; -1, 0], by decide⟩
 
@@ -65,7 +52,7 @@ theorem l16a_q8_inner {K : Subgroup G} (e : ↥K ≃* SL23) {z : G} (hz : z ∈ 
     rw [← map_mul, ← map_one e]
     congr 1
     apply Subtype.ext
-    rcases l16a_zpowers_eq_one_or_self hz2 hε with h | h <;> simp [h, hz2]
+    rcases zpowers_cases hz2 hε with h | h <;> simp [h, hz2]
   have hε₁ := hg (a : G) a.2 ha4
   have hε₂ := hg (b : G) b.2 hb4
   obtain ⟨w, hw4, hwi, hwj⟩ := l16a_signs _ _ (hεsq _ hε₁) (hεsq _ hε₂)

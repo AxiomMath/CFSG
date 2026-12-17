@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.ThreeQuotient.Shape
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -8,31 +9,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.L28.ThreeQuotient
 
 open CFSG.Open Subgroup
 
-theorem exists_conj_le {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (S : Sylow p X) {F : Subgroup X} (hF : IsPGroup p F) :
-    ∃ g : X, ∀ f ∈ F, g * f * g⁻¹ ∈ (S : Subgroup X) := by
-  obtain ⟨S', hFS'⟩ := hF.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X S' S
-  refine ⟨g, fun f hf => ?_⟩
-  have hgS : ((g • S' : Sylow p X) : Subgroup X) =
-      (S' : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    rfl
-  rw [← hg, hgS]
-  exact ⟨f, hFS' hf, rfl⟩
-
-theorem exists_sylow_eq_of_isSylowOf_top {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [Fact p.Prime] {Q : Subgroup X} (hQ : CFSG.ABGLocalTools.IsSylowOf p Q ⊤) :
-    ∃ S : Sylow p X, (S : Subgroup X) = Q := by
-  have hcard : Nat.card Q = p ^ (Nat.card X).factorization p := by
-    rw [hQ.card_eq, Subgroup.card_top]
-  exact ⟨Sylow.ofCard Q hcard, Sylow.coe_ofCard _ _⟩
-
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isPGroup_of_isElemAbelian {F : Subgroup X} (hF : IsElemAbelian 3 F) : IsPGroup 3 F :=
-  fun x => ⟨1, Subtype.ext (by simpa using hF.2 x x.2)⟩
 
 namespace ShapeData
 
@@ -41,7 +18,7 @@ variable {Q₀ : Subgroup X}
 theorem card_le_of_isElemAbelian_of_sylow (S : Sylow 3 X) (hD : ShapeData (S : Subgroup X) Q₀)
     {F : Subgroup X} (hF : IsElemAbelian 3 F) : Nat.card F ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hg⟩ := exists_conj_le S (isPGroup_of_isElemAbelian hF)
+  obtain ⟨g, hg⟩ := exists_conj_le S (GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
   have hle : F.map (MulAut.conj g).toMonoidHom ≤ (S : Subgroup X) := by
     rintro _ ⟨f, hf, rfl⟩
     simpa [MulAut.conj_apply] using hg f hf

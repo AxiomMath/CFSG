@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A8
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSp44
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -129,7 +131,7 @@ theorem rS_g2 : rS * g2S * rS⁻¹ = g1S :=
 
 theorem e9_E0 : CFSG.Assembly.IsElemAbelian 3 E0 ∧ Nat.card E0 = 9 :=
   e9_of_commute g1S_pow g1S_ne g2S_pow g12S
-    (not_mem_zpowers_of_ne g1S_pow g2S_ne g2S_ne_g1S g2S_ne_g1S_inv)
+    (Sporadic.Recognition.LyonsSims.notMem_zpowers g1S_pow g2S_ne g2S_ne_g1S g2S_ne_g1S_inv)
 
 theorem mem_E0 {x : S} (hx : x ∈ E0) :
     ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ x = g1S ^ i * g2S ^ j := by
@@ -178,7 +180,7 @@ theorem rS_not_mem (i j : ℕ) (h1 : sR * (sG1 ^ i * sG2 ^ j) * sRi ≠ 1)
   have ht3 : (g1S ^ i * g2S ^ j) ^ 3 = 1 := e9_E0.1.2 _ hmem
   have hti : (g1S ^ i * g2S ^ j)⁻¹ = (g1S ^ i * g2S ^ j) ^ 2 :=
     inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact ht3)
-  refine not_mem_normalizer_of_conj (not_mem_zpowers_of_ne ht3 ?_ ?_ ?_)
+  refine not_mem_normalizer_of_conj (Sporadic.Recognition.LyonsSims.notMem_zpowers ht3 ?_ ?_ ?_)
   · intro h
     exact h1 (by rw [← hc, h, map_one])
   · intro h
@@ -226,7 +228,7 @@ theorem rankTwo_projSp44 : RankTwoData (projSp 2 (GaloisField 2 2)) := by
       norm_num at h27
     calc 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) this
       _ = 9 := by norm_num
-  · refine ⟨E0.map projEquiv.symm.toMonoidHom, isElemAbelian_map _ e9_E0.1, ?_⟩
+  · refine ⟨E0.map projEquiv.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ e9_E0.1, ?_⟩
     rw [Subgroup.card_map_of_injective projEquiv.symm.injective, e9_E0.2]
 
 theorem sp44_orderChecks :

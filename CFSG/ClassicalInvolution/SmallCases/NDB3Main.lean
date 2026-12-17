@@ -77,8 +77,8 @@ theorem axisFrameSideCore : AxisFrameSideCore p f := by
   have hΩ : HypOmegaMod p f (𝒞 K) :=
     Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f) G hS.nonabelian
       hp hq K z hS.member hS.below
-  have hz₁c := isCentralInvolution_of_isClassicalMember hA.cls₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hA.cls₂
+  have hz₁c := IsClassicalMember.isCentralInvolution hA.cls₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hA.cls₂
   have hct : Commute t₁ t₂ := hA.ct₁₂
   have hcomm12 : z₁ * z₂ = z₂ * z₁ := by
     rw [← hA.sq₁, ← hA.sq₂]

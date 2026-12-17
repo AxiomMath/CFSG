@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Proving.KZeroLe
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem layer_inf_centralizer_le_of_input18_3_4 (i183 : Input18_3_4)
     have hkC : k * a = a * k := Subgroup.mem_centralizer_singleton_iff.1 (hYa hk)
     have hhC : h * a = a * h := Subgroup.mem_centralizer_singleton_iff.1 (hAa hh)
     exact Subgroup.mem_inf.2 ⟨hAN' h hh k hkK,
-      Subgroup.mem_centralizer_singleton_iff.2 (conj_cent_singleton hhC hkC)⟩
+      Subgroup.mem_centralizer_singleton_iff.2 (conj_mul_comm hhC hkC)⟩
   have hYY : Y ≤ Subgroup.normalizer (Y : Set G) :=
     Subgroup.le_normalizer_iff.2 fun h hh k hk => Y.mul_mem (Y.mul_mem hh hk) (Y.inv_mem hh)
   have hXY : X ≤ Subgroup.normalizer (Y : Set G) := sup_le hYY hAY
@@ -75,7 +76,7 @@ theorem layer_inf_centralizer_le_of_input18_3_4 (i183 : Input18_3_4)
     refine Subgroup.mem_centralizer_iff.2 fun s hs => ?_
     have hxs : x * s = s * x := ((Subgroup.mem_centralizer_iff.1 hxC) s hs).symm
     have hks : k * s = s * k := ((Subgroup.mem_centralizer_iff.1 hkC) s hs).symm
-    exact (conj_cent_singleton hxs hks).symm
+    exact (conj_mul_comm hxs hks).symm
   have hn' : ((K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf
       (X ⊓ Subgroup.centralizer (A : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYM).2 hX'N
@@ -129,7 +130,7 @@ theorem hkZero_holds (i183 : Input18_3_4) :
     centralizerQuot_le_normalizer hBel K
   have hkK : kZeroOf B K ≤ K := by
     unfold kZeroOf
-    exact (i183_glaPLayer_le 3 _).trans inf_le_left
+    exact (Lemma210Ns.K1a_layer_le 3 _).trans inf_le_left
   by_cases hK1 : K = ⊥
   · exact le_trans (hkK.trans hK1.le) bot_le
   have := hS.simple

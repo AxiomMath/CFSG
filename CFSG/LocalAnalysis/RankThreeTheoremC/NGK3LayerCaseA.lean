@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.NGK3Defs
 import CFSG.LocalAnalysis.ComponentClassification.Layer
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 import CFSG.LocalAnalysis.RankThreeTheoremC.NormalPlane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

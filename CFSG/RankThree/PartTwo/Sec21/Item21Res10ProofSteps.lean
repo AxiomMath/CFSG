@@ -81,7 +81,7 @@ omit [Finite G] in
 theorem le_of_normalizes {Y K : Subgroup G} {d : G} (hYab : CFSG.Assembly.IsElemAbelian 2 Y)
     (hY4 : Nat.card Y = 4) (hYK : Y ≤ normalizer (K : Set G)) (hdK : d ∈ K)
     (hdY : d ∈ normalizer (Y : Set G)) (hfpf : ∀ y ∈ Y, d * y * d⁻¹ = y → y = 1) : Y ≤ K := by
-  have hKl := isKleinFour_of hYab hY4
+  have hKl := Sec5.isKleinFour_of_isElemAbelian hYab hY4
   intro y hy
   by_cases hy1 : y = 1
   · rw [hy1]
@@ -137,7 +137,7 @@ theorem le_normalizer_of_pCore {A K Y : Subgroup G} {b d : G} (hS : A ∈ partTw
   intro v hv
   by_contra hvK
   set K' := K.map (MulAut.conj v).toMonoidHom with hK'
-  have hK'b : K' ∈ thetaComponentsAt 3 b := Sec6.map_conj_mem_thetaComponentsAt hv.2 hK
+  have hK'b : K' ∈ thetaComponentsAt 3 b := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hv.2 hK
   have hne : K ≠ K' := fun h => hvK (mem_normalizer_iff_map_conj_eq.mpr h.symm)
   have hvY : v ∈ centralizer (Y : Set G) := map_subtype_le _ hv.1
   have hYK' : ∀ y ∈ Y, y ∈ K' := by

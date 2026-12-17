@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6Struct
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3A6SylowProved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseSetup
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoConstrained
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 

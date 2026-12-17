@@ -3,31 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeKnownSix
 public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeUniShape
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
-
-private theorem uniLeaf_uniCharP_two_of_card_pow {F : Type} [Field F] [Finite F] {k : ℕ} (hk : 1 ≤ k)
-    (h : Nat.card F = 2 ^ k) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply ringChar.of_eq
-  rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, h]
-  apply Nat.mod_eq_zero_of_dvd
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  exact ⟨2 ^ t, by rw [pow_succ]; ring⟩
-
-private theorem uniLeaf_three_dvd_two_pow_add_one_of_split_twA {rank n : ℕ}
-    (h : LargeEvenSplit 3 (⟨.twA, rank, n⟩ : LargeEvenLabel)) : 3 ∣ 2 ^ n + 1 := by
-  unfold LargeEvenSplit at h
-  rcases h with ⟨huntw, -⟩ | ⟨-, -, h3⟩ | ⟨hD, -⟩ | ⟨hn, -⟩
-  · exact absurd huntw (by simp [LargeEvenUntwisted])
-  · exact h3
-  · exact absurd hD (by simp)
-  · have hnn : n = 1 := hn
-    rw [hnn]; norm_num
 
 private theorem uniLeaf_label_eq_of_rank_twA {lab : LargeEvenLabel} {r : ℕ} (htag : lab.tag = .twA)
     (hrank : lab.rank = r) : lab = ⟨.twA, r, lab.n⟩ := by
@@ -108,56 +90,6 @@ private theorem uniLeaf_rank_eq_two_of_ggLabelA2_iso_twA {lab : LargeEvenLabel} 
   simp only [GGLabelIso] at h
   rcases h with h | h | h | h | h | h | h | h <;> simp_all
 
-private theorem uniLeaf_exists_label_of_marking {K : Type} [Group K] {P : LargeEvenMarkProp K}
-    (h : LargeEvenMarking K P) :
-    ∃ (lab : LargeEvenLabel) (R : Type) (_ : Group R) (I F : Set (MulAut R))
-      (θ : K ⧸ Subgroup.center K ≃* R),
-      LargeEvenInLambda2 lab ∧ P lab R I F θ ∧ GGHasLabel lab (K ⧸ Subgroup.center K) := by
-  obtain ⟨-, lab, hlab, hraw⟩ := h
-  obtain ⟨R, hR, I, F, hQ⟩ := CFSG.StandardType.largeEvenRawDatum_exists hraw
-  obtain ⟨hs, hna, hθ⟩ := hQ
-  obtain ⟨θ, hP⟩ := hθ
-  refine ⟨lab, R, hR, I, F, θ, hlab, hP, ?_⟩
-  exact CFSG.StandardType.largeEvenRawDatum_mono (fun R' _ _ _ hQ' => by
-    obtain ⟨-, -, hθ'⟩ := hQ'
-    obtain ⟨θ', -⟩ := hθ'
-    exact ⟨θ'⟩) hraw
-
-private theorem uniLeaf_lab_of_eq_marking {K : Type} [Group K] {lab : LargeEvenLabel}
-    (h : LargeEvenMarking K (fun l _ _ _ _ _ => l = lab)) :
-    LargeEvenInLambda2 lab ∧ GGHasLabel lab (K ⧸ Subgroup.center K) := by
-  obtain ⟨-, lab0, hlab0, hraw0⟩ := h
-  obtain ⟨R, hR, I, F, hQ0⟩ := CFSG.StandardType.largeEvenRawDatum_exists hraw0
-  obtain ⟨-, -, hθ0⟩ := hQ0
-  obtain ⟨θ0, hEq⟩ := hθ0
-  subst hEq
-  refine ⟨hlab0, ?_⟩
-  exact CFSG.StandardType.largeEvenRawDatum_mono (fun R' _ _ _ hQ' => by
-    obtain ⟨-, -, hθ'⟩ := hQ'
-    obtain ⟨θ', -⟩ := hθ'
-    exact ⟨θ'⟩) hraw0
-
-private theorem uniLeaf_ggMarkingAll_of_label_eq
-    {K : Type} [Group K] {lab : LargeEvenLabel}
-    (hmark : LargeEvenMarking K (fun l _ _ _ _ _ => l = lab))
-    {H Q : LargeEvenLabel → Prop}
-    (hQ : ∀ lab', LargeEvenInLambda2 lab' → GGLabelIso lab lab' → H lab' → Q lab') :
-    GGMarkingAll (K := K) (fun lab' _ _ _ _ _ => H lab' → Q lab') := by
-  intro P hP
-  obtain ⟨hlab, hhas⟩ := uniLeaf_lab_of_eq_marking hmark
-  obtain ⟨hcomm, lab', hlab', hraw'⟩ := hP
-  have hhas' : GGHasLabel lab' (K ⧸ Subgroup.center K) :=
-    CFSG.StandardType.largeEvenRawDatum_mono (fun R _ I F hQ' => by
-      obtain ⟨-, -, hθ⟩ := hQ'
-      obtain ⟨θ, -⟩ := hθ
-      exact ⟨θ⟩) hraw'
-  have hiso : GGLabelIso lab lab' :=
-    CFSG.StandardType.ggLabelRigidInput_holds lab lab' (K ⧸ Subgroup.center K) hlab hlab' hhas hhas'
-  refine ⟨hcomm, lab', hlab', CFSG.StandardType.largeEvenRawDatum_mono (fun R _ I F hQ' => ?_) hraw'⟩
-  obtain ⟨hs, hna, hθ⟩ := hQ'
-  obtain ⟨θ, hPθ⟩ := hθ
-  exact ⟨hs, hna, θ, hPθ, fun hH => hQ lab' hlab' hiso hH⟩
-
 private theorem uniLeaf_ggHasLabel_linear_two {F : Type} [Field F] [Finite F] {k : ℕ}
     (hk : Nat.card F = 2 ^ k) :
     GGHasLabel (⟨.A, 1, k⟩ : LargeEvenLabel) (PSLg 2 F) := by
@@ -206,9 +138,9 @@ private theorem uniLeaf_uniFrame {X : Type} [Group X] [Finite X] {A : Subgroup (
     have h := hlab
     simp only [LargeEvenInLambda2] at h
     exact h.2.1
-  have hq3 : 3 ∣ 2 ^ n + 1 := uniLeaf_three_dvd_two_pow_add_one_of_split_twA hPK.2.1
+  have hq3 : 3 ∣ 2 ^ n + 1 := ggNbrLSideUni_split_twA hPK.2.1
   have hcharK : CharP K 2 := by
-    refine uniLeaf_uniCharP_two_of_card_pow (k := n * 2) (by omega) ?_
+    refine ASVolI.burnsideB49_charP_two (n := n * 2) (by omega) ?_
     rw [hcardK, ← pow_mul]
   have hshape : UniShapeConcl (2 ^ n) (rank + 1) A J :=
     uniShape_holds K hcharK (2 ^ n) (rank + 1) hcardK hq3 (by omega)

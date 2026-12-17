@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPGapF4Data
 public import CFSG.RankThree.Theta.TwoPlaneQuotient
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -163,27 +165,6 @@ private theorem wcgapcf_odd_oddResMod_relIndex {Y : Type} [Group Y] [Finite Y]
   rw [hK_eq, ← inf_eq_left.mpr hinf_le_P]
   exact wcgapcf_finset_inf_odd P Finset.univ
 
-private theorem wcgapcf_relIndex_map_map_dvd {G₀ G : Type} [Group G₀] [Group G]
-    (α : G₀ →* G) {A B : Subgroup G₀} (hAB : A ≤ B) :
-    (A.map α).relIndex (B.map α) ∣ A.relIndex B := by
-  let f : ↥B →* ↥(B.map α) :=
-    (α.comp B.subtype).codRestrict (B.map α) fun x => Subgroup.mem_map.mpr ⟨x, x.2, rfl⟩
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨b, hb, hby⟩ := Subgroup.mem_map.mp y.2
-    exact ⟨⟨b, hb⟩, Subtype.ext hby⟩
-  have hmap : (A.subgroupOf B).map f = (A.map α).subgroupOf (B.map α) := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact Subgroup.mem_map.mpr ⟨(x : G₀), Subgroup.mem_subgroupOf.mp hx, rfl⟩
-    · intro hy
-      obtain ⟨a, ha, hay⟩ := Subgroup.mem_map.mp hy
-      exact ⟨⟨a, hAB ha⟩, Subgroup.mem_subgroupOf.mpr ha, Subtype.ext hay⟩
-  change ((A.map α).subgroupOf (B.map α)).index ∣ (A.subgroupOf B).index
-  rw [← hmap]
-  exact (A.subgroupOf B).index_map_dvd hf
-
 theorem normalizer_map_of_cover {G₀ G : Type} [Group G₀] [Finite G₀] [Group G] (α : G₀ →* G)
     (hα : Function.Surjective α) (_hker : α.ker ≤ Subgroup.center G₀)
     (hodd : Odd (Nat.card ↥α.ker)) {S₀ : Subgroup G₀} (hS₀ : IsPGroup 2 S₀) :
@@ -223,7 +204,7 @@ theorem oddResMod_bot_map_of_cover {G₀ G : Type} [Group G₀] [Finite G₀] [G
       refine Subgroup.mem_map.mpr ⟨b₀ * a₀ * b₀⁻¹, hconj, ?_⟩
       show α (b₀ * a₀ * b₀⁻¹) = (b : G) * (a : G) * (b : G)⁻¹
       simp only [map_mul, map_inv, haval, hbval]
-    · exact Odd.of_dvd_nat hO₀odd (wcgapcf_relIndex_map_map_dvd α hO₀le)
+    · exact Odd.of_dvd_nat hO₀odd (k32_relIndex_map_dvd α hO₀le)
   ·
     refine le_iInf fun Q => le_iInf fun hQ => ?_
     have hQP : Q ≤ P₀.map α := hQ.2.1
@@ -352,7 +333,7 @@ private theorem wcgapcf_isSylowIn_map {G₀ G : Type} [Group G₀] [Group G]
     (α : G₀ →* G) {P H : Subgroup G₀} (h : IsSylowIn 2 P H) :
     IsSylowIn 2 (P.map α) (H.map α) :=
   ⟨Subgroup.map_mono h.le, h.isPGroup.map α, fun hdvd =>
-    h.not_dvd_relIndex (hdvd.trans (wcgapcf_relIndex_map_map_dvd α h.le))⟩
+    h.not_dvd_relIndex (hdvd.trans (k32_relIndex_map_dvd α h.le))⟩
 
 private theorem wcgapcf_relIndex_map_eq_of_ker_le {G₀ G : Type} [Group G₀] [Group G]
     (α : G₀ →* G) {A B : Subgroup G₀} (hAB : A ≤ B) (hker : B ⊓ α.ker ≤ A) :
@@ -437,13 +418,6 @@ private theorem wcgapcf_eq_of_isPGroup_of_map_eq {G₀ G : Type} [Group G₀] [G
       (dvd_refl _) (orderOf_dvd_iff_pow_eq_one.mpr hzN)
   rw [← haz, hz1, one_mul]
 
-private theorem wcgapcf_isPGroup_of_pow_eq_one {G₀ : Type} [Group G₀] {S : Subgroup G₀}
-    (h : ∀ s ∈ S, ∃ k, s ^ 2 ^ k = 1) : IsPGroup 2 S := by
-  rw [isPGroup_iff_pow_pow_eq_one]
-  intro s
-  obtain ⟨k, hk⟩ := h s s.2
-  exact ⟨k, Subtype.ext hk⟩
-
 private theorem wcgapcf_isPGroup_oTwoMod {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y) :
     IsPGroup 2 (oTwoMod (⊥ : Subgroup Y) K) := by
   rw [wcgapcf_oTwoMod_bot_eq_pCoreOf K]
@@ -455,7 +429,7 @@ private theorem wcgapcf_isMaxParabolicMod_top_map {G₀ G : Type} [Group G₀] [
     (h : IsMaxParabolicMod (⊥ : Subgroup G₀) (⊤ : Subgroup G₀) P) :
     IsMaxParabolicMod (⊥ : Subgroup G) (⊤ : Subgroup G) (P.map α) := by
   obtain ⟨-, hPLt, hmax, S, -, -, hSpow, hSodd, hSnorm⟩ := h
-  have hS2 : IsPGroup 2 S := wcgapcf_isPGroup_of_pow_eq_one fun s hs =>
+  have hS2 : IsPGroup 2 S := isPGroup_of_forall_pow fun s hs =>
     (hSpow s hs).imp fun k hk => Subgroup.mem_bot.mp hk
   have hkerP : α.ker ≤ P :=
     (hker.trans (Subgroup.center_le_normalizer (S : Set G₀))).trans
@@ -490,7 +464,7 @@ private theorem wcgapcf_isMaxParabolicMod_top_map {G₀ G : Type} [Group G₀] [
     obtain ⟨k, hk⟩ := hSpow s₀ hs₀
     exact ⟨k, Subgroup.mem_bot.mpr (by rw [← map_pow, Subgroup.mem_bot.mp hk, map_one])⟩
   · rw [← Subgroup.map_top_of_surjective α hα]
-    exact fun hdvd => hSodd (hdvd.trans (wcgapcf_relIndex_map_map_dvd α le_top))
+    exact fun hdvd => hSodd (hdvd.trans (k32_relIndex_map_dvd α le_top))
   · rw [top_inf_eq, normalizer_map_of_cover α hα hker hodd hS2]
     exact Subgroup.map_mono (by simpa only [top_inf_eq] using hSnorm)
 

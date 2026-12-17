@@ -18,11 +18,6 @@ open CFSG.RankThree.PartOne (pElementSubgroup)
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s13_Rank13_pRank_bot {p : ℕ} (hp : p.Prime) :
-    CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := by
-  refine Nat.le_zero.mp (CFSG.SectionRank.pRank_le hp.one_lt fun E hE _ => ?_)
-  rw [le_bot_iff.mp hE, pow_zero, Subgroup.card_bot]
-
 theorem s13_pRank_sup_eq_add {p : ℕ} (hp : p.Prime) {A B : Subgroup G}
     (hAB : B ≤ Subgroup.centralizer (A : Set G)) (hdisj : A ⊓ B = ⊥) :
     CFSG.Open.pRank p (A ⊔ B) = CFSG.Open.pRank p A + CFSG.Open.pRank p B := by
@@ -91,7 +86,7 @@ theorem s13_pRank_iSup_eq_sum {ι : Type} [DecidableEq ι] {p : ℕ} (hp : p.Pri
   induction s using Finset.induction_on with
   | empty =>
       intro hcomm hdisj
-      rw [← Finset.iSup_coe, Finset.coe_empty, iSup_emptyset, s13_Rank13_pRank_bot hp,
+      rw [← Finset.iSup_coe, Finset.coe_empty, iSup_emptyset, RankThreeUC.ProofSupport.ClauseBLayerAction.pRank_bot_eq hp,
         Finset.sum_empty]
   | insert a s has ih =>
       intro hcomm hdisj

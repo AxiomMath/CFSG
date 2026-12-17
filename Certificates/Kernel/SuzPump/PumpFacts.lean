@@ -41,7 +41,7 @@ theorem pump_pair : pairCheck () = true := by
     unfold okP inP commA CFSG.HardMathSupport.Timmesfeld.SporadicBalance.SuzT.levels
     rw [validA_of hp, siftA_of Suz2306.binds Suz2306.perm SuzC.hl (psiftG k hk),
       comp_unpack' hw hp pX, comp_unpack' hw pX hp,
-      eqA_unpack' hw (permB_pcomp hw hp pX) (permB_pcomp hw pX hp), powEq_id hw hp, eqA_id hw hp]
+      eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp pX) (CFSG.KC.Wit3.permB_mul hw pX hp), powEq_id hw hp, eqA_id hw hp]
     change (true && true && Nat.beq (cm 1782 11 (SPP.G k) XA) (cm 1782 11 XA (SPP.G k)) &&
       Nat.beq (pw 1782 11 (SPP.G k) 5) (pidn 1782 11) && !Nat.beq (SPP.G k) (pidn 1782 11)) = true
     rw [hc, h5, h1]
@@ -68,7 +68,7 @@ theorem commA_unp {p q : Nat} (hp : permB 1782 11 p = true) (hq : permB 1782 11 
       Nat.beq (cm 1782 11 p q) (cm 1782 11 q p) := by
   unfold commA
   rw [comp_unpack' hw hp hq, comp_unpack' hw hq hp,
-    eqA_unpack' hw (permB_pcomp hw hp hq) (permB_pcomp hw hq hp)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp hq) (CFSG.KC.Wit3.permB_mul hw hq hp)]
   rfl
 
 theorem conjA_unp {g a : Nat} (hg : permB 1782 11 g = true) (ha : permB 1782 11 a = true)
@@ -76,8 +76,8 @@ theorem conjA_unp {g a : Nat} (hg : permB 1782 11 g = true) (ha : permB 1782 11 
     conjA 1782 (unpack 1782 11 g) (unpack 1782 11 a) =
       unpack 1782 11 (cm 1782 11 g (cm 1782 11 a (pinvS 1782 11 (mask 11) g))) := by
   unfold conjA
-  rw [CFSG.KC.LQT.Cov.T.invCand_unpack hgi, comp_unpack' hw ha (permB_pinvS hw hg),
-    comp_unpack' hw hg (permB_pcomp hw ha (permB_pinvS hw hg))]
+  rw [CFSG.KC.LQT.Cov.T.invCand_unpack hgi, comp_unpack' hw ha (CFSG.KC.Wit3.permB_inv hw hg),
+    comp_unpack' hw hg (CFSG.KC.Wit3.permB_mul hw ha (CFSG.KC.Wit3.permB_inv hw hg))]
   rfl
 
 theorem hYG : ∀ k < 2, yGs[k]! = unpack 1782 11 (YE.G k) := by
@@ -178,11 +178,11 @@ theorem pump_y : yCheck () = true := by
     conjA_unp pG pA gperm, conjA_unp pG pB gperm, pow_unpack' hw pB]
   have e1 : eqA 1782 (unpack 1782 11 (cm 1782 11 GG (cm 1782 11 AA (pinvS 1782 11 (mask 11) GG))))
       (unpack 1782 11 AA) = Nat.beq (cm 1782 11 GG (cm 1782 11 AA (pinvS 1782 11 (mask 11) GG))) AA :=
-    eqA_unpack' hw (permB_pcomp hw pG (permB_pcomp hw pA (permB_pinvS hw pG))) pA
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw pG (CFSG.KC.Wit3.permB_mul hw pA (CFSG.KC.Wit3.permB_inv hw pG))) pA
   have e2 : eqA 1782 (unpack 1782 11 (cm 1782 11 GG (cm 1782 11 BB (pinvS 1782 11 (mask 11) GG))))
       (unpack 1782 11 (ppow 1782 11 (mask 11) (pidn 1782 11) BB 2)) =
       Nat.beq (cm 1782 11 GG (cm 1782 11 BB (pinvS 1782 11 (mask 11) GG))) (pw 1782 11 BB 2) :=
-    eqA_unpack' hw (permB_pcomp hw pG (permB_pcomp hw pB (permB_pinvS hw pG))) (permB_ppow hw pB 2)
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw pG (CFSG.KC.Wit3.permB_mul hw pB (CFSG.KC.Wit3.permB_inv hw pG))) (permB_ppow hw pB 2)
   rw [e1, e2]
   change (true && true && (true && true && true && true && true && true && true &&
     Nat.beq (pw 1782 11 AA 3) (pidn 1782 11) && !Nat.beq AA (pidn 1782 11) &&

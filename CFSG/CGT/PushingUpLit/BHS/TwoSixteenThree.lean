@@ -12,11 +12,6 @@ namespace CFSG.CGT.PushingUpLit.BHS
 open CFSG.Quasithin CFSG.Quasithin.G6
 open scoped commutatorElement
 
-theorem card_coreMod_three' : Nat.card (coreMod 3) = 4 := by
-  show Nat.card {x : PermMod 3 // ∑ i, Multiplicative.toAdd x i = 0} = 4
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 section ThreeWrap
 
 variable {V : Type} [CommGroup V] [Finite V]
@@ -43,7 +38,7 @@ theorem three_facts (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup (MulAut V)} {W : S
     exact Subgroup.mem_bot.mp h
   refine ⟨hEcard, hinf, ?_⟩
   rw [Nat.card_congr (Equiv.ofBijective β ⟨hβinj, hβs⟩)]
-  exact card_coreMod_three'
+  exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
 
 theorem two_sixteen_three_gen (hV : ∀ v : V, v ^ 2 = 1) {A E : Subgroup (MulAut V)}
     {W : Subgroup V} (hWE : commV E = W) (θ : E ≃* alternatingGroup (Fin 3))
@@ -59,10 +54,10 @@ theorem two_sixteen_three_gen (hV : ∀ v : V, v ^ 2 = 1) {A E : Subgroup (MulAu
   classical
   have hEst : E ≤ stabSub W := by
     rw [← hWE]
-    exact Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
+    exact Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hAst : A ≤ stabSub W := by
     rw [← hWE]
-    exact hAN.trans (normalizer_commV_le_stabSub E)
+    exact hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   obtain ⟨hEcard, hinf, hcardW⟩ := three_facts hV hWE θ β hβs hβk
   have hW' : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by
     rw [SubgroupClass.coe_pow]
@@ -170,19 +165,6 @@ theorem two_sixteen_three_gen (hV : ∀ v : V, v ^ 2 = 1) {A E : Subgroup (MulAu
 
 end ThreeWrap
 
-theorem pCoreOf_le_pCoreOf_of_isSubnormal {Γ : Type*} [Group Γ] [Finite Γ] (p : ℕ) [Fact p.Prime]
-    {H K : Subgroup Γ} (h : CFSG.Open.IsSubnormal H K) :
-    CFSG.Open.pCoreOf p H ≤ CFSG.Open.pCoreOf p K := by
-  induction h with
-  | refl H => exact le_rfl
-  | @step H M K hHM hnorm _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p
-      ((CFSG.LieType.BorelTits.pCoreOf_le p H).trans hHM) ?_
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup p H)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hHM).1 hnorm).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf p H)
-
 theorem two_sixteen_three {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {G A E : Subgroup (MulAut V)} (hA : IsOff A) (hAG : A ≤ G)
     (hsub : CFSG.Open.IsSubnormal E G)
@@ -197,7 +179,7 @@ theorem two_sixteen_three {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v
   have hE3 : IsPGroup 3 E := IsPGroup.of_card (n := 1) (by rw [hEcard]; norm_num)
   have hEN : E ≤ CFSG.Open.pCoreOf 3 G :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer
-      hE3).trans (pCoreOf_le_pCoreOf_of_isSubnormal 3 hsub)
+      hE3).trans (B610T.TwoBlk.burnsideB610_pCoreOf_le_of_isSubnormal 3 hsub)
   have hAN : A ≤ Subgroup.normalizer (E : Set (MulAut V)) :=
     offender_le_normalizer_of_card_three hV hA (CFSG.LieType.BorelTits.pCoreOf_isPGroup 3 G)
       (fun a ha n hn => (Subgroup.mem_normalizer_iff.mp

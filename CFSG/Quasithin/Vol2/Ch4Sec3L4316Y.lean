@@ -85,7 +85,7 @@ theorem mem_q4311_iff (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lemma
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) {k : G} (hk : k ∈ K) :
     k ∈ q4311 I K ↔ α ⟨k, hk⟩ = 1 := by
   rw [← s.pCoreOf_K_eq h135 hR hC h37 h38 h39]
-  have := mem_pCoreOf_iff' (⟨k, hk⟩ : ↥K)
+  have := RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨k, hk⟩ : ↥K)
   rw [← s.modO2.2, MonoidHom.mem_ker] at this
   exact this
 
@@ -163,9 +163,9 @@ theorem rangeRestrict_mem_pCoreOf {h : ↥s.G₀} (hh : (h : G) ∈ pCoreOf 2 K�
   have hp : IsPGroup 2 ↥((CFSG.pCore 2 ↥K₂).map f) :=
     (CFSG.pCore_isPGroup (p := 2) (G := ↥K₂)).map _
   have hle : (CFSG.pCore 2 ↥K₂).map f ≤ CFSG.pCore 2 ↥(s.star K₂) := le_sSup ⟨hn, hp⟩
-  have h1 : (⟨h, hhK⟩ : ↥K₂) ∈ CFSG.pCore 2 ↥K₂ := (mem_pCoreOf_iff' _).mp hh
+  have h1 : (⟨h, hhK⟩ : ↥K₂) ∈ CFSG.pCore 2 ↥K₂ := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hh
   have h2 := hle ⟨_, h1, rfl⟩
-  exact (mem_pCoreOf_iff' (f ⟨h, hhK⟩)).mpr h2
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (f ⟨h, hhK⟩)).mpr h2
 
 theorem q4311_le_C₀ (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six)
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) (hy : y ∈ s.C₀) :

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.ReducedCentralizerObstruction
+import CFSG.Mathlib.GroupTheory.Complement
 
 public section
 
@@ -43,16 +44,6 @@ theorem coprime_subgroup_of_pGroup_eq_bot
   rcases (hgroup.to_subgroup subgroup).card_eq_or_dvd with hcard | hdivides
   · exact Subgroup.card_eq_one.mp hcard
   · exact False.elim (hprime.coprime_iff_not_dvd.mp hcoprime hdivides)
-
-theorem complement_normal_of_central_kernel
-    {G : Type*} [Group G] (normalGroup complement : Subgroup G)
-    (hcentral : normalGroup ≤ Subgroup.center G)
-    (hcomplement : complement.IsComplement' normalGroup) : complement.Normal := by
-  have hnormalizer : (⊤ : Subgroup G) ≤ Subgroup.normalizer (complement : Set G) := by
-    rw [← hcomplement.sup_eq_top]
-    apply sup_le Subgroup.le_normalizer
-    exact hcentral.trans (Subgroup.center_le_normalizer _)
-  exact Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hnormalizer)
 
 theorem central_pGroup_complement_eq_primeComplementCore
     {G : Type*} [Group G] [Finite G] (prime : ℕ) (hprime : prime.Prime)

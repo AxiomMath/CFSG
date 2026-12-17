@@ -67,7 +67,7 @@ theorem ru_case1
     decide
   obtain ⟨hA5, hO2B⟩ := lFamily_alt5_of_index_five hB hY ru_index31 hZs hcard hO2 hrow.2.2
   iterate 18 right
-  exact ⟨Or.inl hA5, hO2B, ⟨Subgroup.topEquiv.trans (seedEquiv ru_facts.toBaseFacts).symm⟩⟩
+  exact ⟨Or.inl hA5, hO2B, ⟨Subgroup.topEquiv.trans (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts).symm⟩⟩
 
 theorem ru_quotL2 :
     ruCtx.D.sTabs ++ ruCtx.D.mt[2]! = ruQuotL2 :=

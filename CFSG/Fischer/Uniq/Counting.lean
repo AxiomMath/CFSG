@@ -1,29 +1,13 @@
 module
 
 public import CFSG.Fischer.Uniq.MuSets
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
 namespace CFSG.Fischer
 
 open CFSG.Blueprint.Fischer
-
-theorem ncard_mul_eq_ncard_mul {α β : Type*} [Finite α] [Finite β] (r : α → β → Prop)
-    {s : Set α} {t : Set β} {m n : ℕ} (hm : ∀ a ∈ s, {b | b ∈ t ∧ r a b}.ncard = m)
-    (hn : ∀ b ∈ t, {a | a ∈ s ∧ r a b}.ncard = n) : s.ncard * m = t.ncard * n := by
-  classical
-  have := Fintype.ofFinite α
-  have := Fintype.ofFinite β
-  rw [Set.ncard_eq_toFinset_card' s, Set.ncard_eq_toFinset_card' t]
-  refine Finset.card_mul_eq_card_mul r (fun a ha => ?_) (fun b hb => ?_)
-  · rw [← hm a (Set.mem_toFinset.1 ha), Set.ncard_eq_toFinset_card']
-    congr 1
-    ext b
-    simp [Finset.mem_bipartiteAbove]
-  · rw [← hn b (Set.mem_toFinset.1 hb), Set.ncard_eq_toFinset_card']
-    congr 1
-    ext a
-    simp [Finset.mem_bipartiteBelow]
 
 variable {X : Type} [Group X] {E : Set X}
 

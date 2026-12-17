@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Gamma
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.GL4Vanish
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5Sylow
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -244,9 +245,9 @@ theorem ThCyc.centralizer_W5_inf_centralizer_Aa_eq :
   rw [H.mem_centralizer_W5_inf_centralizer_Aa_iff W W2]
   constructor
   · rintro ⟨x, hx, k, rfl⟩
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (zpow_mem (mem_zpowers t) k))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers t) k))
   · intro hy
-    obtain ⟨x, hx, r, hr, rfl⟩ := exists_mul_of_mem_sup hc hy
+    obtain ⟨x, hx, r, hr, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hc hy
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     exact ⟨x, hx, k, rfl⟩
 

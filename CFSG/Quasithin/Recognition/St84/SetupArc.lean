@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.SetupOf
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -149,7 +150,7 @@ theorem pCoreOf_arcStab_le_Q_right (m r : ℤ) (hmr : m < r) (hsing : ¬ X.Right
     Subgroup.normal_subgroupOf_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi (r - 1) ⊓ X.Gi r))
   have hPS : pCoreOf 2 (X.arcStab m r) ≤ pCoreOf 2 (X.Gi (r - 1) ⊓ X.Gi r) :=
-    le_of_normal_isSylowTwoOf hSylow hSn hPH (pCoreOf_isPGroup' (X.arcStab m r))
+    le_of_normal_isSylowTwoOf hSylow hSn hPH (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.arcStab m r))
   have hxS : x ∈ pCoreOf 2 (X.Gi (r - 1) ⊓ X.Gi r) := hPS hxP
   have hQS : X.Q r ≤ pCoreOf 2 (X.Gi (r - 1) ⊓ X.Gi r) := X.Q_le_edgeSylow_right r
   have hKnorm : X.K ≤ Subgroup.normalizer (pCoreOf 2 (X.arcStab m r) : Set G) :=
@@ -228,7 +229,7 @@ theorem pCoreOf_arcStab_le_Q_left (m r : ℤ) (hmr : m < r) (hsing : ¬ X.LeftTr
     Subgroup.normal_subgroupOf_of_le_normalizer
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi m ⊓ X.Gi (m + 1)))
   have hPS : pCoreOf 2 (X.arcStab m r) ≤ X.edgeSylow m :=
-    le_of_normal_isSylowTwoOf hSylow hSn hPH (pCoreOf_isPGroup' (X.arcStab m r))
+    le_of_normal_isSylowTwoOf hSylow hSn hPH (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.arcStab m r))
   have hxS : x ∈ X.edgeSylow m := hPS hxP
   have hQS : X.Q m ≤ X.edgeSylow m := X.Q_le_edgeSylow_left m
   have hKnorm : X.K ≤ Subgroup.normalizer (pCoreOf 2 (X.arcStab m r) : Set G) :=
@@ -289,3 +290,18 @@ theorem pCoreOf_arcStab_fixes_left (m r : ℤ) (hmr : m < r)
 end Setup
 
 end CFSG.Quasithin.St84
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open scoped Pointwise commutatorElement
+variable {V : Type} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem Q_one_le_L_zero (Y : Setup Γ G) : Y.Q 1 ≤ Y.L 0 := by
+  have hQS : Y.Q 1 ≤ Y.S := by
+    rw [← Y.edgeSylow_zero]
+    exact Y.Q_le_edgeSylow_right 1
+  exact hQS.trans (by simpa [Y.edgeSylow_zero] using Y.edgeSylow_le_L 0)
+
+end CFSG.Quasithin.St84.Setup

@@ -40,7 +40,7 @@ theorem gen5_not_coprime_card (hG : Gen5Global G) (K1 : StronglyEmbeddedRankTwoK
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
   have hxpg : IsPGroup p (zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
-  obtain ⟨S, hS, hxS⟩ := exists_isSylowOf_ge_of_le (zpowers_le.mpr hxJ) hxpg
+  obtain ⟨S, hS, hxS⟩ := exists_isSylowOf_ge (zpowers_le.mpr hxJ) hxpg
   obtain ⟨hSJ, hSp, hSidx⟩ := isSylowOf_iff.mp hS
   have hSc : IsCyclic S := hJcyc S hSJ hSp
   have hxS' : x ∈ S := hxS (mem_zpowers x)
@@ -194,7 +194,7 @@ theorem gen5_false_of_perfect_lift (hG : Gen5Global G) (K1 : StronglyEmbeddedRan
     rw [(Nat.prime_dvd_prime_iff_eq hq hp).mp (hq.dvd_of_dvd_pow hqp)]
     exact hfp
   have hFidx : ¬ f ∣ F.relIndex J := by
-    obtain ⟨S, hS, hFS⟩ := exists_isSylowOf_ge_of_le hFJ hFp
+    obtain ⟨S, hS, hFS⟩ := exists_isSylowOf_ge hFJ hFp
     obtain ⟨hSJ, hSp, hSidx⟩ := isSylowOf_iff.mp hS
     by_cases hFeq : F = S
     · exact hFeq ▸ hSidx

@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.ParameterFiveTorusCent
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeQOddRestriction
 public import CFSG.CharacterTheory.Semidihedral.Principal.ColumnAverageBound
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicNineFourGroupTraces
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -180,7 +183,7 @@ theorem centralizer_eq_self_of_vanishing_character {G : Type*} [Group G] [Fintyp
         field_simp at h
         linarith
       have hneg : -θ.representation y = 1 := by
-        apply CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank _ (n := 2 * orderOf y)
+        apply BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank _ (n := 2 * orderOf y)
           (by positivity)
         · have hy2 : (y ^ 2) ^ orderOf y = 1 := by
             rw [← pow_mul, mul_comm, pow_mul, pow_orderOf_eq_one, one_pow]
@@ -439,7 +442,7 @@ theorem isCyclic_of_card_nine_of_nineteen_column {G : Type*} [Group G] [Fintype 
     rw [Sylow.card_eq_multiplicity, hN171]
     have : (171 : ℕ).factorization 3 = 2 := by
       rw [show (171 : ℕ) = 3 ^ 2 * 19 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+        (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_three,
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this]
     norm_num
@@ -512,7 +515,7 @@ theorem card_sylow_five_fixed_eq_zero {Γ : Type*} [Group Γ] [Finite Γ] (L : S
     rw [Sylow.card_eq_multiplicity, hL60]
     have : (60 : ℕ).factorization 5 = 1 := by
       rw [show (60 : ℕ) = 5 ^ 1 * 12 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num),
+        (by norm_num), add_apply, Nat.Prime.factorization_pow (by norm_num),
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this, pow_one]
   have hmod0 := card_sylow_modEq_one 5 L
@@ -579,7 +582,7 @@ theorem local_parameter_five_trivial_core_nineteen_excluded_of_family
         g * v * g⁻¹ = t)
     (hN : N t = ⊥) : Nat.card G ≠ 68400 := by
   intro hG68400
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨hn4, hCt, -, hrows⟩ := local_parameter_five_rows_of_family n hn S fS t ht hnonab
     hcentral hnc hmodel basis ideal principal hprincipal localBasis localPrincipal q hq e he φ δ₁
@@ -725,12 +728,12 @@ theorem local_parameter_five_trivial_core_nineteen_excluded_of_family
       exact hab (Subgroup.mem_center_iff.mp ha b).symm
   have hfac19 : (Nat.card G).factorization 19 = 1 := by
     rw [hG68400, show (68400 : ℕ) = 19 ^ 1 * 3600 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hfac3 : (Nat.card G).factorization 3 = 2 := by
     rw [hG68400, show (68400 : ℕ) = 3 ^ 2 * 7600 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   obtain ⟨⟨ideal19, hmax19, h19⟩, hchar19⟩ :=
@@ -831,7 +834,7 @@ theorem local_parameter_five_trivial_core_nineteen_excluded_of_family
     rw [Sylow.card_eq_multiplicity, hM72]
     have : (72 : ℕ).factorization 3 = 2 := by
       rw [show (72 : ℕ) = 3 ^ 2 * 8 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+        (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_three,
         Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     rw [this]
     norm_num

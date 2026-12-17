@@ -97,7 +97,7 @@ theorem delta_centralizer_mem_scriptQ (h : Conf684 A c L Y) {a : G} (haA : a ∈
     Subgroup.le_centralizer_iff_isMulCommutative.mpr h.sec15R.toSec13Data.isElemAbelian.1
   have hAD : A ≤ Subgroup.normalizer (D : Set G) := by
     rw [hΔ]
-    exact Sec14.le_normalizer_sup (hAC.trans (le_normalizer_pPrimeCoreOf 3 C))
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hAC.trans (le_normalizer_pPrimeCoreOf 3 C))
       (hAA.trans (le_normalizer_pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G))))
   have hmax : D ∈ maxInvariantPiSubgroups D A (piCompl 3) := by
     refine mem_maxInvariantPiSubgroups_iff.mpr ⟨⟨le_rfl, hD3, hAD⟩, ?_⟩
@@ -126,7 +126,7 @@ theorem delta_centralizer_inf_le (h : Conf684 A c L Y) {a : G} (haA : a ∈ A)
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA)
   have hCD : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (D : Set G) := by
     rw [hΔ]
-    exact Sec14.le_normalizer_sup (hCAc.trans (le_normalizer_pPrimeCoreOf 3 C))
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (hCAc.trans (le_normalizer_pPrimeCoreOf 3 C))
       (le_normalizer_pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
   have hcop : Nat.Coprime 3 (Nat.card (D ⊓ Subgroup.centralizer (A : Set G) : Subgroup G)) := by
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_
@@ -136,7 +136,7 @@ theorem delta_centralizer_inf_le (h : Conf684 A c L Y) {a : G} (haA : a ∈ A)
       pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
     Sec14.le_pPrimeCoreOf (p := 3) (N := D ⊓ Subgroup.centralizer (A : Set G))
       (X := Subgroup.centralizer (A : Set G)) inf_le_right
-      (Late.le_normalizer_inf hCD Subgroup.le_normalizer) hcop
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCD Subgroup.le_normalizer) hcop
   simpa [hDdef, hCdef, xA] using hle
 
 theorem exists_conj_sylow (h : Conf684 A c L Y) {a : G} (haA : a ∈ A)
@@ -162,7 +162,7 @@ theorem exists_conj_sylow (h : Conf684 A c L Y) {a : G} (haA : a ∈ A)
     (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hDmem.1.2.1
   have hAM : A ≤ Subgroup.normalizer (M : Set G) := by
     rw [hMdef]
-    exact Late.le_normalizer_inf hDmem.1.2.2 (hAU.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hDmem.1.2.2 (hAU.trans Subgroup.le_normalizer)
   have hM3 : ¬ 3 ∣ Nat.card M := by
     intro h3
     exact hD3 (h3.trans (Subgroup.card_dvd_of_le (by rw [hMdef]; exact inf_le_left)))

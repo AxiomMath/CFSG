@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSplit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bComp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,7 +18,7 @@ theorem rank_map_algebraMap_le {K L : Type} [Field K] [Field L] [Algebra K L] {m
     [Fintype m] [Fintype n] (B : Matrix m n K) :
     (B.map (algebraMap K L)).rank ≤ B.rank := by
   classical
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
   set W : Submodule K (m → K) := Submodule.span K (Set.range B.col) with hW
   let φ : (m → K) →ₗ[K] (m → L) :=
     { toFun := fun v i => algebraMap K L (v i)
@@ -424,8 +425,7 @@ theorem fixedCodim_matRep {ι k : Type} [Field k] [Fintype ι] [DecidableEq ι] 
       Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero]
     rfl
   have h := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin (R z - 1))
-  rw [hker]
-  unfold Matrix.rank
+  rw [hker, ← Matrix.finrank_range_mulVecLin]
   simp only [Module.finrank_fintype_fun_eq_card] at h ⊢
   omega
 
@@ -489,13 +489,6 @@ theorem sum_rank_le (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) (PF : antiSp F 
 end Label
 
 section Arith
-
-theorem four_mul_le_four_pow {m : ℕ} (hm : 1 ≤ m) : 4 * m ≤ 4 ^ m := by
-  induction m, hm using Nat.le_induction with
-  | base => norm_num
-  | succ m hm ih =>
-    rw [pow_succ]
-    omega
 
 theorem six_mul_add_two_pow_le {m : ℕ} (hm : 2 ≤ m) : 6 * m + 2 ^ m ≤ 4 ^ m := by
   induction m, hm using Nat.le_induction with
@@ -745,3 +738,25 @@ theorem binary_diagram_stable_modules_have_large_inner_involution_ranks
 end Final
 
 end CFSG.QuasithinUnique.Setup.X7b
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup.X7b
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.QuasithinUnique
+
+public theorem burnsideK3_rk_minorAut_pow_odd {F : Type} [Field F] [CharP F 2] [Fintype F] {f : ℕ}
+    (hodd : Odd f) (z : antiSp F) :
+    rk0 ((minorAut F ^ f) z) = rk1 z ∧ rk1 ((minorAut F ^ f) z) = rk0 z := by
+  have h1 := rank_natRepS_parity z f
+  have h2 := rank_natRepS_parity z (f + 1)
+  rw [rank_natRepS_eq] at h1 h2
+  have hf : f % 2 = 1 := Nat.odd_iff.mp hodd
+  have hf1 : (f + 1) % 2 = 0 := by omega
+  simp only [hf, hf1, one_ne_zero, ite_false, ite_true] at h1 h2
+  refine ⟨h1, ?_⟩
+  rw [← h2, rk1, pow_succ', MulAut.mul_apply, minorAut_apply]
+
+end CFSG.ASVolI

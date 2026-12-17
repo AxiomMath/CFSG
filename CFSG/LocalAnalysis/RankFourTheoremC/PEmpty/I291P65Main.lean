@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65Delta
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65MultiMain
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Shared.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65
 open CFSG CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC (IsLinearOrUnitaryAt)
 open CFSG.LocalAnalysis.RankThreeTheoremC (smallRankIsQ8D8 smallRankR SmallRankSylowTwo)
-
-theorem unique_component_of_uniquePComponent {Y : Type} [Group Y] [Finite Y] {p : ℕ} [Fact p.Prime]
-    (hcore : primeComplementCore (G := Y) p = ⊥)
-    (h : ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ p ∣ Nat.card L ∧
-      ∀ K : Subgroup Y, IsComponentOf K ⊤ → p ∣ Nat.card K → K = L) :
-    ∃ L : Subgroup Y, IsComponentOf L ⊤ ∧ ∀ K : Subgroup Y, IsComponentOf K ⊤ → K = L := by
-  obtain ⟨L, hL, -, hu⟩ := h
-  exact ⟨L, hL, fun K hK => hu K hK
-    (CFSG.LocalAnalysis.RankFourTheoremC.Lemma213.dvd_card_comp hcore
-      ⟨K, (CFSG.isComponent_iff_open K).2 hK⟩)⟩
 
 theorem rankThreePrimeCore_eq_map {A : Type} [Group A] [Finite A] {p : ℕ} (hp : p.Prime)
     (X : Subgroup A) :
@@ -58,7 +49,7 @@ theorem kFactP65Single_of_kdata (hCase2 : SCCaseTwo) (hLin : KD29LinUni)
   have hzX : z ∈ X := hPX (hBP (Subgroup.mem_sup_right (mem_zpowers z)))
   have hpl63 := plane63_of_plane65 hpl hxX hzX
   obtain ⟨L, hL, hLu⟩ :=
-    unique_component_of_uniquePComponent (primeComplementCore_quotient_eq_bot 5) hU
+    I291.unique_of_uniquePComponent (primeComplementCore_quotient_eq_bot 5) hU
   have hW'cop : Nat.Coprime 5 (Nat.card (W.subgroupOf X)) := by
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWX).toEquiv]
   have hBmap : (zpowers (⟨x, hxX⟩ : ↥X) ⊔ zpowers (⟨z, hzX⟩ : ↥X)).map X.subtype =

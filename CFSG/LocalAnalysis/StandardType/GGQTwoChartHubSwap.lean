@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoChartHubBlk
+import CFSG.Mathlib.Data.Fintype.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -13,34 +15,6 @@ open scoped Pointwise Matrix
 variable {G : Type} [Group G] [Finite G]
 variable {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)} {m n : ℕ}
 variable {F0 : Type} [Field F0] [Finite F0] [CharP F0 2]
-
-private theorem qTwoChartHub_extendDomain_swap (ε0 : Fin m ↪ Fin (n + 1)) (i j : Fin m) :
-    (Equiv.swap i j).extendDomain (Equiv.ofInjective ε0 ε0.injective) =
-      Equiv.swap (ε0 i) (ε0 j) := by
-  classical
-  apply Equiv.ext
-  intro y
-  by_cases hy : y ∈ Set.range ε0
-  · obtain ⟨k, hk⟩ := hy
-    rw [← hk]
-    change (Equiv.swap i j).extendDomain (Equiv.ofInjective ε0 ε0.injective)
-        (Equiv.ofInjective ε0 ε0.injective k) = Equiv.swap (ε0 i) (ε0 j) (ε0 k)
-    rw [Equiv.Perm.extendDomain_apply_image]
-    change ε0 (Equiv.swap i j k) = Equiv.swap (ε0 i) (ε0 j) (ε0 k)
-    rcases eq_or_ne k i with h | h
-    · subst h
-      rw [Equiv.swap_apply_left, Equiv.swap_apply_left]
-    rcases eq_or_ne k j with h' | h'
-    · subst h'
-      rw [Equiv.swap_apply_right, Equiv.swap_apply_right]
-    · rw [Equiv.swap_apply_of_ne_of_ne h h', Equiv.swap_apply_of_ne_of_ne]
-      · intro hx
-        exact h (ε0.injective hx)
-      · intro hx
-        exact h' (ε0.injective hx)
-  · rw [Equiv.Perm.extendDomain_apply_not_subtype _ _ hy]
-    exact (Equiv.swap_apply_of_ne_of_ne (fun h => hy ⟨i, h.symm⟩)
-      (fun h => hy ⟨j, h.symm⟩)).symm
 
 theorem qTwoChartHub_swap (S : QTwoChartSetting B Bs x L D J 𝒦 m n)
     {ψ : Su F0 2 1 m →* G} (_hψ : QTwoOrdModel Bs L ψ) {ε0 : Fin m ↪ Fin (n + 1)}

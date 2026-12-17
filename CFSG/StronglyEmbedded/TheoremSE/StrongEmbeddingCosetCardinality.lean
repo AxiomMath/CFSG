@@ -17,6 +17,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Mathlib.Algebra.GroupWithZero.TransferInstance
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,13 +26,6 @@ namespace CFSG.BenderSuzuki
 open PFAppendixIII PFchapter1section1
 
 noncomputable section
-
-private theorem natCard_ne_eq
-    {Ω : Type*} [Finite Ω] (α : Ω) :
-    Nat.card {β : Ω // β ≠ α} = Nat.card Ω - 1 := by
-  classical
-  let : Fintype Ω := Fintype.ofFinite Ω
-  simpa only [← Nat.card_eq_fintype_card, Set.coe_ofPred] using Set.card_ne_eq α
 
 theorem IsRegularOn.natCard_compl_point
     {G Ω : Type*} [Group G] [MulAction G Ω] [Finite Ω]
@@ -57,7 +51,7 @@ theorem IsRegularOn.natCard_compl_point
       exact hβ (MulAction.injective (r : G) (hr.trans hrfix.symm))
     refine ⟨⟨(r : G) • β, hmove⟩, ?_⟩
     exact ((hreg hβ hmove).choose_spec.2 r rfl).symm
-  exact (Nat.card_eq_of_bijective f ⟨hf_inj, hf_surj⟩).symm.trans (natCard_ne_eq α)
+  exact (Nat.card_eq_of_bijective f ⟨hf_inj, hf_surj⟩).symm.trans (natCard_ne α)
 
 theorem IsStronglyEmbedded.sylow_card_dvd_nonbase_cosets
     {X : Type*} [Group X] [Finite X] {H : Subgroup X}
@@ -68,7 +62,7 @@ theorem IsStronglyEmbedded.sylow_card_dvd_nonbase_cosets
   have hfixα : ∀ s : S, (s : X) • α = α := by
     intro s
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact hSH s.property
   let Away : SubMulAction S (conjugateCosetSpace H) :=
     { carrier := {β | β ≠ α}
@@ -103,7 +97,7 @@ theorem IsStronglyEmbedded.sylow_card_dvd_nonbase_cosets
     rw [hcard]
     exact dvd_mul_left _ _
   have hAway : Nat.card Away = Nat.card (conjugateCosetSpace H) - 1 :=
-    natCard_ne_eq α
+    natCard_ne α
   rwa [hAway] at hdvd
 
 end

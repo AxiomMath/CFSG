@@ -13,15 +13,6 @@ open Matrix Subgroup CFSG CFSG.ComponentClassification CFSG.ComponentClassificat
   CFSG.GH74.KGroups.L3Eps
 open scoped MatrixGroups commutatorElement
 
-theorem dvd_card_sl2_of_dvd_succ {F : Type} [Field F] [Finite F] {ℓ : ℕ}
-    (hdvd : ℓ ∣ Nat.card F + 1) : ℓ ∣ Nat.card (SpecialLinearGroup (Fin 2) F) := by
-  rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
-  have h1 : Nat.card F ^ 2 - 1 = (Nat.card F + 1) * (Nat.card F - 1) := by
-    rw [← one_pow 2 (M := ℕ), Nat.sq_sub_sq]
-    simp
-  rw [h1]
-  exact Dvd.dvd.mul_left (Dvd.dvd.mul_right hdvd _) _
-
 theorem exists_orderOf_traceZeroSpecialImage {F : Type} [Field F] [Finite F] {ℓ : ℕ}
     (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hdvd : ℓ ∣ Nat.card F + 1) :
     ∃ y ∈ traceZeroSpecialImage F, orderOf y = ℓ := by
@@ -65,7 +56,7 @@ theorem lin_graph_centralizer_ell {F : Type} [Field F] [Finite F] (hF : ringChar
   have hRsymm : (R : Matrix (Fin 3) (Fin 3) F)ᵀ = R := transpose_inv_of_symm A hA
   set I := CatalogueBGraphForm.isometryGroup 3 F R with hI
   set Ω := ⁅I, I⁆ with hΩ
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two F hF
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
   have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hF R hRsymm
   have hdim : Module.finrank F (Fin 3 → F) = 3 := Module.finrank_fin_fun F
   obtain ⟨d, ψ, e, -, -, hcomm0, hq0, -⟩ := orthogonal_three_derived hodd h3

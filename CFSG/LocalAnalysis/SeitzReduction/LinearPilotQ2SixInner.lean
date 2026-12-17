@@ -14,17 +14,6 @@ section Group
 
 variable {G : Type*} [Group G] {L : Subgroup G} {t : G}
 
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self (ht2 : t * t = 1) {c : G}
-    (hc : c ∈ zpowers t) : c = 1 ∨ c = t := by
-  obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hc
-  have ht2' : t ^ (2 : ℕ) = 1 := by rw [sq]; exact ht2
-  rw [zpow_eq_zpow_emod' m ht2']
-  rcases Int.emod_two_eq_zero_or_one m with h0 | h1
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h0, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h1, zpow_one]
-
 theorem mem_or_mul_mem_of_commute_of_forall {H : Type*} [Group H] [Finite H] {t : H}
     (ht : t * t = 1) {D : Subgroup (H ⧸ CFSG.oddCore H)}
     (hC : ∀ h : H, h * t = t * h →
@@ -43,7 +32,7 @@ theorem mem_or_mul_mem_of_commute_of_forall {H : Type*} [Group H] [Finite H] {t 
       _ = (x : H ⧸ CFSG.oddCore H)⁻¹ * x * (t * t) := by group
       _ = 1 := by rw [htt]; group
   obtain ⟨z, hz, hxz⟩ := exists_commute_lift_of_odd
-    (CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore H) ht hx
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H) ht hx
   have hmk : ((x * z : H) : H ⧸ CFSG.oddCore H) = x := by
     rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff z).2 hz, mul_one]
   have h := hC (x * z) hxz

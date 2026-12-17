@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Enum.ZCGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,7 +13,7 @@ theorem mem_normalizer_conj_list {A : Type} [Group A] [Finite A] {z u g : A} {p 
     (hg : ∀ e < p, ∃ f < p, g * (z ^ e * u * (z ^ e)⁻¹) * g⁻¹ = z ^ f * u * (z ^ f)⁻¹) :
     g ∈ Subgroup.normalizer
       (Subgroup.closure {c | c ∈ (List.range p).map (fun e => z ^ e * u * (z ^ e)⁻¹)} : Set A) := by
-  refine zc_mem_normalizer_of_conj_mem _ fun v hv => ?_
+  refine ksm_mem_normalizer_of_map_le _ fun v hv => ?_
   induction hv using Subgroup.closure_induction with
   | mem c hc =>
     simp only [Set.mem_ofPred_eq, List.mem_map, List.mem_range] at hc

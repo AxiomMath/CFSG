@@ -62,7 +62,7 @@ theorem u42_exists_antiIsometry_sl4 (hodd : ringChar K ≠ 2) (R : GL (Fin 4) K)
     exact hdet
   · have hcomp := Matrix.toBilin'_comp (R : Matrix (Fin 4) (Fin 4) K)
       (LinearMap.toMatrix' h.toLinearMap) (LinearMap.toMatrix' h.toLinearMap)
-    rw [Matrix.toLin'_toMatrix'] at hcomp
+    rw [LinearMap.mulVecLin_toMatrix'] at hcomp
     have h1 : Matrix.toBilin' ((LinearMap.toMatrix' h.toLinearMap)ᵀ * (R : Matrix (Fin 4) (Fin 4) K) *
         LinearMap.toMatrix' h.toLinearMap) = Matrix.toBilin' (-(R : Matrix (Fin 4) (Fin 4) K)) := by
       rw [← hcomp]

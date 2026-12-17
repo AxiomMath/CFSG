@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.CentricSubgroups
 public import CFSG.CharacterTheory.Wreathed.CyclicTwoAutomorphism
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalizerComplement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem abelian_centric_card (m : ℕ) (hm : 1 < m)
   let f : P →* Multiplicative (ZMod 2) := RegularWreathProduct.rightHom.comp P.subtype
   have hsurj : Function.Surjective f := by
     intro e
-    rcases swap_coordinate_cases e with rfl | rfl
+    rcases mul_two_cases e with rfl | rfl
     · exact ⟨1, by simp [f]⟩
     · exact ⟨⟨element m i j 1, hw⟩, rfl⟩
   have hbase := abelian_centric_base_intersection m hm P hP habelian _ hw (by simp)
@@ -63,8 +64,8 @@ theorem abelian_centric_cyclic_of_odd (n : ℕ) (hn : 1 ≤ n)
   map_mul' c d := by
     rcases c with ⟨c, e⟩
     rcases d with ⟨d, f⟩
-    rcases swap_coordinate_cases e with rfl | rfl <;>
-      rcases swap_coordinate_cases f with rfl | rfl <;>
+    rcases mul_two_cases e with rfl | rfl <;>
+      rcases mul_two_cases f with rfl | rfl <;>
       simp only [Prod.fst_mul, Prod.snd_mul, toAdd_mul,
         toAdd_ofAdd, add_zero, zero_add,
         show (1 + 1 : ZMod 2) = 0 by decide, ite_true,
@@ -76,8 +77,8 @@ theorem abelian_centric_cyclic_of_odd (n : ℕ) (hn : 1 ≤ n)
 theorem diagonalInvolutionProductHom_injective (m : ℕ) (b : ZMod m) :
     Function.Injective (diagonalInvolutionProductHom m b) := by
   rintro ⟨c, e⟩ ⟨d, f⟩ h
-  rcases swap_coordinate_cases e with rfl | rfl <;>
-    rcases swap_coordinate_cases f with rfl | rfl <;>
+  rcases mul_two_cases e with rfl | rfl <;>
+    rcases mul_two_cases f with rfl | rfl <;>
     simp only [diagonalInvolutionProductHom, MonoidHom.coe_mk, OneHom.coe_mk,
       toAdd_ofAdd, ite_true, one_ne_zero, ite_false,
       element_eq_iff] at h
@@ -96,7 +97,7 @@ theorem abelian_centric_involution_product (m : ℕ) (hm : 1 < m)
   have hmaps (c : Multiplicative (ZMod m) × Multiplicative (ZMod 2)) :
       diagonalInvolutionProductHom m b c ∈ P := by
     rcases c with ⟨c, e⟩
-    rcases swap_coordinate_cases e with rfl | rfl
+    rcases mul_two_cases e with rfl | rfl
     · exact hdiag _
     · have h := P.mul_mem (hdiag (Multiplicative.toAdd c)) hw
       change element m (Multiplicative.toAdd c + b) (Multiplicative.toAdd c - b) 1 ∈ P

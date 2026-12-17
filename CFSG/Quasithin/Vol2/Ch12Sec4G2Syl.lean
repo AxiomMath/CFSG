@@ -162,7 +162,7 @@ theorem card_sSubG : Nat.card sSubG = 64 := by
 
 theorem factorization_g2Two : (Nat.card ↥(quasithinG2 (ZMod 2))).factorization 2 = 6 := by
   rw [card_g2Two, show (12096 : ℕ) = 2 ^ 6 * 189 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   simp
 
@@ -172,3 +172,16 @@ theorem factorization_g2Two : (Nat.card ↥(quasithinG2 (ZMod 2))).factorization
 theorem coe_sylowSub : (sylowSub : Subgroup ↥(quasithinG2 (ZMod 2))) = sSubG := rfl
 
 end CFSG.Quasithin.H13.Orbit
+
+end
+
+namespace CFSG.Quasithin.H13.U3.GC137.S2
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open CFSG.Quasithin.H13.Orbit
+
+public theorem isPGroup_S : IsPGroup 2 ↥sSubG := sylowSub.isPGroup
+
+end CFSG.Quasithin.H13.U3.GC137.S2

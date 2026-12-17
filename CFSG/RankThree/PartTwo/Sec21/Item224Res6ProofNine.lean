@@ -9,36 +9,6 @@ public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Item224Res6Proof
 
-theorem eq_of_card_nine {G : Type*} [Group G] {E H : Subgroup G} (hE9 : Nat.card E = 9)
-    (hHE : H ≤ E) {a b : G} (ha : a ∈ H) (ha3 : orderOf a = 3) (hb : b ∈ H)
-    (hba : b ∉ Subgroup.zpowers a) : H = E := by
-  have hEfin : Finite E := Nat.finite_of_card_ne_zero (by rw [hE9]; norm_num)
-  have hHdvd : Nat.card H ∣ 9 := hE9 ▸ Subgroup.card_dvd_of_le hHE
-  have hHfin : Finite H := Nat.finite_of_card_ne_zero fun h0 => by
-    rw [h0] at hHdvd
-    norm_num at hHdvd
-  have haH : Subgroup.zpowers a ≤ H := Subgroup.zpowers_le.mpr ha
-  have h3 : 3 ∣ Nat.card H := by
-    rw [← ha3, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le haH
-  have hne : Nat.card H ≠ 3 := by
-    intro h3'
-    apply hba
-    have : Subgroup.zpowers a = H :=
-      Subgroup.eq_of_le_of_card_ge haH (by rw [h3', Nat.card_zpowers, ha3])
-    rw [this]
-    exact hb
-  have h9 : Nat.card H = 9 := by
-    obtain ⟨i, hi, hHi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-      (show Nat.card H ∣ 3 ^ 2 by simpa using hHdvd)
-    interval_cases i
-    · rw [hHi] at h3
-      norm_num at h3
-    · exact absurd (by simpa using hHi) hne
-    · rw [hHi]
-      norm_num
-  exact Subgroup.eq_of_le_of_card_ge hHE (by rw [hE9, h9])
-
 theorem not_mem_zpowers_mul {G : Type*} [Group G] {a b : G} (hab : a * b = b * a)
     (ha3 : orderOf a = 3) (hb3 : b ^ 3 = 1) (hba : b ∉ Subgroup.zpowers a) :
     a ∉ Subgroup.zpowers (a * b) := by

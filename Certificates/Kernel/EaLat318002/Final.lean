@@ -8,6 +8,8 @@ public import CFSG.Quasithin.H13.LocDblProfDefs
 public import CFSG.Open.LocalVocabulary
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListCore
 import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -39,17 +41,17 @@ theorem slp_all : ∀ s < 590, slpAt s = true := by
   have h := slices_s (s / 20) (by omega)
   rw [ch318002s, allN_iff] at h
   have h2 := h (s % 20) (Nat.mod_lt _ (by norm_num))
-  rw [letB_eq, show Nat.add (Nat.mul 20 (s / 20)) (s % 20) = s by
+  rw [CFSG.KC.Misc.E6Std.letB_eq', show Nat.add (Nat.mul 20 (s / 20)) (s % 20) = s by
     change 20 * (s / 20) + s % 20 = s
     omega, impB_iff] at h2
-  exact h2 (blt_iff.2 hs)
+  exact h2 (CFSG.blt_eq_true.2 hs)
 
 theorem slp_step (s : ℕ) (h : slpAt s = true) :
     ∃ a b, a < s + 2 ∧ b < s + 2 ∧ NC (s + 2) = mul 24 (NC a) (NC b) := by
-  rw [slpAt, slpW, letB_eq, letB_eq, letB_eq] at h
+  rw [slpAt, slpW, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2⟩ := andB_iff.1 h
   obtain ⟨h3, h4⟩ := andB_iff.1 h2
-  exact ⟨_, _, blt_iff.1 h1, blt_iff.1 h3, beq_iff.1 h4⟩
+  exact ⟨_, _, CFSG.blt_eq_true.1 h1, CFSG.blt_eq_true.1 h3, CFSG.beq_eq_true.1 h4⟩
 
 theorem pcode_a : pcode m24gA = 817395973838868159142633316802379971 := by decide +kernel
 
@@ -58,7 +60,7 @@ theorem pcode_b : pcode m24gB = 938078705133617800621527216201835139 := by decid
 theorem nc_ab : NC 0 = 817395973838868159142633316802379971 ∧
     NC 1 = 938078705133617800621527216201835139 := by
   obtain ⟨h1, h2⟩ := andB_iff.1 ch318002s_ab
-  exact ⟨beq_iff.1 h1, beq_iff.1 h2⟩
+  exact ⟨CFSG.beq_eq_true.1 h1, CFSG.beq_eq_true.1 h2⟩
 
 theorem slp_mem : ∀ k < 592, ∃ g ∈ NativeSporadic.M24, pcode g = NC k := by
   intro k
@@ -90,7 +92,7 @@ theorem gr_nd : GR 0 = NC 161 ∧ GR 1 = NC 303 ∧ GR 2 = NC 431 ∧ GR 3 = NC 
   obtain ⟨h0, h⟩ := andB_iff.1 ch318002s_gr
   obtain ⟨h1, h⟩ := andB_iff.1 h
   obtain ⟨h2, h3⟩ := andB_iff.1 h
-  exact ⟨beq_iff.1 h0, beq_iff.1 h1, beq_iff.1 h2, beq_iff.1 h3⟩
+  exact ⟨CFSG.beq_eq_true.1 h0, CFSG.beq_eq_true.1 h1, CFSG.beq_eq_true.1 h2, CFSG.beq_eq_true.1 h3⟩
 
 theorem hG : ∀ j < gensR.length, GR j = enc24 (gensR.getD j 1) := by
   intro j hj
@@ -125,8 +127,8 @@ theorem tgMask_bit (T : ℕ → ℕ) : ∀ m i, (tgMask T m).testBit i = true �
 
 theorem tag_cover_of (T : ℕ → ℕ) (h : tgW T = true) : ∀ i < 191, ∃ e < 1024, T e = i := by
   intro i hi
-  rw [tgW, letB_eq] at h
-  have h2 : tgMask T 1024 &&& (2 ^ 191 - 1) = 2 ^ 191 - 1 := beq_iff.1 h
+  rw [tgW, CFSG.KC.Misc.E6Std.letB_eq'] at h
+  have h2 : tgMask T 1024 &&& (2 ^ 191 - 1) = 2 ^ 191 - 1 := CFSG.beq_eq_true.1 h
   have hb : (2 ^ 191 - 1 : ℕ).testBit i = true := by
     rw [Nat.testBit_two_pow_sub_one]
     exact decide_eq_true hi
@@ -136,10 +138,10 @@ theorem tag_cover_of (T : ℕ → ℕ) (h : tgW T = true) : ∀ i < 191, ∃ e <
 theorem tag_v : ∀ e < 1024, TG e < 191 → EC e = V (TG e) := by
   intro e he ht
   have h := (list_all e he).2.2.2
-  rw [tagAt, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at h
-  have hb : Nat.blt (TG e) 191 = true := blt_iff.2 ht
+  rw [tagAt, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at h
+  have hb : Nat.blt (TG e) 191 = true := CFSG.blt_eq_true.2 ht
   rw [hb] at h
-  exact beq_iff.1 h
+  exact CFSG.beq_eq_true.1 h
 
 theorem v_exists : ∀ i < 191, ∃ g : Γ24, enc24 g = V i := by
   intro i hi
@@ -347,12 +349,12 @@ theorem prof_sound {Γ : Type*} [Group Γ] [MulAction Γ (Fin 24)] (W : ℕ → 
     rw [fld_eq_digit, hcnt, hpts]
     exact digit_sum _ (fun s => (Finset.card_filter_le _ _).trans_lt (by simp)) 25 s hs
   unfold profW at hp
-  rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at hp
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at hp
   have h31' : Nat.ble 31 (recSz REC f) = true := by
     rw [Nat.ble_eq]
     exact h31
   have hp2 := CFSG.KC.LQT.P.impB_iff.1 hp h31'
-  rw [CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq, CFSG.KC.LQT.P.letB_eq] at hp2
+  rw [CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq'] at hp2
   have hp3 : orB (andB (Nat.blt 0 (ptsOfSize E 2)) (Nat.ble (ptsOfSize E 2) 10))
       (orB (andB (Nat.blt 0 (ptsOfSize E 4)) (Nat.ble (ptsOfSize E 4) 20))
         (orB (Nat.beq (ptsOfSize E 4) 24) (Nat.beq (ptsOfSize E 8) 24))) = true := by
@@ -362,14 +364,14 @@ theorem prof_sound {Γ : Type*} [Group Γ] [MulAction Γ (Fin 24)] (W : ℕ → 
   rcases CFSG.KC.LQT.P.orB_iff.1 hp3 with h | h
   · obtain ⟨a1, a2⟩ := CFSG.KC.LQT.P.andB_iff.1 h
     rw [Nat.ble_eq] at a2
-    exact Or.inl ⟨CFSG.KC.LQT.P.blt_iff.1 a1, a2⟩
+    exact Or.inl ⟨CFSG.blt_eq_true.1 a1, a2⟩
   rcases CFSG.KC.LQT.P.orB_iff.1 h with h | h
   · obtain ⟨a1, a2⟩ := CFSG.KC.LQT.P.andB_iff.1 h
     rw [Nat.ble_eq] at a2
-    exact Or.inr (Or.inl ⟨CFSG.KC.LQT.P.blt_iff.1 a1, a2⟩)
+    exact Or.inr (Or.inl ⟨CFSG.blt_eq_true.1 a1, a2⟩)
   rcases CFSG.KC.LQT.P.orB_iff.1 h with h | h
-  · exact Or.inr (Or.inr (Or.inl (CFSG.KC.LQT.P.beq_iff.1 h)))
-  · exact Or.inr (Or.inr (Or.inr (CFSG.KC.LQT.P.beq_iff.1 h)))
+  · exact Or.inr (Or.inr (Or.inl (CFSG.beq_eq_true.1 h)))
+  · exact Or.inr (Or.inr (Or.inr (CFSG.beq_eq_true.1 h)))
 
 theorem m24_profile_kc :
     ∀ E : Subgroup ↥NativeSporadic.M24, IsElemAbelian 2 E → 32 ≤ Nat.card E → ProfileOK E := by
@@ -393,7 +395,7 @@ theorem m24_profile_kc :
       Subgroup.relIndex_top_right _]
     exact Sylow.not_dvd_index P⟩
   obtain ⟨g, hg⟩ :=
-    CFSG.QuasithinUnique.Vol2Native.A312L.exists_conj_of_isSylowTwoOf hRsyl hPsyl
+    CFSG.Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hRsyl hPsyl
   set E' := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'
   have hE'R : E' ≤ R := by
     rintro _ ⟨y, hy, rfl⟩

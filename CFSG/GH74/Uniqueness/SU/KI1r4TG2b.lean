@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.SU.KI1r4TG1
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma23
 public import CFSG.GH74.GLS.C3.Layer3.A8Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,11 +19,11 @@ theorem card_sup_zpowers_le_four {V : Type*} [Group V] (hcomm : ∀ a b : V, a *
     (hsq : ∀ a : V, a * a = 1) (u v : V) : Nat.card ↥(zpowers u ⊔ zpowers v) ≤ 4 := by
   classical
   let _ : CommGroup V := { ‹Group V› with mul_comm := hcomm }
-  refine (SU5.card_le_card_of_subset_finset (s := {1, u, v, u * v}) ?_).trans Finset.card_le_four
+  refine (SU5.card_le_card_of_subset_finset (F := {1, u, v, u * v}) ?_).trans Finset.card_le_four
   intro z hz
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hz
-  rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers (hsq u) ha with rfl | rfl <;>
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers (hsq v) hb with rfl | rfl <;> simp
+  rcases mem_zpowers_involution (hsq u) ha with rfl | rfl <;>
+    rcases mem_zpowers_involution (hsq v) hb with rfl | rfl <;> simp
 
 
 theorem card_invariant_mod_three {V : Type*} [Group V] [Finite V] (φ : MulAut V) (hφ : φ ^ 3 = 1)
@@ -293,8 +296,8 @@ theorem RData.exists_dihAct {T : Sylow 2 H} {x : H} {A R : Subgroup H} {y : H}
     (hy : ∀ r ∈ R', y * r * y⁻¹ ∈ R') :
     ∃ σ τ : MulAut ↥R', Pow.DihAct σ τ 1 ∧ (∀ r : R', ((σ r : R') : H) = y * r * y⁻¹) ∧
       (∀ r : R', ((τ r : R') : H) = x * r * x⁻¹) := by
-  have hyN := Pow.mem_normalizer_of_forall_mem R' hy
-  have hxN := Pow.mem_normalizer_of_forall_mem R' hx
+  have hyN := mem_normalizer_of_forall_mem R' hy
+  have hxN := mem_normalizer_of_forall_mem R' hx
   let σ : MulAut R' := R'.normalizerMonoidHom ⟨y, hyN⟩
   let τ : MulAut R' := R'.normalizerMonoidHom ⟨x, hxN⟩
   have hσapp : ∀ r : R', ((σ r : R') : H) = y * r * y⁻¹ := fun r => rfl

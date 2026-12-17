@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.Background.C126NatDSimple
 public import CFSG.Quasithin.Background.E2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,7 +32,7 @@ theorem inf_biSup_eq_bot_of_isL2Natural {W : Type*} [CommGroup W] {C : Subgroup 
     obtain ⟨g, rfl⟩ := e.surjective B
     rw [← map_mul, ← map_mul]
     exact congrArg e (Subtype.ext (hcent g g.2))
-  rw [C126.Nat.center_sl2_eq_bot, Subgroup.mem_bot, map_eq_one_iff e e.injective] at hz
+  rw [center_SL2_eq_bot', Subgroup.mem_bot, map_eq_one_iff e e.injective] at hz
   exact (Subgroup.mem_bot).2 (congrArg Subtype.val hz)
 
 end CFSG.AGLEmbeddingD2.GN

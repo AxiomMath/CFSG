@@ -20,20 +20,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem relCent_le_of_normalizer {E Z A : Subgroup G} (hZE : Z ≤ E)
-    (hEZ : E ≤ Subgroup.normalizer (Z : Set G))
-    (hAZ : A ≤ Subgroup.normalizer (Z : Set G)) : Z ≤ relCent E Z A := by
-  intro z hz
-  rw [mem_relCent hEZ]
-  refine ⟨hZE hz, fun a ha => ?_⟩
-  have h : a * z⁻¹ * a⁻¹ ∈ Z :=
-    (Subgroup.mem_normalizer_iff.mp (hAZ ha) z⁻¹).mp (Z.inv_mem hz)
-  have e : ⁅z, a⁆ = z * (a * z⁻¹ * a⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact Z.mul_mem hz h
-
 private theorem commutator_sup_relCent_le {E Z T T' : Subgroup G}
     (hEZ : E ≤ Subgroup.normalizer (Z : Set G))
     (hTZ : T ≤ Subgroup.normalizer (Z : Set G))
@@ -218,8 +204,8 @@ private theorem relCent_inf_eq {E Z T T' L : Subgroup G}
     (hT : T ≤ L) (hT' : T' ≤ L) (hcore : ⁅E, pCoreOf 2 L⁆ ≤ Z)
     (hgen : L ≤ (T ⊔ T') ⊔ pCoreOf 2 L) (hcent : relCent E Z L = Z) :
     relCent E Z T ⊓ relCent E Z T' = Z := by
-  have hC : Z ≤ relCent E Z T := relCent_le_of_normalizer hZE hEZ (hT.trans hLZ)
-  have hC' : Z ≤ relCent E Z T' := relCent_le_of_normalizer hZE hEZ (hT'.trans hLZ)
+  have hC : Z ≤ relCent E Z T := z_le_relCent hZE hEZ (hT.trans hLZ)
+  have hC' : Z ≤ relCent E Z T' := z_le_relCent hZE hEZ (hT'.trans hLZ)
   have hTsupN : T ⊔ T' ≤ Subgroup.normalizer (Z : Set G) :=
     sup_le (hT.trans hLZ) (hT'.trans hLZ)
   have hcommTT' : ⁅T ⊔ T', relCent E Z T ⊓ relCent E Z T'⁆ ≤ Z :=
@@ -255,7 +241,7 @@ private theorem isElemSec_omegaPreimage_subgroupOf {E Z H : Subgroup G}
     IsElemSec (Z.subgroupOf H) ((omegaPreimage E Z).subgroupOf H) := by
   have hMH : omegaPreimage E Z ≤ H := fun _ hx => hEH hx.1
   refine ⟨Subgroup.subgroupOf_mono H (z_le_omegaPreimage hZE hEZ), ?_, ?_⟩
-  · rw [CFSG.GroupTheory.commutator_subgroupOf_eq hMH hMH]
+  · rw [qd46_commutator_subgroupOf hMH hMH]
     exact Subgroup.subgroupOf_mono H (by
       rw [Subgroup.commutator_le]
       intro a ha b hb
@@ -330,11 +316,6 @@ private theorem two_pow_le_relIndex_omegaPreimage {L E Z : Subgroup G} [Finite �
     Subgroup.relIndex_subgroupOf (H := Z) (K := omegaPreimage E Z) (L := H) hMH
   rwa [hrel] at hbig
 
-private theorem two_pow_mul_two_pow (n : ℕ) : 2 ^ n * 2 ^ n = 2 ^ (2 * n) := by
-  rw [← pow_add]
-  congr 1
-  omega
-
 theorem relIndex_eq_two_pow_of_lines {L E Z T T' : Subgroup G} [Finite ↥L] [Finite ↥E]
     {n : ℕ} (hn : 1 ≤ n) (hq : IsL2Quot n (oTwoQuot ↥L)) (hZE : Z ≤ E)
     (hEZ : E ≤ Subgroup.normalizer (Z : Set G))
@@ -375,20 +356,20 @@ theorem relIndex_eq_two_pow_of_lines {L E Z T T' : Subgroup G} [Finite ↥L] [Fi
           simpa [hCinf] using Subgroup.relIndex_inf_le
             (H := relCent E Z T) (K := relCent E Z T') (L := E)
       _ ≤ 2 ^ n * 2 ^ n := Nat.mul_le_mul hTq hTq'
-      _ = 2 ^ (2 * n) := two_pow_mul_two_pow n
+      _ = 2 ^ (2 * n) := bmSTS_powTwo_mul n
   have hZMle : Z.relIndex (omegaPreimage E Z) ≤ Z.relIndex E :=
     Subgroup.relIndex_le_of_le_right hMle (ne_of_gt (relIndex_pos (H := Z) (K := E)))
   have hZEq : Z.relIndex E = 2 ^ (2 * n) :=
     le_antisymm hupper (hbig.trans hZMle)
-  have hC : Z ≤ relCent E Z T := relCent_le_of_normalizer hZE hEZ (hT.trans hLZ)
-  have hC' : Z ≤ relCent E Z T' := relCent_le_of_normalizer hZE hEZ (hT'.trans hLZ)
+  have hC : Z ≤ relCent E Z T := z_le_relCent hZE hEZ (hT.trans hLZ)
+  have hC' : Z ≤ relCent E Z T' := z_le_relCent hZE hEZ (hT'.trans hLZ)
   have hCle : relCent E Z T ≤ E := fun _ h => h.1
   have hC'le : relCent E Z T' ≤ E := fun _ h => h.1
   have hprod : (relCent E Z T).relIndex E * (relCent E Z T').relIndex E = 2 ^ (2 * n) := by
     apply le_antisymm
     · calc (relCent E Z T).relIndex E * (relCent E Z T').relIndex E ≤ 2 ^ n * 2 ^ n :=
             Nat.mul_le_mul hTq hTq'
-        _ = 2 ^ (2 * n) := two_pow_mul_two_pow n
+        _ = 2 ^ (2 * n) := bmSTS_powTwo_mul n
     · have h := Subgroup.relIndex_inf_le
         (H := relCent E Z T) (K := relCent E Z T') (L := E)
       rwa [hCinf, hZEq] at h
@@ -402,13 +383,13 @@ theorem relIndex_eq_two_pow_of_lines {L E Z T T' : Subgroup G} [Finite ↥L] [Fi
       Nat.mul_lt_mul_of_pos_right hlt hbpos
     have h2 : 2 ^ n * (relCent E Z T').relIndex E ≤ 2 ^ n * 2 ^ n :=
       Nat.mul_le_mul_left _ hTq'
-    have h3 : 2 ^ n * 2 ^ n = 2 ^ (2 * n) := two_pow_mul_two_pow n
+    have h3 : 2 ^ n * 2 ^ n = 2 ^ (2 * n) := bmSTS_powTwo_mul n
     omega
   have hc : Z.relIndex (relCent E Z T) = 2 ^ n := by
     have hmul := Subgroup.relIndex_mul_relIndex (H := Z) (K := relCent E Z T)
       (L := E) hC hCle
     rw [hZEq, ha] at hmul
-    rw [← two_pow_mul_two_pow n] at hmul
+    rw [← bmSTS_powTwo_mul n] at hmul
     exact Nat.eq_of_mul_eq_mul_right (by positivity) hmul
   exact ⟨hZEq, hc⟩
 

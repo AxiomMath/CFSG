@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesOuter
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -11,26 +14,6 @@ open scoped MatrixGroups LinearAlgebra.Projectivization commutatorElement
 open CFSG.GorensteinWalter Projectivization
 
 section Central
-
-theorem commutator_central_left {G : Type*} [Group G] {z : G} (h : z ∈ Subgroup.center G)
-    (a b : G) : ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul]
-  have h1 : ⁅z, b⁆ = 1 :=
-    commutatorElement_eq_one_iff_commute.mpr (Subgroup.mem_center_iff.mp h b).symm
-  have h2 : z * ⁅a, b⁆ * z⁻¹ = ⁅a, b⁆ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp h _).symm
-  rw [h2, h1, mul_one]
-
-theorem commutator_central_right {G : Type*} [Group G] {z : G} (h : z ∈ Subgroup.center G)
-    (a b : G) : ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  have h1 : ⁅a, z⁆ = 1 :=
-    commutatorElement_eq_one_iff_commute.mpr (Subgroup.mem_center_iff.mp h a)
-  have h2 : z * ⁅a, b⁆ * z⁻¹ = ⁅a, b⁆ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp h _).symm
-  rw [h1, one_mul, h2]
 
 end Central
 
@@ -286,8 +269,8 @@ theorem central_quotient_SL2_quadratic_offender_alternatives
         calc ⁅l₁, l₂⁆ = ⁅(l₁ * (s (π l₁))⁻¹) * s (π l₁), (l₂ * (s (π l₂))⁻¹) * s (π l₂)⁆ := by
               rw [inv_mul_cancel_right, inv_mul_cancel_right]
           _ = ⁅s (π l₁), (l₂ * (s (π l₂))⁻¹) * s (π l₂)⁆ :=
-              commutator_central_left (hdec l₁) _ _
-          _ = ⁅s (π l₁), s (π l₂)⁆ := commutator_central_right (hdec l₂) _ _
+              commutatorElement_central_mul_left (hdec l₁) _ _
+          _ = ⁅s (π l₁), s (π l₂)⁆ := comm_central_mul_right (hdec l₂) _ _
       rw [key, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     have hRtop : s.range = ⊤ := by

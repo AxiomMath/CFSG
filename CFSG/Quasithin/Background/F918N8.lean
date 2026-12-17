@@ -181,7 +181,7 @@ theorem z35_elim (i3 : D35InspUniq) (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {A : S
     have h1 : orbSup Tb Vb = Vb := orbSup_eq_of_stab fun s hs => hle hs
     rw [h.gen] at h1
     exact h.lt.ne h1.symm
-  obtain ⟨t, ht, htV⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨t, ht, htV⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hidx2 : ((Tb ⊓ stabSub Vb).subgroupOf Tb).index = 2 := by
     have h0 : ((Tb ⊓ stabSub Vb).subgroupOf Tb).index ≠ 0 := Subgroup.index_ne_zero_of_finite
     have h1 : ((Tb ⊓ stabSub Vb).subgroupOf Tb).index ≠ 1 := by
@@ -223,10 +223,10 @@ theorem z35_elim (i3 : D35InspUniq) (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {A : S
     rw [← h.gen]
     refine orbSup_le fun s hs => ?_
     rcases hcos s hs with hsV | hsV
-    · rw [mem_stabSub_iff_map_eq.mp hsV]
+    · rw [StabLat.mem_stabSub_iff_map.mp hsV]
       exact le_sup_left
     · have e : Vb.map s.toMonoidHom = Vb.map t.toMonoidHom := by
-        rw [← mul_inv_cancel_left t s, map_mul_aut', mem_stabSub_iff_map_eq.mp hsV]
+        rw [← mul_inv_cancel_left t s, map_mul_aut', StabLat.mem_stabSub_iff_map.mp hsV]
       rw [e]
       exact le_sup_right
   have hinf : Vb ⊓ Vb.map t.toMonoidHom = ⊥ := by
@@ -234,7 +234,7 @@ theorem z35_elim (i3 : D35InspUniq) (h : Z35 Mb Tb Lb Vb) (hML : Mb = Lb) {A : S
       ⟨1, Tb.one_mem, hmap1.symm⟩
     have h2 : Vb.map t.toMonoidHom ∈ {S : Subgroup X | ∃ t ∈ Tb, S = Vb.map t.toMonoidHom} :=
       ⟨t, ht, rfl⟩
-    have hne : Vb ≠ Vb.map t.toMonoidHom := fun he => htV (mem_stabSub_iff_map_eq.mpr he.symm)
+    have hne : Vb ≠ Vb.map t.toMonoidHom := fun he => htV (StabLat.mem_stabSub_iff_map.mpr he.symm)
     exact disjoint_iff.mp (h.indep.pairwiseDisjoint h1 h2 hne)
   have hf₁ : A ⊓ centSub Vb = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).mpr fun a ha => ?_

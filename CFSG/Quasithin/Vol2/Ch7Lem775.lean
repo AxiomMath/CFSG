@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Lem774
 public import CFSG.Quasithin.Background.C1PackS15212A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -48,7 +51,7 @@ theorem mem_autI_L_of_fix {J : Subgroup G} (hJV : J ≤ fsuV T I)
       norm_num at hJ'c
     · exact Or.inl h
     · exact Or.inr h
-    · rw [h, Subgroup.card_top, SL3One.card_pairMod_two card_zmod_two] at hJ'c
+    · rw [h, Subgroup.card_top, SL3One.card_pairMod_two Sporadic.Co1Patterson.TwistNative.card_zmod_two] at hJ'c
       norm_num at hJ'c
   set y := congrHom e (convI S.hV ⟨x, S.hMN hxM⟩) with hy
   have hyN : y ∈ pairNorm (ZMod 2) :=
@@ -87,7 +90,7 @@ theorem mem_autI_L_of_fix {J : Subgroup G} (hJV : J ≤ fsuV T I)
       · rw [h', mem_V₂] at hz'J
         rw [hz'J, map_one] at h1
         exact Prod.ext hz'J h1
-  have hyL : y ∈ pairSL (ZMod 2) := SL3One.mem_pairSL_of_mem_pairSub card_zmod_two hyN hyS
+  have hyL : y ∈ pairSL (ZMod 2) := SL3One.mem_pairSL_of_mem_pairSub Sporadic.Co1Patterson.TwistNative.card_zmod_two hyN hyS
   rw [← he] at hyL
   obtain ⟨x', hx', hxe⟩ := hyL
   rwa [← congrHom_injective e hxe]
@@ -130,25 +133,10 @@ theorem autI_inf_eq {J : Subgroup G} (hJV : J ≤ fsuV T I)
   calc v * l = (l : G) * v * (l : G)⁻¹ * l := by rw [h3]
     _ = l * v := by group
 
-omit S [Finite G] in
-theorem isSylowTwoOf_map_range {K : Type*} [Group K] {H P : Subgroup G}
-    (hP : IsSylowTwoOf P H) (ρ : ↥H →* K) :
-    IsSylowTwoOf ((P.subgroupOf H).map ρ) ρ.range := by
-  have hP2 : IsPGroup 2 (P.subgroupOf H) :=
-    hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hP2.map ρ, ?_⟩
-  have h1 : ((P.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (P.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  exact hP.2.2 (hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective))
-
 theorem isSylowTwoOf_autI {P K : Subgroup G} (hPK : IsSylowTwoOf P K)
     (hK : K ≤ Subgroup.normalizer (fsuV T I : Set G)) :
     IsSylowTwoOf (autI S.hV P) (autI S.hV K) := by
-  have h := isSylowTwoOf_map_range hPK (convHom S.hV K hK)
+  have h := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hPK (convHom S.hV K hK)
   rwa [range_convHom, ← autI_eq_map_convHom S.hV hK hPK.1] at h
 
 theorem autI_sup {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (fsuV T I : Set G))
@@ -235,7 +223,7 @@ theorem charTwo_inf_centralizer (h3108 : Stmt3_2_10_eight) {J : Subgroup G}
     change q ∈ Subgroup.centralizer ({w} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (Subgroup.mem_centralizer_iff.mp hq w hwV).symm
-  obtain ⟨Tw, hTw, hQTw⟩ := A4.exists_isSylowTwoOf_ge
+  obtain ⟨Tw, hTw, hQTw⟩ := Loc442Q.exists_sylowTwo_ge
     ((inf_le_right : T ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ _).trans hCV)
     (S.hyp.fsu.sylow.1.to_le inf_le_left)
   have hJTw : thompsonJ T ≤ Tw := fun x hx =>
@@ -244,7 +232,7 @@ theorem charTwo_inf_centralizer (h3108 : Stmt3_2_10_eight) {J : Subgroup G}
   have hNTw := (h3108 G T L I (fsuV T I) S.hyp.fsu hVp S.hJ Tw hTw.2.1 hJTw).2
   have hTwMp : Tw ≤ fsuM T L ⊓ Subgroup.centralizer (Vp : Set G) :=
     le_inf (Subgroup.le_normalizer.trans hNTw) (hTw.1.trans inf_le_left)
-  obtain ⟨S', hS', hTwS'⟩ := A4.exists_isSylowTwoOf_ge hTwMp hTw.2.1
+  obtain ⟨S', hS', hTwS'⟩ := Loc442Q.exists_sylowTwo_ge hTwMp hTw.2.1
   obtain ⟨m, hm, hmS⟩ := A4.exists_conj_of_isSylowTwoOf hTp hS'
   obtain ⟨y, hy, hc⟩ := S.exists_fac hJV hJL hJ1 hJV' hVpV hzJ hz1 hzVp hTp hm
   have hcG := hCV hc

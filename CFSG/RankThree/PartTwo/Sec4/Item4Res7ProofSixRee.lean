@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofBasic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,19 +24,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Bl
 open CFSG.LieType.Ree
 
 namespace Res4Seven
-
-theorem le_perfectResidual_of_isPerfect {Γ : Type} [Group Γ] {L : Subgroup Γ}
-    (hL : Group.IsPerfect L) : L ≤ perfectResidual Γ := by
-  have h : ∀ n : ℕ, L ≤ Subgroup.derivedSeries Γ n := by
-    intro n
-    induction n with
-    | zero => exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc L = ⁅L, L⁆ := Subgroup.commutator_eq_self.symm
-        _ ≤ ⁅Subgroup.derivedSeries Γ n, Subgroup.derivedSeries Γ n⁆ :=
-            Subgroup.commutator_mono ih ih
-  exact le_iInf h
 
 theorem not_hasType424_of_perfectResidual {Γ : Type} [Group Γ] [Finite Γ]
     (hN : IsQuasisimple (perfectResidual Γ))
@@ -47,7 +35,7 @@ theorem not_hasType424_of_perfectResidual {Γ : Type} [Group Γ] [Finite Γ]
   have hLN : L ≤ N := le_perfectResidual_of_isPerfect hLp
   have hsn : (L.subgroupOf N).IsSubnormal := hLsn.comap N.subtype
   have hNL : N ≤ L := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsn with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsn with
       htop | hcen
     · intro y hy
       have : (⟨y, hy⟩ : N) ∈ L.subgroupOf N := htop ▸ Subgroup.mem_top _
@@ -72,7 +60,7 @@ theorem not_hasType424_of_perfectResidual {Γ : Type} [Group Γ] [Finite Γ]
   obtain ⟨⟨u, hu⟩, huθ, hue⟩ := hxθ
   have hu' : (⟨u, hu⟩ : L) = ⟨x, hNL hxN⟩ := Subtype.ext hue
   rw [hu'] at huθ
-  have h1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one huθ (k := 1)
+  have h1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one huθ (e := 1)
     (Subtype.ext (by simpa using hx3))
   exact hx1 (congrArg Subtype.val h1)
 
@@ -118,7 +106,7 @@ theorem statedSU_three_facts {F : Type} [Field F] [Finite F] {f : ℕ}
   obtain ⟨-, hZ⟩ := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hF le_rfl hnq
   have hZc : Nat.card (Subgroup.center (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ f) F)) = 3 := by
     rw [hZ, (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hF (by norm_num)).2.2]
-    have h3 : 3 ∣ 2 ^ f + 1 := Res417Six.three_dvd_two_pow_add_one hodd
+    have h3 : 3 ∣ 2 ^ f + 1 := three_dvd_two_pow_add_one hodd
     exact Nat.gcd_eq_left h3
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center _) 3 (by rw [hZc])
   refine ⟨z, z.2, ?_, ?_⟩
@@ -176,7 +164,7 @@ theorem census424_of_tits (hT3 : Res417Six.K417TitsCentThree) {X : Type} [Group 
   obtain ⟨P, hP3, hCP, hPall⟩ := hT3 X f hX c hc3
   have hJC : J ≤ Subgroup.centralizer ({c} : Set X) :=
     (mem_thetaComponentsIn_iff.mp h.mem_thetaComponentsIn).1
-  have hq := Item424Proof.isQuasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn
+  have hq := Sec18.quasisimple_of_mem_thetaComponentsIn h.mem_thetaComponentsIn
   have hZ := Sec11.FieldCentRigid82.center_eq_bot_of_isType424 h.isType424
   set Q := J ⧸ aschbacherSolvableCore 3 J with hQdef
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 J) with hπdef
@@ -195,7 +183,7 @@ theorem census424_of_tits (hT3 : Res417Six.K417TitsCentThree) {X : Type} [Group 
   rw [hy] at hy3
   have hyP : (y : X) ∈ P := hPall y (hJC y.2) (by simpa using congrArg Subtype.val hy3)
   have hyM : y ∈ M := by rw [hMdef, Subgroup.mem_subgroupOf]; exact hyP
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq
       hMbar.isSubnormal with htop | hcen
   ·
     have hQ3 : IsPGroup 3 Q := by
@@ -222,7 +210,7 @@ theorem census424_of_tits (hT3 : Res417Six.K417TitsCentThree) {X : Type} [Group 
   ·
     have hyZ : π y ∈ Subgroup.center Q := hcen ⟨y, hyM, rfl⟩
     rw [hZ, Subgroup.mem_bot, hπdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hyZ
-    have h1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one hyZ (k := 1) (by simpa using hy3)
+    have h1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one hyZ (e := 1) (by simpa using hy3)
     rw [h1, orderOf_one] at hy
     norm_num at hy
 

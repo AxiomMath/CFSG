@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueGen
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUnique
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem le_of_mem_normalizer_of_graphFieldCoreTypeDet (hset : StandardSetting G 
     (ψ₀ : M ⧸ center M ≃* LinearFlag.projectiveSL n K) (htM : t ∈ normalizer (M : Set G)) :
     L ≤ M := by
   have := h.finite
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set τ := M.normalizerMonoidHom ⟨t, htM⟩ with hτ
   have hτ2 : τ * τ = 1 := by
     rw [← sq]
@@ -56,7 +57,7 @@ theorem le_of_mem_normalizer_of_graphFieldCoreTypeDet (hset : StandardSetting G 
   have hcardP : Nat.card (perfectCore (fixedSubgroup τ)) = Nat.card P := by
     rw [hP, ← hfixτ, ← CFSG.Quasithin.map_perfectCore, card_map_of_injective M.subtype_injective]
   have h1 : Nat.card (fixedSubgroup θ) ∣ 2 * Nat.card (MulAut (unitaryPSU h n)) := by
-    rw [hθ, LinearPilot.card_fixedSubgroup_congr]
+    rw [hθ, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     refine (LinearPilot.card_fixedSubgroup_centerQuotientAut_dvd τ).trans ?_
     rw [hcardfixτ]
     exact (Subgroup.card_dvd_of_le inf_le_right).trans
@@ -94,7 +95,7 @@ theorem conjugate_eq_of_mem_normalizer_of_graphFieldCoreTypeDet (hset : Standard
     CFSG.conjugate G₀ g = G₀ := by
   have : Group.IsPerfect G₀ := hq.1
   exact conjugate_eq_of_le_unitary h hset hOut hm hnq e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht hG₀ ψ g htg
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht hG₀ ψ g htg
     (le_of_mem_normalizer_of_graphFieldCoreTypeDet h hset hOut e ht hKt hTD
       ((LinearPilot.conjugateQuotientCenterEquiv G₀ g).symm.trans ψ) htg)
 

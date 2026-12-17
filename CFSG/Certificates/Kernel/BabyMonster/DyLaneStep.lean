@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.BabyMonster.DyLaneFld
 public import CFSG.Certificates.Kernel.BabyMonster.DyStab
 import Mathlib.Algebra.Order.Group.Nat
 import Mathlib.Tactic.Ring.RingNF
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -19,15 +20,6 @@ open CFSG.KC.BM CFSG.KC.BM.Dy CFSG.KC.BM.Lat
   (∀ t < 16, vs t < 2 ^ (16 * (4371 - j))) ∧
   (∀ t < 16, ∀ k, fld (vs t) k < m) ∧
   (∀ t < 16, ∀ b, (outs t).testBit b = (decide (j0 ≤ b ∧ b < j) && (R t).testBit b))
-
-theorem fld_lt_of_lt {x n k : ℕ} (hx : x < 2 ^ (16 * n)) (hk : n ≤ k) : fld x k = 0 := fld_of_lt hx hk
-
-theorem eq_of_xor_eq_zero {a b : ℕ} (h : a ^^^ b = 0) : a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  have := congrArg (Nat.testBit · i) h
-  simp only [Nat.testBit_xor, Nat.zero_testBit] at this
-  cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
 
 theorem lnOne_lt : lnOne < 2 ^ 256 := by
   have := lt_of_fld (x := lnOne) (n := 16) (fun t ht => by rw [fld_lnOne, ite_eq_right (by omega)])
@@ -97,7 +89,7 @@ theorem ln_step {e : ℕ} (he1 : 1 ≤ e) (he : e ≤ 8) {j0 j : ℕ} (hj0 : j0 
       show fld 0 t = 0 by simp [fld]] at this
     have hc := hCE t ht 0
     rw [Nat.mul_zero, Nat.zero_add, Nat.add_zero] at hc
-    rw [← hq t ht, ← Nat.and_one_is_mod, eq_of_xor_eq_zero this, hc]
+    rw [← hq t ht, ← Nat.and_one_is_mod, Nat.eq_of_xor_eq_zero this, hc]
   set MQ := Nat.mul (2 ^ e) lnOne with hMQ
   have hMQf : ∀ t, fld MQ t = if t < 16 then 2 ^ e else 0 := fun t => by
     rw [hMQ, show Nat.mul (2 ^ e) lnOne = 2 ^ e * lnOne from rfl,

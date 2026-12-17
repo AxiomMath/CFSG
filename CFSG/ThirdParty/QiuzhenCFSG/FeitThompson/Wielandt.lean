@@ -10,6 +10,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.FixedPointProduc
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.MatrixTrace
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.StandardCover
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Wielandt.SubgroupRectangular
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -54,104 +56,6 @@ private theorem coprime_prime_card_of_coprime_elementaryAbelian_card
     rw [hcard]
     exact dvd_pow_self p (Nat.ne_of_gt hnpos)
   exact Nat.Coprime.of_dvd_left hpdvd hcop
-
-/-- Schur-Zassenhaus gives a group-theoretic section of a surjective map whose
-kernel has order a power of `p` and whose quotient has order coprime to `p`. -/
-public theorem exists_monoidHom_rightInverse_of_surjective_isPGroup_ker
-    {E Q : Type u} [Group E] [Group Q] [Finite E] [Finite Q]
-    {p : ℕ} [Fact p.Prime]
-    (φ : E →* Q) (hφ : Function.Surjective φ)
-    (hker : IsPGroup p φ.ker) (hcop : Nat.Coprime p (Nat.card Q)) :
-    ∃ σ : Q →* E, Function.RightInverse σ φ := by
-  classical
-  have : φ.ker.Normal := inferInstance
-  have hkerCard : Nat.Coprime (Nat.card φ.ker) φ.ker.index := by
-    rcases (IsPGroup.iff_card (p := p) (G := φ.ker)).1 hker with ⟨n, hcard⟩
-    have hindex : φ.ker.index = Nat.card Q := by
-      rw [Subgroup.index_ker]
-      calc
-        Nat.card φ.range = Nat.card (⊤ : Subgroup Q) := by
-          rw [φ.range_eq_top_of_surjective hφ]
-        _ = Nat.card Q := Subgroup.card_top
-    rw [hcard, hindex]
-    exact hcop.pow_left n
-  rcases Subgroup.exists_right_complement'_of_coprime
-      (N := φ.ker) hkerCard with
-    ⟨K, hcomp⟩
-  have hcomp' : K.IsComplement' φ.ker := hcomp.symm
-  let e : E ⧸ φ.ker ≃* K := hcomp'.QuotientMulEquiv
-  let qIso : E ⧸ φ.ker ≃* Q :=
-    QuotientGroup.quotientKerEquivOfSurjective φ hφ
-  let σ : Q →* E := K.subtype.comp (e.toMonoidHom.comp qIso.symm.toMonoidHom)
-  refine ⟨σ, ?_⟩
-  intro q
-  rcases hφ q with ⟨x, rfl⟩
-  dsimp [σ, qIso, e]
-  have hq :
-      (QuotientGroup.mk' φ.ker
-          (hcomp'.QuotientMulEquiv
-            ((QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm (φ x)) : E)) =
-        (QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm (φ x) := by
-    exact Subgroup.IsComplement.quotientGroupMk_leftQuotientEquiv hcomp' _
-  have hq' :
-      (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
-        (QuotientGroup.mk' φ.ker
-          (hcomp'.QuotientMulEquiv
-            ((QuotientGroup.quotientKerEquivOfSurjective φ hφ).symm (φ x)) : E)) =
-        φ x := by
-    rw [hq, MulEquiv.apply_symm_apply]
-  simpa [QuotientGroup.quotientKerEquivOfSurjective] using hq'
-
-/-- A representation into the target of a surjective map with `p`-group kernel
-lifts whenever the representing group has order coprime to `p`. -/
-public theorem exists_lift_of_surjective_isPGroup_ker_of_coprime
-    {E Q G : Type u} [Group E] [Group Q] [Group G]
-    [Finite E] [Finite Q] [Finite G]
-    {p : ℕ} [Fact p.Prime]
-    (φ : E →* Q) (hφ : Function.Surjective φ)
-    (hker : IsPGroup p φ.ker) (hcop : Nat.Coprime p (Nat.card G))
-    (ρ : G →* Q) :
-    ∃ lift : G →* E, φ.comp lift = ρ := by
-  classical
-  let P : Subgroup E := ρ.range.comap φ
-  let φP : P →* ρ.range := {
-    toFun x := ⟨φ x, x.2⟩
-    map_one' := by
-      ext
-      exact map_one φ
-    map_mul' x y := by
-      ext
-      exact map_mul φ (x : E) (y : E)
-  }
-  have hφP : Function.Surjective φP := by
-    rintro ⟨q, hq⟩
-    rcases hφ q with ⟨x, hx⟩
-    refine ⟨⟨x, ?_⟩, ?_⟩
-    · change φ x ∈ ρ.range
-      simpa [hx] using hq
-    · ext
-      exact hx
-  have hkerP : IsPGroup p φP.ker := by
-    intro x
-    have hxker : (x : P) ∈ φP.ker := x.2
-    have hxφ : (x : E) ∈ φ.ker := by
-      change φ ((x : P) : E) = 1
-      exact congrArg Subtype.val (MonoidHom.mem_ker.mp hxker)
-    rcases hker ⟨(x : E), hxφ⟩ with ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using congrArg Subtype.val hn
-  have hcopRange : Nat.Coprime p (Nat.card ρ.range) :=
-    Nat.Coprime.of_dvd_right (Subgroup.card_range_dvd ρ) hcop
-  rcases exists_monoidHom_rightInverse_of_surjective_isPGroup_ker
-      (p := p) φP hφP hkerP hcopRange with
-    ⟨σ, hσ⟩
-  let lift : G →* E := P.subtype.comp (σ.comp ρ.rangeRestrict)
-  refine ⟨lift, ?_⟩
-  ext g
-  change φ (lift g) = ρ g
-  exact congrArg Subtype.val (hσ (ρ.rangeRestrict g))
 
 /-- A unit after reduction from `ZMod (p ^ e)` to `ZMod p` was already a
 unit before reduction. -/
@@ -719,7 +623,7 @@ private noncomputable def
     let φ : L.cover →* L.cover := powMonoidHom p
     let hkerInv : IsInvariant A L.cover φ.ker := by
       have : φ.ker.Characteristic := by
-        simpa [φ] using powMonoidHom_ker_characteristic (H := L.cover) p
+        simpa [φ] using power_kernel_characteristic (H := L.cover) p
       exact isInvariant_of_characteristic φ.ker
     letI : IsInvariant A L.cover φ.ker := hkerInv
     letI : MulDistribMulAction A φ.ker :=
@@ -740,7 +644,7 @@ private noncomputable def
       (K := (D.fixedSubgroup.toAddSubgroup : AddSubgroup (Additive L.cover)))
   let φ : L.cover →* L.cover := powMonoidHom p
   haveI : φ.ker.Characteristic := by
-    simpa [φ] using powMonoidHom_ker_characteristic (H := L.cover) p
+    simpa [φ] using power_kernel_characteristic (H := L.cover) p
   let hkerInv : IsInvariant A L.cover φ.ker := isInvariant_of_characteristic φ.ker
   letI : IsInvariant A L.cover φ.ker := hkerInv
   letI : MulDistribMulAction A φ.ker :=
@@ -840,9 +744,9 @@ public theorem
     Module.free_of_flat_of_isLocalRing
   let φ : L.cover →* L.cover := powMonoidHom p
   have : φ.ker.Characteristic := by
-    simpa [φ] using powMonoidHom_ker_characteristic (H := L.cover) p
+    simpa [φ] using power_kernel_characteristic (H := L.cover) p
   have : φ.range.Characteristic := by
-    simpa [φ] using powMonoidHom_range_characteristic (H := L.cover) p
+    simpa [φ] using characteristic_range_powMonoidHom (H := L.cover) p
   let hkerInv : IsInvariant A L.cover φ.ker := isInvariant_of_characteristic φ.ker
   let hrangeInv : IsInvariant A L.cover φ.range := isInvariant_of_characteristic φ.range
   let hΦinv : IsInvariant A L.cover (frattini L.cover) :=
@@ -1488,35 +1392,6 @@ public theorem
     ⟨M⟩
   exact ⟨M.rectangularMatrices.toRectangularReindexedBlockTraceData⟩
 
-/-- Source-core rectangular block data for one subgroup after the action-side
-decomposition has been chosen.
-
-This is now a checked wrapper around the fixed-decomposition source core:
-the coprime/minimality hypotheses and positive height are used upstream to
-construct `L` and `D`, not in the raw rectangular block package itself. -/
-public theorem
-    exists_rectangular_reindexed_block_trace_data_of_homocyclic_frattini_cover_with_decomposition_prime_power
-    {G V : Type u} [Group G] [Finite G] [Group V] [Finite V]
-    [MulDistribMulAction G V] [Fintype G] [Nontrivial V]
-    {p : ℕ} [Fact p.Prime] [IsElementaryAbelian p V]
-    (A : Subgroup G)
-    [DecidablePred (fun g : G => g ∈ A)]
-    {e : ℕ}
-    (L : HomocyclicFrattiniCoverLinearLift (G := G) (V := V) (p := p) e)
-    (D : HomocyclicFrattiniCoverSubgroupActionDecomposition
-      (G := G) (V := V) (p := p) A L) :
-    letI : Fintype L.toCommonMatrixLift.matrixIndex :=
-      L.toCommonMatrixLift.instFintypeMatrixIndex
-    Nonempty
-      (RectangularReindexedBlockTraceData
-        (G := G) (κ := L.toCommonMatrixLift.matrixIndex)
-        A (p ^ e) L.toCommonMatrixLift.matrixLift
-        (fixedSubspaceFinrank (G := G) (V := V) (p := p) A)) := by
-  classical
-  exact
-    exists_rectangular_reindexed_block_trace_data_of_homocyclic_frattini_cover_with_fixed_decomposition
-      (G := G) (V := V) (p := p) A L D
-
 
 public theorem
     exists_rectangular_reindexed_block_trace_data_of_homocyclic_frattini_cover_prime_power
@@ -1541,7 +1416,7 @@ public theorem
       (G := G) (V := V) (p := p) hcop A L with
     ⟨D⟩
   rcases
-      exists_rectangular_reindexed_block_trace_data_of_homocyclic_frattini_cover_with_decomposition_prime_power
+      exists_rectangular_reindexed_block_trace_data_of_homocyclic_frattini_cover_with_fixed_decomposition
       (G := G) (V := V) (p := p) A L D with
     ⟨B⟩
   exact ⟨B⟩
@@ -2007,7 +1882,7 @@ public theorem fixedPointSubgroup_complement_card_identity_kernel_fixed_bot
       fixedPointSubgroup_eq_subgroupOf_of_compatible UE U hcomp.1 hUcompat
     simpa [K, hUbot] using hUeq.symm
   have hRcard : Nat.card R = Nat.card E := by
-    simpa [R] using natCard_subgroupOf_eq E UE hcomp.2.1
+    simpa [R] using rankThree_card_subgroupOf_eq E UE hcomp.2.1
   have hcore :=
     fixedPointSubgroup_card_identity_kernel_fixed_bot_of_frobenius
       (A := UE) (M := M) K R hfrobUE hcop (p := p) hKbot

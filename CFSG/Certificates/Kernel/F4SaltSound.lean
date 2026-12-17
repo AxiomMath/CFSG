@@ -9,9 +9,6 @@ namespace CFSG.KC.F4Salt
 open CFSG.LieType.Simplicity.TitsBits CFSG.RankThree.PartOne.SEITZX CFSG.KC.Loop
   CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem saltOf_eq (r : ℕ) : saltOf r = r * 2 ^ 128 + r % (2 ^ 127 - 1) := by
   change r <<< 128 + r % (2 ^ 127 - 1) = _
   rw [Nat.shiftLeft_eq]
@@ -71,7 +68,7 @@ theorem mulSAux_eq (A B : ℕ) : ∀ n, ∃ J < 2 ^ 128,
 
 theorem mulS_div (A B : ℕ) : mulS A B / 2 ^ 128 = mul (A / 2 ^ 128) (B / 2 ^ 128) := by
   obtain ⟨J, hJ, e⟩ := mulSAux_eq A B 52
-  have h : mulS A B = saltOf (mulSAux A B 52 >>> 128) := strictN_eq _ _
+  have h : mulS A B = saltOf (mulSAux A B 52 >>> 128) := KS.Ord.strictN_eqO _ _
   rw [h, saltOf_div, e, Nat.shiftRight_eq_div_pow, Nat.add_comm,
     Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hJ, Nat.zero_add, mul]
 
@@ -147,7 +144,7 @@ theorem digit_eq (W m : ℕ) : digit W m = W / 2 ^ (3 * m) % 8 := by
 theorem wordSAux_succ (W m acc : ℕ) :
     wordSAux W (m + 1) acc = wordSAux W m (mulS (letS (W / 2 ^ (3 * m) % 8)) acc) := by
   change strictN (mulS (letS (digit W m)) acc) (wordSAux W m) = _
-  rw [strictN_eq, digit_eq]
+  rw [KS.Ord.strictN_eqO, digit_eq]
 
 theorem wordSAux_data (W : ℕ) : ∀ m acc, dataS (wordSAux W m acc) =
     evalFrom (wordOfCodes (decW8 W m)) (dataS acc) % 2 ^ 2704

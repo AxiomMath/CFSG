@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S8Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,16 +18,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {X : Type*} [Group X] {t x : X} (htt : t * t = 1)
-    (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, ht2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero t)
-  · exact Or.inr (zpow_one t)
 
 variable (S) in
 @[expose] noncomputable def CMt (t : S.O) : Subgroup S.O := S.Mbar ⊓ centralizer ({t} : Set S.O)
@@ -94,11 +87,11 @@ theorem Q_resCV_apply (x : CMt S t) (v : Vt S g t) : Q (resCV S g H.conj_mem t x
   have hinv : resCV S g H.conj_mem t x⁻¹ (resCV S g H.conj_mem t x v) = v := by
     rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
     rfl
-  rcases zmod2_eq_zero_or_eq_one (Q v) with h0 | h1
+  rcases A2Mod.zmodTwo_eq_zero_or_one (Q v) with h0 | h1
   · rw [h0]
     exact himp x v h0
   · rw [h1]
-    rcases zmod2_eq_zero_or_eq_one (Q (resCV S g H.conj_mem t x v)) with h0' | h1'
+    rcases A2Mod.zmodTwo_eq_zero_or_one (Q (resCV S g H.conj_mem t x v)) with h0' | h1'
     · have := himp x⁻¹ _ h0'
       rw [hinv, h1] at this
       exact absurd this one_ne_zero
@@ -130,7 +123,7 @@ theorem exists_mem_Lbar_sub_sub_mem {u d : Vt S g t}
     exact (beta_aV_eq_zero_iff H C ht ht1 hVQ d).mpr hd
   have hau : polar Q u (aV ht) = 1 := by
     rw [polar_comm, hpolar]
-    exact zmod2_eq_one_of_ne_zero fun h0 => hu ((beta_aV_eq_zero_iff H C ht ht1 hVQ u).mp h0)
+    exact zmod_two_eq_one fun h0 => hu ((beta_aV_eq_zero_iff H C ht ht1 hVQ u).mp h0)
   have hEm : CFSG.ClassicalGroups.Orthogonal.eichler Q (aV ht) d ∈ LmodN S g t := by
     rw [hE]
     exact eichler_mem_pointRadical hQa had
@@ -163,7 +156,7 @@ theorem eq_t_of_commSpace_eq (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t 
     have := mul_mem hmem (inv_mem (mem_zpowers t))
     rwa [mul_inv_cancel_right] at this
   have htt : t * t = 1 := mul_self_of_mem_Lbar S H.conj_mem ht
-  rcases eq_one_or_eq_of_mem_zpowers htt hτt with rfl | h
+  rcases mem_zpowers_involution htt hτt with rfl | h
   · exfalso
     have ha := cl_a_mem_Vt ht
     rw [← hτ] at ha
@@ -173,7 +166,7 @@ theorem eq_t_of_commSpace_eq (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t 
       obtain ⟨w, rfl⟩ := mem_commSpace.mp hv
       simp
     rw [h0, Submodule.mem_bot] at ha
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne ha
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne ha
   · exact h
 
 end CFSG.LargeExtraspecial.S8

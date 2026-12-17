@@ -113,7 +113,7 @@ theorem twistedCubeE8_four : TwistedCubeE8 fun q p => p ≠ 2 ∧ p ∣ q ^ 2 + 
     (mem_rootFinset.1 e8D7Gamma_mem) (mem_rootFinset.1 e8D7GammaW_mem) e8D7Gamma_ne
     e8D7Gamma_height e8D7GammaW_height e8D7Gamma_orth hwγ hwδ
   have hEfix : E ≤ twistFix .E8 Fr (canonicalRep (coxeterSystem Tag.E8) L w) := fun x hx =>
-    mem_twistFix.2 ⟨torusGroup_le_adjointGroup' (hEt hx).1, (hEt hx).2⟩
+    mem_twistFix.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hEt hx).1, (hEt hx).2⟩
   exact ⟨canonicalRep (coxeterSystem Tag.E8) L w, canonicalRep_mem_adjointGroup _ L w, E, R,
     hEfix, hRt, hEab, hEc, hRne, hRp, fun x hx => hRn x (hEt hx).1 (hEfix hx)⟩
 

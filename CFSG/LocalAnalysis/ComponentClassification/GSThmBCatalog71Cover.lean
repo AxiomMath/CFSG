@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB71Step1
 public import CFSG.Dihedral.GorensteinWalter.FieldTransport
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
 
 public section
 
@@ -21,7 +22,7 @@ open scoped MatrixGroups
 
 noncomputable def oddBarCenterEquiv (Y : Type*) [Group Y] :
     (Y ⧸ pPrimeCore 2 Y) ⧸ center (Y ⧸ pPrimeCore 2 Y) ≃* Y ⧸ Open.fusionZStar Y := by
-  have hO : Open.fusionOddCore Y = pPrimeCore 2 Y := GSLit.oddCore_eq_pPrimeCore_two Y
+  have hO : Open.fusionOddCore Y = pPrimeCore 2 Y := BMCase.gmat_oddCore_eq_pPrimeCore_two Y
   have hle : Open.fusionOddCore Y ≤ Open.fusionZStar Y := fun o ho => by
     show (QuotientGroup.mk o : Y ⧸ Open.fusionOddCore Y) ∈ center _
     rw [(QuotientGroup.eq_one_iff o).mpr ho]
@@ -51,17 +52,17 @@ theorem rankOne_witness_of_doubleCover (hCF : CFDoubleCover) (K : Subgroup X)
         Blueprint.LieModel ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) .PSL 2 p f := by
     rcases htype with ⟨n, hn, ⟨φ⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
     · exact .inl ⟨n, hn, ⟨e.trans φ⟩⟩
-    · exact .inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL⟩
+    · exact .inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hL⟩
   obtain ⟨hrank, hwit⟩ := hCF _ hq hZ htype'
   refine ⟨hrank, ?_⟩
   have hO : Open.classicalInvolutionOddCore K = pPrimeCore 2 K :=
-    GSLit.oddCore_eq_pPrimeCore_two K
+    BMCase.gmat_oddCore_eq_pPrimeCore_two K
   let f : K ⧸ Open.classicalInvolutionOddCore K ≃* K ⧸ pPrimeCore 2 K :=
     QuotientGroup.quotientMulEquivOfEq hO
   rcases hwit with ⟨p, n, hp, hp2, hn, ⟨φ⟩⟩ | hA7
   · exact .inl ⟨p, n, hp, hp2, hn, ⟨f.trans φ⟩⟩
   · obtain ⟨φ⟩ := hA7
-    refine .inr ⟨(UnbalancingLocal.isQuasisimple_open_iff _).mpr
+    refine .inr ⟨(LocalAnalysis.RankThreeTheoremC.isQuasisimple_iff_cfsg _).mpr
       (LocalCores.isQuasisimple_of_mulEquiv f.symm hq), ?_,
       ⟨(GorensteinWalter.FieldTransport.quotientCenterMulEquiv f).trans φ⟩⟩
     rw [Nat.card_congr (Subgroup.centerCongr f).toEquiv, hZ]

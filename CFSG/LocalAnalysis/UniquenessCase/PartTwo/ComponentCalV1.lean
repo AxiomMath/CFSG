@@ -17,7 +17,6 @@ public import CFSG.ClassicalInvolution.Balance.LocalBalance
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -60,7 +59,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCoEnd
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWBFinal
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixWSmall
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
@@ -90,7 +88,6 @@ public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralize
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
 public import CFSG.RankThree.PartTwo.Sec11.Item116R1CD
@@ -105,8 +102,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -153,7 +149,7 @@ theorem inCalV1_of_commutator_ne_bot {D : Data G} {W L : Subgroup G}
     exact hLK.trans inf_le_right
   have hproper : ¬ L ≤ K ⊔ pCoreOf 2 L := by
     intro hle
-    exact hKL (CFSG.Quasithin.perfect_le_of_le_sup_pGroup hL.2.1 hK_le_L hconj_inf
+    exact hKL (perfect_le_of_le_sup_two hL.2.1 hK_le_L hconj_inf
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) (CFSG.LieType.BorelTits.pCoreOf_le 2 L) hle)
   let π : ↥L →* Bar2 L := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   have hKbar_normal : ((K.subgroupOf L).map π).Normal :=
@@ -215,9 +211,9 @@ theorem inCalV1_of_commutator_ne_bot {D : Data G} {W L : Subgroup G}
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLM) hP_normal h1 h2
     rwa [hL.2.1] at h3
   have hpCoreL_le_pCoreM : pCoreOf 2 L ≤ pCoreOf 2 D.M :=
-    uc22p22r_pCoreOf_le_of_isSubnormal hL.1
+    Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.1
   have hLC_le_T : ⁅L, C⁆ ≤ D.T :=
-    hLC_le_pCore.trans (hpCoreL_le_pCoreM.trans (uc22p22e_pCoreOf_le_T D))
+    hLC_le_pCore.trans (hpCoreL_le_pCoreM.trans (UC22.uc22p22c_pCoreOf_le_T D))
   have hLCT_le : ⁅L, D.T ⊓ Subgroup.centralizer (W : Set G)⁆ ≤
       D.T ⊓ Subgroup.centralizer (W : Set G) := by
     refine le_inf ?_ ?_
@@ -282,7 +278,7 @@ theorem barSub_ne_bot_of_uniqueMax {D : Data G} (h127 : R127 D) {V₀ V : Subgro
       by_contra hlt
       have hV04 : Nat.card V₀ ≤ 4 := by
         obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp
-          (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hV0.2.2.2)
+          (Quasithin.G92.isPGroup_two_of_elem hV0.2.2.2)
         rw [hn] at hlt ⊢
         have h2 : n ≤ 2 := by
           by_contra h
@@ -335,7 +331,7 @@ theorem commutator_U_eq_bot_of_uniqueMax {D : Data G} {V₀ V L : Subgroup G}
     by_contra hlt
     have hU4 : Nat.card D.U ≤ 4 := by
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp
-        (CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hUin.2.2.2)
+        (Quasithin.G92.isPGroup_two_of_elem hUin.2.2.2)
       rw [hn] at hlt ⊢
       have h2 : n ≤ 2 := by
         by_contra h

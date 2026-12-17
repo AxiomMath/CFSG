@@ -47,7 +47,7 @@ theorem outerSubThree_congr {P P' : Type} [Group P] [Finite P] [Group P'] (θ : 
     {ψ : MulAut P} (h : OuterSubThree t n f (fixSubgroup (MulAut.congr θ ψ))) :
     OuterSubThree t n f (fixSubgroup ψ) := by
   have : Finite P' := Finite.of_equiv P θ.toEquiv
-  have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr θ ψ
+  have hfix := MovingAround.Inputs256k.fixSubgroup_congr_k θ ψ
   exact outerSubThree_of_mulEquiv
     ((Subgroup.equivMapOfInjective _ θ.toMonoidHom θ.injective).trans
       (MulEquiv.subgroupCongr hfix.symm)) h
@@ -111,7 +111,7 @@ theorem outerSubThree_of_solvable {Y : Type} [Group Y] [Finite Y] (D : Subgroup 
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hA.1)
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr (glaPComponent_perfect hA)
   have : Nontrivial ↥A :=
-    (Subgroup.nontrivial_iff_ne_bot A).mpr (Lemma510Ns.glaPComponent_ne_bot hA)
+    (Subgroup.nontrivial_iff_ne_bot A).mpr (cq_glaPComponent_ne_bot hA)
   exact (Group.IsPerfect.not_isSolvable ↥A inferInstance).elim
 
 theorem outerSubThree_of_card_dvd {Y : Type} [Group Y] [Finite Y] (D : Subgroup Y)

@@ -43,7 +43,7 @@ theorem td42SevenRank_holds : TD42SevenRank := by
         σ hF hσ hH hU1 hU2) T hT hTne
   by_contra hgt
   push Not at hgt
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_of_isElemAbelian hE)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have hn2 : 2 ≤ n := by
     by_contra h2
     push Not at h2

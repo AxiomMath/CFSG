@@ -11,11 +11,6 @@ open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
 
 variable {G : Type} [Group G]
 
-theorem isSylowTwoOf_iff [Finite G] {S H : Subgroup G} :
-    QuasithinUnique.IsSylowTwoOf S H ↔ IsSylowOf 2 S H := by
-  rw [isSylowOf_iff]
-  rfl
-
 theorem inDelta_rightConjugate {K K' : Subgroup G} (hK' : InDelta K K') {h : G}
     (hh : h ∈ normalizer (K : Set G)) : InDelta K (rightConjugate K' h) := by
   obtain ⟨⟨g, hg⟩, hne, hev⟩ := hK'
@@ -31,7 +26,7 @@ theorem inDelta_rightConjugate {K K' : Subgroup G} (hK' : InDelta K K') {h : G}
   · have hN : rightConjugate (normalizer (K : Set G)) h = normalizer (K : Set G) :=
       (rightConjugate_eq_self_iff _ h).mpr (le_normalizer hh)
     have h2 : rightConjugate (K' ⊓ normalizer (K : Set G)) h =
-        rightConjugate K' h ⊓ normalizer (K : Set G) := by rw [rightConjugate_inf, hN]
+        rightConjugate K' h ⊓ normalizer (K : Set G) := by rw [ComponentClassification.GoldschmidtFour.rightConjugate_inf, hN]
     rw [← h2, rightConjugate_card]
     exact hev
 

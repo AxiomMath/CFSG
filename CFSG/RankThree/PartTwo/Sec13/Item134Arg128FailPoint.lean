@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13SetupAt
 
 public section
 
@@ -45,12 +46,6 @@ theorem inf_le_residual (H : Base A c L d K) :
   exact mem_residual_of_pow_three H.h415 H.quot hdL H.ne_one ⟨S₀, hdS₀, hS₀d⟩ hx.2
     (Subgroup.mem_centralizer_singleton_iff.mpr (H.data.commute hx.1 H.mem_A)) (k := 1)
     (by rw [pow_one]; exact H.data.isElemAbelian.2 x hx.1)
-
-theorem inf_thetaQuotCentralizer_eq {a : G} {J : Subgroup G} (hJ : Sec13Data G A a J) :
-    A ⊓ Sec4.thetaQuotCentralizer J = Subgroup.zpowers a := by
-  have h1 := hJ.sectionCentralizer_eq
-  rw [sectionCentralizer_eq_inf hJ.le_normalizer] at h1
-  exact SetLike.coe_injective h1
 
 theorem zpowers_d_not_mem_omegaA (h422 : Sec4.Item4_22) (H : Base A c L d K)
     (heq : A ⊓ Sec4.thetaQuotCentralizer K = Subgroup.zpowers c ⊔ Subgroup.zpowers d) :
@@ -360,7 +355,7 @@ theorem false_of_isSLThreePiTwo (H : Base A c L d K) {S T : Subgroup G}
         calc x * z = x * z * x⁻¹ * x := by group
           _ = z * x := by rw [hcon z hz]
       exact (Commute.zpow_left (show Commute x z from hxz) j).eq
-    have hsup := isElemAbelian_sup (isElemAbelian_zpowers hx3) hJ.isElemAbelian hcomm
+    have hsup := isElemAbelian_sup (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx3) hJ.isElemAbelian hcomm
     have heq := hJ.eq_of_le hsup le_sup_right
     exact heq ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
   have hcomm_d := conj_mem_zpowers_of_pow hTD ⟨hxW, hW hxW⟩ (k := 1) (by rwa [pow_one]) heA

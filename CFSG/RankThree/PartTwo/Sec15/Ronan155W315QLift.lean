@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiag
 import CFSG.RankThree.PartTwo.Sec15.Sylow155NODeg
 import CFSG.RankThree.PartTwo.Sec13.Item138ProofTools
 import CFSG.RankThree.PartTwo.Sec19.Item19Res4ProofTripleA6
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_mem_not_mem_thetaQuotCentralizer_of_five {A X : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have hXs : IsSimpleGroup (↥X ⧸ aschbacherSolvableCore 3 ↥X) := e.isSimpleGroup
-  have hX60 : Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) = 60 := Proof15Res8Diag.card_five e
+  have hX60 : Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) = 60 := Semidihedral.Principal.FiveKernel.card_eq_sixty e
   set θ := aschbacherSolvableCore 3 ↥X with hθ
   have hθ3 : ¬ 3 ∣ Nat.card θ :=
     (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.2.1
@@ -44,9 +46,9 @@ theorem exists_mem_not_mem_thetaQuotCentralizer_of_five {A X : Subgroup G}
       rwa [hX60] at this
     have h60 : Nat.factorization 60 3 = 1 := by
       rw [show (60 : ℕ) = 3 * 20 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three,
+        add_apply, Nat.Prime.factorization_self Nat.prime_three,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    rw [hX, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, h60,
+    rw [hX, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, h60,
       Nat.factorization_eq_zero_of_not_dvd hθ3, add_zero, pow_one]
   have hRnt : Nontrivial (R : Subgroup ↥X) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hRcard]
@@ -73,7 +75,7 @@ theorem exists_mem_not_mem_thetaQuotCentralizer_of_five {A X : Subgroup G}
       exact ⟨r, hrR, rfl⟩
     have h := eq_of_pow_three_eq_one hσ hrord hmem
     have h' := congrArg Subtype.val h
-    rwa [hφ, MonoidHom.comp_apply, Sec4.normalizerMonoidHom_apply_coe] at h'
+    rwa [hφ, MonoidHom.comp_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h'
   have hr3 : (r : G) ^ 3 = 1 := by
     rw [← Subgroup.coe_pow, ← hrord, pow_orderOf_eq_one, Subgroup.coe_one]
   have hrAm : (r : G) ∈ A := by
@@ -119,7 +121,7 @@ private theorem conj_injective_six {T : Type*} [Group T] (φ : T ≃* alternatin
     calc g * (s⁻¹ * t) = s⁻¹ * (s * g * s⁻¹) * t := by group
       _ = s⁻¹ * (t * g * t⁻¹) * t := by rw [h1]
       _ = s⁻¹ * t * g := by group
-  rw [Proof15Res8Diag.center_eq_bot_six φ, Subgroup.mem_bot, inv_mul_eq_one] at hc
+  rw [center_eq_bot_six φ, Subgroup.mem_bot, inv_mul_eq_one] at hc
   exact hc
 
 private theorem centerQuotientHom_apply_mk {A X : Subgroup G}
@@ -247,7 +249,7 @@ theorem card_range_le_three_of_tripleCover {A X : Subgroup G} {LB : Subgroup G �
     exact hXker x
   have hsub : Subsingleton (Q ⧸ Z) := ⟨fun s t => (htriv s).trans (htriv t).symm⟩
   have h1 : Nat.card (Q ⧸ Z) = 1 := Nat.card_unique
-  rw [Nat.card_congr φ.toEquiv, Proof15Res8Diag.card_alternatingGroup_six] at h1
+  rw [Nat.card_congr φ.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   norm_num at h1
 
 theorem exists_mem_not_mem_thetaQuotCentralizer_of_tripleCover {A X : Subgroup G}

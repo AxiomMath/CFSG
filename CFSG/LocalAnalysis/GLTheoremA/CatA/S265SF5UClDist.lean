@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.Defs
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatTypeDet
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -83,9 +85,9 @@ theorem ordTwistedD_ne_ordTwistedA_four {s f e : ℕ} (hs : 1 ≤ s) (hf : 1 ≤
           Nat.div_one, Nat.div_one, show Finset.Icc 1 (3 - 1) = {1, 2} from rfl,
           show Finset.Icc 2 (3 + 1) = {2, 3, 4} from rfl, Finset.prod_pair (by norm_num),
           Finset.prod_insert (by decide), Finset.prod_pair (by norm_num),
-          toNat_pow_sub_neg_one_pow_of_even hq (by decide : Even 2),
-          toNat_pow_sub_neg_one_pow_of_odd (by decide : Odd 3),
-          toNat_pow_sub_neg_one_pow_of_even hq (by decide : Even 4)]
+          toNat_even hq (by decide : Even 2),
+          toNat_odd (by decide : Odd 3),
+          toNat_even hq (by decide : Even 4)]
         ring
       have := (eq_four_of_ordTwistedA_eq (by norm_num) hf he (h3 ▸ h)).1
       omega

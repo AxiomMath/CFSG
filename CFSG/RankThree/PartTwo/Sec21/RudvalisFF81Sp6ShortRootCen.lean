@@ -68,7 +68,7 @@ theorem conj_three_elt {l : H6} (hl : l ∈ Subgroup.centralizer {sH}) (h3 : l ^
   have hfac : (Nat.card (Subgroup.centralizer {sH})).factorization 3 = 2 := by
     rw [card_cen_sH, show (4608 : ℕ) = 3 ^ 2 * 512 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hord : ∃ n : ℕ, orderOf l = 3 ^ n := by

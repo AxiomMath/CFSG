@@ -5,6 +5,8 @@ public import CFSG.Holt.H78.Sec4Prop49S7
 import CFSG.Holt.H78.Sec4KnownKV
 import CFSG.Holt.H78.Sec4U34
 import CFSG.Holt.H78.Sec4CCL
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -147,7 +149,7 @@ theorem exists_mem_closure_line_eq (hS : Sec4Setting G Ω) {V : Subgroup G} (hV 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x₀, hx₀⟩ := exists_prime_orderOf_dvd_card' 2 (C.D.factor C.i).two_dvd_card
   have hm' : m ∈ Subgroup.closure ((C.D.M C.i).subtype '' {y : C.D.M C.i | orderOf y = 2}) := by
-    rw [← MonoidHom.map_closure, closure_orderOf_eq_two_eq_top hx₀, ← MonoidHom.range_eq_map,
+    rw [← MonoidHom.map_closure, CFSG.closure_orderOf_eq_two_eq_top hx₀, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
     exact hm
   have hvC : ∀ c ∈ Subgroup.centralizer (V : Set G),
@@ -279,7 +281,7 @@ theorem exists_mem_closure_of_not_fix_line (hS : Sec4Setting G Ω) {U : Subgroup
   set b₀ := C.D.coord C.b C.i with hb₀
   set X := holtDelta (C.D.M C.i) (C.D.Ψc C.i) a₀ b₀ with hX
   have hu₀v : u₀ ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G) :=
-    mem_centralizer_zpowers_iff.mpr (hUv u₀ hu₀)
+    Walter.J1Props.mem_centralizer_zpowers_iff.mpr (hUv u₀ hu₀)
   have hua : centralizerImageElt (Ω := Ω) hu₀v • C.a = C.a := Subtype.ext (by
     show u₀ • (C.a : Ω) = C.a
     rw [C.coe_a]
@@ -792,7 +794,7 @@ theorem Sec4Setting.p49Step97b (hS : Sec4Setting G Ω) : P49Step97b G Ω := by
       omega
     have hfix : ∀ δ : holtDelta G Ω α C.β, (δ : Ω) ∈ fixSet Ω (Subgroup.zpowers x) := fun δ =>
       mem_fixSet_zpowers_iff.mpr (hxΔ δ δ.2)
-    exact P49S7.false_of_twoGroup C hS D' hB (hSE l) (isPGroup_zpowers_of_orderOf_eq_two hx2) hU1
+    exact P49S7.false_of_twoGroup C hS D' hB (hSE l) (isPGroup_zpowers_of_orderOf_two hx2) hU1
       (fun u hu => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
         exact (Commute.zpow_left hxv k).eq)

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestG2
 public import CFSG.LocalAnalysis.StandardType.GGLayerCycModelOmegaInnerSU33
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,39 +18,12 @@ open CFSG.Quasithin.G2U
 
 open CFSG.StandardType.LayerCyc
 
-private theorem ltrke3_perfect_commutative_bot {G : Type*} [Group G]
-    (hperf : commutator G = ⊤) (hcomm : ∀ x y : G, x * y = y * x) : Subsingleton G := by
-  have hbot : commutator G = ⊥ := by
-    rw [commutator_def]
-    refine Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun x _ => ?_
-    rw [Subgroup.mem_centralizer_iff]
-    exact fun y _ => (hcomm x y).symm
-  have htopbot : (⊤ : Subgroup G) = ⊥ := by rw [← hperf]; exact hbot
-  refine ⟨fun a b => ?_⟩
-  have ha : a ∈ (⊥ : Subgroup G) := htopbot ▸ Subgroup.mem_top a
-  have hb : b ∈ (⊥ : Subgroup G) := htopbot ▸ Subgroup.mem_top b
-  rw [Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
-
 private theorem ltrke3_su3_centralizer_solvable {u : CFSG.Open.StatedSU 3 3 F9}
     (hu1 : u ≠ 1) (hu3 : u ^ 3 = 1) :
     Group.IsSolvable (Subgroup.centralizer ({u} : Set (CFSG.Open.StatedSU 3 3 F9))) := by
   have hord : orderOf u = 3 := orderOf_eq_prime hu3 hu1
   refine isSolvable_centralizer_of_forall_not_commute fun x hxp hx3 => ?_
   exact ggSU33ThreeCentInput_holds u x hord hxp hx3
-
-private theorem ltrke3_conj_eq_one_iff {R : Type*} [Group R] (hZ : Subgroup.center R = ⊥)
-    {u : R} (hu : MulAut.conj u = 1) : u = 1 := by
-  have hmem : u ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h := congrArg (fun f : MulAut R => f x) hu
-    rw [MulAut.conj_apply] at h
-    have h2 : u * x = x * u := by
-      have := congrArg (fun z : R => z * u) h
-      simpa [mul_assoc] using this
-    exact h2.symm
-  rwa [hZ, Subgroup.mem_bot] at hmem
 
 private theorem ltrke3_g2der_nonabelian
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
@@ -121,9 +95,9 @@ theorem smallG2Der_holds :
     exact hφne (by rw [hu]; exact map_one _)
   obtain ⟨eR⟩ := TableBExcSmallRest.nonempty_g2der_equiv_su3 K hK
   have hZ : Subgroup.center (LargeEvenCenterQuot (LargeEvenChevH LargeEvenCartanG2 K true)) = ⊥ :=
-    TableBExcSmallRest.center_eq_bot_of_mulEquiv eR TableBExcSmallRest.center_su3_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv eR TableBExcSmallRest.center_su3_eq_bot
   have hu3 : u ^ 3 = 1 := by
-    refine ltrke3_conj_eq_one_iff hZ ?_
+    refine eq_one_of_conj_eq_one hZ ?_
     simpa only [map_pow] using hφ3
   have hu'1 : eR u ≠ 1 := fun h => hu1 (eR.injective (by rw [h, map_one]))
   have hu'3 : (eR u) ^ 3 = 1 := by rw [← map_pow, hu3, map_one]
@@ -155,7 +129,7 @@ theorem smallG2Der_holds :
       change (x : L') * (y : L') = (y : L') * (x : L')
       exact (Subgroup.mem_center_iff.mp (hJcenter x.2) (y : L')).symm
     have : Subsingleton ↥J :=
-      ltrke3_perfect_commutative_bot hJcomp.2.2.1 hJcomm
+      subsingleton_of_perfect_comm hJcomp.2.2.1 hJcomm
     have hsub : Subsingleton (↥J ⧸ Subgroup.center ↥J) :=
       inferInstanceAs (Subsingleton (Quotient (QuotientGroup.leftRel (Subgroup.center ↥J))))
     exact hanon ⟨1, fun j j' _ => Subsingleton.elim _ _⟩

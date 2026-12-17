@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102Simple
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102U1
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L102U2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,12 +17,6 @@ section Sub
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pPrimeCoreOf_le_of_subnormalIn {L M : Subgroup G} (hLM : L ≤ M)
-    (h : (L.subgroupOf M).IsSubnormal) : pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 M := by
-  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal h
-  rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf hLM]
-  exact Subgroup.map_mono h1
-
 omit [Finite G] in
 theorem subnormal_dres_inf {H₁ H I : Subgroup G} {z t : G} (hHH₁ : H ≤ H₁)
     (hH₁n : H₁ ≤ normalizer (H : Set G))
@@ -33,7 +28,7 @@ theorem subnormal_dres_inf {H₁ H I : Subgroup G} {z t : G} (hHH₁ : H ≤ H�
     fun x hx => ⟨⟨hHH₁ hx.1, (hIU hx.2).1⟩, (hIU hx.2).2⟩
   have hYA : H₁ ⊓ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G) ≤
       normalizer ((H ⊓ I : Subgroup G) : Set G) := fun c hc =>
-    normalizer_inf_of (hH₁n hc.1.1) (hCI c ⟨hc.1.2, hc.2⟩)
+    mem_normalizer_inf_of_mem (hH₁n hc.1.1) (hCI c ⟨hc.1.2, hc.2⟩)
   have hJA : dres (H ⊓ I) ≤ H ⊓ I := dres_le _
   have hAJ : H ⊓ I ≤ normalizer ((dres (H ⊓ I) : Subgroup G) : Set G) := fun a ha =>
     normalizer_le_normalizer_dres _ (le_normalizer ha)
@@ -124,7 +119,7 @@ theorem pPrimeCoreOf_inf_and_quasisimple {I J : Subgroup G}
     (hcov : I ≤ J ⊔ pPrimeCoreOf 2 I) :
     pPrimeCoreOf 2 J = J ⊓ pPrimeCoreOf 2 I ∧ IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J) := by
   set K : Subgroup G := pPrimeCoreOf 2 I with hK
-  have hKI : K ≤ I := TwoThin.pPrimeCoreOf_le I
+  have hKI : K ≤ I := L128.pPrimeCoreOf_le I
   have hIK : I ≤ normalizer (K : Set G) := fun g hg => by
     rw [Subgroup.mem_normalizer_iff]
     intro h
@@ -155,10 +150,10 @@ theorem pPrimeCoreOf_inf_and_quasisimple {I J : Subgroup G}
     rw [QuotientGroup.eq]
     exact (hmemK _).mp (by simpa using hjk)
   have hJKle : J ⊓ K ≤ pPrimeCoreOf 2 J := by
-    refine le_pPrimeCoreOf_of_normal_odd inf_le_left (fun x hx n hn => ⟨?_, ?_⟩) ?_
+    refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' inf_le_left (fun x hx n hn => ⟨?_, ?_⟩) ?_
     · exact J.mul_mem (J.mul_mem hx hn.1) (J.inv_mem hx)
     · exact (Subgroup.mem_normalizer_iff.mp (hIK (hJI hx)) n).mp hn.2
-    · exact (TwoThin.card_pPrimeCoreOf_odd I).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
+    · exact (Signalizer.L52Two.odd_card_O I).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hcore : pPrimeCore 2 (↥I ⧸ pPrimeCore 2 ↥I) = ⊥ := pPrimeCore_eq_bot_of_simple hs hnc
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hO : pPrimeCore 2 ↥J ≤ φ.ker := by
@@ -240,7 +235,7 @@ theorem hkey_of_quasi (hB2 : B_B2_g4) (hG : IsKProperSimple G) (hgen4 : Gen4 G)
     have haJ : a ∈ J := ha.1
     have haO : a ∈ pPrimeCoreOf 2 J := hOJ ▸ ha
     have haY : a ∈ pPrimeCoreOf 2 (H₁ ⊓ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G)) :=
-      pPrimeCoreOf_le_of_subnormalIn hJY hsub haO
+      Generic.BProg.B3.SolvLiftQuasi.pPrimeCoreOf_le_of_subnormalIn hJY hsub haO
     have hN' : J ≤ normalizer ((pPrimeCoreOf 2 H₁ : Subgroup G) : Set G) := fun g hg =>
       mem_normalizer_pPrimeCoreOf (le_normalizer (hHH₁ (hJH hg)))
     intro y hy

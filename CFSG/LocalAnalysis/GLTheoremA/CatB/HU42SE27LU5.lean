@@ -73,11 +73,6 @@ private theorem exists_smul_ne_self {n : ℕ} {g : GL (Fin n) F4} (hg : g ≠ 1)
   rw [Matrix.mulVec_single_one, Matrix.mulVec_single_one] at h1
   simpa using h1
 
-private theorem F4_pow_three_eq_one {c : F4} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  fin_cases c <;> first | rfl | exact absurd rfl hc
-
-private theorem F4_one_add_one : (1 : F4) + 1 = 0 := by rfl
-
 private def W {n : ℕ} (U₀ : Subgroup (SU n)) : Submodule F4 (Fin n → F4) :=
   Submodule.span F4 {w | ∃ u : ↥U₀, ∃ v : Fin n → F4, w = gl (u : SU n) • v - v}
 
@@ -266,16 +261,6 @@ private theorem H_self_eq_zero_of_mem_R {n : ℕ} {U₀ : Subgroup (SU n)}
   rw [mem_R_iff] at hc
   exact H_eq_zero_of_mem_C_of_mem_W hc.2 hc.1
 
-private theorem primRoot_omega : IsPrimitiveRoot (F4.ω) 3 := by
-  have hω3 : F4.ω ^ 3 = 1 := by rfl
-  have hω1 : F4.ω ≠ 1 := by
-    intro h
-    exact absurd (congrArg F4.code h) (by decide)
-  exact IsPrimitiveRoot.mk hω3 fun l hl => by
-    have hord : orderOf (F4.ω) = 3 := orderOf_eq_prime hω3 hω1
-    rw [← hord]
-    exact orderOf_dvd_of_pow_eq_one hl
-
 private def repOf {n : ℕ} (E : Subgroup (GL (Fin n) F4)) :
     Representation F4 ↥E (Fin n → F4) where
   toFun e := Matrix.mulVecLin ((e : GL (Fin n) F4) : Matrix (Fin n) (Fin n) F4)
@@ -409,7 +394,7 @@ private theorem transvection_ne_one {n : ℕ} (x : Fin n → F4) (hx : H x x = 0
       _ = 1 + x i * x i ^ 2 := by rw [USig_apply]
       _ = 1 + x i ^ 3 := by ring
       _ = 1 + 1 := by rw [hx3]
-      _ = 0 := F4_one_add_one
+      _ = 0 := Quasithin.H13.Sec53L3.f4_one_add_one
   rw [hmat] at hz
   simp at hz
 

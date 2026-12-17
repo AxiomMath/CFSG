@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L4T2b
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4LinNSL
 public import CFSG.ClassicalInvolution.Q3.TA3SOLL4U4PSL
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,14 +14,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.ComponentClassif
 open CFSG.ComponentClassification.OddSelector
 open CFSG.ComponentClassification.CatalogueBProjectiveQuadratic
 open scoped MatrixGroups
-
-theorem exists_ne_comm_of_perfect {H : Type*} [Group H] [Nontrivial H] [Group.IsPerfect H] :
-    ∃ a b : H, a * b ≠ b * a := by
-  by_contra hc
-  apply Group.IsPerfect.not_isMulCommutative H
-  refine IsMulCommutative.of_comm fun a b => ?_
-  by_contra hab
-  exact hc ⟨a, b, hab⟩
 
 theorem card_center_SL2_le {E : Type} [Field E] [Finite E] :
     Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) E)) ≤ 2 := by
@@ -147,19 +140,9 @@ theorem J₀_eq_L (hF : Fintype.card K % 4 = 3) :
   rw [← hLJ]
   exact ⟨hLs, hLp⟩
 
-omit [Fintype K] in
-theorem J₀_le_centralizer : J₀ K ≤ Subgroup.centralizer {proj 4 K k₀} := by
-  rintro _ ⟨x, hx, rfl⟩
-  have hxC : x ∈ C₀ K := by
-    have hle : S₀ K ≤ C₀ K := Subgroup.commutator_le.2 fun a ha b hb =>
-      mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-    exact hle hx
-  rw [C₀, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hxC
-  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hxC]
-
 theorem noOddNormal_J₀ (hF : Fintype.card K % 4 = 3) : NoOddNormal (J₀ K) := by
   obtain ⟨hs, hp⟩ := J₀_eq_L (K := K) hF
-  exact noOddNormal_of_isSimpleGroup exists_ne_comm_of_perfect
+  exact noOddNormal_of_isSimpleGroup exists_mul_ne_of_isPerfect
 
 theorem noQ8Fix_Nc (hF : Fintype.card K % 4 = 3) {p f : ℕ} (hp : p.Prime)
     (hK : Nat.card K = p ^ f) : NoQ8Fix (projectiveSL 4 K) (J₀ K) := by

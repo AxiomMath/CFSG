@@ -20,9 +20,6 @@ private theorem getD_comp {v : ℕ} (hv : v < 16) (t u : List ℕ) :
 private theorem getD_idTab {v : ℕ} (hv : v < 16) : idTab.getD v 0 = v := by
   simp [idTab, List.getD_eq_getElem?_getD, hv]
 
-private theorem length_comp16 (t u : List ℕ) : (comp t u).length = 16 := by
-  simp [comp]
-
 private theorem eq_idTab_of_getD {L : List ℕ} (hL : L.length = 16) (h : ∀ v < 16, L.getD v 0 = v) :
     L = idTab := by
   refine List.ext_getElem (by simp [hL, idTab]) fun n h1 h2 => ?_
@@ -559,7 +556,7 @@ private theorem false_of_order_four {W : X} {T : List ℕ} (hTb : ∀ x ∈ T, x
     have e : c * ((c⁻¹ * W * c) * (c⁻¹ * W * c)) * c⁻¹ = W * W := by group
     rwa [e] at h1
   apply hT2
-  refine eq_idTab_of_getD (length_comp16 T T) fun v hv => ?_
+  refine eq_idTab_of_getD (length_comp T T) fun v hv => ?_
   have h1 := hW2 v hv
   rw [cfg.conj_ev_of_mem hWW v] at h1
   exact (cfg.ev_inj v hv _ (getD_lt hTTb v) h1).symm

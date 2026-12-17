@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.SubgroupLists.SymplecticFischerExcl
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.Fischer.Classification.Symplectic.OrthoGen
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,12 +14,6 @@ open Matrix CFSG.Open CFSG.RankThree.OrthogonalInvolutions
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-theorem eq_one_of_isPerfect {G A : Type*} [Group G] [CommGroup A] (hG : Group.IsPerfect G)
-    (φ : G →* A) (g : G) : φ g = 1 := by
-  have h := Group.Abelianization.commutator_le_ker φ
-  rw [hG.commutator_eq_top] at h
-  exact h (Subgroup.mem_top g)
-
 theorem not_isPerfect_orthogonalGroup {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] [Nontrivial V] (Q : QuadraticForm K V)
     (hQ : Q.polarBilin.Nondegenerate) :
@@ -26,7 +21,7 @@ theorem not_isPerfect_orthogonalGroup {K V : Type*} [Field K] [CharP K 2] [AddCo
   intro hP
   have h2 := relIndex_omegaGroup Q hQ
   have hker : (dicksonHom Q hQ).ker = ⊤ :=
-    eq_top_iff.2 fun g _ => (MonoidHom.mem_ker).2 (eq_one_of_isPerfect hP _ g)
+    eq_top_iff.2 fun g _ => (MonoidHom.mem_ker).2 (perfect_hom_eq_one hP _ g)
   rw [Subgroup.relIndex, ← dicksonHom_ker, hker, Subgroup.index_top] at h2
   exact absurd h2 (by norm_num)
 

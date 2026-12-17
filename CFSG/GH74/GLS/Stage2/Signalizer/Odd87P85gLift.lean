@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85eLift
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -49,7 +49,7 @@ theorem step1515HJEndFpfRLe_of_off
       rwa [inf_eq_left.mpr (hcent b (hFAL (Subgroup.mem_zpowers b)).2)] at hmem
     · push Not at hΩ
       refine Proof15Res10.commutator_mem_scriptQ h ?_
-      rw [qBound, Proof1518R2.lB_eq_bot_of_forall_not_le1523 hΩ, sup_bot_eq]
+      rw [qBound, Sec16.ProofVB167.lB_eq_bot_of_forall_not_le hΩ, sup_bot_eq]
       exact hoff G A c L h hfree d hdA hd1 hdZ hodd hΩ
   exact (le_delta hRQ (hcent d hdL)).trans le_sup_left
 

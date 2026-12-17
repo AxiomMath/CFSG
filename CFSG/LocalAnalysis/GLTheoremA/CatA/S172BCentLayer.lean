@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172Trans
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NLift
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,7 +19,7 @@ private theorem layerIs_of_normal_solvable_aux1 {G : Type} [Group G] (X H : Subg
   have hperf : ⁅E.subgroupOf X, E.subgroupOf X⁆ = E.subgroupOf X := by
     apply Subgroup.map_injective X.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEX,
-      I142N.comm_self_eq_of_commutator_top hE.2.2.1]
+      commutator_self_eq_of_commutator_eq_top hE.2.2.1]
   have hds : ∀ n : ℕ, E.subgroupOf X ≤ Subgroup.derivedSeries ↥X n := by
     intro n
     induction n with

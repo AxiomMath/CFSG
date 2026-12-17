@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Four1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma4Four
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma8
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem inf_centralizer_le_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) (h : Hyp1281One G 
     exact LieType.BorelTits.pCoreOf_isPGroup 2 L
   have hC2 : IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
     intro c
-    obtain ⟨k, hk⟩ := L1286.exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes c.2.1
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes c.2.1
     have hkC : (c : G) ^ 2 ^ k ∈ L ⊓ Subgroup.centralizer (V : Set G) :=
       ⟨hk, pow_mem c.2.2 _⟩
     obtain ⟨m, hm⟩ := hCL ⟨_, hkC⟩
@@ -57,7 +58,7 @@ theorem inf_centralizer_le_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) (h : Hyp1281One G 
     rw [SubmonoidClass.coe_pow, OneMemClass.coe_one, pow_add, pow_mul, hm']
   have hCN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTV)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTV)
   exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hCN hC2
 
 theorem inf_centralizer_eq_inf_pCoreOf_F4 (h1222 : Stmt12_2_2_F4) (h : Hyp1281One G T L V n) :
@@ -101,7 +102,7 @@ theorem V_eq_conjClosure_F4 (h12213 : Stmt12_2_13_F4) (hs : Setting1282One G T L
   obtain ⟨l, hl, hlz⟩ := (lemma12_8_3_F4 h12213 G T L V n hs.hyp).2.1 1 V₁ (Subgroup.zpowers v) hs.v1.1
     (Subgroup.zpowers_le.mpr hv) (by simpa using hs.v1.2.1) (by simpa using hz2)
   have hvz : v ∈ CFSG.conjugate V₁ l := hlz ▸ Subgroup.mem_zpowers v
-  have h1 : l * v * l⁻¹ ∈ V₁ := SteinbergBS.mem_conjugate_iff.1 hvz
+  have h1 : l * v * l⁻¹ ∈ V₁ := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hvz
   have h2 := mem_conjClosure (L.inv_mem hl) h1
   have e : l⁻¹ * (l * v * l⁻¹) * l⁻¹⁻¹ = v := by group
   rwa [e] at h2

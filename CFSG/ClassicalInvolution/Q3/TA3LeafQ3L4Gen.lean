@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQ8
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,16 +13,6 @@ open Matrix
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem mul_self_eq (M : SL(2, F)) :
-    (M : Matrix (Fin 2) (Fin 2) F) * M =
-      (M : Matrix (Fin 2) (Fin 2) F).trace • (M : Matrix (Fin 2) (Fin 2) F) - 1 := by
-  have hd := M.2
-  rw [Matrix.det_fin_two] at hd
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first | linear_combination -hd | ring
 
 theorem eq_zero_or_eq_one_or_eq_neg_one [Fintype F] (hF : Fintype.card F = 3) (x : F) :
     x = 0 ∨ x = 1 ∨ x = -1 := by
@@ -50,7 +41,7 @@ theorem neg_one_ne_one [Fintype F] (hF : Fintype.card F = 3) : (-1 : SL(2, F)) �
 theorem pow_three_or_sq [Fintype F] (hF : Fintype.card F = 3) (M : SL(2, F)) :
     M ^ 3 = 1 ∨ M ^ 3 = -1 ∨ M ^ 2 = -1 := by
   set A := (M : Matrix (Fin 2) (Fin 2) F) with hA
-  have hc := mul_self_eq M
+  have hc := sl2_sq M
   rw [← hA] at hc
   have e3 : ((M ^ 3 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = A * A * A := by
     rw [Matrix.SpecialLinearGroup.coe_pow, pow_succ, sq]
@@ -116,17 +107,6 @@ theorem commute_of_commutator_mem {G : Type*} [Group G] {m : G} {X : Set G} {Z :
   have := (Subgroup.closure_le _).mpr key hg
   rw [Subgroup.mem_centralizer_singleton_iff] at this
   exact this.symm
-
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {u z : M} (hu : u * u = 1)
-    (hz : z ∈ Subgroup.zpowers u) : z = 1 ∨ z = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two, hu]
-  rw [zpow_eq_zpow_emod k hu2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 end Q3L4
 

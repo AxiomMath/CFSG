@@ -2,6 +2,9 @@ module
 
 public import CFSG.Monster.B.Geometry.UnitaryResidue
 public import CFSG.Monster.B.Geometry.GlobalExtension
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -232,13 +235,13 @@ theorem unitary_realize (Ψ : C → C)
   have hρ := uRho_injOn hc₀
   have hRP := fun y => polar_mem_residue_pl hf hpl hlπ hpπ (x := c₀) (y := y)
   have hpm := isModelResidue_planeResidueModel uRho hρ hf hpl hlπ hpπ
-  have hiso_p := hΨ.isTypeIso_residue hδ hΨc (encard_pair_le_two p l)
+  have hiso_p := hΨ.isTypeIso_residue hδ hΨc (pair_encard_le_two p l)
   obtain ⟨G, hG, hG1, hG2⟩ := hpm.exists_perm (fun _ => rfl) (fun _ => rfl) hiso_p
   have hGmem : G ∈ planeTypeAut K := fun u v => ⟨hG2 u v, hG1 u v⟩
   have hq := unitary_oppChamber_plane hδ hpl hlπ hpπ hι hMpl hMlπ hMpπ hf hc₀ hd₀
   have hp₁R : oppChamber cs δ c₀ d₀ (longest cs {p, l}) ∈ residue cs δ {p, l} c₀ :=
     (hRP _).mpr (by rw [hq, hc₀]; rfl)
-  have hΨp := hΨ.fix_oppChamber hδ hcd hΨc hΨd (encard_pair_le_two p l)
+  have hΨp := hΨ.fix_oppChamber hδ hcd hΨc hΨd (pair_encard_le_two p l)
     (isLongest_of_finite (cs := cs) {p, l}).1
   have hGc : G (PlaneFlag.c K) = PlaneFlag.c K := by
     rw [← planeResidueModel_c0 hc₀, hG c₀ (self_mem_residue _ c₀), hΨc]
@@ -271,12 +274,12 @@ theorem unitary_realize (Ψ : C → C)
     have hpR : oppChamber cs δ c₀ d₀ (longest cs {π, l}) ∈ residue cs δ {π, l} c₀ :=
       (mem_residue_iff_mem_parabolic hδ).mpr (by rw [hpp.1]; exact (isLongest_of_finite _).1)
     exact hQ.fix hδ hlπ.symm (by rw [M.symmetric]; exact hMlπ) hpR hpp.1
-      (hϑ.isTypeIso_residue hδ hϑc (encard_pair_le_two π l))
-      (hϑ.fix_oppChamber hδ hcd hϑc hϑd (encard_pair_le_two π l)
+      (hϑ.isTypeIso_residue hδ hϑc (pair_encard_le_two π l))
+      (hϑ.fix_oppChamber hδ hcd hϑc hϑd (pair_encard_le_two π l)
         (isLongest_of_finite (cs := cs) _).1)
       fun y hy => hϑP y (residue_mono (Set.singleton_subset_iff.mpr (by simp)) c₀ hy)
   have hϑR : ∀ y ∈ residue cs δ {p, π} c₀, g⁻¹ (Ψ y) = y :=
-    fix_residue_of_commute hδ hpπ hMpπ (hϑ.isTypeIso_residue hδ hϑc (encard_pair_le_two p π))
+    fix_residue_of_commute hδ hpπ hMpπ (hϑ.isTypeIso_residue hδ hϑc (pair_encard_le_two p π))
       (by
         rintro y (hy | hy)
         · exact hϑP y (residue_mono (Set.singleton_subset_iff.mpr (by simp)) c₀ hy)
@@ -361,7 +364,7 @@ theorem unitary_stabilizer :
     constructor
     · intro h
       have hR : residue cs δ {p, l} c₀ ⊆ foundation cs δ 2 c₀ :=
-        residue_subset_foundation (encard_pair_le_two p l) c₀
+        residue_subset_foundation (pair_encard_le_two p l) c₀
       have hperm : planeDiagPerm (a 0 * (a 2)⁻¹) (a 1 * (a 2)⁻¹) σ =
           planeDiagPerm (a' 0 * (a' 2)⁻¹) (a' 1 * (a' 2)⁻¹) σ' := by
         ext1 F
@@ -393,7 +396,7 @@ theorem unitary_stabilizer :
   refine ⟨hfix, hreal, hclass, ?_⟩
   have hk : Nat.card K = 4 := Nat.card_eq_fintype_card.trans C2E6Overlap.card_K
   have hcard : Nat.card (Kˣ × Kˣ × (K ≃+* K)) = 18 := by
-    rw [Nat.card_prod, Nat.card_prod, ProjPlane.nat_card_units_of_card_four hk,
+    rw [Nat.card_prod, Nat.card_prod, nat_card_units_of_card_four hk,
       ProjPlane.nat_card_ringEquiv_of_card_four hk]
   rw [← hcard]
   refine (Nat.card_congr (Equiv.ofBijective

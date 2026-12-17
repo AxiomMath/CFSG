@@ -8,9 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
 variable {G : Type} [Group G] {c u v w : G}
 
-theorem cp_isConj_conj {c x : G} (hx : IsConj c x) (g : G) : IsConj c (g * x * g⁻¹) :=
-  hx.trans (isConj_iff.2 ⟨g, rfl⟩)
-
 theorem cp_isConj_mul_comm (c u v : G) : IsConj c (u * v) ↔ IsConj c (v * u) := by
   have h : IsConj (u * v) (v * u) := isConj_iff.2 ⟨u⁻¹, by group⟩
   exact ⟨fun h1 => h1.trans h, fun h1 => h1.trans h.symm⟩

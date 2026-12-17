@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AE17E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AGen
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41GPh
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +22,7 @@ private theorem e17_step1 {S T : Subgroup G} {t : G} (ht2 : t * t = 1) (htT : t 
   have hord : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
   have hN : zpowers t ≤ normalizer (T : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_)
+    refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun y hy => ?_)
     rw [← htc y hy]
     simpa using hy
   have hs' : s ∈ ((zpowers t ⊔ T : Subgroup G) : Set G) := by
@@ -29,7 +30,7 @@ private theorem e17_step1 {S T : Subgroup G} {t : G} (ht2 : t * t = 1) (htT : t 
     exact hs
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN] at hs'
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hs'
-  rcases pt_eq_one_or_of_mem_zpowers hord ha with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hord ha with h1 | h1
   · left
     rw [h1, one_mul]
     exact hb
@@ -119,12 +120,12 @@ variable {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
 
 theorem e17_S_lemma (h : L41GPh16 t L S x₁ x₂ lam rho) {E : Subgroup G} {w : G} (hwS : w ∈ S)
     (hES : E ≤ S) (hEw : ∀ e ∈ E, e * w = w * e) (hE : 32 ≤ Nat.card E) : w ^ 4 = 1 := by
-  have ht2 : t * t = 1 := t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have hTS : wreathGrp x₁ x₂ lam ≤ S := by
     rw [h.basic.S_eq]
     exact le_sup_right
   have htT : t ∉ wreathGrp x₁ x₂ lam := fun ht =>
-    t_not_mem_L h.hyp (pt_wreath_le_L h.toCtx0 ht)
+    S4B.p12a_hyp_t_not_mem_L h.hyp (pt_wreath_le_L h.toCtx0 ht)
   have htc : ∀ s ∈ wreathGrp x₁ x₂ lam, s * t = t * s := fun s hs =>
     mem_invCent_iff.mp (h.le_invCent (hTS hs))
   have hS : S = zpowers t ⊔ wreathGrp x₁ x₂ lam := by

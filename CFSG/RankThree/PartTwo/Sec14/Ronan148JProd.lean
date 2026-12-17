@@ -1,8 +1,11 @@
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Ker
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,17 +59,11 @@ theorem commProdHom_injective {X : Type*} [Group X] {U V : Subgroup X}
     exact h
   exact Prod.ext (Subtype.ext hu1) (Subtype.ext hv1)
 
-theorem nonempty_mulEquiv_prod_of_commute {X : Type*} [Group X] {U V : Subgroup X}
-    (hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hint : U ⊓ V = ⊥) :
-    Nonempty (↥(U ⊔ V) ≃* ↥U × ↥V) :=
-  ⟨((MonoidHom.ofInjective (commProdHom_injective hUV hint)).trans
-    (MulEquiv.subgroupCongr (commProdHom_range hUV))).symm⟩
-
 theorem nonempty_mulEquiv_prod_of_commute_of_eq {X : Type*} [Group X] {U V W : Subgroup X}
     (hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hint : U ⊓ V = ⊥) (hW : W = U ⊔ V) :
     Nonempty (↥W ≃* ↥U × ↥V) := by
   subst hW
-  exact nonempty_mulEquiv_prod_of_commute hUV hint
+  exact nonempty_mulEquiv_prod hUV hint
 
 theorem nonempty_mulEquiv_prod_of_commute_of_equiv {X : Type*} [Group X] {U V W : Subgroup X}
     {U' V' : Type*} [Group U'] [Group V']

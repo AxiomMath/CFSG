@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.LocalComp.K3Co3Data
-public import CFSG.Certificates.Kernel.K3Sound
 public import Certificates.Kernel.LocalComp.BlockGen
 public import Certificates.Kernel.LocalComp.K3Co3EP0
 public import Certificates.Kernel.LocalComp.K3Co3EP1
@@ -17,6 +16,8 @@ public import Certificates.Kernel.Sporadic.Co3.C
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+public import CFSG.Certificates.Kernel.K3ProgProved
+public import CFSG.Certificates.Kernel.K3Proved
 
 public section
 
@@ -57,7 +58,7 @@ theorem aM : ∀ t < 2187, fM t = true := by
 theorem prog_eq : co3K3.prog = (List.range K.N).map (instrOf K) := by
   change parseProg co3K3Prog = _
   rw [Co3T.eq]
-  exact progK_sound kProg (cover_of_blocks (B := 72) (nb := 31) (by omega) (by decide) BS.all)
+  exact CFSG.KC.K3.progK_sound_proved kProg (cover_of_blocks (B := 72) (nb := 31) (by omega) (by decide) BS.all)
 
 theorem gens_eq : ∀ i < K.g, co3K3.gens[i]! = tblOf K (K.GP i) := by
   intro i hi
@@ -71,7 +72,7 @@ theorem gens_eq : ∀ i < K.g, co3K3.gens[i]! = tblOf K (K.GP i) := by
     simp only [co3K3, List.getElem!_toArray, List.getElem!_cons_succ, List.getElem!_cons_zero]
 
 theorem check_ok : check co3K3 = true :=
-  k3_sound (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
+  CFSG.KC.K3.k3_sound_proved (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
     (cover_of_blocks (B := 72) (nb := 31) (by omega) (by decide) BS.all)
     (cover_of_blocks (B := 84) (nb := 1) (by omega) (by decide) BF.all)
     aE

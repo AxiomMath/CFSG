@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K1320.Row5
 public import CFSG.RankThree.PartOne.K1320.RankU6
 public import CFSG.RankThree.PartTwo.CTU6.ExtCU
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,16 +14,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
   CFSG.RankThree.PartOne
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
-
-theorem three_le_of_dvd_two_pow_sub_one {p f : ℕ} (h5 : 5 ≤ p) (hf1 : 1 ≤ f)
-    (hpq : p ∣ 2 ^ f - 1) : 3 ≤ f := by
-  by_contra hlt
-  have hpos : 0 < 2 ^ f - 1 := by
-    have := Nat.one_lt_two_pow (n := f) (by omega)
-    omega
-  have hle := Nat.le_of_dvd hpos hpq
-  have hf : f = 1 ∨ f = 2 := by omega
-  rcases hf with rfl | rfl <;> omega
 
 theorem isPerfect_sup_three {G : Type} [Group G] {H₁ H₂ H₃ : Subgroup G}
     (h₁ : Group.IsPerfect ↥H₁) (h₂ : Group.IsPerfect ↥H₂) (h₃ : Group.IsPerfect ↥H₃) :
@@ -73,7 +65,7 @@ theorem kf1320UThreeAt_four
   obtain ⟨eX⟩ := hweyl
   have hp := h.prime
   have hp5 := Sec12Three.five_le h
-  have hf3 := three_le_of_dvd_two_pow_sub_one hp5 hf1 hpf
+  have hf3 := three_le_of_dvd hp5 hf1 hpf
   obtain ⟨z, hz⟩ := exists_inverter h hF13 eX
   obtain ⟨hcen, hpair⟩ := hRow5 G p A c L E f h hF hF13 hT hEA hf1 hpf hmodel
   have hn8 : ¬ ∃ f' : ℕ, 1 ≤ f' ∧ p ∣ 2 ^ f' + 1 ∧
@@ -88,7 +80,7 @@ theorem kf1320UThreeAt_four
     obtain ⟨w₃, hw₃, ht₃⟩ := chain_t₃_conj hch
     have hKA₃ : KFAt p E (2 * f) t₃ := by rw [ht₃]; exact hKA₂.conj hw₃
     have hLmod : StatedClassicalModel ↥L .PSU 4 2 f :=
-      statedClassicalModel_of_equiv
+      Open.StatedAPI.statedClassicalModel_of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot) hmodel
     have hcomm := chain_comm_clause hS h133 hDist h hF hF13 hT hEA hn8 hz hch hw hs₁ hs₁L
       hA1 hKA₃ hpf
@@ -107,7 +99,7 @@ theorem kf1320UThreeAt_four
     have h₁I : kZero p E t₁ ≤ lieGenerated p E := by rw [hI]; exact le_sup_right
     have hCT := extCurtisTitsCThreeU_ambient CFSG.RankThree.PartTwo.CTU6.extCurtisTitsCThreeU
       (by omega : 2 ≤ f) hp hpf h.E_elem hEI h₃I h₂I h₁I hI.symm hKA₃.2.1 hKA₂.2.1 hKA₁.2.1
-      (Sec1320.commuting_symm hcomm) hL3 hU4 htor hstd
+      (commuting_symm hcomm) hL3 hU4 htor hstd
     have hperf : Group.IsPerfect ↥(lieGenerated p E) := by
       rw [hI]
       exact isPerfect_sup_three (S13K.isQuasisimple_of_model_psl_two hKA₃.2.1).1

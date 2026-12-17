@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalAveraging
 import CFSG.RankThree.PartOne.S11c.J4Extraspecial
 import CFSG.Timmesfeld.Bridge.RootStructR2Incidence
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -73,7 +74,7 @@ theorem card_inf_centralizer_eq_of_pRank_le_two {r : ℕ} [hr : Fact r.Prime] {X
     (fun x => Subtype.ext (by simpa using hexp x x.2))
     ((CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := r) X).symm.trans_le hrank) hnc
   have hZ : Nat.card (X ⊓ centralizer (X : Set G) : Subgroup G) ≤ r := by
-    rw [← CFSG.AGLEmbedding.LeviBlock.card_center_eq_card_inf_centralizer]
+    rw [← card_center_eq_card_inf_centralizer]
     exact CFSG.RankThree.PartOne.card_center_le_of_noncomm hX3 hnc
   have hX'Z : (⁅X, X⁆ : Subgroup G) ≤ X ⊓ centralizer (X : Set G) :=
     le_inf (commutator_le.mpr fun x hx y hy =>

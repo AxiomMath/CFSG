@@ -62,7 +62,7 @@ theorem card_fixedSubgroup_inndiag (hF : L2Field F) (e : K ≃* L2 F) :
     obtain ⟨k, hkd, hk2, ⟨ψ⟩⟩ := (ivk_1_3a F hF K e ε hε1 hε dI hdI u hu).2.1
     have : NeZero k := ⟨by omega⟩
     have hfix : fixedSubgroup K (MulAut.conj u) = centralizer ({u} : Set K) :=
-      Lemma118.fixedSubgroup_conj u
+      Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u
     rw [hfix, Nat.card_congr ψ.toEquiv, DihedralGroup.nat_card]
     omega
   · intro w hw hwI hw2
@@ -117,7 +117,7 @@ theorem not_fixed_le (hF : L2Field F) (hq : 11 ≤ Nat.card F) (e : K ≃* L2 F)
         have hc2 := hI u₂ hu₂
         have heq : fixedSubgroup K (MulAut.conj u₂) = fixedSubgroup K (MulAut.conj u₁) :=
           Subgroup.eq_of_le_of_card_ge hle (by rw [hc1, hc2])
-        rw [Lemma118.fixedSubgroup_conj, Lemma118.fixedSubgroup_conj] at heq
+        rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer, Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer] at heq
         obtain ⟨k, hk6, -, -, ⟨ψ⟩⟩ := exists_dihedral_inner hF hq e hu₁
         have hm1 : u₁ ∈ centralizer ({u₁} : Set K) := mem_centralizer_singleton_iff.2 rfl
         have hm2 : u₂ ∈ centralizer ({u₁} : Set K) := by
@@ -188,7 +188,7 @@ theorem not_fixed_le (hF : L2Field F) (hq : 11 ≤ Nat.card F) (e : K ≃* L2 F)
           Subgroup.card_dvd_of_le hCz
         have hcz : Nat.card ↥(centralizer ({z} : Set K)) = dI := by
           have := hI z hzo
-          rwa [Lemma118.fixedSubgroup_conj] at this
+          rwa [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer] at this
         rw [hc1, hcz] at hdvd2
         exact hnd.2 hdvd2
   ·

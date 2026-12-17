@@ -14,18 +14,6 @@ namespace G117
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem exists_mul_ne_of_isQuasisimple {X : Type*} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  obtain ⟨a, b, hab⟩ := h.2.exists_pair_ne
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [QuotientGroup.eq, Subgroup.mem_center_iff]
-  intro g
-  exact hcomm g (a⁻¹ * b)
-
 theorem isComponentOf_subgroupOf_map_conj {Γ L : Subgroup (GLV V)} (hL : IsComponentOf L Γ)
     {γ : GLV V} (hγ : γ ∈ Γ) :
     IsComponentOf ((L.map (MulAut.conj γ).toMonoidHom).subgroupOf Γ) ⊤ :=
@@ -69,7 +57,7 @@ theorem layer_map_eq_normalClosure {Γ L : Subgroup (GLV V)} (hL : IsComponentOf
           exact (congrArg Subtype.val this).symm
         intro h hh
         exact Subgroup.mem_centralizer_iff.1 (hle hh) (x : GLV V) rfl
-      obtain ⟨a, b, hne⟩ := exists_mul_ne_of_isQuasisimple hK.2.2
+      obtain ⟨a, b, hne⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hK.2.2
       apply hne
       apply Subtype.ext
       apply Subtype.ext

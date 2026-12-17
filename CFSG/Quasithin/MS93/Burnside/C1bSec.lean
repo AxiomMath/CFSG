@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.H1SL3SplitTop
 public import CFSG.Quasithin.MS93.S45Pair
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -33,10 +34,6 @@ end Elem
 section Quot
 
 variable {A W : Subgroup G}
-
-theorem burnsideC1b_mk_eq_one_iff [(W.subgroupOf A).Normal] (x : ↥A) :
-    QuotientGroup.mk' (W.subgroupOf A) x = 1 ↔ (x : G) ∈ W := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 theorem burnsideC1b_mk_eq_mk_iff [(W.subgroupOf A).Normal] (x y : ↥A) :
     QuotientGroup.mk' (W.subgroupOf A) x = QuotientGroup.mk' (W.subgroupOf A) y ↔
@@ -88,7 +85,7 @@ theorem burnsideC1b_isSum_quot {F : Type} [Field F] [(W.subgroupOf A).Normal] {V
     have h1 : π (x : ↥A) = 1 := by
       have := congrArg Subtype.val hx
       simpa [hπV] using this
-    have h2 : ((x : ↥A) : G) ∈ W := (burnsideC1b_mk_eq_one_iff (x : ↥A)).mp h1
+    have h2 : ((x : ↥A) : G) ∈ W := (f2_mk_eq_one (x : ↥A)).mp h1
     have h3 : e x ∈ β.ker := by
       rw [hβk, Subgroup.mem_subgroupOf, hecoe]
       exact hWZ h2
@@ -172,7 +169,7 @@ theorem burnsideC1b_exists_complement_sec {F : Type} [Field F] [Fintype F] [Char
     obtain ⟨x₀, hx₀, rfl⟩ := burnsideC1b_exists_of_mem_map hx
     obtain ⟨y₀, hy₀, rfl⟩ := burnsideC1b_exists_of_mem_map hy
     have h1 : π (x₀ * y₀ * x₀⁻¹ * y₀⁻¹) = 1 :=
-      (burnsideC1b_mk_eq_one_iff _).mpr (by simpa using hVV _ hx₀ _ hy₀)
+      (f2_mk_eq_one _).mpr (by simpa using hVV _ hx₀ _ hy₀)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
     have h2 : π x₀ * π y₀ * (π x₀)⁻¹ = π y₀ := mul_inv_eq_one.mp h1
     exact mul_inv_eq_iff_eq_mul.mp h2
@@ -180,14 +177,14 @@ theorem burnsideC1b_exists_complement_sec {F : Type} [Field F] [Fintype F] [Char
     intro x hx
     obtain ⟨x₀, hx₀, rfl⟩ := burnsideC1b_exists_of_mem_map hx
     rw [← map_mul]
-    exact (burnsideC1b_mk_eq_one_iff _).mpr (by simpa using hV2 _ hx₀)
+    exact (f2_mk_eq_one _).mpr (by simpa using hV2 _ hx₀)
   have hZW' : ∀ a ∈ (⊤ : Subgroup (↥A ⧸ W.subgroupOf A)), ∀ z ∈ Z',
       a * z * a⁻¹ * z⁻¹ ∈ (⊥ : Subgroup (↥A ⧸ W.subgroupOf A)) := by
     intro a _ z hz
     obtain ⟨a₀, rfl⟩ := hπs a
     obtain ⟨z₀, hz₀, rfl⟩ := burnsideC1b_exists_of_mem_map hz
     rw [Subgroup.mem_bot, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
-    exact (burnsideC1b_mk_eq_one_iff _).mpr (by simpa using hZW _ a₀.2 _ hz₀)
+    exact (f2_mk_eq_one _).mpr (by simpa using hZW _ a₀.2 _ hz₀)
   have hker' : ∀ a : ↥(⊤ : Subgroup (↥A ⧸ W.subgroupOf A)), ᾱ a = 1 → ∀ v ∈ V',
       (a : ↥A ⧸ W.subgroupOf A) * v * (a : ↥A ⧸ W.subgroupOf A)⁻¹ * v⁻¹ ∈
         (⊥ : Subgroup (↥A ⧸ W.subgroupOf A)) := by
@@ -198,7 +195,7 @@ theorem burnsideC1b_exists_complement_sec {F : Type} [Field F] [Fintype F] [Char
     have ha₀ : α a₀ = 1 := (hᾱapp a₀).symm.trans (haa ▸ ha)
     rw [← ha₀e]
     rw [Subgroup.mem_bot, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
-    exact (burnsideC1b_mk_eq_one_iff _).mpr (by simpa using hker a₀ ha₀ _ hv₀)
+    exact (f2_mk_eq_one _).mpr (by simpa using hker a₀ ha₀ _ hv₀)
   obtain ⟨X', -, hX'V, hX'n, hX'Z, hX'sup⟩ :=
     OrdinaryProofs.H1SL3.exists_complement_of_isSum hF hᾱs hV'' hab hsq bot_le
       (fun _ _ => Subgroup.mem_normalizer_iff.mpr fun x => by simp) hZW' hker'
@@ -206,7 +203,7 @@ theorem burnsideC1b_exists_complement_sec {F : Type} [Field F] [Fintype F] [Char
   · intro w hw
     refine ⟨⟨w, hWA hw⟩, ?_, rfl⟩
     show π ⟨w, hWA hw⟩ ∈ X'
-    rw [(burnsideC1b_mk_eq_one_iff _).mpr hw]
+    rw [(f2_mk_eq_one _).mpr hw]
     exact X'.one_mem
   · rintro _ ⟨x, hx, rfl⟩
     exact burnsideC1b_mem_of_mk_mem_map (hWZ.trans hZV) (hX'V hx)
@@ -227,11 +224,11 @@ theorem burnsideC1b_exists_complement_sec {F : Type} [Field F] [Fintype F] [Char
     · rintro _ ⟨⟨x, hx, rfl⟩, hxZ⟩
       have h1 : π x ∈ X' ⊓ Z' := ⟨hx, burnsideC1b_mk_mem_map hxZ⟩
       rw [hX'Z, Subgroup.mem_bot] at h1
-      exact (burnsideC1b_mk_eq_one_iff x).mp h1
+      exact (f2_mk_eq_one x).mp h1
     · intro w hw
       refine ⟨⟨w, hWA hw⟩, ?_, rfl⟩
       show π ⟨w, hWA hw⟩ ∈ X'
-      rw [(burnsideC1b_mk_eq_one_iff _).mpr hw]
+      rw [(f2_mk_eq_one _).mpr hw]
       exact X'.one_mem
   · refine le_antisymm (sup_le ?_ hZV) ?_
     · rintro _ ⟨x, hx, rfl⟩
@@ -286,7 +283,7 @@ theorem burnsideC1b_commutator_mem_sec {F : Type} [Field F] {A V₁ Z₁ V₂ Z�
     have h1 : ⁅π ⟨x, hV₁A hx⟩, π ⟨v, hV₂A hv⟩⁆ ∈
         ⁅(V₁.subgroupOf A).map π, (V₂.subgroupOf A).map π⁆ :=
       Subgroup.commutator_mem_commutator (burnsideC1b_mk_mem_map hx) (burnsideC1b_mk_mem_map hv)
-    rw [hbot, Subgroup.mem_bot, hcomm, burnsideC1b_mk_eq_one_iff, hcoe] at h1
+    rw [hbot, Subgroup.mem_bot, hcomm, f2_mk_eq_one, hcoe] at h1
     exact h1
   · intro x hx v hv g _
     obtain ⟨x₀, hx₀, rfl⟩ := burnsideC1b_exists_of_mem_map hx
@@ -294,7 +291,7 @@ theorem burnsideC1b_commutator_mem_sec {F : Type} [Field F] {A V₁ Z₁ V₂ Z�
     obtain ⟨g₀, rfl⟩ := hπs g
     have hyY : ((⁅x₀, v₀⁆ : ↥A) : G) ∈ Y := by rw [hcoe]; exact hY _ hx₀ _ hv₀
     have h1 : π (g₀ * ⁅x₀, v₀⁆ * g₀⁻¹ * ⁅x₀, v₀⁆⁻¹) = 1 :=
-      (burnsideC1b_mk_eq_one_iff _).mpr (by
+      (f2_mk_eq_one _).mpr (by
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
           Subgroup.coe_inv]
         exact hYc _ g₀.2 _ hyY)
@@ -306,12 +303,12 @@ theorem burnsideC1b_commutator_mem_sec {F : Type} [Field F] {A V₁ Z₁ V₂ Z�
   · intro z hz v hv
     obtain ⟨z₀, hz₀, rfl⟩ := burnsideC1b_exists_of_mem_map hz
     obtain ⟨v₀, hv₀, rfl⟩ := burnsideC1b_exists_of_mem_map hv
-    rw [hcomm, burnsideC1b_mk_eq_one_iff, hcoe]
+    rw [hcomm, f2_mk_eq_one, hcoe]
     exact hZ₁ _ hz₀ _ hv₀
   · intro x hx z hz
     obtain ⟨x₀, hx₀, rfl⟩ := burnsideC1b_exists_of_mem_map hx
     obtain ⟨z₀, hz₀, rfl⟩ := burnsideC1b_exists_of_mem_map hz
-    rw [hcomm, burnsideC1b_mk_eq_one_iff, hcoe]
+    rw [hcomm, f2_mk_eq_one, hcoe]
     exact hZ₂ _ hx₀ _ hz₀
 
 end CFSG.Quasithin.EmptyFaithful.Stellmacher.MS93Support

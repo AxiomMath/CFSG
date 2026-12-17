@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieLT0Basic
 public import CFSG.LieType.HighestRoot.CentChevalleyData
 public import CFSG.ClassicalInvolution.Q3.Q3ExcAdj
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -12,33 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.HighestRoot
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
-
-theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H)
-    (a : G) :
-    (Subgroup.centralizer ({a} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ a} : Set H) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * a = a * y := Subgroup.mem_centralizer_singleton_iff.mp (SetLike.mem_coe.mp hy)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show φ y * φ a = φ a * φ y
-    rw [← map_mul, ← map_mul, hy']
-  · intro hx
-    have hx' : x * φ a = φ a * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨φ.symm x, ?_, by simp⟩
-    show φ.symm x ∈ Subgroup.centralizer ({a} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx'
-
-theorem isQuasisimple_open_quotient_oddCore {E : Type*} [Group E] [Finite E]
-    (h : CFSG.IsQuasisimple E) :
-    CFSG.Open.IsQuasisimple (E ⧸ CFSG.Open.classicalInvolutionOddCore E) := by
-  have h' : CFSG.Open.IsQuasisimple E := ⟨h.1.commutator_eq_top, h.2.1⟩
-  exact CFSG.ComponentClassification.Quasisimple.central_quotient h' _
-    (CFSG.ClassicalInvolution.Balance.oddCore_le_center_of_isQuasisimple h')
 
 section Chev
 
@@ -53,8 +29,8 @@ theorem chev_exists_component (τ : Tag) (i : Fin τ.rank) (wit : List ℕ)
       CFSG.IsQuasisimple ↥E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK3 : Nat.card (GaloisField 3 1) = 3 :=
-    CFSG.ClassicalInvolution.Q3.exc3_natCard_galoisField_three
-  have hK : ringChar (GaloisField 3 1) ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+    Q3.Q3Z.natCard_galoisField_three
+  have hK : ringChar (GaloisField 3 1) ≠ 2 := Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have hker := rootCharKernel_signTuple_eq (τ := τ) (K := GaloisField 3 1) (i := i) hK
   have hlong := iform_le_of_symmetrizer_le (τ := τ) hsym
   have hγ : (Pi.single i 1 : Fin τ.rank → ℤ) ∈
@@ -110,8 +86,8 @@ theorem kill_adjoint (τ : Tag) (i : Fin τ.rank) (wit : List ℕ)
       CFSG.Open.IsQuasisimple (E ⧸ CFSG.Open.classicalInvolutionOddCore E) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK3 : Nat.card (GaloisField 3 1) = 3 :=
-    CFSG.ClassicalInvolution.Q3.exc3_natCard_galoisField_three
-  have hK : ringChar (GaloisField 3 1) ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+    Q3.Q3Z.natCard_galoisField_three
+  have hK : ringChar (GaloisField 3 1) ≠ 2 := Q3.PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     exact le_bot_iff.mp (hker.trans center_adjointGroup_eq_bot.le)
@@ -148,7 +124,7 @@ theorem kill_adjoint (τ : Tag) (i : Fin τ.rank) (wit : List ℕ)
   have hE₁sub : CFSG.Open.IsSubnormal (E₀.subgroupOf (adjointGroup τ (GaloisField 3 1)))
       (Subgroup.centralizer ({g * r * g⁻¹} : Set ↥(adjointGroup τ (GaloisField 3 1)))) := by
     rw [hCz]
-    exact CFSG.ClassicalInvolution.isSubnormal_subgroupOf hE₀sub _
+    exact ComponentClassification.LBalance.subnormal_subgroupOf hE₀sub _
   let φ : ↥(adjointGroup τ (GaloisField 3 1)) ≃* X :=
     (MulEquiv.ofBijective ψ ⟨hinj, hψ⟩).trans (MulAut.conj (ψ g)⁻¹)
   have hφz : φ (g * r * g⁻¹) = t := by
@@ -156,8 +132,8 @@ theorem kill_adjoint (τ : Tag) (i : Fin τ.rank) (wit : List ℕ)
     rw [MulAut.conj_apply, map_mul, map_mul, map_inv, hrt]
     group
   refine ⟨(E₀.subgroupOf (adjointGroup τ (GaloisField 3 1))).map φ.toMonoidHom, ?_, ?_⟩
-  · have := CFSG.ComponentClassification.Components.chain_map φ.toMonoidHom hE₁sub
-    rwa [map_centralizer_singleton_mulEquiv φ (g * r * g⁻¹), hφz] at this
+  · have := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map φ.toMonoidHom hE₁sub
+    rwa [map_centralizer_singleton_eq φ (g * r * g⁻¹), hφz] at this
   · have hq1 : CFSG.IsQuasisimple ↥(E₀.subgroupOf (adjointGroup τ (GaloisField 3 1))) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE₀A).symm hE₀q
     exact isQuasisimple_open_quotient_oddCore (CFSG.LocalCores.isQuasisimple_of_mulEquiv

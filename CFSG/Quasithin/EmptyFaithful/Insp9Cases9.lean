@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases6
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -21,7 +24,7 @@ theorem Data.le_or_card_dvd_six (h : Data D₁ D₂ J N) {K : Subgroup D} [K.Nor
     (hKq : CFSG.IsQuasisimple ↥K) (hidx : K.index ∣ 2)
     (hZ : Nat.card ↥(Subgroup.center ↥K) ∣ 3) : K ≤ N ∨ Nat.card ↥N ∣ 6 := by
   have hN := h.normal
-  rcases qs_normal_le_center_or_top hKq (N.subgroupOf K) with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hKq (N.subgroupOf K) with hc | htop
   · right
     let g : ↥(K ⊓ N) →* ↥(Subgroup.center ↥K) :=
       (Subgroup.inclusion (inf_le_left : K ⊓ N ≤ K)).codRestrict (Subgroup.center ↥K) (by
@@ -124,7 +127,7 @@ theorem B56Setting.normal_quasisimple_cases {D : Type} [Group D] [Finite D] {N K
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rcases le_or_le_of_sup_zpowers hJt hc ht₁ ht₂ hKJ hn hq' with h | h
     · have hG1 : Nat.card ↥G₁ = 360 := by
-        rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         simp [Nat.factorial]
       exact Or.inr (Or.inr (Or.inr (Or.inl ((Subgroup.card_dvd_of_le h).trans hG1.dvd))))
     · exact (not_le_of_card_prime hq' h hc₂).elim
@@ -137,7 +140,7 @@ theorem B56Setting.normal_quasisimple_cases {D : Type} [Group D] [Finite D] {N K
         ((Subgroup.card_dvd_of_le h).trans hG1.dvd)))))
     · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨Nat.card ↥G₂,
         Subgroup.card_dvd_of_le h, ?_⟩))))
-      have hprod := card_sup_eq_mul hc hinf
+      have hprod := card_sup_of_comm hc hinf
       rw [hsup, hG1] at hprod
       rw [← hcN, hprod]
 
@@ -158,11 +161,11 @@ theorem case9_s7 (h : Data D₁ D₂ J N) (hs : B56Setting D N) (e : D ≃* Equi
     push Not at hcomm
     have : IsMulCommutative ↥K := ⟨⟨fun a b => hcomm a b⟩⟩
     have hq : (Nat.card ↥K).Prime := IsSimpleGroup.prime_card
-    rw [Nat.card_congr eK.symm.toEquiv, card_alternatingGroup1527d 7 (by norm_num)] at hq
+    rw [Nat.card_congr eK.symm.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)] at hq
     norm_num [Nat.factorial] at hq
   have hKq : CFSG.IsQuasisimple ↥K := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
   have hZ : Nat.card ↥(Subgroup.center ↥K) ∣ 3 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc, Subgroup.card_bot]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc, Subgroup.card_bot]
     exact one_dvd _
   have hK2 : K.index = 2 := by
     rw [Subgroup.index_map_of_bijective e.symm.bijective, alternatingGroup.index_eq_two]
@@ -192,7 +195,7 @@ theorem case9_hat7 (h : Data D₁ D₂ J N) (hs : B56Setting D N) (hH : F6.IsHat
   obtain ⟨φ, hφ, -, hQ⟩ := hH
   set K : Subgroup D := (alternatingGroup (Fin 7)).comap φ with hKdef
   have hKn : K.Normal := inferInstance
-  have hKq : CFSG.IsQuasisimple ↥K := isQuasisimple_of_open hQ.1
+  have hKq : CFSG.IsQuasisimple ↥K := ClassicalInvolution.ModelFacts.native_isQuasisimple hQ.1
   have hZ : Nat.card ↥(Subgroup.center ↥K) ∣ 3 := by rw [hQ.2.1]
   have hK2 : K.index = 2 := by
     rw [hKdef, Subgroup.index_comap_of_surjective _ hφ, alternatingGroup.index_eq_two]

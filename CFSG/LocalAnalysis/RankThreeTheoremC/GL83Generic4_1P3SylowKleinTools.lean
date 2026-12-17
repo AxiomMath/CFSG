@@ -3,6 +3,8 @@ module
 public import CFSG.Open.RankThreeDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3SylowTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,27 +25,6 @@ theorem exists_mulEquiv_map_eq_sylow {K M : Type} [Group K] [Finite K] [Group M]
   ext t
   rw [Subgroup.mem_map_equiv, hg t, Subgroup.mem_map_equiv]
   rfl
-
-theorem pRank_ge_of_elemAbelian_card {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 1 < p)
-    {H E : Subgroup G} {k : ℕ} (hE : E ≤ H) (hEa : IsElemAbelian p E)
-    (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H := CFSG.SectionRank.le_pRank hp hE hEa hk
-
-theorem mem_normalizer_of_conj_and_inv_conj {K : Type*} [Group K] {T₀ : Subgroup K} {n : K}
-    (h : ∀ t ∈ T₀, n * t * n⁻¹ ∈ T₀) (h' : ∀ t ∈ T₀, n⁻¹ * t * n ∈ T₀) :
-    n ∈ normalizer (T₀ : Set K) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
-
-private theorem klein_identities {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : x * (x * y) = y ∧ y * x = x * y ∧ y * (x * y) = x ∧
-      x * y * x = y ∧ x * y * y = x ∧ x * y * (x * y) = 1 := by
-  have e4 : x * y * x = y := by rw [mul_assoc, ← hxy, ← mul_assoc, hx, one_mul]
-  exact ⟨by rw [← mul_assoc, hx, one_mul], hxy.symm,
-    by rw [← mul_assoc, ← hxy, mul_assoc, hy, mul_one], e4, by rw [mul_assoc, hy, mul_one],
-    by rw [← mul_assoc, e4, hy]⟩
 
 private def klein {G : Type*} [Group G] (x y : G) (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y = y * x) : Subgroup G where
@@ -91,7 +72,7 @@ private theorem klein_normalizer {G : Type} [Group G] {x y u : G} (hx : x * x = 
   have hixy : u⁻¹ * (x * y) * u = y := by
     calc u⁻¹ * (x * y) * u = (u⁻¹ * x * u) * (u⁻¹ * y * u) := by group
       _ = y := by rw [hix, hiy, e4]
-  refine mem_normalizer_of_conj_and_inv_conj (fun t ht => ?_) (fun t ht => ?_)
+  refine mem_normalizer_of_both (fun t ht => ?_) (fun t ht => ?_)
   · rcases mem_klein.mp ht with h | h | h | h <;> subst h <;> simp only [mem_klein]
     · simp
     · exact Or.inr (Or.inr (Or.inl hux))

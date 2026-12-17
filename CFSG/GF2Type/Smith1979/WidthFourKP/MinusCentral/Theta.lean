@@ -5,6 +5,9 @@ public import CFSG.GF2Type.Smith1979.CaseI25Split
 public import CFSG.GF2Type.Smith1979.WidthFourKP.MinusCentral.OmegaThree
 public import CFSG.GF2Type.Smith1979.W4AsOmega
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaCases
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -113,7 +116,7 @@ theorem commutator_commutator_Rbar_w4 :
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hs
     obtain ⟨k', rfl⟩ := mem_zpowers_iff.mp hs'
     exact Commute.zpow_zpow_self t k k'
-  rw [Case25.commutatorElement_mul_mul_of_commute (Case25.commute_zpowers_Rbar H hs hbR) hss'
+  rw [commutatorElement_mul_mul (Case25.commute_zpowers_Rbar H hs hbR) hss'
     (Case25.commute_zpowers_Rbar H hs' haR)]
   exact Subgroup.commutator_mem_commutator ha hb
 
@@ -132,7 +135,7 @@ theorem exists_theta_of_omega {ω : Vt S g t ≃ₗ[ZMod 2] Vt S g t} (hωR : ω
   have hx6 : x ^ 6 = 1 := by
     apply Subtype.ext
     have h3 : (x : S.O) ^ 3 = 1 ∨ (x : S.O) ^ 3 = t := by
-      have := S8.eq_one_or_eq_of_mem_zpowers htt hx3
+      have := mem_zpowers_involution htt hx3
       rwa [Subgroup.coe_pow] at this
     rw [Subgroup.coe_pow, Subgroup.coe_one, show (6 : ℕ) = 3 * 2 from rfl, pow_mul]
     rcases h3 with h | h

@@ -74,7 +74,7 @@ public theorem psl2RingEquiv_one
     psl2RingEquiv (1 : R ≃+* R) = 1 := by
   apply MulEquiv.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro y
   rfl
 
@@ -85,7 +85,7 @@ public theorem psl2RingEquiv_mul
     psl2RingEquiv (e * f) = psl2RingEquiv e * psl2RingEquiv f := by
   apply MulEquiv.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro y
   rfl
 
@@ -144,7 +144,7 @@ public theorem pgl2RingEquiv_one
     pgl2RingEquiv (1 : R ≃+* R) = 1 := by
   apply MulEquiv.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro y
   rfl
 
@@ -155,8 +155,21 @@ public theorem pgl2RingEquiv_mul
     pgl2RingEquiv (e * f) = pgl2RingEquiv e * pgl2RingEquiv f := by
   apply MulEquiv.ext
   intro x
-  refine Quotient.inductionOn' x ?_
+  refine Quotient.inductionOn x ?_
   intro y
   rfl
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GH74.GLS.IVK
+open CFSG
+open CFSG.GorensteinWalter
+
+public theorem odd_of_isOddPrimePower {n : ℕ} (hF : IsOddPrimePower n) : Odd n := by
+  obtain ⟨p, f, -, hpodd, -, hq⟩ := hF
+  rw [hq]
+  exact hpodd.pow
+
+end CFSG.GH74.GLS.IVK

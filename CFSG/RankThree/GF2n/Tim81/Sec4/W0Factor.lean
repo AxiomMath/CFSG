@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec4.ConjH
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.RankThree.GF2n.Tim81.Sec4.KElem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -98,13 +101,13 @@ private theorem Pc_conj_mem_sup_inf_Pc_conj_of_mem (h : RootHyp M V) (hPH : Pc M
     rw [Subgroup.commutator_comm]
     exact commutator_W0_Pc_le h hPH hVH hW₀ hN
   have hBA : B ≤ Subgroup.normalizer (A : Set G) := by
-    refine le_normalizer_of_comm ?_
+    refine shift_le_normalizer_of_comm ?_
     intro b hb a ha
     exact xOf_commute h hPH hVH (hW₀ (hE_le ((le_sup_right : B ≤ A ⊔ B) hb)))
       (hW₀ (hE_le ((le_sup_left : A ≤ A ⊔ B) ha)))
   intro p hp e he
   have he' : e ∈ A ⊔ B := by rwa [hE] at he
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hBA he'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup hBA he'
   have haW : a ∈ W₀ := (inf_le_right : Pc M V ⊓ W₀ ≤ W₀) (by simpa [hA] using ha)
   have hbW : b ∈ W₀ :=
     (inf_le_right : conjSubgroup y (Pc M V) ⊓ W₀ ≤ W₀) (by simpa [hB] using hb)
@@ -144,13 +147,13 @@ private theorem conj_Pc_conj_mem_sup_inf_Pc_conj_of_mem (h : RootHyp M V)
     rw [Subgroup.commutator_comm]
     exact commutator_W0_conj_Pc_le_of_mem h hPH hVH hW₀ hN hyH
   have hBA : B ≤ Subgroup.normalizer (A : Set G) := by
-    refine le_normalizer_of_comm ?_
+    refine shift_le_normalizer_of_comm ?_
     intro b hb a ha
     exact xOf_commute h hPH hVH (hW₀ (hE_le ((le_sup_right : B ≤ A ⊔ B) hb)))
       (hW₀ (hE_le ((le_sup_left : A ≤ A ⊔ B) ha)))
   intro p hp e he
   have he' : e ∈ A ⊔ B := by rwa [hE] at he
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hBA he'
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_sup hBA he'
   have haW : a ∈ W₀ := (inf_le_right : Pc M V ⊓ W₀ ≤ W₀) (by simpa [hA] using ha)
   have hbW : b ∈ W₀ :=
     (inf_le_right : conjSubgroup y (Pc M V) ⊓ W₀ ≤ W₀) (by simpa [hB] using hb)
@@ -263,14 +266,14 @@ theorem sup_inf_V_W0_ne_of_ne_bot (h : RootHyp M V) (hPH : Pc M V ≤ H)
     refine le_antisymm ?_ ?_
     · intro p hp
       have hX_le_N : X ≤ Subgroup.normalizer ((V ⊓ W₀ : Subgroup G) : Set G) := by
-        refine le_normalizer_of_comm ?_
+        refine shift_le_normalizer_of_comm ?_
         intro x hx a ha
         exact xOf_commute h hPH hVH (hW₀ (hX_le_W₀ hx)) (hW₀ ((inf_le_right : V ⊓ W₀ ≤ W₀) ha))
       have hpW : p ∈ W₀ := hp.2
       have hmem : p ∈ (V ⊓ W₀) ⊔ X := by
         rw [← hEq] at hpW
         exact hpW
-      obtain ⟨a, ha, x, hx, rfl⟩ := exists_mul_of_mem_sup hX_le_N hmem
+      obtain ⟨a, ha, x, hx, rfl⟩ := exists_mul_of_sup hX_le_N hmem
       have hxP : x ∈ Pc M V := by
         have haP : a ∈ Pc M V := h.toHyp.le_Pc ha.1
         have h := (Pc M V).mul_mem ((Pc M V).inv_mem haP) hp.1
@@ -297,7 +300,7 @@ theorem sup_inf_V_W0_ne_of_ne_bot (h : RootHyp M V) (hPH : Pc M V ≤ H)
   have hW₀_le_V : W₀ ≤ V := by
     rw [← hEq, hX_bot, sup_bot_eq]
     exact inf_le_left
-  have hW₀_conj : conjSubgroup y W₀ = W₀ := conjSubgroup_eq_self_iff.mpr (hN hyH)
+  have hW₀_conj : conjSubgroup y W₀ = W₀ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)
   have hW₀_le_Vy : W₀ ≤ conjSubgroup y V := by
     calc W₀ = conjSubgroup y W₀ := hW₀_conj.symm
       _ ≤ conjSubgroup y V := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hW₀_le_V
@@ -314,7 +317,7 @@ theorem card_conjSubgroup_inf_W0 (h : RootHyp M V) (hPH : Pc M V ≤ H) {h₀ : 
     (hN : H ≤ Subgroup.normalizer (W₀ : Set G)) :
     Nat.card ↥(conjSubgroup h₀ (Pc M V) ⊓ W₀) = Nat.card ↥(Pc M V ⊓ W₀) := by
   obtain ⟨y, hyH, hPy, -, -⟩ := h.exists_mem_conj_eq_of_eq_sup hPH hH
-  have hW₀_conj : conjSubgroup y W₀ = W₀ := conjSubgroup_eq_self_iff.mpr (hN hyH)
+  have hW₀_conj : conjSubgroup y W₀ = W₀ := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hN hyH)
   calc Nat.card ↥(conjSubgroup h₀ (Pc M V) ⊓ W₀)
       = Nat.card ↥(conjSubgroup y (Pc M V) ⊓ W₀) := by rw [hPy]
     _ = Nat.card ↥(conjSubgroup y (Pc M V) ⊓ conjSubgroup y W₀) := by rw [hW₀_conj]
@@ -322,7 +325,7 @@ theorem card_conjSubgroup_inf_W0 (h : RootHyp M V) (hPH : Pc M V ≤ H) {h₀ : 
         rw [show conjSubgroup y (Pc M V ⊓ W₀) =
           conjSubgroup y (Pc M V) ⊓ conjSubgroup y W₀ from
           conjSubgroup_inf y (Pc M V) W₀]
-    _ = Nat.card ↥(Pc M V ⊓ W₀) := card_conjSubgroup y (Pc M V ⊓ W₀)
+    _ = Nat.card ↥(Pc M V ⊓ W₀) := Stroth80.natCard_conjSubgroup y (Pc M V ⊓ W₀)
 
 theorem card_W0_mul_card_Pc_inf_conj_inf_W0 (h : RootHyp M V) (hPH : Pc M V ≤ H)
     (hVH : V ≤ inSubgroup (pCore 2) H) {h₀ : G}
@@ -345,7 +348,7 @@ theorem card_W0_mul_card_Pc_inf_conj_inf_W0 (h : RootHyp M V) (hPH : Pc M V ≤ 
     exact xOf_commute h hPH hVH (hW₀ ((inf_le_right : Pc M V ⊓ W₀ ≤ W₀) hx))
         (hW₀ ((inf_le_right : conjSubgroup h₀ (Pc M V) ⊓ W₀ ≤ W₀) hy))
   have hprod := card_sup_mul_card_inf_of_le_normalizer
-    (A := A) (B := B) (le_normalizer_of_comm hcomm)
+    (A := A) (B := B) (shift_le_normalizer_of_comm hcomm)
   have hcard : Nat.card B = Nat.card A := by
     rw [hA, hB]
     exact card_conjSubgroup_inf_W0 h hPH hH hN
@@ -390,7 +393,7 @@ theorem card_Pc_inf_W0_mul_card_V_le (h : RootHyp M V) (hPH : Pc M V ≤ H)
     exact xOf_commute h hPH hVH (hW₀ ((inf_le_right : Pc M V ⊓ W₀ ≤ W₀) hx))
         (le_xOf_self V H hy)
   have hprod := card_sup_mul_card_inf_of_le_normalizer
-    (A := A) (B := V) (le_normalizer_of_comm hcomm)
+    (A := A) (B := V) (shift_le_normalizer_of_comm hcomm)
   have hPV : Pc M V ⊓ V = V := by
     rw [inf_comm, inf_eq_left.mpr h.toHyp.le_Pc]
   have hAV : A ⊓ V = V ⊓ W₀ := by
@@ -429,7 +432,7 @@ theorem card_Pc_inf_W0_mul_card_V_eq_iff (h : RootHyp M V) (hPH : Pc M V ≤ H)
     exact xOf_commute h hPH hVH (hW₀ ((inf_le_right : Pc M V ⊓ W₀ ≤ W₀) hx))
         (le_xOf_self V H hy)
   have hprod := card_sup_mul_card_inf_of_le_normalizer
-    (A := A) (B := V) (le_normalizer_of_comm hcomm)
+    (A := A) (B := V) (shift_le_normalizer_of_comm hcomm)
   have hPV : Pc M V ⊓ V = V := by
     rw [inf_comm, inf_eq_left.mpr h.toHyp.le_Pc]
   have hAV : A ⊓ V = V ⊓ W₀ := by

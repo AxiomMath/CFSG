@@ -48,10 +48,10 @@ theorem th_check : ∀ X : Perm (Fin 9), X * X = 1 → X ≠ 1 →
     intro r hr
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
     rcases hr with rfl | rfl | rfl | rfl
-    · exact ⟨0, by omega, prep_unique (hU 0 (by omega)).1 r1⟩
-    · exact ⟨1, by omega, prep_unique (hU 1 (by omega)).1 r2⟩
-    · exact ⟨2, by omega, prep_unique (hU 2 (by omega)).1 r3⟩
-    · exact ⟨3, by omega, prep_unique (hU 3 (by omega)).1 r4⟩
+    · exact ⟨0, by omega, Suz27216.suzPrep_eq (hU 0 (by omega)).1 r1⟩
+    · exact ⟨1, by omega, Suz27216.suzPrep_eq (hU 1 (by omega)).1 r2⟩
+    · exact ⟨2, by omega, Suz27216.suzPrep_eq (hU 2 (by omega)).1 r3⟩
+    · exact ⟨3, by omega, Suz27216.suzPrep_eq (hU 3 (by omega)).1 r4⟩
   obtain ⟨r, hr, hc⟩ : ∃ r ∈ [rep1, rep2, rep3, rep4], IsConj X r := by
     rcases invol_isConj_rep h2 h1 with h | h | h | h
     · exact ⟨_, by simp, h⟩

@@ -16,15 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 namespace OmegaRadical
 
-theorem eq_one_of_mem_oddCore_of_two_pow {G : Type*} [Group G] [Finite G] {x : G}
-    (hx : x ∈ CFSG.oddCore G) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ Nat.card (CFSG.oddCore G) := Subgroup.orderOf_dvd_natCard _ hx
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (CFSG.oddCore G)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr EvenCatalog.odd_card_oddCore)
-  exact orderOf_eq_one_iff.mp
-    (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
-
 theorem oddCore_eq_bot_of_radical {M : Type*} [Group M] [Finite M] {X R : Subgroup M}
     (hRX : R ≤ X) (hnorm : ∀ x ∈ X, x ∈ Subgroup.normalizer (R : Set M))
     (hR : ∀ r ∈ R, ∃ k : ℕ, r ^ 2 ^ k = 1)
@@ -50,14 +41,14 @@ theorem oddCore_eq_bot_of_radical {M : Type*} [Group M] [Finite M] {X R : Subgro
       simpa [c] using h2
     obtain ⟨k, hk⟩ := hR _ hcR
     have hc1 : c = 1 :=
-      eq_one_of_mem_oddCore_of_two_pow hcQ (Subtype.ext (by simpa using hk))
+      EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hcQ (Subtype.ext (by simpa using hk))
     have hc1' : (q : M) * r * (q : M)⁻¹ * r⁻¹ = 1 := by
       simpa [c] using congrArg Subtype.val hc1
     have := mul_inv_eq_one.mp hc1'
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this.symm
   obtain ⟨k, hk⟩ := hcent _ q.2 hqR
-  exact eq_one_of_mem_oddCore_of_two_pow hq (Subtype.ext (by simpa using hk))
+  exact EvenCatalog.eq_one_of_mem_oddCore_of_two_pow hq (Subtype.ext (by simpa using hk))
 
 variable {K : Type} [Field K] {d : ℕ}
 
@@ -138,6 +129,7 @@ theorem higherRankOddCore_of_regular : HigherRankOddCore Q := by
   set W := LinearMap.range N with hWdef
   have hWrank : 2 ≤ finrank K W := by
     rw [hWdef, hNM]
+    rw [Matrix.finrank_range_mulVecLin]
     exact hrank
   have hWiso : ∀ x ∈ W, ∀ y ∈ W, polar Q x y = 0 := by
     rintro _ ⟨u, rfl⟩ _ ⟨v, rfl⟩

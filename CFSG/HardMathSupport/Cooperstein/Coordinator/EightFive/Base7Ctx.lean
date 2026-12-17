@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Basi
 import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Perfect
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleFaith
 public import CFSG.Quasithin.Background.A3ComponentsQuotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

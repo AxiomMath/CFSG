@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotUniqueFieldInner
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueField
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldFix
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionOuter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +41,7 @@ theorem fixSubgroup_entrywiseAdjointAut_facts_E7 [Finite K] {e : ℕ} (he : 1 �
         fixSubgroup (entrywiseAdjointAut .E7 σ) ∧
       Nat.card (fixSubgroup (entrywiseAdjointAut .E7 σ)) = ordE7 (2 ^ e) := by
   obtain ⟨-, hk, -⟩ := even_E7_E8_canonical_field_full_centralizer .E7 (Or.inl rfl) he K hK σ hσ
-  have : Finite (fixSubfield σ) := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite (fixSubfield σ) := finite_of_card_eq_two_pow hk
   rw [fixSubgroup_entrywiseAdjointAut_eq_range_E7 he hK σ hσ]
   refine ⟨?_, ?_⟩
   · rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
@@ -64,8 +65,8 @@ theorem exists_field_and_inf_centralizer_eq_E7_field (hset : StandardSetting G L
       ∃ ψ : M ≃* adjointGroup .E7 K₂, ∀ x : M,
         ψ (M.normalizerMonoidHom ⟨t, htM⟩ x) = entrywiseAdjointAut .E7 σ (ψ x)) ∧
     M ⊓ centralizer ({t} : Set G) = L := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
   have hf : 1 ≤ f := F4Pilot.one_le_of_natCard_eq_two_pow hK
   have hOut : Group.IsSolvable (Outer L) :=
     ⟨⟨2, derivedSeries_outer_eq_bot_of_mulEquiv e (exceptional_E_pinned_model_Schreier K).2.1⟩⟩

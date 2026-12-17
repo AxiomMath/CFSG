@@ -144,7 +144,7 @@ theorem e8TwoFiveNonToral_holds : E8TwoFiveNonToral := by
   have hntE : ¬ IsToralSubgroup Tag.E8 D.L (E.map (cubeHom D.L D.g)) := by
     refine not_isToralSubgroup_of_conj
       (w := (baseChangeGL (algebraMap K D.L) (k : ModGL Tag.E8 K))⁻¹ * D.g)
-      (mul_mem (inv_mem (baseChangeGL_mem_adjointGroup' _ k.2)) (g_mem_adjoint D))
+      (mul_mem (inv_mem (Quasithin.R3c18.baseChangeGL_mem_adj _ k.2)) (g_mem_adjoint D))
       (fun y hy => ?_) hnt₀
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
     refine Subgroup.mem_map.2 ⟨k * x * k⁻¹, Subgroup.mem_map.2 ⟨x, hx, ?_⟩, ?_⟩

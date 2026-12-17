@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardMatrix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -173,7 +176,7 @@ theorem exists_torus_decomp [Finite K] (hK : 4 ≤ Nat.card K) (k : Axis) {z : G
     ∃ b ∈ 𝐉[k], ∃ s ∈ 𝐒[k], b * s = z := by
   have hz' := J₀_le_CL φ k hz
   rw [← J_sup_S φ hK] at hz'
-  exact (mem_sup_of_commute fun x hx y hy => J_comm_S φ k hx hy).mp hz'
+  exact (mem_sup_iff_of_comm fun x hx y hy => J_comm_S φ k hx hy).mp hz'
 
 end Root
 
@@ -205,7 +208,7 @@ theorem centralizer_S_inf_C (hS : TwoCoreSetup L K n t) (k : Axis) :
   · intro x hx
     obtain ⟨hxS, hxC⟩ := mem_inf.mp hx
     have hxV : x ∈ centralizer ((zpowers t ⊔ 𝐔[k] : Subgroup G) : Set G) := by
-      refine mem_centralizer_sup_iff.mpr ⟨mem_centralizer_zpowers_iff'.mpr ?_, ?_⟩
+      refine mem_centralizer_sup_iff.mpr ⟨Walter.J1Props.mem_centralizer_zpowers_iff.mpr ?_, ?_⟩
       · exact (mem_centralizer_singleton_iff.mp hxC)
       · exact mem_centralizer_iff.mpr fun u hu =>
           mem_centralizer_iff.mp hxS u (U_le_S φ hK k hu)
@@ -215,7 +218,7 @@ theorem centralizer_S_inf_C (hS : TwoCoreSetup L K n t) (k : Axis) :
       have h1 := mul_mem (zpowers_le_centralizer_S φ hS k (inv_mem hτ)) hxS
       rwa [inv_mul_cancel_left] at h1
     rw [show τ * c = c * τ from hS.zpowers_comm hτ hcL]
-    exact mul_mem (mem_sup_left ⟨hcL, hcS⟩) (mem_sup_right hτ)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hcL, hcS⟩) (Subgroup.mem_sup_right hτ)
   · refine sup_le (le_inf inf_le_right (inf_le_left.trans hS.L_le)) (le_inf
       (zpowers_le_centralizer_S φ hS k) (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl)))
 
@@ -231,7 +234,7 @@ theorem centralizer_J_inf_centralizer_S_inf_C (hS : TwoCoreSetup L K n t) (k : A
     have hx' : x ∈ (L ⊓ centralizer (𝐒[k] : Set G)) ⊔ zpowers t := by
       rw [← centralizer_S_inf_C φ hS k]
       exact ⟨hxS, hxC⟩
-    obtain ⟨c, hc, τ, hτ, rfl⟩ := (mem_sup_of_commute fun x hx y hy =>
+    obtain ⟨c, hc, τ, hτ, rfl⟩ := (mem_sup_iff_of_comm fun x hx y hy =>
       (hS.zpowers_comm hy (mem_inf.mp hx).1).symm).mp hx'
     have hcJ : c ∈ centralizer (𝐉[k] : Set G) := by
       have h1 : τ⁻¹ ∈ centralizer (𝐉[k] : Set G) := mem_centralizer_iff.mpr fun _ hb =>
@@ -241,7 +244,7 @@ theorem centralizer_J_inf_centralizer_S_inf_C (hS : TwoCoreSetup L K n t) (k : A
     have hcCL : c ∈ 𝐉[k] ⊔ 𝐒[k] := by
       rw [J_sup_S φ hK]
       exact ⟨(mem_inf.mp hc).1, hcJ⟩
-    obtain ⟨b, hb, s, hs, rfl⟩ := (mem_sup_of_commute fun x hx y hy =>
+    obtain ⟨b, hb, s, hs, rfl⟩ := (mem_sup_iff_of_comm fun x hx y hy =>
       J_comm_S φ k hx hy).mp hcCL
     have hs1 : s = 1 := by
       refine eq_one_of_comm_S φ hK k hs fun y hy => ?_
@@ -253,7 +256,7 @@ theorem centralizer_J_inf_centralizer_S_inf_C (hS : TwoCoreSetup L K n t) (k : A
           _ = b * (y * s) := mul_assoc _ _ _
       exact mul_left_cancel h3
     rw [hs1, mul_one]
-    exact mul_mem (mem_sup_left hb) (mem_sup_right hτ)
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hτ)
   · refine sup_le (le_inf (le_inf ?_ ?_) ?_) (le_inf (le_inf ?_ (zpowers_le_centralizer_S φ hS k))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl)))
     · exact (J_le_CL φ k).trans inf_le_right

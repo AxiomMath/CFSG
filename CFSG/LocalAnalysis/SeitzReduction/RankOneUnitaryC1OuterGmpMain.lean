@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmpCore
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmhMain
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmcChar
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmfClosure
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,31 +22,11 @@ section GmpComm
 
 variable {G : Type*} [Group G]
 
-theorem gmp_comm_mul_left (x₁ x₂ t : G) :
-    ⁅x₁ * x₂, t⁆ = x₁ * ⁅x₂, t⁆ * x₁⁻¹ * ⁅x₁, t⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem gmp_comm_mul_right (y x₁ x₂ : G) :
-    ⁅y, x₁ * x₂⁆ = ⁅y, x₁⁆ * (x₁ * ⁅y, x₂⁆ * x₁⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem gmp_comm_mul_comm (y₁ y₂ v : G) :
-    ⁅y₁ * y₂, v⁆ = ⁅y₁, ⁅y₂, v⁆⁆ * ⁅y₂, v⁆ * ⁅y₁, v⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem gmp_comm_conj {g v : G} (hgv : g * v = v * g) (y : G) :
     ⁅g * y * g⁻¹, v⁆ = g * ⁅y, v⁆ * g⁻¹ := by
   have h1 : v = g * v * g⁻¹ := by rw [hgv, mul_inv_cancel_right]
   simp only [commutatorElement_def]
   conv_lhs => rw [h1]
-  group
-
-theorem gmp_comm_conj_conj (g a b : G) :
-    ⁅g * a * g⁻¹, g * b * g⁻¹⁆ = g * ⁅a, b⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
   group
 
 end GmpComm
@@ -76,7 +60,7 @@ theorem gmp_exists_comm_eq {a : G} (ha : a ∈ U₁ ⊓ centralizer ({t * w} : S
     rw [e, hinv, inv_inv, ← sq]
     exact hL.muOne_sq_mem_szA₁ hS hc hW.mu hK hμ hcU
   have hW'V : Nat.card (W' ⊔ V : Subgroup G) ≤ (2 ^ f) ^ 3 := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := W') (fun y hy => hL.muOne_T₁_le_normalizer hS (hW'T₁ hy))
     have hinf : 2 ^ f ≤ Nat.card (V ⊓ W' : Subgroup G) := by
       rw [← hA₁card]
@@ -115,7 +99,7 @@ theorem gmp_comm_mem_F {u : G} (hu : u ∈ U₁ ⊓ normalizer
   obtain ⟨hAmem, -, -⟩ := hW.gmh_A_facts
   obtain ⟨huU, huN⟩ := mem_inf.mp hu
   have h1 : u * (t * w) * u⁻¹ ∈ (U₁ ⊓ centralizer ({t * w} : Set G)) ⊔ zpowers (t * w) :=
-    (mem_normalizer_iff.mp huN (t * w)).mp (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.mp huN (t * w)).mp (Subgroup.mem_sup_right (mem_zpowers _))
   obtain ⟨b, hb, h2 | h2⟩ := hAmem _ h1
   · exfalso
     apply hW.gmh_tw_not_mem_U₁
@@ -139,13 +123,13 @@ theorem gmp_mem_of_comm_mem_F {u : G} (hu : u ∈ U₁)
     intro b hb
     rw [show u * b * u⁻¹ = (u * b * u⁻¹ * b⁻¹) * b by group]
     exact mul_mem (hA₁F (hcomm u hu b (mem_inf.mp hb).1)) hb
-  refine mem_inf.mpr ⟨hu, gmh_mem_normalizer_of_conj_mem fun x hx => ?_⟩
+  refine mem_inf.mpr ⟨hu, mem_normalizer_of_forall fun x hx => ?_⟩
   obtain ⟨b, hb, h1 | h1⟩ := hAmem x hx <;> rw [h1]
-  · exact mem_sup_left (hconjF b hb)
+  · exact Subgroup.mem_sup_left (hconjF b hb)
   · rw [show u * (b * (t * w)) * u⁻¹ =
       (u * b * u⁻¹) * (u * (t * w) * u⁻¹ * (t * w)⁻¹) * (t * w) by group]
-    exact mul_mem (mul_mem (mem_sup_left (hconjF b hb)) (mem_sup_left huF))
-      (mem_sup_right (mem_zpowers _))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (hconjF b hb)) (Subgroup.mem_sup_left huF))
+      (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem gmp_comm_comm_eq_one :
     ∀ y ∈ U₁ ⊓ normalizer
@@ -194,10 +178,10 @@ theorem gmp_comm_comm_eq_one :
     have hc₂ := hZF y₂ hy₂
     have hκ : ⁅y₁, ⁅y₂, t * w⁆⁆ ∈ A₁ := hcommA _ (hZU hy₁) _ (hFU hc₂)
     rw [gmp_comm_mul_comm y₁ y₂ (t * w), mul_assoc ⁅y₁, ⁅y₂, t * w⁆⁆,
-      gmp_comm_mul_left ⁅y₁, ⁅y₂, t * w⁆⁆ (⁅y₂, t * w⁆ * ⁅y₁, t * w⁆) t,
+      commutatorElement_mul_left_eq_conj_mul ⁅y₁, ⁅y₂, t * w⁆⁆ (⁅y₂, t * w⁆ * ⁅y₁, t * w⁆) t,
       commutatorElement_eq_one_iff_mul_comm.mpr (htA _ hκ), mul_one,
       hL.muOne_conj_szA₁ hS (hA₁U hκ) (hψA _ (mul_mem hc₂ hc₁)),
-      gmp_comm_mul_left ⁅y₂, t * w⁆ ⁅y₁, t * w⁆ t,
+      commutatorElement_mul_left_eq_conj_mul ⁅y₂, t * w⁆ ⁅y₁, t * w⁆ t,
       hL.muOne_conj_szA₁ hS (hFU hc₂) (hψA _ hc₁)]
   have hBA : ∀ y ∈ Z, ∀ y' ∈ Z, ⁅y, ⁅y', t * w⁆⁆ ∈ A₁ := fun y hy y' hy' =>
     hcommA _ (hZU hy) _ (hFU (hZF y' hy'))
@@ -205,7 +189,7 @@ theorem gmp_comm_comm_eq_one :
       ⁅y₁ * y₂, ⁅y', t * w⁆⁆ = ⁅y₁, ⁅y', t * w⁆⁆ * ⁅y₂, ⁅y', t * w⁆⁆ := by
     intro y₁ hy₁ y₂ hy₂ y' hy'
     have hc := hFU (hZF y' hy')
-    rw [gmp_comm_mul_left y₁ y₂, hL.muOne_conj_szA₁ hS (hZU hy₁) (hcommA _ (hZU hy₂) _ hc)]
+    rw [commutatorElement_mul_left_eq_conj_mul y₁ y₂, hL.muOne_conj_szA₁ hS (hZU hy₁) (hcommA _ (hZU hy₂) _ hc)]
     exact hcent _ (hA₁U (hcommA _ (hZU hy₂) _ hc)) _ (hcommA _ (hZU hy₁) _ hc)
   have hBr : ∀ y ∈ Z, ∀ y₁ ∈ Z, ∀ y₂ ∈ Z,
       ⁅y, ⁅y₁ * y₂, t * w⁆⁆ = ⁅y, ⁅y₁, t * w⁆⁆ * ⁅y, ⁅y₂, t * w⁆⁆ := by
@@ -214,8 +198,8 @@ theorem gmp_comm_comm_eq_one :
     have hc₂ := hFU (hZF y₂ hy₂)
     have hκ : ⁅y₁, ⁅y₂, t * w⁆⁆ ∈ A₁ := hcommA _ (hZU hy₁) _ hc₂
     rw [gmp_comm_mul_comm y₁ y₂ (t * w),
-      gmp_comm_mul_right y (⁅y₁, ⁅y₂, t * w⁆⁆ * ⁅y₂, t * w⁆) ⁅y₁, t * w⁆,
-      gmp_comm_mul_right y ⁅y₁, ⁅y₂, t * w⁆⁆ ⁅y₂, t * w⁆,
+      commutatorElement_mul_right' y (⁅y₁, ⁅y₂, t * w⁆⁆ * ⁅y₂, t * w⁆) ⁅y₁, t * w⁆,
+      commutatorElement_mul_right' y ⁅y₁, ⁅y₂, t * w⁆⁆ ⁅y₂, t * w⁆,
       commutatorElement_eq_one_iff_mul_comm.mpr (hcent _ (hZU hy) _ hκ), one_mul,
       hL.muOne_conj_szA₁ hS (hA₁U hκ) (hcommA _ (hZU hy) _ hc₂),
       hL.muOne_conj_szA₁ hS (mul_mem (hA₁U hκ) hc₂) (hcommA _ (hZU hy) _ hc₁)]
@@ -264,7 +248,7 @@ theorem gmp_comm_comm_eq_one :
     fun y _ => by rw [gmp_comm_conj hgv y, gmp_comm_conj hgt]
   have hBg : ∀ y ∈ Z, ∀ y' ∈ Z, ⁅e⁻¹ * y * e⁻¹⁻¹, ⁅e⁻¹ * y' * e⁻¹⁻¹, t * w⁆⁆ =
       e⁻¹ * ⁅y, ⁅y', t * w⁆⁆ * e⁻¹⁻¹ :=
-    fun y _ y' _ => by rw [gmp_comm_conj hgv y', gmp_comm_conj_conj]
+    fun y _ y' _ => by rw [gmp_comm_conj hgv y', commutatorElement_conj]
   have htr : ∀ a ∈ A₁, ∀ b ∈ A₁, a ≠ 1 → b ≠ 1 → ∃ n : ℕ, e⁻¹ ^ n * a * (e⁻¹ ^ n)⁻¹ = b := by
     intro a ha b hb ha1 hb1
     obtain ⟨n, hn⟩ := hetr a ha b hb ha1 hb1

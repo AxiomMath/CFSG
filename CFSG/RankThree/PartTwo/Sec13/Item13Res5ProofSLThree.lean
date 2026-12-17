@@ -117,7 +117,7 @@ theorem ks131SLThreeOuterE9 : KS131SLThreeOuterE9 := by
         omega
       have hs : Group.IsSolvable (CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ e) K) :=
         isSolvable_slPi_two hK' h2
-      exact Sec4.false_of_isQuasisimple_of_isSolvable hq
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
     exact false_of_mulEquiv_slPi (π := false) hK' hq2 hgt φ hB hB9 hF1 hNP
 

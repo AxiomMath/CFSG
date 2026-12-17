@@ -18,31 +18,6 @@ variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G}
   iSub V H E ⊓ Subgroup.centralizer (pCoreOf 2 (kSub V H E) : Set G)
 
 omit [Finite G] in
-private theorem seven_twelve_setup_conj_mem_centralizer {V₀ : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (V₀ : Set G))
-    (hk : k ∈ Subgroup.centralizer (V₀ : Set G)) :
-    g * k * g⁻¹ ∈ Subgroup.centralizer (V₀ : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro v hv
-  have hw : g⁻¹ * v * g⁻¹⁻¹ ∈ V₀ :=
-    (Subgroup.mem_normalizer_iff.mp (inv_mem hg) v).mp hv
-  have := hk _ hw
-  calc v * (g * k * g⁻¹) = g * ((g⁻¹ * v * g⁻¹⁻¹) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * v * g⁻¹⁻¹)) * g⁻¹ := by rw [this]
-    _ = g * k * g⁻¹ * v := by group
-
-omit [Finite G] in
-private theorem seven_twelve_setup_normalizer_le_normalizer_centralizer (V₀ : Subgroup G) :
-    Subgroup.normalizer (V₀ : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V₀ : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => seven_twelve_setup_conj_mem_centralizer hg hx, fun hx => ?_⟩
-  have := seven_twelve_setup_conj_mem_centralizer (inv_mem hg) hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem iSubFix_le_iSub : iSubFix V H E ≤ iSub V H E := by
   unfold iSubFix
   exact inf_le_left
@@ -66,7 +41,7 @@ theorem kSub_le_normalizer_iSubFix (h : Hyp711 V H E) :
   have hKNC : kSub V H E ≤
       Subgroup.normalizer (Subgroup.centralizer (pCoreOf 2 (kSub V H E) : Set G) : Set G) :=
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (kSub V H E)).trans
-      (seven_twelve_setup_normalizer_le_normalizer_centralizer
+      (normalizer_le_normalizer_CE
         (pCoreOf 2 (kSub V H E)))
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
@@ -163,7 +138,7 @@ theorem iSubFix_ne_bot (h : Hyp711 V H E) {X : Type} [Group X] {φ : ↥(kSub V 
   have hIne : iSub V H E ≠ ⊥ := fun hbot => hVI_ne (by rw [hbot, inf_bot_eq])
   have hI : IsElemAbelian 2 (iSub V H E) :=
     seven_two_iSub_isElemAbelian_uncond h.elemAbelian h.ti h.abelian h.omega_le
-  have hIp : IsPGroup 2 ↥(iSub V H E) := isPGroup_two_of_isElemAbelian hI
+  have hIp : IsPGroup 2 ↥(iSub V H E) := G92.isPGroup_two_of_elem hI
   have hIab : ∀ a ∈ iSub V H E, ∀ b ∈ iSub V H E, a * b = b * a :=
     fun a ha b hb => congrArg Subtype.val (hI.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hKH : kSub V H E ≤ H := kSub_le_of_forall_le h.omega_le

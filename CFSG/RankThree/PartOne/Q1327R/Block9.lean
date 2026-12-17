@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327R.KEq
 public import CFSG.RankThree.PartOne.Q1327R.Frame9
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,18 +15,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.ClassicalGroups.UnitaryFla
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.PartOne.KCUnitaryPlane
   CFSG.RankThree.GroupTheory
 open scoped commutatorElement
-
-theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  have h1 : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e x ∈ Subgroup.center B := by
-    rw [← h1]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom hx
-  rw [h, Subgroup.mem_bot] at hx'
-  exact Subgroup.mem_bot.mpr (e.injective (hx'.trans (map_one e).symm))
 
 namespace U4Frame
 
@@ -193,7 +183,7 @@ theorem autMovedInG_le_blkG : autMovedInG F R.t ≤ C.blkG R.hab := by
   refine diagU_torusElt_mem_blk R.hab ?_
   have : (η : K) ^ p = 1 := by
     rw [← Units.val_pow_eq_pow_val, hηp, Units.val_one]
-  exact bar_eq_inv_of_pow_eq_one C.hU C.hpq this
+  exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one C.hU C.hpq this
 
 theorem eq_blkG [Finite G] (hrefl : IsAutReflection p F R.t) {Kg : Subgroup G}
     (hKC : Kg ≤ X ⊓ Subgroup.centralizer (autFixedInG F R.t : Set G))
@@ -204,7 +194,7 @@ theorem eq_blkG [Finite G] (hrefl : IsAutReflection p F R.t) {Kg : Subgroup G}
   have hBq : CFSG.IsQuasisimple ↥(C.blkG R.hab) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (C.blkGEquiv R.hab).symm hqs
   have hBz : Subgroup.center ↥(C.blkG R.hab) = ⊥ :=
-    center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hzc
+    GorensteinWalter.center_eq_bot_of_mulEquiv (C.blkGEquiv R.hab) hzc
   have hBM : C.blkG R.hab ≤ X ⊓ Subgroup.centralizer (autFixedInG F R.t : Set G) :=
     le_inf (C.blkG_le_X R.hab) R.blkG_le_centralizer
   have hne : autMoved F R.t ≠ ⊥ := by
@@ -226,7 +216,7 @@ theorem model [Finite G] (hrefl : IsAutReflection p F R.t) {Kg : Subgroup G}
   have hKB := R.eq_blkG hrefl hKC hK hmov
   obtain ⟨-, -, hmodel⟩ := blk_model C.hU C.hf2 R.hab
   subst hKB
-  exact Equivariance.statedClassicalModel_of_mulEquiv (C.blkGEquiv R.hab).symm hmodel
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (C.blkGEquiv R.hab).symm hmodel
 
 end Refl
 

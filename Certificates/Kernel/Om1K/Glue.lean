@@ -80,17 +80,6 @@ theorem pr_z : PR NEG Om1Facts.z := by
   rw [CertificateChecks.KernelLC.E8.neg_eq]
   exact pr_of_permOK A.kNEGv
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem getD_mem {ws : List (List Nat)} {k : Nat} (hk : k < ws.length) : ws.getD k [] ∈ ws := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem _
-
-theorem mem_getD {ws : List (List Nat)} {w : List Nat} (hw : w ∈ ws) :
-    ∃ k < ws.length, ws.getD k [] = w := by
-  obtain ⟨k, hk, e⟩ := List.mem_iff_getElem.1 hw
-  exact ⟨k, hk, by rw [List.getD_eq_getElem _ _ hk, e]⟩
-
 theorem E_mem_G {ws : List (List Nat)} {w : List Nat} (hw : w ∈ ws) :
     Om1Facts.E w ∈ Om1Facts.G ws :=
   Subgroup.subset_closure ⟨w, hw, rfl⟩
@@ -105,7 +94,7 @@ theorem tab_pr {ws : List (List Nat)} {G : Nat → Nat} {n : Nat}
     (hlt : ∀ w ∈ ws, ∀ r ∈ w, r < 240) (hn : ws.length = n) {k : Nat} (hk : k < n) :
     PR (G k) (Om1Facts.E (ws.getD k [])) := by
   rw [Nat.eq_of_beq_eq_true (allN_spec hc k hk)]
-  exact pr_E (hlt _ (getD_mem (by omega)))
+  exact pr_E (hlt _ (Fi22Gen.getD_mem (by omega)))
 
 theorem elW_lt : ∀ w ∈ A.elW, ∀ r ∈ w, r < 240 := lt_of_sub (by decide +kernel)
 theorem wT_lt : ∀ w ∈ wT, ∀ r ∈ w, r < 240 := lt_of_sub (by decide +kernel)
@@ -208,11 +197,11 @@ theorem rel_tb : Om1Facts.tb = Om1Facts.z * Om1Facts.ta := by
 
 theorem kR5a : allN 7 (fun k => A.cmK (A.TG.G k) (FT 15)) = true ∧
     A.cmK (A.EL.G 3) (FT 15) = true :=
-  KernelOm2.band A.kR5
+  SporSch.Pf.band_t A.kR5
 
 theorem rel_cT0 : ∀ w ∈ wT, Commute (Om1Facts.E w) Om1Facts.t := by
   intro w hw
-  obtain ⟨k, hk, rfl⟩ := mem_getD hw
+  obtain ⟨k, hk, rfl⟩ := CertificateChecks.KernelOm2.mem_getD hw
   rw [A.kLens.2.1] at hk
   exact cm_comm (pr_TG hk) pr_t (allN_spec kR5a.1 k hk)
 
@@ -228,13 +217,13 @@ theorem rel_cT : ∀ w ∈ wT ++ [wS1], Commute (Om1Facts.E w) Om1Facts.t := by
 
 theorem rel_cA : ∀ w ∈ wCa, Commute (Om1Facts.E w) Om1Facts.ta := by
   intro w hw
-  obtain ⟨k, hk, rfl⟩ := mem_getD hw
+  obtain ⟨k, hk, rfl⟩ := CertificateChecks.KernelOm2.mem_getD hw
   rw [A.kLens.2.2.1] at hk
   exact cm_comm (pr_CA hk) pr_ta (allN_spec A.kR6 k hk)
 
 theorem rel_cC : ∀ w ∈ wCc, Commute (Om1Facts.E w) Om1Facts.tc := by
   intro w hw
-  obtain ⟨k, hk, rfl⟩ := mem_getD hw
+  obtain ⟨k, hk, rfl⟩ := CertificateChecks.KernelOm2.mem_getD hw
   rw [A.kLens.2.2.2.1] at hk
   exact cm_comm (pr_CC hk) pr_tc (allN_spec A.kR7 k hk)
 
@@ -278,19 +267,19 @@ theorem enum_pr {ws : List (List Nat)} {ng N sz : Nat} {G T E S : Nat → Nat} {
     (hK : keysSK 240 8 keyPtsA.toList N T SK = true) (hN : N = sz) : EnumR ws T sz := by
   subst hN
   have hg1 : ∀ k < ng, Nat.beq (G k) (wAK (ws.getD k [])) = true ∧ A.okK2 (G k) = true :=
-    fun k hk => KernelOm2.band (allN_spec hG k hk)
+    fun k hk => SporSch.Pf.band_t (allN_spec hG k hk)
   have hs : (wsA (reflTab ()) ws).size = ng := by simp [wsA, hlen]
   have hgs : ∀ k < ng, (wsA (reflTab ()) ws)[k]! = unpack 240 8 (G k) := by
     intro k hk
     rw [getElem!_pos _ k (by rw [hs]; exact hk)]
     simp only [wsA, List.getElem_toArray, List.getElem_map]
     rw [← List.getD_eq_getElem _ [] (by omega), Nat.eq_of_beq_eq_true (hg1 k hk).1]
-    exact (KernelOm2.wA_eq _ (hlt _ (getD_mem (by omega)))).1
+    exact (KernelOm2.wA_eq _ (hlt _ (Fi22Gen.getD_mem (by omega)))).1
   have hp : ∀ k < ng, permOK 240 8 (mask 8) (240 * 8) (G k) (pinvS 240 8 (mask 8) (G k)) =
       true := fun k hk => by
     have h := (hg1 k hk).2
     unfold A.okK2 at h
-    exact (KernelOm2.band (KernelOm2.band h).2).1
+    exact (SporSch.Pf.band_t (SporSch.Pf.band_t h).2).1
   have hok := enumOK_of_bfsK_base (fuel := N) hs hgs hp hk keyPts_lt hK le_rfl
   have hpts := enumBfs_pts_base (fuel := N) hs hgs hk keyPts_lt hK le_rfl
   obtain ⟨hmem, hcard, hval⟩ := enumOK_spec keyPts_lt hok
@@ -404,9 +393,9 @@ theorem mask_fact : ∀ d ∈ maskData, d.2.1 < 4 ∧
   have h := maskOK_all j (by rw [A.kMaskLen] at hj; exact hj)
   unfold A.maskOK at h
   simp only [hg] at h
-  obtain ⟨h1, h2⟩ := KernelOm2.band h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
   have hi : d.2.1 < 4 := Nat.blt_eq.mp h1
-  rw [strictB_eq] at h2
+  rw [CFSG.KS.PF.strictB_eqP] at h2
   obtain ⟨hm, hw⟩ := mask_lt d hd
   have p := pr_pc (pr_E hw) (pr_e hm)
   rw [Nat.eq_of_beq_eq_true h2] at p
@@ -451,7 +440,7 @@ theorem r0L_pr : ∀ a ∈ A.r0L, ∃ g ∈ Om1Facts.R, PR a g := by
 theorem r0_fact : Nat.card Om1Facts.R ≤ 8 := by
   have hQa := A.kQa
   have hQb := A.kQb
-  simp only [List.all_eq_true, List.any_eq_true, strictB_eq] at hQa hQb
+  simp only [List.all_eq_true, List.any_eq_true, CFSG.KS.PF.strictB_eqP] at hQa hQb
   have hpr : ∀ {a : Nat} {g : Equiv.Perm (Fin 240)}, a ∈ A.r0L → PR a g → ∀ {b : Nat}
       {h : Equiv.Perm (Fin 240)}, b ∈ A.r0L → PR b h → ∃ c ∈ A.r0L, PR c (g * h) := by
     intro a g ha pg b h hb ph
@@ -489,3 +478,14 @@ theorem r0_fact : Nat.card Om1Facts.R ≤ 8 := by
 end CertificateChecks.KernelOm1
 
 end
+
+namespace CertificateChecks.KernelOm1
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1Data
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1Check
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711 (OmGen.BadElt Om1Facts.E Om1Facts.G Om1Facts.Wp Om1Facts.t Om1Facts.ta Om1Facts.tb Om1Facts.tc Om1Facts.z Om1Facts.R Om1Facts.R' Om1Facts.i0' Om1Facts.j0' Om1Facts.D Om1Facts.TwinFail Om1Facts.tup)
+set_option maxRecDepth 400000
+
+public theorem tg_mem : ∀ k < 7, ∃ g ∈ Om1Facts.G wT, PR (A.TG.G k) g := fun k hk =>
+  ⟨_, E_mem_G (CFSG.KS.Fi22Gen.getD_mem (by rw [A.kLens.2.1]; exact hk)), pr_TG hk⟩
+
+end CertificateChecks.KernelOm1

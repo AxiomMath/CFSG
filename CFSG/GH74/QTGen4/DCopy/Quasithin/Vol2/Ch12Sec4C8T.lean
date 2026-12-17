@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8T
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4C8Set
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -61,7 +62,7 @@ theorem Facts.comp_type_core_F4
     omega
   have hSQ : SQTKGroup ↥(Subgroup.normalizer (W : Set G)) :=
     sqtkGroup_of_pCoreOf_ne_bot hyp.qtke hyp.simple hyp.nonabelian
-      (pCoreOf_normalizer_ne_bot (hV2.to_le hWV) hΓ.2.1)
+      (Vol2.Ch10.SecB.pCoreOf_normalizer_ne_bot' (hV2.to_le hWV) hΓ.2.1)
   have hKc := mem_cComp_normalizer_of_isComponentIn hK
   have hKq : CFSG.IsQuasisimple ↥K := BenderBranch.isQuasisimple_of_isComponentIn hK
   have hKW : K ≤ Subgroup.centralizer (W : Set G) := hK.1
@@ -89,13 +90,13 @@ theorem Facts.comp_type_core_F4
       · exact h
       · omega
     have hZ1 := hKG1 G K z hKq hpsl hZ hcases
-    have hs := isSimpleGroup_of_center_eq_bot hKq hZ1
+    have hs := EvenSporadicStandard.HSStd.Prop13.isSimpleGroup_of_center_eq_bot hKq hZ1
     have eK : ↥K ≃* (↥K ⧸ Subgroup.center ↥K) :=
       ((QuotientGroup.quotientMulEquivOfEq hZ1).trans QuotientGroup.quotientBot).symm
     have h32 : CFSG.Assembly.LowTwoRank.StatedClassicalModel ↥K .PSL 3 2 1 :=
       IsPSL.of_mulEquiv eK.symm hpsl
     refine ⟨hs, 7, ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩,
-      Vol2Native.statedClassicalModel_psl_two_seven_of_three_two h32⟩
+      StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h32⟩
   ·
     have hn : n = 1 := by
       rcases hab with ⟨-, ⟨h2n, -⟩ | ⟨h1, -⟩⟩ | ⟨-, -, -, -, hcyc⟩
@@ -126,7 +127,7 @@ theorem Facts.comp_type_core_F4
   ·
     rcases hmod5 with ⟨p, hp, hpsl⟩ | h33 | he
     · have hLie : LieModel ↥K .PSL 2 p 1 := Or.inl ⟨by decide, hpsl⟩
-      exact ⟨CFSG.Timmesfeld.isSimpleGroup_of_lieModel hLie, p, hp, hpsl⟩
+      exact ⟨Evidence.isSimpleGroup_of_lieModel hLie, p, hp, hpsl⟩
     · exact (hexcl (MulEquiv.refl ↥K) (hKG2 ↥K h33)).elim
     · exact (hexcl (MulEquiv.refl ↥K) (hKF.m11 ↥K he)).elim
 

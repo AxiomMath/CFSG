@@ -2,15 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGP3Witness
 public import CFSG.LocalAnalysis.StandardType.GGDRootOrbit
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem p3d_getD_range_map (f : ℕ → ℤ) {m i : ℕ} (hi : i < m) :
-    ((List.range m).map f).getD i 0 = f i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi]
-  rfl
 
 private theorem p3d_eq_zero_of_zmod3 {z : ℤ} (hz : ((z : ℤ) : ZMod 3) = 0)
     (hle : |z| ≤ 2) : z = 0 := by
@@ -210,17 +207,18 @@ private theorem p3d_sWordR_extend {n b₀ : ℕ} (hn : b₀ ≤ n)
     rw [List.map_cons, ggSWordR, ggSWordR, ih, p3d_sReflR_extend hn hX]
 
 private theorem p3d_D_sub {n b₀ : ℕ} (hb : 3 ≤ b₀) (hn : b₀ ≤ n) {i j : Fin b₀} :
-    CartanMatrix.D n ⟨n - b₀ + i, by omega⟩ ⟨n - b₀ + j, by omega⟩ =
-      CartanMatrix.D b₀ i j := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - b₀ + i, by omega⟩ ⟨n - b₀ + j, by omega⟩ =
+      (CartanMatrix.D b₀).submatrix Fin.rev Fin.rev i j := by
   have hi : (i : ℕ) < b₀ := i.isLt
   have hj : (j : ℕ) < b₀ := j.isLt
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> omega
 
 private theorem p3d_attach_sub {n b₀ : ℕ} (hb : 4 ≤ b₀) (hn : b₀ ≤ n)
     (kb : Fin b₀) {k : Fin n} (hk : k = ⟨n - b₀ + kb, by omega⟩) (i j : Option (Fin b₀)) :
-    ggAttachCartan (CartanMatrix.D n) k (p3d_shift hn i) (p3d_shift hn j) =
-      ggAttachCartan (CartanMatrix.D b₀) kb i j := by
+    ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k (p3d_shift hn i)
+        (p3d_shift hn j) =
+      ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb i j := by
   rcases i with _ | i <;> rcases j with _ | j
   · rfl
   · simp only [p3d_shift, ggAttachCartan_none_some]
@@ -269,17 +267,22 @@ private theorem p3d_not_mem_shift {n b₀ : ℕ} (hn : b₀ ≤ n) {i : ℕ} (hi
 private theorem p3d_invTest3_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b₀ ≤ n)
     (kb : Fin b₀) {k : Fin n} (hk : k = ⟨n - b₀ + kb, by omega⟩)
     (ψb : List (Option (Fin b₀))) (wb cb : Option (Fin b₀) → ℤ) (i₀ : Fin b₀)
-    (hwb : ggSWord (ggAttachCartan (CartanMatrix.D b₀) kb) ψb (Pi.single none 1) = wb)
-    (hcb : ggSWordR (ggAttachCartan (CartanMatrix.D b₀) kb) ψb (Pi.single none 1) = cb)
+    (hwb : ggSWord (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψb
+        (Pi.single none 1) = wb)
+    (hcb : ggSWordR (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψb
+        (Pi.single none 1) = cb)
     (hc0 : ((cb none : ℤ) : ZMod 3) = 0)
     (hblock : ∀ u ∈ ggDRootList b₀,
       ¬ (∀ i : Fin b₀,
         ((((Pi.single (some i₀) (1 : ℤ) : Option (Fin b₀) → ℤ)
-            - (∑ j, cb j * ggAttachCartan (CartanMatrix.D b₀) kb j (some i₀)) • wb) (some i)
+            - (∑ j, cb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb j
+                (some i₀)) • wb) (some i)
            - u.getD i 0 : ℤ) : ZMod 3) = 0)) :
-    GGInvTest3 (ggAttachCartan (CartanMatrix.D n) k) := by
-  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan (CartanMatrix.D b₀) kb
-  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan (CartanMatrix.D n) k
+    GGInvTest3 (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k) := by
+  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan
+      ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan
+      ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k
   have hX : ∀ i j : Option (Fin b₀), Xn (p3d_shift hn i) (p3d_shift hn j) = Xb i j := by
     intro i j
     dsimp only [Xn, Xb]
@@ -299,7 +302,8 @@ private theorem p3d_invTest3_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b�
     dsimp only [Xb]
     rw [hcb]
   have hE : (∑ i', ggSWordR Xn ψ (Pi.single none 1) i' * ∑ j, Xn i' j * ρ j : ℤ)
-      = ∑ j, cb j * ggAttachCartan (CartanMatrix.D b₀) kb j (some i₀) := by
+      = ∑ j, cb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb j
+          (some i₀) := by
     rw [hcn]
     have hρ : ∀ i', (∑ j, Xn i' j * ρ j) = Xn i' (p3d_shift hn (some i₀)) := by
       intro i'
@@ -332,7 +336,8 @@ private theorem p3d_invTest3_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b�
         dsimp only [ρ]
         rw [← p3d_extend_single hn (some i₀)]
         exact p3d_extend_eq_zero_of_not_mem hn _ (p3d_not_mem_shift hn hi)
-      have hw0 : ggSWord (ggAttachCartan (CartanMatrix.D n) k) ψ (Pi.single none 1)
+      have hw0 : ggSWord (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k) ψ
+          (Pi.single none 1)
           (some ⟨i, by omega⟩) = 0 := by
         change ggSWord Xn ψ (Pi.single none 1) (some ⟨i, by omega⟩) = 0
         rw [hwn]
@@ -360,14 +365,16 @@ private theorem p3d_invTest3_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b�
       rw [hwn, p3d_extend_shift]
     have hvi : v (p3d_shift hn (some i))
         = ((List.range b₀).map fun k => vl (n - b₀ + k)).getD i 0 := by
-      rw [p3d_getD_range_map (f := fun k => vl (n - b₀ + k)) i.isLt]
+      rw [lwd_getD_range_map (f := fun k => vl (n - b₀ + k)) i.isLt]
       simpa only [p3d_shift] using (hvl (n - b₀ + i) (by omega)).symm
     rw [hρi, hwi, hvi, hE] at hcon_i
     have hgoal : ((((Pi.single (some i₀) (1 : ℤ) : Option (Fin b₀) → ℤ)
-            - (∑ j, cb j * ggAttachCartan (CartanMatrix.D b₀) kb j (some i₀)) • wb) (some i)
+            - (∑ j, cb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb j
+                (some i₀)) • wb) (some i)
           - ((List.range b₀).map fun k => vl (n - b₀ + k)).getD i 0 : ℤ) : ZMod 3)
         = (((Pi.single (some i₀) (1 : ℤ) : Option (Fin b₀) → ℤ) (some i) : ℤ) : ZMod 3)
-          - (((∑ j, cb j * ggAttachCartan (CartanMatrix.D b₀) kb j (some i₀) : ℤ)) : ZMod 3)
+          - (((∑ j, cb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb j
+              (some i₀) : ℤ)) : ZMod 3)
             * ((wb (some i) : ℤ) : ZMod 3)
           - ((((List.range b₀).map fun k => vl (n - b₀ + k)).getD i 0 : ℤ) : ZMod 3) := by
       simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
@@ -389,7 +396,7 @@ private def p3d_gb5 : Option (Fin 5) → ℤ
   | some i => ![-2, -4, -8, -2, -4] i
 
 private theorem p3d_gb5_eq :
-    ggSWord (ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩) p3d_psig5
+    ggSWord (ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩) p3d_psig5
       (Pi.single none 1) = p3d_gb5 := by
   funext i
   rcases i with _ | i
@@ -397,7 +404,8 @@ private theorem p3d_gb5_eq :
   · fin_cases i <;> decide +kernel
 
 private theorem p3d_gRb5_eq :
-    ggSWordR (ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩) p3d_psig5
+    ggSWordR (ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
+        ⟨2, by decide⟩) p3d_psig5
       (Pi.single none 1) = p3d_gb5 := by
   funext i
   rcases i with _ | i
@@ -411,7 +419,8 @@ private theorem p3d_hblock5_bool : (ggDRootList 5).all (fun u =>
     decide (¬ (∀ i : Fin 5,
       ((((Pi.single (some ⟨1, by decide⟩) (1 : ℤ) : Option (Fin 5) → ℤ)
           - (∑ j, p3d_gb5 j
-              * ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩ j (some ⟨1, by decide⟩))
+              * ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩ j
+                  (some ⟨1, by decide⟩))
             • p3d_gb5) (some i)
          - u.getD i 0 : ℤ) : ZMod 3) = 0))) = true := by
   decide +kernel
@@ -420,7 +429,8 @@ private theorem p3d_hblock5 : ∀ u ∈ ggDRootList 5,
     ¬ (∀ i : Fin 5,
       ((((Pi.single (some ⟨1, by decide⟩) (1 : ℤ) : Option (Fin 5) → ℤ)
           - (∑ j, p3d_gb5 j
-              * ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩ j (some ⟨1, by decide⟩))
+              * ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩ j
+                  (some ⟨1, by decide⟩))
             • p3d_gb5) (some i)
          - u.getD i 0 : ℤ) : ZMod 3) = 0) := by
   intro u hu
@@ -467,7 +477,7 @@ private def p3d_gb9s : Option (Fin 9) → ℤ
   | some i => ![0, -2, -4, -6, -8, -10, -12, -8, -6] i
 
 private theorem p3d_gb9_eq :
-    ggSWord (ggAttachCartan (CartanMatrix.D 9) ⟨8, by decide⟩) p3d_psig9
+    ggSWord (ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev) ⟨8, by decide⟩) p3d_psig9
       (Pi.single none 1) = p3d_gb9 := by
   funext i
   rcases i with _ | i
@@ -475,7 +485,8 @@ private theorem p3d_gb9_eq :
   · fin_cases i <;> decide +kernel
 
 private theorem p3d_gRb9_eq :
-    ggSWordR (ggAttachCartan (CartanMatrix.D 9) ⟨8, by decide⟩) p3d_psig9
+    ggSWordR (ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev)
+        ⟨8, by decide⟩) p3d_psig9
       (Pi.single none 1) = p3d_gb9 := by
   funext i
   rcases i with _ | i
@@ -483,7 +494,8 @@ private theorem p3d_gRb9_eq :
   · fin_cases i <;> decide +kernel
 
 private theorem p3d_gb9s_eq :
-    ggSWord (ggAttachCartan (CartanMatrix.D 9) ⟨7, by decide⟩) p3d_psig9s
+    ggSWord (ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev)
+        ⟨7, by decide⟩) p3d_psig9s
       (Pi.single none 1) = p3d_gb9s := by
   funext i
   rcases i with _ | i
@@ -491,7 +503,8 @@ private theorem p3d_gb9s_eq :
   · fin_cases i <;> decide +kernel
 
 private theorem p3d_gRb9s_eq :
-    ggSWordR (ggAttachCartan (CartanMatrix.D 9) ⟨7, by decide⟩) p3d_psig9s
+    ggSWordR (ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev)
+        ⟨7, by decide⟩) p3d_psig9s
       (Pi.single none 1) = p3d_gb9s := by
   funext i
   rcases i with _ | i
@@ -508,7 +521,8 @@ private theorem p3d_hblock9_bool : (ggDRootList 9).all (fun u =>
     decide (¬ (∀ i : Fin 9,
       ((((Pi.single (some ⟨8, by decide⟩) (1 : ℤ) : Option (Fin 9) → ℤ)
           - (∑ j, p3d_gb9 j
-              * ggAttachCartan (CartanMatrix.D 9) ⟨8, by decide⟩ j (some ⟨8, by decide⟩))
+              * ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev) ⟨8, by decide⟩ j
+                  (some ⟨8, by decide⟩))
             • p3d_gb9) (some i)
          - u.getD i 0 : ℤ) : ZMod 3) = 0))) = true := by
   decide +kernel
@@ -517,7 +531,8 @@ private theorem p3d_hblock9 : ∀ u ∈ ggDRootList 9,
     ¬ (∀ i : Fin 9,
       ((((Pi.single (some ⟨8, by decide⟩) (1 : ℤ) : Option (Fin 9) → ℤ)
           - (∑ j, p3d_gb9 j
-              * ggAttachCartan (CartanMatrix.D 9) ⟨8, by decide⟩ j (some ⟨8, by decide⟩))
+              * ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev) ⟨8, by decide⟩ j
+                  (some ⟨8, by decide⟩))
             • p3d_gb9) (some i)
          - u.getD i 0 : ℤ) : ZMod 3) = 0) := by
   intro u hu
@@ -527,7 +542,8 @@ private theorem p3d_hblock9s_bool : (ggDRootList 9).all (fun u =>
     decide (¬ (∀ i : Fin 9,
       ((((Pi.single (some ⟨7, by decide⟩) (1 : ℤ) : Option (Fin 9) → ℤ)
           - (∑ j, p3d_gb9s j
-              * ggAttachCartan (CartanMatrix.D 9) ⟨7, by decide⟩ j (some ⟨7, by decide⟩))
+              * ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩ j
+                  (some ⟨7, by decide⟩))
             • p3d_gb9s) (some i)
          - u.getD i 0 : ℤ) : ZMod 3) = 0))) = true := by
   decide +kernel
@@ -536,7 +552,8 @@ private theorem p3d_hblock9s : ∀ u ∈ ggDRootList 9,
     ¬ (∀ i : Fin 9,
       ((((Pi.single (some ⟨7, by decide⟩) (1 : ℤ) : Option (Fin 9) → ℤ)
           - (∑ j, p3d_gb9s j
-              * ggAttachCartan (CartanMatrix.D 9) ⟨7, by decide⟩ j (some ⟨7, by decide⟩))
+              * ggAttachCartan ((CartanMatrix.D 9).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩ j
+                  (some ⟨7, by decide⟩))
             • p3d_gb9s) (some i)
          - u.getD i 0 : ℤ) : ZMod 3) = 0) := by
   intro u hu
@@ -544,10 +561,11 @@ private theorem p3d_hblock9s : ∀ u ∈ ggDRootList 9,
 
 theorem ggInvTest3_D_cell {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
     {c : Λ} {n : ℕ} (hn : 5 ≤ n) (e : Fin n ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) (hc : c = e ⟨n - 3, by omega⟩) :
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+        (hc : c = e ⟨n - 3, by omega⟩) :
     GGInvTest3 (ggAttachCartan C c) := by
   refine ggInvTest3_of_equiv e
-    (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 3, by omega⟩)
+    (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 3, by omega⟩)
     (ggAttachCartan_map_equiv e hC hc) ?_
   refine p3d_invTest3_of_block (n := n) (b₀ := 5) (hb := by norm_num) (hn := hn)
     (kb := ⟨2, by decide⟩) (k := ⟨n - 3, by omega⟩)
@@ -558,12 +576,12 @@ theorem ggInvTest3_D_cell {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix 
 
 theorem ggInvTest3_D_cell_one {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
     {b : Λ} {n : ℕ} (hn : 9 ≤ n) (e : Fin n ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j)
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
     (hb : b = e ⟨n - 2, by omega⟩ ∨ b = e ⟨n - 1, by omega⟩) :
     GGInvTest3 (ggAttachCartan C b) := by
   rcases hb with hb | hb
   · refine ggInvTest3_of_equiv e
-      (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 2, by omega⟩)
+      (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 2, by omega⟩)
       (ggAttachCartan_map_equiv e hC hb) ?_
     refine p3d_invTest3_of_block (n := n) (b₀ := 9) (hb := by norm_num) (hn := by omega)
       (kb := ⟨7, by decide⟩) (k := ⟨n - 2, by omega⟩)
@@ -572,7 +590,7 @@ theorem ggInvTest3_D_cell_one {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Mat
       (hwb := p3d_gb9s_eq) (hcb := p3d_gRb9s_eq) (hc0 := p3d_gb9s_none)
       (hblock := p3d_hblock9s)
   · refine ggInvTest3_of_equiv e
-      (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 1, by omega⟩)
+      (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 1, by omega⟩)
       (ggAttachCartan_map_equiv e hC hb) ?_
     refine p3d_invTest3_of_block (n := n) (b₀ := 9) (hb := by norm_num) (hn := by omega)
       (kb := ⟨8, by decide⟩) (k := ⟨n - 1, by omega⟩)

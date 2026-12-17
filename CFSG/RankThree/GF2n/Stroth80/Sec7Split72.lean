@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Q7Moved
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,12 +71,12 @@ theorem step72Split_of (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
   have hyβ : ⁅y, β⁆ ∈ conjSubgroup r B ⊔ Z :=
     (hc.conj_of_mem hrM).comm_mem_sup_Z_of_mem_LB hyL ⟨hWQ β hβ.1, hβ.2⟩
   have hyβV : ⁅y, β⁆ ∈ Vt M (LB M Q B) B Z t :=
-    (sup_le hCV sec39_Z_le_Vt) hyβ
-  have hyc : ⁅y, c⁆ ∈ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt (hyV c hcV)
+    (sup_le hCV aux_Z_le_Vt) hyβ
+  have hyc : ⁅y, c⁆ ∈ Vt M (LB M Q B) B Z t := aux_Z_le_Vt (hyV c hcV)
   have hαβW : α * β ∈ Wt Q (Vt M (LB M Q B) B Z t) :=
     (Wt Q (Vt M (LB M Q B) B Z t)).mul_mem hα.1 hβ.1
   have hexp : ⁅y, α * β * c⁆ = ⁅y, α⁆ * ⁅y, β⁆ * ⁅y, c⁆ := by
-    rw [comm_mul_right_expand, comm_mul_right_expand, hWcent α hα.1 _ hyβV,
+    rw [cmE_mul_right, cmE_mul_right, hWcent α hα.1 _ hyβV,
       hWcent (α * β) hαβW _ hyc]
   have hvV : ⁅y, α * β * c⁆ ∈ Vt M (LB M Q B) B Z t := by
     rw [hexp]

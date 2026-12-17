@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4e
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,7 +28,7 @@ theorem conj_eq_or_of_case5 (hc : ∀ a ∈ W, ∀ b ∈ W', a * b = b * a) (hir
   have hLX : L ≤ Subgroup.normalizer (X : Set G) := le_normalizer_conjugate_of' huL' hLX₀
   have hXs : X ≤ W ⊔ W' := by
     intro x hx
-    rw [hX, SecA.mem_conjugate_iff, inv_inv] at hx
+    rw [hX, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv] at hx
     have h1 : u⁻¹ * x * u ∈ W ⊔ W' := by
       rcases hX₀ with rfl | rfl
       · exact Subgroup.mem_sup_left hx
@@ -38,9 +39,9 @@ theorem conj_eq_or_of_case5 (hc : ∀ a ∈ W, ∀ b ∈ W', a * b = b * a) (hir
     rw [hX, ← hcX₀]
     exact Subgroup.card_map_of_injective (MulAut.conj u⁻¹⁻¹).injective
   have hLXW : L ≤ Subgroup.normalizer ((X ⊓ W : Subgroup G) : Set G) :=
-    fun l hl => mem_normalizer_inf' (hLX hl) (hLW hl)
+    fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLX hl) (hLW hl)
   have hLXW' : L ≤ Subgroup.normalizer ((X ⊓ W' : Subgroup G) : Set G) :=
-    fun l hl => mem_normalizer_inf' (hLX hl) (hLW' hl)
+    fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLX hl) (hLW' hl)
   rcases hirrX.2 _ inf_le_left hLXW with h1 | h1
   · rcases hirrX.2 _ inf_le_left hLXW' with h2 | h2
     · exact absurd (eq_bot_of_disjoint hc hirr hirr' hLW hLW' hni hXs hLX h1 h2) hirrX.1

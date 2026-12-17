@@ -8,6 +8,12 @@ public import CFSG.Certificates.Kernel.GL33KFacts
 import Mathlib.Algebra.Field.ZMod
 public import Std.Tactic.BVDecide.Normalize.Bool
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_4
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -64,11 +70,6 @@ theorem good_of_mem {c : ℕ} (hc : c ∈ goodL) : Good c := by
   have h1 : (CFSG.GL33.Native.detC c != 0) = true := h c hc
   rw [bne_iff_ne] at h1
   exact good_of_detC h1
-
-theorem getD_mem' {α : Type} {l : List α} {i : ℕ} (d : α) (h : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-  exact List.getElem_mem h
 
 theorem g_length : g.length = 13 := by decide +kernel
 
@@ -133,9 +134,6 @@ theorem eq_of_ofCode_eq {a b : ℕ} (ha : a < 3 ^ 9) (hga : Good a) (hb : b < 3 
     (hgb : Good b) (h : ofCode a = ofCode b) : a = b :=
   ofCode_injOn ((mem_glCodes_iff a).2 ⟨ha, hga⟩) ((mem_glCodes_iff b).2 ⟨hb, hgb⟩) h
 
-theorem good_encode (x : G) : Good (encode (x : Matrix (Fin 3) (Fin 3) (ZMod 3))) :=
-  good_of_mem_glCodes (encode_mem_glCodes x)
-
 theorem ofCode_conjK' {n n' y : ℕ} (hn : Good n) (hn' : Good n') (hy : Good y) :
     ofCode (conjK n n' y) = ofCode n * ofCode y * ofCode n' := by
   unfold conjK
@@ -173,7 +171,7 @@ theorem mem_normalizer_of_bits {a b n M : ℕ} {R : List (ℕ × ℕ × ℕ)} (h
     (ha : Good a) (hb : Good b) {p p' : ℕ} (hp : Good p) (hp' : Good p')
     (hpp : mulK p p' = oneK) (h1 : bitK M (conjK p p' a) = true)
     (h2 : bitK M (conjK p p' b) = true) : ofCode p ∈ normalizer (sub2 a b : Set G) := by
-  apply mem_normalizer_of_conj
+  apply mem_normalizer_closure
   rintro k (rfl | rfl)
   · have := (mem_of_bit h ha hb h1).2.2
     rwa [ofCode_conjK hp hp' ha hpp] at this
@@ -272,7 +270,7 @@ theorem mem_tSet_iff (x : G) : x ∈ tSet ↔ encode (x : Matrix (Fin 3) (Fin 3)
 theorem tSet_conj {n n' : ℕ} (hn : Good n) (hn' : Good n')
     (h : ∀ t ∈ T, bitK TM (conjK n n' t) = true) {x : G} (hx : x ∈ tSet) :
     ofCode n * x * ofCode n' ∈ tSet := by
-  have ht : Good (encode (x : Matrix (Fin 3) (Fin 3) (ZMod 3))) := good_encode x
+  have ht : Good (encode (x : Matrix (Fin 3) (Fin 3) (ZMod 3))) := KC.GL33T.good_encode x
   have hb := h _ ((mem_tSet_iff x).1 hx)
   have e : ofCode (conjK n n' (encode (x : Matrix (Fin 3) (Fin 3) (ZMod 3)))) =
       ofCode n * x * ofCode n' := by
@@ -317,10 +315,6 @@ theorem tSet_conj_memG12 {s : G} (hs : s ∈ memG 12) {x : G} (hx : x ∈ tSet) 
     have := ihs (ihu hx)
     rwa [show s * (u * x * u⁻¹) * s⁻¹ = s * u * x * (s * u)⁻¹ by group] at this
 
-private theorem card_SL33' : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
-  rw [Matrix.card_SL_field (n := 3) (𝔽 := ZMod 3), ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 theorem kindC_parts :
     kind = [0, 1, 1, 1, 1, 1, 3, 1, 1, 4, 2, 1, 5] ∧ gA 0 = oneK ∧ gB 0 = oneK ∧
       (∀ j ∈ [1, 2, 3, 4, 5, 7, 8, 11], vecOK j (vec.getD j 0) = true) ∧
@@ -349,14 +343,8 @@ theorem memG12_eq : memG 12 = (Matrix.SpecialLinearGroup.toGL :
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Nat.card_congr (MonoidHom.ofInjective
     (Matrix.SpecialLinearGroup.toGL_injective (n := Fin 3) (R := ZMod 3))).symm.toEquiv,
-    card_SL33', card_memG (by norm_num)]
+    card_specialLinearGroup_fin_three_zmod_three, card_memG (by norm_num)]
   decide
-
-private theorem minusOne_comm'' (x : G) :
-    x * ofCode CFSG.GL33.Native.minusOneC = ofCode CFSG.GL33.Native.minusOneC * x := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_ofCode good_minusOneC, toM_minusOneC, mul_neg_one,
-    neg_one_mul]
 
 theorem exists_memG12_conj (h : G) : ∃ s ∈ memG 12, ∀ x : G, h * x * h⁻¹ = s * x * s⁻¹ := by
   have hdet : ∀ k : G, (k : Matrix (Fin 3) (Fin 3) (ZMod 3)).det = 1 → k ∈ memG 12 := by
@@ -375,7 +363,7 @@ theorem exists_memG12_conj (h : G) : ∃ s ∈ memG 12, ∀ x : G, h * x * h⁻�
       rw [hm, mul_neg_one]
       exact h1
     · have hc : ofCode CFSG.GL33.Native.minusOneC * x = x * ofCode CFSG.GL33.Native.minusOneC :=
-        (minusOne_comm'' x).symm
+        (KC.GL33K.minusOne_comm' x).symm
       calc h * x * h⁻¹ = h * (x * ofCode CFSG.GL33.Native.minusOneC *
             (ofCode CFSG.GL33.Native.minusOneC)⁻¹) * h⁻¹ := by group
         _ = h * (ofCode CFSG.GL33.Native.minusOneC * x *
@@ -445,10 +433,10 @@ theorem exists_rep' {i : ℕ} (hi : i < 13) {y : G} {k : ℕ} (hy : orderOf y = 
 theorem mem_fam_conj {K : Subgroup G} (hK : K ∈ fam memG) (g : G) :
     K.map (MulAut.conj g).toMonoidHom ∈ fam memG := by
   obtain ⟨j, hj, g', rfl⟩ := hK
-  exact ⟨j, hj, g * g', map_conj_map_conj _ g g'⟩
+  exact ⟨j, hj, g * g', szz_map_conj_mul _ g g'⟩
 
 theorem memG_mem_fam {j : ℕ} (hj : j < 13) : memG j ∈ fam memG :=
-  ⟨j, hj, 1, (map_conj_one _).symm⟩
+  ⟨j, hj, 1, (map_conj_one' _).symm⟩
 
 theorem join_closed' :
     ∀ K ∈ fam memG, ∀ σ : G, (∃ k, orderOf σ = 3 ^ k) → K ⊔ zpowers σ ∈ fam memG := by
@@ -469,7 +457,7 @@ theorem join_closed' :
   · obtain ⟨hjr, hcase⟩ := case_spec' hj hc
     have : memG j ⊔ zpowers y =
         (memG j ⊔ zpowers (ofCode c.1)).map (MulAut.conj n).toMonoidHom := by
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hn, MonoidHom.map_zpowers,
+      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hn, MonoidHom.map_zpowers,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← e]
     rw [this, hcase]
     exact mem_fam_conj (mem_fam_conj (memG_mem_fam hjr) _) n
@@ -574,8 +562,8 @@ theorem c13' : ∃ u ∈ memG 9, orderOf u = 13 ∧
   have h1 := hall _ he
   have hp : powK (encode ((n * ofCode u13 * n⁻¹ : G) : Matrix (Fin 3) (Fin 3) (ZMod 3))) 13 =
       oneK := by
-    apply eq_of_ofCode_eq (powK_lt _ _) (good_powK (good_encode _) _) oneK_lt good_oneK
-    rw [ofCode_powK (good_encode _), ofCode_oneK, ofCode_encode, hy13]
+    apply eq_of_ofCode_eq (powK_lt _ _) (good_powK (KC.GL33T.good_encode _) _) oneK_lt good_oneK
+    rw [ofCode_powK (KC.GL33T.good_encode _), ofCode_oneK, ofCode_encode, hy13]
   change (powK _ 13 != oneK || bitK uM _) = true at h1
   rw [hp, bne_self_eq_false, Bool.false_or] at h1
   have := (mem_of_bit hm gu gu h1).2.2
@@ -735,7 +723,7 @@ theorem a4' : ∃ M : Subgroup G, Nat.card M = 48 ∧
     · exact hsq g3 s3
   have hNV : normalizer (memG 6 : Set G) ≤ normalizer (Vs : Set G) := by
     intro n hn
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     have hyM : n * x * n⁻¹ ∈ memG 6 := (Subgroup.mem_normalizer_iff.1 hn x).1 (hVM hx)
     have hyy : n * x * n⁻¹ * (n * x * n⁻¹) = 1 := by
@@ -749,9 +737,9 @@ theorem a4' : ∃ M : Subgroup G, Nat.card M = 48 ∧
     have h1 := hinv _ he
     have hp : mulK (encode ((n * x * n⁻¹ : G) : Matrix (Fin 3) (Fin 3) (ZMod 3)))
         (encode ((n * x * n⁻¹ : G) : Matrix (Fin 3) (Fin 3) (ZMod 3))) = oneK := by
-      apply eq_of_ofCode_eq (mulK_lt _ _) (good_mulK (good_encode _) (good_encode _)) oneK_lt
+      apply eq_of_ofCode_eq (mulK_lt _ _) (good_mulK (KC.GL33T.good_encode _) (KC.GL33T.good_encode _)) oneK_lt
         good_oneK
-      rw [ofCode_mulK (good_encode _) (good_encode _), ofCode_oneK, ofCode_encode, hyy]
+      rw [ofCode_mulK (KC.GL33T.good_encode _) (KC.GL33T.good_encode _), ofCode_oneK, ofCode_encode, hyy]
     rw [hp, bne_self_eq_false, Bool.false_or] at h1
     have := (hmemV _ h1).2.2
     rwa [ofCode_encode] at this
@@ -805,7 +793,7 @@ theorem a4' : ∃ M : Subgroup G, Nat.card M = 48 ∧
     rcases code_of_mem hmon gm1 gm2 hx with h1 | h1
     · rw [h1]; exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ h1
-  have := act_single_of_monoC (good_encode x) (hmono _ hcode) j
+  have := act_single_of_monoC (KC.GL33T.good_encode x) (hmono _ hcode) j
   rwa [ofCode_encode] at this
 
 theorem gfacts : GFacts memG where

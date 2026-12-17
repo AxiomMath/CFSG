@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherE6
 public import CFSG.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 public import CFSG.LieType.Steinberg.Isogeny.TwistedE6
 public import CFSG.LieType.CurtisTits.ExceptionalQuasisimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -134,16 +135,6 @@ theorem exists_largeEvenChevEquiv :
   · rw [largeEvenYOp_eq]
     exact hy i c
 
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center X = ⊥) : Subgroup.center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := e.surjective y
-  have hx : x ∈ Subgroup.center X := (InnerDiagSU.mem_center_iff_of_mulEquiv e).mp hy
-  rw [h, Subgroup.mem_bot] at hx
-  rw [hx, map_one]
-  exact Subgroup.one_mem _
-
 end Transport
 
 section DiagAut
@@ -198,7 +189,7 @@ theorem exists_isogeny_largeEven :
             LargeEvenYOp (Tag.cartan .E6) K i c) := by
   obtain ⟨T, hTx, hTy⟩ := exists_largeEvenChevEquiv (τ := .E6) (K := K)
   refine ⟨T.toMonoidHom.comp (e6Isogeny K), T.surjective.comp (e6Isogeny_surjective K),
-    fun u hu => ?_, center_eq_bot_of_mulEquiv T CFSG.LieType.Chevalley.center_adjointGroup_eq_bot,
+    fun u hu => ?_, center_eq_bot_congr T CFSG.LieType.Chevalley.center_adjointGroup_eq_bot,
     fun i c => ?_, fun i c => ?_⟩
   · have h1 : e6Isogeny K u = 1 := T.injective (by
       rw [map_one]
@@ -345,7 +336,7 @@ theorem largeEvenMarking_E6 {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 1 ≤ f) {
           ∀ c ∈ Subgroup.normalizer (ψ.range : Set G),
             GGPsiInnerDiag (e6Datum K) ψ c →
               ∃ φ ∈ I, LargeEvenInduces θ (fun l l' => (l' : G) = c⁻¹ * l * c) φ :=
-    ⟨K, inferInstance, inferInstance, hK, θ.symm.isSimpleGroup, nonabelian_of_mulEquiv θ hnab, θ,
+    ⟨K, inferInstance, inferInstance, hK, θ.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' θ hnab, θ,
       key⟩
   exact ⟨hcomm, ⟨.E6, 0, f⟩, ⟨hf, rfl⟩, hraw⟩
 

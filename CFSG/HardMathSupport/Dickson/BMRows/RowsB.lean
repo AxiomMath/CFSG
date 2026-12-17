@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.BMRows.Rows
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -15,10 +17,10 @@ theorem model_B
     Finite (Carrier .B) ∧ IsSimpleGroup (Carrier .B) ∧
       Nonempty (Carrier .B ≃* (TauCeti.CFSGIndex.sporadic .B).Group) ∧
       ∃ a c : Carrier .B, a * c ≠ c * a := by
-  have : Finite (Carrier .B) := CFSG.Sporadic.finite_carrier_of_ne_M .B (by decide)
-  have : IsSimpleGroup (Carrier .B) := CFSG.Sporadic.B.fam_b_simplicity
+  have : Finite (Carrier .B) := Sporadic.Catalog.finite_carrier_of_ne_M .B (by decide)
+  have : IsSimpleGroup (Carrier .B) := CFSG.Monster.B.isSimpleGroup_B
   refine ⟨inferInstance, inferInstance, CFSG.Sporadic.Bridge.B.nonempty_mulEquiv,
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple fun hp => ?_⟩
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card fun hp => ?_⟩
   have h91 : 7 * 13 ∣ Nat.card (Carrier .B) :=
     (by norm_num : 7 * 13 ∣ 7 * 13 * 17 * 19 * 31 * 47).trans
       CFSG.Sporadic.Bridge.B.six_primes_dvd

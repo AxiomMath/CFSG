@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.T2LeafOA
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.SL2BoundAut
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.GH74.GLS.Stage4.T2SL2Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGF4QGeFourOrb
 import CFSG.LocalAnalysis.StandardType.GGF4OrigRep
 import CFSG.LocalAnalysis.StandardType.GGF4QGeFourPlusAutomizer
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -130,7 +131,7 @@ theorem ggWeylReflectionGroup_of_card_le_48 [Finite G] {p : ℕ} {Bs : Subgroup 
     exact Subgroup.card_eq_one.mp (by omega)
   have hWB : GGIsWeylMatrix (CoxeterMatrix.B 3) :=
     Or.inl ⟨3, Equiv.refl _, by omega,
-      Or.inr (Or.inl ⟨by norm_num, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩
+      Or.inr (Or.inl ⟨by norm_num, (ggBCDE_reindex_refl _).symm⟩)⟩
   refine ⟨Fin 3, CoxeterMatrix.B 3, hWB,
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange), fun k => ?_⟩
   show GGIsReflection p (lam ((CoxeterMatrix.B 3).simple k))
@@ -246,7 +247,7 @@ theorem ggF4QGeFourPlusPlane_of_frame (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
     rw [ggAutomizer_eq] at h1
     exact h1
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres p (ggAutomizer L Bs ⊔ ggAutomizer K Bs) CoxeterMatrix.F₄ e :=
     ⟨hF4W, he⟩
   set φW : CoxeterMatrix.F₄.Group →* MulAut ↥Bs :=
@@ -491,7 +492,7 @@ theorem ggF4QGeFourOppPlus_plane_at (hLB : GGLBalanceInput) (hB3 : GGK0ExcB3)
   obtain ⟨εL, hεL⟩ := hεL
   obtain ⟨e, he⟩ := hWF4
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
-    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+    Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hpres : GGCoxeterPres p W CoxeterMatrix.F₄ e := ⟨hF4W, he⟩
   obtain ⟨a, ha, ha01, ha12, ha02, haL⟩ :=
     exists_f4Triple_of_weyl hpp hp2 hEl hNT hAind hpres le_sup_left εL hεL (Equiv.refl _)

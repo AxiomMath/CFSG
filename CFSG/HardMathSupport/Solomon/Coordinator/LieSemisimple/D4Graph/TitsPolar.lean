@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,44 +28,6 @@ theorem eq_bot_or_isSolvable_quotient_of_equiv {A B : Type*} [Group A] [Group B]
       QuotientGroup.congr (N.comap e.toMonoidHom) N e hmap
     exact Group.isSolvable_of_surjective (f := q.toMonoidHom) q.surjective
 
-theorem normalCore_eq_bot_of_cells {G : Type*} [Group G] (B U : Subgroup G)
-    (hUnorm : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ ∈ U) (c₀ : G)
-    (hmeet : ∀ u ∈ U, c₀ * u * c₀⁻¹ ∈ B → u = 1)
-    (hKC : ∀ k ∈ B, (∀ u ∈ U, k * u = u * k) → k ∈ U) : B.normalCore = ⊥ := by
-  have hKU : ∀ u ∈ U, u ∈ B.normalCore → u = 1 := fun u hu hK => hmeet u hu (hK c₀)
-  refine eq_bot_iff.mpr fun k hk => ?_
-  have hkB : k ∈ B := Subgroup.normalCore_le B hk
-  have hcomm : ∀ u ∈ U, k * u = u * k := by
-    intro u hu
-    have h1 : k * u * k⁻¹ * u⁻¹ ∈ B.normalCore := by
-      have h2 : u * k⁻¹ * u⁻¹ ∈ B.normalCore :=
-        (Subgroup.normalCore_normal B).conj_mem k⁻¹ (B.normalCore.inv_mem hk) u
-      simpa [mul_assoc] using B.normalCore.mul_mem hk h2
-    have h3 : k * u * k⁻¹ * u⁻¹ ∈ U := U.mul_mem (hUnorm k hkB u hu) (U.inv_mem hu)
-    have h4 := hKU _ h3 h1
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h4
-    exact h4
-  exact Subgroup.mem_bot.mpr (hKU k (hKC k hkB hcomm) hk)
-
-theorem exists_mul_mul_of_two_cells {G : Type*} [Group G] (B U : Subgroup G) (c₀ : G)
-    (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u) {a₁ a₂ : G} (h₁ : a₁ ∉ B)
-    (h₂ : a₂ ∉ B) : ∃ b ∈ B, ∃ u ∈ U, a₂ = b * a₁ * u := by
-  obtain ⟨b₁, hb₁, u₁, hu₁, rfl⟩ := (hcell a₁).resolve_left h₁
-  obtain ⟨b₂, hb₂, u₂, hu₂, rfl⟩ := (hcell a₂).resolve_left h₂
-  refine ⟨b₂ * b₁⁻¹, B.mul_mem hb₂ (B.inv_mem hb₁), u₁⁻¹ * u₂,
-    U.mul_mem (U.inv_mem hu₁) hu₂, ?_⟩
-  simp [mul_assoc]
-
-theorem exists_mul_eq_of_two_cells {G : Type*} [Group G] (B U : Subgroup G) (hUB : U ≤ B)
-    (c₀ : G) (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u) (A : Subgroup G)
-    [A.Normal] {a : G} (haA : a ∈ A) (haB : a ∉ B) (g : G) : ∃ x ∈ A, ∃ y ∈ B, g = x * y := by
-  by_cases hg : g ∈ B
-  · exact ⟨1, A.one_mem, g, hg, (one_mul g).symm⟩
-  · obtain ⟨b, hb, u, hu, hbu⟩ := exists_mul_mul_of_two_cells B U c₀ hcell haB hg
-    refine ⟨b * a * b⁻¹, ‹A.Normal›.conj_mem a haA b, b * u, B.mul_mem hb (hUB hu), ?_⟩
-    rw [hbu]
-    simp [mul_assoc]
-
 theorem eq_bot_or_isSolvable_of_two_cells {G : Type*} [Group G] (B U : Subgroup G) (hUB : U ≤ B)
     (hUnorm : ∀ b ∈ B, ∀ u ∈ U, b * u * b⁻¹ ∈ U) (c₀ : G)
     (hcell : ∀ g : G, g ∈ B ∨ ∃ b ∈ B, ∃ u ∈ U, g = b * c₀ * u)
@@ -74,7 +38,7 @@ theorem eq_bot_or_isSolvable_of_two_cells {G : Type*} [Group G] (B U : Subgroup 
   by_cases hAB : A ≤ B
   · exact Or.inl (le_bot_iff.mp (hK ▸ Subgroup.normal_le_normalCore.mpr hAB))
   · right
-    obtain ⟨a, haA, haB⟩ := IsConcreteLE.not_le_iff_exists.mp hAB
+    obtain ⟨a, haA, haB⟩ := not_le_iff_exists_mem_notMem.mp hAB
     have hfac := exists_mul_eq_of_two_cells B U hUB c₀ hcell A haA haB
     have hsurj : Function.Surjective ((QuotientGroup.mk' A).comp B.subtype) := by
       intro q

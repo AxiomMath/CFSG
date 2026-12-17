@@ -64,7 +64,7 @@ theorem isComponentOf_of_isTwoComponentAt [Finite K] {ℓ e : ℕ} (hℓ : ℓ.P
       (linPair W.val (matrixDerived_le_isometries Q W.2))) =
       centralizer ({matrixProjectiveProjection Q W} : Set (matrixProjectiveDerived Q)) := by
     change fixedSubgroup (matrixProjectiveConjugationHom Q _) = _
-    rw [matrixProjectiveConjugationHom_linPair, fixedSubgroup_conj_eq]
+    rw [matrixProjectiveConjugationHom_linPair, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
   have hq : ∀ L' : Subgroup (centralizer
       ({matrixProjectiveProjection Q W} : Set (matrixProjectiveDerived Q))),
       CFSG.IsPComponent 2 L' → CFSG.IsQuasisimple L' :=
@@ -87,7 +87,7 @@ theorem smallSource_of_quot {X : Type} [Group X] [Finite X] {L K₀ : Subgroup X
   refine smallSource_of_type hL ?_
   rcases hF with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hm⟩
   · exact Or.inr (Or.inl ⟨e.trans e7⟩)
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm⟩
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hm⟩
 
 theorem inner_split_data [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 1 ≤ e)
     (hK : Nat.card K = ℓ ^ e) (hd : 7 ≤ d) {Q : QuadraticForm K (Fin d → K)}
@@ -127,7 +127,7 @@ theorem inner_split_data [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
     have hc0 : a ≠ 0 := by
       rintro rfl
       have h0 := LinearMap.congr_fun h (Pi.single ⟨0, by omega⟩ 1)
-      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_coe,
+      rw [zero_smul, LinearMap.zero_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.map_eq_zero_iff] at h0
       simpa using congrFun h0 ⟨0, by omega⟩
     apply scalar_ne_of_ne_one Q W hw1 (Units.mk0 a hc0)
@@ -137,7 +137,7 @@ theorem inner_split_data [Finite K] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
       matrixLinearEquiv W.val v
     rw [LocalAnalysis.ComponentInitial.OddOrthogonal.matrixLinearEquiv_scalar]
     have := LinearMap.congr_fun h v
-    rw [LinearEquiv.coe_coe] at this
+    rw [LinearEquiv.coe_toLinearMap] at this
     rw [this]
     rfl
   exact split_data_of_component hℓ hℓ2 he hK (by omega) hQ _ hAO c hsquare hnonscalar hYc σ hσs
@@ -155,7 +155,7 @@ theorem false_of_quasisimple_commuting [Finite K] (Q : QuadraticForm K (Fin d �
     (hGY : ∀ g ∈ G, ∀ y ∈ Yh, g * derivedLinear Q y = derivedLinear Q y * g)
     {v : Fin d → K} (hv : v ≠ 0) (hGv : ∀ g ∈ G, g v = v) : False := by
   classical
-  have hGG : ⁅G, G⁆ = G := LocalAnalysis.ComponentInitial.commutator_self_of_isQuasisimple
+  have hGG : ⁅G, G⁆ = G := StandardType.commutator_self_eq_of_isQuasisimple
     ((AssemblyBPredicates.isQuasisimple_iff_native _).2 hG)
   have hGΩ : G ≤ (derivedLinear Q).range := by
     rw [range_derivedLinear, ← hGG]
@@ -216,7 +216,7 @@ theorem false_of_quasisimple_commuting [Finite K] (Q : QuadraticForm K (Fin d �
       ({matrixProjectiveProjection Q W} : Set (matrixProjectiveDerived Q)) ⊓
         centralizer (X : Set (matrixProjectiveDerived Q))) := φ.codRestrict _ hφr
   have hψ : Function.Injective ψ := fun a b h => hφi (congrArg Subtype.val h)
-  exact LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hG
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hG
     (Group.isSolvable_of_isSolvable_injective hψ)
 
 end CFSG.ComponentClassification.CatLeafProof.EndOddO

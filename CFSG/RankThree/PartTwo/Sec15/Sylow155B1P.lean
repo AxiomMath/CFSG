@@ -75,7 +75,7 @@ theorem le_n155_of_le_normalizer_host {A : Subgroup G} {c : G} {L : Subgroup G}
   have hN𝓠 : (V ⊔ delta A (lB A) H) ⊓
       Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y : Set G) ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hH𝓠 inf_le_left
-      (Late.le_normalizer_inf hH𝓠.1.2.2 ((le_normalizer_r hC).trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hH𝓠.1.2.2 ((le_normalizer_r hC).trans Subgroup.le_normalizer))
   have hNn := Sylow155F.le_n155_of_le_normalizer hC hE hN𝓠 inf_le_right
   exact le_sup_left.trans (hfr.trans (sup_le hH hNn))
 

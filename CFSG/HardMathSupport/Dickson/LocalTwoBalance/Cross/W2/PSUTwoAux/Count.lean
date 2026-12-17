@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryInnerPlaneKernel
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem not_all_fixed_dim (hq : ℓ ^ f = 2) (hn : 3 ≤ n)
   have hline : ∀ L ∈ lines 3 ↥Ahat, Module.finrank K (lineSpace ρ (idForm h n) L) +
       Module.finrank K (fixedSpace ρ ⊤) = n - 2 := by
     intro L hL
-    obtain ⟨x, hxL, hx1⟩ := exists_ne_one_mem hP.prime (mem_lines.mp hL)
+    obtain ⟨x, hxL, hx1⟩ := Curtis.Coordinator.Plane.exists_ne_one_of_card_prime hP.prime (mem_lines.mp hL)
     have h1 := ker_act_sub_one_eq ρ hP hpK hρm hB hBl (mem_lines.mp hL) hxL hx1
     have h2 := hfix (x : gramSU h (idGram K n)) x.2 (fun h' => hx1 (Subtype.ext h'))
     have h3 : LinearMap.ker (act ρ x - 1) = LinearMap.ker (Matrix.toLin'

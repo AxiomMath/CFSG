@@ -100,7 +100,7 @@ theorem exists_ell (ν00 ν01 ν10 ν11 : F)
           (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) *ᵥ v = _
       rw [← toLinEquiv_apply, MulEquiv.apply_symm_apply]
       rfl
-    rw [e, Q_coords, Q_coords]
+    rw [e, quadMinus_three_apply, quadMinus_three_apply]
     simp only [Pi.add_apply, nMap_inl, nMap_inr_inl, nMap_n0, nMap_n1, add_zero]
     linear_combination hiso (v (Sum.inr (Sum.inr 0))) (v (Sum.inr (Sum.inr 1)))
 
@@ -252,14 +252,14 @@ theorem rho_trivial (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
       b * gv g (nVec F 0) (Sum.inr (Sum.inr 0)) * gv g (nVec F 0) (Sum.inr (Sum.inr 1)) +
       c * (gv g (nVec F 0) (Sum.inr (Sum.inr 1))) ^ 2 = 1 := by
     have h := hiso (nVec F 0)
-    rw [Q_coords, Q_coords, hV (nVec F 0) idx0, hV (nVec F 0) idx1] at h
+    rw [quadMinus_three_apply, quadMinus_three_apply, hV (nVec F 0) idx0, hV (nVec F 0) idx1] at h
     simp only [nVec_inl, nVec_inr_inl, nVec_00, nVec_01] at h
     linear_combination h
   have hQn1 : (gv g (nVec F 1) (Sum.inr (Sum.inr 0))) ^ 2 +
       b * gv g (nVec F 1) (Sum.inr (Sum.inr 0)) * gv g (nVec F 1) (Sum.inr (Sum.inr 1)) +
       c * (gv g (nVec F 1) (Sum.inr (Sum.inr 1))) ^ 2 = c := by
     have h := hiso (nVec F 1)
-    rw [Q_coords, Q_coords, hV (nVec F 1) idx0, hV (nVec F 1) idx1] at h
+    rw [quadMinus_three_apply, quadMinus_three_apply, hV (nVec F 1) idx0, hV (nVec F 1) idx1] at h
     simp only [nVec_inl, nVec_inr_inl, nVec_10, nVec_11] at h
     linear_combination h
   have hpol : b * (gv g (nVec F 0) (Sum.inr (Sum.inr 0)) * gv g (nVec F 1) (Sum.inr (Sum.inr 1)) +

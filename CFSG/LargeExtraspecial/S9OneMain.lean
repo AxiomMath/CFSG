@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S9FusB
 public import CFSG.LargeExtraspecial.S8CorBApply
 public import CFSG.LargeExtraspecial.S9OneB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -75,7 +77,7 @@ theorem isPGroup_Nbar_of_spCase (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo 
   have h1 := hNQ.sq n n.2
   rw [Subgroup.coe_pow, show (2 : ℕ) ^ 2 = 2 * 2 from rfl, pow_mul, pow_two, OneMemClass.coe_one]
   rw [← pow_two] at h1
-  rcases S8.eq_one_or_eq_of_mem_zpowers htt h1 with h2 | h2
+  rcases mem_zpowers_involution htt h1 with h2 | h2
   · rw [h2, one_mul]
   · rw [h2, htt]
 
@@ -88,7 +90,7 @@ theorem four_lt_width_of_spCase (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
   have hle : zpowers t ≤ S.Lbar g ⊓ Nbar S g t := by
     rw [zpowers_le]
-    exact ⟨ht, self_mem_Nbar H ht⟩
+    exact ⟨ht, S5.mem_Nbar_self H ht⟩
   have hlt : Nat.card (zpowers t) < Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (Ne.symm hA))
   rw [Nat.card_zpowers, hto, hcard] at hlt

@@ -22,7 +22,7 @@ open CertificateChecks.KernelSporSch
 theorem repF_unpack {P : Nat} {g : Equiv.Perm (Fin 3850)} (h : Rep 3850 (unpack 3850 12 P) g) :
     RepF 3850 (fun x => pg 12 (mask 12) P x) g := fun x hx => by
   change pg 12 (mask 12) P x = _
-  rw [← Orb.unpack_get hx]
+  rw [← SporSch.unpack_getT hx]
   exact h ⟨x, hx⟩
 
 noncomputable abbrev T (k : Nat) : Equiv.Perm (Fin 3850) := tp 3850 (hsCentTbl k)
@@ -51,20 +51,12 @@ noncomputable def gP (k : Nat) : Equiv.Perm (Fin 3850) :=
   if k % 4 = 0 then hsGen 0 else if k % 4 = 1 then (hsGen 0)⁻¹ else if k % 4 = 2 then hsGen 1
     else (hsGen 1)⁻¹
 
-theorem nIf_eq (c : Bool) (a b : Nat) : Bool.rec (motive := fun _ => Nat) b a c = if c then a else b := by
-  cases c <;> rfl
-
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · exact (decide_eq_false fun e => by rw [Nat.beq_eq.mpr e] at h; exact Bool.noConfusion h).symm
-  · exact (decide_eq_true (Nat.eq_of_beq_eq_true h)).symm
-
 theorem LP_rep (k : Nat) : RepF 3850 (LP k) (gP k) := by
   have hk := Nat.mod_lt k (show 0 < 4 by norm_num)
   have e : LP k = fun x => pg 12 (mask 12) (lp (k % 4)) x := rfl
   rw [e]
   unfold lp gP
-  simp only [nIf_eq, beq_dec, decide_eq_true_eq]
+  simp only [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec, decide_eq_true_eq]
   by_cases h0 : k % 4 = 0
   · simp only [h0, ite_true]
     exact (a_rep 0 (by norm_num)).1
@@ -114,13 +106,11 @@ section HS
 
 noncomputable abbrev E (F : Nat) : Equiv.Perm (Fin 3850) := PHSCount.E F
 
-theorem P_eq : hsP = hsChain.originalSubgroup := hsP_eq_original
-
 theorem E_rep' {F : Nat} (hF : nfValidK 4 PHSC.LR F = true) : RepF 3850 (nfp F) (E F) :=
   PHSCount.E_rep hF
 
 theorem E_mem' {F : Nat} (hF : nfValidK 4 PHSC.LR F = true) : E F ∈ hsP := by
-  rw [P_eq]
+  rw [CFSG.Sporadic.Schreier.hsP_eq_original]
   exact PHSCount.E_mem hF
 
 theorem valid_parts : (∀ j < 22, nfValidK 4 PHSC.LR (bndAt j).2.1 = true) ∧
@@ -208,7 +198,7 @@ theorem Z0_move : Z0 ⟨5, by norm_num⟩ ≠ ⟨5, by norm_num⟩ := fun h => u
 theorem U_notMem : hsU ∉ hsP := by
   intro hU
   have hZ : Z0 ∈ hsP := hsP.mul_mem (E_mem' valid_parts.2.2) hU
-  rw [P_eq] at hZ
+  rw [CFSG.Sporadic.Schreier.hsP_eq_original] at hZ
   exact Z0_move (by rw [hs_baseFaithful Z0 hZ Z0_fix]; rfl)
 
 theorem U_conj : ∀ p ∈ hsP, hsU * p * hsU⁻¹ ∈ hsP := by
@@ -237,7 +227,7 @@ theorem faithR : BaseFaithful hsR bsR := by
   have hfix4 : ∀ x : Fin 3850, (x : Nat) ∈ PairHS.bs → h x = x := fun x hx =>
     hfix x (by simp [bsR, PairHS.bs] at hx ⊢; omega)
   rcases memR.1 hR with hP | hPu
-  · rw [P_eq] at hP
+  · rw [CFSG.Sporadic.Schreier.hsP_eq_original] at hP
     exact hs_baseFaithful h hP hfix4
   · exfalso
     have hq : h * Z0⁻¹ ∈ hsP := by
@@ -245,7 +235,7 @@ theorem faithR : BaseFaithful hsR bsR := by
         rw [Z0, mul_inv_rev, U_inv, mul_assoc]
       rw [e]
       exact hsP.mul_mem hPu (hsP.inv_mem (E_mem' valid_parts.2.2))
-    rw [P_eq] at hq
+    rw [CFSG.Sporadic.Schreier.hsP_eq_original] at hq
     have h1 := hs_baseFaithful _ hq fun x hx => by
       have hzi : Z0⁻¹ x = x := by
         rw [Equiv.Perm.inv_eq_iff_eq]
@@ -268,7 +258,7 @@ theorem eqR {f g : Nat → Nat} {x y : Equiv.Perm (Fin 3850)} (hf : RepF 3850 f 
 
 theorem P_le_R : hsP ≤ hsR := le_sup_left
 
-theorem U_mem_R : hsU ∈ hsR := mem_sup_right (mem_zpowers hsU)
+theorem U_mem_R : hsU ∈ hsR := Subgroup.mem_sup_right (mem_zpowers hsU)
 
 theorem hs_trans : ∀ x y : Fin 3850, ∃ p ∈ hsP, p x = y := by
   have h0 : 0 < hsChain.baseCount := by rw [hsChain_baseCount]; norm_num
@@ -313,7 +303,7 @@ noncomputable def gC (r k : Nat) : Equiv.Perm (Fin 3850) :=
 
 theorem cb_ncg (r : Nat) (hr : r < 4) : 0 < ncg r ∧ cb r + ncg r ≤ 39 ∧ 1 ≤ cb r := by
   unfold cb ncg
-  simp only [nIf_eq, beq_dec, decide_eq_true_eq]
+  simp only [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec, decide_eq_true_eq]
   interval_cases r <;> simp
 
 theorem ct_spec (r k : Nat) (hr : r < 4) : ∃ j < ncg r, ct r k = cb r + j :=
@@ -328,7 +318,7 @@ theorem LC_rep (r k : Nat) (hr : r < 4) : RepF 3850 (LC r k) (gC r k) := by
   have e : LC r k = fun x => if k % 2 = 0 then tv (ct r k) x else ti (ct r k) x := by
     funext x
     unfold LC
-    rw [nIf_eq, beq_dec]
+    rw [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec]
     simp only [decide_eq_true_eq]
     rfl
   rw [e]
@@ -671,7 +661,7 @@ theorem LS_rep (k : Nat) : RepF 3850 (LS k) (gS k) := by
   have e : LS k = fun x => if k % 2 = 0 then tv (st k) x else ti (st k) x := by
     funext x
     unfold LS
-    rw [nIf_eq, beq_dec]
+    rw [CFSG.KC.SlpM.chk_nIf, CFSG.KS.Raw.Orb.beq_dec]
     simp only [decide_eq_true_eq]
     rfl
   have hk : st k < 43 := by have := st_lt k; omega
@@ -766,7 +756,7 @@ theorem s_at {i : Nat} (hi : i < 1024) :
   have h := sB_all (i / 64) (show i / 64 < 16 by omega) ((i / 8) % 8)
     (show (i / 8) % 8 < 8 from Nat.mod_lt _ (by norm_num))
   unfold sB at h
-  rw [strictB_val] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hi0 : Nat.mul (Nat.add (Nat.mul (i / 64) 8) ((i / 8) % 8)) 8 + i % 8 = i := by
     change ((i / 64) * 8 + (i / 8) % 8) * 8 + i % 8 = i
     omega
@@ -825,7 +815,7 @@ theorem s_parts {i : Nat} (hi : i < 1024) :
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   refine ⟨Nat.eq_of_beq_eq_true h1, fun l hl => ?_, fun hc => ?_⟩
   · have := allN_spec h3 l hl
-    rw [strictB_val] at this
+    rw [CFSG.KS.PF.strictB_eqP] at this
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 this
     exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
   · rw [show bAnd(eqOnL bsR (fun x => wv LS (HSD.sw.getD i []) (wv LS (HSD.sw.getD i []) x))

@@ -11,12 +11,6 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.RankThree.
 
 variable {F : Type} [Field F] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F}
 
-omit [Field F] in
-private theorem b2_fam_inl (j : Fin 3) : fam a b (Sum.inl j) = a j := rfl
-
-omit [Field F] in
-private theorem b2_fam_inr (j : Fin 3) : fam a b (Sum.inr j) = b j := rfl
-
 @[expose] def Herm (σ : F ≃+* F) : Submodule (Fσ σ) (Matrix (Fin 3) (Fin 3) F) where
   carrier := {H | cT σ H = H}
   add_mem' {H H'} hH hH' := by
@@ -30,10 +24,6 @@ private theorem b2_fam_inr (j : Fin 3) : fam a b (Sum.inr j) = b j := rfl
     show cT σ ((c : F) • H) = (c : F) • H
     rw [cT_smul, (hH : cT σ H = H), (c.2 : σ c = c)]
 
-private theorem b2_cT_zero : cT σ (0 : Matrix (Fin 3) (Fin 3) F) = 0 := by
-  ext i j
-  simp [cT_apply]
-
 theorem cT_nonsing_inv {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι F)
     (hA : A.det ≠ 0) : (cT σ A)⁻¹ = cT σ A⁻¹ := by
   apply Matrix.inv_eq_right_inv
@@ -46,7 +36,7 @@ theorem uU_unitary [CharP F 2] {H : Matrix (Fin 3) (Fin 3) F} (hH : cT σ H = H)
     ext i j
     rw [Matrix.add_apply, Matrix.zero_apply]
     exact CharTwo.add_self_eq_zero _
-  rw [cT_fromBlocks, cT_one, b2_cT_zero, hH]
+  rw [cT_fromBlocks, cT_one, blk1_cT_zero, hH]
   unfold Jm
   simp only [Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, Matrix.one_mul,
     Matrix.mul_one, zero_add, add_zero]
@@ -65,7 +55,7 @@ theorem levi_unitary (hσ : ∀ c, σ (σ c) = c) {A : Matrix (Fin 3) (Fin 3) F}
   have hY : cT σ ((cT σ A)⁻¹) * A = 1 := by
     rw [cT_nonsing_inv A hA, cT_cT hσ, Matrix.nonsing_inv_mul A (isUnit_iff_ne_zero.mpr hA)]
   have hX : cT σ A * (cT σ A)⁻¹ = 1 := Matrix.mul_nonsing_inv (cT σ A) (isUnit_iff_ne_zero.mpr hcA)
-  rw [cT_fromBlocks, b2_cT_zero]
+  rw [cT_fromBlocks, blk1_cT_zero]
   unfold Jm
   simp only [Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_one, zero_add, add_zero]
   rw [hX, hY]
@@ -100,7 +90,7 @@ private theorem b2_gm_col (g : SUid σ 6) (j : Fin 3) (hg : g • a j = a j) (q 
     rw [fb_apply]
     exact hg
   have h1 := gm_repr hσ hf g (fb hσ hf (Sum.inl j))
-  rw [hfb, Basis.repr_self, Finsupp.single_eq_pi_single, Matrix.mulVec_single_one] at h1
+  rw [hfb, Basis.repr_self, Finsupp.coe_single, Matrix.mulVec_single_one] at h1
   exact (congrFun h1 q).symm
 
 theorem mem_PtStab_iff [CharP F 2] (g : SUid σ 6) :
@@ -118,7 +108,7 @@ theorem mem_PtStab_iff [CharP F 2] (g : SUid σ 6) :
       ext (i | i) (j | j) <;> simp [hcol, Pi.single_apply, Matrix.one_apply, Matrix.of_apply]
     have hu := gm_unitary hσ hf g
     rw [hblk] at hu
-    simp only [cT_fromBlocks, cT_one, b2_cT_zero, Jm, Matrix.fromBlocks_multiply,
+    simp only [cT_fromBlocks, cT_one, blk1_cT_zero, Jm, Matrix.fromBlocks_multiply,
       Matrix.fromBlocks_inj, Matrix.mul_zero, Matrix.zero_mul, Matrix.one_mul, Matrix.mul_one,
       zero_add, add_zero] at hu
     obtain ⟨-, hD, -, hBB⟩ := hu
@@ -139,7 +129,7 @@ theorem mem_PtStab_iff [CharP F 2] (g : SUid σ 6) :
       intro j
       have h := smul_fam hσ hf (uU hσ hf H hH) (Sum.inl j)
       rw [gm_uU, Fintype.sum_sum_type] at h
-      simpa [b2_fam_inl, b2_fam_inr, Matrix.one_apply, ite_smul, Matrix.fromBlocks_apply₁₁,
+      simpa [CFSG.RankThree.GF2n.Smith81.S81V.fam_inl, CFSG.RankThree.GF2n.Smith81.S81V.fam_inr, Matrix.one_apply, ite_smul, Matrix.fromBlocks_apply₁₁,
         Matrix.fromBlocks_apply₂₁] using h
     have hker : Wa a ≤ LinearMap.ker (gLin (uU hσ hf H hH) - LinearMap.id) := by
       unfold Wa

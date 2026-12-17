@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPureAssembly
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Lift
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairBlocks
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -23,19 +26,6 @@ omit [Finite G] in
 theorem mem_barM_iff {X : Subgroup G} {x : ↥M ⧸ CFSG.pCore 2 ↥M} :
     x ∈ barM M X ↔ ∃ m : ↥M, (m : G) ∈ X ∧ QuotientGroup.mk' (CFSG.pCore 2 ↥M) m = x := by
   simp only [barM, Subgroup.mem_map, Subgroup.mem_subgroupOf]
-
-theorem mem_centralizer_conj_of_mem_normalizer {Y : Type*} [Group Y] {L : Subgroup Y} {g : Y}
-    (hg : g ∈ Subgroup.normalizer (L : Set Y)) {c : Y} (hc : c ∈ Subgroup.centralizer (L : Set Y)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (L : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hl' : g⁻¹ * l * g ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) l).mp hl
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hc _ hl'
-  calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * l := by group
 
 theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.barM_inf_centralizer_eq_bot (h : AGLPair 3 M H R)
     (hH : Open.pRank 3 H = 2)
@@ -73,7 +63,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.barM_inf_centralizer_eq_bot (h : AGLP
       rw [← map_inv, ← map_mul, ← map_mul]
       rfl
     rw [e]
-    exact mem_centralizer_conj_of_mem_normalizer hst' hwC
+    exact centralizer_normalized hst' hwC
   have hWn : H ⊓ M ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (W : Set G) := by
     intro n hn
     rw [Subgroup.mem_normalizer_iff]
@@ -144,7 +134,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.exists_survivor_of_irreducible (h : A
   have hBH : Open.pRank 3 Bb ≤ 2 := (h.pRank_barM_normalizer_le h3 (by decide)).trans hH.le
   have hR2 : 2 ≤ Open.pRank 3 R :=
     le_pRank_of_isElemAbelian h3 hRel (by rw [hR9]; norm_num : Nat.card R = 3 ^ 2)
-  have hRel' : IsElemAbelian 3 (barM M R) := CFSG.AGLEmbeddingD2.isElemAbelian_barM hRel
+  have hRel' : IsElemAbelian 3 (barM M R) := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hRel
   have hRB : barM M R ≤ Bb := barM_mono fun r hr => by
     rw [h.normalizer_twoCore_H]
     exact h.le_H hr
@@ -156,9 +146,9 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.exists_survivor_of_irreducible (h : A
   have hrE : Open.pRank 3 M ≤ Open.pRank 3 E :=
     le_csSup (CFSG.PreuniquenessRankFour.Helpers.pRank_bddAbove 3 h3 E) ⟨E, le_rfl, hE, hEcard⟩
   have hEb' : Open.pRank 3 Eb = Open.pRank 3 E := pRank_barM_eq h3 (by decide) M E hEM
-  have hEbel : IsElemAbelian 3 Eb := CFSG.AGLEmbeddingD2.isElemAbelian_barM hE
+  have hEbel : IsElemAbelian 3 Eb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hE
   have hu3 : ∀ u ∈ Eb, IsPGroup 3 (Subgroup.zpowers u) := fun u hu =>
-    isPGroup_zpowers_of_pow_eq_one (hEbel.2 u hu)
+    isPGroup_zpowers_four (hEbel.2 u hu)
   have hEN : ∀ L : Subgroup G, IsWeakSBlock M S L →
       Eb ≤ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun L hL u hu =>
     h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL (hu3 u hu)
@@ -166,7 +156,7 @@ theorem _root_.CFSG.AGLEmbeddingD2.AGLPair.exists_survivor_of_irreducible (h : A
       Eb ≤ barM M L ⊔ Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     fun L hL u hu => hout L hL u (hEN L hL hu) (hu3 u hu)
   have hR3 : ∀ x ∈ barM M R, IsPGroup 3 (Subgroup.zpowers x) := fun x hx =>
-    isPGroup_zpowers_of_pow_eq_one (hRel'.2 x hx)
+    isPGroup_zpowers_four (hRel'.2 x hx)
   have hRN : ∀ L : Subgroup G, IsWeakSBlock M S L →
       barM M R ≤ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun L hL x hx =>
     h.mem_normalizer_weakSBlock_of_isPGroup hH hthree hL (hR3 x hx)

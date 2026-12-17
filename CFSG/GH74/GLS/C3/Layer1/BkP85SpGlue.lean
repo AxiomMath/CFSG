@@ -13,13 +13,6 @@ section Cent
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_centralizer_conj (x g : G) :
-    Nat.card ↥(centralizer ({g⁻¹ * x * g} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-  have h := Stage1.Thm2.Recip.map_centralizer_singleton_conj x g⁻¹
-  rw [inv_inv] at h
-  rw [← h, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
-
 theorem two_adic_dom {M : Subgroup G} {x w : G} (hxM : x ∈ M) (hwM : w ∈ M)
     (hx2 : orderOf x = 2) (hw2 : orderOf w = 2) (hCx : centralizer ({x} : Set G) ≤ M)
     (hcard : Nat.card ↥(centralizer ({w} : Set G)) = Nat.card ↥(centralizer ({x} : Set G))) :
@@ -175,7 +168,7 @@ theorem exists_odd_normal_seven {M : Subgroup G} {x w g : G} (hxM : x ∈ M) (hw
           (fun b => ((hmemN₁ b).1 b.2).2.2)
       have hφ : Function.Injective φ := fun b c h =>
         Subtype.ext ((MulAut.conj g).injective (congrArg Subtype.val h))
-      exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.card_dvd_of_injective φ hφ)
+      exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (Subgroup.card_dvd_of_injective φ hφ)
     have hmap : Nat.card ↥(imgM M N₁) ∣ Nat.card ↥(N₁.subgroupOf M) :=
       Subgroup.card_map_dvd _ _
     have h2 : Nat.card ↥(N₁.subgroupOf M) = Nat.card ↥N₁ :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A764c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,25 +53,6 @@ theorem mem_sup_zpowers_of_sq {U H : Subgroup G} (hUc : ∀ a ∈ U, ∀ b ∈ U
     exact ⟨huU, Or.inr (by rw [hu2]; exact one_mem _)⟩
   exact (hle hx).2
 
-theorem mem_sup_of_comm {U A B : Subgroup G} (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a)
-    (hAU : A ≤ U) (hBU : B ≤ U) {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hAB : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      rw [hUc a (hAU ha) b (hBU hb), mul_inv_cancel_right]
-      exact hb
-    · intro hb
-      have hbU : b ∈ U := by
-        have := mul_mem (mul_mem (inv_mem (hAU ha)) (hBU hb)) (hAU ha)
-        simpa [mul_assoc] using this
-      rwa [hUc a (hAU ha) b hbU, mul_inv_cancel_right] at hb
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hAB] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem sl24_fix_conj (h₀ X : SL(2, F4)) (p : Fin 2 → F4)
     (hX : ((h₀ * X * h₀⁻¹ : SL(2, F4)) : Matrix (Fin 2) (Fin 2) F4).mulVec p = p) :
     (X : Matrix (Fin 2) (Fin 2) F4).mulVec (((h₀⁻¹ : SL(2, F4)) : Matrix (Fin 2) (Fin 2) F4).mulVec
@@ -99,14 +81,6 @@ theorem coe_swap_upper (a : F4) :
     coe_swap24, coe_upper24, f4_swap_upper]
 
 variable [Finite G] {T L V : Subgroup G}
-
-theorem mem_normalizer_of_forall_conj_mem {X : Subgroup G} {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [← conjSub_eq_self_iff]
-  refine conjSub_eq_of_le fun x hx => ?_
-  rw [mem_conjSub] at hx
-  have := h _ hx
-  rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
 
 namespace Ctx764
 
@@ -163,7 +137,7 @@ theorem comm_sup_eq :
     have hu0 : v₀ ∈ (u0 T V) := (l24_ker_iff hβk _).mp h1
     rw [← inf_u0_eq C.hyp C.hMod C.h63 C.hF]
     exact ⟨hv₀V, hu0⟩
-  obtain ⟨h₀, hh₀⟩ := sl24_transitive' _ _ f4_e1_ne hp0
+  obtain ⟨h₀, hh₀⟩ := L14333.sl2_exists_mulVec_eq _ _ CFSG.Quasithin.H13.L32A.e0_ne_zero hp0
   obtain ⟨w, hw⟩ := hπs (h₀ * swap24 * h₀⁻¹)
   have hwH : (w : G) ∈ hz T V := hKH w.2
   have hfix : ∀ A : SL(2, F4), (A : Matrix (Fin 2) (Fin 2) F4).mulVec
@@ -210,7 +184,7 @@ theorem comm_sup_eq :
     intro o ho
     refine hnorm o fun c hc => ?_
     exact Subgroup.mem_sup_left (Subgroup.mem_sup_right
-      (C.comm_Q (pCoreOf_kz_le (T := T) (V := V) ho) (hC'U hc)))
+      (C.comm_Q (pCoreOf_kz_le_QH (T := T) (V := V) ho) (hC'U hc)))
   have hKN : kz T V ≤ Subgroup.normalizer (C' : Set G) := by
     intro k hk
     obtain ⟨r₁, r₂, r₃, r₄, hr₁, hr₂, hr₃, hr₄, o, ho, hko⟩ :=
@@ -223,8 +197,8 @@ theorem comm_sup_eq :
   have hsupU : C' ⊔ (u0 T V) = (fsuU T V) := by
     refine eq_fsuU_of_lt C.hyp C.hMod C.h63 le_sup_right (sup_le hC'U hU0U) ?_ fun e => ?_
     · intro k hk
-      rw [← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr (hKN hk),
-        conjSub_eq_self_iff.mpr (hKU0 hk)]
+      rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKN hk),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKU0 hk)]
     · apply hdSU0
       rw [← e]
       exact (hdS.trans le_sup_left).trans le_sup_left
@@ -278,11 +252,11 @@ theorem comm_sup_eq :
           (Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hKV1 hk) _).mp h1))
     have hKA : kz T V ≤ Subgroup.normalizer ((C' ⊔ H₀ : Subgroup G) : Set G) := by
       intro k hk
-      rw [← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr (hKN hk),
-        conjSub_eq_self_iff.mpr (hKH₀ hk)]
+      rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKN hk),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (hKH₀ hk)]
     have hyA : y ∉ (C' ⊔ H₀) := by
       intro hy
-      obtain ⟨c, hc, h, hh, rfl⟩ := mem_sup_of_comm C.hUc hC'U (hH₀b.trans hU0U) hy
+      obtain ⟨c, hc, h, hh, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc hC'U (hH₀b.trans hU0U) hy
       apply hH₀y
       have hc0 : c ∈ (u0 T V) := by
         have := mul_mem hyU0 (inv_mem (hH₀b hh))
@@ -323,7 +297,7 @@ theorem comm_sup_eq :
   have hCU0 : C' ⊓ (u0 T V) ≤ D := by
     intro c hc
     obtain ⟨hcC, hcU0⟩ := Subgroup.mem_inf.mp hc
-    obtain ⟨d, hd, e, he, rfl⟩ := mem_sup_of_comm C.hUc hDU hDwU hcC
+    obtain ⟨d, hd, e, he, rfl⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup C.hUc hDU hDwU hcC
     rw [hDw, mem_conjSub] at he
     obtain ⟨e', he', rfl⟩ : ∃ e' ∈ D, e = (w : G) * e' * (w : G)⁻¹ :=
       ⟨(w : G)⁻¹ * e * (w : G), he, by group⟩

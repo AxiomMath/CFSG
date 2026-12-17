@@ -101,7 +101,7 @@ theorem phiV_act [Finite G] (h : Hyp331 G T M L D) (hαs : Function.Surjective �
   have e1 : toV hQe hVQ ⟨_, hv⟩ = ρ (α l) (toV hQe hVQ v) := by
     rw [hαv]
     apply Subtype.ext
-    rw [FLc.conjAct_coe]
+    rw [SimsF5.tr_conjAct_apply]
     show (rhoQ hQe hαs hαk hPQ σ v.1).val = (l : G) * v.1.val * (l : G)⁻¹
     rw [hρ, rhoL_apply_val]
   have hmem : ρ (α l) ((toComm hcomm (toV hQe hVQ v) :

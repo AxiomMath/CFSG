@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenPlaneClsGlue
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenQuasi
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -22,7 +23,7 @@ variable {S G : Type*} [Group S] [Group G]
 theorem of_congr (e : S ≃* G) {β : MulAut S} (h : CompNormal (MulAut.congr e β)) :
     CompNormal β := by
   intro J hJ t ht
-  have hfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e β
+  have hfix := GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e β
   have hJ' : IsComponentOf (J.map (e : S →* G)) (fixSubgroup (MulAut.congr e β)) := by
     rw [hfix]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
@@ -52,7 +53,7 @@ theorem compNormal_of_normal_quasisimple {S : Type*} [Group S] [Finite S] {β : 
     CompNormal β := by
   have hNc : IsComponentOf N (fixSubgroup β) :=
     ⟨hNC, CFSG.Open.IsSubnormal.step hNC inferInstance (CFSG.Open.IsSubnormal.refl _),
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hNq⟩
+      T263.DX.open_of_native hNq⟩
   have heq : ∀ K : Subgroup S, IsComponentOf K (fixSubgroup β) → K = N := fun K hK =>
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.eq_of_isComponentOf_of_perfect_le hNc
       (fun P hPC hP =>
@@ -72,7 +73,7 @@ theorem compNormal_of_isSimpleGroup {S : Type*} [Group S] [Finite S] {β : MulAu
     induction b using QuotientGroup.induction_on with | H b => ?_
     exact QuotientGroup.eq.2 (Subgroup.mem_subgroupOf.2 (a⁻¹ * b).2)
   exact compNormal_of_normal_quasisimple le_rfl
-    (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hs hnc)
+    (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc)
     inferInstance
 
 section Plane

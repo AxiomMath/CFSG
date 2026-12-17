@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclicLabels
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionFixedFourGroupTransport
 public import CFSG.RankThree.SteinbergR3ESuzukiFieldSplitting
 public import CFSG.RankThree.PartTwo.KFacts.AutSz
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,15 +46,15 @@ theorem ggRawInnField_suzuki (ha : 1 ≤ a)
       (LargeEvenMatFieldImage (LargeEvenCenterMk (LargeEvenSzGroup a K))) := by
   suffices key : ∀ H : Subgroup (GL (Fin 4) K), H = suzukiGroup a K →
       GGRawInnField p (LargeEvenCenterQuot H) (LargeEvenInnSet _)
-        (LargeEvenMatFieldImage (LargeEvenCenterMk H)) from key _ (largeEvenSzGroup_eq a K)
+        (LargeEvenMatFieldImage (LargeEvenCenterMk H)) from key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   rintro H rfl
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   refine ggRawInnField_of_subgroup hp (MulAut.conj : _ →* MulAut _).range (MonoidHom.coe_range _)
     (fun r => ⟨r, rfl⟩) fun f hf hfI => ?_
   obtain ⟨σ, hσ⟩ := congr_field_eq_sz hZ hf
   have hin : szFieldAut a K σ ∈ inner (suzukiGroup a K) := by
     rw [← hσ]
-    exact (CFSG.LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff _ f).mpr hfI
+    exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv _ f).mpr hfI
   have h1 := CFSG.RankThree.Automorphisms.eq_one_of_szFieldAut_mem_inner ha hK hin
   rw [h1, map_one] at hσ
   exact (MulAut.congr (centerQuotEquivOfBot hZ)).injective (hσ.trans (map_one _).symm)
@@ -64,9 +65,9 @@ theorem ggRawPCyclic_suzuki (ha : 1 ≤ a)
       (LargeEvenMatFieldImage (LargeEvenCenterMk (LargeEvenSzGroup a K))) := by
   suffices key : ∀ H : Subgroup (GL (Fin 4) K), H = suzukiGroup a K →
       GGRawPCyclic p (LargeEvenCenterQuot H) (LargeEvenInnSet _)
-        (LargeEvenMatFieldImage (LargeEvenCenterMk H)) from key _ (largeEvenSzGroup_eq a K)
+        (LargeEvenMatFieldImage (LargeEvenCenterMk H)) from key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   rintro H rfl
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have := (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hK).1
   have hO : GGOutCyclic (suzukiGroup a K) :=
     ggOutCyclic_of_hom (QuotientGroup.mk' (inner _)) (QuotientGroup.mk'_surjective _)
@@ -82,16 +83,16 @@ theorem exists_conj_mul_field_suzuki (ha : 1 ≤ a)
   suffices key : ∀ H : Subgroup (GL (Fin 4) K), H = suzukiGroup a K →
       ∀ φ : MulAut (LargeEvenCenterQuot H), ∃ u ∈ LargeEvenInnSet (LargeEvenCenterQuot H),
         ∃ f ∈ Subgroup.closure (LargeEvenMatFieldImage (LargeEvenCenterMk H)), φ = u * f from
-    key _ (largeEvenSzGroup_eq a K) φ
+    key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K) φ
   rintro H rfl φ
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   obtain ⟨g, σ, hgσ⟩ := CFSG.RankThree.PartTwo.KFacts.exists_conj_mul_szFieldAut ha hK
     (MulAut.congr (centerQuotEquivOfBot hZ) φ)
   refine ⟨MulAut.conj ((centerQuotEquivOfBot hZ).symm g), ⟨_, rfl⟩,
     (MulAut.congr (centerQuotEquivOfBot hZ)).symm (szFieldAut a K σ),
     Subgroup.subset_closure (symm_szFieldAut_mem hZ σ), ?_⟩
   apply (MulAut.congr (centerQuotEquivOfBot hZ)).injective
-  rw [map_mul, MulEquiv.apply_symm_apply, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+  rw [map_mul, MulEquiv.apply_symm_apply, congr_conj_eq, MulEquiv.apply_symm_apply]
   exact hgσ
 
 end RawAutSz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Cls
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,7 +24,7 @@ theorem mem_aT {s : G} (hs : s ∈ S) (hsT : s ∉ T) : a⁻¹ * s ∈ T :=
   (F.S_cases s hs).resolve_left hsT
 
 theorem a_P_a_inv {p : G} (hp : p ∈ T ⊓ K) : a * p * a⁻¹ ∈ conjugate (T ⊓ K) a := by
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have e : a * (a * p * a⁻¹) * a⁻¹ = (a * a) * p * (a * a)⁻¹ := by group
   rw [e]
   exact F.core.P_norm _ F.core.a_sq_mem p hp
@@ -40,7 +41,7 @@ theorem swap_P' {s w : G} (hs : s ∈ S) (hsT : s ∉ T) (hw : w ∈ conjugate (
   have hτ := F.mem_aT hs hsT
   have e : s * w * s⁻¹ = a * ((a⁻¹ * s) * w * (a⁻¹ * s)⁻¹) * a⁻¹ := by group
   rw [e]
-  exact mem_conjugate_iff'.1 (F.core.conj_norm F.core.P_norm _ hτ w hw)
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (F.core.conj_norm F.core.P_norm _ hτ w hw)
 
 theorem T_central_x : ∀ t ∈ T, t * x * t⁻¹ = x := fun t ht => by
   have h := Subgroup.mem_centralizer_singleton_iff.1 (F.T_le_C ht)
@@ -48,7 +49,7 @@ theorem T_central_x : ∀ t ∈ T, t * x * t⁻¹ = x := fun t ht => by
 
 theorem T_central_z [Finite G] : ∀ t ∈ T, t * z * t⁻¹ = z := fun t ht => by
   have ht' : t ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ ht
-  obtain ⟨p, hp, q, hq, rfl⟩ := CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
+  obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
   have h1 : p * z = z * p := F.z_central p hp
   have h2 : q * z = z * q := (F.core.comm_P_conj z F.z_mem q hq).symm
   calc p * q * z * (p * q)⁻¹ = p * (q * z) * q⁻¹ * p⁻¹ := by group
@@ -79,7 +80,7 @@ theorem exists_conj_of_involutions [Finite G] {s s' : G} (hs : s ∈ S) (hsT : s
     rw [e]
     exact F.core.a_norm (T.mul_mem hτ' (T.inv_mem hτ))
   have ht' : s' * s⁻¹ ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ htT
-  obtain ⟨t₁, ht₁, t₂, ht₂, htt⟩ := CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
+  obtain ⟨t₁, ht₁, t₂, ht₂, htt⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
   have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
   have hs'i : s'⁻¹ = s' := inv_eq_of_mul_eq_one_right hs'2
   have hconj : s * (s' * s⁻¹) * s⁻¹ = (s' * s⁻¹)⁻¹ := by

@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryAutomorphismRealization
 import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.IrredThree
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -27,6 +26,7 @@ import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 import CFSG.HardMathSupport.Lang.Proving.SLTwoThreePrime
 import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.PGlue
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryCover
+public import CFSG.Foundations.Catalog
 
 public section
 

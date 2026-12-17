@@ -33,7 +33,7 @@ theorem m22_section_mQuot_eq_three_and_not_inner
   have hirr' := hirr
   rw [irrSet, Set.mem_ofPred_eq] at hirr'
   obtain ⟨hcommU, hIirr⟩ := hirr'
-  have hHU : H ≤ stabSub U := CFSG.Quasithin.le_stabSub_of_forall_mem hIirr.2.1
+  have hHU : H ≤ stabSub U := RonanD34.leStab_of_inv hIirr.2.1
   have hne : ¬ H ≤ centSub U := by
     intro hHc
     have hUfix : U ≤ fixV H := fun u hu h hh => hHc hh u hu
@@ -57,7 +57,7 @@ theorem m22_section_mQuot_eq_three_and_not_inner
   let tU : MulAut U := resHom U ⟨t, htUmem⟩
   have hWU : ∀ u : U, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hW (u : W))
   have hcommHU : commSub (⊤ : Subgroup U) HU = ⊤ :=
-    commSub_top_autSub_eq_top hHU hcommU
+    s15_T7_commSub_autSub_top hHU hcommU
   have hdimHU : E3.mQuot (⊤ : Subgroup U) (fixV HU) = 10 := by
     have hrel := Subgroup.relIndex_map_map_of_injective (fixV HU) (⊤ : Subgroup U)
       U.subtype_injective

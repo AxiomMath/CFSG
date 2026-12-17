@@ -36,14 +36,14 @@ theorem IsProductDisconnected.transitiveOnS_of_doublyTransitive (hZ : IsInvarian
   obtain ⟨g, hg1, hg2⟩ := hD γ₁ hγ₁ δ₁ hδ₁ hne₁ γ₂ hγ₂ δ₂ hδ₂ hne₂
   have hs₁' : g⁻¹ * s₁ * g ∈ Z := hZ.2 s₁ hs₁ g
   have hs₁'γ : conjugate γ₂ (g⁻¹ * s₁ * g) = γ₂ := by
-    rw [← hg1, conjugate_conjugate, show g * (g⁻¹ * s₁ * g) = s₁ * g by group,
-      ← conjugate_conjugate, hs₁γ]
+    rw [← hg1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g * (g⁻¹ * s₁ * g) = s₁ * g by group,
+      ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hs₁γ]
   obtain ⟨i, hi, hi'⟩ := h.exists_conj_inf_omega hZ hγ₂ hδ₂ hne₂ hs₁'
     ((h.conjugate_eq_iff_mem hγ₂).mp hs₁'γ) hs₂ ((h.conjugate_eq_iff_mem hγ₂).mp hs₂γ)
   refine ⟨g * i, ?_, ?_, ?_⟩
-  · rw [← conjugate_conjugate, hg1]
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hg1]
     exact (h.conjugate_eq_iff_mem hγ₂).mpr (Subgroup.mem_inf.mp hi).1
-  · rw [← conjugate_conjugate, hg2]
+  · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hg2]
     exact (h.conjugate_eq_iff_mem hδ₂).mpr (Subgroup.mem_inf.mp hi).2
   · calc (g * i)⁻¹ * s₁ * (g * i) = i⁻¹ * (g⁻¹ * s₁ * g) * i := by group
       _ = s₂ := hi'

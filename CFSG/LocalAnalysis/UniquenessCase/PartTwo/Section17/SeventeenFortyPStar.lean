@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.Quasithin.H13.ZCentLieExc
 public import CFSG.LocalAnalysis.GL83PartI.I713.ExceptionalCoprime
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.U34FiveResidualHolds
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -70,7 +74,7 @@ theorem no_involution_centralizer_natImage_statedSU {K : Type} [Field K] [Finite
       exact h2'
     have h4 := congrFun h3 0
     simpa [Pi.single_eq_same, smul_eq_mul] using h4
-  have hc1 : c = 1 := CFSG.Quasithin.H.SU3.eq_one_of_mul_self_eq_one hcc
+  have hc1 : c = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hcc
   refine toAddMap_injective fun v => ?_
   rw [hc v, hc1, toAddMap_one, one_smul]
 
@@ -102,35 +106,6 @@ theorem five_dvd_card_inf_normalizer_of_isSU3_two
     exact Dvd.dvd.mul_left (by norm_num : 5 ∣ 4 ^ 2 - 1) _
   exact hB5.trans (card_inf_normalizer_bar2_dvd hSyl)
 
-theorem conj_mem_inf_T_cStar_of_pCore_le (D : Data G) (L : Subgroup G)
-    (hNL : D.M ≤ normalizer (L : Set G)) (hO2C : pCoreOf 2 L ≤ cStar1755 D L hNL)
-    (hO2T : pCoreOf 2 L ≤ D.T) {y z : G} (hyL : y ∈ L)
-    (hz : z ∈ D.T ⊓ cStar1755 D L hNL) :
-    y * z * y⁻¹ ∈ D.T ⊓ cStar1755 D L hNL := by
-  have hzT : z ∈ D.T := hz.1
-  have hzC : z ∈ cStar1755 D L hNL := hz.2
-  have hzM : z ∈ D.M := D.sylowM.le hzT
-  have hzN : z ∈ normalizer (L : Set G) := hNL hzM
-  have hρz : (CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL L).comp
-      (Subgroup.inclusion hNL) ⟨z, hzM⟩ = 1 := by
-    obtain ⟨z', hz'ker, hz'val⟩ := Subgroup.mem_map.1 hzC
-    have hz'eq : z' = ⟨z, hzM⟩ := Subtype.ext hz'val
-    rw [MonoidHom.mem_ker] at hz'ker
-    rwa [hz'eq] at hz'ker
-  have hρz' : CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL L ⟨z, hzN⟩ = 1 := by
-    have hincl : Subgroup.inclusion hNL ⟨z, hzM⟩ = ⟨z, hzN⟩ := Subtype.ext rfl
-    simpa [MonoidHom.comp_apply, hincl] using hρz
-  have hcomm : z * y * z⁻¹ * y⁻¹ ∈ pCoreOf 2 L :=
-    (CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_fix_iff L ⟨z, hzN⟩ ⟨y, hyL⟩).1
-      (by rw [hρz']; rfl)
-  have hcomm' : y * z * y⁻¹ * z⁻¹ ∈ pCoreOf 2 L := by
-    have := (pCoreOf 2 L).inv_mem hcomm
-    simpa [mul_assoc] using this
-  have hyzy : y * z * y⁻¹ = (y * z * y⁻¹ * z⁻¹) * z := by group
-  rw [hyzy]
-  exact Subgroup.mem_inf.mpr
-    ⟨D.T.mul_mem (hO2T hcomm') hzT, (cStar1755 D L hNL).mul_mem (hO2C hcomm') hzC⟩
-
 theorem exists_torus_mem_Q0_of_dvd_card (D : Data G) {L : Subgroup G} (hLM : L ≤ D.M)
     (hNL : D.M ≤ normalizer (L : Set G)) {p : ℕ} (hp : p.Prime)
     (hdvd : p ∣ Nat.card ↥(L ⊓ Subgroup.normalizer ((L ⊓ D.T : Subgroup G) : Set G))) :
@@ -159,10 +134,10 @@ theorem exists_torus_mem_Q0_of_dvd_card (D : Data G) {L : Subgroup G} (hLM : L �
   have hyNC : (y : G) ∈ normalizer ((D.T ⊓ cStar1755 D L hNL : Subgroup G) : Set G) := by
     have hkey : ∀ w : G, w ∈ D.T ⊓ cStar1755 D L hNL →
         (y : G) * w * (y : G)⁻¹ ∈ D.T ⊓ cStar1755 D L hNL := fun w hw =>
-      conj_mem_inf_T_cStar_of_pCore_le D L hNL hO2C hO2T hyL hw
+      conj_mem_inf_T_cStar D L hNL hO2C hO2T hyL hw
     have hkey' : ∀ w : G, w ∈ D.T ⊓ cStar1755 D L hNL →
         (y : G)⁻¹ * w * ((y : G)⁻¹)⁻¹ ∈ D.T ⊓ cStar1755 D L hNL := fun w hw =>
-      conj_mem_inf_T_cStar_of_pCore_le D L hNL hO2C hO2T (L.inv_mem hyL) hw
+      conj_mem_inf_T_cStar D L hNL hO2C hO2T (L.inv_mem hyL) hw
     rw [Subgroup.mem_normalizer_iff]
     intro w
     constructor
@@ -233,17 +208,13 @@ theorem eq_one_of_mem_centralizer_barSub_of_sq_eq_one {W : Type} [CommGroup W] [
     no_involution_centralizer_natImage_statedSU hK hge hge2
   exact (MulAut.congr e).injective (by rw [hone, map_one])
 
-theorem cStar_le_M (D : Data G) (L : Subgroup G)
-    (hNL : D.M ≤ normalizer (L : Set G)) : cStar1755 D L hNL ≤ D.M :=
-  Subgroup.map_subtype_le _
-
 theorem cStar_le_normalizer_inf_T_L (D : Data G) {L : Subgroup G} (hLM : L ≤ D.M)
     (hNL : D.M ≤ normalizer (L : Set G)) :
     cStar1755 D L hNL ≤ normalizer ((D.T ⊓ L : Subgroup G) : Set G) := by
   intro c hc
   obtain ⟨-, -, hO2, -, -, -, -, -, -, -⟩ := cStar_T0_Q0_facts_1755 D hLM hNL
   obtain ⟨hO2C, hO2T⟩ := le_inf_iff.1 hO2
-  have hcM : c ∈ D.M := cStar_le_M D L hNL hc
+  have hcM : c ∈ D.M := cStar1755_le_M D L hNL hc
   have hρc : CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL L ⟨c, hNL hcM⟩ = 1 := by
     obtain ⟨z', hz'ker, hz'val⟩ := Subgroup.mem_map.1 hc
     have hz'eq : z' = ⟨c, hcM⟩ := Subtype.ext hz'val
@@ -264,7 +235,7 @@ theorem cStar_le_normalizer_inf_T_L (D : Data G) {L : Subgroup G} (hLM : L ≤ D
       L.mul_mem (CFSG.LieType.BorelTits.pCoreOf_le 2 L hcommO2) htL⟩
   have hcard : Nat.card ↥((D.T ⊓ L).map (MulAut.conj c).toMonoidHom) = Nat.card ↥(D.T ⊓ L) :=
     Subgroup.card_map_of_injective (MulAut.conj c).injective
-  exact CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq
+  exact mem_normalizer_of_map_conj_eq'
     (Subgroup.eq_of_le_of_card_ge hmap (by rw [hcard]))
 
 theorem simpleGroup_and_center_bot_bar2_of_ctx17_40
@@ -472,7 +443,7 @@ theorem sig_eq_five_of_ctx17_40 {D : Data G} {V L : Subgroup G} {n : ℕ}
   have hV := c.ctx.hyp125.isElemAbelian
   have hpf := c.ctx.hyp125.pairFacts
   have hMs : D.M ≤ stabTil (⊥ : Subgroup G) V := le_stabTil hpf.le_normalizer hpf.le_normalizer₀
-  have hVin : InCalV D.M V := hyp123_inCalV c.ctx.hyp125.1
+  have hVin : InCalV D.M V := inCalV_of_hyp123 c.ctx.hyp125.1
   have hTI : ¬ CFSG.CGT.Timmesfeld75.IsTI V := (twelve_nine D h127 c.ctx.hyp125).1
   obtain ⟨hS⟩ := cNatModSU3_two_of_ctx17_40 c h35 hx h61 h127 h1214
   have hLbarMbar : barSub (⊥ : Subgroup G) V hV L ≤ Mbar D.M ⊥ V hV :=
@@ -726,13 +697,13 @@ theorem barSub_eq_opp_five_of_ctx17_40
           s15_Three_cTilde_normal hV hMs
         have hCtN : D.M ≤ normalizer (F11.CTilde D.M ⊥ V : Set G) :=
           (Subgroup.normal_subgroupOf_iff_le_normalizer
-            (CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M ⊥ V)).mp
+            (c8_cTilde_le D.M ⊥ V)).mp
             (s15_Three_cTilde_normal hV hMs)
-        have hcMle : cStar1755 D L hNL ≤ D.M := cStar_le_M D L hNL
+        have hcMle : cStar1755 D L hNL ≤ D.M := cStar1755_le_M D L hNL
         exact (le_inf (Subgroup.le_normalizer) (hcMle.trans hCtN)).trans
           Subgroup.inf_normalizer_le_normalizer_inf
       have hSylC : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ cStar1755 D L hNL)
-          (cStar1755 D L hNL) := D.sylowM.inf_of_le_normalizer (cStar_le_M D L hNL) hMc
+          (cStar1755 D L hNL) := D.sylowM.inf_of_le_normalizer (cStar1755_le_M D L hNL) hMc
       have hSylN0 : CFSG.ABGLocalTools.IsSylowOf 2
           (D.T ⊓ cStar1755 D L hNL ⊓ (cStar1755 D L hNL ⊓ F11.CTilde D.M ⊥ V))
           (cStar1755 D L hNL ⊓ F11.CTilde D.M ⊥ V) :=
@@ -765,7 +736,7 @@ theorem barSub_eq_opp_five_of_ctx17_40
       have hkm' : k * m' = m := by
         have h1 := congrArg Subtype.val hprod
         simpa [k, m'] using h1
-      have hkM : k ∈ D.M := (cStar_le_M D L hNL) hkN0.1
+      have hkM : k ∈ D.M := (cStar1755_le_M D L hNL) hkN0.1
       have hkCt : k ∈ F11.CTilde D.M ⊥ V := hkN0.2
       have hkAct : actTil (⊥ : Subgroup G) V hV ⟨k, hMs hkM⟩ = 1 := by
         rw [actTil_eq_one_iff]
@@ -776,7 +747,7 @@ theorem barSub_eq_opp_five_of_ctx17_40
         calc k * v * k⁻¹ * v⁻¹ = (v * k) * k⁻¹ * v⁻¹ := by rw [hcomm]
           _ = 1 := by group
       have hm'C : m' ∈ cStar1755 D L hNL := hm'.1
-      have hm'M : m' ∈ D.M := (cStar_le_M D L hNL) hm'C
+      have hm'M : m' ∈ D.M := (cStar1755_le_M D L hNL) hm'C
       have hm'actEq : actTil (⊥ : Subgroup G) V hV ⟨m', hMs hm'M⟩ =
           actTil (⊥ : Subgroup G) V hV ⟨m, hMs hmM'⟩ := by
         have hprod' : (⟨m, hMs hmM'⟩ : stabTil (⊥ : Subgroup G) V) =

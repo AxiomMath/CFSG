@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelSLBasic
 public import CFSG.ClassicalGroups.SpecialLinear.TransvectionPencils
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -66,9 +67,9 @@ theorem SLSetting.not_le_of_dot_eq_zero (hs : SLSetting Qf ρ) {c α : Fin m →
   have l₁ := le_commutatorSpace_of_mem_axes hA₁
   have l₂ := le_commutatorSpace_of_mem_axes hA₂
   exact ⟨fun hle => hno fun x hx y hy =>
-      polar_eq_zero_of_totallySingular hsing₂ (hle (l₁ hx)) (l₂ hy),
+      polar_eq_zero_of_totally_singular hsing₂ (hle (l₁ hx)) (l₂ hy),
     fun hle => hno fun x hx y hy =>
-      polar_eq_zero_of_totallySingular hsing₁ (l₁ hx) (hle (l₂ hy))⟩
+      polar_eq_zero_of_totally_singular hsing₁ (l₁ hx) (hle (l₂ hy))⟩
 
 theorem SLSetting.axisInf_center_of_isStar (hs : SLSetting Qf ρ) {c : Fin m → K} (hc : c ≠ 0)
     (hst : IsStar ((tvCenterSL c).map ρ)) :
@@ -237,7 +238,7 @@ theorem SLSetting.exists_isTransvection_eq (hs : SLSetting Qf ρ) {t : SL(m, K)}
   have hρt₀ : ρ (tvSL c₀ α₀ hα₀c) = w⁻¹ * ρ t * (w⁻¹)⁻¹ := by
     rw [hρt]; group
   have hmv : movedSpace (w⁻¹ * s * (w⁻¹)⁻¹) = movedSpace (ρ (tvSL c₀ α₀ hα₀c)) := by
-    rw [hρt₀, movedSpace_conj, movedSpace_conj, hst]
+    rw [hρt₀, SiegelRT1.movedSpace_mul_mul_inv, SiegelRT1.movedSpace_mul_mul_inv, hst]
   obtain ⟨μ, h', hμ, hseq⟩ := hs.exists_eq_tvSL_of_movedSpace_eq hc₀ hα₀ hα₀c
     ((isLongRootElement_conj_iff hhh).mpr hs') hmv
   refine ⟨W * tvSL c₀ (μ • α₀) h' * W⁻¹, ?_, ?_, ?_⟩

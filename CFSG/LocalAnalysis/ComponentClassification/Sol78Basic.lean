@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitSol78Inputs
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -15,38 +18,16 @@ open CFSG Subgroup
     Open.fusionZStar L ≠ pPrimeCore 2 L ∧
     Nonempty (L ⧸ Open.fusionZStar L ≃* alternatingGroup (Fin m))
 
-theorem fusionZStar_eq_comap (L : Type*) [Group L] :
-    Open.fusionZStar L =
-      (center (L ⧸ pPrimeCore 2 L)).comap (QuotientGroup.mk' (pPrimeCore 2 L)) := by
-  have h : Open.fusionOddCore L = pPrimeCore 2 L := by
-    unfold Open.fusionOddCore pPrimeCore
-    congr 1
-    ext K
-    simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-  have key : ∀ (N N' : Subgroup L) [N.Normal] [N'.Normal], N = N' →
-      (center (L ⧸ N)).comap (QuotientGroup.mk' N) =
-        (center (L ⧸ N')).comap (QuotientGroup.mk' N') := by
-    intro N N' _ _ hN
-    subst hN
-    rfl
-  exact key _ _ h
-
-theorem oddCore_eq_pPrimeCore (G : Type*) [Group G] : CFSG.oddCore G = pPrimeCore 2 G := by
-  unfold CFSG.oddCore pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 theorem pPrimeCore_le_fusionZStar (L : Type*) [Group L] :
     pPrimeCore 2 L ≤ Open.fusionZStar L := by
-  rw [fusionZStar_eq_comap]
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
   intro l hl
   rw [mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff l).mpr hl]
   exact one_mem _
 
 theorem fusionZStar_eq_iff (L : Type*) [Group L] :
     Open.fusionZStar L = pPrimeCore 2 L ↔ center (L ⧸ pPrimeCore 2 L) = ⊥ := by
-  rw [fusionZStar_eq_comap]
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
   constructor
   · intro h
     rw [eq_bot_iff]
@@ -69,46 +50,11 @@ noncomputable def coreQuotientCenterEquiv (L : Type*) [Group L] :
         intro l hl
         rw [mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff l).mpr hl]
         exact one_mem _)).trans
-      (QuotientGroup.quotientMulEquivOfEq (fusionZStar_eq_comap L).symm))
-
-theorem alt_nonabelian {m : ℕ} (hm : 4 ≤ m) :
-    ∃ a b : alternatingGroup (Fin m), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hZ : center (alternatingGroup (Fin m)) = ⊤ :=
-    eq_top_iff.2 fun a _ => mem_center_iff.2 fun b => h b a
-  rw [alternatingGroup.center_eq_bot (by simpa using hm)] at hZ
-  have : Nontrivial (alternatingGroup (Fin m)) :=
-    alternatingGroup.nontrivial_of_three_le_card (by simp; omega)
-  exact bot_ne_top hZ
-
-theorem alt_isPerfect {m : ℕ} (hm : 5 ≤ m) : Group.IsPerfect (alternatingGroup (Fin m)) := by
-  have : IsSimpleGroup (alternatingGroup (Fin m)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hm)
-  exact (LocalCores.isQuasisimple_of_isSimpleGroup (alt_nonabelian (by omega))).1.1
-
-theorem map_center_eq_of_mulEquiv {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q') :
-    (center Q).map e.toMonoidHom = center Q' := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, mem_center_iff] at hz
-    rw [mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    change e g' * e z = e z * e g'
-    rw [← map_mul, ← map_mul, hz g']
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_center_iff] at hy
-    rw [SetLike.mem_coe, mem_center_iff]
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy (e g)]
+      (QuotientGroup.quotientMulEquivOfEq (GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore L).symm))
 
 noncomputable def centerQuotCongr {Q Q' : Type*} [Group Q] [Group Q'] (e : Q ≃* Q') :
     Q ⧸ center Q ≃* Q' ⧸ center Q' :=
-  QuotientGroup.congr _ _ e (map_center_eq_of_mulEquiv e)
+  QuotientGroup.congr _ _ e (center_map_mulEquiv e)
 
 noncomputable def coreQuotCongr {P R : Type*} [Group P] [Group R] (e : P ≃* R) :
     P ⧸ pPrimeCore 2 P ≃* R ⧸ pPrimeCore 2 R :=
@@ -123,28 +69,11 @@ noncomputable def fusionZStarQuotCongr {P R : Type*} [Group P] [Group R] (e : P 
     P ⧸ Open.fusionZStar P ≃* R ⧸ Open.fusionZStar R :=
   fusionZStarQuotOfCore (coreQuotCongr e)
 
-theorem center_isPGroup_two {Q : Type*} [Group Q] [Finite Q] (h : pPrimeCore 2 Q = ⊥) :
-    IsPGroup 2 (center Q) := by
-  intro z
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨k, ?_⟩
-  set w : center Q := z ^ 2 ^ k with hw
-  have hwm : orderOf w = m := by
-    rw [hw, orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, hkm⟩, hkm,
-      Nat.mul_div_cancel_left _ (pow_pos two_pos k)]
-  have hle : (zpowers (w : Q)) ≤ pPrimeCore 2 Q := by
-    have hc : zpowers (w : Q) ≤ center Q := zpowers_le.mpr w.2
-    refine le_sSup ⟨normal_of_le_center hc, ?_⟩
-    rw [Nat.card_zpowers, orderOf_submonoid, hwm]
-    exact Nat.coprime_two_left.mpr hm
-  rw [h, le_bot_iff, zpowers_eq_bot] at hle
-  exact Subtype.ext hle
-
 theorem card_center_le_two (hS : SolAltLit.SchurAlternatingMultiplierInput) {Q : Type*}
     [Group Q] [Finite Q] [Group.IsPerfect Q] (hO : pPrimeCore 2 Q = ⊥) {m : ℕ} (hm : 5 ≤ m)
     (e : Q ⧸ center Q ≃* alternatingGroup (Fin m)) : Nat.card (center Q) ≤ 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsPerfect (alternatingGroup (Fin m)) := alt_isPerfect hm
+  have : Group.IsPerfect (alternatingGroup (Fin m)) := alternating_isPerfect hm
   set p : Q →* alternatingGroup (Fin m) := e.toMonoidHom.comp (QuotientGroup.mk' (center Q))
     with hpdef
   have hp : Function.Surjective p := e.surjective.comp (QuotientGroup.mk'_surjective _)
@@ -202,3 +131,50 @@ theorem IsDoublePair.coreQuotient (hS : SolAltLit.SchurAlternatingMultiplierInpu
   exact ⟨hperf, hq, le_antisymm hle hge, ⟨e'⟩⟩
 
 end CFSG.ComponentClassification.Sol78
+
+end
+
+namespace CFSG.ComponentClassification.SolMax
+open CFSG
+open Subgroup
+open Equiv
+
+public theorem fusionZStar_eq_pPrimeCore_of_five {L : Type*} [Group L]
+    (χ : L ⧸ pPrimeCore 2 L ≃* alternatingGroup (Fin 5)) :
+    Open.fusionZStar L = pPrimeCore 2 L := by
+  rw [Sol78.fusionZStar_eq_iff, eq_bot_iff]
+  intro z hz
+  have h1 : χ z ∈ center (alternatingGroup (Fin 5)) := by
+    rw [← Subgroup.map_center_eq χ]
+    exact ⟨z, hz, rfl⟩
+  rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; norm_num), mem_bot] at h1
+  rw [mem_bot]
+  exact χ.injective (h1.trans (map_one χ).symm)
+
+end CFSG.ComponentClassification.SolMax
+
+namespace CFSG.ComponentClassification.EvenPump
+open CFSG
+open Subgroup
+
+public theorem fusionZStar_eq_of_alt {X : Type*} [Group X] {m : ℕ} (hm : 4 ≤ m)
+    (e : X ⧸ pPrimeCore 2 X ≃* alternatingGroup (Fin m)) :
+    Open.fusionZStar X = pPrimeCore 2 X := by
+  have hZ : center (X ⧸ pPrimeCore 2 X) = ⊥ := by
+    have h1 := Subgroup.map_center_eq e
+    rw [alternatingGroup.center_eq_bot (by rw [Nat.card_fin]; omega)] at h1
+    exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, hZ, MonoidHom.comap_bot, QuotientGroup.ker_mk']
+
+end CFSG.ComponentClassification.EvenPump
+
+namespace CFSG.ComponentClassification.GSThmB.A10T
+open CFSG
+open Subgroup
+
+public theorem card_quotient_fusionZStar_eq {K : Type*} [Group K] (hK : pPrimeCore 2 K = ⊥) :
+    Nat.card (K ⧸ Open.fusionZStar K) = Nat.card (K ⧸ center K) :=
+  Nat.card_congr ((Sol78.coreQuotientCenterEquiv K).symm.trans (Sol78.centerQuotCongr
+    ((QuotientGroup.quotientMulEquivOfEq hK).trans QuotientGroup.quotientBot))).toEquiv
+
+end CFSG.ComponentClassification.GSThmB.A10T

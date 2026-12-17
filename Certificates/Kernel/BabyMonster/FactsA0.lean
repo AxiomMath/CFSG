@@ -4,6 +4,8 @@ public import Certificates.Kernel.BabyMonster.A0
 public import Certificates.Kernel.BabyMonster.Stab.Stab26
 public import Certificates.Kernel.BabyMonster.Facts3101
 public import CFSG.Monster.B.Dyadic.FactsA0
+import CFSG.Shared.Certificates.Kernel.BabyMonster.PktBind.Check0
+import CFSG.Shared.Certificates.Kernel.BabyMonster.PktSound
 
 public section
 

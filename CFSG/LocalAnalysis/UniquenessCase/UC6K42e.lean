@@ -6,6 +6,9 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,27 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 
 @[expose] def IsDMin_uc6 (D Q : Subgroup G) : Prop :=
   ∀ Q₁ : Subgroup G, Q₁ ≤ Q → D ≤ normalizer (Q₁ : Set G) → ⁅D, Q₁⁆ = Q₁ → Q₁ = ⊥ ∨ Q₁ = Q
-
-omit [Finite G] in
-theorem mem_centerG_uc6 {Q : Subgroup G} {y : G} :
-    y ∈ (center ↥Q).map Q.subtype ↔ y ∈ Q ∧ ∀ g ∈ Q, g * y = y * g := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, fun g hg => ?_⟩
-    have := Subgroup.mem_center_iff.1 hz ⟨g, hg⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hy, h⟩
-    exact ⟨⟨y, hy⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (h g g.2), rfl⟩
-
-omit [Finite G] in
-theorem le_normalizer_of_invariant_uc6 {D S : Subgroup G}
-    (h : ∀ d ∈ D, ∀ s ∈ S, d * s * d⁻¹ ∈ S) : D ≤ normalizer (S : Set G) := by
-  intro d hd
-  rw [mem_normalizer_iff]
-  intro s
-  refine ⟨h d hd s, fun hs => ?_⟩
-  have := h d⁻¹ (D.inv_mem hd) _ hs
-  simpa [mul_assoc] using this
 
 theorem coprime_card_le_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {Q S : Subgroup G}
     (hQ2 : IsPGroup 2 Q) (hSQ : S ≤ Q) : Nat.Coprime r (Nat.card S) := by
@@ -87,7 +69,7 @@ theorem d_centralizes_center_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {D Q :
   have hinv : ∀ d ∈ D, ∀ z ∈ (center ↥Q).map Q.subtype,
       d * z * d⁻¹ ∈ (center ↥Q).map Q.subtype := by
     intro d hd z hz
-    rw [mem_centerG_uc6] at hz ⊢
+    rw [LyonsUnitaryFour.mem_map_center_iff] at hz ⊢
     obtain ⟨hzQ, hzc⟩ := hz
     have hconj : ∀ g ∈ Q, d⁻¹ * g * d ∈ Q := fun g hg => by
       have := (mem_normalizer_iff.1 (hDQ (D.inv_mem hd)) g).1 hg
@@ -99,14 +81,14 @@ theorem d_centralizes_center_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {D Q :
       _ = (d * z * d⁻¹) * g := by group
   have hZQ : (center ↥Q).map Q.subtype ≤ Q := by
     intro z hz
-    exact ((mem_centerG_uc6.1 hz).1)
-  rcases dmin_dichotomy_uc6 hr hr2 hD hQ2 hmin hZQ (le_normalizer_of_invariant_uc6 hinv) with h | h
+    exact ((LyonsUnitaryFour.mem_map_center_iff.1 hz).1)
+  rcases dmin_dichotomy_uc6 hr hr2 hD hQ2 hmin hZQ (le_normalizer_of_conj hinv) with h | h
   · exact fun d hd z hz => commute_of_commutator_eq_bot_uc6 h z hz d hd
   · exfalso
     apply hnab
     refine ⟨⟨fun a b => ?_⟩⟩
     have : (a : G) ∈ (center ↥Q).map Q.subtype := by rw [h]; exact a.2
-    exact Subtype.ext ((mem_centerG_uc6.1 this).2 b b.2).symm
+    exact Subtype.ext ((LyonsUnitaryFour.mem_map_center_iff.1 this).2 b b.2).symm
 
 theorem critical_eq_top_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {D Q : Subgroup G}
     (hD : Nat.card D = r) (hQ2 : IsPGroup 2 Q) (hQne : Q ≠ ⊥)
@@ -127,7 +109,7 @@ theorem critical_eq_top_uc6 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {D Q : Subg
       exact hgC
     exact h1
   have hCgle : C.map Q.subtype ≤ Q := Subgroup.map_subtype_le C
-  rcases dmin_dichotomy_uc6 hr hr2 hD hQ2 hmin hCgle (le_normalizer_of_invariant_uc6 hCg_inv)
+  rcases dmin_dichotomy_uc6 hr hr2 hD hQ2 hmin hCgle (le_normalizer_of_conj hCg_inv)
     with h0 | hCgQ
   · exfalso
     have hcent := commute_of_commutator_eq_bot_uc6 h0

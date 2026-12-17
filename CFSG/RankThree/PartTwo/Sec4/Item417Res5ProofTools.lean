@@ -17,7 +17,7 @@ theorem card_le_27_of_le_normalizer (hG : SectionFourHyp G) {X S : Subgroup G}
     (hX : CFSG.Assembly.IsElemAbelian 3 X) (hS2 : IsPGroup 2 S) (hS : S ≠ ⊥)
     (hXS : X ≤ Subgroup.normalizer (S : Set G)) : Nat.card X ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hX)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hX)
   have h1 := CFSG.RankThree.PartOne.Sec9Excl.le_localRank_of_normalizes (by norm_num : 1 < 3) hS
     hS2 hX.1 hX.2 hk hXS
   have h2 := (CFSG.RankThree.OddKernel.localRank_le_evenRank Nat.prime_three
@@ -32,7 +32,7 @@ theorem mem_of_commute_of_isE27 (hG : SectionFourHyp G) {D S : Subgroup G} (hD :
     (hwS : w ∈ Subgroup.normalizer (S : Set G)) : w ∈ D := by
   obtain ⟨B, hDB, hwB, hB⟩ := exists_isElemAbelian_le_mem hD.1 hw3 hwD
   have hle : D ⊔ Subgroup.zpowers w ≤ B := sup_le hDB (Subgroup.zpowers_le.mpr hwB)
-  have hX := isElemAbelian_of_le hB hle
+  have hX := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hB hle
   have hN : D ⊔ Subgroup.zpowers w ≤ Subgroup.normalizer (S : Set G) :=
     sup_le hDS (Subgroup.zpowers_le.mpr hwS)
   have h27 := card_le_27_of_le_normalizer hG hX hS2 hS hN
@@ -40,14 +40,6 @@ theorem mem_of_commute_of_isE27 (hG : SectionFourHyp G) {D S : Subgroup G} (hD :
     Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hD.2]; exact h27)
   rw [heq]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers w)
-
-omit [Finite G] in
-theorem isElemAbelian_sup_zpowers_cube {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) {x : G} (hx : x ^ 3 = 1)
-    (hxE : ∀ a ∈ E, a * x = x * a) :
-    CFSG.Assembly.IsElemAbelian 3 (E ⊔ Subgroup.zpowers x) := by
-  obtain ⟨B, hEB, hxB, hB⟩ := exists_isElemAbelian_le_mem hE hx hxE
-  exact isElemAbelian_of_le hB (sup_le hEB (Subgroup.zpowers_le.mpr hxB))
 
 theorem card_sup_zpowers_eq_three_mul {E₀ : Subgroup G} {c : G} (hc3 : orderOf c = 3)
     (hcE : c ∉ E₀)
@@ -84,7 +76,7 @@ theorem exists_isQuad417 (hG : SectionFourHyp G) {L : Subgroup G} {c : G}
   obtain ⟨B, hPB, hcB, hB⟩ := exists_isElemAbelian_le_mem hP hc3' hcP
   obtain ⟨A', hBA', hA'max⟩ := exists_le_maximal_isElemAbelian hB
   have hA' := hA'max.prop
-  obtain ⟨m', hm'⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hA')
+  obtain ⟨m', hm'⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA')
   have hcA' : c ∈ A' := hBA' hcB
   have hPA' : P ≤ A' := hPB.trans hBA'
   have hE₀A' : E₀ ≤ A' := hE₀P.trans hPA'
@@ -104,8 +96,8 @@ theorem exists_isQuad417 (hG : SectionFourHyp G) {L : Subgroup G} {c : G}
     have hW3 : 3 < Nat.card W := by
       have := Subgroup.card_lt_of_lt hlt
       rwa [Nat.card_zpowers, hc3] at this
-    have hWe : CFSG.Assembly.IsElemAbelian 3 W := isElemAbelian_of_le hA' inf_le_left
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hWe)
+    have hWe : CFSG.Assembly.IsElemAbelian 3 W := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA' inf_le_left
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hWe)
     have hW9 : 9 ≤ Nat.card W := by
       rw [hk] at hW3 ⊢
       have hk2 : 2 ≤ k := by
@@ -114,7 +106,7 @@ theorem exists_isQuad417 (hG : SectionFourHyp G) {L : Subgroup G} {c : G}
       calc 9 = 3 ^ 2 := by norm_num
         _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk2
     have hX : CFSG.Assembly.IsElemAbelian 3 (E₀ ⊔ W) :=
-      isElemAbelian_of_le hA' (sup_le hE₀A' inf_le_left)
+      HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA' (sup_le hE₀A' inf_le_left)
     have hXN : E₀ ⊔ W ≤ Subgroup.normalizer (T₀ : Set G) :=
       sup_le hE₀T₀ (inf_le_right.trans hCT)
     have h27 := card_le_27_of_le_normalizer hG hX hT₀ hT₀ne hXN
@@ -131,7 +123,7 @@ theorem exists_isQuad417 (hG : SectionFourHyp G) {L : Subgroup G} {c : G}
     norm_num at hc3
   have hE'A' : E₀ ⊔ Subgroup.zpowers c ≤ A' := sup_le hE₀A' (Subgroup.zpowers_le.mpr hcA')
   have hE' : Late.IsE27 (E₀ ⊔ Subgroup.zpowers c) := by
-    refine ⟨isElemAbelian_of_le hA' hE'A', ?_⟩
+    refine ⟨HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA' hE'A', ?_⟩
     rw [card_sup_zpowers_eq_three_mul hc3 hcE₀ fun a ha b hb =>
       hcomm a (hE₀A' ha) b ((Subgroup.zpowers_le.mpr hcA') hb), hE₀9]
   refine ⟨A', m', ⟨hA'max, hm', hAC, hc3, hE', hE'A', T₀, ?_, ?_⟩, hPA', hcA'⟩
@@ -208,7 +200,7 @@ theorem exists_nine_of_isQuad417 {L A E : Subgroup G} {c : G} {m : ℕ}
   obtain ⟨hTL, hT2, hTN⟩ := (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mp hT
   have hcC : c ∈ Subgroup.centralizer (L : Set G) :=
     (hAc ▸ Subgroup.mem_zpowers c : c ∈ A ⊓ Subgroup.centralizer (L : Set G)).2
-  have : IsElementaryAbelian 3 E := isElementaryAbelian_of_isElemAbelian hE.1
+  have : IsElementaryAbelian 3 E := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hE.1
   have : Nontrivial E := Finite.one_lt_card_iff_nontrivial.mp (by rw [hE.2]; norm_num)
   have h3T : ¬ 3 ∣ Nat.card T := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hT2

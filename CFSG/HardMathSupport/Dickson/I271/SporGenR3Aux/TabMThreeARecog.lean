@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMFiveEmb
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,36 +19,11 @@ theorem mem_centralizer_conj_iff (c x u : G) :
     c * u * c⁻¹ ∈ centralizer ({c * x * c⁻¹} : Set G) ↔ u ∈ centralizer ({x} : Set G) := by
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, Commute.conj_iff]
 
-theorem natCard_centralizer_eq_of_isConj {s τ : G} (h : IsConj s τ) :
-    Nat.card ↥(centralizer ({s} : Set G)) = Nat.card ↥(centralizer ({τ} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj c).toEquiv fun u =>
-    (mem_centralizer_conj_iff c s u).symm)
-
-theorem natCard_centralizer_inf_conj {ζ g : G} (hg : g ∈ centralizer ({ζ} : Set G)) (x : G) :
-    Nat.card ↥(centralizer ({ζ} : Set G) ⊓ centralizer ({g * x * g⁻¹} : Set G)) =
-      Nat.card ↥(centralizer ({ζ} : Set G) ⊓ centralizer ({x} : Set G)) := by
-  have hgζ : g * ζ * g⁻¹ = ζ := by
-    rw [mem_centralizer_singleton_iff.1 hg, mul_inv_cancel_right]
-  refine (Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g).toEquiv fun u => ?_)).symm
-  have h1 := mem_centralizer_conj_iff g ζ u
-  rw [hgζ] at h1
-  have h2 := mem_centralizer_conj_iff g x u
-  simp only [mem_inf, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe, MulAut.conj_apply]
-  rw [h1, h2]
-
 end Conj
 
 section Cover
 
 variable {H J : Type*} [Group H] [Group J] {ρ : H →* J}
-
-theorem eq_one_of_mul_self_eq_one_of_mem_zpowers {ζ w : H} (hζ : orderOf ζ = 3)
-    (hw : w ∈ zpowers ζ) (hw2 : w * w = 1) : w = 1 := by
-  have h1 : orderOf w ∣ 3 := hζ ▸ orderOf_dvd_of_mem_zpowers hw
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rwa [sq])
-  have h3 : orderOf w ∣ Nat.gcd 3 2 := Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.1 (by simpa using h3)
 
 theorem eq_of_map_eq_of_mul_self_eq_one (hodd : ∀ w : H, ρ w = 1 → w * w = 1 → w = 1)
     (hcomm : ∀ w : H, ρ w = 1 → ∀ h : H, w * h = h * w) {t u : H} (ht : t * t = 1)
@@ -124,7 +102,7 @@ theorem centralizer_eq_of_cover {D : Subgroup G} {ζ : G}
   have hodd : ∀ w : ↥D, ρ w = 1 → w * w = 1 → w = 1 := by
     intro w hw hw2
     have h2 : (w : G) * (w : G) = 1 := by simpa using congrArg Subtype.val hw2
-    exact Subtype.ext (eq_one_of_mul_self_eq_one_of_mem_zpowers hζ3 ((hker w).1 hw) h2)
+    exact Subtype.ext (eq_one_of_mem_zpowers hζ3 ((hker w).1 hw) h2)
   have hcomm : ∀ w : ↥D, ρ w = 1 → ∀ h : ↥D, w * h = h * w := by
     intro w hw h
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 ((hker w).1 hw)
@@ -155,7 +133,7 @@ theorem centralizer_eq_of_cover {D : Subgroup G} {ζ : G}
         Nat.card ↥(D ⊓ centralizer ({t} : Set G)) := by
     intro t ht ho
     have h1 := n_mul_card_centralizer_le hρ hodd hcomm (hinv ht ho).1 hn
-    rw [TabMFive.card_centralizer_subtype (⟨t, ht⟩ : ↥D)] at h1
+    rw [card_centralizer_singleton (⟨t, ht⟩ : ↥D)] at h1
     exact h1
   have hlow : ∀ {t : G} (ht : t ∈ D), orderOf t = 2 →
       3 * Nat.card ↥(centralizer ({ρ ⟨t, ht⟩} : Set J)) ≤

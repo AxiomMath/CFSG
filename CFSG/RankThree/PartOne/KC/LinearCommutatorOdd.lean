@@ -41,8 +41,8 @@ theorem lift_data {p ℓ n : ℕ} {K : Type} [Field K] [CharP K ℓ] (hp : p.Pri
     intro h0
     exact hℓp ((Nat.prime_dvd_prime_iff_eq hℓ hp).mp ((CharP.cast_eq_zero_iff K ℓ p).mp h0))
   refine squarefree_minpoly_of_pow_eq_one hpK ?_
-  rw [← Matrix.toLin'_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
+    Matrix.SpecialLinearGroup.coe_one, Matrix.mulVecLin_one]
   rfl
 
 
@@ -159,7 +159,7 @@ theorem linear_inner_actor_local_core_commutators_odd_of_params {p ℓ f n : ℕ
           Set (MulAut (projectiveSL n K))) := by
       rw [Subgroup.mem_centralizer_iff]
       intro j hj
-      have hjCT : j ∈ CT := hNCT (KCUnitary.commutator_self_le N hj)
+      have hjCT : j ∈ CT := hNCT (Subgroup.commutator_le_self N hj)
       exact (congrArg Subtype.val (hyJ ⟨j, hjCT⟩ hj)).symm
     have hyZ : (y : MulAut (projectiveSL n K)) ∈ (Subgroup.center ↥N).map N.subtype := by
       rw [← S.inf_centralizer_derived_eq_center]

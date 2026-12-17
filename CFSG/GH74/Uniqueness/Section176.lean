@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Section171Invol
 public import CFSG.GH74.Uniqueness.Section176Basic
 public import CFSG.GH74.Uniqueness.Section176Torus
 public import CFSG.Quasithin.Background.A1a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -57,7 +61,7 @@ theorem ZDSetup.mem_oTwoIn_of_ncard_omega
   have hWp : IsPGroup p (zpowers x) := IsPGroup.of_card (n := 1) (by rw [hWcard, pow_one])
   have hWM : zpowers x ≤ M := zpowers_le.mpr hxM
   have hzN : z ∈ normalizer (zpowers x : Set X) := by
-    refine mem_normalizer_zpowers_of_conj_mem ?_ ?_
+    refine mem_normalizer_zpowers_of_conj614 ?_ ?_
     · rw [hxinv]
       exact inv_mem (mem_zpowers x)
     · rw [show z⁻¹ * x * z = z * x * z⁻¹ by rw [hzi], hxinv]
@@ -151,7 +155,7 @@ theorem ZDSetup.u_not_mem_oTwoIn (S : ZDSetup X Z M) (h172 : Lemma172Stmt Z M) (
         = (c.u * (g * c.t * g⁻¹ * c.t⁻¹) * c.u⁻¹) * (g * c.t * g⁻¹ * c.t⁻¹)⁻¹ := by group
       _ = ((g * c.t * g⁻¹ * c.t⁻¹) * (g * c.t * g⁻¹ * c.t⁻¹))⁻¹ := by rw [hufu]; group
   rw [e] at h1
-  have h2 := mem_of_mul_self_mem_of_odd_orderOf hfodd (inv_mem_iff.mp h1)
+  have h2 := mem_of_sq_mem_of_odd hfodd (inv_mem_iff.mp h1)
   exact hf1 (eq_one_of_mem_oTwoIn_of_odd h2 hfodd)
 
 theorem ZDSetup.oTwoIn_inf_D_eq_bot (S : ZDSetup X Z M) (h166 : Cor166Stmt Z M) (c : Conf16 Z M)
@@ -204,7 +208,7 @@ theorem ZDSetup.mem_invertedSet_of_inverted (S : ZDSetup X Z M) (c : Conf16 Z M)
     calc a * c.t * a⁻¹ * c.t⁻¹ = a * (c.t * a⁻¹ * c.t⁻¹) := by group
       _ = a * a := by rw [h3]
   rw [e] at hcomm
-  exact ⟨mem_of_mul_self_mem_of_odd_orderOf hodd hcomm, hinv⟩
+  exact ⟨mem_of_sq_mem_of_odd hodd hcomm, hinv⟩
 
 omit [Finite X] in
 theorem conj_commutatorElement_eq_inv {t g : X} (ht : t * t = 1) :
@@ -235,7 +239,7 @@ theorem ZDSetup.two_pow_le_card_invertedSet (S : ZDSetup X Z M) (h121 : Thm121St
     rw [Subgroup.commutator_le]
     intro g₁ hg₁ g₂ hg₂
     rw [← SetLike.mem_coe, heq]
-    rcases Bender.eq_one_or_eq_of_mem_zpowers ht2 hg₁ with rfl | rfl
+    rcases mem_zpowers_involution ht2 hg₁ with rfl | rfl
     · rw [commutatorElement_one_left]
       exact ⟨one_mem _, by simp⟩
     · refine ⟨?_, conj_commutatorElement_eq_inv ht2⟩
@@ -305,7 +309,7 @@ theorem ZDSetup.prop176
   rw [(S.prodDisc.prop36d S.invariant c.ht c.htM c.hz c.hzM).1] at hIcard
   have hlow := S.zNum_add_one_le c.hz c.hzM hzV
   have hsupM : oTwoIn M ⊔ c.D ≤ M := sup_le (oTwoIn_le M) inf_le_left
-  have hup := (card_mul_card_le_card_sup hinf).trans (Subgroup.card_le_of_le hsupM)
+  have hup := (sa_card_mul_le_sup hinf).trans (Subgroup.card_le_of_le hsupM)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_oTwoIn M)
   have hDpos : 0 < Nat.card c.D := Nat.card_pos
@@ -321,7 +325,7 @@ theorem ZDSetup.prop176
   refine ⟨?_, hinf⟩
   apply Subgroup.eq_of_le_of_card_ge hsupM
   rw [hcardM, ← hk3, ← hk]
-  exact card_mul_card_le_card_sup hinf
+  exact sa_card_mul_le_sup hinf
 
 theorem ZDSetup.false_of_stmts_prop176
     (S : ZDSetup X Z M)

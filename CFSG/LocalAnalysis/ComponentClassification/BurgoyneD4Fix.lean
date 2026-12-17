@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOResGrp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -11,8 +13,7 @@ open Matrix CFSG Subgroup CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O (CompData)
-open CFSG.ComponentClassification.Burgoyne.PSL (isSubnormal_subgroupOf_of_normalizes
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (isSubnormal_subgroupOf_of_normalizes)
 
 theorem fix_closure {T : Type*} [Group T] {y : MulAut T} {s : Set T} (hs : ∀ x ∈ s, y x = x) :
     ∀ x ∈ closure s, y x = x := by
@@ -68,9 +69,9 @@ theorem fix_of_compData [Finite (StatedProj H)]
       have hl' : (l : GL ι K) ∈ L i := mem_subgroupOf.1 hl
       simpa using hLn _ hx' _ hl'
     have hc := commute_of_mem_pPrimeCore ((map_mono (hLF.trans hF₀'F)).trans hle) hQim hQsub
-      (even_card_of_isQuasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
+      (GH74.GLS.Prop27.even_card_of_quasisimple hQim) hy ⟨Y, mem_subgroupOf.2 hY, rfl⟩
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change y * conjProjH H Y * y⁻¹ = conjProjH H Y
     rw [hc, mul_inv_cancel_right]
   have hF₀sup : F₀' ≤ MonoidHom.eqLocus (y.toMonoidHom.comp (projH H)) (projH H) := by

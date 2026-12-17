@@ -7,6 +7,8 @@ import CFSG.RankThree.Chevalley.SteinbergCDTrialityTwelveTorus
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTrialityOrient
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -68,7 +70,7 @@ theorem pRank_top_graphFixedRootGroup_D4_orient {ℓ d p : ℕ} (hℓ : ℓ.Prim
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 3 * d) (by rw [hk, ← pow_mul, mul_comm] : Nat.card k = ℓ ^ (3 * d))
   obtain ⟨σ₁, hσ₁⟩ : ∃ σ₁ : k ≃+* k, ∀ c, σ₁ c = c ^ ℓ ^ d :=
-    ⟨fr ^ d, fun c => ringAut_pow_apply_of_frobenius hfr d c⟩
+    ⟨fr ^ d, fun c => pow_apply_eq_pow_of_frobenius hfr d c⟩
   refine ⟨σ₁, hσ₁, ?_⟩
   have : Finite (ModGL TwistTag.D4.tag k) := finite_modGL
   rcases hσ₀ with h | h
@@ -85,7 +87,7 @@ theorem triD4CrossRankStep (h1 : TriPhi1Rank) : TriD4CrossRankStep := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have hp1 : 1 < p := hp.one_lt
   have hpd1 : 1 ≤ p * d := by nlinarith [hp.two_le]
-  have hpK : ¬ p ∣ ℓ ^ (p * d) := OFRC.not_dvd_pow_of_ne hp hℓ hne
+  have hpK : ¬ p ∣ ℓ ^ (p * d) := not_dvd_pow hp hℓ hne
   have hq1 : 1 ≤ ℓ ^ (p * d) := Nat.one_le_pow _ _ hℓ.pos
   have hcong : ((ℓ ^ (p * d) : ℕ) : ZMod p) = ((ℓ ^ d : ℕ) : ZMod p) := by
     rw [pow_mul', OFRC.natCast_pow_prime]

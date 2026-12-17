@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K64Types
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Holds
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,9 +17,6 @@ variable {V : Type} [CommGroup V]
 section Coset
 
 variable {N : Subgroup (MulAut V)} {τ : MulAut V}
-
-theorem inv_eq_of_mul_self (hτ2 : τ * τ = 1) : τ⁻¹ = τ :=
-  (eq_inv_of_mul_eq_one_left hτ2).symm
 
 theorem conj_inv_mem (hτ2 : τ * τ = 1) (hτN : ∀ n ∈ N, τ * n * τ⁻¹ ∈ N) {n : MulAut V}
     (hn : n ∈ N) : τ⁻¹ * n * τ ∈ N := by
@@ -113,44 +113,6 @@ section Aux
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_closure_of_conj {H : Subgroup G} {S : Set G}
-    (h : ∀ g ∈ H, ∀ s ∈ S, g * s * g⁻¹ ∈ S) : H ≤ normalizer (closure S : Set G) := by
-  have key : ∀ g ∈ H, ∀ x ∈ closure S, g * x * g⁻¹ ∈ closure S := by
-    intro g hg x hx
-    induction hx using Subgroup.closure_induction with
-    | mem s hs => exact subset_closure (h g hg s hs)
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-      rw [this]
-      exact mul_mem ha hb
-    | inv a _ ha =>
-      have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-      rw [this]
-      exact inv_mem ha
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have h1 := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using h1
-
-theorem normal_inf_subgroupOf {N L : Subgroup G} (hNL : N ≤ normalizer (L : Set G)) :
-    ((N ⊓ L).subgroupOf N).Normal := by
-  rw [normal_subgroupOf_iff_le_normalizer inf_le_left]
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro x
-  rw [mem_inf, mem_inf, (mem_normalizer_iff.mp (hNL hg) x)]
-  constructor
-  · rintro ⟨hx, hx'⟩
-    exact ⟨N.mul_mem (N.mul_mem hg hx) (N.inv_mem hg), hx'⟩
-  · rintro ⟨hx, hx'⟩
-    refine ⟨?_, hx'⟩
-    have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    rw [this]
-    exact N.mul_mem (N.mul_mem (N.inv_mem hg) hx) hg
-
 theorem inf_eq_bot_or_le {N L : Subgroup G} [IsSimpleGroup ↥N]
     (hNL : N ≤ normalizer (L : Set G)) : N ⊓ L = ⊥ ∨ N ≤ L := by
   have := normal_inf_subgroupOf hNL
@@ -161,14 +123,6 @@ theorem inf_eq_bot_or_le {N L : Subgroup G} [IsSimpleGroup ↥N]
   · right
     rw [subgroupOf_eq_top] at h
     exact h.trans inf_le_right
-
-theorem comm_of_commutator_eq_one {a b : G} (h : a * b * a⁻¹ * b⁻¹ = 1) : a * b = b * a := by
-  calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-    _ = b * a := by rw [h, one_mul]
-
-theorem comm_of_inv_commutator_eq_one {a b : G} (h : a⁻¹ * b⁻¹ * a * b = 1) : a * b = b * a := by
-  calc a * b = b * a * (a⁻¹ * b⁻¹ * a * b) := by group
-    _ = b * a := by rw [h, mul_one]
 
 theorem center_eq_bot_of_l34 [Finite G] [IsSimpleGroup G] (hc : Nat.card G = 20160)
     (hi : ∀ t : G, orderOf t = 2 → Nat.card (centralizer ({t} : Set G)) = 64) :
@@ -267,7 +221,7 @@ theorem false_of_transvection (hV : ∀ v : V, v * v = 1) (N : Subgroup (MulAut 
   have hPT' : cosetSub N τ hτ2 hτN ≤
       normalizer (closure {τ' | ∃ g ∈ cosetSub N τ hτ2 hτN, τ' = g⁻¹ * τ * g} :
         Set (MulAut V)) := by
-    refine le_normalizer_closure_of_conj fun g hg s hs => ?_
+    refine le_normalizer_closure fun g hg s hs => ?_
     obtain ⟨h, hh, rfl⟩ := hs
     exact ⟨h * g⁻¹, (cosetSub N τ hτ2 hτN).mul_mem hh ((cosetSub N τ hτ2 hτN).inv_mem hg),
       by group⟩
@@ -286,7 +240,7 @@ theorem false_of_transvection (hV : ∀ v : V, v * v = 1) (N : Subgroup (MulAut 
           exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hτT)
             (Subgroup.subset_closure ⟨n₀, hNP hn₀, rfl⟩)
       rw [h, mem_bot] at h1
-      exact comm_of_inv_commutator_eq_one h1
+      exact comm_of_commutator_eq_one h1
     · exact h
   have hPT : cosetSub N τ hτ2 hτN ≤ ⨆ i, W i := by
     rw [hsup]
@@ -313,7 +267,7 @@ theorem false_of_transvection (hV : ∀ v : V, v * v = 1) (N : Subgroup (MulAut 
         rw [e]
         exact mul_mem hτW h3
       rw [h, mem_bot] at h1
-      exact comm_of_commutator_eq_one h1
+      exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h1
     · exact h
   have hWP0 : W 0 = cosetSub N τ hτ2 hτN := by
     refine le_antisymm (hWP 0) fun g hg => ?_

@@ -57,18 +57,6 @@ theorem s16h_secIncl_secHom {L : Subgroup (MulAut W)} (Z I U : Subgroup W) (hIU 
     rw [s16h_secIncl_mk, CFSG.Quasithin.B5.secHom_mk, CFSG.Quasithin.B5.secHom_mk]
     exact congrArg QuotientGroup.mk (Subtype.ext rfl)
 
-theorem s16h_le_stabSub_of_stable {L : Subgroup (MulAut W)} {I : Subgroup W}
-    (h : StableUnder L I) : L ≤ stabSub I := by
-  intro a ha
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    have h2 : a⁻¹ (a u) ∈ I := h a⁻¹ (L.inv_mem ha) (a u) hu
-    simpa using h2
-  · intro hu
-    exact h a ha u hu
-
 theorem s16h_subgroupOf_iSup {ι : Sort*} {U : Subgroup W} {I : ι → Subgroup W}
     (hI : ∀ i, I i ≤ U) :
     (⨆ i, I i).subgroupOf U = ⨆ i, (I i).subgroupOf U := by
@@ -101,26 +89,6 @@ theorem s16h_subgroupOf_iSup_ne {ι : Type*} {U : Subgroup W} {I : ι → Subgro
       (I j).subgroupOf U := by
   rw [iSup_subtype', iSup_subtype']
   exact s16h_subgroupOf_iSup fun j => hI j.val
-
-theorem s16h_mem_autSec_range {L : Subgroup (MulAut W)} {Z U : Subgroup W}
-    (hLU : L ≤ stabSub U) (hLZ : L ≤ stabSub Z) {g : MulAut (Sec U Z)} :
-    g ∈ autSec L U Z ↔ ∃ a : ↥L, CFSG.Quasithin.B5.secHom L hLU hLZ a = g := by
-  rw [← CFSG.Quasithin.B5.map_secHom_eq_autSec L hLU hLZ (le_refl L),
-    Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, MonoidHom.mem_range]
-
-theorem s16h_secIncl_image_stable {L : Subgroup (MulAut W)} (Z I U : Subgroup W)
-    (_hIU : I ≤ U) (hLI : L ≤ stabSub I) (hLZ : L ≤ stabSub Z) (hLU : L ≤ stabSub U) :
-    ∀ g ∈ autSec L U Z, ∀ x ∈ (I.subgroupOf U).map (QuotientGroup.mk' (Z.subgroupOf U)),
-      g x ∈ (I.subgroupOf U).map (QuotientGroup.mk' (Z.subgroupOf U)) := by
-  intro g hg x hx
-  obtain ⟨a, rfl⟩ := (s16h_mem_autSec_range hLU hLZ).mp hg
-  obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
-  have huI : (u : W) ∈ I := Subgroup.mem_subgroupOf.mp hu
-  have haU : (a : MulAut W) (u : W) ∈ U := (hLU a.2 (u : W)).2 u.2
-  have haI : (a : MulAut W) (u : W) ∈ I := (hLI a.2 (u : W)).2 huI
-  rw [show QuotientGroup.mk' (Z.subgroupOf U) u = QuotientGroup.mk u from rfl,
-    CFSG.Quasithin.B5.secHom_mk]
-  exact Subgroup.mem_map.mpr ⟨⟨_, haU⟩, Subgroup.mem_subgroupOf.mpr haI, rfl⟩
 
 theorem s16h_secIncl_comap_map_eq {Z I U : Subgroup W} (hZI : Z ≤ I) (_hIU : I ≤ U) :
     ((I.subgroupOf U).map (QuotientGroup.mk' (Z.subgroupOf U))).comap

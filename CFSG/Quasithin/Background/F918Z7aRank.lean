@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918Z4d
 public import CFSG.Quasithin.Background.F918Z4bDef
 public import CFSG.Quasithin.Background.F918Z6Symm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem z37_of_swap {s t : MulAut V} (hZ : Z37 D X G T' s) (htT : t ∈ T') (ht2
   comm := hZ.comm
   swapDX := htX.symm
   swapXD := by
-    rw [← htX, map_conj_map_conj_z6, ht2, Z4d.map_conj_one]
+    rw [← htX, map_conj_map_conj_z6, ht2, s16h_sl24_map_conj_one]
   s_mem := htT
   DX_le := hZ.DX_le
   G_eq := hZ.G_eq
@@ -92,7 +93,7 @@ theorem le_two_mul_add_one_of_swap {t : MulAut V} (hZ : Z37 D X G T' t) (ht2 : t
       rw [hbot]
       exact rk_bot
     have hfix : fixV A ≤ fixV (Subgroup.zpowers t) := fun w hw =>
-      Z4d.mem_fixV_zpowers_iff.2 (hw t htA)
+      Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 (hw t htA)
     have := rkIdx_anti hfix
     omega
 

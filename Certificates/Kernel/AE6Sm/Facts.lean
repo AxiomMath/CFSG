@@ -13,6 +13,9 @@ public import CFSG.Certificates.Kernel.SporSch.ChainKPack
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowsBasic
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Basic
+import Certificates.Kernel.O8Sq.Cnt4
 
 public section
 
@@ -77,13 +80,11 @@ theorem chainCZ : ChainK 360 9 (czGens ()) czDerive (#v[0, 2, 4, 24, 8] : Vector
   ⟨by norm_num, by norm_num, by norm_num, czGens_img, by decide, CZ.head, CZ.hl, by norm_num,
     .inl CZ.hs⟩
 
-theorem ordS : ordK SC.LR 5 = 4096 := by decide +kernel
-
 theorem ordCZ : ordK CZ.LR 5 = 110592 := by decide +kernel
 
 theorem sQ_ok : (sQ ()).check = true ∧ (sQ ()).orderCertificate = 4096 := by
   unfold sQ
-  rw [← ordS]
+  rw [← KernelO8Sq.ordK_SC]
   exact chainK_check (by norm_num) (by decide) chainS
 
 theorem czQ_ok : (czQ ()).check = true ∧ (czQ ()).orderCertificate = 110592 := by
@@ -106,28 +107,28 @@ theorem tab_word (w : List Nat) : toTable (aeWord (curtisPerms ()) w) = tabN 360
 
 theorem tab_mul {g h : Equiv.Perm (Fin 360)} {X Y : Nat} (hg : toTable g = tabN 360 9 X)
     (hh : toTable h = tabN 360 9 Y) : toTable (g * h) = tabN 360 9 (pmN 360 9 X Y) := by
-  rw [toTable_mul hn32, hg, hh, compT_tabN' dims]
+  rw [toTable_mul CFSG.n360_lt, hg, hh, compT_tabN' dims]
 
 theorem tab_inv {g : Equiv.Perm (Fin 360)} {X : Nat} (hg : toTable g = tabN 360 9 X) :
     toTable g⁻¹ = tabN 360 9 (invN 360 9 X) := by
-  rw [toTable_inv hn32, hg, invT_tabN' dims]
+  rw [toTable_inv CFSG.n360_lt, hg, invT_tabN' dims]
 
 theorem tab_one : toTable (1 : Equiv.Perm (Fin 360)) = tabN 360 9 (pidn 360 9) := by
-  rw [toTable_one hn32, idT_tabN' dims]
+  rw [toTable_one CFSG.n360_lt, idT_tabN' dims]
 
 theorem eq_of_eqN {g h : Equiv.Perm (Fin 360)} {X Y : Nat} (hg : toTable g = tabN 360 9 X)
     (hh : toTable h = tabN 360 9 Y) (e : eqN 360 9 X Y = true) : g = h := by
   have h1 : tblEq 360 (toTable g) (toTable h) = true := by
     rw [hg, hh, tblEq_tabN' dims]
     exact e
-  exact (CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Twin.tblEq_iff_eq
-    (rep_toTable hn32 g) (rep_toTable hn32 h)).1 h1
+  exact (Tbl.tblEq_iff_eq
+    (rep_toTable CFSG.n360_lt g) (rep_toTable CFSG.n360_lt h)).1 h1
 
 theorem eqN_of_eq {g h : Equiv.Perm (Fin 360)} {X Y : Nat} (hg : toTable g = tabN 360 9 X)
     (hh : toTable h = tabN 360 9 Y) (e : g = h) : eqN 360 9 X Y = true := by
   rw [← tblEq_tabN' dims, ← hg, ← hh]
-  exact (CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Twin.tblEq_iff_eq
-    (rep_toTable hn32 g) (rep_toTable hn32 h)).2 e
+  exact (Tbl.tblEq_iff_eq
+    (rep_toTable CFSG.n360_lt g) (rep_toTable CFSG.n360_lt h)).2 e
 
 theorem comm_of {C : List (List Nat)} (h : commAllN RG zWord C = true) {c : List Nat}
     (hc : c ∈ C) : aeWord (curtisPerms ()) c * z0 () = z0 () * aeWord (curtisPerms ()) c := by
@@ -326,7 +327,7 @@ theorem prepX {t : Nat} (ht : t < ZR.nx) :
     exact ht
   have hx := prep_zK (xW t) (xW_lt t h9)
   rw [← Nat.eq_of_beq_eq_true ((Orb.allN_iff.1 ch517503xe) t h9)] at hx
-  obtain ⟨-, b⟩ := (CFSG.KS.SporSch.CIdx.bAnd_iff' _ _).1 ((Orb.allN_iff.1 ch517503x) t ht)
+  obtain ⟨-, b⟩ := (CFSG.KS.bAnd_iff _ _).1 ((Orb.allN_iff.1 ch517503x) t ht)
   exact ⟨hx, CFSG.KS.SporSch.MOC.prep_inv_of_permOK hx b⟩
 
 theorem xg_mem {t : Nat} (h1 : 1 ≤ t) (h9 : t < 9) : xg t ∈ conjPerms () := by
@@ -347,7 +348,7 @@ theorem zc_lt : SR.zc < SK.ncl := by decide +kernel
 theorem ch517503rl : allN nrZ (fun d => Nat.blt (rlZ d) SK.N) = true := by decide +kernel
 
 theorem rl_lt : ∀ d < nrZ, rlZ d < SK.N := fun d hd =>
-  blt_iff.1 ((Orb.allN_iff.1 ch517503rl) d hd)
+  CFSG.blt_eq_true.1 ((Orb.allN_iff.1 ch517503rl) d hd)
 
 theorem root_idx {x : Equiv.Perm (Fin 360)} (hx : x ∈ Gen 360 SA 4) (hxx : x * x = z0 ()) :
     ∃ d < nrZ, el 360 SA baseA 5 (rlZ d) = x := by

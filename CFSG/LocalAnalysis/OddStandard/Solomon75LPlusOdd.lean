@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusTwoElt
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -51,10 +52,6 @@ theorem eq_one_of_twoElt_of_odd_card {C : Type} [Group C] (N : Subgroup C)
 
 variable {G : Type} [Group G]
 
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  have := Subgroup.isFiniteRelIndex_of_finiteIndex (H := H) (K := K)
-  exact Subgroup.relIndex_ne_zero
-
 theorem relIndex_sup_eq [Finite G] {H : Subgroup G} [H.Normal] (B : Subgroup G) :
     B.relIndex (B ⊔ H) = (B ⊓ H).relIndex H := by
   have h1 := Subgroup.relIndex_mul_relIndex (H := B ⊓ H) (K := B) (L := B ⊔ H) inf_le_left
@@ -64,7 +61,7 @@ theorem relIndex_sup_eq [Finite G] {H : Subgroup G} [H.Normal] (B : Subgroup G) 
   have h3 : H.relIndex (B ⊔ H) = H.relIndex B := Subgroup.relIndex_sup_right (H := B) (K := H)
   have h4 : (B ⊓ H).relIndex B = H.relIndex B := Subgroup.inf_relIndex_left B H
   have hpos : 0 < (B ⊓ H).relIndex B :=
-    Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _)
+    Nat.pos_of_ne_zero (Quasithin.Stroth.s1_relIndex_ne_zero _ _)
   rw [h3, ← h4] at h2
   rw [← h2] at h1
   exact Nat.eq_of_mul_eq_mul_left hpos (by rw [h1, mul_comm])
@@ -121,7 +118,7 @@ theorem exists_two_subgroup_normalizing [Finite G] (K B : Subgroup G) (hB : IsPG
     intro x hx
     have : (⟨x, hx⟩ : ↥Q₀) ∈ B.subgroupOf Q₀ := by rw [htop]; exact Subgroup.mem_top _
     exact this
-  obtain ⟨q, hqn, hqB⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨q, hqn, hqB⟩ := exists_mem_notMem_of_lt
     ((Group.normalizerCondition_of_isNilpotent (G := ↥Q₀)) _ hlt)
   refine ⟨Q₀ ⊓ normalizer (B : Set G), hQ₀p.to_inf_left, ?_, inf_le_left.trans hQ₀K, inf_le_right⟩
   refine lt_of_le_of_ne (le_inf hBQ₀ Subgroup.le_normalizer) fun heq => hqB ?_

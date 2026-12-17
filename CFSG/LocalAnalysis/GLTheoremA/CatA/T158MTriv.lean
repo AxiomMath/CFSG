@@ -44,35 +44,6 @@ theorem t158m_pow (h : T158Hyp p K B x₁ x₂ L₁ L₂) : x₁ ^ p = 1 ∧ x�
   obtain ⟨-, hBel, hx1B, hx2B, -⟩ := t158m_unpack h
   exact ⟨hBel.2 x₁ hx1B, hBel.2 x₂ hx2B⟩
 
-theorem t158m_elemAbelian_zpowers {G : Type} [Group G] {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 b.2
-    apply Subtype.ext
-    show (a : G) * b = b * a
-    rw [← hm, ← hn]
-    exact ((Commute.refl x).zpow_zpow m n).eq
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem t158m_centralizer_zpowers {G : Type} [Group G] (x : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro hg
-    exact hg x (Subgroup.mem_zpowers x)
-  · intro hg z hz
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    exact (Commute.zpow_left (show Commute x g from hg) m).eq
-
-theorem t158m_fixSubgroup_one {S : Type} [Group S] : fixSubgroup (1 : MulAut S) = ⊤ := by
-  ext x
-  rw [mem_fixSubgroup]
-  simp
-
 end Basic
 
 theorem t158m_falseOn_cyc : T158FalseOn t158FamCyc := by

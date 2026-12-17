@@ -1,9 +1,9 @@
 module
 
-public import CFSG.Monster.GMS.S365UCheck
 public import CFSG.Monster.GMS.S365UScan
 public import CFSG.Monster.GMS.S365Facts
 public import CFSG.Sporadic.Co1.Module.OddCent
+public import Certificates.Certificate10045
 
 public section
 
@@ -93,8 +93,7 @@ theorem UP.conj {a b : Co1} (g : Co1) (h : UP a b) : UP (g * a * g⁻¹) (g * b 
   · rw [key, ← map_add, ← h₂]
   · rw [hprod, key, ← map_add, ← h₃]
 
-open CFSG.Sporadic.Co1.Module.Odd (rho3 Hst omega0 S_card_eq isCo1TwoA_rho3 rho3_ncard_fix
-  oddHyp73 uCheck45_ok)
+open CFSG.Sporadic.Co1.Module.Odd (rho3 Hst omega0 S_card_eq isCo1TwoA_rho3 rho3_ncard_fix oddHyp73)
 
 @[expose] def SS : Set Co1 := {t : Co1 | t ∈ Hst ∧ IsConj rho3 t}
 
@@ -113,7 +112,7 @@ theorem card_centralizer_rho3 :
 theorem UP_of_S
     {a b : Co1} (ha : a ∈ SS) (hb : b ∈ SS)
     (hab : a * b = b * a) (hab' : a * b ∈ SS) : UP a b := by
-  obtain ⟨W, U, hW, hU⟩ := uCheck45_ok
+  obtain ⟨W, U, hW, hU⟩ := Certificates.certificate10045
   obtain ⟨v, -, -, h, -⟩ :=
     uk45_of_S hW hU oddHyp73 (S_card_eq card_centralizer_rho3) ha hb hab hab'
   exact ⟨v, h⟩

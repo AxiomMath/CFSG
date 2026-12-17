@@ -12,6 +12,7 @@ import CFSG.GroupTheory.PCore.InfPCoreOf
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.GroupTheory.SupCommute
 import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -250,27 +251,6 @@ private theorem commutes_of_conj_mem_sup {I Ii V W : Subgroup G} {s t : G}
   calc t * w = (t * w * t⁻¹) * t := by group
     _ = w * t := by rw [htw]
 
-omit [Finite G] in
-private theorem commute_on_sup {W' W'' : Subgroup G} {t : G}
-    (h' : ∀ w ∈ W', t * w = w * t) (h'' : ∀ w ∈ W'', t * w = w * t) :
-    ∀ w ∈ W' ⊔ W'', t * w = w * t := by
-  have hle : W' ⊔ W'' ≤ Subgroup.centralizer ({t} : Set G) := by
-    refine sup_le ?_ ?_
-    · intro w hw
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact h' w hw
-    · intro w hw
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact h'' w hw
-  intro w hw
-  exact Subgroup.mem_centralizer_iff.mp (hle hw) t (by simp)
-
 private theorem exists_inverting_conj {I Ii V W W' W'' : Subgroup G} {s : G}
     (hIM : I ≤ M) (hIiI : Ii ≤ I) (hVI : V ≤ I) (hV : IsPGroup 3 V)
     (hJOIN : V = W ⊔ W' ⊔ W'')
@@ -283,7 +263,7 @@ private theorem exists_inverting_conj {I Ii V W W' W'' : Subgroup G} {s : G}
   obtain ⟨t, htI, ht⟩ :=
     exists_conj_mem_sup_data (M := M) hIM hIiI hVI hV hJOIN hWV hW'V hW''V hs hinv hcomm' hcomm''
   exact ⟨t, htI, inv_of_conj_mem_sup hWV hV hinv ht,
-    commute_on_sup
+    t6_comm_sup
       (commutes_of_conj_mem_sup hIiI hVI hW'V hs hV hcomm' ht)
       (commutes_of_conj_mem_sup hIiI hVI hW''V hs hV hcomm'' ht)⟩
 

@@ -16,6 +16,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcTamePrim
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -28,10 +32,6 @@ private theorem excU9_le_mul_sub_one {Q a k : ℕ} (hQ : 2 ≤ Q) (hk : 1 ≤ k)
   have h1 : 2 ≤ Q ^ k := le_trans hQ (Nat.le_self_pow (by omega) Q)
   exact Nat.le_mul_of_pos_right a (by omega)
 
-private theorem excU9_two_le_card (q : TauCeti.PrimePower) : 2 ≤ q.card := by
-  rw [TauCeti.PrimePower.card_def]
-  exact le_trans q.prime_p.two_le (Nat.le_self_pow (by have := q.exponent_pos; omega) q.p)
-
 theorem excU9_order_cases {d : TauCeti.ValidLieTypeIndex} (hd : I141F.u9FamExc (.lie d)) :
     17971200 < lieOrderFormula d.1 ∨ lieOrderFormula d.1 = 4245696 := by
   obtain ⟨e, hv⟩ := d
@@ -39,7 +39,7 @@ theorem excU9_order_cases {d : TauCeti.ValidLieTypeIndex} (hd : I141F.u9FamExc (
   cases e with
   | E7 q =>
     left
-    have hQ := excU9_two_le_card q
+    have hQ := card_ge_two q
     set Q := q.card
     show 17971200 < CFSG.Open.orderE7 Q
     unfold CFSG.Open.orderE7
@@ -66,7 +66,7 @@ theorem excU9_order_cases {d : TauCeti.ValidLieTypeIndex} (hd : I141F.u9FamExc (
     omega
   | E8 q =>
     left
-    have hQ := excU9_two_le_card q
+    have hQ := card_ge_two q
     set Q := q.card
     show 17971200 < CFSG.Open.orderE8 Q
     unfold CFSG.Open.orderE8
@@ -85,7 +85,7 @@ theorem excU9_order_cases {d : TauCeti.ValidLieTypeIndex} (hd : I141F.u9FamExc (
     omega
   | F4 q =>
     left
-    have hQ := excU9_two_le_card q
+    have hQ := card_ge_two q
     set Q := q.card
     show 17971200 < CFSG.Open.orderF4 Q
     unfold CFSG.Open.orderF4
@@ -119,7 +119,7 @@ theorem excU9_order_cases {d : TauCeti.ValidLieTypeIndex} (hd : I141F.u9FamExc (
       omega
   | trialityD4 q =>
     left
-    have hQ := excU9_two_le_card q
+    have hQ := card_ge_two q
     set Q := q.card
     show 17971200 < CFSG.Open.orderTrialityD4 Q
     unfold CFSG.Open.orderTrialityD4
@@ -153,7 +153,7 @@ theorem excU9_u38_model {Y : Type} [Group Y] (hU : catalogIs Y S9.isU3eight) :
       by_cases hr : r = 2
       · subst hr
         simp only [S9.isU3eight, onLie] at hi
-        obtain ⟨hp2, hexp⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 3)
+        obtain ⟨hp2, hexp⟩ := primePower_eq_of_card_pow (r := 2) (s := 3)
           Nat.prime_two (by norm_num) (by simpa using hi)
         have hM := CFSG.Models.lieModel_twistedA 2 q hv e
         have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩ = 2 :=
@@ -230,9 +230,9 @@ theorem excU9_inner_big_dvd {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p�
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN : 13 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := by omega
-  obtain ⟨k, hk1, hkc⟩ := CFSG.StandardType.LayerExcThree.exists_card_eq_two_pow (fixSubfield D.σ)
+  obtain ⟨k, hk1, hkc⟩ := spHomTriv_card (fixSubfield D.σ)
   rw [hkc, ← pow_mul] at hdvd
   refine dvd_trans (Nat.pow_dvd_pow 2 ?_) hdvd
   calc 13 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := hN
@@ -258,10 +258,10 @@ theorem excU9_rat_notU38 {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {L : Type} [Fi
     rw [hXcard]
     decide
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
   have hTp : rootDiagUnit τ a ^ 3 = 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have horb := excU9_orbit_one S hρ i
   have hτ4 : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
     rcases hτ with h | h <;> simp [h]
@@ -413,18 +413,6 @@ private theorem excU9_commutator_eq_self {X G : Type*} [Group X] [Group G] {M : 
     _ = M := by
         rw [← _root_.commutator_def, hM, htop]
 
-private theorem excU9_map_conj_eq {G : Type*} [Group G] {M : Subgroup G} {v : G}
-    (hv : ∀ m ∈ M, v * m * v⁻¹ ∈ M) (hv' : ∀ m ∈ M, v⁻¹ * m * v⁻¹⁻¹ ∈ M) :
-    M.map (MulAut.conj v).toMonoidHom = M := by
-  ext y
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    exact hv m hm
-  · intro hy
-    refine ⟨v⁻¹ * y * v⁻¹⁻¹, hv' y hy, ?_⟩
-    show v * (v⁻¹ * y * v⁻¹⁻¹) * v⁻¹ = y
-    group
-
 theorem excU9_adjoint_notU38_of_model {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2) [CharP (AlgebraicClosure K) 2] {w₀ : WeylGroup τ}
     (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ • u = -u)
@@ -467,7 +455,7 @@ theorem excU9_adjoint_notU38_of_model {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {
     (L := L) (N := 3) (by rw [hK])
   have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
   obtain ⟨v, hvW, x, hvx⟩ := exists_conj_dV_twModel
-    (CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
     hmon hw₀ hLang hω hs'W hs'3
   set D : LangDatum τ L := LangDatum.ofFrobenius (iterateFrobenius L 2 1) 2 hFr2 w₀ hg0C hg0 with hD
   have hDmodel : D.model = W := rfl
@@ -485,7 +473,7 @@ theorem excU9_adjoint_notU38_of_model {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {
       refine MonoidHom.ext fun y => ?_
       show g0⁻¹ * ((g0 * v) * y * (g0 * v)⁻¹) * g0⁻¹⁻¹ = v * y * v⁻¹
       group
-    rw [h1, excU9_map_conj_eq (fun m hm => hnorm v hvW m hm)
+    rw [h1, pa450010_map_conj_D (fun m hm => hnorm v hvW m hm)
       (fun m hm => hnorm v⁻¹ (inv_mem hvW) m hm)]
     exact hΓM
   set u : ModGL τ L := g0 * dV ω x * g0⁻¹ with hu
@@ -530,8 +518,8 @@ theorem excU9_adjoint_notU38_of_model {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {
     rw [frobRootMap_ofFrobenius_apply (by norm_num) hFr2 hg0C hg0 hFD hγ, hw₀]
   have hq2 : S.D.q = 2 := by rw [hSD]; rfl
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [ringChar.eq L 2]; norm_num)
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [ringChar.eq L 2]; norm_num)
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S
     Nat.prime_three h3L (fun h' => absurd h' (by rcases hτ with h | h <;> simp [h])) hT hap h1
   have hfix : fixSubgroup (MulAut.conj s) = Subgroup.centralizer ({s} : Set ↥(adjointGroup τ K)) := by
     ext y
@@ -547,16 +535,6 @@ theorem excU9_adjoint_notU38_of_model {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8) {
       (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
     exact ⟨idx, hidx, ⟨(QuotientGroup.congr _ _ εJ (Subgroup.map_center_eq εJ)).symm.trans f⟩⟩
   exact excU9_rat_notU38 hτ S hq2 hρ hT hap h1 i hq hU'
-
-private theorem excU9_conj_sq {τ : Tag} {L : Type} [Field L] {w₀ : WeylGroup τ}
-    (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ • u = -u) {a : Fin τ.rank → Lˣ} (ha3 : ∀ i, a i ^ 3 = 1) :
-    canonicalRep (coxeterSystem τ) L w₀ * rootDiagUnit τ a *
-      (canonicalRep (coxeterSystem τ) L w₀)⁻¹ = rootDiagUnit τ a ^ 2 := by
-  rw [canonicalRep_conj_rootDiagUnit_of_neg hw₀]
-  have hd3 : rootDiagUnit τ a ^ 3 = 1 := by
-    have h1 : rootDiagUnit τ (a ^ 3) = rootDiagUnit τ a ^ 3 := map_pow (rootDiagUnitHom τ L) a 3
-    rw [← h1, show a ^ 3 = 1 from funext ha3, rootDiagUnit_one]
-  exact inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hd3])
 
 theorem excU9_adjoint_E8_notU38 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     {s : ↥(adjointGroup Tag.E8 K)} (hs3 : s ^ 3 = 1) (hs1 : s ≠ 1)
@@ -588,7 +566,7 @@ theorem excU9_adjoint_E8_notU38 {K : Type} [Field K] [Finite K] (hK : Nat.card K
             e8Neg) z = c := fun a ha3 c hc =>
     CFSG.HardMathSupport.Timmesfeld.Steinberg.toral_centralizer_Lang_E8_three 2 (AlgebraicClosure K)
       (by norm_num) a ha3 1 le_rfl (canonicalRep_mem_adjointGroup _ _ _) (s := 2) (by norm_num)
-      (excU9_conj_sq e8Neg_smul ha3) c hc
+      (SmallQ3.canonicalRep_conj_rootDiagUnit_sq e8Neg_smul ha3) c hc
   exact excU9_adjoint_notU38_of_model (Or.inr rfl) hK e8Neg_smul rootDiagUnit_mem_torusGroup_E8
     (monomialToralAt_three_of_block a2BlockToral_E8) hLang hg0C hg0
     (langModelEquiv Tag.E8 K (AlgebraicClosure K) g0) hMW
@@ -663,7 +641,7 @@ theorem excU9_adjoint_E7_notU38 {K : Type} [Field K] [Finite K] (hK : Nat.card K
             e7Neg) z = c := fun a ha3 c hc =>
     CFSG.HardMathSupport.Timmesfeld.Steinberg.toral_centralizer_Lang_E7_three 2 (AlgebraicClosure K)
       (by norm_num) a ha3 1 le_rfl (canonicalRep_mem_adjointGroup _ _ _) (s := 2) (by norm_num)
-      (excU9_conj_sq e7Neg_smul ha3) c hc
+      (SmallQ3.canonicalRep_conj_rootDiagUnit_sq e7Neg_smul ha3) c hc
   exact excU9_adjoint_notU38_of_model (Or.inl rfl) hK e7Neg_smul rootDiagUnit_mem_torusGroup_E7
     (monomialToralAt_three_of_block a2BlockToral_E7) hLang hg0C hg0
     (e7ModelEquiv K (AlgebraicClosure K) g0) hMW hnorm hΓM hs3 hs1 hJ hU
@@ -709,7 +687,7 @@ theorem excU9_noU38_of_adjoint {S C : Type} [Group S] [Group C] (φ : S ≃* C)
     rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
       mul_inv_eq_iff_eq_mul, eq_comm, commute_iff_eq]
   have hL' : CFSG.Open.IsComponentOf (L.map (φ : S →* C)) (Subgroup.centralizer ({s} : Set C)) := by
-    rw [← hfix, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr φ β]
+    rw [← hfix, GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k φ β]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map φ hL
   apply hadj s hs3 hs1 _ hL'
   obtain ⟨i, hi, ⟨f⟩⟩ := hU

@@ -115,19 +115,6 @@ theorem ly_hR0t (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) : IsExtraSpec2
 section McL
 
 
-private theorem nonempty_quot_center_mcl (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
-    Nonempty ((↥(centralizer ({(x₁ : G)} : Set G)) ⧸
-      Subgroup.center ↥(centralizer ({(x₁ : G)} : Set G))) ≃* Blueprint.NativeSporadic.McL) := by
-  obtain ⟨e⟩ := D.centQuot_mcl S.pow₁ S.rho₁
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq (D.center_centralizer S)).trans e⟩
-
-private theorem isQuasisimple_centralizer (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
-    CFSG.Open.IsQuasisimple ↥(centralizer ({(x₁ : G)} : Set G)) := by
-  refine ⟨(D.isPerfect_centralizer S).commutator_eq_top, ?_⟩
-  obtain ⟨hsimple, -, -⟩ := D.centQuot_facts S.pow₁ S.rho₁
-  have := hsimple
-  exact MulEquiv.isSimpleGroup (QuotientGroup.quotientMulEquivOfEq (D.center_centralizer S))
-
 private theorem centralizer_layer (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     GLAPPrimeCore 3 ↥(centralizer ({(x₁ : G)} : Set G)) = ⊥ ∧
       GLAPLayer 3 (centralizer ({(x₁ : G)} : Set G)) = centralizer ({(x₁ : G)} : Set G) := by
@@ -153,7 +140,7 @@ private theorem centralizer_layer (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x�
     simpa using h4
   have hcore :=
     glaPPrimeCore_eq_bot_of_normal_quasisimple Nat.prime_three le_rfl hCn hq hp3 hcent
-  exact ⟨hcore, glaPLayer_eq_of_unique_glaPComponent
+  exact ⟨hcore, HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq
     (glaPComponent_of_normal_quasisimple le_rfl hCn hq hcore) fun J hJ =>
       eq_of_glaPComponent_of_normal_quasisimple Nat.prime_three le_rfl hCn hq hcore hcent hJ⟩
 
@@ -165,7 +152,7 @@ theorem ly_hI (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) :
     RowI .ly Row.ly.prime (rowIOf Row.ly.prime (x₁ : G)) := by
   rw [ly_I D S]
   show IsTypeWithCenter 3 (centralizer ({(x₁ : G)} : Set G)) (sporIs .McL) 3
-  obtain ⟨eM⟩ := nonempty_quot_center_mcl D S
+  obtain ⟨eM⟩ := HardMathSupport.Dickson.I271.tabLy_centerQuot D S
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.McL.nonempty_mulEquiv
   let e : PQuot 3 (centralizer ({(x₁ : G)} : Set G)) ≃*
       ↥(centralizer ({(x₁ : G)} : Set G)) :=

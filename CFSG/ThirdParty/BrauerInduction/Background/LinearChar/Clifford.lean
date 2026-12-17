@@ -7,6 +7,10 @@ public import CFSG.ThirdParty.BrauerInduction.Background.LinearChar.OneDimension
 public import CFSG.ThirdParty.BrauerInduction.Background.LinearChar.QuotientDescent
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Nilpotent
 public import CFSG.ThirdParty.BrauerInduction.Background.Fintype.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -259,7 +263,7 @@ theorem exists_indLin_of_centralKernel_ne_bot
     infer_instance
 
   have hcard : Nat.card (G ⧸ K) < Nat.card G := by
-    exact QuotientGroup.natCard_quotient_lt_natCard_of_ne_bot K hKne'
+    exact CFSG.normal_quotient_card_strict K hKne'
 
   have : Simple ρbar := by
     dsimp [ρbar]
@@ -393,24 +397,6 @@ theorem exists_induced_from_normal_abelian
   exact ⟨ψ, hW, σ, hσsimp, hiso⟩
 
 /--
-If `g` and `a` do not commute, then the commutator `g * a * g⁻¹ * a⁻¹` is
-nontrivial.
--/
-private lemma commutator_ne_one_of_mul_ne {G : Type v} [Group G]
-    {g a : G} (hga : g * a ≠ a * g) :
-    g * a * g⁻¹ * a⁻¹ ≠ 1 := by
-  intro hc
-  apply hga
-  have hconj : g * a * g⁻¹ = a := by
-    apply mul_inv_eq_one.mp
-    simpa [mul_assoc] using hc
-  calc
-    g * a = (g * a * g⁻¹) * g := by
-      simp [mul_assoc]
-    _ = a * g := by
-      rw [hconj]
-
-/--
 If the central kernel of a simple representation is trivial, and `A` is a
 normal abelian subgroup strictly larger than the center, then any linear
 character of `A` occurring in `ρ|_A` has proper inertia.
@@ -443,7 +429,7 @@ theorem inertia_ne_top_of_centralKernel_eq_bot
   -- The commutator is nontrivial.
   let c : G := g * a * g⁻¹ * a⁻¹
   have hc_ne_one : c ≠ 1 := by
-    dsimp [c]; exact commutator_ne_one_of_mul_ne hga_ne
+    dsimp [c]; exact mul_mul_inv_mul_inv_ne_one hga_ne
 
   -- But because `a` acts by scalar on `ρ`, its conjugate also acts by the same scalar,
   -- so the commutator acts trivially.

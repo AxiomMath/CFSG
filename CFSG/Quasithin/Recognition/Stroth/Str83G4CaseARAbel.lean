@@ -29,7 +29,7 @@ private theorem caseA_str83R_elemAbelian
         (CFSG.conjugate (str83X L1 L2 S) d.w) =
         CFSG.conjugate (CFSG.conjugate (str83X L1 L2 S) d.w) d.w⁻¹ by
       simp only [CFSG.conjugate, inv_inv]]
-    rw [CFSG.conjugate_conjugate, mul_inv_cancel, CFSG.conjugate_one]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, CFSG.conjugate_one]
   have hXWd : ⁅str83X L1 L2 S, conjSub d.w (str83X L1 L2 S)⁆ = ⊥ := by
     have h1 : Subgroup.map (MulAut.conj d.w).toMonoidHom
         ⁅str83X L1 L2 S, CFSG.conjugate (str83X L1 L2 S) d.w⁆ = ⊥ := by
@@ -44,7 +44,7 @@ private theorem caseA_str83R_elemAbelian
   have hlt : L2 ⊓ bigB L2 L1 S < L2 := by
     rw [CFSG.Quasithin.F1.inf_bigB_eq_borelOf hR']
     exact CFSG.Quasithin.F1.lt_borelOf hR'
-  obtain ⟨g0, hg0L2, hg0B⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨g0, hg0L2, hg0B⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hg0B' : g0 ∉ bigB L1 L2 S := fun h => hg0B ⟨hg0L2, by rwa [bigB_comm]⟩
   have hwP2 : d.w ∈ P2 L1 L2 S :=
     (sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)) d.hwH2
@@ -68,7 +68,7 @@ private theorem caseA_str83R_elemAbelian
   ·
     have hkP1 : k ∈ P1 L1 L2 S := (le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hkB
     have hconj : conjSub k (str83X L1 L2 S) = str83X L1 L2 S := by
-      have h := CFSG.conjugate_eq_self_of_mem_normalizer
+      have h := SteinbergBS.conjugate_of_mem_normalizer
         (le_normalizer_str83X L1 L2 S ((P1 L1 L2 S).inv_mem hkP1))
       simpa [conjSub, CFSG.conjugate] using h
     rw [hconj]
@@ -93,13 +93,13 @@ private theorem caseA_str83R_elemAbelian
     have hcRB : b3⁻¹ * c3 ∈ bigB L1 L2 S :=
       (bigB L1 L2 S).mul_mem ((bigB L1 L2 S).inv_mem hb3) hc3
     have hcL_X : conjSub (c1 * b1⁻¹) (str83X L1 L2 S) = str83X L1 L2 S := by
-      have h := CFSG.conjugate_eq_self_of_mem_normalizer
+      have h := SteinbergBS.conjugate_of_mem_normalizer
         (le_normalizer_str83X L1 L2 S
           ((P1 L1 L2 S).inv_mem
             ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hcLB)))
       simpa [conjSub, CFSG.conjugate] using h
     have hcR_X : conjSub (b3⁻¹ * c3) (str83X L1 L2 S) = str83X L1 L2 S := by
-      have h := CFSG.conjugate_eq_self_of_mem_normalizer
+      have h := SteinbergBS.conjugate_of_mem_normalizer
         (le_normalizer_str83X L1 L2 S
           ((P1 L1 L2 S).inv_mem
             ((le_sup_right : bigB L1 L2 S ≤ P1 L1 L2 S) hcRB)))

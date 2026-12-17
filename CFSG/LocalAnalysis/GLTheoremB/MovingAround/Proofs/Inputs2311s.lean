@@ -1,6 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311r
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -18,22 +26,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem fixedSubgroup_conj_eq_map_inputs2311s (ψ β : MulAut G) :
-    fixedSubgroup (ψ * β * ψ⁻¹) = (fixedSubgroup β).map ψ.toMonoidHom := by
-  ext y
-  rw [mem_fixedSubgroup, Subgroup.mem_map]
-  constructor
-  · intro hy
-    refine ⟨ψ⁻¹ y, ?_, MulAut.apply_inv_self G ψ y⟩
-    have h1 : ψ (β (ψ⁻¹ y)) = y := hy
-    show β (ψ⁻¹ y) = ψ⁻¹ y
-    calc β (ψ⁻¹ y) = ψ⁻¹ (ψ (β (ψ⁻¹ y))) := (MulAut.inv_apply_self G ψ _).symm
-      _ = ψ⁻¹ y := by rw [h1]
-  · rintro ⟨z, hz, rfl⟩
-    have hz' : β z = z := hz
-    show ψ (β (ψ⁻¹ (ψ z))) = ψ z
-    rw [MulAut.inv_apply_self G ψ z, hz']
-
 theorem mem_normalizer_of_map_inputs2311s (ψ : MulAut G) {H : Subgroup G} {g : G}
     (hg : ψ g ∈ Subgroup.normalizer ((H.map ψ.toMonoidHom : Subgroup G) : Set G)) :
     g ∈ Subgroup.normalizer (H : Set G) := by
@@ -49,17 +41,9 @@ theorem mem_normalizer_of_map_inputs2311s (ψ : MulAut G) {H : Subgroup G} {g : 
 
 theorem isSimpleGroup_fixedSubgroup_conj_inputs2311s (ψ β : MulAut G)
     [IsSimpleGroup ↥(fixedSubgroup β)] : IsSimpleGroup ↥(fixedSubgroup (ψ * β * ψ⁻¹)) := by
-  rw [fixedSubgroup_conj_eq_map_inputs2311s]
+  rw [RankThree.PartOne.CTP.fixedSubgroup_conj]
   exact MulEquiv.isSimpleGroup
     (Subgroup.equivMapOfInjective (fixedSubgroup β) ψ.toMonoidHom ψ.injective).symm
-
-theorem zpow_eq_pow_emod_three_inputs2311s {g : G} (hg : g ^ 3 = 1) (k : ℤ) :
-    g ^ k = g ^ (k % 3).toNat := by
-  have hk : k = (k % 3) + 3 * (k / 3) := by have := Int.mul_ediv_add_emod k 3; omega
-  have hnn : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  rw [← zpow_natCast, Int.toNat_of_nonneg hnn]
-  conv_lhs => rw [hk]
-  rw [zpow_add, zpow_mul, zpow_ofNat, hg, one_zpow, mul_one]
 
 end Abstract
 
@@ -163,7 +147,7 @@ theorem fixedSubgroup_le_normalizer_of_isA2Type_inputs2311s (hK2 : ringChar K �
   have hE₁a : CFSG.IsElementaryAbelian 3 ↥E₁ := CFSG.IsElementaryAbelian.map _
   have hc₁ : Nat.card E₁ = 3 ^ 2 := by
     rw [hE₁, Subgroup.card_map_of_injective (MulAut.congr φ).injective, hc]
-  have hβE₁ : φ * β * φ⁻¹ ∈ E₁ := ⟨β, hβE, Inputs2311q.mulAut_congr_self_inputs2311q φ β⟩
+  have hβE₁ : φ * β * φ⁻¹ ∈ E₁ := ⟨β, hβE, congr_toMonoidHom_apply φ β⟩
   have hγE₁ : gammaP K B ∈ E₁ := by
     rcases hφ with h | h
     · rwa [h] at hβE₁
@@ -181,7 +165,7 @@ theorem fixedSubgroup_le_normalizer_of_isA2Type_inputs2311s (hK2 : ringChar K �
     have hcomm : gammaP K B * MulAut.conj y' = MulAut.conj y' * gammaP K B := by
       have := hE₁a.toIsMulCommutative.is_comm.comm (⟨_, hγE₁⟩ : E₁) ⟨_, hy'E₁⟩
       exact congrArg Subtype.val this
-    rw [← Inputs2311r.conj_mulAut_conj_inputs2311r, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   have hγout : gammaP K B ∉ CFSG.Fischer.innerAut ↥(adjointGroup Tag.D4 K) := by
     intro hin
     apply hβout
@@ -206,7 +190,7 @@ theorem fixedSubgroup_le_normalizer_of_isA2Type_inputs2311s (hK2 : ringChar K �
   apply mem_normalizer_of_map_inputs2311s φ
   apply hesc
   have hfg : φ g ∈ fixedSubgroup (φ * β * φ⁻¹) := by
-    rw [fixedSubgroup_conj_eq_map_inputs2311s]
+    rw [RankThree.PartOne.CTP.fixedSubgroup_conj]
     exact ⟨g, hg, rfl⟩
   rcases hφ with h | h
   · rwa [h] at hfg
@@ -232,7 +216,7 @@ theorem exists_conj_normalForm_inputs2311s {K : Type} [Field K] [Finite K] (hq :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Q, ω, c₀, hQ, hω, hσω, hQc, hc₀⟩ := exists_twist_data hq hcard hσ
   have hω3 : ω ^ 3 = 1 := hω ▸ pow_orderOf_eq_one ω
-  have hK₂ : Nat.card K₂ % 3 = 1 := by rw [hcard]; exact sq_mod_three hq
+  have hK₂ : Nat.card K₂ % 3 = 1 := by rw [hcard]; exact CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.sq_mod_three hq
   have hK₂4 : 4 ≤ Nat.card K₂ := by rw [hcard]; nlinarith
   obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_three_pow (K := K₂)
   set e := (Nat.card K₂ - 1).factorization 3 with he
@@ -303,7 +287,7 @@ theorem exists_conj_normalForm_inputs2311s {K : Type} [Field K] [Finite K] (hq :
       (by rw [pow_one]; exact hπ3)
   set P' := T3fix (ω := ω) (K := K₂) μ ⊔ Subgroup.zpowers (r * yP hω3) with hP'
   have hcardP' : Nat.card P' = Nat.card (T3fix (ω := ω) (K := K₂) μ) * 3 := by
-    rw [hP', card_sup_of_le_normalizer
+    rw [hP', WeakClosure81.w16g_card_sup_of_inf_eq_bot
       ((Subgroup.zpowers_le).2 (mul_yP_mem_normalizer_T3fix hω3 μ hr))
       (inf_zpowers_eq_bot_of_pow_three hπ3 hπnd), Nat.card_zpowers, hπord]
   have hP'ge : 3 * Nat.card μ ^ 2 ≤ Nat.card P' := by
@@ -345,7 +329,7 @@ theorem exists_conj_normalForm_inputs2311s {K : Type} [Field K] [Finite K] (hq :
   obtain ⟨c, hcC, hcP⟩ := exists_conj_mem_of_forall_card_le hPC hPp hmax
     (show x ∈ fixedSubgroup (gammaP K (orderThreeSL K)) from hαx) hx3
   have hmem : ιTw K Q (c⁻¹ * x * c) ∈ P' := hcP
-  obtain ⟨t, htT, y, hy, hty⟩ := CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exists_mul_of_mem_sup
+  obtain ⟨t, htT, y, hy, hty⟩ := exists_mul_of_sup
     ((Subgroup.zpowers_le).2 (mul_yP_mem_normalizer_T3fix hω3 μ hr)) hmem
   obtain ⟨⟨b, -, htb⟩, htα⟩ := htT
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -357,7 +341,7 @@ theorem exists_conj_normalForm_inputs2311s {K : Type} [Field K] [Finite K] (hq :
   refine ⟨Q, ω, hω3, r, a₁, a₂, hQ, hω, hr, c, hcC, t, b, (k % 3).toNat, ?_, htb, hfixb, ?_⟩
   · have := Int.emod_lt_of_pos k (by norm_num : (0 : ℤ) < 3)
     omega
-  · rw [hty, zpow_eq_pow_emod_three_inputs2311s hπ3]
+  · rw [hty, zpow_eq_natpow_mod hπ3]
 
 end Sylow
 
@@ -435,7 +419,7 @@ theorem uniPlaneClosure_eq_top_nonsplit_of_ext_inputs2311s {K : Type} [Field K] 
         MulAut.conj x * gammaP K (orderThreeSL K) := by
       have := hEa.toIsMulCommutative.is_comm.comm (⟨_, hαE⟩ : E) ⟨_, hxE⟩
       exact congrArg Subtype.val this
-    rw [← Inputs2311r.conj_mulAut_conj_inputs2311r, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   obtain ⟨Q, ω, hω3, r, a₁, a₂, hQ, hω, hr, c, hcα, t, b, k, hk3, htb, hfixb, hιx⟩ :=
     exists_conj_normalForm_inputs2311s hq hK4 hcard σ hσ hαx hx3
   have hcα' : gammaP K (orderThreeSL K) c⁻¹ = c⁻¹ := by rw [map_inv, hcα]
@@ -461,7 +445,7 @@ theorem uniPlaneClosure_eq_top_nonsplit_of_ext_inputs2311s {K : Type} [Field K] 
     hinj (by rw [map_pow, map_one]; exact CFSG.elemPow_eq_one_of_isElementaryAbelian _ hx'E')
   have hA2' : ∀ β ∈ E', β ∉ CFSG.Fischer.innerAut ↥(adjointGroup Tag.D4 K) → IsA2Type β := by
     rintro _ ⟨β₀, hβ₀, rfl⟩ hout
-    rw [Inputs2311q.mulAut_congr_self_inputs2311q] at hout ⊢
+    rw [congr_toMonoidHom_apply] at hout ⊢
     have hout' : β₀ ∉ CFSG.Fischer.innerAut ↥(adjointGroup Tag.D4 K) :=
       fun hmem => hout ((Inputs2311r.conj_mem_innerAut_iff_inputs2311r _ _).2 hmem)
     exact Inputs2311r.isA2Type_conj_inputs2311r _ (hA2 β₀ hβ₀ hout')
@@ -632,7 +616,7 @@ theorem uniPlaneClosure_eq_top_nonsplit_of_ext_inputs2311s {K : Type} [Field K] 
       have hγ2 : MulAut.conj (frameD K (orderThreeSL K) ^ m) *
           (MulAut.conj (frameDiag (orderThreeSL K) ^ m) * d4Graph K 1) *
           (MulAut.conj (frameD K (orderThreeSL K) ^ m))⁻¹ = d4Graph K 1 := by
-        rw [Inputs2311m.conj_mul_conj_inv_eq_inputs2311m, MulAut.mul_apply, MulAut.conj_apply, hγF,
+        rw [conj_mul_mul_conj_inv, MulAut.mul_apply, MulAut.conj_apply, hγF,
           ← mul_assoc, ← map_mul]
         have e : frameD K (orderThreeSL K) ^ m * (frameDiag (orderThreeSL K) ^ m *
             (frameDiag (orderThreeSL K) ^ m * frameD K (orderThreeSL K) ^ m) *

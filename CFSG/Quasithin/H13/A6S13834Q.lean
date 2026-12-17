@@ -22,12 +22,6 @@ theorem mem_t3 {σ : Perm (Fin 6)}
     (h : σ = 1 ∨ σ = swap 0 1 ∨ σ = swap 2 3 ∨ σ = swap 4 5) : σ ∈ t3List := by
   rcases h with rfl | rfl | rfl | rfl <;> decide
 
-theorem mIdx_conjSub {G : Type} [Group G] (a : G) (X Y : Subgroup G) :
-    mIdx (conjSub a X) (conjSub a Y) = mIdx X Y := by
-  unfold mIdx
-  rw [show (conjSub a Y).relIndex (conjSub a X) = Y.relIndex X from
-    Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj a).injective]
-
 theorem exists_conj_Vγ_le {G : Type} [Group G] [Finite G] {T V L V₁ Vp H : Subgroup G}
     (h : HypF98 T V L V₁ Vp H) {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)}
     (sk : F8Setup T V L H γ γ' g) :
@@ -165,10 +159,10 @@ theorem A1_le_UH_of (hNS : ¬ LieModel G .PSp 3 2 1)
   have hDH2 : DH.relIndex U = 2 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx hU2, h1H, pow_one]
   have hDγ2 : Dγ.relIndex Uγ = 2 := by
-    rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ), h1γ,
+    rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ), h1γ,
       pow_one]
   have hconjU : ∀ k ∈ S.G1, conjSub k U = U := fun k hk =>
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 hk)
   have hVle' : Vγ ≤ Uγ ⊔ Q := by
     have hcD : (conjSub c DH).relIndex U = 2 := by
       rw [← hconjU c hc]
@@ -369,7 +363,7 @@ theorem lemma13834SixOneTwo_holds (h13315 : Stmt13_3_15)
     simpa using this
   have eA : F8.A₁ (fsuV1 T V) (k : G) = conjSub (y : G) (fsuV1 T V) := by
     have e : (y : G) = (k : G) * ((k : G)⁻¹ * (y : G)) := by group
-    rw [F8.A₁, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hF.H_normalizes_V₁ hky)]
+    rw [F8.A₁, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hF.H_normalizes_V₁ hky)]
   obtain ⟨c', hc', hc'V⟩ := exists_conj_Vγ_le hF sk
   have h1δ : mIdx (F8.Uγ S.V3 S.G1 (k : G)) (F8.Dγ S.V3 (fsuV1 T V) S.G1 (k : G)) = 1 := by
     rw [eU, eDγ, mIdx_conjSub]

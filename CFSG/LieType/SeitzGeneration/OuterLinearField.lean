@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSLF2
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.LieType.SeitzGeneration.OuterModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -202,35 +204,6 @@ section Normal
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem mem_zpowers_of_pow_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {p : ℕ} (hp : p.Prime) {σ τ : G} (hσ : orderOf σ = p) (hτ : τ ^ p = 1) :
-    τ ∈ Subgroup.zpowers σ := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  set S : Finset G := Finset.univ.filter fun a => a ^ p = 1 with hS
-  have hcardS : S.card ≤ p := IsCyclic.card_pow_eq_one_le (α := G) hp.pos
-  set Z : Finset G := (Subgroup.zpowers σ : Set G).toFinset with hZ
-  have hZS : Z ⊆ S := by
-    intro a ha
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (by simpa [hZ] using ha)
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ← hσ,
-      pow_orderOf_eq_one, _root_.one_zpow]
-  have hZcard : Z.card = p := by
-    have h1 : Nat.card (Subgroup.zpowers σ) = p := by rw [Nat.card_zpowers, hσ]
-    rw [hZ, Set.toFinset_card, ← Nat.card_eq_fintype_card]
-    exact h1
-  have hZeq : Z = S := Finset.eq_of_subset_of_card_le hZS (by rw [hZcard]; exact hcardS)
-  have hτS : τ ∈ S := by simp [hS, hτ]
-  rw [← hZeq] at hτS
-  simpa [hZ] using hτS
-
-theorem scalarGL_coe_eq_smul (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
-      (c : K) • 1 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_eq_diagonal_mul,
-    Matrix.mul_one]
-
 theorem ne_zero_of_gl_coe_eq_smul (hn : 0 < n) {G : GL (Fin n) K} {a : K}
     (h : (G : Matrix (Fin n) (Fin n) K) = a • 1) : a ≠ 0 := by
   rintro rfl
@@ -241,7 +214,7 @@ theorem ne_zero_of_gl_coe_eq_smul (hn : 0 < n) {G : GL (Fin n) K} {a : K}
 theorem exists_scalarGL_of_gl_coe_eq_smul (hn : 0 < n) {G : GL (Fin n) K} {a : K}
     (h : (G : Matrix (Fin n) (Fin n) K) = a • 1) :
     ∃ u : Kˣ, GeneralLinearGroup.scalar (Fin n) u = G :=
-  ⟨Units.mk0 a (ne_zero_of_gl_coe_eq_smul hn h), Units.ext (by rw [scalarGL_coe_eq_smul, h]; rfl)⟩
+  ⟨Units.mk0 a (ne_zero_of_gl_coe_eq_smul hn h), Units.ext (by rw [LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, h]; rfl)⟩
 
 end Normal
 
@@ -350,7 +323,7 @@ theorem exists_field_normal_form [Finite K] {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
     have h1 : GeneralLinearGroup.map (σ : K →+* K) A = GeneralLinearGroup.scalar (Fin n) u * A := by
       rw [hu, inv_mul_cancel_right]
     have h2 := congrArg (fun B : GL (Fin n) K => (B : Matrix (Fin n) (Fin n) K)) h1
-    simp only [Units.val_mul, scalarGL_coe_eq_smul] at h2
+    simp only [Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one] at h2
     ext i j
     have h3 := congrFun (congrFun h2 i) j
     simpa [GeneralLinearGroup.map_apply, Matrix.smul_apply] using h3
@@ -363,7 +336,7 @@ theorem exists_field_normal_form [Finite K] {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
   obtain ⟨c', hc'0, hc'σ⟩ := exists_rational_smul hp hℓ hf hK σ hσ hA0 hAσ
   set x : GL (Fin n) K := GeneralLinearGroup.scalar (Fin n) (Units.mk0 c' hc'0) * A with hxdef
   have hxcoe : (x : Matrix (Fin n) (Fin n) K) = c' • (A : Matrix (Fin n) (Fin n) K) := by
-    rw [hxdef, Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [hxdef, Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hconj : conjAut n K x = conjAut n K A := by
     rw [hxdef, map_mul, conjAut_scalar, one_mul]
@@ -381,7 +354,7 @@ theorem exists_field_normal_form [Finite K] {ℓ f p : ℕ} (hℓ : ℓ.Prime) (
     exact hE'.2 _ hxA
   obtain ⟨d, hd⟩ := (CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn _).mp hxp1
   have hxpd : (x : Matrix (Fin n) (Fin n) K) ^ p = (d : K) • 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hd, scalarGL_coe_eq_smul]
+    rw [← Units.val_pow_eq_pow_val, ← hd, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one]
   have hdσ : σ (d : K) = d := by
     have h1 : ((x : Matrix (Fin n) (Fin n) K) ^ p).map σ = (x : Matrix (Fin n) (Fin n) K) ^ p := by
       have := Matrix.map_pow (x : Matrix (Fin n) (Fin n) K) (σ : K →+* K) p
@@ -426,7 +399,7 @@ theorem planeGen_of_field_outer [Finite K] {ℓ f p : ℕ}
   let M : GL (Fin n) K := Matrix.nonsingInvUnit M₀ hdet
   let G : GL (Fin n) K := GeneralLinearGroup.scalar (Fin n) (Units.mk0 μ hμ0) * x
   have hGcoe : (G : Matrix (Fin n) (Fin n) K) = μ • (x : Matrix (Fin n) (Fin n) K) := by
-    rw [Units.val_mul, scalarGL_coe_eq_smul, Matrix.smul_mul, Matrix.one_mul]
+    rw [Units.val_mul, LocalAnalysis.GLTheoremA.T173A.coe_scalar_eq_smul_one, Matrix.smul_mul, Matrix.one_mul]
     rfl
   have hGE : conjAut n K G ∈ E.map (MulAut.congr h⁻¹).toMonoidHom := by
     rw [map_mul, conjAut_scalar, one_mul]

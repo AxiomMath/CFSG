@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU8Lem203
 public import CFSG.GH74.Uniqueness.SU.SU8Burn
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,7 +26,7 @@ theorem Hyp20A.exists_syl (hyp : Hyp20A z S L A) :
 theorem normalizer_le_of_strongly_closed {T : Subgroup G} (hAT : A ≤ T)
     (hcl : ∀ a ∈ A, ∀ g : G, g⁻¹ * a * g ∈ T → g⁻¹ * a * g ∈ A) {n : G}
     (hn : n ∈ normalizer (T : Set G)) : n ∈ normalizer (A : Set G) := by
-  refine mem_normalizer_of_conj_le (fun a ha => ?_)
+  refine mem_normalizer_of_forall (fun a ha => ?_)
   have h1 : n * a * n⁻¹ ∈ T := (Subgroup.mem_normalizer_iff.mp hn a).mp (hAT ha)
   have := hcl a ha n⁻¹ (by simpa using h1)
   simpa using this

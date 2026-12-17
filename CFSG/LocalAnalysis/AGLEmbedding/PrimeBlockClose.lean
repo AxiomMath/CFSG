@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.PrimeBlockTypes
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -128,7 +129,7 @@ theorem D1PhaseThree.le_centralizer_of_mem_nclIn (h : D1PhaseThree p P M H R)
     have : (⟨z, hzM⟩ : M) ^ q ^ k = 1 := Subtype.ext (by simpa using hzq)
     rw [← map_pow, this, map_one]
   have hxS : x ∈ Subgroup.normalizer (barM M S : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hzM hzS
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM hzS
   have hMtop : M ≠ ⊤ := fun hM => h.not_le (hM ▸ le_top)
   have hcat : IsCatalogGroup (↥Lb ⧸ Subgroup.center ↥Lb) :=
     ((catalogSimpleSections_of_isKProper h.glob.kProper M hMtop).quotient
@@ -202,7 +203,7 @@ theorem D1PhaseThree.exists_component_of_not_mem (h : D1PhaseThree p P M H R)
         (CFSG.pCore l (↥M ⧸ CFSG.pCore 2 ↥M) : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro l hl
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     · refine le_trans ?_ (Subgroup.centralizer_le (pCore_le_pPrimeCore_two hl hl2))
       exact (barM_mono (Subgroup.zpowers_le.mpr hzT)).trans

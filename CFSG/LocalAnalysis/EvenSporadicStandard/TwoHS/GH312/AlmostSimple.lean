@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.AlmostSimpleCl
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.AlmostSimpleAlternating
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.AlmostSimpleA9
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.GH312.PGSp45LieModel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 

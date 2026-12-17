@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SplitA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -103,7 +104,7 @@ theorem CentShapeSplit.of_equiv {p : ℕ} (hp : p.Prime) (e : Q ≃* Q')
   have hek : e k = k' := by simp [hk]
   have hmap : (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
       Subgroup.centralizer ({k'} : Set Q') := by
-    rw [map_centralizer_singleton e k, hek]
+    rw [lmap_centralizer e k, hek]
   rcases h k hk1' hkp' with hc | ⟨J, hJ, hu, hG⟩
   · left
     rw [← hmap]
@@ -116,7 +117,7 @@ theorem CentShapeSplit.of_equiv {p : ℕ} (hp : p.Prime) (e : Q ≃* Q')
       have h1 := glaPComponent_map_equiv hp e.symm hI'
       have hmap' : (Subgroup.centralizer ({k'} : Set Q')).map e.symm.toMonoidHom =
           Subgroup.centralizer ({k} : Set Q) := by
-        rw [map_centralizer_singleton e.symm k']
+        rw [lmap_centralizer e.symm k']
       rw [hmap'] at h1
       have h2 := hu _ h1
       rw [← h2, Subgroup.map_map]
@@ -288,9 +289,9 @@ theorem comp_dichotomy_coverSplit
   have hαβ : ∀ x, π (α x) = β (π x) := by
     intro x
     simp [hα, hβ, MulAut.conj_apply]
-  have hfixα : fixSubgroup α = Subgroup.centralizer ({k'} : Set ↥K) := fixSubgroup_conj_eq k'
+  have hfixα : fixSubgroup α = Subgroup.centralizer ({k'} : Set ↥K) := StandardType.ggTBJ_fixSubgroup_conj k'
   have hfixβ : fixSubgroup β = Subgroup.centralizer ({π k'} : Set (↥K ⧸ Subgroup.center ↥K)) :=
-    fixSubgroup_conj_eq (π k')
+    StandardType.ggTBJ_fixSubgroup_conj (π k')
   have hbar1 : π k' ≠ 1 := fun h => hkZ ((QuotientGroup.eq_one_iff _).1 h)
   have hbarp : (π k') ^ 3 = 1 := by
     rw [← map_pow]
@@ -377,7 +378,7 @@ theorem sporStrong_of_centShapeSplit_cover
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs 3 (↥K ⧸ Subgroup.center ↥K) :=
     isLocallyOneBalancedAbs_of_pair hOut hBr hC.prime hC.odd hP _ hq.2
-      (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eS : (↥K ⧸ Subgroup.center ↥K) ≃* NativeSporadic.Carrier name :=
     e.trans (hBr name).some.symm
   have : Finite (NativeSporadic.Carrier name) := Finite.of_equiv _ eS.toEquiv

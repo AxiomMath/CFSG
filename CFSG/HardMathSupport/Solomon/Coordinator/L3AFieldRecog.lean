@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInnerAut
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_elemAbelian_nine_barOf {H : Type*} [Group H] [Finite H] {E : Subg
     exact Subgroup.mem_bot.2 (Subtype.ext (orderOf_eq_one_iff.1 h4))
   have hrange : ρ.range = E.map (QuotientGroup.mk' O) := by
     rw [hρ, MonoidHom.range_comp, Subgroup.range_subtype]
-  refine ⟨E.map (QuotientGroup.mk' O), isElemAbelian_map _ hE, ?_⟩
+  refine ⟨E.map (QuotientGroup.mk' O), LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_⟩
   rw [← hrange, ← hc]
   exact (Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv).symm
 
@@ -45,19 +46,19 @@ theorem inputFieldRecog_holds : UniquenessMaximal.InputFieldRecog := by
     (inf_le_left : Ky ⊓ Subgroup.centralizer ({g} : Set G) ≤ Ky) hK₀
   have hJ := comp_map_fixSub hg hg3 hJ₁
   have hQ := isQuasisimple_quotient_of_glaPComponent hJ
-  have hα3 := barAut_pow_three hg hg3
+  have hα3 := LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hg hg3
   have hJα : ∀ j ∈ J₁.map (QuotientGroup.mk' (CFSG.Open.GLAPPrimeCore 3 ↥Ky)),
       (barAut 3 Ky ⟨g, hg⟩) j = j := fun j hj => hJ.1 hj
   obtain ⟨E, hEJ, hEa, hEc⟩ := hE
   have hE9 : ∃ E' : Subgroup (barOf 3 (J₁.map (QuotientGroup.mk'
       (CFSG.Open.GLAPPrimeCore 3 ↥Ky)))), CFSG.Open.IsElemAbelian 3 E' ∧ Nat.card E' = 9 := by
     have hEa' : CFSG.Open.IsElemAbelian 3 (E.subgroupOf (J₁.map Ky.subtype)) :=
-      isElemAbelian_comap (J₁.map Ky.subtype).subtype_injective hEa
+      LocalAnalysis.RankThreeTheoremC.GL83P3L34Aux.isElemAbelian_comap_of_injective (J₁.map Ky.subtype).subtype_injective hEa
     have hEc' : Nat.card (E.subgroupOf (J₁.map Ky.subtype)) = 9 := by
       rw [← hEc]
-      exact card_comap_of_le_range (J₁.map Ky.subtype).subtype_injective (by
+      exact card_comap_eq_of_le_range (J₁.map Ky.subtype).subtype_injective (by
         rw [Subgroup.range_subtype]; exact hEJ)
-    exact exists_elemAbelian_nine_of_mulEquiv (liftEquiv J₁).symm
+    exact RankThree.PartTwo.Sec15.Sylow155R1.res1Cent_exists_e9_of_mulEquiv (liftEquiv J₁).symm
       (exists_elemAbelian_nine_barOf hEa' hEc')
   rcases hT with ⟨K, hKf, hFin, hc, ⟨e⟩⟩ | ⟨K, hKf, hFin, q, hcard, hq3, ⟨e⟩⟩
   · obtain ⟨p, f, hK, hmod, h2⟩ := exists_true_data K hc

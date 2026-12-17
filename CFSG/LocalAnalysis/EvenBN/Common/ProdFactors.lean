@@ -123,7 +123,7 @@ theorem exists_mul_of_mem {x : G} (hx : x ∈ M) :
 theorem prodFactorOne_sup_prodFactorTwo : prodFactorOne ψ ⊔ prodFactorTwo ψ = M := by
   refine le_antisymm (sup_le (prodFactorOne_le ψ) (prodFactorTwo_le ψ)) fun x hx => ?_
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := exists_mul_of_mem ψ hx
-  exact mul_mem (mem_sup_left hx₁) (mem_sup_right hx₂)
+  exact mul_mem (Subgroup.mem_sup_left hx₁) (Subgroup.mem_sup_right hx₂)
 
 theorem le_normalizer_prodFactorOne : M ≤ normalizer (prodFactorOne ψ : Set G) := by
   have key : ∀ g ∈ M, ∀ x ∈ prodFactorOne ψ, g * x * g⁻¹ ∈ prodFactorOne ψ := by

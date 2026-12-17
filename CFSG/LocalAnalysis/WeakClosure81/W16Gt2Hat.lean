@@ -18,11 +18,6 @@ namespace Cfg1620
 variable {M V₀ V U S R H : Subgroup G} {g : G} {B : Subgroup G}
 
 omit [Finite G] in
-private theorem conjSubgroup_sup' (A B : Subgroup G) (x : G) :
-    conjSubgroup (A ⊔ B) x = conjSubgroup A x ⊔ conjSubgroup B x :=
-  Subgroup.map_sup A B _
-
-omit [Finite G] in
 private theorem le_normalizer_inf_centralizer_conjClosure {Z A : Subgroup G} :
     A ≤ normalizer ((A ⊓ centralizer (conjClosure Z A : Set G) : Subgroup G) : Set G) := by
   intro a ha
@@ -105,7 +100,7 @@ theorem inf_eq_sup_of_relIndex_two_pow (h1 : W16One G) (h5 : W16Five G) (h15 : W
       le_inf hIH fun x hx => by
         rw [Subgroup.mem_centralizer_iff]
         intro y hy
-        exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hy hx
+        exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hy hx
     exact (le_conjClosure (U ⊔ V₀) H).trans (hIleC.trans hCX)
 
 theorem inf_centralizer_eq_sup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
@@ -223,7 +218,7 @@ theorem mem_sup_of_normalizes_conj (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fi
       conjSubgroup V (g' * v⁻¹ * g'⁻¹) := by
     simp only [conjSubgroup_conjSubgroup]
   have hRHS : conjSubgroup (conjSubgroup V g' ⊔ C) g'⁻¹ = V ⊔ C := by
-    rw [conjSubgroup_sup', conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
+    rw [nineThree_conj_sup, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
     have hCg : conjSubgroup C g'⁻¹ = C :=
       conjSubgroup_eq_iff_mem_normalizer.2 (hHnormC (H.inv_mem hg'H))
     rw [hCg]

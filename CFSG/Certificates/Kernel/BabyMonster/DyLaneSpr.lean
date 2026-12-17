@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.BabyMonster.DySound
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -13,29 +18,6 @@ namespace CFSG.KC.BM.Ln
 open CFSG.KC.BM CFSG.KC.BM.Dy
 
 @[expose] def lay (x A B p : ℕ) : Bool := decide (p % B < A) && x.testBit (p / B * A + p % B)
-
-theorem add_eq_or {a b : ℕ} (h : a &&& b = 0) : a + b = a ||| b := by
-  have hab : a + b < 2 ^ (a + b) := Nat.lt_two_pow_self
-  have ha : a < 2 ^ (a + b) := lt_of_le_of_lt (by omega) hab
-  have hb : b < 2 ^ (a + b) := lt_of_le_of_lt (by omega) hab
-  have h0 : BitVec.ofNat (a + b) a &&& BitVec.ofNat (a + b) b = 0#(a + b) := by
-    apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_and, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha,
-      Nat.mod_eq_of_lt hb, h, BitVec.toNat_zero]
-  have key := congrArg BitVec.toNat (BitVec.add_eq_or_of_and_eq_zero _ _ h0)
-  rw [BitVec.toNat_add, BitVec.toNat_or, BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha,
-    Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hab] at key
-  exact key
-
-theorem testBit_add_of_and {a b : ℕ} (h : ∀ p, ¬(a.testBit p = true ∧ b.testBit p = true)) (p : ℕ) :
-    (a + b).testBit p = (a.testBit p || b.testBit p) := by
-  have h0 : a &&& b = 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.zero_testBit]
-    have := h i
-    cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
-  rw [add_eq_or h0, Nat.testBit_or]
 
 theorem testBit_sub_and (y K p : ℕ) :
     (y - (y &&& K)).testBit p = (y.testBit p && !K.testBit p) := by
@@ -56,9 +38,6 @@ theorem testBit_sub_and (y K p : ℕ) :
 
 theorem div_mod_of {p B k r : ℕ} (h : p = B * k + r) (hr : r < B) : p / B = k ∧ p % B = r :=
   (Nat.div_mod_unique (by omega)).2 ⟨by rw [h]; ring, hr⟩
-
-theorem testBit_x_ge {x n i : ℕ} (hx : x < 2 ^ n) (hi : n ≤ i) : x.testBit i = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hi))
 
 theorem idx_ge {q N A r : ℕ} (h : N ≤ q) : 2 * A * N ≤ q * (2 * A) + r :=
   calc 2 * A * N = N * (2 * A) := by ring
@@ -100,7 +79,7 @@ theorem stage_lay {x A B N K y : ℕ} (hAB : A ≤ B) (hB : 0 < B)
       · exact hk
       · exfalso
         have hN := period_ge hB (by omega : ¬ p - (B - A) < 2 * B * N)
-        rw [testBit_x_ge hx (idx_ge hN)] at hl2
+        rw [bit_hi hx (idx_ge hN)] at hl2
         exact absurd hl2 Bool.false_ne_true
     have e : p = 2 * B * ((p - (B - A)) / (2 * B)) + ((p - (B - A)) % (2 * B) + (B - A)) := by
       omega
@@ -112,7 +91,7 @@ theorem stage_lay {x A B N K y : ℕ} (hAB : A ≤ B) (hB : 0 < B)
     rw [ha, hK] at hp
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hp
     exact hp.2.1
-  rw [hst, testBit_add_of_and (fun p hp => by
+  rw [hst, testBit_add_disj (fun p hp => by
     have h1 := has p hp.1
     have h2 := (hcs p hp.2).1
     omega)]
@@ -139,7 +118,7 @@ theorem stage_lay {x A B N K y : ℕ} (hAB : A ≤ B) (hB : 0 < B)
         rw [show p / (2 * B) * (2 * A) + p % (2 * B) = 2 * (p / (2 * B)) * A + p % (2 * B) by ring]
       · have hqN := period_ge hB hpN
         simp only [hpN, decide_false, Bool.and_false]
-        rw [testBit_x_ge hx (by
+        rw [bit_hi hx (by
           calc 2 * A * N ≤ (p / (2 * B)) * (2 * A) + p % (2 * B) := idx_ge hqN
             _ = 2 * (p / (2 * B)) * A + p % (2 * B) := by ring)]
         simp
@@ -240,15 +219,12 @@ theorem testBit_rep_ones {L P : ℕ} (hLP : L ≤ P) (hP : 0 < P) :
         rw [Nat.mul_succ] at h
         omega
 
-theorem shl_one (n : ℕ) : Nat.shiftLeft (nat_lit 1) n = 2 ^ n := by
-  rw [Nat.shiftLeft_eq', Nat.one_shiftLeft]
-
 theorem testBit_lnK {w W : ℕ} (hwW : w ≤ W) (hW : 0 < W) (b p : ℕ) :
     (lnK w W b).testBit p =
       (decide (p % (W * 2 ^ (b + 1)) < w * 2 ^ b) && decide (p < W * 2 ^ (b + 1) * 2 ^ (12 - b))) := by
   have e : lnK w W b = rep (2 ^ (w * 2 ^ b) - 1) (W * 2 ^ (b + 1)) (2 ^ (12 - b)) := by
     unfold lnK onesN
-    rw [shl_one, shl_one, shl_one, shl_one]
+    rw [bmS_shl, bmS_shl, bmS_shl, bmS_shl]
     rfl
   rw [e]
   exact testBit_rep_ones (by
@@ -262,7 +238,7 @@ theorem testBit_lnK {w W : ℕ} (hwW : w ≤ W) (hW : 0 < W) (b p : ℕ) :
 theorem lnSpr_cons (K : ℕ) (Ks : List ℕ) (D x : ℕ) :
     lnSpr (K :: Ks) D x = lnSpr Ks (D >>> 1) (lnStage K D x) := by
   change forceB (lnStage K D x) (fun x' => lnSpr Ks (Nat.shiftRight D (nat_lit 1)) x') = _
-  rw [forceB_apply]
+  rw [BenesW.forceB_eq]
   rfl
 
 theorem spr_chain {x w W : ℕ} (hwW : w ≤ W) (hw : 0 < w) (hx : x < 2 ^ (8192 * w)) :
@@ -309,10 +285,10 @@ theorem testBit_spr {x w W : ℕ} (hwW : w ≤ W) (hw : 0 < w) (hx : x < 2 ^ (81
   · rw [Nat.div_eq_of_lt hp, Nat.mod_eq_of_lt hp, Nat.zero_mul, Nat.zero_add]
     by_cases h : p < w * 2 ^ 13
     · rw [decide_eq_true h, Bool.true_and]
-    · rw [testBit_x_ge hx (by omega), decide_eq_false h, Bool.false_and]
-  · rw [testBit_x_ge hx (by omega)]
+    · rw [bit_hi hx (by omega), decide_eq_false h, Bool.false_and]
+  · rw [bit_hi hx (by omega)]
     have h1 : 1 ≤ p / (W * 2 ^ 13) := (Nat.le_div_iff_mul_le hW).2 (by omega)
-    rw [testBit_x_ge hx (by
+    rw [bit_hi hx (by
       calc 8192 * w = 1 * (w * 2 ^ 13) := by ring
         _ ≤ p / (W * 2 ^ 13) * (w * 2 ^ 13) := Nat.mul_le_mul_right _ h1
         _ ≤ _ := Nat.le_add_right _ _)]

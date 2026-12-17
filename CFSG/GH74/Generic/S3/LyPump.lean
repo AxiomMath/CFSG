@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S3.NbrR
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,10 +46,6 @@ theorem NbrData.x_mem_centralizer_y (hnd : NbrData G t p f x y Iw Iv) :
     x ∈ centralizer ({y} : Set G) :=
   Subgroup.mem_centralizer_singleton_iff.2 hnd.comm.symm
 
-omit [Finite G] in
-theorem NbrData.y_mem_centralizer_y (y : G) : y ∈ centralizer ({y} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.2 rfl
-
 theorem NbrData.isPCompIn_Iv (hnd : NbrData G t p f x y Iw Iv) :
     CFSG.GH74.GLS.IsPCompIn 2 (centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G)) Iv := by
   have hIvC := hnd.Iv_le_centralizer
@@ -79,7 +76,7 @@ theorem NbrData.isPCompIn_Iv (hnd : NbrData G t p f x y Iw Iv) :
         _ = (v * y) * b * v⁻¹ := by group
         _ = (y * v) * b * v⁻¹ := by rw [hvy]
         _ = y * (v * b * v⁻¹) := by group
-  exact isPCompIn_of_subnormal_block hIvV hsubV hnd.Iv_quasisimple
+  exact S45.diag_isPCompIn hIvV hsubV hnd.Iv_quasisimple
 
 end Basic
 
@@ -116,7 +113,7 @@ theorem NbrData.proj_injective (hnd : NbrData G t p f x y Iw Iv) :
   have h5 := hnd.prime.2.2
   have hy1 : φ₀ ⟨y, hnd.y_Iv⟩ ≠ 1 := by
     intro h1
-    exact hnd.y_ne_one (S45.eq_one_of_proj_eq_one_of_sq (hnd.Iv_le_centralizer hnd.y_Iv) h1 hnd.y_sq)
+    exact hnd.y_ne_one (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq (hnd.Iv_le_centralizer hnd.y_Iv) h1 hnd.y_sq)
   have hycen : (⟨y, hnd.y_Iv⟩ : ↥Iv) ∈ Subgroup.center ↥Iv := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -150,7 +147,7 @@ theorem NbrData.barSub_isQuasisimple (hnd : NbrData G t p f x y Iw Iv) :
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv φ hnd.Iv_quasisimple
 
 theorem NbrData.xbar_mem_barSub (hnd : NbrData G t p f x y Iw Iv) : xbar y ∈ S45.barSub y Iv :=
-  S45.proj_mem_barSub (NbrData.y_mem_centralizer_y y) hnd.y_Iv
+  S45.proj_mem_barSub (mem_centralizer_self y) hnd.y_Iv
 
 theorem NbrData.xbar_ne_one (hnd : NbrData G t p f x y Iw Iv) : xbar y ≠ 1 :=
   CFSG.GH74.L5U5.xbar_ne_one hnd.y_inv

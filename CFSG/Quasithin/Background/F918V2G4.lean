@@ -158,7 +158,7 @@ theorem v2g_final (hD : D3Std M L T L V)
   refine iSup₂_le fun m hm => ?_
   have hVL : ∀ l ∈ L, V.map l.toMonoidHom = V := fun l hl => by
     obtain ⟨hVinv, -, -, -⟩ := mem_irrPlus_top_iff.1 hD.hyp.irr
-    exact mem_stabSub_iff_map_eq.mp (B1.le_stabSub_of_invariant hVinv hl)
+    exact StabLat.mem_stabSub_iff_map.mp (le_stabSub_of_forall hVinv hl)
   rcases hTT.types ⟨m, hm⟩ with h1 | h2
   · have := hstep ⟨m, hm⟩ h1
     rw [hVL m this]

@@ -36,15 +36,6 @@ lemma sec12S8Mod_tora_conj_pow {K : Type} [Field K]
   | zero => rw [pow_zero, pow_zero, Matrix.mul_one, Matrix.mul_nonsing_inv P hP]
   | succ n ih => rw [pow_succ, ih, pow_succ, sec12S8Mod_tora_conj_mul hP]
 
-lemma sec12S8Mod_tora_coe_inv {K : Type} [Field K]
-    (x : SpecialLinearGroup (Fin 2) K) :
-    ((x⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      (x : Matrix (Fin 2) (Fin 2) K)⁻¹ := by
-  rw [SpecialLinearGroup.coe_inv]
-  symm
-  refine Matrix.inv_eq_right_inv ?_
-  rw [Matrix.mul_adjugate, SpecialLinearGroup.det_coe, one_smul]
-
 lemma sec12S8Mod_tora_diag_inv {K : Type} [Field K] {a : K} (ha : a ≠ 0) :
     (Matrix.diagonal ![a, a⁻¹])⁻¹ = Matrix.diagonal ![a⁻¹, a] := by
   refine Matrix.inv_eq_right_inv ?_

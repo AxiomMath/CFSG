@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOm.MinusPlane
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOm.MinusVectors
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOm.PlaneIsometry
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KOm.MinusBorel
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,35 +13,15 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KOm
 
 open CFSG.Open Matrix QuadraticMap
 open CFSG.ClassicalGroups.Orthogonal (rootGroupGL lineStabilizer polar_smul_right_eq
-  polar_self_eq_two_mul polar_map_of_linearIsometry toLinEquiv toLinEquiv_apply)
+  polar_map_of_linearIsometry toLinEquiv toLinEquiv_apply)
 open CFSG.LieType.Universal.Spin (quadMinus binaryForm)
 
 local notation "ιM" => Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2
 
 variable {K : Type} [Field K]
 
-private theorem eq_of_ne_one_of_card_le_two {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 2) {x y : G} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  by_contra hxy
-  have h3 : ({1, x, y} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm hx, Ne.symm hy]),
-      Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
-  have h4 := Finset.card_le_univ ({1, x, y} : Finset G)
-  rw [h3] at h4
-  have h2 : Fintype.card G ≤ 2 := by rwa [← Nat.card_eq_fintype_card]
-  omega
-
 private theorem two_eq_zero [CharP K 2] : (2 : K) = 0 := by
   simpa using CharP.cast_eq_zero K 2
-
-private theorem neg_eq_self [CharP K 2] (x : K) : -x = x := by
-  have h : x + x = 0 := by rw [← two_mul, two_eq_zero, zero_mul]
-  exact neg_eq_of_add_eq_zero_left h
-
-private theorem eq_of_add_eq_zero [CharP K 2] {x y : K} (h : x + y = 0) : x = y := by
-  rw [eq_neg_of_add_eq_zero_left h, neg_eq_self]
 
 theorem planeBlock_eq_of_not_mem_rootGroupGL [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {T : Subgroup (GL ιM K)}
@@ -215,7 +197,7 @@ theorem mulVec_planeVec_eq_of_sq_eq_one [CharP K 2] {b c : K} {g : GL ιM K}
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, e1M_apply_plane, mul_zero, zero_add,
         mulVec_planeVec_apply]
     rw [hL, hR] at h
-    exact (eq_of_add_eq_zero h.symm).symm
+    exact (Quasithin.B45Sp4.eq_of_add_eq_zero' h.symm).symm
   have hx : ∀ p : Fin 2 → K,
       ((g : Matrix ιM ιM K) *ᵥ planeVec p) (Sum.inl 0)
       = polar (binaryForm K b c) ((planeBlock (g : Matrix ιM ιM K)) *ᵥ p) z := by
@@ -235,13 +217,13 @@ theorem mulVec_planeVec_eq_of_sq_eq_one [CharP K 2] {b c : K} {g : GL ιM K}
       exact mulVec_planeVec_apply _ p i
     rw [hwy, hy0, hP] at hp
     simp only [mul_one, mul_zero, add_zero] at hp
-    exact eq_of_add_eq_zero hp
+    exact Quasithin.B45Sp4.eq_of_add_eq_zero' hp
   obtain ⟨s, hs⟩ := eq_smul_of_mulVec_eq_self (X := planeBlock (g : Matrix ιM ιM K))
     (a := a) (z := z) hR ha0 ha hRz
   have hz0 : polar (binaryForm K b c) ((planeBlock (g : Matrix ιM ιM K)) *ᵥ a) z = 0 := by
     rw [ha, hs, polar_smul_right_eq]
     have hself : polar (binaryForm K b c) a a = 0 := by
-      rw [polar_self_eq_two_mul, two_eq_zero, zero_mul]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, two_eq_zero, zero_mul]
     rw [hself, mul_zero]
   refine funext_coords ?_ ?_ ?_
   · rw [hx a, hz0, planeVec_inl]

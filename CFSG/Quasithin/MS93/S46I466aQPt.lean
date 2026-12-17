@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46I466aQC2
 public import CFSG.Quasithin.MS93.S46I466aQSec
 public import CFSG.Quasithin.MS93.S4AFMain
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -35,22 +36,22 @@ theorem not_zm_geo_two_le_bloc (h43 : S43) (hmin : PUMin M T L) (hfull : IsSL3Fu
   have hd : (puAmalgam h.le).treeGraph.dist δ y = 2 := dist_geo_crit hb4 hc (by norm_num)
   have hy : IsMVtx (puAmalgam h.le) y := isMVtx_geo_two' hb4 hc
   have hyV : ZM (puAmalgam h.le) y ≤ Vv _ δ := by
-    have := zv_le_vv_of_dist h (le_of_eq hd)
+    have := S4A.zv_le_vv h (le_of_eq hd)
     rwa [zv_of_isMVtx _ hy] at this
   have crit : ∀ g : (puAmalgam h.le).Universal, g ∈ stab (puAmalgam h.le) δ →
       (∀ x ∈ ZM (puAmalgam h.le) y, ⁅x⁻¹, g⁆ ∈ ZM (puAmalgam h.le) δ) →
       (ZM (puAmalgam h.le) y ⊔ ZM _ δ).map (MulAut.conj g).toMonoidHom ≤ ZM _ y ⊔ ZM _ δ := by
     intro g hg hx
     rw [Subgroup.map_sup]
-    refine sup_le ?_ ((map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ δ hg)).le.trans
+    refine sup_le ?_ ((LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ δ hg)).le.trans
       le_sup_right)
     rintro _ ⟨x, hxy, rfl⟩
     have e : g * x * g⁻¹ = x * ⁅x⁻¹, g⁆ := by rw [commutatorElement_def]; group
     show g * x * g⁻¹ ∈ _
     rw [e]
     exact mul_mem (Subgroup.mem_sup_left hxy) (Subgroup.mem_sup_right (hx x hxy))
-  refine sup_le (le_normalizer_of_map_conj_le fun l hl => crit l (ltil_le_stab h δ hl) ?_)
-    (le_normalizer_of_map_conj_le fun q hq => crit q (qv_le_stab _ δ hq) ?_)
+  refine sup_le (AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => crit l (ltil_le_stab h δ hl) ?_)
+    (AGLEmbedding.le_normalizer_of_forall_map_conj_le fun q hq => crit q (qv_le_stab _ δ hq) ?_)
   · intro x hx
     exact commutator_bloc_le h hb2 hδ (Subgroup.commutator_mem_commutator (hle (inv_mem hx)) hl)
   · intro x hx
@@ -112,10 +113,10 @@ theorem exists_orbit_partner (h43 : S43) (hmin : PUMin M T L) {x δ : Vtx (puAma
   have hall : ∀ g ∈ stab (puAmalgam h.le) y, ZM (puAmalgam h.le) (g • x) ≤ Qv _ x := by
     intro g hg
     by_contra hZ
-    have hgx : IsMVtx (puAmalgam h.le) (g • x) := (isMVtx_smul _ g x).mpr hx
+    have hgx : IsMVtx (puAmalgam h.le) (g • x) := (PU.isMVtx_smul _ g x).mpr hx
     have hgy : g • y = y := (mem_stab _).mp hg
     have hd1 : (puAmalgam h.le).treeGraph.dist y (g • x) = 2 := by
-      rw [← hgy, dist_smul]; exact hyx
+      rw [← hgy, PU.dist_smul]; exact hyx
     have hd2 : (puAmalgam h.le).treeGraph.dist x (g • x) ≤ 4 := by
       have := dist_triangle _ x y (g • x)
       omega
@@ -131,7 +132,7 @@ theorem exists_orbit_partner (h43 : S43) (hmin : PUMin M T L) {x δ : Vtx (puAma
     apply hno g hg (ms22_iii _ h20 hb0 hC hcr)
     exact (eq_geo_of_dist _ hxy (by rw [hxy, hd1, hd])).symm
   have hZxV : ZM (puAmalgam h.le) x ≤ Vv _ y := by
-    have := zv_le_vv_of_dist h (le_of_eq hyx)
+    have := S4A.zv_le_vv h (le_of_eq hyx)
     rwa [zv_of_isMVtx _ hx] at this
   have hWQ : conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y ≤ Qv _ x := by
     refine sup_le (iSup₂_le fun g hg => ?_) (zm_le_qv_of_dist_le_three hb4 hy (by omega))
@@ -140,16 +141,16 @@ theorem exists_orbit_partner (h43 : S43) (hmin : PUMin M T L) {x δ : Vtx (puAma
   have hWV : conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y ≤ Vv _ y := by
     refine sup_le (iSup₂_le fun g hg => ?_) (zm_le_vv h hy)
     exact (Subgroup.map_mono hZxV).trans
-      (map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv h y hg)).le
+      (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_vv h y hg)).le
   have hWs : conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y ≤ stab _ y :=
     hWV.trans ((vv_le_qv h hb hy).trans (qv_le_stab _ y))
   have hWn : stab (puAmalgam h.le) y ≤ Subgroup.normalizer
       ((conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y : Subgroup _) :
         Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
     rw [Subgroup.map_sup]
-    exact sup_le_sup (map_conj_eq_of_mem_normalizer (le_normalizer_conjCl _ _ hg)).le
-      (map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ y hg)).le
+    exact sup_le_sup (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (le_normalizer_conjCl _ _ hg)).le
+      (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ y hg)).le
   have hZxW : ZM (puAmalgam h.le) x ≤ conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y :=
     fun z hz => Subgroup.mem_sup_left (map_conj_le_conjCl (one_mem _) ⟨z, hz, by simp⟩)
   have hZyW : ZM (puAmalgam h.le) y ≤ conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y :=
@@ -165,7 +166,7 @@ theorem exists_orbit_partner (h43 : S43) (hmin : PUMin M T L) {x δ : Vtx (puAma
       ⁅c, t⁆ ∈ ZM (puAmalgam h.le) y := by
     have hle : ⁅((conjCl (stab (puAmalgam h.le) y) (ZM _ x) ⊔ ZM _ y) ⊓ Qv _ ν) ⊔ ZM _ y,
         ZM (puAmalgam h.le) ν⁆ ≤ ZM _ y := by
-      refine commutator_sup_le_of ((inf_le_left.trans hWs).trans (stab_le_normalizer_zm _ y))
+      refine CFSG.commutator_sup_le_of ((inf_le_left.trans hWs).trans (stab_le_normalizer_zm _ y))
         Subgroup.le_normalizer ?_
         (Subgroup.le_normalizer_iff_commutator_le_left.mp (hZνs.trans
           (stab_le_normalizer_zm _ y)))
@@ -191,7 +192,7 @@ theorem exists_orbit_partner (h43 : S43) (hmin : PUMin M T L) {x δ : Vtx (puAma
       finite_of_le_stab h hcν'.1 (qv_le_stab_of_adj _ hντ.symm)
     have hWτ : W ≤ Qv _ (geo _ ν y 1) := hWQ.trans (qv_le_qv _ h20 hx hxτ)
     have h1 : (Qv (puAmalgam h.le) ν).relIndex W < Fintype.card F ^ 2 :=
-      lt_of_le_of_lt (Subgroup.relIndex_le_of_le_right hWτ relIndex_ne_zero_of_finite')
+      lt_of_le_of_lt (Subgroup.relIndex_le_of_le_right hWτ I467.relIndex_ne_zero_of_finite)
         (hS ν _ hcν'.1 hντ)
     obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hcν'.1
     obtain ⟨hE, -⟩ := card_natImage_zm_of_lt h hφ hC hcν' (hS ν _ hcν'.1 hντ) hψ
@@ -203,7 +204,7 @@ theorem exists_orbit_partner (h43 : S43) (hmin : PUMin M T L) {x δ : Vtx (puAma
             rw [← Subgroup.inf_relIndex_right (W ⊓ Qv _ ν) (ZM _ y), inf_assoc,
               inf_eq_right.mpr (inf_le_right.trans hZyW), Subgroup.inf_relIndex_right]
         _ ≤ (W ⊓ Qv (puAmalgam h.le) ν).relIndex ((W ⊓ Qv _ ν) ⊔ ZM _ y) :=
-            Subgroup.relIndex_le_of_le_right le_sup_right relIndex_ne_zero_of_finite'
+            Subgroup.relIndex_le_of_le_right le_sup_right I467.relIndex_ne_zero_of_finite
     have htow := Subgroup.relIndex_mul_relIndex (W ⊓ Qv (puAmalgam h.le) ν)
       ((W ⊓ Qv _ ν) ⊔ ZM _ y) W le_sup_left (sup_le inf_le_left hZyW)
     rw [Subgroup.inf_relIndex_left] at htow

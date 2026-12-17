@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmHyp
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightLeviBasic
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverage
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageSplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -144,7 +149,7 @@ omit [Finite K] [FiniteDimensional K W] in
 theorem exists_totallySingular_two {P P' : HypPair R} (h : P.Orth P') :
     ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ x ∈ S, R x = 0 := by
   refine ⟨Submodule.span K (Set.range ![P.e, P'.e]), ?_, fun x hx => ?_⟩
-  · rw [finrank_span_eq_card (linearIndependent_pair_e' h), Fintype.card_fin]
+  · rw [finrank_span_eq_card (LieKnownR2.POmega.Radical.o2_linearIndependent_apply h), Fintype.card_fin]
   · obtain ⟨cf, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun K).mp hx
     rw [Fin.sum_univ_two]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
@@ -247,7 +252,7 @@ theorem leviFix_inf_flip_eq_bot (h₃₄ : P₃.Orth P₄) :
     intro y
     obtain ⟨y', rfl⟩ := ε.surjective y
     rw [← map_mul, ← map_mul, (mem_center_iff.mp hcen) y']
-  rw [center_SL2_eq_bot_of_charTwo, mem_bot] at h1
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, mem_bot] at h1
   have h2 : (⟨w, hwX⟩ : leviFix (elementaryGroup Q) P₃ P₄) = 1 := ε.injective (by rw [h1, map_one])
   rw [mem_bot]
   exact congrArg Subtype.val h2
@@ -357,10 +362,10 @@ theorem ggRCSLayer_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   rcases card_eq_two_or_four_le K with hK | hK
   ·
     have hp3 := h23 hK
-    obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
     have hpA : ¬ p ∣ Nat.card AG := by
       rw [Nat.card_congr (eA.trans e3).toEquiv, card_perm_three]
-      exact fun h => hp3 (eq_three_of_dvd_six hp hp2 h)
+      exact fun h => hp3 (l6ke_prime_eq_three hp hp2 h)
     have hpB : ¬ p ∣ Nat.card BG := by
       rw [Nat.card_congr (Φ_equiv hσ φ hφ hL₂E).toEquiv]
       intro hpd
@@ -404,7 +409,7 @@ theorem ggRCSLayer_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
           leviFix (elementaryGroup Q) (framePair F k true) (flipPair (framePair F l true)) := by
       refine le_antisymm (fun g hg => ?_) (sup_le hLa hLb)
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_card_le hLa hLb hab hdisj hcard' g hg
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
     have hLaE : leviFix (elementaryGroup Q) (framePair F k true) (framePair F l true) ≤
         σ.range := hσE ▸ fun g hg => (mem_leviFix.mp hg).1
     have hLbE : leviFix (elementaryGroup Q) (framePair F k true)
@@ -420,7 +425,7 @@ theorem ggRCSLayer_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have qz : ∀ L : Subgroup G, (↥L ≃* SL(2, K)) → CFSG.IsQuasisimple L ∧ center L = ⊥ :=
       fun L e => ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hSL, by
         rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e.symm,
-          center_SL2_eq_bot_of_charTwo, Subgroup.map_bot]⟩
+          ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.map_bot]⟩
     obtain ⟨hAq, hAZ⟩ := qz AG eA
     obtain ⟨hB1q, hB1Z⟩ := qz B1G ((Φ_equiv hσ φ hφ hLaE).trans (leviFixEquiv _ _ h₃₄ hE))
     obtain ⟨hB2q, hB2Z⟩ := qz B2G ((Φ_equiv hσ φ hφ hLbE).trans (leviFixEquiv _ _ h₃₄' hE))
@@ -440,15 +445,15 @@ theorem ggRCSLayer_frame_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_sl h₁₂ h₁₃ h₁₄ h₂₃ h₂₄ h₃₄ hspan₁
         (H := rootRadical Q _ _ ⊔ leviFix (elementaryGroup Q) (framePair F k true)
           (framePair F l true)) le_sup_left
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄ hE t).1)
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄ hE t).2))
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄ hE t).1)
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄ hE t).2))
       rwa [Φ_commutator hσ φ (sup_le hRE hLaE) (sup_le hRE hLaE), Φ_sup hσ φ hRE hLaE] at h
     have hQB2 : QG ≤ ⁅QG ⊔ B2G, QG ⊔ B2G⁆ := by
       have h := Φ_mono (σ := σ) φ (rootRadical_le_commutator_sl h₁₂ h₁₃ h₁₄' h₂₃ h₂₄' h₃₄'
         hspan₂ (H := rootRadical Q _ _ ⊔ leviFix (elementaryGroup Q) (framePair F k true)
           (flipPair (framePair F l true))) le_sup_left
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄' hE t).1)
-        (fun t => mem_sup_right (eichler_mem_leviFix h₃₄' hE t).2))
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄' hE t).1)
+        (fun t => Subgroup.mem_sup_right (eichler_mem_leviFix h₃₄' hE t).2))
       rwa [Φ_commutator hσ φ (sup_le hRE hLbE) (sup_le hRE hLbE), Φ_sup hσ φ hRE hLbE] at h
     have hO2 : CFSG.Assembly.pCoreOf 2 (ggRCSX φ.range (φ x)) = QG :=
       pCoreOf_eq_of_three_summands (by rw [hX4]; ac_rfl) hQ2 h1Q hB1Q hB2Q hAB1 hAB2 hB12

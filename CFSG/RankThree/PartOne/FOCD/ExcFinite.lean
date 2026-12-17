@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 import CFSG.ClassicalInvolution.Orders.Ree
 import CFSG.RankThree.PartOne.S12K.Rigidity
 public import CFSG.RankThree.PartOne.FOC.Equiv
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -45,7 +46,7 @@ theorem fieldInnerT_of_suzukiModel {T : Type} [Group T] [Finite T]
   have hnab' : ∃ x y : suzukiGroup a K, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hnab
     exact ⟨e x, e y, fun h => hxy (e.injective (by rw [map_mul, map_mul]; exact h))⟩
-  exact fieldInnerT_of_comp (center_eq_bot_of_nonab hsS hnab')
+  exact fieldInnerT_of_comp (center_eq_bot_of_simple' hsS hnab')
     (innerComp_of_noCompOf fun _ => noCompOf_suzuki ha hK hp hp5) (outerComp_suzuki ha hK hp hp5)
 
 theorem fieldInnerIdx_suzuki (m : ℕ) : FieldInnerIdx (.suzuki m) := by

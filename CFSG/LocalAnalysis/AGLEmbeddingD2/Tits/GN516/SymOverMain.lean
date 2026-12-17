@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.SymOverBlockRad
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.SymOverImage
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenSym
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenSolvC126
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem concl1Gen_of_symCase_all {C₁ C₂ K S T M : Subgroup G}
     exists_solvable_minParabolic_sym hV hmin hF hred hbS hST hJ hY₀K hC3 hY₀C hY₀N hgen
   have hKN : K ≤ Subgroup.normalizer (VZ S K : Set G) := hred.2.1
   have hSK : S ≤ K := hmin.isSylow.1
-  have hQS : pCoreOf 2 K ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQS : pCoreOf 2 K ≤ S := Quasithin.pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hRS : R₁ K T ≤ S := sup_le hQS hbS
   have hRK : R₁ K T ≤ K := hRS.trans hSK
   have hR2 : IsPGroup 2 ↥(R₁ K T) := hmin.isSylow.2.1.to_le hRS
@@ -49,14 +50,14 @@ theorem concl1Gen_of_symCase_all {C₁ C₂ K S T M : Subgroup G}
     rw [← hgen']
     refine sup_le (fun y hy c hc => ?_) (fun s hs c hc => ?_)
     · exact (Subgroup.mem_centralizer_iff.1 (h1 hc).2 y ((le_sup_left : Y' ≤ Y' ⊔ R₁ K T) hy)).symm
-    · have hcT : c ∈ centerOf T := C1GN.omegaOneCenterOf_le_centerOf T (h1Z hc)
+    · have hcT : c ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T (h1Z hc)
       exact (Subgroup.mem_centralizer_iff.1 hcT.2 s (hST hs)).symm
   ·
     right; left
     have hTS : T ≤ Subgroup.normalizer (baum T : Set G) :=
       Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T)
     have hTN2 : T ≤ Subgroup.normalizer (C₂ : Set G) :=
-      hTS.trans (normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char)
+      hTS.trans (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf h2B h2char)
     rw [← hgen']
     exact sup_le (le_sup_left.trans h2) (fun s hs => hTN2 (hST hs))
   ·

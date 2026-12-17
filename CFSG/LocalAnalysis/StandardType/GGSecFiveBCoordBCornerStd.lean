@@ -116,16 +116,11 @@ theorem inf_centralizer_zpowers_sup_eq {L : Subgroup G} {x z : G}
   · rw [Subgroup.le_centralizer_iff]
     exact Subgroup.zpowers_le.mpr hgz
 
-private theorem corner_map_centralizer {L : Subgroup G} (X : Subgroup ↥L) :
-    (Subgroup.centralizer (X : Set ↥L)).map L.subtype =
-      Subgroup.centralizer (X.map L.subtype : Set G) ⊓ L :=
-  CFSG.CGT.PushingUpLit.map_subtype_centralizer X
-
 theorem map_top_inf_centralizer_zpowers {L : Subgroup G} (z : ↥L) :
     ((⊤ : Subgroup ↥L) ⊓ Subgroup.centralizer
         (Subgroup.zpowers z : Set ↥L)).map L.subtype =
       L ⊓ Subgroup.centralizer (Subgroup.zpowers (z : G) : Set G) := by
-  rw [Subgroup.map_inf_eq _ _ L.subtype L.subtype_injective, corner_map_centralizer,
+  rw [Subgroup.map_inf_eq _ _ L.subtype L.subtype_injective, CGT.PushingUpLit.map_subtype_centralizer,
     MonoidHom.map_zpowers]
   rw [show (⊤ : Subgroup ↥L).map L.subtype = L from by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]]
@@ -140,8 +135,8 @@ theorem subgroupOf_inf_centralizer_zpowers [Finite G] {L : Subgroup G} (z : ↥L
     ext w
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
     exact ⟨fun ⟨n, hn⟩ => ⟨n, Subtype.ext hn⟩, fun ⟨n, hn⟩ => ⟨n, congrArg Subtype.val hn⟩⟩
-  rw [CFSG.LocalAnalysis.GLTheoremA.S265.subgroupOf_inf',
-    CFSG.LocalAnalysis.GLTheoremA.S265.subgroupOf_centralizer
+  rw [burnsideF4d_inf_subgroupOf,
+    centralizer_subgroupOf'
       (Subgroup.zpowers_le.mpr z.2), hZ, Subgroup.subgroupOf_self]
 
 private theorem corner_component_iff [Finite G] {Bs L : Subgroup G} {x : G} {r : ℕ}

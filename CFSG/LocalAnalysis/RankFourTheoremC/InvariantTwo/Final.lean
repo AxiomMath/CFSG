@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.MainC
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CatalogSchreier
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProof
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

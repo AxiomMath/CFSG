@@ -28,18 +28,6 @@ theorem orbFixCount_spec (keys : ByteArray) (tab : Array V2) (n : ℕ) :
         Finset.card_insert_of_notMem hn]
     · rw [ite_eq_right_of_eq_false _ _ (eq_false h), ite_eq_right_of_eq_false _ _ (eq_false h)]
 
-theorem card_filter_fin (n : ℕ) (p : ℕ → Prop) [DecidablePred p] :
-    (Finset.univ.filter fun i : Fin n => p i.val).card = ((Finset.range n).filter p).card := by
-  apply Finset.card_bij (fun i _ => i.val)
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    simp [hi, i.isLt]
-  · intro i _ j _ h
-    exact Fin.ext h
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_range] at hk
-    exact ⟨⟨k, hk.1⟩, by simp [hk.2], rfl⟩
-
 theorem u_mem_J : u ∈ J := by
   rw [u_eq_wordProd]
   exact wordProd_mem J baseGL_mem _

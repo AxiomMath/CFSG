@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
 public import CFSG.GroupTheory.CardSupInf
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.RankThree.GF2n.Parrott.FusionE16ModelPack
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -240,7 +241,7 @@ private theorem modelU_pow_two (i : Fin 4) : modelU i ^ 2 = 1 := by
 
 private theorem modelU_commute (i j : Fin 4) : Commute (modelU i) (modelU j) := by
   rw [commute_iff_eq]
-  exact CFSG.commute_of_sq_eq_one (by rw [pow_two]; exact modelU_sq i)
+  exact mul_comm_of_sq (by rw [pow_two]; exact modelU_sq i)
     (by rw [pow_two]; exact modelU_sq j)
     (by
       rw [pow_two]
@@ -253,7 +254,7 @@ private theorem modelU_mem_P0 (i : Fin 4) : modelU i ∈ P0 := by
       apply Subtype.ext
       apply Subtype.ext
       show t = alpha1 * alpha1
-      exact alpha1_sq.symm
+      exact CertificateChecks.Parrott946.Alg.alpha1_sq.symm
     rw [h, P0]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
@@ -554,13 +555,6 @@ private theorem hCS_C0 (g : C0)
   have hsg' : s0 = g := iotaC_injective hsg
   simpa [hsg'] using hs0
 
-private theorem orderOf_tC : orderOf tC = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf tC = orderOf (⟨t, t_mem_Q⟩ : ↥QP45.originalSubgroup) :=
-    Subgroup.orderOf_mk (⟨t, t_mem_Q⟩ : ↥QP45.originalSubgroup) tC.2
-  rw [h1, Subgroup.orderOf_mk]
-  exact orderOf_eq_prime t_sq t_ne_one
-
 private theorem a1C_not_mem_S0 : a1C ∉ S0 := by
   intro h
   rw [mem_S0_iff] at h
@@ -656,7 +650,7 @@ theorem exists_modelE16Config :
   · intro z hz
     rw [center_C0] at hz
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-    rw [← zpow_mod_orderOf, orderOf_tC] at hk
+    rw [← zpow_mod_orderOf, Literature.Janko67.orderOf_tC] at hk
     have hk' : tC ^ (k % 2) = z := by simpa using hk
     rcases Int.emod_two_eq_zero_or_one k with h | h
     · left

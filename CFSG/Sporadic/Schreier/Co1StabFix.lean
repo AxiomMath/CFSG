@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Schreier.Co1StabFixBase1
 
-public import CFSG.Sporadic.Schreier.Co1StabCheck
 public import CFSG.Sporadic.Schreier.Co1FullOrbits
 public import CFSG.Sporadic.Schreier.Co1Propagate
 public import CFSG.Sporadic.Schreier.Co1SplitMono
@@ -12,7 +11,6 @@ public import CFSG.Sporadic.Schreier.Co1OrbEnum
 public import CFSG.Sporadic.Schreier.Co1ThreeLocal
 public import CFSG.Sporadic.Schreier.Co1XSet
 public import CFSG.Sporadic.Schreier.Co1SplitCheckInputs
-public meta import CFSG.Sporadic.Schreier.Co1ElemThreeCheck
 public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public meta import CFSG.Sporadic.Schreier.Co1ThreeLocal
@@ -26,6 +24,7 @@ public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.Th.Tables
 public meta import Certificates.Data.CFSGNative.Th.Orbit
 public import Certificates.Data.CFSGNative.Co1.Data
+import Certificates.Kernel.SporSch.Co1.Stab2148Proved
 
 public section
 
@@ -36,24 +35,24 @@ open CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Matri
 
 theorem stabVecOf_mem_X
     {k : ℕ} (hk : k < 4) : stabVecOf k ∈ co1X := by
-  have h := stab_x_check
+  have h := CertificateChecks.KernelSporSch.Co1Stab2148.x_proved
   simp only [Native.stabXCheck, Native.stabXCheckOf, List.all_eq_true, List.mem_range,
     List.any_eq_true, beq_iff_eq] at h
   obtain ⟨i, hi, he⟩ := h k hk
-  rw [← gaOrbit_two, show (2 : ℕ) = Native.fullRoot 2 from rfl, gaOrbit_root (by norm_num)]
+  rw [← CFSG.Sporadic.Co1Schreier.full_orbit_two, show (2 : ℕ) = Native.fullRoot 2 from rfl, gaOrbit_root (by norm_num)]
   exact ⟨i, hi, by rw [stabVecOf, he]⟩
 
 theorem kOrbit_stabH_subset
     {k : ℕ} (hk : k < 4) : kOrbit stabH (stabVecOf k) ⊆ co1X := by
-  rw [← gaOrbit_two]
+  rw [← CFSG.Sporadic.Co1Schreier.full_orbit_two]
   have hX := stabVecOf_mem_X hk
-  rw [← gaOrbit_two] at hX
+  rw [← CFSG.Sporadic.Co1Schreier.full_orbit_two] at hX
   rw [← kOrbit_eq_of_mem hX]
   exact kOrbit_mono stabH_le_GA _
 
 theorem ncard_co1X :
     co1X.ncard = 98280 := by
-  rw [← gaOrbit_two]
+  rw [← CFSG.Sporadic.Co1Schreier.full_orbit_two]
   exact full_orbits_ncard (k := 2) (by norm_num)
 
 theorem co1X_eq_union :

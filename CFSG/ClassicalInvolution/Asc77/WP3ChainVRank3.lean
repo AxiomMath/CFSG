@@ -6,6 +6,7 @@ import CFSG.ClassicalInvolution.ModelFacts.Orth15ChainLModel
 import CFSG.ClassicalInvolution.ModelFacts.Orth15ChainUModel
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameChain
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameLieE
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -92,7 +93,7 @@ theorem ChainCtx.exists_central_lift (C : ChainCtx p f Ω z) {N : Subgroup G} {w
   have hwC := C.involution_mem_centralizer hN hw
   have hmem : oddQuotMk z ⟨w, hwC⟩ ∈ R.map (C.psi j) := hmod ▸ oddQuotMk_mem_modOdd hwE hwC
   obtain ⟨r, hrR, hr⟩ := hmem
-  have hcw := isCentralInvolution_of_isClassicalMember hw
+  have hcw := IsClassicalMember.isCentralInvolution hw
   have hcent : ∀ s ∈ R, C.psi j r * C.psi j s = C.psi j s * C.psi j r := by
     intro s hs
     have hsm : C.psi j s ∈ modOdd z (exactCore z N) := hmod ▸ ⟨s, hs, rfl⟩
@@ -239,7 +240,7 @@ theorem chainFrame_rank3_conj (hs : ChainFrameSetting p f Ω K J K' z t z')
   have hz'B : z' ∈ Subgroup.closure ({z, t, z'} : Set G) := Subgroup.subset_closure (by simp)
   have hB := hd.isElemAbelian hp hΩ
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian hd.hz.ne_one
+    not_subset_center_of_ne_one hs.nonabelian hd.hz.ne_one
   have hinj : ∀ x y : G, g₀⁻¹ * x * g₀⁻¹⁻¹ = g₀⁻¹ * y * g₀⁻¹⁻¹ → x = y := fun x y h =>
     mul_left_cancel (mul_right_cancel h)
   have htz := hd.t_ne_z hp hq hΩ
@@ -286,10 +287,10 @@ theorem chainFrame_rank3_conj (hs : ChainFrameSetting p f Ω K J K' z t z')
       _ = (z' * z) * z := by group
       _ = t * z := by rw [h1]
       _ = z * t := hztc.symm
-  refine ⟨C, g₀⁻¹, hzt, isElemAbelian_conjSub hB g₀⁻¹, hB8, hzB',
+  refine ⟨C, g₀⁻¹, hzt, BootRank3.isElemAbelian_two_conjSub hB g₀⁻¹, hB8, hzB',
     ⟨g₀⁻¹ * z * g₀⁻¹⁻¹, conj_mem_conjSub hzB, ha1, haz, conjSub g₀⁻¹ K, hmemM,
       hKcl.conj g₀⁻¹⟩, fun j => ?_⟩
-  exact not_movedByAll_rank3 C hr₁ hs.below hnc (isElemAbelian_conjSub hB g₀⁻¹) hzB'
+  exact not_movedByAll_rank3 C hr₁ hs.below hnc (BootRank3.isElemAbelian_two_conjSub hB g₀⁻¹) hzB'
     (conj_mem_conjSub hzB) (conj_mem_conjSub hz'B) ha1 haz hb1 hbz hba1 hbaz hmemM
     (hKcl.conj g₀⁻¹) haK hbM j
 
@@ -298,7 +299,7 @@ theorem chainFrameHyp51t_rank3 (hs : ChainFrameSetting p f Ω K J K' z t z')
   obtain ⟨C, g, hgt, hB, hB8, hzB, ⟨a, haB, ha1, haz, M, hM, hMa⟩, hnot⟩ :=
     chainFrame_rank3_conj hs hr3
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hs.nonabelian hs.frame.hz.ne_one
+    not_subset_center_of_ne_one hs.nonabelian hs.frame.hz.ne_one
   have hz : Hyp51At (conjSub g (Subgroup.closure ({z, t, z'} : Set G))) z :=
     FrameVertex.hyp51At_of_system C.hp C.hq C.hΩ.conjInvariant C.hΩ.classical hs.below C.hc2 hnc
       hB hB8 hzB C.hKz.ne_one haB ha1 haz hM hMa

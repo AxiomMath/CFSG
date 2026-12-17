@@ -16,17 +16,6 @@ section Plain
 
 variable {G : Type*} [Group G]
 
-private theorem conj_mul_mul_conj_inv (φ : MulAut G) (g : G) :
-    MulAut.conj g * φ * (MulAut.conj g)⁻¹ = MulAut.conj (g * (φ g)⁻¹) * φ := by
-  refine MulEquiv.ext fun x => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_inv_apply, map_mul, map_inv,
-    mul_inv_rev, inv_inv, mul_assoc]
-
-private theorem mul_conj_eq_of_apply_eq {φ : MulAut G} {g : G} (h : φ g = g) :
-    φ * MulAut.conj g = MulAut.conj g * φ := by
-  refine MulEquiv.ext fun x => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, h]
-
 private theorem exists_conj_eq_pow_mul {S : Set G} (hS : IsElemAbelian 3 (Subgroup.closure S))
     {c g : G} (hc : c ∈ Subgroup.closure S) (hgen : ∀ y ∈ S, ∃ k : ℕ, g * y * g⁻¹ = c ^ k * y)
     {y : G} (hy : y ∈ Subgroup.closure S) : ∃ k : ℕ, g * y * g⁻¹ = c ^ k * y := by
@@ -139,7 +128,7 @@ theorem exists_endNode_data_of_frame {R : Type} [Group R] {L : Type} [Field L] [
         _ = 1 := by rw [← pow_three]; exact hd3 _ (hζ3 α)
     have h2 := TwE6RootKill.rootChar_corootTuple α α ζ
     rw [CFSG.LieType.Chevalley.rootDiagUnit_injective (hh.trans rootDiagUnit_one.symm),
-      SimplyLacedCover.iform_self_eq_two (τ := TwistTag.E6.tag) (fun i => Matrix.one_apply_eq i)
+      TableBExcTwo.iform_self_eq_two_of_isRoot (τ := TwistTag.E6.tag) (fun i => Matrix.one_apply_eq i)
         hα] at h2
     have h3 := (hζ.zpow_eq_one_iff_dvd 2).1 (h2.symm.trans (by simp [rootChar]))
     norm_num at h3
@@ -148,8 +137,8 @@ theorem exists_endNode_data_of_frame {R : Type} [Group R] {L : Type} [Field L] [
     refine IsElemAbelian.closure_of_commute ?_ ?_
     · rintro a (ha | ⟨γ, rfl⟩) b (hb | ⟨δ, rfl⟩)
       · exact hX.comm ha hb
-      · exact mul_conj_eq_of_apply_eq (hXs a ha δ)
-      · exact (mul_conj_eq_of_apply_eq (hXs b hb γ)).symm
+      · exact mul_conj_eq_of_apply (hXs a ha δ)
+      · exact (mul_conj_eq_of_apply (hXs b hb γ)).symm
       · rw [← map_mul, ← map_mul, hss γ δ]
     · rintro a (ha | ⟨γ, rfl⟩)
       · exact hX.2 a ha

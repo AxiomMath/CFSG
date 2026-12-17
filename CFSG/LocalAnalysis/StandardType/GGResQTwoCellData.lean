@@ -142,19 +142,4 @@ theorem ggResQTwoCellAt_of_find {n : ℕ}
       ggResQTwoCellCheck C ib ic e₁ e₂ u v w := by
   simp [ggResQTwoCellAt, hfind]
 
-theorem ggResQTwoZMod3_cases (u : ZMod 3) : u = 0 ∨ u = 1 ∨ u = 2 := by
-  have h : u.val = 0 ∨ u.val = 1 ∨ u.val = 2 := by
-    have := ZMod.val_lt u
-    omega
-  rcases h with h | h | h
-  · left
-    rw [← ZMod.natCast_zmod_val u, h]
-    rfl
-  · right; left
-    rw [← ZMod.natCast_zmod_val u, h]
-    rfl
-  · right; right
-    rw [← ZMod.natCast_zmod_val u, h]
-    rfl
-
 end CFSG.StandardType

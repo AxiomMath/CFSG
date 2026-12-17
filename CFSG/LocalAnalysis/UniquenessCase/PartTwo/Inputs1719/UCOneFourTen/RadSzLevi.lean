@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.ClassicalGroups.PCoreSection
 import CFSG.Fischer.Classification.Recognition.SymOBasic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CommutatorCentralDecomposition
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -184,7 +185,7 @@ theorem card_eq_of_isComponentOf_sup {S : Type} [Group S] [Finite S] {U R N H : 
       calc g₂ = n₂ * h₂ := hg₂.symm
         _ = h₂ * n₂ := Subgroup.mem_center_iff.mp hc₂ n₂
     have hcomm_eq : ⁅g₁, g₂⁆ = ⁅n₁, n₂⁆ :=
-      CFSG.GorensteinWalter.commutator_eq_of_central_decomposition hx hy
+      commutator_eq_of_central_decomposition hx hy
         (Subgroup.mem_center_iff.mp hc₁ n₁).symm
         (Subgroup.mem_center_iff.mp hc₁ n₂).symm
         (Subgroup.mem_center_iff.mp hc₂ n₁).symm
@@ -219,7 +220,7 @@ theorem card_eq_of_isComponentOf_sup {S : Type} [Group S] [Finite S] {U R N H : 
     obtain ⟨a, b, hab⟩ := hqnt.exists_pair_ne
     exact hab (hqsub.elim a b)
   have hBN : B ⊓ Nbar = ⊥ ∨ Nbar ≤ B :=
-    CFSG.Fischer.Classification.Recognition.SymO.IsSubnormal.inf_eq_bot_or_le
+    RankThreeTheoremC.ONPair.isSubnormal_inf_eq_bot_or_le
       (A := B) (C := ⊤) (S := Nbar) hB.2.1 le_top hNbarSimple
   have hB_eq_Nbar : B = Nbar := by
     rcases hBN with hbot | hle

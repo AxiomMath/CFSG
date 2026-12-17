@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139Basic
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundA
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -17,42 +19,9 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : MulAut W}
   {Y : Subgroup W} {n : ℕ}
 
-private theorem w1369_commutator_eq_self_of_isQuasisimple {B : Type*} [Group B]
-    {K : Subgroup B} (hq : CFSG.Open.IsQuasisimple K) : ⁅K, K⁆ = K := by
-  have : Group.IsPerfect ↥K := ⟨hq.1⟩
-  exact Subgroup.commutator_eq_self
-
-private theorem w1369_mulAut_comm_of_isCyclic {H : Type*} [Group H] [IsCyclic H] :
-    ∀ a b : MulAut H, a * b = b * a := by
-  intro a b
-  have h := mul_comm ((IsCyclic.mulAutMulEquiv H) a) ((IsCyclic.mulAutMulEquiv H) b)
-  refine (IsCyclic.mulAutMulEquiv H).injective ?_
-  simpa only [map_mul] using h
-
-private theorem w1369_commSub_invariant_of_normalizes {V : Type*} [CommGroup V]
-    {R : Subgroup (MulAut V)} {g : MulAut V} (hg : ∀ r ∈ R, g * r * g⁻¹ ∈ R) :
-    ∀ u ∈ commSub ⊤ R, g u ∈ commSub ⊤ R := by
-  intro u hu
-  rw [commSub] at hu ⊢
-  refine Subgroup.closure_induction (p := fun c _ =>
-    g c ∈ Subgroup.closure {c | ∃ x ∈ R, ∃ w ∈ (⊤ : Subgroup V), x w * w⁻¹ = c})
-    ?_ ?_ ?_ ?_ hu
-  · rintro c ⟨r, hr, w, -, rfl⟩
-    refine Subgroup.subset_closure ⟨g * r * g⁻¹, hg r hr, g w, Subgroup.mem_top _, ?_⟩
-    rw [show (g * r * g⁻¹) (g w) = g (r w) from by
-      rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]]
-    simp
-  · simp
-  · intro a b _ _ ha hb
-    rw [map_mul]
-    exact (Subgroup.closure _).mul_mem ha hb
-  · intro a _ ha
-    rw [map_inv]
-    exact (Subgroup.closure _).inv_mem ha
-
-private theorem w1369_commSub_invariant_self {V : Type*} [CommGroup V]
+public theorem w1369_commSub_invariant_self {V : Type*} [CommGroup V]
     {R : Subgroup (MulAut V)} : StableUnder R (commSub ⊤ R) :=
-  fun _r hr => w1369_commSub_invariant_of_normalizes
+  fun _r hr => Quasithin.commSub_top_stable151b
     (fun _s hs => R.mul_mem (R.mul_mem hr hs) (R.inv_mem hr))
 
 private theorem w1369_component_le_commutator_swap {K A G : Subgroup (MulAut W)} {d : MulAut W}
@@ -61,7 +30,7 @@ private theorem w1369_component_le_commutator_swap {K A G : Subgroup (MulAut W)}
     K ≤ ⁅K ⊔ A, Subgroup.zpowers d⁆ := by
   have hKAcomm : ∀ a ∈ K, ∀ b ∈ A, a * b = b * a :=
     fun a ha b hb => CFSG.LargeExtraspecial.S5.mul_comm_of_isComponentOf_ne hK hA hKA ha hb
-  have hperfK : ⁅K, K⁆ = K := w1369_commutator_eq_self_of_isQuasisimple hK.2.2
+  have hperfK : ⁅K, K⁆ = K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK.2.2
   have hNnorm : K ⊔ A ≤
       Subgroup.normalizer (⁅K ⊔ A, Subgroup.zpowers d⁆ : Subgroup (MulAut W)) :=
     Subgroup.normalizer_commutator_ge_left (K ⊔ A) (Subgroup.zpowers d)
@@ -163,7 +132,7 @@ theorem Std139.lemmaB (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
     have hmem := Subgroup.mem_map_of_mem (MulAut.conj d).toMonoidHom hr
     rw [hdR] at hmem
     simpa [MulAut.conj_apply] using hmem
-  have hdU : ∀ u ∈ U, d u ∈ U := w1369_commSub_invariant_of_normalizes hdR'
+  have hdU : ∀ u ∈ U, d u ∈ U := Quasithin.commSub_top_stable151b hdR'
   have hdstab : d ∈ stabSub U := by
     have hdUmap : U.map d.toMonoidHom ≤ U := by
       rintro _ ⟨u, hu, rfl⟩
@@ -197,8 +166,8 @@ theorem comm_eq_self_of_component {K : Subgroup (MulAut W)} (hK : IsComponentOf 
   have : ((⁅K, Subgroup.zpowers d⁆).subgroupOf K).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
       (Subgroup.normalizer_commutator_ge_left K (Subgroup.zpowers d))
-  have hperf : ⁅K, K⁆ = K := w1369_commutator_eq_self_of_isQuasisimple hK.2.2
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK.2.2
+  have hperf : ⁅K, K⁆ = K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK.2.2
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK.2.2
     ((⁅K, Subgroup.zpowers d⁆).subgroupOf K) with hcenter | htop
   · exfalso
     have hmem_comm : ∀ n ∈ ⁅K, Subgroup.zpowers d⁆, ∀ k ∈ K, n * k = k * n := by
@@ -228,10 +197,10 @@ theorem swap_comm_eq_self {K : Subgroup (MulAut W)} (hK : IsComponentOf K G) {d 
       ⁅swapPair K d, swapPair K d⁆ = swapPair K d := by
   let K' : Subgroup (MulAut W) := K.map (MulAut.conj d).toMonoidHom
   let Y : Subgroup (MulAut W) := K ⊔ K'
-  have hK' : IsComponentOf K' G := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK hd
+  have hK' : IsComponentOf K' G := CGT.Foote82.BranchAAux.isComponentOf_conj hK hd
   have hneKK' : K ≠ K' := Ne.symm hKd
-  have hperfK : ⁅K, K⁆ = K := w1369_commutator_eq_self_of_isQuasisimple hK.2.2
-  have hperfK' : ⁅K', K'⁆ = K' := w1369_commutator_eq_self_of_isQuasisimple hK'.2.2
+  have hperfK : ⁅K, K⁆ = K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK.2.2
+  have hperfK' : ⁅K', K'⁆ = K' := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK'.2.2
   have hconj_sq : (MulAut.conj d : MulAut (MulAut W)) * MulAut.conj d = 1 := by
     rw [← map_mul, ← pow_two, hd2, map_one]
   have hconj_dd : ∀ x : MulAut W, MulAut.conj d (MulAut.conj d x) = x := by
@@ -290,7 +259,7 @@ theorem Std139.component_commutes_X (S : Std139 G X D s Y n) {K : Subgroup (MulA
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : IsCyclic ↥(X.subgroupOf G) := isCyclic_of_prime_card (p := 3) hcard3
   have : IsMulCommutative (MulAut ↥(X.subgroupOf G)) :=
-    IsMulCommutative.of_comm (w1369_mulAut_comm_of_isCyclic)
+    IsMulCommutative.of_comm (mulAut_comm_of_isCyclic)
   have hXGn : (X.subgroupOf G).Normal := ⟨fun x hx g => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact S.Xnorm (g : MulAut W) g.2 (x : MulAut W) hx⟩

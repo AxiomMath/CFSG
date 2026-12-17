@@ -7,6 +7,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151TCOrd
 public import CFSG.Quasithin.EmptyFaithful.S151TCA6
 public import CFSG.Quasithin.EmptyFaithful.S151TCFlag
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,7 +67,7 @@ theorem matAutHom_injective (F : Type) [Field F] : Function.Injective (matAutHom
     simpa [matAutHom, matAut_apply] using this
   apply Units.ext
   apply Matrix.toLin'.injective
-  exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply] using h v
+  exact LinearMap.ext fun v => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h v
 
 
 
@@ -208,24 +210,12 @@ theorem hatA6_core {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
   rw [this] at hT24
   omega
 
-theorem mem_pCoreOf_iff_mem_pCore' {G : Type} [Group G] {X : Subgroup G} (x : X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
-
 theorem le_normalizer_blockU {G : Type} [Group G] [Finite G] (L : Subgroup G) :
     L ≤ Subgroup.normalizer (blockU L : Set G) := fun _ hx =>
-  normalizer_commutator (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hx)
+  mem_normalizer_commutator' (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hx)
     (Subgroup.le_normalizer hx)
 
 section Application
-
-theorem exists_sylow_of_isSylowTwoOf' {G : Type} [Group G] {S H : Subgroup G}
-    (hS : IsSylowTwoOf S H) : ∃ P : Sylow 2 ↥H, (P : Subgroup ↥H) = S.subgroupOf H := by
-  obtain ⟨hSH, hp, hidx⟩ := hS
-  have hp' : IsPGroup 2 ↥(S.subgroupOf H) :=
-    hp.of_injective (Subgroup.subgroupOfEquivOfLe hSH).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hSH).injective
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨hp'.toSylow hidx, IsPGroup.toSylow_coe _ _⟩
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {F : Type} [Field F]
 
@@ -239,7 +229,7 @@ theorem ker_eq_pCore_of_equivariant
           (Multiplicative.toAdd (e u))) :
     ρ.ker = CFSG.pCore 2 ↥L := by
   ext k
-  rw [MonoidHom.mem_ker, ← mem_pCoreOf_iff_mem_pCore', ← hcent]
+  rw [MonoidHom.mem_ker, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← hcent]
   have hconj : ∀ u : ↥(blockU L), k * (u : G) * (k : G)⁻¹ ∈ blockU L := fun u =>
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_blockU L k.2) u).1 u.2
   constructor
@@ -264,7 +254,7 @@ theorem ker_eq_pCore_of_equivariant
     have := hequiv k u ⟨(k : G) * u * (k : G)⁻¹, hconj u⟩ rfl
     have h4 : (⟨(k : G) * u * (k : G)⁻¹, hconj u⟩ : ↥(blockU L)) = u := Subtype.ext h3
     rw [h4, hu] at this
-    simpa [Matrix.toLin'_apply] using this.symm
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this.symm
 
 theorem hat_contra {SL : Subgroup G}
     (hq : CFSG.IsQuasisimple (LStar L)) (hZ3 : Nat.card (Subgroup.center (LStar L)) = 3)
@@ -306,7 +296,7 @@ theorem hat_contra {SL : Subgroup G}
       simpa [hw₀def] using h
     have h2 : u0 = 1 := e.injective (h1.trans (map_one e).symm)
     exact hw1 (congrArg Subtype.val h2)
-  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf' hSyl
+  obtain ⟨P, hP⟩ := R3c6.exists_sylow_of_isSylowTwoOf' hSyl
   have hcard : Nat.card (LStar L) = 1080 := (quasisimple_card hq.1 hZ3 eA).2
   let Pb : Sylow 2 (LStar L) := P.mapSurjective (QuotientGroup.mk'_surjective N)
   have hPb : (Pb : Subgroup (LStar L)) = (P : Subgroup ↥L).map (QuotientGroup.mk' N) :=

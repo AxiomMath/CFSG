@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SecondClassPartner
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotPartner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,14 +84,14 @@ theorem exists_conj_map_nsTorusSp_eq_of_range_eq (hK : Nat.card K = 2) (hm : 3 �
     have e : (φ ⟨x, hxC⟩ : StatedSp (m + 1) K) =
         ((φ ⟨x, hxC⟩ : StatedSp (m + 1) K) * (δ * x * δ⁻¹)⁻¹) * (δ * x * δ⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_right h1) (mem_sup_left ⟨x, hxX, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left ⟨x, hxX, rfl⟩)
   have hinjφ : Function.Injective
       ((centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K))).subtype.comp
         φ.toMonoidHom) := fun a b hab => φ.injective (Subtype.ext hab)
   have hcardX : Nat.card (nsTorusSp K k) = 3 := card_nsTorusSp k
   have hcardTφ : Nat.card Tφ = 3 := by
     rw [hTφ, Subgroup.card_map_of_injective hinjφ,
-      CFSG.LieType.Chevalley.card_subgroupOf_of_le hXC, hcardX]
+      natCard_subgroupOf_eq_natCard_of_le hXC, hcardX]
   have hcardT : Nat.card T = 3 := by
     rw [hT, Subgroup.card_map_of_injective (MulAut.conj δ).injective, hcardX]
   obtain ⟨u, hu, hle⟩ := F4Pilot.exists_mem_map_conj_le_of_le_sup isPGroup_transvRadical hTN hQT
@@ -155,7 +158,7 @@ theorem false_of_nsPartnerShapeQuot (hset : SeitzSetting G L) {m : ℕ} (hK : Na
   have hFcard : Nat.card (fixedSubgroup θs) =
       Nat.card (centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K))) := by
     rw [hfix, Subgroup.card_map_of_injective hρ]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega) e)
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
@@ -255,7 +258,7 @@ theorem false_of_nsPartnerShapeQuot (hset : SeitzSetting G L) {m : ℕ} (hK : Na
       ⟨x₀, le_normalizer x₀.2⟩ from rfl, centerQuotAction_of_mem G₀ x₀.2, Subtype.coe_eta,
       hx₀π]
     change θs * MulAut.conj xb0 = η
-    rw [hα, mul_assoc, mulAut_mul_conj_eq_of_apply_eq hηx, ← mul_assoc, ← map_mul, hxx,
+    rw [hα, mul_assoc, mul_conj_eq_of_apply hηx, ← mul_assoc, ← map_mul, hxx,
       map_one, one_mul]
   rcases hDich (QuotientGroup.mk' (center G₀) ⟨x, hxG⟩) hθ'2 with hstd | ⟨p₁, hp₁⟩
   ·

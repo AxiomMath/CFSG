@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTChainGSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -24,8 +26,8 @@ theorem lvW_of {lv : Lvl} {prev : List ℕ} (hn0 : 0 < n)
   refine ⟨hn0, fun j hj e => ?_⟩
   rw [P.allN_iff] at h1
   have := h1 j hj
-  rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq, P.andB_iff, P.andB_iff, P.andB_iff,
-    P.blt_iff] at this
+  rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', P.andB_iff, P.andB_iff, P.andB_iff,
+    blt_eq_true] at this
   obtain ⟨hp, -, -, hlt⟩ := this e
   exact ⟨P.exists_of_permK hp, hlt⟩
 
@@ -81,7 +83,7 @@ theorem sift_lt_w (hn : n ≤ 32) : ∀ (C : List Lvl), (∀ lv ∈ C, LvW n lv)
 theorem inC_iff_w (hn : n ≤ 32) {C : List Lvl} (hC : ∀ lv ∈ C, LvW n lv) (σ : Perm (Fin n)) :
     inC n C (chainF C) (P.code σ) = true ↔ InC n C σ := by
   unfold inC InC
-  rw [P.blt_iff, idxM_sift]
+  rw [blt_eq_true, idxM_sift]
   cases e : sift n C (P.code σ) with
   | none => simp
   | some k =>
@@ -106,7 +108,7 @@ theorem chainFrom_sound_w (hn : n ≤ 32) (f : ℕ → Bool) : ∀ {C : List Lvl
       (P.letB (P.mul n (P.code π) (getK lv.2.1 j)) (chainFrom n C f))) = true at h
     rw [P.allN_iff] at h
     have := h j hj
-    rw [P.impB_iff, P.notB_iff, P.beq_iff, P.letB_eq, ← hτ, P.code_mul hn] at this
+    rw [P.impB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', ← hτ, P.code_mul hn] at this
     have := chainFrom_sound_w hn f (fun l hl => hC l (List.mem_cons_of_mem _ hl)) (π * τ)
       (τ⁻¹ * σ) (this (by rwa [hτ])) (by rw [InC, h']; rfl)
     rwa [mul_assoc, mul_inv_cancel_left] at this

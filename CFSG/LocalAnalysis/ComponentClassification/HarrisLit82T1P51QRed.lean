@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,28 +16,9 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.P51Q
 open CFSG Subgroup
 open scoped MatrixGroups commutatorElement
 
-theorem quat_mul_self : ∀ x : QuaternionGroup 2, x * x = 1 → x = 1 ∨ x = QuaternionGroup.a 2 := by
-  decide
-
-theorem quat_noncomm : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
-    QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by
-  decide
-
-theorem card_quat : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-theorem isSolvable_quat : Group.IsSolvable (QuaternionGroup 2) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (QuaternionGroup 2) := IsPGroup.of_card (n := 3) (by rw [card_quat]; rfl)
-  have := hp.isNilpotent
-  infer_instance
-
 @[expose] def sl23i : SL(2, ZMod 3) := ⟨!![0, 1; -1, 0], by decide⟩
 
 @[expose] def sl23j : SL(2, ZMod 3) := ⟨!![1, 1; 1, -1], by decide⟩
-
-theorem sl23_mul_self : ∀ g : SL(2, ZMod 3), g * g = 1 → g = 1 ∨ g = -1 := by
-  decide
 
 theorem sl23_pow_eight : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g = 1 ∨ g = -1 ∨ g = sl23i ∨
     g = -sl23i ∨ g = sl23j ∨ g = -sl23j ∨ g = sl23i * sl23j ∨ g = -(sl23i * sl23j) := by
@@ -44,14 +26,6 @@ theorem sl23_pow_eight : ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → g = 1 ∨ g = -1 �
 
 theorem sl23_noncomm : sl23i * sl23j ≠ sl23j * sl23i := by
   decide
-
-theorem card_sl23 : Nat.card (SL(2, ZMod 3)) = 24 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem isSolvable_sl23 : Group.IsSolvable (SL(2, ZMod 3)) :=
-  CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3) (b := 1)
-    Nat.prime_two Nat.prime_three (by norm_num) (by decide)
 
 theorem mem_of_card_eq_eight {P : Subgroup (SL(2, ZMod 3))} (hP : Nat.card P = 8) :
     sl23i ∈ P ∧ sl23j ∈ P := by
@@ -77,18 +51,6 @@ theorem mem_of_card_eq_eight {P : Subgroup (SL(2, ZMod 3))} (hP : Nat.card P = 8
     rw [← heq] at hg
     exact (Finset.mem_filter.mp hg).2
   exact ⟨hmem _ (by simp [hL]), hmem _ (by simp [hL])⟩
-
-theorem eq_bot_of_perfect {T : Type*} [Group T] [hT : Group.IsSolvable T] (P : Subgroup T)
-    (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  obtain ⟨n, hn⟩ := hT.solvable
-  have key : ∀ k : ℕ, P ≤ Subgroup.derivedSeries T k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ← hP]
-      exact commutator_mono ih ih
-  exact eq_bot_iff.mpr (hn ▸ key n)
 
 theorem commute_of_isComponent {X : Type} [Group X] [Finite X] {C R : Subgroup X} (hRC : R ≤ C)
     (hR : (R.subgroupOf C).IsSubnormal) (hsolv : Group.IsSolvable (↥R ⧸ pPrimeCore 2 ↥R))

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KS.ModelR
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 public import CFSG.Quasithin.Vol2.KGFactC31Orb
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -193,7 +194,7 @@ theorem exists_mem_heMems [Finite A]
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N')
       intro x hx
       refine CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 N' ?_
-      refine mem_normalizer_inf (Subgroup.le_normalizer hx)
+      refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
         (Subgroup.mem_normalizer_iff.mpr fun y => ⟨fun hy => hSn.conj_mem y hy x, fun hy => ?_⟩)
       have := hSn.conj_mem _ hy x⁻¹
       simpa [mul_assoc] using this

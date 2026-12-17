@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Census.SoundProof
 public import CFSG.Certificates.Kernel.Census.ToMainExc
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicExcW
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -38,7 +40,7 @@ theorem excOKW_of {ps : List Nat} {inW : Array Nat → Bool} {inWP : Nat → Boo
   rw [hw', hn', cN_get G Cb, validK_eq, validA_unpack G.hw hrc]
   refine ⟨⟨⟨⟨hnode, hv⟩, inX_eq hinW hrc hv hin⟩, fun j hj => ?_⟩, ?_⟩
   · have hjc := canon_get he0 j hj
-    rw [map_get _ _ hj, ← pconj_eq G hrc hjc,
+    rw [arr_map_get! _ _ hj, ← pconj_eq G hrc hjc,
       memA_eq (a := pconj n w r.w e0[j]!) (cN_canon G Cb i) (pc_canon G _ _)]
     exact hall j hj
   · simp only [ArrCertP.toMain, Array.size_map]
@@ -51,7 +53,7 @@ theorem childrenOK_of {cS : ArrCertP} (hcS : ∀ x ∈ cS.pts.toList, canon1 n w
       ((nodes.map (NodeP.toMain n w)).map fun nd => maskCert n nd.basis) i = true := by
   unfold pchildrenOK at h
   unfold childrenOK
-  have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w := map_get _ _ hi
+  have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w := arr_map_get! _ _ hi
   have hbi : ((nodes[i]!).toMain n w).basis = (nodes[i]!).basis.map (unpackP n w) := rfl
   have hci : ((nodes[i]!).toMain n w).children = (nodes[i]!).children := rfl
   rw [hni, hbi, hci, cN_get G Cb]
@@ -60,7 +62,7 @@ theorem childrenOK_of {cS : ArrCertP} (hcS : ∀ x ∈ cS.pts.toList, canon1 n w
   intro p hp
   have hp' : p < cS.pts.size := by simpa [ArrCertP.toMain] using hp
   have hf := walkAll_spec _ _ h p (by simpa using hp')
-  rw [getD_toList_nat] at hf
+  rw [CFSG.getD_toList] at hf
   have hu : cS.pts.toList[p] = cS.pts[p]! := by
     rw [getElem!_pos cS.pts p hp']
     simp
@@ -75,7 +77,7 @@ theorem childrenOK_of {cS : ArrCertP} (hcS : ∀ x ∈ cS.pts.toList, canon1 n w
     refine forall_congr' fun k => ?_
     rw [List.mem_range]
     refine imp_congr_right fun hk => ?_
-    rw [map_get _ _ hk, commA_eq G huc (canon_get (Cb i) k hk)]
+    rw [arr_map_get! _ _ hk, commA_eq G huc (canon_get (Cb i) k hk)]
   rw [getPts hp', ← pc_eq G huc, eqA_pid G (pc_canon G _ _), memA_eq hcN huc, hcomm]
   simp only [Bool.or_eq_true] at hf ⊢
   rcases hf with ((h1 | h1) | h1) | h1
@@ -136,7 +138,7 @@ theorem pcensusExc_sound_proved {n w : Nat} {ps : List Nat} {inX outX inW : Arra
     · exact Or.inl (SP.nodeOKW_of G hin hout C hi' h)
     · right
       have hni : (nodes.map (NodeP.toMain n w))[i]! = (nodes[i]!).toMain n w :=
-        SP.map_get _ _ hi'
+        arr_map_get! _ _ hi'
       have hbi : ((nodes[i]!).toMain n w).basis = (nodes[i]!).basis.map (unpackP n w) := rfl
       refine ⟨⟨?_, SP.excOKW_of G hinW he0' hex' C.basis hX⟩, SP.childrenOK_of G C.cS C.basis hi' hC⟩
       rw [hni, hbi, SP.cN_get G C.basis]

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.H13.NQCatLieOverRank1
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFourSupport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,12 +80,6 @@ theorem alpha_rootCenter {T : Subgroup K} (α : MulAut K) (hαT : ∀ x, α x �
   · intro h p hp
     obtain ⟨q, rfl⟩ : ∃ q, α q = p := ⟨α⁻¹ p, by simp⟩
     rw [← map_mul, ← map_mul, h q ((hαT q).mp hp)]
-
-theorem exists_mul_of_sup {T D : Subgroup K} (hTD : T ⊔ D = Subgroup.normalizer (T : Set K))
-    {n : K} (hn : n ∈ Subgroup.normalizer (T : Set K)) : ∃ u ∈ T, ∃ δ ∈ D, n = u * δ := by
-  have hDN : D ≤ Subgroup.normalizer (T : Set K) := hTD ▸ le_sup_right
-  rw [← hTD] at hn
-  exact (CFSG.Quasithin.F1.mem_sup_iff_exists_mul_of_normalizes hDN).mp hn
 
 end Aux
 
@@ -166,7 +161,7 @@ theorem bender_twist (h : BenderType K n i e) : RankOneTwist K := by
         exact W.mul_mem (hZW h1) hw
       have hWC : ∀ c ∈ cartan T t, ∀ w ∈ W, c * w * c⁻¹ ∈ W := by
         intro c hcC w hw
-        obtain ⟨u, huT, δ, hδD, hcu⟩ := exists_mul_of_sup hTD (cartan_le_borel T t hcC)
+        obtain ⟨u, huT, δ, hδD, hcu⟩ := exists_mul_of_sup_eq_normalizer hTD (cartan_le_borel T t hcC)
         have h1 : δ * w * δ⁻¹ ∈ W := hWinv δ hδD w hw
         have h2 := hWT' u huT _ h1
         rw [hcu]
@@ -178,7 +173,7 @@ theorem bender_twist (h : BenderType K n i e) : RankOneTwist K := by
       rwa [hQ] at this
     have hfaith : ∀ d ∈ D, (∀ x ∈ T, d * x * d⁻¹ * x⁻¹ ∈ rootCenter T) → d = 1 := by
       intro d hdD hdz
-      obtain ⟨u, huT, c', hc'C, hdu⟩ := exists_mul_of_sup hCsup (hDN hdD)
+      obtain ⟨u, huT, c', hc'C, hdu⟩ := exists_mul_of_sup_eq_normalizer hCsup (hDN hdD)
       have hc'd : c' = u⁻¹ * d := by rw [hdu]; group
       have hc'triv : ∀ x ∈ T, c' * x * c'⁻¹ * x⁻¹ ∈ rootCenter T := by
         intro x hx
@@ -266,7 +261,7 @@ theorem bender_twist (h : BenderType K n i e) : RankOneTwist K := by
         by_cases hz1 : z = 1
         · rw [hz1]; exact W.one_mem
         obtain ⟨c, hcC, hczz⟩ := hL0.involutions_conj z0 (hWZ hz0W') hz01' z hz hz1
-        obtain ⟨u, huT, δ, hδD, hcu⟩ := exists_mul_of_sup hTD (cartan_le_borel T t hcC)
+        obtain ⟨u, huT, δ, hδD, hcu⟩ := exists_mul_of_sup_eq_normalizer hTD (cartan_le_borel T t hcC)
         have hu : (u : K)⁻¹ * z0 * u = z0 := by
           have := (mem_rootCenter_iff.mp (hWZ hz0W')).2 u huT
           calc (u : K)⁻¹ * z0 * u = u⁻¹ * (z0 * u) := by group
@@ -281,7 +276,7 @@ theorem bender_twist (h : BenderType K n i e) : RankOneTwist K := by
         simpa using this
     have hfaith : ∀ d ∈ D, (∀ x ∈ rootCenter T, d * x * d⁻¹ * x⁻¹ ∈ (⊥ : Subgroup K)) → d = 1 := by
       intro d hdD hdz
-      obtain ⟨u, huT, c', hc'C, hdu⟩ := exists_mul_of_sup hCsup (hDN hdD)
+      obtain ⟨u, huT, c', hc'C, hdu⟩ := exists_mul_of_sup_eq_normalizer hCsup (hDN hdD)
       obtain ⟨⟨z, hzZ'⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one.mp hZne.symm)
       have hz1' : (z : K) ≠ 1 := fun h1 => hz1 (Subtype.ext h1)
       have hdzz := hdz z hzZ'

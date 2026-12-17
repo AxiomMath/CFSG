@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item169StepsProof1612
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsQProof
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofA7
 import CFSG.RankThree.PartTwo.Sec12.Item122
+import CFSG.RankThree.PartTwo.Sec6.Item612Core
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_scriptY0_of_ctx159
   have hD := h.toSec13Data
   have hY : L ∈ scriptY A := by
     refine ⟨fun htop => ?_, hD.le_normalizer⟩
-    apply Sec12.centralizer_ne_top_of_theoremFourHyp h.toTheoremFourHyp hD.ne_one
+    apply Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one
     exact top_le_iff.mp (htop ▸ hD.le_centralizer)
   have hgen' : L ≤ sSup (invariantPiSubgroups L A (piCompl 3)) := by
     by_cases h7 : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* alternatingGroup (Fin 7))

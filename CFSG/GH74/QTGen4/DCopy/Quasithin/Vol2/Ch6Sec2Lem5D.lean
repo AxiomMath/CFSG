@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5D
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,13 +36,13 @@ theorem relIndex_le_two_of_det_eq_one_F4 (h331 : Stmt3_3_1_F4) (h615 : Stmt6_1_5
 
   have hcases : ∀ φ : ↥K', φ ∈ H' ∨ φ⁻¹ * τ ∈ H' := by
     rintro ⟨φ, hφ⟩
-    obtain ⟨m, hmM, rfl⟩ := mem_autOn_iff.mp hφ
+    obtain ⟨m, hmM, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
     have hmM' : (m : G) ∈ ch6MV M V := hmM
     by_cases hlin : h.IsLin625 m
     · left
       obtain ⟨y, hyL, hy⟩ := h.exists_L_of_det_one (h.normal hmM'.1) hlin (hall m hmM' hlin)
       rw [Subgroup.mem_subgroupOf]
-      exact mem_autOn_iff.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
+      exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
     · right
       have hfm := (h.semilinear_cases_ch625 m (h.normal hmM'.1)).resolve_left hlin
       have hft := (h.semilinear_cases_ch625 ⟨t₀, ht₀M.2⟩ (h.normal ht₀M.1)).resolve_left ht₀
@@ -51,16 +52,16 @@ theorem relIndex_le_two_of_det_eq_one_F4 (h331 : Stmt3_3_1_F4) (h615 : Stmt6_1_5
       have hfminv : ∀ (c : h.data.K) w, h.data.conj m⁻¹ (c • w) = c ^ 2 • h.data.conj m⁻¹ w := by
         intro c w
         apply (h.data.conj m).injective
-        rw [h.conj_conj_inv_ch625, hfm, h.conj_conj_inv_ch625, sq_sq_ch625 hK]
+        rw [h.conj_conj_inv_ch625, hfm, h.conj_conj_inv_ch625, sq_sq_eq hK]
       have hnlin : h.IsLin625 n := by
         intro c w
-        rw [hn, h.data.conj_mul, h.data.conj_mul, hft, hfminv, sq_sq_ch625 hK]
+        rw [hn, h.data.conj_mul, h.data.conj_mul, hft, hfminv, sq_sq_eq hK]
       obtain ⟨y, hyL, hy⟩ := h.exists_L_of_det_one (h.normal hnM.1) hnlin (hall n hnM hnlin)
       rw [Subgroup.mem_subgroupOf]
       have e : ((⟨conjAct V m, hφ⟩ : ↥K')⁻¹ * τ : ↥K').1 = conjAct V n := by
         simp [hτ, hn, map_mul, map_inv]
       rw [e]
-      exact mem_autOn_iff.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
+      exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨y, hyL, (h.conjAct_eq_of_conj_eq hy).symm⟩
 
   have hsurj : Function.Surjective (fun b : Bool =>
       if b then (QuotientGroup.mk τ : ↥K' ⧸ H') else (QuotientGroup.mk 1 : ↥K' ⧸ H')) := by

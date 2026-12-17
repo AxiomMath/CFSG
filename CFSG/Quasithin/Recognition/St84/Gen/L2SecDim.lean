@@ -4,11 +4,12 @@ public import CFSG.GH74.QTGen4.DSGen4.Defs
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LMod
 
 import CFSG.GroupTheory.PCore.OpenTransport
-import CFSG.Quasithin.Background.Harris.OrdinaryProofs.FrobDim
 import CFSG.Quasithin.Background.Harris.L2.Numerics
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDescent
 public import CFSG.Timmesfeld.RankOne.SL2
 import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifyAlt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Quasithin.Background.Harris.L2.Setup
 
 public section
 
@@ -42,7 +43,7 @@ theorem two_mul_le_mul_two_pow_of_image_add_mod {m d : ℕ} {J : Finset ℕ} (hm
     · exact h
   have hgd : g ≤ d := Nat.le_of_dvd hd1 (Nat.gcd_dvd_right m d)
   have h2t : 2 * (m / g) ≤ 2 ^ (m / g) :=
-    CFSG.Quasithin.Background.Harris.OrdinaryProofs.two_mul_le_two_pow ht1
+    CFSG.two_mul_le_two_pow ht1
   have hpow : 2 ^ (m / g) ≤ 2 ^ J.card := Nat.pow_le_pow_right (by norm_num) hdiv
   have h2m : 2 * m = 2 * (g * (m / g)) := by rw [hmul]
   calc 2 * m = 2 * (g * (m / g)) := h2m
@@ -76,7 +77,7 @@ theorem pCore_le_secRep_ker {V Z L : Subgroup G} {W : Type} [AddCommGroup W]
     exact (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hx) q).mp hq
   exact SecRep.ρ_eq_one_of_normal_pgroup hChief hsecHyp s hPle hPgrp hPn p
-    ((CFSG.mem_openPCoreOf_iff p).mpr hp)
+    ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff p).mpr hp)
 
 omit [Finite G] in
 theorem exists_irreducible_SL2_rep {V Z L : Subgroup G} {m : ℕ}

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBCentralQuotie
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSocleSelector
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityCommon
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -97,13 +98,13 @@ theorem socle_images {A : Type} [Group A] {W : Subgroup A} {a : A} {L : Subgroup
       CFSG.Assembly.IsComponentOf (L.map ρ) (inner P ⊓ centralizer {ρ a}) := by
   have hW : W.map ρ = inner P := OutcomeLocal.map_eq_range_conj φ hρW
   have hWle : inner P ≤ ρ.range := hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ = inner P ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hLCW : CFSG.Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-    isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
   refine ⟨hW, hCAimg, hCWimg, ?_⟩
-  have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+  have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
   rwa [hCWimg] at this
 
 end CFSG.ComponentClassification.OddSelector

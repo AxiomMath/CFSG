@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011Gen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -31,12 +33,6 @@ theorem sec1011_delta_succ (t : A) (φ : (Fin 5 → ZMod 2) → A) (i : Fin 5) :
     sec1011_delta t φ i.succ = t * φ (sec1011_wfour i) := by
   simp [sec1011_delta]
 
-private lemma sec1011A_wfour_ne_zero (i : Fin 5) : sec1011_wfour i ≠ 0 := by
-  intro h0
-  have hw := sec1011_wfour_weight i
-  rw [h0] at hw
-  simp [vecWeight] at hw
-
 omit [Finite A] in
 theorem Sec1011A2.delta_injective (h : Sec1011A2 B t K φ) :
     Function.Injective (sec1011_delta t φ) := by
@@ -48,14 +44,14 @@ theorem Sec1011A2.delta_injective (h : Sec1011A2 B t K φ) :
       | succ j =>
           exfalso
           have h1 : t = t * φ (sec1011_wfour j) := by simpa [sec1011_delta] using hkl
-          exact (h.core.ne_one (sec1011_wfour_even j) (sec1011A_wfour_ne_zero j))
+          exact (h.core.ne_one (sec1011_wfour_even j) (sec1011_wfour_ne_zero j))
             (mul_eq_left.mp h1.symm)
   | succ i =>
       cases l using Fin.cases with
       | zero =>
           exfalso
           have h1 : t * φ (sec1011_wfour i) = t := by simpa [sec1011_delta] using hkl
-          exact (h.core.ne_one (sec1011_wfour_even i) (sec1011A_wfour_ne_zero i))
+          exact (h.core.ne_one (sec1011_wfour_even i) (sec1011_wfour_ne_zero i))
             (mul_eq_left.mp h1)
       | succ j =>
           have h1 : t * φ (sec1011_wfour i) = t * φ (sec1011_wfour j) := by
@@ -85,12 +81,6 @@ theorem Sec1011A2.delta_range (h : Sec1011A2 B t K φ) :
         exact ⟨i.succ, by simp [sec1011_delta]⟩
   rw [hrange, h.six]
 
-private lemma sec1011A_card_orbit_mul_card_stabilizer {G α : Type} [Group G] [MulAction G α]
-    (b : α) : Nat.card (MulAction.orbit G b) * Nat.card (MulAction.stabilizer G b) =
-      Nat.card G := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G b)
-
 omit [Finite A] in
 theorem Sec1011A2.card_K (h : Sec1011A2 B t K φ) :
     Nat.card ↥K = 6 * Nat.card ↥(K ⊓ MulAction.stabilizer (MulAut A) t) := by
@@ -115,7 +105,7 @@ theorem Sec1011A2.card_K (h : Sec1011A2 B t K φ) :
     rw [hstab_eq]
     rw [← Subgroup.card_subtype K ((MulAction.stabilizer (MulAut A) t).subgroupOf K),
       Subgroup.subgroupOf_map_subtype, inf_comm]
-  have hOS := sec1011A_card_orbit_mul_card_stabilizer (G := ↥K) t
+  have hOS := sec1011_card_orbit_mul_card_stabilizer (G := ↥K) t
   rw [horb, hcard_stab] at hOS
   exact hOS.symm
 
@@ -133,7 +123,7 @@ theorem Sec1011A2.card_K_cases (h : Sec1011A2 B t K φ) :
   · right
     obtain ⟨e⟩ := hp
     have hcard : Nat.card ↥(K ⊓ MulAction.stabilizer (MulAut A) t) = 120 := by
-      rw [Nat.card_congr e.toEquiv, sec1011_card_perm_five]
+      rw [Nat.card_congr e.toEquiv, card_perm_five]
     rw [hK, hcard]
 
 omit [Finite A] in

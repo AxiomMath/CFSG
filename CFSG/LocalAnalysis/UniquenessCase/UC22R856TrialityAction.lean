@@ -6,6 +6,7 @@ import CFSG.RankThree.PartOne.S11c.PlaneLift
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL10
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCRestL7
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight6xCOutHolds
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,14 +38,6 @@ private theorem mem_secondCenter_iff {K : Type} [Group K] (S : Subgroup K) (z : 
     intro w
     apply Subtype.ext
     simpa [commutatorElement_def] using h y y.2 w w.2
-
-private theorem isPGroup_zpowers_of_pow_three {K : Type} [Group K] {a : K} (ha3 : a ^ 3 = 1) :
-    IsPGroup 3 (zpowers a) := by
-  have hd : orderOf a ∣ 3 ^ 1 := by
-    rw [pow_one]
-    exact orderOf_dvd_of_pow_eq_one ha3
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
 
 private theorem commute_of_fixes_abelian {K : Type} [Group K] {S : Subgroup K}
     (hS : IsPGroup 3 S) {a z : K} (haS : a ∈ S) (hzS : z ∈ S)
@@ -101,8 +94,8 @@ theorem ok69_of_fixes_abelian {K : Type} [Group K] {a : K} (ha3 : a ^ 3 = 1)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro R hR haN
   have hS : IsPGroup 3 (R ⊔ zpowers a : Subgroup K) :=
-    IsPGroup.to_sup_of_normal_left' hR (isPGroup_zpowers_of_pow_three ha3) (zpowers_le.2 haN)
-  have haS : a ∈ R ⊔ zpowers a := mem_sup_right (mem_zpowers a)
+    IsPGroup.to_sup_of_normal_left' hR (isPGroup_three_zpowers ha3) (zpowers_le.2 haN)
+  have haS : a ∈ R ⊔ zpowers a := Subgroup.mem_sup_right (mem_zpowers a)
   refine ⟨fun z hz => ?_, fun ha2 => ?_⟩
   · obtain ⟨hzS, hzc⟩ := (mem_secondCenter_iff _ z).1 hz
     refine commute_of_fixes_abelian hS haS hzS (fun h hh => ?_) hFix
@@ -133,10 +126,10 @@ private theorem scalar_stable {Y : Type} [Group Y] {Q T : Subgroup Y} {y : Y}
     refine sup_le (fun t ht => ?_) (zpowers_le.2 ?_)
     · show φ t ∈ T ⊔ zpowers y
       rw [hsc.2 t ht]
-      exact zpow_mem (mem_sup_left ht) k
+      exact zpow_mem (Subgroup.mem_sup_left ht) k
     · show φ y ∈ T ⊔ zpowers y
       rw [hsc.1]
-      exact mem_sup_right (mem_zpowers y)
+      exact Subgroup.mem_sup_right (mem_zpowers y)
   subst hQeq
   exact fun q hq => hle hq
 
@@ -178,7 +171,7 @@ theorem eq_one_of_fixes_abelian_of_noOk69 {Y : Type} [Group Y] [Finite Y] (hZ : 
       (∀ a ∈ A, α a ∈ A) → ∀ a ∈ A, α a = a) : α = 1 := by
   by_cases hinn : α ∈ (MulAut.conj : Y →* MulAut Y).range
   · obtain ⟨a, rfl⟩ := hinn
-    have ha3 : a ^ 3 = 1 := CFSG.RankThree.PartOne.conj_injective_of_center_bot hZ
+    have ha3 : a ^ 3 = 1 := conj_injective_of_center_bot hZ
       (by rw [map_pow, hα3, map_one])
     rw [hNo a ha3 (ok69_of_fixes_abelian ha3 hFix), map_one]
   · obtain ⟨A, hA3, hAab, hAα, a, ha, hmov⟩ := exists_moved_abelian_of_outCase hZ hO hα3 hinn
@@ -189,7 +182,7 @@ theorem noOk69Order3_of_d4InnerDatum {Y : Type} [Group Y] [Finite Y] (h : D4Inne
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   intro a ha3 hok
   by_contra ha1
-  obtain ⟨S, hS⟩ := (isPGroup_zpowers_of_pow_three ha3).exists_le_sylow
+  obtain ⟨S, hS⟩ := (isPGroup_three_zpowers ha3).exists_le_sylow
   obtain ⟨T, V, y, e1, e2, hSD, hfus⟩ := h S
   obtain ⟨hQ, -, -, hTn, hTab, hVT, hVel, hVmax, hQeq, htransv, -, hout, -, -, -⟩ := hSD
   obtain ⟨haV, hya⟩ := torusType_inner_mem_center hQ hTn hTab hVT hVel hVmax hQeq htransv hout

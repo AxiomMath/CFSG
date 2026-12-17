@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.Open.LocalVocabulary
 import CFSG.Quasithin.H13.L32A767p
 import CFSG.Quasithin.H13.L32A767e
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,18 +18,9 @@ theorem alt5_exists_inv : ∀ σ : alternatingGroup (Fin 5), σ ^ 3 = 1 → σ �
     ∃ τ : alternatingGroup (Fin 5), τ * τ = 1 ∧ τ ≠ 1 ∧ (σ * τ) ^ 5 = 1 := by
   decide +kernel
 
-theorem eq_one_of_commute_alt5 {L : Type*} [Group L]
-    (φ : L ≃* alternatingGroup (Fin 5)) {x : L}
-    (hx : ∀ y, x * y = y * x) : x = 1 := by
-  have h : φ x = 1 := by
-    refine a5_center (φ x) fun y => ?_
-    obtain ⟨z, rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  exact φ.injective (by rw [h, map_one])
-
 theorem card_mulAut_of_alt5 {L : Type*} [Group L]
     (φ : L ≃* alternatingGroup (Fin 5)) : Nat.card (MulAut L) = 120 := by
-  rw [← card_mulAut_a5]
+  rw [← StandardType.LieKnownR2.ExcPos.exph_fin_card_mulAut_alt_five]
   exact Nat.card_congr (MulAut.congr φ).toEquiv
 
 theorem exists_eq_conj_of_pow_three {L : Type*} [Group L]
@@ -37,13 +29,13 @@ theorem exists_eq_conj_of_pow_three {L : Type*} [Group L]
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
     rw [injective_iff_map_eq_one]
     intro x hx
-    refine eq_one_of_commute_alt5 φ fun y => ?_
+    refine alt5_center_trivial φ fun y => ?_
     have h := congrArg (fun f : MulAut L => f y) hx
     simp only [MulAut.conj_apply, MulAut.one_apply] at h
     calc x * y = x * y * x⁻¹ * x := by group
       _ = y * x := by rw [h]
   have hcardL : Nat.card L = 60 := by
-    rw [← card_a5]
+    rw [← card_alternatingGroup_fin_five]
     exact Nat.card_congr φ.toEquiv
   have hInn : Nat.card (MulAut.conj : L →* MulAut L).range = 60 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, hcardL]
@@ -66,11 +58,6 @@ theorem exists_eq_conj_of_pow_three {L : Type*} [Group L]
   refine ⟨k * k, ?_⟩
   calc α = MulAut.conj k * MulAut.conj k := hαeq
     _ = MulAut.conj (k * k) := (map_mul (MulAut.conj : L →* MulAut L) k k).symm
-
-theorem card_of_alt5 {K : Subgroup G} (φ : ↥K ≃* alternatingGroup (Fin 5)) :
-    Nat.card K = 60 := by
-  rw [← card_a5]
-  exact Nat.card_congr φ.toEquiv
 
 theorem eq_of_thirty_dvd {K H : Subgroup G} (φ : ↥K ≃* alternatingGroup (Fin 5))
     (hHK : H ≤ K) (h30 : 30 ∣ Nat.card H) : H = K := by
@@ -100,7 +87,7 @@ theorem eq_of_thirty_dvd {K H : Subgroup G} (φ : ↥K ≃* alternatingGroup (Fi
       rw [Subgroup.card_map_of_injective φ.injective, hcardH1]
     have hidx : ((H.subgroupOf K).map φ.toMonoidHom).index = 2 := by
       have h := Subgroup.card_mul_index ((H.subgroupOf K).map φ.toMonoidHom)
-      rw [hcard', card_a5] at h
+      rw [hcard', card_alternatingGroup_fin_five] at h
       omega
     have : ((H.subgroupOf K).map φ.toMonoidHom).Normal :=
       Subgroup.normal_of_index_eq_two hidx
@@ -109,7 +96,7 @@ theorem eq_of_thirty_dvd {K H : Subgroup G} (φ : ↥K ≃* alternatingGroup (Fi
       ((H.subgroupOf K).map φ.toMonoidHom) with h | h
     · rw [h, Subgroup.card_bot] at hcard'
       omega
-    · rw [h, Subgroup.card_top, card_a5] at hcard'
+    · rw [h, Subgroup.card_top, card_alternatingGroup_fin_five] at hcard'
       omega
   · have hcardH : Nat.card H = 60 := by
       rw [hc]
@@ -213,7 +200,7 @@ theorem card_eq_sixty_mul_card_pCoreOf {K : Subgroup G}
     Nat.card K = 60 * Nat.card (CFSG.Open.pCoreOf 2 K) := by
   obtain ⟨e⟩ := hKA
   have hq : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 60 := by
-    rw [← card_a5]
+    rw [← card_alternatingGroup_fin_five]
     exact Nat.card_congr e.toEquiv
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
   have h2 : Nat.card (CFSG.Open.pCoreOf 2 K) = Nat.card (CFSG.pCore 2 ↥K) :=

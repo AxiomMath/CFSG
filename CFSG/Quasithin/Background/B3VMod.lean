@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B3One
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 

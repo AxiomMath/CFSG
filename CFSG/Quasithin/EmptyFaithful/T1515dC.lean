@@ -16,10 +16,6 @@ section Comm
 
 variable {L W : Subgroup G} [IsMulCommutative ↥W]
 
-theorem commV_autOn_eq1527d (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
-    commV (autOn L W) = (⁅W, L⁆).subgroupOf W :=
-  CFSG.Quasithin.AutOn.commV_autOn_eq hLW
-
 end Comm
 
 section Quot
@@ -43,10 +39,5 @@ theorem autOn_equiv_quotient1527d (hLU : L ≤ Subgroup.normalizer (U : Set G))
     (QuotientGroup.quotientMulEquivOfEq (ker_autOnHom_eq_pCore1527d hLU hO2 hker))⟩
 
 end Quot
-
-theorem isPSL_congr1527d {n p f : ℕ} {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsPSL n p f X) : IsPSL n p f Y := by
-  obtain ⟨hadm, F, hF1, hF2, hc, ⟨e'⟩⟩ := h
-  exact ⟨hadm, F, hF1, hF2, hc, ⟨e.symm.trans e'⟩⟩
 
 end CFSG.Quasithin

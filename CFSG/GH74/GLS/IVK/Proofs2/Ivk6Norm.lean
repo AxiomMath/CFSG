@@ -15,7 +15,7 @@ theorem exists_mem_normalizer_sq_mem {G : Type*} [Group G] [Finite G] {U W : Sub
   have hlt : U.subgroupOf W < ⊤ :=
     lt_top_iff_ne_top.2 fun h => hne (le_antisymm hUW (subgroupOf_eq_top.1 h))
   obtain ⟨y, hyN, hyU⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyN' : (y : G) ∈ normalizer (U : Set G) := by
     have : y ∈ (normalizer (U : Set G)).subgroupOf W := by
       rw [subgroupOf_normalizer_eq hUW]

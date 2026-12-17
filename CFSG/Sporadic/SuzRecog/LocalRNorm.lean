@@ -2,6 +2,11 @@ module
 
 public import CFSG.Sporadic.SuzRecog.LocalRTau
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Certified
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,12 +19,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AS81
   CFSG.ComponentClassification.RankTwoStandard CFSG.ComponentClassification
 
 variable {G : Type} [Group G] {z : G} {A R : Subgroup G} {H : Type*} [Group H]
-
-theorem conj_mul (x r s : G) : x * (r * s) * x⁻¹ = (x * r * x⁻¹) * (x * s * x⁻¹) := by group
-
-theorem conj_inj {x a b : G} (h : x * a * x⁻¹ = x * b * x⁻¹) : a = b := by
-  have := congrArg (fun y => x⁻¹ * y * x) h
-  simpa [mul_assoc] using this
 
 theorem three_dvd_of_pow_conj {b r s₁ s₂ : G} (h1 : b * r * b⁻¹ = s₁) (h2 : b * s₁ * b⁻¹ = s₂)
     (h3 : b * s₂ * b⁻¹ = r) (hs₁ : s₁ ≠ r) (hs₂ : s₂ ≠ r) :
@@ -47,38 +46,6 @@ theorem three_dvd_of_pow_conj {b r s₁ s₂ : G} (h1 : b * r * b⁻¹ = s₁) (
               rw [pow_add, mul_inv_rev]; simp only [mul_assoc]
           _ = b ^ k * r * (b ^ k)⁻¹ := by rw [hb3]
       exact (ih k (by omega) (e ▸ hk)).add (dvd_refl 3)
-
-theorem mem_normalizer_of_forall [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ x ∈ K, g * x * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hmap : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : K.map (MulAut.conj g).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hmap
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h y
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨a, ha, hag⟩ := hy
-    have : a = y := conj_inj (x := g) hag
-    rwa [← this]
-
-theorem exists_mem_ne_of_card_four [Finite G] {R : Subgroup G} (hR : Nat.card R = 4) (r : G) :
-    ∃ s ∈ R, s ≠ 1 ∧ s ≠ r := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (R : Set G) ⊆ ({1, r} : Finset G) := fun x hx => by
-    by_cases hx1 : x = 1
-    · simp [hx1]
-    · simp [h x hx hx1]
-  have hle := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-  rw [Set.ncard_coe_finset, ← Nat.card_coe_set_eq, SetLike.coe_sort_coe, hR] at hle
-  have := Finset.card_le_two (a := (1 : G)) (b := r)
-  omega
 
 section Norm
 
@@ -123,7 +90,7 @@ theorem Comp.mem_normalizer_of_conj (hc : Comp z A R) (hz : orderOf z = 2) {r r'
   · intro hh
     rw [← heq] at hh
     obtain ⟨a, ha, hag⟩ := hh
-    have : a = h := conj_inj (x := g) hag
+    have : a = h := s888_conj_inj (x := g) hag
     rwa [← this]
 
 include hM hH in
@@ -133,7 +100,7 @@ theorem Comp.conj_mem_R_of_conj (hc : Comp z A R) (hz : orderOf z = 2) {r r' g :
   have hgN := hc.mem_normalizer_of_conj hM hH hz hr hr1 hr' hr1' hg
   rw [← hc.centralizer_inf_eq hM hH hr' hr1']
   refine mem_inf.2 ⟨mem_centralizer_singleton_iff.2 ?_, ?_⟩
-  · rw [commute_iff_eq, ← hg, ← conj_mul, ← conj_mul, hc.comm hr hs]
+  · rw [commute_iff_eq, ← hg, ← conj_mul_eq_mul_conj, ← conj_mul_eq_mul_conj, hc.comm hr hs]
   · rw [mem_centralizer_iff]
     intro a ha
     have ha' : g⁻¹ * a * g⁻¹⁻¹ ∈ A := (mem_normalizer_iff.1 (inv_mem hgN) a).1 ha
@@ -172,7 +139,7 @@ theorem Comp.exists_cycle {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :
     ∃ b ∈ centralizer ({z} : Set G), (∀ s ∈ R, b * s * b⁻¹ ∈ R) ∧
       ∃ s₁ s₂ : G, b * r * b⁻¹ = s₁ ∧ b * s₁ * b⁻¹ = s₂ ∧ b * s₂ * b⁻¹ = r ∧ s₁ ≠ r ∧
         s₂ ≠ r := by
-  obtain ⟨s, hs, hs1, hsr⟩ := exists_mem_ne_of_card_four hc.card r
+  obtain ⟨s, hs, hs1, hsr⟩ := exists_ne_of_card_four hc.card r
   have hrr : r * r = 1 := by rw [← sq]; exact hc.elem.2 r hr
   have hss : s * s = 1 := by rw [← sq]; exact hc.elem.2 s hs
   have hrs : r * s ∈ R := mul_mem hr hs
@@ -210,7 +177,7 @@ theorem Comp.exists_cycle {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :
         rw [e]
         exact hN₁ _ (hN₂ x hx)
       · calc g₁ * g₂ * r * (g₁ * g₂)⁻¹ = g₁ * (g₂ * r * g₂⁻¹) * g₁⁻¹ := by group
-          _ = (g₁ * r * g₁⁻¹) * (g₁ * s * g₁⁻¹) := by rw [hg₂, conj_mul]
+          _ = (g₁ * r * g₁⁻¹) * (g₁ * s * g₁⁻¹) := by rw [hg₂, conj_mul_eq_mul_conj]
           _ = r * s := by rw [hg₁, hA, hc.comm hs hr]
       · calc g₁ * g₂ * (r * s) * (g₁ * g₂)⁻¹ = g₁ * (g₂ * (r * s) * g₂⁻¹) * g₁⁻¹ := by group
           _ = s := by rw [hB, hg₁]
@@ -223,12 +190,12 @@ theorem Comp.exists_cycle {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :
         · exact absurd h hB
         · exact h
         · exfalso
-          exact hrsr (conj_inj (x := g₂) (h.trans hg₂.symm))
+          exact hrsr (s888_conj_inj (x := g₂) (h.trans hg₂.symm))
       have hs' : g₂ * s * g₂⁻¹ = r := by
         have e : s = r * (r * s) := by rw [← mul_assoc, hrr, one_mul]
         calc g₂ * s * g₂⁻¹ = (g₂ * r * g₂⁻¹) * (g₂ * (r * s) * g₂⁻¹) := by
               conv_lhs => rw [e]
-              rw [conj_mul]
+              rw [conj_mul_eq_mul_conj]
           _ = r * s * s := by rw [hg₂, hrs']
           _ = r := by rw [mul_assoc, hss, mul_one]
       exact ⟨g₂, hg₂M, hN₂, r * s, s, hg₂, hrs', hs', hrsr, hsr⟩
@@ -238,10 +205,10 @@ theorem Comp.exists_cycle {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :
       · exact absurd h (hne1 _ _ hs1)
       · exact absurd h hA
       · exfalso
-        exact hsr (conj_inj (x := g₁) (h.trans hg₁.symm))
+        exact hsr (s888_conj_inj (x := g₁) (h.trans hg₁.symm))
       · exact h
     have hrs' : g₁ * (r * s) * g₁⁻¹ = r := by
-      rw [conj_mul, hg₁, hs', ← mul_assoc, hc.comm hs hr, mul_assoc, hss, mul_one]
+      rw [conj_mul_eq_mul_conj, hg₁, hs', ← mul_assoc, hc.comm hs hr, mul_assoc, hss, mul_one]
     exact ⟨g₁, hg₁M, hN₁, s, r * s, hg₁, hs', hrs', hsr, hrsr⟩
 
 include hc hz hM hH hiff in
@@ -253,7 +220,7 @@ theorem Comp.exists_order_three {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) :
   have h3dvd : 3 ∣ orderOf b :=
     three_dvd_of_pow_conj h1 h2 h3 hs₁ hs₂ _ (by rw [pow_orderOf_eq_one]; group)
   have hy3 : orderOf (b ^ (orderOf b / 3)) = 3 := orderOf_pow_orderOf_div hb0 h3dvd
-  have hbN : b ∈ normalizer (R : Set G) := mem_normalizer_of_forall hbR
+  have hbN : b ∈ normalizer (R : Set G) := mem_normalizer_of_forall_conj_mem hbR
   have hs₁R : s₁ ∈ R := h1 ▸ hbR r hr
   have hs₁1 : s₁ ≠ 1 := fun e => hr1 (by
     rw [e] at h1
@@ -284,7 +251,7 @@ theorem Comp.mem_centralizer_A (hMF : LocModel l T) {r : G}
     (hyR : y ∈ normalizer (R : Set G)) (hyr : y * r * y⁻¹ ≠ r)
     (hyA : y ∈ normalizer (A : Set G)) : y ∈ centralizer (A : Set G) := by
   have hZ := hc.center_eq_bot hM hH
-  obtain ⟨s, hs, hs1, hsr⟩ := exists_mem_ne_of_card_four hc.card r
+  obtain ⟨s, hs, hs1, hsr⟩ := exists_ne_of_card_four hc.card r
   have hrr : r * r = 1 := by rw [← sq]; exact hc.elem.2 r hr
   have hss : s * s = 1 := by rw [← sq]; exact hc.elem.2 s hs
   have hrs1 : r * s ≠ 1 := fun e => hsr (by
@@ -448,7 +415,7 @@ theorem Comp.exists_rho (hMF : LocModel l T) {r : G} (hr : r ∈ R)
   have hRy_bot : R ⊓ zpowers y = ⊥ :=
     disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard
       (by rw [hc.card, Nat.card_zpowers, hy3]; norm_num))
-  have hprod2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     ((zpowers_le).2 hyR)
   rw [hRy_bot, Subgroup.card_bot, mul_one, hc.card, Nat.card_zpowers, hy3] at hprod2
   have hCA : centralizer (A : Set G) = R ⊔ zpowers y :=
@@ -463,7 +430,7 @@ theorem mem_R_of_sq {R C : Subgroup G} (hRC : R ≤ C) (hCN : C ≤ normalizer (
   have hx1 : x ≠ 1 := fun h => hxR (h ▸ R.one_mem)
   have hcx : Nat.card (zpowers x) = 2 := by
     rw [Nat.card_zpowers]
-    exact orderOf_eq_two_of_mul_self hx2 hx1
+    exact OddStandard.Solomon75.sca_orderOf_two hx2 hx1
   have hinf : R ⊓ zpowers x = ⊥ := by
     have hle : R ⊓ zpowers x ≤ zpowers x := inf_le_right
     have hne : R ⊓ zpowers x ≠ zpowers x := fun h => hxR (by
@@ -474,7 +441,7 @@ theorem mem_R_of_sq {R C : Subgroup G} (hRC : R ≤ C) (hCN : C ≤ normalizer (
     rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
     · exact Subgroup.eq_bot_of_card_eq _ h1
     · exact absurd (Subgroup.eq_of_le_of_card_ge hle (by rw [h2, hcx])) hne
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hxN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hxN
   rw [hinf, Subgroup.card_bot, mul_one, hR, hcx] at hprod
   have hdvd := Subgroup.card_dvd_of_le (sup_le hRC ((zpowers_le).2 hx))
   rw [hprod, hC] at hdvd
@@ -502,7 +469,7 @@ theorem Comp.normalizer_eq {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) {ρ : G}
         _ = 1 := by rw [e]; group)
     exact hc.mem_normalizer_of_conj hM hH hz hr hr1 hgr hgr1 rfl
   have h2 : normalizer (A : Set G) ≤ normalizer (R : Set G) := fun g hg => by
-    apply mem_normalizer_of_forall
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     have hxC : g * x * g⁻¹ ∈ centralizer (A : Set G) := by
       rw [mem_centralizer_iff]
@@ -548,7 +515,7 @@ theorem Comp.normalizer_eq {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) {ρ : G}
       rw [hρ3] at hdvd
       have := Nat.Prime.dvd_of_dvd_pow (by norm_num : Nat.Prime 3) hdvd
       omega
-    · exact absurd (conj_inj (x := ρ) h) hρr
+    · exact absurd (s888_conj_inj (x := ρ) h) hρr
     · exact h
   have horbit : ∀ r' ∈ R, r' ≠ 1 → ∃ c ∈ centralizer (A : Set G), c * r' * c⁻¹ = r := by
     intro r' hr' hr1'
@@ -570,7 +537,7 @@ theorem Comp.normalizer_eq {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) {ρ : G}
         sup_le_sup_right (sup_le_sup_left hc.R_le_centralizer A) _
       have e : g = c⁻¹ * (c * g) := by group
       rw [e]
-      exact mul_mem (mem_sup_left (mem_sup_right (inv_mem hcA))) (hmono hcg)
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (inv_mem hcA))) (hmono hcg)
     · exact sup_le (sup_le Subgroup.le_normalizer (centralizer_le_normalizer _))
         ((zpowers_le).2 hτN)
   refine ⟨hNA, ?_⟩
@@ -590,10 +557,10 @@ theorem Comp.normalizer_eq {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) {ρ : G}
     exact ⟨hτr, h⟩)
   have hτ1 : τ ≠ 1 := fun h => hτAR (h ▸ one_mem _)
   have hτnorm : zpowers τ ≤ normalizer ((A ⊔ centralizer (A : Set G) : Subgroup G) : Set G) := by
-    refine (zpowers_le).2 (mem_normalizer_of_forall fun x hx => ?_)
+    refine (zpowers_le).2 (mem_normalizer_of_forall_conj_mem fun x hx => ?_)
     obtain ⟨a, ha, c, hcA, rfl⟩ := (CFSG.RankThree.PartOne.K1214.mem_sup_centralizer_iff A).1 hx
-    rw [conj_mul]
-    refine mul_mem (mem_sup_left ((mem_normalizer_iff.1 hτN a).1 ha)) (mem_sup_right ?_)
+    rw [conj_mul_eq_mul_conj]
+    refine mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 hτN a).1 ha)) (Subgroup.mem_sup_right ?_)
     rw [mem_centralizer_iff]
     intro b hb
     have hb' : τ⁻¹ * b * τ⁻¹⁻¹ ∈ A := (mem_normalizer_iff.1 (inv_mem hτN) b).1 hb
@@ -603,7 +570,7 @@ theorem Comp.normalizer_eq {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) {ρ : G}
       _ = τ * c * τ⁻¹ * b := by group
   have hcτ : Nat.card (zpowers τ) = 2 := by
     rw [Nat.card_zpowers]
-    exact orderOf_eq_two_of_mul_self hτ2 hτ1
+    exact OddStandard.Solomon75.sca_orderOf_two hτ2 hτ1
   have hinf : (A ⊔ centralizer (A : Set G)) ⊓ zpowers τ = ⊥ := by
     have hle : (A ⊔ centralizer (A : Set G)) ⊓ zpowers τ ≤ zpowers τ := inf_le_right
     have hne : (A ⊔ centralizer (A : Set G)) ⊓ zpowers τ ≠ zpowers τ := fun h => hτAC (by
@@ -614,7 +581,7 @@ theorem Comp.normalizer_eq {r : G} (hr : r ∈ R) (hr1 : r ≠ 1) {ρ : G}
     rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
     · exact Subgroup.eq_bot_of_card_eq _ h1
     · exact absurd (Subgroup.eq_of_le_of_card_ge hle (by rw [h2, hcτ])) hne
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hτnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hτnorm
   rw [hinf, Subgroup.card_bot, mul_one, hcτ] at hprod
   rw [hNA, hprod]
   omega

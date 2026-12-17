@@ -76,7 +76,7 @@ theorem conjB_le_Vt (h34 : Stroth34Statement) (h91b : Stroth91bStatement) {hc : 
     hx₀ b hbW (comm_LB_conjB_mem_Vt h34 hs hB'Q hB'c hFB' hFN x₀ hx₀L b hb)
   have hcomm : ∀ a ∈ QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t), ∀ v ∈ Vt M (LB M Q B) B Z t,
       a * v = v * a := fun a ha v hv => (Subgroup.mem_centralizer_iff.mp ha.2.2 v hv).symm
-  obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup hcomm hbA
+  obtain ⟨a, ha, v, hv, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hbA
   have haQ : a ∈ Q := ha.2.1
   have haV : a ∈ Vt M (LB M Q B) B Z t := by
     refine centLam91 h34 hs a ⟨haQ, ha.1⟩ fun l hl => ?_
@@ -117,7 +117,7 @@ theorem step93L2First_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
     hLN (hZ0LN (IsCentrePre.mem_of_mem_LB (hc := hc) hs5.mem hZ0))
   have hB'V : conjSubgroup h B ≤ Vt M (LB M Q B) B Z t :=
     HS9.conjB_le_Vt h34 h91b hs hr hc'.le (step93L2_comm_B hc hh hK) htF hFB' hLN
-  have hmV : conjSubgroup h B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hB'V sec39_Z_le_Vt
+  have hmV : conjSubgroup h B ⊔ Z ≤ Vt M (LB M Q B) B Z t := sup_le hB'V aux_Z_le_Vt
   obtain ⟨ρ, hρR, hρ⟩ := step93One_of h34 h311a h311bComm h312b G M Q Z B hc n t hs r hr Z0 hZ0
     hsc h hh hmV
   have hρM : ρ ∈ M := hc.Rt_le_M t hρR

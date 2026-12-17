@@ -20,12 +20,6 @@ variable {τ : Tag}
 
 namespace Label
 
-theorem Precedes.irrefl (a : Label τ) : ¬a.Precedes a := by
-  rcases a with i | α
-  · simp [Precedes]
-  · simp only [Precedes, lt_self_iff_false, true_and, false_or]
-    exact lt_irrefl _
-
 theorem Precedes.trans {a b c : Label τ} (hab : a.Precedes b) (hbc : b.Precedes c) :
     a.Precedes c := by
   unfold Precedes at hab hbc ⊢
@@ -71,7 +65,7 @@ theorem position_lt_position {a b : Label τ} (h : a.Precedes b) : a.position < 
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
     exact hc.trans h
   · simpa using h
-  · simpa using Precedes.irrefl a
+  · simpa using not_precedes_self a
 
 theorem coposition_lt_coposition {a b : Label τ} (h : a.Precedes b) :
     b.coposition < a.coposition := by
@@ -81,19 +75,19 @@ theorem coposition_lt_coposition {a b : Label τ} (h : a.Precedes b) :
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
     exact h.trans hc
   · simpa using h
-  · simpa using Precedes.irrefl b
+  · simpa using not_precedes_self b
 
 theorem position_lt_card (a : Label τ) : a.position < Fintype.card (Label τ) := by
   classical
   unfold position
   rw [← Finset.card_univ]
-  exact Finset.card_lt_card (Finset.filter_ssubset.2 ⟨a, Finset.mem_univ a, Precedes.irrefl a⟩)
+  exact Finset.card_lt_card (Finset.filter_ssubset.2 ⟨a, Finset.mem_univ a, not_precedes_self a⟩)
 
 theorem coposition_lt_card (a : Label τ) : a.coposition < Fintype.card (Label τ) := by
   classical
   unfold coposition
   rw [← Finset.card_univ]
-  exact Finset.card_lt_card (Finset.filter_ssubset.2 ⟨a, Finset.mem_univ a, Precedes.irrefl a⟩)
+  exact Finset.card_lt_card (Finset.filter_ssubset.2 ⟨a, Finset.mem_univ a, not_precedes_self a⟩)
 
 end Label
 
@@ -132,7 +126,7 @@ theorem mono (h : RaisesPos pos m A) (hnm : n ≤ m) : RaisesPos pos n A := fun 
 
 theorem add (hA : RaisesPos pos m A) (hB : RaisesPos pos m B) : RaisesPos pos m (A + B) :=
   fun a b hab => by
-    rw [LinearMap.add_apply, Finsupp.add_apply] at hab
+    rw [LinearMap.add_apply, add_apply] at hab
     by_cases h : A (Finsupp.single b 1) a = 0
     · rw [h, zero_add] at hab
       exact hB a b hab
@@ -148,9 +142,9 @@ theorem sub (hA : RaisesPos pos m A) (hB : RaisesPos pos m B) : RaisesPos pos m 
 theorem mul (hA : RaisesPos pos m A) (hB : RaisesPos pos n B) : RaisesPos pos (m + n) (A * B) :=
   fun a b hab => by
     rw [mul_apply_eq_comp, ← Finsupp.sum_single (B (Finsupp.single b 1)), Finsupp.sum,
-      map_sum, Finsupp.finsetSum_apply] at hab
+      map_sum, sum_apply] at hab
     obtain ⟨c, hc, hc'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hab
-    rw [← Finsupp.smul_single_one, map_smul, Finsupp.smul_apply, smul_eq_mul] at hc'
+    rw [← Finsupp.smul_single_one, map_smul, smul_apply, smul_eq_mul] at hc'
     have h₁ := hA a c (right_ne_zero_of_mul hc')
     have h₂ := hB c b (Finsupp.mem_support_iff.mp hc)
     omega
@@ -165,7 +159,7 @@ theorem pow (hA : RaisesPos pos m A) (k : ℕ) : RaisesPos pos (k * m) (A ^ k) :
 theorem eq_zero {N : ℕ} (hpos : ∀ a, pos a < N) (hA : RaisesPos pos N A) : A = 0 := by
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.zero_apply,
-    Finsupp.zero_apply]
+    zero_apply]
   by_contra h
   have h₁ := hA a b h
   have h₂ := hpos b
@@ -292,7 +286,7 @@ theorem raisesPos_pinnedX_of_pos {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (c : R) :
     RaisesPos Label.position 1 ((pinnedX τ R α c : Module.End R (RootModule τ R)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℤ) ≤ k := by exact_mod_cast hk
   refine Label.position_lt_position (.inl ?_)
@@ -304,7 +298,7 @@ theorem raisesPos_pinnedX_of_neg {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (c : R) :
     RaisesPos Label.coposition 1 ((pinnedX τ R α c : Module.End R (RootModule τ R)) - 1) := by
   intro a b hab
-  rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, sub_ne_zero] at hab
+  rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply, sub_ne_zero] at hab
   obtain ⟨k, hk, hw⟩ := pinnedX_weight_shift hα c a b hab
   have hk' : (1 : ℤ) ≤ k := by exact_mod_cast hk
   refine Label.coposition_lt_coposition (.inl ?_)
@@ -336,13 +330,13 @@ theorem isUpperUnitriangular_of_mem {g : (Module.End R (RootModule τ R))ˣ}
   refine ⟨fun b => ?_, fun a b hba => ?_⟩
   · by_contra h
     have := hg.1 b b (by
-      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, Finsupp.single_eq_same]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply, Finsupp.single_eq_same]
       exact sub_ne_zero.2 h)
     omega
   · by_contra h
-    have hab : a ≠ b := fun h' => Label.Precedes.irrefl b (h' ▸ hba)
+    have hab : a ≠ b := fun h' => Label.not_precedes_self b (h' ▸ hba)
     have h₁ := hg.1 a b (by
-      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero]
       exact h)
     have h₂ := Label.position_lt_position hba
@@ -354,13 +348,13 @@ theorem isLowerUnitriangular_of_mem {g : (Module.End R (RootModule τ R))ˣ}
   refine ⟨fun b => ?_, fun a b hab' => ?_⟩
   · by_contra h
     have := hg.1 b b (by
-      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply, Finsupp.single_eq_same]
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply, Finsupp.single_eq_same]
       exact sub_ne_zero.2 h)
     omega
   · by_contra h
-    have hab : a ≠ b := fun h' => Label.Precedes.irrefl a (h' ▸ hab')
+    have hab : a ≠ b := fun h' => Label.not_precedes_self a (h' ▸ hab')
     have h₁ := hg.1 a b (by
-      rw [LinearMap.sub_apply, one_apply_eq_self, Finsupp.sub_apply,
+      rw [LinearMap.sub_apply, one_apply_eq_self, sub_apply,
         Finsupp.single_eq_of_ne hab, sub_zero]
       exact h)
     have h₂ := Label.coposition_lt_coposition hab'
@@ -374,7 +368,7 @@ theorem posUnipotent_inf_negUnipotent : posUnipotent τ R ⊓ negUnipotent τ R 
   rw [Units.val_one, ← sub_eq_zero]
   refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring (Finsupp.ext fun a => ?_)
   simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, LinearMap.zero_apply,
-    Finsupp.zero_apply]
+    zero_apply]
   by_contra h
   have p₁ := h₁.1 a b h
   have p₂ := h₂.1 a b h
@@ -418,3 +412,19 @@ theorem positive_root_triangularity (τ : Tag) :
         (negUnipotent_le_posFiltration τ K)⟩
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.TauCetiBridge.BigCell
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag}
+
+public theorem position_injective :
+    Function.Injective (Label.position (τ := τ)) := by
+  intro a b h
+  by_contra hab
+  rcases Label.precedes_or_precedes hab with h' | h'
+  · exact absurd h (Label.position_lt_position h').ne
+  · exact absurd h.symm (Label.position_lt_position h').ne
+
+end CFSG.TauCetiBridge.BigCell

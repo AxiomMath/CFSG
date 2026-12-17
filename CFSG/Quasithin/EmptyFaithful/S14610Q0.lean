@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.S14610P0
 public import CFSG.Quasithin.EmptyFaithful.S1469Sev
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -181,7 +184,7 @@ theorem Setting146.vz_le_wOf1469 {H : Subgroup G} {u : G} {I I₂ : Subgroup G}
         _ = y * (z' * y⁻¹ * z'⁻¹) := by group
     rw [e]
     exact K.mul_mem hyK hzy'K
-  have hO2T : pCoreOf 2 I ≤ T := (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans inf_le_left
+  have hO2T : pCoreOf 2 I ≤ T := (pCoreOf_le_of_isSylowTwoOf hsyl).trans inf_le_left
   have hzO2I : z ∈ pCoreOf 2 I :=
     c.c4 ⟨hzI, Subgroup.mem_centralizer_iff.mpr fun p hp => S146T.comm_Z_T (hO2T hp) hzZ⟩
   have hO2KI : pCoreOf 2 K ≤ pCoreOf 2 I :=

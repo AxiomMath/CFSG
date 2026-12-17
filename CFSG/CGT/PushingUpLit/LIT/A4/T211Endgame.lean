@@ -41,6 +41,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,8 +56,6 @@ abbrev Z2 := Multiplicative (ZMod 2)
 theorem z2_mul_self (z : Z2) : z * z = 1 := by revert z; decide
 
 theorem z2_inv (z : Z2) : z⁻¹ = z := by revert z; decide
-
-theorem z2_ofAdd_one_ne_one : (Multiplicative.ofAdd (1 : ZMod 2) : Z2) ≠ 1 := by decide
 
 theorem z2_eq_of_ne_one {y z : Z2} (hy : y ≠ 1) (hz : z ≠ 1) : y = z := by
   revert y z; decide
@@ -137,10 +138,10 @@ theorem sup_eq_top [Finite R] (hR : IsPGroup 2 R) {A : Subgroup R} {x : R}
     obtain ⟨g, hg⟩ := hφs (Multiplicative.ofAdd (1 : ZMod 2))
     have h1 : φ g = 1 := (MonoidHom.mem_ker).mp (hle (mem_top g))
     rw [h1] at hg
-    exact z2_ofAdd_one_ne_one hg.symm
+    exact ofAdd_one_ne_one hg.symm
   obtain ⟨r, hr⟩ := exists_odd hc
   have hrT : r⁻¹ * x * r ∈ T := mem_of_ext_ne_one hr
-  have h1 : φ (r⁻¹ * x * r) = 1 := (MonoidHom.mem_ker).mp (hφk (mem_sup_right hrT))
+  have h1 : φ (r⁻¹ * x * r) = 1 := (MonoidHom.mem_ker).mp (hφk (Subgroup.mem_sup_right hrT))
   rw [z2_conj] at h1
   exact hx h1
 
@@ -427,7 +428,7 @@ theorem core [Finite R] (hR : IsPGroup 2 R) (hAc : ∀ a ∈ A, ∀ b ∈ A, a *
       have hx1 : x ≠ 1 := by
         rintro rfl; exact hϕx (ext_one ϕ)
       have hord : orderOf (c0 * c0 * w * (x * x)) < orderOf x := by
-        rw [← hid, CFSG.RankThree.Transfer.orderOf_conj, ← pow_two,
+        rw [← hid, orderOf_conj_inv, ← pow_two,
           orderOf_pow_of_dvd (by norm_num) (two_dvd_orderOf hR hx1)]
         exact Nat.div_lt_self (orderOf_pos x) (by norm_num)
       exact hext (hd _ hmemT hord)
@@ -511,7 +512,7 @@ theorem endgame [Finite R] (hR : IsPGroup 2 R) (hAc : ∀ a ∈ A, ∀ b ∈ A, 
   have hd' : ∀ t ∈ T, orderOf t < orderOf (a⁻¹ * x * a) → ext ϕ t = 1 := by
     intro t ht hlt
     apply hd t ht
-    rwa [CFSG.RankThree.Transfer.orderOf_conj] at hlt
+    rwa [orderOf_conj_inv] at hlt
   exact core hR hAc hA4 hx'T ha hAT hT hc' hd'
 
 end Core

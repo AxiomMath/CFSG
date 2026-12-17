@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.M24G.Trio12
 public import CFSG.Certificates.Kernel.M24G.ListChecksSound
 public import CFSG.Certificates.Kernel.M24G.DualSound
 public import CFSG.Certificates.Kernel.M24G.BfsFacts
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -13,21 +17,9 @@ open CFSG.KC.ONanSmall CFSG.Quasithin.H13.AS91.M24G
 
 theorem tTabs_lt : ∀ t ∈ Native.tTabs, ∀ x ∈ t.toList, x < 24 := by decide
 
-theorem lTabs_lt24 : ∀ t ∈ Native.lTabs, ∀ x ∈ t.toList, x < 24 := by decide
-
-theorem imgTrio_octsT_lt {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) (t : Nat × Nat × Nat) :
-    ∀ x ∈ Native.octsT (Native.imgTrio g t), x < 2 ^ 24 := by
-  intro x hx
-  rcases mem_sort3 hx with rfl | rfl | rfl <;> exact img_lt hg _
-
 theorem getD_map_eq {β γ : Type} [Inhabited γ] (f : β → γ) {l : List β} {k : Nat}
     (hk : k < l.length) : (l.map f).getD k default = f l[k] := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_eq_getElem hk]
-  rfl
-
-theorem trio12_getD_eq_getElem {β : Type} (l : List β) (d : β) {k : Nat} (hk : k < l.length) :
-    l.getD k d = l[k] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
   rfl
 
 theorem reachOK_of_replay {steps : List (Nat → Nat)} {n base : Nat} {L par gen : List Nat}
@@ -86,7 +78,7 @@ theorem genFixCheck_of {B : List Nat}
     filter_range_eq_of_allIdx (f := fun x => Native.trioIn Native.baseTrio x) hSl hB7 hasc hlt
   rw [sextList_of hS, hBe]
   obtain ⟨h7, hall⟩ := genFixF_spec hg
-  simp only [toArray_getElem!_eq_getD, Native.imgSext, sortL_eq_sortN]
+  simp only [toArray_get!, Native.imgSext, sortL_eq_sortN]
   simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
   refine ⟨h7, fun t ht => ?_⟩
   have hf : Native.img t = imgF (imgTab t.toList) := funext (img_eq_imgF t (tTabs_lt t ht))
@@ -138,19 +130,19 @@ theorem trioSteps_tTabs {PI : List Nat}
       rw [Nat.zero_add, allIdx_iff] at hk
       have hk' := hk k (by rw [List.length_map]; exact h1)
       rw [Nat.zero_add, Bool.and_eq_true, beq_iff_eq, getD_map_eq _ h1] at hk'
-      rw [toArray_getElem!_eq_getD,
+      rw [toArray_get!,
         trioIdx_of hO hOl hOi hB hT hTl _ (imgTrio_octsT_lt (tTabs_lt _ ht) _)]
       have e : Native.imgTrio Native.tTabs[k] (T.getD i default) =
           imgTrioB (imgTab Native.tTabs[k].toList) (T.getD i default) := by
         unfold Native.imgTrio imgTrioB
         rw [img_eq_imgF _ (tTabs_lt _ ht), img_eq_imgF _ (tTabs_lt _ ht),
           img_eq_imgF _ (tTabs_lt _ ht)]
-      rw [e, hk'.2, trio12_getD_eq_getElem _ _ (by omega)]
+      rw [e, hk'.2, getD_lt _ _ (by omega)]
     · rename_i hi
       have hd : T.getD i default = default := by
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega)]
         rfl
-      rw [toArray_getElem!_eq_getD, hd,
+      rw [toArray_get!, hd,
         imgTrio_default _ ht, trioIdx_of hO hOl hOi hB hT hTl _ (by decide)]
       exact h0
 
@@ -167,7 +159,7 @@ theorem piSteps_closed {bs : List (Nat × Nat × Nat)} {PI : List Nat}
   have h := hc i (by omega)
   rw [Nat.zero_add, allIdx_iff] at h
   have h' := h k (by omega)
-  rw [Nat.zero_add, Bool.and_eq_true, decide_eq_true_eq, trio12_getD_eq_getElem _ _ hk] at h'
+  rw [Nat.zero_add, Bool.and_eq_true, decide_eq_true_eq, getD_lt _ _ hk] at h'
   unfold stepP
   rw [ite_eq_left hi]
   exact h'.1
@@ -202,7 +194,7 @@ theorem trioOrbitCheck_of {PI : List Nat} (hsteps : Native.trioSteps Native.tTab
   have hp' : p < T.length := by rw [hTl]; exact hp
   have hq := horb p hp'
   rw [Nat.zero_add, Bool.or_eq_true] at hq
-  rw [toArray_getElem!_eq_getD, toArray_getElem!_eq_getD, h0T, Bool.or_eq_true]
+  rw [toArray_get!, toArray_get!, h0T, Bool.or_eq_true]
   rcases hq with hq | hq
   · exact Or.inl hq
   · right
@@ -229,11 +221,6 @@ theorem sext_img_idx {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) {s : List
   unfold Native.imgSext
   rw [sortL_eq_sortN, hf]
 
-theorem trio12_getD_mem {β : Type} [Inhabited β] {l : List β} {i : Nat} (hi : i < l.length) :
-    l.getD i default ∈ l := by
-  rw [trio12_getD_eq_getElem _ _ hi]
-  exact List.getElem_mem hi
-
 include hO hOl hS hSl hSi in
 theorem stepTup_eq {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) (c : Nat) :
     Native.stepTup O.toArray S.toArray g c = stepTupF O posO S posS (imgTab g.toList) c := by
@@ -241,8 +228,8 @@ theorem stepTup_eq {g : Array Nat} (hg : ∀ x ∈ g.toList, x < 24) (c : Nat) :
   dsimp only
   have hf : Native.img g = imgF (imgTab g.toList) := funext (img_eq_imgF g hg)
   have hm : ∀ i, S.getD (i % 1771) default ∈ S := fun i =>
-    trio12_getD_mem (by rw [hSl]; exact Nat.mod_lt _ (by decide))
-  simp only [arr_getElem! O.toArray, toArray_getElem!_eq_getD S,
+    getD_mem_of_lt (by rw [hSl]; exact Nat.mod_lt _ (by decide))
+  simp only [get!_nat O.toArray, toArray_get! S,
     octIdx_of hO hOl, sext_img_idx hS hSl hSi hg (hm _), hf]
   rfl
 
@@ -255,7 +242,7 @@ theorem tupSteps_lTabs :
   rw [octList_of hO, sextList_of hS, List.map_map]
   refine List.map_congr_left fun g hg => ?_
   funext c
-  exact stepTup_eq hO hOl hS hSl hSi (lTabs_lt24 g hg) c
+  exact stepTup_eq hO hOl hS hSl hSi (lTabs_lt g hg) c
 
 include hO hOl hS hSl hSi in
 theorem x0Code_eq : Native.x0Code () = x0F posO posS := by

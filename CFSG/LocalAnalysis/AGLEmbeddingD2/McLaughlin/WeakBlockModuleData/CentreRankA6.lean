@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,10 +25,6 @@ theorem alt6_five_cycle : ∀ g : alternatingGroup (Fin 6), g ^ 5 = 1 → g ≠ 
 
 theorem alt6_transitive : ∀ y z : Fin 6, ∃ g : alternatingGroup (Fin 6), (g : Perm (Fin 6)) y = z := by
   decide +kernel
-
-theorem alt6_card : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem alt6_no_order_forty (K : Subgroup (alternatingGroup (Fin 6))) (hK : Nat.card K = 40) :
     False := by
@@ -88,7 +86,7 @@ theorem alt6_no_order_forty (K : Subgroup (alternatingGroup (Fin 6))) (hK : Nat.
   have hA := MulAction.card_orbit_mul_card_stabilizer_eq_card_group
     (alternatingGroup (Fin 6)) y
   simp only [← Nat.card_eq_fintype_card] at hA
-  rw [horbA, alt6_card] at hA
+  rw [horbA, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hA
   have hAo : Nat.card (Set.univ : Set (Fin 6)) = 6 := by simp
   rw [hAo] at hA
   have hstab60 : Nat.card (MulAction.stabilizer (alternatingGroup (Fin 6)) y) = 60 := by omega
@@ -101,7 +99,7 @@ theorem a6_no_normal_three_complement {Y : Type} [Group Y] [Finite Y]
     (hNJ : Subgroup.normalizer (T : Set Y) ≤ J) (hJne : J ≠ Subgroup.normalizer (T : Set Y))
     (K : Subgroup Y) (hKJ : K ≤ J) (hKn : (K.subgroupOf J).Normal) (hK3 : ¬ 3 ∣ Nat.card K)
     (hidx : ∃ k : ℕ, (K.subgroupOf J).index = 3 ^ k) : False := by
-  have hY : Nat.card Y = 360 := by rw [Nat.card_congr e.toEquiv]; exact alt6_card
+  have hY : Nat.card Y = 360 := by rw [Nat.card_congr e.toEquiv]; exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hTJ : T ≤ J := le_trans Subgroup.le_normalizer hNJ
   have hTcard : Nat.card T = 8 := by
     have h1 := Subgroup.card_mul_index T

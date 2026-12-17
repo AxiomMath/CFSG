@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TWS8Geo3
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -105,7 +107,7 @@ theorem mixMod_eq_perp_of_aniso (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).N
     (fr : OFrame Q) {H : Subgroup (V ≃ₗ[F] V)} (hH : stabE fr ≤ H)
     (hdim : Module.finrank F fr.perp = 2) (hQ0 : ∀ x ∈ fr.perp, Q x = 0 → x = 0) {a : V}
     (ha : a ∈ mixMod fr H hH) (ha0 : a ≠ 0) : ∀ x ∈ fr.perp, x ∈ mixMod fr H hH := by
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.ModelFacts.Orth15.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hNle : mixMod fr H hH ≤ fr.perp := fun x hx => (mem_mixMod.mp hx).1
   have haA : a ∈ fr.perp := hNle ha
   have hQa0 : Q a ≠ 0 := fun h => ha0 (hQ0 a haA h)

@@ -68,7 +68,7 @@ theorem false_of_two_pretransitive
   have : Finite (MulAut T) :=
     Finite.of_injective (fun φ : MulAut T => (φ : T → T)) fun a b hab => MulEquiv.ext (congrFun hab)
   have hle : Nat.card P ≤ Nat.card (MulAut T) := Nat.card_le_card_of_injective _ hinj
-  have hA := CatalogOrders.card_mulAut_le T
+  have hA := OddStandard.SmallF3.Omega.ff_natCard_mulAut_le T
   rw [hTc'] at hA
   have : Nat.card P ≤ 20160 * 12 := hle.trans (hA.trans (Nat.mul_le_mul_left _ hO))
   omega

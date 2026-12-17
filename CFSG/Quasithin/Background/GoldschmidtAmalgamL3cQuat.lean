@@ -3,6 +3,8 @@ module
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.QuaternionCoordinateHom
 public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -113,25 +115,6 @@ theorem exists_quaternion_hom {I J w : D} (hw1 : w ≠ 1) (hww : w * w = 1)
     | xa k =>
       change J * coords (Multiplicative.ofAdd k) ∈ _
       exact Subgroup.mul_mem _ hJc (Subgroup.zpowers_le.mpr hIc (hcoords_mem _))
-
-theorem commute_of_closure {S T : Set D} (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x) {a b : D}
-    (ha : a ∈ Subgroup.closure S) (hb : b ∈ Subgroup.closure T) : a * b = b * a := by
-  have h1 : ∀ y ∈ T, Subgroup.closure S ≤ Subgroup.centralizer ({y} : Set D) := by
-    intro y hy
-    rw [Subgroup.closure_le]
-    intro x hx
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    subst hw
-    exact (h x hx w hy).symm
-  have h2 : Subgroup.closure T ≤ Subgroup.centralizer (Subgroup.closure S : Set D) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro a' ha'
-    exact (Subgroup.mem_centralizer_iff.mp (h1 y hy ha') y rfl).symm
-  exact Subgroup.mem_centralizer_iff.mp (h2 hb) a ha
 
 theorem isCentralProduct₂_of_dihedral_pair [Finite D] (P : Subgroup D) {s t s' t' z₀ : D}
     (hs : s ∈ P) (ht : t ∈ P) (hs' : s' ∈ P) (ht' : t' ∈ P)
@@ -284,7 +267,7 @@ theorem isCentralProduct₂_of_dihedral_pair [Finite D] (P : Subgroup D) {s t s'
     rintro _ ⟨q, rfl⟩; exact hcl₂ (hf₂mem q)
   have hcomm : ∀ u ∈ f₁.range, ∀ w ∈ f₂.range, u * w = w * u := by
     rintro _ ⟨q, rfl⟩ _ ⟨q', rfl⟩
-    refine commute_of_closure (S := ({s * t, s * (s' * t')} : Set D))
+    refine SteinbergBQ.RankOneSplit.commute_closure (S := ({s * t, s * (s' * t')} : Set D))
       (T := ({s' * t', s' * (s * t)} : Set D)) ?_ (hf₁mem q) (hf₂mem q')
     rintro u (rfl | rfl) w (rfl | rfl)
     · exact hrr'
@@ -323,7 +306,7 @@ theorem isCentralProduct₂_of_dihedral_pair [Finite D] (P : Subgroup D) {s t s'
   have hc₂ : Nat.card f₂.range = 8 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hf₂inj).toEquiv, Nat.card_eq_fintype_card,
       QuaternionGroup.card]
-  have hprod := card_sup_mul_card_inf_of_commute' hcomm
+  have hprod := card_sup_mul_card_inf_of_comm hcomm
   rw [hsupP, hcard, hc₁, hc₂] at hprod
   have hinf : Nat.card ↥(f₁.range ⊓ f₂.range) = 2 := by omega
   refine ⟨f₁.range.subgroupOf P, f₂.range.subgroupOf P, ?_, ?_, ?_, ?_, ?_⟩

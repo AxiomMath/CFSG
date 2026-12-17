@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75Lemma31Basic
 public import CFSG.Goldschmidt.Steps.G2Odd
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,46 +16,6 @@ open scoped Pointwise commutatorElement
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conjSub_eq {g : G} {H : Subgroup G} (hg : conjSub g H = H) :
-    g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  have h1 := mem_conjSub (g := g) (A := H) (x := x)
-  rw [hg] at h1
-  exact h1
-
-theorem conjSub_bot (g : G) : conjSub g (⊥ : Subgroup G) = ⊥ :=
-  Subgroup.map_bot _
-
-theorem conj_ne_one {x u : G} (hu : u ≠ 1) : x⁻¹ * u * x ≠ 1 := by
-  intro h1
-  apply hu
-  calc u = x * (x⁻¹ * u * x) * x⁻¹ := by group
-    _ = 1 := by rw [h1]; group
-
-theorem conj_ne_one' {x u : G} (hu : u ≠ 1) : x * u * x⁻¹ ≠ 1 := by
-  intro h1
-  apply hu
-  calc u = x⁻¹ * (x * u * x⁻¹) * x := by group
-    _ = 1 := by rw [h1]; group
-
-theorem eq_of_card_eq_two {K : Subgroup G} (hK : Nat.card K = 2) {a c : G} (ha : a ∈ K)
-    (hc : c ∈ K) (ha1 : a ≠ 1) (hc1 : c ≠ 1) : a = c := by
-  obtain ⟨z, -, hz⟩ := (Nat.card_eq_two_iff' (1 : K)).mp hK
-  have h1 := hz ⟨a, ha⟩ fun h => ha1 (congrArg Subtype.val h)
-  have h2 := hz ⟨c, hc⟩ fun h => hc1 (congrArg Subtype.val h)
-  exact congrArg Subtype.val (h1.trans h2.symm)
-
-theorem exists_natPow_eq [Finite G] {a z : G} (hz : z ∈ zpowers a) : ∃ k : ℕ, a ^ k = z :=
-  (Submonoid.mem_powers_iff z a).mp (mem_powers_iff_mem_zpowers.mpr hz)
-
-theorem card_ne_one (K : Type*) [Group K] [Finite K] :
-    Nat.card {b : K // b ≠ 1} = Nat.card K - 1 := by
-  classical
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype,
-    Finset.filter_ne', Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
 
 theorem commute_of_mem_fixGrp {V : Subgroup G} {y z u : G} (hz : z ∈ zpowers y)
     (hu : u ∈ fixGrp V y) : z * u = u * z := by
@@ -130,7 +93,7 @@ omit [Finite G] in
 theorem comGrp_le_comClosure : comGrp V y ≤ comClosure V X y := by
   have h1 := le_iSup₂_of_le (f := fun (x : G) (_ : x ∈ X) => conjSub x (comGrp V y)) 1
     (one_mem X) le_rfl
-  rwa [G2.conjSub_one] at h1
+  rwa [Goldschmidt.conjSub_one] at h1
 
 omit [Finite G] in
 theorem conjSub_comClosure_le {g : G} (hg : g ∈ X) :
@@ -182,7 +145,7 @@ theorem conjSub_inf_conjSub {x x' : G} (hx : x ∈ X) (hx' : x' ∈ X)
     exact hne heq.symm
   have hti : fixGrp V y ⊓ conjSub (x' * x⁻¹) (fixGrp V y) = ⊥ :=
     h.ti _ (mul_mem hx' (inv_mem hx)) hne'
-  rw [heq, ← G2.conjSub_inf, hti, conjSub_bot]
+  rw [heq, ← Goldschmidt75.conjSub_inf, hti, conjSub_bot]
 
 omit [Finite G] in
 theorem comGrp_ne_bot : comGrp V y ≠ ⊥ := by
@@ -275,7 +238,7 @@ theorem inf_comGrp_ne_bot {x₀ : G} (hx₀ : x₀ ∈ X) (hU : conjSub x₀ (fi
     have hm' : x₀⁻¹ * m * x₀ ∈ M := by
       have := (mem_normalizer_iff.mp (hMX (inv_mem hx₀)) m).mp hm
       rwa [inv_inv] at this
-    refine hcomm _ hm' fun hmy' => conj_ne_one (x := x₀) hm1' ?_
+    refine hcomm _ hm' fun hmy' => Sporadic.SuzRecog.SuzL34.conj_ne_one (g := x₀) hm1' ?_
     have hmem : x₀⁻¹ * m * x₀ ∈ fixGrp V y ⊓ conjSub x₀ (fixGrp V y) :=
       ⟨⟨hMV hm', hmy'⟩, conj_mem_conjSub ⟨hMV hm, hmy⟩⟩
     rwa [h.ti x₀ hx₀ hU, mem_bot] at hmem
@@ -315,7 +278,7 @@ include hW
 
 theorem conjSub_fixGrp_inf_comGrp {x : G} (hx : x ∈ X) :
     conjSub x (fixGrp V y) ⊓ comGrp V y = ⊥ := by
-  rw [← hW x hx, ← G2.conjSub_inf, h.inf_eq_bot, conjSub_bot]
+  rw [← hW x hx, ← Goldschmidt75.conjSub_inf, h.inf_eq_bot, conjSub_bot]
 
 theorem mem_centralizer_of_conjSub_eq {x z : G} (hx : x ∈ X)
     (hxU : conjSub x (fixGrp V y) ≠ fixGrp V y) (hz : z ∈ zpowers y)
@@ -323,7 +286,7 @@ theorem mem_centralizer_of_conjSub_eq {x z : G} (hx : x ∈ X)
     z ∈ centralizer (V : Set G) := by
   obtain ⟨⟨u, hu⟩, hu1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp h.ne_bot
   have hu'U : x⁻¹ * u * x ∈ conjSub x (fixGrp V y) := conj_mem_conjSub hu
-  have hu'nU : x⁻¹ * u * x ∉ fixGrp V y := fun h1 => conj_ne_one (x := x)
+  have hu'nU : x⁻¹ * u * x ∉ fixGrp V y := fun h1 => Sporadic.SuzRecog.SuzL34.conj_ne_one (g := x)
     (fun h2 => hu1 (Subtype.ext h2)) (by
       have hmem : x⁻¹ * u * x ∈ fixGrp V y ⊓ conjSub x (fixGrp V y) := ⟨h1, hu'U⟩
       rwa [h.ti x hx hxU, mem_bot] at hmem)
@@ -370,10 +333,10 @@ theorem case_three {x₀ : G} (hx₀ : x₀ ∈ X) (hU : conjSub x₀ (fixGrp V 
     intro j h1
     apply hU
     have := congrArg (conjSub (y ^ j)⁻¹) h1
-    rwa [G2.conjSub_conjSub (y ^ j)⁻¹ (y ^ j), mul_inv_cancel, G2.conjSub_one,
+    rwa [G2.conjSub_conjSub (y ^ j)⁻¹ (y ^ j), mul_inv_cancel, Goldschmidt.conjSub_one,
       conjSub_fixGrp (inv_mem (npow_mem_zpowers y j))] at this
   let f : comGrp V y → ι := fun w =>
-    if (w : G) = 1 then ⟨fixGrp V y, 1, one_mem X, (G2.conjSub_one _).symm⟩
+    if (w : G) = 1 then ⟨fixGrp V y, 1, one_mem X, (Goldschmidt.conjSub_one _).symm⟩
     else ⟨conjSub (y ^ k w) (conjSub x₀ (fixGrp V y)), x₀ * y ^ k w,
       mul_mem hx₀ (pow_mem h.mem _), G2.conjSub_conjSub _ _ _⟩
   have hf1 : ∀ w : comGrp V y, (w : G) = 1 → (f w).1 = fixGrp V y := fun w hw => by
@@ -396,7 +359,7 @@ theorem case_three {x₀ : G} (hx₀ : x₀ ∈ X) (hU : conjSub x₀ (fixGrp V 
       have hzH : conjSub (y ^ k w * (y ^ k w')⁻¹) (conjSub x₀ (fixGrp V y)) =
           conjSub x₀ (fixGrp V y) := by
         rw [← G2.conjSub_conjSub (y ^ k w')⁻¹ (y ^ k w), hval,
-          G2.conjSub_conjSub (y ^ k w')⁻¹ (y ^ k w'), mul_inv_cancel, G2.conjSub_one]
+          G2.conjSub_conjSub (y ^ k w')⁻¹ (y ^ k w'), mul_inv_cancel, Goldschmidt.conjSub_one]
       have hzC := h.mem_centralizer_of_conjSub_eq hW hx₀ hU hz hzH
       have hcomm : (w' : G) * (y ^ k w * (y ^ k w')⁻¹) = y ^ k w * (y ^ k w')⁻¹ * w' :=
         mem_centralizer_iff.mp hzC w' (h.comGrp_le w'.2)
@@ -444,7 +407,7 @@ theorem case_three {x₀ : G} (hx₀ : x₀ ∈ X) (hU : conjSub x₀ (fixGrp V 
   refine ⟨fun x hx x' hx' hxU hx'U => ?_, fun v hv => ⟨fun hvW => ?_, ?_⟩⟩
   · obtain ⟨a, ha⟩ := hsurj x hx hxU
     obtain ⟨b, hb⟩ := hsurj x' hx' hx'U
-    obtain ⟨c, hc⟩ := exists_natPow_eq
+    obtain ⟨c, hc⟩ := exists_pow_eq_of_mem_zpowers
       (mul_mem (inv_mem (npow_mem_zpowers y a)) (npow_mem_zpowers y b))
     refine ⟨c, ?_⟩
     rw [← ha, ← hb, G2.conjSub_conjSub (y ^ c) (y ^ a), hc, mul_inv_cancel_left]

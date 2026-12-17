@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2Core1Comp
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Case2Core1One
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Layer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,25 +20,9 @@ section Cfg
 variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a c y : Y}
 
 omit [Finite Y] in
-theorem szh1d_mem_map_conj {L : Subgroup Y} {g x : Y} :
-    x ∈ L.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ L := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hl
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite Y] in
 theorem szh1d_isComponent_conj (g : Y) {L : Subgroup Y} (hL : IsComponentOf L ⊤) :
     IsComponentOf (L.map (MulAut.conj g).toMonoidHom) ⊤ :=
   (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g) L).mpr hL
-
-theorem szh1d_comm_of_ne {L L' : Subgroup Y} (hL : IsComponentOf L ⊤) (hL' : IsComponentOf L' ⊤)
-    (hne : L ≠ L') {u v : Y} (hu : u ∈ L) (hv : v ∈ L') : u * v = v * u := by
-  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne L L' hL hL' hne
-  have h2 : L ≤ Subgroup.centralizer (L' : Set Y) :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-  exact (Subgroup.mem_centralizer_iff.mp (h2 hu) v hv).symm
 
 theorem szh1d_inf_eq_bot {L L' : Subgroup Y} (hL : IsComponentOf L ⊤) (hL' : IsComponentOf L' ⊤)
     (hne : L ≠ L') (hc : Subgroup.center ↥L = ⊥) : L ⊓ L' = ⊥ := by
@@ -46,7 +31,7 @@ theorem szh1d_inf_eq_bot {L L' : Subgroup Y} (hL : IsComponentOf L ⊤) (hL' : I
   have hxc : (⟨x, hx.1⟩ : ↥L) ∈ Subgroup.center ↥L := by
     rw [Subgroup.mem_center_iff]
     intro w
-    exact Subtype.ext (szh1d_comm_of_ne hL hL' hne w.2 hx.2)
+    exact Subtype.ext (RankFourTheoremC.PEmpty.P64Asm.component_commute hL hL' hne w.2 hx.2)
   rw [hc, Subgroup.mem_bot] at hxc
   exact Subgroup.mem_bot.mpr (congrArg Subtype.val hxc)
 
@@ -84,15 +69,6 @@ theorem szh1d_sup_eq {Z A B : Subgroup Y} (hZ : Nat.card Z = 25) (hA : A ≤ Z) 
     rw [← hABe, inf_idem] at hAB
     exact hA0 hAB
   · exact Subgroup.eq_of_le_of_card_ge hS (by rw [hZ, hm']; simp)
-
-theorem szh1d_isSylowOf (hY : Sz32Case2Data Pb a c y) : CFSG.ABGLocalTools.IsSylowOf 5 Pb ⊤ := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  obtain ⟨S, hS⟩ := hY.sylow
-  subst hS
-  refine ⟨le_top, S.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact S.not_dvd_index
 
 theorem szh1d_inf_Z_ne_bot (hY : Sz32Case2Data Pb a c y) {L : Subgroup Y} (hL : IsComponentOf L ⊤)
     (hn : ∀ g ∈ Pb, g ∈ Subgroup.normalizer (L : Set Y)) : sz32Z a c ⊓ L ≠ ⊥ := by
@@ -163,8 +139,8 @@ theorem szh1d_all (hY : Sz32Case2Data Pb a c y)
   have hzZ : z ∈ sz32Z a c := hzmem.1
   have hcentr : L₁ ⊔ L₂ ≤ Subgroup.centralizer (L : Set Y) := by
     refine sup_le (fun u hu => ?_) (fun u hu => ?_)
-    · exact Subgroup.mem_centralizer_iff.mpr fun w hw => szh1d_comm_of_ne hL h₁ hL1 hw hu
-    · exact Subgroup.mem_centralizer_iff.mpr fun w hw => szh1d_comm_of_ne hL h₂ hL2 hw hu
+    · exact Subgroup.mem_centralizer_iff.mpr fun w hw => RankFourTheoremC.PEmpty.P64Asm.component_commute hL h₁ hL1 hw hu
+    · exact Subgroup.mem_centralizer_iff.mpr fun w hw => RankFourTheoremC.PEmpty.P64Asm.component_commute hL h₂ hL2 hw hu
   have hzc : (⟨z, hzL⟩ : ↥L) ∈ Subgroup.center ↥L := by
     rw [Subgroup.mem_center_iff]
     intro w
@@ -210,7 +186,7 @@ instance szh1d_compKernel_normal : (szh1d_compKernel Y).Normal := by
   rw [Subgroup.mem_normalizer_iff] at h1 ⊢
   intro x
   have h2 := h1 (g⁻¹ * x * g)
-  rw [szh1d_mem_map_conj, szh1d_mem_map_conj] at h2
+  rw [mem_conj_map, mem_conj_map] at h2
   simpa [mul_assoc] using h2
 
 theorem szh1d_exists_conj (hY : Sz32Case2Data Pb a c y)
@@ -263,7 +239,7 @@ theorem szh1d_swap (hY : Sz32Case2Data Pb a c y)
   have ht1 : L₁.map (MulAut.conj t).toMonoidHom = L₂ := by
     rw [← hn]
     ext x
-    rw [szh1d_mem_map_conj, szh1d_mem_map_conj]
+    rw [mem_conj_map, mem_conj_map]
     have hk1 := (Subgroup.mem_normalizer_iff''.mp (hk L₁ h₁)) (t⁻¹ * x * t)
     rw [hk1]
     simp [mul_assoc]

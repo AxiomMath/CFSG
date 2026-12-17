@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P517b
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec6LemD
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,21 +16,6 @@ variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 namespace P517
 
 open P62
-
-theorem mem_zpowers_sq {z x : G} (hz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz]
-  have e : z ^ k = z ^ (k % 2) := by
-    conv_lhs => rw [hk]
-    rw [zpow_add, zpow_mul, hz2, one_zpow, one_mul]
-  rw [e]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 end P517
 
@@ -60,7 +47,7 @@ theorem fan517c (F : FanTree Γ G) (h510 : Fan510 F) (h511 : Fan511 F) (h53a : F
       have := dist_le (Walk.cons hν.2.1.symm (Walk.cons hν'.2.1 Walk.nil))
       simp only [Walk.length_cons, Walk.length_nil] at this
       omega
-    rcases P517.mem_zpowers_sq hz.2.1 hmem with h1 | h1
+    rcases mem_zpowers_involution hz.2.1 hmem with h1 | h1
     · have hLb : P514.Lb z α l = P514.Lb z α m := by
         rw [eq_inv_of_mul_eq_one_left h1, P517.lb_inv F h hg']
       exact hD h40 l m hne hl5 hm5 (Or.inr hd) (P514.Lb z α l) (P517.lb_cinv F h hg)

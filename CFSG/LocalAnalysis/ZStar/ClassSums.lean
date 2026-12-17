@@ -92,7 +92,7 @@ theorem classSize_eq_natCard_carrier (C : ConjClasses G) :
 theorem classSum_coeff (R : Type v) [Semiring R] (C : ConjClasses G) (x : G) :
     (classSum R C).coeff x = if ConjClasses.mk x = C then 1 else 0 := by
   classical
-  simp [classSum, Finsupp.finsetSum_apply, Finsupp.single_apply,
+  simp [classSum, Finsupp.single_apply,
     mem_classFinset]
 
 theorem classSum_coeff_of_mem (R : Type v) [Semiring R]
@@ -162,7 +162,7 @@ theorem central_eq_sum_classSums (R : Type v) [CommSemiring R]
     z = ∑ C : ConjClasses G, z.coeff (classRep C) • classSum R C := by
   classical
   ext x
-  simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+  simp only [MonoidAlgebra.coeff_sum, sum_apply,
     MonoidAlgebra.coeff_smul_apply, classSum_coeff]
   rw [Finset.sum_eq_single (ConjClasses.mk x)]
   · simp [coeff_eq_classRep R hz x]
@@ -180,7 +180,7 @@ private theorem classSum_mul_coeff_classRep (R : Type v) [CommSemiring R]
       (structureConstant C D E : R) := by
   classical
   rw [structureConstant]
-  simp [classSum, Finset.sum_mul, Finset.mul_sum, Finsupp.finsetSum_apply,
+  simp [classSum, Finset.sum_mul, Finset.mul_sum,
     Finsupp.single_apply]
   rw [Finset.natCast_card_filter
     (fun p : G × G => p.1 * p.2 = classRep E)
@@ -188,8 +188,8 @@ private theorem classSum_mul_coeff_classRep (R : Type v) [CommSemiring R]
   rw [Finset.sum_product_right]
   apply Finset.sum_congr rfl
   intro y _
-  exact Finset.natCast_card_filter
-    (fun x : G => x * y = classRep E) (classFinset C)
+  rw [Finset.natCast_card_filter]
+  exact Finset.sum_congr rfl fun x _ => by simp [eq_comm]
 
 theorem classSum_mul (R : Type v) [CommSemiring R] (C D : ConjClasses G) :
     classSum R C * classSum R D =

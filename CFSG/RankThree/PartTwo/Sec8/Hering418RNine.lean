@@ -7,7 +7,6 @@ public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.Statements
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderBoundAll
 public import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderE6Order
@@ -21,7 +20,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -50,7 +48,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneHilb
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlanePureFieldMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
@@ -87,7 +84,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 public import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.RF4.FinalSec66
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S11c.Sec66TModels
@@ -105,8 +101,6 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering418Orders
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -120,38 +114,20 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.YGroups.Y322Central
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate10005
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2217
 public import Certificates.Certificate2326
@@ -173,6 +149,20 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Certificate9130
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+public import Certificates.Certificate10017
+import CFSG.Shared.LieType.Universal.Unitary.Model
 
 public section
 
@@ -527,11 +517,7 @@ end Elements
 section Types
 
 open CFSG.Assembly.RankThreeEven (projSL)
-open CFSG.AGLEmbeddingD2.Wilson.Coordinator.KF418 (admissible_psl sixtythree_dvd map_center_eq)
-
-theorem mem_center_equiv_iff {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    x ∈ Subgroup.center X ↔ e x ∈ Subgroup.center Y := by
-  rw [← map_center_eq e, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
+open CFSG.AGLEmbeddingD2.Wilson.Coordinator.KF418 (admissible_psl sixtythree_dvd)
 
 theorem HasNineQuot.of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : HasNineQuot Y) : HasNineQuot X := by
@@ -616,7 +602,7 @@ theorem hasNineQuot_statedSU {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 1 
       Subtype.ext (glOfDet_pow_eq_one _ hdet (nineU_pow_nine h2 ht))
     rw [this]
     exact Subgroup.one_mem _
-  · rw [CFSG.HardMathSupport.Solomon.Proving.center_statedSU_three_eq_scalars hK,
+  · rw [ASVolI.burnsideTA12_center_statedSU_eq hK,
       Subgroup.mem_subgroupOf]
     rintro ⟨u, hu⟩
     have h00 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) hu

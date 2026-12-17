@@ -33,6 +33,9 @@ public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5Top
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,7 +57,7 @@ theorem inFGroup_one_of_normal_A6 (h410 : W4Lem4_10) {A : Type} [Group A] [Finit
     (ha : ∃ a : A, a ^ 4 ≠ 1 ∧ ∃ n : ℕ, a ^ 2 ^ n = 1) : InFGroup 1 A := by
   classical
   obtain ⟨eA⟩ := hA6
-  have hnabA6 := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.alt6_nonabelian
+  have hnabA6 := GLTheoremB.Prop95Iv.alt_six_nonabelian
   have hnabL : ∃ a b : ↥L, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnabA6
     exact ⟨eA.symm a, eA.symm b, fun h => hab (by simpa using congrArg eA h)⟩
@@ -108,7 +111,7 @@ theorem inFGroup_one_of_normal_A6 (h410 : W4Lem4_10) {A : Type} [Group A] [Finit
       have haL : a ∈ L := by rw [hLtop]; exact Subgroup.mem_top a
       let aL : ↥L := ⟨a, haL⟩
       have hσ : ((eA aL : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) ^ 4 = 1 := by
-        refine CFSG.Quasithin.H13.A6.perm6_pow_four_of_two (k := n) ?_
+        refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := n) ?_
         have h1 : aL ^ 2 ^ n = 1 := by
           apply Subtype.ext
           simpa using han
@@ -124,7 +127,7 @@ theorem inFGroup_one_of_normal_A6 (h410 : W4Lem4_10) {A : Type} [Group A] [Finit
       obtain ⟨eSym⟩ := hSym
       obtain ⟨a, ha4, n, han⟩ := ha
       have hσ : (eSym a) ^ 4 = 1 := by
-        refine CFSG.Quasithin.H13.A6.perm6_pow_four_of_two (k := n) ?_
+        refine RankThree.Native.ONTriple.perm_six_pow_four_of (n := n) ?_
         have h2 := congrArg eSym han
         simpa using h2
       have h4 : a ^ 4 = 1 := by
@@ -138,7 +141,7 @@ theorem inFGroup_one_quot_of_normal_A6 (h410 : W4Lem4_10) {N : Type} [Group N] [
     (ha : ∃ a ∈ K, a ^ 4 ∉ C) : InFGroup 1 (N ⧸ C) := by
   classical
   obtain ⟨eA⟩ := hA6
-  have hnabA6 := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.alt6_nonabelian
+  have hnabA6 := GLTheoremB.Prop95Iv.alt_six_nonabelian
   have hnabL : ∃ a b : ↥L, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnabA6
     exact ⟨eA.symm a, eA.symm b, fun h => hab (by simpa using congrArg eA h)⟩

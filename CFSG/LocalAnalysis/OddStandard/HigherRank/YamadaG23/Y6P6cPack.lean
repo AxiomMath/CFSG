@@ -3,14 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YCtx
 public import CFSG.Quasithin.H13.L32AC50aPack
 public import CFSG.Permutation.FinPackInv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.YamadaG23.Y6Pack
 
 open Equiv CFSG.Permutation.FinPack CFSG.Quasithin.H13.L32A.C.Alt7Pack
-
-theorem h6 : (6 : ℕ) ≤ 16 := by norm_num
 
 @[expose] def oneY : ℕ := 5517840
 
@@ -34,12 +33,12 @@ theorem mem_fam_iff (c1 c2 : Perm (Fin 6)) (h1 : enc c1 = 5517345) (h2 : enc c2 
   constructor
   · intro hx
     obtain ⟨⟨i, j⟩, -, rfl⟩ := Finset.mem_image.1 hx
-    rw [enc_mul h6, enc_pow h6, enc_pow h6, enc_oneY, h1, h2]
+    rw [enc_mul six_le, enc_pow six_le, enc_pow six_le, enc_oneY, h1, h2]
     exact allLtK_iff.1 (allLtK_iff.1 p0_fam_ok i i.isLt) j j.isLt
   · intro hx
     obtain ⟨i, hi, j, hj, e⟩ := p0_surj_ok _ (memK_iff.1 hx)
-    rw [← h1, ← h2, ← enc_oneY, ← enc_pow h6, ← enc_pow h6, ← enc_mul h6] at e
-    rw [← enc_inj h6 e]
+    rw [← h1, ← h2, ← enc_oneY, ← enc_pow six_le, ← enc_pow six_le, ← enc_mul six_le] at e
+    rw [← enc_inj six_le e]
     exact Finset.mem_image.2 ⟨(⟨i, hi⟩, ⟨j, hj⟩), Finset.mem_univ _, rfl⟩
 
 theorem surj_fam (c1 c2 : Perm (Fin 6)) (h1 : enc c1 = 5517345) (h2 : enc c2 = 3490320) :
@@ -48,19 +47,19 @@ theorem surj_fam (c1 c2 : Perm (Fin 6)) (h1 : enc c1 = 5517345) (h2 : enc c2 = 3
   intro c hc
   obtain ⟨i, hi, j, hj, e⟩ := p0_surj_ok c hc
   refine ⟨c1 ^ i * c2 ^ j, Finset.mem_image.2 ⟨(⟨i, hi⟩, ⟨j, hj⟩), Finset.mem_univ _, rfl⟩, ?_⟩
-  rw [enc_mul h6, enc_pow h6, enc_pow h6, enc_oneY, h1, h2]
+  rw [enc_mul six_le, enc_pow six_le, enc_pow six_le, enc_oneY, h1, h2]
   exact e
 
 @[expose] noncomputable def conjKY (cg cx : ℕ) : ℕ := mulK 6 (mulK 6 cg cx) (invCK 6 cg)
 
 theorem enc_conjY (g x : Perm (Fin 6)) : enc (g * x * g⁻¹) = conjKY (enc g) (enc x) := by
-  rw [conjKY, enc_mul h6, enc_mul h6, enc_inv_invCK h6]
+  rw [conjKY, enc_mul six_le, enc_mul six_le, enc_inv_invCK six_le]
 
 @[expose] def bsP (f : Fin 6 → Fin 6) : Bool :=
   decide (∀ i j : Fin 6, i.val / 3 = j.val / 3 ↔ (f i).val / 3 = (f j).val / 3)
 
 theorem mem_blockStab_K (σ : Perm (Fin 6)) : σ ∈ blockStab ↔ bsP (decK 6 (enc σ)) = true := by
-  rw [decK_enc h6, bsP, decide_eq_true_iff]
+  rw [decK_enc six_le, bsP, decide_eq_true_iff]
   exact Iff.rfl
 
 theorem conj_ok : walkK 6 (fun c => allK (fun x => memK (conjKY c x) p0C) p0C ||
@@ -85,7 +84,7 @@ theorem conj_or_disjoint_of (S : Finset (Perm (Fin 6)))
     intro x hx hx1 hc
     have h1 := h _ (memK_iff.1 ((hS x).1 hx))
     rw [hS, enc_conjY] at hc
-    rw [hc, ← enc_oneY, beq_enc_false h6 hx1] at h1
+    rw [hc, ← enc_oneY, beq_enc_false six_le hx1] at h1
     exact absurd h1 (by decide)
 
 theorem normalizer_le_of (S : Finset (Perm (Fin 6)))

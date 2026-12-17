@@ -141,20 +141,10 @@ theorem map_centralizer_ne_bot {N : Subgroup H} [N.Normal]
     exact h
   exact (le_inf le_rfl hCN).trans hle
 
-private theorem cycThree_sign : Equiv.Perm.sign cycThree = 1 :=
-  Certificates.certificate4952.1
-
-private theorem cycFive_sign : Equiv.Perm.sign cycFive = 1 :=
-  Certificates.certificate4952.2.1
-
-private theorem eq_one_of_commute_cyc : ∀ σ : Equiv.Perm (Fin 6), σ * cycThree = cycThree * σ →
-    σ * cycFive = cycFive * σ → σ = 1 :=
-  Certificates.certificate4952.2.2
-
 theorem perm_six_eq_one_of_forall_commute {σ : Equiv.Perm (Fin 6)}
     (h : ∀ τ ∈ alternatingGroup (Fin 6), σ * τ = τ * σ) : σ = 1 :=
-  eq_one_of_commute_cyc σ (h _ (Equiv.Perm.mem_alternatingGroup.mpr cycThree_sign))
-    (h _ (Equiv.Perm.mem_alternatingGroup.mpr cycFive_sign))
+  cert4952_eq_one_of_commute_cyc σ (h _ (Equiv.Perm.mem_alternatingGroup.mpr cert4952_cycThree_sign))
+    (h _ (Equiv.Perm.mem_alternatingGroup.mpr cert4952_cycFive_sign))
 
 theorem alternatingGroup_le_of_normal {M : Subgroup (Equiv.Perm (Fin 6))} [hM : M.Normal]
     (hne : M ≠ ⊥) : alternatingGroup (Fin 6) ≤ M := by
@@ -179,8 +169,8 @@ theorem alternatingGroup_le_of_normal {M : Subgroup (Equiv.Perm (Fin 6))} [hM : 
       rw [hbot, Subgroup.mem_bot] at h1
       calc m * a = m * a * m⁻¹ * a⁻¹ * (a * m) := by group
         _ = a * m := by rw [h1, one_mul]
-    exact eq_one_of_commute_cyc m (hcomm _ (Equiv.Perm.mem_alternatingGroup.mpr cycThree_sign))
-      (hcomm _ (Equiv.Perm.mem_alternatingGroup.mpr cycFive_sign))
+    exact cert4952_eq_one_of_commute_cyc m (hcomm _ (Equiv.Perm.mem_alternatingGroup.mpr cert4952_cycThree_sign))
+      (hcomm _ (Equiv.Perm.mem_alternatingGroup.mpr cert4952_cycFive_sign))
   have hn : ((M ⊓ A).subgroupOf A).Normal :=
     ⟨fun x hx g => by
       rw [Subgroup.mem_subgroupOf] at hx ⊢

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.FieldTwoAux
 public import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -21,17 +22,17 @@ variable {K : Type} [Field K] [Finite K]
 omit [Finite K] in
 private theorem cm2_tv01 (c : K) :
     Matrix.SpecialLinearGroup.coeMonoidHom (tv 0 1 c : SL(2, K)) = !![1, c; 0, 1] := by
-  rw [Matrix.SpecialLinearGroup.coeMonoidHom_apply, tv01_eq_sl2Upper, coe_sl2Upper]
+  rw [Matrix.SpecialLinearGroup.coeMonoidHom_apply, tv01_eq_sl2Upper, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
 
 omit [Finite K] in
 private theorem cm2_tv10 (c : K) :
     Matrix.SpecialLinearGroup.coeMonoidHom (tv 1 0 c : SL(2, K)) = !![1, 0; c, 1] := by
-  rw [Matrix.SpecialLinearGroup.coeMonoidHom_apply, tv10_eq_sl2Lower, coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coeMonoidHom_apply, tv10_eq_sl2Lower, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
 
 omit [Finite K] in
 private theorem cm_weylTwo (hK : Nat.card K = 2) :
     Matrix.SpecialLinearGroup.coeMonoidHom (weylTwo K) = !![0, 1; 1, 0] := by
-  have h2 := one_add_one_eq_zero hK
+  have h2 := LieType.SeitzGeneration.SpPlaneThreeF2.one_add_one_of_card_two hK
   unfold weylTwo
   simp only [map_mul]
   rw [cm2_tv01, cm2_tv10]
@@ -81,7 +82,7 @@ omit [Finite K] in
 theorem eq_one_or_tv_of_mul_self (hK : Nat.card K = 2) {A : SL(2, K)} (hA : A * A = 1) :
     A = 1 ∨ A = tv 0 1 (1 : K) ∨ A = tv 1 0 (1 : K) ∨ A = weylTwo K := by
   have h01 := eq_zero_or_one_of_card_two hK
-  have h2 := one_add_one_eq_zero hK
+  have h2 := LieType.SeitzGeneration.SpPlaneThreeF2.one_add_one_of_card_two hK
   obtain ⟨a, b, c, d, hmat⟩ : ∃ a b c d : K, (A : Matrix (Fin 2) (Fin 2) K) = !![a, b; c, d] :=
     ⟨A 0 0, A 0 1, A 1 0, A 1 1, by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
   have hA' : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) K) * !![a, b; c, d] = 1 := by
@@ -123,10 +124,10 @@ theorem eq_one_or_tv_of_mul_self (hK : Nat.card K = 2) {A : SL(2, K)} (hA : A * 
         fin_cases i <;> fin_cases j <;> simp
     · right; right; left
       apply Subtype.ext
-      rw [hmat, ← had, ha, hb, hc, tv10_eq_sl2Lower, coe_sl2Lower]
+      rw [hmat, ← had, ha, hb, hc, tv10_eq_sl2Lower, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
     · right; left
       apply Subtype.ext
-      rw [hmat, ← had, ha, hb, hc, tv01_eq_sl2Upper, coe_sl2Upper]
+      rw [hmat, ← had, ha, hb, hc, tv01_eq_sl2Upper, HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
     · exfalso
       rw [ha, hb, hc] at h00'
       simp [h2] at h00'

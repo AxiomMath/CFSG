@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.RawSch3GSound
 import all CFSG.Certificates.Kernel.Spor.RawSch3GSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem mem_PS_of_sift {n w BP E : Nat} {LR TR TRI : Nat → Nat} (hn24 : n < 16
     obtain ⟨-, he⟩ := (bAnd_iff _ _).1 h
     rw [Nat.eq_of_beq_eq_true he] at hG
     rw [PS_zero, Set.mem_singleton_iff]
-    exact prep_unique hG (prep_pidn hn24 hw)
+    exact Suz27216.suzPrep_eq hG (prep_pidn hn24 hw)
   | succ d ih =>
     intro l hl G g hG h
     rw [siftK_succ] at h
@@ -192,7 +193,7 @@ theorem tp_zero {n w kS root T R : Nat} {S SI TR TRI : Nat → Nat}
   have h1 : PRep n w (TR (roff n (n * w) R + 0)) 1 := by
     rw [Nat.add_zero, h0]
     exact prep_pidn hn24 hw
-  exact prep_unique (prep_pp (hperm 0 hR.c_pos)).1 h1
+  exact Suz27216.suzPrep_eq (prep_pp (hperm 0 hR.c_pos)).1 h1
 
 theorem wordK_mem {n w : Nat} (hn24 : n < 16777216) (hw : n + 1 < 2 ^ w) {PS PSI : Nat → Nat}
     {j : Nat} {M : Submonoid (Equiv.Perm (Fin n))}
@@ -216,7 +217,7 @@ theorem wordK_mem {n w : Nat} (hn24 : n < 16777216) (hw : n + 1 < 2 ^ w) {PS PSI
         rw [Nat.and_one_is_mod]
         omega
       have e2 : Nat.shiftRight (k + k) 1 = k := by
-        rw [shr_eq]
+        rw [sh_div]
         omega
       rw [e1, e2]
       obtain ⟨s, hs1, -, hsm⟩ := hS (k - 1) (by omega)
@@ -229,7 +230,7 @@ theorem wordK_mem {n w : Nat} (hn24 : n < 16777216) (hw : n + 1 < 2 ^ w) {PS PSI
         rw [Nat.and_one_is_mod]
         omega
       have e2 : Nat.shiftRight ((k + 1) + (k + 1) + 1) 1 = k + 1 := by
-        rw [shr_eq]
+        rw [sh_div]
         omega
       rw [e1, e2]
       obtain ⟨s, -, hs2, hsm⟩ := hS k (by omega)
@@ -265,7 +266,7 @@ theorem gens_mem {n w kS kO nb BP TS : Nat} {S SI : Nat → Nat} {D : List (List
       have hSj : PRep n w (wordK n w (mask w) (pidn n w) S SI (dword D kO j)) (pp n w (S j)) := by
         rw [← he]
         exact (prep_pp (allN_iff.1 hperm j hj)).1
-      rw [prep_unique hSj hg]
+      rw [Suz27216.suzPrep_eq hSj hg]
       exact hgm
 
 end CFSG.KS.Raw.Orb

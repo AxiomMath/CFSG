@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeOmSevenElem
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,32 +21,6 @@ abbrev Idx7 : Type := Fin 3 ⊕ Fin 3 ⊕ Unit
 section Model
 
 variable {K : Type} [Field K]
-
-theorem three_ne_zero_of_not_dvd_card [Finite K] (h : ¬ 3 ∣ Nat.card K) : (3 : K) ≠ 0 := by
-  intro h0
-  apply h
-  have := Fintype.ofFinite K
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have hp' : p.Prime := CharP.char_is_prime K p
-  have h3p : p ∣ 3 := (CharP.cast_eq_zero_iff K p 3).1 (by exact_mod_cast h0)
-  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp' Nat.prime_three).1 h3p
-  subst hp3
-  have hc : ((Nat.card K : ℕ) : K) = 0 := by
-    rw [Nat.card_eq_fintype_card]
-    simp
-  exact (CharP.cast_eq_zero_iff K 3 _).1 hc
-
-theorem toLinEquiv_mem_orthogonalGroup_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
-    {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) {A : GL ι K}
-    (hA : A ∈ StatedOmega Q₀) :
-    toLinEquiv ι K A ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  rw [statedOmega_eq_comap hQ, Subgroup.mem_comap] at hA
-  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ ≤
-      TauCeti.QuadraticMap.orthogonalGroup Q :=
-    Subgroup.commutator_le.mpr fun a ha b hb => by
-      rw [commutatorElement_def]
-      exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  exact hle hA
 
 theorem scalar_sq_eq_one {ι : Type} [Fintype ι] [DecidableEq ι] {Q : QuadraticForm K (ι → K)}
     {A : GL ι K} (hAO : toLinEquiv ι K A ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -94,7 +70,7 @@ open OmSeven CFSG.Open CFSG.ClassicalGroups.Orthogonal QuadraticMap
 
 theorem i294CrossModelPOmega7_holds : I294CrossModelPOmega7 := by
   intro K _ _ hK3 hKodd x hx
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hKodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hKodd
   have h3 : (3 : K) ≠ 0 := three_ne_zero_of_not_dvd_card hK3
   have hQ0 : ⇑(CFSG.LieType.Universal.Spin.quadOdd 3 K) = StatedQuadOdd 3 K :=
     CFSG.LieType.Universal.Spin.coe_quadOdd 3 K

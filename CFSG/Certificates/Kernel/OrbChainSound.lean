@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.OrbChain
 public import CFSG.Certificates.Kernel.Census.BaseSound
 public import CFSG.Monster.B.Gen.OrbitChain
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -25,17 +27,6 @@ theorem forceWs_eq {α : Sort u} :
   | [], _ => rfl
   | x :: l, k => by
     rw [forceWs, forceW_eq, forceWs_eq l]
-
-theorem testBit_lor_shift (m q r : Nat) :
-    Nat.testBit (Nat.lor m (Nat.shiftLeft 1 q)) r = (Nat.testBit m r || decide (q = r)) := by
-  have e : Nat.lor m (Nat.shiftLeft 1 q) = m ||| 2 ^ q := by
-    change m ||| 1 <<< q = m ||| 2 ^ q
-    rw [Nat.shiftLeft_eq, one_mul]
-  rw [e, Nat.testBit_or, Nat.testBit_two_pow]
-
-theorem testBit_shift (q r : Nat) : Nat.testBit (Nat.shiftLeft 1 q) r = decide (q = r) := by
-  change Nat.testBit (1 <<< q) r = _
-  rw [Nat.shiftLeft_eq, one_mul, Nat.testBit_two_pow]
 
 theorem chainProd_eq (w : Nat) (L : Nat → Nat) (ws : List (List Nat)) (bs : List Nat)
     (fuel : Nat) : ∀ k, chainProd w L ws bs fuel k =
@@ -98,20 +89,20 @@ theorem orbCnt_sound {S : List (List ℕ)}
           exact Fin.ext hwq.symm
       have hm' : ∀ r, Nat.testBit (Nat.lor m (Nat.shiftLeft 1 q)) r = true → Good Γ b i r := by
         intro r hr
-        rw [testBit_lor_shift, Bool.or_eq_true, decide_eq_true_eq] at hr
+        rw [PcReach.testBit_lor_shift, Bool.or_eq_true, decide_eq_true_eq] at hr
         rcases hr with hr | rfl
         · exact hm r hr
         · exact hgood
       obtain ⟨l, hnd, hl, heq⟩ := orbCnt_sound hS es _ (c + 1) hm' hne
       refine ⟨q :: l, List.nodup_cons.2 ⟨fun hql => ?_, hnd⟩, fun r hr => ?_, ?_⟩
       · have h1 := (hl q hql).1
-        rw [testBit_lor_shift] at h1
+        rw [PcReach.testBit_lor_shift] at h1
         simp at h1
       · rcases List.mem_cons.1 hr with rfl | hr
         · exact ⟨hq, hgood⟩
         · refine ⟨?_, (hl r hr).2⟩
           have h1 := (hl r hr).1
-          rw [testBit_lor_shift, Bool.or_eq_false_iff] at h1
+          rw [PcReach.testBit_lor_shift, Bool.or_eq_false_iff] at h1
           exact h1.1
       · rw [heq, List.length_cons]
         omega
@@ -145,7 +136,7 @@ theorem lvlCnt_sound {ws : List (List ℕ)} {bs : List ℕ} (fuel : ℕ)
   have hbeq : b i = ⟨bi, hbin⟩ := Fin.ext (hb i hi)
   have hm : ∀ q, Nat.testBit (Nat.shiftLeft 1 bi) q = true → Good Γ b i q := by
     intro q hq
-    rw [testBit_shift, decide_eq_true_eq] at hq
+    rw [testBit_one_shiftLeft, decide_eq_true_eq] at hq
     subst hq
     exact ⟨hbin, 1, Γ.one_mem, fun _ _ => rfl, by rw [Equiv.Perm.one_apply, hbeq]⟩
   by_cases h0 : orbCnt w L S (Nat.shiftLeft 1 bi) (orbBfs w L S bi fuel) 1 = 0
@@ -154,12 +145,12 @@ theorem lvlCnt_sound {ws : List (List ℕ)} {bs : List ℕ} (fuel : ℕ)
   have hgood : ∀ r ∈ bi :: l, Good Γ b i r := by
     intro r hr
     rcases List.mem_cons.1 hr with rfl | hr
-    · exact hm _ (by rw [testBit_shift]; simp)
+    · exact hm _ (by rw [testBit_one_shiftLeft]; simp)
     · exact (hl r hr).2
   have hnd' : (bi :: l).Nodup := by
     refine List.nodup_cons.2 ⟨fun hbl => ?_, hnd⟩
     have h1 := (hl bi hbl).1
-    rw [testBit_shift] at h1
+    rw [testBit_one_shiftLeft] at h1
     simp at h1
   refine ⟨Finset.univ.filter fun x : Fin n => (x : ℕ) ∈ bi :: l, ?_, fun x hx => ?_⟩
   · rw [heq]

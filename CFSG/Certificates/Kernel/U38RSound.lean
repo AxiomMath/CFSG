@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Sylow185.U38
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -38,7 +39,7 @@ theorem keyProd_eq (E : Array (Array ℕ)) (i j : ℕ) :
   apply congrArg (Nat.ofDigits 513)
   apply List.map_congr_left
   intro p hp
-  rw [compA_get (hps p hp)]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get (hps p hp)]
 
 theorem keyProd_closure {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 513 gs ps c = true)
     {i j : ℕ} (hi : i < c.pts.size) (hj : j < c.pts.size) :
@@ -55,7 +56,7 @@ theorem keyProd_closure {gs : Array (Array ℕ)} {c : ArrCert} (h : enumOK 513 g
   apply List.map_congr_left
   intro p hp
   have hp' : p < 513 := hps p hp
-  rw [hrep.apply hp', ← hc.apply hp', compA_get hp']
+  rw [hrep.apply hp', ← hc.apply hp', CertificateChecks.KernelSpor.OddCore.compA_get hp']
 
 section Table
 

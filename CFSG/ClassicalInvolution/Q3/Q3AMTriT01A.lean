@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MTShapeB
 public import CFSG.ClassicalInvolution.Q3.Q3URTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,8 +77,8 @@ theorem shapeTriple_of_plus4 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup
   have hRΩ := M.map_mem hR
   exact shapeTriple_of_three hRΩ (M.map_mem m₂) (M.map_mem m₃)
     (fun h => n12 (map_inj3 M hG2 hD4 hR m₂ h)) (fun h => n13 (map_inj3 M hG2 hD4 hR m₃ h))
-    (fun h => n23 (map_inj3 M hG2 hD4 m₂ m₃ h)) (ih8_commutes_map M.ψ c12)
-    (ih8_commutes_map M.ψ c13) (ih8_commutes_map M.ψ c23)
+    (fun h => n23 (map_inj3 M hG2 hD4 m₂ m₃ h)) (RouteD.commutes_map M.ψ c12)
+    (RouteD.commutes_map M.ψ c13) (RouteD.commutes_map M.ψ c23)
 
 end Plus
 
@@ -159,7 +161,7 @@ theorem eq_one_of_mem_center_psu5 (hadm : StatedLieAdmissible .PSU 5 3 1)
   obtain ⟨φ, -⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv (p := 3) (f := 1)
     (by norm_num) hadm
   have hz : φ f ∈ Subgroup.center (Su (GaloisField 3 (2 * 1)) 3 1 5) :=
-    CFSG.ClassicalInvolution.Asc77.BSC.BSD.map_mem_center φ hf
+    mem_center_map φ hf
   obtain ⟨c, hc⟩ := exists_scalar_of_mem_center_su3 card_gf9 (by norm_num) (by norm_num : 3 ≤ 5) hz
   have hdet := det_suMat (φ f)
   rw [hc] at hdet
@@ -186,7 +188,7 @@ theorem eq_one_of_mem_center_of_eq_psu5 (hadm : StatedLieAdmissible .PSU 5 3 1) 
 theorem eq_one_of_mem_center_of_eq_m11 {c : CompData} (hc : c = CompData.m11) {f : c.G}
     (hf : f ∈ Subgroup.center c.G) : f = 1 := by
   subst hc
-  have h : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 = ⊥ := Q3W.center_m11_eq_bot
+  have h : Subgroup.center ↥CFSG.Blueprint.NativeSporadic.M11 = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   rw [show Subgroup.center CompData.m11.G = ⊥ from h, Subgroup.mem_bot] at hf
   exact hf
 

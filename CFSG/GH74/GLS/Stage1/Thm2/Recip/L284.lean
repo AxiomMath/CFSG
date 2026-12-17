@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,8 +26,8 @@ theorem fusion_first (h44 : II4_44) (hAut : II4_Aut) (hG : IsKProperSimple G) {x
     (hSs : ∀ a ∈ S, s * a * s⁻¹ ∈ S) :
     ∃ c ∈ S, c ∈ normalizer ((closure ({s, x} : Set G) : Subgroup G) : Set G) ∧
       c⁻¹ * s * c = s * x := by
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two hx
-  have hs1 := mul_self_eq_one_of_orderOf_eq_two hs
+  have hx1 := mul_self_of_orderOf_eq_two hx
+  have hs1 := mul_self_of_orderOf_eq_two hs
   have hsC : s ∈ centralizer ({x} : Set G) := hL.normalizer_le_centralizer hx hsN
   have hsx : s * x = x * s := mem_centralizer_singleton_iff.mp hsC
   have hscs : s ∉ cSec L := fun h => hnf (inducesFAut_of_mem_cSec hG hx hL.1 hL.2.1 h)
@@ -63,13 +65,13 @@ theorem lemma_28_4 (h44 : II4_44) (hAut : II4_Aut) :
   intro G _ _ hG x hx L hL s hs hsN hnf
   refine ⟨fun S hS hSs => fusion_first h44 hAut hG hx hL hs hsN hnf hS hSs, ?_⟩
   intro H hH hxH hnfx
-  have hx1 := mul_self_eq_one_of_orderOf_eq_two hx
-  have hs1 := mul_self_eq_one_of_orderOf_eq_two hs
+  have hx1 := mul_self_of_orderOf_eq_two hx
+  have hs1 := mul_self_of_orderOf_eq_two hs
   have hsC : s ∈ centralizer ({x} : Set G) := hL.normalizer_le_centralizer hx hsN
   have hsx : s * x = x * s := mem_centralizer_singleton_iff.mp hsC
-  obtain ⟨S, hS, hSn⟩ := exists_invariant_sylow (isPGroup_zpowers_of_mul_self_eq_one hs1)
+  obtain ⟨S, hS, hSn⟩ := exists_invariant_sylow (isPGroup_two_zpowers_of_mul_self hs1)
     (zpowers_le.mpr hsN)
-  obtain ⟨S', hS', hSn'⟩ := exists_invariant_sylow (isPGroup_zpowers_of_mul_self_eq_one hx1)
+  obtain ⟨S', hS', hSn'⟩ := exists_invariant_sylow (isPGroup_two_zpowers_of_mul_self hx1)
     (zpowers_le.mpr hxH)
   have hSs : ∀ a ∈ S, s * a * s⁻¹ ∈ S := fun a ha =>
     (mem_normalizer_iff.mp (hSn (mem_zpowers s)) a).mp ha

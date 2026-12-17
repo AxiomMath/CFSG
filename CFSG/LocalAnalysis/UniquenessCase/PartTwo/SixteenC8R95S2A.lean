@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93f
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95S1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

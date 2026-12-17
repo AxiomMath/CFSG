@@ -9,7 +9,7 @@ public import CFSG.LieType.Universal.SpecialLinearRoots
 public import CFSG.ClassicalInvolution.ModelFacts.Families
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelRoot
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionExceptional
-public import CFSG.LieType.Universal.Spin
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -409,7 +409,7 @@ private theorem irgK1_compat {hn : 3 ≤ 3} (β' : Fin 3 → ℤ)
     refine ⟨hγ, ?_⟩
     exact CFSG.StandardType.ggLongRoot_of_symmetric
       (CFSG.ClassicalInvolution.ModelFacts.isIrreducible_A (by norm_num : 0 < 3))
-      (fun i j => CFSG.ClassicalInvolution.ModelFacts.cartanA_symm 3 i j) rfl hγ
+      (fun i j => cartanA_symm 3 i j) rfl hγ
   obtain ⟨i, j, hij, s, t, hβ, hgrp⟩ := Spin.exists_plusRootGroup_eq (n := 3) (K := F) hn hβ'
   let a := (irgK1_ab i j s t).1
   let b := (irgK1_ab i j s t).2

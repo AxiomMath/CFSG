@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.F918Z5ATensor
 public import CFSG.Quasithin.Background.F918Z5BDens
 public import CFSG.Quasithin.Background.F918Z5BMat
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_4
+import CFSG.Shared.Quasithin.Background.F918Z0Def
 
 public section
 
@@ -28,38 +32,6 @@ theorem det_eq_one_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] {F : T
 section CharTwo
 
 variable {K : Type} [Field K]
-
-theorem mem_statedSL_of_det_eq_one {n : ℕ} {A : Matrix.GeneralLinearGroup (Fin n) K}
-    (h : (A : Matrix (Fin n) (Fin n) K).det = 1) : A ∈ StatedSL n K :=
-  CFSG.Open.StatedAPI.mem_statedSL_of_det h
-
-theorem statedScalars_subgroupOf_eq_bot [CharP K 2] :
-    (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSL_two_eq_bot
-
-theorem nonempty_statedProj_mulEquiv_sl [CharP K 2] :
-    Nonempty (StatedProj (StatedSL 2 K) ≃* Matrix.SpecialLinearGroup (Fin 2) K) :=
-  ⟨((QuotientGroup.quotientMulEquivOfEq (statedScalars_subgroupOf_eq_bot (K := K))).trans
-    QuotientGroup.quotientBot).trans (specialLinearGroupEquivStatedSL 2 K).symm⟩
-
-theorem card_specialLinearGroup_two [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-theorem charP_two_of_card_eq_two_pow [Finite K] {n : ℕ} (hn : n ≠ 0) (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  rw [CharP.charP_iff_prime_eq_zero Nat.prime_two]
-  have h0 : ((2 ^ n : ℕ) : K) = 0 := by
-    have h := FiniteField.cast_card_eq_zero K
-    rwa [← Nat.card_eq_fintype_card, hK] at h
-  rw [Nat.cast_pow] at h0
-  exact pow_eq_zero_iff hn |>.mp h0
 
 end CharTwo
 
@@ -157,20 +129,6 @@ section Main
 
 variable {V : Type} [CommGroup V] {D X : Subgroup (MulAut V)}
 
-theorem closure_range_rho_eq_top {F : Type} [Field F] {d r : ℕ}
-    {β : V ≃* Multiplicative (Matrix (Fin d) (Fin r) F)}
-    {ρ : ↥D →* Matrix.GeneralLinearGroup (Fin d) F}
-    {σ : ↥X →* Matrix.GeneralLinearGroup (Fin r) F} (hd : 0 < d) (hM : IsMatModel D X β ρ σ) :
-    AddSubgroup.closure (Set.range fun g : ↥D =>
-      ((ρ g : Matrix.GeneralLinearGroup (Fin d) F) : Matrix (Fin d) (Fin d) F)) = ⊤ := by
-  refine closure_eq_top_of_irr_of_comm hd ⟨1, by simp⟩ ?_ ?_ ?_
-  · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-    exact ⟨g * h, by simp⟩
-  · intro W hW
-    exact hM.I_irr W fun g w hw => hW _ ⟨g, rfl⟩ w hw
-  · intro φ hφ
-    exact hM.comm_F φ fun g w => hφ _ ⟨g, rfl⟩ w
-
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
   {β : V ≃* Multiplicative (Matrix (Fin 2) (Fin 2) F)}
   {ρ : ↥D →* Matrix.GeneralLinearGroup (Fin 2) F}
@@ -183,7 +141,7 @@ theorem card_le_two_pow (hM : IsMatModel D X β ρ σ) (hperfD : Group.IsPerfect
   have := hperfD
   have hinj := hM.rho_injective
   have hdet := det_eq_one_of_isPerfect ρ
-  have hdens := closure_range_rho_eq_top (by norm_num) hM
+  have hdens := SwapModel.closure_rho_eq_top (by norm_num) hM
   have htr : ∀ A : Matrix (Fin 2) (Fin 2) F, A.trace ^ 2 ^ n = A.trace := by
     intro A
     refine trace_pow_eq_of_mem_closure n ?_ A (by rw [hdens]; trivial)
@@ -229,7 +187,7 @@ theorem matModel_two_equiv (hM : IsMatModel D X β ρ σ) (hperfD : Group.IsPerf
     Nat.card F = 2 ^ n₀ ∧ ρ.range = StatedSL 2 F ∧ σ.range = StatedSL 2 F := by
   obtain ⟨⟨-, hn1, -⟩, K₀, _, _, hK₀, ⟨e₀⟩⟩ := hD
   have hn1' : n₀ ≠ 0 := by omega
-  have : CharP K₀ 2 := charP_two_of_card_eq_two_pow hn1' hK₀
+  have : CharP K₀ 2 := LocalAnalysis.UniquenessCase.UC22.KTabD.charP_two_of_card_D21 hn1' hK₀
   obtain ⟨e₁⟩ := nonempty_statedProj_mulEquiv_sl (K := K₀)
   have hcard := card_eq_two_pow hM hperfD (e₀.trans e₁) hK₀ hn1'
   have hDcard : Nat.card ↥D = Nat.card ↥(StatedSL 2 F) := by
@@ -240,13 +198,13 @@ theorem matModel_two_equiv (hM : IsMatModel D X β ρ σ) (hperfD : Group.IsPerf
   · have := hperfD
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨g, rfl⟩
-      exact mem_statedSL_of_det_eq_one (det_eq_one_of_isPerfect ρ g)
+      exact FFC.SumNat.mem_statedSL_of_det_eq_one (det_eq_one_of_isPerfect ρ g)
     · rw [Nat.card_congr (MonoidHom.ofInjective hM.rho_injective).toEquiv.symm, hDcard]
   · have := hperfX
     obtain ⟨eXD⟩ := hXD
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨x, rfl⟩
-      exact mem_statedSL_of_det_eq_one (det_eq_one_of_isPerfect σ x)
+      exact FFC.SumNat.mem_statedSL_of_det_eq_one (det_eq_one_of_isPerfect σ x)
     · rw [Nat.card_congr (MonoidHom.ofInjective hM.sigma_injective).toEquiv.symm,
         ← Nat.card_congr eXD.toEquiv, hDcard]
 

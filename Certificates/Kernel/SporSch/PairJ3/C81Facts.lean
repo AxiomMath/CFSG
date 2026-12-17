@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.SporSch.PairJ3.C81Rows
 public import Certificates.Kernel.SporSch.PairJ3.C81Five
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.SporSch CFSG.Certificates CFSG.Cer
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.PairNative CertificateChecks.KernelSporSch
 open CertificateChecks.KernelSporSch.PJ3Count CFSG.Sporadic.SmallOddCore Subgroup
-
-theorem orderOf_six {M : Type*} [Monoid M] {y : M} (h6 : y ^ 6 = 1) (h2 : y ^ 2 ≠ 1)
-    (h3 : y ^ 3 ≠ 1) : orderOf y = 6 := by
-  have hd : orderOf y ∣ 6 := orderOf_dvd_of_pow_eq_one h6
-  have n2 : ¬ orderOf y ∣ 2 := fun h => h2 (orderOf_dvd_iff_pow_eq_one.1 h)
-  have n3 : ¬ orderOf y ∣ 3 := fun h => h3 (orderOf_dvd_iff_pow_eq_one.1 h)
-  have hle : orderOf y ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-  generalize orderOf y = o at hd n2 n3 hle ⊢
-  interval_cases o <;> omega
 
 section J3
 
@@ -77,7 +69,7 @@ theorem cover : ∀ t ∈ j3P ⊔ zpowers U, orderOf t = 2 →
       rw [card_S, card_R, PJ3Group.factorization_eq Nat.prime_two (m := 392445) (k := 8)
         (by norm_num) (by norm_num)]
       norm_num
-    obtain ⟨x, hxR, hxS⟩ := exists_conj_mem_of_card S_le hS ht ht2
+    obtain ⟨x, hxR, hxS⟩ := CFSG.exists_conj_mem_of_le S_le hS ht ht2
     have hs2 : x⁻¹ * t * x * (x⁻¹ * t * x) = 1 := by
       have : t * t = 1 := by rw [← sq, ← ht2, pow_orderOf_eq_one]
       calc x⁻¹ * t * x * (x⁻¹ * t * x) = x⁻¹ * (t * t) * x := by group
@@ -146,17 +138,17 @@ theorem five : j3FiveWit := by
   have hm := y_mem (e := 1) a2 b2
   have h6 : (E 281475052077923 ^ 1 * (E 281474999390686 * E 281475052077923 ^ 1 *
       (E 281474999390686)⁻¹)) ^ 6 = 1 :=
-    (fixL_iff hH hbs (hy.powF 6) (P3.pow_mem hm _)).1 f2
+    (fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hy.powF 6) (P3.pow_mem hm _)).1 f2
   have h3 : (E 281475052077923 ^ 1 * (E 281474999390686 * E 281475052077923 ^ 1 *
       (E 281474999390686)⁻¹)) ^ 3 ≠ 1 := fun he =>
-    (bNot_iff _).1 g2 ((fixL_iff hH hbs (hy.powF 3) (P3.pow_mem hm _)).2 he)
+    (bNot_iff _).1 g2 ((fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hy.powF 3) (P3.pow_mem hm _)).2 he)
   have h2 : (E 281475052077923 ^ 1 * (E 281474999390686 * E 281475052077923 ^ 1 *
       (E 281474999390686)⁻¹)) ^ 2 ≠ 1 := fun he =>
-    (bNot_iff _).1 five_sq ((fixL_iff hH hbs (hy.powF 2) (P3.pow_mem hm _)).2 he)
-  have h66 := orderOf_six h6 h2 h3
+    (bNot_iff _).1 five_sq ((fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hy.powF 2) (P3.pow_mem hm _)).2 he)
+  have h66 := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven.orderOf_eq_six h6 h2 h3
   rw [pow_one] at h66
   refine ⟨E 281475052077923, mem_cent (E_mem a2) (comm0 (nfp_rep a2) (E_mem a2) d2),
-    (ordPL_iff hH hbs (nfp_rep a2) (E_mem a2) (by norm_num)).1 c2, E 281474999390686,
+    (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (nfp_rep a2) (E_mem a2) (by norm_num)).1 c2, E 281474999390686,
     mem_cent (E_mem b2) (comm0 (nfp_rep b2) (E_mem b2) e2), h66⟩
 
 theorem facts : j3CentFacts := ⟨stab, concl, five⟩

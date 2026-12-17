@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4WNorm
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckZ2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -207,7 +209,7 @@ theorem V₂_inf_H
     (h : d.Hyp) :
     d.V₂ ⊓ d.H = d.Z₂ := by
   refine le_antisymm (fun v hv => ?_)
-    (le_inf h.Z₂_le_V₂ fun g hg => h.withT_F_le_H (mem_sup_left (Z₂_le_F hg)))
+    (le_inf h.Z₂_le_V₂ fun g hg => h.withT_F_le_H (Subgroup.mem_sup_left (Z₂_le_F hg)))
   obtain ⟨hvV, hvH⟩ := Subgroup.mem_inf.1 hv
   obtain ⟨hvY, hvW⟩ := (h.mem_V₂_iff).1 hvV
   obtain ⟨ξ, hξ, rfl⟩ := (h.mem_F_iff_Y v).2 ⟨hvY, mem_centralizer_singleton_iff.1 hvH⟩
@@ -234,7 +236,7 @@ theorem crossed_mem_ZX₄_iff
     have hZ : v * w⁻¹ ∈ d.Z₂ := by
       rw [← h.V₂_inf_H]
       exact Subgroup.mem_inf.2 ⟨mul_mem hv (inv_mem (h.W_le_V₂ hw)), hH⟩
-    have := mul_mem (mem_sup_left hZ : v * w⁻¹ ∈ d.Z₂ ⊔ d.W) (mem_sup_right hw)
+    have := mul_mem (Subgroup.mem_sup_left hZ : v * w⁻¹ ∈ d.Z₂ ⊔ d.W) (Subgroup.mem_sup_right hw)
     rwa [inv_mul_cancel_right] at this
   · intro hvZW
     obtain ⟨g, hg, w, hw, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute

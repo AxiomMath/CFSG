@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Transport
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -353,7 +354,7 @@ theorem conjSubgroup_eq_of_chi_eq_one (h2 : (2 : K) ≠ 0) (g : centralizerΩ Q 
     have : chi h2 F g = -1 := hd
     rw [this] at hg
     have h' := congrArg (fun u : Kˣ => (u : K)) hg
-    exact neg_one_ne_one h2 (by simpa using h')
+    exact k328dr_neg_one_ne_one' h2 (by simpa using h')
 
 theorem conjSubgroup_eq_of_mem_derivedSeries_two (h2 : (2 : K) ≠ 0)
     (g : centralizerΩ Q (F.La (-1))) (hg : g ∈ Subgroup.derivedSeries (centralizerΩ Q (F.La (-1))) 2) :
@@ -429,3 +430,22 @@ theorem isSubnormal (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) (h : IsFun
 end IsFundamental
 
 end CFSG.ClassicalInvolution.Models.OrthogonalPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open QuadraticMap
+open Matrix
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} (fr : Frame Q)
+
+public theorem polar_perp_of_mem_span {x y : V} (hx : x ∈ fr.span) (hy : y ∈ fr.perp) :
+    polar Q x y = 0 := by
+  rw [polar_comm]
+  have h := (Frame.mem_perp_iff_forall_incl fr).mp hy
+  have : x = fr.incl (fr.coords x) := (Frame.mem_span_iff fr).mp hx
+  rw [this]
+  exact h _
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15

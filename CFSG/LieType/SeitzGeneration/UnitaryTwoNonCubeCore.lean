@@ -91,7 +91,7 @@ theorem eq_top_of_noncube_pair_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f 
   have hyU : ∀ u w, herm σ₀ (ym *ᵥ u) (ym *ᵥ w) = herm σ₀ u w := fun u w => by
     have := hyB u w
     rw [hBdef, Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at this
-    simpa [Matrix.toLin'_apply] using this
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   set xT : Module.End K (Fin n → K) := Matrix.toLin' xm with hxT
   set yT : Module.End K (Fin n → K) := Matrix.toLin' ym with hyT
   have hxT3 : xT ^ 3 = algebraMap K (Module.End K (Fin n → K)) α := by
@@ -109,7 +109,7 @@ theorem eq_top_of_noncube_pair_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f 
   have hcomm : xT * yT = yT * xT := by
     have h1 : Matrix.toLin' (xm * ym) = Matrix.toLin' (ym * xm) := by
       rw [hxm, hym, ← Units.val_mul, ← Units.val_mul, hxy]
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul] at h1
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul] at h1
     exact h1
   let lam : Fin 3 → K := fun j => ν * ζ ^ (j : ℕ)
   let V : Fin 3 → Submodule K (Fin n → K) := fun j => Module.End.eigenspace yT (lam j)
@@ -208,16 +208,16 @@ theorem eq_top_of_noncube_pair_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f 
     apply hy1 (lam j₀)
     refine Matrix.ext_of_mulVec_single fun i => ?_
     have := hall (Pi.single i 1)
-    rw [hyT, Matrix.toLin'_apply] at this
+    rw [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     rw [Matrix.smul_mulVec, Matrix.one_mulVec]
     exact this
   obtain ⟨i₀, j₀, hij₀, hi₀, hj₀⟩ := hfour
   have hstab' : ∀ j, ∀ s ∈ V j, xm *ᵥ s ∈ V j := fun j s hs => by
     have := hstab j s hs
-    rwa [hxT, Matrix.toLin'_apply] at this
+    rwa [hxT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   have hVeig : ∀ j, ∀ v ∈ V j, ym *ᵥ v = lam j • v := fun j v hv => by
     have := (hmemV j v).mp hv
-    rwa [hyT, Matrix.toLin'_apply] at this
+    rwa [hyT, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
   have hVorth : ∀ i j, i ≠ j → ∀ u ∈ V i, ∀ v ∈ V j, herm σ₀ u v = 0 := by
     intro i j hij u hu v hv
     rw [← Nonsplit.idForm_eq_herm h]

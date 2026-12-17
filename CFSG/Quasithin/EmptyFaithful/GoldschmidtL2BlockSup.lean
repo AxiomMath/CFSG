@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLACarrier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,31 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Bridge.Over
 open CFSG.QuasithinUnique.Unc25G2.BenderBorel CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_sup {g : G} {P₁ P₂ : Subgroup G} (h1 : g ∈ Subgroup.normalizer (P₁ : Set G))
-    (h2 : g ∈ Subgroup.normalizer (P₂ : Set G)) :
-    g ∈ Subgroup.normalizer ((P₁ ⊔ P₂ : Subgroup G) : Set G) := by
-  have key : ∀ h : G, h ∈ Subgroup.normalizer (P₁ : Set G) → h ∈ Subgroup.normalizer (P₂ : Set G) →
-      (P₁ ⊔ P₂).map (MulAut.conj h).toMonoidHom ≤ P₁ ⊔ P₂ := by
-    intro h hh1 hh2
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      simpa using (Subgroup.mem_normalizer_iff.mp hh1 x).mp hx
-    · rintro _ ⟨x, hx, rfl⟩
-      simpa using (Subgroup.mem_normalizer_iff.mp hh2 x).mp hx
-  exact mem_normalizer_of_map_le (key g h1 h2)
-    (key g⁻¹ ((Subgroup.normalizer (P₁ : Set G)).inv_mem h1)
-      ((Subgroup.normalizer (P₂ : Set G)).inv_mem h2))
-
-theorem le_normalizer_of_conj_mem {X B : Subgroup G} (h : ∀ x ∈ X, ∀ b ∈ B, x * b * x⁻¹ ∈ B) :
-    X ≤ Subgroup.normalizer (B : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨fun hb => h x hx b hb, fun hb => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hb
-  simpa [mul_assoc] using this
 
 theorem conj_mem_of_comm {L' L B P Y : Subgroup G} (hL'N : L' ≤ Subgroup.normalizer (L : Set G))
     (hBL : B ≤ L) (hPB : P ≤ B) (hcomm : ∀ x ∈ L', ∀ b ∈ L, x * b * x⁻¹ * b⁻¹ ∈ Y)
@@ -86,7 +65,7 @@ theorem mem_of_centralizes_mod [Finite G] {L P : Subgroup G} (hP : IsSylowTwoOf 
       _ = π p * π ⟨x, hxL⟩ := by rw [e, one_mul]
   have hxN' : π ⟨x, hxL⟩ ∈ Subgroup.normalizer
       ((Q : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L)) : Set (↥L ⧸ CFSG.pCore 2 ↥L)) :=
-    mem_normalizer_of_commute hxC'
+    normalizer_of_commute hxC'
   have hmem := centralizer_le_of_borel (isSimpleBenderGroup_of_fusion hB) Q hsolvN hSE.1 hxN' hxC'
   rw [hQ] at hmem
   exact Subgroup.mem_subgroupOf.mp ((mem_image_iff π hker _).mp hmem)
@@ -101,12 +80,6 @@ theorem IsCarrier.isSylow {B P : Subgroup G} (h : IsCarrier B P) : IsSylowTwoOf 
   intro r hr
   obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
   exact h.hall r (hRB hr) k (by simpa using congrArg Subtype.val hk)
-
-omit [Finite G] in
-theorem card_eq_mul_index {B P : Subgroup G} (h : P ≤ B) :
-    Nat.card B = Nat.card P * (P.subgroupOf B).index := by
-  rw [← Subgroup.card_mul_index (P.subgroupOf B),
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
 
 theorem mem_of_isSylow_of_normal {K Q : Subgroup G} (hs : IsSylowTwoOf Q K)
     (hn : K ≤ Subgroup.normalizer (Q : Set G)) {x : G} (hx : x ∈ K) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
@@ -125,8 +98,8 @@ theorem isSylow_sup_of_inf_eq {B B' P P' : Subgroup G} (hB : IsSylowTwoOf P B)
     (hB' : IsSylowTwoOf P' B') (hB'B : B' ≤ Subgroup.normalizer (B : Set G))
     (hP'P : P' ≤ Subgroup.normalizer (P : Set G)) (hinf : B ⊓ B' = P ⊓ P') :
     IsSylowTwoOf (P ⊔ P') (B ⊔ B') := by
-  have c1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hB'B
-  have c2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hP'P
+  have c1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB'B
+  have c2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hP'P
   rw [hinf] at c1
   have hpos : 0 < Nat.card ↥(P ⊓ P') := Nat.card_pos
   have hKQ : P ⊔ P' ≤ B ⊔ B' := sup_le_sup hB.1 hB'.1

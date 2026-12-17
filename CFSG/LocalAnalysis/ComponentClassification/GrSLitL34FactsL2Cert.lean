@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL2Balance
 public import Certificates.Certificate22208
+import Certificates.Kernel.PermCent.KL27
 
 public section
 
@@ -62,7 +63,7 @@ theorem l27Facts :
   refine ⟨fun x hx => (mem_iff_sift _ L27.QA_ok x).2 (forall_of_all _ L27.QP_ok l27_sub_check x hx),
     ?_, ?_, ?_, ?_, ⟨L27.pa, by rw [L27.QP_closure]; exact subset_closure (by simp), by decide⟩⟩
   · intro x hx hx2 hx1 y hy hyx
-    have h1 := forall_of_all _ L27.QP_ok l27_inv_check x hx
+    have h1 := forall_of_all _ L27.QP_ok Certificates.inv2331 x hx
     simp only [hx2, hx1, decide_true, decide_false, Bool.not_true, Bool.false_or] at h1
     have h2 := List.all_eq_true.1 h1 y ((mem_elemsT _ L27.QA_ok y).2 hy)
     simpa [hyx] using h2
@@ -114,7 +115,7 @@ theorem a5Facts :
     · exact absurd (Perm.mem_alternatingGroup.mpr h) hr
     · exact h
   refine ⟨le_top, fun x hx hx2 hx1 y _ hyx =>
-    a5_inv_check x y (Perm.mem_alternatingGroup.mp hx) hx2 hx1 hyx, ?_, ?_, ?_, ?_⟩
+    Certificates.Kernel.PkCV.L27T.kA5Inv x y (Perm.mem_alternatingGroup.mp hx) hx2 hx1 hyx, ?_, ?_, ?_, ?_⟩
   · intro r _ hr2 _ hrP
     obtain ⟨y, hy1, hy3, hyne, hyr, hyn⟩ := (hout r (hsign r hrP) hr2).1
     exact ⟨y, Perm.mem_alternatingGroup.mpr hy1, hy3, hyne, hyr, fun g hg hgr =>

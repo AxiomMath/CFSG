@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestCoverSpec
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestPermCheck
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 
@@ -90,11 +91,6 @@ lemma ggSporKRestPC_eval_of_map {K G : Type} [Group K] [Group G]
   apply hφ
   rw [sporKRestEval_map, h]
   exact hx
-
-lemma ggSporKRestPC_getD_map_one {K G : Type} [Group K] [Group G]
-    (φ : K →* G) (l : List K) (n : ℕ) :
-    (l.map φ).getD n 1 = φ (l.getD n 1) := by
-  rw [← map_one φ, List.getD_map]
 
 lemma ggSporKRestPC_map_getD_tab {K : Type} [Group K] {n : ℕ}
     (φ : K →* Perm (Fin n)) (a b : K) (d : PermCover.Data) (m : ℕ) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.ThreeQuotient.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.ThreeQuotient.Rank
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -27,7 +28,7 @@ theorem sylow3OmegaLie_of_lieThreeDich (h : LieThreeDich) : Sylow3OmegaLie := by
   rcases h K hs hnab hcat hmodel with hab | ⟨x, y, hx, hy, hxy, hp⟩ | hr | hv
   · exact hab S
   · exfalso
-    obtain ⟨g, hg⟩ := ThreeQuotient.exists_conj_le S hp
+    obtain ⟨g, hg⟩ := exists_conj_le S hp
     have hxS := hg x (Subgroup.subset_closure (by simp))
     have hyS := hg y (Subgroup.subset_closure (by simp))
     have h3 : ∀ z : K, z ^ 3 = 1 → (g * z * g⁻¹) ^ 3 = 1 := fun z hz => by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Chain
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -48,22 +49,6 @@ private lemma commutator_mul_mul_eq {a a' b b' : G}
     rw [ha'b'.eq, commutatorElement_mul_right_eq_mul_conj, ha'b.symm.commutator_eq, mul_one]
     group
   rw [h1, mul_one, h2, h3]
-
-private lemma center_commutator_eq_bot {H : Type*} [Group H] (N : Subgroup H) :
-    ⁅Subgroup.center H, N⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro n hn
-  exact Subgroup.mem_center_iff.mp hz n
-
-private lemma commutator_center_eq_bot {H : Type*} [Group H] (N : Subgroup H) :
-    ⁅N, Subgroup.center H⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  intro n hn
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact (Subgroup.mem_center_iff.mp hz n).symm
 
 private lemma quotient_center_eq_one_iff {K : Subgroup G} (a : ↥K) :
     (a : ↥K ⧸ Subgroup.center ↥K) = 1 ↔ (a : G) ∈ centerIn K := by
@@ -184,7 +169,7 @@ theorem ctrQ_dvd_of_le_sup_of_commute [Finite G] {X K K' : Subgroup G} (hX : IsQ
   ·
     have hOpen : CFSG.Open.IsQuasisimple ↥X := ⟨Group.isPerfect_def.mp hX.1, hX.2.1⟩
     have hNsup : N ⊔ Subgroup.center ↥X = ⊤ := by
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hOpen
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hOpen
           (N ⊔ Subgroup.center ↥X) with h | h
       · exact absurd (le_sup_left.trans h) hNcenter
       · exact h
@@ -192,8 +177,8 @@ theorem ctrQ_dvd_of_le_sup_of_commute [Finite G] {X K K' : Subgroup G} (hX : IsQ
     have hcommNN : ⁅N, N⁆ = ⊤ := by
       have hEq : ⁅N ⊔ Subgroup.center ↥X, N ⊔ Subgroup.center ↥X⁆ = ⁅N, N⁆ := by
         rw [Subgroup.commutator_sup_left, Subgroup.commutator_sup_right,
-          Subgroup.commutator_sup_right, commutator_center_eq_bot N,
-          center_commutator_eq_bot N, center_commutator_eq_bot _]
+          Subgroup.commutator_sup_right, Subgroup.commutator_center_right N,
+          Subgroup.commutator_center_left N, Subgroup.commutator_center_left _]
         simp
       rw [← hEq, hNsup, ← _root_.commutator_def, hperf]
     have hMtop : K'.comap X.subtype = ⊤ := by
@@ -233,7 +218,7 @@ theorem ctrQ_dvd_of_walterArrow [Finite G] {X Y : Subgroup G} (h : WalterArrow X
   intro hc
   have hXYeq : X = Y := eq_of_le_of_ctrQ_eq hYc.isQuasisimple hXY hc
   have hYx : Y ≤ centralizer ({x} : Set G) := hXYeq ▸ hXc.le
-  have hbot : ⁅Y, zpowers x⁆ = ⊥ := commutator_zpowers_eq_bot_of_le_centralizer hYx
+  have hbot : ⁅Y, zpowers x⁆ = ⊥ := commutator_zpowers_eq_bot_of_le hYx
   rw [hYcomm] at hbot
   exact hYc.ne_bot hbot
 

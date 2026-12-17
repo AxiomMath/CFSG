@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -102,7 +103,7 @@ theorem eq_one_of_normalForm_zero_E6
     rw [← map_pow, show (l * a) ^ Nat.card Kˣ = 1 from funext fun j => pow_card_eq_one',
       map_one]
   have hcop2 : Nat.Coprime (2 ^ k) (Nat.card Kˣ) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 LayerExc.odd_card_units)
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 odd_card_units)
   have hM1 := pow_gcd_eq_one.2 ⟨hMk, hMK⟩
   rw [hcop2.gcd_eq_one, pow_one] at hM1
   refine MulEquiv.ext fun x => Subtype.ext ?_

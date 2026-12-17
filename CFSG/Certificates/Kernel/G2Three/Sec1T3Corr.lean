@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -62,23 +64,6 @@ theorem isMaximal_iff_card {K M : Subgroup G} [Finite K] (hp : IsPGroup 2 K) :
     · refine Subgroup.eq_of_le_of_card_ge hNK ?_
       rw [hc, hj]
       omega
-
-theorem isMulCommutative_of_sq {H : Type*} [Group H] {E : Subgroup H}
-    (h : ∀ x ∈ E, x ^ 2 = 1) : IsMulCommutative E := by
-  have inv : ∀ x ∈ E, x⁻¹ = x := fun x hx =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact h x hx)
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  change (a : H) * b = b * a
-  have := inv _ (E.mul_mem a.2 b.2)
-  rw [mul_inv_rev, inv _ a.2, inv _ b.2] at this
-  exact this.symm
-
-theorem isElemAbelian_iff_sq {H : Type*} [Group H] {E : Subgroup H} :
-    IsElemAbelian 2 E ↔ ∀ x ∈ E, x * x = 1 := by
-  have e : ∀ x : H, x ^ 2 = 1 ↔ x * x = 1 := fun x => by rw [pow_two]
-  refine ⟨fun h x hx => (e x).1 (h.2 x hx), fun h => ?_⟩
-  have h2 : ∀ x ∈ E, x ^ 2 = 1 := fun x hx => (e x).2 (h x hx)
-  exact ⟨isMulCommutative_of_sq h2, h2⟩
 
 theorem pRank_eq_of_max [Finite G] {X : Subgroup G} {r : ℕ}
     (hex : ∃ E : Subgroup G, E ≤ X ∧ IsElemAbelian 2 E ∧ Nat.card E = 2 ^ r)

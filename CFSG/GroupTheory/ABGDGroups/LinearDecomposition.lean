@@ -2,6 +2,12 @@ module
 
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public noncomputable section
 
@@ -128,10 +134,6 @@ section Centralizer
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem relIndex_ne_zero_of_finite {G : Type*} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 omit [Finite F] in
 theorem relIndex_pGLRange_eq_card_map (K : Subgroup (PGammaL2 F)) :
     (pGammaL2PGLRange F).relIndex K = Nat.card (K.map SemidirectProduct.rightHom) := by
@@ -167,7 +169,7 @@ theorem odd_index_range_pglInclusion (hF : IsOddPrimePower (Nat.card F))
   obtain ⟨r, hr, hratio⟩ :=
     CFSG.Semidihedral.FixedFieldCentralizer.projective_card_odd_ratio hq0 hqodd hΓ
   have hinj : Function.Injective (pglInclusion F Γ) :=
-    CFSG.Semidihedral.FixedFieldCentralizer.pgl_map_injective _
+    pgl_map_injective _
   have hcardC : Nat.card (pglInclusion F Γ).range =
       Nat.card (F0 F Γ) * (Nat.card (F0 F Γ) ^ 2 - 1) := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
@@ -227,7 +229,7 @@ theorem odd_relIndex_inf_centralizer (hF : IsOddPrimePower (Nat.card F))
     rw [Subgroup.inf_relIndex_left] at e1
     have hale : (pGammaL2PSLRange F).relIndex C' ≤ 2 :=
       (Subgroup.relIndex_le_of_le_right hC'P (by rw [h2]; norm_num)).trans_eq h2
-    have hane := relIndex_ne_zero_of_finite (pGammaL2PSLRange F) C'
+    have hane := relIndex_ne_zero_of_finite' (pGammaL2PSLRange F) C'
     obtain ⟨k, hk⟩ := hC'odd
     rw [hk] at e1
     refine ⟨k, ?_⟩
@@ -246,11 +248,11 @@ theorem odd_relIndex_inf_centralizer (hF : IsOddPrimePower (Nat.card F))
       (pGammaL2PGLStar F) inf_le_right pGammaL2PSLRange_le_pGLStar
     rw [Subgroup.inf_relIndex_left] at e1
     have hs := relIndex_pGammaL2PSLRange_pGLStar_le_two (F := F)
-    have hsne := relIndex_ne_zero_of_finite (pGammaL2PSLRange F) (pGammaL2PGLStar F)
+    have hsne := relIndex_ne_zero_of_finite' (pGammaL2PSLRange F) (pGammaL2PGLStar F)
     have hale : (pGammaL2PSLRange F).relIndex Y ≤
         (pGammaL2PSLRange F).relIndex (pGammaL2PGLStar F) :=
       Subgroup.relIndex_le_of_le_right inf_le_left hsne
-    have hane := relIndex_ne_zero_of_finite (pGammaL2PSLRange F) Y
+    have hane := relIndex_ne_zero_of_finite' (pGammaL2PSLRange F) Y
     by_cases hs1 : (pGammaL2PSLRange F).relIndex (pGammaL2PGLStar F) = 1
     · have ha1 : (pGammaL2PSLRange F).relIndex Y = 1 := by omega
       rw [ha1, one_mul] at e1
@@ -291,7 +293,7 @@ theorem odd_relIndex_inf_centralizer (hF : IsOddPrimePower (Nat.card F))
         rintro _ ⟨σ, hσ, rfl⟩
         simp only [x]
         rw [← mul_assoc, inr_mul_inl_comm hσ hδC, mul_assoc, mul_assoc, ← map_mul, ← map_mul,
-          ringEquiv_mul_comm]
+          LocalAnalysis.GLTheoremA.commute_ringEquiv]
       have hxP : x ∉ pGammaL2PSLRange F := by
         intro hx
         have h := pGammaL2PSLRange_le_pGLRange hx
@@ -319,21 +321,6 @@ section Conj
 variable {H : Type} [Group H] {F : Type} [Field F] [Finite F] {ι : H →* PGammaL2 F}
   {L E : Subgroup H} {S : Sylow 2 H}
 
-theorem map_conj_eq_of_normal {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal) (x : G) :
-    N.map (MulAut.conj x).toMonoidHom = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact hN.conj_mem n hn x
-  · intro n hn
-    refine ⟨x⁻¹ * n * x, ?_, ?_⟩
-    · simpa using hN.conj_mem n hn x⁻¹
-    · simp [MulAut.conj_apply, mul_assoc]
-
-theorem mem_smul_sylow_iff {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g y : G) :
-    y ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * y * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-    ← map_inv, MulAut.conj_apply, inv_inv]
-
 theorem IsLinearDecomposition.conj (hd : IsLinearDecomposition ι L E S) (g : H) :
     IsLinearDecomposition ((MulAut.conj (ι g)⁻¹).toMonoidHom.comp ι) L
       (E.map (MulAut.conj g).toMonoidHom) (g • S) where
@@ -341,7 +328,7 @@ theorem IsLinearDecomposition.conj (hd : IsLinearDecomposition ι L E S) (g : H)
   injective := (MulAut.conj (ι g)⁻¹).injective.comp hd.injective
   normal := hd.normal
   map_eq := by
-    rw [← Subgroup.map_map, map_conj_eq_of_normal
+    rw [← Subgroup.map_map, map_conj_of_normal
       (hd.isStandardLayer.normal hd.isOddPrimePower_card)]
     exact hd.map_eq
   isCyclic := ((E.equivMapOfInjective _ (MulAut.conj g).injective).isCyclic).mp hd.isCyclic
@@ -360,7 +347,7 @@ theorem IsLinearDecomposition.conj (hd : IsLinearDecomposition ι L E S) (g : H)
     simp [he1]
   sup_eq_top := by
     have h := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) hd.sup_eq_top
-    rwa [Subgroup.map_sup, map_conj_eq_of_normal hd.normal,
+    rwa [Subgroup.map_sup, map_conj_of_normal hd.normal,
       Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective] at h
   map_le_fieldRange := by
     rw [Subgroup.map_map]
@@ -376,7 +363,7 @@ theorem IsLinearDecomposition.conj (hd : IsLinearDecomposition ι L E S) (g : H)
     rintro _ ⟨e, he, rfl⟩
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    rw [SetLike.mem_coe, mem_smul_sylow_iff] at hy
+    rw [SetLike.mem_coe, mem_sylow_smul_iff] at hy
     have hcomm := Subgroup.mem_centralizer_iff.mp (hd.le_centralizer he) _ hy
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     calc y * (g * e * g⁻¹) = g * (g⁻¹ * y * g * e) * g⁻¹ := by group
@@ -463,7 +450,7 @@ theorem exists_isLinearDecomposition_of_embedding {H : Type} [Group H] [Finite H
       Subgroup.map_comap_eq_self hMle, hLidx]
     exact hY.mul hodd
   obtain ⟨S₀, hS₀⟩ :=
-    CFSG.Semidihedral.FixedFieldCentralizer.exists_sylow_le_of_odd_index YH hYHidx
+    exists_sylow_two_le_of_odd_index YH hYHidx
   have hd₀ : IsLinearDecomposition ι L E S₀ :=
     { isOddPrimePower_card := hF
       injective := hι
@@ -485,7 +472,7 @@ theorem exists_isLinearDecomposition_of_embedding {H : Type} [Group H] [Finite H
         exact (Subgroup.mem_centralizer_iff.mp hsZ _ heZ).symm }
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq H S₀ S
   refine ⟨_, _, hd₀.conj g, ?_⟩
-  rw [← Subgroup.map_map, Subgroup.map_comap_eq_self hMle, map_conj_eq_of_normal (hM.normal hF)]
+  rw [← Subgroup.map_map, Subgroup.map_comap_eq_self hMle, map_conj_of_normal (hM.normal hF)]
 
 theorem IsLinearDecomposition.relIndex_linearCore {H : Type} [Group H] {F : Type} [Field F]
     [Finite F] {ι : H →* PGammaL2 F} {L E : Subgroup H} {S : Sylow 2 H}
@@ -497,7 +484,7 @@ theorem IsLinearDecomposition.relIndex_linearCore {H : Type} [Group H] {F : Type
   · exact Or.inr (CFSG.GorensteinWalter.pGammaL2_psl_range_relIndex_pgl_eq_two F
       hd.isOddPrimePower_card)
   · have h1 := relIndex_pGammaL2PSLRange_pGLStar_le_two (F := F)
-    have h2 := relIndex_ne_zero_of_finite (pGammaL2PSLRange F) (pGammaL2PGLStar F)
+    have h2 := relIndex_ne_zero_of_finite' (pGammaL2PSLRange F) (pGammaL2PGLStar F)
     omega
 
 end CFSG.ABGDGroups

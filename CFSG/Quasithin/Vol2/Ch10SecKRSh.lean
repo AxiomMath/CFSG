@@ -5,7 +5,6 @@ public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
@@ -49,7 +48,7 @@ theorem false_of_nat_four (hN : Nat.card ↥K = 9999360) {U Z : Subgroup V}
     {π : ↥(Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) →* ↥K}
     (h : (FFModel.nat (Assembly.LowTwoRank.StatedSL 4 (ZMod 2))).RealizesVia K U Z π) : False := by
   have h1 := card_eq_of_nat_realizes1527d h
-  rw [hN, card_statedSL_four_zmod1527d] at h1
+  rw [hN, StatedAPI.card_statedSL_four_zmod_two] at h1
   norm_num at h1
 
 theorem alt_L5_of_b51 (h51 : AsB51) [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
@@ -83,7 +82,7 @@ theorem alt_L5_of_b51 (h51 : AsB51) [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
         inferInstanceAs (Finite ↥(Assembly.LowTwoRank.StatedSL 4 (ZMod 2)))
       have h1 := card_le_of_surjective1527d π hπ.1
       rw [hN] at h1
-      have h2 : Nat.card (FFModel.extSq (ZMod 2) 4).Gam = 20160 := card_statedSL_four_zmod1527d
+      have h2 : Nat.card (FFModel.extSq (ZMod 2) 4).Gam = 20160 := StatedAPI.card_statedSL_four_zmod_two
       rw [h2] at h1
       norm_num at h1
     · exact Or.inl h

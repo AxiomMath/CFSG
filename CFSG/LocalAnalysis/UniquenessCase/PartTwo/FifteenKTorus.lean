@@ -33,7 +33,7 @@ private theorem s15k_tor_factorization {N k e : ℕ} (hN : N ≠ 0) (h1 : 3 ^ e 
   have hv2 : N.factorization 3 < e + 1 := by
     by_contra hcon
     exact h2 ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hN).mpr (not_lt.mp hcon))
-  rw [Nat.factorization_mul hN (by positivity), Finsupp.add_apply, Nat.factorization_pow]
+  rw [Nat.factorization_mul hN (by positivity), add_apply, Nat.factorization_pow]
   simp [Nat.prime_two.factorization]
   omega
 

@@ -26,6 +26,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldAlign
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -46,59 +47,9 @@ theorem spBlock_empty : spBlock F (∅ : Finset (Fin n)) = ⊥ := by
   ext a b
   exact (mem_spBlock.mp hx) a b fun h => (Finset.notMem_empty (planeOf a) h.1).elim
 
-theorem spBlock_univ : spBlock F (Finset.univ : Finset (Fin n)) = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  exact mem_spBlock.mpr fun a b hab =>
-    (hab ⟨mem_planeCoords.mpr (Finset.mem_univ _), mem_planeCoords.mpr (Finset.mem_univ _)⟩).elim
-
 theorem lam_mem_spBlock_singleton (k : Fin n) (g : SL(2, F)) : lam k g ∈ spBlock F {k} := by
   rw [spBlock_singleton]
   exact ⟨g, statedSp_ext rfl⟩
-
-theorem eq_one_of_commute_of_mul_self_eq_one [CharP F 2] {g h : SL(2, F)}
-    (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) (hgh : h * g = g * h) (hh : h * h = 1) :
-    h = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hM : (h : Matrix (Fin 2) (Fin 2) F) * h = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, hh, Matrix.SpecialLinearGroup.coe_one]
-  have hC : (h : Matrix (Fin 2) (Fin 2) F) * g = g * h := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, hgh, Matrix.SpecialLinearGroup.coe_mul]
-  have hdet : (h : Matrix (Fin 2) (Fin 2) F).det = 1 := Matrix.SpecialLinearGroup.det_coe h
-  rw [Matrix.det_fin_two] at hdet
-  rw [Matrix.trace_fin_two] at htr
-  have e00 := congrFun (congrFun hM 0) 0
-  have e11 := congrFun (congrFun hM 1) 1
-  have c01 := congrFun (congrFun hC 0) 1
-  have c10 := congrFun (congrFun hC 1) 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq] at e00 e11 c01 c10
-  have hps : ((h : Matrix (Fin 2) (Fin 2) F) 0 0 - (h : Matrix (Fin 2) (Fin 2) F) 1 1) ^ 2 = 0 := by
-    linear_combination e00 + e11 - 2 * hdet -
-      2 * (h : Matrix (Fin 2) (Fin 2) F) 0 1 * (h : Matrix (Fin 2) (Fin 2) F) 1 0 * h2
-  have hpeq : (h : Matrix (Fin 2) (Fin 2) F) 0 0 = (h : Matrix (Fin 2) (Fin 2) F) 1 1 :=
-    sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp hps)
-  have hq : (h : Matrix (Fin 2) (Fin 2) F) 0 1 *
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 0 + (g : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-    linear_combination c01 - (g : Matrix (Fin 2) (Fin 2) F) 0 1 * hpeq +
-      (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (h : Matrix (Fin 2) (Fin 2) F) 0 1 * h2
-  have hr : (h : Matrix (Fin 2) (Fin 2) F) 1 0 *
-      ((g : Matrix (Fin 2) (Fin 2) F) 0 0 + (g : Matrix (Fin 2) (Fin 2) F) 1 1) = 0 := by
-    linear_combination c10 + (g : Matrix (Fin 2) (Fin 2) F) 1 0 * hpeq +
-      (g : Matrix (Fin 2) (Fin 2) F) 1 1 * (h : Matrix (Fin 2) (Fin 2) F) 1 0 * h2
-  have hq0 := (mul_eq_zero.mp hq).resolve_right htr
-  have hr0 := (mul_eq_zero.mp hr).resolve_right htr
-  have hp1 : (h : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := by
-    have hsq : ((h : Matrix (Fin 2) (Fin 2) F) 0 0 + 1) ^ 2 = 0 := by
-      linear_combination hdet + (h : Matrix (Fin 2) (Fin 2) F) 0 0 * hpeq +
-        (h : Matrix (Fin 2) (Fin 2) F) 1 0 * hq0 + ((h : Matrix (Fin 2) (Fin 2) F) 0 0 + 1) * h2
-    have h0 := (pow_eq_zero_iff two_ne_zero).mp hsq
-    rwa [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h0
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simpa using hp1
-  · simpa using hq0
-  · simpa using hr0
-  · simpa [← hpeq] using hp1
 
 theorem mem_spBlock_compl_singleton_of_commute_lam [CharP F 2] {i : Fin n} {g : SL(2, F)}
     (htr : (g : Matrix (Fin 2) (Fin 2) F).trace ≠ 0) {u : StatedSp n F}
@@ -129,7 +80,7 @@ theorem mem_spBlock_compl_singleton_of_commute_lam [CharP F 2] {i : Fin n} {g : 
   rw [spBlock_inf_spBlock, Finset.inter_compl, spBlock_empty, Subgroup.mem_bot] at hmem
   have hlam : ∀ x : SL(2, F), lam i x = longBlock F (m + 1) i x := fun x => statedSp_ext rfl
   have hh1 : h * h = 1 := longBlock_injective i (by rw [← hlam, ← hlam, hmem, map_one])
-  rw [hus, eq_one_of_commute_of_mul_self_eq_one htr hhg hh1, map_one, one_mul]
+  rw [hus, spEnd_eq_one_of_mul_self_of_commute htr hhg hh1, map_one, one_mul]
   exact he
 
 theorem mem_spBlock_compl_of_commute_lam [CharP F 2] {g : SL(2, F)}
@@ -250,31 +201,6 @@ variable {G : Type} [Group G] {p n : ℕ}
   Subgroup.closure {x | x ∈ ggBlockComm Bs eta T ⊓
     Subgroup.centralizer (ggBsCoordZeroOn Bs eta S : Set G) ∧ x * x = 1}
 
-private theorem map_conj_centralizer (H : Subgroup G) (g : G) :
-    (Subgroup.centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' := Subgroup.mem_centralizer_iff.mp hy
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    rintro _ ⟨h, hh, rfl⟩
-    show g * h * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * h * g⁻¹)
-    calc g * h * g⁻¹ * (g * y * g⁻¹) = g * (h * y) * g⁻¹ := by group
-      _ = g * (y * h) * g⁻¹ := by rw [hy' h hh]
-      _ = g * y * g⁻¹ * (g * h * g⁻¹) := by group
-  · intro hx
-    have hx' := Subgroup.mem_centralizer_iff.mp hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · refine Subgroup.mem_centralizer_iff.mpr ?_
-      intro h hh
-      have hc := hx' (g * h * g⁻¹) ⟨h, hh, rfl⟩
-      calc h * (g⁻¹ * x * g) = g⁻¹ * ((g * h * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * h * g⁻¹)) * g := by rw [hc]
-        _ = g⁻¹ * x * g * h := by group
-    · show g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
 theorem ggQTwoSmallBlock_map_conj {Bs : Subgroup G}
     {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))} {g : G}
     (hg : g ∈ Subgroup.normalizer (Bs : Set G)) {τ : Equiv.Perm (Fin n)}
@@ -285,7 +211,7 @@ theorem ggQTwoSmallBlock_map_conj {Bs : Subgroup G}
   have hM : (ggBlockComm Bs eta T ⊓ Subgroup.centralizer (ggBsCoordZeroOn Bs eta S : Set G)).map
       (MulAut.conj g).toMonoidHom = ggBlockComm Bs eta (τ '' T) ⊓
         Subgroup.centralizer (ggBsCoordZeroOn Bs eta (τ '' S) : Set G) := by
-    rw [Subgroup.map_inf _ _ _ hinj, ggBlockComm_map_conj hg hτ, map_conj_centralizer,
+    rw [Subgroup.map_inf _ _ _ hinj, ggBlockComm_map_conj hg hτ, shapeConj_map_centralizer,
       ggBsCoordZeroOn_map_conj hg hτ]
   rw [ggQTwoSmallBlock, ggQTwoSmallBlock, MonoidHom.map_closure, ← hM]
   congr 1

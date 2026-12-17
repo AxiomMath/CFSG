@@ -32,7 +32,7 @@ theorem Conf.false_of_y (c : Conf T L I t w J) (h37 : Vol2Native.A37ForSQTKCat)
       rw [hψdef, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at hj
       exact (MulEquiv.map_eq_one_iff e).mp hj
     have h2 : (j : G) ∈ pCoreOf 2 J := hCJ ▸ ⟨j.2, (hρ1 j).mp h1⟩
-    exact exists_two_pow_of_mem_pCoreOf h2
+    exact A6.L32HatC3.two_pow_of_mem_pCoreOf h2
   obtain ⟨x, hxL, hx7⟩ := exists_orderOf_seven eL
   have hyN : y ∈ Subgroup.normalizer (L : Set G) := conjugate_le_normalizer hyp c.ht hyLt
   have hyc : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
@@ -69,7 +69,7 @@ theorem Conf.mem_J_of_L4 (c : Conf T L I t w J) (h38 : Vol2Native.A38ForSQTKCat)
     le_sup_left.trans (le_normalizer_VI T L I J w)
   obtain ⟨eJ⟩ := nonempty_quotient_equiv hVe hJN hCJ e
   exact Conf.mem_J_of_orderOf_three' c h38 h318 h36' hE eJ
-    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (isQuasisimple_of_open' hq))
+    (CFSG.LocalCores.isQuasisimple_of_mulEquiv e (B1Red.isQuasisimple_of_open hq))
     (center_SL_eq_bot 4) three_dvd_card_SL4 two_le_pRank_SL4 hK7L4 hy hy3
 
 theorem Conf.false_of_case3_L4 (c : Conf T L I t w J)

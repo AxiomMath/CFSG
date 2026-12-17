@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.CertSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.Order
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.OrderM24
+import Certificates.Kernel.RouteP.M24Def.Glue
+import CFSG.Shared.Certificates.Data.RouteP.M24Defect
 
 public section
 
@@ -12,13 +14,6 @@ open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu CFSG.Sporadic.Bridge
   CFSG.Sporadic.Bridge.TwoGen Certificates.RouteP.M24Defect
 
 universe u v
-
-theorem wordProd_congr {G : Type*} [Group G] {x y : ℕ → G} {w : List (ℕ × Bool)}
-    (h : ∀ l ∈ w, x l.1 = y l.1) : wordProd x w = wordProd y w := by
-  unfold wordProd
-  congr 1
-  refine List.map_congr_left fun l hl => ?_
-  simp only [h l hl]
 
 theorem π_img2 {G H : Type*} [Group G] [Group H] (π : G →* H) {x y : G} {a b : H}
     (hx : π x = a) (hy : π y = b) (i : ℕ) : π (img2 x y i) = img2 a b i := by
@@ -115,7 +110,7 @@ theorem exists_mulEquiv_of_extData
     (hθπ : ∀ b : ↥B, X₀.π (θ b) = X.π b)
     (hθe : ∀ b : ↥B, X.π b = 1 → X₀.eT (θ b) = X.eT b) :
     ∃ Ψ : N ≃* N₀, (∀ x, X.π x = 1 → X₀.eT (Ψ x) = X.eT x) ∧ ∀ n, X₀.π (Ψ n) = X.π n := by
-  have hcheck : checkAll () = true := Certificates.certificate450210
+  have hcheck : checkAll () = true := CertificateChecks.KernelM24Def.checkAll_true
   obtain ⟨hrels, hC, hL, -⟩ := checkAll_spec hcheck
   obtain ⟨xa, hxa⟩ := X.π_surjective genA
   obtain ⟨xb, hxb⟩ := X.π_surjective genB
@@ -130,7 +125,7 @@ theorem exists_mulEquiv_of_extData
   have hmatch : ∀ r ∈ relWords, X.eT (wordProd (img2 (z 0 * xa) (z 1 * xb)) r) =
       X₀.eT (wordProd (img2 xa₀ xb₀) r) := fun r hr => by
     have h2 : wordProd (img2 (z 0 * xa) (z 1 * xb)) r = wordProd (fun i => z i * D.xt i) r :=
-      wordProd_congr fun l hl => img2_mul_of_lt z xa xb (relWords_letters r hr l hl)
+      ComponentClassification.GMS78.RuCz.wordProd_congr fun l hl => img2_mul_of_lt z xa xb (relWords_letters r hr l hl)
     exact (congrArg X.eT h2).trans (hz r hr)
   exact exists_mulEquiv_of_matching_defects X X₀ closure_genA_genB hxa' hxb' hxa₀ hxb₀
     (R := relWords) (wordProd_relWords hrels) hmatch

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2A8Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -89,17 +90,6 @@ theorem fu_mul_mem {Z Z' : Subgroup A} (hZ : Nat.card Z = 4) {a c z : A} (haZ : 
     (a := ⟨z, hzZ⟩) (b := ⟨c, hcZ⟩)).2 (iff_of_false
       (fun hz => hzZ' (Subgroup.mem_subgroupOf.1 hz))
       (fun hc => hcZ' (Subgroup.mem_subgroupOf.1 hc))))
-
-omit [Finite K] in
-theorem fu_mem_of_normalizer (P : Sylow 2 K) {w : K}
-    (hw : w ∈ normalizer ((P : Subgroup K) : Set K)) (hw2 : w * w = 1) :
-    w ∈ (P : Subgroup K) := by
-  have hp : IsPGroup 2 (zpowers w) := IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hw2))
-  have hmem : w ∈ zpowers w ⊓ normalizer (P : Set K) := Subgroup.mem_inf.2 ⟨mem_zpowers w, hw⟩
-  rw [hp.inf_normalizer_sylow P] at hmem
-  exact (Subgroup.mem_inf.1 hmem).2
 
 theorem fu_exists_c (h : Hyp ρ V Z) {k : K} (hk : k ∉ normalizer ((V : Subgroup K) : Set K)) :
     ∃ c ∈ Z, c ∉ Z.map (ρ k).toMonoidHom := by

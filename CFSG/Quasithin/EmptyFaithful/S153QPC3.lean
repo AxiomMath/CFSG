@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QPC1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Quasithin.QP
 open Matrix
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem exists_noncommuting_sl2 : ∃ s t : SpecialLinearGroup (Fin 2) F, s * t ≠ t * s := by
-  refine ⟨SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) 1,
-    SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide) 1, fun h => ?_⟩
-  have h1 := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at h1
-  simp [SpecialLinearGroup.transvection, Matrix.transvection, Matrix.mul_apply, Fin.sum_univ_two,
-    Matrix.single_apply, Matrix.one_apply] at h1
 
 theorem exists_scalar_of_abelian_normal [Finite F] (h4 : 4 ≤ Nat.card F) (Nb : Subgroup (GL (Fin 2) F))
     [Nb.Normal] (hab : ∀ a ∈ Nb, ∀ b ∈ Nb, a * b = b * a) {x : GL (Fin 2) F} (hx : x ∈ Nb) :

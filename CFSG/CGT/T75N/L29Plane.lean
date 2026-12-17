@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherInvariant
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,11 +18,6 @@ structure EqBij (σ : SpecialLinearGroup (Fin (m + 2)) F →* MulAut V)
     Φ (σ g v) = (g : Matrix (Fin (m + 2)) (Fin (m + 2)) F) *ᵥ Φ v
   bijective : Function.Bijective Φ
   map_one : Φ 1 = 0
-
-theorem X_mulVec {n : ℕ} {i j : Fin n} (hij : i ≠ j) (c : F) (x : Fin n → F) :
-    ((SpecialLinearGroup.transvection hij c : SpecialLinearGroup (Fin n) F) :
-      Matrix (Fin n) (Fin n) F) *ᵥ x = x + Pi.single i (c * x j) :=
-  transvection_mulVec c x
 
 theorem single_eq_zero_iff {n : ℕ} (i : Fin n) (c : F) : (Pi.single i c : Fin n → F) = 0 ↔ c = 0 :=
   ⟨fun h => by simpa using congrFun h i, fun h => by rw [h]; exact Pi.single_zero i⟩

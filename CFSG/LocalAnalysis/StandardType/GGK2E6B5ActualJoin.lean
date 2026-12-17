@@ -37,7 +37,7 @@ theorem K_only_E6_dependent_L_B5_join_raw
   let := Fact.mk (by norm_num : Nat.Prime 3)
   have hcfg : GGConfig 3 B Bs x L D J := hH.1
   have hxBs : x ∈ Bs := hcfg.tableB_facts.2.2.1
-  have hx1 : x ≠ 1 := l05nDD1_x_ne_one hH
+  have hx1 : x ≠ 1 := l6aF_x_ne_one hH
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hcfg.tableB_facts.2.2.2.1
   let xv : V := ι (Additive.ofMul (⟨x, hxBs⟩ : ↥Bs))
   have hxv : xv ≠ 0 := by
@@ -51,7 +51,7 @@ theorem K_only_E6_dependent_L_B5_join_raw
     have hmem : φ i ∈ ggAutomizer L Bs := by
       rw [hclos]
       exact Subgroup.subset_closure (Set.mem_range_self i)
-    have hfix := ggResI_automizer_fix hxBs hLx (φ i) hmem
+    have hfix := ggResII_automizer_fix hxBs hLx (φ i) hmem
     have hfixlin : ggLin (p := 3) ι (φ i) xv = xv := by
       dsimp only [xv]
       exact (ggLin_fix_iff (p := 3) ι (φ i) ⟨x, hxBs⟩).mp hfix
@@ -70,7 +70,7 @@ theorem K_only_E6_dependent_L_B5_join_raw
   have hMK' : MK.reindex e5.symm = CoxeterMatrix.B 5 := by
     rw [hMK]
     ext i j
-    simp [CoxeterMatrix.reindex_apply]
+    simp
   have hC' : GGIntCartan (CoxeterMatrix.B 5)
       (Matrix.reindex e5.symm e5.symm CK) := by
     simpa [hMK'] using hCK.reindex e5.symm

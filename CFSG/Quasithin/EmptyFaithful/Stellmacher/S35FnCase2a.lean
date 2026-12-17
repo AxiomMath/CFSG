@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35FnChart
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35FnA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35FnCfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,17 +25,6 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 open S35.Std
 
 omit [Finite G] in
-theorem le_normalizer_of_conj {K N : Subgroup G} (h : ∀ x ∈ K, ∀ y ∈ N, x * y * x⁻¹ ∈ N) :
-    K ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  convert this using 1
-  group
-
-omit [Finite G] in
 theorem comm_mem_of_mem_normalizer {N : Subgroup G} {b v : G} (hv : v ∈ N)
     (hb : b ∈ Subgroup.normalizer (N : Set G)) : ⁅v, b⁆ ∈ N := by
   rw [commutatorElement_def]
@@ -44,8 +35,8 @@ theorem comm_mem_of_mem_normalizer {N : Subgroup G} {b v : G} (hv : v ∈ N)
 
 theorem Qv_le_normalizer_Zl (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false)
     (hl : l ∈ nbrs β) : Qv β ≤ Subgroup.normalizer (Zv l : Set G) := by
-  refine le_normalizer_of_conj fun q hq z hz => ?_
-  have hzV : z ∈ Vn β := Zv_le_Vn hl hz
+  refine CFSG.le_normalizer_of_conj fun q hq z hz => ?_
+  have hzV : z ∈ Vn β := S34.Zv_le_Vn_nbr hl hz
   have h1 : ⁅z, q⁆ ∈ Zv β := by
     rw [← comm_Vn_Qv hS hβ]
     exact Subgroup.commutator_mem_commutator hzV hq
@@ -90,7 +81,7 @@ theorem case2a (hS : Sit H M S) (hF : ChartFacts H M) (h8a : Claim8a H M) (h10 :
     (Zα'_le_stab_of_dist hS hL (by rw [CosetGeom.dist_self]; exact Nat.zero_le _)).trans
       (Vn_normal β)
   have hBW : B ≤ Subgroup.normalizer (Wl l : Set G) := by
-    refine le_normalizer_of_conj fun x hx w hw => ?_
+    refine CFSG.le_normalizer_of_conj fun x hx w hw => ?_
     have hxβ : x ∈ stab β := hαβ (hB hx)
     have hwW : w ∈ Wb β ⊓ stab α' := ⟨hWl_le hw, hW hw⟩
     have h1 : ⁅w, x⁆ ∈ Zv α' ⊔ ⁅Vn β, B⁆ := hcB (Subgroup.commutator_mem_commutator hwW hx)

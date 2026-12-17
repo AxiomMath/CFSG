@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 public import CFSG.RankThree.GF2n.Smith81.TiLemmaF
 public import CFSG.RankThree.GF2n.Stroth80.Sec4Basic
 public import CFSG.RankThree.GF2n.Smith81.Sec115Dim
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,12 +43,7 @@ theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.Lgen_le_H0 (hc : Ctx M Q Z B) :
 omit [Finite G] in
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.Q_le_Lgen (_hc : Ctx M Q Z B) :
     Q ≤ Lgen M (LB M Q B) :=
-  le_sup_left.trans (le_Lgen_self M (LB M Q B))
-
-omit [Finite G] in
-theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.Lgen_le_M (hc : Ctx M Q Z B) :
-    Lgen M (LB M Q B) ≤ M :=
-  Lgen_le hc.LB_le_M
+  le_sup_left.trans (le_Lgen_aux M (LB M Q B))
 
 omit [Finite G] in
 theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.mem_Lgen_conj (_hc : Ctx M Q Z B) {m s : G}
@@ -422,7 +418,7 @@ theorem no_trivial_second_factor (hc : Ctx M Q Z B) (hw : Width Q Z 2)
     rw [h4] at h1
     nlinarith
   have haM : a ∈ M := hc.LB_le_M haL
-  have haS : a ∈ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B) haL
+  have haS : a ∈ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B) haL
   set a' : ↥(Lgen M (LB M Q B)) := ⟨a, haS⟩ with ha'def
   have ha2Q : a ^ 2 ∈ Q := hc.sq_mem_Q_of_mem_LB haL
   have hg1 : p₁ a' ≠ 1 := fun h => haQ (hp₁ a' h)
@@ -664,7 +660,7 @@ theorem D2Data.exists_ctx_line (D : D2Data Q Z M₀ φS) (hc : Ctx M Q Z B) (hSM
     {c : Fin 2 → K} (hc0 : c ≠ 0) :
     ∃ A : Subgroup G, Ctx M Q Z A ∧
       ∀ v, v ∈ M₀.img A ↔ ∃ μ : K, v = μ • D.Θ.symm (D2.tw D.σ c) := by
-  obtain ⟨g, hg⟩ := D2.exists_sl_mulVec_eq hc₁ hc0
+  obtain ⟨g, hg⟩ := CFSG.exists_SL_mulVec_eq hc₁ hc0
   obtain ⟨m, hm⟩ := D.surj g
   have hmM : (m : G) ∈ M := hSM m.2
   have hkey : ∀ μ : K, φS m (μ • D.Θ.symm (D2.tw D.σ c₁)) = μ • D.Θ.symm (D2.tw D.σ c) := by

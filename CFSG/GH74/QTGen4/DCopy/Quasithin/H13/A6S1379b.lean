@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1379b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1357
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 

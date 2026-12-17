@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.ChevalleyPerm
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 

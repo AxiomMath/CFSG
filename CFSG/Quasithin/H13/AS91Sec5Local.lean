@@ -56,7 +56,7 @@ theorem mem_ptsL_iff (y : G ⧸ c.G1) : y ∈ c.ptsL ↔ ∃ g ∈ c.G2, (g : G 
 
 theorem x0_mem_ptsL : c.x0 ∈ c.ptsL := basePt_mem_objOf_base c.G1 c.G2
 
-theorem stab_x0 : stabilizer G c.x0 = c.G1 := stabilizer_mk_one c.G1
+theorem stab_x0 : stabilizer G c.x0 = c.G1 := MulAction.stabilizer_quotient c.G1
 
 theorem card_ptsL : Nat.card c.ptsL = 5 := by
   have h1 : c.ptsL = MulAction.orbit ↥c.G2 c.x0 := by

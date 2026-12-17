@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328
 public import CFSG.Quasithin.Vol2.Ch3T325A
 public import CFSG.Quasithin.Vol2.Ch3T325G
+import CFSG.Shared.Quasithin.Background.F918P6
 
 public section
 
@@ -14,28 +15,6 @@ open scoped IsMulCommutative Pointwise
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem mem_cComp_of_quasisimple {K X : Subgroup G} (hq : CFSG.IsQuasisimple ↥K)
-    (hK : IsSubnormal K X) : K ∈ cComp X := by
-  have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hq.1
-  refine ⟨?_, hperf, hK, ?_⟩
-  · intro hb
-    have := CFSG.LocalCores.isQuasisimple_nontrivial hq
-    exact (Subgroup.nontrivial_iff_ne_bot K).mp this hb
-  · intro K' hlt hne hperf' hsub
-    have hKX : K ≤ X := A3.subnormal_le hK
-    have hsubK : IsSubnormal K' K := A3.subnormal_of_le_of_le hsub hlt.le hKX
-    obtain ⟨P, hPK, hPn, hK'P⟩ := A3.subnormal_exists_normal_of_lt hsubK hlt
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hPn with h1 | h1
-    · exact absurd (Subgroup.subgroupOf_eq_top.mp h1) (not_le_of_gt hPK)
-    · apply hne
-      rw [← hperf', Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
-      intro x hx
-      have hxP : x ∈ P := hK'P hx
-      have hxc := Subgroup.mem_center_iff.mp
-        (h1 (show (⟨x, hPK.le hxP⟩ : ↥K) ∈ P.subgroupOf K from hxP))
-      refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-      exact congrArg Subtype.val (hxc ⟨y, hlt.le hy⟩)
 
 theorem map_subgroupOf_conjAct {A X H : Subgroup G} (hXH : X ≤ H)
     (hH : H ≤ Subgroup.normalizer (A : Set G)) :

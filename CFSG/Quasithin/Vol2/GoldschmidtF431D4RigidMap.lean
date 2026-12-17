@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA18Rig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,21 +55,11 @@ theorem amalgamRigid_map {D D' : Type} [Group D] [Group D'] (e : D ≃* D') {P�
     rw [this]
     simp
 
-theorem map_equiv_then_symm {D D' : Type} [Group D] [Group D'] (e : D ≃* D')
-    (P : Subgroup D) : (P.map e.toMonoidHom).map e.symm.toMonoidHom = P := by
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    simpa using hz
-  · intro hx
-    exact ⟨e x, ⟨x, hx, rfl⟩, by simp⟩
-
 theorem amalgamRigid_of_map {D D' : Type} [Group D] [Group D'] (e : D ≃* D')
     {P₁ P₂ : Subgroup D}
     (h : S1421QA18.AmalgamRigid (P₁.map e.toMonoidHom) (P₂.map e.toMonoidHom)) :
     S1421QA18.AmalgamRigid P₁ P₂ := by
   have := amalgamRigid_map e.symm h
-  rwa [map_equiv_then_symm, map_equiv_then_symm] at this
+  rwa [map_symm_map_equiv, map_symm_map_equiv] at this
 
 end CFSG.Quasithin.D4Hex

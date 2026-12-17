@@ -342,11 +342,11 @@ theorem exists_normal_form (B : BilinForm F V) (halt : ∀ x, B x x = 0)
         LinearMap.ker ((a : V →ₗ[F] V) - LinearMap.id) :=
       Submodule.span_le.mpr fun z hz => by
         rw [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply,
-          LinearEquiv.coe_coe, hcon z hz, sub_self]
+          LinearEquiv.coe_toLinearMap, hcon z hz, sub_self]
     have hfix : ∀ v, a v = v := fun v => by
       have hv : v ∈ LinearMap.ker ((a : V →ₗ[F] V) - LinearMap.id) :=
         hle (by rw [hspan]; exact Submodule.mem_top)
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
         sub_eq_zero] at hv
       exact hv
     apply hu0
@@ -697,7 +697,7 @@ theorem exists_symp_basis_subfield [Finite F] [CharP F 2] (B : BilinForm F V)
     exact hf
   refine ⟨b, hbg, fun g hg i j => ?_⟩
   rw [LinearMap.toMatrix_apply, repr_antidiag B b hbg _ i, hb]
-  simp only [hf_def, LinearEquiv.coe_coe, map_smul, LinearMap.smul_apply,
+  simp only [hf_def, LinearEquiv.coe_toLinearMap, map_smul, LinearMap.smul_apply,
     smul_eq_mul]
   rw [← mul_assoc, ← hs]
   exact hval _ (he _) _ (hGI g hg _ (he j))

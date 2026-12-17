@@ -56,21 +56,6 @@ theorem commutator_commutator_le {X Y Z N E : Subgroup G}
         (Subgroup.le_normalizer_iff_commutator_le_right.mp hXE)
     exact (Subgroup.commutator_mono h1 le_rfl).trans hEY
 
-theorem conj_mem_commutator {A B : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ A)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ B) : ∀ c ∈ ⁅A, B⁆, g * c * g⁻¹ ∈ ⁅A, B⁆ := by
-  have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj g).toMonoidHom ⁅a, b⁆ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [commutatorElement_def, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
-        MulAut.conj_apply]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hA a ha) (hB b hb)
-  intro c hc
-  exact hle hc
-
 @[expose] def commSpan (Z Q : Subgroup G) (b : G) : Subgroup G :=
   Subgroup.closure ((Z : Set G) ∪ {c | ∃ q ∈ Q, c = ⁅b, q⁆})
 
@@ -159,19 +144,5 @@ theorem exists_card_le [Finite G] {R V : Subgroup G} (hV : ∀ u ∈ V, ∀ w �
     _ ≤ (R : Set G).ncard + (R : Set G).ncard := by
         exact Nat.add_le_add_left (Set.ncard_image_le (R : Set G).toFinite) _
     _ = 2 * (R : Set G).ncard := by ring
-
-theorem inv_mul_mem_of_relIndex_eq_two {N K : Subgroup G} (h : N.relIndex K = 2) {q t : G}
-    (hq : q ∈ K) (ht : t ∈ K) (hqN : q ∉ N) (htN : t ∉ N) : t⁻¹ * q ∈ N := by
-  obtain ⟨a, ha, hx⟩ := Subgroup.relIndex_eq_two_iff'.mp h
-  have h1 : a * q ∈ N := by
-    rcases hx q hq with ⟨h1, _⟩ | ⟨h2, _⟩
-    · exact h1
-    · exact absurd h2 hqN
-  have h2 : a * t ∈ N := by
-    rcases hx t ht with ⟨h1, _⟩ | ⟨h2, _⟩
-    · exact h1
-    · exact absurd h2 htN
-  have := N.mul_mem (N.inv_mem h2) h1
-  simpa [mul_assoc] using this
 
 end CFSG.Quasithin.F53.Stellmacher.S35.C56

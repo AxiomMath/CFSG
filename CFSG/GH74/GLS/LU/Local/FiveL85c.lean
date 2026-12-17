@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL85b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K�
 theorem Cfg2.R2_le_normalizer' (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) {A : Subgroup G}
     (hA : XB t X₁ ≤ A) (hAR : A ≤ RR t X₁) : RR t X₁ ≤ normalizer (A : Set G) := by
   intro r hr
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro a ha
   have h1 : r * a * r⁻¹ * a⁻¹ ∈ A := hA (c.z_inv_R.2 r hr a (hAR ha))
   have : r * a * r⁻¹ = (r * a * r⁻¹ * a⁻¹) * a := by group
@@ -29,7 +32,7 @@ theorem Cfg3.u_inv_XY (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
   intro w hw
   have hcomm : ∀ a ∈ XB t X₁, ∀ b ∈ Y, a * b = b * a := fun a ha b hb =>
     c.XX_comm a ((le_sup_right : XB t X₁ ≤ XX t X₁) ha) b hb
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hcomm).mp hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hw
   have h1 := c.u_inv_X2 a ha
   have h2 : u * b * u⁻¹ = b⁻¹ := c.b83.u_inv b (Subgroup.mem_sup_right hb)
   have e : u * (a * b) * u⁻¹ = (u * a * u⁻¹) * (u * b * u⁻¹) := by group
@@ -49,7 +52,7 @@ theorem Cfg3.XY_inf_Cu (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
       _ = w := by group
   have h3 : w = w⁻¹ := h2.symm.trans h1
   have h5 : w ^ 5 = 1 := by
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute (A := XB t X₁) (B := Y)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute (A := XB t X₁) (C := Y)
       (fun a ha b hb => c.XX_comm a ((le_sup_right : XB t X₁ ≤ XX t X₁) ha) b hb)).mp hw
     have hab : Commute a b := c.XX_comm a ((le_sup_right : XB t X₁ ≤ XX t X₁) ha) b hb
     rw [hab.mul_pow, pow_five_of_card c.card_X2 ha, c.b83.Y_ab.2 b hb, one_mul]
@@ -75,7 +78,7 @@ theorem Cfg3.card_D5 (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
     Nat.card ↥(XB t X₁ ⊔ Y ⊔ cjL w₁ Y : Subgroup G) = 5 ^ 5 := by
   have hY'N : cjL w₁ Y ≤ normalizer ((XB t X₁ ⊔ Y : Subgroup G) : Set G) :=
     c.Yw_le_RR.trans (c.R2_le_normalizer' (le_sup_left : XB t X₁ ≤ XB t X₁ ⊔ Y) c.XY_le_RR)
-  have h := card_sup_mul_card_inf' hY'N
+  have h := nfCard_sup_mul_card_inf hY'N
   have hinf : cjL w₁ Y ⊓ (XB t X₁ ⊔ Y) = ⊥ := by
     rw [eq_bot_iff, ← c.XY_inf_Cu]
     intro w ⟨hw1, hw2⟩
@@ -204,24 +207,24 @@ theorem Cfg3.RR_le_D5 (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
       _ = a := by group
   have hu_D : u ∈ normalizer (D : Set G) := by
     refine normalizer_sup_of (normalizer_sup_of ?_ ?_) ?_
-    · apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro a ha; rw [c.u_inv_X2 a ha]; exact inv_mem ha
-    · apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro a ha; rw [c.b83.u_inv a (Subgroup.mem_sup_right ha)]; exact inv_mem ha
-    · apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro a ha; rw [c.u_cent_Yw a ha]; exact ha
   have huz_D : u * z ∈ normalizer (D : Set G) := by
     refine normalizer_sup_of (normalizer_sup_of ?_ ?_) ?_
-    · apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro a ha
       have e : u * z * a * (u * z)⁻¹ = u * (z * a * z⁻¹) * u⁻¹ := by group
       rw [e, hX_comm_z a ha, c.u_inv_X2 a ha]; exact inv_mem ha
-    · apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro a ha
       have e : u * z * a * (u * z)⁻¹ = u * (z * a * z⁻¹) * u⁻¹ := by group
       have e2 : u * a⁻¹ * u⁻¹ = (u * a * u⁻¹)⁻¹ := by group
       rw [e, c.z_inv_Y a ha, e2, c.b83.u_inv a (Subgroup.mem_sup_right ha), inv_inv]; exact ha
-    · apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    · apply mem_normalizer_of_forall
       intro a ha
       have e : u * z * a * (u * z)⁻¹ = u * (z * a * z⁻¹) * u⁻¹ := by group
       have e2 : u * a⁻¹ * u⁻¹ = (u * a * u⁻¹)⁻¹ := by group

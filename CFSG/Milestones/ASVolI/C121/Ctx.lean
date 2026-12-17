@@ -3,6 +3,7 @@ module
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.Milestones.ASVolI.C1
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -101,21 +102,21 @@ theorem H_le_normalizer : burnsideC121_H X T Y ≤ Subgroup.normalizer (Y : Set 
 
 theorem P_sylow : IsSylowTwoOf (burnsideC121_P X R T Y) (burnsideC121_H X T Y) := by
   rw [CFSG.ASVolI.burnsideC121_YCtx.H_eq]
-  refine CFSG.Quasithin.C124.L2.isSylowTwoOf_sup_of_normalizing c.P_le_normalizer c.P_pGroup ?_
+  refine S151S4.sylow_sup_of_normalizes c.P_le_normalizer c.P_pGroup ?_
   rw [c.P_inf_Y]
   exact c.hY.sylow
 
 theorem baum_R : baum R = baum T := (baum_eq_of_le c.SR c.RT).symm
 
 theorem thompsonJ_R : thompsonJ R = thompsonJ T :=
-  (B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum T).trans c.SR) c.RT)
+  (GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' T).trans c.SR) c.RT)
 
 theorem thompsonJ_R_le_S : thompsonJ R ≤ baum T := by
   rw [c.thompsonJ_R]
-  exact B6.thompsonJ_le_baum T
+  exact C5.thompsonJ_le_baum' T
 
 theorem thompsonJ_P : thompsonJ (burnsideC121_P X R T Y) = thompsonJ R :=
-  (B6.thompsonJ_eq_of_le (c.thompsonJ_R_le_S.trans CFSG.ASVolI.burnsideC121_YCtx.S_le_P) c.P_le_R)
+  (GammaExtra.thompsonJ_eq_of_le (c.thompsonJ_R_le_S.trans CFSG.ASVolI.burnsideC121_YCtx.S_le_P) c.P_le_R)
 
 theorem baum_P : baum (burnsideC121_P X R T Y) = baum T := by
   rw [← c.baum_R]
@@ -143,7 +144,7 @@ theorem P_le_normalizer_W : burnsideC121_P X R T Y ≤ Subgroup.normalizer (W : 
   (CFSG.ASVolI.burnsideC121_YCtx.P_le_H (X := X) (R := R) (T := T) (Y := Y)).trans c.H_le_normalizer_W
 
 theorem pCore_H_le_centralizer : pCoreOf 2 (burnsideC121_H X T Y) ≤
-    Subgroup.centralizer (W : Set Ω) := C124.pCoreOf_le_centralizer c.W_red
+    Subgroup.centralizer (W : Set Ω) := H13.U3.pCoreOf_le_centralizer_of_reduced c.W_red
 
 omit [Finite Ω] in
 theorem W_le_pCore_H : W ≤ pCoreOf 2 (burnsideC121_H X T Y) := C124.le_pCoreOf_of_reduced c.W_red
@@ -156,12 +157,12 @@ theorem pCore_Y_le_pCore_H : pCoreOf 2 Y ≤ pCoreOf 2 (burnsideC121_H X T Y) :=
 theorem pCore_Y_le_centralizer : pCoreOf 2 Y ≤ Subgroup.centralizer (W : Set Ω) :=
   c.pCore_Y_le_pCore_H.trans c.pCore_H_le_centralizer
 
-theorem pCore_Y_le_RY : pCoreOf 2 Y ≤ R ⊓ Y := B6.pCoreOf_two_le_of_isSylowTwoOf c.hY.sylow
+theorem pCore_Y_le_RY : pCoreOf 2 Y ≤ R ⊓ Y := Quasithin.pCoreOf_le_of_isSylowTwoOf c.hY.sylow
 
 theorem pCore_Y_le_P : pCoreOf 2 Y ≤ burnsideC121_P X R T Y := c.pCore_Y_le_RY.trans burnsideC121_YCtx.RY_le_P
 
 theorem pCore_H_le_P : pCoreOf 2 (burnsideC121_H X T Y) ≤ burnsideC121_P X R T Y :=
-  B6.pCoreOf_two_le_of_isSylowTwoOf c.P_sylow
+  Quasithin.pCoreOf_le_of_isSylowTwoOf c.P_sylow
 
 omit [Finite Ω] in
 theorem H_prod : ∀ x ∈ burnsideC121_H X T Y, ∃ y ∈ Y, ∃ p ∈ burnsideC121_P X R T Y, x = y * p := by

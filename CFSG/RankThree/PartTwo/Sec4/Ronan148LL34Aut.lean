@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LL34A5
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LL34Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,32 +17,11 @@ section Inn
 
 variable {X : Type*} [Group X]
 
-theorem inn_normal : (MulAut.conj : X →* MulAut X).range.Normal := by
-  constructor
-  rintro _ ⟨x, rfl⟩ φ
-  refine ⟨φ x, ?_⟩
-  ext y
-  simp [MulAut.mul_apply, MulAut.inv_def, MulAut.conj_apply]
-
-theorem conj_injective_of_center (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut X => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  rw [hZ, Subgroup.mem_bot] at hxZ
-  exact hxZ
-
 end Inn
 
 theorem factorization_mulAut_three : (241920 : ℕ).factorization 3 = 3 := by
   rw [show (241920 : ℕ) = 3 ^ 3 * 8960 by norm_num,
-    Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -51,7 +32,7 @@ variable {k : Type} [Field k] (hk : Nat.card k = 4) {X : Type} [Group X]
 include hk χ hZ
 
 theorem l34_card_inn : Nat.card (MulAut.conj : X →* MulAut X).range = 20160 := by
-  rw [← Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center hZ)).toEquiv,
+  rw [← Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).toEquiv,
     l34_card hk χ]
 
 theorem l34_card_quot_inn :
@@ -65,13 +46,13 @@ theorem inf_inn_card_eq_three {B : Subgroup (MulAut X)} (hB : CFSG.Assembly.IsEl
     (hαI : α ∉ (MulAut.conj : X →* MulAut X).range) :
     Nat.card (B ⊓ (MulAut.conj : X →* MulAut X).range : Subgroup (MulAut X)) = 3 ∧
       ∀ x ∈ B, ∃ i : ℤ, α ^ i * x ∈ (MulAut.conj : X →* MulAut X).range := by
-  have := inn_normal (X := X)
+  have := mulAut_conj_range_normal (K := X)
   have := l34_mulAut_finite hk χ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set I := (MulAut.conj : X →* MulAut X).range with hI
   set q : MulAut X →* MulAut X ⧸ I := QuotientGroup.mk' I with hq
   have hker : q.ker = I := QuotientGroup.ker_mk' I
-  have h1 := card_map_mul_card_inf_ker q B
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker q B
   rw [hker, hB9] at h1
   have hd9 : Nat.card (B.map q) ∣ 9 := hB9 ▸ B.card_map_dvd q
   have hd12 : Nat.card (B.map q) ∣ 12 :=
@@ -103,7 +84,7 @@ theorem false_of_inner_commute {B : Subgroup (MulAut X)} (hB : CFSG.Assembly.IsE
     (hαI : α ∉ (MulAut.conj : X →* MulAut X).range)
     (hcomm : ∀ x : X, x ^ 3 = 1 → MulAut.conj x ∈ Subgroup.normalizer (B : Set (MulAut X)) →
       MulAut.conj x * α = α * MulAut.conj x) : False := by
-  have := inn_normal (X := X)
+  have := mulAut_conj_range_normal (K := X)
   have := l34_mulAut_finite hk χ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set I := (MulAut.conj : X →* MulAut X).range with hI
@@ -124,7 +105,7 @@ theorem false_of_inner_commute {B : Subgroup (MulAut X)} (hB : CFSG.Assembly.IsE
   set q : MulAut X →* MulAut X ⧸ I := QuotientGroup.mk' I with hq
   have hker : q.ker = I := QuotientGroup.ker_mk' I
   have hRI9 : Nat.card ((R : Subgroup (MulAut X)) ⊓ I : Subgroup (MulAut X)) = 9 := by
-    have h1 := card_map_mul_card_inf_ker q (R : Subgroup (MulAut X))
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker q (R : Subgroup (MulAut X))
     rw [hker, hR27] at h1
     have hd27 : Nat.card ((R : Subgroup (MulAut X)).map q) ∣ 27 :=
       hR27 ▸ (R : Subgroup (MulAut X)).card_map_dvd q
@@ -154,7 +135,7 @@ theorem false_of_inner_commute {B : Subgroup (MulAut X)} (hB : CFSG.Assembly.IsE
     omega
   obtain ⟨y, rfl⟩ := hnRI.2
   set Q : Subgroup X := (R : Subgroup (MulAut X)).comap (MulAut.conj : X →* MulAut X) with hQdef
-  have hQ : IsPGroup 3 Q := R.isPGroup.comap_of_injective _ (conj_injective_of_center hZ)
+  have hQ : IsPGroup 3 Q := R.isPGroup.comap_of_injective _ (conj_injective_of_center_bot hZ)
   have hyQ : y ∈ Q := hnRI.1
   have hy3 : y ^ 3 = 1 := l34_pow_three hk χ hQ hyQ
   have hn3 : MulAut.conj y ^ 3 = 1 := by rw [← map_pow, hy3, map_one]

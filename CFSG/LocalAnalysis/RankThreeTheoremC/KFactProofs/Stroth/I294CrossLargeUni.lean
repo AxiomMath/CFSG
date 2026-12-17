@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossL
 import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294OuterDiagRank
+import CFSG.Mathlib.NumberTheory.SumTwoSquares
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -26,48 +28,12 @@ theorem field (hL : Nat.card L = (ℓ ^ f) ^ 2) :
   have := Fintype.ofFinite L
   exact exists_unitaryFieldData L (by rw [Fintype.card_eq_nat_card]; exact hL)
 
-theorem two_le (hL : Nat.card L = (ℓ ^ f) ^ 2) : 2 ≤ ℓ ^ f := by
-  have h1 : 1 < Nat.card L := Finite.one_lt_card
-  rw [hL] at h1
-  by_contra h
-  have h2 : ℓ ^ f ≤ 1 := by omega
-  have h3 : (ℓ ^ f) ^ 2 ≤ 1 := by
-    calc (ℓ ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-      _ = 1 := by norm_num
-  omega
-
-theorem exp_pos (hp : r.Prime) {q : ℕ} (hq2 : 2 ≤ q) (hpq : ¬ r ∣ q) :
-    1 ≤ padicValInt r ((-(q : ℤ)) ^ orderOf (-(q : ZMod r)) - 1) := by
-  have : Fact r.Prime := ⟨hp⟩
-  have hne0 : (-(q : ZMod r)) ≠ 0 :=
-    neg_ne_zero.2 (fun h => hpq ((ZMod.natCast_eq_zero_iff q r).1 h))
-  have hepos : 0 < orderOf (-(q : ZMod r)) := by
-    rw [orderOf_pos_iff]
-    exact isOfFinOrder_iff_pow_eq_one.2
-      ⟨r - 1, by have := hp.two_le; omega, ZMod.pow_card_sub_one_eq_one hne0⟩
-  have hdvd : (r : ℤ) ∣ (-(q : ℤ)) ^ orderOf (-(q : ZMod r)) - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    have hx : (-(q : ZMod r)) ^ orderOf (-(q : ZMod r)) = 1 := pow_orderOf_eq_one _
-    push_cast
-    exact sub_eq_zero.2 hx
-  have hne : (-(q : ℤ)) ^ orderOf (-(q : ZMod r)) - 1 ≠ 0 := by
-    intro h
-    have h1 : (-(q : ℤ)) ^ orderOf (-(q : ZMod r)) = 1 := sub_eq_zero.1 h
-    have h2 := congrArg Int.natAbs h1
-    rw [Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_natCast, Int.natAbs_one] at h2
-    have h3 : q = 1 := (Nat.pow_eq_one.1 h2).resolve_right (by omega)
-    omega
-  rcases (padicValInt_dvd_iff 1 ((-(q : ℤ)) ^ orderOf (-(q : ZMod r)) - 1)).1
-      (by simpa using hdvd) with h | h
-  · exact absurd h hne
-  · exact h
-
 theorem commOrRank_GU (hp : r.Prime) (h5 : 5 ≤ r) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hpq : ¬ r ∣ ℓ ^ f) (hn : 1 ≤ n) : I294Large.CommOrRank r ↥(StatedGU n (ℓ ^ f) L) := by
   have : Fact r.Prime := ⟨hp⟩
   have := Fintype.ofFinite L
   have hLc : Fintype.card L = (ℓ ^ f) ^ 2 := by rw [Fintype.card_eq_nat_card]; exact hL
-  exact I294Large.CommOrRank.of_sylow_sigmaModel hp (exp_pos hp (two_le hL) hpq)
+  exact I294Large.CommOrRank.of_sylow_sigmaModel hp (qsPSU_exp_pos hp (WeakClosureHeis.psu_two_le hL) hpq)
     (fun P => sylow_GU (hp.odd_of_ne_two (by omega)) L hLc hpq hn P)
 
 @[expose] noncomputable def det (n q : ℕ) (L : Type) [Field L] : ↥(StatedGU n q L) →* Lˣ :=
@@ -77,13 +43,6 @@ omit [Finite L] in
 theorem det_val {q : ℕ} (g : ↥(StatedGU n q L)) :
     ((det n q L g : Lˣ) : L) = ((g : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det := rfl
 
-omit [Finite L] in
-theorem mem_statedSU_iff (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n)
-    (A : GL (Fin n) L) :
-    A ∈ StatedSU n (ℓ ^ f) L ↔ (A : Matrix (Fin n) (Fin n) L).det = 1 ∧
-      ((A : Matrix (Fin n) (Fin n) L).map (· ^ ℓ ^ f))ᵀ * (A : Matrix (Fin n) (Fin n) L) = 1 :=
-  Set.ext_iff.1 (CFSG.LinearGroups.unitary_scalar_kernel hℓ hL hn).1 A
-
 theorem subgroupOf_eq_ker (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n) :
     (StatedSU n (ℓ ^ f) L).subgroupOf (StatedGU n (ℓ ^ f) L) = (det n (ℓ ^ f) L).ker := by
   obtain ⟨f', hq, h⟩ := field hL
@@ -91,7 +50,7 @@ theorem subgroupOf_eq_ker (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (
   rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
   constructor
   · intro hg
-    exact Units.ext (by rw [det_val]; exact ((mem_statedSU_iff hℓ hL hn _).1 hg).1)
+    exact Units.ext (by rw [det_val]; exact ((UniquenessCase.UCK.qsPSU_mem_statedSU_iff hℓ hL hn _).1 hg).1)
   · intro hg
     exact mem_statedSU_of_mem_statedGU h hq g.2 (by rw [← det_val, hg]; rfl)
 

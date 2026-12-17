@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupA7
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 

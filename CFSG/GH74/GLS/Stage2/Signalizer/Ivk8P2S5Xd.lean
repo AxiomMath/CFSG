@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Cent
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S4Stmt
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Fit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -33,37 +38,11 @@ theorem centralizer_ne_top (hkps : IsKProperSimple G) {d : G} (hd : d ≠ 1) :
   · have ha : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
     exact hab (Subgroup.mem_center_iff.1 ha b).symm
 
-theorem centralizer_le_normalizer_zpowers (d : G) :
-    centralizer ({d} : Set G) ≤ normalizer ((zpowers d : Subgroup G) : Set G) := by
-  intro c hc
-  have hcd : c * d = d * c := Subgroup.mem_centralizer_singleton_iff.1 hc
-  have hcomm : ∀ n : ℤ, c * d ^ n = d ^ n * c := fun n => ((Commute.zpow_right hcd n)).eq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have : c * d ^ n * c⁻¹ = d ^ n := by rw [hcomm n]; group
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers d n
-  · intro hx
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have : x = d ^ n := by
-      calc x = c⁻¹ * (c * x * c⁻¹) * c := by group
-        _ = c⁻¹ * d ^ n * c := by rw [← hn]
-        _ = d ^ n := by
-          have h2 : c⁻¹ * d ^ n = d ^ n * c⁻¹ :=
-            (Commute.inv_left (Commute.zpow_right hcd n)).eq
-          rw [h2]
-          group
-    rw [this]
-    exact Subgroup.zpow_mem_zpowers d n
-
 theorem normalizer_zpowers_le_normalizer_centralizer [Finite G] (d : G) :
     normalizer ((zpowers d : Subgroup G) : Set G) ≤ normalizer ((centralizer ({d} : Set G) :
       Subgroup G) : Set G) := by
   intro n hn
-  refine mem_normalizer_of_forall_conj fun c hc => ?_
+  refine od_mem_normalizer_of_conj_subset fun c hc => ?_
   have hcd : c * d = d * c := Subgroup.mem_centralizer_singleton_iff.1 hc
   have hcomm : ∀ m : ℤ, c * d ^ m = d ^ m * c := fun m => ((Commute.zpow_right hcd m)).eq
   have h1 : n⁻¹ * d * n ∈ zpowers d := by
@@ -102,7 +81,7 @@ theorem centralizer_facts (hB12 : Bender12) (h171 : Prop17_1) {z : G} {k : Kind}
   have hben := bender_apply hB12 hF.hkps hF.hMc hF.hnq (Y := zpowers d)
     (N := normalizer ((zpowers d : Subgroup G) : Set G)) (Subgroup.zpowers_le.2 hdFm) inf_le_right
   have hCN : centralizer ({d} : Set G) ≤ normalizer ((zpowers d : Subgroup G) : Set G) :=
-    centralizer_le_normalizer_zpowers d
+    ggCentralizer_le_normalizer_zpowers d
   have hNC := normalizer_zpowers_le_normalizer_centralizer d
   have hσ' : ∀ q ∈ piF' M, q.Prime := fun q hq => prime_of_mem_piF' hq
   have hσ : ∀ q ∈ piF M, q.Prime := fun q hq => prime_of_mem_piF hq
@@ -115,7 +94,7 @@ theorem centralizer_facts (hB12 : Bender12) (h171 : Prop17_1) {z : G} {k : Kind}
 
 theorem centralizer_le_normalizer_XdR {M : Subgroup G} (hσ' : ∀ q ∈ piF' M, q.Prime) (d : G) :
     centralizer ({d} : Set G) ≤ normalizer ((XdR M d : Subgroup G) : Set G) := fun _ hg =>
-  mem_normalizer_sup (le_normalizer_Em _ hg) (le_normalizer_Fpi hσ' _ hg)
+  b5_mem_normalizer_sup (le_normalizer_Em _ hg) (le_normalizer_Fpi hσ' _ hg)
 
 omit [Finite G] in
 theorem XdR_le_centralizer (M : Subgroup G) (d : G) : XdR M d ≤ centralizer ({d} : Set G) :=
@@ -126,7 +105,7 @@ theorem XdR_mem_XfamR (hB12 : Bender12) (h183 : Lemma18_3a) (h171 : Prop17_1) (h
     (hctx : Ctx18 G z k S M p E t) {d : G} (hdE : d ∈ E) (hd1 : d ≠ 1)
     (hdM : ¬ centralizer ({d} : Set G) ≤ M) : XdR M d ∈ XfamR z M (Vof M E) := by
   have hF := S5Facts.of_ctx h171 hctx
-  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf hF.hz2
+  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hF.hz2
   obtain ⟨hzC, hVC, hF1, hF2⟩ := centralizer_facts hB12 h171 hctx hdE
   have hCtop : centralizer ({d} : Set G) ≠ ⊤ := centralizer_ne_top hF.hkps hd1
   have hσ' : ∀ q ∈ piF' M, q.Prime := fun q hq => prime_of_mem_piF' hq
@@ -141,12 +120,12 @@ theorem XdR_mem_XfamR (hB12 : Bender12) (h183 : Lemma18_3a) (h171 : Prop17_1) (h
     mem_commutator_of_inverts (hinv f hf) (hodd f hf)
       ((le_sup_right : Fpi (piF' M) (centralizer ({d} : Set G)) ≤ XdR M d) hf)
   have hEmN : Em (centralizer ({d} : Set G)) ≤ ⁅XdR M d, zpowers z⁆ := by
-    refine Em_le_of_forall_comp fun J hJ => ?_
+    refine P2S4.Em_le_of_comps_le fun J hJ => ?_
     have hJz : ⁅J, zpowers z⁆ = J :=
       (h183 G z k S M p E t hctx _ hnormC hdM hCtop J hJ).2.1
     calc J = ⁅J, zpowers z⁆ := hJz.symm
       _ ≤ ⁅XdR M d, zpowers z⁆ := Subgroup.commutator_mono
-          ((le_Em_of_isCompIn hJ).trans
+          ((P2S4.le_Em_of_isCompIn hJ).trans
             (le_sup_left : Em (centralizer ({d} : Set G)) ≤ XdR M d)) le_rfl
   have hle1 : ⁅XdR M d, zpowers z⁆ ≤ XdR M d := by
     refine Subgroup.commutator_le.2 fun x hx y hy => ?_

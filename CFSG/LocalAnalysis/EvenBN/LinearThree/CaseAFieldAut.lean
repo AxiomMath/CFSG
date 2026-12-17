@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.CaseANatural
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -29,13 +32,13 @@ variable {F : Type} [Field F]
   carrier := {g | ∃ b ∈ k, translation F b = g}
   mul_mem' := by
     rintro _ _ ⟨b, hb, rfl⟩ ⟨c, hc, rfl⟩
-    exact ⟨b + c, k.add_mem hb hc, (translation_mul_translation b c).symm⟩
-  one_mem' := ⟨0, k.zero_mem, translation_zero⟩
+    exact ⟨b + c, k.add_mem hb hc, (AGLEmbedding.LieOut.translation_mul_translation b c).symm⟩
+  one_mem' := ⟨0, k.zero_mem, AGLEmbedding.LieOut.translation_zero_eq_one⟩
   inv_mem' := by
     rintro _ ⟨b, hb, rfl⟩
     refine ⟨-b, k.neg_mem hb, ?_⟩
     refine eq_inv_of_mul_eq_one_left ?_
-    rw [translation_mul_translation, neg_add_cancel, translation_zero]
+    rw [AGLEmbedding.LieOut.translation_mul_translation, neg_add_cancel, AGLEmbedding.LieOut.translation_zero_eq_one]
 
 theorem card_transSub (k : Subfield F) : Nat.card (transSub k) = Nat.card k := by
   refine (Nat.card_congr (Equiv.ofBijective (fun b : k => (⟨translation F b, b, b.2, rfl⟩ :
@@ -238,14 +241,6 @@ theorem card_Vbar {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V�
 
 end WData
 
-theorem CaseAAux.eq_one_of_two_pow_of_mem_odd {X : Type*} [Group X] {R : Subgroup X}
-    (hR : Odd (Nat.card R)) {x : X} (hx : x ∈ R) {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card R) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hR)
-  exact orderOf_eq_one_iff.mp
-    ((Nat.Coprime.coprime_dvd_left h1 hcop).eq_one_of_dvd (Subgroup.orderOf_dvd_natCard R hx))
-
 namespace CaseACoord
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {d : Datum A} {Vi : Subgroup G}
@@ -269,9 +264,9 @@ theorem Vtil_le_Ltil {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ 
 theorem card_Vtil {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V₂ (2 ^ f))
     (hW : Vi = V₁ ∨ Vi = V₂) (w : WData d Vi (2 ^ f)) : Nat.card w.Vtil = 2 ^ f := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [WData.Vtil, card_map_of_injOn _ (fun x hx h1 => ?_), w.card_Vbar hR hW]
+  rw [WData.Vtil, card_map_of_ker _ (fun x hx h1 => ?_), w.card_Vbar hR hW]
   obtain ⟨k, hk⟩ := w.isPGroup_Vbar ⟨x, hx⟩
-  exact eq_one_of_two_pow_of_mem_odd
+  exact eq_one_of_mem_odd
     (CFSG.LocalAnalysis.EvenBN.GMSK.odd_card_standardComponentOddCore _)
     ((QuotientGroup.eq_one_iff _).mp h1) (congrArg Subtype.val hk)
 
@@ -302,7 +297,7 @@ theorem exists_wtil {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V
     omega
   have hJfac : (Nat.card J).factorization 2 = f := by
     rw [hJ, card_subfieldGImage, C.card_fixed, Nat.factorization_mul (by positivity) hpos,
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two]
     have hodd : ¬ 2 ∣ (2 ^ f) ^ 2 - 1 := by
       have h2 : 2 ∣ (2 ^ f) ^ 2 := dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)
       have h3 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
@@ -476,7 +471,7 @@ theorem mem_Ebar_of_two_pow {f : ℕ} {w : WData d Vi (2 ^ f)} {L : Subgroup G}
   have h1 : o ^ 2 ^ k = 1 := by
     have := C.eq_one_of_projTil ⟨_, hoE⟩ ((QuotientGroup.eq_one_iff _).mpr hoO)
     exact congrArg Subtype.val this
-  have h2 : o = 1 := eq_one_of_two_pow_of_mem_odd
+  have h2 : o = 1 := eq_one_of_mem_odd
     (CFSG.LocalAnalysis.EvenBN.GMSK.odd_card_standardComponentOddCore _) ho h1
   rw [hxeo, h2, mul_one]
   exact he
@@ -522,9 +517,9 @@ theorem exists_wbar {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V
   have hQ₀M : Q₀ ≤ M := by
     refine sup_le (fun x hx => ?_) ((zpowers_le).mpr ?_)
     · rw [hM, mem_comap]
-      exact mem_sup_left ⟨x, hx, rfl⟩
+      exact Subgroup.mem_sup_left ⟨x, hx, rfl⟩
     · rw [hM, mem_comap]
-      exact mem_sup_right htw
+      exact Subgroup.mem_sup_right htw
   obtain ⟨Q, hQ⟩ := (hQ₀2.comap_subtype (K := M)).exists_le_sylow
   set T := (Q : Subgroup M).map M.subtype with hT
   have hTM : T ≤ M := map_subtype_le _
@@ -533,7 +528,7 @@ theorem exists_wbar {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V
   have hinjT : ∀ x ∈ T, w.projTil x = 1 → x = 1 := by
     intro x hx h1
     obtain ⟨k, hk⟩ := hT2 ⟨x, hx⟩
-    exact eq_one_of_two_pow_of_mem_odd hOodd ((QuotientGroup.eq_one_iff _).mp h1)
+    exact eq_one_of_mem_odd hOodd ((QuotientGroup.eq_one_iff _).mp h1)
       (congrArg Subtype.val hk)
   have hinjT' : ∀ x ∈ T, ∀ y ∈ T, w.projTil x = w.projTil y → x = y := by
     intro x hx y hy hxy
@@ -557,12 +552,12 @@ theorem exists_wbar {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V
         have h1 : Nat.card T = 2 ^ (Nat.card M).factorization 2 := by
           rw [hT, Subgroup.card_map_of_injective M.subtype_injective, Sylow.card_eq_multiplicity]
         rw [h1, hcardM, he, Nat.factorization_mul (by positivity) (Nat.card_pos (α := O)).ne',
-          Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+          add_apply, Nat.Prime.factorization_pow Nat.prime_two,
           Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hOodd)
             (even_iff_two_dvd.mpr h2))]
         simp
-      rw [card_map_of_injOn _ hinjT, hTcard]
-  have hwtP : wt ∈ Pt := mem_sup_right (mem_zpowers wt)
+      rw [card_map_of_ker _ hinjT, hTcard]
+  have hwtP : wt ∈ Pt := Subgroup.mem_sup_right (mem_zpowers wt)
   rw [← hmapT] at hwtP
   obtain ⟨wb, hwbT, hwbe⟩ := hwtP
   have hwbpow : ∀ j : ℤ, w.projTil (wb ^ j) = wt ^ j := fun j => by rw [map_zpow, hwbe]
@@ -576,17 +571,17 @@ theorem exists_wbar {f : ℕ} {V₁ V₂ : Subgroup G} (hR : Radicals d.V V₁ V
     rw [← Subgroup.orderOf_mk wb hwbT, h1, hb]
   · obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp htw
     refine Subgroup.mem_zpowers_iff.mpr ⟨j, hinjT' _ (zpow_mem hwbT j) _
-      (hQ₀T (mem_sup_right (mem_zpowers _))) ?_⟩
+      (hQ₀T (Subgroup.mem_sup_right (mem_zpowers _))) ?_⟩
     rw [hwbpow, hj]
   · have h1 : wt ^ j = 1 := hwE j (by
       rw [← hwbpow, ← WData.map_Ebar_projTil]; exact ⟨_, hj, rfl⟩)
     exact hinjT _ (zpow_mem hwbT j) (by rw [hwbpow, h1])
-  · have hvT : v ∈ T := hQ₀T (mem_sup_left hv)
+  · have hvT : v ∈ T := hQ₀T (Subgroup.mem_sup_left hv)
     have h1 : w.projTil (wb * v * wb⁻¹) ∈ w.Vtil := by
       rw [map_mul, map_mul, map_inv, hwbe]
       exact hwV _ ⟨v, hv, rfl⟩
     obtain ⟨v', hv', hv'e⟩ := h1
-    rw [hinjT' _ (mul_mem (mul_mem hwbT hvT) (inv_mem hwbT)) _ (hQ₀T (mem_sup_left hv'))
+    rw [hinjT' _ (mul_mem (mul_mem hwbT hvT) (inv_mem hwbT)) _ (hQ₀T (Subgroup.mem_sup_left hv'))
       hv'e.symm]
     exact hv'
   · obtain ⟨k, hk'⟩ := hVb2 ⟨v, hv⟩
@@ -694,8 +689,8 @@ theorem seitz32
   set S₁ := (Q : Subgroup w.N).map w.N.subtype with hS₁def
   have hS₁ : IsSylowOf 2 S₁ w.N := ⟨Q, rfl⟩
   have hS'S₁ : w.W ⊔ T ≤ S₁ := fun x hx => ⟨⟨x, hS'N hx⟩, hQ (mem_subgroupOf.mpr hx), rfl⟩
-  have hw₁T : w₁ ∈ T := (hmemT w₁).mpr ⟨hw₁Y, by rw [hw₁e]; exact mem_sup_right (mem_zpowers wb)⟩
-  have hw₁S₁ : w₁ ∈ S₁ := hS'S₁ (mem_sup_right hw₁T)
+  have hw₁T : w₁ ∈ T := (hmemT w₁).mpr ⟨hw₁Y, by rw [hw₁e]; exact Subgroup.mem_sup_right (mem_zpowers wb)⟩
+  have hw₁S₁ : w₁ ∈ S₁ := hS'S₁ (Subgroup.mem_sup_right hw₁T)
   have hEN : w.N ≤ normalizer (E : Set G) := by
     intro n hn
     refine Subgroup.mem_normalizer_fintype fun e he => ?_
@@ -712,7 +707,7 @@ theorem seitz32
     hS₁, hS₀, rfl, ?_, ?_, ?_, ?_⟩
   ·
     rw [hw₁e]
-    exact sup_eq_left.mpr ((zpowers_le).mpr (mem_sup_right htwb))
+    exact sup_eq_left.mpr ((zpowers_le).mpr (Subgroup.mem_sup_right htwb))
   · rw [hw₁e, eq_bot_iff]
     rintro x ⟨hxE, hxw⟩
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxw
@@ -736,7 +731,7 @@ theorem seitz32
         exact hj
       have : s = (s * w₁ ^ (-j)) * w₁ ^ j := by group
       rw [this]
-      exact mul_mem (mem_sup_left hsw) (mem_sup_right (zpow_mem (mem_zpowers _) _))
+      exact mul_mem (Subgroup.mem_sup_left hsw) (Subgroup.mem_sup_right (zpow_mem (mem_zpowers _) _))
     · exact sup_le inf_le_left ((zpowers_le).mpr hw₁S₁)
   ·
     rw [eq_bot_iff]
@@ -759,10 +754,10 @@ theorem seitz32
       rw [hvay, show y⁻¹ * (a * y) = y⁻¹ * a * y⁻¹⁻¹ by group]
       exact (mem_normalizer_iff.mp (inv_mem (hYN hy)) a).mp ha
     have hvVb : w.projBar ⟨v, hvN⟩ ∈ w.Vbar := ⟨⟨v, hvN⟩, mem_subgroupOf.mpr hv, rfl⟩
-    have hyT : y ∈ T := (hmemT y).mpr ⟨hy, by rw [hyv]; exact mem_sup_left hvVb⟩
+    have hyT : y ∈ T := (hmemT y).mpr ⟨hy, by rw [hyv]; exact Subgroup.mem_sup_left hvVb⟩
     refine ⟨?_, (w.mem_Ehat _).mpr ⟨hvN, hVE hvVb⟩⟩
     rw [hvay]
-    exact hS'S₁ (mul_mem (mem_sup_left ha) (mem_sup_right hyT))
+    exact hS'S₁ (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hyT))
 
 end Hyp
 

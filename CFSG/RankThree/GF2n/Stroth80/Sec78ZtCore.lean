@@ -46,14 +46,14 @@ theorem sec7ctr_zt_core (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec5Hyp hc n 
     refine sup_le ?_ ?_
     · rw [conjSubgroup_one]
       exact le_Rt (M := M) (LB M Q B) hsL
-    · exact conjSubgroup_le_Rt hrM (hsconj r hr.mem)
+    · exact aux_le_Rt hrM (hsconj r hr.mem)
   have hVle : Vt M (LB M Q B) B Z t ≤ Vt M (LB M Q B) B Z s := by
-    refine hVgen.trans (sup_le sec39_Z_le_Vt (iSup₂_le fun ρ hρ => ?_))
-    exact sec39_conjB_le_Vt (hRM hρ) (hsconj ρ hρ)
+    refine hVgen.trans (sup_le aux_Z_le_Vt (iSup₂_le fun ρ hρ => ?_))
+    exact aux_le_Vt (hRM hρ) (hsconj ρ hρ)
   have hnotQBs : ¬ Vt M (LB M Q B) B Z s ≤ QB B := fun h => hnotQB (hVle.trans h)
   obtain ⟨hVU, -⟩ := hc.Vt_eq_Ut_and_Wt_eq_Q1_of_not_le_QB h35 hsL hsQ hnotQBs
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZW : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) := fun z hz =>
     ⟨hc.Z_le_Q hz, Subgroup.mem_centralizer_iff.mpr fun v hv =>
       (hc.hyp.toHyp79.V_central hz (hVQ hv)).symm⟩
@@ -88,7 +88,7 @@ theorem sec7ctr_Rt_le_of_56 (hc : Ctx M Q Z B) {t s : G}
   refine iSup₂_le fun m hm => iSup_le fun hsm => ?_
   have hBm : conjSubgroup m B ⊔ Z ≤ Vt M (LB M Q B) B Z t := by
     rw [← hV]
-    exact sup_le (sec39_conjB_le_Vt hm hsm) sec39_Z_le_Vt
+    exact sup_le (aux_le_Vt hm hsm) aux_Z_le_Vt
   obtain ⟨ρ, hρ, hBZ⟩ := h56 m hm hBm
   rw [hc.conj_LB_eq_of_conj_BZ hm (hc.Rt_le_M t hρ) hBZ]
   exact hc.conj_LB_le_Rt ht hρ
@@ -101,7 +101,7 @@ theorem sec7ctr_Vgen_of_56 {t : G}
   unfold Vt
   refine sup_le le_sup_left (iSup₂_le fun m hm => iSup_le fun htm => ?_)
   have hBm : conjSubgroup m B ⊔ Z ≤ Vt M (LB M Q B) B Z t :=
-    sup_le (sec39_conjB_le_Vt hm htm) sec39_Z_le_Vt
+    sup_le (aux_le_Vt hm htm) aux_Z_le_Vt
   obtain ⟨ρ, hρ, hBZ⟩ := h56 m hm hBm
   have h1 : conjSubgroup m B ≤ conjSubgroup ρ B ⊔ Z := hBZ ▸ le_sup_left
   refine h1.trans (sup_le ?_ le_sup_left)
